@@ -1,72 +1,75 @@
-// Icon coverage adapter: Wyrmroad (read-only).
-// Wyrmroad does not use the Icon Kit: it has one hand-drawn line icon set (js/ui/icons.js, lessons rule 17) and draws
-// gear pictures from the worn 3D model (js/render/item-icons.js, rule 20). Reads: data/classes.json (each class's one
-// spell, its Defend upgrades, the spells the spell charms give), data/items.json (gear: four slots since R3), js/ui/icons.js
-// (which line glyphs exist), js/input/touch.js `BTNS` (the four buttons — Light, Heavy, Spell / Action, Defend; the
-// same four are the keyboard / pad bar).
+// Icon coverage adapter: Wyrmroad (read-only). Rewritten R5 (2026-12-16) on the oathwild.js pattern: Wyrmroad now
+// shows the Icon Kit's PAINTED pictures for everything a player presses or picks (its js/ui/pictures.js) through its
+// own map, data/ability-maps/wyrmroad.json: the four buttons (Light, Heavy, the Defend kind, the spell), every spell
+// (class spells and the ones spell charms give), every Defend upgrade, every charm's change; gear pictures are drawn
+// from the Tabard model the piece puts on a hero and baked ahead (Wyrmroad tools/item-icons.mjs → img/items/, listed
+// in data/item-icons.json); a trinket is the painting of what it does or of its jewellery (the map's `jewellery`).
+// Reads: data/classes.json, data/items.json, data/item-icons.json, js/input/touch.js `BTNS`, this kit's map file.
 //
-//   spell / move / button with its own line glyph   legacy (made for it, the game's simple line set — no kit art yet)
-//   a missing glyph                                  generic (icons.js draws the "info" mark; a move falls back to
-//                                                    the dodge / block glyph)
-//   gear with a `look` part                          authored (drawn from the model it puts on you)
-//   gear without one                                 generic (the slot outline)
+//   a mapped painting (ability library / painted jewellery)   authored
+//   gear with a baked picture from its own model               authored
+//   gear drawn in the page (no baked picture yet)              legacy (the line outline shows until it is drawn)
+//   nothing mapped                                             generic (the game's line glyph)
 import { arrayLiteral } from '../coverage.js';
 
 const WR = 'prototypes/wyrmroad/';
-export const sources = ['data/classes.json', 'data/items.json', 'js/ui/icons.js', 'js/input/touch.js', 'js/render/item-icons.js'];
+export const sources = ['data/classes.json', 'data/items.json', 'data/item-icons.json', 'js/input/touch.js', 'iconkit/data/ability-maps/wyrmroad.json'];
 
-export async function collect({ root, readJson, readText, importModule }) {
+export async function collect({ kit, root, readJson, readText }) {
   const at = p => new URL(WR + p, root);
-  const [classes, items, icons, touch] = await Promise.all([
-    readJson(at('data/classes.json')), readJson(at('data/items.json')),
-    importModule(at('js/ui/icons.js').href), readText(at('js/input/touch.js')),
+  const [classes, items, baked, touch, wmap, kitItems] = await Promise.all([
+    readJson(at('data/classes.json')), readJson(at('data/items.json')), Promise.resolve().then(() => readJson(at('data/item-icons.json'))).catch(() => ({ icons: {} })),
+    readText(at('js/input/touch.js')), readJson(new URL('iconkit/data/ability-maps/wyrmroad.json', root)), readJson(new URL('iconkit/data/items.json', root)),
   ]);
-  const { icon, hasIcon } = icons;
+  const map = wmap.map || {}, jewel = wmap.jewellery || {};
+  const kitRec = new Map((kitItems.items || []).map(r => [r.id, r]));
   const entries = [], bars = {};
-  const svg = name => size => `<span class="ikr-svgic" style="--s:${size}px">${icon(name)}</span>`;
-  const glyphEntry = (base, name, glyph, fallback) => {
-    const own = hasIcon(glyph);
-    const shown = own ? glyph : fallback;
-    return {
-      ...base, source: own ? 'legacy' : 'generic', picture: `wr:${shown}`,
-      why: own ? `its own line glyph "${glyph}"` : `no "${glyph}" glyph: shows ${fallback === 'info' ? 'the info mark' : `the "${fallback}" glyph`}`,
-      draw: svg(shown),
-    };
+  const img = (src, round = '22%') => size => `<img src="${src}" width="${size}" height="${size}" style="border-radius:${round};display:block" alt="">`;
+  const painting = id => { const lib = map[id], g = lib && kit.glyph(`ability:${lib}`); return g ? { lib, url: kit.url(g.file) } : null; };
+  const row = (base, id, name) => {
+    const p = painting(id);
+    return p ? { ...base, source: 'authored', picture: `ability:${p.lib}`, why: `painted "${p.lib}" (ability library, Wyrmroad's map)`, draw: img(p.url) }
+      : { ...base, source: 'generic', picture: `wr:${id}`, why: `no painting mapped for "${id}" (the line glyph shows)` };
   };
-
-  // the bar: the four buttons (touch.js BTNS; the Spell / Action button shows the class's spell, so it is listed there)
-  const btns = (arrayLiteral(touch, 'BTNS') || []).filter(([a]) => a !== 'spell');
   const clsIds = Object.keys(classes.classes);
-  for (const cls of clsIds) bars[`bar:${cls}`] = { name: `${classes.classes[cls].name} bar` };
+  for (const cls of clsIds) bars[`bar:${cls}`] = { name: `${classes.classes[cls].name} buttons` };
   const allBars = clsIds.map(c => `bar:${c}`);
-  for (const [a, label, ic] of btns) entries.push(glyphEntry({ id: `btn.${a}`, name: label, group: 'button', bars: allBars, sub: 'Action bar' }, label, ic, 'info'));
 
+  // the four buttons (touch.js BTNS; the keyboard / pad bar is the same four). Spell / Action shows the class's spell.
+  const btns = arrayLiteral(touch, 'BTNS') || [];
+  for (const [a, label] of btns) {
+    if (a === 'spell') continue;
+    if (a === 'defend') {
+      // Block with a shield / buckler / ward, Dodge without: both are drawn on the Defend button
+      entries.push(row({ id: 'btn.defend.block', name: 'Block', group: 'button', bars: allBars, sub: 'Defend button (shield, buckler, ward)' }, 'defend.block'));
+      entries.push(row({ id: 'btn.defend.dodge', name: 'Dodge', group: 'button', bars: allBars, sub: 'Defend button (no shield)' }, 'defend.dodge'));
+    } else entries.push(row({ id: `btn.${a}`, name: label, group: 'button', bars: allBars, sub: 'Action button' }, `btn.${a}`));
+  }
   for (const [cls, c] of Object.entries(classes.classes)) {
-    // the class's one spell sits on the Spell / Action button (round 3)
-    if (c.spell) { const S = classes.spells[c.spell] || {}; entries.push(glyphEntry({ id: c.spell, name: S.name || c.spell, group: 'spell', bars: [`bar:${cls}`], sub: `${c.name} · its spell` }, S.name, c.spell, 'info')); }
-    // moves: the Defend upgrades by level (creator Class tab, level-up banner; the bar keeps the Defend button)
-    for (const k of c.kit?.defend || []) {
-      const on = k.on === 'block' ? 'block' : 'dodge';
-      entries.push(glyphEntry({ id: `${cls}.${k.id}`, name: k.name, group: 'move', bars: [], sub: `${c.name} · ${on} upgrade, level ${k.level}` }, k.name, k.kind, on));
-    }
+    if (c.spell) { const S = classes.spells[c.spell] || {}; entries.push(row({ id: c.spell, name: S.name || c.spell, group: 'spell', bars: [`bar:${cls}`], sub: `${c.name} · its spell (Spell / Action button)` }, c.spell)); }
+    for (const k of c.kit?.defend || []) entries.push(row({ id: `${cls}.${k.id}`, name: k.name, group: 'move', bars: [], sub: `${c.name} · ${k.on} upgrade, level ${k.level}` }, k.id));
   }
-  // the other spells come from spell charms (R3: a trinket that makes the spell another one; on the Spell / Action button then)
   const classSpells = new Set(Object.values(classes.classes).map(c => c.spell));
-  for (const [id, S] of Object.entries(classes.spells || {})) if (!classSpells.has(id)) entries.push(glyphEntry({ id, name: S.name || id, group: 'spell', bars: [], sub: 'from a spell charm (trinket)' }, S.name, id, 'info'));
+  for (const [id, S] of Object.entries(classes.spells || {})) if (!classSpells.has(id)) entries.push(row({ id, name: S.name || id, group: 'spell', bars: [], sub: 'from a spell charm (trinket): on the Spell / Action button then' }, id));
 
-  // gear: drawn from the worn model when the base has a look part
+  // gear
   for (const b of items.items || []) {
-    const part = Object.values(b.look || {})[0];
-    const has = !!part && !!part.id && part.id !== 'none';
-    entries.push({
-      id: b.id, name: b.name || b.id, group: 'item', bars: [], sub: [b.slot, b.set].filter(Boolean).join(' · '),
-      source: has ? 'authored' : 'generic', picture: has ? `wr-model:${b.id}` : `wr:${b.slot || 'bag'}`,
-      why: has ? `drawn from the worn model (${Object.keys(b.look)[0]}: ${part.id})` : `no model part: the "${b.slot || 'bag'}" outline`,
-      // the review page shows the line outline the game shows until its model picture is rendered
-      draw: svg(b.slot || 'bag'),
-    });
+    const base = { id: b.id, name: b.name || b.id, group: 'item', bars: [], sub: [b.slot, b.set].filter(Boolean).join(' · ') };
+    if (b.slot === 'trinket') {
+      const key = b.spell || (b.mod?.id && 'mod.' + b.mod.id) || (b.effect?.id && 'effect.' + b.effect.id);
+      const p = key && painting(key);
+      if (p) { entries.push({ ...base, source: 'authored', picture: `ability:${p.lib}`, why: `the painting of what it does ("${p.lib}")`, draw: img(p.url) }); continue; }
+      const rec = kitRec.get(jewel[b.look?.accessory?.id]);
+      if (rec?.file) { entries.push({ ...base, source: 'authored', picture: `kit:${rec.id}`, why: `painted jewellery: ${rec.name} (its ${b.look.accessory.id})`, draw: img(kit.url(rec.file), '0') }); continue; }
+      entries.push({ ...base, source: 'generic', picture: 'wr:trinket', why: 'no painting for it: the trinket outline' });
+      continue;
+    }
+    const f = baked?.icons?.[b.id];
+    if (f) entries.push({ ...base, source: 'authored', picture: `wr-model:${b.id}`, why: 'drawn from the Tabard model it puts on a hero (baked: img/items)', draw: img(new URL(WR + f.file, root).href, '0') });
+    else if (b.look) entries.push({ ...base, source: 'legacy', picture: `wr-model:${b.id}`, why: 'drawn from its model in the page (not baked yet): the line outline shows until then' });
+    else entries.push({ ...base, source: 'generic', picture: `wr:${b.slot || 'bag'}`, why: 'no model part: the slot outline' });
   }
-  const notes = ['Gear pictures are rendered from the 3D model in the game; this page shows the slot outline the game shows until then.'];
+  const notes = ['Pictures are the Icon Kit\'s paintings and Tabard renders exactly as Wyrmroad shows them (its js/ui/pictures.js, js/render/item-icons.js).'];
   if (!btns.length) notes.push('Could not read the touch buttons (touch.js BTNS) — buttons are missing from this list.');
   return { entries, bars, notes, sources };
 }

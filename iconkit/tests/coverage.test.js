@@ -118,3 +118,13 @@ test('Oathwild: every armour-set piece has its own picture drawn from the Tabard
   const plain = new Set(r.entries.filter(e => e.group === 'item' && !sets.bases[e.id]).map(e => e.picture));
   for (const e of rows) assert.ok(!plain.has(e.picture), `${e.id} shows a plain piece's picture`);
 });
+
+test('Wyrmroad (R5): every button, spell, upgrade, charm and gear piece is a painted picture — 0 generic, no bar repeats', async () => {
+  const g = games.find(x => x.id === 'wyrmroad');
+  const r = await collectGame(g, env);
+  assert.equal(r.stats.bySource.generic, 0, r.entries.filter(e => e.source === 'generic').map(e => e.id).join(', '));
+  assert.equal(r.stats.bySource.missing, 0);
+  const notAuthored = r.entries.filter(e => e.source !== 'authored' && e.group !== 'item');
+  assert.deepEqual(notAuthored.map(e => e.id), [], 'buttons, spells and upgrades are all painted');
+  assert.deepEqual(findRepeats(r.entries).filter(x => x.bar), [], 'no two things on one class\'s buttons share a picture');
+});

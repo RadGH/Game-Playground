@@ -25875,6 +25875,782 @@
    "set": "stormvane",
    "fitWidth": true,
    "reskinOf": "belt_stormvane"
+  },
+  "road_log": {
+   "name": "Mossy log",
+   "kind": "a short mossy log swung as a club",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.26,
+       0.95
+      ],
+      "r": [
+       0.048,
+       0.074
+      ],
+      "n": 9,
+      "wob": 0.012,
+      "bumps": [
+       [
+        0.52,
+        0.012,
+        0.08
+       ],
+       [
+        -0.18,
+        0.006,
+        0.04
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0.95
+      ],
+      "r": 0.072,
+      "s": [
+       1,
+       1,
+       0.35
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.26
+      ],
+      "r": 0.048,
+      "s": [
+       1,
+       1,
+       0.35
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.05,
+        0,
+        0.58
+       ],
+       [
+        0.12,
+        0,
+        0.68
+       ],
+       [
+        0.15,
+        0,
+        0.77
+       ]
+      ],
+      "r": [
+       0.032,
+       0.022,
+       0.012
+      ],
+      "n": 6
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        -0.045,
+        0,
+        0.3
+       ],
+       [
+        -0.11,
+        0.01,
+        0.36
+       ],
+       [
+        -0.13,
+        0.01,
+        0.4
+       ]
+      ],
+      "r": [
+       0.024,
+       0.016,
+       0.008
+      ],
+      "n": 6,
+      "rot": 20
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "a short thick mossy log used as a club: rough dark brown bark with bright green moss patches and pale lichen spots, two broken branch stubs, the thick end a pale splintered cut showing the growth rings — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "type": "tool",
+   "round": "wyrmroad-r5-2026-12-16"
+  },
+  "road_anchor": {
+   "name": "Boat anchor",
+   "kind": "a small iron boat anchor swung like a weapon",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.36,
+       0.86
+      ],
+      "r": 0.03,
+      "n": 8,
+      "bumps": [
+       [
+        0.84,
+        0.012,
+        0.04
+       ]
+      ]
+     },
+     {
+      "k": "arc",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "R": 0.065,
+      "a": [
+       0,
+       360
+      ],
+      "steps": 14,
+      "r": [
+       0.014,
+       0.014
+      ],
+      "n": 6,
+      "at": [
+       0,
+       0,
+       -0.43
+      ],
+      "rot": 90
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       -0.24
+      ],
+      "s": [
+       0.36,
+       0.055,
+       0.055
+      ]
+     },
+     {
+      "k": "arc",
+      "c": [
+       0,
+       0,
+       0.6
+      ],
+      "R": 0.25,
+      "a": [
+       18,
+       162
+      ],
+      "steps": 14,
+      "r": [
+       0.03,
+       0.03
+      ],
+      "n": 8
+     },
+     {
+      "k": "ball",
+      "c": [
+       0.235,
+       0,
+       0.67
+      ],
+      "r": 0.07,
+      "s": [
+       1.1,
+       0.35,
+       1.5
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       -0.235,
+       0,
+       0.67
+      ],
+      "r": 0.07,
+      "s": [
+       1.1,
+       0.35,
+       1.5
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "pole_r"
+   },
+   "look": "an old iron boat anchor: a thick dark iron shank with a round ring at the near end and a wooden crossbar stock, two curved iron arms at the far end ending in broad spade-shaped flukes, orange rust streaks, a few strands of green seaweed and a frayed tarred rope tied to the ring — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "type": "tool",
+   "round": "wyrmroad-r5-2026-12-16"
+  },
+  "road_candelabra": {
+   "name": "Candelabra",
+   "kind": "a three-armed church candelabra swung as a club",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.12,
+       0.46
+      ],
+      "r": 0.019,
+      "n": 8,
+      "bumps": [
+       [
+        -0.02,
+        0.008,
+        0.015
+       ],
+       [
+        0.2,
+        0.01,
+        0.02
+       ],
+       [
+        0.4,
+        0.006,
+        0.015
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.15
+      ],
+      "r": 0.07,
+      "s": [
+       1,
+       1,
+       0.32
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0,
+        0.43
+       ],
+       [
+        0.08,
+        0,
+        0.45
+       ],
+       [
+        0.12,
+        0,
+        0.5
+       ],
+       [
+        0.125,
+        0,
+        0.56
+       ]
+      ],
+      "r": [
+       0.011,
+       0.011,
+       0.01,
+       0.009
+      ],
+      "n": 6
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0,
+        0.43
+       ],
+       [
+        -0.08,
+        0,
+        0.45
+       ],
+       [
+        -0.12,
+        0,
+        0.5
+       ],
+       [
+        -0.125,
+        0,
+        0.56
+       ]
+      ],
+      "r": [
+       0.011,
+       0.011,
+       0.01,
+       0.009
+      ],
+      "n": 6
+     },
+     {
+      "k": "ball",
+      "c": [
+       0.125,
+       0,
+       0.565
+      ],
+      "r": 0.028,
+      "s": [
+       1,
+       1,
+       0.45
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       -0.125,
+       0,
+       0.565
+      ],
+      "r": 0.028,
+      "s": [
+       1,
+       1,
+       0.45
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       0.47
+      ],
+      "r": 0.03,
+      "s": [
+       1,
+       1,
+       0.45
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0,
+       0.1
+      ],
+      "r": 0.016,
+      "n": 8,
+      "at": [
+       0.125,
+       0,
+       0.575
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0,
+       0.1
+      ],
+      "r": 0.016,
+      "n": 8,
+      "at": [
+       -0.125,
+       0,
+       0.575
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0,
+       0.12
+      ],
+      "r": 0.017,
+      "n": 8,
+      "at": [
+       0,
+       0,
+       0.48
+      ]
+     },
+     {
+      "k": "gem",
+      "c": [
+       0.125,
+       0,
+       0.7
+      ],
+      "r": 0.018,
+      "s": [
+       1,
+       1,
+       1.9
+      ]
+     },
+     {
+      "k": "gem",
+      "c": [
+       -0.125,
+       0,
+       0.7
+      ],
+      "r": 0.018,
+      "s": [
+       1,
+       1,
+       1.9
+      ]
+     },
+     {
+      "k": "gem",
+      "c": [
+       0,
+       0,
+       0.625
+      ],
+      "r": 0.019,
+      "s": [
+       1,
+       1,
+       1.9
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a tall brass church candelabra with three curved arms: a turned brass stem with a round foot, three white wax candles with drips of wax down the sides and bright small yellow flames, the brass dented and blackened with soot — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "type": "tool",
+   "round": "wyrmroad-r5-2026-12-16"
+  },
+  "road_chain": {
+   "name": "Broken chain",
+   "kind": "a length of heavy chain swung as a flail",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.1,
+       0.13
+      ],
+      "r": 0.022,
+      "n": 8,
+      "bumps": [
+       [
+        -0.08,
+        0.006,
+        0.012
+       ],
+       [
+        0.11,
+        0.006,
+        0.012
+       ]
+      ]
+     },
+     {
+      "k": "arc",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "R": 0.034,
+      "a": [
+       0,
+       360
+      ],
+      "steps": 14,
+      "r": [
+       0.0095,
+       0.0095
+      ],
+      "n": 6,
+      "at": [
+       0,
+       0,
+       0.17
+      ],
+      "rot": 0,
+      "smooth": true
+     },
+     {
+      "k": "arc",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "R": 0.034,
+      "a": [
+       0,
+       360
+      ],
+      "steps": 14,
+      "r": [
+       0.0095,
+       0.0095
+      ],
+      "n": 6,
+      "at": [
+       0,
+       0,
+       0.225
+      ],
+      "rot": 90,
+      "smooth": true
+     },
+     {
+      "k": "arc",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "R": 0.034,
+      "a": [
+       0,
+       360
+      ],
+      "steps": 14,
+      "r": [
+       0.0095,
+       0.0095
+      ],
+      "n": 6,
+      "at": [
+       0,
+       0,
+       0.28
+      ],
+      "rot": 0,
+      "smooth": true
+     },
+     {
+      "k": "arc",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "R": 0.034,
+      "a": [
+       0,
+       360
+      ],
+      "steps": 14,
+      "r": [
+       0.0095,
+       0.0095
+      ],
+      "n": 6,
+      "at": [
+       0,
+       0,
+       0.335
+      ],
+      "rot": 90,
+      "smooth": true
+     },
+     {
+      "k": "arc",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "R": 0.034,
+      "a": [
+       0,
+       360
+      ],
+      "steps": 14,
+      "r": [
+       0.0095,
+       0.0095
+      ],
+      "n": 6,
+      "at": [
+       0,
+       0,
+       0.39
+      ],
+      "rot": 0,
+      "smooth": true
+     },
+     {
+      "k": "arc",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "R": 0.034,
+      "a": [
+       0,
+       360
+      ],
+      "steps": 14,
+      "r": [
+       0.0095,
+       0.0095
+      ],
+      "n": 6,
+      "at": [
+       0,
+       0,
+       0.44500000000000006
+      ],
+      "rot": 90,
+      "smooth": true
+     },
+     {
+      "k": "arc",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "R": 0.034,
+      "a": [
+       0,
+       360
+      ],
+      "steps": 14,
+      "r": [
+       0.0095,
+       0.0095
+      ],
+      "n": 6,
+      "at": [
+       0,
+       0,
+       0.5
+      ],
+      "rot": 0,
+      "smooth": true
+     },
+     {
+      "k": "arc",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "R": 0.034,
+      "a": [
+       0,
+       360
+      ],
+      "steps": 14,
+      "r": [
+       0.0095,
+       0.0095
+      ],
+      "n": 6,
+      "at": [
+       0,
+       0,
+       0.555
+      ],
+      "rot": 90,
+      "smooth": true
+     },
+     {
+      "k": "arc",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "R": 0.034,
+      "a": [
+       40,
+       320
+      ],
+      "steps": 14,
+      "r": [
+       0.0095,
+       0.0095
+      ],
+      "n": 6,
+      "at": [
+       0,
+       0,
+       0.61
+      ],
+      "rot": 0,
+      "smooth": true
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a length of heavy dark iron chain with big oval links swung as a flail, one end wound with a strip of worn brown leather as a grip, rust on the links, the last link snapped open — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "type": "tool",
+   "round": "wyrmroad-r5-2026-12-16"
+  },
+  "road_scale": {
+   "name": "Wyrm scale",
+   "kind": "a great stone scale torn from a stone serpent, held as a shield",
+   "texture": 512,
+   "build": {
+    "shape": "shield",
+    "outline": "almond",
+    "parts": []
+   },
+   "place": {
+    "anchor": "forearm_l"
+   },
+   "look": "a huge scale torn from a serpent made of living stone, held as a shield: a thick curved almond-shaped plate of grey-green weathered stone with layered growth ridges like a scale, a mossy green rim, pale lichen spots and thin roots trailing from the torn edge, a crack across it — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "type": "shield",
+   "round": "wyrmroad-r5-2026-12-16"
   }
  }
 }

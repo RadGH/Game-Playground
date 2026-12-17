@@ -14899,6 +14899,38 @@
    "attach": "belt_stormvane_thunderhead",
    "round": "armour-sets-2-2026-12-03",
    "reskinOf": "belt_stormvane"
+  },
+  "road_log": {
+   "slot": "mainhand",
+   "name": "Mossy log",
+   "attach": "road_log",
+   "hold": "pole",
+   "round": "wyrmroad-r5-2026-12-16"
+  },
+  "road_anchor": {
+   "slot": "mainhand",
+   "name": "Boat anchor",
+   "attach": "road_anchor",
+   "hold": "pole",
+   "round": "wyrmroad-r5-2026-12-16"
+  },
+  "road_candelabra": {
+   "slot": "mainhand",
+   "name": "Candelabra",
+   "attach": "road_candelabra",
+   "round": "wyrmroad-r5-2026-12-16"
+  },
+  "road_chain": {
+   "slot": "mainhand",
+   "name": "Broken chain",
+   "attach": "road_chain",
+   "round": "wyrmroad-r5-2026-12-16"
+  },
+  "road_scale": {
+   "slot": "offhand",
+   "name": "Wyrm scale",
+   "attach": "road_scale",
+   "round": "wyrmroad-r5-2026-12-16"
   }
  },
  "sets": {

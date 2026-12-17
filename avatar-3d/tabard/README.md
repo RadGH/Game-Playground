@@ -1,5 +1,12 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
+> **Road weapons (2026-12-16, Wyrmroad R5):** five new held props made the §2g way (code pieces → `tools/build-props.sh` → Codex
+> paint → `tools/bake-props.sh`): `road_log` (a mossy log club, pole grip), `road_anchor` (an iron boat anchor, pole grip),
+> `road_candelabra` (a three-candle brass candelabra), `road_chain` (a broken chain with a leather grip), `road_scale` (a
+> great mossy stone scale, held as a shield on the forearm) — items of the same ids in `data/items.json` (round
+> `wyrmroad-r5-2026-12-16`). With the existing `tool_fork` they are Wyrmroad's six road weapons: the same model lies on the
+> ground, flies when thrown and is held. Mesh check (`tests/qa-mesh.mjs`): 0 flat / stacked / sliver / degenerate faces.
+
 > **Back gear over capes + Stormvane colours (2026-12-11, S5 / S5b):** a quiver or a weapon on the back now sits OVER the
 > cape instead of inside it, lying ON it. The cause was where the gear was seated: on a bare back, while a cape hangs several
 > centimetres off it, so standing still the cape went straight through quivers, swords and a lowered hood. Now each piece is

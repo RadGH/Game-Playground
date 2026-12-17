@@ -1,0 +1,17 @@
+{
+  "_doc": "Wyrmroad's ids -> Icon Kit ability library ids (data/abilities.json), R5 2026-12-16. One painted picture per thing, none shared (tests/abilities.test.js). Spells by their classes.json id (the class spell or the one a spell charm gives); btn.* = the four buttons (Light, Heavy) and defend.* the two Defend kinds; the Defend upgrades by their classes.json kit.defend id; mod.* = the spell charms that change the spell (items.json `mod.id`); effect.* = the legendary trinkets' effects. Wyrmroad reads this file itself (js/ui/pictures.js: abilities.json + this map + `jewellery`). jewellery = a stat trinket's accessory part (items.json look.accessory.id) -> an Icon Kit painted item picture (data/items.json id) — rings, signets, amulets and necklaces as painted things, no frame.",
+  "game": "wyrmroad",
+  "map": {
+    "ground_slam": "ground-slam", "shadow_step": "shadow-step", "fire_bolt": "fire-bolt", "holy_light": "holy-nova",
+    "iron_gale": "whirlwind", "iron_skin": "stone-skin", "blade_fan": "knife-fan", "hundred_cuts": "hundred-cuts",
+    "frost_ring": "frost-nova", "meteor": "meteor", "smite": "smite", "sanctuary": "consecrate",
+    "btn.attack": "silver-slash", "btn.heavy": "cleave", "defend.block": "battle-stance", "defend.dodge": "combat-roll",
+    "shoulder_roll": "bull-rush", "brace": "earth-stomp", "landslide_roll": "earth-splitter",
+    "riposte": "disarm", "slipstream": "shadow-dash", "storm_riposte": "lightning-dash",
+    "rift_step": "blink", "mana_ward": "magic-ward", "rift_burst": "phase-strike", "glass_ward": "rune-blast",
+    "shield_rush": "charge", "shield_wall": "light-shield", "bell_rush": "holy-charge",
+    "mod.ember": "fire-nova", "mod.frostbite": "deep-freeze", "mod.quick": "haste", "mod.wide": "sound-blast", "mod.echo": "shadow-clones", "mod.mend": "healing-bloom",
+    "effect.leech": "chain-hook", "effect.extralife": "revive"
+  },
+  "jewellery": { "crescent": "item-silver-amulet", "pendant": "item-necklace", "g5_torc": "item-gold-signet", "prayer_beads": "item-ring" }
+}

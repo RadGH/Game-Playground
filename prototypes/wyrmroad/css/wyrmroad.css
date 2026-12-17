@@ -794,3 +794,8 @@ html.wr-nocursor, html.wr-nocursor * { cursor: none !important; }
 .wr-lag-tile.is-warn { border-color: #e7776b; } .wr-lag-tile.is-warn b { color: #e7776b; }
 .wr-lag textarea { min-height: 72px; }
 @media (max-width: 520px) { .wr-lag-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* R3.8: this page is older than the save on the device — nothing plays, nothing is written, one way on: reload */
+.wr-outdated { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: calc(24px + var(--safe-t)) 24px calc(24px + var(--safe-b)); background: radial-gradient(120% 90% at 50% 20%, #2c3850, #121722 70%); text-align: center; z-index: 5; }
+.wr-outdated h2 { font-size: clamp(24px, 5vw, 34px); color: var(--amber2); }
+.wr-outdated p { max-width: 34em; color: var(--ink2); font-size: 17px; }

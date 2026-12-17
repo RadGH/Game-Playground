@@ -31,6 +31,10 @@
 //   cloud.backup() → { kind: 'device'|'account', at, lines } | null, cloud.restoreBackup() puts it back.
 //   (2026-11-17) await cloud.peek() → { newer, at, device } — another device saved since; cloud.pull() loads it now.
 //
+// Added 2026-12-16 (Wyrmroad R3.8: an out-of-date tab elsewhere read a newer save as empty and could upload "no heroes"):
+//   accept(cloudValues, localValues) → boolean   asked before the account's copy QUIETLY replaces this device's saves
+//                                         (only the account changed); false → the side-by-side choice instead.
+//
 // Which copy wins: each browser remembers the cloud copy it last matched (the server's time + a fingerprint of the
 // values).
 //   - nothing in the cloud yet               -> upload this browser's saves
@@ -52,7 +56,7 @@ const when = iso => { try { return new Date(iso).toLocaleString(undefined, { dat
 const ms = iso => { const t = Date.parse(iso || ''); return Number.isFinite(t) ? t : 0; };
 const newest = rows => rows.reduce((m, r) => (ms(r.updated_at) > ms(m) ? r.updated_at : m), '');
 
-export function cloudSave({ game, keys = {}, prefixes = {}, onRestore = () => location.reload(), onConflict = null, canRestore = () => true, device = navigator.userAgent.slice(0, 60), describe = null }) {
+export function cloudSave({ game, keys = {}, prefixes = {}, onRestore = () => location.reload(), onConflict = null, canRestore = () => true, device = navigator.userAgent.slice(0, 60), describe = null, accept = null }) {
   if (!/^[a-z0-9-]{1,32}$/.test(game)) throw new Error('cloudSave: bad game id');
   const slots = Object.entries(keys);                        // [[slot, localStorage key], …]
   const groups = Object.entries(prefixes);                   // [[slot, key prefix], …]
@@ -197,7 +201,12 @@ export function cloudSave({ game, keys = {}, prefixes = {}, onRestore = () => lo
       if (!canRestore()) return wait(later);
       return hasLocal() ? ask(rows, latest) : download(rows);
     }
-    if (cloudChanged && !localChanged) return canRestore() ? download(rows) : wait(later);
+    if (cloudChanged && !localChanged) {
+      if (!canRestore()) return wait(later);
+      // the game may refuse a quiet replace (e.g. the account copy has fewer heroes): ask instead
+      let ok = true; try { ok = !accept || !hasLocal() || accept(Object.fromEntries(rows.map(r => [r.slot, r.state?.v ?? null])), localValues()) !== false; } catch (e) { console.warn('[cloudsave] accept failed', e); }
+      return ok ? download(rows) : ask(rows, latest);
+    }
     if (localChanged && !cloudChanged) return upload();
     if (localChanged && cloudChanged) return canRestore() ? ask(rows, latest) : wait(later);
     set({ state: 'saved', at: last.at, message: 'Your saves are in your account' });

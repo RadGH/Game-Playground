@@ -19,6 +19,10 @@ import { normalizePreset, PRESET_FORMAT } from '../../../avatar-3d/tabard/js/pre
 import { presetFromLook } from './render/tabard-look.js';
 
 export const SAVE_KEY = 'wyrmroad.save.v1';
+/** A second copy of every save this code writes (R3.8, lead 2026-12-16): code from before version 3 never touches this
+ *  key, so a page left open from before an update — which reads a version-3 save as "no heroes" and may write that
+ *  empty save back — cannot take the heroes with it. loadSaveInfo() brings this copy back when the main one lost. */
+export const KEEP_KEY = 'wyrmroad.save.keep';
 export const SETTINGS_KEY = 'wyrmroad.settings.v1';
 /** 3 (R3, 2026-12-16): four gear slots (armour, weapon, off hand, trinket) — an older hero's gear goes through
  *  gearStep once. 2 (R2): hero.preset is the only look; a version-1 hero's Chibi-shaped `look` is turned into a preset
@@ -161,15 +165,53 @@ export function upgradeSave(data, raw) {
   return s;
 }
 
-export function loadSave(data) {
-  try { const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (raw) return upgradeSave(data, raw); } catch { /* blocked or broken */ }
-  return freshSave();
-}
+export function loadSave(data) { return loadSaveInfo(data).save; }
 
-/** Write the save. stamp = this was play (a chapter, a purchase, a new hero): the time the "which save?" choice shows. */
+const readRaw = key => { try { const r = JSON.parse(localStorage.getItem(key) || 'null'); return r && typeof r === 'object' ? r : null; } catch { return null; } };
+const heroCount = raw => (Array.isArray(raw?.heroes) ? raw.heroes.filter(h => h && typeof h === 'object').length : 0);
+/** A save from a later version of the game than this page (it must never be written over: see loadSaveInfo). */
+export const isNewer = raw => !!raw && Number.isFinite(raw.v) && raw.v > SAVE_VERSION;
+/**
+ * Which copy to play (R3.8):
+ *   - the main save is from a later version → { newer: true }: this page is out of date; it loads nothing and must
+ *     write nothing (main.js shows "A newer version of Wyrmroad is out — reload the page")
+ *   - the main save is missing or unreadable, has fewer heroes than the keep copy, or was played before it → the keep
+ *     copy ({ restored: true } when the main one had fewer heroes: the "Restored your heroes" note)
+ *   - else the main save.
+ * → { save, newer, restored, from: 'main' | 'keep' | 'none' }
+ */
+export function chooseSave(data, main, keep) {
+  if (isNewer(main) || (!main && isNewer(keep))) return { save: freshSave(), newer: true, restored: false, from: 'none' };
+  const okMain = main && (main.v === 1 || main.v === 2 || main.v === SAVE_VERSION) && Array.isArray(main.heroes);
+  const okKeep = keep && keep.v === SAVE_VERSION && Array.isArray(keep.heroes);
+  const useKeep = okKeep && (!okMain || heroCount(main) < heroCount(keep) || (+main.playedAt || 0) < (+keep.playedAt || 0));
+  if (useKeep) return { save: upgradeSave(data, keep), newer: false, restored: heroCount(keep) > (okMain ? heroCount(main) : 0), from: 'keep' };
+  if (okMain) return { save: upgradeSave(data, main), newer: false, restored: false, from: 'main' };
+  return { save: freshSave(), newer: false, restored: false, from: 'none' };
+}
+export function loadSaveInfo(data) { return chooseSave(data, readRaw(SAVE_KEY), readRaw(KEEP_KEY)); }
+
+/** Write the save (and its keep copy). stamp = this was play (a chapter, a purchase, a new hero): the time the "which
+ *  save?" choice shows. Never writes over a save from a later version of the game (an out-of-date page stays read-only). */
 export function writeSave(save, stamp = true) {
+  if (isNewer(readRaw(SAVE_KEY))) return false;
   if (stamp) save.playedAt = Date.now();
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); return true; } catch { return false; }
+  try { const s = JSON.stringify(save); localStorage.setItem(SAVE_KEY, s); localStorage.setItem(KEEP_KEY, s); return true; } catch { return false; }
+}
+/** The main save was replaced from outside (the account copy was loaded): make the keep copy match it, so a choice the
+ *  player made on another device is not undone at the next load — unless it holds no heroes at all (an out-of-date
+ *  page's empty save is never trusted over heroes: the keep copy brings them back). */
+export function keepMatchesMain() {
+  try { const raw = readRaw(SAVE_KEY); if (raw && !isNewer(raw) && heroCount(raw) > 0) localStorage.setItem(KEEP_KEY, localStorage.getItem(SAVE_KEY)); } catch { /* blocked */ }
+}
+/**
+ * The account (cloud) copy may replace this device's quietly only when that loses no heroes (R3.8): an out-of-date page
+ * elsewhere may have uploaded an empty save. false → the side-by-side "which save?" choice is shown instead.
+ * cloud / local = { save: string } (shared/rgs-cloudsave.js values).
+ */
+export function acceptCloud(cloud, local) {
+  let c = null, l = null; try { c = JSON.parse(cloud?.save || 'null'); } catch { c = null; } try { l = JSON.parse(local?.save || 'null'); } catch { l = null; }
+  return heroCount(c) >= heroCount(l);
 }
 
 export function loadSettings() {

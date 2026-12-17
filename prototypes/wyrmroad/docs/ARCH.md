@@ -131,7 +131,13 @@ const url = await renderPortrait({ hero: { cls, gear, preset } } | { who: id }, 
 
 ## Save (UI helper — `js/save.js`)
 
-localStorage key `wyrmroad.save.v1`, cloud saves through `shared/rgs-cloudsave.js` with the full conflict kit
+localStorage key `wyrmroad.save.v1` + its **keep copy** `wyrmroad.save.keep` (R3.8: every write goes to both; code from before
+version 3 never touches the keep key, so an out-of-date tab that reads a newer save as "no heroes" and writes that back
+cannot lose them — `loadSaveInfo` / `chooseSave` play the keep copy when the main one is missing, unreadable, has fewer
+heroes or was played earlier, with the note "Restored your heroes"; a save from a LATER version than the page makes it
+read-only: nothing loads, nothing is written locally or to the account, "A newer version of Wyrmroad is out" + Reload;
+the account copy replaces this device quietly only when it loses no heroes — `acceptCloud` through the cloud kit's new
+`accept` hook, else the side-by-side choice — and an account copy with no heroes never becomes the keep copy), cloud saves through `shared/rgs-cloudsave.js` with the full conflict kit
 (game-standards §3). Shape (SAVE_VERSION 3 since R3; versions 1 and 2 load, chained: 1 → 2 each hero's old Chibi-shaped `look`
 becomes its `preset` once and is dropped; 2 → 3 `gearStep` folds the gear into four slots — armour = the set of the
 chest piece worn (else the newest worn piece's set) at the best rarity of the four, their bonus lines merged (the

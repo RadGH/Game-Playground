@@ -41,7 +41,7 @@ export function heroesScreen(app) {
       </div>
     </section>`;
     for (const h of list) {
-      app.portrait({ look: app.heroLook(h) }, 192).then(url => {
+      app.portrait(app.heroSpec(h), 192).then(url => {
         const el = app.ui.querySelector(`[data-portrait="${CSS.escape(h.id)}"]`);
         if (el && url) el.innerHTML = `<img src="${url}" alt="">`;
       });

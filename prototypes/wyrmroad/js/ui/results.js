@@ -75,7 +75,7 @@ export function resultsScreen(app, { result, leadId, party } = {}) {
   const root = app.ui.firstElementChild;
   result.rows.forEach((r, i) => {
     const h = r.bot ? null : app.hero(r.heroId);
-    const spec = h ? { look: app.heroLook(h) } : r.look ? { look: r.look } : null;
+    const spec = h ? app.heroSpec(h) : r.spec || null;
     if (spec) app.portrait(spec, 160).then(url => { const el = root.querySelector(`[data-p="${i}"]`); if (el && url) el.innerHTML = `<img src="${url}" alt="">`; });
   });
   function chips() {

@@ -17,9 +17,9 @@ globalThis.fetch = async (u, o) => {
 };
 const { loadCatalog, CLIPS: FAL_CLIPS } = await import('../../../../avatar-3d/fal/js/fal.js');
 const { loadTabardData, CLIPS: TABARD_CLIPS } = await import('../../../../avatar-3d/tabard/js/tabard.js');
-const { hdIndex, hdSpecFor, tabardFromLook, pickClip } = await import('../../js/render/hd-map.js');
+const { hdIndex, hdSpecFor, tabardFromLook, tabardWear, heroTabard, wornOf, portraitWho, pickClip } = await import('../../js/render/hd-map.js');
 const { mergeActs } = await import('../../js/sim/route.js');
-const { chapterGear, dressedLook } = await import('../../js/sim/items.js');
+const { chapterGear } = await import('../../js/sim/items.js');
 
 const J = f => JSON.parse(readFileSync(new URL('../../data/' + f + '.json', import.meta.url)));
 const data = mergeActs({ story: J('story'), chapters: J('chapters'), enemies: J('enemies'), classes: J('classes'), items: J('items'), acts: J('acts'), storyActs: J('story-acts') });
@@ -40,7 +40,8 @@ test('every fal body and weapon the table names is in the fal catalog', () => {
       if (list.length) assert.ok(bodies.has(list.at(-1)), `${group}.${id}: fal body "${list.at(-1)}" is not in avatar-3d/fal/data/catalog.json`);
       for (const b of list) if (!bodies.has(b)) waiting.add(b);
       for (const k of ['weapon', 'offhand']) if (e[k]) assert.ok(weapons.has(e[k]), `${group}.${id}: fal ${k} "${e[k]}" is not in the catalog`);
-      assert.ok(e.body || e.legacy || e.tabard, `${group}.${id} says nothing (body, legacy or tabard)`);
+      assert.ok(e.body || e.giant || e.tabard, `${group}.${id} says nothing (body, giant or tabard)`);
+      assert.ok(!e.legacy, `${group}.${id}: no old models any more (R2)`);
     }
   }
   if (waiting.size) console.log('# high-detail models not made yet (their fallbacks are drawn):', [...waiting].join(', '));
@@ -71,7 +72,7 @@ test('every look part in the game (gear, enemies, story people, road weapons) ha
   const table = { top: 'wear', bottom: 'wear', shoes: 'wear', hat: 'heads', held: 'held', offhand: 'offhand', cape: 'cape' };
   const check = (look, where) => { for (const [k, tb] of Object.entries(table)) { const id = look?.[k]?.id; if (id && id !== 'none' && id !== 'barefoot' && !(id in T[tb])) missing.push(`${where} ${k}=${id} (heroes.${tb})`); } };
   for (const it of data.items.items) check(it.look, it.id);
-  for (const [id, d] of [...Object.entries(data.enemies.foes), ...Object.entries(data.enemies.bosses)]) if (d.body !== 'creature') check(d.look, id);
+  for (const [id, d] of [...Object.entries(data.enemies.foes), ...Object.entries(data.enemies.bosses)]) if ((MAP.foes[id] || MAP.bosses[id])?.tabard) check(d.look, id);   // only the people drawn from their look
   for (const [id, sp] of Object.entries(data.story.speakers)) check(sp.look, 'speaker ' + id);
   for (const [id, p] of Object.entries(data.chapters.pickups)) if (!(p.held in T.held) && !(p.held in T.offhand)) missing.push(`road weapon ${id} held=${p.held}`);
   assert.deepEqual(missing, []);
@@ -79,7 +80,7 @@ test('every look part in the game (gear, enemies, story people, road weapons) ha
 
 test('heroes: gear reaches the Tabard body (later gear changes what is worn), one item per slot, the form picks the body', () => {
   for (const cls of Object.keys(data.classes.classes)) {
-    const at = ch => tabardFromLook(H, dressedLook(data.classes, data.items, { cls, look: {}, gear: chapterGear(data.items, cls, ch, 'rare') }));
+    const at = ch => heroTabard(H, data, { cls, gear: chapterGear(data.items, cls, ch, 'rare'), preset: null });
     const a = at(0), b = at(9);
     assert.notDeepEqual(a.items, b.items, `${cls}: chapter 1 and chapter 10 gear look the same in high detail`);
     for (const x of [a, b]) {
@@ -91,23 +92,34 @@ test('heroes: gear reaches the Tabard body (later gear changes what is worn), on
   assert.equal(tabardFromLook(H, { body: { form: 'fem' } }).body, MAP.heroes.body.fem);
   assert.equal(tabardFromLook(H, { body: { form: 'masc' } }).body, MAP.heroes.body.masc);
   // the warden's shield is worn; a two-hander leaves the off hand empty
-  const w = tabardFromLook(H, dressedLook(data.classes, data.items, { cls: 'warden', look: {}, gear: chapterGear(data.items, 'warden', 0) }));
+  const w = heroTabard(H, data, { cls: 'warden', gear: chapterGear(data.items, 'warden', 0) });
+  // a two-hander keeps the off hand empty on the body
+  assert.equal(wornOf(data, { cls: 'vanguard', gear: chapterGear(data.items, 'vanguard', 0) }).offhand?.id, 'none');
+  assert.deepEqual(tabardWear(H, { offhand: { id: 'none' } }).items, []);
   assert.ok(w.items.some(id => items[id].slot === 'offhand'), 'the warden carries no shield');
 });
 
-test('every enemy and boss: a high-detail model, or the old one on purpose (giants at the back edge always old)', () => {
-  const seen = { hd: [], legacy: [] };
+test('R2: every enemy, boss and story person has a Tabard, fal or kit-built body — nothing falls back to an old model', () => {
   for (const [kind, def] of [...Object.entries(data.enemies.foes), ...Object.entries(data.enemies.bosses)]) {
     const s = hdSpecFor(H, data, { side: 'foe', kind });
-    (s ? seen.hd : seen.legacy).push(kind);
-    const e = MAP.foes[kind] || MAP.bosses[kind];
-    if (def.backEdge) assert.equal(s, null, `${kind} stands at the back edge: it keeps its old model`);
-    if (e?.body) assert.ok(s, `${kind} maps to ${e.body} but draws the old model`);
+    assert.ok(s, `${kind} has no model`);
+    assert.ok(['fal', 'tabard', 'giant'].includes(s.type), `${kind}: ${s.type}`);
+    if (def.backEdge) assert.equal(s.type, 'giant', `${kind} stands at the back edge: a kit-built giant`);
+    assert.notEqual(s.body, 'drake', `${kind} is drawn as a dragon (owner D4: no dragons)`);
   }
-  assert.ok(seen.hd.length > 0, 'nothing is high detail');
-  // a story person mapped to Tabard is drawn from their own look
-  for (const [id, e] of lists(MAP.speakers)) if (e.tabard) assert.equal(hdSpecFor(H, data, { side: 'npc', speaker: id, lookDirect: data.story.speakers[id].look })?.type, 'tabard');
-  // with nothing loaded, nothing is high detail (the game keeps the old models)
+  // Ossmara is a stone serpent (owner D4: no dragons), the Brood Mother an Imp Queen on the winged imp
+  for (const k of ['ossmara_wrath', 'ossmara_mad']) assert.equal(hdSpecFor(H, data, { side: 'foe', kind: k }).giant, 'serpent');
+  assert.equal(hdSpecFor(H, data, { side: 'foe', kind: 'brood_mother' }).body, 'winged-imp');
+  assert.ok(hdSpecFor(H, data, { side: 'foe', kind: 'brood_mother' }).recolour, 'the Imp Queen is recoloured, not tinted');
+  for (const k of ['aldric_eternal', 'lantern_wraith']) { const s = hdSpecFor(H, data, { side: 'foe', kind: k }); assert.equal(s.type, 'fal'); assert.ok(s.aura && s.recolour && s.ghost, `${k}: a green see-through ghost with a flame aura`); }
+  // every story speaker with a look is a person on Tabard or fal; every speaker and boss a portrait
+  for (const [id, sp] of Object.entries(data.story.speakers)) {
+    if (sp.look) { const s = hdSpecFor(H, data, { side: 'npc', speaker: id }); assert.ok(s && (s.type === 'tabard' || s.type === 'fal'), `speaker ${id}`); }
+    if (sp.look || sp.boss) assert.ok(hdSpecFor(H, data, portraitWho(data, { who: id })), `portrait of ${id}`);
+  }
+  // heroes: always Tabard, with or without a preset
+  for (const cls of Object.keys(data.classes.classes)) assert.equal(hdSpecFor(H, data, { side: 'hero', cls, gear: {}, preset: null }).type, 'tabard');
+  // with nothing loaded, nothing can be drawn (the stand-in stays and the console says why)
   assert.equal(hdSpecFor(hdIndex(null, null, null), data, { side: 'foe', kind: 'thug' }), null);
 });
 
@@ -136,16 +148,16 @@ test('no wisps in anything a player reads (owner 2026-11-23: "NO MORE WISPS. Mak
   assert.equal(data.enemies.foes.wisp.name, 'Lantern Elemental');
 });
 
-test('high detail: every face and hair choice in the hero creator has its Tabard equivalent (owner 2026-11-23)', async () => {
-  const { LOOK } = await import('../../js/ui/looks.js');
+test('the creator offers Tabard own options: every hair style Tabard builds, the random looks only Tabard ids (R2.4)', async () => {
+  const { HAIR, RANDOM_LISTS, randomPreset } = await import('../../js/ui/looks.js');
   const { FACE_OPTIONS } = await import('../../../../avatar-3d/tabard/js/face.js');
   const hair = JSON.parse(readFileSync(new URL('../../../../avatar-3d/tabard/data/hair.json', import.meta.url)));
-  const styles = new Set([...Object.keys(hair.styles), ...Object.keys(hair.aliases || {})]);
-  for (const [id] of LOOK.hair) assert.ok(styles.has(id), `hair style ${id} has no Tabard hair`);
-  for (const key of ['eyes', 'brows', 'extras', 'facialHair', 'skin', 'eyeColor']) {
+  assert.deepEqual(HAIR.map(h => h[0]).sort(), Object.keys(hair.styles).sort(), 'the creator lists every Tabard hair style, and only those');
+  for (const [key, list] of Object.entries(RANDOM_LISTS)) {
     const have = new Set(FACE_OPTIONS[key].map(o => o[0]));
-    for (const [id] of LOOK[key]) assert.ok(have.has(id), `${key} ${id} has no Tabard face option`);
+    for (const id of list) assert.ok(have.has(id), `${key} ${id} has no Tabard face option`);
   }
+  for (let i = 0; i < 40; i++) { const p = randomPreset(); assert.ok(hair.styles[p.hair.id], p.hair.id); assert.equal(p.format, 'tabard-look'); }
   // the hero's look reaches Tabard as is (face + hair fields)
   const look = { body: { form: 'fem' }, skin: { color: '#8d5a3c' }, hair: { id: 'locs', color: '#1d1a22' }, eyes: { id: 'cat', color: '#4a7a4a' }, brows: { id: 'thin' }, extras: { id: 'freckles' }, facialHair: { id: 'none' } };
   const t = tabardFromLook(H, look);

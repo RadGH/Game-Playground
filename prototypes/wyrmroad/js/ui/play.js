@@ -21,7 +21,7 @@ import { hintScheme } from './party.js';
 function onlineParty(session, mine) {
   return session.G.heroes.map((h, i) => (session.localPids.includes(h.pid)
     ? { pid: h.pid, device: 'solo', heroId: mine, color: COLORS[i % 4] }
-    : { pid: h.pid, device: 'remote', remote: true, color: COLORS[i % 4], bot: { name: h.name, cls: h.cls, level: h.level, gear: h.gear || {}, look: h.look || {} } }));
+    : { pid: h.pid, device: 'remote', remote: true, color: COLORS[i % 4], bot: { name: h.name, cls: h.cls, level: h.level, gear: h.gear || {}, preset: h.preset || null } }));
 }
 
 export function playScreen(app, opts = {}) {
@@ -38,7 +38,7 @@ export function playScreen(app, opts = {}) {
   if (!session) {
     const heroes = party.map(s => {
       const h = s.bot || app.hero(s.heroId);
-      return { pid: s.pid, name: h.name, cls: h.cls, level: h.level, xp: h.xp, gear: h.gear, look: app.heroLook(h), ctrl: s.bot ? 'bot' : 'player' };
+      return { pid: s.pid, name: h.name, cls: h.cls, level: h.level, xp: h.xp, gear: h.gear, preset: h.preset || null, ctrl: s.bot ? 'bot' : 'player' };
     });
     session = createLocalSession({ data, T, chapter: ch.id, heroes, section: opts.section || 0, seed: (Math.random() * 1e9) >>> 0 });
   }
@@ -98,7 +98,7 @@ export function playScreen(app, opts = {}) {
     if (bscene?.open) return;
     const me = party.find(s => !s.bot && !s.remote), leadHero = me && G.heroes.find(h => h.pid === me.pid);
     const host = !session.online || session.isHost?.();
-    bscene = openBossScene(app, { host: stage, sceneId: e.scene, lead: leadHero ? { name: leadHero.name, look: leadHero.look } : null, canSkip: host,
+    bscene = openBossScene(app, { host: stage, sceneId: e.scene, lead: leadHero ? { name: leadHero.name, hero: { cls: leadHero.cls, gear: leadHero.gear || {}, preset: leadHero.preset || null } } : null, canSkip: host,
       scheme: me ? hintScheme(me, app.input.last) : 'kb',
       onDone: () => { if (!session.online) releaseHold(session.G); else if (host) session.release?.(); } });
     app.bossScene = bscene;
@@ -173,7 +173,7 @@ export function playScreen(app, opts = {}) {
         rows: party.map(s => {
           const h = s.bot || app.hero(s.heroId), e = G.heroes.find(x => x.pid === s.pid);
           return { pid: s.pid, bot: !!s.bot, heroId: s.heroId, name: h.name, cls: h.cls, color: s.color, damage: G.stats.damage[s.pid] || 0, kills: e?.kills || 0,
-            xp: e?.xpGained || 0, gold: e?.gold || 0, from: start.levels[s.pid], to: s.bot ? e?.level : h.level, items: found[s.pid] || [], lives: e?.lives ?? 0, look: s.bot && !s.remote ? app.heroLook(s.bot) : null, best: start.best[s.pid] || null,
+            xp: e?.xpGained || 0, gold: e?.gold || 0, from: start.levels[s.pid], to: s.bot ? e?.level : h.level, items: found[s.pid] || [], lives: e?.lives ?? 0, spec: s.bot && !s.remote ? app.heroSpec(s.bot) : null, best: start.best[s.pid] || null,
             finale: roads[s.pid]?.finale || null, roadChanged: !!roads[s.pid] && roads[s.pid].was.act1 !== roads[s.pid].now.act1 && !!roads[s.pid].was.act1 };
         }),
       };

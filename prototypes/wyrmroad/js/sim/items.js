@@ -129,19 +129,4 @@ export function chapterGear(ITEMS, cls, chapter, rarity = 'fine') {
   return g;
 }
 
-/** The avatar look with gear drawn on it: the class look, then each worn item's parts merged LAST. */
-export function dressedLook(CLASSES, ITEMS, { cls, look = {}, gear = {} }) {
-  const C = CLASSES.classes[cls];
-  const out = JSON.parse(JSON.stringify({ ...C.look, ...look }));
-  // Chibi 2.6 reads skin from body.skin; older looks kept it in skin.color
-  if (out.skin?.color && !out.body?.skin) out.body = { ...(out.body || {}), skin: out.skin.color };
-  for (const slot of SLOTS) {
-    const it = gear[slot]; const b = it && baseOf(ITEMS, it);
-    if (!b || !b.cls.includes(cls)) continue;
-    for (const [k, v] of Object.entries(b.look)) out[k] = { ...(out[k] || {}), ...v };
-  }
-  // A two-handed weapon keeps the off hand empty; the Duelist's second blade is its off hand item.
-  const wb = gear.weapon && baseOf(ITEMS, gear.weapon);
-  if (wb?.hand === 'two') out.offhand = { id: 'none' };
-  return out;
-}
+// (What a hero's gear shows on the body: js/render/hd-map.js wornOf — the hero is drawn by Tabard from that and their preset.)

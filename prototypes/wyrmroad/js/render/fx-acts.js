@@ -1,8 +1,8 @@
 // Acts II/III effects (js/sim/big.js + brawl.js): warned strips across and along the street ('col' / 'row'), each zone
 // look's landing (roots, teeth, claws, toll, fire of five kinds, molten bronze, shrieks, wisp bursts, quakes, arrow
-// rain, Ossmara's sky fire), lasting hazard patches, things rising out of the ground or fading in, big bodies'
-// parts slamming down, wing gusts, a boss calming, a partner enraged, and THE SHOWPIECE: Ossmara flying over and
-// breathing a line of fire across the street. Made from fx.js's pooled primitives plus a few pools of its own, all
+// rain, Ossmara's fire), lasting hazard patches, things rising out of the ground or fading in, big bodies'
+// parts slamming down, gusts, a boss calming, a partner enraged, and THE SHOWPIECE: Ossmara's stone back surging
+// through the ground behind the street while the road cracks open along one lane and fire bursts up through it. Made from fx.js's pooled primitives plus a few pools of its own, all
 // made at load (rule 29: nothing compiles mid-fight).
 //
 //   const acts = createActsFx(fxKit);   acts.handle(ev, G, actors) → true when handled · acts.syncZones(G) ·
@@ -153,36 +153,40 @@ export function createActsFx({ root, pool, take, give, spawn, sparks, flash, rin
     for (const [id, p] of patches) if (!seenP.has(id)) { give(p.name, p.o); patches.delete(id); }
   }
 
-  // ---------------------------------------------------------------- Ossmara overhead
-  let flyer = null;                                   // { obj, update(dt), play(name) } — built at chapter load (view.js)
+  // ---------------------------------------------------------------- Ossmara's fire through the road (owner D4: no flying)
+  // She is the land itself: her stone back surges through the ground behind the street, the road cracks open along one
+  // lane (a dark split that glows hotter as the warning runs out) and fire bursts up through the cracks (the zone's own
+  // flames when it lands). The old fly-over's numbers and timing are kept, so the fights play the same.
+  let flyer = null;                                   // { obj, update(dt) } — her body, built at chapter load (view.js)
   const passes = [];
   function skyPass(ev, G) {
     const gold = ev.fire !== 'green', L = ZONE_LOOKS[gold ? 'skyfire_gold' : 'skyfire_green'];
     const from = (Math.random() < 0.5 ? -1 : 1), x0 = G.camX - from * 22, x1 = G.camX + from * 22, dly = ev.delay || 1.2;
     passes.push({ t: 0, dly, x0, x1, z: ev.z, L, dir: from });
-    // a roar and a shadow running ahead of her along the road
-    spawn('disc', dly + 0.6, (o, k) => { const x = x0 + (x1 - x0) * Math.min(1, k * 1.05); o.position.set(x, 0.03, ev.z); o.scale.set(4.5, 1, 1.6); o.material.opacity = 0.32 * Math.sin(Math.PI * k); }, o => { o.material.color.set('#000000'); });
+    // the crack: runs along the lane from her side, dark, then glowing as the fire comes up under it
+    const half = Math.abs(ev.x1 - ev.x0) / 2 || 9, cx = (ev.x0 + ev.x1) / 2 || G.camX;
+    spawn('rect', dly + 0.5, (o, k) => { const run = Math.min(1, k * 1.6); o.position.set(cx - from * half * (1 - run), 0.045, ev.z); o.scale.set(half * 2 * run + 0.1, 1, 0.22 + 0.12 * k); o.material.opacity = 0.85 * (k > 0.85 ? (1 - k) / 0.15 : 1); }, o => { o.material.color.set('#1a0e08'); });
+    spawn('rect', dly + 0.5, (o, k) => { const run = Math.min(1, k * 1.6); o.position.set(cx - from * half * (1 - run), 0.05, ev.z); o.scale.set(half * 2 * run + 0.1, 1, 0.07 + 0.05 * k); o.material.opacity = (0.25 + 0.75 * k) * (k > 0.85 ? (1 - k) / 0.15 : 1); }, o => { o.material.color.set(L.color); });
+    // the ground shudders: dust and stones thrown up along the crack as it opens
+    for (let i = 0; i < (low ? 3 : 7); i++) after(dly * (i / 7), () => { const x = cx - from * half + from * half * 2 * Math.min(1, (i + 1) / 5); debris('rock', x, 0.1, ev.z, 1, '#5a4a3a', { speed: 2.5, up: 4 }); });
   }
   function updatePasses(dt) {
     if (flyer) flyer.obj.visible = passes.length > 0;
     for (let i = passes.length - 1; i >= 0; i--) {
       const P = passes[i]; P.t += dt;
-      // she sweeps along just behind the street's back edge, above the rooftops' eaves and in front of the houses, dipping
-      // as she breathes — her body and wings fill the top of the screen
+      // her stone back surges along behind the street's back edge: it rises out of the ground, runs the length of the
+      // screen and sinks again — the humps and the ridge of shards show, her head stays under
       const total = P.dly + 1.5, k = Math.min(1, P.t / total);
-      const x = P.x0 + (P.x1 - P.x0) * k, y = -0.2 - Math.sin(k * Math.PI) * 0.9, z = -5.2;     // (her feet; her back and wings reach ~8 m above)
+      const x = P.x0 + (P.x1 - P.x0) * k, y = -5.2 + Math.sin(k * Math.PI) * 3, z = -9;
       if (flyer) {
-        // turned along her flight, nose dipped toward the street (pitch about her own side axis) so her head and the fire
-        // are in the frame, dipping more as she breathes
-        flyer.obj.rotation.set(0.22 + 0.16 * Math.sin(k * Math.PI), P.dir > 0 ? Math.PI / 2 : -Math.PI / 2, 0, 'YXZ'); flyer.obj.position.set(x, y + 1.2, z);
+        flyer.obj.rotation.set(0, 0, 0); flyer.obj.position.set(x, y, z);
         flyer.update(dt);
       }
-      // the breath: from her mouth down to the lane, from just before the warning ends until it has passed
-      if (P.t > P.dly - 0.45 && P.t < P.dly + 0.6) {
-        const mx = x + P.dir * 4.6, my = y + 3.4;
+      // fire bursting up through the crack, from just before the warning ends until it has passed
+      if (P.t > P.dly - 0.3 && P.t < P.dly + 0.6) {
         for (let j = 0; j < (low ? 3 : 8); j++) {
-          const u = Math.random(), sx = mx + (Math.random() - 0.5) * 1.4, tx = mx + P.dir * 2 + (Math.random() - 0.5) * 3;
-          spawn('spark', 0.45, (o, kk) => { o.position.set(sx + (tx - sx) * kk, my + (0.3 - my) * kk, z + (P.z - z) * kk); o.scale.setScalar(0.8 + kk * 1.5); o.material.opacity = 0.85 * (1 - kk * kk); }, o => { o.material.color.set(u < 0.4 ? P.L.core : P.L.color); });
+          const u = Math.random(), sx = P.x0 + (P.x1 - P.x0) * 0.5 + (Math.random() - 0.5) * 18, up = 2 + Math.random() * 3;
+          spawn('spark', 0.5, (o, kk) => { o.position.set(sx, 0.1 + up * kk, P.z + (Math.random() - 0.5) * 0.2); o.scale.setScalar(0.6 + kk * 1.2); o.material.opacity = 0.9 * (1 - kk * kk); }, o => { o.material.color.set(u < 0.4 ? P.L.core : P.L.color); });
         }
       }
       if (P.t >= total) passes.splice(i, 1);
@@ -249,7 +253,7 @@ export function createActsFx({ root, pool, take, give, spawn, sparks, flash, rin
     handle, syncZones, ZONE_LOOKS,
     get flyer() { return flyer; }, get passes() { return passes.length; },
     update(dt) { updatePasses(dt); },
-    /** The Ossmara body that flies over (view.js builds it with a chapter that has sky fire); null to drop it. */
+    /** Ossmara's body that surges behind the street (view.js builds it with a chapter that has her fire); null to drop it. */
     setFlyer(b) { if (flyer?.obj) flyer.obj.visible = false; flyer = b; if (b) { b.obj.visible = false; root.add(b.obj); } },
     clear() {
       for (const w of warns.values()) { give('rect', w.base); give('rect', w.fill); give('frame', w.edge); } warns.clear();

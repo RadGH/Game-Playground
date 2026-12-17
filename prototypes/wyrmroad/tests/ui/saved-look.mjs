@@ -6,7 +6,6 @@ import { fileURLToPath } from 'node:url';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { chooseModels } from '../models-choice.mjs';
 import { normalizePreset, presetJSON } from '../../../../avatar-3d/tabard/js/preset.js';
 import { generateBanner } from '../../../../avatar-3d/tabard/js/banner.js';
 
@@ -22,7 +21,7 @@ const lines = []; let bad = 0;
 for (const phone of [false, true]) {
   const tag = phone ? 'phone' : 'desktop';
   const ctx = await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1366, height: 860 } });
-  await chooseModels(ctx, 'hd');
+ 
   await ctx.addInitScript(t => { try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('tabard.look', t); localStorage.removeItem('wyrmroad.save.v1'); sessionStorage.setItem('seeded', '1'); } } catch { /* */ } }, presetJSON(TRAVELLER));
   const page = await ctx.newPage();
   const errors = [];

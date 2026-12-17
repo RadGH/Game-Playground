@@ -15,9 +15,9 @@
 //     "to": 2,               walk somewhere first: metres from the stage centre (− = left), or a speaker id / "hero"
 //                            (stand beside them), "mark" (back to their own place), "off" (walk off and leave)
 //     "z": -0.8,             with a numeric "to": depth (− = up the street, + = toward the camera)
-//     "anim": "point",       one gesture when they get there — any Chibi clip: talk point cheer shrug nod headShake
-//                            laugh clap salute bowGreet wave kneel pray crossArms lookAround stretch drink, or a strike
-//                            (slam, overhead, castPoint…). A boss with a creature body roars ("talk") or strikes ("attack").
+//     "anim": "point",       one gesture when they get there (render/stage.js GESTURES): talk point cheer shrug nod
+//                            headShake wave kneel pray lookAround sleep, or a strike (slam, attack). A giant (Ossmara,
+//                            the Undermaw) talks, roars ("roar") or strikes; "rise", "sleep", "burrow" move her in the earth.
 //     "loop": "crossArms",   a pose held afterwards (crossArms kneel sitGround pray sleep lookAround…; "none" ends it)
 //     "face": "hero",        who to look at: a speaker id, "hero", "camera", "left" or "right"
 //                            (default: everyone looks at the speaker, the speaker at who they talk to)
@@ -77,7 +77,7 @@ export function storyScreen(app, opts = {}) {
   const chapter = data.chapters.chapters.find(c => c.id === chapterId);
   // the stage: the lead hero first, then anyone else in the party (opts.heroes: save heroes or bot heroes)
   const cast = [lead, ...(opts.heroes || []).filter(h => h && h !== lead && h.id !== lead?.id)].filter(Boolean)
-    .map(h => ({ id: h.id, name: h.name, cls: h.cls, look: h.look, gear: h.gear }));
+    .map(h => ({ id: h.id, name: h.name, cls: h.cls, preset: h.preset || null, gear: h.gear }));
   const stage = app.render?.createStage && !app.view.stub
     ? app.render.createStage(app.view, { data, scene, chapter, where: chapter?.intro === opts.scene ? 'start' : 'end', heroes: cast })
     : null;
@@ -108,10 +108,9 @@ export function storyScreen(app, opts = {}) {
   hints(); const offDev = app.input.onDevice(hints);
 
   function speaker(id) {
-    if (id === 'hero') return { name: lead?.name || 'You', spec: lead ? { look: app.heroLook(lead) } : null };
+    if (id === 'hero') return { name: lead?.name || 'You', spec: lead ? app.heroSpec(lead) : null };
     const sp = data.story.speakers[id] || { name: 'Someone' };
-    if (sp.boss) { const b = data.enemies.bosses[sp.boss]; return { name: sp.name, spec: b?.body === 'creature' ? { creature: b.look } : b ? { look: b.look } : null }; }
-    if (sp.look) return { name: sp.name, spec: { look: sp.look } };
+    if (sp.boss || sp.look) return { name: sp.name, spec: { who: id } };
     return { name: sp.name, spec: null, voice: true };
   }
   function line() {

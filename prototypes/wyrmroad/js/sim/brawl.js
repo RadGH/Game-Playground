@@ -70,7 +70,7 @@ export function actionOf(G, h) {
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const sgn = v => (v < 0 ? -1 : 1);
 
-/** Start a chapter. heroes: [{ pid, name, cls, level, xp, gear, ctrl: 'player' | 'bot', look }] */
+/** Start a chapter. heroes: [{ pid, name, cls, level, xp, gear, ctrl: 'player' | 'bot', preset }] (preset: the Tabard look, only drawn) */
 export function createBrawl({ data, T, chapter, heroes, seed = 1, section = 0, ally = true }) {
   const ch = data.chapters.chapters.find(c => c.id === chapter) || data.chapters.chapters[0];
   const chIndex = data.chapters.chapters.indexOf(ch);
@@ -96,7 +96,7 @@ export function addHero(G, h, i = G.heroes.length) {
   });
   const spell = spellIdOf(data.classes, h);
   Object.assign(e, {
-    stats: st, cls: h.cls, level: h.level || 1, xp: h.xp || 0, gear: h.gear || {}, look: h.look || null,
+    stats: st, cls: h.cls, level: h.level || 1, xp: h.xp || 0, gear: h.gear || {}, preset: h.preset || null,
     spell, charge: 0, chargeMax: data.classes.spells[spell]?.charge || 1,
     lives: T.lives + (st.effects.some(f => f.id === 'extralife') ? 1 : 0), combo: 0, comboT: 0,
     buf: Object.fromEntries([...EDGES, 'defend'].map(k => [k, 0])), defWas: false, blockT: 0, pickup: null, reviveT: 0, downClock: 0,

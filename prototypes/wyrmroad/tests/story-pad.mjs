@@ -6,7 +6,6 @@
 // view, and the drawn camera sits where the street's camera is (a frozen shot left it elsewhere).
 //   node prototypes/wyrmroad/tests/story-pad.mjs [--base http://localhost:8401]
 import { chromium } from 'playwright';
-import { chooseModels } from './models-choice.mjs';
 
 const args = process.argv.slice(2);
 const BASE = (args.includes('--base') ? args[args.indexOf('--base') + 1] : 'http://localhost:8401').replace(/\/$/, '');
@@ -21,7 +20,7 @@ const press = async (page, i, ms = 140) => { await page.evaluate(i => { window._
 
 for (const how of ['skip with Start', 'read to the end with A', 'read on with Y']) {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } });
-  await ctx.addInitScript(PAD); await chooseModels(ctx);
+  await ctx.addInitScript(PAD);
   const page = await ctx.newPage();
   await page.goto(`${BASE}/prototypes/wyrmroad/`);
   await page.waitForFunction(() => window.gameEye?.state().screen === 'title' && window.gameEye.state().view === 'ready', null, { timeout: 120000 });

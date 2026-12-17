@@ -8,7 +8,6 @@ import { fileURLToPath } from 'node:url';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { chooseModels } from '../models-choice.mjs';
 import { EXTRA } from '../../../../avatar-3d/tabard/js/anims-catalog.js';
 
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
@@ -20,7 +19,7 @@ const RUNS = [['desktop', 'vanguard'], ['desktop', 'duelist'], ['desktop', 'arca
 for (const [tag, cls] of RUNS) {
   const phone = tag === 'phone';
   const ctx = await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1366, height: 860 } });
-  await chooseModels(ctx, 'hd');
+ 
   await ctx.addInitScript(() => { try { if (!sessionStorage.getItem('seeded')) { localStorage.removeItem('wyrmroad.save.v1'); sessionStorage.setItem('seeded', '1'); } } catch { /* */ } });
   const page = await ctx.newPage();
   const errors = [];

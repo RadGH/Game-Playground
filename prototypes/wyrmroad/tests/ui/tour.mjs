@@ -2,23 +2,22 @@
 // title → new hero (every creator tab) → map → Peddler → bag → spells → intro scene → the first chapter (real keys or
 // taps) → pause menu, settings, controls → the whole chapter (a bot plays the hero for speed, real inputs at the start)
 // → results + rating → closing scene → map; then local co-op join. Fails on any console error.
-//   node prototypes/wyrmroad/tests/ui/tour.mjs [desktop|phone] [--base http://localhost:8401] [--full]
+//   node prototypes/wyrmroad/tests/ui/tour.mjs [desktop|phone] [--base http://localhost:8401] [--full] [--out <folder under tests/shots>]
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chooseModels } from '../models-choice.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const view = args.find(a => a === 'desktop' || a === 'phone') || 'desktop';
 const BASE = (args[args.indexOf('--base') + 1] && args.includes('--base') ? args[args.indexOf('--base') + 1] : 'http://localhost:8401').replace(/\/$/, '');
 const FULL = args.includes('--full');
-const OUT = join(HERE, '..', 'shots', 'ui'); mkdirSync(OUT, { recursive: true });
+const OUT = join(HERE, '..', 'shots', args.includes('--out') ? args[args.indexOf('--out') + 1] : 'ui'); mkdirSync(OUT, { recursive: true });
 const phone = view === 'phone';
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 const ctx = await b.newContext({ viewport: phone ? { width: 402, height: 780 } : { width: 1280, height: 800 }, isMobile: phone, hasTouch: phone, deviceScaleFactor: 1 });
-await chooseModels(ctx);
+
 const page = await ctx.newPage();
 const errors = [];
 page.on('pageerror', e => errors.push('page: ' + e.message));
@@ -39,7 +38,7 @@ await shot('title', 3500);
 await tap('[data-act="new"]');
 await page.waitForFunction(() => window.gameEye.state().screen === 'creator');
 await shot('creator-class', 3000);
-for (const t of ['face', 'hair', 'body']) { await tap(`[data-tab="${t}"]`); await shot(`creator-${t}`, 1200); }
+for (const t of ['body', 'face', 'hair']) { await tap(`[data-tab="${t}"]`); await shot(`creator-${t}`, t === 'body' ? 1500 : 2800); }   // Face / Hair: the camera glides in
 await tap('[data-tab="class"]'); await tap('[data-cls="duelist"]'); await shot('creator-duelist', 2000);
 await tap('[data-act="create"]');
 await page.waitForFunction(() => window.gameEye.state().screen === 'map');

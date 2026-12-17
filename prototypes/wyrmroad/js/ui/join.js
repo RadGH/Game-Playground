@@ -8,7 +8,7 @@ import { hp as n } from '../../../../shared/format.js';
 import { SCHEMES, keyLabel, schemeFor } from '../input/bindings.js';
 import { COLORS, COLOR_NAMES } from './party.js';
 import { newHero } from '../save.js';
-import { randomLook, randomName } from './looks.js';
+import { randomPreset, randomName } from './looks.js';
 
 const DEVICE_NAME = { kb: 'Keyboard', kbL: 'Keyboard, left keys', kbR: 'Keyboard, right keys', touch: 'Touch' };
 const KEY_DEVICES = ['kb', 'kbL', 'kbR'];
@@ -65,7 +65,7 @@ export function joinScreen(app) {
   }
   function quick(i) {
     const cls = CLASS_ORDER[(i + app.save.heroes.length) % 4];
-    const h = newHero(data, { name: randomName(Math.random, app.save.heroes.map(x => x.name)), cls, look: randomLook(data.classes, cls) });
+    const h = newHero(data, { name: randomName(Math.random, app.save.heroes.map(x => x.name)), cls, preset: randomPreset() });
     app.save.heroes.push(h); app.saveNow();
     seats[i].heroId = h.id; app.note(`${h.name} the ${CLASS_NAMES[cls]} joins your heroes.`); draw();
   }
@@ -100,7 +100,7 @@ export function joinScreen(app) {
         </div>
       </article>`;
     }).join('');
-    seats.forEach((s, i) => { const h = s?.heroId && app.hero(s.heroId); if (h) app.portrait({ look: app.heroLook(h) }, 160).then(url => { const el = box.querySelector(`[data-portrait="${i}"]`); if (el && url && seats[i]?.heroId === h.id) el.innerHTML = `<img src="${url}" alt="">`; }); });
+    seats.forEach((s, i) => { const h = s?.heroId && app.hero(s.heroId); if (h) app.portrait(app.heroSpec(h), 160).then(url => { const el = box.querySelector(`[data-portrait="${i}"]`); if (el && url && seats[i]?.heroId === h.id) el.innerHTML = `<img src="${url}" alt="">`; }); });
     const sat = seats.filter(Boolean), allReady = sat.length > 0 && sat.every(s => s.ready);
     const start = root.querySelector('[data-act="start"]'); start.disabled = !allReady;
     root.querySelector('.wr-join-status').textContent = !sat.length ? 'Nobody has joined yet.' : allReady ? `${sat.length} ready. Starting…` : `${sat.filter(s => s.ready).length} of ${sat.length} ready`;

@@ -14,9 +14,9 @@
 //   st.update(dt)                         // every frame (draws the view)
 //   st.dispose()                          // the camera goes back to the game, the stage actors leave
 import * as THREE from 'three';
-import { CHIBI_ANIMS, HERO_HEIGHT } from './actors.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { HERO_HEIGHT } from './actors.js';
 import { glowTex } from './kit.js';
-import { CHIBI2_CLIP_SECONDS } from '../../../../avatar-3d/js/chibi2-motion.js';
 
 /** Where a scene stands on each street when the scene says nothing: the chapter's start, or its end (the boss's ground). */
 const STAGE_AT = {
@@ -28,8 +28,10 @@ const STAGE_AT = {
 };
 const WALK = 1.7, ENTER_FROM = 4.8;
 const MOODS = new Set(['neutral', 'happy', 'sad', 'angry', 'surprised', 'afraid']);
-/** Gestures a Chibi can make on a line (the clip names), and what a creature does instead. */
-const CREATURE_ANIM = a => (/attack|slam|smash|point|cheer|roar/.test(a) ? 'attack' : 'talk');
+/** Gestures a person can make on a line (the clip names data/hd-models.json `clips` maps to Tabard / fal clips) and
+ *  how long each lasts; what a giant does instead. */
+export const GESTURES = { talk: 2.5, point: 1.4, kneel: 3, pray: 3, cheer: 1.6, headShake: 1.2, nod: 1, shrug: 1.2, lookAround: 3.2, wave: 2, sleep: 3.6, slam: 1.05, attack: 0.85 };
+const GIANT_ANIM = a => (/roar/.test(a) ? 'roar' : /attack|slam|smash|point|cheer/.test(a) ? 'attack' : 'talk');
 const ease = (cur, want, k) => cur + (want - cur) * k;
 /**
  * GIANTS ON STAGE. Speakers too big to walk on: they stand behind the street, facing it. Ossmara is on stage wherever she
@@ -43,6 +45,16 @@ export const GIANTS = {
   voice: { kind: th => (th === 'lanternvoid' ? 'aldric_eternal' : 'lantern_wraith'), on: th => ['lanternvoid', 'crown_burning', 'abbey_wraith'].includes(th) },
   undermaw: { kind: () => 'undermaw', on: th => th === 'maw' },
 };
+/** The lantern the hero carries on the hold road: Tabard's painted Hooded Storm Lantern (loaded once, ~0.3 m tall). */
+let LANTERN = null;
+function beltLantern() {
+  if (!LANTERN) LANTERN = new GLTFLoader().loadAsync(new URL('../../../../avatar-3d/tabard/models/props/wpn_lantern_storm.glb', import.meta.url).href).then(g => {
+    const m = g.scene, box = new THREE.Box3().setFromObject(m), h = Math.max(0.05, box.max.y - box.min.y);
+    m.scale.setScalar(0.36 / h); m.position.y = -box.max.y * (0.36 / h);   // hung by its top ring
+    const wrap = new THREE.Group(); wrap.add(m); return wrap;
+  });
+  return LANTERN;
+}
 /** Story moments a direction's `fx` can play (see the format in js/ui/story.js). */
 export const STAGE_FX = ['bell', 'lanternBreak', 'rise', 'roar', 'fire', 'greenfire', 'dawn', 'flash', 'quake', 'heal', 'crown', 'chains', 'calm'];
 /** Camera moves a direction's `cam` can ask for, besides a speaker id. */
@@ -68,7 +80,7 @@ export function createStage(view, { data, scene, chapter, where = 'start', heroe
   heroes.slice(0, 4).forEach((h, i) => {
     const id = i ? 'hero' + (i + 1) : 'hero';
     const mark = { x: at - 1.55 - i * 1.0, z: Z0 + HERO_Z[i] - 0.15 };
-    const e = ent('st-' + id, { side: 'hero', cls: h.cls, look: h.look || {}, gear: h.gear || {}, x: mark.x - ENTER_FROM - i * 0.8, z: mark.z, dir: 1 });
+    const e = ent('st-' + id, { side: 'hero', cls: h.cls, preset: h.preset || null, gear: h.gear || {}, x: mark.x - ENTER_FROM - i * 0.8, z: mark.z, dir: 1 });
     G.heroes.push(e);
     who.set(id, actor(id, e, mark, { goal: { ...mark }, hero: true, name: h.name }));
   });
@@ -77,7 +89,7 @@ export function createStage(view, { data, scene, chapter, where = 'start', heroe
     const sp = data.story.speakers?.[id], G0 = GIANTS[id];
     if (G0) { if (!G0.on(theme)) return null; const kind = G0.kind(theme), def = data.enemies.bosses[kind]; return def ? { side: 'foe', kind, height: def.height, giant: true, homeZ: -4.2, turn: Math.PI / 2 } : null; }
     if (!sp || sp.voice) return null;
-    if (sp.look) return { side: 'npc', lookDirect: sp.look, speaker: id, height: sp.height || HERO_HEIGHT };   // speaker: its high-detail model (data/hd-models.json speakers)
+    if (sp.look) return { side: 'npc', speaker: id, height: sp.height || HERO_HEIGHT };   // its model: data/hd-models.json speakers
     const foeId = sp.boss || sp.foe || id, def = data.enemies.bosses[foeId] || data.enemies.foes[foeId];
     return def ? { side: 'foe', kind: foeId, height: def.height } : null;
   }
@@ -258,14 +270,16 @@ export function createStage(view, { data, scene, chapter, where = 'start', heroe
   }
   function play(a, anim) {
     const body = view.actors?.get(a.e.id)?.body;
-    const name = body?.kind === 'creature' ? CREATURE_ANIM(anim) : (CHIBI_ANIMS.includes(anim) ? anim : 'talk');
-    const dur = Math.min(2.6, CHIBI2_CLIP_SECONDS[name] || 1.2);
+    const name = body?.kind === 'giant' ? GIANT_ANIM(anim) : (GESTURES[anim] ? anim : 'talk');
+    const dur = Math.min(2.6, GESTURES[name] || 1.2);
     G.events.push({ type: 'move', id: a.e.id, anim: name, dur });
     a.busy = dur;
   }
 
   // ---------------------------------------------------------------------------------------- giants, the lantern, story fx
-  const GIANT_MOVES = { rise: { to: 0, dur: 2.8 }, sleep: { to: -2.8, dur: 7 }, fly: { to: 16, dur: 4.5 } };
+  // Ossmara is the land itself (owner D4): she rises out of the ground, settles back into it, and leaves by sinking away
+  // through the earth ('burrow'; 'fly' in older scene data means the same)
+  const GIANT_MOVES = { rise: { to: 0, dur: 2.8 }, sleep: { to: -2.8, dur: 7 }, burrow: { to: -11, dur: 4.5 }, fly: { to: -11, dur: 4.5 } };
   function giantStep(a, dt) {
     const e = a.e;
     if (e.state === 'gone') { if (bodyReady(a)) e.state = 'idle'; else return; }
@@ -275,40 +289,41 @@ export function createStage(view, { data, scene, chapter, where = 'start', heroe
     if (a.move) {
       const M = a.move; M.t += dt; const k = Math.min(1, M.t / M.dur), s2 = k * k * (3 - 2 * k);
       e.y = M.y0 + (M.to - M.y0) * s2;
-      if (M.name === 'fly') { e.z = M.z0 - 18 * s2; e.x = M.x0 + 10 * s2; if (k >= 1) { a.left = true; e.state = 'gone'; } }
-      if (M.name === 'rise' && Math.random() < 0.5) view.fx?.sparks(e.x + (Math.random() - 0.5) * 5, 0.2, -3.6, '#d8ecff', 2, { speed: 2, up: 7, size: 0.3, life: 1 });
+      if (M.name === 'fly' || M.name === 'burrow') { e.z = M.z0 - 6 * s2; e.x = M.x0 + 8 * s2; if (k >= 1) { a.left = true; e.state = 'gone'; } }
+      // the ground breaks round her as she rises or sinks: dust and thrown stones
+      if ((M.name === 'rise' || M.name === 'burrow' || M.name === 'fly') && Math.random() < 0.5) { view.fx?.sparks(e.x + (Math.random() - 0.5) * 6, 0.2, -3.8, '#b8a890', 2, { speed: 2, up: 6, size: 0.3, life: 1 }); if (Math.random() < 0.25) view.fx?.debris('rock', e.x + (Math.random() - 0.5) * 5, 0.2, -3.6, 2, '#6a5a4a', { speed: 4, up: 5 }); }
       if (k >= 1) a.move = null;
       return;
     }
     if (a.busy > 0) { a.busy -= dt; return; }
     if (a.then.length) {
       const n = a.then.shift(), G1 = GIANT_MOVES[n];
-      if (G1) { a.move = { name: n, t: 0, dur: G1.dur, y0: e.y, to: G1.to, x0: e.x, z0: e.z }; play(a, n === 'fly' ? 'attack' : 'talk'); if (n !== 'sleep') view.shake?.(0.25); return; }
-      if (n === 'roar') { play(a, 'attack'); storyFx('roar', a); return; }
+      if (G1) { a.move = { name: n, t: 0, dur: G1.dur, y0: e.y, to: G1.to, x0: e.x, z0: e.z }; play(a, n === 'rise' ? 'roar' : 'talk'); if (n !== 'sleep') view.shake?.(0.25); return; }
+      if (n === 'roar') { play(a, 'roar'); storyFx('roar', a); return; }
       play(a, n);
     }
   }
   // the lantern on the hold road: hung at the lead hero's belt, its green flame breathing — brighter on its own lines
   let lantern = null, voiceLine = false;
   const usesVoice = scene.lines.some(([s2]) => s2 === 'voice') || (scene.cast || []).includes('voice');
+  // (R2.9: Tabard's own painted Hooded Storm Lantern on the Tabard hip bone; a green flame glowing inside its glass)
   if (usesVoice && !GIANTS.voice.on(theme) && who.has('hero')) {
     const g = new THREE.Group();
-    const iron = new THREE.MeshToonMaterial({ color: '#1e2420' }), glass = new THREE.MeshBasicMaterial({ color: '#5aff7a', transparent: true, opacity: 0.85 });
-    const frameM = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.22, 0.16), glass); g.add(frameM);
-    for (const y of [-0.12, 0.12]) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.03, 0.2), iron); c.position.y = y; g.add(c); }
-    const top = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.1, 4), iron); top.position.y = 0.18; g.add(top);
-    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: '#5aff7a', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); g.add(halo);
-    view.scene.add(g);
-    lantern = { g, halo, broken: false, mats: [iron, glass, halo.material], geos: [frameM.geometry, top.geometry] };
+    const flame = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: '#7aff8a', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); flame.scale.setScalar(0.12); flame.position.y = -0.17; g.add(flame);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: '#5aff7a', blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); halo.position.y = -0.17; g.add(halo);
+    g.visible = false; view.scene.add(g);
+    lantern = { g, halo, broken: false, mats: [halo.material, flame.material], geos: [] };
+    beltLantern().then(m => { if (!lantern || closed) return; const L = m.clone(); L.traverse(o => { if (o.isMesh) o.castShadow = true; }); L.position.y = -0.04; g.add(L); }).catch(e => console.warn('[wyrmroad] belt lantern:', e?.message));
   }
   const _hp = new THREE.Vector3();
   function lanternStep(dt) {
-    const L = lantern, ac = view.actors?.get('st-hero'), hips = ac?.body?.chibi?.parts?.hips;
+    const L = lantern, ac = view.actors?.get('st-hero'), hips = ac?.body?.hips;
     L.g.visible = !L.broken && !!hips && ac.group.visible;
     if (!L.g.visible) return;
     hips.getWorldPosition(_hp);
-    const yaw = ac.yaw ?? 0, ox = -0.26, oz = 0.1;      // the hero's left hip, a little forward
-    L.g.position.set(_hp.x + Math.cos(yaw) * ox + Math.sin(yaw) * oz, _hp.y - 0.2, _hp.z - Math.sin(yaw) * ox + Math.cos(yaw) * oz);
+    const yaw = ac.yaw ?? 0, ox = 0.28, oz = 0.12;      // the hero's left hip, a little forward (clear of a held weapon's hilt)
+    L.g.position.set(_hp.x + Math.cos(yaw) * ox + Math.sin(yaw) * oz, _hp.y + 0.04, _hp.z - Math.sin(yaw) * ox + Math.cos(yaw) * oz);
+    L.g.rotation.y = yaw;
     L.t = (L.t || 0) + dt;
     const talking = voiceLine && shown < lineText.length + 2, pulse = talking ? 1.6 + 0.6 * Math.abs(Math.sin(L.t * 9)) : 0.9 + 0.1 * Math.sin(L.t * 2);
     L.halo.scale.setScalar(0.55 * pulse); L.halo.material.opacity = talking ? 1 : 0.7;
@@ -357,7 +372,6 @@ export function createStage(view, { data, scene, chapter, where = 'start', heroe
       default: break;
     }
   }
-  const MOUTH = { a: 'ah', o: 'o', u: 'o', e: 'ee', i: 'ee', y: 'ee', m: 'm', b: 'b', p: 'm', f: 'f', v: 'v' };
   let closed = false;
   function update(dt) {
     // closed: never take the camera back. The story screen reads the controller inside its frame loop, so a pad press
@@ -393,13 +407,10 @@ export function createStage(view, { data, scene, chapter, where = 'start', heroe
     // the speaker's mouth follows the letters being written; everyone else's face rests (or holds its mood)
     mouthT -= dt;
     for (const a of who.values()) {
-      const c = view.actors?.get(a.e.id)?.body?.chibi; if (!c) continue;
+      const b = view.actors?.get(a.e.id)?.body; if (!b?.talk) continue;      // Tabard faces: speech + a mood (hd.js)
       const talking = a === focus && shown < lineText.length + 2 && readyFlag;
-      if (talking && mouthT <= 0) {
-        const ch2 = (lineText[Math.max(0, shown - 1)] || ' ').toLowerCase();
-        c.setMouthShape?.(MOUTH[ch2] || (/[a-z]/.test(ch2) ? 'open' : 'closed'), /[a-z]/.test(ch2) ? 0.85 : 0);
-      } else if (!talking) c.setMouthShape?.('closed', 0);
-      c.setExpression?.(a.mood || 'neutral', a.mood ? 0.8 : 0);
+      if (mouthT <= 0 || !talking) b.talk(talking && /[a-z]/i.test(lineText[Math.max(0, shown - 1)] || ' ') || (talking && shown < lineText.length));
+      b.mood(a.mood || 'neutral');
     }
     if (mouthT <= 0) mouthT = 0.075;
     if (lantern) lanternStep(dt);

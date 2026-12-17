@@ -1,43 +1,32 @@
-// The hero creator's choices (Chibi 2.6 look fields — avatar-3d/CHIBI26.md M7: body.form 'masc' | 'fem'; face slots from
-// avatar-3d/js/chibi25-options.js) with our own names, plus random names, random looks
-// and the solo companion. A hero's look is merged over its class look and its gear is drawn on top (sim/items.js
-// dressedLook), so the class's build is kept in body. Chibi 2.6 reads the skin colour from body.skin (avatar-3d
-// chibi2-face.js); skin.color is kept beside it for the game's own data shape. The form alone decides the chest (owner
-// 2026-11-21: masculine flat, feminine round — js/render/actors.js bodyShape); an old save's body.chestSize is ignored.
+// A hero's looks (R2, 2026-12-16): Tabard's own options. Every hero is a Tabard traveller whose look is a Tabard
+// appearance preset (avatar-3d/tabard/js/preset.js: body, skin, face, hair, hair extra, banner, display toggles). The
+// creator lists the face options from Tabard (js/face.js FACE_OPTIONS) and the hair styles below (every style Tabard's
+// hair layer builds, data/hair.json, with our own names); this module also makes random looks and names, and the solo
+// companion. Pure (no three.js): node tests and the bots import it.
 import { starterGear, rollItem } from '../sim/items.js';
 import { rng } from '../sim/rng.js';
+import { normalizePreset, MARK_IDS } from '../../../../avatar-3d/tabard/js/preset.js';
 
-export const LOOK = {
-  skin: [['#f6d7bd', 'Fair'], ['#f0c9a8', 'Light'], ['#e7b48f', 'Warm'], ['#d59c74', 'Tan'], ['#c98e66', 'Olive'], ['#a9714c', 'Bronze'], ['#8d5a3c', 'Brown'], ['#5e3b28', 'Deep']],
-  hair: [['short', 'Short'], ['side_part', 'Side part'], ['bangs', 'Fringe'], ['bob', 'Bob'], ['long', 'Long'], ['wavy', 'Wavy'], ['ponytail', 'Ponytail'],
-    ['bun', 'Bun'], ['braids', 'Braids'], ['spiky', 'Spiky'], ['curly', 'Curly'], ['afro', 'Big curls'], ['mohawk', 'Crest'], ['undercut', 'Undercut'],
-    ['topknot', 'Top knot'], ['high_ponytail', 'High ponytail'], ['twin_tails', 'Twin tails'], ['messy', 'Messy'], ['locs', 'Locs'],
-    ['long_braid', 'Long braid'], ['wolf_cut', 'Wolf cut'], ['curly_bob', 'Curly bob'], ['warrior_braids', 'Warrior braids'], ['buzz', 'Cropped'], ['bald', 'Shaved']],
-  // natural colours first (the default and random hair come from these), a few dyed ones after
-  hairColor: [['#1d1a22', 'Black'], ['#3b2618', 'Dark brown'], ['#5a3a22', 'Brown'], ['#7a2e1a', 'Auburn'], ['#b0431e', 'Copper red'],
-    ['#e6c25a', 'Golden blonde'], ['#f1e6c8', 'Platinum'], ['#9a9aa2', 'Grey'], ['#4a6a8a', 'Dusk blue'], ['#6a4a7a', 'Plum'], ['#3f6a4a', 'Moss']],
-  eyes: [['round', 'Round'], ['almond', 'Almond'], ['storybook', 'Storybook'], ['narrow', 'Narrow'], ['sleepy', 'Sleepy'], ['doe', 'Wide'], ['sharp', 'Sharp'], ['hooded', 'Hooded'], ['cat', 'Upswept']],
-  eyeColor: [['#5a3a22', 'Brown'], ['#3a6a9a', 'Blue'], ['#4a7a4a', 'Green'], ['#8a6a3a', 'Hazel'], ['#6a6a7a', 'Grey'], ['#9a5a2a', 'Amber']],
-  brows: [['straight', 'Straight'], ['arched', 'Arched'], ['thick', 'Thick'], ['thin', 'Thin'], ['soft', 'Soft'], ['bushy', 'Bushy'], ['slanted', 'Slanted'], ['curved', 'High curve']],
-  extras: [['none', 'None'], ['freckles', 'Freckles'], ['freckles_nose', 'Freckles over the nose'], ['blush_soft', 'Soft blush'], ['scar', 'Scar'],
-    ['scar_brow', 'Scar through the brow'], ['beauty_mark', 'Beauty mark'], ['warpaint', 'War paint'], ['star_mark', 'Star mark']],
-  facialHair: [['none', 'None'], ['stubble', 'Stubble'], ['short_beard', 'Short beard'], ['full', 'Full beard'], ['goatee', 'Goatee'], ['mustache', 'Moustache'], ['mutton_chops', 'Mutton chops'],
-    // Tabard O15b: beards with volume (Tabard draws them; same ids as avatar-3d/tabard js/face.js FACE_OPTIONS)
-    ['short_boxed', 'Short boxed'], ['long_full', 'Long full beard'], ['forked', 'Forked beard'], ['braided', 'Braided beard'],
-    ['chin_strap', 'Chin strap'], ['van_dyke', 'Pointed goatee'], ['handlebar', 'Handlebar moustache'], ['side_whiskers', 'Side whiskers']],
-  // Tabard O15c: hair extras and their colours
-  hairExtra: [['none', 'None'], ['ribbon', 'Ribbon'], ['beads', 'Hair beads'], ['flower', 'Flower'], ['headband', 'Headband'], ['rings', 'Braid rings']],
-  hairExtraColor: [['#b8323a', 'Red'], ['#d9a441', 'Gold'], ['#3d6fb6', 'Blue'], ['#4f8a4b', 'Green'], ['#7b4aa0', 'Purple'], ['#f2efe6', 'White'], ['#2a2a30', 'Black'], ['#b87333', 'Copper']],
-  // Tabard O16a: face paint / tattoo designs, lips, eye paint, age (Tabard paints them; same ids as js/face.js FACE_OPTIONS)
-  paint: [['none', 'None'], ['twin_stripes', 'Twin stripes'], ['dot_arc', 'Dot arcs'], ['eye_band', 'Eye band'], ['leaf', 'Leaf'],
-    ['chin_lines', 'Chin lines'], ['brow_sigil', 'Brow sigil'], ['half_mask', 'Half mask'], ['chevrons', 'Chevrons']],
-  paintColor: [['#2a4a8a', 'Woad blue'], ['#a3302a', 'Red clay'], ['#c58a2e', 'Ochre'], ['#1f1c20', 'Charcoal'], ['#ece6da', 'Chalk white'], ['#3d6b3a', 'Moss green'], ['#5a3a7a', 'Violet'], ['#c9a13a', 'Gold']],
-  lips: [['none', 'Natural'], ['#b5605e', 'Rose'], ['#c08a76', 'Nude'], ['#d06a52', 'Coral'], ['#8a3048', 'Berry'], ['#5e2a42', 'Plum'], ['#a8121e', 'Crimson'], ['#241c22', 'Black'], ['#2d4f8f', 'Blue']],
-  eyePaint: [['none', 'None'], ['liner', 'Liner'], ['winged', 'Winged liner'], ['shadow', 'Shadow'], ['smoky', 'Liner and shadow']],
-  eyePaintColor: [['#1d1a1f', 'Black'], ['#4a2e1e', 'Brown'], ['#5e2a5a', 'Plum'], ['#2a6a6a', 'Teal'], ['#c9a13a', 'Gold'], ['#2d4f8f', 'Blue'], ['#3d6b3a', 'Green'], ['#a8a8b4', 'Silver']],
-  age: [['none', 'None'], ['lines', 'Fine lines'], ['older', 'Older']],
-  form: [['masc', 'Masculine'], ['fem', 'Feminine']],
-};
+/** Every hair style Tabard builds (data/hair.json), in the creator's order, with Wyrmroad's names. */
+export const HAIR = [['short', 'Short'], ['side_part', 'Side part'], ['bangs', 'Fringe'], ['bob', 'Bob'], ['long', 'Long'], ['wavy', 'Wavy'],
+  ['ponytail', 'Ponytail'], ['bun', 'Bun'], ['braids', 'Braids'], ['spiky', 'Spiky'], ['curly', 'Curly'], ['afro', 'Big curls'], ['mohawk', 'Crest'],
+  ['undercut', 'Undercut'], ['topknot', 'Top knot'], ['high_ponytail', 'High ponytail'], ['twin_tails', 'Twin tails'], ['messy', 'Messy'],
+  ['locs', 'Locs'], ['long_braid', 'Long braid'], ['wolf_cut', 'Wolf cut'], ['curly_bob', 'Curly bob'], ['warrior_braids', 'Warrior braids'],
+  ['war_braid', 'Long war braid'], ['side_shave_braid', 'Side-shaved braid'], ['wild_mane', 'Wild mane'], ['elven_long', 'Long and straight'],
+  ['twin_braids', 'Twin braids'], ['crown_braid', 'Crown braid'], ['ridge_mohawk', 'Ridge crest'], ['flowing_waves', 'Flowing waves'],
+  ['short_spiky', 'Short spiky'], ['warrior_topknot', 'Warrior top knot'], ['buzz', 'Cropped'], ['bald', 'Shaved']];
+/** Natural colours first (the default and random hair come from these), a few dyed ones after. */
+export const HAIR_COLOURS = [['#1d1a22', 'Black'], ['#3b2618', 'Dark brown'], ['#5a3a22', 'Brown'], ['#7a2e1a', 'Auburn'], ['#b0431e', 'Copper red'],
+  ['#e6c25a', 'Golden blonde'], ['#f1e6c8', 'Platinum'], ['#9a9aa2', 'Grey'], ['#4a6a8a', 'Dusk blue'], ['#6a4a7a', 'Plum'], ['#3f6a4a', 'Moss']];
+/** Hair styles a random masculine look leaves out (they are open to everyone in the creator). */
+const FEM_ONLY_RANDOM = new Set(['twin_tails', 'long_braid', 'twin_braids', 'crown_braid', 'bangs', 'bob']);
+// the random pickers' lists: the same ids as Tabard's FACE_OPTIONS (tests/render/hd-models.test.mjs checks every one)
+const SKIN = ['#f6d7bd', '#f0c9a8', '#e7b48f', '#d59c74', '#c98e66', '#a9714c', '#8d5a3c', '#5e3b28'];
+const EYES = ['round', 'almond', 'storybook', 'narrow', 'sleepy', 'doe', 'sharp', 'hooded', 'cat'];
+const EYE_COLOURS = ['#5a3a22', '#3a6a9a', '#4a7a4a', '#8a6a3a', '#6a6a7a', '#9a5a2a'];
+const BROWS = ['straight', 'arched', 'thick', 'thin', 'soft', 'bushy', 'slanted', 'curved'];
+const BEARDS = ['stubble', 'short_beard', 'full', 'goatee', 'mustache', 'mutton_chops', 'short_boxed', 'long_full', 'forked', 'braided', 'chin_strap', 'van_dyke', 'handlebar', 'side_whiskers'];
+export const RANDOM_LISTS = { skin: SKIN, eyes: EYES, eyeColor: EYE_COLOURS, brows: BROWS, facialHair: BEARDS, extras: MARK_IDS };
 
 export const NAMES = ['Ash', 'Bryn', 'Corra', 'Dain', 'Edda', 'Fenn', 'Garrow', 'Hale', 'Ilse', 'Jory', 'Linnet', 'Marek', 'Nell', 'Orrin', 'Pell',
   'Quill', 'Rowan', 'Sabe', 'Teagan', 'Ulla', 'Vey', 'Wren', 'Yarrow', 'Zeb', 'Brannock', 'Cass', 'Doran', 'Elsabet', 'Hollis', 'Merrit', 'Odile', 'Perrin'];
@@ -52,38 +41,24 @@ export function contrast(a, b) {
 }
 export const HAIR_CONTRAST = 1.9;
 /** Natural hair colours that stand apart from this skin (hair never reads as a skin-coloured mask). */
-export const hairFor = skin => LOOK.hairColor.slice(0, NATURAL_HAIR).filter(([c]) => contrast(c, skin) >= HAIR_CONTRAST);
+export const hairFor = skin => HAIR_COLOURS.slice(0, NATURAL_HAIR).filter(([c]) => contrast(c, skin) >= HAIR_CONTRAST);
 
 export function randomName(rand = Math.random, not = []) {
   for (let i = 0; i < 20; i++) { const n = pickOf(rand, NAMES); if (!not.includes(n)) return n; }
   return pickOf(rand, NAMES);
 }
 
-/** A look the creator edits: every field the creator offers, built on the class's build. */
-export function randomLook(CLASSES, cls, rand = Math.random) {
-  const C = CLASSES.classes[cls];
-  const form = rand() < 0.5 ? 'masc' : 'fem';
-  const p = list => pickOf(rand, list)[0];
-  const skin = p(LOOK.skin);
-  return {
-    body: { ...(C.look.body || {}), form, skin },
-    skin: { color: skin },
-    hair: { id: p(LOOK.hair.filter(h => form === 'fem' || !['twin_tails', 'long_braid'].includes(h[0]))), color: p(hairFor(skin)) },
-    eyes: { id: p(LOOK.eyes), color: p(LOOK.eyeColor) },
-    brows: { id: p(LOOK.brows) },
-    extras: { id: rand() < 0.55 ? 'none' : p(LOOK.extras) },
-    facialHair: { id: form === 'masc' && rand() < 0.4 ? p(LOOK.facialHair.slice(1)) : 'none' },
-  };
-}
-
-/** The class look as a starting point for the creator (keeps the class's hair and skin). */
-export function classLook(CLASSES, cls) {
-  const C = CLASSES.classes[cls], skin = C.look.skin?.color || LOOK.skin[2][0], want = C.look.hair?.color;
-  return {
-    body: { ...(C.look.body || {}), form: 'masc', skin }, skin: { color: skin },
-    hair: { id: C.look.hair?.id || 'short', color: want && contrast(want, skin) >= HAIR_CONTRAST ? want : hairFor(skin)[0][0] }, eyes: { id: 'round', color: LOOK.eyeColor[0][0] },
-    brows: { id: 'straight' }, extras: { id: 'none' }, facialHair: { id: 'none' },
-  };
+/** A random traveller: a clean Tabard preset (body, skin, eyes, brows, maybe a mark and a beard, hair that stands out). */
+export function randomPreset(rand = Math.random) {
+  const body = rand() < 0.5 ? 'male' : 'female';
+  const skin = pickOf(rand, SKIN);
+  const hairList = HAIR.filter(([id]) => id !== 'bald' && (body === 'female' || !FEM_ONLY_RANDOM.has(id)));
+  return normalizePreset({
+    body, skin,
+    face: { eyes: pickOf(rand, EYES), eyeColor: pickOf(rand, EYE_COLOURS), brows: pickOf(rand, BROWS),
+      marks: rand() < 0.55 ? [] : [pickOf(rand, MARK_IDS)], beard: body === 'male' && rand() < 0.4 ? pickOf(rand, BEARDS) : 'none' },
+    hair: { id: pickOf(rand, hairList)[0], color: pickOf(rand, hairFor(skin))[0] },
+  });
 }
 
 /** The solo partner (PLAN §0): a bot hero of another class at your level, in this chapter's plain gear. */
@@ -97,7 +72,7 @@ export function companionFor(data, lead, chIndex, seed = 7) {
     if (it) gear[slot] = { ...it, rarity: 'common', bonus: [] };
   }
   return {
-    id: 'companion', name: randomName(rand, [lead.name]), cls, look: randomLook(data.classes, cls, rand), level: lead.level,
+    id: 'companion', name: randomName(rand, [lead.name]), cls, preset: randomPreset(rand), level: lead.level,
     xp: data.classes.levels[lead.level - 1] || 0, gold: 0, gear, bag: [],
     story: { reached: 5, done: [], ending: null }, playTime: 0, best: {}, bot: true,
   };

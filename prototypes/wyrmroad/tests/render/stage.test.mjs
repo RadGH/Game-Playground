@@ -9,9 +9,8 @@ import { register } from 'node:module';
 register('../../../../avatar-3d/tests/three-loader.mjs', import.meta.url);
 // just enough canvas for the stage's few soft-glow textures (the lantern, the dawn) under node
 globalThis.document ??= { createElement: () => ({ width: 0, height: 0, getContext: () => new Proxy({}, { get: (t, k) => (k in t ? t[k] : (/^create.*Gradient$/.test(k) ? () => ({ addColorStop() {} }) : () => {})) }) }) };
-const { createStage, STAGE_FX, STAGE_CAMS, GIANTS } = await import('../../js/render/stage.js');
+const { createStage, STAGE_FX, STAGE_CAMS, GIANTS, GESTURES } = await import('../../js/render/stage.js');
 const { mergeActs } = await import('../../js/sim/route.js');
-const { CHIBI_ANIMS } = await import('../../js/render/actors.js');
 
 const J = f => JSON.parse(readFileSync(new URL('../../data/' + f + '.json', import.meta.url)));
 const data = mergeActs({ story: J('story'), chapters: J('chapters'), enemies: J('enemies'), classes: J('classes'), items: J('items'), acts: J('acts'), storyActs: J('story-acts') });   // all three acts
@@ -22,7 +21,7 @@ const MOODS = ['neutral', 'happy', 'sad', 'angry', 'surprised', 'afraid'];
 function fakeView(w = 1280, h = 800) {
   const events = [], faces = [], shots = [];
   const bodies = new Map();
-  const body = id => { if (!bodies.has(id)) bodies.set(id, { kind: 'chibi', anim: 'idle', chibi: { setMouthShape() {}, setExpression: (m, k) => faces.push([id, m, k]) } }); return bodies.get(id); };
+  const body = id => { if (!bodies.has(id)) bodies.set(id, { kind: 'tabard', anim: 'idle', talk() {}, mood: m => faces.push([id, m]) }); return bodies.get(id); };
   return {
     events, faces, shots, size: { w, h },
     actors: { get: id => ({ body: body(id), group: { position: { x: 0, y: 0, z: 0 }, visible: true }, height: 1.75, yaw: 0 }), clear() {} },
@@ -31,7 +30,7 @@ function fakeView(w = 1280, h = 800) {
     setShot(s) { if (s) shots.push(s); }, update() {}, handle(evs) { events.push(...evs); }, setChapter: async () => {},
   };
 }
-const HERO = { id: 'h1', name: 'Ash', cls: 'vanguard', look: {}, gear: {} };
+const HERO = { id: 'h1', name: 'Ash', cls: 'vanguard', preset: null, gear: {} };
 function run(st, secs) { for (let t = 0; t < secs; t += 1 / 30) st.update(1 / 30); }
 function act(scene, { chapter = data.chapters.chapters[0], heroes = [HERO], view = fakeView() } = {}) {
   const st = createStage(view, { data, scene, chapter, heroes });
@@ -120,7 +119,7 @@ test('story.json: every stage direction names real people, clips, moods, cameras
   const people = new Set([...Object.keys(data.story.speakers), 'hero', 'hero2', 'hero3', 'hero4']);
   const faces = new Set([...people, 'camera', 'left', 'right']), cams = new Set([...people, ...STAGE_CAMS]);
   const KEYS = new Set(['who', 'move', 'to', 'z', 'anim', 'loop', 'face', 'mood', 'cam', 'enter', 'exit', 'wait', 'fx']);
-  const GIANT_MOVES = ['rise', 'sleep', 'fly', 'roar'];
+  const GIANT_MOVES = ['rise', 'sleep', 'burrow', 'roar'];   // Ossmara moves through the earth (owner D4): no 'fly'
   for (const [id, sc] of Object.entries(data.story.scenes)) {
     if (sc.stage) { const th = typeof sc.stage === 'string' ? sc.stage : sc.stage.theme; assert.ok(!th || THEMES.includes(th), `${id}: stage ${th} is a street`); }
     for (const c of sc.cast || []) assert.ok(people.has(c), `${id}: cast ${c}`);
@@ -131,9 +130,9 @@ test('story.json: every stage direction names real people, clips, moods, cameras
         for (const k of Object.keys(d)) assert.ok(KEYS.has(k), `${at}: unknown direction "${k}"`);
         if (d.who) assert.ok(people.has(d.who), `${at}: who ${d.who}`);
         if (d.to != null) assert.ok(typeof d.to === 'number' || people.has(d.to) || ['mark', 'off'].includes(d.to), `${at}: to ${d.to}`);
-        if (d.anim) assert.ok(CHIBI_ANIMS.includes(d.anim) || GIANT_MOVES.includes(d.anim), `${at}: anim ${d.anim} is a Chibi clip or a giant's move`);
+        if (d.anim) assert.ok(GESTURES[d.anim] || GIANT_MOVES.includes(d.anim), `${at}: anim ${d.anim} is a gesture or a giant's move`);
         if (d.fx) for (const f of [].concat(d.fx)) assert.ok(STAGE_FX.includes(f), `${at}: fx ${f}`);
-        if (d.loop) assert.ok(d.loop === 'none' || CHIBI_ANIMS.includes(d.loop), `${at}: loop ${d.loop}`);
+        if (d.loop) assert.ok(d.loop === 'none' || GESTURES[d.loop], `${at}: loop ${d.loop}`);
         if (d.face) assert.ok(faces.has(d.face), `${at}: face ${d.face}`);
         if (d.mood) assert.ok(MOODS.includes(d.mood), `${at}: mood ${d.mood}`);
         if (d.cam) assert.ok(cams.has(d.cam), `${at}: cam ${d.cam}`);

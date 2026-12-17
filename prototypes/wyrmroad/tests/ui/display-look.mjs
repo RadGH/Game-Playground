@@ -8,7 +8,6 @@ import { fileURLToPath } from 'node:url';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { chooseModels } from '../models-choice.mjs';
 
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const base = arg('base', 'http://localhost:8401');
@@ -18,7 +17,7 @@ const lines = []; let bad = 0;
 for (const phone of [false, true]) {
   const tag = phone ? 'phone' : 'desktop';
   const ctx = await browser.newContext(phone ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: 1366, height: 860 } });
-  await chooseModels(ctx, 'hd');
+ 
   await ctx.addInitScript(() => { try { if (!sessionStorage.getItem('seeded')) { localStorage.removeItem('wyrmroad.save.v1'); sessionStorage.setItem('seeded', '1'); } } catch { /* */ } });
   const page = await ctx.newPage();
   const errors = [];

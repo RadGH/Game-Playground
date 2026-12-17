@@ -1,6 +1,9 @@
 // Render screenshots for looking at by eye (ONE browser, two pages at a time, closed at the end):
-//   node prototypes/wyrmroad/tests/render-shots.mjs [--base http://192.168.1.34:8401] [--only desktop|phone] [--ch millbrook] [--jobs 2]
-//        [--part chapters|acts|story|creator] [--models hd]   (default: all; acts = every Act II/III street mid-fight + each big boss)
+//   node prototypes/wyrmroad/tests/render-shots.mjs [--base http://localhost:8401] [--only desktop|phone] [--ch millbrook] [--jobs 2]
+//        [--part chapters|acts|story|story-acts|creator|stress] [--out dir] [--foes 16] [--q low]
+//   (default: all; acts = every Act II/III street mid-fight + each big boss; stress = the frame measurement only)
+// Since R2 (2026-12-16) every body is Tabard / fal / kit-built: there is no models choice any more. Run it under the
+// machine-wide heavy lock (playground/tools/browser-guard.cjs: the Playwright hook takes it).
 // story: the real game's staged story scenes (js/render/stage.js) at 1280×800 and 390×664 — a few lines of several
 // scenes, each checked: everyone built (no stand-ins), the speaker facing who they talk to and the listeners facing the
 // speaker, the speaker on screen above the speech box. creator: the hero creator (Class, Face close-up, Body with both
@@ -11,12 +14,15 @@
 // tests/shots/render/. Exits 1 on any console error.
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { chooseModels } from './models-choice.mjs';
+import { fileURLToPath } from 'node:url';
+import { resolve, join } from 'node:path';
 
 const args = process.argv.slice(2), flag = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
-const BASE = flag('--base', 'http://192.168.1.34:8401'), only = flag('--only'), onlyCh = flag('--ch'), JOBS = +flag('--jobs', 2);
-const MODELS = flag('--models', 'legacy');   // --models hd: every shot with the high-detail models (js/render/hd.js); names get an hd- prefix
-const OUT = new URL('./shots/render/' + (flag('--models', 'legacy') === 'hd' ? 'hd/' : ''), import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
+const BASE = flag('--base', 'http://localhost:8401'), only = flag('--only'), onlyCh = flag('--ch'), JOBS = +flag('--jobs', 2);
+// a real file path on Windows too (URL.pathname gave /D:/… there: "mkdir D:\D:\…" — R0 finding, fixed R2)
+const OUT = join(flag('--out') ? resolve(flag('--out')) : fileURLToPath(new URL('./shots/render/', import.meta.url)), '/');
+mkdirSync(OUT, { recursive: true });
+const STRESS_FOES = +flag('--foes', 12), STRESS_Q = flag('--q', 'high');
 const DEMO = `${BASE}/prototypes/wyrmroad/tests/render-demo.html`;
 // [chapter, seconds simulated before drawing (lands in the first fights), heroes]
 const CHAPTERS = [['millbrook', 9, 2], ['thornwood', 9, 3], ['saltmere', 9, 2], ['greyspire', 9, 3], ['spine', 9, 2], ['crownhollow', 9, 4]];
@@ -53,7 +59,7 @@ async function open(view, url) {
   return page;
 }
 async function demo(view, name, query, wait = 2500) {
-  const page = await open(view, `${DEMO}?${query}&models=${MODELS}`);
+  const page = await open(view, `${DEMO}?${query}`);
   await page.waitForFunction(() => window.demo?.ready, null, { timeout: 180000 });
   await page.waitForTimeout(wait);
   await page.screenshot({ path: `${OUT}${view}-${name}.png` });
@@ -73,17 +79,16 @@ async function preview(view) {
 
 /** The real game, with one hero of each form made through the game's own save code. */
 async function game(view) {
-  await chooseModels(gameContexts[view], MODELS);
   const page = await gameContexts[view].newPage();
   page.on('console', m => { if (m.type() === 'error') errors.push(`game ${view}: ${m.text()}`); });
   page.on('pageerror', e => errors.push(`game ${view}: ${e.message}`));
   await page.goto(`${BASE}/prototypes/wyrmroad/index.html`);
   await page.waitForFunction(() => window.app?.view && window.app.screen === 'title', null, { timeout: 120000 });
   await page.evaluate(async () => {
-    const S = await import('/prototypes/wyrmroad/js/save.js'), { randomLook } = await import('/prototypes/wyrmroad/js/ui/looks.js');
-    const a = window.app, look = randomLook(a.data.classes, 'vanguard', (() => { let x = 7; return () => (x = (x * 9301 + 49297) % 233280) / 233280; })());
-    look.body.form = 'fem'; look.hair = { id: 'long_braid', color: '#7a2e1a' };
-    const h = S.newHero(a.data, { name: 'Ash', cls: 'vanguard', look });
+    const S = await import('/prototypes/wyrmroad/js/save.js'), { randomPreset } = await import('/prototypes/wyrmroad/js/ui/looks.js');
+    const a = window.app, preset = randomPreset((() => { let x = 7; return () => (x = (x * 9301 + 49297) % 233280) / 233280; })());
+    preset.body = 'female'; preset.face.beard = 'none'; preset.hair = { id: 'long_braid', color: '#7a2e1a' };
+    const h = S.newHero(a.data, { name: 'Ash', cls: 'vanguard', preset });
     a.save.heroes.push(h); a.save.lastHero = h.id;
   });
   return page;
@@ -125,22 +130,24 @@ async function creatorShots(view) {
   await page.evaluate(() => window.app.go('creator'));
   await page.waitForSelector('.wr-creator .wr-preview'); await page.waitForTimeout(4500);
   await page.screenshot({ path: `${OUT}${view}-creator-class.png` });
-  await page.click('[data-tab="face"]'); await page.waitForTimeout(2500);
-  await page.screenshot({ path: `${OUT}${view}-creator-face.png` });
+  // Face and Hair: the camera close on the head (Tabard's own options, R2.4)
+  for (const tab of ['face', 'hair']) { await page.click(`[data-tab="${tab}"]`); await page.waitForTimeout(2800); await page.screenshot({ path: `${OUT}${view}-creator-${tab}.png` }); }
   await page.click('[data-tab="body"]'); await page.waitForTimeout(600);
-  for (const form of ['masc', 'fem']) {
-    await page.click(`[data-toggle="form"][data-v="${form}"]`); await page.click('[data-act="spin"]').catch(() => {}); await page.waitForTimeout(3500);
-    await page.screenshot({ path: `${OUT}${view}-creator-body-${form}.png` });
+  for (const body of ['male', 'female']) {
+    await page.click(`[data-toggle="body"][data-v="${body}"]`); await page.click('[data-act="spin"]').catch(() => {}); await page.waitForTimeout(3500);
+    await page.screenshot({ path: `${OUT}${view}-creator-body-${body}.png` });
     await page.click('[data-act="spin"]').catch(() => {});
   }
+  await page.click('[data-banner="new"]'); await page.waitForTimeout(3000);
+  await page.screenshot({ path: `${OUT}${view}-creator-banner.png` });
   const rows = await page.evaluate(() => [...document.querySelectorAll('.wr-tab-body [data-row]')].map(r => r.dataset.row));
-  if (rows.join() !== 'form') errors.push(`creator ${view}: the Body tab shows ${rows.join(', ')} (want only the body form)`);
+  if (rows.join() !== 'body,skin,banner,bannerOn') errors.push(`creator ${view}: the Body tab shows ${rows.join(', ')}`);
   console.log(`${view}-creator`.padEnd(36), 'Body tab rows:', rows.join(', '));
   await page.close();
 }
 
 const jobs = [];
-for (const view of Object.keys(part && part !== 'acts' ? {} : contexts)) {
+for (const view of Object.keys(part && part !== 'acts' ? {} : contexts)) {   // (stress: none of these)
   if (only && only !== view) continue;
   for (const c of ACTS) if (!onlyCh || onlyCh === c.id) jobs.push(async () => (await demo(view, `act-${c.id}`, `ch=${c.id}&n=2&skip=9`, 3000)).close());
   if (!onlyCh) for (const [name, qy] of SKY) jobs.push(async () => (await demo(view, name, qy, 4100)).close());
@@ -165,15 +172,16 @@ if (contexts.desktop && !onlyCh && (!part || part === 'chapters')) jobs.push(asy
 let next = 0;
 await Promise.all(Array.from({ length: Math.max(1, JOBS) }, async () => { while (next < jobs.length) { const j = jobs[next++]; try { await j(); } catch (e) { errors.push(String(e)); console.log('FAILED', e.message); } } }));
 
-// frame time: 4 heroes + 12 extra foes, measured alone over a few seconds of play
-if (contexts.desktop && (!part || part === 'chapters')) {
-  const page = await demo('desktop', 'stress-4h-12f', `ch=${onlyCh || 'thornwood'}&n=4&skip=8&foes=12`, 6000);
+// frame time: 4 heroes + N extra foes (--foes, --q), measured alone over a few seconds of play
+const SV = only === 'phone' ? 'phone' : 'desktop';
+if (contexts[SV] && (!part || part === 'chapters' || part === 'stress')) {
+  const page = await demo(SV, `stress-4h-${STRESS_FOES}f-${STRESS_Q}`, `ch=${onlyCh || 'thornwood'}&n=4&skip=8&foes=${STRESS_FOES}&q=${STRESS_Q}`, 6000);
   const samples = [];
-  for (let i = 0; i < 4; i++) { await page.waitForTimeout(1100); samples.push(await page.evaluate(() => ({ ...window.demo.stamp, ...window.demo.view.stats(), foes: window.demo.G.foes.filter(f => f.state !== 'dead').length }))); }
+  for (let i = 0; i < 6; i++) { await page.waitForTimeout(1100); samples.push(await page.evaluate(() => ({ ...window.demo.stamp, ...window.demo.view.stats(), foes: window.demo.G.foes.filter(f => f.state !== 'dead').length, mem: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null }))); }
   report.frame = samples;
   const avg = k => samples.reduce((a, s) => a + s[k], 0) / samples.length, tm = k => samples.reduce((a, s) => a + s.timing[k], 0) / samples.length;
-  console.log(`frame (4 heroes + ${samples.at(-1).foes} foes, software GPU): ${avg('fps').toFixed(1)} fps, whole frame ${avg('cpuMs').toFixed(1)} ms; sync ${tm('actors').toFixed(2)} ms, world+fx ${tm('world').toFixed(2)} ms, render submit ${tm('render').toFixed(2)} ms; ${Math.round(avg('calls'))} draw calls, ${Math.round(avg('triangles') / 1000)}k triangles`);
-  await page.screenshot({ path: `${OUT}desktop-stress-4h-12f-later.png` });
+  console.log(`frame (${SV}, ${STRESS_Q}, 4 heroes + ${samples.at(-1).foes} foes): ${avg('fps').toFixed(1)} fps, whole frame ${avg('cpuMs').toFixed(1)} ms (worst ${Math.max(...samples.map(s => s.worstMs)).toFixed(1)}); sync ${tm('actors').toFixed(2)} ms, world+fx ${tm('world').toFixed(2)} ms, render submit ${tm('render').toFixed(2)} ms; ${Math.round(avg('calls'))} draw calls, ${Math.round(avg('triangles') / 1000)}k triangles; ${Math.round(avg('textures'))} textures, ${Math.round(avg('geometries'))} geometries; JS heap ${samples.at(-1).mem} MB`);
+  await page.screenshot({ path: `${OUT}${SV}-stress-later.png` });
   await page.close();
 }
 await browser.close();

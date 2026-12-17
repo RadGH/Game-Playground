@@ -29,7 +29,7 @@ test('a real hero passes: starter kit, rolled loot of every rarity; old spell sl
   for (const cls of Object.keys(data.classes.classes)) {
     const gear = starterGear(data.items, cls);
     for (let ch = 0; ch < 6; ch++) for (let k = 0; k < 30; k++) { const it = rollItem(data.items, { chapter: ch, cls, rand: r, minRarity: k % 2 ? 'storied' : 'common' }); if (it) { assert.ok(cleanItem(data.items, it, null, cls), JSON.stringify(it)); } }
-    const h = cleanHero(data, { name: 'Ash', cls, level: 8, xp: data.classes.levels[7] + 5, gear, spells: ['frost_ring', 'whatever'], look: { hair: { id: 'short', color: '#222222' }, skin: '#c08060' }, story: { reached: 3 } });
+    const h = cleanHero(data, { name: 'Ash', cls, level: 8, xp: data.classes.levels[7] + 5, gear, spells: ['frost_ring', 'whatever'], preset: { format: 'tabard-look', v: 5, body: 'male', hair: { id: 'short', color: '#222222' }, skin: '#c08060' }, story: { reached: 3 } });
     assert.ok(!h.error, h.error); assert.equal(h.level, 8); assert.equal(h.reached, 3); assert.equal(h.spells, undefined, 'the one spell comes with the class');
   }
   // legendary bases roll as legendary and pass
@@ -53,9 +53,10 @@ test('junk heroes are refused, each with a reason the screen can show', () => {
   ];
   for (const h of bad) { const r = cleanHero(data, h); assert.ok(r.error, 'refused: ' + JSON.stringify(h)?.slice(0, 120)); assert.equal(typeof r.error, 'string'); }
   // odd but harmless fields are cleaned, not refused
-  const r = cleanHero(data, { ...ok, name: '', xp: 1e12, look: { hair: { id: 'x'.repeat(80), color: '#fff' }, 'bad key': 1, deep: { a: { b: 1 } } }, story: { reached: 99 } });
+  const r = cleanHero(data, { ...ok, name: '', xp: 1e12, preset: { format: 'tabard-look', hair: { id: 'x'.repeat(80), color: '#fff' }, 'bad key': 1, deep: { a: { b: 1 } }, slots: { mainhand: { item: 'legend_blade' } } }, story: { reached: 99 } });
   assert.ok(!r.error); assert.equal(r.name, 'Vanguard'); assert.equal(r.xp, data.classes.levels[2] - 1, 'xp kept inside the level');
-  assert.equal(r.reached, 5, 'no choices yet: the road ends at Crownhollow (Acts II/III follow choices)'); assert.deepEqual(r.look, { hair: { color: '#fff' }, deep: {} });
+  assert.equal(r.reached, 5, 'no choices yet: the road ends at Crownhollow (Acts II/III follow choices)'); assert.equal(r.preset.hair.color, '#3b2618', 'a bad colour → the default'); assert.equal(r.preset.hair.id, 'short', 'an over-long id → the default'); assert.equal(r.preset.deep, undefined); assert.equal(r.preset.slots, undefined, 'no gear claims');
+  assert.equal(cleanHero(data, { ...ok, preset: { look: 'not a preset' } }).preset, null, 'not a preset: a default traveller is drawn');
 });
 
 test('inputs: packed small, presses survive being used together', () => {

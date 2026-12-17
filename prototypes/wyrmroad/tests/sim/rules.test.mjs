@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createBrawl, step, spawnFoe, alive, STEP, startMove, deal, addCrate, fireShot, defendKind, actionOf, levelUp } from '../../js/sim/brawl.js';
-import { heroStats, itemStats, rollItem, starterGear, dressedLook, baseOf, levelFor, SLOTS } from '../../js/sim/items.js';
+import { heroStats, itemStats, rollItem, starterGear, baseOf, levelFor, SLOTS } from '../../js/sim/items.js';
+import { wornOf } from '../../js/render/hd-map.js';
 import { play, loadData, loadT } from '../../tools/botrun.mjs';
 import { hasLongDecimal } from '../../../../shared/format.js';
 
@@ -282,7 +283,7 @@ test('gear: every class has a full set in every chapter, rarer is stronger, lege
   const sumGear = Object.values(gear).reduce((a, it) => a + (itemStats(data.items, it).def || 0), 0);
   assert.equal(s.def, s.base.def + sumGear);
   // a two-hander keeps the off hand empty on the body
-  const look = dressedLook(data.classes, data.items, { cls: 'vanguard', gear: starterGear(data.items, 'vanguard') });
+  const look = wornOf(data, { cls: 'vanguard', gear: starterGear(data.items, 'vanguard') });
   assert.equal(look.offhand.id, 'none');
   // no long decimals anywhere an item card prints
   for (let i = 0; i < 200; i++) { const it = rollItem(data.items, { chapter: i % 6, cls: classes[i % 4], rand: Math.random, minRarity: 'rare' }); for (const v of Object.values(itemStats(data.items, it))) assert.ok(!hasLongDecimal(String(v)), String(v)); }

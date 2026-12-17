@@ -3,7 +3,7 @@
 import { accountButton } from '../../../../shared/rgs-signin.js';
 import { icon } from './icons.js';
 import { esc, CLASS_NAMES } from './text.js';
-import { randomLook } from './looks.js';
+import { randomPreset } from './looks.js';
 import { rng } from '../sim/rng.js';
 import { starterGear } from '../sim/items.js';
 import { progressOf } from '../sim/route.js';
@@ -63,7 +63,7 @@ export function titleScreen(app) {
   let cast = [...save.heroes].sort((a, b) => (b.created || 0) - (a.created || 0)).slice(0, 4);
   if (!cast.length) {
     const rand = rng(11);
-    cast = ['vanguard', 'arcanist', 'duelist', 'warden'].map(cls => ({ name: CLASS_NAMES[cls], cls, level: 1, look: randomLook(data.classes, cls, rand), gear: starterGear(data.items, cls) }));
+    cast = ['vanguard', 'arcanist', 'duelist', 'warden'].map(cls => ({ name: CLASS_NAMES[cls], cls, level: 1, preset: randomPreset(rand), gear: starterGear(data.items, cls) }));
   }
   app.showcase(cast);
   app.audio.ambience('millbrook');

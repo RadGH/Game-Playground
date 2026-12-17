@@ -7,7 +7,7 @@ import { icon } from './icons.js';
 import { esc } from './text.js';
 import { fmt } from '../../../../shared/format.js';
 import { openSheet } from './kit.js';
-import { displayOfLook, setDisplay } from '../render/tabard-look.js';
+import { displayOfHero, setDisplay } from '../render/tabard-look.js';
 import { getTextureFilter, setTextureFilter } from '../../../../shared/texfilter.js';
 import { SCHEMES, ACTION_NAMES, ACTION_HELP, keyName, padName, KEYBOARD_LAYOUTS, MOUSE_LABELS } from '../input/bindings.js';
 
@@ -72,8 +72,6 @@ export function openSettings(app) {
       <div class="wr-toggle">${['high', 'low'].map(q => `<button type="button" class="${S.quality === q ? 'on' : ''}" data-q="${q}" aria-pressed="${S.quality === q}">${q === 'high' ? 'High' : 'Low'}</button>`).join('')}</div></div>
     <div class="wr-set-row"><div><b>Textures</b><small data-tex-sub>${esc(TEX_TEXT[getTextureFilter()])}</small></div>
       <div class="wr-toggle" role="group" aria-label="Textures">${['crisp', 'smooth'].map(m => `<button type="button" class="${getTextureFilter() === m ? 'on' : ''}" data-tex="${m}" aria-pressed="${getTextureFilter() === m}">${m === 'crisp' ? 'Crisp' : 'Smooth'}</button>`).join('')}</div></div>
-    <div class="wr-set-row"><div><b>Characters</b><small data-models-sub>${esc(MODELS_TEXT[S.models === 'hd' ? 'hd' : 'legacy'])}</small></div>
-      <div class="wr-toggle" role="group" aria-label="Character models">${['hd', 'legacy'].map(m => `<button type="button" class="${(S.models === 'hd' ? 'hd' : 'legacy') === m ? 'on' : ''}" data-models="${m}" aria-pressed="${(S.models === 'hd' ? 'hd' : 'legacy') === m}">${m === 'hd' ? 'High detail' : 'Legacy'}</button>`).join('')}</div></div>
     ${layoutRow(S)}
     ${sw('shake', 'Screen shake', 'Big hits and the waking road shake the view')}
     ${sw('damageNumbers', 'Damage numbers', 'Numbers float up from every hit')}
@@ -90,8 +88,6 @@ export function openSettings(app) {
     if (f) { const k = f.dataset.flag; app.setSetting(k, !S[k]); f.classList.toggle('on', S[k]); f.setAttribute('aria-pressed', S[k]); f.querySelector('span').textContent = S[k] ? 'On' : 'Off'; app.audio.play('ui.click'); return; }
     const L = e.target.closest('[data-layout]');
     if (L) { pickLayout(app, sh.body, L.dataset.layout); return; }
-    const md = e.target.closest('[data-models]');
-    if (md) { app.setSetting('models', md.dataset.models); app.audio.play('ui.click'); sh.body.querySelectorAll('[data-models]').forEach(b => { const on = b.dataset.models === md.dataset.models; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); sh.body.querySelector('[data-models-sub]').textContent = MODELS_TEXT[md.dataset.models]; return; }
     const tx = e.target.closest('[data-tex]');
     if (tx) { setTextureFilter(tx.dataset.tex); app.audio.play('ui.click'); sh.body.querySelectorAll('[data-tex]').forEach(b => { const on = b.dataset.tex === getTextureFilter(); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); sh.body.querySelector('[data-tex-sub]').textContent = TEX_TEXT[getTextureFilter()]; return; }
     const q = e.target.closest('[data-q]');
@@ -104,14 +100,13 @@ export function openSettings(app) {
 
 /**
  * Your hero's look (owner F12 2026-12-03): show the helmet, show the cape and — while the helmet shows — open the face
- * cover (a visor tips up, a mask is pulled down; a closed great helm stays shut). Kept with the hero (its look and its
- * Tabard preset, so the account copy carries it); in a chapter the hero changes at once, online everyone sees it.
- * Drawn on the hand-painted characters (Characters: High detail).
+ * cover (a visor tips up, a mask is pulled down; a closed great helm stays shut). Kept in the hero's Tabard preset (so
+ * the account copy carries it); in a chapter the hero changes at once, online everyone sees it.
  */
 const HERO_FLAGS = { helm: 'showHelm', cape: 'showCape', face: 'faceOpen' };
 function heroLookRows(app) {
   const h = currentHero(app); if (!h) return '';
-  const d = displayOfLook(h.look);
+  const d = displayOfHero(h);
   const row = (k, label, sub, on) => `<div class="wr-set-row"><div><b>${esc(label)}</b><small>${esc(sub)}</small></div><button type="button" class="wr-btn wr-toggle-btn${on ? ' on' : ''}" data-hero-flag="${k}" aria-pressed="${on}"><span>${on ? 'On' : 'Off'}</span><i class="wr-switch"></i></button></div>`;
   return row('helm', `${h.name}: show helmet`, 'Off: the helmet still counts, only the hair shows', d.showHelm)
     + row('cape', `${h.name}: show cape`, 'Off: the cape still counts, it is just not drawn', d.showCape)
@@ -119,21 +114,19 @@ function heroLookRows(app) {
 }
 function heroLookFlip(app, k) {
   const h = currentHero(app), key = HERO_FLAGS[k]; if (!h || !key) return;
-  const on = !displayOfLook(h.look)[key];
+  const on = !displayOfHero(h)[key];
   setDisplay(h, key, on);
   app.saveNow?.();
   const s = app.session;
-  if (s?.online) app.sendOnline?.({ t: 'display', [k]: on });          // the room puts it in the look every snapshot carries
+  if (s?.online) app.sendOnline?.({ t: 'display', [k]: on });          // the room puts it in the preset every snapshot carries
   else if (s?.G) {                                                       // this device's chapter: the hero changes at once
     const slot = (app.party || []).find(p => !p.bot && p.heroId === h.id);
-    for (const e of s.G.heroes) if (slot && e.pid === slot.pid && e.look) { if (on === { showHelm: true, showCape: true, faceOpen: false }[key]) delete e.look[key]; else e.look[key] = on; }
+    for (const e of s.G.heroes) if (slot && e.pid === slot.pid) e.preset = h.preset;
   }
 }
 
 /** Textures (owner O9 2026-12-05): kept on this device for every game (shared/texfilter.js), applied live. */
 const TEX_TEXT = { crisp: 'Painted pixels stay sharp up close, like classic games', smooth: 'Painted pixels blend softly up close' };
-/** Character models (js/ui/models.js asks on the first start): switched live, everyone on screen rebuilds. */
-const MODELS_TEXT = { hd: 'Hand-painted heroes and monsters', legacy: 'The original round heroes and monsters' };
 
 /** The keyboard layout choice (owner #93): keyboard and mouse is the default; the round-1 keys-only layout stays. */
 const LAYOUT_TEXT = { kbm: ['Keyboard and mouse', 'WASD to walk, left click Light, right click Heavy, E Spell, Space Defend'], kb: ['Keyboard only', 'WASD or arrows to walk, J Light, K Heavy, L Spell, Space Defend'] };

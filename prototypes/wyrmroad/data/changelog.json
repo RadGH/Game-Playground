@@ -1,6 +1,21 @@
 {
   "entries": [
     {
+      "id": "2026-12-16-four-buttons",
+      "date": "2026-12-16",
+      "title": "Four buttons, one spell, fewer knock-downs",
+      "items": [
+        "Fighting now takes four buttons: Light, Heavy, Spell and Defend. Jump, dash, grab, Breaker and the second spell are gone.",
+        "Defend follows what is in your off hand: a shield blocks, anything else rolls out of the way. Roll just as a blow lands and your next Light strikes back.",
+        "Each hero has one spell — Ground Slam, Shadow Step, Fireball or Holy Light. There is no mana: the spell charges by itself, faster as your hits land, and grows stronger at levels 4, 8, 13 and 17.",
+        "The Spell button also picks up a road weapon at your feet, and says so.",
+        "Enemies spend far less time on the floor: a blow knocks down one enemy at most, they get up quickly and can't be knocked down again straight away. Your combo's last hit now knocks them back instead.",
+        "Enemies come in at a run, and the ones climbing out of the ground can be hit once they are halfway out.",
+        "On a phone the four buttons sit in a diamond like a controller's, so the street gets more of the screen. Controller: A Light, X Heavy, Y Spell, B Defend.",
+        "Playing online needs the latest page: reload if the game asks."
+      ]
+    },
+    {
       "id": "2026-12-13-animation-fixes",
       "date": "2026-12-13",
       "title": "Smoother animations",

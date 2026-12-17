@@ -45,11 +45,11 @@ export function createTouchControls(host, reader) {
       if (!hero) return;
       const A = actionOf(G, hero), ready = A.kind !== 'spell' || !(hero.charge > 0);
       const key = `${A.kind}|${A.label}|${A.kind === 'spell' ? hero.spell : ''}`;
-      if (spellB.dataset.k !== key) {
+      if (spellB.dataset.k !== key && spellB.clientWidth > 0) {   // measured once laid out (a hidden band measures 0)
         spellB.dataset.k = key;
         spellB.innerHTML = `<i class="wr-tb-ring"></i>${icon(A.kind === 'spell' ? hero.spell : A.kind === 'pickup' ? 'weapon' : 'next')}<span>${esc(A.label)}</span>`;
         const sp = spellB.querySelector('span');
-        if (sp.scrollWidth > spellB.clientWidth - 6) sp.textContent = A.kind === 'spell' ? 'Spell' : A.label;   // never cut short (owner review 2026-11-20)
+        if (sp.scrollWidth > sp.clientWidth + 1) sp.textContent = A.kind === 'spell' ? 'Spell' : A.label;   // never cut short (owner review 2026-11-20)
         spellB.setAttribute('aria-label', A.label);
       }
       spellB.classList.toggle('wr-tb-off', !ready);

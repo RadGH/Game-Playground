@@ -9,6 +9,7 @@ import { icon } from './icons.js';
 import { esc, itemName, rarityName, rarityColor } from './text.js';
 import { hp as n } from '../../../../shared/format.js';
 import { keyLabel } from '../input/bindings.js';
+import { actionOf } from '../sim/brawl.js';
 import { hintScheme } from './party.js';
 
 const LINE_TIME = 3.4;
@@ -66,12 +67,14 @@ export function createHud(app, session, partyIn, root) {
       set(P, 'lives', h.lives, v => { P.lives.textContent = `Lives ${n(Math.max(0, v))}`; P.lives.classList.toggle('wr-low', v <= 1); });
       const hp = Math.max(0, Math.round(h.hp));
       set(P, 'hp', `${hp}/${h.max}`, () => { P.hpI.style.width = `${Math.max(0, Math.min(100, hp / h.max * 100))}%`; P.hpT.textContent = `${n(hp)} / ${n(h.max)}`; P.el.classList.toggle('wr-hp-low', hp < h.max * 0.3); });
-      // the one spell: its ring fills as it charges; ready = lit
+      // the one spell: its ring fills as it charges; ready = lit. Something in reach (a road weapon at your feet, from the
+      // choices round a spot to talk to) takes the button: the slot says what it does now ("Pick up")
       const S = data.classes.spells[h.spell], E = P.sp, left = Math.max(0, h.charge || 0), frac = S ? 1 - left / (h.chargeMax || S.charge || 1) : 0;
-      set(P, 'sp', h.spell, () => { E.ic.innerHTML = icon(S ? h.spell : 'spell'); E.el.dataset.name = S?.name || ''; });
-      set(P, 'spt', left > 0 ? Math.ceil(left) : 0, v => { E.mp.textContent = v ? `${n(v)} s` : 'Ready'; });
-      E.el.classList.toggle('wr-sp-ready', left <= 0);
-      set(P, 'spf', Math.round(frac * 40), v => { E.ring.style.setProperty('--fill', v / 40); });
+      const A = h.state === 'out' || h.state === 'gone' ? null : actionOf(G(), h), act = A && A.kind !== 'spell' ? A : null;
+      set(P, 'sp', act ? 'act:' + act.kind : h.spell, () => { E.ic.innerHTML = icon(act ? (act.kind === 'pickup' ? 'weapon' : 'next') : S ? h.spell : 'spell'); E.el.dataset.name = act ? act.label : S?.name || ''; });
+      set(P, 'spt', act ? act.label : left > 0 ? Math.ceil(left) : 0, v => { E.mp.textContent = typeof v === 'string' ? v : v ? `${n(v)} s` : 'Ready'; });
+      E.el.classList.toggle('wr-sp-ready', !!act || left <= 0);
+      set(P, 'spf', act ? 40 : Math.round(frac * 40), v => { E.ring.style.setProperty('--fill', v / 40); });
       // the note line: down / reviving / out of lives / holding a road weapon
       let note = '', cls = '';
       if (h.state === 'gone') { note = 'Out of lives'; cls = 'wr-bad'; }

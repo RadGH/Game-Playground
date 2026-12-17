@@ -506,7 +506,7 @@ kbd:empty { display: none; }
 .wr-tb { position: absolute; width: 64px; height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; border-radius: 50%; border: 1px solid #4a5670; background: radial-gradient(circle at 50% 35%, #34405a, #1d2534); color: var(--ink); font: 700 12px var(--body); touch-action: none; padding: 2px; box-shadow: 0 3px 8px rgba(0, 0, 0, .45); }
 .wr-tb span { white-space: nowrap; max-width: 60px; overflow: hidden; }
 /* a two-word spell name takes two lines on its button ("Shadow / Step") rather than a stand-in word */
-.wr-tb-spell span { white-space: normal; text-align: center; line-height: 1.05; max-width: 58px; }
+.wr-tb-spell span { display: block; white-space: normal; text-align: center; line-height: 1.05; max-width: 58px; overflow-wrap: normal; }
 .wr-tb-spell .ic { width: 18px; height: 18px; }
 .wr-tb .ic { width: 22px; height: 22px; position: relative; }
 .wr-tb.on { background: #4a3f2a; border-color: var(--amber); }

@@ -15,9 +15,9 @@ Owner: "you design everything" — so every choice below is Claude's and is list
 |---|---|
 | Players | 1–4: local co-op on one screen (keyboard halves + controllers) AND online co-op (room server, one player per device). Solo has an optional bot partner. |
 | Stakes | Three lives per chapter; a lost life puts you back in on the spot after 3 s. In co-op a downed hero can be revived by a partner first. Out of lives → retry from the last fight (never the whole chapter). |
-| Growth | Levels (health, mana, new spells at set levels) + gear (weapons and armour, shown on the body) + weapons picked up from the ground for a few swings (genre staple). |
+| Growth | Levels (health, power; the one class spell grows at levels 4 / 8 / 13 / 17; Defend upgrades at 3 / 7 / 13) + gear (weapons and armour, shown on the body) + weapons picked up from the ground for a few swings (genre staple). Round 3 (owner 2026-12-16): no mana, one spell per class. |
 | View | 3D street at a fixed side angle (`follow2d`: side view with a strip of depth to walk up and down). |
-| Feel | Heavy-ish arcade: punchy 3-hit combos whose last hit knocks down, throws that bowl over a crowd, lane-align so a swing never misses by a hair. |
+| Feel | Heavy-ish arcade: punchy 3-hit combos whose last hit knocks the enemy back, lane-align so a swing never misses by a hair. Round 3 (owner 2026-12-16: "too long spent waiting for enemies to get up"): four buttons, far fewer knock-downs — one floor per blow, short time on the floor, no floor chains. |
 | Genre lead | Beat 'em up leads crowds, combos and stop-and-go; the RPG half leads levels and gear; the brawling stays simple. |
 
 **Look (art direction, guessed):**
@@ -60,22 +60,39 @@ top, never over the fight). Each scene is 3–8 lines, skippable, readable by co
 
 ## Heroes (4 classes, melee + magic)
 
-Every hero: **Attack** (3-hit combo; the 3rd knocks down), **Heavy** (slow, breaks guard, launches), **Jump** +
-jump attack, **Dash** (double-tap or Dash key) + dash attack, **Grab** (walk into a dazed enemy) → **Throw**
-(bowls over whoever it hits), **Block** (hold; perfect block in the first 0.15 s staggers the attacker), two
-**Spells** (mana), and **Breaker** (clears everyone around you, costs 8% health — never kills you).
+**Four buttons** (round 3, owner 2026-12-16: "simplify controls to just four buttons"; checklist
+`agent/wyrmroad-r3-checklist.md` R1):
+- **Light** — a 3-hit combo; the last hit knocks the enemy back and staggers it (no knock-down).
+- **Heavy** — slow and strong: breaks a raised shield (the guard is broken, a long stagger), knocks one enemy down.
+  With a road weapon in hand it throws it.
+- **Spell / Action** — what is in reach first (talk / use a spot — the choices of R7; a road weapon at your feet:
+  pick it up), else the class's one spell. The spell charges (no mana); every Light or Heavy that lands takes 0.2 s off.
+- **Defend** — from the off hand: a shield **blocks** (hold; a block in its first 0.15 s staggers the attacker); anything
+  else **dodge-rolls** (tap; 3.2 m toward the stick, safe 0.28 s; a roll that starts just before a blow lands readies a
+  **counter** — the next Light; Light at the end of a roll is the **roll attack**).
+Revive is automatic: stand beside a fallen partner. Jump, dash, grab / throw, Breaker and the second spell are gone.
 
-| Class | Weapon family | Spells (unlock level) |
-|---|---|---|
-| **Vanguard** — heavy armour, big swings | greatsword / great-axe / maul (two-handed) | Ground Slam (1), Iron Gale (held spin, 4), Iron Skin (8) |
-| **Duelist** — fast, light armour | twin blades (one-handed ×2) | Shadow Step (1), Blade Fan (4), Hundred Cuts (8) |
-| **Arcanist** — robes, staff | staff (two-handed) | Fire Bolt (1), Frost Ring (4), Meteor (8) |
-| **Warden** — mail, mace + shield | mace/sword (one-handed) + shield (off hand) | Holy Light (heal partners, 1), Smite (4), Sanctuary (8) |
+| Class | Weapon family | Defend | Spell (charge) and how it grows (levels 4 / 8 / 13 / 17) |
+|---|---|---|---|
+| **Vanguard** — heavy armour, big swings | greatsword / great-axe / maul (two-handed) | dodge | Ground Slam (6 s): wider · aftershock ring · cracks that slow · +30 % |
+| **Duelist** — fast, light armour | twin blades (one-handed ×2) | dodge | Shadow Step (4 s): a second cut · longer · cuts burst · +30 % |
+| **Arcanist** — robes, staff | staff (two-handed) | dodge (blink from 3) | Fireball (5 s; flies and explodes): bigger blast · burning ground · splits in three · +30 % |
+| **Warden** — mail, mace + shield | mace/sword (one-handed) + shield (off hand) | block | Holy Light (9 s; heals partners): more healing · push ring · a shield of light · +30 % |
 
-Levels 1–20. Each level: +health, +mana, +power. Spells unlock at 1 / 4 / 8 (two slots: pick which two you carry).
-Dash and block moves grow by class at levels 3 / 7 / 13 (Arcanist also 9): Vanguard Shoulder Charge, Brace, Landslide
-Charge; Duelist Riposte (timed block strikes back), Slipstream, Storm Riposte; Arcanist Rift Step (dash teleports),
-Mana Ward, Rift Burst, Glass Ward; Warden Shield Rush, Shield Wall, Bell Rush (classes.json `kit`).
+The other eight spells (Iron Gale, Iron Skin, Blade Fan, Hundred Cuts, Frost Ring, Meteor, Smite, Sanctuary) stay in
+`classes.json spells` for the trinkets of the gear round (R3). Levels 1–20. Each level: +health, +power.
+Defend upgrades by level (classes.json `kit.defend`, each with `on`: dodge | block): Vanguard Shoulder Roll (3, the roll
+shoves foes aside), Brace (7, stand firm after a roll), Landslide Roll (13); Duelist Riposte (3, a bigger counter),
+Slipstream (7, safe 0.4 s), Storm Riposte (13); Arcanist Rift Step (3, the dodge is a 4.5 m blink), Rift Burst (9),
+Mana Ward / Glass Ward (with a ward focus, R3); Warden Shield Rush (3, Heavy while blocking), Shield Wall (7), Bell
+Rush (13).
+
+**Knock-downs** (owner: "too long spent waiting for enemies to get up"): enemies lie down 0.6 s (heroes 0.9 s), are
+safe 0.25 s after; one floored in the last 4 s is only staggered; a hero's blow (a Heavy, a spell, a shot) floors one
+enemy at most — the rest are pushed and staggered; spells floor only at their centre; a Heavy into a raised shield
+breaks the guard instead. Enemy kicks, shield bashes, tail swipes and halberd sweeps stagger; charges, pounces, bell
+swings, the bruiser's club, golem pounds and boss slams still floor. Measured by `tools/kd.mjs` (test
+`tests/sim/knockdowns.test.mjs`).
 
 ## Gear (the new weapons and armour)
 

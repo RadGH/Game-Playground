@@ -1,6 +1,6 @@
 // Stop-and-go: the road scrolls on until the lead hero reaches a section's fight; the screen locks there until every
 // wave (and the boss) is beaten, then GO points on. Pure — called once per step from brawl.js.
-import { addCrate, spawnFoe, riseFoe, alive, viewHalf, heroCount } from './brawl.js';
+import { addCrate, spawnFoe, riseFoe, alive, viewHalf, heroCount, edgeK } from './brawl.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -99,8 +99,9 @@ function spawnWave(G, sec, i) {
     // ground-risers climb out on the street itself (riseFoe keeps them off the heroes and warns first)
     if (G.data.enemies.foes[type]?.rise) { riseFoe(G, type, sec.at + (G.rand() - 0.5) * (G.T.viewWidth - 4), clamp((G.rand() - 0.5) * 4.4, -2.3, 2.3)); return; }
     const fromLeft = side === 'l';
-    const x = sec.at + (fromLeft ? -1 : 1) * (half + 1.2 + k * 0.9);
     const z = clamp((G.rand() - 0.5) * 4.4, -2.4, 2.4);
+    // just out of sight at its depth (the far lanes show more road: the camera looks from T.camDistance), then a quick run in
+    const x = sec.at + (fromLeft ? -1 : 1) * (half * edgeK(G, z) + 0.4 + k * 0.3);
     spawnFoe(G, type, x, z);
   });
   G.events.push({ type: 'wave', section: G.secI, wave: i, count: wave.length });

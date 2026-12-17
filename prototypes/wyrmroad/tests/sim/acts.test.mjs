@@ -221,8 +221,8 @@ test('loot follows the chapter tier, new sets keep rarer = stronger, the level c
   assert.equal(levelFor(data.classes, 1e9), 20);
   for (const ch of data.acts.chapters) assert.ok(ch.level <= 20);
   for (const [cls, C] of Object.entries(data.classes.classes)) {
-    const k13 = [...C.kit.dash, ...C.kit.block].find(k => k.level === 13); assert.ok(k13, `${cls} level-13 move`);
-    const { G: g2, h } = arena('foundry', { cls, level: 12 }); levelUp(g2, h, 13);
+    const k13 = C.kit.defend.find(k => k.level === 13 && !k.needs) || C.kit.defend.find(k => k.level === 9 && !k.needs); assert.ok(k13, `${cls} late Defend move`);
+    const { G: g2, h } = arena('foundry', { cls, level: k13.level - 1 }); levelUp(g2, h, k13.level);
     assert.ok(g2.events.find(e => e.type === 'levelUp').learnedMove.includes(k13.name));
   }
 });

@@ -1,8 +1,9 @@
-// Wyrmroad round 2 rules (owner play-test 2026-11-21). Each test moves a knob or a level and checks the game changes
-// (lessons rule 32), rather than pinning a tuning number.
+// Wyrmroad round 2 rules (owner play-test 2026-11-21), brought to round 3's four buttons (Breaker, the dash and the
+// block upgrades became Defend upgrades). Each test moves a knob or a level and checks the game changes (lessons rule
+// 32), rather than pinning a tuning number.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createBrawl, step, spawnFoe, alive, STEP, startMove, deal, levelUp, breakerCostOf } from '../../js/sim/brawl.js';
+import { createBrawl, step, spawnFoe, alive, STEP, startMove, deal, levelUp, kitMove, fireShot } from '../../js/sim/brawl.js';
 import { waveFor } from '../../js/sim/stage.js';
 import { starterGear } from '../../js/sim/items.js';
 import { loadData, loadT } from '../../tools/botrun.mjs';
@@ -66,23 +67,20 @@ test('gear health regen works between fights only, at regenOutside times its rat
   run(z.G, 1); assert.equal(Math.round(z.h.hp), 50, 'regenOutside 0 turns it off');
 });
 
-// ------------------------------------------------------------------------------------------------ 3. Breaker as a panic button
-test('Breaker has a cooldown and costs more each time it is used back to back, and still never kills', () => {
-  const { G, h } = arena('vanguard');
-  h.hp = h.max;
-  const hp0 = h.hp; run(G, 0.1, i => (i === 0 ? press('breaker') : {}));
-  const first = hp0 - h.hp;
-  let ev = run(G, 0.1, i => (i === 0 ? press('breaker') : {}));
-  assert.ok(ev.some(e => e.type === 'cooldown' && e.spell === 'breaker'), 'too soon: refused with a cooldown event');
-  assert.equal(hp0 - h.hp, first, 'and no health spent');
-  run(G, T0.breakerCooldown);
-  const before = h.hp; run(G, 0.1, i => (i === 0 ? press('breaker') : {}));
-  assert.ok(before - h.hp > first, `second use cost ${before - h.hp} > first ${first}`);
-  // the ramp is the knob: 0 = every use costs the same
-  const flat = arena('vanguard', { T: { breakerRamp: 0 } }); flat.h.brkHeat = 3;
-  assert.equal(breakerCostOf(flat.G, flat.h), Math.round(flat.h.max * T0.breakerCost));
-  // never kills, even spammed
-  h.hp = 2; for (let k = 0; k < 6; k++) { run(G, T0.breakerCooldown + 0.1, i => (i === 0 ? press('breaker') : {})); assert.ok(h.hp >= 1 && alive(h)); }
+// ------------------------------------------------------------------------------------------------ 3. Defend upgrades (round 3: Breaker is gone)
+test('Defend upgrades come by level and only with the Defend they belong to', () => {
+  for (const [cls, C] of Object.entries(data.classes.classes)) {
+    const ups = C.kit?.defend || [];
+    assert.ok(ups.filter(k => !k.needs).length >= 2, `${cls}: Defend upgrades by level`);
+    for (const k of ups) {
+      const { G, h } = arena(cls, { level: k.level - 1 }); assert.notEqual(kitMove(G, h, k.kind)?.id, k.id, `${k.id} not before level ${k.level}`);
+      const hi = arena(cls, { level: k.level });
+      if (k.needs) assert.equal(kitMove(hi.G, hi.h, k.kind), null, `${k.id} needs a ${k.needs} in the off hand`);
+      else assert.equal(kitMove(hi.G, hi.h, k.kind)?.id, k.id, `${k.id} at level ${k.level}`);
+    }
+  }
+  // a Warden without a shield dodges, so its shield moves are off
+  const w = arena('warden', { level: 13 }); delete w.h.gear.offhand; assert.equal(kitMove(w.G, w.h, 'rush'), null);
 });
 
 // ------------------------------------------------------------------------------------------------ 4. bug #112
@@ -95,10 +93,10 @@ test('#112: a hero who fell from a blow in the air and came back can be hit agai
   run(G, T0.respawnGrace + 0.2);
   h.hp = 1; const ev = []; deal(G, f, h, { dmg: 0.5 }, {}); ev.push(...G.events);
   assert.ok(G.events.some(e => e.type === 'hit' && e.id === h.id), 'the blow landed');
-  // the owner's way in: Breaker down to 1 health, then a knock-down blow, revived by a partner, then hit again
+  // the owner's way in: down to a sliver of health, then a knock-down blow, revived by a partner, then hit again
   const two = arena('vanguard', { n: 2 }); const [a, b] = two.G.heroes; b.x = a.x + 0.5; b.z = a.z;
   const g = tough(foe(two.G, 'thug', 9.2)); g.dir = -1;
-  a.hp = 3; run(two.G, 0.3, i => (i === 0 ? press('breaker') : {}));
+  a.hp = 1;
   deal(two.G, g, a, { dmg: 9, up: 5, kb: 4, down: true }, {});
   run(two.G, 1); assert.equal(a.state, 'out');
   b.x = a.x + 0.6; b.z = a.z;   // the partner walks over
@@ -134,7 +132,7 @@ test('knockdown kinds: quick get-up, guard + counter on get-up, and a boss knock
   // guard: raises its guard on standing up, then swings its counter (with a wind-up)
   {
     const { G, h } = arena('vanguard');
-    const f = tough(foe(G, 'guard', 9.4)); f.dir = -1;
+    const f = tough(foe(G, 'guard', 9.4)); f.dir = 1;   // floored from behind (a Heavy into its raised shield only breaks the guard)
     deal(G, h, f, { dmg: 0.01, down: true, kb: 1, up: 2, guardBreak: true }, { pw: 1 });
     let ev = []; for (let i = 0; i < 400 && f.state !== 'idle'; i++) { step(G, {}); ev.push(...G.events); }
     assert.ok(ev.some(e => e.type === 'stagger' && e.what === 'guard' && e.id === f.id));
@@ -168,33 +166,30 @@ test('knockdown kinds: quick get-up, guard + counter on get-up, and a boss knock
 });
 
 // ------------------------------------------------------------------------------------------------ 6. Iron Gale + stronger spells
-test('Iron Gale spins while the button is held (spending mana), lets you drift, and stops when let go', () => {
+test('Iron Gale (a trinket spell from the gear round) spins while the button is held, lets you drift, then charges', () => {
   const spin = (held, mx = 0) => {
     const { G, h } = arena('vanguard', { level: 4 });
-    h.spells = ['ground_slam', 'iron_gale']; h.mpMax = h.mp = 200;
+    h.spell = 'iron_gale';
     const ring = [tough(foe(G, 'thug', 9.5)), tough(foe(G, 'thug', 6.8)), tough(foe(G, 'knifer', 8, 1))];
     const x0 = h.x;
-    const ev = run(G, 3, i => ({ p: { spell2: i === 0, spell2Held: held && i < 150, mx } }));
+    const ev = run(G, 3, i => ({ p: { spell: i === 0, spellHeld: held && i < 150, mx } }));
     const hits = ev.filter(e => e.type === 'hit' && ring.some(f => f.id === e.id)).length;
-    return { hits, mp: h.mp, chan: ev.filter(e => e.type === 'channel'), x: h.x - x0 };
+    return { hits, h, chan: ev.filter(e => e.type === 'channel'), x: h.x - x0 };
   };
   const held = spin(true), tap = spin(false), walk = spin(true, 1);
   assert.ok(held.hits > tap.hits * 2, `held ${held.hits} hits vs tapped ${tap.hits}`);
-  assert.ok(held.mp < tap.mp - 20, 'holding spends mana each second');
+  assert.ok(held.h.charge > 0 && held.h.chargeMax === data.classes.spells.iron_gale.charge, 'then the spell charges again');
   assert.ok(held.chan.some(e => e.on) && held.chan.some(e => !e.on), 'channel on/off events');
   assert.ok(walk.x > 1 && walk.x < T0.walkSpeed * 2.5 * 0.8, `drifts slowly while spinning (${walk.x.toFixed(2)} m)`);
-  assert.ok(!data.classes.classes.vanguard.spells.includes('war_shout') && data.classes.renamed.war_shout === 'iron_gale');
-  // an old save carrying War Shout gets Iron Gale
-  const G = createBrawl({ data, T: T0, chapter: 'millbrook', heroes: [{ pid: 'p', cls: 'vanguard', level: 4, spells: ['ground_slam', 'war_shout'] }] });
-  assert.deepEqual(G.heroes[0].spells, ['ground_slam', 'iron_gale']);
+  assert.equal(data.classes.renamed.war_shout, 'iron_gale');
 });
 
-test('spells have follow-ups: Ground Slam and Smite send a second ring, Shadow Step leaves cuts, Hundred Cuts ends in a burst', () => {
+test('spells have follow-ups: Ground Slam (level 8) and Smite send a second ring, Shadow Step (13) leaves cuts, Hundred Cuts ends in a burst', () => {
   const cast = (cls, id, lv = 8) => {
     const { G, h } = arena(cls, { level: lv });
-    h.spells = [id, id]; h.mpMax = h.mp = 300;
+    h.spell = id;
     const fs = [tough(foe(G, 'thug', 9.6)), tough(foe(G, 'thug', 10.6, 0.3)), tough(foe(G, 'knifer', 7, 0))];
-    const ev = run(G, 2.5, i => (i === 0 ? press('spell1') : {}));
+    const ev = run(G, 2.5, i => (i === 0 ? press('spell') : {}));
     return { ev, fs };
   };
   for (const id of ['ground_slam', 'smite']) {
@@ -202,76 +197,81 @@ test('spells have follow-ups: Ground Slam and Smite send a second ring, Shadow S
     const { ev } = cast(cls, id);
     assert.ok(ev.filter(e => e.type === 'zoneHit').length >= 2, `${id}: two rings`);
   }
-  const step = cast('duelist', 'shadow_step');
+  assert.equal(cast('vanguard', 'ground_slam', 1).ev.filter(e => e.type === 'zoneHit').length, 1, 'Ground Slam at level 1: one ring');
+  const step = cast('duelist', 'shadow_step', 13);
   assert.ok(step.ev.some(e => e.type === 'zoneHit'), 'Shadow Step: the cuts open behind you');
   const cuts = cast('duelist', 'hundred_cuts');
   assert.ok(cuts.ev.some(e => e.type === 'zoneHit'), 'Hundred Cuts: the closing burst');
-  // every damaging spell of every class lands on a crowd
-  for (const [cls, C] of Object.entries(data.classes.classes)) for (const id of C.spells) {
-    const S = data.classes.spells[id]; if (S.heal && !S.aoe) continue; if (S.buff && !S.aoe) continue;
-    const { ev, fs } = cast(cls, id);
-    assert.ok(ev.some(e => e.type === 'hit' && fs.some(f => f.id === e.id)), `${cls} ${id} hits`);
+  // every damaging spell (the four class spells and the trinket ones) lands on a crowd
+  for (const [id, S] of Object.entries(data.classes.spells)) {
+    if (S.heal && !S.aoe) continue; if (S.buff && !S.aoe) continue;
+    const { ev, fs } = cast('arcanist', id, 17);
+    assert.ok(ev.some(e => e.type === 'hit' && fs.some(f => f.id === e.id)), `${id} hits`);
   }
 });
 
-// ------------------------------------------------------------------------------------------------ 7. dash and block upgrades
-test('Duelist Riposte: a block in the wider window parries and strikes back — not before the level', () => {
-  const tryParry = lv => {
-    const { G, h } = arena('duelist', { level: lv });
-    const f = tough(foe(G, 'thug', 9.2)); f.dir = -1;
-    const mv = f.def.moves[0]; startMove(G, f, mv, 'foe');
-    const wind = Math.round(mv.t[0] * G.T.foeWindup / STEP), early = Math.round(0.21 / STEP);
-    const hp0 = f.hp;
-    const ev = run(G, 1.2, i => ({ p: { block: i >= wind - early } }));
-    return { riposte: ev.some(e => e.type === 'riposte'), hurt: f.hp < hp0 };
+// ------------------------------------------------------------------------------------------------ 7. Defend upgrades
+/** A thug's blow aimed at the hero, and a roll that starts `early` steps before it lands. */
+function dodgeIt(cls, lv, early = 3) {
+  const { G, h } = arena(cls, { level: lv });
+  const f = tough(foe(G, 'thug', 9.2)); f.dir = -1;
+  const mv = f.def.moves[0]; startMove(G, f, mv, 'foe');
+  const land = Math.round(mv.t[0] * G.T.foeWindup / STEP);
+  const ev = run(G, 0.8, i => ({ p: i === land - early ? { defend: true } : {} }));
+  return { G, h, f, ev };
+}
+test('Duelist Riposte: the counter after a perfect dodge hits harder — not before the level', () => {
+  const counter = lv => {
+    const { G, h, f, ev } = dodgeIt('duelist', lv);
+    assert.ok(ev.some(e => e.type === 'perfect' && e.dodge), `level ${lv}: a perfect dodge`);
+    h.x = f.x - 1.2; h.dir = 1; f.state = 'idle'; f.invT = 0; f.guardT = 0;
+    const hp0 = f.hp; run(G, 0.5, i => (i === 0 ? press('attack') : {}));
+    return hp0 - f.hp;
   };
-  const K = data.classes.classes.duelist.kit.block[0];
-  assert.ok(K.window > 0.21 && T0.perfectBlock < 0.21, 'the test block sits between the two windows');
-  const lo = tryParry(K.level - 1), hi = tryParry(K.level);
-  assert.ok(!lo.riposte && !lo.hurt); assert.ok(hi.riposte && hi.hurt);
+  const K = data.classes.classes.duelist.kit.defend.find(k => k.kind === 'riposte');
+  const lo = counter(K.level - 1), hi = counter(K.level);
+  assert.ok(hi > lo * 1.2, `Riposte counter ${hi} vs plain ${lo}`);
 });
 
-test('dash upgrades: Rift Step teleports through enemies, Shoulder Charge carries them, Shield Rush knocks them down', () => {
-  // Arcanist
-  const rift = lv => { const { G, h } = arena('arcanist', { level: lv }); tough(foe(G, 'thug', 9.3)); const x0 = h.x; run(G, STEP, press('dash')); return { dx: h.x - x0, inv: h.invT }; };
-  const RS = data.classes.classes.arcanist.kit.dash[0];
-  assert.ok(rift(RS.level - 1).dx < 0.5); const r = rift(RS.level);
-  assert.ok(Math.abs(r.dx - RS.dist) < 0.2 && r.inv > 0.3, `teleported ${r.dx} m, safe ${r.inv} s`);
-  // Vanguard
-  const charge = lv => { const { G, h } = arena('vanguard', { level: lv }); const f = tough(foe(G, 'thug', 8.9)); const x0 = f.x; const ev = run(G, 0.8, i => (i === 0 ? press('dash') : {})); return { moved: f.x - x0, down: ev.some(e => e.type === 'land' && e.id === f.id && e.hard) }; };
-  const SC = data.classes.classes.vanguard.kit.dash[0];
-  const c0 = charge(SC.level - 1), c1 = charge(SC.level);
-  assert.ok(c1.moved > c0.moved + 1 && c1.down, `carried ${c1.moved.toFixed(2)} m (without: ${c0.moved.toFixed(2)})`);
-  // Warden
-  const rush = lv => { const { G } = arena('warden', { level: lv }); const f = tough(foe(G, 'thug', 9)); return run(G, 0.6, i => (i === 0 ? press('dash') : {})).some(e => e.type === 'hit' && e.id === f.id); };
-  const SR = data.classes.classes.warden.kit.dash[0];
-  assert.ok(!rush(SR.level - 1) && rush(SR.level));
+test('dodge upgrades: Rift Step blinks through enemies, Shoulder Roll shoves the ones it passes, Slipstream is safe longer', () => {
+  // Arcanist: a 3.2 m roll before Rift Step, a blink of the step's distance after
+  const rift = lv => { const { G, h } = arena('arcanist', { level: lv }); tough(foe(G, 'thug', 9.3)); const x0 = h.x; const ev = run(G, 0.5, i => (i === 0 ? press('defend') : {})); return { dx: h.x - x0, ev }; };
+  const RS = data.classes.classes.arcanist.kit.defend.find(k => k.kind === 'blink');
+  const r0 = rift(RS.level - 1), r1 = rift(RS.level);
+  assert.ok(!r0.ev.some(e => e.type === 'kit') && Math.abs(r0.dx - T0.rollDist) < 0.5, `rolled ${r0.dx.toFixed(2)} m`);
+  assert.ok(r1.ev.some(e => e.type === 'kit' && e.kind === 'teleport') && Math.abs(r1.dx - RS.dist) < 0.3, `blinked ${r1.dx.toFixed(2)} m`);
+  // Vanguard: the roll shoves (pushes and staggers, never floors) whoever it passes
+  const shove = lv => { const { G } = arena('vanguard', { level: lv }); const f = tough(foe(G, 'thug', 9.2)); const ev = run(G, 0.6, i => (i === 0 ? press('defend') : {})); return { hit: ev.some(e => e.type === 'hit' && e.id === f.id), down: ev.some(e => e.type === 'land' && e.id === f.id && e.hard) }; };
+  const SR = data.classes.classes.vanguard.kit.defend.find(k => k.kind === 'shove');
+  assert.ok(!shove(SR.level - 1).hit); const s1 = shove(SR.level); assert.ok(s1.hit && !s1.down);
+  // Duelist: Slipstream's longer safe time
+  const safe = lv => { const { G, h } = arena('duelist', { level: lv }); run(G, STEP, press('defend')); return h.invT; };
+  const SL = data.classes.classes.duelist.kit.defend.find(k => k.kind === 'slip');
+  assert.ok(safe(SL.level) > safe(SL.level - 1) + 0.08);
 });
 
-test('block upgrades: Brace stops hits from behind, Shield Wall covers a partner behind, Mana Ward spends mana', () => {
-  const brace = lv => { const { G, h } = arena('vanguard', { level: lv }); const f = tough(foe(G, 'thug', 7.2)); f.dir = 1; run(G, 0.1, { p: { block: true } }); deal(G, f, h, { dmg: 1, down: true }, {}); return G.events.some(e => e.type === 'block'); };
-  const BR = data.classes.classes.vanguard.kit.block[0];
-  assert.ok(!brace(BR.level - 1) && brace(BR.level));
+test('shield upgrades: Shield Rush (Heavy while blocking) runs through and knocks back, Shield Wall covers a partner behind', () => {
+  const rush = lv => { const { G } = arena('warden', { level: lv }); const f = tough(foe(G, 'thug', 9.6)); const ev = run(G, 0.8, i => ({ p: { defend: true, heavy: i === 6 } })); return { hit: ev.some(e => e.type === 'hit' && e.id === f.id), down: ev.some(e => e.type === 'land' && e.id === f.id && e.hard) }; };
+  const SR = data.classes.classes.warden.kit.defend.find(k => k.kind === 'rush');
+  assert.ok(!rush(SR.level - 1).hit); const r = rush(SR.level); assert.ok(r.hit && !r.down, 'knocks back, not down');
   const wall = lv => {
     const { G } = arena('warden', { level: lv, n: 2 });
     const [w, p] = G.heroes; w.x = 8; w.dir = 1; p.x = 7.2; p.z = 0; p.dir = 1;
     const f = tough(foe(G, 'thug', 9.3)); f.dir = -1;
-    run(G, 0.1, { p: { block: true } });
+    run(G, 0.1, { p: { defend: true } });
     deal(G, f, p, { dmg: 1 }, {}); return G.events.some(e => e.type === 'block' && e.id === p.id && e.wall === w.id);
   };
-  const SW = data.classes.classes.warden.kit.block[0];
+  const SW = data.classes.classes.warden.kit.defend.find(k => k.kind === 'wall');
   assert.ok(!wall(SW.level - 1) && wall(SW.level));
-  const ward = lv => { const { G, h } = arena('arcanist', { level: lv }); const f = tough(foe(G, 'thug', 9.2)); f.dir = -1; run(G, 0.3, { p: { block: true } }); const hp = h.hp, mp = h.mp; deal(G, f, h, { dmg: 1 }, {}); return { hp: hp - h.hp, mp: mp - h.mp }; };
-  const MW = data.classes.classes.arcanist.kit.block[0];
-  const w0 = ward(MW.level - 1), w1 = ward(MW.level);
-  assert.ok(w0.hp > 0 && w1.hp === 0 && w1.mp >= MW.mp - 0.5, JSON.stringify({ w0, w1 }));
+  // Brace (Vanguard): after a roll a blow can't knock you down for a moment
+  const brace = lv => { const { G, h } = arena('vanguard', { level: lv }); const f = tough(foe(G, 'thug', 12)); run(G, 0.5, i => (i === 0 ? press('defend') : {})); deal(G, f, h, { dmg: 0.5, down: true, up: 3, kb: 4 }, {}); return h.state; };
+  const BR = data.classes.classes.vanguard.kit.defend.find(k => k.kind === 'brace');
+  assert.equal(brace(BR.level - 1), 'air'); assert.notEqual(brace(BR.level), 'air');
 });
 
-test('level-up names the dash/block upgrade it brings, and every class has both', () => {
+test('level-up names the Defend upgrade it brings', () => {
   for (const [cls, C] of Object.entries(data.classes.classes)) {
-    assert.ok(C.kit?.dash?.length && C.kit?.block?.length, `${cls} kit`);
-    for (const k of [...C.kit.dash, ...C.kit.block]) assert.ok(k.name && k.level > 1 && k.kind, `${cls} ${k.id}`);
-    const K = [...C.kit.dash, ...C.kit.block].sort((a, b) => a.level - b.level)[0];
+    const K = C.kit.defend.filter(k => !k.needs).sort((a, b) => a.level - b.level)[0];
     const { G, h } = arena(cls, { level: K.level - 1 });
     levelUp(G, h, K.level);
     const e = G.events.find(x => x.type === 'levelUp');
@@ -280,7 +280,7 @@ test('level-up names the dash/block upgrade it brings, and every class has both'
 });
 
 // ------------------------------------------------------------------------------------------------ 8. the hook
-test('a reach grab is a thrown hook: it drags you in over time, and a jump, a dash or a block beats it', () => {
+test('a reach grab is a thrown hook: it drags you in over time, and a dodge roll or a block beats it', () => {
   const hook = (inp = () => ({})) => {
     const { G, h } = arena('duelist', { level: 1 });
     const g = foe(G, 'grell', 13.2, 0); g.dir = -1;
@@ -297,11 +297,14 @@ test('a reach grab is a thrown hook: it drags you in over time, and a jump, a da
   const moving = hit.xs.filter((x, i) => i && x - hit.xs[i - 1] > 0.01).length;
   assert.ok(moving >= 8, `dragged over ${moving} steps, not teleported`);
   const wind = Math.round(0.8 * T0.foeWindup / STEP);
-  const jump = hook(i => ({ jump: i === wind + 4 }));
-  assert.ok(!jump.ev.some(e => e.type === 'hook' && e.hit) && jump.h.x < 9, 'jumped over it');
-  const dash = hook(i => ({ dash: i === wind + 3, mx: i === wind + 3 ? 1 : 0 }));
-  assert.ok(!dash.ev.some(e => e.type === 'hook' && e.hit), 'dashed through it');
-  const block = hook(() => ({ block: true }));
+  const roll = hook(i => ({ defend: i === wind + 12, mx: i === wind + 12 ? 1 : 0 }));
+  assert.ok(!roll.ev.some(e => e.type === 'hook' && e.hit), 'rolled through it');
+  const block = (() => {
+    const { G, h } = arena('warden', { level: 1 });
+    const g = foe(G, 'grell', 13.2, 0); g.dir = -1;
+    startMove(G, g, g.def.moves.find(m => m.id === 'hook'), 'foe', { name: 'hook' });
+    return { ev: run(G, 2.2, { p: { defend: true } }), h };
+  })();
   assert.ok(block.ev.some(e => e.type === 'hook' && !e.hit) && block.h.x < 8.6, 'blocked it');
   // data: no enemy pulls without a hook to see, and grabs without a hook are melee range
   for (const [id, F] of Object.entries({ ...data.enemies.foes, ...data.enemies.bosses })) for (const m of F.moves) {

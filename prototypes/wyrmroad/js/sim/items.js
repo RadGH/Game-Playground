@@ -6,7 +6,9 @@
 //
 // An OWNED item is { uid, base, rarity, bonus: [{ stat, v }] } — the base row lives in data/items.json.
 export const SLOTS = ['weapon', 'offhand', 'head', 'chest', 'legs', 'feet', 'trinket'];
-export const STAT_KEYS = ['power', 'spell', 'def', 'hp', 'mp', 'crit', 'block', 'regen', 'mpRegen'];
+// mana is gone (round 3: the one spell charges); items keep their old mana lines until the gear round rebuilds them,
+// and nothing reads them
+export const STAT_KEYS = ['power', 'spell', 'def', 'hp', 'crit', 'block', 'regen'];
 
 const r2 = v => Math.round(v * 10) / 10;
 
@@ -49,8 +51,8 @@ export function xpToNext(CLASSES, xp) {
 export function heroStats(CLASSES, ITEMS, { cls, level = 1, gear = {} }) {
   const C = CLASSES.classes[cls], g = CLASSES.perLevel, lv = Math.max(1, level) - 1;
   const base = {
-    hp: Math.round(C.hp * (1 + g.hp * lv)), mp: Math.round(C.mp * (1 + g.mp * lv)), power: Math.round(C.power * (1 + g.power * lv)),
-    spell: Math.round(C.power * (1 + g.power * lv) * 0.6), def: C.def, crit: 5, block: 0, regen: 0, mpRegen: 0,
+    hp: Math.round(C.hp * (1 + g.hp * lv)), power: Math.round(C.power * (1 + g.power * lv)),
+    spell: Math.round(C.power * (1 + g.power * lv) * 0.6), def: C.def, crit: 5, block: 0, regen: 0,
   };
   const fromGear = {}; let effects = [];
   for (const slot of SLOTS) {
@@ -60,7 +62,7 @@ export function heroStats(CLASSES, ITEMS, { cls, level = 1, gear = {} }) {
     if (b.effect) effects.push(b.effect);
   }
   const total = {};
-  for (const k of STAT_KEYS) total[k] = (k === 'regen' || k === 'mpRegen') ? r2((base[k] || 0) + (fromGear[k] || 0)) : Math.round((base[k] || 0) + (fromGear[k] || 0));
+  for (const k of STAT_KEYS) total[k] = k === 'regen' ? r2((base[k] || 0) + (fromGear[k] || 0)) : Math.round((base[k] || 0) + (fromGear[k] || 0));
   total.crit = Math.min(60, total.crit);
   // Damage cut from defence: def / (def + 60) — 20 def = 25%, 60 def = 50%. Capped at 75%.
   total.cut = Math.min(0.75, total.def / (total.def + 60));
@@ -95,7 +97,7 @@ export function rollItem(ITEMS, { chapter = 0, cls, rand, slot = null, base = nu
   const scale = 1 + b.chapter * 0.6, bonus = [], taken = new Set();
   const lines = b.legendary ? 1 : R.lines;
   for (let i = 0; i < lines; i++) {
-    const opts = ITEMS.bonus.filter(o => !taken.has(o.stat) && (o.stat !== 'spell' || b.cls.includes('arcanist')) && (o.stat !== 'mp' || !b.cls.every(c => c === 'vanguard')));
+    const opts = ITEMS.bonus.filter(o => !taken.has(o.stat) && (o.stat !== 'spell' || b.cls.includes('arcanist')) && o.stat !== 'mp' && o.stat !== 'mpRegen');   // no new mana lines (round 3)
     if (!opts.length) break;
     const o = opts[Math.floor(rand() * opts.length)]; taken.add(o.stat);
     const v = (o.min + (o.max - o.min) * rand()) * scale;

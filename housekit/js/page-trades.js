@@ -51,7 +51,7 @@ export function tradesTab(P) {
     P.frame(Math.max(W, D) * 0.6 + 12, P.v3(W / 2, 0, D / 2), true);
     const c = P.controls(), cam = P.camera();
     c.target.set(W / 2, 0, D / 2); cam.position.set(W / 2 - 8, Math.max(W, D) * 0.75 + 18, D / 2 + Math.max(W, D) * 0.75 + 12);
-    if (list[state.tfocus]) { const [x, z] = at(state.tfocus), big = list === CAMP ? 1.6 : 1; c.target.set(x, 2.5 * big, z); cam.position.set(x - 7 * big, 6 + 4 * big, z + 15 * big); }
+    if (list[state.tfocus]) { const [x, z] = at(state.tfocus), big = list === CAMP ? (list[state.tfocus][0] === 'lighthouse' ? 2.8 : 1.6) : 1; c.target.set(x, 2.5 * big, z); cam.position.set(x - 7 * big, 6 + 4 * big, z + 15 * big); }
     c.update();
   }
   function sync() {

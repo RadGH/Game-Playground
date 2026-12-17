@@ -139,7 +139,7 @@ export const CAMP_PIECES = {
     for (const ox of [-dw / 2 + 0.1, 0.2, 1.0, dw / 2 - 0.1]) k.box('timber', W_DARK, 0.1, 0.95, 0.1, ox, dy + 0.47, fz, 'stilt rail post');
     k.box('timber', W_TINT, dw / 2 + 0.1, 0.08, 0.08, (-dw / 2 + 0.2) / 2, dy + 0.92, fz, 'stilt rail');
     k.box('timber', W_TINT, dw / 2 - 1.1, 0.08, 0.08, (dw / 2 + 1.0) / 2 - 0.05, dy + 0.92, fz, 'stilt rail');
-    k.box('cloth', '#8a8a6a', 1.4, 0.7, 0.03, -dw / 4 - 0.2, dy + 0.55, fz - 0.05, 'stilt net');
+    k.box('cloth', '#4e5246', 1.4, 0.6, 0.03, -dw / 4 - 0.2, dy + 0.6, fz - 0.05, 'stilt net');
     const lean = 0.16, lc = dy / 2;            // the ladder: its foot out in the water, its top at the deck's edge
     for (const sx of [-1, 1]) k.box('timber', W_DARK, 0.08, dy + 0.6, 0.08, 0.6 + sx * 0.28, lc, -dd / 2 - 0.22, 'stilt ladder', { r: [lean, 0, 0] });
     for (let i = 0; i < Math.floor(dy / 0.35); i++) { const y = 0.2 + i * 0.35; k.box('timber', W_TINT, 0.62, 0.05, 0.06, 0.6, y, -dd / 2 - 0.22 + (y - lc) * Math.tan(lean), 'stilt rung'); }

@@ -96,8 +96,8 @@ function farFlyer(C, { color = '#2a2228', size = 6, y = 30, z = -120, r = 50, sp
 /** A bell (R6b.2): the painted bronze bell (Blender, tools/blender/wr_pieces.py — hollow, banded, its crown and clapper;
  *  'cracked' split up one side), lip radius r, the lip's middle at (x, y, z); `c` a darker or lighter casting
  *  ('#8a6a30' darker, '#c89a4a' bright). Drawn with the street's other painted pieces (kitstreet.js). */
-const BRONZE = { '#8a6a30': '#b88648', '#c89a4a': '#ffd08a' };   // a darker / a bright casting; else plain bronze
-const bell = (C, x, y, z, r, c, o = {}) => C.kit.pieces.push({ id: o.cracked ? 'wr-bell-cracked' : 'wr-bell', at: [x, y, z], scale: r, rz: o.rz || 0, ry: o.ry ?? C.rand() * 6.28, tint: BRONZE[c] || '#e8b066' });
+const BRONZE = { '#8a6a30': '#c8945a', '#c89a4a': '#ffe2a8' };   // a darker / a bright casting; else plain bronze
+const bell = (C, x, y, z, r, c, o = {}) => C.kit.pieces.push({ id: o.cracked ? 'wr-bell-cracked' : 'wr-bell', at: [x, y, z], scale: r, rz: o.rz || 0, ry: o.ry ?? C.rand() * 6.28, tint: BRONZE[c] || '#ffc47a' });
 /** A tower: a stone shaft, an open belfry on four posts with a bell, a pyramid roof — recorded as a building. */
 function bellTower(C, x, z, { w = 2.4, h = 9, stone = '#8a8e96', roofC = '#3e4656', y0 = 0, bellC = '#b08a3a', split = false } = {}) {
   const { near } = C;

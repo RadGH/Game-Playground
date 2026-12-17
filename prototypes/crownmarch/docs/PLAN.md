@@ -1,0 +1,369 @@
+# Crownmarch — plan (R0, 2026-12-17)
+
+**Pitch.** A co-op strategy game for 1–8 people on one big map. Each player is either an **empire**, growing a town
+from a camp of huts through twenty ages with roads, walls, gates and towers, or a **hero**, a blank adventurer who
+levels up, learns weapons, forges gear and runs quests. Together they hold off waves from **the Black Keep**, an
+enemy fortress that gets stronger the longer the game runs, and finally storm it. Sessions are long: the world is
+saved on the server, towns keep growing, and anyone can drop out and come back to the same seat.
+
+The design follows the owner's reference map (kept private in `D:\playground\references\heroes-and-empires\`; the full
+read is `ANALYSIS.md` there). We keep its underlying systems and its numbers; every name, picture, piece of text and
+the map itself are ours. Where the reference leaves something unknown, the value below is marked **ours**.
+
+Genre mix (`docs/genres/`): **real-time strategy** leads the camera, orders, army and enemy waves; **city builder**
+leads the town (roads first, houses that grow, comfort buildings with a visible reach); **co-op** leads the session
+(shared win, seats kept, bots); the **hero** half follows our action-RPG rules (Oathwild abilities, areas not bullets).
+
+---
+
+## §0 Owner rulings
+
+### The request (2026-12-17, verbatim)
+
+> Here's a map from warcraft 3 called heroes and empires. I want you to build a game just like it with our tabard
+> system, a pre designed map or random map, enemy fortress to take over, play as civilization or hero on a big map and
+> level up. Building system should be similar, grid and walls and roads are importance in the game. Multiplayer co op
+> with rejoin. Long game sessions with evolving towns and technology. Redesign things but keep the under lying systems
+> similar. Adapt things to our engine and the models we have available. Use numbers and events from the map to have
+> similar progression, upgrades, etc. If you are unable to interpret the map stop and tell me, do not make assumptions
+> or pick the wrong map
+
+**The map was read completely** (R0): the whole trigger script, all object data, terrain, pathing. What it does not
+contain (Warcraft 3's built-in defaults and engine rules) is listed in ANALYSIS.md "Gaps"; each such value below is
+marked **ours**.
+
+### The lead's defaults (from `agent/crownmarch-checklist.md`, said to the owner)
+
+- Name **Crownmarch** (working name). No name, text, art, sound or terrain from the reference; its proper names get
+  our own; generic words (Swordsman, Catapult, Town Hall) are fine.
+- **Both ways to play in one session**, as the reference does: Empire and Hero. Up to **8 humans** (phones); bots
+  fill seats.
+- **A hand-made main map first**, random maps later from the same recipe. The reference terrain is studied only for
+  size, distances and counts.
+- **Strategy camera** (angled, pan / zoom / turn) with select-and-order; heroes ordered the same way (a hands-on mode
+  later). Phone first, keys + mouse, controller.
+- Armies drawn with **Fellhost's three-tier army**; buildings, walls, gates and towers from the **House Kit**;
+  placement on a **grid** like the Build Kit; roads with the **Net Kit** / Realm Kit edits.
+- **Own room server** (ports 8730–8733), the server runs the game; rejoin with a seat token; long sessions saved on
+  the server and resumable.
+- **No paid fal.ai** unless named to the owner first.
+
+### Open decisions (each with the recommended default — the default is what gets built unless the owner says otherwise)
+
+| # | Question | Recommended default | Other options |
+|---|---|---|---|
+| D1 | **How far do the ages go?** The reference runs from the stone age to the far future (guns, tanks, planes, rockets). Our models are medieval: no firearms, no modern vehicles. | **History up to the age of guilds (ages 1–9), then a "magic and machines" ladder (ages 10–20)**: clockwork, steam, lightning, skyships, star-forged arms. Same 20 steps, same costs and unlock rhythm; late units keep their jobs (fast armour, flyers, long-range guns, bombers) with looks we can build. | (b) real history to the future, like the reference — the biggest art job (guns, tanks, aircraft, modern buildings); (c) stop at a medieval ceiling and make the 20 ages smaller steps. |
+| D2 | Players per session | **8 humans** + bots in empty seats | 10, as the reference |
+| D3 | Co-op only, or players may fight each other? | **Co-op**: everyone is on one side; the win is shared. Giving food and trade points and sharing control stay. | A "rivals" setting later with war and truce (the reference has them). |
+| D4 | What does "take over the fortress" mean? | Killing the end boss **wins the session**; the Black Keep's walls and towers then **change hands to the players**, and the session may carry on (a victory screen, then "keep playing"). | The win ends the session. |
+| D5 | Hero control | **Ordered like any unit** (tap to move, attack, cast) | A hands-on third-person mode later (Oathwild style) as its own round. |
+| D6 | Hero levels | Keep the reference: **800 levels**, 8 weapon skills to 100, class skills every 10 levels | A shorter ladder (100 levels, 10 points a level). |
+| D7 | Session pace | **1× the reference's timers**, and the world **pauses when everybody has left** | A "slow" pace (all timers × 2) for week-long campaigns. |
+| D8 | Away players | A **caretaker bot** keeps an away player's town fed, happy and defended, but spends nothing big | The town freezes while its owner is away. |
+| D9 | Map size | **1.6 km square** main map (see §Map) | 2–3 km. |
+| D10 | Late wonders (the reference's nuclear missile and black hole) | **Keep** as end-age wonders with our look (a falling star, a rift), friendly fire on | Leave out. |
+| D11 | Defectors | Keep the reference: soldiers **desert to the rebels** when happiness falls below 200 | Soldiers just leave. |
+
+---
+
+## Names (ours)
+
+The reference's proper names stay in the private reference folder (`references/heroes-and-empires/NAMES.md` maps each
+one to the name below). Here only our names and what they stand for. All plain words; none on the banned list.
+
+| What it is | Our name |
+|---|---|
+| The game | **Crownmarch** (working name) |
+| The end boss, a ruler in his fortress | **the Iron Regent** |
+| His fortress | **the Black Keep** |
+| His guards / elite guards / court mages / siege engines / gate guardians / soldiers | Keep Guard / Crown Guard / Court Mage / Keep Catapult / Gate Warden / Keep Soldier |
+| His general and adviser (boss helpers) | the Warmaster, the High Adviser |
+| The computer rebel side (and soldiers who desert) | **the Rebels**; their bases: **rebel camps** |
+| Rebel war-band leaders (5 wave heroes in the reference) | Rebel Captain, Grave Lord, Warchief, Hourkeeper, Dark Sage |
+| The enemy strength that grows over time | **the Regent's Strength** (shown as a number and a bar) |
+| The tower that makes the enemy stronger if left alone (random event) | **the Black Obelisk** |
+| The two neutral towns with shops and quests | **the trader towns** (our map: Westford and Eastmere) |
+| The mercenary seller | **the Captain** (sells mercenaries to Generals) |
+| Hero shop currency | **trade points** |
+| Empire resources | **gold, wood, food**; plus **people** (citizens), **happiness**, **power** |
+| The five empire starting bonuses ("profiles") | Skyfleet, Iron Wheels, Foot Soldiers, Walls and Towers, Gatherers |
+| Hero types | **Freelancer** (more XP), **Builder** (builds a camp), **General** (hires mercenaries) |
+| Hero classes (7) | Warrior, Ranger, Necromancer, Monk, Cleric, Wizard, Trader (generic words) |
+| Veteran ranks (6) | Veteran, Seasoned, Elite, Champion, Legend, Paragon |
+| Difficulty (8) | Peaceful, Easy, Normal, Hard, Very Hard, Brutal, Savage, Impossible |
+| Summoned undead servant (Necromancer) | Bone Servant |
+| Class skills with coined names | Warrior's Might, Stone Skin, Battle Cry, Unholy Strength, Shield of Fear, Bond of Death, Holy Light, Holy Shield, Light Ray, Gold Strike, Gold Rush, Trade Flow, Coin Swarm; temple spells Blessing, Renewal, Fire Storm, Fire Rain, Temple Guardians (each checked against the banned list) |
+| Late wonders | the Falling Star (missile silo), the Rift Engine (black hole) |
+| Ages (20, default D1) | 1 Wild, 2 Hearth, 3 Stone, 4 Copper, 5 Bronze, 6 Iron, 7 Fort, 8 Knight, 9 Guild, 10 Crown, 11 Lantern, 12 Clockwork, 13 Steam, 14 Foundry, 15 Rail, 16 Spark, 17 Lightning, 18 Skyship, 19 Star, 20 Bright — each "… Age" |
+| Creep families | named from our own monsters (goblins, bandits, the dead, orcs, ogres, trolls, wolves, bears, elementals, golems, drakes) |
+
+Words avoided on purpose: the reference's coined unit and boss names, its real-war age names, a famous orc chieftain's
+name, a demon title from the same publisher, any god's name, and the banned word for anger (so: Battle Cry).
+
+---
+
+## How each system works in Crownmarch, and what it is built with
+
+"Kit" = an existing playground kit; **NEW** = must be built. Numbers are in §Numbers.
+
+| Reference system | Crownmarch | Built with |
+|---|---|---|
+| **Start**: everyone at one spot; difficulty vote; Empire / Hero / random; profile or class + type; 600 s grace | Same flow as lobby screens (one screen per choice), the vote averaged as in the reference; grace period 600 s with a visible countdown | UI Kit windows + pad nav; room server lobby (Oathwild hub pattern) |
+| **Empire start wagon** that drives anywhere and unpacks into 5 workers + 5 + 5 soldiers | Same; the wagon is an ox wagon (Tabard driver + Fauna Kit ox) and may jump a screen away (the reference's teleport) | Tabard, Fauna Kit; **NEW** wagon model (code-built, House Kit cart size) |
+| **Grid placement** | Everything an empire builds snaps to a 4 m grid (Build Kit's size) with a ghost, its price and the reason when refused | Build Kit `check / snap` model + **NEW** RTS placement layer |
+| **Roads** gate placement: a road must touch a road or a town hall; huts and foundations need a road beside them | Kept exactly. **Ours, added:** soldiers and workers move 1.5× faster on roads, and carts only use roads (owner: roads matter) | Realm Kit edits layer (`planRoad`), Net Kit road surfaces by age (dirt → cobbles → paved) |
+| **Huts grow into houses** by population (mana), stepping up seven tiers by age, down below 40 % | Kept: a house's people grow every 7.5 s by the reference's formula; full + age allows → it rebuilds as the next tier (scaffold stage between) | House Kit houses per culture/age + staged construction (`setStage`); Schedule Kit folk |
+| **Comfort buildings** (campfire, market, tavern, church, theatre, pool, lights) raise growth nearby; power plants lower it | Kept, with the reach shown as a ring before placing (city-builder rule) | House Kit landmarks (inn, chapel, market…) + **NEW** era pieces |
+| **5-second economy**: food made and eaten, rations, tax, happiness, workforce sliders, gold, wood | Kept, formulas unchanged (§Numbers); one town panel with the bars and "next tick" | **NEW** empire sim (pure, seeded, server-run) |
+| **Starving / desertion / power cuts** | Kept: starving kills soldiers and costs happiness; below 200 happiness soldiers desert to the Rebels; power short → powered buildings stop | Empire sim |
+| **Workers chop trees**; wood cutting research raises the load | Kept; trees are real Tree Kit trees that fall and regrow (the reference's "grow trees") | Tree Kit, Realm Kit edits (felled trees), Crowd Kit |
+| **20 ages** at the town hall, 10 s each, costs climbing | Kept: 20 ages, same costs; D1 decides the looks | Data tables; Tabard looks per age band |
+| **Science lab**: one project at a time paid by science workers per 2 s; 16 lines; elite units unlocked by "tech" levels | Kept; a research screen like a tree of lines with progress bars | **NEW** research sim + screen |
+| **Walls and gates** in 5 tiers; gates open and close (close refused if anyone is within 150) | Kept: walls are drawn as lines on the grid, towers snap onto them, gates open for your side (auto) and can be locked; tiers wood → stone → reinforced → iron → crystal | House Kit castle look as **NEW** placeable pieces (wall run, corner tower, gatehouse); Build Kit grid |
+| **Towers** in six lines (21 towers) | Kept as six lines with our looks | House Kit tower pieces + **NEW** era tops |
+| **Army** of ~75 units across the ages, unit lines, ranks by kills | Kept as lines with our looks; unit counters as a clear loop (G3); ranks Veteran → Paragon | Fellhost army tiers (near / mid / far), Tabard looks + factions, `vat-bake`; Crowd Kit spacing |
+| **Supply cap** (75 per player) | Kept: 75 supply per player | Empire sim |
+| **Hero**: blank stats, 8 weapon skills, class skill book every 10 levels, 10 lives, camp | Kept; abilities drawn as areas with Spell Kit looks (game standards §13–14) | Tabard hero, Oathwild ability looks + rules where they fit, Spell Kit, Icon Kit |
+| **Hiring a hero** by an empire for 5–100 % of income | Kept (co-op glue between the two ways to play) | Empire sim + room server |
+| **Items**: one armour, one helm, one weapon; shops paid in trade points; 6 bag slots | Kept; item cards with numbers (lessons rules 1–7) | Thousandvale/Emberveil item card + inventory to copy; Icon Kit item art |
+| **Forging** from creep materials (rock, wood, herb, firestone, iron, gem), no chance, 15 steps per chain | Kept | **NEW** forge screen; Icon Kit materials |
+| **Hero camp** (Builder): hideout, campfire, forge, library, traps, temple, tower (10 levels) | Kept | House Kit camp pieces (tents, cook fire), Build Kit pieces |
+| **Creeps from 86 hidden spawners**, only while a hero is near, level from the enemy strength | Kept: spawn points on the map, 1–3 creeps every 90 s near a hero, each lives 120 s | Model Library + fal monsters through `dungeonkit/js/monsters3d.js`; Crowd Kit packs |
+| **Quests** from town folk: slay a quest monster, potions, defend a camp, escort a cargo wagon; XP rewards | Kept; quest markers + edge arrows (lessons rule 67) | Schedule Kit townsfolk, **NEW** quest sim |
+| **Random event every 56 s**: obelisk, rats, plague, baby boom, rebel equipment camp | Kept, with a warning banner and a map ping | Event sim, House Kit camp pieces |
+| **Enemy waves** from the fortress after grace, sized by difficulty, hunting random players | Kept, with a warning before each wave (RTS rule "enemy-waves") | Fellhost army render, wave sim |
+| **The fortress**: a boss with 400,000 life, a castle maze, 127 guards + rebels nearby, all respawn after 600 s | Kept as the Black Keep (House Kit castle, our own layout); the Iron Regent as a big Tabard figure in full plate (or a fal boss) | House Kit `castle` (keep, bailey, walls, gatehouse), Tabard sets |
+| **Diplomacy** (war, truce, ally, share, ignore) | Co-op default (D3): share control, give food, give trade points; no war | Room server |
+| **Chat camera commands** | Not needed: real camera controls | — |
+| **Scoreboards** (empire 17 rows, hero 12 rows) | A town panel and a hero panel, each its own screen, numbers through `format.js` | UI Kit windows |
+| **Teleport** (heroes to a spot near an allied unit a screen away; the wagon anywhere a screen away) | Kept as **Travel**: a hero jumps to any of your buildings or allies in sight, 0.25 s wind-up | Spell Kit look |
+
+**Missing — must be built new** (in the rounds below): the strategy camera for a 3D map (phone first); tap / box select
+and orders (move, attack-move, hold, patrol, gather, build, repair, garrison) with order markers and replies; a
+command card for touch and controller; pathfinding for many units that knows walls, open/locked gates, roads and
+buildings (flow fields + Crowd Kit steering); fog of war and a corner map with attack pings; the empire sim, research
+sim, wave sim and quest sim; placeable wall / gate / tower pieces in the House Kit castle look; era looks after the
+Middle Ages (D1); a room server for a long co-op world with autosave; seat bots and a caretaker bot; icons for
+buildings, units, research, ages and resources (Icon Kit has none); a hand-made map file format the Realm Kit view can
+show.
+
+---
+
+## Numbers (reference → Crownmarch)
+
+**Kept** means the same number. **Rescaled** gives the reason. **Ours** fills a gap the reference doesn't contain.
+Every number lives in `data/tuning.json` (game standards §12) so the owner can tune while playing.
+
+### Distance, speed and time
+
+| What | Reference | Crownmarch | Why |
+|---|---|---|---|
+| Distances (ranges, reach, map) | Warcraft units | **1 unit = 1/15 m** (ours) | puts the map at 1.6 km (D9); archer range 250 → 17 m, catapult 600 → 40 m, tower 750 → 50 m, hero sight 1,250 → 83 m |
+| Move speeds | 150–522 | **speed ÷ 60 m/s** (ours): foot 200 → 3.3 m/s, horse 300 → 5 m/s, siege 150 → 2.5 m/s, hero 250 → 4.2 m/s | real walking pace for Tabard bodies; the march to the Keep is ~8 min on foot, ~5.5 min on roads |
+| Road bonus | none (roads only gate placement) | **×1.5 speed on roads** (ours) | owner: "roads are importance" |
+| Economy tick | 5 s | **5 s** kept | |
+| House growth tick | 7.5 s | **7.5 s** kept | |
+| Science tick | 2 s | **2 s** kept | |
+| Grace period | 600 s | **600 s** kept | |
+| Random event roll | every 56 s | kept | |
+| Creep spawn near a hero | every 90 s, 1–3 creeps, live 120 s | kept | |
+| Fortress respawn | 600 s per unit | kept | |
+| Enemy strength +1 | every 500 − 3 × (difficulty timer) s (500 → 350) | kept | |
+| Age research | 10 s | kept | |
+| Build times | per building (5–30 s) | kept; **upgrades take their build time** (ours, G11; the reference swaps instantly) | visible construction |
+| Session pace | — | 1× (D7) | |
+
+### Empire
+
+| What | Reference | Crownmarch |
+|---|---|---|
+| Start | +700 gold, +6,000 wood, 20,000 food, rations 6, tax 1, happiness 450, 5 workers + 5 club + 5 spear | kept |
+| Food made | each farm `1000 + 500 × Grain Farming` per tick | kept |
+| Food eaten | `people × rations² / 100` per tick | kept |
+| Happiness per tick | `−20 + 6 × rations − 10 × tax`, 0–1000, 10 named bands | kept |
+| Happiness events | house lost −10, anything lost −5, a kill +5, starving −50 | kept |
+| Gold per tick | `5 + people×tax×H/5000 + commerce×H×6/3000 + commerce×H×tax/3000` (H = happiness/100) | kept |
+| Wood per tick | `10 + industry/5`, plus chopping (load per trip 40 → 200 with the 9 wood-cutting levels; the untrained load is not in the reference — ours: 20) | kept |
+| Workforce | sliders in 5 % steps: relaxing / industry / commerce / science | kept |
+| House growth | `(happiness/250 + relaxing%/7.5 − 15) × 4` per 7.5 s + 0.8/s + comfort | kept |
+| House tiers | 20 / 40 / 80 / 160 / 320 / 720 / 1,280 people at ages 1/2/4/6/9/13/18; down below 40 % | kept |
+| New hut's people | ⚠️ not in reference | **5** (ours, G9) |
+| Comfort reach | +0.16 / 0.32 / 0.48 per s within 500–1,000 (33–67 m); plants −0.8 | kept, strongest of each kind counts (ours, G10) |
+| Starving | `1 + army/10` soldiers die, −50 happiness | kept |
+| Desertion | happiness < 200 → `1 + army/10` soldiers join the Rebels | kept (D11) |
+| House fire | 1 in 40 per player per 7.5 s after grace; fire department sends a fire crew | kept |
+| Power | plants 2 / 10 / 15 / 25 / 50; users 1–100 | kept |
+| Supply cap | 75 | kept |
+| Hut | 250 wood; Road 1 gold + 5 wood; Farm 100 + 2,000; Town hall 100 + 1,000 (1,000 life) → 250 + 1,000 (5,000) → 1,000 + 2,500 (25,000) | kept (all building costs, life and armour from `buildings.json`; gaps G8 ours) |
+| Hero pay | 5–100 % of income; every 50 s the hero gets `Σ income×pay/75 + 3×pay` XP and `Σ pay/25` trade points | kept |
+| Profiles | Skyfleet +150 % attack speed / +100 % life to flyers; Iron Wheels +100 % / +75 % to armour units; Foot Soldiers +50 % / +50 % / +regen; Walls and Towers +50 % / +50 %; Gatherers +20 % food, gold, wood | kept (the reference's help text; its data is partly default — ours where it is) |
+
+### Ages and research
+
+| What | Reference | Crownmarch |
+|---|---|---|
+| Ages | 20; costs 50 g / 100 w (age 2) … 30,000 / 30,000 (age 20); total ≈ 125k gold, 169k wood | kept, per-age table in `data/ages.json` |
+| Age unlocks | buildings, units, house tiers per age (`tech-tree.json`) | kept as a rhythm: each age opens 2–5 things; content per D1 |
+| Science | workers = people × science %; each 2 s: progress `workers/20`, cost `workers/25` gold (only if affordable) | kept |
+| Project size | `base + step × level`: weapons/armour/defence 300 + 600n (30 levels), regeneration 250 + 500n, health 500 + 1000n, precision 750 + 1500n (5), grain farming 250 + 500n (no cap), houses 500 + 1000n, wood cutting 500 + 1000n (9), building 200 + 400n, movement 300 + 750n, five tech lines 1000 + 2000n (10) | kept |
+| Research effects | health/defence +25 % life per level, regen +40 %, precision +50 range, movement +5 speed, houses +10 % people, tech lines +25 % life +10 % attack speed | kept; **weapons +5 % damage, armour +1 armour per level** (ours, G6) |
+| Tech tiers | tech line level 2 / 5 / 10 (+ an age) unlocks an elite unit | kept |
+| Offer rule | the 4 least advanced combat lines are offered | kept (the reference's bug fixed) |
+
+### Army and defences
+
+| What | Reference | Crownmarch |
+|---|---|---|
+| Unit stats | life, damage base, armour, range, cooldown, cost per unit (`units.json`) | kept; damage = base + 1 (G2); missing cooldowns/speeds ours (G7) |
+| Damage vs armour | constant 0.01 | ours: reduction `0.01a/(1+0.01a)` (G4) |
+| Counters | 8 attack × 8 armour table (engine order unknown) | ours: four kinds (blade, arrow, siege, magic) × four armours (light, heavy, building, hero) in a clear loop (G3) |
+| Ranks | 5 / 10 / 25 / 50 / 100 / 200 kills → +10 (ours) / 20 / 30 / 50 / 75 / 100 % damage | kept |
+| Walls | 5 tiers, life 200 → 10,000, armour 10 → 200 | kept (Strong Wall life ours, G8) |
+| Gates | 5 tiers; close refused if any unit within 150 (10 m) or an item within 300 | kept; our gates also open by themselves for your side |
+| Wonders | missile 25,000 in 33 m / 10,000 in 67 m, 300 s recharge; rift 1,000 per beat in 27 m for 10 s | kept (D10) |
+
+### Heroes
+
+| What | Reference | Crownmarch |
+|---|---|---|
+| Max level | 800 | kept (D6) |
+| XP per level | ⚠️ not in reference | **ours** (G1): a curve set by a pacing bot so a quest is worth about a third of a level at any level |
+| Attribute points | 1 per level; 8 skills to 100; each point gives `(skill/5 + 1) ×` a multiplier | kept |
+| Stats from attributes | strength: +10 life, +3 damage; intellect +1.5 mana; agility +0.5 armour, +1 % attack speed (reference constants) | kept |
+| Class skills | book level `1 + level/10`, max 10 | kept |
+| Spell power | Fireball `L³/300 + 25L`, Gold Strike / Battle Cry `L³/500 + 25L`, Nova `L³/1000 + 10L` a hit… | kept |
+| Kill XP | creep `(10 + 10L + 5L²) × rate × 1.25`; enemy hero `(25 + 10L + 20L²) × rate`; shared among allied heroes within 2,500 (167 m); Freelancer ×1.75 | kept; difficulty rate 125 → 45 % kept |
+| Quest XP | `3L²/2 + 100 + 15L`; camp / wagon `3L² + 250 + 30L` | kept |
+| Lives | 10; Life Potion +1; each death kills the hero player's own hired troops; revive after 2 s at an entry point, 15 s safe | kept (revive at full life, ours G16) |
+| Camp rest | `1 + (100−life%)/5 + (100−mana%)/5` s; no enemy within 750 (50 m) | kept |
+| Materials | creeps drop 40 in 175, keep troops 40 in 300: rock, wood, herb, firestone, iron, gem | kept |
+| Forging | e.g. armour 2 iron + 1 firestone + 1 gem per step, 15 steps, 20 armour / 100 life → 500 / 60,000 | kept (`forging.json`) |
+| Hero tower | 10 levels, 4 rock + 1 wood each, life 1,000 → 40,000 | kept |
+| Prices | trade points = item value; sell for half | kept |
+
+### Enemies and events
+
+| What | Reference | Crownmarch |
+|---|---|---|
+| Difficulty | 8 levels: wave size factor 0 / 10 / 10 / 20 / 20 / 30 / 30 / 40, timer factor 0 / 3 / 6 / 10 / 16 / 25 / 35 / 50, XP rate 125 / 75 / 70 / 65 / 60 / 55 / 50 / 45 %, creep upgrade 0–10 | kept |
+| Regent's Strength | starts 1, +1 per timer, +2 per Black Obelisk left 600 s, +1 per cargo wagon lost; picks creep and wave levels from 5 tables | kept |
+| Waves | two armies of `⌊F/10⌋ + ⌊F/20⌋ + ⌊F/30⌋` + a captain, refilled when dead, checked every `100 − 9 × players` s; a big army every 300 s | kept |
+| Events | 5 % obelisk, 5 % rats (lose 43–71 % food), 5 % plague (55–75 s, houses −2 %), 15 % rebel camp, 5 % baby boom (93–105 s, +3 %), 65 % nothing | kept |
+| Camp defence | 90 s warning, 90 s of 5 attackers every 7.5 s | kept |
+| End boss | 400,000 life, 3,500 a second back, armour 1,000, 49,999 damage | kept; plus three helper summons on a timer (G18) |
+| Keep garrison | 127 + 118 rebels nearby, each back after 600 s | kept in count; layout ours |
+
+---
+
+## The map
+
+**Main map — "the March" (hand-made, ours).** 1.6 × 1.6 km (the reference's playable area at 1/15 m). Built from our
+kits, laid out from scratch; only the reference's *measures* carry over:
+
+| Measure (from the reference) | Ours |
+|---|---|
+| Everyone starts at one central spot | **the Crossing**, a ford camp in the middle where the wagons and heroes gather |
+| Fortress in a corner, ~1,140 m straight / ~1,670 m on foot from the start, walled, behind water with one dry way in | **the Black Keep** on a crag in the **north**, ringed by a gorge with one causeway and one shallow ford; the walk winds ~1.5× the straight line |
+| Rebel lands next to the fortress (~12 % of the map) | **the Burnt Fields** below the crag, rebel camps among ruins |
+| Two identical neutral towns on opposite sides (~1,250 m apart) | **Westford** and **Eastmere**, trader towns with the shops, quest givers and the Captain |
+| Six hero entry points on the edges | six **waystones** on the edges |
+| 86 creep spawn points, ~130 m apart, a few harder ones | ~86 hidden **lairs**, about a quarter marked harder (23 of 86 in the reference); none inside the Keep's land |
+| 35 % of the land blocked by ridges, 7 % water | ridges and woods to ~30 %, a river across the south with 3 bridges and 2 fords, a lake in the south-west; real valleys so walls and gates have places to close |
+| ~3,000 trees | big trees in clumps (lessons rule 74), more in the south-east woods |
+
+**Random maps — the same recipe.** A seeded generator places: the start in the middle; the fortress in a random
+corner or edge on high ground with one causeway; rebel lands beside it; two trader towns on opposite sides, each ≥ 0.75
+of the map's side apart; six waystones on the edges; lairs spread by a minimum spacing (130 m) and about a quarter harder ones
+farther from the start; ridges, rivers (with bridges and fords where roads cross) and lakes to the same shares. Checks
+on every seed: everything reachable on foot from the start; start → fortress walk 1.3–1.7× the straight line;
+no lair within 150 m of the start; every road/river crossing a bridge, every road/wall crossing a gate (lessons rules
+22–25).
+
+---
+
+## Multiplayer
+
+- **Server:** Node room server `prototypes/crownmarch/server/`, ports **8730** ws dev, **8731** wss dev, **8732** ws
+  stable / droplet, **8733** wss stable. The server runs the whole game (empire sim, armies, creeps, waves) at a fixed
+  step; the page draws it. The same sim runs in a worker for solo, so solo and online are one code.
+- **What is sent:** the units near each player's view (interest areas), packed and only what changed (Wyrmroad's packer
+  pattern), 10 updates a second; town numbers every economy tick; events (hits, deaths, builds) as they happen.
+  Target ≤ 6 KB/s per player.
+- **Joining:** four-letter room codes, invite link + QR, public list (game standards §2). Rooms: 1–8 people.
+- **Rejoin:** a seat token in the browser (`crownmarch.seat`); a dropped player keeps the seat for good in a saved
+  world (not 90 s: a long session belongs to its players); the caretaker bot (D8) looks after the town meanwhile.
+- **Long sessions:** the world is saved to disk every 30 s, on every leave and on shutdown (Oathwild's store pattern:
+  write to a temp file then rename); the world pauses when the last person leaves; a session list shows each saved
+  world with its age, day and players; old saves stay loadable (save fixtures in tests).
+- **Bots:** empty seats can take a bot empire or a bot hero (host's choice in the lobby), so one person can play a full
+  game.
+- **Host:** the host sets difficulty if no vote, kicks, and can end the session; vote-kick for the rest.
+
+## Controls
+
+| | Phone (first) | Keys + mouse | Controller |
+|---|---|---|---|
+| Camera | one-finger drag pans, pinch zooms, two-finger twist turns; tap the corner map to jump | W A S D / arrows pan (W = screen north), Q / E turn, wheel zooms, edges pan, middle-drag | left stick pans, right stick turns / zooms |
+| Select | tap a unit; press-and-drag draws a box; double-tap selects all of that kind; army / workers / idle buttons | click, drag box, double-click, Ctrl + number groups | a cursor on the left stick; A selects, hold A to box |
+| Order | tap the ground / an enemy / a building; the command card for the rest | right click; A attack-move, H hold, S stop, P patrol, B build | A orders, X opens the command card, LB / RB cycle groups |
+| Build | build menu → ghost with price and reason → tap to place; drag to draw walls and roads | B, then click; drag for walls / roads | Y build menu, stick moves the ghost |
+| Feedback | a marker where you ordered, a ring under the chosen units, a short reply sound; attack pings on the corner map with a jump button | Space jumps to the last alert | Back jumps to the last alert |
+
+Every key shows on its button; hints follow the device (lessons rules 18, 26, 71).
+
+## Performance budget
+
+| | Phone (iPhone-class, 60 Hz) | Desktop |
+|---|---|---|
+| Frame | median ≤ 20 ms, 90th percentile ≤ 33 ms | ≤ 8 ms |
+| Soldiers on screen | 300 (Fellhost tiers: 10 near, mid instanced, far cards) | 1,200 |
+| Units in the world | 1,500 (8 × 75 supply + 245 keep + rebels + creeps) | same |
+| Draw calls | ≤ 150 | ≤ 400 |
+| Triangles | ≤ 700k | ≤ 3M |
+| Buildings | House Kit chunks (one draw per 48 m chunk), far towns as outlines | same, higher detail |
+| Trees | Tree Kit near + baked far | same |
+| Graphics memory | ≤ 500 MB; ≤ 10 troop looks per view | ≤ 2 GB |
+| Server step | 20 Hz, ≤ 10 ms per step with 1,500 units (pathing by cached flow fields, Crowd Kit steering ~2 ms) | |
+| Network | ≤ 6 KB/s per player | |
+| Load | first view ≤ 12 s on a phone, every shader warmed before the map shows | |
+
+---
+
+## Rounds
+
+Each round is sized for one helper session and ends with the hand-back card (game standards §12). Tests every round:
+rules as `node --test`, strict `tests/walk.mjs` for new screens, phone + desktop look at new screens only.
+
+| Round | What | Acceptance checks |
+|---|---|---|
+| **R1 — Ground, camera, orders** | Folder, title (☰, What's new, Report a bug, Credits, account pill), `data/tuning.json` + tune panel; the March blocked out (heights, river, ridges, Keep crag, towns as markers) shown in the Realm Kit view or our own ground (decide in round); strategy camera for touch / keys / pad; the 4 m grid; tap + box select; move orders with markers; pathfinding on the grid (walls and buildings block); Crowd Kit steering; corner map; the sim in a worker | 200 Tabard workers walk across the map on orders without overlap; W pans north at every camera turn; phone frame ≤ 20 ms median with 300 units; strict walk passes on title + map; path tests (blocked cell, gate open / shut) |
+| **R2 — Empire core** | Start wagon + unpack; workers build road, hut, farm, foundation, woodcutter, town hall, campfire, barracks, wall, gate, watch tower on the grid with the road rule; staged construction; chopping trees; the 5 s economy tick, houses growing every 7.5 s with tiers, comfort reach rings, house fires; the town panel; ages 1–4 | Economy rule tests reproduce the reference formulas (food, happiness, gold, growth, tiers) on fixed inputs; a hut beside no road is refused with the reason; a gate refuses to close with a soldier in it; houses grow from Hut to House by age 4 in a scripted run |
+| **R3 — First fights: the playable slice** | Barracks units for ages 1–6 (Fellhost tiers, Tabard looks), attack / attack-move / hold, counters, ranks, towers shooting; lairs spawning creeps near a hero; the Regent's Strength clock; **one hero** (Warrior): levels, attribute points into 8 skills, class book levels 1–3, lives, camp rest; a first **Black Keep** (castle, boss, 30 guards, respawn) and the first waves after grace; win and lose | Solo: one empire with walls, gates and roads plus one hero can be played from wagon to a wave held off and the boss reachable; a bot run of 30 min has no errors; hero 1 v 1 / 1 v 2 / 1 v 3 sims per §13; phone + desktop look; **owner plays the slice** |
+| **R4 — Co-op and rejoin** | Room server 8730–8733, lobby (codes, QR, public list), server-run sim, interest-area updates, seat tokens and rejoin, autosave every 30 s, session list, host tools; hiring a hero (pay slider); give food / trade points / share control; bot hero and bot empire for empty seats (simple) | Two browsers + a phone play together; one closes and rejoins to the same seat with the town grown; server restart resumes the world; save round-trip test of every field; ≤ 6 KB/s measured |
+| **R5 — Ages and research** | Ages 5–12 content (units, buildings, towers, walls / gates tiers 2–3) per D1; the science lab, research screen, all 16 lines, tech tiers unlocking elite units; power plants and power cuts; profiles | Research tests (progress and cost per 2 s, offer rule, abort); every age 1–12 unlock reachable in a scripted game; power cut pauses powered buildings |
+| **R6 — Heroes in full** | All 7 classes with their books 1–10 (Spell Kit looks, areas not bullets), the 3 hero types, items and shops in trade points, one-per-slot rule, potions, material drops, forging (5 chains), the Builder camp (hideout, campfire, forge, library, traps, temple, tower 1–10), the General's mercenaries | Class sims 1v1/1v2/1v3; every recipe in `forging.json` reproduced; item cards show numbers; strict walk on hero, bag, forge, shop screens |
+| **R7 — Quests and events** | Town quest givers, wandering givers, quest monsters by hero level, camp defence, cargo wagon escort, XP rewards; the 56 s event roll: Black Obelisk, rats, plague, baby boom, rebel camps with workers, towers and war bands; desertion to the Rebels | Event odds measured over 10,000 rolls; each quest completes and pays the formula; desertion happens below 200 happiness |
+| **R8 — The Black Keep in full** | The whole garrison (127) and the rebels nearby, respawn, the two wave armies + big army, captains by strength level, difficulty vote with all 8 levels, the boss fight (summons, phases), win, taking over the Keep (D4) | A bot party can take the Keep on Easy; waves scale per the formula at each difficulty; the take-over hands walls and towers to the players |
+| **R9 — Late ages** | Ages 13–20 content per D1 (new looks: clockwork / steam / skyships… or the real history), towers to tier 6, walls / gates tiers 4–5, the two wonders | Every unit and building in the age table placeable / trainable; wonder damage areas match the table |
+| **R10 — Long sessions** | Caretaker bot, pause when empty, session pace, a session timeline (ages reached, waves held), old-save loading, a full 8-player bot soak (2 h) | 2-hour bot soak with no errors and steady memory; a week-old save loads |
+| **R11 — Random maps** | The generator from the recipe, its checks, a seed picker in the lobby | 100 seeds pass every check; distances inside the ranges |
+| **R12 — Balance, bots and publish** | A pacing bot (time to each age, hero level per hour) tuned against the reference's rhythm, bot empires that build like a player, a phone frame pass, icons, sounds, games.radgh.com entry | Pacing report in `docs/feel-log.md`; prepublish check passes; live look desktop + phone |
+
+The playable slice comes at R3 (solo). Co-op and rejoin (R4) come before the long-session and content rounds.
+
+## Risks
+
+- **Art for later ages** (D1): every age after the Middle Ages needs new looks (people, buildings, siege, flyers).
+  The magic-and-machines default keeps most of it within Tabard + House Kit + code-built machines; the real-history
+  option is the largest art job in the playground so far.
+- **A strategy camera on a phone over a 3D world** is new; touch select, box select and the command card must fit a
+  402 × 780 screen without covering the battle (lessons rules 11–16). Build it first (R1) and look at it on a phone.
+- **Hundreds of units pathing on the server** with walls and gates that open and shut: flow fields must be cached per
+  target and rebuilt only around a changed gate or wall.
+- **Long saved worlds**: a save format that changes every round must keep old saves loading (fixtures from R4 on).
+- **Hero numbers grow fast** (level 800, damage in the tens of thousands): every number goes through `format.js`
+  (12.5k, 1.2M) so nothing overflows a card.
+- **The XP curve and several stats are ours** (Gaps G1–G22), so balance needs the pacing bot early, not at the end.
+- **Realm Kit's view is built for 8 km generated realms**; a 1.6 km hand-made map may need a small "hand-made relief"
+  hook (decided in R1).
+- **Server cost**: a long world with 1,500 units runs all the time while anyone is in; it pauses when empty.

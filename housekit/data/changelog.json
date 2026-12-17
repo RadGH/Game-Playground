@@ -1,6 +1,19 @@
 {
  "entries": [
   {
+   "id": "2026-12-17-coast-camp",
+   "date": "2026-12-17",
+   "title": "A harbour, a marsh village and a siege camp",
+   "items": [
+    "A harbour lighthouse with red bands, a gallery and a lantern room that lights up at night (or plain white).",
+    "A merchant ship to moor at a quay or anchor in a bay, sail furled or set.",
+    "A marsh stilt house: a thatched hut on a plank deck over the water, with a ladder, a porch and a lit window.",
+    "An army camp: ridge tents, round bell tents, a striped command pavilion and a cook fire.",
+    "Siege pieces: a trebuchet (wound back or just thrown), a wheeled shield wall for archers, a stake barrier and a pile of stone shot.",
+    "Trades & farm has a new Coast, camp & siege group, and a link can now open close on any one piece."
+   ]
+  },
+  {
    "id": "2026-12-17-moor",
    "date": "2026-12-17",
    "title": "A gibbet and a beacon for the moors",

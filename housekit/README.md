@@ -20,6 +20,7 @@ Larkford's square, `describeCastle` for Thornwatch's wall (see "Oathwild on the 
 **Roof styles, trades & farm (2026-11-30):** barrel tiles (new and old, slipping off the eaves), sod, lead-ridged slate; low gables / hips, flat roofs with patios, mansards, saltboxes, cross gables, corner turrets; a Southern coast culture; 38 trade and farm pieces (open forge, charcoal kiln, butcher's rack and smokehouse, tannery, saw pit, kilns, vats, troughs, pens, byre…) and 17 workyards a planner can place — see "Roof styles, trades and farm pieces" and the **Trades & farm** tab.
 **Settlements (2026-12-01):** four ready-made places from a preset + a seed — **farming village** (general store, seed shop, garage / smithy, clinic, saloon and inn, town hall, market square with stalls, fuel station, feed store with a truck dock, nine homes with yards, driveways and mailboxes, roads for cars and a truck), **farmstead** (farmhouse, barn, silo, coop and hen run, tractor shed, two open fenced fields, well, woodpile, shipping crate, a gated drive), **market town** and **frontier outpost** — each with typed, named **activity anchors** (doors, work spots, stalls, benches, wells, pumps, docks, parking bays, field gates, patrols) and opening hours a game schedules its people on; checked: every anchor reachable from a road and outside buildings, vehicles fit — see "Settlement presets" and the **Settlements** tab. New pieces: silo, chicken coop, fuel pump, fuel canopy, mailbox, drive gate, shipping bin, loading dock, notice board; landmarks barn, garage, town hall. House Kit tests now run in `npm run test:unit` (~9 s).
 **Frontier towns that grow (H9, 2026-12-12, Farhaul):** a near-future **frontier culture** (prefab panels on a steel frame, metal roofs, pale cyan light strips, pictogram signs; `js/frontier.js`), service buildings (workshop, garage, fuel stop, survey office, haulers' depot, clinic, armory, truck yard, refinery, exchange), towers of 6-8 storeys, water tower, masts, canopies; **growth tiers** in every settlement preset (`opens`, `paved`, `planSettlement({ tier, sites })`) and **the Landing** (`frontier-town`, tiers 1-5); **staged construction** (stakes → foundation → frame + scaffold → walls → roof by a clip height in the one material, `setStage`); Realm Kit plans a placed town at a tier — see "Frontier towns that grow" and the **Frontier** tab.
+**Coast, camp & siege (2026-12-17, Wyrmroad R6b):** a harbour lighthouse, a moored ship, a marsh stilt house, tents (ridge / bell / pavilion) and a cook fire, a counterweight trebuchet, a mantlet, a stake barrier and a pile of shot — every one a reusable placed piece (`js/camp-pieces.js`), on Trades & farm → **Coast, camp & siege** (`?mode=trades&tgroup=camp`, `&tfocus=<n>` opens close on one piece) — see "Coast, camp and siege pieces".
 **Next:** owner look at the **Frontier** tab (the Landing tier by tier, a building by stage — H10 puts it in Farhaul); owner look at the **Settlements** tab (farming village and farmstead first: are the lots, hours and anchors what the farming game needs?); owner look at the roof styles (One house → Roof shape, Village → Southern coast) and the Trades & farm tab; owner review of the City tab and the road / roof rules on Street, Village, Market and Walls & castles; owner review of the Walls & castles tab (styles, plan view) and of round 4 on the page (Street, Village and the new Market tab) and in Oathwild;
 Codex paintings from "Paintings wanted" below (net, rope, brick, dirt lane, clapboard); owner look at the **stone styles** (Stone chips on One house and Walls & castles).
 **Parked:** see "Parked / not done" at the bottom.
@@ -161,6 +162,43 @@ now take a 4th element — the piece's own knobs: `["shop-sign", [2.4, -0.05], 0
   a window per goods kind).
 - **Tests:** `tests/farm.test.mjs` (6: sizes against a person, fill steps, gates open / shut, the upgrade lines, the wire
   fence); `tests/trades.test.mjs` covers every new piece (a building's own parts no longer count as standing in each other).
+
+## Coast, camp and siege pieces (2026-12-17, Wyrmroad R6b; any game)
+
+Wyrmroad's streets drew these in their own code (a lighthouse of three cylinders, stilt houses of boxes, a trebuchet of
+six beams, cone tents). They are kit pieces now (owner 2026-11-29: town pieces go in the House Kit), in
+**`js/camp-pieces.js`** (`CAMP_PIECES`), merged into `TRADE_PROPS` like the town and farm pieces — so `hk.build({ props })`,
+`describeProp`, `tradePropBoxes` and the review page take them and `tests/trades.test.mjs` checks colliders = drawn on
+every one. −z is the side you walk up to (a door, a tent's flap), sizes against a 1.8 m person, one atlas material.
+
+| Piece | Knobs | What it is |
+|---|---|---|
+| `lighthouse` | `look` 'banded' (default) / 'plain', `h` tower (15 m) | a whitewashed stone tower tapering up from a fieldstone plinth (6.8 m), red bands, small windows up the front, a stone gallery with an iron rail, the glazed lantern room (window glass: it lights with `town.night()`) under an iron cap; ~20 m to the top |
+| `ship-moored` | `len` 9–18 m (13), `look` 'furled' / 'sail' | a merchant ship riding at a quay or at anchor: a clinker hull in five strakes (two plank tones, a tarred wale), a planked deck behind a bulwark, a stern castle with a lit lantern, one mast with a crow's nest, the yard with its sail furled (or set), stays and shrouds, a bowsprit, cargo, the anchor cable. **Origin on the water line** (the hull goes 1.2 m under it): pass `y` = the water's height; bow +x |
+| `stilt-house` | `deck` floor height (1.8), `bed` how far the piles go down (1.6), `w` × `d` the hut (4.4 × 3.6) | a thatched timber hut on a plank deck raised on six piles over water or mud; the deck is 1.6 m wider and 1.4 m deeper than the hut, a porch rail with nets drying, a ladder down from the front, a lit window and a lantern by the door. Origin on the water line; a game can walk the deck (Wyrmroad's Rookhaven hangs rope bridges between decks) |
+| `tent` | `look` 'ridge' (default) / 'bell' / 'pavilion', `colour`, `stripe`, `banner` | a ridge tent (2.6 × 3 m, 2.1 m high, door at −z with its flap tied back, poles, guy ropes, pegs); a round bell tent 4.4 m across with a pennant; a striped square command pavilion 4.6 m a side, pyramid roof, scalloped valance, a banner pole. Colliders include the guy ropes' reach |
+| `cookfire` | — | a ring of stones round crossed logs on glowing coals, an iron tripod with a pot (1.7 m) |
+| `trebuchet` | `look` 'cocked' (default) / 'loosed' | a counterweight trebuchet on a wheeled base: two A-frames, the axle, the throwing arm (cocked: its long end down in a trough with the sling and a stone shot; loosed: thrown up over the front), an iron-bound counterweight box, a windlass. Throws toward +x; 10.6 × 3.6 m, 7.6 m tall |
+| `mantlet` | — | a wheeled wall of planks an archer shelters behind, leaning back, a shooting slit, battens and braces behind (+z); 3 × 2.3 m; −z faces the enemy |
+| `stake-barrier` | `len` 2–8 m (4) | a cheval-de-frise: a log bristling with crossed sharpened stakes, points out both ways; 1.6 m tall, 2.2 m deep |
+| `shot-pile` | — | dressed stone balls stacked in a pyramid on a pallet, a crate beside it |
+
+```js
+town = hk.build({ seed: 3, culture: 'fishing-hamlet', props: [
+  { kind: 'lighthouse', at: [40, -70], facing: Math.PI, y: -0.7 },                    // on a skerry in the bay
+  { kind: 'ship-moored', at: [12, -30], facing: Math.PI, y: -0.7, len: 14 },           // y = the water's height
+  { kind: 'stilt-house', at: [0, -8], facing: Math.PI, deck: 1.6, bed: 1.6, w: 4, d: 3.2 },
+  { kind: 'tent', at: [20, 6], look: 'pavilion', colour: '#e8e0c8', stripe: '#3a6a3a' },
+  { kind: 'trebuchet', at: [30, 12], facing: 0.6, look: 'loosed' },
+] });
+```
+
+**Page:** Trades & farm → **Coast, camp & siege** (`?mode=trades&tgroup=camp`): both lighthouses, both ship looks, two stilt
+houses (the ship and the stilt houses lifted so their hull and piles show), the three tents, the cook fire, both trebuchet
+looks, mantlet, stake barrier, shot pile. **`&tfocus=<n>`** (any Trades group) opens the camera close on the n-th piece
+(from 0) — a link straight to one piece. Used by Wyrmroad (Saltmere's lighthouse and ships, Rookhaven's stilt village, the
+Siege of Halvenhold's camp, Millbrook's barricades use the kit's cart / crates). Shots: `prototypes/wyrmroad/tests/shots/
+r3-r6b/*-housekit-camp*.png` (`node prototypes/wyrmroad/tests/r6b-shots.mjs --part housekit`).
 
 ## Interior furniture (2026-12-02, for Larkfield's cutaway interiors)
 
@@ -1132,6 +1170,7 @@ places it by Larkford through `js/world/arena-gate.js` (data only: the map place
 | `js/layout.js` | pure: describeLayout, planStreet (+ curved streets, fit, cells, coreAt for a game's own map), **planMarket**, houseRecord, houseBox, **houseBoxes**, **oneStoreyType**, **planFarm**, **colliderOf**, **fenceBox**, **boxesOverlap**, insideBox, toWorld |
 | `js/describe.js` | pure: houseLook, **houseForm**, **fitForm**, describeHouse, describeFence, describeProp (+ propKinds), describeBridge, describeTerraceWall, houseFromKnobs, houseInput, familyCells, wheelBox |
 | `js/roofs.js` | pure: **roof shapes** (shallow, flat + patio, mansard, saltbox, cross, turret) and the dressings (barrel tiles, sod tufts) — describeRoofShape, roofShapeOf, pickRoofShape, roofDressing, slopeSlab |
+| `js/camp-pieces.js` | pure: **coast, camp and siege pieces** (CAMP_PIECES: lighthouse, ship-moored, stilt-house, tent, cookfire, trebuchet, mantlet, stake-barrier, shot-pile — 2026-12-17), merged into TRADE_PROPS |
 | `js/trades.js` | pure: **trades & farm pieces** (TRADE_PROPS, their colliders tradePropBoxes) and **workyards** (industryList, planWorkyard) with `data/styles.json industry` |
 | `js/page-trades.js` | the review page's Trades & farm tab |
 | `js/settlement.js`, `data/settlements.json` | pure: **settlement presets** — planSettlement, checkSettlement, settlementList, isOpen, **settlementFromBuild** (any town's lots + anchors; `fromBuild` table); the four presets, anchor types, vehicle sizes |
@@ -1274,6 +1313,7 @@ it). `?mode=bridges&bspan=30&btier=highway&bfocus=wide-road`. Pictures: `shots/b
 
 ## History
 
+- **2026-12-17** — Wyrmroad R6b: **coast, camp and siege pieces** (`js/camp-pieces.js`: lighthouse, ship-moored, stilt-house, tent ridge / bell / pavilion, cookfire, trebuchet cocked / loosed, mantlet, stake-barrier, shot-pile; colliders = drawn), the review page's **Coast, camp & siege** group and the `&tfocus=<n>` close-up link on every Trades group.
 - **2026-12-15** — Tools overhaul T5: **Day / Dusk / Night** in the header (☰ on a phone; `js/light.js`: sky, fill, sun and the kit's own night windows through `setNight`; `?light=`, kept per device); the ground no longer ends at each tab's patch: an apron from the patch's exact edge out under the haze (only outside the patch, so never through a brook, moat or hill). `tests/light.test.mjs`.
 - **2026-12-15** — Tools overhaul T3: the page is on the shared 3D stage (`shared/tool-stage.js`: sky dome, soft environment light, `PCFShadowMap` per lessons rule 95, Reset view, stats pill, Picture quality + Full screen in ☰); softer grass on the review page.
 - 2026-11-26 — round 1: the house builder moved out of Oathwild into the kit; Codex-painted atlas, one material.

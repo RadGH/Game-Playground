@@ -366,4 +366,6 @@ def main():
               open(os.path.join(out, 'props.json'), 'w'), indent=1)
     print('DK_PROPS', len(made), 'pieces,', sum(m['triangles'] for m in made.values()), 'triangles')
 
-main()
+# (run as the script: build; imported by another tool — e.g. prototypes/wyrmroad/tools/blender/wr_pieces.py — only its parts)
+if __name__ == '__main__':
+    main()

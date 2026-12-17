@@ -6,7 +6,7 @@
 // down) clears any pointer iOS forgot to end (lessons rule 30). The stick, the buttons and that clearing are the
 // playground UI Kit's (uikit/js/touch.js).
 import { icon } from '../ui/icons.js';
-import { pic, defendPic } from '../ui/pictures.js';
+import { pic, defendPic, actionPic, fillActionFace } from '../ui/pictures.js';
 import { esc } from '../ui/text.js';
 import { createStick, bindButtons, freshTouchReset } from '../../../../uikit/js/touch.js';
 import { actionOf, defendKind } from '../sim/brawl.js';
@@ -47,10 +47,11 @@ export function createTouchControls(host, reader) {
     sync(G, hero) {
       if (!hero) return;
       const A = actionOf(G, hero), ready = A.kind !== 'spell' || !(hero.charge > 0);
-      const key = `${A.kind}|${A.label}|${A.kind === 'spell' ? hero.spell : ''}`;
+      const key = `${A.kind}|${A.label}|${A.kind === 'spell' ? hero.spell : A.prop?.pickup || A.prop?.who || ''}`;
       if (spellB.dataset.k !== key && spellB.clientWidth > 0) {   // measured once laid out (a hidden band measures 0)
         spellB.dataset.k = key;
-        spellB.innerHTML = `<i class="wr-tb-ring"></i>${A.kind === 'spell' ? pic(hero.spell) : icon(A.kind === 'pickup' ? 'weapon' : 'next')}<span>${esc(A.label)}</span>`;
+        spellB.innerHTML = `<i class="wr-tb-ring"></i>${A.kind === 'spell' ? pic(hero.spell) : actionPic(A)}<span>${esc(A.label)}</span>`;   // (R10: the road weapon's picture, the person's face)
+        if (A.kind !== 'spell') fillActionFace(A, spellB, () => spellB.dataset.k === key);
         const sp = spellB.querySelector('span');
         if (sp.scrollWidth > sp.clientWidth + 1) sp.textContent = A.kind === 'spell' ? 'Spell' : A.label;   // never cut short (owner review 2026-11-20)
         spellB.setAttribute('aria-label', A.label);

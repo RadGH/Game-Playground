@@ -39,6 +39,30 @@ export function pic(id, { cls = '', fallback = id } = {}) {
   return u ? `<img class="wr-pic ${cls}" src="${u}" alt="" draggable="false" decoding="async">` : icon(fallback, cls);
 }
 
+/**
+ * R10 (owner: "All the placeholder art should be improved"): the Spell / Action button's picture when it does something
+ * other than the spell — "Pick up" shows the road weapon at your feet (baked from its Tabard prop: img/items/road-<id>.webp),
+ * "Talk" / "Use" the person's portrait when there is one (setPortraitSource; it arrives a moment later — fillActionFace),
+ * else the line icon. A = brawl.js actionOf(G, hero).
+ */
+let portraitOf = null;
+export function setPortraitSource(fn) { portraitOf = fn; }
+const ROAD = id => new URL(`../../img/items/road-${id}.webp`, import.meta.url).href;
+export function actionPic(A, cls = '') {
+  if (A?.kind === 'pickup' && A.prop?.pickup) return `<img class="wr-pic ${cls}" src="${ROAD(A.prop.pickup)}" alt="" draggable="false" decoding="async">`;
+  return icon(A?.kind === 'pickup' ? 'weapon' : 'next', cls);
+}
+/** After actionPic: put the person's portrait in `box` (its first icon) when the action is a talk with someone; still(): is it still this action? */
+export function fillActionFace(A, box, still = () => true, cls = '') {
+  const who = A?.kind === 'use' ? A.prop?.who : null;
+  if (!who || !portraitOf || !box) return;
+  Promise.resolve(portraitOf({ who }, 96)).then(url => {
+    if (!url || !still() || !box.isConnected) return;
+    const old = box.querySelector('svg, i:not(.wr-tb-ring), img'); const img = `<img class="wr-pic wr-pic-face ${cls}" src="${url}" alt="" draggable="false">`;
+    if (old) old.outerHTML = img; else box.insertAdjacentHTML('afterbegin', img);
+  }).catch(() => {});
+}
+
 /** The Defend kind's picture id ('defend.block' / 'defend.dodge'). */
 export const defendPic = kind => (kind === 'block' ? 'defend.block' : 'defend.dodge');
 

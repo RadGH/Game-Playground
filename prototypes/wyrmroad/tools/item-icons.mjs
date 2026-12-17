@@ -6,6 +6,7 @@
 // was drawn from: a piece whose look changes is drawn again; --all redraws every one). Trinkets are not baked: they are
 // the Icon Kit's painted pictures (js/ui/pictures.js trinketPicture).
 //   node prototypes/wyrmroad/tools/item-icons.mjs [--base http://localhost:8401] [--all] [--only id,id]
+// R10: also each road weapon (data/chapters.json pickups → its Tabard prop) → img/items/road-<id>.webp (missing ones; --all redraws).
 // Takes the machine-wide heavy lock through the Playwright hook (browser-guard.cjs).
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
@@ -54,6 +55,25 @@ for (const b of want) {
   writeFileSync(join(GAME, file), Buffer.from(out, 'base64'));
   man.icons[b.id] = { file, look: JSON.stringify(b.look) };
   if (++done % 20 === 0) console.log(`  ${done} drawn`);
+}
+// R10: each road weapon's picture (the Spell / Action button's "Pick up" shows the weapon at your feet)
+const pickups = JSON.parse(readFileSync(join(GAME, 'data/chapters.json'), 'utf8')).pickups || {};
+for (const [key, pk] of Object.entries(pickups)) {
+  const file = `img/items/road-${key}.webp`;
+  if (!pk.tabard || (!ALL && !ONLY && existsSync(join(GAME, file)))) continue;
+  const out = await page.evaluate(async id => {
+    const url = await window.__ii.mod.renderPropIcon(id);
+    if (!url) return null;
+    const img = new Image(); img.src = url; await img.decode();
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    c.getContext('2d').drawImage(img, 0, 0, 128, 128);
+    const blob = await new Promise(r => c.toBlob(r, 'image/webp', 0.86));
+    const buf = new Uint8Array(await blob.arrayBuffer());
+    let s = ''; for (let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+    return btoa(s);
+  }, pk.tabard);
+  if (!out) { console.log('  no picture: road weapon', key); continue; }
+  writeFileSync(join(GAME, file), Buffer.from(out, 'base64')); console.log('  road weapon', key, '->', file);
 }
 await browser.close();
 const sorted = Object.fromEntries(Object.entries(man.icons).filter(([id]) => items.some(b => b.id === id)).sort(([a], [b]) => a.localeCompare(b)));

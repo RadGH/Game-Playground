@@ -290,7 +290,7 @@ test('every clip the data names exists, and every story id the chapters name exi
   const anims = [];
   for (const C of Object.values(data.classes.classes)) for (const m of [...C.combo, C.heavy, C.roll, C.counter, ...(C.rush ? [C.rush] : [])]) anims.push(['hero', m.anim]);
   for (const S of Object.values(data.classes.spells)) anims.push(['hero', S.anim]);
-  for (const [id, f] of Object.entries({ ...data.enemies.foes, ...data.enemies.bosses })) for (const m of f.moves) anims.push([f.body === 'creature' ? 'creature' : 'chibi', m.anim, id]);
+  for (const [id, f] of Object.entries({ ...data.enemies.foes, ...data.enemies.bosses })) for (const m of f.moves) anims.push([f.body === 'creature' ? 'creature' : 'humanoid', m.anim, id]);   // (the move names a person-shaped body knows: the shared clip vocabulary hd-models.json maps)
   for (const P of Object.values(data.chapters.pickups)) anims.push(['hero', P.move.anim]);
   for (const [kind, a, id] of anims) assert.ok(kind === 'creature' ? creature.has(a) : clips.has(a), `${id || kind}: no clip ${a}`);
   const S = data.story;

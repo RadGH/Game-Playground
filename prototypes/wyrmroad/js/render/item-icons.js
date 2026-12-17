@@ -177,6 +177,12 @@ async function drawProp(m, { upright = false } = {}) {
   try { return await shoot(); } finally { scene.remove(group); }
 }
 
+/** R10: a Tabard prop's own picture on the diagonal (a road weapon: tools/item-icons.mjs bakes img/items/road-<id>.webp). */
+export async function renderPropIcon(propId) {
+  const m = await loader.loadAsync(PROPS(propId)).then(g => g.scene).catch(() => null);
+  return drawProp(m);
+}
+
 async function pump() {
   if (busy) return;
   busy = true;

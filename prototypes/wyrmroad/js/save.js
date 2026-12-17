@@ -34,7 +34,13 @@ export const SAVE_VERSION = 4;
 export const BAG_SIZE = 36;
 
 // (a `models` value from before R2 — high detail or the old models — is ignored: Tabard and fal are the only models)
-export const DEFAULT_SETTINGS = { volume: 0.8, quality: 'high', shake: true, damageNumbers: true, music: true, keys: 'kbm' };
+// R9 (2026-12-17): Sound split into Effects (volume) and Music (musicVolume); the old on / off `music` switch is gone (an
+// old "off" becomes Music 0 once). Graphics High / Medium / Low: an unknown device starts on what its graphics chip can
+// take (main.js autoQuality — never High unless the chip is known to be strong, lessons rule 99), and the player's own
+// pick (qualityAuto false) is never changed. fpsCap: the frame-rate limit, 30 / 60 / 0 = no limit.
+export const QUALITIES = ['high', 'medium', 'low'];
+export const FPS_CAPS = [30, 60, 0];
+export const DEFAULT_SETTINGS = { volume: 0.8, musicVolume: 0.55, quality: null, qualityAuto: true, fpsCap: 60, shake: true, damageNumbers: true, keys: 'kbm' };
 
 export function freshSave() { return { v: SAVE_VERSION, playedAt: 0, heroes: [], lastHero: null }; }
 
@@ -219,8 +225,19 @@ export function acceptCloud(cloud, local) {
   return heroCount(c) >= heroCount(l);
 }
 
-export function loadSettings() {
-  try { return { ...DEFAULT_SETTINGS, ...(JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null') || {}) }; } catch { return { ...DEFAULT_SETTINGS }; }
+/** This device's settings. auto() → the starting graphics tier for a device that has none (main.js). */
+export function loadSettings(auto = () => 'medium', store = globalThis.localStorage) {
+  let s = {}; try { s = JSON.parse(store?.getItem(SETTINGS_KEY) || 'null') || {}; } catch { s = {}; }
+  return fixSettings(s, auto);
+}
+export function fixSettings(s, auto = () => 'medium') {
+  const out = { ...DEFAULT_SETTINGS, ...s };
+  if (s.music === false && s.musicVolume == null) out.musicVolume = 0;          // the old Music off switch
+  delete out.music; delete out.models;
+  if (!QUALITIES.includes(out.quality)) { out.quality = auto(); out.qualityAuto = true; }
+  if (!FPS_CAPS.includes(out.fpsCap)) out.fpsCap = 60;
+  for (const k of ['volume', 'musicVolume']) out[k] = Math.max(0, Math.min(1, Number.isFinite(+out[k]) ? +out[k] : DEFAULT_SETTINGS[k]));
+  return out;
 }
 export function writeSettings(s) { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch { /* blocked */ } }
 

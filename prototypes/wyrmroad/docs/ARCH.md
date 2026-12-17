@@ -283,6 +283,24 @@ const url = await renderPortrait({ hero: { cls, gear, preset } } | { who: id }, 
   `housekit/js/camp-pieces.js`, `prototypes/wyrmroad/js/render/street-weather.js` — curl them after publishing. Room server:
   nothing new (render only).
 
+## Screens and settings (R9, 2026-12-17)
+
+| Piece | Where | What |
+|---|---|---|
+| Settings | `js/ui/menu.js openSettings`, `js/save.js fixSettings` | `wyrmroad.settings.v1`: `volume` (Effects), `musicVolume`, `quality` high / medium / low + `qualityAuto`, `fpsCap` 30 / 60 / 0, `shake`, `damageNumbers`, `keys`. A missing quality comes from `main.js autoQuality` (Oathwild `render/frame-pace.js gpuHint` + `gpu-bench.js gpuName`); picking one sets `qualityAuto` false. `?quality=` overrides for one visit. The old `music: false` becomes `musicVolume: 0`. |
+| Graphics tiers | `js/render/view.js` (`PIXELS`, `SHADOW`, `partsQ`) | High: pixel ratio ≤ 1.75, 2048 shadows; Medium: ≤ 1, 1024 shadows, the same bodies and streets (parts take 'high'); Low: as before. |
+| Frame limit | `js/main.js` | `createPacer` (Oathwild `frame-pace.js`): `pacer.due(t)` skips rAF callbacks; the session's accumulator keeps the sim at 60 steps. |
+| Rebinding | `js/input/bindings.js` (`rebindRows`, `bindingsFor`, `applyBindings`, `rebindAction`, `resetBindings`, `bindVersion`), `js/ui/controls.js` | Per scheme (kbm, kb, kbL, kbR, pad) a UI Kit `createBindings` under `wyrmroad.bindings.<scheme>` (changes only). Applied INTO `SCHEMES` (one table, rule 34); keyboard readers rebuild on `bindVersion()`. A key given to one half of a shared keyboard is taken from the other (and kbm ↔ kbR). Esc is always the menu; the d-pad always walks. Local co-op joins with each half's own Light key (`SCHEMES.kbL.join`). |
+| Results | `js/ui/results.js` | No rating (game-standards §5); tiles, per-hero item pictures (`paintItemIcons`), `boons.js choiceLines`. |
+| Insights | `js/ui/insights.js`, `server/admin.js createTally`, `server/main.mjs` `POST /tally` (+ `/ws/wyrmroad/tally`), `tools/insights-report.mjs` | Events `screen start clear lost leave choice online` (a class, never a name), kept on the device (`wyrmroad.history`, 400) and batched to the room server (text/plain, CORS *, ≤ 8 kB); counted per day in memory (14 days, visitors as a salted hash), each logged as one `insight` line; the admin feed's `counts`. Automated browsers never count (`?tally=1` to test). |
+| My games | `js/ui/stats.js` (`insights.js myStats`) | Save (heroes, best times, done, endings, play time) + the history. |
+| Just watch | `server/room.js` (`watch` seats, `MAX_WATCHERS` 4), `server/hub.js`, `js/ui/online.js setWatch`, `play.js` `opts.watch` | Protocol 8: `join { code, watch }`, `watch { on }`. A watcher is never host, never counted among the four, never readied, never asked a choice, gets `start` + snapshots; `applyResult` moves none of its heroes. A room with only watchers closes like an empty one. |
+| Map pictures | `tools/place-pictures.mjs` → `img/places/<chapter>.webp` (320 × 200), `js/ui/map.js nodesSvg` | Baked from the game's own street (fight camera, nobody on it; dark streets lifted). Unknown roads keep their "?"; locked places are dimmed under a lock. |
+| Tips | `data/tips.json`, `js/ui/tips.js` | On the chapter's loading cover; `{attack}` etc. become this device's button words. |
+| The Spine | `js/render/themes.js flank`, `wyrmSpine` (`painted`), `themes-acts.js sky` (`C.rocks` = `giants.js rockSet`), `kitstreet.js` band `drop` | Her flank + Biome Kit rocks in front; the near horizon's plates are the painted pieces; the Wyrm's Back rock face is painted rocks; Saltmere's rowboats are `vehiclekit` `rowboat` (`C.vk`, docks only). |
+
+**R9 public copy:** `prototypes/wyrmroad/img/places/` (new folder), `data/tips.json`, `js/ui/{controls,insights,stats,tips}.js`, and Oathwild's `js/client/render/frame-pace.js` + `gpu-bench.js` (already public) — curl them after publishing. Room server: protocol 8 (page and server together); it imports nothing new (`createTally` lives in `server/admin.js`). Caddy must pass `POST /ws/wyrmroad/tally` to the room server (it already proxies `/ws/wyrmroad/*`).
+
 ## Save (UI helper — `js/save.js`)
 
 localStorage key `wyrmroad.save.v1` + its **keep copy** `wyrmroad.save.keep` (R3.8: every write goes to both; code from before

@@ -27,20 +27,21 @@ export function initAudio() {
     .catch(e => console.info('[wyrmroad] no sound', e?.message));
   startMusic();
 }
-export function setVolume(v) { volume = v; try { sfx?.setVolume?.(v); } catch { /* fine */ } try { music?.setVolume(v * MUSIC_K); } catch { /* fine */ } }
+export function setVolume(v) { volume = v; try { sfx?.setVolume?.(v); } catch { /* fine */ } }
+/** The Music slider (R9): its own level, 0 = silent. */
+export function setMusicVolume(v) { musicVol = Math.max(0, Math.min(1, +v || 0)); try { music?.setVolume(musicVol); music?.setMuted(musicVol <= 0); } catch { /* fine */ } }
 
 // ------------------------------------------------------------------ music (R5, 2026-12-16)
 // Sound Lab's music engine (sfx/js/music.js — the medieval set, CC0 tracks that loop and cross-fade on the beat; no
 // jingles or fanfares, lessons rule 88): a quiet bed for where you are — the title and menus, the road map, the street
 // you walk — and the fight music while a fight holds the screen, the boss music while a boss stands. Started on the
-// same first tap as the sound; it follows the one Sound slider (a little under the effects) until Settings get their
-// own Music slider (R9). Nothing here throws at the game: no music is just silence.
-const MUSIC_K = 0.55;
-let music = null, musicStart = null, place = 'menu', fight = null, musicOn = true;
+// same first tap as the sound; Settings has its own Music slider (R9, separate from Effects). Nothing here throws at
+// the game: no music is just silence.
+let music = null, musicStart = null, place = 'menu', fight = null, musicVol = 0.55;
 function startMusic() {
   if (musicStart) return;
   musicStart = import('../../../sfx/js/music.js')
-    .then(({ Music }) => Music.create({ set: 'medieval', volume: volume * MUSIC_K, muted: !musicOn }))
+    .then(({ Music }) => Music.create({ set: 'medieval', volume: musicVol, muted: musicVol <= 0 }))
     .then(m => { music = m; music.request('place', place); if (fight) music.request('fight', fight); })
     .catch(e => console.info('[wyrmroad] no music', e?.message));
 }
@@ -52,10 +53,8 @@ export function musicFight(mood) {
   fight = mood;
   try { if (mood) music?.request('fight', mood); else music?.release('fight'); } catch { /* fine */ }
 }
-/** Music on / off (the settings' old `music` switch, true by default). */
-export function setMusicOn(on) { musicOn = on !== false; try { music?.setMuted(!musicOn); } catch { /* fine */ } }
 /** For tests and the game eye: what the music is asked for now. */
-export const musicState = () => ({ ready: !!music, place, fight, on: musicOn });
+export const musicState = () => ({ ready: !!music, place, fight, on: musicVol > 0, volume: musicVol });
 export function play(id, opts) { try { sfx?.cue(ALIAS[id] || id, opts); } catch { /* a missing clip is not worth a crash */ } }
 
 /** The chapter's ambience bed (null stops it). */

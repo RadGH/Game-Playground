@@ -138,7 +138,7 @@ export async function buildKitStreet(C, themeId) {
   (S.bands || []).forEach((b, i) => {
     for (const P of planStrip(b.biome, b.z[0], b.z[1], b.density ?? 0.6, () => true, 300 + i * 97)) {
       if (b.trees !== false) trees.push(...P.trees, ...(C.low ? [] : P.shrubs), ...P.deadwood);
-      props.push(...P.rocks, ...P.props);
+      props.push(...[...P.rocks, ...P.props].filter(p => !b.drop?.includes(p.kind)));   // a band may leave kinds out (R9.13: the Spine's far needles)
     }
   });
   // the verge: low plants and stones only, each under the fighters' line (frontRoom)

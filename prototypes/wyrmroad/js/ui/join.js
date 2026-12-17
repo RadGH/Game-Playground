@@ -5,7 +5,7 @@
 import { icon } from './icons.js';
 import { esc, CLASS_NAMES } from './text.js';
 import { hp as n } from '../../../../shared/format.js';
-import { SCHEMES, keyLabel, schemeFor } from '../input/bindings.js';
+import { SCHEMES, keyLabel, schemeFor, keyName } from '../input/bindings.js';
 import { COLORS, COLOR_NAMES } from './party.js';
 import { newHero } from '../save.js';
 import { randomPreset, randomName } from './looks.js';
@@ -71,7 +71,7 @@ export function joinScreen(app) {
   }
   function draw() {
     const freeDevices = [
-      !kbTaken() && ['Enter', 'Keyboard'], !blocked('kbL') && ['F', 'Left keys'], !blocked('kbR') && ['K', 'Right keys'],
+      !kbTaken() && ['Enter', 'Keyboard'], !blocked('kbL') && SCHEMES.kbL.join[0] && [keyName(SCHEMES.kbL.join[0]), 'Left keys'], !blocked('kbR') && SCHEMES.kbR.join[0] && [keyName(SCHEMES.kbR.join[0]), 'Right keys'],
     ].filter(Boolean);
     box.innerHTML = seats.map((s, i) => {
       if (!s) return `<article class="wr-seat wr-seat-empty" style="--pc:${COLORS[i]}">
@@ -137,8 +137,8 @@ export function joinScreen(app) {
     }
     if (code === 'Escape') return app.go('title');
     if (code === 'Enter' || code === 'KeyJ') { if (!kbTaken()) join('kb'); else if (seats.filter(Boolean).every(s => s.ready)) go(); return; }
-    if (code === 'KeyF') return join('kbL');
-    if (code === 'KeyK') return join('kbR');
+    if (SCHEMES.kbL.join.includes(code)) return join('kbL');   // the left / right players join with their own Light key (R9.3: rebindable)
+    if (SCHEMES.kbR.join.includes(code)) return join('kbR');
   });
   app.loop = () => {
     for (const p of app.input.padPresses([0, 1, 9])) {

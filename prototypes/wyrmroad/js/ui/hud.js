@@ -28,6 +28,9 @@ export function createHud(app, session, partyIn, root) {
   function buildPanels() {
     top.innerHTML = '';
     panels.clear();
+    // R9.12: two or more heroes on a phone → compact panels in two columns (four full panels covered half the street)
+    top.classList.toggle('wr-panels-many', G().heroes.length >= 2);
+    top.style.setProperty('--n', G().heroes.length);
     for (const h of G().heroes) {
       const s = slotOf(h.pid);
       const el = document.createElement('div');

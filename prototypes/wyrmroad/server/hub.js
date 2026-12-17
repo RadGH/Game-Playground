@@ -23,9 +23,9 @@ export function createHub({ now = () => Date.now(), data, T, build = 'dev', seed
     const S = { token: null, room: null, dev: null };
     const send = obj => conn.send(JSON.stringify(obj));
     function leave() { if (S.room && S.dev) S.room.remove(S.dev); S.room = null; S.dev = null; }
-    function enter(room) {
+    function enter(room, watch = false) {
       if (S.room && S.room !== room) leave();
-      const dev = room.join({ token: S.token, send: d => conn.send(d) });
+      const dev = room.join({ token: S.token, send: d => conn.send(d), watch });
       if (dev) { S.room = room; S.dev = dev; }
     }
     function message(frame) {
@@ -53,7 +53,7 @@ export function createHub({ now = () => Date.now(), data, T, build = 'dev', seed
         case 'join': {
           const code = cleanCode(msg.code), room = code && rooms.get(code);
           if (!room) return send({ t: 'err', code: 'noroom', msg: 'No room with that code. Check the letters.' });
-          return enter(room);
+          return enter(room, !!msg.watch);
         }
         case 'leave': leave(); return send({ t: 'left' });
         case 'rooms': return send({ t: 'rooms', list: publicList() });

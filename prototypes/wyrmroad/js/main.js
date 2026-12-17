@@ -16,7 +16,7 @@ import { createBrawl, step } from './sim/brawl.js';
 import { mergeActs } from './sim/route.js';
 import { loadSaveInfo, writeSave, loadSettings, writeSettings, SAVE_KEY, describeSaves, acceptCloud, keepMatchesMain } from './save.js';
 import { createInput } from './input/devices.js';
-import { setKeyboardLayout } from './input/bindings.js';
+import { setKeyboardLayout, loadAllBindings } from './input/bindings.js';
 import { installCursor } from './input/cursor.js';
 import { installPadNav } from './ui/padnav.js';
 import { closeAllSheets, anySheet, note } from './ui/kit.js';
@@ -32,6 +32,21 @@ import { resultsScreen } from './ui/results.js';
 import { openMenu } from './ui/menu.js';
 import { loadPictures } from './ui/pictures.js';
 import { createLagMeter } from '../../../shared/lagmeter.js';
+import { logEvent } from './ui/insights.js';
+// R9.2 (lessons rule 99): Oathwild's frame pacer + starting-tier rules (pure modules, shared rather than copied)
+import { createPacer, gpuHint } from '../../oathwild/js/client/render/frame-pace.js';
+import { gpuName } from '../../oathwild/js/client/render/gpu-bench.js';
+
+/** The graphics tier a device with no saved pick starts on: from its graphics chip's name — software drawing, phones
+ *  and built-in chips Low, an unknown card Medium, High only for a card known to be strong (the player can always
+ *  raise it in Settings). ?quality=low|medium|high in the address: this visit only (tests, comparisons). */
+const URL_QUALITY = new URLSearchParams(location.search).get('quality');
+// the frame-rate limit (Settings → Frame rate: 30 / 60 / no limit): a 144 Hz screen at 60 draws every 2nd-3rd callback
+const pacer = createPacer({ fps: 60 });
+function autoQuality() {
+  const touch = matchMedia('(pointer: coarse)').matches;
+  return gpuHint(gpuName(), { touch, cores: navigator.hardwareConcurrency || 4, bigScreen: Math.min(screen.width, screen.height) >= 744 }).tier;
+}
 
 const BUILD = '2026-11-20';
 const SCREENS = { title: titleScreen, heroes: heroesScreen, creator: creatorScreen, map: mapScreen, story: storyScreen, join: joinScreen, play: playScreen, results: resultsScreen };
@@ -41,7 +56,7 @@ const loading = document.getElementById('loading');
 const say = t => { const p = loading?.querySelector('p'); if (p) p.textContent = t; };
 
 const app = {
-  build: BUILD, ui, canvas, data: null, T: null, save: null, settings: loadSettings(), input: createInput(), view: null, render: null,
+  build: BUILD, ui, canvas, data: null, T: null, save: null, settings: loadSettings(autoQuality), input: createInput(), view: null, render: null,
   screen: 'loading', screenOpts: null, loop: null, cleanup: null, session: null, party: [], audio,
   go, saveNow, hero, heroSpec, portrait, openMenu: (o) => openMenu(app, o), closeAllSheets, note,
   showcase, viewBox, signIn: () => openSignIn({ game: 'wyrmroad', gameName: 'Wyrmroad' }), user: null, noSave: false,
@@ -56,9 +71,10 @@ async function boot() {
   say('Loading the road…');
   const json = n => fetch(`data/${n}.json`).then(r => { if (!r.ok) throw new Error(`data/${n}.json ${r.status}`); return r.json(); });
   const pictures = loadPictures();   // R5: the Icon Kit's painted pictures for spells, buttons and charms (never blocks: line icons stay)
-  const [classes, enemies, chapters, items, story, acts, storyActs, choices] = await Promise.all(['classes', 'enemies', 'chapters', 'items', 'story', 'acts', 'story-acts', 'choices'].map(json));
+  const [classes, enemies, chapters, items, story, acts, storyActs, choices, tips] = await Promise.all(['classes', 'enemies', 'chapters', 'items', 'story', 'acts', 'story-acts', 'choices', 'tips'].map(json));
   await pictures;
-  app.data = mergeActs({ classes, enemies, chapters, items, story, acts, storyActs, choices });   // Acts II/III join the chapter list + story (js/sim/route.js); choices: R7 (js/sim/choices.js)
+  app.data = mergeActs({ classes, enemies, chapters, items, story, acts, storyActs, choices });
+  app.data.tips = tips;   // R9.9: loading tips (js/ui/tips.js)   // Acts II/III join the chapter list + story (js/sim/route.js); choices: R7 (js/sim/choices.js)
   app.T = await loadTuning('data/tuning.json', { game: 'wyrmroad' });
   tunePanel({ game: 'wyrmroad', tuning: app.T });
   // which copy to play (R3.8): a save from a newer version makes this page read-only; a lost main save comes back from
@@ -71,8 +87,11 @@ async function boot() {
   app.whatsNew.ensure();
   app.credits = createCredits({ game: 'wyrmroad', made: 'Wyrmroad is made by Radley Sustaire with Claude.' });
   app.pad = installPadNav({ busy: () => app.screen === 'play' || app.screen === 'join' || app.padBusy });
-  audio.setVolume(app.settings.volume); audio.setMusicOn(app.settings.music);
+  if (['low', 'medium', 'high'].includes(URL_QUALITY)) app.settings.quality = URL_QUALITY;
+  audio.setVolume(app.settings.volume); audio.setMusicVolume(app.settings.musicVolume);
+  pacer.set(app.settings.fpsCap);
   setKeyboardLayout(app.settings.keys);
+  loadAllBindings();   // R9.3: this device's own buttons (Controls)
   app.cursor = installCursor(app);
   const wake = () => audio.initAudio();
   addEventListener('pointerdown', wake, { capture: true }); addEventListener('keydown', wake, { capture: true });
@@ -111,7 +130,7 @@ export function applyViewOptions() {
   app.view.options = { shake: !!app.settings.shake, damageNumbers: !!app.settings.damageNumbers, quality: app.settings.quality };
 }
 app.applyViewOptions = applyViewOptions;
-app.setSetting = (k, v) => { app.settings[k] = v; writeSettings(app.settings); if (k === 'volume') audio.setVolume(v); if (k === 'keys') { setKeyboardLayout(v); app.hud?.keys?.(); } applyViewOptions(); };
+app.setSetting = (k, v) => { app.settings[k] = v; if (k === 'quality') app.settings.qualityAuto = false; writeSettings(app.settings); if (k === 'volume') audio.setVolume(v); if (k === 'musicVolume') audio.setMusicVolume(v); if (k === 'fpsCap') pacer.set(v); if (k === 'keys') { setKeyboardLayout(v); app.hud?.keys?.(); } applyViewOptions(); };
 
 function stubView() {
   // only while the 3D view is missing (it is built by another part of the team): screens still work, nothing is drawn
@@ -129,6 +148,7 @@ function go(name, opts = {}) {
   ui.replaceChildren(); ui.scrollTop = 0;
   viewBox(null);
   app.cleanup = fn(app, opts) || null;
+  if (name !== 'play' && name !== 'results') logEvent('screen', { name });   // page counts (R9.10); play / results log their own
   // R5 music: a quiet bed for where you are (the fight and boss music come from the play screen)
   audio.musicPlace(MUSIC_PLACE[name] || 'menu');
 }
@@ -182,6 +202,7 @@ function showcase(heroes) {
 let lastT = 0;
 function frame(t) {
   requestAnimationFrame(frame);
+  if (!pacer.due(t)) return;
   const dt = Math.min(0.1, Math.max(0, (t - (lastT || t)) / 1000)); lastT = t; app.frames = (app.frames || 0) + 1;
   app.lag?.begin(t);
   try { frameStep(dt); } finally { app.lag?.mid(); app.lag?.end(); }   // (the game's update and its drawing are one call here: all counts as update)
@@ -216,7 +237,7 @@ export async function openOnline() {
     app, data: app.data, T: app.T, save: app.save, input: app.input, view: app.view,
     hero: hero(app.save.lastHero) || app.save.heroes[0] || null,
     // the net helper hands back a running session: run it with the same play loop and HUD as a local chapter
-    play: (session, meta = {}) => go('play', { session, online: true, chapter: session.chapter || meta.chapter, heroId: meta.heroId || app.save.lastHero }),
+    play: (session, meta = {}) => go('play', { session, online: true, watch: !!meta.watch, chapter: session.chapter || meta.chapter, heroId: meta.watch ? null : meta.heroId || app.save.lastHero }),
     back: () => go('title'),
   });
 }

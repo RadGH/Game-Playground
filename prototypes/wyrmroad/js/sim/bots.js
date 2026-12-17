@@ -78,7 +78,14 @@ export function botInput(G, h) {
   // 4. a wind-up coming at us: a shield blocks it now and then; the rest roll out of it now and then (an average
   //    player — sometimes just in time, which readies a counter)
   const threat = G.foes.find(f => f.team === 1 && f.state === 'move' && f.st < (f.mv?.t[0] || 0) * G.T.foeWindup && Math.abs(f.x - h.x) < (f.mv?.reach || 1.4) + 0.6 + (f.mv?.move ? 1.5 : 0) && Math.abs(f.z - h.z) < 0.7 && sgn(h.x - f.x) === f.dir);
-  if (threat && shield && b.blockT <= 0 && threat.st < threat.mv.t[0] * 0.8 && G.rand() < 0.08) b.blockT = 0.5;
+  // R9.12: a shield goes up just before the blow lands and comes down once it has (it used to rise for 0.5 s on most
+  // wind-ups — in a squad fight, one wind-up a beat, that held the Warden behind her shield half the fight); a raise in
+  // time staggers the attacker, and from level 3 the Warden answers with Shield Rush (Heavy while blocking)
+  if (threat && shield && b.blockT <= 0) {
+    const left = threat.mv.t[0] * (threat.windMul || 1) - threat.st;
+    if (left < 0.2 && G.rand() < 0.45) { b.blockT = left + 0.16; b.rushAt = kitMove(G, h, 'rush') && G.rand() < 0.5 ? threat.id : null; }
+  }
+  if (b.rushAt && b.blockT > 0 && b.blockT < 0.08 && h.state === 'block') { const f = G.foes.find(x => x.id === b.rushAt); b.rushAt = null; if (f && alive(f) && Math.abs(f.x - h.x) < 2.2) { h.dir = sgn(f.x - h.x); inp.defend = true; inp.heavy = true; b.blockT = 0; return inp; } }
   if (threat && !shield && h.state === 'idle') {
     const left = threat.mv.t[0] * (threat.windMul || 1) - threat.st;
     if (left < 0.18 && G.rand() < 0.35) { const out = h.z > 0 ? -1 : 1; if (dodge(h, inp, -sgn(threat.x - h.x) * 0.4, out)) return inp; }

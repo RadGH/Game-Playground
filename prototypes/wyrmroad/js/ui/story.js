@@ -59,6 +59,7 @@ import { esc } from './text.js';
 import { keyLabel } from '../input/bindings.js';
 import { choiceAt, applyChoice } from '../sim/route.js';
 import { lineShown, isAsk, choiceOf, cond, grantChoice, choiceItem, optionOf, effectText } from '../sim/choices.js';
+import { logEvent } from './insights.js';
 import { openChoice } from './choice.js';
 import { BAG_SIZE } from '../save.js';
 import { sellPrice } from './peddler.js';
@@ -175,6 +176,7 @@ export function storyScreen(app, opts = {}) {
   }
   /** The hero's save takes the pick: the flag, the gold, the gear (a full bag sells it on the spot). */
   function applyPick(h, choiceId, pick) {
+    logEvent('choice', { choice: choiceId, pick, chapter: chapterId || '' });
     const res = grantChoice(data, h, choiceId, pick, { makeItem: spec => choiceItem(data, spec, h, chapterId) });
     for (const it of res.items) { if (h.bag.length >= BAG_SIZE) h.gold += sellPrice(data.items, it); else h.bag.push(it); }
     app.saveNow();

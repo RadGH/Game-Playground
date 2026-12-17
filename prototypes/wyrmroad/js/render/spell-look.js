@@ -26,8 +26,9 @@ const MIN_LINGER = 1.3;
 /** The true size of a spell from its rule (classes.json): the radius / reach / length the sim hits with. */
 export function spellShape(S) {
   if (!S) return { r: 2 };
+  // a heal that also burns (Holy Light since R9.12): the ring is the heal's reach, the burn its inner circle
+  if (S.heal && (!S.aoe || (S.aoe.at === 'self' && S.heal.r >= S.aoe.r))) return { r: S.heal.r, ...(S.aoe ? { inner: S.aoe.r } : {}) };
   if (S.aoe) return { r: S.aoe.r, at: S.aoe.at, ahead: S.aoe.ahead || 0, delay: S.aoe.delay || 0 };
-  if (S.heal) return { r: S.heal.r };
   if (S.zone) return { r: S.zone.r, seconds: S.zone.time };
   if (S.channel) return { r: S.channel.r, tick: S.channel.tick };
   if (S.step) return { len: S.step.dist };

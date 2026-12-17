@@ -93,7 +93,7 @@ for (let i = 0; i < 240 && !shotBoss; i++) { if (await page.evaluate(() => !!doc
 if (!FULL) await page.evaluate(() => window.gameEye.test.win());
 await page.waitForFunction(() => window.gameEye.state().screen === 'results', null, { timeout: 60000 });
 await shot('results', 2500);
-await tap('[data-vote="up"]'); await tap('[data-reason]'); await shot('results-rated', 300);
+await page.evaluate(() => { document.getElementById('ui').scrollTop = 99999; }); await shot('results-end', 300);   // R9: no rating any more
 await tap('.wr-results-foot [data-act="next"]');
 await page.waitForFunction(() => window.gameEye.state().screen === 'story');
 await shot('outro', 2500);

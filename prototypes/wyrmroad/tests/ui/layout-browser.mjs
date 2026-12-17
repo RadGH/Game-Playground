@@ -66,15 +66,15 @@ for (const [w, h, phone] of [[1280, 720, false], [390, 664, true]]) {
     for (const cleared of [0, 3]) {
       await page.evaluate(n => { const H = window.app.save.heroes[0]; H.story.reached = n; H.story.done = window.app.data.chapters.chapters.slice(0, n).map(c => c.id); window.app.go('map', { heroId: H.id }); }, cleared);
       await page.waitForTimeout(350);
-      const off = await mapOffsets(page);
-      ok(off.length === 6 && Math.max(...off) < 3, `${w}x${h}, ${cleared} cleared: every place button on its place (worst ${Math.max(...off).toFixed(1)} px)`);
+      const off = await mapOffsets(page), drawn = await page.evaluate(() => document.querySelectorAll('.wr-map-node').length);   // R7/R8 added places: every drawn place has its button
+      ok(off.length === drawn && drawn >= 8 && Math.max(...off) < 3, `${w}x${h}, ${cleared} cleared: every place button on its place (worst ${Math.max(...off).toFixed(1)} px)`);
     }
     // Acts II and III (batch 2): the forking roads, one act at a time
     await page.evaluate(() => { const H = window.app.save.heroes[0]; H.story.done = ['millbrook', 'thornwood', 'saltmere', 'greyspire', 'spine', 'crownhollow', 'kingsway', 'rookhaven', 'kiln']; H.story.choices = { act1: 'hold', act2: 'crown' }; window.app.go('map', { heroId: H.id }); });
     for (const act of [2, 3]) {
       await page.locator(`[data-actn="${act}"]`).click(); await page.waitForTimeout(300);
-      const off = await mapOffsets(page), want = act === 2 ? 7 : 14;
-      ok(off.length === want && Math.max(...off) < 3, `${w}x${h}, Act ${act}: ${off.length} places, every button on its place (worst ${Math.max(...off).toFixed(1)} px)`);
+      const off = await mapOffsets(page), want = await page.evaluate(() => document.querySelectorAll('.wr-map-node').length);
+      ok(off.length === want && want >= (act === 2 ? 7 : 14) && Math.max(...off) < 3, `${w}x${h}, Act ${act}: ${off.length} places, every button on its place (worst ${Math.max(...off).toFixed(1)} px)`);
     }
   }
   // the controller highlight lands on the second place where it is drawn

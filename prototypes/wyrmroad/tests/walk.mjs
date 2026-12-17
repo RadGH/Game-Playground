@@ -36,7 +36,14 @@ export default {
     { name: 'settings', open: async (page, ctx) => { await click(page, '#ui [data-act="settings"]', ctx); await page.waitForSelector('.wr-settings'); },
       input: async (page, ctx) => { await click(page, '.wr-settings [data-flag="shake"]', ctx); await click(page, '.wr-settings [data-act="controls"]', ctx); await page.waitForTimeout(300); }, close: esc },
     { name: 'controls', open: async (page, ctx) => { await click(page, '#ui [data-act="menu"]', ctx); await page.waitForSelector('.wr-menu'); await click(page, '.wr-menu [data-act="controls"]', ctx); await page.waitForSelector('.wr-controls .wr-ctl-body > *'); },
-      input: async (page, ctx) => { await click(page, '[data-ctab="pad"]', ctx); await page.waitForTimeout(200); }, close: esc },
+      input: async (page, ctx) => { await click(page, '[data-ctab="two"]', ctx); await page.waitForTimeout(200); } },
+    { name: 'controls-pad', open: async (page, ctx) => { await click(page, '[data-ctab="pad"]', ctx); await page.waitForSelector('.wr-pad-pic'); } },
+    { name: 'controls-touch', open: async (page, ctx) => { await click(page, '[data-ctab="touch"]', ctx); await page.waitForSelector('.wr-touch-pic'); },
+      input: async (page, ctx) => { await click(page, '[data-ctab="kb"]', ctx); await page.waitForTimeout(200); } },
+    { name: 'controls-rebind', open: async (page, ctx) => { await click(page, '[data-rb$="|heavy"]', ctx); await page.waitForSelector('.gdlg-modal[data-pad-capture]'); },
+      close: async page => { await page.keyboard.press('Escape'); await page.waitForTimeout(200); await esc(page); } },
+    // R9.10: My games (the player's own history)
+    { name: 'my-games', open: async (page, ctx) => { await click(page, '#ui [data-act="stats"]', ctx); await page.waitForSelector('.wr-mygames'); }, close: esc },
     { name: 'whats-new', open: async (page, ctx) => { await click(page, '#ui [data-act="whatsnew"]', ctx); await page.waitForSelector('.wn-modal'); await page.waitForTimeout(300); }, close: esc },
     { name: 'credits', open: async (page, ctx) => { await click(page, '#ui [data-act="credits"]', ctx); await page.waitForSelector('.cr-modal .cr-list li'); await page.evaluate(() => document.querySelectorAll('.cr-modal .cr-list li').forEach(n => n.setAttribute('data-lint-skip', ''))); }, close: esc },
     menu('report', 'report', '.wr-report textarea'),
@@ -63,8 +70,8 @@ export default {
       live: true, input: ['KeyD:900', 'Space', 'KeyE', 'wait:500'], inputPhone: stickRight },   // walk, a dodge roll (Space), the spell (E)
     { name: 'pause', open: async (page, ctx) => { await click(page, '.wr-pause-btn', ctx); await page.waitForSelector('.wr-menu'); }, close: esc },
     menu('play-bag', 'bag', '.wr-inv .wr-gslot'),
-    { name: 'results', open: async page => { await esc(page); await page.evaluate(() => window.gameEye.test.win()); await screen(page, 'results', 30000); await page.waitForTimeout(2500); },
-      input: async (page, ctx) => { await click(page, '[data-vote="down"]', ctx); await page.waitForTimeout(300); } },
+    // R9: no rating any more (game-standards §5) — time / best, KOs, gold, experience, item pictures, the choices at work
+    { name: 'results', open: async page => { await esc(page); await page.evaluate(() => window.gameEye.test.win()); await screen(page, 'results', 30000); await page.waitForTimeout(2500); } },
     { name: 'outro', open: async (page, ctx) => { await click(page, '.wr-results-foot [data-act="next"]', ctx); await screen(page, 'story'); await page.waitForTimeout(2500); },
       input: ['Space', 'Space', 'wait:600'], inputPhone: async page => { await page.locator('.wr-story-box').tap(); await page.locator('.wr-story-box').tap(); await page.waitForTimeout(600); } },
     // R7: Millbrook's closing scene asks two choices with a price — Skip goes to the card; the walk looks at it, then answers

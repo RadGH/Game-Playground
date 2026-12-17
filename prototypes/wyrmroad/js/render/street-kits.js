@@ -30,7 +30,7 @@ export const STREET_KITS = {
   abbey_wraith: { culture: 'stone-town', broad: ['dead_snag'], conifer: 'dead_pine', rock: 'stone', wind: 'calm', weather: 'fog', weatherK: 0.45, night: 0.6,
     bands: [{ biome: 'haunted_marsh', z: [-70, -22], density: 0.55 }], verge: null, fauna: [{ critter: 'glow_moth', count: 14, z: 3, r: 5 }] },
   spine: { culture: 'frontier', conifer: 'krummholz', rock: 'boulder', wind: 'windy', weather: 'windy',
-    bands: [{ biome: 'alpine_treeline', z: [-40, -11], density: 0.4 }, { biome: 'mountain_rock', z: [-90, -42], density: 0.5, trees: false }],
+    bands: [{ biome: 'alpine_treeline', z: [-40, -11], density: 0.4 }, { biome: 'mountain_rock', z: [-90, -42], density: 0.5, trees: false, drop: ['rock_spire'] }],   // R9.13: no far needles (pale cones in the haze)
     fauna: [{ bird: 'hawk', count: 2, z: -30, r: 30, y: 14 }] },
   crown: { culture: 'frontier', broad: ['dead_snag'], rock: 'lava_rock', wind: 'breezy',
     bands: [{ biome: 'volcanic_ashlands', z: [-44, -12], density: 0.55 }], verge: 'volcanic_ashlands', fauna: [] },

@@ -26,6 +26,7 @@ import { qrSvg } from '../../../tumblefair/js/client/qr.js';
 import { icon } from './icons.js';
 import { esc, CLASS_NAMES, timeText, placeShort } from './text.js';
 import { openSheet, note } from './kit.js';
+import { logEvent } from './insights.js';
 
 const END_PAUSE_MS = { won: 1900, lost: 1300 };   // the last blow is seen, then the scene / results take over (before the play screen's own local end screens)
 const CPS = 70;                     // letters a second as a story line appears
@@ -86,6 +87,7 @@ function createOnline(ctx0) {
   const C = () => S.ctx;
   // Settings' helmet / cape / face cover toggles reach the room this way (also mid-chapter: the server puts it in the preset)
   if (ctx0.app) ctx0.app.sendOnline = m => { if (!S.net) return false; S.net.send(m); return true; };
+  if (ctx0.app) ctx0.app.leaveOnline = () => leaveAll();   // ☰ → Title screen from an online screen leaves the room first
   const click = () => C().sfx('ui.click');
   const chapters = () => C().data.chapters.chapters;
   const chapterOf = id => chapters().find(c => c.id === id) || null;
@@ -140,7 +142,14 @@ function createOnline(ctx0) {
     return { name: h.name, cls: h.cls, level: h.level, xp: h.xp, gear: h.gear,
       preset: h.preset || null, story: { reached: h.story?.reached || 0, choices: h.story?.choices || {}, flags: h.story?.flags || {} } };
   }
-  function sendMe() { if (S.hero) S.net?.send({ t: 'me', hero: heroSummary(S.hero) }); }
+  function sendMe() { if (S.hero && !me()?.watch && !S.watchWanted) S.net?.send({ t: 'me', hero: heroSummary(S.hero) }); }
+  /** R9.10: watching (a TV / big screen, or a friend looking in) ↔ playing with the hero you brought. */
+  function setWatch(on) {
+    if (!on && !S.hero) { note('Make a hero first to play.'); return; }
+    S.watchWanted = false;
+    S.net?.send({ t: 'watch', on });
+    if (!on) { S.net?.send({ t: 'me', hero: heroSummary(S.hero) }); logEvent('online', { what: 'join' }); } else logEvent('online', { what: 'watch' });
+  }
   function lookSpec(h) { return h ? { hero: { cls: h.cls, gear: h.gear || {}, preset: h.preset || null } } : null; }
   /** A seat's hero (as the room sends it) as a portrait spec. */
   function seatSpec(h) { return h ? { hero: { cls: h.cls, gear: h.gear || {}, preset: h.preset || null } } : null; }
@@ -149,6 +158,7 @@ function createOnline(ctx0) {
   function onRoom(m) {
     const first = !S.room;
     S.room = m;
+    if (me()?.watch) S.watchWanted = false;
     if (first && S.hero) sendMe();
     if (S.session && !S.session.closed && m.phase === 'play') return;          // the play screen shows the team
     if (S.deferred) return;                                                     // the end of a chapter is still on screen
@@ -171,7 +181,7 @@ function createOnline(ctx0) {
     if (C().save && S.hero?.id) C().save.lastHero = S.hero.id;            // the play screen saves loot to the hero you brought
     takeScreen('play');
     try { await C().app?.view?.setChapter?.(m.chapter); } catch { /* the play screen sets it again */ }
-    const meta = { online: true, heroId: S.hero?.id || null, chapter: m.chapter, section: m.section, code: m.code, you: m.you, dropIn: !!m.dropIn, roster: m.roster, retry: m.section > 0 };
+    const meta = { online: true, watch: !!me()?.watch, heroId: me()?.watch ? null : S.hero?.id || null, chapter: m.chapter, section: m.section, code: m.code, you: m.you, dropIn: !!m.dropIn, roster: m.roster, retry: m.section > 0 };
     await C().onStart(session, meta);
     S.net?.send({ t: 'loaded' });
   }
@@ -189,6 +199,7 @@ function createOnline(ctx0) {
 
   /** A won chapter moves your hero's story on (xp, gold and loot came through the session's events during play). */
   function applyResult(res) {
+    if (me()?.watch) return;   // R9.10: watching moves no hero of yours
     const h = S.hero, mine = res.players.find(p => p.pid === S.room?.you);
     if (C().onResult) { try { C().onResult(res, mine); } catch (e) { console.error(e); } return; }
     if (!h || res.outcome !== 'won') return;
@@ -236,6 +247,7 @@ function createOnline(ctx0) {
     else if (e.key === 'Enter' && !e.target?.matches?.('button')) { const b = root.querySelector('[data-primary]:not([disabled])'); if (b) { e.preventDefault(); b.click(); } }
     else if (e.key === ' ' && S.screen === 'scene') { e.preventDefault(); nextLine(); }
   };
+  C().root?.addEventListener?.('click', e => { if (!S.screen || S.screen === 'play' || !e.target.closest?.('[data-wo-menu]')) return; click(); C().app?.openMenu?.(); });
   function onKeys() { if (!keysOn) { addEventListener('keydown', onKey); keysOn = true; } }
   function offKeys() { removeEventListener('keydown', onKey); keysOn = false; clearInterval(S.sceneTimer); }
 
@@ -255,7 +267,10 @@ function createOnline(ctx0) {
       <button type="button" class="wr-btn wr-small wo-back" data-back>${icon('back')}<span>${esc(backLabel)}</span>${kbd('back')}</button>
       <h1${code ? ' class="wo-h-code"' : ''}>${code ? `<small>${esc(title)}</small> <b class="wo-code">${esc(code)}</b>` : esc(title)}</h1>
       <span class="wo-dot" role="status" aria-label="Connection"><i></i><span class="wo-dot-text"></span></span>
+      ${menuBtn}
     </header>`;
+  // R9.4: the ☰ menu on every online screen (Settings, Controls, What's new, Report a bug, My games, Credits…)
+  const menuBtn = '<button type="button" class="wr-icon-btn wo-menu" data-wo-menu aria-label="Menu">' + icon('menu') + '</button>';
   function drawDot() {
     const d = C().root.querySelector('.wo-dot'); if (!d) return;
     const st = S.net?.state || 'closed', rtt = S.net?.rtt;
@@ -294,7 +309,9 @@ function createOnline(ctx0) {
           <section class="wo-panel"><h2>${icon('user')}Join with a code</h2>
             <p class="wo-dim">Four letters, from the host's screen.</p>
             <form class="wo-code-form"><input class="wo-code-in" maxlength="${CODE_LENGTH}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code" placeholder="ABCD" inputmode="text">
-              <button type="submit" class="wr-btn wr-primary" ${S.hero ? '' : 'disabled'}><span>Join</span></button></form></section>
+              <button type="submit" class="wr-btn wr-primary" ${S.hero ? '' : 'disabled'}><span>Join</span></button>
+              <button type="button" class="wr-btn" data-act="watch-code">${icon('play')}<span>Just watch</span></button></form>
+            <p class="wo-dim wo-watch-note">Just watch takes no seat: a TV or a big screen shows the fight for everyone in the room.</p></section>
           <section class="wo-panel wo-find"><h2>${icon('map')}Find a game <button type="button" class="wr-btn wr-small" data-act="refresh">${icon('next')}<span>Refresh</span></button></h2>
             <ol class="wo-rooms" aria-live="polite"><li class="wo-dim">Looking for public rooms…</li></ol></section>
         </div>
@@ -310,6 +327,7 @@ function createOnline(ctx0) {
       click();
       if (b.dataset.act === 'host') host();
       if (b.dataset.act === 'refresh') S.net?.send({ t: 'rooms' });
+      if (b.dataset.act === 'watch-code') { const inp = el.querySelector('.wo-code-in'), code = cleanCode(inp.value); if (!code) { entryNote('Type the room code, then Just watch.'); inp.focus(); return; } join(code, true); }
       if (b.dataset.act === 'pick-hero') pickHero();
       if (b.dataset.act === 'create') { leaveAll(); C().app?.go?.('creator', { then: 'map' }); }
     });
@@ -322,8 +340,7 @@ function createOnline(ctx0) {
       join(code);
     });
     drawDot();
-    if (S.hero) net().then(() => { S.net.send({ t: 'rooms' }); drawDot(); }).catch(() => { entryNote('The online server can\'t be reached right now. Solo and same-screen co-op still work — try again in a minute.'); drawList(true); });
-    else drawList();
+    net().then(() => { S.net.send({ t: 'rooms' }); drawDot(); }).catch(() => { entryNote('The online server can\'t be reached right now. Solo and same-screen co-op still work — try again in a minute.'); drawList(true); });
     clearInterval(S.listTimer);
     S.listTimer = setInterval(() => { if (S.screen !== 'entry') { clearInterval(S.listTimer); return; } S.net?.send({ t: 'rooms' }); }, 6000);
     setTimeout(() => el.querySelector('[data-primary]')?.focus({ preventScroll: true }), 40);
@@ -331,7 +348,6 @@ function createOnline(ctx0) {
   function drawList(down = false) {
     const ol = C().root.querySelector('.wo-rooms'); if (!ol) return;
     if (down) { ol.innerHTML = '<li class="wo-dim">Can\'t reach the online server.</li>'; return; }
-    if (!S.hero) { ol.innerHTML = '<li class="wo-dim">Make a hero to see the rooms.</li>'; return; }
     if (!S.list) return;
     if (!S.list.length) { ol.innerHTML = '<li class="wo-dim">No public rooms right now. Host one and pick Public.</li>'; return; }
     const keep = ol.scrollTop;
@@ -340,8 +356,10 @@ function createOnline(ctx0) {
       const full = r.players >= r.seats;
       b.innerHTML = `<span class="wo-room-name">${esc(r.host || 'Someone')}'s room</span><span class="wo-room-count">${whole(r.players)} / ${whole(r.seats)}</span>
         <span class="wo-room-meta">${r.chapter ? `Chapter ${whole(r.chapterNo)}: ${esc(r.chapter)}` : 'Choosing a chapter'} · ${r.phase === 'lobby' ? 'in the room' : r.phase === 'play' ? 'mid-chapter — you walk in at the next fight' : 'between chapters'}</span>`;
-      if (full) { b.disabled = true; b.querySelector('.wo-room-meta').textContent = 'Full'; } else b.addEventListener('click', () => { click(); join(r.code); });
-      li.append(b); return li;
+      if (full || !S.hero) { b.disabled = true; if (full) b.querySelector('.wo-room-meta').textContent = 'Full: you can still watch'; else b.querySelector('.wo-room-meta').textContent += ' · make a hero to join'; } else b.addEventListener('click', () => { click(); join(r.code); });
+      const w = document.createElement('button'); w.type = 'button'; w.className = 'wr-btn wr-small wo-room-watch'; w.innerHTML = `${icon('play')}<span>Watch</span>${r.watching ? `<small>${whole(r.watching)}</small>` : ''}`;
+      w.setAttribute('aria-label', `Watch ${r.host || 'someone'}'s room`); w.addEventListener('click', () => { click(); join(r.code, true); });
+      li.className = 'wo-room-li'; li.append(b, w); return li;
     }));
     ol.scrollTop = keep;
   }
@@ -351,12 +369,13 @@ function createOnline(ctx0) {
     try { await net(); } catch { S.busy = false; entryNote('The online server can\'t be reached right now. Solo and same-screen co-op still work — try again in a minute.'); return; }
     S.wantRoom = true; S.net.send({ t: 'create', public: S.pub });
   }
-  async function join(code) {
-    if (!S.hero) { entry('Make a hero first, then use the link again.'); return; }
+  async function join(code, watch = false) {
+    if (!S.hero && !watch) { entry('Make a hero first, then use the link again — or just watch.'); return; }
     if (S.busy) return;
     S.busy = true;
     try { await net(); } catch { S.busy = false; entry('The online server can\'t be reached right now. Solo and same-screen co-op still work — try again in a minute.'); return; }
-    S.wantRoom = true; S.net.send({ t: 'join', code });
+    S.wantRoom = true; S.watchWanted = watch; S.net.send(watch ? { t: 'join', code, watch: true } : { t: 'join', code });
+    logEvent('online', { what: watch ? 'watch' : 'join' });
   }
   function pickHero() {
     const list = heroes();
@@ -405,8 +424,10 @@ function createOnline(ctx0) {
       const b = e.target.closest('[data-seat]'); if (!b) return;
       click();
       const s = S.room.seats.find(x => x.pid === b.dataset.pid); if (!s) return;
-      const act = b.dataset.seat;
+      const act = b.dataset.seat; if (b.disabled) return;
       if (act === 'pick-hero') return pickHero();
+      if (act === 'watch') return setWatch(true);
+      if (act === 'play') return setWatch(false);
       if (act === 'host') { if (await C().ask({ title: `Make ${s.name} the host?`, text: 'They pick the chapters and start them. You can\'t take it back yourself.', ok: 'Make host' })) S.net.send({ t: 'host', pid: s.pid }); return; }
       if (act === 'kick') { if (await C().ask({ title: `Remove ${s.name}?`, text: 'They can\'t come back to this room.', ok: 'Remove', danger: true })) S.net.send({ t: 'kick', pid: s.pid }); return; }
       if (act === 'vote') { if (await C().ask({ title: `Vote to remove ${s.name}?`, text: 'They\'re removed when most of the room agrees.', ok: 'Vote', danger: true })) S.net.send({ t: 'vote', pid: s.pid }); }
@@ -432,12 +453,13 @@ function createOnline(ctx0) {
     if (S.qr.code !== r.code) { S.qr = { code: r.code, svg: '' }; qrSvg(link).then(svg => { S.qr.svg = svg; const q = C().root.querySelector('.wo-qr'); if (q) q.innerHTML = svg; }).catch(() => {}); }
     else el.querySelector('.wo-qr').innerHTML = S.qr.svg;
     // the four seats
-    const ol = el.querySelector('.wo-seats'), others = r.seats.filter(s => !s.away).length - 1, need = Math.floor(Math.max(1, others) / 2) + 1;
-    const items = r.seats.map(s => {
+    const playing = r.seats.filter(s => !s.watch), watching = r.seats.filter(s => s.watch);   // R9.10: watchers take no seat
+    const ol = el.querySelector('.wo-seats'), others = playing.filter(s => !s.away).length - 1, need = Math.floor(Math.max(1, others) / 2) + 1;
+    const items = playing.map(s => {
       const li = document.createElement('li'); li.className = 'wo-seat' + (s.pid === r.you ? ' wo-you' : '') + (s.away ? ' wo-away' : '');
       const h = s.hero;
       let tools = '';
-      if (s.pid === r.you) tools = r.phase === 'lobby' && heroes().length > 1 ? `<button type="button" class="wr-btn wr-small" data-seat="pick-hero" data-pid="${esc(s.pid)}">${icon('swap')}<span>Change hero</span></button>` : '';
+      if (s.pid === r.you) tools = (r.phase === 'lobby' && heroes().length > 1 ? `<button type="button" class="wr-btn wr-small" data-seat="pick-hero" data-pid="${esc(s.pid)}">${icon('swap')}<span>Change hero</span></button>` : '') + `<button type="button" class="wr-btn wr-small" data-seat="watch" data-pid="${esc(s.pid)}">${icon('play')}<span>Just watch</span></button>`;
       else if (hostMe) tools = `<button type="button" class="wr-btn wr-small" data-seat="host" data-pid="${esc(s.pid)}">${icon('star')}<span>Make host</span></button><button type="button" class="wr-btn wr-small wo-danger" data-seat="kick" data-pid="${esc(s.pid)}">${icon('close')}<span>Remove</span></button>`;
       else tools = `<button type="button" class="wr-btn wr-small wo-danger" data-seat="vote" data-pid="${esc(s.pid)}">${icon('close')}<span>Vote to remove${s.votes ? ` (${whole(s.votes)} of ${whole(need)})` : ''}</span></button>`;
       li.innerHTML = `<div class="wo-face" data-look="${esc(s.pid)}"><span class="wo-initial">${esc((s.name || '?')[0])}</span></div>
@@ -451,8 +473,15 @@ function createOnline(ctx0) {
       }
       return li;
     });
-    for (let i = r.seats.length; i < MAX_SEATS; i++) { const li = document.createElement('li'); li.className = 'wo-seat wo-seat-open'; li.innerHTML = '<div class="wo-face"><span class="wo-initial">+</span></div><div class="wo-seat-who"><b>Open seat</b><span>Share the code to fill it</span></div>'; items.push(li); }
+    for (let i = playing.length; i < MAX_SEATS; i++) { const li = document.createElement('li'); li.className = 'wo-seat wo-seat-open'; li.innerHTML = '<div class="wo-face"><span class="wo-initial">+</span></div><div class="wo-seat-who"><b>Open seat</b><span>Share the code to fill it</span></div>'; items.push(li); }
     ol.replaceChildren(...items);
+    // the watchers (a TV, a friend looking in): one line under the seats, and your own way back to a seat
+    let wl = el.querySelector('.wo-watchers');
+    if (!wl) { wl = document.createElement('div'); wl.className = 'wo-watchers'; ol.after(wl); }
+    const meW = watching.some(s => s.pid === r.you);
+    wl.innerHTML = (watching.length ? `<p>${icon('play')}<span><b>Watching:</b> ${watching.length === 1 && meW ? 'this screen' : `${whole(watching.length)} ${watching.length > 1 ? 'screens' : 'screen'}${meW ? ' (this one too)' : ''}`}</span></p>` : '')
+      + (meW ? `<div class="wo-watch-me"><p class="wo-dim">This screen shows the room and the fight for everyone, and takes no seat.</p><button type="button" class="wr-btn wr-small wr-primary" data-seat="play" data-pid="${esc(r.you)}"${playing.length >= MAX_SEATS ? ' disabled' : ''}>${icon('people')}<span>${playing.length >= MAX_SEATS ? 'Every seat is taken' : S.hero ? `Play as ${esc(S.hero.name)}` : 'Make a hero to play'}</span></button></div>` : '');
+    wl.hidden = !wl.innerHTML;
     el.querySelectorAll('[data-pub]').forEach(b => { const on = (b.dataset.pub === '1') === r.public; b.classList.toggle('wo-on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
     drawChapter(el.querySelector('.wo-chapter'));
     // the button: the host starts, everyone else says ready; during the ready check, a countdown
@@ -470,6 +499,7 @@ function createOnline(ctx0) {
       why.textContent = !mine?.hero ? 'Choose your hero first.' : notReady.length ? `${notReady.map(s => s.name).join(', ')} ${notReady.length > 1 ? 'aren\'t' : 'isn\'t'} ready yet — Start gives everyone 25 seconds.` : r.seats.length > 1 ? 'Everyone is ready.' : 'Start alone, or share the code first.';
     }
     else { setGo(mine?.ready ? 'Not ready' : 'Ready', !!mine?.hero); why.textContent = 'The host picks the chapter and starts it.'; }
+    if (mine?.watch) { setGo(r.phase === 'play' ? 'Chapter under way' : 'Watching', false); why.textContent = r.phase === 'play' ? 'The fight shows here once it is drawn.' : 'The host starts the chapter; this screen follows the fight.'; }
     drawDot();
   }
   function tickCountdown() {
@@ -555,7 +585,7 @@ function createOnline(ctx0) {
     root.innerHTML = `<section class="wo-screen wo-scene">
       <header class="wo-scene-top"><p class="wo-scene-place">${esc(sc?.place || '')}</p><div class="wo-grow"></div>
         <span class="wo-dot" role="status" aria-label="Connection"><i></i><span class="wo-dot-text"></span></span>
-        <button type="button" class="wr-btn wr-small" data-act="skip" data-back>${icon('next')}<span>Skip</span>${kbd('back')}</button></header>
+        ${menuBtn}<button type="button" class="wr-btn wr-small" data-act="skip" data-back>${icon('next')}<span>Skip</span>${kbd('back')}</button></header>
       <div class="wo-scene-wait" role="status"></div>
       <div class="wo-scene-box" data-act="next">
         <div class="wo-scene-face"><div class="wo-face wo-face-story"></div></div>
@@ -587,6 +617,7 @@ function createOnline(ctx0) {
   const lastShown = sc => { let k = sc.lines.length - 1; while (k > 0 && (!shownLine(sc, k) || isAsk(sc.lines[k]))) k--; return k; };
   function askHere(sc) {
     const id = sc.lines[S.line][1], C0 = choiceOf(C().data, id), h = S.hero;
+    if (me()?.watch) return;   // R9.10: a watching screen is never asked (no hero of its own here)
     if (S.asking?.open || S.asked?.has(S.scene.id + ':' + S.line)) return;
     (S.asked ||= new Set()).add(S.scene.id + ':' + S.line);
     const go = () => { S.asking = null; S.line = nextShown(sc, S.line + 1); S.lineAt = performance.now(); S.shownChars = 0; drawLine(); };
@@ -648,7 +679,7 @@ function createOnline(ctx0) {
   }
 
   // ---------------------------------------------------------------- lost / results
-  function lostScreen() { takeScreen('lost'); backdrop(S.room.pick); C().root.innerHTML = '<section class="wo-screen wo-end wo-lost"><div class="wo-scroll"><div class="wo-card"></div></div></section>'; drawLost(); }
+  function lostScreen() { takeScreen('lost'); backdrop(S.room.pick); C().root.innerHTML = '<section class="wo-screen wo-end wo-lost"><header class="wo-bar wo-bar-end"><div class="wo-grow"></div>' + menuBtn + '</header><div class="wo-scroll"><div class="wo-card"></div></div></section>'; drawLost(); }
   function drawLost() {
     const card = C().root.querySelector('.wo-lost .wo-card'); if (!card) return;
     const r = S.room, ch = chapterOf(r.pick), hostMe = isHost();
@@ -659,7 +690,7 @@ function createOnline(ctx0) {
     card.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => { click(); S.net.send({ t: 'retry', on: b.dataset.act === 'retry' }); }));
     setTimeout(() => card.querySelector('[data-primary]')?.focus({ preventScroll: true }), 40);
   }
-  function resultsScreen() { takeScreen('results'); backdrop(S.room.pick); C().root.innerHTML = '<section class="wo-screen wo-end wo-results"><div class="wo-scroll"><div class="wo-card"></div></div></section>'; drawResults(); }
+  function resultsScreen() { takeScreen('results'); backdrop(S.room.pick); C().root.innerHTML = '<section class="wo-screen wo-end wo-results"><header class="wo-bar wo-bar-end"><div class="wo-grow"></div>' + menuBtn + '</header><div class="wo-scroll"><div class="wo-card"></div></div></section>'; drawResults(); }
   /** The host's choice at a fork, and an ending found: every save in the room follows the host's road. */
   function choiceHtml(res) {
     const D = C().data, out = [];

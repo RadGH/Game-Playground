@@ -1,0 +1,27 @@
+{
+  "_doc": "Loading tips (R9.9, 2026-12-17): shown on the cover while a chapter's street is built (js/ui/tips.js). Player words, no manuals: one thing worth knowing per tip. {attack} {heavy} {spell} {defend} become the device's own button names ('the Light button' on touch). `when` (optional): 'block' / 'dodge' = only for a hero who defends that way, 'coop' = two or more heroes, 'act2' = from Act II on.",
+  "tips": [
+    { "text": "{attack} three times is a full string: the last blow knocks the enemy back and leaves it reeling." },
+    { "text": "{heavy} breaks a raised shield. Save it for the Lantern guards' shield line." },
+    { "text": "Your spell charges by itself, and faster with every Light or Heavy that lands." },
+    { "text": "Tap {defend} just as a blow lands: you roll clear, and a quick {attack} after it strikes back as a counter.", "when": "dodge" },
+    { "text": "Hold {defend} to block from the front. Raise it just as a blow lands and the attacker staggers.", "when": "block" },
+    { "text": "Only one enemy winds up on you each beat. Watch who steps forward, the rest wait their turn." },
+    { "text": "Crossbows and casters shoot together. When their lanes glow on the road, step out of the light." },
+    { "text": "Bring down the officer with the gold ring: his squad loses heart, and its weakest run away." },
+    { "text": "Every enemy kind keeps its own pattern. A thug punches twice, then kicks. Learn them and nothing surprises you." },
+    { "text": "Priests mend their friends. Reach them first." },
+    { "text": "A road weapon at your feet? {spell} picks it up, {heavy} throws it when you are done swinging." },
+    { "text": "A gold marker means someone wants a word. Walk up and press {spell}: every choice shows what you gain and what it costs." },
+    { "text": "Choices change the road: a spared enemy can come back as a friend, a taken purse can cost you later." },
+    { "text": "Your trinket can change your spell, or replace it with another. Look for the line \"Spell becomes\" in the Bag." },
+    { "text": "Your off hand decides how you defend: a shield blocks, everything else rolls." },
+    { "text": "Health comes back between fights, not during them. Crates may hold food." },
+    { "text": "Stand beside a fallen partner to pick them up. No button needed.", "when": "coop" },
+    { "text": "Each extra hero brings another squad to every fight." , "when": "coop" },
+    { "text": "Side paths are off the road and never needed for the story, but their reward is yours to pick." },
+    { "text": "Out of lives? You start again from the last fight, not the whole chapter." },
+    { "text": "Big blows show a mark on the ground first. Out of the mark is out of the way." },
+    { "text": "Ossmara stirs under the road. When it cracks and glows, get off the line.", "when": "act2" }
+  ]
+}

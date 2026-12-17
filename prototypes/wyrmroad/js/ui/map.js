@@ -15,6 +15,7 @@ import { companionFor } from './looks.js';
 import { COLORS } from './party.js';
 import { progressOf, sidePaths, sideOpen } from '../sim/route.js';
 import { choiceHere, choicesFor } from './boons.js';
+import { BAG_SIZE } from '../save.js';
 
 const W = 1000, H = 560;
 const BODY = 'M70 470 C150 525 250 420 340 418 S500 505 590 392 S700 238 790 226 S880 214 905 182';
@@ -83,7 +84,7 @@ function smooth(pts) {
 /** R8: where each side path's fingerpost stands, from the place it leaves (drawing units). A side path hangs off its
  *  `after` chapter on that chapter's act map, joined by a dotted spur; shown once that place is known (never for a road
  *  the hero has not walked). */
-const SIDE_AT = { tidecaves: [36, 74], bonefields: [-34, -92], petrified: [92, -96], frostwood: [120, -76] };
+const SIDE_AT = { tidecaves: [-26, -132], bonefields: [-34, -92], petrified: [92, -96], frostwood: [120, -76] };
 const SIDE_INK = '#8fd8c8';
 function addSides(data, story, act, nodes) {
   const done = new Set(progressOf(data, story).done);
@@ -198,11 +199,16 @@ function nodesSvg(m, sel) {
   return m.nodes.map(nd => {
     const on = nd.key === sel, glyph = nd.state === 'unknown' ? GLYPH.unknown : nd.state === 'locked' ? GLYPH.lock
       : nd.side ? GLYPH.sign : GLYPH[m.act === 1 ? PLACE_ICON[nd.id] || 'map' : ACT_GLYPH[nd.id] || (nd.final ? 'crown' : 'tower')] || GLYPH.map;
-    const r = nd.state === 'unknown' ? 15 : nd.side ? 19 : nd.final ? 26 : 23;
+    const r = nd.state === 'unknown' ? 15 : nd.side ? 21 : nd.final ? 30 : 26;
+    // R9.6: a place you can name shows its own street (img/places, baked from the game: tools/place-pictures.mjs) in a
+    // round frame of the map's ink; locked places are dimmed under a lock; roads not walked keep their "?" (no spoilers)
+    const pic = nd.state !== 'unknown' && nd.id ? `<clipPath id="wrPc-${esc(nd.key)}"><circle r="${r - 2}"/></clipPath><image class="wr-map-pic" href="img/places/${esc(nd.id)}.webp" x="${-r}" y="${-r}" width="${r * 2}" height="${r * 2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#wrPc-${esc(nd.key)})"/>` : '';
+    const badge = nd.state === 'locked' ? 'lock' : nd.side ? 'sign' : nd.final ? 'crown' : null;
     return `<g class="wr-map-node st-${nd.state}${on ? ' sel' : ''}${nd.final ? ' final' : ''}${nd.side ? ' wr-map-side' : ''}" transform="translate(${nd.x} ${nd.y})" style="--ink:${nd.side ? SIDE_INK : ROAD_INK[nd.road] || '#e3cf9b'}">
       ${on ? `<circle r="${r + 11}" class="wr-map-halo"/>` : ''}
       <circle r="${r}" class="wr-map-disc"/>
-      <g class="wr-map-glyph" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ${nd.state === 'unknown' ? 'transform="scale(.8)"' : ''}>${glyph}</g>
+      ${pic ? `${pic}<circle r="${r}" class="wr-map-rim"/>${badge && GLYPH[badge] ? `<g class="wr-map-badge" transform="translate(${badge === 'lock' ? 0 : -r + 4} ${badge === 'lock' ? 0 : r - 4})"><circle r="11"/><g class="wr-map-glyph" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="scale(.62)">${GLYPH[badge]}</g></g>` : ''}`
+        : `<g class="wr-map-glyph" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" ${nd.state === 'unknown' ? 'transform="scale(.8)"' : ''}>${glyph}</g>`}
       ${nd.state === 'done' || nd.state === 'walked' ? `<g class="wr-map-check" transform="translate(${r - 6} ${-r + 6})"><circle r="9"/><path d="m-4 0 3 3 5-6" fill="none" stroke-width="2.4" stroke-linecap="round"/></g>` : ''}
       ${nd.id && nd.id === at ? '<g class="wr-map-me" transform="translate(0 -40)"><path d="M0 14 L-10 -2 A11 11 0 1 1 10 -2z"/><circle cy="-5" r="4.5"/></g>' : ''}
     </g>`;
@@ -261,11 +267,14 @@ export function mapScreen(app, opts = {}) {
       <aside class="wr-map-panel" aria-live="polite"></aside>
     </div>
     <footer class="wr-map-foot">
-      <button type="button" class="wr-btn" data-act="bag">${icon('bag')}<span>Bag</span></button>
-      <button type="button" class="wr-btn" data-act="peddler">${icon('shop')}<span>Peddler</span></button>
+      <div class="wr-map-who"><div class="wr-portrait wr-portrait-sm" data-who><span class="wr-portrait-wait"></span></div>
+        <p><b>${esc(lead.name)}</b><small>Level ${n(lead.level)} ${esc(CLASS_NAMES[lead.cls] || '')}</small></p></div>
+      <button type="button" class="wr-btn" data-act="bag">${icon('bag')}<span><b>Bag</b><small data-bag-n></small></span></button>
+      <button type="button" class="wr-btn" data-act="peddler">${icon('shop')}<span><b>Peddler</b><small>Buy and sell gear</small></span></button>
     </footer>
   </section>`;
   const root = app.ui.firstElementChild;
+  app.portrait(app.heroSpec(lead), 96).then(url => { const el = root.querySelector('[data-who]'); if (url && el) el.innerHTML = `<img src="${url}" alt="">`; });
   // The drawing keeps its shape inside whatever box the layout gives the frame; the place buttons live in a box of
   // EXACTLY the drawing's size and spot (#98: on wide, short windows the drawing sat letterboxed in the middle of the
   // frame while the buttons were spread over the whole frame — up to 90 px off). tests/ui/layout-browser.mjs checks it.
@@ -293,6 +302,7 @@ export function mapScreen(app, opts = {}) {
     model.endings = lead.story.endings || [];
     if (!model.nodes.some(nd => nd.key === st.sel)) st.sel = (model.nodes.find(nd => nd.state === 'current') || model.nodes.find(nd => !nd.start) || model.nodes[0]).key;
     root.querySelector('[data-gold]').textContent = n(lead.gold);
+    const bn = root.querySelector('[data-bag-n]'); if (bn) bn.textContent = `${n(lead.bag?.length || 0)} of ${n(BAG_SIZE)} carried`;
     root.querySelector('.wr-map-art').innerHTML = mapSvg(model, st.sel);
     const c = cartAt(model);
     root.querySelector('.wr-map-hits').innerHTML = model.nodes.map(nd => {

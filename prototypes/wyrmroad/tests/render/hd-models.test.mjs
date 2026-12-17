@@ -126,13 +126,31 @@ test('R2: every enemy, boss and story person has a Tabard, fal or kit-built body
     if (sp.look) { const s = hdSpecFor(H, data, { side: 'npc', speaker: id }); assert.ok(s && (s.type === 'tabard' || s.type === 'fal'), `speaker ${id}`); }
     if (sp.look || sp.boss) assert.ok(hdSpecFor(H, data, portraitWho(data, { who: id })), `portrait of ${id}`);
   }
-  // R4 (owner D3): the fodder are Model Library troops — each model is in the library, with a .glb, each weapon a Grimring one
+  // R4 (owner D3): the fodder are Model Library troops — each model is in the library, with a .glb; R6.8 (lessons rule 77:
+  // no untextured models): each weapon a fal weapon id whose painted Tabard prop exists — never a Grimring code-built one
   const lib = JSON.parse(readFileSync(new URL('../../../../model-library/data/models.json', import.meta.url), 'utf8'));
-  const grim = readFileSync(new URL('../../../grimring/js/render/weapons.js', import.meta.url), 'utf8');
+  const falHeld = new Map(fal.items.filter(i => i.kind === 'held').map(i => [i.id, i]));
   for (const [k, e] of lists(MAP.foes)) if (e.library) {
     const m = lib.models.find(x => x.id === e.library); assert.ok(m && m.status === 'ready', `${k}: library model ${e.library}`);
     assert.ok(existsSync(new URL(`../../../../model-library/${m.glb}`, import.meta.url)), `${k}: ${m.glb}`);
-    for (const w of Object.values(e.weapon || {})) assert.ok(grim.includes(`  ${w}: `) || grim.includes(`  ${w}()`), `${k}: weapon ${w}`);
+    for (const w of Object.values(e.weapon || {})) {
+      const it = falHeld.get(w);
+      assert.ok(it, `${k}: weapon "${w}" is not a fal held prop (a code-built Grimring weapon is untextured)`);
+      assert.match(it.file, /tabard\/models\/props\/held_.+\.glb$/, `${k}: ${w} is a painted Tabard prop`);
+      assert.ok(existsSync(new URL(`../../../../avatar-3d/fal/${it.file}`, import.meta.url)), `${k}: ${it.file}`);
+    }
+  }
+  // every troop variant draws with the weapon its row names, and the same one for the same foe id (every screen)
+  for (const k of Object.keys(MAP.foes)) if (MAP.foes[k]?.library) {
+    const seen = new Set();
+    for (let id = 0; id < 8; id++) {
+      const s = hdSpecFor(H, data, { side: 'foe', kind: k, id }), again = hdSpecFor(H, data, { side: 'foe', kind: k, id });
+      assert.equal(s.key, again.key, `${k} #${id}: the same body twice`);
+      for (const w of Object.values(s.weapon)) assert.ok(falHeld.has(w), `${k} #${id}: ${w}`);
+      seen.add(JSON.stringify(s.weapon));
+    }
+    const want = new Set([MAP.foes[k], ...(MAP.foes[k].variants || []).map(v => ({ ...MAP.foes[k], ...v }))].map(v => JSON.stringify(v.weapon || {})));
+    assert.deepEqual([...seen].sort(), [...want].sort(), `${k}: ids 0-7 (the preload) reach every variant's weapon`);
   }
   // heroes: always Tabard, with or without a preset
   for (const cls of Object.keys(data.classes.classes)) assert.equal(hdSpecFor(H, data, { side: 'hero', cls, gear: {}, preset: null }).type, 'tabard');

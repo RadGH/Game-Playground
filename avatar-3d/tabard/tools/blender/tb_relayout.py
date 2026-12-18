@@ -587,7 +587,7 @@ for k_ in ("waist", "forearm", "shin"):
     if k_ in anchors: TP.limb_fit(k_)
 if "belt" in anchors: TP.torso_fit("pelvis")
 if "chest" in anchors: TP.torso_fit("spine_03")
-if shapes & {"cape_mantle", "cape_split", "cape_hooded"}: TP.back_fit()
+if shapes & {"cape_mantle", "cape_split", "cape_hooded", "bedroll"}: TP.back_fit()
 for pid in todo:
     why = wanted(pid)
     if why:

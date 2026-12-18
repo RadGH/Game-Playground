@@ -60,6 +60,18 @@ const CASES = [
   ['nightjar', 'prop:belt_nightjar', { bowIdle: 0.01 }, 'wpn_bow_sunbow'],
   ['highmoor', 'prop:glovecuff_highmoor', { crossbowIdle: 0.01 }, 'wpn_xbow_stirrup'], ['highmoor', 'prop:glovecuff_highmoor', { twohandIdle: 0.01 }, 'wpn_ghammer_quarry'],
   ['highmoor', 'prop:glovecuff_highmoor', { poleIdle: 0.01 }, 'wpn_spear_partisan'],
+// R9 (2026-12-18, Crownmarch's future soldiers, tools/future-sets.mjs): the new bands with the pilot's ceilings, and the plate
+// carrier (a rigid vest on spine_03: the torso's points outside its outer wall; the arms in the arm holes are not counted)
+  ...[['fieldgrey', ['belt_fieldgrey', 'bootcuff_fieldgrey']], ['strikeline', ['belt_strikeline', 'bracers_strikeline', 'glovecuff_strikeline', 'bootcuff_strikeline']],
+    ['vanguard', ['belt_vanguard', 'bracers_vanguard', 'glovecuff_vanguard', 'bootcuff_vanguard']], ['shadeweave', ['belt_shadeweave', 'bracers_shadeweave', 'glovecuff_shadeweave', 'bootcuff_shadeweave']]]
+    // held at the first numbers (2026-12-18): the Fieldgrey belt's low cartridge pouches + canteen meet the woman's thigh in the
+    // walk / run / lunge (5 / 8 / 20 %, the man's run 10 %); the Shadeweave belt's lunge 15.4 % (woman)
+    .flatMap(([set, ids]) => ids.map(id => [set, 'prop:' + id, id === 'belt_fieldgrey' ? { idle: 0.01, walk: 0.06, run: 0.11, attack: 0.21 } : id === 'belt_shadeweave' ? { idle: 0.01, walk: 0.01, run: 0.07, attack: 0.16 }
+      // the man's tactical glove cuff at idle holding the carbine (the aim stance): 31 % of a few wrist points whatever the cuff's
+      // shape (flare 0.012-0.034, three profiles tried) — the bent hand itself, nothing shows in the close-ups
+      : id === 'glovecuff_strikeline' ? { idle: 0.31, walk: 0.01, run: 0.01, attack: 0.05 } : /belt/.test(id) ? { idle: 0.01, walk: 0.01, run: 0.07, attack: 0.15 }
+      : /glovecuff/.test(id) ? { idle: 0.01, walk: 0.01, run: 0.01, attack: 0.05 } : { idle: 0.01, walk: 0.01, run: 0.01, attack: 0.01 }])),
+  ['strikeline', 'prop:pauldrons_strikeline', { idle: 0.01, walk: 0.01, run: 0.03, attack: 0.11 }],   // (the man's lunge bends the belly out under the rigid vest's front: 10.8 %)
 ];
 // QA_POKE_ONLY=<text>: only the cases whose set, piece or held weapon contains it (a quick re-check after a fix; wpn_ = the weapon idles)
 if (process.env.QA_POKE_ONLY) CASES.splice(0, CASES.length, ...CASES.filter(c => (c[0] + ' ' + c[1] + ' ' + (c[3] || '')).includes(process.env.QA_POKE_ONLY)));
@@ -77,14 +89,14 @@ for (const body of bodies.split(',')) for (const [set, piece, limits, hold] of C
       if (hold && a.worn.mainhand !== hold) { await a.equip('offhand', null); await a.equip('mainhand', hold); } await a._extra?.preload?.([clip]).catch(() => {}); a.play(clip, 0);
       let geo = null, body = null;
       const isProp = piece.startsWith('prop:'), pid = piece.slice(5);
-      const kind = !isProp ? null : /belt|sash/.test(pid) ? 'belt' : /bootcuff/.test(pid) ? 'shin' : 'arm';
-      const holderName = isProp ? `${pid}@${kind === 'belt' ? 'pelvis' : kind === 'shin' ? 'calf_l' : 'lowerarm_r'}` : null;
+      const kind = !isProp ? null : /belt|sash/.test(pid) ? 'belt' : /bootcuff/.test(pid) ? 'shin' : /pauldrons_strikeline|^vest_/.test(pid) ? 'chest' : 'arm';   // (R9: chest = the plate carrier on spine_03)
+      const holderName = isProp ? `${pid}@${kind === 'belt' ? 'pelvis' : kind === 'shin' ? 'calf_l' : kind === 'chest' ? 'spine_03' : 'lowerarm_r'}` : null;
       a.root.traverse(o => { if (o.name === piece) geo = o; if (o.isSkinnedMesh && o.name === 'Body') body = o; });
       if (isProp) a.group.traverse(o => { if (o.name === holderName) o.traverse(m => { if (m.isMesh && !geo) geo = m; }); });
       if (!geo) return { worst: 1, worst_i: 0, worstT: 0, mean: 1, missing: true };
       // only the body points the piece is meant to cover: limbs under a cuff, legs under the robe
       const want = piece === 'geo_robe' ? /^(thigh|calf)_/ : piece.startsWith('geo_boot') || kind === 'shin' ? /^calf_l/
-        : kind === 'belt' ? /^(pelvis|spine_01|spine_02|thigh_)/ : /^(lowerarm_r|hand_r)/;
+        : kind === 'belt' ? /^(pelvis|spine_01|spine_02|thigh_)/ : kind === 'chest' ? /^(spine_01|spine_02|spine_03)/ : /^(lowerarm_r|hand_r)/;
       const bn = body.skeleton.bones.map(b => b.name);
       const sw = body.geometry.attributes.skinWeight, si = body.geometry.attributes.skinIndex;
       const pts = [];
@@ -96,7 +108,7 @@ for (const body of bodies.split(',')) for (const [set, piece, limits, hold] of C
       const ray = new THREE.Raycaster(); const mat = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide });
       const dur = a.duration?.() || 1.2; const N = 16; let worst = 0, worstT = 0, total = 0;
       const pel = a.bones.pelvis, fore = a.bones[kind === 'arm' || (!isProp && piece.includes('glove')) ? 'lowerarm_r' : 'calf_l'];
-      const vertical = piece === 'geo_robe' || kind === 'belt';
+      const vertical = piece === 'geo_robe' || kind === 'belt' || kind === 'chest';
       const marks = [];
       for (let s = 0; s < (stopAt >= 0 ? stopAt + 1 : N); s++) {
         a.update(s === 0 ? 0.001 : dur / N); a.group.updateMatrixWorld(true);
@@ -115,7 +127,7 @@ for (const body of bodies.split(',')) for (const [set, piece, limits, hold] of C
         const shell = new THREE.Mesh(g, mat);
         // the axis the rays start from: pelvis vertical line (robe) or the limb bone's line (cuffs)
         const A = new THREE.Vector3(), Bv = new THREE.Vector3();
-        if (vertical) { pel.getWorldPosition(A); } else { fore.getWorldPosition(A); fore.children[0]?.getWorldPosition(Bv); }
+        if (vertical) { (kind === 'chest' ? a.bones.spine_03 : pel).getWorldPosition(A); } else { fore.getWorldPosition(A); fore.children[0]?.getWorldPosition(Bv); }
         // limb bands: only the body points along the stretch of bone the band covers (by their place along the bone)
         const axv = Bv.clone().sub(A), along = q => q.clone().sub(A).dot(axv) / axv.lengthSq();
         let tmin = 1e9, tmax = -1e9;

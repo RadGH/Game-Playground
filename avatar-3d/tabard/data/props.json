@@ -27149,6 +27149,2326 @@
    "look": "a long target rifle for display: a dark red-brown polished stock with a cheek rest, a long slim blued-steel barrel, a long brass telescope sight on two small brass mounts along the top, steel barrel bands, a steel lock plate on the right with a hammer, a steel trigger guard, a brass butt plate — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
    "round": "guns-2026-12-17",
    "type": "gun"
+  },
+  "wpn_gun_service": {
+   "name": "Service Rifle",
+   "kind": "antique bolt-action rifle display piece for a museum wall",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.012,
+       0
+      ],
+      "s": [
+       0.034,
+       0.046,
+       0.14
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.024,
+       -0.23
+      ],
+      "s": [
+       0.038,
+       0.085,
+       0.33
+      ],
+      "cuts": 3,
+      "taper": [
+       0.75,
+       0.62
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.024,
+       -0.405
+      ],
+      "s": [
+       0.044,
+       0.096,
+       0.018
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.005,
+       0.37
+      ],
+      "s": [
+       0.036,
+       0.042,
+       0.6
+      ],
+      "cuts": 3
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.03,
+       0.43
+      ],
+      "s": [
+       0.03,
+       0.018,
+       0.42
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.022,
+       0.08
+      ],
+      "s": [
+       0.032,
+       0.034,
+       0.18
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.17,
+       1.02
+      ],
+      "r": 0.0115,
+      "n": 10,
+      "at": [
+       0,
+       -0.02,
+       0
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 1.008,
+      "R": 0.016,
+      "h": 0.024,
+      "at": [
+       0,
+       -0.02,
+       0
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.036,
+       0.99
+      ],
+      "s": [
+       0.008,
+       0.016,
+       0.014
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.042,
+       0.12
+      ],
+      "s": [
+       0.012,
+       0.014,
+       0.03
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.012,
+        -0.024,
+        0
+       ],
+       [
+        0.04,
+        -0.022,
+        -0.004
+       ],
+       [
+        0.056,
+        -0.01,
+        -0.012
+       ]
+      ],
+      "r": [
+       0.0055,
+       0.005,
+       0.0045
+      ],
+      "n": 6
+     },
+     {
+      "k": "ball",
+      "c": [
+       0.06,
+       -0.006,
+       -0.014
+      ],
+      "r": 0.011
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.05,
+       0.11
+      ],
+      "s": [
+       0.03,
+       0.04,
+       0.08
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "ring",
+      "z": 0.47,
+      "R": 0.03,
+      "h": 0.016
+     },
+     {
+      "k": "ring",
+      "z": 0.82,
+      "R": 0.028,
+      "h": 0.016
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.003,
+       0.955
+      ],
+      "s": [
+       0.01,
+       0.014,
+       0.04
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0.022,
+        0.62
+       ],
+       [
+        0,
+        0.07,
+        0.5
+       ],
+       [
+        0,
+        0.11,
+        0.2
+       ],
+       [
+        0,
+        0.11,
+        -0.12
+       ],
+       [
+        0,
+        0.07,
+        -0.33
+       ]
+      ],
+      "r": [
+       0.008,
+       0.008,
+       0.008,
+       0.008,
+       0.008
+      ],
+      "n": 6
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0.036,
+        -0.045
+       ],
+       [
+        0,
+        0.064,
+        -0.0049999999999999975
+       ],
+       [
+        0,
+        0.064,
+        0.03
+       ],
+       [
+        0,
+        0.036,
+        0.06
+       ]
+      ],
+      "r": [
+       0.005,
+       0.005,
+       0.005,
+       0.005
+      ],
+      "n": 6
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0.033999999999999996,
+        0.0024999999999999996
+       ],
+       [
+        0,
+        0.052,
+        0.0095
+       ]
+      ],
+      "r": [
+       0.004,
+       0.003
+      ],
+      "n": 6
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "an old bolt-action service rifle for a museum display: a long warm brown wooden stock with a rounded wrist and a plain butt, a dark olive-green canvas sling under it, a dark grey steel receiver with a round bolt knob on the right, a short dark steel box magazine under it, a long dark steel barrel with a small front sight, two dull steel barrel bands, a small steel lug under the muzzle, a dark steel trigger guard — chunky stylized hand-painted game prop, bold readable shapes, painted light and shade with crisp edge highlights, no text, no letters, no numbers, no logos, no insignia",
+   "round": "guns-2-2026-12-18",
+   "type": "gun"
+  },
+  "wpn_gun_carbine": {
+   "name": "Assault Carbine",
+   "kind": "chunky cartoon toy blaster from a toy play set",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.004,
+       0.06
+      ],
+      "s": [
+       0.036,
+       0.062,
+       0.24
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.066,
+       -0.035
+      ],
+      "s": [
+       0.03,
+       0.095,
+       0.042
+      ],
+      "cuts": 2,
+      "roll": -16
+     },
+     {
+      "k": "rod",
+      "z": [
+       -0.3,
+       -0.06
+      ],
+      "r": 0.014,
+      "n": 10,
+      "at": [
+       0,
+       -0.012,
+       0
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.012,
+       -0.26
+      ],
+      "s": [
+       0.034,
+       0.085,
+       0.16
+      ],
+      "cuts": 2,
+      "taper": [
+       1,
+       0.8
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.02,
+       -0.345
+      ],
+      "s": [
+       0.036,
+       0.1,
+       0.02
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.006,
+       0.3
+      ],
+      "s": [
+       0.042,
+       0.048,
+       0.25
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.04,
+       0.17
+      ],
+      "s": [
+       0.02,
+       0.01,
+       0.48
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0.025,
+       -0.006,
+       0.31
+      ],
+      "s": [
+       0.006,
+       0.012,
+       0.2
+      ],
+      "mirror": "x"
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.42,
+       0.56
+      ],
+      "r": 0.0085,
+      "n": 8,
+      "at": [
+       0,
+       -0.01,
+       0
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.555,
+       0.615
+      ],
+      "r": 0.014,
+      "n": 8,
+      "at": [
+       0,
+       -0.01,
+       0
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.08,
+       0.13
+      ],
+      "s": [
+       0.026,
+       0.1,
+       0.044
+      ],
+      "cuts": 2,
+      "roll": 14
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.02,
+       0.15
+      ],
+      "r": 0.017,
+      "n": 10,
+      "at": [
+       0,
+       -0.066,
+       0
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.03,
+      "R": 0.021,
+      "h": 0.024,
+      "at": [
+       0,
+       -0.066,
+       0
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.14,
+      "R": 0.022,
+      "h": 0.026,
+      "at": [
+       0,
+       -0.066,
+       0
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.052,
+       0.085
+      ],
+      "s": [
+       0.016,
+       0.022,
+       0.05
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.05,
+       0.3
+      ],
+      "s": [
+       0.026,
+       0.07,
+       0.032
+      ],
+      "roll": 6
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0.03,
+        -0.01
+       ],
+       [
+        0,
+        0.057999999999999996,
+        0.03
+       ],
+       [
+        0,
+        0.057999999999999996,
+        0.04000000000000001
+       ],
+       [
+        0,
+        0.03,
+        0.07
+       ]
+      ],
+      "r": [
+       0.005,
+       0.005,
+       0.005,
+       0.005
+      ],
+      "n": 6
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0.027999999999999997,
+        0.025
+       ],
+       [
+        0,
+        0.046,
+        0.032
+       ]
+      ],
+      "r": [
+       0.004,
+       0.003
+      ],
+      "n": 6
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a chunky cartoon toy blaster from a toy play set: smooth rounded sand-tan plastic body, stock, hand grips and a slightly curved clip, dark slate-grey plastic tube and top rail, a small slate-grey toy scope with a glinting blue lens, soft rounded edges, simple painted panel lines — chunky stylized hand-painted game prop, bold readable shapes, painted light and shade with crisp edge highlights, no text, no letters, no numbers, no logos, no insignia",
+   "round": "guns-2-2026-12-18",
+   "type": "gun"
+  },
+  "wpn_gun_sniper": {
+   "name": "Long Rifle",
+   "kind": "long cartoon toy target shooter from a toy play set",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.012,
+       0
+      ],
+      "s": [
+       0.036,
+       0.05,
+       0.14
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.032,
+       -0.25
+      ],
+      "s": [
+       0.044,
+       0.11,
+       0.34
+      ],
+      "cuts": 3,
+      "taper": [
+       0.8,
+       0.55
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.024,
+       -0.22
+      ],
+      "s": [
+       0.036,
+       0.03,
+       0.2
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.031,
+       -0.43
+      ],
+      "s": [
+       0.05,
+       0.13,
+       0.02
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.02,
+       0.09
+      ],
+      "s": [
+       0.036,
+       0.04,
+       0.22
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.006,
+       0.42
+      ],
+      "s": [
+       0.046,
+       0.05,
+       0.5
+      ],
+      "cuts": 3
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.18,
+       1.24
+      ],
+      "r": [
+       0.0155,
+       0.011
+      ],
+      "n": 10,
+      "at": [
+       0,
+       -0.02,
+       0
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.02,
+       1.27
+      ],
+      "s": [
+       0.034,
+       0.028,
+       0.07
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "rod",
+      "z": [
+       -0.02,
+       0.36
+      ],
+      "r": 0.019,
+      "n": 12,
+      "at": [
+       0,
+       -0.078,
+       0
+      ]
+     },
+     {
+      "k": "ring",
+      "z": -0.01,
+      "R": 0.026,
+      "h": 0.05,
+      "at": [
+       0,
+       -0.078,
+       0
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.35,
+      "R": 0.031,
+      "h": 0.06,
+      "at": [
+       0,
+       -0.078,
+       0
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.104,
+       0.17
+      ],
+      "s": [
+       0.02,
+       0.016,
+       0.022
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0.026,
+       -0.078,
+       0.17
+      ],
+      "s": [
+       0.016,
+       0.02,
+       0.022
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.05,
+       0.05
+      ],
+      "s": [
+       0.016,
+       0.03,
+       0.028
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.05,
+       0.27
+      ],
+      "s": [
+       0.016,
+       0.03,
+       0.028
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.012,
+        -0.024,
+        0.02
+       ],
+       [
+        0.044,
+        -0.022,
+        0.014
+       ],
+       [
+        0.058,
+        -0.008,
+        0.006
+       ]
+      ],
+      "r": [
+       0.0055,
+       0.005,
+       0.0045
+      ],
+      "n": 6
+     },
+     {
+      "k": "ball",
+      "c": [
+       0.062,
+       -0.004,
+       0.004
+      ],
+      "r": 0.011
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.046,
+       0.12
+      ],
+      "s": [
+       0.028,
+       0.034,
+       0.07
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.034,
+       0.63
+      ],
+      "s": [
+       0.05,
+       0.02,
+       0.04
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.018,
+        0.032,
+        0.63
+       ],
+       [
+        0.021,
+        0.016,
+        0.8
+       ],
+       [
+        0.023,
+        0.004,
+        0.95
+       ]
+      ],
+      "r": [
+       0.0065,
+       0.0065,
+       0.006
+      ],
+      "n": 6,
+      "mirror": "x"
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0.036,
+        -0.045
+       ],
+       [
+        0,
+        0.064,
+        -0.0049999999999999975
+       ],
+       [
+        0,
+        0.064,
+        0.03
+       ],
+       [
+        0,
+        0.036,
+        0.06
+       ]
+      ],
+      "r": [
+       0.005,
+       0.005,
+       0.005,
+       0.005
+      ],
+      "n": 6
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0.033999999999999996,
+        0.0024999999999999996
+       ],
+       [
+        0,
+        0.052,
+        0.0095
+       ]
+      ],
+      "r": [
+       0.004,
+       0.003
+      ],
+      "n": 6
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a long cartoon toy target shooter from a toy play set: a chunky olive-green plastic stock with a raised cheek rest, a slate-grey plastic body with a round knob, a very long slate-grey plastic tube with a squared end cap, a big rounded toy telescope with glinting blue lenses on two little mounts along the top, a slate-grey two-legged stand folded along the tube, soft rounded edges — chunky stylized hand-painted game prop, bold readable shapes, painted light and shade with crisp edge highlights, no text, no letters, no numbers, no logos, no insignia",
+   "round": "guns-2-2026-12-18",
+   "type": "gun"
+  },
+  "wpn_gun_ray": {
+   "name": "Ray Rifle",
+   "kind": "futuristic toy ray rifle",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.004,
+       0.16
+      ],
+      "s": [
+       0.05,
+       0.072,
+       0.44
+      ],
+      "cuts": 3,
+      "taper": [
+       0.82,
+       0.72
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.024,
+       -0.17
+      ],
+      "s": [
+       0.038,
+       0.085,
+       0.26
+      ],
+      "cuts": 2,
+      "taper": [
+       1,
+       0.72
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.03,
+       -0.31
+      ],
+      "s": [
+       0.04,
+       0.1,
+       0.03
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.068,
+       0
+      ],
+      "s": [
+       0.032,
+       0.085,
+       0.042
+      ],
+      "cuts": 2,
+      "roll": -12
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.34,
+       0.66
+      ],
+      "r": [
+       0.027,
+       0.021
+      ],
+      "n": 12,
+      "at": [
+       0,
+       -0.012,
+       0
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.45,
+      "R": 0.034,
+      "h": 0.02,
+      "at": [
+       0,
+       -0.012,
+       0
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.52,
+      "R": 0.032,
+      "h": 0.02,
+      "at": [
+       0,
+       -0.012,
+       0
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.59,
+      "R": 0.03,
+      "h": 0.02,
+      "at": [
+       0,
+       -0.012,
+       0
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       -0.012,
+       0.675
+      ],
+      "r": 0.022,
+      "s": [
+       1,
+       1,
+       0.65
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.06,
+       0.2
+      ],
+      "r": 0.02,
+      "n": 10,
+      "at": [
+       0,
+       0.064,
+       0
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0.026,
+       -0.012,
+       0.17
+      ],
+      "s": [
+       0.006,
+       0.012,
+       0.32
+      ],
+      "mirror": "x"
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.05,
+       0.12
+      ],
+      "s": [
+       0.012,
+       0.024,
+       0.2
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0.034,
+        -0.02
+       ],
+       [
+        0,
+        0.062,
+        0.02
+       ],
+       [
+        0,
+        0.062,
+        0.04000000000000001
+       ],
+       [
+        0,
+        0.034,
+        0.07
+       ]
+      ],
+      "r": [
+       0.005,
+       0.005,
+       0.005,
+       0.005
+      ],
+      "n": 6
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0.032,
+        0.02
+       ],
+       [
+        0,
+        0.05,
+        0.027000000000000003
+       ]
+      ],
+      "r": [
+       0.004,
+       0.003
+      ],
+      "n": 6
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a sleek futuristic ray rifle toy: a smooth off-white and slate-grey body tapering toward the front, a dark grey stock and grip, a dark barrel shroud with three bright glowing cyan ring coils near the end, a glowing cyan glass lens at the tip, a slim glowing cyan light strip down each side of the body, a slate-grey power cell under the body with a small cyan light — chunky stylized hand-painted game prop, bold readable shapes, painted light and shade with crisp edge highlights, no text, no letters, no numbers, no logos, no insignia",
+   "round": "guns-2-2026-12-18",
+   "type": "gun",
+   "glow": {
+    "hue": 186,
+    "range": 20,
+    "sat": 0.35,
+    "val": 0.6,
+    "colour": "#8ff6ff",
+    "strength": 1
+   }
+  },
+  "wpn_gun_mortar": {
+   "name": "Plasma Mortar",
+   "kind": "futuristic toy launcher tube",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.38,
+       0.62
+      ],
+      "r": 0.056,
+      "n": 14,
+      "at": [
+       0,
+       -0.085,
+       0
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.6,
+      "R": 0.068,
+      "h": 0.05,
+      "at": [
+       0,
+       -0.085,
+       0
+      ]
+     },
+     {
+      "k": "ring",
+      "z": -0.36,
+      "R": 0.066,
+      "h": 0.05,
+      "at": [
+       0,
+       -0.085,
+       0
+      ]
+     },
+     {
+      "k": "ring",
+      "z": -0.06,
+      "R": 0.07,
+      "h": 0.05,
+      "at": [
+       0,
+       -0.085,
+       0
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.1,
+      "R": 0.07,
+      "h": 0.05,
+      "at": [
+       0,
+       -0.085,
+       0
+      ]
+     },
+     {
+      "k": "rod",
+      "z": [
+       -0.05,
+       0.09
+      ],
+      "r": 0.064,
+      "n": 14,
+      "at": [
+       0,
+       -0.085,
+       0
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0.058,
+       -0.085,
+       0.02
+      ],
+      "s": [
+       0.012,
+       0.05,
+       0.1
+      ],
+      "mirror": "x"
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0
+      ],
+      "s": [
+       0.034,
+       0.06,
+       0.12
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.06,
+       -0.03
+      ],
+      "s": [
+       0.03,
+       0.08,
+       0.04
+      ],
+      "roll": -12
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.32
+      ],
+      "s": [
+       0.03,
+       0.08,
+       0.04
+      ],
+      "roll": 8
+     },
+     {
+      "k": "box",
+      "c": [
+       0.05,
+       -0.15,
+       0.2
+      ],
+      "s": [
+       0.018,
+       0.03,
+       0.08
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.01,
+       -0.3
+      ],
+      "s": [
+       0.08,
+       0.04,
+       0.1
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0.03,
+        -0.02
+       ],
+       [
+        0,
+        0.057999999999999996,
+        0.02
+       ],
+       [
+        0,
+        0.057999999999999996,
+        0.04000000000000001
+       ],
+       [
+        0,
+        0.03,
+        0.07
+       ]
+      ],
+      "r": [
+       0.005,
+       0.005,
+       0.005,
+       0.005
+      ],
+      "n": 6
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0.027999999999999997,
+        0.02
+       ],
+       [
+        0,
+        0.046,
+        0.027000000000000003
+       ]
+      ],
+      "r": [
+       0.004,
+       0.003
+      ],
+      "n": 6
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a chunky futuristic launcher tube toy: a fat slate-grey and off-white tube with thick dark rims at both ends, a bulging chamber in the middle with glowing cyan-blue windows on both sides and dark collars, a dark grey hand grip and front grip under the tube, a small dark sight box on top, a padded dark grey shoulder rest under the back — chunky stylized hand-painted game prop, bold readable shapes, painted light and shade with crisp edge highlights, no text, no letters, no numbers, no logos, no insignia",
+   "round": "guns-2-2026-12-18",
+   "type": "gun",
+   "glow": {
+    "hue": 196,
+    "range": 22,
+    "sat": 0.35,
+    "val": 0.6,
+    "colour": "#8fd8ff",
+    "strength": 1
+   }
+  },
+  "wpn_gun_pistol": {
+   "name": "Sidearm",
+   "kind": "modern pistol prop replica for a film set",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.022,
+       0.07
+      ],
+      "s": [
+       0.026,
+       0.03,
+       0.18
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.004,
+       0.065
+      ],
+      "s": [
+       0.024,
+       0.024,
+       0.15
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.058,
+       -0.012
+      ],
+      "s": [
+       0.027,
+       0.09,
+       0.046
+      ],
+      "cuts": 2,
+      "roll": -16
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.155,
+       0.172
+      ],
+      "r": 0.0075,
+      "n": 8,
+      "at": [
+       0,
+       -0.022,
+       0
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.04,
+       0.15
+      ],
+      "s": [
+       0.006,
+       0.008,
+       0.012
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.04,
+       -0.005
+      ],
+      "s": [
+       0.016,
+       0.008,
+       0.012
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0.02,
+        0
+       ],
+       [
+        0,
+        0.048,
+        0.04
+       ],
+       [
+        0,
+        0.048,
+        0.05
+       ],
+       [
+        0,
+        0.02,
+        0.08
+       ]
+      ],
+      "r": [
+       0.005,
+       0.005,
+       0.005,
+       0.005
+      ],
+      "n": 6
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0.018000000000000002,
+        0.035
+       ],
+       [
+        0,
+        0.036000000000000004,
+        0.042
+       ]
+      ],
+      "r": [
+       0.004,
+       0.003
+      ],
+      "n": 6
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a compact modern pistol prop replica: a matte charcoal-black slide with fine grip lines at the back, a dark grey frame, a black textured grip, small white dots on the sights — chunky stylized hand-painted game prop, bold readable shapes, painted light and shade with crisp edge highlights, no text, no letters, no numbers, no logos, no insignia",
+   "round": "guns-2-2026-12-18",
+   "type": "gun"
+  },
+  "wpn_blade_energy": {
+   "name": "Energy Blade",
+   "kind": "futuristic toy sword",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "rod",
+      "z": [
+       -0.15,
+       0.06
+      ],
+      "r": 0.021,
+      "n": 10,
+      "bumps": [
+       [
+        -0.11,
+        0.003,
+        0.01
+       ],
+       [
+        -0.06,
+        0.003,
+        0.01
+       ],
+       [
+        -0.01,
+        0.003,
+        0.01
+       ],
+       [
+        0.035,
+        0.003,
+        0.01
+       ]
+      ]
+     },
+     {
+      "k": "ball",
+      "c": [
+       0,
+       0,
+       -0.175
+      ],
+      "r": 0.03,
+      "s": [
+       1,
+       0.8,
+       1
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0,
+       0.08
+      ],
+      "s": [
+       0.15,
+       0.05,
+       0.05
+      ],
+      "taper": [
+       0.8,
+       1
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.11,
+      "R": 0.026,
+      "h": 0.025
+     },
+     {
+      "k": "blade",
+      "z": [
+       0.12,
+       0.92
+      ],
+      "prof": [
+       [
+        0,
+        0.04
+       ],
+       [
+        0.78,
+        0.036
+       ],
+       [
+        0.93,
+        0.024
+       ],
+       [
+        1,
+        0.003
+       ]
+      ],
+      "th": 0.011
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a futuristic toy sword: a straight blade of pale glowing cyan light with a bright white core along the middle and glowing cyan edges, a slate-grey hilt with dark ribbed grip rings, a chunky off-white emitter guard with a cyan light, a round slate-grey pommel — chunky stylized hand-painted game prop, bold readable shapes, painted light and shade with crisp edge highlights, no text, no letters, no numbers, no logos, no insignia",
+   "round": "guns-2-2026-12-18",
+   "type": "sword",
+   "glow": {
+    "hue": 186,
+    "range": 22,
+    "sat": 0.28,
+    "val": 0.6,
+    "colour": "#8ff6ff",
+    "strength": 1
+   }
+  },
+  "fieldgrey_head": {
+   "name": "Field Helmet",
+   "kind": "steel helmet",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "brim"
+    ],
+    "brim": 1.35,
+    "droop": 0.3
+   },
+   "place": {
+    "anchor": "head",
+    "lift": 0.016,
+    "turn": 9
+   },
+   "look": "a round steel soldier's helmet: a shallow rounded steel bowl with a wide flat brim all round, painted a matte olive-green with a slightly rough sandy texture, a darker rolled steel edge on the brim, a single small round rivet on the very top, no badge and no emblem",
+   "round": "future-sets-2026-12-18",
+   "set": "fieldgrey",
+   "livery": true
+  },
+  "pauldrons_fieldgrey": {
+   "name": "Blanket Roll",
+   "kind": "rolled blanket",
+   "texture": 512,
+   "build": {
+    "shape": "bedroll",
+    "r": 0.042,
+    "ties": 3
+   },
+   "place": {
+    "anchor": "upper_back"
+   },
+   "look": "a thick rolled army blanket of grey-brown wool worn over the left shoulder and across the body to the right hip, wrapped in a pale khaki canvas groundsheet, tied with three dark brown leather straps with small brass buckles, the two ends tied together at the hip with a cord",
+   "round": "future-sets-2026-12-18",
+   "set": "fieldgrey",
+   "fitWidth": true,
+   "livery": true
+  },
+  "belt_fieldgrey": {
+   "name": "Webbing Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "ammo",
+     "canteen"
+    ],
+    "height": 0.055
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a soldier's khaki canvas webbing belt with a plain rectangular brass buckle plate at the front, four khaki canvas cartridge pouches with button-down flaps and small brass studs, two each side of the buckle, and a round flat metal water canteen in a khaki felt cover with a dark screw cap hanging at the right back hip from a short canvas strap",
+   "round": "future-sets-2026-12-18",
+   "set": "fieldgrey",
+   "fitWidth": true
+  },
+  "bootcuff_fieldgrey": {
+   "name": "Puttees",
+   "kind": "puttee wrap",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "profile": false,
+    "t": [
+     0.42,
+     0.86
+    ],
+    "pad": 0.005,
+    "thick": 0.007,
+    "flare": 0
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "a wrapped cloth puttee round the lower leg: narrow khaki wool strips wound round and round in overlapping diagonal bands, a thin khaki tape tied round the top, no buckle",
+   "round": "future-sets-2026-12-18",
+   "set": "fieldgrey",
+   "fitWidth": true,
+   "viewNote": "This piece is a plain band round the lower leg seen from four sides (its top toward the knee is at the BOTTOM of each view)."
+  },
+  "strikeline_head": {
+   "name": "Strike Helmet",
+   "kind": "combat helmet",
+   "texture": 512,
+   "build": {
+    "shape": "cap",
+    "parts": [
+     "goggles",
+     "headset",
+     "mount",
+     "rails"
+    ],
+    "tall": 0.012
+   },
+   "place": {
+    "anchor": "head"
+   },
+   "look": "a modern rounded combat helmet in matte olive-grey with a slightly rough texture: a raised dark rail along each side, a small dark grey mount plate on the front, a pair of goggles with dark smoked lenses and an olive strap pushed up on the front of the helmet, a dark charcoal headset with a round padded ear cup over each ear and a thin black microphone boom on the left, no badge",
+   "round": "future-sets-2026-12-18",
+   "set": "strikeline"
+  },
+  "pauldrons_strikeline": {
+   "name": "Plate Carrier",
+   "kind": "plate carrier vest",
+   "texture": 512,
+   "build": {
+    "shape": "vest",
+    "parts": [
+     "pouches",
+     "pack",
+     "straps"
+    ],
+    "plate": 0.028,
+    "sides": 0.012
+   },
+   "place": {
+    "anchor": "chest"
+   },
+   "look": "a chunky modern plate carrier vest in coyote tan nylon: a thick padded front plate and back plate, a wide cummerbund round the sides, three tall magazine pouches with flaps low on the front, a flat pouch high on the back, wide padded shoulder straps, rows of grey webbing loops, dark grey plastic buckles, no patches and no letters",
+   "round": "future-sets-2026-12-18",
+   "set": "strikeline",
+   "fitWidth": true,
+   "livery": true
+  },
+  "belt_strikeline": {
+   "name": "Battle Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "pouches",
+     "plates"
+    ],
+    "height": 0.06
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a padded coyote tan battle belt with rows of webbing loops, a black metal quick-release buckle at the front, two small coyote tan pouches with flaps either side, a bigger tan pouch at the right front hip and one at the left back",
+   "round": "future-sets-2026-12-18",
+   "set": "strikeline",
+   "fitWidth": true
+  },
+  "bracers_strikeline": {
+   "name": "Elbow Pads",
+   "kind": "elbow pad",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "elbowpad"
+    ],
+    "t": [
+     0,
+     0.2
+    ],
+    "thick": 0.007
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a tactical elbow pad: a black elastic band round the top of the forearm with a big domed hard black plastic cap over the point of the elbow, a coyote tan padded rim round the cap",
+   "round": "future-sets-2026-12-18",
+   "set": "strikeline",
+   "fitWidth": true,
+   "viewNote": "This piece is an ELBOW PAD: a band round the top of the forearm with a domed hard pad over the point of the elbow (on the BACK of the arm)."
+  },
+  "glovecuff_strikeline": {
+   "name": "Tactical Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "flare": 0.028
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the short cuff of a tactical glove: dark olive-grey fabric fitted round the wrist with a black hook-and-loop strap and a tan pull tab",
+   "round": "future-sets-2026-12-18",
+   "set": "strikeline",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff."
+  },
+  "bootcuff_strikeline": {
+   "name": "Knee Pads",
+   "kind": "knee pad",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "profile": false,
+    "t": [
+     -0.02,
+     0.15
+    ],
+    "pad": 0.006,
+    "thick": 0.008,
+    "flare": 0,
+    "parts": [
+     "kneepad"
+    ],
+    "pad_t": 0.065,
+    "pad_h": 0.1
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "a tactical knee pad: a black elastic band round the leg at the knee with a big domed hard black plastic cap over the front of the knee, a coyote tan padded rim round the cap and a dark buckle strap at the side",
+   "round": "future-sets-2026-12-18",
+   "set": "strikeline",
+   "fitWidth": true,
+   "viewNote": "This piece is a KNEE PAD: a band round the leg just below the knee with a big domed hard pad on its FRONT (the dome is seen face-on in the front view and in profile in the side views). Each view shows it upside down: the dome's top edge (toward the thigh) is at the BOTTOM of each view."
+  },
+  "vanguard_head": {
+   "name": "Vanguard Helm",
+   "kind": "power armour helmet",
+   "texture": 512,
+   "build": {
+    "shape": "helm_bulwark",
+    "parts": [
+     "visor",
+     "comb"
+    ],
+    "pad": 0.018
+   },
+   "place": {
+    "anchor": "head",
+    "coversFace": true
+   },
+   "look": "a sculpted future power-armour helmet in off-white and slate grey, closed over the whole face, a wide glowing pale cyan visor band across the eyes, angled slate-grey cheek plates with small dark vents, a low rounded slate-grey ridge over the crown, thin glowing cyan light lines along the side seams, no emblem",
+   "round": "future-sets-2026-12-18",
+   "set": "vanguard",
+   "glow": {
+    "hue": 186,
+    "range": 18,
+    "sat": 0.32,
+    "val": 0.62,
+    "colour": "#8ff6ff",
+    "strength": 0.9
+   }
+  },
+  "pauldrons_vanguard": {
+   "name": "Vanguard Pauldron",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "tiers",
+     "guard",
+     "ridge"
+    ],
+    "scale": 1.14
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a huge sculpted power-armour shoulder plate: a smooth domed off-white top plate with a thick slate-grey collar plate along its neck side and a raised slate-grey ridge over its top, a thin glowing pale cyan light strip round its rim, three overlapping slate-grey lames below with off-white edges, black ribbed lining at the inner edge, no emblem",
+   "round": "future-sets-2026-12-18",
+   "set": "vanguard",
+   "livery": true,
+   "glow": {
+    "hue": 186,
+    "range": 18,
+    "sat": 0.32,
+    "val": 0.62,
+    "colour": "#8ff6ff",
+    "strength": 0.9
+   }
+  },
+  "belt_vanguard": {
+   "name": "Vanguard Waist Ring",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "plates"
+    ],
+    "height": 0.07,
+    "thick": 0.014
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "an armoured waist ring of slate-grey plates with off-white edges, a big squared off-white front plate with a glowing pale cyan light in the middle, two angled off-white hip plates either side",
+   "round": "future-sets-2026-12-18",
+   "set": "vanguard",
+   "fitWidth": true,
+   "glow": {
+    "hue": 186,
+    "range": 18,
+    "sat": 0.32,
+    "val": 0.62,
+    "colour": "#8ff6ff",
+    "strength": 0.9
+   }
+  },
+  "bracers_vanguard": {
+   "name": "Vanguard Vambraces",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "plate",
+     "ridge"
+    ],
+    "thick": 0.012
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a sculpted power-armour forearm guard: an off-white shell plate down the back of the forearm over a slate-grey band, a raised slate-grey ridge, a thin glowing pale cyan light strip along it, black ribbed edges",
+   "round": "future-sets-2026-12-18",
+   "set": "vanguard",
+   "fitWidth": true,
+   "glow": {
+    "hue": 186,
+    "range": 18,
+    "sat": 0.32,
+    "val": 0.62,
+    "colour": "#8ff6ff",
+    "strength": 0.9
+   }
+  },
+  "glovecuff_vanguard": {
+   "name": "Vanguard Gauntlet Cuff",
+   "kind": "gauntlet cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "flare": 0.036
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a power-armour gauntlet: slate-grey plates fitted round the wrist, flaring into a wide angular cuff toward the elbow, widest at its top edge, a thick off-white rim on the wide end with a thin glowing pale cyan light line",
+   "round": "future-sets-2026-12-18",
+   "set": "vanguard",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "glow": {
+    "hue": 186,
+    "range": 18,
+    "sat": 0.32,
+    "val": 0.62,
+    "colour": "#8ff6ff",
+    "strength": 0.9
+   }
+  },
+  "bootcuff_vanguard": {
+   "name": "Vanguard Greave Top",
+   "kind": "greave top",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold",
+     "plate"
+    ],
+    "flare": 0.034,
+    "cuff": 0.014
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the top of a power-armour greave: an off-white shell fitted close round the leg with a raised slate-grey plate down its front, flaring out at the top into a wide angular rim widest at its top edge, a thick slate-grey rim with a thin glowing pale cyan light line",
+   "round": "future-sets-2026-12-18",
+   "set": "vanguard",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "glow": {
+    "hue": 186,
+    "range": 18,
+    "sat": 0.32,
+    "val": 0.62,
+    "colour": "#8ff6ff",
+    "strength": 0.9
+   }
+  },
+  "shadeweave_head": {
+   "name": "Shadeweave Hood",
+   "kind": "stealth hood and mask",
+   "texture": 512,
+   "build": {
+    "shape": "hood",
+    "parts": [
+     "faceplate",
+     "lenses"
+    ]
+   },
+   "place": {
+    "anchor": "head",
+    "coversFace": true
+   },
+   "look": "a close-fitting hood of matte blue-black woven fabric over a smooth dark gunmetal face mask that covers the whole face, two round glowing violet lens eyes in dark rims, thin glowing violet seam lines down the sides of the mask; the lower edge of the hood round the neck is plain blue-black fabric (no strap, no collar, no buckle, no leather, no brass), no emblem",
+   "round": "future-sets-2026-12-18",
+   "set": "shadeweave",
+   "livery": true,
+   "glow": {
+    "hue": 282,
+    "range": 22,
+    "sat": 0.3,
+    "val": 0.5,
+    "colour": "#d48cff",
+    "strength": 1
+   }
+  },
+  "pauldrons_shadeweave": {
+   "name": "Shadeweave Shoulder Plates",
+   "kind": "pauldron",
+   "texture": 512,
+   "build": {
+    "shape": "pauldron_bulwark",
+    "parts": [
+     "tiers"
+    ],
+    "scale": 0.84
+   },
+   "place": {
+    "anchor": "shoulder",
+    "both": true,
+    "seat": {
+     "roll": 24,
+     "dx": 0.01,
+     "dz": 0.02
+    }
+   },
+   "look": "a small segmented stealth shoulder guard: a smooth dark gunmetal domed plate with a thin glowing violet line round its rim, three overlapping thin dark gunmetal lames below edged in blue-black, no emblem",
+   "round": "future-sets-2026-12-18",
+   "set": "shadeweave",
+   "livery": true,
+   "glow": {
+    "hue": 282,
+    "range": 22,
+    "sat": 0.3,
+    "val": 0.5,
+    "colour": "#d48cff",
+    "strength": 1
+   }
+  },
+  "belt_shadeweave": {
+   "name": "Shadeweave Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "plates",
+     "pouches"
+    ],
+    "height": 0.045,
+    "thick": 0.01
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a slim blue-black belt with a small angular dark gunmetal clasp with a glowing violet light at the front, two small gunmetal plates either side, a small flat blue-black pouch at the right front hip and one at the left back",
+   "round": "future-sets-2026-12-18",
+   "set": "shadeweave",
+   "fitWidth": true,
+   "glow": {
+    "hue": 282,
+    "range": 22,
+    "sat": 0.3,
+    "val": 0.5,
+    "colour": "#d48cff",
+    "strength": 1
+   }
+  },
+  "bracers_shadeweave": {
+   "name": "Shadeweave Guards",
+   "kind": "bracer",
+   "texture": 512,
+   "build": {
+    "shape": "bracer",
+    "parts": [
+     "ridge"
+    ],
+    "thick": 0.008
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "a slim segmented stealth forearm guard: overlapping thin dark gunmetal plates over blue-black woven fabric, a low ridge down the back, a thin glowing violet seam line along it",
+   "round": "future-sets-2026-12-18",
+   "set": "shadeweave",
+   "fitWidth": true,
+   "glow": {
+    "hue": 282,
+    "range": 22,
+    "sat": 0.3,
+    "val": 0.5,
+    "colour": "#d48cff",
+    "strength": 1
+   }
+  },
+  "glovecuff_shadeweave": {
+   "name": "Shadeweave Glove Cuff",
+   "kind": "glove cuff",
+   "texture": 512,
+   "build": {
+    "shape": "gauntlet_cuff",
+    "flare": 0.014
+   },
+   "place": {
+    "anchor": "forearm",
+    "both": true
+   },
+   "look": "the cuff of a stealth glove: black woven fabric fitted round the wrist, a little wider toward the elbow, a thin dark gunmetal rim with a glowing violet line at the wide end",
+   "round": "future-sets-2026-12-18",
+   "set": "shadeweave",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the glove at the wrist); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "glow": {
+    "hue": 282,
+    "range": 22,
+    "sat": 0.3,
+    "val": 0.5,
+    "colour": "#d48cff",
+    "strength": 1
+   }
+  },
+  "bootcuff_shadeweave": {
+   "name": "Shadeweave Boot Cuff",
+   "kind": "boot cuff",
+   "texture": 512,
+   "build": {
+    "shape": "boot_cuff",
+    "parts": [
+     "fold"
+    ],
+    "flare": 0.014
+   },
+   "place": {
+    "anchor": "shin",
+    "both": true
+   },
+   "look": "the top of a soft stealth boot: black woven fabric fitted close round the leg, a little wider at the top, a thin dark gunmetal rim with a glowing violet line at the top edge",
+   "round": "future-sets-2026-12-18",
+   "set": "shadeweave",
+   "fitWidth": true,
+   "viewNote": "IMPORTANT orientation: each view shows the piece UPSIDE DOWN. The NARROW end at the TOP of each view is the far end of the shaft (it meets the rest of the boot near the ankle); the WIDE flared end at the BOTTOM of each view is the cuff's top edge (the rolled rim, where any lining shows). The small step partway down is the lower edge of the turned-down cuff.",
+   "glow": {
+    "hue": 282,
+    "range": 22,
+    "sat": 0.3,
+    "val": 0.5,
+    "colour": "#d48cff",
+    "strength": 1
+   }
+  },
+  "belt_fieldgrey_medic": {
+   "name": "Medic's Webbing Belt",
+   "kind": "belt",
+   "texture": 512,
+   "build": {
+    "shape": "belt",
+    "parts": [
+     "buckle",
+     "canteen",
+     "satchel"
+    ],
+    "height": 0.055
+   },
+   "place": {
+    "anchor": "waist"
+   },
+   "look": "a soldier's khaki canvas webbing belt with a plain rectangular brass buckle plate at the front, a big square off-white canvas medical satchel with a flap and two brown leather straps hanging at the left hip (plain, no cross, no emblem), and a round flat metal water canteen in a khaki felt cover with a dark screw cap hanging at the right back hip from a short canvas strap",
+   "round": "future-sets-2026-12-18",
+   "set": "fieldgrey",
+   "fitWidth": true
   }
  }
 }

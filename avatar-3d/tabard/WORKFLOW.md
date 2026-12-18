@@ -1506,6 +1506,41 @@ cloth rule then fought that (kept under the gear the cape was pressed into the b
   drawn — the painted textures alone said Stormvane matched, dE 13: the warm rust highlights and lighting made it read dark).
   A head prop copy needs its `data/hat-nape.json` row (keyed by prop id).
 
+### 2al. Future soldiers + guns round 2 (Crownmarch R9, 2026-12-18)
+Four sets for Crownmarch's late ages (`tools/future-sets.mjs`, the armour-set writer) and six guns + an energy sword
+(`tools/guns-round-2.mjs`, the guns-round way). Steps: `node tools/guns-round-2.mjs` → `node tools/future-sets.mjs` (run it
+twice the first time: a set's `before` names the previous set's items) → `CLAY=1 tools/build-props.sh <ids>` (ids:
+`future-sets.mjs --list`, `guns-round-2.mjs --list`) → `tests/qa-set-clay.mjs` → `build/r9_paint_props.sh` +
+`build/r9_paint_bodies.sh` (Codex, two at a time) → `build/r9_bake_follow.sh` (bake + relayout each prop as its painting
+lands, then sockets) → `OUTFITS="fieldgrey strikeline vanguard shadeweave fieldgrey_medic" tools/rebuild-body.sh male female`
+→ `future-sets.mjs --done=all` → `tests/r9-shots.mjs`.
+- **Writer options** (armour-sets-lib.mjs): `noPilot` (+ `before`: the Armour sets tab compares with the previous age's set;
+  the 24 pilots stay 24), `skip: { slot: why }` (bracers / shoulders: no item, the set says `no<Slot>`; gloves / boots: the
+  painting without a 3D cuff), `livery: [slots]`, `noCrest`, `setExtra`, per-piece `itemName` / `viewNote` / `place.anchor`
+  (a vest in the shoulders slot sits on `chest`, a blanket roll on `upper_back`).
+- **New shapes** (tb_prop.py): `vest` (anchor chest; one closed band from torso_fit whose top dips under each arm, plates that
+  fall straight from the chest / shoulder blades, thicker over the plates than at the sides, parts pouches / pack / straps /
+  collar) and `bedroll` (anchor upper_back; a loop over the left shoulder to the right hip pushed out of both bodies with
+  fit_line, ends tied with a cord). New parts: cap `headset` / `mount` / `rails`, hood `faceplate` + `lenses`, helm_bulwark
+  `visor` / `comb`, belt `ammo` / `canteen` / `satchel`, band `kneepad` / `elbowpad` / `plate` (+ `dome()`).
+- **Rules learned:**
+  - A closed piece on the chest / upper back must be left out of unwrap's "face away from the body" flips (they are for one-
+    sheet tabards and capes): the vest and the roll are listed beside the scarf, or their inner walls turn outward.
+  - torso_fit columns near the neck: the head sits right on the shoulders (no gap at x = 8 cm), so "the highest hit" is the
+    head; the shoulder's top is where the body stops getting thinner going up.
+  - `tube()` without CLEAN picks each ring's turn on its own (`t.orthogonal()`) and a loop round the body pinched into
+    twisted rings: loops use `sweep(..., up=Z)` (the frame follows one up direction) after evening the points' spacing.
+  - Band t values a hair past t1 (rounding) made `x ** 1.6` complex: the cuff pads use `max(0, t1 - t)`.
+  - A writer edit does nothing until the writer is run again (the knee pad and helmet seat were rebuilt with the old numbers
+    once).
+- **Side colour without a cape** (Fellhost's baked tiers paint the side's colour on meshes whose name says cape / tabard /
+  shield / banner / surcoat / mantle): props.json `livery: true` → js/tabard.js sets `mesh.userData.livery`, and
+  `prototypes/fellhost/js/render/vat-bake.js` counts it as team. factions.json `soldierSets.<set>` may say `cape` /
+  `tabard` / `shield` null (js/heraldry.js factionSoldier): the future soldiers wear no medieval cape or tabard (Vanguard
+  keeps the faction's cape). Paint livery pieces in mid tones: the tint keeps their brightness (`0.45 + L × 2.1`).
+- **Checks:** `tests/qa-poke.mjs` knows a `chest` band (the vest on spine_03: only the torso's points; the arms in the arm
+  holes are not counted). Fellhost `look.wear` (troop-look.js) swaps single pieces over a set (the field medic).
+
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the
 bald repaint from `paint.mjs <body> head`, and `clay`, the light and shade) → `tools/head_clean.py` (plain-skin head in

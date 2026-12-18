@@ -135,7 +135,9 @@ test('factions: six, original names, banners valid, kit items exist, soldier set
   }
   for (const [set, kit] of Object.entries(FAC.soldierSets)) {
     assert.ok(ITEMS.sets[set], set);
+    if (kit.shield === null) continue;   // (R9, 2026-12-18) the future soldiers carry no shield
     assert.ok(ITEMS.items[kit.shield]?.slot === 'offhand' || fal.has(kit.shield), `${set} shield ${kit.shield}`);
+    for (const k of ['cape', 'tabard']) if (kit[k]) assert.ok(ITEMS.items[kit[k]], `${set} ${k} ${kit[k]}`);
   }
 });
 

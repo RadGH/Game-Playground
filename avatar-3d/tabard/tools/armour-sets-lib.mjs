@@ -13,6 +13,13 @@
 //   before                    the preset's old items (Armour sets tab "Before and after", tests/qa-armour-shots.mjs)
 //   ownHead                   { item, name, prop, hair } an item made here for a recoloured head prop (data/prop-tints.json)
 //   only                      write only these slots' props (the rest of the set was made elsewhere)
+// R9 (2026-12-18, Crownmarch's future soldiers, tools/future-sets.mjs):
+//   noPilot                   not one of the levelling-gear pilots (no `pilot`; give `before` for the Armour sets tab)
+//   skip                      { slot: 'why' } a slot the set has no piece for: bracers / shoulders = no item (the set
+//                             carries no<Slot>: why), gloves / boots = the hands / feet painting without a 3D cuff
+//   livery                    slots whose props carry the wearer's side colour in games (props.json `livery: true`)
+//   noCrest                   no chest crest (no banner area painted or drawn on the chest)
+//   setExtra                  more keys on the items.json set
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const T = fileURLToPath(new URL('../', import.meta.url));
@@ -52,7 +59,7 @@ export function writeSets(SETS, ROUND, argv = process.argv) {
     const fix = t => t.replace("'CRESTNOTE'", crest).replace('CRESTNOTE', crest);
     // outfits: the set painting (every type) + the robe painting (cloth)
     const body = S.only ? '' : fix(S.outfit);
-    const outfitText = body + (body.includes(crest) || S.type === 'cloth' ? '. ' : `; on the chest ${crest}. `) + (S.type === 'leather' || S.type === 'plate' ? PURE_BELOW + ' ' : '') + NO_BELT;
+    const outfitText = body + (S.noCrest || body.includes(crest) || S.type === 'cloth' ? '. ' : `; on the chest ${crest}. `) + (S.type === 'leather' || S.type === 'plate' ? PURE_BELOW + ' ' : '') + NO_BELT;
     if (!S.only) {
       outfits.outfits[S.id] = { name: `${S.name} ${S.type === 'cloth' ? 'leggings, gloves and boots' : S.type} (${S.type})`, all: outfitText, round: ROUND };
       if (S.robe) outfits.outfits[S.id + '_robe'] = { name: `${S.name} robe (cloth)`, all: `${S.robe}; on the chest ${crest}. ${NO_BELT}`, round: ROUND };
@@ -62,6 +69,7 @@ export function writeSets(SETS, ROUND, argv = process.argv) {
       bracers: [`bracers_${S.id}`, S.bracers], gloves: [`glovecuff_${S.id}`, S.gloves], boots: [`bootcuff_${S.id}`, S.boots]
     };
     if (S.only) P = Object.fromEntries(Object.entries(P).filter(([slot]) => S.only.includes(slot)));
+    for (const slot of Object.keys(S.skip || {})) delete P[slot];
     // props
     const anchor = { head: 'head', shoulders: 'shoulder', belt: 'waist', bracers: 'forearm', gloves: 'forearm', boots: 'shin' };
     const metal = m => m === 'plate';
@@ -75,6 +83,8 @@ export function writeSets(SETS, ROUND, argv = process.argv) {
       // (leather + a coloured lining) olive green — Ironhorn's brown and crimson boot tops came out green (2026-12-03)
       if (slot === 'gloves') pr.viewNote = GLOVE_NOTE;
       if (slot === 'boots') pr.viewNote = BOOT_NOTE;
+      if (x.viewNote) pr.viewNote = x.viewNote;   // R9: a piece that is not a cuff (knee pads in the boots' slot) says what it is
+      if ((S.livery || []).includes(slot)) pr.livery = true;
       const old = props.props[pid];
       props.props[pid] = keepOld(old, pr);
       if (old?.tintOf || old?.shapeOf) props.props[pid].build = old.build;   // a recoloured copy of another set's piece (data/prop-tints.json) keeps that shape; shapeOf: painted on its own since (round G) but built in that piece's shape
@@ -87,17 +97,17 @@ export function writeSets(SETS, ROUND, argv = process.argv) {
     const mat = slot => S.materials?.[slot] ? { material: S.materials[slot] } : {};
     if (S.ownHead) it[S.ownHead.item] = { slot: 'head', name: S.ownHead.name, attach: S.ownHead.prop, hair: S.ownHead.hair || 'under' };
     else if (!S.keepHead && P.head) it[P.head[0]] = { slot: 'head', name: S.head[0], attach: P.head[0], hair: S.head[3]?.item?.hair || 'under' };
-    if (P.shoulders) it[`shoulders_${S.id}`] = { slot: 'shoulders', name: S.shoulders[0] + (S.type === 'cloth' || /s$/.test(S.shoulders[0]) ? '' : 's'), attach: P.shoulders[0] };
+    if (P.shoulders) it[`shoulders_${S.id}`] = { slot: 'shoulders', name: S.shoulders[3]?.itemName || S.shoulders[0] + (S.type === 'cloth' || /s$/.test(S.shoulders[0]) ? '' : 's'), attach: P.shoulders[0] };   // (itemName, R9: a vest / a blanket roll is not a pair)
     if (!S.only) {
       if (S.type === 'cloth') {
         it[`robe_${S.id}`] = { slot: 'chest', name: `${S.name} ${N.chest}`, paint: S.id + '_robe', geosets: ['robe'], hides: ['bootcuff_l', 'bootcuff_r'] };
         it[`tunic_${S.id}`] = { slot: 'chest', name: `${S.name} ${N.tunic}`, paint: S.id };
       } else it[`chest_${S.id}`] = { slot: 'chest', name: `${S.name} ${N.chest}`, paint: S.id, ...mat('chest') };
       it[`belt_${S.id}`] = { slot: 'belt', name: S.belt[0], attach: P.belt[0] };
-      it[`bracers_${S.id}`] = { slot: 'bracers', name: S.bracers[0], attach: P.bracers[0], ...mat('bracers') };
-      it[`hands_${S.id}`] = { slot: 'hands', name: `${S.name} ${N.hands}`, paint: S.id, attach: P.gloves[0], ...mat('hands') };
+      if (P.bracers) it[`bracers_${S.id}`] = { slot: 'bracers', name: S.bracers[0], attach: P.bracers[0], ...mat('bracers') };
+      it[`hands_${S.id}`] = { slot: 'hands', name: `${S.name} ${N.hands}`, paint: S.id, ...(P.gloves ? { attach: P.gloves[0] } : {}), ...mat('hands') };
       it[`legs_${S.id}`] = { slot: 'legs', name: `${S.name} ${N.legs}`, paint: S.id, ...mat('legs') };
-      it[`feet_${S.id}`] = { slot: 'feet', name: `${S.name} ${N.feet}`, paint: S.id, attach: P.boots[0], hideWith: ['robe'], ...mat('feet') };
+      it[`feet_${S.id}`] = { slot: 'feet', name: `${S.name} ${N.feet}`, paint: S.id, ...(P.boots ? { attach: P.boots[0] } : {}), hideWith: ['robe'], ...mat('feet') };
     }
     // wip: the dressing room hides a set and its pieces until they are painted + baked (js/page.js); --done=<set,…|all>
     // clears it; otherwise an entry keeps what it had (new ones start as wip)
@@ -112,10 +122,11 @@ export function writeSets(SETS, ROUND, argv = process.argv) {
     const chest = S.type === 'cloth' ? `robe_${S.id}` : `chest_${S.id}`;
     const key = S.setKey || S.id, wasWip = items.sets[key] ? items.sets[key].wip : true;
     const head = S.ownHead ? S.ownHead.item : S.keepHead || P.head[0], shoulders = S.keepShoulders || (S.noShoulders ? null : `shoulders_${S.id}`);
-    const setItems = [head, ...(shoulders ? [shoulders] : []), chest, `belt_${S.id}`, `bracers_${S.id}`, `hands_${S.id}`, `legs_${S.id}`, `feet_${S.id}`, ...[].concat(S.weapon || []), ...(S.shield ? [S.shield] : []), ...(S.extra || [])];
+    const setItems = [head, ...(shoulders ? [shoulders] : []), chest, `belt_${S.id}`, ...(P.bracers ? [`bracers_${S.id}`] : []), `hands_${S.id}`, `legs_${S.id}`, `feet_${S.id}`, ...[].concat(S.weapon || []), ...(S.shield ? [S.shield] : []), ...(S.extra || [])];
     // an old preset (setKey) keeps its old items until the new pieces are done; a new set starts hidden (wip)
-    if (!S.setKey || done) items.sets[key] = { ...(done || !wasWip || S.setKey ? {} : { wip: true }), name: S.fullName || `${S.setName || S.name} (${S.type})`, ...(S.setKey ? {} : { pilot: S.type }), type: S.type, round: ROUND, colours: S.colours, motif: S.motif, ...(S.before ? { before: S.before } : {}), items: setItems };
-    brands.chest[chest] = CREST[S.type];
+    if (!S.setKey || done) items.sets[key] = { ...(done || !wasWip || S.setKey ? {} : { wip: true }), name: S.fullName || `${S.setName || S.name} (${S.type})`, ...(S.setKey || S.noPilot ? {} : { pilot: S.type }), type: S.type, round: ROUND, colours: S.colours, motif: S.motif, ...(S.before ? { before: S.before } : {}),
+      ...Object.fromEntries(Object.entries(S.skip || {}).filter(([k]) => ['bracers', 'shoulders'].includes(k)).map(([k, why]) => ['no' + k[0].toUpperCase() + k.slice(1), why])), ...(S.setExtra || {}), items: setItems };
+    if (S.noCrest) delete brands.chest[chest]; else brands.chest[chest] = CREST[S.type];
     if (S.type === 'cloth') brands.chest[`tunic_${S.id}`] = CREST.cloth;
   }
   if (argv.includes('--list')) { console.log(ids.join(' ')); return ids; }

@@ -67,8 +67,11 @@ try {
       const { F } = await lateTown(page);
       const ids = [];
       for (const [k, [kind]] of SOLDIERS.entries()) ids.push(...await test(page, { what: 'spawn', kind, n: 1, x: F.x + (k % 7) * 2.6, z: F.z + Math.floor(k / 7) * 3.6, seatOf: 0 }));
-      await ev(page, ids => window.crownmarch.select(new Set(ids)), ids);           // (chosen: the full bodies)
-      await page.waitForTimeout(9000);
+      // every kind baked first (no stand-ins in the pictures), then chosen: the full bodies
+      await ev(page, ks => window.crownmarch.units.prewarm(ks, 0), SOLDIERS.map(s => s[0]));
+      await page.waitForFunction(ks => ks.every(k => window.crownmarch.units.army.has(k + '|seat0')), SOLDIERS.map(s => s[0]), { timeout: 180000, polling: 1000 }).catch(() => {});
+      await ev(page, ids => window.crownmarch.select(new Set(ids)), ids);
+      await page.waitForTimeout(6000);
       await look(page, F.x + 8, F.z + 2, V.mobile ? 13 : 11, 0.35);
       await page.waitForTimeout(2500);
       await shot(page, '01-soldiers-close');
@@ -157,7 +160,7 @@ try {
       const { ctx, page } = await open(`?q=${V.mobile ? 'low' : 'medium'}&play=1`);
       const { F } = await lateTown(page);
       const star = await test(page, { what: 'raise', kind: 'startower', x: F.x - 50, z: F.z + 50 });
-      const target = { x: F.x + 40, z: F.z - 20 };          // (the open meadow east of the Crossing, 115 m from the tower)
+      const target = { x: F.x + 6, z: F.z + 4 };            // (the open meadow east of the Crossing, 75 m from the tower)
       await test(page, { what: 'spawn', kind: 'rebel_fighter', n: 20, x: target.x, z: target.z, seatOf: -1 });
       await look(page, star.x, star.z, 40, 0.8); await pickB(page, star.id); await page.waitForTimeout(1500);
       await shot(page, '40-star-tower-card');

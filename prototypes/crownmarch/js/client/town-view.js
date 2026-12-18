@@ -460,8 +460,8 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
     const fx = Math.sin(r.yaw), fz = -Math.cos(r.yaw), sx = -fz, sz = fx;
     c.team.forEach((s, k) => { if (!s) return; const off = k ? 0.9 : -0.9; s.x = s.px = r.x - fx * 2.6 + sx * off; s.z = s.pz = r.z - fz * 2.6 + sz * off; s.yaw = Math.PI - r.yaw; const act = r.dead ? 5 : r.moving ? 1 : r.fight ? 3 : 0; if (s.act !== act) { s.act = act; s.actT = units.battle.time; } });
   }
-  function wagonsUpdate(dt) {
-    machines.update(dt, units.list);
+  function wagonsUpdate(dt, camera) {
+    machines.update(dt, units.list, camera);
     for (const r of units.list) {
       if (r && r.draw === 'vehicle' && machines.handles(units.rows?.[r.kind])) { const K = units.rows[r.kind]; if (K.crew) crewUpdate(r, K); continue; }
       if (!r || (r.draw !== 'wagon' && r.draw !== 'piece' && r.draw !== 'vehicle' && r.draw !== 'structure')) continue;
@@ -552,7 +552,7 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
     }
     stepFalling(dt);
     drawFires(dt, camera);
-    wagonsUpdate(dt);
+    wagonsUpdate(dt, camera);
     stats.chunks = chunks.size; stats.sites = sitesUsed;
   }
 

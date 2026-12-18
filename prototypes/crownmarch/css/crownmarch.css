@@ -170,7 +170,8 @@ kbd { font: 700 12px/1 'Alegreya Sans', sans-serif; padding: 3px 6px; border-rad
   .cm-tool { flex: 1 1 0; min-width: 0; padding: 8px 6px; }
   .cm-tool kbd { display: none; }
   .cm-sel { max-width: 100%; }
-  .cm-card { width: 100%; padding: 8px 10px; }
+  /* (R9: a tall card — the Advanced Lab's nine, a soldier with Retire — scrolls inside, so its top stays under the two toasts) */
+  .cm-card { width: 100%; padding: 8px 10px; max-height: max(200px, calc(100dvh - 548px)); overflow-y: auto; overscroll-behavior: contain; }
   .cm-res { left: calc(64px + var(--sl)); right: calc(16px + var(--sr) + clamp(132px, 24vmin, 230px)); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 0; padding: 4px 2px; }
   .cm-r { padding: 0 4px; } .cm-r:nth-child(4) { border-left: 0; }
   .cm-r i { font-size: 12px; letter-spacing: .02em; }

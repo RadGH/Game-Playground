@@ -154,7 +154,8 @@ export async function createSpellLook({ THREE, scene, camera, renderer, heightAt
       flat(ringGeo, mat('#5b1fb0', 0.7), r * 0.6, 0.24);
       add(colGeo, mat('#7a2cff', 0.35), r * 0.45, 26, r * 0.45, 0);
     } else {
-      add(domeGeo, mat('#ffb24a', 0.85), 1, 1, 1, 0);
+      add(domeGeo, mat('#ff8a1e', 1), 1, 1, 1, 0);
+      add(domeGeo, mat('#fff2c0', 1), 1, 1, 1, 0);          // the white-hot core
       add(ringGeo, mat('#ffe0a0', 0.9), 1, 1, 1, 0.3);
       flat(discGeo, mat('#1d140e', 0.0, false), r, 0.13);     // the scorch (fades in as the fire goes)
     }
@@ -168,8 +169,9 @@ export async function createSpellLook({ THREE, scene, camera, renderer, heightAt
         const [disc, ring, inner, col] = G.parts, k = Math.min(1, G.t / 0.6) * (u > 0.9 ? (1 - u) * 10 : 1);
         disc.material.opacity = 0.82 * k; ring.material.opacity = 0.9 * k * (0.75 + 0.25 * Math.sin(G.t * 6)); inner.material.opacity = 0.7 * k; col.material.opacity = 0.35 * k;
       } else {
-        const [dome, ring, scorch] = G.parts, fire = Math.min(1, G.t / 1.4);
-        const rd = G.r * (0.25 + 0.75 * Math.min(1, G.t / 0.5)); dome.scale.set(rd, rd * 0.7, rd); dome.material.opacity = 0.85 * (1 - fire);
+        const [dome, core, ring, scorch] = G.parts, fire = Math.min(1, G.t / 1.6);
+        const rd = G.r * (0.25 + 0.75 * Math.min(1, G.t / 0.5)); dome.scale.set(rd, rd * 0.75, rd); dome.material.opacity = 1 - fire * fire;
+        const rc = G.r * 0.35 * Math.min(1, G.t / 0.25); core.scale.set(rc, rc * 1.4, rc); core.material.opacity = Math.max(0, 1 - G.t / 0.7);
         const rr = G.r2 * Math.min(1, G.t / 1.1); ring.scale.set(rr, 1, rr); ring.material.opacity = 0.9 * (1 - Math.min(1, G.t / 1.3));
         scorch.material.opacity = 0.55 * Math.min(1, G.t / 0.8) * (u > 0.7 ? (1 - u) / 0.3 : 1);
       }

@@ -1,23 +1,24 @@
 # Crownmarch (working name)
 
-**Status:** R8 (2026-12-18) — the Black Keep in full, on top of R7's quests and events, R6's heroes, R5's ages and R4's
-co-op (R8 needs the room server redeployed: protocol 5, save format 5 — R7 saves still load, their 30-guard Keep becomes the
-whole garrison). The Keep is fully manned: the Iron Regent and 126 of his on the crag, 118 Rebels in the Burnt Fields, each
-back 10 minutes after it falls. **Difficulty**: eight levels chosen at New game (solo: the hero chooser's "The Keep's army"
-line → Change), each in numbers; together, everyone votes in the first minute (the average, rounded down). War band
-**captains cast** (Cripple, Curse, Slow, Time Stop, Falling Fire with a warning ring, Haste, Frenzy, the Mending Chant, Purge),
-the garrison has its powers (barrages, Berserk, the Warmaster's Command), a foe's card lists them. **Spell rules**: Spell
-Ward halves, an empire takes a quarter, Spell Shield blocks the first spell (the obelisk, rebel camps, the wagon, the
-children), Hard Skin caps a blow at 5. **The Iron Regent's fight**: his bar, advisers every 30 s, three phases, the Judgement
-ring. His death is **victory for everyone** with who did what; defeat shows the same. Bots can lay siege (createSiegeBot).
+**Status:** R9 (2026-12-18) — the late ages, on top of R8's Black Keep, R7's quests and events, R6's heroes, R5's ages and R4's
+co-op (R9 needs the room server redeployed: protocol 6, save format 7 — R8 saves still load and open the full ladder). **All
+twenty ages** play, to the Bright Age: 47 new units and 28 new buildings from the map's tables, in new looks — soldiers in
+four new Tabard sets (field grey, strike trooper, power armour, stealth suit) with six new guns, and machines from the Vehicle
+Kit: tanks, field guns, artillery, hover tanks, walking war machines, helicopters, jets, bombers, a satellite, walking bombs,
+drawn instanced. The **tech tiers** open their elites (Knight, Ghost Marksman, Plasma Mortar Crew, Swift / Ray Tank, Long Gun,
+Rotor Scout, Rocket / Shade Flyer, the Storm Coils, the Spark and Bomb Works). **Power** is real: Atom, Sun and Star Furnace
+plants (the Atom Plant and the Star Furnace blow up when destroyed; pull them down to take them away safely); a cut stops
+every powered building. **Towers to tier 6** (Gatling → Machine Gun → Whirlwind, Cannon → Rocket → Laser, Implosion →
+Concussion, Storm Coils, anti-air), **walls and gates tiers 4–5** (Steel, Energy). **The two wonders**: the Star Tower
+launches the Falling Star (25,000 within 33 m, 10,000 out to 67 m, friend and foe; it can be shot down) and the Rift Engine
+opens a rift (1,000 a second within 27 m for 10 s) — everyone sees the warning rings. Soldiers and machines of the old ages can **Retire** (the map's: room under the 75, no price back).
 **Play:** solo `http://localhost:8401/prototypes/crownmarch/`; together: start the dev room server
 (`cd prototypes/crownmarch && node server/main.mjs`, port 8730, worlds in `server/saves/dev/`), then Play together (or
 `?together`; an invite is `?join=CODE`). A phone on the LAN: `http://192.168.1.111:8401/prototypes/crownmarch/`.
-Difficulty from the address: `?diff=0`–`7` (Peaceful … Impossible). Tuning panel: the ` key, ☰ → Tuning, or `?tune` (*Last age reachable* 13 opens the Steam Age's power line). A bot builds
+Difficulty from the address: `?diff=0`–`7` (Peaceful … Impossible). Tuning panel: the ` key, ☰ → Tuning, or `?tune` (*Last age reachable*: 20, all the ages; lower it to end a game early). A bot builds
 your solo town: `?play=1&bot=1`; a hero without the chooser: `?hero=wizard:builder` (class:way) (`&collect=1`: one of every building and unit as its age opens), the sim faster: `?speed=4`.
-**Next:** R9 — the late ages (13–20), towers to tier 6, walls and gates 4–5, the two wonders: what it takes to beat the Iron Regent at the map's numbers (see the checklist's R8 results); PLAN rounds.
-**Parked:** a rivals mode, a hands-on hero mode, random maps until R11, the full caretaker bot (R10), ages 13–20 and their units, the tech tiers' elite units and the
-rest of the power line (R9) — all in docs/PLAN.md.
+**Next:** R10 — long sessions (the caretaker bot, pause when empty, the session timeline, a 2-hour 8-seat soak); the four Vehicle Kit add-on sheets left unpainted by Codex's limit (vehiclekit/README "Pending"); the late balance against the Iron Regent (a late army brings him to 1 % at the map's numbers — R12); PLAN rounds.
+**Parked:** a rivals mode, a hands-on hero mode, random maps until R11, the full caretaker bot (R10), turrets that aim at their mark (the kit can; the game keeps them ahead) — all in docs/PLAN.md.
 
 Crownmarch is a co-op strategy game for any number of people on one big map. Each player runs an **empire** (a town that grows
 from huts through twenty ages, with roads, walls, gates and towers on a grid, an army drawn in Fellhost's three tiers)
@@ -193,6 +194,8 @@ Round checklist: `D:\playground\agent\crownmarch-checklist.md` ("Rounds (RESUME 
 - **Not yet played by a person.**
 
 ## History
+
+- **R9 (2026-12-18)** — the late ages (see the Status line; PLAN "R9 — the late ages, as built"). Kits changed by its three art helpers: Tabard (four future soldier sets, six guns), Vehicle Kit (16 war machines and aircraft, mover kinds turret / spin / leg, the atlas 2048 × 4096), House Kit (13 late landmarks, 15 tower tops, steel and energy wall tiers, the Steam / Lightning era looks). Save format 7, protocol 6 (the launch, rift and retire orders).
 
 - **R8 follow-up (2026-12-18)** — spells pierce armour (the map's rule; tuning `spellArmour` 1 = the old rule); save format 6.
 

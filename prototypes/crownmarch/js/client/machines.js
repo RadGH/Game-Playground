@@ -53,6 +53,8 @@ export function createMachines({ scene, M, quality = 'medium', rows = {} }) {
     P = { model, key, cap, n: 0, still: stillGeo ? mk(stillGeo) : null, movers: [], rest: [], cycle: vk.modelSpec?.(K.vehicle)?.gait?.cycle || 3 };
     for (const [node, list] of moving) P.movers.push({ node, mesh: mk(geoOf(list, node)) });
     model.traverse(o => P.rest.push([o, o.quaternion.clone(), o.position.clone()]));
+    // (far away — or on Low beyond 45 m — a machine's moving parts stand at rest: their matrices are kept, not posed per unit)
+    for (const q of P.movers) q.rest = q.node.matrixWorld.clone();
     P.tris = [P.still, ...P.movers.map(q => q.mesh)].filter(Boolean).reduce((t, im) => t + (im.geometry.index ? im.geometry.index.count : im.geometry.attributes.position.count) / 3, 0);
     protos.set(key, P);
     return P;
@@ -65,7 +67,10 @@ export function createMachines({ scene, M, quality = 'medium', rows = {} }) {
     P.cap = cap;
   }
 
-  function update(dt, list) {
+  const _cam = new THREE.Vector3();
+  const near = quality === 'low' ? 45 : quality === 'medium' ? 90 : 160;
+  function update(dt, list, camera = null) {
+    if (camera) camera.getWorldPosition(_cam);
     for (const P of protos.values()) if (P) P.n = 0;
     const now = performance.now();
     for (const r of list) {
@@ -87,7 +92,9 @@ export function createMachines({ scene, M, quality = 'medium', rows = {} }) {
       _b.compose(_p.set(r.x, y, r.z), _q, _s.set(sc, sc, sc));
       const k = P.n++;
       if (P.still) P.still.setMatrixAt(k, _b);
-      if (P.movers.length) {
+      const close = !camera || (r.x - _cam.x) ** 2 + (r.z - _cam.z) ** 2 < near * near;
+      if (P.movers.length && !close) for (const q of P.movers) { _m.multiplyMatrices(_b, q.rest); q.mesh.setMatrixAt(k, _m); }
+      else if (P.movers.length) {
         // pose the shared prototype for this unit (rest first: every unit its own angles), then read each moving part
         for (const [o, q, p] of P.rest) { o.quaternion.copy(q); o.position.copy(p); }
         try { vk.animateModel(P.model, { spin: st.spin, walk: st.walk, aim: 0, roll: 0 }); } catch { /* a model without movers */ }

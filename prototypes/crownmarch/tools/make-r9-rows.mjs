@@ -1,5 +1,4 @@
-// Crownmarch R9 — the late ages' rows (ages 13–20) from the reference's object data, under our names (PLAN Names; the
-// reference's own names stay in references/heroes-and-empires/NAMES.md). Numbers are read from the reference tables
+// Crownmarch R9 — the late ages' rows (ages 13–20) from the reference's object data, under our names...L('mixed', 'strikeline', 'wpn_gun_pistol', { wear: ['belt_fieldgrey_medic'] }))))))))))))))). Numbers are read from the reference tables
 // (tables/units.json, tables/buildings.json) by id and turned into ours the way R3/R5 did:
 //   life, regen, armour = as the map · damage = base + 1 (G2) · cd s · range m = map / 15 · speed = map / 200 (share of
 //   the 3.33 m/s foot pace) · gold / wood · train / build s · age from the age table · power = the map's "Power usage"
@@ -48,21 +47,21 @@ const V = (vehicle, o = {}) => ({ draw: 'vehicle', vehicle, ...o });
 const UNITS = [
   // the training grounds' guns (after the R5 musketeers and sharpshooter)
   ['commando', 'e00E', 'Commando', 'Commandos', 'gun', FOOT, ['training'], { about: 'A rifleman of the Steam Age: a steady rifle that goes through armour from 17 m.', ...L('mixed', 'fieldgrey', 'wpn_gun_service') }],
-  ['commando2', 'e00H', 'Veteran Commando', 'Veteran Commandos', 'gun', FOOT, ['training'], { about: 'A Commando hardened by the Rail Age: more life, a harder shot.', ...L('male', 'fieldgrey', 'wpn_gun_service') }],
+  ['commando2', 'e00H', 'Veteran Commando', 'Veteran Commandos', 'gun', FOOT, ['training'], { about: 'A Commando hardened by the Rail Age: more life, a harder shot.', ...L('mixed', 'fieldgrey', 'wpn_gun_service') }],
   ['trooper', 'e00R', 'Strike Trooper', 'Strike Troopers', 'gun', FOOT, ['training'], { about: 'A trooper of the Lightning Age with a quick carbine.', ...L('mixed', 'strikeline', 'wpn_gun_carbine') }],
-  ['trooper2', 'e00S', 'Elite Trooper', 'Elite Troopers', 'gun', FOOT, ['training'], { about: 'The best of the strike troopers: half again the life.', ...L('female', 'strikeline', 'wpn_gun_carbine') }],
+  ['trooper2', 'e00S', 'Elite Trooper', 'Elite Troopers', 'gun', FOOT, ['training'], { about: 'The best of the strike troopers: half again the life.', ...L('mixed', 'strikeline', 'wpn_gun_carbine') }],
   ['lasersoldier', 'e00T', 'Laser Soldier', 'Laser Soldiers', 'gun', FOOT, ['training'], { about: 'The finest soldier of all: armour, quick healing and a ray rifle that fires every second.', missile: 'ray', ...L('mixed', 'vanguard', 'wpn_gun_ray') }],
-  ['sniper', 'e01W', 'Sniper', 'Snipers', 'gun', FOOT, ['training'], { about: 'A long rifle that hits from 50 m; one shot in four strikes three times as hard.', ...L('male', 'strikeline', 'wpn_gun_sniper') }],
+  ['sniper', 'e01W', 'Sniper', 'Snipers', 'gun', FOOT, ['training'], { about: 'A long rifle that hits from 50 m; one shot in four strikes three times as hard.', ...L('mixed', 'strikeline', 'wpn_gun_sniper') }],
   // the cloister's assassins and healers
-  ['assassin3', 'h016', 'Master Assassin', 'Master Assassins', 'shadow', FOOT, ['cloister'], { about: 'Unseen until it strikes; quick on its feet, it slips past most blows.', ...L('mixed', 'shadeweave', 'wpn_dagger_rondel') }],
-  ['assassin4', 'h004', 'Grand Master Assassin', 'Grand Master Assassins', 'shadow', FOOT, ['cloister'], { about: 'Unseen until it strikes, and its blade is twice the Master\'s.', ...L('mixed', 'shadeweave', 'wpn_dagger_rondel') }],
-  ['shadowblade', 'h025', 'Shadow Blade', 'Shadow Blades', 'shadow', FOOT, ['cloister'], { about: 'The last of the assassins: armour 250, a 6,000 blow, unseen until it strikes.', ...L('male', 'shadeweave', 'wpn_dagger_rondel') }],
-  ['medic', 'h01I', 'Field Medic', 'Field Medics', 'priest', FOOT, ['cloister'], { about: 'Heals 250 a time and shoots back from 10 m.', missile: 'ball', heal: { amount: 250, mana: 50, regen: 1, cost: 3, cd: 0.25, range: 33.3 }, ...L('mixed', 'fieldgrey', 'wpn_gun_pistol') }],
-  ['medic2', 'h01Z', 'Chief Medic', 'Chief Medics', 'priest', FOOT, ['cloister'], { about: 'The best healer: 1,000 a time.', missile: 'ball', heal: { amount: 1000, mana: 50, regen: 1, cost: 3, cd: 0.25, range: 33.3 }, ...L('female', 'strikeline', 'wpn_gun_pistol') }],
+  ['assassin3', 'h016', 'Master Assassin', 'Master Assassins', 'shadow', FOOT, ['cloister'], { about: 'Unseen until it strikes; quick on its feet, it slips past most blows.', ...L('mixed', 'shadeweave', 'wpn_blade_energy') }],
+  ['assassin4', 'h004', 'Grand Master Assassin', 'Grand Master Assassins', 'shadow', FOOT, ['cloister'], { about: 'Unseen until it strikes, and its blade is twice the Master\'s.', ...L('mixed', 'shadeweave', 'wpn_blade_energy') }],
+  ['shadowblade', 'h025', 'Shadow Blade', 'Shadow Blades', 'shadow', FOOT, ['cloister'], { about: 'The last of the assassins: armour 250, a 6,000 blow, unseen until it strikes.', ...L('mixed', 'shadeweave', 'wpn_blade_energy') }],
+  ['medic', 'h01I', 'Field Medic', 'Field Medics', 'priest', FOOT, ['cloister'], { about: 'Heals 250 a time and shoots back from 10 m.', missile: 'ball', heal: { amount: 250, mana: 50, regen: 1, cost: 3, cd: 0.25, range: 33.3 }, ...L('mixed', 'fieldgrey', 'wpn_gun_pistol', { wear: ['belt_fieldgrey_medic', 'chest_fieldgrey_medic'] }) }],
+  ['medic2', 'h01Z', 'Chief Medic', 'Chief Medics', 'priest', FOOT, ['cloister'], { about: 'The best healer: 1,000 a time.', missile: 'ball', heal: { amount: 1000, mana: 50, regen: 1, cost: 3, cd: 0.25, range: 33.3 }, ...L('mixed', 'strikeline', 'wpn_gun_pistol', { wear: ['belt_fieldgrey_medic'] }) }],
   // the advanced lab: the tech lines' elite units (tiers at 2 / 5 / 10)
-  ['knight', 'h02O', 'Knight', 'Knights', 'tech', FOOT, ['advlab'], { tech: ['infantry', 2], about: 'A fast armoured knight with a great blade: it slips a quarter of the blows.', ...L('male', 'vanguard', 'wpn_sword_crossroads') }],
+  ['knight', 'h02O', 'Knight', 'Knights', 'tech', FOOT, ['advlab'], { tech: ['infantry', 2], about: 'A fast armoured knight with a great blade: it slips a quarter of the blows.', ...L('mixed', 'vanguard', 'wpn_blade_energy') }],
   ['ghost', 'e02C', 'Ghost Marksman', 'Ghost Marksmen', 'tech', FOOT, ['advlab'], { tech: ['infantry', 5], about: 'Unseen until it shoots: a 4,000 shot from 67 m, one in four three times as hard.', ...L('mixed', 'shadeweave', 'wpn_gun_sniper') }],
-  ['mortar', 'h02P', 'Plasma Mortar Crew', 'Plasma Mortar Crews', 'tech', FOOT, ['advlab'], { tech: ['infantry', 10], about: 'A plasma mortar that breaks bases from 50 m and hits flyers too.', missile: 'plasma', air: true, ...L('male', 'vanguard', 'wpn_gun_mortar') }],
+  ['mortar', 'h02P', 'Plasma Mortar Crew', 'Plasma Mortar Crews', 'tech', FOOT, ['advlab'], { tech: ['infantry', 10], about: 'A plasma mortar that breaks bases from 50 m and hits flyers too.', missile: 'plasma', air: true, ...L('mixed', 'vanguard', 'wpn_gun_mortar') }],
   ['swifttank', 'e02F', 'Swift Tank', 'Swift Tanks', 'tech', MACH, ['advlab'], { tech: ['machines', 2], about: 'A fast, well armoured tank that hits flyers too.', ...V('tank_light', { paint: 'desert', trim: 'khaki', marks: ['plating', 'skirts'] }) }],
   ['raytank', 'e02E', 'Ray Tank', 'Ray Tanks', 'tech', MACH, ['advlab'], { tech: ['machines', 5], about: 'An early beam tank floating on its pads: a 1,000 ray every second.', missile: 'ray', ...V('ray_tank', { paint: 'gunmetal', trim: 'graphite', hover: 0.4 }) }],
   ['longgun', 'e02D', 'Long Gun', 'Long Guns', 'tech', MACH, ['advlab'], { tech: ['machines', 10], about: 'Artillery that breaks bases from 67 m: 12,000 a shell.', ...V('howitzer', { paint: 'navy_grey', trim: 'graphite', marks: ['long'] }) }],

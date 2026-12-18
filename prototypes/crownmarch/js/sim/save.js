@@ -1,0 +1,81 @@
+// Crownmarch — saving a running world (R4): the sim's whole state as plain JSON and back, so a room server can write
+// every world to disk (every 30 s, when the last player leaves, on a restart) and carry on from it later, exactly where
+// it stopped. Pure (node and the browser).
+//
+//   const blob = S.saveState()              → a JSON-safe object (every module adds its own part, sim.js)
+//   S2.loadState(blob)                       into a fresh sim made from the same March and data
+//   enc(v) / dec(v)                          the value coding the modules use: Map, Set, typed arrays, Infinity / NaN
+//
+// What the coding keeps: numbers exactly (JSON keeps every double; Float32Array as its raw bytes), Maps and Sets with
+// their order, integer typed arrays run-length coded (the grid's arrays are long runs of zeros), nested objects. What it
+// drops: undefined fields and functions (the sim keeps none in its state). A save carries its format number (SAVE_FORMAT)
+// and the build that wrote it; old formats are upgraded by `upgrade` below (tests keep a fixture of every format).
+export const SAVE_FORMAT = 1;
+
+const TA = { Uint8Array, Int8Array, Uint16Array, Int16Array, Uint32Array, Int32Array, Float32Array, Float64Array, Uint8ClampedArray };
+const INT_TA = new Set(['Uint8Array', 'Int8Array', 'Uint16Array', 'Int16Array', 'Uint32Array', 'Int32Array', 'Uint8ClampedArray']);
+
+// ---------------------------------------------------------------- base64 (node and browser)
+const B64 = typeof Buffer !== 'undefined'
+  ? { to: u8 => Buffer.from(u8.buffer, u8.byteOffset, u8.byteLength).toString('base64'), from: s => { const b = Buffer.from(s, 'base64'); return new Uint8Array(b.buffer, b.byteOffset, b.byteLength).slice(); } }
+  : { to: u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }, from: s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; } };
+
+/** An integer typed array as [value, run, value, run, …] (a grid row of zeros is two numbers). */
+function rle(a) {
+  const out = [];
+  let v = a[0], n = 0;
+  for (let i = 0; i < a.length; i++) { if (a[i] === v) n++; else { out.push(v, n); v = a[i]; n = 1; } }
+  if (a.length) out.push(v, n);
+  return out;
+}
+function unrle(r, A, n) { const a = new A(n); let k = 0; for (let i = 0; i < r.length; i += 2) { a.fill(r[i], k, k + r[i + 1]); k += r[i + 1]; } return a; }
+
+/** A value as plain JSON (see the header). */
+export function enc(v) {
+  if (v === null || typeof v === 'string' || typeof v === 'boolean') return v;
+  if (typeof v === 'number') return Number.isFinite(v) ? v : { $: v > 0 ? 'inf' : v < 0 ? '-inf' : 'nan' };
+  if (typeof v !== 'object') return undefined;
+  if (Array.isArray(v)) return v.map(x => { const e = enc(x); return e === undefined ? null : e; });
+  if (v instanceof Map) return { $: 'map', e: [...v].map(([k, x]) => [enc(k), enc(x)]) };
+  if (v instanceof Set) return { $: 'set', e: [...v].map(enc) };
+  const tn = v.constructor?.name;
+  if (ArrayBuffer.isView(v) && TA[tn]) {
+    if (INT_TA.has(tn)) { const r = rle(v); if (r.length < v.length) return { $: 'rle', k: tn, n: v.length, r }; return { $: 'ta', k: tn, a: Array.from(v) }; }
+    return { $: 'ta', k: tn, b: B64.to(new Uint8Array(v.buffer, v.byteOffset, v.byteLength)) };
+  }
+  const o = {};
+  for (const k of Object.keys(v)) { const e = enc(v[k]); if (e !== undefined) o[k] = e; }
+  if ('$' in o) return { $: 'obj', o };
+  return o;
+}
+/** Back from enc(). */
+export function dec(v) {
+  if (v === null || typeof v !== 'object') return v;
+  if (Array.isArray(v)) return v.map(dec);
+  switch (v.$) {
+    case undefined: { const o = {}; for (const k of Object.keys(v)) o[k] = dec(v[k]); return o; }
+    case 'inf': return Infinity;
+    case '-inf': return -Infinity;
+    case 'nan': return NaN;
+    case 'map': return new Map(v.e.map(([k, x]) => [dec(k), dec(x)]));
+    case 'set': return new Set(v.e.map(dec));
+    case 'rle': return unrle(v.r, TA[v.k], v.n);
+    case 'ta': { const A = TA[v.k]; if (v.a) return A.from(v.a); const u = B64.from(v.b); return new A(u.buffer, u.byteOffset, u.byteLength / A.BYTES_PER_ELEMENT); }
+    case 'obj': { const o = {}; for (const k of Object.keys(v.o)) o[k] = dec(v.o[k]); return o; }
+  }
+  return v;
+}
+
+/** Copy a typed array's saved values into the live one (the grid's arrays are shared by reference all over the sim). */
+export function into(live, saved) {
+  const a = dec(saved);
+  if (!a || a.length !== live.length) throw new Error('crownmarch save: an array does not fit this map');
+  live.set(a);
+}
+
+/** A save from an older format brought up to this one (none yet: format 1 is the first). */
+export function upgrade(blob) {
+  if (!blob || typeof blob !== 'object') throw new Error('crownmarch save: not a save');
+  if ((blob.format || 0) > SAVE_FORMAT) throw new Error(`crownmarch save: made by a newer game (format ${blob.format})`);
+  return blob;
+}

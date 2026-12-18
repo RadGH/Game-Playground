@@ -605,3 +605,17 @@ export function trackCells(M, tracks) {
   }
   return [...out];
 }
+
+/**
+ * R4: a second March for another world from one already built (the room server builds the March once — ~1.3 s — and
+ * gives every room its own copy of the parts a game changes: the grid's blocked cells and gates). Everything else (the
+ * heights, trees, lairs, places, the tracks) is shared and never changed by a game.
+ */
+export function cloneMarch(M) {
+  planTracks(M);                                   // worked out once on the untouched grid, shared by every copy
+  const g0 = M.grid;
+  const grid = createGrid({ nx: g0.nx, nz: g0.nz, cell: g0.cell, minX: g0.minX, minZ: g0.minZ, kind: g0.kind, block: g0.block.slice() });
+  for (const [c, open] of g0.gates) grid.gates.set(c, open);
+  grid.gatePass.set(g0.gatePass);
+  return { ...M, grid };
+}

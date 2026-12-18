@@ -1,6 +1,6 @@
 # Crownmarch — plan (R0, 2026-12-17)
 
-**Pitch.** A co-op strategy game for 1–8 people on one big map. Each player is either an **empire**, growing a town
+**Pitch.** A co-op strategy game for any number of people (owner D2) on one big map. Each player is either an **empire**, growing a town
 from a camp of huts through twenty ages with roads, walls, gates and towers, or a **hero**, a blank adventurer who
 levels up, learns weapons, forges gear and runs quests. Together they hold off waves from **the Black Keep**, an
 enemy fortress that gets stronger the longer the game runs, and finally storm it. Sessions are long: the world is
@@ -378,6 +378,55 @@ reference does not set, said here once (all ours):
   the hurt and the chosen; arrows, spears, stones and boulders in flight; the catapult = the House Kit's trebuchet built at a
   third with two crew; the wagon pulled by two Fauna Kit oxen with a driver; inside the Keep the camera looks down at 66°.
 
+**R4 — co-op and rejoin, as built (2026-12-17).** One sim for solo and online: solo keeps its worker; online the room
+server runs the same `js/sim/sim.js` and the page swaps the worker for the room (`js/client/net-link.js` answers the
+worker's own messages, so the drawing code is unchanged). The choices the reference does not set (all ours):
+- **Seats and roles.** Any number of seats (owner D2). Each player picks *Empire and hero* (solo's way), *Empire* or *Hero*
+  when joining; an empire gets its wagon at the Crossing, a hero his Warrior beside it. Seat colours cycle through eight
+  cloth colours (seat 9 wears seat 1's); your marks are always blue, an ally's in its own ally colour (never red / orange).
+  The host is the game's maker; if the host is away a minute, the first player there hosts.
+- **Seat tokens.** A browser token in `localStorage` (`crownmarch.online-token`) and, when signed in on games.radgh.com,
+  the account (one-time ticket → `/auth/redeem`). A seat is kept for as long as the world is kept (PLAN "Multiplayer":
+  not 90 s): a closed tab, a phone that slept, a server restart — the same seat, town, army and hero. Kicked: the token and
+  account are refused in that world.
+- **Away players** (room setting *care*): `bot` — after 60 s away a caretaker (the R3 bots in a `care` mode) keeps the town
+  fed (rations), content (tax down when unhappy), idle workers chopping and soldiers defending the town hall; it builds,
+  trains and spends nothing (D8: "spends nothing big"; the full caretaker is R10); the hero rests when hurt. `idle` — the
+  town stands. The world pauses when nobody is connected (D7).
+- **Bot players** (D3: bots optional): the host adds bots when creating the game or later (empire, hero or both); each plays
+  the R3 empire bot (its own town site on a ring 170–330 m round the Crossing) and hero bot. Removing a bot leaves its seat
+  empty: a newcomer may take it. Bots think on staggered beats (their whole-map paths never land in one step).
+- **Hero hiring and pay, food, trade points, shared command** (`js/sim/coop.js`): the reference's rules (ANALYSIS §6): pay
+  5–100 % in 5 % steps, the empire's gold income cut by it, the bank `floor(income × pay / 75) + 3 × pay` XP and
+  `floor(pay / 25)` trade points a 5 s tick, paid every 10th tick, the bank kept when the hero is let go; food only to an
+  empire, trade points only to a hero player; never to yourself or more than you have. Ours: hiring needs your town hall
+  standing (the reference's button lives there); shared command is one way (you share yours) and lets the friend choose your
+  people and use your buildings (their orders go to your seat; your gold pays). Trade points buy nothing yet (shops: R6).
+- **The wire** (`js/net/protocol.js`, `snap.js`, `diff.js`): JSON both ways, checked field by field and rate-limited per
+  type; units as a binary frame 10 times a second — each page gets the units within its camera's circle (2.2× the camera
+  distance + 30 m, 2.6× on a portrait phone) plus every unit it may command (those out of view at 2 Hz); positions as
+  2.5 cm steps, a move under 5 cm or a turn under 3° not sent; a unit leaving the view is hidden with one byte; the corner
+  map gets one dot per 8 m cell and kind for the rest every 2 s. Missiles in flight go as their own small binary frame (12–14 bytes each; as JSON they were most of a battle's bytes). Events routed: the shared world to all, a seat's numbers
+  and toasts to it, missiles / hits / deaths only near your view; the town numbers (0.5 s) as what changed, two levels
+  deep. Per-message deflate on the socket. A page out of date (another PROTOCOL) is told to reload.
+- **Saving** (`js/sim/save.js`): every module saves its own state; a loaded world carries on exactly as the original (the
+  round-trip test compares the snapshot a minute later, byte for byte). Worlds save every 30 s while played, when the last
+  player leaves and on a clean stop (a gzipped JSON a world + an index; 25 KB gzipped at the start, 1.3 MB of JSON — about
+  0.3 MB gzipped — for 8 seats 25 minutes in, written in ~40 ms); a save from a newer format is refused with a reason, older formats upgrade (fixture
+  `tests/fixtures/save-format1.json`). Worlds untouched for 60 days are removed at start; one nobody is in leaves memory
+  after 10 minutes and loads again on join.
+- **Server cost** (R4 changes to the sim, behaviour the same): errand paths (A*) on typed arrays (~5× faster); a stale
+  flow field is rebuilt at most once every 8 s and at most one a step (sixteen towns building kept every army's field
+  stale); the March is built once per server and each world gets its own copy of the grid (`cloneMarch`).
+- **The practical seat limit (D2, measured R4 — `tools/r4-load.mjs`, every seat a bot empire + hero, 25 game minutes on
+  Normal, this PC's one core):** 8 seats: step 4.0 ms mean, 5.3 ms after the grace period, p95 21 ms; a page 1.6 KB/s
+  median, 5.0 KB/s 95th percentile. 16 seats: 14 / 20 ms, p95 112 ms (one step in 20 over 60 ms); a page 2.6 / 7.4 KB/s.
+  **8 players a world play smoothly, up to ~12 is fine, 16 runs but hitches in fights**; worlds share the droplet's one core,
+  so about 16–20 players across all worlds at once. Nothing in the design caps seats: the limit is the sim's cost (16 towns'
+  flow fields and errands) — R10's world-per-worker-thread and time-sliced fields lift it.
+- **Ports.** 8730 ws dev, 8731 wss dev, **8732 the live server** (127.0.0.1 on the droplet behind Caddy's
+  `/ws/crownmarch`), 8733 wss stable on the LAN.
+
 **Random maps — the same recipe.** A seeded generator places: the start in the middle; the fortress in a random
 corner or edge on high ground with one causeway; rebel lands beside it; two trader towns on opposite sides, each ≥ 0.75
 of the map's side apart; six waystones on the edges; lairs spread by a minimum spacing (130 m) and about a quarter harder ones
@@ -391,7 +440,7 @@ no lair within 150 m of the start; every road/river crossing a bridge, every roa
 ## Multiplayer
 
 - **Server:** Node room server `prototypes/crownmarch/server/`, ports **8730** ws dev, **8731** wss dev, **8732** ws
-  stable / droplet, **8733** wss stable. The server runs the whole game (empire sim, armies, creeps, waves) at a fixed
+  stable / droplet (the live server, R4), **8733** wss stable. As built: "R4 — co-op and rejoin, as built" above. The server runs the whole game (empire sim, armies, creeps, waves) at a fixed
   step; the page draws it. The same sim runs in a worker for solo, so solo and online are one code.
 - **What is sent:** the units near each player's view (interest areas), packed and only what changed (Wyrmroad's packer
   pattern), 10 updates a second; town numbers every economy tick; events (hits, deaths, builds) as they happen.
@@ -430,8 +479,8 @@ Every key shows on its button; hints follow the device (lessons rules 18, 26, 71
 | Buildings | House Kit chunks (one draw per 48 m chunk), far towns as outlines | same, higher detail |
 | Trees | Tree Kit near + baked far | same |
 | Graphics memory | ≤ 500 MB; ≤ 12 baked troop kinds on screen (~15–20 MB each, measured R1) | ≤ 2 GB |
-| Server step | 20 Hz, ≤ 10 ms per step with 1,500 units (pathing by cached flow fields, Crowd Kit steering ~2 ms) | |
-| Network | ≤ 6 KB/s per player | |
+| Server step | 20 Hz, ≤ 10 ms per step with 1,500 units (pathing by cached flow fields, Crowd Kit steering ~2 ms) — R4 measured: 5.3 ms at 8 seats, 20 ms at 16 (see "R4 — as built") | |
+| Network | ≤ 6 KB/s per player — R4 measured: 1.6 KB/s median, 5.0 p95 at 8 seats; the busiest 10 s 8.6 KB/s | |
 | Load | first view ≤ 12 s on a phone, every shader warmed before the map shows | |
 
 **Army tiers for the strategy camera (R1, with the lead 2026-12-17: no new character system — Fellhost's three tiers,

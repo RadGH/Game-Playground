@@ -1,22 +1,26 @@
 # Crownmarch (working name)
 
-**Status:** R3 (2026-12-17) — the playable solo slice: one seat is an empire AND its Warrior. Soldiers for ages 1–6 trained
-at the barracks and its upgrades (Improved Barracks, Archery Range, Siege Workshop), with the reference's numbers; orders
-(move, attack a target, attack-move, hold, patrol, stop) by touch, mouse, keys and controller; the counter table and armour
-on every blow, shown as numbers on each unit's card; veteran ranks; watch towers and Guard Towers shoot; the 86 lairs make
-creeps (Oathwild's monsters) near a hero, at the Regent's Strength; the Warrior (levels, eight weapon skills, his book 1–3,
-ten lives, camp, Taunt); the Black Keep walled on its crag with 30 guards and the Iron Regent, each back after 600 s; the
-Regent's war bands after the grace period, breaking walls in their way; the win and lose screens; deserters as Rebels.
-Troop types bake when first seen and are kept in the browser between visits; while one bakes its soldiers are drawn as a
-ready type of their side (never an empty mark), and the types an age opens, the next Strength's creeps and the Keep's
-garrison are baked ahead (`tools/bake-gap.mjs` measures the gap). Not published yet (the lead publishes R3).
-**Play:** `http://localhost:8401/prototypes/crownmarch/` (dev; a phone on the LAN: `http://192.168.1.111:8401/prototypes/crownmarch/`).
-Tuning panel: the ` key, ☰ → Tuning, or `?tune` (group **The Keep**: difficulty, the Keep's power, waves / lairs on or off;
-**Hero**: experience speed). A bot builds your town: `?play=1&bot=1` (`?bot=instant`), the sim faster: `?speed=4`.
-**Next:** R4 — co-op and rejoin (the room server, lobby, seat tokens, autosave; hero hiring; bot seats).
-**Parked:** a rivals mode, a hands-on hero mode, random maps until R11 — all in docs/PLAN.md.
+**Status:** R4 (2026-12-17) — co-op and rejoin, on top of R3's playable slice (live since 2026-12-18). **Play together** on the
+title: start a game (a name, open or private, bot players, what happens to a player's town while they are away, the
+difficulty) or join one by its four-letter code, the invite link, its QR code or the list of open games; any number of
+players, each an empire and hero, an empire or a hero. The world runs on the room server (the same sim solo runs in its
+worker) and is kept there: it saves every 30 s, when the last player leaves and on a restart, and pauses while nobody is in
+it. Your seat is yours for good — close the tab, come back from Your games (this device, or any device signed in) to the same
+town, army and Warrior; a restarted server brings everyone back by themselves. In play: the Players window (invite with
+the code, link and QR; who is here; talk; a mark on everyone's map), Help each other (hire a hero for a share of your gold
+income — experience and trade points every 50 s —, give food, give trade points, let a friend command your people and
+buildings) and the host's tools (pause, save now, open or private, caretaker, difficulty, bot players, send a player out,
+end the game). Each page is sent only the units near its camera and all it commands (a few KB a second). The R4 room
+server is NOT deployed yet: the lead deploys it (hand-back below).
+**Play:** solo `http://localhost:8401/prototypes/crownmarch/`; together: start the dev room server
+(`cd prototypes/crownmarch && node server/main.mjs`, port 8730, worlds in `server/saves/dev/`), then Play together (or
+`?together`; an invite is `?join=CODE`). A phone on the LAN: `http://192.168.1.111:8401/prototypes/crownmarch/`.
+Tuning panel: the ` key, ☰ → Tuning, or `?tune`. A bot builds your solo town: `?play=1&bot=1`, the sim faster: `?speed=4`.
+**Next:** R5 — ages 5–12 and research (PLAN rounds).
+**Parked:** a rivals mode, a hands-on hero mode, random maps until R11, the full caretaker bot (R10), mercenaries and the
+hero player's hired troops (R6), trade-point shops (R6) — all in docs/PLAN.md.
 
-Crownmarch is a co-op strategy game for 1–8 people on one big map. Each player runs an **empire** (a town that grows
+Crownmarch is a co-op strategy game for any number of people on one big map. Each player runs an **empire** (a town that grows
 from huts through twenty ages, with roads, walls, gates and towers on a grid, an army drawn in Fellhost's three tiers)
 or plays a **hero** (a blank adventurer who levels up, trains eight weapons, forges gear and runs quests). Together
 they hold off the waves of **the Black Keep**, an enemy fortress that grows stronger the longer the game runs, and
@@ -58,8 +62,39 @@ Kit, Icon Kit, UI Kit.
 | `tools/r3-run.mjs`, `hero-sims.mjs`, `frame-battle.mjs`, `load-time.mjs`, `bake-gap.mjs` | R3: the 30-minute bot run (+ the boss assault with `--boss`); the Warrior 1v1 / 1v2 / 1v3 sims; the phone frame in a 300-unit battle; first / second visit load times; how long a soldier is a stand-in on a first phone visit |
 | `tests/r1-shots.mjs`, `tests/r2-shots.mjs`, `tests/walk.mjs` | the browser looks (shots in `tests/shots/r1/`, `r2/`; R2 played with the mouse, keys and taps) and the strict screen walk |
 | `tools/march-preview.mjs`, `march-sim.mjs`, `frame-cost.mjs`, `empire-bot.mjs`, `r2-probe.mjs` | the map as a picture + its measures; the 200-worker march; the phone frame check (`--town`: a grown town first); the 30-minute empire bot run; a quick look at a bot-built town |
+| `js/sim/save.js`, `js/sim/coop.js` | R4: the whole world saved and loaded (every module's own part; the value coding for maps, sets, typed arrays); playing together inside the sim (hiring a hero and his pay, food, trade points, shared command) |
+| `server/main.mjs`, `hub.js`, `room.js`, `store.js`, `rgs.mjs` | R4: the room server — HTTP + WebSockets and the 20 Hz clock; the front desk (hello and tokens, accounts, codes, the public list, your games, worlds loaded from disk on join); one world (seats, bots and the caretaker, the stream to each page, events routed, host tools, autosave); the saves on disk; games.radgh.com tickets |
+| `js/net/protocol.js`, `snap.js`, `diff.js` | R4: the wire — message checks and rate limits, ports, seat colours, event routing; the unit stream (what changed, near your view, positions with their speed), the corner map's dots and missiles as binary frames; the town numbers as what changed |
+| `js/client/net.js`, `net-link.js`, `together.js` | R4: the page's line to the room (token, ticket, reconnecting into your seat); the room dressed as the sim worker (units.js unchanged); the lobby, the Players window, Help each other, the host's tools, the connection pill |
+| `package.json`, `.gitignore` | R4: the room server's one library (`ws`); saves and modules stay out of git |
+| `tests/save.test.mjs`, `coop.test.mjs`, `net.test.mjs`, `fixtures/` | R4: save round-trip (a loaded world goes on exactly as the original), the co-op rules, the room server end to end (real sockets); a format-1 save kept for old-save loading |
+| `tests/r4-shots.mjs`, `tools/r4-load.mjs`, `tools/r4-probe.mjs` | R4: the browser walk-through (two desktops + a phone in one game, rejoin, a server restart; shots in `tests/shots/r4/`); the 8 / 16 seat measure (step time, bytes a page); a quick two-page look |
 
 Round checklist: `D:\playground\agent\crownmarch-checklist.md` ("Rounds (RESUME HERE)").
+
+## R4 hand-back (2026-12-17)
+
+- **Play:** see Play above (the dev room server first). Two browsers (or a phone) on one game: one starts it, the other
+  joins with the code from Players.
+- **Deploy (the lead):** the RGS repo has the pieces committed, not pushed: `server/units/crownmarch.service` (port 8732,
+  worlds in /var/lib/crownmarch), `rgs update crownmarch` (+ the `all` list and `rgs status`), bootstrap / backup lines,
+  games.json's "server" block (Caddy's `/ws/crownmarch`), the new description. Steps: publish the playground (go-live or
+  stable + pages) → push the RGS repo → on the droplet `tools/deploy.sh` (site: Caddy gets the route, the FIRST time) →
+  `tools/deploy.sh update crownmarch` (snapshot + the room server; it checks /healthz on 8732 and rolls back by itself).
+  Check: `curl https://games.radgh.com/ws/crownmarch/healthz` and a game with two browsers.
+- **Checked:** 100 node tests (99 pass; the SIGTERM restart is skipped on Windows) — the save round-trip (a
+  loaded world goes on exactly as the original), the co-op rules, the room server end to end; the browser walk-through
+  (`tests/r4-shots.mjs`, 27 checks, 0 console errors: two desktops and a phone in one game, the lobby, code / link / QR,
+  open games, a hero-only player, a town hall over the wire, a lair fight, hire + pay, food, trade points, shared command,
+  chat + a mark, the phone back into its seat, a server restart with every page back in 10 s, the host's pause; 0.8–1.3 KB/s
+  a page); the seat counts (`tools/r4-load.mjs`): **8 seats** step 5.3 ms busy mean (p95 21 ms), a page 1.6 KB/s median /
+  5.0 p95; **16 seats** 20 ms (p95 112 ms), 2.6 / 7.4 KB/s. **Practical limit: 8 players a world play smoothly, up to ~12
+  is fine; 16 runs but hitches in fights** (and several worlds share the droplet's one core: ~16–20 players across all
+  worlds). The strict screen walk with the new screens; game-lint, game-reach. Numbers: the checklist's "R4 results".
+- **Not checked:** a real phone and a real controller; the droplet itself (its one processor: see the seat limit); a
+  game of several hours with people; how a long session feels.
+- **Guessed (ours):** PLAN "R4 — co-op and rejoin, as built".
+- **Not yet played by a person** (R3's slice is live; nobody has played it together yet).
 
 ## R3 hand-back (2026-12-17)
 
@@ -116,6 +151,10 @@ Round checklist: `D:\playground\agent\crownmarch-checklist.md` ("Rounds (RESUME 
 - **Not yet played by a person.**
 
 ## History
+
+- **R4 (2026-12-17)** — co-op and rejoin (see the Status line and the hand-back above). The sim gained saving, the co-op
+  rules, seat roles and two speed-ups for many towns (errand paths on typed arrays, stale flow fields rebuilt at most every
+  8 s and one a step); the R3 bots a caretaker mode and their own town spots; no kit changed.
 
 - **R3 (2026-12-17)** — first fights: the playable solo slice (see the Status line and the hand-back above). Fellhost's
   army renderer gained `ensure`, `bakeStore` (`js/render/bake-store.js`), `lazyNear` and `look.scale` (all optional);

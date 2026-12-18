@@ -274,6 +274,7 @@ export function createTown({ grid, M, data, ages }) {
 
   return {
     buildings, owner, road, forbid, K, adopt,
+    nextId: () => nextId, setNextId(n) { nextId = n; },          // (R4: saving)
     footprint, ring, check, place, finish, remove, lineCells, checkLine, placeLine, checkUpgrade, startUpgrade, finishUpgrade, hasHall, isHall,
     at: c => (c >= 0 && owner[c] ? buildings.get(owner[c]) : null),
     atXZ: (x, z) => { const c = grid.cellAt(x, z); return c >= 0 && owner[c] ? buildings.get(owner[c]) : null; },

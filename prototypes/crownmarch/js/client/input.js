@@ -32,10 +32,10 @@ export function createInput({ el, app }) {
     if (app.orderMode && app.units.selected.size) { app.orderAt(x, y); return; }
     const pts = app.screenPoints();
     const hit = pickAt(pts, x, y, T.tapRadius);
-    const mine = hit && hit.seat === app.seat ? hit : null;
+    const mine = hit && app.canCommand(hit.seat) ? hit : null;
     if (order) { app.orderAt(x, y); return; }
     if (mine) {
-      const ids = double ? sameKind(pts.filter(p => p.seat === app.seat), mine.kind) : [mine.id];
+      const ids = double ? sameKind(pts.filter(p => app.canCommand(p.seat)), mine.kind) : [mine.id];
       app.select(applyPick(app.units.selected, ids, { add, toggle }));
       return;
     }
@@ -46,7 +46,7 @@ export function createInput({ el, app }) {
   }
   function finishBox(add, toggle) {
     if (!box) return;
-    const ids = inBox(app.screenPoints().filter(p => p.seat === app.seat), box.x0, box.y0, box.x1, box.y1);
+    const ids = inBox(app.screenPoints().filter(p => app.canCommand(p.seat)), box.x0, box.y0, box.x1, box.y1);
     app.select(applyPick(app.units.selected, ids, { add, toggle }));
     box = null; app.drawBox(null);
   }

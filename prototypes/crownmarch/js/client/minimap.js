@@ -76,8 +76,15 @@ export function createMinimap({ M, host, app }) {
       const sel = app.units.selected.has(r.id);
       const [a, b] = toMap(r.x, r.z);
       // R3: foes red (the Keep's violet-red, creeps orange), your hero a bigger gold dot
-      ctx.fillStyle = sel ? '#ffe27a' : r.seat === app.seat ? (r.hero ? '#ffd23a' : '#5aaeff') : r.seat === -3 ? '#ff8a2a' : r.seat < 0 ? '#ff3b50' : '#8fb4ff';
+      ctx.fillStyle = sel ? '#ffe27a' : r.seat === app.seat ? (r.hero ? '#ffd23a' : '#5aaeff') : r.seat === -3 ? '#ff8a2a' : r.seat < 0 ? '#ff3b50' : r.hero ? '#c8e8ff' : '#8fb4ff';
       const k = r.hero ? 2.6 : r.foe ? 1.8 : 1.4;
+      ctx.fillRect(a - k * dpr, b - k * dpr, 2 * k * dpr, 2 * k * dpr);
+    }
+    // R4 online: the dots for units out of your view (the room sends them every 2 s, one a kind per 8 m)
+    const BL = ['#8fb4ff', '#ff3b50', '#ff8a2a', '#5aaeff', '#ffd23a'];
+    for (const [x, z, cls] of app.blips?.() || []) {
+      const [a, b] = toMap(x, z), k = cls === 4 ? 2.4 : cls === 1 || cls === 2 ? 1.8 : 1.4;
+      ctx.fillStyle = BL[cls] || BL[0];
       ctx.fillRect(a - k * dpr, b - k * dpr, 2 * k * dpr, 2 * k * dpr);
     }
     // R3: pings (a war band coming): rings that grow and fade

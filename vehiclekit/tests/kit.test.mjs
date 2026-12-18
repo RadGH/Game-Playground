@@ -18,6 +18,8 @@ const PAINTS = JSON.parse(readFileSync(new URL('../data/paints.json', import.met
 const LOOKS = JSON.parse(readFileSync(new URL('../data/looks.json', import.meta.url), 'utf8'));
 const ALL = Object.keys(CAT).filter(k => !k.startsWith('_'));
 const VEHICLES = ALL.filter(k => CAT[k].kind !== 'implement'), IMPLEMENTS = ALL.filter(k => CAT[k].kind === 'implement');
+// Crownmarch R9 (2026-12-18): the late-age war machines — crewless (no seats), packed in 256 px tiles
+const R9 = ['tank_light', 'tank_medium', 'tank_flak', 'fieldgun', 'howitzer', 'ray_tank', 'walker', 'destroyer', 'helicopter', 'heli_heavy', 'jet', 'bomber', 'starflyer', 'satellite', 'sparker', 'missile'];
 
 /** a piece's triangles + UVs straight from the packed binary */
 function piece(id, key) {
@@ -27,9 +29,9 @@ function piece(id, key) {
   return { pos: Float64Array.from(pos), uv: Float64Array.from(uv16, x => x / 65535), tri: Uint32Array.from(idx), role, p };
 }
 
-test('the catalogue, the contract, the looks and the packed models list the same 29 models; every paint exists', () => {
+test('the catalogue, the contract, the looks and the packed models list the same 47 models; every paint exists', () => {
   const ids = [...ALL].sort();
-  assert.equal(ids.length, 31);   // 17 + Drive Kit's rover (2026-12-10) + H7's motorbike and three frontier shells + T6's 3 cars, 3 boats, a sled + Crownmarch R5's airship and repair wagon
+  assert.equal(ids.length, 47);   // 17 + Drive Kit's rover (2026-12-10) + H7's motorbike and three frontier shells + T6's 3 cars, 3 boats, a sled + Crownmarch R5's airship and repair wagon + R9's 16 war machines
   assert.deepEqual(Object.keys(CONTRACT).filter(k => !k.startsWith('_')).sort(), ids);
   assert.deepEqual(Object.keys(PACK.models).sort(), ids);
   assert.deepEqual(Object.keys(LOOKS).filter(k => !k.startsWith('_')).sort(), ids);
@@ -43,9 +45,9 @@ test('the catalogue, the contract, the looks and the packed models list the same
 });
 
 test('every piece samples only its own atlas tile; meshes are clean; budgets hold', () => {
-  const budget = { vehicle: 8500, trailer: 7000, implement: 6000, boat: 6000, sled: 6000, air: 6000 }, AW = PACK.atlas.w, AH = PACK.atlas.h;
+  const budget = { vehicle: 8500, trailer: 7000, implement: 6000, boat: 6000, sled: 6000, air: 6000, machine: 4000 }, AW = PACK.atlas.w, AH = PACK.atlas.h;
   const faults = [];
-  assert.equal(PACK.atlas.w, 2048); assert.equal(PACK.atlas.h, 3584);   // T6: 3072 tall; Crownmarch R5 (two more tiles): 3584
+  assert.equal(PACK.atlas.w, 2048); assert.equal(PACK.atlas.h, 4096);   // T6: 3072 tall; Crownmarch R5 (two more tiles): 3584; R9 (16 tiles of 256): 4096
   for (const id of ALL) {
     const [tx, ty, ts] = PACK.models[id].tile;
     const u0 = tx / AW, u1 = (tx + ts) / AW, v1 = 1 - ty / AH, v0 = 1 - (ty + ts) / AH;
@@ -70,9 +72,14 @@ test('the footprint is the contract\'s; sizes against a 1.8 m person; wheels sta
   for (const id of VEHICLES) {
     const s = modelSpec(id), b = CONTRACT[id].bounds;
     for (const k of [0, 2]) { near(s.bounds.min[k], b.min[k], 0.01, `${id} footprint min ${'xyz'[k]}`); near(s.bounds.max[k], b.max[k], 0.01, `${id} footprint max ${'xyz'[k]}`); }
-    near(s.bounds.min[1], 0, 0.005, `${id}: sits on the ground`);
+    if (CAT[id].kind === 'air') assert.ok(s.bounds.min[1] >= -0.005, `${id}: nothing below the ground`);   // (a game flies it)
+    else near(s.bounds.min[1], CONTRACT[id].hover || 0, 0.02, `${id}: sits on the ground (or hovers at its gap)`);
   }
-  const want = { motorbike: [2.0, 2.3, 1.2, 1.45], bicycle_frontier: [1.6, 1.9, 0.9, 1.25], jeep_frontier: [3.5, 4.1, 1.7, 2.0], boxtruck_frontier: [6.8, 7.8, 2.9, 3.4], bicycle: [1.6, 1.9, 0.9, 1.25], hatchback: [3.5, 4.1, 1.25, 1.5], pickup: [5.0, 5.6, 1.7, 1.95], jeep: [3.5, 4.1, 1.7, 2.0], boxtruck: [6.8, 7.8, 2.9, 3.4], tractor_red: [3.0, 3.8, 1.9, 2.3], tractor_cab: [3.0, 3.8, 2.4, 2.8], rover: [3.8, 4.4, 2.6, 3.1], sedan: [4.4, 4.8, 1.3, 1.5], wagon: [4.6, 5.0, 1.38, 1.6], mailvan: [4.8, 5.2, 2.0, 2.3], rowboat: [3.9, 4.4, 0.7, 0.9], canoe: [4.5, 5.0, 0.55, 0.75], raft: [3.8, 4.6, 1.0, 1.3], sled: [2.3, 2.8, 0.9, 1.15], airship: [8.8, 9.6, 4.9, 5.5], repairwagon: [5.4, 6.0, 2.9, 3.3] };
+  const want = { motorbike: [2.0, 2.3, 1.2, 1.45], bicycle_frontier: [1.6, 1.9, 0.9, 1.25], jeep_frontier: [3.5, 4.1, 1.7, 2.0], boxtruck_frontier: [6.8, 7.8, 2.9, 3.4], bicycle: [1.6, 1.9, 0.9, 1.25], hatchback: [3.5, 4.1, 1.25, 1.5], pickup: [5.0, 5.6, 1.7, 1.95], jeep: [3.5, 4.1, 1.7, 2.0], boxtruck: [6.8, 7.8, 2.9, 3.4], tractor_red: [3.0, 3.8, 1.9, 2.3], tractor_cab: [3.0, 3.8, 2.4, 2.8], rover: [3.8, 4.4, 2.6, 3.1], sedan: [4.4, 4.8, 1.3, 1.5], wagon: [4.6, 5.0, 1.38, 1.6], mailvan: [4.8, 5.2, 2.0, 2.3], rowboat: [3.9, 4.4, 0.7, 0.9], canoe: [4.5, 5.0, 0.55, 0.75], raft: [3.8, 4.6, 1.0, 1.3], sled: [2.3, 2.8, 0.9, 1.15], airship: [8.8, 9.6, 4.9, 5.5], repairwagon: [5.4, 6.0, 2.9, 3.3],
+    // R9 (length with the gun at rest / rotors, height): hulls ~4.8 / 6.2 / 7 m, a 5 m walker, an 8 m robot, 11-17 m aircraft
+    tank_light: [4.5, 5.1, 1.9, 2.4], tank_medium: [7.2, 8.2, 2.0, 2.6], tank_flak: [6.0, 6.8, 3.6, 4.4], fieldgun: [4.6, 5.3, 1.3, 1.9], howitzer: [8.3, 9.3, 3.4, 4.2],
+    ray_tank: [5.7, 6.4, 2.0, 2.5], walker: [2.6, 3.4, 4.8, 5.4], destroyer: [6.5, 8.5, 5.5, 6.2], helicopter: [9.0, 11.5, 3.0, 3.6], heli_heavy: [15, 17.5, 4.5, 5.2],
+    jet: [9.5, 10.5, 2.4, 3.0], bomber: [16, 17.5, 4.2, 5.0], starflyer: [8.0, 10.5, 1.6, 2.2], satellite: [1.6, 2.4, 1.9, 2.4], sparker: [1.5, 1.9, 1.35, 1.7], missile: [7.8, 8.6, 1.3, 1.6] };
   for (const [id, [l0, l1, h0, h1]] of Object.entries(want)) {
     const s = modelSpec(id), len = s.bounds.max[2] - s.bounds.min[2], h = s.bounds.max[1];
     assert.ok(len >= l0 && len <= l1, `${id}: ${len} m long`); assert.ok(h >= h0 && h <= h1, `${id}: ${h} m tall`);
@@ -83,7 +90,7 @@ test('the footprint is the contract\'s; sizes against a 1.8 m person; wheels sta
 });
 
 test('sockets: a driver first, seats inside the footprint, hitches at the back, mounts and tongues line up', () => {
-  for (const id of VEHICLES.filter(v => !/trailer/.test(v))) {
+  for (const id of VEHICLES.filter(v => !/trailer/.test(v) && !CONTRACT[v].crewless)) {
     const s = modelSpec(id), S = s.sockets;
     assert.ok(S.seats.length >= 1, `${id}: has seats`);
     const craft = ['boat', 'sled', 'air'].includes(CAT[id].kind);
@@ -127,7 +134,7 @@ test('three.js models: textured, one material, a mesh per wheel and moving part,
     assert.equal(st.tris, modelSpec(id).tris.total, `${id}: drawn triangles == spec`);
     m.traverse(o => { if (o.isMesh) { assert.equal(o.material, K.vehicleMaterial()); assert.ok(o.geometry.attributes.uv && o.geometry.attributes.color); } });
     for (const w of CONTRACT[id].wheels) assert.ok(m.getObjectByName(w.name), `${id}: wheel ${w.name}`);
-    for (const mv of CONTRACT[id].movers) if (['steering_wheel', 'rotor', 'reel', 'prop'].includes(mv.kind)) assert.ok(m.getObjectByName(mv.name), `${id}: ${mv.name}`);
+    for (const mv of CONTRACT[id].movers) if (['steering_wheel', 'rotor', 'reel', 'prop', 'turret', 'spin', 'leg'].includes(mv.kind)) assert.ok(m.getObjectByName(mv.name), `${id}: ${mv.name}`);
   }
   const m = K.buildModel('pickup', { paint: 'sage' }), body = m.getObjectByName('body');
   const before = body.geometry.attributes.color.array.slice(), uv = body.geometry.attributes.uv.array.slice();
@@ -213,7 +220,7 @@ test('H7: module marks — rack / plating / mast / drone / engine where the desi
   }
   assert.equal(modelSpec('motorbike').marks.drone.on, 'fork', 'the bike\'s drone rides on the fork');
   for (const id of ['bicycle_frontier']) assert.ok(!K.markNames(id).includes('mast') && !K.markNames(id).includes('drone'));
-  for (const id of ALL.filter(i => !MARKS[i])) assert.deepEqual(K.markNames(id), [], `${id}: no marks`);
+  for (const id of ALL.filter(i => !MARKS[i] && !R9.includes(i))) assert.deepEqual(K.markNames(id), [], `${id}: no marks`);
 });
 
 // ------------------------------------------------------------------------------------------------ T6 (2026-12-16)
@@ -237,4 +244,76 @@ test('T6: the townsfolk cars are road cars; the boats and the sled have no wheel
   K.animateModel(boat, { row: Math.PI / 2 }); assert.notEqual(oars[0].node.rotation.y, a, 'the oars sweep');
   assert.ok(Math.sign(oars[0].node.rotation.y) !== Math.sign(oars[1].node.rotation.y), 'the two oars mirror each other');
   assert.equal(boat.userData.kind, 'boat');
+});
+
+// ------------------------------------------------------------------------------------------------ Crownmarch R9 (2026-12-18)
+const R9_MARKS = { tank_light: ['plating', 'skirts'], tank_medium: ['blocks', 'roofgun'], fieldgun: ['heavy'], howitzer: ['long'], ray_tank: ['heavy'], walker: ['shoulder', 'plates'],
+  helicopter: ['rockets'], jet: ['missiles', 'pod'], bomber: ['big'], sparker: ['big'] };
+const R9_BUDGET = { bomber: 4000, destroyer: 4000, sparker: 1500, satellite: 1500, missile: 1500 };
+test('R9: sixteen war machines — crewless, budgets for crowds, few draws, one 256 tile each, painted, marks hidden until shown', () => {
+  for (const id of R9) {
+    const s = modelSpec(id), m = K.buildModel(id), st = K.modelStats(m), kind = CAT[id].kind;
+    assert.ok(['machine', 'air'].includes(kind), `${id}: kind ${kind}`);
+    assert.ok(s.crewless && s.sockets.seats.length === 0, `${id}: crewless`);
+    assert.ok(s.tris.total <= (R9_BUDGET[id] || 3000), `${id}: ${s.tris.total} triangles (budget ${R9_BUDGET[id] || 3000})`);
+    assert.equal(PACK.models[id].tile[2], 256, `${id}: a 256 tile`);
+    assert.ok(st.draws <= 10, `${id}: ${st.draws} draws`);
+    assert.ok(s.sockets.muzzles?.length >= 1, `${id}: where it fires from`);
+    assert.ok(existsSync(new URL(`../ref/${id}/paint.png`, import.meta.url)), `${id}: painted`);
+    assert.deepEqual(K.markNames(id), R9_MARKS[id] || [], `${id}: marks`);
+    if (R9_MARKS[id]) {
+      assert.ok(existsSync(new URL(`../ref/${id}/marks.png`, import.meta.url)), `${id}: marks painted`);
+      K.setMarks(m, R9_MARKS[id]); const all = K.modelStats(m);
+      assert.ok(all.tris <= (R9_BUDGET[id] || 3000) + 800 && all.draws <= 12, `${id}: ${all.tris} triangles / ${all.draws} draws with every mark`);
+    }
+    if (kind === 'air') assert.equal(s.wheels.length, 0, `${id}: no wheels`);
+  }
+  assert.ok(Math.abs(modelSpec('ray_tank').bounds.min[1] - CONTRACT.ray_tank.hover) < 0.03, 'the ray tank floats on its pads');
+  assert.equal(modelSpec('fieldgun').wheels.length, 2);
+});
+
+test('R9: turrets aim (the muzzle swings round, the hull stays), rotors and the radar dish spin, the dish rides on its turret', () => {
+  for (const id of ['tank_light', 'tank_medium', 'tank_flak', 'howitzer', 'ray_tank', 'walker', 'destroyer']) {
+    const m = K.buildModel(id), before = K.muzzlePoints(m)[0].clone();
+    const S = modelSpec(id).sockets.muzzles[0]; assert.ok(before.distanceTo({ x: S.at[0], y: S.at[1], z: S.at[2] }) < 1e-6, `${id}: muzzle at rest`);
+    const body = m.getObjectByName('body').matrixWorld.clone();
+    K.animateModel(m, { aim: Math.PI / 2 }); const after = K.muzzlePoints(m)[0];
+    assert.ok(after.distanceTo(before) > 1, `${id}: the gun swung round`); assert.ok(Math.abs(after.y - before.y) < 1e-6, `${id}: same height`);
+    assert.ok(after.x > before.x + 0.5, `${id}: aim +π/2 turns the gun to the left (+x)`);
+    m.updateMatrixWorld(true); assert.deepEqual(m.getObjectByName('body').matrixWorld.elements, body.elements, `${id}: the body stays`);
+  }
+  const f = K.buildModel('tank_flak'), dish = f.userData.movers.find(x => x.name === 'dish'), tur = f.userData.movers.find(x => x.name === 'turret');
+  assert.equal(dish.node.parent.parent, tur.node, 'the dish rides on the turret');
+  K.animateModel(f, { spin: 1 }); assert.equal(dish.node.rotation.y, 0.5);
+  const h = K.buildModel('helicopter'); K.animateModel(h, { spin: 0.25 });
+  assert.equal(h.getObjectByName('rotor').rotation.y, 1); assert.equal(h.getObjectByName('tail_rotor').rotation.x, 0.25 * 7);
+  const hh = K.buildModel('heli_heavy'); K.animateModel(hh, { spin: 0.1 });
+  assert.ok(hh.getObjectByName('rotor_f').rotation.y > 0 && hh.getObjectByName('rotor_b').rotation.y < 0, 'twin rotors turn opposite ways');
+});
+
+test('R9: legs walk — every foot reaches its IK target, planted feet stay on the ground and slide back with the stride, the body bobs', async () => {
+  const THREE = await import('three');
+  for (const id of ['walker', 'destroyer', 'sparker']) {
+    const m = K.buildModel(id), G = m.userData.gait, spec = modelSpec(id);
+    assert.ok(G && G.legs.length === (id === 'walker' ? 2 : 4) && Math.abs(spec.gait.cycle - G.stride / G.duty) < 1e-9, `${id}: gait`);
+    let bobs = new Set();
+    for (let k = 0; k < 24; k++) {
+      const phase = k / 24 * 2 * Math.PI;
+      K.animateModel(m, { walk: phase }); m.updateMatrixWorld(true); bobs.add(m.userData.holder.position.y.toFixed(3));
+      for (const L of G.legs) {
+        const tip = L.sh.node.localToWorld(new THREE.Vector3(L.A[0] - L.sh.at[0], L.A[1] - L.sh.at[1], L.A[2] - L.sh.at[2]));
+        let p = (phase / (2 * Math.PI) + L.phase) % 1;
+        assert.ok(Math.abs(tip.x - L.A[0]) < 1e-6, `${id} ${L.thigh}: the leg keeps its splay`);
+        assert.ok(tip.y >= L.A[1] - 0.01, `${id} ${L.thigh}: a foot never sinks (${tip.y.toFixed(3)})`);
+        if (p < G.duty) {
+          assert.ok(Math.abs(tip.y - L.A[1]) < 0.01, `${id} ${L.thigh} phase ${k}: a planted foot is on the ground (${tip.y.toFixed(3)})`);
+          assert.ok(Math.abs(tip.z - (L.A[2] + G.stride * (0.5 - p / G.duty))) < 0.01, `${id} ${L.thigh}: the planted foot slides back with the stride`);
+        }
+        if (L.ft) { const q = new THREE.Quaternion(); L.ft.node.getWorldQuaternion(q); if (p < G.duty) assert.ok(Math.abs(q.x) < 1e-6, `${id}: the planted foot stays flat`); }
+      }
+    }
+    assert.ok(bobs.size > 3, `${id}: the body bobs`);
+    K.standModel(m); assert.equal(m.userData.holder.position.y, 0);
+    for (const mv of m.userData.movers) if (mv.kind === 'leg') assert.equal(mv.node.rotation.x, 0);
+  }
 });

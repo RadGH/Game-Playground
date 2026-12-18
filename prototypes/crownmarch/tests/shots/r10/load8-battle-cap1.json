@@ -1,0 +1,241 @@
+{
+ "seats": 8,
+ "gameMins": 20,
+ "wallSecs": 168,
+ "stepMs": {
+  "mean": 7.01,
+  "p95": 20.06,
+  "p99": 51.779999999999994,
+  "max": 113.3,
+  "sim": 5.819,
+  "bots": 0.489
+ },
+ "busyStepMs": {
+  "mean": 10.190000000000001,
+  "p95": 36.11
+ },
+ "perPageKBs": {
+  "median": 2.15,
+  "p95": 6.36,
+  "max": 9.3
+ },
+ "pages": [
+  {
+   "seat": 0,
+   "medianKBs": 2.66,
+   "maxKBs": 9.3,
+   "maxAt": 860,
+   "rawMedianKBs": 5.2,
+   "rawMaxKBs": 12.73,
+   "meanKBs": 3.79
+  },
+  {
+   "seat": 1,
+   "medianKBs": 2.15,
+   "maxKBs": 6.45,
+   "maxAt": 880,
+   "rawMedianKBs": 4.2299999999999995,
+   "rawMaxKBs": 9.379999999999999,
+   "meanKBs": 2.5
+  },
+  {
+   "seat": 2,
+   "medianKBs": 1.9100000000000001,
+   "maxKBs": 2.5,
+   "maxAt": 830,
+   "rawMedianKBs": 3.63,
+   "rawMaxKBs": 4.91,
+   "meanKBs": 1.9300000000000002
+  },
+  {
+   "seat": 3,
+   "medianKBs": 1.98,
+   "maxKBs": 2.85,
+   "maxAt": 740,
+   "rawMedianKBs": 4.0600000000000005,
+   "rawMaxKBs": 5.7700000000000005,
+   "meanKBs": 2.04
+  },
+  {
+   "seat": 4,
+   "medianKBs": 2.54,
+   "maxKBs": 7,
+   "maxAt": 840,
+   "rawMedianKBs": 5.14,
+   "rawMaxKBs": 10.16,
+   "meanKBs": 3.3200000000000003
+  },
+  {
+   "seat": 5,
+   "medianKBs": 2.9,
+   "maxKBs": 8.51,
+   "maxAt": 880,
+   "rawMedianKBs": 5.86,
+   "rawMaxKBs": 12.87,
+   "meanKBs": 3.9
+  },
+  {
+   "seat": 6,
+   "medianKBs": 2.2600000000000002,
+   "maxKBs": 6.69,
+   "maxAt": 890,
+   "rawMedianKBs": 4.58,
+   "rawMaxKBs": 9.309999999999999,
+   "meanKBs": 2.84
+  },
+  {
+   "seat": 7,
+   "medianKBs": 1.7899999999999998,
+   "maxKBs": 5.9399999999999995,
+   "maxAt": 730,
+   "rawMedianKBs": 3.46,
+   "rawMaxKBs": 9.93,
+   "meanKBs": 1.94
+  }
+ ],
+ "world": {
+  "units": 851,
+  "alive": 805,
+  "foes": 301,
+  "buildings": 951,
+  "strength": 3,
+  "time": 1200
+ },
+ "battle": {
+  "from": 720,
+  "windows": [
+   [
+    730,
+    5.8
+   ],
+   [
+    740,
+    4.9
+   ],
+   [
+    750,
+    5.4
+   ],
+   [
+    760,
+    5.1
+   ],
+   [
+    770,
+    5.1
+   ],
+   [
+    780,
+    5.2
+   ],
+   [
+    790,
+    5
+   ],
+   [
+    800,
+    5.6
+   ],
+   [
+    810,
+    6.1
+   ],
+   [
+    820,
+    6.6
+   ],
+   [
+    830,
+    6.4
+   ],
+   [
+    840,
+    7.7
+   ],
+   [
+    850,
+    7.1
+   ],
+   [
+    860,
+    9.3
+   ]
+  ],
+  "page0": {
+   "medianKBs": 3.95,
+   "maxKBs": 9.3,
+   "rawMaxKBs": 12.73
+  },
+  "fightingNow": 7
+ },
+ "page0Raw": {
+  "units": "1.46 KB/s",
+  "ev:bp": "1.12 KB/s",
+  "ev:b": "0.94 KB/s",
+  "blips": "0.43 KB/s",
+  "ev:emp": "0.28 KB/s",
+  "ev:b+": "0.18 KB/s",
+  "shots": "0.1 KB/s",
+  "born": "0.02 KB/s",
+  "ev:tick": "0.02 KB/s",
+  "ev:died": "0.02 KB/s"
+ },
+ "slowSteps": {
+  "over60ms": 169,
+  "first": [
+   [
+    0.1,
+    95
+   ],
+   [
+    641.6,
+    63
+   ],
+   [
+    642.1,
+    60
+   ],
+   [
+    643.6,
+    65
+   ],
+   [
+    645.6,
+    73
+   ],
+   [
+    646.6,
+    91
+   ],
+   [
+    648.6,
+    60
+   ],
+   [
+    649.6,
+    61
+   ],
+   [
+    650.6,
+    60
+   ],
+   [
+    652.6,
+    61
+   ],
+   [
+    653.6,
+    68
+   ],
+   [
+    655.6,
+    63
+   ]
+  ]
+ },
+ "unitsKnownPerPage": 241,
+ "save": {
+  "chars": 1430682,
+  "ms": 45
+ }
+}

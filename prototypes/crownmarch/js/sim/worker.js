@@ -4,7 +4,8 @@
 //
 // Lessons rule 108: the message handler is set before anything is imported (an import that waits — a fetch at its top —
 // would otherwise swallow the page's first message); the sim's modules come in with await import() inside it.
-let S = null, M = null, STEP = 0.05, SNAPN = 8, running = false, paused = false, t0 = 0, done = 0, queue = [], loading = null, told = 0;
+let S = null, M = null, STEP = 0.05, SNAPN = 8, running = false, paused = false, t0 = 0, done = 0, queue = [], loading = null;
+let told = new Int32Array(0);          // R10: the unit id the page was told for each slot (a slot is reused once its body is long gone)
 let speed = 1, bots = [], botMod = null;
 const post = (m, tr) => self.postMessage(m, tr || []);
 
@@ -29,8 +30,14 @@ async function init(m) {
 }
 
 const rec = u => ({ id: u.id, kind: u.kind, seat: u.seat, index: S.units.indexOf(u) });
-/** Every unit the page has not been told about yet (in order: the page's lists are indexed like the sim's). */
-function unsent() { const out = S.units.slice(told).map((u, k) => ({ id: u.id, kind: u.kind, seat: u.seat, index: told + k })); told = S.units.length; return out; }
+/** Every unit the page has not been told about yet: a new slot, or a slot whose unit changed (R10: the dead give up their
+ *  slots; the page's lists are indexed like the sim's). */
+function unsent() {
+  const U = S.units, out = [];
+  if (told.length < U.length) { const t2 = new Int32Array(Math.max(U.length, told.length * 2, 256)); t2.set(told); told = t2; }
+  for (let i = 0; i < U.length; i++) { const u = U[i]; if (u.id !== 0 && told[i] !== u.id) { told[i] = u.id; out.push({ id: u.id, kind: u.kind, seat: u.seat, index: i }); } }
+  return out;
+}
 function handle(m) {
   switch (m.t) {
     case 'seat': post({ t: 'seat', ref: m.ref, seat: S.addSeat(m.seat || {}) }); break;
@@ -58,6 +65,10 @@ function handle(m) {
     case 'difficulty': if (S.foes) S.foes.setDifficulty(m.level); else S.setTuning({ difficulty: m.level }); post({ t: 'cmd', ref: m.ref, res: { ok: true } }); break;
     case 'pause': paused = !!m.on; t0 = performance.now(); done = 0; break;
     case 'stats': post({ t: 'stats', ref: m.ref, stats: S.stats() }); break;
+    // R10: solo "Play as: Hero": the seat's wagon and empire leave before the game starts
+    case 'heroOnly': post({ t: 'cmd', ref: m.ref, res: { ok: S.dropEmpire(m.seat ?? 0) } }); break;
+    // R10: the world's story
+    case 'timeline': post({ t: 'timeline', ref: m.ref, res: { list: S.timeline.list(m.since ?? -1), time: Math.round(S.time), day: S.day, seats: S.seats.map((s, i) => ({ seat: i, name: s.name })) } }); break;
     case 'probe': post({ t: 'probe', ref: m.ref, units: S.units.map(u => ({ id: u.id, kind: u.kind, seat: u.seat, x: u.x, z: u.z, r: u.r, state: u.state, slot: u.slot, settled: u.settled, dead: !!u.dead, job: u.job?.kind || null, mode: u.mode, target: u.target ?? null, returning: !!u.returning, order: u.order, hp: u.hp, reach: u.reach, civil: !!u.civil, dmg: u.dmg })) }); break;
     // a bot plays a seat (pictures, frame checks, the owner watching a town grow): instant = sites finish at once
     case 'bot': (async () => { botMod ||= await import('./bot.js'); bots.push(botMod.createEmpireBot(S, m.seat ?? 0, { instant: !!m.instant, collect: !!m.collect })); })(); break;
@@ -76,6 +87,8 @@ function test(m) {
     case 'spawn': { const ids = []; for (let k = 0; k < (m.n || 1); k++) { const id = S.spawn(m.kind, m.x + (k % 5) * 2, m.z + Math.floor(k / 5) * 2, m.seatOf ?? -3, { keep: m.keep, captain: m.captain, level: m.level }); ids.push(id); } return ids; }
     case 'kill': { const u = S.unit(m.id); if (u) S.combat.die(u, m.by != null ? S.unit(m.by) || { seat: 0 } : { seat: 0 }, 'killed'); return true; }
     case 'hurt': { const u = S.unit(m.id); if (u) { u.hp = Math.max(1, u.maxHp * (m.share ?? 0.5)); } return true; }
+    // R10 (pictures and checks): a building hurt to a share of its life (the Repair card)
+    case 'hurtB': { const b = S.works?.town.buildings.get(m.id); if (!b) return null; b.life = Math.max(1, b.maxLife * (m.share ?? 0.5)); b.dirtyLife = true; return { life: b.life, maxLife: b.maxLife }; }
     case 'boss': return S.foes ? { id: S.foes.keep.boss, ...(() => { const b = S.unit(S.foes.keep.boss); return b ? { x: b.x, z: b.z, hp: b.hp, maxHp: b.maxHp } : {}; })(), layout: S.foes.keep.layoutBoss, fight: S.foes.K.record(), spots: S.foes.keep.spots.map(s => ({ kind: s.kind, side: s.side, at: s.at, unit: s.unit })) } : null;
     // R8 (pictures and checks): the boss to a share of his life (a phase), his next call / Judgement now
     case 'bossAt': { const b = S.unit(S.foes.keep.boss); if (!b) return null; b.hp = b.maxHp * (m.share ?? 0.5); if (m.regen != null) b.regen = m.regen; if (m.now) { S.foes.K.fight.nextSummon = S.time + 3.2; S.foes.K.fight.summonWarned = false; S.foes.K.fight.nextJudge = S.time + 0.2; } return S.foes.K.record(); }
@@ -129,7 +142,7 @@ function loop() {
     if (done < due - 8) done = due;        // fell far behind (a tab in the background): skip, don't race
     if (n) {
       const ev = S.drain();
-      const born = told < S.units.length ? unsent() : null;
+      const born = unsent();
       const snap = S.snapshot();
       const buf = snap.slice(0, S.units.length * SNAPN);
       post({ t: 'snap', time: S.time, n: S.units.length, buf, ev, born, simMs: S.stats().simMs }, [buf.buffer]);

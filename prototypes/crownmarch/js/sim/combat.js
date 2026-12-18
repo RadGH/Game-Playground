@@ -52,7 +52,7 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
   for (const [k, v] of Object.entries(R.captains.rows)) rows[k] ||= { ...v, captain: true, side: 'keep', atk: 'dread', armourType: 'hero', range: R.captains.range, speed: R.captains.speed, cd: R.captains.cd, marker: 'disc' };
   const row = kind => rows[kind] || {};
   const missiles = [];
-  let hash = new Map(), hashAt = -1, thinkAcc = 0;
+  let hash = new Map(), hashF = new Map(), hashAt = -1, thinkAcc = 0;      // (R10: hashF = the foes' side only)
   const HC = 16;                                    // spatial buckets of 16 m
   const hk = (x, z) => (Math.floor(x / HC) + 512) * 4096 + (Math.floor(z / HC) + 512);
   let deadQ = [];
@@ -111,12 +111,25 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
 
   // ---------------------------------------------------------------- the spatial index (rebuilt once a step)
   function index() {
-    hash = new Map();
+    hash = new Map(); hashF = new Map(); hashP = new Map();
     for (const u of units) {
       if (u.dead || u.gone) continue;
       const k = hk(u.x, u.z); let b = hash.get(k); if (!b) hash.set(k, b = []); b.push(u);
+      const H = u.seat < 0 ? hashF : hashP; let s = H.get(k); if (!s) H.set(k, s = []); s.push(u);
     }
     hashAt = ctx.time();
+  }
+  let hashP = new Map();
+  /** R10: units of the other side within r (a players' soldier looks only among the foes, a foe only among the players —
+   *  idle soldiers in eight towns looked through their own town-mates every think). */
+  function nearFoesOf(seat, x, z, r, f) {
+    const H = seat < 0 ? hashP : hashF;
+    const i0 = Math.floor((x - r) / HC), i1 = Math.floor((x + r) / HC), j0 = Math.floor((z - r) / HC), j1 = Math.floor((z + r) / HC);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
+      const b = H.get((i + 512) * 4096 + (j + 512)); if (!b) continue;
+      for (const u of b) if ((u.x - x) ** 2 + (u.z - z) ** 2 <= r * r && f(u)) return true;
+    }
+    return false;
   }
   /** Units within r of (x, z) (a callback; stop early by returning true). */
   function near(x, z, r, f) {
@@ -166,8 +179,8 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
   /** The nearest enemy this unit may take (units first; foes also take players' buildings). */
   function acquire(u, reach) {
     let best = null, bd = Infinity;
-    near(u.x, u.z, reach + 2, o => {
-      if (!hostile(u.seat, o.seat) || untouchable(o)) return false;
+    nearFoesOf(u.seat, u.x, u.z, reach + 2, o => {
+      if (untouchable(o)) return false;
       if ((o.flying && (!reachesAir(u) || u.bomb)) || !seen(o) || (u.airOnly && !o.flying) || o.guided && !reachesAir(u)) return false;
       const d = (o.x - u.x) ** 2 + (o.z - u.z) ** 2;
       if (d < bd && (u.fixed || u.flying || d < 36 || grid.line(u.x, u.z, o.x, o.z) || u.range > 6)) { bd = d; best = o; }
@@ -175,15 +188,29 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
     });
     if (best) return best.id;
     if (u.seat < 0 && ctx.works && !u.airOnly) {
+      // (R10: only the buildings in the 32 m squares within reach — every foe looked at every building of every town)
       let bb = null; bd = reach * reach;
-      for (const b of ctx.works.town.buildings.values()) {
-        if (buildingUntouchable(b)) continue;
-        const d = (b.x - u.x) ** 2 + (b.z - u.z) ** 2;
-        if (d < bd) { bd = d; bb = b; }
+      const H = bHash(), i0 = Math.floor((u.x - reach) / BH), i1 = Math.floor((u.x + reach) / BH), j0 = Math.floor((u.z - reach) / BH), j1 = Math.floor((u.z + reach) / BH);
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const list = H.get(i * 4096 + j); if (!list) continue;
+        for (const b of list) {
+          if (buildingUntouchable(b)) continue;
+          const d = (b.x - u.x) ** 2 + (b.z - u.z) ** 2;
+          if (d < bd) { bd = d; bb = b; }
+        }
       }
       if (bb) return 'b' + bb.id;
     }
     return null;
+  }
+  /** R10: the players' buildings by 32 m square, made again whenever a building is raised or removed (the town's count and
+   *  its next id tell: a building never moves). */
+  const BH = 32; let bh = new Map(), bhSig = '';
+  function bHash() {
+    const T = ctx.works.town, sig = T.buildings.size + ':' + T.nextId(); if (sig === bhSig) return bh;
+    bhSig = sig; bh = new Map();
+    for (const b of ctx.works.town.buildings.values()) { if (b.removed) continue; const k = Math.floor(b.x / BH) * 4096 + Math.floor(b.z / BH); let l = bh.get(k); if (!l) bh.set(k, l = []); l.push(b); }
+    return bh;
   }
   /** Start a fight with a target (unit id or 'b' + building id). anchor = where the unit gives up chasing from. */
   function engage(u, target) {

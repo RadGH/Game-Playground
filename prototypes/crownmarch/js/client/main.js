@@ -41,6 +41,8 @@ import { createMinimap } from './minimap.js';
 import { KEYS } from './keys.js';
 import { createTogether } from './together.js';
 import { createKeepUI } from './keep-ui.js';
+import { createSessionUI } from './session-ui.js';
+import { MEND } from '../sim/works.js';
 import { rememberedGames } from './net.js';
 
 stopPageZoom(); installTooltips();
@@ -220,6 +222,8 @@ app.orderAt = async (px, py) => {
   if (workers.length) {
     const b = town.atXZ(g[0], g[1]);
     if (b && app.canCommand(b.seat) && b.site) { const r = await units.cmd(b.seat, { t: 'work', ids: workers, id: b.id }); if (r?.ok) { units.showOrder({ goal: [b.x, b.z], slots: [] }, '#ffd35a'); return; } }
+    // R10: workers sent to a hurt building repair it
+    if (b && app.canCommand(b.seat) && !b.site && b.kind !== 'road' && b.life < b.maxLife - 0.5) { const r = await units.cmd(b.seat, { t: 'mend', ids: workers, id: b.id }); if (r?.ok) { units.showOrder({ goal: [b.x, b.z], slots: [] }, '#ffd35a'); toast(`${fmt(r.n)} ${r.n === 1 ? 'worker repairs' : 'workers repair'} the ${data.kinds[b.kind]?.name || 'building'}.`, 'good', 2500, 'mend'); if (workers.length === ids.length) return; } else if (r) toast(r.reason, 'bad'); }
     const tree = treeAt(g[0], g[1]);
     if (tree >= 0) { const r = await units.cmd(units.byId.get(workers[0])?.seat ?? app.seat, { t: 'chop', ids: workers, tree }); if (r?.ok) { units.showOrder({ goal: [M.trees[tree].x, M.trees[tree].z], slots: [] }, '#c8e07a'); if (workers.length === ids.length) return; } }
   }
@@ -319,6 +323,9 @@ app.armyUI = armyUI;
 // R8: the Black Keep's screens (the difficulty window, the Iron Regent's bar, the fight's moments, who did what)
 const keepUI = createKeepUI({ app, units, rules, windows, toast, banner: (...a) => armyUI.banner(...a) });
 app.keepUI = keepUI;
+// R10: the world's story, "While you were away", the session pace in words
+const session = createSessionUI(app, { windows, toast, units, ages, rules, questData });
+app.session = session;
 /** R8: your difficulty vote (solo: the game's difficulty; online: your vote while it is open). */
 app.vote = level => (app.online ? together.net?.ask({ t: 'vote', ...(level == null ? {} : { level }) }) : units.vote(app.seat, level));
 // R6: the hero's screens (chooser, card, window, shops, camp)
@@ -364,7 +371,7 @@ function title() {
           <button type="button" class="cm-btn" data-act="credits">Credits</button>
         </div>
       </nav>
-      <p class="cm-title-foot">Found a town behind walls and towers, train an army through six ages, raise your Warrior on the creeps of the March, hold off the Regent's war bands, and take the Black Keep.</p>
+      <p class="cm-title-foot">Found a town behind walls and towers, train an army through twenty ages, raise a hero on the creeps of the March, hold off the Regent's war bands, and take the Black Keep.</p>
     </div></section>`;
   const slot = screens.querySelector('.cm-news-slot');
   slot.append(news.button({ label: "What's new", className: 'cm-btn' }));
@@ -392,7 +399,7 @@ async function play() {
   hudEl.hidden = false;
   cam.x = M.places.crossing.at[0]; cam.z = M.places.crossing.at[1]; cam.dist = startDist(); cam.yaw = -0.55;
   // your settlers' wagon, chosen, the camera over it (until it is unpacked)
-  const wagon = units.list.find(r => r && r.draw === 'wagon' && r.seat === app.seat && !r.gone);
+  const wagon = app.role === 'hero' ? null : units.list.find(r => r && r.draw === 'wagon' && r.seat === app.seat && !r.gone);     // (a hero alone has none: the page has not heard yet that it left)
   // (R3 review: the start is close on your wagon and your Warrior, the first things to do; the play zoom is a wheel away)
   const heroR = units.byId.get(app.heroId);
   if (wagon) { if (wagon.x || wagon.z) { cam.x = heroR ? (wagon.x + heroR.x) / 2 : wagon.x; cam.z = heroR ? (wagon.z + heroR.z) / 2 : wagon.z; } app.select(new Set([wagon.id])); }
@@ -402,7 +409,8 @@ async function play() {
   units.prewarm(['clubman'], 0); units.prewarm(['goblin_pup', 'goblin_thrower', 'goblin_boss', 'bog_sprite'], -3); units.prewarm(['rebel_captain', 'grave_lord'], -2); units.prewarm(['rebel_serf'], -1);
   // (R3 review: the hint sat over his first fight) not shown once he is already on his way somewhere
   const heroFrom = heroR ? [heroR.x, heroR.z] : null, heroIdle = () => { const h = units.byId.get(app.heroId); return !h || !heroFrom || Math.hypot(h.x - heroFrom[0], h.z - heroFrom[1]) < 4; };
-  if (!app.seenHeroHint) { app.seenHeroHint = true; setTimeout(() => heroIdle() && toast('Your Warrior (the gold ring) levels up on the creeps that come out of the lairs near him. Raids from the Black Keep begin when the grace period ends.', 'info', 8000), 7600); }
+  if (heroR && app.role === 'hero') { cam.x = heroR.x; cam.z = heroR.z; app.select(new Set([heroR.id])); }
+  if (!app.seenHeroHint && heroR) { app.seenHeroHint = true; setTimeout(() => heroIdle() && toast('Your hero (the gold ring) levels up on the creeps that come out of the lairs near him. Raids from the Black Keep begin when the grace period ends.', 'info', 8000), 7600); }
   if (!app.seenHint) { app.seenHint = true; setTimeout(() => toast(wagon ? (app.device === 'touch' ? 'Your wagon is chosen: tap open ground to drive it there, then Unpack.' : app.device === 'pad' ? 'Your wagon is chosen: A on open ground drives it there, then Unpack.' : 'Your wagon is chosen: right-click open ground to drive it there, then Unpack (U).') : 'Choose people with a tap or a box, then send them.', 'info', 6500), 600); }
 }
 
@@ -563,6 +571,8 @@ const hud = (() => {
       if (mine) acts.push(btn('pulldown', b.progress > 0 ? 'Pull down' : 'Take it back', { small: b.progress > 0 ? '' : cost(b.kind) }));
     } else {
       lines.push(`<div class="cm-card-life"><span>Life ${hp(b.life)} / ${hp(b.maxLife)}</span>${bar(b.life, b.maxLife, 'cm-bar-life')}</div>`);
+      // R10: repair — workers mend it (1.5× its build time from nothing; 35 % of its price for all of its life)
+      if (mine && b.kind !== 'road' && b.life < b.maxLife - 0.5) { const share = (1 - b.life / b.maxLife) * MEND.cost, g = Math.ceil((k.gold || 0) * share), w = Math.ceil((k.wood || 0) * share); lines.push(`<p class="cm-card-line">Hurt: choose workers and send them to it to repair it${g || w ? ` (${[g && `${fmt(g)} gold`, w && `${fmt(w)} wood`].filter(Boolean).join(' and ')} to mend it all)` : ''}.</p>`); }
       if (b.house) {
         const T0 = TIERS[b.house.tier], nx = TIERS[b.house.tier + 1];
         head = T0.name;
@@ -789,6 +799,7 @@ function menu() {
     body.innerHTML = `<div class="cm-menu-list">
       ${inPlay ? '<button type="button" class="cm-btn cm-primary" data-m="resume">Back to the March</button>' : ''}
       ${inPlay && app.online ? '<button type="button" class="cm-btn" data-m="players">Players, invite and help</button>' : ''}
+      ${inPlay ? '<button type="button" class="cm-btn" data-m="story">This world&rsquo;s story</button>' : ''}
       <button type="button" class="cm-btn" data-m="news">What's new</button>
       <button type="button" class="cm-btn" data-m="settings">Settings</button>
       <button type="button" class="cm-btn" data-m="controls">Controls</button>
@@ -846,6 +857,7 @@ document.addEventListener('click', e => {
   else if (k === 'clearbakes') { units.store.clear().then(ok => toast(ok ? 'Cleared: soldiers are drawn afresh on the next load.' : 'Nothing kept on this device.', 'info')); }
   else if (k === 'leave') { windows.closeAll(); app.select(new Set()); if (app.online) together.leave(); else title(); }
   else if (k === 'players') { windows.closeAll(); together.open(); }
+  else if (k === 'story') { windows.closeAll(); session.openTimeline(); }
 });
 
 // ---------------------------------------------------------------- R3: the end of the game (win: the Iron Regent falls; lose: everyone has fallen)
@@ -861,8 +873,10 @@ app.endScreen = (kind, summary = null) => {
   hudEl.hidden = true;
   screens.innerHTML = armyUI.endScreen(kind, stats, summary);
   screens.querySelector('.cm-end-news')?.append(news.button({ label: "What's new", className: 'cm-btn' }));
+  session.storyInto(screens.querySelector('.cm-end-story'));
   screens.onclick = ev => {
     const a = ev.target.closest('[data-end]'); if (!a) return;
+    if (a.dataset.end === 'story') { session.openTimeline(); return; }
     if (a.dataset.end === 'stay') { screens.innerHTML = ''; screens.onclick = null; setMode('play'); hudEl.hidden = false; hud.card(); }
     else { screens.onclick = null; location.href = location.pathname; }
   };

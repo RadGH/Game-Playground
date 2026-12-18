@@ -5,7 +5,7 @@
 //   const HP = createHappen(ctx, QD, rules)     HP.step(dt)   HP.record()   HP.spots()   HP.plague() → 0 | 1 plague | 2 baby boom
 //   HP.placeObelisk(lair) / HP.placeCamp(lair)      the lairs' jobs (foes.js stepLairs, the window rule)
 //   eventOf(QD, roll) → 'obelisk' | 'rats' | 'plague' | 'camp' | 'boom' | null       ratsLoss(food, roll)
-import { creepLevel, pickCreep } from './foes.js';
+import { creepLevel, pickCreep, paceOf } from './foes.js';
 import { SIDE } from './combat.js';
 
 /** What a 1–100 roll means (before its conditions). */
@@ -242,11 +242,11 @@ export function createHappen(ctx, QD, rules) {
 
   function step(dt) {
     const t = now();
-    if (t >= rollAt) { rollAt = t + E.every; roll(); }
+    if (t >= rollAt) { rollAt = t + E.every / paceOf(ctx.tn); roll(); }
     stepPlague(t);
     stepObelisk(t);
     for (const c of camps) c.mana = Math.min(RC.mana, c.mana + dt * 1);
-    if (t >= growAt) { growAt = t + RC.grow; grow(); }
+    if (t >= growAt) { growAt = t + RC.grow / paceOf(ctx.tn); grow(); }
     if (t >= attackAt) { attackAt = t + RC.attack; sendBands(t); }
     stepBuilders(t, dt);
     sendDeserters(t);

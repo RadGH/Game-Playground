@@ -230,7 +230,7 @@ export function createKeep(ctx, rules, KD) {
         quests: ctx.quests?.doneBy?.(s) ?? 0,
       };
     });
-    return { why, time: Math.round(ctx.time()), strength: ctx.foes?.strength || 1, difficulty: ctx.combat.diff().name, garrison: keep.spots.filter(s => s.unit && !byId.get(s.unit)?.dead).length, seats };
+    return { why, time: Math.round(ctx.time()), strength: ctx.foes?.strength || 1, difficulty: ctx.combat.diff().name, garrison: keep.spots.filter(s => s.unit && byId.get(s.unit) && !byId.get(s.unit).dead).length, seats };
   }
 
   function step() {
@@ -266,7 +266,7 @@ export function createKeep(ctx, rules, KD) {
     record: () => {
       const b = boss();
       return { boss: keep.boss, fight: fight.on, phase: fight.phase, nextSummon: fight.on ? Math.max(0, Math.round(fight.nextSummon - ctx.time())) : null, called: fight.called.length,
-        hp: b ? Math.round(b.hp) : 0, maxHp: b ? Math.round(b.maxHp) : 0, garrison: keep.spots.filter(s => s.unit && !byId.get(s.unit)?.dead).length, garrisonAll: keep.spots.length };
+        hp: b ? Math.round(b.hp) : 0, maxHp: b ? Math.round(b.maxHp) : 0, garrison: keep.spots.filter(s => s.unit && byId.get(s.unit) && !byId.get(s.unit).dead).length, garrisonAll: keep.spots.length };
     },
   };
 }

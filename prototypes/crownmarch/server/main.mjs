@@ -48,8 +48,8 @@ function originOk(origin, reqHost) {
 }
 const same = (a, b) => { const x = createHash('sha256').update(String(a)).digest(), y = createHash('sha256').update(String(b)).digest(); return timingSafeEqual(x, y); };
 
-export async function startServer({ port = PORTS.dev, httpsPort = null, host = '0.0.0.0', build = 'dev', certs = join(PLAY, 'tools/certs'), saves = null, speed = 1, quiet = false, redeem = undefined } = {}) {
-  const log = quiet ? () => {} : (what, d) => console.log(new Date().toISOString(), what, JSON.stringify(d));
+export async function startServer({ port = PORTS.dev, httpsPort = null, host = '0.0.0.0', build = 'dev', certs = join(PLAY, 'tools/certs'), saves = null, speed = 1, quiet = false, redeem = undefined, log: logTo = null, tools = false } = {}) {
+  const log = logTo || (quiet ? () => {} : (what, d) => console.log(new Date().toISOString(), what, JSON.stringify(d)));
   const savesDir = resolve(saves || join(GAME, 'server', 'saves', build.startsWith('stable') ? 'stable' : build === 'test' ? 'test' : 'dev'));
   const t0 = Date.now();
   await loadMarchKits();
@@ -60,13 +60,13 @@ export async function startServer({ port = PORTS.dev, httpsPort = null, host = '
   const now = speed === 1 ? () => Date.now() : () => t0 + (Date.now() - t0) * speed;
   let redeemFn = redeem;
   if (redeemFn === undefined) redeemFn = createRedeemer({ game: 'crownmarch', log });
-  const hub = createHub({ M0, data, store, now, log, build, randomToken: () => randomBytes(18).toString('base64url'), redeem: redeemFn, seed: Date.now() & 0x7fffffff });
+  const hub = createHub({ M0, data, store, now, log, build, randomToken: () => randomBytes(18).toString('base64url'), redeem: redeemFn, seed: Date.now() & 0x7fffffff, tools: tools && !build.startsWith('stable') });
   const started = Date.now(), cpu0 = process.cpuUsage();
   const secret = process.env.RGS_ADMIN_SECRET || '';
 
   const statusBody = () => {
     const up = (Date.now() - started) / 1000, c = process.cpuUsage(cpu0);
-    return { server: 'crownmarch', build, uptime: Math.round(up), cpuPct: Math.round((c.user + c.system) / 1e4 / Math.max(1, up) * 10) / 10, rssMB: Math.round(process.memoryUsage().rss / 1048576), stepHz: STEP_HZ, ...hub.status() };
+    return { server: 'crownmarch', build, uptime: Math.round(up), cpuPct: Math.round((c.user + c.system) / 1e4 / Math.max(1, up) * 10) / 10, rssMB: Math.round(process.memoryUsage().rss / 1048576), heapMB: Math.round(process.memoryUsage().heapUsed / 1048576), stepHz: STEP_HZ, ...hub.status() };
   };
   function onRequest(req, res) {
     const path = req.url.split('?')[0];

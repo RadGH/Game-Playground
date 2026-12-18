@@ -198,7 +198,7 @@ test('the host\'s tools: pause, save now, bots, kick (no way back), end', async 
   for (const c of [H, Q, P2, Z]) c.close();
 });
 
-test('a player away gets the caretaker (care: bot) and is welcomed back; the world pauses when everybody has left', async () => {
+test('a player away gets the caretaker (care: bot) and the "While you were away" card back; the world pauses when everybody has left', async () => {
   const A = client(srv.port); await A.hello();
   A.send({ t: 'create', name: 'Care', pname: 'Ann', care: 'bot' });
   const room = await until(() => A.last.room, 8000, 'room');
@@ -213,7 +213,10 @@ test('a player away gets the caretaker (care: bot) and is welcomed back; the wor
   const B2 = client(srv.port, { token: tokenB }); await B2.hello(); B2.send({ t: 'join', code: room.code });
   await until(() => B2.last.room, 6000, 'Bo back');
   assert.ok(!R.bots.has(1), 'the caretaker steps aside');
-  await until(() => B2.evs.some(e => e.t === 'say' && /looked after/.test(e.text)), 3000, 'welcome back');
+  // R10: the "While you were away" card (what the helper did, the town then and now) instead of a line
+  const card = await until(() => B2.last.away, 3000, 'while you were away');
+  assert.equal(card.care, true); assert.ok(card.helper && card.then && card.now, 'the helper work and the town then and now');
+  assert.ok(R.S.timeline.list().some(e => e.k === 'away' && e.s === 1) && R.S.timeline.list().some(e => e.k === 'back' && e.s === 1), 'away and back on the timeline');
   // everybody leaves: the world waits
   A.close(); B2.close();
   await until(() => R.size === 0, 3000, 'empty');

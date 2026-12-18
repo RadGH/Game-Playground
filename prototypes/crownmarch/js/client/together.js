@@ -14,18 +14,24 @@ import { account } from '../../../../shared/rgs-account.js';
 import { createNet, rememberGame, rememberedGames } from './net.js';
 import { createNetLink } from './net-link.js';
 import { cleanCode, ROLES, SEAT_TEAMS, ALLY_MARKS, MINE_MARK } from '../net/protocol.js';
+import { PACE_TEXT } from './session-ui.js';
 
 const PREF_KEY = 'crownmarch.together';
 const prefs = (() => { try { return { name: '', role: 'both', ...JSON.parse(localStorage.getItem(PREF_KEY) || '{}') }; } catch { return { name: '', role: 'both' }; } })();
 const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch { /* private window */ } };
 export const ROLE_TEXT = {
-  both: ['Empire and hero', 'Your own town and your own Warrior, as in solo play.'],
-  empire: ['Empire', 'A town, its people and its army. Hire a friend\'s hero with part of your gold.'],
-  hero: ['Hero', 'A Warrior who levels up on the March. Empires can hire you; you get trade points to give or keep.'],
+  both: ['Empire and hero', 'Your own town and your own hero (one of seven classes), side by side.'],
+  empire: ['Empire', 'A town, its people and its army, no hero. Hire a friend\'s hero with part of your gold.'],
+  hero: ['Hero', 'A hero alone, no town (one of seven classes), who levels up on the March. Empires can hire you; you get trade points to give or keep.'],
 };
 const ago = t => { const s = Math.max(0, (Date.now() - t) / 1000); return s < 90 ? 'just now' : s < 5400 ? `${fmt(Math.round(s / 60))} minutes ago` : s < 129600 ? `${fmt(Math.round(s / 3600))} hours ago` : `${fmt(Math.round(s / 86400))} days ago`; };
 const played = s => (s < 3600 ? `${fmt(Math.max(1, Math.round(s / 60)))} min played` : `${fmt(Math.round(s / 360) / 10)} h played`);
 const inviteLink = code => `${location.origin}${location.pathname}?join=${code}`;
+/** R10: what the helper does (server: js/sim/bot.js careThink) and what "waits" means, in a line. */
+const CARE_LINE = {
+  bot: 'After a minute away a helper keeps the town going: fed and content, repaired, lost buildings laid again, defended, and workers and soldiers trained back to the number you left. It starts no age or research and keeps half your store.',
+  idle: 'Their town stands still until they come back: nobody works it (the war bands still come).',
+};
 
 export function createTogether(app, { screens, windows, toast, ask, title, startOnline, rules }) {
   let acctEl = null, net = null, link = null, room = null, status = '', busy = false, games = null, mine = null, qrFor = null, qrHtml = '', lastRoomCode = null;
@@ -75,6 +81,8 @@ export function createTogether(app, { screens, windows, toast, ask, title, start
     net.on('saved', () => toast('The game is saved.', 'good', 2500));
     net.on('kicked', () => { room = null; ended('The host sent you out of this game', 'You can play another game, or alone.'); });
     net.on('ended', m => { room = null; if (m.why === 'crash') return; ended('The host ended this game', 'Thanks for playing together. The world is closed now.'); });
+    // R10: back after a minute or more away: what happened meanwhile (after the world has come in)
+    net.on('away', m => setTimeout(() => { if (app.mode === 'play') app.session?.away(m); }, 900));
     net.on('restart', () => { toast('The server is restarting: you will be back in a moment, where you were.', 'info', 6000); });
     net.on('rtt', () => pill());
     net.on('close', () => pill());
@@ -95,7 +103,7 @@ export function createTogether(app, { screens, windows, toast, ask, title, start
     const roleBtns = ROLES.map(r => `<button type="button" class="cm-btn cm-small${prefs.role === r ? ' cm-on' : ''}" data-tg="role" data-v="${r}" aria-pressed="${prefs.role === r}">${esc(ROLE_TEXT[r][0])}</button>`).join('');
     const cardOf = (g, act, label) => `<li class="cm-tg-game"><div class="cm-tg-gtop"><b>${esc(g.name)}</b><span class="cm-tg-code">${esc(g.code)}</span></div>
       <p class="cm-dim">${g.you ? `You: ${esc(g.you.name)} · ${esc(ROLE_TEXT[g.you.role]?.[0] || '')} · ` : ''}${fmt(g.players)} here now · ${fmt(g.seats)} ${g.seats === 1 ? 'seat' : 'seats'}${g.bots ? ` (${fmt(g.bots)} ${g.bots === 1 ? 'bot' : 'bots'})` : ''}</p>
-      <p class="cm-dim">${g.age ? `Age ${fmt(g.age)} · ` : ''}${played(g.time || 0)} · last played ${esc(ago(g.lastActive))}${g.won ? ' · the Iron Regent has fallen' : ''}</p>
+      <p class="cm-dim">Day ${fmt(g.day || 1)} · ${g.age ? `age ${fmt(g.age)} · ` : ''}${played(g.time || 0)} · last played ${esc(ago(g.lastActive))}${g.pace && g.pace !== 'map' ? ` · ${esc(PACE_TEXT[g.pace]?.[0].toLowerCase() || '')}` : ''}${g.won ? ' · the Iron Regent has fallen' : ''}${!g.players ? ' · waiting for its players (its clock is stopped)' : ''}</p>
       ${g.names?.length ? `<p class="cm-dim">${esc(g.names.join(', '))}</p>` : ''}
       <button type="button" class="cm-btn${act === 'resume' ? ' cm-primary' : ''}" data-tg="${act}" data-code="${esc(g.code)}"${ok ? '' : ' disabled'}>${esc(label)}</button></li>`;
     screens.innerHTML = `<section class="cm-screen cm-lobby" aria-label="Play together">
@@ -130,7 +138,7 @@ export function createTogether(app, { screens, windows, toast, ask, title, start
     if (!screens.querySelector('.cm-lobby :focus')) screens.querySelector('[data-tg=resume]:not([disabled]), [data-tg=new]:not([disabled]), [data-tg=back]')?.focus({ preventScroll: true });
   }
   function newGameWin() {
-    const o = { name: prefs.gameName || (prefs.name ? `${prefs.name}’s March` : 'My March'), public: true, bots: 0, botRole: 'both', care: 'bot', difficulty: 2 };
+    const o = { name: prefs.gameName || (prefs.name ? `${prefs.name}’s March` : 'My March'), public: true, bots: 0, botRole: 'both', care: 'bot', pace: 'map', difficulty: 2 };
     windows.open({ id: 'newgame', title: 'New game', size: 'narrow', cls: 'cm-tgwin', render(body) {
       const seg = (k, opts) => `<div class="cm-seg">${opts.map(([v, t]) => `<button type="button" class="cm-btn cm-small${o[k] === v ? ' cm-on' : ''}" data-ng="${k}" data-v="${v}" aria-pressed="${o[k] === v}">${esc(t)}</button>`).join('')}</div>`;
       body.innerHTML = `<div class="cm-set">
@@ -139,7 +147,8 @@ export function createTogether(app, { screens, windows, toast, ask, title, start
         <div class="cm-field"><span>Bot players</span><div class="cm-step"><button type="button" class="cm-btn" data-ng="bots" data-v="-1" aria-label="Fewer bots">−</button><output>${fmt(o.bots)}</output><button type="button" class="cm-btn" data-ng="bots" data-v="1" aria-label="More bots">+</button></div>
           <small class="cm-dim">${o.bots ? 'Bots build their own towns and fight beside you. A friend who joins later may take a bot\'s seat.' : 'No bots: only people play. The host can add bots later.'}</small>
           ${o.bots ? seg('botRole', ROLES.map(r => [r, ROLE_TEXT[r][0]])) : ''}</div>
-        <div class="cm-field"><span>When a player leaves</span>${seg('care', [['bot', 'A helper looks after the town'], ['idle', 'The town waits']])}<small class="cm-dim">${o.care === 'bot' ? 'After a minute away a helper keeps the town fed and content, sends workers to chop and soldiers to defend — it builds and spends nothing.' : 'Their town and people stand still until they come back (the waves still come).'}</small></div>
+        <div class="cm-field"><span>When a player leaves</span>${seg('care', [['bot', 'A helper keeps it going'], ['idle', 'The town waits']])}<small class="cm-dim">${o.care === 'bot' ? CARE_LINE.bot : CARE_LINE.idle}</small></div>
+        <div class="cm-field"><span>Pace</span>${app.session.paceChoice(o.pace, 'ng')}${app.session.paceTable(o.pace, 1 + o.bots, o.difficulty)}</div>
         <div class="cm-field"><span>Difficulty (your vote)</span>${(() => { const L = app.keepUI?.levelText(o.difficulty); return `<button type="button" class="cm-btn cm-dk-pick" data-ng="diff"><b>${esc(L?.name || DIFF[o.difficulty])}</b><small>${esc(L?.line || '')}</small><i>Change</i></button>`; })()}<small class="cm-dim">Friends who join in the game's first minute vote too: the average, rounded down.</small></div>
         <button type="button" class="cm-btn cm-primary cm-big" data-ng="go"><b>Start the game</b><small>As ${esc(ROLE_TEXT[prefs.role][0].toLowerCase())}</small></button>
       </div>`;
@@ -148,7 +157,7 @@ export function createTogether(app, { screens, windows, toast, ask, title, start
       body.onclick = e => {
         const b = e.target.closest('[data-ng]'); if (!b) return;
         const k = b.dataset.ng, v = b.dataset.v;
-        if (k === 'go') { prefs.gameName = o.name; savePrefs(); windows.closeAll(); start({ t: 'create', name: o.name, public: o.public, bots: o.bots, botRole: o.botRole, care: o.care, difficulty: o.difficulty }); return; }
+        if (k === 'go') { prefs.gameName = o.name; savePrefs(); windows.closeAll(); start({ t: 'create', name: o.name, public: o.public, bots: o.bots, botRole: o.botRole, care: o.care, pace: o.pace, difficulty: o.difficulty }); return; }
         if (k === 'diff') { const ng = windows.find('newgame'); if (ng) ng.el.style.visibility = 'hidden'; app.keepUI?.difficulty({ current: o.difficulty, mode: 'host' }).then(lv => { if (ng) ng.el.style.visibility = ''; if (lv != null) o.difficulty = lv; windows.find('newgame')?.render(); setTimeout(() => document.querySelector('[data-ng=diff]')?.focus({ preventScroll: true }), 30); }); return; }
         if (k === 'bots') o.bots = Math.max(0, Math.min(15, o.bots + +v));
         else o[k] = v === 'true' ? true : v === 'false' ? false : v;
@@ -304,7 +313,8 @@ export function createTogether(app, { screens, windows, toast, ask, title, start
         <div class="cm-seg"><button type="button" class="cm-btn${room.paused ? ' cm-on' : ''}" data-tp="pause">${room.paused ? 'Carry on' : 'Pause for everyone'}</button><button type="button" class="cm-btn" data-tp="save">Save now</button></div>
         <p class="cm-dim">It also saves itself every 30 s, and when the last player leaves.</p>
         <div class="cm-field"><span>Who can join</span>${seg('public', [[true, 'Anyone'], [false, 'Only with the code']], room.public)}</div>
-        <div class="cm-field"><span>When a player leaves</span>${seg('care', [['bot', 'A helper looks after the town'], ['idle', 'The town waits']], room.care)}</div>
+        <div class="cm-field"><span>When a player leaves</span>${seg('care', [['bot', 'A helper keeps it going'], ['idle', 'The town waits']], room.care)}<small class="cm-dim">${room.care === 'bot' ? CARE_LINE.bot : CARE_LINE.idle}</small></div>
+        <div class="cm-field"><span>Pace</span>${seg('pace', Object.entries(PACE_TEXT).map(([k, t]) => [k, t[0]]), room.pace || 'map')}${app.session.paceTable(room.pace || 'map', room.seats.filter(s => !s.kicked).length, room.difficulty)}</div>
         <div class="cm-field"><span>Difficulty</span><select data-tg-f="diff">${DIFF.map((d, i) => `<option value="${i}"${room.difficulty === i ? ' selected' : ''}>${esc(d)}</option>`).join('')}</select></div></section>
       <section class="cm-tg-sec"><h3>Bot players</h3><div class="cm-seg">${ROLES.map(r => `<button type="button" class="cm-btn cm-small" data-tp="addbot" data-v="${r}">Add a bot: ${esc(ROLE_TEXT[r][0].toLowerCase())}</button>`).join('')}</div>
         <p class="cm-dim">A bot builds its own town and fights. Removing one leaves its seat empty for a friend to take.</p></section>

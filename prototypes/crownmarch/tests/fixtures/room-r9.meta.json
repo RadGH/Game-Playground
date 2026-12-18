@@ -1,0 +1,36 @@
+{
+ "code": "WEEK",
+ "name": "Week-old world",
+ "public": false,
+ "created": 1797595200000,
+ "lastActive": 1797595560000,
+ "time": 360,
+ "ended": false,
+ "age": 4,
+ "strength": 1,
+ "won": false,
+ "players": 0,
+ "seats": 2,
+ "bots": 1,
+ "hostName": "Ann",
+ "owners": [
+  {
+   "seat": 0,
+   "token": "fixture-token-r10-week-old",
+   "acct": null,
+   "name": "Ann",
+   "role": "both",
+   "bot": false,
+   "kicked": false
+  },
+  {
+   "seat": 1,
+   "token": null,
+   "acct": null,
+   "name": "Bot 1",
+   "role": "both",
+   "bot": true,
+   "kicked": false
+  }
+ ]
+}

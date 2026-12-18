@@ -28,6 +28,7 @@ import { createCoop } from './coop.js';
 import { createQuests, placeName } from './quests.js';
 import { createHappen } from './happen.js';
 import { createWonders } from './wonders.js';
+import { createTimeline, dayClock } from './timeline.js';
 import { enc, dec, into, SAVE_FORMAT, upgrade } from './save.js';
 export { REBELS } from './works.js';
 export { SIDE } from './combat.js';
@@ -100,7 +101,7 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
   const flows = createFlows(grid, { now: () => time });
   const T = tuning;
   const tn = (k, d) => (typeof T[k] === 'number' ? T[k] : d);
-  const units = [], byId = new Map(), seats = [], orders = new Map(), events = [];
+  const units = [], byId = new Map(), seats = [], orders = new Map(), events = [], free = [];
   let nextId = 1, nextOrder = 1, steps = 0, time = 0, simMs = 0;
   let rs = (seed >>> 0) || 1;
   const rand = () => { rs = (rs + 0x6D2B79F5) >>> 0; let t = rs; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -121,7 +122,10 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     const u = { id: nextId++, kind, seat, x, z, px: x, pz: z, vx: 0, vz: 0, r: K.r || tn('unitRadius', 0.42), mass: K.r ? 3 : 1, yaw: rand() * Math.PI * 2, act: ACT.idle, actT: time - rand() * 3,
       look: Math.floor(rand() * 65536), state: 'idle', order: 0, slot: null, wp: null, facing: 0, best: Infinity, bestT: 0, detourT: 0, settled: false };
     if (K.flying) u.flying = true;
-    units.push(u); byId.set(u.id, u);
+    // R10: a slot a long-dead body left is taken again (the list stays as long as the most ever alive at once, not every
+    // unit a six-hour world has made)
+    if (free.length) units[free.pop()] = u; else units.push(u);
+    byId.set(u.id, u);
     if (combat) combat.arm(u, opts);
     return u.id;
   }
@@ -155,7 +159,9 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     const fside = side || (list[0].seat < 0 ? 'raiders' : 'players');
     // loose (an army sent at a place: the foes' waves, a bot's army): one field to the goal cell, kept and shared by every
     // order to that cell (a field for the whole map is ~25 ms; waves re-ordered every 12 s must not pay it each time)
-    const field = loose ? flows.field([goal], 'loose' + goal, fside) : flows.field(cells, 'order' + id, fside);
+    // (R10: an order's own field is searched only as far as its people stand, and a margin: js/sim/flow.js need)
+    const need = list.map(u => grid.cellAt(u.x, u.z));
+    const field = loose ? flows.field([goal], 'loose' + goal, fside, need) : flows.field(cells, 'order' + id, fside, need);
     const cols = Math.max(1, Math.ceil(Math.sqrt(list.length * 1.8)));
     for (const u of list) {
       u.order = id; u.state = 'move'; u.returning = false; u.phase = 0; u.mass = 1; u.wp = null; u.facing = facing; u.best = Infinity; u.bestT = time; u.stuckFrom = -1; u.detourT = 0; u.settled = false;
@@ -183,6 +189,7 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
       const sr = ss.slice(r0, r0 + o.cols).sort((a, b) => a.lat - b.lat);
       ur.forEach((u, k) => {
         const sl = sr[k] || ss[0];
+        if (!sl) return;             // (R10: no slot free — every one held, or the ground round the goal full: it keeps its own; a 45-minute world crashed here)
         if (u.slot && u.slot.x === sl.x && u.slot.z === sl.z) return;
         u.slot = { x: sl.x, z: sl.z, row: sl.row, lat: sl.lat }; u.wp = null; u.best = Infinity; u.bestT = time; u.stuckFrom = -1;
       });
@@ -195,7 +202,7 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     if (o.faced) return;
     const moving = o.members.filter(u => u.order === o.id && u.state === 'move' && !u.returning);
     if (moving.length < 2) return;
-    const fd = u => { const c = grid.cellAt(u.x, u.z); const d = c >= 0 ? o.field.dist[c] : UNREACHED; return d === UNREACHED ? 1e9 : d; };
+    const of = fieldOf(o), fd = u => { const c = grid.cellAt(u.x, u.z); const d = c >= 0 ? of.dist[c] : UNREACHED; return d === UNREACHED ? 1e9 : d; };
     const lead = Math.min(...moving.map(fd)) * grid.cell / 10;
     const depth = Math.ceil(o.members.length / o.cols) * tn('formationSpacing', 1.7);
     if (lead > depth + tn('regroupReach', 40)) return;
@@ -208,10 +215,11 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
       const [gx, gz] = grid.centre(o.goal);
       const face = Math.hypot(gx - cx, gz - cz) > 3 ? Math.atan2(gx - cx, -(gz - cz)) : o.facing;
       const turned = Math.abs(Math.atan2(Math.sin(face - o.facing), Math.cos(face - o.facing)));
-      if (turned > 0.4 && o.members.every(u => u.order !== o.id || u.state === 'move')) {
+      const slots2 = turned > 0.4 && o.members.every(u => u.order !== o.id || u.state === 'move') ? formationSlots(grid, o.goal, o.members.length, face, { spacing: tn('formationSpacing', 1.7), r: tn('unitRadius', 0.42) }) : null;
+      if (slots2?.length) {
         o.facing = face;
-        o.slots = formationSlots(grid, o.goal, o.members.length, face, { spacing: tn('formationSpacing', 1.7), r: tn('unitRadius', 0.42) });
-        o.field = flows.field([...new Set(o.slots.map(s => grid.cellAt(s.x, s.z)))], 'order' + o.id + 'f', o.field.side);
+        o.slots = slots2;
+        o.field = flows.field([...new Set(o.slots.map(s => grid.cellAt(s.x, s.z)))], 'order' + o.id + 'f', fieldOf(o).side, o.members.filter(m => !m.dead).map(m => grid.cellAt(m.x, m.z)));
         for (const u of o.members) if (u.order === o.id) u.facing = face;
         events.push({ t: 'reface', id: o.id, facing: face, slots: o.slots.map(s => [s.x, s.z]) });
       }
@@ -278,6 +286,7 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
   const errand = a => (a.state === 'job' && !a.working) || a.state === 'fight';      // (R3: a fighter walks straight at its mark: a sidestep round the mark itself made melee units circle it)
   function step() {
     const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
+    const e0 = events.length;
     const dt = STEP;
     const speedBase = tn('footSpeed', 3.33), arriveR = tn('arriveRadius', 0.35), ret = tn('returnRadius', 2.4);
     flows.tick?.();
@@ -307,7 +316,7 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
       if (u.flying) { const sp = speedBase * (u.speedMul || 1) * (kinds[u.kind].speed || 1) * (u.slowUntil > time ? 1 - (u.slowBy || 0) : 1), k = Math.min(sp * dt, d) / d; u.x += dx * k; u.z += dz * k; continue; }
       // progress: no ground gained for a while = stuck behind others or on a corner. Measured along the way the field
       // walks (going round a wall the straight-line distance grows for a while — that is not being stuck)
-      const hc = grid.cellAt(u.x, u.z), fdist = o && hc >= 0 ? o.field.dist[hc] : UNREACHED;
+      const hc = grid.cellAt(u.x, u.z), fdist = o && hc >= 0 ? fieldOf(o).dist[hc] : UNREACHED;
       // two phases: walking the field to the formation, then inside it to the own slot (each its own measure)
       // (once a unit has reached the formation's ground it stays in the second phase: pushed in and out across the edge
       // must not count as progress)
@@ -325,7 +334,7 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
       }
       // (an army's shared field — the waves, a bot's army — is refreshed at most every 4 s: every felled tree and new wall
       // changes the grid, and a whole-map field is ~17 ms)
-      const field = o ? (o.field.base?.startsWith('loose') && time - (o.freshAt || 0) < 4 ? o.field : flows.fresh(o.field)) : null;
+      const field = o ? (fieldOf(o).base?.startsWith('loose') && time - (o.freshAt || 0) < 4 ? o.field : flows.fresh(o.field)) : null;
       if (o && field !== o.field) { o.field = field; o.freshAt = time; }
       if (combat && field && field.side === 'raiders' && (steps + u.id) % THINK === 0 && works) {
         const hc0 = grid.cellAt(u.x, u.z), nx0 = flows.next(field, hc0);
@@ -379,6 +388,8 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     if (foesW) foesW.step(dt);
     if (quests) quests.step(dt);
     if (happen) happen.step(dt);
+    if (steps % REAP_EVERY === 0) reap();
+    timeline.take(events, e0);
     while (pending.length) { const [id, to] = pending.shift(); const u = byId.get(id); if (u && !u.dead && u.patrol) { const P = u.patrol; order([id], to[0], to[1], { mode: 'patrol' }); u.patrol = P; } }
     const ms = (typeof performance !== 'undefined' ? performance.now() : 0) - t0;
     simMs = simMs * 0.95 + ms * 0.05;
@@ -467,6 +478,41 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     return list.length;
   }
 
+  // ---------------------------------------------------------------- R10: long worlds — the dead leave the list
+  // A unit dead for `reapSecs` (60: its body has long sunk on every page) gives up its slot: the slot holds a small empty
+  // record (dead, gone, id 0) until the next unit is made into it, its id leaves byId (a lookup of it finds nothing, as for
+  // any id never made), and orders nobody alive follows any more are let go (each holds a whole-map flow field, 640 KB).
+  // Heroes, wagons and the Iron Regent are never cleared (their ids are kept by the seats and the Keep). Pages are told
+  // slot by slot (a slot whose unit changed is born again: js/net/snap.js, js/sim/worker.js).
+  const hole = (x = 0, z = 0) => ({ id: 0, kind: null, seat: -99, x, z, px: x, pz: z, yaw: 0, act: ACT.die, actT: 0, dead: true, gone: true, state: 'dead', hp: 0, maxHp: 1, r: 0 });
+  function reap() {
+    const after = tn('reapSecs', 60);
+    let n = 0;
+    for (let i = 0; i < units.length; i++) {
+      const u = units[i];
+      if (!u.dead || u.id === 0) continue;
+      if (u.diedAt == null) { u.diedAt = time; continue; }
+      if (time - u.diedAt < after || u.hd || u.boss || u.kind === 'wagon' || u.aboard) continue;
+      byId.delete(u.id);
+      units[i] = hole(u.x, u.z);
+      free.push(i); n++;
+    }
+    if (n) free.sort((a, b) => b - a);          // (the lowest slot is taken first: pop from the end)
+    for (const [oid, o] of orders) {
+      o.members = o.members.filter(m => !m.dead);
+      if (!o.members.some(m => m.order === oid)) { orders.delete(oid); continue; }
+      // everyone of it standing: its field is let go (made again — from the flow cache when it is still there — the moment one
+      // of them is pushed off his slot and walks back)
+      if (o.field && !o.members.some(m => m.order === oid && m.state === 'move')) { o.cold = { goals: o.field.goals, base: o.field.base, side: o.field.side, need: o.field.need }; o.field = null; }
+    }
+    reaped += n;
+    return n;
+  }
+  const REAP_EVERY = 200;                      // every 10 s
+  /** An order's flow field (made again if it was let go: see reap). */
+  function fieldOf(o) { if (!o.field) { o.field = flows.field(o.cold.goals, o.cold.base, o.cold.side, o.cold.need); o.cold = null; } return o.field; }
+  let reaped = 0;
+
   function snapshot(out = null) {
     const n = units.length, need = n * SNAP;
     if (!out || out.length < need) out = new Float32Array(need);
@@ -509,6 +555,8 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
   cctx.wonders = wonders;
   if (wonders) combat.onDeath(u => wonders.onDeath(u));
   if (combat && (quests || happen)) combat.onDeath((u, by, why) => { quests?.onDeath(u, by, why); happen?.onDeath(u, by, why); });
+  // R10: the session's story (ages, war bands held, quests, the Keep's fights; the room adds who came and went)
+  const timeline = createTimeline({ time: () => time, foes: foesW, byId, seats });
   // R4: playing together (hiring, gifts, shared command)
   const coop = createCoop({ seats, events, get works() { return works; }, get heroes() { return heroes; }, time: () => time });
   if (works) { works.wonders = wonders; works.combat = combat; works.heroes = heroes; works.foes = foesW; works.coop = coop; works.quests = quests; works.happen = happen; }
@@ -519,11 +567,12 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
   // their members' ids and how their flow field was asked for (the field itself is rebuilt on load: same grid, same field).
   function saveState({ build = null } = {}) {
     const spots = foesW?.keep.spots || [];
-    const us = units.map(u => { const o = { ...u }; if (u.guard) o.guard = { $spot: spots.indexOf(u.guard) }; return enc(o); });
-    const os = [...orders.values()].map(o => enc({ ...o, members: o.members.map(m => m.id), field: { goals: o.field.goals, base: o.field.base, side: o.field.side } }));
+    // (R10: an empty slot is saved as null — slots keep their numbers, so a loaded world takes the same slots next)
+    const us = units.map(u => { if (u.id === 0) return null; const o = { ...u }; if (u.guard) o.guard = { $spot: spots.indexOf(u.guard) }; return enc(o); });
+    const os = [...orders.values()].map(o => enc({ ...o, members: o.members.map(m => m.id), field: o.field ? { goals: o.field.goals, base: o.field.base, side: o.field.side, need: o.field.need } : { ...o.cold }, cold: undefined }));
     return {
       format: SAVE_FORMAT, build, savedAt: Date.now(),
-      time, steps, nextId, nextOrder, rs, simMs,
+      time, steps, nextId, nextOrder, rs, simMs, free: [...free], reaped,
       seats: enc(seats), units: us, orders: os, pending: enc(pending),
       grid: { block: enc(grid.block), gatePass: enc(grid.gatePass), gates: [...grid.gates], version: grid.version, gateVersion: grid.gateVersion, openVersion: grid.openVersion },
       tuning: enc(T),
@@ -531,6 +580,7 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
       foes: foesW ? foesW.saveState() : null, coop: coop.saveState(), powers: powers ? powers.saveState() : null,
       quests: quests ? quests.saveState() : null, happen: happen ? happen.saveState() : null,
       wonders: wonders ? wonders.saveState() : null,
+      timeline: timeline.saveState(),
     };
   }
   /** Carry on from a save, in a sim made fresh from the same March and data. */
@@ -548,7 +598,11 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     if (foesW && s.foes) foesW.loadState(s.foes);
     const spots = foesW?.keep.spots || [];
     units.length = 0; byId.clear();
-    for (const e of s.units) { const u = dec(e); if (u.guard && u.guard.$spot != null) u.guard = spots[u.guard.$spot] || null; units.push(u); byId.set(u.id, u); }
+    for (const e of s.units) {
+      if (e == null) { units.push(hole()); continue; }
+      const u = dec(e); if (u.guard && u.guard.$spot != null) u.guard = spots[u.guard.$spot] || null; units.push(u); byId.set(u.id, u);
+    }
+    free.length = 0; free.push(...(s.free || [])); reaped = s.reaped || 0;
     if (heroes && s.heroes) heroes.loadState(s.heroes);
     if (combat && s.combat) combat.loadState(dec(s.combat));
     if (powers) powers.loadState(s.powers ? dec(enc(s.powers)) : null);
@@ -556,12 +610,14 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     if (quests) quests.loadState(s.quests ? dec(enc(s.quests)) : null);
     if (happen) happen.loadState(s.happen ? dec(enc(s.happen)) : null);
     if (wonders) wonders.loadState(s.wonders ? dec(enc(s.wonders)) : null);
+    // (R10: a world saved before the timeline: its story starts where this build first carries it on)
+    if (s.timeline) timeline.loadState(s.timeline); else { timeline.loadState({ list: [{ t: 0, k: 'start' }] }); timeline.add({ k: 'upgraded', t: time }); }
     pending.length = 0; pending.push(...dec(s.pending));
     orders.clear();
     for (const e of s.orders) {
       const o = dec(e);
       o.members = o.members.map(id => byId.get(id)).filter(Boolean);
-      o.field = flows.field(o.field.goals, o.field.base, o.field.side);
+      o.field = flows.field(o.field.goals, o.field.base, o.field.side, o.field.need || null);
       orders.set(o.id, o);
     }
   }
@@ -570,7 +626,17 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     grid, flows, units, seats, orders, works, march, tuning: T, ages,
     get time() { return time; }, get steps() { return steps; },
     addSeat, spawn, spawnGroup, order, stop, hold, setCell, setGate, step, snapshot, drain, combat, heroes, foes: foesW, board, land, research,
-    coop, saveState, loadState, quests, happen, questData, powers, keepData, wonders,
+    coop, saveState, loadState, quests, happen, questData, powers, keepData, wonders, timeline,
+    /** R10: the March's day clock (js/sim/timeline.js: a 48-minute day, the Schedule Kit's pace) */
+    get day() { return dayClock(time); },
+    /** R10: a seat made an empire that plays as a hero alone after all (solo's "Play as: Hero", before the game starts): its
+     *  wagon leaves and its empire with it — the seat is then what a room's hero-only seat is. */
+    dropEmpire(seat) {
+      const em = works?.emp(seat); if (!em) return false;
+      const w = byId.get(em.wagon); if (w) { w.dead = true; w.gone = true; w.state = 'dead'; }
+      works.empires.delete(seat); if (seats[seat]) seats[seat].empire = false;
+      return true;
+    },
     /** R8: a player's difficulty vote (0–7, or null = no vote). */
     vote: (seat, v) => foesW ? foesW.vote(seat, v) : { ok: false, reason: 'No vote here.' },
     questCmd: (seat, m) => quests ? quests.command(seat, m) : { ok: false, reason: 'No quests here.' },
@@ -583,6 +649,9 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     heroData, itemData,
     unit: id => byId.get(id),
     setTuning(next) { Object.assign(T, next); for (const u of units) u.r = tn('unitRadius', 0.42); if (next.difficulty != null && foesW && Math.round(next.difficulty) !== foesW.level) foesW.setDifficulty(Math.round(next.difficulty)); },
+    /** R10: slots in the list, units held (alive, or still lying where they fell), slots waiting to be reused, cleared so far. */
+    unitCount: () => ({ slots: units.length, held: byId.size, free: free.length, reaped }),
+    reap,
     stats: () => ({ units: units.length, moving: units.filter(u => u.state === 'move').length, orders: orders.size, fields: flows.size, simMs: Math.round(simMs * 100) / 100, time }),
   };
 }

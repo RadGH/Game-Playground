@@ -189,6 +189,9 @@ export default {
       close: async (page, ctx) => { await tapOr(page, ctx, '[data-end=title]'); await mode(page, 'title'); await page.waitForTimeout(1500); } },
     { name: 'win', open: async (page, ctx) => { await tapOr(page, ctx, '[data-act=play]'); await page.waitForSelector('.cm-hu-choose [data-go]', { timeout: 15000 }).then(() => tapOr(page, ctx, '.cm-hu-choose [data-go]')).catch(() => {}); await mode(page, 'play'); await page.waitForTimeout(1500); await page.evaluate(() => window.crownmarch.units.test({ what: 'win' })); await page.waitForSelector('.cm-end-win', { timeout: 15000 }); await page.waitForTimeout(600); },
       input: ['click:[data-end=stay]', 'wait:600'], inputPhone: async page => { await page.locator('[data-end=stay]').tap(); await page.waitForTimeout(600); } },
+    // R10: the world's story (☰ This world's story): by day, filter chips
+    { name: 'story', open: async (page, ctx) => { await esc(page); await page.evaluate(() => window.crownmarch.menu()); await tapOr(page, ctx, '[data-m=story]'); await page.waitForSelector('.cm-tl-list .cm-tl-row'); await page.waitForTimeout(300); },
+      input: ['click:[data-tl=keep]', 'wait:400'], area: '.uk-win', close: esc },
     // R4: playing together (needs the dev room server: node prototypes/crownmarch/server/main.mjs, port 8730) — the lobby, a code
     // that is not a game, the new game window, a game of your own, the Players window's three tabs, your games to carry on
     { name: 'together', open: async page => { await page.goto(page.url().split('?')[0] + '?together'); await mode(page, 'lobby'); await page.waitForSelector('[data-tg=new]:not([disabled])', { timeout: 30000 }); await page.waitForTimeout(800); },
@@ -201,6 +204,9 @@ export default {
     { name: 'new-game-difficulty', open: async (page, ctx) => { await tapOr(page, ctx, '[data-ng=diff]'); await page.waitForSelector('.cm-dk-win .cm-dk-level'); await page.waitForTimeout(300); },
       input: ['click:.cm-dk-level[data-dk="5"]', 'wait:400'], area: '.cm-dk-win',
       close: async (page, ctx) => { await tapOr(page, ctx, '.cm-dk-win [data-dk-go]'); await page.waitForTimeout(400); } },
+    // R10: the pace (map / steady / long, and what it changes in numbers)
+    { name: 'new-game-pace', open: async (page, ctx) => { await tapOr(page, ctx, '[data-ng=pace][data-v=long]'); await page.waitForSelector('.cm-pace'); await page.waitForTimeout(300); },
+      input: ['click:[data-ng=pace][data-v=steady]', 'wait:400'], area: '.uk-win' },
     { name: 'online', open: async (page, ctx) => { await tapOr(page, ctx, '[data-ng=go]'); await page.waitForFunction(() => window.gameEye.state().mode === 'play' && window.crownmarch.together.room, null, { timeout: 30000 }); await page.waitForTimeout(4000); },
       live: true, input: ['KeyW:700', 'wait:300'], inputPhone: async page => { await page.locator('[data-tool=grid]').tap(); await page.waitForTimeout(400); } },
     { name: 'players', open: async (page, ctx) => { await esc(page); await page.evaluate(() => window.crownmarch.together.open('players')); await page.waitForSelector('.cm-tg-qr svg', { timeout: 10000 }); },
@@ -209,6 +215,11 @@ export default {
       input: ['click:[data-tp=food][data-v="500"]', 'wait:1200'], area: '.uk-win' },
     { name: 'host', open: async page => { await page.locator('[data-tab=host]').click(); await page.waitForSelector('[data-tp=pause]'); },
       input: ['click:[data-tp=pause]', 'wait:1200'], area: '.uk-win', close: async page => { await page.locator('[data-tp=pause]').click(); await page.waitForTimeout(500); await esc(page); } },
+    // R10: "While you were away" (the card a returning player gets: a sample of the room's own message) and the world's story online
+    { name: 'away', open: async page => { await esc(page); await page.evaluate(() => window.crownmarch.session.away({ t: 'away', seat: 0, secs: 2710, wallSecs: 9300, care: true, then: { gold: 4210, wood: 6120, food: 18400, people: 1260, age: 6, buildings: 88 }, now: { gold: 5980, wood: 4410, food: 21950, people: 1395, age: 6, buildings: 87 }, hero: { from: 24, to: 26, lives: 4, livesThen: 5 }, lost: { soldiers: 9, workers: 2, buildings: 3 }, killed: 41, ages: [], fires: 1, mended: 4, helper: { repaired: 4, rebuilt: 2, trained: 9, workers: 2, finished: 1, rations: -1, tax: -1, level: { soldiers: 30, workers: 18 } }, world: [{ t: 1300, k: 'wave', n: 14, a: 'army1' }, { t: 1460, k: 'held', n: 14, a: 'army1', d: 160 }, { t: 2200, k: 'quest', s: 1, a: 'Slay the beast' }, { t: 3100, k: 'age', s: 1, n: 7 }] })); await page.waitForSelector('[data-aw=ok]'); await page.waitForTimeout(300); },
+      input: ['click:[data-aw=ok]', 'wait:400'], area: '.uk-win', close: esc },
+    { name: 'story-online', open: async (page, ctx) => { await esc(page); await page.evaluate(() => window.crownmarch.menu()); await tapOr(page, ctx, '[data-m=story]'); await page.waitForSelector('.cm-tl-list .cm-tl-row', { timeout: 10000 }); await page.waitForTimeout(300); },
+      input: ['click:[data-tl=people]', 'wait:400'], area: '.uk-win', close: esc },
     { name: 'your-games', open: async page => { await page.goto(page.url().split('?')[0] + '?together'); await mode(page, 'lobby'); await page.waitForSelector('[data-tg=resume]', { timeout: 30000 }); },
       input: async (page, ctx) => { await tapOr(page, ctx, '[data-tg=role][data-v=hero]'); await page.waitForTimeout(400); } },
   ],

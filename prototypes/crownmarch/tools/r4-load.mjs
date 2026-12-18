@@ -62,12 +62,15 @@ function aim(P) {
   P.c.view = { x: at[0], z: at[1], r: 160 };          // the play zoom (~70 m) seen on a phone: ~160 m across the ground
 }
 const stepMs = [], worst = [];
+let winBits0 = null, winBits = null;
 const t0 = Date.now(), steps = Math.round(MINS * 60 * 20);
 let unitsSent = 0, unitsN = 0;
 for (let k = 0; k < steps; k++) {
   clock += 50;
   if (BATTLE && !battle && S.time >= 720) startBattle();
   if (k % 20 === 0) for (const P of pages) aim(P);
+  if (process.env.WIN && !winBits0 && S.time >= +process.env.WIN) winBits0 = JSON.parse(JSON.stringify(pages[+(process.env.PAGE || 0)].c.viewer.stats));
+  if (process.env.WIN && winBits0 && !winBits && S.time >= +process.env.WIN + 10) { const a = pages[+(process.env.PAGE || 0)].c.viewer.stats; winBits = { frames: a.frames - winBits0.frames, bytes: a.bytes - winBits0.bytes, records: a.records - winBits0.records, deferred: a.deferred - winBits0.deferred, bits: Object.fromEntries(Object.entries(a.bits).map(([k, v]) => [k, v - winBits0.bits[k]])) }; }
   const a = performance.now();
   room.step();
   stepMs.push(performance.now() - a);
@@ -97,7 +100,7 @@ const out = {
   pages: perPage,
   world: { units: S.units.length, alive: alive.length, foes: alive.filter(u => u.seat < 0).length, buildings: S.works.town.buildings.size, strength: S.foes.strength, time: Math.round(S.time) },
   battle: battle ? (() => { const w = pages[0].win.filter(x => x.t > battle.from + 5); return { from: Math.round(battle.from), windows: w.slice(0, 14).map(x => [x.t, Math.round(x.wire / 102.4) / 10]), page0: { medianKBs: r1(q(w.map(x => x.wire), 0.5) / 1024 * 10) / 10, maxKBs: r1(Math.max(...w.map(x => x.wire)) / 1024 * 10) / 10, rawMaxKBs: r1(Math.max(...w.map(x => x.raw)) / 1024 * 10) / 10 }, fightingNow: S.units.filter(u => !u.dead && u.state === 'fight').length }; })() : null,
-  winBy: process.env.WIN ? pages[+(process.env.PAGE || 0)].wby : undefined,
+  winBy: process.env.WIN ? pages[+(process.env.PAGE || 0)].wby : undefined, winBits: winBits || undefined,
   page0Raw: Object.fromEntries(Object.entries(pages[0].by).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([k, v]) => [k, Math.round(v / S.time / 1024 * 100) / 100 + ' KB/s'])),
   slowSteps: { over60ms: worst.length, first: worst.slice(0, 12) },
   unitsKnownPerPage: Math.round(unitsSent / Math.max(1, unitsN)),

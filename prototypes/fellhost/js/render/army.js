@@ -301,6 +301,9 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
     prepare, update, root, time, ensure,
     /** Is this troop type (key) drawn yet? */
     has: key => byKey.has(key),
+    /** A soldier slot taken by someone new (Crownmarch R10: the long dead give up their slots): forget how the last one in it
+     *  looked (burnt black) and faced. */
+    forget(i) { if (i < charred.length) charred[i] = 0; if (i < ry.length) ry[i] = 0; },
     pending: () => ensuring.size,
     setDebugTint(on) { debugTint = !!on; },
     setOnlySide(side) { onlySide = side; },

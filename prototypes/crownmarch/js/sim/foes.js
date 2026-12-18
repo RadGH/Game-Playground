@@ -17,12 +17,18 @@ export function pickCreep(table, L) { for (let l = Math.max(1, L); l <= 30; l++)
 export function lairSeed(roll, n = 86) { const s = Math.min(5, 1 + Math.floor(roll / Math.floor(n / 5))); return { table: s, count: s === 1 ? 1 : s <= 3 ? 2 : 3 }; }
 /** Seconds between rises of the Strength (500 − 3·td). */
 export const strengthPeriod = (rules, td) => rules.strength.base - rules.strength.perTd * td;
+/** R10: the session pace (tuning `pace`: 1 = the map's, 0.75 = steady, 0.5 = a long world): the foes' clocks — the Regent's
+ *  Strength, the war bands, the great army, the 56 s event roll, rebel camps growing — run at this share of their speed (each
+ *  wait is divided by it); the towns, research, heroes and the lairs keep the map's own times. */
+export const PACES = { map: 1, steady: 0.75, long: 0.5 };
+export const paceOf = tn => Math.max(0.25, Math.min(1, tn('pace', 1)));
 
 export function createFoes(ctx, rules, keepData = null) {
   const { M, grid, units, byId, events, rand, tn, T } = ctx;
   const L = rules.lairs, W = rules.waves;
   const diff = () => ctx.combat.diff();
-  let strength = rules.strength.start, nextRise = rules.strength.delay + strengthPeriod(rules, diff().td);
+  const pace = () => paceOf(tn);
+  let strength = rules.strength.start, nextRise = rules.strength.delay + strengthPeriod(rules, diff().td) / pace();
   let lairAt = L.tick, waveAt = null, bigAt = W.bigEvery, huntAt = 0;
   const orderAt = { army1: 0, army2: 4, big: 8 };          // (each army re-ordered on its own beat: one whole-map field at a time)
   const lairs = M.lairs.map((l, i) => ({ ...l, i, rest: 0, a: l.hard ? L.hardA : 0 }));
@@ -49,7 +55,7 @@ export function createFoes(ctx, rules, keepData = null) {
   function stepStrength(t) {
     if (t < nextRise) return;
     strength += 1;
-    nextRise = t + strengthPeriod(rules, diff().td);
+    nextRise = t + strengthPeriod(rules, diff().td) / pace();
     events.push({ t: 'strength', value: strength, next: nextRise });
     for (const s of ctx.seats.keys()) say(s, `The Regent's Strength grows: ${strength}.`, 'bad');
   }
@@ -114,9 +120,9 @@ export function createFoes(ctx, rules, keepData = null) {
   function stepWaves(t) {
     const P = Math.max(1, ctx.seats.length), kd = diff().kd;
     const g = tn('grace', 600);
-    if (waveAt == null) waveAt = g + W.firstAfterGrace - W.firstPerPlayer * P;
+    if (waveAt == null) waveAt = g + (W.firstAfterGrace - W.firstPerPlayer * P) / pace();
     if (t >= waveAt) {
-      waveAt = t + Math.max(10, W.every - W.everyPerPlayer * P);
+      waveAt = t + Math.max(10, W.every - W.everyPerPlayer * P) / pace();
       if (kd > 0 && tn('waves', 1)) {
         const tb = 1 + Math.floor(rand() * 5);
         for (const [key, cap] of [['army1', W.captains.army1], ['army2', W.captains.army2]]) {
@@ -130,7 +136,7 @@ export function createFoes(ctx, rules, keepData = null) {
       }
     }
     if (t >= bigAt) {
-      bigAt = t + W.bigEvery;
+      bigAt = t + W.bigEvery / pace();
       armies.big = alive(armies.big);
       if (t > g && kd > 0 && tn('waves', 1) && !armies.big.length) {
         const tb = 1 + Math.floor(rand() * 5), list = [];
@@ -205,7 +211,7 @@ export function createFoes(ctx, rules, keepData = null) {
     const was = level;
     level = next; noVote = nv; T.difficulty = level;
     // the Strength's clock runs at the new pace (its first rise not yet come: from the start, as the reference's Vote_Over)
-    if (strength === rules.strength.start) nextRise = rules.strength.delay + strengthPeriod(rules, diff().td);
+    if (strength === rules.strength.start) nextRise = rules.strength.delay + strengthPeriod(rules, diff().td) / pace();
     if (was !== level) events.push({ t: 'difficulty', level, name: diff().name, noVote });
   }
   /** A player's vote (0–7, or null: "no vote" — not counted). → { ok, reason } */
@@ -290,6 +296,6 @@ export function createFoes(ctx, rules, keepData = null) {
     get strength() { return strength; }, set strength(v) { strength = v; },
     get won() { return won; }, get lost() { return lost; },
     record: () => ({ strength, nextRise, nextWave: waveAt, nextBig: bigAt, armies: Object.fromEntries(Object.entries(armies).map(([k, v]) => [k, alive(v).length])), boss: keep.boss, won, lost, lostAt, difficulty: diff().name, level, noVote, voteOpen, voteLeft: voteOpen ? Math.max(0, Math.round(V.window - ctx.time())) : 0, votes: [...votes].filter(([, v]) => v != null).length, voters: voteOpen ? [...votes.keys()] : [],
-      garrison: keep.spots.filter(s => s.unit && !byId.get(s.unit)?.dead).length, garrisonAll: keep.spots.length, keep: K.record() }),
+      garrison: keep.spots.filter(s => s.unit && byId.get(s.unit) && !byId.get(s.unit).dead).length, garrisonAll: keep.spots.length, keep: K.record() }),
   };
 }

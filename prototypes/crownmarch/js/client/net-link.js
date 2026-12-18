@@ -15,6 +15,7 @@ export const STEP_MS = 1000 / STEP_HZ * SNAP_EVERY;      // 100 ms between unit 
 export function createNetLink(net, grid) {
   const R = createReader(grid);
   let pendEv = [], pendBorn = [], emp = null, last = null;
+  const brec = new Map();          // R10: the buildings' records as last told (a building's change comes as what changed)
   const queue = [], idOf = new Map();          // a unit's index in the room's sim → its id (from the born records)
   let nextAt = 0, started = false;
   const link = { onmessage: null, blips: [], frames: 0, late: 0, postMessage, terminate() { offs.forEach(f => f()); clearInterval(timer); } };
@@ -22,7 +23,8 @@ export function createNetLink(net, grid) {
 
   // ------------------------------------------------------------- from the room
   const offs = [
-    net.on('full', m => { emp = null; R.reset(); queue.length = 0; pendEv = expand(m.ev); pendBorn = []; started = false; }),
+    // (R10: the page forgets the units it knew — the full world's units come born again with their slots)
+    net.on('full', m => { emp = null; brec.clear(); R.reset(); queue.length = 0; last = null; idOf.clear(); out({ t: 'reset' }); pendEv = expand(m.ev); pendBorn = []; started = false; }),
     net.on('ev', m => { pendEv.push(...expand(m.ev)); pendBorn.push(...(m.born || [])); for (const [id, , , index] of m.born || []) idOf.set(index, id); }),
     net.on('bin', data => {
       const u8 = new Uint8Array(data);
@@ -40,6 +42,9 @@ export function createNetLink(net, grid) {
   /** The room's town numbers come as what changed (js/net/diff.js): the worker's whole record again. */
   function expand(list = []) {
     return list.map(ev => {
+      if (ev.t === 'b+') { brec.set(ev.b.id, ev.b); return ev; }
+      if (ev.t === 'b-') { brec.delete(ev.id); return ev; }
+      if (ev.t === 'b') { const b = ev.d ? patch(brec.get(ev.id), ev.d) : ev.b; if (b) brec.set(b.id, b); return { t: 'b', b }; }
       if (ev.t !== 'emp') return ev;
       emp = ev.e ? ev.e : patch(emp, ev.d);
       return { t: 'emp', seat: ev.seat, e: emp };
@@ -78,6 +83,7 @@ export function createNetLink(net, grid) {
       // solo-only (the world is the room's): answered so nothing waits forever
       case 'probe': return out({ t: 'probe', ref: m.ref, units: [] });
       case 'stats': return out({ t: 'stats', ref: m.ref, stats: { units: R.n } });
+      case 'timeline': { const r = await net.ask({ t: 'timeline', ...(m.since != null ? { since: m.since } : {}) }); return out({ t: 'timeline', ref: m.ref, res: r }); }
       case 'spawn': return out({ t: 'units', ref: m.ref, list: [] });
       case 'addHero': return out({ t: 'units', ref: m.ref, list: [], hero: null });
       case 'test': return out({ t: 'test', ref: m.ref, res: null });

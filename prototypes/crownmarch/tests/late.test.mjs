@@ -225,7 +225,7 @@ test('walking bombs burst on their mark, hurting friend and foe; flyers fight; b
 });
 
 test('saving: format 7 round-trips the wonders (a rift open, a missile in the air); the R8 fixture (format 6) loads and plays on; protocol 6', async () => {
-  assert.equal(SAVE_FORMAT, 7);
+  assert.ok(SAVE_FORMAT >= 7, 'format 7 or later (R10: 8)');
   const G = lateTown(), { S, seat, W, hall } = G;
   for (let k = 0; k < 3; k++) plant(G, hall.x - 40, hall.z + k * 20);
   const rift = chainTo(G, 'riftengine', hall.x + 40, hall.z + 40), star = chainTo(G, 'startower', hall.x + 40, hall.z - 40);
@@ -247,7 +247,7 @@ test('saving: format 7 round-trips the wonders (a rift open, a missile in the ai
   for (let k = 0; k < 20 * 30; k++) S3.step();
   assert.equal(S3.saveState().format, SAVE_FORMAT);
   const P = await import('../js/net/protocol.js');
-  assert.equal(P.PROTOCOL, 6);
+  assert.ok(P.PROTOCOL >= 6, 'protocol 6 or later (R10: 7)');
   for (const t of ['launch', 'rift']) assert.ok(P.CMD_TYPES.has(t), t);
   for (const t of ['wonder', 'blast', 'launched', 'rift-']) assert.ok(P.EVENT_ROUTE.ALL.has(t), t);
 });

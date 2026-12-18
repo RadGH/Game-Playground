@@ -108,7 +108,9 @@ test('lairs: creeps only near a hero, by the Strength and the table; the lair re
   assert.ok(packs[1].at - packs[0].at >= 89 && packs[1].at - packs[0].at <= 97, `rested ${packs[1].at - packs[0].at} s`);
   assert.equal(packs[0].kind, 'goblin_pup', 'Strength 1: level-1 creeps');
   const first = b.S.unit(packs[0].ids[0]);
-  assert.ok(first.dead && first.gone, 'gone after 120 s');
+  // (R10: gone after 120 s — and 60 s after that it has left the world's list too)
+  assert.ok(!first || (first.dead && first.gone), 'gone after 120 s');
+  assert.ok(!b.S.units.some(u => u.id === packs[0].ids[0]), 'its slot given up a minute later');
 });
 
 test('the Regent\'s Strength: +1 every 500 − 3·td s (Normal 482 s), the first 70 s + a period in', () => {

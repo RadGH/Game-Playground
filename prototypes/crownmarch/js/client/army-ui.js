@@ -147,7 +147,7 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
   /** The hero's window: levels, the eight weapon skills (a point a level), the class book, lives. */
   let spentAt = { skill: null, t: 0 };
   function openHero() {
-    windows.open({ id: 'hero', title: 'Your Warrior', size: 'wide', cls: 'cm-herowin', render(body, tab, w) {
+    windows.open({ id: 'hero', title: 'Your hero', size: 'wide', cls: 'cm-herowin', render(body, tab, w) {
       const h = H(); if (!h) { body.innerHTML = '<p class="cm-dim">You have no hero.</p>'; return; }
       const S = R.hero.skills, W = R.warrior, book = Math.min(h.book, W.books.length), B = W.books[book - 1];
       const nextBook = (Math.floor(h.level / 10) + 1) * 10;
@@ -347,6 +347,7 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
           ${s.difficulty ? `<div><dt>Difficulty</dt><dd>${esc(s.difficulty)}</dd></div>` : ''}
         </dl>
         ${summary && app.keepUI ? app.keepUI.summaryHtml(summary, kind) : ''}
+        <section class="cm-end-story" aria-label="The story of this world"></section>
         <div class="cm-end-acts">
           ${win ? '<button type="button" class="cm-btn cm-primary" data-end="stay">Keep playing</button>' : ''}
           <button type="button" class="cm-btn${win ? '' : ' cm-primary'}" data-end="title">Back to the title</button>

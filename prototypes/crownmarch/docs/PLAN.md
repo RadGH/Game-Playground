@@ -751,6 +751,14 @@ magic → shot, pierce → arrow, siege → siege, melee → blade; the towers' 
 - **Retire** (the reference's A07D on every soldier): chosen soldiers and machines leave for good — no price back, no happiness
   lost — to make room under the 75 for newer ones (a unit card's *Retire* from the Steam Age; bots retire the oldest when the
   room runs out).
+- **Measured** (the checklist's "R9 results"): every unit and building of the age table (75 entries: 47 units, 28 + the 7 R5 built
+  ahead) built and trained in a Bright Age test town; the wonders' and plants' areas exactly the table's; a bot empire on the
+  economy alone reaches the Bright Age at 7,076 s (118 game minutes) and builds or trains 62 of the 83 late unlocks in the hour
+  after (the Star Tower, the Rift Engine and the dearest units wait on gold); phone (390 × 844, Low, processor 4× slower) in a
+  Bright Age battle of 300 with tanks, walkers, helicopters and jets: median 19.1 / 19.0 / 19.0 ms (far / play / close), 90th
+  percentile 30 / 29.5 / 26, ≤ 129 draws, ≤ 621k triangles, 671 MB script memory. A late army at the Iron Regent (his garrison
+  cleared): 40 Laser Soldiers + 10 Laser Tanks bring him to 1 % before they fall; one Falling Star takes 3 % (12,500 after his
+  Spell Ward) — R12's balance.
 
 **Random maps — the same recipe.** A seeded generator places: the start in the middle; the fortress in a random
 corner or edge on high ground with one causeway; rebel lands beside it; two trader towns on opposite sides, each ≥ 0.75

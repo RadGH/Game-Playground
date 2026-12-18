@@ -1,0 +1,670 @@
+{
+ "diff": 1,
+ "power": 1,
+ "mins": 40,
+ "end": 100,
+ "won": null,
+ "atSiege": {
+  "min": 40,
+  "ages": [
+   6,
+   10
+  ],
+  "heroes": [
+   "warrior 13",
+   "necromancer 15",
+   "wizard 16",
+   "cleric 18"
+  ],
+  "army": 76,
+  "strength": 7,
+  "garrison": 244,
+  "boss": 100,
+  "siege": {
+   "phase": "gather",
+   "sieges": 0,
+   "stretch": 1,
+   "stretches": 10,
+   "best": {
+    "wp": 0,
+    "garrison": 244,
+    "boss": 100
+   }
+  },
+  "simMs": 18.75
+ },
+ "last": {
+  "min": 140,
+  "ages": [
+   6,
+   10
+  ],
+  "heroes": [
+   "warrior 23 fallen",
+   "necromancer 24 fallen",
+   "wizard 23 fallen",
+   "cleric 27 fallen"
+  ],
+  "army": 0,
+  "strength": 21,
+  "garrison": 244,
+  "boss": 100,
+  "siege": {
+   "phase": "gather",
+   "sieges": 2,
+   "stretch": 1,
+   "stretches": 10,
+   "best": {
+    "wp": 1,
+    "garrison": 241,
+    "boss": 100
+   }
+  },
+  "simMs": 2.01
+ },
+ "siege": {
+  "phase": "gather",
+  "sieges": 2,
+  "stretch": 1,
+  "stretches": 10,
+  "best": {
+   "wp": 1,
+   "garrison": 241,
+   "boss": 100
+  }
+ },
+ "siegeLog": [
+  "2400 s: gather 80 at the edge of the Keep's land",
+  "2701 s: siege 1: 10 march in (1 heroes)",
+  "2760 s: fall back at stretch 1/10 (1 left)",
+  "2970 s: siege 2: 12 march in (2 heroes)",
+  "3012 s: fall back at stretch 1/10 (2 left)"
+ ],
+ "keepKills": 3,
+ "lost": 222,
+ "worstStepMs": 240,
+ "secs": 334,
+ "rows": [
+  {
+   "min": 40,
+   "ages": [
+    6,
+    10
+   ],
+   "heroes": [
+    "warrior 13",
+    "necromancer 15",
+    "wizard 16",
+    "cleric 18"
+   ],
+   "army": 76,
+   "strength": 7,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "gather",
+    "sieges": 0,
+    "stretch": 1,
+    "stretches": 10,
+    "best": {
+     "wp": 0,
+     "garrison": 244,
+     "boss": 100
+    }
+   },
+   "simMs": 19.32
+  },
+  {
+   "min": 45,
+   "ages": [
+    6,
+    10
+   ],
+   "heroes": [
+    "warrior 13",
+    "necromancer 18",
+    "wizard 18",
+    "cleric 19"
+   ],
+   "army": 15,
+   "strength": 8,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "gather",
+    "sieges": 0,
+    "stretch": 1,
+    "stretches": 10,
+    "best": {
+     "wp": 0,
+     "garrison": 244,
+     "boss": 100
+    }
+   },
+   "simMs": 4.31
+  },
+  {
+   "min": 50,
+   "ages": [
+    6,
+    10
+   ],
+   "heroes": [
+    "warrior 14",
+    "necromancer 21",
+    "wizard 19",
+    "cleric 21"
+   ],
+   "army": 12,
+   "strength": 8,
+   "garrison": 243,
+   "boss": 100,
+   "siege": {
+    "phase": "push",
+    "sieges": 2,
+    "stretch": 1,
+    "stretches": 10,
+    "best": {
+     "wp": 1,
+     "garrison": 243,
+     "boss": 100
+    }
+   },
+   "simMs": 13.84
+  },
+  {
+   "min": 55,
+   "ages": [
+    6,
+    10
+   ],
+   "heroes": [
+    "warrior 17",
+    "necromancer 22",
+    "wizard 20",
+    "cleric 22"
+   ],
+   "army": 12,
+   "strength": 9,
+   "garrison": 241,
+   "boss": 100,
+   "siege": {
+    "phase": "gather",
+    "sieges": 2,
+    "stretch": 1,
+    "stretches": 10,
+    "best": {
+     "wp": 1,
+     "garrison": 241,
+     "boss": 100
+    }
+   },
+   "simMs": 3.45
+  },
+  {
+   "min": 60,
+   "ages": [
+    6,
+    10
+   ],
+   "heroes": [
+    "warrior 20",
+    "necromancer 24",
+    "wizard 21",
+    "cleric 25"
+   ],
+   "army": 6,
+   "strength": 10,
+   "garrison": 242,
+   "boss": 100,
+   "siege": {
+    "phase": "gather",
+    "sieges": 2,
+    "stretch": 1,
+    "stretches": 10,
+    "best": {
+     "wp": 1,
+     "garrison": 241,
+     "boss": 100
+    }
+   },
+   "simMs": 5.49
+  },
+  {
+   "min": 65,
+   "ages": [
+    6,
+    10
+   ],
+   "heroes": [
+    "warrior 23 fallen",
+    "necromancer 24 fallen",
+    "wizard 23 fallen",
+    "cleric 27"
+   ],
+   "army": 0,
+   "strength": 10,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "gather",
+    "sieges": 2,
+    "stretch": 1,
+    "stretches": 10,
+    "best": {
+     "wp": 1,
+     "garrison": 241,
+     "boss": 100
+    }
+   },
+   "simMs": 2.16
+  },
+  {
+   "min": 70,
+   "ages": [
+    6,
+    10
+   ],
+   "heroes": [
+    "warrior 23 fallen",
+    "necromancer 24 fallen",
+    "wizard 23 fallen",
+    "cleric 27 fallen"
+   ],
+   "army": 0,
+   "strength": 11,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "gather",
+    "sieges": 2,
+    "stretch": 1,
+    "stretches": 10,
+    "best": {
+     "wp": 1,
+     "garrison": 241,
+     "boss": 100
+    }
+   },
+   "simMs": 2.04
+  },
+  {
+   "min": 75,
+   "ages": [
+    6,
+    10
+   ],
+   "heroes": [
+    "warrior 23 fallen",
+    "necromancer 24 fallen",
+    "wizard 23 fallen",
+    "cleric 27 fallen"
+   ],
+   "army": 0,
+   "strength": 12,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "gather",
+    "sieges": 2,
+    "stretch": 1,
+    "stretches": 10,
+    "best": {
+     "wp": 1,
+     "garrison": 241,
+     "boss": 100
+    }
+   },
+   "simMs": 2.04
+  },
+  {
+   "min": 80,
+   "ages": [
+    6,
+    10
+   ],
+   "heroes": [
+    "warrior 23 fallen",
+    "necromancer 24 fallen",
+    "wizard 23 fallen",
+    "cleric 27 fallen"
+   ],
+   "army": 0,
+   "strength": 14,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "gather",
+    "sieges": 2,
+    "stretch": 1,
+    "stretches": 10,
+    "best": {
+     "wp": 1,
+     "garrison": 241,
+     "boss": 100
+    }
+   },
+   "simMs": 1.96
+  },
+  {
+   "min": 85,
+   "ages": [
+    6,
+    10
+   ],
+   "heroes": [
+    "warrior 23 fallen",
+    "necromancer 24 fallen",
+    "wizard 23 fallen",
+    "cleric 27 fallen"
+   ],
+   "army": 0,
+   "strength": 15,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "gather",
+    "sieges": 2,
+    "stretch": 1,
+    "stretches": 10,
+    "best": {
+     "wp": 1,
+     "garrison": 241,
+     "boss": 100
+    }
+   },
+   "simMs": 1.97
+  },
+  {
+   "min": 90,
+   "ages": [
+    6,
+    10
+   ],
+   "heroes": [
+    "warrior 23 fallen",
+    "necromancer 24 fallen",
+    "wizard 23 fallen",
+    "cleric 27 fallen"
+   ],
+   "army": 0,
+   "strength": 15,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "gather",
+    "sieges": 2,
+    "stretch": 1,
+    "stretches": 10,
+    "best": {
+     "wp": 1,
+     "garrison": 241,
+     "boss": 100
+    }
+   },
+   "simMs": 2.01
+  },
+  {
+   "min": 95,
+   "ages": [
+    6,
+    10
+   ],
+   "heroes": [
+    "warrior 23 fallen",
+    "necromancer 24 fallen",
+    "wizard 23 fallen",
+    "cleric 27 fallen"
+   ],
+   "army": 0,
+   "strength": 16,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "gather",
+    "sieges": 2,
+    "stretch": 1,
+    "stretches": 10,
+    "best": {
+     "wp": 1,
+     "garrison": 241,
+     "boss": 100
+    }
+   },
+   "simMs": 1.96
+  },
+  {
+   "min": 100,
+   "ages": [
+    6,
+    10
+   ],
+   "heroes": [
+    "warrior 23 fallen",
+    "necromancer 24 fallen",
+    "wizard 23 fallen",
+    "cleric 27 fallen"
+   ],
+   "army": 0,
+   "strength": 17,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "gather",
+    "sieges": 2,
+    "stretch": 1,
+    "stretches": 10,
+    "best": {
+     "wp": 1,
+     "garrison": 241,
+     "boss": 100
+    }
+   },
+   "simMs": 1.98
+  },
+  {
+   "min": 105,
+   "ages": [
+    6,
+    10
+   ],
+   "heroes": [
+    "warrior 23 fallen",
+    "necromancer 24 fallen",
+    "wizard 23 fallen",
+    "cleric 27 fallen"
+   ],
+   "army": 0,
+   "strength": 17,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "gather",
+    "sieges": 2,
+    "stretch": 1,
+    "stretches": 10,
+    "best": {
+     "wp": 1,
+     "garrison": 241,
+     "boss": 100
+    }
+   },
+   "simMs": 1.99
+  },
+  {
+   "min": 110,
+   "ages": [
+    6,
+    10
+   ],
+   "heroes": [
+    "warrior 23 fallen",
+    "necromancer 24 fallen",
+    "wizard 23 fallen",
+    "cleric 27 fallen"
+   ],
+   "army": 0,
+   "strength": 18,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "gather",
+    "sieges": 2,
+    "stretch": 1,
+    "stretches": 10,
+    "best": {
+     "wp": 1,
+     "garrison": 241,
+     "boss": 100
+    }
+   },
+   "simMs": 1.97
+  },
+  {
+   "min": 115,
+   "ages": [
+    6,
+    10
+   ],
+   "heroes": [
+    "warrior 23 fallen",
+    "necromancer 24 fallen",
+    "wizard 23 fallen",
+    "cleric 27 fallen"
+   ],
+   "army": 0,
+   "strength": 18,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "gather",
+    "sieges": 2,
+    "stretch": 1,
+    "stretches": 10,
+    "best": {
+     "wp": 1,
+     "garrison": 241,
+     "boss": 100
+    }
+   },
+   "simMs": 1.95
+  },
+  {
+   "min": 120,
+   "ages": [
+    6,
+    10
+   ],
+   "heroes": [
+    "warrior 23 fallen",
+    "necromancer 24 fallen",
+    "wizard 23 fallen",
+    "cleric 27 fallen"
+   ],
+   "army": 0,
+   "strength": 19,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "gather",
+    "sieges": 2,
+    "stretch": 1,
+    "stretches": 10,
+    "best": {
+     "wp": 1,
+     "garrison": 241,
+     "boss": 100
+    }
+   },
+   "simMs": 1.98
+  },
+  {
+   "min": 125,
+   "ages": [
+    6,
+    10
+   ],
+   "heroes": [
+    "warrior 23 fallen",
+    "necromancer 24 fallen",
+    "wizard 23 fallen",
+    "cleric 27 fallen"
+   ],
+   "army": 0,
+   "strength": 20,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "gather",
+    "sieges": 2,
+    "stretch": 1,
+    "stretches": 10,
+    "best": {
+     "wp": 1,
+     "garrison": 241,
+     "boss": 100
+    }
+   },
+   "simMs": 2.03
+  },
+  {
+   "min": 130,
+   "ages": [
+    6,
+    10
+   ],
+   "heroes": [
+    "warrior 23 fallen",
+    "necromancer 24 fallen",
+    "wizard 23 fallen",
+    "cleric 27 fallen"
+   ],
+   "army": 0,
+   "strength": 20,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "gather",
+    "sieges": 2,
+    "stretch": 1,
+    "stretches": 10,
+    "best": {
+     "wp": 1,
+     "garrison": 241,
+     "boss": 100
+    }
+   },
+   "simMs": 1.99
+  },
+  {
+   "min": 135,
+   "ages": [
+    6,
+    10
+   ],
+   "heroes": [
+    "warrior 23 fallen",
+    "necromancer 24 fallen",
+    "wizard 23 fallen",
+    "cleric 27 fallen"
+   ],
+   "army": 0,
+   "strength": 21,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "gather",
+    "sieges": 2,
+    "stretch": 1,
+    "stretches": 10,
+    "best": {
+     "wp": 1,
+     "garrison": 241,
+     "boss": 100
+    }
+   },
+   "simMs": 2.09
+  }
+ ],
+ "errors": []
+}

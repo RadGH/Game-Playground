@@ -442,7 +442,7 @@ export function createHeroBot(S, seat, { skill = null, home = null, reach = 450,
     return false;
   }
   return { step() { if (S.time < thinkAt) return; thinkAt = S.time + 0.5; think(); }, log, care,
-    get siege() { return siege; }, set siege(v) { siege = !!v; },
+    seat, get siege() { return siege; }, set siege(v) { siege = !!v; },
     saveState: () => ({ thinkAt, lairAt: lairAt ? { l: lairAt.l?.id ?? null, until: lairAt.until } : null, rs, shopAt, questAt, questGo: questGo ? { ...questGo } : null }),
     loadState(st) { thinkAt = st.thinkAt; rs = st.rs; shopAt = st.shopAt || 0; questAt = st.questAt || 0; questGo = st.questGo || null; lairAt = st.lairAt ? { l: st.lairAt.l == null ? null : S.march.lairs.find(l => l.id === st.lairAt.l) || null, until: st.lairAt.until } : null; } };
 }
@@ -472,7 +472,7 @@ export function createSiegeBot(S, seats0, { empireBots = [], heroBots = [], retr
     for (let k = 0; k < 2000 && c >= 0 && c !== goal; k++) { pts.push(g.centre(c)); const n = S.flows.next(f, c); if (n < 0 || n === c) break; c = n; }
     pts.push([b.x, b.z]);
     const first = pts.findIndex(p => inLand(p[0], p[1]));
-    const back = Math.max(0, first - 16);                         // (~60 m short of the land: out of the Rebels' sight)
+    const back = Math.max(0, first - 40);                         // (~160 m short of the land: out of the Rebels' and the war bands' way)
     const out = [pts[back]];
     let acc = 0;
     for (let i = first; i < pts.length; i++) { if (i > first) acc += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (acc >= 45) { out.push(pts[i]); acc = 0; } }
@@ -484,10 +484,13 @@ export function createSiegeBot(S, seats0, { empireBots = [], heroBots = [], retr
   const hpOf = list => list.reduce((a, u) => a + Math.max(0, u.hp), 0);
   const near = (list, at, r) => list.filter(u => (u.x - at[0]) ** 2 + (u.z - at[1]) ** 2 <= r * r);
   const foesAt = (at, r) => { let n = 0; S.combat.near(at[0], at[1], r, o => { if (o.seat < 0 && !o.dead && !o.gone && !o.structure) n++; return false; }); return n; };
-  function lend(on) { const q = P(); for (const b of q.empireBots) b.lent = on; for (const b of q.heroBots) b.siege = on; }
+  function lend(on) { const q = P(); for (const b of q.empireBots) b.lent = on; for (const b of q.heroBots) b.siege = on; spare(); }
+  /** A hero on his last three lives goes back to his own bot (home, camp, lairs) instead of standing with the party. */
+  function spare() { for (const b of P().heroBots) { const s = b.seat ?? null; const h = s != null ? S.heroes.of(s) : null; if (h && h.hd.lives <= 3) b.siege = false; } }
   function go(list, at, mode = 'amove') { const ids = list.filter(u => !u.hd?.reviving && !u.hd?.camp).map(u => u.id); if (ids.length) S.order(ids, at[0], at[1], { mode, loose: true }); }
   function think() {
     seats = P().seats; if (!seats.length) return;
+    spare();
     if (S.time < until && phase === 'wait') return;
     way ||= makeWay(); if (!way) return;
     const army = mine();

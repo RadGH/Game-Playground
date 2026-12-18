@@ -766,6 +766,16 @@ def wheel(kind, r, w, style=None):
     from vk_lib import fillet
     p = Piece("wheel")
     fx = style == "frontier"
+    if kind == "cart":
+        # Crownmarch R5: a wooden cart wheel — an iron tyre on a felloe, ten spokes, a big hub
+        p.lathe([(r - 0.05, -w / 2), (r, -w / 2 + 0.01), (r, w / 2 - 0.01), (r - 0.05, w / 2)], "x", (0, 0, 0), segs=20, hint="steel", name="iron tyre")
+        p.lathe([(r - 0.13, -w * 0.4), (r - 0.05, -w * 0.4), (r - 0.05, w * 0.4), (r - 0.13, w * 0.4)], "x", (0, 0, 0), segs=20, hint="wood", name="felloe")
+        for i in range(10):
+            a = i / 10 * 2 * PI
+            p.tube((0, math.sin(a) * 0.09, math.cos(a) * 0.09), (0, math.sin(a) * (r - 0.11), math.cos(a) * (r - 0.11)), 0.022, segs=5, hint="wood", name="spoke")
+        p.cyl(0.11, w + 0.08, "x", segs=10, bevel=0.02, hint="wood", name="hub")
+        p.cyl(0.05, w + 0.16, "x", segs=8, bevel=0.01, hint="steel", name="axle cap")
+        return p
     if kind == "moto":
         # H7 motorbike: a knobbly trail tyre (two staggered rows of plain lug boxes), a disc-covered rim, a brake rotor
         ri = r - 0.09
@@ -1138,3 +1148,93 @@ def sled(C):
 
 
 BUILD.update({"sedan": sedan, "wagon": wagon, "mailvan": mailvan, "rowboat": rowboat, "canoe": canoe, "raft": raft, "sled": sled})
+
+
+# ------------------------------------------------------------------------------------------------ Crownmarch R5 (2026-12-17)
+def airship(C):
+    """a gas airship of the early ages: a long cigar-shaped painted-canvas envelope with rope bands and a ridge line, four
+    tail fins with spars, a wooden gondola (a boat hull) slung under it on rigging, a stern rudder, two propellers on
+    outriggers at the gondola's stern (movers prop_l / prop_r, spinning about the length), crates and a coil of rope aboard"""
+    p = Piece("body")
+    Y = 3.55                                                     # the envelope's axis height
+    prof = [(0.0, -4.62), (0.42, -4.35), (0.85, -3.8), (1.22, -2.9), (1.5, -1.6), (1.62, -0.3), (1.6, 0.9), (1.48, 2.2),
+            (1.22, 3.3), (0.82, 4.1), (0.38, 4.55), (0.0, 4.74)]
+    p.lathe(prof, "z", (0, Y, 0), segs=18, role="paint", hint="canvas", name="envelope", closed=False)
+    for z, r in ((-3.0, 1.2), (-1.4, 1.52), (0.3, 1.63), (1.9, 1.52), (3.3, 1.24)):
+        p.torus(r + 0.01, 0.035, "z", (0, Y, z), segs=18, tsegs=4, hint="canvas", name="rope band")
+    p.box((0.08, 0.08, 4.6), (0, Y + 1.6, 0.0), r=0.03, segs=1, role="trim", name="ridge line")
+    # tail fins: up, down, left, right (thin slabs with a spar at the root)
+    for sx, sy, w, h in ((0, 1, 0.06, 1.0), (0, -1, 0.06, 1.0), (1, 0, 1.0, 0.06), (-1, 0, 1.0, 0.06)):
+        cx, cy = sx * (0.45 + 0.5), Y + sy * (0.45 + 0.5)
+        p.box((w if sx else 0.07, h if sy else 0.07, 1.1), (cx, cy, -3.6), r=0.02, segs=1, role="trim", name="tail fin")
+        p.box((0.05 if sx == 0 else 0.9, 0.05 if sy == 0 else 0.9, 0.08), (sx * 0.95, Y + sy * 0.95, -3.1), r=0.015, segs=1, hint="wood", name="fin spar")
+    # the gondola: a long narrow wooden hull
+    half = hull(p, [(-1.7, 0.18, 0.08, 0.78), (-1.2, 0.5, 0.0, 0.82), (0.0, 0.62, 0.0, 0.84), (1.2, 0.52, 0.02, 0.82), (1.75, 0.16, 0.12, 0.86)], n=10, t=0.04, flare=0.14, power=0.62, role="paint", name="gondola")
+    p.box((0.08, 0.72, 0.1), (0, 0.5, 1.78), r=0.02, segs=1, hint="wood", name="stem post")
+    p.box((0.38, 0.66, 0.08), (0, 0.48, -1.72), r=0.02, segs=1, hint="wood", name="stern board")
+    for z in (-0.6, 0.6): p.box((0.98, 0.05, 0.22), (0, 0.5, z), r=0.015, segs=1, hint="wood", name="thwart")
+    p.box((0.5, 0.42, 0.5), (0.0, 0.32, -0.15), r=0.03, segs=1, hint="wood", name="crate")
+    p.torus(0.16, 0.045, "y", (0.25, 0.12, 0.9), segs=12, tsegs=5, hint="canvas", name="coiled rope")
+    # rigging: ropes from the gunwales up to the envelope's belly, and the two keel struts
+    for z in (-1.2, -0.4, 0.4, 1.2):
+        for sx in (1, -1):
+            b = half(z, 0.83) - 0.02
+            p.tube((sx * b, 0.84, z), (sx * 0.55, Y - 1.46, z * 1.25), 0.016, segs=5, hint="canvas", name="rigging rope")
+    for z in (-1.0, 1.0): p.tube((0, 0.84, z), (0, Y - 1.58, z * 1.1), 0.04, segs=6, hint="wood", name="strut")
+    # rudder at the stern and the outriggers carrying the propellers
+    p.box((0.05, 0.9, 0.5), (0, 0.7, -1.98), r=0.015, segs=1, role="trim", name="rudder")
+    p.tube((0, 0.6, -1.7), (0, 0.6, -1.95), 0.03, segs=6, hint="steel", name="rudder post")
+    for sx in (1, -1):
+        p.tube((sx * 0.4, 0.82, -1.3), (sx * 1.05, 0.95, -1.5), 0.035, segs=6, hint="wood", name="outrigger")
+        p.cyl(0.07, 0.24, "z", (sx * 1.05, 0.95, -1.5), segs=8, hint="steel", name="prop housing")
+    movers = {}
+    for m in C["movers"]:
+        pr = Piece(m["name"])
+        pr.cyl(0.05, 0.12, "z", (0, 0, 0), segs=8, hint="steel", name="hub")
+        for i in range(3):
+            a = i / 3 * 2 * PI
+            pr.box((0.1, 0.55, 0.035), (math.sin(a) * 0.3, math.cos(a) * 0.3, -0.02), r=0.0, segs=1, rot=(0, 0.35, -a), hint="wood", name="blade")
+        movers[m["name"]] = pr
+    return p, movers
+
+
+def repairwagon(C):
+    """a builders' repair wagon: a strong plank bed on four iron-shod wooden wheels, low plank sides, a small crane at the
+    back (a post, a jib, a block and its hook, a winch drum with a crank), tool chests, spare beams and a ladder, a coil of
+    rope, a bucket, a driver's bench at the front with a footboard, a draw pole for the team"""
+    p = Piece("body")
+    Lz, Wx, Yb = 3.6, 1.6, 0.78
+    p.box((Wx, 0.12, Lz), (0, Yb, 0), r=0.03, segs=1, hint="wood", name="bed")
+    for sx in (1, -1):
+        p.box((0.08, 0.38, Lz - 0.1), (sx * (Wx / 2 - 0.04), Yb + 0.24, 0), r=0.02, segs=1, role="paint", name="side board")
+        for z in (-1.4, -0.3, 0.8): p.box((0.1, 0.48, 0.1), (sx * (Wx / 2 - 0.02), Yb + 0.22, z), r=0.02, segs=1, hint="wood", name="stake")
+    p.box((Wx - 0.1, 0.38, 0.08), (0, Yb + 0.24, -Lz / 2 + 0.04), r=0.02, segs=1, role="paint", name="tail board")
+    for z in (-1.2, 1.2): p.box((1.9, 0.14, 0.16), (0, 0.52, z), r=0.03, segs=1, hint="wood", name="axle beam")
+    # the driver's bench and footboard
+    p.box((1.3, 0.1, 0.42), (0, 1.28, 1.42), r=0.03, segs=1, role="trim", name="bench")
+    p.box((1.3, 0.38, 0.08), (0, 1.48, 1.22), r=0.03, segs=1, role="trim", name="bench back")
+    for sx in (1, -1): p.box((0.08, 0.46, 0.08), (sx * 0.55, 1.0, 1.5), r=0.02, segs=1, hint="wood", name="bench leg")
+    p.box((1.3, 0.06, 0.5), (0, 0.98, 1.95), r=0.02, segs=1, hint="wood", name="footboard")
+    p.tube((0, 0.62, 1.7), (0, 0.55, 3.05), 0.06, segs=8, hint="wood", name="draw pole")
+    p.box((1.4, 0.1, 0.1), (0, 0.55, 2.95), r=0.03, segs=1, hint="wood", name="cross bar")
+    # the crane at the back: post, jib, brace, block, hook, winch
+    p.box((0.18, 1.9, 0.18), (0, Yb + 1.0, -1.45), r=0.03, segs=1, hint="wood", name="crane post")
+    p.tube((0, Yb + 1.88, -1.45), (0, Yb + 2.25, -2.55), 0.07, segs=8, hint="wood", name="jib")
+    p.tube((0, Yb + 1.2, -1.45), (0, Yb + 2.05, -2.15), 0.045, segs=6, hint="wood", name="brace")
+    p.box((0.14, 0.2, 0.12), (0, Yb + 2.12, -2.55), r=0.03, segs=1, hint="steel", name="block")
+    p.tube((0, Yb + 2.02, -2.55), (0, Yb + 1.1, -2.55), 0.012, segs=4, hint="canvas", name="hoist rope")
+    p.torus(0.07, 0.022, "x", (0, Yb + 1.0, -2.55), segs=10, tsegs=4, hint="steel", name="hook")
+    p.cyl(0.13, 0.5, "x", (0, Yb + 0.62, -1.15), segs=10, bevel=0.02, hint="wood", name="winch drum")
+    for sx in (1, -1): p.box((0.06, 0.32, 0.06), (sx * 0.3, Yb + 0.5, -1.15), r=0.015, segs=1, hint="steel", name="winch cheek")
+    p.tube((0.3, Yb + 0.62, -1.15), (0.45, Yb + 0.82, -1.15), 0.02, segs=5, hint="steel", name="crank")
+    # load: tool chests, spare beams, a ladder, rope, a bucket
+    for x, z in ((-0.42, 0.55), (0.42, 0.55)): p.box((0.62, 0.42, 0.5), (x, Yb + 0.27, z), r=0.03, segs=1, role="trim", name="tool chest")
+    for x in (-0.3, -0.1, 0.1): p.box((0.16, 0.16, 2.2), (x, Yb + 0.14, -0.35), r=0.02, segs=1, hint="wood", name="spare beam")
+    for sx in (1, -1): p.box((0.06, 0.06, 2.6), (0.45 + sx * 0.18, Yb + 0.42, -0.25), r=0.015, segs=1, hint="wood", name="ladder rail")
+    for i in range(6): p.box((0.4, 0.04, 0.04), (0.45, Yb + 0.42, -1.3 + i * 0.42), r=0.01, segs=1, hint="wood", name="ladder rung")
+    p.torus(0.18, 0.05, "y", (-0.45, Yb + 0.12, -0.95), segs=12, tsegs=5, hint="canvas", name="coiled rope")
+    p.cyl(0.15, 0.3, "y", (0.5, Yb + 0.21, 1.05), r2=0.12, segs=10, bevel=0.01, hint="galv", name="bucket")
+    return p, {}
+
+
+BUILD.update({"airship": airship, "repairwagon": repairwagon})

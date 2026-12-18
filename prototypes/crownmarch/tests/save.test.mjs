@@ -118,6 +118,29 @@ test('old saves still load (the format-1 fixture)', () => {
   assert.ok(S.units.length > 5);
   for (let k = 0; k < 200; k++) S.step();          // and it runs
   assert.ok(S.time > blob.time);
+  // R5: an R4 world comes up with research at level 0, no strength yet (its town hall offers the choice), power none
+  for (const em of S.works.empires.values()) {
+    assert.ok(em.E.research && Object.values(em.E.research.lv).every(v => v === 0) && em.E.research.proj === null);
+    assert.equal(em.E.profile, null); assert.equal(em.E.power.off, false);
+  }
+  assert.equal(S.saveState().format, SAVE_FORMAT);
+});
+
+test('R5 state round-trips: research levels and a project, the strength, power, the units’ base numbers, passengers aboard', () => {
+  const A = game(13);
+  A.run(150);
+  const S = A.S, seat = A.seat, E = S.works.emp(seat).E;
+  Object.assign(E.research.lv, { weapons: 3, grain: 2, houses: 1 }); E.grain = 2; E.houseLevel = 1;
+  E.research.proj = { line: 'armour', need: 300, left: 120, at: S.time, paid: 77 };
+  S.works.refreshSeat(seat);
+  const ship = S.spawn('airship', S.march.places.crossing.at[0] + 20, S.march.places.crossing.at[1], seat);
+  const sw = S.spawn('swordsman', S.march.places.crossing.at[0] + 21, S.march.places.crossing.at[1], seat);
+  S.unit(sw).aboard = ship;
+  const blob = JSON.parse(JSON.stringify(S.saveState()));
+  const S2 = loaded(blob), E2 = S2.works.emp(seat).E;
+  assert.deepEqual(E2.research, E.research); assert.equal(E2.profile, E.profile); assert.deepEqual(E2.power, E.power);
+  assert.equal(S2.unit(sw).aboard, ship); assert.deepEqual(S2.unit(sw).base, S.unit(sw).base);
+  assert.equal(S2.unit(sw).dmg, S.unit(sw).dmg);
 });
 
 test('a save from a newer game is refused with a reason', () => {

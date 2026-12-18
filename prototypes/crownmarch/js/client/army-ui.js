@@ -47,10 +47,15 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
     const life = L?.maxLife ?? K.life ?? 0, dmg = (L?.dmg ?? K.dmg ?? 0), cd = L?.cd ?? K.cd ?? 1, range = L?.range ?? K.range ?? 2.67;
     const armour = L?.armour ?? K.armour ?? 0, atk = L?.atk ?? K.atk ?? 'blade', arm = L?.armourType ?? K.armourType ?? 'light';
     const bonus = L?.bonus ?? 0, per = dmg * (1 + bonus);
-    const speed = (K.speed ?? 1) * (app.tuning.footSpeed || 3.33);
+    const speed = (L?.speed ?? K.speed ?? 1) * (app.tuning.footSpeed || 3.33);
     const b = beats(atk), wk = weakTo(arm);
     const rank = L && L.rank >= 0 ? R.ranks.list[L.rank] : null;
     const lifeNow = L ? L.life : rec ? life * rec.hp : life;
+    // R5: a unit with no weapon (the airship, the repair wagon): life, armour, speed and what it does — no blows
+    if ((K.dmg ?? 0) <= 0 && !L?.dmg) return `<div class="cm-stats">
+      <div class="cm-stat-life"><span>Life <b>${hp(lifeNow)}</b> / ${hp(life)}</span>${bar(lifeNow, life, 'cm-bar-life')}</div>
+      <dl class="cm-stat-grid"><div><dt>Weapon</dt><dd>None</dd></div><div><dt>Armour</dt><dd>${num(armour)} <small>(−${pct(cut(armour))})</small></dd></div><div><dt>Speed</dt><dd>${fmt((L?.speed ?? K.speed ?? 1) * (app.tuning.footSpeed || 3.33), { decimals: 1 })} m/s</dd></div></dl>
+      ${abilities(K, L)}</div>`;
     return `<div class="cm-stats">
       <div class="cm-stat-life"><span>Life <b>${hp(lifeNow)}</b> / ${hp(life)}</span>${bar(lifeNow, life, 'cm-bar-life')}</div>
       <dl class="cm-stat-grid">
@@ -90,7 +95,7 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
     const K = rows[lead.kind] || {};
     const head = kindsOf.size === 1 ? (list.length === 1 ? K.name : `${fmt(list.length)} ${K.plural || K.name}`) : `${fmt(list.length)} chosen`;
     const chips = [...kindsOf].map(([k, n]) => `<span class="cm-chip"><b>${fmt(n)}</b> ${esc(rows[k]?.plural && n > 1 ? rows[k].plural : rows[k]?.name || k)}</span>`).join('');
-    const fighters = list.some(r => r.kind !== 'worker' && r.draw !== 'wagon');
+    const fighters = list.some(r => r.kind !== 'worker' && r.draw !== 'wagon' && (rows[r.kind]?.dmg ?? 0) > 0);
     const acts = [];
     if (fighters) {
       acts.push(btn('amove', 'Attack-move', { hint: 'amove', primary: app.orderMode === 'amove' }), btn('hold', 'Hold', { hint: 'hold' }), btn('patrol', 'Patrol', { hint: 'patrol', primary: app.orderMode === 'patrol' }));

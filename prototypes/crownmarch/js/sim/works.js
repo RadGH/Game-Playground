@@ -644,7 +644,7 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
       }
     }
     // ages
-    for (const em of empires.values()) if (em.E.ageUp && t >= em.E.ageUp.done) { const n = ageFinish(em.E); events.push({ t: 'age', seat: em.seat, age: n }); say(em.seat, `Your people enter the ${ages.ages[n - 1].name}.`, 'good'); }
+    for (const em of empires.values()) if (em.E.ageUp && t >= em.E.ageUp.done) { const n = ageFinish(em.E); events.push({ t: 'age', seat: em.seat, age: n }, { t: 'era', seat: em.seat, age: n }); say(em.seat, `Your people enter the ${ages.ages[n - 1].name}.`, 'good'); }
     // R5: the science labs every 2 s, hospitals once a second, repair wagons every step
     if (RS && t >= labAt) { labAt = t + (RS.tick || 2); labStep(); }
     if (t >= careAt) { careAt = t + 1; careStep(); }

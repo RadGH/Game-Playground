@@ -231,7 +231,7 @@ export function weaponKind(id, name = '') {
   if (/shield|buckler|targe|pavise|scutcheon|aegis|bulwark/.test(s)) return 'shield';
   if (/orb|starglass/.test(s)) return 'orb';
   if (/tome|codex|folio|grimoire|book/.test(s)) return 'tome';
-  if (/xbow|crossbow|arbalest|repeater/.test(s)) return 'crossbow';
+  if (/xbow|crossbow|arbalest|repeater|musket|rifle|wpn_gun_/.test(s)) return 'crossbow';   // (2026-12-17, Crownmarch R5: guns aim and fire like crossbows)
   if (/\bbow|_bow|recurve|longbow|flatbow|sunbow/.test(s)) return 'bow';
   if (/(^|[^a-z])g(sword|axe|hammer)|great|claymore|maul|sledge|bardiche|longaxe|war pick/.test(s)) return 'twohander';
   if (/spear|partisan|harpoon|glaive|halberd|(^|[^a-z])pike|(^|[^a-z])lance/.test(s)) return 'spear';   // not the 'pike' in 'spiked'

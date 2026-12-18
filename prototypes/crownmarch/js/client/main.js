@@ -514,7 +514,7 @@ const hud = (() => {
       }
       if (b.upgrading) { const U = K[b.upgrading.to]; state = `Becoming ${/^[AEIOU]/.test(U.name) ? 'an' : 'a'} ${U.name} · ${fmt(Math.floor(100 * b.upgrading.progress / b.upgrading.need))}%`; lines.push(bar(b.upgrading.progress, b.upgrading.need, 'cm-bar-build')); }
       if (k.farm) { const extra = app.mods()?.farm || 0; lines.push(`<p class="cm-card-line">Grows ${fmt(1000 + extra)} food every economy tick${extra ? ` (Farming +${fmt(extra)})` : ''}${e.profile === 'gatherers' ? ', a fifth more for Gatherers' : ''}.</p>`); }
-      if (k.comfort) lines.push(k.comfort.grow >= 0 ? `<p class="cm-card-line">Houses within ${fmt(k.comfort.reach)} m grow ${fmt(k.comfort.grow)} a second faster.</p>` : `<p class="cm-card-line cm-bad">Its smoke slows every house within ${fmt(k.comfort.reach)} m by ${fmt(-k.comfort.grow)} people a second.</p>`);
+      if (k.comfort) lines.push(k.comfort.grow >= 0 ? `<p class="cm-card-line">Houses within ${fmt(Math.round(k.comfort.reach))} m grow ${fmt(k.comfort.grow)} a second faster.</p>` : `<p class="cm-card-line cm-bad">Its smoke slows every house within ${fmt(Math.round(k.comfort.reach))} m by ${fmt(-k.comfort.grow)} people a second.</p>`);
       if (k.heals) lines.push(`<p class="cm-card-line">Heals your hurt people (not machines) within ${fmt(k.heals.reach)} m: ${fmt(k.heals.rate)} life a second.</p>`);
       if (k.supply || k.power) lines.push(RU.powerLine(b));
       if (k.lab && mine) { const L = RU.labCard(b, btn); lines.push(...L.lines); acts.push(...L.acts); }
@@ -799,7 +799,8 @@ bootText('Lighting the camp', 0.96);
   if (s > 0) await units.spawn('spearman', s, c[0] + 12, c[1] - 4, 0);
 }
 // ?bot=1 (or =instant): a bot builds your town; ?speed=4: the sim runs faster (pictures, frame checks, watching it grow)
-if (Q.get('bot')) units.worker.postMessage({ t: 'bot', seat: 0, instant: Q.get('bot') === 'instant' });
+// (R5: ?collect=1 — the bot also builds one of every building and trains one of every unit its age opens)
+if (Q.get('bot')) units.worker.postMessage({ t: 'bot', seat: 0, instant: Q.get('bot') === 'instant', collect: Q.has('collect') });
 if (Q.get('speed')) units.worker.postMessage({ t: 'speed', speed: +Q.get('speed') });
 renderer.compile(scene, camera);
 $('#boot').remove();

@@ -150,6 +150,8 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
   // ---------------------------------------------------------------- what a page gets when it comes in
   function sendFull(c) {
     const W = S.works, ev = [];
+    // (R5: every empire's age first, so each town is drawn in its era)
+    for (const em of W.empires.values()) ev.push({ t: 'era', seat: em.seat, age: em.E.age });
     for (const b of W.town.buildings.values()) ev.push({ t: 'b+', b: W.record(b) });
     W.felled.forEach((f, i) => { if (f) ev.push({ t: 'tree', id: i, felled: true }); });
     for (const f of W.fires) ev.push({ t: 'fire+', id: f.id, b: f.b, at: [f.x, f.z] });

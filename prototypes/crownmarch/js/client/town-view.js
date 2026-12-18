@@ -48,6 +48,14 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
     return best ?? Math.PI;
   }
   const seedOf = b => (b.id * 2654435761) >>> 0;
+  // ---------------------------------------------------------------- R5: era looks — each empire's buildings in the look of the band its age is in
+  const ERA = data.eras || { bands: [{ from: 1 }], walls: { 1: 'palisade' }, towers: {} };
+  const seatAge = new Map();                       // seat → its empire's age (the 'era' events; your own from the town numbers)
+  const bandOf = seat => { const a = seatAge.get(seat) || 1; let k = 0; ERA.bands.forEach((bd, i) => { if (a >= bd.from) k = i; }); return k; };
+  const eraOf = b => ERA.bands[bandOf(b.seat)] || ERA.bands[0];
+  /** A plain building in its era: the band's walls and roof (a landmark keeps its own walls; from the third band its roof too follows). */
+  const era = (b, spec, landmark = false) => { const E = eraOf(b); if (!landmark) Object.assign(spec, { style: E.style, roofKind: E.roofKind, ...(E.roofShape && spec.cells?.[0] >= 3 ? { roofShape: E.roofShape } : {}) }); else if (bandOf(b.seat) >= 2 && E.roofKind) spec.roofKind = E.roofKind; return spec; };
+  const fortStyle = b => { const k = K[b.kind]; return k.tower ? (ERA.towers[b.kind] || 'palisade') : ERA.walls[k.tier || 1] || 'palisade'; };
   /** A house spec for a building kind (the hut tiers, landmarks, plain houses). */
   function houseSpec(kind, b, tier = 0) {
     const at = [b.x, b.z], facing = facingOf(b), seed = seedOf(b) % 9973;
@@ -56,15 +64,29 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
       case 'hut': return { at, facing, seed, roof: seed % 4, plaster: Math.floor(seed / 7) % 4, ...TIERS[tier].look };
       case 'townhall': return { at, facing, seed, kind: 'townhall', style: 'timber', roofKind: 'shingles' };
       case 'stonehall': return { at, facing, seed, kind: 'townhall' };
+      // R5: the Steel Town Hall — a third storey and lead roofs
+      case 'steelhall': return { at, facing, seed, kind: 'townhall', storeys: 3, roofKind: 'leadslate', style: 'stone' };
       case 'woodcutter': return { at, facing, seed, kind: 'shed' };
-      case 'barracks': return { at, facing, seed, cells: [3, 2], storeys: 2, style: 'stonetimber', roofKind: 'clay' };
+      case 'barracks': return era(b, { at, facing, seed, cells: [3, 2], storeys: 2, style: 'stonetimber', roofKind: 'clay' });
       // R3: the barracks' upgrades — stone and slate for the Improved Barracks, timber for the range, a big-doored workshop
-      case 'barracks2': return { at, facing, seed, cells: [3, 2], storeys: 2, style: 'stone', roofKind: 'slate' };
-      case 'archery': return { at, facing, seed, cells: [3, 2], storeys: 1, style: 'timber', roofKind: 'shingles' };
-      case 'siege': return { at, facing, seed, type: 'workshop', cells: [3, 2], storeys: 1, style: 'stonetimber', roofKind: 'slate' };
-      case 'tavern': return { at, facing, seed, kind: 'inn' };
-      case 'chapel': return { at, facing, seed, kind: 'chapel' };
-      case 'firestation': return { at, facing, seed, type: 'workshop', cells: [3, 2], storeys: 1, style: 'timber', roofKind: 'shingles' };
+      // (R5: from the Guild Age their roofs follow the era, the Improved Barracks with a cross gable)
+      case 'barracks2': return { at, facing, seed, cells: [3, 2], storeys: 2, style: 'stone', roofKind: bandOf(b.seat) >= 2 ? eraOf(b).roofKind : 'slate', ...(bandOf(b.seat) >= 2 ? { roofShape: 'cross' } : {}) };
+      case 'archery': return era(b, { at, facing, seed, cells: [3, 2], storeys: 1, style: 'timber', roofKind: 'shingles' });
+      case 'siege': return { at, facing, seed, type: 'workshop', cells: [3, 2], storeys: 1, style: 'stonetimber', roofKind: bandOf(b.seat) >= 2 ? eraOf(b).roofKind : 'slate' };
+      case 'tavern': return era(b, { at, facing, seed, kind: 'inn' }, true);
+      case 'chapel': return era(b, { at, facing, seed, kind: 'chapel' }, true);
+      case 'firestation': return era(b, { at, facing, seed, type: 'workshop', cells: [3, 2], storeys: 1, style: 'timber', roofKind: 'shingles' });
+      // R5: the age 5-12 buildings and the foundation buildings R2 left (House Kit landmarks), each in its era
+      case 'stables': return era(b, { at, facing, seed, kind: 'stable', cells: [3, 3] }, true);
+      case 'cloister': return era(b, { at, facing, seed, kind: 'cloister' }, true);
+      case 'training': return era(b, { at, facing, seed, kind: 'drillyard', cells: [3, 2] }, true);
+      case 'lab': return era(b, { at, facing, seed, kind: 'lab' }, true);
+      case 'theatre': return era(b, { at, facing, seed, kind: 'theatre' }, true);
+      case 'hospital': return era(b, { at, facing, seed, kind: 'hospital' }, true);
+      case 'markethall': return era(b, { at, facing, seed, kind: 'markethall' }, true);
+      case 'bathhouse': return era(b, { at, facing, seed, kind: 'bathhouse' }, true);
+      case 'powerplant': case 'smallplant': case 'coalplant': case 'nuclearplant': case 'solarplant': case 'fusionplant':
+        return { at, facing, seed, kind: 'powerhouse', ...(kind === 'powerplant' ? { storeys: 1 } : {}) };
     }
     return null;
   }
@@ -79,6 +101,12 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
     if (kind === 'archery') out.push({ kind: 'hay-bales', at: at(4.4, -4.6), facing: f }, { kind: 'tool-rack', at: at(-4.6, -4.4), facing: f });
     if (kind === 'siege') out.push({ kind: 'shot-pile', at: at(4.4, -4.4), facing: f }, { kind: 'timber-pile', at: at(-4.4, -4.6), facing: f });
     if (kind === 'tavern') out.push({ kind: 'bench', at: at(4, -5), facing: f });
+    if (kind === 'stables') out.push({ kind: 'hay-bales', at: at(-4.6, -4.4), facing: f });
+    if (kind === 'training') out.push({ kind: 'tool-rack', at: at(4.6, -4.4), facing: f }, { kind: 'hay-bales', at: at(-4.4, -4.6), facing: f });
+    if (kind === 'lab') out.push({ kind: 'crate', at: at(4.6, -3.2), facing: f });
+    if (kind === 'hospital') out.push({ kind: 'bench', at: at(-4, -4.4), facing: f });
+    if (kind === 'coalplant') out.push({ kind: 'log-pile', at: at(4.6, -4.2), facing: f }, { kind: 'stone-pile', at: at(-4.6, -4.4), facing: f });
+    if (kind === 'smallplant') out.push({ kind: 'timber-pile', at: at(4.4, -4.4), facing: f });
   }
   /** Everything a building adds to its chunk's description. sites: the kit's staged construction (by house id). */
   function describe(b, D) {
@@ -92,9 +120,13 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
     const tier = b.house ? (b.house.rebuild ? b.house.rebuild.to : b.house.tier) : 0;
     // ---- grid pieces
     if (k === 'road') { if (done) D.grid.roads.push([b.i0, b.j0]); else D.pads.push({ at: [cx, cz], size: [cell - 0.2, cell - 0.2], surface: 'dirt' }); return; }
-    if (k === 'wall') { if (done) D.grid.walls.push([b.i0, b.j0]); else D.props.push({ kind: 'log-bundle', at: [cx, cz], facing: 0 }); return; }
-    if (k === 'gate') { if (done) D.grid.gates.push({ i: b.i0, j: b.j0, axis: b.gate?.axis || 'z', id: b.id }); else D.props.push({ kind: 'log-bundle', at: [cx, cz], facing: Math.PI / 2 }); return; }
-    if (k === 'tower' || k === 'guardtower') { if (done) D.grid.towers.push([b.i0, b.j0]); else D.props.push({ kind: 'scaffold', at: [cx, cz], facing: 0, w: 3.4, d: 3.4, h: 5 * Math.max(0.2, p) }); return; }
+    // (R5: walls, gates and towers in their tier's style — palisade, stone town wall, castle — the House Kit's mixed grid)
+    const K0 = K[k];
+    if (K0.wall) { if (done) D.grid.walls.push([b.i0, b.j0, fortStyle(b)]); else D.props.push({ kind: 'log-bundle', at: [cx, cz], facing: 0 }); return; }
+    if (K0.gate) { if (done) D.grid.gates.push({ i: b.i0, j: b.j0, axis: b.gate?.axis || 'z', id: b.id, style: fortStyle(b) }); else D.props.push({ kind: 'log-bundle', at: [cx, cz], facing: Math.PI / 2 }); return; }
+    if (K0.tower) { if (done) D.grid.towers.push([b.i0, b.j0, fortStyle(b)]); else D.props.push({ kind: 'scaffold', at: [cx, cz], facing: 0, w: 3.4, d: 3.4, h: 5 * Math.max(0.2, p) }); return; }
+    // R5: the Lantern (from the Fort Age): a cast-iron lamp post on a ring of stones in place of the fire
+    if (k === 'lantern' && !b.upgrading) { D.props.push({ kind: 'lamp-post', at: [cx, cz], facing: 0 }); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; D.props.push({ kind: 'stone-pile', at: [cx + Math.cos(a) * 1.5, cz + Math.sin(a) * 1.5], facing: a }); } return; }
     if (k === 'campfire' || k === 'firepit') {
       if (goingUp && !done) { D.props.push({ kind: 'log-pile', at: [cx, cz], facing: 0 }); return; }
       D.props.push({ kind: 'cookfire', at: [cx, cz], facing: 0 });
@@ -202,7 +234,14 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
       case 'fire+': fires.set(ev.id, { at: ev.at, t: 0, b: ev.b }); break;
       case 'fire-': fires.delete(ev.id); break;
       case 'tree': fall(ev.id); break;
+      // R5: an empire's age (its own with every town update; others' with the 'era' event): a new band redraws its town
+      case 'era': setAge(ev.seat, ev.age); break;
+      case 'emp': if (ev.e?.age && ev.seat != null) setAge(ev.seat, ev.e.age); break;
     }
+  }
+  function setAge(seat, age) {
+    const before = bandOf(seat); seatAge.set(seat, age);
+    if (bandOf(seat) !== before) for (const b of town.buildings.values()) if (b.seat === seat) touch(b);
   }
   /** Move a site to the stage its progress says (no rebuild). */
   function stage(b) {
@@ -325,6 +364,22 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
   const wagons = new Map();          // unit id → { group, team: [Tabard extras], oxen: [Fauna Kit animals] }
   let oxKit = null, oxLoad = null;
   const proto = (kind, look) => { const key = kind + '|' + (look || ''); if (!protos.has(key)) protos.set(key, hk.build({ props: [{ kind, at: [0, 0], facing: 0, ...(look ? { look } : {}) }] }, { shadows: quality === 'high' }).group); return protos.get(key); };
+  /** R5: a Vehicle Kit machine for a unit (the airship, the repair wagon): its model, its height above the ground, what moves. */
+  let vk = null, vkLoad = null;
+  function vehicle(r, K) {
+    if (!vk) { vkLoad ||= import('../../../../vehiclekit/js/kit.js').then(m => (vk = m)).catch(e => { console.warn('crownmarch: no Vehicle Kit', e); vk = false; }); if (vk === null || vk === undefined) return null; }
+    let group = null;
+    try { if (vk && vk.CATALOG?.[K.vehicle]) group = vk.buildModel(K.vehicle, { paint: K.paint || undefined }); } catch (e) { console.warn('crownmarch: vehicle', K.vehicle, e); }
+    // (no model for it yet: the settlers' wagon stands in, raised if it flies)
+    if (!group) group = proto('wagon', 'empty').clone();
+    group.name = r.kind; root.add(group);
+    if (K.drawScale) group.scale.setScalar(K.drawScale);
+    let rollAcc = 0, lx = r.x, lz = r.z;
+    const anim = (dt, rr) => { const d = Math.hypot(rr.x - lx, rr.z - lz); lx = rr.x; lz = rr.z; rollAcc += d; if (vk?.animateModel) try { vk.animateModel(group, { roll: d, spin: dt * 6 }); } catch { /* a model without movers */ } };
+    const w = { group, piece: 'vehicle', team: [], phase: 0, oxen: null, fly: K.fly || 0, anim };
+    if (K.oxen) oxen(w);
+    return w;
+  }
   function oxen(w) {
     if (w.oxen || w.oxWait) return;
     w.oxWait = true;
@@ -336,27 +391,38 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
         for (const o of pair) { o.group.traverse(q => { if (q.isMesh) { q.castShadow = quality === 'high'; q.receiveShadow = false; } }); root.add(o.group); }
         w.oxen = pair;
         // the two settlers no longer pull: one walks as the driver
-        if (w.team.length > 1) units.dropExtra(w.team.pop());
+        if (w.team?.length > 1) units.dropExtra(w.team.pop());
       } catch (e) { console.warn('crownmarch: the ox team could not be built (two settlers pull instead)', e); }
     });
   }
   function wagonsUpdate(dt) {
     for (const r of units.list) {
-      if (!r || (r.draw !== 'wagon' && r.draw !== 'piece')) continue;
+      if (!r || (r.draw !== 'wagon' && r.draw !== 'piece' && r.draw !== 'vehicle')) continue;
       let w = wagons.get(r.id);
-      if (r.gone || (r.dead && r.draw === 'piece' && w && (w.deadT = (w.deadT || 0) + dt) > 6)) { if (w) { w.group.removeFromParent(); for (const s of w.team) units.dropExtra(s); for (const o of w.oxen || []) o.group.removeFromParent(); wagons.delete(r.id); } continue; }
+      if (r.gone || (r.dead && r.draw !== 'wagon' && w && (w.deadT = (w.deadT || 0) + dt) > 6)) { if (w) { w.group.removeFromParent(); for (const s of w.team) units.dropExtra(s); for (const o of w.oxen || []) o.group.removeFromParent(); wagons.delete(r.id); } continue; }
       if (r.gone) continue;
       if (!w) {
         const K = units.rows?.[r.kind] || {};
-        const piece = r.draw === 'wagon' ? 'wagon' : K.piece === 'catapult' ? 'trebuchet' : K.piece;
-        const group = proto(piece, r.draw === 'piece' ? 'cocked' : null).clone(); group.name = r.kind; root.add(group);
-        if (r.draw === 'piece') group.scale.setScalar(0.36);
-        w = { group, piece, team: [units.extra('folk', r.seat), units.extra('folk', r.seat)], phase: 0, oxen: null };
+        if (r.draw === 'vehicle') { w = vehicle(r, K); if (!w) continue; }
+        else {
+          const piece = r.draw === 'wagon' ? 'wagon' : K.piece === 'catapult' ? 'trebuchet' : K.piece;
+          const group = proto(piece, r.draw === 'piece' ? 'cocked' : null).clone(); group.name = r.kind; root.add(group);
+          // (R5: the Heavy and the Steel War Catapult: bigger trebuchets)
+          if (r.draw === 'piece') group.scale.setScalar(K.pieceScale || 0.36);
+          w = { group, piece, team: [units.extra('folk', r.seat), units.extra('folk', r.seat)], phase: 0, oxen: null };
+          if (r.draw === 'wagon') oxen(w);
+        }
         wagons.set(r.id, w);
-        if (r.draw === 'wagon') oxen(w);
       }
       const y = M.walkY(r.x, r.z);
       w.group.position.set(r.x, y, r.z);
+      // R5: a machine from the Vehicle Kit (the airship flies at its height, its rotors / wheels turning; the repair wagon)
+      if (r.draw === 'vehicle') {
+        w.group.visible = !r.dead; w.group.position.y = y + (w.fly || 0) * (r.dead ? Math.max(0, 1 - (w.deadT || 0) / 2) : 1); w.group.rotation.y = Math.PI - r.yaw; w.anim?.(dt, r);
+        // the repair wagon's team: the settlers' wagon's two oxen in the yoke, ahead of its draw pole
+        if (w.oxen) { const fx = Math.sin(r.yaw), fz = -Math.cos(r.yaw), sx = -fz, sz = fx; w.oxen.forEach((o, k) => { const off = k ? 0.75 : -0.75, ox = r.x + fx * 4.4 + sx * off, oz = r.z + fz * 4.4 + sz * off; o.group.position.set(ox, M.walkY(ox, oz), oz); o.group.rotation.y = Math.PI - r.yaw; o.group.visible = !r.dead; o.update(dt, { speed: r.moving ? 8.7 : 0 }); }); }
+        continue;
+      }
       const fx = Math.sin(r.yaw), fz = -Math.cos(r.yaw), sx = -fz, sz = fx;
       if (r.draw === 'wagon') {
         w.group.rotation.y = -r.yaw;

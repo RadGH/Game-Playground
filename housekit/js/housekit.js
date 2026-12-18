@@ -18,7 +18,7 @@ export { siteState, siteBoxes, siteParts, partShown, STAGES, prefabBoxes, prefab
 import { describeLayout } from './layout.js';
 import { propKinds } from './describe.js';
 import { describeArena } from './arena.js';
-import { describeWalls, describeGridFort, CASTLE } from './castle.js';
+import { describeWalls, describeGridFort, describeGridFortMixed, CASTLE } from './castle.js';
 import { describeGridRoads } from './layout.js';
 import { planTown } from './town.js';
 import { townDecor } from './decor.js';
@@ -26,7 +26,7 @@ import { roadIssues } from './roads.js';
 import { industryList } from './trades.js';
 
 export { describeArena } from './arena.js';
-export { describeCastle, describeWalls, CASTLE, castleStyles, describeGridFort, gridGateLeaf } from './castle.js';
+export { describeCastle, describeWalls, CASTLE, castleStyles, describeGridFort, describeGridFortMixed, gridGateLeaf } from './castle.js';
 export { describeGridRoads } from './layout.js';
 
 export { describeLayout } from './layout.js';
@@ -60,7 +60,7 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
     let GF = null;
     if (desc.grid) {
       const G = desc.grid;
-      if (G.walls?.length || G.gates?.length || G.towers?.length) { GF = describeGridFort(G, CASTLE, S, { groundAt }); L.world.push(...GF.parts); L.boxes.push(...GF.boxes); }
+      if (G.walls?.length || G.gates?.length || G.towers?.length) { GF = describeGridFortMixed(G, CASTLE, S, { groundAt }); L.world.push(...GF.parts); L.boxes.push(...GF.boxes); }
       if (G.roads?.length) L.world.push(...describeGridRoads({ cells: G.roads, cell: G.cell, origin: G.origin, surface: G.surface }, groundAt));
     }
     const group = new THREE.Group(); group.name = 'housekit';

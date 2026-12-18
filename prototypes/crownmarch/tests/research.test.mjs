@@ -251,3 +251,34 @@ test('abilities: evade, flyers out of melee reach, unseen assassins, priests, th
   assert.equal(L.ok, true); assert.equal(L.n, 4);
   assert.ok(crew.every(id => !S.unit(id).aboard));
 });
+
+test('protocol 2 and the R5 messages (an R4 page is told to reload)', async () => {
+  const P = await import('../js/net/protocol.js');
+  assert.equal(P.PROTOCOL, 2);
+  for (const t of ['research', 'abort', 'profile', 'board', 'land']) assert.ok(P.CMD_TYPES.has(t), t);
+  for (const t of ['research', 'researched', 'profile', 'power']) assert.ok(P.EVENT_ROUTE.SEAT.has(t), t);
+  assert.ok(P.EVENT_ROUTE.ALL.has('era'));
+  assert.equal(P.validate({ t: 'cmd', msg: { t: 'research', line: 'weapons' } }), null);
+});
+
+test('every unlock of ages 1–12 is reachable: a bot reaches the Clockwork Age and builds / trains every one', async () => {
+  const { createEmpireBot } = await import('../js/sim/bot.js');
+  const { unlocks } = await import('../tools/r5-run.mjs');
+  const G = makeSim({ T: { grace: 1e9, waves: 0, lairs: 0 } });
+  const { S, seat, W } = G;
+  const bot = createEmpireBot(S, seat, { instant: true, collect: true });
+  const got = new Set();
+  for (let k = 0; k < Math.round(1500 / STEP) && got.size < unlocks(12).length; k++) {
+    bot.step(); S.step();
+    for (const e of S.drain()) {
+      if ((e.t === 'built' || e.t === 'upgraded') && e.seat === seat) got.add('b:' + e.kind);
+      if (e.t === 'trained' && e.seat === seat) got.add('u:' + e.kind);
+    }
+    if (k % 400 === 0) { for (const u of S.units) if (u.seat === seat && !u.dead) got.add('u:' + u.kind); for (const b of W.town.buildings.values()) if (b.seat === seat && !b.site) got.add('b:' + b.kind); }
+  }
+  for (const u of S.units) if (u.seat === seat) got.add('u:' + u.kind);
+  for (const b of W.town.buildings.values()) if (b.seat === seat && !b.site) got.add('b:' + b.kind);
+  const missing = unlocks(12).filter(x => !got.has(x.id)).map(x => `${x.name} (${x.age})`);
+  assert.equal(W.emp(seat).E.age, 12, 'the Clockwork Age');
+  assert.deepEqual(missing, [], 'every unlock of ages 1-12');
+});

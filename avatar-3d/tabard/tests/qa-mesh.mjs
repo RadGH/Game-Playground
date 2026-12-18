@@ -106,7 +106,12 @@ export function checkMesh(M, texSize = 512, debug = false) {
   let nonManifold = 0, open = 0, flipped = 0;
   for (const r of edges.values()) { if (r.n > 2) nonManifold++; else if (r.n === 1) open++; else if (r.fw !== 1) flipped++; }
   // overlapping layers: a spatial grid of triangles, each pair tested at 4 sample points
-  const cell = 0.01, grid = new Map();
+  // (2026-12-17, for the Vehicle Kit's airship: a 9 m curved envelope of big triangles filled tens of millions of 1 cm
+  // cells) the grid's cell grows with the triangles — a third of their mean size, never under 1 cm. Bigger cells only add
+  // candidate pairs (each still tested exactly), so the result is the same; Tabard's small props keep 1 cm.
+  let ext = 0, nExt = 0;
+  for (let t = 0; t < nT; t++) { if (bad[t]) continue; const [a, b, c] = T3[t]; ext += Math.max(...[0, 1, 2].map(k => Math.max(a[k], b[k], c[k]) - Math.min(a[k], b[k], c[k]))); nExt++; }
+  const cell = Math.max(0.01, nExt ? ext / nExt / 3 : 0.01), grid = new Map();
   const ck = (x, y, z) => `${x},${y},${z}`;
   for (let t = 0; t < nT; t++) {
     if (bad[t]) continue; const [a, b, c] = T3[t];

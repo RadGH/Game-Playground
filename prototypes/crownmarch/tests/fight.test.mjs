@@ -203,31 +203,7 @@ test('waves: after the grace period, two war bands with captains at the Strength
   for (let k = 1; k < a1.length; k++) assert.ok(a1[k].at - a1[k - 1].at >= 91);
 });
 
-test('the Black Keep: 30 guards + the Iron Regent, each back at its spot 600 s after it dies; the Regent falls = victory', () => {
-  const { S, run } = makeSim({ T: { waves: 0, lairs: 0 } });
-  run(0.2);
-  const K = S.foes.keep;
-  assert.equal(K.spots.length, 30);
-  const boss = S.unit(K.boss);
-  assert.equal(boss.kind, 'iron_regent'); assert.equal(boss.maxHp, 400000); assert.equal(boss.armour, 1000);
-  const counts = {}; for (const s of K.spots) counts[s.kind] = (counts[s.kind] || 0) + 1;
-  assert.deepEqual(counts, { keep_guard: 9, crown_guard: 7, keep_catapult: 5, rebel_guardian: 5, court_mage: 2, warmaster: 1, high_adviser: 1 });
-  // every spot inside the Keep's land, every guard on its own walkable cell
-  for (const s of K.spots) assert.ok(Math.hypot(s.at[0] - S.march.places.keep.at[0], s.at[1] - S.march.places.keep.at[1]) < 120, s.kind);
-  // a guard dies: back 600 s later at the same spot
-  const s0 = K.spots[0], g0 = S.unit(s0.unit);
-  S.combat.die(g0, { seat: 0 }, 'killed');
-  run(599);
-  assert.ok(S.unit(s0.unit)?.dead !== false || s0.back != null, 'not yet');
-  run(2);
-  const again = S.unit(s0.unit);
-  assert.ok(again && !again.dead && again.kind === s0.kind, 'back');
-  assert.ok(Math.hypot(again.x - s0.at[0], again.z - s0.at[1]) < 3, 'at its spot');
-  // the boss: victory for everyone
-  S.combat.die(boss, { seat: 0 }, 'killed');
-  run(0.1);
-  assert.ok(S.foes.won);
-});
+// (R8: the whole Black Keep — its 244 spots, respawn, the boss fight, victory — is tests/keep.test.mjs)
 
 test('the boss is reachable on foot from the Crossing (causeway, the curtain\'s gateway, the bailey gate)', async () => {
   const { createFlows, UNREACHED } = await import('../js/sim/flow.js');

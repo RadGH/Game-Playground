@@ -299,7 +299,10 @@ test('rebel camps: workers raise their four buildings, war bands (4 + the Warchi
   const c = S.unit(S.happen.camps[0].unit);
   const built = S.units.filter(u => u.rebelBuilt && !u.dead);
   assert.ok(built.length >= 2, 'buildings: ' + built.map(b => b.kind));
+  // (R8: more seeded rolls run now — a second camp may have come by then: each building is measured from its own camp)
+  const campsNow = S.happen.camps.map(o => S.unit(o.unit)).filter(Boolean);
   for (const b of built) {
+    const c = campsNow.reduce((a, o) => (Math.hypot(o.x - b.x, o.z - b.z) < Math.hypot(a.x - b.x, a.z - b.z) ? o : a), campsNow[0]);
     const d = Math.hypot(b.x - c.x, b.z - c.z), a = Math.atan2(b.z - c.z, b.x - c.x) * 180 / Math.PI;
     const k = Object.entries(QD.rebelCamps.build).find(([dd, kind]) => kind === b.kind && Math.abs(d - (4 * +dd + 30)) < 6);
     assert.ok(k, `${b.kind} at ${d.toFixed(1)} m ${a.toFixed(0)}°`);
@@ -333,7 +336,7 @@ test('saving: quests and events round-trip; the R6 fixture (format 3) loads and 
   takeType(S, h, 'camp'); S.happen.roll(20); S.happen.roll(13);
   run(40);
   const blob = JSON.parse(JSON.stringify(S.saveState()));
-  assert.equal(blob.format, SAVE_FORMAT); assert.equal(SAVE_FORMAT, 4);
+  assert.equal(blob.format, SAVE_FORMAT); assert.ok(SAVE_FORMAT >= 4);
   const S2 = createSim({ march: march(true), kinds: data.kinds, tuning: { ...data.tuning, waves: 0, lairs: 1, grace: 0 }, seed: 5, data: data.buildings, ages: data.ages, foes: data.foes, rules: data.rules, research: data.research, heroes: data.heroes, items: data.items, quests: QD });
   S2.loadState(blob);
   for (let k = 0; k < 400; k++) { S.step(); S2.step(); }
@@ -350,10 +353,10 @@ test('saving: quests and events round-trip; the R6 fixture (format 3) loads and 
   assert.ok(S3.quests.givers.some(g => g.quest) || S3.quests.amount >= 0);
   assert.ok(S3.happen.counts.rolls >= 2, 'the events roll on');
   assert.equal(S3.heroes.heroes[0].hd.cls, 'wizard');
-  assert.equal(S3.saveState().format, 4);
-  // protocol 4
+  assert.equal(S3.saveState().format, SAVE_FORMAT);
+  // protocol 4 (or later)
   const P = await import('../js/net/protocol.js');
-  assert.equal(P.PROTOCOL, 4);
+  assert.ok(P.PROTOCOL >= 4);
   for (const t of ['quest', 'handin']) assert.equal(P.validate({ t: 'hero', msg: { t } }), null, t);
   for (const t of ['quest', 'questMonster', 'rats', 'plague', 'boom']) assert.ok(P.EVENT_ROUTE.SEAT.has(t), t);
   for (const t of ['giver', 'giver-', 'obelisk', 'rebelCamp', 'campAttack', 'campEnd', 'wagon', 'wagonEnd', 'rebelBand']) assert.ok(P.EVENT_ROUTE.ALL.has(t), t);

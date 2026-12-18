@@ -46,7 +46,7 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
     bots: Number.isInteger(opts.bots) ? Math.max(0, Math.min(15, opts.bots)) : 0, botRole: ROLES.includes(opts.botRole) ? opts.botRole : 'both',
   };
   const M = cloneMarch(M0);
-  const S = createSim({ march: M, kinds: data.kinds, tuning: { ...data.tuning, difficulty: O.difficulty }, seed: (code.charCodeAt(0) * 7919 + code.charCodeAt(3)) >>> 0, data: data.buildings, ages: data.ages, foes: data.foes, rules: data.rules, research: data.research, heroes: data.heroes, items: data.items, quests: data.quests || null });
+  const S = createSim({ march: M, kinds: data.kinds, tuning: { ...data.tuning, difficulty: O.difficulty }, seed: (code.charCodeAt(0) * 7919 + code.charCodeAt(3)) >>> 0, data: data.buildings, ages: data.ages, foes: data.foes, rules: data.rules, research: data.research, heroes: data.heroes, items: data.items, quests: data.quests || null, keep: data.keep || null });
   const owners = [];               // seat → { token, acct, name, bot, kicked, seen }
   const banned = new Set();        // tokens / accounts the host sent out
   const bots = new Map();          // seat → { eb, hb, care }
@@ -193,6 +193,7 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
       }
       case 'hero': { let res; try { res = S.heroCmd(me, m.msg); } catch { res = { ok: false, reason: 'That could not be done.' }; } dirty = true; return reply(c, m.ref, res); }
       case 'coop': { const res = S.coopCmd(me, m.msg); dirty = true; return reply(c, m.ref, res); }
+      case 'vote': { const res = S.vote(me, Number.isInteger(m.level) ? m.level : null); dirty = true; return reply(c, m.ref, res); }
       case 'unit': {
         const u = S.unit(m.id);
         return reply(c, m.ref, u && S.combat ? { id: u.id, kind: u.kind, seat: u.seat, state: u.state, mode: u.mode, dead: !!u.dead, captain: !!u.captain, bonus: S.combat.bonusOf(u), ...S.combat.statsOf(u) } : null);
@@ -208,7 +209,7 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
         if (!isHost(c)) return;
         if (m.key === 'public' && typeof m.value === 'boolean') O.public = m.value;
         else if (m.key === 'care' && CARE.includes(m.value)) { O.care = m.value; if (O.care === 'idle') for (const [s, b] of [...bots]) if (b.care) bots.delete(s); }
-        else if (m.key === 'difficulty' && Number.isInteger(m.value)) { O.difficulty = Math.max(0, Math.min(7, m.value)); S.setTuning({ difficulty: O.difficulty }); }
+        else if (m.key === 'difficulty' && Number.isInteger(m.value)) { O.difficulty = Math.max(0, Math.min(7, m.value)); if (S.foes) S.foes.setDifficulty(O.difficulty); else S.setTuning({ difficulty: O.difficulty }); }
         else return;
         dirty = true; broadcastRoom(); return;
       }

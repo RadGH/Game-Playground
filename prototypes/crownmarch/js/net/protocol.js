@@ -6,7 +6,7 @@
 //
 // A client says hello { v, token, ticket? } and gets welcome { token, build }; an older page (another PROTOCOL) gets
 // err { code: 'version' } and the page tells the player to reload.
-export const PROTOCOL = 4;                    // 1: R4 — rooms, seats, the binary unit stream, co-op orders; 2: R5 — research, strengths, power, the airship; 3: R6 — hero classes and ways, skills, items, shops, the camp, mercenaries; 4: R7 — quests (take, hand in), the random events
+export const PROTOCOL = 5;                    // 1: R4 — rooms, seats, the binary unit stream, co-op orders; 2: R5 — research, strengths, power, the airship; 3: R6 — hero classes and ways, skills, items, shops, the camp, mercenaries; 4: R7 — quests (take, hand in), the random events; 5: R8 — the difficulty vote, the whole Keep and its fight, the foes' powers, the shared win / lose summary
 export const STEP_HZ = 20;                    // the sim's own step (js/sim/sim.js STEP = 0.05 s)
 export const SNAP_EVERY = 2;                  // a unit update every 2nd step: 10 a second
 export const FAR_EVERY = 5;                   // your own units out of your view: every 5th update (2 a second)
@@ -52,6 +52,7 @@ export const CLIENT_MSGS = Object.freeze({
   coop:   { fields: { msg: 'obj', ref: R }, rate: 4, burst: 10 },             // hire / fire / pay / giveFood / giveTp / share
   unit:   { fields: { id: 'int', ref: R }, rate: 6, burst: 12 },              // a unit's numbers for its card
   chat:   { fields: { text: 'str:160' }, rate: 1, burst: 5 },
+  vote:   { fields: { level: '?int', ref: R }, rate: 1, burst: 4 },               // R8: the difficulty vote (level 0–7; none = no vote)
   mark:   { fields: { x: 'num', z: 'num' }, rate: 1, burst: 4 },              // a ping on everyone's corner map
   // the host's tools
   kick:   { fields: { seat: 'int' }, rate: 2, burst: 4 },
@@ -123,13 +124,17 @@ export function createBuckets(now) {
 export const EVENT_ROUTE = {
   ALL: new Set(['item+', 'item-', 'b+', 'b-', 'b', 'gate', 'tree', 'cell', 'fire+', 'fire-', 'wave', 'strength', 'victory', 'defeat', 'defeatSoon', 'boss', 'hero', 'empire', 'hired', 'fired', 'pay', 'gift', 'share', 'paid', 'fallen', 'heroFallen', 'deserted', 'era',
     // R7: the quest givers, the towns' events, the Black Obelisk, rebel camps and their war bands
-    'giver', 'giver-', 'campAttack', 'campEnd', 'wagon', 'wagonEnd', 'obelisk', 'rebelCamp', 'rebelBand']),
+    'giver', 'giver-', 'campAttack', 'campEnd', 'wagon', 'wagonEnd', 'obelisk', 'rebelCamp', 'rebelBand',
+    // R8: the vote, the Iron Regent's fight (its phases, his advisers, the Judgement rings)
+    'vote', 'voteOver', 'difficulty', 'bossFight', 'bossPhase', 'bossCall', 'bossWarn', 'bossJudge']),
   SEAT: new Set(['emp', 'say', 'tick', 'age', 'ageStart', 'spent', 'book', 'built', 'unpacked', 'trained', 'wood', 'rank', 'levelup', 'heroDown', 'camp', 'rested', 'revived', 'taunt', 'research', 'researched', 'profile', 'power', 'boarded', 'landed',
     'bag', 'bought', 'sold', 'used', 'combined', 'pitched', 'forged', 'brewed', 'sacrificed', 'gifted', 'towerUp', 'hiredMerc', 'tp', 'toggled', 'heroType', 'inv', 'spirit',
     'quest', 'questMonster', 'handIn', 'rats', 'plague', 'boom', 'plagueEnd', 'boomEnd']),
   NEAR: new Set(['shot', 'boom', 'dmg', 'died', 'creeps', 'respawn', 'grew', 'shrank', 'upgraded', 'miss', 'stun', 'heal',
     'cast', 'pulse', 'wave', 'ray', 'burst', 'trap', 'buff', 'seen', 'inside', 'outside', 'travelled', 'called', 'templeSpell',
-    'questPaid', 'rebelBuild']),
+    'questPaid', 'rebelBuild',
+    // R8: the foes' casts, falling fire, a Spell Shield's block
+    'fcast', 'fwarn', 'fland', 'blocked']),
   DROP: new Set(['order', 'reface', 'settled', 'attack', 'bp', 'roll']),
 };
 

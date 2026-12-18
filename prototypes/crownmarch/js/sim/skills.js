@@ -38,6 +38,8 @@ export function heroSkills(H, hd) {
   if (hd.type === 'general') out.push({ id: 'calltoarms', tier: 1 });
   return out;
 }
+/** R8: the spells cast at one foe (a Spell Shield blocks them). */
+export const TARGETED = new Set(['fireball', 'goldstrike', 'souldrain', 'soulburn', 'mark', 'chain']);
 const firstBook = sk => { const i = (sk?.books || []).findIndex(t => t > 0); return i < 0 ? 0 : i + 1; };
 const tierVal = (sk, t) => (sk.tiers ? sk.tiers[Math.max(1, t) - 1] : null);
 /** The numbers of one skill for this hero (for its card and for the cast itself). */
@@ -171,6 +173,8 @@ export function createSkills(ctx, H) {
     hd.cds ||= {}; hd.cds[id] = now() + (n.cd || 0);
     if (hd.vanish && id !== 'vanish') endVanish(u);
     const ev = { t: 'cast', id: u.id, seat: u.seat, skill: id, tier: n.tier, at: [r1(u.x), r1(u.z)] };
+    // R8: a spell cast at one foe meets its Spell Shield first (the obelisk, rebel camps and their towers): blocked, spent
+    if (t && TARGETED.has(id) && ctx.powers?.blocked(t)) { ev.to = t.id; ev.tat = [r1(t.x), r1(t.z)]; ev.blocked = true; events.push(ev); return { ok: true, blocked: true }; }
     switch (id) {
       case 'spots': ev.spots = [...(ctx.mercs?.spots() || []), ...(ctx.quests?.spots(u.seat) || []), ...(ctx.happen?.spots() || [])]; break;     // R7: quests, rebel camps, the obelisk too
       case 'taunt': { let k = 0; near(u.x, u.z, sk.reach, o => { if (hostile(u.seat, o.seat) && !o.dead && !o.civil && o.dmg > 0) { ctx.combat.engage(o, u.id); k++; } return false; }); ev.n = k; ev.r = sk.reach; events.push({ t: 'taunt', id: u.id, seat: u.seat, n: k, at: ev.at, r: sk.reach }); break; }

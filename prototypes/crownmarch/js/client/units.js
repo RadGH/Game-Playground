@@ -41,7 +41,7 @@ export const REBEL_SEAT = FOE_SIDES[0];
 /** The friend / foe colours of the life bars. */
 const BAR = { mine: new THREE.Color('#5fe05a'), ally: new THREE.Color('#7fc8ff'), foe: new THREE.Color('#ff3b30'), back: new THREE.Color('#141010') };
 
-export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}, rules = null, research = null, heroes = null, items = null, quests = null, tuning, quality = 'medium', seats, data = null, ages = null, testKinds = false, stamp = 'r3' }) {
+export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}, rules = null, research = null, heroes = null, items = null, quests = null, keep = null, tuning, quality = 'medium', seats, data = null, ages = null, testKinds = false, stamp = 'r3' }) {
   const worker = new Worker(new URL('../sim/worker.js', import.meta.url), { type: 'module' });
   // R4: the sim behind units is the worker (solo) or the room server (online: js/client/net-link.js, the same messages)
   let link = worker, stepMs = STEP * 1000;
@@ -353,7 +353,7 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
     async ready(progress = () => {}) {
       const got = new Promise(r => { ready = r; });
       const T0 = Object.fromEntries(Object.keys(tuning).map(k => [k, tuning[k]]));
-      worker.postMessage({ t: 'init', spec, kinds, tuning: T0, seed: 1, data, ages, foes, rules, research, heroes, items, quests });
+      worker.postMessage({ t: 'init', spec, kinds, tuning: T0, seed: 1, data, ages, foes, rules, research, heroes, items, quests, keep });
       for (const st of seats) worker.postMessage({ t: 'seat', seat: { name: st.name, livery: st.livery, team: st.team, empire: !!st.empire } });
       const [r] = await Promise.all([got, army.prepare((t, p) => progress(t, p))]);
       booted = true;

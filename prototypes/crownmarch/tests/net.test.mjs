@@ -331,3 +331,28 @@ test('R7 online: a hero takes a quest over the wire (protocol 4), its news goes 
   await until(() => B.evs.some(e => e.t === 'campAttack'), 4000, 'the town\'s event');
   A.close(); B.close();
 });
+
+test('R8 online: the vote over the wire (the host\'s choice + a friend\'s, the average rounded down); the Iron Regent falls → every page gets the win with who did what', async () => {
+  const A = client(srv.port); await A.hello();
+  A.send({ t: 'create', name: 'Keep March', pname: 'Ann', role: 'both', difficulty: 4 });
+  const room = await until(() => A.last.room, 8000, 'the room');
+  const S = srv.hub.rooms.get(room.code).S;
+  const B = client(srv.port); await B.hello();
+  B.send({ t: 'join', code: room.code, pname: 'Bryn', role: 'hero' });
+  await until(() => B.last.room?.you === 1, 8000, 'Bryn\'s seat');
+  assert.equal(S.foes.level, 4, 'the host\'s New game choice is his vote');
+  const r = await B.ask({ t: 'vote', level: 1 });
+  assert.ok(r.ok, r.reason);
+  assert.equal(S.foes.level, 2, '(4 + 1) / 2 rounded down');
+  for (const C of [A, B]) await until(() => C.evs.some(e => e.t === 'vote' && e.seat === 1), 4000, 'the vote told to every page');
+  // Bryn's hero strikes the last blow on the Iron Regent: every page gets the win, the same summary
+  await until(() => S.foes.keep.boss != null, 4000, 'the Keep raised');
+  const b = S.unit(S.foes.keep.boss), h = S.heroes.of(1);
+  S.combat.die(b, h, 'killed');
+  for (const C of [A, B]) await until(() => C.evs.some(e => e.t === 'victory'), 4000, 'the win');
+  const va = A.evs.find(e => e.t === 'victory'), vb = B.evs.find(e => e.t === 'victory');
+  assert.deepEqual(va.summary, vb.summary);
+  assert.equal(va.summary.seats.length, 2);
+  assert.equal(va.summary.seats[1].name, 'Bryn'); assert.equal(va.summary.seats[1].lastBlow, true);
+  A.close(); B.close();
+});

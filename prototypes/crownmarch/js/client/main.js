@@ -58,7 +58,7 @@ const quality = ['low', 'medium', 'high'].includes(settings.quality) ? settings.
 
 // ---------------------------------------------------------------- data
 bootText('Reading the map', 0.02);
-const [T, spec, kinds, data, ages, foes, rules, research, heroes, items, questData] = await Promise.all([
+const [T, spec, kinds, data, ages, foes, rules, research, heroes, items, questData, keepData] = await Promise.all([
   loadTuning(rel('../../data/tuning.json'), { game: 'crownmarch' }),
   fetch(rel('../../data/march.json')).then(r => r.json()),
   fetch(rel('../../data/units.json')).then(r => r.json()),
@@ -70,6 +70,7 @@ const [T, spec, kinds, data, ages, foes, rules, research, heroes, items, questDa
   fetch(rel('../../data/heroes.json')).then(r => r.json()),
   fetch(rel('../../data/items.json')).then(r => r.json()),
   fetch(rel('../../data/quests.json')).then(r => r.json()),
+  fetch(rel('../../data/keep.json')).then(r => r.json()),
   loadMarchKits(),
 ]);
 for (const k of Object.keys(kinds)) if (k.startsWith('_')) delete kinds[k];
@@ -121,7 +122,7 @@ app.canCommand = seat => seat === app.seat || (seat >= 0 && !!app.empire?.coop?.
 
 const world = await buildWorld({ scene, M, quality, shadows, progress: (t, p) => bootText(t, 0.08 + p * 0.5) });
 app.world = world;
-const units = createUnits({ renderer, scene, camera, M, spec, kinds, foes, rules, research, heroes, items, quests: questData, tuning: T, quality, seats, data, ages, testKinds: Q.has('soldiers'), stamp: bakeStamp });
+const units = createUnits({ renderer, scene, camera, M, spec, kinds, foes, rules, research, heroes, items, quests: questData, keep: keepData, tuning: T, quality, seats, data, ages, testKinds: Q.has('soldiers'), stamp: bakeStamp });
 units.setSeat(() => app.seat);
 app.units = units;
 // the page's mirror of the towns (the ghost asks the sim's own rules of it), their drawing, placing, the town panel

@@ -210,6 +210,7 @@ app.toggleGrid = (on, byBuild = false) => {
 const lastSaid = new Map();
 const tally = { kills: 0, lost: 0, waves: 0 };
 units.on(ev => {
+  prewarmAhead(ev);
   tv.event(ev);
   armyUI.event(ev);
   if (ev.t === 'died' && ev.why === 'killed') { if (ev.bySeat === app.seat && ev.seat < 0) tally.kills++; if (ev.seat === app.seat) tally.lost++; }
@@ -242,7 +243,10 @@ const windows = createWindows({});
 const toastKit = createToasts({});
 // a toast never sits over an open window (lessons rule 15): it waits and shows once the windows close
 const toastWait = [];
-const toast = (t, kind = 'info', ms) => { if (app.mode === 'end') return; if (windows.count() > 0) { if (!toastWait.some(q => q[0] === t)) toastWait.push([t, kind, ms]); return; } toastKit(t, kind, ms); };
+// (R3 review: toasts merge — one whose words differ only by numbers replaces the one showing: "level 25" → "level 26",
+// "Strength 2" → "Strength 3"; a caller may pass its own key)
+const toastKey = t => t.replace(/[\d,.]+/g, '#');
+const toast = (t, kind = 'info', ms, key = toastKey(t)) => { if (app.mode === 'end') return; if (windows.count() > 0) { const k = toastWait.findIndex(q => q[3] === key); if (k >= 0) toastWait.splice(k, 1); toastWait.push([t, kind, ms, key]); return; } toastKit(t, kind, ms, key); };
 windows.onChange?.(() => { if (!windows.count()) for (const q of toastWait.splice(0, 2)) toastKit(...q); });
 app.windows = windows; app.toast = toast;
 const B = createBindings({ game: 'crownmarch', actions: KEYS });
@@ -307,11 +311,16 @@ async function play() {
   cam.x = M.places.crossing.at[0]; cam.z = M.places.crossing.at[1]; cam.dist = startDist(); cam.yaw = -0.55;
   // your settlers' wagon, chosen, the camera over it (until it is unpacked)
   const wagon = units.list.find(r => r && r.draw === 'wagon' && r.seat === app.seat && !r.gone);
-  if (wagon) { if (wagon.x || wagon.z) { cam.x = wagon.x; cam.z = wagon.z; } app.select(new Set([wagon.id])); }
+  // (R3 review: the start is close on your wagon and your Warrior, the first things to do; the play zoom is a wheel away)
+  const heroR = units.byId.get(app.heroId);
+  if (wagon) { if (wagon.x || wagon.z) { cam.x = heroR ? (wagon.x + heroR.x) / 2 : wagon.x; cam.z = heroR ? (wagon.z + heroR.z) / 2 : wagon.z; } app.select(new Set([wagon.id])); }
+  cam.dist = innerWidth < innerHeight ? 50 : 40;
   hud.card(); hud.tools(); hud.res();
   // the troop types the first minutes will bring, baked now in the background (the first creeps, the first war band)
-  units.prewarm(['clubman'], 0); units.prewarm(['goblin_pup', 'goblin_thrower'], -3); units.prewarm(['rebel_captain'], -2);
-  if (!app.seenHeroHint) { app.seenHeroHint = true; setTimeout(() => toast('Your Warrior (the gold ring) levels up on the creeps that come out of the lairs near him. Raids from the Black Keep begin when the grace period ends.', 'info', 8000), 7600); }
+  units.prewarm(['clubman'], 0); units.prewarm(['goblin_pup', 'goblin_thrower', 'goblin_boss', 'bog_sprite'], -3); units.prewarm(['rebel_captain', 'grave_lord'], -2); units.prewarm(['rebel_serf'], -1);
+  // (R3 review: the hint sat over his first fight) not shown once he is already on his way somewhere
+  const heroFrom = heroR ? [heroR.x, heroR.z] : null, heroIdle = () => { const h = units.byId.get(app.heroId); return !h || !heroFrom || Math.hypot(h.x - heroFrom[0], h.z - heroFrom[1]) < 4; };
+  if (!app.seenHeroHint) { app.seenHeroHint = true; setTimeout(() => heroIdle() && toast('Your Warrior (the gold ring) levels up on the creeps that come out of the lairs near him. Raids from the Black Keep begin when the grace period ends.', 'info', 8000), 7600); }
   if (!app.seenHint) { app.seenHint = true; setTimeout(() => toast(wagon ? (app.device === 'touch' ? 'Your wagon is chosen: tap open ground to drive it there, then Unpack.' : app.device === 'pad' ? 'Your wagon is chosen: A on open ground drives it there, then Unpack.' : 'Your wagon is chosen: right-click open ground to drive it there, then Unpack (U).') : 'Choose people with a tap or a box, then send them.', 'info', 6500), 600); }
 }
 
@@ -502,7 +511,7 @@ async function command(cmd, arg) {
 }
 app.command = command;
 /** Choose your hero (his chip, the Y key, LB): the camera goes to him. */
-app.chooseHero = () => { const r = units.byId.get(app.heroId); if (!r || r.dead) return; app.inspect = null; app.select(new Set([r.id])); if (!r.down) { cam.x = r.x; cam.z = r.z; clampCam(cam); } };
+app.chooseHero = () => { const r = units.byId.get(app.heroId); if (!r || r.dead) return; app.inspect = null; app.select(new Set([r.id])); if (!r.down) { cam.x = r.x; cam.z = r.z; cam.dist = Math.min(cam.dist, innerWidth < innerHeight ? 52 : 42); clampCam(cam); } };
 app.flashHero = () => { const el = hudEl.querySelector('.cm-hero-chip'); el?.classList.remove('cm-flash'); void el?.offsetWidth; el?.classList.add('cm-flash'); };
 /** Choose a building (its card, its comfort reach). */
 function chooseBuilding(b) {
@@ -656,6 +665,7 @@ function frame(now) {
   folk.update(dt, [shown.x, shown.z]);
   units.look(shown.x, shown.z);
   units.update(dt);
+  if (units.takeSelChanged() && app.mode === 'play') hud.card();
   armyUI.update(dt);
   world.update(dt, camera, [shown.x, shown.z]);
   tv.update(dt, camera);
@@ -681,7 +691,20 @@ renderer.compile(scene, camera);
 $('#boot').remove();
 title();
 // the wagon's people bake now, behind the title (a first visit; later visits read them back from the browser)
-setTimeout(() => units.prewarm(['worker', 'clubman2', 'thrower'], 0), 400);
+setTimeout(() => units.prewarm(['worker', 'clubman2', 'thrower', 'clubman'], 0), 400);
+/** R3 review: the types normal play brings next are baked ahead (never a soldier drawn as a stand-in in normal play):
+ *  everything trainable from an age as it starts (its research time to bake in), the creeps of the Strength's next level,
+ *  the Keep's garrison from the fourth age. Measured: tools/bake-gap.mjs. */
+function prewarmAhead(ev) {
+  if (ev.t === 'ageStart' && ev.seat === app.seat) units.prewarm(Object.entries(kinds).filter(([, U]) => U.at && U.age && U.age <= ev.to && U.age >= ev.to - 1).map(([k]) => k), app.seat);
+  // the Black Keep's garrison from the Copper Age on, long before an army can reach it
+  if (ev.t === 'ageStart' && ev.seat === app.seat && ev.to >= 4) units.prewarm(Object.entries(foes).filter(([, f]) => f?.side === 'keep').map(([k]) => k), -2);
+  if (ev.t === 'strength') {
+    const L = rules.lairs, lvl = s => Math.min(30, s), next = [];
+    for (const tb of Object.values(L.tables)) for (const s of [ev.value + 1, Math.floor((ev.value + 1) * 1.5)]) { let l = lvl(s); while (l <= 30 && !tb[l]) l++; if (tb[l]) next.push(tb[l]); }
+    units.prewarm([...new Set(next)], -3); units.prewarm([...new Set(next)], -2);
+  }
+}
 requestAnimationFrame(frame);
 if (Q.has('play')) play();
 

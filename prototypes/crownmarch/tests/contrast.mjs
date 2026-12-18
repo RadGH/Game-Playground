@@ -17,7 +17,7 @@ const args = process.argv.slice(2), flag = (k, d) => { const i = args.indexOf(k)
 const BASE = flag('--base', 'http://localhost:8401'), ONLY = flag('--only', null);
 const OUT = join(HERE, 'shots', 'r3'); mkdirSync(OUT, { recursive: true });
 const VIEWS = [{ id: 'desktop', w: 1366, h: 820, mobile: false, q: 'medium', dist: 70 }, { id: 'phone', w: 390, h: 844, mobile: true, q: 'low', dist: 105 }].filter(v => !ONLY || v.id === ONLY);
-const SIDES = [['mine', 0, ['swordsman2', 'maceman', 'archer2']], ['keep', -2, ['keep_soldier', 'crown_guard']], ['rebels', -1, ['rebel_fighter', 'rebel_spearman']], ['creeps', -3, ['grey_wolf', 'goblin_boss']]];
+const SIDES = [['mine', 0, ['swordsman2', 'maceman', 'archer2']], ['keep', -2, ['keep_soldier', 'crown_guard']], ['rebels', -1, ['rebel_fighter', 'rebel_spearman']], ['creeps', -3, ['grey_wolf', 'goblin_boss', 'goblin_pup']]];
 const result = { views: {} };
 let failed = 0;
 

@@ -183,11 +183,16 @@ try {
       await test(page, { what: 'weaken', power: 0.0005 });
       const ids = await test(page, { what: 'spawn', kind: 'swordsman2', n: 16, x: boss.x + Math.cos(K.dir) * 10, z: boss.z + Math.sin(K.dir) * 10, seatOf: 0 });
       await page.evaluate(([x, z]) => { const a = window.crownmarch; return a.units.test({ what: 'place', id: a.heroId, x, z }); }, [boss.x + Math.cos(K.dir) * 12, boss.z + Math.sin(K.dir) * 12]);
-      await page.evaluate(([ids, x, z]) => { const a = window.crownmarch; a.units.order([...ids, a.heroId], x, z, 'amove'); }, [ids, boss.x, boss.z]);
+      await page.evaluate(([ids, x, z]) => { const a = window.crownmarch; a.units.order([...ids, a.heroId], x, z, 'amove'); a.select(new Set([...ids, a.heroId])); }, [ids, boss.x, boss.z]);
       await test(page, { what: 'xp', n: 40000 });
       await page.waitForFunction(() => window.crownmarch.units.list.some(r => r && r.seat === 0 && r.fight), null, { timeout: 60000, polling: 250 }).catch(() => {});
       await settle(page, 2500);
       await shot(page, '22-boss-fight');
+      const bc = await page.locator('.cm-card').innerText();
+      check(!/Wagon/.test(bc), `${V.id}: the card shows the chosen company, not the wagon`);
+      R.toasts = await ev(page, () => [...document.querySelectorAll('.uk-toast')].map(t => t.textContent));
+      check(R.toasts.filter(t => /reaches level/.test(t)).length <= 1, `${V.id}: one level-up toast (${R.toasts.length} showing)`);
+      R.gaps = await ev(page, () => window.crownmarch.units.gaps);
       await page.waitForFunction(() => window.gameEye.state().mode === 'end', null, { timeout: 120000, polling: 500 }).catch(() => {});
       if (await ev(page, () => window.gameEye.state().mode) !== 'end') { await test(page, { what: 'win' }); await page.waitForFunction(() => window.gameEye.state().mode === 'end', null, { timeout: 20000 }); }
       await settle(page, 1200);

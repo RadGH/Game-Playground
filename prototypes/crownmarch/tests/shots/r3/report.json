@@ -1,19 +1,93 @@
 {
  "report": {
   "desktop": {
-   "hero": {
-    "level": 6,
-    "life": 190,
-    "dmg": 22
-   },
+   "toasts": [
+    "Book level 3: Stone Skin, and Warrior's Might grows to +30%.",
+    "Your Warrior reaches level 27: 27 points to spend on weapon skills."
+   ],
+   "gaps": [
+    {
+     "kind": "keep_guard|seat2",
+     "ms": 5811
+    },
+    {
+     "kind": "crown_guard|seat2",
+     "ms": 6480
+    },
+    {
+     "kind": "keep_catapult|seat2",
+     "ms": 7048
+    },
+    {
+     "kind": "rebel_guardian|seat1",
+     "ms": 7832
+    },
+    {
+     "kind": "court_mage|seat2",
+     "ms": 9144
+    },
+    {
+     "kind": "warmaster|seat2",
+     "ms": 10156
+    },
+    {
+     "kind": "high_adviser|seat2",
+     "ms": 10543
+    },
+    {
+     "kind": "iron_regent|seat2",
+     "ms": 11200
+    },
+    {
+     "kind": "swordsman2|seat0",
+     "ms": 2759
+    }
+   ],
    "errors": []
   },
   "phone": {
-   "hero": {
-    "level": 6,
-    "life": 190,
-    "dmg": 22
-   },
+   "toasts": [
+    "Book level 3: Stone Skin, and Warrior's Might grows to +30%.",
+    "Your Warrior reaches level 27: 27 points to spend on weapon skills."
+   ],
+   "gaps": [
+    {
+     "kind": "keep_guard|seat2",
+     "ms": 3832
+    },
+    {
+     "kind": "crown_guard|seat2",
+     "ms": 4514
+    },
+    {
+     "kind": "keep_catapult|seat2",
+     "ms": 5079
+    },
+    {
+     "kind": "rebel_guardian|seat1",
+     "ms": 5806
+    },
+    {
+     "kind": "court_mage|seat2",
+     "ms": 6853
+    },
+    {
+     "kind": "warmaster|seat2",
+     "ms": 7442
+    },
+    {
+     "kind": "high_adviser|seat2",
+     "ms": 7914
+    },
+    {
+     "kind": "iron_regent|seat2",
+     "ms": 8429
+    },
+    {
+     "kind": "swordsman2|seat0",
+     "ms": 1123
+    }
+   ],
    "errors": []
   }
  },

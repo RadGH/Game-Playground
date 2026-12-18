@@ -17,6 +17,7 @@
 //                        appears); a soldier whose type is not ready yet is simply not drawn for that moment
 //   bakeStore            createBakeStore() (bake-store.js): bakes kept in IndexedDB between visits
 //   lazyNear: true       a type's near-tier characters are built the first time one of its soldiers is wanted close up
+//   standIn(key, soldier) → a ready type's key to draw a soldier as while its own type bakes (never an empty spot)
 import * as THREE from 'three';
 import { bakeTroop } from './vat-bake.js';
 import { createMidTier } from './army-mid.js';
@@ -46,7 +47,7 @@ function cacheFor(renderer) { let c = CACHE.get(renderer); if (!c) CACHE.set(ren
 /** The look a troop falls back to when its own (a monster body) cannot be built or baked. */
 const FALLBACK_LOOK = { body: 'male', set: 'leather', weapon: 'sword_arming', faction: 'stonehollow' };
 
-export function createArmyRenderer({ renderer, scene, camera, kinds, quality = 'desktop', nearPerKind = null, groundAt = null, nearOnly = null, qualityOverride = null, bakeStore = null, lazyNear = false }) {
+export function createArmyRenderer({ renderer, scene, camera, kinds, quality = 'desktop', nearPerKind = null, groundAt = null, nearOnly = null, qualityOverride = null, bakeStore = null, lazyNear = false, standIn = null }) {
   // (qualityOverride: a game's own tier numbers on top of QUALITY — Crownmarch's strategy camera)
   const Q = { ...(QUALITY[quality] || QUALITY.desktop), ...(qualityOverride || {}) };
   const time = { value: 0 };
@@ -163,7 +164,8 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
     return Promise.all(list.map(k => ensuring.get(k.key) || byKey.get(k.key)));
   }
 
-  function kindOf(battle, s) { return byKey.get(s.kind || (s.kind = keyFor(battle, s))); }
+  // (standIn(key, soldier) → another, ready type's key: what a soldier is drawn as while its own type still bakes — never nothing)
+  function kindOf(battle, s) { const k = s.kind || (s.kind = keyFor(battle, s)); return byKey.get(k) || (standIn ? byKey.get(standIn(k, s)) : undefined); }
   function keyFor(battle, s) { return `${s.troop}|${battle.groups[s.g].livery || ''}`; }
 
   let nextAssign = 0, frameNo = 0;
@@ -189,7 +191,7 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
           if (a.soldier < 0 || a.leaving) continue;
           const s = S[a.soldier]; const d = Math.hypot(s.x - cx, s.z - cz);
           sphere.center.set(s.x, (groundAt ? groundAt(s.x, s.z) : 0) + 1, s.z);
-          if (d > Q.nearR * 1.2 || !frustum.intersectsSphere(sphere) || s.fled || (nearOnly && !nearOnly(s)) || (!s.alive && battle.time - s.deadAt > 8)) a.leaving = true;
+          if (d > Q.nearR * 1.2 || !frustum.intersectsSphere(sphere) || s.fled || (nearOnly && !nearOnly(s)) || kindOf(battle, s) !== v || (!s.alive && battle.time - s.deadAt > 8)) a.leaving = true;
         }
         const free = v.pool.actors.filter(a => a.soldier < 0);
         if (!free.length) {

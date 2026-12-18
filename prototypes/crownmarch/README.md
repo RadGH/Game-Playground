@@ -7,7 +7,9 @@ on every blow, shown as numbers on each unit's card; veteran ranks; watch towers
 creeps (Oathwild's monsters) near a hero, at the Regent's Strength; the Warrior (levels, eight weapon skills, his book 1–3,
 ten lives, camp, Taunt); the Black Keep walled on its crag with 30 guards and the Iron Regent, each back after 600 s; the
 Regent's war bands after the grace period, breaking walls in their way; the win and lose screens; deserters as Rebels.
-Troop types bake when first seen and are kept in the browser between visits. Not published yet (the lead publishes R3).
+Troop types bake when first seen and are kept in the browser between visits; while one bakes its soldiers are drawn as a
+ready type of their side (never an empty mark), and the types an age opens, the next Strength's creeps and the Keep's
+garrison are baked ahead (`tools/bake-gap.mjs` measures the gap). Not published yet (the lead publishes R3).
 **Play:** `http://localhost:8401/prototypes/crownmarch/` (dev; a phone on the LAN: `http://192.168.1.111:8401/prototypes/crownmarch/`).
 Tuning panel: the ` key, ☰ → Tuning, or `?tune` (group **The Keep**: difficulty, the Keep's power, waves / lairs on or off;
 **Hero**: experience speed). A bot builds your town: `?play=1&bot=1` (`?bot=instant`), the sim faster: `?speed=4`.
@@ -53,7 +55,7 @@ Kit, Icon Kit, UI Kit.
 | `js/client/army-ui.js` | R3: unit and foe cards with their numbers, the hero's card and skills window, the barracks' training and queue, towers' arrows, the Strength and raid clock, wave banners, level-up moments, the hero-hit edge pulse and arrow, the win and lose screens |
 | `tests/setup.mjs`, `tests/fight.test.mjs` | R3: the shared sim set-up; the fighting rules in the real sim (14 tests) |
 | `tests/r3-shots.mjs`, `tests/contrast.mjs` | R3: the browser walk-through (desktop + phone, shots in `tests/shots/r3/`); friend / foe marks measured against three grounds |
-| `tools/r3-run.mjs`, `hero-sims.mjs`, `frame-battle.mjs`, `load-time.mjs` | R3: the 30-minute bot run (+ the boss assault with `--boss`); the Warrior 1v1 / 1v2 / 1v3 sims; the phone frame in a 300-unit battle; first / second visit load times |
+| `tools/r3-run.mjs`, `hero-sims.mjs`, `frame-battle.mjs`, `load-time.mjs`, `bake-gap.mjs` | R3: the 30-minute bot run (+ the boss assault with `--boss`); the Warrior 1v1 / 1v2 / 1v3 sims; the phone frame in a 300-unit battle; first / second visit load times; how long a soldier is a stand-in on a first phone visit |
 | `tests/r1-shots.mjs`, `tests/r2-shots.mjs`, `tests/walk.mjs` | the browser looks (shots in `tests/shots/r1/`, `r2/`; R2 played with the mouse, keys and taps) and the strict screen walk |
 | `tools/march-preview.mjs`, `march-sim.mjs`, `frame-cost.mjs`, `empire-bot.mjs`, `r2-probe.mjs` | the map as a picture + its measures; the 200-worker march; the phone frame check (`--town`: a grown town first); the 30-minute empire bot run; a quick look at a bot-built town |
 
@@ -70,6 +72,10 @@ Round checklist: `D:\playground\agent\crownmarch-checklist.md` ("Rounds (RESUME 
   walk-through and the strict screen walk on desktop + phone.
 - **Not checked:** a real phone and a real controller; sound (none yet); how a long session feels to a person.
 - **Guessed (ours):** PLAN "R3 — first fights, as built".
+- **Lead review fixes (12-17):** stand-ins while a type bakes (never an empty mark) + types baked ahead; one level-up toast
+  (toasts with the same words but other numbers replace each other); a closer start and hero camera, bigger creeps, foe
+  life bars near your Warrior; the level-up glow is a short ring at his feet (the tall beam read as a glitch); the card
+  follows the real selection. Numbers in the checklist.
 - **Not yet played by a person.**
 
 ## R2 hand-back (2026-12-17)

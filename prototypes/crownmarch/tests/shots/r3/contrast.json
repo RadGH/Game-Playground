@@ -9,15 +9,15 @@
     "sides": {
      "mine": {
       "n": 4,
-      "minRatio": 4.1,
-      "meanRatio": 5.74,
+      "minRatio": 6.11,
+      "meanRatio": 6.28,
       "mark": [
-       113,
-       171,
-       187
+       115,
+       169,
+       188
       ],
       "ground": [
-       150,
+       149,
        175,
        92
       ],
@@ -25,24 +25,24 @@
      },
      "keep": {
       "n": 4,
-      "minRatio": 3.38,
-      "meanRatio": 5.15,
+      "minRatio": 3.27,
+      "meanRatio": 5.12,
       "mark": [
-       229,
-       96,
-       72
+       219,
+       59,
+       58
       ],
       "ground": [
        147,
        172,
        89
       ],
-      "dEvsMine": 85
+      "dEvsMine": 93
      },
      "rebels": {
       "n": 4,
-      "minRatio": 5.7,
-      "meanRatio": 6.09,
+      "minRatio": 5.9,
+      "meanRatio": 6.14,
       "mark": [
        240,
        117,
@@ -58,18 +58,18 @@
      "creeps": {
       "n": 4,
       "minRatio": 5.76,
-      "meanRatio": 6.06,
+      "meanRatio": 6.08,
       "mark": [
        234,
        163,
        51
       ],
       "ground": [
-       151,
+       152,
        176,
        93
       ],
-      "dEvsMine": 85
+      "dEvsMine": 86
      }
     }
    },
@@ -82,16 +82,16 @@
      "mine": {
       "n": 4,
       "minRatio": 5.96,
-      "meanRatio": 6.25,
+      "meanRatio": 6.27,
       "mark": [
        84,
        160,
        217
       ],
       "ground": [
-       168,
-       182,
-       85
+       162,
+       183,
+       99
       ],
       "dEvsMine": null
      },
@@ -114,7 +114,7 @@
      "rebels": {
       "n": 4,
       "minRatio": 5.75,
-      "meanRatio": 6.33,
+      "meanRatio": 6.34,
       "mark": [
        241,
        117,
@@ -129,19 +129,19 @@
      },
      "creeps": {
       "n": 4,
-      "minRatio": 5.57,
-      "meanRatio": 6.31,
+      "minRatio": 5.55,
+      "meanRatio": 6.28,
       "mark": [
-       210,
-       148,
-       48
+       226,
+       172,
+       63
       ],
       "ground": [
        186,
        153,
        97
       ],
-      "dEvsMine": 97
+      "dEvsMine": 99
      }
     }
    },
@@ -153,67 +153,67 @@
     "sides": {
      "mine": {
       "n": 4,
-      "minRatio": 4.23,
-      "meanRatio": 5.97,
+      "minRatio": 1.77,
+      "meanRatio": 4.16,
       "mark": [
-       99,
-       155,
-       174
+       118,
+       167,
+       172
       ],
       "ground": [
-       171,
        170,
-       121
+       169,
+       107
       ],
       "dEvsMine": null
      },
      "keep": {
       "n": 4,
-      "minRatio": 1.74,
-      "meanRatio": 4.24,
+      "minRatio": 2.22,
+      "meanRatio": 4.29,
       "mark": [
-       217,
-       139,
-       105
+       226,
+       117,
+       100
       ],
       "ground": [
-       181,
-       176,
+       182,
+       177,
        137
       ],
-      "dEvsMine": 61
+      "dEvsMine": 67
      },
      "rebels": {
       "n": 4,
-      "minRatio": 5.66,
-      "meanRatio": 6.08,
+      "minRatio": 5.67,
+      "meanRatio": 6.04,
       "mark": [
        241,
        117,
        53
       ],
       "ground": [
-       184,
+       177,
        178,
-       139
+       127
       ],
-      "dEvsMine": 91
+      "dEvsMine": 86
      },
      "creeps": {
       "n": 4,
-      "minRatio": 5.11,
-      "meanRatio": 5.73,
+      "minRatio": 5.06,
+      "meanRatio": 5.68,
       "mark": [
-       232,
-       163,
-       57
+       233,
+       161,
+       53
       ],
       "ground": [
-       174,
-       174,
+       172,
+       172,
        123
       ],
-      "dEvsMine": 84
+      "dEvsMine": 79
      }
     }
    }
@@ -227,8 +227,8 @@
     "sides": {
      "mine": {
       "n": 4,
-      "minRatio": 5.57,
-      "meanRatio": 6.05,
+      "minRatio": 5.64,
+      "meanRatio": 6.03,
       "mark": [
        84,
        160,
@@ -236,24 +236,24 @@
       ],
       "ground": [
        146,
-       172,
-       89
+       171,
+       88
       ],
       "dEvsMine": null
      },
      "keep": {
       "n": 4,
-      "minRatio": 5.53,
-      "meanRatio": 5.92,
+      "minRatio": 5.52,
+      "meanRatio": 5.99,
       "mark": [
        243,
        60,
-       62
+       61
       ],
       "ground": [
-       187,
+       186,
        152,
-       95
+       96
       ],
       "dEvsMine": 109
      },
@@ -299,8 +299,8 @@
     "sides": {
      "mine": {
       "n": 4,
-      "minRatio": 5.87,
-      "meanRatio": 6.15,
+      "minRatio": 5.84,
+      "meanRatio": 6.19,
       "mark": [
        84,
        160,
@@ -325,7 +325,7 @@
       "ground": [
        151,
        172,
-       88
+       87
       ],
       "dEvsMine": 109
      },
@@ -348,7 +348,7 @@
      "creeps": {
       "n": 4,
       "minRatio": 5.51,
-      "meanRatio": 6.15,
+      "meanRatio": 6.14,
       "mark": [
        233,
        163,
@@ -371,12 +371,12 @@
     "sides": {
      "mine": {
       "n": 4,
-      "minRatio": 5.45,
-      "meanRatio": 6.17,
+      "minRatio": 2.75,
+      "meanRatio": 4.94,
       "mark": [
-       86,
-       160,
-       220
+       82,
+       130,
+       137
       ],
       "ground": [
        167,
@@ -387,51 +387,51 @@
      },
      "keep": {
       "n": 4,
-      "minRatio": 5.83,
-      "meanRatio": 6.11,
+      "minRatio": 2.04,
+      "meanRatio": 4.46,
       "mark": [
-       245,
-       61,
-       64
+       234,
+       93,
+       88
       ],
       "ground": [
-       166,
-       166,
-       114
+       167,
+       168,
+       116
       ],
-      "dEvsMine": 109
+      "dEvsMine": 80
      },
      "rebels": {
       "n": 4,
-      "minRatio": 5.89,
-      "meanRatio": 6.01,
+      "minRatio": 5.94,
+      "meanRatio": 6.03,
       "mark": [
        241,
-       118,
-       53
-      ],
-      "ground": [
-       171,
-       172,
-       119
-      ],
-      "dEvsMine": 105
-     },
-     "creeps": {
-      "n": 4,
-      "minRatio": 2.26,
-      "meanRatio": 5.16,
-      "mark": [
-       235,
-       162,
-       53
+       117,
+       52
       ],
       "ground": [
        171,
        172,
        118
       ],
-      "dEvsMine": 104
+      "dEvsMine": 87
+     },
+     "creeps": {
+      "n": 4,
+      "minRatio": 2.27,
+      "meanRatio": 5.22,
+      "mark": [
+       234,
+       162,
+       52
+      ],
+      "ground": [
+       171,
+       172,
+       118
+      ],
+      "dEvsMine": 82
      }
     }
    }

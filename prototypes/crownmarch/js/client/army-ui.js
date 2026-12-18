@@ -179,16 +179,25 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
 
   // ---------------------------------------------------------------- moments: level up (a gold column at the hero), waves, ranks
   const glows = [];
-  const glowGeo = new THREE.CylinderGeometry(1.4, 1.8, 14, 24, 1, true);
-  const glowMat = new THREE.MeshBasicMaterial({ color: '#ffd56a', transparent: true, opacity: 0.0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
+  // (lead's R3 review: a 14 m column of light read as a rendering glitch over a battle) — now a short glow round the hero that
+  // fades upward (gone by 3.5 m) and a gold ring sweeping out over the ground: a moment AT the hero, not a beam
+  const glowGeo = new THREE.CylinderGeometry(0.95, 1.15, 3.5, 24, 1, true).translate(0, 1.75, 0);
+  const glowMatBase = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uOp: { value: 0 } },
+    vertexShader: 'varying float vY; void main() { vY = uv.y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform float uOp; varying float vY; void main() { gl_FragColor = vec4(1.0, 0.83, 0.4, uOp * (1.0 - vY) * (1.0 - vY)); }',
+  });
+  const ringGeo2 = new THREE.RingGeometry(0.8, 1.15, 40).rotateX(-Math.PI / 2);
   function levelGlow(id) {
-    if (glows.some(g => g.id === id && g.t < 1.5)) return;      // one column at a time (many levels at once: one moment)
-    const m = new THREE.Mesh(glowGeo, glowMat.clone()); m.renderOrder = 7; m.frustumCulled = false; scene.add(m);
-    glows.push({ m, id, t: 0 });
+    if (glows.some(g => g.id === id)) return;      // one at a time (many levels at once: one moment)
+    const m = new THREE.Group();
+    const col = new THREE.Mesh(glowGeo, glowMatBase.clone()), ring = new THREE.Mesh(ringGeo2, new THREE.MeshBasicMaterial({ color: '#ffd56a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    col.renderOrder = ring.renderOrder = 7; m.add(col, ring); m.frustumCulled = false; scene.add(m);
+    glows.push({ m, col, ring, id, t: 0 });
   }
   function event(ev) {
     switch (ev.t) {
-      case 'levelup': if (ev.seat === app.seat) { levelGlow(ev.id); toast(`Your Warrior reaches level ${fmt(ev.level)}: a point to spend on a weapon skill.`, 'good', 5000); app.flashHero?.(); } break;
+      case 'levelup': if (ev.seat === app.seat) { levelGlow(ev.id); toast(`Your Warrior reaches level ${fmt(ev.level)}: ${ev.points === 1 ? 'a point' : fmt(ev.points) + ' points'} to spend on weapon skills.`, 'good', 5000, 'levelup'); app.flashHero?.(); } break;
       case 'book': if (ev.seat === app.seat) toast(ev.book === 2 ? 'Book level 2: Critical Strike (20% of blows hit twice as hard).' : ev.book === 3 ? "Book level 3: Stone Skin, and Warrior's Might grows to +30%." : `Book level ${fmt(ev.book)}.`, 'good', 6500); break;
       case 'rank': if (ev.seat === app.seat) toast(`A ${rows[units.byId.get(ev.id)?.kind]?.name || 'soldier'} is now ${ev.name}: +${pct(R.ranks.list[ev.rank].bonus)} damage.`, 'good', 3500); break;
       case 'wave': banner(ev.army === 'big' ? 'A great army marches from the Black Keep' : 'A war band marches from the Black Keep', ev.captains?.length ? `Led by ${ev.captains.join(' and ')} · the Regent's Strength ${fmt(ev.strength)}` : '', ev.at); break;
@@ -242,11 +251,12 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
     for (let i = glows.length - 1; i >= 0; i--) {
       const g = glows[i]; g.t += dt;
       const r = units.byId.get(g.id);
-      if (g.t > 2.2 || !r) { scene.remove(g.m); g.m.material.dispose(); glows.splice(i, 1); continue; }
-      g.m.position.set(r.x, r.y + 7, r.z);
-      const k = g.t < 0.3 ? g.t / 0.3 : 1 - (g.t - 0.3) / 1.9;
-      g.m.material.opacity = 0.32 * Math.max(0, k);
-      g.m.scale.set(1 + g.t * 0.5, 1, 1 + g.t * 0.5);
+      if (g.t > 1.8 || !r) { scene.remove(g.m); g.col.material.dispose(); g.ring.material.dispose(); glows.splice(i, 1); continue; }
+      g.m.position.set(r.x, r.y + 0.08, r.z);
+      const k = g.t < 0.25 ? g.t / 0.25 : 1 - (g.t - 0.25) / 1.55;
+      g.col.material.uniforms.uOp.value = 0.7 * Math.max(0, k);
+      g.col.scale.set(1, 0.6 + Math.min(1, g.t * 2) * 0.4, 1);
+      const s = 1 + g.t * 1.4; g.ring.scale.set(s, 1, s); g.ring.material.opacity = 0.75 * Math.max(0, 1 - g.t / 1.8);
     }
   }
 

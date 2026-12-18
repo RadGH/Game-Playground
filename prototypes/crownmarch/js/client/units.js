@@ -82,22 +82,44 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
   store.prune();
   const army = createArmyRenderer({
     renderer, scene, camera, quality: quality === 'low' ? 'phone' : 'desktop', groundAt: M.walkY,
-    qualityOverride: T, nearOnly: s => selected.has(s.id) || s.isHero, bakeStore: store, lazyNear: true,
+    qualityOverride: T, nearOnly: s => selected.has(s.id) || s.isHero, bakeStore: store, lazyNear: true, standIn: (key, s) => standIn(key, s),
     // the first types only (what the start shows: the wagon's driver, your Warrior): the wagon's people (workers, club men,
     // spear throwers) bake on the title, in the background, before anyone unpacks (main.js); the rest when first seen
     kinds: ['folk', 'warrior'].filter(drawable).map(k => kindFor(k, 0)),
   });
   // a type is baked when a unit of it first comes near the view (within ~350 m of where the camera looks), or when asked
   // ahead (prewarm); never while the page is still loading its first types
+  // (R3 review: never an empty mark) while a type bakes its soldiers are drawn as a ready type of their own side: a foe as
+  // another foe of its side, yours as one of your soldiers (the far / baked tiers swap to the real look when its bake lands)
+  const STAND_IN = { seat: ['clubman2', 'thrower', 'clubman', 'worker', 'warrior', 'folk'], foe: ['goblin_boss', 'goblin_thrower', 'goblin_pup', 'rebel_captain', 'grave_lord', 'rebel_serf', 'keep_guard', 'crown_guard'] };
+  const standInKey = new Map();
+  function standIn(key, s) {
+    const g = s.g, cached = standInKey.get(key);
+    if (cached && army.has(cached)) return cached;
+    const prefer = g < seats.length ? STAND_IN.seat : STAND_IN.foe;
+    let out = null;
+    for (const k of prefer) if (army.has(`${k}|seat${g}`)) { out = `${k}|seat${g}`; break; }
+    if (!out) for (const k of army.kinds.keys()) if (k.endsWith('|seat' + g)) { out = k; break; }
+    if (!out && g >= seats.length) for (const k of STAND_IN.foe) for (let h = seats.length; h < groups.length && !out; h++) if (army.has(`${k}|seat${h}`)) out = `${k}|seat${h}`;
+    if (!out) out = army.has('clubman2|seat0') ? 'clubman2|seat0' : army.has('folk|seat0') ? 'folk|seat0' : null;
+    if (out) { standInKey.set(key, out); standIns.add(key); }
+    return out;
+  }
+  const standIns = new Set();
+  const gapFrom = new Map(), gaps = [];   // a type wanted on screen before ready → how long until its bake landed       // types drawn as a stand-in at least once (the bake-gap check)
+  let selChanged = false;
   const want = new Set();
   let booted = false, lookAt = [0, 0], scanAt = 0;
   function ensureKind(kind, g, force = false) {
     if (!drawable(kind)) return;
     const k = kindFor(kind, g);
-    if (army.has(k.key) || want.has(k.key)) return;
+    if (army.has(k.key)) return;
+    // (the bake-gap check) a soldier is on screen before its type is ready: from now until the bake lands it is a stand-in
+    if (!force && booted && !gapFrom.has(k.key)) gapFrom.set(k.key, performance.now());
+    if (want.has(k.key)) return;
     if (!booted && !force) return;
     want.add(k.key);
-    army.ensure([k]).then(() => want.delete(k.key));
+    army.ensure([k]).then(() => { want.delete(k.key); const t0 = gapFrom.get(k.key); if (t0 != null) gaps.push({ kind: k.key, ms: Math.round(performance.now() - t0) }); });
   }
   function scanKinds() {
     const [cx, cz] = lookAt, R2 = 350 * 350;
@@ -115,7 +137,7 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
 
   // ---------------------------------------------------------------- ground marks: a disc (soldier) or a ring (worker) in the seat's colour;
   // foes a hollow diamond in their side's colour; your hero a gold ring
-  const diamond = (() => { const s = new THREE.Shape(); const R0 = 0.95, R1 = 0.6; s.moveTo(R0, 0); s.lineTo(0, R0); s.lineTo(-R0, 0); s.lineTo(0, -R0); s.lineTo(R0, 0); const h = new THREE.Path(); h.moveTo(R1, 0); h.lineTo(0, -R1); h.lineTo(-R1, 0); h.lineTo(0, R1); h.lineTo(R1, 0); s.holes.push(h); return new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2); })();
+  const diamond = (() => { const s = new THREE.Shape(); const R0 = 0.95, R1 = 0.5; s.moveTo(R0, 0); s.lineTo(0, R0); s.lineTo(-R0, 0); s.lineTo(0, -R0); s.lineTo(R0, 0); const h = new THREE.Path(); h.moveTo(R1, 0); h.lineTo(0, -R1); h.lineTo(-R1, 0); h.lineTo(0, R1); h.lineTo(R1, 0); s.holes.push(h); return new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2); })();
   const diamondRim = (() => { const s = new THREE.Shape(); const R0 = 1.1, R1 = 0.95; s.moveTo(R0, 0); s.lineTo(0, R0); s.lineTo(-R0, 0); s.lineTo(0, -R0); s.lineTo(R0, 0); const h = new THREE.Path(); h.moveTo(R1, 0); h.lineTo(0, -R1); h.lineTo(-R1, 0); h.lineTo(0, R1); h.lineTo(R1, 0); s.holes.push(h); return new THREE.ShapeGeometry(s).rotateX(-Math.PI / 2); })();
   const markGeo = { disc: new THREE.CircleGeometry(0.78, 20).rotateX(-Math.PI / 2), ring: new THREE.RingGeometry(0.5, 0.8, 22).rotateX(-Math.PI / 2), rim: new THREE.RingGeometry(0.78, 0.98, 22).rotateX(-Math.PI / 2), foe: diamond, foeRim: diamondRim, hero: new THREE.RingGeometry(0.95, 1.35, 32).rotateX(-Math.PI / 2) };
   const markMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.92, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
@@ -238,7 +260,7 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
         else if (r.dead && s.alive) { s.alive = false; s.deadAt = cur.time; }
         else if (!r.dead && !s.alive && s.deadAt > -1e8) { s.alive = true; s.deadAt = -1; }      // a hero back on his feet
       }
-      if (r.dead || r.gone) selected.delete(r.id);
+      if ((r.dead || r.gone) && selected.delete(r.id)) selChanged = true;
       r.x = x0 + (B[o] - x0) * a; r.z = z0 + (B[o + 1] - z0) * a; r.yaw = B[o + 2]; r.moving = B[o + 5] > 0; r.y = M.walkY(r.x, r.z);
     }
     battle.time = cur.time;
@@ -253,6 +275,10 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
     let nd = 0, nr = 0, nm = 0, nf = 0, nfr = 0, nh = 0, nb = 0;
     const lb = tuning.lifeBars ?? 1;
     camera.getWorldPosition(camPos);
+    // (R3 review: creeps vanished into the meadow — the grass tufts stand over their ground marks) a foe near your Warrior
+    // or in a fight shows its life bar, drawn over everything, so the first fight reads at the strategy camera
+    let hx = 1e9, hz = 1e9;
+    for (const h of list) if (h && h.hero && !h.dead && h.seat === seatAt()) { hx = h.x; hz = h.z; break; }
     for (const r of list) {
       if (!r || r.dead || r.gone) continue;
       const K = rows[r.kind]; if (!K || K.marker === 'none') continue;
@@ -272,7 +298,7 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
         if (r.hero && nh < 16) { _m.makeScale(dz, 1, dz).setPosition(r.x, r.y + 0.07, r.z); marks.hero.setMatrixAt(nh++, _m); }
       }
       // a life bar: hurt or chosen (or always), not on the townsfolk
-      if (lb > 0 && nb < 2400 && (lb === 2 || r.hp < 0.999 || selected.has(r.id) || r.hero) && !r.down) {
+      if (lb > 0 && nb < 2400 && (lb === 2 || r.hp < 0.999 || selected.has(r.id) || r.hero || (r.foe && (r.fight || (r.x - hx) ** 2 + (r.z - hz) ** 2 < 2025))) && !r.down) {
         const d = camPos.distanceTo(_v.set(r.x, r.y, r.z));
         if (d < 230) {
           const w = (r.hero ? 1.7 : r.size > 1.3 ? 1.6 : 1.1) * Math.max(1, d / 55), h = 0.17 * Math.max(1, d / 55);
@@ -292,6 +318,9 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
   const api = {
     worker, list, byId, selected, army, battle, extras, groupOf, rows, store, groups,
     setSeat(f) { seatAt = f; },
+    /** Did the selection change by itself (a chosen unit died) since the last ask? */
+    takeSelChanged() { const c = selChanged; selChanged = false; return c; },
+    standIns, gaps,
     /** A page-side person drawn with the army (townsfolk): { troop, seat, x, z, yaw, act } — move it yourself each frame. */
     extra(troop, seat) { ensureKind(troop, groupOf(seat), true); const s = { i: 0, id: -1, troop, g: groupOf(seat), x: 0, z: 0, px: 0, pz: 0, yaw: 0, act: 0, actT: 0, alive: true, look: (extras.length * 7919 + 13) & 65535, side: seat, hero: false, fled: false, burn: 0, deadAt: -1, fixed: true }; extras.push(s); return s; },
     dropExtra(s) { const k = extras.indexOf(s); if (k >= 0) extras.splice(k, 1); },

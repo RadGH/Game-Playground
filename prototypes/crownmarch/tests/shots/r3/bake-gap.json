@@ -1,0 +1,62 @@
+{
+ "size": [
+  390,
+  844
+ ],
+ "quality": "low",
+ "cpu": 4,
+ "titleSecs": 44.735,
+ "atPlay": {
+  "pending": 3,
+  "baked": [
+   "folk|seat0",
+   "warrior|seat0",
+   "worker|seat0",
+   "clubman2|seat0"
+  ]
+ },
+ "normal": {
+  "gaps": [
+   {
+    "kind": "goblin_pup|seat3",
+    "ms": 742
+   }
+  ],
+  "standIns": [
+   "wagon|seat0",
+   "keep_guard|seat2",
+   "crown_guard|seat2",
+   "keep_catapult|seat2",
+   "rebel_guardian|seat1",
+   "court_mage|seat2",
+   "warmaster|seat2",
+   "high_adviser|seat2",
+   "iron_regent|seat2",
+   "goblin_pup|seat3"
+  ]
+ },
+ "normalSecs": 62.858,
+ "worst": [
+  {
+   "kind": "swordsman2|seat0",
+   "ms": 2104
+  },
+  {
+   "kind": "archer2|seat0",
+   "ms": 5285
+  },
+  {
+   "kind": "maceman|seat0",
+   "ms": 8199
+  },
+  {
+   "kind": "keep_guard|seat2",
+   "ms": 10831
+  },
+  {
+   "kind": "troll_crusher|seat3",
+   "ms": 12289
+  }
+ ],
+ "errors": []
+}

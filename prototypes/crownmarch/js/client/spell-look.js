@@ -162,6 +162,23 @@ export async function createSpellLook({ THREE, scene, camera, renderer, heightAt
           case 'trap': disc(L.events.trap, ev.at[0], ev.at[1], Math.min(ev.r, 30), 12); break;
           case 'spirit': { const r = at(ev.id); if (r) kit.impact(V(r.x, 1.2, r.z), vis(L.events.spirit), { radius: 1.4, dir: ALONG }); break; }
           case 'buff': { const r = at(ev.id); if (r) kit.aura(anchor(ev.id, 4), vis(L.events.buff), { seconds: 4 }); if (ev.r) ring(L.events.buff, ev.at[0], ev.at[1], ev.r); break; }
+          // R9: the Falling Star's warning (two rings at its burst point, filling as it comes), the great blasts, the rift
+          case 'wonder': {
+            const WD = L.wonders || {};
+            if (ev.kind === 'star') { const [bx, bz] = ev.burst || ev.at; for (const r of ev.r) warnRing(bx, bz, r, ev.eta); }
+            else if (ev.kind === 'rift') { const R = WD.rift || {}; kit.area(V(ev.at[0], 0.05, ev.at[1]), vis(R.area || 'arcane_pulse'), { radius: ev.r[0], seconds: ev.secs || 10, warn: 0.3, dir: ALONG }); kit.impact(V(ev.at[0], 1.5, ev.at[1]), vis(R.core || 'summon_circle'), { radius: 8, dir: ALONG }); }
+            break;
+          }
+          case 'blast': {
+            const WD = L.wonders || {}, B = WD[ev.kind === 'rift' ? 'rift' : ev.kind] || WD.bomb || {}, [x, z] = ev.at, rs = ev.r || [5];
+            if (ev.kind === 'rift') { kit.impact(V(x, 1.0, z), vis(B.beat || 'nova_generic'), { radius: Math.min(rs[0], 12), dir: ALONG }); break; }
+            landRing(x, z);
+            kit.area(V(x, 0.05, z), vis(B.land || 'ground_slam'), { radius: rs[0], seconds: 1.6, warn: 0, dir: ALONG });
+            if (rs[1] && B.outer) ring(B.outer, x, z, Math.min(rs[1], 70));
+            kit.impact(V(x, 1.2, z), vis(B.blast || 'fireball'), { radius: Math.min(12, rs[0] * 0.4), dir: ALONG });
+            if (B.fire) linger(B.fire, x, z, Math.min(10, rs[0] * 0.3), 4);
+            break;
+          }
           case 'templeSpell': {
             const look = L.temple[ev.spell]; if (!look) break;
             if (ev.tat) kit.area(V(ev.tat[0], 0.05, ev.tat[1]), vis(look), { radius: ev.r || 20, seconds: Math.max(1.5, ev.secs || 5), warn: 0.4, dir: ALONG });

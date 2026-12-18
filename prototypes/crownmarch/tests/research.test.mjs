@@ -264,7 +264,7 @@ test('protocol 2+ and the R5 messages (an R4 page is told to reload)', async () 
 test('every unlock of ages 1–12 is reachable: a bot reaches the Clockwork Age and builds / trains every one', async () => {
   const { createEmpireBot } = await import('../js/sim/bot.js');
   const { unlocks } = await import('../tools/r5-run.mjs');
-  const G = makeSim({ T: { grace: 1e9, waves: 0, lairs: 0 } });
+  const G = makeSim({ T: { grace: 1e9, waves: 0, lairs: 0, ageCap: 12 } });
   const { S, seat, W } = G;
   const bot = createEmpireBot(S, seat, { instant: true, collect: true });
   const got = new Set();

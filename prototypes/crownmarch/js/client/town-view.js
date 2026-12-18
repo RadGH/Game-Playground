@@ -15,6 +15,7 @@ import { gridGateLeaf } from '../../../../housekit/js/castle.js';
 import { HK_SITES } from '../../../../housekit/js/housekit.js';
 import { stageOf } from '../sim/town.js';
 import { trunkCells, fellTree } from '../sim/works.js';
+import { createMachines } from './machines.js';
 
 export const CHUNK = 48;
 const SITE_BUDGET = HK_SITES - 2;              // building sites the kit's shader table draws at once (the rest: a scaffold)
@@ -436,8 +437,21 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
       } catch (e) { console.warn('crownmarch: the ox team could not be built (two settlers pull instead)', e); }
     });
   }
+  // R9: machines (tanks, guns, walkers, aircraft, the airship) drawn instanced (js/client/machines.js); a towed gun's crew
+  // walks beside it here (two of its seat's people, as the catapults' crews)
+  const machines = createMachines({ scene, M, quality, rows: units.rows || {} });
+  const crews = new Map();
+  function crewUpdate(r, K) {
+    let c = crews.get(r.id);
+    if (r.gone || (r.dead && c && (c.deadT = (c.deadT || 0) + 1 / 60) > 4)) { if (c) { for (const s of c.team) units.dropExtra(s); crews.delete(r.id); } return; }
+    if (!c) crews.set(r.id, c = { team: Array.from({ length: K.crew }, () => units.extra('folk', r.seat)) });
+    const fx = Math.sin(r.yaw), fz = -Math.cos(r.yaw), sx = -fz, sz = fx;
+    c.team.forEach((s, k) => { if (!s) return; const off = k ? 0.9 : -0.9; s.x = s.px = r.x - fx * 2.6 + sx * off; s.z = s.pz = r.z - fz * 2.6 + sz * off; s.yaw = Math.PI - r.yaw; const act = r.dead ? 5 : r.moving ? 1 : r.fight ? 3 : 0; if (s.act !== act) { s.act = act; s.actT = units.battle.time; } });
+  }
   function wagonsUpdate(dt) {
+    machines.update(dt, units.list);
     for (const r of units.list) {
+      if (r && r.draw === 'vehicle' && machines.handles(units.rows?.[r.kind])) { const K = units.rows[r.kind]; if (K.crew) crewUpdate(r, K); continue; }
       if (!r || (r.draw !== 'wagon' && r.draw !== 'piece' && r.draw !== 'vehicle' && r.draw !== 'structure')) continue;
       let w = wagons.get(r.id);
       if (r.gone || (r.dead && (r.draw !== 'wagon' || r.kind === 'cargo_wagon') && w && (w.deadT = (w.deadT || 0) + dt) > 6)) { if (w) { w.group.removeFromParent(); for (const s of w.team) units.dropExtra(s); for (const o of w.oxen || []) o.group.removeFromParent(); wagons.delete(r.id); } continue; }
@@ -543,7 +557,8 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
     root, event, update, ring, chunks, town, descFor,
     /** Rebuild everything (a quality change, a test). */
     redraw() { for (const k of [...chunks.keys()]) dirty.add(k); for (const b of town.buildings.values()) dirty.add(keyOf(b)); },
-    stats: () => ({ ...stats, dirty: dirty.size, falling: falling.length }),
+    stats: () => ({ ...stats, dirty: dirty.size, falling: falling.length, machines: machines.stats() }),
+    machines,
     /** where the newest fire burns ([x, z]) or null */
     fireAt: () => { let f = null; for (const v of fires.values()) f = v.at; return f; },
   };

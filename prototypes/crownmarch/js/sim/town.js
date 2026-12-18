@@ -45,7 +45,7 @@ export function gateCloseRefusal(gate, units, items = [], { clearRadius = GATE.c
   return null;
 }
 
-export function createTown({ grid, M, data, ages }) {
+export function createTown({ grid, M, data, ages, research = null }) {
   const { N, nx, nz } = grid;
   const K = data.kinds;
   const owner = new Int32Array(N);              // building id on each cell
@@ -88,6 +88,10 @@ export function createTown({ grid, M, data, ages }) {
   const hasHall = seat => { for (const b of buildings.values()) if (b.seat === seat && isHall(b)) return true; return false; };
   const costText = (gold, wood) => [gold ? `${fmt(gold)} gold` : '', wood ? `${fmt(wood)} wood` : ''].filter(Boolean).join(' and ');
   const ageName = n => ages.ages[n - 1]?.name || `age ${n}`;
+  /** R9: a tech line's level a kind also needs (the reference's tiers: [line, level]) → null | the reason in words. */
+  const techWhy = (E, tech) => { if (!tech) return null; const [line, at] = tech, have = E.research?.lv?.[line] || 0; if (have >= at) return null; const nm = research?.lines?.[line]?.name || line; return `Needs ${nm} research at level ${fmt(at)} (yours: ${fmt(have)}).`; };
+  /** R9: a kind's 'from' may list several kinds (the Cannon Tower from a Stone Shooting Tower or a Royal Guard Tower). */
+  const fromOk = (k, kind) => (Array.isArray(k.from) ? k.from.includes(kind) : k.from === kind);
 
   /** Can E's seat build `kind` with its pointer on cell (ci, cj)? The first reason that stops it, in words. */
   function check(E, seat, kind, ci, cj, { planned = null, free = false } = {}) {
@@ -96,6 +100,7 @@ export function createTown({ grid, M, data, ages }) {
     const f = footprint(kind, ci, cj);
     const res = { ...f, kind, cost: { gold: k.gold, wood: k.wood }, ok: false, reason: null };
     if (E.age < k.age) { res.reason = `Opens in the ${ageName(k.age)}.`; return res; }
+    { const tw = techWhy(E, k.tech); if (tw) { res.reason = tw; return res; } }
     if (k.needs === 'townhall' && !hasHall(seat)) { res.reason = 'Build a town hall first.'; return res; }
     // the ground
     let lo = Infinity, hi = -Infinity;
@@ -231,10 +236,11 @@ export function createTown({ grid, M, data, ages }) {
   /** Upgrades (a foundation into a market, a campfire into a fire pit, the town hall into stone) and their reasons. */
   function checkUpgrade(E, b, to) {
     const k = K[to];
-    if (!k || k.from !== b.kind) return 'It cannot become that.';
+    if (!k || !fromOk(k, b.kind)) return 'It cannot become that.';
     if (b.site) return 'Finish building it first.';
     if (b.upgrading) return `It is already becoming a ${K[b.upgrading.to].name}.`;
     if (E.age < k.age) return `Opens in the ${ageName(k.age)}.`;
+    const tw = techWhy(E, k.tech); if (tw) return tw;
     // R5: one science lab an empire (the reference's limit of one)
     if (k.one) for (const o of buildings.values()) if (o !== b && o.seat === b.seat && (o.kind === to || o.upgrading?.to === to)) return `Only one ${k.name} an empire: pull the other down to build it here.`;
     if (E.gold < k.gold || E.wood < k.wood) return `Needs ${costText(k.gold, k.wood)} (you have ${costText(Math.floor(E.gold), Math.floor(E.wood)) || 'none'}).`;
@@ -277,7 +283,7 @@ export function createTown({ grid, M, data, ages }) {
   return {
     buildings, owner, road, forbid, K, adopt,
     nextId: () => nextId, setNextId(n) { nextId = n; },          // (R4: saving)
-    footprint, ring, check, place, finish, remove, lineCells, checkLine, placeLine, checkUpgrade, startUpgrade, finishUpgrade, hasHall, isHall,
+    techWhy, fromOk, footprint, ring, check, place, finish, remove, lineCells, checkLine, placeLine, checkUpgrade, startUpgrade, finishUpgrade, hasHall, isHall,
     at: c => (c >= 0 && owner[c] ? buildings.get(owner[c]) : null),
     atXZ: (x, z) => { const c = grid.cellAt(x, z); return c >= 0 && owner[c] ? buildings.get(owner[c]) : null; },
     of: seat => [...buildings.values()].filter(b => b.seat === seat),

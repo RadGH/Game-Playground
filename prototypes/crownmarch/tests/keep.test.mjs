@@ -297,7 +297,7 @@ test('saving: the Keep, the fight, the vote and the powers round-trip; the R7 fi
   S.vote(0, 4);
   run(14);
   const blob = JSON.parse(JSON.stringify(S.saveState()));
-  assert.equal(blob.format, SAVE_FORMAT); assert.equal(SAVE_FORMAT, 6);
+  assert.equal(blob.format, SAVE_FORMAT); assert.ok(SAVE_FORMAT >= 6);      // (R9 made it 7: tests/late.test.mjs)
   const S2 = createSim({ march: march(true), kinds: data.kinds, tuning: { ...data.tuning, waves: 1, lairs: 1, grace: 0 }, seed: 5, data: data.buildings, ages: data.ages, foes: data.foes, rules: data.rules, research: data.research, heroes: data.heroes, items: data.items, quests: data.quests, keep: data.keep });
   S2.loadState(blob);
   for (let k = 0; k < 300; k++) { S.step(); S2.step(); }
@@ -319,7 +319,7 @@ test('saving: the Keep, the fight, the vote and the powers round-trip; the R7 fi
   assert.equal(S3.foes.voteOpen, false);
   // protocol 5
   const P = await import('../js/net/protocol.js');
-  assert.equal(P.PROTOCOL, 5);
+  assert.ok(P.PROTOCOL >= 5);      // (R9 made it 6: tests/late.test.mjs)
   assert.equal(P.validate({ t: 'vote', level: 3 }), null); assert.equal(P.validate({ t: 'vote' }), null); assert.equal(P.validate({ t: 'vote', level: 'x' }), 'field:level');
   for (const t of ['vote', 'voteOver', 'bossFight', 'bossPhase', 'bossCall', 'bossWarn', 'bossJudge', 'victory', 'defeat']) assert.ok(P.EVENT_ROUTE.ALL.has(t), t);
   for (const t of ['fcast', 'fwarn', 'fland', 'blocked']) assert.ok(P.EVENT_ROUTE.NEAR.has(t), t);

@@ -19,8 +19,8 @@ export function unlocks(cap = 12) {
   return out.sort((a, b) => a.age - b.age);
 }
 
-export async function runR5({ mins = 150, seed = 3, profile = 'gatherers', every = 60, cap = 12, T = {}, stopAtCap = true, tour = 20 } = {}) {
-  const { S, seat, W } = makeSim({ hero: true, seed, T: { ageCap: cap, ...T } });
+export async function runR5({ mins = 150, seed = 3, profile = 'gatherers', every = 60, cap = 12, T = {}, stopAtCap = true, tour = 20, r7 = true } = {}) {
+  const { S, seat, W } = makeSim({ hero: true, seed, T: { ageCap: cap, ...T }, r7 });       // (R9: r7 false = no quests and no random events: the R5 economy run)
   const eb = createEmpireBot(S, seat, { profile, collect: true, army: 30 });
   const hb = createHeroBot(S, seat, { home: () => eb.hall ? [eb.hall.x, eb.hall.z] : S.march.places.crossing.at });
   const rows = [], ev = {}, errors = [], ages = [{ age: 1, at: 0 }], researched = [], power = [];

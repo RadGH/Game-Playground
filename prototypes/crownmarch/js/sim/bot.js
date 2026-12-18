@@ -127,6 +127,8 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
       if (ind !== E.split.industry || com !== E.split.commerce || wantSci !== E.split.science) cmd({ t: 'econ', split: { industry: ind, commerce: com, science: wantSci } });
     }
     if (research) pickResearch();
+    powerStep();
+    wonderStep();
     if (collect) collectStep();
     // keep fed and content (R5: happiness is what lets people work — keep it near the top: tax only when gold is short and
     // the mood still rises; rations up to 8 while the store lasts)
@@ -185,19 +187,61 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
   }
 
   // ---------------------------------------------------------------- R3: the army
-  const SOLDIER_BEST = { barracks: ['maceman', 'stoneclub', 'clubman2', 'clubman'], barracks2: ['swordsman3', 'swordsman2', 'swordsman'], archery: ['archer3', 'archer2', 'archer'], siege: ['catapult3', 'catapult2', 'catapult'], stables: ['cavalier2', 'cavalier', 'horseman'], cloister: ['priest2', 'priest'], training: ['musketeer2', 'musketeer', 'sharpshooter'] };
-  const RANGED_BEST = { barracks: ['thrower', 'stonethrower'], stables: ['horsearcher2', 'horsearcher'], training: ['sharpshooter'] };
+  const SOLDIER_BEST = { barracks: ['maceman', 'stoneclub', 'clubman2', 'clubman'], barracks2: ['swordsman3', 'swordsman2', 'swordsman'], archery: ['archer3', 'archer2', 'archer'], siege: ['catapult3', 'catapult2', 'catapult'], stables: ['cavalier2', 'cavalier', 'horseman'], cloister: ['medic2', 'medic', 'priest2', 'priest'], training: ['lasersoldier', 'trooper2', 'trooper', 'commando2', 'commando', 'musketeer2', 'musketeer', 'sharpshooter'],
+    // R9: the late lines (the best its age and tech allow)
+    factory: ['assaulttank', 'tank', 'smalltank'], robotics: ['lasertank', 'walker3', 'walker2', 'walker1'], airfield: ['starflyer', 'heli2', 'heli'], advlab: ['knight', 'swifttank'] };
+  const RANGED_BEST = { barracks: ['thrower', 'stonethrower'], stables: ['horsearcher2', 'horsearcher'], training: ['sniper', 'sharpshooter'], factory: ['holycannon', 'fieldgun2', 'fieldgun'], robotics: ['artillery'] };
 
   // ---------------------------------------------------------------- R5: research
-  const PICKS = ['wood', 'grain', 'houses', 'weapons', 'armour', 'health', 'defence', 'building', 'regen', 'movement', 'precision', 'infantry', 'towers', 'machines', 'flight'];
+  const PICKS = ['wood', 'grain', 'houses', 'weapons', 'armour', 'health', 'defence', 'building', 'regen', 'movement', 'precision', 'infantry', 'towers', 'machines', 'flight', 'destruction'];
   function pickResearch() {
     const Rz = E.research; if (!Rz || Rz.proj || !W.labOf?.(seat)) return;
     for (const line of PICKS) { if (line === 'wood' && Rz.lv.wood >= 4 && Rz.lv.grain < 2) continue; const r = cmd({ t: 'research', line }); if (r.ok) { say(`research ${line} ${Rz.lv[line] + 1}`); return; } }
   }
 
+  // ---------------------------------------------------------------- R9: power ahead of need, the wonders at the foes
+  /** Keep power ahead of what the town needs: a plant (the best its age opens) when the margin is under 6. */
+  let powerAt = 0;
+  function powerStep() {
+    if (E.age < 13 || S.time < powerAt) return; powerAt = S.time + 5;
+    const P = W.powerOf(seat), going = [...town.buildings.values()].filter(b => b.seat === seat && (b.collect === 'power' && (b.site || b.upgrading || b.kind === 'foundation' || b.kind === 'powerplant')));
+    for (const b of going) {
+      if (b.site || b.upgrading) continue;
+      const best = ['fusionplant', 'nuclearplant', 'solarplant', 'coalplant', 'smallplant'].find(k => K[k].age <= E.age && E.gold >= K[k].gold && E.wood >= K[k].wood);
+      const to = b.kind === 'foundation' ? 'powerplant' : best;
+      if (to) { const r = cmd({ t: 'upgrade', id: b.id, to }); if (r.ok) { if (instant) b.upgrading.progress = b.upgrading.need; if (to !== 'powerplant') b.collect = null; say(`power: ${to}`); } }
+    }
+    if (going.length || P.supply - P.need >= 6) return;
+    const idle = mine('worker').filter(u => !u.job && u.state !== 'move');
+    if (!idle.length || E.wood < 400) return;
+    const ang = (S.time * 0.37) % (Math.PI * 2), R0 = 16 + (P.supply % 5) * 2;
+    const at = near('foundation', [hall.i0 + 1 + Math.round(Math.cos(ang) * R0), hall.j0 + 1 + Math.round(Math.sin(ang) * R0)], 8);
+    if (!at) return;
+    const r = cmd({ t: 'build', kind: 'foundation', ci: at[0], cj: at[1], ids: idle.slice(0, 2).map(u => u.id) });
+    if (r.ok) { const b = town.buildings.get(r.ids[0]); b.collect = 'power'; finish(b); }
+  }
+  /** A ready wonder fires at the thickest knot of foes well away from every town (never near your own people). */
+  let wonderAt = 0;
+  function wonderStep() {
+    if (E.age < 20 || S.time < wonderAt || !W.wonders) return; wonderAt = S.time + 10;
+    const ws = [...town.buildings.values()].filter(b => b.seat === seat && !b.site && !b.upgrading && K[b.kind].wonder && !W.wonders.ready(b) && !W.paused(b));
+    if (!ws.length) return;
+    const foes = S.units.filter(u => u.seat < 0 && !u.dead && !u.flying);
+    let best = null, bn = 6;
+    for (const f of foes.filter((_, i) => i % 7 === 0)) {
+      if ([...town.buildings.values()].some(b => b.seat >= 0 && (b.x - f.x) ** 2 + (b.z - f.z) ** 2 < 110 * 110)) continue;
+      if (S.units.some(u => u.seat >= 0 && !u.dead && !u.flying && (u.x - f.x) ** 2 + (u.z - f.z) ** 2 < 75 * 75)) continue;
+      const n = foes.filter(o => (o.x - f.x) ** 2 + (o.z - f.z) ** 2 < 33 * 33).length;
+      if (n > bn) { bn = n; best = f; }
+    }
+    if (!best) return;
+    const b = ws[0], r = cmd({ t: K[b.kind].wonder === 'star' ? 'launch' : 'rift', id: b.id, at: [best.x, best.z] });
+    if (r.ok) say(`${K[b.kind].name} fired at ${bn} foes`);
+  }
+
   // ---------------------------------------------------------------- R5: one of every building and unit the age opens (collect)
   const seen = new Set();               // kinds built / units trained once
-  const chainOf = kind => { const c = [kind]; while (K[c[0]].from) c.unshift(K[c[0]].from); return c; };
+  const chainOf = kind => { const c = [kind]; while (K[c[0]].from) c.unshift([].concat(K[c[0]].from)[0]); return c; };      // (R9: a kind with several 'from' takes the first)
   const BASE_SKIP = new Set(['road', 'hut', 'farm', 'woodcutter', 'townhall', 'foundation']);
   let collectAt = 0;
   function collectStep() {
@@ -253,8 +297,9 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
       if ((b.train?.length || 0) >= 2 || soldiers.length + queued >= army) continue;
       // keep wood for the town: always 500 back, and 900 while the plan is unfinished before the grace period ends
       if (E.wood < 500 || (S.time < (S.tuning.grace ?? 600) - 180 && E.wood < 900 && placed < plan.length)) continue;
-      const ranged = (RANGED_BEST[b.kind] || []).find(k => (U(k).age || 1) <= E.age);
-      const melee = (SOLDIER_BEST[b.kind] || []).find(k => (U(k).age || 1) <= E.age);
+      const can = k => (U(k).age || 1) <= E.age && !W.town.techWhy?.(E, U(k).tech);
+      const ranged = (RANGED_BEST[b.kind] || []).find(can);
+      const melee = (SOLDIER_BEST[b.kind] || []).find(can);
       const pick = ranged && soldiers.filter(u => u.range > 4).length < soldiers.length * 0.4 ? ranged : melee || ranged;
       if (pick && E.gold >= (U(pick).gold || 0) + 30 && E.wood >= (U(pick).wood || 0) + 100) cmd({ t: 'train', id: b.id, what: pick });
     }

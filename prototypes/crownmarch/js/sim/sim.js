@@ -27,6 +27,7 @@ import { createPowers } from './powers.js';
 import { createCoop } from './coop.js';
 import { createQuests, placeName } from './quests.js';
 import { createHappen } from './happen.js';
+import { createWonders } from './wonders.js';
 import { enc, dec, into, SAVE_FORMAT, upgrade } from './save.js';
 export { REBELS } from './works.js';
 export { SIDE } from './combat.js';
@@ -135,7 +136,7 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
   /** A move order. opts.mode: 'move' (walk, ignore enemies), 'amove' (fight what comes on the way), 'patrol' (attack-move
    *  back and forth); opts.side: 'raiders' (the foes' way: through players' walls, breaking them, when there is no other). */
   function order(ids, x, z, { mode = 'move', side = null, loose = false } = {}) {
-    const list = ids.map(id => byId.get(id)).filter(u => u && !u.dead && !u.hd?.reviving && !u.hd?.camp);
+    const list = ids.map(id => byId.get(id)).filter(u => u && !u.dead && !u.guided && !u.hd?.reviving && !u.hd?.camp);
     if (!list.length) return null;
     // the wagon keeps out of the Black Keep's land and the trader towns (the reference's "not allowed there")
     if (works && list.some(u => u.kind === 'wagon')) { const c0 = grid.cellAt(x, z); if (c0 >= 0 && works.town.forbid[c0]) { events.push({ t: 'cannot', x, z, ids, why: 'wagon' }); return null; } }
@@ -231,6 +232,7 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
   const hold = ids => stop(ids, 'hold');
   /** One step of a unit on an errand toward (x, z): its pace on this ground (roads 1.5×, wading slower). */
   function moveToward(u, x, z, dt) {
+    if (u.flying) { const dx = x - u.x, dz = z - u.z, L = Math.hypot(dx, dz) || 1, k = Math.min(tn('footSpeed', 3.33) * (u.speedMul || 1) * (kinds[u.kind].speed || 1) * (u.slowUntil > time ? 1 - (u.slowBy || 0) : 1) * dt, L) / L; u.x += dx * k; u.z += dz * k; return; }      // R9: a flyer goes straight
     const c = grid.cellAt(u.x, u.z);
     const pace = (PACE[c >= 0 ? grid.kind[c] : 0] ?? 1) * (u.speedMul || 1) * (kinds[u.kind].speed || 1) * (c >= 0 && grid.road?.[c] === 2 ? tn('roadSpeed', 1.5) : 1) * (u.slowUntil > time ? 1 - (u.slowBy || 0) : 1);
     const dx = x - u.x, dz = z - u.z, L = Math.hypot(dx, dz) || 1;
@@ -371,6 +373,7 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     steps++; time = steps * STEP;
     if (works) works.step(dt);
     if (combat) combat.step(dt);
+    if (wonders) wonders.step(dt);
     if (heroes) heroes.step(dt);
     if (powers) powers.step(dt);
     if (foesW) foesW.step(dt);
@@ -501,10 +504,14 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
   const quests = rules && questData && heroes ? createQuests(cctx, questData, rules) : null;
   const happen = rules && questData ? createHappen(cctx, questData, rules) : null;
   cctx.quests = quests; cctx.happen = happen;
+  // R9: the wonders, plant blasts, walking bombs
+  const wonders = combat && data ? createWonders(cctx, { buildings: data.kinds }) : null;
+  cctx.wonders = wonders;
+  if (wonders) combat.onDeath(u => wonders.onDeath(u));
   if (combat && (quests || happen)) combat.onDeath((u, by, why) => { quests?.onDeath(u, by, why); happen?.onDeath(u, by, why); });
   // R4: playing together (hiring, gifts, shared command)
   const coop = createCoop({ seats, events, get works() { return works; }, get heroes() { return heroes; }, time: () => time });
-  if (works) { works.combat = combat; works.heroes = heroes; works.foes = foesW; works.coop = coop; works.quests = quests; works.happen = happen; }
+  if (works) { works.wonders = wonders; works.combat = combat; works.heroes = heroes; works.foes = foesW; works.coop = coop; works.quests = quests; works.happen = happen; }
   // units that spawned before the rules existed (none: works makes nobody at creation) are armed on spawn
 
   // ---------------------------------------------------------------- R4: saving the whole world (js/sim/save.js)
@@ -523,6 +530,7 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
       works: works ? works.saveState() : null, combat: combat ? combat.saveState() : null, heroes: heroes ? heroes.saveState() : null,
       foes: foesW ? foesW.saveState() : null, coop: coop.saveState(), powers: powers ? powers.saveState() : null,
       quests: quests ? quests.saveState() : null, happen: happen ? happen.saveState() : null,
+      wonders: wonders ? wonders.saveState() : null,
     };
   }
   /** Carry on from a save, in a sim made fresh from the same March and data. */
@@ -547,6 +555,7 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     coop.loadState(s.coop);
     if (quests) quests.loadState(s.quests ? dec(enc(s.quests)) : null);
     if (happen) happen.loadState(s.happen ? dec(enc(s.happen)) : null);
+    if (wonders) wonders.loadState(s.wonders ? dec(enc(s.wonders)) : null);
     pending.length = 0; pending.push(...dec(s.pending));
     orders.clear();
     for (const e of s.orders) {
@@ -561,7 +570,7 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     grid, flows, units, seats, orders, works, march, tuning: T, ages,
     get time() { return time; }, get steps() { return steps; },
     addSeat, spawn, spawnGroup, order, stop, hold, setCell, setGate, step, snapshot, drain, combat, heroes, foes: foesW, board, land, research,
-    coop, saveState, loadState, quests, happen, questData, powers, keepData,
+    coop, saveState, loadState, quests, happen, questData, powers, keepData, wonders,
     /** R8: a player's difficulty vote (0–7, or null = no vote). */
     vote: (seat, v) => foesW ? foesW.vote(seat, v) : { ok: false, reason: 'No vote here.' },
     questCmd: (seat, m) => quests ? quests.command(seat, m) : { ok: false, reason: 'No quests here.' },

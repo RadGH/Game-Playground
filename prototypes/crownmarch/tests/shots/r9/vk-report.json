@@ -1,0 +1,117 @@
+{
+ "errors": [],
+ "stats": {
+  "tank_light": {
+   "id": "tank_light",
+   "tris": 1797,
+   "draws": 2,
+   "textured": true,
+   "meshes": 2
+  },
+  "tank_medium": {
+   "id": "tank_medium",
+   "tris": 2050,
+   "draws": 2,
+   "textured": true,
+   "meshes": 2
+  },
+  "tank_flak": {
+   "id": "tank_flak",
+   "tris": 2165,
+   "draws": 3,
+   "textured": true,
+   "meshes": 3
+  },
+  "fieldgun": {
+   "id": "fieldgun",
+   "tris": 2067,
+   "draws": 3,
+   "textured": true,
+   "meshes": 3
+  },
+  "howitzer": {
+   "id": "howitzer",
+   "tris": 2115,
+   "draws": 2,
+   "textured": true,
+   "meshes": 2
+  },
+  "ray_tank": {
+   "id": "ray_tank",
+   "tris": 1209,
+   "draws": 2,
+   "textured": true,
+   "meshes": 2
+  },
+  "walker": {
+   "id": "walker",
+   "tris": 2082,
+   "draws": 8,
+   "textured": true,
+   "meshes": 8
+  },
+  "destroyer": {
+   "id": "destroyer",
+   "tris": 3253,
+   "draws": 10,
+   "textured": true,
+   "meshes": 10
+  },
+  "helicopter": {
+   "id": "helicopter",
+   "tris": 1577,
+   "draws": 3,
+   "textured": true,
+   "meshes": 3
+  },
+  "heli_heavy": {
+   "id": "heli_heavy",
+   "tris": 1727,
+   "draws": 3,
+   "textured": true,
+   "meshes": 3
+  },
+  "jet": {
+   "id": "jet",
+   "tris": 1095,
+   "draws": 1,
+   "textured": true,
+   "meshes": 1
+  },
+  "bomber": {
+   "id": "bomber",
+   "tris": 1790,
+   "draws": 1,
+   "textured": true,
+   "meshes": 1
+  },
+  "starflyer": {
+   "id": "starflyer",
+   "tris": 742,
+   "draws": 1,
+   "textured": true,
+   "meshes": 1
+  },
+  "satellite": {
+   "id": "satellite",
+   "tris": 543,
+   "draws": 1,
+   "textured": true,
+   "meshes": 1
+  },
+  "sparker": {
+   "id": "sparker",
+   "tris": 1352,
+   "draws": 9,
+   "textured": true,
+   "meshes": 9
+  },
+  "missile": {
+   "id": "missile",
+   "tris": 1064,
+   "draws": 1,
+   "textured": true,
+   "meshes": 1
+  }
+ }
+}

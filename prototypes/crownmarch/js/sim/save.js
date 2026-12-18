@@ -10,7 +10,7 @@
 // their order, integer typed arrays run-length coded (the grid's arrays are long runs of zeros), nested objects. What it
 // drops: undefined fields and functions (the sim keeps none in its state). A save carries its format number (SAVE_FORMAT)
 // and the build that wrote it; old formats are upgraded by `upgrade` below (tests keep a fixture of every format).
-export const SAVE_FORMAT = 5;            // 1: R4; 2: R5 — research, strengths, power, the lab's clock, units' base numbers; 3: R6 — hero classes, ways, bags, skills' cooldowns and lasting effects, things on the ground, camp buildings' contents, mercenaries; 4: R7 — quests (givers, quests taken, the town's events), the random events (obelisk, rebel camps, war bands, plague), deserters' army; 5: R8 — the whole Keep (its 244 spots, the boss fight, who did what), the difficulty vote, the foes' powers (cooldowns on units, falling fire)
+export const SAVE_FORMAT = 6;            // 1: R4; 2: R5 — research, strengths, power, the lab's clock, units' base numbers; 3: R6 — hero classes, ways, bags, skills' cooldowns and lasting effects, things on the ground, camp buildings' contents, mercenaries; 4: R7 — quests (givers, quests taken, the town's events), the random events (obelisk, rebel camps, war bands, plague), deserters' army; 5: R8 — the whole Keep (its 244 spots, the boss fight, who did what), the difficulty vote, the foes' powers (cooldowns on units, falling fire); 6: R8 follow-up — spells meet no armour (the map's rule): a world saved before plays on by it
 
 const TA = { Uint8Array, Int8Array, Uint16Array, Int16Array, Uint32Array, Int32Array, Float32Array, Float64Array, Uint8ClampedArray };
 const INT_TA = new Set(['Uint8Array', 'Int8Array', 'Uint16Array', 'Int16Array', 'Uint32Array', 'Int32Array', 'Uint8ClampedArray']);
@@ -88,5 +88,7 @@ export function upgrade(blob) {
   // 4 (R7) → 5 (R8): the R3 Keep (30 guards) leaves on the first step and the whole garrison takes the crag (js/sim/keep.js);
   // the vote is long over (the world plays at its tuning value); the boss keeps his life
   if (blob.format < 5) blob = { ...blob, format: 5, upgradedFrom: blob.upgradedFrom || blob.format };
+  // 5 (R8) → 6: R8 saved its tuning with spellArmour 1 (armour cut spells); the map's rule (0) now holds in every world
+  if (blob.format < 6) blob = { ...blob, format: 6, upgradedFrom: blob.upgradedFrom || blob.format, tuning: blob.tuning ? { ...blob.tuning, spellArmour: 0 } : blob.tuning };
   return blob;
 }

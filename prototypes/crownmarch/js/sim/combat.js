@@ -316,8 +316,9 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
     // R8: a cursed striker's blow may miss
     if (!blow.spell && blow.miss && rand() < blow.miss) { events.push({ t: 'miss', id: bld ? null : t.id, at: [r1(t.x), r1(t.z)], curse: true }); return 0; }
     const target = bld ? { armour: t.armour || 0, armourType: 'building' } : { armour: Math.max(0, (ctx.skills ? ctx.skills.armourOf(t) : (t.armour || 0)) - (ctx.powers ? ctx.powers.armourCut(t) : 0)), armourType: t.armourType, skin: blow.spell ? 0 : (t.hd?.skin || 0) };
-    // (R8: the tuning value spellArmour 0 = the engine's rule the reference ran on — a spell's damage meets no armour; 1 = ours since R6)
-    if (blow.spell && tn('spellArmour', 1) === 0) target.armour = 0;
+    // (R8 follow-up, the map's rule: a spell's damage meets no armour — heroes' spells and foes' alike; the tuning value
+    // spellArmour 1 brings back R6–R8's rule where armour cut spells like blows)
+    if (blow.spell && tn('spellArmour', 0) !== 1) target.armour = 0;
     const r = blowDamage(R, blow, target);
     // R8: the spell rules (Spell Ward, an empire's quarter, Hard Skin)
     if (ctx.powers) r.dmg = ctx.powers.adjust(t, blow, r.dmg, bld);

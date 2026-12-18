@@ -669,8 +669,10 @@ looks in `spell-look.js` / `spell-looks.json` "foes". Save format 5, protocol 5.
   at one (Fireball, Gold Strike, Soul Drain, Soul Burn, Hunter's Mark, Chain Lightning's first mark; a foe's Cripple, Curse,
   Slow, Time Stop, Purge, Grave Bolt) is blocked and spent; the shield is back 40 s later (the engine's) — areas still hurt.
   Hard Skin (the same): no blow deals more than 5 (the reference's minimum 5 / ignore 99,999; a weaker blow stays as it is).
-  Armour still counts against spells (R6's rule kept); the tuning value spellArmour 0 switches to the engine's rule the
-  reference ran on (a spell meets no armour) — the owner's call: see the checklist's ⚠️ on what it means for the Iron Regent.
+  **Spells meet no armour** (R8 follow-up, the lead 2026-12-18: the map's rule — the engine it ran on never cut a spell by
+  armour; R6–R8 had armour cut spells like blows, which left the Iron Regent out of reach): heroes' spells and foes' spells
+  alike; Spell Ward, the empire's quarter, Spell Shield and Hard Skin stay. The tuning value spellArmour 1 brings back the
+  old rule. Save format 6: a world saved before plays on by the map's rule (the R8 fixture `save-format5.json` checks it).
 - **The Iron Regent's fight (G18).** He turns to fight when a player's unit comes within 80 m (his bar shows); every 30 s he
   calls three High Advisers for 120 s, a ring marking each spot 3 s before (six called at most, ours); three phases (ours):
   from 66 % of his life *His Judgement* — every 12 s a ring (8 m) under the thickest knot of his foes within 53 m (a hero counts
@@ -694,6 +696,9 @@ looks in `spell-look.js` / `spell-looks.json` "foes". Save format 5, protocol 5.
   keeps 81 %. Phone (390 × 844, Low, processor 4× slower) at the Keep: the castle alone 13 ms median, the whole garrison
   standing 19–20 ms, the garrison + 60 of yours + a war band with all four captains casting + the Iron Regent fighting 26–32 ms
   (over the 20 ms budget: R12's phone pass — see the checklist's ⚠️).
+  After the follow-up (spells pierce armour, the default now): the casters gain at levels 10–30 in the class sims; a book-10
+  Death Quake ends the Iron Regent in 1.7 s; the Easy bot party at 100 % still fails — rebel-camp war bands and wave captains
+  cut its armies from 76 to 15 on the way out (151 dead in 5 minutes, 800–1,100 m from the Keep): R12's balance.
 
 **Random maps — the same recipe.** A seeded generator places: the start in the middle; the fortress in a random
 corner or edge on high ground with one causeway; rebel lands beside it; two trader towns on opposite sides, each ≥ 0.75

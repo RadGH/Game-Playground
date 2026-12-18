@@ -190,6 +190,8 @@ Round checklist: `D:\playground\agent\crownmarch-checklist.md` ("Rounds (RESUME 
 
 ## History
 
+- **R8 follow-up (2026-12-18)** — spells pierce armour (the map's rule; tuning `spellArmour` 1 = the old rule); save format 6.
+
 - **R8 (2026-12-18)** — the Black Keep in full (see the Status line). No kit changed; `server/room.js` exports `townSites`
   (the bot party's second town).
 

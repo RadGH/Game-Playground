@@ -1,24 +1,26 @@
 # Crownmarch (working name)
 
-**Status:** R4 (2026-12-17) — co-op and rejoin, on top of R3's playable slice (live since 2026-12-18). **Play together** on the
-title: start a game (a name, open or private, bot players, what happens to a player's town while they are away, the
-difficulty) or join one by its four-letter code, the invite link, its QR code or the list of open games; any number of
-players, each an empire and hero, an empire or a hero. The world runs on the room server (the same sim solo runs in its
-worker) and is kept there: it saves every 30 s, when the last player leaves and on a restart, and pauses while nobody is in
-it. Your seat is yours for good — close the tab, come back from Your games (this device, or any device signed in) to the same
-town, army and Warrior; a restarted server brings everyone back by themselves. In play: the Players window (invite with
-the code, link and QR; who is here; talk; a mark on everyone's map), Help each other (hire a hero for a share of your gold
-income — experience and trade points every 50 s —, give food, give trade points, let a friend command your people and
-buildings) and the host's tools (pause, save now, open or private, caretaker, difficulty, bot players, send a player out,
-end the game). Each page is sent only the units near its camera and all it commands (a few KB a second). The R4 room
-server is NOT deployed yet: the lead deploys it (hand-back below).
+**Status:** R5 (2026-12-18) — ages and research, on top of R4's co-op (the room server is live since 2026-12-18). An empire
+now grows through **twelve ages, to the Clockwork Age**, with the map's numbers: master swordsmen, horsemen and cavaliers
+on horseback, horse archers, composite archers, priests who heal, assassins nobody sees until they strike, musketeers and
+long-rifle sharpshooters, heavy and steel war catapults, the **airship** that flies over everything and carries eight, the
+oxen-drawn **repair wagon**; stables, the cloister, training grounds, the lantern, strong and reinforced walls and gates,
+the snare tower, reinforced and royal guard towers, the steel town hall, and on a foundation the theatre, hospital, market
+hall, bath house and the **science lab**. The **Research** window (the lab's card, or L) shows the 16 lines on two pages —
+what each level gives in numbers, its cost and time at today's science, what is locked and why, the tech lines' tiers.
+The empire picks its **strength** when the wagon unpacks (Skyfleet, Iron Wheels, Foot Soldiers, Walls and Towers,
+Gatherers). **Power** (plants, a power cut stopping powered buildings) is on the town panel and the cards; its first
+plants and powered tower are built ahead for the Steam Age (age 13 opens from the tuning panel). Towns change their look
+with their era; walls come in three tiers. Saves from R4 still load; R4 pages are told to reload.
 **Play:** solo `http://localhost:8401/prototypes/crownmarch/`; together: start the dev room server
 (`cd prototypes/crownmarch && node server/main.mjs`, port 8730, worlds in `server/saves/dev/`), then Play together (or
 `?together`; an invite is `?join=CODE`). A phone on the LAN: `http://192.168.1.111:8401/prototypes/crownmarch/`.
-Tuning panel: the ` key, ☰ → Tuning, or `?tune`. A bot builds your solo town: `?play=1&bot=1`, the sim faster: `?speed=4`.
-**Next:** R5 — ages 5–12 and research (PLAN rounds).
+Tuning panel: the ` key, ☰ → Tuning, or `?tune` (*Last age reachable* 13 opens the Steam Age's power line). A bot builds
+your solo town: `?play=1&bot=1` (`&collect=1`: one of every building and unit as its age opens), the sim faster: `?speed=4`.
+**Next:** R6 — heroes in full (PLAN rounds).
 **Parked:** a rivals mode, a hands-on hero mode, random maps until R11, the full caretaker bot (R10), mercenaries and the
-hero player's hired troops (R6), trade-point shops (R6) — all in docs/PLAN.md.
+hero player's hired troops (R6), trade-point shops (R6), ages 13–20 and their units, the tech tiers' elite units and the
+rest of the power line (R9) — all in docs/PLAN.md.
 
 Crownmarch is a co-op strategy game for any number of people on one big map. Each player runs an **empire** (a town that grows
 from huts through twenty ages, with roads, walls, gates and towers on a grid, an army drawn in Fellhost's three tiers)
@@ -69,8 +71,28 @@ Kit, Icon Kit, UI Kit.
 | `package.json`, `.gitignore` | R4: the room server's one library (`ws`); saves and modules stay out of git |
 | `tests/save.test.mjs`, `coop.test.mjs`, `net.test.mjs`, `fixtures/` | R4: save round-trip (a loaded world goes on exactly as the original), the co-op rules, the room server end to end (real sockets); a format-1 save kept for old-save loading |
 | `tests/r4-shots.mjs`, `tools/r4-load.mjs`, `tools/r4-probe.mjs` | R4: the browser walk-through (two desktops + a phone in one game, rejoin, a server restart; shots in `tests/shots/r4/`); the 8 / 16 seat measure (step time, bytes a page); a quick two-page look |
+| `data/research.json`, `js/sim/research.js` | R5: the science lab's 16 lines (sizes, last levels, what each level does, the tech tiers), the offer rule, the 2 s lab tick, abort, finishing; what research and the empire's strength (profiles, same file) do to units, buildings, towers and the town's numbers — pure |
+| `js/client/research-ui.js` | R5: the research screen (two pages, level pips, now / next / costs, why a line waits, tiers), the lab's card, the strength chooser, power lines on cards |
+| `tests/research.test.mjs`, `tools/r5-run.mjs`, `tests/r5-shots.mjs` | R5: the research and power rules, the strengths, the abilities, every unlock 1–12 reachable, protocol 2 (node); the long bot run to the Clockwork Age with every unlock it reached; the browser walk-through (shots in `tests/shots/r5/`) |
 
 Round checklist: `D:\playground\agent\crownmarch-checklist.md` ("Rounds (RESUME HERE)").
+
+## R5 hand-back (2026-12-18)
+
+- **Play:** see Play above. Quickest look at the late ages: `?play=1&bot=1&collect=1&speed=4` (a bot builds one of every
+  building and trains one of every unit as each age opens), or the tuning panel's *Last age reachable* + the bot.
+- **Publish + deploy (the lead):** the page (go-live) and the room server again (`tools/deploy.sh update crownmarch`):
+  protocol 2 (R4 pages are told to reload), save format 2 (worlds saved by the R4 server load: research 0, each empire
+  chooses its strength at its town hall), the server reads `data/research.json`. The research icons are served from
+  `iconkit/layers/abilities/` (21 new pictures): check one loads live.
+- **Checked:** node tests (Crownmarch 112 + 1 skipped; House Kit, Tabard, Fellhost, Vehicle Kit, Icon Kit for the kit
+  changes); a bot from the wagon to the Clockwork Age in ~44 game minutes with 67 of 68 unlocks (`tools/r5-run.mjs`); a
+  phone-sized 300-unit Clockwork battle with airships at 12–12.6 ms median (Low, processor 4× slower); the new models' mesh
+  checks; the browser walk-through `tests/r5-shots.mjs` on desktop + phone (shots in `tests/shots/r5/`, all looked at); the
+  strict screen walk with the research, lab, strength, power, stables and musketeer screens; game-lint, game-reach.
+  Numbers: the checklist's "R5 results".
+- **Not checked:** a real phone and controller; R5 played online by people; ages 13+ (R9).
+- **Guessed (ours):** PLAN "R5 — ages and research, as built".
 
 ## R4 hand-back (2026-12-17)
 
@@ -151,6 +173,12 @@ Round checklist: `D:\playground\agent\crownmarch-checklist.md` ("Rounds (RESUME 
 - **Not yet played by a person.**
 
 ## History
+
+- **R5 (2026-12-18)** — ages and research (see the Status line and the hand-back above). Kits: the House Kit's
+  `describeGridFortMixed` (wall tiers in one line) and eight new landmarks; the Vehicle Kit's airship and repair wagon
+  (atlas 2048 × 3584, a `prop` mover, `cart` wheels); Tabard's first guns (musket, long rifle) and the shoot clip for
+  them; Fellhost's troop looks take any Tabard armour set; the Icon Kit's 21 research / strength pictures and a free Codex
+  painter for library pictures.
 
 - **R4 (2026-12-17)** — co-op and rejoin (see the Status line and the hand-back above). The sim gained saving, the co-op
   rules, seat roles and two speed-ups for many towns (errand paths on typed arrays, stale flow fields rebuilt at most every

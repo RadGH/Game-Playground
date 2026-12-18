@@ -1277,6 +1277,17 @@ strings. `tools/qa.sh` key `meshClean` now fails any prop with a fault (512 chec
 Review kit for the artist's second look: `review-kit/tabard-review-kit-2026-12-04d.zip` (`latest.json`; NOT published) —
 the same four sets, now with the cleaned meshes and their new layouts (the .blend joins the triangles back into quads).
 
+## Guns (2026-12-17, Crownmarch R5)
+
+The first firearms, for the gunpowder ages (owner D1 for Crownmarch: new models for the later ages): **Lockfire Musket**
+(`wpn_gun_musket`, walnut stock, iron barrel, brass bands and butt plate, flintlock) and **Longsight Rifle**
+(`wpn_gun_rifle`, a long blued barrel, a brass telescope on two mounts). Built the weapons-round way (`tools/guns-round.mjs`
+writes their props.json / items.json entries; `held` pieces; +z the muzzle, −Y the top, held in the right fist like the
+crossbows), painted by Codex (the musket had to be worded as an antique display piece to pass the painter's filter), baked,
+mesh check clean (0 faults, `tests/qa-mesh.mjs`). `weaponKind` (js/anims-catalog.js) counts musket / rifle / `wpn_gun_` as
+a crossbow, so they aim and fire with the crossbow's shoot clip (Fellhost's troops too). Pictures:
+`prototypes/crownmarch/tests/shots/r5/*-34-guns-close.png`.
+
 ## Rebuild
 
 **Blender:** 5.2.2 LTS — the `build/*.blend` files are 5.2 files (Blender 2.93, still in Program Files on the PC,

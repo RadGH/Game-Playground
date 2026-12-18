@@ -169,6 +169,18 @@ sled 3,090. Mesh QA (Tabard's rules) 0 faults on every piece. Codex painted all 
 model's footprint and sizes into the contract from what Blender built (frozen models are refused).
 Pictures: `shots/tools-overhaul/t6/vehicle-*.png` (playground root).
 
+## Crownmarch R5: the airship and the repair wagon (2026-12-17)
+
+| id | What | Seats | Load | Notes |
+|---|---|---|---|---|
+| `airship` | An early gas airship: a long painted-canvas envelope with rope bands and a ridge line, four tail fins on spars, a wooden gondola (a `hull()`) slung on rigging and two struts, a stern rudder, two three-bladed propellers on outriggers | 2 (`stand`, crew) | 4 (deck) | 9.4 × 3.3 m, 5.2 m tall, 4,365 triangles; kind `air` (no wheels: a game flies it at its own height); movers `prop_l` / `prop_r` (kind `prop`: `animateModel(m, { spin })` turns them about the length) |
+| `repairwagon` | A builders' repair wagon: a plank bed with painted side boards on four wooden cart wheels (wheel kind `cart`: iron tyre, felloe, ten spokes, hub), a small crane at the back (post, jib, block, hook, winch with a crank), tool chests, spare beams, a ladder, rope, a bucket, a driver's bench and a draw pole | 2 (`drive`, `sit`) | 4 (bed) | 5.7 × 2.1 m, 3.1 m tall, 6,422 triangles; `sockets.pull` = the pole's end (Crownmarch puts the settlers' wagon's oxen there) |
+
+Codex painted both first try (US$0); mesh QA 0 faults (the airship's envelope ends in poles, its blades are sharp boxes:
+the first build had 36 + 96 slivers). The atlas grew to **2048 × 3584** (`tools/vk_pack.py`; 23 vehicle tiles + 2 of
+attachments). Tabard's mesh check (`tests/qa-mesh.mjs`) now sizes its overlap grid to the triangles (a third of their mean
+size, never under 1 cm): the airship's 9 m curved envelope filled tens of millions of 1 cm cells; results are unchanged.
+
 ## How a model is made (the Tabard prop route, adapted to vehicles)
 
 All in `tools/`; Blender and browsers take the machine-wide lock (`tools/browser-guard.cjs`), never run two at once.
@@ -220,6 +232,8 @@ All in `tools/`; Blender and browsers take the machine-wide lock (`tools/browser
 | `tests/shots.mjs`, `tests/contact.mjs` | Screenshots of every model on desktop + phone → `test-results/vehiclekit/`. |
 
 ## History
+
+- **2026-12-17** — Crownmarch R5: `airship` (kind `air`, `prop` movers) and `repairwagon` (wheel kind `cart`), Codex-painted; the atlas 2048 × 3584; 31 models.
 
 - **2026-12-16** — Tools overhaul T6: sedan, station wagon, mail van (Drive Kit presets), rowboat (rowing oars), canoe, log raft, cargo sled; `hull()`, craft kinds `boat` / `sled`, the review page's Boats and sleds group with water / snow patches, the atlas 2048 × 3072, `tools/fit-bounds.mjs`; 29 models.
 - **2026-12-15** — Tools overhaul T3: the page is on the shared 3D stage (`shared/tool-stage.js`: sky dome, soft environment light, `PCFShadowMap` per lessons rule 95, Reset view, stats pill, Picture quality + Full screen in ☰); a Tabard traveller stands beside the 1.8 m post.

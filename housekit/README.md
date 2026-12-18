@@ -819,6 +819,19 @@ ends, corner posts, the sealed diagonal, the gate's posts and leaves, a tower in
 parts, every road cell paved exactly once and never under the ground). The Crownmarch town (`prototypes/crownmarch/js/client/town-view.js`)
 is the worked example; pictures in `prototypes/crownmarch/tests/shots/r2/`.
 
+**Tiers in one grid (2026-12-17, Crownmarch R5):** `describeGridFortMixed(spec, CASTLE, styles, { groundAt })` (and
+`build({ grid })`, which now calls it) takes a style per piece — a wall or tower entry `[i, j, 'town']`, a gate `{ i, j, axis,
+style }`; the rest take `spec.style`. Each style's cells are laid by `describeGridFort` on their own (runs join only their
+own style; a run meeting another style ends at the shared edge, a lone cell lies along the other style's wall), and where
+two styles meet a pier of the stronger stands on the edge (castle over town over palisade). One style: exactly
+`describeGridFort`. A gate's leaves come back with their own `style` (`gridGateLeaf(gt.style, …)`). Crownmarch draws its
+wooden, strong and reinforced walls / gates this way (picture: `prototypes/crownmarch/tests/shots/r5/*-23-walls-three-tiers.png`).
+
+**Landmarks for later ages (2026-12-17, Crownmarch R5)** — data only (`data/styles.json` `landmarks`): `theatre` (plaster,
+pyramid roof, rose window, balcony), `hospital` (plaster, a clinic sign), `markethall` (an open-fronted covered market),
+`bathhouse` (stone, lead roof), `lab` (stone with a corner turret and an alchemist's sign), `cloister` (stone, bell cote),
+`drillyard` (an open-fronted timber yard with benches), `powerhouse` (stone, metal roof). Any game: `{ kind: 'theatre', … }`.
+
 ## Round 4 (2026-11-30): front yards, signs that reach out, market squares
 
 Owner, 2026-11-30: *"Our house kit and town planner makes cramped alleyways with no front yards, houses right up next to

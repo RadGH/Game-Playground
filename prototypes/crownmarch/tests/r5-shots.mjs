@@ -215,15 +215,19 @@ try {
       check(L?.ok, `${V.id}: a wall line laid (${L?.reason || L?.ids?.length})`);
       await test(page, { what: 'finish' });
       const list = await ev(page, ([ci, cj]) => { const a = window.crownmarch, g = a.M.grid; return [...a.town.buildings.values()].filter(b => b.seat === 0 && b.kind === 'wall' && b.j0 === cj).map(b => ({ id: b.id, i: b.i0 })).sort((p, q) => p.i - q.i); }, [ci, cj]);
-      for (const k of [2, 8, 14]) { const w = list.find(q => q.i === ci + k); if (w) { const r = await cmd(page, { t: 'build', kind: 'gate', ci: ci + k, cj, ids: [] }); } }
+      const why = [];
+      for (const k of [2, 8, 14]) { const w = list.find(q => q.i === ci + k); if (w) { const r = await cmd(page, { t: 'build', kind: 'gate', ci: ci + k, cj, ids: [] }); if (!r?.ok) why.push('gate: ' + r?.reason); } }
       await test(page, { what: 'finish' });
+      // the page's copy catches up a step or two after the sim (slower on a throttled phone): finish again until the tier shows
+      const until = async want => { for (let t = 0; t < 40; t++) { const k = (await now()).map(b => b.kind); if (want.every(w => k.includes(w))) return; await test(page, { what: 'finish' }); await page.waitForTimeout(500); } };
       const now = () => ev(page, ([cj]) => [...window.crownmarch.town.buildings.values()].filter(b => b.seat === 0 && b.j0 === cj && (b.kind.startsWith('wall') || b.kind.startsWith('gate'))).map(b => ({ id: b.id, i: b.i0, kind: b.kind })), [cj]);
-      for (const b of await now()) if (b.i >= ci + 6) await cmd(page, { t: 'upgrade', id: b.id, to: b.kind.startsWith('gate') ? 'gate2' : 'wall2' });
-      await test(page, { what: 'finish' }); await page.waitForTimeout(600);
-      for (const b of await now()) if (b.i >= ci + 12) await cmd(page, { t: 'upgrade', id: b.id, to: b.kind.startsWith('gate') ? 'gate3' : 'wall3' });
-      await test(page, { what: 'finish' }); await page.waitForTimeout(600);
+      await until(['wall', 'gate']);
+      for (const b of await now()) if (b.i >= ci + 6) { const r = await cmd(page, { t: 'upgrade', id: b.id, to: b.kind.startsWith('gate') ? 'gate2' : 'wall2' }); if (!r?.ok) why.push('tier 2: ' + r?.reason); }
+      await until(['wall2', 'gate2']);
+      for (const b of await now()) if (b.i >= ci + 12) { const r = await cmd(page, { t: 'upgrade', id: b.id, to: b.kind.startsWith('gate') ? 'gate3' : 'wall3' }); if (!r?.ok) why.push('tier 3: ' + r?.reason); }
+      await until(['wall3', 'gate3']);
       const kinds = (await now()).map(b => b.kind);
-      check(['wall', 'wall2', 'wall3', 'gate', 'gate2', 'gate3'].every(k => kinds.includes(k)), `${V.id}: walls and gates in all three tiers (${[...new Set(kinds)].join(', ')})`);
+      check(['wall', 'wall2', 'wall3', 'gate', 'gate2', 'gate3'].every(k => kinds.includes(k)), `${V.id}: walls and gates in all three tiers (${[...new Set(kinds)].join(', ')})${why.length ? ' — ' + [...new Set(why)].join('; ') : ''}`);
       await look(page, F.x + 22, F.z + 4, V.mobile ? 70 : 60, 0.35);
       await page.waitForTimeout(4500);
       await shot(page, '23-walls-three-tiers');
@@ -255,6 +259,25 @@ try {
         await page.waitForTimeout(3500);
         await shot(page, `30-units-close-${r + 1}`);
       }
+      // the guns up close: the musketeers and the sharpshooter firing at a creep (the camera let in to 8 m for the picture)
+      const gunners = ['musketeer', 'musketeer2', 'sharpshooter'].map(k => ids[k]);
+      const target = (await test(page, { what: 'spawn', kind: 'goblin_boss', n: 1, x: F.x + 6, z: F.z - 30, seatOf: -3 }))[0];
+      await test(page, { what: 'tough', ids: [target], k: 1000 });
+      await ev(page, ([g, t]) => window.crownmarch.units.attack(g, t), [gunners, target]);
+      await ev(page, () => { window.crownmarch.tuning.camMinDist = 6; });
+      await ev(page, ids => window.crownmarch.select(new Set(ids)), gunners);
+      await page.waitForTimeout(5000);
+      const at = ids => ev(page, ids => { const rs = ids.map(id => window.crownmarch.units.byId.get(id)).filter(Boolean); return [rs.reduce((a, r) => a + r.x, 0) / rs.length, rs.reduce((a, r) => a + r.z, 0) / rs.length]; }, ids);
+      const gp = await at(gunners);
+      await look(page, gp[0], gp[1] - (V.mobile ? 4 : 6), V.mobile ? 20 : 13, Math.PI);   // a phone's view is narrow: further back
+      await page.waitForTimeout(3000);
+      await shot(page, '34-guns-close');
+      const rp = await at(['horseman', 'cavalier2', 'horsearcher2', 'priest2'].map(k => ids[k]));
+      await look(page, rp[0], rp[1] + (V.mobile ? 2 : 6), V.mobile ? 24 : 14, 0);
+      await ev(page, ids => window.crownmarch.select(new Set(ids)), ['horseman', 'cavalier2', 'horsearcher2', 'priest2'].map(k => ids[k]));
+      await page.waitForTimeout(3500);
+      await shot(page, '35-riders-priests-close');
+      await ev(page, () => { window.crownmarch.tuning.camMinDist = 22; });
       await ev(page, () => window.crownmarch.select(new Set()));
       await look(page, F.x + 2, F.z + 2, 70, 0);
       await page.waitForTimeout(3000);

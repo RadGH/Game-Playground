@@ -124,7 +124,8 @@
  },
  "maps": {
   "oathwild": "data/ability-maps/oathwild.json",
-  "wyrmroad": "data/ability-maps/wyrmroad.json"
+  "wyrmroad": "data/ability-maps/wyrmroad.json",
+  "crownmarch": "data/ability-maps/crownmarch.json"
  },
  "icons": [
   {
@@ -1329,7 +1330,7 @@
     "pick": "r1"
    },
    "check": {
-    "ring": 1.0,
+    "ring": 1,
     "where": "circle radius 53px of 128",
     "sha1": "2ef1213919d7bef4668eaae1890646c6033b1f1d"
    }
@@ -4447,7 +4448,7 @@
     "pick": null
    },
    "check": {
-    "ring": 1.0,
+    "ring": 1,
     "where": "square band 2px of 128",
     "sha1": "5b2986f125df1dc23216f05fb2be24dc048f019b"
    }
@@ -4531,6 +4532,462 @@
     "ring": 0.28,
     "where": "square band 11px of 128",
     "sha1": "32a436534bceaa0c2bbada96d28c391c8f813f05"
+   }
+  },
+  {
+   "id": "whetstone-blade",
+   "name": "Whetstone Blade",
+   "family": "physical",
+   "tags": [
+    "sword",
+    "sharpen",
+    "weapon",
+    "upgrade"
+   ],
+   "file": "layers/abilities/whetstone-blade.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.29,
+    "where": "square band 14px of 128",
+    "sha1": "dd2b07432bd9e5374550c366d5ff7a773589a27b"
+   }
+  },
+  {
+   "id": "riveted-breastplate",
+   "name": "Riveted Breastplate",
+   "family": "physical",
+   "tags": [
+    "armour",
+    "breastplate",
+    "upgrade"
+   ],
+   "file": "layers/abilities/riveted-breastplate.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.37,
+    "where": "square band 3px of 128",
+    "sha1": "292c76ed6fc7addf699dda9b8bb3b81bdaac94c4"
+   }
+  },
+  {
+   "id": "stone-rampart",
+   "name": "Stone Rampart",
+   "family": "physical",
+   "tags": [
+    "wall",
+    "tower",
+    "defence",
+    "upgrade"
+   ],
+   "file": "layers/abilities/stone-rampart.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.52,
+    "where": "square band 6px of 128",
+    "sha1": "d31e553ad33fe92ea7afe755edfb2a3d40696bcb"
+   }
+  },
+  {
+   "id": "mending-heart",
+   "name": "Mending Heart",
+   "family": "nature",
+   "tags": [
+    "heal",
+    "regenerate",
+    "upgrade"
+   ],
+   "file": "layers/abilities/mending-heart.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 1.24,
+    "where": "square band 2px of 128",
+    "sha1": "82754a0a96c9b8362b45e1c656b43db937315719"
+   }
+  },
+  {
+   "id": "stout-heart",
+   "name": "Stout Heart",
+   "family": "holy",
+   "tags": [
+    "life",
+    "vigour",
+    "upgrade"
+   ],
+   "file": "layers/abilities/stout-heart.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.48,
+    "where": "square band 0px of 128",
+    "sha1": "31f481bcc3a110ebf79f1833e96adfbd411020ad"
+   }
+  },
+  {
+   "id": "bullseye-target",
+   "name": "Bullseye",
+   "family": "physical",
+   "tags": [
+    "aim",
+    "range",
+    "target",
+    "upgrade"
+   ],
+   "file": "layers/abilities/bullseye-target.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.68,
+    "where": "circle radius 34px of 128",
+    "sha1": "b61831c1d32520f16bd8679c5803cfe84780a910"
+   }
+  },
+  {
+   "id": "wheat-sheaf",
+   "name": "Wheat Sheaf",
+   "family": "nature",
+   "tags": [
+    "farm",
+    "food",
+    "grain",
+    "upgrade"
+   ],
+   "file": "layers/abilities/wheat-sheaf.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 1.83,
+    "where": "square band 0px of 128",
+    "sha1": "5fab1fa3a350aad9b2fc6d620d8234b694420fba"
+   }
+  },
+  {
+   "id": "cottage-hearth",
+   "name": "Cottage Hearth",
+   "family": "physical",
+   "tags": [
+    "house",
+    "home",
+    "people",
+    "upgrade"
+   ],
+   "file": "layers/abilities/cottage-hearth.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.57,
+    "where": "square band 0px of 128",
+    "sha1": "e8765f899a94d98a20e7560a17870596ccc906f6"
+   }
+  },
+  {
+   "id": "felling-axe",
+   "name": "Felling Axe",
+   "family": "nature",
+   "tags": [
+    "wood",
+    "axe",
+    "chop",
+    "upgrade"
+   ],
+   "file": "layers/abilities/felling-axe.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.31,
+    "where": "circle radius 48px of 128",
+    "sha1": "b7a18ea871326d49d10d8c26d9ddda946d6bb152"
+   }
+  },
+  {
+   "id": "mason-trowel",
+   "name": "Mason Trowel",
+   "family": "physical",
+   "tags": [
+    "building",
+    "stone",
+    "masonry",
+    "upgrade"
+   ],
+   "file": "layers/abilities/mason-trowel.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.25,
+    "where": "square band 1px of 128",
+    "sha1": "0e1cf40c2e8c7f13147ff2751c65169853705a26"
+   }
+  },
+  {
+   "id": "marching-boot",
+   "name": "Marching Boot",
+   "family": "physical",
+   "tags": [
+    "speed",
+    "march",
+    "move",
+    "upgrade"
+   ],
+   "file": "layers/abilities/marching-boot.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.37,
+    "where": "square band 2px of 128",
+    "sha1": "0765112ec8bdb6e8cecacb593ec705bb224af4bd"
+   }
+  },
+  {
+   "id": "banner-spear",
+   "name": "Banner Spear",
+   "family": "physical",
+   "tags": [
+    "infantry",
+    "soldier",
+    "banner",
+    "upgrade"
+   ],
+   "file": "layers/abilities/banner-spear.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.26,
+    "where": "square band 6px of 128",
+    "sha1": "60e98d8d64eff77f8f9362f5a3806c1d0b6f460c"
+   }
+  },
+  {
+   "id": "brass-gear",
+   "name": "Brass Gear",
+   "family": "tech",
+   "tags": [
+    "machine",
+    "engine",
+    "gear",
+    "upgrade"
+   ],
+   "file": "layers/abilities/brass-gear.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.81,
+    "where": "square band 0px of 128",
+    "sha1": "651d868d95c14990df2765d06f4ce97396d733e7"
+   }
+  },
+  {
+   "id": "wind-wing",
+   "name": "Wind Wing",
+   "family": "star",
+   "tags": [
+    "flight",
+    "air",
+    "wing",
+    "upgrade"
+   ],
+   "file": "layers/abilities/wind-wing.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.33,
+    "where": "circle radius 36px of 128",
+    "sha1": "2050980bfad2b56c4685051b4c489968843d1e31"
+   }
+  },
+  {
+   "id": "beacon-tower",
+   "name": "Beacon Tower",
+   "family": "fire",
+   "tags": [
+    "tower",
+    "watch",
+    "beacon",
+    "upgrade"
+   ],
+   "file": "layers/abilities/beacon-tower.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.35,
+    "where": "circle radius 60px of 128",
+    "sha1": "f97b8a016fcc853f8e2c3b2cf95cc2528913773c"
+   }
+  },
+  {
+   "id": "powder-keg",
+   "name": "Powder Keg",
+   "family": "fire",
+   "tags": [
+    "bomb",
+    "blast",
+    "destruction",
+    "upgrade"
+   ],
+   "file": "layers/abilities/powder-keg.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.49,
+    "where": "square band 5px of 128",
+    "sha1": "76484d41a804975517e8a804556e2ac7c535b831"
+   }
+  },
+  {
+   "id": "sky-balloon",
+   "name": "Sky Balloon",
+   "family": "star",
+   "tags": [
+    "airship",
+    "flyer",
+    "strength"
+   ],
+   "file": "layers/abilities/sky-balloon.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.25,
+    "where": "circle radius 45px of 128",
+    "sha1": "c504ec1d03a6ecd3eaace52898405937d1ab7e02"
+   }
+  },
+  {
+   "id": "iron-wheel",
+   "name": "Iron Wheel",
+   "family": "tech",
+   "tags": [
+    "wheel",
+    "machine",
+    "strength"
+   ],
+   "file": "layers/abilities/iron-wheel.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.84,
+    "where": "square band 0px of 128",
+    "sha1": "fda5831a50e575a2eaf33f75609475544fb45675"
+   }
+  },
+  {
+   "id": "plumed-helm",
+   "name": "Plumed Helm",
+   "family": "blood",
+   "tags": [
+    "soldier",
+    "helmet",
+    "strength"
+   ],
+   "file": "layers/abilities/plumed-helm.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.8,
+    "where": "square band 0px of 128",
+    "sha1": "d0d6572b1a76f0d2dfd78a5f00e03d511e7ca4a0"
+   }
+  },
+  {
+   "id": "castle-gate",
+   "name": "Castle Gate",
+   "family": "physical",
+   "tags": [
+    "wall",
+    "gate",
+    "castle",
+    "strength"
+   ],
+   "file": "layers/abilities/castle-gate.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.83,
+    "where": "square band 2px of 128",
+    "sha1": "8ab3cf8fb1b9aa78c13a6d63e6d8658e5ed065b2"
+   }
+  },
+  {
+   "id": "harvest-basket",
+   "name": "Harvest Basket",
+   "family": "nature",
+   "tags": [
+    "food",
+    "gold",
+    "wood",
+    "strength"
+   ],
+   "file": "layers/abilities/harvest-basket.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.95,
+    "where": "square band 0px of 128",
+    "sha1": "99c7f32433ba0c39fe6cae409a625753f7fcf18a"
    }
   }
  ],

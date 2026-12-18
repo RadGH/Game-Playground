@@ -541,6 +541,8 @@ const hud = (() => {
       else if (mine && !b.upgrading) for (const to of ups) {
         const U = K[to], locked = (e.age || 1) < U.age;
         acts.push(btn('upgrade', locked ? `${U.name}` : `Make it ${/^[AEIOU]/.test(U.name) ? 'an' : 'a'} ${U.name}`, { arg: to, small: locked ? `Opens in the ${ages.ages[U.age - 1].name}` : cost(to), off: locked || e.gold < U.gold || e.wood < U.wood }));
+        // R5: walls and gates are laid by the cell — their next tier for every one of that kind at once
+        if ((k.wall || k.gate) && !locked) { const n = [...town.buildings.values()].filter(o => o.seat === b.seat && o.kind === b.kind && !o.site && !o.upgrading).length; if (n > 1) acts.push(btn('upgradeall', `All ${fmt(n)} ${k.plural}`, { arg: to, small: `${fmt(n * U.gold)} gold · ${fmt(n * U.wood)} wood`, off: e.gold < U.gold || e.wood < U.wood })); }
       }
       if (mine) acts.push(btn('pulldown', 'Pull down'));
     }
@@ -593,6 +595,13 @@ async function command(cmd, arg) {
     case 'upgrade': if (b) await send({ t: 'upgrade', id: b.id, to: arg }); break;
     // R5: the upgrade picker, the research screen, the strength, the airship
     case 'upgrades': if (b) upgradeMenu(b); break;
+    case 'upgradeall': if (b) {
+      // every finished one of this kind, nearest first, while the money lasts (each its own order, the sim checks each)
+      const list = [...town.buildings.values()].filter(o => o.seat === b.seat && o.kind === b.kind && !o.site && !o.upgrading).sort((p, q) => Math.hypot(p.x - b.x, p.z - b.z) - Math.hypot(q.x - b.x, q.z - b.z));
+      let n = 0, why = null;
+      for (const o of list) { const r = await units.cmd(b.seat, { t: 'upgrade', id: o.id, to: arg }); if (r?.ok) n++; else { why = r?.reason; break; } }
+      toast(n ? `${fmt(n)} of ${fmt(list.length)} are becoming ${data.kinds[arg].plural}${why ? ` — then: ${why}` : '.'}` : why || 'Nothing to raise.', n ? 'good' : 'bad');
+    } break;
     case 'research': if (app.empire?.heroOnly) break; RU.open(); break;
     case 'strength': { const p = await RU.chooseStrength(); if (p) await send({ t: 'profile', profile: p === 'random' ? research.profiles.order[Math.floor(Math.random() * 5)] : p }); break; }
     case 'board': { const ship = ids.find(id => units.rows[units.byId.get(id)?.kind]?.carry); const others = ids.filter(id => id !== ship && !units.rows[units.byId.get(id)?.kind]?.flying); if (ship && others.length) { const r = await send({ t: 'board', ship, ids: others }); if (r?.ok) toast(`${fmt(r.n)} ${r.n === 1 ? 'walks' : 'walk'} to the airship to board it.`, 'info', 2500); } break; }

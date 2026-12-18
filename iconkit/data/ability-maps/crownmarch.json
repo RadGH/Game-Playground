@@ -1,0 +1,26 @@
+{
+ "_doc": "Crownmarch's research lines and empire strengths -> Icon Kit library ids (R5, 2026-12-17; painted by Codex, tools/paint-abilities-codex.mjs). One picture each, none shared.",
+ "map": {
+  "research.weapons": "whetstone-blade",
+  "research.armour": "riveted-breastplate",
+  "research.defence": "stone-rampart",
+  "research.regen": "mending-heart",
+  "research.health": "stout-heart",
+  "research.precision": "bullseye-target",
+  "research.grain": "wheat-sheaf",
+  "research.houses": "cottage-hearth",
+  "research.wood": "felling-axe",
+  "research.building": "mason-trowel",
+  "research.movement": "marching-boot",
+  "research.infantry": "banner-spear",
+  "research.machines": "brass-gear",
+  "research.flight": "wind-wing",
+  "research.towers": "beacon-tower",
+  "research.destruction": "powder-keg",
+  "strength.skyfleet": "sky-balloon",
+  "strength.ironwheels": "iron-wheel",
+  "strength.foot": "plumed-helm",
+  "strength.walls": "castle-gate",
+  "strength.gatherers": "harvest-basket"
+ }
+}

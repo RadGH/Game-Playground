@@ -14,9 +14,15 @@ import { points, rate, refusal, effectText, maxed } from '../sim/research.js';
 
 const clock = s => { s = Math.max(0, Math.ceil(s)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60; return h ? `${h} h ${m} min` : m >= 10 ? `${m} min` : m ? `${m} min ${r} s` : `${r} s`; };
 
+// The Icon Kit's painted pictures for the lines and strengths (iconkit/data/ability-maps/crownmarch.json; shown as they are,
+// corners rounded — no frame or plate: the owner's icon rule)
+const ICONS = new URL('../../../../iconkit/', import.meta.url);
+
 export function createResearchUI({ app, data, ages, research: RS, windows, toast }) {
   const L = RS.lines;
-  let win = null, page = 'research', sig = '', strengthWin = null;
+  let win = null, page = 'research', sig = '', strengthWin = null, icons = {};
+  fetch(new URL('data/ability-maps/crownmarch.json', ICONS)).then(r => r.json()).then(m => { icons = m.map || {}; win?.render(); }).catch(() => {});
+  const pic = key => icons[key] ? `<img class="cm-rs-ico" alt="" onerror="this.remove()" src="${new URL(`layers/abilities/${icons[key]}.webp`, ICONS).href}">` : '';
   const e = () => app.empire || null;
   /** The research state as the page sees it (the sim's record, with the offer worked out there). */
   const S = () => e()?.research || null;
@@ -53,7 +59,7 @@ export function createResearchUI({ app, data, ages, research: RS, windows, toast
       : st.kind === 'now' ? `<button type="button" class="cm-btn cm-small" data-rs-abort="1">Drop it<small>everything paid is lost</small></button>`
       : st.kind === 'locked' ? `<p class="cm-rs-why">${esc(st.why)}</p>` : '';
     return `<article class="cm-rs-line cm-rs-${st.kind}" data-line="${k}">
-      <header><b>${esc(D.name)}</b>${chip}</header>
+      <header>${pic('research.' + k)}<b>${esc(D.name)}</b>${chip}</header>
       <div class="cm-rs-lv"><span>Level <b>${fmt(n)}</b>${max != null ? ` of ${fmt(max)}` : ''}</span>${pips}</div>
       <p class="cm-rs-what">${esc(D.what)}</p>
       <dl class="cm-rs-nums"><div><dt>Now</dt><dd>${esc(now)}</dd></div>${max != null && n >= max ? '' : `<div><dt>Next</dt><dd>${esc(nextTxt.replace(/^Level \d+: /, ''))}</dd></div><div><dt>Costs</dt><dd>${esc(cost)}</dd></div>`}</dl>
@@ -76,7 +82,7 @@ export function createResearchUI({ app, data, ages, research: RS, windows, toast
     const tabs = `<div class="cm-rs-tabs" role="tablist">${Object.entries(RS.pages).map(([id, name]) => `<button type="button" role="tab" class="cm-btn cm-small${page === id ? ' cm-on' : ''}" aria-selected="${page === id}" data-rs-page="${id}">${esc(name)}</button>`).join('')}</div>`;
     const lines = Object.keys(L).filter(k => L[k].page === page);
     const rule = page === 'research'
-      ? `The lab offers Farming always, the town lines until they are finished, and the ${fmt(RS.offer)} least advanced of the six army lines (Weapons, Armour, Defences, Healing, Vigour, Precision).`
+      ? `The lab offers Farming always, the town lines until they are finished, and the ${["no", "one", "two", "three", "four", "five"][RS.offer] || fmt(RS.offer)} least advanced of the six army lines (Weapons, Armour, Defences, Healing, Vigour, Precision).`
       : 'Tech lines strengthen a whole kind of unit; levels 2, 5 and 10 each open an elite unit with its age.';
     body.innerHTML = `<div class="cm-rs">${head}${tabs}<p class="cm-rs-rule">${esc(rule)}</p><div class="cm-rs-grid">${lines.map(lineCard).join('')}</div></div>`;
   }
@@ -96,7 +102,7 @@ export function createResearchUI({ app, data, ages, research: RS, windows, toast
       strengthWin = windows.open({ id: 'strength', title: 'Your empire\'s strength', size: 'wide', cls: 'cm-strwin', render(body) {
         const P = RS.profiles;
         body.innerHTML = `<div class="cm-str"><p class="cm-dim">Every empire is good at one thing, for the whole game. Pick one (it cannot be changed), or let it be picked for you.</p>
-          <div class="cm-str-grid">${P.order.map(id => `<button type="button" class="cm-str-card" data-str="${id}"><b>${esc(P[id].name)}</b><span>${esc(P[id].what)}</span><small>${esc(strengthNumbers(id))}</small></button>`).join('')}</div>
+          <div class="cm-str-grid">${P.order.map(id => `<button type="button" class="cm-str-card" data-str="${id}">${pic('strength.' + id)}<b>${esc(P[id].name)}</b><span>${esc(P[id].what)}</span><small>${esc(strengthNumbers(id))}</small></button>`).join('')}</div>
           <div class="cm-str-acts"><button type="button" class="cm-btn" data-str="random">Pick one for me</button></div></div>`;
         body.onclick = ev => { const c = ev.target.closest('[data-str]'); if (!c) return; picked = c.dataset.str === 'random' ? null : c.dataset.str; done(picked ?? 'random'); windows.closeAll(); };
       }, onClose: () => { strengthWin = null; if (picked === null) done(null); } });

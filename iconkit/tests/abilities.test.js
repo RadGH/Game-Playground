@@ -25,7 +25,7 @@ test('library: unique ids, a known family, a generic concept name, a prompt, a p
     assert.ok(a.name && a.tags?.length, `${a.id}: name and tags`);
     assert.ok(prompts.icons[a.id], `${a.id}: a subject in data/ability-prompts.json`);
     assert.match(a.file, /^layers\/abilities\/[a-z0-9-]+\.webp$/, `${a.id}: a painted picture, never a code-drawn SVG (owner 2026-12-04)`);
-    assert.ok(a.painted?.model?.startsWith('fal-ai/flux'), `${a.id}: painted by an image model (${a.painted?.model})`);
+    assert.ok(/^(fal-ai\/flux|codex\/)/.test(a.painted?.model || ''), `${a.id}: painted by an image model — FLUX on fal.ai, or Codex's image tool (2026-12-17) (${a.painted?.model})`);
     const buf = readFileSync(new URL(a.file, IK));
     assert.equal(buf.subarray(8, 12).toString('latin1'), 'WEBP', `${a.id}: a WebP file`);
     assert.ok(buf.length < 60000, `${a.id}: ${buf.length} bytes`);

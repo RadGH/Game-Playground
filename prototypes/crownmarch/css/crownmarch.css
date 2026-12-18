@@ -429,3 +429,8 @@ body[data-mode=play]:not(:has(.cm-net-pill:not([hidden]))) .cm-res { right: calc
   .cm-rs-grid, .cm-str-grid { grid-template-columns: 1fr; }
   .cm-rs-sci .cm-step { margin-left: 0; }
 }
+.cm-rs-ico { width: 44px; height: 44px; border-radius: 9px; flex: none; object-fit: cover; }
+.cm-rs-line header b { flex: 1 1 auto; min-width: 0; }
+.cm-str-card:has(.cm-rs-ico) { display: grid; grid-template-columns: 56px 1fr; column-gap: 12px; row-gap: 6px; align-items: start; }
+.cm-str-card .cm-rs-ico { width: 56px; height: 56px; border-radius: 11px; grid-row: 1 / span 3; }
+.cm-str-card:has(.cm-rs-ico) > :not(.cm-rs-ico) { grid-column: 2; }

@@ -77,6 +77,37 @@ export default {
         await page.evaluate(() => { const a = window.crownmarch, f = a.units.list.find(u => u && u.kind === 'grey_wolf' && !u.dead); a.select(new Set()); a.inspect = f.id; a.jumpTo(f.x, f.z); a.cam.dist = 40; a.command('noop'); });
         await page.waitForSelector('.cm-card .cm-foe'); },
       live: true, input: ['KeyW:600', 'wait:300'], inputPhone: async page => { await page.locator('[data-tool=grid]').tap(); await page.waitForTimeout(400); } },
+    // R5: the strength chooser, the science lab's card and the research screen, power on the town panel (the Steam Age opened
+    // from the tuning, as the checks do), an age 7-12 building's card (the stables training riders), a musketeer's card
+    { name: 'strength', open: async page => { await page.evaluate(() => { window.crownmarch.inspect = null; window.crownmarch.RU.chooseStrength(); }); await page.waitForSelector('.cm-str-card'); },
+      input: ['click:[data-str=random]', 'wait:500'], area: '.uk-win' },
+    { name: 'lab-card', open: async page => {
+        const id = await page.evaluate(async () => { const a = window.crownmarch, w = a.units.list.find(u => u && u.kind === 'worker'); await a.units.test({ what: 'age', n: 12 }); await a.units.test({ what: 'raise', kind: 'hut', x: w.x - 10, z: w.z + 30 });
+          const f = await a.units.test({ what: 'raise', kind: 'foundation', x: w.x + 34, z: w.z - 12 }); await a.units.cmd(0, { t: 'upgrade', id: f.id, to: 'lab' }); await a.units.test({ what: 'finish' }); await a.units.test({ what: 'people', tier: 4 }); await a.units.cmd(0, { t: 'econ', split: { science: 20 } }); return f.id; });
+        await page.waitForFunction(() => window.gameEye.state().empire?.lab != null, null, { timeout: 20000 });
+        await page.evaluate(id => { const a = window.crownmarch, b = a.town.buildings.get(id); a.select(new Set()); a.jumpTo(b.x, b.z); a.cam.dist = 40; a.chooseBuilding(b); }, id);
+        await page.waitForSelector('.cm-card [data-cmd=research]'); },
+      live: true, input: ['KeyW:600', 'wait:300'], inputPhone: async page => { await page.locator('[data-tool=grid]').tap(); await page.waitForTimeout(400); } },
+    { name: 'research', open: async (page, ctx) => { await tapOr(page, ctx, '.cm-card [data-cmd=research]'); await page.waitForSelector('.cm-rs-line'); },
+      input: ['click:[data-rs-page=tech]', 'wait:500'], area: '.uk-win', close: esc },
+    { name: 'research-running', open: async (page, ctx) => { await page.evaluate(() => window.crownmarch.RU.open('research')); await page.waitForSelector('[data-rs-start=grain]'); await tapOr(page, ctx, '[data-rs-start=grain]'); await page.waitForSelector('.cm-rs-cur', { timeout: 15000 }); },
+      input: ['click:[data-rs-sci="5"]', 'wait:900'], area: '.uk-win', close: esc },
+    { name: 'power-panel', open: async page => {
+        await page.evaluate(async () => { const a = window.crownmarch, w = a.units.list.find(u => u && u.kind === 'worker'); Object.assign(a.tuning, { ageCap: 13 }); await a.units.test({ what: 'tune', values: { ageCap: 13 } }); await a.units.test({ what: 'age', n: 13 }); await a.units.test({ what: 'raise', kind: 'stoneshooter', x: w.x + 12, z: w.z - 34 }); a.units.worker.postMessage({ t: 'speed', speed: 4 }); });
+        await page.waitForFunction(() => window.gameEye.state().empire?.power?.off === true, null, { timeout: 30000 });
+        await page.evaluate(() => { window.crownmarch.units.worker.postMessage({ t: 'speed', speed: 1 }); window.crownmarch.panel.open(); });
+        await page.waitForSelector('.cm-tp-power'); await page.evaluate(() => document.querySelector('.cm-tp-power').scrollIntoView({ block: 'center' })); await page.waitForTimeout(400); },
+      input: ['click:[data-tp=tax][data-by="1"]', 'wait:700'], area: '.uk-win', close: esc },
+    { name: 'stables', open: async page => {
+        const id = await page.evaluate(async () => { const a = window.crownmarch, w = a.units.list.find(u => u && u.kind === 'worker'); const b = await a.units.test({ what: 'raise', kind: 'stables', x: w.x - 30, z: w.z - 30 }); return b.id; });
+        await page.waitForFunction(id => !!window.crownmarch.town.buildings.get(id), id, { timeout: 10000 });
+        await page.evaluate(id => { const a = window.crownmarch, b = a.town.buildings.get(id); a.select(new Set()); a.jumpTo(b.x, b.z); a.cam.dist = 40; a.chooseBuilding(b); }, id);
+        await page.waitForSelector('.cm-card [data-cmd=train][data-arg=horseman]'); },
+      input: ['click:[data-cmd=train][data-arg=horseman]', 'wait:900'], inputPhone: async page => { await page.locator('[data-cmd=train][data-arg=horseman]').tap(); await page.waitForTimeout(900); } },
+    { name: 'musketeer-card', open: async page => {
+        await page.evaluate(async () => { const a = window.crownmarch, w = a.units.list.find(u => u && u.kind === 'worker'); const ids = await a.units.test({ what: 'spawn', kind: 'musketeer2', n: 1, x: w.x + 8, z: w.z + 8, seatOf: 0 }); a.chooseBuilding(null); a.select(new Set(ids)); a.jumpTo(w.x + 8, w.z + 8); a.cam.dist = 40; });
+        await page.waitForSelector('.cm-card .cm-abil'); },
+      live: true, input: ['KeyW:600', 'wait:300'], inputPhone: async page => { await page.locator('[data-cmd=hold]').tap(); await page.waitForTimeout(400); } },
     // the end of the game: lose (everyone has fallen; Back to the title reloads), then win (the Iron Regent falls) — each its own screen
     { name: 'lose', open: async page => { await page.evaluate(() => { const a = window.crownmarch; a.units.test({ what: 'lose' }); a.units.worker.postMessage({ t: 'speed', speed: 12 }); }); await page.waitForSelector('.cm-end-lose', { timeout: 60000 }); await page.waitForTimeout(600); },
       close: async (page, ctx) => { await tapOr(page, ctx, '[data-end=title]'); await mode(page, 'title'); await page.waitForTimeout(1500); } },

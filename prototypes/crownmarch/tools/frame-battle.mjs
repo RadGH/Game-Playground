@@ -5,6 +5,8 @@
 // 390 × 844, Graphics Low, Chrome's processor slowed 4× (CDP; the desktop graphics card is not slowed). Frame times with
 // the frame cap lifted, three zooms. Writes tests/shots/r3/frame-<label>.json and a picture per zoom.
 //   node prototypes/crownmarch/tools/frame-battle.mjs [--cpu 4] [--secs 8] [--q low] [--w 390 --h 844] [--label phone-battle]
+// R5: --late = a Clockwork Age army (musketeers, sharpshooters, heavy cavaliers on horses, battle priests, master
+// swordsmen, steel war catapults, two airships aloft, five Royal Guard Towers) — the new kinds and machines; --out r5
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -14,7 +16,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2), flag = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const BASE = flag('--base', 'http://localhost:8401'), CPU = +flag('--cpu', 4), SECS = +flag('--secs', 8);
 const Q = flag('--q', 'low'), W = +flag('--w', 390), H = +flag('--h', 844), LABEL = flag('--label', 'phone-battle');
-const OUT = join(HERE, '../tests/shots/r3'); mkdirSync(OUT, { recursive: true });
+const LATE = args.includes('--late');
+const OUT = join(HERE, '../tests/shots/' + flag('--out', 'r3')); mkdirSync(OUT, { recursive: true });
 
 const browser = await chromium.launch({ args: ['--enable-precise-memory-info', '--disable-gpu-vsync', '--disable-frame-rate-limit'] });
 const out = { cpu: CPU, quality: Q, size: [W, H], views: {} };
@@ -28,21 +31,22 @@ try {
   await page.waitForFunction(() => window.gameEye?.state().mode === 'play', null, { timeout: 300000 });
   await page.waitForTimeout(2000);
   // the field: open meadow east of the Crossing; a line of towers between the sides; the armies 46 m apart
-  const set = await page.evaluate(async () => {
+  const set = await page.evaluate(async LATE => {
     const a = window.crownmarch, U = a.units, c = a.M.places.crossing.at, x0 = c[0] + 70, z0 = c[1] + 40;
     await U.cmd(0, { t: 'unpack' });
     await U.test({ what: 'tune', values: { grace: 0, lairs: 0, waves: 0 } });
-    const hall = await U.test({ what: 'raise', kind: 'townhall', x: x0 - 60, z: z0, age: 6 });
+    const hall = await U.test({ what: 'raise', kind: 'townhall', x: x0 - 60, z: z0, age: LATE ? 12 : 6 });
     const towers = [];
-    for (let k = 0; k < 6; k++) towers.push(await U.test({ what: 'raise', kind: 'tower', x: x0 - 8, z: z0 - 30 + k * 12 }));
+    for (let k = 0; k < (LATE ? 5 : 6); k++) towers.push(await U.test({ what: 'raise', kind: LATE ? 'guardtower3' : 'tower', x: x0 - 8, z: z0 - 30 + k * 12 }));
     const mine = [], foes = [];
-    for (const [kind, n, dz] of [['swordsman2', 60, -14], ['archer2', 40, 0], ['maceman', 50, 14]]) mine.push(...await U.test({ what: 'spawn', kind, n, x: x0 - 22, z: z0 + dz - 12, seatOf: 0 }));
+    const army = LATE ? [['musketeer2', 30, -16], ['sharpshooter', 15, -4], ['cavalier2', 25, 8], ['priest2', 10, 2], ['swordsman3', 60, 18], ['catapult3', 6, -24], ['airship', 2, 28], ['horsearcher2', 2, 24]] : [['swordsman2', 60, -14], ['archer2', 40, 0], ['maceman', 50, 14]];
+    for (const [kind, n, dz] of army) mine.push(...await U.test({ what: 'spawn', kind, n, x: x0 - 22, z: z0 + dz - 12, seatOf: 0 }));
     for (const [kind, n, dz, seat] of [['grey_wolf', 30, -20, -3], ['goblin_boss', 40, -8, -3], ['rebel_fighter', 40, 4, -1], ['keep_soldier', 20, 14, -2], ['crown_guard', 20, 22, -2]]) foes.push(...await U.test({ what: 'spawn', kind, n, x: x0 + 24, z: z0 + dz - 10, seatOf: seat }));
     await U.test({ what: 'tough', k: 400 });
     U.order(mine, x0 + 20, z0, 'amove'); U.order(foes, x0 - 20, z0, 'amove');
     a.select(new Set(mine.slice(0, 20)));
-    return { x0, z0, mine: mine.length, foes: foes.length, towers: towers.filter(Boolean).length, hall: !!hall };
-  });
+    return { x0, z0, mine: mine.length, foes: foes.length, towers: towers.filter(Boolean).length, hall: !!hall, kinds: [...new Set(a.units.list.filter(r => r && !r.dead).map(r => r.kind))].length };
+  }, LATE);
   out.setup = set;
   console.log('setup', JSON.stringify(set));
   // every troop type baked before measuring

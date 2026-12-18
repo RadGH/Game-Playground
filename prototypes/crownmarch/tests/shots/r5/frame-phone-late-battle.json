@@ -1,0 +1,69 @@
+{
+ "cpu": 4,
+ "quality": "low",
+ "size": [
+  390,
+  844
+ ],
+ "views": {
+  "zoomed-out": {
+   "dist": 140,
+   "frames": 581,
+   "median": 12.6,
+   "p90": 15.7,
+   "worst": 34.2,
+   "draws": 110,
+   "triangles": 520880,
+   "near": 0,
+   "mid": 0,
+   "far": 320,
+   "missiles": 21,
+   "alive": 340,
+   "fighting": 291,
+   "foes": 178
+  },
+  "play-distance": {
+   "dist": 70,
+   "frames": 612,
+   "median": 12.2,
+   "p90": 14,
+   "worst": 32.3,
+   "draws": 93,
+   "triangles": 553175,
+   "near": 0,
+   "mid": 54,
+   "far": 246,
+   "missiles": 23,
+   "alive": 340,
+   "fighting": 291,
+   "foes": 178
+  },
+  "zoomed-in": {
+   "dist": 30,
+   "frames": 618,
+   "median": 12,
+   "p90": 14.1,
+   "worst": 67.1,
+   "draws": 83,
+   "triangles": 605597,
+   "near": 0,
+   "mid": 106,
+   "far": 81,
+   "missiles": 22,
+   "alive": 338,
+   "fighting": 289,
+   "foes": 176
+  }
+ },
+ "setup": {
+  "x0": 220,
+  "z0": 180,
+  "mine": 150,
+  "foes": 150,
+  "towers": 5,
+  "hall": true,
+  "kinds": 13
+ },
+ "memory": 594,
+ "errors": []
+}

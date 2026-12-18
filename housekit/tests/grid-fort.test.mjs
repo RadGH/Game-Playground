@@ -89,3 +89,21 @@ test('grid roads: every road cell paved exactly once, joined runs as one piece, 
   assert.equal(cover.size, cells.length, 'nothing paved that is not a road');
   assert.equal(parts.length, 4, 'the row along x is one strip; the column above and below, and the lone cell, are their own');
 });
+
+test('tiers in one grid (Crownmarch R5): each style laid on its own, a pier of the stronger where two meet', async () => {
+  const { describeGridFortMixed } = await import('../js/castle.js');
+  const M = spec => describeGridFortMixed({ cell: 4, origin: [0, 0], ...spec }, CASTLE, S);
+  // one style: exactly describeGridFort
+  const one = { walls: [[0, 0], [1, 0], [2, 0], [3, 0]] };
+  assert.deepEqual(M(one).runs, F(one).runs);
+  // palisade 0-2, town 3-5, castle 6-8, a town gate at 4
+  const r = M({ walls: [[0, 0], [1, 0], [2, 0], [3, 0, 'town'], [5, 0, 'town'], [6, 0, 'castle'], [7, 0, 'castle'], [8, 0, 'castle']], gates: [{ i: 4, j: 0, axis: 'z', style: 'town' }] });
+  assert.ok(r.runs.some(x => near(x.a[0], 0) && near(x.b[0], 12)), 'the palisade run ends at the edge it shares with the stone wall');
+  assert.ok(r.runs.some(x => near(x.a[0], 24) && near(x.b[0], 36)), 'the castle run starts at its shared edge');
+  // piers on the two shared edges (x = 12 and x = 24)
+  assert.ok(r.posts.some(p => near(p[0], 12)) && r.posts.some(p => near(p[0], 24)));
+  assert.equal(r.gates.length, 1); assert.equal(r.gates[0].style, 'town');
+  // a lone cell of another style in a north–south wall lies along it
+  const v = M({ walls: [[0, 0], [0, 1, 'castle'], [0, 2]] });
+  assert.ok(v.runs.some(x => near(x.a[0], 2) && near(x.b[0], 2) && Math.abs(x.b[1] - x.a[1]) > 3), 'the castle cell runs north–south');
+});

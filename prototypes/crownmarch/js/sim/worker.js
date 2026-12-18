@@ -91,6 +91,7 @@ function test(m) {
     case 'levels': { const em = S.works?.emp(m.seat ?? 0); if (!em?.E.research) return null; Object.assign(em.E.research.lv, m.lv || {}); em.E.grain = em.E.research.lv.grain; em.E.houseLevel = em.E.research.lv.houses; S.works.refreshSeat(em.seat); return em.E.research.lv; }
     // every site and upgrade of a seat finished now (pictures)
     case 'finish': { let n = 0; for (const b of S.works.town.buildings.values()) { if (b.seat !== (m.seat ?? 0)) continue; if (b.site) { S.works.completeSite(b); n++; } if (b.upgrading) { b.upgrading.progress = b.upgrading.need; n++; } } return n; }
+    case 'buildings': return [...S.works.town.buildings.values()].filter(b => b.seat === (m.seat ?? 0) && (m.j == null || b.j0 === m.j)).map(b => ({ id: b.id, kind: b.kind, i: b.i0, j: b.j0, site: !!b.site, up: b.upgrading?.to || null }));
     case 'people': { const em = S.works?.emp(m.seat ?? 0); if (!em) return null; for (const b of S.works.town.buildings.values()) if (b.seat === em.seat && b.house && !b.site) { b.house.tier = Math.max(b.house.tier, m.tier ?? b.house.tier); b.house.people = 1e9; } return true; }
     case 'win': { const b = S.unit(S.foes.keep.boss); if (b) S.combat.die(b, { seat: 0 }, 'killed'); return true; }
     case 'lose': { const h = S.heroes.of(0); if (h) { h.hd.lives = 0; h.hd.safeUntil = 0; S.combat.die(h, null, 'killed'); } const em = S.works.emp(0); if (em) { em.E.fallen = true; for (const u of S.units) if (u.seat === 0 && !u.dead && !u.hd) S.combat.die(u, null, 'fallen'); } S.tuning.grace = 0; return true; }

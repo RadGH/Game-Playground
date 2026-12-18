@@ -1,6 +1,23 @@
 {
   "entries": [
     {
+      "id": "2026-12-18-ages-and-research",
+      "date": "2026-12-18",
+      "title": "Ages and research: to the Clockwork Age",
+      "items": [
+        "Your empire can now grow through twelve ages, to the Clockwork Age. Each age opens new soldiers and buildings, and your town changes its look as it comes of age: thatch and timber, then stone and slate, then tall slate-roofed houses.",
+        "New soldiers: master swordsmen; horsemen, cavaliers and heavy cavaliers, horse archers on horseback; composite archers; light priests and battle priests who heal your people; assassins nobody sees until they strike; musketeers, elite musketeers and long-rifle sharpshooters; heavy and steel war catapults.",
+        "The airship flies over walls, ridges and water and carries up to eight of your people: choose it with them and press Board the airship, then Set them down where you want them. Only shooters can reach it.",
+        "The repair wagon, drawn by oxen, mends your damaged buildings.",
+        "New buildings: stables, the cloister, training grounds, the lantern, strong and reinforced walls and gates, the snare tower that hunts enemy heroes, reinforced and royal guard towers, the steel town hall, and on a foundation a theatre, a hospital, a market hall and a bath house.",
+        "Raise your walls and gates a tier all at once: choose one wall and press All walls to make every one of them stronger while your gold lasts.",
+        "Build a science lab on a foundation (from the Stone Age) and put some of your people to science: the Research window shows all sixteen lines — weapons, armour, defences, healing, vigour, precision, farming, housing, woodcraft, masonry, marching and the five tech lines — with what each level gives, what it costs and how long it takes. One project at a time.",
+        "Choose your empire's strength when you unpack the wagon: Skyfleet, Iron Wheels, Foot Soldiers, Walls and Towers, or Gatherers.",
+        "Power: from the Steam Age, power plants run your powered buildings. If they make less than your buildings need, those buildings stop until you build more. The town panel shows how much you make and need.",
+        "Soldiers now have their special skills from the map: some dodge blows, some strike harder now and then, some stun."
+      ]
+    },
+    {
       "id": "2026-12-18-play-together",
       "date": "2026-12-18",
       "title": "Play together",

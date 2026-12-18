@@ -57,7 +57,7 @@ export function refusal(R, S, line, { lab = true } = {}) {
   if (S.proj) return S.proj.line === line ? `${L.name} is being researched.` : `The lab is busy with ${R.lines[S.proj.line].name}: one project at a time.`;
   if (maxed(R, S, line)) return `${L.name} is at its last level (${L.max}).`;
   const O = offered(R, S);
-  if (!O[L.page].includes(line)) return `Not offered now: the lab offers the ${R.offer} least advanced of the six army lines (Weapons, Armour, Defences, Healing, Vigour, Precision).`;
+  if (!O[L.page].includes(line)) return `Not offered now: the lab offers the ${["no", "one", "two", "three", "four", "five"][R.offer] || R.offer} least advanced of the six army lines (Weapons, Armour, Defences, Healing, Vigour, Precision).`;
   return null;
 }
 export function start(R, S, line, time = 0) {

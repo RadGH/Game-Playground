@@ -25,7 +25,7 @@ export const ROOM_FORMAT = 1;
 const r1 = v => Math.round(v * 10) / 10;
 
 /** Town sites for bot empires: a ring round the Crossing where a town hall fits, away from each other. */
-function townSites(S) {
+export function townSites(S) {
   const W = S.works, g = S.grid, c = S.march.places.crossing.at, out = [];
   const E = { gold: 1e9, wood: 1e9, age: 20 };
   for (const r of [170, 250, 330, 210, 290]) for (let k = 0; k < 12; k++) {
@@ -164,7 +164,7 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
   const send = (c, obj) => { const s = JSON.stringify(obj); c.sent += s.length; stats.bytesOut += s.length; c.send(s); };
   const bin = (c, u8) => { c.sent += u8.length; stats.bytesOut += u8.length; c.bin(u8); };
   function roomInfo(c) {
-    return { t: 'room', code, name: O.name, you: c?.seat ?? null, host, public: O.public, care: O.care, difficulty: O.difficulty, paused, ended, time: Math.round(S.time),
+    return { t: 'room', code, name: O.name, you: c?.seat ?? null, host, public: O.public, care: O.care, difficulty: S.foes ? S.foes.level : O.difficulty, voteOpen: !!S.foes?.voteOpen, paused, ended, time: Math.round(S.time),
       seats: S.seats.map((st, i) => { const o = owners[i] || {}; return { seat: i, name: nameOf(i), role: o.role || (st.empire && st.hero ? 'both' : st.empire ? 'empire' : 'hero'), bot: o.bot ? true : false, online: online(i), care: !!bots.get(i)?.care, kicked: !!o.kicked, open: !!(o.bot || (!o.token && !o.acct) || o.kicked), team: st.team }; }) };
   }
   function broadcastRoom() { for (const c of clients) send(c, roomInfo(c)); }

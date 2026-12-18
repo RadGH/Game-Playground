@@ -108,6 +108,7 @@
 
   "powers": {
     "_doc": "What the foes do besides hitting (R8): the reference's abilities on its wave captains, the Keep's garrison, the Rebels and the quest monsters, under our names. kind: passive (always on), foe (cast at a foe in range — the one it fights first, a hero before others for the ones marked heroFirst), ground (cast at a spot, a warning ring first), ally / self (a lasting effect), area (round himself), aura (round himself all the time). Numbers: range / reach m (reference / 15), cd s, secs s; slow = share of walking pace taken, atkSlow = share added to the time between blows, haste = share taken off it, dmgCut = share of each blow taken off, miss = chance a blow misses. The reference's cooldowns; ours where it leaves a field at the engine default (said in 'ours'). A foe casts as soon as a power is ready and a mark is in range (no AI script runs for the reference's computer sides: G18).",
+    "advisers": { "name": "Call the Advisers", "kind": "boss", "about": "Every 30 s in a fight he calls three High Advisers to his side for 120 s (rings mark where they come; six at most)." },
     "spellcut": { "name": "Spell Ward", "kind": "passive", "cut": 0.5, "about": "Spells hurt it half as much." },
     "lifesteal": { "name": "Life Drinker", "kind": "passive", "steal": 0.25, "about": "Heals a quarter of what each of its blows deals." },
     "barrage3": { "name": "Iron Volley", "kind": "passive", "extra": 3, "reach": 66.7, "about": "Each blow also strikes three more foes within 67 m." },

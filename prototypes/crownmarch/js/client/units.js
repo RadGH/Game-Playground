@@ -370,6 +370,9 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
     /** The hero's orders (spend, camp, taunt) → { ok, reason, … } */
     async hero(seat, msg) { const m = await ask({ t: 'hero', seat, msg }); return m.res; },
     async test(m) { const r = await ask({ t: 'test', ...m }); return r.res; },
+    /** R8: solo's difficulty / vote → { ok, reason } */
+    async vote(seat, level) { const m = await ask({ t: 'vote', seat, level }); return m.res; },
+    async difficulty(level) { const m = await ask({ t: 'difficulty', level }); return m.res; },
     showOrder,
     stop(ids) { link.postMessage({ t: 'stop', ids }); },
     hold(ids) { link.postMessage({ t: 'hold', ids }); },

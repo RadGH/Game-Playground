@@ -54,6 +54,7 @@
  "folkMax": {"value":40,"min":0,"max":200,"step":5,"label":"Townsfolk walking at most","group":"Town","unit":"","note":"Phones walk half as many."},
  "difficulty": {"value":2,"min":0,"max":7,"step":1,"label":"Difficulty (0 Peaceful, 1 Easy, 2 Normal … 7 Impossible)","group":"The Keep","unit":"","note":"The reference's eight levels: wave size, how fast the Regent's Strength rises, kill XP, the creeps' strength. Takes effect at once."},
  "keepPower": {"value":1,"min":0.0005,"max":2,"step":0.0005,"label":"The Keep's garrison and the Iron Regent: life, damage, armour and regeneration","group":"The Keep","unit":"x","note":"1 = the reference (the Iron Regent: 400,000 life, armour 1,000 — an end-game fight). Lower it to try the boss fight early."},
+ "spellArmour": {"value":1,"min":0,"max":1,"step":1,"label":"Armour stands against spells (1 yes, 0 no)","group":"The Keep","unit":"","note":"1 = ours since R6: armour cuts a spell like a blow. 0 = the engine's rule the reference ran on (a spell meets no armour): then a full Death Quake can bring the Iron Regent down."},
  "waves": {"value":1,"min":0,"max":1,"step":1,"label":"Waves from the Keep (1 on, 0 off)","group":"The Keep","unit":""},
  "lairs": {"value":1,"min":0,"max":1,"step":1,"label":"Creeps at the lairs (1 on, 0 off)","group":"The Keep","unit":""},
  "heroXp": {"value":1,"min":0.25,"max":10,"step":0.25,"label":"Hero experience","group":"Hero","unit":"x","note":"1 = the reference's kill XP with our level curve (3 quests' worth a level)."},

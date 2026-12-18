@@ -484,7 +484,7 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     time: () => time, spawn, spawnGroup, order, setAct, moveToward, board: (ids, ship) => board(ids, ship), land: ship => land(ship),
   }, { data, ages, unitRows: unitKinds, research }) : null;
   // R3: fighting, the hero, the foes (only when the rules are given: R1 / R2 tests run without them)
-  const cctx = { grid, M: march, units, byId, events, rand, tn, T, seats, works, flows, time: () => time, steps: () => steps, spawn, order, setAct, moveToward };
+  const cctx = { grid, M: march, units, byId, events, rand, tn, T, seats, works, ages, flows, time: () => time, steps: () => steps, spawn, order, setAct, moveToward };
   const combat = rules ? createCombat(cctx, { units: unitKinds, foes: foes || {}, rules, buildings: data?.kinds || {} }) : null;
   cctx.combat = combat;
   cctx.rand = rand; cctx.placeAround = placeAround;

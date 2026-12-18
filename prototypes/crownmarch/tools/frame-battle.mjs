@@ -23,6 +23,10 @@ const HEROES = args.includes('--heroes');
 // R7: --camp = a rebel camp beside the battle, grown at once (tent, guard tower, barracks, watch tower, long tower, guards,
 // a worker) and its war band marching into the fight; the view between the two; --out r7
 const CAMP = args.includes('--camp');
+// R8: --keep = at the Black Keep: the whole garrison (244 + the Iron Regent) standing, a company of 120 of yours before his
+// door, a war band with all four captains casting coming up behind them, and the Iron Regent fighting (his advisers called,
+// the Judgement rings); the view between your company and him; --out r8
+const KEEP = args.includes('--keep');
 const OUT = join(HERE, '../tests/shots/' + flag('--out', 'r3')); mkdirSync(OUT, { recursive: true });
 
 const browser = await chromium.launch({ args: ['--enable-precise-memory-info', '--disable-gpu-vsync', '--disable-frame-rate-limit'] });
@@ -37,7 +41,21 @@ try {
   await page.waitForFunction(() => window.gameEye?.state().mode === 'play', null, { timeout: 300000 });
   await page.waitForTimeout(2000);
   // the field: open meadow east of the Crossing; a line of towers between the sides; the armies 46 m apart
-  const set = await page.evaluate(async ([LATE, HEROES, CAMP]) => {
+  const set = KEEP ? await page.evaluate(async () => {
+    const a = window.crownmarch, U = a.units;
+    await U.test({ what: 'tune', values: { grace: 0, lairs: 0, waves: 0 } });
+    const b = await U.test({ what: 'boss' }), door = a.M.places.keep.door, dx = Math.sin(door.facing), dz = Math.cos(door.facing);
+    const x0 = b.x + dx * 30, z0 = b.z + dz * 30, mine = [];
+    for (const [kind, n, off] of [['swordsman2', 50, 0], ['archer2', 30, 6], ['maceman', 40, -6]]) mine.push(...await U.test({ what: 'spawn', kind, n, x: x0 + dz * off, z: z0 - dx * off, seatOf: 0 }));
+    const band = await U.test({ what: 'raid', kinds: ['troll', 'troll', 'skeleton_guard', 'stone_warden', 'stone_warden', 'rebel_captain', 'grave_lord', 'dark_sage', 'hourkeeper'], x: x0 + dx * 30, z: z0 + dz * 30, tx: x0, tz: z0, level: 8 });
+    await U.test({ what: 'tough', k: 400 });
+    U.order(mine, b.x, b.z, 'amove');
+    await U.test({ what: 'bossAt', share: 0.6, now: true, regen: 0 });
+    for (const id of band) await U.test({ what: 'cast', id });
+    a.select(new Set(mine.slice(0, 20)));
+    const cx = b.x + dx * 16, cz = b.z + dz * 16;
+    return { keep: true, cx, cz, x0: cx, z0: cz, mine: mine.length, band: band.length, garrison: (await U.test({ what: 'boss' })).spots.length, kinds: [...new Set(a.units.list.filter(r => r && !r.dead).map(r => r.kind))].length };
+  }) : await page.evaluate(async ([LATE, HEROES, CAMP]) => {
     const a = window.crownmarch, U = a.units, c = a.M.places.crossing.at, x0 = c[0] + 70, z0 = c[1] + 40;
     await U.cmd(0, { t: 'unpack' });
     await U.test({ what: 'tune', values: { grace: 0, lairs: 0, waves: 0 } });
@@ -81,7 +99,7 @@ try {
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
   for (const [view, dist] of [['zoomed-out', 140], ['play-distance', 70], ['zoomed-in', 30]]) {
-    await page.evaluate(([d, x, z]) => { const a = window.crownmarch; a.settings.fps = 0; a.jumpTo(x, z); a.cam.dist = d; }, [dist, set.x0, set.z0]);
+    await page.evaluate(([d, x, z, K]) => { const a = window.crownmarch; a.settings.fps = 0; a.jumpTo(x, z); a.cam.dist = d; if (K) { const door = a.M.places.keep.door; a.cam.yaw = Math.atan2(-Math.sin(door.facing), Math.cos(door.facing)); } }, [dist, set.x0, set.z0, KEEP]);
     await page.waitForTimeout(2500);
     const r = await page.evaluate(async secs => {
       const a = window.crownmarch, ts = [];

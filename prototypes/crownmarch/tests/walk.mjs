@@ -21,8 +21,11 @@ export default {
     { name: 'report', open: async page => { await esc(page); await page.evaluate(() => window.gameEye.app.report()); await page.waitForSelector('.uk-rep-text'); }, close: esc },
     // R6: Play opens the hero chooser (class and way); Begin starts the game
     { name: 'hero-choose', open: async (page, ctx) => { await esc(page); await tapOr(page, ctx, '[data-act=play]'); await page.waitForSelector('.cm-hu-choose .cm-hu-class'); await page.waitForTimeout(400); },
-      input: ['click:[data-cls=necromancer]', 'wait:400', 'click:[data-type=builder]', 'wait:400'], area: '.uk-win',
-      close: async (page, ctx) => { await tapOr(page, ctx, '.cm-hu-choose [data-go]'); await mode(page, 'play'); } },
+      input: ['click:[data-cls=necromancer]', 'wait:400', 'click:[data-type=builder]', 'wait:400'], area: '.uk-win', close: async () => {} },
+    // R8: the chooser's "The Keep's army" → Change: the difficulty window (all eight levels with their numbers); Choose, then Begin
+    { name: 'difficulty', open: async (page, ctx) => { await page.locator('.cm-hu-diff').scrollIntoViewIfNeeded(); await tapOr(page, ctx, '.cm-hu-diff [data-diff]'); await page.waitForSelector('.cm-dk-win .cm-dk-level'); await page.waitForTimeout(400); },
+      input: ['click:.cm-dk-level[data-dk="4"]', 'wait:400'], area: '.cm-dk-win',
+      close: async (page, ctx) => { await tapOr(page, ctx, '.cm-dk-win [data-dk-go]'); await page.waitForTimeout(400); await tapOr(page, ctx, '.cm-hu-choose [data-go]'); await mode(page, 'play'); } },
     // the play screen: the camera pans with W (keys) or a drag (touch); units move on orders
     { name: 'play', open: async (page, ctx) => { await page.waitForTimeout(2500);
         await page.evaluate(() => { const a = window.crownmarch; a.selectAllOnScreen(); a.units.order([...a.units.selected], a.cam.x - 30, a.cam.z - 30); }); await page.waitForTimeout(800); },
@@ -118,6 +121,17 @@ export default {
         await page.evaluate(() => { const a = window.crownmarch, f = a.units.list.find(u => u && u.kind === 'grey_wolf' && !u.dead); a.select(new Set()); a.inspect = f.id; a.jumpTo(f.x, f.z); a.cam.dist = 40; a.command('noop'); });
         await page.waitForSelector('.cm-card .cm-foe'); },
       live: true, input: ['KeyW:600', 'wait:300'], inputPhone: async page => { await page.locator('[data-tool=grid]').tap(); await page.waitForTimeout(400); } },
+    // R8: the Iron Regent's card (his powers) and his bar while he fights (a company before him)
+    { name: 'boss-card', open: async page => {
+        await page.evaluate(async () => { const a = window.crownmarch, b = await a.units.test({ what: 'boss' }); a.select(new Set()); a.inspect = b.id; a.jumpTo(b.x, b.z); a.cam.dist = 38; a.command('noop'); });
+        await page.waitForSelector('.cm-card .cm-card-pw'); await page.waitForTimeout(1200); },
+      live: true, input: ['KeyW:600', 'wait:300'], inputPhone: async page => { await page.locator('[data-tool=grid]').tap(); await page.waitForTimeout(400); } },
+    { name: 'boss-fight', open: async page => {
+        await page.evaluate(async () => { const a = window.crownmarch, U = a.units; await U.test({ what: 'tune', values: { grace: 0 } }); const b = await U.test({ what: 'boss' }); const door = a.M.places.keep.door, dx = Math.sin(door.facing), dz = Math.cos(door.facing);
+          const ids = await U.test({ what: 'spawn', kind: 'swordsman3', n: 8, x: b.x + dx * 22, z: b.z + dz * 22, seatOf: 0 }); await U.test({ what: 'tough', ids, k: 3000 });
+          a.inspect = null; a.select(new Set()); a.command('noop'); a.jumpTo(b.x + dx * 11, b.z + dz * 11); a.cam.dist = 54; a.cam.yaw = Math.atan2(-dx, dz); });
+        await page.waitForSelector('.cm-boss:not([hidden])', { timeout: 20000 }); await page.waitForTimeout(1500); },
+      live: true, input: ['KeyW:600', 'wait:300'], inputPhone: async page => { await page.locator('[data-tool=grid]').tap(); await page.waitForTimeout(400); } },
     // R5: the strength chooser, the science lab's card and the research screen, power on the town panel (the Steam Age opened
     // from the tuning, as the checks do), an age 7-12 building's card (the stables training riders), a musketeer's card
     { name: 'strength', open: async page => { await page.evaluate(() => { window.crownmarch.inspect = null; window.crownmarch.RU.chooseStrength(); }); await page.waitForSelector('.cm-str-card'); },
@@ -162,6 +176,10 @@ export default {
       input: async (page, ctx) => { await tapOr(page, ctx, '[data-tg=role][data-v=both]'); await page.waitForTimeout(400); } },
     { name: 'new-game', open: async (page, ctx) => { await page.fill('[data-tg-f=name]', 'Walker'); await tapOr(page, ctx, '[data-tg=new]'); await page.waitForSelector('[data-ng=go]'); },
       input: ['click:[data-ng=bots][data-v="1"]', 'wait:400'], area: '.uk-win' },
+    // R8: New game's difficulty (the host's vote)
+    { name: 'new-game-difficulty', open: async (page, ctx) => { await tapOr(page, ctx, '[data-ng=diff]'); await page.waitForSelector('.cm-dk-win .cm-dk-level'); await page.waitForTimeout(300); },
+      input: ['click:.cm-dk-level[data-dk="5"]', 'wait:400'], area: '.cm-dk-win',
+      close: async (page, ctx) => { await tapOr(page, ctx, '.cm-dk-win [data-dk-go]'); await page.waitForTimeout(400); } },
     { name: 'online', open: async (page, ctx) => { await tapOr(page, ctx, '[data-ng=go]'); await page.waitForFunction(() => window.gameEye.state().mode === 'play' && window.crownmarch.together.room, null, { timeout: 30000 }); await page.waitForTimeout(4000); },
       live: true, input: ['KeyW:700', 'wait:300'], inputPhone: async page => { await page.locator('[data-tool=grid]').tap(); await page.waitForTimeout(400); } },
     { name: 'players', open: async (page, ctx) => { await esc(page); await page.evaluate(() => window.crownmarch.together.open('players')); await page.waitForSelector('.cm-tg-qr svg', { timeout: 10000 }); },

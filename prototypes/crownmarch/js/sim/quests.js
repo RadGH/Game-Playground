@@ -420,7 +420,7 @@ export function createQuests(ctx, QD, rules) {
     Object.assign(totals, st.totals);
   }
 
-  return { step, command, record, spots, onDeath, placeMonster, placeGiver, saveState, loadState, givers, quests, captains, totals, people,
+  return { step, command, record, doneBy: s => quests.filter(q => q.seat === s && q.state === 'done').length, spots, onDeath, placeMonster, placeGiver, saveState, loadState, givers, quests, captains, totals, people,
     get camp() { return camp; }, get wagon() { return wagon; }, get monsterDrop() { return monsterDrop; }, get questSpawn() { return questSpawn; }, get amount() { return amount; },
     /** the lairs' "no spawn" round the wandering givers (16.7 m) */
     quietAt: (x, z, r) => givers.some(g => g.wander && (g.x - x) ** 2 + (g.z - z) ** 2 <= r * r),

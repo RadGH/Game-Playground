@@ -1,22 +1,21 @@
 # Crownmarch (working name)
 
-**Status:** R7 (2026-12-18) — quests and events, on top of R6's heroes, R5's ages and research and R4's co-op (room server
-live since 2026-12-18; R7 needs it redeployed: protocol 4, save format 4 — R6 saves still load). The townsfolk of Westford and
-Eastmere have **quests** (a gold mark over a head; tap for the offer: what to do, where, the experience at your level): slay a
-beast that fits your level, fetch a magical potion from one, carry a map or medicine to the Captain, an ambush, **defend a
-town's children** for 90 s, **guard the cargo wagon** between the towns; later, wanderers out in the wilds give quests too.
-Every hero near when a quest is done is paid (the map's QuestReward / QuestReward2 at his own level). The hero's window has a
-**Quests** tab (M); a gold arrow at the screen's edge points to your quest with its distance; the corner map marks givers,
-quests, rebel camps and the obelisk. Every 56 s the map's **event roll**: rats eat food, plague, a baby boom, the **Black
-Obelisk** (break it in 10 minutes or the Regent's Strength grows by 2), **rebel camps** that raise towers and a barracks and send
-war bands until burnt. Soldiers below 200 happiness **desert to the Rebels** and turn on you. Big events come as a banner with
-where and what to do.
+**Status:** R8 (2026-12-18) — the Black Keep in full, on top of R7's quests and events, R6's heroes, R5's ages and R4's
+co-op (R8 needs the room server redeployed: protocol 5, save format 5 — R7 saves still load, their 30-guard Keep becomes the
+whole garrison). The Keep is fully manned: the Iron Regent and 126 of his on the crag, 118 Rebels in the Burnt Fields, each
+back 10 minutes after it falls. **Difficulty**: eight levels chosen at New game (solo: the hero chooser's "The Keep's army"
+line → Change), each in numbers; together, everyone votes in the first minute (the average, rounded down). War band
+**captains cast** (Cripple, Curse, Slow, Time Stop, Falling Fire with a warning ring, Haste, Frenzy, the Mending Chant, Purge),
+the garrison has its powers (barrages, Berserk, the Warmaster's Command), a foe's card lists them. **Spell rules**: Spell
+Ward halves, an empire takes a quarter, Spell Shield blocks the first spell (the obelisk, rebel camps, the wagon, the
+children), Hard Skin caps a blow at 5. **The Iron Regent's fight**: his bar, advisers every 30 s, three phases, the Judgement
+ring. His death is **victory for everyone** with who did what; defeat shows the same. Bots can lay siege (createSiegeBot).
 **Play:** solo `http://localhost:8401/prototypes/crownmarch/`; together: start the dev room server
 (`cd prototypes/crownmarch && node server/main.mjs`, port 8730, worlds in `server/saves/dev/`), then Play together (or
 `?together`; an invite is `?join=CODE`). A phone on the LAN: `http://192.168.1.111:8401/prototypes/crownmarch/`.
-Tuning panel: the ` key, ☰ → Tuning, or `?tune` (*Last age reachable* 13 opens the Steam Age's power line). A bot builds
+Difficulty from the address: `?diff=0`–`7` (Peaceful … Impossible). Tuning panel: the ` key, ☰ → Tuning, or `?tune` (*Last age reachable* 13 opens the Steam Age's power line). A bot builds
 your solo town: `?play=1&bot=1`; a hero without the chooser: `?hero=wizard:builder` (class:way) (`&collect=1`: one of every building and unit as its age opens), the sim faster: `?speed=4`.
-**Next:** R8 — the Black Keep in full (the whole garrison and the Rebels nearby, the wave armies, the difficulty vote, the boss fight), PLAN rounds.
+**Next:** R9 — the late ages (13–20), towers to tier 6, walls and gates 4–5, the two wonders: what it takes to beat the Iron Regent at the map's numbers (see the checklist's R8 results); PLAN rounds.
 **Parked:** a rivals mode, a hands-on hero mode, random maps until R11, the full caretaker bot (R10), ages 13–20 and their units, the tech tiers' elite units and the
 rest of the power line (R9) — all in docs/PLAN.md.
 
@@ -82,6 +81,10 @@ Kit, Icon Kit, UI Kit.
 | `js/sim/quests.js`, `js/sim/happen.js` | R7: quests (givers in the towns and the wilds, taking, quest monsters, items handed to the Captains, defending a town, the cargo wagon, rewards by where heroes stand) and the random events (rats, plague, baby boom, the Black Obelisk, rebel camps with workers, towers, a barracks, war bands and guards, the deserters' army) — pure |
 | `js/client/quest-ui.js` | R7: the givers drawn (townsfolk and wanderers) with a gold mark, a gold marker over your quest's target and an edge arrow with its distance, the corner map's marks, the quest offer, the quest log (the hero window's Quests tab) |
 | `tools/make-r7-rows.mjs`, `tools/r7-run.mjs`, `tests/quests.test.mjs`, `tests/r7-shots.mjs` | R7: the new rows (Rebels 11–30, the rebel camp and its buildings, the Black Obelisk, quest monsters, the cargo wagon, children, the Warchief, quest items); the 30-minute run with quests and events; the node tests (odds over 10,000 rolls, every quest paid by its formula, desertion, the obelisk, camps, saving + the R6 fixture, protocol 4); the browser walk-through (shots in `tests/shots/r7/`) |
+| `data/keep.json`, `tools/make-r8-keep.mjs`, `tools/keep-plan.mjs` | R8: the Black Keep's whole garrison (the reference's 127 + 118 Rebels, its own positions, our kinds) written from the private reference tables, the one new row and the powers on the rows; a picture of the Keep's land with every spot laid (`tests/shots/r8/keep-plan.png`) |
+| `js/sim/keep.js`, `js/sim/powers.js` | R8: the garrison laid on our crag and the Burnt Fields, respawn, the Iron Regent's fight (advisers, phases, the Judgement), who did what at the end; the foes' powers (casts, warnings, auras, barrages, life drinking) and the spell rules (Spell Ward, the empire's quarter, Spell Shield, Hard Skin) — pure |
+| `js/client/keep-ui.js` | R8: the difficulty window (solo, the host's New game, every player's vote), the Iron Regent's bar, the fight's banners, the end screens' who did what |
+| `tests/keep.test.mjs`, `tools/r8-run.mjs`, `tests/r8-shots.mjs` | R8: the garrison, respawn, waves at all eight levels, the vote, the spell rules, every power, the boss fight, the summary, saves (+ the R7 fixture), protocol 5 (node; + the online vote and win in `net.test.mjs`); a bot party taking the Keep (`createSiegeBot`); the browser walk-through (shots in `tests/shots/r8/`) |
 | `js/sim/mercs.js` | R6: the Captain's mercenaries for a General (15 rations), their growth with his level, his pace, the Defender's taunt and the Enchanter's spells, Call to Arms, death with the hero — pure |
 | `js/client/hero-ui.js` | R6: the hero chooser, the hero's card (bars, the skill bar with its cooldowns, keys 1–7), his window (sheet with the weapon skills, the class book with every number, the bag with item cards, camp kits, band), the trader town's shops and the Captain, the camp buildings' windows |
 | `js/client/spell-look.js`, `data/spell-looks.json` | R6: the Spell Kit's looks for every skill, temple spell and trap at the size the sim says; the Coin Swarm's coins |
@@ -186,6 +189,9 @@ Round checklist: `D:\playground\agent\crownmarch-checklist.md` ("Rounds (RESUME 
 - **Not yet played by a person.**
 
 ## History
+
+- **R8 (2026-12-18)** — the Black Keep in full (see the Status line). No kit changed; `server/room.js` exports `townSites`
+  (the bot party's second town).
 
 - **R5 (2026-12-18)** — ages and research (see the Status line and the hand-back above). Kits: the House Kit's
   `describeGridFortMixed` (wall tiers in one line) and eight new landmarks; the Vehicle Kit's airship and repair wagon

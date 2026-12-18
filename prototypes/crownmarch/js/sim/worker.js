@@ -78,7 +78,7 @@ function test(m) {
     case 'hurt': { const u = S.unit(m.id); if (u) { u.hp = Math.max(1, u.maxHp * (m.share ?? 0.5)); } return true; }
     case 'boss': return S.foes ? { id: S.foes.keep.boss, ...(() => { const b = S.unit(S.foes.keep.boss); return b ? { x: b.x, z: b.z, hp: b.hp, maxHp: b.maxHp } : {}; })(), layout: S.foes.keep.layoutBoss, fight: S.foes.K.record(), spots: S.foes.keep.spots.map(s => ({ kind: s.kind, side: s.side, at: s.at, unit: s.unit })) } : null;
     // R8 (pictures and checks): the boss to a share of his life (a phase), his next call / Judgement now
-    case 'bossAt': { const b = S.unit(S.foes.keep.boss); if (!b) return null; b.hp = b.maxHp * (m.share ?? 0.5); if (m.now) { S.foes.K.fight.nextSummon = S.time + 3.2; S.foes.K.fight.summonWarned = false; S.foes.K.fight.nextJudge = S.time + 0.2; } return S.foes.K.record(); }
+    case 'bossAt': { const b = S.unit(S.foes.keep.boss); if (!b) return null; b.hp = b.maxHp * (m.share ?? 0.5); if (m.regen != null) b.regen = m.regen; if (m.now) { S.foes.K.fight.nextSummon = S.time + 3.2; S.foes.K.fight.summonWarned = false; S.foes.K.fight.nextJudge = S.time + 0.2; } return S.foes.K.record(); }
     case 'cast': { const u = S.unit(m.id); if (!u?.powers) return null; if (u.pcd) for (const p of u.powers) u.pcd[p] = 0; return u.powers; }
     case 'foes': return S.foes?.record();
     // a war band now: kinds at (x, z) marching on (tx, tz) the raiders' way (pictures and checks)

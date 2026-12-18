@@ -320,3 +320,20 @@ test('saving: the Keep, the fight, the vote and the powers round-trip; the R7 fi
   for (const t of ['vote', 'voteOver', 'bossFight', 'bossPhase', 'bossCall', 'bossWarn', 'bossJudge', 'victory', 'defeat']) assert.ok(P.EVENT_ROUTE.ALL.has(t), t);
   for (const t of ['fcast', 'fwarn', 'fland', 'blocked']) assert.ok(P.EVENT_ROUTE.NEAR.has(t), t);
 });
+
+test('what beats the Iron Regent at the map\'s numbers: a book-10 Necromancer\'s Death Quake (8 pulses of half his life) — with armour against spells (ours since R6) it leaves him standing; with the engine\'s rule (tuning spellArmour 0) he falls', () => {
+  const out = {};
+  for (const sa of [1, 0]) {
+    const { S, run, seat } = makeSim({ hero: true, heroClass: 'necromancer', T: { waves: 0, lairs: 0, grace: 0, spellArmour: sa } });
+    run(0.2);
+    const h = S.heroes.of(seat), b = S.unit(S.foes.keep.boss);
+    S.heroes.give(h, 3e7); h.hd.safeUntil = 1e9; h.maxHp = h.hp = 1e9;
+    put(h, b.x + 10, b.z);
+    const r = S.heroCmd(seat, { t: 'cast', skill: 'deathquake' });
+    assert.ok(r.ok, r.reason);
+    run(4.5);
+    out[sa] = b.dead ? 'dead' : Math.round(100 * b.hp / b.maxHp);
+  }
+  assert.ok(out[1] !== 'dead' && out[1] > 50, `armour stands: he keeps ${out[1]} %`);
+  assert.equal(out[0], 'dead', 'no armour against spells: he falls');
+});

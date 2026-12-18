@@ -133,8 +133,8 @@ export function createKeep(ctx, rules, KD) {
       return;
     }
     if (t - fight.quietAt > B.reset) { endFight('quiet'); return; }
-    // phases
-    const ph = phaseOf(b);
+    // phases (a phase reached stays for the fight: his 3,500 a second back never steps him back to an earlier one)
+    const ph = Math.max(fight.phase, phaseOf(b));
     if (ph !== fight.phase) {
       fight.phase = ph; const P = B.phases[ph];
       events.push({ t: 'bossPhase', id: b.id, phase: ph, name: P.name, about: P.about, at: [r1(b.x), r1(b.z)] });
@@ -218,7 +218,7 @@ export function createKeep(ctx, rules, KD) {
   function bossHit(seat, n) { if (seat != null && seat >= 0 && n > 0) T(seat).bossDmg += n; }
   /** The shared summary every player sees at the end (win or lose): the world and each seat. */
   function summary(why) {
-    const A = ctx.works?.ages?.ages || null;
+    const A = ctx.ages?.ages || null;
     const seats = ctx.seats.map((st, s) => {
       const em = ctx.works?.emp(s), h = ctx.heroes?.of(s), o = T(s);
       const E = em?.E;

@@ -1,6 +1,23 @@
 {
   "entries": [
     {
+      "id": "2026-12-18-heroes-in-full",
+      "date": "2026-12-18",
+      "title": "Heroes in full: seven classes, shops, forging and the camp",
+      "items": [
+        "Choose your hero when you start: a Warrior, Ranger, Necromancer, Monk, Cleric, Wizard or Trader, each with its own book of skills that grows every 10 levels — fireballs, chain lightning, a volcano, rings of fire and thorns, bone servants, healing, coins that stun.",
+        "Choose his way too: a Freelancer earns 75% more experience, a Builder pitches a camp, a General leads mercenaries.",
+        "Your hero's card has his skills: tap one (or press 1–5) to cast it. Spells that land on the ground ask where.",
+        "Every skill card shows its numbers at your level, and what the next book level brings.",
+        "The trader towns now have shops: the Resource Trader, the Weapon Smith, the Armour Smith, the Priestess and the Merchant sell for trade points, and buy back for half. A hero carries six things: one armour, one helm, one weapon.",
+        "Potions: healing, mana, unseen, speed and an extra life.",
+        "Creeps and the Black Keep's soldiers now drop rocks, wood, herbs, firestone, iron and gems. Walk over them to pick them up.",
+        "Builders put camp kits together from those materials: a hideout to rest in, a campfire to travel back to, a forge for armour, swords, helms, wands and claymores, a library for potions, a crate, hidden traps, a temple with great spells, and a tower that grows to level 10.",
+        "Generals hire mercenaries from the Captain in a trader town and call them to their side. If the General falls, his mercenaries fall with him.",
+        "Games from before this update still load: your Warrior chooses his way once from his window."
+      ]
+    },
+    {
       "id": "2026-12-18-ages-and-research",
       "date": "2026-12-18",
       "title": "Ages and research: to the Clockwork Age",

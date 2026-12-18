@@ -487,6 +487,87 @@ the reference does not set (all ours, said here once):
   Low, processor 4× slower) in a 300-unit Clockwork battle with airships: 12.0–12.6 ms median, ≤ 606k triangles, ≤ 110
   draws.
 
+**R6 — heroes in full, as built (2026-12-18).** The seven classes, the three ways (hero types), items and the trader
+towns' shops, potions, material drops, forging, brewing, the Builder's camp and the General's mercenaries, with the
+map's numbers (`data/heroes.json`, `data/items.json` — written by `tools/make-items.mjs` — and the camp's buildings and the
+new people in `data/buildings.json` / `data/units.json`, written by `tools/make-r6-rows.mjs`). Pure sim modules:
+`js/sim/skills.js` (every class skill, the weapon skills' spells, casts, passives, auras, lasting effects),
+`js/sim/items.js` (the bag, the slot rule, shops, potions, drops, forging, brewing), `js/sim/camp.js` (the Builder's
+camp), `js/sim/mercs.js` (the Captain's mercenaries); `js/sim/hero.js` holds them together. The page: `js/client/hero-ui.js`
+(the chooser, the hero's card with its skill bar, his window — sheet, skills book, bag, camp kits, band —, the shops, the
+camp buildings' windows), `js/client/spell-look.js` (+ `data/spell-looks.json`: the Spell Kit's looks for every cast),
+`js/client/ground-items.js` (things on the ground). The choices the map does not set (all ours, said here once):
+- **Choosing.** Solo: Play opens the hero chooser (one screen: seven class cards with their book at level 90 in numbers,
+  three ways); the hero is made then, beside the wagon. Online: the lobby shows "Your hero (a new seat)" — the same
+  chooser, kept on the device — and a new seat brings its class and way (`join` / `create` carry `cls`, `way`); bots get
+  a class and way by their seat number. An R5 hero keeps his class (the Warrior) and chooses his way once from his
+  window. `?hero=wizard:builder` skips the chooser (tests, tools).
+- **The class's main attribute gives the damage** (the engine's rule the map relies on: +3 a point of strength for the
+  Warrior and the Trader, agility for the Ranger and the Monk, intellect for the Necromancer, the Cleric and the Wizard).
+  Strength also gives 0.05 life back a second a point (the map's constant). Blows come at most 5× as fast (the engine's
+  +400% cap; agility is uncapped in the map — a level-260 Ranger would otherwise strike 20 times a second).
+- **Ranges** (map ÷ 15): Ranger 25 m, Trader 10 m, the others close. Spells: 40 m reach (600), auras 33–100 m.
+- **Skills the map leaves open:** Taunt's 8 s rest (R3); Critical Strike's 20% (its text); Slowing Poison's 50% / 25%
+  for 5 s (text); Volcano's radius 20 m and 60 s rest (the engine defaults the map keeps are not in it); Heal once every
+  0.5 s at most (the map's 0.1 s); bone servants at most 12 (the map has no cap: three a cast for ever); a growing ring
+  (Thorn Ring, Fire Nova) hits a foe once for every ring step that passes within 5 m of it — up to 7 times (the map's 36
+  points round each step, read as a full circle); Spirit / Holy Shield's spirits are checked every 0.25 s; Mana Shield is
+  on from the first Magic point (the map orders it on) and can be turned off; the Trader's book level 2 is empty (the map
+  names an ability that does not exist); Mark the Map marks the trader towns (the rebel camps and the Black Obelisk join
+  in R7); Clear Sight shows foes (and the unseen) on a 100 m circle — there is no fog of war to lift; Coin Swarm's coins
+  live 30 s at most; Battle Cry's +25% damage (text). Spells hit with the "magic" kind (counters G3) — spells never miss
+  and Stone Skin does not stop them; Gold Strike, a thrown rock, coins and traps hit as siege.
+- **Items.** Prices are the map's (trade points; sold for half); every shop always has stock; a hero carries six things,
+  one armour, one helm, one weapon (a wand or a claymore is a weapon: the map's item classes); materials do not stack (the
+  map); carried materials give their small bonuses (herb +2 mana, wood +5 damage, iron +5 armour; a gem shows the unseen
+  within 50 m; a rock is thrown at a foe within 40 m for 100, 10 s apart; firestone has nothing to show — no fog). Gifts
+  are used up for good (+10 to an attribute; the Gift of Power +1 level a use — its item text). Healing / Mana potions
+  +50% (the map's trigger); the Speed Potion costs 40 (its text; the data's 1 is a slip). Wards heal 2% a second within
+  33 m for 40 s; Scrolls of Renewing heal 25% within 40 m (the engine defaults the map keeps are not in it). Horns: your
+  soldiers within 50 m (not heroes, not machines) +25 / 50 / 75% damage.
+- **Shops** are the whole trader town: a hero within 70 m of Westford's or Eastmere's middle buys and sells there; five
+  shopkeepers and the Captain stand in each square (Tabard townsfolk).
+- **Drops** (the map's rolls: creeps 40 in 175, the Keep's and the Rebels' 40 in 300; rock … gem by its table) lie where
+  the foe fell — a loot sack with a glow (Oathwild's) — for 300 s (ours; the map's lie for ever), at most 200 on the
+  ground; a hero walking within 2.5 m with room in his bag picks one up.
+- **Forging and brewing** are the map's recipes exactly (`tests/heroes.test.mjs` reproduces every chain to its best); the
+  materials must be in the building (its slots), the lowest piece of a chain is improved first, nothing is used up on a
+  refusal. A hero must be within 12 m of a camp building to put things in, take them out or use it.
+- **The Builder's camp.** A kit is put together from the materials in his bag (the Builder's Book), then pitched: it rises
+  at once on the nearest free ground within 12 m of him (the map builds it where the kit is used). Hideout first for every
+  kit but the tower; the forge first for the land mine; the temple only beside a library. The hideout heals 12.5% a second;
+  the campfire is a place to travel back to (with his band; the map's text promises it, its script has none); the temple's
+  power regenerates 0.01 a second, its spells reach 67 m round it; traps are hidden from foes (they cannot be targeted) and
+  go off once on the first foe in reach after 5 s; the tower is drawn as a grid tower (palisade to level 3, stone town wall
+  4–6, castle 7–10), level 8's range is ours (53 m). Camp buildings regenerate (the map's numbers), stand outside research,
+  and are drawn with the House Kit's camp and trade pieces (a tent hideout, a stone-ringed fire, an open forge, a pavilion
+  library, a crate, a stake trap, a shot-pile mine, an open round shrine for the temple).
+- **Mercenaries.** The Captain sells the map's eleven for trade points (prices ours: 40–150; the map's are 0). Only a
+  General has room: 15 rations, a Night Rider 3, the rest 1 (the map's food: a hero makes 15 and eats 15, a General eats
+  none). Their numbers grow with his level (the map's six level sets; what each effect code does is the engine's — ours:
+  life × (1 + share), damage + flat (and + share from level 76), armour + flat, blows quicker, at most +400%). They take his
+  pace every 10.49 s (the map). The Defender taunts foes within 50 m when he fights (5 s apart), the Enchanter gives friends
+  within 50 m +10% damage (30 s) and slows foes within 33 m by 25%, the Cleric heals 5% of a friend's life a cast, the Rogue
+  is unseen until it strikes. **When the hero dies — a life spent or for good — every mercenary, bone servant and summoned
+  helper of his seat dies with him** (the reference's DyingHero; the empire's army of a solo seat is not his and stays).
+  Call to Arms (his item and his skill) sets them all down beside him (the airship's landing code).
+- **Heroes and research:** no hero line — research never touches heroes, their mercenaries, bone servants or summons, nor
+  the camp's buildings (`works.applyMods` skips them; tested).
+- **Saves and the wire:** save format 3 (an R5 save loads: `tests/fixtures/save-format2.json`), protocol 3 (an R5 page is
+  told to reload). New hero orders (`cast`, `toggle`, `type`, `buy`, `sell`, `use`, `drop`, `put`, `take`, `hire`,
+  `combine`, `pitch`, `enter`, `leave`, `travel`, `forge`, `brew`, `sacrifice`, `gift`, `temple`, `up`); events: things on
+  the ground (`item+`, `item-`) to everyone, the bag and the shops to the seat, casts and their waves near.
+- **Bots** put their points into their class's attribute and the axe in turn (a strength class all in the axe), cast their
+  skills in fights (`heroFight`: foe skills at their foe, ground skills where it stands, rings and cries with foes close,
+  shields while fighting, heals when hurt, servants when there is room), drink a healing potion under a third of their
+  life, walk to a trader town for potions when they have trade points, and a General hires three mercenaries.
+- **Measured** (the checklist's "R6 results"): class sims 1v1 / 1v2 / 1v3 against creeps of the hero's level, bare and
+  with shop gear of about his level (`tests/shots/r6/class-sims.json`): every class wins at levels 1–5; bare, the map's
+  creeps from level 16 on (built for forged gear) beat every class by level 20; geared, the Warrior, Monk and Necromancer
+  are near untouchable — the map's armour pieces (Armour 5: 150 armour, 3,500 life) outweigh a creep of level 20. A
+  30-minute run with a bot hero of every class: no errors. Phone (390 × 844, Low, processor 4× slower), a 300-unit battle
+  with three book-10 heroes casting all the time: 16.2 / 17.1 / 16.1 ms median.
+
 **Random maps — the same recipe.** A seeded generator places: the start in the middle; the fortress in a random
 corner or edge on high ground with one causeway; rebel lands beside it; two trader towns on opposite sides, each ≥ 0.75
 of the map's side apart; six waystones on the edges; lairs spread by a minimum spacing (130 m) and about a quarter harder ones

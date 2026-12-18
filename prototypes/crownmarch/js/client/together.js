@@ -105,6 +105,7 @@ export function createTogether(app, { screens, windows, toast, ask, title, start
           <h3>You</h3>
           <label class="cm-field"><span>Your name</span><input type="text" maxlength="20" autocomplete="nickname" spellcheck="false" data-tg-f="name" value="${esc(prefs.name)}" placeholder="A name the others see"></label>
           <div class="cm-field"><span>Play as</span><div class="cm-seg">${roleBtns}</div><small class="cm-dim">${esc(ROLE_TEXT[prefs.role][1])}</small></div>
+          ${prefs.role !== 'empire' ? `<div class="cm-field"><span>Your hero (a new seat)</span><button type="button" class="cm-btn cm-small" data-tg="hero">${esc(heroPickText())}</button></div>` : ''}
           <p class="cm-net-line cm-net-${st}"><i aria-hidden="true"></i>${st === 'open' ? `Connected${net?.rtt != null ? ` · ${fmt(net.rtt)} ms` : ''}${net?.account ? ` · signed in as ${esc(net.account)}` : ''}` : st === 'connecting' ? 'Connecting to the game server…' : 'Not connected'}</p>
           ${status ? `<p class="cm-lobby-status" role="status">${esc(status)}</p>` : ''}
         </section>
@@ -154,13 +155,17 @@ export function createTogether(app, { screens, windows, toast, ask, title, start
       };
     } });
   }
+  /** R6: the hero a new seat gets (chosen in the hero chooser, kept on this device). */
+  function heroPick() { try { const s = JSON.parse(localStorage.getItem('crownmarch.hero') || 'null'); if (s?.cls) return s; } catch { /* private */ } return { cls: 'warrior', type: 'freelancer' }; }
+  function heroPickText() { const p = heroPick(), H = app.heroes; return H ? `${H.classes[p.cls]?.name || 'Warrior'} · ${H.types[p.type]?.name || 'Freelancer'} — change` : 'Choose'; }
   function readYou() { const n = screens.querySelector('[data-tg-f=name]'); if (n) { prefs.name = n.value.trim().slice(0, 20); savePrefs(); } }
   async function start(msg) {
     readYou();
     busy = true; status = msg.t === 'create' ? 'Starting the game…' : `Joining ${msg.code}…`; draw();
     try { await line().connect(); } catch { busy = false; status = 'The game server cannot be reached right now.'; draw(); return; }
-    net.joinAs = { pname: prefs.name || undefined, role: prefs.role };
-    net.send({ ...msg, pname: prefs.name || undefined, role: prefs.role });
+    const hp0 = heroPick();
+    net.joinAs = { pname: prefs.name || undefined, role: prefs.role, cls: hp0.cls, way: hp0.type };
+    net.send({ ...msg, pname: prefs.name || undefined, role: prefs.role, cls: hp0.cls, way: hp0.type });
   }
   function joinCode(code, take = null) { const c = cleanCode(code); if (!c) { status = 'A game code is four letters.'; lobby(); return; } if (app.mode !== 'lobby') lobby(); start({ t: 'join', code: c, ...(take != null ? { take } : {}) }); }
 
@@ -169,6 +174,7 @@ export function createTogether(app, { screens, windows, toast, ask, title, start
     const k = b.dataset.tg;
     if (k === 'back') { net?.close(); net = null; title(); }
     else if (k === 'role') { readYou(); prefs.role = b.dataset.v; savePrefs(); draw(); }
+    else if (k === 'hero') { readYou(); app.heroUI?.choose({ heading: 'Your hero in games together' }).then(() => draw()); }
     else if (k === 'new') { readYou(); newGameWin(); }
     else if (k === 'join') joinCode(screens.querySelector('[data-tg-f=code]')?.value || '');
     else if (k === 'resume' || k === 'pick') joinCode(b.dataset.code);

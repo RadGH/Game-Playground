@@ -320,18 +320,69 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
  * under 40 % life, goes home to the town when foes come near it, and keeps out of the Black Keep's land.
  *   const hb = createHeroBot(sim, seat, { skill: 'axe', home: () => [x, z], reach: 450 })   hb.step() every sim step
  */
-export function createHeroBot(S, seat, { skill = 'axe', home = null, reach = 450, care = false } = {}) {
+/** R6: the weapon skill a class's bot puts its points into (its main attribute ×4: the most life or damage a point). */
+export const BOT_SKILL = { warrior: 'axe', ranger: 'hand', necromancer: 'elemental', monk: 'hand', cleric: 'elemental', wizard: 'elemental', trader: 'axe' };
+/** The skill for his next point: a strength class all into the axe; the others take turns between their own skill and the
+ *  axe (strength is life — a hero of intellect alone has the 150 life he started with). */
+export const botPoint = hd => {
+  if (hd.cls === 'trader') return (hd.skills.axe || 0) > (hd.skills.elemental || 0) ? 'elemental' : 'axe';      // (his Gold Rush wants mana: intellect in turn)
+  return BOT_SKILL[hd.cls] === 'axe' || ((hd.skills.axe || 0) >= (hd.skills[BOT_SKILL[hd.cls]] || 0)) ? BOT_SKILL[hd.cls] || 'axe' : 'axe';
+};
+const SELF_HITS = { battlecry: 12, thornring: 14, firenova: 18, deathquake: 20, taunt: 30, lightray: 25 };
+/**
+ * R6: a hero's skills in a fight, as a sensible player would use them (the bots, the class sims): a foe skill at the one
+ * he fights, a ground skill where his foe stands, a ring or a cry when foes are close, a shield while fighting, Mend /
+ * Gold Rush / Healing Spray when hurt, servants whenever there is room; a healing potion under a third of his life.
+ * → the skill cast (or null).
+ */
+export function heroFight(S, seat) {
+  const h = S.heroes.of(seat); if (!h || h.dead || h.hd.fallen || h.hd.reviving || h.hd.camp || h.hd.inside) return null;
+  const hd = h.hd, SK = S.heroes.skills; if (!SK) return null;
+  if (h.hp < h.maxHp * 0.33) { const k = hd.bag.findIndex(b => b && /^heal/.test(b.id)); if (k >= 0 && S.heroCmd(seat, { t: 'use', slot: k }).ok) return 'potion'; }
+  if (hd.mana < hd.maxMana * 0.2) { const k = hd.bag.findIndex(b => b && /^mana/.test(b.id)); if (k >= 0) S.heroCmd(seat, { t: 'use', slot: k }); }
+  const foe = typeof h.target === 'number' ? S.unit(h.target) : null;
+  let near = 0; S.combat.near(h.x, h.z, 20, o => { if (o.seat < 0 && !o.dead) near++; return false; });
+  const fighting = h.state === 'fight' || near > 0;
+  for (const sp of SK.record(h)) {
+    if (!sp.tier || sp.ready > 0 || (sp.mana && hd.mana < sp.mana)) continue;
+    if (sp.kind === 'passive' || sp.kind === 'auto' || sp.kind === 'weapon' || sp.kind === 'toggle') continue;
+    const id = sp.id; let go = false, opts = {};
+    if (id === 'spots' || id === 'clearsight' || id === 'calltoarms' || id === 'vanish') continue;
+    if (id === 'servants') go = S.units.filter(o => !o.dead && o.summonBy === h.id && o.kind === 'servant').length < 12 && (fighting || hd.mana > hd.maxMana * 0.6);
+    else if (id === 'mend') go = h.hp < h.maxHp * 0.4;
+    else if (id === 'goldrush' || id === 'spray') go = h.hp < h.maxHp * 0.6, opts.at = [h.x, h.z];
+    else if (id === 'holyshield' || id === 'spiritshield') go = fighting && !hd.spirits;
+    else if (SELF_HITS[id]) { let n = 0; S.combat.near(h.x, h.z, SELF_HITS[id], o => { if (o.seat < 0 && !o.dead && !o.civil) n++; return false; }); go = n > 0; }
+    else if (sp.target === 'foe') { go = fighting; if (foe && !foe.dead) opts.target = foe.id; }
+    else if (sp.target === 'ground') { go = fighting && !!(foe && !foe.dead); if (go) opts.at = [foe.x, foe.z]; }
+    if (!go) continue;
+    if (S.heroCmd(seat, { t: 'cast', skill: id, ...opts }).ok) return id;
+  }
+  return null;
+}
+/** R6: in a trader town with trade points: a healing potion or two (a General also hires mercenaries). */
+export function heroShop(S, seat) {
+  const h = S.heroes.of(seat); if (!h || h.dead || !S.heroes.items?.townOf(h)) return 0;
+  const tp = () => S.seats[seat].tp || 0; let n = 0;
+  while (h.hd.bag.filter(b => b && /^heal/.test(b.id)).length < 2 && tp() >= 20 && h.hd.bag.some(b => !b)) { if (!S.heroCmd(seat, { t: 'buy', shop: 'priestess', item: tp() >= 60 ? 'heal2' : 'heal1' }).ok) break; n++; }
+  if (h.hd.type === 'general') for (const k of ['merc_warrior', 'merc_archer', 'merc_cleric']) if (tp() >= 80 && S.heroCmd(seat, { t: 'hire', kind: k }).ok) n++;
+  return n;
+}
+export function createHeroBot(S, seat, { skill = null, home = null, reach = 450, care = false } = {}) {
   // (R4: each seat's bot thinks on its own beat — eight heroes choosing a lair in the same step made the room server wait
   // for eight whole-map paths at once)
-  let thinkAt = (seat % 9) * 0.29, lairAt = null, log = [], rs = 99 + seat * 7;
+  let thinkAt = (seat % 9) * 0.29, lairAt = null, log = [], rs = 99 + seat * 7, shopAt = 0;
   const rnd = () => { rs = (rs * 1103515245 + 12345) >>> 0; return rs / 4294967296; };
   const say = t => log.push(`${Math.round(S.time)} s: ${t}`);
   const keep = S.march.places.keep, KR = keep.gorge.outer + 60;
   function think() {
     const h = S.heroes.of(seat); if (!h || h.dead || h.hd.fallen) return;
     const hd = h.hd;
-    while (hd.points > 0) { const r = S.heroCmd(seat, { t: 'spend', skill }); if (!r.ok) break; }
+    while (hd.points > 0) { const r = S.heroCmd(seat, { t: 'spend', skill: skill || botPoint(hd) }); if (!r.ok) break; }
+    if (!hd.type && S.heroes.skills) S.heroCmd(seat, { t: 'type', type: 'freelancer' });
     if (hd.reviving || hd.camp) return;
+    heroFight(S, seat);
+    if (!care && (S.seats[seat].tp || 0) >= 20) heroShop(S, seat);
     const base = home ? home() : S.march.places.crossing.at;
     // hurt: rest (a camp needs 50 m clear of foes; else walk home first)
     if (h.hp < h.maxHp * 0.4) {
@@ -343,6 +394,12 @@ export function createHeroBot(S, seat, { skill = 'axe', home = null, reach = 450
     if (h.state === 'fight') return;
     // R4 caretaker: the hero only keeps himself safe (rests when hurt, above) and stands where he is
     if (care) return;
+    // R6: trade points and no potion: a walk to the nearest trader town (heroShop buys there), every few minutes at most
+    if (S.heroes.items && (S.seats[seat].tp || 0) >= 60 && !hd.bag.some(b => b && /^heal/.test(b.id)) && !S.heroes.items.townOf(h) && S.time > (shopAt || 0)) {
+      const t = [...S.march.places.towns].sort((p, q) => Math.hypot(p.at[0] - h.x, p.at[1] - h.z) - Math.hypot(q.at[0] - h.x, q.at[1] - h.z))[0];
+      shopAt = S.time + 300; lairAt = { l: null, until: S.time + 90 }; S.order([h.id], t.at[0] + 4, t.at[1] + 8, { mode: 'move' }); say(`to ${t.name} to shop`); return;
+    }
+    if (lairAt && !lairAt.l && S.time < lairAt.until && !S.heroes.items?.townOf(h)) return;
     // the town attacked: home
     const foesHome = S.units.some(u => u.seat < 0 && !u.dead && (u.x - base[0]) ** 2 + (u.z - base[1]) ** 2 < 150 * 150);
     if (foesHome && (h.x - base[0]) ** 2 + (h.z - base[1]) ** 2 > 60 * 60) { if (h.mode !== 'amove' || h.state !== 'move') { S.order([h.id], base[0], base[1], { mode: 'amove' }); say('home to defend'); } return; }
@@ -355,6 +412,6 @@ export function createHeroBot(S, seat, { skill = 'axe', home = null, reach = 450
     }
   }
   return { step() { if (S.time < thinkAt) return; thinkAt = S.time + 0.5; think(); }, log, care,
-    saveState: () => ({ thinkAt, lairAt: lairAt ? { l: lairAt.l.id, until: lairAt.until } : null, rs }),
-    loadState(st) { thinkAt = st.thinkAt; rs = st.rs; lairAt = st.lairAt ? { l: S.march.lairs.find(l => l.id === st.lairAt.l), until: st.lairAt.until } : null; if (lairAt && !lairAt.l) lairAt = null; } };
+    saveState: () => ({ thinkAt, lairAt: lairAt?.l ? { l: lairAt.l.id, until: lairAt.until } : null, rs, shopAt }),
+    loadState(st) { thinkAt = st.thinkAt; rs = st.rs; shopAt = st.shopAt || 0; lairAt = st.lairAt ? { l: S.march.lairs.find(l => l.id === st.lairAt.l), until: st.lairAt.until } : null; if (lairAt && !lairAt.l) lairAt = null; } };
 }

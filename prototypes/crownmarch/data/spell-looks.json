@@ -1,0 +1,45 @@
+{
+ "_doc": "R6: how each hero skill, temple spell and trap is drawn with the Spell Kit (avatar-3d/spellkit data/visuals.json). The SIZE always comes from the rules (data/heroes.json and the sim's events: r, radius, seconds, the chain's points), never from here. deliver: self (a burst at the hero), nova (rings growing out to r), disc (bursts over the whole circle), area (the kit's area spell: warning, storm, falling pieces for its seconds), missile (flies from the hero and bursts on the foe), beam (hop by hop), aura (on the body for secs), summon (a circle where they rise).",
+ "skills": {
+  "spots": { "deliver": "self", "look": "ring_of_dawn" },
+  "taunt": { "deliver": "self", "look": "battle_shout", "ring": "war_cry" },
+  "battlecry": { "deliver": "disc", "look": "ground_slam", "aura": "aura_haste", "windup": "battle_shout" },
+  "thornring": { "deliver": "nova", "look": { "visual": "nova_generic", "school": "nature" }, "windup": "nature_bolt" },
+  "mark": { "deliver": "missile", "look": "arrow", "aura": "aura_cursed" },
+  "servants": { "deliver": "summon", "look": "summon_circle", "windup": "shadow_bolt" },
+  "souldrain": { "deliver": "beam", "look": { "visual": "beam_generic", "school": "shadow" }, "hit": "shadow_bolt", "windup": "shadow_bolt" },
+  "deathquake": { "deliver": "area", "look": "ground_fissures", "pulse": { "visual": "ground_slam", "school": "shadow" } },
+  "vanish": { "deliver": "self", "look": "shapeshift_puff" },
+  "mend": { "deliver": "self", "look": "heal_generic", "aura": "aura_blessed" },
+  "holyshield": { "deliver": "self", "look": "heal_generic", "aura": "aura_blessed" },
+  "soulburn": { "deliver": "missile", "look": "fire_bolt", "aura": "aura_burning", "windup": "fire_bolt" },
+  "lightray": { "deliver": "area", "look": "sacred_circle", "windup": "heal_generic" },
+  "spiritshield": { "deliver": "self", "look": "arcane_missile", "aura": "aura_warded" },
+  "fireball": { "deliver": "missile", "look": "fireball", "burst": 3, "windup": "fire_bolt" },
+  "chain": { "deliver": "beam", "look": "chain_lightning", "hit": "thunder_strike", "windup": "chain_lightning" },
+  "volcano": { "deliver": "area", "look": "meteor_shower", "windup": "fire_bolt" },
+  "firenova": { "deliver": "nova", "look": { "visual": "nova_generic", "school": "fire" }, "windup": "fire_bolt" },
+  "clearsight": { "deliver": "disc", "look": "ring_of_dawn", "cap": 30 },
+  "goldstrike": { "deliver": "missile", "look": { "visual": "pulse_bolt", "school": "holy" }, "burst": 2.5, "windup": { "visual": "pulse_bolt", "school": "holy" } },
+  "goldrush": { "deliver": "beam", "look": { "visual": "beam_generic", "school": "nature" }, "hit": "heal_generic", "windup": "nature_heal" },
+  "coinswarm": { "deliver": "summon", "look": { "visual": "summon_circle", "school": "holy" }, "ground": { "visual": "ground_generic", "school": "holy" } },
+  "burnrain": { "deliver": "area", "look": "meteor_shower", "windup": "fire_bolt" },
+  "spray": { "deliver": "disc", "look": "nature_heal" },
+  "calltoarms": { "deliver": "self", "look": "war_cry" }
+ },
+ "events": {
+  "wave": { "visual": "fireball", "school": "fire" },
+  "pulse": { "visual": "ground_slam", "school": "shadow" },
+  "ray": "sacred_circle",
+  "burst": { "visual": "fireball", "school": "holy" },
+  "trap": "ground_slam",
+  "spirit": "heal_generic",
+  "buff": "aura_haste",
+  "heal": "heal_generic"
+ },
+ "temple": {
+  "blessing": "heal_generic", "renewal": "heal_generic",
+  "firerain": "meteor_shower", "firestorm": "meteor_storm",
+  "guardians": "summon_circle", "fiend": { "visual": "summon_circle", "school": "fire" }
+ }
+}

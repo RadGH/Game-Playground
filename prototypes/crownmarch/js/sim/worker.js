@@ -21,7 +21,7 @@ async function init(m) {
   await loadMarchKits();
   STEP = sim.STEP; SNAPN = sim.SNAP;
   M = buildMarch(m.spec);
-  S = sim.createSim({ march: M, kinds: m.kinds, tuning: m.tuning || {}, seed: m.seed || 1, data: m.data || null, ages: m.ages || null, foes: m.foes || null, rules: m.rules || null, research: m.research || null });
+  S = sim.createSim({ march: M, kinds: m.kinds, tuning: m.tuning || {}, seed: m.seed || 1, data: m.data || null, ages: m.ages || null, foes: m.foes || null, rules: m.rules || null, research: m.research || null, heroes: m.heroes || null, items: m.items || null });
   post({ t: 'ready', ms: Date.now() - t, gridVersion: M.grid.version });
   for (const q of queue.splice(0)) handle(q);
   running = true; t0 = performance.now(); done = 0;
@@ -43,7 +43,7 @@ function handle(m) {
     case 'attack': post({ t: 'cmd', ref: m.ref, res: S.attack(m.ids, m.target) }); break;
     case 'hold': S.hold(m.ids); break;
     case 'hero': post({ t: 'cmd', ref: m.ref, res: S.heroCmd(m.seat, m.msg) }); break;
-    case 'addHero': { const u = S.addHero(m.seat ?? 0, m.kind || 'warrior', m.at || null); const list = unsent(); post({ t: 'units', ref: m.ref, list, hero: u ? u.id : null }); break; }
+    case 'addHero': { const u = S.addHero(m.seat ?? 0, m.kind || 'warrior', m.at || null, m.type || null); const list = unsent(); post({ t: 'units', ref: m.ref, list, hero: u ? u.id : null }); break; }
     // checks and pictures: move the game along (XP, the Strength, the grace period, a fight now)
     case 'test': post({ t: 'test', ref: m.ref, res: test(m) }); break;
     // a unit's live numbers for its card
@@ -93,6 +93,12 @@ function test(m) {
     case 'finish': { let n = 0; for (const b of S.works.town.buildings.values()) { if (b.seat !== (m.seat ?? 0)) continue; if (b.site) { S.works.completeSite(b); n++; } if (b.upgrading) { b.upgrading.progress = b.upgrading.need; n++; } } return n; }
     case 'buildings': return [...S.works.town.buildings.values()].filter(b => b.seat === (m.seat ?? 0) && (m.j == null || b.j0 === m.j)).map(b => ({ id: b.id, kind: b.kind, i: b.i0, j: b.j0, site: !!b.site, up: b.upgrading?.to || null }));
     case 'people': { const em = S.works?.emp(m.seat ?? 0); if (!em) return null; for (const b of S.works.town.buildings.values()) if (b.seat === em.seat && b.house && !b.site) { b.house.tier = Math.max(b.house.tier, m.tier ?? b.house.tier); b.house.people = 1e9; } return true; }
+    // R6 (pictures and checks): trade points, things into his bag, a camp kit pitched where he stands, a level
+    case 'tp': S.seats[m.seat ?? 0].tp = m.n; return S.seats[m.seat ?? 0].tp;
+    case 'full': if (h) { h.hp = h.maxHp; h.hd.mana = h.hd.maxMana; } return !!h;
+    case 'give': { if (!h) return null; const why = S.heroes.items.add(h, m.item, m.charges ?? null); return why || true; }
+    case 'pitch': { if (!h) return null; const k = h.hd.bag.findIndex(s => !s); if (k < 0) return 'full'; h.hd.bag[k] = { id: m.item, charges: null }; const r = S.heroCmd(m.seat ?? 0, { t: 'pitch', slot: k }); return r.ok ? [...S.works.town.buildings.values()].filter(b => b.seat === (m.seat ?? 0) && b.camp).map(b => ({ id: b.id, kind: b.kind, x: b.x, z: b.z })) : r.reason; }
+    case 'drop': { S.heroes.items.dropAt(m.item, m.x, m.z); return true; }
     case 'win': { const b = S.unit(S.foes.keep.boss); if (b) S.combat.die(b, { seat: 0 }, 'killed'); return true; }
     case 'lose': { const h = S.heroes.of(0); if (h) { h.hd.lives = 0; h.hd.safeUntil = 0; S.combat.die(h, null, 'killed'); } const em = S.works.emp(0); if (em) { em.E.fallen = true; for (const u of S.units) if (u.seat === 0 && !u.dead && !u.hd) S.combat.die(u, null, 'fallen'); } S.tuning.grace = 0; return true; }
   }

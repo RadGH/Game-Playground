@@ -434,3 +434,88 @@ body[data-mode=play]:not(:has(.cm-net-pill:not([hidden]))) .cm-res { right: calc
 .cm-str-card:has(.cm-rs-ico) { display: grid; grid-template-columns: 56px 1fr; column-gap: 12px; row-gap: 6px; align-items: start; }
 .cm-str-card .cm-rs-ico { width: 56px; height: 56px; border-radius: 11px; grid-row: 1 / span 3; }
 .cm-str-card:has(.cm-rs-ico) > :not(.cm-rs-ico) { grid-column: 2; }
+
+/* ---------------------------------------------------------------- R6: heroes in full (js/client/hero-ui.js) */
+.cm-bar-mana i { background: linear-gradient(90deg, #3f6fc8, #7fb0ff); }
+.cm-hu-ico { width: 48px; height: 48px; border-radius: 10px; flex: none; object-fit: cover; display: block; box-shadow: 0 2px 6px rgba(0, 0, 0, .45); }
+.cm-hu-noico { background: linear-gradient(135deg, #4a3a2a, #2a2119); }
+.cm-hu-item { width: 64px; height: 64px; border-radius: 12px; flex: none; object-fit: cover; display: block; background: #1c1713; box-shadow: 0 2px 6px rgba(0, 0, 0, .45); }
+.cm-hu-mini { width: 30px; height: 30px; border-radius: 7px; flex: none; object-fit: cover; display: inline-block; vertical-align: middle; background: #1c1713; }
+.cm-hu-skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; margin: 8px 0 14px; }
+.cm-hu-skill, .cm-hu-icard, .cm-hu-kit { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; padding: 10px 12px; border-radius: var(--cm-radius);
+  background: linear-gradient(#2e261d, #241d16); border: 1px solid var(--cm-line); }
+.cm-hu-icard.cm-hu-merc { grid-template-columns: 1fr; }
+.cm-hu-skill header, .cm-hu-icard header, .cm-hu-kit header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 4px; }
+.cm-hu-skill header b, .cm-hu-icard header b, .cm-hu-kit header b { font: 700 16px/1.15 'Cinzel', Georgia, serif; color: var(--cm-gold); }
+.cm-hu-skill header small, .cm-hu-icard header small, .cm-hu-kit header small { font-size: 13px; color: var(--cm-dim); }
+.cm-hu-skill p, .cm-hu-kit p { margin: 0 0 4px; font-size: 15px; }
+.cm-hu-meta { font-size: 13px !important; color: var(--cm-dim); margin: 2px 0 0 !important; }
+.cm-hu-skill.cm-locked, .cm-hu-kit.cm-locked, .cm-hu-recipe.cm-locked { opacity: .62; }
+.cm-hu-skill.cm-hu-next { border-style: dashed; }
+.cm-hu-icard ul { margin: 0; padding: 0 0 0 16px; font-size: 15px; }
+.cm-hu-icard li { margin: 1px 0; }
+.cm-hu-acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+.cm-hu-acts small { font-size: 13px; }
+.cm-hu-bag { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 10px; }
+.cm-hu-slot.cm-hu-empty, .cm-hu-mslot.cm-hu-empty { display: grid; place-items: center; min-height: 64px; border-radius: var(--cm-radius); border: 1px dashed var(--cm-line); color: var(--cm-dim); font-size: 14px; }
+.cm-hu-tp { margin: 10px 0; font-size: 16px; } .cm-hu-tp b { color: var(--cm-gold); font-size: 18px; }
+.cm-hu-castbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
+.cm-hu-cast { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 64px; max-width: 92px; padding: 5px 6px; min-height: 76px; }
+.cm-hu-cast .cm-hu-ico { width: 40px; height: 40px; }
+.cm-hu-cast small { font-size: 12px; font-weight: 600; line-height: 1.1; text-align: center; color: var(--cm-ink); }
+.cm-hu-cast kbd { position: absolute; top: 3px; right: 3px; font-size: 12px; padding: 1px 4px; }
+.cm-hu-cast[aria-disabled="true"] .cm-hu-ico { filter: grayscale(.85) brightness(.6); }
+.cm-hu-cd { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); font: 700 18px/1 'Alegreya Sans', sans-serif; color: #fff; text-shadow: 0 1px 3px #000, 0 0 6px #000; }
+.cm-hu-bars { grid-template-columns: auto 1fr auto 1fr auto 1fr; }
+.cm-hu-shop { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: 16px; align-items: start; }
+.cm-hu-shop h3 { margin: 4px 0 6px; }
+.cm-hu-wares { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.cm-hu-shopbag { position: sticky; top: 0; padding: 10px; border-radius: var(--cm-radius); background: rgba(0, 0, 0, .22); border: 1px solid var(--cm-line); }
+.cm-hu-minibag { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.cm-hu-mslot { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left; min-height: 56px; padding: 6px 8px; }
+.cm-hu-mslot .cm-hu-mini { grid-row: span 2; }
+.cm-hu-mslot span { font-size: 14px; line-height: 1.1; } .cm-hu-mslot small { font-size: 12px; color: var(--cm-dim); font-weight: 500; }
+.cm-hu-classes { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.cm-hu-class { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 8px; min-height: 110px; }
+.cm-hu-class b { font: 700 17px/1.1 'Cinzel', Georgia, serif; color: var(--cm-gold); }
+.cm-hu-class small, .cm-hu-way small { font-size: 13px; font-weight: 500; color: var(--cm-dim); }
+.cm-hu-class.cm-on small, .cm-hu-way.cm-on small { color: #f6e7c4; }
+.cm-hu-pickinfo { margin: 14px 0; } .cm-hu-pickinfo h3 { margin: 0 0 4px; }
+.cm-hu-ways { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.cm-hu-way { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 10px 12px; }
+.cm-hu-way b { font: 700 16px/1.1 'Cinzel', Georgia, serif; color: var(--cm-gold); }
+.cm-hu-way-pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; margin-top: 10px; }
+.cm-hu-way-pick > b { width: 100%; }
+.cm-hu-way-pick .cm-btn { display: flex; flex-direction: column; align-items: flex-start; text-align: left; max-width: 260px; }
+.cm-hu-way-pick small { font-size: 13px; font-weight: 500; color: var(--cm-dim); }
+.cm-hu-pips { display: flex; gap: 5px; margin: 2px 0 6px; } .cm-hu-pips i { width: 22px; height: 8px; border-radius: 4px; background: #3a2f24; border: 1px solid var(--cm-line); } .cm-hu-pips i.cm-on { background: var(--cm-gold); }
+.cm-hu-book h3 { margin: 6px 0 2px; }
+.cm-hu-kits { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.cm-hu-kit > img { width: 72px; height: 72px; border-radius: 10px; object-fit: cover; background: #1c1713; }
+.cm-hu-need { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 14px; }
+.cm-hu-need span { display: inline-flex; align-items: center; gap: 5px; }
+.cm-hu-recipes { display: grid; gap: 6px; margin: 6px 0 12px; }
+.cm-hu-recipe { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 6px 10px; border-radius: 10px; background: rgba(0, 0, 0, .2); border: 1px solid var(--cm-line); }
+.cm-hu-recipe > div { display: flex; flex-direction: column; } .cm-hu-recipe b { font-size: 15px; } .cm-hu-recipe small { font-size: 13px; color: var(--cm-dim); }
+.cm-hu-recipe .cm-hu-ico { width: 36px; height: 36px; }
+@media (max-width: 720px) {
+  .cm-hu-shop { grid-template-columns: 1fr; }
+  .cm-hu-shopbag { position: static; }
+  .cm-hu-skills, .cm-hu-bag, .cm-hu-wares, .cm-hu-kits { grid-template-columns: 1fr; }
+  .cm-hu-classes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cm-hu-bars { grid-template-columns: auto 1fr; }
+  .cm-hu-cast { min-width: 56px; }
+}
+.cm-hu-tpchip { display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 999px; font: 600 14px/1.4 'Alegreya Sans', sans-serif; color: var(--cm-gold); background: rgba(0, 0, 0, .3); border: 1px solid var(--cm-line); vertical-align: middle; }
+/* R6: the hero's card on a phone — the battle stays in sight: icons without names, the bars in two short columns */
+@media (max-width: 720px) {
+  .cm-hu-castbar { gap: 5px; margin: 4px 0 6px; }
+  .cm-hu-cast { min-width: 50px; max-width: 54px; min-height: 50px; padding: 4px; }
+  .cm-hu-cast small { display: none; }
+  .cm-hu-cast .cm-hu-ico { width: 40px; height: 40px; }
+  .cm-hu-cd { top: 14px; }
+  .cm-hu-bars { grid-template-columns: auto 1fr auto 1fr; column-gap: 6px; font-size: 13px; }
+  .cm-hu-bars > span:nth-of-type(3), .cm-hu-bars > .cm-bar-xp { display: none; }
+  .cm-card:has(.cm-hu-castbar) .cm-card-line:not(.cm-mode) { font-size: 13px; margin: 2px 0; }
+  .cm-card:has(.cm-hu-castbar) .cm-card-acts .cm-btn { min-height: 40px; padding: 6px 10px; font-size: 14px; }
+}

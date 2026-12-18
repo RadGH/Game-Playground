@@ -105,6 +105,14 @@ them by writing a map.
   empire strengths — whetstone blade, riveted breastplate, stone rampart, mending heart, stout heart, bullseye, wheat sheaf,
   cottage hearth, felling axe, mason's trowel, marching boot, banner spear, brass gear, wind wing, beacon tower, powder keg,
   sky balloon, iron wheel, plumed helm, castle gate, harvest basket).
+  **Crownmarch R6 (2026-12-18):** 24 more by Codex — 6 abilities (trade flow, gold strike, coin swarm, mana shield, temple
+  guardians, rally banner) and 18 **item pictures** (`item-rock`, `item-wood-log`, `item-herb`, `item-firestone`,
+  `item-iron-ore`, `item-gem`, five potions `item-potion-{heal,mana,shadow,speed,life}`, `item-war-horn`,
+  `item-healing-ward`, `item-scroll`, four orbs `item-gift-{strength,agility,intellect,power}`). The item pictures are
+  library rows (`layers/abilities/item-<id>.webp`), not `data/items.json` glyphs: they are full-bleed paintings shown as
+  is, while `items.json` glyphs are cut-out art drawn inside the silver item frame. The map gains `skill.<id>` (42 hero
+  skills) and `temple.<id>` (6 temple powers); skills may reuse pictures other games map too, but none repeats inside
+  Crownmarch.
 - **Weak spots:** a few thin subjects still read small at 32 px (Bone Spear, Sun Lance, Storm Beam: FLUX would not
   draw a horizontal beam); some figure scenes (Lunge, Disarm, Flurry) are busier than the rest.
 

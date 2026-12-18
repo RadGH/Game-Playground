@@ -88,7 +88,7 @@ export function formationSlots(grid, goalCell, n, facing, { spacing = 1.7, r = 0
   return slots;
 }
 
-export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data = null, ages = null, foes = null, rules = null, research = null }) {
+export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data = null, ages = null, foes = null, rules = null, research = null, heroes: heroData = null, items: itemData = null }) {
   const grid = march.grid;
   // every kind the sim may spawn: the players' units, the foes (R3), the wave captains
   const kinds = { ...(foes || {}), ...(rules ? Object.fromEntries(Object.entries(rules.captains.rows).map(([k, v]) => [k, { ...v, speed: rules.captains.speed, marker: 'disc' }])) : {}), ...unitKinds };
@@ -102,11 +102,11 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
   const rand = () => { rs = (rs + 0x6D2B79F5) >>> 0; let t = rs; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
   /** A new seat (R4: any number — owner D2). empire: it gets the settlers' wagon; hero: its Warrior at the Crossing (or at). */
-  function addSeat({ name = 'Player', livery = 'redmarch', team = '#c22c33', empire = false, hero = false, heroAt = null } = {}) {
+  function addSeat({ name = 'Player', livery = 'redmarch', team = '#c22c33', empire = false, hero = false, heroAt = null, heroClass = 'warrior', heroType = null } = {}) {
     seats.push({ name, livery, team, empire: !!empire, hero: !!hero, tp: 0, hire: null, share: [] });
     const seat = seats.length - 1;
     if (empire && works) works.addEmpire(seat);
-    if (hero && heroes) heroes.spawnHero(seat, 'warrior', heroAt);
+    if (hero && heroes) heroes.spawnHero(seat, heroClass, heroAt, heroType);
     return seat;
   }
 
@@ -448,6 +448,16 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     return { ok: true, n: on.length };
   }
 
+  /** R6: people set down round a spot on walkable ground (Call to Arms, travel to a campfire — the airship's landing). */
+  function placeAround(ids, x, z) {
+    const list = ids.map(id => byId.get(id)).filter(u => u && !u.dead);
+    const c = grid.cellAt(x, z), goal = c >= 0 && grid.walkable(c) ? c : grid.nearestWalkable(c, 6);
+    if (goal < 0 || !list.length) return 0;
+    const slots = formationSlots(grid, goal, list.length, list[0].yaw || 0, { spacing: tn('formationSpacing', 1.7), r: tn('unitRadius', 0.42) });
+    list.forEach((u, k) => { const sl = slots[k] || slots[0]; u.aboard = null; u.x = u.px = sl.x; u.z = u.pz = sl.z; u.slot = { x: sl.x, z: sl.z }; u.state = 'idle'; u.order = 0; u.target = null; u.settled = true; u.home = [sl.x, sl.z]; });
+    return list.length;
+  }
+
   function snapshot(out = null) {
     const n = units.length, need = n * SNAP;
     if (!out || out.length < need) out = new Float32Array(need);
@@ -471,8 +481,10 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
   const cctx = { grid, M: march, units, byId, events, rand, tn, T, seats, works, flows, time: () => time, steps: () => steps, spawn, order, setAct, moveToward };
   const combat = rules ? createCombat(cctx, { units: unitKinds, foes: foes || {}, rules, buildings: data?.kinds || {} }) : null;
   cctx.combat = combat;
-  const heroes = rules ? createHeroes(cctx, rules) : null;
+  cctx.rand = rand; cctx.placeAround = placeAround;
+  const heroes = rules ? createHeroes(cctx, rules, heroData, itemData) : null;
   cctx.heroes = heroes;
+  if (heroes?.items && combat) combat.onDeath((u, by, why) => heroes.items.onDeath(u, by, why));
   const foesW = rules ? createFoes(cctx, rules) : null;
   // R4: playing together (hiring, gifts, shared command)
   const coop = createCoop({ seats, events, get works() { return works; }, get heroes() { return heroes; }, time: () => time });
@@ -535,7 +547,8 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     coopCmd: (seat, m) => coop.command(seat, m),
     attack: (ids, target) => combat ? combat.attack(ids, target) : { ok: false, reason: 'No fighting here.' },
     heroCmd: (seat, m) => heroes ? heroes.command(seat, m) : { ok: false, reason: 'No heroes here.' },
-    addHero: (seat, kind = 'warrior', at = null) => heroes ? heroes.spawnHero(seat, kind, at) : null,
+    addHero: (seat, kind = 'warrior', at = null, type = null) => heroes ? heroes.spawnHero(seat, kind, at, type) : null,
+    heroData, itemData,
     unit: id => byId.get(id),
     setTuning(next) { Object.assign(T, next); for (const u of units) u.r = tn('unitRadius', 0.42); },
     stats: () => ({ units: units.length, moving: units.filter(u => u.state === 'move').length, orders: orders.size, fields: flows.size, simMs: Math.round(simMs * 100) / 100, time }),

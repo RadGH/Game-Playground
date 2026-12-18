@@ -15,7 +15,8 @@ self.onmessage = e => {
 
 async function init(m) {
   const t = Date.now();
-  const [{ buildMarch }, sim] = await Promise.all([import('./march.js'), import('./sim.js')]);
+  const [{ buildMarch, loadMarchKits }, sim] = await Promise.all([import('./march.js'), import('./sim.js')]);
+  await loadMarchKits();
   STEP = sim.STEP;
   M = buildMarch(m.spec);
   S = sim.createSim({ march: M, kinds: m.kinds, tuning: m.tuning || {}, seed: m.seed || 1 });

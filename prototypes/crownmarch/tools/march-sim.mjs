@@ -6,7 +6,8 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildMarch } from '../js/sim/march.js';
+import { buildMarch, loadMarchKits } from '../js/sim/march.js';
+await loadMarchKits();
 import { createSim, STEP } from '../js/sim/sim.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));

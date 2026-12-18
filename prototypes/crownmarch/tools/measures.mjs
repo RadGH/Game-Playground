@@ -1,12 +1,13 @@
 // Crownmarch — the March's measures, the numbers PLAN "The map" holds it to (from the reference map's structure):
 // blocked share, water, woods, lairs (count, spacing, the harder quarter), the walk from the Crossing to the Black Keep
-// (1.3–1.7 × the straight line), what can be reached on foot. Pure; used by tests/march.test.mjs and tools/march-preview.mjs.
-import { KIND } from './grid.js';
-import { createFlows, UNREACHED } from './flow.js';
+// (1.3–1.7 × the straight line), what can be reached on foot. Pure; used by tests/march.test.mjs and tools/march-preview.mjs (a check, not part of the game).
+import { KIND } from '../js/sim/grid.js';
+import { createFlows, UNREACHED } from '../js/sim/flow.js';
 
 /** The walkable cell at the top of the keep's causeway, just outside the castle (the "door" a march aims at). */
 export function keepDoorCell(M) {
   const K = M.places.keep, g = M.grid;
+  if (K.gates?.length) { const c = K.gates[0].cell; return g.walkable(c) ? c : g.nearestWalkable(c, 4); }
   const r = Math.min(K.castle.size[0], K.castle.size[1]) / 2 + 10;
   for (let k = 0; k < 40; k++) {
     const rr = r + k * 2;
@@ -46,7 +47,7 @@ export function marchMeasures(M) {
   const towns = M.places.towns;
   const townGap = towns.length >= 2 ? Math.hypot(towns[0].at[0] - towns[1].at[0], towns[0].at[1] - towns[1].at[1]) : 0;
   const waystonesReached = M.places.waystones.filter(w => fromStart.dist[g.cellAt(w.at[0], w.at[1])] !== UNREACHED).length;
-  const townsReached = towns.filter(t => fromStart.dist[g.cellAt(t.at[0], t.at[1])] !== UNREACHED).length;
+  const townsReached = towns.filter(t => fromStart.dist[g.nearestWalkable(g.cellAt(t.at[0], t.at[1]), 6)] !== UNREACHED).length;
   const r1 = v => Math.round(v * 1000) / 10;
   return {
     cells: N, blockedPct: r1(blocked / N), waterPct: r1(water / N), woodPct: r1(wood / N), ridgePct: r1(ridge / N), burntPct: r1(burnt / N),

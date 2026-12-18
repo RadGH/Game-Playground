@@ -7,10 +7,10 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateSync } from 'node:zlib';
-import { buildMarch } from '../js/sim/march.js';
+import { buildMarch, loadMarchKits } from '../js/sim/march.js';
 import { createFlows, UNREACHED } from '../js/sim/flow.js';
 import { KIND } from '../js/sim/grid.js';
-import { marchMeasures } from '../js/sim/measures.js';
+import { marchMeasures } from './measures.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2), flag = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
@@ -18,6 +18,7 @@ const OUT = flag('--out', join(HERE, '../tests/shots/r1/march-plan.png'));
 const S = +flag('--scale', 2);
 
 const spec = JSON.parse(readFileSync(join(HERE, '../data/march.json'), 'utf8'));
+await loadMarchKits();
 const t0 = Date.now();
 const M = buildMarch(spec);
 const buildMs = Date.now() - t0;

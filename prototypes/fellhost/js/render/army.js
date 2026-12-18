@@ -10,6 +10,8 @@
 //   army.stats()                      { near, mid, far, culled, draws, bakeMs, ... }
 //
 // kinds: [{ key, troop (troops.json row), faction, side, team: '#hex' }] — one per troop type + livery on the field.
+// groundAt(x, z) (optional, 2026-12-17 for Crownmarch): the ground height soldiers stand on; Fellhost's field is flat (0).
+// nearOnly(soldier) (optional, Crownmarch): only these may become full characters (a strategy view: the selection, heroes).
 import * as THREE from 'three';
 import { bakeTroop } from './vat-bake.js';
 import { createMidTier } from './army-mid.js';
@@ -39,8 +41,9 @@ function cacheFor(renderer) { let c = CACHE.get(renderer); if (!c) CACHE.set(ren
 /** The look a troop falls back to when its own (a monster body) cannot be built or baked. */
 const FALLBACK_LOOK = { body: 'male', set: 'leather', weapon: 'sword_arming', faction: 'stonehollow' };
 
-export function createArmyRenderer({ renderer, scene, camera, kinds, quality = 'desktop', nearPerKind = null }) {
-  const Q = { ...(QUALITY[quality] || QUALITY.desktop) };
+export function createArmyRenderer({ renderer, scene, camera, kinds, quality = 'desktop', nearPerKind = null, groundAt = null, nearOnly = null, qualityOverride = null }) {
+  // (qualityOverride: a game's own tier numbers on top of QUALITY — Crownmarch's strategy camera)
+  const Q = { ...(QUALITY[quality] || QUALITY.desktop), ...(qualityOverride || {}) };
   const time = { value: 0 };
   const lights = lightUniforms();       // the far cards are lit by the battle's own sun and sky (#274)
   let lightsAt = -1;
@@ -135,17 +138,17 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
         for (const a of v.pool.actors) {
           if (a.soldier < 0 || a.leaving) continue;
           const s = S[a.soldier]; const d = Math.hypot(s.x - cx, s.z - cz);
-          sphere.center.set(s.x, 1, s.z);
-          if (d > Q.nearR * 1.2 || !frustum.intersectsSphere(sphere) || s.fled || (!s.alive && battle.time - s.deadAt > 8)) a.leaving = true;
+          sphere.center.set(s.x, (groundAt ? groundAt(s.x, s.z) : 0) + 1, s.z);
+          if (d > Q.nearR * 1.2 || !frustum.intersectsSphere(sphere) || s.fled || (nearOnly && !nearOnly(s)) || (!s.alive && battle.time - s.deadAt > 8)) a.leaving = true;
         }
         const free = v.pool.actors.filter(a => a.soldier < 0);
         if (!free.length) continue;
         const cand = [];
         for (let i = 0; i < n; i++) {
-          const s = S[i]; if (s.fled || held.has(i) || s.hero || kindOf(battle, s) !== v) continue;
+          const s = S[i]; if (s.fled || held.has(i) || s.hero || kindOf(battle, s) !== v || (nearOnly && !nearOnly(s))) continue;
           if (!s.alive && battle.time - s.deadAt > 4) continue;
           const d = Math.hypot(s.x - cx, s.z - cz); if (d > Q.nearR) continue;
-          sphere.center.set(s.x, 1, s.z); if (!frustum.intersectsSphere(sphere)) continue;
+          sphere.center.set(s.x, (groundAt ? groundAt(s.x, s.z) : 0) + 1, s.z); if (!frustum.intersectsSphere(sphere)) continue;
           cand.push([d, i]);
         }
         cand.sort((p, q) => p[0] - q[0]);
@@ -167,7 +170,7 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
       a.fade = Math.max(0, Math.min(1, a.fade + (a.leaving ? -dt : dt) / 0.35));
       if (a.leaving && a.fade <= 0) { a.soldier = -1; a.c.group.visible = false; continue; }
       const x = s.alive && !s.fixed ? s.px + (s.x - s.px) * alpha : s.x, z = s.alive && !s.fixed ? s.pz + (s.z - s.pz) * alpha : s.z;
-      a.c.group.position.set(x, 0, z);
+      a.c.group.position.set(x, groundAt ? groundAt(x, z) : 0, z);
       a.c.group.rotation.y = ry[s.i];
       if (a.act !== s.act || a.actT !== s.actT) {
         const fresh = a.act < 0, name = NEAR_ACT[s.act] || 'idle';
@@ -200,14 +203,14 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
       const v = kindOf(battle, s); if (!v) continue;
       const x = s.alive && !s.fixed ? s.px + (s.x - s.px) * alpha : s.x, z = s.alive && !s.fixed ? s.pz + (s.z - s.pz) * alpha : s.z;
       // #275: the dead lie a while, then sink into the ground and are gone
-      let y = 0, sinkK = 0;
+      let y = groundAt ? groundAt(x, z) : 0, sinkK = 0;
       if (!s.alive) {
         const age = battle.time - s.deadAt;
         if (age > Q.corpseLinger + Q.corpseSink) { stat.gone++; continue; }
-        if (age > Q.corpseLinger) { sinkK = (age - Q.corpseLinger) / Q.corpseSink; y = -0.6 * sinkK; stat.sinking++; }
+        if (age > Q.corpseLinger) { sinkK = (age - Q.corpseLinger) / Q.corpseSink; y += -0.6 * sinkK; stat.sinking++; }
         stat.dead++;
       }
-      sphere.center.set(x, 1, z);
+      sphere.center.set(x, y + 1, z);
       if (!frustum.intersectsSphere(sphere)) { stat.culled++; continue; }
       // facing: turned smoothly toward the sim's facing
       let dy = s.yaw - ry[i]; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); ry[i] += dy * Math.min(1, dt * 12);

@@ -3,7 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildMarch } from '../js/sim/march.js';
+import { buildMarch, loadMarchKits } from '../js/sim/march.js';
+await loadMarchKits();
 import { createSim, formationSlots, STEP } from '../js/sim/sim.js';
 import { runMarch } from '../tools/march-sim.mjs';
 
@@ -11,7 +12,7 @@ const spec = JSON.parse(readFileSync(new URL('../data/march.json', import.meta.u
 const kinds = JSON.parse(readFileSync(new URL('../data/units.json', import.meta.url), 'utf8'));
 const tuning = JSON.parse(readFileSync(new URL('../data/tuning.json', import.meta.url), 'utf8'), (k, v) => (v && typeof v === 'object' && 'value' in v ? v.value : v));
 
-for (const [name, to] of [['the Black Keep (up the causeway)', [-560, -560]], ['Eastmere', [672, -120]], ['over the river to the south', [300, 620]]]) {
+for (const [name, to] of [['the Black Keep (up the causeway)', [-560, -560]], ['the green before Eastmere', [590, -105]], ['over the river to the south', [300, 620]]]) {
   test(`200 workers march from the Crossing to ${name}: nobody inside anybody, nobody stuck`, { timeout: 120000 }, () => {
     const r = runMarch({ n: 200, to, secs: 900 });
     assert.equal(r.units, 200);

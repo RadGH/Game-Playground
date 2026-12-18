@@ -16,6 +16,41 @@
 import { createGrid, KIND, BLOCK } from './grid.js';
 import { makeRng, hash2, layered, noise2, clamp, smooth, lerp } from './noise.js';
 
+/**
+ * The House Kit's pure castle describer and its data, loaded once (node reads the files; a page or worker fetches them).
+ * buildMarch(spec, kits) uses it to place the Black Keep's castle on the crag and block exactly the cells its walls,
+ * towers and keep stand on (the page draws the same description: drawn = walked).
+ */
+let KITS = null;
+export async function loadMarchKits() {
+  if (KITS) return KITS;
+  const [castle, layout] = await Promise.all([import('../../../../housekit/js/castle.js'), import('../../../../housekit/js/layout.js')]);
+  const url = new URL('../../../../housekit/data/styles.json', import.meta.url);
+  const isNode = typeof process !== 'undefined' && !!process.versions?.node && typeof window === 'undefined';
+  const styles = isNode ? JSON.parse((await import('node:fs')).readFileSync(url, 'utf8')) : await (await fetch(url)).json();
+  KITS = { describeCastle: castle.describeCastle, CASTLE: castle.CASTLE, describeLayout: layout.describeLayout, styles };
+  return KITS;
+}
+/** The castle description both the sim and the page use (same spec → same walls). */
+export function keepCastleSpec(spec) {
+  const K = spec.keep, d = K.plateau - 10;
+  return { seed: K.castle.seed, style: K.castle.style, wall: false, keep: { at: K.at, toward: [K.at[0] + Math.cos(K.causeway.dir) * d * 3, K.at[1] + Math.sin(K.causeway.dir) * d * 3] } };
+}
+/** A trader town's market square (House Kit planMarket: paving, a well, stalls, shop houses on three sides), its open
+ *  front toward the middle of the map. The page draws hk.market(townMarketSpec(t)); the sim blocks the same boxes. */
+export function townMarketSpec(t) {
+  const yaw = Math.atan2(-t.at[0], -t.at[1]);           // local -z (the front) toward the map's middle
+  return { at: t.at, size: [44, 36], yaw, centre: t.id === 'westford' ? 'well' : 'fountain', shops: ['back', 'left', 'right'], seed: t.id === 'westford' ? 11 : 23 };
+}
+/** Is (x, z) inside a House Kit box { at, w, d, yaw, r? }? */
+export function inBox(b, x, z, pad = 0) {
+  const dx = x - b.at[0], dz = z - b.at[1];
+  if (b.r) return dx * dx + dz * dz < (b.r + pad) * (b.r + pad);
+  const c = Math.cos(b.yaw || 0), s = Math.sin(b.yaw || 0);
+  const lx = dx * c - dz * s, lz = dx * s + dz * c;
+  return Math.abs(lx) <= b.w / 2 + pad && Math.abs(lz) <= b.d / 2 + pad;
+}
+
 /** Distance from p to segment ab, and the share t along it. */
 function segDist(px, pz, ax, az, bx, bz) {
   const dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1;
@@ -50,7 +85,7 @@ const angDiff = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI;
 /** The Biome Kit biomes the March is painted with (an index per cell in M.biome). */
 export const BIOMES = ['meadow', 'hills', 'temperate_deciduous', 'temperate_mixed', 'riparian', 'fen', 'mountain_rock', 'ash_plain', 'gloom_hills'];
 
-export function buildMarch(spec) {
+export function buildMarch(spec, kits = KITS) {
   const size = spec.size, cell = spec.cell, half = size / 2;
   const nx = Math.round(size / cell), nz = nx, minX = -half, minZ = -half;
   const seed = spec.seed | 0;
@@ -212,6 +247,18 @@ export function buildMarch(spec) {
   const grid = createGrid({ nx, nz, cell, minX, minZ, kind, block });
   const maxStep = spec.walk.maxStep;
   // bridges: a deck across the river at the banks' height (flat kinds: the walked line is the drawn deck)
+  // the Black Keep's castle on the crag (House Kit, pure): its boxes block cells, its bailey is the Keep's ground
+  const castle = kits ? kits.describeCastle(keepCastleSpec(spec), kits.CASTLE, kits.styles, { groundAt: heightAt }) : null;
+  const castleBoxes = castle ? castle.boxes.filter(b => b.kind !== 'gate leaf') : [];
+  // the trader towns' market squares: their shop houses, stalls and well block (lamps are thin posts: walk round them)
+  const townBoxes = kits ? spec.towns.flatMap(t => { const ms = townMarketSpec(t); return kits.describeLayout({ seed: ms.seed, markets: [ms] }, kits.styles, { groundAt: heightAt }).boxes.filter(b => b.kind !== 'lantern'); }) : [];
+  const inTown = (x, z) => { for (const b of townBoxes) if (inBox(b, x, z, 0.3)) return true; return false; };
+  const bailey = castle?.keep?.bailey || null;
+  const inCastle = (x, z) => {
+    if (!castle) return Math.abs(x - K.at[0]) < K.castle.size[0] / 2 && Math.abs(z - K.at[1]) < K.castle.size[1] / 2;
+    for (const b of castleBoxes) if (inBox(b, x, z) || inBox(b, x + 1, z) || inBox(b, x - 1, z) || inBox(b, x, z + 1) || inBox(b, x, z - 1)) return true;
+    return false;
+  };
   // bridges run north–south on the grid (the river runs roughly east–west at each one), their deck exactly covering whole
   // cells: what is walked is what is drawn, and no lane on a bridge is narrower than its deck (lessons rules 22, 24)
   const bridges = R.bridges.map(b => {
@@ -252,11 +299,28 @@ export function buildMarch(spec) {
       for (const t of spec.towns) if (Math.hypot(x - t.at[0], z - t.at[1]) < t.r) k = KIND.TOWN;
     }
     if (onBridge(x, z)) k = KIND.BRIDGE;
-    // the castle on the crag: blocked (R3 builds its inside)
-    if (Math.abs(x - K.at[0]) < K.castle.size[0] / 2 && Math.abs(z - K.at[1]) < K.castle.size[1] / 2) k = KIND.KEEP;
+    // the castle on the crag: its walls, towers and keep block; the bailey inside is the Keep's ground (R3 garrisons it)
+    let wallHere = false;
+    if (Math.hypot(x - K.at[0], z - K.at[1]) < K.plateau) {
+      if (bailey && pointInPoly(x, z, bailey)) k = KIND.KEEP;
+      if (inCastle(x, z)) { k = KIND.KEEP; wallHere = true; }
+    }
+    if (k === KIND.TOWN && inTown(x, z)) wallHere = true;
     kind[c] = k;
-    if (k === KIND.RIDGE || k === KIND.WATER || k === KIND.CLIFF || k === KIND.KEEP) block[c] = BLOCK.TERRAIN;
+    if (k === KIND.RIDGE || k === KIND.WATER || k === KIND.CLIFF) block[c] = BLOCK.TERRAIN;
+    if (wallHere) block[c] = BLOCK.BUILD;
     else if (step > maxStep && k !== KIND.BRIDGE) block[c] = BLOCK.TERRAIN;
+  }
+  // the castle gate's passage stays open (its jambs block, the way between them does not)
+  const castleGates = [];
+  if (castle) for (const gt of castle.gates) {
+    const o = gt.opening;
+    if (o) for (let dz = -o.d; dz <= o.d; dz += 1) for (let dx = -o.w; dx <= o.w; dx += 1) {
+      const x = o.at[0] + dx, z = o.at[1] + dz;
+      if (!inBox(o, x, z)) continue;
+      const c = grid.cellAt(x, z); if (c >= 0 && (block[c] & BLOCK.BUILD)) block[c] &= ~BLOCK.BUILD;
+    }
+    castleGates.push({ at: gt.at, facing: gt.facing, cell: grid.cellAt(gt.at[0], gt.at[1]) });
   }
   // the map's rim is out of bounds
   for (let i = 0; i < nx; i++) { block[i] |= BLOCK.TERRAIN; block[(nz - 1) * nx + i] |= BLOCK.TERRAIN; }
@@ -426,7 +490,7 @@ export function buildMarch(spec) {
 
   const places = {
     crossing: { ...spec.crossing, y: heightAt(...spec.crossing.at) },
-    keep: { name: K.name, at: K.at, top: kTop, plateau: K.plateau, castle: K.castle, causeway: K.causeway, ford: K.ford, gorge: K.gorge },
+    keep: { name: K.name, at: K.at, top: kTop, plateau: K.plateau, castle: K.castle, causeway: K.causeway, ford: K.ford, gorge: K.gorge, gates: castleGates, bailey, described: !!castle },
     towns: spec.towns.map(t => ({ ...t, y: heightAt(...t.at) })),
     waystones: spec.waystones.map(w => ({ ...w, y: heightAt(...w.at) })),
     bridges, fords: R.fords, burnt: spec.burnt,

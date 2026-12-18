@@ -3,8 +3,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { buildMarch, BIOMES } from '../js/sim/march.js';
-import { marchMeasures } from '../js/sim/measures.js';
+import { buildMarch, BIOMES, loadMarchKits } from '../js/sim/march.js';
+await loadMarchKits();
+import { marchMeasures } from '../tools/measures.mjs';
 import { KIND, BLOCK } from '../js/sim/grid.js';
 
 const spec = JSON.parse(readFileSync(new URL('../data/march.json', import.meta.url), 'utf8'));

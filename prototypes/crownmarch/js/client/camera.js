@@ -18,6 +18,7 @@ export function createCamState({ x = 0, z = 0, yaw = 0, dist = 70 } = {}, limits
 }
 /** The angle down (radians): steep far out, flatter close in. */
 export function pitchOf(cam) {
+  if (cam.pitchDeg != null) return cam.pitchDeg * Math.PI / 180;      // a fixed angle (the title's view)
   const L = cam.lim, t = Math.max(0, Math.min(1, (cam.dist - L.minDist) / Math.max(1, L.maxDist - L.minDist)));
   const k = Math.sqrt(t);
   return (L.pitchClose + (L.pitch - L.pitchClose) * k) * Math.PI / 180;

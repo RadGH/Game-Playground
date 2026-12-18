@@ -36,7 +36,7 @@ marked **ours**.
 
 - Name **Crownmarch** (working name). No name, text, art, sound or terrain from the reference; its proper names get
   our own; generic words (Swordsman, Catapult, Town Hall) are fine.
-- **Both ways to play in one session**, as the reference does: Empire and Hero. Up to **8 humans** (phones); bots
+- **Both ways to play in one session**, as the reference does: Empire and Hero. **Any number of people** (owner D2; phones); bots
   fill seats.
 - **A hand-made main map first**, random maps later from the same recipe. The reference terrain is studied only for
   size, distances and counts.
@@ -48,7 +48,20 @@ marked **ours**.
   the server and resumable.
 - **No paid fal.ai** unless named to the owner first.
 
-### Open decisions (each with the recommended default — the default is what gets built unless the owner says otherwise)
+### Owner rulings 2026-12-17 (his answer to D1–D11)
+
+> "New models for futuristic / Online co op. Bots optional. / Killing the boss is victory / Any number of players /
+> Everything else good"
+
+| # | Ruling | What it changes |
+|---|---|---|
+| D1 | **The full ladder to the future ages, with NEW models made for the futuristic ages** — future soldiers, guns, vehicles and aircraft as needed: Tabard armour sets and weapon props for people, the Vehicle Kit / Blender for machines; fal.ai for characters only, and any paid fal job named to the owner first. | Ages 1–20 follow the reference's history (stone → future), not the "magic and machines" default. R5 (ages 5–12) and R9 (13–20) carry the new art; the art list is under "Risks". The army cache and the phone cap on troop kinds (Performance budget) matter more: many more kinds. |
+| D2 | **Any number of players.** | No seat cap anywhere in the design: seats are an open list in the sim (js/sim/sim.js `addSeat`), the server takes what joins. The practical limit is set by the room server and the phone budget, **measured and stated** (R4 tests 8 and 16 seats). |
+| D3 | **Online co-op; bots optional.** | A lobby setting fills empty seats with bots or not; solo stays possible. No rivals mode. |
+| D4 | **Killing the boss is victory.** | A shared win screen; no take-over step (R8 drops it). The session may still carry on after the win screen. |
+| D5–D11 | **As recommended**: heroes ordered like units, 800 levels, the reference's timers with a pause when empty, the caretaker bot, a 1.6 km map, the two late wonders with our look, desertion to the Rebels. | — |
+
+### Open decisions as asked (answered above; kept for the record)
 
 | # | Question | Recommended default | Other options |
 |---|---|---|---|
@@ -271,6 +284,31 @@ kits, laid out from scratch; only the reference's *measures* carry over:
 | 35 % of the land blocked by ridges, 7 % water | ridges and woods to ~30 %, a river across the south with 3 bridges and 2 fords, a lake in the south-west; real valleys so walls and gates have places to close |
 | ~3,000 trees | big trees in clumps (lessons rule 74), more in the south-east woods |
 
+**Ground — decided in R1: our own ground, not a Realm Kit view.** The March is `data/march.json` turned by
+`js/sim/march.js` into heights on every 4 m grid corner (401 × 401), a kind per cell, the walk grid, trees on their trunk
+cells and lairs; the page draws exactly those corners with Biome Kit ground (64 chunks of 200 m, one draw each), the
+Biome Kit's ground cover round the look point, Water Kit water, Tree Kit trees, Biome Kit rocks, and the House Kit's
+castle, bridges and market squares from the SAME pure descriptions the sim blocks cells with. Why not the Realm Kit:
+(1) it generates its relief from a seed with its own physics-first pipeline — a hand-made 1.6 km map would need a new
+"hand-made relief" input, and every Realm Kit change could move our ridges and passes; (2) the sim (worker, room server)
+must walk exactly the drawn ground, and the Realm Kit's CDLOD heights live in its workers, not in a grid the sim owns
+(lessons rule 22: one source); (3) a strategy camera sees at most ~500 m, so the Realm Kit's horizon (its main cost:
+CDLOD workers, far tree cards, sky volume) buys nothing, and the phone frame budget goes to units instead; (4) random
+maps (R11) are the same data written by a generator. Measured: the map builds in ~1.3 s (node), the page shows its
+title in ~13–15 s (desktop and phone-sized, the army bakes included).
+
+**The R1 block-out, as built** (picture: `tests/shots/r1/march-plan.png`, `tools/march-preview.mjs`): the Crossing at
+(150, 140) on Crossing Brook; the Black Keep's crag in the north-west at (−588, −598) — a 30 m plateau, a water gorge
+118–158 m out, one causeway (south-east) and one ford (south), a House Kit castle whose walls and keep block their
+cells and whose gate passage is open; the Burnt Fields round it behind the Greyback ridge with one pass (the Cinder
+Pass); Thornridge with Crow's Gap, Eastfell, Hawk Ridge, the Middle Spur and smaller ridges; the Silverrun across the
+south from Greymere (the lake) with three grid-aligned bridges and two fords; Westford and Eastmere as House Kit market
+squares (shops on three sides); six waystones; eight woods + 70 clumps + river willows (~2,200 trees, 18–30 m, ~70
+giants 36–46 m); 86 lairs ≥ 130 m apart (23 harder, none within 150 m of the start or in the Keep's land). Measures:
+blocked 13 % of cells (the reference 35 % — ours keeps room for towns; ridges + woods 22 %), water 4 %, the walk from
+the Crossing to the Keep's gate 1,377 m = 1.37 × the straight line, the towns 1,259 m apart, every lair, town and
+waystone reachable on foot.
+
 **Random maps — the same recipe.** A seeded generator places: the start in the middle; the fortress in a random
 corner or edge on high ground with one causeway; rebel lands beside it; two trader towns on opposite sides, each ≥ 0.75
 of the map's side apart; six waystones on the edges; lairs spread by a minimum spacing (130 m) and about a quarter harder ones
@@ -289,7 +327,7 @@ no lair within 150 m of the start; every road/river crossing a bridge, every roa
 - **What is sent:** the units near each player's view (interest areas), packed and only what changed (Wyrmroad's packer
   pattern), 10 updates a second; town numbers every economy tick; events (hits, deaths, builds) as they happen.
   Target ≤ 6 KB/s per player.
-- **Joining:** four-letter room codes, invite link + QR, public list (game standards §2). Rooms: 1–8 people.
+- **Joining:** four-letter room codes, invite link + QR, public list (game standards §2). Rooms take any number of people (owner D2): nothing in the sim or the protocol assumes a seat count; the stated limit is what the server and a phone measure (R4: 8 and 16 seats).
 - **Rejoin:** a seat token in the browser (`crownmarch.seat`); a dropped player keeps the seat for good in a saved
   world (not 90 s: a long session belongs to its players); the caretaker bot (D8) looks after the town meanwhile.
 - **Long sessions:** the world is saved to disk every 30 s, on every leave and on shutdown (Oathwild's store pattern:
@@ -322,10 +360,32 @@ Every key shows on its button; hints follow the device (lessons rules 18, 26, 71
 | Triangles | ≤ 700k | ≤ 3M |
 | Buildings | House Kit chunks (one draw per 48 m chunk), far towns as outlines | same, higher detail |
 | Trees | Tree Kit near + baked far | same |
-| Graphics memory | ≤ 500 MB; ≤ 10 troop looks per view | ≤ 2 GB |
+| Graphics memory | ≤ 500 MB; ≤ 12 baked troop kinds on screen (~15–20 MB each, measured R1) | ≤ 2 GB |
 | Server step | 20 Hz, ≤ 10 ms per step with 1,500 units (pathing by cached flow fields, Crowd Kit steering ~2 ms) | |
 | Network | ≤ 6 KB/s per player | |
 | Load | first view ≤ 12 s on a phone, every shader warmed before the map shows | |
+
+**Army tiers for the strategy camera (R1, with the lead 2026-12-17: no new character system — Fellhost's three tiers,
+retuned).** `js/client/units.js` TIERS, passed to Fellhost's `createArmyRenderer` as `qualityOverride`:
+1. **The tiers follow the zoom.** The hand-over distances are measured across the ground from the camera, so the zoom
+   decides: zoomed out every unit is a far picture card (2 triangles) — on phones from ~45 m out, so the play zoom (~70 m,
+   ~105 m upright) is cards and the hand-over band sits between zooms players rest at; on desktops baked soldiers reach
+   ~80 m across the ground; full Tabard bodies only zoomed right in, and **only for the chosen units** (Fellhost's
+   new `nearOnly` option) — a pool of **4 on phones** (each full body costs ~4 ms of a 4×-slowed phone's processor; 5
+   took the zoomed-in median to 21.8 ms), 16 / 24 on Medium / High. Heroes join the pool in R3.
+2. **A lighter baked tier**: Low bakes ~1,000 triangles a soldier (Fellhost phones 1,500), Medium 1,400, High 1,700, with
+   the same meshoptimizer step. The strategy camera never shows a baked soldier closer than ~20 m, where a unit is a few
+   dozen pixels tall. (One lighter bake per quality rather than two baked tiers side by side: the zoom already hands
+   zoomed-out views to the cards, so a second baked tier would only ever cover the 55–65 m band.)
+3. **Many kinds**: one bake per troop kind serves every seat — every seat wears one shared armour look and its own colour
+   rides on the livery mask, so more players never mean more bakes. Measured R1 (Low): 15.1 MB (Worker) and 20.5 MB
+   (Spearman) of graphics memory each (vertex-animation textures 2.2 MB, packed atlas 5–11 MB, far cards 7.6 MB) →
+   **a phone cap of 12 kinds on screen** (~240 MB, leaving the rest of the 500 MB for the land). Fellhost keeps bakes for
+   the whole visit (a second battle prepares in 0.75 s). Still to build (R3, when the age table brings dozens of
+   kinds): bake a kind only when it first appears (now every kind bakes at load — R1 has two), keep bakes in IndexedDB
+   between visits (or pre-bake to files if that measures cheaper), and drop the least-seen kind past the cap.
+4. **Measured** (R1 acceptance, `tools/frame-cost.mjs`: phone-sized page 390 × 844, Low, processor 4× slower, desktop
+   graphics card, 300 units marching, 20 chosen): numbers in `agent/crownmarch-checklist.md` "R1 results".
 
 ---
 
@@ -340,11 +400,11 @@ rules as `node --test`, strict `tests/walk.mjs` for new screens, phone + desktop
 | **R2 — Empire core** | Start wagon + unpack; workers build road, hut, farm, foundation, woodcutter, town hall, campfire, barracks, wall, gate, watch tower on the grid with the road rule; staged construction; chopping trees; the 5 s economy tick, houses growing every 7.5 s with tiers, comfort reach rings, house fires; the town panel; ages 1–4 | Economy rule tests reproduce the reference formulas (food, happiness, gold, growth, tiers) on fixed inputs; a hut beside no road is refused with the reason; a gate refuses to close with a soldier in it; houses grow from Hut to House by age 4 in a scripted run |
 | **R3 — First fights: the playable slice** | Barracks units for ages 1–6 (Fellhost tiers, Tabard looks), attack / attack-move / hold, counters, ranks, towers shooting; lairs spawning creeps near a hero; the Regent's Strength clock; **one hero** (Warrior): levels, attribute points into 8 skills, class book levels 1–3, lives, camp rest; a first **Black Keep** (castle, boss, 30 guards, respawn) and the first waves after grace; win and lose | Solo: one empire with walls, gates and roads plus one hero can be played from wagon to a wave held off and the boss reachable; a bot run of 30 min has no errors; hero 1 v 1 / 1 v 2 / 1 v 3 sims per §13; phone + desktop look; **owner plays the slice** |
 | **R4 — Co-op and rejoin** | Room server 8730–8733, lobby (codes, QR, public list), server-run sim, interest-area updates, seat tokens and rejoin, autosave every 30 s, session list, host tools; hiring a hero (pay slider); give food / trade points / share control; bot hero and bot empire for empty seats (simple) | Two browsers + a phone play together; one closes and rejoins to the same seat with the town grown; server restart resumes the world; save round-trip test of every field; ≤ 6 KB/s measured |
-| **R5 — Ages and research** | Ages 5–12 content (units, buildings, towers, walls / gates tiers 2–3) per D1; the science lab, research screen, all 16 lines, tech tiers unlocking elite units; power plants and power cuts; profiles | Research tests (progress and cost per 2 s, offer rule, abort); every age 1–12 unlock reachable in a scripted game; power cut pauses powered buildings |
+| **R5 — Ages and research** | Ages 5–12 content (units, buildings, towers, walls / gates tiers 2–3) per D1 — the reference's history; new Tabard sets and weapon props where the ages need them; the science lab, research screen, all 16 lines, tech tiers unlocking elite units; power plants and power cuts; profiles | Research tests (progress and cost per 2 s, offer rule, abort); every age 1–12 unlock reachable in a scripted game; power cut pauses powered buildings |
 | **R6 — Heroes in full** | All 7 classes with their books 1–10 (Spell Kit looks, areas not bullets), the 3 hero types, items and shops in trade points, one-per-slot rule, potions, material drops, forging (5 chains), the Builder camp (hideout, campfire, forge, library, traps, temple, tower 1–10), the General's mercenaries | Class sims 1v1/1v2/1v3; every recipe in `forging.json` reproduced; item cards show numbers; strict walk on hero, bag, forge, shop screens |
 | **R7 — Quests and events** | Town quest givers, wandering givers, quest monsters by hero level, camp defence, cargo wagon escort, XP rewards; the 56 s event roll: Black Obelisk, rats, plague, baby boom, rebel camps with workers, towers and war bands; desertion to the Rebels | Event odds measured over 10,000 rolls; each quest completes and pays the formula; desertion happens below 200 happiness |
-| **R8 — The Black Keep in full** | The whole garrison (127) and the rebels nearby, respawn, the two wave armies + big army, captains by strength level, difficulty vote with all 8 levels, the boss fight (summons, phases), win, taking over the Keep (D4) | A bot party can take the Keep on Easy; waves scale per the formula at each difficulty; the take-over hands walls and towers to the players |
-| **R9 — Late ages** | Ages 13–20 content per D1 (new looks: clockwork / steam / skyships… or the real history), towers to tier 6, walls / gates tiers 4–5, the two wonders | Every unit and building in the age table placeable / trainable; wonder damage areas match the table |
+| **R8 — The Black Keep in full** | The whole garrison (127) and the rebels nearby, respawn, the two wave armies + big army, captains by strength level, difficulty vote with all 8 levels, the boss fight (summons, phases), the shared win screen (D4: killing the boss is victory) | A bot party can take the Keep on Easy; waves scale per the formula at each difficulty; the boss's death shows every player the win |
+| **R9 — Late ages** | Ages 13–20 content per D1 — the future ages with NEW models: future soldiers and their guns (Tabard sets + weapon props), vehicles and aircraft (Vehicle Kit / Blender), any paid fal job named to the owner first; towers to tier 6, walls / gates tiers 4–5, the two wonders | Every unit and building in the age table placeable / trainable; wonder damage areas match the table |
 | **R10 — Long sessions** | Caretaker bot, pause when empty, session pace, a session timeline (ages reached, waves held), old-save loading, a full 8-player bot soak (2 h) | 2-hour bot soak with no errors and steady memory; a week-old save loads |
 | **R11 — Random maps** | The generator from the recipe, its checks, a seed picker in the lobby | 100 seeds pass every check; distances inside the ranges |
 | **R12 — Balance, bots and publish** | A pacing bot (time to each age, hero level per hour) tuned against the reference's rhythm, bot empires that build like a player, a phone frame pass, icons, sounds, games.radgh.com entry | Pacing report in `docs/feel-log.md`; prepublish check passes; live look desktop + phone |
@@ -353,9 +413,11 @@ The playable slice comes at R3 (solo). Co-op and rejoin (R4) come before the lon
 
 ## Risks
 
-- **Art for later ages** (D1): every age after the Middle Ages needs new looks (people, buildings, siege, flyers).
-  The magic-and-machines default keeps most of it within Tabard + House Kit + code-built machines; the real-history
-  option is the largest art job in the playground so far.
+- **Art for later ages** (D1, owner: new models for the futuristic ages): every age after the Middle Ages needs new
+  looks. The list to make, by round: R5 (ages 5–12: pike and shot, early guns and cannon, plate to buff coats) — Tabard
+  armour sets and weapon props; R9 (ages 13–20: rifles, machine guns, armoured cars, tanks, aircraft, rockets, future
+  troops and machines) — Tabard sets + weapon props for people, the Vehicle Kit / Blender for machines; fal.ai only for
+  characters, and only after the job is named to the owner. The largest art job in the playground so far.
 - **A strategy camera on a phone over a 3D world** is new; touch select, box select and the command card must fit a
   402 × 780 screen without covering the battle (lessons rules 11–16). Build it first (R1) and look at it on a phone.
 - **Hundreds of units pathing on the server** with walls and gates that open and shut: flow fields must be cached per
@@ -364,6 +426,5 @@ The playable slice comes at R3 (solo). Co-op and rejoin (R4) come before the lon
 - **Hero numbers grow fast** (level 800, damage in the tens of thousands): every number goes through `format.js`
   (12.5k, 1.2M) so nothing overflows a card.
 - **The XP curve and several stats are ours** (Gaps G1–G22), so balance needs the pacing bot early, not at the end.
-- **Realm Kit's view is built for 8 km generated realms**; a 1.6 km hand-made map may need a small "hand-made relief"
-  hook (decided in R1).
+- **Realm Kit's view is built for 8 km generated realms** — decided in R1: our own ground (see "The map", Ground).
 - **Server cost**: a long world with 1,500 units runs all the time while anyone is in; it pauses when empty.

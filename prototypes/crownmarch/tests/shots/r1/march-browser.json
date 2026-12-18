@@ -1,0 +1,11 @@
+{
+ "units": 200,
+ "chosenByBox": 200,
+ "secs": 126,
+ "stillMoving": 0,
+ "minDist": 0.999,
+ "radius": 0.42,
+ "onBlockedSamples": 0,
+ "samples": 64,
+ "errors": []
+}

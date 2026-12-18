@@ -106,6 +106,8 @@ test('every landmark and one-storey type: one record, colliders that match the d
     // the main box is the footprint (an open bay with a rail is one box; a mill adds its wheel and race)
     // (a bay with no rail — a barn, a garage — is walked / driven into: its walls, posts and what stands in it instead)
     if (F.openFront && !S.bayRails?.[F.bayRail]) assert.ok(boxes.some(b => b.kind === 'house wall') && boxes.some(b => b.kind === 'post'), `${kind}: the open bay's walls and posts are solid`);
+    // (a late-age landmark — js/late.js — is solid where it is drawn: its slab and what stands on it, tests/late.test.mjs)
+    else if (F.late) assert.ok(boxes.some(b => b.kind === 'slab' && b.w > house.w - 0.5 && b.d > house.d - 0.5), `${kind}: its slab is solid`);
     else assert.ok(boxes.some(b => b.w === house.w && b.d === house.d), `${kind}: its footprint is solid`);
     if (F.wheel) assert.ok(boxes.some(b => b.kind === 'mill wheel'), `${kind}: the wheel and race are solid`);
     if (F.openFront && F.openFront < house.cells[0]) assert.ok(house.door.cell >= F.openFront, `${kind}: door in the bay`);

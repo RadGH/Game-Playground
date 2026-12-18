@@ -1,6 +1,20 @@
 {
  "entries": [
   {
+   "id": "2026-12-18-late-ages",
+   "date": "2026-12-18",
+   "title": "Late ages: factories to the Rift Engine",
+   "items": [
+    "Thirteen new late-age buildings: a brick factory with a sawtooth roof and two smokestacks, an advanced lab with an observatory dome, two bomb works, a helipad, a robot works with a gantry crane, a light tower, atom, sun and star plants, a missile silo, the Rift Engine and a power plant yard.",
+    "Each one also goes up as a building site: stakes, foundation, frame and scaffold, walls, finished.",
+    "Fifteen weapon tops for grid towers: gatling, machine gun, whirlwind, cannon, rocket pods, laser, three emitter dishes, three lightning coils and three anti-air guns.",
+    "Two new wall tiers above the castle: a steel wall with a steel gate and an energy wall with glowing strips and a gate of light bars.",
+    "Light orbs, warning lamps and energy cores now glow in their own colour, brightest at night.",
+    "Red brick for Steam Age houses, a tall block of flats and a glass civic hall.",
+    "A new Late ages tab shows all of it."
+   ]
+  },
+  {
    "id": "2026-12-17-coast-camp",
    "date": "2026-12-17",
    "title": "A harbour, a marsh village and a siege camp",

@@ -21,6 +21,7 @@ Larkford's square, `describeCastle` for Thornwatch's wall (see "Oathwild on the 
 **Settlements (2026-12-01):** four ready-made places from a preset + a seed — **farming village** (general store, seed shop, garage / smithy, clinic, saloon and inn, town hall, market square with stalls, fuel station, feed store with a truck dock, nine homes with yards, driveways and mailboxes, roads for cars and a truck), **farmstead** (farmhouse, barn, silo, coop and hen run, tractor shed, two open fenced fields, well, woodpile, shipping crate, a gated drive), **market town** and **frontier outpost** — each with typed, named **activity anchors** (doors, work spots, stalls, benches, wells, pumps, docks, parking bays, field gates, patrols) and opening hours a game schedules its people on; checked: every anchor reachable from a road and outside buildings, vehicles fit — see "Settlement presets" and the **Settlements** tab. New pieces: silo, chicken coop, fuel pump, fuel canopy, mailbox, drive gate, shipping bin, loading dock, notice board; landmarks barn, garage, town hall. House Kit tests now run in `npm run test:unit` (~9 s).
 **Frontier towns that grow (H9, 2026-12-12, Farhaul):** a near-future **frontier culture** (prefab panels on a steel frame, metal roofs, pale cyan light strips, pictogram signs; `js/frontier.js`), service buildings (workshop, garage, fuel stop, survey office, haulers' depot, clinic, armory, truck yard, refinery, exchange), towers of 6-8 storeys, water tower, masts, canopies; **growth tiers** in every settlement preset (`opens`, `paved`, `planSettlement({ tier, sites })`) and **the Landing** (`frontier-town`, tiers 1-5); **staged construction** (stakes → foundation → frame + scaffold → walls → roof by a clip height in the one material, `setStage`); Realm Kit plans a placed town at a tier — see "Frontier towns that grow" and the **Frontier** tab.
 **Coast, camp & siege (2026-12-17, Wyrmroad R6b):** a harbour lighthouse, a moored ship, a marsh stilt house, tents (ridge / bell / pavilion) and a cook fire, a counterweight trebuchet, a mantlet, a stake barrier and a pile of shot — every one a reusable placed piece (`js/camp-pieces.js`), on Trades & farm → **Coast, camp & siege** (`?mode=trades&tgroup=camp`, `&tfocus=<n>` opens close on one piece) — see "Coast, camp and siege pieces".
+**Late ages (2026-12-18, Crownmarch R9):** thirteen late-age buildings from a brick factory to the Rift Engine (each a building site too), fifteen weapon tops for grid towers, steel and energy wall tiers above the castle, parts that glow in their own colour, brick and block-of-flats era looks — see "Crownmarch R9" and the **Late ages** tab.
 **Walls and roads on a grid (2026-12-17, Crownmarch R2):** walls, gates, watch towers and roads a player lays cell by cell — one run per straight chain of wall cells (diagonals too), posts at the corners, a one-cell gate with leaves the game swings, a tower fitted to its cell, roads paved cell by cell with no overlapping pieces (`build({ grid })`, `describeGridFort`, `gridGateLeaf`, `describeGridRoads`); a settlers' `wagon` camp piece — see "Walls and roads on a grid".
 **Next:** owner look at the **Frontier** tab (the Landing tier by tier, a building by stage — H10 puts it in Farhaul); owner look at the **Settlements** tab (farming village and farmstead first: are the lots, hours and anchors what the farming game needs?); owner look at the roof styles (One house → Roof shape, Village → Southern coast) and the Trades & farm tab; owner review of the City tab and the road / roof rules on Street, Village, Market and Walls & castles; owner review of the Walls & castles tab (styles, plan view) and of round 4 on the page (Street, Village and the new Market tab) and in Oathwild;
 Codex paintings from "Paintings wanted" below (net, rope, brick, dirt lane, clapboard); owner look at the **stone styles** (Stone chips on One house and Walls & castles).
@@ -832,6 +833,92 @@ pyramid roof, rose window, balcony), `hospital` (plaster, a clinic sign), `marke
 `bathhouse` (stone, lead roof), `lab` (stone with a corner turret and an alchemist's sign), `cloister` (stone, bell cote),
 `drillyard` (an open-fronted timber yard with benches), `powerhouse` (stone, metal roof). Any game: `{ kind: 'theatre', … }`.
 
+## Crownmarch R9: late buildings, tower tops, wall tiers 4–5 (2026-12-18)
+
+Crownmarch's ages 13–20 (Steam, Foundry, Rail, Spark, Lightning, Skyship, Star, Bright: an industrial age to a bright
+future) need buildings, tower weapons and walls past the castle. All of it is kit work any game can use: chunky, read
+from a strategy camera 30–100 m away, no letters or insignia, every piece code-built on the one atlas (one draw per chunk).
+
+**Late-age landmarks (`js/late.js`).** A `styles.json` landmark with `late: '<id>'` is drawn by `describeLate` (describe.js
+sends it there); colliders = what is drawn (`lateBoxes`, used by `houseBoxes`). Every one is a house spec like any
+landmark — `{ kind, at, facing, seed, id, site }` — on a lot of `cells` × 3 m (4 × 4 = 12 m: three 4 m Crownmarch cells;
+the landmark's own cells win over a spec's). `site: true` makes it a building site (stakes → slab → frame + scaffold →
+walls → finished, `setStage`; steel frames, gantries and lattice legs are flagged `site: 'frame'` and stand whole from
+stage 3; a stack or dome rises with the clip). Smoke points come back on `town.smoke`.
+
+| kind | cells | storeys (site) | What | Triangles |
+|---|---|---|---|---|
+| `factory` | 4 × 4 | 2 | brick hall (stone base, pilasters, steel-framed windows, clerestory), sawtooth roof with glazed north lights to the back, a roller door, a boiler house, two brick smokestacks (17.5 / 15 m, smoke) | 1,776 |
+| `advlab` | 4 × 4 | 2 | white two-storey lab, steel frame, strip windows, cyan strips, glass entrance under a canopy; observatory drum + dome with its slit and telescope, an antenna mast, dishes; a lightning coil in a fenced yard behind | 2,442 |
+| `sparkworks` | 4 × 4 | 2 | the walking-bomb works: a squat chamfered concrete bunker, a wide yard door in a hazard-striped frame, a striped apron line, roof vents, a stack, an amber beacon | 544 |
+| `bombworks` | 4 × 4 | 2 | a bigger bunker under a grass mound, a concrete face, a ribbed blast door in hazard stripes, two battered blast walls flanking the apron, vent towers, red warning lamps | 468 |
+| `helipad` | 4 × 4 | 1 | a raised concrete pad on legs, painted ring + dot + corner marks + edge lines (no letters), green edge lights, steps up, a glazed control hut, a windsock | 1,064 |
+| `robotworks` | 4 × 4 | 2 | a barrel-vaulted hangar, a wide door, a yellow gantry crane over the apron lifting a robot's torso onto its legs, parts crates | 720 |
+| `lighttower` | 1 × 1 | 3 | the Lantern's late upgrade (fits a 4 m cell: 2.6 m plinth): a tapering 12.5 m lattice pylon with a light strip, a glowing orb in a ring cage, a cap and a lightning rod | 1,426 |
+| `atomplant` | 4 × 4 | 2 | a waisted cooling tower (14 m, steam), a domed containment with a glowing band, a turbine hall, pipes | 1,310 |
+| `sunplant` | 4 × 4 | 1 | four rows of tilted solar panels on posts over gravel, an inverter shed, battery cabinets | 684 |
+| `starfurnace` | 4 × 4 | 2 | a fusion dome on a drum, a gold glowing waist band and crown, three tilted rings with glowing linings on six pylons | 2,224 |
+| `startower` | 4 × 4 | 2 | the missile silo wonder: a raised chamfered pad, the shaft open (two leaves swung up), a striped ring, a rocket rising out of it, a 19 m red service gantry with arms and red lights, amber corner lights | 1,804 |
+| `riftengine` | 4 × 4 | 2 | the Rift Engine (on the silo's pad, hatch shut): a great upright ring with clamps on two buttress pylons, a dark glowing violet core, an inner glowing ring, floating shards | 1,588 |
+| `plantyard` | 4 × 4 | 1 | a power plant yard: a fenced pad (gap for the way in), two transformers, a lattice pylon, cable drums, a switch cabinet | 1,488 |
+
+**Glow (build.js flag 128, shader `housekit-atlas-v6`).** A part with look `glow` lights in its OWN tint (orbs, lamps,
+cores; `0.7 + 1.3 × night`), where `strip` (64) adds the one frontier cyan. New generated shapes: `sphere` (`rad`, `n`,
+`rings`, `half` = a dome) and `torus` (`R`, `rad`, `n`, `seg`; flat in x-z) — build.js, envelope.js and `partTris` know them.
+
+**Weapon tops on grid towers (`js/tower-tops.js`).** A grid tower entry may carry a top: `towers: [[i, j, style, top, yaw]]`
+(`yaw` turns it, default 0 = aiming +z). Works on every body: a modern deck, a timber tower's platform (roof left off), a
+stone tower's battlements (roof left off). Tops are drawn at `grid.topScale` (default 1.5). The tower record gets `top` and
+`head: { at, yaw, scale, muzzle, h }`. With `grid.heads: 'apart'` the turning part is left out of the chunk: the game draws
+`towerTop(top).head` itself (a mesh at `head.at`, `scale`, `rotation.y = yaw`, turned toward a target with
+`atan2(dx, dz)`), as it does gate leaves. A 'tower top' collider covers it.
+
+| top | What (unscaled tris) |
+|---|---|
+| `gatling` | squat housing on a ring, six barrels round a spindle, an ammo drum (336) |
+| `machinegun` | pintle post, twin barrels, a slanted shield with a sight slot, an ammo box (164) |
+| `whirlwind` | a dome on a drum with a glowing ring, a block of six short barrels, fins (430) |
+| `cannon` | an armoured casemate, its front sloped back, one thick barrel through a mantlet, a muzzle brake (140) |
+| `rocket` | two olive pods tipped up, six tube mouths each, red noses (588) |
+| `laser` | a long tapering tube with cooling fins, a big glowing cyan lens, a power box (372) |
+| `implosion` / `concussion` / `concussion2` | emitter dishes growing: 0.8 / 1.05 / 1.3 m dish, violet / amber / gold glowing ball, 0 / 2 / 3 prongs, the last with a glowing halo (288 / 328 / 432) |
+| `coil1` / `coil2` / `coil3` | lightning coils growing: 2 / 2.8 / 3.6 m windings, a torus and a glowing ball; coil2 a second torus, coil3 two and four struts (536 / 756 / 1,056) |
+| `flak1` / `flak2` / `flak3` | anti-air: twin / four barrels pitched steeply up between side plates; flak3 adds a radar dish (204 / 300 / 344) |
+
+A tower with its top stays under 1,500 triangles on every body (`tests/late.test.mjs`; energy body 204 + coil3 1,056).
+
+**Wall tiers 4–5 (`data/castle.json` `steel`, `energy`; kind `modern`, `gridOnly`).** In `describeGridFort` /
+`describeGridFortMixed` / `build({ grid })` and `gridGateLeaf` exactly like palisade / town / castle: `walls: [[i, j,
+'steel']]`, `gates: [{ i, j, axis, style: 'energy' }]`, `towers: [[i, j, 'energy', 'laser']]`. Ranked above the castle where
+tiers meet (palisade < town < castle < steel < energy: the stronger tier's pier stands on the shared edge).
+- `steel` (tier 4): concrete stepping with the slope on a sloped glacis base, grey steel plates between ribs on both faces,
+  a steel cap; square concrete tower on a battered foot, steel deck with a rail; gate piers with yellow guards; leaves of
+  steel plate with ribs and a striped kick band. 146 triangles a 4 m cell.
+- `energy` (tier 5): dark blue alloy on a sloped base, dark plates, two glowing cyan strips along each face and one along
+  the cap; a six-sided alloy tower with glowing corner strips; gate leaves = an alloy frame round six glowing bars (a gate
+  of light). 206 triangles a cell.
+- Grid only: `describeCastle` (town walls round a town) refuses them; `castleStyles()` leaves them out (`castleStyles(C,
+  { grid: true })` lists them).
+
+**Era looks for the late bands** (house-spec fields; `ERA_LOOKS` in `js/late.js`):
+
+| Band / tier | Fields |
+|---|---|
+| Steam Age plain building (13–16) | `{ style: 'stone', stone: 'brick', roofKind: 'metal', chimney: true }` (+ the building's own `cells` / `storeys`) |
+| Steam Age town hall | `{ kind: 'townhall', style: 'stone', stone: 'brick', roofKind: 'metal', storeys: 3 }` |
+| Villa (age 13) | `{ cells: [2, 2], storeys: 4, style: 'stone', stone: 'brick', roofKind: 'leadslate', roofShape: 'mansard', chimney: true }` |
+| Lightning Age plain building (17–20) | `{ style: 'prefab', roofShape: 'flat' }` (the frontier look: panels, steel frame, light strips) |
+| Lightning Age town hall | `{ frontier: 'civic-hall' }` (5 × 4 cells, 3 storeys, glazed hall under a portico, mast, beacon, solar) |
+| Mansion (age 18) | `{ cells: [2, 2], storeys: 5, frontier: 'flats' }` (a tall block of flats: balconies, roof solar, beacon) |
+
+New data: stone `brick` (the ashlar coursing in brick red, pale stone dressings), frontier buildings `flats` and
+`civic-hall`, look `glow`. Landmarks keep their own walls (the era's `stone` / `style` go on plain buildings only).
+
+**Page:** **Late ages** tab (`js/page-late.js`, `?mode=late`): `lview=lineup` (every building + the era looks), `building`
+(`&lb=<kind>&lstage=0..5&lboxes=1`), `towers` (`&lbody=steel|energy|castle|town|palisade`), `walls` (tiers 1–5 side by side
+with their gates and towers, and one wall through all five tiers). **Tests:** `tests/late.test.mjs` (8). **Pictures:**
+`node housekit/tests/late-shots.mjs [--only buildings,stages,night,tops,walls,era]` → `prototypes/crownmarch/tests/shots/r9/hk-*.png`.
+
 ## Round 4 (2026-11-30): front yards, signs that reach out, market squares
 
 Owner, 2026-11-30: *"Our house kit and town planner makes cramped alleyways with no front yards, houses right up next to
@@ -1362,6 +1449,7 @@ it). `?mode=bridges&bspan=30&btier=highway&bfocus=wide-road`. Pictures: `shots/b
 
 ## History
 
+- **2026-12-18** — Crownmarch R9: late-age landmarks (`js/late.js`: factory, advlab, sparkworks, bombworks, helipad, robotworks, lighttower, atomplant, sunplant, starfurnace, startower, riftengine, plantyard — each a building site too), fifteen weapon tops on grid towers (`js/tower-tops.js`, `[i, j, style, top, yaw]`, heads apart), wall tiers 4-5 (`steel`, `energy`, grid only), the `glow` look (flag 128, shader v6), `sphere` / `torus` shapes, stone `brick`, frontier `flats` + `civic-hall`, the Late ages tab, `tests/late.test.mjs`.
 - **2026-12-17** — Crownmarch R2: walls, gates, watch towers and roads laid on a grid (`describeGridFort`, `gridGateLeaf`, `describeGridRoads`, `build({ grid })`, section "Walls and roads on a grid", `tests/grid-fort.test.mjs`); a settlers' `wagon` camp piece.
 - **2026-12-17** — Wyrmroad R6b: **coast, camp and siege pieces** (`js/camp-pieces.js`: lighthouse, ship-moored, stilt-house, tent ridge / bell / pavilion, cookfire, trebuchet cocked / loosed, mantlet, stake-barrier, shot-pile; colliders = drawn), the review page's **Coast, camp & siege** group and the `&tfocus=<n>` close-up link on every Trades group.
 - **2026-12-15** — Tools overhaul T5: **Day / Dusk / Night** in the header (☰ on a phone; `js/light.js`: sky, fill, sun and the kit's own night windows through `setNight`; `?light=`, kept per device); the ground no longer ends at each tab's patch: an apron from the patch's exact edge out under the haze (only outside the patch, so never through a brook, moat or hill). `tests/light.test.mjs`.

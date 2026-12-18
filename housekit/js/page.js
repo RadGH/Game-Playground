@@ -14,6 +14,8 @@ import { stoneIds } from './stones.js';
 import { tradesTab } from './page-trades.js';
 import { settleTab } from './page-settle.js';
 import { frontierTab } from './page-frontier.js';
+import { lateTab } from './page-late.js';
+import { gridGateLeaf } from './castle.js';
 import { bridgesTab } from './page-bridges.js';
 import { adoptStage } from '../../shared/tool-stage.js';
 import { setNight } from './build.js';
@@ -29,7 +31,7 @@ const DECO_NAMES = {
   nets: 'Fishing net', oars: 'Oars',
 };
 const PROP_NAMES = { lobsterpots: 'Lobster pots', netrack: 'Net rack', fishrack: 'Fish rack', signpost: 'Signpost', 'stall-green': 'Green stall', rope: 'Rope coil', marketstall: 'Market stall', marketcross: 'Market cross', yardgate: 'Garden gate' };
-const MODES = ['one', 'gallery', 'street', 'village', 'market', 'city', 'bridge', 'bridges', 'walls', 'trades', 'settle', 'frontier', 'pieces'];
+const MODES = ['one', 'gallery', 'street', 'village', 'market', 'city', 'bridge', 'bridges', 'walls', 'trades', 'settle', 'frontier', 'late', 'pieces'];
 const KIND_NAMES = { house: 'House', cottage: 'Cottage', longhouse: 'Long house', workshop: 'Workshop', inn: 'Inn', tower: 'Watch tower', smithy: 'Smithy', chapel: 'Chapel', mill: 'Water mill', stable: 'Stable', shed: 'Farm shed', haystore: 'Hay store',
   butcher: 'Butcher', tannery: 'Tannery', carpenter: "Carpenter's shop", cooper: 'Cooperage', pottery: 'Pottery', weaver: "Weaver's house", bakery: 'Bakery', brewery: 'Brewery', byre: 'Cattle byre' };
 /** The Building chips: a plain house, the one-storey types (styles.json types — size, style and colours stay yours), the landmarks. */
@@ -55,6 +57,10 @@ const settle = settleTab({ state, $, el, fmt, hk: () => hk, get content() { retu
 // the Frontier tab (js/page-frontier.js, H9 2026-12-12): the frontier town by tier, one building by stage, every building
 const frontier = frontierTab({ state, $, el, fmt, hk: () => hk, get content() { return content; }, camera: () => camera, controls: () => controls, styles: () => kit.S, groundMesh, frame, showDesc, statRows, addBuilt, syncPanel, rebuild, url: () => writeUrl(),
   label: (text, [x, y, z], cls) => label(text, new THREE.Vector3(x, y, z), cls), v3: (x, y, z) => new THREE.Vector3(x, y, z) });
+// the Late ages tab (js/page-late.js, Crownmarch R9 2026-12-18): late-age landmarks, tower tops, wall tiers 1-5
+const late = lateTab({ state, $, el, fmt, hk: () => hk, get content() { return content; }, camera: () => camera, controls: () => controls, styles: () => kit.S, groundMesh, frame, showDesc, statRows, addBuilt, syncPanel, rebuild, url: () => writeUrl(),
+  label: (text, [x, y, z], cls) => label(text, new THREE.Vector3(x, y, z), cls), v3: (x, y, z) => new THREE.Vector3(x, y, z),
+  leafMesh: (style, w, h) => { const sink = kit.sink(); kit.addParts(sink, gridGateLeaf(style, w, h)); const m = new THREE.Mesh(sink.geometry(), kit.material); m.castShadow = m.receiveShadow = true; return m; } });
 // the Walls & castles tab (js/page-walls.js): it gets this page's stage helpers
 const city = cityTab({ state, $, el, fmt, hk: () => hk, get content() { return content; }, camera: () => camera, controls: () => controls, scene: () => scene, groundMesh, frame, phoneBack, showDesc, statRows, addBuilt, rebuild });
 // the Bridges gallery tab (js/page-bridges.js, 2026-12-08): every bridge kind side by side at one span
@@ -477,7 +483,7 @@ function syncPanel() {
   chips($('kind'), Object.entries(KIND_NAMES), () => (state.game ? '' : state.kind), v => { state.kind = v; state.game = ''; state.force = {}; });
   chips($('style'), Object.entries(S.styles).map(([k, s]) => [k, s.label]), () => state.style, v => { state.style = v; state.roofKind = S.styles[v].roofs[0]; state.force = {}; });
   chips($('rshape'), [['', 'Culture / classic'], ...Object.entries(S.roofShapes || {}).filter(([k]) => !k.startsWith('_') && k !== 'classic').map(([k, r]) => [k, r.label])], () => state.roofShape, v => { state.roofShape = v; });
-  trades.sync(); settle.sync(); frontier.sync();
+  trades.sync(); settle.sync(); frontier.sync(); late.sync();
   chips($('roof'), Object.entries(S.roofs).filter(([k]) => !k.startsWith('_')).map(([k, r]) => [k, r.label]), () => state.roofKind, v => { state.roofKind = v; });
   $('plaster').replaceChildren(...S.styles[state.style].plasters.map((c, i) => {
     const b = el('button', { type: 'button', class: 'hk-swatch', role: 'radio', 'aria-checked': String(state.plaster === i), 'aria-label': `Wall colour ${i + 1}`, style: { background: c } });
@@ -518,12 +524,13 @@ function syncPanel() {
   $('brails').setAttribute('aria-pressed', String(state.brails));
   const T = { gallery: ['Gallery', 'Every style with three seeds each, and the landmark buildings. Step the seeds to see more.'],
     street: ['Street', 'A street on a hill laid out by the kit: homes behind front yards (a fence or hedge on the lane, an open gate, a path to the door, garden beds), terraces in the middle with alleys a cart wide, detached houses at the ends, back yards behind. The culture is the one picked on the Village tab.'],
+    late: ['Late ages', 'Crownmarch R9: the late-age buildings (each also as a building site), the fifteen weapon tops on grid towers, and the wall tiers from timber palisade to energy wall.'],
     pieces: ['Pieces', 'Every wall piece of every style and every decoration the kit can add, one by one and labelled.'] }[state.mode];
   if (T) { $('mode-title').textContent = T[0]; $('mode-text').textContent = T[1]; }
 }
 
 function wire() {
-  walls.wire(); trades.wire(); settle.wire(); frontier.wire(); city.wire(); bridges.wire();
+  walls.wire(); trades.wire(); settle.wire(); frontier.wire(); late.wire(); city.wire(); bridges.wire();
   for (const b of $('modes').children) b.addEventListener('click', () => { state.mode = b.dataset.mode; syncPanel(); rebuild(); });
   $('slope').addEventListener('input', () => { state.slope = +$('slope').value; $('slope-v').textContent = fmt(state.slope * 100) + '%'; rebuild(true); });
   $('seed').addEventListener('change', () => { state.seed = Math.max(0, Math.min(999999, Math.round(+$('seed').value || 0))); state.force = {}; rebuild(true); });
@@ -567,6 +574,7 @@ function rebuild(keepCam = false) {
     else if (state.mode === 'trades') trades.build();
     else if (state.mode === 'settle') settle.build().catch(e => console.error(e));
     else if (state.mode === 'frontier') { cityFog ||= [scene.fog.near, scene.fog.far]; scene.fog.near = 260; scene.fog.far = 700; frontier.build(keepCam).catch(e => console.error(e)); }
+    else if (state.mode === 'late') { cityFog ||= [scene.fog.near, scene.fog.far]; scene.fog.near = 260; scene.fog.far = 700; late.build(keepCam); }
     else buildPieces();
     writeUrl();
     applyLight();
@@ -578,7 +586,7 @@ for (const b of document.querySelectorAll('#light [data-v]')) b.addEventListener
 });
 function writeUrl() {
   {
-    const u = new URL(location.href); bridges.url(u); walls.url(u); city.url(u); trades.url(u); settle.url(u); frontier.url(u); if (state.mode === 'one' && state.roofShape) u.searchParams.set('roofshape', state.roofShape); else u.searchParams.delete('roofshape'); u.searchParams.set('mode', state.mode); if (state.game) u.searchParams.set('house', state.game); else u.searchParams.delete('house');
+    const u = new URL(location.href); bridges.url(u); walls.url(u); city.url(u); trades.url(u); settle.url(u); frontier.url(u); late.url(u); if (state.mode === 'one' && state.roofShape) u.searchParams.set('roofshape', state.roofShape); else u.searchParams.delete('roofshape'); u.searchParams.set('mode', state.mode); if (state.game) u.searchParams.set('house', state.game); else u.searchParams.delete('house');
     if (state.mode === 'one' && state.hstone) u.searchParams.set('stone', state.hstone); else u.searchParams.delete('stone');
     if (state.mode === 'village' || state.mode === 'market' || state.mode === 'city') { u.searchParams.set('culture', state.culture); u.searchParams.set('seed', state.vseed); } else { u.searchParams.delete('culture'); u.searchParams.delete('seed'); }
     if (state.light !== 'day') u.searchParams.set('light', state.light); else u.searchParams.delete('light');
@@ -609,7 +617,7 @@ function loop() {
 }
 
 // ---------------------------------------------------------------- start
-window.__hk = { ready: false, state, stats, settle, frontier, renderer, scene, set: (o) => { Object.assign(state, o); syncPanel(); rebuild(); }, camera, controls };   // camera + controls: scripted close-ups (z-fighting checks)
+window.__hk = { ready: false, state, stats, settle, frontier, late, renderer, scene, set: (o) => { Object.assign(state, o); syncPanel(); rebuild(); }, camera, controls };   // camera + controls: scripted close-ups (z-fighting checks)
 (async () => {
   stopPageZoom();
   resize();

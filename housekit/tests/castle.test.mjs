@@ -6,7 +6,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { describeCastle, describeWalls, CASTLE, insidePoly, boxesOverlap, boxCorners } from '../js/castle.js';
+import { describeCastle, describeWalls, CASTLE, insidePoly, boxesOverlap, boxCorners, describeGridFortMixed, gridGateLeaf } from '../js/castle.js';
 import { describeLayout, insideBox } from '../js/layout.js';
 
 const S = JSON.parse(readFileSync(new URL('../data/styles.json', import.meta.url), 'utf8'));
@@ -195,6 +195,9 @@ test('same seed, same castle; another seed, another one; ruins have breaches', (
 // (`HOUSEKIT_FULL=1 node --test housekit/tests/`), so the root `npm run test:unit` stays fast. Run it after adding knobs.
 test('every number in data/castle.json changes something', { skip: process.env.HOUSEKIT_FULL !== '1' && 'slow knob sweep: HOUSEKIT_FULL=1 runs it' }, () => {
   const sig = (C, style) => {
+    // (R9: a grid-only style — steel, energy — is read by the grid walls: a run on a slope, a corner, a gate, towers with and
+    // without a top, a joint with the castle tier, its gate leaf; 5 m cells so a tower's size is not clamped by the cell)
+    if (C.styles[style].gridOnly) return [1, 2, 3].map(seed => JSON.stringify([describeGridFortMixed({ seed, cell: 5, style, walls: [[0, 0], [1, 0], [2, 0], [2, 1], [4, 0], [5, 0], [6, 0, 'castle'], [7, 0, 'energy'], [8, 0, 'steel']], gates: [{ i: 3, j: 0, axis: 'z' }], towers: [[0, 2], [2, 3, style, 'gatling']] }, C, S, { groundAt: ground }), gridGateLeaf(style, 1.6, 4.4, C)]));
     const out = [];
     for (const seed of [1, 2, 3, 4, 5, 6]) {
       // the keep is placed by itself (place.*), the town wall goes round the houses and a keep (all of a style's blocks)

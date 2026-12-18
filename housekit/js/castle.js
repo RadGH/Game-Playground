@@ -35,6 +35,7 @@ const NODE_STYLES = IS_NODE ? JSON.parse((await import('node:fs')).readFileSync(
 import { houseRecord, houseBoxes, houseBox } from './layout.js';
 import { describeHouse, describeProp, rng, pickWeighted } from './describe.js';
 import { stoneDef, restoneParts } from './stones.js';
+import { towerTop, placeTop } from './tower-tops.js';            // R9 (2026-12-18): weapon tops on grid towers
 /** castle parts painted in a stone's trim (data/styles.json stones) instead of its wall stone */
 const TRIM_TAGS = ['keep pilaster', 'keep course', 'keep lintel'];
 
@@ -486,12 +487,12 @@ function towerSlits(P, v, r, sides, hs, dir) {
 }
 
 /** a stone tower (round with a batter and a corbel ring, or square), open battlements or a roof; ruins lose their top */
-function stoneTower(ctx, st, v, lo, hi, top, ring, extraUp = 0) {
+function stoneTower(ctx, st, v, lo, hi, top, ring, extraUp = 0, noRoof = false) {
   const { P, R } = ctx, T = st.tower, W = st.wall, M = W.merlon, ruin = st.ruin;
   const bot = lo - W.down;
   let t = top + extraUp, broken = false;
   if (ruin && R() < ruin.towerBroken) { broken = true; t = Math.max(hi + W.h * 0.5, t - (T.up + W.h * 0.4) * (0.4 + R() * 0.6)); }
-  const roofed = !broken && R() < T.roof, bo = T.band.out, half = v.half;
+  const roofed = !broken && R() < T.roof && !noRoof, bo = T.band.out, half = v.half;
   if (v.round) {
     const r = half;
     P.cyl(r, r * (1 + T.batter), bot, hi + T.batterH, T.sides, v.x, v.z, T.look, T.tint, 'tower batter');
@@ -546,9 +547,9 @@ function rimMerlons(P, at, yaw, half, d, y, M, look, tint, ruin, R, skipCorner =
 }
 
 /** a timber tower: plank-walled base, corner posts, an overhanging platform with a plank rail, a roof on the posts */
-function timberTower(ctx, st, v, lo, hi, top, ring) {
+function timberTower(ctx, st, v, lo, hi, top, ring, noRoof = false) {
   const { P, R } = ctx, T = st.tower, W = st.wall, s = T.size, y = v.yaw, bot = lo - W.down;
-  const floor = top - T.rail, ov = 0.45, roofed = R() < T.roof;
+  const floor = top - T.rail, ov = 0.45, roofed = R() < T.roof && !noRoof;
   P.col(s, bot, floor - 0.25, s, v.x, v.z, y, T.look, T.tint, 'tower');
   P.col(s + 2 * ov, floor - 0.25, floor, s + 2 * ov, v.x, v.z, y, T.look, T.frameTint, 'tower deck', { top: [T.look, T.tint] });
   // the platform rail: four plank walls, front / back full width, the sides between them
@@ -828,7 +829,86 @@ function track(P, pts, width, g, tint = '#a89880', top = ['cobbles', '#b09c80'])
 /**
  * See the top of this file. `C` = data/castle.json, `S` = data/styles.json (for the bailey's houses; node reads it).
  */
+// ---------------------------------------------------------------- R9 (2026-12-18): modern walls — steel (tier 4), energy (tier 5)
+/**
+ * A modern run (castle.json kind 'modern'; grid walls only): a body that steps with the slope like a stone run, a sloped
+ * glacis base on both faces, steel plates between ribs on both faces (plate), a steel cap, and on an energy wall glowing
+ * light strips along both faces (strip.at = heights over the ground). One collider per stepped piece.
+ */
+function plateRun(ctx, st, A, B, sk0, sk1) {
+  const { P, g } = ctx, W = st.wall;
+  const L = dist(A, B), ux = (B[0] - A[0]) / L, uz = (B[1] - A[1]) / L, yaw = yawOf(ux, uz), nx = uz, nz = -ux;
+  const at = (u, v) => [A[0] + ux * u + nx * v, A[1] + uz * u + nz * v];
+  const Bo = W.thick / 2 + W.base.out, nP = Math.max(1, Math.ceil(L / W.stepLen)), pieces = [];
+  for (let i = 0; i < nP; i++) {
+    const u0 = L * i / nP, u1 = L * (i + 1) / nP, [lo, hi] = groundSpan(g, A, ux, uz, u0, u1, -Bo, Bo);
+    pieces.push({ u0, u1, lo, hi, top: qUp(hi + W.h, W.stepQ), bot: lo - W.down });
+  }
+  // the body: one piece for the whole run (no joints to flicker)
+  P.prism([...pieces.flatMap(p => [[p.u0, p.top], [p.u1, p.top]]), ...pieces.flatMap(p => [[p.u0, p.bot], [p.u1, p.bot]]).reverse()], W.thick, at(0, 0), yaw, W.look, W.tint, 'wall body', { top: W.walk });
+  const Pl = W.plate, Rb = W.rib, Cp = W.cap, Sx = W.strip;
+  for (const p of pieces) {
+    const len = p.u1 - p.u0, mid = (p.u0 + p.u1) / 2, T = W.thick / 2, bh = p.hi + W.base.h;
+    // the glacis: a sloped base across the wall (a profile pushed along this piece)
+    const [gx, gz] = at(mid, 0);
+    P.prism([[-Bo, p.bot], [Bo, p.bot], [Bo, p.hi + 0.25], [T, bh], [-T, bh], [-Bo, p.hi + 0.25]], len, [gx, gz], yawOf(nx, nz), W.base.look, W.base.tint, 'wall glacis', { top: [W.base.look, W.base.tint] });
+    // plates between ribs on both faces, the cap
+    const n = Math.max(1, Math.round(len / Pl.w)), pw = len / n, y0 = bh + 0.25, y1 = Math.min(p.top - Cp.h - 0.2, y0 + Pl.h);
+    for (const sd of [-1, 1]) {
+      for (let i = 0; i < n; i++) {
+        const [x, z] = at(p.u0 + pw * (i + 0.5), sd * (T + Pl.t / 2));
+        P.box(pw - Pl.inset, y1 - y0, Pl.t, x, (y0 + y1) / 2, z, yaw, Pl.look, Pl.tint, 'wall plate');
+      }
+      for (let i = 0; i <= n; i++) {
+        if (i === 0 && p.u0 > 0.01) continue;                                  // (one rib on a seam: the piece before drew it)
+        const [x, z] = at(Math.min(p.u1 - Rb.w / 2, Math.max(p.u0 + Rb.w / 2, p.u0 + pw * i)), sd * (T + Rb.t / 2));
+        P.col(Rb.w, y0 - 0.2, y1 + 0.2, Rb.t, x, z, yaw, Rb.look, Rb.tint, 'wall rib');
+      }
+      if (Sx) for (const h of Sx.at) { const [x, z] = at(mid, sd * (T + Pl.t + 0.03)); P.box(len - 0.12, Sx.h, 0.06, x, p.hi + h, z, yaw, 'glow', Sx.tint, 'light strip'); }
+    }
+    P.col(len, p.top - Cp.h, p.top, W.thick + 2 * Cp.out, gx, gz, yaw, Cp.look, Cp.tint, 'wall cap', { top: W.walk });
+    if (Sx?.top) P.col(len - 0.1, p.top, p.top + 0.08, 0.16, gx, gz, yaw, 'glow', Sx.tint, 'light strip');
+    P.collide('wall', [gx, gz], len, 2 * Bo, yaw, p.bot, p.top);
+  }
+  const walk = [], line = [];
+  for (const p of pieces) { const u0 = Math.max(p.u0, sk0), u1 = Math.min(p.u1, L - sk1); if (u1 <= u0) continue; for (const u of [u0, u1]) { const [x, z] = at(u, 0); line.push([r3(x), r3(p.top), r3(z)]); } }
+  if (line.length > 1) walk.push(line);
+  return { pieces, walk, top0: pieces[0].top, top1: pieces[nP - 1].top, walkY: u => (pieces.find(q => u >= q.u0 - 1e-6 && u <= q.u1 + 1e-6) || pieces[0]).top, ux, uz, yaw, at };
+}
+
+/** A modern grid tower: a square concrete shaft on a battered foot (steel) or a six-sided alloy shaft with glowing
+ *  corner strips (energy), a steel band, a platform deck a weapon top stands on. → the tower record (y1 = the deck's top). */
+function modernTower(ctx, st, v, lo, hi, top) {
+  const { P } = ctx, T = st.tower, W = st.wall, bot = lo - W.down, half = v.half, deck = top + T.deck;
+  if (T.shape === 'hex') {
+    P.cyl(half * 0.92, half, bot, hi + T.batterH, 6, v.x, v.z, W.base.look, W.base.tint, 'tower batter');
+    P.cyl(half * 0.86, half * 0.92, hi + T.batterH, top - T.band.h, 6, v.x, v.z, T.look, T.tint, 'tower');
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, rr = half * 0.89 + 0.03; P.col(0.1, hi + T.batterH + 0.4, top - T.band.h - 0.3, 0.1, v.x + Math.sin(a) * rr, v.z + Math.cos(a) * rr, a, 'glow', W.strip?.tint || '#6fe6ff', 'light strip'); }
+  } else {
+    P.cyl(half * Math.SQRT2 * 0.92, half * Math.SQRT2 * 1.0, bot, hi + T.batterH, 4, v.x, v.z, W.base.look, W.base.tint, 'tower batter', { r: [0, PI / 4, 0] });
+    P.col(half * 1.3, hi + T.batterH, top - T.band.h, half * 1.3, v.x, v.z, 0, T.look, T.tint, 'tower');
+    for (const [lx, lz] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) P.quad(0.28, 1.4, v.x + lx * (half * 0.65 + 0.02), lerp(hi + T.batterH, top, 0.6), v.z + lz * (half * 0.65 + 0.02), Math.atan2(lx, lz), 'iron', '#1d1915', 'slit');
+  }
+  P.col(2 * half, top - T.band.h, top, 2 * half, v.x, v.z, 0, T.band.look, T.band.tint, 'tower band');
+  const dw = 2 * half + 0.4;
+  P.col(dw, top, deck, dw, v.x, v.z, 0, T.band.look, T.band.tint, 'tower deck', { top: W.walk });
+  for (const [lx, lz, w, d] of [[0, -1, dw, 0.12], [0, 1, dw, 0.12], [-1, 0, 0.12, dw - 0.24], [1, 0, 0.12, dw - 0.24]]) P.col(w, deck, deck + 0.45, d, v.x + lx * (dw / 2 - 0.06), v.z + lz * (dw / 2 - 0.06), 0, T.band.look, T.band.tint, 'tower rail');
+  if (W.strip) P.col(dw + 0.04, top + 0.06, top + 0.14, dw + 0.04, v.x, v.z, 0, 'glow', W.strip.tint, 'light strip');
+  P.collide('tower', [v.x, v.z], dw, dw, 0, bot, deck + 0.45);
+  return { at: [r3(v.x), r3(v.z)], r: r3(half), round: false, y0: r3(bot), y1: r3(deck), ring: 'grid', roofed: false, broken: false };
+}
+
+/** a modern pier (a corner post, a tier joint): a concrete or alloy block, a steel cap, a glowing ring on an energy wall */
+function modernPier(P, W, x, z, lo, hi, s, tag) {
+  const top = qUp(hi + W.h + 0.4, W.stepQ);
+  P.col(s, lo - W.down, top, s, x, z, 0, W.look, W.tint, tag, { top: W.walk });
+  P.col(s + 0.3, top, top + W.cap.h + 0.1, s + 0.3, x, z, 0, W.cap.look, W.cap.tint, tag + ' cap', { top: [W.cap.look, W.cap.tint] });
+  if (W.strip) P.col(s + 0.34, top - 0.5, top - 0.38, s + 0.34, x, z, 0, 'glow', W.strip.tint, 'light strip');
+  P.collide('post', [x, z], s + 0.3, s + 0.3, 0, lo - W.down, top + W.cap.h + 0.1);
+}
+
 export function describeCastle(spec = {}, C = CASTLE, S = NODE_STYLES, { groundAt = null, quality = 'medium' } = {}) {
+  if (C.styles[spec.style || 'town']?.gridOnly) throw new Error(`housekit castle: "${spec.style}" walls are laid on a grid only (describeGridFort)`);
   const seed = (spec.seed ?? 1) >>> 0, R = rng((seed * 2654435761) >>> 0 || 1);
   const g = groundAt || (() => spec.ground ?? 0);
   const st = castleStyle(spec.style || 'town', C);
@@ -1055,7 +1135,7 @@ export function describeWalls(desc, L, S, { groundAt = null, quality = 'medium',
 }
 
 /** names for a review page / a game's menu */
-export const castleStyles = (C = CASTLE) => Object.entries(C.styles).filter(([k]) => !k.startsWith('_')).map(([id, s]) => ({ id, label: s.label }));
+export const castleStyles = (C = CASTLE, { grid = false } = {}) => Object.entries(C.styles).filter(([k, s]) => !k.startsWith('_') && (grid || !s.gridOnly)).map(([id, s]) => ({ id, label: s.label, ...(s.gridOnly ? { gridOnly: true } : {}) }));
 
 // ---------------------------------------------------------------- walls laid on a grid (builders and strategy games)
 /**
@@ -1076,14 +1156,17 @@ export function describeGridFort(spec = {}, C = CASTLE, S = NODE_STYLES, { groun
   const cell = spec.cell ?? 4, [ox, oz] = spec.origin ?? [0, 0];
   const g = groundAt || (() => spec.ground ?? 0);
   const R = rng(((spec.seed ?? 1) * 2654435761) >>> 0 || 1);
-  const st0 = castleStyle(spec.style || 'palisade', C), pal = st0.kind === 'palisade';
+  const st0 = castleStyle(spec.style || 'palisade', C), pal = st0.kind === 'palisade', mod = st0.kind === 'modern';
   // a grid tower fills one cell: the style's tower made to fit it
-  const st = merge(st0, { tower: pal ? { size: Math.min(st0.tower.size, cell * 0.92), roof: 1 } : { r: Math.min(st0.tower.r, cell * 0.46), round: 1, slits: 1 }, ...(spec.knobs || {}) });
+  const st = merge(st0, { tower: mod ? { size: Math.min(st0.tower.size, cell * 0.85) } : pal ? { size: Math.min(st0.tower.size, cell * 0.92), roof: 1 } : { r: Math.min(st0.tower.r, cell * 0.46), round: 1, slits: 1 }, ...(spec.knobs || {}) });
+  const runOf = mod ? plateRun : pal ? palisadeRun : stoneRun;
   const P = sinkOf(), ctx = { P, g, R, ruin: null };
   const W = st.wall, key = (i, j) => i + ',' + j;
   const walls = new Set((spec.walls || []).map(([i, j]) => key(i, j)));
   const gates = new Map((spec.gates || []).map(q => [key(q.i, q.j), q]));
   const towers = new Set((spec.towers || []).map(([i, j]) => key(i, j)));
+  // R9: a tower entry [i, j, style, top, yaw] may carry a weapon top (js/tower-tops.js) turned by yaw (default 0: aiming +z)
+  const tops = new Map((spec.towers || []).filter(t => t[3]).map(t => [key(t[0], t[1]), { top: t[3], yaw: t[4] || 0 }]));
   const solid = (i, j) => walls.has(key(i, j)) || gates.has(key(i, j)) || towers.has(key(i, j));
   const centre = (i, j) => [ox + (i + 0.5) * cell, oz + (j + 0.5) * cell];
   const DIRS = [[1, 0], [0, 1], [1, 1], [1, -1]];
@@ -1112,7 +1195,7 @@ export function describeGridFort(spec = {}, C = CASTLE, S = NODE_STYLES, { groun
     };
     const A = end(i, j, -1), B = end(i + di * n, j + dj * n, 1);
     if (Math.hypot(B[0] - A[0], B[1] - A[1]) < 0.5) continue;
-    (pal ? palisadeRun : stoneRun)(ctx, st, A, B, 0, 0);
+    runOf(ctx, st, A, B, 0, 0);
     out.runs.push({ a: [r3(A[0]), r3(A[1])], b: [r3(B[0]), r3(B[1])] });
   }
   // ---- a wall cell on its own: a short run across it
@@ -1124,7 +1207,7 @@ export function describeGridFort(spec = {}, C = CASTLE, S = NODE_STYLES, { groun
     const [cx, cz] = centre(i, j);
     const ns = other(i, j - 1) || other(i, j + 1), ew = other(i - 1, j) || other(i + 1, j);
     const A = ns && !ew ? [cx, cz - cell / 2] : [cx - cell / 2, cz], B = ns && !ew ? [cx, cz + cell / 2] : [cx + cell / 2, cz];
-    (pal ? palisadeRun : stoneRun)(ctx, st, A, B, 0, 0);
+    runOf(ctx, st, A, B, 0, 0);
     out.runs.push({ a: [r3(A[0]), r3(A[1])], b: [r3(B[0]), r3(B[1])] });
   }
   // ---- posts where runs meet at an angle (no two runs' ends showing their cut faces)
@@ -1134,7 +1217,8 @@ export function describeGridFort(spec = {}, C = CASTLE, S = NODE_STYLES, { groun
     const straight = dirs.length === 2 && dirs[0][0] === -dirs[1][0] && dirs[0][1] === -dirs[1][1];
     if (dirs.length < 2 || straight) continue;
     const [cx, cz] = centre(i, j), [lo, hi] = groundDisc(g, cx, cz, 0.8);
-    if (pal) {
+    if (mod) modernPier(P, W, cx, cz, lo, hi, W.thick + 0.5, 'corner pier');
+    else if (pal) {
       const r = W.thick * 0.75, top = hi + W.h + 0.5;
       P.cyl(r, r, lo - W.down, top, W.sides + 2, cx, cz, W.look, W.tint, 'corner post');
       P.cone(r, W.tip + 0.2, W.sides + 2, cx, top, cz, 0, W.look, W.tint, 'corner post tip');
@@ -1152,18 +1236,20 @@ export function describeGridFort(spec = {}, C = CASTLE, S = NODE_STYLES, { groun
     const [cx, cz] = centre(q.i, q.j);
     const f = q.axis === 'x' ? -PI / 2 : 0;           // the frame's x runs along the wall (across the way): the kit's yaw, = three's rotation.y
     const L = (lx, lz) => toW([cx, cz], f, lx, lz);
-    const [lo, hi] = groundDisc(g, cx, cz, cell / 2), road = g(cx, cz);
-    const pw = pal ? 0.5 : 0.9, half = cell / 2 - pw / 2;      // a post's width; its middle
+    const [lo, hi] = groundDisc(g, cx, cz, cell / 2);
+    const pw = mod ? st.gate.post : pal ? 0.5 : 0.9, half = cell / 2 - pw / 2;      // a post's width; its middle
     const H = pal ? Math.min(st.gate.height, W.h) : Math.min(st.gate.height, W.h - 0.6), top = hi + W.h + (pal ? 0.9 : 0.6);
+    const road = g(cx, cz);
     for (const sx of [-1, 1]) {
       const [px, pz] = L(sx * half, 0);
-      if (pal) { P.cyl(pw / 2, pw / 2, lo - W.down, top, W.sides + 2, px, pz, W.look, W.tint, 'gate post'); P.cone(pw / 2, W.tip + 0.2, W.sides + 2, px, top, pz, 0, W.look, W.tint, 'gate post tip'); }
+      if (mod) { P.col(pw, lo - W.down, top, W.thick + 0.4, px, pz, f, W.look, W.tint, 'gate pier', { top: W.walk }); P.col(pw + 0.24, top, top + W.cap.h, W.thick + 0.64, px, pz, f, W.cap.look, W.cap.tint, 'gate pier cap'); const [ix, iz] = L(sx * (half - pw / 2 - 0.03), 0); if (W.strip) P.col(0.06, road + 0.3, road + H, 0.12, ix, iz, f, 'glow', W.strip.tint, 'light strip'); else P.col(0.08, road, road + 2.2, W.thick + 0.42, ix, iz, f, 'steel', '#efbf34', 'gate guard'); }
+      else if (pal) { P.cyl(pw / 2, pw / 2, lo - W.down, top, W.sides + 2, px, pz, W.look, W.tint, 'gate post'); P.cone(pw / 2, W.tip + 0.2, W.sides + 2, px, top, pz, 0, W.look, W.tint, 'gate post tip'); }
       else { P.col(pw, lo - W.down, top, W.thick + 0.3, px, pz, f, W.look, W.tint, 'gate pier', { top: W.walk }); }
       P.collide('gate', [px, pz], pw, pal ? pw : W.thick + 0.3, f, lo - W.down, top);
     }
     // the beam over the way (a lintel / a fighting step), clear of the leaves
     const bh = pal ? 0.36 : 0.7;
-    { const [bx, bz] = L(0, 0); P.col(cell - pw * 0.4, road + H + 0.15, road + H + 0.15 + bh, pal ? 0.42 : W.thick, bx, bz, f, pal ? 'timber' : W.look, pal ? (W.rails?.tint || W.tint) : W.tint, 'gate beam'); }
+    { const [bx, bz] = L(0, 0); P.col(cell - pw * 0.4, road + H + 0.15, road + H + 0.15 + bh, pal ? 0.42 : W.thick, bx, bz, f, pal ? 'timber' : mod ? W.cap.look : W.look, pal ? (W.rails?.tint || W.tint) : mod ? W.cap.tint : W.tint, 'gate beam'); if (mod && W.strip) P.col(cell - pw * 0.4 - 0.2, road + H + 0.1, road + H + 0.18, W.thick + 0.06, bx, bz, f, 'glow', W.strip.tint, 'light strip'); }
     const lw = half - pw / 2 - 0.04, lh = H - 0.1;
     const leaves = [-1, 1].map(sx => { const [hx, hz] = L(sx * (half - pw / 2), 0); return { hinge: [r3(hx), r3(hz)], side: sx, w: r3(lw), h: r3(lh), y: r3(road + 0.04),
       // closed: the leaf lies along the wall toward the other post; open: swung 90° to the inside (+z in the gate's frame)
@@ -1173,9 +1259,18 @@ export function describeGridFort(spec = {}, C = CASTLE, S = NODE_STYLES, { groun
   // ---- towers (a watch tower on its cell)
   for (const k of towers) {
     const [i, j] = k.split(',').map(Number), [cx, cz] = centre(i, j);
-    const v = { x: cx, z: cz, yaw: 0, half: pal ? st.tower.size / 2 : st.tower.r, round: !pal, sides: pal ? 4 : st.tower.sides, out: [0, 1] };
+    const v = { x: cx, z: cz, yaw: 0, half: pal || mod ? st.tower.size / 2 : st.tower.r, round: !pal && !mod, sides: pal ? 4 : st.tower.sides, out: [0, 1] };
     const [lo, hi] = groundDisc(g, cx, cz, v.half);
-    const t = (pal ? timberTower : stoneTower)(ctx, st, v, lo, hi, hi + W.h + st.tower.up, 'grid');
+    const TP = tops.get(k), ttop = hi + W.h + st.tower.up;
+    const t = mod ? modernTower(ctx, st, v, lo, hi, ttop) : pal ? timberTower(ctx, st, v, lo, hi, ttop, 'grid', !!TP) : stoneTower(ctx, st, v, lo, hi, ttop, 'grid', 0, !!TP);
+    if (TP) {
+      // the weapon top: on a modern tower's deck, a timber tower's platform floor, a stone tower's battlements
+      const T = towerTop(TP.top), sc = spec.topScale ?? 1.5, y = mod ? t.y1 - 0.45 : pal ? ttop - st.tower.rail : t.y1 + 0.05, th = T.h * sc;
+      P.parts.push(...placeTop(T.base, [cx, cz], y, TP.yaw, sc));
+      if (spec.heads !== 'apart') P.parts.push(...placeTop(T.head, [cx, cz], y, TP.yaw, sc));
+      P.collide('tower top', [cx, cz], Math.min(2 * T.r * sc, cell * 0.9), Math.min(2 * T.r * sc, cell * 0.9), 0, y, y + th);
+      Object.assign(t, { top: TP.top, head: { at: [r3(cx), r3(y), r3(cz)], yaw: r3(TP.yaw), scale: sc, muzzle: T.muzzle.map(v => r3(v * sc)), h: r3(th) }, y1: r3(Math.max(t.y1, y + th)) });
+    }
     out.towers.push(t);
   }
   return out;
@@ -1193,7 +1288,7 @@ export function describeGridFortMixed(spec = {}, C = CASTLE, S = NODE_STYLES, op
   const grp = st => { if (!groups.has(st)) groups.set(st, { walls: [], gates: [], towers: [] }); return groups.get(st); };
   for (const w of spec.walls || []) { const st = w[2] || def; grp(st).walls.push([w[0], w[1]]); styleAt.set(w[0] + ',' + w[1], st); }
   for (const q of spec.gates || []) { const st = q.style || def; grp(st).gates.push(q); styleAt.set(q.i + ',' + q.j, st); }
-  for (const t of spec.towers || []) { const st = t[2] || def; grp(st).towers.push([t[0], t[1]]); styleAt.set(t[0] + ',' + t[1], st); }
+  for (const t of spec.towers || []) { const st = t[2] || def; grp(st).towers.push(t[3] ? [t[0], t[1], st, t[3], t[4] || 0] : [t[0], t[1]]); styleAt.set(t[0] + ',' + t[1], st); }
   if (groups.size <= 1) { const [st, G] = [...groups][0] || [def, { walls: [], gates: [], towers: [] }]; return describeGridFort({ ...spec, style: st, ...G }, C, S, opts); }
   const out = { parts: [], boxes: [], runs: [], posts: [], gates: [], towers: [], style: def };
   for (const [st, G] of groups) {
@@ -1202,7 +1297,7 @@ export function describeGridFortMixed(spec = {}, C = CASTLE, S = NODE_STYLES, op
     for (const k of ['parts', 'boxes', 'runs', 'posts', 'gates', 'towers']) out[k].push(...r[k]);
   }
   // where two styles meet, a post of the stronger on the shared edge
-  const RANK = { palisade: 0, town: 1, castle: 2, ruin: 2 }, cell = spec.cell ?? 4, [ox, oz] = spec.origin ?? [0, 0];
+  const RANK = { palisade: 0, town: 1, castle: 2, ruin: 2, steel: 3, energy: 4 }, cell = spec.cell ?? 4, [ox, oz] = spec.origin ?? [0, 0];
   const g = opts.groundAt || (() => spec.ground ?? 0), P = sinkOf(), R = rng(((spec.seed ?? 1) * 2654435761) >>> 0 || 1);
   for (const [k, st] of styleAt) {
     const [i, j] = k.split(',').map(Number);
@@ -1210,7 +1305,8 @@ export function describeGridFortMixed(spec = {}, C = CASTLE, S = NODE_STYLES, op
       const o = styleAt.get((i + di) + ',' + (j + dj)); if (!o || o === st) continue;
       const strong = (RANK[o] ?? 0) > (RANK[st] ?? 0) ? o : st, T = castleStyle(strong, C), W = T.wall;
       const ex = ox + (i + 0.5 + di / 2) * cell, ez = oz + (j + 0.5 + dj / 2) * cell, [lo, hi] = groundDisc(g, ex, ez, 0.9);
-      if (T.kind === 'palisade') { const r = W.thick * 0.8, top = hi + W.h + 0.5; P.cyl(r, r, lo - W.down, top, W.sides + 2, ex, ez, W.look, W.tint, 'tier post'); P.cone(r, W.tip + 0.2, W.sides + 2, ex, top, ez, 0, W.look, W.tint, 'tier post tip'); P.collide('post', [ex, ez], 2 * r, 2 * r, 0, lo - W.down, top + W.tip); }
+      if (T.kind === 'modern') modernPier(P, W, ex, ez, lo, hi, W.thick + 0.6, 'tier pier');
+      else if (T.kind === 'palisade') { const r = W.thick * 0.8, top = hi + W.h + 0.5; P.cyl(r, r, lo - W.down, top, W.sides + 2, ex, ez, W.look, W.tint, 'tier post'); P.cone(r, W.tip + 0.2, W.sides + 2, ex, top, ez, 0, W.look, W.tint, 'tier post tip'); P.collide('post', [ex, ez], 2 * r, 2 * r, 0, lo - W.down, top + W.tip); }
       else { const sz = W.thick + 0.6, top = qUp(hi + W.h + 0.4, W.stepQ); P.col(sz, lo - W.down, top, sz, ex, ez, 0, W.look, W.tint, 'tier pier', { top: W.walk }); rimMerlons(P, [ex, ez], 0, sz / 2, W.parapet.d, top, W.merlon, W.look, W.parapet?.tint || W.tint, null, R); P.collide('post', [ex, ez], sz, sz, 0, lo - W.down, top + W.merlon.h); }
       out.posts.push([r3(ex), r3(ez)]);
     }
@@ -1223,6 +1319,24 @@ export function describeGridFortMixed(spec = {}, C = CASTLE, S = NODE_STYLES, op
  *  y = 0 — planks with two battens and a brace (palisade), or a studded oak door (stone). A game swings it about +y. */
 export function gridGateLeaf(style = 'palisade', w = 1.6, h = 3.6, C = CASTLE) {
   const st = castleStyle(style, C), pal = st.kind === 'palisade', P = sinkOf(), tint = st.gate?.leafTint || '#a07850';
+  if (st.kind === 'modern') {
+    const G = st.gate, look = G.leafLook || 'iron';
+    if (G.bars) {
+      // an energy gate: a dark alloy frame round glowing bars (you see through it: a barrier of light)
+      for (const x of [0.07, w - 0.07]) P.box(0.14, h, 0.16, x, h / 2, 0, 0, look, tint, 'gate leaf');
+      for (const y of [0.12, h - 0.12]) P.box(w, 0.24, 0.16, w / 2, y, 0, 0, look, tint, 'gate leaf');
+      for (let i = 1; i <= G.bars; i++) P.box(w - 0.14, 0.15, 0.08, w / 2, h * i / (G.bars + 1), 0, 0, 'glow', G.barTint, 'gate bar');
+      P.box(0.06, h - 0.5, 0.18, w - 0.18, h / 2, 0, 0, 'glow', G.barTint, 'gate bar');
+    } else {
+      // a steel gate: a plate leaf, ribs, a striped kick band
+      P.box(w, h, 0.16, w / 2, h / 2, 0, 0, look, tint, 'gate leaf');
+      for (const y of [h * 0.3, h * 0.55, h * 0.8]) P.box(w * 0.96, 0.16, 0.08, w / 2, y, 0.11, 0, 'steel', '#5e646c', 'leaf rib');
+      P.box(0.14, h * 0.96, 0.08, w - 0.1, h / 2, 0.11, 0, 'steel', '#5e646c', 'leaf rib');
+      const n = Math.max(2, Math.round(w / 0.4));
+      for (let i = 0; i < n; i++) P.box(w / n, 0.34, 0.06, w * (i + 0.5) / n, 0.3, 0.12, 0, 'steel', i % 2 ? '#2c2e32' : '#efbf34', 'leaf band');
+    }
+    return P.parts;
+  }
   P.box(w, h, 0.14, w / 2, h / 2, 0, 0, 'door', tint, 'gate leaf', pal ? { top: ['planks', tint] } : undefined);
   for (const y of [h * 0.22, h * 0.78]) P.box(w * 0.94, 0.18, 0.08, w / 2, y, 0.11, 0, 'timber', '#7a5a3a', 'leaf batten');
   if (pal) { const L = Math.hypot(w * 0.8, h * 0.5); P.box(L, 0.14, 0.07, w / 2, h / 2, 0.12, 0, 'timber', '#7a5a3a', 'leaf brace'); P.parts.at(-1).r = [0, 0, r3(Math.atan2(h * 0.5, w * 0.8))]; }

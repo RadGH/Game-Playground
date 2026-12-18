@@ -41,6 +41,8 @@ export function partSolid(p) {
   if (p.s === 'box') return boxOf(p.w / 2, p.h / 2, p.d / 2);
   if (p.s === 'cyl' || p.s === 'cone') { const R = Math.max(p.rt ?? 0, p.rb ?? 0); return boxOf(R, p.h / 2, R); }
   if (p.s === 'blob') return boxOf(p.rad, p.rad * 0.8, p.rad);
+  if (p.s === 'sphere') return boxOf(p.rad, p.rad, p.rad);                     // R9 (a dome: its whole sphere, a little generous)
+  if (p.s === 'torus') return boxOf(p.R + p.rad, p.rad, p.R + p.rad);
   if (p.s === 'quad') return boxOf(p.w / 2, p.h / 2, 0.01);
   if (p.s === 'tri') {
     const pts = p.pts.map(v => v.slice()), e = [0, 1, 2].map(i => unit(pts[(i + 1) % 3].map((k, j) => k - pts[i][j])));

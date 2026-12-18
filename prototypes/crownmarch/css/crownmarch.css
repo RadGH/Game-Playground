@@ -174,7 +174,9 @@ kbd { font: 700 12px/1 'Alegreya Sans', sans-serif; padding: 3px 6px; border-rad
   .cm-res { left: calc(64px + var(--sl)); right: calc(16px + var(--sr) + clamp(132px, 24vmin, 230px)); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 0; padding: 4px 2px; }
   .cm-r { padding: 0 4px; } .cm-r:nth-child(4) { border-left: 0; }
   .cm-r i { font-size: 12px; letter-spacing: .02em; }
-  .cm-r b { font-size: 14px; }
+  .cm-r b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
+  /* (R7 look: a long mood word — Cheerful, Hateful — ran into the age beside it on a phone) */
+  .cm-r[data-r=mood] b { font-size: 12.5px; letter-spacing: -.01em; }
   .cm-act { padding: 6px 10px; font-size: 14px; }
   .cm-bgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .cm-bcard img { width: 92px; height: 92px; }
@@ -279,7 +281,7 @@ body[data-order=amove] #view, body[data-order=patrol] #view { cursor: crosshair;
   .cm-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 8px; }
   .cm-stat-grid dd { font-size: 14px; }
   .cm-counter { font-size: 13px !important; }
-  .cm-banner { top: auto; bottom: calc(46% + var(--sb)); }
+  .cm-banner { top: auto; bottom: calc(37% + var(--sb)); }      /* (R7: below the toasts, above the command card) */
 }
 
 /* R3: the hero is hit (lessons rule 104d): the screen's edge pulses red; an arrow on the edge points at a blow from off the screen */
@@ -355,7 +357,9 @@ body[data-mode=play]:not(:has(.cm-net-pill:not([hidden]))) .cm-res { right: calc
   .cm-lobby-head h2 { font-size: 20px; }
   .cm-net-pill:not(.cm-net-tool) { display: none !important; }
   .cm-net-tool b { display: none; }
-  .cm-net-tool span { white-space: nowrap; }
+  .cm-net-tool span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; }
+  /* (R7 walk: a two-digit ping pushed the pill past the screen's edge) */
+  .cm-net-tool { min-width: 0; max-width: 96px; flex: 0 1 96px; }
   .cm-net-tool.cm-paused { border-color: #e0564a; background: linear-gradient(#7a2a22, #4e1c17); }
   .cm-net-tool { display: inline-flex; position: static; min-height: 44px; padding: 6px 4px; font-size: 14px; gap: 5px; justify-content: center; }
   body[data-mode=play] .cm-res, body[data-mode=play]:not(:has(.cm-net-pill:not([hidden]))) .cm-res { right: calc(16px + var(--sr) + clamp(132px, 24vmin, 230px)); }
@@ -519,3 +523,60 @@ body[data-mode=play]:not(:has(.cm-net-pill:not([hidden]))) .cm-res { right: calc
   .cm-card:has(.cm-hu-castbar) .cm-card-line:not(.cm-mode) { font-size: 13px; margin: 2px 0; }
   .cm-card:has(.cm-hu-castbar) .cm-card-acts .cm-btn { min-height: 40px; padding: 6px 10px; font-size: 14px; }
 }
+
+/* ---------------------------------------------------------------- R7: quests and events */
+.cm-banner-good { background: linear-gradient(#1d4a22, #12301a); border-color: #6fcf6a; color: #e8ffe4; }
+.cm-banner-good span { color: #c6ecc2; }
+.cm-banner-info { background: linear-gradient(#1e3550, #142438); border-color: #7fb4e8; color: #e6f2ff; }
+.cm-banner-info span { color: #c3d9f0; }
+/* the edge arrow toward your quest's target, with its distance (tap: look there) */
+.cm-qarrow { position: absolute; left: 0; top: 0; z-index: 5; display: flex; align-items: center; gap: 6px; min-height: 44px; max-width: 220px; padding: 4px 10px 4px 6px;
+  border-radius: 22px; border: 2px solid #ffcf3a; background: rgba(28, 20, 8, .86); color: #ffe9a8; font: 600 13px/1.2 system-ui, sans-serif; cursor: pointer; box-shadow: 0 3px 10px rgba(0, 0, 0, .5); }
+.cm-qarrow span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cm-qarrow-head { flex: none; width: 0; height: 0; border-top: 9px solid transparent; border-bottom: 9px solid transparent; border-left: 16px solid #ffcf3a; transform-origin: 40% 50%; }
+/* the quest offer and the quest log */
+.cm-q-ico { flex: none; width: 52px; height: 52px; border-radius: 8px; object-fit: cover; }
+.cm-q-big { flex: none; width: 96px; height: 96px; border-radius: 10px; object-fit: cover; }
+.cm-q-offer { display: flex; gap: 14px; align-items: flex-start; }
+.cm-q-offer h3 { margin: 2px 0 6px; font: 700 20px/1.2 'Cinzel', Georgia, serif; }
+.cm-q-offer p { margin: 0 0 6px; line-height: 1.4; }
+.cm-q-who { color: #c9b48a; font-size: 14px; }
+.cm-q-facts { display: grid; gap: 8px; margin: 12px 0; }
+.cm-q-facts div { display: grid; grid-template-columns: 92px 1fr; gap: 8px; align-items: baseline; }
+.cm-q-facts dt { color: #c9b48a; font-size: 14px; }
+.cm-q-facts dd { margin: 0; display: grid; gap: 2px; }
+.cm-q-facts small { color: #d8ccb2; font-size: 13px; }
+.cm-q-why { margin: 6px 0; }
+.cm-q-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.cm-q-acts .cm-btn { min-height: 44px; }
+.cm-q-log h3 { margin: 16px 0 8px; font: 700 16px/1.2 'Cinzel', Georgia, serif; }
+.cm-q-log h3 small { font: 400 13px system-ui, sans-serif; }
+.cm-q-pay { margin: 0 0 4px; line-height: 1.4; }
+.cm-q-card { display: flex; gap: 12px; align-items: flex-start; padding: 10px; margin-bottom: 8px; border-radius: 12px; background: rgba(255, 240, 210, .06); border: 1px solid rgba(255, 220, 160, .18); }
+.cm-q-card > div { flex: 1; min-width: 0; }
+.cm-q-card header { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; justify-content: space-between; }
+.cm-q-card header b { font-size: 16px; }
+.cm-q-card p { margin: 4px 0 0; line-height: 1.4; }
+.cm-q-state { font-size: 13px; color: #ffd98a; }
+.cm-q-meta { font-size: 13px; color: #d8ccb2; }
+.cm-q-hot { border-color: #e0614f; background: rgba(120, 30, 20, .22); }
+.cm-q-done { opacity: .72; }
+.cm-q-failed { opacity: .6; }
+.cm-q-failed .cm-q-state { color: #ff9a8a; }
+.cm-q-timer { margin-top: 6px; }
+.cm-q-givers { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; }
+.cm-q-giver { display: flex; gap: 10px; align-items: center; text-align: left; min-height: 64px; padding: 8px; border-radius: 12px; cursor: pointer;
+  background: rgba(255, 240, 210, .06); border: 1px solid rgba(255, 220, 160, .25); color: inherit; font: inherit; }
+.cm-q-giver:hover, .cm-q-giver:focus-visible { border-color: #ffcf3a; background: rgba(255, 207, 58, .1); }
+.cm-q-giver span { display: grid; gap: 2px; min-width: 0; }
+.cm-q-giver small { font-size: 13px; color: #d8ccb2; }
+.cm-q-giver small.cm-good { color: #9be08a; }
+@media (max-width: 520px) {
+  .cm-q-big { width: 72px; height: 72px; }
+  .cm-q-facts div { grid-template-columns: 1fr; gap: 2px; }
+  .cm-q-givers { grid-template-columns: 1fr; }
+}
+.cm-banner-compact span { display: none; }
+.cm-banner-compact { padding: 6px 12px; }
+.cm-banner-compact b { font-size: 16px; }
+.cm-banner-wait { visibility: hidden; }

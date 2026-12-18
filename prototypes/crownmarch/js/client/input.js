@@ -33,6 +33,8 @@ export function createInput({ el, app }) {
     const pts = app.screenPoints();
     const hit = pickAt(pts, x, y, T.tapRadius);
     const mine = hit && app.canCommand(hit.seat) ? hit : null;
+    // R7: a quest giver (a gold mark over his head) under the tap: his quest's offer
+    if (!mine && app.questUI?.tap(x, y)) return;
     if (order) { app.orderAt(x, y); return; }
     if (mine) {
       const ids = double ? sameKind(pts.filter(p => app.canCommand(p.seat)), mine.kind) : [mine.id];
@@ -156,7 +158,7 @@ export function createInput({ el, app }) {
     else if (a === 'amove' || a === 'patrol' || a === 'hold' || a === 'hero' || a === 'taunt' || a === 'camp') app.command(a);
     else if (a === 'skills') app.command('heroskills');
     else if (/^skill[1-9]$/.test(a)) app.command('skillkey', a.slice(5));
-    else if (a === 'bag' || a === 'shop') app.command(a);
+    else if (a === 'bag' || a === 'shop' || a === 'quests') app.command(a);
     else if (a === 'build') app.command('menu-build');
     else if (a === 'chop') app.command('chop');
     else if (a === 'unpack') app.command('unpack');

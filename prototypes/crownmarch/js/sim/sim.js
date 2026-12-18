@@ -24,6 +24,8 @@ import { createCombat, SIDE } from './combat.js';
 import { createHeroes } from './hero.js';
 import { createFoes } from './foes.js';
 import { createCoop } from './coop.js';
+import { createQuests, placeName } from './quests.js';
+import { createHappen } from './happen.js';
 import { enc, dec, into, SAVE_FORMAT, upgrade } from './save.js';
 export { REBELS } from './works.js';
 export { SIDE } from './combat.js';
@@ -88,7 +90,7 @@ export function formationSlots(grid, goalCell, n, facing, { spacing = 1.7, r = 0
   return slots;
 }
 
-export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data = null, ages = null, foes = null, rules = null, research = null, heroes: heroData = null, items: itemData = null }) {
+export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data = null, ages = null, foes = null, rules = null, research = null, heroes: heroData = null, items: itemData = null, quests: questData = null }) {
   const grid = march.grid;
   // every kind the sim may spawn: the players' units, the foes (R3), the wave captains
   const kinds = { ...(foes || {}), ...(rules ? Object.fromEntries(Object.entries(rules.captains.rows).map(([k, v]) => [k, { ...v, speed: rules.captains.speed, marker: 'disc' }])) : {}), ...unitKinds };
@@ -370,6 +372,8 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     if (combat) combat.step(dt);
     if (heroes) heroes.step(dt);
     if (foesW) foesW.step(dt);
+    if (quests) quests.step(dt);
+    if (happen) happen.step(dt);
     while (pending.length) { const [id, to] = pending.shift(); const u = byId.get(id); if (u && !u.dead && u.patrol) { const P = u.patrol; order([id], to[0], to[1], { mode: 'patrol' }); u.patrol = P; } }
     const ms = (typeof performance !== 'undefined' ? performance.now() : 0) - t0;
     simMs = simMs * 0.95 + ms * 0.05;
@@ -486,9 +490,16 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
   cctx.heroes = heroes;
   if (heroes?.items && combat) combat.onDeath((u, by, why) => heroes.items.onDeath(u, by, why));
   const foesW = rules ? createFoes(cctx, rules) : null;
+  // R7: quests and the random events (only with data/quests.json and the fighting rules)
+  cctx.foes = foesW;
+  cctx.questData = questData; cctx.placeName = (x, z) => placeName(march, x, z);
+  const quests = rules && questData && heroes ? createQuests(cctx, questData, rules) : null;
+  const happen = rules && questData ? createHappen(cctx, questData, rules) : null;
+  cctx.quests = quests; cctx.happen = happen;
+  if (combat && (quests || happen)) combat.onDeath((u, by, why) => { quests?.onDeath(u, by, why); happen?.onDeath(u, by, why); });
   // R4: playing together (hiring, gifts, shared command)
   const coop = createCoop({ seats, events, get works() { return works; }, get heroes() { return heroes; }, time: () => time });
-  if (works) { works.combat = combat; works.heroes = heroes; works.foes = foesW; works.coop = coop; }
+  if (works) { works.combat = combat; works.heroes = heroes; works.foes = foesW; works.coop = coop; works.quests = quests; works.happen = happen; }
   // units that spawned before the rules existed (none: works makes nobody at creation) are armed on spawn
 
   // ---------------------------------------------------------------- R4: saving the whole world (js/sim/save.js)
@@ -506,6 +517,7 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
       tuning: enc(T),
       works: works ? works.saveState() : null, combat: combat ? combat.saveState() : null, heroes: heroes ? heroes.saveState() : null,
       foes: foesW ? foesW.saveState() : null, coop: coop.saveState(),
+      quests: quests ? quests.saveState() : null, happen: happen ? happen.saveState() : null,
     };
   }
   /** Carry on from a save, in a sim made fresh from the same March and data. */
@@ -527,6 +539,8 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     if (heroes && s.heroes) heroes.loadState(s.heroes);
     if (combat && s.combat) combat.loadState(dec(s.combat));
     coop.loadState(s.coop);
+    if (quests) quests.loadState(s.quests ? dec(enc(s.quests)) : null);
+    if (happen) happen.loadState(s.happen ? dec(enc(s.happen)) : null);
     pending.length = 0; pending.push(...dec(s.pending));
     orders.clear();
     for (const e of s.orders) {
@@ -541,7 +555,8 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     grid, flows, units, seats, orders, works, march, tuning: T, ages,
     get time() { return time; }, get steps() { return steps; },
     addSeat, spawn, spawnGroup, order, stop, hold, setCell, setGate, step, snapshot, drain, combat, heroes, foes: foesW, board, land, research,
-    coop, saveState, loadState,
+    coop, saveState, loadState, quests, happen, questData,
+    questCmd: (seat, m) => quests ? quests.command(seat, m) : { ok: false, reason: 'No quests here.' },
     /** R4: may seat `by` command seat `owner`'s units and buildings? (yours, or a player who shares with you) */
     canControl: (by, owner) => coop.canControl(by, owner),
     coopCmd: (seat, m) => coop.command(seat, m),

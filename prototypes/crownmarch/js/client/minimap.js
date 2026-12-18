@@ -87,8 +87,23 @@ export function createMinimap({ M, host, app }) {
       ctx.fillStyle = BL[cls] || BL[0];
       ctx.fillRect(a - k * dpr, b - k * dpr, 2 * k * dpr, 2 * k * dpr);
     }
+    // R7: quest givers (a gold "!"), your quest's targets (a gold diamond), friends' quests (pale), the Black Obelisk (violet),
+    // rebel camps (an orange tent), a town under attack (red, pulsing), the cargo wagon (a cream square), the Captains
+    const now = performance.now(), pulse = 0.5 + 0.5 * Math.sin(now / 260);
+    for (const m of app.mapMarks?.() || []) {
+      const [a, b] = toMap(m.x, m.z), k = dpr;
+      ctx.lineWidth = 1.6 * k; ctx.strokeStyle = '#1a1208';
+      if (m.kind === 'giver') { ctx.font = `900 ${12 * k}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineWidth = 3 * k; ctx.strokeText('!', a, b); ctx.fillStyle = '#ffcf3a'; ctx.fillText('!', a, b); continue; }
+      ctx.beginPath();
+      if (m.kind === 'quest' || m.kind === 'questOther') { const r = (m.kind === 'quest' ? 4.5 + pulse * 1.2 : 3.5) * k; ctx.moveTo(a, b - r); ctx.lineTo(a + r, b); ctx.lineTo(a, b + r); ctx.lineTo(a - r, b); ctx.closePath(); ctx.fillStyle = m.kind === 'quest' ? '#ffd23a' : '#d8e6ff'; }
+      else if (m.kind === 'obelisk') { ctx.moveTo(a, b - 7 * k); ctx.lineTo(a + 3 * k, b + 4 * k); ctx.lineTo(a - 3 * k, b + 4 * k); ctx.closePath(); ctx.fillStyle = '#b46bff'; }
+      else if (m.kind === 'rebelCamp') { ctx.moveTo(a, b - 5 * k); ctx.lineTo(a + 5 * k, b + 4 * k); ctx.lineTo(a - 5 * k, b + 4 * k); ctx.closePath(); ctx.fillStyle = '#ff8a2a'; }
+      else if (m.kind === 'campAttack') { ctx.arc(a, b, (5 + pulse * 3) * k, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,70,50,0.85)'; }
+      else if (m.kind === 'wagon') { ctx.rect(a - 3.5 * k, b - 3.5 * k, 7 * k, 7 * k); ctx.fillStyle = '#fff0c8'; }
+      else if (m.kind === 'captain') { ctx.arc(a, b, 5 * k, 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,207,58,0.35)'; ctx.strokeStyle = '#ffcf3a'; }
+      ctx.fill(); ctx.stroke();
+    }
     // R3: pings (a war band coming): rings that grow and fade
-    const now = performance.now();
     for (let i = pings.length - 1; i >= 0; i--) {
       const p = pings[i], t = (now - p.t0) / 2400; if (t >= 1) { pings.splice(i, 1); continue; }
       const [a, b] = toMap(p.x, p.z);

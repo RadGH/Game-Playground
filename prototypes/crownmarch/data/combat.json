@@ -61,7 +61,7 @@
       "5": { "1": "goblin_pup", "2": "bog_sprite", "3": "goblin_boss", "4": "bog_creeper", "6": "grey_wolf", "8": "root_caller", "10": "drowned_brute", "13": "gate_warden", "16": "skeleton_guard", "20": "deep_spirit", "25": "troll_crusher", "30": "elder_drake" }
     },
     "tablesNote": "Table 1 has no level-4 row in the reference (a copy slip: the same line sets table 2 twice); the intended young prowler is put back (PLAN: keep the intended rule, not the bug).",
-    "rebels": { "1": "rebel_serf", "2": "rebel_brawler", "3": "rebel_poacher", "4": "rebel_spearman", "5": "rebel_hedge_wizard", "6": "rebel_fighter", "7": "rebel_catapult", "8": "rebel_hunter", "9": "rebel_bone_caller", "10": "rebel_hexer" }
+    "rebels": { "1": "rebel_serf", "2": "rebel_brawler", "3": "rebel_poacher", "4": "rebel_spearman", "5": "rebel_hedge_wizard", "6": "rebel_fighter", "7": "rebel_catapult", "8": "rebel_hunter", "9": "rebel_bone_caller", "10": "rebel_hexer", "11": "rebel_raider", "13": "rebel_shaman", "14": "rebel_cannon", "16": "rebel_highwizard", "18": "rebel_deathpriest", "20": "rebel_crusher", "23": "rebel_seeker", "25": "rebel_greatcannon", "27": "rebel_rider", "30": "rebel_mage" }
   },
 
   "xp": {
@@ -78,6 +78,7 @@
   "captains": {
     "_doc": "Wave captains (the reference's wave heroes; attributes SET from the Strength L): strength = L·(⌊L/3⌋+1)·2L (the big army's: L·(⌊L/2⌋+1)·2L), intellect = ⌊L/2⌋·(⌊L/4⌋+1)·⌊L/2⌋, agility = 2L². Life 25 + 10 per strength, armour 100 + agility / 2, damage (ours: base 2) + 3 per intellect, doubled by their Destruction. Move 5 m/s, melee, 2 s a blow.",
     "rows": {
+      "warchief": { "name": "Rebel Warchief", "big": false, "agiZero": true, "look": { "body": "male", "set": "plate", "weapon": "wpn_gaxe_bardiche_2h", "faction": "stonehollow" } },
       "rebel_captain": { "name": "Rebel Captain", "big": false, "look": { "body": "male", "set": "plate", "weapon": "wpn_axe_bearded", "faction": "stonehollow", "shield": true } },
       "grave_lord": { "name": "Grave Lord", "big": false, "look": { "fal": "wraith-knight", "height": 2.2, "fallback": { "body": "male", "set": "plate", "weapon": "sword_arming", "faction": "calder" } } },
       "dark_sage": { "name": "Dark Sage", "big": true, "look": { "body": "male", "set": "cloth", "weapon": "wpn_staff_spire", "faction": "calder" } },

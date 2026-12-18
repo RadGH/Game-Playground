@@ -73,11 +73,26 @@ export function createTownPanel({ app, data, ages, windows, research = null }) {
         <p class="cm-tp-line cm-dim">The people resting make the houses grow: every 5% put to work slows each house by ${fmt(houseGrowth(0, 5) - houseGrowth(0, 0))} people a tick.</p>
       </section>
       ${powerSec(e)}
+      ${marchSec(e)}
       ${research && e.profile ? `<section class="cm-tp-sec"><h3>Strength</h3><p class="cm-tp-line">${app.RU ? app.RU.strengthLine(e) : esc(e.profile)}</p></section>` : ''}
       <div class="cm-tp-tick" aria-label="Next tick"><span>Next tick</span><i style="width:${Math.round(100 * (1 - Math.min(1, tickIn / (app.tuning.econTick || 5))))}%"></i><b>${fmt(Math.ceil(tickIn))} s</b></div>
     </div>`;
   }
 
+  /** R7: what is happening on the March — plague or a baby boom (and how long), the Black Obelisk, rebel camps, a town under
+   *  attack, the cargo wagon; nothing when all is quiet. */
+  function marchSec(e) {
+    const h = e.happen, q = e.quests, lines = [];
+    const mmss = s => `${Math.floor(Math.ceil(s) / 60)}:${String(Math.ceil(s) % 60).padStart(2, '0')}`;
+    if (h?.plague) lines.push(h.plague.kind === 'plague' ? `<span class="cm-bad">Plague</span>: every house loses 2% of its people every 7.5 s — ${mmss(h.plague.left)} left` : `<span class="cm-good">A baby boom</span>: every house gains 3% every 7.5 s — ${mmss(h.plague.left)} left`);
+    if (h?.obelisk) lines.push(`<span class="cm-bad">The Black Obelisk</span> stands: break it within ${mmss(h.obelisk.left)} or the Regent's Strength grows by 2`);
+    if (h?.camps?.length) lines.push(`${fmt(h.camps.length)} rebel ${h.camps.length === 1 ? 'camp sends' : 'camps send'} war bands until burnt`);
+    if (q?.camp) lines.push(`<span class="cm-bad">${esc(q.camp.name)} is under attack</span> — ${fmt(q.camp.kids)} of ${fmt(q.camp.of)} children alive`);
+    if (q?.wagon) lines.push(`A cargo wagon: ${esc(q.wagon.fromName)} → ${esc(q.wagon.toName)}`);
+    if (h?.deserters) lines.push(`<span class="cm-bad">${fmt(h.deserters)} of your former soldiers fight for the Rebels</span>`);
+    if (!lines.length) return '';
+    return `<section class="cm-tp-sec cm-tp-march"><h3>On the March</h3>${lines.map(l => `<p class="cm-tp-line">${l}</p>`).join('')}</section>`;
+  }
   /** R5: power — what your plants make, what your buildings need, a bar, and what a cut stops. */
   function powerSec(e) {
     const P = e.power || { supply: 0, need: 0, off: false };

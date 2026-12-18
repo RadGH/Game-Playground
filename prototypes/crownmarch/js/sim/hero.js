@@ -165,6 +165,8 @@ export function createHeroes(ctx, rules, H = null, I = null) {
     if (!u) return { ok: false, reason: 'You have no hero.' };
     const hd = u.hd;
     if (hd.fallen) return { ok: false, reason: 'Your hero has fallen.' };
+    // R7: take a quest (walk to its giver), hand a quest's item to a Captain (js/sim/quests.js)
+    if (m.t === 'quest' || m.t === 'handin') return ctx.quests ? ctx.quests.command(seat, m) : { ok: false, reason: 'No quests here.' };
     if (m.t === 'spend') {
       const why = spendPoint(hd, m.skill, rules); if (why) return { ok: false, reason: why };
       const P0 = hd.P?.manaShield;

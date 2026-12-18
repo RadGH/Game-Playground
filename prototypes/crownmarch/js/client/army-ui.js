@@ -267,7 +267,14 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
     if (hurtT <= 0 && arrowT <= 0) v.remove();
   }
   let bannerT = 0;
+  // R7: one banner at a time; one that comes while another is fresh waits its turn (lessons rule 42: never two at once,
+  // never the same twice)
+  const bannerQ = [];
+  let bannerTitle = '';
   function banner(title, sub = '', at = null, kind = 'war') {
+    if (title === bannerTitle && bannerT > 0) return;
+    if (bannerT > 3.5) { if (!bannerQ.some(b => b[0] === title) && bannerQ.length < 4) bannerQ.push([title, sub, at, kind]); return; }
+    bannerTitle = title;
     let el = document.querySelector('.cm-banner');
     if (!el) { el = document.createElement('div'); el.className = 'cm-banner'; el.setAttribute('role', 'status'); document.querySelector('#hud').append(el); }
     el.className = `cm-banner cm-banner-${kind}`;
@@ -276,9 +283,24 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
     el.onclick = e => { if (e.target.closest('[data-banner-go]') && at) app.jumpTo(at[0], at[1]); };
     if (at) app.minimap?.ping?.(at[0], at[1], '#ff4b3a');
   }
+  /** (R7) A phone's banner sits between the toasts and the command card: pushed up off a tall card; when the toasts leave
+   *  little room it shows its title and Look only, when none it waits unseen (the whole line comes back once they go). */
+  function placeBanner() {
+    const el = document.querySelector('.cm-banner'), card = document.querySelector('#hud .cm-card'), tb = document.querySelector('.uk-toasts');
+    if (!el || el.hidden) return;
+    el.style.bottom = ''; el.classList.remove('cm-banner-compact', 'cm-banner-wait');
+    const c = card?.getBoundingClientRect(); let b = el.getBoundingClientRect();
+    if (c && c.height > 0 && b.bottom > c.top - 6) { el.style.bottom = `${Math.round(innerHeight - c.top + 8)}px`; b = el.getBoundingClientRect(); }
+    const t = tb && tb.childElementCount ? tb.getBoundingClientRect() : null;
+    if (t && t.height > 0 && b.top < t.bottom + 4 && b.bottom > t.top) el.classList.add('cm-banner-compact');
+    // still no room (a tall card and two toasts): it waits, unseen, until a toast goes (its time keeps running)
+    if (t && t.height > 0) { const b2 = el.getBoundingClientRect(); if (b2.top < t.bottom + 4 && b2.bottom > t.top) el.classList.add('cm-banner-wait'); }
+  }
   function update(dt) {
     stepHurt(dt);
-    if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) { const el = document.querySelector('.cm-banner'); if (el) el.hidden = true; } }
+    // (R7: a phone's banner never sits over the command card — a tall card pushes it up)
+    if (bannerT > 0 && innerWidth < 700) placeBanner();
+    if (bannerT > 0) { bannerT -= dt; if (bannerQ.length && bannerT < 3.5) { bannerT = 0; banner(...bannerQ.shift()); } else if (bannerT <= 0) { bannerTitle = ''; const el = document.querySelector('.cm-banner'); if (el) el.hidden = true; } }
     for (let i = glows.length - 1; i >= 0; i--) {
       const g = glows[i]; g.t += dt;
       const r = units.byId.get(g.id);

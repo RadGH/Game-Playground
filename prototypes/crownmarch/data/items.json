@@ -1379,6 +1379,33 @@
    "place": null,
    "icon": null,
    "about": "Pitch it beside you to raise a Tower."
+  },
+  "quest_map": {
+   "name": "A Map for the Captain",
+   "group": "quest",
+   "price": 0,
+   "noSell": true,
+   "quest": true,
+   "icon": "item-quest-map",
+   "about": "Bring it to the Captain in Westford or Eastmere: experience for every hero near him."
+  },
+  "quest_medicine": {
+   "name": "Medicine for the Captain",
+   "group": "quest",
+   "price": 0,
+   "noSell": true,
+   "quest": true,
+   "icon": "item-quest-medicine",
+   "about": "Bring it to the Captain in Westford or Eastmere: experience for every hero near him."
+  },
+  "quest_potion": {
+   "name": "A Magical Potion",
+   "group": "quest",
+   "price": 0,
+   "noSell": true,
+   "quest": true,
+   "icon": "item-quest-potion",
+   "about": "Taken from a quest monster. Bring it to the Captain in Westford or Eastmere: experience for every hero near him."
   }
  },
  "shops": {

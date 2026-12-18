@@ -324,7 +324,18 @@
   "item-gift-strength": "a glowing red orb with the shape of a clenched fist shining inside it",
   "item-gift-agility": "a glowing green orb with a white feather shining inside it",
   "item-gift-intellect": "a glowing blue orb with an open book shining inside it",
-  "item-gift-power": "a glowing golden orb with a small golden crown shining inside it"
+  "item-gift-power": "a glowing golden orb with a small golden crown shining inside it",
+  "item-quest-map": "a rolled parchment map half open showing hand-drawn hills, a river and a red route line, tied with a leather cord",
+  "item-quest-medicine": "a small brown glass medicine bottle with a cork, a linen label and a sprig of green herbs tied round its neck with twine",
+  "item-quest-potion": "a round crystal flask full of swirling glowing violet liquid with a silver stopper, tiny sparkles rising inside",
+  "quest-slay": "a big curved beast horn with a hunting spear lying across it, claw scratches in the wood beneath",
+  "quest-ambush": "a curved dagger stabbed through a torn brown traveller's cloak",
+  "quest-defend": "a small carved wooden toy horse standing in front of a round wooden shield with an iron rim",
+  "quest-wagon": "a sturdy covered cargo wagon with big wooden spoked wheels and crates on the back, seen from the side",
+  "event-obelisk": "a tall jagged obelisk of black glassy stone with glowing violet runes carved down its face",
+  "event-rats": "a fat grey rat sitting on a split grain sack with wheat spilling out",
+  "event-cradle": "a wooden rocking cradle with a soft knitted blanket and a small pillow",
+  "event-rebel-camp": "a dark patched canvas war tent with a torn black pennant on its pole and a small campfire before it"
  },
  "picks": {
   "arcane-spin": "r1",

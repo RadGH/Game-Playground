@@ -46,7 +46,7 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
     bots: Number.isInteger(opts.bots) ? Math.max(0, Math.min(15, opts.bots)) : 0, botRole: ROLES.includes(opts.botRole) ? opts.botRole : 'both',
   };
   const M = cloneMarch(M0);
-  const S = createSim({ march: M, kinds: data.kinds, tuning: { ...data.tuning, difficulty: O.difficulty }, seed: (code.charCodeAt(0) * 7919 + code.charCodeAt(3)) >>> 0, data: data.buildings, ages: data.ages, foes: data.foes, rules: data.rules, research: data.research, heroes: data.heroes, items: data.items });
+  const S = createSim({ march: M, kinds: data.kinds, tuning: { ...data.tuning, difficulty: O.difficulty }, seed: (code.charCodeAt(0) * 7919 + code.charCodeAt(3)) >>> 0, data: data.buildings, ages: data.ages, foes: data.foes, rules: data.rules, research: data.research, heroes: data.heroes, items: data.items, quests: data.quests || null });
   const owners = [];               // seat → { token, acct, name, bot, kicked, seen }
   const banned = new Set();        // tokens / accounts the host sent out
   const bots = new Map();          // seat → { eb, hb, care }

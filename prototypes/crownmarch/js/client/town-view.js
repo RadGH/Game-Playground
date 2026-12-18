@@ -383,7 +383,28 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
   const protos = new Map();          // piece kind → its built group (cloned per unit)
   const wagons = new Map();          // unit id → { group, team: [Tabard extras], oxen: [Fauna Kit animals] }
   let oxKit = null, oxLoad = null;
-  const proto = (kind, look) => { const key = kind + '|' + (look || ''); if (!protos.has(key)) protos.set(key, hk.build({ props: [{ kind, at: [0, 0], facing: 0, ...(look ? { look } : {}) }] }, { shadows: quality === 'high' }).group); return protos.get(key); };
+  const proto = (kind, look, colour = null) => { const key = kind + '|' + (look || '') + '|' + (colour || ''); if (!protos.has(key)) protos.set(key, hk.build({ props: [{ kind, at: [0, 0], facing: 0, ...(look ? { look } : {}), ...(colour ? { colour } : {}) }] }, { shadows: quality === 'high' }).group); return protos.get(key); };
+  // R7: the foes' standing things — a rebel camp and its towers and barracks (House Kit tents and lookout towers, in the
+  // Rebels' dark canvas), the Black Obelisk (the Biome Kit's obsidian shard, made tall, a violet rune ring at its foot)
+  let biome = null, biomeLoad = null;      // (null: not asked yet or loading; false: no Biome Kit)
+  const glowMat = new THREE.MeshBasicMaterial({ color: '#b46bff', transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  const runeMat = new THREE.MeshBasicMaterial({ color: '#7a2cff', transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide });      // (the ring on the ground: violet, not added to the bright grass)
+  function structure(r, K) {
+    if (K.biome && !biome) { biomeLoad ||= import('../../../../biomekit/js/kit.js').then(m => (biome = m)).catch(() => (biome = false)); if (biome === null) return null; }
+    const group = new THREE.Group(); group.name = r.kind; root.add(group);
+    if (K.biome) {
+      // a standing stone made tall and black (the waystones' stone, darkened), a violet glow up its middle and a rune ring
+      const p = biome ? biome.buildProps([{ kind: K.biome, x: 0, y: -0.4, z: 0, rot: 0.4, scale: K.pieceScale || 1, look: 1, b: 'meadow' }], { quality }) : null;
+      if (p) { p.group.traverse(o => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.color?.multiplyScalar(0.16); if (o.material.emissive) o.material.emissive.set('#1a0830'); } }); group.add(p.group); }
+      const ring = new THREE.Mesh(new THREE.RingGeometry(3.4, 4.3, 48).rotateX(-Math.PI / 2), runeMat.clone()); ring.position.y = 0.14; ring.renderOrder = 4; group.add(ring); group.userData.ring = ring;
+      const core = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.55, 7.5, 8, 1, true), glowMat.clone()); core.position.y = 3.6; group.add(core); group.userData.core = core;
+    } else {
+      const g = proto(K.piece, K.pieceLook || null).clone(); g.scale.setScalar(K.pieceScale || 1); group.add(g);
+      // the camp itself: a cook fire and two stake barriers beside its tent (House Kit camp and siege pieces)
+      if (r.kind === 'rebel_camp') for (const [kind, x, z, yaw] of [['cookfire', 6, 4, 0], ['stake-barrier', -6, 5, 0.6], ['stake-barrier', 5, -6, 2.2]]) { const q = proto(kind, null).clone(); q.position.set(x, 0, z); q.rotation.y = yaw; group.add(q); }
+    }
+    return { group, piece: 'structure', team: [], phase: 0, oxen: null, t: 0 };
+  }
   /** R5: a Vehicle Kit machine for a unit (the airship, the repair wagon): its model, its height above the ground, what moves. */
   let vk = null, vkLoad = null;
   function vehicle(r, K) {
@@ -417,13 +438,14 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
   }
   function wagonsUpdate(dt) {
     for (const r of units.list) {
-      if (!r || (r.draw !== 'wagon' && r.draw !== 'piece' && r.draw !== 'vehicle')) continue;
+      if (!r || (r.draw !== 'wagon' && r.draw !== 'piece' && r.draw !== 'vehicle' && r.draw !== 'structure')) continue;
       let w = wagons.get(r.id);
-      if (r.gone || (r.dead && r.draw !== 'wagon' && w && (w.deadT = (w.deadT || 0) + dt) > 6)) { if (w) { w.group.removeFromParent(); for (const s of w.team) units.dropExtra(s); for (const o of w.oxen || []) o.group.removeFromParent(); wagons.delete(r.id); } continue; }
+      if (r.gone || (r.dead && (r.draw !== 'wagon' || r.kind === 'cargo_wagon') && w && (w.deadT = (w.deadT || 0) + dt) > 6)) { if (w) { w.group.removeFromParent(); for (const s of w.team) units.dropExtra(s); for (const o of w.oxen || []) o.group.removeFromParent(); wagons.delete(r.id); } continue; }
       if (r.gone) continue;
       if (!w) {
         const K = units.rows?.[r.kind] || {};
         if (r.draw === 'vehicle') { w = vehicle(r, K); if (!w) continue; }
+        else if (r.draw === 'structure') { w = structure(r, K); if (!w) continue; }
         else {
           const piece = r.draw === 'wagon' ? 'wagon' : K.piece === 'catapult' ? 'trebuchet' : K.piece;
           const group = proto(piece, r.draw === 'piece' ? 'cocked' : null).clone(); group.name = r.kind; root.add(group);
@@ -436,6 +458,12 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
       }
       const y = M.walkY(r.x, r.z);
       w.group.position.set(r.x, y, r.z);
+      if (r.draw === 'structure') {
+        // broken: it sinks into the ground over 2 s; the obelisk's runes pulse
+        w.t += dt; w.group.position.y = y - (r.dead ? Math.min(1, (w.deadT || 0) / 2) * 7 : 0); w.group.rotation.y = 0.5 + (r.id % 7) * 0.9;
+        const u = w.group.userData; if (u.ring) { const k = 0.5 + 0.5 * Math.sin(w.t * 2.2); u.ring.material.opacity = 0.35 + 0.4 * k; u.core.material.opacity = 0.25 + 0.3 * k; u.ring.scale.setScalar(1 + 0.06 * k); }
+        continue;
+      }
       // R5: a machine from the Vehicle Kit (the airship flies at its height, its rotors / wheels turning; the repair wagon)
       if (r.draw === 'vehicle') {
         w.group.visible = !r.dead; w.group.position.y = y + (w.fly || 0) * (r.dead ? Math.max(0, 1 - (w.deadT || 0) / 2) : 1); w.group.rotation.y = Math.PI - r.yaw; w.anim?.(dt, r);

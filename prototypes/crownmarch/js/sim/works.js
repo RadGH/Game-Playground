@@ -701,7 +701,7 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
     const E = em.E;
     const list = [...town.buildings.values()].filter(b => b.seat === em.seat && b.house && !b.site);
     const hs = list.map(b => b.house);
-    const changes = houseTick(E, hs, { tiers: TIERS, plague: 0 });
+    const changes = houseTick(E, hs, { tiers: TIERS, plague: W.happen ? W.happen.plague() : 0 });      // R7: plague 1, baby boom 2
     for (const ch of changes) {
       const b = list[hs.indexOf(ch.house)];
       if (ch.up) { const to = b.house.tier + 1; b.house.rebuild = { to, progress: 0, need: TIERS[to].build }; changed(b); }
@@ -722,9 +722,10 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
   function desert(u) {
     const from = u.seat;
     u.seat = REBELS; u.job = null; u.target = null; u.resume = null;
-    events.push({ t: 'deserted', id: u.id, from, kind: u.kind });
-    // they walk off to the Rebels' land, the Burnt Fields (a plain move: they do not turn on anyone on the way), and stay
-    // there as Rebels
+    events.push({ t: 'deserted', id: u.id, from, kind: u.kind, at: [Math.round(u.x), Math.round(u.z)] });
+    // R7 (the map): they join the Rebels' army, sent at a random player's unit every 12 s (js/sim/happen.js)
+    if (W.happen) { u.deserter = from; u.order = 0; u.state = 'idle'; W.happen.addDeserter(u); return; }
+    // (R2–R6: they walked off to the Rebels' land, the Burnt Fields — a plain move — and stayed there as Rebels)
     const P = M.places.burnt.poly, cx = P.reduce((a, p) => a + p[0], 0) / P.length, cz = P.reduce((a, p) => a + p[1], 0) / P.length;
     ctx.order([u.id], cx, cz, { mode: 'move', side: 'foes' });
     u.deserter = from;
@@ -767,7 +768,7 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
     if (!em) {
       // R4: a hero player (no empire): the hero, the foes, the coop numbers
       const h = W.heroes?.of(seat); if (!h) return null;
-      return { heroOnly: true, time: ctx.time(), foes: W.foes ? W.foes.record() : null, hero: W.heroes.record(h), coop: W.coop?.record(seat) || null };
+      return { heroOnly: true, time: ctx.time(), foes: W.foes ? W.foes.record() : null, hero: W.heroes.record(h), coop: W.coop?.record(seat) || null, quests: W.quests?.record(seat) || null, happen: W.happen?.record() || null };
     }
     const E = em.E;
     const houses = [...town.buildings.values()].filter(b => b.seat === seat && b.house && !b.site);
@@ -776,6 +777,8 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
       ageUp: E.ageUp ? { ...E.ageUp } : null, last: E.last ? { made: E.last.made, need: E.last.need, gold: E.last.gold, wood: E.last.wood, happyDelta: E.last.happyDelta, work: E.last.work } : null,
       nextEcon: econAt, nextHouse: houseAt, supply: supply(seat), queued: queued(seat), cap: ctx.T.supplyCap ?? 75, wagon: !(ctx.byId.get(em.wagon)?.gone), time: ctx.time(), fallen: !!E.fallen,
       foes: W.foes ? W.foes.record() : null, hero: W.heroes?.of(seat) ? W.heroes.record(W.heroes.of(seat)) : null, payment: E.payment || 0, coop: W.coop?.record(seat) || null,
+      // R7: quests (givers, yours, friends' open ones, the towns' events) and the random events (obelisk, camps, plague)
+      quests: W.quests?.record(seat) || null, happen: W.happen?.record() || null,
       // R5: strength, research, power
       profile: E.profile || null, sci: E.sci || 0, lab: labOf(seat)?.id ?? null, power: { ...E.power, ...powerOf(seat) },
       research: E.research ? { lv: { ...E.research.lv }, proj: E.research.proj ? { line: E.research.proj.line, need: E.research.proj.need, left: Math.max(0, E.research.proj.left), paid: E.research.proj.paid } : null, offered: offered(RS, E.research), done: E.research.done || 0 } : null };

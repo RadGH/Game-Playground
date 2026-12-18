@@ -21,7 +21,7 @@ async function init(m) {
   await loadMarchKits();
   STEP = sim.STEP; SNAPN = sim.SNAP;
   M = buildMarch(m.spec);
-  S = sim.createSim({ march: M, kinds: m.kinds, tuning: m.tuning || {}, seed: m.seed || 1, data: m.data || null, ages: m.ages || null, foes: m.foes || null, rules: m.rules || null, research: m.research || null, heroes: m.heroes || null, items: m.items || null });
+  S = sim.createSim({ march: M, kinds: m.kinds, tuning: m.tuning || {}, seed: m.seed || 1, data: m.data || null, ages: m.ages || null, foes: m.foes || null, rules: m.rules || null, research: m.research || null, heroes: m.heroes || null, items: m.items || null, quests: m.quests || null });
   post({ t: 'ready', ms: Date.now() - t, gridVersion: M.grid.version });
   for (const q of queue.splice(0)) handle(q);
   running = true; t0 = performance.now(); done = 0;
@@ -99,6 +99,15 @@ function test(m) {
     case 'give': { if (!h) return null; const why = S.heroes.items.add(h, m.item, m.charges ?? null); return why || true; }
     case 'pitch': { if (!h) return null; const k = h.hd.bag.findIndex(s => !s); if (k < 0) return 'full'; h.hd.bag[k] = { id: m.item, charges: null }; const r = S.heroCmd(m.seat ?? 0, { t: 'pitch', slot: k }); return r.ok ? [...S.works.town.buildings.values()].filter(b => b.seat === (m.seat ?? 0) && b.camp).map(b => ({ id: b.id, kind: b.kind, x: b.x, z: b.z })) : r.reason; }
     case 'drop': { S.heroes.items.dropAt(m.item, m.x, m.z); return true; }
+    // R7 (pictures and checks): the event roll at a number; a town giver with a quest of a type; the quests' and events' records
+    case 'roll': return S.happen ? S.happen.roll(m.n) : null;
+    case 'giver': { const Q = S.quests; if (!Q) return null; const g = Q.givers.find(o => !o.wander && !o.quest && o.ud === 1 && (m.town == null || o.town === m.town)) || Q.givers.find(o => !o.wander && (m.town == null || o.town === m.town)); g.quest = { type: m.type || 'slay' }; g.ud = 1; S.drain && 0; return Q.giverRec(g); }
+    case 'quests': return { q: S.quests?.record(m.seat ?? 0), h: S.happen?.record() };
+    // a rebel camp at (x, z) grown at once (its four buildings standing, a war band, guards and a worker) — the frame check
+    case 'camp': { const HP = S.happen; if (!HP) return null; if (!HP.campQueued) HP.roll(20); HP.placeCamp({ x: m.x, z: m.z, id: 'test' }); const c = HP.camps.at(-1), cu = S.unit(c.unit); if (!cu) return null;
+      for (const d of [1, 3, 5, 7]) { const kind = S.questData.rebelCamps.build[d], a = 45 * d * Math.PI / 180, r = 4 * d + 30; const id = S.spawn(kind, cu.x + Math.cos(a) * r, cu.z + Math.sin(a) * r, -1); const s = S.unit(id); if (s) { s.mode = 'hold'; s.rebelBuilt = true; } }
+      c.mana = 25; HP.grow(); if (m.band) { const b = HP.bands.at(-1); if (b) S.order(b.ids, m.band[0], m.band[1], { mode: 'amove', side: 'raiders', loose: true }); }
+      return { id: c.unit, at: c.at, band: HP.bands.at(-1)?.ids.length || 0 }; }
     case 'win': { const b = S.unit(S.foes.keep.boss); if (b) S.combat.die(b, { seat: 0 }, 'killed'); return true; }
     case 'lose': { const h = S.heroes.of(0); if (h) { h.hd.lives = 0; h.hd.safeUntil = 0; S.combat.die(h, null, 'killed'); } const em = S.works.emp(0); if (em) { em.E.fallen = true; for (const u of S.units) if (u.seat === 0 && !u.dead && !u.hd) S.combat.die(u, null, 'fallen'); } S.tuning.grace = 0; return true; }
   }

@@ -20,6 +20,9 @@ const LATE = args.includes('--late');
 // R6: --heroes = three heroes of book level 10 (a Wizard, a Necromancer with his servants, a Ranger) casting every skill they
 // have, in turn, into the battle the whole time (volcanoes, chain lightning, fire and thorn rings, Death Quake…); --out r6
 const HEROES = args.includes('--heroes');
+// R7: --camp = a rebel camp beside the battle, grown at once (tent, guard tower, barracks, watch tower, long tower, guards,
+// a worker) and its war band marching into the fight; the view between the two; --out r7
+const CAMP = args.includes('--camp');
 const OUT = join(HERE, '../tests/shots/' + flag('--out', 'r3')); mkdirSync(OUT, { recursive: true });
 
 const browser = await chromium.launch({ args: ['--enable-precise-memory-info', '--disable-gpu-vsync', '--disable-frame-rate-limit'] });
@@ -34,7 +37,7 @@ try {
   await page.waitForFunction(() => window.gameEye?.state().mode === 'play', null, { timeout: 300000 });
   await page.waitForTimeout(2000);
   // the field: open meadow east of the Crossing; a line of towers between the sides; the armies 46 m apart
-  const set = await page.evaluate(async ([LATE, HEROES]) => {
+  const set = await page.evaluate(async ([LATE, HEROES, CAMP]) => {
     const a = window.crownmarch, U = a.units, c = a.M.places.crossing.at, x0 = c[0] + 70, z0 = c[1] + 40;
     await U.cmd(0, { t: 'unpack' });
     await U.test({ what: 'tune', values: { grace: 0, lairs: 0, waves: 0 } });
@@ -63,8 +66,12 @@ try {
       heroes = list.length;
       a.select(new Set([a.heroId]));          // (you cast with your hero chosen: his card is up — the one full body)
     }
-    return { heroes, x0, z0, mine: mine.length, foes: foes.length, towers: towers.filter(Boolean).length, hall: !!hall, kinds: [...new Set(a.units.list.filter(r => r && !r.dead).map(r => r.kind))].length };
-  }, [LATE, HEROES]);
+    let camp = null;
+    if (CAMP) camp = await U.test({ what: 'camp', x: x0 + 34, z: z0 - 30, band: [x0, z0] });
+    const cx = CAMP ? x0 + 16 : x0, cz = CAMP ? z0 - 4 : z0;
+    return { camp, cx, cz, heroes, x0, z0, mine: mine.length, foes: foes.length, towers: towers.filter(Boolean).length, hall: !!hall, kinds: [...new Set(a.units.list.filter(r => r && !r.dead).map(r => r.kind))].length };
+  }, [LATE, HEROES, CAMP]);
+  set.x0 = set.cx; set.z0 = set.cz;
   out.setup = set; out.heroes = HEROES;
   console.log('setup', JSON.stringify(set));
   // every troop type baked before measuring

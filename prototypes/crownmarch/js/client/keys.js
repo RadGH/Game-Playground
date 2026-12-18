@@ -29,6 +29,7 @@ export const KEYS = [
   { group: 'Hero', id: 'skill6', name: 'Sixth skill', keys: ['Digit6'], pad: [] },
   { group: 'Hero', id: 'skill7', name: 'Seventh skill', keys: ['Digit7'], pad: [] },
   { group: 'Hero', id: 'bag', name: 'His bag', keys: ['KeyI'], pad: [] },
+  { group: 'Hero', id: 'quests', name: 'Quests (the quest log)', keys: ['KeyM'], pad: [] },
   { group: 'Hero', id: 'shop', name: 'The shops (in a trader town)', keys: ['KeyO'], pad: [] },
   { group: 'Hero', id: 'camp', name: 'Camp (rest to full life)', keys: ['KeyK'], pad: [] },
   { group: 'Town', id: 'build', name: 'Build (workers chosen)', keys: ['KeyB'], pad: [3] },

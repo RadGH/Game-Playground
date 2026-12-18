@@ -6,7 +6,7 @@
 //
 // A client says hello { v, token, ticket? } and gets welcome { token, build }; an older page (another PROTOCOL) gets
 // err { code: 'version' } and the page tells the player to reload.
-export const PROTOCOL = 3;                    // 1: R4 — rooms, seats, the binary unit stream, co-op orders; 2: R5 — research, strengths, power, the airship; 3: R6 — hero classes and ways, skills, items, shops, the camp, mercenaries
+export const PROTOCOL = 4;                    // 1: R4 — rooms, seats, the binary unit stream, co-op orders; 2: R5 — research, strengths, power, the airship; 3: R6 — hero classes and ways, skills, items, shops, the camp, mercenaries; 4: R7 — quests (take, hand in), the random events
 export const STEP_HZ = 20;                    // the sim's own step (js/sim/sim.js STEP = 0.05 s)
 export const SNAP_EVERY = 2;                  // a unit update every 2nd step: 10 a second
 export const FAR_EVERY = 5;                   // your own units out of your view: every 5th update (2 a second)
@@ -65,7 +65,9 @@ export const CLIENT_MSGS = Object.freeze({
 export const CMD_TYPES = new Set(['unpack', 'build', 'line', 'chop', 'work', 'upgrade', 'age', 'train', 'untrain', 'econ', 'gate', 'pulldown', 'research', 'abort', 'profile', 'board', 'land']);
 export const HERO_TYPES = new Set(['spend', 'camp', 'taunt',
   // R6: skills, the bag, shops, the Builder's camp, mercenaries, the hero's way
-  'cast', 'toggle', 'type', 'buy', 'sell', 'use', 'drop', 'put', 'take', 'hire', 'combine', 'pitch', 'enter', 'leave', 'travel', 'forge', 'brew', 'sacrifice', 'gift', 'temple', 'up']);
+  'cast', 'toggle', 'type', 'buy', 'sell', 'use', 'drop', 'put', 'take', 'hire', 'combine', 'pitch', 'enter', 'leave', 'travel', 'forge', 'brew', 'sacrifice', 'gift', 'temple', 'up',
+  // R7: take a quest (walk to its giver), hand a quest's item to a Captain
+  'quest', 'handin']);
 export const COOP_TYPES = new Set(['hire', 'fire', 'pay', 'giveFood', 'giveTp', 'share']);
 
 function typeOk(v, type) {
@@ -119,12 +121,16 @@ export function createBuckets(now) {
 //   NEAR  — only pages whose view is near where it happened (missiles, hits, deaths far off) — or about their own seat
 //   DROP  — never sent (the sim's own bookkeeping: formation slots, settling)
 export const EVENT_ROUTE = {
-  ALL: new Set(['item+', 'item-', 'b+', 'b-', 'b', 'gate', 'tree', 'cell', 'fire+', 'fire-', 'wave', 'strength', 'victory', 'defeat', 'defeatSoon', 'boss', 'hero', 'empire', 'hired', 'fired', 'pay', 'gift', 'share', 'paid', 'fallen', 'heroFallen', 'deserted', 'era']),
+  ALL: new Set(['item+', 'item-', 'b+', 'b-', 'b', 'gate', 'tree', 'cell', 'fire+', 'fire-', 'wave', 'strength', 'victory', 'defeat', 'defeatSoon', 'boss', 'hero', 'empire', 'hired', 'fired', 'pay', 'gift', 'share', 'paid', 'fallen', 'heroFallen', 'deserted', 'era',
+    // R7: the quest givers, the towns' events, the Black Obelisk, rebel camps and their war bands
+    'giver', 'giver-', 'campAttack', 'campEnd', 'wagon', 'wagonEnd', 'obelisk', 'rebelCamp', 'rebelBand']),
   SEAT: new Set(['emp', 'say', 'tick', 'age', 'ageStart', 'spent', 'book', 'built', 'unpacked', 'trained', 'wood', 'rank', 'levelup', 'heroDown', 'camp', 'rested', 'revived', 'taunt', 'research', 'researched', 'profile', 'power', 'boarded', 'landed',
-    'bag', 'bought', 'sold', 'used', 'combined', 'pitched', 'forged', 'brewed', 'sacrificed', 'gifted', 'towerUp', 'hiredMerc', 'tp', 'toggled', 'heroType', 'inv', 'spirit']),
+    'bag', 'bought', 'sold', 'used', 'combined', 'pitched', 'forged', 'brewed', 'sacrificed', 'gifted', 'towerUp', 'hiredMerc', 'tp', 'toggled', 'heroType', 'inv', 'spirit',
+    'quest', 'questMonster', 'handIn', 'rats', 'plague', 'boom', 'plagueEnd', 'boomEnd']),
   NEAR: new Set(['shot', 'boom', 'dmg', 'died', 'creeps', 'respawn', 'grew', 'shrank', 'upgraded', 'miss', 'stun', 'heal',
-    'cast', 'pulse', 'wave', 'ray', 'burst', 'trap', 'buff', 'seen', 'inside', 'outside', 'travelled', 'called', 'templeSpell']),
-  DROP: new Set(['order', 'reface', 'settled', 'attack', 'bp']),
+    'cast', 'pulse', 'wave', 'ray', 'burst', 'trap', 'buff', 'seen', 'inside', 'outside', 'travelled', 'called', 'templeSpell',
+    'questPaid', 'rebelBuild']),
+  DROP: new Set(['order', 'reface', 'settled', 'attack', 'bp', 'roll']),
 };
 
 // ------------------------------------------------------------------------------------------------ seat looks

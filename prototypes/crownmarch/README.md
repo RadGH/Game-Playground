@@ -1,22 +1,22 @@
 # Crownmarch (working name)
 
-**Status:** R6 (2026-12-18) — heroes in full, on top of R5's ages and research and R4's co-op (room server live since
-2026-12-18; R6 needs it redeployed: protocol 3). Play opens the **hero chooser**: seven classes (Warrior, Ranger,
-Necromancer, Monk, Cleric, Wizard, Trader), each with its book of skills from level 1 to 10 with the map's numbers — taunts
-and battle cries, poisoned arrows and a ring of thorns, bone servants and Death Quake, vanishing and Shield of Fear, heals and
-the Light Ray, fireballs, chain lightning and a volcano, trade points, gold strikes and a coin swarm — and three ways:
-**Freelancer** (+75% experience), **Builder** (a camp from rocks, wood and iron: hideout, campfire, forge, library, crate,
-traps, temple, a tower to level 10), **General** (mercenaries from the Captain, who die with him). The hero's card has his
-skill bar (tap, or keys 1–7; ground spells ask where), his window the sheet, the book with every number, the bag (one
-armour, one helm, one weapon). The trader towns now have **shops** (trade points; sold for half), potions, and every kill
-may drop a material that lies on the ground. Forging and brewing are the map's recipes. Every cast is drawn with the Spell
-Kit at its true size. Saves from R5 still load (the Warrior chooses his way once); R5 pages are told to reload.
+**Status:** R7 (2026-12-18) — quests and events, on top of R6's heroes, R5's ages and research and R4's co-op (room server
+live since 2026-12-18; R7 needs it redeployed: protocol 4, save format 4 — R6 saves still load). The townsfolk of Westford and
+Eastmere have **quests** (a gold mark over a head; tap for the offer: what to do, where, the experience at your level): slay a
+beast that fits your level, fetch a magical potion from one, carry a map or medicine to the Captain, an ambush, **defend a
+town's children** for 90 s, **guard the cargo wagon** between the towns; later, wanderers out in the wilds give quests too.
+Every hero near when a quest is done is paid (the map's QuestReward / QuestReward2 at his own level). The hero's window has a
+**Quests** tab (M); a gold arrow at the screen's edge points to your quest with its distance; the corner map marks givers,
+quests, rebel camps and the obelisk. Every 56 s the map's **event roll**: rats eat food, plague, a baby boom, the **Black
+Obelisk** (break it in 10 minutes or the Regent's Strength grows by 2), **rebel camps** that raise towers and a barracks and send
+war bands until burnt. Soldiers below 200 happiness **desert to the Rebels** and turn on you. Big events come as a banner with
+where and what to do.
 **Play:** solo `http://localhost:8401/prototypes/crownmarch/`; together: start the dev room server
 (`cd prototypes/crownmarch && node server/main.mjs`, port 8730, worlds in `server/saves/dev/`), then Play together (or
 `?together`; an invite is `?join=CODE`). A phone on the LAN: `http://192.168.1.111:8401/prototypes/crownmarch/`.
 Tuning panel: the ` key, ☰ → Tuning, or `?tune` (*Last age reachable* 13 opens the Steam Age's power line). A bot builds
 your solo town: `?play=1&bot=1`; a hero without the chooser: `?hero=wizard:builder` (class:way) (`&collect=1`: one of every building and unit as its age opens), the sim faster: `?speed=4`.
-**Next:** R7 — quests and events (quest givers, quest monsters, camp defence, the cargo wagon, the 56 s event roll), PLAN rounds.
+**Next:** R8 — the Black Keep in full (the whole garrison and the Rebels nearby, the wave armies, the difficulty vote, the boss fight), PLAN rounds.
 **Parked:** a rivals mode, a hands-on hero mode, random maps until R11, the full caretaker bot (R10), ages 13–20 and their units, the tech tiers' elite units and the
 rest of the power line (R9) — all in docs/PLAN.md.
 
@@ -78,6 +78,10 @@ Kit, Icon Kit, UI Kit.
 | `js/sim/skills.js` | R6: the map's level formulas, skills by book, every cast (foe / ground / self), passives, auras (Bond of Death, Shield of Fear, Holy Light, the horns, the Enchanter's), Unholy Strength's autocast, Heal's, lasting effects (rings, pulses, waves, the light ray, storms, coins, wards), spirits, Trade Flow — pure |
 | `js/sim/items.js` | R6: the bag and the slot rule, what items give, buying and selling in a trader town, using things (potions, wards, scrolls, gifts, a thrown rock, Call to Arms), drops and things on the ground, building contents, forging and brewing — pure |
 | `js/sim/camp.js` | R6: the Builder's kits, pitching, the hideout, travel to a campfire, the forge, the library, the temple (sacrifice, gifts, great spells), traps, the tower's levels — pure |
+| `data/quests.json` | R7: the quests and the random events in the map's numbers — givers, quest types, the monster table by hero level, the rewards, a town's defence, the cargo wagon, the 56 s roll, the Black Obelisk, rebel camps, the deserters' army, the lairs' jobs |
+| `js/sim/quests.js`, `js/sim/happen.js` | R7: quests (givers in the towns and the wilds, taking, quest monsters, items handed to the Captains, defending a town, the cargo wagon, rewards by where heroes stand) and the random events (rats, plague, baby boom, the Black Obelisk, rebel camps with workers, towers, a barracks, war bands and guards, the deserters' army) — pure |
+| `js/client/quest-ui.js` | R7: the givers drawn (townsfolk and wanderers) with a gold mark, a gold marker over your quest's target and an edge arrow with its distance, the corner map's marks, the quest offer, the quest log (the hero window's Quests tab) |
+| `tools/make-r7-rows.mjs`, `tools/r7-run.mjs`, `tests/quests.test.mjs`, `tests/r7-shots.mjs` | R7: the new rows (Rebels 11–30, the rebel camp and its buildings, the Black Obelisk, quest monsters, the cargo wagon, children, the Warchief, quest items); the 30-minute run with quests and events; the node tests (odds over 10,000 rolls, every quest paid by its formula, desertion, the obelisk, camps, saving + the R6 fixture, protocol 4); the browser walk-through (shots in `tests/shots/r7/`) |
 | `js/sim/mercs.js` | R6: the Captain's mercenaries for a General (15 rations), their growth with his level, his pace, the Defender's taunt and the Enchanter's spells, Call to Arms, death with the hero — pure |
 | `js/client/hero-ui.js` | R6: the hero chooser, the hero's card (bars, the skill bar with its cooldowns, keys 1–7), his window (sheet with the weapon skills, the class book with every number, the bag with item cards, camp kits, band), the trader town's shops and the Captain, the camp buildings' windows |
 | `js/client/spell-look.js`, `data/spell-looks.json` | R6: the Spell Kit's looks for every skill, temple spell and trap at the size the sim says; the Coin Swarm's coins |

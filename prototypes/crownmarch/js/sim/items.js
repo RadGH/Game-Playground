@@ -152,7 +152,7 @@ export function createItems(ctx, H, I) {
   }
   // ---------------------------------------------------------------- the ground: drops and things put down
   function dropAt(id, x, z, charges = null) {
-    if (ground.length >= H.drops.max) { const o = ground.shift(); events.push({ t: 'item-', gid: o.gid }); }
+    if (ground.length >= H.drops.max) { const k = Math.max(0, ground.findIndex(o => !I.items[o.id]?.quest)); const [o] = ground.splice(k, 1); events.push({ t: 'item-', gid: o.gid }); }
     const g = { gid: nextG++, id, charges: charges ?? I.items[id]?.charges ?? null, x: r1(x), z: r1(z), at: now() };
     ground.push(g); events.push({ t: 'item+', g: { ...g } });
     return g;
@@ -193,11 +193,12 @@ export function createItems(ctx, H, I) {
     // ground items: picked up by a hero walking over them (room in his bag), gone after a while
     for (let k = ground.length - 1; k >= 0; k--) {
       const g = ground[k];
-      if (t0 - g.at > H.drops.lie) { ground.splice(k, 1); events.push({ t: 'item-', gid: g.gid }); continue; }
+      if (t0 - g.at > H.drops.lie && !I.items[g.id]?.quest) { ground.splice(k, 1); events.push({ t: 'item-', gid: g.gid }); continue; }     // (R7: a quest's potion lies until taken, as the map's)
       if (t0 < g.at) continue;
       for (const h of ctx.heroes.heroes) {
         if (h.dead || h.hd.fallen || h.hd.reviving || h.hd.inside) continue;
-        if ((h.x - g.x) ** 2 + (h.z - g.z) ** 2 > H.drops.pick ** 2) continue;
+        const pr = I.items[g.id]?.quest ? 4.5 : H.drops.pick;          // (R7: a quest's potion: a walk to its 4 m cell picks it up)
+        if ((h.x - g.x) ** 2 + (h.z - g.z) ** 2 > pr * pr) continue;
         if (slotRefusal(I, bagOf(h.hd), g.id)) continue;
         ground.splice(k, 1); add(h, g.id, g.charges);
         events.push({ t: 'item-', gid: g.gid, by: h.id, seat: h.seat, item: g.id });

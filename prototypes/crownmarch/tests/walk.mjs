@@ -164,6 +164,26 @@ export default {
         await page.evaluate(async () => { const a = window.crownmarch, w = a.units.list.find(u => u && u.kind === 'worker'); const ids = await a.units.test({ what: 'spawn', kind: 'musketeer2', n: 1, x: w.x + 8, z: w.z + 8, seatOf: 0 }); a.chooseBuilding(null); a.select(new Set(ids)); a.jumpTo(w.x + 8, w.z + 8); a.cam.dist = 40; });
         await page.waitForSelector('.cm-card .cm-abil'); },
       live: true, input: ['KeyW:600', 'wait:300'], inputPhone: async page => { await page.locator('[data-cmd=hold]').tap(); await page.waitForTimeout(400); } },
+    // R9: the late ages — the Advanced Lab's card (its tech tiers, one still shut, the reason on its button), the Star Tower's
+    // card and its aim (Launch → the spot), a tank's card (its abilities in words)
+    { name: 'advlab-card', open: async page => {
+        const id = await page.evaluate(async () => { const a = window.crownmarch, w = a.units.list.find(u => u && u.kind === 'worker'); Object.assign(a.tuning, { ageCap: 20 }); await a.units.test({ what: 'tune', values: { ageCap: 20 } }); await a.units.test({ what: 'age', n: 20 }); await a.units.test({ what: 'levels', lv: { infantry: 3, machines: 6, flight: 2 } });
+          await a.units.test({ what: 'raise', kind: 'fusionplant', x: w.x - 40, z: w.z + 40 }); const b = await a.units.test({ what: 'raise', kind: 'advlab', x: w.x + 30, z: w.z + 30 }); return b.id; });
+        await page.waitForFunction(id => !!window.crownmarch.town.buildings.get(id), id, { timeout: 10000 });
+        await page.evaluate(id => { const a = window.crownmarch, b = a.town.buildings.get(id); a.select(new Set()); a.jumpTo(b.x, b.z); a.cam.dist = 40; a.chooseBuilding(b); }, id);
+        await page.waitForSelector('.cm-card [data-cmd=train][data-arg=knight]'); },
+      input: ['click:[data-cmd=train][data-arg=knight]', 'wait:900'], inputPhone: async page => { await page.locator('[data-cmd=train][data-arg=knight]').tap(); await page.waitForTimeout(900); } },
+    { name: 'star-tower', open: async page => {
+        const id = await page.evaluate(async () => { const a = window.crownmarch, w = a.units.list.find(u => u && u.kind === 'worker'); await a.units.test({ what: 'raise', kind: 'fusionplant', x: w.x - 40, z: w.z - 40 }); const b = await a.units.test({ what: 'raise', kind: 'startower', x: w.x + 30, z: w.z - 30 }); return b.id; });
+        await page.waitForFunction(id => !!window.crownmarch.town.buildings.get(id), id, { timeout: 10000 });
+        await page.evaluate(id => { const a = window.crownmarch, b = a.town.buildings.get(id); a.select(new Set()); a.jumpTo(b.x, b.z); a.cam.dist = 40; a.chooseBuilding(b); }, id);
+        await page.waitForSelector('.cm-card [data-cmd=wonder]'); },
+      input: ['click:[data-cmd=wonder]', 'wait:700'], inputPhone: async page => { await page.locator('[data-cmd=wonder]').tap(); await page.waitForTimeout(700); },
+      close: async page => { await page.evaluate(() => { const a = window.crownmarch; a.aim = null; a.tv.ring(null); a.chooseBuilding(null); }); await page.waitForTimeout(300); } },
+    { name: 'tank-card', open: async page => {
+        await page.evaluate(async () => { const a = window.crownmarch, w = a.units.list.find(u => u && u.kind === 'worker'); const ids = await a.units.test({ what: 'spawn', kind: 'assaulttank', n: 1, x: w.x + 10, z: w.z + 10, seatOf: 0 }); a.chooseBuilding(null); a.select(new Set(ids)); const r = a.units.byId.get(ids[0]); a.jumpTo(r.x, r.z); a.cam.dist = 30; });
+        await page.waitForSelector('.cm-card .cm-abil'); },
+      live: true, input: ['KeyW:600', 'wait:300'], inputPhone: async page => { await page.locator('[data-cmd=hold]').tap(); await page.waitForTimeout(400); } },
     // the end of the game: lose (everyone has fallen; Back to the title reloads), then win (the Iron Regent falls) — each its own screen
     { name: 'lose', open: async page => { await page.evaluate(() => { const a = window.crownmarch; a.units.test({ what: 'lose' }); a.units.worker.postMessage({ t: 'speed', speed: 12 }); }); await page.waitForSelector('.cm-end-lose', { timeout: 60000 }); await page.waitForTimeout(600); },
       close: async (page, ctx) => { await tapOr(page, ctx, '[data-end=title]'); await mode(page, 'title'); await page.waitForTimeout(1500); } },

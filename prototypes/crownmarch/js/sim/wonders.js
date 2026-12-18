@@ -110,7 +110,7 @@ export function createWonders(ctx, { buildings: K }) {
   function onDeath(u) {
     const row = ctx.combat.row(u.kind);
     if (u.kind === 'falling_star' && !u.blasted) { u.blasted = true; u.gone = true; blast(u.x, u.z, WONDER.star, { seat: u.seat, by: u.id, kind: 'star', skip: u }); }
-    else if (row.blast && !u.blasted) { u.blasted = true; blast(u.x, u.z, [[row.blast.r, row.blast.dmg]], { seat: u.seat, by: u.id, kind: 'bomb', skip: u }); }
+    else if (row.blast && !u.blasted && !u.retired) { u.blasted = true; blast(u.x, u.z, [[row.blast.r, row.blast.dmg]], { seat: u.seat, by: u.id, kind: 'bomb', skip: u }); }
   }
   /** A building destroyed: a plant with a blast goes up (pulled down it goes quietly). */
   function onDestroyed(b, why) {

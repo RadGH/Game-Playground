@@ -166,6 +166,15 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
         changed(b);
         return { ok: true };
       }
+      // R9: Retire (the reference's A07D on every soldier): chosen units of yours leave for good — no price back, no happiness
+      // lost — to make room under the 75 for newer ones (heroes, the wagon and workers stay)
+      case 'retire': {
+        const list = (m.ids || []).map(id => ctx.byId.get(id)).filter(u => u && u.seat === seat && !u.dead && !u.hd && u.kind !== 'wagon' && u.kind !== 'worker' && !unitRow(u.kind).merc && !unitRow(u.kind).summon && !u.guided);
+        if (!list.length) return { ok: false, reason: 'Only your soldiers and machines can retire.' };
+        for (const u of list) { u.aboard = null; u.retired = true; kill(u, 'retired'); u.gone = true; }
+        say(seat, `${fmt(list.length)} retired: room for ${fmt(list.length)} more.`, 'info');
+        return { ok: true, n: list.length };
+      }
       // R9: the two wonders (js/sim/wonders.js)
       case 'launch': case 'rift': return W.wonders ? W.wonders.command(seat, m) : { ok: false, reason: 'No wonders here.' };
       case 'pulldown': {
@@ -817,7 +826,7 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
     town.setNextId(s.town.nextId);
   }
 
-  const W = { town, empires, fires, felled, treeWood, addEmpire, command, stepUnit, step, empire, record, emp, kill, destroy, startFire, completeSite, stepGates, chop, nearestTree, onKill, onLost, trainCheck, unitRow, supply, queued, combat: null, heroes: null, foes: null, coop: null, saveState, loadState,
+  const W = { town, empires, fires, felled, treeWood, addEmpire, command, placed, stepUnit, step, empire, record, emp, kill, destroy, startFire, completeSite, stepGates, chop, nearestTree, onKill, onLost, trainCheck, unitRow, supply, queued, combat: null, heroes: null, foes: null, coop: null, saveState, loadState,
     // R5
     research: RS, applyMods, applyBuildingMods, towerAttack, paused, labOf, powerOf, modsOf, refreshSeat, setProfile: (seat, id) => { const em = emp(seat); if (em) setProfile(em, id); } };
   return W;

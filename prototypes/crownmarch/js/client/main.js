@@ -675,6 +675,7 @@ async function command(cmd, arg) {
     }
     case 'stop': app.stopSelected(); break;
     case 'wonder': if (b) { app.aim = 'wonder:' + b.id; hud.card(); } break;
+    case 'retire': { const r = await send({ t: 'retire', ids }); if (r?.ok) app.select(new Set()); break; }
     case 'wonderoff': app.aim = null; tv.ring(null); hud.card(); break;
     case 'clearsel': if (builder.active) builder.cancel(); else { app.select(new Set()); chooseBuilding(null); } break;
     case 'confirm': builder.confirm(); break;

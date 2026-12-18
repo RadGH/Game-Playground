@@ -63,7 +63,7 @@ export const CLIENT_MSGS = Object.freeze({
   bot:    { fields: { add: '?str:8', remove: '?int' }, rate: 1, burst: 4 },
 });
 /** What each message may carry inside its `msg` (cmd / hero / coop): the sim checks every value again. */
-export const CMD_TYPES = new Set(['unpack', 'build', 'line', 'chop', 'work', 'upgrade', 'age', 'train', 'untrain', 'econ', 'gate', 'pulldown', 'research', 'abort', 'profile', 'board', 'land', 'launch', 'rift']);
+export const CMD_TYPES = new Set(['unpack', 'build', 'line', 'chop', 'work', 'upgrade', 'age', 'train', 'untrain', 'econ', 'gate', 'pulldown', 'research', 'abort', 'profile', 'board', 'land', 'launch', 'rift', 'retire']);
 export const HERO_TYPES = new Set(['spend', 'camp', 'taunt',
   // R6: skills, the bag, shops, the Builder's camp, mercenaries, the hero's way
   'cast', 'toggle', 'type', 'buy', 'sell', 'use', 'drop', 'put', 'take', 'hire', 'combine', 'pitch', 'enter', 'leave', 'travel', 'forge', 'brew', 'sacrifice', 'gift', 'temple', 'up',

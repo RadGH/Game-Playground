@@ -109,6 +109,9 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
     if (fighters) {
       acts.push(btn('amove', 'Attack-move', { hint: 'amove', primary: app.orderMode === 'amove' }), btn('hold', 'Hold', { hint: 'hold' }), btn('patrol', 'Patrol', { hint: 'patrol', primary: app.orderMode === 'patrol' }));
     }
+    // R9: Retire — chosen soldiers or machines of yours leave for good (no price back, no happiness lost): room for newer ones
+    const retirable = list.filter(r => r.seat === app.seat && !r.hero && r.kind !== 'worker' && r.draw !== 'wagon' && !rows[r.kind]?.merc && !rows[r.kind]?.summon && !rows[r.kind]?.guidedRow);
+    if (retirable.length && (app.empire?.age || 1) >= 13) acts.push(btn('retire', retirable.length > 1 ? `Retire ${fmt(retirable.length)}` : 'Retire', { small: 'room for newer ones · no price back' }));
     // R5: the airship — chosen with people: they board it; alone with people aboard: set them down
     const ship = list.find(r => rows[r.kind]?.carry);
     if (ship) {

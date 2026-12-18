@@ -50,7 +50,7 @@ export function createMachines({ scene, M, quality = 'medium', rows = {} }) {
     const mat = vk.vehicleMaterial(), cap = 64;
     const mk = g => { const im = new THREE.InstancedMesh(g, mat, cap); im.count = 0; im.frustumCulled = false; im.castShadow = quality === 'high'; im.receiveShadow = false; root.add(im); return im; };
     const stillGeo = still.length ? geoOf(still) : null;
-    P = { model, key, cap, n: 0, still: stillGeo ? mk(stillGeo) : null, movers: [], rest: [] };
+    P = { model, key, cap, n: 0, still: stillGeo ? mk(stillGeo) : null, movers: [], rest: [], cycle: vk.modelSpec?.(K.vehicle)?.gait?.cycle || 3 };
     for (const [node, list] of moving) P.movers.push({ node, mesh: mk(geoOf(list, node)) });
     model.traverse(o => P.rest.push([o, o.quaternion.clone(), o.position.clone()]));
     P.tris = [P.still, ...P.movers.map(q => q.mesh)].filter(Boolean).reduce((t, im) => t + (im.geometry.index ? im.geometry.index.count : im.geometry.attributes.position.count) / 3, 0);
@@ -77,7 +77,8 @@ export function createMachines({ scene, M, quality = 'medium', rows = {} }) {
       const P = proto(K); if (!P) continue;
       if (P.n >= P.cap) grow(P);
       const d = Math.hypot(r.x - st.lx, r.z - st.lz); st.lx = r.x; st.lz = r.z;
-      st.spin += dt * (r.dead ? 2 : 14); st.walk += d * 1.6;
+      // rotors turn (slowing as a flyer falls); legs stride 2π per gait cycle of ground covered (the kit's rule)
+      st.spin += dt * (r.dead ? 0.4 : 2.2); st.walk += d * 2 * Math.PI / (P.cycle || 3);
       // where it stands: on the ground (a hover tank a little above it), a flyer at its height (falling when shot down)
       const gy = M.walkY(r.x, r.z), fly = K.fly || 0, hover = K.hover || 0;
       const y = gy + hover + (fly ? fly * (r.dead ? Math.max(0, 1 - st.deadT / 2) : 1) + Math.sin(now / 900 + r.id) * 0.25 : 0) - (r.dead && !fly ? Math.min(1, st.deadT / 3) * 1.2 : 0);

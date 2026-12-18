@@ -10,7 +10,7 @@ const args = process.argv.slice(2), flag = (k, d) => { const i = args.indexOf(k)
 const normal = args.includes('--normal');
 const r = await runR5({ mins: +flag('--mins', 360), seed: +flag('--seed', 3), cap: 20, tour: +flag('--tour', 25), r7: normal, T: normal ? {} : { waves: 0, difficulty: 0 } });
 const late = r.list.filter(x => x.age >= 13);
-const out = { conditions: normal ? 'Normal, war bands and events' : 'economy (no war bands, quests or events)', secs: r.secs, gameMins: r.gameMins, worstStepMs: r.worstStepMs,
+const out = { conditions: normal ? 'Normal, war bands and events' : 'economy (no war bands, quests or events)', secs: r.secs, gameMins: r.gameMins, worstStepMs: r.worstStepMs, worstAt: r.worstAt, slowSteps: r.slow,
   ages: r.ages, capAtMin: r.capAt == null ? null : Math.round(r.capAt / 6) / 10, researchedLevels: r.levels, powerCuts: r.power.filter(p => p.off).length,
   late: { total: late.length, reached: late.filter(x => x.at != null).length, missing: late.filter(x => x.at == null).map(x => `${x.name} (${x.age})`) },
   wonders: r.empireLog.filter(l => /fired at/.test(l)), hallsLost: r.hallsLost, fallen: r.fallen, errors: r.errors, last: r.last };

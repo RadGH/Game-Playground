@@ -188,12 +188,12 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
     // R9: a shell (a short hot slug), a rocket (a body with a bright tail), a bomb falling, a plasma blob in its arc; rays and
     // a coil's lightning are beams from the shooter to the mark (a unit box stretched along its length)
     shell: new THREE.BoxGeometry(0.16, 0.16, 0.9), rocket: new THREE.BoxGeometry(0.2, 0.2, 1.4), bomb: new THREE.IcosahedronGeometry(0.45, 1), plasma: new THREE.IcosahedronGeometry(0.5, 1),
-    ray: new THREE.BoxGeometry(0.14, 0.14, 1).translate(0, 0, 0.5), spark: new THREE.BoxGeometry(0.22, 0.22, 1).translate(0, 0, 0.5),
+    ray: new THREE.BoxGeometry(0.07, 0.07, 1).translate(0, 0, 0.5), spark: new THREE.BoxGeometry(0.16, 0.16, 1).translate(0, 0, 0.5),
   };
   // (shots in flight glow a little: lessons rule 104b)
   const flyMat = { arrow: new THREE.MeshBasicMaterial({ color: '#fff0c0' }), spear: new THREE.MeshBasicMaterial({ color: '#ffe0a0' }), ball: new THREE.MeshBasicMaterial({ color: '#fff8e0' }), bolt: new THREE.MeshBasicMaterial({ color: '#ffe68a' }), stone: new THREE.MeshLambertMaterial({ color: '#b8b0a2', emissive: '#3a342a' }), boulder: new THREE.MeshLambertMaterial({ color: '#9a9288', emissive: '#2a2620' }),
     shell: new THREE.MeshBasicMaterial({ color: '#ffd27a' }), rocket: new THREE.MeshBasicMaterial({ color: '#ffb060' }), bomb: new THREE.MeshLambertMaterial({ color: '#4a4c46', emissive: '#201810' }),
-    plasma: new THREE.MeshBasicMaterial({ color: '#9ff0ff' }), ray: new THREE.MeshBasicMaterial({ color: '#ff5a6e' }), spark: new THREE.MeshBasicMaterial({ color: '#bfe4ff' }) };
+    plasma: new THREE.MeshBasicMaterial({ color: '#9ff0ff' }), ray: new THREE.MeshBasicMaterial({ color: '#ff6a7a', transparent: true, opacity: 0.75 }), spark: new THREE.MeshBasicMaterial({ color: '#cfeaff', transparent: true, opacity: 0.85 }) };
 const BEAM = new Set(['ray', 'spark']);
   const fly = {}; for (const k of Object.keys(flyGeo)) { fly[k] = new THREE.InstancedMesh(flyGeo[k], flyMat[k], 600); fly[k].count = 0; fly[k].frustumCulled = false; fly[k].name = 'missiles ' + k; scene.add(fly[k]); }
   const flying = [];
@@ -325,7 +325,7 @@ const BEAM = new Set(['ray', 'spark']);
       } else {
         _c.copy(r.seat === seatAt() ? mineCol : allyCol[g] || allyCol[0]);
         if (K.marker === 'ring') { marks.ring.setMatrixAt(nr, _m); marks.ring.setColorAt(nr, _c); nr++; }
-        else { if (r.draw === 'wagon') _m.makeScale(2.4, 1, 2.4).setPosition(r.x, r.y - (r.fly || 0) + 0.05, r.z); else if (r.draw === 'piece' || r.draw === 'vehicle') _m.makeScale(r.fly ? 3 : 2, 1, r.fly ? 3 : 2).setPosition(r.x, r.y - (r.fly || 0) + 0.05, r.z); marks.disc.setMatrixAt(nd, _m); marks.disc.setColorAt(nd, _c); nd++; }
+        else { if (r.draw === 'wagon') _m.makeScale(2.4, 1, 2.4).setPosition(r.x, r.y - (r.fly || 0) + 0.05, r.z); else if (r.draw === 'piece' || r.draw === 'vehicle') { const s = Math.max(r.fly ? 3 : 2, (rows[r.kind]?.r || 1) * 1.9 * (rows[r.kind]?.drawScale || 1)); _m.makeScale(s, 1, s).setPosition(r.x, r.y - (r.fly || 0) + 0.05, r.z); } marks.disc.setMatrixAt(nd, _m); marks.disc.setColorAt(nd, _c); nd++; }
         marks.rim.setMatrixAt(nm++, _m);
         if (r.hero && nh < 16 && r.seat === seatAt()) { _m.makeScale(dz, 1, dz).setPosition(r.x, r.y - (r.fly || 0) + 0.07, r.z); marks.hero.setMatrixAt(nh++, _m); }
       }

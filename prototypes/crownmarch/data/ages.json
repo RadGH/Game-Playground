@@ -17,10 +17,10 @@
     {"n":13,"name":"Steam Age","gold":4800,"wood":8750,"opens":["house:5","powerplant","smallplant","coalplant","stoneshooter","commando","knight","swifttank","rotorscout","fieldgun","sparker","factory","advlab","sparkworks","gatling","implosion","stormcoil","skyguard"]},
     {"n":14,"name":"Foundry Age","gold":6300,"wood":10500,"opens":["assassin3","medic","smalltank","skyscout","heli","airfield"]},
     {"n":15,"name":"Rail Age","gold":8120,"wood":12500,"opens":["commando2","fieldgun2","tank","bomberheli","cannontower","wall4","gate4"]},
-    {"n":16,"name":"Spark Age","gold":10500,"wood":15000,"opens":["holycannon","assaulttank","flaktank","heli2","nuclearplant"]},
+    {"n":16,"name":"Spark Age","gold":10500,"wood":15000,"opens":["nuclearplant","holycannon","assaulttank","flaktank","heli2"]},
     {"n":17,"name":"Lightning Age","gold":13500,"wood":17500,"opens":["trooper","sniper","assassin4","medic2","ghost","raytank","rocketflyer","bomberheli2","walker1","fighter1","bombwalker","bombworks","robotics","stormcoil2"]},
-    {"n":18,"name":"Skyship Age","gold":17000,"wood":21000,"opens":["house:6","trooper2","walker2","fighter2","lighttower","machinegun","rocketry","concussion","aatower","solarplant"]},
-    {"n":19,"name":"Star Age","gold":22000,"wood":25000,"opens":["bomber","satellite","walker3","fighter3","artillery","wall5","gate5","fusionplant"]},
+    {"n":18,"name":"Skyship Age","gold":17000,"wood":21000,"opens":["house:6","solarplant","trooper2","walker2","fighter2","lighttower","machinegun","rocketry","concussion","aatower"]},
+    {"n":19,"name":"Star Age","gold":22000,"wood":25000,"opens":["fusionplant","bomber","satellite","walker3","fighter3","artillery","wall5","gate5"]},
     {"n":20,"name":"Bright Age","gold":30000,"wood":30000,"opens":["lasersoldier","shadowblade","mortar","longgun","shadeflyer","greatbomber","starflyer","lasertank","destroyer","startower","riftengine","whirlwind","lasertower","concussion2","stormcoil3","flaktower"]}
  ],
  "r2": 4,

@@ -329,7 +329,7 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
       let sh = 0; for (const [r, s] of R) if (d <= r) { sh = s; break; }
       if (t === b) sh = 1; if (sh > 0) hit(src, b, true, sh === 1 ? m.blow : { ...m.blow, dmg: m.blow.dmg * sh });
     }
-    events.push({ t: 'boom', at: [r1(lx), r1(lz)], r: far, k: m.kind });
+    events.push({ t: 'boom', at: [r1(lx), r1(lz)], r: R[0][0], k: m.kind });          // (the dust ring: the inner, full-damage ring)
   }
   /** What a blow carries: damage, kind, bonuses (rank, the Warrior's Might), a critical roll. */
   function blowOf(u) {
@@ -450,11 +450,12 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
     else ctx.setAct(u, 5);
     const killer = by && !by.building ? by : null;
     events.push({ t: 'died', id: u.id, seat: u.seat, kind: u.kind, why, by: killer?.id ?? null, bySeat: by?.seat ?? null, at: [r1(u.x), r1(u.z)] });
-    if (u.seat >= 0 && why !== 'expired' && why !== 'fallen') ctx.works?.onLost?.(u);      // anything of an empire's lost: −5 happiness (the reference)
+    if (u.seat >= 0 && why !== 'expired' && why !== 'fallen' && why !== 'retired') ctx.works?.onLost?.(u);      // (R9: retired: no happiness lost — the reference)      // anything of an empire's lost: −5 happiness (the reference)
     if (why === 'killed' && by && hostile(u.seat, by.seat ?? 0) && (by.seat ?? -1) >= 0) {
       // a kill: rank, happiness, XP for the heroes near
       if (killer?.hd) killer.hd.kills = (killer.hd.kills || 0) + 1;
-      if (killer && !killer.hd) { const r0 = rankOf(R, killer.kills || 0); killer.kills = (killer.kills || 0) + 1; const r1_ = rankOf(R, killer.kills); if (r1_ > r0) events.push({ t: 'rank', id: killer.id, seat: killer.seat, rank: r1_, name: R.ranks.list[r1_].name }); }
+      // (R9: never the Falling Star: it has no rank)
+      if (killer && !killer.hd && !killer.civil) { const r0 = rankOf(R, killer.kills || 0); killer.kills = (killer.kills || 0) + 1; const r1_ = rankOf(R, killer.kills); if (r1_ > r0) events.push({ t: 'rank', id: killer.id, seat: killer.seat, rank: r1_, name: R.ranks.list[r1_].name }); }
       ctx.works?.onKill?.(by.seat, u);
       const xp = killXp(u.level, { hero: !!(u.captain || row(u.kind).boss), creep: u.seat === SIDE.CREEPS, rate: diff().xp }) * tn('heroXp', 1);
       ctx.heroes?.shareXp(u, xp, by.seat);

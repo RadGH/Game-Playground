@@ -47,7 +47,7 @@ try {
     const test = (page, m) => page.evaluate(m => window.crownmarch.units.test(m), m);
     const cmd = (page, m) => page.evaluate(m => window.crownmarch.units.cmd(0, m), m);
     const look = (page, x, z, dist = 70, yaw = null, pitch = null) => ev(page, ([x, z, d, y, p]) => { const a = window.crownmarch; a.jumpTo(x, z); a.cam.dist = d; if (y != null) a.cam.yaw = y; if (p != null && 'pitch' in a.cam) a.cam.pitch = p; }, [x, z, dist, yaw, pitch]);
-    const pickB = (page, id) => ev(page, id => { const a = window.crownmarch, b = [...a.town.buildings.values()].find(q => q.id === id); a.chooseBuilding(b); }, id);
+    const pickB = async (page, id) => { await page.waitForFunction(id => !!window.crownmarch.town.buildings.get(id), id, { timeout: 15000 }).catch(() => {}); await ev(page, id => { const a = window.crownmarch, b = a.town.buildings.get(id); a.select(new Set()); a.chooseBuilding(b); }, id); await page.waitForTimeout(400); };
     const noScroll = async (page, what) => { const w = await ev(page, () => document.documentElement.scrollWidth - window.innerWidth); check(w <= 1, `${V.id}: no sideways scroll (${what}: ${w})`); };
     /** A Bright Age town: unpacked, the hall, every tech line at 10, a Star Furnace (50 power), the field east of the Crossing. */
     const lateTown = async page => {
@@ -57,6 +57,7 @@ try {
       const hall = await test(page, { what: 'raise', kind: 'steelhall', x: F.x - 70, z: F.z, age: 20 });
       await test(page, { what: 'levels', lv: { towers: 10, infantry: 10, machines: 10, flight: 10, destruction: 10 } });
       for (let k = 0; k < 3; k++) await test(page, { what: 'raise', kind: 'fusionplant', x: F.x - 110, z: F.z - 30 + k * 20 });
+      await ev(page, () => { window.crownmarch.select(new Set()); window.crownmarch.chooseBuilding(null); });
       return { F, hall };
     };
 
@@ -118,15 +119,17 @@ try {
       const { F } = await lateTown(page);
       const bs = {};
       for (const [k, kind] of BUILDINGS.entries()) bs[kind] = await test(page, { what: 'raise', kind, x: F.x + (k % 4) * 16, z: F.z + Math.floor(k / 4) * 16 });
-      for (const [k, kind] of TOWERS.entries()) await test(page, { what: 'raise', kind, x: F.x + k * 4, z: F.z + 56 });
+      for (const [k, kind] of TOWERS.entries()) await test(page, { what: 'raise', kind, x: F.x + (k % 8) * 8, z: F.z + 56 + Math.floor(k / 8) * 10 });
       // walls: five rows of five cells, one tier each, a gate in each
-      for (let t = 1; t <= 5; t++) for (let i = 0; i < 5; i++) await test(page, { what: 'raise', kind: i === 2 ? (t === 1 ? 'gate' : 'gate' + t) : (t === 1 ? 'wall' : 'wall' + t), x: F.x + 70 + i * 4, z: F.z + (t - 1) * 8 });
+      for (let t = 1; t <= 5; t++) for (let i = 0; i < 5; i++) await test(page, { what: 'raise', kind: i === 2 ? (t === 1 ? 'gate' : 'gate' + t) : (t === 1 ? 'wall' : 'wall' + t), x: F.x + 4 + i * 4, z: F.z - 16 - (t - 1) * 8 });
       await page.waitForTimeout(6000);
-      for (let row = 0; row < 3; row++) { await look(page, F.x + 24, F.z + row * 16, V.mobile ? 55 : 45, 0.6); await page.waitForTimeout(2000); await shot(page, `2${row}-buildings-row${row + 1}`); }
-      await look(page, F.x + 28, F.z + 56, V.mobile ? 48 : 40, 0.6); await page.waitForTimeout(2000); await shot(page, '23-towers');
-      await look(page, F.x + 8, F.z + 56, 16, 0.8); await page.waitForTimeout(1500); await shot(page, '24-towers-close-a');
-      await look(page, F.x + 44, F.z + 56, 16, 0.8); await page.waitForTimeout(1500); await shot(page, '25-towers-close-b');
-      await look(page, F.x + 78, F.z + 16, V.mobile ? 50 : 42, 0.9); await page.waitForTimeout(2000); await shot(page, '26-wall-tiers');
+      for (let row = 0; row < 3; row++) { await look(page, F.x + 24, F.z + row * 16, V.mobile ? 80 : 65, 0.6); await page.waitForTimeout(2000); await shot(page, `2${row}-buildings-row${row + 1}`); }
+      await look(page, F.x + 28, F.z + 61, V.mobile ? 85 : 70, 0.6); await page.waitForTimeout(2000); await shot(page, '23-towers');
+      await look(page, F.x + 12, F.z + 56, 26, 0.8); await page.waitForTimeout(1500); await shot(page, '24-towers-close-a');
+      await look(page, F.x + 44, F.z + 56, 26, 0.8); await page.waitForTimeout(1500); await shot(page, '25-towers-close-b');
+      await look(page, F.x + 20, F.z + 66, 26, 0.8); await page.waitForTimeout(1500); await shot(page, '25b-towers-close-c');
+      await look(page, F.x + 12, F.z - 32, V.mobile ? 60 : 50, 0.9); await page.waitForTimeout(2000); await shot(page, '26-wall-tiers');
+      await look(page, F.x + 12, F.z - 44, 24, 0.5); await page.waitForTimeout(1500); await shot(page, '26b-wall-tiers-close');
       for (const kind of ['startower', 'riftengine', 'airfield', 'fusionplant']) { const b = bs[kind]; if (!b) continue; await look(page, b.x, b.z, 26, 0.9); await page.waitForTimeout(1500); await shot(page, `27-close-${kind}`); }
       check(Object.values(bs).every(Boolean), `${V.id}: every late building raised (${Object.entries(bs).filter(([, b]) => !b).map(([k]) => k).join(', ') || 'all'})`);
       await ctx.close();
@@ -153,8 +156,8 @@ try {
     if (want('wonders')) {
       const { ctx, page } = await open(`?q=${V.mobile ? 'low' : 'medium'}&play=1`);
       const { F } = await lateTown(page);
-      const star = await test(page, { what: 'raise', kind: 'startower', x: F.x - 30, z: F.z + 30 });
-      const target = { x: F.x + 120, z: F.z - 40 };
+      const star = await test(page, { what: 'raise', kind: 'startower', x: F.x - 50, z: F.z + 50 });
+      const target = { x: F.x + 40, z: F.z - 20 };          // (the open meadow east of the Crossing, 115 m from the tower)
       await test(page, { what: 'spawn', kind: 'rebel_fighter', n: 20, x: target.x, z: target.z, seatOf: -1 });
       await look(page, star.x, star.z, 40, 0.8); await pickB(page, star.id); await page.waitForTimeout(1500);
       await shot(page, '40-star-tower-card');
@@ -166,18 +169,20 @@ try {
       await look(page, target.x, target.z, V.mobile ? 150 : 130, 0.8);
       await page.waitForTimeout(800);
       await ev(page, ([x, z]) => window.crownmarch.wonderAtXZ?.(x, z), [target.x, target.z]);
+      await ev(page, () => window.crownmarch.chooseBuilding(null));
       await page.waitForTimeout(1600);
       await shot(page, '42-star-warning');
-      await page.waitForTimeout(2400);
+      await page.waitForFunction(() => !window.crownmarch.units.list.some(r => r && r.kind === 'falling_star' && !r.dead), null, { timeout: 15000 }).catch(() => {});
+      await page.waitForTimeout(350);
       await shot(page, '43-star-burst');
       await page.waitForTimeout(1500);
       await shot(page, '44-star-after');
       // the Rift Engine
-      const rift = await test(page, { what: 'raise', kind: 'riftengine', x: F.x - 30, z: F.z - 30 });
-      await test(page, { what: 'spawn', kind: 'rebel_fighter', n: 15, x: target.x - 40, z: target.z + 70, seatOf: -1 });
-      const r = await cmd(page, { t: 'rift', id: rift.id, at: [target.x - 40, target.z + 70] });
+      const rift = await test(page, { what: 'raise', kind: 'riftengine', x: F.x - 50, z: F.z - 50 });
+      await test(page, { what: 'spawn', kind: 'rebel_fighter', n: 15, x: target.x - 10, z: target.z + 40, seatOf: -1 });
+      const r = await cmd(page, { t: 'rift', id: rift.id, at: [target.x - 10, target.z + 40] });
       check(r?.ok, `${V.id}: the Rift Engine opens a rift (${r?.reason || 'ok'})`);
-      await look(page, target.x - 40, target.z + 70, V.mobile ? 90 : 75, 0.8);
+      await ev(page, () => window.crownmarch.chooseBuilding(null)); await look(page, target.x - 10, target.z + 40, V.mobile ? 90 : 75, 0.8);
       await page.waitForTimeout(3500); await shot(page, '45-rift');
       await page.waitForTimeout(4000); await shot(page, '46-rift-late');
       await ctx.close();

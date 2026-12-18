@@ -129,6 +129,7 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
     if (research) pickResearch();
     powerStep();
     wonderStep();
+    retireStep();
     if (collect) collectStep();
     // keep fed and content (R5: happiness is what lets people work — keep it near the top: tax only when gold is short and
     // the mood still rises; rations up to 8 while the store lasts)
@@ -196,6 +197,14 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
   const PICKS = ['wood', 'grain', 'houses', 'weapons', 'armour', 'health', 'defence', 'building', 'regen', 'movement', 'precision', 'infantry', 'towers', 'machines', 'flight', 'destruction'];
   function pickResearch() {
     const Rz = E.research; if (!Rz || Rz.proj || !W.labOf?.(seat)) return;
+    // (R9: from the Steam Age the lines take turns — the least advanced first, the tech lines too — so the tiers' elite units
+    // and the wonders open; before it, the R5 order)
+    if (E.age >= 13) {
+      const LATE = ['infantry', 'machines', 'flight', 'towers', 'destruction', 'weapons', 'armour', 'health', 'grain', 'houses', 'defence', 'building', 'regen', 'movement', 'precision', 'wood'];
+      const order = [...LATE].sort((a, b) => (Rz.lv[a] || 0) - (Rz.lv[b] || 0) || LATE.indexOf(a) - LATE.indexOf(b));
+      for (const line of order) { const r = cmd({ t: 'research', line }); if (r.ok) { say(`research ${line} ${Rz.lv[line] + 1}`); return; } }
+      return;
+    }
     for (const line of PICKS) { if (line === 'wood' && Rz.lv.wood >= 4 && Rz.lv.grain < 2) continue; const r = cmd({ t: 'research', line }); if (r.ok) { say(`research ${line} ${Rz.lv[line] + 1}`); return; } }
   }
 
@@ -219,6 +228,16 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
     if (!at) return;
     const r = cmd({ t: 'build', kind: 'foundation', ci: at[0], cj: at[1], ids: idle.slice(0, 2).map(u => u.id) });
     if (r.ok) { const b = town.buildings.get(r.ids[0]); b.collect = 'power'; finish(b); }
+  }
+  /** R9: in the late ages the 75 fill up with old soldiers: retire the oldest (the lowest age) to make room (the reference's Retire). */
+  let retireAt = 0, needRoom = false;          // (the collector found a late unit it had no room for)
+  function retireStep() {
+    if (E.age < 13 || S.time < retireAt || !needRoom) return; retireAt = S.time + 20; needRoom = false;
+    const room = (S.tuning?.supplyCap ?? 75) - W.supply(seat) - W.queued(seat);
+    if (room >= 4) return;
+    const old = S.units.filter(u => u.seat === seat && !u.dead && !u.hd && !u.civil && u.kind !== 'worker' && u.kind !== 'wagon' && (W.unitRow(u.kind).age || 1) <= E.age - 6 && !W.unitRow(u.kind).merc && !W.unitRow(u.kind).summon)
+      .sort((a, b) => (W.unitRow(a.kind).age || 1) - (W.unitRow(b.kind).age || 1)).slice(0, 4);
+    if (old.length) { const r = cmd({ t: 'retire', ids: old.map(u => u.id) }); if (r.ok) say(`retired ${old.length} old soldiers`); }
   }
   /** A ready wonder fires at the thickest knot of foes well away from every town (never near your own people). */
   let wonderAt = 0;
@@ -252,6 +271,7 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
     // buildings: the next missing kind whose age has come, by its chain
     for (const kind of Object.keys(K)) {
       const k = K[kind]; if (seen.has(kind) || k.age > E.age || k.age > cap || BASE_SKIP.has(kind) && !k.from) continue;
+      if (chainOf(kind).some(c => K[c].tech && W.town.techWhy(E, K[c].tech))) continue;          // (R9: a tech tier not reached yet)
       if (k.one && [...town.buildings.values()].some(b => b.seat === seat && (b.kind === kind || b.upgrading?.to === kind || b.then === kind))) continue;
       // (only from what the town and its army do not need: after the plan, or with a good store)
       if ((placed < plan.length && E.wood < 4000) || E.gold < k.gold + keepG + 100 || E.wood < k.wood + keepW + 700) continue;
@@ -279,9 +299,10 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
       if (b.seat !== seat || b.site || b.upgrading || !K[b.kind].trains || (b.train?.length || 0) >= 6) continue;
       for (const what of K[b.kind].trains) {
         if (seen.has('u:' + what) || S.units.some(u => u.seat === seat && u.kind === what)) { seen.add('u:' + what); continue; }
-        const U = W.unitRow(what); if ((U.age || 1) > E.age) continue;
+        const U = W.unitRow(what); if ((U.age || 1) > E.age || (U.tech && W.town.techWhy(E, U.tech))) continue;
         if (E.gold < (U.gold || 0) + keepG + 50 || E.wood < (U.wood || 0) + keepW + 100) continue;
         const r = cmd({ t: 'train', id: b.id, what }); if (r.ok) { seen.add('u:' + what); say(`collect: train ${what}`); return; }
+        if (/^Room for/.test(r.reason || '')) needRoom = true;
       }
     }
   }
@@ -297,7 +318,8 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
       if ((b.train?.length || 0) >= 2 || soldiers.length + queued >= army) continue;
       // keep wood for the town: always 500 back, and 900 while the plan is unfinished before the grace period ends
       if (E.wood < 500 || (S.time < (S.tuning.grace ?? 600) - 180 && E.wood < 900 && placed < plan.length)) continue;
-      const can = k => (U(k).age || 1) <= E.age && !W.town.techWhy?.(E, U(k).tech);
+      // (R9: from the Steam Age the army is kept from the last eight ages only: the old lines are what Retire makes room from)
+      const can = k => (U(k).age || 1) <= E.age && !W.town.techWhy?.(E, U(k).tech) && (E.age < 13 || (U(k).age || 1) >= E.age - 8);
       const ranged = (RANGED_BEST[b.kind] || []).find(can);
       const melee = (SOLDIER_BEST[b.kind] || []).find(can);
       const pick = ranged && soldiers.filter(u => u.range > 4).length < soldiers.length * 0.4 ? ranged : melee || ranged;

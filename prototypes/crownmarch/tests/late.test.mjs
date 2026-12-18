@@ -275,4 +275,28 @@ test('late towers: flak reaches only flyers with three missiles at once; a Storm
   assert.ok(took(t1) > 0 && took(t2) > 0, 'the arc reaches those near the struck one');
   assert.ok(took(t2) < k, 'less farther out');
   console.log('  flak hit', hitAir, 'of 4 flyers; coil', [took(t0), took(t1), took(t2)].map(Math.round).join(' / '));
+  // the hero line: an Implosion Tower shoots only captains and heroes, and slows them by 40 % for 10 s
+  const imp = chainTo(G, 'implosion', x0 + 200, z0);
+  const serf = mk('rebel_serf', imp.x + 20, imp.z), cap = S.unit(S.spawn('rebel_captain', imp.x + 22, imp.z + 3, -1, { captain: true, level: 5 }));
+  cap.maxHp = cap.hp = 1e7; cap.fixed = true; cap.mode = 'hold'; cap.evade = 0;
+  G.run(3);
+  assert.equal(serf.hp, 1e7, 'not at a common soldier');
+  assert.ok(cap.hp < 1e7, 'at the captain'); assert.equal(cap.slowBy, 0.4);
+});
+
+test('Retire (the map\'s): chosen soldiers leave for good — room made, no price back, no happiness lost; a walking bomb retired does not burst', () => {
+  const G = lateTown(), { S, seat, W } = G;
+  const E = W.emp(seat).E; G.run(0.1);
+  const ids = S.units.filter(u => u.seat === seat && !u.dead && u.kind === 'clubman2').map(u => u.id);
+  const sp = S.spawn('sparker', S.unit(ids[0]).x + 3, S.unit(ids[0]).z, seat);
+  const near = S.unit(S.spawn('rebel_serf', S.unit(sp).x + 2, S.unit(sp).z, -1)); near.maxHp = near.hp = 1e6; near.fixed = true;
+  const before = W.supply(seat), happy = E.happy, gold = E.gold;
+  const r = W.command(seat, { t: 'retire', ids: [...ids, sp] });
+  assert.ok(r.ok, r.reason); assert.equal(r.n, ids.length + 1);
+  G.run(0.2);
+  assert.equal(W.supply(seat), before - ids.length - 1);
+  assert.equal(E.happy, happy, 'no happiness lost');
+  assert.equal(E.gold, gold, 'no price back');
+  assert.equal(near.hp, 1e6, 'the retired walking bomb did not burst');
+  assert.match(W.command(seat, { t: 'retire', ids: [S.units.find(u => u.seat === seat && u.kind === 'worker' && !u.dead).id] }).reason, /soldiers and machines/);
 });

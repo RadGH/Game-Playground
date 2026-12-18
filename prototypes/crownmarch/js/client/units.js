@@ -17,6 +17,7 @@ import * as THREE from 'three';
 import { createArmyRenderer } from '../../../fellhost/js/render/army.js';
 import { createBakeStore } from '../../../fellhost/js/render/bake-store.js';
 import { SNAP, STEP, FLAG, REBELS, SIDE } from '../sim/sim.js';
+import { SEAT_TEAMS, ALLY_MARKS, MINE_MARK } from '../net/protocol.js';
 
 /** The strategy camera's tiers (PLAN "Performance budget"): full Tabard bodies only for the selection and the heroes when
  *  zoomed right in (a pool of 4 on phones: each full body costs ~4 ms of a slowed phone's processor); baked soldiers to
@@ -42,21 +43,25 @@ const BAR = { mine: new THREE.Color('#5fe05a'), ally: new THREE.Color('#7fc8ff')
 
 export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}, rules = null, tuning, quality = 'medium', seats, data = null, ages = null, testKinds = false, stamp = 'r3' }) {
   const worker = new Worker(new URL('../sim/worker.js', import.meta.url), { type: 'module' });
+  // R4: the sim behind units is the worker (solo) or the room server (online: js/client/net-link.js, the same messages)
+  let link = worker, stepMs = STEP * 1000;
   const list = [], byId = new Map(), selected = new Set();
   // every troop row the page may draw: the players' units, the foes, the wave captains
   const rows = { ...foes, ...(rules ? Object.fromEntries(Object.entries(rules.captains.rows).map(([k, v]) => [k, { ...v, marker: 'disc', side: 'keep' }])) : {}), ...kinds };
   delete rows._doc;
-  // the army's groups: every seat, then the foes' sides
-  const groups = [...seats.map(s => ({ ...s, faction: SHARED_LOOK })), ...FOE_SIDES];
-  const groupOf = seat => (seat >= 0 ? seat : seats.length + FOE_SIDES.findIndex(f => f.seat === seat));
+  // the army's groups: eight seat colours (R4: any number of seats — seat 8 wears seat 0's colour, their names tell them
+  // apart), then the foes' sides
+  const SEATG = SEAT_TEAMS.length;
+  const groups = [...SEAT_TEAMS.map((team, i) => ({ ...(seats[i] || {}), name: seats[i]?.name || 'Seat ' + (i + 1), team: i === 0 && seats[0]?.team ? seats[0].team : team, faction: SHARED_LOOK })), ...FOE_SIDES];
+  const groupOf = seat => (seat >= 0 ? seat % SEATG : SEATG + FOE_SIDES.findIndex(f => f.seat === seat));
   const battle = { soldiers: [], groups: groups.map((s, i) => ({ livery: 'seat' + i })), time: 0 };
   const simSoldiers = [];            // one per sim unit (the snapshot's order)
   const extras = [];                 // the page's own people drawn with the army (townsfolk, the wagon's driver): after the sim's
   let prev = null, cur = null, recvAt = 0, simMs = 0, ready = null, refN = 0;
   const waits = new Map();
-  const ask = (m) => new Promise(r => { const ref = ++refN; waits.set(ref, r); worker.postMessage({ ...m, ref }); });
+  const ask = (m) => new Promise(r => { const ref = ++refN; waits.set(ref, r); link.postMessage({ ...m, ref }); });
   const listeners = new Set();
-  worker.onmessage = e => {
+  const onMessage = e => {
     const m = e.data;
     if (m.ref && waits.has(m.ref)) { waits.get(m.ref)(m); waits.delete(m.ref); }
     if (m.t === 'ready') ready?.(m);
@@ -67,6 +72,7 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
       for (const ev of m.ev) { if (ev.t === 'shot') shot(ev); else if (ev.t === 'boom') boom(ev); for (const f of listeners) f(ev); }
     }
   };
+  worker.onmessage = onMessage;
   worker.onerror = e => console.error('crownmarch: sim worker', e.message || e);
 
   // ---------------------------------------------------------------- the army renderer (Fellhost's three tiers), types baked as they come
@@ -75,8 +81,8 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
   const kindFor = (k, g) => {
     const row = rows[k], G = groups[g];
     // a foe's own armour (its row's faction); a deserter wears the Rebels'; a seat's troops the shared look
-    const faction = g >= seats.length ? (row.look?.faction || G.faction) : SHARED_LOOK;
-    return { key: `${k}|seat${g}`, troop: { id: k, ...row, look: { ...row.look, faction: undefined } }, faction, team: G.team, side: g, capacity: g >= seats.length ? 400 : 900 };
+    const faction = g >= SEATG ? (row.look?.faction || G.faction) : SHARED_LOOK;
+    return { key: `${k}|seat${g}`, troop: { id: k, ...row, look: { ...row.look, faction: undefined } }, faction, team: G.team, side: g, capacity: g >= SEATG ? 400 : 900 };
   };
   const store = createBakeStore({ name: 'crownmarch-bakes', stamp });
   store.prune();
@@ -96,11 +102,11 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
   function standIn(key, s) {
     const g = s.g, cached = standInKey.get(key);
     if (cached && army.has(cached)) return cached;
-    const prefer = g < seats.length ? STAND_IN.seat : STAND_IN.foe;
+    const prefer = g < SEATG ? STAND_IN.seat : STAND_IN.foe;
     let out = null;
     for (const k of prefer) if (army.has(`${k}|seat${g}`)) { out = `${k}|seat${g}`; break; }
     if (!out) for (const k of army.kinds.keys()) if (k.endsWith('|seat' + g)) { out = k; break; }
-    if (!out && g >= seats.length) for (const k of STAND_IN.foe) for (let h = seats.length; h < groups.length && !out; h++) if (army.has(`${k}|seat${h}`)) out = `${k}|seat${h}`;
+    if (!out && g >= SEATG) for (const k of STAND_IN.foe) for (let h = SEATG; h < groups.length && !out; h++) if (army.has(`${k}|seat${h}`)) out = `${k}|seat${h}`;
     if (!out) out = army.has('clubman2|seat0') ? 'clubman2|seat0' : army.has('folk|seat0') ? 'folk|seat0' : null;
     if (out) { standInKey.set(key, out); standIns.add(key); }
     return out;
@@ -149,6 +155,8 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
   };
   for (const [k, m] of Object.entries(marks)) { m.count = 0; m.frustumCulled = false; m.renderOrder = 2; m.name = 'unit marks ' + k; scene.add(m); }
   const seatCol = groups.map(s => new THREE.Color(s.mark || s.team));
+  // R4: your people's mark is always blue, an ally's its seat's ally colour (never red / orange: those are foes)
+  const mineCol = new THREE.Color(seats[0]?.mark || MINE_MARK), allyCol = ALLY_MARKS.map(c => new THREE.Color(c));
 
   // ---------------------------------------------------------------- life bars (one draw: a quad per unit facing the camera)
   const barGeo = new THREE.PlaneGeometry(1, 1);
@@ -242,7 +250,7 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
 
   function interp() {
     if (!cur) return 0;
-    const a = prev ? Math.min(1, (performance.now() - recvAt) / (STEP * 1000)) : 1;
+    const a = prev ? Math.min(1, (performance.now() - recvAt) / stepMs) : 1;
     const n = cur.n, B = cur.buf, P = prev && prev.n === n ? prev.buf : null;
     for (let i = 0; i < n; i++) {
       const s = simSoldiers[i], r = list[i]; if (!s || !r) continue;
@@ -263,6 +271,8 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
       if ((r.dead || r.gone) && selected.delete(r.id)) selChanged = true;
       r.x = x0 + (B[o] - x0) * a; r.z = z0 + (B[o + 1] - z0) * a; r.yaw = B[o + 2]; r.moving = B[o + 5] > 0; r.y = M.walkY(r.x, r.z);
     }
+    // R4 online: the page knows only the units it has been shown — the army renderer wants no gaps: a stand-in that is never drawn
+    for (let i = 0; i < n; i++) if (!simSoldiers[i]) simSoldiers[i] = { i, id: -1, troop: 'folk', g: 0, x: 0, z: 0, px: 0, pz: 0, yaw: 0, act: 0, actT: 0, alive: false, look: 0, side: 0, hero: false, isHero: false, fled: true, burn: 0, deadAt: -1e9, fixed: true, gap: true };
     battle.time = cur.time;
     // the page's own people ride after the sim's units (their index moves only when the sim adds a unit)
     if (extras.length) { battle.soldiers = simSoldiers.concat(extras); for (let k = 0; k < extras.length; k++) extras[k].i = simSoldiers.length + k; }
@@ -291,11 +301,11 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
         if (r.size > 1.15) { const k = Math.sqrt(r.size) * dz; _m.makeScale(k, 1, k).setPosition(r.x, r.y + 0.05, r.z); }
         _c.copy(seatCol[g] || seatCol[0]); marks.foe.setMatrixAt(nf, _m); marks.foe.setColorAt(nf, _c); nf++; marks.foeRim.setMatrixAt(nfr++, _m);
       } else {
-        _c.copy(seatCol[g] || seatCol[0]);
+        _c.copy(r.seat === seatAt() ? mineCol : allyCol[g] || allyCol[0]);
         if (K.marker === 'ring') { marks.ring.setMatrixAt(nr, _m); marks.ring.setColorAt(nr, _c); nr++; }
         else { if (r.draw === 'wagon') _m.makeScale(2.4, 1, 2.4).setPosition(r.x, r.y + 0.05, r.z); else if (r.draw === 'piece') _m.makeScale(2, 1, 2).setPosition(r.x, r.y + 0.05, r.z); marks.disc.setMatrixAt(nd, _m); marks.disc.setColorAt(nd, _c); nd++; }
         marks.rim.setMatrixAt(nm++, _m);
-        if (r.hero && nh < 16) { _m.makeScale(dz, 1, dz).setPosition(r.x, r.y + 0.07, r.z); marks.hero.setMatrixAt(nh++, _m); }
+        if (r.hero && nh < 16 && r.seat === seatAt()) { _m.makeScale(dz, 1, dz).setPosition(r.x, r.y + 0.07, r.z); marks.hero.setMatrixAt(nh++, _m); }
       }
       // a life bar: hurt or chosen (or always), not on the townsfolk
       if (lb > 0 && nb < 2400 && (lb === 2 || r.hp < 0.999 || selected.has(r.id) || r.hero || (r.foe && (r.fight || (r.x - hx) ** 2 + (r.z - hz) ** 2 < 2025))) && !r.down) {
@@ -318,6 +328,18 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
   const api = {
     worker, list, byId, selected, army, battle, extras, groupOf, rows, store, groups,
     setSeat(f) { seatAt = f; },
+    /** R4: play online — the room server (js/client/net-link.js) takes the worker's place: the solo world is dropped (its
+     *  units, the selection, the shots in flight), the room's units come in with its stream. stepMs: its update beat. */
+    useLink(l, { stepMs: ms = 100 } = {}) {
+      if (link === worker) worker.terminate();
+      link?.terminate && link !== worker && link.terminate();
+      link = l; stepMs = ms; l.onmessage = onMessage;
+      for (const s of simSoldiers) if (s) s.alive = false;
+      list.length = 0; simSoldiers.length = 0; byId.clear(); selected.clear(); flying.length = 0; booms.length = 0;
+      prev = cur = null; waits.clear();
+      battle.soldiers = extras.length ? [...extras] : [];
+    },
+    get link() { return link; },
     /** Did the selection change by itself (a chosen unit died) since the last ask? */
     takeSelChanged() { const c = selChanged; selChanged = false; return c; },
     standIns, gaps,
@@ -346,12 +368,12 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
     async hero(seat, msg) { const m = await ask({ t: 'hero', seat, msg }); return m.res; },
     async test(m) { const r = await ask({ t: 'test', ...m }); return r.res; },
     showOrder,
-    stop(ids) { worker.postMessage({ t: 'stop', ids }); },
-    hold(ids) { worker.postMessage({ t: 'hold', ids }); },
-    setCell(i, j, what) { worker.postMessage({ t: 'cell', i, j, what }); },
-    setGate(i, j, open) { worker.postMessage({ t: 'gate', i, j, open }); },
-    tuning(values) { worker.postMessage({ t: 'tuning', values }); },
-    pause(on) { worker.postMessage({ t: 'pause', on }); },
+    stop(ids) { link.postMessage({ t: 'stop', ids }); },
+    hold(ids) { link.postMessage({ t: 'hold', ids }); },
+    setCell(i, j, what) { link.postMessage({ t: 'cell', i, j, what }); },
+    setGate(i, j, open) { link.postMessage({ t: 'gate', i, j, open }); },
+    tuning(values) { link.postMessage({ t: 'tuning', values }); },
+    pause(on) { link.postMessage({ t: 'pause', on }); },
     probe: () => ask({ t: 'probe' }),
     /** Where the camera looks (types near it are baked as they come). */
     look(x, z) { lookAt = [x, z]; },

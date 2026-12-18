@@ -258,7 +258,23 @@ export function createFoes(ctx, rules) {
     stepKeep(t);
     stepDefeat(t);
   }
+  // R4: saving (the keep's spots are referred to by the guards standing on them: units save `guard` as the spot's index)
+  function saveState() {
+    return { strength, nextRise, lairAt, waveAt, bigAt, huntAt, orderAt: { ...orderAt }, rest: lairs.map(l => l.rest), armies: { army1: [...armies.army1], army2: [...armies.army2], big: [...armies.big] },
+      hunted: { ...hunted }, keep: { spots: keep.spots.map(s => ({ ...s })), boss: keep.boss, dead: [...keep.dead], layout: keep.layout || null }, won, lost, lostAt, started };
+  }
+  function loadState(st) {
+    ({ strength, nextRise, lairAt, waveAt, bigAt, huntAt, won, lost, lostAt, started } = st);
+    Object.assign(orderAt, st.orderAt);
+    st.rest.forEach((r, i) => { if (lairs[i]) lairs[i].rest = r; });
+    for (const k of Object.keys(armies)) armies[k] = [...(st.armies[k] || [])];
+    Object.assign(hunted, st.hunted);
+    keep.spots.length = 0; keep.spots.push(...st.keep.spots.map(s => ({ ...s })));
+    keep.boss = st.keep.boss; keep.dead = [...st.keep.dead]; keep.layout = st.keep.layout || undefined;
+  }
+
   return {
+    saveState, loadState,
     step, keep, lairs, armies, hunted, keepSpots, seatOut,
     get strength() { return strength; }, set strength(v) { strength = v; },
     get won() { return won; }, get lost() { return lost; },

@@ -1,0 +1,16 @@
+{
+  "name": "crownmarch",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Crownmarch: co-op strategy on one big map. The page is served by the playground; this package is the room server (authoritative Node + WebSocket: shared worlds running js/sim, saved to disk, seats kept for rejoin — server/hub.js, server/room.js).",
+  "author": "Radley Sustaire",
+  "scripts": {
+    "start": "node server/main.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:net": "node --test tests/net.test.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

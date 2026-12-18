@@ -23,6 +23,8 @@ import { createWorks, REBELS } from './works.js';
 import { createCombat, SIDE } from './combat.js';
 import { createHeroes } from './hero.js';
 import { createFoes } from './foes.js';
+import { createCoop } from './coop.js';
+import { enc, dec, into, SAVE_FORMAT, upgrade } from './save.js';
 export { REBELS } from './works.js';
 export { SIDE } from './combat.js';
 
@@ -91,7 +93,7 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
   // every kind the sim may spawn: the players' units, the foes (R3), the wave captains
   const kinds = { ...(foes || {}), ...(rules ? Object.fromEntries(Object.entries(rules.captains.rows).map(([k, v]) => [k, { ...v, speed: rules.captains.speed, marker: 'disc' }])) : {}), ...unitKinds };
   delete kinds._doc;
-  const flows = createFlows(grid);
+  const flows = createFlows(grid, { now: () => time });
   const T = tuning;
   const tn = (k, d) => (typeof T[k] === 'number' ? T[k] : d);
   const units = [], byId = new Map(), seats = [], orders = new Map(), events = [];
@@ -99,10 +101,12 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
   let rs = (seed >>> 0) || 1;
   const rand = () => { rs = (rs + 0x6D2B79F5) >>> 0; let t = rs; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
-  function addSeat({ name = 'Player', livery = 'redmarch', team = '#c22c33', empire = false } = {}) {
-    seats.push({ name, livery, team });
+  /** A new seat (R4: any number — owner D2). empire: it gets the settlers' wagon; hero: its Warrior at the Crossing (or at). */
+  function addSeat({ name = 'Player', livery = 'redmarch', team = '#c22c33', empire = false, hero = false, heroAt = null } = {}) {
+    seats.push({ name, livery, team, empire: !!empire, hero: !!hero, tp: 0, hire: null, share: [] });
     const seat = seats.length - 1;
     if (empire && works) works.addEmpire(seat);
+    if (hero && heroes) heroes.spawnHero(seat, 'warrior', heroAt);
     return seat;
   }
 
@@ -269,6 +273,7 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     const dt = STEP;
     const speedBase = tn('footSpeed', 3.33), arriveR = tn('arriveRadius', 0.35), ret = tn('returnRadius', 2.4);
+    flows.tick?.();
     for (const o of orders.values()) if (time >= o.nextRegroup) { o.nextRegroup = time + tn('regroupSecs', 2); regroup(o); }
     if (combat) combat.index();
     for (const u of units) {
@@ -417,7 +422,7 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
 
   // R2: the empires (only when the building data is given: R1's tests run the bare walking sim)
   const works = data ? createWorks({
-    grid, M: march, units, events, rand, ACT, T, tn, byId,
+    grid, M: march, units, events, rand, ACT, T, tn, byId, seats,
     time: () => time, spawn, spawnGroup, order, setAct, moveToward,
   }, { data, ages, unitRows: unitKinds }) : null;
   // R3: fighting, the hero, the foes (only when the rules are given: R1 / R2 tests run without them)
@@ -427,13 +432,65 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
   const heroes = rules ? createHeroes(cctx, rules) : null;
   cctx.heroes = heroes;
   const foesW = rules ? createFoes(cctx, rules) : null;
-  if (works) { works.combat = combat; works.heroes = heroes; works.foes = foesW; }
+  // R4: playing together (hiring, gifts, shared command)
+  const coop = createCoop({ seats, events, get works() { return works; }, get heroes() { return heroes; }, time: () => time });
+  if (works) { works.combat = combat; works.heroes = heroes; works.foes = foesW; works.coop = coop; }
   // units that spawned before the rules existed (none: works makes nobody at creation) are armed on spawn
+
+  // ---------------------------------------------------------------- R4: saving the whole world (js/sim/save.js)
+  // Every module saves its own part; units are plain records (a Keep guard's spot is saved as its index), orders keep
+  // their members' ids and how their flow field was asked for (the field itself is rebuilt on load: same grid, same field).
+  function saveState({ build = null } = {}) {
+    const spots = foesW?.keep.spots || [];
+    const us = units.map(u => { const o = { ...u }; if (u.guard) o.guard = { $spot: spots.indexOf(u.guard) }; return enc(o); });
+    const os = [...orders.values()].map(o => enc({ ...o, members: o.members.map(m => m.id), field: { goals: o.field.goals, base: o.field.base, side: o.field.side } }));
+    return {
+      format: SAVE_FORMAT, build, savedAt: Date.now(),
+      time, steps, nextId, nextOrder, rs, simMs,
+      seats: enc(seats), units: us, orders: os, pending: enc(pending),
+      grid: { block: enc(grid.block), gatePass: enc(grid.gatePass), gates: [...grid.gates], version: grid.version, gateVersion: grid.gateVersion, openVersion: grid.openVersion },
+      tuning: enc(T),
+      works: works ? works.saveState() : null, combat: combat ? combat.saveState() : null, heroes: heroes ? heroes.saveState() : null,
+      foes: foesW ? foesW.saveState() : null, coop: coop.saveState(),
+    };
+  }
+  /** Carry on from a save, in a sim made fresh from the same March and data. */
+  function loadState(blob) {
+    const s = upgrade(blob);
+    ({ time, steps, nextId, nextOrder, rs } = s); simMs = s.simMs || 0;
+    seats.length = 0; seats.push(...dec(s.seats));
+    if (s.tuning) Object.assign(T, dec(s.tuning));
+    // the grid first (the town's arrays, the fields and the walls read it)
+    into(grid.block, s.grid.block); into(grid.gatePass, s.grid.gatePass);
+    grid.gates.clear(); for (const [c, open] of s.grid.gates) grid.gates.set(c, open);
+    grid.version = s.grid.version; grid.gateVersion = s.grid.gateVersion; grid.openVersion = s.grid.openVersion;
+    flows.clear(); walls = null; wallsVersion = -1;
+    if (works && s.works) works.loadState(s.works);
+    if (foesW && s.foes) foesW.loadState(s.foes);
+    const spots = foesW?.keep.spots || [];
+    units.length = 0; byId.clear();
+    for (const e of s.units) { const u = dec(e); if (u.guard && u.guard.$spot != null) u.guard = spots[u.guard.$spot] || null; units.push(u); byId.set(u.id, u); }
+    if (heroes && s.heroes) heroes.loadState(s.heroes);
+    if (combat && s.combat) combat.loadState(dec(s.combat));
+    coop.loadState(s.coop);
+    pending.length = 0; pending.push(...dec(s.pending));
+    orders.clear();
+    for (const e of s.orders) {
+      const o = dec(e);
+      o.members = o.members.map(id => byId.get(id)).filter(Boolean);
+      o.field = flows.field(o.field.goals, o.field.base, o.field.side);
+      orders.set(o.id, o);
+    }
+  }
 
   return {
     grid, flows, units, seats, orders, works, march, tuning: T, ages,
     get time() { return time; }, get steps() { return steps; },
     addSeat, spawn, spawnGroup, order, stop, hold, setCell, setGate, step, snapshot, drain, combat, heroes, foes: foesW,
+    coop, saveState, loadState,
+    /** R4: may seat `by` command seat `owner`'s units and buildings? (yours, or a player who shares with you) */
+    canControl: (by, owner) => coop.canControl(by, owner),
+    coopCmd: (seat, m) => coop.command(seat, m),
     attack: (ids, target) => combat ? combat.attack(ids, target) : { ok: false, reason: 'No fighting here.' },
     heroCmd: (seat, m) => heroes ? heroes.command(seat, m) : { ok: false, reason: 'No heroes here.' },
     addHero: (seat, kind = 'warrior', at = null) => heroes ? heroes.spawnHero(seat, kind, at) : null,

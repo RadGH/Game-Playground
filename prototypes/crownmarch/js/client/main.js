@@ -32,6 +32,8 @@ import { createUnits } from './units.js';
 import { createInput } from './input.js';
 import { createMinimap } from './minimap.js';
 import { KEYS } from './keys.js';
+import { createTogether } from './together.js';
+import { rememberedGames } from './net.js';
 
 stopPageZoom(); installTooltips();
 const $ = s => document.querySelector(s);
@@ -100,6 +102,11 @@ const app = {
   units: null, world: null, data, ages, empire: null, town: null, chosenB: null, simTime: 0,
 };
 window.crownmarch = app;
+// R4: your hero: solo sets it when he is made; online he is whichever hero unit your seat owns (found as he comes in)
+{ let heroId0 = null, cached = null, at = 0;
+  Object.defineProperty(app, 'heroId', { get() { if (!app.online) return heroId0; const now = performance.now(); if (cached != null && units.byId.get(cached)?.seat === app.seat && now - at < 2000) return cached; at = now; cached = units.list.find(r => r && r.hero && r.seat === app.seat)?.id ?? null; return cached; }, set(v) { heroId0 = v; } }); }
+/** R4: may you command this seat's people and buildings (yours, or a friend's who shares command with you)? */
+app.canCommand = seat => seat === app.seat || (seat >= 0 && !!app.empire?.coop?.sharedWithMe?.includes(seat));
 
 const world = await buildWorld({ scene, M, quality, shadows, progress: (t, p) => bootText(t, 0.08 + p * 0.5) });
 app.world = world;
@@ -183,9 +190,9 @@ app.orderAt = async (px, py) => {
   if (mode) { const o = await units.order(ids, g[0], g[1], mode); if (!o) toast('They cannot get there.', 'bad'); return; }
   if (workers.length) {
     const b = town.atXZ(g[0], g[1]);
-    if (b && b.seat === app.seat && b.site) { const r = await units.cmd(app.seat, { t: 'work', ids: workers, id: b.id }); if (r?.ok) { units.showOrder({ goal: [b.x, b.z], slots: [] }, '#ffd35a'); return; } }
+    if (b && app.canCommand(b.seat) && b.site) { const r = await units.cmd(b.seat, { t: 'work', ids: workers, id: b.id }); if (r?.ok) { units.showOrder({ goal: [b.x, b.z], slots: [] }, '#ffd35a'); return; } }
     const tree = treeAt(g[0], g[1]);
-    if (tree >= 0) { const r = await units.cmd(app.seat, { t: 'chop', ids: workers, tree }); if (r?.ok) { units.showOrder({ goal: [M.trees[tree].x, M.trees[tree].z], slots: [] }, '#c8e07a'); if (workers.length === ids.length) return; } }
+    if (tree >= 0) { const r = await units.cmd(units.byId.get(workers[0])?.seat ?? app.seat, { t: 'chop', ids: workers, tree }); if (r?.ok) { units.showOrder({ goal: [M.trees[tree].x, M.trees[tree].z], slots: [] }, '#c8e07a'); if (workers.length === ids.length) return; } }
   }
   const o = await units.order(ids, g[0], g[1]);
   if (!o) toast('They cannot get there.', 'bad');
@@ -198,7 +205,7 @@ function treeAt(x, z) {
 }
 app.stopSelected = () => { if (units.selected.size) units.stop([...units.selected]); };
 app.centreOnSelection = () => { const r = [...units.selected].map(id => units.byId.get(id)).filter(Boolean); if (!r.length) return; cam.x = r.reduce((a, u) => a + u.x, 0) / r.length; cam.z = r.reduce((a, u) => a + u.z, 0) / r.length; clampCam(cam); };
-app.selectAllOnScreen = () => app.select(new Set(app.screenPoints().filter(p => p.seat === app.seat && p.x >= 0 && p.y >= 0 && p.x <= viewW() && p.y <= viewH()).map(p => p.id)));
+app.selectAllOnScreen = () => app.select(new Set(app.screenPoints().filter(p => app.canCommand(p.seat) && p.x >= 0 && p.y >= 0 && p.x <= viewW() && p.y <= viewH()).map(p => p.id)));
 // the grid shows by itself while placing, and goes back to how you had it after
 let gridWanted = false;
 app.toggleGrid = (on, byBuild = false) => {
@@ -221,7 +228,7 @@ units.on(ev => {
     case 'b': if (app.chosenB === ev.b.id) hud.card(); break;
     case 'bp': if (app.chosenB) hud.card(); break;
     case 'gate': if (app.chosenB === ev.id) hud.card(); break;
-    case 'emp': if (ev.seat === app.seat) { app.empire = ev.e; app.simTime = ev.e.time; hud.res(); panel.refresh(); if (builder.active || cardWantsLive()) hud.card(); if (windows.find('hero')) windows.find('hero').render(); } break;
+    case 'emp': if (ev.seat === app.seat) { app.empire = ev.e; app.simTime = ev.e.time; hud.res(); panel.refresh(); if (builder.active || cardWantsLive()) hud.card(); if (windows.find('hero')) windows.find('hero').render(); if (app.online) together.onEmp(ev.e); } break;
     case 'tree': world.refreshGrid(); break;
     case 'unpacked': if (ev.seat === app.seat) {
       app.select(new Set(ev.ids.filter(id => units.byId.get(id)?.kind === 'worker' || true)));
@@ -277,8 +284,13 @@ createPadNav({ layers: `${SHARED_LAYERS}, .uk-shade`, root: () => document.query
 
 // ---------------------------------------------------------------- screens
 const screens = $('#screens'), hudEl = $('#hud');
+// R4: playing together (the lobby, the Players window, the room's messages): js/client/together.js
+const together = createTogether(app, { screens, windows, toast, ask, title, startOnline, rules });
+app.together = together;
 function setMode(m) { app.mode = m; document.body.dataset.mode = m; }
+app.setMode = setMode;
 function title() {
+  const lastGame = rememberedGames()[0] || null;
   setMode('title');
   hudEl.hidden = true;
   // R3: the March waits while the title shows (the grace period, the Regent's clock and the lairs start with Play)
@@ -288,7 +300,8 @@ function title() {
     <div class="cm-title-main">
       <div class="cm-logo"><h1>Crownmarch</h1><p>Raise an empire or a hero on the March, and take the Black Keep together.</p></div>
       <nav class="cm-title-menu" aria-label="Main menu">
-        <button type="button" class="cm-btn cm-big cm-primary" data-act="play"><b>Play the March</b><small>Your settlers' wagon and your Warrior wait at the Crossing</small></button>
+        <button type="button" class="cm-btn cm-big cm-primary" data-act="play"><b>Play the March</b><small>Alone: your settlers' wagon and your Warrior wait at the Crossing</small></button>
+        <button type="button" class="cm-btn cm-big" data-act="together"><b>Play together</b><small>${esc(lastGame ? `Carry on ${lastGame.name || 'your game'} (${lastGame.code}), or start or join a game` : 'Online with friends: start a game, join one, or carry yours on')}</small></button>
         <div class="cm-title-row">
           <button type="button" class="cm-btn" data-act="settings">Settings</button>
           <span class="cm-news-slot"></span>
@@ -303,6 +316,7 @@ function title() {
   setTimeout(() => screens.querySelector('.cm-primary')?.focus({ preventScroll: true }), 60);
 }
 async function play() {
+  app.played = true;
   screens.innerHTML = '';
   units.pause(false);
   cam.pitchDeg = shown.pitchDeg = null;
@@ -324,6 +338,38 @@ async function play() {
   if (!app.seenHint) { app.seenHint = true; setTimeout(() => toast(wagon ? (app.device === 'touch' ? 'Your wagon is chosen: tap open ground to drive it there, then Unpack.' : app.device === 'pad' ? 'Your wagon is chosen: A on open ground drives it there, then Unpack.' : 'Your wagon is chosen: right-click open ground to drive it there, then Unpack (U).') : 'Choose people with a tap or a box, then send them.', 'info', 6500), 600); }
 }
 
+/** R4: into a shared world (the room server runs it; js/client/together.js has swapped the sim for the room). The camera
+ *  finds your wagon or your Warrior as soon as they come in on the stream. */
+let findMine = 0;
+function startOnline(room) {
+  windows.closeAll();
+  screens.innerHTML = '';
+  cam.pitchDeg = shown.pitchDeg = null;
+  setMode('play');
+  hudEl.hidden = false;
+  app.select(new Set()); app.chosenB = null; app.inspect = null; app.empire = null;
+  cam.dist = innerWidth < innerHeight ? 60 : 48;
+  findMine = 12;                         // look for your people for up to 12 s
+  hud.card(); hud.tools(); hud.res();
+  units.prewarm(['goblin_pup', 'goblin_thrower', 'goblin_boss', 'bog_sprite'], -3); units.prewarm(['rebel_captain', 'grave_lord'], -2);
+  units.prewarm(['worker', 'clubman2', 'thrower', 'clubman'], app.seat);
+  const me = room.seats.find(s => s.seat === room.you);
+  toast(`You are in ${room.name} (${room.code}) as ${me?.name || 'a player'}. Players (top) has the invite, your friends and the ways to help each other.`, 'good', 7000);
+}
+function findMyPeople(dt) {
+  if (findMine <= 0 || !app.online) return;
+  findMine -= dt;
+  const wagon = units.list.find(r => r && r.draw === 'wagon' && r.seat === app.seat && !r.gone && (r.x || r.z));
+  const hero = units.byId.get(app.heroId);
+  const at = wagon && hero && !hero.dead ? [(wagon.x + hero.x) / 2, (wagon.z + hero.z) / 2] : wagon ? [wagon.x, wagon.z] : hero && (hero.x || hero.z) ? [hero.x, hero.z] : null;
+  if (!at) return;
+  cam.x = at[0]; cam.z = at[1]; clampCam(cam); shown.x = cam.x; shown.z = cam.z;
+  if (wagon) app.select(new Set([wagon.id]));
+  else if (hero) app.select(new Set([hero.id]));
+  else { const mine = units.list.filter(r => r && r.seat === app.seat && !r.dead && !r.gone && r.draw !== 'wagon'); if (mine.length) { cam.x = mine[0].x; cam.z = mine[0].z; } }
+  findMine = 0;
+}
+
 // ---------------------------------------------------------------- the play HUD
 // top: ☰, the empire's numbers (a tap opens the town panel), the corner map; bottom: the command card (what is chosen
 // and what it can do: workers build and chop, the wagon unpacks, a building trains, grows, opens or pulls down; while
@@ -336,6 +382,7 @@ const hud = (() => {
       <span class="cm-r" data-r="people"><i>People</i><b></b></span><span class="cm-r" data-r="mood"><i>Mood</i><b></b></span><span class="cm-r" data-r="age"><i>Age</i><b></b></span>
     </button>
     <div class="cm-threat" aria-live="polite"></div>
+    <button type="button" class="cm-btn cm-net-pill" data-act="players" hidden></button>
     <button type="button" class="cm-hero-chip" data-act="hero" aria-label="Your Warrior: choose him" hidden></button>
     <div class="cm-hud-map"></div>
     <div class="cm-hud-bar">
@@ -345,6 +392,7 @@ const hud = (() => {
         <button type="button" class="cm-btn cm-tool" data-tool="all"><span>All here</span><kbd></kbd></button>
         <button type="button" class="cm-btn cm-tool" data-tool="town"><span>Town</span><kbd></kbd></button>
         <button type="button" class="cm-btn cm-tool" data-tool="grid"><span>Grid</span><kbd></kbd></button>
+        <button type="button" class="cm-btn cm-net-pill cm-net-tool" data-act="players" hidden></button>
       </div>
     </div>
     <div class="cm-cross" aria-hidden="true"></div>`;
@@ -372,7 +420,21 @@ const hud = (() => {
   const threatEl = hudEl.querySelector('.cm-threat'), heroEl = hudEl.querySelector('.cm-hero-chip');
   function res() {
     const e = app.empire, set = (k, v, cls = '') => { const el = hudEl.querySelector(`[data-r=${k}] b`); el.textContent = v; el.className = cls; };
+    const lab = (k, v) => { const el = hudEl.querySelector(`[data-r=${k}] i`); if (el.textContent !== v) el.textContent = v; };
+    hudEl.querySelector('[data-tool=town]').hidden = !!e?.heroOnly;
     if (!e) return;
+    // R4: a hero player has no town: the strip shows his hero and his trade points
+    if (e.heroOnly) {
+      threatEl.innerHTML = armyUI.threat();
+      const hc = armyUI.heroChip(); heroEl.hidden = !hc; if (hc) heroEl.innerHTML = hc;
+      const h = e.hero || {};
+      lab('gold', 'Trade'); lab('wood', 'Level'); lab('food', 'Life'); lab('people', 'Lives'); lab('mood', 'Kills'); lab('age', 'Pay');
+      set('gold', short(e.coop?.tp || 0)); set('wood', fmt(h.level || 1)); set('food', `${short(h.life || 0)} / ${short(h.maxLife || 0)}`, h.life < h.maxLife * 0.35 ? 'cm-bad' : '');
+      set('people', fmt(h.lives ?? 0), (h.lives ?? 0) <= 2 ? 'cm-bad' : ''); set('mood', short(h.kills || 0)); set('age', e.coop?.paidBy?.length ? `${fmt(e.coop.paidBy.reduce((a, p) => a + p.pay, 0))}%` : 'none');
+      hudEl.querySelector('.cm-res').setAttribute('aria-label', 'Your hero: trade points, level, life, lives, kills and pay');
+      return;
+    }
+    lab('gold', 'Gold'); lab('wood', 'Wood'); lab('food', 'Food'); lab('people', 'People'); lab('mood', 'Mood'); lab('age', 'Age');
     threatEl.innerHTML = armyUI.threat();
     const hc = armyUI.heroChip(); heroEl.hidden = !hc; if (hc) heroEl.innerHTML = hc;
     set('gold', short(e.gold)); set('wood', short(e.wood)); set('food', short(e.food), e.starving ? 'cm-bad' : '');
@@ -423,7 +485,7 @@ const hud = (() => {
     return `<p class="cm-card-line cm-mode">${esc(what)} ${app.device === 'touch' ? 'Tap the ground.' : app.device === 'pad' ? 'A on the ground.' : 'Click the ground (Esc: never mind).'}</p>`;
   }
   function buildingCard(b) {
-    const k = K[b.kind], e = app.empire || {}, mine = b.seat === app.seat, lines = [], acts = [];
+    const k = K[b.kind], e = app.empire || {}, mine = app.canCommand(b.seat), lines = [], acts = [];
     let head = k.name, state = '';
     if (b.site) {
       const p = b.progress / b.need;
@@ -482,7 +544,9 @@ app.onBuild = () => hud.card();
 // ---------------------------------------------------------------- what the card's buttons do
 async function command(cmd, arg) {
   const ids = [...units.selected], b = app.chosenB && town.buildings.get(app.chosenB);
-  const send = async msg => { const r = await units.cmd(app.seat, msg); if (r && !r.ok) toast(r.reason, 'bad'); return r; };
+  // R4: a friend's town shared with you: its building's orders go to its seat; chosen people of one seat build for that seat
+  const seatOf = () => { if (b) return b.seat; const ss = new Set(ids.map(id => units.byId.get(id)?.seat).filter(s => s != null && s >= 0)); return ss.size === 1 ? [...ss][0] : app.seat; };
+  const send = async msg => { const r = await units.cmd(seatOf(), msg); if (r && !r.ok) toast(r.reason, 'bad'); return r; };
   switch (cmd) {
     case 'menu-build': buildMenu(); break;
     case 'chop': { const r = await send({ t: 'chop', ids, tree: -1 }); if (r?.ok) toast('They go to the nearest trees and bring the wood home.', 'info'); break; }
@@ -558,6 +622,7 @@ function menu() {
   windows.open({ id: 'menu', title: 'Menu', size: 'narrow', cls: 'cm-menuwin', render(body) {
     body.innerHTML = `<div class="cm-menu-list">
       ${inPlay ? '<button type="button" class="cm-btn cm-primary" data-m="resume">Back to the March</button>' : ''}
+      ${inPlay && app.online ? '<button type="button" class="cm-btn" data-m="players">Players, invite and help</button>' : ''}
       <button type="button" class="cm-btn" data-m="news">What's new</button>
       <button type="button" class="cm-btn" data-m="settings">Settings</button>
       <button type="button" class="cm-btn" data-m="controls">Controls</button>
@@ -565,7 +630,7 @@ function menu() {
       <button type="button" class="cm-btn" data-m="report">Report a bug</button>
       <button type="button" class="cm-btn" data-m="lag">Send a lag report</button>
       <button type="button" class="cm-btn" data-m="credits">Credits</button>
-      ${inPlay ? '<button type="button" class="cm-btn" data-m="leave">Leave to the title</button>' : ''}
+      ${inPlay ? `<button type="button" class="cm-btn" data-m="leave">${app.online ? 'Leave the game (your seat stays yours)' : 'Leave to the title'}</button>` : ''}
     </div>`; } });
 }
 app.menu = menu;
@@ -593,7 +658,9 @@ document.addEventListener('click', e => {
   if (a) {
     const k = a.dataset.act;
     if (k === 'play') play(); else if (k === 'menu') menu(); else if (k === 'settings') settingsWin(); else if (k === 'credits') credits.open();
-    else if (k === 'town') { panel.open(); hud.tools(); }
+    else if (k === 'town') { if (app.empire?.heroOnly) armyUI.openHero(); else { panel.open(); hud.tools(); } }
+    else if (k === 'together') together.lobby();
+    else if (k === 'players') together.open();
     else if (k === 'hero') app.chooseHero();
     else if (k === 'clearsel') app.select(new Set());
     return;
@@ -611,7 +678,8 @@ document.addEventListener('click', e => {
   else if (k === 'credits') { windows.closeAll(); credits.open(); }
   else if (k === 'reload') location.reload();
   else if (k === 'clearbakes') { units.store.clear().then(ok => toast(ok ? 'Cleared: soldiers are drawn afresh on the next load.' : 'Nothing kept on this device.', 'info')); }
-  else if (k === 'leave') { windows.closeAll(); app.select(new Set()); title(); }
+  else if (k === 'leave') { windows.closeAll(); app.select(new Set()); if (app.online) together.leave(); else title(); }
+  else if (k === 'players') { windows.closeAll(); together.open(); }
 });
 
 // ---------------------------------------------------------------- R3: the end of the game (win: the Iron Regent falls; lose: everyone has fallen)
@@ -660,6 +728,7 @@ function frame(now) {
   }
   input.update(dt);
   applyCamera(dt);
+  if (app.online) { together.update(dt); findMyPeople(dt); }
   lag.mid?.();
   builder.update();
   folk.update(dt, [shown.x, shown.z]);
@@ -707,6 +776,9 @@ function prewarmAhead(ev) {
 }
 requestAnimationFrame(frame);
 if (Q.has('play')) play();
+// R4: an invite link or QR code (?join=CODE), or ?together: straight to playing together
+else if (Q.get('join')) together.joinCode(Q.get('join'));
+else if (Q.has('together')) together.lobby();
 
 // game-eye / tests: read and drive the game the way a player would
 window.gameEye = {

@@ -82,5 +82,23 @@ export default {
       close: async (page, ctx) => { await tapOr(page, ctx, '[data-end=title]'); await mode(page, 'title'); await page.waitForTimeout(1500); } },
     { name: 'win', open: async (page, ctx) => { await tapOr(page, ctx, '[data-act=play]'); await mode(page, 'play'); await page.waitForTimeout(1500); await page.evaluate(() => window.crownmarch.units.test({ what: 'win' })); await page.waitForSelector('.cm-end-win', { timeout: 15000 }); await page.waitForTimeout(600); },
       input: ['click:[data-end=stay]', 'wait:600'], inputPhone: async page => { await page.locator('[data-end=stay]').tap(); await page.waitForTimeout(600); } },
+    // R4: playing together (needs the dev room server: node prototypes/crownmarch/server/main.mjs, port 8730) — the lobby, a code
+    // that is not a game, the new game window, a game of your own, the Players window's three tabs, your games to carry on
+    { name: 'together', open: async page => { await page.goto(page.url().split('?')[0] + '?together'); await mode(page, 'lobby'); await page.waitForSelector('[data-tg=new]:not([disabled])', { timeout: 30000 }); await page.waitForTimeout(800); },
+      input: async (page, ctx) => { await tapOr(page, ctx, '[data-tg=role][data-v=empire]'); await page.waitForTimeout(400); } },
+    { name: 'join-code', open: async page => { await page.fill('[data-tg-f=code]', 'ZZZZ'); await page.locator('[data-tg=join]').click(); await page.waitForSelector('.cm-lobby-status', { timeout: 10000 }); },
+      input: async (page, ctx) => { await tapOr(page, ctx, '[data-tg=role][data-v=both]'); await page.waitForTimeout(400); } },
+    { name: 'new-game', open: async (page, ctx) => { await page.fill('[data-tg-f=name]', 'Walker'); await tapOr(page, ctx, '[data-tg=new]'); await page.waitForSelector('[data-ng=go]'); },
+      input: ['click:[data-ng=bots][data-v="1"]', 'wait:400'], area: '.uk-win' },
+    { name: 'online', open: async (page, ctx) => { await tapOr(page, ctx, '[data-ng=go]'); await page.waitForFunction(() => window.gameEye.state().mode === 'play' && window.crownmarch.together.room, null, { timeout: 30000 }); await page.waitForTimeout(4000); },
+      live: true, input: ['KeyW:700', 'wait:300'], inputPhone: async page => { await page.locator('[data-tool=grid]').tap(); await page.waitForTimeout(400); } },
+    { name: 'players', open: async (page, ctx) => { await esc(page); await page.evaluate(() => window.crownmarch.together.open('players')); await page.waitForSelector('.cm-tg-qr svg', { timeout: 10000 }); },
+      input: async page => { await page.fill('[data-tg-f=chat]', 'Hello from the walk'); await page.locator('[data-tp=say]').click(); await page.waitForTimeout(900); }, area: '.uk-win' },
+    { name: 'help', open: async page => { await page.locator('[data-tab=help]').click(); await page.waitForSelector('[data-tp=food]'); },
+      input: ['click:[data-tp=food][data-v="500"]', 'wait:1200'], area: '.uk-win' },
+    { name: 'host', open: async page => { await page.locator('[data-tab=host]').click(); await page.waitForSelector('[data-tp=pause]'); },
+      input: ['click:[data-tp=pause]', 'wait:1200'], area: '.uk-win', close: async page => { await page.locator('[data-tp=pause]').click(); await page.waitForTimeout(500); await esc(page); } },
+    { name: 'your-games', open: async page => { await page.goto(page.url().split('?')[0] + '?together'); await mode(page, 'lobby'); await page.waitForSelector('[data-tg=resume]', { timeout: 30000 }); },
+      input: async (page, ctx) => { await tapOr(page, ctx, '[data-tg=role][data-v=hero]'); await page.waitForTimeout(400); } },
   ],
 };

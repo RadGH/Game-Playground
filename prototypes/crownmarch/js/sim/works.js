@@ -14,6 +14,7 @@ import { createTown, stageOf, gateCloseRefusal, GATE } from './town.js';
 import { findPath, ringCells } from './path.js';
 import { BLOCK } from './grid.js';
 import { fmt } from '../../../../shared/format.js';
+import { enc, dec } from './save.js';
 
 /** The Rebels' seat: deserters change to it (R7 gives them their camps). */
 export const REBELS = -1;
@@ -511,6 +512,8 @@ export function createWorks(ctx, { data, ages, unitRows = null }) {
       for (const b of town.buildings.values()) if (b.site || b.upgrading || b.house?.rebuild || b.train?.length || b.dirtyLife || b.house) { rows.push([b.id, Math.round(b.progress * 10) / 10, Math.round(b.life), b.upgrading ? Math.round(b.upgrading.progress * 10) / 10 : -1, b.house ? Math.round(b.house.people * 10) / 10 : -1, b.house?.rebuild ? Math.round(b.house.rebuild.progress * 10) / 10 : -1, b.train?.length ? Math.round(b.train[0].progress * 10) / 10 : -1, b.train?.length || 0]); b.dirtyLife = false; }
       events.push({ t: 'bp', rows });
       for (const em of empires.values()) events.push({ t: 'emp', seat: em.seat, e: empire(em.seat) });
+      // R4: a hero player without an empire gets the same record (his hero, the foes, the coop numbers)
+      for (let s = 0; s < (ctx.seats?.length || 0); s++) if (!empires.has(s) && W.heroes?.of(s)) events.push({ t: 'emp', seat: s, e: empire(s) });
     }
   }
 
@@ -518,6 +521,7 @@ export function createWorks(ctx, { data, ages, unitRows = null }) {
     const E = em.E, seat = em.seat;
     const army = units.filter(u => u.seat === seat && !u.dead && !CIVIL.has(u.kind) && !u.hd);
     const r = economyTick(E, { army: army.length });
+    if (W.coop) W.coop.paid(seat, E, r.income);                 // R4: a hired hero's pay is banked (paid every 50 s)
     if (r.starve) {
       for (const u of army.slice(0, r.starve)) kill(u, 'starved');
       say(seat, 'Your people are starving!', 'bad');
@@ -595,16 +599,43 @@ export function createWorks(ctx, { data, ages, unitRows = null }) {
       gate: b.gate ? { ...b.gate } : null, train: b.train ? b.train.map(q => ({ ...q })) : null };
   }
   function empire(seat) {
-    const em = emp(seat); if (!em) return null;
+    const em = emp(seat);
+    if (!em) {
+      // R4: a hero player (no empire): the hero, the foes, the coop numbers
+      const h = W.heroes?.of(seat); if (!h) return null;
+      return { heroOnly: true, time: ctx.time(), foes: W.foes ? W.foes.record() : null, hero: W.heroes.record(h), coop: W.coop?.record(seat) || null };
+    }
     const E = em.E;
     const houses = [...town.buildings.values()].filter(b => b.seat === seat && b.house && !b.site);
     return { gold: Math.floor(E.gold), wood: Math.floor(E.wood), food: Math.floor(E.food), rations: E.rations, tax: E.tax, happy: E.happy, mood: happyBand(E.happy), age: E.age, split: { ...E.split },
       people: E.citizens, room: houses.reduce((a, b) => a + TIERS[b.house.tier].cap, 0), living: Math.floor(houses.reduce((a, b) => a + b.house.people, 0)), houses: houses.length, farms: E.farms, started: E.started, starving: E.starving,
       ageUp: E.ageUp ? { ...E.ageUp } : null, last: E.last ? { made: E.last.made, need: E.last.need, gold: E.last.gold, wood: E.last.wood, happyDelta: E.last.happyDelta, work: E.last.work } : null,
       nextEcon: econAt, nextHouse: houseAt, supply: supply(seat), queued: queued(seat), cap: ctx.T.supplyCap ?? 75, wagon: !(ctx.byId.get(em.wagon)?.gone), time: ctx.time(), fallen: !!E.fallen,
-      foes: W.foes ? W.foes.record() : null, hero: W.heroes?.of(seat) ? W.heroes.record(W.heroes.of(seat)) : null };
+      foes: W.foes ? W.foes.record() : null, hero: W.heroes?.of(seat) ? W.heroes.record(W.heroes.of(seat)) : null, payment: E.payment || 0, coop: W.coop?.record(seat) || null };
   }
 
-  const W = { town, empires, fires, felled, treeWood, addEmpire, command, stepUnit, step, empire, record, emp, kill, destroy, startFire, completeSite, stepGates, chop, nearestTree, onKill, onLost, trainCheck, unitRow, supply, queued, combat: null, heroes: null, foes: null };
+  // ---------------------------------------------------------------- R4: saving (js/sim/save.js codes the values)
+  function saveState() {
+    return enc({
+      empires: [...empires.values()].map(em => ({ seat: em.seat, E: em.E, wagon: em.wagon, trainQ: em.trainQ })),
+      treeWood, felled, fires, nextFire, econAt, houseAt, comfortAt1, gateAt, syncAt,
+      town: { nextId: town.nextId(), owner: town.owner, road: town.road, buildings: [...town.buildings.values()] },
+    });
+  }
+  function loadState(st) {
+    const s = dec(st);
+    empires.clear();
+    for (const em of s.empires) empires.set(em.seat, em);
+    treeWood.set(s.treeWood); felled.set(s.felled);
+    fires.length = 0; fires.push(...s.fires);
+    ({ nextFire, econAt, houseAt, comfortAt1, gateAt, syncAt } = s);
+    comfortDirty = true; comfortSources = [];
+    town.owner.set(s.town.owner); town.road.set(s.town.road);
+    town.buildings.clear();
+    for (const b of s.town.buildings) town.buildings.set(b.id, b);
+    town.setNextId(s.town.nextId);
+  }
+
+  const W = { town, empires, fires, felled, treeWood, addEmpire, command, stepUnit, step, empire, record, emp, kill, destroy, startFire, completeSite, stepGates, chop, nearestTree, onKill, onLost, trainCheck, unitRow, supply, queued, combat: null, heroes: null, foes: null, coop: null, saveState, loadState };
   return W;
 }

@@ -401,5 +401,8 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
     untouchable, buildingUntouchable, statsOf, bonusOf, row, rows, missiles, diff, captainStats,
     onDeath(f) { listeners.push(f); },
     rules: R,
+    // R4: saving (missiles in flight; the spatial index is rebuilt every step)
+    saveState: () => ({ missiles: missiles.map(m => ({ ...m, blow: { ...m.blow } })) }),
+    loadState(st) { missiles.length = 0; for (const m of st?.missiles || []) missiles.push({ ...m, blow: { ...m.blow } }); hashAt = -1; },
   };
 }

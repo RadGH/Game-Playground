@@ -1,0 +1,128 @@
+{
+ "checks": [
+  {
+   "ok": true,
+   "what": "Ann: the lobby lists your games, a code to join, open games, a new game"
+  },
+  {
+   "ok": true,
+   "what": "Ann hosts RRQP: seat 0 and a bot player"
+  },
+  {
+   "ok": true,
+   "what": "the Players window shows the code, the link and a QR code"
+  },
+  {
+   "ok": true,
+   "what": "Bryn sees the game in Open games"
+  },
+  {
+   "ok": true,
+   "what": "Bryn joins by the code as a hero player (seat 2, no town)"
+  },
+  {
+   "ok": true,
+   "what": "Cass joins by the link on a phone (seat 3)"
+  },
+  {
+   "ok": true,
+   "what": "Ann lays a town hall; her workers go to build it"
+  },
+  {
+   "ok": true,
+   "what": "Bryn's page has Ann's town hall site in its copy of the world"
+  },
+  {
+   "ok": true,
+   "what": "Bryn's hero fights the creeps of a lair (seen on his page)"
+  },
+  {
+   "ok": true,
+   "what": "Ann hires Bryn's hero and pays 25% of her gold income"
+  },
+  {
+   "ok": true,
+   "what": "Cass gets Ann's 2,000 food"
+  },
+  {
+   "ok": true,
+   "what": "Bryn may command Ann's people now"
+  },
+  {
+   "ok": true,
+   "what": "Bryn's page lets him choose Ann's workers"
+  },
+  {
+   "ok": true,
+   "what": "Bryn is paid within 50 s: experience and trade points (a tick at 5% before the raise banks none: 9 or 10 the first time)"
+  },
+  {
+   "ok": true,
+   "what": "Bryn gives Cass 5 trade points"
+  },
+  {
+   "ok": true,
+   "what": "Ann sees Bryn's message"
+  },
+  {
+   "ok": true,
+   "what": "Ann sees Cass away"
+  },
+  {
+   "ok": true,
+   "what": "Cass's phone lists the game under Your games"
+  },
+  {
+   "ok": true,
+   "what": "Cass is back in the same seat, her town's food (with Ann's gift) still hers"
+  },
+  {
+   "ok": true,
+   "what": "after the restart every page is back in its seat (10.6 s)"
+  },
+  {
+   "ok": true,
+   "what": "the world carried on where it was (time 137 → 140 s, 16 buildings)"
+  },
+  {
+   "ok": true,
+   "what": "the host pauses: the phone shows it"
+  },
+  {
+   "ok": true,
+   "what": "Ann: 0.77 KB/s received on average (deflated on the wire, ≤ 6)"
+  },
+  {
+   "ok": true,
+   "what": "Bryn: 0.82 KB/s received on average (deflated on the wire, ≤ 6)"
+  },
+  {
+   "ok": true,
+   "what": "Cass: 1.22 KB/s received on average (deflated on the wire, ≤ 6)"
+  },
+  {
+   "ok": true,
+   "what": "the title offers to carry the game on"
+  },
+  {
+   "ok": true,
+   "what": "no console errors on any page"
+  }
+ ],
+ "Ann": {
+  "kbPerSec": 0.77,
+  "kb": 118,
+  "secs": 153
+ },
+ "Bryn": {
+  "kbPerSec": 0.82,
+  "kb": 109,
+  "secs": 133
+ },
+ "Cass": {
+  "kbPerSec": 1.22,
+  "kb": 19,
+  "secs": 16
+ },
+ "errors": []
+}

@@ -19,7 +19,7 @@ const RING = 512;     // bucket ring size: larger than the dearest single step (
  *  cells of walking round — they go round a wall when there is a way, and break through when there is none. */
 export const RAID = 300;
 
-export function createFlows(grid, { max = 24 } = {}) {
+export function createFlows(grid, { max = 24, perStep = 1, now = null, settle = 8 } = {}) {
   const { nx, nz, N, block } = grid;
   const pass = grid.gatePass || new Uint8Array(N);
   /** Blocked for this side? The players' side walks through its own unlocked gates (shut or open: they open as it comes). */
@@ -27,7 +27,7 @@ export function createFlows(grid, { max = 24 } = {}) {
   // (only the players' own walls — grid.owner, set by town.js — not the Keep's or the trader towns')
   const shut = (q, side) => side === 'raiders' ? (block[q] & 3) !== 0 || ((block[q] & 12) !== 0 && !(grid.owner && grid.owner[q] > 0)) : block[q] !== 0 && !(side === 'players' && block[q] === 8 && pass[q] === 1);
   const cache = new Map();      // key → field
-  let stamp = 0;
+  let stamp = 0, rebuilt = 0;
   const buckets = Array.from({ length: RING }, () => []);
   const DI = [1, -1, 0, 0, 1, 1, -1, -1], DJ = [0, 0, 1, -1, 1, -1, 1, -1];
 
@@ -69,13 +69,23 @@ export function createFlows(grid, { max = 24 } = {}) {
       if (f && fresh(f)) { f.used = ++stamp; return f; }
       const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
       const dist = build(goals, side);
-      f = { key: k, base: key, side, goals: [...goals], dist, version: grid.version, gv: grid.gateVersion, used: ++stamp, ms: (typeof performance !== 'undefined' ? performance.now() : 0) - t0 };
+      f = { key: k, base: key, side, goals: [...goals], dist, version: grid.version, gv: grid.gateVersion, at: now ? now() : 0, used: ++stamp, ms: (typeof performance !== 'undefined' ? performance.now() : 0) - t0 };
       cache.set(k, f);
       if (cache.size > max) { let old = null; for (const v of cache.values()) if (!old || v.used < old.used) old = v; cache.delete(old.key); }
       return f;
     },
-    /** A field made before the grid changed is rebuilt (same goals). */
-    fresh(f) { return fresh(f) ? f : api.field(f.goals, f.base, f.side); },
+    /** A field made before the grid changed is rebuilt (same goals) — R4: at most `perStep` rebuilds a sim step (a whole-map
+     *  field is ~10–25 ms; eight towns laying walls at once made a step of several): the rest walk their old field one step more. */
+    fresh(f) {
+      if (fresh(f)) return f;
+      // (R4) only walls / buildings changed (not a gate this side cares about): a field is rebuilt at most every `settle` s —
+      // sixteen towns building kept every army's field stale all the time; a few seconds' old field still leads round
+      // the old walls, and the crowd's wall boxes keep bodies out of the new ones meanwhile
+      if (now && (f.side === 'players' || f.side === 'raiders' || f.gv === grid.gateVersion) && now() - (f.at || 0) < settle) return f;
+      if (rebuilt >= perStep) return f; rebuilt++; return api.field(f.goals, f.base, f.side);
+    },
+    /** The sim's step begins (the rebuild budget starts again). */
+    tick() { rebuilt = 0; },
     next(f, c) {
       if (c < 0 || f.dist[c] === 0 || f.dist[c] === UNREACHED) return -1;
       const i = c % nx, j = (c - i) / nx;

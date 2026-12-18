@@ -177,5 +177,9 @@ export function createHeroes(ctx, rules) {
       book: n.book, might: n.might, crit: n.crit, skin: n.skin, lives: hd.lives, fallen: hd.fallen, reviving: hd.reviving ? Math.max(0, hd.reviving - ctx.time()) : 0,
       camp: hd.camp ? { left: Math.max(0, hd.camp.until - ctx.time()), secs: hd.camp.secs } : null, tauntIn: Math.max(0, hd.tauntAt + rules.warrior.taunt.cd - ctx.time()), safe: Math.max(0, hd.safeUntil - ctx.time()), kills: u.kills || 0, x: u.x, z: u.z };
   }
-  return { heroes, spawnHero, shareXp, give, onDeath, command, step, record, of: seat => heroes.find(h => h.seat === seat) };
+  return { heroes, spawnHero, shareXp, give, onDeath, command, step, record, of: seat => heroes.find(h => h.seat === seat),
+    // R4: saving (the heroes are units; the sim saves them, here only which ones)
+    saveState: () => ({ ids: heroes.map(h => h.id) }),
+    loadState(st) { heroes.length = 0; for (const id of st?.ids || []) { const u = byId.get(id); if (u) heroes.push(u); } },
+  };
 }

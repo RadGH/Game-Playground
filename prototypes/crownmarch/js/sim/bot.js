@@ -14,7 +14,7 @@
 // a level into the axe, a camp when hurt, home to help when the town is attacked).
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
-export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt = 15, army = 24 } = {}) {
+export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt = 15, army = 24, home = null, care = false } = {}) {
   const W = S.works, g = S.grid, em = W.emp(seat), E = em.E, town = W.town, K = W.town.K;
   let phase = 'drive', thinkAt = 0, hall = null, plan = [], placed = 0, log = [];
   const say = t => log.push(`${Math.round(S.time)} s: ${t}`);
@@ -75,11 +75,23 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
     return near('woodcutter', [hall.i0 + 1 + di * 6, hall.j0 + 1 + dj * 6], 8);
   }
 
+  /** R4: the town's own hall (a caretaker taking over a player's town, a bot carrying on from a save). */
+  const ownHall = () => [...town.buildings.values()].find(b => b.seat === seat && K[b.kind].hall && !b.removed) || null;
+  let driveFrom = null;
   function think() {
     const workers = mine('worker');
-    if (phase === 'drive') { const r = cmd({ t: 'unpack' }); if (r.ok) { phase = 'hall'; say('unpacked'); } return; }
+    if (care) return careThink(workers);
+    if (phase === 'drive') {
+      // R4: a bot seat drives its wagon to its own spot first (several bot towns must not crowd the Crossing)
+      const wagon = S.units.find(u => u.id === em.wagon);
+      if (home && wagon && !wagon.gone && Math.hypot(wagon.x - home[0], wagon.z - home[1]) > 10 && (driveFrom ?? (driveFrom = S.time)) > S.time - 120) {
+        if (wagon.state !== 'move') S.order([wagon.id], home[0], home[1], { mode: 'move' });
+        return;
+      }
+      const r = cmd({ t: 'unpack' }); if (r.ok) { phase = 'hall'; say('unpacked'); } return;
+    }
     if (phase === 'hall') {
-      const c = S.march.places.crossing.at, [ci, cj] = g.ij(g.cellAt(c[0] + 26, c[1] + 6));
+      const c = home ? [home[0] - 26, home[1] - 6] : S.march.places.crossing.at, [ci, cj] = g.ij(g.cellAt(c[0] + 26, c[1] + 6));
       const at = near('townhall', [ci, cj], 10); if (!at) return;
       const r = cmd({ t: 'build', kind: 'townhall', ci: at[0], cj: at[1], ids: workers.map(u => u.id) });
       if (r.ok) { hall = town.buildings.get(r.ids[0]); finish(hall); plan = makePlan(); phase = 'town'; say('town hall laid'); }
@@ -141,6 +153,7 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
     // finished foundations become what they were laid for
     for (const b of town.buildings.values()) if (b.seat === seat && b.then && !b.site && !b.upgrading && b.kind === 'foundation') { const r = cmd({ t: 'upgrade', id: b.id, to: b.then }); if (r.ok) { if (instant) { b.upgrading.progress = b.upgrading.need; } delete b.then; } }
     army3();
+    defend(mine().filter(u => !u.hd && !u.civil && u.kind !== 'worker' && u.kind !== 'wagon'));
     // idle builders help any site nobody works on
     const lonely = [...town.buildings.values()].filter(b => b.seat === seat && b.site && !b.crew);
     for (const b of lonely) { const u = idle.shift(); if (!u) break; cmd({ t: 'work', ids: [u.id], id: b.id }); }
@@ -175,7 +188,10 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
         if (b.kind === 'barracks2' && want && [...town.buildings.values()].filter(q => q.seat === seat && q.kind === 'barracks2').length > 1) { const r = cmd({ t: 'upgrade', id: b.id, to: want }); if (r.ok) { if (instant) b.upgrading.progress = b.upgrading.need; break; } }
       }
     }
-    if (S.time < armyAt) return;
+  }
+  /** Foes near the town: every soldier at them; else back to the gathering spot. */
+  function defend(soldiers) {
+    if (!hall || S.time < armyAt) return;
     armyAt = S.time + 2;
     // foes near the town: everyone at them; else back to the gathering spot
     const R2 = 150 * 150;
@@ -192,7 +208,24 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
     }
   }
 
+  /** R4: the caretaker (a player is away, the room's setting 'bot'): keeps the town fed and content, idle workers chopping
+   *  and the soldiers defending the town hall — it builds, trains and spends nothing (owner D8; the full caretaker is R10). */
+  function careThink(workers) {
+    if (!hall || hall.removed) hall = ownHall();
+    if (!hall || hall.site) return;
+    if (E.last && E.food < E.last.need * 20 && E.rations > 4) cmd({ t: 'econ', rations: E.rations - 1 });
+    else if (E.last && E.food > E.last.need * 60 && E.rations < 6) cmd({ t: 'econ', rations: E.rations + 1 });
+    if (E.happy < 350 && E.tax > 0) cmd({ t: 'econ', tax: E.tax - 1 });
+    for (const u of workers) if (!u.job && u.state !== 'move') cmd({ t: 'chop', ids: [u.id], tree: -1 });
+    defend(mine().filter(u => !u.hd && !u.civil && u.kind !== 'worker' && u.kind !== 'wagon'));
+  }
+  if (care || S.time > 1) { const h0 = ownHall(); if (h0) { hall = h0; if (!care) { phase = 'town'; plan = makePlan(); placed = 0; } } else if (em.wagon && !S.units.find(u => u.id === em.wagon)?.gone) phase = 'drive'; else phase = 'hall'; }
+
   return {
+    /** R4: saving (the room server keeps its bot seats across a restart) */
+    saveState: () => ({ phase, thinkAt, hall: hall?.id ?? null, plan, placed, armyAt, sent, driveFrom }),
+    loadState(st) { ({ phase, thinkAt, plan, placed, armyAt, sent } = st); driveFrom = st.driveFrom ?? null; hall = st.hall != null ? town.buildings.get(st.hall) || null : null; },
+    care,
     get hall() { return hall; },
     step() {
       if (S.time < thinkAt) return;
@@ -209,8 +242,10 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
  * under 40 % life, goes home to the town when foes come near it, and keeps out of the Black Keep's land.
  *   const hb = createHeroBot(sim, seat, { skill: 'axe', home: () => [x, z], reach: 450 })   hb.step() every sim step
  */
-export function createHeroBot(S, seat, { skill = 'axe', home = null, reach = 450 } = {}) {
-  let thinkAt = 0, lairAt = null, log = [], rs = 99 + seat * 7;
+export function createHeroBot(S, seat, { skill = 'axe', home = null, reach = 450, care = false } = {}) {
+  // (R4: each seat's bot thinks on its own beat — eight heroes choosing a lair in the same step made the room server wait
+  // for eight whole-map paths at once)
+  let thinkAt = (seat % 9) * 0.29, lairAt = null, log = [], rs = 99 + seat * 7;
   const rnd = () => { rs = (rs * 1103515245 + 12345) >>> 0; return rs / 4294967296; };
   const say = t => log.push(`${Math.round(S.time)} s: ${t}`);
   const keep = S.march.places.keep, KR = keep.gorge.outer + 60;
@@ -228,6 +263,8 @@ export function createHeroBot(S, seat, { skill = 'axe', home = null, reach = 450
       return;
     }
     if (h.state === 'fight') return;
+    // R4 caretaker: the hero only keeps himself safe (rests when hurt, above) and stands where he is
+    if (care) return;
     // the town attacked: home
     const foesHome = S.units.some(u => u.seat < 0 && !u.dead && (u.x - base[0]) ** 2 + (u.z - base[1]) ** 2 < 150 * 150);
     if (foesHome && (h.x - base[0]) ** 2 + (h.z - base[1]) ** 2 > 60 * 60) { if (h.mode !== 'amove' || h.state !== 'move') { S.order([h.id], base[0], base[1], { mode: 'amove' }); say('home to defend'); } return; }
@@ -236,8 +273,10 @@ export function createHeroBot(S, seat, { skill = 'axe', home = null, reach = 450
       const ok = S.march.lairs.filter(l => (!l.hard || hd.level >= 8) && Math.hypot(l.x - base[0], l.z - base[1]) < reach && Math.hypot(l.x - keep.at[0], l.z - keep.at[1]) > KR);
       ok.sort((a, b) => Math.hypot(a.x - h.x, a.z - h.z) - Math.hypot(b.x - h.x, b.z - h.z));
       const pick = ok[Math.floor(rnd() * Math.min(3, ok.length))] || ok[0];
-      if (pick) { lairAt = { l: pick, until: S.time + 150 }; S.order([h.id], pick.x + 8, pick.z + 8, { mode: 'amove' }); say(`to ${pick.id} (level ${hd.level})`); }
+      if (pick) { lairAt = { l: pick, until: S.time + 150 + (seat % 9) * 3 }; S.order([h.id], pick.x + 8, pick.z + 8, { mode: 'amove' }); say(`to ${pick.id} (level ${hd.level})`); }
     }
   }
-  return { step() { if (S.time < thinkAt) return; thinkAt = S.time + 0.5; think(); }, log };
+  return { step() { if (S.time < thinkAt) return; thinkAt = S.time + 0.5; think(); }, log, care,
+    saveState: () => ({ thinkAt, lairAt: lairAt ? { l: lairAt.l.id, until: lairAt.until } : null, rs }),
+    loadState(st) { thinkAt = st.thinkAt; rs = st.rs; lairAt = st.lairAt ? { l: S.march.lairs.find(l => l.id === st.lairAt.l), until: st.lairAt.until } : null; if (lairAt && !lairAt.l) lairAt = null; } };
 }

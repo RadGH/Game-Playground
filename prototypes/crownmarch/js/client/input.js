@@ -84,7 +84,7 @@ export function createInput({ el, app }) {
   });
   el.addEventListener('pointermove', e => {
     const [x, y] = local(e);
-    if (e.pointerType === 'mouse') { mouse = [x, y]; setDevice('keys'); if (!ptrs.size && app.builder?.active && app.mode === 'play' && !app.blocked()) app.builder.hover(x, y); }
+    if (e.pointerType === 'mouse') { mouse = [x, y]; setDevice('keys'); if (!ptrs.size && app.builder?.active && app.mode === 'play' && !app.blocked()) app.builder.hover(x, y); else if (!ptrs.size && app.mode === 'play') app.wonderHover?.(x, y); }
     const p = ptrs.get(e.pointerId); if (!p) return;
     if (gesture === 'build') { p.x = x; p.y = y; p.moved = Math.max(p.moved, Math.hypot(x - p.x0, y - p.y0)); app.builder.move(x, y); return; }
     const dx = x - p.x, dy = y - p.y; p.x = x; p.y = y; p.moved = Math.max(p.moved, Math.hypot(x - p.x0, y - p.y0));

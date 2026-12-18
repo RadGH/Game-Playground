@@ -19,13 +19,13 @@ export function unlocks(cap = 12) {
   return out.sort((a, b) => a.age - b.age);
 }
 
-export async function runR5({ mins = 150, seed = 3, profile = 'gatherers', every = 60, cap = 12, T = {}, stopAtCap = true, tour = 20 } = {}) {
-  const { S, seat, W } = makeSim({ hero: true, seed, T: { ageCap: cap, ...T } });
+export async function runR5({ mins = 150, seed = 3, profile = 'gatherers', every = 60, cap = 12, T = {}, stopAtCap = true, tour = 20, r7 = true } = {}) {
+  const { S, seat, W } = makeSim({ hero: true, seed, T: { ageCap: cap, ...T }, r7 });       // (R9: r7 false = no quests and no random events: the R5 economy run)
   const eb = createEmpireBot(S, seat, { profile, collect: true, army: 30 });
   const hb = createHeroBot(S, seat, { home: () => eb.hall ? [eb.hall.x, eb.hall.z] : S.march.places.crossing.at });
   const rows = [], ev = {}, errors = [], ages = [{ age: 1, at: 0 }], researched = [], power = [];
   const got = new Map();             // unlock id → first time it stood / was trained
-  let worst = 0, hallsLost = 0, capAt = null;
+  let worst = 0, worstAt = null, hallsLost = 0, capAt = null; const slow = [];
   const steps = Math.round(mins * 60 / STEP), t0 = Date.now();
   const snap = () => {
     const e = W.empire(seat), mine = S.units.filter(u => u.seat === seat && !u.dead);
@@ -37,7 +37,7 @@ export async function runR5({ mins = 150, seed = 3, profile = 'gatherers', every
   try {
     for (let k = 0; k < steps; k++) {
       eb.step(); hb.step();
-      const a = performance.now(); S.step(); worst = Math.max(worst, performance.now() - a);
+      const a = performance.now(); S.step(); const dt = performance.now() - a; if (dt > worst) { worst = dt; worstAt = Math.round(S.time); } if (dt > 400) slow.push({ at: Math.round(S.time), ms: Math.round(dt), units: S.units.length });
       for (const e of S.drain()) {
         ev[e.t] = (ev[e.t] || 0) + 1;
         if (e.t === 'age' && e.seat === seat) { ages.push({ age: e.age, at: Math.round(S.time) }); if (e.age >= cap && capAt == null) capAt = S.time; }
@@ -58,7 +58,7 @@ export async function runR5({ mins = 150, seed = 3, profile = 'gatherers', every
   const list = unlocks(cap).map(x => ({ ...x, at: got.get(x.id) ?? null }));
   const missing = list.filter(x => x.at == null);
   const e = W.empire(seat);
-  return { secs: (Date.now() - t0) / 1000, gameMins: Math.round(S.time / 6) / 10, worstStepMs: Math.round(worst * 10) / 10, ages, capAt: capAt == null ? null : Math.round(capAt), researched, levels: e.research?.lv, power, rows, last: rows[rows.length - 1],
+  return { secs: (Date.now() - t0) / 1000, gameMins: Math.round(S.time / 6) / 10, worstStepMs: Math.round(worst * 10) / 10, worstAt, slow: slow.slice(0, 20), ages, capAt: capAt == null ? null : Math.round(capAt), researched, levels: e.research?.lv, power, rows, last: rows[rows.length - 1],
     unlocks: { total: list.length, reached: list.length - missing.length, missing: missing.map(x => `${x.name} (age ${x.age})`) }, list, hallsLost, fallen: e.fallen, profile: e.profile, ev, errors, empireLog: eb.log };
 }
 

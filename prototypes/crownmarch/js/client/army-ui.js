@@ -16,7 +16,7 @@ const ARM_WORD = { light: 'Light', heavy: 'Heavy', building: 'Building', hero: '
 /** A clock: 75 → "1:15". */
 const clock = s => { s = Math.max(0, Math.ceil(s)); const m = Math.floor(s / 60), r = s % 60; return `${m}:${String(r).padStart(2, '0')}`; };
 
-export function createArmyUI({ app, units, data, ages, rules, windows, toast, scene, M }) {
+export function createArmyUI({ app, units, data, ages, rules, windows, toast, scene, M, research = null }) {
   const R = rules, rows = units.rows;
   const counters = R.counters.table;
   const cut = a => (a > 0 ? (0.01 * a) / (1 + 0.01 * a) : 0);
@@ -81,7 +81,13 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
     if (K.hidden) out.push('unseen by foes until 2 s after it strikes');
     if (K.heal) out.push(`heals ${fmt(K.heal.amount)} a cast within ${fmt(Math.round(K.heal.range))} m (mana ${L?.mana != null ? `${fmt(L.mana)} / ` : ''}${fmt(K.heal.mana)}, ${fmt(K.heal.cost)} a cast)`);
     if (K.flying) out.push(`flies; only shooters can reach it${K.carry ? ` · carries ${fmt(K.carry)}${L?.aboard != null ? ` (${fmt(L.aboard)} aboard)` : ''}` : ''}`);
-    if (K.air) out.push('can hit flyers');
+    if (K.airOnly) out.push('shoots only flyers'); else if (K.air) out.push('can hit flyers');
+    // R9: bombs, bursts, walking bombs, true sight, tech tiers
+    if (K.bomb) out.push('drops its bombs on what is under it (ground only)');
+    if (K.rings) out.push('its shots burst: ' + K.rings.map(([r, s]) => s === 1 ? `all of it within ${fmt(Math.round(r))} m` : `${pct(s)} out to ${fmt(Math.round(r))} m`).join(', '));
+    if (K.blast) out.push(`blows up on its mark or when killed: ${fmt(K.blast.dmg)} to everyone within ${fmt(Math.round(K.blast.r))} m, friend or foe`);
+    if (K.detect) out.push(`nothing hides from it within ${fmt(Math.round(K.detect))} m`);
+    if (K.hover) out.push('floats on its pads');
     if (K.repair) out.push(`mends buildings: ${fmt(K.repair.rate)} life a second`);
     if (L?.regen) out.push(`heals itself ${fmt(Math.round(L.regen * 100) / 100, { decimals: 2 })} a second`);
     // R8: the foes' powers, each in words with its numbers
@@ -103,6 +109,9 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
     if (fighters) {
       acts.push(btn('amove', 'Attack-move', { hint: 'amove', primary: app.orderMode === 'amove' }), btn('hold', 'Hold', { hint: 'hold' }), btn('patrol', 'Patrol', { hint: 'patrol', primary: app.orderMode === 'patrol' }));
     }
+    // R9: Retire — chosen soldiers or machines of yours leave for good (no price back, no happiness lost): room for newer ones
+    const retirable = list.filter(r => r.seat === app.seat && !r.hero && r.kind !== 'worker' && r.draw !== 'wagon' && !rows[r.kind]?.merc && !rows[r.kind]?.summon && !rows[r.kind]?.guidedRow);
+    if (retirable.length && (app.empire?.age || 1) >= 13) acts.push(btn('retire', retirable.length > 1 ? `Retire ${fmt(retirable.length)}` : 'Retire', { small: 'room for newer ones · no price back' }));
     // R5: the airship — chosen with people: they board it; alone with people aboard: set them down
     const ship = list.find(r => rows[r.kind]?.carry);
     if (ship) {
@@ -183,8 +192,9 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
     }
     const room = (e.cap ?? 75) - (e.supply ?? 0) - (e.queued ?? 0);
     for (const k of K.trains) {
-      const U = rows[k] || {}, lock = (U.age || 1) > (e.age || 1);
-      acts.push(btn('train', lock ? U.name : `Train ${U.name}`, { arg: k, small: lock ? `Opens in the ${ages.ages[(U.age || 1) - 1].name}` : `${fmt(U.gold || 0)} gold · ${fmt(U.wood || 0)} wood · ${fmt(U.train || 10)} s`, off: lock || e.gold < (U.gold || 0) || e.wood < (U.wood || 0) || q.length >= 7 || room < (U.supply ?? 1) }));
+      // (R9: a tech tier's elite waits for its tech line: the reason on its button)
+      const U = rows[k] || {}, ageLock = (U.age || 1) > (e.age || 1), have = U.tech ? (e.research?.lv?.[U.tech[0]] || 0) : 0, techLock = !!U.tech && have < U.tech[1], lock = ageLock || techLock;
+      acts.push(btn('train', lock ? U.name : `Train ${U.name}`, { arg: k, small: ageLock ? `Opens in the ${ages.ages[(U.age || 1) - 1].name}` : techLock ? `Needs ${research?.lines?.[U.tech[0]]?.name || U.tech[0]} ${fmt(U.tech[1])} (yours ${fmt(have)})` : `${fmt(U.gold || 0)} gold · ${fmt(U.wood || 0)} wood · ${fmt(U.train || 10)} s`, off: lock || e.gold < (U.gold || 0) || e.wood < (U.wood || 0) || q.length >= 7 || room < (U.supply ?? 1) }));
     }
     if (room <= 0) lines.push(`<p class="cm-card-line cm-bad">No room: ${fmt(e.supply ?? 0)} of ${fmt(e.cap ?? 75)} people and soldiers.</p>`);
     return { lines, acts };
@@ -195,8 +205,8 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
     const M = b.seat === app.seat ? app.mods?.() : null, o = M ? M.tower(data.kinds[b.kind]) : { dmg: 1, haste: 1, range: 0 };
     const a = { ...a0, dmg: a0.dmg * o.dmg, cd: a0.cd / o.haste, range: a0.range + o.range };
     const T = counters[a.atk] || {};
-    const who = a.heroes ? 'only at heroes (war band captains and their like)' : `at anything${a.air ? ' — flyers too —' : ''}`;
-    return `<p class="cm-card-line">Shoots ${esc(KIND_WORD[a.atk].toLowerCase())}: ${num(a.dmg)} damage every ${fmt(a.cd, { decimals: 2 })} s ${who} within ${fmt(Math.round(a.range))} m (×${fmt(T.light, { decimals: 2 })} on light troops, ×${fmt(T.heavy, { decimals: 2 })} on heavy)${a.splash ? `, hitting everyone within ${fmt(a.splash, { decimals: 1 })} m of where it lands` : ''}${a.slow ? `; slows them by ${pct(a.slow.by)} for ${fmt(a.slow.secs)} s` : ''}.</p>`;
+    const who = a.heroes ? 'only at heroes (war band captains and their like)' : a.airOnly ? 'only at flyers' : `at anything${a.air ? ' — flyers too —' : ''}`;
+    return `<p class="cm-card-line">Shoots ${esc(KIND_WORD[a.atk].toLowerCase())}: ${num(a.dmg)} damage every ${fmt(a.cd, { decimals: 2 })} s ${who} within ${fmt(Math.round(a.range))} m (×${fmt(T.light, { decimals: 2 })} on light troops, ×${fmt(T.heavy, { decimals: 2 })} on heavy)${a.splash ? `, hitting everyone within ${fmt(a.splash, { decimals: 1 })} m of where it lands` : ''}${a.rings ? `, bursting: ${a.rings.map(([r, s]) => s === 1 ? `all of it within ${fmt(Math.round(r))} m` : `${pct(s)} out to ${fmt(Math.round(r))} m`).join(', ')}` : ''}${a.multi ? `; ${fmt(a.multi)} missiles at a time` : ''}${a.slow ? `; slows them by ${pct(a.slow.by)} for ${fmt(a.slow.secs)} s` : ''}.</p>`;
   }
 
   // ---------------------------------------------------------------- the HUD: the Regent's Strength, the raid clock, the hero chip

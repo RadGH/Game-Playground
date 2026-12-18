@@ -470,6 +470,15 @@ def gem(bm, at, nrm, r=0.024, depth=0.5, bezel=0.0045):
         tube(bm, path, [bezel] * 17, n=6)
 
 
+def dome(bm, at, nrm, up, w, h, d, seg=(12, 7)):
+    """R9 (2026-12-18): a domed pad (knee / elbow pad, a lens): half an ellipsoid w wide, h tall (along `up`), d deep, its
+    flat back at `at` sunk into the surface it sits on, bulging along nrm. A closed shape (the back half lies inside)."""
+    nrm = nrm.normalized(); up = (up - nrm * up.dot(nrm)).normalized(); side = up.cross(nrm)
+    s = bmesh.ops.create_uvsphere(bm, u_segments=seg[0], v_segments=seg[1], radius=1.0)
+    for v in s["verts"]:
+        c = v.co.copy(); v.co = at + side * c.x * w / 2 + up * c.y * h / 2 + nrm * c.z * d
+
+
 def plate_on(bm, at, nrm, up, w, h, d, cuts=2, sink=None):
     """A flat box (buckle, pouch, plate) at `at`, facing nrm, its height along `up`; with inner points for the bake."""
     nrm = nrm.normalized(); up = (up - nrm * up.dot(nrm)).normalized(); side = up.cross(nrm)
@@ -1373,6 +1382,21 @@ def build_mesh(pid):
         if "gem" in parts:   # O7: a big stone on the brow of the face plate, above the eye slit
             gz = spec.get("gem_z", 0.15); fr = min(r[0].y for r in rings[2:4])   # the face plate's front at brow height
             gem(bm, Vector((0, flat if fr < flat else fr, gz)) + Vector((0, 0.004, 0)), Vector((0, -1, 0.15)), r=0.02)
+        if "visor" in parts:   # R9 (2026-12-18, power armour): a raised visor band across the face plate at the eyes (painted to glow)
+            ez = min(_EYES[b_][0][i].z / (head_size(b_)[1] / 0.098) for b_ in ("male", "female") for i in (0, 1))
+            sh = BVHTree.FromBMesh(bm); vrows = []
+            for dz, out in ((-0.016, -0.002), (-0.01, 0.006), (0.008, 0.008), (0.016, -0.002)):
+                row = []
+                for i in range(13):
+                    a = -math.pi / 2 + math.radians(-72 + 12 * i); z = ez + dz; d_ = Vector((math.cos(a), math.sin(a), 0))
+                    o_ = Vector((0, cy, z)); hit = sh.ray_cast(o_, d_, 0.3)
+                    rr = (hit[0] - o_).length if hit[0] is not None else hx + 0.02
+                    row.append(o_ + d_ * (rr + out))
+                vrows.append(row)
+            loft_open(bm, vrows)
+        if "comb" in parts:    # R9: a low rounded ridge from the brow over the crown to the nape
+            path = [Vector((0, y0 + 0.03 + (y1 - y0) * t, top + 0.035 + 0.015 * math.sin(math.pi * t) - 0.05 * t * t)) for t in (0, 0.2, 0.4, 0.6, 0.8, 1.0)]
+            tube(bm, path, [0.012, 0.02, 0.022, 0.022, 0.018, 0.01], n=8, flat=(Vector((1, 0, 0)), 0.55), cap1=True)
         if "fin" in parts:   # armour sets 2: a tall flat crest along the top from brow to nape, highest in the middle
             path = [Vector((0, y0 + 0.02 + (y1 - y0 + 0.02) * t, top + 0.03 + 0.055 * math.sin(math.pi * t) - 0.03 * t)) for t in (0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1.0)]
             tube(bm, path, [0.02, 0.04, 0.055, 0.062, 0.058, 0.048, 0.032, 0.012], n=8, flat=(Vector((0, 0, 1)), 0.16), cap1=True)
@@ -1481,6 +1505,30 @@ def build_mesh(pid):
         if "turban" in parts: part_turban(bm, H, zb, pad)
         if "aventail" in parts: part_aventail(bm, H, zb(math.pi / 2) + 0.004, pad + 0.004)
         if "crown" in parts: part_crown(bm, H, brow + 0.022, pad + 0.012, h=0.05)
+        if "headset" in parts:   # R9 (2026-12-18): a soldier's headset — a round ear cup under each side of the rim, a mic boom on the left
+            ez_ = brow - spec.get("cup_z", 0.07)
+            for sg in (1, -1):
+                a = 0.0 if sg > 0 else math.pi; b = hug_point(H, a, ez_, 0.004); d = Vector((sg, 0, 0))
+                rings_ = []
+                for dd, rr in ((-0.004, 0.03), (0.008, 0.034), (0.022, 0.033), (0.03, 0.026), (0.032, 0.012)):
+                    c = b + d * dd
+                    rings_.append([c + Vector((0, math.cos(2 * math.pi * j / 12) * rr, math.sin(2 * math.pi * j / 12) * rr * 1.08)) for j in range(12)])
+                loft(bm, rings_, cap0=True, cap1=True)
+                # the arm from the cup up into the helmet's rim
+                top_ = hug_point(H, a, zb(a) + 0.012, pad + 0.002)
+                tube(bm, [b + d * 0.02 + Vector((0, 0.004, 0.025)), top_ + d * 0.006], [0.009, 0.008], n=6, flat=(Vector((0, 1, 0)), 0.45), cap1=True)
+                if sg > 0:   # the mic boom: from the cup's front, forward and down toward the mouth
+                    m0 = b + d * 0.026 + Vector((0, -0.02, -0.01)); fy = min(p.y for p in H["pts"] if abs(p.z - (ez_ - 0.02)) < 0.02)
+                    path = [m0, m0 + Vector((-0.006, -0.03, -0.02)), Vector((0.035, fy - 0.022, ez_ - 0.045))]
+                    tube(bm, path, [0.005, 0.0045, 0.004], n=6, cap1=True)
+                    s_ = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.009)
+                    for v in s_["verts"]: v.co += path[-1]
+        if "mount" in parts:     # R9: a small plate on the front of a modern helmet (a mount for goggles / a lamp)
+            p = hug_point(H, -math.pi / 2, brow + 0.035, pad + 0.004); plate_on(bm, p, Vector((0, -1, 0.25)), Vector((0, 0, 1)), 0.05, 0.034, 0.012, 2, sink=0.006)
+        if "rails" in parts:     # R9: a raised rail along each side of a modern helmet
+            for a in (0.0, math.pi):
+                path = [hug_point(H, a + sg_ * 0.55, zb(a + sg_ * 0.55) + 0.016, pad + 0.002) for sg_ in (-1, -0.5, 0, 0.5, 1)]
+                tube(bm, path, [0.008] * 5, n=6, flat=(Vector((0, 0, 1)), 0.6), cap1=True)
         if "earflaps" in parts:
             for side in (0.0, math.pi):
                 rows = []
@@ -1528,6 +1576,33 @@ def build_mesh(pid):
             dn = 0.012 if CLEAN and "helm" in parts else 0.0   # G21: under a helm the coif's crown sits 1.2 cm lower (it lay on the helm's crown)
             rows.append([Vector((p.x * 0.6, cy + (p.y - cy) * 0.6, top + 0.022 - dn)) for p in rows[-1]])
             tipp = Vector((0, cy, top + 0.03 - dn))
+        if "faceplate" in parts:   # R9 (2026-12-18, a stealth suit's mask): a curved plate over the whole face inside the hood's
+            # opening (tucked under its edges), from under the chin to the brow, with two round lenses over the eyes (painted to glow)
+            eyes = [Vector((_EYES["male"][0][i].x, 0, _EYES["male"][0][i].z)) for i in (0, 1)]
+            ez = min(_EYES[b_][0][i].z / (head_size(b_)[1] / 0.098) for b_ in ("male", "female") for i in (0, 1))
+            m = 13; span = 66; frows = []
+            # down over the throat (inside the hood's neck ring, which is open at the front) and up under the hood's brow
+            for k, z in enumerate([-0.108, -0.088, -0.068, -0.04, ez - 0.1, ez - 0.075, ez - 0.045, ez - 0.015, ez + 0.012, ez + 0.035, ez + 0.06, ez + 0.085, ez + 0.11]):   # (ez + 0.11: the forehead showed through the top of the opening)
+                row = []
+                for i in range(m):
+                    a = -math.pi / 2 + math.radians(-span + 2 * span * i / (m - 1))
+                    if z < 0:   # 0.9 of the hood's own neck rings (down to its lowest: the throat showed through the open front)
+                        u_ = max(0.0, min(1.0, (-0.07 - z) / 0.04)); rx_, ry_ = 0.12 + 0.023 * u_, 0.127 + 0.015 * u_
+                        row.append(Vector((0.9 * rx_ * math.cos(a), cy + 0.01 + 0.9 * ry_ * math.sin(a), z)))
+                    else: row.append(hug_point(H, a, z, spec.get("mask_pad", 0.014) + 0.008 * min(1.0, max(0.0, (z - ez - 0.03) / 0.08))))   # a little more room up the brow, under the hood
+                frows.append(row)
+            # a smooth front: each row's middle never closer than its neighbours allow (the nose made a ridge)
+            for row in frows:
+                for i in range(1, m - 1): row[i].y = min(row[i].y, (row[i - 1].y + row[i + 1].y) / 2)
+            ffv = loft_open(bm, frows)
+            if "lenses" in parts:
+                for e in eyes:
+                    zz = e.z; i_ = min(range(m), key=lambda i: abs(frows[7][i].x - e.x))
+                    fy = min(r_[i_].y for r_ in frows[6:10]) - 0.002
+                    c = Vector((e.x * 1.05, fy, zz + 0.003)); lr = spec.get("lens_r", 0.019)
+                    rings_ = [[c + Vector((math.cos(2 * math.pi * j / 12) * rr, dy, math.sin(2 * math.pi * j / 12) * rr)) for j in range(12)]
+                              for dy, rr in ((0.012, lr + 0.004), (-0.004, lr + 0.006), (-0.012, lr + 0.004), (-0.016, lr), (-0.019, lr * 0.6))]
+                    loft(bm, rings_, cap0=True, cap1=True)
         vs = loft_open(bm, rows)
         tip = bm.verts.new(tipp)
         for i in range(n - 1): bm.faces.new((vs[-1][i], vs[-1][i + 1], tip))
@@ -1857,6 +1932,24 @@ def build_mesh(pid):
             ang = -math.pi / 2 + 0.95; p, nrm = band_point(F, zc - 0.11, ang, po(zc - 0.11, ang) + 0.012, zf)
             plate_on(bm, p, nrm, Vector((0, 0, 1)), 0.17, 0.19, 0.075, 3)
             p2, n2 = band_point(F, zc + 0.012, ang, po(zc, ang) + (0.014 if CLEAN else 0.01), zf); plate_on(bm, p2, n2, Vector((0, 0, 1)), 0.15, 0.05, 0.05, 2, sink=0.003)   # the rolled mouth
+        if "ammo" in parts:   # R9 (2026-12-18): box pouches for cartridges round the front, two each side of the buckle
+            for ang in (-math.pi / 2 - 0.62, -math.pi / 2 - 1.12, -math.pi / 2 + 0.62, -math.pi / 2 + 1.12):
+                p, nrm = band_point(F, zc - 0.004, ang, po(zc - 0.004, ang) + 0.003, zf)
+                plate_on(bm, p, nrm, Vector((0, 0, 1)), 0.058, 0.07, 0.03, 2, sink=0.6 * th)
+        if "canteen" in parts:   # R9: a flat round water flask hanging at the right back hip, on a short strap
+            ang = math.pi - 0.75; p, nrm = band_point(F, zc - 0.095, ang, po(zc - 0.095, ang) + 0.038, zf)
+            side = Vector((0, 0, 1)).cross(nrm).normalized()
+            s_ = bmesh.ops.create_uvsphere(bm, u_segments=14, v_segments=8, radius=1.0)
+            for v in s_["verts"]: c = v.co.copy(); v.co = p + side * c.x * 0.062 + Vector((0, 0, c.z * 0.075)) + nrm * c.y * 0.03
+            neck = p + Vector((0, 0, 0.07)); loft(bm, [ring(neck + Vector((0, 0, dz)), 0.014, 0.014, 8) for dz in (-0.006, 0.012, 0.02)], cap0=False, cap1=True)
+            p2, n2 = band_point(F, zc, ang, po(zc, ang) + 0.002, zf); plate_on(bm, p2 - Vector((0, 0, 0.03)), n2, Vector((0, 0, 1)), 0.022, 0.1, 0.006, 2, sink=0.004)
+        if "satchel" in parts:   # R9: a medic's satchel at the left hip (square bag with a flap), hanging off the belt
+            ang = -math.pi / 2 + 1.25; p, nrm = band_point(F, zc - 0.105, ang, po(zc - 0.105, ang) + 0.04, zf)
+            plate_on(bm, p, nrm, Vector((0, 0, 1)), 0.19, 0.17, 0.075, 3)
+            p2, n2 = band_point(F, zc - 0.05, ang, po(zc - 0.05, ang) + 0.082, zf); plate_on(bm, p2 + Vector((0, 0, -0.004)), n2, Vector((0, 0, 1)), 0.2, 0.08, 0.012, 2, sink=0.005)
+            for dx in (-0.07, 0.07):
+                side = Vector((0, 0, 1)).cross(nrm).normalized(); p3, n3 = band_point(F, zc, ang, po(zc, ang) + 0.002, zf)
+                plate_on(bm, p3 + side * dx - Vector((0, 0, 0.035)), n3, Vector((0, 0, 1)), 0.022, 0.08, 0.006, 1, sink=0.004)
         if "studs" in parts:
             for i in range(10):
                 ang = -math.pi / 2 + (i + 0.5) * 2 * math.pi / 10
@@ -1879,9 +1972,9 @@ def build_mesh(pid):
         if shape == "bracer":
             pad = lambda t, a: base + 0.004 * math.sin(math.pi * (t - t0) / (t1 - t0))
         elif shape == "gauntlet_cuff":
-            pad = lambda t, a: base + fl * ((t1 - t) / (t1 - t0)) ** 1.3
-        else:
-            pad = lambda t, a: base + fl * ((t1 - t) / (t1 - t0)) ** 1.6
+            pad = lambda t, a: base + fl * (max(0.0, t1 - t) / (t1 - t0)) ** 1.3
+        else:   # (max: a t a hair past t1 from rounding made a complex number, R9's knee pad)
+            pad = lambda t, a: base + fl * (max(0.0, t1 - t) / (t1 - t0)) ** 1.6
         if shape != "bracer" and spec.get("profile", True):
             # cuff polish 2026-12-03 (lead: "loose rings floating around the shin, not the flared top of a big boot"): the
             # cuff is now ONE piece with the boot / glove — a shaft that hugs the limb (its far edge flush with the
@@ -1935,6 +2028,18 @@ def build_mesh(pid):
             for t in ts[1:-1]:
                 p, nrm = band_point(F, t, outer_ang, pad(t, outer_ang) + th + 0.004); path.append(p); radii.append(0.014)
             tube(bm, path, radii, n=6, flat=(Vector((0, 1, 0)), 0.45), cap1=True)
+        if "kneepad" in parts:   # R9 (2026-12-18): a domed hard pad over the front of the knee (a boot_cuff band round the knee)
+            tk = spec.get("pad_t", (t0 + t1) / 2); p, nrm = band_point(F, tk, -math.pi / 2, pad(tk, -math.pi / 2) + th - 0.004)
+            dome(bm, p, nrm, Vector((0, 0, -1)), spec.get("pad_w", 0.1), spec.get("pad_h", 0.12), spec.get("pad_d", 0.03), seg=(14, 8))
+        if "elbowpad" in parts:  # R9: a domed hard pad over the point of the elbow (a bracer band high on the forearm)
+            tk = spec.get("pad_t", t0 + 0.25 * (t1 - t0)); ea = spec.get("pad_a", math.pi / 2)
+            p, nrm = band_point(F, tk, ea, pad(tk, ea) + th - 0.004)
+            dome(bm, p, nrm, Vector((0, 0, -1)), spec.get("pad_w", 0.075), spec.get("pad_h", 0.09), spec.get("pad_d", 0.024), seg=(14, 8))
+        if "plate" in parts:     # R9: a hard shell plate down the outer side of a band (power armour vambraces / greaves)
+            tk = (t0 + t1) / 2; ea = spec.get("plate_a", outer_ang)
+            p, nrm = band_point(F, tk, ea, pad(tk, ea) + th - 0.003)
+            span = (t1 - t0) * (F["L"] if F.get("L") else 0.25) * 0.9
+            plate_on(bm, p, nrm, Vector((0, 0, -1)), spec.get("plate_w", 0.06), span, spec.get("plate_d", 0.012), 2, sink=0.006)
         if "laces" in parts:   # crossed laces on the inner side: small flat bars across the opening line
             for i in range(4):
                 t = t0 + (t1 - t0) * (0.18 + 0.64 * i / 3)
@@ -1962,6 +2067,150 @@ def build_mesh(pid):
             if CLEAN and face_ is not None: p, nrm = band_point(F, tm, outer_ang - 0.5, face_); plate_on(bm, p, nrm, Vector((0, 0, 1)), 0.024, 0.03, 0.006, 1, sink=0.0095)   # 2.4 cm wide; its back in the middle of the cuff wall
             elif CLEAN: p, nrm = band_point(F, tm, outer_ang - 0.5, pad(tm, outer_ang) + th + 0.009); plate_on(bm, p, nrm, Vector((0, 0, 1)), 0.032, 0.03, 0.006, 1)
             else: p, nrm = band_point(F, tm, outer_ang - 0.5, pad(tm, outer_ang) + th + 0.006); plate_on(bm, p, nrm, Vector((0, 0, 1)), 0.032, 0.03, 0.006, 1)
+    elif shape == "vest":
+        # R9 (2026-12-18, Crownmarch's future soldiers): a rigid vest round the chest (anchor "chest" = spine_03; both
+        # torsos measured by torso_fit, the woman scaled by her torso length like the socket): one closed band whose top
+        # edge dips under each arm (arm holes), front and back plates that fall straight from the chest / shoulder
+        # blades (never back in under a bulge), thicker over the plates than at the sides (the arms hang there), shoulder
+        # straps over the top. build: top (m below the collar line for the plates' top), side (m the arm holes dip below
+        # that), bottom (m above the belt line), pad, plate / sides (thickness), n (points round); parts: pouches (three
+        # magazine pouches low on the front), pack (a flat pouch high on the back), straps (shoulder straps), collar (a
+        # raised rolled rim round the neck side of the top edge, power armour)
+        F = torso_fit("spine_03"); land = F["land"]; Gf, Gb = F["front"], F["back"]
+        ztop = land["collar"] - spec.get("top", -0.025); zside = ztop - spec.get("side", 0.13)
+        zbot = land["belt"] + spec.get("bottom", 0.05)
+        n = spec.get("n", 32); pad = spec.get("pad", 0.012); tp = spec.get("plate", 0.026); tsd = spec.get("sides", 0.012)
+        zrng = range(int(math.floor(zbot * 100)) - 3, int(math.ceil(ztop * 100)) + 2)
+        def zi_(z): return max(min(zrng), min(max(zrng), round(z * 100)))
+        def widths(zi):
+            xs = [abs(x) for x in range(-20, 21) if (x, zi) in Gf and (x, zi) in Gb and Gb[(x, zi)] - Gf[(x, zi)] > 0.06]
+            return max(xs) / 100 if xs else None
+        # the torso's half width: never wider than under the arm holes (higher up a T-posed arm joins the side)
+        W = {zi: widths(zi) for zi in zrng}; wcap = max(w for zi, w in W.items() if w and zi <= round(zside * 100) - 3)
+        def half_w(z):
+            zs = [W.get(zi) for zi in range(round(z * 100) - 2, round(z * 100) + 3) if W.get(zi)]
+            return min(wcap, max(zs)) if zs else wcap
+        def inside(x, y, z):
+            if abs(x) > half_w(z): return False
+            xi = round(x * 100); zc = round(z * 100)
+            fr = [Gf[(a, b)] for a in range(xi - 1, xi + 2) for b in range(zc - 2, zc + 3) if (a, b) in Gf]
+            bk = [Gb[(a, b)] for a in range(xi - 1, xi + 2) for b in range(zc - 2, zc + 3) if (a, b) in Gb]
+            return bool(fr) and bool(bk) and min(fr) <= y <= max(bk)
+        yc = (Gf.get((0, zi_(zside)), -0.1) + Gb.get((0, zi_(zside)), 0.1)) / 2
+        angs = [-math.pi / 2 + 2 * math.pi * i / n for i in range(n)]     # i = 0: the middle front
+        def top_at(a):                       # the band's top edge: plate height front / back (flat across), dipping under the arms
+            u = max(0.0, min(1.0, (abs(math.cos(a)) - 0.42) / 0.45)); k = u * u * (3 - 2 * u); return ztop * (1 - k) + zside * k
+        hs = spec.get("rows", [0.0, 0.16, 0.33, 0.5, 0.66, 0.82, 1.0])
+        rows = []
+        for h in hs:
+            row = []
+            for a in angs:
+                z = zbot + (top_at(a) - zbot) * h; d = Vector((math.cos(a), math.sin(a), 0)); r = 0.0; last = 0.04
+                while r < 0.34:
+                    p = Vector((0, yc, z)) + d * r
+                    if inside(p.x, p.y, z): last = r
+                    r += 0.003
+                row.append([a, z, last])
+            rows.append(row)
+        # plates fall straight from the chest and the shoulder blades: from the top row down, never back in (y)
+        pts = [[Vector((0, yc, z)) + Vector((math.cos(a), math.sin(a), 0)) * (r + pad) for a, z, r in row] for row in rows]
+        for k in range(len(pts) - 2, -1, -1):
+            for i, a in enumerate(angs):
+                s_ = math.sin(a)
+                if abs(s_) < 0.55: continue
+                y_up = pts[k + 1][i].y
+                if s_ < 0 and pts[k][i].y > y_up: pts[k][i].y = y_up
+                if s_ > 0 and pts[k][i].y < y_up: pts[k][i].y = y_up
+        # smooth outward only round each row (no dents between columns), twice
+        for row in pts:
+            for _ in range(2):
+                rr = [(p - Vector((0, yc, p.z))).length for p in row]
+                rr = [max(rr[i], (rr[i - 1] + rr[i] + rr[(i + 1) % n]) / 3) for i in range(n)]
+                for p, a, r_ in zip(row, angs, rr): p.x = math.cos(a) * r_; p.y = yc + math.sin(a) * r_
+        thick = lambda a: tsd + (tp - tsd) * abs(math.sin(a)) ** 2
+        def out(row, k=1.0, dz=0.0):
+            return [Vector((0, yc, p.z + dz)) + (Vector((p.x, p.y - yc, 0)).normalized() * ((Vector((p.x, p.y - yc, 0))).length + thick(a) * k)) for p, a in zip(row, angs)]
+        outer = [out(r) for r in pts]
+        # rounded top and bottom edges: a ring between the inner and the outer wall, 5 mm past the edge
+        top_mid = out(pts[-1], 0.5, 0.005); bot_mid = out(pts[0], 0.5, -0.005)
+        vs = loft(bm, [pts[0], bot_mid] + outer + [top_mid] + pts[::-1], cap0=False, cap1=False)   # ends where it started (merged below)
+        if CLEAN:   # the outside one strip, the inside (with both rims) another (like thick_band)
+            for r in (vs[2], vs[1 + len(outer)]):
+                for i in range(n): seam(bm, r[i], r[(i + 1) % n])
+        bmesh.ops.remove_doubles(bm, verts=[v for r in vs for v in r], dist=0.0002)
+        def on_outer(h, a):
+            """A point on the outer wall at height share h (0 bottom .. 1 top) and angle a (radians, -90° = front) + its normal."""
+            k = min(len(hs) - 2, max(0, next((j for j in range(len(hs) - 1) if hs[j] <= h <= hs[j + 1]), len(hs) - 2)))
+            u = (h - hs[k]) / max(1e-6, hs[k + 1] - hs[k]); i = round((a + math.pi / 2) / (2 * math.pi) * n) % n
+            p = outer[k][i].lerp(outer[k + 1][i], u); nrm = Vector((p.x, p.y - yc, 0)).normalized()
+            return p, nrm
+        if "pouches" in parts:   # three magazine pouches side by side low on the front plate (+ their flaps)
+            for da in spec.get("pouch_at", (-0.42, 0.0, 0.42)):
+                p, nrm = on_outer(0.3, -math.pi / 2 + da)
+                plate_on(bm, p, Vector((0, -1, 0)), Vector((0, 0, 1)), spec.get("pouch_w", 0.058), 0.1, 0.032, 2, sink=0.008)
+                p2, _ = on_outer(0.48, -math.pi / 2 + da)
+                plate_on(bm, p2 + Vector((0, -0.03, -0.004)), Vector((0, -1, 0)), Vector((0, 0, 1)), spec.get("pouch_w", 0.058) + 0.006, 0.028, 0.012, 1, sink=0.022)
+        if "pack" in parts:      # a flat pouch high on the back plate (radio / water)
+            p, nrm = on_outer(0.62, math.pi / 2)
+            plate_on(bm, p, Vector((0, 1, 0)), Vector((0, 0, 1)), spec.get("pack_w", 0.11), 0.2, 0.045, 2, sink=0.01)   # (0.11: between the shoulder straps — at 0.17 a strap end lay on its face, stacked faces)
+        if "straps" in parts or "collar" in parts:
+            for sx in (1, -1):
+                x = sx * spec.get("strap_x", 0.085); xi = round(x * 100)
+                # the shoulder's top over this column: going up from the plates' top, the first height with no body (the
+                # head higher up is wider than the neck, so the highest hit would be the head)
+                # the head sits right on the shoulders (no gap at this column): stop where the body gets deeper again
+                zi = round(ztop * 100); dep = lambda z_: Gb[(xi, z_)] - Gf[(xi, z_)]
+                while (xi, zi + 1) in Gf and (xi, zi + 1) in Gb and zi < round(ztop * 100) + 12 and dep(zi + 1) <= dep(zi) + 0.004: zi += 1
+                zsh = zi / 100; print("VEST shoulder top", xi, zsh, "plates' top", round(ztop, 3))
+                fy = min([Gf[(xi, zi)] for zi in range(round(zsh * 100) - 6, round(zsh * 100) + 1) if (xi, zi) in Gf] or [yc - 0.1])
+                by = max([Gb[(xi, zi)] for zi in range(round(zsh * 100) - 6, round(zsh * 100) + 1) if (xi, zi) in Gb] or [yc + 0.1])
+                near_x = lambda sg: min((a for a in angs if math.sin(a) * sg > 0.3), key=lambda a: abs(outer[-1][angs.index(a)].x - x))
+                # the ends go down INTO the plates through their top edge (middle of the wall, 1.2 cm under the rim): ended on
+                # the plate's face, the strap lay along it for 12 cm (stacked faces)
+                mid_ = lambda a: (lambda i: pts[-1][i].lerp(outer[-1][i], 0.5) - Vector((0, 0, 0.012)))(angs.index(a))
+                pf, pb = mid_(near_x(-1)), mid_(near_x(1))
+                sw = spec.get("strap_w", 0.05); st = spec.get("strap_t", 0.012)
+                if "collar" in parts:   # power armour: a thick plate arching over the shoulder from the chest to the back plate
+                    sw *= 1.6; st *= 1.8
+                path = [Vector((x, pf.y, pf.z)), Vector((x, pf.y, ztop + 0.012)), Vector((x, fy - pad - st, zsh - 0.03)), Vector((x, (fy + by) / 2, zsh + pad + st * 0.8)),
+                        Vector((x, by + pad + st, zsh - 0.03)), Vector((x, pb.y, ztop + 0.012)), Vector((x, pb.y, pb.z))]
+                tube(bm, path, [sw / 2] * len(path), n=6, flat=(Vector((1, 0, 0)), st / sw * 2), cap1=True)
+    elif shape == "bedroll":
+        # R9 (2026-12-18): a rolled blanket worn over the left shoulder and across the body to the right hip (anchor
+        # upper_back, the cape socket; shaped over both upper bodies with back_fit / fit_line like the capes' rolls), its two
+        # ends tied together at the right hip. build: r (the roll's radius), ties (number of cord ties), drop (m the low
+        # point sits under the waistline)
+        F = back_fit(); ay = F["ay"]; r = spec.get("r", 0.04)
+        zt, zl = 0.0, -0.5 - spec.get("drop", 0.0)          # high (over the shoulder, near the socket's height) and low point (hip)
+        pts = []
+        for i in range(33):
+            ph = math.radians(200 + 320 * i / 32)            # from just past the right hip, over the left shoulder, back to it
+            z = (zt + zl) / 2 + (zt - zl) / 2 * math.cos(ph)
+            rx = 0.09 + 0.05 * (1 - math.cos(ph)) / 2; ry = 0.08
+            pts.append(Vector((rx * math.cos(ph), ay + ry * math.sin(ph) - 0.06, z)))
+        fit_line(pts, r + 0.008, passes=6)
+        for _ in range(3):   # even spacing along the roll (push_out bunched points at the hip: pinched rings)
+            L_ = [0.0]
+            for a_, b_ in zip(pts, pts[1:]): L_.append(L_[-1] + (b_ - a_).length)
+            new = []
+            for k in range(len(pts)):
+                s = L_[-1] * k / (len(pts) - 1); j = max(0, min(len(pts) - 2, next((q for q in range(len(pts) - 1) if L_[q + 1] >= s), len(pts) - 2)))
+                u = (s - L_[j]) / max(1e-6, L_[j + 1] - L_[j]); new.append(pts[j].lerp(pts[j + 1], u))
+            pts = fit_line(new, r + 0.008, passes=3)
+        # a frame carried round the body (up = +Z: the loop never runs straight up or down), so no ring twists
+        sweep(bm, pts, [r * (0.82 if k in (0, len(pts) - 1) else 1.0) for k in range(len(pts))], n=10, up=Vector((0, 0, 1)))
+        for k in range(spec.get("ties", 3)):                 # cord ties round the roll
+            j = round((k + 1) * (len(pts) - 1) / (spec.get("ties", 3) + 1)); c = pts[j]; t = (pts[j + 1] - pts[j - 1]).normalized()
+            u = t.orthogonal().normalized(); w = t.cross(u)
+            loft(bm, [[c + t * dz + (u * math.cos(2 * math.pi * q / 10) + w * math.sin(2 * math.pi * q / 10)) * (r + rr) for q in range(10)]
+                      for dz, rr in ((-0.008, 0.001), (-0.004, 0.005), (0.004, 0.005), (0.008, 0.001))], cap0=False, cap1=False)
+        # the two ends tied together: a cord from one end's middle to the other's, bowed out a little, with a knot on it
+        a_, b_ = pts[0], pts[-1]; m_ = (a_ + b_) / 2; o_ = (m_ - Vector((0, ay - 0.06, m_.z))).normalized()
+        cord = [a_ + (pts[1] - a_).normalized() * 0.012, m_ + o_ * (r * 0.5), b_ + (pts[-2] - b_).normalized() * 0.012]   # its ends 1.2 cm inside the roll
+        cord = [cord[0].lerp(cord[1], 0.0), cord[0].lerp(cord[1], 0.5), cord[1], cord[1].lerp(cord[2], 0.5), cord[2]]
+        tube(bm, cord, [0.007] * 5, n=6, cap1=True)
+        s_ = bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.014)
+        for v in s_["verts"]: v.co += m_ + o_ * (r * 0.5 + 0.004)
     elif shape == "glasses":
         # farm 2026-12-03: spectacles — two frame rings in front of the eyes (no glass: the eyes stay clear), a bridge over
         # the nose and two arms back over the ears. build.style: round | square | half (half-moon readers, lower on the
@@ -2150,7 +2399,7 @@ def build_mesh(pid):
     me = bpy.data.meshes.new(pid); bm.normal_update(); bm.to_mesh(me); bm.free()
     o = bpy.data.objects.new(pid, me); bpy.context.scene.collection.objects.link(o)
     if shape not in ("cape_wayfarer", "hair_ponytail", "held"):
-        for p in me.polygons: p.use_smooth = shape in ("helm_bulwark", "helm_open", "cap", "hood", "hat_wizard", "pauldron_bulwark", "staff_oak", "sallet", "mask", "belt", "bracer", "gauntlet_cuff", "boot_cuff", "cape_mantle", "cape_split", "cape_hooded", "scarf")
+        for p in me.polygons: p.use_smooth = shape in ("helm_bulwark", "helm_open", "cap", "hood", "hat_wizard", "pauldron_bulwark", "staff_oak", "sallet", "mask", "belt", "bracer", "gauntlet_cuff", "boot_cuff", "cape_mantle", "cape_split", "cape_hooded", "scarf", "vest", "bedroll")
     return o
 
 
@@ -2169,7 +2418,7 @@ def unwrap(o):
     # a cape is one sheet: its painted outside must face away from the back (+Y). Facing the body, the bake used the
     # inside painting everywhere and cut its strap notch out as a hole (both capes until 2026-11-23)
     shp = PROPS[o.name].get("build", {}).get("shape", o.name)
-    if shp not in ("cape_mantle", "cape_split", "cape_hooded", "held") and PROPS[o.name]["place"]["anchor"] == "upper_back" and sum(p.normal.y * p.area for p in me.polygons) < 0:
+    if shp not in ("cape_mantle", "cape_split", "cape_hooded", "held", "bedroll") and PROPS[o.name]["place"]["anchor"] == "upper_back" and sum(p.normal.y * p.area for p in me.polygons) < 0:
         me.flip_normals()
     if shp in ("cape_mantle", "cape_split", "cape_hooded"):
         # the 2026-12-03 capes: every cloth face faces away from the neck's line (they wrap round the sides, so +Y alone
@@ -2180,7 +2429,7 @@ def unwrap(o):
         if bad: bmesh.ops.reverse_faces(bm, faces=bad)
         bm.to_mesh(me); bm.free(); me.update()
     # tabard sheets: each panel / flap faces away from the body (front ones -Y, back ones +Y), face by face
-    if PROPS[o.name]["place"]["anchor"] in ("belt", "chest") and shp != "scarf":
+    if PROPS[o.name]["place"]["anchor"] in ("belt", "chest") and shp not in ("scarf", "vest"):   # (R9: the vest is closed, like the scarf)
         bm = bmesh.new(); bm.from_mesh(me); bm.normal_update()
         bad = [f for f in bm.faces if f.normal.y * f.calc_center_median().y < 0]
         if bad: bmesh.ops.reverse_faces(bm, faces=bad)
@@ -2280,7 +2529,7 @@ if cmd == "build":
         torso_fit({"belt": "pelvis", "chest": "spine_03"}[PROPS[pid]["place"]["anchor"]])
     if PROPS[pid]["place"]["anchor"] in ("waist", "forearm", "shin"):
         limb_fit(PROPS[pid]["place"]["anchor"])                         # belts, bracers, cuffs: measured on both bodies
-    if PROPS[pid]["place"]["anchor"] == "upper_back" and PROPS[pid].get("build", {}).get("shape") in ("cape_mantle", "cape_split", "cape_hooded"):
+    if PROPS[pid]["place"]["anchor"] == "upper_back" and PROPS[pid].get("build", {}).get("shape") in ("cape_mantle", "cape_split", "cape_hooded", "bedroll"):
         back_fit()                                                     # the new capes: shaped over both upper bodies
     L.reset()
     o = build_mesh(pid)

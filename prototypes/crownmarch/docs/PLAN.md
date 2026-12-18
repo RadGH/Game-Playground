@@ -700,6 +700,66 @@ looks in `spell-look.js` / `spell-looks.json` "foes". Save format 5, protocol 5.
   Death Quake ends the Iron Regent in 1.7 s; the Easy bot party at 100 % still fails — rebel-camp war bands and wave captains
   cut its armies from 76 to 15 on the way out (151 dead in 5 minutes, 800–1,100 m from the Keep): R12's balance.
 
+**R9 — the late ages, as built (2026-12-18).** Ages 13–20 play (`ageCap` 20, the tuning panel's *Last age reachable* — an
+R5–R8 world saved at 12 opens the full ladder on load, save format 7). Every row comes from the reference's object data by
+`tools/make-r9-rows.mjs` (its id kept in each row's `ref`): **47 units and 28 buildings**, the same conversions as R3/R5
+(damage = base + 1, range = map / 15, speed = map / 200; armour kinds small → light, normal / none → heavy; attack kinds
+magic → shot, pierce → arrow, siege → siege, melee → blade; the towers' default attack → magic).
+- **Units by trainer**: Training Grounds — Commando (13), Veteran Commando (15), Strike Trooper (17), Sniper (17), Elite
+  Trooper (18), Laser Soldier (20); Cloister — Master Assassin (14), Field Medic (14, heals 250), Grand Master Assassin (17),
+  Chief Medic (17, heals 1,000), Shadow Blade (20); Factory (the Siege Workshop's upgrade, 13) — Field Gun, Small Tank, Battle
+  Tank, Heavy Field Gun, Assault Tank, Flak Tank (flyers only), Holy Cannon; Airfield (the Stables' upgrade, 14) — Sky Scout
+  (no weapon, sees what hides), Helicopter, Bomber Helicopter, Assault Helicopter, Heavy Bomber Helicopter, Strato Bomber,
+  Satellite (no weapon, sees what hides), Great Bomber (20,000 gold + 50,000 wood, 120 s), Star Flyer; Robot Works (the
+  Factory's upgrade, 17) — Iron Walker I–III, Sky Fighter I–III, Artillery, Laser Tank, Robot Destroyer; **Advanced Lab** (the
+  Improved Barracks' upgrade, 13) — the tech tiers' elites: Knight / Ghost Marksman / Plasma Mortar Crew (Infantry Drill 2 / 5
+  / 10), Swift Tank / Ray Tank / Long Gun (Machine Works), Rotor Scout / Rocket Flyer / Shade Flyer (Flight); Spark Works /
+  Bomb Works (Great Weapons 2 / 5) — the walking bombs Spark Walker (2,500 within 20 m) and Bomb Walker (10,000 within 50 m).
+- **Our names** for the reference's coined ones (NAMES.md): Sky Fighter I–III, Iron Walker I–III, Strike / Elite Trooper,
+  Shadow Blade, Holy Cannon, Star Flyer / Shade Flyer, Great Bomber; the wonders the Star Tower (the Falling Star) and the
+  Rift Engine (owner D11).
+- **Rules carried** (the map's abilities): Trueshot 10 % ×2, Head Shot 25 % ×3, Deadly Blow 5 % ×5, Heavy Impact 25 % ×2 + a
+  1 s stun, Backstab, Evade 25 %, Dodge 30 % (flyers), Assassin Speed 60 %, unseen until striking (assassins, the Ghost
+  Marksman, the Shade Flyer), true sight (Sky Scout 67 m, Satellite and Light Tower 167 m: nothing hides near them).
+  **Flyers fight** (they fly straight, over walls, and hover over their mark); only units marked to reach flyers hit them
+  (`air`), the Flak Tank and the anti-air towers reach only flyers (`airOnly`); **bombers** drop on what is under them (the
+  map's range 1) and never hit flyers; **bursts in rings** — the map's full / medium / small areas ÷ 15 at 1 / ½ / ¼ (the
+  engine's factors): shells, bombs, rockets, the mortar, the coils (flyers too). The R5 Stone Shooting Tower took the map's
+  10 m / 20 m burst (R5 had 2.5 m, ours).
+- **Buildings**: Factory (power 2), Advanced Lab (power 5), Spark / Bomb Works, Airfield (power 5), Robot Works (power 10),
+  Light Tower (the Lantern's upgrade, 18: houses within 33 m grow 0.48 a second, true sight 167 m, power 2); the plants made
+  real — **Atom Plant** (25 power, blows up: 10,000 within 33 m, 5,000 to 67 m), **Sun Plant** (15, clean), **Star Furnace**
+  (50, blows up: 25,000 within 50 m, 10,000 to 83 m); pulled down, a plant goes quietly (the map's Demolish Plant).
+  **Towers to tier 6** — the arrow line's guns (Royal Guard Tower → Gatling → Machine Gun → Whirlwind: 5 shots a second),
+  the stone line (Stone Shooting → Cannon → Rocket → Laser Tower, bursting 10 / 20 m), the hero line (Snare → Implosion 40 % →
+  Concussion 55 % → Great Concussion), the coils (Storm Coil I–III at Tower Craft 2 / 5 / 10, power 10 / 25 / 50, arcs 3 / 7 /
+  10 m), anti-air (Sky Guard → Anti-Air → Flak Tower: three missiles at a time, flyers only). `from` may list several kinds
+  (the Cannon Tower from a Stone Shooting or a Royal Guard Tower). **Walls and gates tiers 4–5**: Steel (3,000 life, armour
+  100, the Rail Age) and Energy (10,000, 200, the Star Age); the wall card's *All N walls* raises every one.
+- **The two wonders** (`js/sim/wonders.js`): the **Star Tower** (on a foundation, Bright Age, 20,000 gold + 50,000 wood, power
+  10) launches the **Falling Star** at any spot on the March every 300 s: a flying missile (750 life, armour 250) at 80 m/s
+  from the tower, bursting within 20 m of its mark on the way in (the map's 300 units) — **25,000 within 33 m, 10,000 out to
+  67 m** to everything on the ground, friend and foe; foes can shoot it down and it bursts where it falls (the map's death
+  blast). The **Rift Engine** (the Star Tower's upgrade, Great Weapons 10, 30,000 + 50,000, power 100) opens a rift every 300 s:
+  **1,000 a second to everything within 27 m (flyers too) for 10 s**, never stopped. Every blast is a spell's damage (armour
+  does not stand, the map's rule; an empire's people and buildings take a quarter — the map's Empire Armor — so your own town
+  is hurt, less). Everyone sees the warning: two red rings at the burst point filling until it lands (Spell Kit indicators),
+  a banner with Look and a ping on the corner map; the card says when it is ready again; aiming shows the reach under the
+  pointer.
+- **Wire**: protocol 6 (`launch`, `rift`; the warnings and blasts go to every page); save format 7 (rifts and launches in
+  flight; a wonder's clock on its building).
+- **Retire** (the reference's A07D on every soldier): chosen soldiers and machines leave for good — no price back, no happiness
+  lost — to make room under the 75 for newer ones (a unit card's *Retire* from the Steam Age; bots retire the oldest when the
+  room runs out).
+- **Measured** (the checklist's "R9 results"): every unit and building of the age table (75 entries: 47 units, 28 + the 7 R5 built
+  ahead) built and trained in a Bright Age test town; the wonders' and plants' areas exactly the table's; a bot empire on the
+  economy alone reaches the Bright Age at 7,076 s (118 game minutes) and builds or trains 62 of the 83 late unlocks in the hour
+  after (the Star Tower, the Rift Engine and the dearest units wait on gold); phone (390 × 844, Low, processor 4× slower) in a
+  Bright Age battle of 300 with tanks, walkers, helicopters and jets: median 19.1 / 19.0 / 19.0 ms (far / play / close), 90th
+  percentile 30 / 29.5 / 26, ≤ 129 draws, ≤ 621k triangles, 671 MB script memory. A late army at the Iron Regent (his garrison
+  cleared): 40 Laser Soldiers + 10 Laser Tanks bring him to 1 % before they fall; one Falling Star takes 3 % (12,500 after his
+  Spell Ward) — R12's balance.
+
 **Random maps — the same recipe.** A seeded generator places: the start in the middle; the fortress in a random
 corner or edge on high ground with one causeway; rebel lands beside it; two trader towns on opposite sides, each ≥ 0.75
 of the map's side apart; six waystones on the edges; lairs spread by a minimum spacing (130 m) and about a quarter harder ones

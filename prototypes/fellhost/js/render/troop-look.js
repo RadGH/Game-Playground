@@ -30,6 +30,13 @@ export async function troopItems(troop, faction) {
   // faction's cape and shield, for troops of later ages; the four types stay the faction's own recolours)
   const s = await factionSoldier(look.faction || faction, SETS[look.set] || (look.set && D.items.sets[look.set] ? look.set : SETS.leather));
   const items = s.items.filter(id => !HAND_SLOTS.has(D.items.items[id]?.slot));
+  // (2026-12-18, Crownmarch R9) look.wear: Tabard items worn over the set, each one replacing the set's piece in its slot
+  // (the field medic: 'belt_fieldgrey_medic' = the satchel belt, 'chest_fieldgrey_medic' = the tunic with a white armband)
+  for (const id of [].concat(look.wear || [])) {
+    const sl = D.items.items[id]?.slot; if (!sl) continue;
+    const i = items.findIndex(x => D.items.items[x]?.slot === sl); if (i >= 0) items.splice(i, 1);
+    items.push(id);
+  }
   if (look.weapon) items.push(look.weapon);
   if (look.shield) { const sh = s.items.find(id => D.items.items[id]?.slot === 'offhand'); if (sh) items.push(sh); }
   return { items, banner: s.banner, D };

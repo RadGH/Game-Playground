@@ -14941,6 +14941,264 @@
    "slot": "mainhand",
    "name": "Longsight Rifle",
    "attach": "wpn_gun_rifle"
+  },
+  "wpn_gun_service": {
+   "slot": "mainhand",
+   "name": "Service Rifle",
+   "attach": "wpn_gun_service"
+  },
+  "wpn_gun_carbine": {
+   "slot": "mainhand",
+   "name": "Assault Carbine",
+   "attach": "wpn_gun_carbine"
+  },
+  "wpn_gun_sniper": {
+   "slot": "mainhand",
+   "name": "Long Rifle",
+   "attach": "wpn_gun_sniper"
+  },
+  "wpn_gun_ray": {
+   "slot": "mainhand",
+   "name": "Ray Rifle",
+   "attach": "wpn_gun_ray"
+  },
+  "wpn_gun_mortar": {
+   "slot": "mainhand",
+   "name": "Plasma Mortar",
+   "attach": "wpn_gun_mortar"
+  },
+  "wpn_gun_pistol": {
+   "slot": "mainhand",
+   "name": "Sidearm",
+   "attach": "wpn_gun_pistol"
+  },
+  "wpn_blade_energy": {
+   "slot": "mainhand",
+   "name": "Energy Blade",
+   "attach": "wpn_blade_energy"
+  },
+  "fieldgrey_head": {
+   "slot": "head",
+   "name": "Field Helmet",
+   "attach": "fieldgrey_head",
+   "hair": "under",
+   "round": "future-sets-2026-12-18"
+  },
+  "shoulders_fieldgrey": {
+   "slot": "shoulders",
+   "name": "Blanket Roll",
+   "attach": "pauldrons_fieldgrey",
+   "round": "future-sets-2026-12-18"
+  },
+  "chest_fieldgrey": {
+   "slot": "chest",
+   "name": "Fieldgrey Field Tunic",
+   "paint": "fieldgrey",
+   "round": "future-sets-2026-12-18"
+  },
+  "belt_fieldgrey": {
+   "slot": "belt",
+   "name": "Webbing Belt",
+   "attach": "belt_fieldgrey",
+   "round": "future-sets-2026-12-18"
+  },
+  "hands_fieldgrey": {
+   "slot": "hands",
+   "name": "Fieldgrey Sleeves",
+   "paint": "fieldgrey",
+   "round": "future-sets-2026-12-18"
+  },
+  "legs_fieldgrey": {
+   "slot": "legs",
+   "name": "Fieldgrey Field Trousers",
+   "paint": "fieldgrey",
+   "round": "future-sets-2026-12-18"
+  },
+  "feet_fieldgrey": {
+   "slot": "feet",
+   "name": "Fieldgrey Puttees and Boots",
+   "paint": "fieldgrey",
+   "attach": "bootcuff_fieldgrey",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "future-sets-2026-12-18"
+  },
+  "strikeline_head": {
+   "slot": "head",
+   "name": "Strike Helmet",
+   "attach": "strikeline_head",
+   "hair": "under",
+   "round": "future-sets-2026-12-18"
+  },
+  "shoulders_strikeline": {
+   "slot": "shoulders",
+   "name": "Plate Carrier",
+   "attach": "pauldrons_strikeline",
+   "round": "future-sets-2026-12-18"
+  },
+  "chest_strikeline": {
+   "slot": "chest",
+   "name": "Strikeline Combat Shirt",
+   "paint": "strikeline",
+   "round": "future-sets-2026-12-18"
+  },
+  "belt_strikeline": {
+   "slot": "belt",
+   "name": "Battle Belt",
+   "attach": "belt_strikeline",
+   "round": "future-sets-2026-12-18"
+  },
+  "bracers_strikeline": {
+   "slot": "bracers",
+   "name": "Elbow Pads",
+   "attach": "bracers_strikeline",
+   "round": "future-sets-2026-12-18"
+  },
+  "hands_strikeline": {
+   "slot": "hands",
+   "name": "Strikeline Tactical Gloves",
+   "paint": "strikeline",
+   "attach": "glovecuff_strikeline",
+   "round": "future-sets-2026-12-18"
+  },
+  "legs_strikeline": {
+   "slot": "legs",
+   "name": "Strikeline Combat Trousers",
+   "paint": "strikeline",
+   "round": "future-sets-2026-12-18"
+  },
+  "feet_strikeline": {
+   "slot": "feet",
+   "name": "Strikeline Combat Boots",
+   "paint": "strikeline",
+   "attach": "bootcuff_strikeline",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "future-sets-2026-12-18"
+  },
+  "vanguard_head": {
+   "slot": "head",
+   "name": "Vanguard Helm",
+   "attach": "vanguard_head",
+   "hair": "hide",
+   "round": "future-sets-2026-12-18"
+  },
+  "shoulders_vanguard": {
+   "slot": "shoulders",
+   "name": "Vanguard Pauldrons",
+   "attach": "pauldrons_vanguard",
+   "round": "future-sets-2026-12-18"
+  },
+  "chest_vanguard": {
+   "slot": "chest",
+   "name": "Vanguard Power Armour",
+   "paint": "vanguard",
+   "round": "future-sets-2026-12-18"
+  },
+  "belt_vanguard": {
+   "slot": "belt",
+   "name": "Vanguard Waist Ring",
+   "attach": "belt_vanguard",
+   "round": "future-sets-2026-12-18"
+  },
+  "bracers_vanguard": {
+   "slot": "bracers",
+   "name": "Vanguard Vambraces",
+   "attach": "bracers_vanguard",
+   "round": "future-sets-2026-12-18"
+  },
+  "hands_vanguard": {
+   "slot": "hands",
+   "name": "Vanguard Power Gauntlets",
+   "paint": "vanguard",
+   "attach": "glovecuff_vanguard",
+   "round": "future-sets-2026-12-18"
+  },
+  "legs_vanguard": {
+   "slot": "legs",
+   "name": "Vanguard Leg Armour",
+   "paint": "vanguard",
+   "round": "future-sets-2026-12-18"
+  },
+  "feet_vanguard": {
+   "slot": "feet",
+   "name": "Vanguard Power Boots",
+   "paint": "vanguard",
+   "attach": "bootcuff_vanguard",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "future-sets-2026-12-18"
+  },
+  "shadeweave_head": {
+   "slot": "head",
+   "name": "Shadeweave Hood",
+   "attach": "shadeweave_head",
+   "hair": "hide",
+   "round": "future-sets-2026-12-18"
+  },
+  "shoulders_shadeweave": {
+   "slot": "shoulders",
+   "name": "Shadeweave Shoulder Plates",
+   "attach": "pauldrons_shadeweave",
+   "round": "future-sets-2026-12-18"
+  },
+  "chest_shadeweave": {
+   "slot": "chest",
+   "name": "Shadeweave Stealth Suit",
+   "paint": "shadeweave",
+   "round": "future-sets-2026-12-18"
+  },
+  "belt_shadeweave": {
+   "slot": "belt",
+   "name": "Shadeweave Belt",
+   "attach": "belt_shadeweave",
+   "round": "future-sets-2026-12-18"
+  },
+  "bracers_shadeweave": {
+   "slot": "bracers",
+   "name": "Shadeweave Guards",
+   "attach": "bracers_shadeweave",
+   "round": "future-sets-2026-12-18"
+  },
+  "hands_shadeweave": {
+   "slot": "hands",
+   "name": "Shadeweave Stealth Gloves",
+   "paint": "shadeweave",
+   "attach": "glovecuff_shadeweave",
+   "round": "future-sets-2026-12-18"
+  },
+  "legs_shadeweave": {
+   "slot": "legs",
+   "name": "Shadeweave Stealth Leggings",
+   "paint": "shadeweave",
+   "round": "future-sets-2026-12-18"
+  },
+  "feet_shadeweave": {
+   "slot": "feet",
+   "name": "Shadeweave Stealth Boots",
+   "paint": "shadeweave",
+   "attach": "bootcuff_shadeweave",
+   "hideWith": [
+    "robe"
+   ],
+   "round": "future-sets-2026-12-18"
+  },
+  "belt_fieldgrey_medic": {
+   "slot": "belt",
+   "name": "Medic's Webbing Belt",
+   "attach": "belt_fieldgrey_medic",
+   "round": "future-sets-2026-12-18",
+   "variantOf": "belt_fieldgrey"
+  },
+  "chest_fieldgrey_medic": {
+   "slot": "chest",
+   "name": "Medic's Field Tunic",
+   "paint": "fieldgrey_medic",
+   "round": "future-sets-2026-12-18",
+   "variantOf": "chest_fieldgrey"
   }
  },
  "sets": {
@@ -17568,6 +17826,119 @@
     "shield_heater"
    ],
    "recolourOf": "stormvane"
+  },
+  "fieldgrey": {
+   "name": "Fieldgrey (leather)",
+   "type": "leather",
+   "round": "future-sets-2026-12-18",
+   "colours": "olive khaki wool, khaki canvas, brown leather, olive steel",
+   "motif": "trench-era field kit",
+   "before": [
+    "copperwick_head",
+    "shoulders_copperwick",
+    "chest_copperwick",
+    "belt_copperwick",
+    "bracers_copperwick",
+    "hands_copperwick",
+    "legs_copperwick",
+    "feet_copperwick",
+    "sword_arming"
+   ],
+   "noBracers": "a field soldier of the early industrial ages wears no arm guards (wool sleeves to the wrist)",
+   "items": [
+    "fieldgrey_head",
+    "shoulders_fieldgrey",
+    "chest_fieldgrey",
+    "belt_fieldgrey",
+    "hands_fieldgrey",
+    "legs_fieldgrey",
+    "feet_fieldgrey",
+    "wpn_gun_service"
+   ]
+  },
+  "strikeline": {
+   "name": "Strikeline (leather)",
+   "type": "leather",
+   "round": "future-sets-2026-12-18",
+   "colours": "woodland camouflage, coyote tan, olive grey, charcoal",
+   "motif": "modern special trooper",
+   "before": [
+    "fieldgrey_head",
+    "shoulders_fieldgrey",
+    "chest_fieldgrey",
+    "belt_fieldgrey",
+    "hands_fieldgrey",
+    "legs_fieldgrey",
+    "feet_fieldgrey"
+   ],
+   "items": [
+    "strikeline_head",
+    "shoulders_strikeline",
+    "chest_strikeline",
+    "belt_strikeline",
+    "bracers_strikeline",
+    "hands_strikeline",
+    "legs_strikeline",
+    "feet_strikeline",
+    "wpn_gun_carbine"
+   ]
+  },
+  "vanguard": {
+   "name": "Vanguard (plate)",
+   "type": "plate",
+   "round": "future-sets-2026-12-18",
+   "colours": "off-white, slate grey, black undersuit, glowing pale cyan",
+   "motif": "sculpted power armour with light strips",
+   "before": [
+    "strikeline_head",
+    "shoulders_strikeline",
+    "chest_strikeline",
+    "belt_strikeline",
+    "bracers_strikeline",
+    "hands_strikeline",
+    "legs_strikeline",
+    "feet_strikeline"
+   ],
+   "items": [
+    "vanguard_head",
+    "shoulders_vanguard",
+    "chest_vanguard",
+    "belt_vanguard",
+    "bracers_vanguard",
+    "hands_vanguard",
+    "legs_vanguard",
+    "feet_vanguard",
+    "wpn_gun_ray"
+   ]
+  },
+  "shadeweave": {
+   "name": "Shadeweave (leather)",
+   "type": "leather",
+   "round": "future-sets-2026-12-18",
+   "colours": "matte blue-black, dark gunmetal, glowing violet",
+   "motif": "stealth suit with lens eyes",
+   "before": [
+    "duskhound_head",
+    "shoulders_duskhound",
+    "chest_duskhound",
+    "belt_duskhound",
+    "bracers_duskhound",
+    "hands_duskhound",
+    "legs_duskhound",
+    "feet_duskhound",
+    "sword_arming"
+   ],
+   "items": [
+    "shadeweave_head",
+    "shoulders_shadeweave",
+    "chest_shadeweave",
+    "belt_shadeweave",
+    "bracers_shadeweave",
+    "hands_shadeweave",
+    "legs_shadeweave",
+    "feet_shadeweave",
+    "wpn_blade_energy"
+   ]
   }
  }
 }

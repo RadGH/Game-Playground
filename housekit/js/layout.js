@@ -33,6 +33,7 @@ import { planWorkyard, tradePropBoxes } from './trades.js';
 import { connectRoads, roadParts, roadKeepOut } from './roads.js';
 import { describeHouse, describeFence, describeProp, describeBridge, rng, rngFor, pickWeighted, houseForm, houseLook, fitForm, wheelBox, signX, signPost } from './describe.js';
 import { isPrefab, prefabBoxes, siteParts } from './frontier.js';
+import { isLate, lateBoxes } from './late.js';
 
 const r3 = v => Math.round(v * 1000) / 1000;
 const ROOF_PITCH = 1.2;
@@ -94,6 +95,7 @@ export function houseBox(h, S) {
  * their own. Same frame as houseBox (w across the house's x, d along its z, turned by its facing).
  */
 export function houseBoxes(h, S) {
+  if (isLate(h, S)) return lateBoxes(h, S);                       // R9: a late-age landmark (js/late.js)
   if (isPrefab(h, S)) return prefabBoxes(h, S);                  // H9: a frontier prefab building (js/frontier.js)
   const F = houseForm(h, S), wc = h.cells[0], bay = Math.min(wc, F.openFront || 0);
   const whole = houseBox(h, S);

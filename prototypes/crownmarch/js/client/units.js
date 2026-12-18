@@ -185,15 +185,25 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
     // R5: a musket / rifle ball (a short bright streak) and a priest's or a Snare Tower's bolt of light
     ball: new THREE.BoxGeometry(0.06, 0.06, 0.7), bolt: new THREE.IcosahedronGeometry(0.22, 0),
     stone: new THREE.IcosahedronGeometry(0.16, 0), boulder: new THREE.IcosahedronGeometry(0.42, 1),
+    // R9: a shell (a short hot slug), a rocket (a body with a bright tail), a bomb falling, a plasma blob in its arc; rays and
+    // a coil's lightning are beams from the shooter to the mark (a unit box stretched along its length)
+    shell: new THREE.BoxGeometry(0.16, 0.16, 0.9), rocket: new THREE.BoxGeometry(0.2, 0.2, 1.4), bomb: new THREE.IcosahedronGeometry(0.45, 1), plasma: new THREE.IcosahedronGeometry(0.5, 1),
+    ray: new THREE.BoxGeometry(0.07, 0.07, 1).translate(0, 0, 0.5), spark: new THREE.BoxGeometry(0.16, 0.16, 1).translate(0, 0, 0.5),
   };
   // (shots in flight glow a little: lessons rule 104b)
-  const flyMat = { arrow: new THREE.MeshBasicMaterial({ color: '#fff0c0' }), spear: new THREE.MeshBasicMaterial({ color: '#ffe0a0' }), ball: new THREE.MeshBasicMaterial({ color: '#fff8e0' }), bolt: new THREE.MeshBasicMaterial({ color: '#ffe68a' }), stone: new THREE.MeshLambertMaterial({ color: '#b8b0a2', emissive: '#3a342a' }), boulder: new THREE.MeshLambertMaterial({ color: '#9a9288', emissive: '#2a2620' }) };
+  const flyMat = { arrow: new THREE.MeshBasicMaterial({ color: '#fff0c0' }), spear: new THREE.MeshBasicMaterial({ color: '#ffe0a0' }), ball: new THREE.MeshBasicMaterial({ color: '#fff8e0' }), bolt: new THREE.MeshBasicMaterial({ color: '#ffe68a' }), stone: new THREE.MeshLambertMaterial({ color: '#b8b0a2', emissive: '#3a342a' }), boulder: new THREE.MeshLambertMaterial({ color: '#9a9288', emissive: '#2a2620' }),
+    shell: new THREE.MeshBasicMaterial({ color: '#ffd27a' }), rocket: new THREE.MeshBasicMaterial({ color: '#ffb060' }), bomb: new THREE.MeshLambertMaterial({ color: '#4a4c46', emissive: '#201810' }),
+    plasma: new THREE.MeshBasicMaterial({ color: '#9ff0ff' }), ray: new THREE.MeshBasicMaterial({ color: '#ff6a7a', transparent: true, opacity: 0.75 }), spark: new THREE.MeshBasicMaterial({ color: '#cfeaff', transparent: true, opacity: 0.85 }) };
+const BEAM = new Set(['ray', 'spark']);
   const fly = {}; for (const k of Object.keys(flyGeo)) { fly[k] = new THREE.InstancedMesh(flyGeo[k], flyMat[k], 600); fly[k].count = 0; fly[k].frustumCulled = false; fly[k].name = 'missiles ' + k; scene.add(fly[k]); }
   const flying = [];
   function shot(ev) {
     const k = fly[ev.k] ? ev.k : 'arrow';
     const y0 = M.walkY(ev.a[0], ev.a[1]) + (ev.y || 1.4);
-    flying.push({ k, a: [ev.a[0], y0, ev.a[1]], b: ev.b, to: ev.to, t0: performance.now(), fly: Math.max(0.08, ev.fly) * 1000, arc: k === 'boulder' ? 6 + Math.hypot(ev.b[0] - ev.a[0], ev.b[1] - ev.a[1]) * 0.18 : k === 'stone' ? 1.5 : k === 'ball' || k === 'bolt' ? 0.15 : 0.6 + Math.hypot(ev.b[0] - ev.a[0], ev.b[1] - ev.a[1]) * 0.04 });
+    // R9: a beam lasts a moment whatever its flight; a five-a-second gun shows a short burst of three tracers
+    if (BEAM.has(k)) { flying.push({ k, beam: true, a: [ev.a[0], y0, ev.a[1]], b: ev.b, to: ev.to, t0: performance.now(), fly: k === 'spark' ? 260 : 180, arc: 0 }); if (flying.length > 1500) flying.splice(0, flying.length - 1500); return; }
+    if (ev.burst) for (let j = 1; j < 3; j++) flying.push({ k, a: [ev.a[0], y0, ev.a[1]], b: ev.b, to: ev.to, t0: performance.now() + j * 120, fly: Math.max(0.08, ev.fly) * 1000, arc: 0.05 });
+    flying.push({ k, a: [ev.a[0], y0, ev.a[1]], b: ev.b, to: ev.to, t0: performance.now(), fly: Math.max(0.08, ev.fly) * 1000, arc: k === 'boulder' || k === 'plasma' ? 6 + Math.hypot(ev.b[0] - ev.a[0], ev.b[1] - ev.a[1]) * 0.18 : k === 'bomb' || k === 'shell' || k === 'rocket' ? 0.1 : k === 'stone' ? 1.5 : k === 'ball' || k === 'bolt' ? 0.15 : 0.6 + Math.hypot(ev.b[0] - ev.a[0], ev.b[1] - ev.a[1]) * 0.04 });
     if (flying.length > 1500) flying.splice(0, flying.length - 1500);
   }
   // a boulder's landing: a ring of dust that grows and fades
@@ -209,10 +219,18 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
     for (let i = flying.length - 1; i >= 0; i--) {
       const f = flying[i], t = (now - f.t0) / f.fly;
       if (t >= 1) { flying.splice(i, 1); continue; }
+      if (t < 0) continue;                       // (a burst's later tracers)
       // arrows follow their mark (where it is drawn now); boulders land where they were thrown
       let bx = f.b[0], bz = f.b[1];
       if (f.k !== 'boulder' && typeof f.to === 'number') { const r = byId.get(f.to); if (r && !r.dead) { bx = r.x; bz = r.z; } }
-      const by = M.walkY(bx, bz) + (f.k === 'boulder' ? 0.4 : 1.1);
+      const by = M.walkY(bx, bz) + (f.k === 'boulder' || f.k === 'bomb' || f.k === 'plasma' ? 0.4 : 1.1);
+      if (f.beam) {
+        // a beam: from the shooter to the mark, the whole length at once (it thins as it fades)
+        _v.set(bx - f.a[0], by - f.a[1], bz - f.a[2]); const L = _v.length() || 1; _q.setFromUnitVectors(_up, _v.normalize());
+        const w = 1 - t * 0.7; _m.compose(_v.set(f.a[0], f.a[1], f.a[2]), _q, _s.set(w, w, L)); _s.set(1, 1, 1);
+        const mesh = fly[f.k]; if (n[f.k] < 600) mesh.setMatrixAt(n[f.k]++, _m);
+        continue;
+      }
       const x = f.a[0] + (bx - f.a[0]) * t, z = f.a[2] + (bz - f.a[2]) * t, y = f.a[1] + (by - f.a[1]) * t + Math.sin(Math.PI * t) * f.arc;
       const t2 = Math.min(1, t + 0.03), x2 = f.a[0] + (bx - f.a[0]) * t2, z2 = f.a[2] + (bz - f.a[2]) * t2, y2 = f.a[1] + (by - f.a[1]) * t2 + Math.sin(Math.PI * t2) * f.arc;
       _v.set(x2 - x, y2 - y, z2 - z).normalize(); _q.setFromUnitVectors(_up, _v);
@@ -307,7 +325,7 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
       } else {
         _c.copy(r.seat === seatAt() ? mineCol : allyCol[g] || allyCol[0]);
         if (K.marker === 'ring') { marks.ring.setMatrixAt(nr, _m); marks.ring.setColorAt(nr, _c); nr++; }
-        else { if (r.draw === 'wagon') _m.makeScale(2.4, 1, 2.4).setPosition(r.x, r.y - (r.fly || 0) + 0.05, r.z); else if (r.draw === 'piece' || r.draw === 'vehicle') _m.makeScale(r.fly ? 3 : 2, 1, r.fly ? 3 : 2).setPosition(r.x, r.y - (r.fly || 0) + 0.05, r.z); marks.disc.setMatrixAt(nd, _m); marks.disc.setColorAt(nd, _c); nd++; }
+        else { if (r.draw === 'wagon') _m.makeScale(2.4, 1, 2.4).setPosition(r.x, r.y - (r.fly || 0) + 0.05, r.z); else if (r.draw === 'piece' || r.draw === 'vehicle') { const s = Math.max(r.fly ? 3 : 2, (rows[r.kind]?.r || 1) * 1.9 * (rows[r.kind]?.drawScale || 1)); _m.makeScale(s, 1, s).setPosition(r.x, r.y - (r.fly || 0) + 0.05, r.z); } marks.disc.setMatrixAt(nd, _m); marks.disc.setColorAt(nd, _c); nd++; }
         marks.rim.setMatrixAt(nm++, _m);
         if (r.hero && nh < 16 && r.seat === seatAt()) { _m.makeScale(dz, 1, dz).setPosition(r.x, r.y - (r.fly || 0) + 0.07, r.z); marks.hero.setMatrixAt(nh++, _m); }
       }

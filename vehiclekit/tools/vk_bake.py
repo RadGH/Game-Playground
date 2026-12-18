@@ -6,6 +6,8 @@ weights. Points no view sees take the nearest seen colour. Body-colour and secon
 then turned into an even light shade of themselves (their own light and shade kept, the hue taken out), so the game
 tints them with any swatch (data/paints.json) — the colour swap is never a new picture.
 --clay bakes the clay sheet instead of the painting (a check of the projection before paying for paint).
+--trust front,back (R9): use these views as painted, without the alignment's rescale — for a view whose measured box is
+thrown off by a thin part at its edge (the helicopter's tail-rotor tips) when the painting sits on the clay by eye.
 Out: build/<id>_tex.png (+ build/<id>_role.png: red = paint, green = trim)."""
 import json, os, sys
 import numpy as np
@@ -23,6 +25,9 @@ def bilinear(img, x, y):
     return (img[y0, x0] * (1 - fx) * (1 - fy) + img[y0, x0 + 1] * fx * (1 - fy) + img[y0 + 1, x0] * (1 - fx) * fy + img[y0 + 1, x0 + 1] * fx * fy)
 
 
+TRUST = set()
+
+
 def _sheet(id_, tag, clay):
     """one paint sheet: its placement, depth pictures, the picture and the alignment ("" = the model, "_marks" = H7's marks)"""
     meta = json.load(open(os.path.join(BUILD, id_ + tag + "_views.json")))
@@ -32,7 +37,9 @@ def _sheet(id_, tag, clay):
     if pic.shape[1] != meta["size"][0] or pic.shape[0] != meta["size"][1]:
         pic = np.asarray(Image.open(src).convert("RGB").resize(tuple(meta["size"]), Image.LANCZOS)).astype(np.float64) / 255
     if clay: al = {k: {"sx": 1, "sy": 1, "dx": 0, "dy": 0} for k in VIEWS}
-    else: align(id_, None, tag); al = json.load(open(os.path.join(BUILD, id_ + tag + "_align.json")))
+    else:
+        align(id_, None, tag); al = json.load(open(os.path.join(BUILD, id_ + tag + "_align.json")))
+        for k in TRUST: al[k] = {"sx": 1, "sy": 1, "dx": 0, "dy": 0}
     return meta, bufs, pic, al
 
 
@@ -121,5 +128,6 @@ def bake(id_, size=512, clay=False):
 
 if __name__ == "__main__":
     a = sys.argv[1:]; size = 512; clay = "--clay" in a
+    if "--trust" in a: i = a.index("--trust"); TRUST.update(a[i + 1].split(",")); a = a[:i] + a[i + 2:]
     if "--size" in a: size = int(a[a.index("--size") + 1]); a = [x for i, x in enumerate(a) if x != "--size" and (i == 0 or a[i - 1] != "--size")]
     for i in [x for x in a if not x.startswith("--")]: bake(i, size, clay)

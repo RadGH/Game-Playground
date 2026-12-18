@@ -17,6 +17,9 @@ const args = process.argv.slice(2), flag = (k, d) => { const i = args.indexOf(k)
 const BASE = flag('--base', 'http://localhost:8401'), CPU = +flag('--cpu', 4), SECS = +flag('--secs', 8);
 const Q = flag('--q', 'low'), W = +flag('--w', 390), H = +flag('--h', 844), LABEL = flag('--label', 'phone-battle');
 const LATE = args.includes('--late');
+// R9: --future = a Bright Age army: tanks, laser tanks, walkers, helicopters, jets, bomber helicopters, field guns, troopers,
+// laser soldiers, snipers, medics; Gatling, Cannon and Storm Coil towers on a Star Furnace's power; --out r9
+const FUTURE = args.includes('--future');
 // R6: --heroes = three heroes of book level 10 (a Wizard, a Necromancer with his servants, a Ranger) casting every skill they
 // have, in turn, into the battle the whole time (volcanoes, chain lightning, fire and thorn rings, Death Quake…); --out r6
 const HEROES = args.includes('--heroes');
@@ -62,15 +65,17 @@ try {
     a.select(new Set(mine.slice(0, 20)));
     const cx = cx0, cz = cz0;
     return { keep: true, cx, cz, x0: cx, z0: cz, mine: mine.length, band: band.length, garrison: (await U.test({ what: 'boss' })).spots.length, kinds: [...new Set(a.units.list.filter(r => r && !r.dead).map(r => r.kind))].length };
-  }, [BARE, IDLE, BIG]) : await page.evaluate(async ([LATE, HEROES, CAMP]) => {
+  }, [BARE, IDLE, BIG]) : await page.evaluate(async ([LATE, HEROES, CAMP, FUTURE]) => {
     const a = window.crownmarch, U = a.units, c = a.M.places.crossing.at, x0 = c[0] + 70, z0 = c[1] + 40;
     await U.cmd(0, { t: 'unpack' });
     await U.test({ what: 'tune', values: { grace: 0, lairs: 0, waves: 0 } });
-    const hall = await U.test({ what: 'raise', kind: 'townhall', x: x0 - 60, z: z0, age: LATE ? 12 : 6 });
+    const hall = await U.test({ what: 'raise', kind: 'townhall', x: x0 - 60, z: z0, age: FUTURE ? 20 : LATE ? 12 : 6 });
     const towers = [];
-    for (let k = 0; k < (LATE ? 5 : 6); k++) towers.push(await U.test({ what: 'raise', kind: LATE ? 'guardtower3' : 'tower', x: x0 - 8, z: z0 - 30 + k * 12 }));
+    if (FUTURE) { await U.test({ what: 'levels', lv: { towers: 10, infantry: 10, machines: 10, flight: 10, destruction: 10 } }); await U.test({ what: 'raise', kind: 'fusionplant', x: x0 - 70, z: z0 + 30 }); }
+    const TW = FUTURE ? ['gatling', 'cannontower', 'stormcoil', 'cannontower', 'gatling'] : null;
+    for (let k = 0; k < (LATE || FUTURE ? 5 : 6); k++) towers.push(await U.test({ what: 'raise', kind: FUTURE ? TW[k] : LATE ? 'guardtower3' : 'tower', x: x0 - 8, z: z0 - 30 + k * 12 }));
     const mine = [], foes = [];
-    const army = LATE ? [['musketeer2', 30, -16], ['sharpshooter', 15, -4], ['cavalier2', 25, 8], ['priest2', 10, 2], ['swordsman3', 60, 18], ['catapult3', 6, -24], ['airship', 2, 28], ['horsearcher2', 2, 24]] : [['swordsman2', 60, -14], ['archer2', 40, 0], ['maceman', 50, 14]];
+    const army = FUTURE ? [['tank', 10, -20], ['assaulttank', 6, -14], ['lasertank', 6, -8], ['walker2', 6, -2], ['heli2', 8, 4], ['fighter2', 6, 10], ['bomberheli', 3, 16], ['fieldgun2', 4, -26], ['trooper', 30, 20], ['lasersoldier', 30, 26], ['sniper', 10, 30], ['medic', 6, 22], ['commando', 25, 34]] : LATE ? [['musketeer2', 30, -16], ['sharpshooter', 15, -4], ['cavalier2', 25, 8], ['priest2', 10, 2], ['swordsman3', 60, 18], ['catapult3', 6, -24], ['airship', 2, 28], ['horsearcher2', 2, 24]] : [['swordsman2', 60, -14], ['archer2', 40, 0], ['maceman', 50, 14]];
     for (const [kind, n, dz] of army) mine.push(...await U.test({ what: 'spawn', kind, n, x: x0 - 22, z: z0 + dz - 12, seatOf: 0 }));
     for (const [kind, n, dz, seat] of [['grey_wolf', 30, -20, -3], ['goblin_boss', 40, -8, -3], ['rebel_fighter', 40, 4, -1], ['keep_soldier', 20, 14, -2], ['crown_guard', 20, 22, -2]]) foes.push(...await U.test({ what: 'spawn', kind, n, x: x0 + 24, z: z0 + dz - 10, seatOf: seat }));
     await U.test({ what: 'tough', k: 400 });
@@ -95,7 +100,7 @@ try {
     if (CAMP) camp = await U.test({ what: 'camp', x: x0 + 34, z: z0 - 30, band: [x0, z0] });
     const cx = CAMP ? x0 + 16 : x0, cz = CAMP ? z0 - 4 : z0;
     return { camp, cx, cz, heroes, x0, z0, mine: mine.length, foes: foes.length, towers: towers.filter(Boolean).length, hall: !!hall, kinds: [...new Set(a.units.list.filter(r => r && !r.dead).map(r => r.kind))].length };
-  }, [LATE, HEROES, CAMP]);
+  }, [LATE, HEROES, CAMP, FUTURE]);
   set.x0 = set.cx; set.z0 = set.cz;
   out.setup = set; out.heroes = HEROES;
   console.log('setup', JSON.stringify(set));

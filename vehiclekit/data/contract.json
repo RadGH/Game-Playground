@@ -5207,5 +5207,1579 @@
    }
   ],
   "movers": []
+ },
+ "tank_light": {
+  "implement": false,
+  "kind": "machine",
+  "crewless": true,
+  "dims": {
+   "length": 4.74,
+   "width": 2.48,
+   "height": 2.16
+  },
+  "bounds": {
+   "min": [
+    -1.24,
+    0,
+    -2.35
+   ],
+   "max": [
+    1.24,
+    2.16,
+    2.39
+   ]
+  },
+  "sockets": {
+   "seats": [],
+   "hitch": null,
+   "mount": null,
+   "pet": null,
+   "step": null,
+   "bed": null,
+   "lamps": {
+    "head": [],
+    "tail": [],
+    "reverse": []
+   },
+   "muzzles": [
+    {
+     "at": [
+      0,
+      1.75,
+      1.73
+     ],
+     "on": "turret",
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "wheels": [],
+  "movers": [
+   {
+    "name": "turret",
+    "kind": "turret",
+    "at": [
+     0,
+     1.48,
+     -0.15
+    ]
+   }
+  ],
+  "marks": {
+   "plating": {
+    "at": [
+     0,
+     1.26,
+     0.6
+    ],
+    "about": "bolted plates on the casemate sides and the glacis"
+   },
+   "skirts": {
+    "at": [
+     0,
+     0.76,
+     0
+    ],
+    "about": "skirt plates hung over the tracks"
+   }
+  }
+ },
+ "tank_medium": {
+  "implement": false,
+  "kind": "machine",
+  "crewless": true,
+  "dims": {
+   "length": 7.82,
+   "width": 3.18,
+   "height": 2.26
+  },
+  "bounds": {
+   "min": [
+    -1.59,
+    0,
+    -3.37
+   ],
+   "max": [
+    1.59,
+    2.26,
+    4.45
+   ]
+  },
+  "sockets": {
+   "seats": [],
+   "hitch": null,
+   "mount": null,
+   "pet": null,
+   "step": null,
+   "bed": null,
+   "lamps": {
+    "head": [],
+    "tail": [],
+    "reverse": []
+   },
+   "muzzles": [
+    {
+     "at": [
+      0,
+      1.74,
+      4.45
+     ],
+     "on": "turret",
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "wheels": [],
+  "movers": [
+   {
+    "name": "turret",
+    "kind": "turret",
+    "at": [
+     0,
+     1.4,
+     -0.3
+    ]
+   }
+  ],
+  "marks": {
+   "blocks": {
+    "at": [
+     0,
+     1.2,
+     2.5
+    ],
+    "about": "add-on armour blocks on the glacis and the skirts"
+   },
+   "roofgun": {
+    "at": [
+     -0.4,
+     2.2,
+     -0.75
+    ],
+    "on": "turret",
+    "about": "a roof machine gun behind the cupola"
+   }
+  }
+ },
+ "tank_flak": {
+  "implement": false,
+  "kind": "machine",
+  "crewless": true,
+  "dims": {
+   "length": 6.35,
+   "width": 3.18,
+   "height": 4.14
+  },
+  "bounds": {
+   "min": [
+    -1.59,
+    0,
+    -3.27
+   ],
+   "max": [
+    1.59,
+    4.14,
+    3.08
+   ]
+  },
+  "sockets": {
+   "seats": [],
+   "hitch": null,
+   "mount": null,
+   "pet": null,
+   "step": null,
+   "bed": null,
+   "lamps": {
+    "head": [],
+    "tail": [],
+    "reverse": []
+   },
+   "muzzles": [
+    {
+     "at": [
+      0.91,
+      4.108,
+      1.072
+     ],
+     "on": "turret",
+     "dir": [
+      0,
+      0.813,
+      0.582
+     ]
+    },
+    {
+     "at": [
+      0.65,
+      4.108,
+      1.072
+     ],
+     "on": "turret",
+     "dir": [
+      0,
+      0.813,
+      0.582
+     ]
+    },
+    {
+     "at": [
+      -0.65,
+      4.108,
+      1.072
+     ],
+     "on": "turret",
+     "dir": [
+      0,
+      0.813,
+      0.582
+     ]
+    },
+    {
+     "at": [
+      -0.91,
+      4.108,
+      1.072
+     ],
+     "on": "turret",
+     "dir": [
+      0,
+      0.813,
+      0.582
+     ]
+    }
+   ]
+  },
+  "wheels": [],
+  "movers": [
+   {
+    "name": "turret",
+    "kind": "turret",
+    "at": [
+     0,
+     1.4,
+     -0.4
+    ]
+   },
+   {
+    "name": "dish",
+    "kind": "spin",
+    "axis": "y",
+    "rate": 0.5,
+    "at": [
+     0,
+     2.85,
+     -1.25
+    ],
+    "on": "turret"
+   }
+  ]
+ },
+ "fieldgun": {
+  "implement": false,
+  "kind": "machine",
+  "crewless": true,
+  "dims": {
+   "length": 4.99,
+   "width": 2.22,
+   "height": 1.4
+  },
+  "bounds": {
+   "min": [
+    -1.11,
+    0,
+    -2.11
+   ],
+   "max": [
+    1.11,
+    1.4,
+    2.88
+   ]
+  },
+  "sockets": {
+   "seats": [],
+   "hitch": null,
+   "mount": null,
+   "pet": null,
+   "step": null,
+   "bed": null,
+   "lamps": {
+    "head": [],
+    "tail": [],
+    "reverse": []
+   },
+   "muzzles": [
+    {
+     "at": [
+      0,
+      1.15,
+      2.9
+     ],
+     "on": null,
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    }
+   ],
+   "pull": [
+    0.8,
+    0.42,
+    -2
+   ]
+  },
+  "wheels": [
+   {
+    "name": "wheel_l",
+    "at": [
+     0.98,
+     0.6,
+     0
+    ],
+    "r": 0.6,
+    "width": 0.22,
+    "kind": "gun",
+    "steer": false,
+    "side": 1
+   },
+   {
+    "name": "wheel_r",
+    "at": [
+     -0.98,
+     0.6,
+     0
+    ],
+    "r": 0.6,
+    "width": 0.22,
+    "kind": "gun",
+    "steer": false,
+    "side": -1
+   }
+  ],
+  "movers": [],
+  "marks": {
+   "heavy": {
+    "at": [
+     0,
+     1.15,
+     2.85
+    ],
+    "about": "a heavy barrel jacket and a muzzle brake"
+   }
+  }
+ },
+ "howitzer": {
+  "implement": false,
+  "kind": "machine",
+  "crewless": true,
+  "dims": {
+   "length": 8.7,
+   "width": 3.18,
+   "height": 3.9
+  },
+  "bounds": {
+   "min": [
+    -1.59,
+    0,
+    -3.46
+   ],
+   "max": [
+    1.59,
+    3.9,
+    5.24
+   ]
+  },
+  "sockets": {
+   "seats": [],
+   "hitch": null,
+   "mount": null,
+   "pet": null,
+   "step": null,
+   "bed": null,
+   "lamps": {
+    "head": [],
+    "tail": [],
+    "reverse": []
+   },
+   "muzzles": [
+    {
+     "at": [
+      0,
+      3.709,
+      5.172
+     ],
+     "on": "turret",
+     "dir": [
+      0,
+      0.324,
+      0.946
+     ]
+    }
+   ]
+  },
+  "wheels": [],
+  "movers": [
+   {
+    "name": "turret",
+    "kind": "turret",
+    "at": [
+     0,
+     1.42,
+     -1
+    ]
+   }
+  ],
+  "marks": {
+   "long": {
+    "at": [
+     0,
+     4.146279684566645,
+     6.449275232934515
+    ],
+    "on": "turret",
+    "about": "a longer barrel with a bigger muzzle brake"
+   }
+  }
+ },
+ "ray_tank": {
+  "implement": false,
+  "kind": "machine",
+  "crewless": true,
+  "dims": {
+   "length": 6.05,
+   "width": 3.3,
+   "height": 2.23
+  },
+  "bounds": {
+   "min": [
+    -1.65,
+    0,
+    -2.98
+   ],
+   "max": [
+    1.65,
+    2.23,
+    3.07
+   ]
+  },
+  "sockets": {
+   "seats": [],
+   "hitch": null,
+   "mount": null,
+   "pet": null,
+   "step": null,
+   "bed": null,
+   "lamps": {
+    "head": [],
+    "tail": [],
+    "reverse": []
+   },
+   "muzzles": [
+    {
+     "at": [
+      0,
+      1.85,
+      3.07
+     ],
+     "on": "turret",
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "wheels": [],
+  "movers": [
+   {
+    "name": "turret",
+    "kind": "turret",
+    "at": [
+     0,
+     1.55,
+     -0.2
+    ]
+   }
+  ],
+  "hover": 0.4,
+  "marks": {
+   "heavy": {
+    "at": [
+     0,
+     1.85,
+     0.1
+    ],
+    "on": "turret",
+    "about": "two side emitters with glowing lenses on the turret"
+   }
+  }
+ },
+ "walker": {
+  "implement": false,
+  "kind": "machine",
+  "crewless": true,
+  "dims": {
+   "length": 2.95,
+   "width": 3.12,
+   "height": 5.15
+  },
+  "bounds": {
+   "min": [
+    -1.56,
+    0,
+    -0.95
+   ],
+   "max": [
+    1.56,
+    5.15,
+    2
+   ]
+  },
+  "sockets": {
+   "seats": [],
+   "hitch": null,
+   "mount": null,
+   "pet": null,
+   "step": null,
+   "bed": null,
+   "lamps": {
+    "head": [],
+    "tail": [],
+    "reverse": []
+   },
+   "muzzles": [
+    {
+     "at": [
+      1.3,
+      3.98,
+      2
+     ],
+     "on": "turret",
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "at": [
+      -1.3,
+      3.98,
+      2
+     ],
+     "on": "turret",
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "wheels": [],
+  "movers": [
+   {
+    "name": "l_thigh",
+    "kind": "leg",
+    "joint": "hip",
+    "at": [
+     0.78,
+     3,
+     0
+    ]
+   },
+   {
+    "name": "l_shin",
+    "kind": "leg",
+    "joint": "knee",
+    "at": [
+     0.86,
+     1.92,
+     0.62
+    ],
+    "on": "l_thigh"
+   },
+   {
+    "name": "l_foot",
+    "kind": "leg",
+    "joint": "ankle",
+    "at": [
+     0.9,
+     0.55,
+     -0.3
+    ],
+    "on": "l_shin"
+   },
+   {
+    "name": "r_thigh",
+    "kind": "leg",
+    "joint": "hip",
+    "at": [
+     -0.78,
+     3,
+     0
+    ]
+   },
+   {
+    "name": "r_shin",
+    "kind": "leg",
+    "joint": "knee",
+    "at": [
+     -0.86,
+     1.92,
+     0.62
+    ],
+    "on": "r_thigh"
+   },
+   {
+    "name": "r_foot",
+    "kind": "leg",
+    "joint": "ankle",
+    "at": [
+     -0.9,
+     0.55,
+     -0.3
+    ],
+    "on": "r_shin"
+   },
+   {
+    "name": "turret",
+    "kind": "turret",
+    "at": [
+     0,
+     3.5,
+     0
+    ]
+   }
+  ],
+  "gait": {
+   "legs": [
+    {
+     "thigh": "l_thigh",
+     "shin": "l_shin",
+     "foot": "l_foot",
+     "ankle": [
+      0.9,
+      0.55,
+      -0.3
+     ],
+     "phase": 0
+    },
+    {
+     "thigh": "r_thigh",
+     "shin": "r_shin",
+     "foot": "r_foot",
+     "ankle": [
+      -0.9,
+      0.55,
+      -0.3
+     ],
+     "phase": 0.5
+    }
+   ],
+   "stride": 1.4,
+   "lift": 0.45,
+   "bob": 0.1,
+   "duty": 0.58
+  },
+  "marks": {
+   "shoulder": {
+    "at": [
+     0,
+     4.75,
+     -0.05
+    ],
+    "on": "turret",
+    "about": "rocket pods on both shoulders"
+   },
+   "plates": {
+    "at": [
+     0,
+     2.85,
+     0
+    ],
+    "about": "armour plates round the pelvis"
+   }
+  }
+ },
+ "destroyer": {
+  "implement": false,
+  "kind": "machine",
+  "crewless": true,
+  "dims": {
+   "length": 6.94,
+   "width": 6.14,
+   "height": 5.82
+  },
+  "bounds": {
+   "min": [
+    -3.07,
+    0,
+    -3.47
+   ],
+   "max": [
+    3.07,
+    5.82,
+    3.47
+   ]
+  },
+  "sockets": {
+   "seats": [],
+   "hitch": null,
+   "mount": null,
+   "pet": null,
+   "step": null,
+   "bed": null,
+   "lamps": {
+    "head": [],
+    "tail": [],
+    "reverse": []
+   },
+   "muzzles": [
+    {
+     "at": [
+      1.85,
+      4.57,
+      3.25
+     ],
+     "on": "turret",
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "at": [
+      -1.85,
+      4.57,
+      3.25
+     ],
+     "on": "turret",
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "wheels": [],
+  "movers": [
+   {
+    "name": "fl_thigh",
+    "kind": "leg",
+    "joint": "hip",
+    "at": [
+     1.6,
+     3,
+     2
+    ]
+   },
+   {
+    "name": "fl_shin",
+    "kind": "leg",
+    "joint": "knee",
+    "at": [
+     2.3,
+     3.5,
+     2.5
+    ],
+    "on": "fl_thigh"
+   },
+   {
+    "name": "fr_thigh",
+    "kind": "leg",
+    "joint": "hip",
+    "at": [
+     -1.6,
+     3,
+     2
+    ]
+   },
+   {
+    "name": "fr_shin",
+    "kind": "leg",
+    "joint": "knee",
+    "at": [
+     -2.3,
+     3.5,
+     2.5
+    ],
+    "on": "fr_thigh"
+   },
+   {
+    "name": "bl_thigh",
+    "kind": "leg",
+    "joint": "hip",
+    "at": [
+     1.6,
+     3,
+     -2
+    ]
+   },
+   {
+    "name": "bl_shin",
+    "kind": "leg",
+    "joint": "knee",
+    "at": [
+     2.3,
+     3.5,
+     -2.5
+    ],
+    "on": "bl_thigh"
+   },
+   {
+    "name": "br_thigh",
+    "kind": "leg",
+    "joint": "hip",
+    "at": [
+     -1.6,
+     3,
+     -2
+    ]
+   },
+   {
+    "name": "br_shin",
+    "kind": "leg",
+    "joint": "knee",
+    "at": [
+     -2.3,
+     3.5,
+     -2.5
+    ],
+    "on": "br_thigh"
+   },
+   {
+    "name": "turret",
+    "kind": "turret",
+    "at": [
+     0,
+     3.72,
+     0.2
+    ]
+   }
+  ],
+  "gait": {
+   "legs": [
+    {
+     "thigh": "fl_thigh",
+     "shin": "fl_shin",
+     "foot": null,
+     "ankle": [
+      2.5,
+      0,
+      2.9
+     ],
+     "phase": 0
+    },
+    {
+     "thigh": "fr_thigh",
+     "shin": "fr_shin",
+     "foot": null,
+     "ankle": [
+      -2.5,
+      0,
+      2.9
+     ],
+     "phase": 0.5
+    },
+    {
+     "thigh": "bl_thigh",
+     "shin": "bl_shin",
+     "foot": null,
+     "ankle": [
+      2.5,
+      0,
+      -2.9
+     ],
+     "phase": 0.75
+    },
+    {
+     "thigh": "br_thigh",
+     "shin": "br_shin",
+     "foot": null,
+     "ankle": [
+      -2.5,
+      0,
+      -2.9
+     ],
+     "phase": 0.25
+    }
+   ],
+   "stride": 1.3,
+   "lift": 0.5,
+   "bob": 0.08,
+   "duty": 0.75
+  }
+ },
+ "sparker": {
+  "implement": false,
+  "kind": "machine",
+  "crewless": true,
+  "dims": {
+   "length": 1.74,
+   "width": 1.7,
+   "height": 1.55
+  },
+  "bounds": {
+   "min": [
+    -0.85,
+    0,
+    -0.87
+   ],
+   "max": [
+    0.85,
+    1.55,
+    0.87
+   ]
+  },
+  "sockets": {
+   "seats": [],
+   "hitch": null,
+   "mount": null,
+   "pet": null,
+   "step": null,
+   "bed": null,
+   "lamps": {
+    "head": [],
+    "tail": [],
+    "reverse": []
+   },
+   "muzzles": [
+    {
+     "at": [
+      0,
+      0.86,
+      0
+     ],
+     "on": null,
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "wheels": [],
+  "movers": [
+   {
+    "name": "fl_thigh",
+    "kind": "leg",
+    "joint": "hip",
+    "at": [
+     0.28,
+     0.75,
+     0.28
+    ]
+   },
+   {
+    "name": "fl_shin",
+    "kind": "leg",
+    "joint": "knee",
+    "at": [
+     0.62,
+     1.05,
+     0.62
+    ],
+    "on": "fl_thigh"
+   },
+   {
+    "name": "fr_thigh",
+    "kind": "leg",
+    "joint": "hip",
+    "at": [
+     -0.28,
+     0.75,
+     0.28
+    ]
+   },
+   {
+    "name": "fr_shin",
+    "kind": "leg",
+    "joint": "knee",
+    "at": [
+     -0.62,
+     1.05,
+     0.62
+    ],
+    "on": "fr_thigh"
+   },
+   {
+    "name": "bl_thigh",
+    "kind": "leg",
+    "joint": "hip",
+    "at": [
+     0.28,
+     0.75,
+     -0.28
+    ]
+   },
+   {
+    "name": "bl_shin",
+    "kind": "leg",
+    "joint": "knee",
+    "at": [
+     0.62,
+     1.05,
+     -0.62
+    ],
+    "on": "bl_thigh"
+   },
+   {
+    "name": "br_thigh",
+    "kind": "leg",
+    "joint": "hip",
+    "at": [
+     -0.28,
+     0.75,
+     -0.28
+    ]
+   },
+   {
+    "name": "br_shin",
+    "kind": "leg",
+    "joint": "knee",
+    "at": [
+     -0.62,
+     1.05,
+     -0.62
+    ],
+    "on": "br_thigh"
+   }
+  ],
+  "gait": {
+   "legs": [
+    {
+     "thigh": "fl_thigh",
+     "shin": "fl_shin",
+     "foot": null,
+     "ankle": [
+      0.78,
+      0,
+      0.8
+     ],
+     "phase": 0
+    },
+    {
+     "thigh": "fr_thigh",
+     "shin": "fr_shin",
+     "foot": null,
+     "ankle": [
+      -0.78,
+      0,
+      0.8
+     ],
+     "phase": 0.5
+    },
+    {
+     "thigh": "bl_thigh",
+     "shin": "bl_shin",
+     "foot": null,
+     "ankle": [
+      0.78,
+      0,
+      -0.8
+     ],
+     "phase": 0.5
+    },
+    {
+     "thigh": "br_thigh",
+     "shin": "br_shin",
+     "foot": null,
+     "ankle": [
+      -0.78,
+      0,
+      -0.8
+     ],
+     "phase": 0
+    }
+   ],
+   "stride": 0.45,
+   "lift": 0.16,
+   "bob": 0.035,
+   "duty": 0.5
+  },
+  "marks": {
+   "big": {
+    "at": [
+     0,
+     0.86,
+     0
+    ],
+    "about": "extra casing bands and plates"
+   }
+  }
+ },
+ "helicopter": {
+  "implement": false,
+  "kind": "air",
+  "crewless": true,
+  "dims": {
+   "length": 9.43,
+   "width": 7.36,
+   "height": 3.23
+  },
+  "bounds": {
+   "min": [
+    -3.68,
+    0,
+    -5.93
+   ],
+   "max": [
+    3.68,
+    3.23,
+    3.5
+   ]
+  },
+  "sockets": {
+   "seats": [],
+   "hitch": null,
+   "mount": null,
+   "pet": null,
+   "step": null,
+   "bed": null,
+   "lamps": {
+    "head": [],
+    "tail": [],
+    "reverse": []
+   },
+   "muzzles": [
+    {
+     "at": [
+      0,
+      0.62,
+      3.5
+     ],
+     "on": null,
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "wheels": [],
+  "movers": [
+   {
+    "name": "rotor",
+    "kind": "spin",
+    "axis": "y",
+    "rate": 4,
+    "at": [
+     0,
+     2.8,
+     -0.3
+    ]
+   },
+   {
+    "name": "tail_rotor",
+    "kind": "spin",
+    "axis": "x",
+    "rate": 7,
+    "at": [
+     0.25,
+     2.35,
+     -5.05
+    ]
+   }
+  ],
+  "marks": {
+   "rockets": {
+    "at": [
+     0,
+     0.72,
+     0.5
+    ],
+    "about": "rocket pods and missiles under the stub wings"
+   }
+  }
+ },
+ "heli_heavy": {
+  "implement": false,
+  "kind": "air",
+  "crewless": true,
+  "dims": {
+   "length": 16.8,
+   "width": 8.2,
+   "height": 4.82
+  },
+  "bounds": {
+   "min": [
+    -4.1,
+    0,
+    -9
+   ],
+   "max": [
+    4.1,
+    4.82,
+    7.8
+   ]
+  },
+  "sockets": {
+   "seats": [],
+   "hitch": null,
+   "mount": null,
+   "pet": null,
+   "step": null,
+   "bed": null,
+   "lamps": {
+    "head": [],
+    "tail": [],
+    "reverse": []
+   },
+   "muzzles": [
+    {
+     "at": [
+      0,
+      0.45,
+      -0.4
+     ],
+     "on": null,
+     "dir": [
+      0,
+      -1,
+      0
+     ]
+    }
+   ]
+  },
+  "wheels": [],
+  "movers": [
+   {
+    "name": "rotor_f",
+    "kind": "spin",
+    "axis": "y",
+    "rate": 3,
+    "at": [
+     0,
+     3.75,
+     3.2
+    ]
+   },
+   {
+    "name": "rotor_b",
+    "kind": "spin",
+    "axis": "y",
+    "rate": -3,
+    "at": [
+     0,
+     4.7,
+     -4.4
+    ]
+   }
+  ]
+ },
+ "jet": {
+  "implement": false,
+  "kind": "air",
+  "crewless": true,
+  "dims": {
+   "length": 9.95,
+   "width": 8,
+   "height": 2.71
+  },
+  "bounds": {
+   "min": [
+    -4,
+    0,
+    -4.85
+   ],
+   "max": [
+    4,
+    2.71,
+    5.1
+   ]
+  },
+  "sockets": {
+   "seats": [],
+   "hitch": null,
+   "mount": null,
+   "pet": null,
+   "step": null,
+   "bed": null,
+   "lamps": {
+    "head": [],
+    "tail": [],
+    "reverse": []
+   },
+   "muzzles": [
+    {
+     "at": [
+      0,
+      0.85,
+      5.1
+     ],
+     "on": null,
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "wheels": [],
+  "movers": [],
+  "marks": {
+   "missiles": {
+    "at": [
+     0,
+     0.43,
+     -1.2
+    ],
+    "about": "four missiles on wing pylons"
+   },
+   "pod": {
+    "at": [
+     0,
+     0.03,
+     0.3
+    ],
+    "about": "a recon camera pod under the belly (the unarmed scout)"
+   }
+  }
+ },
+ "bomber": {
+  "implement": false,
+  "kind": "air",
+  "crewless": true,
+  "dims": {
+   "length": 16.6,
+   "width": 20.34,
+   "height": 4.6
+  },
+  "bounds": {
+   "min": [
+    -10.17,
+    0,
+    -8.45
+   ],
+   "max": [
+    10.17,
+    4.6,
+    8.15
+   ]
+  },
+  "sockets": {
+   "seats": [],
+   "hitch": null,
+   "mount": null,
+   "pet": null,
+   "step": null,
+   "bed": null,
+   "lamps": {
+    "head": [],
+    "tail": [],
+    "reverse": []
+   },
+   "muzzles": [
+    {
+     "at": [
+      0,
+      0.43,
+      -0.5
+     ],
+     "on": null,
+     "dir": [
+      0,
+      -1,
+      0
+     ]
+    }
+   ]
+  },
+  "wheels": [],
+  "movers": [],
+  "marks": {
+   "big": {
+    "at": [
+     0,
+     1.4,
+     0.4
+    ],
+    "about": "two extra bomb pods and big engine cowls"
+   }
+  }
+ },
+ "starflyer": {
+  "implement": false,
+  "kind": "air",
+  "crewless": true,
+  "dims": {
+   "length": 8.47,
+   "width": 7.88,
+   "height": 1.85
+  },
+  "bounds": {
+   "min": [
+    -3.94,
+    0,
+    -4.31
+   ],
+   "max": [
+    3.94,
+    1.85,
+    4.16
+   ]
+  },
+  "sockets": {
+   "seats": [],
+   "hitch": null,
+   "mount": null,
+   "pet": null,
+   "step": null,
+   "bed": null,
+   "lamps": {
+    "head": [],
+    "tail": [],
+    "reverse": []
+   },
+   "muzzles": [
+    {
+     "at": [
+      1.4,
+      0.58,
+      1.82
+     ],
+     "on": null,
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    },
+    {
+     "at": [
+      -1.4,
+      0.58,
+      1.82
+     ],
+     "on": null,
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "wheels": [],
+  "movers": []
+ },
+ "satellite": {
+  "implement": false,
+  "kind": "air",
+  "crewless": true,
+  "dims": {
+   "length": 1.92,
+   "width": 6.06,
+   "height": 2.15
+  },
+  "bounds": {
+   "min": [
+    -3.03,
+    0,
+    -0.66
+   ],
+   "max": [
+    3.03,
+    2.15,
+    1.26
+   ]
+  },
+  "sockets": {
+   "seats": [],
+   "hitch": null,
+   "mount": null,
+   "pet": null,
+   "step": null,
+   "bed": null,
+   "lamps": {
+    "head": [],
+    "tail": [],
+    "reverse": []
+   },
+   "muzzles": [
+    {
+     "at": [
+      0,
+      0.603,
+      1.11
+     ],
+     "on": null,
+     "dir": [
+      0,
+      -0.523,
+      0.853
+     ]
+    }
+   ]
+  },
+  "wheels": [],
+  "movers": []
+ },
+ "missile": {
+  "implement": false,
+  "kind": "air",
+  "crewless": true,
+  "dims": {
+   "length": 8.35,
+   "width": 1.44,
+   "height": 1.46
+  },
+  "bounds": {
+   "min": [
+    -0.72,
+    0,
+    -4.3
+   ],
+   "max": [
+    0.72,
+    1.46,
+    4.05
+   ]
+  },
+  "sockets": {
+   "seats": [],
+   "hitch": null,
+   "mount": null,
+   "pet": null,
+   "step": null,
+   "bed": null,
+   "lamps": {
+    "head": [],
+    "tail": [],
+    "reverse": []
+   },
+   "muzzles": [
+    {
+     "at": [
+      0,
+      0.72,
+      4.05
+     ],
+     "on": null,
+     "dir": [
+      0,
+      0,
+      1
+     ]
+    }
+   ]
+  },
+  "wheels": [],
+  "movers": []
  }
 }

@@ -127,7 +127,7 @@ const units = createUnits({ renderer, scene, camera, M, spec, kinds, foes, rules
 units.setSeat(() => app.seat);
 app.units = units;
 // the page's mirror of the towns (the ghost asks the sim's own rules of it), their drawing, placing, the town panel
-const town = createTown({ grid: M.grid, M, data, ages });
+const town = createTown({ grid: M.grid, M, data, ages, research });
 app.town = town;
 const tv = createTownView({ scene, M, hk: world.hk, town, data, units, cover: world.cover, quality, forest: world.forest });
 app.tv = tv;
@@ -203,6 +203,7 @@ app.orderMode = null;
 app.setOrderMode = m => { app.orderMode = m; document.body.dataset.order = m || ''; hud?.card(); };
 app.orderAt = async (px, py) => {
   // R6: a hero's skill waiting for its spot
+  if (String(app.aim || '').startsWith('wonder:')) { const g0 = app.groundAtScreen(px, py); if (g0) await wonderAt(g0[0], g0[1]); return; }
   if (app.aim) { const g0 = app.groundAtScreen(px, py); if (g0) await heroUI.aimAt(g0[0], g0[1]); return; }
   const g = app.groundAtScreen(px, py); if (!g || !units.selected.size) return;
   const mode = app.orderMode; if (mode) app.setOrderMode(null);
@@ -263,6 +264,8 @@ units.on(ev => {
     case 'gate': if (app.chosenB === ev.id) hud.card(); break;
     case 'emp': if (ev.seat === app.seat) { app.empire = ev.e; app.simTime = ev.e.time; hud.res(); panel.refresh(); RU.refresh(); if (builder.active || cardWantsLive()) hud.card(); if (windows.find('hero')) windows.find('hero').render(); heroUI.onEmp(); if (app.online) { together.onEmp(ev.e); keepUI.maybeVote(); } } break;
     case 'tree': world.refreshGrid(); break;
+    // R9: a wonder fired — everyone is told where (a banner with Look, a ping on the corner map), as the warning rings fill
+    case 'wonder': { const at = ev.burst || ev.at; app.minimap?.ping(at[0], at[1], '#ff4b3a'); const who = ev.seat === app.seat ? 'Your' : (seats[ev.seat]?.name ? seats[ev.seat].name + "'s" : 'A'); armyUI.banner(ev.kind === 'star' ? 'The Falling Star is coming' : 'A rift opens', ev.kind === 'star' ? `${who} Star Tower has launched it: it bursts in ${fmt(Math.ceil(ev.eta || 0))} s — 25,000 within 33 m, 10,000 out to 67 m. Keep your people out of the red rings.` : `${who} Rift Engine: 1,000 a second to everything within 27 m for 10 s.`, at, 'war'); break; }
     case 'unpacked': if (ev.seat === app.seat) {
       app.select(new Set(ev.ids.filter(id => units.byId.get(id)?.kind === 'worker' || true)));
       toast('Your settlers are here. Choose workers, then Build a town hall: everything else starts from it.', 'good', 6500);
@@ -311,7 +314,7 @@ app.RU = RU;
 /** What this empire's research and strength do (the sim's own rule, from the numbers it sends): cached by level. */
 let modsKey = '', modsNow = null;
 app.mods = () => { const e = app.empire; if (!e?.research) return null; const k = JSON.stringify([e.research.lv, e.profile]); if (k !== modsKey) { modsKey = k; modsNow = researchMods(research, e.research, e.profile); } return modsNow; };
-const armyUI = createArmyUI({ app, units, data, ages, rules, windows, toast, scene, M });
+const armyUI = createArmyUI({ app, units, data, ages, rules, windows, toast, scene, M, research });
 app.armyUI = armyUI;
 // R8: the Black Keep's screens (the difficulty window, the Iron Regent's bar, the fight's moments, who did what)
 const keepUI = createKeepUI({ app, units, rules, windows, toast, banner: (...a) => armyUI.banner(...a) });
@@ -573,8 +576,13 @@ const hud = (() => {
       if (k.comfort) lines.push(k.comfort.grow >= 0 ? `<p class="cm-card-line">Houses within ${fmt(Math.round(k.comfort.reach))} m grow ${fmt(k.comfort.grow)} a second faster.</p>` : `<p class="cm-card-line cm-bad">Its smoke slows every house within ${fmt(Math.round(k.comfort.reach))} m by ${fmt(-k.comfort.grow)} people a second.</p>`);
       if (k.heals) lines.push(`<p class="cm-card-line">Heals your hurt people (not machines) within ${fmt(k.heals.reach)} m: ${fmt(k.heals.rate)} life a second.</p>`);
       if (k.supply || k.power) lines.push(RU.powerLine(b));
+      // R9: a plant that blows up when destroyed — its blast in numbers; pulling it down takes it away safely
+      if (k.explode) lines.push(`<p class="cm-card-line cm-bad">Destroyed, it blows up: ${k.explode.map(([d, r], i) => `${fmt(d)} ${i ? 'out to' : 'within'} ${fmt(Math.round(r))} m`).join(', ')} — your own town too. Pull it down to take it away safely.</p>`);
+      if (k.detect) lines.push(`<p class="cm-card-line">Nothing hides from it within ${fmt(Math.round(k.detect))} m.</p>`);
       if (k.lab && mine) { const L = RU.labCard(b, btn); lines.push(...L.lines); acts.push(...L.acts); }
-      if (k.tier && (k.wall || k.gate)) lines.push(`<p class="cm-card-line cm-dim">Tier ${fmt(k.tier)} of 3 so far · armour ${fmt(b.armour ?? k.armour)}.</p>`);
+      if (k.tier && (k.wall || k.gate)) lines.push(`<p class="cm-card-line cm-dim">Tier ${fmt(k.tier)} of 5 · armour ${fmt(b.armour ?? k.armour)}.</p>`);
+      // R9: a wonder — when it can fire, and the button that asks where
+      if (k.wonder) { const W = wonderLine(b, k, mine, btn); lines.push(...W.lines); acts.push(...W.acts); }
       if (k.drop) lines.push(`<p class="cm-card-line cm-dim">Workers bring chopped wood here.</p>`);
       if (k.fire) lines.push(`<p class="cm-card-line">Sends a fire crew to every house fire.</p>`);
       if (b.gate) {
@@ -596,8 +604,9 @@ const hud = (() => {
       const ups = (k.upgrades || []).filter(to => K[to].age <= Math.max(app.tuning.ageCap ?? 12, e.age || 1) + 1);
       if (mine && !b.upgrading && ups.length > 3) acts.push(btn('upgrades', `Make it into…`, { small: `${fmt(ups.filter(to => (e.age || 1) >= K[to].age).length)} of ${fmt(ups.length)} open`, primary: b.kind === 'foundation' }));
       else if (mine && !b.upgrading) for (const to of ups) {
-        const U = K[to], locked = (e.age || 1) < U.age;
-        acts.push(btn('upgrade', locked ? `${U.name}` : `Make it ${/^[AEIOU]/.test(U.name) ? 'an' : 'a'} ${U.name}`, { arg: to, small: locked ? `Opens in the ${ages.ages[U.age - 1].name}` : cost(to), off: locked || e.gold < U.gold || e.wood < U.wood }));
+        // (R9: a tech tier's building waits for its tech line too: the reason on the button)
+        const U = K[to], tw = U.tech ? town.techWhy({ research: { lv: e.research?.lv || {} } }, U.tech) : null, locked = (e.age || 1) < U.age || !!tw;
+        acts.push(btn('upgrade', locked ? `${U.name}` : `Make it ${/^[AEIOU]/.test(U.name) ? 'an' : 'a'} ${U.name}`, { arg: to, small: (e.age || 1) < U.age ? `Opens in the ${ages.ages[U.age - 1].name}` : tw || cost(to), off: locked || e.gold < U.gold || e.wood < U.wood }));
         // R5: walls and gates are laid by the cell — their next tier for every one of that kind at once
         if ((k.wall || k.gate) && !locked) { const n = [...town.buildings.values()].filter(o => o.seat === b.seat && o.kind === b.kind && !o.site && !o.upgrading).length; if (n > 1) acts.push(btn('upgradeall', `All ${fmt(n)} ${k.plural}`, { arg: to, small: `${fmt(n * U.gold)} gold · ${fmt(n * U.wood)} wood`, off: e.gold < U.gold || e.wood < U.wood })); }
       }
@@ -618,6 +627,36 @@ app.hud = hud;
 app.onDevice = () => { hud.tools(); hud.card(); };
 app.onBuild = () => hud.card();
 
+// ---------------------------------------------------------------- R9: the two wonders (the Star Tower, the Rift Engine)
+/** A wonder's card lines: what it does in numbers, when it is ready, the button that asks where. */
+function wonderLine(b, k, mine, btn) {
+  const star = k.wonder === 'star', left = Math.max(0, (b.wonderAt || 0) - (units.battle?.time ?? 0)), aiming = app.aim === 'wonder:' + b.id;
+  const off = !!app.empire?.power?.off;
+  const lines = [`<p class="cm-card-line">${star ? 'The Falling Star: 25,000 within 33 m where it bursts, 10,000 out to 67 m — to friend and foe. Foes can shoot it down: then it bursts where it falls.' : 'A rift: 1,000 a second to everything within 27 m for 10 s, flyers too. Nothing stops it — keep your own people away.'}</p>`];
+  if (left > 0) lines.push(`<p class="cm-card-line cm-dim">Ready again in ${fmt(Math.ceil(left))} s (every 5 minutes).</p>`);
+  if (aiming) lines.push(`<p class="cm-card-line cm-mode">${app.device === 'touch' ? 'Tap the spot to strike.' : app.device === 'pad' ? 'A on the spot to strike.' : 'Click the spot to strike (Esc: never mind).'} Anywhere on the March.</p>`);
+  const acts = [];
+  if (mine) acts.push(btn(aiming ? 'wonderoff' : 'wonder', aiming ? 'Never mind' : star ? 'Launch the Falling Star' : 'Open a rift', { primary: !aiming && left <= 0 && !off, off: !aiming && (left > 0 || off), small: aiming ? '' : off ? 'a power cut' : left > 0 ? `in ${fmt(Math.ceil(left))} s` : 'choose where' }));
+  return { lines, acts };
+}
+async function wonderAt(x, z) {
+  const id = +String(app.aim).slice(7), b = town.buildings.get(id); app.aim = null; tv.ring(null);
+  if (!b) { hud.card(); return; }
+  const star = data.kinds[b.kind].wonder === 'star';
+  const r = await units.cmd(b.seat, { t: star ? 'launch' : 'rift', id, at: [Math.round(x * 10) / 10, Math.round(z * 10) / 10] });
+  if (r && !r.ok) toast(r.reason, 'bad'); else toast(star ? 'The Falling Star is on its way: everyone near its mark sees the warning.' : 'The rift opens.', 'good');
+  hud.card();
+}
+/** (pictures and checks) a wonder that waits for its spot, given it as a tap would. */
+app.wonderAtXZ = (x, z) => (String(app.aim || '').startsWith('wonder:') ? wonderAt(x, z) : null);
+/** While a wonder waits for its spot: its reach under the pointer (the outer ring, red). */
+app.wonderHover = (px, py) => {
+  if (!String(app.aim || '').startsWith('wonder:')) return false;
+  const g = app.groundAtScreen(px, py), b = town.buildings.get(+String(app.aim).slice(7));
+  if (g && b) tv.ring(g[0], g[1], data.kinds[b.kind].wonder === 'star' ? 66.7 : 26.7, '#ff4a3a');
+  return true;
+};
+
 // ---------------------------------------------------------------- what the card's buttons do
 async function command(cmd, arg) {
   const ids = [...units.selected], b = app.chosenB && town.buildings.get(app.chosenB);
@@ -635,6 +674,9 @@ async function command(cmd, arg) {
       break;
     }
     case 'stop': app.stopSelected(); break;
+    case 'wonder': if (b) { app.aim = 'wonder:' + b.id; hud.card(); } break;
+    case 'retire': { const r = await send({ t: 'retire', ids }); if (r?.ok) app.select(new Set()); break; }
+    case 'wonderoff': app.aim = null; tv.ring(null); hud.card(); break;
     case 'clearsel': if (builder.active) builder.cancel(); else { app.select(new Set()); chooseBuilding(null); } break;
     case 'confirm': builder.confirm(); break;
     case 'cancel': builder.cancel(); break;

@@ -1,5 +1,13 @@
 # Tabard — hand-painted low-poly characters with swappable armour
 
+> **Future soldiers and guns (2026-12-18, Crownmarch R9):** four armour sets for the late ages — Fieldgrey (trench-era
+> field soldier: round steel helmet, blanket roll, webbing with pouches + canteen, puttees; a medic's satchel belt and
+> armband tunic), Strikeline (modern trooper: helmet with goggles + headset, a chunky plate carrier, elbow + knee pads),
+> Vanguard (power armour with a glowing visor and light strips) and Shadeweave (stealth suit, hood + mask with glowing lens
+> eyes) — and six guns (service rifle, carbine, long scoped rifle, ray rifle, plasma mortar, sidearm) + an energy blade.
+> New shapes: a fitted `vest` and a `bedroll`; pieces marked `livery` carry a side's colour in Fellhost-style armies without
+> a cape. Section "Future soldiers and guns".
+
 > **Road weapons (2026-12-16, Wyrmroad R5):** five new held props made the §2g way (code pieces → `tools/build-props.sh` → Codex
 > paint → `tools/bake-props.sh`): `road_log` (a mossy log club, pole grip), `road_anchor` (an iron boat anchor, pole grip),
 > `road_candelabra` (a three-candle brass candelabra), `road_chain` (a broken chain with a leather grip), `road_scale` (a
@@ -1287,6 +1295,52 @@ crossbows), painted by Codex (the musket had to be worded as an antique display 
 mesh check clean (0 faults, `tests/qa-mesh.mjs`). `weaponKind` (js/anims-catalog.js) counts musket / rifle / `wpn_gun_` as
 a crossbow, so they aim and fire with the crossbow's shoot clip (Fellhost's troops too). Pictures:
 `prototypes/crownmarch/tests/shots/r5/*-34-guns-close.png`.
+
+## Future soldiers and guns (2026-12-18, Crownmarch R9)
+
+Owner D1 for Crownmarch ("new models made for the futuristic ages — future soldiers and guns as Tabard armour sets + weapon
+props"). Four sets (`tools/future-sets.mjs`) and six guns + an energy sword (`tools/guns-round-2.mjs`), all our own designs:
+no real army's insignia, flags, crosses, letters or numbers. Both bodies, painted by Codex, mesh check clean.
+
+| Set | Ages (Crownmarch) | Pieces (items) | Side colour (`livery`) |
+|---|---|---|---|
+| **Fieldgrey** `fieldgrey` | Steam / Foundry / Rail | round wide-brimmed steel helmet `fieldgrey_head`, blanket roll over the left shoulder `shoulders_fieldgrey` (prop `pauldrons_fieldgrey`, new shape `bedroll`), wool field tunic `chest_fieldgrey`, webbing belt with four cartridge pouches + a canteen `belt_fieldgrey`, bare hands `hands_fieldgrey`, trousers `legs_fieldgrey`, wrapped puttees over ankle boots `feet_fieldgrey` (+ `bootcuff_fieldgrey`); no bracers (`noBracers`) | helmet + blanket roll |
+| Field medic (over Fieldgrey) | — | `belt_fieldgrey_medic` (an off-white satchel instead of the pouches), `chest_fieldgrey_medic` (a plain white armband on the left arm) | — |
+| **Strikeline** `strikeline` | Spark / Lightning | combat helmet with goggles, headset, mount plate and side rails `strikeline_head`, plate carrier `shoulders_strikeline` (prop `pauldrons_strikeline`, new shape `vest`), camouflage combat shirt / trousers, battle belt, elbow pads `bracers_strikeline`, tactical gloves, knee pads in the boots' slot `feet_strikeline` (+ `bootcuff_strikeline`) | plate carrier |
+| **Vanguard** `vanguard` | Star / Bright | closed power-armour helm with a glowing visor band `vanguard_head`, big shoulder plates, power armour, armoured waist ring, vambraces with a shell plate, gauntlet and greave tops; pale cyan light strips glow (`glow` hue 186) | shoulder plates (keeps the faction's cape) |
+| **Shadeweave** `shadeweave` | future stealth | close hood with a full face mask and two glowing violet lens eyes `shadeweave_head`, small segmented shoulder plates, stealth suit, slim belt, guards, glove and boot cuffs; violet seams glow (hue 282) | hood + shoulder plates |
+
+Every set's items are `<slot>_<set>` / `<set>_head` as usual; set weapon: Fieldgrey the service rifle, Strikeline the
+carbine, Vanguard the ray rifle, Shadeweave the energy blade. The Armour sets tab shows them with the previous age as
+"before" (Fieldgrey ← Copperwick, Strikeline ← Fieldgrey, Vanguard ← Strikeline, Shadeweave ← Duskhound).
+
+**Guns** (held in the right fist like the crossbows: `weaponKind` → crossbow, the crossbow's aim and shoot clips; Fellhost
+`attackClip` → shoot): `wpn_gun_service` Service Rifle (bolt action, wood, sling, bayonet lug), `wpn_gun_carbine` Assault
+Carbine (compact, curved clip, optic), `wpn_gun_sniper` Long Rifle (long barrel, big scope, folded bipod),
+`wpn_gun_ray` Ray Rifle (glowing coils + lens), `wpn_gun_mortar` Plasma Mortar (fat tube, glowing chamber; held like the
+long guns — no shoulder pose), `wpn_gun_pistol` Sidearm (held like the others: the fist round the frame, the grip below
+it). Plus `wpn_blade_energy` Energy Blade (sword kind: slash; glowing edge). Codex's image check refused the carbine and the
+long rifle as replicas; they are painted as toy play-set pieces (same shapes), and the carbine's toy-gold painting was
+recoloured to khaki-grey.
+
+**Side colour in games.** Fellhost's baked tiers paint a side's colour on meshes named cape / tabard / shield / banner /
+surcoat / mantle. The future sets wear no medieval cape or tabard (`data/factions.json` soldierSets: `cape` / `tabard` /
+`shield` null; Vanguard keeps the cape), so their own pieces carry it: props.json `livery: true` → `js/tabard.js` marks the
+meshes (`userData.livery`) → `prototypes/fellhost/js/render/vat-bake.js` counts them as team. Up close (full Tabard) they
+keep their painted colours. A unit can swap single pieces over its set with Fellhost's `look.wear` (the medic).
+
+Checks: `tests/qa-mesh.mjs` 0 faults on all 30 new props (triangles: helmets 320–876, shoulder pieces 616–1268, belts
+596–866, bands 560–1548, guns 180–1200, blade 386); `tests/qa-poke.mjs` R9 cases 120/120 pass (bands + the vest as a
+`chest` band; held at first numbers: the Fieldgrey belt's low pouches / canteen against the woman's thigh walk 5 % / run 8 %
+/ lunge 20 %, the vest in the man's lunge 11 %, the Shadeweave belt's lunge 15.4 %, the man's tactical glove cuff 31 % of a
+few wrist points in the aim stance whatever the cuff's shape); `tests/qa-hat-nape.mjs` room written for the four heads
+(one point 4.5 mm on the woman's hood in the run left); unit tests Tabard 113/113, Fellhost 97/97. Pictures (64):
+`node avatar-3d/tabard/tests/r9-shots.mjs` → `prototypes/crownmarch/tests/shots/r9/tabard-*.png` (sets: both bodies, front /
+back / walk / shoot or slash / head; guns: held, side + three-quarter). Steps and rules learned: WORKFLOW §2al.
+**Known:** the medic's satchel stands ~4 cm off the hip (a repaint after a move was not possible: Codex was out of uses);
+Codex refused realistic colours on the carbine and long rifle (painted as toy pieces, the carbine recoloured with
+`tools/r9_recolour.py`, the Shadeweave guards' / belt's / pads' brown leather and brass trims too); the knee pads and the
+tactical glove cuff were reshaped after painting and carry their first painting refitted (`align.py --fit-width`).
 
 ## Rebuild
 

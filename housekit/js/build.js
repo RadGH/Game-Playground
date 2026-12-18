@@ -20,7 +20,8 @@
 // material.userData.kind = 'building' (the pixel-art pass reads one ink per kind).
 //
 // BUILDING SITES + LIGHT STRIPS (H9, 2026-12-12, Farhaul): more flags — 8 = a site's stakes, 16 = its scaffold, 32 = a
-// prefab's steel frame, 64 = a light strip (glows: a little by day, fully at night, in uHkStrip's colour). Up to HK_SITES
+// prefab's steel frame, 64 = a light strip (glows: a little by day, fully at night, in uHkStrip's colour); 128 (R9, 2026-12-18) = a glowing
+// part in its OWN tint (look 'glow': light orbs, warning lamps, energy cores — brighter than a strip by day, fully at night). Up to HK_SITES
 // houses at once are building sites, each with its own clip height (js/frontier.js siteState), again uniforms only:
 //   setSite(material, tag, state)    state = siteState(house, stage, S) (null / stage 5 = finished: stakes and scaffold go)
 // A stake or scaffold vertex of a house that is not a site is never drawn.
@@ -105,6 +106,22 @@ function blobTris(r) {
   if (!blobBase) { const g = new THREE.IcosahedronGeometry(1, 0); blobBase = Array.from(g.attributes.position.array); g.dispose(); }
   const pos = blobBase.map((v, i) => v * r * (i % 3 === 1 ? 0.8 : 1));
   return { pos, face: new Array(pos.length / 9).fill('side') };
+}
+/** A sphere (R9, 2026-12-18): n segments round, m rings from pole to pole; half = only the upper half (a dome on its rim). */
+function sphereTris(r, n = 12, m = 6, half = false) {
+  const pos = [], face = [], P = (i, j) => { const th = (half ? 0.5 : 1) * Math.PI * j / m, ph = i / n * Math.PI * 2; return [Math.sin(th) * Math.sin(ph) * r, Math.cos(th) * r, Math.sin(th) * Math.cos(ph) * r]; };
+  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
+    const a = P(i, j), b = P(i + 1, j), c = P(i + 1, j + 1), d = P(i, j + 1);
+    if (j > 0) { pos.push(...a, ...d, ...b); face.push('side'); }
+    if (j < m - 1 || half) { pos.push(...b, ...d, ...c); face.push('side'); }
+  }
+  return { pos, face };
+}
+/** A torus (R9): ring radius R, tube radius r, n segments round the ring, m round the tube; the ring lies flat (in x-z). */
+function torusTris(R, r, n = 16, m = 6) {
+  const pos = [], face = [], P = (i, j) => { const a = i / n * Math.PI * 2, b = j / m * Math.PI * 2, q = R + Math.cos(b) * r; return [Math.sin(a) * q, Math.sin(b) * r, Math.cos(a) * q]; };
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = P(i, j), b = P(i + 1, j), c = P(i + 1, j + 1), d = P(i, j + 1); pos.push(...a, ...b, ...c, ...a, ...c, ...d); face.push('side', 'side'); }
+  return { pos, face };
 }
 function triTris(pts) { const [a, b, c] = pts; return { pos: [...a, ...b, ...c, ...a, ...c, ...b], face: ['side', 'side'], abs: true }; }
 /** A prism: a flat outline (any simple polygon, [[x, z], …]) stood up `h` tall (y −h/2..h/2). Roof slabs that are not
@@ -236,9 +253,9 @@ export function atlasMaterial(tex, size, A) {
       .replace('#include <uv_vertex>', '#include <uv_vertex>\nvTile = tile; vTUv = uv;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + HK_VERT_BODY);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec4 vTile;\nvarying vec2 vTUv;\nuniform vec2 atlasSize;\nvarying float vHkWin;\nvarying float vHkCutOff;\nvarying float vHkStrip;\nuniform float uHkNight;\nuniform vec3 uHkWindow;\nuniform vec3 uHkStrip;')
+      .replace('#include <common>', '#include <common>\nvarying vec4 vTile;\nvarying vec2 vTUv;\nuniform vec2 atlasSize;\nvarying float vHkWin;\nvarying float vHkCutOff;\nvarying float vHkStrip;\nvarying float vHkGlow;\nuniform float uHkNight;\nuniform vec3 uHkWindow;\nuniform vec3 uHkStrip;')
       .replace('#include <clipping_planes_fragment>', 'if (vHkCutOff > 0.999) discard;\n#include <clipping_planes_fragment>')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uHkWindow * vHkWin * uHkNight + uHkStrip * vHkStrip * (0.3 + 0.9 * uHkNight);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += uHkWindow * vHkWin * uHkNight + uHkStrip * vHkStrip * (0.3 + 0.9 * uHkNight) + diffuseColor.rgb * vHkGlow * (0.7 + 1.3 * uHkNight);')
       .replace('#include <map_fragment>', `
         vec2 hkCell = fract(vTUv);
         vec2 hkUv = vTile.xy + hkCell * vTile.zw;
@@ -247,7 +264,7 @@ export function atlasMaterial(tex, size, A) {
         vec4 sampledDiffuseColor = textureLod(map, hkUv, hkLod);
         diffuseColor *= sampledDiffuseColor;`);
   };
-  mat.customProgramCacheKey = () => 'housekit-atlas-v5';
+  mat.customProgramCacheKey = () => 'housekit-atlas-v6';
   return mat;
 }
 
@@ -256,12 +273,13 @@ export const HK_SITES = 24;
 export const HK_VERT_HEAD = `attribute vec4 hkCut;
 uniform float uHkCut; uniform float uHkCutY; uniform float uHkCutBack; uniform float uHkHour; uniform float uHkLit;
 uniform vec4 uHkSites[${HK_SITES}];
-varying float vHkWin; varying float vHkCutOff; varying float vHkStrip;`;
+varying float vHkWin; varying float vHkCutOff; varying float vHkStrip; varying float vHkGlow;`;
 export const HK_VERT_BODY = `{
   float hkF = hkCut.y;
   bool hkHouse = mod(hkF, 2.0) > 0.5, hkBack = mod(floor(hkF / 2.0), 2.0) > 0.5, hkGlass = mod(floor(hkF / 4.0), 2.0) > 0.5;
   bool hkStake = mod(floor(hkF / 8.0), 2.0) > 0.5, hkScaf = mod(floor(hkF / 16.0), 2.0) > 0.5, hkFrame = mod(floor(hkF / 32.0), 2.0) > 0.5;
   vHkStrip = mod(floor(hkF / 64.0), 2.0) > 0.5 ? 1.0 : 0.0;
+  vHkGlow = mod(floor(hkF / 128.0), 2.0) > 0.5 ? 1.0 : 0.0;   // R9: a glowing part (look 'glow') lights in its own tint
   // the open house: everything above the cut line comes down to it; a face ALL of whose corners were above (the roof,
   // wall tops, the ceiling) is dropped in the fragment shader (vHkCutOff = 1 at all three) instead of lying there as a lid
   vHkCutOff = (hkStake || hkScaf) ? 1.0 : 0.0;
@@ -324,6 +342,8 @@ export function addParts(kit, sink, parts, frame) {
     else if (part.s === 'quad') tris = quadTris(part.w, part.h, !!part.fit);
     else if (part.s === 'blob') tris = blobTris(part.rad);
     else if (part.s === 'tri') tris = triTris(part.pts);
+    else if (part.s === 'sphere') tris = sphereTris(part.rad, part.n || 12, part.rings || 6, !!part.half);
+    else if (part.s === 'torus') tris = torusTris(part.R, part.rad, part.n || 16, part.seg || 6);
     else if (part.s === 'prism') tris = prismTris(part.pts, part.h);
     else continue;
     // part → house frame → world
@@ -423,9 +443,9 @@ function emit(kit, sink, tris, M, NM, part, perTri, origin, frame) {
     if (frame?.cut) {
       const C = frame.cut, f = frame.facing || 0, hz = Math.abs(C.w / 2 * Math.sin(f)) + Math.abs(C.d / 2 * Math.cos(f));
       const cz = (sink.pos[o + 2] + sink.pos[o + 5] + sink.pos[o + 8]) / 3 - frame.at[1];
-      const flags = 1 + (Math.abs(_fn.y) < 0.5 && cz < -hz + 0.9 ? 2 : 0) + (lookId === 'glass' || lookId === 'pane' ? 4 : 0) + (SITE_FLAG[part.site] || 0) + (lookId === 'strip' ? 64 : 0);
+      const flags = 1 + (Math.abs(_fn.y) < 0.5 && cz < -hz + 0.9 ? 2 : 0) + (lookId === 'glass' || lookId === 'pane' ? 4 : 0) + (SITE_FLAG[part.site] || 0) + (lookId === 'strip' ? 64 : 0) + (lookId === 'glow' ? 128 : 0);
       for (let k = 0; k < 3; k++) sink.cut.set([C.tag, flags, frame.y0 ?? 0, C.seed ?? 0], to + k * 4);
-    } else if (lookId === 'strip') for (let k = 0; k < 3; k++) sink.cut.set([0, 64, 0, 0], to + k * 4);
+    } else if (lookId === 'strip' || lookId === 'glow') for (let k = 0; k < 3; k++) sink.cut.set([0, lookId === 'glow' ? 128 : 64, 0, 0], to + k * 4);
     for (let k = 0; k < 3; k++) {
       sink.tile[to + k * 4] = Math.round(rect[0] * 65535); sink.tile[to + k * 4 + 1] = Math.round(rect[1] * 65535);
       sink.tile[to + k * 4 + 2] = Math.round(rect[2] * 65535); sink.tile[to + k * 4 + 3] = Math.round(rect[3] * 65535);
@@ -444,7 +464,7 @@ export function partTriangles(parts) {
   const out = [], M = new THREE.Matrix4(), E = new THREE.Euler(), Qn = new THREE.Quaternion(), Sc = new THREE.Vector3(), Pp = new THREE.Vector3(), V = new THREE.Vector3();
   for (const part of parts) {
     const tris = part.s === 'box' ? boxTris(part.w, part.h, part.d) : part.s === 'cyl' ? cylTris(part.rt, part.rb, part.h, part.n || 8) : part.s === 'cone' ? coneTris(part.rb, part.h, part.n || 4)
-      : part.s === 'quad' ? quadTris(part.w, part.h, false) : part.s === 'blob' ? blobTris(part.rad) : part.s === 'tri' ? triTris(part.pts) : part.s === 'prism' ? prismTris(part.pts, part.h) : null;
+      : part.s === 'quad' ? quadTris(part.w, part.h, false) : part.s === 'blob' ? blobTris(part.rad) : part.s === 'tri' ? triTris(part.pts) : part.s === 'sphere' ? sphereTris(part.rad, part.n || 12, part.rings || 6, !!part.half) : part.s === 'torus' ? torusTris(part.R, part.rad, part.n || 16, part.seg || 6) : part.s === 'prism' ? prismTris(part.pts, part.h) : null;
     if (!tris) continue;
     if (tris.abs) M.identity();
     else { const sc = part.sc || [1, 1, 1], r = part.r || [0, 0, 0]; E.set(r[0], r[1], r[2], 'YXZ'); M.compose(Pp.set(...part.p), Qn.setFromEuler(E), Sc.set(sc[0], sc[1], sc[2])); }

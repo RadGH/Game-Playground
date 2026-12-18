@@ -1,7 +1,8 @@
 """Vehicle Kit (K2): pack every baked model into what the game loads.
     python vehiclekit/tools/vk_pack.py
 In:  build/<id>.json (meshes + UVs), build/<id>_tex.png (the baked painting)
-Out: models/vehicles.png (ONE 2048 × 3072 atlas: a 512 tile per vehicle / trailer, a 256 tile per attachment),
+Out: models/vehicles.png (ONE 2048 × 4096 atlas: a 512 tile per vehicle / trailer, a 256 tile per attachment and per
+     Crownmarch R9 war machine — catalogue `tile: 256`, seen from a strategy camera),
      models/vehicles.bin (every piece: positions f32, normals i8, atlas UVs u16, role u8, triangles u16),
      models/vehicles.json (per model: tile, pieces with byte offsets + counts + their part list, the instances (wheels,
      moving parts), triangle counts, the footprint box). js/kit.js and js/spec.js read these."""
@@ -13,12 +14,13 @@ from vk_scene import KIT, BUILD, load, smooth_normals
 
 CAT = json.load(open(os.path.join(KIT, "data", "vehicles.json"), encoding="utf8"))
 CON = json.load(open(os.path.join(KIT, "data", "contract.json"), encoding="utf8"))
-AW, AH = 2048, 3584; BIG = 512; SMALL = 256   # Crownmarch R5: 3584 tall (23 vehicle / craft tiles + 2 of attachments; T6 was 3072, H7 2048)
+AW, AH = 2048, 4096; BIG = 512; SMALL = 256   # Crownmarch R9: 4096 tall (23 vehicle / craft tiles, then 6 tiles of 4 × 256: 8 attachments + 16 war machines); R5 3584, T6 3072, H7 2048
 
 
 def tiles():
     ids = [k for k in CAT if not k.startswith("_")]
-    big = [i for i in ids if CAT[i]["kind"] != "implement"]; small = [i for i in ids if CAT[i]["kind"] == "implement"]
+    small_ = lambda i: CAT[i]["kind"] == "implement" or CAT[i].get("tile") == SMALL
+    big = [i for i in ids if not small_(i)]; small = [i for i in ids if CAT[i]["kind"] == "implement"] + [i for i in ids if CAT[i]["kind"] != "implement" and small_(i)]
     out = {}; slot = 0
     for i in big: out[i] = ((slot % 4) * BIG, (slot // 4) * BIG, BIG); slot += 1
     for j, i in enumerate(small):

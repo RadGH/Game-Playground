@@ -44,7 +44,7 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
   const UR = unitRows || {};
   const RS = research;                    // R5: data/research.json (null in the R2 tests: no lab, no strengths)
   const { grid, M, units, events, rand, tn, ACT } = ctx;
-  const town = createTown({ grid, M, data, ages });
+  const town = createTown({ grid, M, data, ages, research });
   const K = data.kinds, TIERS = data.houses.tiers;
   const empires = new Map();              // seat → { E, seat, … }
   const treeWood = new Float32Array(M.trees.length);
@@ -166,8 +166,21 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
         changed(b);
         return { ok: true };
       }
+      // R9: Retire (the reference's A07D on every soldier): chosen units of yours leave for good — no price back, no happiness
+      // lost — to make room under the 75 for newer ones (heroes, the wagon and workers stay)
+      case 'retire': {
+        const list = (m.ids || []).map(id => ctx.byId.get(id)).filter(u => u && u.seat === seat && !u.dead && !u.hd && u.kind !== 'wagon' && u.kind !== 'worker' && !unitRow(u.kind).merc && !unitRow(u.kind).summon && !u.guided);
+        if (!list.length) return { ok: false, reason: 'Only your soldiers and machines can retire.' };
+        for (const u of list) { u.aboard = null; u.retired = true; kill(u, 'retired'); u.gone = true; }
+        say(seat, `${fmt(list.length)} retired: room for ${fmt(list.length)} more.`, 'info');
+        return { ok: true, n: list.length };
+      }
+      // R9: the two wonders (js/sim/wonders.js)
+      case 'launch': case 'rift': return W.wonders ? W.wonders.command(seat, m) : { ok: false, reason: 'No wonders here.' };
       case 'pulldown': {
         const b = town.buildings.get(m.id); if (!b || b.seat !== seat) return { ok: false, reason: 'Not yours.' };
+        // R9: a plant that would blow up is taken down safely (the reference's Demolish Plant)
+        if (K[b.kind].demolish && !b.site) say(seat, `Your ${K[b.kind].name} was taken down safely: no blast.`, 'info', [b.x, b.z]);
         // a site nobody has worked on yet gives its price back; anything else is pulled down for nothing (the reference)
         if (b.site && b.progress <= 0 && !b.upgrading) { E.gold += K[b.kind].gold; E.wood += K[b.kind].wood; }
         destroy(b, { quiet: true });
@@ -188,6 +201,8 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
     if (!k.trains?.includes(what)) return `A ${k.name} cannot train that.`;
     const U = unitRow(what);
     if ((U.age || 1) > E.age) return `Opens in the ${ages.ages[(U.age || 1) - 1].name}.`;
+    { const tw = town.techWhy(E, U.tech); if (tw) return tw; }                        // R9: the tech tiers' elite units
+    if (paused(b)) return 'A power cut: it waits for power.';
     if ((b.train?.length || 0) >= 7) return 'Seven in the queue at most.';
     if (E.gold < (U.gold || 0) || E.wood < (U.wood || 0)) return `Needs ${fmt(U.gold || 0)} gold and ${fmt(U.wood || 0)} wood (you have ${fmt(Math.floor(E.gold))} and ${fmt(Math.floor(E.wood))}).`;
     if (supply(seat) + queued(seat) + (U.supply ?? 1) > (ctx.T.supplyCap ?? 75)) return `Room for ${fmt(ctx.T.supplyCap ?? 75)} people and soldiers at most: you have ${fmt(supply(seat) + queued(seat))}.`;
@@ -553,6 +568,7 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
     for (const f of fires) if (f.b === b.id) putOut(f, 'house');
     town.remove(b);
     comfortDirty = true;
+    W.wonders?.onDestroyed(b, quiet ? 'pulled' : why);            // R9: a plant's blast (pulled down: none)
     events.push({ t: 'b-', id: b.id, seat: b.seat, kind: b.kind, why: quiet ? 'pulled' : why, at: [b.x, b.z] });
     if (!quiet && em) say(b.seat, `Your ${k.name} was ${why === 'fire' ? 'burnt down' : 'destroyed'}.`, 'bad', [b.x, b.z]);
     if (em && k.hall && em.E.started && !em.E.fallen && !town.hasHall(b.seat)) {
@@ -604,7 +620,7 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
   }
 
   // ---------------------------------------------------------------- the step after the units moved
-  const supply = seat => units.reduce((n, u) => n + (u.seat === seat && !u.dead && u.kind !== 'wagon' && u.kind !== 'folk' && !u.hd && !unitRow(u.kind).merc && !unitRow(u.kind).summon ? (unitRow(u.kind).supply ?? 1) : 0), 0);
+  const supply = seat => units.reduce((n, u) => n + (u.seat === seat && !u.dead && !u.guided && u.kind !== 'wagon' && u.kind !== 'folk' && !u.hd && !unitRow(u.kind).merc && !unitRow(u.kind).summon ? (unitRow(u.kind).supply ?? 1) : 0), 0);
   const queued = seat => [...town.buildings.values()].reduce((n, b) => n + (b.seat === seat && b.train ? b.train.reduce((a, q) => a + (unitRow(q.what).supply ?? 1), 0) : 0), 0);
   function rebuildComfort() {
     comfortSources = [];
@@ -761,7 +777,7 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
   function record(b) {
     return { id: b.id, seat: b.seat, kind: b.kind, i0: b.i0, j0: b.j0, w: b.w, d: b.d, x: b.x, z: b.z, site: b.site, stage: b.site ? stageOf(b) : 5, progress: b.progress, need: b.need, life: b.life, maxLife: b.maxLife,
       upgrading: b.upgrading ? { ...b.upgrading } : null, house: b.house ? { tier: b.house.tier, people: b.house.people, rebuild: b.house.rebuild ? { ...b.house.rebuild } : null, comfort: b.house.comfort || 0 } : null,
-      gate: b.gate ? { ...b.gate } : null, train: b.train ? b.train.map(q => ({ ...q })) : null, ...(K[b.kind]?.camp && W.heroes?.camp ? { camp: W.heroes.camp.record(b) } : {}) };
+      gate: b.gate ? { ...b.gate } : null, train: b.train ? b.train.map(q => ({ ...q })) : null, ...(b.wonderAt ? { wonderAt: b.wonderAt } : {}), ...(K[b.kind]?.camp && W.heroes?.camp ? { camp: W.heroes.camp.record(b) } : {}) };
   }
   function empire(seat) {
     const em = emp(seat);
@@ -810,7 +826,7 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
     town.setNextId(s.town.nextId);
   }
 
-  const W = { town, empires, fires, felled, treeWood, addEmpire, command, stepUnit, step, empire, record, emp, kill, destroy, startFire, completeSite, stepGates, chop, nearestTree, onKill, onLost, trainCheck, unitRow, supply, queued, combat: null, heroes: null, foes: null, coop: null, saveState, loadState,
+  const W = { town, empires, fires, felled, treeWood, addEmpire, command, placed, stepUnit, step, empire, record, emp, kill, destroy, startFire, completeSite, stepGates, chop, nearestTree, onKill, onLost, trainCheck, unitRow, supply, queued, combat: null, heroes: null, foes: null, coop: null, saveState, loadState,
     // R5
     research: RS, applyMods, applyBuildingMods, towerAttack, paused, labOf, powerOf, modsOf, refreshSeat, setProfile: (seat, id) => { const em = emp(seat); if (em) setProfile(em, id); } };
   return W;

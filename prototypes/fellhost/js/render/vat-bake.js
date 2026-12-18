@@ -35,7 +35,9 @@ function collectMeshes(root) {
     const mat = Array.isArray(o.material) ? o.material[0] : o.material;
     // only the piece's own mesh name (cape_crimson, shield_round, tabard_stag…): Tabard's own wrapper group is called
     // 'tabard…' too, and testing parents painted the whole soldier in the side's colour
-    const team = TEAM_RX.test(o.name);
+    // (2026-12-18, Crownmarch R9) or a Tabard piece flagged as livery (props.json `livery`: the future soldiers' blanket roll,
+    // plate carrier, shoulder plates, hoods — the sets that wear no cape)
+    const team = TEAM_RX.test(o.name) || !!o.userData?.livery;
     out.push({ mesh: o, mat, team, skinned: !!o.isSkinnedMesh });
   });
   return out;

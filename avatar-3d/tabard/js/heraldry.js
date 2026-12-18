@@ -51,6 +51,9 @@ export async function factionSoldier(factionId, setId, data = null) {
   const set = D.items.sets[setId]; if (!set) throw new Error(`no armour set ${setId}`);
   const kit = F.soldierSets[setId] || F.soldierSets[set.reskinOf] || {};
   const items = set.items.filter(id => !['offhand', 'back', 'tabard'].includes(D.items.items[id]?.slot));
-  for (const id of [kit.shield, f.cape, own ? null : f.tabard]) if (id && D.items.items[id]) items.push(id);
+  // (R9, 2026-12-18) a soldier set may wear no cape / tabard (kit.cape / kit.tabard null: the future soldiers, whose own
+  // livery pieces carry the side colour), or its own
+  const cape = kit.cape !== undefined ? kit.cape : f.cape, tabard = kit.tabard !== undefined ? kit.tabard : (own ? null : f.tabard);
+  for (const id of [kit.shield, cape, tabard]) if (id && D.items.items[id]) items.push(id);
   return { items, banner: normalizeBanner(f.banner), colors: f.colors, name: f.name };
 }

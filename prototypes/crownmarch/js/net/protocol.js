@@ -6,7 +6,7 @@
 //
 // A client says hello { v, token, ticket? } and gets welcome { token, build }; an older page (another PROTOCOL) gets
 // err { code: 'version' } and the page tells the player to reload.
-export const PROTOCOL = 5;                    // 1: R4 — rooms, seats, the binary unit stream, co-op orders; 2: R5 — research, strengths, power, the airship; 3: R6 — hero classes and ways, skills, items, shops, the camp, mercenaries; 4: R7 — quests (take, hand in), the random events; 5: R8 — the difficulty vote, the whole Keep and its fight, the foes' powers, the shared win / lose summary
+export const PROTOCOL = 6;                    // 1: R4 — rooms, seats, the binary unit stream, co-op orders; 2: R5 — research, strengths, power, the airship; 3: R6 — hero classes and ways, skills, items, shops, the camp, mercenaries; 4: R7 — quests (take, hand in), the random events; 5: R8 — the difficulty vote, the whole Keep and its fight, the foes' powers, the shared win / lose summary; 6: R9 — the late ages (the two wonders: launch, rift; blasts, walking bombs, flyers that fight)
 export const STEP_HZ = 20;                    // the sim's own step (js/sim/sim.js STEP = 0.05 s)
 export const SNAP_EVERY = 2;                  // a unit update every 2nd step: 10 a second
 export const FAR_EVERY = 5;                   // your own units out of your view: every 5th update (2 a second)
@@ -63,7 +63,7 @@ export const CLIENT_MSGS = Object.freeze({
   bot:    { fields: { add: '?str:8', remove: '?int' }, rate: 1, burst: 4 },
 });
 /** What each message may carry inside its `msg` (cmd / hero / coop): the sim checks every value again. */
-export const CMD_TYPES = new Set(['unpack', 'build', 'line', 'chop', 'work', 'upgrade', 'age', 'train', 'untrain', 'econ', 'gate', 'pulldown', 'research', 'abort', 'profile', 'board', 'land']);
+export const CMD_TYPES = new Set(['unpack', 'build', 'line', 'chop', 'work', 'upgrade', 'age', 'train', 'untrain', 'econ', 'gate', 'pulldown', 'research', 'abort', 'profile', 'board', 'land', 'launch', 'rift', 'retire']);
 export const HERO_TYPES = new Set(['spend', 'camp', 'taunt',
   // R6: skills, the bag, shops, the Builder's camp, mercenaries, the hero's way
   'cast', 'toggle', 'type', 'buy', 'sell', 'use', 'drop', 'put', 'take', 'hire', 'combine', 'pitch', 'enter', 'leave', 'travel', 'forge', 'brew', 'sacrifice', 'gift', 'temple', 'up',
@@ -126,7 +126,9 @@ export const EVENT_ROUTE = {
     // R7: the quest givers, the towns' events, the Black Obelisk, rebel camps and their war bands
     'giver', 'giver-', 'campAttack', 'campEnd', 'wagon', 'wagonEnd', 'obelisk', 'rebelCamp', 'rebelBand',
     // R8: the vote, the Iron Regent's fight (its phases, his advisers, the Judgement rings)
-    'vote', 'voteOver', 'difficulty', 'bossFight', 'bossPhase', 'bossCall', 'bossWarn', 'bossJudge']),
+    'vote', 'voteOver', 'difficulty', 'bossFight', 'bossPhase', 'bossCall', 'bossWarn', 'bossJudge',
+    // R9: the wonders' warnings (everyone sees the Falling Star coming and a rift opening), great blasts
+    'wonder', 'launched', 'blast', 'rift-']),
   SEAT: new Set(['emp', 'say', 'tick', 'age', 'ageStart', 'spent', 'book', 'built', 'unpacked', 'trained', 'wood', 'rank', 'levelup', 'heroDown', 'camp', 'rested', 'revived', 'taunt', 'research', 'researched', 'profile', 'power', 'boarded', 'landed',
     'bag', 'bought', 'sold', 'used', 'combined', 'pitched', 'forged', 'brewed', 'sacrificed', 'gifted', 'towerUp', 'hiredMerc', 'tp', 'toggled', 'heroType', 'inv', 'spirit',
     'quest', 'questMonster', 'handIn', 'rats', 'plague', 'boom', 'plagueEnd', 'boomEnd']),

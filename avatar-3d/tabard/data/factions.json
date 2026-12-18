@@ -1,5 +1,5 @@
 {
- "_doc": "Example factions for banners (checklist item 6): each has a banner (js/banner.js format), a colour scheme a game may tint with (primary, secondary, accent), and the kit its soldiers wear over ANY armour set: a cape and, for some, a tabard (their panels take the banner). soldierSets: the armour sets the Faction soldiers view offers and the shield each carries (the shield takes the banner). Original names only.",
+ "_doc": "Example factions for banners (checklist item 6): each has a banner (js/banner.js format), a colour scheme a game may tint with (primary, secondary, accent), and the kit its soldiers wear over ANY armour set: a cape and, for some, a tabard (their panels take the banner). soldierSets: the armour sets the Faction soldiers view offers and the shield each carries (the shield takes the banner); a set may also say cape / tabard (null = none: R9's future soldiers, whose own livery pieces — props.json livery — carry the side colour) and shield null (none). Original names only.",
  "factions": {
   "redmarch": {
    "armour": {"plate":"highmoor_redmarch","mail":"stonereach_redmarch","leather":"redfern_redmarch","cloth":"moonquill_redmarch"},
@@ -61,6 +61,10 @@
   "stonereach": { "shield": "shield_oakring" },
   "plate": { "shield": "shield_bluefield" },
   "mail": { "shield": "shield_heater" },
-  "nightjar": { "shield": "fal:kite-shield" }
+  "nightjar": { "shield": "fal:kite-shield" },
+  "fieldgrey": { "shield": null, "cape": null, "tabard": null },
+  "strikeline": { "shield": null, "cape": null, "tabard": null },
+  "vanguard": { "shield": null, "tabard": null },
+  "shadeweave": { "shield": null, "cape": null, "tabard": null }
  }
 }

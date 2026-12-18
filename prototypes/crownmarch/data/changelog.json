@@ -1,11 +1,27 @@
 {
   "entries": [
     {
+      "id": "2026-12-18-the-late-ages",
+      "date": "2026-12-18",
+      "title": "The late ages: all twenty, to the Bright Age",
+      "items": [
+        "Your empire can now go all the way: eight more ages, from the Steam Age to the Bright Age, each with new soldiers, machines and buildings.",
+        "New soldiers in new uniforms and with new guns: Commandos, Strike and Elite Troopers, Snipers, Field and Chief Medics, Laser Soldiers, and three new assassins up to the Shadow Blade.",
+        "Machines: field guns, tanks (and a flak tank that only shoots flyers), artillery, hover tanks with rays, walking war machines, a giant robot, walking bombs that blow up on their mark — friend or foe.",
+        "Aircraft: helicopters, bomber helicopters that hover over their mark, jets, great bombers, a gunship of the Bright Age, a scout plane and a satellite that see anything hiding. Flyers fly over walls and only shooters can hit them back.",
+        "The Advanced Lab trains the best of each tech line once its research reaches level 2, 5 and 10: the Knight, the Ghost Marksman, the Plasma Mortar Crew, the Swift Tank, the Ray Tank, the Long Gun and three flyers. Each button says which level it still needs.",
+        "Power matters now: factories, airfields, robot works and the late towers need it. Build Atom Plants, Sun Plants and Star Furnaces — but an Atom Plant or a Star Furnace blows up when destroyed. Pull one down to take it away safely.",
+        "Towers grow to tier 6: rotary guns, cannons, rockets and lasers, towers that slow heroes, lightning coils and anti-air towers that fire three missiles at a time.",
+        "Walls and gates in steel and in glowing alloy: tiers 4 and 5, raised for every wall at once from one wall's card.",
+        "Two great weapons: the Star Tower launches the Falling Star at any spot on the map every five minutes (25,000 damage within 33 m, 10,000 out to 67 m — it hurts your own people too, and foes can shoot it down), and the Rift Engine opens a rift that drains everything near it for 10 seconds. Everyone sees red warning rings where it will land."
+      ]
+    },
+    {
       "id": "2026-12-18-spells-pierce-armour",
       "date": "2026-12-18",
       "title": "Spells pierce armour",
       "items": [
-        "Spells now pierce armour, as they did on the old map: a hero's spells hit armoured foes far harder, and the foes' spells hit yours the same way. Spell Ward, Spell Shield, Hard Skin and your towns' and soldiers' protection from spells stay as they were."
+        "Spells now go straight through armour: no armour stands against a spell, so a hero's spells hit armoured foes far harder, and the foes' spells hit yours the same way. Spell Ward, Spell Shield, Hard Skin and your towns' and soldiers' protection from spells stay as they were."
       ]
     },
     {

@@ -766,6 +766,9 @@ def wheel(kind, r, w, style=None):
     from vk_lib import fillet
     p = Piece("wheel")
     fx = style == "frontier"
+    if kind == "gun":   # Crownmarch R9: the field gun's disc wheel (tools/blender/vk_r9.py)
+        import vk_r9
+        return vk_r9.gun_wheel(r, w)
     if kind == "cart":
         # Crownmarch R5: a wooden cart wheel — an iron tyre on a felloe, ten spokes, a big hub
         p.lathe([(r - 0.05, -w / 2), (r, -w / 2 + 0.01), (r, w / 2 - 0.01), (r - 0.05, w / 2)], "x", (0, 0, 0), segs=20, hint="steel", name="iron tyre")
@@ -1238,3 +1241,10 @@ def repairwagon(C):
 
 
 BUILD.update({"airship": airship, "repairwagon": repairwagon})
+
+
+# ------------------------------------------------------------------------------------------------ Crownmarch R9 (2026-12-18)
+# the late-age war machines live in their own file (tanks, guns, walkers, aircraft): tools/blender/vk_r9.py
+import vk_r9
+BUILD.update(vk_r9.R9_BUILD)
+MARKS.update(vk_r9.R9_MARKS)

@@ -49,7 +49,7 @@
  "buildSpeed": {"value":1,"min":0.25,"max":20,"step":0.25,"label":"Building speed","group":"Workers","unit":"x","note":"1 = the reference build times."},
  "roadSpeed": {"value":1.5,"min":1,"max":3,"step":0.05,"label":"Pace on roads","group":"Workers","unit":"x","note":"Ours (PLAN): roads matter, so people walk 1.5x on them."},
  "supplyCap": {"value":75,"min":10,"max":300,"step":5,"label":"People and soldiers an empire may have","group":"Empire","unit":""},
- "ageCap": {"value":12,"min":1,"max":13,"step":1,"label":"Last age reachable","group":"Empire","unit":"","note":"R5 plays ages 1-12; 13 opens the power plants R5 built ahead (the rest of the later ages comes with R9)."},
+ "ageCap": {"value":20,"min":1,"max":20,"step":1,"label":"Last age reachable","group":"Empire","unit":"","note":"R9: the full ladder, ages 1-20 (the Wild Age to the Bright Age). Lower it to end a game's ages early."},
  "folkPer": {"value":20,"min":5,"max":200,"step":5,"label":"One townsperson walking for every","group":"Town","unit":"people"},
  "folkMax": {"value":40,"min":0,"max":200,"step":5,"label":"Townsfolk walking at most","group":"Town","unit":"","note":"Phones walk half as many."},
  "difficulty": {"value":2,"min":0,"max":7,"step":1,"label":"Difficulty (0 Peaceful, 1 Easy, 2 Normal … 7 Impossible)","group":"The Keep","unit":"","note":"The reference's eight levels: wave size, how fast the Regent's Strength rises, kill XP, the creeps' strength. Takes effect at once."},

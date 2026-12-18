@@ -1,35 +1,253 @@
 {
  "_doc": "Vehicle Kit (K2): what the painter is told per model (tools/paint.mjs). `what` names the model, `colour` the body colour the clay shows (the body is later turned into a light even shade, data/paints.json tints it per swap), `look` the design. Every look: chunky stylised hand-painted farm-valley vehicle, 1960s-70s countryside, no text.",
  "_style": "hand-painted stylized game prop texture, the same painterly look as a classic hand-painted 2000s MMO: every surface painted by hand with soft lighting baked in from above, gentle dark occlusion in creases, under overlaps and round the wheel arches, warm earthy countryside colours, bold readable shapes and panel lines, chunky rivets, bolts and seams, crisp painted highlights on chrome and metal edges, a little honest wear (small chips, light dust low on the body); no photographic detail, no noise, no fine scratches; like a painted toy or tabletop miniature",
- "bicycle": { "what": "a sturdy old-fashioned bicycle with a wicker front basket", "colour": "bottle green", "look": "a sturdy 1960s step-through bicycle: bottle-green painted frame with a thin cream pinstripe, cream mudguards and chain guard, a brown leather saddle with springs, black rubber grips, a woven wicker basket at the front, a round chrome headlamp and bell, a red rear reflector, black tyres with chrome rims and spokes" },
- "hatchback": { "what": "a small round-lamp hatchback car", "colour": "mustard yellow, with an off-white roof", "look": "a cute rounded 1970s hatchback: mustard-yellow body with soft painted highlights, off-white roof and pillars, a door seam and a chrome door handle on each side, chrome bumpers, round headlamps with chrome rings, amber indicators, round red tail lamps, a dark grille, blank cream number plates, black tyres with painted steel wheels and chrome hub caps" },
- "pickup": { "what": "a 1970s round-lamp pickup truck", "colour": "sage green, with an off-white cab roof", "look": "a friendly chunky 1970s farm pickup: sage-green body, off-white cab roof, a door seam and chrome handle on each door, a wooden plank bed floor, chrome bed rails, a big chrome front bumper and a chrome grille with vertical bars, round headlamps with chrome rings, amber indicators, round red tail lamps, a tow ball, blank cream number plates, black tyres with painted steel wheels and chrome hub caps" },
- "jeep": { "what": "an old open jeep with a canvas top", "colour": "olive drab", "look": "a rugged old 1960s farm jeep: olive-green steel body with a few chips, a khaki canvas roof and rolled canvas side curtains, canvas-covered seats, a dark slotted grille, round headlamps, dark steel bumpers and running boards, a dark dashboard, a steel jerry can on the back, a spare wheel on the back, blank number plate, chunky black off-road tyres with olive steel wheels" },
- "boxtruck": { "what": "a box delivery truck", "colour": "navy blue cab and a navy stripe on an off-white box", "look": "a chunky 1970s delivery box truck: navy-blue cab with a door seam and handle, a tall off-white cargo box with a navy stripe along each side and riveted corner trims, a ribbed grey roll-up door at the back, chrome front bumper and grille, round headlamps, amber marker lamps high on the box, red tail lamps, dark steel chassis and step bumper, rubber mud flaps, blank number plates, black tyres with painted steel wheels (twin wheels at the back)" },
- "tractor_red": { "what": "an old open farm tractor", "colour": "tractor red, with cream wheel rims", "look": "a classic 1950s-60s open farm tractor: tractor-red hood and fenders with soft highlights, a radiator grille at the front, dark grey engine castings and bolts, a black exhaust stack with a rusty cap, a pressed-steel pan seat, big black rear tyres with deep chevron lugs and cream wheel rims, small front tyres with cream rims, dark steel drawbar and linkage at the back, a round headlamp each side of the hood" },
- "tractor_cab": { "what": "a farm tractor with a glazed cab", "colour": "tractor green, with yellow wheel rims and a yellow cab", "look": "a classic 1960s-70s farm tractor with a cab: tractor-green hood and fenders, a yellow cab frame and roof with big glass windows, an amber beacon on the roof, a radiator grille, dark grey engine castings, a black exhaust stack, big black rear tyres with deep chevron lugs and yellow rims, small front tyres with yellow rims, dark steel linkage and drawbar at the back" },
- "trailer": { "what": "a small one-axle farm trailer with wooden sides", "colour": "red posts and frame", "look": "a sturdy farm trailer: weathered wooden plank sides and floor with dark gaps and nail heads, red painted corner posts and A-frame drawbar, a dark steel chassis, red mudguards over two small black tyres with steel wheels, round red tail lamps, a steel hitch eye and a small jack stand at the front, a blank number plate" },
- "livestock_trailer": { "what": "a livestock trailer with slatted sides and a ramp door", "colour": "steel grey frame", "look": "a sturdy livestock trailer: steel-grey painted frame, uprights and top rails, horizontal weathered wooden slats with gaps between them on both sides, a solid grey front wall, a wooden ramp door at the back with steel hinges, a straw floor inside, grey mudguards over two small black tyres, round red tail lamps, a steel hitch eye at the front of the A-frame" },
- "tiller": { "what": "a rotary tiller tractor attachment", "colour": "marigold orange, with steel grey parts", "look": "a farm rotary tiller attachment: marigold-orange painted hood and frame with bolts, a grey gearbox, worn steel trailing board and side skids with a bright edge, a dark steel rotor shaft with curved bright tines" },
- "wide_tiller": { "what": "a wide rotary tiller tractor attachment", "colour": "marigold orange, with steel grey parts", "look": "a wide farm rotary tiller attachment: marigold-orange painted hood and frame with bolts, a grey gearbox, worn steel trailing board and side skids with a bright edge, a dark steel rotor shaft with curved bright tines" },
- "seeder": { "what": "a seed drill tractor attachment with three hoppers", "colour": "tractor green, with mustard lids", "look": "a farm seed drill attachment: three tractor-green painted seed hoppers with mustard-yellow lids and a small window showing seed, black rubber seed chutes, a dark steel bar with shiny disc openers, a heavy steel press roller" },
- "waterer": { "what": "a water tank and spray bar tractor attachment", "colour": "galvanised steel tank with navy bands", "look": "a farm crop sprayer attachment: a round galvanised steel water tank with spangled metal and rivets, navy-blue painted bands and frame, a cream filler cap, a galvanised spray bar with seven brass nozzles, a black rubber feed hose, two small black stand wheels" },
- "harvester": { "what": "a pull-type harvester", "colour": "tractor red, with a cream hopper lid", "look": "a pull-type farm harvester: tractor-red painted body and header with bolts and panel seams, a cream hopper lid, a curved grain chute, a dark steel cutter bar with bright teeth, a reel of steel bats, dark steel axle, black tyres" },
- "mower": { "what": "a mower deck tractor attachment", "colour": "tractor green, with mustard spindle covers", "look": "a farm mower deck attachment: tractor-green painted deck and frame with bolts, three round mustard-yellow spindle covers on top, a mustard guard, a black rubber skirt, a dark steel roller at the back" },
- "log_grapple": { "what": "a log grapple tractor attachment", "colour": "mustard yellow, with steel grey parts", "look": "a farm log grapple attachment: mustard-yellow painted mast, boom and cradle stakes, a shiny hydraulic ram, dark steel claws and rotator, a steel log cradle" },
- "snow_plough": { "what": "a snow plough blade tractor attachment", "colour": "marigold orange", "look": "a farm snow plough attachment: a curved marigold-orange painted blade with bolts and a worn bright steel cutting edge, dark steel push frame, orange push arms, two thin amber marker rods" },
-  "rover": {"what":"a rugged six-wheeled all-terrain rover with big balloon tyres","colour":"sandy tan","look":"a chunky open all-terrain expedition rover: a sandy-tan painted steel tub, steel-grey roll cage tubes and flat steel-grey fenders over six huge soft balloon tyres with deep chevron treads on grey rims, a dark blue-grey solar panel roof, padded dark brown seats, a dark dashboard, chrome pillar legs, bolted steel brackets and pillar housings, gold-foil wrapped equipment boxes at the back, a round chrome dish antenna on a mast, a small camera head on a mast, round headlamps, a dark winch and steel bumpers, a little dust low on the body"},
-  "motorbike": {"what":"a near-future two-seat dual-sport trail motorbike","colour":"marigold orange bodywork, graphite frame and fork legs","look":"a sleek near-future dual-sport trail motorbike: marigold-orange angular tank, wing shrouds, headlamp mask, front guard, tail and side panels with crisp panel lines; a matte graphite frame, swingarm, fork legs and hand guards; pale cyan glowing light strips on the shrouds and under the headlamp; a slim bright headlamp; a red tail lamp strip; a dark grey long two-part seat with stitching; a black-grey knobbly tyre tread on dark disc wheels with a graphite rim and a bright brake disc; chrome fork tubes; a dark compact engine with steel cooling fins and a graphite side cover; a matte dark silencer; steel footpegs and grab handles; an amber shock spring; near-future frontier gear (the 2080s on a wild frontier, NOT military): clean sleek painted panels with crisp panel lines and seams, small hex bolts, pale cyan glowing light strips, matte graphite trim parts, rubberised grips, rugged but tidy, a little honest dust low down","marks":"the same motorbike with its add-on modules fitted: two graphite hard pannier cases with a cyan light line on steel frames either side of the tail, a steel skid plate under the engine and steel armour plates with rivets on the shrouds, a small graphite four-rotor repair drone with a cyan light docked on a pad over the headlamp, a dark intake pod with an amber ring and a steel heat shield on the silencer"},
-  "bicycle_frontier": {"what":"a near-future trail bicycle with a front cargo case","colour":"frontier teal frame, graphite guards and case","look":"a near-future trail bicycle: a frontier-teal painted frame of squared hydroformed tubes with crisp seams, a pale cyan glowing light strip along the top tube, graphite short angular guards, a graphite drive cover and down-tube cover, a rugged graphite cargo case with a dark lid and steel latches on the front, a slim bright headlamp in a dark housing, a red tail light strip, a dark grey sport saddle, black rubber grips, dark steel bars, black tyres on graphite rims with three dark composite spokes; near-future frontier gear (the 2080s on a wild frontier, NOT military): clean sleek painted panels with crisp panel lines and seams, small hex bolts, pale cyan glowing light strips, matte graphite trim parts, rubberised grips, rugged but tidy, a little honest dust low down","marks":"the same bicycle with a steel rear rack carrying a graphite cargo box with a cyan light line"},
-  "jeep_frontier": {"what":"a near-future open frontier jeep with a hard canopy","colour":"sand coloured body, graphite canopy and frame","look":"a rugged near-future frontier jeep: a sand-coloured steel tub, hood and fenders with crisp panel lines, hex bolts and a central hood ridge; a graphite hard canopy roof and graphite canopy pillars and windscreen frame; a pale cyan glowing light bar along the front edge of the canopy, cyan light strips along the tub sides and across the grille; slim rectangular bright headlamps in dark housings, red tail lamp bars; dark matte bumpers and running boards; dark grey padded seats; a dark dashboard with a small glowing screen; a dark power cell with a cyan gauge at the back; dark blue-grey glass; chunky black off-road tyres on graphite wheels with dark hub caps; near-future frontier gear (the 2080s on a wild frontier, NOT military): clean sleek painted panels with crisp panel lines and seams, small hex bolts, pale cyan glowing light strips, matte graphite trim parts, rubberised grips, rugged but tidy, a little honest dust low down","marks":"the same jeep with its add-on modules fitted: steel roof rails with a graphite crate and a steel crate, steel door plates, a steel bull bar and a steel skid plate at the front, a steel scanner mast at the back left with a graphite ring and a glowing cyan dome, a graphite four-rotor repair drone with a cyan light on a dark pad on the hood, a dark hood scoop with a cyan light line and a dark snorkel up the left front corner"},
-  "boxtruck_frontier": {"what":"a near-future cab-over hauler truck with a cargo box","colour":"slate blue cab and box stripe and ribs, off-white box","look":"a chunky near-future frontier hauler truck: a slate-blue cab with crisp panel lines and a door seam, a dark sun visor over the windscreen, a pale cyan glowing light strip across the front, slim bright headlamps in dark housings, a dark grille, dark matte bumper, mirrors and chassis; a tall off-white cargo box with slate-blue ribs and a slate-blue stripe along each side, riveted corners, a pale cyan glowing light strip along each top edge, amber marker lamps, a ribbed steel roll-up door at the back, red tail lamp bars; rubber mud flaps; blank number plates; black tyres on graphite wheels with dark hub caps (twin wheels at the back); near-future frontier gear (the 2080s on a wild frontier, NOT military): clean sleek painted panels with crisp panel lines and seams, small hex bolts, pale cyan glowing light strips, matte graphite trim parts, rubberised grips, rugged but tidy, a little honest dust low down","marks":"the same truck with its add-on modules fitted: a steel roof rack over the cab with a graphite crate and a steel crate, steel armour plates with rivets on the cab sides and a steel front guard of bars, a steel scanner mast on the box roof with an off-white ring and a glowing cyan dome, an off-white four-rotor repair drone on a dark landing pad with cyan light lines at the back of the box roof, two steel exhaust stacks with dark caps behind the cab"},
-  "sedan": {"what":"a rounded 1960s-70s four-door sedan","colour":"pale sky blue, with an off-white cabin roof","look":"a friendly rounded 1960s four-door family sedan: pale sky-blue body with soft painted highlights, an off-white roof and window pillars, four doors with door seams and chrome handles, a thin chrome trim strip along each side, chrome bumpers, a chrome grille, round headlamps with chrome rings, amber indicators, round red tail lamps, a long boot lid, blank cream number plates, black tyres with painted steel wheels and chrome hub caps"},
-  "wagon": {"what":"a 1970s station wagon with wood-grain side panels","colour":"sage green, with cream trim and a long roof","look":"a long friendly 1970s station wagon: sage-green body and long roof, warm honey-brown wood-grain panels with visible grain along both sides framed by thin cream trim strips, chrome roof rails and two rack bars, four doors with seams and chrome handles, a big tailgate window, a chrome grille and bumpers, round headlamps with chrome rings, tall red tail lamps, blank cream number plates, black tyres with painted steel wheels and chrome hub caps"},
-  "mailvan": {"what":"a 1970s mail delivery van","colour":"post-office red, with a cream band round the body","look":"a chunky friendly 1970s country mail van: a post-office red short hood and tall red box body with rounded corners, a cream band all round the body, a cream sign board above the windscreen left plain (no letters), a sliding side door with a dark seam and a chrome handle on the kerb side, twin back doors with small windows, round headlamps with chrome rings, amber marker lamps, red tail lamps, a chrome front bumper and a steel rear step, rubber mud flaps, blank cream number plates, black tyres with painted steel wheels and chrome hub caps"},
-  "rowboat": {"what":"a small wooden rowboat with two oars","colour":"white painted hull with a red band at the gunwale, varnished wood inside","look":"a sturdy little lake rowboat: a white painted clinker-built hull with overlapping planks (strakes) clearly painted as horizontal lines, a red stripe along the top of the hull, honey-varnished wooden inside with ribs, floorboards and three wooden thwart seats, a varnished transom and stem post, a dark wooden keel, small steel oarlocks, two varnished wooden oars with leather collars and pale blades, a little water staining low on the hull"},
-  "canoe": {"what":"an open wooden-and-canvas canoe with two paddles","colour":"red painted canvas hull, varnished wood trim and inside","look":"a classic open lake canoe: a red painted canvas-covered hull with a soft sheen, cream trim at the raised stems, warm varnished cedar ribs and planking inside, varnished gunwales, two woven cane seats, a carved wooden centre yoke, small varnished end decks, two wooden paddles lying in the bottom, a little wear on the stems"},
-  "raft": {"what":"a log raft with a steering oar","colour":"peeled grey-brown logs and hemp rope","look":"a rustic lake raft: seven peeled pine logs of slightly different sizes, pale golden wood with grey weathered patches, bark scraps and knots, cut log ends with growth rings, two cross logs lashed with thick hemp rope wrapped round, a wooden crutch post holding a long steering sweep oar with a flat blade at the back, a small wooden crate with nailed slats, a coil of hemp rope, a long punting pole"},
-  "sled": {"what":"a wooden cargo sled for snow","colour":"red painted rails and handlebar, varnished wood deck and runners","look":"a sturdy old-fashioned wooden cargo sled for snow: two varnished ash runners curling up at the front with a thin steel shoe underneath, varnished wooden stanchions and deck slats, red painted side rails and a bent red handlebar at the back with worn grips, a lashed canvas bundle with two dark leather straps on the deck, a steel towing bar at the front, a little frost and snow on the runners"},
- "airship": { "what": "an early gas airship", "colour": "cream painted canvas envelope with brown trim fins, varnished wooden gondola", "look": "an early gas airship of an old age of sail and lanterns: a long cigar-shaped envelope of cream painted canvas sewn in panels, with tarred rope bands round it and a rope ridge line along the top, four stiff canvas tail fins on wooden spars with brown painted edges, a long narrow varnished wooden gondola like a rowing boat hanging under it on many ropes and two wooden struts, a stern rudder, two wooden three-bladed propellers on wooden outriggers at the back, a crate and a coil of rope aboard" },
- "repairwagon": { "what": "a builders' repair wagon", "colour": "green painted side boards, cream trimmed bench and tool chests, weathered wood, iron fittings", "look": "a sturdy old builders' repair wagon: a heavy plank bed with low green painted side boards and stakes, four big wooden cart wheels with iron tyres and iron hub caps, a small wooden crane at the back with a jib, an iron pulley block, a rope and a hook, a wooden winch drum with an iron crank, two cream painted tool chests with iron corners, spare timber beams, a wooden ladder and a coil of rope in the bed, a tin bucket, a driver's bench at the front with a footboard, a wooden draw pole" }
+ "bicycle": {
+  "what": "a sturdy old-fashioned bicycle with a wicker front basket",
+  "colour": "bottle green",
+  "look": "a sturdy 1960s step-through bicycle: bottle-green painted frame with a thin cream pinstripe, cream mudguards and chain guard, a brown leather saddle with springs, black rubber grips, a woven wicker basket at the front, a round chrome headlamp and bell, a red rear reflector, black tyres with chrome rims and spokes"
+ },
+ "hatchback": {
+  "what": "a small round-lamp hatchback car",
+  "colour": "mustard yellow, with an off-white roof",
+  "look": "a cute rounded 1970s hatchback: mustard-yellow body with soft painted highlights, off-white roof and pillars, a door seam and a chrome door handle on each side, chrome bumpers, round headlamps with chrome rings, amber indicators, round red tail lamps, a dark grille, blank cream number plates, black tyres with painted steel wheels and chrome hub caps"
+ },
+ "pickup": {
+  "what": "a 1970s round-lamp pickup truck",
+  "colour": "sage green, with an off-white cab roof",
+  "look": "a friendly chunky 1970s farm pickup: sage-green body, off-white cab roof, a door seam and chrome handle on each door, a wooden plank bed floor, chrome bed rails, a big chrome front bumper and a chrome grille with vertical bars, round headlamps with chrome rings, amber indicators, round red tail lamps, a tow ball, blank cream number plates, black tyres with painted steel wheels and chrome hub caps"
+ },
+ "jeep": {
+  "what": "an old open jeep with a canvas top",
+  "colour": "olive drab",
+  "look": "a rugged old 1960s farm jeep: olive-green steel body with a few chips, a khaki canvas roof and rolled canvas side curtains, canvas-covered seats, a dark slotted grille, round headlamps, dark steel bumpers and running boards, a dark dashboard, a steel jerry can on the back, a spare wheel on the back, blank number plate, chunky black off-road tyres with olive steel wheels"
+ },
+ "boxtruck": {
+  "what": "a box delivery truck",
+  "colour": "navy blue cab and a navy stripe on an off-white box",
+  "look": "a chunky 1970s delivery box truck: navy-blue cab with a door seam and handle, a tall off-white cargo box with a navy stripe along each side and riveted corner trims, a ribbed grey roll-up door at the back, chrome front bumper and grille, round headlamps, amber marker lamps high on the box, red tail lamps, dark steel chassis and step bumper, rubber mud flaps, blank number plates, black tyres with painted steel wheels (twin wheels at the back)"
+ },
+ "tractor_red": {
+  "what": "an old open farm tractor",
+  "colour": "tractor red, with cream wheel rims",
+  "look": "a classic 1950s-60s open farm tractor: tractor-red hood and fenders with soft highlights, a radiator grille at the front, dark grey engine castings and bolts, a black exhaust stack with a rusty cap, a pressed-steel pan seat, big black rear tyres with deep chevron lugs and cream wheel rims, small front tyres with cream rims, dark steel drawbar and linkage at the back, a round headlamp each side of the hood"
+ },
+ "tractor_cab": {
+  "what": "a farm tractor with a glazed cab",
+  "colour": "tractor green, with yellow wheel rims and a yellow cab",
+  "look": "a classic 1960s-70s farm tractor with a cab: tractor-green hood and fenders, a yellow cab frame and roof with big glass windows, an amber beacon on the roof, a radiator grille, dark grey engine castings, a black exhaust stack, big black rear tyres with deep chevron lugs and yellow rims, small front tyres with yellow rims, dark steel linkage and drawbar at the back"
+ },
+ "trailer": {
+  "what": "a small one-axle farm trailer with wooden sides",
+  "colour": "red posts and frame",
+  "look": "a sturdy farm trailer: weathered wooden plank sides and floor with dark gaps and nail heads, red painted corner posts and A-frame drawbar, a dark steel chassis, red mudguards over two small black tyres with steel wheels, round red tail lamps, a steel hitch eye and a small jack stand at the front, a blank number plate"
+ },
+ "livestock_trailer": {
+  "what": "a livestock trailer with slatted sides and a ramp door",
+  "colour": "steel grey frame",
+  "look": "a sturdy livestock trailer: steel-grey painted frame, uprights and top rails, horizontal weathered wooden slats with gaps between them on both sides, a solid grey front wall, a wooden ramp door at the back with steel hinges, a straw floor inside, grey mudguards over two small black tyres, round red tail lamps, a steel hitch eye at the front of the A-frame"
+ },
+ "tiller": {
+  "what": "a rotary tiller tractor attachment",
+  "colour": "marigold orange, with steel grey parts",
+  "look": "a farm rotary tiller attachment: marigold-orange painted hood and frame with bolts, a grey gearbox, worn steel trailing board and side skids with a bright edge, a dark steel rotor shaft with curved bright tines"
+ },
+ "wide_tiller": {
+  "what": "a wide rotary tiller tractor attachment",
+  "colour": "marigold orange, with steel grey parts",
+  "look": "a wide farm rotary tiller attachment: marigold-orange painted hood and frame with bolts, a grey gearbox, worn steel trailing board and side skids with a bright edge, a dark steel rotor shaft with curved bright tines"
+ },
+ "seeder": {
+  "what": "a seed drill tractor attachment with three hoppers",
+  "colour": "tractor green, with mustard lids",
+  "look": "a farm seed drill attachment: three tractor-green painted seed hoppers with mustard-yellow lids and a small window showing seed, black rubber seed chutes, a dark steel bar with shiny disc openers, a heavy steel press roller"
+ },
+ "waterer": {
+  "what": "a water tank and spray bar tractor attachment",
+  "colour": "galvanised steel tank with navy bands",
+  "look": "a farm crop sprayer attachment: a round galvanised steel water tank with spangled metal and rivets, navy-blue painted bands and frame, a cream filler cap, a galvanised spray bar with seven brass nozzles, a black rubber feed hose, two small black stand wheels"
+ },
+ "harvester": {
+  "what": "a pull-type harvester",
+  "colour": "tractor red, with a cream hopper lid",
+  "look": "a pull-type farm harvester: tractor-red painted body and header with bolts and panel seams, a cream hopper lid, a curved grain chute, a dark steel cutter bar with bright teeth, a reel of steel bats, dark steel axle, black tyres"
+ },
+ "mower": {
+  "what": "a mower deck tractor attachment",
+  "colour": "tractor green, with mustard spindle covers",
+  "look": "a farm mower deck attachment: tractor-green painted deck and frame with bolts, three round mustard-yellow spindle covers on top, a mustard guard, a black rubber skirt, a dark steel roller at the back"
+ },
+ "log_grapple": {
+  "what": "a log grapple tractor attachment",
+  "colour": "mustard yellow, with steel grey parts",
+  "look": "a farm log grapple attachment: mustard-yellow painted mast, boom and cradle stakes, a shiny hydraulic ram, dark steel claws and rotator, a steel log cradle"
+ },
+ "snow_plough": {
+  "what": "a snow plough blade tractor attachment",
+  "colour": "marigold orange",
+  "look": "a farm snow plough attachment: a curved marigold-orange painted blade with bolts and a worn bright steel cutting edge, dark steel push frame, orange push arms, two thin amber marker rods"
+ },
+ "rover": {
+  "what": "a rugged six-wheeled all-terrain rover with big balloon tyres",
+  "colour": "sandy tan",
+  "look": "a chunky open all-terrain expedition rover: a sandy-tan painted steel tub, steel-grey roll cage tubes and flat steel-grey fenders over six huge soft balloon tyres with deep chevron treads on grey rims, a dark blue-grey solar panel roof, padded dark brown seats, a dark dashboard, chrome pillar legs, bolted steel brackets and pillar housings, gold-foil wrapped equipment boxes at the back, a round chrome dish antenna on a mast, a small camera head on a mast, round headlamps, a dark winch and steel bumpers, a little dust low on the body"
+ },
+ "motorbike": {
+  "what": "a near-future two-seat dual-sport trail motorbike",
+  "colour": "marigold orange bodywork, graphite frame and fork legs",
+  "look": "a sleek near-future dual-sport trail motorbike: marigold-orange angular tank, wing shrouds, headlamp mask, front guard, tail and side panels with crisp panel lines; a matte graphite frame, swingarm, fork legs and hand guards; pale cyan glowing light strips on the shrouds and under the headlamp; a slim bright headlamp; a red tail lamp strip; a dark grey long two-part seat with stitching; a black-grey knobbly tyre tread on dark disc wheels with a graphite rim and a bright brake disc; chrome fork tubes; a dark compact engine with steel cooling fins and a graphite side cover; a matte dark silencer; steel footpegs and grab handles; an amber shock spring; near-future frontier gear (the 2080s on a wild frontier, NOT military): clean sleek painted panels with crisp panel lines and seams, small hex bolts, pale cyan glowing light strips, matte graphite trim parts, rubberised grips, rugged but tidy, a little honest dust low down",
+  "marks": "the same motorbike with its add-on modules fitted: two graphite hard pannier cases with a cyan light line on steel frames either side of the tail, a steel skid plate under the engine and steel armour plates with rivets on the shrouds, a small graphite four-rotor repair drone with a cyan light docked on a pad over the headlamp, a dark intake pod with an amber ring and a steel heat shield on the silencer"
+ },
+ "bicycle_frontier": {
+  "what": "a near-future trail bicycle with a front cargo case",
+  "colour": "frontier teal frame, graphite guards and case",
+  "look": "a near-future trail bicycle: a frontier-teal painted frame of squared hydroformed tubes with crisp seams, a pale cyan glowing light strip along the top tube, graphite short angular guards, a graphite drive cover and down-tube cover, a rugged graphite cargo case with a dark lid and steel latches on the front, a slim bright headlamp in a dark housing, a red tail light strip, a dark grey sport saddle, black rubber grips, dark steel bars, black tyres on graphite rims with three dark composite spokes; near-future frontier gear (the 2080s on a wild frontier, NOT military): clean sleek painted panels with crisp panel lines and seams, small hex bolts, pale cyan glowing light strips, matte graphite trim parts, rubberised grips, rugged but tidy, a little honest dust low down",
+  "marks": "the same bicycle with a steel rear rack carrying a graphite cargo box with a cyan light line"
+ },
+ "jeep_frontier": {
+  "what": "a near-future open frontier jeep with a hard canopy",
+  "colour": "sand coloured body, graphite canopy and frame",
+  "look": "a rugged near-future frontier jeep: a sand-coloured steel tub, hood and fenders with crisp panel lines, hex bolts and a central hood ridge; a graphite hard canopy roof and graphite canopy pillars and windscreen frame; a pale cyan glowing light bar along the front edge of the canopy, cyan light strips along the tub sides and across the grille; slim rectangular bright headlamps in dark housings, red tail lamp bars; dark matte bumpers and running boards; dark grey padded seats; a dark dashboard with a small glowing screen; a dark power cell with a cyan gauge at the back; dark blue-grey glass; chunky black off-road tyres on graphite wheels with dark hub caps; near-future frontier gear (the 2080s on a wild frontier, NOT military): clean sleek painted panels with crisp panel lines and seams, small hex bolts, pale cyan glowing light strips, matte graphite trim parts, rubberised grips, rugged but tidy, a little honest dust low down",
+  "marks": "the same jeep with its add-on modules fitted: steel roof rails with a graphite crate and a steel crate, steel door plates, a steel bull bar and a steel skid plate at the front, a steel scanner mast at the back left with a graphite ring and a glowing cyan dome, a graphite four-rotor repair drone with a cyan light on a dark pad on the hood, a dark hood scoop with a cyan light line and a dark snorkel up the left front corner"
+ },
+ "boxtruck_frontier": {
+  "what": "a near-future cab-over hauler truck with a cargo box",
+  "colour": "slate blue cab and box stripe and ribs, off-white box",
+  "look": "a chunky near-future frontier hauler truck: a slate-blue cab with crisp panel lines and a door seam, a dark sun visor over the windscreen, a pale cyan glowing light strip across the front, slim bright headlamps in dark housings, a dark grille, dark matte bumper, mirrors and chassis; a tall off-white cargo box with slate-blue ribs and a slate-blue stripe along each side, riveted corners, a pale cyan glowing light strip along each top edge, amber marker lamps, a ribbed steel roll-up door at the back, red tail lamp bars; rubber mud flaps; blank number plates; black tyres on graphite wheels with dark hub caps (twin wheels at the back); near-future frontier gear (the 2080s on a wild frontier, NOT military): clean sleek painted panels with crisp panel lines and seams, small hex bolts, pale cyan glowing light strips, matte graphite trim parts, rubberised grips, rugged but tidy, a little honest dust low down",
+  "marks": "the same truck with its add-on modules fitted: a steel roof rack over the cab with a graphite crate and a steel crate, steel armour plates with rivets on the cab sides and a steel front guard of bars, a steel scanner mast on the box roof with an off-white ring and a glowing cyan dome, an off-white four-rotor repair drone on a dark landing pad with cyan light lines at the back of the box roof, two steel exhaust stacks with dark caps behind the cab"
+ },
+ "sedan": {
+  "what": "a rounded 1960s-70s four-door sedan",
+  "colour": "pale sky blue, with an off-white cabin roof",
+  "look": "a friendly rounded 1960s four-door family sedan: pale sky-blue body with soft painted highlights, an off-white roof and window pillars, four doors with door seams and chrome handles, a thin chrome trim strip along each side, chrome bumpers, a chrome grille, round headlamps with chrome rings, amber indicators, round red tail lamps, a long boot lid, blank cream number plates, black tyres with painted steel wheels and chrome hub caps"
+ },
+ "wagon": {
+  "what": "a 1970s station wagon with wood-grain side panels",
+  "colour": "sage green, with cream trim and a long roof",
+  "look": "a long friendly 1970s station wagon: sage-green body and long roof, warm honey-brown wood-grain panels with visible grain along both sides framed by thin cream trim strips, chrome roof rails and two rack bars, four doors with seams and chrome handles, a big tailgate window, a chrome grille and bumpers, round headlamps with chrome rings, tall red tail lamps, blank cream number plates, black tyres with painted steel wheels and chrome hub caps"
+ },
+ "mailvan": {
+  "what": "a 1970s mail delivery van",
+  "colour": "post-office red, with a cream band round the body",
+  "look": "a chunky friendly 1970s country mail van: a post-office red short hood and tall red box body with rounded corners, a cream band all round the body, a cream sign board above the windscreen left plain (no letters), a sliding side door with a dark seam and a chrome handle on the kerb side, twin back doors with small windows, round headlamps with chrome rings, amber marker lamps, red tail lamps, a chrome front bumper and a steel rear step, rubber mud flaps, blank cream number plates, black tyres with painted steel wheels and chrome hub caps"
+ },
+ "rowboat": {
+  "what": "a small wooden rowboat with two oars",
+  "colour": "white painted hull with a red band at the gunwale, varnished wood inside",
+  "look": "a sturdy little lake rowboat: a white painted clinker-built hull with overlapping planks (strakes) clearly painted as horizontal lines, a red stripe along the top of the hull, honey-varnished wooden inside with ribs, floorboards and three wooden thwart seats, a varnished transom and stem post, a dark wooden keel, small steel oarlocks, two varnished wooden oars with leather collars and pale blades, a little water staining low on the hull"
+ },
+ "canoe": {
+  "what": "an open wooden-and-canvas canoe with two paddles",
+  "colour": "red painted canvas hull, varnished wood trim and inside",
+  "look": "a classic open lake canoe: a red painted canvas-covered hull with a soft sheen, cream trim at the raised stems, warm varnished cedar ribs and planking inside, varnished gunwales, two woven cane seats, a carved wooden centre yoke, small varnished end decks, two wooden paddles lying in the bottom, a little wear on the stems"
+ },
+ "raft": {
+  "what": "a log raft with a steering oar",
+  "colour": "peeled grey-brown logs and hemp rope",
+  "look": "a rustic lake raft: seven peeled pine logs of slightly different sizes, pale golden wood with grey weathered patches, bark scraps and knots, cut log ends with growth rings, two cross logs lashed with thick hemp rope wrapped round, a wooden crutch post holding a long steering sweep oar with a flat blade at the back, a small wooden crate with nailed slats, a coil of hemp rope, a long punting pole"
+ },
+ "sled": {
+  "what": "a wooden cargo sled for snow",
+  "colour": "red painted rails and handlebar, varnished wood deck and runners",
+  "look": "a sturdy old-fashioned wooden cargo sled for snow: two varnished ash runners curling up at the front with a thin steel shoe underneath, varnished wooden stanchions and deck slats, red painted side rails and a bent red handlebar at the back with worn grips, a lashed canvas bundle with two dark leather straps on the deck, a steel towing bar at the front, a little frost and snow on the runners"
+ },
+ "airship": {
+  "what": "an early gas airship",
+  "colour": "cream painted canvas envelope with brown trim fins, varnished wooden gondola",
+  "look": "an early gas airship of an old age of sail and lanterns: a long cigar-shaped envelope of cream painted canvas sewn in panels, with tarred rope bands round it and a rope ridge line along the top, four stiff canvas tail fins on wooden spars with brown painted edges, a long narrow varnished wooden gondola like a rowing boat hanging under it on many ropes and two wooden struts, a stern rudder, two wooden three-bladed propellers on wooden outriggers at the back, a crate and a coil of rope aboard"
+ },
+ "repairwagon": {
+  "what": "a builders' repair wagon",
+  "colour": "green painted side boards, cream trimmed bench and tool chests, weathered wood, iron fittings",
+  "look": "a sturdy old builders' repair wagon: a heavy plank bed with low green painted side boards and stakes, four big wooden cart wheels with iron tyres and iron hub caps, a small wooden crane at the back with a jib, an iron pulley block, a rope and a hook, a wooden winch drum with an iron crank, two cream painted tool chests with iron corners, spare timber beams, a wooden ladder and a coil of rope in the bed, a tin bucket, a driver's bench at the front with a footboard, a wooden draw pole"
+ },
+ "tank_light": {
+  "what": "an early light tank",
+  "colour": "olive drab hull and turret, khaki track guards and stowage box, dark tracks",
+  "look": "a chunky toy-like war machine of an invented age (our own design: no real-world army, no insignia, no flags, no stars, no roundels, no numbers, no letters, no stencils), an early riveted light tank: a boxy olive drab hull and a casemate with chunky rivet rows and plate seams, a small round turret with a cupola and a short gun, khaki track guards, dark grey steel tracks with painted track links, steel road wheels, two round headlamps, a dark vision slit, a rusty exhaust pipe at the back, a khaki stowage box; honest dust and chips low down",
+  "marks": "the same tank with steel add-on plates bolted to the casemate sides and the glacis, and khaki skirt plates hanging over the tracks"
+ },
+ "tank_medium": {
+  "what": "a main battle tank",
+  "colour": "olive drab hull and turret, khaki skirts and stowage bustle, dark tracks",
+  "look": "a chunky toy-like war machine of an invented age (our own design: no real-world army, no insignia, no flags, no stars, no roundels, no numbers, no letters, no stencils), a big main battle tank: a low olive drab hull with a long sloped glacis and crisp armour plate seams, khaki side skirts over dark steel tracks, a big angular olive drab turret with a commander cupola, a dark gun sight with a glass window, a khaki stowage bustle at the back, dark smoke dischargers, a long steel gun with an olive drab fume bulge and a muzzle sleeve, round headlamps, dark engine grilles and exhausts on the back deck",
+  "marks": "the same tank with rows of khaki add-on armour blocks on the glacis and along both skirts, and a small dark machine gun on the turret roof"
+ },
+ "tank_flak": {
+  "what": "an anti-air tank",
+  "colour": "olive drab hull and turret, khaki cradle and radar dish",
+  "look": "a chunky toy-like war machine of an invented age (our own design: no real-world army, no insignia, no flags, no stars, no roundels, no numbers, no letters, no stencils), an anti-air tank: the low olive drab tracked hull with khaki skirts, a squat olive drab turret with two armoured cheeks holding four steel autocannons pointing high into the sky with dark flash hiders, a khaki gun cradle, a steel radar mast at the back with a khaki radar dish and a glowing feed horn, two spotlights, dark tracks and grilles"
+ },
+ "fieldgun": {
+  "what": "a toy wheeled cannon (a painted tabletop miniature)",
+  "colour": "olive drab shield, carriage and trails, steel tube, dark tyres",
+  "look": "a chunky painted tin-toy wheeled cannon for a tabletop board game, parked on display (our own design: no insignia, no flags, no letters, no numbers): a sloped olive drab front shield plate with a notch and rows of round bolts, small olive drab side wings, an olive drab cradle with two steel cylinders, a long plain steel tube, a steel breech block, two olive drab trail beams spread apart ending in steel spade plates, two fat dark rubber tyres on olive drab disc wheels with steel hubs and bolts, a steel ring on one trail end",
+  "marks": "the same toy with a thick olive drab sleeve round the tube and a big steel end block with dark slots"
+ },
+ "howitzer": {
+  "what": "a self-propelled howitzer",
+  "colour": "olive drab hull and big turret, khaki skirts and turret side boxes, steel barrel",
+  "look": "a chunky toy-like war machine of an invented age (our own design: no real-world army, no insignia, no flags, no stars, no roundels, no numbers, no letters, no stencils), a self-propelled howitzer: a long olive drab tracked hull with khaki side skirts and a driver hood with a small window, a steel travel lock frame on the front, a huge boxy olive drab turret at the back with a cupola, khaki side boxes and a khaki ammunition door, a very long steel barrel raised high with an olive drab fume bulge and a dark muzzle brake, steel spades at the back, dark tracks",
+  "marks": "the same howitzer with a longer barrel: a steel extension with a bigger dark muzzle brake and an olive drab collar"
+ },
+ "ray_tank": {
+  "what": "a future hover tank",
+  "colour": "pale future white wedge hull and turret, teal pad pods, fins and lens collar, glowing cyan pads, lights and lens",
+  "look": "a sleek far-future hover tank of an invented age (our own design: no insignia, no letters, no numbers): a smooth pale white wedge hull with crisp panel lines, four teal armoured pod housings with glowing cyan hover pads underneath, glowing cyan light strips along the flanks and the nose, teal tail fins, a dark grille vent, a low white emitter turret with a dark emitter barrel ringed by three glowing cyan coils, a teal collar and a glowing faceted crystal ray lens, a dark sensor block",
+  "marks": "the same tank with two teal side emitters with dark barrels and glowing cyan lenses on the turret sides"
+ },
+ "walker": {
+  "what": "a two-legged war walker",
+  "colour": "gunmetal legs, cockpit and arm cannons, khaki pelvis, plates and sensor head",
+  "look": "a chunky toy-like war machine of an invented age (our own design: no real-world army, no insignia, no flags, no stars, no roundels, no numbers, no letters, no stencils), a two-legged war walker about three people tall: a khaki armoured pelvis on a dark turret ring, a gunmetal armoured wedge cockpit with a dark glass vision slit, two big gunmetal arm cannons with steel barrels, dark muzzles and glowing cyan light strips, a khaki sensor head with a glowing eye, an antenna, a dark back vent; reverse-jointed legs: gunmetal thighs with khaki plates, gunmetal shins with steel pistons and khaki knee caps, dark joints, big gunmetal clawed feet with steel toe claws and heel spurs; panel lines, bolts and a little wear",
+  "marks": "the same walker with two khaki rocket pods with dark tubes on its shoulders and steel armour plates round the pelvis"
+ },
+ "destroyer": {
+  "what": "a giant four-legged destroyer machine",
+  "colour": "pale future white body, legs and cannons, graphite shin guards and sensor head, dark joints, glowing cyan emitters",
+  "look": "a giant far-future four-legged assault machine of an invented age (our own design: no insignia, no letters, no numbers): a heavy pale white armoured body with crisp panel lines and graphite flank plates with glowing cyan light strips, round dark hip housings, four crab legs with white thighs, white shins with graphite shin guards and steel round foot pads, a turning white torso with a graphite sensor head and a glowing visor, two huge white beam cannons with dark emitter barrels, glowing cyan coil rings and glowing crystal tips, a dark reactor with a glowing core at the back, an antenna"
+ },
+ "sparker": {
+  "what": "a small walking bomb machine",
+  "colour": "crimson round casing, mustard crown ring and legs, glowing orange core band and window",
+  "look": "a chunky toy-like war machine of an invented age (our own design: no real-world army, no insignia, no flags, no stars, no roundels, no numbers, no letters, no stencils), a small walking bomb machine as tall as a child: a round riveted crimson bomb casing with plate seams, a glowing orange-yellow core band round its middle and a glowing crown window on top in a mustard ring, a dark fuse cap with a bright spark, a dark leg ring underneath and four short spider legs (mustard upper legs, steel lower legs, dark joints)",
+  "marks": "the same bomb with mustard casing bands and four steel casing plates bolted on"
+ },
+ "helicopter": {
+  "what": "an attack helicopter",
+  "colour": "olive drab fuselage and stub wings, khaki engine pods, tail fin and tailplane, dark rotors",
+  "look": "a chunky toy-like war machine of an invented age (our own design: no real-world army, no insignia, no flags, no stars, no roundels, no numbers, no letters, no stencils), an attack helicopter: a slim olive drab armoured fuselage with panel lines, a stepped tandem cockpit of two dark blue-grey glass canopies with a dark frame, khaki engine pods with dark exhausts by the rotor mast, olive drab stub wings with steel pylons, a dark chin turret with a steel gun, steel skids, a long tail boom with a khaki fin and tailplane, a dark four-blade main rotor and a dark tail rotor",
+  "marks": "the same helicopter with khaki rocket pods under the stub wings and steel missiles on rails at the wing tips"
+ },
+ "heli_heavy": {
+  "what": "a heavy twin-rotor bomber helicopter",
+  "colour": "olive drab fuselage and engine pods, khaki rotor pylons, dark rotors and bomb bay doors",
+  "look": "a chunky toy-like war machine of an invented age (our own design: no real-world army, no insignia, no flags, no stars, no roundels, no numbers, no letters, no stencils), a heavy twin-rotor helicopter: a long boxy olive drab fuselage with panel lines and rivets, a big dark blue-grey windscreen and side windows at the nose, a khaki front rotor pylon and a tall khaki rear pylon, two olive drab engine pods with dark grille intakes, dark bomb bay doors on the belly, four dark rubber wheels on steel legs, two dark three-blade rotors"
+ },
+ "jet": {
+  "what": "a jet fighter",
+  "colour": "navy grey fuselage, wings and tailplanes, graphite intakes and fins, dark nozzles",
+  "look": "a chunky toy-like war machine of an invented age (our own design: no real-world army, no insignia, no flags, no stars, no roundels, no numbers, no letters, no stencils), a jet fighter: a long navy grey fuselage with crisp panel lines, a dark blue-grey bubble canopy, graphite side intakes with dark mouths, broad swept navy grey delta wings with panel lines and glowing wingtip lights, two canted graphite tail fins, navy grey tailplanes, two dark engine nozzles with glowing amber afterburner cores",
+  "marks": "the same jet with four graphite missiles on steel pylons under the wings and a graphite recon camera pod with a glass lens under the belly"
+ },
+ "bomber": {
+  "what": "a big long-range bomber",
+  "colour": "navy grey fuselage, wings and tailplanes, graphite engine pods and tail fin",
+  "look": "a chunky toy-like war machine of an invented age (our own design: no real-world army, no insignia, no flags, no stars, no roundels, no numbers, no letters, no stencils), a big long-range jet bomber: a long round navy grey fuselage with panel lines, a dark blue-grey cockpit glass at the nose, wide high swept navy grey wings with panel lines and wingtip lights, four graphite engine pods on steel pylons under the wings with dark grille intakes and dark exhausts, a tall swept graphite tail fin, navy grey tailplanes, long dark bomb bay doors on the belly",
+  "marks": "the same bomber with two big graphite bomb pods under the wing roots and big steel engine cowls"
+ },
+ "starflyer": {
+  "what": "a future starflyer gunship",
+  "colour": "pale future white arrowhead body and engine block, teal spine and winglets, glowing cyan canopy, vents and edges",
+  "look": "a sleek far-future gunship of an invented age (our own design: no insignia, no letters, no numbers): a pale white arrowhead body with swept wing blades and crisp panel lines, a teal raised spine with a glowing cyan canopy, glowing cyan light edges on the wings, a white engine block at the back with two glowing cyan vents, teal upturned winglets, two dark emitters slung underneath on steel pylons with glowing crystal tips"
+ },
+ "satellite": {
+  "what": "an orbital eye satellite",
+  "colour": "pale future white body, white-gold foil band and dish, dark blue solar panels, glowing lens",
+  "look": "a far-future orbital eye satellite of an invented age (our own design: no insignia, no letters, no numbers): an eight-sided pale white body with panel seams, a crinkled white-gold foil band, two wide dark blue solar panel wings with a fine grid of cells on steel spars and arms, a dark lens barrel leaning forward and down with a big glowing cyan iris, a white-gold dish antenna on top, small steel thrusters underneath"
+ },
+ "missile": {
+  "what": "a great rocket",
+  "colour": "pale future white rocket body, crimson band and tail fins, glowing rings, dark nozzle",
+  "look": "a great far-future rocket of an invented age, a wonder weapon (our own design: no insignia, no letters, no numbers): a long smooth pale white rocket body with panel seams, a pointed nose cone, two glowing cyan rings below the nose, a crimson band round its middle, four swept crimson tail fins, a dark nozzle"
+ }
 }

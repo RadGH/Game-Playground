@@ -14,19 +14,21 @@
     {"n":10,"name":"Crown Age","gold":2000,"wood":4500,"opens":["catapult3"]},
     {"n":11,"name":"Lantern Age","gold":2750,"wood":5750,"opens":["assassin2","priest2","musketeer2"]},
     {"n":12,"name":"Clockwork Age","gold":3700,"wood":7100,"opens":["steelhall","guardtower3","sharpshooter","repairwagon"]},
-    {"n":13,"name":"Steam Age","gold":4800,"wood":8750,"opens":["house:5","powerplant","smallplant","coalplant","stoneshooter"]},
-    {"n":14,"name":"Foundry Age","gold":6300,"wood":10500,"opens":[]},
-    {"n":15,"name":"Rail Age","gold":8120,"wood":12500,"opens":[]},
-    {"n":16,"name":"Spark Age","gold":10500,"wood":15000,"opens":[]},
-    {"n":17,"name":"Lightning Age","gold":13500,"wood":17500,"opens":[]},
-    {"n":18,"name":"Skyship Age","gold":17000,"wood":21000,"opens":["house:6"]},
-    {"n":19,"name":"Star Age","gold":22000,"wood":25000,"opens":[]},
-    {"n":20,"name":"Bright Age","gold":30000,"wood":30000,"opens":[]}
-  ],
+    {"n":13,"name":"Steam Age","gold":4800,"wood":8750,"opens":["house:5","powerplant","smallplant","coalplant","stoneshooter","commando","knight","swifttank","rotorscout","fieldgun","sparker","factory","advlab","sparkworks","gatling","implosion","stormcoil","skyguard"]},
+    {"n":14,"name":"Foundry Age","gold":6300,"wood":10500,"opens":["assassin3","medic","smalltank","skyscout","heli","airfield"]},
+    {"n":15,"name":"Rail Age","gold":8120,"wood":12500,"opens":["commando2","fieldgun2","tank","bomberheli","cannontower","wall4","gate4"]},
+    {"n":16,"name":"Spark Age","gold":10500,"wood":15000,"opens":["nuclearplant","holycannon","assaulttank","flaktank","heli2"]},
+    {"n":17,"name":"Lightning Age","gold":13500,"wood":17500,"opens":["trooper","sniper","assassin4","medic2","ghost","raytank","rocketflyer","bomberheli2","walker1","fighter1","bombwalker","bombworks","robotics","stormcoil2"]},
+    {"n":18,"name":"Skyship Age","gold":17000,"wood":21000,"opens":["house:6","solarplant","trooper2","walker2","fighter2","lighttower","machinegun","rocketry","concussion","aatower"]},
+    {"n":19,"name":"Star Age","gold":22000,"wood":25000,"opens":["fusionplant","bomber","satellite","walker3","fighter3","artillery","wall5","gate5"]},
+    {"n":20,"name":"Bright Age","gold":30000,"wood":30000,"opens":["lasersoldier","shadowblade","mortar","longgun","shadeflyer","greatbomber","starflyer","lasertank","destroyer","startower","riftengine","whirlwind","lasertower","concussion2","stormcoil3","flaktower"]}
+ ],
  "r2": 4,
  "r2Note": "R2 plays ages 1-4 (owner's round plan); the age-up past the Copper Age opens with R5.",
  "r3": 6,
  "r3Note": "R3 plays ages 1-6 (the army round: soldiers to the Iron Age); ages 7-12 open with R5.",
  "r5": 12,
- "r5Note": "R5 plays ages 1-12 (to the Clockwork Age: musketeers, sharpshooters, the airship, the repair wagon); the Steam Age line lists the power plants and the first powered tower R5 built ahead for the power rules (the tuning panel's Last age reachable 13 opens them); the rest of ages 13-20 is R9."
+ "r5Note": "R5 plays ages 1-12 (to the Clockwork Age: musketeers, sharpshooters, the airship, the repair wagon); the Steam Age line lists the power plants and the first powered tower R5 built ahead for the power rules (the tuning panel's Last age reachable 13 opens them); the rest of ages 13-20 is R9.",
+ "r9": 20,
+ "r9Note": "R9 opens the full ladder: ages 13-20 with the reference's units and buildings (the Steam Age to the Bright Age), power, the tech tiers' elite units, the two wonders."
 }

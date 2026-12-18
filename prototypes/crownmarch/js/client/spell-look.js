@@ -137,6 +137,46 @@ export async function createSpellLook({ THREE, scene, camera, renderer, heightAt
   const coinMat = new THREE.MeshStandardMaterial({ color: '#f2c640', metalness: 0.85, roughness: 0.3, emissive: '#6a4a08', emissiveIntensity: 0.6 });
   const coins = new THREE.InstancedMesh(coinGeo, coinMat, 64); coins.count = 0; coins.frustumCulled = false; scene.add(coins);
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1);
+  // ---------------------------------------------------------------- R9: the great blasts and the rift (our own pieces)
+  const greats = [];                  // { kind, x, z, r, r2, t, secs, parts: [mesh…] }
+  const domeGeo = new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), ringGeo = new THREE.RingGeometry(0.92, 1, 64).rotateX(-Math.PI / 2), discGeo = new THREE.CircleGeometry(1, 48).rotateX(-Math.PI / 2);
+  const colGeo = new THREE.CylinderGeometry(0.35, 1, 1, 24, 1, true).translate(0, 0.5, 0);
+  const mat = (color, opacity, add = true) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, ...(add ? { blending: THREE.AdditiveBlending } : {}) });
+  function great(kind, x, z, r, r2, secs) {
+    const y = gy(x, z), parts = [];
+    const add = (geo, m, sx, sy, sz, yy = 0.15) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y + yy, z); o.scale.set(sx, sy, sz); o.renderOrder = 5; o.frustumCulled = false; scene.add(o); parts.push(o); return o; };
+    // (flat pieces lie on the ground: each vertex lifted to the ground under it — a flat disc sank into slopes)
+    const drape = (geo, s, lift) => { const g = geo.clone(), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const vx = p.getX(i) * s, vz = p.getZ(i) * s; p.setXYZ(i, vx, gy(x + vx, z + vz) - y + lift, vz); } p.needsUpdate = true; g.computeBoundingSphere(); return g; };
+    const flat = (geo, m, s, lift) => add(drape(geo, s, lift), m, 1, 1, 1, 0);
+    if (kind === 'rift') {
+      flat(discGeo, mat('#10061c', 0.82, false), r, 0.14);
+      flat(ringGeo, mat('#9a4dff', 0.9), r, 0.2);
+      flat(ringGeo, mat('#5b1fb0', 0.7), r * 0.6, 0.24);
+      add(colGeo, mat('#7a2cff', 0.35), r * 0.45, 26, r * 0.45, 0);
+    } else {
+      add(domeGeo, mat('#ff8a1e', 1), 1, 1, 1, 0);
+      add(domeGeo, mat('#fff2c0', 1), 1, 1, 1, 0);          // the white-hot core
+      add(ringGeo, mat('#ffe0a0', 0.9), 1, 1, 1, 0.3);
+      flat(discGeo, mat('#1d140e', 0.0, false), r, 0.13);     // the scorch (fades in as the fire goes)
+    }
+    greats.push({ kind, x, z, r, r2: r2 || r, t: 0, secs, parts });
+  }
+  function stepGreats(dt) {
+    for (let i = greats.length - 1; i >= 0; i--) {
+      const G = greats[i]; G.t += dt; const u = G.t / G.secs;
+      if (u >= 1) { for (const o of G.parts) { o.removeFromParent(); o.material.dispose(); } greats.splice(i, 1); continue; }
+      if (G.kind === 'rift') {
+        const [disc, ring, inner, col] = G.parts, k = Math.min(1, G.t / 0.6) * (u > 0.9 ? (1 - u) * 10 : 1);
+        disc.material.opacity = 0.82 * k; ring.material.opacity = 0.9 * k * (0.75 + 0.25 * Math.sin(G.t * 6)); inner.material.opacity = 0.7 * k; col.material.opacity = 0.35 * k;
+      } else {
+        const [dome, core, ring, scorch] = G.parts, fire = Math.min(1, G.t / 1.6);
+        const rd = G.r * (0.25 + 0.75 * Math.min(1, G.t / 0.5)); dome.scale.set(rd, rd * 0.75, rd); dome.material.opacity = 1 - fire * fire;
+        const rc = G.r * 0.35 * Math.min(1, G.t / 0.25); core.scale.set(rc, rc * 1.4, rc); core.material.opacity = Math.max(0, 1 - G.t / 0.7);
+        const rr = G.r2 * Math.min(1, G.t / 1.1); ring.scale.set(rr, 1, rr); ring.material.opacity = 0.9 * (1 - Math.min(1, G.t / 1.3));
+        scorch.material.opacity = 0.55 * Math.min(1, G.t / 0.8) * (u > 0.7 ? (1 - u) / 0.3 : 1);
+      }
+    }
+  }
   let spin = 0;
 
   return {
@@ -162,6 +202,24 @@ export async function createSpellLook({ THREE, scene, camera, renderer, heightAt
           case 'trap': disc(L.events.trap, ev.at[0], ev.at[1], Math.min(ev.r, 30), 12); break;
           case 'spirit': { const r = at(ev.id); if (r) kit.impact(V(r.x, 1.2, r.z), vis(L.events.spirit), { radius: 1.4, dir: ALONG }); break; }
           case 'buff': { const r = at(ev.id); if (r) kit.aura(anchor(ev.id, 4), vis(L.events.buff), { seconds: 4 }); if (ev.r) ring(L.events.buff, ev.at[0], ev.at[1], ev.r); break; }
+          // R9: the Falling Star's warning (two rings at its burst point, filling as it comes), the great blasts, the rift
+          case 'wonder': {
+            const WD = L.wonders || {};
+            if (ev.kind === 'star') { const [bx, bz] = ev.burst || ev.at; for (const r of ev.r) warnRing(bx, bz, r, ev.eta); }
+            else if (ev.kind === 'rift') { const R = WD.rift || {}; great('rift', ev.at[0], ev.at[1], ev.r[0], null, ev.secs || 10); kit.impact(V(ev.at[0], 1.5, ev.at[1]), vis(R.core || 'summon_circle'), { radius: 8, dir: ALONG }); }
+            break;
+          }
+          case 'blast': {
+            const WD = L.wonders || {}, B = WD[ev.kind === 'rift' ? 'rift' : ev.kind] || WD.bomb || {}, [x, z] = ev.at, rs = ev.r || [5];
+            if (ev.kind === 'rift') { kit.impact(V(x, 1.0, z), vis(B.beat || 'nova_generic'), { radius: Math.min(rs[0], 12), dir: ALONG }); break; }
+            landRing(x, z); landRing(x, z);
+            if (ev.kind !== 'bomb' || rs[0] >= 30) great('blast', x, z, rs[0], rs[1] || rs[0], ev.kind === 'star' ? 7 : 5);
+            kit.area(V(x, 0.05, z), vis(B.land || 'ground_slam'), { radius: rs[0], seconds: 1.6, warn: 0, dir: ALONG });
+            if (rs[1] && B.outer) ring(B.outer, x, z, Math.min(rs[1], 70));
+            kit.impact(V(x, 1.2, z), vis(B.blast || 'fireball'), { radius: Math.min(12, rs[0] * 0.4), dir: ALONG });
+            if (B.fire) linger(B.fire, x, z, Math.min(10, rs[0] * 0.3), 4);
+            break;
+          }
           case 'templeSpell': {
             const look = L.temple[ev.spell]; if (!look) break;
             if (ev.tat) kit.area(V(ev.tat[0], 0.05, ev.tat[1]), vis(look), { radius: ev.r || 20, seconds: Math.max(1.5, ev.secs || 5), warn: 0.4, dir: ALONG });
@@ -174,6 +232,7 @@ export async function createSpellLook({ THREE, scene, camera, renderer, heightAt
     },
     update(dt) {
       kit.update(dt);
+      stepGreats(dt);
       // R8: the warning rings fill as their blow comes (a ring never lands: it fades after its time and a moment)
       for (let i = warns.length - 1; i >= 0; i--) { const w = warns[i]; w.t += dt; if (w.t > w.warn + 1.2) { safe(() => w.ind.stop()); warns.splice(i, 1); continue; } safe(() => w.ind.set({ fill: Math.min(1, w.t / w.warn) })); }
       const t = performance.now() / 1000;

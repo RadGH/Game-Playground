@@ -727,6 +727,7 @@ export async function createTabard({ body = 'male', items = [], clip = 'idle', c
             : new THREE.MeshLambertMaterial({ map: src.map, alphaTest: 0.5, side: THREE.DoubleSide });
           if (m.material.map) { m.material.map.colorSpace = THREE.SRGBColorSpace; markPainted(m.material.map); }
           if (!fi && pr?.glow) glowMaterial(m.material, pr.glow);   // O7: the endgame sets' stones shine
+          if (pr?.livery) m.userData.livery = true;   // R9 (2026-12-18): this piece carries the wearer's side colour in games (Fellhost's baked tiers)
           if (it.shrinkAbove) m.geometry = shrinkAbove(m.geometry, -shift + it.shrinkAbove.from, it.shrinkAbove.k);
         } });
         brandProp(slot, pid || itemPropKeys(D, id)[0], inner);   // before cloth / flaps reseat the meshes (brand.js)

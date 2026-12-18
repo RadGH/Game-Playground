@@ -61,5 +61,6 @@
   "blessing": "heal_generic", "renewal": "heal_generic",
   "firerain": "meteor_shower", "firestorm": "meteor_storm",
   "guardians": "summon_circle", "fiend": { "visual": "summon_circle", "school": "fire" }
- }
+ },
+  "wonders": {"_doc":"R9: the late ages' great blasts. star = the Falling Star (its warning: two danger rings at the burst point — 33 m and 67 m, the table — filling until it lands; the landing: a storm of fire over the inner ring, a ground slam over the outer, a blast at the middle), rift = the Rift Engine (a dark pulsing ground area of the rift's true radius for its 10 s, a burst on each beat), plant = a power plant going up, bomb = a walking bomb, coil = a Storm Coil's strike.","star":{"warn":true,"land":"meteor_storm","outer":"ground_fissures","blast":"fireball","fire":"aura_burning"},"rift":{"area":{"visual":"arcane_pulse","school":"shadow"},"beat":{"visual":"nova_generic","school":"shadow"},"core":{"visual":"summon_circle","school":"shadow"}},"plant":{"land":"meteor_shower","outer":"ground_slam","blast":"fireball"},"bomb":{"land":"ground_slam","blast":"fireball"},"coil":"chain_lightning"}
 }

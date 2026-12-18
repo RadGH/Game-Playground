@@ -21,5 +21,14 @@
   "graphite": { "name": "Graphite", "hex": "#737b84" },
   "teal": { "name": "Frontier teal", "hex": "#3d8088" },
   "slate_blue": { "name": "Slate blue", "hex": "#4e6a88" },
-  "copper": { "name": "Copper", "hex": "#b36a3d" }
+  "copper": { "name": "Copper", "hex": "#b36a3d" },
+  "olive_drab": { "name": "Olive drab", "hex": "#7e8c50" },
+  "khaki": { "name": "Khaki", "hex": "#c9b882" },
+  "desert": { "name": "Desert tan", "hex": "#d8bc8a" },
+  "gunmetal": { "name": "Gunmetal", "hex": "#7d868f" },
+  "navy_grey": { "name": "Navy grey", "hex": "#8d9dac" },
+  "stealth": { "name": "Stealth black", "hex": "#4b5056" },
+  "holy": { "name": "Holy white-gold", "hex": "#f2e4b4" },
+  "future": { "name": "Future white", "hex": "#eef2f5" },
+  "crimson": { "name": "Crimson", "hex": "#b8403c" }
 }

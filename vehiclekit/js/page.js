@@ -233,7 +233,8 @@ function panel() {
   facts();
 }
 // H7: the module marks (optional parts a game shows when a module is fitted)
-const MARK_LABEL = { rack: 'Cargo rack', plating: 'Plating', mast: 'Scanner mast', drone: 'Repair drone', engine: 'Tuned engine' };
+const MARK_LABEL = { rack: 'Cargo rack', plating: 'Plating', mast: 'Scanner mast', drone: 'Repair drone', engine: 'Tuned engine',
+  skirts: 'Skirts', blocks: 'Armour blocks', roofgun: 'Roof gun', heavy: 'Heavy', long: 'Long barrel', shoulder: 'Shoulder rockets', plates: 'Armour plates', rockets: 'Rocket pods', missiles: 'Missiles', pod: 'Recon pod', big: 'Big' };   // R9
 function markCard() {
   const names = state.mode === 'one' ? markNames(state.v) : [], el = $('marks'), card = $('marks-card');
   card.hidden = !names.length; el.textContent = '';
@@ -294,6 +295,7 @@ function url() {
 }
 for (const b of document.querySelectorAll('#modes button')) b.addEventListener('click', () => { state.mode = b.dataset.mode; rebuild(); url(); });
 chipRow($('chips-vehicle'), 'vehicle'); chipRow($('chips-trailer'), 'trailer'); chipRow($('chips-implement'), 'implement'); chipRow($('chips-craft'), ['boat', 'sled']);
+chipRow($('chips-machine'), 'machine'); chipRow($('chips-air'), 'air');   // R9
 
 // ------------------------------------------------------------------ the loop
 function resize() {
@@ -306,7 +308,7 @@ let last = performance.now(), t = 0;
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
   if (state.turn && !state.top && !state.game && state.mode === 'one') shown.rotation.y += dt * 0.3;
-  if (state.spin) for (const { model } of models) animateModel(model, { roll: dt * 1.6, steer: Math.sin(t * 0.8) * 0.35, spin: dt * 6, row: t * 2.2 });
+  if (state.spin) for (const { model } of models) animateModel(model, { roll: dt * 1.6, steer: Math.sin(t * 0.8) * 0.35, spin: dt * 6, row: t * 2.2, aim: Math.sin(t * 0.5) * 0.9, walk: t * 3 });   // R9: turrets sweep, legs walk
   controls.update();
   if (state.pixel) { ctx.cost.calls = 0; ctx.cost.triangles = 0; pixelStyle.frame(ctx); }
   else { renderer.setRenderTarget(null); renderer.autoClear = true; renderer.setClearColor(SKY, 1); renderer.clear(); renderer.render(scene, cam); }
@@ -320,6 +322,9 @@ window.__vk = {
   ready: true, state,
   set(o) { Object.assign(state, o); rebuild(); url(); },
   yaw(r) { state.turn = false; shown.rotation.y = r; },   // H7: turntable sheets (tests/h7-shots.mjs)
+  // R9 (tests/r9-shots.mjs): a frozen pose ({ aim, walk, spin }) and a camera at an azimuth / elevation (rad) round the framed target, k × the framed distance
+  pose(o) { state.spin = false; for (const { model } of models) animateModel(model, o); },
+  view(az, el, k = 1) { state.turn = false; const d = cam.position.distanceTo(controls.target) * k; controls.target.y = Math.max(0.6, new THREE.Box3().setFromObject(shown).max.y * 0.45); cam.position.set(controls.target.x + d * Math.cos(el) * Math.sin(az), controls.target.y + d * Math.sin(el), controls.target.z + d * Math.cos(el) * Math.cos(az)); cam.far = Math.max(cam.far, d * 4); cam.updateProjectionMatrix(); controls.update(); },
   stats: () => models.map(m => ({ id: m.spec.id, ...modelStats(m.model) })),
   calls: () => renderer.info.render.calls,
 };

@@ -15,7 +15,7 @@
 //   room.detach(client)   room.message(client, msg)   room.step()   room.save() → blob   room.meta()   room.close(why)
 import { createSim, STEP } from '../js/sim/sim.js';
 import { cloneMarch } from '../js/sim/march.js';
-import { createEmpireBot, createHeroBot } from '../js/sim/bot.js';
+import { createEmpireBot, createHeroBot, createSiegeBot } from '../js/sim/bot.js';
 import { createViewer, encodeShots } from '../js/net/snap.js';
 import { diff } from '../js/net/diff.js';
 import { SNAP_EVERY, BLIPS_EVERY, EMP_EVERY, SAVE_EVERY_MS, ROLES, CARE, EVENT_ROUTE, VIEW, SEAT_TEAMS, HERO_CLASSES, HERO_WAYS, cleanName, cleanText } from '../js/net/protocol.js';
@@ -25,7 +25,7 @@ export const ROOM_FORMAT = 1;
 const r1 = v => Math.round(v * 10) / 10;
 
 /** Town sites for bot empires: a ring round the Crossing where a town hall fits, away from each other. */
-function townSites(S) {
+export function townSites(S) {
   const W = S.works, g = S.grid, c = S.march.places.crossing.at, out = [];
   const E = { gold: 1e9, wood: 1e9, age: 20 };
   for (const r of [170, 250, 330, 210, 290]) for (let k = 0; k < 12; k++) {
@@ -46,7 +46,7 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
     bots: Number.isInteger(opts.bots) ? Math.max(0, Math.min(15, opts.bots)) : 0, botRole: ROLES.includes(opts.botRole) ? opts.botRole : 'both',
   };
   const M = cloneMarch(M0);
-  const S = createSim({ march: M, kinds: data.kinds, tuning: { ...data.tuning, difficulty: O.difficulty }, seed: (code.charCodeAt(0) * 7919 + code.charCodeAt(3)) >>> 0, data: data.buildings, ages: data.ages, foes: data.foes, rules: data.rules, research: data.research, heroes: data.heroes, items: data.items, quests: data.quests || null });
+  const S = createSim({ march: M, kinds: data.kinds, tuning: { ...data.tuning, difficulty: O.difficulty }, seed: (code.charCodeAt(0) * 7919 + code.charCodeAt(3)) >>> 0, data: data.buildings, ages: data.ages, foes: data.foes, rules: data.rules, research: data.research, heroes: data.heroes, items: data.items, quests: data.quests || null, keep: data.keep || null });
   const owners = [];               // seat → { token, acct, name, bot, kicked, seen }
   const banned = new Set();        // tokens / accounts the host sent out
   const bots = new Map();          // seat → { eb, hb, care }
@@ -98,6 +98,10 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
   }
   // the host's bot players at the start (D3: bots optional)
   // (made after the first player sits down, so the host is seat 0 and the bots come after)
+  // R8: the bot players lay siege to the Black Keep together (not the caretaker): from an hour in, with 30 soldiers or more
+  // between them, falling back under a third of their strength and resting 15 minutes at home before trying again
+  const siege = createSiegeBot(S, [], { start: 3600, minArmy: 30, rest: 900, party: () => { const bs = [...bots].filter(([, b]) => !b.care); return { seats: bs.map(([s]) => s), empireBots: bs.map(([, b]) => b.eb).filter(Boolean), heroBots: bs.map(([, b]) => b.hb).filter(Boolean) }; } });
+  if (blob?.siege) siege.loadState(blob.siege);
   let botsMade = !!blob;
   function addStartBots() { if (botsMade) return; botsMade = true; for (let k = 0; k < O.bots; k++) { const s = addSeat({ name: `Bot ${k + 1}`, role: O.botRole, bot: O.botRole }); makeBot(s, false); } }
 
@@ -164,7 +168,7 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
   const send = (c, obj) => { const s = JSON.stringify(obj); c.sent += s.length; stats.bytesOut += s.length; c.send(s); };
   const bin = (c, u8) => { c.sent += u8.length; stats.bytesOut += u8.length; c.bin(u8); };
   function roomInfo(c) {
-    return { t: 'room', code, name: O.name, you: c?.seat ?? null, host, public: O.public, care: O.care, difficulty: O.difficulty, paused, ended, time: Math.round(S.time),
+    return { t: 'room', code, name: O.name, you: c?.seat ?? null, host, public: O.public, care: O.care, difficulty: S.foes ? S.foes.level : O.difficulty, voteOpen: !!S.foes?.voteOpen, paused, ended, time: Math.round(S.time),
       seats: S.seats.map((st, i) => { const o = owners[i] || {}; return { seat: i, name: nameOf(i), role: o.role || (st.empire && st.hero ? 'both' : st.empire ? 'empire' : 'hero'), bot: o.bot ? true : false, online: online(i), care: !!bots.get(i)?.care, kicked: !!o.kicked, open: !!(o.bot || (!o.token && !o.acct) || o.kicked), team: st.team }; }) };
   }
   function broadcastRoom() { for (const c of clients) send(c, roomInfo(c)); }
@@ -193,6 +197,7 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
       }
       case 'hero': { let res; try { res = S.heroCmd(me, m.msg); } catch { res = { ok: false, reason: 'That could not be done.' }; } dirty = true; return reply(c, m.ref, res); }
       case 'coop': { const res = S.coopCmd(me, m.msg); dirty = true; return reply(c, m.ref, res); }
+      case 'vote': { const res = S.vote(me, Number.isInteger(m.level) ? m.level : null); dirty = true; return reply(c, m.ref, res); }
       case 'unit': {
         const u = S.unit(m.id);
         return reply(c, m.ref, u && S.combat ? { id: u.id, kind: u.kind, seat: u.seat, state: u.state, mode: u.mode, dead: !!u.dead, captain: !!u.captain, bonus: S.combat.bonusOf(u), ...S.combat.statsOf(u) } : null);
@@ -208,7 +213,7 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
         if (!isHost(c)) return;
         if (m.key === 'public' && typeof m.value === 'boolean') O.public = m.value;
         else if (m.key === 'care' && CARE.includes(m.value)) { O.care = m.value; if (O.care === 'idle') for (const [s, b] of [...bots]) if (b.care) bots.delete(s); }
-        else if (m.key === 'difficulty' && Number.isInteger(m.value)) { O.difficulty = Math.max(0, Math.min(7, m.value)); S.setTuning({ difficulty: O.difficulty }); }
+        else if (m.key === 'difficulty' && Number.isInteger(m.value)) { O.difficulty = Math.max(0, Math.min(7, m.value)); if (S.foes) S.foes.setDifficulty(O.difficulty); else S.setTuning({ difficulty: O.difficulty }); }
         else return;
         dirty = true; broadcastRoom(); return;
       }
@@ -247,6 +252,7 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
     if (paused || humans() === 0) return;           // the world waits (owner D7)
     const a = performance.now();
     for (const b of bots.values()) { b.eb?.step(); b.hb?.step(); }
+    siege.step();
     const m = performance.now();
     S.step();
     const e = performance.now();
@@ -332,7 +338,7 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
   function save() {
     dirty = false; lastSave = now();
     const bs = [...bots].map(([s, b]) => [s, { care: b.care, home: b.home, eb: b.eb?.saveState() || null, hb: b.hb?.saveState() || null }]);
-    return { format: ROOM_FORMAT, code, build, opts: { ...O }, owners: owners.map(o => ({ ...o })), banned: [...banned], host, created, paused, bots: bs, sim: S.saveState({ build }) };
+    return { format: ROOM_FORMAT, code, build, opts: { ...O }, owners: owners.map(o => ({ ...o })), banned: [...banned], host, created, paused, bots: bs, siege: siege.saveState(), sim: S.saveState({ build }) };
   }
   /** Due an autosave? (every 30 s while it runs, when the last person left) */
   const wantsSave = () => dirty && (now() - lastSave >= SAVE_EVERY_MS || (humans() === 0 && now() - lastSave > 2000));

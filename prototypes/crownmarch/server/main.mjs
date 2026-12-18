@@ -33,7 +33,7 @@ const HERE = dirname(fileURLToPath(import.meta.url)), GAME = resolve(HERE, '..')
 /** The game's data, read as the page reads it (tests/setup.mjs does the same). */
 export function loadData() {
   const read = p => JSON.parse(readFileSync(join(GAME, p), 'utf8'));
-  const data = { spec: read('data/march.json'), kinds: read('data/units.json'), buildings: read('data/buildings.json'), ages: read('data/ages.json'), foes: read('data/foes.json'), rules: read('data/combat.json'), research: read('data/research.json'), heroes: read('data/heroes.json'), items: read('data/items.json'), quests: read('data/quests.json'),
+  const data = { spec: read('data/march.json'), kinds: read('data/units.json'), buildings: read('data/buildings.json'), ages: read('data/ages.json'), foes: read('data/foes.json'), rules: read('data/combat.json'), research: read('data/research.json'), heroes: read('data/heroes.json'), items: read('data/items.json'), quests: read('data/quests.json'), keep: read('data/keep.json'),
     tuning: JSON.parse(readFileSync(join(GAME, 'data/tuning.json'), 'utf8'), (k, v) => (v && typeof v === 'object' && 'value' in v ? v.value : v)) };
   for (const k of Object.keys(data.kinds)) if (k.startsWith('_')) delete data.kinds[k];
   delete data.foes._doc;

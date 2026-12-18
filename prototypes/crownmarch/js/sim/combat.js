@@ -58,7 +58,8 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
   let deadQ = [];
   const listeners = [];                             // (u, by, why) on every death (foes.js, hero.js, works.js)
 
-  const diff = () => R.difficulty.levels[Math.max(0, Math.min(R.difficulty.levels.length - 1, Math.round(tn('difficulty', 2))))];
+  // (R8: the vote sets tuning.difficulty; nobody voting = Peaceful with the reference's 100 % kill XP)
+  const diff = () => { const d = R.difficulty.levels[Math.max(0, Math.min(R.difficulty.levels.length - 1, Math.round(tn('difficulty', 2))))]; return ctx.foes?.noVote ? { ...d, xp: R.vote?.noVoteXp ?? 100 } : d; };
 
   // ---------------------------------------------------------------- numbers
   /** A new unit's numbers from its row (a foe row, a player unit row, a captain; heroes are armed by hero.js). */
@@ -88,6 +89,8 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
     if (!u.mode) u.mode = 'idle';
     // R5: an empire's research and strength (its base numbers kept on the unit)
     if (u.seat >= 0) ctx.works?.applyMods?.(u);
+    // R8: the foes' powers (passives now, casts in js/sim/powers.js)
+    if (K.powers) ctx.powers?.arm(u); else u.powers = null;
   }
   /** Can this unit's attacks reach a flyer? Foes that shoot can; of the players' units only the rows marked air. */
   const reachesAir = u => (u.seat < 0 ? u.range > 4 : !!u.hitsAir);
@@ -100,7 +103,7 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
     const int = Math.floor(L / 2) * (Math.floor(L / 4) + 1) * Math.floor(L / 2);
     const agi = row(u.kind).agiZero ? 0 : 2 * L * L;      // (R7: the rebel camps' Warchief: the reference reads the wrong level → 0)
     u.level = L; u.maxHp = C.baseLife + 10 * str; u.armour = C.baseArmour + 0.5 * agi;
-    u.dmg = (C.baseDmg + 3 * int) * C.destruction; u.cd = C.cd / (1 + 0.01 * agi); u.captain = true;
+    u.dmg = (C.baseDmg + 3 * int) * C.destruction; u.cd = C.cd / (1 + 0.01 * agi); u.captain = true; u.str = str;
   }
 
   // ---------------------------------------------------------------- the spatial index (rebuilt once a step)
@@ -241,7 +244,7 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
       u.yaw = turnTo(u.yaw, Math.atan2(tx - u.x, -(tz - u.z)), dt * 10);
       if (u.cool <= 0) {
         strike(u, t, bld);
-        u.cool = u.cd * (ctx.skills ? ctx.skills.blowSlow(u) : 1);
+        u.cool = u.cd * (ctx.skills ? ctx.skills.blowSlow(u) : 1) * (ctx.powers ? ctx.powers.pace(u) : 1);
         ctx.setAct(u, u.missile ? 6 : 3);
       }
       u.swing = true;
@@ -284,6 +287,11 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
       let k = 0;
       near(u.x, u.z, u.range + 1, o => { if (k >= u.hd.P.multi || o === t || !hostile(u.seat, o.seat) || untouchable(o) || !seen(o) || o.flying) return false; k++; const fly = Math.max(0.12, Math.hypot(o.x - u.x, o.z - u.z) / CB.missile); const b = blowOf(u); b.poison = null; missiles.push({ src: u.id, seat: u.seat, kind: u.missile, sx: u.x, sz: u.z, tx: o.x, tz: o.z, to: o.id, at: ctx.time() + fly, blow: b, splash: 0 }); events.push({ t: 'shot', k: u.missile, a: [r1(u.x), r1(u.z)], b: [r1(o.x), r1(o.z)], fly: r2(fly), to: o.id, from: u.id }); return false; });
     }
+    // R8: a barrage — the same blow also flies at more marks round the striker (the Iron Regent 3, Keep Guards and Court Mages 1)
+    if (!bld && u.barrage && ctx.powers) for (const o of ctx.powers.extra(u, t)) {
+      if (u.missile) { const fly = Math.max(0.12, Math.hypot(o.x - u.x, o.z - u.z) / CB.missile), b = blowOf(u); missiles.push({ src: u.id, seat: u.seat, kind: u.missile, sx: u.x, sz: u.z, tx: o.x, tz: o.z, to: o.id, at: ctx.time() + fly, blow: b, splash: 0 }); events.push({ t: 'shot', k: u.missile, a: [r1(u.x), r1(u.z)], b: [r1(o.x), r1(o.z)], fly: r2(fly), to: o.id, from: u.id }); }
+      else hit(u, o, false, blowOf(u), false);
+    }
     if (u.missile) {
       const fly = u.missile === 'boulder' ? Math.max(0.6, Math.hypot(t.x - u.x, t.z - u.z) / CB.stone) : Math.max(0.12, Math.hypot(t.x - u.x, t.z - u.z) / CB.missile);
       const m = { src: u.id, seat: u.seat, kind: u.missile, sx: u.x, sz: u.z, tx: t.x, tz: t.z, to: bld ? 'b' + t.id : t.id, at: ctx.time() + fly, blow: blowOf(u), splash: u.splash };
@@ -299,13 +307,20 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
     if (u.hd) { bonus += u.hd.might || 0; if (u.hd.crit && rand() < u.hd.crit.chance) crit = u.hd.crit.mult; }
     else if (u.crit && rand() < u.crit.chance) crit = u.crit.mult;
     const b = { dmg: u.dmg, atk: u.atk, bonus, crit, by: u.id, seat: u.seat, hero: !!u.hd, bash: u.bash || null };
-    return ctx.skills ? ctx.skills.blow(u, b) : b;
+    const b2 = ctx.skills ? ctx.skills.blow(u, b) : b;
+    return ctx.powers ? ctx.powers.blow(u, b2) : b2;
   }
   function hit(srcU, t, bld, blow, main = true) {
     // R5: Evade / Dodge — a share of blows miss (a building never dodges)
     if (!bld && !blow.spell && t.evade && rand() < t.evade) { events.push({ t: 'miss', id: t.id, at: [r1(t.x), r1(t.z)] }); return 0; }
-    const target = bld ? { armour: t.armour || 0, armourType: 'building' } : { armour: ctx.skills ? ctx.skills.armourOf(t) : (t.armour || 0), armourType: t.armourType, skin: blow.spell ? 0 : (t.hd?.skin || 0) };
+    // R8: a cursed striker's blow may miss
+    if (!blow.spell && blow.miss && rand() < blow.miss) { events.push({ t: 'miss', id: bld ? null : t.id, at: [r1(t.x), r1(t.z)], curse: true }); return 0; }
+    const target = bld ? { armour: t.armour || 0, armourType: 'building' } : { armour: Math.max(0, (ctx.skills ? ctx.skills.armourOf(t) : (t.armour || 0)) - (ctx.powers ? ctx.powers.armourCut(t) : 0)), armourType: t.armourType, skin: blow.spell ? 0 : (t.hd?.skin || 0) };
+    // (R8: the tuning value spellArmour 0 = the engine's rule the reference ran on — a spell's damage meets no armour; 1 = ours since R6)
+    if (blow.spell && tn('spellArmour', 1) === 0) target.armour = 0;
     const r = blowDamage(R, blow, target);
+    // R8: the spell rules (Spell Ward, an empire's quarter, Hard Skin)
+    if (ctx.powers) r.dmg = ctx.powers.adjust(t, blow, r.dmg, bld);
     if (bld) damageBuilding(t, r.dmg, blow);
     else {
       // R5: Heavy Impact / Backstab — the struck one is stunned (heroes half as long) and takes a little more
@@ -324,6 +339,8 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
     if (untouchable(u) || n <= 0) return;
     if (u.hd && ctx.skills) { n = ctx.skills.shield(u, n); if (n <= 0) return; }      // R6: Mana Shield pays first
     u.hp -= n; u.lastBy = blow?.by ?? null; u.lastSeat = blow?.seat ?? null; u.hitT = ctx.time();
+    if (u.asleep) ctx.powers?.wake(u);                                               // R8: Time Stop ends when struck
+    if (u.boss) ctx.keep?.bossHit(blow?.seat, n);
     // hit while standing about: turn on whoever did it (a guard, an idle soldier)
     if (blow && !u.dead && u.state !== 'fight' && u.mode !== 'move' && canFight(u)) { const s = byId.get(blow.by); if (s && !s.dead && hostile(u.seat, s.seat)) engage(u, s.id); }
     if (u.hp <= 0) die(u, blow ? byId.get(blow.by) || { seat: blow.seat, building: true } : null, 'killed');

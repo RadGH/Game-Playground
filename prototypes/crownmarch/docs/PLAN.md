@@ -353,7 +353,7 @@ reference does not set, said here once (all ours):
   Table 1's missing level-4 row (a copy slip in the reference) is the young prowler.
 - **Waves.** As the reference (timings, army sizes by difficulty, captains' attribute formulas, the big army every 300 s
   from 900 s, a hunted unit or building every 90 s); they gather at the foot of the causeway. Captains' base damage 2 (ours).
-  Difficulty is one tuning value (default Normal; the lobby vote is R8).
+  Difficulty is one tuning value (default Normal; R8: the vote — see "R8 as built").
 - **The Black Keep's layout (ours).** The crag's top ringed by a curtain wall on the 4 m grid (the same wall pieces a player
   lays, in the castle stone: `march.js keepCurtain`), an 8 m gateway where the causeway comes up and a postern toward the
   ford (both open: the reference's castle is a maze of open ways), crenellated towers; the House Kit's lone castle (walled
@@ -629,6 +629,71 @@ set, said here once (all ours):
   (the third and fourth dropped as the map does), war bands, obelisk, plague, rats, a town defended, a wagon. Phone (390 × 844,
   Low, processor 4× slower), a 300-unit battle with a grown rebel camp beside it and its war band in it: 15.0 / 14.8 /
   14.8 ms median, 90th percentile 19–20 ms.
+
+**R8 — the Black Keep in full, as built (2026-12-18).** `js/sim/keep.js` (the garrison, the boss fight, who did what),
+`js/sim/powers.js` (what the foes do besides hitting, and the spell rules), the vote in `js/sim/foes.js`, `data/keep.json`
+(written by `tools/make-r8-keep.mjs` from the private reference tables: numbers only), `combat.json` "boss", "powers",
+"spells", "vote"; the page: `js/client/keep-ui.js` (the difficulty window, the Iron Regent's bar, who did what), the foes'
+looks in `spell-look.js` / `spell-looks.json` "foes". Save format 5, protocol 5. What the reference does not set (ours):
+- **The whole garrison.** The reference's 127 of the Regent's (the Iron Regent, the Warmaster, the High Adviser, 10 Court
+  Mages, 39 Keep Guards, 31 Crown Guards, 21 Keep Catapults, 20 Rebel Guardians and 3 Rebel Mages — the last two his, as in
+  the reference) and the 118 Rebels round his land (Shamans 19, Hexers 16, Rebel Veterans 16 — the one new row —, Death Priests
+  9, Elder Elementals 9, Raiders 7, Cannon Crews 6, Bone Callers 6, Mages 5, Riders 5, Swamp Spirits 5, Crushers 4, Gate
+  Wardens 3, Deep Spirits 2, High Wizards 2, Catapult Crews 2, a Mire Brute, a Great Cannon Crew) stand on the reference's own
+  spots laid onto our map: its castle rectangle goes into our curtain as a square into a circle, turned so its bridge (east)
+  faces our causeway; a spot outside the castle stands beyond the gorge in the same direction at gorge + 10 m + (its
+  distance past the castle's wall ÷ 15) × 0.6, pulled in until it is in the Burnt Fields (`layKeep`, `tools/keep-plan.mjs`
+  draws it). 96 stand inside the curtain (the reference: 96 inside the castle). Each comes back at its own spot 600 s after it
+  dies. An R7 save's 30-guard Keep is replaced by the whole garrison on its first step (the Iron Regent keeps his life).
+- **The vote.** The reference's rule (each player once, the average rounded down, not voting not counted, nobody voting =
+  Peaceful at kill XP 100 %); ours: open for the world's first 60 s (the reference's 30 s: friends join by a code); the
+  host's New game choice (solo: the chooser's "The Keep's army") is seat 0's vote; the host can still change it later
+  (Players → Host). The Strength's first rise follows the result (70 s + its period from the start, the reference's
+  Vote_Over + 70). The difficulty window says each level in numbers (war band size, how often bands set out for the
+  players there, how often the Strength grows, kill XP, the foes' strength).
+- **The foes cast (G18: no AI script in the reference; ours casts as soon as a power is ready and a mark is in range).**
+  Wave captains: the Rebel Captain Cripple + Grave Bolt (his strength in damage) + life drinking 25 %; the Grave Lord Curse
+  (50 % of blows miss, 10 s) + life drinking + 30 % evasion; the Dark Sage Falling Fire (a 1.5 s warning ring — ours —, 10 damage
+  and 5 s stunned within 20 m, 10 s of fire) + a barrage on one more mark; the Hourkeeper Slow, Time Stop (30 s, woken by a
+  blow) and Haste on a friend (the reference's 1.25 read as 55 % less time between blows); the Warchief Frenzy, the Mending
+  Chant (two hurt friends healed in full, from under 40 % — ours) and Purge (good effects stripped, 5 s slowed — the engine's).
+  The garrison: Crown Guards Berserk (+30 % pace, 30 s, every 30 s — ours), Keep Guards and Court Mages a barrage on one more
+  mark, the Warmaster's Command (the Keep's people within 100 m walk twice as fast, never past the fastest pace there is, and
+  heal 1 a second more), Spell Ward on the Iron Regent, the Warmaster and the High Adviser; Rebel Mages, Bone Callers and Death
+  Priests drink life (25 %), the latter two Cripple. The Horned Overlord: Howl (−25 % damage, −10 armour within 67 m, 10 s) and
+  Spell Ward. The Rebel Mage's Destruction Bolt deals nothing in the reference (its trigger never runs) and is left out.
+- **The spell rules.** A spell is any damage from a hero's skill, a temple spell, a foe's power; a blow never is. Spell Ward:
+  half (the Iron Regent, the Warmaster, the High Adviser, the Horned Overlord). The reference's Empire Armor: an empire's
+  people, soldiers, buildings, mercenaries and a Builder's camp buildings take a quarter (heroes and summons take it whole).
+  Spell Shield (the Black Obelisk, rebel camps and their four buildings, the cargo wagon, the children): the first spell cast
+  at one (Fireball, Gold Strike, Soul Drain, Soul Burn, Hunter's Mark, Chain Lightning's first mark; a foe's Cripple, Curse,
+  Slow, Time Stop, Purge, Grave Bolt) is blocked and spent; the shield is back 40 s later (the engine's) — areas still hurt.
+  Hard Skin (the same): no blow deals more than 5 (the reference's minimum 5 / ignore 99,999; a weaker blow stays as it is).
+  Armour still counts against spells (R6's rule kept); the tuning value spellArmour 0 switches to the engine's rule the
+  reference ran on (a spell meets no armour) — the owner's call: see the checklist's ⚠️ on what it means for the Iron Regent.
+- **The Iron Regent's fight (G18).** He turns to fight when a player's unit comes within 80 m (his bar shows); every 30 s he
+  calls three High Advisers for 120 s, a ring marking each spot 3 s before (six called at most, ours); three phases (ours):
+  from 66 % of his life *His Judgement* — every 12 s a ring (8 m) under the thickest knot of his foes within 53 m (a hero counts
+  three), his own blow on everyone in it 3 s later (a spell: the empire's quarter) —, from 33 % *His Last Stand* — half as
+  fast again between blows, advisers every 20 s, Judgement every 8 s. A phase reached stays for the fight (his 3,500 a second
+  back never steps him back); 30 s with no player near ends the fight (his advisers leave, he heals by his own regeneration).
+- **The end (D4).** Victory and defeat carry one summary for every player: the time, the difficulty, the Strength, the
+  garrison standing, and each seat's empire (age, people, buildings, fallen), hero (class, level, lives), foes slain, the
+  Keep's soldiers slain, damage on the Iron Regent, who struck the last blow, people and soldiers lost, quests done. Keep
+  playing stays after a win.
+- **Bots attack the Keep** (`createSiegeBot` in `js/sim/bot.js`): the armies and heroes of a party gather on the March's own
+  way in, 60 m short of the Keep's land; push along that way ~45 m a stretch (attack-moving), a stretch done when half stand
+  at its end and its foes are gone (or after 90 s: a guard behind a wall they cannot reach); at the Iron Regent everyone
+  attacks him and the heroes cast; under a third of their strength they fall back and gather again with new soldiers.
+- **Measured** (the checklist's "R8 results"): waves at all eight levels (node: 0 / 1 / 1 / 3 / 3 / 5 / 5 / 7 soldiers and a
+  captain per band, the first at the grace + 110 s alone, the great army of 8 at 300 s, Peaceful none); a bot party on Easy
+  (two empires and four heroes, 40 minutes of real economy: ages 5 and 9, 12 soldiers, heroes 12–23) cannot take the Keep at
+  the reference's numbers — two sieges, 3 of the Keep killed, every hero's ten lives spent — and takes it at keepPower 1 %
+  in 65 minutes (five sieges, the Necromancer at level 72 strikes the last blow) and at 0.1 % in 47 minutes (one siege);
+  with the engine's spell rule (spellArmour 0) a book-10 Necromancer's Death Quake fells the Iron Regent in 1.7 s, with ours he
+  keeps 81 %. Phone (390 × 844, Low, processor 4× slower) at the Keep: the castle alone 13 ms median, the whole garrison
+  standing 19–20 ms, the garrison + 60 of yours + a war band with all four captains casting + the Iron Regent fighting 26–32 ms
+  (over the 20 ms budget: R12's phone pass — see the checklist's ⚠️).
 
 **Random maps — the same recipe.** A seeded generator places: the start in the middle; the fortress in a random
 corner or edge on high ground with one causeway; rebel lands beside it; two trader towns on opposite sides, each ≥ 0.75

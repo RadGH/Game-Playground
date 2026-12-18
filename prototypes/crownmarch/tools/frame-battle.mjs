@@ -23,6 +23,14 @@ const HEROES = args.includes('--heroes');
 // R7: --camp = a rebel camp beside the battle, grown at once (tent, guard tower, barracks, watch tower, long tower, guards,
 // a worker) and its war band marching into the fight; the view between the two; --out r7
 const CAMP = args.includes('--camp');
+// R8: --keep = at the Black Keep: the whole garrison (244 + the Iron Regent) standing, a company of 120 of yours before his
+// door, a war band with all four captains casting coming up behind them, and the Iron Regent fighting (his advisers called,
+// the Judgement rings); the view between your company and him; --out r8
+const KEEP = args.includes('--keep');
+// --bare (with --keep): the Keep's land emptied of every foe, nothing spawned — what the castle and its land cost alone; --idle: the
+// garrison standing, nothing else (no company, no band, no fight)
+const BARE = args.includes('--bare'), IDLE = args.includes('--idle'), BIG = args.includes('--big'),      // --big: a company of 120 (else 60, a late empire's army at the Keep)
+  PROF = args.includes('--prof');      // --prof: where the play-distance frame's time goes (top functions)
 const OUT = join(HERE, '../tests/shots/' + flag('--out', 'r3')); mkdirSync(OUT, { recursive: true });
 
 const browser = await chromium.launch({ args: ['--enable-precise-memory-info', '--disable-gpu-vsync', '--disable-frame-rate-limit'] });
@@ -31,13 +39,30 @@ try {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: W < 700, hasTouch: W < 700, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
+  page.on('pageerror', e => errors.push(String(e.stack || e.message).slice(0, 600)));
   page.on('console', m => { if (m.type() === 'error' && !/api\/(report|inbox)|Failed to load resource/.test(m.text())) errors.push(m.text()); });
   await page.goto(`${BASE}/prototypes/crownmarch/?q=${Q}&play=1${HEROES ? '&hero=wizard:freelancer' : ''}`);
   await page.waitForFunction(() => window.gameEye?.state().mode === 'play', null, { timeout: 300000 });
   await page.waitForTimeout(2000);
   // the field: open meadow east of the Crossing; a line of towers between the sides; the armies 46 m apart
-  const set = await page.evaluate(async ([LATE, HEROES, CAMP]) => {
+  const set = KEEP ? await page.evaluate(async ([BARE, IDLE, BIG]) => {
+    const a = window.crownmarch, U = a.units;
+    await U.test({ what: 'tune', values: { grace: 0, lairs: 0, waves: 0 } });
+    const b = await U.test({ what: 'boss' }), kc = a.M.places.keep.keepAt || a.M.places.keep.at;
+    let dx = b.x - kc[0], dz = b.z - kc[1]; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
+    const cx0 = b.x + dx * 8, cz0 = b.z + dz * 8;
+    if (BARE || IDLE) { if (BARE) for (const r of a.units.list) if (r && r.seat < 0 && !r.dead) await U.test({ what: 'kill', id: r.id }); return { keep: true, bare: BARE, idle: IDLE, cx: cx0, cz: cz0, x0: cx0, z0: cz0, kinds: [...new Set(a.units.list.filter(r => r && !r.dead).map(r => r.kind))].length }; }
+    const x0 = b.x + dx * 14, z0 = b.z + dz * 14, mine = [];
+    for (const [kind, n, off] of (BIG ? [['swordsman2', 50, 0], ['archer2', 30, 6], ['maceman', 40, -6]] : [['swordsman2', 25, 0], ['archer2', 15, 6], ['maceman', 20, -6]])) mine.push(...await U.test({ what: 'spawn', kind, n, x: x0 + dz * off, z: z0 - dx * off, seatOf: 0 }));
+    const band = await U.test({ what: 'raid', kinds: ['troll', 'troll', 'skeleton_guard', 'stone_warden', 'stone_warden', 'rebel_captain', 'grave_lord', 'dark_sage', 'hourkeeper'], x: x0 + dx * 30, z: z0 + dz * 30, tx: x0, tz: z0, level: 8 });
+    await U.test({ what: 'tough', ids: [...mine, ...band], k: 100000 });
+    U.order(mine, b.x, b.z, 'amove');
+    await U.test({ what: 'bossAt', share: 0.6, now: true, regen: 0 });
+    for (const id of band) await U.test({ what: 'cast', id });
+    a.select(new Set(mine.slice(0, 20)));
+    const cx = cx0, cz = cz0;
+    return { keep: true, cx, cz, x0: cx, z0: cz, mine: mine.length, band: band.length, garrison: (await U.test({ what: 'boss' })).spots.length, kinds: [...new Set(a.units.list.filter(r => r && !r.dead).map(r => r.kind))].length };
+  }, [BARE, IDLE, BIG]) : await page.evaluate(async ([LATE, HEROES, CAMP]) => {
     const a = window.crownmarch, U = a.units, c = a.M.places.crossing.at, x0 = c[0] + 70, z0 = c[1] + 40;
     await U.cmd(0, { t: 'unpack' });
     await U.test({ what: 'tune', values: { grace: 0, lairs: 0, waves: 0 } });
@@ -81,7 +106,7 @@ try {
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
   for (const [view, dist] of [['zoomed-out', 140], ['play-distance', 70], ['zoomed-in', 30]]) {
-    await page.evaluate(([d, x, z]) => { const a = window.crownmarch; a.settings.fps = 0; a.jumpTo(x, z); a.cam.dist = d; }, [dist, set.x0, set.z0]);
+    await page.evaluate(([d, x, z, K]) => { const a = window.crownmarch; a.settings.fps = 0; a.jumpTo(x, z); a.cam.dist = d; if (K) { const kc = a.M.places.keep.keepAt || a.M.places.keep.at, dx = x - kc[0], dz = z - kc[1]; a.cam.yaw = Math.atan2(-dx, dz); } }, [dist, set.x0, set.z0, KEEP]);
     await page.waitForTimeout(2500);
     const r = await page.evaluate(async secs => {
       const a = window.crownmarch, ts = [];
@@ -94,6 +119,15 @@ try {
       return { frames: ts.length, median: +pick(0.5).toFixed(1), p90: +pick(0.9).toFixed(1), worst: +s[s.length - 1].toFixed(1), draws: st.draws, triangles: st.triangles, near: st.near, mid: st.mid, far: st.far, missiles: st.missiles,
         alive: a.units.list.filter(u => u && !u.dead && !u.gone).length, spells: a.spellLook?.stats?.() || null, ground: a.groundItems ? { all: a.groundItems.count(), shown: a.groundItems.shown() } : null, kinds: [...new Set(a.units.list.filter(u => u && !u.dead).map(u => u.kind))].length, fighting: a.units.list.filter(u => u && u.fight).length, foes: a.units.list.filter(u => u && u.foe && !u.dead).length };
     }, SECS);
+    if (PROF && view === 'play-distance') {
+      await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 200 }); await cdp.send('Profiler.start');
+      await page.waitForTimeout(4000);
+      const { profile } = await cdp.send('Profiler.stop'), byId = new Map(profile.nodes.map(n => [n.id, n])), self = new Map();
+      profile.samples.forEach((id, i) => { const f = byId.get(id).callFrame, k = `${f.functionName || '(anon)'} ${f.url.split('/').slice(-2).join('/')}:${f.lineNumber}`; self.set(k, (self.get(k) || 0) + (profile.timeDeltas[i] || 0)); });
+      const tot = [...self.values()].reduce((a, b) => a + b, 0);
+      r.profile = [...self].sort((a, b) => b[1] - a[1]).slice(0, 25).map(([k, t]) => `${(100 * t / tot).toFixed(1)}% ${k}`);
+      console.log(r.profile.join(String.fromCharCode(10)));
+    }
     out.views[view] = { dist, ...r };
     console.log(view, JSON.stringify(r));
     await page.screenshot({ path: join(OUT, `frame-${LABEL}-${view}.png`) });

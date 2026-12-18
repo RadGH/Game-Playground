@@ -23,6 +23,7 @@ import { createWorks, REBELS } from './works.js';
 import { createCombat, SIDE } from './combat.js';
 import { createHeroes } from './hero.js';
 import { createFoes } from './foes.js';
+import { createPowers } from './powers.js';
 import { createCoop } from './coop.js';
 import { createQuests, placeName } from './quests.js';
 import { createHappen } from './happen.js';
@@ -90,7 +91,7 @@ export function formationSlots(grid, goalCell, n, facing, { spacing = 1.7, r = 0
   return slots;
 }
 
-export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data = null, ages = null, foes = null, rules = null, research = null, heroes: heroData = null, items: itemData = null, quests: questData = null }) {
+export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data = null, ages = null, foes = null, rules = null, research = null, heroes: heroData = null, items: itemData = null, quests: questData = null, keep: keepData = null }) {
   const grid = march.grid;
   // every kind the sim may spawn: the players' units, the foes (R3), the wave captains
   const kinds = { ...(foes || {}), ...(rules ? Object.fromEntries(Object.entries(rules.captains.rows).map(([k, v]) => [k, { ...v, speed: rules.captains.speed, marker: 'disc' }])) : {}), ...unitKinds };
@@ -371,6 +372,7 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     if (works) works.step(dt);
     if (combat) combat.step(dt);
     if (heroes) heroes.step(dt);
+    if (powers) powers.step(dt);
     if (foesW) foesW.step(dt);
     if (quests) quests.step(dt);
     if (happen) happen.step(dt);
@@ -482,14 +484,17 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     time: () => time, spawn, spawnGroup, order, setAct, moveToward, board: (ids, ship) => board(ids, ship), land: ship => land(ship),
   }, { data, ages, unitRows: unitKinds, research }) : null;
   // R3: fighting, the hero, the foes (only when the rules are given: R1 / R2 tests run without them)
-  const cctx = { grid, M: march, units, byId, events, rand, tn, T, seats, works, flows, time: () => time, steps: () => steps, spawn, order, setAct, moveToward };
+  const cctx = { grid, M: march, units, byId, events, rand, tn, T, seats, works, ages, flows, time: () => time, steps: () => steps, spawn, order, setAct, moveToward };
   const combat = rules ? createCombat(cctx, { units: unitKinds, foes: foes || {}, rules, buildings: data?.kinds || {} }) : null;
   cctx.combat = combat;
   cctx.rand = rand; cctx.placeAround = placeAround;
   const heroes = rules ? createHeroes(cctx, rules, heroData, itemData) : null;
   cctx.heroes = heroes;
   if (heroes?.items && combat) combat.onDeath((u, by, why) => heroes.items.onDeath(u, by, why));
-  const foesW = rules ? createFoes(cctx, rules) : null;
+  // R8: the foes' powers (before the foes: the Keep's garrison is armed with them as it is raised)
+  const powers = rules ? createPowers(cctx, rules) : null;
+  cctx.powers = powers;
+  const foesW = rules ? createFoes(cctx, rules, keepData) : null;
   // R7: quests and the random events (only with data/quests.json and the fighting rules)
   cctx.foes = foesW;
   cctx.questData = questData; cctx.placeName = (x, z) => placeName(march, x, z);
@@ -516,7 +521,7 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
       grid: { block: enc(grid.block), gatePass: enc(grid.gatePass), gates: [...grid.gates], version: grid.version, gateVersion: grid.gateVersion, openVersion: grid.openVersion },
       tuning: enc(T),
       works: works ? works.saveState() : null, combat: combat ? combat.saveState() : null, heroes: heroes ? heroes.saveState() : null,
-      foes: foesW ? foesW.saveState() : null, coop: coop.saveState(),
+      foes: foesW ? foesW.saveState() : null, coop: coop.saveState(), powers: powers ? powers.saveState() : null,
       quests: quests ? quests.saveState() : null, happen: happen ? happen.saveState() : null,
     };
   }
@@ -538,6 +543,7 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     for (const e of s.units) { const u = dec(e); if (u.guard && u.guard.$spot != null) u.guard = spots[u.guard.$spot] || null; units.push(u); byId.set(u.id, u); }
     if (heroes && s.heroes) heroes.loadState(s.heroes);
     if (combat && s.combat) combat.loadState(dec(s.combat));
+    if (powers) powers.loadState(s.powers ? dec(enc(s.powers)) : null);
     coop.loadState(s.coop);
     if (quests) quests.loadState(s.quests ? dec(enc(s.quests)) : null);
     if (happen) happen.loadState(s.happen ? dec(enc(s.happen)) : null);
@@ -555,7 +561,9 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     grid, flows, units, seats, orders, works, march, tuning: T, ages,
     get time() { return time; }, get steps() { return steps; },
     addSeat, spawn, spawnGroup, order, stop, hold, setCell, setGate, step, snapshot, drain, combat, heroes, foes: foesW, board, land, research,
-    coop, saveState, loadState, quests, happen, questData,
+    coop, saveState, loadState, quests, happen, questData, powers, keepData,
+    /** R8: a player's difficulty vote (0–7, or null = no vote). */
+    vote: (seat, v) => foesW ? foesW.vote(seat, v) : { ok: false, reason: 'No vote here.' },
     questCmd: (seat, m) => quests ? quests.command(seat, m) : { ok: false, reason: 'No quests here.' },
     /** R4: may seat `by` command seat `owner`'s units and buildings? (yours, or a player who shares with you) */
     canControl: (by, owner) => coop.canControl(by, owner),
@@ -565,7 +573,7 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     addHero: (seat, kind = 'warrior', at = null, type = null) => heroes ? heroes.spawnHero(seat, kind, at, type) : null,
     heroData, itemData,
     unit: id => byId.get(id),
-    setTuning(next) { Object.assign(T, next); for (const u of units) u.r = tn('unitRadius', 0.42); },
+    setTuning(next) { Object.assign(T, next); for (const u of units) u.r = tn('unitRadius', 0.42); if (next.difficulty != null && foesW && Math.round(next.difficulty) !== foesW.level) foesW.setDifficulty(Math.round(next.difficulty)); },
     stats: () => ({ units: units.length, moving: units.filter(u => u.state === 'move').length, orders: orders.size, fields: flows.size, simMs: Math.round(simMs * 100) / 100, time }),
   };
 }

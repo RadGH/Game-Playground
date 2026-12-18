@@ -97,9 +97,12 @@ export function createHeroUI({ app, units, data, rules, heroes: H, items: I, win
   }
 
   // ---------------------------------------------------------------- choosing a hero (class and way)
-  function choose({ heading = 'Choose your hero', sub = 'Seven classes with their own books of skills, three ways to play them.', remember = 'crownmarch.hero' } = {}) {
+  /** R8: the difficulty a new solo game starts at (the last one chosen on this device; Normal at first). */
+  function savedDifficulty() { try { const v = +localStorage.getItem('crownmarch.diff'); return Number.isInteger(v) && v >= 0 && v <= 7 && localStorage.getItem('crownmarch.diff') != null ? v : 2; } catch { return 2; } }
+  function choose({ heading = 'Choose your hero', sub = 'Seven classes with their own books of skills, three ways to play them.', remember = 'crownmarch.hero', difficulty = false } = {}) {
     let pick = { cls: 'warrior', type: 'freelancer' };
-    try { const s = JSON.parse(localStorage.getItem(remember) || 'null'); if (s && H.classes[s.cls] && H.types[s.type]) pick = s; } catch { /* private window */ }
+    try { const s = JSON.parse(localStorage.getItem(remember) || 'null'); if (s && H.classes[s.cls] && H.types[s.type]) pick = { cls: s.cls, type: s.type }; } catch { /* private window */ }
+    if (difficulty) pick.diff = savedDifficulty();
     return new Promise(resolve => {
       const w = windows.open({ id: 'herochoose', title: heading, sub, size: 'wide', cls: 'cm-hu-choose', render(body) {
         const C = H.classes[pick.cls];
@@ -110,13 +113,15 @@ export function createHeroUI({ app, units, data, rules, heroes: H, items: I, win
             <p class="cm-dim">His damage grows with his ${esc(ATTR[C.primary])} (+${fmt(H.primaryDmg)} a point). A new book level every 10 hero levels; at level 90 the book is full:</p>
             <div class="cm-hu-skills">${C.skills.map(id => { const sp = { ...skillNumbers(H, id, { ...hd, level: 90 }), book: (H.skills[id].books.findIndex(t => t > 0) + 1) }; return skillCard(sp, hd); }).join('')}</div>
             <p class="cm-dim">At level 1 he has: ${esc(at(1).map(s => H.skills[s.id].name).join(', '))}.</p></section>
-          <section class="cm-hu-ways" aria-label="Way">${H.typeOrder.map(t => { const T = H.types[t]; return `<button type="button" class="cm-btn cm-hu-way${t === pick.type ? ' cm-on' : ''}" data-type="${t}" aria-pressed="${t === pick.type}"><b>${esc(T.name)}</b><small>${esc(T.about)}</small></button>`; }).join('')}</section>`;
+          <section class="cm-hu-ways" aria-label="Way">${H.typeOrder.map(t => { const T = H.types[t]; return `<button type="button" class="cm-btn cm-hu-way${t === pick.type ? ' cm-on' : ''}" data-type="${t}" aria-pressed="${t === pick.type}"><b>${esc(T.name)}</b><small>${esc(T.about)}</small></button>`; }).join('')}</section>${difficulty && app.keepUI ? (() => { const L = app.keepUI.levelText(pick.diff); return `<section class="cm-hu-diff" aria-label="Difficulty"><div><span class="cm-hu-diff-k">The Keep's army</span><b>${esc(L.name)}</b><small>${esc(L.line)}</small></div><button type="button" class="cm-btn" data-diff>Change</button></section>`; })() : ''}`;
         body.onclick = ev => {
           const c = ev.target.closest('[data-cls]'), t = ev.target.closest('[data-type]');
           if (c) { pick.cls = c.dataset.cls; w.render(); } else if (t) { pick.type = t.dataset.type; w.render(); }
+          // (the chooser steps aside while the difficulty window is up: one screen at a time)
+          else if (ev.target.closest('[data-diff]')) { w.el.style.visibility = 'hidden'; app.keepUI.difficulty({ current: pick.diff, mode: 'solo' }).then(v => { w.el.style.visibility = ''; if (v != null) { pick.diff = v; try { localStorage.setItem('crownmarch.diff', String(v)); } catch { /* private */ } } w.render(); setTimeout(() => w.el.querySelector('[data-diff]')?.focus({ preventScroll: true }), 30); }); }
         };
       }, foot: `<button type="button" class="cm-btn cm-primary" data-go>Begin</button>`, onClose: () => resolve(null) });
-      w.el.addEventListener('click', e => { if (!e.target.closest('[data-go]')) return; try { localStorage.setItem(remember, JSON.stringify(pick)); } catch { /* private */ } resolve({ ...pick }); w.close(); });
+      w.el.addEventListener('click', e => { if (!e.target.closest('[data-go]')) return; try { localStorage.setItem(remember, JSON.stringify({ cls: pick.cls, type: pick.type })); if (pick.diff != null) localStorage.setItem('crownmarch.diff', String(pick.diff)); } catch { /* private */ } resolve({ ...pick }); w.close(); });
     });
   }
 
@@ -386,5 +391,5 @@ export function createHeroUI({ app, units, data, rules, heroes: H, items: I, win
   /** The hero's numbers came in (0.5 s): redraw the shop and camp windows when what they show changed (bag, trade points, band). */
   let empSig = '';
   function onEmp() { const x = h(); if (!x) return; const s = JSON.stringify([x.bag, x.tp, x.band, x.inTown]); if (s === empSig) return; empSig = s; windows.find('shop')?.render(); windows.find('campb')?.render(); }
-  return { choose, card, cast, aimAt, skillKey, open, shop, campCard, camp: campWin, event, onEmp, itemCard, skillCard, castable };
+  return { choose, savedDifficulty, card, cast, aimAt, skillKey, open, shop, campCard, camp: campWin, event, onEmp, itemCard, skillCard, castable };
 }

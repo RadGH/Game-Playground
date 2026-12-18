@@ -41,7 +41,7 @@ export const REBEL_SEAT = FOE_SIDES[0];
 /** The friend / foe colours of the life bars. */
 const BAR = { mine: new THREE.Color('#5fe05a'), ally: new THREE.Color('#7fc8ff'), foe: new THREE.Color('#ff3b30'), back: new THREE.Color('#141010') };
 
-export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}, rules = null, research = null, heroes = null, items = null, quests = null, tuning, quality = 'medium', seats, data = null, ages = null, testKinds = false, stamp = 'r3' }) {
+export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}, rules = null, research = null, heroes = null, items = null, quests = null, keep = null, tuning, quality = 'medium', seats, data = null, ages = null, testKinds = false, stamp = 'r3' }) {
   const worker = new Worker(new URL('../sim/worker.js', import.meta.url), { type: 'module' });
   // R4: the sim behind units is the worker (solo) or the room server (online: js/client/net-link.js, the same messages)
   let link = worker, stepMs = STEP * 1000;
@@ -200,7 +200,8 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
   const dust = new THREE.InstancedMesh(new THREE.RingGeometry(0.6, 1, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#b8a888', transparent: true, opacity: 0.55, depthWrite: false }), 64);
   dust.count = 0; dust.frustumCulled = false; dust.renderOrder = 3; scene.add(dust);
   const booms = [];
-  function boom(ev) { booms.push({ at: ev.at, r: ev.r || 2, t0: performance.now() }); if (booms.length > 64) booms.shift(); }
+  // (a 'boom' with no place is the baby boom event of R7, not a boulder landing)
+  function boom(ev) { if (!ev.at) return; booms.push({ at: ev.at, r: ev.r || 2, t0: performance.now() }); if (booms.length > 64) booms.shift(); }
   const _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), _up = new THREE.Vector3(0, 0, 1);
   function drawMissiles() {
     const now = performance.now(), n = {};
@@ -353,7 +354,7 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
     async ready(progress = () => {}) {
       const got = new Promise(r => { ready = r; });
       const T0 = Object.fromEntries(Object.keys(tuning).map(k => [k, tuning[k]]));
-      worker.postMessage({ t: 'init', spec, kinds, tuning: T0, seed: 1, data, ages, foes, rules, research, heroes, items, quests });
+      worker.postMessage({ t: 'init', spec, kinds, tuning: T0, seed: 1, data, ages, foes, rules, research, heroes, items, quests, keep });
       for (const st of seats) worker.postMessage({ t: 'seat', seat: { name: st.name, livery: st.livery, team: st.team, empire: !!st.empire } });
       const [r] = await Promise.all([got, army.prepare((t, p) => progress(t, p))]);
       booted = true;
@@ -370,6 +371,9 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
     /** The hero's orders (spend, camp, taunt) → { ok, reason, … } */
     async hero(seat, msg) { const m = await ask({ t: 'hero', seat, msg }); return m.res; },
     async test(m) { const r = await ask({ t: 'test', ...m }); return r.res; },
+    /** R8: solo's difficulty / vote → { ok, reason } */
+    async vote(seat, level) { const m = await ask({ t: 'vote', seat, level }); return m.res; },
+    async difficulty(level) { const m = await ask({ t: 'difficulty', level }); return m.res; },
     showOrder,
     stop(ids) { link.postMessage({ t: 'stop', ids }); },
     hold(ids) { link.postMessage({ t: 'hold', ids }); },

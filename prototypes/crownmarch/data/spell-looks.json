@@ -37,6 +37,26 @@
   "buff": "aura_haste",
   "heal": "heal_generic"
  },
+ "foes": {
+  "_doc": "R8: the foes' powers (data/combat.json powers) and the Iron Regent's fight. deliver as for the skills; a warning is a filling danger ring on the ground for the warning's seconds (the true radius from the event), then the landing.",
+  "cripple": { "deliver": "missile", "look": "shadow_bolt", "aura": "aura_cursed" },
+  "gravebolt": { "deliver": "missile", "look": { "visual": "pulse_bolt", "school": "shadow" }, "burst": 1.6 },
+  "curse": { "deliver": "missile", "look": "shadow_bolt", "aura": "aura_cursed" },
+  "slow": { "deliver": "missile", "look": "frost_bolt", "aura": "aura_frozen" },
+  "timestop": { "deliver": "missile", "look": "arcane_missile", "aura": "aura_frozen" },
+  "purge": { "deliver": "missile", "look": "nature_bolt", "aura": "aura_poisoned" },
+  "haste": { "deliver": "aura", "look": "aura_haste" },
+  "frenzy": { "deliver": "aura", "look": "aura_haste", "windup": "battle_shout" },
+  "berserk": { "deliver": "aura", "look": "aura_burning" },
+  "mending": { "deliver": "heal", "look": "nature_heal" },
+  "howl": { "deliver": "self", "look": "battle_shout", "ring": "war_cry" },
+  "meteor": { "deliver": "warn", "look": "meteor", "land": "meteor_shower", "fire": "aura_burning", "windup": "fire_bolt" },
+  "blocked": "aura_warded",
+  "judge": { "land": "ground_slam", "school": "shadow" },
+  "summon": { "visual": "summon_circle", "school": "shadow" },
+  "phase": "war_cry",
+  "fight": "war_cry"
+ },
  "temple": {
   "blessing": "heal_generic", "renewal": "heal_generic",
   "firerain": "meteor_shower", "firestorm": "meteor_storm",

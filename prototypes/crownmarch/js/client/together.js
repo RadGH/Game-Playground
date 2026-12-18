@@ -140,7 +140,7 @@ export function createTogether(app, { screens, windows, toast, ask, title, start
           <small class="cm-dim">${o.bots ? 'Bots build their own towns and fight beside you. A friend who joins later may take a bot\'s seat.' : 'No bots: only people play. The host can add bots later.'}</small>
           ${o.bots ? seg('botRole', ROLES.map(r => [r, ROLE_TEXT[r][0]])) : ''}</div>
         <div class="cm-field"><span>When a player leaves</span>${seg('care', [['bot', 'A helper looks after the town'], ['idle', 'The town waits']])}<small class="cm-dim">${o.care === 'bot' ? 'After a minute away a helper keeps the town fed and content, sends workers to chop and soldiers to defend — it builds and spends nothing.' : 'Their town and people stand still until they come back (the waves still come).'}</small></div>
-        <div class="cm-field"><span>Difficulty</span><select data-ng-f="difficulty">${DIFF.map((d, i) => `<option value="${i}"${o.difficulty === i ? ' selected' : ''}>${esc(d)}</option>`).join('')}</select></div>
+        <div class="cm-field"><span>Difficulty (your vote)</span>${(() => { const L = app.keepUI?.levelText(o.difficulty); return `<button type="button" class="cm-btn cm-dk-pick" data-ng="diff"><b>${esc(L?.name || DIFF[o.difficulty])}</b><small>${esc(L?.line || '')}</small><i>Change</i></button>`; })()}<small class="cm-dim">Friends who join in the game's first minute vote too: the average, rounded down.</small></div>
         <button type="button" class="cm-btn cm-primary cm-big" data-ng="go"><b>Start the game</b><small>As ${esc(ROLE_TEXT[prefs.role][0].toLowerCase())}</small></button>
       </div>`;
       body.oninput = e => { const f = e.target.dataset.ngF; if (f === 'name') o.name = e.target.value; if (f === 'difficulty') o.difficulty = +e.target.value; };
@@ -149,6 +149,7 @@ export function createTogether(app, { screens, windows, toast, ask, title, start
         const b = e.target.closest('[data-ng]'); if (!b) return;
         const k = b.dataset.ng, v = b.dataset.v;
         if (k === 'go') { prefs.gameName = o.name; savePrefs(); windows.closeAll(); start({ t: 'create', name: o.name, public: o.public, bots: o.bots, botRole: o.botRole, care: o.care, difficulty: o.difficulty }); return; }
+        if (k === 'diff') { const ng = windows.find('newgame'); if (ng) ng.el.style.visibility = 'hidden'; app.keepUI?.difficulty({ current: o.difficulty, mode: 'host' }).then(lv => { if (ng) ng.el.style.visibility = ''; if (lv != null) o.difficulty = lv; windows.find('newgame')?.render(); setTimeout(() => document.querySelector('[data-ng=diff]')?.focus({ preventScroll: true }), 30); }); return; }
         if (k === 'bots') o.bots = Math.max(0, Math.min(15, o.bots + +v));
         else o[k] = v === 'true' ? true : v === 'false' ? false : v;
         windows.find('newgame').render();

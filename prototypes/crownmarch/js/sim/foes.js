@@ -1,11 +1,13 @@
 // Crownmarch — the foes (R3): the Regent's Strength (the reference's enemy clock), creeps at the lairs near a hero, the
 // Regent's waves after the grace period (two armies refilled when dead, a big army every 300 s, captains at the
-// Strength's level, a hunted unit every 90 s, marching orders every 12 s), the first Black Keep's garrison (30 + the Iron
-// Regent) on its own spots, each back 600 s after it dies, and victory when the Iron Regent falls. Pure and seeded.
+// Strength's level, a hunted unit every 90 s, marching orders every 12 s), the Black Keep (R8: js/sim/keep.js — the whole
+// garrison, the boss fight), the difficulty vote (R8), victory when the Iron Regent falls and defeat when every seat is out,
+// each with the shared summary. Pure and seeded.
 //
-//   const F = createFoes(ctx, rules)    F.step(dt)   F.strength   F.record() → the page's numbers
+//   const F = createFoes(ctx, rules, keepData)    F.step(dt)   F.strength   F.vote(seat, level|null)   F.record()
 //   creepLevel(S, a) / pickCreep(tables, L) / lairSeed(roll)   the reference's level picker, exported for tests
 import { SIDE } from './combat.js';
+import { createKeep } from './keep.js';
 
 /** The reference's Level(a): Strength S + ⌊a·S/6⌋, capped at 30. */
 export const creepLevel = (S, a = 0) => Math.min(30, S + Math.floor((a * S) / 6));
@@ -16,9 +18,9 @@ export function lairSeed(roll, n = 86) { const s = Math.min(5, 1 + Math.floor(ro
 /** Seconds between rises of the Strength (500 − 3·td). */
 export const strengthPeriod = (rules, td) => rules.strength.base - rules.strength.perTd * td;
 
-export function createFoes(ctx, rules) {
-  const { M, grid, units, byId, events, rand, tn } = ctx;
-  const L = rules.lairs, W = rules.waves, KP = rules.keep;
+export function createFoes(ctx, rules, keepData = null) {
+  const { M, grid, units, byId, events, rand, tn, T } = ctx;
+  const L = rules.lairs, W = rules.waves;
   const diff = () => ctx.combat.diff();
   let strength = rules.strength.start, nextRise = rules.strength.delay + strengthPeriod(rules, diff().td);
   let lairAt = L.tick, waveAt = null, bigAt = W.bigEvery, huntAt = 0;
@@ -26,7 +28,7 @@ export function createFoes(ctx, rules) {
   const lairs = M.lairs.map((l, i) => ({ ...l, i, rest: 0, a: l.hard ? L.hardA : 0 }));
   const armies = { army1: [], army2: [], big: [] };
   const hunted = { army1: null, army2: null, big: null };
-  const keep = { spots: [], boss: null, dead: [] };
+
   let won = false, lost = false, lostAt = null;
   const say = (seat, text, kind = 'info', at = null) => events.push({ t: 'say', seat, text, kind, at });
   const players = () => ctx.seats.map((_, i) => i).filter(i => !(ctx.works?.emp(i)?.E.fallen && ctx.heroes?.of(i)?.hd.fallen));
@@ -183,66 +185,53 @@ export function createFoes(ctx, rules) {
     if (free.length) ctx.order(free, to[0], to[1], { mode: 'amove', side: 'raiders', loose: true });
   }
 
-  // ---------------------------------------------------------------- the Black Keep
-  /** The garrison's spots (ours: the reference's layout is its own maze): the Keep Guards man the curtain's towers,
-   *  Crown Guards and catapults stand in the outer ward, Rebel Guardians hold the top of the causeway, the mages, the
-   *  Warmaster and the High Adviser the bailey, the Iron Regent before his keep's door. */
-  function keepSpots() {
-    const K = M.places.keep, cu = K.curtain, at = K.at, spots = { walls: [], ward: [], approach: [], bailey: [], boss: null };
-    const walk = (x, z) => { const c = grid.cellAt(x, z); return c >= 0 && grid.walkable(c) ? grid.centre(c) : null; };
-    for (const [i, j] of cu.towers) {
-      const [x, z] = grid.centre(grid.idx(i, j)), d = Math.hypot(x - at[0], z - at[1]) || 1;
-      const p = walk(x - (x - at[0]) / d * 6, z - (z - at[1]) / d * 6); if (p) spots.walls.push(p);
-    }
-    const inBailey = (x, z) => K.bailey && pointIn(x, z, K.bailey);
-    for (let k = 0; k < 64; k++) {
-      const a = (k / 64) * Math.PI * 2, r = cu.r - 12 - (k % 3) * 3;
-      const p = walk(at[0] + Math.cos(a) * r, at[1] + Math.sin(a) * r); if (p && !inBailey(...p)) spots.ward.push(p);
-    }
-    const m = cu.mouths[0], dir = m.dir;
-    for (let k = 0; k < 8; k++) { const p = walk(m.at[0] + Math.cos(dir) * (4 + (k >> 1) * 4) + Math.cos(dir + Math.PI / 2) * ((k & 1) ? 4 : -4), m.at[1] + Math.sin(dir) * (4 + (k >> 1) * 4) + Math.sin(dir + Math.PI / 2) * ((k & 1) ? 4 : -4)); if (p) spots.approach.push(p); }
-    if (K.bailey) {
-      const cx = K.bailey.reduce((s, p) => s + p[0], 0) / K.bailey.length, cz = K.bailey.reduce((s, p) => s + p[1], 0) / K.bailey.length;
-      for (let k = 0; k < 24; k++) { const a = (k / 24) * Math.PI * 2, r = 10 + (k % 2) * 6; const p = walk(cx + Math.cos(a) * r, cz + Math.sin(a) * r); if (p && inBailey(...p)) spots.bailey.push(p); }
-    }
-    const door = K.door;
-    if (door) { for (const off of [6, 9, 12, 4]) { const p = walk(door.at[0] + Math.sin(door.facing) * off, door.at[1] + Math.cos(door.facing) * off); if (p) { spots.boss = p; break; } } }
-    if (!spots.boss) spots.boss = spots.bailey[0] || spots.ward[0] || at;
-    return spots;
+  // ---------------------------------------------------------------- the Black Keep (R8: js/sim/keep.js)
+  const K = createKeep(ctx, rules, keepData);
+  const keep = K.keep;
+  ctx.keep = K;
+
+  // ---------------------------------------------------------------- R8: the difficulty vote (the reference's: each player
+  // votes once, the average rounded down; nobody voting = Peaceful with kill XP 100 %). The host's (or solo's) New game
+  // choice is seat 0's vote; the window stays open for the world's first V.window s; the host may still change it later.
+  const V = rules.vote || { window: 60, noVoteXp: 100 };
+  const votes = new Map([[0, Math.max(0, Math.min(7, Math.round(tn('difficulty', 2))))]]);
+  let voteOpen = true, level = votes.get(0), noVote = false;
+  function tallyVotes() {
+    const vs = [...votes.values()].filter(v => v != null);
+    if (!vs.length) return { level: 0, noVote: true };
+    return { level: Math.floor(vs.reduce((a, b) => a + b, 0) / vs.length), noVote: false };
   }
-  function pointIn(x, z, poly) { let ins = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, zi] = poly[i], [xj, zj] = poly[j]; if ((zi > z) !== (zj > z) && x < (xj - xi) * (z - zi) / (zj - zi) + xi) ins = !ins; } return ins; }
-  function garrison() {
-    const S = keepSpots(), used = { walls: 0, ward: 0, approach: 0, bailey: 0 };
-    const take = where => { const list = S[where]; if (!list.length) return S.ward[0] || M.places.keep.at; const k = used[where]++; return where === 'ward' ? list[Math.floor((k * 7) % list.length)] : list[k % list.length]; };
-    for (const g of KP.garrison) for (let n = 0; n < g.n; n++) {
-      const p = take(g.where);
-      keep.spots.push({ kind: g.kind, at: p, where: g.where, unit: null, back: null });
-    }
-    for (const s of keep.spots) raiseGuard(s);
-    const b = spawnFoe(KP.boss, S.boss[0], S.boss[1], SIDE.KEEP, { keep: true });
-    if (b) { b.boss = true; b.mode = 'idle'; b.leash = 20; keep.boss = b.id; events.push({ t: 'boss', id: b.id, at: S.boss }); }
-    keep.layout = S;
+  function applyLevel(next, nv) {
+    const was = level;
+    level = next; noVote = nv; T.difficulty = level;
+    // the Strength's clock runs at the new pace (its first rise not yet come: from the start, as the reference's Vote_Over)
+    if (strength === rules.strength.start) nextRise = rules.strength.delay + strengthPeriod(rules, diff().td);
+    if (was !== level) events.push({ t: 'difficulty', level, name: diff().name, noVote });
   }
-  function raiseGuard(s) {
-    const seat = ctx.combat.row(s.kind).side === 'rebels' ? SIDE.REBELS : SIDE.KEEP;
-    const u = spawnFoe(s.kind, s.at[0], s.at[1], seat, { keep: true });
-    if (!u) return;
-    u.mode = u.fixed ? 'hold' : 'idle'; u.leash = 25; u.guard = s;
-    s.unit = u.id; s.back = null;
+  /** A player's vote (0–7, or null: "no vote" — not counted). → { ok, reason } */
+  function vote(seat, v) {
+    if (!voteOpen) return { ok: false, reason: 'The vote is over: the host can still change the difficulty.' };
+    if (v != null && !(Number.isInteger(v) && v >= 0 && v <= 7)) return { ok: false, reason: 'No such difficulty.' };
+    votes.set(seat, v);
+    const r = tallyVotes(); applyLevel(r.level, r.noVote);
+    events.push({ t: 'vote', seat, v, level, n: [...votes.values()].filter(x => x != null).length });
+    return { ok: true };
   }
-  function stepKeep(t) {
-    for (const s of keep.spots) {
-      if (s.back != null) { if (t >= s.back) { raiseGuard(s); events.push({ t: 'respawn', kind: s.kind, at: s.at }); } continue; }
-      const u = byId.get(s.unit);
-      if (!u || u.dead) { s.back = t + KP.respawn; s.unit = null; }
-    }
+  function stepVote(t) {
+    if (!voteOpen || t < V.window) return;
+    voteOpen = false;
+    const r = tallyVotes(); applyLevel(r.level, r.noVote);
+    events.push({ t: 'voteOver', level, name: diff().name, noVote, votes: [...votes.values()].filter(x => x != null).length });
+    for (const s of ctx.seats.keys()) say(s, `The Keep's army is set to ${diff().name}.`, 'info');
   }
+  /** The host's change after the vote (or a tuning change): it simply sets the level. */
+  function setDifficulty(v) { if (!Number.isInteger(v) || v < 0 || v > 7) return; voteOpen = false; votes.clear(); votes.set(0, v); applyLevel(v, false); }
 
   // ---------------------------------------------------------------- victory and defeat
-  function onDeath(u) {
+  function onDeath(u, by) {
     if (u.id === keep.boss && !won) {
       won = true;
-      events.push({ t: 'victory', at: [u.x, u.z], time: ctx.time() });
+      events.push({ t: 'victory', at: [Math.round(u.x * 10) / 10, Math.round(u.z * 10) / 10], time: Math.round(ctx.time()), by: by?.seat ?? null, summary: K.summary('win') });
       for (const s of ctx.seats.keys()) say(s, 'The Iron Regent has fallen! The March is free.', 'good');
     }
   }
@@ -253,7 +242,7 @@ export function createFoes(ctx, rules) {
     const out = ps.length > 0 && ps.every(s => seatOut(s));
     if (out && lostAt == null) { lostAt = t + 60; events.push({ t: 'defeatSoon', at: lostAt }); for (const s of ps) say(s, 'Every hero and empire has fallen. The game ends in a minute.', 'bad'); }
     if (!out) lostAt = null;
-    if (lostAt != null && t >= lostAt) { lost = true; events.push({ t: 'defeat', time: t }); }
+    if (lostAt != null && t >= lostAt) { lost = true; events.push({ t: 'defeat', time: Math.round(t), summary: K.summary('lose') }); }
   }
   /** A seat is out of the game when its hero has fallen (or it has none) and its empire has fallen (or never began and
    *  has nobody left). */
@@ -267,17 +256,19 @@ export function createFoes(ctx, rules) {
   let started = false;
   function step(dt) {
     const t = ctx.time();
-    if (!started) { started = true; garrison(); }
+    started = true;
+    stepVote(t);
+    K.step();
     stepStrength(t);
     if (t >= lairAt) { lairAt = t + L.tick; stepLairs(); }
     stepWaves(t);
-    stepKeep(t);
     stepDefeat(t);
   }
   // R4: saving (the keep's spots are referred to by the guards standing on them: units save `guard` as the spot's index)
   function saveState() {
     return { strength, nextRise, lairAt, waveAt, bigAt, huntAt, orderAt: { ...orderAt }, rest: lairs.map(l => l.rest), armies: { army1: [...armies.army1], army2: [...armies.army2], big: [...armies.big] },
-      hunted: { ...hunted }, keep: { spots: keep.spots.map(s => ({ ...s })), boss: keep.boss, dead: [...keep.dead], layout: keep.layout || null }, won, lost, lostAt, started };
+      hunted: { ...hunted }, keep: K.saveState(), won, lost, lostAt, started,
+      vote: { votes: [...votes], open: voteOpen, level, noVote } };
   }
   function loadState(st) {
     ({ strength, nextRise, lairAt, waveAt, bigAt, huntAt, won, lost, lostAt, started } = st);
@@ -285,15 +276,20 @@ export function createFoes(ctx, rules) {
     st.rest.forEach((r, i) => { if (lairs[i]) lairs[i].rest = r; });
     for (const k of Object.keys(armies)) armies[k] = [...(st.armies[k] || [])];
     Object.assign(hunted, st.hunted);
-    keep.spots.length = 0; keep.spots.push(...st.keep.spots.map(s => ({ ...s })));
-    keep.boss = st.keep.boss; keep.dead = [...st.keep.dead]; keep.layout = st.keep.layout || undefined;
+    K.loadState(st.keep);
+    // (before R8 there was no vote: the world plays at its tuning value, the vote long over)
+    if (st.vote) { votes.clear(); for (const [s, v] of st.vote.votes) votes.set(+s, v); voteOpen = st.vote.open; level = st.vote.level; noVote = !!st.vote.noVote; }
+    else { voteOpen = false; level = Math.max(0, Math.min(7, Math.round(tn('difficulty', 2)))); noVote = false; votes.clear(); votes.set(0, level); }
+    T.difficulty = level;
   }
 
   return {
     saveState, loadState,
-    step, keep, lairs, armies, hunted, keepSpots, seatOut, pickHunted, huntedAt,
+    step, keep, K, lairs, armies, hunted, seatOut, pickHunted, huntedAt, vote, setDifficulty,
+    get level() { return level; }, get noVote() { return noVote; }, get voteOpen() { return voteOpen; }, votes,
     get strength() { return strength; }, set strength(v) { strength = v; },
     get won() { return won; }, get lost() { return lost; },
-    record: () => ({ strength, nextRise, nextWave: waveAt, nextBig: bigAt, armies: Object.fromEntries(Object.entries(armies).map(([k, v]) => [k, alive(v).length])), boss: keep.boss, won, lost, lostAt, difficulty: diff().name, garrison: keep.spots.filter(s => s.unit && !byId.get(s.unit)?.dead).length, garrisonAll: keep.spots.length }),
+    record: () => ({ strength, nextRise, nextWave: waveAt, nextBig: bigAt, armies: Object.fromEntries(Object.entries(armies).map(([k, v]) => [k, alive(v).length])), boss: keep.boss, won, lost, lostAt, difficulty: diff().name, level, noVote, voteOpen, voteLeft: voteOpen ? Math.max(0, Math.round(V.window - ctx.time())) : 0, votes: [...votes].filter(([, v]) => v != null).length, voters: voteOpen ? [...votes.keys()] : [],
+      garrison: keep.spots.filter(s => s.unit && !byId.get(s.unit)?.dead).length, garrisonAll: keep.spots.length, keep: K.record() }),
   };
 }

@@ -21,7 +21,7 @@ async function init(m) {
   await loadMarchKits();
   STEP = sim.STEP; SNAPN = sim.SNAP;
   M = buildMarch(m.spec);
-  S = sim.createSim({ march: M, kinds: m.kinds, tuning: m.tuning || {}, seed: m.seed || 1, data: m.data || null, ages: m.ages || null, foes: m.foes || null, rules: m.rules || null, research: m.research || null, heroes: m.heroes || null, items: m.items || null, quests: m.quests || null });
+  S = sim.createSim({ march: M, kinds: m.kinds, tuning: m.tuning || {}, seed: m.seed || 1, data: m.data || null, ages: m.ages || null, foes: m.foes || null, rules: m.rules || null, research: m.research || null, heroes: m.heroes || null, items: m.items || null, quests: m.quests || null, keep: m.keep || null });
   post({ t: 'ready', ms: Date.now() - t, gridVersion: M.grid.version });
   for (const q of queue.splice(0)) handle(q);
   running = true; t0 = performance.now(); done = 0;
@@ -53,6 +53,9 @@ function handle(m) {
     case 'cell': S.setCell(m.i, m.j, m.what); break;
     case 'gate': S.setGate(m.i, m.j, m.open); break;
     case 'tuning': S.setTuning(m.values); break;
+    // R8: solo's difficulty (New game, or the vote's window online — the room server takes 'vote' itself)
+    case 'vote': post({ t: 'cmd', ref: m.ref, res: S.vote(m.seat ?? 0, Number.isInteger(m.level) ? m.level : null) }); break;
+    case 'difficulty': if (S.foes) S.foes.setDifficulty(m.level); else S.setTuning({ difficulty: m.level }); post({ t: 'cmd', ref: m.ref, res: { ok: true } }); break;
     case 'pause': paused = !!m.on; t0 = performance.now(); done = 0; break;
     case 'stats': post({ t: 'stats', ref: m.ref, stats: S.stats() }); break;
     case 'probe': post({ t: 'probe', ref: m.ref, units: S.units.map(u => ({ id: u.id, kind: u.kind, seat: u.seat, x: u.x, z: u.z, r: u.r, state: u.state, slot: u.slot, settled: u.settled, dead: !!u.dead, job: u.job?.kind || null, mode: u.mode, target: u.target ?? null, returning: !!u.returning, order: u.order, hp: u.hp, reach: u.reach, civil: !!u.civil, dmg: u.dmg })) }); break;
@@ -73,7 +76,10 @@ function test(m) {
     case 'spawn': { const ids = []; for (let k = 0; k < (m.n || 1); k++) { const id = S.spawn(m.kind, m.x + (k % 5) * 2, m.z + Math.floor(k / 5) * 2, m.seatOf ?? -3, { keep: m.keep, captain: m.captain, level: m.level }); ids.push(id); } return ids; }
     case 'kill': { const u = S.unit(m.id); if (u) S.combat.die(u, m.by != null ? S.unit(m.by) || { seat: 0 } : { seat: 0 }, 'killed'); return true; }
     case 'hurt': { const u = S.unit(m.id); if (u) { u.hp = Math.max(1, u.maxHp * (m.share ?? 0.5)); } return true; }
-    case 'boss': return S.foes ? { id: S.foes.keep.boss, ...(() => { const b = S.unit(S.foes.keep.boss); return b ? { x: b.x, z: b.z, hp: b.hp, maxHp: b.maxHp } : {}; })(), layout: S.foes.keep.layout, spots: S.foes.keep.spots.map(s => ({ kind: s.kind, at: s.at, unit: s.unit })) } : null;
+    case 'boss': return S.foes ? { id: S.foes.keep.boss, ...(() => { const b = S.unit(S.foes.keep.boss); return b ? { x: b.x, z: b.z, hp: b.hp, maxHp: b.maxHp } : {}; })(), layout: S.foes.keep.layoutBoss, fight: S.foes.K.record(), spots: S.foes.keep.spots.map(s => ({ kind: s.kind, side: s.side, at: s.at, unit: s.unit })) } : null;
+    // R8 (pictures and checks): the boss to a share of his life (a phase), his next call / Judgement now
+    case 'bossAt': { const b = S.unit(S.foes.keep.boss); if (!b) return null; b.hp = b.maxHp * (m.share ?? 0.5); if (m.regen != null) b.regen = m.regen; if (m.now) { S.foes.K.fight.nextSummon = S.time + 3.2; S.foes.K.fight.summonWarned = false; S.foes.K.fight.nextJudge = S.time + 0.2; } return S.foes.K.record(); }
+    case 'cast': { const u = S.unit(m.id); if (!u?.powers) return null; if (u.pcd) for (const p of u.powers) u.pcd[p] = 0; return u.powers; }
     case 'foes': return S.foes?.record();
     // a war band now: kinds at (x, z) marching on (tx, tz) the raiders' way (pictures and checks)
     case 'raid': { const ids = []; (m.kinds || []).forEach((k, i) => ids.push(S.spawn(k, m.x + (i % 4) * 2.5, m.z + Math.floor(i / 4) * 2.5, m.seatOf ?? -2, { captain: !!S.combat.rows[k]?.captain, level: m.level || 2 }))); S.order(ids, m.tx, m.tz, { mode: 'amove', side: 'raiders', loose: true }); return ids; }

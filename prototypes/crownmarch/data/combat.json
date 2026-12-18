@@ -30,7 +30,7 @@
   },
 
   "difficulty": {
-    "_doc": "The reference's eight levels (its vote): kd = wave size factor, td = clock factor (the Regent's Strength rises every 500 − 3·td s), xp = kill XP %, creepUp = the creeps' upgrade level (0–10: +life, +damage). R3 plays one level from the tuning panel; the lobby vote is R8's.",
+    "_doc": "The reference's eight levels (its vote): kd = wave size factor, td = clock factor (the Regent's Strength rises every 500 − 3·td s), xp = kill XP %, creepUp = the creeps' upgrade level (0–10: +life, +damage). R8: chosen by the vote (see vote below); the tuning value difficulty is where a world starts (the host's choice, solo's New game choice).",
     "levels": [
       { "name": "Peaceful", "kd": 0, "td": 0, "xp": 125, "creepUp": 0 },
       { "name": "Easy", "kd": 10, "td": 3, "xp": 75, "creepUp": 0 },
@@ -78,28 +78,68 @@
   "captains": {
     "_doc": "Wave captains (the reference's wave heroes; attributes SET from the Strength L): strength = L·(⌊L/3⌋+1)·2L (the big army's: L·(⌊L/2⌋+1)·2L), intellect = ⌊L/2⌋·(⌊L/4⌋+1)·⌊L/2⌋, agility = 2L². Life 25 + 10 per strength, armour 100 + agility / 2, damage (ours: base 2) + 3 per intellect, doubled by their Destruction. Move 5 m/s, melee, 2 s a blow.",
     "rows": {
-      "warchief": { "name": "Rebel Warchief", "big": false, "agiZero": true, "look": { "body": "male", "set": "plate", "weapon": "wpn_gaxe_bardiche_2h", "faction": "stonehollow" } },
-      "rebel_captain": { "name": "Rebel Captain", "big": false, "look": { "body": "male", "set": "plate", "weapon": "wpn_axe_bearded", "faction": "stonehollow", "shield": true } },
-      "grave_lord": { "name": "Grave Lord", "big": false, "look": { "fal": "wraith-knight", "height": 2.2, "fallback": { "body": "male", "set": "plate", "weapon": "sword_arming", "faction": "calder" } } },
-      "dark_sage": { "name": "Dark Sage", "big": true, "look": { "body": "male", "set": "cloth", "weapon": "wpn_staff_spire", "faction": "calder" } },
-      "hourkeeper": { "name": "Hourkeeper", "big": true, "look": { "body": "male", "set": "cloth", "weapon": "wpn_staff_horncall", "faction": "calder" } }
+      "warchief": { "name": "Rebel Warchief", "big": false, "agiZero": true, "powers": ["frenzy", "mending", "purge"], "look": { "body": "male", "set": "plate", "weapon": "wpn_gaxe_bardiche_2h", "faction": "stonehollow" } },
+      "rebel_captain": { "name": "Rebel Captain", "big": false, "powers": ["cripple", "gravebolt", "lifesteal"], "look": { "body": "male", "set": "plate", "weapon": "wpn_axe_bearded", "faction": "stonehollow", "shield": true } },
+      "grave_lord": { "name": "Grave Lord", "big": false, "powers": ["curse", "lifesteal"], "evade": 0.3, "look": { "fal": "wraith-knight", "height": 2.2, "fallback": { "body": "male", "set": "plate", "weapon": "sword_arming", "faction": "calder" } } },
+      "dark_sage": { "name": "Dark Sage", "big": true, "powers": ["meteor", "barrage1s"], "look": { "body": "male", "set": "cloth", "weapon": "wpn_staff_spire", "faction": "calder" } },
+      "hourkeeper": { "name": "Hourkeeper", "big": true, "powers": ["slow", "timestop", "haste"], "look": { "body": "male", "set": "cloth", "weapon": "wpn_staff_horncall", "faction": "calder" } }
     },
     "baseLife": 25, "baseArmour": 100, "baseDmg": 2, "cd": 2, "speed": 1.5, "range": 2, "destruction": 2
   },
 
   "keep": {
-    "_doc": "The first Black Keep (R3): the reference's garrison is 127 (+ 118 Rebels nearby); R3 sets 30 of its kinds in our own walled layout on the crag, plus the Iron Regent. Every one comes back at its own spot 600 s after it dies (the reference). Killing the Iron Regent wins (owner D4). power = a multiplier on the garrison's life and damage (1 = the reference).",
+    "_doc": "The Black Keep (R8: the whole of it). The garrison is data/keep.json: the reference's 127 (the Iron Regent and 126 of his) and the 118 Rebels standing round his land, each on the reference's own spot laid onto our crag and the Burnt Fields (js/sim/keep.js). Every one comes back at its own spot 600 s after it dies (the reference). Killing the Iron Regent wins for every player (owner D4). The tuning value keepPower multiplies the garrison's life, damage, armour and regeneration (1 = the reference). layout (ours): the reference's castle rectangle goes into our curtain (inside = how far in from the curtain the outermost spots stand, m); a spot outside it stands beyond the gorge, at gorge + gap + (its distance past the castle's wall / 15) × out, inside the Burnt Fields.",
     "respawn": 600,
-    "garrison": [
-      { "kind": "keep_guard", "n": 9, "where": "walls" },
-      { "kind": "crown_guard", "n": 7, "where": "ward" },
-      { "kind": "keep_catapult", "n": 5, "where": "ward" },
-      { "kind": "rebel_guardian", "n": 5, "where": "approach" },
-      { "kind": "court_mage", "n": 2, "where": "bailey" },
-      { "kind": "warmaster", "n": 1, "where": "bailey" },
-      { "kind": "high_adviser", "n": 1, "where": "bailey" }
+    "boss": "iron_regent",
+    "layout": { "inside": 7, "gap": 10, "out": 0.6 }
+  },
+
+  "boss": {
+    "_doc": "The Iron Regent's fight (R8). The reference: 400,000 life, 3,500 a second back, armour 1,000, 50,000 a blow every 0.8 s at 53 m, three more marks within 67 m with each blow (barrage), a 30 % chance to slip a blow, spells hurt him half as much, and he calls three High Advisers for 120 s every 30 s (G18: the reference's side has no AI to cast it, so ours casts it on that timer). Ours: the fight's three phases and the Judgement — a ring marked on the ground under the thickest knot of his foes, landing after the warning with his own blow on everyone inside (so a fight with him is about not standing still); maxAdvisers (ours) keeps at most six called ones standing at once; engage = the distance at which a player's unit counts as being in the fight (the boss bar shows); reset = no foe within that reach for this long ends the fight (the called advisers leave; he heals by his own regeneration).",
+    "summon": { "kind": "high_adviser", "n": 3, "secs": 120, "every": 30, "warn": 3, "radius": 20, "maxAlive": 6 },
+    "judgement": { "r": 8, "warn": 3, "reach": 53.3 },
+    "phases": [
+      { "from": 1, "name": "The Iron Regent", "about": "He strikes four marks at once and calls his High Advisers every 30 s." },
+      { "from": 0.66, "name": "His Judgement", "about": "A ring marks the ground under his foes every 12 s: step out before it lands.", "judgementEvery": 12 },
+      { "from": 0.33, "name": "His Last Stand", "about": "Half as fast again between blows; advisers every 20 s, Judgement every 8 s.", "judgementEvery": 8, "summonEvery": 20, "haste": 0.5 }
     ],
-    "boss": "iron_regent"
+    "engage": 80, "reset": 30
+  },
+
+  "powers": {
+    "_doc": "What the foes do besides hitting (R8): the reference's abilities on its wave captains, the Keep's garrison, the Rebels and the quest monsters, under our names. kind: passive (always on), foe (cast at a foe in range — the one it fights first, a hero before others for the ones marked heroFirst), ground (cast at a spot, a warning ring first), ally / self (a lasting effect), area (round himself), aura (round himself all the time). Numbers: range / reach m (reference / 15), cd s, secs s; slow = share of walking pace taken, atkSlow = share added to the time between blows, haste = share taken off it, dmgCut = share of each blow taken off, miss = chance a blow misses. The reference's cooldowns; ours where it leaves a field at the engine default (said in 'ours'). A foe casts as soon as a power is ready and a mark is in range (no AI script runs for the reference's computer sides: G18).",
+    "advisers": { "name": "Call the Advisers", "kind": "boss", "about": "Every 30 s in a fight he calls three High Advisers to his side for 120 s (rings mark where they come; six at most)." },
+    "spellcut": { "name": "Spell Ward", "kind": "passive", "cut": 0.5, "about": "Spells hurt it half as much." },
+    "lifesteal": { "name": "Life Drinker", "kind": "passive", "steal": 0.25, "about": "Heals a quarter of what each of its blows deals." },
+    "barrage3": { "name": "Iron Volley", "kind": "passive", "extra": 3, "reach": 66.7, "about": "Each blow also strikes three more foes within 67 m." },
+    "barrage1w": { "name": "Twin Flame", "kind": "passive", "extra": 1, "reach": 13.3, "about": "Each blow also strikes one more foe within 13 m." },
+    "barrage1k": { "name": "Twin Spears", "kind": "passive", "extra": 1, "reach": 100, "about": "Each spear also flies at one more foe within 100 m." },
+    "barrage1s": { "name": "Many Bolts", "kind": "passive", "extra": 1, "reach": 40, "about": "Each blow also strikes one more foe within 40 m." },
+    "command": { "name": "Warmaster's Command", "kind": "aura", "reach": 100, "speed": 1, "regen": 1, "maxPace": 2.61, "about": "The Keep's soldiers within 100 m walk twice as fast (never past the fastest pace there is) and heal 1 life a second more." },
+    "berserk": { "name": "Berserk", "kind": "self", "cd": 30, "secs": 30, "haste": 0.3, "ours": "cd", "about": "In a fight: 30 % less time between blows for 30 s." },
+    "cripple": { "name": "Cripple", "kind": "foe", "range": 40, "cd": 5, "secs": 30, "slow": 0.5, "atkSlow": 0.25, "dmgCut": 0.25, "heroFirst": true, "ours": "range", "about": "A foe walks half as fast, strikes a quarter slower and a quarter weaker for 30 s." },
+    "gravebolt": { "name": "Grave Bolt", "kind": "foe", "range": 20, "cd": 60, "dmg": "str", "heroFirst": true, "about": "A bolt dealing as much as the caster's strength." },
+    "curse": { "name": "Curse", "kind": "foe", "range": 40, "cd": 5, "secs": 10, "miss": 0.5, "heroFirst": true, "about": "Half of a foe's blows miss for 10 s." },
+    "meteor": { "name": "Falling Fire", "kind": "ground", "range": 40, "cd": 60, "radius": 20, "dmg": 10, "stun": 5, "warn": 1.5, "fire": 10, "ours": "warn", "about": "A ring marks the ground, then fire falls: 10 damage and 5 s stunned within 20 m; it burns there for 10 s." },
+    "slow": { "name": "Slow", "kind": "foe", "range": 40, "cd": 5, "secs": 30, "slow": 0.5, "atkSlow": 0.5, "heroFirst": true, "about": "A foe walks and strikes half as fast for 30 s." },
+    "timestop": { "name": "Time Stop", "kind": "foe", "range": 40, "cd": 7.5, "secs": 30, "heroFirst": true, "about": "A foe stands frozen for 30 s, or until something strikes it." },
+    "haste": { "name": "Haste", "kind": "ally", "range": 40, "cd": 20, "secs": 30, "haste": 0.55, "ours": "secs; the reference's 1.25 read as 125 % faster blows = 55 % less time between them", "about": "A friend in a fight strikes more than twice as fast for 30 s." },
+    "frenzy": { "name": "Frenzy", "kind": "self", "cd": 60, "secs": 30, "haste": 0.33, "about": "In a fight: half as fast again between blows for 30 s." },
+    "mending": { "name": "Mending Chant", "kind": "allyheal", "range": 66.7, "cd": 300, "n": 2, "heal": 99999, "below": 0.4, "ours": "below", "about": "Heals two hurt friends within 67 m in full." },
+    "purge": { "name": "Purge", "kind": "foe", "range": 40, "cd": 10, "secs": 5, "slow": 0.6, "heroFirst": true, "ours": "secs, slow (the engine's)", "about": "Strips a foe's good effects and slows it for 5 s." },
+    "howl": { "name": "Howl", "kind": "area", "reach": 66.7, "cd": 10, "secs": 10, "dmgCut": 0.25, "armour": 10, "about": "Foes within 67 m strike a quarter weaker and lose 10 armour for 10 s." },
+    "spellshield": { "name": "Spell Shield", "kind": "passive", "recharge": 40, "ours": "recharge (the engine's)", "about": "The first spell cast at it is blocked; the shield comes back 40 s later." },
+    "unbreakable": { "name": "Hard Skin", "kind": "passive", "hit": 5, "about": "No blow on it deals more than 5, however hard (spells still hurt it)." }
+  },
+
+  "spells": {
+    "_doc": "Spells against the players (R8, the reference's Empire Armor): an empire's buildings, people and soldiers, mercenaries and a Builder's camp buildings take a quarter of a spell's damage (heroes take it whole). A foe's blow is never a spell; its powers' damage is. Heroes' targeted spells (Fireball, Gold Strike, Soul Drain, Hunter's Mark, Soul Burn, Chain Lightning's first mark) meet a Spell Shield first.",
+    "empireTakes": 0.25
+  },
+
+  "vote": {
+    "_doc": "The difficulty vote (the reference's: every player votes once; the result is the average rounded down; a player who never votes is not counted; nobody voting = Peaceful with kill XP 100 % instead of 125 %). Ours: the vote stays open for the world's first 60 s (the reference's 30 s: ours is longer because friends join by a code); the host's New game choice is his vote; solo is one vote at New game. The host can still change it later from the players' window.",
+    "window": 60, "noVoteXp": 100
   },
 
   "hero": {

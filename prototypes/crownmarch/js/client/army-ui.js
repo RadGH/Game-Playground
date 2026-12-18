@@ -84,7 +84,10 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
     if (K.air) out.push('can hit flyers');
     if (K.repair) out.push(`mends buildings: ${fmt(K.repair.rate)} life a second`);
     if (L?.regen) out.push(`heals itself ${fmt(Math.round(L.regen * 100) / 100, { decimals: 2 })} a second`);
-    return out.length ? `<p class="cm-card-line cm-abil">${out.map(t => `<span>${t}</span>`).join(' · ')}</p>` : '';
+    // R8: the foes' powers, each in words with its numbers
+    const pw = (K.powers || []).map(p => R.powers?.[p]).filter(Boolean);
+    const powers = pw.length ? `<ul class="cm-card-pw">${pw.map(P => `<li><b>${esc(P.name)}</b> ${esc(P.about)}${P.cd ? ` <small>(every ${fmt(P.cd, { decimals: P.cd % 1 ? 1 : 0 })} s)</small>` : ''}</li>`).join('')}</ul>` : '';
+    return (out.length ? `<p class="cm-card-line cm-abil">${out.map(t => `<span>${t}</span>`).join(' · ')}</p>` : '') + powers;
   }
   /** The command card for chosen units (not workers alone): the kind's numbers and the orders. */
   function unitCard(list, btn) {
@@ -201,8 +204,8 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
     const f = app.empire?.foes; if (!f) return '';
     const t = app.simTime || 0, g = app.tuning.grace ?? 600;
     const raid = t < g ? `Raids in ${clock(g - t)}` : f.nextWave != null && f.nextWave > t ? `War band ${clock(f.nextWave - t)}` : 'War bands out';
-    const toRise = Math.max(0, f.nextRise - t), period = 500 - 3 * (R.difficulty.levels[Math.round(app.tuning.difficulty ?? 2)]?.td ?? 6);
-    return `<span class="cm-thr-s" data-tip="The Regent's Strength: the level of the creeps and of his war bands. It grows by one every ${fmt(period)} s.">Strength <b>${fmt(f.strength)}</b><i class="cm-thr-bar"><i style="width:${Math.round(100 * (1 - toRise / period))}%"></i></i></span><span class="cm-thr-w${t >= g ? ' cm-hot' : ''}">${esc(raid)}</span>`;
+    const toRise = Math.max(0, f.nextRise - t), period = 500 - 3 * (R.difficulty.levels[f.level ?? Math.round(app.tuning.difficulty ?? 2)]?.td ?? 6);
+    return `<span class="cm-thr-d${f.voteOpen ? ' cm-thr-vote' : ''}" data-tip="The Keep's army: ${esc(f.difficulty || '')}${f.voteOpen ? ` — the vote closes in ${fmt(f.voteLeft || 0)} s` : ''}">${esc(f.difficulty || '')}${f.voteOpen ? ` · vote ${fmt(f.voteLeft || 0)} s` : ''}</span><span class="cm-thr-s" data-tip="The Regent's Strength: the level of the creeps and of his war bands. It grows by one every ${fmt(period)} s.">Strength <b>${fmt(f.strength)}</b><i class="cm-thr-bar"><i style="width:${Math.round(100 * (1 - toRise / period))}%"></i></i></span><span class="cm-thr-w${t >= g ? ' cm-hot' : ''}">${esc(raid)}</span>`;
   }
   function heroChip() {
     const h = H(); if (!h) return '';
@@ -234,8 +237,8 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
       case 'wave': banner(ev.army === 'big' ? 'A great army marches from the Black Keep' : 'A war band marches from the Black Keep', ev.captains?.length ? `Led by ${ev.captains.join(' and ')} · the Regent's Strength ${fmt(ev.strength)}` : '', ev.at); break;
       case 'heroDown': if (ev.seat === app.seat) banner(`Your ${heroName()} is down`, `${fmt(ev.lives)} ${ev.lives === 1 ? 'life' : 'lives'} left: he comes back at a waystone`, null, 'bad'); break;
       case 'dmg': if (ev.id != null && ev.id === app.heroId) hurt(ev.by); break;
-      case 'victory': setTimeout(() => app.endScreen?.('win'), 2500); break;
-      case 'defeat': app.endScreen?.('lose'); break;
+      case 'victory': setTimeout(() => app.endScreen?.('win', ev.summary), 2500); break;
+      case 'defeat': app.endScreen?.('lose', ev.summary); break;
     }
   }
   // ---------------------------------------------------------------- the hero is hit (lessons rule 104d): the screen's edge pulses red, and
@@ -314,14 +317,14 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
   }
 
   // ---------------------------------------------------------------- the end of the game: win and lose
-  function endScreen(kind, stats) {
+  function endScreen(kind, stats, summary = null) {
     const win = kind === 'win';
     const s = stats;
     return `<section class="cm-screen cm-end cm-end-${kind}" aria-label="${win ? 'Victory' : 'Defeat'}">
       <div class="cm-end-card">
         <p class="cm-end-kicker">${win ? 'The Black Keep has fallen' : 'Every hero and empire has fallen'}</p>
         <h1>${win ? 'Victory' : 'Defeat'}</h1>
-        <p class="cm-end-line">${win ? 'The Iron Regent is dead. The March is free, and every player shares the win.' : 'The Iron Regent holds the March. His war bands will have to be met sooner next time: walls, towers and an army before the grace period ends.'}</p>
+        <p class="cm-end-line">${win ? `The Iron Regent is dead. The March is free, and ${summary?.seats?.length > 1 ? `all ${fmt(summary.seats.length)} players share` : 'you share'} the win.` : 'The Iron Regent holds the March. His war bands will have to be met sooner next time: walls, towers and an army before the grace period ends.'}</p>
         <dl class="cm-end-stats">
           <div><dt>Time</dt><dd>${clock(s.time)}</dd></div>
           <div><dt>Age</dt><dd>${esc(s.age)}</dd></div>
@@ -331,7 +334,9 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
           <div><dt>War bands met</dt><dd>${fmt(s.waves)}</dd></div>
           <div><dt>The Regent's Strength</dt><dd>${fmt(s.strength)}</dd></div>
           <div><dt>Soldiers lost</dt><dd>${fmt(s.lost)}</dd></div>
+          ${s.difficulty ? `<div><dt>Difficulty</dt><dd>${esc(s.difficulty)}</dd></div>` : ''}
         </dl>
+        ${summary && app.keepUI ? app.keepUI.summaryHtml(summary, kind) : ''}
         <div class="cm-end-acts">
           ${win ? '<button type="button" class="cm-btn cm-primary" data-end="stay">Keep playing</button>' : ''}
           <button type="button" class="cm-btn${win ? '' : ' cm-primary'}" data-end="title">Back to the title</button>

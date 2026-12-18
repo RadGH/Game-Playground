@@ -580,3 +580,77 @@ body[data-mode=play]:not(:has(.cm-net-pill:not([hidden]))) .cm-res { right: calc
 .cm-banner-compact { padding: 6px 12px; }
 .cm-banner-compact b { font-size: 16px; }
 .cm-banner-wait { visibility: hidden; }
+
+/* ---------------------------------------------------------------- R8: the Black Keep — the difficulty window, the
+   chooser's difficulty line, the Iron Regent's bar, a foe's powers on its card, who did what at the end */
+.cm-dk-sub { margin: 0 0 10px; color: var(--cm-dim); font-size: 15px; }
+.cm-dk-left { margin: 0 0 10px; color: var(--cm-ink); }
+.cm-dk-left b { color: var(--cm-gold); }
+.cm-dk-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; }
+.cm-dk-level { appearance: none; display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 10px 12px; min-height: 44px; border-radius: 12px; border: 1px solid var(--cm-line);
+  background: linear-gradient(#33291f, #251e17); color: var(--cm-ink); font: inherit; cursor: pointer; }
+.cm-dk-level:hover, .cm-dk-level:focus-visible, .cm-dk-level.pad-focus { border-color: var(--cm-gold); outline: none; box-shadow: 0 0 0 2px rgba(229, 181, 83, .35); }
+.cm-dk-level.cm-on { background: linear-gradient(#5a4520, #3c2e15); border-color: var(--cm-gold); }
+.cm-dk-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.cm-dk-head b { font: 700 18px/1.1 'Cinzel', Georgia, serif; color: var(--cm-gold); }
+.cm-dk-level.cm-on .cm-dk-head b { color: #fff2cf; }
+.cm-dk-step { display: inline-flex; gap: 3px; }
+.cm-dk-step i { width: 7px; height: 14px; border-radius: 2px; background: #c8463a; display: block; }
+.cm-dk-line { font-size: 14px; color: var(--cm-dim); }
+.cm-dk-level.cm-on .cm-dk-line { color: #f6e7c4; }
+.cm-dk-nums { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
+.cm-dk-nums span { display: flex; flex-direction: column; min-width: 0; }
+.cm-dk-nums i { font: 700 12px/1.2 'Alegreya Sans', sans-serif; font-style: normal; text-transform: uppercase; letter-spacing: .04em; color: var(--cm-dim); }
+.cm-dk-nums b { font: 700 15px/1.25 'Alegreya Sans', sans-serif; color: #fff4dc; }
+.cm-hu-diff { display: flex; gap: 12px; align-items: center; justify-content: space-between; margin-top: 12px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--cm-line); background: rgba(0, 0, 0, .22); }
+.cm-hu-diff > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cm-hu-diff-k { font: 700 12px/1.2 'Alegreya Sans', sans-serif; text-transform: uppercase; letter-spacing: .06em; color: var(--cm-dim); }
+.cm-hu-diff b { font: 700 18px/1.15 'Cinzel', Georgia, serif; color: var(--cm-gold); }
+.cm-hu-diff small { font-size: 14px; color: var(--cm-dim); }
+.cm-dk-pick { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; width: 100%; }
+.cm-dk-pick b { font: 700 17px/1.1 'Cinzel', Georgia, serif; color: var(--cm-gold); }
+.cm-dk-pick small { font-size: 13px; font-weight: 500; color: var(--cm-dim); }
+.cm-dk-pick i { font-style: normal; font-size: 13px; color: var(--cm-ink); text-decoration: underline; }
+.cm-thr-d { background: rgba(60, 14, 12, .9) !important; border-color: #8a3a30 !important; }
+
+.cm-boss { position: absolute; top: calc(104px + var(--st)); left: 50%; transform: translateX(-50%); width: min(520px, calc(100% - 32px)); box-sizing: border-box;
+  padding: 8px 12px 9px; border-radius: 12px; background: rgba(28, 10, 10, .9); border: 2px solid #8a2a22; box-shadow: 0 6px 20px rgba(0, 0, 0, .55); pointer-events: none !important; display: flex; flex-direction: column; gap: 5px; }
+.cm-boss-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.cm-boss-top b { font: 700 18px/1.1 'Cinzel', Georgia, serif; color: #ffd2b8; }
+.cm-boss-phase { font: 700 14px/1.2 'Alegreya Sans', sans-serif; color: #ff9a86; text-align: right; }
+.cm-boss-life { position: relative; height: 14px; border-radius: 7px; background: #2a1010; border: 1px solid #6a2018; overflow: hidden; }
+.cm-boss-life > i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(#e0483a, #9a1e16); transition: width .25s; }
+.cm-boss-life > em { position: absolute; top: 0; bottom: 0; width: 2px; background: #ffe0a0; opacity: .85; }
+.cm-boss-info { display: flex; justify-content: space-between; gap: 10px; font: 600 13px/1.2 'Alegreya Sans', sans-serif; color: #f3c9bd; flex-wrap: wrap; }
+#hud.cm-boss-on .cm-banner { top: auto; bottom: calc(176px + var(--sb)); }       /* (the boss bar holds the top: banners come up from below, clear of the toasts) */
+.cm-card-pw { margin: 0; padding: 0 0 0 16px; display: flex; flex-direction: column; gap: 3px; font-size: 14px; color: var(--cm-ink); }
+.cm-card-pw b { color: #ff9a86; }
+.cm-card-pw small { color: var(--cm-dim); }
+
+.cm-end-who { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.cm-end-best { margin: 0; color: var(--cm-ink); font-size: 15px; }
+.cm-end-best b { color: var(--cm-gold); }
+.cm-end-seats { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; text-align: left; }
+.cm-end-seat { background: rgba(0, 0, 0, .22); border: 1px solid rgba(122, 90, 53, .55); border-radius: 12px; padding: 8px 10px; }
+.cm-end-seat.cm-me { border-color: var(--cm-gold); }
+.cm-end-seat header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.cm-end-seat header b { font: 700 16px/1.1 'Cinzel', Georgia, serif; color: #fff4dc; }
+.cm-end-seat header small { color: var(--cm-gold); font-weight: 700; }
+.cm-end-dot { width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(0, 0, 0, .5); flex: none; }
+.cm-end-seat dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+.cm-end-seat dt { font: 700 12px/1.2 'Alegreya Sans', sans-serif; text-transform: uppercase; letter-spacing: .04em; color: var(--cm-dim); }
+.cm-end-seat dd { margin: 0; font: 800 16px/1.2 'Alegreya Sans', sans-serif; color: #fff4dc; display: flex; flex-direction: column; }
+.cm-end-seat dd small { font: 500 13px/1.2 'Alegreya Sans', sans-serif; color: var(--cm-dim); }
+/* (the boss bar holds the top middle: the toasts come in below it) */
+body[data-mode="play"]:has(#hud.cm-boss-on) .uk-toasts { top: calc(192px + var(--st)) !important; }
+@media (max-width: 700px) {
+  .cm-boss { top: calc(152px + var(--st)); padding: 6px 10px 7px; }
+  body[data-mode="play"]:has(#hud.cm-boss-on) .uk-toasts { top: calc(232px + var(--st)) !important; }
+  .cm-boss-top b { font-size: 16px; }
+  #hud.cm-boss-on .cm-banner { top: auto; }
+  .cm-dk-list { grid-template-columns: 1fr; }
+  .cm-thr-d:not(.cm-thr-vote) { display: none !important; }
+  .cm-thr-vote ~ .cm-thr-w { display: none !important; }        /* (during the first minute's vote the raid clock, ten minutes off, steps aside) */      /* (a phone's strip has room for two: the difficulty shows while the vote is open) */
+  .cm-hu-diff { flex-wrap: wrap; }
+  .cm-end-seats { grid-template-columns: 1fr; }
+}

@@ -98,6 +98,40 @@ export async function createSpellLook({ THREE, scene, camera, renderer, heightAt
       }
     }));
   }
+  // ---------------------------------------------------------------- R8: the foes' powers and the Iron Regent's fight
+  const FO = L.foes || {};
+  const warns = [];                  // { ind, t, warn } danger rings filling until the blow lands
+  function warnRing(x, z, r, warn) {
+    const ind = safe(() => kit.indicator('circle', { at: V(x, 0, z), radius: r, kind: 'danger', fill: 0 }));
+    if (ind) warns.push({ ind, t: 0, warn: Math.max(0.3, warn), x, z, r });
+  }
+  /** The blow landed where a ring was filling: it flashes and goes. */
+  function landRing(x, z) {
+    let best = -1, bd = 9; warns.forEach((w, i) => { const d = (w.x - x) ** 2 + (w.z - z) ** 2; if (d < bd) { bd = d; best = i; } });
+    if (best >= 0) { safe(() => warns[best].ind.flash(0.4)); warns.splice(best, 1); }
+  }
+  function foeCast(ev) {
+    const F = FO[ev.k]; if (!F) return;
+    const me = at(ev.id) || { x: ev.at[0], z: ev.at[1] };
+    if (F.windup) windup(ev.id, F.windup, 0.3);
+    if (ev.blocked) { if (ev.tat) kit.impact(V(ev.tat[0], 1.1, ev.tat[1]), vis(FO.blocked), { radius: 1.6, dir: ALONG }); return; }
+    switch (F.deliver) {
+      case 'missile': {
+        const to = ev.to != null ? units.byId.get(ev.to) : null; if (!to && !ev.tat) break;
+        const end = to ? V(to.x, 1.1, to.z) : V(ev.tat[0], 1.1, ev.tat[1]);
+        kit.missile(V(me.x, 1.5, me.z), end, vis(F.look), { speed: 24 }).then(() => safe(() => {
+          kit.impact(end, vis(F.look), { radius: F.burst || 1.2, dir: ALONG });
+          // (a lasting mark only on a hero, or on anyone when the graphics are not Low: a captain casts every 5 s, 30 s each)
+          const tr = ev.to != null ? units.byId.get(ev.to) : null;
+          if (F.aura && tr && (tr.hero || quality !== 'low')) kit.aura(anchor(ev.to, Math.min(30, ev.secs || 6)), vis(F.aura), { seconds: Math.min(30, ev.secs || 6) });
+        }));
+        break;
+      }
+      case 'aura': { const id = ev.to ?? ev.id; kit.aura(anchor(id, Math.min(30, ev.secs || 6)), vis(F.look), { seconds: Math.min(30, ev.secs || 6) }); break; }
+      case 'heal': for (const id of ev.ids || []) { const r = at(id); if (r) kit.impact(V(r.x, 1.0, r.z), vis(F.look), { radius: 2, dir: ALONG }); } break;
+      case 'self': kit.impact(V(me.x, 1.0, me.z), vis(F.look), { radius: 2.4, dir: ALONG }); if (F.ring && ev.r) ring(F.ring, me.x, me.z, Math.min(ev.r, 40)); break;
+    }
+  }
   // ---------------------------------------------------------------- the coins (Coin Swarm): spinning gold coins
   const coinGeo = new THREE.CylinderGeometry(0.42, 0.42, 0.09, 20).rotateX(Math.PI / 2);
   const coinMat = new THREE.MeshStandardMaterial({ color: '#f2c640', metalness: 0.85, roughness: 0.3, emissive: '#6a4a08', emissiveIntensity: 0.6 });
@@ -110,7 +144,17 @@ export async function createSpellLook({ THREE, scene, camera, renderer, heightAt
     event(ev) {
       safe(() => {
         switch (ev.t) {
-          case 'cast': cast(ev); break;
+          case 'cast': if (ev.blocked) { if (ev.tat) kit.impact(V(ev.tat[0], 1.1, ev.tat[1]), vis(FO.blocked || 'aura_warded'), { radius: 1.8, dir: ALONG }); break; } cast(ev); break;
+          // R8: the foes' powers, their warning rings and where they land; the Iron Regent's fight
+          case 'fcast': foeCast(ev); break;
+          case 'fwarn': warnRing(ev.at[0], ev.at[1], ev.r, ev.warn); break;
+          case 'fland': { landRing(ev.at[0], ev.at[1]); const F = FO[ev.k] || {}; kit.area(V(ev.at[0], 0.05, ev.at[1]), vis(F.land || 'meteor_shower'), { radius: ev.r, seconds: 1.4, warn: 0, dir: ALONG }); kit.impact(V(ev.at[0], 0.8, ev.at[1]), vis('fireball'), { radius: 5, dir: ALONG }); if (ev.fire) linger(F.fire || 'aura_burning', ev.at[0], ev.at[1], Math.min(6, ev.r * 0.3), ev.fire); break; }
+          case 'blocked': { const r = at(ev.id); if (r) kit.aura(anchor(ev.id, 1.5), vis(FO.blocked || 'aura_warded'), { seconds: 1.5 }); break; }
+          case 'bossWarn': if (ev.k === 'judge') warnRing(ev.at[0], ev.at[1], ev.r, ev.warn); else for (const p of ev.spots || []) warnRing(p[0], p[1], ev.r || 2.5, ev.warn); break;
+          case 'bossJudge': landRing(ev.at[0], ev.at[1]); disc(FO.judge?.land ? { visual: FO.judge.land, school: FO.judge.school } : 'ground_slam', ev.at[0], ev.at[1], ev.r, 12); break;
+          case 'bossCall': { const b = at(ev.id); for (const id of ev.ids || []) { const r = at(id); if (r) { landRing(r.x, r.z); kit.impact(V(r.x, 0.5, r.z), vis(FO.summon), { radius: 3, dir: ALONG }); } } if (b) kit.impact(V(b.x, 1.6, b.z), vis(FO.summon), { radius: 4, dir: ALONG }); break; }
+          case 'bossPhase': { const b = at(ev.id) || { x: ev.at[0], z: ev.at[1] }; ring(FO.phase, b.x, b.z, 9); break; }      // (a ring at his feet: a whole-screen burst blinded a phone)
+          case 'bossFight': if (ev.on && ev.at) ring(FO.fight || 'war_cry', ev.at[0], ev.at[1], 12); break;
           case 'wave': disc(L.events.wave, ev.at[0], ev.at[1], ev.r, 8); if (ev.left === 0) linger(L.events.wave, ev.at[0], ev.at[1], ev.r * 0.7, 2); break;
           case 'pulse': disc(L.events.pulse, ev.at[0], ev.at[1], ev.r, 10); break;
           case 'ray': disc(L.events.ray, ev.at[0], ev.at[1], ev.r, 12); linger(L.events.ray, ev.at[0], ev.at[1], ev.r * 0.5, 2); break;
@@ -130,6 +174,8 @@ export async function createSpellLook({ THREE, scene, camera, renderer, heightAt
     },
     update(dt) {
       kit.update(dt);
+      // R8: the warning rings fill as their blow comes (a ring never lands: it fades after its time and a moment)
+      for (let i = warns.length - 1; i >= 0; i--) { const w = warns[i]; w.t += dt; if (w.t > w.warn + 1.2) { safe(() => w.ind.stop()); warns.splice(i, 1); continue; } safe(() => w.ind.set({ fill: Math.min(1, w.t / w.warn) })); }
       const t = performance.now() / 1000;
       for (const [id, a] of anchors) { if (t > a.until) { scene.remove(a.o); anchors.delete(id); continue; } place(id, a.o); }
       // the coins
@@ -141,6 +187,6 @@ export async function createSpellLook({ THREE, scene, camera, renderer, heightAt
       }
       coins.count = n; coins.instanceMatrix.needsUpdate = true;
     },
-    stats: () => ({ ...kit.stats(), anchors: anchors.size, coins: coins.count }),
+    stats: () => ({ ...kit.stats(), anchors: anchors.size, coins: coins.count, warns: warns.length }),
   };
 }

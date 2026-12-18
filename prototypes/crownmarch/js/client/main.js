@@ -40,6 +40,7 @@ import { createInput } from './input.js';
 import { createMinimap } from './minimap.js';
 import { KEYS } from './keys.js';
 import { createTogether } from './together.js';
+import { createKeepUI } from './keep-ui.js';
 import { rememberedGames } from './net.js';
 
 stopPageZoom(); installTooltips();
@@ -58,7 +59,7 @@ const quality = ['low', 'medium', 'high'].includes(settings.quality) ? settings.
 
 // ---------------------------------------------------------------- data
 bootText('Reading the map', 0.02);
-const [T, spec, kinds, data, ages, foes, rules, research, heroes, items, questData] = await Promise.all([
+const [T, spec, kinds, data, ages, foes, rules, research, heroes, items, questData, keepData] = await Promise.all([
   loadTuning(rel('../../data/tuning.json'), { game: 'crownmarch' }),
   fetch(rel('../../data/march.json')).then(r => r.json()),
   fetch(rel('../../data/units.json')).then(r => r.json()),
@@ -70,6 +71,7 @@ const [T, spec, kinds, data, ages, foes, rules, research, heroes, items, questDa
   fetch(rel('../../data/heroes.json')).then(r => r.json()),
   fetch(rel('../../data/items.json')).then(r => r.json()),
   fetch(rel('../../data/quests.json')).then(r => r.json()),
+  fetch(rel('../../data/keep.json')).then(r => r.json()),
   loadMarchKits(),
 ]);
 for (const k of Object.keys(kinds)) if (k.startsWith('_')) delete kinds[k];
@@ -121,7 +123,7 @@ app.canCommand = seat => seat === app.seat || (seat >= 0 && !!app.empire?.coop?.
 
 const world = await buildWorld({ scene, M, quality, shadows, progress: (t, p) => bootText(t, 0.08 + p * 0.5) });
 app.world = world;
-const units = createUnits({ renderer, scene, camera, M, spec, kinds, foes, rules, research, heroes, items, quests: questData, tuning: T, quality, seats, data, ages, testKinds: Q.has('soldiers'), stamp: bakeStamp });
+const units = createUnits({ renderer, scene, camera, M, spec, kinds, foes, rules, research, heroes, items, quests: questData, keep: keepData, tuning: T, quality, seats, data, ages, testKinds: Q.has('soldiers'), stamp: bakeStamp });
 units.setSeat(() => app.seat);
 app.units = units;
 // the page's mirror of the towns (the ghost asks the sim's own rules of it), their drawing, placing, the town panel
@@ -246,6 +248,7 @@ units.on(ev => {
   prewarmAhead(ev);
   tv.event(ev);
   armyUI.event(ev);
+  keepUI.event(ev);
   heroUI.event(ev);
   questUI.event(ev);
   groundItems.event(ev);
@@ -258,7 +261,7 @@ units.on(ev => {
     case 'b': if (app.chosenB === ev.b.id) hud.card(); break;
     case 'bp': if (app.chosenB) hud.card(); break;
     case 'gate': if (app.chosenB === ev.id) hud.card(); break;
-    case 'emp': if (ev.seat === app.seat) { app.empire = ev.e; app.simTime = ev.e.time; hud.res(); panel.refresh(); RU.refresh(); if (builder.active || cardWantsLive()) hud.card(); if (windows.find('hero')) windows.find('hero').render(); heroUI.onEmp(); if (app.online) together.onEmp(ev.e); } break;
+    case 'emp': if (ev.seat === app.seat) { app.empire = ev.e; app.simTime = ev.e.time; hud.res(); panel.refresh(); RU.refresh(); if (builder.active || cardWantsLive()) hud.card(); if (windows.find('hero')) windows.find('hero').render(); heroUI.onEmp(); if (app.online) { together.onEmp(ev.e); keepUI.maybeVote(); } } break;
     case 'tree': world.refreshGrid(); break;
     case 'unpacked': if (ev.seat === app.seat) {
       app.select(new Set(ev.ids.filter(id => units.byId.get(id)?.kind === 'worker' || true)));
@@ -310,6 +313,11 @@ let modsKey = '', modsNow = null;
 app.mods = () => { const e = app.empire; if (!e?.research) return null; const k = JSON.stringify([e.research.lv, e.profile]); if (k !== modsKey) { modsKey = k; modsNow = researchMods(research, e.research, e.profile); } return modsNow; };
 const armyUI = createArmyUI({ app, units, data, ages, rules, windows, toast, scene, M });
 app.armyUI = armyUI;
+// R8: the Black Keep's screens (the difficulty window, the Iron Regent's bar, the fight's moments, who did what)
+const keepUI = createKeepUI({ app, units, rules, windows, toast, banner: (...a) => armyUI.banner(...a) });
+app.keepUI = keepUI;
+/** R8: your difficulty vote (solo: the game's difficulty; online: your vote while it is open). */
+app.vote = level => (app.online ? together.net?.ask({ t: 'vote', ...(level == null ? {} : { level }) }) : units.vote(app.seat, level));
 // R6: the hero's screens (chooser, card, window, shops, camp)
 const heroUI = createHeroUI({ app, units, data, rules, heroes, items, windows, toast, builder });
 // R7: quest givers, quest markers, the quest offer and log, the events' banners
@@ -365,7 +373,10 @@ async function play() {
   if (app.heroId == null) {
     const q = (Q.get('hero') || '').split(':');
     let pick = heroes.classes[q[0]] ? { cls: q[0], type: heroes.types[q[1]] ? q[1] : 'freelancer' } : null;
-    if (!pick && !Q.has('play')) { pick = await heroUI.choose(); if (!pick) return; }
+    if (!pick && !Q.has('play')) { pick = await heroUI.choose({ difficulty: true }); if (!pick) return; }
+    // R8: the game's difficulty (chosen with the hero: the chooser's "The Keep's army" line; ?diff=0–7 in the address)
+    const dq = Q.get('diff'), lv = dq != null && /^[0-7]$/.test(dq) ? +dq : pick?.diff ?? heroUI.savedDifficulty();
+    if (!app.online) { units.difficulty(lv); app.tuning.difficulty = lv; }
     pick ||= { cls: 'warrior', type: 'freelancer' };
     units.prewarm([pick.cls], 0);
     app.heroId = await units.addHero(0, pick.cls, [M.places.crossing.at[0] + 9, M.places.crossing.at[1] + 7], pick.type);
@@ -796,15 +807,17 @@ document.addEventListener('click', e => {
 });
 
 // ---------------------------------------------------------------- R3: the end of the game (win: the Iron Regent falls; lose: everyone has fallen)
-app.endScreen = kind => {
+app.endScreen = (kind, summary = null) => {
   if (app.mode === 'end') return;
   windows.closeAll();
   document.querySelectorAll('.uk-toasts').forEach(el => el.remove());      // (nothing over the end of the game)
   const e = app.empire || {}, h = e.hero || {}, f = e.foes || {};
-  const stats = { time: app.simTime, age: ages.ages[(e.age || 1) - 1].name, people: e.people || 0, level: h.level || 1, kills: tally.kills, waves: tally.waves, strength: f.strength || 1, lost: tally.lost };
+  // (R8: the sim's own summary — the same for every player — when it came with the event; the page's tally before)
+  const me = summary?.seats?.find(s => s.seat === app.seat);
+  const stats = { time: summary?.time ?? app.simTime, age: me?.empire?.ageName || ages.ages[(e.age || 1) - 1].name, people: me?.empire?.people ?? (e.people || 0), level: me?.hero?.level ?? (h.level || 1), kills: me?.kills ?? tally.kills, waves: tally.waves, strength: summary?.strength ?? (f.strength || 1), lost: me?.lost ?? tally.lost, difficulty: summary?.difficulty || f.difficulty };
   setMode('end');
   hudEl.hidden = true;
-  screens.innerHTML = armyUI.endScreen(kind, stats);
+  screens.innerHTML = armyUI.endScreen(kind, stats, summary);
   screens.querySelector('.cm-end-news')?.append(news.button({ label: "What's new", className: 'cm-btn' }));
   screens.onclick = ev => {
     const a = ev.target.closest('[data-end]'); if (!a) return;
@@ -849,6 +862,7 @@ function frame(now) {
   units.update(dt);
   if (units.takeSelChanged() && app.mode === 'play') hud.card();
   armyUI.update(dt);
+  keepUI.update();
   if (app.mode === 'play' || app.mode === 'end') questUI.update(dt, camera);
   spellLook?.update(dt);
   groundItems.update(shown.x, shown.z);

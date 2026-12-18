@@ -696,6 +696,9 @@ looks in `spell-look.js` / `spell-looks.json` "foes". Save format 5, protocol 5.
   keeps 81 %. Phone (390 × 844, Low, processor 4× slower) at the Keep: the castle alone 13 ms median, the whole garrison
   standing 19–20 ms, the garrison + 60 of yours + a war band with all four captains casting + the Iron Regent fighting 26–32 ms
   (over the 20 ms budget: R12's phone pass — see the checklist's ⚠️).
+  After the follow-up (spells pierce armour, the default now): the casters gain at levels 10–30 in the class sims; a book-10
+  Death Quake ends the Iron Regent in 1.7 s; the Easy bot party at 100 % still fails — rebel-camp war bands and wave captains
+  cut its armies from 76 to 15 on the way out (151 dead in 5 minutes, 800–1,100 m from the Keep): R12's balance.
 
 **Random maps — the same recipe.** A seeded generator places: the start in the middle; the fortress in a random
 corner or edge on high ground with one causeway; rebel lands beside it; two trader towns on opposite sides, each ≥ 0.75

@@ -1,0 +1,1592 @@
+{
+ "_doc": "Crownmarch's hero items (R6): the reference map's 122 items as we use them, its numbers under our names. price = trade points to buy (sell for half; the map's item value). slot: armour / helm / weapon — one of each in the bag (the map's rule; a wand or a claymore is a weapon too). stats: armour, life, dmg, all (strength, agility and intellect each), mana, manaRegen (a share of his mana regeneration more). Charged items: charges = uses. Materials do not stack (one item = one material, as the map). `ours` = a number the map does not set or one we changed (why beside it).",
+ "bag": 6,
+ "items": {
+  "rock": {
+   "name": "Rock",
+   "group": "material",
+   "price": 10,
+   "stats": {
+    "throwRock": 100
+   },
+   "icon": "item-rock",
+   "about": "Carried: throw it at a foe within 40 m for 100 damage (it comes back to your hand)."
+  },
+  "wood": {
+   "name": "Wood",
+   "group": "material",
+   "price": 10,
+   "stats": {
+    "dmg": 5
+   },
+   "icon": "item-wood-log",
+   "about": "Carried: +5 damage."
+  },
+  "iron": {
+   "name": "Iron",
+   "group": "material",
+   "price": 15,
+   "stats": {
+    "armour": 5
+   },
+   "icon": "item-iron-ore",
+   "about": "Carried: +5 armour."
+  },
+  "herb": {
+   "name": "Herb",
+   "group": "material",
+   "price": 20,
+   "stats": {
+    "mana": 2
+   },
+   "icon": "item-herb",
+   "about": "Carried: +2 mana. Brewed into potions at a library."
+  },
+  "firestone": {
+   "name": "Firestone",
+   "group": "material",
+   "price": 20,
+   "stats": {},
+   "icon": "item-firestone",
+   "about": "Forged into armour, weapons and helms."
+  },
+  "gem": {
+   "name": "Gem",
+   "group": "material",
+   "price": 30,
+   "stats": {
+    "seeHidden": 50
+   },
+   "icon": "item-gem",
+   "about": "Carried: shows the unseen within 50 m."
+  },
+  "armour0": {
+   "name": "Basic Armour",
+   "group": "armour",
+   "slot": "armour",
+   "chain": "armour",
+   "step": 0,
+   "price": 90,
+   "stats": {
+    "armour": 20,
+    "life": 100
+   },
+   "icon": "item-light-chest"
+  },
+  "weapon0": {
+   "name": "Basic Sword",
+   "group": "weapon",
+   "slot": "weapon",
+   "chain": "weapon",
+   "step": 0,
+   "price": 90,
+   "stats": {
+    "dmg": 20
+   },
+   "icon": "item-sword",
+   "ours": "+20 damage (the map's text; its data keeps a default)"
+  },
+  "helm0": {
+   "name": "Basic Helm",
+   "group": "helm",
+   "slot": "helm",
+   "chain": "helm",
+   "step": 0,
+   "price": 100,
+   "stats": {
+    "all": 5
+   },
+   "icon": "item-light-helm",
+   "ours": "+5 to each (the text; the data keeps a default)"
+  },
+  "wand0": {
+   "name": "Basic Wand",
+   "group": "wand",
+   "slot": "weapon",
+   "chain": "wand",
+   "step": 0,
+   "price": 90,
+   "stats": {
+    "mana": 10,
+    "manaRegen": 0.1
+   },
+   "icon": "item-wand"
+  },
+  "armour1": {
+   "name": "Armour 1",
+   "group": "armour",
+   "slot": "armour",
+   "chain": "armour",
+   "step": 1,
+   "price": 180,
+   "stats": {
+    "armour": 50,
+    "life": 250
+   },
+   "icon": "item-light-chest"
+  },
+  "weapon1": {
+   "name": "Sword 1",
+   "group": "weapon",
+   "slot": "weapon",
+   "chain": "weapon",
+   "step": 1,
+   "price": 180,
+   "stats": {
+    "dmg": 50
+   },
+   "icon": "item-sword"
+  },
+  "helm1": {
+   "name": "Helm 1",
+   "group": "helm",
+   "slot": "helm",
+   "chain": "helm",
+   "step": 1,
+   "price": 160,
+   "stats": {
+    "all": 10
+   },
+   "icon": "item-light-helm"
+  },
+  "wand1": {
+   "name": "Wand 1",
+   "group": "wand",
+   "slot": "weapon",
+   "chain": "wand",
+   "step": 1,
+   "price": 160,
+   "stats": {
+    "mana": 25,
+    "manaRegen": 0.2
+   },
+   "icon": "item-wand"
+  },
+  "armour2": {
+   "name": "Armour 2",
+   "group": "armour",
+   "slot": "armour",
+   "chain": "armour",
+   "step": 2,
+   "price": 270,
+   "stats": {
+    "armour": 70,
+    "life": 500
+   },
+   "icon": "item-light-chest"
+  },
+  "weapon2": {
+   "name": "Sword 2",
+   "group": "weapon",
+   "slot": "weapon",
+   "chain": "weapon",
+   "step": 2,
+   "price": 270,
+   "stats": {
+    "dmg": 100
+   },
+   "icon": "item-sword"
+  },
+  "helm2": {
+   "name": "Helm 2",
+   "group": "helm",
+   "slot": "helm",
+   "chain": "helm",
+   "step": 2,
+   "price": 220,
+   "stats": {
+    "all": 20
+   },
+   "icon": "item-light-helm"
+  },
+  "wand2": {
+   "name": "Wand 2",
+   "group": "wand",
+   "slot": "weapon",
+   "chain": "wand",
+   "step": 2,
+   "price": 230,
+   "stats": {
+    "mana": 50,
+    "manaRegen": 0.3
+   },
+   "icon": "item-wand"
+  },
+  "armour3": {
+   "name": "Armour 3",
+   "group": "armour",
+   "slot": "armour",
+   "chain": "armour",
+   "step": 3,
+   "price": 360,
+   "stats": {
+    "armour": 100,
+    "life": 1000
+   },
+   "icon": "item-light-chest"
+  },
+  "weapon3": {
+   "name": "Sword 3",
+   "group": "weapon",
+   "slot": "weapon",
+   "chain": "weapon",
+   "step": 3,
+   "price": 360,
+   "stats": {
+    "dmg": 175
+   },
+   "icon": "item-sword"
+  },
+  "helm3": {
+   "name": "Helm 3",
+   "group": "helm",
+   "slot": "helm",
+   "chain": "helm",
+   "step": 3,
+   "price": 280,
+   "stats": {
+    "all": 35
+   },
+   "icon": "item-light-helm"
+  },
+  "wand3": {
+   "name": "Wand 3",
+   "group": "wand",
+   "slot": "weapon",
+   "chain": "wand",
+   "step": 3,
+   "price": 300,
+   "stats": {
+    "mana": 100,
+    "manaRegen": 0.4
+   },
+   "icon": "item-wand"
+  },
+  "armour4": {
+   "name": "Armour 4",
+   "group": "armour",
+   "slot": "armour",
+   "chain": "armour",
+   "step": 4,
+   "price": 450,
+   "stats": {
+    "armour": 125,
+    "life": 2000
+   },
+   "icon": "item-medium-chest"
+  },
+  "weapon4": {
+   "name": "Sword 4",
+   "group": "weapon",
+   "slot": "weapon",
+   "chain": "weapon",
+   "step": 4,
+   "price": 450,
+   "stats": {
+    "dmg": 250
+   },
+   "icon": "item-longsword"
+  },
+  "helm4": {
+   "name": "Helm 4",
+   "group": "helm",
+   "slot": "helm",
+   "chain": "helm",
+   "step": 4,
+   "price": 340,
+   "stats": {
+    "all": 50
+   },
+   "icon": "item-medium-helm"
+  },
+  "wand4": {
+   "name": "Wand 4",
+   "group": "wand",
+   "slot": "weapon",
+   "chain": "wand",
+   "step": 4,
+   "price": 370,
+   "stats": {
+    "mana": 200,
+    "manaRegen": 0.5
+   },
+   "icon": "item-scepter",
+   "ours": "+200 mana (the text; the data keeps a default)"
+  },
+  "armour5": {
+   "name": "Armour 5",
+   "group": "armour",
+   "slot": "armour",
+   "chain": "armour",
+   "step": 5,
+   "price": 540,
+   "stats": {
+    "armour": 150,
+    "life": 3500
+   },
+   "icon": "item-medium-chest"
+  },
+  "weapon5": {
+   "name": "Sword 5",
+   "group": "weapon",
+   "slot": "weapon",
+   "chain": "weapon",
+   "step": 5,
+   "price": 540,
+   "stats": {
+    "dmg": 350
+   },
+   "icon": "item-longsword"
+  },
+  "helm5": {
+   "name": "Helm 5",
+   "group": "helm",
+   "slot": "helm",
+   "chain": "helm",
+   "step": 5,
+   "price": 400,
+   "stats": {
+    "all": 70
+   },
+   "icon": "item-medium-helm"
+  },
+  "wand5": {
+   "name": "Wand 5",
+   "group": "wand",
+   "slot": "weapon",
+   "chain": "wand",
+   "step": 5,
+   "price": 440,
+   "stats": {
+    "mana": 350,
+    "manaRegen": 0.6
+   },
+   "icon": "item-scepter"
+  },
+  "armour6": {
+   "name": "Armour 6",
+   "group": "armour",
+   "slot": "armour",
+   "chain": "armour",
+   "step": 6,
+   "price": 630,
+   "stats": {
+    "armour": 175,
+    "life": 5000
+   },
+   "icon": "item-medium-chest"
+  },
+  "weapon6": {
+   "name": "Sword 6",
+   "group": "weapon",
+   "slot": "weapon",
+   "chain": "weapon",
+   "step": 6,
+   "price": 630,
+   "stats": {
+    "dmg": 500
+   },
+   "icon": "item-longsword"
+  },
+  "helm6": {
+   "name": "Helm 6",
+   "group": "helm",
+   "slot": "helm",
+   "chain": "helm",
+   "step": 6,
+   "price": 460,
+   "stats": {
+    "all": 90
+   },
+   "icon": "item-medium-helm"
+  },
+  "wand6": {
+   "name": "Wand 6",
+   "group": "wand",
+   "slot": "weapon",
+   "chain": "wand",
+   "step": 6,
+   "price": 510,
+   "stats": {
+    "mana": 500,
+    "manaRegen": 0.7
+   },
+   "icon": "item-scepter"
+  },
+  "armour7": {
+   "name": "Armour 7",
+   "group": "armour",
+   "slot": "armour",
+   "chain": "armour",
+   "step": 7,
+   "price": 720,
+   "stats": {
+    "armour": 200,
+    "life": 7000
+   },
+   "icon": "item-medium-chest"
+  },
+  "weapon7": {
+   "name": "Sword 7",
+   "group": "weapon",
+   "slot": "weapon",
+   "chain": "weapon",
+   "step": 7,
+   "price": 720,
+   "stats": {
+    "dmg": 700
+   },
+   "icon": "item-longsword"
+  },
+  "helm7": {
+   "name": "Helm 7",
+   "group": "helm",
+   "slot": "helm",
+   "chain": "helm",
+   "step": 7,
+   "price": 520,
+   "stats": {
+    "all": 115
+   },
+   "icon": "item-medium-helm"
+  },
+  "wand7": {
+   "name": "Wand 7",
+   "group": "wand",
+   "slot": "weapon",
+   "chain": "wand",
+   "step": 7,
+   "price": 580,
+   "stats": {
+    "mana": 750,
+    "manaRegen": 0.8
+   },
+   "icon": "item-scepter"
+  },
+  "armour8": {
+   "name": "Armour 8",
+   "group": "armour",
+   "slot": "armour",
+   "chain": "armour",
+   "step": 8,
+   "price": 810,
+   "stats": {
+    "armour": 225,
+    "life": 10000
+   },
+   "icon": "item-heavy-chest"
+  },
+  "weapon8": {
+   "name": "Sword 8",
+   "group": "weapon",
+   "slot": "weapon",
+   "chain": "weapon",
+   "step": 8,
+   "price": 810,
+   "stats": {
+    "dmg": 1000
+   },
+   "icon": "item-sword2h"
+  },
+  "helm8": {
+   "name": "Helm 8",
+   "group": "helm",
+   "slot": "helm",
+   "chain": "helm",
+   "step": 8,
+   "price": 580,
+   "stats": {
+    "all": 130
+   },
+   "icon": "item-heavy-helm"
+  },
+  "wand8": {
+   "name": "Wand 8",
+   "group": "wand",
+   "slot": "weapon",
+   "chain": "wand",
+   "step": 8,
+   "price": 650,
+   "stats": {
+    "mana": 1000,
+    "manaRegen": 0.9
+   },
+   "icon": "item-staff"
+  },
+  "armour9": {
+   "name": "Armour 9",
+   "group": "armour",
+   "slot": "armour",
+   "chain": "armour",
+   "step": 9,
+   "price": 900,
+   "stats": {
+    "armour": 250,
+    "life": 13500
+   },
+   "icon": "item-heavy-chest"
+  },
+  "weapon9": {
+   "name": "Sword 9",
+   "group": "weapon",
+   "slot": "weapon",
+   "chain": "weapon",
+   "step": 9,
+   "price": 900,
+   "stats": {
+    "dmg": 1400
+   },
+   "icon": "item-sword2h"
+  },
+  "helm9": {
+   "name": "Helm 9",
+   "group": "helm",
+   "slot": "helm",
+   "chain": "helm",
+   "step": 9,
+   "price": 640,
+   "stats": {
+    "all": 150
+   },
+   "icon": "item-heavy-helm"
+  },
+  "wand9": {
+   "name": "Wand 9",
+   "group": "wand",
+   "slot": "weapon",
+   "chain": "wand",
+   "step": 9,
+   "price": 720,
+   "stats": {
+    "mana": 1500,
+    "manaRegen": 1
+   },
+   "icon": "item-staff"
+  },
+  "armour10": {
+   "name": "Armour 10",
+   "group": "armour",
+   "slot": "armour",
+   "chain": "armour",
+   "step": 10,
+   "price": 990,
+   "stats": {
+    "armour": 275,
+    "life": 17500
+   },
+   "icon": "item-heavy-chest"
+  },
+  "weapon10": {
+   "name": "Sword 10",
+   "group": "weapon",
+   "slot": "weapon",
+   "chain": "weapon",
+   "step": 10,
+   "price": 990,
+   "stats": {
+    "dmg": 1900
+   },
+   "icon": "item-sword2h"
+  },
+  "helm10": {
+   "name": "Helm 10",
+   "group": "helm",
+   "slot": "helm",
+   "chain": "helm",
+   "step": 10,
+   "price": 710,
+   "stats": {
+    "all": 175
+   },
+   "icon": "item-heavy-helm"
+  },
+  "wand10": {
+   "name": "Wand 10",
+   "group": "wand",
+   "slot": "weapon",
+   "chain": "wand",
+   "step": 10,
+   "price": 790,
+   "stats": {
+    "mana": 2000,
+    "manaRegen": 1.1
+   },
+   "icon": "item-staff"
+  },
+  "armour11": {
+   "name": "Armour 11",
+   "group": "armour",
+   "slot": "armour",
+   "chain": "armour",
+   "step": 11,
+   "price": 1080,
+   "stats": {
+    "armour": 300,
+    "life": 22500
+   },
+   "icon": "item-heavy-chest"
+  },
+  "weapon11": {
+   "name": "Sword 11",
+   "group": "weapon",
+   "slot": "weapon",
+   "chain": "weapon",
+   "step": 11,
+   "price": 1080,
+   "stats": {
+    "dmg": 2500
+   },
+   "icon": "item-sword2h"
+  },
+  "helm11": {
+   "name": "Helm 11",
+   "group": "helm",
+   "slot": "helm",
+   "chain": "helm",
+   "step": 11,
+   "price": 780,
+   "stats": {
+    "all": 200
+   },
+   "icon": "item-heavy-helm"
+  },
+  "wand11": {
+   "name": "Wand 11",
+   "group": "wand",
+   "slot": "weapon",
+   "chain": "wand",
+   "step": 11,
+   "price": 860,
+   "stats": {
+    "mana": 3000,
+    "manaRegen": 1.2
+   },
+   "icon": "item-staff"
+  },
+  "armour12": {
+   "name": "Armour 12",
+   "group": "armour",
+   "slot": "armour",
+   "chain": "armour",
+   "step": 12,
+   "price": 1170,
+   "stats": {
+    "armour": 350,
+    "life": 27500
+   },
+   "icon": "item-goldmane-chest"
+  },
+  "weapon12": {
+   "name": "Sword 12",
+   "group": "weapon",
+   "slot": "weapon",
+   "chain": "weapon",
+   "step": 12,
+   "price": 1170,
+   "stats": {
+    "dmg": 3150
+   },
+   "icon": "item-sword2h"
+  },
+  "helm12": {
+   "name": "Helm 12",
+   "group": "helm",
+   "slot": "helm",
+   "chain": "helm",
+   "step": 12,
+   "price": 840,
+   "stats": {
+    "all": 240
+   },
+   "icon": "item-goldmane-helm"
+  },
+  "wand12": {
+   "name": "Wand 12",
+   "group": "wand",
+   "slot": "weapon",
+   "chain": "wand",
+   "step": 12,
+   "price": 930,
+   "stats": {
+    "mana": 4000,
+    "manaRegen": 1.3
+   },
+   "icon": "item-orb"
+  },
+  "armour13": {
+   "name": "Armour 13",
+   "group": "armour",
+   "slot": "armour",
+   "chain": "armour",
+   "step": 13,
+   "price": 1260,
+   "stats": {
+    "armour": 400,
+    "life": 35000
+   },
+   "icon": "item-goldmane-chest",
+   "ours": "the data (400 armour, 35,000 life, 1,260); the map's text says 350 / 27,500 / 1,170"
+  },
+  "weapon13": {
+   "name": "Sword 13",
+   "group": "weapon",
+   "slot": "weapon",
+   "chain": "weapon",
+   "step": 13,
+   "price": 1260,
+   "stats": {
+    "dmg": 4000
+   },
+   "icon": "item-sword2h"
+  },
+  "helm13": {
+   "name": "Helm 13",
+   "group": "helm",
+   "slot": "helm",
+   "chain": "helm",
+   "step": 13,
+   "price": 900,
+   "stats": {
+    "all": 280
+   },
+   "icon": "item-goldmane-helm"
+  },
+  "wand13": {
+   "name": "Wand 13",
+   "group": "wand",
+   "slot": "weapon",
+   "chain": "wand",
+   "step": 13,
+   "price": 1000,
+   "stats": {
+    "mana": 5000,
+    "manaRegen": 1.4
+   },
+   "icon": "item-orb"
+  },
+  "armour14": {
+   "name": "Armour 14",
+   "group": "armour",
+   "slot": "armour",
+   "chain": "armour",
+   "step": 14,
+   "price": 1350,
+   "stats": {
+    "armour": 450,
+    "life": 45000
+   },
+   "icon": "item-goldmane-chest"
+  },
+  "weapon14": {
+   "name": "Sword 14",
+   "group": "weapon",
+   "slot": "weapon",
+   "chain": "weapon",
+   "step": 14,
+   "price": 1350,
+   "stats": {
+    "dmg": 5000
+   },
+   "icon": "item-sword2h"
+  },
+  "helm14": {
+   "name": "Helm 14",
+   "group": "helm",
+   "slot": "helm",
+   "chain": "helm",
+   "step": 14,
+   "price": 960,
+   "stats": {
+    "all": 335
+   },
+   "icon": "item-goldmane-helm"
+  },
+  "wand14": {
+   "name": "Wand 14",
+   "group": "wand",
+   "slot": "weapon",
+   "chain": "wand",
+   "step": 14,
+   "price": 1070,
+   "stats": {
+    "mana": 7000,
+    "manaRegen": 1.5
+   },
+   "icon": "item-orb"
+  },
+  "armour15": {
+   "name": "Armour 15",
+   "group": "armour",
+   "slot": "armour",
+   "chain": "armour",
+   "step": 15,
+   "price": 1440,
+   "stats": {
+    "armour": 500,
+    "life": 60000
+   },
+   "icon": "item-goldmane-chest"
+  },
+  "weapon15": {
+   "name": "Sword 15",
+   "group": "weapon",
+   "slot": "weapon",
+   "chain": "weapon",
+   "step": 15,
+   "price": 1440,
+   "stats": {
+    "dmg": 6500
+   },
+   "icon": "item-sword2h"
+  },
+  "helm15": {
+   "name": "Helm 15",
+   "group": "helm",
+   "slot": "helm",
+   "chain": "helm",
+   "step": 15,
+   "price": 1020,
+   "stats": {
+    "all": 400
+   },
+   "icon": "item-goldmane-helm"
+  },
+  "wand15": {
+   "name": "Wand 15",
+   "group": "wand",
+   "slot": "weapon",
+   "chain": "wand",
+   "step": 15,
+   "price": 1140,
+   "stats": {
+    "mana": 10000,
+    "manaRegen": 1.6
+   },
+   "icon": "item-orb"
+  },
+  "claymore0": {
+   "name": "Basic Claymore",
+   "group": "claymore",
+   "slot": "weapon",
+   "chain": "claymore",
+   "step": 0,
+   "price": 1570,
+   "stats": {
+    "dmg": 8000
+   },
+   "icon": "item-sword2h"
+  },
+  "claymore1": {
+   "name": "Claymore 1",
+   "group": "claymore",
+   "slot": "weapon",
+   "chain": "claymore",
+   "step": 1,
+   "price": 1720,
+   "stats": {
+    "dmg": 11000
+   },
+   "icon": "item-sword2h"
+  },
+  "claymore2": {
+   "name": "Claymore 2",
+   "group": "claymore",
+   "slot": "weapon",
+   "chain": "claymore",
+   "step": 2,
+   "price": 1870,
+   "stats": {
+    "dmg": 15000
+   },
+   "icon": "item-sword2h"
+  },
+  "claymore3": {
+   "name": "Claymore 3",
+   "group": "claymore",
+   "slot": "weapon",
+   "chain": "claymore",
+   "step": 3,
+   "price": 2020,
+   "stats": {
+    "dmg": 20000
+   },
+   "icon": "item-sword2h"
+  },
+  "claymore4": {
+   "name": "Claymore 4",
+   "group": "claymore",
+   "slot": "weapon",
+   "chain": "claymore",
+   "step": 4,
+   "price": 2170,
+   "stats": {
+    "dmg": 26000
+   },
+   "icon": "item-sword2h"
+  },
+  "claymore5": {
+   "name": "Claymore 5",
+   "group": "claymore",
+   "slot": "weapon",
+   "chain": "claymore",
+   "step": 5,
+   "price": 2320,
+   "stats": {
+    "dmg": 33000
+   },
+   "icon": "item-sword2h"
+  },
+  "heal1": {
+   "name": "Healing Potion",
+   "group": "potion",
+   "price": 20,
+   "charges": 1,
+   "use": {
+    "heal": 0.5
+   },
+   "herbs": 1,
+   "icon": "item-potion-heal",
+   "ours2": "one use (the text; the data keeps a default)"
+  },
+  "heal2": {
+   "name": "Greater Healing Potion",
+   "group": "potion",
+   "price": 60,
+   "charges": 3,
+   "use": {
+    "heal": 0.5
+   },
+   "herbs": 3,
+   "icon": "item-potion-heal"
+  },
+  "heal3": {
+   "name": "Major Healing Potion",
+   "group": "potion",
+   "price": 100,
+   "charges": 5,
+   "use": {
+    "heal": 0.5
+   },
+   "herbs": 5,
+   "icon": "item-potion-heal"
+  },
+  "mana1": {
+   "name": "Mana Potion",
+   "group": "potion",
+   "price": 20,
+   "charges": 1,
+   "use": {
+    "mana": 0.5
+   },
+   "herbs": 1,
+   "icon": "item-potion-mana",
+   "ours2": "one use (the text; the data keeps a default)"
+  },
+  "mana2": {
+   "name": "Greater Mana Potion",
+   "group": "potion",
+   "price": 60,
+   "charges": 3,
+   "use": {
+    "mana": 0.5
+   },
+   "herbs": 3,
+   "icon": "item-potion-mana"
+  },
+  "mana3": {
+   "name": "Major Mana Potion",
+   "group": "potion",
+   "price": 100,
+   "charges": 5,
+   "use": {
+    "mana": 0.5
+   },
+   "herbs": 5,
+   "icon": "item-potion-mana"
+  },
+  "unseen1": {
+   "name": "Unseen Potion",
+   "group": "potion",
+   "price": 20,
+   "charges": 3,
+   "use": {
+    "unseen": 30
+   },
+   "herbs": 1,
+   "icon": "item-potion-shadow"
+  },
+  "unseen2": {
+   "name": "Greater Unseen Potion",
+   "group": "potion",
+   "price": 60,
+   "charges": 9,
+   "use": {
+    "unseen": 30
+   },
+   "herbs": 3,
+   "icon": "item-potion-shadow"
+  },
+  "unseen3": {
+   "name": "Major Unseen Potion",
+   "group": "potion",
+   "price": 100,
+   "charges": 15,
+   "use": {
+    "unseen": 30
+   },
+   "herbs": 5,
+   "icon": "item-potion-shadow"
+  },
+  "speed1": {
+   "name": "Speed Potion",
+   "group": "potion",
+   "price": 40,
+   "charges": 5,
+   "use": {
+    "speed": 0.5,
+    "secs": 30
+   },
+   "herbs": 2,
+   "icon": "item-potion-speed",
+   "ours": "40 trade points (the map's text; its data asks 1 — a slip)"
+  },
+  "speed2": {
+   "name": "Major Speed Potion",
+   "group": "potion",
+   "price": 80,
+   "charges": 10,
+   "use": {
+    "speed": 0.5,
+    "secs": 30
+   },
+   "herbs": null,
+   "icon": "item-potion-speed"
+  },
+  "life": {
+   "name": "Life Potion",
+   "group": "potion",
+   "price": 60,
+   "charges": 1,
+   "use": {
+    "life": 1
+   },
+   "herbs": 3,
+   "icon": "item-potion-life",
+   "ours2": "one use (the text; the data keeps a default)"
+  },
+  "horn1": {
+   "name": "Captain's Horn",
+   "group": "horn",
+   "price": 450,
+   "stats": {},
+   "aura": {
+    "dmg": 0.25,
+    "reach": 50
+   },
+   "icon": "item-war-horn",
+   "about": "Carried: your soldiers within 50 m (not heroes, not machines) deal 25% more damage."
+  },
+  "horn2": {
+   "name": "General's Horn",
+   "group": "horn",
+   "price": 900,
+   "stats": {},
+   "aura": {
+    "dmg": 0.5,
+    "reach": 50
+   },
+   "icon": "item-war-horn",
+   "about": "Carried: your soldiers within 50 m (not heroes, not machines) deal 50% more damage."
+  },
+  "horn3": {
+   "name": "Great Horn",
+   "group": "horn",
+   "price": 1800,
+   "stats": {},
+   "aura": {
+    "dmg": 0.75,
+    "reach": 50
+   },
+   "icon": "item-war-horn",
+   "about": "Carried: your soldiers within 50 m (not heroes, not machines) deal 75% more damage."
+  },
+  "ward1": {
+   "name": "Healing Ward",
+   "group": "ward",
+   "price": 5,
+   "charges": 1,
+   "use": {
+    "ward": {
+     "heal": 0.02,
+     "reach": 33.3,
+     "secs": 40
+    }
+   },
+   "icon": "item-healing-ward",
+   "ours": "the ward: 2% life a second to friends within 33 m for 40 s (the engine default the map keeps)"
+  },
+  "ward2": {
+   "name": "Healing Wards",
+   "group": "ward",
+   "price": 15,
+   "charges": 3,
+   "use": {
+    "ward": {
+     "heal": 0.02,
+     "reach": 33.3,
+     "secs": 40
+    }
+   },
+   "icon": "item-healing-ward",
+   "ours": "3 uses (unset)"
+  },
+  "ward3": {
+   "name": "Many Healing Wards",
+   "group": "ward",
+   "price": 25,
+   "charges": 5,
+   "use": {
+    "ward": {
+     "heal": 0.02,
+     "reach": 33.3,
+     "secs": 40
+    }
+   },
+   "icon": "item-healing-ward"
+  },
+  "scroll1": {
+   "name": "Scroll of Renewing",
+   "group": "scroll",
+   "price": 10,
+   "charges": 1,
+   "use": {
+    "renew": {
+     "heal": 0.25,
+     "reach": 40
+    }
+   },
+   "icon": "item-scroll",
+   "ours": "heals 25% of their life to friends within 40 m (the engine default the map keeps)"
+  },
+  "scroll2": {
+   "name": "Greater Scroll of Renewing",
+   "group": "scroll",
+   "price": 30,
+   "charges": 3,
+   "use": {
+    "renew": {
+     "heal": 0.25,
+     "reach": 40
+    }
+   },
+   "icon": "item-scroll"
+  },
+  "gift_str": {
+   "name": "Gift of Strength",
+   "group": "gift",
+   "price": 0,
+   "charges": 1,
+   "use": {
+    "attr": "str",
+    "n": 10
+   },
+   "icon": "item-gift-strength",
+   "ours": "used up for +10 strength for good (the map keeps the bonus while carried)"
+  },
+  "gift_agi": {
+   "name": "Gift of Agility",
+   "group": "gift",
+   "price": 0,
+   "charges": 1,
+   "use": {
+    "attr": "agi",
+    "n": 10
+   },
+   "icon": "item-gift-agility"
+  },
+  "gift_int": {
+   "name": "Gift of Intellect",
+   "group": "gift",
+   "price": 0,
+   "charges": 1,
+   "use": {
+    "attr": "int",
+    "n": 10
+   },
+   "icon": "item-gift-intellect"
+  },
+  "gift_power": {
+   "name": "Gift of Power",
+   "group": "gift",
+   "price": 0,
+   "charges": 3,
+   "use": {
+    "levels": 1
+   },
+   "icon": "item-gift-power",
+   "ours": "one level a use (the item's text; its ability text says three)"
+  },
+  "manual": {
+   "name": "Builder's Book",
+   "group": "type",
+   "price": 0,
+   "noSell": true,
+   "icon": "item-tome",
+   "about": "Puts camp kits together from the materials in your bag."
+  },
+  "calltoarms": {
+   "name": "Call to Arms",
+   "group": "type",
+   "price": 0,
+   "noSell": true,
+   "icon": "rally-banner",
+   "use": {
+    "call": true
+   },
+   "charges": null,
+   "about": "Every mercenary of yours steps out beside you."
+  },
+  "kit_hideout": {
+   "name": "Hideout Kit",
+   "group": "kit",
+   "price": 5000,
+   "noSell": true,
+   "kit": "camp_hideout",
+   "need": {
+    "rock": 2,
+    "wood": 2,
+    "iron": 1
+   },
+   "req": null,
+   "place": null,
+   "icon": null,
+   "about": "Pitch it beside you to raise a Hideout."
+  },
+  "kit_fire": {
+   "name": "Campfire Kit",
+   "group": "kit",
+   "price": 2500,
+   "noSell": true,
+   "kit": "camp_fire",
+   "need": {
+    "rock": 2,
+    "firestone": 1
+   },
+   "req": "camp_hideout",
+   "place": null,
+   "icon": null,
+   "about": "Pitch it beside you to raise a Campfire."
+  },
+  "kit_forge": {
+   "name": "Forge Kit",
+   "group": "kit",
+   "price": 4000,
+   "noSell": true,
+   "kit": "camp_forge",
+   "need": {
+    "rock": 1,
+    "wood": 1,
+    "iron": 2
+   },
+   "req": "camp_hideout",
+   "place": null,
+   "icon": null,
+   "about": "Pitch it beside you to raise a Forge."
+  },
+  "kit_library": {
+   "name": "Library Kit",
+   "group": "kit",
+   "price": 5000,
+   "noSell": true,
+   "kit": "camp_library",
+   "need": {
+    "rock": 2,
+    "wood": 2
+   },
+   "req": "camp_hideout",
+   "place": null,
+   "icon": null,
+   "about": "Pitch it beside you to raise a Library."
+  },
+  "kit_crate": {
+   "name": "Storage Crate Kit",
+   "group": "kit",
+   "price": 3000,
+   "noSell": true,
+   "kit": "camp_crate",
+   "need": {
+    "wood": 2
+   },
+   "req": "camp_hideout",
+   "place": null,
+   "icon": null,
+   "about": "Pitch it beside you to raise a Storage Crate."
+  },
+  "kit_spiketrap": {
+   "name": "Spike Trap Kit",
+   "group": "kit",
+   "price": 500,
+   "noSell": true,
+   "kit": "camp_spiketrap",
+   "need": {
+    "wood": 1
+   },
+   "req": "camp_hideout",
+   "place": null,
+   "icon": null,
+   "about": "Pitch it beside you to raise a Spike Trap."
+  },
+  "kit_landmine": {
+   "name": "Land Mine Kit",
+   "group": "kit",
+   "price": 1500,
+   "noSell": true,
+   "kit": "camp_landmine",
+   "need": {
+    "iron": 2
+   },
+   "req": "camp_forge",
+   "place": null,
+   "icon": null,
+   "about": "Pitch it beside you to raise a Land Mine."
+  },
+  "kit_temple": {
+   "name": "Temple Kit",
+   "group": "kit",
+   "price": 4000,
+   "noSell": true,
+   "kit": "camp_temple",
+   "need": {
+    "rock": 2,
+    "iron": 2
+   },
+   "req": "camp_hideout",
+   "place": "camp_library",
+   "icon": null,
+   "about": "Pitch it beside you to raise a Temple."
+  },
+  "kit_tower1": {
+   "name": "Tower Kit",
+   "group": "kit",
+   "price": 1000,
+   "noSell": true,
+   "kit": "camp_tower1",
+   "need": {
+    "rock": 4,
+    "wood": 1
+   },
+   "req": null,
+   "place": null,
+   "icon": null,
+   "about": "Pitch it beside you to raise a Tower."
+  }
+ },
+ "shops": {
+  "resource": {
+   "name": "Resource Trader",
+   "keeper": "trade_merchant",
+   "sells": [
+    "rock",
+    "wood",
+    "iron",
+    "herb",
+    "firestone",
+    "gem"
+   ],
+   "about": "Materials for forging, brewing and the Builder's camp."
+  },
+  "weapons": {
+   "name": "Weapon Smith",
+   "keeper": "trade_smith",
+   "sells": [
+    "weapon1",
+    "weapon3",
+    "weapon5",
+    "weapon7",
+    "weapon9",
+    "weapon11",
+    "wand1",
+    "wand3",
+    "wand5",
+    "wand7",
+    "wand9",
+    "wand11"
+   ],
+   "about": "Swords and wands."
+  },
+  "armour": {
+   "name": "Armour Smith",
+   "keeper": "trade_smith_charcoal",
+   "sells": [
+    "helm1",
+    "helm3",
+    "helm5",
+    "helm7",
+    "helm9",
+    "helm11",
+    "armour1",
+    "armour3",
+    "armour5",
+    "armour7",
+    "armour9",
+    "armour11"
+   ],
+   "about": "Helms and armour."
+  },
+  "priestess": {
+   "name": "Priestess",
+   "keeper": "trade_priest",
+   "sells": [
+    "heal1",
+    "heal2",
+    "heal3",
+    "mana1",
+    "mana2",
+    "mana3",
+    "unseen1",
+    "unseen2",
+    "unseen3",
+    "speed1",
+    "speed2",
+    "life"
+   ],
+   "about": "Potions: healing, mana, unseen, speed and an extra life."
+  },
+  "merchant": {
+   "name": "Merchant",
+   "keeper": "trade_merchant_plum",
+   "sells": [
+    "horn1",
+    "horn2",
+    "horn3",
+    "ward1",
+    "ward2",
+    "ward3",
+    "scroll1",
+    "scroll2",
+    "weapon13",
+    "weapon15",
+    "claymore1",
+    "claymore3"
+   ],
+   "about": "Horns, wards, scrolls and the best blades."
+  },
+  "captain": {
+   "name": "The Captain",
+   "keeper": "trade_guard",
+   "mercs": [
+    "merc_warrior",
+    "merc_archer",
+    "merc_breaker",
+    "merc_cleric",
+    "merc_defender",
+    "merc_berserker",
+    "merc_nightrider",
+    "merc_ranger",
+    "merc_rogue",
+    "merc_enchanter",
+    "merc_warlord"
+   ],
+   "about": "Sells mercenaries to Generals."
+  }
+ },
+ "shopOrder": [
+  "resource",
+  "weapons",
+  "armour",
+  "priestess",
+  "merchant",
+  "captain"
+ ],
+ "shopStock": "ours: every shop always has stock (the map's stock settings are mostly the engine's defaults)",
+ "forging": {
+  "_doc": "At a forge: the pieces and materials must be in the forge (one item = one). Improving tests the chain from its lowest piece up and improves the first it finds (the map). No chance, no level asked; nothing is used up when something is missing.",
+  "chains": {
+   "armour": {
+    "basic": {
+     "iron": 2,
+     "firestone": 1,
+     "gem": 1
+    },
+    "step": {
+     "iron": 2,
+     "firestone": 1,
+     "gem": 1
+    },
+    "steps": 15
+   },
+   "weapon": {
+    "basic": {
+     "iron": 2,
+     "firestone": 1,
+     "gem": 1
+    },
+    "step": {
+     "iron": 2,
+     "firestone": 1,
+     "gem": 1
+    },
+    "steps": 15
+   },
+   "helm": {
+    "basic": {
+     "iron": 1,
+     "firestone": 1,
+     "gem": 2
+    },
+    "step": {
+     "iron": 2,
+     "firestone": 1
+    },
+    "steps": 15
+   },
+   "wand": {
+    "basic": {
+     "wood": 1,
+     "herb": 1,
+     "gem": 2
+    },
+    "step": {
+     "wood": 2,
+     "herb": 1,
+     "gem": 1
+    },
+    "steps": 15
+   },
+   "claymore": {
+    "basic": {
+     "gem": 3,
+     "firestone": 2,
+     "weapon15": 1
+    },
+    "step": {
+     "gem": 5
+    },
+    "steps": 5
+   }
+  },
+  "order": [
+   "armour",
+   "weapon",
+   "helm",
+   "wand",
+   "claymore"
+  ]
+ },
+ "brewing": {
+  "_doc": "At a library: herbs in its slots (5) become a potion there.",
+  "recipes": {
+   "heal1": 1,
+   "heal2": 3,
+   "heal3": 5,
+   "mana1": 1,
+   "mana2": 3,
+   "mana3": 5,
+   "unseen1": 1,
+   "unseen2": 3,
+   "unseen3": 5,
+   "speed1": 2,
+   "life": 3
+  }
+ }
+}

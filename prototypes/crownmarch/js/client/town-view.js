@@ -55,7 +55,7 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
   const eraOf = b => ERA.bands[bandOf(b.seat)] || ERA.bands[0];
   /** A plain building in its era: the band's walls and roof (a landmark keeps its own walls; from the third band its roof too follows). */
   const era = (b, spec, landmark = false) => { const E = eraOf(b); if (!landmark) Object.assign(spec, { style: E.style, roofKind: E.roofKind, ...(E.roofShape && spec.cells?.[0] >= 3 ? { roofShape: E.roofShape } : {}) }); else if (bandOf(b.seat) >= 2 && E.roofKind) spec.roofKind = E.roofKind; return spec; };
-  const fortStyle = b => { const k = K[b.kind]; return k.tower ? (ERA.towers[b.kind] || 'palisade') : ERA.walls[k.tier || 1] || 'palisade'; };
+  const fortStyle = b => { const k = K[b.kind]; if (k.campTower) return k.campTower <= 3 ? 'palisade' : k.campTower <= 6 ? 'town' : 'castle'; return k.tower ? (ERA.towers[b.kind] || 'palisade') : ERA.walls[k.tier || 1] || 'palisade'; };
   /** A house spec for a building kind (the hut tiers, landmarks, plain houses). */
   function houseSpec(kind, b, tier = 0) {
     const at = [b.x, b.z], facing = facingOf(b), seed = seedOf(b) % 9973;
@@ -108,6 +108,23 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
     if (kind === 'coalplant') out.push({ kind: 'log-pile', at: at(4.6, -4.2), facing: f }, { kind: 'stone-pile', at: at(-4.6, -4.4), facing: f });
     if (kind === 'smallplant') out.push({ kind: 'timber-pile', at: at(4.4, -4.4), facing: f });
   }
+  /** R6: the hero's camp buildings drawn from the House Kit's camp and trade pieces. */
+  function campPieces(b, D) {
+    const f = facingOf(b), c = Math.cos(f), s = Math.sin(f), cx = b.x, cz = b.z;
+    const at = (lx, lz) => [cx + lx * c + lz * s, cz - lx * s + lz * c];
+    const P = (kind, lx, lz, o = {}) => D.props.push({ kind, at: at(lx, lz), facing: f + (o.turn || 0), ...o });
+    switch (b.kind) {
+      case 'camp_hideout': D.pads.push({ at: [cx, cz], size: [7, 7], surface: 'earth' }); P('tent', 0, 0.6); P('log-pile', -2.6, -2.4, { turn: 0.5 }); P('hay-bales', 2.6, -2.6); break;
+      case 'camp_fire': P('cookfire', 0, 0); for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; D.props.push({ kind: 'stone-pile', at: [cx + Math.cos(a) * 1.4, cz + Math.sin(a) * 1.4], facing: a }); } break;
+      case 'camp_forge': D.pads.push({ at: [cx, cz], size: [7, 7], surface: 'flagstone' }); P('forge-hearth', 0, 0.8); P('quench-trough', 2.4, -1.8); P('coal-heap', -2.4, -1.8); break;
+      case 'camp_library': D.pads.push({ at: [cx, cz], size: [7, 7], surface: 'flagstone' }); P('tent', 0, 0.8, { look: 'pavilion' }); P('pot-shelf', -2.6, -2.4); P('notice-board', 2.6, -2.6); break;
+      case 'camp_crate': P('crate', 0, 0); P('barrel-stack', 1.2, 0.6, { turn: 0.7 }); break;
+      case 'camp_spiketrap': P('stake-barrier', 0, 0, { w: 3 }); break;
+      case 'camp_landmine': P('shot-pile', 0, 0); break;
+      // the temple: an open round shrine (the kit's bandstand) on flagstones, its fire in front, lamps either side
+      case 'camp_temple': D.pads.push({ at: [cx, cz], size: [7.5, 7.5], surface: 'flagstone' }); P('bandstand', 0, 0.6); P('cookfire', 0, -2.8); P('lamp-post', -3, -2.6); P('lamp-post', 3, -2.6); break;
+    }
+  }
   /** Everything a building adds to its chunk's description. sites: the kit's staged construction (by house id). */
   function describe(b, D) {
     const k = b.kind, cx = b.x, cz = b.z, size = [b.w * cell - 1, b.d * cell - 1];
@@ -125,6 +142,9 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
     if (K0.wall) { if (done) D.grid.walls.push([b.i0, b.j0, fortStyle(b)]); else D.props.push({ kind: 'log-bundle', at: [cx, cz], facing: 0 }); return; }
     if (K0.gate) { if (done) D.grid.gates.push({ i: b.i0, j: b.j0, axis: b.gate?.axis || 'z', id: b.id, style: fortStyle(b) }); else D.props.push({ kind: 'log-bundle', at: [cx, cz], facing: Math.PI / 2 }); return; }
     if (K0.tower) { if (done) D.grid.towers.push([b.i0, b.j0, fortStyle(b)]); else D.props.push({ kind: 'scaffold', at: [cx, cz], facing: 0, w: 3.4, d: 3.4, h: 5 * Math.max(0.2, p) }); return; }
+    // R6: the Builder's camp — House Kit camp and trade pieces (a tent hideout, a stone-ringed campfire, an open forge, a
+    // pavilion library with its shelves, a crate, the traps, a small chapel for the temple)
+    if (K0.camp) { campPieces(b, D); return; }
     // R5: the Lantern (from the Fort Age): a cast-iron lamp post on a ring of stones in place of the fire
     if (k === 'lantern' && !b.upgrading) { D.props.push({ kind: 'lamp-post', at: [cx, cz], facing: 0 }); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; D.props.push({ kind: 'stone-pile', at: [cx + Math.cos(a) * 1.5, cz + Math.sin(a) * 1.5], facing: a }); } return; }
     if (k === 'campfire' || k === 'firepit') {

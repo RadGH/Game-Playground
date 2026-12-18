@@ -41,7 +41,7 @@ export const REBEL_SEAT = FOE_SIDES[0];
 /** The friend / foe colours of the life bars. */
 const BAR = { mine: new THREE.Color('#5fe05a'), ally: new THREE.Color('#7fc8ff'), foe: new THREE.Color('#ff3b30'), back: new THREE.Color('#141010') };
 
-export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}, rules = null, research = null, tuning, quality = 'medium', seats, data = null, ages = null, testKinds = false, stamp = 'r3' }) {
+export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}, rules = null, research = null, heroes = null, items = null, tuning, quality = 'medium', seats, data = null, ages = null, testKinds = false, stamp = 'r3' }) {
   const worker = new Worker(new URL('../sim/worker.js', import.meta.url), { type: 'module' });
   // R4: the sim behind units is the worker (solo) or the room server (online: js/client/net-link.js, the same messages)
   let link = worker, stepMs = STEP * 1000;
@@ -88,7 +88,7 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
   store.prune();
   const army = createArmyRenderer({
     renderer, scene, camera, quality: quality === 'low' ? 'phone' : 'desktop', groundAt: M.walkY,
-    qualityOverride: T, nearOnly: s => selected.has(s.id) || s.isHero, bakeStore: store, lazyNear: true, standIn: (key, s) => standIn(key, s),
+    qualityOverride: T, nearOnly: s => selected.has(s.id) || (quality !== 'low' && s.isHero && s.side === seatAt()), bakeStore: store, lazyNear: true, standIn: (key, s) => standIn(key, s),
     // the first types only (what the start shows: the wagon's driver, your Warrior): the wagon's people (workers, club men,
     // spear throwers) bake on the title, in the background, before anyone unpacks (main.js); the rest when first seen
     kinds: ['folk', 'warrior'].filter(drawable).map(k => kindFor(k, 0)),
@@ -353,7 +353,7 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
     async ready(progress = () => {}) {
       const got = new Promise(r => { ready = r; });
       const T0 = Object.fromEntries(Object.keys(tuning).map(k => [k, tuning[k]]));
-      worker.postMessage({ t: 'init', spec, kinds, tuning: T0, seed: 1, data, ages, foes, rules, research });
+      worker.postMessage({ t: 'init', spec, kinds, tuning: T0, seed: 1, data, ages, foes, rules, research, heroes, items });
       for (const st of seats) worker.postMessage({ t: 'seat', seat: { name: st.name, livery: st.livery, team: st.team, empire: !!st.empire } });
       const [r] = await Promise.all([got, army.prepare((t, p) => progress(t, p))]);
       booted = true;
@@ -362,7 +362,7 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
     /** Bake these types now, in the background (the next age's soldiers, the creeps the Strength will bring). */
     prewarm(kindsList, seat = 0) { for (const k of kindsList) ensureKind(k, groupOf(seat), true); },
     async spawn(kind, n, x, z, seat = 0) { const m = await ask({ t: 'spawn', kind, n, x, z, seat }); return m.list.filter(u => u.kind === kind && u.seat === seat).map(u => u.id); },
-    async addHero(seat = 0, kind = 'warrior', at = null) { const m = await ask({ t: 'addHero', seat, kind, at }); return m.hero ?? null; },
+    async addHero(seat = 0, kind = 'warrior', at = null, type = null) { const m = await ask({ t: 'addHero', seat, kind, at, type }); return m.hero ?? null; },
     async order(ids, x, z, mode = 'move') { const m = await ask({ t: 'order', ids, x, z, mode }); showOrder(m.order, mode === 'amove' || mode === 'patrol' ? '#ff8a5a' : '#7fe08a'); return m.order; },
     async attack(ids, target) { const m = await ask({ t: 'attack', ids, target }); return m.res; },
     /** An empire's order to the sim (build, line, chop, unpack, upgrade, age, train, untrain, econ, gate, pulldown) → { ok, reason, … } */

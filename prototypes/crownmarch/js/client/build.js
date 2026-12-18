@@ -47,7 +47,7 @@ export function createBuilder({ app, scene, M, hk, tv, town, data, ages, rendere
     const cam = new THREE.PerspectiveCamera(30, 1, 0.5, 400);
     const buf = new Uint8Array(size * size * 4), canvas = document.createElement('canvas'); canvas.width = canvas.height = size;
     const cx = canvas.getContext('2d'), img = cx.createImageData(size, size);
-    const kinds = [...data.order, ...Object.keys(K).filter(k => K[k].from)];
+    const kinds = [...data.order, ...Object.keys(K).filter(k => K[k].from), ...Object.keys(K).filter(k => K[k].camp && !(K[k].campTower > 1))];     // (R6: the hero's camp too)
     for (const kind of kinds) {
       const obj = previewOf(kind, false); if (!obj) continue;
       sc.add(obj);
@@ -76,12 +76,13 @@ export function createBuilder({ app, scene, M, hk, tv, town, data, ages, rendere
     const [w, d] = k.size;
     const b = { id: 0, kind, i0: 0, j0: 0, w, d, x: 0, z: 0, site: false, house: k.house ? { tier: 0 } : null, gate: k.gate ? { axis: 'z' } : null };
     let desc = tv.descFor(b);
-    if (kind === 'wall' || kind === 'gate' || kind === 'tower' || kind === 'road') {
+    if (kind === 'wall' || kind === 'gate' || kind === 'tower' || kind === 'road' || k.campTower) {
       // a short piece of it on its own grid round the origin
       const G = { cell, origin: [-cell * 2.5, -cell * 0.5], style: 'palisade', walls: [], gates: [], towers: [], roads: [], surface: 'earth' };
       if (kind === 'wall') G.walls.push([0, 0], [1, 0], [2, 0], [3, 0], [4, 0]);
       if (kind === 'gate') { G.walls.push([0, 0], [1, 0], [3, 0], [4, 0]); G.gates.push({ i: 2, j: 0, axis: 'z' }); }
       if (kind === 'tower') { G.walls.push([0, 0], [1, 0], [3, 0], [4, 0]); G.towers.push([2, 0]); }
+      if (k.campTower) G.towers.push([2, 0]);
       if (kind === 'road') G.roads.push([0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [2, 1], [2, -1]);
       desc = { seed: 3, culture: 'timber-village', grid: G };
       if (ghost) { previews.set(key, null); return null; }

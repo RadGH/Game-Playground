@@ -1,0 +1,134 @@
+{
+ "cpu": 4,
+ "quality": "low",
+ "size": [
+  390,
+  844
+ ],
+ "views": {
+  "zoomed-out": {
+   "dist": 140,
+   "frames": 464,
+   "median": 16.2,
+   "p90": 33.3,
+   "worst": 37.9,
+   "draws": 110,
+   "triangles": 519577,
+   "near": 0,
+   "mid": 0,
+   "far": 245,
+   "missiles": 22,
+   "alive": 217,
+   "spells": {
+    "particles": 274,
+    "glow": 197,
+    "smoke": 77,
+    "budget": 6000,
+    "effects": 7,
+    "draws": 10,
+    "objects": 8,
+    "lights": 2,
+    "lightsOn": 0,
+    "refused": 270,
+    "stolen": 0,
+    "quality": "low",
+    "anchors": 4,
+    "coins": 0
+   },
+   "ground": {
+    "all": 19,
+    "shown": 19
+   },
+   "kinds": 18,
+   "fighting": 171,
+   "foes": 51
+  },
+  "play-distance": {
+   "dist": 70,
+   "frames": 443,
+   "median": 17.1,
+   "p90": 34.4,
+   "worst": 38.9,
+   "draws": 89,
+   "triangles": 518225,
+   "near": 0,
+   "mid": 19,
+   "far": 160,
+   "missiles": 24,
+   "alive": 217,
+   "spells": {
+    "particles": 230,
+    "glow": 131,
+    "smoke": 99,
+    "budget": 6000,
+    "effects": 10,
+    "draws": 10,
+    "objects": 8,
+    "lights": 2,
+    "lightsOn": 0,
+    "refused": 270,
+    "stolen": 0,
+    "quality": "low",
+    "anchors": 2,
+    "coins": 0
+   },
+   "ground": {
+    "all": 19,
+    "shown": 19
+   },
+   "kinds": 18,
+   "fighting": 171,
+   "foes": 51
+  },
+  "zoomed-in": {
+   "dist": 30,
+   "frames": 455,
+   "median": 16.1,
+   "p90": 33,
+   "worst": 50.6,
+   "draws": 77,
+   "triangles": 593298,
+   "near": 0,
+   "mid": 113,
+   "far": 0,
+   "missiles": 18,
+   "alive": 214,
+   "spells": {
+    "particles": 256,
+    "glow": 182,
+    "smoke": 74,
+    "budget": 6000,
+    "effects": 4,
+    "draws": 6,
+    "objects": 4,
+    "lights": 2,
+    "lightsOn": 0,
+    "refused": 270,
+    "stolen": 0,
+    "quality": "low",
+    "anchors": 3,
+    "coins": 0
+   },
+   "ground": {
+    "all": 19,
+    "shown": 19
+   },
+   "kinds": 18,
+   "fighting": 165,
+   "foes": 50
+  }
+ },
+ "setup": {
+  "heroes": 3,
+  "x0": 220,
+  "z0": 180,
+  "mine": 150,
+  "foes": 150,
+  "towers": 6,
+  "hall": true,
+  "kinds": 21
+ },
+ "heroes": true,
+ "memory": 680,
+ "errors": []
+}

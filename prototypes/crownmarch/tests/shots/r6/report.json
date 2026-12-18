@@ -1,0 +1,51 @@
+{
+ "fail": [],
+ "report": {
+  "desktop": {
+   "cast_trader": {
+    "cast": 4,
+    "of": 4,
+    "kit": {
+     "particles": 866,
+     "glow": 657,
+     "smoke": 209,
+     "budget": 9000,
+     "effects": 17,
+     "draws": 19,
+     "objects": 17,
+     "lights": 6,
+     "lightsOn": 1,
+     "refused": 0,
+     "stolen": 0,
+     "quality": "high",
+     "anchors": 0,
+     "coins": 0
+    }
+   },
+   "errors": []
+  },
+  "phone": {
+   "cast_trader": {
+    "cast": 4,
+    "of": 4,
+    "kit": {
+     "particles": 1056,
+     "glow": 836,
+     "smoke": 220,
+     "budget": 6000,
+     "effects": 17,
+     "draws": 29,
+     "objects": 27,
+     "lights": 2,
+     "lightsOn": 2,
+     "refused": 0,
+     "stolen": 0,
+     "quality": "low",
+     "anchors": 0,
+     "coins": 0
+    }
+   },
+   "errors": []
+  }
+ }
+}

@@ -252,9 +252,9 @@ test('abilities: evade, flyers out of melee reach, unseen assassins, priests, th
   assert.ok(crew.every(id => !S.unit(id).aboard));
 });
 
-test('protocol 2 and the R5 messages (an R4 page is told to reload)', async () => {
+test('protocol 2+ and the R5 messages (an R4 page is told to reload)', async () => {
   const P = await import('../js/net/protocol.js');
-  assert.equal(P.PROTOCOL, 2);
+  assert.ok(P.PROTOCOL >= 2);       // (R6 made it 3: tests/heroes.test.mjs)
   for (const t of ['research', 'abort', 'profile', 'board', 'land']) assert.ok(P.CMD_TYPES.has(t), t);
   for (const t of ['research', 'researched', 'profile', 'power']) assert.ok(P.EVENT_ROUTE.SEAT.has(t), t);
   assert.ok(P.EVENT_ROUTE.ALL.has('era'));

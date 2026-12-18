@@ -17,6 +17,9 @@ const args = process.argv.slice(2), flag = (k, d) => { const i = args.indexOf(k)
 const BASE = flag('--base', 'http://localhost:8401'), CPU = +flag('--cpu', 4), SECS = +flag('--secs', 8);
 const Q = flag('--q', 'low'), W = +flag('--w', 390), H = +flag('--h', 844), LABEL = flag('--label', 'phone-battle');
 const LATE = args.includes('--late');
+// R6: --heroes = three heroes of book level 10 (a Wizard, a Necromancer with his servants, a Ranger) casting every skill they
+// have, in turn, into the battle the whole time (volcanoes, chain lightning, fire and thorn rings, Death Quake…); --out r6
+const HEROES = args.includes('--heroes');
 const OUT = join(HERE, '../tests/shots/' + flag('--out', 'r3')); mkdirSync(OUT, { recursive: true });
 
 const browser = await chromium.launch({ args: ['--enable-precise-memory-info', '--disable-gpu-vsync', '--disable-frame-rate-limit'] });
@@ -27,11 +30,11 @@ try {
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !/api\/(report|inbox)|Failed to load resource/.test(m.text())) errors.push(m.text()); });
-  await page.goto(`${BASE}/prototypes/crownmarch/?q=${Q}&play=1`);
+  await page.goto(`${BASE}/prototypes/crownmarch/?q=${Q}&play=1${HEROES ? '&hero=wizard:freelancer' : ''}`);
   await page.waitForFunction(() => window.gameEye?.state().mode === 'play', null, { timeout: 300000 });
   await page.waitForTimeout(2000);
   // the field: open meadow east of the Crossing; a line of towers between the sides; the armies 46 m apart
-  const set = await page.evaluate(async LATE => {
+  const set = await page.evaluate(async ([LATE, HEROES]) => {
     const a = window.crownmarch, U = a.units, c = a.M.places.crossing.at, x0 = c[0] + 70, z0 = c[1] + 40;
     await U.cmd(0, { t: 'unpack' });
     await U.test({ what: 'tune', values: { grace: 0, lairs: 0, waves: 0 } });
@@ -45,9 +48,24 @@ try {
     await U.test({ what: 'tough', k: 400 });
     U.order(mine, x0 + 20, z0, 'amove'); U.order(foes, x0 - 20, z0, 'amove');
     a.select(new Set(mine.slice(0, 20)));
-    return { x0, z0, mine: mine.length, foes: foes.length, towers: towers.filter(Boolean).length, hall: !!hall, kinds: [...new Set(a.units.list.filter(r => r && !r.dead).map(r => r.kind))].length };
-  }, LATE);
-  out.setup = set;
+    let heroes = 0;
+    if (HEROES) {
+      const list = [[0, 'wizard']];
+      for (const cls of ['necromancer', 'ranger']) { const seat = await new Promise(res => { const ref = Math.random(); const on = e => { if (e.data.t === 'seat') { U.worker.removeEventListener('message', on); res(e.data.seat); } }; U.worker.addEventListener('message', on); U.worker.postMessage({ t: 'seat', seat: { name: cls, empire: false }, ref }); }); await U.addHero(seat, cls, [x0 - 14, z0 + list.length * 6], 'freelancer'); list.push([seat, cls]); }
+      for (const [seat, cls] of list) {
+        await U.test({ what: 'xp', seat, n: 3e7 });
+        const main = cls === 'ranger' ? 'hand' : 'elemental'; for (let k = 0; k < 100; k++) await U.hero(seat, { t: 'spend', skill: main }); for (let k = 0; k < 100; k++) await U.hero(seat, { t: 'spend', skill: 'axe' });
+      }
+      const h0 = a.units.byId.get(a.heroId); if (h0) await U.test({ what: 'place', id: h0.id, x: x0 - 14, z: z0 - 6 });
+      // every 0.8 s each hero tries his next skill (the sim says no when it is not ready)
+      const order = ['servants', 'fireball', 'chain', 'volcano', 'firenova', 'thornring', 'mark', 'souldrain', 'deathquake', 'spiritshield'];
+      let k = 0; setInterval(() => { for (const [seat] of list) U.hero(seat, { t: 'cast', skill: order[k++ % order.length], at: [x0 + 6 + (k % 5) * 3, z0 + (k % 7) * 3 - 9] }); }, 800);
+      heroes = list.length;
+      a.select(new Set([a.heroId]));          // (you cast with your hero chosen: his card is up — the one full body)
+    }
+    return { heroes, x0, z0, mine: mine.length, foes: foes.length, towers: towers.filter(Boolean).length, hall: !!hall, kinds: [...new Set(a.units.list.filter(r => r && !r.dead).map(r => r.kind))].length };
+  }, [LATE, HEROES]);
+  out.setup = set; out.heroes = HEROES;
   console.log('setup', JSON.stringify(set));
   // every troop type baked before measuring
   await page.evaluate(([x, z]) => { const a = window.crownmarch; a.jumpTo(x, z); a.cam.dist = 70; }, [set.x0, set.z0]);
@@ -67,7 +85,7 @@ try {
       const s = [...ts].sort((x, y) => x - y), pick = p => s[Math.min(s.length - 1, Math.floor(s.length * p))];
       const st = window.gameEye.stats();
       return { frames: ts.length, median: +pick(0.5).toFixed(1), p90: +pick(0.9).toFixed(1), worst: +s[s.length - 1].toFixed(1), draws: st.draws, triangles: st.triangles, near: st.near, mid: st.mid, far: st.far, missiles: st.missiles,
-        alive: a.units.list.filter(u => u && !u.dead && !u.gone).length, fighting: a.units.list.filter(u => u && u.fight).length, foes: a.units.list.filter(u => u && u.foe && !u.dead).length };
+        alive: a.units.list.filter(u => u && !u.dead && !u.gone).length, spells: a.spellLook?.stats?.() || null, ground: a.groundItems ? { all: a.groundItems.count(), shown: a.groundItems.shown() } : null, kinds: [...new Set(a.units.list.filter(u => u && !u.dead).map(u => u.kind))].length, fighting: a.units.list.filter(u => u && u.fight).length, foes: a.units.list.filter(u => u && u.foe && !u.dead).length };
     }, SECS);
     out.views[view] = { dist, ...r };
     console.log(view, JSON.stringify(r));

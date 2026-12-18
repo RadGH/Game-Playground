@@ -19,8 +19,12 @@ export default {
     { name: 'menu', open: async page => { await esc(page); await page.locator('.cm-title [data-act=menu]').click(); await page.waitForSelector('.cm-menu-list'); }, close: esc },
     { name: 'controls', open: async page => { await page.locator('.cm-title [data-act=menu]').click(); await page.locator('[data-m=controls]').click(); await page.waitForSelector('.uk-set-table'); }, close: esc },
     { name: 'report', open: async page => { await esc(page); await page.evaluate(() => window.gameEye.app.report()); await page.waitForSelector('.uk-rep-text'); }, close: esc },
+    // R6: Play opens the hero chooser (class and way); Begin starts the game
+    { name: 'hero-choose', open: async (page, ctx) => { await esc(page); await tapOr(page, ctx, '[data-act=play]'); await page.waitForSelector('.cm-hu-choose .cm-hu-class'); await page.waitForTimeout(400); },
+      input: ['click:[data-cls=necromancer]', 'wait:400', 'click:[data-type=builder]', 'wait:400'], area: '.uk-win',
+      close: async (page, ctx) => { await tapOr(page, ctx, '.cm-hu-choose [data-go]'); await mode(page, 'play'); } },
     // the play screen: the camera pans with W (keys) or a drag (touch); units move on orders
-    { name: 'play', open: async (page, ctx) => { await esc(page); await tapOr(page, ctx, '[data-act=play]'); await mode(page, 'play'); await page.waitForTimeout(2500);
+    { name: 'play', open: async (page, ctx) => { await page.waitForTimeout(2500);
         await page.evaluate(() => { const a = window.crownmarch; a.selectAllOnScreen(); a.units.order([...a.units.selected], a.cam.x - 30, a.cam.z - 30); }); await page.waitForTimeout(800); },
       live: true, input: ['KeyW:900', 'wait:300'],
       inputPhone: async page => { const b = page.viewportSize(); const cdp = await page.context().newCDPSession(page);
@@ -60,6 +64,29 @@ export default {
       live: true, input: ['KeyW:600', 'wait:300'], inputPhone: async page => { await page.locator('[data-cmd=amove]').tap(); await page.waitForTimeout(400); } },
     { name: 'hero-skills', open: async page => { await page.evaluate(() => window.crownmarch.units.test({ what: 'xp', n: 3000 })); await page.waitForTimeout(800); await page.evaluate(() => window.crownmarch.command('heroskills')); await page.waitForSelector('.cm-hero .cm-skill'); },
       input: ['click:[data-hero-skill=sword]', 'wait:900'], area: '.uk-win', close: esc },
+    // R6: the hero's window (his book, his bag with item cards, the Builder's camp kits), the trader town's shops, a camp
+    // building's window (the forge)
+    { name: 'hero-book', open: async page => { await page.evaluate(() => window.crownmarch.heroUI.open('book')); await page.waitForSelector('.cm-hu-book .cm-hu-skill'); },
+      input: ['click:.cm-hu-win [data-tab=bag]', 'wait:500'], area: '.uk-win', close: esc },
+    { name: 'hero-bag', open: async page => { await page.evaluate(async () => { const U = window.crownmarch.units; for (const item of ['armour3', 'heal2', 'gem']) await U.test({ what: 'give', item }); }); await page.waitForTimeout(700);
+        await page.evaluate(() => window.crownmarch.heroUI.open('bag')); await page.waitForSelector('.cm-hu-bag .cm-hu-icard'); },
+      input: ['click:.cm-hu-win [data-tab=camp]', 'wait:500'], area: '.uk-win', close: esc },
+    { name: 'camp-kits', open: async page => { await page.evaluate(() => window.crownmarch.heroUI.open('camp')); await page.waitForSelector('.cm-hu-kits .cm-hu-kit'); },
+      input: ['click:.cm-hu-win [data-tab=sheet]', 'wait:500'], area: '.uk-win', close: esc },
+    { name: 'shop', open: async page => {
+        await page.evaluate(async () => { const a = window.crownmarch, t = a.M.places.towns[0].at, h = a.units.byId.get(a.heroId); await a.units.test({ what: 'tp', n: 3000 }); await a.units.test({ what: 'place', id: h.id, x: t[0] + 6, z: t[1] + 10 }); a.jumpTo(t[0], t[1]); a.cam.dist = 40; });
+        await page.waitForFunction(() => !!window.gameEye.state().hero?.inTown, null, { timeout: 15000 });
+        await page.evaluate(() => window.crownmarch.heroUI.shop('priestess')); await page.waitForSelector('.cm-hu-shopwin [data-buy]'); },
+      input: ['click:[data-buy=heal1]', 'wait:900'], area: '.uk-win', close: esc },
+    { name: 'captain', open: async page => { await page.evaluate(() => window.crownmarch.heroUI.shop('captain')); await page.waitForSelector('.cm-hu-merc'); },
+      input: ['click:.cm-hu-shopwin [data-tab=merchant]', 'wait:500'], area: '.uk-win', close: esc },
+    { name: 'forge', open: async page => {
+        const id = await page.evaluate(async () => { const a = window.crownmarch, U = a.units, c = a.M.places.crossing.at, h = a.units.byId.get(a.heroId); await U.test({ what: 'place', id: h.id, x: c[0] + 60, z: c[1] + 50 }); await new Promise(r => setTimeout(r, 400));
+          await U.test({ what: 'pitch', item: 'kit_hideout' }); const l = await U.test({ what: 'pitch', item: 'kit_forge' }); for (const item of ['iron', 'iron']) await U.test({ what: 'give', item }); return Array.isArray(l) ? l.find(b => b.kind === 'camp_forge')?.id : null; });
+        await page.waitForFunction(id => !!window.crownmarch.town.buildings.get(id), id, { timeout: 10000 });
+        await page.evaluate(id => { const a = window.crownmarch, b = a.town.buildings.get(id); a.select(new Set()); a.jumpTo(b.x, b.z); a.cam.dist = 40; a.chooseBuilding(b); a.heroUI.camp(id); }, id);
+        await page.waitForSelector('.cm-hu-campwin .cm-hu-recipe'); },
+      input: ['click:.cm-hu-campwin [data-put]:not([aria-disabled=true])', 'wait:900'], area: '.uk-win', close: esc },
     { name: 'barracks', open: async page => {
         const b = await page.evaluate(async () => { const a = window.crownmarch, w = a.units.list.find(u => u && u.kind === 'worker'); await a.units.test({ what: 'raise', kind: 'townhall', x: w.x - 30, z: w.z - 20, age: 4 }); return a.units.test({ what: 'raise', kind: 'barracks', x: w.x + 20, z: w.z + 10, age: 4 }); });
         await page.waitForFunction(id => window.crownmarch.town.buildings.get(id) && !window.crownmarch.town.buildings.get(id).site, b.id, { timeout: 10000 });
@@ -111,7 +138,7 @@ export default {
     // the end of the game: lose (everyone has fallen; Back to the title reloads), then win (the Iron Regent falls) — each its own screen
     { name: 'lose', open: async page => { await page.evaluate(() => { const a = window.crownmarch; a.units.test({ what: 'lose' }); a.units.worker.postMessage({ t: 'speed', speed: 12 }); }); await page.waitForSelector('.cm-end-lose', { timeout: 60000 }); await page.waitForTimeout(600); },
       close: async (page, ctx) => { await tapOr(page, ctx, '[data-end=title]'); await mode(page, 'title'); await page.waitForTimeout(1500); } },
-    { name: 'win', open: async (page, ctx) => { await tapOr(page, ctx, '[data-act=play]'); await mode(page, 'play'); await page.waitForTimeout(1500); await page.evaluate(() => window.crownmarch.units.test({ what: 'win' })); await page.waitForSelector('.cm-end-win', { timeout: 15000 }); await page.waitForTimeout(600); },
+    { name: 'win', open: async (page, ctx) => { await tapOr(page, ctx, '[data-act=play]'); await page.waitForSelector('.cm-hu-choose [data-go]', { timeout: 15000 }).then(() => tapOr(page, ctx, '.cm-hu-choose [data-go]')).catch(() => {}); await mode(page, 'play'); await page.waitForTimeout(1500); await page.evaluate(() => window.crownmarch.units.test({ what: 'win' })); await page.waitForSelector('.cm-end-win', { timeout: 15000 }); await page.waitForTimeout(600); },
       input: ['click:[data-end=stay]', 'wait:600'], inputPhone: async page => { await page.locator('[data-end=stay]').tap(); await page.waitForTimeout(600); } },
     // R4: playing together (needs the dev room server: node prototypes/crownmarch/server/main.mjs, port 8730) — the lobby, a code
     // that is not a game, the new game window, a game of your own, the Players window's three tabs, your games to carry on

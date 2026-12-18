@@ -18,7 +18,7 @@ import { cloneMarch } from '../js/sim/march.js';
 import { createEmpireBot, createHeroBot } from '../js/sim/bot.js';
 import { createViewer, encodeShots } from '../js/net/snap.js';
 import { diff } from '../js/net/diff.js';
-import { SNAP_EVERY, BLIPS_EVERY, EMP_EVERY, SAVE_EVERY_MS, ROLES, CARE, EVENT_ROUTE, VIEW, SEAT_TEAMS, cleanName, cleanText } from '../js/net/protocol.js';
+import { SNAP_EVERY, BLIPS_EVERY, EMP_EVERY, SAVE_EVERY_MS, ROLES, CARE, EVENT_ROUTE, VIEW, SEAT_TEAMS, HERO_CLASSES, HERO_WAYS, cleanName, cleanText } from '../js/net/protocol.js';
 
 export const AWAY_MS = 60000;            // a closed tab: this long before the caretaker takes over (a reload is back long before)
 export const ROOM_FORMAT = 1;
@@ -46,7 +46,7 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
     bots: Number.isInteger(opts.bots) ? Math.max(0, Math.min(15, opts.bots)) : 0, botRole: ROLES.includes(opts.botRole) ? opts.botRole : 'both',
   };
   const M = cloneMarch(M0);
-  const S = createSim({ march: M, kinds: data.kinds, tuning: { ...data.tuning, difficulty: O.difficulty }, seed: (code.charCodeAt(0) * 7919 + code.charCodeAt(3)) >>> 0, data: data.buildings, ages: data.ages, foes: data.foes, rules: data.rules, research: data.research });
+  const S = createSim({ march: M, kinds: data.kinds, tuning: { ...data.tuning, difficulty: O.difficulty }, seed: (code.charCodeAt(0) * 7919 + code.charCodeAt(3)) >>> 0, data: data.buildings, ages: data.ages, foes: data.foes, rules: data.rules, research: data.research, heroes: data.heroes, items: data.items });
   const owners = [];               // seat → { token, acct, name, bot, kicked, seen }
   const banned = new Set();        // tokens / accounts the host sent out
   const bots = new Map();          // seat → { eb, hb, care }
@@ -70,10 +70,10 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
   const nameOf = s => owners[s]?.name || S.seats[s]?.name || `Player ${s + 1}`;
   const online = s => { for (const c of clients) if (c.seat === s) return true; return false; };
   const humans = () => { let n = 0; for (const c of clients) if (c.seat != null) n++; return n; };
-  function addSeat({ name, role, bot = null }) {
+  function addSeat({ name, role, bot = null, cls = null, way = null }) {
     const r = ROLES.includes(role) ? role : 'both';
     const seat = S.seats.length;
-    S.addSeat({ name, team: SEAT_TEAMS[seat % SEAT_TEAMS.length], livery: 'seat' + (seat % SEAT_TEAMS.length), empire: r !== 'hero', hero: r !== 'empire', heroAt: heroSpot(seat) });
+    S.addSeat({ name, team: SEAT_TEAMS[seat % SEAT_TEAMS.length], livery: 'seat' + (seat % SEAT_TEAMS.length), empire: r !== 'hero', hero: r !== 'empire', heroAt: heroSpot(seat), heroClass: HERO_CLASSES.includes(cls) ? cls : bot ? HERO_CLASSES[seat % HERO_CLASSES.length] : 'warrior', heroType: HERO_WAYS.includes(way) ? way : bot ? HERO_WAYS[seat % HERO_WAYS.length] : null });
     owners[seat] = { token: null, acct: null, name, bot, kicked: false, seen: now(), role: r };
     return seat;
   }
@@ -108,7 +108,7 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
    * A browser comes in: its own seat back (by token or account), a bot's or an empty seat it asked to take, or a new seat
    * (any number). → { seat } | { error }
    */
-  function attach(client, { token, acct = null, pname = null, role = 'both', take = null }) {
+  function attach(client, { token, acct = null, pname = null, role = 'both', take = null, cls = null, way = null }) {
     if (ended) return { error: 'This game has ended.' };
     if (banned.has(token) || (acct && banned.has('a:' + acct))) return { error: 'The host sent you out of this game.' };
     let seat = owners.findIndex(o => o && !o.kicked && ((o.token && o.token === token) || (acct && o.acct === acct)));
@@ -120,7 +120,7 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
       o.bot = null; o.kicked = false;
     }
     const name = cleanName(pname) || null;
-    if (seat < 0) seat = addSeat({ name: name || `Player ${S.seats.length + 1}`, role });
+    if (seat < 0) seat = addSeat({ name: name || `Player ${S.seats.length + 1}`, role, cls, way });
     const o = owners[seat];
     o.token = token; if (acct) o.acct = acct; o.seen = now();
     if (name) { o.name = name; S.seats[seat].name = name; }
@@ -155,6 +155,7 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
     for (const b of W.town.buildings.values()) ev.push({ t: 'b+', b: W.record(b) });
     W.felled.forEach((f, i) => { if (f) ev.push({ t: 'tree', id: i, felled: true }); });
     for (const f of W.fires) ev.push({ t: 'fire+', id: f.id, b: f.b, at: [f.x, f.z] });
+    for (const g of S.heroes?.items?.ground || []) ev.push({ t: 'item+', g: { ...g } });      // R6: things lying on the ground
     const e = W.empire(c.seat); if (e) { ev.push({ t: 'emp', seat: c.seat, e }); c.emp = JSON.parse(JSON.stringify(e)); }
     if (S.foes?.won) ev.push({ t: 'victory', at: [0, 0], time: S.time, old: true });
     send(c, { t: 'full', time: S.time, seat: c.seat, ev });

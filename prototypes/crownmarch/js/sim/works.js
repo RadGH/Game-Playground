@@ -242,7 +242,7 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
   }
   /** A unit's numbers from its base and its empire's research and strength (spawn, a research done, a strength taken). */
   function applyMods(u) {
-    const row = unitRow(u.kind); if (row.hero || u.hd || u.seat < 0) return;
+    const row = unitRow(u.kind); if (row.hero || u.hd || u.seat < 0 || row.merc || row.summon) return;      // (R6: a hero's mercenaries and helpers are his, not the empire's)
     const m = modsOf(u.seat); if (!m) return;
     const B = u.base ||= { hp: u.maxHp, dmg: u.dmg, armour: u.armour, cd: u.cd, range: u.range, regen: u.regen };
     const o = m.unit(row, u.kind), share = u.maxHp > 0 ? u.hp / u.maxHp : 1;
@@ -256,7 +256,7 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
   function applyBuildingMods(b) {
     const k = K[b.kind];
     const baseLife = b.house ? TIERS[b.house.tier].life : k.life, baseArm = b.house ? TIERS[b.house.tier].armour : k.armour;
-    const m = modsOf(b.seat), o = m ? m.building(k) : { life: 1, armour: 0 };
+    const m = k.camp ? null : modsOf(b.seat), o = m ? m.building(k) : { life: 1, armour: 0 };
     const share = b.maxLife > 0 ? b.life / b.maxLife : 1;
     b.maxLife = baseLife * o.life; b.armour = baseArm + o.armour;
     if (!b.site) b.life = Math.max(1, Math.min(b.maxLife, b.maxLife * share));
@@ -264,7 +264,7 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
   /** What a tower shoots with now (its kind's attack, its empire's Defences / Tower Craft / Precision / Walls and Towers). */
   function towerAttack(b) {
     const a = K[b.kind]?.attack; if (!a) return null;
-    const m = modsOf(b.seat); if (!m) return a;
+    const m = K[b.kind].camp ? null : modsOf(b.seat); if (!m) return a;
     const o = m.tower(K[b.kind]);
     return { ...a, dmg: a.dmg * o.dmg, cd: a.cd / o.haste, range: a.range + o.range };
   }
@@ -557,7 +557,7 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
     if (!quiet && em) say(b.seat, `Your ${k.name} was ${why === 'fire' ? 'burnt down' : 'destroyed'}.`, 'bad', [b.x, b.z]);
     if (em && k.hall && em.E.started && !em.E.fallen && !town.hasHall(b.seat)) {
       em.E.fallen = true;
-      for (const u of units) if (u.seat === b.seat && !u.dead && !u.hd && u.kind !== 'wagon') kill(u, 'fallen');
+      for (const u of units) if (u.seat === b.seat && !u.dead && !u.hd && u.kind !== 'wagon' && !unitRow(u.kind).merc && !unitRow(u.kind).summon) kill(u, 'fallen');
       events.push({ t: 'fallen', seat: b.seat });
       say(b.seat, 'Your last town hall has fallen: your empire is no more.', 'bad', [b.x, b.z]);
     }
@@ -604,7 +604,7 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
   }
 
   // ---------------------------------------------------------------- the step after the units moved
-  const supply = seat => units.reduce((n, u) => n + (u.seat === seat && !u.dead && u.kind !== 'wagon' && u.kind !== 'folk' && !u.hd ? (unitRow(u.kind).supply ?? 1) : 0), 0);
+  const supply = seat => units.reduce((n, u) => n + (u.seat === seat && !u.dead && u.kind !== 'wagon' && u.kind !== 'folk' && !u.hd && !unitRow(u.kind).merc && !unitRow(u.kind).summon ? (unitRow(u.kind).supply ?? 1) : 0), 0);
   const queued = seat => [...town.buildings.values()].reduce((n, b) => n + (b.seat === seat && b.train ? b.train.reduce((a, q) => a + (unitRow(q.what).supply ?? 1), 0) : 0), 0);
   function rebuildComfort() {
     comfortSources = [];
@@ -670,7 +670,7 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
 
   function econ(em) {
     const E = em.E, seat = em.seat;
-    const army = units.filter(u => u.seat === seat && !u.dead && !CIVIL.has(u.kind) && !u.hd && !unitRow(u.kind).civil && !unitRow(u.kind).flying);
+    const army = units.filter(u => u.seat === seat && !u.dead && !CIVIL.has(u.kind) && !u.hd && !unitRow(u.kind).civil && !unitRow(u.kind).flying && !unitRow(u.kind).merc && !unitRow(u.kind).summon);
     // R5: power made and needed now (the reference counts both as plants and users are built, upgraded or lost)
     Object.assign(E.power, powerOf(seat));
     const r = economyTick(E, { army: army.length });
@@ -760,7 +760,7 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
   function record(b) {
     return { id: b.id, seat: b.seat, kind: b.kind, i0: b.i0, j0: b.j0, w: b.w, d: b.d, x: b.x, z: b.z, site: b.site, stage: b.site ? stageOf(b) : 5, progress: b.progress, need: b.need, life: b.life, maxLife: b.maxLife,
       upgrading: b.upgrading ? { ...b.upgrading } : null, house: b.house ? { tier: b.house.tier, people: b.house.people, rebuild: b.house.rebuild ? { ...b.house.rebuild } : null, comfort: b.house.comfort || 0 } : null,
-      gate: b.gate ? { ...b.gate } : null, train: b.train ? b.train.map(q => ({ ...q })) : null };
+      gate: b.gate ? { ...b.gate } : null, train: b.train ? b.train.map(q => ({ ...q })) : null, ...(K[b.kind]?.camp && W.heroes?.camp ? { camp: W.heroes.camp.record(b) } : {}) };
   }
   function empire(seat) {
     const em = emp(seat);

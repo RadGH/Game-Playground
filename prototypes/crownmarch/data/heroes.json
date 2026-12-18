@@ -1,0 +1,105 @@
+{
+  "_doc": "Crownmarch's heroes in full (R6): the seven classes, their books 1–10 and every skill with the reference map's numbers under our names; the weapon skills' own spells; the three hero types; the mercenaries' growth with the General's level. Distances are metres (the reference's units ÷ 15), times seconds. A skill's `books` lists its tier at book levels 1–10 (0 = not yet; the book level is 1 + hero level / 10). `ours` notes a number the reference does not set (Gaps G1–G22) or one we changed on purpose (the reason beside it). Formulas: L3_300 = L³/300 + 25L, L3_500 = L³/500 + 25L, L3_1250 = L³/1250 + 10L, L3_1000 = L³/1000 + 10L, L3_250h = L³/250 + 50L (L = hero level).",
+  "primaryDmg": 3,
+  "classes": {
+    "warrior": { "name": "Warrior", "primary": "str", "range": 2.67, "atk": "blade", "about": "Stands in front: makes foes turn on him, hits harder every book and shrugs off small blows.", "skills": ["taunt", "might", "crit", "skin", "battlecry"] },
+    "ranger": { "name": "Ranger", "primary": "agi", "range": 25, "atk": "arrow", "missile": "arrow", "about": "Shoots from 25 m: poisoned arrows that slow, a chance of four times the damage, a ring of thorns round him.", "skills": ["poison", "trueshot", "thornring", "mark", "multishot"] },
+    "necromancer": { "name": "Necromancer", "primary": "int", "range": 2.67, "atk": "blade", "about": "Raises bone servants three at a time, makes them stronger and drains the life out of a foe.", "skills": ["bond", "servants", "unholy", "souldrain", "deathquake"] },
+    "monk": { "name": "Monk", "primary": "agi", "range": 2.67, "atk": "blade", "about": "Quick fists, can vanish from sight, weakens the armour of every foe round him and dodges blows.", "skills": ["quickhands", "vanish", "fear", "evasion", "mend"] },
+    "cleric": { "name": "Cleric", "primary": "int", "range": 2.67, "atk": "blade", "about": "Heals the most hurt friend near him without being asked, burns a foe's soul and guards his own life.", "skills": ["heal", "holyshield", "soulburn", "holylight", "lightray"] },
+    "wizard": { "name": "Wizard", "primary": "int", "range": 2.67, "atk": "blade", "about": "Fireballs that grow with his level, lightning that leaps through ten foes and a volcano under their feet.", "skills": ["spiritshield", "fireball", "chain", "volcano", "firenova"] },
+    "trader": { "name": "Trader", "primary": "str", "range": 10, "atk": "arrow", "missile": "coin", "about": "Earns trade points every minute, throws coins that stun, heals friends in a wave and builds a coin workshop.", "skills": ["tradeflow", "clearsight", "goldstrike", "goldrush", "coinswarm"] }
+  },
+  "classOrder": ["warrior", "ranger", "necromancer", "monk", "cleric", "wizard", "trader"],
+  "types": {
+    "freelancer": { "name": "Freelancer", "xp": 1.75, "about": "Gets 75% more experience from every kill." },
+    "builder": { "name": "Builder", "item": "manual", "about": "Carries the Builder's Book: pitches a camp from rocks, wood and iron — hideout, campfire, forge, library, crate, traps, temple and a tower that grows to level 10." },
+    "general": { "name": "General", "item": "calltoarms", "band": 15, "about": "Eats no rations, so he leads up to 15 mercenaries hired from the Captain; Call to Arms brings them all to him." }
+  },
+  "typeOrder": ["freelancer", "builder", "general"],
+  "skills": {
+    "spots": { "name": "Mark the Map", "kind": "cast", "target": "self", "class": "all", "cd": 1, "books": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "secs": 15, "about": "Marks the trader towns and the Captains on the corner map for 15 s." },
+
+    "taunt": { "name": "Taunt", "kind": "cast", "target": "self", "cd": 8, "reach": 100, "books": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "ours": "cooldown 8 s (the map's 0.5 s: a one-tap pull on a phone, not a button to hold down)", "about": "Every foe within 100 m turns on him." },
+    "might": { "name": "Warrior's Might", "kind": "passive", "books": [1, 1, 2, 2, 3, 3, 4, 4, 5, 5], "tiers": [0.15, 0.3, 0.45, 0.6, 0.75], "about": "+{v}% damage on every blow." },
+    "crit": { "name": "Critical Strike", "kind": "passive", "books": [0, 1, 1, 2, 2, 3, 3, 4, 4, 5], "tiers": [[0.2, 2], [0.2, 2.5], [0.2, 3], [0.2, 3.5], [0.2, 4]], "ours": "the 20% chance (the map leaves it at the engine's default; its text says 20%)", "about": "{c}% of blows hit ×{m}." },
+    "skin": { "name": "Stone Skin", "kind": "passive", "books": [0, 0, 1, 1, 2, 2, 3, 3, 4, 5], "tiers": [10, 25, 75, 225, 350], "about": "Every blow on him {v} less (never under 1)." },
+    "battlecry": { "name": "Battle Cry", "kind": "cast", "target": "self", "cd": 120, "reach": 33.3, "dmg": "L3_500", "buff": { "dmg": 0.25, "secs": 30 }, "books": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1], "ours": "the +25% damage (the map's text; its data keeps the engine's default)", "about": "{d} damage to every foe within 33 m, then +25% damage for 30 s." },
+
+    "poison": { "name": "Slowing Poison", "kind": "passive", "books": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "slow": 0.5, "slowAtk": 0.25, "secs": 5, "ours": "the slow sizes (the map's text: the data keeps the engine's default)", "about": "His arrows slow a foe's steps by 50% and its blows by 25% for 5 s." },
+    "trueshot": { "name": "True Shot", "kind": "passive", "books": [1, 1, 2, 2, 3, 3, 4, 4, 5, 5], "tiers": [[0.05, 4], [0.1, 4], [0.15, 4], [0.2, 4], [0.25, 4]], "about": "{c}% of his arrows hit ×{m}." },
+    "thornring": { "name": "Thorn Ring", "kind": "cast", "target": "self", "cd": 60, "ring": { "steps": 12, "step": 1.6666667, "hit": 5 }, "dmg": "L3_1250", "books": [0, 1, 1, 1, 1, 1, 1, 1, 1, 1], "about": "A ring of thorns grows out to 23 m: {d} damage each time it passes a foe (up to 7 times)." },
+    "mark": { "name": "Hunter's Mark", "kind": "cast", "target": "foe", "range": 40, "cd": 15, "secs": 30, "books": [0, 0, 0, 1, 1, 2, 2, 3, 3, 4], "tiers": [50, 100, 200, 300], "about": "A foe within 40 m loses {v} armour for 30 s." },
+    "multishot": { "name": "Multi Shot", "kind": "passive", "books": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1], "extra": 2, "about": "Each arrow also flies at two more foes in reach (no poison on those, never at buildings)." },
+
+    "bond": { "name": "Bond of Death", "kind": "passive", "books": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "reach": 100, "steal": 0.1, "about": "His bone servants within 100 m heal 10% of the damage they deal." },
+    "servants": { "name": "Bone Servants", "kind": "cast", "target": "self", "cd": 10, "count": 3, "books": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "mana": [3, 18, 45, 84, 135, 198, 273, 360, 459, 570], "units": [[50, 10, 1, 0], [265, 53, 0.95, 50], [650, 150, 0.9, 100], [1250, 250, 0.85, 150], [2100, 420, 0.8, 200], [3300, 660, 0.75, 250], [5000, 1000, 0.7, 300], [7500, 1500, 0.65, 350], [10000, 2000, 0.6, 400], [15000, 3000, 0.55, 500]], "cap": 12, "ours": "at most 12 servants at once, the oldest crumbling for a new one (the map has no cap: they stay until killed); damage = the map's base + 1 (G2)", "about": "Raises 3 bone servants ({life} life, {dmg} a blow) for {mana} mana." },
+    "unholy": { "name": "Unholy Strength", "kind": "passive", "books": [0, 1, 1, 2, 2, 3, 3, 4, 4, 5], "tiers": [[0.2, 25], [0.4, 75], [0.6, 175], [0.8, 300], [1, 500]], "reach": 50, "every": 2, "secs": 30, "about": "Every 2 s a bone servant within 50 m gets +{d}% damage and +{a} armour for 30 s." },
+    "souldrain": { "name": "Soul Drain", "kind": "cast", "target": "foe", "range": 40, "cd": 180, "books": [0, 0, 1, 1, 2, 2, 3, 3, 4, 5], "tiers": [0.1, 0.2, 0.3, 0.4, 0.5], "about": "A foe within 40 m loses {v}% of its life; he gains {v}% of his own life and mana." },
+    "deathquake": { "name": "Death Quake", "kind": "cast", "target": "self", "cd": 180, "reach": 33.3, "pulses": 8, "every": 0.5, "share": 0.5, "building": 0.125, "books": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1], "about": "The ground shakes 8 times in 4 s: every foe on foot within 33 m loses half its life each time (buildings an eighth)." },
+
+    "quickhands": { "name": "Quick Hands", "kind": "passive", "books": [1, 1, 2, 2, 3, 3, 4, 4, 5, 5], "tiers": [0.1, 0.2, 0.3, 0.4, 0.5], "about": "+{v}% speed of blows." },
+    "vanish": { "name": "Vanish", "kind": "cast", "target": "self", "cd": 30, "secs": 10, "bonus": 10, "books": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "about": "Unseen for 10 s (foes lose him) until he strikes: that blow +10 damage." },
+    "fear": { "name": "Shield of Fear", "kind": "passive", "books": [0, 1, 1, 2, 2, 3, 3, 4, 4, 5], "tiers": [0.1, 0.2, 0.3, 0.4, 0.5], "reach": 33.3, "about": "Foes within 33 m have {v}% less armour." },
+    "evasion": { "name": "Evasion", "kind": "passive", "books": [0, 0, 1, 1, 2, 2, 3, 3, 4, 5], "tiers": [0.1, 0.15, 0.2, 0.25, 0.3], "ours": "15% at tier 2 (the map's text; its data keeps the default)", "about": "{v}% of blows on him miss." },
+    "mend": { "name": "Mend", "kind": "cast", "target": "self", "cd": 120, "heal": 0.75, "books": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1], "about": "Heals 75% of his life at once." },
+
+    "heal": { "name": "Heal", "kind": "auto", "target": "ally", "range": 50, "cd": 0.5, "books": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], "tiers": [15, 75, 190, 500, 800, 1200, 2000, 2750, 4000, 7500], "mana": [2, 4, 8, 14, 22, 32, 48, 80, 120, 200], "ours": "a heal every 0.5 s at most (the map's 0.1 s)", "about": "Heals the most hurt friend within 50 m by {v} for {mana} mana, by himself." },
+    "holyshield": { "name": "Holy Shield", "kind": "cast", "target": "self", "cd": 180, "secs": 180, "spirits": 3, "gain": 0.25, "what": "life", "books": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "about": "Three spirits circle him for 180 s: under half life (or mana) one gives him a quarter back." },
+    "soulburn": { "name": "Soul Burn", "kind": "cast", "target": "foe", "range": 40, "cd": 20, "secs": 20, "weaken": 0.5, "books": [0, 1, 1, 2, 2, 3, 3, 4, 4, 5], "tiers": [120, 500, 1200, 2750, 6000], "mana": [18, 84, 198, 360, 570], "about": "A foe within 40 m burns for {v} a second for 20 s and deals half damage, for {mana} mana." },
+    "holylight": { "name": "Holy Light", "kind": "passive", "books": [0, 0, 1, 1, 2, 2, 3, 3, 4, 5], "tiers": [[0.05, 0.5], [0.1, 1], [0.15, 1.5], [0.2, 2], [0.25, 2.5]], "reach": 50, "ours": "tier 1's regeneration and tier 2's speed (the map's text; the data keeps defaults)", "about": "Heroes within 50 m: +{s}% speed and +{r}% life regeneration." },
+    "lightray": { "name": "Light Ray", "kind": "cast", "target": "self", "cd": 180, "delay": 1.25, "reach": 33.3, "heal": "L3_250h", "dmg": "L3_500", "books": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1], "about": "After 1.25 s every friend within 33 m heals {h}, every foe takes {d}." },
+
+    "spiritshield": { "name": "Spirit Shield", "kind": "cast", "target": "self", "cd": 180, "secs": 180, "spirits": 3, "gain": 0.25, "what": "mana", "books": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "about": "Three spirits circle him for 180 s: under half mana one gives him a quarter of his mana back." },
+    "fireball": { "name": "Fireball", "kind": "cast", "target": "foe", "range": 40, "cd": 20, "dmg": "L3_300", "books": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "about": "A ball of fire bursts on a foe within 40 m: {d} damage." },
+    "chain": { "name": "Chain Lightning", "kind": "cast", "target": "foe", "range": 40, "cd": 20, "jumps": 10, "jumpReach": 40, "less": 0.05, "books": [0, 1, 1, 2, 2, 3, 3, 4, 4, 5], "tiers": [250, 1100, 2800, 6000, 16000], "mana": [18, 84, 198, 360, 570], "about": "Lightning leaps through up to 10 foes: {v} damage on the first, 5% less each leap, for {mana} mana." },
+    "volcano": { "name": "Volcano", "kind": "cast", "target": "ground", "range": 40, "cd": 60, "radius": 20, "waves": 10, "every": 1, "stun": 1, "building": 0.5, "books": [0, 0, 1, 1, 2, 2, 3, 3, 4, 5], "tiers": [270, 1125, 2700, 5850, 15750], "ours": "radius 20 m and cooldown 60 s (the map leaves both at the engine's default)", "about": "A volcano within 40 m: 10 waves 1 s apart, {v} damage to every foe within 20 m and a 1 s stun each (buildings half)." },
+    "firenova": { "name": "Fire Nova", "kind": "cast", "target": "self", "cd": 50, "ring": { "steps": 16, "step": 1.6666667, "hit": 5 }, "dmg": "L3_1000", "books": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1], "about": "A ring of fire grows out to 30 m: {d} damage each time it passes a foe (up to 7 times)." },
+
+    "tradeflow": { "name": "Trade Flow", "kind": "passive", "books": [1, 1, 2, 2, 3, 3, 4, 4, 5, 5], "tiers": [5, 10, 15, 20, 25], "every": 60, "about": "+{v} trade points every minute." },
+    "clearsight": { "name": "Clear Sight", "kind": "cast", "target": "ground", "range": 400, "cd": 60, "radius": 100, "secs": 10, "books": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "about": "Shows every foe within 100 m of a spot for 10 s, the unseen too." },
+    "goldstrike": { "name": "Gold Strike", "kind": "cast", "target": "foe", "range": 40, "cd": 30, "dmg": "L3_500", "stun": 3, "books": [0, 0, 1, 1, 1, 1, 1, 1, 1, 1], "about": "A gold coin strikes a foe within 40 m: {d} damage and a 3 s stun." },
+    "goldrush": { "name": "Gold Rush", "kind": "cast", "target": "ally", "range": 66.7, "less": 0.15, "books": [0, 0, 1, 2, 2, 3, 3, 4, 4, 5], "tiers": [[300, 3, 66.7, 10, 36], [1000, 4, 73.3, 70, 34], [4000, 5, 80, 140, 32], [7000, 6, 86.7, 250, 30], [12000, 7, 93.3, 400, 28]], "about": "A wave of healing: {v} on the most hurt friend, then leaps to {n} more ({mana} mana)." },
+    "coinswarm": { "name": "Coin Swarm", "kind": "cast", "target": "ground", "range": 40, "cd": 180, "secs": 20, "every": 1, "coin": { "life": 5000, "armour": 100, "speed": 2, "near": 10, "far": 16.7, "dmg": 10000, "farDmg": 5000 }, "books": [0, 0, 0, 0, 0, 0, 0, 0, 0, 1], "about": "A coin workshop within 40 m makes a coin a second for 20 s; each runs at a foe and bursts: 10,000 damage within 10 m, 5,000 within 17 m." },
+
+    "burning": { "name": "Burning Blows", "kind": "weapon", "weapon": "staff", "levels": [15, 47.7, 101.3, 179.5, 286.8, 428.5, 610.6, 840.5, 1126.8, 1479.6, 1910.9, 2434.9, 3068.2, 3830.4, 4744.9, 5839, 7145, 8701.1, 10552.3, 12751.7], "mana": [1, 1, 2, 3, 4, 6, 7, 9, 12, 14, 17, 20, 23, 27, 30, 34, 39, 43, 48, 53], "about": "Every blow burns for {v} more, for {mana} mana." },
+    "burnrain": { "name": "Burning Rain", "kind": "cast", "target": "ground", "weapon": "magic", "range": 40, "cd": 1, "radius": 16.7, "waves": 3, "every": 1, "building": 0.5, "levels": [15, 46.5, 96.2, 165.8, 257.3, 373.1, 515.4, 686.9, 890.6, 1129.7, 1407.6, 1728.4, 2096.2, 2515.9, 2992.5, 3531.7, 4139.9, 4823.9, 5591.3, 6450.4], "mana": [3, 9, 18, 30, 45, 63, 84, 108, 135, 165, 198, 234, 273, 315, 360, 408, 459, 513, 570, 630], "about": "3 waves of fire on a spot within 40 m: {v} to every foe within 17 m each, for {mana} mana." },
+    "manashield": { "name": "Mana Shield", "kind": "toggle", "weapon": "magic", "per": [8, 10, 12.25, 14.75, 17.5, 19.75, 22.25, 25, 28, 31.25], "about": "While on, blows on him are paid from his mana: {v} damage for each point." },
+    "spray": { "name": "Healing Spray", "kind": "cast", "target": "ground", "weapon": "dagger", "range": 40, "cd": 1, "radius": 33.3, "waves": 3, "every": 1, "levels": [10, 31, 64.1, 110.5, 171.6, 248.7, 343.6, 457.9, 593.7, 753.1, 938.4, 1152.3, 1397.5, 1677.2, 1995, 2354.5, 2759.9, 3215.9, 3727.5, 4300.3], "mana": [2, 6, 12, 20, 30, 42, 56, 72, 90, 110, 132, 156, 182, 210, 240, 272, 306, 342, 380, 420], "ours": "cooldown 1 s (the map leaves it at the default)", "about": "3 waves of healing on a spot within 40 m: {v} to every friend within 33 m each, for {mana} mana." },
+    "bowmastery": { "name": "Bow Mastery", "kind": "weapon", "weapon": "bow", "range": 2, "about": "+{v} m reach for bows." },
+    "calltoarms": { "name": "Call to Arms", "kind": "cast", "target": "self", "cd": 5, "type": "general", "ours": "a 5 s rest between calls (the map's has none)", "about": "Every mercenary of his steps out beside him." }
+  },
+  "weaponSpells": { "staff": ["burning"], "magic": ["burnrain", "manashield"], "dagger": ["spray"], "bow": ["bowmastery"] },
+  "spellLevelCap": 20,
+  "mercGrowth": {
+    "_doc": "The mercenaries' strength by their General's level (the reference's six level sets; what each effect code means is the engine's — ours: life ×(1 + share), damage + flat and + share, armour + flat, blows quicker by share, capped at +400% like the engine's speed cap).",
+    "sets": [
+      { "from": 1, "to": 25, "mul": 1, "max": 25, "life": 0.3, "dmg": 1, "armour": 0.05, "haste": 0.05, "dmgPct": 0 },
+      { "from": 26, "to": 50, "mul": 1, "max": 25, "life": 1.25, "dmg": 1, "armour": 0.05, "haste": 0.1, "dmgPct": 0 },
+      { "from": 51, "to": 75, "mul": 1, "max": 50, "life": 0, "dmg": 0.3, "armour": 0.3, "haste": 0.07, "dmgPct": 0 },
+      { "from": 76, "to": 100, "mul": 2, "max": 50, "life": 3.5, "dmg": 1, "armour": 0, "haste": 0.07, "dmgPct": 0.05 },
+      { "from": 101, "to": 125, "mul": 2, "max": 50, "life": 10, "dmg": 1, "armour": 0, "haste": 0.1, "dmgPct": 0.05 },
+      { "from": 126, "to": 150, "mul": 3, "max": 75, "life": 10, "dmg": 1, "armour": 0, "haste": 0.1, "dmgPct": 0.05 }
+    ],
+    "hasteCap": 4
+  },
+  "camp": {
+    "_doc": "The Builder's camp (the reference's Builder's Manual): each kit is put together from materials in his bag (one item = one), then pitched beside him. Needs: a standing building of that kind first. Ours: pitched at once on the nearest free ground within 12 m of him (the reference builds it where the kit is used); a hero's building is gone 2 s after it falls (the reference).",
+    "order": ["hideout", "campfire", "forge", "library", "crate", "spiketrap", "landmine", "temple", "camptower1"],
+    "near": 12,
+    "hideoutHeal": 0.125,
+    "temple": { "maxPower": 2500, "regen": 0.01, "sacrifice": { "wood": 5, "rock": 5, "iron": 7, "herb": 10, "firestone": 10, "gem": 15 }, "gifts": { "gift_str": 30, "gift_agi": 30, "gift_int": 30, "gift_power": 60 }, "reach": 67,
+      "spells": {
+        "blessing": { "name": "Blessing", "cost": 10, "cd": 0, "target": "hero", "heal": 5000, "mana": 750, "secs": 5, "about": "Your hero heals {heal} life and {mana} mana over 5 s." },
+        "renewal": { "name": "Renewal", "cost": 25, "cd": 0, "target": "hero", "heal": 25000, "mana": 5000, "secs": 5, "about": "Your hero heals {heal} life and {mana} mana over 5 s." },
+        "firerain": { "name": "Fire Rain", "cost": 75, "cd": 3, "target": "ground", "radius": 20, "waves": 5, "dmg": 2500, "every": 1, "about": "5 waves of fire, {dmg} to every foe within 20 m each." },
+        "firestorm": { "name": "Fire Storm", "cost": 200, "cd": 10, "target": "ground", "radius": 33.3, "secs": 10, "dps": 1500, "ours": "1,500 a second (the data; its text says 3,000) for 10 s; a 10 s rest (unset)", "about": "A storm of fire for 10 s: {dps} a second to every foe within 33 m." },
+        "guardians": { "name": "Temple Guardians", "cost": 100, "cd": 60, "target": "self", "count": 5, "unit": "temple_guardian", "secs": 60, "ours": "they stay 60 s (unset); the price is the text's 100", "about": "5 guardians (5,000 life, 3,000 a blow) stand by the temple for 60 s." },
+        "fiend": { "name": "The Great Fiend", "cost": 250, "cd": 60, "target": "self", "count": 1, "unit": "great_fiend", "secs": 60, "about": "A fiend of 250,000 life and 15,000 a blow fights for 60 s." }
+      } },
+    "towerUp": { "rock": 4, "wood": 1 }
+  },
+  "drops": { "creeps": 175, "foes": 300, "table": [[10, "rock"], [20, "wood"], [25, "herb"], [30, "firestone"], [37, "iron"], [40, "gem"]], "lie": 300, "max": 200, "pick": 2.5, "ours": "a dropped material lies 300 s (the map's lie forever); at most 200 on the ground (the oldest goes); a hero walking within 2.5 m with room in his bag picks it up" },
+  "bag": 6,
+  "near": { "shop": 70, "building": 12 }
+}

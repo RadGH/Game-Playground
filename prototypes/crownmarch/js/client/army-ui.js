@@ -122,6 +122,7 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
 
   // ---------------------------------------------------------------- the hero
   const H = () => app.empire?.hero || null;
+  const heroName = () => app.heroes?.classes[H()?.cls || 'warrior']?.name || 'hero';
   function heroCard(btn) {
     const h = H(); if (!h) return '';
     const book = h.book, W = R.warrior;
@@ -228,11 +229,10 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
   }
   function event(ev) {
     switch (ev.t) {
-      case 'levelup': if (ev.seat === app.seat) { levelGlow(ev.id); toast(`Your Warrior reaches level ${fmt(ev.level)}: ${ev.points === 1 ? 'a point' : fmt(ev.points) + ' points'} to spend on weapon skills.`, 'good', 5000, 'levelup'); app.flashHero?.(); } break;
-      case 'book': if (ev.seat === app.seat) toast(ev.book === 2 ? 'Book level 2: Critical Strike (20% of blows hit twice as hard).' : ev.book === 3 ? "Book level 3: Stone Skin, and Warrior's Might grows to +30%." : `Book level ${fmt(ev.book)}.`, 'good', 6500); break;
+      case 'levelup': if (ev.seat === app.seat) { levelGlow(ev.id); toast(`Your ${heroName()} reaches level ${fmt(ev.level)}: ${ev.points === 1 ? 'a point' : fmt(ev.points) + ' points'} to spend on weapon skills.`, 'good', 5000, 'levelup'); app.flashHero?.(); } break;
       case 'rank': if (ev.seat === app.seat) toast(`A ${rows[units.byId.get(ev.id)?.kind]?.name || 'soldier'} is now ${ev.name}: +${pct(R.ranks.list[ev.rank].bonus)} damage.`, 'good', 3500); break;
       case 'wave': banner(ev.army === 'big' ? 'A great army marches from the Black Keep' : 'A war band marches from the Black Keep', ev.captains?.length ? `Led by ${ev.captains.join(' and ')} · the Regent's Strength ${fmt(ev.strength)}` : '', ev.at); break;
-      case 'heroDown': if (ev.seat === app.seat) banner('Your Warrior is down', `${fmt(ev.lives)} ${ev.lives === 1 ? 'life' : 'lives'} left: he comes back at a waystone`, null, 'bad'); break;
+      case 'heroDown': if (ev.seat === app.seat) banner(`Your ${heroName()} is down`, `${fmt(ev.lives)} ${ev.lives === 1 ? 'life' : 'lives'} left: he comes back at a waystone`, null, 'bad'); break;
       case 'dmg': if (ev.id != null && ev.id === app.heroId) hurt(ev.by); break;
       case 'victory': setTimeout(() => app.endScreen?.('win'), 2500); break;
       case 'defeat': app.endScreen?.('lose'); break;
@@ -304,7 +304,7 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
           <div><dt>Time</dt><dd>${clock(s.time)}</dd></div>
           <div><dt>Age</dt><dd>${esc(s.age)}</dd></div>
           <div><dt>People</dt><dd>${fmt(s.people)}</dd></div>
-          <div><dt>Warrior</dt><dd>Level ${fmt(s.level)}</dd></div>
+          <div><dt>${esc(heroName())}</dt><dd>Level ${fmt(s.level)}</dd></div>
           <div><dt>Foes slain</dt><dd>${fmt(s.kills)}</dd></div>
           <div><dt>War bands met</dt><dd>${fmt(s.waves)}</dd></div>
           <div><dt>The Regent's Strength</dt><dd>${fmt(s.strength)}</dd></div>

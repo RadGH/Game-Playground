@@ -77,7 +77,7 @@ export function createHub({ M0, data, store, now = () => Date.now(), log = () =>
           const r = createRoom({ code, M0, data, now, log, build, opts: { name: m.name, public: !!m.public, bots: m.bots, botRole: m.botRole, care: m.care, difficulty: m.difficulty } });
           rooms.set(code, r); stats.roomsMade++;
           log('room.create', { code, public: !!m.public, bots: r.O.bots, ms: Math.round(performance.now() - t) });
-          enter(r, { pname: m.pname, role: ROLES.includes(m.role) ? m.role : 'both' });
+          enter(r, { pname: m.pname, role: ROLES.includes(m.role) ? m.role : 'both', cls: m.cls, way: m.way });
           saveRoom(r);
           return;
         }
@@ -85,7 +85,7 @@ export function createHub({ M0, data, store, now = () => Date.now(), log = () =>
           const code = cleanCode(m.code), r = code && room(code);
           if (!r) return send({ t: 'err', code: 'noroom', msg: code ? `No game with the code ${code}. Check the letters.` : 'A game code is four letters.' });
           if (r.ended) return send({ t: 'err', code: 'ended', msg: 'That game has ended.' });
-          return enter(r, { pname: m.pname, role: ROLES.includes(m.role) ? m.role : 'both', take: m.take });
+          return enter(r, { pname: m.pname, role: ROLES.includes(m.role) ? m.role : 'both', take: m.take, cls: m.cls, way: m.way });
         }
         case 'leave': leave(); return send({ t: 'left' });
         default: if (C.room) C.room.message(C, m);

@@ -6,7 +6,7 @@
 //
 // A client says hello { v, token, ticket? } and gets welcome { token, build }; an older page (another PROTOCOL) gets
 // err { code: 'version' } and the page tells the player to reload.
-export const PROTOCOL = 2;                    // 1: R4 — rooms, seats, the binary unit stream, co-op orders; 2: R5 — research, strengths, power, the airship
+export const PROTOCOL = 3;                    // 1: R4 — rooms, seats, the binary unit stream, co-op orders; 2: R5 — research, strengths, power, the airship; 3: R6 — hero classes and ways, skills, items, shops, the camp, mercenaries
 export const STEP_HZ = 20;                    // the sim's own step (js/sim/sim.js STEP = 0.05 s)
 export const SNAP_EVERY = 2;                  // a unit update every 2nd step: 10 a second
 export const FAR_EVERY = 5;                   // your own units out of your view: every 5th update (2 a second)
@@ -18,6 +18,8 @@ export const PORTS = { dev: 8730, devTls: 8731, stable: 8732, stableTls: 8733 };
 export const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';      // no I or O (they read as 1 and 0)
 export const CODE_LENGTH = 4;
 export const ROLES = ['both', 'empire', 'hero'];
+export const HERO_CLASSES = ['warrior', 'ranger', 'necromancer', 'monk', 'cleric', 'wizard', 'trader'];     // R6 (data/heroes.json classOrder)
+export const HERO_WAYS = ['freelancer', 'builder', 'general'];
 export const CARE = ['bot', 'idle'];          // a player who leaves: a simple bot looks after the town, or it stands idle
 export const VIEW = { min: 50, max: 420, margin: 30 };       // the interest circle round a client's view (metres)
 
@@ -36,8 +38,8 @@ export const CLIENT_MSGS = Object.freeze({
   // the front desk
   games:  { fields: {}, rate: 1, burst: 4 },                                   // the public list
   mine:   { fields: { codes: '?arr:24' }, rate: 1, burst: 4 },                 // your games (seats this browser or account holds)
-  create: { fields: { name: '?str:24', pname: '?str:24', public: '?bool', bots: '?int', botRole: '?str:8', care: '?str:8', difficulty: '?int', role: '?str:8' }, rate: 0.3, burst: 2 },
-  join:   { fields: { code: 'str:8', pname: '?str:24', role: '?str:8', take: '?int' }, rate: 1, burst: 6 },
+  create: { fields: { name: '?str:24', pname: '?str:24', public: '?bool', bots: '?int', botRole: '?str:8', care: '?str:8', difficulty: '?int', role: '?str:8', cls: '?str:12', way: '?str:12' }, rate: 0.3, burst: 2 },
+  join:   { fields: { code: 'str:8', pname: '?str:24', role: '?str:8', take: '?int', cls: '?str:12', way: '?str:12' }, rate: 1, burst: 6 },
   leave:  { fields: {}, rate: 1, burst: 3 },
   // in a room
   view:   { fields: { x: 'num', z: 'num', r: 'num' }, rate: 12, burst: 24 },   // where your camera looks (what you are sent)
@@ -46,7 +48,7 @@ export const CLIENT_MSGS = Object.freeze({
   stop:   { fields: { ids: 'arr:400' }, rate: 8, burst: 16 },
   hold:   { fields: { ids: 'arr:400' }, rate: 8, burst: 16 },
   cmd:    { fields: { seat: '?int', msg: 'obj', ref: R }, rate: 12, burst: 30 },   // an empire's order (seat: a town shared with you)
-  hero:   { fields: { msg: 'obj', ref: R }, rate: 8, burst: 16 },
+  hero:   { fields: { msg: 'obj', ref: R }, rate: 12, burst: 24 },
   coop:   { fields: { msg: 'obj', ref: R }, rate: 4, burst: 10 },             // hire / fire / pay / giveFood / giveTp / share
   unit:   { fields: { id: 'int', ref: R }, rate: 6, burst: 12 },              // a unit's numbers for its card
   chat:   { fields: { text: 'str:160' }, rate: 1, burst: 5 },
@@ -61,7 +63,9 @@ export const CLIENT_MSGS = Object.freeze({
 });
 /** What each message may carry inside its `msg` (cmd / hero / coop): the sim checks every value again. */
 export const CMD_TYPES = new Set(['unpack', 'build', 'line', 'chop', 'work', 'upgrade', 'age', 'train', 'untrain', 'econ', 'gate', 'pulldown', 'research', 'abort', 'profile', 'board', 'land']);
-export const HERO_TYPES = new Set(['spend', 'camp', 'taunt']);
+export const HERO_TYPES = new Set(['spend', 'camp', 'taunt',
+  // R6: skills, the bag, shops, the Builder's camp, mercenaries, the hero's way
+  'cast', 'toggle', 'type', 'buy', 'sell', 'use', 'drop', 'put', 'take', 'hire', 'combine', 'pitch', 'enter', 'leave', 'travel', 'forge', 'brew', 'sacrifice', 'gift', 'temple', 'up']);
 export const COOP_TYPES = new Set(['hire', 'fire', 'pay', 'giveFood', 'giveTp', 'share']);
 
 function typeOk(v, type) {
@@ -115,9 +119,11 @@ export function createBuckets(now) {
 //   NEAR  — only pages whose view is near where it happened (missiles, hits, deaths far off) — or about their own seat
 //   DROP  — never sent (the sim's own bookkeeping: formation slots, settling)
 export const EVENT_ROUTE = {
-  ALL: new Set(['b+', 'b-', 'b', 'gate', 'tree', 'cell', 'fire+', 'fire-', 'wave', 'strength', 'victory', 'defeat', 'defeatSoon', 'boss', 'hero', 'empire', 'hired', 'fired', 'pay', 'gift', 'share', 'paid', 'fallen', 'heroFallen', 'deserted', 'era']),
-  SEAT: new Set(['emp', 'say', 'tick', 'age', 'ageStart', 'spent', 'book', 'built', 'unpacked', 'trained', 'wood', 'rank', 'levelup', 'heroDown', 'camp', 'rested', 'revived', 'taunt', 'research', 'researched', 'profile', 'power', 'boarded', 'landed']),
-  NEAR: new Set(['shot', 'boom', 'dmg', 'died', 'creeps', 'respawn', 'grew', 'shrank', 'upgraded', 'miss', 'stun', 'heal']),
+  ALL: new Set(['item+', 'item-', 'b+', 'b-', 'b', 'gate', 'tree', 'cell', 'fire+', 'fire-', 'wave', 'strength', 'victory', 'defeat', 'defeatSoon', 'boss', 'hero', 'empire', 'hired', 'fired', 'pay', 'gift', 'share', 'paid', 'fallen', 'heroFallen', 'deserted', 'era']),
+  SEAT: new Set(['emp', 'say', 'tick', 'age', 'ageStart', 'spent', 'book', 'built', 'unpacked', 'trained', 'wood', 'rank', 'levelup', 'heroDown', 'camp', 'rested', 'revived', 'taunt', 'research', 'researched', 'profile', 'power', 'boarded', 'landed',
+    'bag', 'bought', 'sold', 'used', 'combined', 'pitched', 'forged', 'brewed', 'sacrificed', 'gifted', 'towerUp', 'hiredMerc', 'tp', 'toggled', 'heroType', 'inv', 'spirit']),
+  NEAR: new Set(['shot', 'boom', 'dmg', 'died', 'creeps', 'respawn', 'grew', 'shrank', 'upgraded', 'miss', 'stun', 'heal',
+    'cast', 'pulse', 'wave', 'ray', 'burst', 'trap', 'buff', 'seen', 'inside', 'outside', 'travelled', 'called', 'templeSpell']),
   DROP: new Set(['order', 'reface', 'settled', 'attack', 'bp']),
 };
 

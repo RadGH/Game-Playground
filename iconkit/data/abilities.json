@@ -4989,6 +4989,534 @@
     "where": "square band 0px of 128",
     "sha1": "99c7f32433ba0c39fe6cae409a625753f7fcf18a"
    }
+  },
+  {
+   "id": "trade-flow",
+   "name": "Trade Flow",
+   "family": "time",
+   "tags": [
+    "gold",
+    "coins",
+    "trade",
+    "income"
+   ],
+   "file": "layers/abilities/trade-flow.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.3,
+    "where": "circle radius 31px of 128",
+    "sha1": "2625a02ad84ae4248654857d487f97fa0a173007"
+   }
+  },
+  {
+   "id": "gold-strike",
+   "name": "Gold Strike",
+   "family": "holy",
+   "tags": [
+    "gold",
+    "coin",
+    "strike",
+    "burst"
+   ],
+   "file": "layers/abilities/gold-strike.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.51,
+    "where": "square band 0px of 128",
+    "sha1": "fbc1d100c3e121660ca090941f6c01cffb29264e"
+   }
+  },
+  {
+   "id": "coin-swarm",
+   "name": "Coin Swarm",
+   "family": "tech",
+   "tags": [
+    "gold",
+    "coins",
+    "swarm",
+    "workshop"
+   ],
+   "file": "layers/abilities/coin-swarm.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.21,
+    "where": "circle radius 37px of 128",
+    "sha1": "ce61e7963e1af5ce520b241a38671406c9199521"
+   }
+  },
+  {
+   "id": "mana-shield",
+   "name": "Mana Shield",
+   "family": "frost",
+   "tags": [
+    "mana",
+    "shield",
+    "arcane",
+    "ward"
+   ],
+   "file": "layers/abilities/mana-shield.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.51,
+    "where": "circle radius 62px of 128",
+    "sha1": "0c9ed7324b71ebd16d3b900fbec5936fe14b9b6b"
+   }
+  },
+  {
+   "id": "temple-guardians",
+   "name": "Temple Guardians",
+   "family": "fire",
+   "tags": [
+    "temple",
+    "guardian",
+    "statue",
+    "stone"
+   ],
+   "file": "layers/abilities/temple-guardians.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.34,
+    "where": "circle radius 34px of 128",
+    "sha1": "6d593bfd764520c1a743e15b817d3d68e0a23e1e"
+   }
+  },
+  {
+   "id": "rally-banner",
+   "name": "Rally Banner",
+   "family": "holy",
+   "tags": [
+    "banner",
+    "rally",
+    "horn",
+    "troops"
+   ],
+   "file": "layers/abilities/rally-banner.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.41,
+    "where": "square band 1px of 128",
+    "sha1": "1a73639b3ce106252fc29e6fe038680700a2a66d"
+   }
+  },
+  {
+   "id": "item-rock",
+   "name": "Rock",
+   "family": "physical",
+   "tags": [
+    "item",
+    "rock",
+    "stone",
+    "resource"
+   ],
+   "file": "layers/abilities/item-rock.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.39,
+    "where": "square band 5px of 128",
+    "sha1": "63af34be0b310da98fcb8d3d52e7cc91eaa65640"
+   }
+  },
+  {
+   "id": "item-wood-log",
+   "name": "Wood Logs",
+   "family": "physical",
+   "tags": [
+    "item",
+    "wood",
+    "log",
+    "resource"
+   ],
+   "file": "layers/abilities/item-wood-log.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.4,
+    "where": "square band 6px of 128",
+    "sha1": "ffdc08e4fed5214ec42eab7e9819118184d87c47"
+   }
+  },
+  {
+   "id": "item-herb",
+   "name": "Healing Herbs",
+   "family": "nature",
+   "tags": [
+    "item",
+    "herb",
+    "healing",
+    "plant"
+   ],
+   "file": "layers/abilities/item-herb.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 1.28,
+    "where": "square band 1px of 128",
+    "sha1": "a57c9043e756c2e942e3d0ceca912ab41b3ff2e4"
+   }
+  },
+  {
+   "id": "item-firestone",
+   "name": "Firestone",
+   "family": "fire",
+   "tags": [
+    "item",
+    "firestone",
+    "fire",
+    "stone"
+   ],
+   "file": "layers/abilities/item-firestone.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.46,
+    "where": "square band 5px of 128",
+    "sha1": "6ae0ff52a00b28a240b153e9bb415571e7f3df85"
+   }
+  },
+  {
+   "id": "item-iron-ore",
+   "name": "Iron Ore",
+   "family": "tech",
+   "tags": [
+    "item",
+    "iron",
+    "ore",
+    "resource"
+   ],
+   "file": "layers/abilities/item-iron-ore.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.52,
+    "where": "square band 0px of 128",
+    "sha1": "193bc6f68b4a1bc645f76b1564168e88327d28ab"
+   }
+  },
+  {
+   "id": "item-gem",
+   "name": "Gem",
+   "family": "arcane",
+   "tags": [
+    "item",
+    "gem",
+    "jewel",
+    "treasure"
+   ],
+   "file": "layers/abilities/item-gem.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.56,
+    "where": "square band 4px of 128",
+    "sha1": "a1311bf6859fb5f6aa192794197355e2f07abc34"
+   }
+  },
+  {
+   "id": "item-potion-heal",
+   "name": "Healing Potion",
+   "family": "blood",
+   "tags": [
+    "item",
+    "potion",
+    "healing",
+    "red"
+   ],
+   "file": "layers/abilities/item-potion-heal.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 1.4,
+    "where": "square band 0px of 128",
+    "sha1": "3025439172bfe61745d75c5e1f29136b9c070ae0"
+   }
+  },
+  {
+   "id": "item-potion-mana",
+   "name": "Mana Potion",
+   "family": "frost",
+   "tags": [
+    "item",
+    "potion",
+    "mana",
+    "blue"
+   ],
+   "file": "layers/abilities/item-potion-mana.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 1.83,
+    "where": "square band 0px of 128",
+    "sha1": "8b9fd3ae16e2c9c772d72c81f04eefa3f80a29f5"
+   }
+  },
+  {
+   "id": "item-potion-shadow",
+   "name": "Shadow Potion",
+   "family": "shadow",
+   "tags": [
+    "item",
+    "potion",
+    "shadow",
+    "unseen"
+   ],
+   "file": "layers/abilities/item-potion-shadow.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.76,
+    "where": "square band 0px of 128",
+    "sha1": "80a046beb00a84e05d4a546100de2f408e067a8d"
+   }
+  },
+  {
+   "id": "item-potion-speed",
+   "name": "Swift Potion",
+   "family": "lightning",
+   "tags": [
+    "item",
+    "potion",
+    "speed",
+    "swift"
+   ],
+   "file": "layers/abilities/item-potion-speed.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.56,
+    "where": "square band 0px of 128",
+    "sha1": "06e7909e361b634869fd6ef203ce9f08ae4e1754"
+   }
+  },
+  {
+   "id": "item-potion-life",
+   "name": "Potion of Life",
+   "family": "holy",
+   "tags": [
+    "item",
+    "potion",
+    "life",
+    "heart"
+   ],
+   "file": "layers/abilities/item-potion-life.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.71,
+    "where": "square band 0px of 128",
+    "sha1": "c6d0197d4c1478f56fc5a4cae041531af8e9bfc0"
+   }
+  },
+  {
+   "id": "item-war-horn",
+   "name": "War Horn",
+   "family": "physical",
+   "tags": [
+    "item",
+    "horn",
+    "war",
+    "rally"
+   ],
+   "file": "layers/abilities/item-war-horn.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.84,
+    "where": "square band 0px of 128",
+    "sha1": "dd7e0f2a04ea643a45841698285b6f3b683f9215"
+   }
+  },
+  {
+   "id": "item-healing-ward",
+   "name": "Healing Ward",
+   "family": "nature",
+   "tags": [
+    "item",
+    "totem",
+    "ward",
+    "healing"
+   ],
+   "file": "layers/abilities/item-healing-ward.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.38,
+    "where": "circle radius 32px of 128",
+    "sha1": "f59c8570aac47d18fd4f1daa63b3d5a36b933a2e"
+   }
+  },
+  {
+   "id": "item-scroll",
+   "name": "Scroll",
+   "family": "time",
+   "tags": [
+    "item",
+    "scroll",
+    "parchment",
+    "spell"
+   ],
+   "file": "layers/abilities/item-scroll.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.59,
+    "where": "square band 1px of 128",
+    "sha1": "6b37bffbc67ff05ee2b1e15296299aa45bc958e2"
+   }
+  },
+  {
+   "id": "item-gift-strength",
+   "name": "Gift of Strength",
+   "family": "blood",
+   "tags": [
+    "item",
+    "gift",
+    "strength",
+    "orb"
+   ],
+   "file": "layers/abilities/item-gift-strength.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 1.0,
+    "where": "circle radius 62px of 128",
+    "sha1": "53ae5d688998fba0232506d6e322fbfc8b3439d7"
+   }
+  },
+  {
+   "id": "item-gift-agility",
+   "name": "Gift of Agility",
+   "family": "nature",
+   "tags": [
+    "item",
+    "gift",
+    "agility",
+    "orb"
+   ],
+   "file": "layers/abilities/item-gift-agility.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 2.8,
+    "where": "circle radius 62px of 128",
+    "sha1": "d36f83fe344127da3a1b76728a3ae4c6be3d06b6"
+   }
+  },
+  {
+   "id": "item-gift-intellect",
+   "name": "Gift of Intellect",
+   "family": "frost",
+   "tags": [
+    "item",
+    "gift",
+    "intellect",
+    "orb"
+   ],
+   "file": "layers/abilities/item-gift-intellect.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 2.47,
+    "where": "circle radius 62px of 128",
+    "sha1": "023b58d16c23a382b63fb1984559ae7885b5a460"
+   }
+  },
+  {
+   "id": "item-gift-power",
+   "name": "Gift of Power",
+   "family": "holy",
+   "tags": [
+    "item",
+    "gift",
+    "power",
+    "orb"
+   ],
+   "file": "layers/abilities/item-gift-power.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 1.47,
+    "where": "circle radius 58px of 128",
+    "sha1": "d2c24b536a4875e3d64d27fbbd4579a7db602372"
+   }
   }
  ],
  "ringLimit": 3.0

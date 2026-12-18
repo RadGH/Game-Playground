@@ -29,7 +29,7 @@ export function createInput({ el, app }) {
   // ---------------------------------------------------------------- picking + ordering
   function tapAt(x, y, { add = false, toggle = false, order = false, double = false } = {}) {
     // an attack-move or patrol waiting for its spot: this tap is it (any device)
-    if (app.orderMode && app.units.selected.size) { app.orderAt(x, y); return; }
+    if ((app.orderMode && app.units.selected.size) || app.aim) { app.orderAt(x, y); return; }   // (R6: a hero skill aimed: this tap is its spot)
     const pts = app.screenPoints();
     const hit = pickAt(pts, x, y, T.tapRadius);
     const mine = hit && app.canCommand(hit.seat) ? hit : null;
@@ -148,11 +148,15 @@ export function createInput({ el, app }) {
     if (a === 'grid') app.toggleGrid();
     else if (a === 'stop') app.stopSelected();
     else if (a === 'centre') app.centreOnSelection();
+    else if (a === 'clear' && app.aim) { app.aim = null; app.hud?.card(); }
     else if (a === 'clear') { if (app.orderMode) app.setOrderMode(null); else if (app.builder?.active) app.builder.cancel(); else { app.select(new Set()); app.chooseBuilding(null); } }
     else if (a === 'all') app.selectAllOnScreen();
+    else if (a === 'menu' && app.aim) { app.aim = null; app.hud?.card(); }
     else if (a === 'menu') { if (app.orderMode) app.setOrderMode(null); else if (app.builder?.active) app.builder.cancel(); else app.menu(); }
     else if (a === 'amove' || a === 'patrol' || a === 'hold' || a === 'hero' || a === 'taunt' || a === 'camp') app.command(a);
     else if (a === 'skills') app.command('heroskills');
+    else if (/^skill[1-9]$/.test(a)) app.command('skillkey', a.slice(5));
+    else if (a === 'bag' || a === 'shop') app.command(a);
     else if (a === 'build') app.command('menu-build');
     else if (a === 'chop') app.command('chop');
     else if (a === 'unpack') app.command('unpack');

@@ -1,25 +1,23 @@
 # Crownmarch (working name)
 
-**Status:** R5 (2026-12-18) — ages and research, on top of R4's co-op (the room server is live since 2026-12-18). An empire
-now grows through **twelve ages, to the Clockwork Age**, with the map's numbers: master swordsmen, horsemen and cavaliers
-on horseback, horse archers, composite archers, priests who heal, assassins nobody sees until they strike, musketeers and
-long-rifle sharpshooters, heavy and steel war catapults, the **airship** that flies over everything and carries eight, the
-oxen-drawn **repair wagon**; stables, the cloister, training grounds, the lantern, strong and reinforced walls and gates,
-the snare tower, reinforced and royal guard towers, the steel town hall, and on a foundation the theatre, hospital, market
-hall, bath house and the **science lab**. The **Research** window (the lab's card, or L) shows the 16 lines on two pages —
-what each level gives in numbers, its cost and time at today's science, what is locked and why, the tech lines' tiers.
-The empire picks its **strength** when the wagon unpacks (Skyfleet, Iron Wheels, Foot Soldiers, Walls and Towers,
-Gatherers). **Power** (plants, a power cut stopping powered buildings) is on the town panel and the cards; its first
-plants and powered tower are built ahead for the Steam Age (age 13 opens from the tuning panel). Towns change their look
-with their era; walls come in three tiers. Saves from R4 still load; R4 pages are told to reload.
+**Status:** R6 (2026-12-18) — heroes in full, on top of R5's ages and research and R4's co-op (room server live since
+2026-12-18; R6 needs it redeployed: protocol 3). Play opens the **hero chooser**: seven classes (Warrior, Ranger,
+Necromancer, Monk, Cleric, Wizard, Trader), each with its book of skills from level 1 to 10 with the map's numbers — taunts
+and battle cries, poisoned arrows and a ring of thorns, bone servants and Death Quake, vanishing and Shield of Fear, heals and
+the Light Ray, fireballs, chain lightning and a volcano, trade points, gold strikes and a coin swarm — and three ways:
+**Freelancer** (+75% experience), **Builder** (a camp from rocks, wood and iron: hideout, campfire, forge, library, crate,
+traps, temple, a tower to level 10), **General** (mercenaries from the Captain, who die with him). The hero's card has his
+skill bar (tap, or keys 1–7; ground spells ask where), his window the sheet, the book with every number, the bag (one
+armour, one helm, one weapon). The trader towns now have **shops** (trade points; sold for half), potions, and every kill
+may drop a material that lies on the ground. Forging and brewing are the map's recipes. Every cast is drawn with the Spell
+Kit at its true size. Saves from R5 still load (the Warrior chooses his way once); R5 pages are told to reload.
 **Play:** solo `http://localhost:8401/prototypes/crownmarch/`; together: start the dev room server
 (`cd prototypes/crownmarch && node server/main.mjs`, port 8730, worlds in `server/saves/dev/`), then Play together (or
 `?together`; an invite is `?join=CODE`). A phone on the LAN: `http://192.168.1.111:8401/prototypes/crownmarch/`.
 Tuning panel: the ` key, ☰ → Tuning, or `?tune` (*Last age reachable* 13 opens the Steam Age's power line). A bot builds
-your solo town: `?play=1&bot=1` (`&collect=1`: one of every building and unit as its age opens), the sim faster: `?speed=4`.
-**Next:** R6 — heroes in full (PLAN rounds).
-**Parked:** a rivals mode, a hands-on hero mode, random maps until R11, the full caretaker bot (R10), mercenaries and the
-hero player's hired troops (R6), trade-point shops (R6), ages 13–20 and their units, the tech tiers' elite units and the
+your solo town: `?play=1&bot=1`; a hero without the chooser: `?hero=wizard:builder` (class:way) (`&collect=1`: one of every building and unit as its age opens), the sim faster: `?speed=4`.
+**Next:** R7 — quests and events (quest givers, quest monsters, camp defence, the cargo wagon, the 56 s event roll), PLAN rounds.
+**Parked:** a rivals mode, a hands-on hero mode, random maps until R11, the full caretaker bot (R10), ages 13–20 and their units, the tech tiers' elite units and the
 rest of the power line (R9) — all in docs/PLAN.md.
 
 Crownmarch is a co-op strategy game for any number of people on one big map. Each player runs an **empire** (a town that grows
@@ -74,6 +72,17 @@ Kit, Icon Kit, UI Kit.
 | `data/research.json`, `js/sim/research.js` | R5: the science lab's 16 lines (sizes, last levels, what each level does, the tech tiers), the offer rule, the 2 s lab tick, abort, finishing; what research and the empire's strength (profiles, same file) do to units, buildings, towers and the town's numbers — pure |
 | `js/client/research-ui.js` | R5: the research screen (two pages, level pips, now / next / costs, why a line waits, tiers), the lab's card, the strength chooser, power lines on cards |
 | `tests/research.test.mjs`, `tools/r5-run.mjs`, `tests/r5-shots.mjs` | R5: the research and power rules, the strengths, the abilities, every unlock 1–12 reachable, protocol 2 (node); the long bot run to the Clockwork Age with every unlock it reached; the browser walk-through (shots in `tests/shots/r5/`) |
+| `data/heroes.json` | R6: the seven classes (main attribute, reach, about), every skill with its tier at book levels 1–10 and the map's numbers, the weapon skills' spells, the three ways, the mercenaries' growth, the Builder's camp (temple, tower), drops, the bag |
+| `data/items.json`, `tools/make-items.mjs` | R6: every item (materials, the armour / sword / helm / wand chains Basic + 15, claymores Basic + 5, potions, horns, wards, scrolls, gifts, camp kits) with its price and numbers, the shops, the forging chains and brewing — written by the tool |
+| `tools/make-r6-rows.mjs` | R6: writes the camp's buildings (hideout … tower 1–10) into `data/buildings.json` and the six new classes, the eleven mercenaries, bone servants, temple guardians, the Great Fiend, coins, wards and the shopkeepers into `data/units.json` |
+| `js/sim/skills.js` | R6: the map's level formulas, skills by book, every cast (foe / ground / self), passives, auras (Bond of Death, Shield of Fear, Holy Light, the horns, the Enchanter's), Unholy Strength's autocast, Heal's, lasting effects (rings, pulses, waves, the light ray, storms, coins, wards), spirits, Trade Flow — pure |
+| `js/sim/items.js` | R6: the bag and the slot rule, what items give, buying and selling in a trader town, using things (potions, wards, scrolls, gifts, a thrown rock, Call to Arms), drops and things on the ground, building contents, forging and brewing — pure |
+| `js/sim/camp.js` | R6: the Builder's kits, pitching, the hideout, travel to a campfire, the forge, the library, the temple (sacrifice, gifts, great spells), traps, the tower's levels — pure |
+| `js/sim/mercs.js` | R6: the Captain's mercenaries for a General (15 rations), their growth with his level, his pace, the Defender's taunt and the Enchanter's spells, Call to Arms, death with the hero — pure |
+| `js/client/hero-ui.js` | R6: the hero chooser, the hero's card (bars, the skill bar with its cooldowns, keys 1–7), his window (sheet with the weapon skills, the class book with every number, the bag with item cards, camp kits, band), the trader town's shops and the Captain, the camp buildings' windows |
+| `js/client/spell-look.js`, `data/spell-looks.json` | R6: the Spell Kit's looks for every skill, temple spell and trap at the size the sim says; the Coin Swarm's coins |
+| `js/client/ground-items.js` | R6: things on the ground as loot sacks with a glow |
+| `tests/heroes.test.mjs`, `tools/class-sims.mjs`, `tools/r6-run.mjs`, `tests/r6-shots.mjs` | R6: the books' numbers, the casts in the sim, the slot rule, shops, potions, drops, every forging recipe, brewing, the camp, mercenaries and their death with the hero, the ways, research leaving heroes alone, saves (+ the R5 fixture), protocol 3 (node); the class sims 1v1 / 1v2 / 1v3 bare and geared; the 30-minute run with a hero of every class; the browser walk-through (shots in `tests/shots/r6/`) |
 
 Round checklist: `D:\playground\agent\crownmarch-checklist.md` ("Rounds (RESUME HERE)").
 

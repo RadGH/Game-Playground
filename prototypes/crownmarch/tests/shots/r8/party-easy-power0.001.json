@@ -1,0 +1,247 @@
+{
+ "diff": 1,
+ "power": 0.001,
+ "mins": 40,
+ "end": 75,
+ "won": {
+  "time": 2800,
+  "summary": {
+   "why": "win",
+   "time": 2800,
+   "strength": 8,
+   "difficulty": "Easy",
+   "garrison": 141,
+   "seats": [
+    {
+     "seat": 0,
+     "name": "Player",
+     "team": "#c22c33",
+     "empire": {
+      "age": 5,
+      "ageName": "Bronze Age",
+      "people": 0,
+      "buildings": 0,
+      "fallen": true
+     },
+     "hero": {
+      "cls": "warrior",
+      "level": 15,
+      "lives": 3,
+      "fallen": false
+     },
+     "kills": 120,
+     "keepKills": 0,
+     "bossDmg": 0,
+     "lost": 128,
+     "lastBlow": false,
+     "quests": 3
+    },
+    {
+     "seat": 1,
+     "name": "Bryn",
+     "team": "#c22c33",
+     "empire": {
+      "age": 9,
+      "ageName": "Guild Age",
+      "people": 0,
+      "buildings": 1,
+      "fallen": true
+     },
+     "hero": {
+      "cls": "necromancer",
+      "level": 48,
+      "lives": 9,
+      "fallen": false
+     },
+     "kills": 294,
+     "keepKills": 103,
+     "bossDmg": 846,
+     "lost": 144,
+     "lastBlow": true,
+     "quests": 4
+    },
+    {
+     "seat": 2,
+     "name": "Cass",
+     "team": "#c22c33",
+     "empire": null,
+     "hero": {
+      "cls": "wizard",
+      "level": 21,
+      "lives": 2,
+      "fallen": false
+     },
+     "kills": 129,
+     "keepKills": 0,
+     "bossDmg": 0,
+     "lost": 0,
+     "lastBlow": false,
+     "quests": 2
+    },
+    {
+     "seat": 3,
+     "name": "Dara",
+     "team": "#c22c33",
+     "empire": null,
+     "hero": {
+      "cls": "cleric",
+      "level": 47,
+      "lives": 4,
+      "fallen": false
+     },
+     "kills": 85,
+     "keepKills": 4,
+     "bossDmg": 0,
+     "lost": 0,
+     "lastBlow": false,
+     "quests": 1
+    }
+   ]
+  }
+ },
+ "atSiege": {
+  "min": 40,
+  "ages": [
+   5,
+   9
+  ],
+  "heroes": [
+   "warrior 12",
+   "necromancer 23",
+   "wizard 19",
+   "cleric 17"
+  ],
+  "army": 12,
+  "strength": 7,
+  "garrison": 244,
+  "boss": 100,
+  "siege": {
+   "phase": "gather",
+   "sieges": 0,
+   "stretch": 1,
+   "stretches": 10,
+   "best": {
+    "wp": 0,
+    "garrison": 244,
+    "boss": 100
+   }
+  },
+  "simMs": 8.57
+ },
+ "last": {
+  "min": 46.7,
+  "ages": [
+   5,
+   9
+  ],
+  "heroes": [
+   "warrior 15",
+   "necromancer 48",
+   "wizard 21",
+   "cleric 47"
+  ],
+  "army": 12,
+  "strength": 8,
+  "garrison": 141,
+  "boss": 0,
+  "siege": {
+   "phase": "push",
+   "sieges": 1,
+   "stretch": 8,
+   "stretches": 10,
+   "best": {
+    "wp": 8,
+    "garrison": 141,
+    "boss": 100
+   }
+  },
+  "simMs": 3.83
+ },
+ "siege": {
+  "phase": "push",
+  "sieges": 1,
+  "stretch": 8,
+  "stretches": 10,
+  "best": {
+   "wp": 8,
+   "garrison": 141,
+   "boss": 100
+  }
+ },
+ "siegeLog": [
+  "2400 s: gather 16 at the edge of the Keep's land",
+  "2588 s: siege 1: 12 march in (2 heroes)",
+  "2694 s: stretch 2/10 (6 marching)",
+  "2696 s: stretch 3/10 (6 marching)",
+  "2725 s: stretch 4/10 (6 marching)",
+  "2744 s: stretch 5/10 (6 marching)",
+  "2749 s: stretch 6/10 (6 marching)",
+  "2755 s: stretch 7/10 (6 marching)",
+  "2766 s: stretch 8/10 (6 marching)"
+ ],
+ "keepKills": 106,
+ "lost": 2,
+ "worstStepMs": 134,
+ "secs": 38,
+ "rows": [
+  {
+   "min": 40,
+   "ages": [
+    5,
+    9
+   ],
+   "heroes": [
+    "warrior 12",
+    "necromancer 23",
+    "wizard 19",
+    "cleric 17"
+   ],
+   "army": 12,
+   "strength": 7,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "gather",
+    "sieges": 0,
+    "stretch": 1,
+    "stretches": 10,
+    "best": {
+     "wp": 0,
+     "garrison": 244,
+     "boss": 100
+    }
+   },
+   "simMs": 9.85
+  },
+  {
+   "min": 45,
+   "ages": [
+    5,
+    9
+   ],
+   "heroes": [
+    "warrior 14",
+    "necromancer 35",
+    "wizard 21",
+    "cleric 32"
+   ],
+   "army": 12,
+   "strength": 8,
+   "garrison": 188,
+   "boss": 100,
+   "siege": {
+    "phase": "push",
+    "sieges": 1,
+    "stretch": 3,
+    "stretches": 10,
+    "best": {
+     "wp": 3,
+     "garrison": 188,
+     "boss": 100
+    }
+   },
+   "simMs": 7.46
+  }
+ ],
+ "errors": []
+}

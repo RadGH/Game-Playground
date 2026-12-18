@@ -124,13 +124,14 @@ export default {
     // R8: the Iron Regent's card (his powers) and his bar while he fights (a company before him)
     { name: 'boss-card', open: async page => {
         await page.evaluate(async () => { const a = window.crownmarch, b = await a.units.test({ what: 'boss' }); a.select(new Set()); a.inspect = b.id; a.jumpTo(b.x, b.z); a.cam.dist = 38; a.command('noop'); });
-        await page.waitForSelector('.cm-card .cm-card-pw'); await page.waitForTimeout(1200); },
-      live: true, input: ['KeyW:600', 'wait:300'], inputPhone: async page => { await page.locator('[data-tool=grid]').tap(); await page.waitForTimeout(400); } },
+        await page.waitForSelector('.cm-card .cm-card-pw'); await page.waitForTimeout(1200); } },
     { name: 'boss-fight', open: async page => {
         await page.evaluate(async () => { const a = window.crownmarch, U = a.units; await U.test({ what: 'tune', values: { grace: 0 } }); const b = await U.test({ what: 'boss' }); const door = a.M.places.keep.door, dx = Math.sin(door.facing), dz = Math.cos(door.facing);
           const ids = await U.test({ what: 'spawn', kind: 'swordsman3', n: 8, x: b.x + dx * 22, z: b.z + dz * 22, seatOf: 0 }); await U.test({ what: 'tough', ids, k: 3000 });
           a.inspect = null; a.select(new Set()); a.command('noop'); a.jumpTo(b.x + dx * 11, b.z + dz * 11); a.cam.dist = 54; a.cam.yaw = Math.atan2(-dx, dz); });
         await page.waitForSelector('.cm-boss:not([hidden])', { timeout: 20000 }); await page.waitForTimeout(1500); },
+      // (the company leaves: the later screens are not under a boss fight)
+      close: async page => { await page.evaluate(async () => { const a = window.crownmarch; for (const r of a.units.list) if (r && !r.dead && r.seat === 0 && r.kind === 'swordsman3') await a.units.test({ what: 'kill', id: r.id }); }); await page.waitForTimeout(500); },
       live: true, input: ['KeyW:600', 'wait:300'], inputPhone: async page => { await page.locator('[data-tool=grid]').tap(); await page.waitForTimeout(400); } },
     // R5: the strength chooser, the science lab's card and the research screen, power on the town panel (the Steam Age opened
     // from the tuning, as the checks do), an age 7-12 building's card (the stables training riders), a musketeer's card

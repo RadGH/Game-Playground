@@ -669,7 +669,8 @@ looks in `spell-look.js` / `spell-looks.json` "foes". Save format 5, protocol 5.
   at one (Fireball, Gold Strike, Soul Drain, Soul Burn, Hunter's Mark, Chain Lightning's first mark; a foe's Cripple, Curse,
   Slow, Time Stop, Purge, Grave Bolt) is blocked and spent; the shield is back 40 s later (the engine's) — areas still hurt.
   Hard Skin (the same): no blow deals more than 5 (the reference's minimum 5 / ignore 99,999; a weaker blow stays as it is).
-  Armour still counts against spells (R6's rule kept: see the checklist's ⚠️ on what that means for the Iron Regent).
+  Armour still counts against spells (R6's rule kept); the tuning value spellArmour 0 switches to the engine's rule the
+  reference ran on (a spell meets no armour) — the owner's call: see the checklist's ⚠️ on what it means for the Iron Regent.
 - **The Iron Regent's fight (G18).** He turns to fight when a player's unit comes within 80 m (his bar shows); every 30 s he
   calls three High Advisers for 120 s, a ring marking each spot 3 s before (six called at most, ours); three phases (ours):
   from 66 % of his life *His Judgement* — every 12 s a ring (8 m) under the thickest knot of his foes within 53 m (a hero counts
@@ -684,7 +685,15 @@ looks in `spell-look.js` / `spell-looks.json` "foes". Save format 5, protocol 5.
   way in, 60 m short of the Keep's land; push along that way ~45 m a stretch (attack-moving), a stretch done when half stand
   at its end and its foes are gone (or after 90 s: a guard behind a wall they cannot reach); at the Iron Regent everyone
   attacks him and the heroes cast; under a third of their strength they fall back and gather again with new soldiers.
-- **Measured**: MEASURED_R8
+- **Measured** (the checklist's "R8 results"): waves at all eight levels (node: 0 / 1 / 1 / 3 / 3 / 5 / 5 / 7 soldiers and a
+  captain per band, the first at the grace + 110 s alone, the great army of 8 at 300 s, Peaceful none); a bot party on Easy
+  (two empires and four heroes, 40 minutes of real economy: ages 5 and 9, 12 soldiers, heroes 12–23) cannot take the Keep at
+  the reference's numbers — two sieges, 3 of the Keep killed, every hero's ten lives spent — and takes it at keepPower 1 %
+  in 65 minutes (five sieges, the Necromancer at level 72 strikes the last blow) and at 0.1 % in 47 minutes (one siege);
+  with the engine's spell rule (spellArmour 0) a book-10 Necromancer's Death Quake fells the Iron Regent in 1.7 s, with ours he
+  keeps 81 %. Phone (390 × 844, Low, processor 4× slower) at the Keep: the castle alone 13 ms median, the whole garrison
+  standing 19–20 ms, the garrison + 60 of yours + a war band with all four captains casting + the Iron Regent fighting 26–32 ms
+  (over the 20 ms budget: R12's phone pass — see the checklist's ⚠️).
 
 **Random maps — the same recipe.** A seeded generator places: the start in the middle; the fortress in a random
 corner or edge on high ground with one causeway; rebel lands beside it; two trader towns on opposite sides, each ≥ 0.75

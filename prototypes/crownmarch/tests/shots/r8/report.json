@@ -1,0 +1,40 @@
+{
+ "checks": [
+  {
+   "ok": true,
+   "what": "phone: Play → the hero chooser's Begin → play"
+  },
+  {
+   "ok": true,
+   "what": "phone: the Iron Regent turns to fight"
+  },
+  {
+   "ok": true,
+   "what": "phone: his bar shows"
+  },
+  {
+   "ok": true,
+   "what": "phone: a new phase's banner"
+  },
+  {
+   "ok": true,
+   "what": "phone: a warning ring on the ground"
+  },
+  {
+   "ok": true,
+   "what": "phone: his advisers come"
+  },
+  {
+   "ok": true,
+   "what": "phone: the last stand"
+  },
+  {
+   "ok": true,
+   "what": "phone: 0 console errors (0)"
+  }
+ ],
+ "phone": {
+  "errors": []
+ },
+ "fail": []
+}

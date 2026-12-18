@@ -77,16 +77,19 @@ export function createKeepUI({ app, units, rules, windows, toast, banner }) {
   }
 
   // ---------------------------------------------------------------- the Iron Regent's bar
-  let barEl = null, lastHtml = '';
+  let barEl = null, hudEl = null, lastHtml = '', at = 0;
   function update() {
+    // (five times a second is plenty for a bar; the frame loop calls this every frame)
+    const now = performance.now(); if (now - at < 200) return; at = now;
     const f = app.empire?.foes, K = f?.keep;
-    if (!barEl) { barEl = document.createElement('div'); barEl.className = 'cm-boss'; barEl.hidden = true; barEl.setAttribute('role', 'status'); barEl.setAttribute('aria-label', 'The Iron Regent'); document.querySelector('#hud')?.append(barEl); }
+    hudEl ||= document.querySelector('#hud');
+    if (!barEl) { barEl = document.createElement('div'); barEl.className = 'cm-boss'; barEl.hidden = true; barEl.setAttribute('role', 'status'); barEl.setAttribute('aria-label', 'The Iron Regent'); hudEl?.append(barEl); }
     const r = K?.boss != null ? units.byId.get(K.boss) : null;
     // shown while he fights, or while he stands in the view near the camera
     // (not fighting: only when you look at him from close by — a wide view of the Keep keeps its sky clear)
     const near = r && !r.dead && app.cam.dist < 110 && Math.hypot(r.x - app.cam.x, r.z - app.cam.z) < 70;
     const show = app.mode === 'play' && r && !r.dead && (K.fight || near);
-    document.querySelector('#hud')?.classList.toggle('cm-boss-on', !!show);
+    if (hudEl && hudEl.classList.contains('cm-boss-on') !== !!show) hudEl.classList.toggle('cm-boss-on', !!show);
     if (!show) { if (!barEl.hidden) barEl.hidden = true; return; }
     const share = Math.max(0, Math.min(1, r.hp ?? 1)), max = K.maxHp || 400000, P = B.phases[K.phase || 0];
     const next = K.fight && K.nextSummon != null ? `High Advisers in ${fmt(K.nextSummon)} s` : 'Not fighting';
@@ -116,6 +119,7 @@ export function createKeepUI({ app, units, rules, windows, toast, banner }) {
   async function maybeVote() {
     const f = app.empire?.foes;
     if (voteAsked || !app.online || !f?.voteOpen || !(f.voteLeft > 3) || app.mode !== 'play') return;
+    if ((f.voters || []).includes(app.seat)) { voteAsked = true; return; }      // (the host's New game choice is his vote)
     voteAsked = true;
     const v = await difficulty({ current: f.level ?? 2, mode: 'vote', left: f.voteLeft });
     if (v === undefined) return;

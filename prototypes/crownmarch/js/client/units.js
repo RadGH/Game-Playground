@@ -200,7 +200,8 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
   const dust = new THREE.InstancedMesh(new THREE.RingGeometry(0.6, 1, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#b8a888', transparent: true, opacity: 0.55, depthWrite: false }), 64);
   dust.count = 0; dust.frustumCulled = false; dust.renderOrder = 3; scene.add(dust);
   const booms = [];
-  function boom(ev) { booms.push({ at: ev.at, r: ev.r || 2, t0: performance.now() }); if (booms.length > 64) booms.shift(); }
+  // (a 'boom' with no place is the baby boom event of R7, not a boulder landing)
+  function boom(ev) { if (!ev.at) return; booms.push({ at: ev.at, r: ev.r || 2, t0: performance.now() }); if (booms.length > 64) booms.shift(); }
   const _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), _up = new THREE.Vector3(0, 0, 1);
   function drawMissiles() {
     const now = performance.now(), n = {};

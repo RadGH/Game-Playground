@@ -1,0 +1,137 @@
+{
+ "cpu": 4,
+ "quality": "low",
+ "size": [
+  390,
+  844
+ ],
+ "views": {
+  "zoomed-out": {
+   "dist": 140,
+   "frames": 406,
+   "median": 19,
+   "p90": 22.1,
+   "worst": 36.9,
+   "draws": 74,
+   "triangles": 511758,
+   "near": 0,
+   "mid": 8,
+   "far": 46,
+   "missiles": 0,
+   "alive": 247,
+   "spells": {
+    "particles": 0,
+    "glow": 0,
+    "smoke": 0,
+    "budget": 6000,
+    "effects": 0,
+    "draws": 0,
+    "objects": 0,
+    "lights": 2,
+    "lightsOn": 0,
+    "refused": 0,
+    "stolen": 0,
+    "quality": "low",
+    "anchors": 0,
+    "coins": 0,
+    "warns": 0
+   },
+   "ground": {
+    "all": 0,
+    "shown": 0
+   },
+   "kinds": 28,
+   "fighting": 0,
+   "foes": 245
+  },
+  "play-distance": {
+   "dist": 70,
+   "frames": 409,
+   "median": 19,
+   "p90": 23.9,
+   "worst": 37,
+   "draws": 63,
+   "triangles": 502214,
+   "near": 0,
+   "mid": 8,
+   "far": 10,
+   "missiles": 0,
+   "alive": 247,
+   "spells": {
+    "particles": 0,
+    "glow": 0,
+    "smoke": 0,
+    "budget": 6000,
+    "effects": 0,
+    "draws": 0,
+    "objects": 0,
+    "lights": 2,
+    "lightsOn": 0,
+    "refused": 0,
+    "stolen": 0,
+    "quality": "low",
+    "anchors": 0,
+    "coins": 0,
+    "warns": 0
+   },
+   "ground": {
+    "all": 0,
+    "shown": 0
+   },
+   "kinds": 28,
+   "fighting": 0,
+   "foes": 245
+  },
+  "zoomed-in": {
+   "dist": 30,
+   "frames": 387,
+   "median": 20,
+   "p90": 24,
+   "worst": 36.5,
+   "draws": 54,
+   "triangles": 493430,
+   "near": 0,
+   "mid": 4,
+   "far": 0,
+   "missiles": 0,
+   "alive": 247,
+   "spells": {
+    "particles": 0,
+    "glow": 0,
+    "smoke": 0,
+    "budget": 6000,
+    "effects": 0,
+    "draws": 0,
+    "objects": 0,
+    "lights": 2,
+    "lightsOn": 0,
+    "refused": 0,
+    "stolen": 0,
+    "quality": "low",
+    "anchors": 0,
+    "coins": 0,
+    "warns": 0
+   },
+   "ground": {
+    "all": 0,
+    "shown": 0
+   },
+   "kinds": 28,
+   "fighting": 0,
+   "foes": 245
+  }
+ },
+ "setup": {
+  "keep": true,
+  "bare": false,
+  "idle": true,
+  "cx": -572.8405913534,
+  "cz": -587.1800631925641,
+  "x0": -572.8405913534,
+  "z0": -587.1800631925641,
+  "kinds": 28
+ },
+ "heroes": false,
+ "memory": 795,
+ "errors": []
+}

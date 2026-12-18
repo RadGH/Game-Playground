@@ -130,13 +130,13 @@ try {
     if (want('boss') || want('win')) {
       // a company before him (made tough so the fight lasts), the hero with them
       // (on the open side of his door, the camera behind them looking at him)
-      const door = await ev(() => window.crownmarch.M.places.keep.door);
-      const dx = Math.sin(door.facing), dz = Math.cos(door.facing), yaw = Math.atan2(-dx, dz);
-      const pos = [boss.x + dx * 22, boss.z + dz * 22];
+      const kc = await ev(() => window.crownmarch.M.places.keep.keepAt || window.crownmarch.M.places.keep.at);
+      let dx = boss.x - kc[0], dz = boss.z - kc[1]; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
+      const yaw = Math.atan2(-dx, dz), pos = [boss.x + dx * 12, boss.z + dz * 12];
       const mine = await test({ what: 'spawn', kind: 'swordsman3', n: 12, x: pos[0], z: pos[1], seatOf: 0 });
       await test({ what: 'tough', ids: mine, k: 2000 });
       await test({ what: 'place', id: h.id, x: pos[0] - 3, z: pos[1] }); await test({ what: 'tough', ids: [h.id], k: 3000 });
-      await look((pos[0] + boss.x) / 2, (pos[1] + boss.z) / 2, V.mobile ? 62 : 54, yaw);
+      await look(boss.x + dx * 5, boss.z + dz * 5, V.mobile ? 50 : 44, yaw);
       check(await until(() => window.crownmarch.empire?.foes?.keep?.fight === true, null, 15000), `${V.id}: the Iron Regent turns to fight`);
       check(await until(() => { const b = document.querySelector('.cm-boss'); return b && !b.hidden && /Iron Regent/.test(b.innerText); }, null, 8000), `${V.id}: his bar shows`);
       await settle(1500); await shot('40-boss-bar');

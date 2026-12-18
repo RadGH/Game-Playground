@@ -1,0 +1,138 @@
+{
+ "cpu": 4,
+ "quality": "low",
+ "size": [
+  390,
+  844
+ ],
+ "views": {
+  "zoomed-out": {
+   "dist": 140,
+   "frames": 289,
+   "median": 25.9,
+   "p90": 40.9,
+   "worst": 49.9,
+   "draws": 108,
+   "triangles": 539861,
+   "near": 0,
+   "mid": 10,
+   "far": 120,
+   "missiles": 77,
+   "alive": 321,
+   "spells": {
+    "particles": 1542,
+    "glow": 1170,
+    "smoke": 372,
+    "budget": 6000,
+    "effects": 21,
+    "draws": 20,
+    "objects": 18,
+    "lights": 2,
+    "lightsOn": 2,
+    "refused": 0,
+    "stolen": 0,
+    "quality": "low",
+    "anchors": 11,
+    "coins": 0,
+    "warns": 0
+   },
+   "ground": {
+    "all": 0,
+    "shown": 0
+   },
+   "kinds": 38,
+   "fighting": 137,
+   "foes": 260
+  },
+  "play-distance": {
+   "dist": 70,
+   "frames": 245,
+   "median": 31.9,
+   "p90": 47.8,
+   "worst": 53.9,
+   "draws": 143,
+   "triangles": 643586,
+   "near": 2,
+   "mid": 82,
+   "far": 11,
+   "missiles": 107,
+   "alive": 321,
+   "spells": {
+    "particles": 1326,
+    "glow": 952,
+    "smoke": 374,
+    "budget": 6000,
+    "effects": 28,
+    "draws": 17,
+    "objects": 15,
+    "lights": 2,
+    "lightsOn": 0,
+    "refused": 0,
+    "stolen": 0,
+    "quality": "low",
+    "anchors": 10,
+    "coins": 0,
+    "warns": 0
+   },
+   "ground": {
+    "all": 0,
+    "shown": 0
+   },
+   "kinds": 38,
+   "fighting": 136,
+   "foes": 260
+  },
+  "zoomed-in": {
+   "dist": 30,
+   "frames": 229,
+   "median": 32.9,
+   "p90": 48.9,
+   "worst": 68.9,
+   "draws": 146,
+   "triangles": 643396,
+   "near": 2,
+   "mid": 67,
+   "far": 0,
+   "missiles": 113,
+   "alive": 320,
+   "spells": {
+    "particles": 2091,
+    "glow": 1456,
+    "smoke": 635,
+    "budget": 6000,
+    "effects": 30,
+    "draws": 36,
+    "objects": 34,
+    "lights": 2,
+    "lightsOn": 2,
+    "refused": 0,
+    "stolen": 0,
+    "quality": "low",
+    "anchors": 11,
+    "coins": 0,
+    "warns": 3
+   },
+   "ground": {
+    "all": 0,
+    "shown": 0
+   },
+   "kinds": 38,
+   "fighting": 139,
+   "foes": 259
+  }
+ },
+ "setup": {
+  "keep": true,
+  "cx": -572.8405913534,
+  "cz": -587.1800631925641,
+  "x0": -572.8405913534,
+  "z0": -587.1800631925641,
+  "mine": 60,
+  "band": 9,
+  "garrison": 244,
+  "kinds": 38
+ },
+ "heroes": false,
+ "memory": 821,
+ "errors": []
+}

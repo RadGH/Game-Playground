@@ -15,7 +15,7 @@
 //   room.detach(client)   room.message(client, msg)   room.step()   room.save() → blob   room.meta()   room.close(why)
 import { createSim, STEP } from '../js/sim/sim.js';
 import { cloneMarch } from '../js/sim/march.js';
-import { createEmpireBot, createHeroBot } from '../js/sim/bot.js';
+import { createEmpireBot, createHeroBot, createSiegeBot } from '../js/sim/bot.js';
 import { createViewer, encodeShots } from '../js/net/snap.js';
 import { diff } from '../js/net/diff.js';
 import { SNAP_EVERY, BLIPS_EVERY, EMP_EVERY, SAVE_EVERY_MS, ROLES, CARE, EVENT_ROUTE, VIEW, SEAT_TEAMS, HERO_CLASSES, HERO_WAYS, cleanName, cleanText } from '../js/net/protocol.js';
@@ -98,6 +98,10 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
   }
   // the host's bot players at the start (D3: bots optional)
   // (made after the first player sits down, so the host is seat 0 and the bots come after)
+  // R8: the bot players lay siege to the Black Keep together (not the caretaker): from an hour in, with 30 soldiers or more
+  // between them, falling back under a third of their strength and resting 15 minutes at home before trying again
+  const siege = createSiegeBot(S, [], { start: 3600, minArmy: 30, rest: 900, party: () => { const bs = [...bots].filter(([, b]) => !b.care); return { seats: bs.map(([s]) => s), empireBots: bs.map(([, b]) => b.eb).filter(Boolean), heroBots: bs.map(([, b]) => b.hb).filter(Boolean) }; } });
+  if (blob?.siege) siege.loadState(blob.siege);
   let botsMade = !!blob;
   function addStartBots() { if (botsMade) return; botsMade = true; for (let k = 0; k < O.bots; k++) { const s = addSeat({ name: `Bot ${k + 1}`, role: O.botRole, bot: O.botRole }); makeBot(s, false); } }
 
@@ -248,6 +252,7 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
     if (paused || humans() === 0) return;           // the world waits (owner D7)
     const a = performance.now();
     for (const b of bots.values()) { b.eb?.step(); b.hb?.step(); }
+    siege.step();
     const m = performance.now();
     S.step();
     const e = performance.now();
@@ -333,7 +338,7 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
   function save() {
     dirty = false; lastSave = now();
     const bs = [...bots].map(([s, b]) => [s, { care: b.care, home: b.home, eb: b.eb?.saveState() || null, hb: b.hb?.saveState() || null }]);
-    return { format: ROOM_FORMAT, code, build, opts: { ...O }, owners: owners.map(o => ({ ...o })), banned: [...banned], host, created, paused, bots: bs, sim: S.saveState({ build }) };
+    return { format: ROOM_FORMAT, code, build, opts: { ...O }, owners: owners.map(o => ({ ...o })), banned: [...banned], host, created, paused, bots: bs, siege: siege.saveState(), sim: S.saveState({ build }) };
   }
   /** Due an autosave? (every 30 s while it runs, when the last person left) */
   const wantsSave = () => dirty && (now() - lastSave >= SAVE_EVERY_MS || (humans() === 0 && now() - lastSave > 2000));

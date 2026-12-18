@@ -162,7 +162,7 @@ export function createKeep(ctx, rules, KD) {
       }
       if (ids.length) {
         events.push({ t: 'bossCall', id: b.id, ids, n: ids.length, at: [r1(b.x), r1(b.z)], secs: S0.secs });
-        for (const s of ctx.seats.keys()) say(s, `The Iron Regent calls ${ids.length} High Advisers to his side.`, 'bad', [b.x, b.z]);
+        // (no toast each time: his bar counts them, the rings show where they come)
       }
     }
     // the Judgement (from the second phase): a ring under the thickest knot of his foes, then his blow on everyone in it

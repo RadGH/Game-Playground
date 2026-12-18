@@ -121,7 +121,9 @@ export async function createSpellLook({ THREE, scene, camera, renderer, heightAt
         const end = to ? V(to.x, 1.1, to.z) : V(ev.tat[0], 1.1, ev.tat[1]);
         kit.missile(V(me.x, 1.5, me.z), end, vis(F.look), { speed: 24 }).then(() => safe(() => {
           kit.impact(end, vis(F.look), { radius: F.burst || 1.2, dir: ALONG });
-          if (F.aura && ev.to != null) kit.aura(anchor(ev.to, Math.min(30, ev.secs || 6)), vis(F.aura), { seconds: Math.min(30, ev.secs || 6) });
+          // (a lasting mark only on a hero, or on anyone when the graphics are not Low: a captain casts every 5 s, 30 s each)
+          const tr = ev.to != null ? units.byId.get(ev.to) : null;
+          if (F.aura && tr && (tr.hero || quality !== 'low')) kit.aura(anchor(ev.to, Math.min(30, ev.secs || 6)), vis(F.aura), { seconds: Math.min(30, ev.secs || 6) });
         }));
         break;
       }
@@ -151,7 +153,7 @@ export async function createSpellLook({ THREE, scene, camera, renderer, heightAt
           case 'bossWarn': if (ev.k === 'judge') warnRing(ev.at[0], ev.at[1], ev.r, ev.warn); else for (const p of ev.spots || []) warnRing(p[0], p[1], ev.r || 2.5, ev.warn); break;
           case 'bossJudge': landRing(ev.at[0], ev.at[1]); disc(FO.judge?.land ? { visual: FO.judge.land, school: FO.judge.school } : 'ground_slam', ev.at[0], ev.at[1], ev.r, 12); break;
           case 'bossCall': { const b = at(ev.id); for (const id of ev.ids || []) { const r = at(id); if (r) { landRing(r.x, r.z); kit.impact(V(r.x, 0.5, r.z), vis(FO.summon), { radius: 3, dir: ALONG }); } } if (b) kit.impact(V(b.x, 1.6, b.z), vis(FO.summon), { radius: 4, dir: ALONG }); break; }
-          case 'bossPhase': { const b = at(ev.id) || { x: ev.at[0], z: ev.at[1] }; ring(FO.phase, b.x, b.z, 18); kit.impact(V(b.x, 2.4, b.z), vis(FO.phase), { radius: 5, dir: ALONG }); break; }
+          case 'bossPhase': { const b = at(ev.id) || { x: ev.at[0], z: ev.at[1] }; ring(FO.phase, b.x, b.z, 9); break; }      // (a ring at his feet: a whole-screen burst blinded a phone)
           case 'bossFight': if (ev.on && ev.at) ring(FO.fight || 'war_cry', ev.at[0], ev.at[1], 12); break;
           case 'wave': disc(L.events.wave, ev.at[0], ev.at[1], ev.r, 8); if (ev.left === 0) linger(L.events.wave, ev.at[0], ev.at[1], ev.r * 0.7, 2); break;
           case 'pulse': disc(L.events.pulse, ev.at[0], ev.at[1], ev.r, 10); break;

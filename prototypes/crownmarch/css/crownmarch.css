@@ -649,6 +649,8 @@ body[data-mode="play"]:has(#hud.cm-boss-on) .uk-toasts { top: calc(192px + var(-
   .cm-boss-top b { font-size: 16px; }
   #hud.cm-boss-on .cm-banner { top: auto; }
   .cm-dk-list { grid-template-columns: 1fr; }
+  .cm-thr-d:not(.cm-thr-vote) { display: none !important; }
+  .cm-thr-vote ~ .cm-thr-w { display: none !important; }        /* (during the first minute's vote the raid clock, ten minutes off, steps aside) */      /* (a phone's strip has room for two: the difficulty shows while the vote is open) */
   .cm-hu-diff { flex-wrap: wrap; }
   .cm-end-seats { grid-template-columns: 1fr; }
 }

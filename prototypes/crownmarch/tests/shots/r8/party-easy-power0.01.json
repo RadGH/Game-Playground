@@ -1,0 +1,391 @@
+{
+ "diff": 1,
+ "power": 0.01,
+ "mins": 40,
+ "end": 75,
+ "won": {
+  "time": 3923,
+  "summary": {
+   "why": "win",
+   "time": 3923,
+   "strength": 10,
+   "difficulty": "Easy",
+   "garrison": 151,
+   "seats": [
+    {
+     "seat": 0,
+     "name": "Player",
+     "team": "#c22c33",
+     "empire": {
+      "age": 5,
+      "ageName": "Bronze Age",
+      "people": 0,
+      "buildings": 1,
+      "fallen": true
+     },
+     "hero": {
+      "cls": "warrior",
+      "level": 18,
+      "lives": 0,
+      "fallen": true
+     },
+     "kills": 123,
+     "keepKills": 0,
+     "bossDmg": 0,
+     "lost": 128,
+     "lastBlow": false,
+     "quests": 3
+    },
+    {
+     "seat": 1,
+     "name": "Bryn",
+     "team": "#c22c33",
+     "empire": {
+      "age": 9,
+      "ageName": "Guild Age",
+      "people": 0,
+      "buildings": 0,
+      "fallen": true
+     },
+     "hero": {
+      "cls": "necromancer",
+      "level": 72,
+      "lives": 8,
+      "fallen": false
+     },
+     "kills": 494,
+     "keepKills": 213,
+     "bossDmg": 4945,
+     "lost": 161,
+     "lastBlow": true,
+     "quests": 4
+    },
+    {
+     "seat": 2,
+     "name": "Cass",
+     "team": "#c22c33",
+     "empire": null,
+     "hero": {
+      "cls": "wizard",
+      "level": 23,
+      "lives": 0,
+      "fallen": true
+     },
+     "kills": 141,
+     "keepKills": 0,
+     "bossDmg": 0,
+     "lost": 0,
+     "lastBlow": false,
+     "quests": 2
+    },
+    {
+     "seat": 3,
+     "name": "Dara",
+     "team": "#c22c33",
+     "empire": null,
+     "hero": {
+      "cls": "cleric",
+      "level": 46,
+      "lives": 0,
+      "fallen": false
+     },
+     "kills": 129,
+     "keepKills": 7,
+     "bossDmg": 0,
+     "lost": 0,
+     "lastBlow": false,
+     "quests": 1
+    }
+   ]
+  }
+ },
+ "atSiege": {
+  "min": 40,
+  "ages": [
+   5,
+   9
+  ],
+  "heroes": [
+   "warrior 12",
+   "necromancer 23",
+   "wizard 19",
+   "cleric 17"
+  ],
+  "army": 12,
+  "strength": 7,
+  "garrison": 244,
+  "boss": 100,
+  "siege": {
+   "phase": "gather",
+   "sieges": 0,
+   "stretch": 1,
+   "stretches": 10,
+   "best": {
+    "wp": 0,
+    "garrison": 244,
+    "boss": 100
+   }
+  },
+  "simMs": 8.57
+ },
+ "last": {
+  "min": 65.4,
+  "ages": [
+   5,
+   9
+  ],
+  "heroes": [
+   "warrior 18 fallen",
+   "necromancer 72",
+   "wizard 23 fallen",
+   "cleric 46"
+  ],
+  "army": 12,
+  "strength": 10,
+  "garrison": 151,
+  "boss": 0,
+  "siege": {
+   "phase": "push",
+   "sieges": 5,
+   "stretch": 8,
+   "stretches": 10,
+   "best": {
+    "wp": 8,
+    "garrison": 138,
+    "boss": 38.5
+   }
+  },
+  "simMs": 2.91
+ },
+ "siege": {
+  "phase": "push",
+  "sieges": 5,
+  "stretch": 8,
+  "stretches": 10,
+  "best": {
+   "wp": 8,
+   "garrison": 138,
+   "boss": 38.5
+  }
+ },
+ "siegeLog": [
+  "2400 s: gather 16 at the edge of the Keep's land",
+  "2588 s: siege 1: 12 march in (2 heroes)",
+  "2700 s: stretch 2/10 (6 marching)",
+  "2704 s: stretch 3/10 (6 marching)",
+  "2720 s: stretch 4/10 (6 marching)",
+  "2745 s: stretch 5/10 (4 marching)",
+  "2751 s: stretch 6/10 (4 marching)",
+  "2755 s: stretch 7/10 (4 marching)",
+  "2765 s: stretch 8/10 (4 marching)",
+  "2783 s: fall back at stretch 8/10 (4 left)",
+  "3044 s: siege 2: 11 march in (1 heroes)",
+  "3121 s: stretch 2/10 (6 marching)",
+  "3135 s: stretch 3/10 (6 marching)",
+  "3152 s: stretch 4/10 (6 marching)",
+  "3163 s: stretch 5/10 (6 marching)",
+  "3174 s: stretch 6/10 (6 marching)",
+  "3185 s: fall back at stretch 6/10 (3 left)",
+  "3300 s: siege 3: 10 march in (1 heroes)",
+  "3377 s: stretch 2/10 (6 marching)",
+  "3418 s: fall back at stretch 2/10 (1 left)",
+  "3479 s: siege 4: 11 march in (1 heroes)",
+  "3503 s: stretch 2/10 (11 marching)",
+  "3553 s: stretch 3/10 (11 marching)",
+  "3582 s: stretch 4/10 (11 marching)",
+  "3590 s: stretch 5/10 (11 marching)",
+  "3624 s: stretch 6/10 (8 marching)",
+  "3629 s: stretch 7/10 (8 marching)",
+  "3640 s: stretch 8/10 (8 marching)",
+  "3665 s: fall back at stretch 8/10 (6 left)",
+  "3761 s: siege 5: 11 march in (1 heroes)",
+  "3803 s: stretch 2/10 (11 marching)",
+  "3807 s: stretch 3/10 (11 marching)",
+  "3846 s: stretch 4/10 (11 marching)",
+  "3854 s: stretch 5/10 (11 marching)",
+  "3865 s: stretch 6/10 (11 marching)",
+  "3885 s: stretch 7/10 (11 marching)",
+  "3895 s: stretch 8/10 (11 marching)"
+ ],
+ "keepKills": 219,
+ "lost": 21,
+ "worstStepMs": 260,
+ "secs": 164,
+ "rows": [
+  {
+   "min": 40,
+   "ages": [
+    5,
+    9
+   ],
+   "heroes": [
+    "warrior 12",
+    "necromancer 23",
+    "wizard 19",
+    "cleric 17"
+   ],
+   "army": 12,
+   "strength": 7,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "gather",
+    "sieges": 0,
+    "stretch": 1,
+    "stretches": 10,
+    "best": {
+     "wp": 0,
+     "garrison": 244,
+     "boss": 100
+    }
+   },
+   "simMs": 9.89
+  },
+  {
+   "min": 45,
+   "ages": [
+    5,
+    9
+   ],
+   "heroes": [
+    "warrior 14",
+    "necromancer 36",
+    "wizard 21",
+    "cleric 33"
+   ],
+   "army": 12,
+   "strength": 8,
+   "garrison": 183,
+   "boss": 100,
+   "siege": {
+    "phase": "push",
+    "sieges": 1,
+    "stretch": 2,
+    "stretches": 10,
+    "best": {
+     "wp": 2,
+     "garrison": 183,
+     "boss": 100
+    }
+   },
+   "simMs": 3.99
+  },
+  {
+   "min": 50,
+   "ages": [
+    5,
+    9
+   ],
+   "heroes": [
+    "warrior 15",
+    "necromancer 44",
+    "wizard 21",
+    "cleric 42"
+   ],
+   "army": 12,
+   "strength": 8,
+   "garrison": 145,
+   "boss": 100,
+   "siege": {
+    "phase": "gather",
+    "sieges": 1,
+    "stretch": 8,
+    "stretches": 10,
+    "best": {
+     "wp": 8,
+     "garrison": 145,
+     "boss": 100
+    }
+   },
+   "simMs": 6.85
+  },
+  {
+   "min": 55,
+   "ages": [
+    5,
+    9
+   ],
+   "heroes": [
+    "warrior 15",
+    "necromancer 49",
+    "wizard 21",
+    "cleric 43"
+   ],
+   "army": 12,
+   "strength": 9,
+   "garrison": 181,
+   "boss": 100,
+   "siege": {
+    "phase": "push",
+    "sieges": 3,
+    "stretch": 1,
+    "stretches": 10,
+    "best": {
+     "wp": 8,
+     "garrison": 145,
+     "boss": 100
+    }
+   },
+   "simMs": 4.32
+  },
+  {
+   "min": 60,
+   "ages": [
+    5,
+    9
+   ],
+   "heroes": [
+    "warrior 18 fallen",
+    "necromancer 62",
+    "wizard 23 fallen",
+    "cleric 43"
+   ],
+   "army": 12,
+   "strength": 10,
+   "garrison": 148,
+   "boss": 100,
+   "siege": {
+    "phase": "push",
+    "sieges": 4,
+    "stretch": 5,
+    "stretches": 10,
+    "best": {
+     "wp": 8,
+     "garrison": 145,
+     "boss": 100
+    }
+   },
+   "simMs": 3.64
+  },
+  {
+   "min": 65,
+   "ages": [
+    5,
+    9
+   ],
+   "heroes": [
+    "warrior 18 fallen",
+    "necromancer 67",
+    "wizard 23 fallen",
+    "cleric 45"
+   ],
+   "army": 12,
+   "strength": 10,
+   "garrison": 162,
+   "boss": 100,
+   "siege": {
+    "phase": "push",
+    "sieges": 5,
+    "stretch": 8,
+    "stretches": 10,
+    "best": {
+     "wp": 8,
+     "garrison": 138,
+     "boss": 100
+    }
+   },
+   "simMs": 8.44
+  }
+ ],
+ "errors": []
+}

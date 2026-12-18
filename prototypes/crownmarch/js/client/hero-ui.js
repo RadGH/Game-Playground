@@ -117,7 +117,8 @@ export function createHeroUI({ app, units, data, rules, heroes: H, items: I, win
         body.onclick = ev => {
           const c = ev.target.closest('[data-cls]'), t = ev.target.closest('[data-type]');
           if (c) { pick.cls = c.dataset.cls; w.render(); } else if (t) { pick.type = t.dataset.type; w.render(); }
-          else if (ev.target.closest('[data-diff]')) app.keepUI.difficulty({ current: pick.diff, mode: 'solo' }).then(v => { if (v != null) { pick.diff = v; try { localStorage.setItem('crownmarch.diff', String(v)); } catch { /* private */ } } w.render(); setTimeout(() => w.el.querySelector('[data-diff]')?.focus({ preventScroll: true }), 30); });
+          // (the chooser steps aside while the difficulty window is up: one screen at a time)
+          else if (ev.target.closest('[data-diff]')) { w.el.style.visibility = 'hidden'; app.keepUI.difficulty({ current: pick.diff, mode: 'solo' }).then(v => { w.el.style.visibility = ''; if (v != null) { pick.diff = v; try { localStorage.setItem('crownmarch.diff', String(v)); } catch { /* private */ } } w.render(); setTimeout(() => w.el.querySelector('[data-diff]')?.focus({ preventScroll: true }), 30); }); }
         };
       }, foot: `<button type="button" class="cm-btn cm-primary" data-go>Begin</button>`, onClose: () => resolve(null) });
       w.el.addEventListener('click', e => { if (!e.target.closest('[data-go]')) return; try { localStorage.setItem(remember, JSON.stringify({ cls: pick.cls, type: pick.type })); if (pick.diff != null) localStorage.setItem('crownmarch.diff', String(pick.diff)); } catch { /* private */ } resolve({ ...pick }); w.close(); });

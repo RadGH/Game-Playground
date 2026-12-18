@@ -204,8 +204,8 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
     const f = app.empire?.foes; if (!f) return '';
     const t = app.simTime || 0, g = app.tuning.grace ?? 600;
     const raid = t < g ? `Raids in ${clock(g - t)}` : f.nextWave != null && f.nextWave > t ? `War band ${clock(f.nextWave - t)}` : 'War bands out';
-    const toRise = Math.max(0, f.nextRise - t), period = 500 - 3 * (R.difficulty.levels[Math.round(app.tuning.difficulty ?? 2)]?.td ?? 6);
-    return `<span class="cm-thr-d" data-tip="The Keep's army: ${esc(f.difficulty || '')}${f.voteOpen ? ` — the vote closes in ${fmt(f.voteLeft || 0)} s` : ''}">${esc(f.difficulty || '')}${f.voteOpen ? ` · vote ${fmt(f.voteLeft || 0)} s` : ''}</span><span class="cm-thr-s" data-tip="The Regent's Strength: the level of the creeps and of his war bands. It grows by one every ${fmt(period)} s.">Strength <b>${fmt(f.strength)}</b><i class="cm-thr-bar"><i style="width:${Math.round(100 * (1 - toRise / period))}%"></i></i></span><span class="cm-thr-w${t >= g ? ' cm-hot' : ''}">${esc(raid)}</span>`;
+    const toRise = Math.max(0, f.nextRise - t), period = 500 - 3 * (R.difficulty.levels[f.level ?? Math.round(app.tuning.difficulty ?? 2)]?.td ?? 6);
+    return `<span class="cm-thr-d${f.voteOpen ? ' cm-thr-vote' : ''}" data-tip="The Keep's army: ${esc(f.difficulty || '')}${f.voteOpen ? ` — the vote closes in ${fmt(f.voteLeft || 0)} s` : ''}">${esc(f.difficulty || '')}${f.voteOpen ? ` · vote ${fmt(f.voteLeft || 0)} s` : ''}</span><span class="cm-thr-s" data-tip="The Regent's Strength: the level of the creeps and of his war bands. It grows by one every ${fmt(period)} s.">Strength <b>${fmt(f.strength)}</b><i class="cm-thr-bar"><i style="width:${Math.round(100 * (1 - toRise / period))}%"></i></i></span><span class="cm-thr-w${t >= g ? ' cm-hot' : ''}">${esc(raid)}</span>`;
   }
   function heroChip() {
     const h = H(); if (!h) return '';

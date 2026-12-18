@@ -54,7 +54,7 @@
   "blocked": "aura_warded",
   "judge": { "land": "ground_slam", "school": "shadow" },
   "summon": { "visual": "summon_circle", "school": "shadow" },
-  "phase": { "visual": "nova_generic", "school": "shadow" },
+  "phase": "war_cry",
   "fight": "war_cry"
  },
  "temple": {

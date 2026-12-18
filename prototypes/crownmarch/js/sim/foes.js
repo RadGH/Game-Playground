@@ -289,7 +289,7 @@ export function createFoes(ctx, rules, keepData = null) {
     get level() { return level; }, get noVote() { return noVote; }, get voteOpen() { return voteOpen; }, votes,
     get strength() { return strength; }, set strength(v) { strength = v; },
     get won() { return won; }, get lost() { return lost; },
-    record: () => ({ strength, nextRise, nextWave: waveAt, nextBig: bigAt, armies: Object.fromEntries(Object.entries(armies).map(([k, v]) => [k, alive(v).length])), boss: keep.boss, won, lost, lostAt, difficulty: diff().name, level, noVote, voteOpen, voteLeft: voteOpen ? Math.max(0, Math.round(V.window - ctx.time())) : 0, votes: [...votes].filter(([, v]) => v != null).length,
+    record: () => ({ strength, nextRise, nextWave: waveAt, nextBig: bigAt, armies: Object.fromEntries(Object.entries(armies).map(([k, v]) => [k, alive(v).length])), boss: keep.boss, won, lost, lostAt, difficulty: diff().name, level, noVote, voteOpen, voteLeft: voteOpen ? Math.max(0, Math.round(V.window - ctx.time())) : 0, votes: [...votes].filter(([, v]) => v != null).length, voters: voteOpen ? [...votes.keys()] : [],
       garrison: keep.spots.filter(s => s.unit && !byId.get(s.unit)?.dead).length, garrisonAll: keep.spots.length, keep: K.record() }),
   };
 }

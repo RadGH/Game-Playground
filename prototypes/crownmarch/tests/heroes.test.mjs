@@ -88,10 +88,10 @@ test('the class\'s main attribute gives its damage (+3 a point); the bag adds it
 });
 
 // ---------------------------------------------------------------- skills in the sim
-test('casts: Fireball hits for the formula through armour; Chain Lightning leaps; Thorn Ring passes; servants cap at 12', () => {
+test('casts: Fireball hits for the formula (armour does not stand against spells: the rule of the map); Chain Lightning leaps; Thorn Ring passes; servants cap at 12', () => {
   const { S, u, run } = heroAt('wizard', { level: 30, x: -300, z: 300 });
   const f = foe(S, 'troll', -290, 300); f.maxHp = f.hp = 1e7; f.regen = 0;
-  const cut = (f.armour * 0.01) / (1 + f.armour * 0.01), mult = data.rules.counters.table.magic[f.armourType];
+  const cut = 0, mult = data.rules.counters.table.magic[f.armourType];          // (R8 follow-up: spells meet no armour)
   const r = S.heroCmd(u.seat, { t: 'cast', skill: 'fireball' }); assert.ok(r.ok, r.reason);
   assert.ok(Math.abs((1e7 - f.hp) - formula('L3_300', 30) * mult * (1 - cut)) < 1, `${1e7 - f.hp}`);
   assert.equal(S.heroCmd(u.seat, { t: 'cast', skill: 'fireball' }).ok, false, 'cooldown');
@@ -103,7 +103,7 @@ test('casts: Fireball hits for the formula through armour; Chain Lightning leaps
   const g = foe(R.S, 'troll', -292, 300); g.maxHp = g.hp = 1e7; g.regen = 0; g.dmg = 0;
   assert.ok(R.S.heroCmd(R.u.seat, { t: 'cast', skill: 'thornring' }).ok);
   R.run(2);
-  const one = formula('L3_1250', 20) * data.rules.counters.table.magic[g.armourType] * (1 - (g.armour * 0.01) / (1 + g.armour * 0.01));
+  const one = formula('L3_1250', 20) * data.rules.counters.table.magic[g.armourType];         // (no armour against spells: the map's rule)
   assert.ok((1e7 - g.hp) / one > 5.5 && (1e7 - g.hp) / one < 7.05, `passed ${(1e7 - g.hp) / one} times (up to 7 at 8 m)`);
   // the Necromancer's servants: 3 a cast, at most 12
   const N = heroAt('necromancer', { level: 50, x: -300, z: 300 }); N.u.hd.mana = 1e6;

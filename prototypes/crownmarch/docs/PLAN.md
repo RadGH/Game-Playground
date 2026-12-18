@@ -669,8 +669,10 @@ looks in `spell-look.js` / `spell-looks.json` "foes". Save format 5, protocol 5.
   at one (Fireball, Gold Strike, Soul Drain, Soul Burn, Hunter's Mark, Chain Lightning's first mark; a foe's Cripple, Curse,
   Slow, Time Stop, Purge, Grave Bolt) is blocked and spent; the shield is back 40 s later (the engine's) — areas still hurt.
   Hard Skin (the same): no blow deals more than 5 (the reference's minimum 5 / ignore 99,999; a weaker blow stays as it is).
-  Armour still counts against spells (R6's rule kept); the tuning value spellArmour 0 switches to the engine's rule the
-  reference ran on (a spell meets no armour) — the owner's call: see the checklist's ⚠️ on what it means for the Iron Regent.
+  **Spells meet no armour** (R8 follow-up, the lead 2026-12-18: the map's rule — the engine it ran on never cut a spell by
+  armour; R6–R8 had armour cut spells like blows, which left the Iron Regent out of reach): heroes' spells and foes' spells
+  alike; Spell Ward, the empire's quarter, Spell Shield and Hard Skin stay. The tuning value spellArmour 1 brings back the
+  old rule. Save format 6: a world saved before plays on by the map's rule (the R8 fixture `save-format5.json` checks it).
 - **The Iron Regent's fight (G18).** He turns to fight when a player's unit comes within 80 m (his bar shows); every 30 s he
   calls three High Advisers for 120 s, a ring marking each spot 3 s before (six called at most, ours); three phases (ours):
   from 66 % of his life *His Judgement* — every 12 s a ring (8 m) under the thickest knot of his foes within 53 m (a hero counts

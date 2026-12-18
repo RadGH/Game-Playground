@@ -1,6 +1,14 @@
 {
   "entries": [
     {
+      "id": "2026-12-18-spells-pierce-armour",
+      "date": "2026-12-18",
+      "title": "Spells pierce armour",
+      "items": [
+        "Spells now pierce armour, as they did on the old map: a hero's spells hit armoured foes far harder, and the foes' spells hit yours the same way. Spell Ward, Spell Shield, Hard Skin and your towns' and soldiers' protection from spells stay as they were."
+      ]
+    },
+    {
       "id": "2026-12-18-the-black-keep",
       "date": "2026-12-18",
       "title": "The Black Keep in full",

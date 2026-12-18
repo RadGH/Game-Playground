@@ -127,9 +127,13 @@ test('spell rules: the Iron Regent takes half of a spell; an empire\'s people a 
   const boss = S.unit(S.foes.keep.boss);
   const spell = (t, n) => { const hp0 = t.hp; S.combat.hit(h, t, false, { dmg: n, atk: 'dread', bonus: 0, crit: 1, by: h.id, seat: h.seat, spell: true }, false); return hp0 - t.hp; };
   const blow = (t, n) => { const hp0 = t.hp; S.combat.hit(h, t, false, { dmg: n, atk: 'dread', bonus: 0, crit: 1, by: h.id, seat: h.seat }, false); return hp0 - t.hp; };
-  // dread 1 everywhere; armour 1,000 cuts 10/11; his Spell Ward halves what is left
+  // dread 1 everywhere; a spell meets no armour (the map's rule); his Spell Ward halves it
   boss.regen = 0;
+  assert.ok(Math.abs(spell(boss, 110000) - 110000 / 2) < 1);
+  // the old rule (spellArmour 1): armour 1,000 cuts 10/11 first
+  S.setTuning({ spellArmour: 1 }); boss.hp = boss.maxHp;
   assert.ok(Math.abs(spell(boss, 110000) - 110000 / 11 / 2) < 1);
+  S.setTuning({ spellArmour: 0 }); boss.hp = boss.maxHp;
   // an empire's soldier (seat ≥ 0) takes a quarter of a foe's spell; its hero takes it whole
   const id = S.spawn('swordsman', h.x + 3, h.z, seat), sw = S.unit(id); sw.armour = 0; sw.maxHp = sw.hp = 1000; h.armour = 0;
   const foe = S.unit(S.spawn('goblin_boss', h.x - 3, h.z, -3));
@@ -293,7 +297,7 @@ test('saving: the Keep, the fight, the vote and the powers round-trip; the R7 fi
   S.vote(0, 4);
   run(14);
   const blob = JSON.parse(JSON.stringify(S.saveState()));
-  assert.equal(blob.format, SAVE_FORMAT); assert.equal(SAVE_FORMAT, 5);
+  assert.equal(blob.format, SAVE_FORMAT); assert.equal(SAVE_FORMAT, 6);
   const S2 = createSim({ march: march(true), kinds: data.kinds, tuning: { ...data.tuning, waves: 1, lairs: 1, grace: 0 }, seed: 5, data: data.buildings, ages: data.ages, foes: data.foes, rules: data.rules, research: data.research, heroes: data.heroes, items: data.items, quests: data.quests, keep: data.keep });
   S2.loadState(blob);
   for (let k = 0; k < 300; k++) { S.step(); S2.step(); }
@@ -311,7 +315,7 @@ test('saving: the Keep, the fight, the vote and the powers round-trip; the R7 fi
   assert.equal(S3.foes.keep.boss, boss0, 'the same Iron Regent');
   assert.equal(S3.units.filter(u => u.guard && !u.dead).length, 244);
   for (let k = 0; k < 20 * 60; k++) S3.step();
-  assert.equal(S3.saveState().format, 5);
+  assert.equal(S3.saveState().format, SAVE_FORMAT);
   assert.equal(S3.foes.voteOpen, false);
   // protocol 5
   const P = await import('../js/net/protocol.js');
@@ -321,7 +325,7 @@ test('saving: the Keep, the fight, the vote and the powers round-trip; the R7 fi
   for (const t of ['fcast', 'fwarn', 'fland', 'blocked']) assert.ok(P.EVENT_ROUTE.NEAR.has(t), t);
 });
 
-test('what beats the Iron Regent at the map\'s numbers: a book-10 Necromancer\'s Death Quake (8 pulses of half his life) — with armour against spells (ours since R6) it leaves him standing; with the engine\'s rule (tuning spellArmour 0) he falls', () => {
+test('what beats the Iron Regent at the map\'s numbers: a book-10 Necromancer\'s Death Quake (8 pulses of half his life) — with the map\'s rule (spells meet no armour, the default) he falls; with R6–R8\'s rule (spellArmour 1) he keeps most of his life', () => {
   const out = {};
   for (const sa of [1, 0]) {
     const { S, run, seat } = makeSim({ hero: true, heroClass: 'necromancer', T: { waves: 0, lairs: 0, grace: 0, spellArmour: sa } });
@@ -336,4 +340,15 @@ test('what beats the Iron Regent at the map\'s numbers: a book-10 Necromancer\'s
   }
   assert.ok(out[1] !== 'dead' && out[1] > 50, `armour stands: he keeps ${out[1]} %`);
   assert.equal(out[0], 'dead', 'no armour against spells: he falls');
+});
+
+test('the R8 fixture (format 5, armour against spells) loads into the map\'s rule and plays on', () => {
+  const old = JSON.parse(readFileSync(new URL('./fixtures/save-format5.json', import.meta.url), 'utf8'));
+  assert.equal(old.format, 5); assert.equal(old.tuning.spellArmour, 1);
+  const S = createSim({ march: march(true), kinds: data.kinds, tuning: { ...data.tuning }, seed: 5, data: data.buildings, ages: data.ages, foes: data.foes, rules: data.rules, research: data.research, heroes: data.heroes, items: data.items, quests: data.quests, keep: data.keep });
+  S.loadState(old);
+  assert.equal(S.tuning.spellArmour, 0);
+  assert.equal(S.foes.keep.spots.length, 244); assert.equal(S.foes.level, 2);     // (the fixture's vote closed long before: Normal)
+  for (let k = 0; k < 20 * 60; k++) S.step();
+  assert.equal(S.saveState().format, SAVE_FORMAT);
 });

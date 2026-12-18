@@ -1,0 +1,30 @@
+{
+ "_doc": "Crownmarch's 20 ages (PLAN Names + §Numbers 'Ages and research'). Reached in order at a town hall; each takes 'secs' and costs gold + wood — the reference's numbers (age 2 R016 … age 20 R01O; 125,120 gold / 168,610 wood in all). opens = what the game has so far that the age unlocks (buildings, house tiers); later rounds add their units and buildings here.",
+ "secs": 10,
+ "ages": [
+    {"n":1,"name":"Wild Age","gold":0,"wood":0,"opens":["road","hut","farm","woodcutter","foundation","townhall","campfire","barracks","wall","gate","market","firestation","tavern","chapel","clubman","worker"]},
+    {"n":2,"name":"Hearth Age","gold":50,"wood":100,"opens":["tower","house:1","clubman2","stonethrower"]},
+    {"n":3,"name":"Stone Age","gold":100,"wood":260,"opens":["stonehall","firepit","stoneclub"]},
+    {"n":4,"name":"Copper Age","gold":190,"wood":500,"opens":["house:2","maceman","thrower"]},
+    {"n":5,"name":"Bronze Age","gold":310,"wood":850,"opens":["barracks2","archery","guardtower","swordsman","archer"]},
+    {"n":6,"name":"Iron Age","gold":500,"wood":1300,"opens":["house:3","siege","catapult","swordsman2","archer2"]},
+    {"n":7,"name":"Fort Age","gold":750,"wood":1900,"opens":[]},
+    {"n":8,"name":"Knight Age","gold":1050,"wood":2600,"opens":[]},
+    {"n":9,"name":"Guild Age","gold":1500,"wood":3500,"opens":["house:4"]},
+    {"n":10,"name":"Crown Age","gold":2000,"wood":4500,"opens":[]},
+    {"n":11,"name":"Lantern Age","gold":2750,"wood":5750,"opens":[]},
+    {"n":12,"name":"Clockwork Age","gold":3700,"wood":7100,"opens":[]},
+    {"n":13,"name":"Steam Age","gold":4800,"wood":8750,"opens":["house:5"]},
+    {"n":14,"name":"Foundry Age","gold":6300,"wood":10500,"opens":[]},
+    {"n":15,"name":"Rail Age","gold":8120,"wood":12500,"opens":[]},
+    {"n":16,"name":"Spark Age","gold":10500,"wood":15000,"opens":[]},
+    {"n":17,"name":"Lightning Age","gold":13500,"wood":17500,"opens":[]},
+    {"n":18,"name":"Skyship Age","gold":17000,"wood":21000,"opens":["house:6"]},
+    {"n":19,"name":"Star Age","gold":22000,"wood":25000,"opens":[]},
+    {"n":20,"name":"Bright Age","gold":30000,"wood":30000,"opens":[]}
+  ],
+ "r2": 4,
+ "r2Note": "R2 plays ages 1-4 (owner's round plan); the age-up past the Copper Age opens with R5.",
+ "r3": 6,
+ "r3Note": "R3 plays ages 1-6 (the army round: soldiers to the Iron Age); ages 7-12 open with R5."
+}

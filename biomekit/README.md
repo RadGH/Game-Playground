@@ -417,6 +417,8 @@ const group = await buildBiome(plan, { quality, wind, groundAt });   // grows th
 //   where site.glsl defines gcHeight(xz) and gcSite(xz, rnd, out dens, out dry) → row — Oathwild's render/grass.js
 ```
 
+**Quieter cover, and clearing it later (2026-12-17, Crownmarch):** makeCover({ flowers, seedHeads }) keeps that share (0..1) of each biome's wildflowers and pale seed heads (seed grass, cotton grass) — the other grasses fill the gap, so the ground stays as full; a strategy camera reads units and buildings better over quieter grass (Crownmarch: flowers 0.2, seedHeads 0.25). The answer's clear(x0, z0, x1, z1) stops anything growing in a rectangle laid down after the cover was made (a road, a building lot) — one write into the site's mask, no rebuild.
+
 **Adopted:** Biome Kit page and Biome Styles (`?cover=0` = the old blade field for before / after), Planet Kit's near
 chunks (one tier lighter than the chunk: up to four chunks round the camera each grow their own part; a chunk further
 than the cover reaches draws none), Oathwild (`render/grass.js` on its splat maps and height grid, its ground painted

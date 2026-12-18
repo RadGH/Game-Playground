@@ -8,6 +8,7 @@
 //   marsh   stilt-house (deck: floor height above the water, bed: how far the piles go down, w, d)
 //   camp    tent (look 'ridge' | 'bell' | 'pavilion', colour) · cookfire
 //   siege   trebuchet (look 'cocked' | 'loosed') · mantlet · stake-barrier (len) · shot-pile
+//   travel  wagon (look 'loaded' | 'empty', colour) — a settlers' wagon (2026-12-17, Crownmarch's start wagon)
 //
 // Every piece: origin on the ground (the ship and the stilt house: on the water line), −z = the side you walk up to
 // (the ship's bow is +x, the trebuchet throws toward +x). Sizes against a 1.8 m person.
@@ -285,6 +286,44 @@ export const CAMP_PIECES = {
       for (const e of [-1, 1]) k.cone('timber', '#c8a880', 0.07, 0.3, x, y + e * s * (sl / 2 + 0.15), e * c * (sl / 2 + 0.15), 'barrier point', { n: 6, r: [r3(e > 0 ? Math.PI / 2 - a : -(Math.PI / 2 + a)), 0, 0] });
     }
     k.solid(0, 0, L + 0.2, 2.2, 1.6);
+    void r;
+    return k;
+  },
+  /** A settlers' wagon (2026-12-17, Crownmarch's start wagon; any game's caravan or camp): a plank bed on four iron-shod
+   *  wheels (big ones behind), a canvas tilt over hoops, a tailboard with a lashed barrel and sacks, a draw shaft with
+   *  a cross bar at the front (−z, where the team or the people pulling it walk). 1.9 × 4.9 m with the shaft, 3 m tall.
+   *  look 'loaded' (default) / 'empty' (no tilt: the bed shows its crates). */
+  wagon(r, p = {}) {
+    const k = pen(), oak = '#9a7650', dark = '#6a4e34', canvas = p.colour || '#ece2c8', bedY = 0.95, bw = 1.5, bl = 3.2;
+    k.box('planks', oak, bw, 0.12, bl, 0, bedY, 0, 'wagon bed');
+    for (const sx of [-1, 1]) k.box('planks', oak, 0.08, 0.5, bl, sx * (bw / 2 - 0.04), bedY + 0.31, 0, 'wagon side');
+    for (const sz of [-1, 1]) k.box('planks', dark, bw, 0.5, 0.08, 0, bedY + 0.31, sz * (bl / 2 - 0.04), 'wagon board');
+    // wheels: iron tyre (dark), a hub, the axle beam
+    for (const [z, R] of [[-1.05, 0.48], [1.05, 0.62]]) {
+      k.box('timber', dark, bw + 0.5, 0.14, 0.14, 0, R, z, 'wagon axle');
+      for (const sx of [-1, 1]) {
+        k.cyl('timber', '#7a5a3a', R, R, 0.1, sx * (bw / 2 + 0.16), R, z, 'wagon wheel', { n: 14, r: [0, 0, r3(Math.PI / 2)] });
+        k.cyl('iron', IRON, R + 0.03, R + 0.03, 0.07, sx * (bw / 2 + 0.16), R, z, 'wagon tyre', { n: 14, r: [0, 0, r3(Math.PI / 2)] });
+        k.cyl('timber', dark, 0.12, 0.12, 0.22, sx * (bw / 2 + 0.18), R, z, 'wagon hub', { n: 8, r: [0, 0, r3(Math.PI / 2)] });
+      }
+    }
+    if (p.look !== 'empty') {
+      // the tilt: canvas over three hoops, a little wider than the bed, the ends open
+      const arch = []; for (let i = 0; i <= 10; i++) { const a = Math.PI * i / 10; arch.push([r3(Math.cos(a) * (bw / 2 + 0.06)), r3(bedY + 0.55 + Math.sin(a) * 1.1)]); }
+      const prof = [...arch, [-(bw / 2 + 0.06), bedY + 0.5], [bw / 2 + 0.06, bedY + 0.5]];
+      k.prism('cloth', canvas, prof, bl - 0.5, 0, 0, 0, [-Math.PI / 2, 0, 0], 'wagon tilt');
+      for (const z of [-1.2, 0, 1.2]) for (let i = 0; i < 10; i++) {
+        const a0 = Math.PI * i / 10, a1 = Math.PI * (i + 1) / 10, R = bw / 2 + 0.1;
+        k.rod([Math.cos(a0) * R, bedY + 0.55 + Math.sin(a0) * 1.14, z], [Math.cos(a1) * R, bedY + 0.55 + Math.sin(a1) * 1.14, z], 0.03, 'timber', dark, 'wagon hoop', 5);
+      }
+    } else for (const [x, z] of [[-0.35, -0.6], [0.35, 0.3], [-0.3, 0.9]]) k.box('planks', '#b8925e', 0.6, 0.5, 0.6, x, bedY + 0.31, z, 'wagon crate');
+    k.cyl('planks', '#8a6a48', 0.28, 0.28, 0.62, 0, bedY + 0.37, bl / 2 + 0.28, 'wagon barrel', { n: 10 });
+    k.blob('cloth', '#c8b48a', 0.26, 0.42, bedY + 0.3, bl / 2 + 0.22, 'wagon sack', { sc: [1, 0.8, 1.1] });
+    // the draw shaft and its cross bar, at hand height in front
+    k.rod([0, 0.62, -bl / 2 + 0.2], [0, 0.85, -bl / 2 - 1.5], 0.06, 'timber', oak, 'wagon shaft', 6);
+    k.box('timber', dark, 1.4, 0.1, 0.1, 0, 0.86, -bl / 2 - 1.45, 'wagon bar');
+    k.solid(0, 0.3, bw + 0.6, bl + 0.9, p.look === 'empty' ? 1.5 : 2.57);
+    k.solid(0, -bl / 2 - 0.85, 1.45, 1.4, 0.91);
     void r;
     return k;
   },

@@ -3,6 +3,8 @@
 //
 //   const toast = createToasts({ box: 'ow-toasts', item: 'ow-toast' })   (kit defaults: uk-toasts / uk-toast)
 //   toast('Saved', 'good', 2600)       kinds are classes on the item: info · good · bad (the game's CSS colours them)
+//   toast(text, kind, ms, key)         (2026-12-17) a toast with the same key REPLACES the one showing instead of stacking
+//                                      ("level 25" then "level 26" = one toast); no key = the text is the key
 
 /** Pure queue rule (unit-tested): what a new toast does to the list showing now. */
 export function planToast(showing, text, max = 2) {
@@ -16,9 +18,10 @@ export function createToasts({ box: boxCls = 'uk-toasts', item = 'uk-toast', max
   let box = null;
   const live = new Map();
   function drop(t) { const x = live.get(t); if (!x) return; clearTimeout(x.timer); live.delete(t); x.el.remove(); }
-  return function toast(text, kind = 'info', ms = defaultMs) {
+  return function toast(text, kind = 'info', ms = defaultMs, key = null) {
     if (!text) return;
     if (!box || !box.isConnected) { box = document.createElement('div'); box.className = boxCls; box.setAttribute('role', 'status'); (host || document.body).append(box); }
+    if (key != null) for (const c of [...box.children]) if (c.dataset.key === String(key) && c.dataset.text !== text) drop(c.dataset.text);
     const plan = planToast([...box.children].map(c => c.dataset.text), text, max);
     if (plan.action === 'extend') { const t = live.get(text); clearTimeout(t.timer); t.timer = setTimeout(() => drop(text), ms); return; }
     for (const t of plan.drop) drop(t);
@@ -26,6 +29,7 @@ export function createToasts({ box: boxCls = 'uk-toasts', item = 'uk-toast', max
     el.className = `${item} ${kind}`;
     el.textContent = text;
     el.dataset.text = text;
+    if (key != null) el.dataset.key = String(key);
     box.append(el);
     live.set(text, { el, timer: setTimeout(() => drop(text), ms) });
   };

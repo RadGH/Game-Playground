@@ -21,6 +21,7 @@ Larkford's square, `describeCastle` for Thornwatch's wall (see "Oathwild on the 
 **Settlements (2026-12-01):** four ready-made places from a preset + a seed — **farming village** (general store, seed shop, garage / smithy, clinic, saloon and inn, town hall, market square with stalls, fuel station, feed store with a truck dock, nine homes with yards, driveways and mailboxes, roads for cars and a truck), **farmstead** (farmhouse, barn, silo, coop and hen run, tractor shed, two open fenced fields, well, woodpile, shipping crate, a gated drive), **market town** and **frontier outpost** — each with typed, named **activity anchors** (doors, work spots, stalls, benches, wells, pumps, docks, parking bays, field gates, patrols) and opening hours a game schedules its people on; checked: every anchor reachable from a road and outside buildings, vehicles fit — see "Settlement presets" and the **Settlements** tab. New pieces: silo, chicken coop, fuel pump, fuel canopy, mailbox, drive gate, shipping bin, loading dock, notice board; landmarks barn, garage, town hall. House Kit tests now run in `npm run test:unit` (~9 s).
 **Frontier towns that grow (H9, 2026-12-12, Farhaul):** a near-future **frontier culture** (prefab panels on a steel frame, metal roofs, pale cyan light strips, pictogram signs; `js/frontier.js`), service buildings (workshop, garage, fuel stop, survey office, haulers' depot, clinic, armory, truck yard, refinery, exchange), towers of 6-8 storeys, water tower, masts, canopies; **growth tiers** in every settlement preset (`opens`, `paved`, `planSettlement({ tier, sites })`) and **the Landing** (`frontier-town`, tiers 1-5); **staged construction** (stakes → foundation → frame + scaffold → walls → roof by a clip height in the one material, `setStage`); Realm Kit plans a placed town at a tier — see "Frontier towns that grow" and the **Frontier** tab.
 **Coast, camp & siege (2026-12-17, Wyrmroad R6b):** a harbour lighthouse, a moored ship, a marsh stilt house, tents (ridge / bell / pavilion) and a cook fire, a counterweight trebuchet, a mantlet, a stake barrier and a pile of shot — every one a reusable placed piece (`js/camp-pieces.js`), on Trades & farm → **Coast, camp & siege** (`?mode=trades&tgroup=camp`, `&tfocus=<n>` opens close on one piece) — see "Coast, camp and siege pieces".
+**Walls and roads on a grid (2026-12-17, Crownmarch R2):** walls, gates, watch towers and roads a player lays cell by cell — one run per straight chain of wall cells (diagonals too), posts at the corners, a one-cell gate with leaves the game swings, a tower fitted to its cell, roads paved cell by cell with no overlapping pieces (`build({ grid })`, `describeGridFort`, `gridGateLeaf`, `describeGridRoads`); a settlers' `wagon` camp piece — see "Walls and roads on a grid".
 **Next:** owner look at the **Frontier** tab (the Landing tier by tier, a building by stage — H10 puts it in Farhaul); owner look at the **Settlements** tab (farming village and farmstead first: are the lots, hours and anchors what the farming game needs?); owner look at the roof styles (One house → Roof shape, Village → Southern coast) and the Trades & farm tab; owner review of the City tab and the road / roof rules on Street, Village, Market and Walls & castles; owner review of the Walls & castles tab (styles, plan view) and of round 4 on the page (Street, Village and the new Market tab) and in Oathwild;
 Codex paintings from "Paintings wanted" below (net, rope, brick, dirt lane, clapboard); owner look at the **stone styles** (Stone chips on One house and Walls & castles).
 **Parked:** see "Parked / not done" at the bottom.
@@ -182,6 +183,7 @@ every one. −z is the side you walk up to (a door, a tent's flap), sizes agains
 | `mantlet` | — | a wheeled wall of planks an archer shelters behind, leaning back, a shooting slit, battens and braces behind (+z); 3 × 2.3 m; −z faces the enemy |
 | `stake-barrier` | `len` 2–8 m (4) | a cheval-de-frise: a log bristling with crossed sharpened stakes, points out both ways; 1.6 m tall, 2.2 m deep |
 | `shot-pile` | — | dressed stone balls stacked in a pyramid on a pallet, a crate beside it |
+| `wagon` | `look` 'loaded' (default) / 'empty', `colour` (the tilt) | a settlers' wagon (2026-12-17, Crownmarch's start wagon; a caravan, a camp): a plank bed on four iron-shod wheels (big ones behind), a canvas tilt over three hoops, a barrel and a sack at the tail, a draw shaft with a cross bar at the front (−z, where the team or the people pulling it walk); 1.9 × 4.9 m with the shaft, 2.6 m tall |
 
 ```js
 town = hk.build({ seed: 3, culture: 'fishing-hamlet', props: [
@@ -783,6 +785,40 @@ Cost (walls only, a 100 × 70 m town with two roads through it, Medium; the same
 wall 11k triangles (400 m, 22 towers, 110 colliders), castle 12.7k, ruin 11.8k, palisade 42k (every stake is its own
 log); keep + bailey + its buildings add 13-15k (palisade 25k). Built in 10-70 ms.
 
+## Walls and roads on a grid (2026-12-17, for Crownmarch; any builder or strategy game)
+
+A player lays walls, gates, watch towers and roads cell by cell on a square grid (Crownmarch's 4 m build grid: a wall
+dragged as a line, a gate set into it, a road dragged from the town hall). The kit draws them with the same pieces as a
+town wall — the palisade or stone runs, towers, posts, the atlas — joined by the grid, and paves the roads cell by cell.
+
+```js
+const town = hk.build({ grid: {
+  cell: 4, origin: [minX, minZ], style: 'palisade',            // or 'town' / 'castle' (data/castle.json styles)
+  walls: [[i, j], …], gates: [{ i, j, axis: 'z' }], towers: [[i, j], …],   // axis = the way through (north–south: 'z')
+  roads: [[i, j], …], surface: 'earth',                          // layout.js PAVING key, or [atlas look, tint]
+} }, { groundAt });
+town.grid.gates   // [{ i, j, at, axis, y, top, leaves: [{ hinge: [x, z], side, w, h, y, closed, open }] }]
+// a gate's leaves are the game's to swing: gridGateLeaf(style, w, h) → their parts (hinge at the origin, the leaf along +x)
+const sink = hk.kit.sink(); hk.kit.addParts(sink, gridGateLeaf('palisade', L.w, L.h));
+const leaf = new THREE.Mesh(sink.geometry(), hk.material); leaf.position.set(L.hinge[0], L.y, L.hinge[1]); leaf.rotation.y = L.closed;   // … L.open
+// no three.js (a server): describeGridFort(spec, CASTLE, styles, { groundAt }) → { parts, boxes, runs, posts, gates, towers };
+// describeGridRoads({ cells, cell, origin, surface }, groundAt) → parts
+```
+
+| Piece | How it is laid |
+|---|---|
+| Wall runs | every straight chain of wall cells (east–west, north–south or either diagonal) is ONE run from cell middle to cell middle; a free end reaches its cell's outer edge; a diagonal only where no square step joins the two cells (a diagonal wall has no gap at its corners) |
+| Posts | where runs meet at an angle (a corner, a T, a crossing): a thicker stake (palisade) or a pier with merlons (stone), so no run's cut end shows |
+| Gates | one cell: two posts at the cell's edges across the way, a beam over it, two leaves hinged at the posts that meet in the middle when shut and swing a right angle open; the runs stop at the posts; only the posts are solid |
+| Towers | the style's tower made to fit the cell (palisade: a timber tower on corner posts with a roof; stone: a round tower) |
+| Roads | every road cell paved its whole width with as few pieces as possible: each run along x is one strip, the cells left over are strips along z, so no two pieces overlap (no flicker); a strip's top follows the ground along it and stands on the higher side across it (never buried on a slope), a kerb going down into the ground |
+
+A game that splits its town into chunks builds each chunk's cells on their own: a run cut at a chunk's edge ends at the
+cell's edge on both sides, so the two meet without a seam. Tests: `tests/grid-fort.test.mjs` (6: one run per chain, free
+ends, corner posts, the sealed diagonal, the gate's posts and leaves, a tower in its cell, both styles, same input = same
+parts, every road cell paved exactly once and never under the ground). The Crownmarch town (`prototypes/crownmarch/js/client/town-view.js`)
+is the worked example; pictures in `prototypes/crownmarch/tests/shots/r2/`.
+
 ## Round 4 (2026-11-30): front yards, signs that reach out, market squares
 
 Owner, 2026-11-30: *"Our house kit and town planner makes cramped alleyways with no front yards, houses right up next to
@@ -1313,6 +1349,7 @@ it). `?mode=bridges&bspan=30&btier=highway&bfocus=wide-road`. Pictures: `shots/b
 
 ## History
 
+- **2026-12-17** — Crownmarch R2: walls, gates, watch towers and roads laid on a grid (`describeGridFort`, `gridGateLeaf`, `describeGridRoads`, `build({ grid })`, section "Walls and roads on a grid", `tests/grid-fort.test.mjs`); a settlers' `wagon` camp piece.
 - **2026-12-17** — Wyrmroad R6b: **coast, camp and siege pieces** (`js/camp-pieces.js`: lighthouse, ship-moored, stilt-house, tent ridge / bell / pavilion, cookfire, trebuchet cocked / loosed, mantlet, stake-barrier, shot-pile; colliders = drawn), the review page's **Coast, camp & siege** group and the `&tfocus=<n>` close-up link on every Trades group.
 - **2026-12-15** — Tools overhaul T5: **Day / Dusk / Night** in the header (☰ on a phone; `js/light.js`: sky, fill, sun and the kit's own night windows through `setNight`; `?light=`, kept per device); the ground no longer ends at each tab's patch: an apron from the patch's exact edge out under the haze (only outside the patch, so never through a brook, moat or hill). `tests/light.test.mjs`.
 - **2026-12-15** — Tools overhaul T3: the page is on the shared 3D stage (`shared/tool-stage.js`: sky dome, soft environment light, `PCFShadowMap` per lessons rule 95, Reset view, stats pill, Picture quality + Full screen in ☰); softer grass on the review page.

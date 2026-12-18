@@ -1,0 +1,1083 @@
+{
+ "_doc": "The March — Crownmarch's hand-made main map (R1 block-out). Metres; x = east, z = south (north is -z, the top of the screen at camera turn 0). 1.6 km square on a 4 m grid (400 x 400 cells). Everything here is ours: only the reference map's MEASURES carry over (size at 1/15 m, start in the middle, the fortress about 1,100 m away in a corner behind water with one dry way in, rebel lands of ~12 %, two trader towns ~1,250 m apart on opposite sides, six entry stones on the edges, ~86 lairs ~130 m apart with about a quarter harder, ~30 % of the land ridges and woods, a river with bridges and fords). js/sim/march.js turns this into heights, cell kinds, the walk grid, trees and lairs; the page draws exactly that.",
+ "id": "the-march",
+ "name": "The March",
+ "size": 1600,
+ "cell": 4,
+ "seed": 20261217,
+ "base": {
+  "height": 7,
+  "tiltNorth": 7,
+  "noise": [
+   {
+    "scale": 430,
+    "amp": 6
+   },
+   {
+    "scale": 150,
+    "amp": 2.6
+   },
+   {
+    "scale": 52,
+    "amp": 0.7
+   }
+  ]
+ },
+ "walk": {
+  "maxStep": 2.2,
+  "_maxStep": "a 4 m cell whose corners differ by more than this is too steep to walk (about 29 degrees)"
+ },
+ "crossing": {
+  "name": "The Crossing",
+  "at": [
+   150,
+   140
+  ],
+  "r": 46,
+  "flat": 0.85
+ },
+ "keep": {
+  "name": "The Black Keep",
+  "at": [
+   -588,
+   -598
+  ],
+  "plateau": 96,
+  "height": 30,
+  "gorge": {
+   "inner": 118,
+   "outer": 158,
+   "floor": -4,
+   "water": -2.2
+  },
+  "causeway": {
+   "dir": 0.62,
+   "width": 16,
+   "_dir": "radians from east toward south: the one dry way in, toward the Burnt Fields"
+  },
+  "ford": {
+   "dir": 1.55,
+   "width": 18,
+   "depth": 0.35,
+   "_dir": "the shallow ford on the south side: a ramp down into the gorge and up again"
+  },
+  "castle": {
+   "style": "castle",
+   "seed": 7,
+   "size": [
+    72,
+    64
+   ]
+  }
+ },
+ "burnt": {
+  "name": "The Burnt Fields",
+  "poly": [
+   [
+    -800,
+    -260
+   ],
+   [
+    -560,
+    -238
+   ],
+   [
+    -470,
+    -228
+   ],
+   [
+    -330,
+    -300
+   ],
+   [
+    -245,
+    -420
+   ],
+   [
+    -205,
+    -560
+   ],
+   [
+    -205,
+    -640
+   ],
+   [
+    -235,
+    -800
+   ],
+   [
+    -800,
+    -800
+   ]
+  ]
+ },
+ "ridges": [
+  {
+   "id": "greyback-w",
+   "name": "The Greyback",
+   "pts": [
+    [
+     -812,
+     -258
+    ],
+    [
+     -660,
+     -246
+    ],
+    [
+     -526,
+     -214
+    ]
+   ],
+   "h": 22,
+   "crest": 7,
+   "slope": 13
+  },
+  {
+   "id": "greyback-e",
+   "pts": [
+    [
+     -440,
+     -236
+    ],
+    [
+     -344,
+     -296
+    ],
+    [
+     -262,
+     -410
+    ],
+    [
+     -220,
+     -560
+    ],
+    [
+     -216,
+     -640
+    ],
+    [
+     -238,
+     -720
+    ],
+    [
+     -228,
+     -812
+    ]
+   ],
+   "h": 24,
+   "crest": 8,
+   "slope": 14
+  },
+  {
+   "id": "thornridge-s",
+   "name": "Thornridge",
+   "pts": [
+    [
+     -640,
+     70
+    ],
+    [
+     -500,
+     22
+    ],
+    [
+     -360,
+     -24
+    ],
+    [
+     -200,
+     -70
+    ],
+    [
+     -92,
+     -168
+    ],
+    [
+     -26,
+     -292
+    ]
+   ],
+   "h": 19,
+   "crest": 6,
+   "slope": 12
+  },
+  {
+   "id": "thornridge-n",
+   "pts": [
+    [
+     50,
+     -410
+    ],
+    [
+     80,
+     -500
+    ],
+    [
+     100,
+     -580
+    ]
+   ],
+   "h": 21,
+   "crest": 7,
+   "slope": 13
+  },
+  {
+   "id": "eastfell-s",
+   "name": "Eastfell",
+   "pts": [
+    [
+     236,
+     -620
+    ],
+    [
+     372,
+     -500
+    ],
+    [
+     520,
+     -420
+    ],
+    [
+     660,
+     -360
+    ],
+    [
+     812,
+     -330
+    ]
+   ],
+   "h": 26,
+   "crest": 9,
+   "slope": 15
+  },
+  {
+   "id": "eastfell-n",
+   "pts": [
+    [
+     420,
+     -812
+    ],
+    [
+     470,
+     -700
+    ],
+    [
+     560,
+     -640
+    ]
+   ],
+   "h": 20,
+   "crest": 6,
+   "slope": 12
+  },
+  {
+   "id": "middlespur",
+   "name": "The Middle Spur",
+   "pts": [
+    [
+     330,
+     -120
+    ],
+    [
+     420,
+     -60
+    ],
+    [
+     500,
+     10
+    ],
+    [
+     580,
+     86
+    ]
+   ],
+   "h": 17,
+   "crest": 6,
+   "slope": 12
+  },
+  {
+   "id": "lowdowns",
+   "name": "The Low Downs",
+   "pts": [
+    [
+     -520,
+     300
+    ],
+    [
+     -420,
+     238
+    ],
+    [
+     -300,
+     240
+    ]
+   ],
+   "h": 14,
+   "crest": 5,
+   "slope": 11
+  },
+  {
+   "id": "southknoll",
+   "pts": [
+    [
+     640,
+     230
+    ],
+    [
+     720,
+     300
+    ],
+    [
+     812,
+     296
+    ]
+   ],
+   "h": 15,
+   "crest": 5,
+   "slope": 11
+  },
+  {
+   "id": "hawkridge",
+   "name": "Hawk Ridge",
+   "pts": [
+    [
+     120,
+     -232
+    ],
+    [
+     196,
+     -300
+    ],
+    [
+     246,
+     -410
+    ]
+   ],
+   "h": 18,
+   "crest": 6,
+   "slope": 12
+  },
+  {
+   "id": "sheepback",
+   "name": "Sheepback",
+   "pts": [
+    [
+     250,
+     612
+    ],
+    [
+     380,
+     660
+    ],
+    [
+     520,
+     640
+    ]
+   ],
+   "h": 14,
+   "crest": 5,
+   "slope": 11
+  },
+  {
+   "id": "westcrag",
+   "pts": [
+    [
+     -770,
+     330
+    ],
+    [
+     -700,
+     262
+    ]
+   ],
+   "h": 16,
+   "crest": 5,
+   "slope": 11
+  },
+  {
+   "id": "barrowridge",
+   "name": "Barrow Ridge",
+   "pts": [
+    [
+     -470,
+     150
+    ],
+    [
+     -380,
+     190
+    ],
+    [
+     -310,
+     270
+    ]
+   ],
+   "h": 16,
+   "crest": 5,
+   "slope": 11
+  },
+  {
+   "id": "crowridge",
+   "pts": [
+    [
+     -150,
+     -410
+    ],
+    [
+     -96,
+     -480
+    ],
+    [
+     -60,
+     -540
+    ]
+   ],
+   "h": 18,
+   "crest": 6,
+   "slope": 12
+  }
+ ],
+ "hills": [
+  {
+   "at": [
+    -250,
+    150
+   ],
+   "r": 160,
+   "h": 9
+  },
+  {
+   "at": [
+    420,
+    250
+   ],
+   "r": 150,
+   "h": 7
+  },
+  {
+   "at": [
+    -660,
+    -60
+   ],
+   "r": 130,
+   "h": 11
+  },
+  {
+   "at": [
+    470,
+    -560
+   ],
+   "r": 200,
+   "h": 14
+  },
+  {
+   "at": [
+    -40,
+    -660
+   ],
+   "r": 150,
+   "h": 10
+  },
+  {
+   "at": [
+    -420,
+    -520
+   ],
+   "r": 170,
+   "h": 6
+  }
+ ],
+ "river": {
+  "name": "The Silverrun",
+  "pts": [
+   [
+    -470,
+    560
+   ],
+   [
+    -400,
+    528
+   ],
+   [
+    -330,
+    500
+   ],
+   [
+    -250,
+    504
+   ],
+   [
+    -180,
+    522
+   ],
+   [
+    -110,
+    506
+   ],
+   [
+    -40,
+    474
+   ],
+   [
+    90,
+    434
+   ],
+   [
+    170,
+    444
+   ],
+   [
+    240,
+    466
+   ],
+   [
+    330,
+    448
+   ],
+   [
+    400,
+    420
+   ],
+   [
+    480,
+    438
+   ],
+   [
+    560,
+    468
+   ],
+   [
+    640,
+    452
+   ],
+   [
+    720,
+    430
+   ],
+   [
+    812,
+    448
+   ]
+  ],
+  "width": [
+   20,
+   21,
+   22,
+   22,
+   22,
+   22,
+   23,
+   24,
+   25,
+   25,
+   25,
+   25,
+   26,
+   26,
+   26,
+   27,
+   28
+  ],
+  "level": [
+   2.6,
+   2.5,
+   2.4,
+   2.3,
+   2.2,
+   2.1,
+   2,
+   1.8,
+   1.7,
+   1.6,
+   1.5,
+   1.4,
+   1.3,
+   1.2,
+   1.1,
+   1,
+   0.9
+  ],
+  "depth": 3.2,
+  "bank": 7,
+  "bridges": [
+   {
+    "id": "westbridge",
+    "name": "West Bridge",
+    "at": [
+     -330,
+     500
+    ],
+    "kind": "multi-arch",
+    "width": 8
+   },
+   {
+    "id": "millbridge",
+    "name": "Mill Bridge",
+    "at": [
+     170,
+     444
+    ],
+    "kind": "flat-stone",
+    "width": 8
+   },
+   {
+    "id": "eastbridge",
+    "name": "East Bridge",
+    "at": [
+     560,
+     468
+    ],
+    "kind": "long-trestle",
+    "width": 7
+   }
+  ],
+  "fords": [
+   {
+    "id": "reedford",
+    "name": "Reed Ford",
+    "at": [
+     -180,
+     522
+    ],
+    "width": 26,
+    "depth": 0.35
+   },
+   {
+    "id": "stonyford",
+    "name": "Stony Ford",
+    "at": [
+     400,
+     420
+    ],
+    "width": 28,
+    "depth": 0.35
+   }
+  ]
+ },
+ "brook": {
+  "name": "Crossing Brook",
+  "pts": [
+   [
+    372,
+    -262
+   ],
+   [
+    300,
+    -160
+   ],
+   [
+    226,
+    -50
+   ],
+   [
+    176,
+    60
+   ],
+   [
+    150,
+    140
+   ],
+   [
+    120,
+    250
+   ],
+   [
+    110,
+    350
+   ],
+   [
+    90,
+    434
+   ]
+  ],
+  "width": 10,
+  "depth": 0.8,
+  "bank": 5
+ },
+ "lake": {
+  "name": "Greymere",
+  "at": [
+   -585,
+   592
+  ],
+  "rx": 118,
+  "rz": 80,
+  "rot": 0.35,
+  "level": 2.7,
+  "depth": 4.5,
+  "bank": 14
+ },
+ "towns": [
+  {
+   "id": "westford",
+   "name": "Westford",
+   "at": [
+    -500,
+    340
+   ],
+   "r": 58,
+   "flat": 0.9
+  },
+  {
+   "id": "eastmere",
+   "name": "Eastmere",
+   "at": [
+    672,
+    -120
+   ],
+   "r": 58,
+   "flat": 0.9
+  }
+ ],
+ "waystones": [
+  {
+   "id": "ws-west",
+   "at": [
+    -786,
+    120
+   ]
+  },
+  {
+   "id": "ws-southwest",
+   "at": [
+    -330,
+    786
+   ]
+  },
+  {
+   "id": "ws-south",
+   "at": [
+    320,
+    786
+   ]
+  },
+  {
+   "id": "ws-east",
+   "at": [
+    786,
+    190
+   ]
+  },
+  {
+   "id": "ws-northeast",
+   "at": [
+    786,
+    -560
+   ]
+  },
+  {
+   "id": "ws-north",
+   "at": [
+    60,
+    -786
+   ]
+  }
+ ],
+ "woods": [
+  {
+   "id": "deepholt",
+   "name": "Deepholt",
+   "at": [
+    470,
+    250
+   ],
+   "r": 210,
+   "fill": 0.62,
+   "spacing": 13,
+   "species": [
+    [
+     "oak",
+     4
+    ],
+    [
+     "beech",
+     3
+    ],
+    [
+     "ancient_oak",
+     0.6
+    ],
+    [
+     "maple",
+     1.5
+    ]
+   ]
+  },
+  {
+   "id": "westwood",
+   "name": "Westwood",
+   "at": [
+    -660,
+    160
+   ],
+   "r": 150,
+   "fill": 0.6,
+   "spacing": 12,
+   "species": [
+    [
+     "spruce",
+     3
+    ],
+    [
+     "pine",
+     3
+    ],
+    [
+     "fir",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "northwood",
+   "name": "Northwood",
+   "at": [
+    -20,
+    -640
+   ],
+   "r": 150,
+   "fill": 0.58,
+   "spacing": 12,
+   "species": [
+    [
+     "pine",
+     4
+    ],
+    [
+     "spruce",
+     2
+    ],
+    [
+     "larch",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "fellwood",
+   "name": "Fellwood",
+   "at": [
+    470,
+    -600
+   ],
+   "r": 170,
+   "fill": 0.52,
+   "spacing": 12,
+   "species": [
+    [
+     "spruce",
+     4
+    ],
+    [
+     "fir",
+     3
+    ],
+    [
+     "pine",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "hollowwood",
+   "name": "Hollow Wood",
+   "at": [
+    -300,
+    -120
+   ],
+   "r": 110,
+   "fill": 0.5,
+   "spacing": 13,
+   "species": [
+    [
+     "beech",
+     3
+    ],
+    [
+     "birch",
+     2
+    ],
+    [
+     "oak",
+     2
+    ]
+   ]
+  },
+  {
+   "id": "brookwood",
+   "name": "Brook Wood",
+   "at": [
+    330,
+    -70
+   ],
+   "r": 90,
+   "fill": 0.5,
+   "spacing": 13,
+   "species": [
+    [
+     "birch",
+     3
+    ],
+    [
+     "aspen",
+     2
+    ],
+    [
+     "oak",
+     1
+    ]
+   ]
+  },
+  {
+   "id": "southwood",
+   "name": "South Wood",
+   "at": [
+    -80,
+    680
+   ],
+   "r": 140,
+   "fill": 0.55,
+   "spacing": 13,
+   "species": [
+    [
+     "oak",
+     3
+    ],
+    [
+     "beech",
+     2
+    ],
+    [
+     "ancient_oak",
+     0.5
+    ]
+   ]
+  },
+  {
+   "id": "burntwood",
+   "name": "Dead Wood",
+   "at": [
+    -420,
+    -440
+   ],
+   "r": 160,
+   "fill": 0.35,
+   "spacing": 16,
+   "species": [
+    [
+     "dead_pine",
+     3
+    ],
+    [
+     "dead_snag",
+     2
+    ]
+   ]
+  }
+ ],
+ "treeSizes": {
+  "_doc": "Grown tree heights in metres (lessons rule 74: 18-27 m, conifers to ~30, giants 35-50 in the thick of a wood).",
+  "oak": [
+   18,
+   24
+  ],
+  "beech": [
+   20,
+   27
+  ],
+  "maple": [
+   18,
+   23
+  ],
+  "birch": [
+   18,
+   24
+  ],
+  "aspen": [
+   19,
+   25
+  ],
+  "ancient_oak": [
+   36,
+   46
+  ],
+  "spruce": [
+   22,
+   30
+  ],
+  "pine": [
+   21,
+   28
+  ],
+  "fir": [
+   20,
+   27
+  ],
+  "larch": [
+   21,
+   28
+  ],
+  "willow": [
+   14,
+   18
+  ],
+  "poplar": [
+   22,
+   28
+  ],
+  "dead_pine": [
+   16,
+   22
+  ],
+  "dead_snag": [
+   12,
+   17
+  ]
+ },
+ "clumps": {
+  "count": 70,
+  "trees": [
+   3,
+   8
+  ],
+  "radius": 18,
+  "species": [
+   [
+    "oak",
+    4
+   ],
+   [
+    "birch",
+    2
+   ],
+   [
+    "maple",
+    2
+   ],
+   [
+    "beech",
+    2
+   ],
+   [
+    "ancient_oak",
+    0.5
+   ]
+  ],
+  "river": [
+   [
+    "willow",
+    2
+   ],
+   [
+    "poplar",
+    2
+   ]
+  ]
+ },
+ "lairs": {
+  "count": 86,
+  "hard": 23,
+  "spacing": 130,
+  "clearStart": 150
+ }
+}

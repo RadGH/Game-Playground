@@ -10,6 +10,14 @@
 //   army.stats()                      { near, mid, far, culled, draws, bakeMs, ... }
 //
 // kinds: [{ key, troop (troops.json row), faction, side, team: '#hex' }] — one per troop type + livery on the field.
+// groundAt(x, z) (optional, 2026-12-17 for Crownmarch): the ground height soldiers stand on; Fellhost's field is flat (0).
+// nearOnly(soldier) (optional, Crownmarch): only these may become full characters (a strategy view: the selection, heroes).
+// R3 for Crownmarch (2026-12-17, all optional — Fellhost itself unchanged):
+//   army.ensure(kinds)   add troop types after the battle started (a game with dozens of kinds bakes each when it first
+//                        appears); a soldier whose type is not ready yet is simply not drawn for that moment
+//   bakeStore            createBakeStore() (bake-store.js): bakes kept in IndexedDB between visits
+//   lazyNear: true       a type's near-tier characters are built the first time one of its soldiers is wanted close up
+//   standIn(key, soldier) → a ready type's key to draw a soldier as while its own type bakes (never an empty spot)
 import * as THREE from 'three';
 import { bakeTroop } from './vat-bake.js';
 import { createMidTier } from './army-mid.js';
@@ -39,8 +47,9 @@ function cacheFor(renderer) { let c = CACHE.get(renderer); if (!c) CACHE.set(ren
 /** The look a troop falls back to when its own (a monster body) cannot be built or baked. */
 const FALLBACK_LOOK = { body: 'male', set: 'leather', weapon: 'sword_arming', faction: 'stonehollow' };
 
-export function createArmyRenderer({ renderer, scene, camera, kinds, quality = 'desktop', nearPerKind = null }) {
-  const Q = { ...(QUALITY[quality] || QUALITY.desktop) };
+export function createArmyRenderer({ renderer, scene, camera, kinds, quality = 'desktop', nearPerKind = null, groundAt = null, nearOnly = null, qualityOverride = null, bakeStore = null, lazyNear = false, standIn = null }) {
+  // (qualityOverride: a game's own tier numbers on top of QUALITY — Crownmarch's strategy camera)
+  const Q = { ...(QUALITY[quality] || QUALITY.desktop), ...(qualityOverride || {}) };
   const time = { value: 0 };
   const lights = lightUniforms();       // the far cards are lit by the battle's own sun and sky (#274)
   let lightsAt = -1;
@@ -52,65 +61,111 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
   let debugTint = false, onlySide = null, force = null;   // checks: one side only; force = 'mid' draws everyone baked (tools/check-tiers.mjs)
   const tierCol = [new THREE.Color('#3fd17a'), new THREE.Color('#ffd23a'), new THREE.Color('#ff5a7a')];
 
-  async function prepare(progress = () => {}) {
-    const total = kinds.length;
-    let done = 0;
-    const cache = cacheFor(renderer), used = new Set();
-    for (const k of kinds) {
-      const budget = k.troop.mount ? Q.budget * 1.6 : Q.budget;
-      const bakeKey = `${k.troop.id}|${k.faction}|${budget}|${Q.cellW}`;
-      let baked = cache.bakes.get(bakeKey), fresh = false;
-      if (!baked) {
-        progress(`Baking ${k.troop.name}`, done / total);
-        const bake = async troop => {
-          const c = await troopCharacter(troop, { faction: k.faction, texSize: 512 });
-          const vat = await bakeTroop(c, { clips: c.bakeClips, fps: 15, budget });
-          c.tabard?.dispose?.();
-          return { vat, imp: bakeImpostors(renderer, vat, { cellW: Q.cellW, cellH: Q.cellH }), troop };
-        };
-        try { baked = await bake(k.troop); }
-        catch (err) {
-          // a monster body that will not build or bake: the band still fights, drawn as reavers (said in the console)
-          console.warn('fellhost: ' + k.troop.id + ' could not be baked, drawn as a reaver', err);
-          baked = await bake({ ...k.troop, look: { ...FALLBACK_LOOK }, monster: null });
-        }
-        cache.bakes.set(bakeKey, baked); fresh = true;
-      } else progress(`Ready: ${k.troop.name}`, done / total);
-      const { vat, imp } = baked;
-      const cap = k.capacity || 600;
-      const mid = createMidTier(vat, cap, time), far = createFarTier(imp, cap, time, lights);
-      root.add(mid.mesh); root.add(far.mesh);
-      // the near pool: reuse the characters built for an earlier battle, build only what is missing
-      const nearN = nearPerKind ?? Math.max(2, Math.round(Q.near / total));
-      const poolKey = `${k.troop.id}|${k.faction}`;
-      let pool = cache.pools.get(poolKey);
-      if (pool && pool.actors.length >= nearN && !used.has(pool)) {
-        for (const a of pool.actors) { a.soldier = -1; a.leaving = false; a.fade = 0; a.act = -1; a.actT = -1; a.c.group.visible = false; root.add(a.c.group); }
-      } else {
-        try { pool = await createNearPool(baked.troop, { faction: k.faction, size: nearN, scene: root }); }
-        catch (err) { console.warn('fellhost: near pool for ' + k.troop.id + ' failed, mid tier only', err); pool = { troop: k.troop, actors: [] }; }
-        cache.pools.set(poolKey, pool);
-      }
-      used.add(pool);
-      byKey.set(k.key, { ...k, vat, imp, mid, far, pool, team: new THREE.Color(k.team) });
-      stat.bake.push({ troop: k.troop.name, ...vat.stats, cached: !fresh, impostor: `${imp.width}×${imp.height}` });
-      done++;
+  /** Bake (or read back) and build one troop type: its mid and far tiers, its near pool (now, or later with lazyNear). */
+  async function addKind(k, total, progress = () => {}, done = 0) {
+    const budget = k.troop.mount ? Q.budget * 1.6 : Q.budget;
+    const bakeKey = `${k.troop.id}|${k.faction}|${budget}|${Q.cellW}`;
+    const cache = cacheFor(renderer);
+    let baked = cache.bakes.get(bakeKey), fresh = false, stored = false;
+    if (!baked && bakeStore) {
+      const sk = storeKey(k.troop, k.faction, budget);
+      baked = await bakeStore.get(sk);
+      if (baked) { cache.bakes.set(bakeKey, baked); stored = true; }
     }
-    readLights(scene, lights);
-    progress('Warming shaders', 0.95);
-    // every tier drawn once so each shader is built before the battle shows (lessons rule 29)
-    for (const v of byKey.values()) {
+    if (!baked) {
+      progress(`Baking ${k.troop.name}`, done / total);
+      const bake = async troop => {
+        const c = await troopCharacter(troop, { faction: k.faction, texSize: 512 });
+        const vat = await bakeTroop(c, { clips: c.bakeClips, fps: 15, budget });
+        c.tabard?.dispose?.();
+        return { vat, imp: bakeImpostors(renderer, vat, { cellW: Q.cellW, cellH: Q.cellH }), troop };
+      };
+      try { baked = await bake(k.troop); }
+      catch (err) {
+        // a monster body that will not build or bake: the band still fights, drawn as reavers (said in the console)
+        console.warn('fellhost: ' + k.troop.id + ' could not be baked, drawn as a reaver', err);
+        baked = await bake({ ...k.troop, look: { ...FALLBACK_LOOK }, monster: null });
+      }
+      cache.bakes.set(bakeKey, baked); fresh = true;
+      if (bakeStore) bakeStore.put(storeKey(k.troop, k.faction, budget), baked);      // (not awaited: written while play goes on)
+    } else progress(`Ready: ${k.troop.name}`, done / total);
+    const { vat, imp } = baked;
+    const cap = k.capacity || 600;
+    const mid = createMidTier(vat, cap, time), far = createFarTier(imp, cap, time, lights);
+    root.add(mid.mesh); root.add(far.mesh);
+    const nearN = nearPerKind ?? Math.max(2, Math.round(Q.near / Math.max(1, total)));
+    const poolKey = `${k.troop.id}|${k.faction}`;
+    let pool = cache.pools.get(poolKey);
+    if (pool && pool.actors.length >= nearN && !cache.used.has(pool)) {
+      for (const a of pool.actors) { a.soldier = -1; a.leaving = false; a.fade = 0; a.act = -1; a.actT = -1; a.c.group.visible = false; root.add(a.c.group); }
+    } else if (lazyNear) {
+      pool = { troop: baked.troop, actors: [], want: nearN, faction: k.faction, lazy: true };
+      cache.pools.set(poolKey, pool);
+    } else {
+      try { pool = await createNearPool(baked.troop, { faction: k.faction, size: nearN, scene: root }); }
+      catch (err) { console.warn('fellhost: near pool for ' + k.troop.id + ' failed, mid tier only', err); pool = { troop: k.troop, actors: [] }; }
+      cache.pools.set(poolKey, pool);
+    }
+    cache.used.add(pool);
+    const v = { ...k, vat, imp, mid, far, pool, team: new THREE.Color(k.team) };
+    byKey.set(k.key, v);
+    stat.bake.push({ troop: k.troop.name, ...vat.stats, cached: !fresh, stored, impostor: `${imp.width}×${imp.height}` });
+    return v;
+  }
+  const storeKey = (troop, faction, budget) => JSON.stringify([troop.id, troop.look || null, troop.mount || null, troop.monster || null, faction, budget, Q.cellW, Q.cellH]);
+  /** A near pool built on first need (lazyNear): the characters come in the background; the mid tier shows meanwhile. */
+  function growPool(pool) {
+    if (!pool.lazy || pool.building || pool.actors.length >= pool.want) return;
+    pool.building = true;
+    createNearPool(pool.troop, { faction: pool.faction, size: pool.want, scene: root })
+      .then(p => { pool.actors.push(...p.actors); for (const a of p.actors) warmLater.push(a); })
+      .catch(err => { console.warn('fellhost: near pool for ' + pool.troop.id + ' failed, mid tier only', err); pool.want = 0; })
+      .finally(() => { pool.building = false; });
+  }
+  const warmLater = [];
+  async function warmKinds(list) {
+    for (const v of list) {
       v.mid.begin(); v.mid.add(0, -50, 0, 0, v.vat.clips.idle, 0, v.team, 0, 1); v.mid.end();
       v.far.begin(); v.far.add(0, -50, 0, 0, v.imp.columns.idle, 0, v.team, 0, 1); v.far.end();
       for (const a of v.pool.actors) a.c.group.visible = true;
     }
     const w = await warmShaders(renderer, root, { camera, scene, into: ['screen'] });
-    for (const v of byKey.values()) { v.mid.begin(); v.mid.end(); v.far.begin(); v.far.end(); for (const a of v.pool.actors) a.c.group.visible = false; }
+    for (const v of list) { v.mid.begin(); v.mid.end(); v.far.begin(); v.far.end(); for (const a of v.pool.actors) a.c.group.visible = false; }
+    return w;
+  }
+
+  async function prepare(progress = () => {}) {
+    const cache = cacheFor(renderer); cache.used = new Set();
+    let done = 0;
+    for (const k of kinds) { await addKind(k, kinds.length, progress, done); done++; }
+    readLights(scene, lights);
+    progress('Warming shaders', 0.95);
+    // every tier drawn once so each shader is built before the battle shows (lessons rule 29)
+    const w = await warmKinds([...byKey.values()]);
     progress('Ready', 1);
     return { warm: w, bake: stat.bake };
   }
+  /** Add troop types while the battle runs (each baked or read back once; one at a time, in the order asked). */
+  const ensuring = new Map();
+  let ensureChain = Promise.resolve();
+  function ensure(list) {
+    const fresh = list.filter(k => !byKey.has(k.key) && !ensuring.has(k.key));
+    for (const k of fresh) {
+      const p = ensureChain = ensureChain.then(async () => {
+        const cache = cacheFor(renderer); cache.used ||= new Set();
+        const v = await addKind(k, Math.max(1, byKey.size + 1));
+        await new Promise(r => setTimeout(r, 0));
+        await warmKinds([v]);
+        ensuring.delete(k.key);
+        return v;
+      }).catch(err => { console.warn('fellhost: could not add ' + k.key, err); ensuring.delete(k.key); });
+      ensuring.set(k.key, p);
+    }
+    return Promise.all(list.map(k => ensuring.get(k.key) || byKey.get(k.key)));
+  }
 
-  function kindOf(battle, s) { return byKey.get(s.kind || (s.kind = keyFor(battle, s))); }
+  // (standIn(key, soldier) → another, ready type's key: what a soldier is drawn as while its own type still bakes — never nothing)
+  function kindOf(battle, s) { const k = s.kind || (s.kind = keyFor(battle, s)); return byKey.get(k) || (standIn ? byKey.get(standIn(k, s)) : undefined); }
   function keyFor(battle, s) { return `${s.troop}|${battle.groups[s.g].livery || ''}`; }
 
   let nextAssign = 0, frameNo = 0;
@@ -135,17 +190,22 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
         for (const a of v.pool.actors) {
           if (a.soldier < 0 || a.leaving) continue;
           const s = S[a.soldier]; const d = Math.hypot(s.x - cx, s.z - cz);
-          sphere.center.set(s.x, 1, s.z);
-          if (d > Q.nearR * 1.2 || !frustum.intersectsSphere(sphere) || s.fled || (!s.alive && battle.time - s.deadAt > 8)) a.leaving = true;
+          sphere.center.set(s.x, (groundAt ? groundAt(s.x, s.z) : 0) + 1, s.z);
+          if (d > Q.nearR * 1.2 || !frustum.intersectsSphere(sphere) || s.fled || (nearOnly && !nearOnly(s)) || kindOf(battle, s) !== v || (!s.alive && battle.time - s.deadAt > 8)) a.leaving = true;
         }
         const free = v.pool.actors.filter(a => a.soldier < 0);
-        if (!free.length) continue;
+        if (!free.length) {
+          if (v.pool.lazy && !v.pool.building && v.pool.actors.length < v.pool.want) {
+            for (let i = 0; i < n; i++) { const s = S[i]; if (s.alive && !s.fled && !s.hero && kindOf(battle, s) === v && (!nearOnly || nearOnly(s)) && Math.hypot(s.x - cx, s.z - cz) <= Q.nearR) { growPool(v.pool); break; } }
+          }
+          continue;
+        }
         const cand = [];
         for (let i = 0; i < n; i++) {
-          const s = S[i]; if (s.fled || held.has(i) || s.hero || kindOf(battle, s) !== v) continue;
+          const s = S[i]; if (s.fled || held.has(i) || s.hero || kindOf(battle, s) !== v || (nearOnly && !nearOnly(s))) continue;
           if (!s.alive && battle.time - s.deadAt > 4) continue;
           const d = Math.hypot(s.x - cx, s.z - cz); if (d > Q.nearR) continue;
-          sphere.center.set(s.x, 1, s.z); if (!frustum.intersectsSphere(sphere)) continue;
+          sphere.center.set(s.x, (groundAt ? groundAt(s.x, s.z) : 0) + 1, s.z); if (!frustum.intersectsSphere(sphere)) continue;
           cand.push([d, i]);
         }
         cand.sort((p, q) => p[0] - q[0]);
@@ -167,7 +227,7 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
       a.fade = Math.max(0, Math.min(1, a.fade + (a.leaving ? -dt : dt) / 0.35));
       if (a.leaving && a.fade <= 0) { a.soldier = -1; a.c.group.visible = false; continue; }
       const x = s.alive && !s.fixed ? s.px + (s.x - s.px) * alpha : s.x, z = s.alive && !s.fixed ? s.pz + (s.z - s.pz) * alpha : s.z;
-      a.c.group.position.set(x, 0, z);
+      a.c.group.position.set(x, groundAt ? groundAt(x, z) : 0, z);
       a.c.group.rotation.y = ry[s.i];
       if (a.act !== s.act || a.actT !== s.actT) {
         const fresh = a.act < 0, name = NEAR_ACT[s.act] || 'idle';
@@ -200,14 +260,14 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
       const v = kindOf(battle, s); if (!v) continue;
       const x = s.alive && !s.fixed ? s.px + (s.x - s.px) * alpha : s.x, z = s.alive && !s.fixed ? s.pz + (s.z - s.pz) * alpha : s.z;
       // #275: the dead lie a while, then sink into the ground and are gone
-      let y = 0, sinkK = 0;
+      let y = groundAt ? groundAt(x, z) : 0, sinkK = 0;
       if (!s.alive) {
         const age = battle.time - s.deadAt;
         if (age > Q.corpseLinger + Q.corpseSink) { stat.gone++; continue; }
-        if (age > Q.corpseLinger) { sinkK = (age - Q.corpseLinger) / Q.corpseSink; y = -0.6 * sinkK; stat.sinking++; }
+        if (age > Q.corpseLinger) { sinkK = (age - Q.corpseLinger) / Q.corpseSink; y += -0.6 * sinkK; stat.sinking++; }
         stat.dead++;
       }
-      sphere.center.set(x, 1, z);
+      sphere.center.set(x, y + 1, z);
       if (!frustum.intersectsSphere(sphere)) { stat.culled++; continue; }
       // facing: turned smoothly toward the sim's facing
       let dy = s.yaw - ry[i]; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); ry[i] += dy * Math.min(1, dt * 12);
@@ -238,7 +298,10 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
   }
 
   return {
-    prepare, update, root, time,
+    prepare, update, root, time, ensure,
+    /** Is this troop type (key) drawn yet? */
+    has: key => byKey.has(key),
+    pending: () => ensuring.size,
     setDebugTint(on) { debugTint = !!on; },
     setOnlySide(side) { onlySide = side; },
     setForce(f) { force = f; },

@@ -1,0 +1,45 @@
+{
+  "entries": [
+    {
+      "id": "2026-12-17-first-fights",
+      "date": "2026-12-17",
+      "title": "First fights: your army, your Warrior and the Black Keep",
+      "items": [
+        "Train an army at your barracks through six ages: club men and stone throwers first, then mace men and spear throwers, swordsmen and archers in the Bronze Age, and catapults in the Iron Age. A barracks grows into an Improved Barracks, an Archery Range or a Siege Workshop.",
+        "Every soldier has a card with its numbers: life, damage, how quickly it strikes, its reach, its armour and what that armour stops, and what it is strong and weak against. Arrows cut down lightly armoured troops but glance off swordsmen; catapults break walls.",
+        "Order your soldiers to attack-move, hold, patrol or stop, or send them at an enemy with a tap or a right click. Soldiers who keep winning become Veterans, then Seasoned, Elite and beyond, and hit harder for it.",
+        "Watch towers shoot at anything that comes within 27 m, and become Guard Towers in the Bronze Age.",
+        "Your Warrior waits beside your wagon. He levels up from every fight near him, and each level gives a point to put into one of eight weapon skills. At level 10 and 20 his book of Warrior skills grows: Critical Strike, then Stone Skin. He has ten lives, and he can set up a camp to rest back to full life when no enemy is near.",
+        "Creeps come out of the hidden lairs of the March when your Warrior comes near, and grow stronger with the Regent's Strength, shown at the top of the screen.",
+        "When the grace period ends, the Black Keep sends war bands led by its captains against your town, and a great army every five minutes. They break through walls that stand in their way.",
+        "The Black Keep stands behind its curtain wall on the crag, with 30 guards and the Iron Regent before his keep. Every guard comes back ten minutes after it falls. Kill the Iron Regent to win; if every hero and empire falls, the March is lost.",
+        "Your settlers' wagon is now pulled by a pair of oxen, with a driver walking beside them."
+      ]
+    },
+    {
+      "id": "2026-12-17-found-your-town",
+      "date": "2026-12-17",
+      "title": "Found your town",
+      "items": [
+        "Drive your settlers' wagon to open ground and unpack it: five workers, five club men and five spear throwers step down.",
+        "Build on the 4 m grid: a town hall, roads from it, huts beside the roads, farms, a woodcutter's lodge, campfires, barracks, watch towers, and foundations that become a market, a fire station, a tavern or a chapel. The building shows where it would go with its price, and says in plain words when it cannot.",
+        "Drag a wall across the land and set a gate into it: the gate opens for your people as they come and shuts behind them, and it never shuts on anyone standing in it. Lock it to keep everyone out.",
+        "Huts fill with people by themselves and grow into Small Houses in the Hearth Age and Houses in the Copper Age. Campfires, markets, taverns and chapels make the houses round them grow faster: a ring shows how far each one reaches.",
+        "Every 5 seconds your farms feed your people, tax and trade bring in gold and work brings wood. Set rations, tax and who works in the town panel (tap the numbers along the top).",
+        "Workers chop trees, which fall, and carry the wood home. Houses can catch fire: a fire station sends a crew to put it out.",
+        "Your townsfolk walk the streets, and every one of your people has a coloured mark beneath them so they stand out on the grass."
+      ]
+    },
+    {
+      "id": "2026-12-17-the-march",
+      "date": "2026-12-17",
+      "title": "The March opens",
+      "items": [
+        "Walk the whole March: a 1.6 km land of meadows, woods with giant trees, ridges with their passes, the Silverrun with three bridges and two fords, and the Black Keep on its crag in the north-west behind a water-filled gorge.",
+        "Move the camera your way: drag, pinch and twist on a phone; W A S D, Q / E and the wheel on a computer; the sticks and triggers on a controller. W always moves up the screen.",
+        "Choose your people with a tap, a click or a dragged box, and send them anywhere: they find their way round ridges and rivers, walk in a formation and never through each other.",
+        "A map in the corner turns with your view; tap it to go there. Press Grid to see the 4 m building grid that towns will be laid out on."
+      ]
+    }
+  ]
+}

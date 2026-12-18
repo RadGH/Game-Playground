@@ -1,0 +1,111 @@
+// Crownmarch — the sim worker: runs js/sim/sim.js (the same module the room server will run in R4) at its fixed step,
+// off the page's thread, and posts a snapshot of every unit after each batch of steps, with the units born since the
+// last one (unpacked, trained, a fire crew) and the sim's events (buildings, gates, fires, ticks, ages). The page only draws.
+//
+// Lessons rule 108: the message handler is set before anything is imported (an import that waits — a fetch at its top —
+// would otherwise swallow the page's first message); the sim's modules come in with await import() inside it.
+let S = null, M = null, STEP = 0.05, SNAPN = 8, running = false, paused = false, t0 = 0, done = 0, queue = [], loading = null, told = 0;
+let speed = 1, bots = [], botMod = null;
+const post = (m, tr) => self.postMessage(m, tr || []);
+
+self.onmessage = e => {
+  const m = e.data;
+  if (m.t === 'init') { loading = init(m); return; }
+  if (!S) { queue.push(m); return; }
+  handle(m);
+};
+
+async function init(m) {
+  const t = Date.now();
+  const [{ buildMarch, loadMarchKits }, sim] = await Promise.all([import('./march.js'), import('./sim.js')]);
+  await loadMarchKits();
+  STEP = sim.STEP; SNAPN = sim.SNAP;
+  M = buildMarch(m.spec);
+  S = sim.createSim({ march: M, kinds: m.kinds, tuning: m.tuning || {}, seed: m.seed || 1, data: m.data || null, ages: m.ages || null, foes: m.foes || null, rules: m.rules || null });
+  post({ t: 'ready', ms: Date.now() - t, gridVersion: M.grid.version });
+  for (const q of queue.splice(0)) handle(q);
+  running = true; t0 = performance.now(); done = 0;
+  loop();
+}
+
+const rec = u => ({ id: u.id, kind: u.kind, seat: u.seat, index: S.units.indexOf(u) });
+/** Every unit the page has not been told about yet (in order: the page's lists are indexed like the sim's). */
+function unsent() { const out = S.units.slice(told).map((u, k) => ({ id: u.id, kind: u.kind, seat: u.seat, index: told + k })); told = S.units.length; return out; }
+function handle(m) {
+  switch (m.t) {
+    case 'seat': post({ t: 'seat', ref: m.ref, seat: S.addSeat(m.seat || {}) }); break;
+    case 'spawn': {
+      S.spawnGroup(m.kind, m.n, m.x, m.z, m.seat || 0);
+      post({ t: 'units', ref: m.ref, list: unsent() });
+      break;
+    }
+    case 'order': { const o = S.order(m.ids, m.x, m.z, { mode: m.mode || 'move' }); post({ t: 'ordered', ref: m.ref, order: o }); break; }
+    case 'attack': post({ t: 'cmd', ref: m.ref, res: S.attack(m.ids, m.target) }); break;
+    case 'hold': S.hold(m.ids); break;
+    case 'hero': post({ t: 'cmd', ref: m.ref, res: S.heroCmd(m.seat, m.msg) }); break;
+    case 'addHero': { const u = S.addHero(m.seat ?? 0, m.kind || 'warrior', m.at || null); const list = unsent(); post({ t: 'units', ref: m.ref, list, hero: u ? u.id : null }); break; }
+    // checks and pictures: move the game along (XP, the Strength, the grace period, a fight now)
+    case 'test': post({ t: 'test', ref: m.ref, res: test(m) }); break;
+    // a unit's live numbers for its card
+    case 'unit': { const u = S.unit(m.id); post({ t: 'unit', ref: m.ref, res: u && S.combat ? { id: u.id, kind: u.kind, seat: u.seat, state: u.state, mode: u.mode, dead: !!u.dead, captain: !!u.captain, bonus: S.combat.bonusOf(u), ...S.combat.statsOf(u) } : null }); break; }
+    case 'cmd': { const res = S.works ? S.works.command(m.seat, m.msg) : { ok: false, reason: 'No empires here.' }; post({ t: 'cmd', ref: m.ref, res }); break; }
+    case 'stop': S.stop(m.ids); break;
+    case 'cell': S.setCell(m.i, m.j, m.what); break;
+    case 'gate': S.setGate(m.i, m.j, m.open); break;
+    case 'tuning': S.setTuning(m.values); break;
+    case 'pause': paused = !!m.on; t0 = performance.now(); done = 0; break;
+    case 'stats': post({ t: 'stats', ref: m.ref, stats: S.stats() }); break;
+    case 'probe': post({ t: 'probe', ref: m.ref, units: S.units.map(u => ({ id: u.id, kind: u.kind, seat: u.seat, x: u.x, z: u.z, r: u.r, state: u.state, slot: u.slot, settled: u.settled, dead: !!u.dead, job: u.job?.kind || null, mode: u.mode, target: u.target ?? null, returning: !!u.returning, order: u.order, hp: u.hp, reach: u.reach, civil: !!u.civil, dmg: u.dmg })) }); break;
+    // a bot plays a seat (pictures, frame checks, the owner watching a town grow): instant = sites finish at once
+    case 'bot': (async () => { botMod ||= await import('./bot.js'); bots.push(botMod.createEmpireBot(S, m.seat ?? 0, { instant: !!m.instant })); })(); break;
+    case 'fire': { const em = S.works?.emp(m.seat ?? 0); if (em) S.works.startFire(em); break; }      // pictures / checks: a house fire now
+    case 'speed': speed = Math.max(0.25, Math.min(20, +m.speed || 1)); t0 = performance.now(); done = 0; break;
+    case 'empire': post({ t: 'empire', ref: m.ref, e: S.works?.empire(m.seat) || null, buildings: S.works ? [...S.works.town.buildings.values()].map(b => S.works.record(b)) : [] }); break;
+  }
+}
+
+function test(m) {
+  const h = S.heroes?.of(m.seat ?? 0);
+  switch (m.what) {
+    case 'xp': if (h) S.heroes.give(h, m.n || 1000); return h ? S.heroes.record(h) : null;
+    case 'strength': if (S.foes) S.foes.strength = m.n; return S.foes?.record();
+    case 'tune': Object.assign(S.tuning, m.values || {}); return true;
+    case 'spawn': { const ids = []; for (let k = 0; k < (m.n || 1); k++) { const id = S.spawn(m.kind, m.x + (k % 5) * 2, m.z + Math.floor(k / 5) * 2, m.seatOf ?? -3, { keep: m.keep, captain: m.captain, level: m.level }); ids.push(id); } return ids; }
+    case 'kill': { const u = S.unit(m.id); if (u) S.combat.die(u, m.by != null ? S.unit(m.by) || { seat: 0 } : { seat: 0 }, 'killed'); return true; }
+    case 'hurt': { const u = S.unit(m.id); if (u) { u.hp = Math.max(1, u.maxHp * (m.share ?? 0.5)); } return true; }
+    case 'boss': return S.foes ? { id: S.foes.keep.boss, ...(() => { const b = S.unit(S.foes.keep.boss); return b ? { x: b.x, z: b.z, hp: b.hp, maxHp: b.maxHp } : {}; })(), layout: S.foes.keep.layout, spots: S.foes.keep.spots.map(s => ({ kind: s.kind, at: s.at, unit: s.unit })) } : null;
+    case 'foes': return S.foes?.record();
+    // a war band now: kinds at (x, z) marching on (tx, tz) the raiders' way (pictures and checks)
+    case 'raid': { const ids = []; (m.kinds || []).forEach((k, i) => ids.push(S.spawn(k, m.x + (i % 4) * 2.5, m.z + Math.floor(i / 4) * 2.5, m.seatOf ?? -2, { captain: !!S.combat.rows[k]?.captain, level: m.level || 2 }))); S.order(ids, m.tx, m.tz, { mode: 'amove', side: 'raiders', loose: true }); return ids; }
+    // the Keep's garrison weakened in place (as the keepPower tuning does for those that come back)
+    case 'weaken': { const K = S.march.places.keep.at, p = m.power ?? 0.001; let n = 0; for (const u of S.units) if (!u.dead && u.seat < 0 && Math.hypot(u.x - K[0], u.z - K[1]) < 170) { u.maxHp *= p; u.hp = Math.min(u.hp, u.maxHp); u.dmg *= p; u.armour *= p; u.regen *= p; n++; } S.tuning.keepPower = p; return n; }
+    case 'place': { const u = S.unit(m.id); if (u) { const g = S.grid, c = g.nearestWalkable(g.cellAt(m.x, m.z), 10); const [x, z] = g.centre(c); u.x = u.px = x; u.z = u.pz = z; u.slot = { x, z }; u.state = 'idle'; u.order = 0; } return !!u; }
+    // a finished building of a kind near (x, z) (screens and checks): the first spot where it may go; money given
+    case 'raise': { const W = S.works, E = W.emp(m.seat ?? 0).E, g = S.grid, [ci, cj] = g.ij(g.cellAt(m.x, m.z)); E.gold = Math.max(E.gold, 1e4); E.wood = Math.max(E.wood, 1e4); if (m.age) E.age = Math.max(E.age, m.age);
+      for (let r = 0; r < 40; r++) for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { if (Math.max(Math.abs(di), Math.abs(dj)) !== r || !W.town.check(E, m.seat ?? 0, m.kind, ci + di, cj + dj).ok) continue; const b = W.town.place(E, m.seat ?? 0, m.kind, ci + di, cj + dj); W.completeSite(b); return { id: b.id, x: b.x, z: b.z }; }
+      return null; }
+    // every living unit (or those given) made tougher: a long fight to measure (the phone frame check)
+    case 'tough': { for (const u of S.units) if (!u.dead && (!m.ids || m.ids.includes(u.id))) { u.maxHp *= m.k || 100; u.hp = u.maxHp; } return true; }
+    case 'win': { const b = S.unit(S.foes.keep.boss); if (b) S.combat.die(b, { seat: 0 }, 'killed'); return true; }
+    case 'lose': { const h = S.heroes.of(0); if (h) { h.hd.lives = 0; h.hd.safeUntil = 0; S.combat.die(h, null, 'killed'); } const em = S.works.emp(0); if (em) { em.E.fallen = true; for (const u of S.units) if (u.seat === 0 && !u.dead && !u.hd) S.combat.die(u, null, 'fallen'); } S.tuning.grace = 0; return true; }
+  }
+  return null;
+}
+
+function loop() {
+  if (!running) return;
+  if (!paused) {
+    const due = Math.floor((performance.now() - t0) * speed / (STEP * 1000));
+    let n = 0;
+    while (done < due && n < 4 * speed) { for (const b of bots) b.step(); S.step(); done++; n++; }
+    if (done < due - 8) done = due;        // fell far behind (a tab in the background): skip, don't race
+    if (n) {
+      const ev = S.drain();
+      const born = told < S.units.length ? unsent() : null;
+      const snap = S.snapshot();
+      const buf = snap.slice(0, S.units.length * SNAPN);
+      post({ t: 'snap', time: S.time, n: S.units.length, buf, ev, born, simMs: S.stats().simMs }, [buf.buffer]);
+    }
+  }
+  setTimeout(loop, 4);
+}

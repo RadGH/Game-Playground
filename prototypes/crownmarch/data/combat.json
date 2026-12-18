@@ -1,0 +1,136 @@
+{
+  "_doc": "Crownmarch R3 — fighting, the Regent's Strength, lairs, waves, the Black Keep, the hero. Reference numbers (ANALYSIS, read in references/heroes-and-empires) unless a field says ours. Distances in metres (reference / 15), times in seconds.",
+
+  "counters": {
+    "_doc": "Ours (G3: the reference's attack × armour table has an engine-defined column order, so it is a guide only). Damage × this by the attacker's kind (rows) and the target's armour kind (columns). Blades are the even hand; arrows cut light troops down and glance off heavy armour; siege breaks buildings; magic bites armour; dread (the Keep's and the monsters') hits everything the same.",
+    "kinds": ["blade", "arrow", "siege", "magic", "dread"],
+    "armours": ["light", "heavy", "building", "hero"],
+    "table": {
+      "blade":  { "light": 1.0,  "heavy": 0.8,  "building": 0.5,  "hero": 1.0 },
+      "arrow":  { "light": 1.5,  "heavy": 0.5,  "building": 0.35, "hero": 1.0 },
+      "siege":  { "light": 0.5,  "heavy": 1.0,  "building": 1.5,  "hero": 0.75 },
+      "magic":  { "light": 1.25, "heavy": 1.25, "building": 0.75, "hero": 0.75 },
+      "dread":  { "light": 1.0,  "heavy": 1.0,  "building": 1.0,  "hero": 1.0 }
+    },
+    "names": { "blade": "Blade", "arrow": "Arrows", "siege": "Siege", "magic": "Magic", "dread": "Dread", "light": "Light", "heavy": "Heavy", "building": "Building", "hero": "Hero" }
+  },
+  "armour": { "_doc": "Ours (G4; only DefenseArmor 0.01 is in the reference): a hit is cut by 0.01·a / (1 + 0.01·a) — armour 25 takes a fifth off, 100 half, 1,000 eleven twelfths.", "k": 0.01 },
+
+  "ranks": {
+    "_doc": "Veteran ranks from kills (the reference's rank abilities): kills needed and the damage they add. Veteran's +10 % is ours (the reference leaves it at the engine default).",
+    "list": [
+      { "name": "Veteran", "kills": 5, "bonus": 0.1 },
+      { "name": "Seasoned", "kills": 10, "bonus": 0.2 },
+      { "name": "Elite", "kills": 25, "bonus": 0.3 },
+      { "name": "Champion", "kills": 50, "bonus": 0.5 },
+      { "name": "Legend", "kills": 100, "bonus": 0.75 },
+      { "name": "Paragon", "kills": 200, "bonus": 1.0 }
+    ]
+  },
+
+  "difficulty": {
+    "_doc": "The reference's eight levels (its vote): kd = wave size factor, td = clock factor (the Regent's Strength rises every 500 − 3·td s), xp = kill XP %, creepUp = the creeps' upgrade level (0–10: +life, +damage). R3 plays one level from the tuning panel; the lobby vote is R8's.",
+    "levels": [
+      { "name": "Peaceful", "kd": 0, "td": 0, "xp": 125, "creepUp": 0 },
+      { "name": "Easy", "kd": 10, "td": 3, "xp": 75, "creepUp": 0 },
+      { "name": "Normal", "kd": 10, "td": 6, "xp": 70, "creepUp": 1 },
+      { "name": "Hard", "kd": 20, "td": 10, "xp": 65, "creepUp": 2 },
+      { "name": "Very Hard", "kd": 20, "td": 16, "xp": 60, "creepUp": 3 },
+      { "name": "Brutal", "kd": 30, "td": 25, "xp": 55, "creepUp": 5 },
+      { "name": "Savage", "kd": 30, "td": 35, "xp": 50, "creepUp": 7 },
+      { "name": "Impossible", "kd": 40, "td": 50, "xp": 45, "creepUp": 10 }
+    ],
+    "creepUp": { "_doc": "Ours (the reference's upgrade codes are engine effects): each creep-upgrade level adds 5 % life and 5 % damage to every creep, Rebel and Keep soldier.", "life": 0.05, "dmg": 0.05 }
+  },
+
+  "strength": {
+    "_doc": "The Regent's Strength (the reference's creep counter): starts at 1 and rises by 1 every (500 − 3·td) s, the first rise 70 s + one period after the game starts; it never falls. It picks the creeps' and the waves' levels.",
+    "start": 1, "base": 500, "perTd": 3, "delay": 70
+  },
+
+  "lairs": {
+    "_doc": "Hidden lairs (the reference's 86 spawners): every 6 s one roll 1–86 picks the creep table (1–5) and how many come (table 1 → 1, 2–3 → 2, 4–5 → 3). A lair makes creeps only while a hero is within 133 m and no town hall within 133 m nor any other building within 33 m; then it rests 90 s. Creeps live 120 s, stand at their lair and fight what comes near. Level = Strength (+ half of it at a harder lair), capped at 30, then the next level the table has.",
+    "tick": 6, "rest": 90, "life": 120, "heroReach": 133, "hallBlock": 133, "buildingBlock": 33, "leash": 40,
+    "hardA": 3,
+    "tables": {
+      "1": { "1": "goblin_pup", "2": "goblin_thrower", "3": "goblin_boss", "4": "young_prowler", "6": "prowler", "8": "elder_prowler", "10": "grave_watcher", "13": "drake", "16": "stone_warden", "20": "great_drake", "25": "troll_crusher", "30": "elder_drake" },
+      "2": { "1": "goblin_pup", "2": "goblin_thrower", "3": "goblin_boss", "4": "wolf_cub", "6": "grey_wolf", "8": "lesser_water_spirit", "10": "grove_keeper", "13": "gate_warden", "16": "skeleton_guard", "20": "troll", "25": "bog_colossus", "30": "elder_drake" },
+      "3": { "1": "goblin_pup", "2": "bog_sprite", "3": "goblin_boss", "4": "young_prowler", "6": "mire_lurker", "8": "thorn_warden", "10": "water_spirit", "13": "mire_brute", "16": "swamp_spirit", "20": "elder_elemental", "25": "troll_crusher", "30": "mire_lord" },
+      "4": { "1": "goblin_pup", "2": "goblin_thrower", "3": "goblin_boss", "4": "bog_creeper", "6": "prowler", "8": "drake_whelp", "10": "skeleton", "13": "drake", "16": "stone_warden", "20": "keep_soldier", "25": "bog_colossus", "30": "mire_lord" },
+      "5": { "1": "goblin_pup", "2": "bog_sprite", "3": "goblin_boss", "4": "bog_creeper", "6": "grey_wolf", "8": "root_caller", "10": "drowned_brute", "13": "gate_warden", "16": "skeleton_guard", "20": "deep_spirit", "25": "troll_crusher", "30": "elder_drake" }
+    },
+    "tablesNote": "Table 1 has no level-4 row in the reference (a copy slip: the same line sets table 2 twice); the intended young prowler is put back (PLAN: keep the intended rule, not the bug).",
+    "rebels": { "1": "rebel_serf", "2": "rebel_brawler", "3": "rebel_poacher", "4": "rebel_spearman", "5": "rebel_hedge_wizard", "6": "rebel_fighter", "7": "rebel_catapult", "8": "rebel_hunter", "9": "rebel_bone_caller", "10": "rebel_hexer" }
+  },
+
+  "xp": {
+    "_doc": "Kill XP (the reference): a creep or Keep / Rebel soldier of level L gives (10 + 10L + 5L²) × difficulty XP %, creeps a quarter more; an enemy hero (25 + 10L + 20L²) × XP %. Shared among your heroes within 167 m of the kill (nobody near: none). Each empire kill also lifts that empire's happiness by 5. Kills give no gold (the reference's kill trigger gives none).",
+    "share": 167, "creepBonus": 1.25
+  },
+
+  "waves": {
+    "_doc": "The Regent's waves (the reference): after the grace period, the first check 120 − 10·P s later, then every 100 − 9·P s (P = players). Two armies, each refilled only when all of it is dead: ⌊kd/10⌋ creeps at the Strength's level + ⌊kd/20⌋ at Strength + ½ + ⌊kd/30⌋ at twice the Strength, from one creep table rolled 1–5, and a captain (a hero at level = Strength). A big army every 300 s from the start (first possible after the grace): 2 + 2 creeps (Strength + ½, × 2) + 2 Rebels + two captains. They gather below the Keep and march on a random unit of a random player (picked every 90 s), re-ordered every 12 s.",
+    "firstAfterGrace": 120, "firstPerPlayer": 10, "every": 100, "everyPerPlayer": 9, "bigEvery": 300, "hunt": 90, "reorder": 12,
+    "captains": { "army1": "rebel_captain", "army2": "grave_lord", "big": ["dark_sage", "hourkeeper"] }
+  },
+
+  "captains": {
+    "_doc": "Wave captains (the reference's wave heroes; attributes SET from the Strength L): strength = L·(⌊L/3⌋+1)·2L (the big army's: L·(⌊L/2⌋+1)·2L), intellect = ⌊L/2⌋·(⌊L/4⌋+1)·⌊L/2⌋, agility = 2L². Life 25 + 10 per strength, armour 100 + agility / 2, damage (ours: base 2) + 3 per intellect, doubled by their Destruction. Move 5 m/s, melee, 2 s a blow.",
+    "rows": {
+      "rebel_captain": { "name": "Rebel Captain", "big": false, "look": { "body": "male", "set": "plate", "weapon": "wpn_axe_bearded", "faction": "stonehollow", "shield": true } },
+      "grave_lord": { "name": "Grave Lord", "big": false, "look": { "fal": "wraith-knight", "height": 2.2, "fallback": { "body": "male", "set": "plate", "weapon": "sword_arming", "faction": "calder" } } },
+      "dark_sage": { "name": "Dark Sage", "big": true, "look": { "body": "male", "set": "cloth", "weapon": "wpn_staff_spire", "faction": "calder" } },
+      "hourkeeper": { "name": "Hourkeeper", "big": true, "look": { "body": "male", "set": "cloth", "weapon": "wpn_staff_horncall", "faction": "calder" } }
+    },
+    "baseLife": 25, "baseArmour": 100, "baseDmg": 2, "cd": 2, "speed": 1.5, "range": 2, "destruction": 2
+  },
+
+  "keep": {
+    "_doc": "The first Black Keep (R3): the reference's garrison is 127 (+ 118 Rebels nearby); R3 sets 30 of its kinds in our own walled layout on the crag, plus the Iron Regent. Every one comes back at its own spot 600 s after it dies (the reference). Killing the Iron Regent wins (owner D4). power = a multiplier on the garrison's life and damage (1 = the reference).",
+    "respawn": 600,
+    "garrison": [
+      { "kind": "keep_guard", "n": 9, "where": "walls" },
+      { "kind": "crown_guard", "n": 7, "where": "ward" },
+      { "kind": "keep_catapult", "n": 5, "where": "ward" },
+      { "kind": "rebel_guardian", "n": 5, "where": "approach" },
+      { "kind": "court_mage", "n": 2, "where": "bailey" },
+      { "kind": "warmaster", "n": 1, "where": "bailey" },
+      { "kind": "high_adviser", "n": 1, "where": "bailey" }
+    ],
+    "boss": "iron_regent"
+  },
+
+  "hero": {
+    "_doc": "The hero (the reference's blank class hero). Attributes come only from points: 1 at the start and 1 a level, into eight weapon skills (cap 100 each); each point gives (skill/5 + 1) × the skill's multipliers (integer maths). Strength: +10 life, +3 damage; agility: +0.5 armour, +1 % attack speed; intellect: +1.5 mana. Base damage 10, 2 s a blow, 4.2 m/s, 10 lives, book level 1 + level/10 (max 10). Ours (G1, G13): base life 150, base mana 10, XP for the next level = 3 × a quest's XP at this level (3·(⌊3L²/2⌋ + 100 + 15L)), revive at full life after 2 s at the nearest waystone, 15 s safe.",
+    "maxLevel": 800, "lives": 10, "skillCap": 100, "baseLife": 150, "baseMana": 10, "baseDmg": 10, "cd": 2, "speed": 1.25, "range": 2.67, "regen": 0.5,
+    "strLife": 10, "strDmg": 3, "agiArmour": 0.5, "agiSpeed": 0.01, "intMana": 1.5,
+    "reviveAfter": 2, "safeFor": 15, "campSafe": 50,
+    "skills": {
+      "staff": { "name": "Staff", "str": 1, "agi": 1, "int": 1 },
+      "sword": { "name": "Sword", "str": 2, "agi": 2 },
+      "axe": { "name": "Axe", "str": 4 },
+      "hand": { "name": "Hand", "agi": 4 },
+      "bow": { "name": "Bow", "agi": 2, "str": 1 },
+      "magic": { "name": "Magic", "int": 3 },
+      "dagger": { "name": "Dagger", "str": 2, "int": 1 },
+      "elemental": { "name": "Elemental", "int": 4 }
+    },
+    "skillOrder": ["sword", "axe", "hand", "staff", "dagger", "bow", "magic", "elemental"]
+  },
+
+  "warrior": {
+    "_doc": "The Warrior's class book by book level (the reference's book, our names): Taunt (every book), Warrior's Might (+15 % damage, +30 % from book 3), Critical Strike from book 2 (20 % chance, ×2 — the chance and book 2's ×2 are ours from the tooltip, G12), Stone Skin from book 3 (each blow on him 10 less, never under 1). Books 4–10 (to Battle Cry) come with R6.",
+    "taunt": { "name": "Taunt", "reach": 100, "cd": 8, "about": "Every enemy within 100 m turns on the Warrior." },
+    "books": [
+      { "book": 1, "might": 0.15, "crit": null, "skin": 0 },
+      { "book": 2, "might": 0.15, "crit": { "chance": 0.2, "mult": 2 }, "skin": 0 },
+      { "book": 3, "might": 0.3, "crit": { "chance": 0.2, "mult": 2 }, "skin": 10 }
+    ],
+    "tauntCdNote": "The reference's Taunt has a 0.5 s cooldown; ours is 8 s (a one-tap pull on a phone, not a spam button)."
+  },
+
+  "combat": {
+    "_doc": "Ours (the engine's behaviour, not in the reference): how units look for fights. A unit standing still or attack-moving takes the nearest enemy within its acquire reach (soldiers 25 m, or their range + 5 if longer); it chases at most 30 m past where it was standing (leash) and then goes back. Melee reach is the range edge to edge. Missiles fly at 30 m/s (catapult stones 22 m/s in an arc) and hit where the target was. Catapults and Keep catapults splash: everyone within the splash takes half.",
+    "acquire": 25, "leash": 30, "missile": 30, "stone": 22, "splashShare": 0.5, "thinkEvery": 0.4
+  }
+}

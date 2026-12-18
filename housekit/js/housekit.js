@@ -18,14 +18,16 @@ export { siteState, siteBoxes, siteParts, partShown, STAGES, prefabBoxes, prefab
 import { describeLayout } from './layout.js';
 import { propKinds } from './describe.js';
 import { describeArena } from './arena.js';
-import { describeWalls } from './castle.js';
+import { describeWalls, describeGridFort, CASTLE } from './castle.js';
+import { describeGridRoads } from './layout.js';
 import { planTown } from './town.js';
 import { townDecor } from './decor.js';
 import { roadIssues } from './roads.js';
 import { industryList } from './trades.js';
 
 export { describeArena } from './arena.js';
-export { describeCastle, describeWalls, CASTLE, castleStyles } from './castle.js';
+export { describeCastle, describeWalls, CASTLE, castleStyles, describeGridFort, gridGateLeaf } from './castle.js';
+export { describeGridRoads } from './layout.js';
 
 export { describeLayout } from './layout.js';
 export { connectRoads, roadIssues, roadParts, roadKeepOut, endKind } from './roads.js';
@@ -54,6 +56,13 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
     // walls: [...] round the whole place, castles: [...] lone keeps (js/castle.js, README 'Walls, keeps and castles')
     const W = desc.walls?.length || desc.castles?.length ? describeWalls(desc, L, S, { groundAt, quality: desc.quality || quality }) : [];
     for (const w of W) { L.houses.push(...w.houses); L.world.push(...w.parts); L.boxes.push(...w.boxes); }
+    // grid: walls, gates, towers and roads laid cell by cell (builders and strategy games — README "Walls and roads on a grid")
+    let GF = null;
+    if (desc.grid) {
+      const G = desc.grid;
+      if (G.walls?.length || G.gates?.length || G.towers?.length) { GF = describeGridFort(G, CASTLE, S, { groundAt }); L.world.push(...GF.parts); L.boxes.push(...GF.boxes); }
+      if (G.roads?.length) L.world.push(...describeGridRoads({ cells: G.roads, cell: G.cell, origin: G.origin, surface: G.surface }, groundAt));
+    }
     const group = new THREE.Group(); group.name = 'housekit';
     const sinks = new Map();
     const sinkAt = (x, z) => {
@@ -92,6 +101,7 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
     return {
       group, boxes: L.boxes, bridges: L.bridges, smoke, markets: L.markets, roads, ...(slots ? { decor: slots } : {}), workyards: L.workyards || [],
       walls: W.map(w => ({ style: w.style, stone: w.stone, gates: w.gates, walkTop: w.walkTop, towers: w.towers, stairs: w.stairs, footprint: w.footprint, keep: w.keep, rings: w.rings, stats: w.stats })),
+      grid: GF ? { gates: GF.gates, runs: GF.runs, posts: GF.posts, towers: GF.towers } : null,
       houses: L.houses.map(h => ({ id: h.house.id, at: h.house.at, facing: h.house.facing, cells: h.house.cells, storeys: h.house.storeys, style: h.look.style, roof: h.look.roof, door: h.house.door.at, shop: h.look.trade, kind: h.house.kind || null,
         // cutaway + doors (2026-12-01): the tag setCutaway / setLit take, the footprint, floor height, the door and the way it looks
         cutTag: tagOf.get(h).tag, lights: tagOf.get(h).seed, w: h.house.w, d: h.house.d, floorY: h.house.floorY, doorFacing: h.house.facing })),

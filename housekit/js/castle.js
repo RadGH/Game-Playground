@@ -1056,3 +1056,134 @@ export function describeWalls(desc, L, S, { groundAt = null, quality = 'medium',
 
 /** names for a review page / a game's menu */
 export const castleStyles = (C = CASTLE) => Object.entries(C.styles).filter(([k]) => !k.startsWith('_')).map(([id, s]) => ({ id, label: s.label }));
+
+// ---------------------------------------------------------------- walls laid on a grid (builders and strategy games)
+/**
+ * Walls, gates and towers a player lays cell by cell on a square grid (Crownmarch, 2026-12-17: "walls drag along a line,
+ * gates go into walls"). The same timber palisade / stone runs, towers and posts as a town wall, joined by the grid:
+ * every straight chain of wall cells (east–west, north–south or either diagonal) is ONE run from cell centre to cell
+ * centre, a free end reaches the cell's edge, corners and crossings get a post, a run stops at a gate's posts and at a
+ * tower. A gate is one cell: two posts at the cell's edges, a beam across, and two leaves the game swings (their parts
+ * come from gridGateLeaf, hinged at the posts). Pure; the same parts and colliders on a server.
+ *
+ *   describeGridFort({ style: 'palisade' | 'town' | 'castle', cell: 4, origin: [minX, minZ], seed,
+ *     walls: [[i, j]…], gates: [{ i, j, axis: 'z' (the way through runs north–south) | 'x' }], towers: [[i, j]…] },
+ *     CASTLE, styles, { groundAt })
+ *   → { parts, boxes, runs: [{ a: [x, z], b: [x, z] }], posts: [[x, z]], gates: [{ i, j, at, axis, y, leaves: [{ hinge, w, h, closed, open }] }], towers }
+ *   gridGateLeaf(style, w, h) → a leaf's parts in its own frame (hinge at the origin, the leaf along +x, from y = 0)
+ */
+export function describeGridFort(spec = {}, C = CASTLE, S = NODE_STYLES, { groundAt = null } = {}) {
+  const cell = spec.cell ?? 4, [ox, oz] = spec.origin ?? [0, 0];
+  const g = groundAt || (() => spec.ground ?? 0);
+  const R = rng(((spec.seed ?? 1) * 2654435761) >>> 0 || 1);
+  const st0 = castleStyle(spec.style || 'palisade', C), pal = st0.kind === 'palisade';
+  // a grid tower fills one cell: the style's tower made to fit it
+  const st = merge(st0, { tower: pal ? { size: Math.min(st0.tower.size, cell * 0.92), roof: 1 } : { r: Math.min(st0.tower.r, cell * 0.46), round: 1, slits: 1 }, ...(spec.knobs || {}) });
+  const P = sinkOf(), ctx = { P, g, R, ruin: null };
+  const W = st.wall, key = (i, j) => i + ',' + j;
+  const walls = new Set((spec.walls || []).map(([i, j]) => key(i, j)));
+  const gates = new Map((spec.gates || []).map(q => [key(q.i, q.j), q]));
+  const towers = new Set((spec.towers || []).map(([i, j]) => key(i, j)));
+  const solid = (i, j) => walls.has(key(i, j)) || gates.has(key(i, j)) || towers.has(key(i, j));
+  const centre = (i, j) => [ox + (i + 0.5) * cell, oz + (j + 0.5) * cell];
+  const DIRS = [[1, 0], [0, 1], [1, 1], [1, -1]];
+  /** do cells (i, j) and (i + di, j + dj) join with a run? (a gate only across its way; a diagonal only where no square step joins them) */
+  const joined = (i, j, di, dj) => {
+    if (!solid(i, j) || !solid(i + di, j + dj)) return false;
+    if (!walls.has(key(i, j)) && !walls.has(key(i + di, j + dj))) return false;
+    if (di && dj && (solid(i + di, j) || solid(i, j + dj))) return false;
+    for (const [a, b] of [[i, j], [i + di, j + dj]]) { const q = gates.get(key(a, b)); if (q && (di && dj || (q.axis === 'x' ? dj === 0 : di === 0))) return false; }
+    return true;
+  };
+  const links = (i, j) => { let n = 0; for (const [di, dj] of DIRS) { if (joined(i, j, di, dj)) n++; if (joined(i, j, -di, -dj)) n++; } return n; };
+  const out = { parts: P.parts, boxes: P.boxes, runs: [], posts: [], gates: [], towers: [], style: st.id };
+  // ---- the runs: every straight chain, from its first cell to its last
+  const starts = [...walls, ...gates.keys(), ...towers].map(k => k.split(',').map(Number));
+  for (const [i, j] of starts) for (const [di, dj] of DIRS) {
+    if (!joined(i, j, di, dj) || (walls.has(key(i, j)) && joined(i - di, j - dj, di, dj))) continue;      // a gate or tower starts its own run
+    let n = 1;
+    while (walls.has(key(i + di * n, j + dj * n)) && joined(i + di * n, j + dj * n, di, dj)) n++;
+    const L = Math.hypot(di, dj), ux = di / L, uz = dj / L;
+    const end = (a, b, sgn) => {
+      const [cx, cz] = centre(a, b), k = key(a, b);
+      if (gates.has(k)) return [cx - sgn * ux * cell / 2, cz - sgn * uz * cell / 2];                  // to the gate's post
+      if (walls.has(k) && links(a, b) === 1) return [cx + sgn * ux * cell * L / 2, cz + sgn * uz * cell * L / 2];   // a free end: to the cell's edge
+      return [cx, cz];                                                                                  // a corner, a crossing, a tower
+    };
+    const A = end(i, j, -1), B = end(i + di * n, j + dj * n, 1);
+    if (Math.hypot(B[0] - A[0], B[1] - A[1]) < 0.5) continue;
+    (pal ? palisadeRun : stoneRun)(ctx, st, A, B, 0, 0);
+    out.runs.push({ a: [r3(A[0]), r3(A[1])], b: [r3(B[0]), r3(B[1])] });
+  }
+  // ---- a wall cell on its own: a short run across it
+  for (const k of walls) {
+    const [i, j] = k.split(',').map(Number);
+    if (links(i, j)) continue;
+    const [cx, cz] = centre(i, j);
+    (pal ? palisadeRun : stoneRun)(ctx, st, [cx - cell / 2, cz], [cx + cell / 2, cz], 0, 0);
+    out.runs.push({ a: [r3(cx - cell / 2), r3(cz)], b: [r3(cx + cell / 2), r3(cz)] });
+  }
+  // ---- posts where runs meet at an angle (no two runs' ends showing their cut faces)
+  for (const k of walls) {
+    const [i, j] = k.split(',').map(Number);
+    const dirs = []; for (const [di, dj] of DIRS) { if (joined(i, j, di, dj)) dirs.push([di, dj]); if (joined(i, j, -di, -dj)) dirs.push([-di, -dj]); }
+    const straight = dirs.length === 2 && dirs[0][0] === -dirs[1][0] && dirs[0][1] === -dirs[1][1];
+    if (dirs.length < 2 || straight) continue;
+    const [cx, cz] = centre(i, j), [lo, hi] = groundDisc(g, cx, cz, 0.8);
+    if (pal) {
+      const r = W.thick * 0.75, top = hi + W.h + 0.5;
+      P.cyl(r, r, lo - W.down, top, W.sides + 2, cx, cz, W.look, W.tint, 'corner post');
+      P.cone(r, W.tip + 0.2, W.sides + 2, cx, top, cz, 0, W.look, W.tint, 'corner post tip');
+      P.collide('post', [cx, cz], 2 * r, 2 * r, 0, lo - W.down, top + W.tip);
+    } else {
+      const s = W.thick + 0.5, top = qUp(hi + W.h + 0.4, W.stepQ);
+      P.col(s, lo - W.down, top, s, cx, cz, 0, W.look, W.tint, 'corner pier', { top: W.walk });
+      rimMerlons(P, [cx, cz], 0, s / 2, W.parapet.d, top, W.merlon, W.look, W.parapet?.tint || W.tint, null, R);
+      P.collide('post', [cx, cz], s, s, 0, lo - W.down, top + W.merlon.h);
+    }
+    out.posts.push([r3(cx), r3(cz)]);
+  }
+  // ---- gates: posts at the cell's edges, a beam over the way, leaves for the game to swing
+  for (const q of gates.values()) {
+    const [cx, cz] = centre(q.i, q.j);
+    const f = q.axis === 'x' ? -PI / 2 : 0;           // the frame's x runs along the wall (across the way): the kit's yaw, = three's rotation.y
+    const L = (lx, lz) => toW([cx, cz], f, lx, lz);
+    const [lo, hi] = groundDisc(g, cx, cz, cell / 2), road = g(cx, cz);
+    const pw = pal ? 0.5 : 0.9, half = cell / 2 - pw / 2;      // a post's width; its middle
+    const H = pal ? Math.min(st.gate.height, W.h) : Math.min(st.gate.height, W.h - 0.6), top = hi + W.h + (pal ? 0.9 : 0.6);
+    for (const sx of [-1, 1]) {
+      const [px, pz] = L(sx * half, 0);
+      if (pal) { P.cyl(pw / 2, pw / 2, lo - W.down, top, W.sides + 2, px, pz, W.look, W.tint, 'gate post'); P.cone(pw / 2, W.tip + 0.2, W.sides + 2, px, top, pz, 0, W.look, W.tint, 'gate post tip'); }
+      else { P.col(pw, lo - W.down, top, W.thick + 0.3, px, pz, f, W.look, W.tint, 'gate pier', { top: W.walk }); }
+      P.collide('gate', [px, pz], pw, pal ? pw : W.thick + 0.3, f, lo - W.down, top);
+    }
+    // the beam over the way (a lintel / a fighting step), clear of the leaves
+    const bh = pal ? 0.36 : 0.7;
+    { const [bx, bz] = L(0, 0); P.col(cell - pw * 0.4, road + H + 0.15, road + H + 0.15 + bh, pal ? 0.42 : W.thick, bx, bz, f, pal ? 'timber' : W.look, pal ? (W.rails?.tint || W.tint) : W.tint, 'gate beam'); }
+    const lw = half - pw / 2 - 0.04, lh = H - 0.1;
+    const leaves = [-1, 1].map(sx => { const [hx, hz] = L(sx * (half - pw / 2), 0); return { hinge: [r3(hx), r3(hz)], side: sx, w: r3(lw), h: r3(lh), y: r3(road + 0.04),
+      // closed: the leaf lies along the wall toward the other post; open: swung 90° to the inside (+z in the gate's frame)
+      closed: r3(f + (sx < 0 ? 0 : PI)), open: r3(f + (sx < 0 ? 0 : PI) + (sx < 0 ? -PI / 2 : PI / 2)) }; });
+    out.gates.push({ i: q.i, j: q.j, at: [r3(cx), r3(cz)], axis: q.axis || 'z', y: r3(road), top: r3(top), leaves, style: st.id });
+  }
+  // ---- towers (a watch tower on its cell)
+  for (const k of towers) {
+    const [i, j] = k.split(',').map(Number), [cx, cz] = centre(i, j);
+    const v = { x: cx, z: cz, yaw: 0, half: pal ? st.tower.size / 2 : st.tower.r, round: !pal, sides: pal ? 4 : st.tower.sides, out: [0, 1] };
+    const [lo, hi] = groundDisc(g, cx, cz, v.half);
+    const t = (pal ? timberTower : stoneTower)(ctx, st, v, lo, hi, hi + W.h + st.tower.up, 'grid');
+    out.towers.push(t);
+  }
+  return out;
+}
+
+/** One gate leaf of a grid gate (describeGridFort), in its own frame: the hinge at the origin, the leaf along +x, its foot at
+ *  y = 0 — planks with two battens and a brace (palisade), or a studded oak door (stone). A game swings it about +y. */
+export function gridGateLeaf(style = 'palisade', w = 1.6, h = 3.6, C = CASTLE) {
+  const st = castleStyle(style, C), pal = st.kind === 'palisade', P = sinkOf(), tint = st.gate?.leafTint || '#a07850';
+  P.box(w, h, 0.14, w / 2, h / 2, 0, 0, 'door', tint, 'gate leaf', pal ? { top: ['planks', tint] } : undefined);
+  for (const y of [h * 0.22, h * 0.78]) P.box(w * 0.94, 0.18, 0.08, w / 2, y, 0.11, 0, 'timber', '#7a5a3a', 'leaf batten');
+  if (pal) { const L = Math.hypot(w * 0.8, h * 0.5); P.box(L, 0.14, 0.07, w / 2, h / 2, 0.12, 0, 'timber', '#7a5a3a', 'leaf brace'); P.parts.at(-1).r = [0, 0, r3(Math.atan2(h * 0.5, w * 0.8))]; }
+  else for (const y of [h * 0.22, h * 0.78]) P.box(w * 0.96, 0.1, 0.05, w / 2, y, 0.16, 0, 'iron', '#2f3236', 'leaf strap');
+  return P.parts;
+}

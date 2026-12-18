@@ -1,0 +1,610 @@
+// Crownmarch — the empire running inside the sim (R2): each empire seat's numbers, its town on the grid, the start wagon
+// and its unpacking, workers' errands (build, chop and carry), the economy and house ticks, comfort, house fires and the
+// fire crews, gates opening for your own and closing when clear, ages, worker training, starving and deserters. Pure and
+// seeded like the sim it lives in (the sim worker, node tests, the room server in R4).
+//
+//   const W = createWorks(ctx, { data, ages })        ctx: the sim's own parts (grid, M, units, spawn, events, rand, …)
+//   W.addEmpire(seat)                                  numbers + a wagon at the Crossing
+//   W.command(seat, msg)                               build / line / chop / unpack / upgrade / age / train / econ / gate / pulldown
+//   W.stepUnit(u, dt)                                  a unit on an errand (state 'job')
+//   W.step(dt)                                         ticks, sites, upgrades, gates, fires (after the units moved)
+//   W.empire(seat) → numbers for the town panel        W.record(b) → a building as the page draws it
+import { startEmpire, economyTick, houseTick, houseRegen, comfortAt, fireRoll, happyEvent, ageCheck, ageStart, ageFinish, happyBand } from './empire.js';
+import { createTown, stageOf, gateCloseRefusal, GATE } from './town.js';
+import { findPath, ringCells } from './path.js';
+import { BLOCK } from './grid.js';
+import { fmt } from '../../../../shared/format.js';
+
+/** The Rebels' seat: deserters change to it (R7 gives them their camps). */
+export const REBELS = -1;
+/** Units that are not soldiers (they neither starve first nor desert). */
+export const CIVIL = new Set(['worker', 'wagon', 'folk']);
+const BIG_TREES = new Set(['ancient_oak']);
+
+/** The trunks on the grid: cell → tree index (−1 none). */
+export function trunkCells(grid, M) { const a = new Int32Array(grid.N).fill(-1); M.trees.forEach((t, i) => { a[t.cell] = i; }); return a; }
+/** A tree falls: its trunk cell (and a giant's spread) stop blocking, unless another standing trunk is right there.
+ *  The sim and the page's mirror both call this, so their grids agree. */
+export function fellTree(grid, M, trunkAt, felled, i) {
+  felled[i] = 1;
+  const t = M.trees[i], [ti, tj] = grid.ij(t.cell);
+  for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) {
+    const c = grid.idx(ti + di, tj + dj); if (c < 0 || !(grid.block[c] & BLOCK.TREE)) continue;
+    if (c !== t.cell && !BIG_TREES.has(t.species)) continue;
+    let other = false;
+    const [qi, qj] = grid.ij(c);
+    for (let ej = -1; ej <= 1 && !other; ej++) for (let ei = -1; ei <= 1; ei++) { const q = grid.idx(qi + ei, qj + ej); if (q >= 0 && trunkAt[q] >= 0 && trunkAt[q] !== i && !felled[trunkAt[q]] && (q === c || BIG_TREES.has(M.trees[trunkAt[q]].species))) { other = true; break; } }
+    if (!other) grid.setBlock(c, BLOCK.TREE, false);
+  }
+}
+
+export function createWorks(ctx, { data, ages, unitRows = null }) {
+  const UR = unitRows || {};
+  const { grid, M, units, events, rand, tn, ACT } = ctx;
+  const town = createTown({ grid, M, data, ages });
+  const K = data.kinds, TIERS = data.houses.tiers;
+  const empires = new Map();              // seat → { E, seat, … }
+  const treeWood = new Float32Array(M.trees.length);
+  const felled = new Uint8Array(M.trees.length);
+  const trunkAt = trunkCells(grid, M);
+  M.trees.forEach((t, i) => { treeWood[i] = Math.round(t.h * 10); });
+  const fires = [];
+  let nextFire = 1, econAt = 0, houseAt = 0, comfortDirty = true, comfortSources = [], comfortAt1 = 0, gateAt = 0, syncAt = 0;
+  const say = (seat, text, kind = 'info', at = null) => events.push({ t: 'say', seat, text, kind, at });
+
+  // ---------------------------------------------------------------- empires
+  function addEmpire(seat) {
+    const E = startEmpire(ctx.T);
+    const n = empires.size, c = M.places.crossing.at;
+    // wagons wait round the Crossing's camp, one per empire (any number: a spiral of spots)
+    const a = n * 2.4, r = 6 + n * 3.5;
+    const wagon = ctx.spawn('wagon', c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r, seat);
+    const em = { seat, E, wagon, trainQ: [] };
+    empires.set(seat, em);
+    events.push({ t: 'empire', seat, wagon });
+    return em;
+  }
+  const emp = seat => empires.get(seat);
+
+  // ---------------------------------------------------------------- the page's commands
+  function command(seat, m) {
+    const em = emp(seat); if (!em) return { ok: false, reason: 'Not an empire.' };
+    const E = em.E;
+    switch (m.t) {
+      case 'unpack': return unpack(em);
+      case 'build': {
+        const b = town.place(E, seat, m.kind, m.ci, m.cj, { time: ctx.time() });
+        if (!b) return { ok: false, reason: town.check(E, seat, m.kind, m.ci, m.cj).reason };
+        placed(b); assign(m.ids, [b], m.queue);
+        return { ok: true, ids: [b.id] };
+      }
+      case 'line': {
+        const L = town.checkLine(E, seat, m.kind, m.cells);
+        if (!L.ok) return { ok: false, reason: L.reason };
+        const bs = town.placeLine(E, seat, m.kind, m.cells, { time: ctx.time() });
+        for (const b of bs) placed(b);
+        assign(m.ids, bs, m.queue);
+        return { ok: true, ids: bs.map(b => b.id), note: L.reason };
+      }
+      case 'chop': return chop(m.ids, m.tree, seat);
+      case 'work': {
+        // chosen workers go and build a site already laid out (or help one under way)
+        const b = town.buildings.get(m.id); if (!b || b.seat !== seat) return { ok: false, reason: 'Not yours.' };
+        if (!b.site) return { ok: false, reason: 'It is already built.' };
+        const ws = (m.ids || []).filter(id => ctx.byId.get(id)?.kind === 'worker');
+        if (!ws.length) return { ok: false, reason: 'Only workers build.' };
+        assign(ws, [b], m.queue);
+        return { ok: true };
+      }
+      case 'upgrade': {
+        const b = town.buildings.get(m.id); if (!b || b.seat !== seat) return { ok: false, reason: 'Not yours.' };
+        const why = town.checkUpgrade(E, b, m.to); if (why) return { ok: false, reason: why };
+        town.startUpgrade(E, b, m.to, ctx.time()); changed(b);
+        return { ok: true };
+      }
+      case 'age': {
+        const why = ageCheck(E, ages, { cap: ctx.T.ageCap ?? ages.r2 }); if (why) return { ok: false, reason: why };
+        if (!town.hasHall(seat)) return { ok: false, reason: 'Build a town hall first.' };
+        ageStart(E, ages, ctx.time()); events.push({ t: 'ageStart', seat, to: E.ageUp.to });
+        return { ok: true };
+      }
+      case 'train': {
+        const why = trainCheck(E, seat, m.id, m.what || 'worker'); if (why) return { ok: false, reason: why };
+        const b = town.buildings.get(m.id), U = unitRow(m.what || 'worker');
+        E.gold -= U.gold; E.wood -= U.wood;
+        (b.train ||= []).push({ what: m.what || 'worker', need: U.train ?? U.build ?? 10, progress: 0 });
+        changed(b);
+        return { ok: true };
+      }
+      case 'untrain': {
+        // take the last one queued off (its price back, the reference's cancel)
+        const b = town.buildings.get(m.id); if (!b || b.seat !== seat || !b.train?.length) return { ok: false, reason: 'Nothing is being trained.' };
+        const k = m.index != null && m.index < b.train.length ? m.index : b.train.length - 1;
+        const q = b.train.splice(k, 1)[0], U = unitRow(q.what);
+        E.gold += U.gold; E.wood += U.wood; changed(b);
+        return { ok: true };
+      }
+      case 'econ': {
+        const clampI = (v, a, b) => Math.max(a, Math.min(b, Math.round(v)));
+        if (m.rations != null) E.rations = clampI(m.rations, 0, 20);
+        if (m.tax != null) E.tax = clampI(m.tax, 0, 20);
+        if (m.split) {
+          const s = { industry: clampI(m.split.industry ?? E.split.industry, 0, 100), commerce: clampI(m.split.commerce ?? E.split.commerce, 0, 100), science: clampI(m.split.science ?? E.split.science, 0, 100) };
+          for (const k of Object.keys(s)) s[k] = Math.round(s[k] / 5) * 5;          // 5 % steps (the reference's items)
+          let work = s.industry + s.commerce + s.science;
+          while (work > 100) { const k = ['science', 'commerce', 'industry'].find(q => s[q] > 0); s[k] -= 5; work -= 5; }
+          E.split = { ...s, relax: 100 - work };
+        }
+        return { ok: true };
+      }
+      case 'gate': {
+        const b = town.buildings.get(m.id); if (!b?.gate || b.seat !== seat) return { ok: false, reason: 'Not your gate.' };
+        b.gate.locked = !!m.lock;
+        for (const c of b.cells) if (!b.site) grid.setGatePass(c, b.gate.locked ? 0 : 1);
+        changed(b);
+        return { ok: true };
+      }
+      case 'pulldown': {
+        const b = town.buildings.get(m.id); if (!b || b.seat !== seat) return { ok: false, reason: 'Not yours.' };
+        // a site nobody has worked on yet gives its price back; anything else is pulled down for nothing (the reference)
+        if (b.site && b.progress <= 0 && !b.upgrading) { E.gold += K[b.kind].gold; E.wood += K[b.kind].wood; }
+        destroy(b, { quiet: true });
+        return { ok: true };
+      }
+    }
+    return { ok: false, reason: 'Unknown order.' };
+  }
+
+  /** A unit's row: data/units.json (R3), else the R2 table. */
+  const unitRow = what => UR[what] || data.units[what] || {};
+  /** Why a building cannot train this unit now (null = it can). */
+  function trainCheck(E, seat, id, what) {
+    const b = town.buildings.get(id); if (!b || b.seat !== seat) return 'Not yours.';
+    const k = K[b.kind];
+    if (b.site) return 'Finish building it first.';
+    if (b.upgrading) return `It is becoming a ${K[b.upgrading.to].name}.`;
+    if (!k.trains?.includes(what)) return `A ${k.name} cannot train that.`;
+    const U = unitRow(what);
+    if ((U.age || 1) > E.age) return `Opens in the ${ages.ages[(U.age || 1) - 1].name}.`;
+    if ((b.train?.length || 0) >= 7) return 'Seven in the queue at most.';
+    if (E.gold < (U.gold || 0) || E.wood < (U.wood || 0)) return `Needs ${fmt(U.gold || 0)} gold and ${fmt(U.wood || 0)} wood (you have ${fmt(Math.floor(E.gold))} and ${fmt(Math.floor(E.wood))}).`;
+    if (supply(seat) + queued(seat) + (U.supply ?? 1) > (ctx.T.supplyCap ?? 75)) return `Room for ${fmt(ctx.T.supplyCap ?? 75)} people and soldiers at most: you have ${fmt(supply(seat) + queued(seat))}.`;
+    return null;
+  }
+
+  // ---------------------------------------------------------------- the wagon
+  function unpack(em) {
+    const u = ctx.byId.get(em.wagon);
+    if (!u || u.gone) return { ok: false, reason: 'Already unpacked.' };
+    const c = grid.cellAt(u.x, u.z);
+    if (c < 0 || town.forbid[c]) return { ok: false, reason: town.forbid[c] === 2 ? 'Too close to a trader town: drive on.' : "The Black Keep's land: drive on." };
+    u.gone = true; u.state = 'idle'; u.dead = true;
+    const ids = [];
+    // the reference: 5 workers, 5 club men, 5 spear throwers at the wagon
+    // (R3: the reference's Improved Club Men and Spear Throwers, the age-2 and age-4 soldiers)
+    for (const [kind, n] of [['worker', 5], ['clubman2', 5], ['thrower', 5]]) if (UR[kind] || kind === 'worker') ids.push(...ctx.spawnGroup(UR[kind] ? kind : 'clubman', n, u.x + (kind === 'worker' ? 0 : kind === 'clubman2' ? -6 : 6), u.z + (kind === 'worker' ? -4 : 4), em.seat));
+    events.push({ t: 'unpacked', seat: em.seat, ids, at: [u.x, u.z] });
+    return { ok: true, ids };
+  }
+
+  // ---------------------------------------------------------------- sites and builders
+  function placed(b) {
+    // units standing where it goes step aside
+    for (const u of units) {
+      if (u.dead) continue;
+      const c = grid.cellAt(u.x, u.z);
+      if (b.cells.includes(c) && b.kind !== 'road') { const n = grid.nearestWalkable(c, 8); if (n >= 0) { [u.x, u.z] = grid.centre(n); u.px = u.x; u.pz = u.z; u.path = null; } }
+    }
+    events.push({ t: 'b+', b: record(b) });
+    comfortDirty = true;
+  }
+  function changed(b) { events.push({ t: 'b', b: record(b) }); }
+  /** The ids given (workers of the seat) take the sites, in order. queue: add to what they were doing. */
+  function assign(ids = [], sites, queue = false) {
+    for (const id of ids) {
+      const u = ctx.byId.get(id); if (!u || u.dead || u.kind !== 'worker') continue;
+      const list = queue && u.job?.kind === 'build' ? u.job.list : [];
+      for (const b of sites) list.push(b.id);
+      startJob(u, { kind: 'build', list });
+    }
+  }
+  function startJob(u, job) { u.job = job; u.state = 'job'; u.order = 0; u.path = null; u.settled = false; u.working = false; u.bestT = ctx.time(); u.best = Infinity; }
+  function stopJob(u, why = null) { u.job = null; u.state = 'idle'; u.working = false; u.path = null; u.slot = { x: u.x, z: u.z }; u.settled = true; if (why) events.push({ t: 'cannot', id: u.id, why }); }
+
+  // ---------------------------------------------------------------- chopping
+  /** tree = a tree's index, or −1: each worker the nearest standing tree within 120 m of where it stands. */
+  function chop(ids = [], tree, seat) {
+    if (tree >= 0 && (!M.trees[tree] || felled[tree])) return { ok: false, reason: 'That tree is gone.' };
+    let n = 0, none = 0;
+    for (const id of ids) {
+      const u = ctx.byId.get(id); if (!u || u.dead || u.kind !== 'worker' || u.seat !== seat) continue;
+      const t = tree >= 0 ? tree : nearestTree(u.x, u.z, 120);
+      if (t < 0) { none++; continue; }
+      startJob(u, { kind: 'chop', tree: t, phase: 'go', load: u.job?.load || 0 }); n++;
+    }
+    return n ? { ok: true } : { ok: false, reason: none ? 'No trees within 120 m of them.' : 'Only workers chop wood.' };
+  }
+  function treeGoals(i) {
+    const t = M.trees[i], [ti, tj] = grid.ij(t.cell), r = BIG_TREES.has(t.species) ? 2 : 1;
+    const out = [];
+    for (let dj = -r; dj <= r; dj++) for (let di = -r; di <= r; di++) { if (Math.max(Math.abs(di), Math.abs(dj)) !== r) continue; const c = grid.idx(ti + di, tj + dj); if (c >= 0 && grid.passable(c)) out.push(c); }
+    return out;
+  }
+  function nearestTree(x, z, within = 30) {
+    let best = -1, bd = within * within;
+    const c0 = grid.cellAt(x, z), [ci, cj] = grid.ij(c0), R = Math.ceil(within / grid.cell);
+    for (let dj = -R; dj <= R; dj++) for (let di = -R; di <= R; di++) {
+      const c = grid.idx(ci + di, cj + dj); if (c < 0) continue;
+      const i = trunkAt[c]; if (i < 0 || felled[i]) continue;
+      const t = M.trees[i], d = (t.x - x) ** 2 + (t.z - z) ** 2;
+      if (d < bd && treeGoals(i).length) { bd = d; best = i; }
+    }
+    return best;
+  }
+  function fell(i) {
+    fellTree(grid, M, trunkAt, felled, i);
+    events.push({ t: 'tree', id: i, felled: true });
+  }
+  const dropOffs = seat => [...town.buildings.values()].filter(b => b.seat === seat && !b.site && K[b.kind].drop);
+
+  // ---------------------------------------------------------------- walking an errand
+  function plan(u, goals) {
+    const from = grid.cellAt(u.x, u.z);
+    u.path = findPath(grid, from, goals, { maxNodes: 60000 });
+    u.pi = 0; u.goals = goals instanceof Set ? goals : new Set(goals); u.planAt = ctx.time();
+    u.best = Infinity; u.bestT = ctx.time();
+    return !!u.path;
+  }
+  /** Walk the planned path; → true once standing in a goal cell. */
+  function follow(u, dt) {
+    const here = grid.cellAt(u.x, u.z);
+    if (u.goals?.has(here)) return true;
+    if (!u.path) return false;
+    while (u.pi < u.path.length) { const [cx, cz] = grid.centre(u.path[u.pi]); if (Math.hypot(cx - u.x, cz - u.z) < 1.1) u.pi++; else break; }
+    if (u.pi >= u.path.length && !u.goals?.has(here)) { u.path = null; return false; }      // pushed off the end: plan again
+    let wp = u.pi < u.path.length ? u.path[u.pi] : u.path[u.path.length - 1] ?? here;
+    for (let k = u.pi + 1; k < Math.min(u.path.length, u.pi + 8); k++) { const [cx, cz] = grid.centre(u.path[k]); if (grid.sight(u.x, u.z, cx, cz, u.r)) wp = u.path[k]; else break; }
+    let [wx, wz] = grid.centre(wp);
+    // the straight line to the next cell clips a corner (the body is off its cell's middle): step to the middle first
+    if (!grid.sight(u.x, u.z, wx, wz, u.r * 0.8)) {
+      const mid = grid.passable(here) ? here : grid.nearestWalkable(here, 3);
+      if (mid >= 0) { const [mx, mz] = grid.centre(mid); if (Math.hypot(mx - u.x, mz - u.z) > 0.15) { wx = mx; wz = mz; } }
+    }
+    ctx.moveToward(u, wx, wz, dt);
+    // progress: closer to the goal along the path (a door that will not open, a crowd: plan again)
+    const left = (u.path.length - u.pi) * grid.cell + Math.hypot(wx - u.x, wz - u.z);
+    if (left < u.best - 0.4) { u.best = left; u.bestT = ctx.time(); }
+    if (ctx.time() - u.bestT > 6) { u.path = null; u.bestT = ctx.time(); u.best = Infinity; u.stuck = (u.stuck || 0) + 1; }
+    return false;
+  }
+
+  function stepUnit(u, dt) {
+    const J = u.job; u.working = false;
+    if (!J) { u.state = 'idle'; return; }
+    const em = emp(u.seat), E = em?.E;
+    if (J.kind === 'build') {
+      // the nearest unfinished site of the list
+      J.list = J.list.filter(id => { const b = town.buildings.get(id); return b && (b.site); });
+      if (!J.list.length) { stopJob(u); return; }
+      let b = town.buildings.get(J.target);
+      if (!b || !b.site || !J.list.includes(b.id)) {
+        b = J.list.map(id => town.buildings.get(id)).sort((p, q) => Math.hypot(p.x - u.x, p.z - u.z) - Math.hypot(q.x - u.x, q.z - u.z))[0];
+        J.target = b.id; u.path = null;
+      }
+      if (!u.path && !(u.goals && u.goalsFor === b.id && u.goals.has(grid.cellAt(u.x, u.z)))) {
+        // builders spread round the site: each takes a side cell nobody else has (nearest few of those)
+        const ring = ringCells(grid, b.i0, b.j0, b.w, b.d);
+        b.claims ||= new Map();
+        for (const [cc, id] of b.claims) { const o = ctx.byId.get(id); if (!o || o.dead || o.job?.target !== b.id || id === u.id) b.claims.delete(cc); }
+        const free = ring.filter(cc => !b.claims.has(cc)).map(cc => { const [x, z] = grid.centre(cc); return [cc, (x - u.x) ** 2 + (z - u.z) ** 2]; }).sort((p, q) => p[1] - q[1]).slice(0, 3).map(p => p[0]);
+        const goals = free.length ? free : ring;
+        u.goalsFor = b.id;
+        if (!plan(u, goals) || (u.stuck || 0) > 4) { J.list = J.list.filter(id => id !== b.id); u.stuck = 0; events.push({ t: 'cannot', id: u.id, why: 'site' }); return; }
+        const end = u.path.length ? u.path[u.path.length - 1] : grid.cellAt(u.x, u.z);
+        b.claims.set(end, u.id);
+      }
+      if (nearBox(u, b, 2.2) || follow(u, dt)) {
+        u.working = true; u.stuck = 0;
+        u.yaw = turnTo(u.yaw, Math.atan2(b.x - u.x, -(b.z - u.z)), dt * 8);
+        b.crewNext = (b.crewNext || 0) + 1;
+        const n = Math.max(1, b.crew || 1), share = (1 + (tn('crewBonus', 0.5)) * (n - 1)) / n;
+        b.progress += dt * share * (ctx.T.buildSpeed ?? 1);
+        b.life = Math.min(b.maxLife, b.maxLife * (0.1 + 0.9 * Math.min(1, b.progress / b.need)));
+        const st = stageOf(b);
+        if (b.progress >= b.need) completeSite(b);
+        else if (st !== b.stage) { b.stage = st; changed(b); }
+      }
+      return;
+    }
+    if (J.kind === 'chop') {
+      const carryMax = tn('chopLoad', 20);
+      if (J.phase === 'go' || J.phase === 'chop') {
+        if (felled[J.tree]) { const n = nearestTree(u.x, u.z, 30); if (n < 0) { J.phase = J.load > 0 ? 'carry' : 'done'; if (J.phase === 'done') { stopJob(u, 'trees'); return; } } else { J.tree = n; u.path = null; J.phase = 'go'; } }
+        if (J.phase === 'go') {
+          if (!u.path && !(u.goalsFor === 't' + J.tree && u.goals?.has(grid.cellAt(u.x, u.z)))) {
+            u.goalsFor = 't' + J.tree;
+            const goals = treeGoals(J.tree);
+            if (!goals.length || !plan(u, goals) || (u.stuck || 0) > 4) { u.stuck = 0; const n = nearestTree(u.x, u.z, 24); if (n >= 0 && n !== J.tree) { J.tree = n; u.path = null; } else stopJob(u, 'trees'); return; }
+          }
+          if (follow(u, dt)) { J.phase = 'chop'; u.stuck = 0; }
+          return;
+        }
+        // chopping: wood comes off the tree into the load
+        const t = M.trees[J.tree];
+        u.working = true;
+        u.yaw = turnTo(u.yaw, Math.atan2(t.x - u.x, -(t.z - u.z)), dt * 8);
+        const take = Math.min(tn('chopRate', 2) * dt, carryMax - J.load, treeWood[J.tree]);
+        J.load += take; treeWood[J.tree] -= take;
+        if (treeWood[J.tree] <= 0.001) fell(J.tree);
+        if (J.load >= carryMax - 1e-6 || felled[J.tree]) { J.phase = 'carry'; u.path = null; }
+        return;
+      }
+      if (J.phase === 'carry') {
+        const drops = dropOffs(u.seat);
+        if (!drops.length) { if (!J.warned) { J.warned = true; say(u.seat, 'Your workers have nowhere to take the wood: build a town hall or a woodcutter\'s lodge.', 'bad'); } u.state = 'job'; return; }
+        const b = drops.sort((p, q) => Math.hypot(p.x - u.x, p.z - u.z) - Math.hypot(q.x - u.x, q.z - u.z))[0];
+        if (!u.path && !(u.goalsFor === 'd' + b.id && u.goals?.has(grid.cellAt(u.x, u.z)))) {
+          u.goalsFor = 'd' + b.id;
+          if (!plan(u, ringCells(grid, b.i0, b.j0, b.w, b.d)) || (u.stuck || 0) > 4) { u.stuck = 0; stopJob(u, 'drop'); return; }
+        }
+        if (follow(u, dt)) {
+          if (E) E.wood += Math.round(J.load);
+          events.push({ t: 'wood', seat: u.seat, n: Math.round(J.load), at: [u.x, u.z] });
+          J.load = 0; J.phase = 'go'; u.path = null; u.stuck = 0;
+        }
+        return;
+      }
+      return;
+    }
+    if (J.kind === 'fire') {
+      const f = fires.find(q => q.id === J.fire);
+      if (!f || ctx.time() > J.until) { u.dead = true; u.gone = true; u.state = 'dead'; return; }
+      const d = Math.hypot(f.x - u.x, f.z - u.z);
+      if (d < 10.5) {                       // the reference's firemen throw from 150 (10 m)
+        u.working = true; u.yaw = turnTo(u.yaw, Math.atan2(f.x - u.x, -(f.z - u.z)), dt * 8);
+        J.cool = (J.cool ?? 0) - dt;
+        if (J.cool <= 0) { J.cool = 0.75; f.hp -= tn('crewHit', 2); if (f.hp <= 0) putOut(f, 'crew'); }
+        return;
+      }
+      if (!u.path) {
+        // stand anywhere within 9 m of the flames
+        const c = grid.cellAt(f.x, f.z), [fi, fj] = grid.ij(c), goals = [];
+        for (let dj = -3; dj <= 3; dj++) for (let di = -3; di <= 3; di++) { const q = grid.idx(fi + di, fj + dj); if (q < 0 || !grid.passable(q)) continue; const [qx, qz] = grid.centre(q); if (Math.hypot(qx - f.x, qz - f.z) < 9.5) goals.push(q); }
+        if (!plan(u, goals)) { u.dead = true; u.gone = true; u.state = 'dead'; }
+        return;
+      }
+      follow(u, dt);
+    }
+  }
+  /** Within m metres of a building's footprint (a builder at work stands anywhere along its side). */
+  const nearBox = (u, b, m) => { const hx = Math.max(0, Math.abs(u.x - b.x) - b.w * grid.cell / 2), hz = Math.max(0, Math.abs(u.z - b.z) - b.d * grid.cell / 2); return hx * hx + hz * hz <= m * m; };
+  const turnTo = (a, b, k) => { let d = b - a; d = Math.atan2(Math.sin(d), Math.cos(d)); return a + d * Math.min(1, k); };
+
+  function completeSite(b) {
+    const k = K[b.kind];
+    town.finish(b); b.stage = 5;
+    const em = emp(b.seat), E = em?.E;
+    if (E) {
+      if (k.hall && !E.started) { E.started = true; say(b.seat, 'Your town hall stands: the town has begun.', 'good', [b.x, b.z]); }
+      if (k.farm) E.farms++;
+      if (k.house) b.house.people = tn('hutStart', 5);     // a new hut's people: 5 of 20 (ours, G9)
+    }
+    if (k.gate) for (const c of b.cells) grid.setGatePass(c, b.gate.locked ? 0 : 1);
+    comfortDirty = true;
+    changed(b);
+    events.push({ t: 'built', id: b.id, seat: b.seat, kind: b.kind, at: [b.x, b.z] });
+  }
+
+  /** A building is lost: happiness −10 for a house, −5 for anything else (not for pulling one down). The last town hall
+   *  of a started empire lost = the empire has fallen: all its people die with it (the reference). */
+  function destroy(b, { quiet = false, why = 'destroyed', by = null } = {}) {
+    if (b.removed) return;
+    const k = K[b.kind], em = emp(b.seat);
+    if (em && !quiet) happyEvent(em.E, k.house ? 'houseLost' : 'lost');
+    if (em && k.farm && !b.site) em.E.farms = Math.max(0, em.E.farms - 1);
+    for (const f of fires) if (f.b === b.id) putOut(f, 'house');
+    town.remove(b);
+    comfortDirty = true;
+    events.push({ t: 'b-', id: b.id, seat: b.seat, kind: b.kind, why: quiet ? 'pulled' : why, at: [b.x, b.z] });
+    if (!quiet && em) say(b.seat, `Your ${k.name} was ${why === 'fire' ? 'burnt down' : 'destroyed'}.`, 'bad', [b.x, b.z]);
+    if (em && k.hall && em.E.started && !em.E.fallen && !town.hasHall(b.seat)) {
+      em.E.fallen = true;
+      for (const u of units) if (u.seat === b.seat && !u.dead && !u.hd && u.kind !== 'wagon') kill(u, 'fallen');
+      events.push({ t: 'fallen', seat: b.seat });
+      say(b.seat, 'Your last town hall has fallen: your empire is no more.', 'bad', [b.x, b.z]);
+    }
+  }
+
+  // ---------------------------------------------------------------- fires (house fires after the grace period)
+  function startFire(em) {
+    const homes = [...town.buildings.values()].filter(b => b.seat === em.seat && b.house && !b.site && !fires.some(f => f.b === b.id));
+    if (!homes.length) return;
+    const b = homes[Math.floor(rand() * homes.length)];
+    const f = { id: nextFire++, b: b.id, seat: em.seat, x: b.x, z: b.z, hp: 4, until: ctx.time() + tn('fireSecs', 30), tick: 1 };
+    fires.push(f);
+    events.push({ t: 'fire+', id: f.id, b: b.id, at: [f.x, f.z] });
+    say(em.seat, 'A house is on fire!', 'bad', [f.x, f.z]);
+    // every fire station of the seat sends a crew (30 s of work, the reference's firemen)
+    for (const s of town.buildings.values()) {
+      if (s.seat !== em.seat || s.site || !K[s.kind].fire) continue;
+      const ring = ringCells(grid, s.i0, s.j0, s.w, s.d); if (!ring.length) continue;
+      const [x, z] = grid.centre(ring[0]);
+      const id = ctx.spawn('folk', x, z, em.seat);
+      const u = ctx.byId.get(id); u.crew = true;
+      startJob(u, { kind: 'fire', fire: f.id, until: ctx.time() + 30 });
+    }
+  }
+  function putOut(f, why) {
+    const i = fires.indexOf(f); if (i < 0) return;
+    fires.splice(i, 1);
+    events.push({ t: 'fire-', id: f.id, why });
+    if (why === 'crew') say(f.seat, 'The fire crew put the fire out.', 'good', [f.x, f.z]);
+  }
+  /** 1 a second to every building within 10 m of the flames (the reference's fire burns its neighbours too). */
+  function burn() {
+    for (const f of [...fires]) {
+      if (ctx.time() >= f.until) { putOut(f, 'out'); continue; }
+      for (const b of [...town.buildings.values()]) {
+        if (b.kind === 'road' || (b.kind === 'hut' && b.house?.tier === 0 && !b.site)) continue;      // (the reference's Hut is invulnerable)
+        const hx = Math.max(0, Math.abs(f.x - b.x) - b.w * grid.cell / 2), hz = Math.max(0, Math.abs(f.z - b.z) - b.d * grid.cell / 2);
+        if (hx * hx + hz * hz > 100) continue;
+        b.life -= tn('fireDamage', 1);
+        if (b.life <= 0) destroy(b, { why: b.id === f.b ? 'fire' : 'fire' });
+        else b.dirtyLife = true;
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- the step after the units moved
+  const supply = seat => units.reduce((n, u) => n + (u.seat === seat && !u.dead && u.kind !== 'wagon' && u.kind !== 'folk' && !u.hd ? (unitRow(u.kind).supply ?? 1) : 0), 0);
+  const queued = seat => [...town.buildings.values()].reduce((n, b) => n + (b.seat === seat && b.train ? b.train.reduce((a, q) => a + (unitRow(q.what).supply ?? 1), 0) : 0), 0);
+  function rebuildComfort() {
+    comfortSources = [];
+    for (const b of town.buildings.values()) { const c = K[b.kind].comfort; if (c && !b.site && b.seat !== REBELS) comfortSources.push({ x: b.x, z: b.z, group: c.group, grow: c.grow, reach: c.reach, seat: b.seat }); }
+    comfortDirty = false;
+  }
+
+  function step(dt) {
+    const t = ctx.time();
+    // crews counted this step build next step (a crew of n builds 1 + 0.5 × (n − 1) times as fast — ours)
+    for (const b of town.buildings.values()) { b.crew = b.crewNext || 0; b.crewNext = 0; }
+    if (comfortDirty) rebuildComfort();
+    // houses fill between ticks; comfort read once a second
+    const doComfort = t >= comfortAt1;
+    if (doComfort) comfortAt1 = t + 1;
+    for (const b of town.buildings.values()) {
+      if (b.house && !b.site) {
+        if (doComfort) b.house.comfort = comfortAt(b.x, b.z, comfortSources);
+        const em = emp(b.seat); if (em) houseRegen(dt, b.house, b.house.comfort || 0, em.E, TIERS, tn('houseRegen', 0.8));
+        const R = b.house.rebuild;
+        if (R) { R.progress += dt; if (R.progress >= R.need) { b.house.tier = R.to; b.house.rebuild = null; b.maxLife = TIERS[R.to].life; b.life = b.maxLife; b.armour = TIERS[R.to].armour; changed(b); events.push({ t: 'grew', id: b.id, seat: b.seat, tier: R.to, at: [b.x, b.z] }); } }
+      }
+      // building upgrades go on by themselves (the reference's upgrades; ours take their build time, G11)
+      if (b.upgrading) { b.upgrading.progress += dt; if (b.upgrading.progress >= b.upgrading.need) { const from = b.kind; town.finishUpgrade(b); comfortDirty = true; changed(b); events.push({ t: 'upgraded', id: b.id, seat: b.seat, from, kind: b.kind, at: [b.x, b.z] }); } }
+      // training at a town hall, one at a time
+      if (b.train?.length && !b.site) {
+        const q = b.train[0]; q.progress += dt;
+        if (q.progress >= q.need) {
+          b.train.shift();
+          const ring = ringCells(grid, b.i0, b.j0, b.w, b.d);
+          const [x, z] = ring.length ? grid.centre(ring[Math.floor(rand() * ring.length)]) : [b.x, b.z + b.d * 2 + 2];
+          const id = ctx.spawn(q.what || 'worker', x, z, b.seat);
+          const nu = ctx.byId.get(id); if (nu) { nu.home = [x, z]; nu.slot = { x, z }; }
+          events.push({ t: 'trained', seat: b.seat, id, kind: q.what || 'worker', at: [x, z] });
+          changed(b);
+        }
+      }
+    }
+    // ages
+    for (const em of empires.values()) if (em.E.ageUp && t >= em.E.ageUp.done) { const n = ageFinish(em.E); events.push({ t: 'age', seat: em.seat, age: n }); say(em.seat, `Your people enter the ${ages.ages[n - 1].name}.`, 'good'); }
+    // gates: open for your own as they come, shut when nobody is near (never on someone)
+    if (t >= gateAt) { gateAt = t + 0.25; stepGates(t); }
+    // fires burn a second at a time
+    if (fires.length && Math.floor(t) !== Math.floor(t - dt)) burn();
+    // the 5 s economy and the 7.5 s houses (one clock for everyone, like the reference's timers)
+    if (t >= econAt) { econAt = t + tn('econTick', 5); for (const em of empires.values()) if (em.E.started) econ(em); }
+    if (t >= houseAt) { houseAt = t + tn('houseTick', 7.5); for (const em of empires.values()) houses(em, t); }
+    // the page's sync of things that move without events (progress bars, life)
+    if (t >= syncAt) {
+      syncAt = t + 0.5;
+      const rows = [];
+      for (const b of town.buildings.values()) if (b.site || b.upgrading || b.house?.rebuild || b.train?.length || b.dirtyLife || b.house) { rows.push([b.id, Math.round(b.progress * 10) / 10, Math.round(b.life), b.upgrading ? Math.round(b.upgrading.progress * 10) / 10 : -1, b.house ? Math.round(b.house.people * 10) / 10 : -1, b.house?.rebuild ? Math.round(b.house.rebuild.progress * 10) / 10 : -1, b.train?.length ? Math.round(b.train[0].progress * 10) / 10 : -1, b.train?.length || 0]); b.dirtyLife = false; }
+      events.push({ t: 'bp', rows });
+      for (const em of empires.values()) events.push({ t: 'emp', seat: em.seat, e: empire(em.seat) });
+    }
+  }
+
+  function econ(em) {
+    const E = em.E, seat = em.seat;
+    const army = units.filter(u => u.seat === seat && !u.dead && !CIVIL.has(u.kind) && !u.hd);
+    const r = economyTick(E, { army: army.length });
+    if (r.starve) {
+      for (const u of army.slice(0, r.starve)) kill(u, 'starved');
+      say(seat, 'Your people are starving!', 'bad');
+    }
+    if (r.desert) {
+      const left = army.filter(u => !u.dead).slice(0, r.desert);
+      for (const u of left) desert(u);
+      say(seat, `${left.length === 1 ? 'A soldier has' : fmt(left.length) + ' soldiers have'} gone over to the Rebels!`, 'bad');
+    }
+    events.push({ t: 'tick', seat, r: { made: r.made, need: r.need, income: r.gold, wood: r.wood, happy: E.happy, food: E.food } });
+  }
+  function houses(em, t) {
+    const E = em.E;
+    const list = [...town.buildings.values()].filter(b => b.seat === em.seat && b.house && !b.site);
+    const hs = list.map(b => b.house);
+    const changes = houseTick(E, hs, { tiers: TIERS, plague: 0 });
+    for (const ch of changes) {
+      const b = list[hs.indexOf(ch.house)];
+      if (ch.up) { const to = b.house.tier + 1; b.house.rebuild = { to, progress: 0, need: TIERS[to].build }; changed(b); }
+      else if (ch.down) { b.house.tier -= 1; b.house.rebuild = null; b.maxLife = TIERS[b.house.tier].life; b.life = Math.min(b.life, b.maxLife); changed(b); events.push({ t: 'shrank', id: b.id, seat: b.seat, tier: b.house.tier, at: [b.x, b.z] }); }
+    }
+    // a house fire: 1 in 40 per empire per tick, after the grace period
+    if (t >= tn('grace', 600) && list.length && fireRoll(rand, tn('fireOdds', 40))) startFire(em);
+  }
+  function kill(u, why) {
+    if (W.combat) { W.combat.die(u, null, why); return; }
+    u.dead = true; u.state = 'dead'; u.job = null; u.working = false; ctx.setAct(u, ACT.die);
+    const em = emp(u.seat); if (em) happyEvent(em.E, 'lost');
+    events.push({ t: 'died', id: u.id, seat: u.seat, why });
+  }
+  /** An empire's soldier, tower or worker killed an enemy: +5 happiness (the reference). */
+  function onKill(seat, victim) { const em = emp(seat); if (em) happyEvent(em.E, 'kill'); }
+  function onLost(u) { const em = emp(u.seat); if (em && u.kind !== 'folk') happyEvent(em.E, 'lost'); }
+  function desert(u) {
+    const from = u.seat;
+    u.seat = REBELS; u.job = null; u.target = null; u.resume = null;
+    events.push({ t: 'deserted', id: u.id, from, kind: u.kind });
+    // they walk off to the Rebels' land, the Burnt Fields (a plain move: they do not turn on anyone on the way), and stay
+    // there as Rebels
+    const P = M.places.burnt.poly, cx = P.reduce((a, p) => a + p[0], 0) / P.length, cz = P.reduce((a, p) => a + p[1], 0) / P.length;
+    ctx.order([u.id], cx, cz, { mode: 'move', side: 'foes' });
+    u.deserter = from;
+  }
+
+  function stepGates(t) {
+    const R2 = GATE.reachOpen * GATE.reachOpen;
+    for (const b of town.buildings.values()) {
+      if (!b.gate || b.site) continue;
+      const g = b.gate;
+      // friends coming: any players' unit (allies in co-op) on the move within reach
+      let near = false;
+      for (const u of units) {
+        if (u.dead || u.seat < 0) continue;
+        const d2 = (u.x - b.x) ** 2 + (u.z - b.z) ** 2;
+        if (d2 < R2 && (u.state === 'move' || u.state === 'job')) { near = true; break; }
+      }
+      if (near && !g.locked) { g.friendAt = t; if (!g.open) setGateOpen(b, true); }
+      if (g.open && (g.locked || t - g.friendAt > GATE.holdOpen)) {
+        const why = gateCloseRefusal(b, units.filter(u => !u.dead), []);
+        if (!why) { setGateOpen(b, false); g.refusal = null; }
+        else if (g.refusal !== why) { g.refusal = why; changed(b); }
+      }
+    }
+  }
+  function setGateOpen(b, open) {
+    b.gate.open = open;
+    for (const c of b.cells) grid.setGate(c, open);
+    events.push({ t: 'gate', id: b.id, open, locked: b.gate.locked });
+  }
+
+  // ---------------------------------------------------------------- for the page
+  function record(b) {
+    return { id: b.id, seat: b.seat, kind: b.kind, i0: b.i0, j0: b.j0, w: b.w, d: b.d, x: b.x, z: b.z, site: b.site, stage: b.site ? stageOf(b) : 5, progress: b.progress, need: b.need, life: b.life, maxLife: b.maxLife,
+      upgrading: b.upgrading ? { ...b.upgrading } : null, house: b.house ? { tier: b.house.tier, people: b.house.people, rebuild: b.house.rebuild ? { ...b.house.rebuild } : null, comfort: b.house.comfort || 0 } : null,
+      gate: b.gate ? { ...b.gate } : null, train: b.train ? b.train.map(q => ({ ...q })) : null };
+  }
+  function empire(seat) {
+    const em = emp(seat); if (!em) return null;
+    const E = em.E;
+    const houses = [...town.buildings.values()].filter(b => b.seat === seat && b.house && !b.site);
+    return { gold: Math.floor(E.gold), wood: Math.floor(E.wood), food: Math.floor(E.food), rations: E.rations, tax: E.tax, happy: E.happy, mood: happyBand(E.happy), age: E.age, split: { ...E.split },
+      people: E.citizens, room: houses.reduce((a, b) => a + TIERS[b.house.tier].cap, 0), living: Math.floor(houses.reduce((a, b) => a + b.house.people, 0)), houses: houses.length, farms: E.farms, started: E.started, starving: E.starving,
+      ageUp: E.ageUp ? { ...E.ageUp } : null, last: E.last ? { made: E.last.made, need: E.last.need, gold: E.last.gold, wood: E.last.wood, happyDelta: E.last.happyDelta, work: E.last.work } : null,
+      nextEcon: econAt, nextHouse: houseAt, supply: supply(seat), queued: queued(seat), cap: ctx.T.supplyCap ?? 75, wagon: !(ctx.byId.get(em.wagon)?.gone), time: ctx.time(), fallen: !!E.fallen,
+      foes: W.foes ? W.foes.record() : null, hero: W.heroes?.of(seat) ? W.heroes.record(W.heroes.of(seat)) : null };
+  }
+
+  const W = { town, empires, fires, felled, treeWood, addEmpire, command, stepUnit, step, empire, record, emp, kill, destroy, startFire, completeSite, stepGates, chop, nearestTree, onKill, onLost, trainCheck, unitRow, supply, queued, combat: null, heroes: null, foes: null };
+  return W;
+}

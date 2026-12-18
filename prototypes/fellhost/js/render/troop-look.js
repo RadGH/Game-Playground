@@ -102,6 +102,9 @@ async function tabardCharacter(troop, { faction = 'redmarch', body = null, texSi
     try { seat = attachRider(horse.group, t.group, { saddle: horse.def.saddle }); } catch { seat = null; t.group.position.y = 1.2; }
     NAMES.idle = NAMES.walk = NAMES.run = NAMES.die = 'sit'; NAMES.hit = 'sit';
   } else group.add(t.group);
+  // (optional, 2026-12-17 for Crownmarch's Keep: look.scale makes a troop bigger or smaller — on the body, not the root,
+  // so the bake, which samples relative to the root, keeps it)
+  if (look.scale && look.scale !== 1 && !look.mount) t.group.scale.setScalar(look.scale);
 
   let act = 'idle';
   const SPEED = { idle: 0, walk: 1.6, run: troop.mount ? 8 : 3.6, attack: troop.mount ? 3 : 0, hit: 0, die: 0 };

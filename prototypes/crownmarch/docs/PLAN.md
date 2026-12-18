@@ -309,6 +309,20 @@ blocked 13 % of cells (the reference 35 % — ours keeps room for towns; ridges 
 the Crossing to the Keep's gate 1,377 m = 1.37 × the straight line, the towns 1,259 m apart, every lair, town and
 waystone reachable on foot.
 
+**R2 — the empire core, as built (2026-12-17).** The rules are pure and run in the sim (`js/sim/empire.js` the formulas,
+`js/sim/town.js` the grid placement and gate rules, `js/sim/works.js` the empire running inside the sim, `js/sim/bot.js`
+an empire bot); the page keeps a mirror of each town and asks the same `check()` for its ghost. Footprints in 4 m cells
+(ours: the reference's pathing maps are not readable): road, campfire, wall, gate, watch tower 1×1; hut, woodcutter's
+lodge 2×2; farm, foundation (and what it becomes), barracks 3×3; town hall 4×4. A hut's 8 m lot holds every tier (the
+later tiers grow upward). The road rule in grid words: a road touches (8 neighbours) a road or a finished town hall; a
+hut or foundation has a road touching its footprint; a road still being built counts (a dragged road joins itself up).
+Gates may stand on a road (the road stays under it) and take their way along it. Ours, said here once: workers queue a
+new site after the ones they are building; a crew builds 1 + 0.5 × (n − 1) times as fast; a tree holds its height × 10
+wood (a 20 m oak 200); a worker chops 2 wood a second and carries 20; a fire crew throws 2 (a fire has 4); comfort from
+any player's buildings counts (co-op allies); gates open for any player's people on the move within 6 m and shut after
+1.5 s with nobody within 10 m (the reference's 150); the wooden wall costs 20 wood (G8). Numbers live in
+`data/buildings.json`, `data/ages.json` and `data/tuning.json` (groups Empire, Workers, Town).
+
 **Random maps — the same recipe.** A seeded generator places: the start in the middle; the fortress in a random
 corner or edge on high ground with one causeway; rebel lands beside it; two trader towns on opposite sides, each ≥ 0.75
 of the map's side apart; six waystones on the edges; lairs spread by a minimum spacing (130 m) and about a quarter harder ones

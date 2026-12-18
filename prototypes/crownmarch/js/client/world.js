@@ -12,7 +12,7 @@ import { makeGround, buildProps, makeCover } from '../../../../biomekit/js/kit.j
 import { makeForest, createWind } from '../../../../treekit/js/kit.js';
 import { createWaterWorld, createWaterView, styleFor } from '../../../../waterkit/js/kit.js';
 import { createHouseKit } from '../../../../housekit/js/housekit.js';
-import { keepCastleSpec, townMarketSpec } from '../sim/march.js';
+import { keepCastleSpec, townMarketSpec, planTracks } from '../sim/march.js';
 import { KIND } from '../sim/grid.js';
 import { makeRng } from '../sim/noise.js';
 
@@ -43,7 +43,9 @@ export async function buildWorld({ scene, M, quality = 'medium', progress = () =
   // ground cover (Biome Kit K11): grass and flowers by biome, round the camera's look point; none on water, rock, the
   // Keep, the towns' squares or bridges
   const noCover = new Set([KIND.WATER, KIND.SHALLOW, KIND.RIDGE, KIND.CLIFF, KIND.BRIDGE, KIND.KEEP, KIND.TOWN]);
-  const cover = makeCover({ size: M.size, center: [0, 0], groundAt: M.heightAt, biomeAt: M.biomeAt, quality, wind, foliage: 0.6, avoid: (x, z) => noCover.has(M.kindAt(x, z)) });
+  // R2 (lead's look at R1: "the flower ground cover is noisy"): a quarter of the wildflowers, so units and buildings
+  // stand out from a strategy camera (lessons rule 104); roads and lots clear their own patch (cover.clear)
+  const cover = makeCover({ size: M.size, center: [0, 0], groundAt: M.heightAt, biomeAt: M.biomeAt, quality, wind, foliage: 0.5, flowers: 0.2, seedHeads: 0.25, avoid: (x, z) => noCover.has(M.kindAt(x, z)) });
   if (cover.mesh) root.add(cover.mesh);
   const coverAt = new THREE.Vector3();
 
@@ -117,6 +119,20 @@ export async function buildWorld({ scene, M, quality = 'medium', progress = () =
   }
   await tick();
 
+  // ---------------------------------------------------------------- tracks: the towns' fronts and the bridges joined up
+  // (R1 left the market squares' front paths and the bridge approaches ending on the grass — lessons rule 24). Packed-earth
+  // House Kit drives, routed over the walk grid (round ridges, woods and deep water) and pulled straight where they can be.
+  progress('Laying the tracks', 0.86);
+  const tracks = planTracks(M);
+  const tr = hk.build({ drives: tracks.map(t => ({ pts: t, width: 3.2, surface: 'dirt' })) }, { groundAt: M.heightAt, chunk: 96, shadows });
+  root.add(tr.group);
+  for (const t of tracks) for (let k = 0; k < t.length - 1; k++) {
+    const [a, b] = [t[k], t[k + 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    for (let u = 0; u <= L; u += 2) { const x = a[0] + (b[0] - a[0]) * u / L, z = a[1] + (b[1] - a[1]) * u / L; cover.clear?.(x - 2.4, z - 2.4, x + 2.4, z + 2.4); }
+  }
+  stats.tracks = tracks.length;
+  await tick();
+
   // ---------------------------------------------------------------- the 4 m grid overlay (shown when placing / on Grid)
   const gridView = createGridOverlay(M);
   root.add(gridView.mesh);
@@ -124,7 +140,7 @@ export async function buildWorld({ scene, M, quality = 'medium', progress = () =
   progress('Ready', 0.95);
   let t = 0;
   return {
-    root, wind, water: waterView, forest, props, keep, towns, grid: gridView, stats: () => ({ ...stats, water: waterView.stats?.() }),
+    root, wind, water: waterView, forest, props, keep, towns, grid: gridView, hk, cover, stats: () => ({ ...stats, water: waterView.stats?.() }),
     update(dt, camera, focus) {
       t += dt; wind.update(dt);
       waterView.update(dt, { t });

@@ -76,3 +76,13 @@ export function secs(v) { return num(v) ? `${fmt(v, { decimals: 1 })}s` : ''; }
 /** Does a rendered string contain a number with more than two decimals? (used by the tests) */
 export const TOO_MANY_DECIMALS = /\d+\.\d{3,}/;
 export function hasLongDecimal(text) { return TOO_MANY_DECIMALS.test(String(text ?? '')); }
+
+/** A big count kept short for a tight spot (a resource strip): 9,999 · 12.5k · 378k · 1.2M · 3.4B. Under 10,000 as fmt. */
+export function short(v) {
+  if (!num(v)) return '';
+  const n = Number(v), a = Math.abs(n);
+  if (a < 10000) return fmt(Math.round(n), { decimals: 0 });
+  const [d, s] = a < 1e6 ? [1e3, 'k'] : a < 1e9 ? [1e6, 'M'] : [1e9, 'B'];
+  const q = n / d;
+  return fmt(Math.abs(q) < 100 ? Math.floor(q * 10) / 10 : Math.floor(q), { decimals: 1 }) + s;
+}

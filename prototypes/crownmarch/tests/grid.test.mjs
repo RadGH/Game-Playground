@@ -66,23 +66,26 @@ test('flow field: distances grow away from the goal, diagonals cost more, corner
   assert.ok(f2.dist[g.idx(12, 12)] > 14 * 2, 'went round, not through the corner');
 });
 
-test('a wall line reroutes units round its end; opening a gate in it lets them straight through', () => {
+test('a wall line reroutes units round its end; a gate in it: the players walk through, enemies only when it is open', () => {
   const g = small(30, 30); const F = createFlows(g);
   for (let j = 0; j < 26; j++) g.setBlock(g.idx(15, j), BLOCK.BUILD, true);       // a wall down x = 15, open at the bottom
   const goal = g.idx(25, 5), from = g.idx(5, 5);
   const around = F.pathLength(F.field([goal]), from);
   assert.ok(around > 150, `went round the wall's end (${around} m)`);
-  // a gate in the wall, shut: still round
+  // a gate in the wall, shut: enemies go round; the players' own gate opens as they come, so their way is through it (R2)
   const gc = g.idx(15, 5); g.setBlock(gc, BLOCK.BUILD, false); g.addGate(gc, false);
-  assert.ok(F.pathLength(F.fresh(F.field([goal])), from) > 150);
-  // opened: straight through, ~80 m
+  assert.ok(F.pathLength(F.fresh(F.field([goal], 'g', 'enemy')), from) > 150, 'enemies: round');
+  assert.ok(F.pathLength(F.fresh(F.field([goal], 'g')), from) < 90, 'players: through their shut gate');
+  // opened: enemies straight through too, ~80 m
   g.setGate(gc, true);
-  const through = F.pathLength(F.fresh(F.field([goal])), from);
-  assert.ok(through < 90, `through the gate (${through} m)`);
-  // shut again: the field made while it was open is rebuilt, and the way goes round again
+  const through = F.pathLength(F.fresh(F.field([goal], 'g', 'enemy')), from);
+  assert.ok(through < 90, `through the open gate (${through} m)`);
+  // shut again: the enemy field made while it was open is rebuilt, and their way goes round again
   g.setGate(gc, false);
-  const again = F.fresh(F.field([goal]));
-  assert.ok(F.pathLength(again, from) > 150);
+  assert.ok(F.pathLength(F.fresh(F.field([goal], 'g', 'enemy')), from) > 150);
+  // locked: shut to everyone, the players too
+  g.setGatePass(gc, 0);
+  assert.ok(F.pathLength(F.fresh(F.field([goal], 'g')), from) > 150, 'locked: the players go round');
 });
 
 test('a sealed pocket is unreachable and the waypoint walks no further', () => {

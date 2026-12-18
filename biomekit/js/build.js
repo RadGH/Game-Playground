@@ -439,12 +439,25 @@ export function makeGrass({ size = 180, center = [0, 0], groundAt = () => 0, bio
  * K11: the ground cover (js/groundcover.js) over this kit's ground — the same arguments as makeGrass, the same answer
  * shape: { mesh, count, update(cameraPosition, camera?), cover, dispose() }. Paints the kit's ground under it.
  */
-export function makeCover({ size = 220, center = [0, 0], groundAt = () => 0, biome = null, biomeAt = null, avoid = null, quality = 'medium', wind = null, foliage = 1 } = {}) {
+export function makeCover({ size = 220, center = [0, 0], groundAt = () => 0, biome = null, biomeAt = null, avoid = null, quality = 'medium', wind = null, foliage = 1, flowers = 1, seedHeads = 1 } = {}) {
   const site = siteFromGround({ size, center, groundAt, biome, biomeAt, avoid, res: quality === 'low' ? 1.5 : 1, grassOf });
-  if (!site.ids.some(b => grassOf(b).density > 0.01)) { site.dispose(); return { mesh: null, count: 0, update() {}, dispose() {} }; }
-  const cover = createGroundCover({ quality, foliage, wind, rows: site.rows, site, name: 'ground cover' });
+  if (!site.ids.some(b => grassOf(b).density > 0.01)) { site.dispose(); return { mesh: null, count: 0, update() {}, dispose() {}, clear() {} }; }
+  // flowers / seedHeads (2026-12-17, Crownmarch: "the flower ground cover is noisy" from a strategy camera): the share of
+  // each biome's wildflowers / pale seed heads (seed grass, cotton grass) kept (0..1); the other grasses close the gap
+  const keep = k => (k.startsWith('flower_') ? flowers : k === 'grass_seed' || k === 'cotton_grass' ? seedHeads : 1);
+  const rows = flowers === 1 && seedHeads === 1 ? site.rows : site.rows.map(r => ({ ...r, mix: Object.fromEntries(Object.entries(r.mix).map(([k, w]) => [k, w * keep(k)])) }));
+  const cover = createGroundCover({ quality, foliage, wind, rows, site, name: 'ground cover' });
   GC_GROUND.value.set(1, coverTiers(quality, foliage)[0].radius);
-  return { mesh: cover.group, count: cover.stats.slots, cover, update(c, camera = null, player = null) { cover.update(c, camera, player); }, dispose() { cover.dispose(); GC_GROUND.value.x = 0; } };
+  const tM = site.uniforms.tGcM.value, G = site.uniforms.uGcGrid.value;
+  return {
+    mesh: cover.group, count: cover.stats.slots, cover, update(c, camera = null, player = null) { cover.update(c, camera, player); }, dispose() { cover.dispose(); GC_GROUND.value.x = 0; },
+    /** Nothing grows in this rectangle any more (a road or a building laid down after the cover was made). */
+    clear(x0, z0, x1, z1) {
+      const d = tM.image.data, dim = G.w, i0 = Math.max(0, Math.floor((x0 - G.x) / G.z)), i1 = Math.min(dim - 1, Math.ceil((x1 - G.x) / G.z)), j0 = Math.max(0, Math.floor((z0 - G.y) / G.z)), j1 = Math.min(dim - 1, Math.ceil((z1 - G.y) / G.z));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) d[(j * dim + i) * 4] = 0;
+      tM.needsUpdate = true;
+    },
+  };
 }
 const DRY_TIP = new THREE.Color('#d8c27c'), DRY_ROOT = new THREE.Color('#9a8448'), SNOW_TIP = new THREE.Color('#e9eff7'), SNOW_ROOT = new THREE.Color('#aab6c4');
 /**

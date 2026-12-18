@@ -75,6 +75,84 @@ kbd { font: 700 12px/1 'Alegreya Sans', sans-serif; padding: 3px 6px; border-rad
 .cm-cross::before, .cm-cross::after { content: ''; position: absolute; background: #fff6dc; box-shadow: 0 0 2px rgba(0, 0, 0, .9); }
 .cm-cross::before { left: 13px; top: 0; width: 2px; height: 28px; }
 .cm-cross::after { top: 13px; left: 0; height: 2px; width: 28px; }
+
+/* R2: the empire's numbers along the top (a tap opens the town panel) */
+.cm-res { position: absolute; top: calc(10px + var(--st)); left: calc(68px + var(--sl)); right: calc(22px + var(--sr) + clamp(132px, 24vmin, 230px));
+  display: grid; grid-template-columns: repeat(6, minmax(0, max-content)); gap: 6px; justify-content: start; padding: 6px 8px; margin: 0;
+  background: var(--cm-panel); border: 1px solid var(--cm-line); border-radius: var(--cm-radius); color: var(--cm-ink); font: inherit; cursor: pointer; text-align: left; min-height: 48px; box-sizing: border-box; }
+.cm-res:hover { border-color: #8a6a44; }
+.cm-res:focus-visible, .cm-res.pad-focus { outline: 3px solid var(--uk-focus); outline-offset: 2px; }
+.cm-r { display: flex; flex-direction: column; padding: 0 8px; border-left: 1px solid rgba(241, 230, 207, .14); min-width: 0; }
+.cm-r:first-child { border-left: 0; }
+.cm-r i { font: 700 12px/1.1 'Alegreya Sans', sans-serif; font-style: normal; letter-spacing: .06em; text-transform: uppercase; color: var(--cm-dim); }
+.cm-r b { font: 800 17px/1.2 'Alegreya Sans', sans-serif; color: #fff4dc; white-space: nowrap; }
+.cm-r[data-r=gold] b { color: #f3cf6e; }
+.cm-good { color: var(--cm-good) !important; } .cm-bad { color: #ff9a86 !important; }
+
+/* the command card: what is chosen and what it can do */
+.cm-card { background: var(--cm-panel); border: 1px solid var(--cm-line); border-radius: var(--cm-radius); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px;
+  min-height: 44px; width: min(620px, 100%); box-sizing: border-box; box-shadow: 0 4px 16px rgba(0, 0, 0, .35); }
+.cm-card-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.cm-card-head b { font: 700 19px/1.15 'Cinzel', Georgia, serif; color: var(--cm-gold); }
+.cm-card-state, .cm-card-cost { color: var(--cm-ink); font-weight: 700; font-size: 15px; }
+.cm-card-line { margin: 0; font-size: 15px; color: var(--cm-ink); }
+.cm-card-line.cm-dim { color: var(--cm-dim); margin: 0; }
+.cm-card-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cm-card-life { display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--cm-dim); }
+.cm-card-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.cm-act { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 8px 12px; font-size: 15px; }
+.cm-act > span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+.cm-act small { font-weight: 500; font-size: 12px; color: #e8dcc0; margin-top: 2px; }
+.cm-btn[aria-disabled=true] { opacity: .55; cursor: default; filter: saturate(.6); }
+.cm-bar { height: 8px; border-radius: 8px; background: #241c15; border: 1px solid #4a3a2a; overflow: hidden; }
+.cm-bar i { display: block; height: 100%; background: linear-gradient(90deg, #c9a24a, #f0cf72); }
+.cm-bar-life i { background: linear-gradient(90deg, #6aa858, #9ad47e); }
+.cm-bar-people i { background: linear-gradient(90deg, #5d8fc4, #93c4ef); }
+
+/* the build menu: a picture of every building, its price, why it is locked */
+.cm-bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.cm-bcard { appearance: none; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 8px 10px; border-radius: 12px; border: 1px solid var(--cm-line);
+  background: linear-gradient(#33291f, #251e17); color: var(--cm-ink); font: inherit; cursor: pointer; text-align: center; min-height: 44px; }
+.cm-bcard:hover, .cm-bcard.pad-focus, .cm-bcard:focus-visible { border-color: var(--cm-gold); outline: none; box-shadow: 0 0 0 2px rgba(229, 181, 83, .35); }
+.cm-bcard img { width: 112px; height: 112px; object-fit: contain; flex: none; border-radius: 10px; background: radial-gradient(circle at 50% 60%, #4a5a3a, #2a3122); }
+.cm-bname { font: 700 16px/1.15 'Cinzel', Georgia, serif; color: var(--cm-gold); }
+.cm-bcost { font-weight: 700; font-size: 14px; }
+.cm-bwhat { font-size: 13px; color: var(--cm-dim); line-height: 1.25; }
+.cm-bcard.cm-locked { opacity: .6; cursor: default; }
+.cm-bcard.cm-locked .cm-bwhat { color: #f0c48a; }
+
+/* the town panel */
+.cm-tp { display: flex; flex-direction: column; gap: 14px; }
+.cm-tp-sec, .cm-tp-age-card { background: rgba(0, 0, 0, .18); border: 1px solid rgba(122, 90, 53, .55); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.cm-tp h3 { margin: 0; font: 700 17px/1.2 'Cinzel', Georgia, serif; color: var(--cm-gold); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.cm-tp-stock { font: 700 15px/1.2 'Alegreya Sans', sans-serif; color: var(--cm-ink); }
+.cm-tp-agehead { display: flex; align-items: baseline; gap: 10px; }
+.cm-tp-agehead b { font: 700 22px/1.1 'Cinzel', Georgia, serif; color: #fff1cf; }
+.cm-tp-k, .cm-tp-n { color: var(--cm-dim); font-size: 14px; text-transform: uppercase; letter-spacing: .06em; }
+.cm-tp-n { margin-left: auto; }
+.cm-tp-age { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; }
+.cm-tp-age small { font-weight: 500; font-size: 13px; }
+.cm-tp-why { margin: 0; color: #ffb4a4; font-size: 15px; }
+.cm-tp-note { margin: 0; }
+.cm-tp-prog { display: flex; flex-direction: column; gap: 6px; } .cm-tp-prog i { display: block; height: 8px; border-radius: 8px; background: linear-gradient(90deg, #c9a24a, #f0cf72); }
+.cm-tp-big { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cm-tp-big > div { display: flex; flex-direction: column; align-items: center; background: rgba(0, 0, 0, .2); border-radius: 10px; padding: 6px; }
+.cm-tp-big b { font: 800 22px/1.1 'Alegreya Sans', sans-serif; color: #fff1cf; } .cm-tp-big span { color: var(--cm-dim); font-size: 13px; }
+.cm-tp-mood { display: flex; flex-direction: column; gap: 6px; }
+.cm-tp-moodbar { position: relative; height: 12px; border-radius: 8px; background: linear-gradient(90deg, #7a2e24 0 20%, #6a5a2a 20% 40%, #4a5a2e 40% 60%, #3a6a3a 60% 100%); border: 1px solid #4a3a2a; overflow: hidden; }
+.cm-tp-moodbar i { position: absolute; left: 0; top: 0; bottom: 0; background: rgba(255, 236, 180, .55); border-right: 3px solid #fff4d8; }
+.cm-tp-moodbar em { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(0, 0, 0, .35); }
+.cm-tp-moodtxt b { color: #fff1cf; } .cm-tp-moodtxt span { color: var(--cm-dim); font-size: 15px; }
+.cm-tp-line { margin: 0; font-size: 15px; }
+.cm-tp-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.cm-tp-lab { display: flex; flex-direction: column; min-width: 0; flex: 1 1 200px; } .cm-tp-lab small { color: var(--cm-dim); font-size: 13px; }
+.cm-step { display: flex; align-items: center; gap: 6px; flex: none; }
+.cm-step .cm-btn { width: 44px; min-height: 44px; padding: 0; font-size: 20px; }
+.cm-step output { min-width: 48px; text-align: center; font: 800 18px/1 'Alegreya Sans', sans-serif; color: #fff1cf; }
+.cm-tp-tick { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; color: var(--cm-dim); font-size: 14px; }
+.cm-tp-tick i { display: block; height: 6px; border-radius: 6px; background: linear-gradient(90deg, #8a6a34, #e5b553); }
+.cm-tp-tick b { color: var(--cm-ink); }
+
 [hidden] { display: none !important; }
 
 /* windows (UI Kit) */
@@ -92,7 +170,17 @@ kbd { font: 700 12px/1 'Alegreya Sans', sans-serif; padding: 3px 6px; border-rad
   .cm-tool { flex: 1 1 0; min-width: 0; padding: 8px 6px; }
   .cm-tool kbd { display: none; }
   .cm-sel { max-width: 100%; }
+  .cm-card { width: 100%; padding: 8px 10px; }
+  .cm-res { left: calc(64px + var(--sl)); right: calc(16px + var(--sr) + clamp(132px, 24vmin, 230px)); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 0; padding: 4px 2px; }
+  .cm-r { padding: 0 4px; } .cm-r:nth-child(4) { border-left: 0; }
+  .cm-r i { font-size: 12px; letter-spacing: .02em; }
+  .cm-r b { font-size: 14px; }
+  .cm-act { padding: 6px 10px; font-size: 14px; }
+  .cm-bgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cm-bcard img { width: 92px; height: 92px; }
 }
 
 /* toasts in play sit under the corner map, never over it (lessons rule 15) */
 body[data-mode="play"] .uk-toasts { top: calc(20px + var(--st) + clamp(132px, 24vmin, 230px)) !important; }
+/* a toast never shows over an open window (lessons rule 15): the game holds new ones until it closes */
+body:has(.uk-shade) .uk-toasts { visibility: hidden; }

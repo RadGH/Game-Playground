@@ -1,13 +1,18 @@
 # Crownmarch (working name)
 
-**Status:** R1 (2026-12-17) — ground, camera and orders: the title over the live March, the whole 1.6 km map blocked
-out from our kits, the strategy camera (touch, keys + mouse, controller), choosing units (tap, box, double tap) and
-sending them (flow-field pathing on the 4 m grid, formations, Crowd Kit), the corner map, the build grid, the sim in a
-worker. Not published (Crownmarch goes live after R3, the playable slice).
+**Status:** R2 (2026-12-17) — the empire core: the settlers' wagon and its unpacking, workers building on the 4 m grid with the
+reference's road rule (roads touch a road or a town hall; huts and foundations need a road beside them) and a ghost that
+shows the price and, when refused, the reason in words; roads, huts, farms, foundations (market, fire station, tavern,
+chapel), the woodcutter's lodge, the town hall (stone in the Stone Age), campfires (fire pits), barracks, walls dragged as
+lines, gates (open for your own, never shut on anyone, lockable), watch towers; staged construction; chopping and
+carrying; the 5 s economy and the 7.5 s houses (Hut → Small House → House by the Copper Age), comfort rings, house
+fires and fire crews; the town panel; ages 1–4; townsfolk on the roads. R1: the March, the strategy camera, orders,
+flow-field pathing, the sim in a worker. Not published (Crownmarch goes live after R3, the playable slice).
 **Play:** `http://localhost:8401/prototypes/crownmarch/` (dev; a phone on the LAN: `http://192.168.1.111:8401/prototypes/crownmarch/`).
-Tuning panel: the ` key, ☰ → Tuning, or `?tune`. Test armies: `?workers=150&soldiers=150`; straight into play: `?play=1`.
-**Next:** R2 — the empire core (wagon, workers build roads / huts / farms / walls / gates / towers on the grid with the
-road rule, the 5 s economy, houses that grow, ages 1–4).
+Tuning panel: the ` key, ☰ → Tuning, or `?tune`. Test armies: `?workers=150&soldiers=150`; straight into play: `?play=1`;
+a bot builds your town: `?bot=1` (`?bot=instant`: every site at once), the sim faster: `?speed=4`.
+**Next:** R3 — the first fights (barracks units for ages 1–6, towers shooting, lairs and creeps, the Regent's Strength, one
+hero, the first Black Keep and its waves; the owner plays the slice).
 **Parked:** a rivals mode, a hands-on hero mode, random maps until R11 — all in docs/PLAN.md.
 
 Crownmarch is a co-op strategy game for 1–8 people on one big map. Each player runs an **empire** (a town that grows
@@ -37,11 +42,37 @@ Kit, Icon Kit, UI Kit.
 | `js/client/world.js` | the March drawn: Biome Kit ground chunks, Water Kit water, Tree Kit forest, Biome Kit rocks / ruins / waystones, House Kit castle, bridges and market squares, the grid overlay |
 | `js/client/units.js` | the worker link, units drawn between sim steps with Fellhost's three army tiers, selection rings, order markers |
 | `js/client/camera.js`, `select.js`, `input.js`, `keys.js`, `minimap.js` | the strategy camera's maths, choosing on screen, every device's controls, the key table, the corner map |
-| `tests/*.test.mjs` | node: grid, pathing (walls + gates), camera, selection, the map's measures, 200-worker marches |
-| `tests/r1-shots.mjs`, `tests/walk.mjs` | the browser look (shots in `tests/shots/r1/`) and the strict screen walk |
-| `tools/march-preview.mjs`, `march-sim.mjs`, `frame-cost.mjs` | the map as a picture + its measures; the 200-worker march; the phone frame check |
+| `data/buildings.json`, `data/ages.json` | R2: everything an empire builds (price, life, armour, build time, footprint, age, needs, the road rule, upgrades, comfort, what it does; the seven house tiers with their House Kit looks) and the 20 ages (the reference's costs; what ages 1–4 open) |
+| `js/sim/empire.js` | R2: the empire's rules, pure — the 5 s economy tick in the reference's order (food made / eaten, starving, deserters, power, happiness, work split, gold, wood), the 7.5 s house tick (growth, tiers up and down), comfort, fires, ages |
+| `js/sim/town.js` | R2: building on the grid — footprints, every refusal in words, the road rule, wall lines, gates set into walls or across roads, the gate rule (never shut on anyone), upgrades; the page's mirror (`adopt`) |
+| `js/sim/works.js`, `path.js`, `bot.js` | R2: the empire inside the sim (the wagon and its unpacking, workers' errands — build, chop, carry —, sites and their stages, ticks, comfort, house fires and fire crews, gates opening for your own, ages, training, starving, deserters); a short A* for errands; an empire bot that plays a seat with the player's own commands |
+| `js/client/town-view.js` | R2: the towns drawn by the House Kit in 48 m chunks (staged construction, grid walls / gates / towers / roads, gate leaves that swing), house fires and smoke, comfort rings, the settlers' wagon and the two pulling it, trees that fall |
+| `js/client/build.js`, `town-panel.js`, `folk.js` | R2: the build menu's pictures and the placing ghost (price, reason, comfort reach, dragged lines); the town panel (rations, tax, work, ages, the next tick); townsfolk on the roads (Crowd Kit, drawn as Tabard people by the army tiers) |
+| `tests/*.test.mjs` | node: grid, pathing (walls + gates for each side), camera, selection, the map's measures, 200-worker marches; R2: the empire formulas (`empire`), building, roads, gates, fires, growth in the real sim (`town`), the empire bot (`bot`) |
+| `tests/r1-shots.mjs`, `tests/r2-shots.mjs`, `tests/walk.mjs` | the browser looks (shots in `tests/shots/r1/`, `r2/`; R2 played with the mouse, keys and taps) and the strict screen walk |
+| `tools/march-preview.mjs`, `march-sim.mjs`, `frame-cost.mjs`, `empire-bot.mjs`, `r2-probe.mjs` | the map as a picture + its measures; the 200-worker march; the phone frame check (`--town`: a grown town first); the 30-minute empire bot run; a quick look at a bot-built town |
 
 Round checklist: `D:\playground\agent\crownmarch-checklist.md` ("Rounds (RESUME HERE)").
+
+## R2 hand-back (2026-12-17)
+
+- **Play:** `http://localhost:8401/prototypes/crownmarch/` (dev; not published until R3). Phone on the LAN:
+  `http://192.168.1.111:8401/prototypes/crownmarch/`. Your wagon is chosen at the start: drive it to open ground, Unpack
+  (U), choose the workers, Build (B). Watch a bot build a town: `?play=1&bot=1&speed=4`.
+- **Checked:** the empire formulas against the reference's on fixed inputs (17 tests: food, eaten, happiness, work split,
+  gold, wood, the tick's order with starving and deserters, house growth, tiers, the house tick, comfort, fires, ages);
+  building in the real sim (10 tests: the wagon, the road rule and every refusal's words, staged construction and the crew
+  speed, chopping and carrying, the gate rule — opens for your own, never shuts on a soldier, locked shuts everyone out —,
+  Hut → Small House → House by the Copper Age, house fires and the fire crew, training); the empire bot (8 minutes in a
+  test, 30 minutes as a tool: no errors); House Kit grid pieces (6 tests); the browser walk-through on desktop + phone
+  with the mouse, keys and taps (`tests/r2-shots.mjs`); the phone frame with a grown town and 300 units; game-lint, game-reach.
+- **Not checked:** a real phone and a real controller; how the economy feels over an hour (the bot is not a person);
+  sound (none yet).
+- **Still broken / short:** see "R2 results" in the checklist (⚠️ lines).
+- **Guessed:** footprints in cells, the wall's 20 wood, the crew speed, a tree's wood, the chop rate and load, gates on
+  roads, comfort from any player's buildings, the house looks per tier, the wagon pulled by two settlers, townsfolk numbers
+  (one for every 20 people, at most 40; 20 on a phone) — all in PLAN "R2 — the empire core, as built" and `data/tuning.json`.
+- **Not yet played by a person.**
 
 ## R1 hand-back (2026-12-17)
 

@@ -19,11 +19,15 @@
 import { createFlows, UNREACHED } from './flow.js';
 import { KIND, BLOCK } from './grid.js';
 import { steerMoves, Obstacles } from '../../../../shared/crowd.js';
+import { createWorks, REBELS } from './works.js';
+export { REBELS } from './works.js';
 
 export const STEP = 0.05;
 /** Animation states (the same numbers as Fellhost's army renderer reads: idle walk run attack hit die shoot). */
 export const ACT = { idle: 0, walk: 1, run: 2, attack: 3, hit: 4, die: 5, shoot: 6 };
-export const SNAP = 6;
+/** Floats a unit in a snapshot: x, z, yaw, act, actT, moving, seat, flags (FLAG bits). */
+export const SNAP = 8;
+export const FLAG = { dead: 1, gone: 2, carry: 4, working: 8 };
 const THINK = 4;            // a unit re-picks its waypoint every 4th step (a quarter of the army each step)
 
 /** Walking speed share by ground kind (wading slows). */
@@ -77,7 +81,7 @@ export function formationSlots(grid, goalCell, n, facing, { spacing = 1.7, r = 0
   return slots;
 }
 
-export function createSim({ march, kinds, tuning = {}, seed = 1 }) {
+export function createSim({ march, kinds, tuning = {}, seed = 1, data = null, ages = null }) {
   const grid = march.grid;
   const flows = createFlows(grid);
   const T = tuning;
@@ -87,13 +91,18 @@ export function createSim({ march, kinds, tuning = {}, seed = 1 }) {
   let rs = (seed >>> 0) || 1;
   const rand = () => { rs = (rs + 0x6D2B79F5) >>> 0; let t = rs; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
-  function addSeat({ name = 'Player', livery = 'redmarch', team = '#c22c33' } = {}) { seats.push({ name, livery, team }); return seats.length - 1; }
+  function addSeat({ name = 'Player', livery = 'redmarch', team = '#c22c33', empire = false } = {}) {
+    seats.push({ name, livery, team });
+    const seat = seats.length - 1;
+    if (empire && works) works.addEmpire(seat);
+    return seat;
+  }
 
   function spawn(kind, x, z, seat = 0) {
     const K = kinds[kind]; if (!K) throw new Error('crownmarch sim: no unit kind ' + kind);
     let c = grid.cellAt(x, z);
     if (!grid.walkable(c)) { c = grid.nearestWalkable(c, 20); if (c < 0) return -1; [x, z] = grid.centre(c); }
-    const u = { id: nextId++, kind, seat, x, z, px: x, pz: z, vx: 0, vz: 0, r: tn('unitRadius', 0.42), mass: 1, yaw: rand() * Math.PI * 2, act: ACT.idle, actT: time - rand() * 3,
+    const u = { id: nextId++, kind, seat, x, z, px: x, pz: z, vx: 0, vz: 0, r: K.r || tn('unitRadius', 0.42), mass: K.r ? 3 : 1, yaw: rand() * Math.PI * 2, act: ACT.idle, actT: time - rand() * 3,
       look: Math.floor(rand() * 65536), state: 'idle', order: 0, slot: null, wp: null, facing: 0, best: Infinity, bestT: 0, detourT: 0, settled: false };
     units.push(u); byId.set(u.id, u);
     return u.id;
@@ -107,8 +116,11 @@ export function createSim({ march, kinds, tuning = {}, seed = 1 }) {
   function setAct(u, a) { if (u.act !== a) { u.act = a; u.actT = time; } }
 
   function order(ids, x, z) {
-    const list = ids.map(id => byId.get(id)).filter(Boolean);
+    const list = ids.map(id => byId.get(id)).filter(u => u && !u.dead);
     if (!list.length) return null;
+    // the wagon keeps out of the Black Keep's land and the trader towns (the reference's "not allowed there")
+    if (works && list.some(u => u.kind === 'wagon')) { const c0 = grid.cellAt(x, z); if (c0 >= 0 && works.town.forbid[c0]) { events.push({ t: 'cannot', x, z, ids, why: 'wagon' }); return null; } }
+    for (const u of list) { u.job = null; u.working = false; u.path = null; }
     let goal = grid.cellAt(x, z);
     if (!grid.walkable(goal)) goal = grid.nearestWalkable(goal, 40);
     if (goal < 0) { events.push({ t: 'cannot', x, z, ids }); return null; }
@@ -185,11 +197,19 @@ export function createSim({ march, kinds, tuning = {}, seed = 1 }) {
     o.regroups++;
   }
   function stop(ids) {
-    for (const id of ids) { const u = byId.get(id); if (!u) continue; u.state = 'idle'; u.slot = { x: u.x, z: u.z }; u.order = 0; u.wp = null; u.settled = true; }
+    for (const id of ids) { const u = byId.get(id); if (!u || u.dead) continue; u.state = 'idle'; u.slot = { x: u.x, z: u.z }; u.order = 0; u.wp = null; u.settled = true; u.job = null; u.working = false; u.path = null; }
+  }
+  /** One step of a unit on an errand toward (x, z): its pace on this ground (roads 1.5×, wading slower). */
+  function moveToward(u, x, z, dt) {
+    const c = grid.cellAt(u.x, u.z);
+    const pace = (PACE[c >= 0 ? grid.kind[c] : 0] ?? 1) * (u.speedMul || 1) * (kinds[u.kind].speed || 1) * (c >= 0 && grid.road?.[c] === 2 ? tn('roadSpeed', 1.5) : 1);
+    const dx = x - u.x, dz = z - u.z, L = Math.hypot(dx, dz) || 1;
+    const k = Math.min(tn('footSpeed', 3.33) * pace * dt, L) / L;
+    u.x += dx * k; u.z += dz * k;
   }
   function setCell(i, j, what) {
     const c = grid.idx(i, j); if (c < 0) return false;
-    if (what === 'gate') { grid.addGate(c, false); grid.setBlock(c, BLOCK.BUILD, false); }
+    if (what === 'gate') { grid.addGate(c, false, 0); grid.setBlock(c, BLOCK.BUILD, false); }      // a hand-worked gate (R1 tool): nobody's, opens only when told
     else if (what === 'wall') { grid.removeGate(c); grid.setBlock(c, BLOCK.BUILD, true); }
     else { grid.removeGate(c); grid.setBlock(c, BLOCK.BUILD, false); }
     events.push({ t: 'cell', c, block: grid.block[c], gate: grid.isGate(c) ? grid.gateOpen(c) : null });
@@ -206,7 +226,8 @@ export function createSim({ march, kinds, tuning = {}, seed = 1 }) {
   // out along it (a proper push) instead of jumping back to where it stood (which put it inside a neighbour)
   let walls = null, wallsVersion = -1;
   function wallObstacles() {
-    if (walls && wallsVersion === grid.version) return walls;
+    const ver = grid.version * 65536 + (grid.gateVersion || 0);
+    if (walls && wallsVersion === ver) return walls;
     const boxes = [], { nx, nz, cell, minX, minZ, block } = grid;
     for (let j = 0; j < nz; j++) {
       let i = 0;
@@ -217,10 +238,12 @@ export function createSim({ march, kinds, tuning = {}, seed = 1 }) {
         i = e + 1;
       }
     }
-    walls = new Obstacles(boxes, { cell: 4 }); wallsVersion = grid.version;
+    walls = new Obstacles(boxes, { cell: 4 }); wallsVersion = ver;
     return walls;
   }
   const blocked = (x, z) => grid.blockedAt(x, z, 0);
+  const live = [];
+  const errand = a => a.state === 'job' && !a.working;
   function step() {
     const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     const dt = STEP;
@@ -228,6 +251,8 @@ export function createSim({ march, kinds, tuning = {}, seed = 1 }) {
     for (const o of orders.values()) if (time >= o.nextRegroup) { o.nextRegroup = time + tn('regroupSecs', 2); regroup(o); }
     for (const u of units) {
       u.px = u.x; u.pz = u.z;
+      if (u.dead) continue;
+      if (u.state === 'job') { works.stepUnit(u, dt); continue; }
       if (u.state !== 'move') {
         // an arrived unit pushed well off its slot walks back
         if (u.slot && u.settled === false && (u.x - u.slot.x) ** 2 + (u.z - u.slot.z) ** 2 > ret * ret) { u.state = 'move'; u.returning = true; u.mass = 1; u.wp = null; u.bestT = time; u.best = Infinity; }
@@ -278,21 +303,25 @@ export function createSim({ march, kinds, tuning = {}, seed = 1 }) {
         } else u.wp = { x: s.x, z: s.z, direct: true };
       }
       const c = grid.cellAt(u.x, u.z);
-      const pace = (PACE[c >= 0 ? grid.kind[c] : 0] ?? 1) * (u.speedMul || 1);
+      const pace = (PACE[c >= 0 ? grid.kind[c] : 0] ?? 1) * (u.speedMul || 1) * (kinds[u.kind].speed || 1) * (c >= 0 && grid.road?.[c] === 2 ? tn('roadSpeed', 1.5) : 1);
       let sp = speedBase * pace;
       if (u.wp.direct) sp *= Math.min(1, 0.35 + d / 2.2);       // ease into the slot
       const wx = u.wp.x - u.x, wz = u.wp.z - u.z, wl = Math.hypot(wx, wz) || 1;
       const k = Math.min(sp * dt, wl) / wl;
       u.x += wx * k; u.z += wz * k;
     }
-    steerMoves(units, dt, { obstacles: wallObstacles(), blocked, iterations: 8, gap: 0.16 });
-    for (const u of units) {
+    live.length = 0; for (const u of units) if (!u.dead) live.push(u);
+    // units on an errand skip the sidestep (in a one-cell lane between buildings two side-stepping workers wedge each
+    // other against the walls); they are still pushed apart, never overlap
+    steerMoves(live, dt, { obstacles: wallObstacles(), blocked, iterations: 8, gap: 0.16, skip: errand });
+    for (const u of live) {
       const mx = u.x - u.px, mz = u.z - u.pz, v = Math.hypot(mx, mz) / dt;
       if (v > 0.25) { const want = Math.atan2(mx, -mz); u.yaw = turn(u.yaw, want, dt * 9); }
-      else if (u.state !== 'move' && u.slot) u.yaw = turn(u.yaw, u.facing, dt * 4);
-      setAct(u, v > 2.3 ? ACT.run : v > 0.3 ? ACT.walk : ACT.idle);
+      else if (u.state !== 'move' && u.state !== 'job' && u.slot) u.yaw = turn(u.yaw, u.facing, dt * 4);
+      setAct(u, u.working && v < 0.6 ? ACT.attack : v > 2.3 ? ACT.run : v > 0.3 ? ACT.walk : ACT.idle);
     }
     steps++; time = steps * STEP;
+    if (works) works.step(dt);
     const ms = (typeof performance !== 'undefined' ? performance.now() : 0) - t0;
     simMs = simMs * 0.95 + ms * 0.05;
   }
@@ -336,14 +365,21 @@ export function createSim({ march, kinds, tuning = {}, seed = 1 }) {
     if (!out || out.length < need) out = new Float32Array(need);
     for (let i = 0; i < n; i++) {
       const u = units[i], o = i * SNAP;
-      out[o] = u.x; out[o + 1] = u.z; out[o + 2] = u.yaw; out[o + 3] = u.act; out[o + 4] = u.actT; out[o + 5] = u.state === 'move' ? 1 : 0;
+      out[o] = u.x; out[o + 1] = u.z; out[o + 2] = u.yaw; out[o + 3] = u.act; out[o + 4] = u.actT; out[o + 5] = u.state === 'move' || (u.state === 'job' && !u.working) ? 1 : 0;
+      out[o + 6] = u.seat; out[o + 7] = (u.dead ? FLAG.dead : 0) | (u.gone ? FLAG.gone : 0) | (u.job?.load > 0 ? FLAG.carry : 0) | (u.working ? FLAG.working : 0);
     }
     return out;
   }
   const drain = () => events.splice(0);
 
+  // R2: the empires (only when the building data is given: R1's tests run the bare walking sim)
+  const works = data ? createWorks({
+    grid, M: march, units, events, rand, ACT, T, tn, byId,
+    time: () => time, spawn, spawnGroup, order, setAct, moveToward,
+  }, { data, ages }) : null;
+
   return {
-    grid, flows, units, seats, orders,
+    grid, flows, units, seats, orders, works, march, tuning: T,
     get time() { return time; }, get steps() { return steps; },
     addSeat, spawn, spawnGroup, order, stop, setCell, setGate, step, snapshot, drain,
     unit: id => byId.get(id),

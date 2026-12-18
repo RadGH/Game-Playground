@@ -15,6 +15,7 @@
 //   M.biomeAt(x, z)   the Biome Kit biome the ground is painted as
 import { createGrid, KIND, BLOCK } from './grid.js';
 import { makeRng, hash2, layered, noise2, clamp, smooth, lerp } from './noise.js';
+import { findPath } from './path.js';
 
 /**
  * The House Kit's pure castle describer and its data, loaded once (node reads the files; a page or worker fetches them).
@@ -473,7 +474,9 @@ export function buildMarch(spec, kits = KITS) {
   for (let c = 0; c < N; c++) {
     const [x, z] = grid.centre(c), k = kind[c];
     let id;
-    if (Math.hypot(x - K.at[0], z - K.at[1]) < K.gorge.outer + 30) id = 'gloom_hills';
+    // the crag's cliffs and the ridges are painted rock (R2: the Keep's cliff faces read plain as gloomy grass)
+    if (k === KIND.CLIFF || k === KIND.RIDGE) id = 'mountain_rock';
+    else if (Math.hypot(x - K.at[0], z - K.at[1]) < K.gorge.outer + 30) id = 'gloom_hills';
     else if (k === KIND.BURNT) id = 'ash_plain';
     else if (k === KIND.RIDGE || k === KIND.CLIFF) id = 'mountain_rock';
     else {
@@ -500,4 +503,52 @@ export function buildMarch(spec, kits = KITS) {
   };
 
   return { spec, nx, nz, cell, minX, minZ, size, grid, heights, heightAt, walkY, onBridge, water, trees, lairs, places, biomeAt, biome, kindAt: (x, z) => { const c = grid.cellAt(x, z); return c < 0 ? -1 : kind[c]; } };
+}
+
+/**
+ * The March's tracks (R2): they are roads like any other — the road rule counts them, people walk them 1.5× as fast, nothing is built on them; roadCells() lays them on the grid: each trader
+ * town's front to the Crossing, each bridge's north end to the Crossing, and the bridges' south ends to one another
+ * along the south bank. Each starts ON its town front / deck end and leaves along it (rule 24), then follows the walk
+ * grid (A*) and is pulled straight where a straight line stays on walkable ground. → [[[x, z]…]…]
+ */
+export function planTracks(M) {
+  if (M.tracks) return M.tracks;
+  const g = M.grid, cross = M.places.crossing.at, out = [];
+  M.tracks = out;
+  const route = (from, lead, to) => {
+    const a = g.nearestWalkable(g.cellAt(lead[0], lead[1]), 6), b = g.nearestWalkable(g.cellAt(to[0], to[1]), 6);
+    if (a < 0 || b < 0) return null;
+    const cells = findPath(g, a, [b], { maxNodes: 400000 });
+    if (!cells) return null;
+    const pts = [from, lead, ...cells.map(c => g.centre(c))];
+    // pull it straight: from each point, the farthest point a 3 m-wide track reaches in a straight line
+    const keep = [pts[0], pts[1]];
+    let k = 1;
+    while (k < pts.length - 1) {
+      let far = k + 1;
+      for (let q = k + 2; q < pts.length && q < k + 40; q++) if (g.sight(pts[k][0], pts[k][1], pts[q][0], pts[q][1], 1.6)) far = q;
+      keep.push(pts[far]); k = far;
+    }
+    return keep;
+  };
+  for (const t of M.places.towns) {
+    const ms = townMarketSpec(t), c = Math.cos(ms.yaw), s = Math.sin(ms.yaw), d = ms.size[1] / 2;
+    // the square's open front (local −z) and a step out from it
+    const front = [t.at[0] - s * d, t.at[1] - c * d], lead = [t.at[0] - s * (d + 6), t.at[1] - c * (d + 6)];
+    const r = route(front, lead, cross); if (r) out.push(r);
+  }
+  const bridges = [...M.places.bridges].sort((p, q) => p.at[0] - q.at[0]);
+  for (const b of bridges) { const [n] = b.ends, r = route(n, [n[0], n[1] - 6], cross); if (r) out.push(r); }
+  for (let k = 0; k < bridges.length - 1; k++) { const s0 = bridges[k].ends[1], s1 = bridges[k + 1].ends[1]; const r = route(s0, [s0[0], s0[1] + 6], [s1[0], s1[1] + 6]); if (r) { r.push(s1); out.push(r); } }
+  return out;
+}
+
+/** The cells a set of tracks covers (sampled every metre along each line): what the sim and the page mark as roads. */
+export function trackCells(M, tracks) {
+  const g = M.grid, out = new Set();
+  for (const t of tracks) for (let k = 0; k < t.length - 1; k++) {
+    const [a, b] = [t[k], t[k + 1]], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    for (let u = 0; u <= L; u += 1) { const c = g.cellAt(a[0] + (b[0] - a[0]) * u / L, a[1] + (b[1] - a[1]) * u / L); if (c >= 0 && !g.block[c]) out.add(c); }
+  }
+  return [...out];
 }

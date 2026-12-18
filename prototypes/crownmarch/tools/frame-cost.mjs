@@ -15,6 +15,8 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2), flag = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const BASE = flag('--base', 'http://localhost:8401'), N = +flag('--units', 300), CPU = +flag('--cpu', 4), SECS = +flag('--secs', 8);
 const Q = flag('--q', 'low'), W = +flag('--w', 390), H = +flag('--h', 844), LABEL = flag('--label', null);
+// R2: --town builds a grown town first (the empire bot, every site at once, the sim 8× fast), then the units march round it
+const TOWN = args.includes('--town'), ROUND = flag('--round', TOWN ? 'r2' : 'r1');
 
 const browser = await chromium.launch({ args: ['--enable-precise-memory-info', ...(args.includes('--vsync') ? [] : ['--disable-gpu-vsync', '--disable-frame-rate-limit'])] });   // without vsync: the real frame time, not the screen's 16.7 ms tick
 const out = { units: N, cpu: CPU, quality: Q, size: [W, H], views: {} };
@@ -25,14 +27,22 @@ try {
   page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error' && !/api\/(report|inbox)|Failed to load resource/.test(m.text())) errors.push(m.text()); });
   const half = Math.round(N / 2);
-  await page.goto(`${BASE}/prototypes/crownmarch/?q=${Q}&workers=${half}&soldiers=${N - half}&play=1`);
+  await page.goto(`${BASE}/prototypes/crownmarch/?q=${Q}&workers=${half}&soldiers=${N - half}&play=1${TOWN ? '&bot=instant&speed=8' : ''}`);
   await page.waitForFunction(() => window.gameEye?.state().mode === 'play' && window.gameEye.state().units > 0, null, { timeout: 300000 });
+  if (TOWN) {
+    // grown: every planned building up, houses grown into Houses (the Copper Age)
+    await page.waitForFunction(() => { const s = window.gameEye.state(); return s.buildings >= 90 && s.empire?.age >= 4 && s.empire.people >= 2000; }, null, { timeout: 400000, polling: 2000 });
+    await page.evaluate(() => window.crownmarch.units.worker.postMessage({ t: 'speed', speed: 1 }));
+    out.town = await page.evaluate(() => ({ buildings: window.gameEye.state().buildings, people: window.gameEye.state().empire.people, houses: window.gameEye.state().empire.houses, town: window.gameEye.stats().town, folk: window.gameEye.stats().folk }));
+    console.log('town', JSON.stringify(out.town));
+  }
   await page.waitForTimeout(3000);
   const cdp = await ctx.newCDPSession(page);
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
   // everyone marches: two groups crossing the Crossing's meadow back and forth, every 14 s
   await page.evaluate(() => {
-    const a = window.crownmarch, c = a.M.places.crossing.at, ids = a.units.list.filter(Boolean).map(u => u.id);
+    const a = window.crownmarch, ids = a.units.list.filter(u => u && !u.dead && !u.gone && (u.kind === 'worker' || u.kind === 'spearman')).map(u => u.id);
+    const hall = [...a.town.buildings.values()].find(b => b.kind === 'townhall' || b.kind === 'stonehall'), c = hall ? [hall.x, hall.z + 40] : a.M.places.crossing.at;
     const A = ids.filter((_, i) => i % 2), B = ids.filter((_, i) => !(i % 2));
     let flip = 0;
     const go = () => { flip ^= 1; a.units.order(A, c[0] + (flip ? -60 : 40), c[1] + (flip ? -50 : 30)); a.units.order(B, c[0] + (flip ? 50 : -50), c[1] + (flip ? 40 : -40)); };
@@ -60,5 +70,5 @@ try {
   out.memory = await page.evaluate(() => (performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null));
   out.errors = errors;
 } finally { await browser.close(); }
-if (LABEL) { mkdirSync(join(HERE, '../tests/shots/r1'), { recursive: true }); writeFileSync(join(HERE, `../tests/shots/r1/frame-${LABEL}.json`), JSON.stringify(out, null, 1)); }
+if (LABEL) { mkdirSync(join(HERE, `../tests/shots/${ROUND}`), { recursive: true }); writeFileSync(join(HERE, `../tests/shots/${ROUND}/frame-${LABEL}.json`), JSON.stringify(out, null, 1)); }
 console.log(JSON.stringify({ errors: out.errors, memoryMB: out.memory }));

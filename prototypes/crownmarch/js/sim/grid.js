@@ -24,9 +24,10 @@ export function createGrid({ nx, nz, cell = 4, minX, minZ, kind, block }) {
   kind = kind || new Uint8Array(N);
   block = block || new Uint8Array(N);
   const gates = new Map();          // cell → open?
+  const gatePass = new Uint8Array(N);  // 1 = a gate the players' side walks through (theirs, not locked): it opens for them
   const inv = 1 / cell;
   const g = {
-    nx, nz, cell, minX, minZ, N, kind, block, gates, version: 1,
+    nx, nz, cell, minX, minZ, N, kind, block, gates, gatePass, version: 1, gateVersion: 1,
     idx: (i, j) => (i < 0 || j < 0 || i >= nx || j >= nz ? -1 : j * nx + i),
     ij: c => [c % nx, (c - (c % nx)) / nx],
     cellAt(x, z) { const i = Math.floor((x - minX) * inv), j = Math.floor((z - minZ) * inv); return i < 0 || j < 0 || i >= nx || j >= nz ? -1 : j * nx + i; },
@@ -40,9 +41,21 @@ export function createGrid({ nx, nz, cell = 4, minX, minZ, kind, block }) {
       if ((was === 0) !== (block[c] === 0)) g.version++;
       return block[c] !== was;
     },
-    addGate(c, open = true) { if (c < 0) return; gates.set(c, !!open); g.setBlock(c, BLOCK.GATE, !open); },
-    setGate(c, open) { if (!gates.has(c)) return false; gates.set(c, !!open); return g.setBlock(c, BLOCK.GATE, !open); },
-    removeGate(c) { if (!gates.has(c)) return; gates.delete(c); g.setBlock(c, BLOCK.GATE, false); },
+    addGate(c, open = true, pass = 1) { if (c < 0) return; gates.set(c, !!open); gatePass[c] = pass; g.setBlock(c, BLOCK.GATE, !open); g.version++; },
+    /** Open / shut a gate. A players' gate moves only gateVersion: their fields already treat it as a way through. */
+    setGate(c, open) {
+      if (!gates.has(c)) return false;
+      gates.set(c, !!open);
+      const was = block[c];
+      block[c] = open ? was & ~BLOCK.GATE : was | BLOCK.GATE;
+      if (block[c] !== was) { if (gatePass[c]) g.gateVersion++; else g.version++; }      // a locked / hand gate matters to everyone
+      return block[c] !== was;
+    },
+    /** Lock (pass 0: shut to everyone, its own side too) or unlock (pass 1). */
+    setGatePass(c, pass) { if (!gates.has(c) || gatePass[c] === pass) return; gatePass[c] = pass; g.version++; },
+    removeGate(c) { if (!gates.has(c)) return; gates.delete(c); gatePass[c] = 0; g.setBlock(c, BLOCK.GATE, false); g.version++; },
+    /** May this side walk the cell? The players' side walks its own unlocked gates, shut or open (they open as it comes). */
+    passable: (c, side = 'players') => c >= 0 && (block[c] === 0 || (side === 'players' && block[c] === BLOCK.GATE && gatePass[c] === 1)),
     gateOpen: c => gates.get(c) === true,
     isGate: c => gates.has(c),
     blockedAt(x, z, r = 0) {

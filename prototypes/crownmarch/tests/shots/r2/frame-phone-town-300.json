@@ -1,0 +1,121 @@
+{
+ "units": 300,
+ "cpu": 4,
+ "quality": "low",
+ "size": [
+  390,
+  844
+ ],
+ "views": {
+  "zoomed-out": {
+   "dist": 140,
+   "cap": "none",
+   "frames": 616,
+   "median": 12.6,
+   "p90": 14.1,
+   "worst": 35.8,
+   "draws": 83,
+   "triangles": 571449,
+   "near": 0,
+   "mid": 1,
+   "far": 249,
+   "culled": 85,
+   "moving": 288
+  },
+  "zoomed-out-cap60": {
+   "dist": 140,
+   "cap": 60,
+   "frames": 588,
+   "median": 12.7,
+   "p90": 17.6,
+   "worst": 18.7,
+   "draws": 82,
+   "triangles": 576071,
+   "near": 0,
+   "mid": 5,
+   "far": 272,
+   "culled": 58,
+   "moving": 305
+  },
+  "play-distance": {
+   "dist": 70,
+   "cap": "none",
+   "frames": 629,
+   "median": 12.3,
+   "p90": 14.1,
+   "worst": 36.4,
+   "draws": 82,
+   "triangles": 595373,
+   "near": 1,
+   "mid": 40,
+   "far": 206,
+   "culled": 88,
+   "moving": 305
+  },
+  "play-distance-cap60": {
+   "dist": 70,
+   "cap": 60,
+   "frames": 580,
+   "median": 13.7,
+   "p90": 17.6,
+   "worst": 34,
+   "draws": 85,
+   "triangles": 602346,
+   "near": 1,
+   "mid": 46,
+   "far": 155,
+   "culled": 134,
+   "moving": 305
+  },
+  "zoomed-in": {
+   "dist": 30,
+   "cap": "none",
+   "frames": 589,
+   "median": 12.9,
+   "p90": 16.2,
+   "worst": 34.8,
+   "draws": 63,
+   "triangles": 658347,
+   "near": 0,
+   "mid": 124,
+   "far": 46,
+   "culled": 165,
+   "moving": 305
+  },
+  "zoomed-in-cap60": {
+   "dist": 30,
+   "cap": 60,
+   "frames": 505,
+   "median": 16.2,
+   "p90": 28,
+   "worst": 36.1,
+   "draws": 83,
+   "triangles": 650814,
+   "near": 1,
+   "mid": 103,
+   "far": 48,
+   "culled": 183,
+   "moving": 305
+  }
+ },
+ "town": {
+  "buildings": 119,
+  "people": 2284,
+  "houses": 31,
+  "town": {
+   "chunks": 11,
+   "rebuilds": 53,
+   "rebuildMs": 10.2,
+   "sites": 0,
+   "fires": 0,
+   "dirty": 0,
+   "falling": 2
+  },
+  "folk": {
+   "walking": 20,
+   "spots": 37
+  }
+ },
+ "memory": 313,
+ "errors": []
+}

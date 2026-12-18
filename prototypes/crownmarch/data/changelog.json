@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "id": "2026-12-17-found-your-town",
+      "date": "2026-12-17",
+      "title": "Found your town",
+      "items": [
+        "Drive your settlers' wagon to open ground and unpack it: five workers, five club men and five spear throwers step down.",
+        "Build on the 4 m grid: a town hall, roads from it, huts beside the roads, farms, a woodcutter's lodge, campfires, barracks, watch towers, and foundations that become a market, a fire station, a tavern or a chapel. The building shows where it would go with its price, and says in plain words when it cannot.",
+        "Drag a wall across the land and set a gate into it: the gate opens for your people as they come and shuts behind them, and it never shuts on anyone standing in it. Lock it to keep everyone out.",
+        "Huts fill with people by themselves and grow into Small Houses in the Hearth Age and Houses in the Copper Age. Campfires, markets, taverns and chapels make the houses round them grow faster: a ring shows how far each one reaches.",
+        "Every 5 seconds your farms feed your people, tax and trade bring in gold and work brings wood. Set rations, tax and who works in the town panel (tap the numbers along the top).",
+        "Workers chop trees, which fall, and carry the wood home. Houses can catch fire: a fire station sends a crew to put it out.",
+        "Your townsfolk walk the streets, and every one of your people has a coloured mark beneath them so they stand out on the grass."
+      ]
+    },
+    {
       "id": "2026-12-17-the-march",
       "date": "2026-12-17",
       "title": "The March opens",

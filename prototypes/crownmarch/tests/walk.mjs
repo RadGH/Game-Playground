@@ -30,6 +30,30 @@ export default {
         await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(400); } },
     { name: 'grid', open: async page => { await page.evaluate(() => { const a = window.crownmarch; a.cam.dist = 40; a.toggleGrid(true); }); await page.waitForTimeout(1500); }, live: true,
       input: ['KeyG', 'wait:400'], inputPhone: async page => { await page.locator('[data-tool=grid]').tap(); await page.waitForTimeout(400); } },
+    // R2: the empire's screens — the build menu, placing a building (the ghost's card), the town panel, a building's card
+    { name: 'build-menu', open: async page => {
+        await page.evaluate(async () => { const a = window.crownmarch; a.toggleGrid(false); await a.units.cmd(0, { t: 'unpack' }); });
+        await page.waitForFunction(() => window.crownmarch.units.list.some(u => u && u.kind === 'worker'), null, { timeout: 15000 });
+        await page.evaluate(() => { const a = window.crownmarch, w = a.units.list.filter(u => u && u.kind === 'worker'); a.select(new Set(w.map(u => u.id))); a.jumpTo(w[0].x, w[0].z); a.cam.dist = 60; a.buildMenu(); });
+        await page.waitForSelector('.cm-bgrid .cm-bcard img[src^="data:image"]', { timeout: 60000 }); },
+      area: '.uk-win', close: esc },
+    { name: 'placing', open: async page => { await esc(page); await page.evaluate(() => { const a = window.crownmarch; a.builder.start('townhall'); a.builder.tap(...a.screenCentre()); }); await page.waitForSelector('.cm-card [data-cmd=cancel]'); },
+      live: true, input: ['KeyW:700', 'wait:300'],
+      inputPhone: async page => { const b = page.viewportSize(); await page.touchscreen.tap(b.width * 0.3, b.height * 0.4); await page.waitForTimeout(400); },
+      close: async page => { await page.evaluate(() => window.crownmarch.builder.cancel()); } },
+    { name: 'building', open: async page => {
+        await page.evaluate(async () => {
+          const a = window.crownmarch, w = a.units.list.find(u => u && u.kind === 'worker'), g = a.M.grid, [wi, wj] = g.ij(g.cellAt(w.x, w.z));
+          const E = a.empire || { gold: 700, wood: 6000, age: 1 };
+          for (let r = 3; r < 40; r++) for (let k = 0; k < 16; k++) { const i = wi + Math.round(Math.cos(k / 8 * Math.PI) * r), j = wj + Math.round(Math.sin(k / 8 * Math.PI) * r); if (a.town.check(E, 0, 'townhall', i, j).ok) { await a.units.cmd(0, { t: 'build', kind: 'townhall', ci: i, cj: j, ids: [] }); return; } }
+        });
+        await page.waitForFunction(() => window.crownmarch.town.buildings.size > 0, null, { timeout: 10000 });
+        await page.evaluate(() => { const a = window.crownmarch, b = [...a.town.buildings.values()][0]; a.jumpTo(b.x, b.z); a.chooseBuilding(b); });
+        await page.waitForSelector('.cm-card [data-cmd=pulldown]'); },
+      live: true, input: ['KeyW:700', 'wait:300'], inputPhone: async page => { await page.locator('[data-tool=all]').tap(); await page.waitForTimeout(400); },
+      close: async page => { await page.evaluate(() => window.crownmarch.chooseBuilding(null)); } },
+    { name: 'town-panel', open: async page => { await page.evaluate(() => window.crownmarch.panel.open()); await page.waitForSelector('.cm-tp .cm-step'); },
+      input: ['click:[data-tp=rations][data-by="1"]', 'wait:600'], area: '.uk-win', close: esc },
     { name: 'play-menu', open: async page => { await page.locator('.cm-hud-menu').click(); await page.waitForSelector('.cm-menu-list'); }, close: esc },
   ],
 };

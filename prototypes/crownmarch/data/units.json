@@ -1,5 +1,9 @@
 {
-  "_doc": "Crownmarch R1 test units. Each row drives the sim (speed share of the foot pace in tuning.json, body radius) and the army renderer (look: a Tabard body, a faction armour set from the seat's livery, a held item; the same look is baked for Fellhost's near, mid and far tiers). R3 replaces these with the age table's real units.",
-  "worker":   { "name": "Worker",   "plural": "Workers",   "speed": 1, "look": { "body": "mixed", "set": "cloth", "weapon": "tool_axe" } },
-  "spearman": { "name": "Spearman", "plural": "Spearmen",  "speed": 1, "look": { "body": "mixed", "set": "leather", "weapon": "wpn_spear_ashleaf", "shield": true } }
+  "_doc": "Crownmarch units (R2). Each row drives the sim (speed = share of the foot pace in tuning.json, r = body radius when not the usual) and the army renderer (look: a Tabard body, a faction armour set from the seat's livery, a held item; the same look is baked for Fellhost's near, mid and far tiers). marker = the ground mark under it at a distance (worker: a ring, soldier: a disc). draw: 'wagon' = drawn by the town view, not the army. R3 replaces the soldiers with the age table's real units.",
+  "worker":   { "name": "Worker",        "plural": "Workers",        "speed": 1, "marker": "ring", "look": { "body": "mixed", "set": "cloth", "weapon": "tool_axe" } },
+  "clubman":  { "name": "Club Man",      "plural": "Club Men",       "speed": 1, "marker": "disc", "soldier": true, "look": { "body": "male", "set": "cloth", "weapon": "wpn_mace_studball", "shield": true } },
+  "thrower":  { "name": "Spear Thrower", "plural": "Spear Throwers", "speed": 1, "marker": "disc", "soldier": true, "look": { "body": "mixed", "set": "leather", "weapon": "wpn_spear_harpoon" } },
+  "folk":     { "name": "Townsperson",   "plural": "Townsfolk",      "speed": 0.625, "marker": "none", "look": { "body": "mixed", "set": "cloth", "weapon": "tool_basket" } },
+  "wagon":    { "name": "Settlers' Wagon", "plural": "Settlers' Wagons", "speed": 2.61, "r": 1.6, "marker": "disc", "draw": "wagon" },
+  "spearman": { "name": "Spearman",      "plural": "Spearmen",       "speed": 1, "marker": "disc", "soldier": true, "test": true, "look": { "body": "mixed", "set": "leather", "weapon": "wpn_spear_ashleaf", "shield": true } }
 }

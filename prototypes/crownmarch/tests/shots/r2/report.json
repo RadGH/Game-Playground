@@ -1,0 +1,229 @@
+{
+ "report": {
+  "desktop": {
+   "play": {
+    "state": {
+     "gold": 661,
+     "wood": 4615,
+     "food": 19975,
+     "rations": 6,
+     "tax": 1,
+     "happy": 534,
+     "mood": "Good",
+     "age": 1,
+     "split": {
+      "industry": 0,
+      "commerce": 0,
+      "science": 0,
+      "relax": 100
+     },
+     "people": 20,
+     "room": 20,
+     "living": 20,
+     "houses": 1,
+     "farms": 0,
+     "started": true,
+     "starving": false,
+     "ageUp": null,
+     "last": {
+      "made": 0,
+      "need": 7,
+      "gold": 5,
+      "wood": 10,
+      "happyDelta": 6,
+      "work": {
+       "industry": 0,
+       "commerce": 0,
+       "science": 0,
+       "relax": 20
+      }
+     },
+     "nextEcon": 125.10000000000001,
+     "nextHouse": 127.60000000000001,
+     "supply": 15,
+     "cap": 75,
+     "wagon": false,
+     "time": 121.7
+    },
+    "buildings": 19
+   },
+   "town": {
+    "state": {
+     "gold": 50283,
+     "wood": 51558,
+     "food": 138658,
+     "rations": 7,
+     "tax": 4,
+     "happy": 474,
+     "mood": "Content",
+     "age": 4,
+     "split": {
+      "industry": 5,
+      "commerce": 0,
+      "science": 0,
+      "relax": 95
+     },
+     "people": 2440,
+     "room": 2480,
+     "living": 2458,
+     "houses": 31,
+     "farms": 4,
+     "started": true,
+     "starving": false,
+     "ageUp": null,
+     "last": {
+      "made": 4000,
+      "need": 1195,
+      "gold": 12,
+      "wood": 34,
+      "happyDelta": -18,
+      "work": {
+       "industry": 122,
+       "commerce": 0,
+       "science": 0,
+       "relax": 2318
+      }
+     },
+     "nextEcon": 190.15,
+     "nextHouse": 187.65,
+     "supply": 22,
+     "cap": 75,
+     "wagon": false,
+     "time": 187.20000000000002
+    },
+    "buildings": 120,
+    "stats": {
+     "town": {
+      "chunks": 11,
+      "rebuilds": 51,
+      "rebuildMs": 9.7,
+      "sites": 0,
+      "fires": 0,
+      "dirty": 0,
+      "falling": 0
+     },
+     "folk": {
+      "walking": 40,
+      "spots": 37
+     },
+     "draws": 78,
+     "triangles": 1033845
+    }
+   },
+   "errors": []
+  },
+  "phone": {
+   "play": {
+    "state": {
+     "gold": 663,
+     "wood": 4645,
+     "food": 19981,
+     "rations": 6,
+     "tax": 1,
+     "happy": 534,
+     "mood": "Good",
+     "age": 1,
+     "split": {
+      "industry": 0,
+      "commerce": 0,
+      "science": 0,
+      "relax": 100
+     },
+     "people": 20,
+     "room": 20,
+     "living": 20,
+     "houses": 1,
+     "farms": 0,
+     "started": true,
+     "starving": false,
+     "ageUp": null,
+     "last": {
+      "made": 0,
+      "need": 7,
+      "gold": 5,
+      "wood": 10,
+      "happyDelta": 6,
+      "work": {
+       "industry": 0,
+       "commerce": 0,
+       "science": 0,
+       "relax": 20
+      }
+     },
+     "nextEcon": 120.10000000000001,
+     "nextHouse": 120.10000000000001,
+     "supply": 15,
+     "cap": 75,
+     "wagon": false,
+     "time": 117.2
+    },
+    "buildings": 16
+   },
+   "town": {
+    "state": {
+     "gold": 50283,
+     "wood": 51558,
+     "food": 138658,
+     "rations": 7,
+     "tax": 4,
+     "happy": 474,
+     "mood": "Content",
+     "age": 4,
+     "split": {
+      "industry": 5,
+      "commerce": 0,
+      "science": 0,
+      "relax": 95
+     },
+     "people": 2440,
+     "room": 2480,
+     "living": 2458,
+     "houses": 31,
+     "farms": 4,
+     "started": true,
+     "starving": false,
+     "ageUp": null,
+     "last": {
+      "made": 4000,
+      "need": 1195,
+      "gold": 12,
+      "wood": 34,
+      "happyDelta": -18,
+      "work": {
+       "industry": 122,
+       "commerce": 0,
+       "science": 0,
+       "relax": 2318
+      }
+     },
+     "nextEcon": 190.15,
+     "nextHouse": 187.65,
+     "supply": 22,
+     "cap": 75,
+     "wagon": false,
+     "time": 187.20000000000002
+    },
+    "buildings": 120,
+    "stats": {
+     "town": {
+      "chunks": 11,
+      "rebuilds": 51,
+      "rebuildMs": 10.4,
+      "sites": 0,
+      "fires": 0,
+      "dirty": 0,
+      "falling": 0
+     },
+     "folk": {
+      "walking": 20,
+      "spots": 37
+     },
+     "draws": 70,
+     "triangles": 501964
+    }
+   },
+   "errors": []
+  }
+ },
+ "fail": []
+}

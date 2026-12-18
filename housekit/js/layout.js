@@ -714,3 +714,46 @@ export function planFarm(field, { roads = [], skip = null, fence = 'wood', store
   return { fences, gate: { at: gate.at, facing: gateFacing }, track, store: st };
 }
 
+
+/**
+ * Roads laid cell by cell on a square grid (Crownmarch, 2026-12-17: "roads are drawn pieces on the grid"): every road
+ * cell paved its whole width, as few pieces as possible — each run of cells along x is one strip, the cells left over
+ * (a road going north–south) are strips along z — so no two pieces overlap (no flicker) and a turn or a crossing
+ * closes without a gap. A strip's top follows the ground along it and stands on the higher side across it (never
+ * buried on a slope), its kerb going down into the ground.
+ *   describeGridRoads({ cells: [[i, j]…], cell: 4, origin: [minX, minZ], surface: 'earth' | PAVING key | [look, tint], lift }, groundAt)
+ *   → parts (world frame) for kit.addParts / build({ grid: { roads } })
+ */
+export function describeGridRoads(spec = {}, groundAt = null) {
+  const g = groundAt || (() => 0), cell = spec.cell ?? 4, [ox, oz] = spec.origin ?? [0, 0], lift = spec.lift ?? 0.06;
+  const top = pavingOf(spec.surface || 'earth'), key = (i, j) => i + ',' + j;
+  const set = new Set((spec.cells || []).map(([i, j]) => key(i, j))), used = new Set(), parts = [];
+  const strip = (i0, j0, n, alongX) => {
+    // centre line from the first cell's outer edge to the last's; height = the highest ground across the strip
+    const L = n * cell, us = []; for (let u = 0; u <= L + 1e-6; u += cell / 2) us.push(u);
+    const at = (u, v) => (alongX ? [ox + i0 * cell + u, oz + (j0 + 0.5) * cell + v] : [ox + (i0 + 0.5) * cell + v, oz + j0 * cell + u]);
+    const half = cell / 2 - 0.05;
+    const yTop = us.map(u => Math.max(g(...at(u, -half)), g(...at(u, 0)), g(...at(u, half))) + lift);
+    const yLow = us.map(u => Math.min(g(...at(u, -half)), g(...at(u, 0)), g(...at(u, half))) - 0.35);
+    const a = at(0, 0), b = at(L, 0), dx = b[0] - a[0], dz = b[1] - a[1];
+    const prof = [...us.map((u, k) => [r3(u), r3(yTop[k])]), ...us.slice().reverse().map((u, k) => [r3(u), r3(yLow[us.length - 1 - k])])];
+    parts.push({ s: 'prism', m: 'fieldstone', t: '#a89880', top, pts: prof, h: r3(cell), p: [r3(a[0]), 0, r3(a[1])], r: [-Math.PI / 2, r3(Math.atan2(dx, dz) - Math.PI / 2), 0], tag: 'grid road' });
+  };
+  const cells = [...set].map(k => k.split(',').map(Number)).sort((p, q) => p[1] - q[1] || p[0] - q[0]);
+  // runs along x (two cells or more)
+  for (const [i, j] of cells) {
+    if (used.has(key(i, j)) || set.has(key(i - 1, j)) && !used.has(key(i - 1, j))) continue;
+    let n = 1; while (set.has(key(i + n, j))) n++;
+    if (n < 2) continue;
+    for (let k = 0; k < n; k++) used.add(key(i + k, j));
+    strip(i, j, n, true);
+  }
+  // what is left: runs along z
+  for (const [i, j] of [...cells].sort((p, q) => p[0] - q[0] || p[1] - q[1])) {
+    if (used.has(key(i, j))) continue;
+    let n = 1; while (set.has(key(i, j + n)) && !used.has(key(i, j + n))) n++;
+    for (let k = 0; k < n; k++) used.add(key(i, j + k));
+    strip(i, j, n, false);
+  }
+  return parts;
+}

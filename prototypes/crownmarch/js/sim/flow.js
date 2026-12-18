@@ -18,16 +18,19 @@ const RING = 64;      // bucket ring size: larger than the dearest single step (
 
 export function createFlows(grid, { max = 24 } = {}) {
   const { nx, nz, N, block } = grid;
+  const pass = grid.gatePass || new Uint8Array(N);
+  /** Blocked for this side? The players' side walks through its own unlocked gates (shut or open: they open as it comes). */
+  const shut = (q, side) => block[q] !== 0 && !(side === 'players' && block[q] === 8 && pass[q] === 1);
   const cache = new Map();      // key → field
   let stamp = 0;
   const buckets = Array.from({ length: RING }, () => []);
   const DI = [1, -1, 0, 0, 1, 1, -1, -1], DJ = [0, 0, 1, -1, 1, -1, 1, -1];
 
-  function build(goals) {
+  function build(goals, side) {
     const dist = new Uint32Array(N).fill(UNREACHED);
     for (const b of buckets) b.length = 0;
     let pending = 0;
-    for (const c of goals) if (c >= 0 && c < N && block[c] === 0 && dist[c] !== 0) { dist[c] = 0; buckets[0].push(c); pending++; }
+    for (const c of goals) if (c >= 0 && c < N && !shut(c, side) && dist[c] !== 0) { dist[c] = 0; buckets[0].push(c); pending++; }
     let d = 0;
     while (pending > 0) {
       const b = buckets[d % RING];
@@ -39,8 +42,8 @@ export function createFlows(grid, { max = 24 } = {}) {
           const ii = i + DI[k], jj = j + DJ[k];
           if (ii < 0 || jj < 0 || ii >= nx || jj >= nz) continue;
           const q = jj * nx + ii;
-          if (block[q]) continue;
-          if (k >= 4 && (block[j * nx + ii] || block[jj * nx + i])) continue;    // no cutting a blocked corner
+          if (shut(q, side)) continue;
+          if (k >= 4 && (shut(j * nx + ii, side) || shut(jj * nx + i, side))) continue;    // no cutting a blocked corner
           const nd = d + (k < 4 ? 10 : 14) * grid.cost(q) / 10;
           const ndi = Math.round(nd);
           if (ndi < dist[q]) { dist[q] = ndi; buckets[ndi % RING].push(q); pending++; }
@@ -52,20 +55,22 @@ export function createFlows(grid, { max = 24 } = {}) {
     return dist;
   }
 
+  /** Still good? A players' field only cares about walls and buildings; an enemy field also about gates shutting. */
+  const fresh = f => f.version === grid.version && (f.side === 'players' || f.gv === grid.gateVersion);
   const api = {
-    field(goals, key = null) {
-      const k = key ?? goals.join(',');
+    field(goals, key = null, side = 'players') {
+      const k = (key ?? goals.join(',')) + '|' + side;
       let f = cache.get(k);
-      if (f && f.version === grid.version) { f.used = ++stamp; return f; }
+      if (f && fresh(f)) { f.used = ++stamp; return f; }
       const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
-      const dist = build(goals);
-      f = { key: k, goals: [...goals], dist, version: grid.version, used: ++stamp, ms: (typeof performance !== 'undefined' ? performance.now() : 0) - t0 };
+      const dist = build(goals, side);
+      f = { key: k, base: key, side, goals: [...goals], dist, version: grid.version, gv: grid.gateVersion, used: ++stamp, ms: (typeof performance !== 'undefined' ? performance.now() : 0) - t0 };
       cache.set(k, f);
       if (cache.size > max) { let old = null; for (const v of cache.values()) if (!old || v.used < old.used) old = v; cache.delete(old.key); }
       return f;
     },
     /** A field made before the grid changed is rebuilt (same goals). */
-    fresh(f) { return f.version === grid.version ? f : api.field(f.goals, f.key); },
+    fresh(f) { return fresh(f) ? f : api.field(f.goals, f.base, f.side); },
     next(f, c) {
       if (c < 0 || f.dist[c] === 0 || f.dist[c] === UNREACHED) return -1;
       const i = c % nx, j = (c - i) / nx;
@@ -74,8 +79,8 @@ export function createFlows(grid, { max = 24 } = {}) {
         const ii = i + DI[k], jj = j + DJ[k];
         if (ii < 0 || jj < 0 || ii >= nx || jj >= nz) continue;
         const q = jj * nx + ii;
-        if (block[q]) continue;
-        if (k >= 4 && (block[j * nx + ii] || block[jj * nx + i])) continue;
+        if (shut(q, f.side)) continue;
+        if (k >= 4 && (shut(j * nx + ii, f.side) || shut(jj * nx + i, f.side))) continue;
         if (f.dist[q] < bd) { bd = f.dist[q]; best = q; }
       }
       return best;

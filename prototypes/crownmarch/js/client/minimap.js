@@ -64,9 +64,15 @@ export function createMinimap({ M, host, app }) {
     dot(...M.places.keep.at, 5, '#2b1d22', '#e0564a');
     for (const t of M.places.towns) dot(...t.at, 4, '#f3d98d', '#5a4320');
     for (const w of M.places.waystones) dot(...w.at, 3, '#8fe2e0', '#1f4d4c');
+    // buildings (yours warm, others' cool), roads a shade lighter
+    for (const b of app.town?.buildings.values() || []) {
+      const [a, c] = toMap(b.x, b.z), half = Math.max(1.2, b.w * 2 * s) * (b.kind === 'road' ? 0.8 : 1);
+      ctx.fillStyle = b.kind === 'road' ? 'rgba(226,206,160,0.9)' : b.seat === app.seat ? (b.site ? '#b8885a' : '#e2c28a') : '#9ab4d8';
+      ctx.fillRect(a - half, c - half, half * 2, half * 2);
+    }
     // units
     for (const r of app.units.list) {
-      if (!r) continue;
+      if (!r || r.dead || r.gone) continue;
       const sel = app.units.selected.has(r.id);
       const [a, b] = toMap(r.x, r.z);
       ctx.fillStyle = sel ? '#ffe27a' : r.seat === app.seat ? '#f0a548' : '#8fb4ff';

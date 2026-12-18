@@ -37,9 +37,10 @@ export function createInput({ el, app }) {
       app.select(applyPick(app.units.selected, ids, { add, toggle }));
       return;
     }
-    // empty ground: with units chosen a tap (touch / pad) orders them there; a mouse click clears the choice
+    // empty ground: with units chosen a tap (touch / pad) orders them there (a site: build it; a tree: chop it); a
+    // mouse click chooses the building there, or clears the choice
     if (app.units.selected.size && (app.device !== 'keys')) app.orderAt(x, y);
-    else if (!add && !toggle) app.select(new Set());
+    else if (!add && !toggle) { if (!app.chooseAt(x, y)) { app.select(new Set()); app.chooseBuilding(null); } }
   }
   function finishBox(add, toggle) {
     if (!box) return;
@@ -58,6 +59,13 @@ export function createInput({ el, app }) {
     ptrs.set(e.pointerId, { x, y, x0: x, y0: y, t0: performance.now(), button: e.button, type: e.pointerType, moved: 0 });
     setDevice(e.pointerType === 'touch' ? 'touch' : 'keys');
     clearTimeout(longTimer);
+    // placing a building: a mouse's left button (or one finger drawing a wall / road) belongs to the builder
+    const B = app.builder;
+    if (B?.active && ptrs.size === 1) {
+      if (e.pointerType === 'mouse' && e.button === 2) { B.cancel(); gesture = 'none'; return; }
+      if ((e.pointerType === 'mouse' && e.button === 0) || (e.pointerType !== 'mouse' && B.isLine())) { gesture = 'build'; B.down(x, y); return; }
+    }
+    if (ptrs.size === 2 && gesture === 'build') { gesture = null; }
     if (ptrs.size === 2) {
       const [a, b] = [...ptrs.values()];
       pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), ang: Math.atan2(b.y - a.y, b.x - a.x) };
@@ -72,8 +80,9 @@ export function createInput({ el, app }) {
   });
   el.addEventListener('pointermove', e => {
     const [x, y] = local(e);
-    if (e.pointerType === 'mouse') { mouse = [x, y]; setDevice('keys'); }
+    if (e.pointerType === 'mouse') { mouse = [x, y]; setDevice('keys'); if (!ptrs.size && app.builder?.active && app.mode === 'play' && !app.blocked()) app.builder.hover(x, y); }
     const p = ptrs.get(e.pointerId); if (!p) return;
+    if (gesture === 'build') { p.x = x; p.y = y; p.moved = Math.max(p.moved, Math.hypot(x - p.x0, y - p.y0)); app.builder.move(x, y); return; }
     const dx = x - p.x, dy = y - p.y; p.x = x; p.y = y; p.moved = Math.max(p.moved, Math.hypot(x - p.x0, y - p.y0));
     if (gesture === 'pinch' && ptrs.size >= 2) {
       const [a, b] = [...ptrs.values()];
@@ -104,6 +113,10 @@ export function createInput({ el, app }) {
     const [x, y] = local(e);
     if (gesture === 'pinch') { if (ptrs.size === 0) gesture = null; return; }
     const add = e.shiftKey, toggle = e.ctrlKey || e.metaKey;
+    if (gesture === 'build') { gesture = null; if (app.builder?.active) app.builder.up(x, y, { place: p.type === 'mouse', keep: add }); return; }
+    if (gesture === 'none') { gesture = null; return; }
+    // placing: a tap puts the ghost there (touch: Build confirms)
+    if (app.builder?.active && p.moved <= TAP_SLOP && p.type !== 'mouse') { gesture = null; app.builder.tap(x, y); return; }
     if (gesture === 'box') { finishBox(add, toggle); gesture = null; return; }
     if (gesture === 'pan' || gesture === 'turn') { gesture = null; return; }
     gesture = null;
@@ -133,9 +146,13 @@ export function createInput({ el, app }) {
     if (a === 'grid') app.toggleGrid();
     else if (a === 'stop') app.stopSelected();
     else if (a === 'centre') app.centreOnSelection();
-    else if (a === 'clear') app.select(new Set());
+    else if (a === 'clear') { if (app.builder?.active) app.builder.cancel(); else { app.select(new Set()); app.chooseBuilding(null); } }
     else if (a === 'all') app.selectAllOnScreen();
-    else if (a === 'menu') app.menu();
+    else if (a === 'menu') { if (app.builder?.active) app.builder.cancel(); else app.menu(); }
+    else if (a === 'build') app.command('menu-build');
+    else if (a === 'chop') app.command('chop');
+    else if (a === 'unpack') app.command('unpack');
+    else if (a === 'town') app.command('town');
     if (['panN', 'panS', 'panW', 'panE', 'turnL', 'turnR', 'zoomIn', 'zoomOut'].includes(a)) e.preventDefault();
   });
   addEventListener('keyup', e => { const a = app.keyAction(e.code); if (a) held.delete(a); });
@@ -161,14 +178,22 @@ export function createInput({ el, app }) {
       if (down(0) && padBoxFrom && performance.now() - padAHeldAt > 260) {
         const a = app.screenOf(padBoxFrom); if (a) { box = { x0: a[0], y0: a[1], x1: cx, y1: cy }; app.drawBox(box); }
       }
+      // placing: A places (a line: A starts it, A again ends it), B cancels
+      if (app.builder?.active) {
+        if (edge(0)) app.builder.padPress();
+        if (edge(1)) app.builder.cancel();
+        padPrev = pad.buttons.map(b => b.pressed);
+        return;
+      }
       if (rel(0)) {
         if (box && Math.hypot(box.x1 - box.x0, box.y1 - box.y0) > TAP_SLOP) finishBox(false, false);
         else { box = null; app.drawBox(null); tapAt(cx, cy, {}); }
         padBoxFrom = null;
       }
-      if (edge(1)) app.select(new Set());
+      if (edge(1)) { app.select(new Set()); app.chooseBuilding(null); }
       if (edge(2)) app.stopSelected();
-      if (edge(3)) app.toggleGrid();
+      if (edge(3)) app.command('menu-build');
+      if (edge(5)) app.command('town');
       if (edge(9)) app.menu();
     }
     padPrev = pad.buttons.map(b => b.pressed);

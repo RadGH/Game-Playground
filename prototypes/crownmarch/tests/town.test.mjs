@@ -57,7 +57,7 @@ test('the wagon unpacks into 5 workers, 5 club men and 5 spear throwers; it cann
   const r = W.command(seat, { t: 'unpack' });
   assert.ok(r.ok);
   const count = k => S.units.filter(u => u.kind === k && u.seat === seat && !u.dead).length;
-  assert.deepEqual([count('worker'), count('clubman'), count('thrower')], [5, 5, 5]);
+  assert.deepEqual([count('worker'), count('clubman2'), count('thrower')], [5, 5, 5]);
   assert.ok(wagon.gone);
   assert.equal(W.command(seat, { t: 'unpack' }).ok, false, 'only once');
 });
@@ -180,7 +180,7 @@ test('gate rules: it cannot close with anyone within 10 m (or an item within 20 
   S.step();
   assert.equal(gate.gate.open, false, 'shut with nobody near');
   // your soldiers walk through it: it opens as they come, they pass, it shuts behind them
-  const soldiers = S.units.filter(u => u.kind === 'clubman' && u.seat === seat).map(u => u.id);
+  const soldiers = S.units.filter(u => u.kind === 'clubman2' && u.seat === seat).map(u => u.id);
   const [gx, gz] = [gate.x, gate.z];
   S.order(soldiers, gx, gz + 30);
   let opened = false, inside = 0;
@@ -225,7 +225,7 @@ test('houses grow from Hut to Small House (Hearth Age) to House (Copper Age) in 
   watch(120);
   assert.equal(hut.house.tier, 2, 'a House');
   assert.deepEqual(tiers, [1, 2]);
-  assert.equal(W.command(seat, { t: 'age' }).ok, false, 'R2 stops at the Copper Age');
+  assert.equal(W.command(seat, { t: 'age' }).ok, true, 'R3 opens the Bronze Age');
 });
 
 test('a house fire: with a fire station a crew puts it out; without, a hut burns down (−10 happiness)', () => {
@@ -233,6 +233,8 @@ test('a house fire: with a fire station a crew puts it out; without, a hut burns
   const r0 = W.command(seat, { t: 'line', kind: 'road', cells: W.town.lineCells('road', [hall.i0 - 1, hall.j0 + 1], [hall.i0 - 1, hall.j0 + 12]), ids: [] });
   for (const id of r0.ids) W.completeSite(W.town.buildings.get(id));
   const h = W.command(seat, { t: 'build', kind: 'hut', ci: hall.i0 - 3, cj: hall.j0 + 2, ids: [] }); const hut = W.town.buildings.get(h.ids[0]); W.completeSite(hut);
+  // (R3: a Hut itself never burns — the reference's huts are invulnerable — so the house has grown into a Small House)
+  hut.house.tier = 1; hut.house.people = 40;
   // no fire station: 20 life at 1 a second
   const happy = E.happy;
   W.startFire(W.emp(seat));

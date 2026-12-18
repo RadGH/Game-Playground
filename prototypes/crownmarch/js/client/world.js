@@ -104,6 +104,13 @@ export async function buildWorld({ scene, M, quality = 'medium', progress = () =
   const hk = await createHouseKit({ quality: quality === 'high' ? 'medium' : 'low' });
   const keep = hk.castle(keepCastleSpec(M.spec), { groundAt: M.heightAt, chunk: 48, shadows });
   root.add(keep.group);
+  // R3: the Keep's curtain wall on the grid (js/sim/march.js keepCurtain: the same cells the sim blocks), in the castle's
+  // stone, its two gateways standing open
+  const cu = M.places.keep.curtain;
+  if (cu) {
+    const curtain = hk.build({ grid: { cell: M.cell, origin: [M.minX, M.minZ], style: 'castle', walls: cu.walls, gates: cu.gates.map(g => ({ i: g.i, j: g.j, axis: g.axis })), towers: cu.towers, roads: [], surface: 'earth', seed: 7, knobs: { tower: { roof: 0 } } } }, { groundAt: M.heightAt, chunk: 48, shadows });
+    curtain.group.name = "the Keep's curtain"; root.add(curtain.group);
+  }
   for (const b of M.places.bridges) {
     const br = hk.bridge({ a: [b.at[0], b.z0], b: [b.at[0], b.z1], ya: b.ya, yb: b.yb, kind: b.kind, width: b.width, base: b.level - 1 }, { groundAt: M.heightAt, shadows });
     root.add(br.group);

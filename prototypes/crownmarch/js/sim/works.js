@@ -38,7 +38,8 @@ export function fellTree(grid, M, trunkAt, felled, i) {
   }
 }
 
-export function createWorks(ctx, { data, ages }) {
+export function createWorks(ctx, { data, ages, unitRows = null }) {
+  const UR = unitRows || {};
   const { grid, M, units, events, rand, tn, ACT } = ctx;
   const town = createTown({ grid, M, data, ages });
   const K = data.kinds, TIERS = data.houses.tiers;
@@ -108,13 +109,19 @@ export function createWorks(ctx, { data, ages }) {
         return { ok: true };
       }
       case 'train': {
-        const b = town.buildings.get(m.id); if (!b || b.seat !== seat || b.site || !K[b.kind].trains) return { ok: false, reason: 'It cannot train anyone.' };
-        const U = data.units.worker;
-        if (E.gold < U.gold || E.wood < U.wood) return { ok: false, reason: `Needs ${fmt(U.gold)} gold and ${fmt(U.wood)} wood.` };
-        if (supply(seat) + queued(seat) >= (ctx.T.supplyCap ?? 75)) return { ok: false, reason: `Room for ${fmt(ctx.T.supplyCap ?? 75)} people at most.` };
+        const why = trainCheck(E, seat, m.id, m.what || 'worker'); if (why) return { ok: false, reason: why };
+        const b = town.buildings.get(m.id), U = unitRow(m.what || 'worker');
         E.gold -= U.gold; E.wood -= U.wood;
-        (b.train ||= []).push({ what: 'worker', need: U.build, progress: 0 });
+        (b.train ||= []).push({ what: m.what || 'worker', need: U.train ?? U.build ?? 10, progress: 0 });
         changed(b);
+        return { ok: true };
+      }
+      case 'untrain': {
+        // take the last one queued off (its price back, the reference's cancel)
+        const b = town.buildings.get(m.id); if (!b || b.seat !== seat || !b.train?.length) return { ok: false, reason: 'Nothing is being trained.' };
+        const k = m.index != null && m.index < b.train.length ? m.index : b.train.length - 1;
+        const q = b.train.splice(k, 1)[0], U = unitRow(q.what);
+        E.gold += U.gold; E.wood += U.wood; changed(b);
         return { ok: true };
       }
       case 'econ': {
@@ -148,6 +155,23 @@ export function createWorks(ctx, { data, ages }) {
     return { ok: false, reason: 'Unknown order.' };
   }
 
+  /** A unit's row: data/units.json (R3), else the R2 table. */
+  const unitRow = what => UR[what] || data.units[what] || {};
+  /** Why a building cannot train this unit now (null = it can). */
+  function trainCheck(E, seat, id, what) {
+    const b = town.buildings.get(id); if (!b || b.seat !== seat) return 'Not yours.';
+    const k = K[b.kind];
+    if (b.site) return 'Finish building it first.';
+    if (b.upgrading) return `It is becoming a ${K[b.upgrading.to].name}.`;
+    if (!k.trains?.includes(what)) return `A ${k.name} cannot train that.`;
+    const U = unitRow(what);
+    if ((U.age || 1) > E.age) return `Opens in the ${ages.ages[(U.age || 1) - 1].name}.`;
+    if ((b.train?.length || 0) >= 7) return 'Seven in the queue at most.';
+    if (E.gold < (U.gold || 0) || E.wood < (U.wood || 0)) return `Needs ${fmt(U.gold || 0)} gold and ${fmt(U.wood || 0)} wood (you have ${fmt(Math.floor(E.gold))} and ${fmt(Math.floor(E.wood))}).`;
+    if (supply(seat) + queued(seat) + (U.supply ?? 1) > (ctx.T.supplyCap ?? 75)) return `Room for ${fmt(ctx.T.supplyCap ?? 75)} people and soldiers at most: you have ${fmt(supply(seat) + queued(seat))}.`;
+    return null;
+  }
+
   // ---------------------------------------------------------------- the wagon
   function unpack(em) {
     const u = ctx.byId.get(em.wagon);
@@ -157,7 +181,8 @@ export function createWorks(ctx, { data, ages }) {
     u.gone = true; u.state = 'idle'; u.dead = true;
     const ids = [];
     // the reference: 5 workers, 5 club men, 5 spear throwers at the wagon
-    for (const [kind, n] of [['worker', 5], ['clubman', 5], ['thrower', 5]]) ids.push(...ctx.spawnGroup(kind, n, u.x + (kind === 'worker' ? 0 : kind === 'clubman' ? -6 : 6), u.z + (kind === 'worker' ? -4 : 4), em.seat));
+    // (R3: the reference's Improved Club Men and Spear Throwers, the age-2 and age-4 soldiers)
+    for (const [kind, n] of [['worker', 5], ['clubman2', 5], ['thrower', 5]]) if (UR[kind] || kind === 'worker') ids.push(...ctx.spawnGroup(UR[kind] ? kind : 'clubman', n, u.x + (kind === 'worker' ? 0 : kind === 'clubman2' ? -6 : 6), u.z + (kind === 'worker' ? -4 : 4), em.seat));
     events.push({ t: 'unpacked', seat: em.seat, ids, at: [u.x, u.z] });
     return { ok: true, ids };
   }
@@ -370,8 +395,10 @@ export function createWorks(ctx, { data, ages }) {
     events.push({ t: 'built', id: b.id, seat: b.seat, kind: b.kind, at: [b.x, b.z] });
   }
 
-  /** A building is lost: happiness −10 for a house, −5 for anything else (not for pulling one down). */
-  function destroy(b, { quiet = false, why = 'destroyed' } = {}) {
+  /** A building is lost: happiness −10 for a house, −5 for anything else (not for pulling one down). The last town hall
+   *  of a started empire lost = the empire has fallen: all its people die with it (the reference). */
+  function destroy(b, { quiet = false, why = 'destroyed', by = null } = {}) {
+    if (b.removed) return;
     const k = K[b.kind], em = emp(b.seat);
     if (em && !quiet) happyEvent(em.E, k.house ? 'houseLost' : 'lost');
     if (em && k.farm && !b.site) em.E.farms = Math.max(0, em.E.farms - 1);
@@ -380,6 +407,12 @@ export function createWorks(ctx, { data, ages }) {
     comfortDirty = true;
     events.push({ t: 'b-', id: b.id, seat: b.seat, kind: b.kind, why: quiet ? 'pulled' : why, at: [b.x, b.z] });
     if (!quiet && em) say(b.seat, `Your ${k.name} was ${why === 'fire' ? 'burnt down' : 'destroyed'}.`, 'bad', [b.x, b.z]);
+    if (em && k.hall && em.E.started && !em.E.fallen && !town.hasHall(b.seat)) {
+      em.E.fallen = true;
+      for (const u of units) if (u.seat === b.seat && !u.dead && !u.hd && u.kind !== 'wagon') kill(u, 'fallen');
+      events.push({ t: 'fallen', seat: b.seat });
+      say(b.seat, 'Your last town hall has fallen: your empire is no more.', 'bad', [b.x, b.z]);
+    }
   }
 
   // ---------------------------------------------------------------- fires (house fires after the grace period)
@@ -412,7 +445,7 @@ export function createWorks(ctx, { data, ages }) {
     for (const f of [...fires]) {
       if (ctx.time() >= f.until) { putOut(f, 'out'); continue; }
       for (const b of [...town.buildings.values()]) {
-        if (b.kind === 'road') continue;
+        if (b.kind === 'road' || (b.kind === 'hut' && b.house?.tier === 0 && !b.site)) continue;      // (the reference's Hut is invulnerable)
         const hx = Math.max(0, Math.abs(f.x - b.x) - b.w * grid.cell / 2), hz = Math.max(0, Math.abs(f.z - b.z) - b.d * grid.cell / 2);
         if (hx * hx + hz * hz > 100) continue;
         b.life -= tn('fireDamage', 1);
@@ -423,8 +456,8 @@ export function createWorks(ctx, { data, ages }) {
   }
 
   // ---------------------------------------------------------------- the step after the units moved
-  const supply = seat => units.reduce((n, u) => n + (u.seat === seat && !u.dead && u.kind !== 'wagon' && u.kind !== 'folk' ? 1 : 0), 0);
-  const queued = seat => [...town.buildings.values()].reduce((n, b) => n + (b.seat === seat && b.train ? b.train.length : 0), 0);
+  const supply = seat => units.reduce((n, u) => n + (u.seat === seat && !u.dead && u.kind !== 'wagon' && u.kind !== 'folk' && !u.hd ? (unitRow(u.kind).supply ?? 1) : 0), 0);
+  const queued = seat => [...town.buildings.values()].reduce((n, b) => n + (b.seat === seat && b.train ? b.train.reduce((a, q) => a + (unitRow(q.what).supply ?? 1), 0) : 0), 0);
   function rebuildComfort() {
     comfortSources = [];
     for (const b of town.buildings.values()) { const c = K[b.kind].comfort; if (c && !b.site && b.seat !== REBELS) comfortSources.push({ x: b.x, z: b.z, group: c.group, grow: c.grow, reach: c.reach, seat: b.seat }); }
@@ -455,8 +488,9 @@ export function createWorks(ctx, { data, ages }) {
           b.train.shift();
           const ring = ringCells(grid, b.i0, b.j0, b.w, b.d);
           const [x, z] = ring.length ? grid.centre(ring[Math.floor(rand() * ring.length)]) : [b.x, b.z + b.d * 2 + 2];
-          const id = ctx.spawn('worker', x, z, b.seat);
-          events.push({ t: 'trained', seat: b.seat, id, kind: 'worker', at: [x, z] });
+          const id = ctx.spawn(q.what || 'worker', x, z, b.seat);
+          const nu = ctx.byId.get(id); if (nu) { nu.home = [x, z]; nu.slot = { x, z }; }
+          events.push({ t: 'trained', seat: b.seat, id, kind: q.what || 'worker', at: [x, z] });
           changed(b);
         }
       }
@@ -482,7 +516,7 @@ export function createWorks(ctx, { data, ages }) {
 
   function econ(em) {
     const E = em.E, seat = em.seat;
-    const army = units.filter(u => u.seat === seat && !u.dead && !CIVIL.has(u.kind));
+    const army = units.filter(u => u.seat === seat && !u.dead && !CIVIL.has(u.kind) && !u.hd);
     const r = economyTick(E, { army: army.length });
     if (r.starve) {
       for (const u of army.slice(0, r.starve)) kill(u, 'starved');
@@ -509,17 +543,23 @@ export function createWorks(ctx, { data, ages }) {
     if (t >= tn('grace', 600) && list.length && fireRoll(rand, tn('fireOdds', 40))) startFire(em);
   }
   function kill(u, why) {
+    if (W.combat) { W.combat.die(u, null, why); return; }
     u.dead = true; u.state = 'dead'; u.job = null; u.working = false; ctx.setAct(u, ACT.die);
     const em = emp(u.seat); if (em) happyEvent(em.E, 'lost');
     events.push({ t: 'died', id: u.id, seat: u.seat, why });
   }
+  /** An empire's soldier, tower or worker killed an enemy: +5 happiness (the reference). */
+  function onKill(seat, victim) { const em = emp(seat); if (em) happyEvent(em.E, 'kill'); }
+  function onLost(u) { const em = emp(u.seat); if (em && u.kind !== 'folk') happyEvent(em.E, 'lost'); }
   function desert(u) {
     const from = u.seat;
-    u.seat = REBELS; u.job = null;
-    events.push({ t: 'deserted', id: u.id, from });
-    // they walk off toward the Rebels' land
+    u.seat = REBELS; u.job = null; u.target = null; u.resume = null;
+    events.push({ t: 'deserted', id: u.id, from, kind: u.kind });
+    // they walk off to the Rebels' land, the Burnt Fields (a plain move: they do not turn on anyone on the way), and stay
+    // there as Rebels
     const P = M.places.burnt.poly, cx = P.reduce((a, p) => a + p[0], 0) / P.length, cz = P.reduce((a, p) => a + p[1], 0) / P.length;
-    ctx.order([u.id], cx, cz);
+    ctx.order([u.id], cx, cz, { mode: 'move', side: 'foes' });
+    u.deserter = from;
   }
 
   function stepGates(t) {
@@ -530,7 +570,7 @@ export function createWorks(ctx, { data, ages }) {
       // friends coming: any players' unit (allies in co-op) on the move within reach
       let near = false;
       for (const u of units) {
-        if (u.dead || u.seat === REBELS) continue;
+        if (u.dead || u.seat < 0) continue;
         const d2 = (u.x - b.x) ** 2 + (u.z - b.z) ** 2;
         if (d2 < R2 && (u.state === 'move' || u.state === 'job')) { near = true; break; }
       }
@@ -561,8 +601,10 @@ export function createWorks(ctx, { data, ages }) {
     return { gold: Math.floor(E.gold), wood: Math.floor(E.wood), food: Math.floor(E.food), rations: E.rations, tax: E.tax, happy: E.happy, mood: happyBand(E.happy), age: E.age, split: { ...E.split },
       people: E.citizens, room: houses.reduce((a, b) => a + TIERS[b.house.tier].cap, 0), living: Math.floor(houses.reduce((a, b) => a + b.house.people, 0)), houses: houses.length, farms: E.farms, started: E.started, starving: E.starving,
       ageUp: E.ageUp ? { ...E.ageUp } : null, last: E.last ? { made: E.last.made, need: E.last.need, gold: E.last.gold, wood: E.last.wood, happyDelta: E.last.happyDelta, work: E.last.work } : null,
-      nextEcon: econAt, nextHouse: houseAt, supply: supply(seat), cap: ctx.T.supplyCap ?? 75, wagon: !(ctx.byId.get(em.wagon)?.gone), time: ctx.time() };
+      nextEcon: econAt, nextHouse: houseAt, supply: supply(seat), queued: queued(seat), cap: ctx.T.supplyCap ?? 75, wagon: !(ctx.byId.get(em.wagon)?.gone), time: ctx.time(), fallen: !!E.fallen,
+      foes: W.foes ? W.foes.record() : null, hero: W.heroes?.of(seat) ? W.heroes.record(W.heroes.of(seat)) : null };
   }
 
-  return { town, empires, fires, felled, treeWood, addEmpire, command, stepUnit, step, empire, record, emp, kill, destroy, startFire, completeSite, stepGates, chop, nearestTree };
+  const W = { town, empires, fires, felled, treeWood, addEmpire, command, stepUnit, step, empire, record, emp, kill, destroy, startFire, completeSite, stepGates, chop, nearestTree, onKill, onLost, trainCheck, unitRow, supply, queued, combat: null, heroes: null, foes: null };
+  return W;
 }

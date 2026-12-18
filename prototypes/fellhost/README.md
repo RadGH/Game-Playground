@@ -24,6 +24,15 @@ or across a 7–9 m band (far), so nothing pops. Livery colours ride on the cape
 charred soldiers are a per-copy number, and every shader is built before the battle shows (`shared/shader-warm.js`).
 The full write-up with measured numbers: [docs/ARMY-TECH.md](docs/ARMY-TECH.md).
 
+**Additions for Crownmarch (2026-12-17, all optional: Fellhost itself does not use them, its battles are unchanged).**
+R1: `createArmyRenderer({ groundAt, nearOnly, qualityOverride })`. R3: `army.ensure(kinds)` adds troop types while a
+battle runs (a soldier whose type is not ready is simply not drawn for that moment; types bake one at a time);
+`bakeStore` (`js/render/bake-store.js`: a bake — the vertex-animation textures, the simplified soldier, its atlas, the far
+cards and their mips — gzipped into IndexedDB under a key naming its look, faction, budget and card size; a second visit
+reads it back in ~0.06 s a type instead of baking 1–3 s); `lazyNear: true` (a type's near characters are built the first
+time one of its soldiers is wanted close up); `look.scale` on a Tabard troop (troop-look.js: set on the body, so the bake
+keeps it). Crownmarch's first-visit / second-visit load times are in its checklist ("R3 results").
+
 ## M1 — the playable slice (2026-12-05)
 
 **Plays like:** you name a captain, pick an Oathwild class (Stormcaller, Warrior, Mage, Ranger, Cleric, Shaman — names,

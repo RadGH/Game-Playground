@@ -184,3 +184,110 @@ kbd { font: 700 12px/1 'Alegreya Sans', sans-serif; padding: 3px 6px; border-rad
 body[data-mode="play"] .uk-toasts { top: calc(20px + var(--st) + clamp(132px, 24vmin, 230px)) !important; }
 /* a toast never shows over an open window (lessons rule 15): the game holds new ones until it closes */
 body:has(.uk-shade) .uk-toasts { visibility: hidden; }
+
+/* R3: the Regent's Strength and the raid clock (under the numbers strip), your Warrior's chip */
+.cm-threat { position: absolute; top: calc(64px + var(--st)); left: calc(68px + var(--sl)); display: flex; gap: 8px; flex-wrap: wrap; pointer-events: none !important; }
+.cm-threat > span { background: var(--cm-panel); border: 1px solid var(--cm-line); border-radius: 999px; padding: 4px 12px; font: 700 14px/1.3 'Alegreya Sans', sans-serif; color: var(--cm-ink); display: inline-flex; align-items: center; gap: 8px; }
+.cm-threat b { color: #ff9a86; font-size: 16px; }
+.cm-thr-bar { display: inline-block; width: 46px; height: 6px; border-radius: 6px; background: #241c15; border: 1px solid #4a3a2a; overflow: hidden; }
+.cm-thr-bar i { display: block; height: 100%; background: linear-gradient(90deg, #a83a6a, #ff5a7a); }
+.cm-thr-w.cm-hot { border-color: #b8342b; color: #ffd2c8; }
+.cm-hero-chip { position: absolute; top: calc(64px + var(--st)); left: calc(10px + var(--sl)); width: 52px; min-height: 52px; padding: 4px; box-sizing: border-box; display: flex; flex-direction: column; gap: 3px; align-items: stretch;
+  border-radius: 12px; border: 2px solid #c9a24a; background: linear-gradient(#4a3a1c, #2a2010); color: #fff1cf; font: inherit; cursor: pointer; }
+.cm-hero-chip b { font: 800 13px/1 'Alegreya Sans', sans-serif; text-align: center; }
+.cm-hero-chip > i { display: block; height: 5px; border-radius: 4px; background: #1a140e; overflow: hidden; }
+.cm-hero-chip > i i { display: block; height: 100%; }
+.cm-hc-life i { background: #8fd18a; } .cm-hc-xp i { background: #f0cf72; }
+.cm-hc-pts { position: absolute; top: -8px; right: -8px; min-width: 20px; height: 20px; border-radius: 10px; background: #e5b553; color: #20160a; font: 800 12px/20px 'Alegreya Sans', sans-serif; text-align: center; box-shadow: 0 1px 4px rgba(0, 0, 0, .6); }
+.cm-hc-down { font: 700 12px/1 'Alegreya Sans', sans-serif; color: #ff9a86; text-align: center; }
+.cm-hero-chip.cm-flash { animation: cm-flash 1.2s ease-out; }
+@keyframes cm-flash { 0% { box-shadow: 0 0 0 0 rgba(255, 213, 106, .95); } 100% { box-shadow: 0 0 0 18px rgba(255, 213, 106, 0); } }
+.cm-hero-chip:focus-visible, .cm-hero-chip.pad-focus { outline: 3px solid var(--uk-focus); outline-offset: 2px; }
+
+/* R3: a unit's numbers on its card */
+.cm-stats { display: flex; flex-direction: column; gap: 6px; }
+.cm-stat-life { display: flex; flex-direction: column; gap: 3px; font-size: 14px; color: var(--cm-dim); }
+.cm-stat-life b { color: #fff4dc; }
+.cm-stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 12px; margin: 0; }
+.cm-stat-grid > div { display: flex; flex-direction: column; min-width: 0; }
+.cm-stat-grid dt { font: 700 12px/1.2 'Alegreya Sans', sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--cm-dim); }
+.cm-stat-grid dd { margin: 0; font: 800 16px/1.2 'Alegreya Sans', sans-serif; color: #fff4dc; white-space: nowrap; }
+.cm-stat-grid dd small { font-weight: 500; font-size: 12px; color: var(--cm-dim); }
+.cm-counter { font-size: 14px !important; color: #e8dcc0 !important; }
+.cm-rank { color: #ffd56a !important; font-weight: 700; }
+.cm-foe { color: #ff9a86 !important; }
+.cm-mode { color: #ffc69a !important; font-weight: 700; }
+body[data-order=amove] #view, body[data-order=patrol] #view { cursor: crosshair; }
+.cm-bar-xp i { background: linear-gradient(90deg, #c9a24a, #ffe08a); }
+.cm-hero-bars { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center; font-size: 13px; color: var(--cm-dim); }
+
+/* R3: the hero's window */
+.cm-hero { display: flex; flex-direction: column; gap: 14px; }
+.cm-hero section { background: rgba(0, 0, 0, .18); border: 1px solid rgba(122, 90, 53, .55); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+.cm-hero h3 { margin: 0; font: 700 17px/1.2 'Cinzel', Georgia, serif; color: var(--cm-gold); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.cm-hero p { margin: 0; }
+.cm-hero-lvl { font: 700 24px/1.1 'Cinzel', Georgia, serif; color: #fff1cf; }
+.cm-hero-xp { display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.cm-points { font: 700 14px/1.2 'Alegreya Sans', sans-serif; color: var(--cm-dim); }
+.cm-points.cm-has { color: #20160a; background: #e5b553; border-radius: 999px; padding: 3px 10px; }
+.cm-skills { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.cm-skill { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; min-height: 64px; }
+.cm-skill b { font: 700 16px/1.1 'Cinzel', Georgia, serif; color: var(--cm-gold); }
+.cm-skill-v { font: 800 15px/1.1 'Alegreya Sans', sans-serif; color: #fff4dc; }
+.cm-skill small { font-weight: 500; font-size: 12px; color: var(--cm-dim); }
+.cm-hero-attr { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 6px 12px !important; }
+.cm-hero-attr > div { display: flex; flex-direction: column; }
+.cm-hero-attr dt { font: 700 12px/1.2 'Alegreya Sans', sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--cm-dim); }
+.cm-hero-attr dd { margin: 0; font: 800 17px/1.2 'Alegreya Sans', sans-serif; color: #fff4dc; }
+.cm-book { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+.cm-book li.cm-locked { color: var(--cm-dim); }
+.cm-book b { color: #fff1cf; }
+
+/* R3: the wave banner */
+.cm-banner { position: absolute; top: calc(108px + var(--st)); left: 50%; transform: translateX(-50%); max-width: min(560px, calc(100% - 24px)); box-sizing: border-box;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; justify-content: center; text-align: center;
+  padding: 10px 16px; border-radius: 14px; background: linear-gradient(#5a1a16, #3a100e); border: 2px solid #c8463a; color: #ffe8de; box-shadow: 0 6px 22px rgba(0, 0, 0, .55); animation: cm-banner .5s ease-out; }
+.cm-banner b { font: 700 18px/1.2 'Cinzel', Georgia, serif; flex: 1 1 100%; }
+.cm-banner span { font-size: 14px; color: #f3c9bd; }
+.cm-banner-bad { background: linear-gradient(#3a2a10, #24190a); border-color: #c9a24a; }
+@keyframes cm-banner { from { opacity: 0; transform: translate(-50%, -12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+
+/* R3: the end of the game */
+.cm-end { display: flex; align-items: center; justify-content: center; padding: calc(16px + var(--st)) calc(16px + var(--sr)) calc(16px + var(--sb)) calc(16px + var(--sl)); box-sizing: border-box; overflow-y: auto;
+  background: radial-gradient(circle at 50% 35%, rgba(20, 14, 8, .35), rgba(10, 7, 4, .88)); }
+.cm-end-lose { background: radial-gradient(circle at 50% 35%, rgba(30, 8, 6, .45), rgba(8, 4, 3, .92)); }
+.cm-end-card { width: min(640px, 100%); background: var(--cm-panel); border: 2px solid #c9a24a; border-radius: 18px; padding: 22px 20px; display: flex; flex-direction: column; gap: 14px; align-items: center; text-align: center; box-shadow: 0 12px 40px rgba(0, 0, 0, .6); }
+.cm-end-lose .cm-end-card { border-color: #9a3a30; }
+.cm-end-kicker { margin: 0; font: 700 14px/1.2 'Alegreya Sans', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--cm-dim); }
+.cm-end h1 { margin: 0; font: 700 clamp(40px, 11vw, 68px)/1 'Cinzel', Georgia, serif; color: var(--cm-gold); text-shadow: 0 3px 16px rgba(0, 0, 0, .7); }
+.cm-end-lose h1 { color: #ff8a76; }
+.cm-end-line { margin: 0; color: var(--cm-ink); max-width: 46ch; }
+.cm-end-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; width: 100%; margin: 0; }
+.cm-end-stats > div { background: rgba(0, 0, 0, .22); border: 1px solid rgba(122, 90, 53, .55); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.cm-end-stats dt { font: 700 12px/1.2 'Alegreya Sans', sans-serif; text-transform: uppercase; letter-spacing: .05em; color: var(--cm-dim); }
+.cm-end-stats dd { margin: 0; font: 800 18px/1.2 'Alegreya Sans', sans-serif; color: #fff4dc; }
+.cm-end-acts { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; width: 100%; }
+.cm-end-acts > .cm-btn, .cm-end-news > .cm-btn { flex: 1 1 160px; }
+.cm-end-news { display: contents; }
+
+@media (max-width: 700px) {
+  /* the numbers strip wraps to two rows on a phone: the threat chips go under it, beside the hero chip */
+  .cm-threat { top: calc(94px + var(--st)); left: calc(70px + var(--sl)); right: calc(20px + var(--sr) + clamp(132px, 24vmin, 230px)); }
+  .cm-threat > span { font-size: 12px; padding: 3px 8px; gap: 5px; }
+  .cm-threat b { font-size: 14px; }
+  .cm-thr-bar { width: 30px; }
+  .cm-stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 8px; }
+  .cm-stat-grid dd { font-size: 14px; }
+  .cm-counter { font-size: 13px !important; }
+  .cm-banner { top: auto; bottom: calc(46% + var(--sb)); }
+}
+
+/* R3: the hero is hit (lessons rule 104d): the screen's edge pulses red; an arrow on the edge points at a blow from off the screen */
+.cm-hurt { position: fixed; inset: 0; pointer-events: none !important; z-index: 6; box-shadow: inset 0 0 calc(60px * var(--hurt, 0)) calc(18px * var(--hurt, 0)) rgba(220, 30, 20, calc(.75 * var(--hurt, 0))); }
+.cm-edge-arrow { position: absolute; left: 0; top: 0; width: 36px; height: 36px; opacity: 0; transition: opacity .2s;
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath d='M34 18 L6 4 L12 18 L6 32 Z' fill='%23ff3b30' stroke='%23200' stroke-width='2'/%3E%3C/svg%3E");
+  filter: drop-shadow(0 0 4px rgba(0, 0, 0, .8)); }
+.cm-skill { position: relative; }
+.cm-skill.cm-just { border-color: #ffd56a; background: linear-gradient(#6b5426, #4a3a19); box-shadow: 0 0 0 3px rgba(255, 213, 106, .45), 0 0 18px rgba(255, 213, 106, .5); }
+.cm-skill-up { position: absolute; top: 6px; right: 10px; font: 800 18px/1 'Alegreya Sans', sans-serif; color: #ffe08a; text-shadow: 0 1px 3px rgba(0, 0, 0, .8); animation: cm-up 1.6s ease-out forwards; }
+@keyframes cm-up { from { transform: translateY(6px); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(-8px); opacity: 0; } }

@@ -1,0 +1,21 @@
+{
+ "report": {
+  "desktop": {
+   "hero": {
+    "level": 6,
+    "life": 190,
+    "dmg": 22
+   },
+   "errors": []
+  },
+  "phone": {
+   "hero": {
+    "level": 6,
+    "life": 190,
+    "dmg": 22
+   },
+   "errors": []
+  }
+ },
+ "fail": []
+}

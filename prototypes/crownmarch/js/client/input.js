@@ -28,6 +28,8 @@ export function createInput({ el, app }) {
 
   // ---------------------------------------------------------------- picking + ordering
   function tapAt(x, y, { add = false, toggle = false, order = false, double = false } = {}) {
+    // an attack-move or patrol waiting for its spot: this tap is it (any device)
+    if (app.orderMode && app.units.selected.size) { app.orderAt(x, y); return; }
     const pts = app.screenPoints();
     const hit = pickAt(pts, x, y, T.tapRadius);
     const mine = hit && hit.seat === app.seat ? hit : null;
@@ -146,9 +148,11 @@ export function createInput({ el, app }) {
     if (a === 'grid') app.toggleGrid();
     else if (a === 'stop') app.stopSelected();
     else if (a === 'centre') app.centreOnSelection();
-    else if (a === 'clear') { if (app.builder?.active) app.builder.cancel(); else { app.select(new Set()); app.chooseBuilding(null); } }
+    else if (a === 'clear') { if (app.orderMode) app.setOrderMode(null); else if (app.builder?.active) app.builder.cancel(); else { app.select(new Set()); app.chooseBuilding(null); } }
     else if (a === 'all') app.selectAllOnScreen();
-    else if (a === 'menu') { if (app.builder?.active) app.builder.cancel(); else app.menu(); }
+    else if (a === 'menu') { if (app.orderMode) app.setOrderMode(null); else if (app.builder?.active) app.builder.cancel(); else app.menu(); }
+    else if (a === 'amove' || a === 'patrol' || a === 'hold' || a === 'hero' || a === 'taunt' || a === 'camp') app.command(a);
+    else if (a === 'skills') app.command('heroskills');
     else if (a === 'build') app.command('menu-build');
     else if (a === 'chop') app.command('chop');
     else if (a === 'unpack') app.command('unpack');
@@ -190,7 +194,9 @@ export function createInput({ el, app }) {
         else { box = null; app.drawBox(null); tapAt(cx, cy, {}); }
         padBoxFrom = null;
       }
-      if (edge(1)) { app.select(new Set()); app.chooseBuilding(null); }
+      if (edge(1)) { if (app.orderMode) app.setOrderMode(null); else { app.select(new Set()); app.chooseBuilding(null); } }
+      if (edge(8)) app.command('amove');
+      if (edge(4)) app.command('hero');
       if (edge(2)) app.stopSelected();
       if (edge(3)) app.command('menu-build');
       if (edge(5)) app.command('town');

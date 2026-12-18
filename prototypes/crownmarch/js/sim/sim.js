@@ -20,14 +20,19 @@ import { createFlows, UNREACHED } from './flow.js';
 import { KIND, BLOCK } from './grid.js';
 import { steerMoves, Obstacles } from '../../../../shared/crowd.js';
 import { createWorks, REBELS } from './works.js';
+import { createCombat, SIDE } from './combat.js';
+import { createHeroes } from './hero.js';
+import { createFoes } from './foes.js';
 export { REBELS } from './works.js';
+export { SIDE } from './combat.js';
 
 export const STEP = 0.05;
 /** Animation states (the same numbers as Fellhost's army renderer reads: idle walk run attack hit die shoot). */
 export const ACT = { idle: 0, walk: 1, run: 2, attack: 3, hit: 4, die: 5, shoot: 6 };
-/** Floats a unit in a snapshot: x, z, yaw, act, actT, moving, seat, flags (FLAG bits). */
-export const SNAP = 8;
-export const FLAG = { dead: 1, gone: 2, carry: 4, working: 8 };
+/** Floats a unit in a snapshot: x, z, yaw, act, actT, moving, seat, flags (FLAG bits), life share (0–1), badge (R3: a
+ *  soldier's rank + 1, a hero's level). */
+export const SNAP = 10;
+export const FLAG = { dead: 1, gone: 2, carry: 4, working: 8, down: 16, camp: 32, fight: 64 };
 const THINK = 4;            // a unit re-picks its waypoint every 4th step (a quarter of the army each step)
 
 /** Walking speed share by ground kind (wading slows). */
@@ -81,8 +86,11 @@ export function formationSlots(grid, goalCell, n, facing, { spacing = 1.7, r = 0
   return slots;
 }
 
-export function createSim({ march, kinds, tuning = {}, seed = 1, data = null, ages = null }) {
+export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data = null, ages = null, foes = null, rules = null }) {
   const grid = march.grid;
+  // every kind the sim may spawn: the players' units, the foes (R3), the wave captains
+  const kinds = { ...(foes || {}), ...(rules ? Object.fromEntries(Object.entries(rules.captains.rows).map(([k, v]) => [k, { ...v, speed: rules.captains.speed, marker: 'disc' }])) : {}), ...unitKinds };
+  delete kinds._doc;
   const flows = createFlows(grid);
   const T = tuning;
   const tn = (k, d) => (typeof T[k] === 'number' ? T[k] : d);
@@ -98,13 +106,14 @@ export function createSim({ march, kinds, tuning = {}, seed = 1, data = null, ag
     return seat;
   }
 
-  function spawn(kind, x, z, seat = 0) {
+  function spawn(kind, x, z, seat = 0, opts = {}) {
     const K = kinds[kind]; if (!K) throw new Error('crownmarch sim: no unit kind ' + kind);
     let c = grid.cellAt(x, z);
     if (!grid.walkable(c)) { c = grid.nearestWalkable(c, 20); if (c < 0) return -1; [x, z] = grid.centre(c); }
     const u = { id: nextId++, kind, seat, x, z, px: x, pz: z, vx: 0, vz: 0, r: K.r || tn('unitRadius', 0.42), mass: K.r ? 3 : 1, yaw: rand() * Math.PI * 2, act: ACT.idle, actT: time - rand() * 3,
       look: Math.floor(rand() * 65536), state: 'idle', order: 0, slot: null, wp: null, facing: 0, best: Infinity, bestT: 0, detourT: 0, settled: false };
     units.push(u); byId.set(u.id, u);
+    if (combat) combat.arm(u, opts);
     return u.id;
   }
   function spawnGroup(kind, n, x, z, seat = 0) {
@@ -115,8 +124,10 @@ export function createSim({ march, kinds, tuning = {}, seed = 1, data = null, ag
 
   function setAct(u, a) { if (u.act !== a) { u.act = a; u.actT = time; } }
 
-  function order(ids, x, z) {
-    const list = ids.map(id => byId.get(id)).filter(u => u && !u.dead);
+  /** A move order. opts.mode: 'move' (walk, ignore enemies), 'amove' (fight what comes on the way), 'patrol' (attack-move
+   *  back and forth); opts.side: 'raiders' (the foes' way: through players' walls, breaking them, when there is no other). */
+  function order(ids, x, z, { mode = 'move', side = null, loose = false } = {}) {
+    const list = ids.map(id => byId.get(id)).filter(u => u && !u.dead && !u.hd?.reviving && !u.hd?.camp);
     if (!list.length) return null;
     // the wagon keeps out of the Black Keep's land and the trader towns (the reference's "not allowed there")
     if (works && list.some(u => u.kind === 'wagon')) { const c0 = grid.cellAt(x, z); if (c0 >= 0 && works.town.forbid[c0]) { events.push({ t: 'cannot', x, z, ids, why: 'wagon' }); return null; } }
@@ -131,9 +142,17 @@ export function createSim({ march, kinds, tuning = {}, seed = 1, data = null, ag
     const slots = formationSlots(grid, goal, list.length, facing, { spacing: tn('formationSpacing', 1.7), r: tn('unitRadius', 0.42) });
     const id = nextOrder++;
     const cells = [...new Set(slots.map(s => grid.cellAt(s.x, s.z)))];
-    const field = flows.field(cells, 'order' + id);
+    const fside = side || (list[0].seat < 0 ? 'raiders' : 'players');
+    // loose (an army sent at a place: the foes' waves, a bot's army): one field to the goal cell, kept and shared by every
+    // order to that cell (a field for the whole map is ~25 ms; waves re-ordered every 12 s must not pay it each time)
+    const field = loose ? flows.field([goal], 'loose' + goal, fside) : flows.field(cells, 'order' + id, fside);
     const cols = Math.max(1, Math.ceil(Math.sqrt(list.length * 1.8)));
-    for (const u of list) { u.order = id; u.state = 'move'; u.returning = false; u.phase = 0; u.mass = 1; u.wp = null; u.facing = facing; u.best = Infinity; u.bestT = time; u.stuckFrom = -1; u.detourT = 0; u.settled = false; }
+    for (const u of list) {
+      u.order = id; u.state = 'move'; u.returning = false; u.phase = 0; u.mass = 1; u.wp = null; u.facing = facing; u.best = Infinity; u.bestT = time; u.stuckFrom = -1; u.detourT = 0; u.settled = false;
+      u.mode = mode; u.target = null; u.resume = null; u.home = null;
+      if (mode === 'patrol') u.patrol = { a: [u.x, u.z], b: [gx, gz], leg: 1 };
+      else u.patrol = null;
+    }
     const o = { id, field, members: list, goal, facing, cols, slots, at: time, regroups: 0, nextRegroup: 0 };
     assignSlots(o, list, slots, (a, b) => (b.x * Math.sin(facing) - b.z * Math.cos(facing)) - (a.x * Math.sin(facing) - a.z * Math.cos(facing)));
     // an order replaces the old one: release fields nobody follows any more
@@ -182,7 +201,7 @@ export function createSim({ march, kinds, tuning = {}, seed = 1, data = null, ag
       if (turned > 0.4 && o.members.every(u => u.order !== o.id || u.state === 'move')) {
         o.facing = face;
         o.slots = formationSlots(grid, o.goal, o.members.length, face, { spacing: tn('formationSpacing', 1.7), r: tn('unitRadius', 0.42) });
-        o.field = flows.field([...new Set(o.slots.map(s => grid.cellAt(s.x, s.z)))], 'order' + o.id + 'f');
+        o.field = flows.field([...new Set(o.slots.map(s => grid.cellAt(s.x, s.z)))], 'order' + o.id + 'f', o.field.side);
         for (const u of o.members) if (u.order === o.id) u.facing = face;
         events.push({ t: 'reface', id: o.id, facing: face, slots: o.slots.map(s => [s.x, s.z]) });
       }
@@ -196,9 +215,11 @@ export function createSim({ march, kinds, tuning = {}, seed = 1, data = null, ag
     assignSlots(o, moving, free, (a, b) => D.get(a) - D.get(b));
     o.regroups++;
   }
-  function stop(ids) {
-    for (const id of ids) { const u = byId.get(id); if (!u || u.dead) continue; u.state = 'idle'; u.slot = { x: u.x, z: u.z }; u.order = 0; u.wp = null; u.settled = true; u.job = null; u.working = false; u.path = null; }
+  function stop(ids, mode = 'idle') {
+    for (const id of ids) { const u = byId.get(id); if (!u || u.dead || u.hd?.reviving) continue; u.state = 'idle'; u.slot = { x: u.x, z: u.z }; u.order = 0; u.wp = null; u.settled = true; u.job = null; u.working = false; u.path = null; u.target = null; u.resume = null; u.mode = mode; u.home = [u.x, u.z]; u.patrol = null; }
   }
+  /** Hold: stand here and fight only what comes within reach. */
+  const hold = ids => stop(ids, 'hold');
   /** One step of a unit on an errand toward (x, z): its pace on this ground (roads 1.5×, wading slower). */
   function moveToward(u, x, z, dt) {
     const c = grid.cellAt(u.x, u.z);
@@ -226,7 +247,7 @@ export function createSim({ march, kinds, tuning = {}, seed = 1, data = null, ag
   // out along it (a proper push) instead of jumping back to where it stood (which put it inside a neighbour)
   let walls = null, wallsVersion = -1;
   function wallObstacles() {
-    const ver = grid.version * 65536 + (grid.gateVersion || 0);
+    const ver = grid.version * 65536 + (grid.gateVersion || 0) + (grid.openVersion || 0) * 7919;
     if (walls && wallsVersion === ver) return walls;
     const boxes = [], { nx, nz, cell, minX, minZ, block } = grid;
     for (let j = 0; j < nz; j++) {
@@ -243,15 +264,18 @@ export function createSim({ march, kinds, tuning = {}, seed = 1, data = null, ag
   }
   const blocked = (x, z) => grid.blockedAt(x, z, 0);
   const live = [];
-  const errand = a => a.state === 'job' && !a.working;
+  const errand = a => (a.state === 'job' && !a.working) || a.state === 'fight';      // (R3: a fighter walks straight at its mark: a sidestep round the mark itself made melee units circle it)
   function step() {
     const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     const dt = STEP;
     const speedBase = tn('footSpeed', 3.33), arriveR = tn('arriveRadius', 0.35), ret = tn('returnRadius', 2.4);
     for (const o of orders.values()) if (time >= o.nextRegroup) { o.nextRegroup = time + tn('regroupSecs', 2); regroup(o); }
+    if (combat) combat.index();
     for (const u of units) {
       u.px = u.x; u.pz = u.z;
       if (u.dead) continue;
+      if (u.hd && (u.hd.reviving || u.hd.camp)) continue;
+      if (combat) { combat.think(u); if (u.state === 'fight') { combat.stepFight(u, dt); continue; } }
       if (u.state === 'job') { works.stepUnit(u, dt); continue; }
       if (u.state !== 'move') {
         // an arrived unit pushed well off its slot walks back
@@ -280,8 +304,14 @@ export function createSim({ march, kinds, tuning = {}, seed = 1, data = null, ag
         if (u.returning || d < tn('settleRadius', 8) || (time - u.stuckFrom > tn('giveUpSecs', 15) && d < tn('giveUpRadius', 30)) || time - u.stuckFrom > tn('giveUpSecs', 15) * 4) { u.slot = { x: u.x, z: u.z }; arrive(u); u.settled = true; events.push({ t: 'settled', id: u.id, d: Math.round(d * 10) / 10, why: u.returning ? 'back' : d < tn('settleRadius', 8) ? 'near' : 'gave up' }); continue; }
         u.detourT = time + 2.5; u.bestT = time; u.wp = null;      // (best stays the best ever: jitter after a detour is not progress)
       }
-      const field = o ? flows.fresh(o.field) : null;
-      if (o && field !== o.field) o.field = field;
+      // (an army's shared field — the waves, a bot's army — is refreshed at most every 4 s: every felled tree and new wall
+      // changes the grid, and a whole-map field is ~17 ms)
+      const field = o ? (o.field.base?.startsWith('loose') && time - (o.freshAt || 0) < 4 ? o.field : flows.fresh(o.field)) : null;
+      if (o && field !== o.field) { o.field = field; o.freshAt = time; }
+      if (combat && field && field.side === 'raiders' && (steps + u.id) % THINK === 0 && works) {
+        const hc0 = grid.cellAt(u.x, u.z), nx0 = flows.next(field, hc0);
+        if (nx0 >= 0 && (grid.block[nx0] & (BLOCK.BUILD | BLOCK.GATE))) { const b = works.town.at(nx0); if (b && combat.engageBuilding(u, b)) continue; }
+      }
       if (!u.wp || (steps + u.id) % THINK === 0 || Math.hypot(u.wp.x - u.x, u.wp.z - u.z) < 0.7) {
         if (d < 30 && time > u.detourT && grid.sight(u.x, u.z, s.x, s.z, u.r)) u.wp = { x: s.x, z: s.z, direct: true };
         else if (field) {
@@ -322,6 +352,10 @@ export function createSim({ march, kinds, tuning = {}, seed = 1, data = null, ag
     }
     steps++; time = steps * STEP;
     if (works) works.step(dt);
+    if (combat) combat.step(dt);
+    if (heroes) heroes.step(dt);
+    if (foesW) foesW.step(dt);
+    while (pending.length) { const [id, to] = pending.shift(); const u = byId.get(id); if (u && !u.dead && u.patrol) { const P = u.patrol; order([id], to[0], to[1], { mode: 'patrol' }); u.patrol = P; } }
     const ms = (typeof performance !== 'undefined' ? performance.now() : 0) - t0;
     simMs = simMs * 0.95 + ms * 0.05;
   }
@@ -357,7 +391,14 @@ export function createSim({ march, kinds, tuning = {}, seed = 1, data = null, ag
     }
     return -1;
   }
-  function arrive(u) { u.state = 'idle'; u.wp = null; u.mass = tn('restMass', 0.25); setAct(u, ACT.idle); }
+  function arrive(u) {
+    u.state = 'idle'; u.wp = null; u.mass = tn('restMass', 0.25); setAct(u, ACT.idle);
+    if (u.returning && u.mode === 'idle') u.returning = false;
+    // attack-move and patrol end where they were going (a patrol turns round and walks back)
+    if (u.patrol) { const P = u.patrol; P.leg ^= 1; const to = P.leg ? P.b : P.a; pending.push([u.id, to]); return; }
+    if (u.mode === 'move' || u.mode === 'amove') { u.mode = 'idle'; u.home = [u.x, u.z]; }
+  }
+  const pending = [];        // patrols turning round (ordered after the step, one order each)
   const turn = (a, b, k) => { let d = b - a; d = Math.atan2(Math.sin(d), Math.cos(d)); return a + d * Math.min(1, k); };
 
   function snapshot(out = null) {
@@ -366,7 +407,9 @@ export function createSim({ march, kinds, tuning = {}, seed = 1, data = null, ag
     for (let i = 0; i < n; i++) {
       const u = units[i], o = i * SNAP;
       out[o] = u.x; out[o + 1] = u.z; out[o + 2] = u.yaw; out[o + 3] = u.act; out[o + 4] = u.actT; out[o + 5] = u.state === 'move' || (u.state === 'job' && !u.working) ? 1 : 0;
-      out[o + 6] = u.seat; out[o + 7] = (u.dead ? FLAG.dead : 0) | (u.gone ? FLAG.gone : 0) | (u.job?.load > 0 ? FLAG.carry : 0) | (u.working ? FLAG.working : 0);
+      out[o + 6] = u.seat; out[o + 7] = (u.dead ? FLAG.dead : 0) | (u.gone ? FLAG.gone : 0) | (u.job?.load > 0 ? FLAG.carry : 0) | (u.working ? FLAG.working : 0) | (u.hd?.reviving ? FLAG.down : 0) | (u.hd?.camp ? FLAG.camp : 0) | (u.state === 'fight' ? FLAG.fight : 0);
+      out[o + 8] = u.maxHp ? Math.max(0, u.hp / u.maxHp) : 1;
+      out[o + 9] = u.hd ? u.hd.level : (u.kills >= 5 && combat ? combat.rules.ranks.list.filter(r => u.kills >= r.kills).length : 0);
     }
     return out;
   }
@@ -376,12 +419,24 @@ export function createSim({ march, kinds, tuning = {}, seed = 1, data = null, ag
   const works = data ? createWorks({
     grid, M: march, units, events, rand, ACT, T, tn, byId,
     time: () => time, spawn, spawnGroup, order, setAct, moveToward,
-  }, { data, ages }) : null;
+  }, { data, ages, unitRows: unitKinds }) : null;
+  // R3: fighting, the hero, the foes (only when the rules are given: R1 / R2 tests run without them)
+  const cctx = { grid, M: march, units, byId, events, rand, tn, T, seats, works, flows, time: () => time, steps: () => steps, spawn, order, setAct, moveToward };
+  const combat = rules ? createCombat(cctx, { units: unitKinds, foes: foes || {}, rules, buildings: data?.kinds || {} }) : null;
+  cctx.combat = combat;
+  const heroes = rules ? createHeroes(cctx, rules) : null;
+  cctx.heroes = heroes;
+  const foesW = rules ? createFoes(cctx, rules) : null;
+  if (works) { works.combat = combat; works.heroes = heroes; works.foes = foesW; }
+  // units that spawned before the rules existed (none: works makes nobody at creation) are armed on spawn
 
   return {
-    grid, flows, units, seats, orders, works, march, tuning: T,
+    grid, flows, units, seats, orders, works, march, tuning: T, ages,
     get time() { return time; }, get steps() { return steps; },
-    addSeat, spawn, spawnGroup, order, stop, setCell, setGate, step, snapshot, drain,
+    addSeat, spawn, spawnGroup, order, stop, hold, setCell, setGate, step, snapshot, drain, combat, heroes, foes: foesW,
+    attack: (ids, target) => combat ? combat.attack(ids, target) : { ok: false, reason: 'No fighting here.' },
+    heroCmd: (seat, m) => heroes ? heroes.command(seat, m) : { ok: false, reason: 'No heroes here.' },
+    addHero: (seat, kind = 'warrior', at = null) => heroes ? heroes.spawnHero(seat, kind, at) : null,
     unit: id => byId.get(id),
     setTuning(next) { Object.assign(T, next); for (const u of units) u.r = tn('unitRadius', 0.42); },
     stats: () => ({ units: units.length, moving: units.filter(u => u.state === 'move').length, orders: orders.size, fields: flows.size, simMs: Math.round(simMs * 100) / 100, time }),

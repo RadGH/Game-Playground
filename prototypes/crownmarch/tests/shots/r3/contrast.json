@@ -1,0 +1,440 @@
+{
+ "views": {
+  "desktop": {
+   "meadow": {
+    "at": [
+     210,
+     190
+    ],
+    "sides": {
+     "mine": {
+      "n": 4,
+      "minRatio": 4.1,
+      "meanRatio": 5.74,
+      "mark": [
+       113,
+       171,
+       187
+      ],
+      "ground": [
+       150,
+       175,
+       92
+      ],
+      "dEvsMine": null
+     },
+     "keep": {
+      "n": 4,
+      "minRatio": 3.38,
+      "meanRatio": 5.15,
+      "mark": [
+       229,
+       96,
+       72
+      ],
+      "ground": [
+       147,
+       172,
+       89
+      ],
+      "dEvsMine": 85
+     },
+     "rebels": {
+      "n": 4,
+      "minRatio": 5.7,
+      "meanRatio": 6.09,
+      "mark": [
+       240,
+       117,
+       51
+      ],
+      "ground": [
+       149,
+       173,
+       90
+      ],
+      "dEvsMine": 91
+     },
+     "creeps": {
+      "n": 4,
+      "minRatio": 5.76,
+      "meanRatio": 6.06,
+      "mark": [
+       234,
+       163,
+       51
+      ],
+      "ground": [
+       151,
+       176,
+       93
+      ],
+      "dEvsMine": 85
+     }
+    }
+   },
+   "track": {
+    "at": [
+     129.84651530687216,
+     148.31126071807776
+    ],
+    "sides": {
+     "mine": {
+      "n": 4,
+      "minRatio": 5.96,
+      "meanRatio": 6.25,
+      "mark": [
+       84,
+       160,
+       217
+      ],
+      "ground": [
+       168,
+       182,
+       85
+      ],
+      "dEvsMine": null
+     },
+     "keep": {
+      "n": 4,
+      "minRatio": 5.51,
+      "meanRatio": 5.66,
+      "mark": [
+       246,
+       60,
+       62
+      ],
+      "ground": [
+       152,
+       173,
+       89
+      ],
+      "dEvsMine": 110
+     },
+     "rebels": {
+      "n": 4,
+      "minRatio": 5.75,
+      "meanRatio": 6.33,
+      "mark": [
+       241,
+       117,
+       51
+      ],
+      "ground": [
+       148,
+       168,
+       84
+      ],
+      "dEvsMine": 105
+     },
+     "creeps": {
+      "n": 4,
+      "minRatio": 5.57,
+      "meanRatio": 6.31,
+      "mark": [
+       210,
+       148,
+       48
+      ],
+      "ground": [
+       186,
+       153,
+       97
+      ],
+      "dEvsMine": 97
+     }
+    }
+   },
+   "keep": {
+    "at": [
+     -540.6498122199256,
+     -564.4586328896715
+    ],
+    "sides": {
+     "mine": {
+      "n": 4,
+      "minRatio": 4.23,
+      "meanRatio": 5.97,
+      "mark": [
+       99,
+       155,
+       174
+      ],
+      "ground": [
+       171,
+       170,
+       121
+      ],
+      "dEvsMine": null
+     },
+     "keep": {
+      "n": 4,
+      "minRatio": 1.74,
+      "meanRatio": 4.24,
+      "mark": [
+       217,
+       139,
+       105
+      ],
+      "ground": [
+       181,
+       176,
+       137
+      ],
+      "dEvsMine": 61
+     },
+     "rebels": {
+      "n": 4,
+      "minRatio": 5.66,
+      "meanRatio": 6.08,
+      "mark": [
+       241,
+       117,
+       53
+      ],
+      "ground": [
+       184,
+       178,
+       139
+      ],
+      "dEvsMine": 91
+     },
+     "creeps": {
+      "n": 4,
+      "minRatio": 5.11,
+      "meanRatio": 5.73,
+      "mark": [
+       232,
+       163,
+       57
+      ],
+      "ground": [
+       174,
+       174,
+       123
+      ],
+      "dEvsMine": 84
+     }
+    }
+   }
+  },
+  "phone": {
+   "meadow": {
+    "at": [
+     210,
+     190
+    ],
+    "sides": {
+     "mine": {
+      "n": 4,
+      "minRatio": 5.57,
+      "meanRatio": 6.05,
+      "mark": [
+       84,
+       160,
+       217
+      ],
+      "ground": [
+       146,
+       172,
+       89
+      ],
+      "dEvsMine": null
+     },
+     "keep": {
+      "n": 4,
+      "minRatio": 5.53,
+      "meanRatio": 5.92,
+      "mark": [
+       243,
+       60,
+       62
+      ],
+      "ground": [
+       187,
+       152,
+       95
+      ],
+      "dEvsMine": 109
+     },
+     "rebels": {
+      "n": 4,
+      "minRatio": 5.72,
+      "meanRatio": 6.02,
+      "mark": [
+       240,
+       118,
+       51
+      ],
+      "ground": [
+       149,
+       174,
+       90
+      ],
+      "dEvsMine": 105
+     },
+     "creeps": {
+      "n": 4,
+      "minRatio": 6.08,
+      "meanRatio": 6.16,
+      "mark": [
+       234,
+       162,
+       51
+      ],
+      "ground": [
+       151,
+       176,
+       92
+      ],
+      "dEvsMine": 104
+     }
+    }
+   },
+   "track": {
+    "at": [
+     129.84651530687216,
+     148.31126071807776
+    ],
+    "sides": {
+     "mine": {
+      "n": 4,
+      "minRatio": 5.87,
+      "meanRatio": 6.15,
+      "mark": [
+       84,
+       160,
+       217
+      ],
+      "ground": [
+       153,
+       175,
+       91
+      ],
+      "dEvsMine": null
+     },
+     "keep": {
+      "n": 4,
+      "minRatio": 5.46,
+      "meanRatio": 6,
+      "mark": [
+       246,
+       60,
+       62
+      ],
+      "ground": [
+       151,
+       172,
+       88
+      ],
+      "dEvsMine": 109
+     },
+     "rebels": {
+      "n": 4,
+      "minRatio": 5.35,
+      "meanRatio": 6.07,
+      "mark": [
+       240,
+       118,
+       50
+      ],
+      "ground": [
+       151,
+       171,
+       86
+      ],
+      "dEvsMine": 105
+     },
+     "creeps": {
+      "n": 4,
+      "minRatio": 5.51,
+      "meanRatio": 6.15,
+      "mark": [
+       233,
+       163,
+       51
+      ],
+      "ground": [
+       185,
+       151,
+       95
+      ],
+      "dEvsMine": 103
+     }
+    }
+   },
+   "keep": {
+    "at": [
+     -540.6498122199256,
+     -564.4586328896715
+    ],
+    "sides": {
+     "mine": {
+      "n": 4,
+      "minRatio": 5.45,
+      "meanRatio": 6.17,
+      "mark": [
+       86,
+       160,
+       220
+      ],
+      "ground": [
+       167,
+       168,
+       114
+      ],
+      "dEvsMine": null
+     },
+     "keep": {
+      "n": 4,
+      "minRatio": 5.83,
+      "meanRatio": 6.11,
+      "mark": [
+       245,
+       61,
+       64
+      ],
+      "ground": [
+       166,
+       166,
+       114
+      ],
+      "dEvsMine": 109
+     },
+     "rebels": {
+      "n": 4,
+      "minRatio": 5.89,
+      "meanRatio": 6.01,
+      "mark": [
+       241,
+       118,
+       53
+      ],
+      "ground": [
+       171,
+       172,
+       119
+      ],
+      "dEvsMine": 105
+     },
+     "creeps": {
+      "n": 4,
+      "minRatio": 2.26,
+      "meanRatio": 5.16,
+      "mark": [
+       235,
+       162,
+       53
+      ],
+      "ground": [
+       171,
+       172,
+       118
+      ],
+      "dEvsMine": 104
+     }
+    }
+   }
+  }
+ }
+}

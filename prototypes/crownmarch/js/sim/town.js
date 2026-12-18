@@ -51,6 +51,7 @@ export function createTown({ grid, M, data, ages }) {
   const owner = new Int32Array(N);              // building id on each cell
   const road = new Uint8Array(N);               // 0 none, 1 planned (a road site), 2 built
   grid.road = road;                             // the sim's pace reads it (roads are 1.5× as quick)
+  grid.owner = owner;                           // R3: the raiders' flow fields break only the players' own walls
   // the March's own tracks (the trader towns and the bridges joined to the Crossing) are roads like any other
   if (M.places?.crossing) for (const c of trackCells(M, planTracks(M))) road[c] = 2;
   const buildings = new Map();

@@ -17,7 +17,7 @@ export const KIND_NAME = ['Open land', 'Wood', 'Ridge', 'Deep water', 'Shallow w
 /** Why a cell is blocked (bits; any bit blocks). GATE = a gate that is shut right now. */
 export const BLOCK = { TERRAIN: 1, TREE: 2, BUILD: 4, GATE: 8 };
 /** Step cost per kind (10 = open ground): wading is slow, woods a little slow. */
-export const COST = [10, 11, 255, 255, 16, 10, 255, 10, 255, 10, 10];
+export const COST = [10, 11, 255, 255, 16, 10, 10, 10, 255, 10, 10];      // (R3: the Keep's own ground walks like open land — it was 255, which no unit walked)
 
 export function createGrid({ nx, nz, cell = 4, minX, minZ, kind, block }) {
   const N = nx * nz;
@@ -27,7 +27,7 @@ export function createGrid({ nx, nz, cell = 4, minX, minZ, kind, block }) {
   const gatePass = new Uint8Array(N);  // 1 = a gate the players' side walks through (theirs, not locked): it opens for them
   const inv = 1 / cell;
   const g = {
-    nx, nz, cell, minX, minZ, N, kind, block, gates, gatePass, version: 1, gateVersion: 1,
+    nx, nz, cell, minX, minZ, N, kind, block, gates, gatePass, version: 1, gateVersion: 1, openVersion: 1,
     idx: (i, j) => (i < 0 || j < 0 || i >= nx || j >= nz ? -1 : j * nx + i),
     ij: c => [c % nx, (c - (c % nx)) / nx],
     cellAt(x, z) { const i = Math.floor((x - minX) * inv), j = Math.floor((z - minZ) * inv); return i < 0 || j < 0 || i >= nx || j >= nz ? -1 : j * nx + i; },
@@ -38,7 +38,9 @@ export function createGrid({ nx, nz, cell = 4, minX, minZ, kind, block }) {
       if (c < 0) return false;
       const was = block[c];
       block[c] = on ? was | bit : was & ~bit;
-      if ((was === 0) !== (block[c] === 0)) g.version++;
+      // (R3: a tree falling only opens ground — every flow field made before stays right, if not the shortest — so it bumps
+      // openVersion, not version: choppers felling trees no longer rebuild every army's whole-map field)
+      if ((was === 0) !== (block[c] === 0)) { if (bit === BLOCK.TREE && !on) g.openVersion++; else g.version++; }
       return block[c] !== was;
     },
     addGate(c, open = true, pass = 1) { if (c < 0) return; gates.set(c, !!open); gatePass[c] = pass; g.setBlock(c, BLOCK.GATE, !open); g.version++; },

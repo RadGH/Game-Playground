@@ -32,6 +32,51 @@ export async function loadMarchKits() {
   KITS = { describeCastle: castle.describeCastle, CASTLE: castle.CASTLE, describeLayout: layout.describeLayout, styles };
   return KITS;
 }
+/**
+ * R3: the Black Keep's curtain wall on the 4 m grid (pure; the sim blocks these cells and the page draws them with the
+ * House Kit's describeGridFort — walked = drawn). A ring of cells `curtainR` m round the crag's middle (8-connected, so
+ * nobody slips between two cells that meet at a corner), an 8 m gateway (two open gate cells) where the causeway comes up
+ * and a postern toward the ford, a tower either side of each and one every `towerEvery` cells.
+ * → { walls: [[i, j]], towers: [[i, j]], gates: [{ i, j, axis }], cells: [c] (blocking), open: [c] (the gateways),
+ *     ring: [c] (in order), mouths: [{ dir, at: [x, z] outside, inside: [x, z] }] }
+ */
+export function keepCurtain(grid, K, kind = null, { curtainR = K.plateau - 18, towerEvery = 6 } = {}) {
+  const ring = [], seen = new Set();
+  const N = 48;
+  const corner = k => { const a = k / N * Math.PI * 2; return grid.ij(grid.cellAt(K.at[0] + Math.cos(a) * curtainR, K.at[1] + Math.sin(a) * curtainR)); };
+  for (let k = 0; k < N; k++) {
+    let [i, j] = corner(k); const [bi, bj] = corner(k + 1);
+    // an 8-direction cell line from corner to corner
+    for (let guard = 0; guard < 400; guard++) {
+      const c = grid.idx(i, j);
+      if (c >= 0 && !seen.has(c)) { seen.add(c); ring.push(c); }
+      if (i === bi && j === bj) break;
+      i += Math.sign(bi - i); j += Math.sign(bj - j);
+    }
+  }
+  const angOf = c => { const [x, z] = grid.centre(c); return Math.atan2(z - K.at[1], x - K.at[0]); };
+  const nearestTo = dir => { let best = 0, bd = Infinity; ring.forEach((c, k) => { let d = Math.abs(angOf(c) - dir) % (Math.PI * 2); if (d > Math.PI) d = Math.PI * 2 - d; if (d < bd) { bd = d; best = k; } }); return best; };
+  const gateAt = new Set(), towerAt = new Set(), gates = [], mouths = [];
+  for (const dir of [K.causeway.dir, K.ford.dir]) {
+    const k0 = nearestTo(dir), L = ring.length;
+    const pair = [k0, (k0 + 1) % L];
+    const axis = Math.abs(Math.cos(dir)) > Math.abs(Math.sin(dir)) ? 'x' : 'z';
+    for (const k of pair) { gateAt.add(k); const [i, j] = grid.ij(ring[k]); gates.push({ i, j, axis }); }
+    towerAt.add((k0 + L - 1) % L); towerAt.add((k0 + 2) % L);
+    const [gx, gz] = grid.centre(ring[k0]);
+    mouths.push({ dir, at: [gx + Math.cos(dir) * 10, gz + Math.sin(dir) * 10], inside: [gx - Math.cos(dir) * 10, gz - Math.sin(dir) * 10] });
+  }
+  for (let k = 0; k < ring.length; k += towerEvery) if (!gateAt.has(k) && !gateAt.has((k + 1) % ring.length) && !gateAt.has((k + ring.length - 1) % ring.length)) towerAt.add(k);
+  const walls = [], towers = [], cells = [], open = [];
+  ring.forEach((c, k) => {
+    const ij = grid.ij(c);
+    if (gateAt.has(k)) { open.push(c); return; }
+    cells.push(c);
+    (towerAt.has(k) ? towers : walls).push(ij);
+  });
+  return { walls, towers, gates, cells, open, ring, mouths, r: curtainR };
+}
+
 /** The castle description both the sim and the page use (same spec → same walls). */
 export function keepCastleSpec(spec) {
   const K = spec.keep, d = K.plateau - 10;
@@ -323,6 +368,13 @@ export function buildMarch(spec, kits = KITS) {
     }
     castleGates.push({ at: gt.at, facing: gt.facing, cell: grid.cellAt(gt.at[0], gt.at[1]) });
   }
+  // R3: the Keep's own walled layout — a curtain on the 4 m grid round the crag top (the same wall pieces a player lays,
+  // in the castle's stone), an 8 m gateway where the causeway comes up and a postern toward the ford (both stand open:
+  // the reference's castle is a maze of open ways, no gates that shut), towers along it; the lone castle's walled bailey
+  // and keep inside. Walled cells block; the page draws exactly these cells (describeGridFort).
+  const curtain = keepCurtain(grid, K, kind);
+  for (const c of curtain.cells) { kind[c] = KIND.KEEP; block[c] = BLOCK.BUILD; }
+  for (const c of curtain.open) { kind[c] = KIND.KEEP; block[c] &= ~BLOCK.BUILD; }
   // the map's rim is out of bounds
   for (let i = 0; i < nx; i++) { block[i] |= BLOCK.TERRAIN; block[(nz - 1) * nx + i] |= BLOCK.TERRAIN; }
   for (let j = 0; j < nz; j++) { block[j * nx] |= BLOCK.TERRAIN; block[j * nx + nx - 1] |= BLOCK.TERRAIN; }
@@ -493,7 +545,8 @@ export function buildMarch(spec, kits = KITS) {
 
   const places = {
     crossing: { ...spec.crossing, y: heightAt(...spec.crossing.at) },
-    keep: { name: K.name, at: K.at, top: kTop, plateau: K.plateau, castle: K.castle, causeway: K.causeway, ford: K.ford, gorge: K.gorge, gates: castleGates, bailey, described: !!castle },
+    keep: { name: K.name, at: K.at, top: kTop, plateau: K.plateau, castle: K.castle, causeway: K.causeway, ford: K.ford, gorge: K.gorge, gates: castleGates, bailey, described: !!castle,
+      curtain, door: castle?.keep?.door ? { at: castle.keep.door.at, facing: castle.keep.door.facing } : null, keepAt: castle?.keep?.at || K.at },
     towns: spec.towns.map(t => ({ ...t, y: heightAt(...t.at) })),
     waystones: spec.waystones.map(w => ({ ...w, y: heightAt(...w.at) })),
     bridges, fords: R.fords, burnt: spec.burnt,

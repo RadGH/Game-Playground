@@ -180,7 +180,7 @@ try {
       await tap(page, hs2[0], hs2[1]);
       await page.waitForTimeout(500);
       await shot(page, '14-hall-card');
-      check(/Train a worker/.test(await card(page)) && /Enter the Hearth Age/.test(await card(page)), `${V.id}: the town hall's card trains workers and reaches the next age`);
+      check(/Train (a )?[Ww]orker/.test(await card(page)) && /Enter the Hearth Age/.test(await card(page)), `${V.id}: the town hall's card trains workers and reaches the next age`);
       void hs;
       R.play = await page.evaluate(() => ({ state: window.gameEye.state().empire, buildings: window.gameEye.state().buildings }));
       await ctx.close();

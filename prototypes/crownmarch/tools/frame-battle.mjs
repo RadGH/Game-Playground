@@ -1,0 +1,76 @@
+#!/usr/bin/env node
+// R3's phone frame check (PLAN "Performance budget": median ≤ 20 ms, triangles ≤ 700k, draws ≤ 150): a battle of 300+
+// units — 150 of yours (swordsmen, archers, mace men) against 150 foes (wolves, goblins, Rebels, the Keep's soldiers) —
+// across a line of six watch towers, everyone made tough so the fight lasts, arrows and boulders in the air; the page at
+// 390 × 844, Graphics Low, Chrome's processor slowed 4× (CDP; the desktop graphics card is not slowed). Frame times with
+// the frame cap lifted, three zooms. Writes tests/shots/r3/frame-<label>.json and a picture per zoom.
+//   node prototypes/crownmarch/tools/frame-battle.mjs [--cpu 4] [--secs 8] [--q low] [--w 390 --h 844] [--label phone-battle]
+import { chromium } from 'playwright';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const args = process.argv.slice(2), flag = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
+const BASE = flag('--base', 'http://localhost:8401'), CPU = +flag('--cpu', 4), SECS = +flag('--secs', 8);
+const Q = flag('--q', 'low'), W = +flag('--w', 390), H = +flag('--h', 844), LABEL = flag('--label', 'phone-battle');
+const OUT = join(HERE, '../tests/shots/r3'); mkdirSync(OUT, { recursive: true });
+
+const browser = await chromium.launch({ args: ['--enable-precise-memory-info', '--disable-gpu-vsync', '--disable-frame-rate-limit'] });
+const out = { cpu: CPU, quality: Q, size: [W, H], views: {} };
+try {
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: W < 700, hasTouch: W < 700, deviceScaleFactor: 1 });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error' && !/api\/(report|inbox)|Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  await page.goto(`${BASE}/prototypes/crownmarch/?q=${Q}&play=1`);
+  await page.waitForFunction(() => window.gameEye?.state().mode === 'play', null, { timeout: 300000 });
+  await page.waitForTimeout(2000);
+  // the field: open meadow east of the Crossing; a line of towers between the sides; the armies 46 m apart
+  const set = await page.evaluate(async () => {
+    const a = window.crownmarch, U = a.units, c = a.M.places.crossing.at, x0 = c[0] + 70, z0 = c[1] + 40;
+    await U.cmd(0, { t: 'unpack' });
+    await U.test({ what: 'tune', values: { grace: 0, lairs: 0, waves: 0 } });
+    const hall = await U.test({ what: 'raise', kind: 'townhall', x: x0 - 60, z: z0, age: 6 });
+    const towers = [];
+    for (let k = 0; k < 6; k++) towers.push(await U.test({ what: 'raise', kind: 'tower', x: x0 - 8, z: z0 - 30 + k * 12 }));
+    const mine = [], foes = [];
+    for (const [kind, n, dz] of [['swordsman2', 60, -14], ['archer2', 40, 0], ['maceman', 50, 14]]) mine.push(...await U.test({ what: 'spawn', kind, n, x: x0 - 22, z: z0 + dz - 12, seatOf: 0 }));
+    for (const [kind, n, dz, seat] of [['grey_wolf', 30, -20, -3], ['goblin_boss', 40, -8, -3], ['rebel_fighter', 40, 4, -1], ['keep_soldier', 20, 14, -2], ['crown_guard', 20, 22, -2]]) foes.push(...await U.test({ what: 'spawn', kind, n, x: x0 + 24, z: z0 + dz - 10, seatOf: seat }));
+    await U.test({ what: 'tough', k: 400 });
+    U.order(mine, x0 + 20, z0, 'amove'); U.order(foes, x0 - 20, z0, 'amove');
+    a.select(new Set(mine.slice(0, 20)));
+    return { x0, z0, mine: mine.length, foes: foes.length, towers: towers.filter(Boolean).length, hall: !!hall };
+  });
+  out.setup = set;
+  console.log('setup', JSON.stringify(set));
+  // every troop type baked before measuring
+  await page.evaluate(([x, z]) => { const a = window.crownmarch; a.jumpTo(x, z); a.cam.dist = 70; }, [set.x0, set.z0]);
+  await page.waitForFunction(() => window.gameEye.stats().pendingKinds === 0, null, { timeout: 180000, polling: 500 }).catch(() => {});
+  await page.waitForTimeout(4000);
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU });
+  for (const [view, dist] of [['zoomed-out', 140], ['play-distance', 70], ['zoomed-in', 30]]) {
+    await page.evaluate(([d, x, z]) => { const a = window.crownmarch; a.settings.fps = 0; a.jumpTo(x, z); a.cam.dist = d; }, [dist, set.x0, set.z0]);
+    await page.waitForTimeout(2500);
+    const r = await page.evaluate(async secs => {
+      const a = window.crownmarch, ts = [];
+      let last = performance.now(), on = true;
+      const f = t => { ts.push(t - last); last = t; if (on) requestAnimationFrame(f); };
+      requestAnimationFrame(f);
+      await new Promise(res => setTimeout(res, secs * 1000)); on = false;
+      const s = [...ts].sort((x, y) => x - y), pick = p => s[Math.min(s.length - 1, Math.floor(s.length * p))];
+      const st = window.gameEye.stats();
+      return { frames: ts.length, median: +pick(0.5).toFixed(1), p90: +pick(0.9).toFixed(1), worst: +s[s.length - 1].toFixed(1), draws: st.draws, triangles: st.triangles, near: st.near, mid: st.mid, far: st.far, missiles: st.missiles,
+        alive: a.units.list.filter(u => u && !u.dead && !u.gone).length, fighting: a.units.list.filter(u => u && u.fight).length, foes: a.units.list.filter(u => u && u.foe && !u.dead).length };
+    }, SECS);
+    out.views[view] = { dist, ...r };
+    console.log(view, JSON.stringify(r));
+    await page.screenshot({ path: join(OUT, `frame-${LABEL}-${view}.png`) });
+  }
+  out.memory = await page.evaluate(() => (performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null));
+  out.errors = errors;
+} finally { await browser.close(); }
+writeFileSync(join(OUT, `frame-${LABEL}.json`), JSON.stringify(out, null, 1));
+console.log(JSON.stringify({ errors: out.errors, memoryMB: out.memory }));

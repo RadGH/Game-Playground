@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "id": "2026-12-17-first-fights",
+      "date": "2026-12-17",
+      "title": "First fights: your army, your Warrior and the Black Keep",
+      "items": [
+        "Train an army at your barracks through six ages: club men and stone throwers first, then mace men and spear throwers, swordsmen and archers in the Bronze Age, and catapults in the Iron Age. A barracks grows into an Improved Barracks, an Archery Range or a Siege Workshop.",
+        "Every soldier has a card with its numbers: life, damage, how quickly it strikes, its reach, its armour and what that armour stops, and what it is strong and weak against. Arrows cut down lightly armoured troops but glance off swordsmen; catapults break walls.",
+        "Order your soldiers to attack-move, hold, patrol or stop, or send them at an enemy with a tap or a right click. Soldiers who keep winning become Veterans, then Seasoned, Elite and beyond, and hit harder for it.",
+        "Watch towers shoot at anything that comes within 27 m, and become Guard Towers in the Bronze Age.",
+        "Your Warrior waits beside your wagon. He levels up from every fight near him, and each level gives a point to put into one of eight weapon skills. At level 10 and 20 his book of Warrior skills grows: Critical Strike, then Stone Skin. He has ten lives, and he can set up a camp to rest back to full life when no enemy is near.",
+        "Creeps come out of the hidden lairs of the March when your Warrior comes near, and grow stronger with the Regent's Strength, shown at the top of the screen.",
+        "When the grace period ends, the Black Keep sends war bands led by its captains against your town, and a great army every five minutes. They break through walls that stand in their way.",
+        "The Black Keep stands behind its curtain wall on the crag, with 30 guards and the Iron Regent before his keep. Every guard comes back ten minutes after it falls. Kill the Iron Regent to win; if every hero and empire falls, the March is lost.",
+        "Your settlers' wagon is now pulled by a pair of oxen, with a driver walking beside them."
+      ]
+    },
+    {
       "id": "2026-12-17-found-your-town",
       "date": "2026-12-17",
       "title": "Found your town",

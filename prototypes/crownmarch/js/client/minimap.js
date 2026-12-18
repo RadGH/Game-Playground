@@ -75,8 +75,17 @@ export function createMinimap({ M, host, app }) {
       if (!r || r.dead || r.gone) continue;
       const sel = app.units.selected.has(r.id);
       const [a, b] = toMap(r.x, r.z);
-      ctx.fillStyle = sel ? '#ffe27a' : r.seat === app.seat ? '#f0a548' : '#8fb4ff';
-      ctx.fillRect(a - 1.4 * dpr, b - 1.4 * dpr, 2.8 * dpr, 2.8 * dpr);
+      // R3: foes red (the Keep's violet-red, creeps orange), your hero a bigger gold dot
+      ctx.fillStyle = sel ? '#ffe27a' : r.seat === app.seat ? (r.hero ? '#ffd23a' : '#5aaeff') : r.seat === -3 ? '#ff8a2a' : r.seat < 0 ? '#ff3b50' : '#8fb4ff';
+      const k = r.hero ? 2.6 : r.foe ? 1.8 : 1.4;
+      ctx.fillRect(a - k * dpr, b - k * dpr, 2 * k * dpr, 2 * k * dpr);
+    }
+    // R3: pings (a war band coming): rings that grow and fade
+    const now = performance.now();
+    for (let i = pings.length - 1; i >= 0; i--) {
+      const p = pings[i], t = (now - p.t0) / 2400; if (t >= 1) { pings.splice(i, 1); continue; }
+      const [a, b] = toMap(p.x, p.z);
+      for (const off of [0, 0.33]) { const tt = (t + off) % 1; ctx.beginPath(); ctx.arc(a, b, (4 + tt * 16) * dpr, 0, Math.PI * 2); ctx.lineWidth = 2 * dpr; ctx.strokeStyle = p.col; ctx.globalAlpha = 1 - tt; ctx.stroke(); ctx.globalAlpha = 1; }
     }
     // the view: where the screen's corners meet the ground
     const q = app.viewQuad();
@@ -97,5 +106,6 @@ export function createMinimap({ M, host, app }) {
     app.jumpTo(x, z);
   });
   addEventListener('resize', () => { size = 0; });
-  return { draw, resize, el: wrap, toMap, toWorld };
+  const pings = [];
+  return { draw, resize, el: wrap, toMap, toWorld, ping(x, z, col = '#ff4b3a') { pings.push({ x, z, col, t0: performance.now() }); } };
 }

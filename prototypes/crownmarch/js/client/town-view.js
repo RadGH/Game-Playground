@@ -18,7 +18,7 @@ import { trunkCells, fellTree } from '../sim/works.js';
 
 export const CHUNK = 48;
 const SITE_BUDGET = HK_SITES - 2;              // building sites the kit's shader table draws at once (the rest: a scaffold)
-const HOUSELIKE = new Set(['hut', 'townhall', 'stonehall', 'woodcutter', 'barracks', 'tavern', 'chapel', 'firestation']);
+const HOUSELIKE = new Set(['hut', 'townhall', 'stonehall', 'woodcutter', 'barracks', 'barracks2', 'archery', 'siege', 'tavern', 'chapel', 'firestation']);
 
 /** A progress share → the kit's stage (1 stakes … 4 walls; 5 done). */
 const stageAt = p => (p <= 0 ? 1 : p < 1 / 3 ? 2 : p < 2 / 3 ? 3 : p < 1 ? 4 : 5);
@@ -52,11 +52,16 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
   function houseSpec(kind, b, tier = 0) {
     const at = [b.x, b.z], facing = facingOf(b), seed = seedOf(b) % 9973;
     switch (kind) {
-      case 'hut': return { at, facing, seed, ...TIERS[tier].look };
+      // R3 (the lead's R2 look: "every house looks the same"): each house its own roof colour and plaster from its seed
+      case 'hut': return { at, facing, seed, roof: seed % 4, plaster: Math.floor(seed / 7) % 4, ...TIERS[tier].look };
       case 'townhall': return { at, facing, seed, kind: 'townhall', style: 'timber', roofKind: 'shingles' };
       case 'stonehall': return { at, facing, seed, kind: 'townhall' };
       case 'woodcutter': return { at, facing, seed, kind: 'shed' };
       case 'barracks': return { at, facing, seed, cells: [3, 2], storeys: 2, style: 'stonetimber', roofKind: 'clay' };
+      // R3: the barracks' upgrades — stone and slate for the Improved Barracks, timber for the range, a big-doored workshop
+      case 'barracks2': return { at, facing, seed, cells: [3, 2], storeys: 2, style: 'stone', roofKind: 'slate' };
+      case 'archery': return { at, facing, seed, cells: [3, 2], storeys: 1, style: 'timber', roofKind: 'shingles' };
+      case 'siege': return { at, facing, seed, type: 'workshop', cells: [3, 2], storeys: 1, style: 'stonetimber', roofKind: 'slate' };
       case 'tavern': return { at, facing, seed, kind: 'inn' };
       case 'chapel': return { at, facing, seed, kind: 'chapel' };
       case 'firestation': return { at, facing, seed, type: 'workshop', cells: [3, 2], storeys: 1, style: 'timber', roofKind: 'shingles' };
@@ -70,7 +75,9 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
     const at = (lx, lz) => [b.x + lx * c + lz * s, b.z - lx * s + lz * c];
     if (kind === 'woodcutter') { out.push({ kind: 'log-stack', at: at(-2.6, 2.2), facing: f }, { kind: 'chop-block', at: at(2.6, -2.6), facing: f }); }
     if (kind === 'firestation') { out.push({ kind: 'well', at: at(-3.8, -4), facing: f }, { kind: 'bucket', at: at(-2.6, -4.6), facing: f }); }
-    if (kind === 'barracks') out.push({ kind: 'tool-rack', at: at(4.6, -4.4), facing: f });
+    if (kind === 'barracks' || kind === 'barracks2') out.push({ kind: 'tool-rack', at: at(4.6, -4.4), facing: f });
+    if (kind === 'archery') out.push({ kind: 'hay-bales', at: at(4.4, -4.6), facing: f }, { kind: 'tool-rack', at: at(-4.6, -4.4), facing: f });
+    if (kind === 'siege') out.push({ kind: 'shot-pile', at: at(4.4, -4.4), facing: f }, { kind: 'timber-pile', at: at(-4.4, -4.6), facing: f });
     if (kind === 'tavern') out.push({ kind: 'bench', at: at(4, -5), facing: f });
   }
   /** Everything a building adds to its chunk's description. sites: the kit's staged construction (by house id). */
@@ -87,7 +94,7 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
     if (k === 'road') { if (done) D.grid.roads.push([b.i0, b.j0]); else D.pads.push({ at: [cx, cz], size: [cell - 0.2, cell - 0.2], surface: 'dirt' }); return; }
     if (k === 'wall') { if (done) D.grid.walls.push([b.i0, b.j0]); else D.props.push({ kind: 'log-bundle', at: [cx, cz], facing: 0 }); return; }
     if (k === 'gate') { if (done) D.grid.gates.push({ i: b.i0, j: b.j0, axis: b.gate?.axis || 'z', id: b.id }); else D.props.push({ kind: 'log-bundle', at: [cx, cz], facing: Math.PI / 2 }); return; }
-    if (k === 'tower') { if (done) D.grid.towers.push([b.i0, b.j0]); else D.props.push({ kind: 'scaffold', at: [cx, cz], facing: 0, w: 3.4, d: 3.4, h: 5 * Math.max(0.2, p) }); return; }
+    if (k === 'tower' || k === 'guardtower') { if (done) D.grid.towers.push([b.i0, b.j0]); else D.props.push({ kind: 'scaffold', at: [cx, cz], facing: 0, w: 3.4, d: 3.4, h: 5 * Math.max(0.2, p) }); return; }
     if (k === 'campfire' || k === 'firepit') {
       if (goingUp && !done) { D.props.push({ kind: 'log-pile', at: [cx, cz], facing: 0 }); return; }
       D.props.push({ kind: 'cookfire', at: [cx, cz], facing: 0 });
@@ -311,31 +318,79 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
     ringMesh.add(m2, m1); root.add(ringMesh);
   }
 
-  // ---------------------------------------------------------------- the settlers' wagon (a kit piece) and the two pulling it
-  let wagonProto = null;
-  const wagons = new Map();         // unit id → { group, team: [soldier, soldier], at }
+  // ---------------------------------------------------------------- the settlers' wagon (a kit piece) and its ox team (R3: the Fauna Kit
+  // ox, two in the yoke, a Tabard driver walking beside them); siege engines (R3: the catapult = the kit's trebuchet,
+  // built small, two crew pushing). Units drawn as House Kit pieces instead of by the army.
+  const protos = new Map();          // piece kind → its built group (cloned per unit)
+  const wagons = new Map();          // unit id → { group, team: [Tabard extras], oxen: [Fauna Kit animals] }
+  let oxKit = null, oxLoad = null;
+  const proto = (kind, look) => { const key = kind + '|' + (look || ''); if (!protos.has(key)) protos.set(key, hk.build({ props: [{ kind, at: [0, 0], facing: 0, ...(look ? { look } : {}) }] }, { shadows: quality === 'high' }).group); return protos.get(key); };
+  function oxen(w) {
+    if (w.oxen || w.oxWait) return;
+    w.oxWait = true;
+    oxLoad ||= import('../../../../faunakit/js/models.js').then(m => (oxKit = m)).catch(e => { console.warn('crownmarch: no ox team (Fauna Kit)', e); return null; });
+    oxLoad.then(async m => {
+      if (!m) return;
+      try {
+        const pair = await Promise.all([0, 1].map(() => m.loadAnimal('fa_ox', { groundAt: M.walkY, quality: quality === 'low' ? 'low' : 'medium' })));
+        for (const o of pair) { o.group.traverse(q => { if (q.isMesh) { q.castShadow = quality === 'high'; q.receiveShadow = false; } }); root.add(o.group); }
+        w.oxen = pair;
+        // the two settlers no longer pull: one walks as the driver
+        if (w.team.length > 1) units.dropExtra(w.team.pop());
+      } catch (e) { console.warn('crownmarch: the ox team could not be built (two settlers pull instead)', e); }
+    });
+  }
   function wagonsUpdate(dt) {
     for (const r of units.list) {
-      if (!r || r.draw !== 'wagon') continue;
+      if (!r || (r.draw !== 'wagon' && r.draw !== 'piece')) continue;
       let w = wagons.get(r.id);
-      if (r.gone) { if (w) { w.group.removeFromParent(); for (const s of w.team) units.dropExtra(s); wagons.delete(r.id); } continue; }
+      if (r.gone || (r.dead && r.draw === 'piece' && w && (w.deadT = (w.deadT || 0) + dt) > 6)) { if (w) { w.group.removeFromParent(); for (const s of w.team) units.dropExtra(s); for (const o of w.oxen || []) o.group.removeFromParent(); wagons.delete(r.id); } continue; }
+      if (r.gone) continue;
       if (!w) {
-        if (!wagonProto) { const res = hk.build({ props: [{ kind: 'wagon', at: [0, 0], facing: 0 }] }, { shadows: quality === 'high' }); wagonProto = res.group; }
-        const group = wagonProto.clone(); group.name = 'settlers wagon'; root.add(group);
-        w = { group, team: [units.extra('folk', r.seat), units.extra('folk', r.seat)], phase: 0 };
+        const K = units.rows?.[r.kind] || {};
+        const piece = r.draw === 'wagon' ? 'wagon' : K.piece === 'catapult' ? 'trebuchet' : K.piece;
+        const group = proto(piece, r.draw === 'piece' ? 'cocked' : null).clone(); group.name = r.kind; root.add(group);
+        if (r.draw === 'piece') group.scale.setScalar(0.36);
+        w = { group, piece, team: [units.extra('folk', r.seat), units.extra('folk', r.seat)], phase: 0, oxen: null };
         wagons.set(r.id, w);
+        if (r.draw === 'wagon') oxen(w);
       }
       const y = M.walkY(r.x, r.z);
-      w.group.position.set(r.x, y, r.z); w.group.rotation.y = -r.yaw;
-      // the two pulling: at the shaft's bar, 3.4 m ahead of the middle, a pace apart
+      w.group.position.set(r.x, y, r.z);
       const fx = Math.sin(r.yaw), fz = -Math.cos(r.yaw), sx = -fz, sz = fx;
-      w.team.forEach((s, k) => {
-        const off = k ? 0.5 : -0.5;
-        s.x = s.px = r.x + fx * 3.3 + sx * off; s.z = s.pz = r.z + fz * 3.3 + sz * off;
-        s.yaw = Math.PI - r.yaw;
-        const act = r.moving ? 2 : 0;
-        if (s.act !== act) { s.act = act; s.actT = units.battle.time; }
-      });
+      if (r.draw === 'wagon') {
+        w.group.rotation.y = -r.yaw;
+        if (w.oxen) {
+          // the yoke: two oxen side by side ahead of the shaft, walking the wagon's pace
+          w.oxen.forEach((o, k) => {
+            const off = k ? 0.75 : -0.75, ox = r.x + fx * 4.4 + sx * off, oz = r.z + fz * 4.4 + sz * off;
+            o.group.position.set(ox, M.walkY(ox, oz), oz); o.group.rotation.y = Math.PI - r.yaw;
+            o.update(dt, { speed: r.moving ? 8.7 : 0 });
+          });
+          const s = w.team[0];
+          if (s) { s.x = s.px = r.x + fx * 4.2 + sx * 1.9; s.z = s.pz = r.z + fz * 4.2 + sz * 1.9; s.yaw = Math.PI - r.yaw; const act = r.moving ? 2 : 0; if (s.act !== act) { s.act = act; s.actT = units.battle.time; } }
+        } else {
+          // (while the oxen load, or without the Fauna Kit) two settlers pull at the shaft's bar
+          w.team.forEach((s, k) => {
+            const off = k ? 0.5 : -0.5;
+            s.x = s.px = r.x + fx * 3.3 + sx * off; s.z = s.pz = r.z + fz * 3.3 + sz * off;
+            s.yaw = Math.PI - r.yaw;
+            const act = r.moving ? 2 : 0;
+            if (s.act !== act) { s.act = act; s.actT = units.battle.time; }
+          });
+        }
+      } else {
+        // a siege engine: thrown toward +x in the kit's frame → its unit's facing; two crew at the back, pushing or loading
+        w.group.rotation.y = Math.PI / 2 - r.yaw;
+        w.group.visible = !r.dead;
+        w.team.forEach((s, k) => {
+          const off = k ? 0.9 : -0.9;
+          s.x = s.px = r.x - fx * 2.2 + sx * off; s.z = s.pz = r.z - fz * 2.2 + sz * off;
+          s.yaw = Math.PI - r.yaw;
+          const act = r.dead ? 5 : r.moving ? 1 : r.fight ? 3 : 0;
+          if (s.act !== act) { s.act = act; s.actT = units.battle.time; }
+        });
+      }
     }
   }
 

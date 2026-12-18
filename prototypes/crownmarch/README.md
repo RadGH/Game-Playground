@@ -1,18 +1,17 @@
 # Crownmarch (working name)
 
-**Status:** R2 (2026-12-17) — the empire core: the settlers' wagon and its unpacking, workers building on the 4 m grid with the
-reference's road rule (roads touch a road or a town hall; huts and foundations need a road beside them) and a ghost that
-shows the price and, when refused, the reason in words; roads, huts, farms, foundations (market, fire station, tavern,
-chapel), the woodcutter's lodge, the town hall (stone in the Stone Age), campfires (fire pits), barracks, walls dragged as
-lines, gates (open for your own, never shut on anyone, lockable), watch towers; staged construction; chopping and
-carrying; the 5 s economy and the 7.5 s houses (Hut → Small House → House by the Copper Age), comfort rings, house
-fires and fire crews; the town panel; ages 1–4; townsfolk on the roads. R1: the March, the strategy camera, orders,
-flow-field pathing, the sim in a worker. Not published (Crownmarch goes live after R3, the playable slice).
+**Status:** R3 (2026-12-17) — the playable solo slice: one seat is an empire AND its Warrior. Soldiers for ages 1–6 trained
+at the barracks and its upgrades (Improved Barracks, Archery Range, Siege Workshop), with the reference's numbers; orders
+(move, attack a target, attack-move, hold, patrol, stop) by touch, mouse, keys and controller; the counter table and armour
+on every blow, shown as numbers on each unit's card; veteran ranks; watch towers and Guard Towers shoot; the 86 lairs make
+creeps (Oathwild's monsters) near a hero, at the Regent's Strength; the Warrior (levels, eight weapon skills, his book 1–3,
+ten lives, camp, Taunt); the Black Keep walled on its crag with 30 guards and the Iron Regent, each back after 600 s; the
+Regent's war bands after the grace period, breaking walls in their way; the win and lose screens; deserters as Rebels.
+Troop types bake when first seen and are kept in the browser between visits. Not published yet (the lead publishes R3).
 **Play:** `http://localhost:8401/prototypes/crownmarch/` (dev; a phone on the LAN: `http://192.168.1.111:8401/prototypes/crownmarch/`).
-Tuning panel: the ` key, ☰ → Tuning, or `?tune`. Test armies: `?workers=150&soldiers=150`; straight into play: `?play=1`;
-a bot builds your town: `?bot=1` (`?bot=instant`: every site at once), the sim faster: `?speed=4`.
-**Next:** R3 — the first fights (barracks units for ages 1–6, towers shooting, lairs and creeps, the Regent's Strength, one
-hero, the first Black Keep and its waves; the owner plays the slice).
+Tuning panel: the ` key, ☰ → Tuning, or `?tune` (group **The Keep**: difficulty, the Keep's power, waves / lairs on or off;
+**Hero**: experience speed). A bot builds your town: `?play=1&bot=1` (`?bot=instant`), the sim faster: `?speed=4`.
+**Next:** R4 — co-op and rejoin (the room server, lobby, seat tokens, autosave; hero hiring; bot seats).
 **Parked:** a rivals mode, a hands-on hero mode, random maps until R11 — all in docs/PLAN.md.
 
 Crownmarch is a co-op strategy game for 1–8 people on one big map. Each player runs an **empire** (a town that grows
@@ -49,10 +48,29 @@ Kit, Icon Kit, UI Kit.
 | `js/client/town-view.js` | R2: the towns drawn by the House Kit in 48 m chunks (staged construction, grid walls / gates / towers / roads, gate leaves that swing), house fires and smoke, comfort rings, the settlers' wagon and the two pulling it, trees that fall |
 | `js/client/build.js`, `town-panel.js`, `folk.js` | R2: the build menu's pictures and the placing ghost (price, reason, comfort reach, dragged lines); the town panel (rations, tax, work, ages, the next tick); townsfolk on the roads (Crowd Kit, drawn as Tabard people by the army tiers) |
 | `tests/*.test.mjs` | node: grid, pathing (walls + gates for each side), camera, selection, the map's measures, 200-worker marches; R2: the empire formulas (`empire`), building, roads, gates, fires, growth in the real sim (`town`), the empire bot (`bot`) |
+| `data/foes.json`, `data/combat.json` | R3: the creeps of the lairs, the Black Keep's soldiers and the Rebels (the reference's numbers, our names and looks); every fighting rule's numbers (counters, armour, ranks, difficulty, the Regent's Strength, lairs, waves, captains, the Keep's garrison, the hero, the Warrior's book) |
+| `js/sim/combat.js`, `hero.js`, `foes.js` | R3: fighting (blows, missiles, counters, armour, ranks, looking for a fight, chasing, towers, buildings hit, raiders breaking walls, kill XP, deaths); the Warrior (XP curve, weapon skills, book, lives, revive, camp, Taunt); the foes (the Regent's Strength, lairs, waves, the Keep's garrison and respawn, victory, defeat) |
+| `js/client/army-ui.js` | R3: unit and foe cards with their numbers, the hero's card and skills window, the barracks' training and queue, towers' arrows, the Strength and raid clock, wave banners, level-up moments, the hero-hit edge pulse and arrow, the win and lose screens |
+| `tests/setup.mjs`, `tests/fight.test.mjs` | R3: the shared sim set-up; the fighting rules in the real sim (14 tests) |
+| `tests/r3-shots.mjs`, `tests/contrast.mjs` | R3: the browser walk-through (desktop + phone, shots in `tests/shots/r3/`); friend / foe marks measured against three grounds |
+| `tools/r3-run.mjs`, `hero-sims.mjs`, `frame-battle.mjs`, `load-time.mjs` | R3: the 30-minute bot run (+ the boss assault with `--boss`); the Warrior 1v1 / 1v2 / 1v3 sims; the phone frame in a 300-unit battle; first / second visit load times |
 | `tests/r1-shots.mjs`, `tests/r2-shots.mjs`, `tests/walk.mjs` | the browser looks (shots in `tests/shots/r1/`, `r2/`; R2 played with the mouse, keys and taps) and the strict screen walk |
 | `tools/march-preview.mjs`, `march-sim.mjs`, `frame-cost.mjs`, `empire-bot.mjs`, `r2-probe.mjs` | the map as a picture + its measures; the 200-worker march; the phone frame check (`--town`: a grown town first); the 30-minute empire bot run; a quick look at a bot-built town |
 
 Round checklist: `D:\playground\agent\crownmarch-checklist.md` ("Rounds (RESUME HERE)").
+
+## R3 hand-back (2026-12-17)
+
+- **Play:** `http://localhost:8401/prototypes/crownmarch/` → Play the March. Your wagon and your Warrior (the gold ring)
+  wait at the Crossing. Unpack, build a town hall, roads, huts, farms, a barracks (it trains at once), walls with gates and
+  watch towers before the grace period ends (the clock under the numbers strip). Take the Warrior (Y, or his chip) to the
+  creeps near the lairs; spend his points in his skills window (N). The Black Keep is in the north-west.
+- **Checked:** see "R3 results" in the checklist — the node tests, the 30-minute bot run, the boss reached and killed with the
+  Keep turned down, the hero sims, the phone frame in a 300-unit battle, the load times, the contrast measure, the browser
+  walk-through and the strict screen walk on desktop + phone.
+- **Not checked:** a real phone and a real controller; sound (none yet); how a long session feels to a person.
+- **Guessed (ours):** PLAN "R3 — first fights, as built".
+- **Not yet played by a person.**
 
 ## R2 hand-back (2026-12-17)
 
@@ -92,6 +110,10 @@ Round checklist: `D:\playground\agent\crownmarch-checklist.md` ("Rounds (RESUME 
 - **Not yet played by a person.**
 
 ## History
+
+- **R3 (2026-12-17)** — first fights: the playable solo slice (see the Status line and the hand-back above). Fellhost's
+  army renderer gained `ensure`, `bakeStore` (`js/render/bake-store.js`), `lazyNear` and `look.scale` (all optional);
+  the House Kit's grid forts are used for the Keep's curtain (no kit change).
 
 - **R1 (2026-12-17)** — ground, camera, orders (see the Status line and the hand-back above). Fellhost's army renderer
   gained three optional inputs for it (`groundAt`, `nearOnly`, `qualityOverride`); Fellhost itself is unchanged.

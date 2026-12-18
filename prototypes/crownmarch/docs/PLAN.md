@@ -229,7 +229,7 @@ Every number lives in `data/tuning.json` (game standards §12) so the owner can 
 |---|---|---|
 | Unit stats | life, damage base, armour, range, cooldown, cost per unit (`units.json`) | kept; damage = base + 1 (G2); missing cooldowns/speeds ours (G7) |
 | Damage vs armour | constant 0.01 | ours: reduction `0.01a/(1+0.01a)` (G4) |
-| Counters | 8 attack × 8 armour table (engine order unknown) | ours: four kinds (blade, arrow, siege, magic) × four armours (light, heavy, building, hero) in a clear loop (G3) |
+| Counters | 8 attack × 8 armour table (engine order unknown) | ours: five attack kinds (blade, arrows, siege, magic, and dread — the reference's chaos, the Keep's and the monsters') × four armours (light, heavy, building, hero) in a clear loop (G3; R3 numbers in "R3 — as built") |
 | Ranks | 5 / 10 / 25 / 50 / 100 / 200 kills → +10 (ours) / 20 / 30 / 50 / 75 / 100 % damage | kept |
 | Walls | 5 tiers, life 200 → 10,000, armour 10 → 200 | kept (Strong Wall life ours, G8) |
 | Gates | 5 tiers; close refused if any unit within 150 (10 m) or an item within 300 | kept; our gates also open by themselves for your side |
@@ -323,6 +323,61 @@ any player's buildings counts (co-op allies); gates open for any player's people
 1.5 s with nobody within 10 m (the reference's 150); the wooden wall costs 20 wood (G8). Numbers live in
 `data/buildings.json`, `data/ages.json` and `data/tuning.json` (groups Empire, Workers, Town).
 
+**R3 — first fights, as built (2026-12-17).** Pure sim modules: `js/sim/combat.js` (life, blows, missiles, the counter
+table, armour, ranks, looking for a fight, chasing, towers, buildings hit and destroyed, raiders breaking walls, kill XP,
+deaths), `js/sim/hero.js` (the Warrior), `js/sim/foes.js` (the Regent's Strength, lairs, waves, the Keep's garrison, victory
+and defeat); data in `data/units.json` (your units, ages 1–6, and the hero), `data/foes.json` (53 creeps, the Keep's
+soldiers, Rebels — the reference's numbers under our names), `data/combat.json` (every rule's numbers). The choices the
+reference does not set, said here once (all ours):
+- **Sides.** Seats 0, 1, 2… are the players (co-op: all one side); the foes are negative seats: −1 the Rebels, −2 the Keep
+  (the garrison and the waves), −3 the creeps of the lairs. Foes never fight each other.
+- **Counters (G3).** Five attack kinds × four armours (`combat.json counters`): blade 1 / 0.8 / 0.5 / 1 on light / heavy /
+  building / hero; arrows 1.5 / 0.5 / 0.35 / 1; siege 0.5 / 1 / 1.5 / 0.75; magic 1.25 / 1.25 / 0.75 / 0.75; dread (the
+  Keep's and the monsters', the reference's "chaos") 1 everywhere. The reference's armour types map to ours: small → light,
+  large / normal → heavy; our swordsmen line and catapults are heavy (so arrows glance off them), club men, throwers, archers
+  light. Armour cuts a blow by 0.01·a / (1 + 0.01·a) (G4).
+- **Damage = base + 1** (G2); missing cooldowns 1.5 s for archers (G7); Veteran +10 % (G12); catapults splash 2.5 m
+  (everyone in it takes half).
+- **Fighting behaviour** (engine rules in the reference): a unit standing or attack-moving takes the nearest enemy within
+  25 m (or its reach + 5); a guard chases at most 30 m past where it stood, then walks back; an attack-move chases twice
+  that and walks on; a plain move ignores enemies; hold fights only what is within reach; patrol = attack-move there and
+  back. Foes also take players' buildings when no unit is near. Missiles fly at 30 m/s (boulders 22 m/s) and hit their
+  mark. A melee fighter walks straight at its mark (no sidestep — sidestepping round the mark made them circle it).
+- **Raiders.** Waves march on a flow field (`flow.js` side `'raiders'`) where the players' own walls, gates and buildings
+  cost 300 (≈ 30 cells of walking): they go round a wall when there is a way and break through when there is none — the next
+  cell of their way being a wall makes them attack it.
+- **Grace.** Your people and buildings cannot be hurt for the first 600 s (the reference); the Hut tier is never hurt (the
+  reference's huts carry invulnerability), not even by house fires.
+- **Lairs.** The March's 86 lairs; the 23 harder ones use the reference's "+½ Strength" offset; a hero within 133 m wakes a
+  lair; a town hall within 133 m or any building within 33 m keeps it quiet; creeps stand at their lair, chase 40 m.
+  Table 1's missing level-4 row (a copy slip in the reference) is the young prowler.
+- **Waves.** As the reference (timings, army sizes by difficulty, captains' attribute formulas, the big army every 300 s
+  from 900 s, a hunted unit or building every 90 s); they gather at the foot of the causeway. Captains' base damage 2 (ours).
+  Difficulty is one tuning value (default Normal; the lobby vote is R8).
+- **The Black Keep's layout (ours).** The crag's top ringed by a curtain wall on the 4 m grid (the same wall pieces a player
+  lays, in the castle stone: `march.js keepCurtain`), an 8 m gateway where the causeway comes up and a postern toward the
+  ford (both open: the reference's castle is a maze of open ways), crenellated towers; the House Kit's lone castle (walled
+  bailey, keep) inside. 30 of the reference's 127: 9 Keep Guards (stationary, 83 m reach) at the curtain's towers, 7 Crown
+  Guards and 5 Keep Catapults (stationary) in the outer ward, 5 Rebel Guardians at the top of the causeway, 2 Court Mages,
+  the Warmaster and the High Adviser in the bailey, the Iron Regent before his keep's door. Each back at its spot 600 s after
+  it dies. Drawn bigger than a person (ours: guards 1.15–1.5×, the Iron Regent 2.4×). `keepPower` (tuning, default 1 = the
+  reference) scales the garrison's life, damage, armour and regeneration — with the reference's numbers the Iron Regent
+  (400,000 life, armour 1,000, 50,000 a blow) is an end-game fight, out of reach of an Iron Age army.
+- **The hero (G1, G13).** Base life 150, damage 10, a blow every 2 s, 4.2 m/s; XP for the next level = 3 × a quest's XP at
+  that level; kill XP shared among your heroes within 167 m (none near: nobody gets it); a level up heals him; he revives at
+  full life at the nearest waystone 2 s after a death, safe for 15 s; his death does not kill the empire's army (the
+  reference kills a *hero player's* hired troops; our solo seat is both, and its army is the empire's). Taunt's cooldown is
+  8 s (the reference 0.5 s). In the solo slice one seat is both an empire and a hero (the Warrior starts beside the wagon).
+- **Defeat** = every seat out: its hero fallen (no lives) and its empire fallen (its last town hall lost after it started) or
+  never started with nobody left; the reference's 60 s, then the lose screen. Victory = the Iron Regent dies (D4).
+- **Kills give no gold** (the reference's kill trigger gives none); each empire kill +5 happiness (the reference).
+- **Deserters** walk to the Burnt Fields unharmed (nobody turns on them on the way) and stay there as Rebels.
+- **Drawn:** troop types bake when a unit of them first comes within ~350 m of the view (Fellhost `army.ensure`), kept in
+  IndexedDB between visits (`bake-store.js`); near characters built on first need; your marks blue discs, foes red / orange
+  diamonds, your hero a gold ring (lessons rule 104a), marks growing with the camera's distance past 55 m; life bars over
+  the hurt and the chosen; arrows, spears, stones and boulders in flight; the catapult = the House Kit's trebuchet built at a
+  third with two crew; the wagon pulled by two Fauna Kit oxen with a driver; inside the Keep the camera looks down at 66°.
+
 **Random maps — the same recipe.** A seeded generator places: the start in the middle; the fortress in a random
 corner or edge on high ground with one causeway; rebel lands beside it; two trader towns on opposite sides, each ≥ 0.75
 of the map's side apart; six waystones on the edges; lairs spread by a minimum spacing (130 m) and about a quarter harder ones
@@ -398,6 +453,8 @@ retuned).** `js/client/units.js` TIERS, passed to Fellhost's `createArmyRenderer
    the whole visit (a second battle prepares in 0.75 s). Still to build (R3, when the age table brings dozens of
    kinds): bake a kind only when it first appears (now every kind bakes at load — R1 has two), keep bakes in IndexedDB
    between visits (or pre-bake to files if that measures cheaper), and drop the least-seen kind past the cap.
+   **R3 built the first two** (Fellhost `army.ensure` + `bake-store.js`; numbers in the checklist's "R3 results"); dropping
+   the least-seen kind past the cap is still to do (a 340-unit battle with 10 kinds stayed in budget).
 4. **Measured** (R1 acceptance, `tools/frame-cost.mjs`: phone-sized page 390 × 844, Low, processor 4× slower, desktop
    graphics card, 300 units marching, 20 chosen): numbers in `agent/crownmarch-checklist.md` "R1 results".
 

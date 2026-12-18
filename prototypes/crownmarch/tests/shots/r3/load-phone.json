@@ -1,0 +1,58 @@
+{
+ "size": [
+  390,
+  844
+ ],
+ "quality": "low",
+ "cpu": 1,
+ "runs": [
+  {
+   "run": 1,
+   "secs": 12.298,
+   "bakes": {
+    "hits": 0,
+    "misses": 2,
+    "puts": 2,
+    "failed": 0,
+    "readMs": 0
+   },
+   "baked": [
+    {
+     "troop": "Townsperson",
+     "stored": false,
+     "ms": 182
+    },
+    {
+     "troop": "Warrior",
+     "stored": false,
+     "ms": 139
+    }
+   ],
+   "errors": []
+  },
+  {
+   "run": 2,
+   "secs": 9.074,
+   "bakes": {
+    "hits": 2,
+    "misses": 0,
+    "puts": 0,
+    "failed": 0,
+    "readMs": 135.20000004768372
+   },
+   "baked": [
+    {
+     "troop": "Townsperson",
+     "stored": true,
+     "ms": 182
+    },
+    {
+     "troop": "Warrior",
+     "stored": true,
+     "ms": 139
+    }
+   ],
+   "errors": []
+  }
+ ]
+}

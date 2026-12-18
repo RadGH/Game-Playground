@@ -55,5 +55,32 @@ export default {
     { name: 'town-panel', open: async page => { await page.evaluate(() => window.crownmarch.panel.open()); await page.waitForSelector('.cm-tp .cm-step'); },
       input: ['click:[data-tp=rations][data-by="1"]', 'wait:600'], area: '.uk-win', close: esc },
     { name: 'play-menu', open: async page => { await page.locator('.cm-hud-menu').click(); await page.waitForSelector('.cm-menu-list'); }, close: esc },
+    // R3: the hero's card and his skills window, a soldier's card with its numbers, a barracks training (its queue), a foe's card
+    { name: 'hero-card', open: async page => { await page.evaluate(() => { const a = window.crownmarch; a.chooseBuilding(null); a.chooseHero(); }); await page.waitForSelector('.cm-card [data-cmd=heroskills]'); },
+      live: true, input: ['KeyW:600', 'wait:300'], inputPhone: async page => { await page.locator('[data-cmd=amove]').tap(); await page.waitForTimeout(400); } },
+    { name: 'hero-skills', open: async page => { await page.evaluate(() => window.crownmarch.units.test({ what: 'xp', n: 3000 })); await page.waitForTimeout(800); await page.evaluate(() => window.crownmarch.command('heroskills')); await page.waitForSelector('.cm-hero .cm-skill'); },
+      input: ['click:[data-hero-skill=sword]', 'wait:900'], area: '.uk-win', close: esc },
+    { name: 'barracks', open: async page => {
+        const b = await page.evaluate(async () => { const a = window.crownmarch, w = a.units.list.find(u => u && u.kind === 'worker'); await a.units.test({ what: 'raise', kind: 'townhall', x: w.x - 30, z: w.z - 20, age: 4 }); return a.units.test({ what: 'raise', kind: 'barracks', x: w.x + 20, z: w.z + 10, age: 4 }); });
+        await page.waitForFunction(id => window.crownmarch.town.buildings.get(id) && !window.crownmarch.town.buildings.get(id).site, b.id, { timeout: 10000 });
+        await page.evaluate(id => { const a = window.crownmarch, bb = a.town.buildings.get(id); a.select(new Set()); a.jumpTo(bb.x, bb.z); a.chooseBuilding(bb); }, b.id);
+        await page.waitForSelector('.cm-card [data-cmd=train]'); },
+      input: ['click:[data-cmd=train][data-arg=clubman]', 'wait:900'], inputPhone: async page => { await page.locator('[data-cmd=train][data-arg=clubman]').tap(); await page.waitForTimeout(900); } },
+    { name: 'unit-card', open: async page => {
+        await page.waitForFunction(() => window.crownmarch.units.list.some(u => u && u.kind === 'thrower' && !u.dead), null, { timeout: 15000 });
+        await page.evaluate(() => { const a = window.crownmarch, s = a.units.list.find(u => u && u.kind === 'thrower' && !u.dead); a.chooseBuilding(null); a.select(new Set([s.id])); a.jumpTo(s.x, s.z); a.cam.dist = 40; });
+        await page.waitForSelector('.cm-card .cm-stat-grid'); },
+      live: true, input: ['KeyW:600', 'wait:300'], inputPhone: async page => { await page.locator('[data-cmd=hold]').tap(); await page.waitForTimeout(400); } },
+    { name: 'foe-card', open: async page => {
+        await page.evaluate(() => { const a = window.crownmarch, w = a.units.list.find(u => u && u.kind === 'worker'); return a.units.test({ what: 'spawn', kind: 'grey_wolf', n: 1, x: w.x + 60, z: w.z + 60, seatOf: -3 }); });
+        await page.waitForTimeout(1500);
+        await page.evaluate(() => { const a = window.crownmarch, f = a.units.list.find(u => u && u.kind === 'grey_wolf' && !u.dead); a.select(new Set()); a.inspect = f.id; a.jumpTo(f.x, f.z); a.cam.dist = 40; a.command('noop'); });
+        await page.waitForSelector('.cm-card .cm-foe'); },
+      live: true, input: ['KeyW:600', 'wait:300'], inputPhone: async page => { await page.locator('[data-tool=grid]').tap(); await page.waitForTimeout(400); } },
+    // the end of the game: lose (everyone has fallen; Back to the title reloads), then win (the Iron Regent falls) — each its own screen
+    { name: 'lose', open: async page => { await page.evaluate(() => { const a = window.crownmarch; a.units.test({ what: 'lose' }); a.units.worker.postMessage({ t: 'speed', speed: 12 }); }); await page.waitForSelector('.cm-end-lose', { timeout: 60000 }); await page.waitForTimeout(600); },
+      close: async (page, ctx) => { await tapOr(page, ctx, '[data-end=title]'); await mode(page, 'title'); await page.waitForTimeout(1500); } },
+    { name: 'win', open: async (page, ctx) => { await tapOr(page, ctx, '[data-act=play]'); await mode(page, 'play'); await page.waitForTimeout(1500); await page.evaluate(() => window.crownmarch.units.test({ what: 'win' })); await page.waitForSelector('.cm-end-win', { timeout: 15000 }); await page.waitForTimeout(600); },
+      input: ['click:[data-end=stay]', 'wait:600'], inputPhone: async page => { await page.locator('[data-end=stay]').tap(); await page.waitForTimeout(600); } },
   ],
 };

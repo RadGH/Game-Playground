@@ -14,13 +14,18 @@
 // R2: walls and gates are just blocked cells (BLOCK.BUILD / BLOCK.GATE), so a shut gate reroutes every field on its
 // next use; open fields for other sides come with per-side gate rules.
 export const UNREACHED = 0xFFFFFFFF;
-const RING = 64;      // bucket ring size: larger than the dearest single step (22)
+const RING = 512;     // bucket ring size: larger than the dearest single step (22; a raider's step into a wall 22 + RAID)
+/** R3: what a step through one of the players' walls, gates or buildings costs a raider (the foes' waves): about 30
+ *  cells of walking round — they go round a wall when there is a way, and break through when there is none. */
+export const RAID = 300;
 
 export function createFlows(grid, { max = 24 } = {}) {
   const { nx, nz, N, block } = grid;
   const pass = grid.gatePass || new Uint8Array(N);
   /** Blocked for this side? The players' side walks through its own unlocked gates (shut or open: they open as it comes). */
-  const shut = (q, side) => block[q] !== 0 && !(side === 'players' && block[q] === 8 && pass[q] === 1);
+  // raiders (R3): only rock, water and trees stop them; the players' walls, gates and buildings are dear to cross (they break them)
+  // (only the players' own walls — grid.owner, set by town.js — not the Keep's or the trader towns')
+  const shut = (q, side) => side === 'raiders' ? (block[q] & 3) !== 0 || ((block[q] & 12) !== 0 && !(grid.owner && grid.owner[q] > 0)) : block[q] !== 0 && !(side === 'players' && block[q] === 8 && pass[q] === 1);
   const cache = new Map();      // key → field
   let stamp = 0;
   const buckets = Array.from({ length: RING }, () => []);
@@ -44,7 +49,7 @@ export function createFlows(grid, { max = 24 } = {}) {
           const q = jj * nx + ii;
           if (shut(q, side)) continue;
           if (k >= 4 && (shut(j * nx + ii, side) || shut(jj * nx + i, side))) continue;    // no cutting a blocked corner
-          const nd = d + (k < 4 ? 10 : 14) * grid.cost(q) / 10;
+          const nd = d + (k < 4 ? 10 : 14) * grid.cost(q) / 10 + (side === 'raiders' && (block[q] & 12) ? RAID : 0);
           const ndi = Math.round(nd);
           if (ndi < dist[q]) { dist[q] = ndi; buckets[ndi % RING].push(q); pending++; }
         }
@@ -56,7 +61,7 @@ export function createFlows(grid, { max = 24 } = {}) {
   }
 
   /** Still good? A players' field only cares about walls and buildings; an enemy field also about gates shutting. */
-  const fresh = f => f.version === grid.version && (f.side === 'players' || f.gv === grid.gateVersion);
+  const fresh = f => f.version === grid.version && (f.side === 'players' || f.side === 'raiders' || f.gv === grid.gateVersion);
   const api = {
     field(goals, key = null, side = 'players') {
       const k = (key ?? goals.join(',')) + '|' + side;

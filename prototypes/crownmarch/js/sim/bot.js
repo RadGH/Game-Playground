@@ -8,9 +8,13 @@
 //   const bot = createEmpireBot(sim, seat, { instant })   instant: every site finished at once (pictures, frame checks)
 //   bot.step()                                           call every sim step (it thinks twice a second)
 //   bot.plan                                             what it means to build, in order
+// R3: it trains soldiers at its barracks (the best its age allows, melee and ranged), turns a barracks into an Improved
+// Barracks and another into an Archery Range in the Bronze Age, keeps its army at a gathering spot inside the walls and
+// sends it at any foe that comes within 150 m of the town hall; createHeroBot plays its Warrior (lairs near home, a point
+// a level into the axe, a camp when hurt, home to help when the town is attacked).
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
-export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt = 15 } = {}) {
+export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt = 15, army = 24 } = {}) {
   const W = S.works, g = S.grid, em = W.emp(seat), E = em.E, town = W.town, K = W.town.K;
   let phase = 'drive', thinkAt = 0, hall = null, plan = [], placed = 0, log = [];
   const say = t => log.push(`${Math.round(S.time)} s: ${t}`);
@@ -44,10 +48,15 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
     }
     // the town's comforts and services round the hall, beside the streets
     const by = (di, dj, k, side) => [hi + 1 + di * (4 + k) + (dj ? side * 3 : 0), hj + 1 + dj * (4 + k) + (di ? side * 3 : 0)];
-    P.splice(6, 0, { kind: 'campfire', at: [hi - 2, hj - 2] }, { kind: 'woodcutter', at: null, wood: true });
+    P.splice(6, 0, { kind: 'campfire', at: [hi - 2, hj - 2] }, { kind: 'woodcutter', at: null, wood: true }, { kind: 'barracks', at: by(0, 1, 6, 1) });
     P.push({ kind: 'foundation', at: by(1, 0, 0, -1), then: 'market' }, { kind: 'foundation', at: by(-1, 0, 0, 1), then: 'firestation' },
       { kind: 'foundation', at: by(0, 1, 0, -1), then: 'tavern' }, { kind: 'foundation', at: by(0, -1, 0, 1), then: 'chapel' },
-      { kind: 'campfire', at: [hi + 5, hj + 5] }, { kind: 'barracks', at: by(0, 1, 6, 1) }, { kind: 'tower', at: [hi + 1 + 16 * 1, hj + 1 + 4], age: 2 });
+      { kind: 'campfire', at: [hi + 5, hj + 5] }, { kind: 'tower', at: [hi + 1 + 16 * 1, hj + 1 + 4], age: 2 });
+    // R3: a watch tower beside every gate (inside the wall), a second barracks, a third
+    for (const [di, dj, si, sj] of arms) { const wi = si + di * (wallAt - 1), wj = sj + dj * (wallAt - 1); P.push({ kind: 'tower', at: [wi + (dj ? 2 : 0), wj + (di ? 2 : 0)], age: 2 }, { kind: 'tower', at: [wi - (dj ? 2 : 0), wj - (di ? 2 : 0)], age: 2 }); }
+    P.push({ kind: 'barracks', at: by(0, -1, 6, -1) }, { kind: 'barracks', at: by(1, 0, 6, 1), age: 5 });
+    // R3: the first farm early (food is what an army and a growing town run out of first)
+    const f0 = P.findIndex(p => p.kind === 'farm'); if (f0 > 2) P.splice(2, 0, P.splice(f0, 1)[0]);
     return P;
   }
   /** Find a spot near `at` (spiral) where a kind may go. */
@@ -92,11 +101,16 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
     else if (E.happy < 350 && E.tax > 0) cmd({ t: 'econ', tax: E.tax - 1 });
     // ages when the money is there
     if (!E.ageUp && E.age < (S.tuning?.ageCap ?? 4)) { const r = cmd({ t: 'age' }); if (r.ok) say(`age ${E.age + 1} started`); }
-    // workers: up to 12, a third of them chopping
-    if (workers.length + (hall.train?.length || 0) < 12 && E.gold > 200 && !hall.upgrading) cmd({ t: 'train', id: hall.id });
+    // workers: up to 16; everyone but three builders chops (R3: wood is what the army and the towers wait on)
+    if (workers.length + (hall.train?.length || 0) < 16 && E.gold > 200 && E.wood > 600 && !hall.upgrading) cmd({ t: 'train', id: hall.id });
     const choppers = workers.filter(u => u.job?.kind === 'chop');
     const idle = workers.filter(u => !u.job && u.state !== 'move');
-    if (choppers.length < Math.ceil(workers.length / 3) && idle.length) cmd({ t: 'chop', ids: [idle.pop().id], tree: -1 });
+    while (choppers.length < workers.length - 3 && idle.length > 1) { const u = idle.pop(); cmd({ t: 'chop', ids: [u.id], tree: -1 }); choppers.push(u); }
+    // food running short (eaten more than made): a farm goes to the front of the plan
+    if (E.last && E.last.made < E.last.need && E.food < E.last.need * 40) {
+      const k = plan.findIndex((p, i) => i >= placed && p.kind === 'farm');
+      if (k > placed) plan.splice(placed, 0, plan.splice(k, 1)[0]);
+    }
     // the next things in the plan, while there are idle builders and the price
     const builders = idle.length ? idle : instant ? workers : [];
     let tries = 0;
@@ -105,7 +119,14 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
       if (P.late && E.age < 2 && !instant) break;
       if (P.age && E.age < P.age) { placed++; continue; }
       const k = K[P.kind];
-      if (E.gold < k.gold + 20 || E.wood < k.wood + 50) break;
+      // (the first four ages come first: their price is kept back from the plan until the Copper Age)
+      const nx = E.age < 4 && S.ages?.ages?.[E.age], rg = nx && !E.ageUp ? nx.gold : 0, rw = nx && !E.ageUp ? nx.wood : 0;
+      if (E.gold < k.gold + 20 + rg || E.wood < k.wood + 50 + rw) {
+        // waiting on the price: after 60 s, put it to the end of the plan (cheaper things first)
+        P.waitFrom ??= S.time;
+        if (S.time - P.waitFrom > 60 && !P.moved) { P.moved = true; plan.push(plan.splice(placed, 1)[0]); }
+        break;
+      }
       let r = null;
       if (P.line) {
         const cells = P.line.filter(([i, j]) => town.check(E, seat, P.kind, i, j, { free: true }).reason !== 'There is a road here already.');
@@ -119,12 +140,60 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
     }
     // finished foundations become what they were laid for
     for (const b of town.buildings.values()) if (b.seat === seat && b.then && !b.site && !b.upgrading && b.kind === 'foundation') { const r = cmd({ t: 'upgrade', id: b.id, to: b.then }); if (r.ok) { if (instant) { b.upgrading.progress = b.upgrading.need; } delete b.then; } }
+    army3();
     // idle builders help any site nobody works on
     const lonely = [...town.buildings.values()].filter(b => b.seat === seat && b.site && !b.crew);
     for (const b of lonely) { const u = idle.shift(); if (!u) break; cmd({ t: 'work', ids: [u.id], id: b.id }); }
   }
 
+  // ---------------------------------------------------------------- R3: the army
+  const SOLDIER_BEST = { barracks: ['maceman', 'stoneclub', 'clubman2', 'clubman'], barracks2: ['swordsman2', 'swordsman'], archery: ['archer2', 'archer'], siege: ['catapult'] };
+  const RANGED_BEST = { barracks: ['thrower', 'stonethrower'] };
+  let armyAt = 0, sent = false;
+  const rally = () => { const K = S.march.places.keep.at, d = Math.hypot(K[0] - hall.x, K[1] - hall.z) || 1; return [hall.x + (K[0] - hall.x) / d * 22, hall.z + (K[1] - hall.z) / d * 22]; };
+  function army3() {
+    const U = W.unitRow;
+    const soldiers = S.units.filter(u => u.seat === seat && !u.dead && !u.hd && !u.civil && u.kind !== 'worker' && u.kind !== 'wagon');
+    // train: every finished barracks keeps two in its queue while the army is short
+    const queued = W.queued(seat);
+    for (const b of town.buildings.values()) {
+      if (b.seat !== seat || b.site || b.upgrading || !K[b.kind].trains || K[b.kind].hall) continue;
+      if ((b.train?.length || 0) >= 2 || soldiers.length + queued >= army) continue;
+      // keep wood for the town: always 500 back, and 900 while the plan is unfinished before the grace period ends
+      if (E.wood < 500 || (S.time < (S.tuning.grace ?? 600) - 180 && E.wood < 900 && placed < plan.length)) continue;
+      const ranged = (RANGED_BEST[b.kind] || []).find(k => (U(k).age || 1) <= E.age);
+      const melee = (SOLDIER_BEST[b.kind] || []).find(k => (U(k).age || 1) <= E.age);
+      const pick = ranged && soldiers.filter(u => u.range > 4).length < soldiers.length * 0.4 ? ranged : melee || ranged;
+      if (pick && E.gold >= (U(pick).gold || 0) + 30 && E.wood >= (U(pick).wood || 0) + 100) cmd({ t: 'train', id: b.id, what: pick });
+    }
+    // the Bronze Age: barracks into an Improved Barracks, the second into an Archery Range (via an Improved Barracks)
+    if (E.age >= 5) {
+      const bs = [...town.buildings.values()].filter(b => b.seat === seat && !b.site && !b.upgrading && (b.kind === 'barracks' || b.kind === 'barracks2') && !b.train?.length);
+      const want = [...town.buildings.values()].filter(b => b.seat === seat && b.kind === 'archery').length ? null : 'archery';
+      for (const b of bs) {
+        if (b.kind === 'barracks' && E.gold > 300) { const r = cmd({ t: 'upgrade', id: b.id, to: 'barracks2' }); if (r.ok) { if (instant) b.upgrading.progress = b.upgrading.need; break; } }
+        if (b.kind === 'barracks2' && want && [...town.buildings.values()].filter(q => q.seat === seat && q.kind === 'barracks2').length > 1) { const r = cmd({ t: 'upgrade', id: b.id, to: want }); if (r.ok) { if (instant) b.upgrading.progress = b.upgrading.need; break; } }
+      }
+    }
+    if (S.time < armyAt) return;
+    armyAt = S.time + 2;
+    // foes near the town: everyone at them; else back to the gathering spot
+    const R2 = 150 * 150;
+    const foes = S.units.filter(u => u.seat < 0 && !u.dead && (u.x - hall.x) ** 2 + (u.z - hall.z) ** 2 < R2);
+    const free = soldiers.filter(u => u.state !== 'fight');
+    if (foes.length) {
+      const f = foes.sort((a, b) => ((a.x - hall.x) ** 2 + (a.z - hall.z) ** 2) - ((b.x - hall.x) ** 2 + (b.z - hall.z) ** 2))[0];
+      if (free.length) { S.order(free.map(u => u.id), f.x, f.z, { mode: 'amove', loose: true }); if (!sent) say(`army out to ${f.kind}`); sent = true; }
+    } else {
+      sent = false;
+      const [rx, rz] = rally();
+      const away = free.filter(u => (u.x - rx) ** 2 + (u.z - rz) ** 2 > 30 * 30 && u.state !== 'move');
+      if (away.length) S.order(away.map(u => u.id), rx, rz, { mode: 'amove', loose: true });
+    }
+  }
+
   return {
+    get hall() { return hall; },
     step() {
       if (S.time < thinkAt) return;
       thinkAt = S.time + 0.5;
@@ -132,4 +201,43 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
     },
     get plan() { return plan; }, get placed() { return placed; }, get phase() { return phase; }, log,
   };
+}
+
+/**
+ * A bot for a seat's hero (R3): spends every point into one skill (the axe by default: strength = life and damage),
+ * hunts creeps at the lairs within reach of home (the nearest first; a harder lair only from level 8), rests at a camp
+ * under 40 % life, goes home to the town when foes come near it, and keeps out of the Black Keep's land.
+ *   const hb = createHeroBot(sim, seat, { skill: 'axe', home: () => [x, z], reach: 450 })   hb.step() every sim step
+ */
+export function createHeroBot(S, seat, { skill = 'axe', home = null, reach = 450 } = {}) {
+  let thinkAt = 0, lairAt = null, log = [], rs = 99 + seat * 7;
+  const rnd = () => { rs = (rs * 1103515245 + 12345) >>> 0; return rs / 4294967296; };
+  const say = t => log.push(`${Math.round(S.time)} s: ${t}`);
+  const keep = S.march.places.keep, KR = keep.gorge.outer + 60;
+  function think() {
+    const h = S.heroes.of(seat); if (!h || h.dead || h.hd.fallen) return;
+    const hd = h.hd;
+    while (hd.points > 0) { const r = S.heroCmd(seat, { t: 'spend', skill }); if (!r.ok) break; }
+    if (hd.reviving || hd.camp) return;
+    const base = home ? home() : S.march.places.crossing.at;
+    // hurt: rest (a camp needs 50 m clear of foes; else walk home first)
+    if (h.hp < h.maxHp * 0.4) {
+      const r = S.heroCmd(seat, { t: 'camp' });
+      if (r.ok) { say(`camp ${Math.round(r.secs)} s`); return; }
+      if (h.state !== 'move' || h.mode !== 'move') S.order([h.id], base[0], base[1], { mode: 'move' });
+      return;
+    }
+    if (h.state === 'fight') return;
+    // the town attacked: home
+    const foesHome = S.units.some(u => u.seat < 0 && !u.dead && (u.x - base[0]) ** 2 + (u.z - base[1]) ** 2 < 150 * 150);
+    if (foesHome && (h.x - base[0]) ** 2 + (h.z - base[1]) ** 2 > 60 * 60) { if (h.mode !== 'amove' || h.state !== 'move') { S.order([h.id], base[0], base[1], { mode: 'amove' }); say('home to defend'); } return; }
+    // the nearest lair within reach of home, out of the Keep's land
+    if (!lairAt || S.time > lairAt.until) {
+      const ok = S.march.lairs.filter(l => (!l.hard || hd.level >= 8) && Math.hypot(l.x - base[0], l.z - base[1]) < reach && Math.hypot(l.x - keep.at[0], l.z - keep.at[1]) > KR);
+      ok.sort((a, b) => Math.hypot(a.x - h.x, a.z - h.z) - Math.hypot(b.x - h.x, b.z - h.z));
+      const pick = ok[Math.floor(rnd() * Math.min(3, ok.length))] || ok[0];
+      if (pick) { lairAt = { l: pick, until: S.time + 150 }; S.order([h.id], pick.x + 8, pick.z + 8, { mode: 'amove' }); say(`to ${pick.id} (level ${hd.level})`); }
+    }
+  }
+  return { step() { if (S.time < thinkAt) return; thinkAt = S.time + 0.5; think(); }, log };
 }

@@ -1,0 +1,752 @@
+[
+ {
+  "level": 1,
+  "foes": 1,
+  "wins": "5/5",
+  "meanSecs": 2,
+  "meanLifeLeft": 100,
+  "kinds": "goblin_pup",
+  "res": [
+   {
+    "kind": "goblin_pup",
+    "won": true,
+    "secs": 2,
+    "lifeLeft": 100,
+    "foeLife": 5.25,
+    "foeDmg": 1.1
+   },
+   {
+    "kind": "goblin_pup",
+    "won": true,
+    "secs": 2,
+    "lifeLeft": 100,
+    "foeLife": 5.25,
+    "foeDmg": 1.1
+   },
+   {
+    "kind": "goblin_pup",
+    "won": true,
+    "secs": 2,
+    "lifeLeft": 100,
+    "foeLife": 5.25,
+    "foeDmg": 1.1
+   },
+   {
+    "kind": "goblin_pup",
+    "won": true,
+    "secs": 2,
+    "lifeLeft": 100,
+    "foeLife": 5.25,
+    "foeDmg": 1.1
+   },
+   {
+    "kind": "goblin_pup",
+    "won": true,
+    "secs": 2,
+    "lifeLeft": 100,
+    "foeLife": 5.25,
+    "foeDmg": 1.1
+   }
+  ]
+ },
+ {
+  "level": 1,
+  "foes": 2,
+  "wins": "5/5",
+  "meanSecs": 4,
+  "meanLifeLeft": 99,
+  "kinds": "goblin_pup",
+  "res": [
+   {
+    "kind": "goblin_pup",
+    "won": true,
+    "secs": 4,
+    "lifeLeft": 99,
+    "foeLife": 5.25,
+    "foeDmg": 1.1
+   },
+   {
+    "kind": "goblin_pup",
+    "won": true,
+    "secs": 4,
+    "lifeLeft": 99,
+    "foeLife": 5.25,
+    "foeDmg": 1.1
+   },
+   {
+    "kind": "goblin_pup",
+    "won": true,
+    "secs": 4,
+    "lifeLeft": 99,
+    "foeLife": 5.25,
+    "foeDmg": 1.1
+   },
+   {
+    "kind": "goblin_pup",
+    "won": true,
+    "secs": 4,
+    "lifeLeft": 99,
+    "foeLife": 5.25,
+    "foeDmg": 1.1
+   },
+   {
+    "kind": "goblin_pup",
+    "won": true,
+    "secs": 4,
+    "lifeLeft": 99,
+    "foeLife": 5.25,
+    "foeDmg": 1.1
+   }
+  ]
+ },
+ {
+  "level": 1,
+  "foes": 3,
+  "wins": "5/5",
+  "meanSecs": 6,
+  "meanLifeLeft": 98,
+  "kinds": "goblin_pup",
+  "res": [
+   {
+    "kind": "goblin_pup",
+    "won": true,
+    "secs": 6,
+    "lifeLeft": 98,
+    "foeLife": 5.25,
+    "foeDmg": 1.1
+   },
+   {
+    "kind": "goblin_pup",
+    "won": true,
+    "secs": 6,
+    "lifeLeft": 98,
+    "foeLife": 5.25,
+    "foeDmg": 1.1
+   },
+   {
+    "kind": "goblin_pup",
+    "won": true,
+    "secs": 6,
+    "lifeLeft": 98,
+    "foeLife": 5.25,
+    "foeDmg": 1.1
+   },
+   {
+    "kind": "goblin_pup",
+    "won": true,
+    "secs": 6,
+    "lifeLeft": 98,
+    "foeLife": 5.25,
+    "foeDmg": 1.1
+   },
+   {
+    "kind": "goblin_pup",
+    "won": true,
+    "secs": 6,
+    "lifeLeft": 98,
+    "foeLife": 5.25,
+    "foeDmg": 1.1
+   }
+  ]
+ },
+ {
+  "level": 5,
+  "foes": 1,
+  "wins": "5/5",
+  "meanSecs": 3,
+  "meanLifeLeft": 98,
+  "kinds": "prowler grey_wolf mire_lurker",
+  "res": [
+   {
+    "kind": "prowler",
+    "won": true,
+    "secs": 3,
+    "lifeLeft": 98,
+    "foeLife": 105,
+    "foeDmg": 10.5
+   },
+   {
+    "kind": "grey_wolf",
+    "won": true,
+    "secs": 3,
+    "lifeLeft": 98,
+    "foeLife": 105,
+    "foeDmg": 10.5
+   },
+   {
+    "kind": "mire_lurker",
+    "won": true,
+    "secs": 4,
+    "lifeLeft": 96,
+    "foeLife": 105,
+    "foeDmg": 8.4
+   },
+   {
+    "kind": "prowler",
+    "won": true,
+    "secs": 3,
+    "lifeLeft": 98,
+    "foeLife": 105,
+    "foeDmg": 10.5
+   },
+   {
+    "kind": "grey_wolf",
+    "won": true,
+    "secs": 3,
+    "lifeLeft": 98,
+    "foeLife": 105,
+    "foeDmg": 10.5
+   }
+  ]
+ },
+ {
+  "level": 5,
+  "foes": 2,
+  "wins": "5/5",
+  "meanSecs": 7,
+  "meanLifeLeft": 90,
+  "kinds": "prowler grey_wolf mire_lurker",
+  "res": [
+   {
+    "kind": "prowler",
+    "won": true,
+    "secs": 7,
+    "lifeLeft": 90,
+    "foeLife": 105,
+    "foeDmg": 10.5
+   },
+   {
+    "kind": "grey_wolf",
+    "won": true,
+    "secs": 7,
+    "lifeLeft": 90,
+    "foeLife": 105,
+    "foeDmg": 10.5
+   },
+   {
+    "kind": "mire_lurker",
+    "won": true,
+    "secs": 8,
+    "lifeLeft": 88,
+    "foeLife": 105,
+    "foeDmg": 8.4
+   },
+   {
+    "kind": "prowler",
+    "won": true,
+    "secs": 7,
+    "lifeLeft": 90,
+    "foeLife": 105,
+    "foeDmg": 10.5
+   },
+   {
+    "kind": "grey_wolf",
+    "won": true,
+    "secs": 7,
+    "lifeLeft": 90,
+    "foeLife": 105,
+    "foeDmg": 10.5
+   }
+  ]
+ },
+ {
+  "level": 5,
+  "foes": 3,
+  "wins": "5/5",
+  "meanSecs": 11,
+  "meanLifeLeft": 77,
+  "kinds": "prowler grey_wolf mire_lurker",
+  "res": [
+   {
+    "kind": "prowler",
+    "won": true,
+    "secs": 11,
+    "lifeLeft": 77,
+    "foeLife": 105,
+    "foeDmg": 10.5
+   },
+   {
+    "kind": "grey_wolf",
+    "won": true,
+    "secs": 11,
+    "lifeLeft": 77,
+    "foeLife": 105,
+    "foeDmg": 10.5
+   },
+   {
+    "kind": "mire_lurker",
+    "won": true,
+    "secs": 12,
+    "lifeLeft": 76,
+    "foeLife": 105,
+    "foeDmg": 8.4
+   },
+   {
+    "kind": "prowler",
+    "won": true,
+    "secs": 11,
+    "lifeLeft": 77,
+    "foeLife": 105,
+    "foeDmg": 10.5
+   },
+   {
+    "kind": "grey_wolf",
+    "won": true,
+    "secs": 11,
+    "lifeLeft": 77,
+    "foeLife": 105,
+    "foeDmg": 10.5
+   }
+  ]
+ },
+ {
+  "level": 10,
+  "foes": 1,
+  "wins": "5/5",
+  "meanSecs": 12,
+  "meanLifeLeft": 78,
+  "kinds": "grave_watcher grove_keeper water_spirit skeleton drowned_brute",
+  "res": [
+   {
+    "kind": "grave_watcher",
+    "won": true,
+    "secs": 13,
+    "lifeLeft": 86,
+    "foeLife": 840,
+    "foeDmg": 21
+   },
+   {
+    "kind": "grove_keeper",
+    "won": true,
+    "secs": 16,
+    "lifeLeft": 71,
+    "foeLife": 840,
+    "foeDmg": 31.5
+   },
+   {
+    "kind": "water_spirit",
+    "won": true,
+    "secs": 14,
+    "lifeLeft": 74,
+    "foeLife": 840,
+    "foeDmg": 31.5
+   },
+   {
+    "kind": "skeleton",
+    "won": true,
+    "secs": 9,
+    "lifeLeft": 70,
+    "foeLife": 840,
+    "foeDmg": 31.5
+   },
+   {
+    "kind": "drowned_brute",
+    "won": true,
+    "secs": 10,
+    "lifeLeft": 88,
+    "foeLife": 840,
+    "foeDmg": 21
+   }
+  ]
+ },
+ {
+  "level": 10,
+  "foes": 2,
+  "wins": "4/5",
+  "meanSecs": 23,
+  "meanLifeLeft": 36,
+  "kinds": "grave_watcher grove_keeper water_spirit skeleton drowned_brute",
+  "res": [
+   {
+    "kind": "grave_watcher",
+    "won": true,
+    "secs": 25,
+    "lifeLeft": 58,
+    "foeLife": 840,
+    "foeDmg": 21
+   },
+   {
+    "kind": "grove_keeper",
+    "won": true,
+    "secs": 24,
+    "lifeLeft": 37,
+    "foeLife": 840,
+    "foeDmg": 31.5
+   },
+   {
+    "kind": "water_spirit",
+    "won": true,
+    "secs": 30,
+    "lifeLeft": 18,
+    "foeLife": 840,
+    "foeDmg": 31.5
+   },
+   {
+    "kind": "skeleton",
+    "won": false,
+    "secs": 19,
+    "lifeLeft": 0,
+    "foeLife": 840,
+    "foeDmg": 31.5
+   },
+   {
+    "kind": "drowned_brute",
+    "won": true,
+    "secs": 18,
+    "lifeLeft": 68,
+    "foeLife": 840,
+    "foeDmg": 21
+   }
+  ]
+ },
+ {
+  "level": 10,
+  "foes": 3,
+  "wins": "2/5",
+  "meanSecs": 22,
+  "meanLifeLeft": 40,
+  "kinds": "grave_watcher grove_keeper water_spirit skeleton drowned_brute",
+  "res": [
+   {
+    "kind": "grave_watcher",
+    "won": true,
+    "secs": 35,
+    "lifeLeft": 100,
+    "foeLife": 840,
+    "foeDmg": 21
+   },
+   {
+    "kind": "grove_keeper",
+    "won": false,
+    "secs": 20,
+    "lifeLeft": 0,
+    "foeLife": 840,
+    "foeDmg": 31.5
+   },
+   {
+    "kind": "water_spirit",
+    "won": false,
+    "secs": 18,
+    "lifeLeft": 0,
+    "foeLife": 840,
+    "foeDmg": 31.5
+   },
+   {
+    "kind": "skeleton",
+    "won": false,
+    "secs": 10,
+    "lifeLeft": 0,
+    "foeLife": 840,
+    "foeDmg": 31.5
+   },
+   {
+    "kind": "drowned_brute",
+    "won": true,
+    "secs": 26,
+    "lifeLeft": 100,
+    "foeLife": 840,
+    "foeDmg": 21
+   }
+  ]
+ },
+ {
+  "level": 15,
+  "foes": 1,
+  "wins": "1/5",
+  "meanSecs": 27,
+  "meanLifeLeft": 14,
+  "kinds": "stone_warden skeleton_guard swamp_spirit",
+  "res": [
+   {
+    "kind": "stone_warden",
+    "won": false,
+    "secs": 37,
+    "lifeLeft": 0,
+    "foeLife": 2100,
+    "foeDmg": 78.8
+   },
+   {
+    "kind": "skeleton_guard",
+    "won": false,
+    "secs": 24,
+    "lifeLeft": 0,
+    "foeLife": 2100,
+    "foeDmg": 63
+   },
+   {
+    "kind": "swamp_spirit",
+    "won": true,
+    "secs": 12,
+    "lifeLeft": 68,
+    "foeLife": 2100,
+    "foeDmg": 78.8
+   },
+   {
+    "kind": "stone_warden",
+    "won": false,
+    "secs": 36,
+    "lifeLeft": 0,
+    "foeLife": 2100,
+    "foeDmg": 78.8
+   },
+   {
+    "kind": "skeleton_guard",
+    "won": false,
+    "secs": 24,
+    "lifeLeft": 0,
+    "foeLife": 2100,
+    "foeDmg": 63
+   }
+  ]
+ },
+ {
+  "level": 15,
+  "foes": 2,
+  "wins": "1/5",
+  "meanSecs": 16,
+  "meanLifeLeft": 20,
+  "kinds": "stone_warden skeleton_guard swamp_spirit",
+  "res": [
+   {
+    "kind": "stone_warden",
+    "won": false,
+    "secs": 18,
+    "lifeLeft": 0,
+    "foeLife": 2100,
+    "foeDmg": 78.8
+   },
+   {
+    "kind": "skeleton_guard",
+    "won": false,
+    "secs": 12,
+    "lifeLeft": 0,
+    "foeLife": 2100,
+    "foeDmg": 63
+   },
+   {
+    "kind": "swamp_spirit",
+    "won": true,
+    "secs": 22,
+    "lifeLeft": 100,
+    "foeLife": 2100,
+    "foeDmg": 78.8
+   },
+   {
+    "kind": "stone_warden",
+    "won": false,
+    "secs": 18,
+    "lifeLeft": 0,
+    "foeLife": 2100,
+    "foeDmg": 78.8
+   },
+   {
+    "kind": "skeleton_guard",
+    "won": false,
+    "secs": 12,
+    "lifeLeft": 0,
+    "foeLife": 2100,
+    "foeDmg": 63
+   }
+  ]
+ },
+ {
+  "level": 15,
+  "foes": 3,
+  "wins": "0/5",
+  "meanSecs": 10,
+  "meanLifeLeft": 0,
+  "kinds": "stone_warden skeleton_guard swamp_spirit",
+  "res": [
+   {
+    "kind": "stone_warden",
+    "won": false,
+    "secs": 12,
+    "lifeLeft": 0,
+    "foeLife": 2100,
+    "foeDmg": 78.8
+   },
+   {
+    "kind": "skeleton_guard",
+    "won": false,
+    "secs": 8,
+    "lifeLeft": 0,
+    "foeLife": 2100,
+    "foeDmg": 63
+   },
+   {
+    "kind": "swamp_spirit",
+    "won": false,
+    "secs": 12,
+    "lifeLeft": 0,
+    "foeLife": 2100,
+    "foeDmg": 78.8
+   },
+   {
+    "kind": "stone_warden",
+    "won": false,
+    "secs": 12,
+    "lifeLeft": 0,
+    "foeLife": 2100,
+    "foeDmg": 78.8
+   },
+   {
+    "kind": "skeleton_guard",
+    "won": false,
+    "secs": 8,
+    "lifeLeft": 0,
+    "foeLife": 2100,
+    "foeDmg": 63
+   }
+  ]
+ },
+ {
+  "level": 20,
+  "foes": 1,
+  "wins": "1/5",
+  "meanSecs": 12,
+  "meanLifeLeft": 6,
+  "kinds": "great_drake troll elder_elemental keep_soldier deep_spirit",
+  "res": [
+   {
+    "kind": "great_drake",
+    "won": false,
+    "secs": 11,
+    "lifeLeft": 0,
+    "foeLife": 2100,
+    "foeDmg": 420
+   },
+   {
+    "kind": "troll",
+    "won": false,
+    "secs": 11,
+    "lifeLeft": 0,
+    "foeLife": 3150,
+    "foeDmg": 420
+   },
+   {
+    "kind": "elder_elemental",
+    "won": false,
+    "secs": 15,
+    "lifeLeft": 0,
+    "foeLife": 3150,
+    "foeDmg": 315
+   },
+   {
+    "kind": "keep_soldier",
+    "won": false,
+    "secs": 15,
+    "lifeLeft": 0,
+    "foeLife": 5775,
+    "foeDmg": 315
+   },
+   {
+    "kind": "deep_spirit",
+    "won": true,
+    "secs": 8,
+    "lifeLeft": 29,
+    "foeLife": 3150,
+    "foeDmg": 420
+   }
+  ]
+ },
+ {
+  "level": 20,
+  "foes": 2,
+  "wins": "0/5",
+  "meanSecs": 6,
+  "meanLifeLeft": 0,
+  "kinds": "great_drake troll elder_elemental keep_soldier deep_spirit",
+  "res": [
+   {
+    "kind": "great_drake",
+    "won": false,
+    "secs": 5,
+    "lifeLeft": 0,
+    "foeLife": 2100,
+    "foeDmg": 420
+   },
+   {
+    "kind": "troll",
+    "won": false,
+    "secs": 5,
+    "lifeLeft": 0,
+    "foeLife": 3150,
+    "foeDmg": 420
+   },
+   {
+    "kind": "elder_elemental",
+    "won": false,
+    "secs": 7,
+    "lifeLeft": 0,
+    "foeLife": 3150,
+    "foeDmg": 315
+   },
+   {
+    "kind": "keep_soldier",
+    "won": false,
+    "secs": 7,
+    "lifeLeft": 0,
+    "foeLife": 5775,
+    "foeDmg": 315
+   },
+   {
+    "kind": "deep_spirit",
+    "won": false,
+    "secs": 5,
+    "lifeLeft": 0,
+    "foeLife": 3150,
+    "foeDmg": 420
+   }
+  ]
+ },
+ {
+  "level": 20,
+  "foes": 3,
+  "wins": "0/5",
+  "meanSecs": 4,
+  "meanLifeLeft": 0,
+  "kinds": "great_drake troll elder_elemental keep_soldier deep_spirit",
+  "res": [
+   {
+    "kind": "great_drake",
+    "won": false,
+    "secs": 3,
+    "lifeLeft": 0,
+    "foeLife": 2100,
+    "foeDmg": 420
+   },
+   {
+    "kind": "troll",
+    "won": false,
+    "secs": 4,
+    "lifeLeft": 0,
+    "foeLife": 3150,
+    "foeDmg": 420
+   },
+   {
+    "kind": "elder_elemental",
+    "won": false,
+    "secs": 5,
+    "lifeLeft": 0,
+    "foeLife": 3150,
+    "foeDmg": 315
+   },
+   {
+    "kind": "keep_soldier",
+    "won": false,
+    "secs": 5,
+    "lifeLeft": 0,
+    "foeLife": 5775,
+    "foeDmg": 315
+   },
+   {
+    "kind": "deep_spirit",
+    "won": false,
+    "secs": 3,
+    "lifeLeft": 0,
+    "foeLife": 3150,
+    "foeDmg": 420
+   }
+  ]
+ }
+]

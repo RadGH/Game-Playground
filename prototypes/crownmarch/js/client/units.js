@@ -41,7 +41,7 @@ export const REBEL_SEAT = FOE_SIDES[0];
 /** The friend / foe colours of the life bars. */
 const BAR = { mine: new THREE.Color('#5fe05a'), ally: new THREE.Color('#7fc8ff'), foe: new THREE.Color('#ff3b30'), back: new THREE.Color('#141010') };
 
-export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}, rules = null, tuning, quality = 'medium', seats, data = null, ages = null, testKinds = false, stamp = 'r3' }) {
+export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}, rules = null, research = null, tuning, quality = 'medium', seats, data = null, ages = null, testKinds = false, stamp = 'r3' }) {
   const worker = new Worker(new URL('../sim/worker.js', import.meta.url), { type: 'module' });
   // R4: the sim behind units is the worker (solo) or the room server (online: js/client/net-link.js, the same messages)
   let link = worker, stepMs = STEP * 1000;
@@ -77,7 +77,7 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
 
   // ---------------------------------------------------------------- the army renderer (Fellhost's three tiers), types baked as they come
   const T = TIERS[quality] || TIERS.medium;
-  const drawable = k => { const r = rows[k]; return r && r.look && r.draw !== 'wagon' && r.draw !== 'piece' && (!r.test || testKinds); };
+  const drawable = k => { const r = rows[k]; return r && r.look && r.draw !== 'wagon' && r.draw !== 'piece' && r.draw !== 'vehicle' && (!r.test || testKinds); };
   const kindFor = (k, g) => {
     const row = rows[k], G = groups[g];
     // a foe's own armour (its row's faction); a deserter wears the Rebels'; a seat's troops the shared look
@@ -136,7 +136,7 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
     if (byId.has(u.id)) return;
     const K = rows[u.kind] || {};
     const r = { id: u.id, kind: u.kind, seat: u.seat, index: u.index, x: 0, z: 0, y: 0, yaw: 0, moving: false, dead: false, gone: false, carry: false, working: false, down: false, camp: false, fight: false, hp: 1, badge: 0,
-      draw: K.draw || 'army', soldier: !!K.soldier, hero: !!K.hero, foe: u.seat < 0, size: Math.max(1, K.look?.height ? K.look.height / 1.8 : K.look?.scale || 1) };
+      draw: K.draw || 'army', soldier: !!K.soldier, hero: !!K.hero, foe: u.seat < 0, fly: K.fly || 0, size: Math.max(1, K.look?.height ? K.look.height / 1.8 : K.look?.scale || 1) };
     list[u.index] = r; byId.set(u.id, r);
     simSoldiers[u.index] = { i: u.index, id: u.id, troop: u.kind, g: groupOf(u.seat), x: 0, z: 0, px: 0, pz: 0, yaw: 0, act: 0, actT: 0, alive: r.draw === 'army', look: (u.id * 40503) & 65535, side: u.seat, hero: false, isHero: r.hero, fled: false, burn: 0, deadAt: r.draw === 'army' ? -1 : -1e9, fixed: false };
   }
@@ -182,16 +182,18 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
   // ---------------------------------------------------------------- missiles (arrows, spears, stones, boulders): one draw each
   const flyGeo = {
     arrow: new THREE.BoxGeometry(0.05, 0.05, 0.9), spear: new THREE.BoxGeometry(0.07, 0.07, 1.7),
+    // R5: a musket / rifle ball (a short bright streak) and a priest's or a Snare Tower's bolt of light
+    ball: new THREE.BoxGeometry(0.06, 0.06, 0.7), bolt: new THREE.IcosahedronGeometry(0.22, 0),
     stone: new THREE.IcosahedronGeometry(0.16, 0), boulder: new THREE.IcosahedronGeometry(0.42, 1),
   };
   // (shots in flight glow a little: lessons rule 104b)
-  const flyMat = { arrow: new THREE.MeshBasicMaterial({ color: '#fff0c0' }), spear: new THREE.MeshBasicMaterial({ color: '#ffe0a0' }), stone: new THREE.MeshLambertMaterial({ color: '#b8b0a2', emissive: '#3a342a' }), boulder: new THREE.MeshLambertMaterial({ color: '#9a9288', emissive: '#2a2620' }) };
+  const flyMat = { arrow: new THREE.MeshBasicMaterial({ color: '#fff0c0' }), spear: new THREE.MeshBasicMaterial({ color: '#ffe0a0' }), ball: new THREE.MeshBasicMaterial({ color: '#fff8e0' }), bolt: new THREE.MeshBasicMaterial({ color: '#ffe68a' }), stone: new THREE.MeshLambertMaterial({ color: '#b8b0a2', emissive: '#3a342a' }), boulder: new THREE.MeshLambertMaterial({ color: '#9a9288', emissive: '#2a2620' }) };
   const fly = {}; for (const k of Object.keys(flyGeo)) { fly[k] = new THREE.InstancedMesh(flyGeo[k], flyMat[k], 600); fly[k].count = 0; fly[k].frustumCulled = false; fly[k].name = 'missiles ' + k; scene.add(fly[k]); }
   const flying = [];
   function shot(ev) {
     const k = fly[ev.k] ? ev.k : 'arrow';
     const y0 = M.walkY(ev.a[0], ev.a[1]) + (ev.y || 1.4);
-    flying.push({ k, a: [ev.a[0], y0, ev.a[1]], b: ev.b, to: ev.to, t0: performance.now(), fly: Math.max(0.08, ev.fly) * 1000, arc: k === 'boulder' ? 6 + Math.hypot(ev.b[0] - ev.a[0], ev.b[1] - ev.a[1]) * 0.18 : k === 'stone' ? 1.5 : 0.6 + Math.hypot(ev.b[0] - ev.a[0], ev.b[1] - ev.a[1]) * 0.04 });
+    flying.push({ k, a: [ev.a[0], y0, ev.a[1]], b: ev.b, to: ev.to, t0: performance.now(), fly: Math.max(0.08, ev.fly) * 1000, arc: k === 'boulder' ? 6 + Math.hypot(ev.b[0] - ev.a[0], ev.b[1] - ev.a[1]) * 0.18 : k === 'stone' ? 1.5 : k === 'ball' || k === 'bolt' ? 0.15 : 0.6 + Math.hypot(ev.b[0] - ev.a[0], ev.b[1] - ev.a[1]) * 0.04 });
     if (flying.length > 1500) flying.splice(0, flying.length - 1500);
   }
   // a boulder's landing: a ring of dust that grows and fades
@@ -258,18 +260,19 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
       const x0 = P ? P[o] : B[o], z0 = P ? P[o + 1] : B[o + 1];
       const seat = B[o + 6], fl = B[o + 7];
       if (seat !== r.seat) { r.seat = seat; r.foe = seat < 0; s.g = groupOf(seat); s.side = seat; s.kind = undefined; selected.delete(r.id); ensureKind(r.kind, s.g); }
-      r.dead = !!(fl & FLAG.dead); r.gone = !!(fl & FLAG.gone); r.carry = !!(fl & FLAG.carry); r.working = !!(fl & FLAG.working); r.down = !!(fl & FLAG.down); r.camp = !!(fl & FLAG.camp); r.fight = !!(fl & FLAG.fight);
+      r.dead = !!(fl & FLAG.dead); r.gone = !!(fl & FLAG.gone); r.carry = !!(fl & FLAG.carry); r.working = !!(fl & FLAG.working); r.down = !!(fl & FLAG.down); r.camp = !!(fl & FLAG.camp); r.fight = !!(fl & FLAG.fight); r.aboard = !!(fl & FLAG.aboard);
       r.hp = B[o + 8]; r.badge = B[o + 9];
       s.px = x0; s.pz = z0; s.x = B[o]; s.z = B[o + 1];
       // the sim's yaw 0 = facing north (-z); a Tabard body at rotation 0 faces +z
       s.yaw = Math.PI - B[o + 2]; s.act = B[o + 3]; s.actT = B[o + 4];
       if (r.draw === 'army') {
-        if (r.gone) { s.alive = false; s.deadAt = -1e9; }
+        if (r.gone || r.aboard) { s.alive = false; s.deadAt = -1e9; s.aboard = r.aboard; }
+        else if (s.aboard) { s.aboard = false; s.alive = true; s.deadAt = -1; }        // (R5: set down from an airship)
         else if (r.dead && s.alive) { s.alive = false; s.deadAt = cur.time; }
         else if (!r.dead && !s.alive && s.deadAt > -1e8) { s.alive = true; s.deadAt = -1; }      // a hero back on his feet
       }
-      if ((r.dead || r.gone) && selected.delete(r.id)) selChanged = true;
-      r.x = x0 + (B[o] - x0) * a; r.z = z0 + (B[o + 1] - z0) * a; r.yaw = B[o + 2]; r.moving = B[o + 5] > 0; r.y = M.walkY(r.x, r.z);
+      if ((r.dead || r.gone || r.aboard) && selected.delete(r.id)) selChanged = true;
+      r.x = x0 + (B[o] - x0) * a; r.z = z0 + (B[o + 1] - z0) * a; r.yaw = B[o + 2]; r.moving = B[o + 5] > 0; r.y = M.walkY(r.x, r.z) + (r.fly || 0);
     }
     // R4 online: the page knows only the units it has been shown — the army renderer wants no gaps: a stand-in that is never drawn
     for (let i = 0; i < n; i++) if (!simSoldiers[i]) simSoldiers[i] = { i, id: -1, troop: 'folk', g: 0, x: 0, z: 0, px: 0, pz: 0, yaw: 0, act: 0, actT: 0, alive: false, look: 0, side: 0, hero: false, isHero: false, fled: true, burn: 0, deadAt: -1e9, fixed: true, gap: true };
@@ -290,22 +293,22 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
     let hx = 1e9, hz = 1e9;
     for (const h of list) if (h && h.hero && !h.dead && h.seat === seatAt()) { hx = h.x; hz = h.z; break; }
     for (const r of list) {
-      if (!r || r.dead || r.gone) continue;
+      if (!r || r.dead || r.gone || r.aboard) continue;
       const K = rows[r.kind]; if (!K || K.marker === 'none') continue;
       const g = groupOf(r.seat);
       // R3: marks grow with the camera's distance past 55 m (a phone's play zoom is ~105 m: a fixed 1.6 m disc was ~8 px
       // there, its dark rim under a pixel; the contrast check measures the rim, tests/contrast.mjs)
       const dz = Math.max(1, Math.min(2.2, Math.hypot(r.x - camPos.x, r.z - camPos.z, r.y - camPos.y) / 55));
-      _m.makeScale(dz, 1, dz).setPosition(r.x, r.y + 0.05, r.z);
+      _m.makeScale(dz, 1, dz).setPosition(r.x, r.y - (r.fly || 0) + 0.05, r.z);
       if (r.foe) {
-        if (r.size > 1.15) { const k = Math.sqrt(r.size) * dz; _m.makeScale(k, 1, k).setPosition(r.x, r.y + 0.05, r.z); }
+        if (r.size > 1.15) { const k = Math.sqrt(r.size) * dz; _m.makeScale(k, 1, k).setPosition(r.x, r.y - (r.fly || 0) + 0.05, r.z); }
         _c.copy(seatCol[g] || seatCol[0]); marks.foe.setMatrixAt(nf, _m); marks.foe.setColorAt(nf, _c); nf++; marks.foeRim.setMatrixAt(nfr++, _m);
       } else {
         _c.copy(r.seat === seatAt() ? mineCol : allyCol[g] || allyCol[0]);
         if (K.marker === 'ring') { marks.ring.setMatrixAt(nr, _m); marks.ring.setColorAt(nr, _c); nr++; }
-        else { if (r.draw === 'wagon') _m.makeScale(2.4, 1, 2.4).setPosition(r.x, r.y + 0.05, r.z); else if (r.draw === 'piece') _m.makeScale(2, 1, 2).setPosition(r.x, r.y + 0.05, r.z); marks.disc.setMatrixAt(nd, _m); marks.disc.setColorAt(nd, _c); nd++; }
+        else { if (r.draw === 'wagon') _m.makeScale(2.4, 1, 2.4).setPosition(r.x, r.y - (r.fly || 0) + 0.05, r.z); else if (r.draw === 'piece' || r.draw === 'vehicle') _m.makeScale(r.fly ? 3 : 2, 1, r.fly ? 3 : 2).setPosition(r.x, r.y - (r.fly || 0) + 0.05, r.z); marks.disc.setMatrixAt(nd, _m); marks.disc.setColorAt(nd, _c); nd++; }
         marks.rim.setMatrixAt(nm++, _m);
-        if (r.hero && nh < 16 && r.seat === seatAt()) { _m.makeScale(dz, 1, dz).setPosition(r.x, r.y + 0.07, r.z); marks.hero.setMatrixAt(nh++, _m); }
+        if (r.hero && nh < 16 && r.seat === seatAt()) { _m.makeScale(dz, 1, dz).setPosition(r.x, r.y - (r.fly || 0) + 0.07, r.z); marks.hero.setMatrixAt(nh++, _m); }
       }
       // a life bar: hurt or chosen (or always), not on the townsfolk
       if (lb > 0 && nb < 2400 && (lb === 2 || r.hp < 0.999 || selected.has(r.id) || r.hero || (r.foe && (r.fight || (r.x - hx) ** 2 + (r.z - hz) ** 2 < 2025))) && !r.down) {
@@ -350,7 +353,7 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
     async ready(progress = () => {}) {
       const got = new Promise(r => { ready = r; });
       const T0 = Object.fromEntries(Object.keys(tuning).map(k => [k, tuning[k]]));
-      worker.postMessage({ t: 'init', spec, kinds, tuning: T0, seed: 1, data, ages, foes, rules });
+      worker.postMessage({ t: 'init', spec, kinds, tuning: T0, seed: 1, data, ages, foes, rules, research });
       for (const st of seats) worker.postMessage({ t: 'seat', seat: { name: st.name, livery: st.livery, team: st.team, empire: !!st.empire } });
       const [r] = await Promise.all([got, army.prepare((t, p) => progress(t, p))]);
       booted = true;
@@ -385,7 +388,7 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
       drawMissiles();
       // rings under the selection, at the drawn feet
       let k = 0;
-      for (const id of selected) { const r = byId.get(id); if (!r) continue; _m.makeTranslation(r.x, r.y + 0.08, r.z); if (r.draw === 'wagon') _m.makeScale(2.2, 1, 2.2).setPosition(r.x, r.y + 0.08, r.z); else if (r.draw === 'piece' || r.hero) _m.makeScale(1.5, 1, 1.5).setPosition(r.x, r.y + 0.08, r.z); rings.setMatrixAt(k++, _m); }
+      for (const id of selected) { const r = byId.get(id); if (!r) continue; const gy = r.y - (r.fly || 0) + 0.08; _m.makeTranslation(r.x, gy, r.z); if (r.draw === 'wagon') _m.makeScale(2.2, 1, 2.2).setPosition(r.x, gy, r.z); else if (r.draw === 'piece' || r.draw === 'vehicle' || r.hero) _m.makeScale(r.fly ? 2.6 : 1.5, 1, r.fly ? 2.6 : 1.5).setPosition(r.x, gy, r.z); rings.setMatrixAt(k++, _m); }
       rings.count = k; rings.instanceMatrix.needsUpdate = true;
       // the order marker: a ring that closes in and an arrow that drops, the slots glowing, then all fade
       if (markT >= 0) {
@@ -407,9 +410,10 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
     points(project, height = 1.8) {
       const out = [];
       for (const r of list) {
-        if (!r || r.dead || r.gone || r.down) continue;
-        const f = project(r.x, r.y, r.z); if (!f) continue;
-        const h = project(r.x, r.y + (r.draw === 'wagon' ? 3 : height * (r.size || 1)), r.z);
+        if (!r || r.dead || r.gone || r.down || r.aboard) continue;
+        // (R5: a flyer is picked by its body up in the air, its foot point under it)
+        const f = project(r.x, r.y - (r.fly ? 3 : 0), r.z); if (!f) continue;
+        const h = project(r.x, r.y + (r.draw === 'wagon' ? 3 : r.fly ? 4 : height * (r.size || 1)), r.z);
         out.push({ id: r.id, kind: r.kind, seat: r.seat, foe: r.foe, x: f[0], y: f[1], top: h ? h[1] : f[1], depth: f[2] });
       }
       return out;

@@ -6,7 +6,7 @@
 //
 // A client says hello { v, token, ticket? } and gets welcome { token, build }; an older page (another PROTOCOL) gets
 // err { code: 'version' } and the page tells the player to reload.
-export const PROTOCOL = 1;                    // 1: R4 — rooms, seats, the binary unit stream, co-op orders
+export const PROTOCOL = 2;                    // 1: R4 — rooms, seats, the binary unit stream, co-op orders; 2: R5 — research, strengths, power, the airship
 export const STEP_HZ = 20;                    // the sim's own step (js/sim/sim.js STEP = 0.05 s)
 export const SNAP_EVERY = 2;                  // a unit update every 2nd step: 10 a second
 export const FAR_EVERY = 5;                   // your own units out of your view: every 5th update (2 a second)
@@ -60,7 +60,7 @@ export const CLIENT_MSGS = Object.freeze({
   bot:    { fields: { add: '?str:8', remove: '?int' }, rate: 1, burst: 4 },
 });
 /** What each message may carry inside its `msg` (cmd / hero / coop): the sim checks every value again. */
-export const CMD_TYPES = new Set(['unpack', 'build', 'line', 'chop', 'work', 'upgrade', 'age', 'train', 'untrain', 'econ', 'gate', 'pulldown']);
+export const CMD_TYPES = new Set(['unpack', 'build', 'line', 'chop', 'work', 'upgrade', 'age', 'train', 'untrain', 'econ', 'gate', 'pulldown', 'research', 'abort', 'profile', 'board', 'land']);
 export const HERO_TYPES = new Set(['spend', 'camp', 'taunt']);
 export const COOP_TYPES = new Set(['hire', 'fire', 'pay', 'giveFood', 'giveTp', 'share']);
 
@@ -115,9 +115,9 @@ export function createBuckets(now) {
 //   NEAR  — only pages whose view is near where it happened (missiles, hits, deaths far off) — or about their own seat
 //   DROP  — never sent (the sim's own bookkeeping: formation slots, settling)
 export const EVENT_ROUTE = {
-  ALL: new Set(['b+', 'b-', 'b', 'gate', 'tree', 'cell', 'fire+', 'fire-', 'wave', 'strength', 'victory', 'defeat', 'defeatSoon', 'boss', 'hero', 'empire', 'hired', 'fired', 'pay', 'gift', 'share', 'paid', 'fallen', 'heroFallen', 'deserted']),
-  SEAT: new Set(['emp', 'say', 'tick', 'age', 'ageStart', 'spent', 'book', 'built', 'unpacked', 'trained', 'wood', 'rank', 'levelup', 'heroDown', 'camp', 'rested', 'revived', 'taunt']),
-  NEAR: new Set(['shot', 'boom', 'dmg', 'died', 'creeps', 'respawn', 'grew', 'shrank', 'upgraded']),
+  ALL: new Set(['b+', 'b-', 'b', 'gate', 'tree', 'cell', 'fire+', 'fire-', 'wave', 'strength', 'victory', 'defeat', 'defeatSoon', 'boss', 'hero', 'empire', 'hired', 'fired', 'pay', 'gift', 'share', 'paid', 'fallen', 'heroFallen', 'deserted', 'era']),
+  SEAT: new Set(['emp', 'say', 'tick', 'age', 'ageStart', 'spent', 'book', 'built', 'unpacked', 'trained', 'wood', 'rank', 'levelup', 'heroDown', 'camp', 'rested', 'revived', 'taunt', 'research', 'researched', 'profile', 'power', 'boarded', 'landed']),
+  NEAR: new Set(['shot', 'boom', 'dmg', 'died', 'creeps', 'respawn', 'grew', 'shrank', 'upgraded', 'miss', 'stun', 'heal']),
   DROP: new Set(['order', 'reface', 'settled', 'attack', 'bp']),
 };
 

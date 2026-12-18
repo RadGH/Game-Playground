@@ -26651,6 +26651,504 @@
    "look": "a huge scale torn from a serpent made of living stone, held as a shield: a thick curved almond-shaped plate of grey-green weathered stone with layered growth ridges like a scale, a mossy green rim, pale lichen spots and thin roots trailing from the torn edge, a crack across it — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
    "type": "shield",
    "round": "wyrmroad-r5-2026-12-16"
+  },
+  "wpn_gun_musket": {
+   "name": "Lockfire Musket",
+   "kind": "antique flintlock display piece for a museum wall",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.012,
+       0
+      ],
+      "s": [
+       0.034,
+       0.046,
+       0.14
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.022,
+       -0.22999999999999998
+      ],
+      "s": [
+       0.038,
+       0.082,
+       0.36
+      ],
+      "cuts": 3,
+      "taper": [
+       0.7,
+       1
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.006,
+       0.36
+      ],
+      "s": [
+       0.034,
+       0.04,
+       0.6000000000000001
+      ],
+      "cuts": 3
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.04,
+       1.02
+      ],
+      "r": 0.014,
+      "n": 10,
+      "at": [
+       0,
+       -0.018,
+       0
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 1.008,
+      "R": 0.0189,
+      "h": 0.024,
+      "at": [
+       0,
+       -0.018,
+       0
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0.024,
+       -0.008,
+       0.07
+      ],
+      "s": [
+       0.012,
+       0.034,
+       0.1
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.03,
+        -0.02,
+        0.04
+       ],
+       [
+        0.034,
+        -0.048,
+        0.055
+       ],
+       [
+        0.031,
+        -0.056,
+        0.08
+       ]
+      ],
+      "r": [
+       0.007,
+       0.006,
+       0.005
+      ],
+      "n": 6
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0.036,
+        -0.045
+       ],
+       [
+        0,
+        0.064,
+        -0.005
+       ],
+       [
+        0,
+        0.064,
+        0.03
+       ],
+       [
+        0,
+        0.036,
+        0.06
+       ]
+      ],
+      "r": [
+       0.005,
+       0.005,
+       0.005,
+       0.005
+      ],
+      "n": 6
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0.034,
+        0.005
+       ],
+       [
+        0,
+        0.05,
+        0.012
+       ]
+      ],
+      "r": [
+       0.004,
+       0.003
+      ],
+      "n": 6
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.12,
+       0.64
+      ],
+      "r": 0.0045,
+      "n": 6,
+      "at": [
+       0,
+       0.024,
+       0
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.022,
+       -0.40499999999999997
+      ],
+      "s": [
+       0.042,
+       0.086,
+       0.016
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.3,
+      "R": 0.03,
+      "h": 0.016
+     },
+     {
+      "k": "ring",
+      "z": 0.6,
+      "R": 0.03,
+      "h": 0.016
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "an antique flintlock display piece for a museum wall: a long warm walnut-brown wooden stock with a curved end and a rounded wrist, a long dark iron tube with a bright polished end ring, two brass barrel bands, a brass butt plate, a dark iron lock plate on the right with a curved hammer, a brass trigger guard, a thin wooden ramrod under the barrel — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "guns-2026-12-17",
+   "type": "gun"
+  },
+  "wpn_gun_rifle": {
+   "name": "Longsight Rifle",
+   "kind": "decorative long rifle with a brass telescope for a museum display",
+   "texture": 512,
+   "build": {
+    "shape": "held",
+    "pieces": [
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.012,
+       0
+      ],
+      "s": [
+       0.034,
+       0.046,
+       0.14
+      ],
+      "cuts": 2
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.022,
+       -0.24
+      ],
+      "s": [
+       0.038,
+       0.082,
+       0.38
+      ],
+      "cuts": 3,
+      "taper": [
+       0.7,
+       1
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.006,
+       0.38
+      ],
+      "s": [
+       0.034,
+       0.04,
+       0.6399999999999999
+      ],
+      "cuts": 3
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.04,
+       1.14
+      ],
+      "r": 0.012,
+      "n": 10,
+      "at": [
+       0,
+       -0.018,
+       0
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 1.128,
+      "R": 0.016200000000000003,
+      "h": 0.024,
+      "at": [
+       0,
+       -0.018,
+       0
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0.024,
+       -0.008,
+       0.07
+      ],
+      "s": [
+       0.012,
+       0.034,
+       0.1
+      ]
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0.03,
+        -0.02,
+        0.04
+       ],
+       [
+        0.034,
+        -0.048,
+        0.055
+       ],
+       [
+        0.031,
+        -0.056,
+        0.08
+       ]
+      ],
+      "r": [
+       0.007,
+       0.006,
+       0.005
+      ],
+      "n": 6
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0.036,
+        -0.045
+       ],
+       [
+        0,
+        0.064,
+        -0.005
+       ],
+       [
+        0,
+        0.064,
+        0.03
+       ],
+       [
+        0,
+        0.036,
+        0.06
+       ]
+      ],
+      "r": [
+       0.005,
+       0.005,
+       0.005,
+       0.005
+      ],
+      "n": 6
+     },
+     {
+      "k": "sweep",
+      "pts": [
+       [
+        0,
+        0.034,
+        0.005
+       ],
+       [
+        0,
+        0.05,
+        0.012
+       ]
+      ],
+      "r": [
+       0.004,
+       0.003
+      ],
+      "n": 6
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.12,
+       0.6799999999999999
+      ],
+      "r": 0.0045,
+      "n": 6,
+      "at": [
+       0,
+       0.024,
+       0
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       0.022,
+       -0.425
+      ],
+      "s": [
+       0.042,
+       0.086,
+       0.016
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.4,
+      "R": 0.03,
+      "h": 0.016
+     },
+     {
+      "k": "ring",
+      "z": 0.78,
+      "R": 0.03,
+      "h": 0.016
+     },
+     {
+      "k": "rod",
+      "z": [
+       0.02,
+       0.48
+      ],
+      "r": 0.012,
+      "n": 10,
+      "at": [
+       0,
+       -0.05,
+       0
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.03,
+      "R": 0.016,
+      "h": 0.02,
+      "at": [
+       0,
+       -0.05,
+       0
+      ]
+     },
+     {
+      "k": "ring",
+      "z": 0.47,
+      "R": 0.017,
+      "h": 0.022,
+      "at": [
+       0,
+       -0.05,
+       0
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.035,
+       0.1
+      ],
+      "s": [
+       0.012,
+       0.03,
+       0.024
+      ]
+     },
+     {
+      "k": "box",
+      "c": [
+       0,
+       -0.035,
+       0.39999999999999997
+      ],
+      "s": [
+       0.012,
+       0.03,
+       0.024
+      ]
+     }
+    ]
+   },
+   "place": {
+    "anchor": "grip",
+    "grip": "palm_r"
+   },
+   "look": "a long target rifle for display: a dark red-brown polished stock with a cheek rest, a long slim blued-steel barrel, a long brass telescope sight on two small brass mounts along the top, steel barrel bands, a steel lock plate on the right with a hammer, a steel trigger guard, a brass butt plate — chunky stylized hand-painted fantasy MMO prop, bold readable shapes, painted light and shade with crisp edge highlights",
+   "round": "guns-2026-12-17",
+   "type": "gun"
   }
  }
 }

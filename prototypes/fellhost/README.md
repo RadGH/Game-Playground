@@ -32,6 +32,9 @@ cards and their mips — gzipped into IndexedDB under a key naming its look, fac
 reads it back in ~0.06 s a type instead of baking 1–3 s); `lazyNear: true` (a type's near characters are built the first
 time one of its soldiers is wanted close up); `look.scale` on a Tabard troop (troop-look.js: set on the body, so the bake
 keeps it). Crownmarch's first-visit / second-visit load times are in its checklist ("R3 results").
+R5 (2026-12-17): `troop-look.js` — `look.set` may name any Tabard armour set (`'crownwall'`, `'saltwind'` …; the four types
+stay the faction's recolours), worn with the faction's cape and shield; crossbows and guns (`wpn_gun_*`) attack with Tabard's
+shoot clip (crossbows had slashed). Fellhost's own troops are unchanged (its crossbowmen are fal monsters).
 
 ## M1 — the playable slice (2026-12-05)
 

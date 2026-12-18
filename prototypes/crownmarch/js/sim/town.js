@@ -109,7 +109,7 @@ export function createTown({ grid, M, data, ages }) {
       if (road[c] && kind === 'road') { res.reason = 'There is a road here already.'; return res; }
       if (road[c] && kind !== 'road' && kind !== 'gate') { res.reason = 'A road runs here: build beside it.'; return res; }
       const o = owner[c] ? buildings.get(owner[c]) : null;
-      if (o && !(kind === 'gate' && o.kind === 'wall' && o.seat === seat)) { res.reason = `${o.seat === seat ? 'Your' : 'A'} ${K[o.kind].name} stands here.`; return res; }
+      if (o && !(kind === 'gate' && K[o.kind]?.wall && o.seat === seat)) { res.reason = `${o.seat === seat ? 'Your' : 'A'} ${K[o.kind].name} stands here.`; return res; }
       if (planned?.has(c)) { res.reason = 'Already planned.'; return res; }
       const [i, j] = grid.ij(c);
       for (const [a, b] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const h = M.heights[(j + b) * (nx + 1) + i + a]; lo = Math.min(lo, h); hi = Math.max(hi, h); }
@@ -138,7 +138,7 @@ export function createTown({ grid, M, data, ages }) {
     const k = K[kind];
     if (!opts.free) { E.gold -= k.gold; E.wood -= k.wood; }
     // a gate set into your wall takes the wall's place
-    if (kind === 'gate') { const o = buildings.get(owner[r.cells[0]]); if (o?.kind === 'wall') remove(o, { silent: true }); }
+    if (kind === 'gate') { const o = buildings.get(owner[r.cells[0]]); if (o && K[o.kind]?.wall) remove(o, { silent: true }); }
     const b = {
       id: nextId++, seat, kind, i0: r.i0, j0: r.j0, w: r.w, d: r.d, x: r.x, z: r.z, cells: r.cells,
       site: true, progress: 0, need: k.build, life: Math.max(1, k.life * 0.1), maxLife: k.life, armour: k.armour,
@@ -160,7 +160,7 @@ export function createTown({ grid, M, data, ages }) {
     const roadAt = (di, dj) => { const k = grid.idx(i + di, j + dj); return k >= 0 && road[k] > 0; };
     if (road[c] && (roadAt(0, 1) || roadAt(0, -1)) && !(roadAt(1, 0) || roadAt(-1, 0))) return 'z';
     if (road[c] && (roadAt(1, 0) || roadAt(-1, 0)) && !(roadAt(0, 1) || roadAt(0, -1))) return 'x';
-    const wallAt = (di, dj) => { const o = buildings.get(owner[grid.idx(i + di, j + dj)]); return !!o && o.seat === seat && (o.kind === 'wall' || o.kind === 'tower'); };
+    const wallAt = (di, dj) => { const o = buildings.get(owner[grid.idx(i + di, j + dj)]); return !!o && o.seat === seat && (!!K[o.kind]?.wall || !!K[o.kind]?.tower); };
     if (wallAt(1, 0) || wallAt(-1, 0)) return 'z';
     if (wallAt(0, 1) || wallAt(0, -1)) return 'x';
     return 'z';
@@ -235,6 +235,8 @@ export function createTown({ grid, M, data, ages }) {
     if (b.site) return 'Finish building it first.';
     if (b.upgrading) return `It is already becoming a ${K[b.upgrading.to].name}.`;
     if (E.age < k.age) return `Opens in the ${ageName(k.age)}.`;
+    // R5: one science lab an empire (the reference's limit of one)
+    if (k.one) for (const o of buildings.values()) if (o !== b && o.seat === b.seat && (o.kind === to || o.upgrading?.to === to)) return `Only one ${k.name} an empire: pull the other down to build it here.`;
     if (E.gold < k.gold || E.wood < k.wood) return `Needs ${costText(k.gold, k.wood)} (you have ${costText(Math.floor(E.gold), Math.floor(E.wood)) || 'none'}).`;
     return null;
   }
@@ -258,7 +260,7 @@ export function createTown({ grid, M, data, ages }) {
       b = { ...rec, cells: [] };
       for (let j = rec.j0; j < rec.j0 + rec.d; j++) for (let i = rec.i0; i < rec.i0 + rec.w; i++) b.cells.push(grid.idx(i, j));
       // a gate into a wall: the wall's record goes
-      for (const c of b.cells) { const o = owner[c] ? buildings.get(owner[c]) : null; if (o && o.id !== b.id && o.kind === 'wall') remove(o, { silent: true }); else if (o && o.kind === 'road') b.roadId = o.id; }
+      for (const c of b.cells) { const o = owner[c] ? buildings.get(owner[c]) : null; if (o && o.id !== b.id && K[o.kind]?.wall) remove(o, { silent: true }); else if (o && o.kind === 'road') b.roadId = o.id; }
       buildings.set(b.id, b);
       nextId = Math.max(nextId, b.id + 1);
       for (const c of b.cells) owner[c] = b.id;

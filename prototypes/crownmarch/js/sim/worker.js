@@ -21,7 +21,7 @@ async function init(m) {
   await loadMarchKits();
   STEP = sim.STEP; SNAPN = sim.SNAP;
   M = buildMarch(m.spec);
-  S = sim.createSim({ march: M, kinds: m.kinds, tuning: m.tuning || {}, seed: m.seed || 1, data: m.data || null, ages: m.ages || null, foes: m.foes || null, rules: m.rules || null });
+  S = sim.createSim({ march: M, kinds: m.kinds, tuning: m.tuning || {}, seed: m.seed || 1, data: m.data || null, ages: m.ages || null, foes: m.foes || null, rules: m.rules || null, research: m.research || null });
   post({ t: 'ready', ms: Date.now() - t, gridVersion: M.grid.version });
   for (const q of queue.splice(0)) handle(q);
   running = true; t0 = performance.now(); done = 0;
@@ -57,7 +57,7 @@ function handle(m) {
     case 'stats': post({ t: 'stats', ref: m.ref, stats: S.stats() }); break;
     case 'probe': post({ t: 'probe', ref: m.ref, units: S.units.map(u => ({ id: u.id, kind: u.kind, seat: u.seat, x: u.x, z: u.z, r: u.r, state: u.state, slot: u.slot, settled: u.settled, dead: !!u.dead, job: u.job?.kind || null, mode: u.mode, target: u.target ?? null, returning: !!u.returning, order: u.order, hp: u.hp, reach: u.reach, civil: !!u.civil, dmg: u.dmg })) }); break;
     // a bot plays a seat (pictures, frame checks, the owner watching a town grow): instant = sites finish at once
-    case 'bot': (async () => { botMod ||= await import('./bot.js'); bots.push(botMod.createEmpireBot(S, m.seat ?? 0, { instant: !!m.instant })); })(); break;
+    case 'bot': (async () => { botMod ||= await import('./bot.js'); bots.push(botMod.createEmpireBot(S, m.seat ?? 0, { instant: !!m.instant, collect: !!m.collect })); })(); break;
     case 'fire': { const em = S.works?.emp(m.seat ?? 0); if (em) S.works.startFire(em); break; }      // pictures / checks: a house fire now
     case 'speed': speed = Math.max(0.25, Math.min(20, +m.speed || 1)); t0 = performance.now(); done = 0; break;
     case 'empire': post({ t: 'empire', ref: m.ref, e: S.works?.empire(m.seat) || null, buildings: S.works ? [...S.works.town.buildings.values()].map(b => S.works.record(b)) : [] }); break;
@@ -86,6 +86,13 @@ function test(m) {
       return null; }
     // every living unit (or those given) made tougher: a long fight to measure (the phone frame check)
     case 'tough': { for (const u of S.units) if (!u.dead && (!m.ids || m.ids.includes(u.id))) { u.maxHp *= m.k || 100; u.hp = u.maxHp; } return true; }
+    // R5 (pictures and checks): an empire straight to an age (its era look, what it opens); research levels; a lab project done now
+    case 'age': { const em = S.works?.emp(m.seat ?? 0); if (!em) return null; em.E.age = Math.max(1, Math.min(20, m.n)); em.E.ageUp = null; em.E.started = true; S.works.refreshSeat(em.seat); return em.E.age; }
+    case 'levels': { const em = S.works?.emp(m.seat ?? 0); if (!em?.E.research) return null; Object.assign(em.E.research.lv, m.lv || {}); em.E.grain = em.E.research.lv.grain; em.E.houseLevel = em.E.research.lv.houses; S.works.refreshSeat(em.seat); return em.E.research.lv; }
+    // every site and upgrade of a seat finished now (pictures)
+    case 'finish': { let n = 0; for (const b of S.works.town.buildings.values()) { if (b.seat !== (m.seat ?? 0)) continue; if (b.site) { S.works.completeSite(b); n++; } if (b.upgrading) { b.upgrading.progress = b.upgrading.need; n++; } } return n; }
+    case 'buildings': return [...S.works.town.buildings.values()].filter(b => b.seat === (m.seat ?? 0) && (m.j == null || b.j0 === m.j)).map(b => ({ id: b.id, kind: b.kind, i: b.i0, j: b.j0, site: !!b.site, up: b.upgrading?.to || null }));
+    case 'people': { const em = S.works?.emp(m.seat ?? 0); if (!em) return null; for (const b of S.works.town.buildings.values()) if (b.seat === em.seat && b.house && !b.site) { b.house.tier = Math.max(b.house.tier, m.tier ?? b.house.tier); b.house.people = 1e9; } return true; }
     case 'win': { const b = S.unit(S.foes.keep.boss); if (b) S.combat.die(b, { seat: 0 }, 'killed'); return true; }
     case 'lose': { const h = S.heroes.of(0); if (h) { h.hd.lives = 0; h.hd.safeUntil = 0; S.combat.die(h, null, 'killed'); } const em = S.works.emp(0); if (em) { em.E.fallen = true; for (const u of S.units) if (u.seat === 0 && !u.dead && !u.hd) S.combat.die(u, null, 'fallen'); } S.tuning.grace = 0; return true; }
   }

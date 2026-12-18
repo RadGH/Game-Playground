@@ -10,7 +10,7 @@
 // their order, integer typed arrays run-length coded (the grid's arrays are long runs of zeros), nested objects. What it
 // drops: undefined fields and functions (the sim keeps none in its state). A save carries its format number (SAVE_FORMAT)
 // and the build that wrote it; old formats are upgraded by `upgrade` below (tests keep a fixture of every format).
-export const SAVE_FORMAT = 1;
+export const SAVE_FORMAT = 2;            // 1: R4; 2: R5 — research, strengths, power, the lab's clock, units' base numbers
 
 const TA = { Uint8Array, Int8Array, Uint16Array, Int16Array, Uint32Array, Int32Array, Float32Array, Float64Array, Uint8ClampedArray };
 const INT_TA = new Set(['Uint8Array', 'Int8Array', 'Uint16Array', 'Int16Array', 'Uint32Array', 'Int32Array', 'Uint8ClampedArray']);
@@ -73,9 +73,12 @@ export function into(live, saved) {
   live.set(a);
 }
 
-/** A save from an older format brought up to this one (none yet: format 1 is the first). */
+/** A save from an older format brought up to this one. Format 1 (R4) → 2 (R5): nothing moves; each module fills what it
+ *  lacks as it loads (an empire's research at level 0 and no strength yet — its town hall offers the choice once — the lab's
+ *  clocks, a unit's base numbers taken from what it has: an R4 world had no research, so those ARE its base). */
 export function upgrade(blob) {
   if (!blob || typeof blob !== 'object') throw new Error('crownmarch save: not a save');
   if ((blob.format || 0) > SAVE_FORMAT) throw new Error(`crownmarch save: made by a newer game (format ${blob.format})`);
+  if ((blob.format || 1) < 2) blob = { ...blob, format: 2, upgradedFrom: blob.format || 1 };
   return blob;
 }

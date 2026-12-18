@@ -1116,12 +1116,16 @@ export function describeGridFort(spec = {}, C = CASTLE, S = NODE_STYLES, { groun
     out.runs.push({ a: [r3(A[0]), r3(A[1])], b: [r3(B[0]), r3(B[1])] });
   }
   // ---- a wall cell on its own: a short run across it
+  // (2026-12-17, Crownmarch R5: wall tiers) a cell whose neighbours are walls of ANOTHER style (spec.others) lies along them
+  const others = spec.others || null, other = (i, j) => !!others?.has(key(i, j));
   for (const k of walls) {
     const [i, j] = k.split(',').map(Number);
     if (links(i, j)) continue;
     const [cx, cz] = centre(i, j);
-    (pal ? palisadeRun : stoneRun)(ctx, st, [cx - cell / 2, cz], [cx + cell / 2, cz], 0, 0);
-    out.runs.push({ a: [r3(cx - cell / 2), r3(cz)], b: [r3(cx + cell / 2), r3(cz)] });
+    const ns = other(i, j - 1) || other(i, j + 1), ew = other(i - 1, j) || other(i + 1, j);
+    const A = ns && !ew ? [cx, cz - cell / 2] : [cx - cell / 2, cz], B = ns && !ew ? [cx, cz + cell / 2] : [cx + cell / 2, cz];
+    (pal ? palisadeRun : stoneRun)(ctx, st, A, B, 0, 0);
+    out.runs.push({ a: [r3(A[0]), r3(A[1])], b: [r3(B[0]), r3(B[1])] });
   }
   // ---- posts where runs meet at an angle (no two runs' ends showing their cut faces)
   for (const k of walls) {
@@ -1174,6 +1178,44 @@ export function describeGridFort(spec = {}, C = CASTLE, S = NODE_STYLES, { groun
     const t = (pal ? timberTower : stoneTower)(ctx, st, v, lo, hi, hi + W.h + st.tower.up, 'grid');
     out.towers.push(t);
   }
+  return out;
+}
+
+/**
+ * Grid walls of several styles in one description (2026-12-17, Crownmarch R5: wall and gate tiers — a palisade, a stone
+ * town wall and a castle wall in one town). A wall / tower entry may carry its style as a third element ([i, j, 'town']),
+ * a gate as `style`; the rest take spec.style. Each style's cells are laid by describeGridFort on their own (its runs join
+ * only cells of its style; a run that meets another style ends at their shared edge), and where two styles meet a post of
+ * the stronger stands on the edge (castle over town over palisade). One style: exactly describeGridFort.
+ */
+export function describeGridFortMixed(spec = {}, C = CASTLE, S = NODE_STYLES, opts = {}) {
+  const def = spec.style || 'palisade', groups = new Map(), styleAt = new Map();
+  const grp = st => { if (!groups.has(st)) groups.set(st, { walls: [], gates: [], towers: [] }); return groups.get(st); };
+  for (const w of spec.walls || []) { const st = w[2] || def; grp(st).walls.push([w[0], w[1]]); styleAt.set(w[0] + ',' + w[1], st); }
+  for (const q of spec.gates || []) { const st = q.style || def; grp(st).gates.push(q); styleAt.set(q.i + ',' + q.j, st); }
+  for (const t of spec.towers || []) { const st = t[2] || def; grp(st).towers.push([t[0], t[1]]); styleAt.set(t[0] + ',' + t[1], st); }
+  if (groups.size <= 1) { const [st, G] = [...groups][0] || [def, { walls: [], gates: [], towers: [] }]; return describeGridFort({ ...spec, style: st, ...G }, C, S, opts); }
+  const out = { parts: [], boxes: [], runs: [], posts: [], gates: [], towers: [], style: def };
+  for (const [st, G] of groups) {
+    const others = new Set([...styleAt].filter(([, s]) => s !== st).map(([k]) => k));
+    const r = describeGridFort({ ...spec, style: st, ...G, others }, C, S, opts);
+    for (const k of ['parts', 'boxes', 'runs', 'posts', 'gates', 'towers']) out[k].push(...r[k]);
+  }
+  // where two styles meet, a post of the stronger on the shared edge
+  const RANK = { palisade: 0, town: 1, castle: 2, ruin: 2 }, cell = spec.cell ?? 4, [ox, oz] = spec.origin ?? [0, 0];
+  const g = opts.groundAt || (() => spec.ground ?? 0), P = sinkOf(), R = rng(((spec.seed ?? 1) * 2654435761) >>> 0 || 1);
+  for (const [k, st] of styleAt) {
+    const [i, j] = k.split(',').map(Number);
+    for (const [di, dj] of [[1, 0], [0, 1]]) {
+      const o = styleAt.get((i + di) + ',' + (j + dj)); if (!o || o === st) continue;
+      const strong = (RANK[o] ?? 0) > (RANK[st] ?? 0) ? o : st, T = castleStyle(strong, C), W = T.wall;
+      const ex = ox + (i + 0.5 + di / 2) * cell, ez = oz + (j + 0.5 + dj / 2) * cell, [lo, hi] = groundDisc(g, ex, ez, 0.9);
+      if (T.kind === 'palisade') { const r = W.thick * 0.8, top = hi + W.h + 0.5; P.cyl(r, r, lo - W.down, top, W.sides + 2, ex, ez, W.look, W.tint, 'tier post'); P.cone(r, W.tip + 0.2, W.sides + 2, ex, top, ez, 0, W.look, W.tint, 'tier post tip'); P.collide('post', [ex, ez], 2 * r, 2 * r, 0, lo - W.down, top + W.tip); }
+      else { const sz = W.thick + 0.6, top = qUp(hi + W.h + 0.4, W.stepQ); P.col(sz, lo - W.down, top, sz, ex, ez, 0, W.look, W.tint, 'tier pier', { top: W.walk }); rimMerlons(P, [ex, ez], 0, sz / 2, W.parapet.d, top, W.merlon, W.look, W.parapet?.tint || W.tint, null, R); P.collide('post', [ex, ez], sz, sz, 0, lo - W.down, top + W.merlon.h); }
+      out.posts.push([r3(ex), r3(ez)]);
+    }
+  }
+  out.parts.push(...P.parts); out.boxes.push(...P.boxes);
   return out;
 }
 

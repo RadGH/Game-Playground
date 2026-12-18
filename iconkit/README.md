@@ -97,6 +97,14 @@ them by writing a map.
   gone), every edge-check stamp is for the file on disk and under the limit, the kit draws a picture with no plate /
   frame / glow, maps point at real pictures and never reuse one, every Oathwild class-tree ability has its own,
   Coverage all authored with no bar repeats.
+- **Painted by Codex instead (2026-12-17, Crownmarch R5):** `tools/paint-abilities-codex.mjs <id…> [--again] [--jobs 2]`
+  asks Codex's image tool for the SAME prompt (style + subject + family, the negative list) — free (usage-limited), no
+  fal.ai — and writes the same raw files (`_raw/abilities/<id>.png` + `.json`, model `codex/image_gen`); the finisher and
+  the edge check are unchanged, and the library test accepts `codex/` as a painter. First use: **21 pictures for
+  Crownmarch** (`data/ability-maps/crownmarch.json`: `research.<line>` for its 16 research lines, `strength.<id>` for its 5
+  empire strengths — whetstone blade, riveted breastplate, stone rampart, mending heart, stout heart, bullseye, wheat sheaf,
+  cottage hearth, felling axe, mason's trowel, marching boot, banner spear, brass gear, wind wing, beacon tower, powder keg,
+  sky balloon, iron wheel, plumed helm, castle gate, harvest basket).
 - **Weak spots:** a few thin subjects still read small at 32 px (Bone Spear, Sun Lance, Storm Beam: FLUX would not
   draw a horizontal beam); some figure scenes (Lunge, Disarm, Flurry) are busier than the rest.
 

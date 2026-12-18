@@ -46,7 +46,7 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
     bots: Number.isInteger(opts.bots) ? Math.max(0, Math.min(15, opts.bots)) : 0, botRole: ROLES.includes(opts.botRole) ? opts.botRole : 'both',
   };
   const M = cloneMarch(M0);
-  const S = createSim({ march: M, kinds: data.kinds, tuning: { ...data.tuning, difficulty: O.difficulty }, seed: (code.charCodeAt(0) * 7919 + code.charCodeAt(3)) >>> 0, data: data.buildings, ages: data.ages, foes: data.foes, rules: data.rules });
+  const S = createSim({ march: M, kinds: data.kinds, tuning: { ...data.tuning, difficulty: O.difficulty }, seed: (code.charCodeAt(0) * 7919 + code.charCodeAt(3)) >>> 0, data: data.buildings, ages: data.ages, foes: data.foes, rules: data.rules, research: data.research });
   const owners = [];               // seat → { token, acct, name, bot, kicked, seen }
   const banned = new Set();        // tokens / accounts the host sent out
   const bots = new Map();          // seat → { eb, hb, care }
@@ -150,6 +150,8 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
   // ---------------------------------------------------------------- what a page gets when it comes in
   function sendFull(c) {
     const W = S.works, ev = [];
+    // (R5: every empire's age first, so each town is drawn in its era)
+    for (const em of W.empires.values()) ev.push({ t: 'era', seat: em.seat, age: em.E.age });
     for (const b of W.town.buildings.values()) ev.push({ t: 'b+', b: W.record(b) });
     W.felled.forEach((f, i) => { if (f) ev.push({ t: 'tree', id: i, felled: true }); });
     for (const f of W.fires) ev.push({ t: 'fire+', id: f.id, b: f.b, at: [f.x, f.z] });

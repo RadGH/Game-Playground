@@ -13,7 +13,7 @@ from vk_scene import KIT, BUILD, load, smooth_normals
 
 CAT = json.load(open(os.path.join(KIT, "data", "vehicles.json"), encoding="utf8"))
 CON = json.load(open(os.path.join(KIT, "data", "contract.json"), encoding="utf8"))
-AW, AH = 2048, 3072; BIG = 512; SMALL = 256   # T6: 3072 tall (21 vehicle / craft tiles + 2 of attachments; H7 was 2048)
+AW, AH = 2048, 3584; BIG = 512; SMALL = 256   # Crownmarch R5: 3584 tall (23 vehicle / craft tiles + 2 of attachments; T6 was 3072, H7 2048)
 
 
 def tiles():

@@ -114,7 +114,7 @@ export function houseTick(E, houses, { tiers, plague = 0 } = {}) {
   const g = houseGrowth(E.happy, E.split.relax);
   for (const h of houses) {
     E.citizens += Math.floor(h.people);
-    const T = tiers[h.tier], cap = T.cap;
+    const T = tiers[h.tier], cap = roomOf(T, E);
     if (!h.rebuild) {
       const next = tiers[h.tier + 1];
       if (h.people >= cap - 1e-9 && next && E.age >= next.age) { changes.push({ house: h, up: true }); continue; }
@@ -129,10 +129,13 @@ export function houseTick(E, houses, { tiers, plague = 0 } = {}) {
   return changes;
 }
 
-/** Between ticks a house fills by itself: 0.8 a second (its mana regeneration) + comfort + 0.1 per Houses research level. */
+/** A house tier's room for this empire: its cap + 10 % per Housing research level (R5: the reference's +10 % mana a level;
+ *  R2 had read it as faster filling). */
+export const roomOf = (T, E) => T.cap * (1 + 0.1 * (E?.houseLevel || 0));
+/** Between ticks a house fills by itself: 0.8 a second (its mana regeneration) + comfort, up to its room. */
 export function houseRegen(dt, h, comfort, E, tiers, regen = 0.8) {
-  const cap = tiers[h.tier].cap;
-  h.people = clamp(h.people + (regen + comfort + 0.1 * (E.houseLevel || 0)) * dt, 0, cap);
+  const cap = roomOf(tiers[h.tier], E);
+  h.people = clamp(h.people + (regen + comfort) * dt, 0, cap);
   return h.people;
 }
 

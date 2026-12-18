@@ -23,6 +23,8 @@ import { createTown, stageOf } from '../sim/town.js';
 import { createTownView } from './town-view.js';
 import { createBuilder } from './build.js';
 import { createTownPanel } from './town-panel.js';
+import { createResearchUI } from './research-ui.js';
+import { mods as researchMods } from '../sim/research.js';
 import { createFolk } from './folk.js';
 import { createCamState, eyeOf, pitchOf, clampCam, rayOf, rayGround, project as projectCam } from './camera.js';
 import { summary, pickAt } from './select.js';
@@ -51,7 +53,7 @@ const quality = ['low', 'medium', 'high'].includes(settings.quality) ? settings.
 
 // ---------------------------------------------------------------- data
 bootText('Reading the map', 0.02);
-const [T, spec, kinds, data, ages, foes, rules] = await Promise.all([
+const [T, spec, kinds, data, ages, foes, rules, research] = await Promise.all([
   loadTuning(rel('../../data/tuning.json'), { game: 'crownmarch' }),
   fetch(rel('../../data/march.json')).then(r => r.json()),
   fetch(rel('../../data/units.json')).then(r => r.json()),
@@ -59,6 +61,7 @@ const [T, spec, kinds, data, ages, foes, rules] = await Promise.all([
   fetch(rel('../../data/ages.json')).then(r => r.json()),
   fetch(rel('../../data/foes.json')).then(r => r.json()),
   fetch(rel('../../data/combat.json')).then(r => r.json()),
+  fetch(rel('../../data/research.json')).then(r => r.json()),
   loadMarchKits(),
 ]);
 for (const k of Object.keys(kinds)) if (k.startsWith('_')) delete kinds[k];
@@ -110,7 +113,7 @@ app.canCommand = seat => seat === app.seat || (seat >= 0 && !!app.empire?.coop?.
 
 const world = await buildWorld({ scene, M, quality, shadows, progress: (t, p) => bootText(t, 0.08 + p * 0.5) });
 app.world = world;
-const units = createUnits({ renderer, scene, camera, M, spec, kinds, foes, rules, tuning: T, quality, seats, data, ages, testKinds: Q.has('soldiers'), stamp: bakeStamp });
+const units = createUnits({ renderer, scene, camera, M, spec, kinds, foes, rules, research, tuning: T, quality, seats, data, ages, testKinds: Q.has('soldiers'), stamp: bakeStamp });
 units.setSeat(() => app.seat);
 app.units = units;
 // the page's mirror of the towns (the ghost asks the sim's own rules of it), their drawing, placing, the town panel
@@ -228,7 +231,7 @@ units.on(ev => {
     case 'b': if (app.chosenB === ev.b.id) hud.card(); break;
     case 'bp': if (app.chosenB) hud.card(); break;
     case 'gate': if (app.chosenB === ev.id) hud.card(); break;
-    case 'emp': if (ev.seat === app.seat) { app.empire = ev.e; app.simTime = ev.e.time; hud.res(); panel.refresh(); if (builder.active || cardWantsLive()) hud.card(); if (windows.find('hero')) windows.find('hero').render(); if (app.online) together.onEmp(ev.e); } break;
+    case 'emp': if (ev.seat === app.seat) { app.empire = ev.e; app.simTime = ev.e.time; hud.res(); panel.refresh(); RU.refresh(); if (builder.active || cardWantsLive()) hud.card(); if (windows.find('hero')) windows.find('hero').render(); if (app.online) together.onEmp(ev.e); } break;
     case 'tree': world.refreshGrid(); break;
     case 'unpacked': if (ev.seat === app.seat) {
       app.select(new Set(ev.ids.filter(id => units.byId.get(id)?.kind === 'worker' || true)));
@@ -269,7 +272,13 @@ const lag = createLagMeter(app, { renderer });
 app.lag = lag;
 app.report = () => openReport({ reporter, open: o => windows.open(o) });
 app.lagReport = () => openLagReport({ reporter, lag, open: o => windows.open(o), renderer, settings: () => ({ quality, ...settings }) });
-const panel = createTownPanel({ app, data, ages, windows });
+const panel = createTownPanel({ app, data, ages, windows, research });
+// R5: the research screen, the lab's card, the strength chooser, power lines
+const RU = createResearchUI({ app, data, ages, research, windows, toast });
+app.RU = RU;
+/** What this empire's research and strength do (the sim's own rule, from the numbers it sends): cached by level. */
+let modsKey = '', modsNow = null;
+app.mods = () => { const e = app.empire; if (!e?.research) return null; const k = JSON.stringify([e.research.lv, e.profile]); if (k !== modsKey) { modsKey = k; modsNow = researchMods(research, e.research, e.profile); } return modsNow; };
 const armyUI = createArmyUI({ app, units, data, ages, rules, windows, toast, scene, M });
 app.armyUI = armyUI;
 app.onLive = () => { if (cardWantsLive()) hud.card(); };
@@ -504,8 +513,12 @@ const hud = (() => {
         else if (nx) lines.push(`<p class="cm-card-line cm-dim">Full, it grows into a ${esc(nx.name)}${(e.age || 1) < nx.age ? ` from the ${esc(ages.ages[nx.age - 1].name)}` : ''}. Under 40% it shrinks.</p>`);
       }
       if (b.upgrading) { const U = K[b.upgrading.to]; state = `Becoming ${/^[AEIOU]/.test(U.name) ? 'an' : 'a'} ${U.name} · ${fmt(Math.floor(100 * b.upgrading.progress / b.upgrading.need))}%`; lines.push(bar(b.upgrading.progress, b.upgrading.need, 'cm-bar-build')); }
-      if (k.farm) lines.push(`<p class="cm-card-line">Grows ${fmt(1000)} food every economy tick.</p>`);
-      if (k.comfort) lines.push(`<p class="cm-card-line">Houses within ${fmt(k.comfort.reach)} m grow ${fmt(k.comfort.grow)} a second faster.</p>`);
+      if (k.farm) { const extra = app.mods()?.farm || 0; lines.push(`<p class="cm-card-line">Grows ${fmt(1000 + extra)} food every economy tick${extra ? ` (Farming +${fmt(extra)})` : ''}${e.profile === 'gatherers' ? ', a fifth more for Gatherers' : ''}.</p>`); }
+      if (k.comfort) lines.push(k.comfort.grow >= 0 ? `<p class="cm-card-line">Houses within ${fmt(Math.round(k.comfort.reach))} m grow ${fmt(k.comfort.grow)} a second faster.</p>` : `<p class="cm-card-line cm-bad">Its smoke slows every house within ${fmt(Math.round(k.comfort.reach))} m by ${fmt(-k.comfort.grow)} people a second.</p>`);
+      if (k.heals) lines.push(`<p class="cm-card-line">Heals your hurt people (not machines) within ${fmt(k.heals.reach)} m: ${fmt(k.heals.rate)} life a second.</p>`);
+      if (k.supply || k.power) lines.push(RU.powerLine(b));
+      if (k.lab && mine) { const L = RU.labCard(b, btn); lines.push(...L.lines); acts.push(...L.acts); }
+      if (k.tier && (k.wall || k.gate)) lines.push(`<p class="cm-card-line cm-dim">Tier ${fmt(k.tier)} of 3 so far · armour ${fmt(b.armour ?? k.armour)}.</p>`);
       if (k.drop) lines.push(`<p class="cm-card-line cm-dim">Workers bring chopped wood here.</p>`);
       if (k.fire) lines.push(`<p class="cm-card-line">Sends a fire crew to every house fire.</p>`);
       if (b.gate) {
@@ -516,14 +529,20 @@ const hud = (() => {
       }
       if (k.attack) lines.push(armyUI.tower(b));
       if (mine && k.trains && !b.upgrading) { const tr = armyUI.trainer(b, btn); lines.push(...tr.lines); acts.push(...tr.acts); }
+      if (mine && k.hall && !b.upgrading && e.started && !e.profile) acts.push(btn('strength', 'Choose your strength', { primary: true, small: 'once, for the whole game' }));
       if (mine && k.hall && !b.upgrading) {
         const nx = ages.ages[e.age];
         if (e.ageUp) lines.push(`<p class="cm-card-line">Reaching the ${esc(nx.name)}</p>`);
         else if (nx && e.age < (app.tuning.ageCap ?? 4)) acts.push(btn('age', `Enter the ${nx.name}`, { small: `${fmt(nx.gold)} gold · ${fmt(nx.wood)} wood`, off: e.gold < nx.gold || e.wood < nx.wood }));
       }
-      if (mine && !b.upgrading) for (const to of k.upgrades || []) {
+      // R5: a building that can become many things (a foundation: ten) opens a picker with pictures; up to three are buttons
+      const ups = (k.upgrades || []).filter(to => K[to].age <= Math.max(app.tuning.ageCap ?? 12, e.age || 1) + 1);
+      if (mine && !b.upgrading && ups.length > 3) acts.push(btn('upgrades', `Make it into…`, { small: `${fmt(ups.filter(to => (e.age || 1) >= K[to].age).length)} of ${fmt(ups.length)} open`, primary: b.kind === 'foundation' }));
+      else if (mine && !b.upgrading) for (const to of ups) {
         const U = K[to], locked = (e.age || 1) < U.age;
         acts.push(btn('upgrade', locked ? `${U.name}` : `Make it ${/^[AEIOU]/.test(U.name) ? 'an' : 'a'} ${U.name}`, { arg: to, small: locked ? `Opens in the ${ages.ages[U.age - 1].name}` : cost(to), off: locked || e.gold < U.gold || e.wood < U.wood }));
+        // R5: walls and gates are laid by the cell — their next tier for every one of that kind at once
+        if ((k.wall || k.gate) && !locked) { const n = [...town.buildings.values()].filter(o => o.seat === b.seat && o.kind === b.kind && !o.site && !o.upgrading).length; if (n > 1) acts.push(btn('upgradeall', `All ${fmt(n)} ${k.plural}`, { arg: to, small: `${fmt(n * U.gold)} gold · ${fmt(n * U.wood)} wood`, off: e.gold < U.gold || e.wood < U.wood })); }
       }
       if (mine) acts.push(btn('pulldown', 'Pull down'));
     }
@@ -550,7 +569,13 @@ async function command(cmd, arg) {
   switch (cmd) {
     case 'menu-build': buildMenu(); break;
     case 'chop': { const r = await send({ t: 'chop', ids, tree: -1 }); if (r?.ok) toast('They go to the nearest trees and bring the wood home.', 'info'); break; }
-    case 'unpack': { const w = ids.find(id => units.byId.get(id)?.draw === 'wagon'); if (w) await send({ t: 'unpack' }); break; }
+    case 'unpack': {
+      const w = ids.find(id => units.byId.get(id)?.draw === 'wagon'); if (!w) break;
+      // R5: the empire's strength first (once, for the whole game)
+      const p = app.empire?.profile ? null : await RU.chooseStrength(); if (p === null && !app.empire?.profile) break;
+      await send({ t: 'unpack', profile: p && p !== 'random' ? p : undefined });
+      break;
+    }
     case 'stop': app.stopSelected(); break;
     case 'clearsel': if (builder.active) builder.cancel(); else { app.select(new Set()); chooseBuilding(null); } break;
     case 'confirm': builder.confirm(); break;
@@ -568,6 +593,19 @@ async function command(cmd, arg) {
     case 'camp': { const r = await units.hero(app.seat, { t: 'camp' }); if (r && !r.ok) toast(r.reason, 'bad'); else if (r) toast(`He rests for ${fmt(Math.ceil(r.secs))} s and gets up at full life.`, 'good', 3000); break; }
     case 'age': { const r = await send({ t: 'age' }); if (r?.ok) toast(`Your town hall works toward the ${ages.ages[app.empire.age].name}.`, 'good'); break; }
     case 'upgrade': if (b) await send({ t: 'upgrade', id: b.id, to: arg }); break;
+    // R5: the upgrade picker, the research screen, the strength, the airship
+    case 'upgrades': if (b) upgradeMenu(b); break;
+    case 'upgradeall': if (b) {
+      // every finished one of this kind, nearest first, while the money lasts (each its own order, the sim checks each)
+      const list = [...town.buildings.values()].filter(o => o.seat === b.seat && o.kind === b.kind && !o.site && !o.upgrading).sort((p, q) => Math.hypot(p.x - b.x, p.z - b.z) - Math.hypot(q.x - b.x, q.z - b.z));
+      let n = 0, why = null;
+      for (const o of list) { const r = await units.cmd(b.seat, { t: 'upgrade', id: o.id, to: arg }); if (r?.ok) n++; else { why = r?.reason; break; } }
+      toast(n ? `${fmt(n)} of ${fmt(list.length)} are becoming ${data.kinds[arg].plural}${why ? ` — then: ${why}` : '.'}` : why || 'Nothing to raise.', n ? 'good' : 'bad');
+    } break;
+    case 'research': if (app.empire?.heroOnly) break; RU.open(); break;
+    case 'strength': { const p = await RU.chooseStrength(); if (p) await send({ t: 'profile', profile: p === 'random' ? research.profiles.order[Math.floor(Math.random() * 5)] : p }); break; }
+    case 'board': { const ship = ids.find(id => units.rows[units.byId.get(id)?.kind]?.carry); const others = ids.filter(id => id !== ship && !units.rows[units.byId.get(id)?.kind]?.flying); if (ship && others.length) { const r = await send({ t: 'board', ship, ids: others }); if (r?.ok) toast(`${fmt(r.n)} ${r.n === 1 ? 'walks' : 'walk'} to the airship to board it.`, 'info', 2500); } break; }
+    case 'land': { const ship = ids.find(id => units.rows[units.byId.get(id)?.kind]?.carry); if (ship) { const r = await send({ t: 'land', ship }); if (r?.ok) toast(`${fmt(r.n)} set down.`, 'good', 2000); } break; }
     case 'lock': case 'unlock': if (b) await send({ t: 'gate', id: b.id, lock: cmd === 'lock' }); break;
     case 'pulldown': if (b && await ask({ title: `Pull down the ${data.kinds[b.kind].name}?`, text: b.site && b.progress <= 0 ? 'Nobody has worked on it yet: you get its price back.' : 'It is gone for good, and you get nothing back.', ok: 'Pull it down', danger: true })) await send({ t: 'pulldown', id: b.id }); break;
   }
@@ -614,6 +652,22 @@ async function buildMenu() {
   } });
 }
 app.buildMenu = buildMenu;
+/** R5: what a building can become, as cards with pictures, prices and locks (a foundation's ten town buildings). */
+async function upgradeMenu(b) {
+  const pics = await builder.pictures();
+  windows.open({ id: 'upgrades', title: `The ${data.kinds[b.kind].name} becomes…`, size: 'wide', cls: 'cm-buildwin', render(body) {
+    const e = app.empire || { age: 1, gold: 0, wood: 0 }, K = data.kinds, cap = Math.max(app.tuning.ageCap ?? 12, e.age);
+    body.innerHTML = `<div class="cm-bgrid">${(K[b.kind].upgrades || []).filter(id => K[id].age <= cap + 1).map(id => {
+      const k = K[id], lock = e.age < k.age ? `Opens in the ${ages.ages[k.age - 1].name}` : k.one && [...town.buildings.values()].some(o => o.seat === b.seat && o !== b && (o.kind === id || o.upgrading?.to === id)) ? 'You have one already' : '';
+      const poor = !lock && (e.gold < k.gold || e.wood < k.wood);
+      return `<button type="button" class="cm-bcard${lock ? ' cm-locked' : ''}" data-up="${id}"${lock ? ' aria-disabled="true"' : ''}>
+        <img alt="" src="${pics[id] || ''}"><span class="cm-bname">${esc(k.name)}</span>
+        <span class="cm-bcost${poor ? ' cm-bad' : ''}">${esc(builder.costText(id))}</span>
+        <span class="cm-bwhat">${esc(lock || k.what)}</span></button>`;
+    }).join('')}</div>`;
+    body.onclick = async ev => { const c = ev.target.closest('[data-up]'); if (!c || c.getAttribute('aria-disabled') === 'true') return; windows.closeAll(); const r = await units.cmd(b.seat, { t: 'upgrade', id: b.id, to: c.dataset.up }); if (r && !r.ok) toast(r.reason, 'bad'); hud.card(); };
+  } });
+}
 
 
 // ---------------------------------------------------------------- menu, settings, controls
@@ -754,7 +808,8 @@ bootText('Lighting the camp', 0.96);
   if (s > 0) await units.spawn('spearman', s, c[0] + 12, c[1] - 4, 0);
 }
 // ?bot=1 (or =instant): a bot builds your town; ?speed=4: the sim runs faster (pictures, frame checks, watching it grow)
-if (Q.get('bot')) units.worker.postMessage({ t: 'bot', seat: 0, instant: Q.get('bot') === 'instant' });
+// (R5: ?collect=1 — the bot also builds one of every building and trains one of every unit its age opens)
+if (Q.get('bot')) units.worker.postMessage({ t: 'bot', seat: 0, instant: Q.get('bot') === 'instant', collect: Q.has('collect') });
 if (Q.get('speed')) units.worker.postMessage({ t: 'speed', speed: +Q.get('speed') });
 renderer.compile(scene, camera);
 $('#boot').remove();

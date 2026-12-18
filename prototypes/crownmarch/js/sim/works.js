@@ -9,7 +9,8 @@
 //   W.stepUnit(u, dt)                                  a unit on an errand (state 'job')
 //   W.step(dt)                                         ticks, sites, upgrades, gates, fires (after the units moved)
 //   W.empire(seat) → numbers for the town panel        W.record(b) → a building as the page draws it
-import { startEmpire, economyTick, houseTick, houseRegen, comfortAt, fireRoll, happyEvent, ageCheck, ageStart, ageFinish, happyBand } from './empire.js';
+import { startEmpire, economyTick, houseTick, houseRegen, comfortAt, fireRoll, happyEvent, ageCheck, ageStart, ageFinish, happyBand, roomOf } from './empire.js';
+import { startResearch, offered, refusal as researchRefusal, start as researchStart, abort as researchAbort, labTick, finish as researchFinish, mods as researchMods, effectText, rate as researchRate } from './research.js';
 import { createTown, stageOf, gateCloseRefusal, GATE } from './town.js';
 import { findPath, ringCells } from './path.js';
 import { BLOCK } from './grid.js';
@@ -39,8 +40,9 @@ export function fellTree(grid, M, trunkAt, felled, i) {
   }
 }
 
-export function createWorks(ctx, { data, ages, unitRows = null }) {
+export function createWorks(ctx, { data, ages, unitRows = null, research = null }) {
   const UR = unitRows || {};
+  const RS = research;                    // R5: data/research.json (null in the R2 tests: no lab, no strengths)
   const { grid, M, units, events, rand, tn, ACT } = ctx;
   const town = createTown({ grid, M, data, ages });
   const K = data.kinds, TIERS = data.houses.tiers;
@@ -50,12 +52,13 @@ export function createWorks(ctx, { data, ages, unitRows = null }) {
   const trunkAt = trunkCells(grid, M);
   M.trees.forEach((t, i) => { treeWood[i] = Math.round(t.h * 10); });
   const fires = [];
-  let nextFire = 1, econAt = 0, houseAt = 0, comfortDirty = true, comfortSources = [], comfortAt1 = 0, gateAt = 0, syncAt = 0;
+  let nextFire = 1, econAt = 0, houseAt = 0, comfortDirty = true, comfortSources = [], comfortAt1 = 0, gateAt = 0, syncAt = 0, labAt = 0, careAt = 0;
   const say = (seat, text, kind = 'info', at = null) => events.push({ t: 'say', seat, text, kind, at });
 
   // ---------------------------------------------------------------- empires
   function addEmpire(seat) {
     const E = startEmpire(ctx.T);
+    if (RS) { E.research = startResearch(RS); E.sci = 0; }
     const n = empires.size, c = M.places.crossing.at;
     // wagons wait round the Crossing's camp, one per empire (any number: a spiral of spots)
     const a = n * 2.4, r = 6 + n * 3.5;
@@ -72,7 +75,25 @@ export function createWorks(ctx, { data, ages, unitRows = null }) {
     const em = emp(seat); if (!em) return { ok: false, reason: 'Not an empire.' };
     const E = em.E;
     switch (m.t) {
-      case 'unpack': return unpack(em);
+      case 'unpack': return unpack(em, m.profile);
+      // R5: the science lab, the strength of an empire that began before strengths
+      case 'research': return startProject(em, m.line);
+      case 'abort': {
+        if (!E.research?.proj) return { ok: false, reason: 'The lab has no project.' };
+        const p = researchAbort(E.research); events.push({ t: 'research', seat, line: p.line, abort: true });
+        say(seat, `${RS.lines[p.line].name} research dropped: ${fmt(p.need - Math.max(0, p.left))} points and ${fmt(p.paid)} gold lost.`, 'info');
+        return { ok: true };
+      }
+      // R5: the airship takes chosen people aboard / sets them down
+      case 'board': { const sh = ctx.byId.get(m.ship); if (!sh || sh.seat !== seat) return { ok: false, reason: 'Not your airship.' }; return ctx.board(m.ids || [], m.ship); }
+      case 'land': { const sh = ctx.byId.get(m.ship); if (!sh || sh.seat !== seat) return { ok: false, reason: 'Not your airship.' }; return ctx.land(m.ship); }
+      case 'profile': {
+        if (!RS) return { ok: false, reason: 'No strengths here.' };
+        if (E.profile) return { ok: false, reason: 'Your empire has its strength already.' };
+        if (!RS.profiles[m.profile] || m.profile === '_doc' || m.profile === 'order') return { ok: false, reason: 'No such strength.' };
+        setProfile(em, m.profile);
+        return { ok: true };
+      }
       case 'build': {
         const b = town.place(E, seat, m.kind, m.ci, m.cj, { time: ctx.time() });
         if (!b) return { ok: false, reason: town.check(E, seat, m.kind, m.ci, m.cj).reason };
@@ -174,7 +195,7 @@ export function createWorks(ctx, { data, ages, unitRows = null }) {
   }
 
   // ---------------------------------------------------------------- the wagon
-  function unpack(em) {
+  function unpack(em, profile = null) {
     const u = ctx.byId.get(em.wagon);
     if (!u || u.gone) return { ok: false, reason: 'Already unpacked.' };
     const c = grid.cellAt(u.x, u.z);
@@ -185,7 +206,128 @@ export function createWorks(ctx, { data, ages, unitRows = null }) {
     // (R3: the reference's Improved Club Men and Spear Throwers, the age-2 and age-4 soldiers)
     for (const [kind, n] of [['worker', 5], ['clubman2', 5], ['thrower', 5]]) if (UR[kind] || kind === 'worker') ids.push(...ctx.spawnGroup(UR[kind] ? kind : 'clubman', n, u.x + (kind === 'worker' ? 0 : kind === 'clubman2' ? -6 : 6), u.z + (kind === 'worker' ? -4 : 4), em.seat));
     events.push({ t: 'unpacked', seat: em.seat, ids, at: [u.x, u.z] });
-    return { ok: true, ids };
+    // R5: the empire's strength (the reference's profile, picked at the start; random when none is picked — chosen from the
+    // seat and the clock, not the sim's random stream, so a game's dice stay where they were)
+    if (RS && !em.E.profile) { const O = RS.profiles.order; setProfile(em, O.includes(profile) ? profile : O[(em.seat * 7 + Math.floor(ctx.time())) % O.length], !O.includes(profile)); }
+    return { ok: true, ids, profile: em.E.profile };
+  }
+
+  // ---------------------------------------------------------------- R5: strengths, research, power
+  /** An empire takes its strength: every unit and building of it gets the bonus at once. */
+  function setProfile(em, id, random = false) {
+    em.E.profile = id;
+    refreshSeat(em.seat);
+    events.push({ t: 'profile', seat: em.seat, profile: id, random });
+    say(em.seat, `Your empire's strength: ${RS.profiles[id].name}${random ? ' (picked for you)' : ''}. ${RS.profiles[id].what}`, 'good');
+  }
+  /** The seat's finished science lab (one an empire), or null. */
+  const labOf = seat => { for (const b of town.buildings.values()) if (b.seat === seat && !b.site && K[b.kind].lab && !b.removed) return b; return null; };
+  function startProject(em, line) {
+    if (!RS || !em.E.research) return { ok: false, reason: 'No research here.' };
+    const lab = labOf(em.seat);
+    const why = researchRefusal(RS, em.E.research, line, { lab: !!lab });
+    if (why) return { ok: false, reason: why };
+    researchStart(RS, em.E.research, line, ctx.time());
+    events.push({ t: 'research', seat: em.seat, line, start: true, need: em.E.research.proj.need });
+    return { ok: true };
+  }
+  /** The multipliers this seat's research and strength give (cached until either changes). */
+  const modsCache = new Map();
+  function modsOf(seat) {
+    const em = emp(seat); if (!em || !RS || !em.E.research) return null;
+    const key = JSON.stringify([em.E.research.lv, em.E.profile]);
+    let c = modsCache.get(seat);
+    if (!c || c.key !== key) { c = { key, m: researchMods(RS, em.E.research, em.E.profile) }; modsCache.set(seat, c); }
+    return c.m;
+  }
+  /** A unit's numbers from its base and its empire's research and strength (spawn, a research done, a strength taken). */
+  function applyMods(u) {
+    const row = unitRow(u.kind); if (row.hero || u.hd || u.seat < 0) return;
+    const m = modsOf(u.seat); if (!m) return;
+    const B = u.base ||= { hp: u.maxHp, dmg: u.dmg, armour: u.armour, cd: u.cd, range: u.range, regen: u.regen };
+    const o = m.unit(row, u.kind), share = u.maxHp > 0 ? u.hp / u.maxHp : 1;
+    u.maxHp = B.hp * o.life; u.hp = Math.max(Math.min(u.hp, u.maxHp), u.maxHp * share);
+    u.dmg = B.dmg * o.dmg; u.armour = B.armour + o.armour; u.cd = B.cd / o.haste; u.range = B.range + o.range; u.regen = B.regen * o.regen;
+    u.reach = Math.max(u.reach || 0, u.range + 5);
+    const pace = tn('footSpeed', 3.33) * (row.speed || 1);
+    u.speedMul = o.speed > 0 && pace > 0 ? 1 + o.speed / pace : 1;
+  }
+  /** A building's life and armour from its kind (or house tier) and its empire's research and strength. */
+  function applyBuildingMods(b) {
+    const k = K[b.kind];
+    const baseLife = b.house ? TIERS[b.house.tier].life : k.life, baseArm = b.house ? TIERS[b.house.tier].armour : k.armour;
+    const m = modsOf(b.seat), o = m ? m.building(k) : { life: 1, armour: 0 };
+    const share = b.maxLife > 0 ? b.life / b.maxLife : 1;
+    b.maxLife = baseLife * o.life; b.armour = baseArm + o.armour;
+    if (!b.site) b.life = Math.max(1, Math.min(b.maxLife, b.maxLife * share));
+  }
+  /** What a tower shoots with now (its kind's attack, its empire's Defences / Tower Craft / Precision / Walls and Towers). */
+  function towerAttack(b) {
+    const a = K[b.kind]?.attack; if (!a) return null;
+    const m = modsOf(b.seat); if (!m) return a;
+    const o = m.tower(K[b.kind]);
+    return { ...a, dmg: a.dmg * o.dmg, cd: a.cd / o.haste, range: a.range + o.range };
+  }
+  /** Is this building stopped by a power cut? (the reference: every powered building pauses while need > supply) */
+  const paused = b => !!K[b.kind]?.power && !!emp(b.seat)?.E.power?.off;
+  /** Every unit and building of a seat to its numbers again (after research or a strength). */
+  function refreshSeat(seat) {
+    for (const u of units) if (u.seat === seat && !u.dead) applyMods(u);
+    for (const b of town.buildings.values()) if (b.seat === seat) { applyBuildingMods(b); b.dirtyLife = true; }
+  }
+  /** The power an empire makes and needs (finished plants and powered buildings). */
+  function powerOf(seat) {
+    let supply = 0, need = 0;
+    for (const b of town.buildings.values()) { if (b.seat !== seat || b.site) continue; const k = K[b.kind]; if (k.supply) supply += k.supply; if (k.power) need += k.power; }
+    return { supply, need };
+  }
+  /** The lab's 2 s tick for every empire (the reference's Science_Lab). */
+  function labStep() {
+    for (const em of empires.values()) {
+      const E = em.E, Rz = E.research; if (!Rz?.proj || !E.started) continue;
+      const lab = labOf(em.seat); if (!lab) continue;
+      const r = labTick(RS, Rz, E, E.sci || 0);
+      if (r.done) {
+        const f = researchFinish(RS, Rz);
+        if (f.line === 'grain') E.grain = Rz.lv.grain;
+        if (f.line === 'houses') E.houseLevel = Rz.lv.houses;
+        refreshSeat(em.seat);
+        events.push({ t: 'researched', seat: em.seat, line: f.line, level: f.level, tier: f.tier ? f.tier.unit : null, at: [lab.x, lab.z] });
+        say(em.seat, `${f.name} research done: level ${fmt(f.level)} — ${effectText(RS, f.line, f.level)}.${f.tier ? ` Tier reached: the ${f.tier.unit} opens${f.tier.age ? ` with the ${ages.ages[f.tier.age - 1].name}` : ''}.` : ''}`, 'good', [lab.x, lab.z]);
+      }
+    }
+  }
+  /** Hospitals heal your hurt people (not machines) round them; idle repair wagons mend buildings (once a second). */
+  function careStep() {
+    for (const b of town.buildings.values()) {
+      const h = K[b.kind].heals; if (!h || b.site || paused(b)) continue;
+      for (const u of units) {
+        if (u.dead || u.seat < 0 || u.hp >= u.maxHp || unitRow(u.kind).machine || u.hd?.reviving) continue;
+        if ((u.x - b.x) ** 2 + (u.z - b.z) ** 2 > h.reach * h.reach) continue;
+        u.hp = Math.min(u.maxHp, u.hp + h.rate);
+      }
+    }
+  }
+  function repairStep(u, dt) {
+    const R = unitRow(u.kind).repair; if (!R || u.dead) return;
+    if (u.state === 'move' || u.state === 'fight') { u.mending = null; return; }
+    let b = u.mending != null ? town.buildings.get(u.mending) : null;
+    if (!b || b.removed || b.site || b.life >= b.maxLife) {
+      // the nearest hurt building of its side within 30 m (yours or an ally's: co-op)
+      b = null; let bd = 30 * 30;
+      for (const q of town.buildings.values()) { if (q.site || q.removed || q.seat < 0 || q.life >= q.maxLife || q.kind === 'road') continue; const d = (q.x - u.x) ** 2 + (q.z - u.z) ** 2; if (d < bd) { bd = d; b = q; } }
+      u.mending = b ? b.id : null;
+      if (!b) { u.working = false; return; }
+    }
+    const hx = Math.max(0, Math.abs(u.x - b.x) - b.w * grid.cell / 2), hz = Math.max(0, Math.abs(u.z - b.z) - b.d * grid.cell / 2);
+    if (Math.hypot(hx, hz) > R.range) {
+      // walk there the way everyone walks (an order to the spot beside it), at most every 4 s
+      u.working = false;
+      if (ctx.time() >= (u.mendGo || 0)) { u.mendGo = ctx.time() + 4; const keep = u.mending; ctx.order([u.id], b.x, b.z, { mode: 'move' }); u.mending = keep; }
+      return;
+    }
+    u.working = true;
+    b.life = Math.min(b.maxLife, b.life + R.rate * dt); b.dirtyLife = true;
   }
 
   // ---------------------------------------------------------------- sites and builders
@@ -318,7 +460,9 @@ export function createWorks(ctx, { data, ages, unitRows = null }) {
       return;
     }
     if (J.kind === 'chop') {
-      const carryMax = tn('chopLoad', 20);
+      // R5: Woodcraft — the load (the reference's 40-200 by level; the untrained load is the tuning's) and the chop speed
+      const md = modsOf(u.seat), wl = emp(u.seat)?.E.research?.lv.wood || 0;
+      const carryMax = wl > 0 && md ? md.carry : tn('chopLoad', 20), chopK = md ? md.chop : 1;
       if (J.phase === 'go' || J.phase === 'chop') {
         if (felled[J.tree]) { const n = nearestTree(u.x, u.z, 30); if (n < 0) { J.phase = J.load > 0 ? 'carry' : 'done'; if (J.phase === 'done') { stopJob(u, 'trees'); return; } } else { J.tree = n; u.path = null; J.phase = 'go'; } }
         if (J.phase === 'go') {
@@ -334,7 +478,7 @@ export function createWorks(ctx, { data, ages, unitRows = null }) {
         const t = M.trees[J.tree];
         u.working = true;
         u.yaw = turnTo(u.yaw, Math.atan2(t.x - u.x, -(t.z - u.z)), dt * 8);
-        const take = Math.min(tn('chopRate', 2) * dt, carryMax - J.load, treeWood[J.tree]);
+        const take = Math.min(tn('chopRate', 2) * chopK * dt, carryMax - J.load, treeWood[J.tree]);
         J.load += take; treeWood[J.tree] -= take;
         if (treeWood[J.tree] <= 0.001) fell(J.tree);
         if (J.load >= carryMax - 1e-6 || felled[J.tree]) { J.phase = 'carry'; u.path = null; }
@@ -391,6 +535,7 @@ export function createWorks(ctx, { data, ages, unitRows = null }) {
       if (k.house) b.house.people = tn('hutStart', 5);     // a new hut's people: 5 of 20 (ours, G9)
     }
     if (k.gate) for (const c of b.cells) grid.setGatePass(c, b.gate.locked ? 0 : 1);
+    applyBuildingMods(b); b.life = b.maxLife;
     comfortDirty = true;
     changed(b);
     events.push({ t: 'built', id: b.id, seat: b.seat, kind: b.kind, at: [b.x, b.z] });
@@ -403,6 +548,8 @@ export function createWorks(ctx, { data, ages, unitRows = null }) {
     const k = K[b.kind], em = emp(b.seat);
     if (em && !quiet) happyEvent(em.E, k.house ? 'houseLost' : 'lost');
     if (em && k.farm && !b.site) em.E.farms = Math.max(0, em.E.farms - 1);
+    // R5: the science lab lost: its project and everything paid into it are gone (the reference)
+    if (em && k.lab && !b.site && em.E.research?.proj) { const pj = researchAbort(em.E.research); events.push({ t: 'research', seat: b.seat, line: pj.line, lost: true }); say(b.seat, `Your science lab is gone, and with it the ${RS.lines[pj.line].name} research.`, 'bad', [b.x, b.z]); }
     for (const f of fires) if (f.b === b.id) putOut(f, 'house');
     town.remove(b);
     comfortDirty = true;
@@ -461,7 +608,7 @@ export function createWorks(ctx, { data, ages, unitRows = null }) {
   const queued = seat => [...town.buildings.values()].reduce((n, b) => n + (b.seat === seat && b.train ? b.train.reduce((a, q) => a + (unitRow(q.what).supply ?? 1), 0) : 0), 0);
   function rebuildComfort() {
     comfortSources = [];
-    for (const b of town.buildings.values()) { const c = K[b.kind].comfort; if (c && !b.site && b.seat !== REBELS) comfortSources.push({ x: b.x, z: b.z, group: c.group, grow: c.grow, reach: c.reach, seat: b.seat }); }
+    for (const b of town.buildings.values()) { const c = K[b.kind].comfort; if (c && !b.site && b.seat !== REBELS && !paused(b)) comfortSources.push({ x: b.x, z: b.z, group: c.group, grow: c.grow, reach: c.reach, seat: b.seat }); }
     comfortDirty = false;
   }
 
@@ -478,12 +625,12 @@ export function createWorks(ctx, { data, ages, unitRows = null }) {
         if (doComfort) b.house.comfort = comfortAt(b.x, b.z, comfortSources);
         const em = emp(b.seat); if (em) houseRegen(dt, b.house, b.house.comfort || 0, em.E, TIERS, tn('houseRegen', 0.8));
         const R = b.house.rebuild;
-        if (R) { R.progress += dt; if (R.progress >= R.need) { b.house.tier = R.to; b.house.rebuild = null; b.maxLife = TIERS[R.to].life; b.life = b.maxLife; b.armour = TIERS[R.to].armour; changed(b); events.push({ t: 'grew', id: b.id, seat: b.seat, tier: R.to, at: [b.x, b.z] }); } }
+        if (R) { R.progress += dt; if (R.progress >= R.need) { b.house.tier = R.to; b.house.rebuild = null; b.maxLife = 0; applyBuildingMods(b); b.life = b.maxLife; changed(b); events.push({ t: 'grew', id: b.id, seat: b.seat, tier: R.to, at: [b.x, b.z] }); } }
       }
       // building upgrades go on by themselves (the reference's upgrades; ours take their build time, G11)
-      if (b.upgrading) { b.upgrading.progress += dt; if (b.upgrading.progress >= b.upgrading.need) { const from = b.kind; town.finishUpgrade(b); comfortDirty = true; changed(b); events.push({ t: 'upgraded', id: b.id, seat: b.seat, from, kind: b.kind, at: [b.x, b.z] }); } }
+      if (b.upgrading) { b.upgrading.progress += dt; if (b.upgrading.progress >= b.upgrading.need) { const from = b.kind; town.finishUpgrade(b); applyBuildingMods(b); comfortDirty = true; changed(b); events.push({ t: 'upgraded', id: b.id, seat: b.seat, from, kind: b.kind, at: [b.x, b.z] }); } }
       // training at a town hall, one at a time
-      if (b.train?.length && !b.site) {
+      if (b.train?.length && !b.site && !paused(b)) {
         const q = b.train[0]; q.progress += dt;
         if (q.progress >= q.need) {
           b.train.shift();
@@ -497,7 +644,11 @@ export function createWorks(ctx, { data, ages, unitRows = null }) {
       }
     }
     // ages
-    for (const em of empires.values()) if (em.E.ageUp && t >= em.E.ageUp.done) { const n = ageFinish(em.E); events.push({ t: 'age', seat: em.seat, age: n }); say(em.seat, `Your people enter the ${ages.ages[n - 1].name}.`, 'good'); }
+    for (const em of empires.values()) if (em.E.ageUp && t >= em.E.ageUp.done) { const n = ageFinish(em.E); events.push({ t: 'age', seat: em.seat, age: n }, { t: 'era', seat: em.seat, age: n }); say(em.seat, `Your people enter the ${ages.ages[n - 1].name}.`, 'good'); }
+    // R5: the science labs every 2 s, hospitals once a second, repair wagons every step
+    if (RS && t >= labAt) { labAt = t + (RS.tick || 2); labStep(); }
+    if (t >= careAt) { careAt = t + 1; careStep(); }
+    for (const u of units) if (!u.dead && u.seat >= 0 && unitRow(u.kind).repair) repairStep(u, dt);
     // gates: open for your own as they come, shut when nobody is near (never on someone)
     if (t >= gateAt) { gateAt = t + 0.25; stepGates(t); }
     // fires burn a second at a time
@@ -519,8 +670,21 @@ export function createWorks(ctx, { data, ages, unitRows = null }) {
 
   function econ(em) {
     const E = em.E, seat = em.seat;
-    const army = units.filter(u => u.seat === seat && !u.dead && !CIVIL.has(u.kind) && !u.hd);
+    const army = units.filter(u => u.seat === seat && !u.dead && !CIVIL.has(u.kind) && !u.hd && !unitRow(u.kind).civil && !unitRow(u.kind).flying);
+    // R5: power made and needed now (the reference counts both as plants and users are built, upgraded or lost)
+    Object.assign(E.power, powerOf(seat));
     const r = economyTick(E, { army: army.length });
+    if (r.powerOff || r.powerOn) {
+      comfortDirty = true;
+      events.push({ t: 'power', seat, off: !!r.powerOff, supply: E.power.supply, need: E.power.need });
+      say(seat, r.powerOff ? `Power cut! Your powered buildings have stopped: they need ${fmt(E.power.need)} power and your plants make ${fmt(E.power.supply)}.` : 'Power is back: your powered buildings work again.', r.powerOff ? 'bad' : 'good');
+    }
+    // the people in science this tick (the lab's 2 s ticks use it until the next), and the reference's reminder every 4th tick
+    E.sci = r.work.science;
+    if (E.research) {
+      if (E.sci > 0 && !E.research.proj) { E.research.warn = (E.research.warn || 0) + 1; if (E.research.warn >= (RS?.warnEvery || 4)) { E.research.warn = 0; say(seat, labOf(seat) ? 'You have people working in science but no project: start one at your science lab.' : 'You have people working in science but no science lab: they do nothing.', 'info'); } }
+      else E.research.warn = 0;
+    }
     if (W.coop) W.coop.paid(seat, E, r.income);                 // R4: a hired hero's pay is banked (paid every 50 s)
     if (r.starve) {
       for (const u of army.slice(0, r.starve)) kill(u, 'starved');
@@ -541,7 +705,7 @@ export function createWorks(ctx, { data, ages, unitRows = null }) {
     for (const ch of changes) {
       const b = list[hs.indexOf(ch.house)];
       if (ch.up) { const to = b.house.tier + 1; b.house.rebuild = { to, progress: 0, need: TIERS[to].build }; changed(b); }
-      else if (ch.down) { b.house.tier -= 1; b.house.rebuild = null; b.maxLife = TIERS[b.house.tier].life; b.life = Math.min(b.life, b.maxLife); changed(b); events.push({ t: 'shrank', id: b.id, seat: b.seat, tier: b.house.tier, at: [b.x, b.z] }); }
+      else if (ch.down) { b.house.tier -= 1; b.house.rebuild = null; const l0 = b.life; applyBuildingMods(b); b.life = Math.min(l0, b.maxLife); changed(b); events.push({ t: 'shrank', id: b.id, seat: b.seat, tier: b.house.tier, at: [b.x, b.z] }); }
     }
     // a house fire: 1 in 40 per empire per tick, after the grace period
     if (t >= tn('grace', 600) && list.length && fireRoll(rand, tn('fireOdds', 40))) startFire(em);
@@ -611,14 +775,17 @@ export function createWorks(ctx, { data, ages, unitRows = null }) {
       people: E.citizens, room: houses.reduce((a, b) => a + TIERS[b.house.tier].cap, 0), living: Math.floor(houses.reduce((a, b) => a + b.house.people, 0)), houses: houses.length, farms: E.farms, started: E.started, starving: E.starving,
       ageUp: E.ageUp ? { ...E.ageUp } : null, last: E.last ? { made: E.last.made, need: E.last.need, gold: E.last.gold, wood: E.last.wood, happyDelta: E.last.happyDelta, work: E.last.work } : null,
       nextEcon: econAt, nextHouse: houseAt, supply: supply(seat), queued: queued(seat), cap: ctx.T.supplyCap ?? 75, wagon: !(ctx.byId.get(em.wagon)?.gone), time: ctx.time(), fallen: !!E.fallen,
-      foes: W.foes ? W.foes.record() : null, hero: W.heroes?.of(seat) ? W.heroes.record(W.heroes.of(seat)) : null, payment: E.payment || 0, coop: W.coop?.record(seat) || null };
+      foes: W.foes ? W.foes.record() : null, hero: W.heroes?.of(seat) ? W.heroes.record(W.heroes.of(seat)) : null, payment: E.payment || 0, coop: W.coop?.record(seat) || null,
+      // R5: strength, research, power
+      profile: E.profile || null, sci: E.sci || 0, lab: labOf(seat)?.id ?? null, power: { ...E.power, ...powerOf(seat) },
+      research: E.research ? { lv: { ...E.research.lv }, proj: E.research.proj ? { line: E.research.proj.line, need: E.research.proj.need, left: Math.max(0, E.research.proj.left), paid: E.research.proj.paid } : null, offered: offered(RS, E.research), done: E.research.done || 0 } : null };
   }
 
   // ---------------------------------------------------------------- R4: saving (js/sim/save.js codes the values)
   function saveState() {
     return enc({
       empires: [...empires.values()].map(em => ({ seat: em.seat, E: em.E, wagon: em.wagon, trainQ: em.trainQ })),
-      treeWood, felled, fires, nextFire, econAt, houseAt, comfortAt1, gateAt, syncAt,
+      treeWood, felled, fires, nextFire, econAt, houseAt, comfortAt1, gateAt, syncAt, labAt, careAt,
       town: { nextId: town.nextId(), owner: town.owner, road: town.road, buildings: [...town.buildings.values()] },
     });
   }
@@ -629,6 +796,10 @@ export function createWorks(ctx, { data, ages, unitRows = null }) {
     treeWood.set(s.treeWood); felled.set(s.felled);
     fires.length = 0; fires.push(...s.fires);
     ({ nextFire, econAt, houseAt, comfortAt1, gateAt, syncAt } = s);
+    labAt = s.labAt ?? 0; careAt = s.careAt ?? 0;
+    modsCache.clear();
+    // (a format-1 save: no research, no strength yet — js/sim/save.js upgrade)
+    for (const em of empires.values()) { if (RS && !em.E.research) em.E.research = startResearch(RS); em.E.sci ??= 0; em.E.power ||= { supply: 0, need: 0, off: false }; }
     comfortDirty = true; comfortSources = [];
     town.owner.set(s.town.owner); town.road.set(s.town.road);
     town.buildings.clear();
@@ -636,6 +807,8 @@ export function createWorks(ctx, { data, ages, unitRows = null }) {
     town.setNextId(s.town.nextId);
   }
 
-  const W = { town, empires, fires, felled, treeWood, addEmpire, command, stepUnit, step, empire, record, emp, kill, destroy, startFire, completeSite, stepGates, chop, nearestTree, onKill, onLost, trainCheck, unitRow, supply, queued, combat: null, heroes: null, foes: null, coop: null, saveState, loadState };
+  const W = { town, empires, fires, felled, treeWood, addEmpire, command, stepUnit, step, empire, record, emp, kill, destroy, startFire, completeSite, stepGates, chop, nearestTree, onKill, onLost, trainCheck, unitRow, supply, queued, combat: null, heroes: null, foes: null, coop: null, saveState, loadState,
+    // R5
+    research: RS, applyMods, applyBuildingMods, towerAttack, paused, labOf, powerOf, modsOf, refreshSeat, setProfile: (seat, id) => { const em = emp(seat); if (em) setProfile(em, id); } };
   return W;
 }

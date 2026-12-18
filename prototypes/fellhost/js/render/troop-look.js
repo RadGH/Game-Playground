@@ -15,6 +15,8 @@ const HAND_SLOTS = new Set(['mainhand', 'offhand']);
 /** The weapon decides the attack clip (Tabard extras: thrust for poles, bow for bows, slash for blades). */
 export function attackClip(weaponId, D) {
   const it = D?.items?.items?.[weaponId] || {};
+  // (2026-12-17, Crownmarch R5) crossbows and guns aim and fire (Tabard's crossbow shot); before, crossbows slashed
+  if (/xbow|crossbow|musket|rifle|wpn_gun_/i.test(weaponId || '')) return 'shoot';
   if (/bow/i.test(weaponId) && !/xbow/.test(weaponId)) return 'bow';
   if (it.hold === 'pole' || /spear|partisan|pike/i.test(weaponId)) return 'thrust';
   return 'slash';
@@ -24,7 +26,9 @@ export function attackClip(weaponId, D) {
 export async function troopItems(troop, faction) {
   const D = await loadTabardData();
   const look = troop.look || {};
-  const s = await factionSoldier(look.faction || faction, SETS[look.set] || SETS.leather);
+  // (2026-12-17, Crownmarch R5: look.set may also name any Tabard armour set — 'crownwall', 'saltwind' … — worn with the
+  // faction's cape and shield, for troops of later ages; the four types stay the faction's own recolours)
+  const s = await factionSoldier(look.faction || faction, SETS[look.set] || (look.set && D.items.sets[look.set] ? look.set : SETS.leather));
   const items = s.items.filter(id => !HAND_SLOTS.has(D.items.items[id]?.slot));
   if (look.weapon) items.push(look.weapon);
   if (look.shield) { const sh = s.items.find(id => D.items.items[id]?.slot === 'offhand'); if (sh) items.push(sh); }

@@ -26,6 +26,7 @@ export const KEYS = [
   { group: 'Town', id: 'chop', name: 'Chop wood (workers chosen)', keys: ['KeyC'], pad: [] },
   { group: 'Town', id: 'unpack', name: 'Unpack the wagon', keys: ['KeyU'], pad: [] },
   { group: 'Town', id: 'town', name: 'Town panel', keys: ['KeyT'], pad: [5] },
+  { group: 'Town', id: 'research', name: 'Research (the science lab)', keys: ['KeyL'], pad: [] },
   { group: 'Map', id: 'grid', name: 'Show the build grid', keys: ['KeyG'], pad: [] },
   { group: 'Map', id: 'menu', name: 'Menu', keys: ['Escape'], pad: [9] },
 ];

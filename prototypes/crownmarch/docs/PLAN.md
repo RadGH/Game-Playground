@@ -427,6 +427,66 @@ worker's own messages, so the drawing code is unchanged). The choices the refere
 - **Ports.** 8730 ws dev, 8731 wss dev, **8732 the live server** (127.0.0.1 on the droplet behind Caddy's
   `/ws/crownmarch`), 8733 wss stable on the LAN.
 
+**R5 — ages and research, as built (2026-12-18).** Ages 1–12 play (`ageCap` 12, the tuning panel's *Last age reachable*);
+the age table's units and buildings for ages 5–12 are in `data/units.json` / `data/buildings.json` with the reference's
+numbers; the science lab, the 16 lines and their tiers in `data/research.json` + `js/sim/research.js` (pure; the page's
+research screen asks the same functions); the empire's strength (the reference's *profiles*) in the same file. The choices
+the reference does not set (all ours, said here once):
+- **Research amounts the engine left at its defaults (G6):** Weapons +5 % damage a level, Armour +1 armour a level (as R0
+  planned); Defences, Masonry and every tech line also +1 armour a level, Defences and the tech lines +5 % damage a level
+  (the reference sets the effect but not its size). The reference's own sizes kept: Defences / Vigour / the tech lines
+  +25 % life, Healing +40 % life regeneration, Precision +50 range (3.33 m), Marching +5 speed (0.083 m/s; not workers),
+  Housing +10 % room (R2 had read it as faster filling: fixed), Farming +500 food a farm, Woodcraft the 40–200 loads and
+  +50 % chopping a level (untrained 20, ours), the tech lines +10 % attack speed, Great Weapons +10 % life.
+- **Who a line touches** = the reference's upgrade lists read as classes: *foot* (every soldier on foot or horseback and
+  the workers), *machine* (catapults, later engines), *air* (the airship, later flyers), *walls* (walls, gates, towers),
+  *buildings* (every other building but town halls). Effects apply to a unit's or building's **base** numbers (kept on it
+  as `base`), so research and the strength add up, never compound.
+- **The offer rule** as the reference, its slip fixed: each of the four least advanced army lines once. The research and
+  tech pages are both readable at any time on the screen (the reference hid one); starting needs a free lab either way.
+- **The lab** works once its upgrade from a foundation is built (G11: upgrades take their build time; the reference's lab
+  appears at once). One an empire (the reference's limit); a lost lab loses its project (the reference).
+- **Strengths (profiles):** chosen in a window when the wagon unpacks (one screen for the job); *Pick one for me* and a
+  page that sends none get one picked from the seat and the clock (not the sim's dice, so a game's luck stays the same);
+  an empire from an R4 save gets a *Choose your strength* button at its town hall, once. Iron Wheels' attack speed is the
+  reference's help text (+100 %; its data keeps the default). Bonuses on the base numbers (the reference's note).
+- **Unit abilities from the map's object data:** Evade 25 % (cavalry), Dodge 30 % (the airship), True Shot 10 % ×2 (the
+  ×2 ours: the map leaves the multiplier at the engine default), Head Shot 25 % ×3, Deadly Blow 5 % ×5, Heavy Impact and
+  Backstab 25 % to stun 1 s (heroes ½ s); assassins unseen until 2 s after they strike (the reference's permanent
+  invisibility); priests heal 25 (Light Priest: the engine's default) / 60 (Battle Priest) a cast from 50 mana regained
+  1 a second, 3 a cast; the life regeneration of every R3 unit from the map (it had none).
+- **Flyers:** the airship flies at 20 m (ours), straight over everything, out of the crowd steering; only units whose map
+  row hits air (throwers, archers, horse archers, priests, gunners) and towers of the arrow line reach it, foes that shoot
+  too; a boulder's splash never reaches it. It carries 8 (the engine's zeppelin), boards within 5 m, sets everyone down on
+  the walkable ground below it; a falling airship takes its passengers with it. It has no weapon (the map's zeppelin).
+- **Buildings' gaps (G8):** Strong Wall / Gate 500 life, the Lantern 500, the Hospital 500, the Coal Power Plant 1,000;
+  the Hospital heals people (not machines) within 20 m 3 life a second (the reference's regeneration aura keeps the
+  engine's amount); the repair wagon mends 20 life a second (ours) — idle, it goes to the nearest hurt building within
+  30 m; the Snare Tower (the reference's hero-stopping tower) shoots war band captains and the Keep's heroes only and slows
+  them 25 % for 10 s (its Combust Charge); the Grand Master Swordsman is not trainable (as in the reference).
+- **Power** as the reference: plants supply 2 / 10 / 25 / 15 / 50, a powered building needs its power; every economy tick
+  (5 s) the need is counted against the supply, and while it is more every powered building stops (towers do not shoot,
+  trainers do not train, a powered comfort gives none) until it is not; a word when it cuts and when it comes back. No
+  building of ages 1–12 needs power, so R5 built the Steam Age's power line ahead — the Power Plant Yard on a foundation,
+  the Small and the Coal Power Plant, and the Stone Shooting Tower (the first powered tower) — behind the age cap (13
+  opens them from the tuning panel; the checks and the pictures use it). Nuclear, solar and fusion plants are data only.
+- **Era looks:** a town is drawn in its empire's era — four bands (ages 1–4 thatch and timber, 5–8 stone and shingles,
+  9–12 plaster and slate with mansard roofs on the big ones, 13+ stone, lead roofs and flat tops; `data/buildings.json`
+  `eras`); houses keep their tier looks; landmarks keep their walls and take the band's roof from the third band. Walls,
+  gates and towers by tier: palisade, stone town wall, castle (the House Kit's `describeGridFortMixed`). Other players'
+  towns follow their empires' ages (an `era` event; a joining page gets every empire's age first).
+- **New looks:** Tabard named armour sets for the new soldiers (Crownwall, Blackthorn, Hawkridge, Saltwind, Seawarden,
+  Copperwick, Nightjar, Duskhound, Sunmantle, Bellflower, Trailwarden scout) with the seat's cape; Fauna Kit horses under
+  the cavalry (Fellhost's mounted troops); the Lockfire Musket and the Longsight Rifle (new Tabard props, Codex-painted)
+  firing with the crossbow's shot; the airship and the repair wagon (new Vehicle Kit models, Blender + Codex; the wagon
+  pulled by the settlers' wagon's oxen); the heavy and steel war catapults as bigger trebuchets.
+- **Saves and the wire:** save format 2 (an R4 save loads: research at 0, no strength yet, no power), protocol 2 (an R4
+  page is told to reload). New messages: `research`, `abort`, `profile`, `board`, `land`; new events `research`,
+  `researched`, `profile`, `power`, `boarded`, `landed` (a seat's), `era` (everyone's), `miss`, `stun`, `heal` (near).
+- **Measured** (the checklist's "R5 results"): a bot reaches the Clockwork Age in ~44 game minutes; a phone (390 × 844,
+  Low, processor 4× slower) in a 300-unit Clockwork battle with airships: 12.0–12.6 ms median, ≤ 606k triangles, ≤ 110
+  draws.
+
 **Random maps — the same recipe.** A seeded generator places: the start in the middle; the fortress in a random
 corner or edge on high ground with one causeway; rebel lands beside it; two trader towns on opposite sides, each ≥ 0.75
 of the map's side apart; six waystones on the edges; lairs spread by a minimum spacing (130 m) and about a quarter harder ones

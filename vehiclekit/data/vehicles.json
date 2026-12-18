@@ -28,5 +28,7 @@
   "rowboat": { "name": "Wooden rowboat", "kind": "boat", "paints": ["white", "sky", "green", "red", "sage", "navy"], "trims": ["red", "navy", "green", "mustard", "cream"], "paint": "white", "trim": "red" },
   "canoe": { "name": "Open canoe", "kind": "boat", "paints": ["red", "green", "sand", "sky", "orange", "cream"], "trims": ["cream", "brown", "navy"], "paint": "red", "trim": "cream" },
   "raft": { "name": "Log raft", "kind": "boat", "paints": ["brown"], "trims": ["brown"], "paint": "brown", "trim": "brown", "note": "all natural wood and rope: nothing to recolour" },
-  "sled": { "name": "Wooden cargo sled", "kind": "sled", "paints": ["red", "green", "navy", "mustard", "brown"], "trims": ["cream"], "paint": "red", "trim": "cream" }
+  "sled": { "name": "Wooden cargo sled", "kind": "sled", "paints": ["red", "green", "navy", "mustard", "brown"], "trims": ["cream"], "paint": "red", "trim": "cream" },
+  "airship": { "name": "Gas airship", "kind": "air", "paints": ["cream", "red", "navy", "sage", "mustard"], "trims": ["brown", "cream"], "paint": "cream", "trim": "brown" },
+  "repairwagon": { "name": "Repair wagon", "kind": "vehicle", "paints": ["green", "red", "navy", "mustard", "brown"], "trims": ["cream"], "paint": "green", "trim": "cream" }
 }

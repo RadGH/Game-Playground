@@ -1,0 +1,41 @@
+{
+  "_doc": "Crownmarch R5 — the science lab's research and the empires' strengths (profiles). The reference's numbers (ANALYSIS 'Ages, research and upgrades' §2): one project at a time; every 2 s a lab with S people in science, while its empire has MORE than S/25 gold, pays S/25 gold and does S/20 points (whole numbers: under 20 people nothing moves). A project's points = base + step × the level it is at. Effects are per level; 'ours' marks an amount the reference leaves at the engine default (G6). who = what a line touches: units of a class (foot = everyone on foot or horseback and the workers, machine = catapults and later engines, air = flyers), 'walls' = walls, gates and towers, 'buildings' = every other building but town halls, 'empire' = the town's numbers. tiers = a tech line's level that opens an elite unit (with its age; the units come with R9).",
+  "tick": 2, "pointsPer": 20, "goldPer": 25, "warnEvery": 4,
+  "combat": ["weapons", "armour", "defence", "regen", "health", "precision"],
+  "always": ["grain"],
+  "extra": ["wood", "houses", "building", "movement"],
+  "offer": 4,
+  "pages": { "research": "Research", "tech": "Tech" },
+  "lines": {
+    "weapons":   { "name": "Weapons", "page": "research", "base": 300, "step": 600, "max": 30, "who": ["foot", "machine", "air"], "dmg": 0.05, "dmgNote": "ours (G6: the reference's amount is the engine default)", "what": "Every unit of yours hits harder." },
+    "armour":    { "name": "Armour", "page": "research", "base": 300, "step": 600, "max": 30, "who": ["foot", "machine", "air"], "armour": 1, "armourNote": "ours (G6)", "what": "Every unit of yours is better armoured." },
+    "defence":   { "name": "Defences", "page": "research", "base": 300, "step": 600, "max": 30, "who": ["walls"], "life": 0.25, "armour": 1, "dmg": 0.05, "armourNote": "armour and damage ours (G6); +25 % life the reference", "what": "Walls, gates and towers: more life and armour; towers hit harder." },
+    "regen":     { "name": "Healing", "page": "research", "base": 250, "step": 500, "max": 30, "who": ["foot"], "regen": 0.4, "what": "Your people (not machines) heal themselves faster." },
+    "health":    { "name": "Vigour", "page": "research", "base": 500, "step": 1000, "max": 30, "who": ["foot", "machine", "air"], "life": 0.25, "what": "Every unit of yours has more life." },
+    "precision": { "name": "Precision", "page": "research", "base": 750, "step": 1500, "max": 5, "who": ["ranged", "towers"], "range": 3.33, "what": "Shooters and towers reach farther." },
+    "grain":     { "name": "Farming", "page": "research", "base": 250, "step": 500, "max": null, "who": ["empire"], "food": 500, "what": "Every farm grows more food each tick. No end to it." },
+    "houses":    { "name": "Housing", "page": "research", "base": 500, "step": 1000, "max": 30, "who": ["empire"], "room": 0.1, "what": "Every house holds more people." },
+    "wood":      { "name": "Woodcraft", "page": "research", "base": 500, "step": 1000, "max": 9, "who": ["workers"], "carry": [20, 40, 60, 80, 100, 120, 140, 160, 180, 200], "chop": 0.5, "carryNote": "the reference's loads 40–200 by level; the untrained 20 is ours", "what": "Workers carry more wood a trip and chop faster." },
+    "building":  { "name": "Masonry", "page": "research", "base": 200, "step": 400, "max": 30, "who": ["buildings"], "life": 0.25, "armour": 1, "armourNote": "armour ours (the reference says 'also increases the armour', its amount the engine default)", "what": "Every building but walls, towers and town halls: more life and armour." },
+    "movement":  { "name": "Marching", "page": "research", "base": 300, "step": 750, "max": 30, "who": ["units-not-workers"], "speed": 0.0833, "speedNote": "the reference's +5 speed a level = 0.083 m/s", "what": "Your units (not workers) walk faster." },
+    "infantry":  { "name": "Infantry Drill", "page": "tech", "base": 1000, "step": 2000, "max": 10, "who": ["foot"], "life": 0.25, "haste": 0.1, "armour": 1, "dmg": 0.05, "armourNote": "armour and damage ours (G6); life and attack speed the reference", "what": "Soldiers on foot and horseback: more life, quicker blows.",
+      "tiers": [ { "at": 2, "age": 13, "unit": "Knight", "about": "a fast armoured knight" }, { "at": 5, "age": 17, "unit": "Ghost Marksman", "about": "an unseen long-range shooter" }, { "at": 10, "age": 20, "unit": "Plasma Mortar Crew", "about": "a mortar team that breaks bases from 50 m" } ] },
+    "machines":  { "name": "Machine Works", "page": "tech", "base": 1000, "step": 2000, "max": 10, "who": ["machine"], "life": 0.25, "haste": 0.1, "armour": 1, "dmg": 0.05, "armourNote": "armour and damage ours (G6)", "what": "Catapults and every later engine: more life, quicker shots.",
+      "tiers": [ { "at": 2, "age": 13, "unit": "Swift Tank", "about": "a fast, well armoured tank" }, { "at": 5, "age": 17, "unit": "Ray Tank", "about": "an early beam tank" }, { "at": 10, "age": 20, "unit": "Long Gun", "about": "artillery that breaks bases from 67 m" } ] },
+    "flight":    { "name": "Flight", "page": "tech", "base": 1000, "step": 2000, "max": 10, "who": ["air"], "life": 0.25, "haste": 0.1, "armour": 1, "dmg": 0.05, "armourNote": "armour and damage ours (G6)", "what": "Airships and every later flyer: more life, quicker attacks.",
+      "tiers": [ { "at": 2, "age": 13, "unit": "Rotor Scout", "about": "an early rotor flyer" }, { "at": 5, "age": 17, "unit": "Rocket Flyer", "about": "a flyer that fires rockets" }, { "at": 10, "age": 20, "unit": "Shade Flyer", "about": "a cloaked flyer" } ] },
+    "towers":    { "name": "Tower Craft", "page": "tech", "base": 1000, "step": 2000, "max": 10, "who": ["walls"], "life": 0.25, "haste": 0.1, "armour": 1, "dmg": 0.05, "armourNote": "armour and damage ours (G6)", "what": "Walls, gates and towers: more life; towers shoot faster.",
+      "tiers": [ { "at": 2, "age": 13, "unit": "Storm Coil", "about": "a lightning tower for single strong foes" }, { "at": 5, "age": 17, "unit": "Great Storm Coil", "about": "a stronger lightning tower" }, { "at": 10, "age": 20, "unit": "High Storm Coil", "about": "the strongest lightning tower" } ] },
+    "destruction": { "name": "Great Weapons", "page": "tech", "base": 1000, "step": 2000, "max": 10, "who": ["destruction"], "life": 0.1, "armour": 1, "armourNote": "armour ours (G6); +10 % life the reference", "what": "Weapons of mass destruction: walking bombs, then the Rift Engine.",
+      "tiers": [ { "at": 2, "age": 13, "unit": "Spark Works", "about": "trains walking bombs" }, { "at": 5, "age": 17, "unit": "Bomb Works", "about": "trains bigger bombs" }, { "at": 10, "age": null, "unit": "the Rift Engine", "about": "a wonder that opens a rift" } ] }
+  },
+  "profiles": {
+    "_doc": "An empire's strength, picked once when its wagon unpacks (the reference's five profiles, our names; random when none is picked). Bonuses on the units' base numbers. Iron Wheels' attack speed is the reference's help text (its data keeps the engine default).",
+    "order": ["skyfleet", "ironwheels", "foot", "walls", "gatherers"],
+    "skyfleet":   { "name": "Skyfleet", "who": "air", "haste": 1.5, "life": 1.0, "what": "Flyers attack two and a half times as fast and have twice the life." },
+    "ironwheels": { "name": "Iron Wheels", "who": "machine", "haste": 1.0, "life": 0.75, "what": "Catapults, engines and tanks attack twice as fast with three quarters more life." },
+    "foot":       { "name": "Foot Soldiers", "who": "foot", "haste": 0.5, "life": 0.5, "regen": 0.5, "what": "Everyone on foot or horseback: half again the attack speed, life and healing." },
+    "walls":      { "name": "Walls and Towers", "who": "walls", "haste": 0.5, "life": 0.5, "what": "Walls, gates and towers: half again the life; towers shoot half again as fast." },
+    "gatherers":  { "name": "Gatherers", "who": "empire", "income": 0.2, "what": "A fifth more food from the farms, gold and wood each tick." }
+  }
+}

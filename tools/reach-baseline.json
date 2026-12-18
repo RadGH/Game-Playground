@@ -22,5 +22,8 @@
   },
   "tumblefair": {
     "js/shared/svg-raster.js": "test helper: tests/odd-one-out-looks.test.js draws each picture at phone size"
+  },
+  "fellhost": {
+    "js/render/bake-store.js": "Library piece: the army renderer takes a bake store as an option (army.js bakeStore); Crownmarch uses it to keep bakes in IndexedDB, Fellhost itself does not yet."
   }
 }

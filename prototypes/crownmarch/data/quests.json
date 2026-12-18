@@ -1,0 +1,69 @@
+{
+  "_doc": "Crownmarch R7 — quests and the random events (the reference's Set_Quests, Getting_Quest, Quest_Table, Monster_Table, Camp_Attack, Supply_Wagon, Trigger_Random_Events, Spawning, Equipment_Camp_Grow; ANALYSIS 'Random events, quests …'). Distances in metres (reference / 15), times in seconds. Fields marked ours are not in the reference.",
+
+  "givers": {
+    "_doc": "Four townsfolk stand in each trader town (the reference's eight citizens). Every 90 s one of them is picked: 1 in 3 a townsperson who has never given a quest gets one (a quest sign over him); otherwise, when no wandering giver is on its way, one is sent out to a quiet lair in the wilds. A townsperson who gave his quest never gives another (the reference replaces him with a plain citizen), so wandering givers start only after the first town quest is taken. At most 20 givers at once. A hero takes a quest by walking up to the giver (16.7 m).",
+    "perTown": 4, "every": 90, "max": 20, "reach": 16.7,
+    "town": ["slay", "potion", "camp", "wagon"],
+    "wander": ["slay", "slay", "slay", "potion", "map", "medicine", "ambush"],
+    "names": ["Ada the weaver", "Bram the carter", "Cora the miller", "Dunstan the smith's boy", "Edda the herb-wife", "Fenwick the reeve", "Gilda the alewife", "Hob the tanner"],
+    "wanderNames": ["a hunter in the wilds", "a lost pedlar", "a wounded scout", "a hermit", "a shepherd", "a pilgrim", "a charcoal burner", "a wandering monk"]
+  },
+  "types": {
+    "slay": { "name": "Slay the beast", "reward": "quest", "about": "A {monster} will wait at {place}. Slay it — every hero within 100 m of it when it falls is rewarded." },
+    "potion": { "name": "Fetch the magical potion", "reward": "quest", "about": "A {monster} at {place} carries a magical potion. Slay it, take the potion and bring it to the Captain in Westford or Eastmere." },
+    "map": { "name": "Carry a map", "reward": "quest", "about": "Carry this map to the Captain in Westford or Eastmere." },
+    "medicine": { "name": "Carry medicine", "reward": "quest", "about": "Carry this medicine to the Captain in Westford or Eastmere, as fast as you can." },
+    "ambush": { "name": "A traitor", "reward": "quest", "about": "It was a trap! A {monster} and three Rebels fall on you. Slay the {monster}." },
+    "camp": { "name": "Defend the town", "reward": "big", "about": "The Black Keep's soldiers are coming for {town}'s children. In 90 s they attack, for 90 s. Keep at least one child alive." },
+    "wagon": { "name": "Guard the cargo wagon", "reward": "big", "about": "A cargo wagon leaves {town} for {other} in 90 s. Keep it alive on the road; if the Keep's soldiers destroy it, the Regent's Strength grows by 1." }
+  },
+  "rewards": {
+    "_doc": "Experience only (the reference: no gold, food or items). L = the rewarded hero's own level; every hero in reach gets the whole amount; not changed by the difficulty or the Freelancer's bonus.",
+    "quest": "⌊3L²/2⌋ + 100 + 15L", "big": "3L² + 250 + 30L",
+    "slayReach": 100, "returnReach": 100, "campReach": 166.7, "wagonReach": 100, "handIn": 16.7
+  },
+  "monsters": {
+    "_doc": "The quest monster: difficulty = L − ⌊L/3⌋ (L = the taker's level), then one of the tier's kinds at equal odds; it comes with three Rebels of the Strength's level and waits at a lair with no hero within 133 m and no town near. Only one can be on its way at a time (a giver turns you away until it is out).",
+    "tiers": [
+      { "upTo": 10, "kinds": ["prowler", "grey_wolf"] },
+      { "upTo": 20, "kinds": ["goblin_warchief", "ogre_chief", "drowned_brute"] },
+      { "upTo": 40, "kinds": ["rebel_shaman", "ogre_chief", "swamp_spirit"] },
+      { "upTo": 60, "kinds": ["elder_elemental", "deep_spirit", "rebel_crusher"] },
+      { "upTo": null, "kinds": ["high_adviser", "horned_overlord", "rebel_mage"] }
+    ],
+    "escorts": 3, "escortA": 0, "ambushA": 3, "ping": 20
+  },
+  "camp": {
+    "_doc": "Defend the town (Camp_Attack): 40 % Westford, 60 % Eastmere. 90 s warning (three children appear), then 90 s of attack: every 7.5 s while children live, 5 of the Keep's soldiers at the attack point (2 at the Strength's level, 2 at + half, 1 at twice — the creep table the town's roll picked) march on the children; every 12 s they are sent at a random player's unit instead (the reference). Children saved → the big reward to every hero within 167 m of the attack point.",
+    "westShare": 0.4, "warn": 90, "fight": 90, "every": 7.5, "children": 3, "attackers": [[2, 0], [2, 3], [1, 6]], "retarget": 12,
+    "attackFrom": 75, "childrenAt": 20
+  },
+  "wagon": {
+    "_doc": "The cargo wagon (Supply_Wagon): 40 % Westford → Eastmere, 60 % the other way. 90 s warning, then it drives (75 life, 2.5 m/s), its way re-ordered every 2 s; it wakes the lairs it passes as a hero would. Within 6.7 m of the other town → the big reward to every hero within 100 m of it. Destroyed → the Regent's Strength + 1.",
+    "westShare": 0.4, "warn": 90, "reorder": 2, "arrive": 6.7
+  },
+  "events": {
+    "_doc": "The 56 s roll (Trigger_Random_Events): 1–100 — 1–5 the Black Obelisk (when none stands and the difficulty sends war bands), 6–10 rats (every empire loses roll/14 of its food: 43–71 %), 11–15 plague (roll × 5 s, houses lose 2 % a house tick; not during a baby boom), 16–30 a rebel camp (when the difficulty sends war bands; never more than 3), 31–35 baby boom (roll × 3 s, houses gain 3 % a tick; not during a plague), 36–100 nothing.",
+    "every": 56,
+    "odds": [ { "to": 5, "kind": "obelisk" }, { "to": 10, "kind": "rats" }, { "to": 15, "kind": "plague" }, { "to": 30, "kind": "camp" }, { "to": 35, "kind": "boom" } ],
+    "ratsDiv": 14, "plagueSecs": 5, "boomSecs": 3
+  },
+  "obelisk": {
+    "_doc": "The Black Obelisk (Obelisk of Power): 500 life; nine creeps (Strength + half) on a 20 m ring round it; 600 s to break it. If it stands 600 s: every creep within 50 m vanishes with it and the Regent's Strength grows by 2. Broken or done, a new one may come 10 s later.",
+    "secs": 600, "guards": 9, "ring": 20, "guardA": 3, "clear": 50, "strength": 2, "rearm": 10
+  },
+  "rebelCamps": {
+    "_doc": "Rebel camps (Equipment_Camp_Grow every 89 s for each camp): a worker when fewer than 4 stand within 93 m and the camp's 25 mana is full (1 a second); every worker within 93 m is sent to build at 4·d + 30 m and 45·d° from the camp (d 1–2 guard tower, 3–4 barracks, 5–6 watch tower, 7–8 long tower; d runs from a random real, +2 a worker, back to 1 past 8 — so the first workers of a tick often get no order); a war band when fewer than 5 are out (4 Rebels + the Warchief + 1 Rebel a barracks within 83 m; then every Rebel near the camp joins it), sent at a random player's unit every 20 s; 2 guards when fewer than 5 stand. The camps' buildings take 60 s to raise.",
+    "max": 2, "grow": 89, "attack": 20, "reach": 93.3, "bandReach": 83.3, "workers": 4, "mana": 25, "guardsUnder": 5, "guardsAdd": 2, "bandBase": 4, "bands": 5,
+    "build": { "1": "rebel_tower", "2": "rebel_tower", "3": "rebel_barracks", "4": "rebel_barracks", "5": "rebel_tower2", "6": "rebel_tower2", "7": "rebel_tower3", "8": "rebel_tower3" },
+    "buildSecs": 60, "hunt": 90
+  },
+  "deserters": { "_doc": "Soldiers who desert below 200 happiness join the Rebels' army (the reference's RebellionArmy), sent at a random player's unit every 12 s.", "reorder": 12 },
+  "lairJobs": {
+    "_doc": "The lairs' other jobs (Spawning, every 6 s): the tick's roll R (1–86) picks lairs: the k-th lair sees R − k, and the first free one (no hero within 133 m, no town near, not resting) with R − k strictly inside the job's window gets it — a quest monster ±20, a wandering giver ±10, the Black Obelisk ±5, a rebel camp ±5. The lair then rests (ticks).",
+    "window": { "monster": 20, "giver": 10, "obelisk": 5, "camp": 5 },
+    "rest": { "monster": 48, "giver": 2, "obelisk": 10, "camp": 10 },
+    "quiet": 16.7
+  }
+}

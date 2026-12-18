@@ -87,6 +87,20 @@ export default {
         await page.evaluate(id => { const a = window.crownmarch, b = a.town.buildings.get(id); a.select(new Set()); a.jumpTo(b.x, b.z); a.cam.dist = 40; a.chooseBuilding(b); a.heroUI.camp(id); }, id);
         await page.waitForSelector('.cm-hu-campwin .cm-hu-recipe'); },
       input: ['click:.cm-hu-campwin [data-put]:not([aria-disabled=true])', 'wait:900'], area: '.uk-win', close: esc },
+    // R7: the quest offer (a townsperson's quest), the quest log (the hero window's Quests tab), an event's banner (rats)
+    { name: 'quest-offer', open: async page => { await esc(page);
+        const id = await page.evaluate(async () => { const a = window.crownmarch, g = await a.units.test({ what: 'giver', type: 'wagon', town: 'westford' }); a.jumpTo(g.x, g.z); a.cam.dist = 45; return g.id; });
+        await page.waitForFunction(id => (window.crownmarch.empire?.quests?.givers || []).some(g => g.id === id), id, { timeout: 10000 });
+        await page.evaluate(id => window.crownmarch.questUI.offer(id), id); await page.waitForSelector('.cm-q-offerwin [data-q=take]'); },
+      input: ['click:.cm-q-offerwin [data-q=take]', 'wait:900'], area: '.uk-win', close: esc },
+    { name: 'quest-log', open: async page => { await page.evaluate(() => window.crownmarch.heroUI.open('quests')); await page.waitForSelector('.cm-q-log'); },
+      input: ['click:.cm-hu-win [data-tab=bag]', 'wait:500'], area: '.uk-win', close: esc },
+    { name: 'event-banner', open: async page => { await esc(page); await page.evaluate(() => window.crownmarch.units.test({ what: 'roll', n: 8 })); await page.waitForSelector('.cm-banner:not([hidden])'); },
+      live: true, input: ['KeyW:600', 'wait:300'],
+      inputPhone: async page => { const b = page.viewportSize(); const cdp = await page.context().newCDPSession(page); const pt = (x, y) => [{ x, y, id: 1 }];
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt(b.width / 2, b.height * 0.3) });
+        for (let k = 1; k <= 8; k++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pt(b.width / 2 + k * 14, b.height * 0.3) }); await page.waitForTimeout(30); }
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(400); } },
     { name: 'barracks', open: async page => {
         const b = await page.evaluate(async () => { const a = window.crownmarch, w = a.units.list.find(u => u && u.kind === 'worker'); await a.units.test({ what: 'raise', kind: 'townhall', x: w.x - 30, z: w.z - 20, age: 4 }); return a.units.test({ what: 'raise', kind: 'barracks', x: w.x + 20, z: w.z + 10, age: 4 }); });
         await page.waitForFunction(id => window.crownmarch.town.buildings.get(id) && !window.crownmarch.town.buildings.get(id).site, b.id, { timeout: 10000 });

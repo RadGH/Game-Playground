@@ -10,7 +10,7 @@
 // their order, integer typed arrays run-length coded (the grid's arrays are long runs of zeros), nested objects. What it
 // drops: undefined fields and functions (the sim keeps none in its state). A save carries its format number (SAVE_FORMAT)
 // and the build that wrote it; old formats are upgraded by `upgrade` below (tests keep a fixture of every format).
-export const SAVE_FORMAT = 3;            // 1: R4; 2: R5 — research, strengths, power, the lab's clock, units' base numbers; 3: R6 — hero classes, ways, bags, skills' cooldowns and lasting effects, things on the ground, camp buildings' contents, mercenaries
+export const SAVE_FORMAT = 4;            // 1: R4; 2: R5 — research, strengths, power, the lab's clock, units' base numbers; 3: R6 — hero classes, ways, bags, skills' cooldowns and lasting effects, things on the ground, camp buildings' contents, mercenaries; 4: R7 — quests (givers, quests taken, the town's events), the random events (obelisk, rebel camps, war bands, plague), deserters' army
 
 const TA = { Uint8Array, Int8Array, Uint16Array, Int16Array, Uint32Array, Int32Array, Float32Array, Float64Array, Uint8ClampedArray };
 const INT_TA = new Set(['Uint8Array', 'Int8Array', 'Uint16Array', 'Int16Array', 'Uint32Array', 'Int32Array', 'Uint8ClampedArray']);
@@ -83,5 +83,7 @@ export function upgrade(blob) {
   // 2 (R5) → 3 (R6): nothing moves either: a hero from an R5 world keeps his kind as his class (the Warrior), gets an empty
   // bag and chooses his way (Freelancer, Builder, General) once from his window (js/sim/hero.js loadState)
   if (blob.format < 3) blob = { ...blob, format: 3, upgradedFrom: blob.upgradedFrom || blob.format };
+  // 3 (R6) → 4 (R7): nothing moves: the quests' and events' modules start fresh (the towns' eight givers, the clocks due now)
+  if (blob.format < 4) blob = { ...blob, format: 4, upgradedFrom: blob.upgradedFrom || blob.format };
   return blob;
 }

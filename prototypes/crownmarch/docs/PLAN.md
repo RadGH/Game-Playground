@@ -568,6 +568,68 @@ camp buildings' windows), `js/client/spell-look.js` (+ `data/spell-looks.json`: 
   30-minute run with a bot hero of every class: no errors. Phone (390 × 844, Low, processor 4× slower), a 300-unit battle
   with three book-10 heroes casting all the time: 16.2 / 17.1 / 16.1 ms median.
 
+**R7 — quests and events, as built (2026-12-18).** The reference's Set_Quests / Getting_Quest / Quest_Table /
+Monster_Table / Camp_Attack / Supply_Wagon / Returning_Quest_Items_To_Towns, Trigger_Random_Events, Spawning's jobs,
+Equipment_Camp_Grow and the deserters' army, with its numbers (`data/quests.json` says each rule in words). Pure sim modules:
+`js/sim/quests.js` (givers, taking, the quest monsters, items handed to the Captains, a town's defence, the cargo wagon,
+rewards) and `js/sim/happen.js` (the 56 s roll, the Black Obelisk, rebel camps and their war bands, rats, plague, baby boom,
+the deserters' army); the lairs' jobs (the window rule) in `foes.js stepLairs`. New rows (`tools/make-r7-rows.mjs`): the
+Rebels 11–30 (the RebelLevel table was cut at 10 in R3), the rebels' worker, the rebel camp and its four buildings, the Black
+Obelisk, three quest monsters our lair families lacked (Goblin Warchief, Hill Ogre Chief, the Horned Overlord), the cargo
+wagon, the camp children, the Warchief captain, three quest items. Save format 4, protocol 4. What the reference does not
+set, said here once (all ours):
+- **Who owns a quest (co-op).** As the map: the hero who takes it owns it — his log lists it, his corner map and edge arrow
+  show it, his toast says where its monster waits — but the reward goes by where heroes stand: every player's hero within
+  100 m of a slain quest monster (all players are allies), within 100 m of the Captain a quest item is handed to (anyone
+  carrying it may hand it in), within 167 m of a defended town, within 100 m of the town a wagon reaches; each gets the whole
+  reward at his own level (not the Freelancer's bonus, not the difficulty's rate — the map's AddHeroXP). A friend's open quest
+  shows in your log under "Friends' quests".
+- **The offer shows the quest before you take it**: the map rolls the quest type when the giver is selected; we roll it when
+  the giver gets his quest (the same odds: town 1 in 4 each, wandering 3/7 slay and 1/7 each other) so the offer can say what
+  it is; the monster is still picked from the taker's level when he takes it, and the town's two events still fall back to a
+  50/50 monster or potion quest when one is already running.
+- **Taking**: the map's "select the giver with your hero within 250" is a tap on the giver: within 16.7 m the quest is his at
+  once, farther he walks over and takes it on arrival. **Handing in**: the map's "select the Captain" is automatic within
+  16.7 m of either Captain (one item a time, the map's order), and the log's "Walk to the Captain" sends him.
+- **Town givers give one quest each** (the map replaces a giver with a plain citizen whose user data is 0, so he can only
+  ever send out wandering givers) — eight town quests a game, then wanderers; at most 20 givers at once.
+- **Givers' places (ours):** four townsfolk on the open near half of each market square round its well (the map's eight
+  citizens stand by its two Camp Leaders); wandering givers wait at quiet lairs (the map's spawners). The Captain is the map's
+  Camp Leader (he sells mercenaries, R6) — the same spot the page draws and the sim measures (`quests.js townPeople`).
+- **A town's defence (ours where the map uses its own rects):** the attack point 75 m out from the square toward the Black
+  Keep, the three children 20 m in from the middle on the far side (the map's two rects ~95 m apart); the children (140 life,
+  the engine's default for its villager child) and the cargo wagon stand on a friendly seat no player has (`TOWNSFOLK` 999:
+  every player's friend, every foe's target). The attackers are re-sent at a random player's unit every 12 s as the map's
+  Order_Creeps does, so they may leave the children: kept.
+- **The cargo wagon** is re-ordered only when it stands (a flow field every 2 s for one wagon is the map's engine order, not
+  a rule); it wakes the lairs it passes (the heroes' aura it carries, kept).
+- **The Black Obelisk** is drawn as the Biome Kit's standing stone made 8 m tall and black, a violet glow up its middle and a
+  rune ring at its foot (no fal: it is not a character). Its nine guards stand on the 20 m ring (a guard on rock stands on
+  the nearest open ground).
+- **Rebel camps** are House Kit pieces: a war tent (pavilion) with a cook fire and two stake barriers; guard / watch / long
+  towers = the lookout tower at 0.62 / 0.72 / 0.85; the barracks = a bell tent. Their buildings rise in 60 s (10 % → full
+  life; they shoot once finished). The worker's build spot uses the map's `d` exactly (a random real, so the first worker
+  of a tick usually gets no order). War bands are counted by living members (the map's clean-up bug that never frees bands
+  6–24 is not copied: it only kept slots full); a deserter near a camp stays in the deserters' army instead of joining a band.
+- **Spell Shield / Unbreakable Skin** on the obelisk, camps, wagon and children are not built (no foe casts spells yet; R8).
+- **Desertion (D11, the map):** below 200 happiness 1 + army/10 soldiers change to the Rebels and join their army, sent at a
+  random player's unit every 12 s — they turn on whoever is hunted, their old town included (R3 had them walk off to the
+  Burnt Fields; that path stays for a sim without R7's data).
+- **Messages:** the big events (an obelisk, a rebel camp, a town to defend, the wagon, rats, plague, a baby boom) are a banner
+  with where and what to do and a Look button (one at a time, queued, never repeated); a rebel war band setting out is only a
+  ping on the corner map (lessons rule 42: routine news is not a message). The town panel's "On the March" lists what is
+  going on for an empire player without a hero.
+- **Mark the Map** pings the trader towns and Captains, every giver, every quest monster out (the map's Show Quest Monsters,
+  folded in), the rebel camps and the obelisk, and shows friends' quest monsters and the Captains on the corner map for 15 s.
+- **Bots** (`bot.js questThink`): hand in what they carry, go after their quest's monster or potion, help a town under
+  attack and walk beside the cargo wagon within reach, else take a quest from a giver within reach once a minute.
+- **Measured** (the checklist's "R7 results"): 10,000 rolls of the sim's own roll: obelisk 511, rats 508, plague 521, rebel
+  camp 1,471, baby boom 500, nothing 6,489 (the map's 5 / 5 / 5 / 15 / 5 / 65 %); every quest type paid exactly its formula;
+  30-minute runs with an empire bot and seven hero bots (seeds 3 and 11): no errors, quests taken and finished, rebel camps
+  (the third and fourth dropped as the map does), war bands, obelisk, plague, rats, a town defended, a wagon. Phone (390 × 844,
+  Low, processor 4× slower), a 300-unit battle with a grown rebel camp beside it and its war band in it: 15.0 / 14.8 /
+  14.8 ms median, 90th percentile 19–20 ms.
+
 **Random maps — the same recipe.** A seeded generator places: the start in the middle; the fortress in a random
 corner or edge on high ground with one causeway; rebel lands beside it; two trader towns on opposite sides, each ≥ 0.75
 of the map's side apart; six waystones on the edges; lairs spread by a minimum spacing (130 m) and about a quarter harder ones

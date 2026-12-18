@@ -10,7 +10,7 @@ import { createSim, STEP } from '../js/sim/sim.js';
 const read = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 export const data = {
   spec: read('../data/march.json'), kinds: read('../data/units.json'), buildings: read('../data/buildings.json'), ages: read('../data/ages.json'),
-  foes: read('../data/foes.json'), rules: read('../data/combat.json'), research: read('../data/research.json'), heroes: read('../data/heroes.json'), items: read('../data/items.json'),
+  foes: read('../data/foes.json'), rules: read('../data/combat.json'), research: read('../data/research.json'), heroes: read('../data/heroes.json'), items: read('../data/items.json'), quests: read('../data/quests.json'),
   tuning: JSON.parse(readFileSync(new URL('../data/tuning.json', import.meta.url), 'utf8'), (k, v) => (v && typeof v === 'object' && 'value' in v ? v.value : v)),
 };
 delete data.kinds._doc; delete data.foes._doc;
@@ -24,9 +24,9 @@ export function march(fresh = false) { if (fresh || !M0) { const M = buildMarch(
  * T (tuning over the defaults), seed, fresh (own March, default true) }.
  * → { S, M, seat, W, run(secs), hero }
  */
-export function makeSim({ hero = false, empire = true, T = {}, seed = 5, fresh = true, rules = data.rules, research = data.research, heroClass = 'warrior', heroType = null, r6 = true } = {}) {
+export function makeSim({ hero = false, empire = true, T = {}, seed = 5, fresh = true, rules = data.rules, research = data.research, heroClass = 'warrior', heroType = null, r6 = true, r7 = true } = {}) {
   const M = march(fresh);
-  const S = createSim({ march: M, kinds: data.kinds, tuning: { ...data.tuning, ...T }, seed, data: data.buildings, ages: data.ages, foes: data.foes, rules, research, heroes: r6 ? data.heroes : null, items: r6 ? data.items : null });
+  const S = createSim({ march: M, kinds: data.kinds, tuning: { ...data.tuning, ...T }, seed, data: data.buildings, ages: data.ages, foes: data.foes, rules, research, heroes: r6 ? data.heroes : null, items: r6 ? data.items : null, quests: r7 ? data.quests : null });
   const seat = S.addSeat({ empire });
   const h = hero ? S.addHero(seat, heroClass, null, heroType) : null;
   const run = secs => { for (let k = 0; k < Math.round(secs / STEP); k++) S.step(); };

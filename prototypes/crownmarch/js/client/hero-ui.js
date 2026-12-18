@@ -15,7 +15,7 @@ import { slotRefusal, forgeCheck, brewCheck } from '../sim/items.js';
 import { mercGrowth } from '../sim/mercs.js';
 
 const KIT = new URL('../../../../iconkit/', import.meta.url);
-const PAINTED_ITEMS = new Set(['item-rock', 'item-wood-log', 'item-herb', 'item-firestone', 'item-iron-ore', 'item-gem', 'item-potion-heal', 'item-potion-mana', 'item-potion-shadow', 'item-potion-speed', 'item-potion-life', 'item-war-horn', 'item-healing-ward', 'item-scroll', 'item-gift-strength', 'item-gift-agility', 'item-gift-intellect', 'item-gift-power', 'rally-banner']);
+const PAINTED_ITEMS = new Set(['item-rock', 'item-wood-log', 'item-herb', 'item-firestone', 'item-iron-ore', 'item-gem', 'item-potion-heal', 'item-potion-mana', 'item-potion-shadow', 'item-potion-speed', 'item-potion-life', 'item-war-horn', 'item-healing-ward', 'item-scroll', 'item-gift-strength', 'item-gift-agility', 'item-gift-intellect', 'item-gift-power', 'rally-banner', 'item-quest-map', 'item-quest-medicine', 'item-quest-potion']);
 const pct = v => `${fmt(Math.round(v * 1000) / 10)}%`;
 const num = v => (Math.abs(v) >= 100000 ? short(Math.round(v)) : Math.abs(v) >= 100 ? fmt(Math.round(v)) : fmt(Math.round(v * 10) / 10, { decimals: Math.abs(v) < 10 && v % 1 ? 1 : 0 }));
 const KIND_WORD = { cast: 'Cast', passive: 'Always on', auto: 'By himself', weapon: 'Always on', toggle: 'On / off' };
@@ -137,6 +137,8 @@ export function createHeroUI({ app, units, data, rules, heroes: H, items: I, win
     const typeName = x.type ? H.types[x.type].name : 'no way chosen';
     const aim = app.aim ? `<p class="cm-card-line cm-mode">${esc(H.skills[app.aim].name)}: ${app.device === 'touch' ? 'tap where it lands.' : app.device === 'pad' ? 'A where it lands.' : 'click where it lands (Esc: never mind).'}</p>` : '';
     const acts = [btn('heroskills', x.points ? `Hero · ${fmt(x.points)} to spend` : 'Hero', { primary: x.points > 0, hint: 'skills' }), btn('bag', `Bag · ${bagCount(x)} of 6`, { hint: 'bag' })];
+    // R7: the quest log (something to hand in: it stands out)
+    { const nq = app.questUI?.count() || 0, carry = x.bag.some(s => s && /^quest_/.test(s.id)); acts.push(btn('quests', carry ? 'Quests · hand in' : nq ? `Quests · ${fmt(nq)}` : 'Quests', { hint: 'quests', primary: carry })); }
     if (x.inTown) acts.push(btn('shop', 'Shops', { primary: true, hint: 'shop', small: `${short(x.tp)} trade points` }));
     if (x.type === 'builder') acts.push(btn('campkits', 'Camp kits'));
     if (x.type === 'general' && x.band) acts.push(btn('band', `Band · ${fmt(x.band.used)} of ${fmt(x.band.cap)}`));
@@ -163,7 +165,7 @@ export function createHeroUI({ app, units, data, rules, heroes: H, items: I, win
     const r = await send({ t: 'cast', skill: id, ...(app.inspect != null ? { target: app.inspect } : {}) });
     if (r?.ok) fxNote(id);
   }
-  function fxNote(id) { if (id === 'spots') toast('The trader towns are marked on the map for 15 s.', 'info', 2500); }
+  function fxNote(id) { if (id === 'spots') toast('Marked on the map for 15 s: the trader towns, every quest monster, rebel camps and the Black Obelisk.', 'info', 3000); }
   /** The ground point for a skill waiting to be aimed. → true when it took the tap. */
   async function aimAt(x, z) {
     if (!app.aim) return false;
@@ -178,7 +180,7 @@ export function createHeroUI({ app, units, data, rules, heroes: H, items: I, win
   let spentAt = { skill: null, t: 0 };
   function open(tab = 'sheet') {
     const x0 = h(); if (!x0) { toast('You have no hero.', 'bad'); return; }
-    const tabs = () => { const x = h() || x0, t = [{ id: 'sheet', label: 'Hero', badge: x.points ? String(x.points) : '' }, { id: 'book', label: 'Skills' }, { id: 'bag', label: 'Bag', badge: `${bagCount(x)}/6` }];
+    const tabs = () => { const x = h() || x0, t = [{ id: 'sheet', label: 'Hero', badge: x.points ? String(x.points) : '' }, { id: 'book', label: 'Skills' }, { id: 'bag', label: 'Bag', badge: `${bagCount(x)}/6` }, { id: 'quests', label: 'Quests', badge: app.questUI?.count() ? String(app.questUI.count()) : '' }];
       if (x.type === 'builder') t.push({ id: 'camp', label: 'Camp kits' }); if (x.type === 'general') t.push({ id: 'band', label: 'Band' }); return t; };
     windows.open({ id: 'hero', title: `Your ${clsName(x0.cls)}`, size: 'wide', cls: 'cm-herowin cm-hu-win', tabs, tab, render(body, t, w) {
       const x = h(); if (!x) { body.innerHTML = '<p class="cm-dim">You have no hero.</p>'; return; }
@@ -187,6 +189,7 @@ export function createHeroUI({ app, units, data, rules, heroes: H, items: I, win
       else if (t === 'bag') bag(body, x, w);
       else if (t === 'camp') camp(body, x);
       else if (t === 'band') band(body, x);
+      else if (t === 'quests') app.questUI?.log(body, x, w);
     } });
   }
   function sheet(body, x, w) {

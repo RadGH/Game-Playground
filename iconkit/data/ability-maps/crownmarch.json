@@ -1,5 +1,5 @@
 {
- "_doc": "Crownmarch's research lines, empire strengths, hero skills and temple powers -> Icon Kit library ids (R5 2026-12-17: research + strengths; R6 2026-12-18: skill.<id> hero skills and temple.<id> powers; new pictures painted by Codex, tools/paint-abilities-codex.mjs). Skills may reuse library pictures that other games also map, but within Crownmarch every key has its own picture (none shared). Item pictures (item-<id>) are library rows too: layers/abilities/item-<id>.webp.",
+ "_doc": "Crownmarch's research lines, empire strengths, hero skills and temple powers -> Icon Kit library ids (R5 2026-12-17: research + strengths; R6 2026-12-18: skill.<id> hero skills and temple.<id> powers; R7 2026-12-18: quest.<type> and event.<kind> for the quest log, offers and event banners; new pictures painted by Codex, tools/paint-abilities-codex.mjs). Skills may reuse library pictures that other games also map, but within Crownmarch every key has its own picture (none shared). Item pictures (item-<id>) are library rows too: layers/abilities/item-<id>.webp.",
  "map": {
   "research.weapons": "whetstone-blade",
   "research.armour": "riveted-breastplate",
@@ -69,6 +69,18 @@
   "temple.firestorm": "meteor-storm",
   "temple.firerain": "meteor",
   "temple.guardians": "temple-guardians",
-  "temple.fiend": "demon-gate"
+  "temple.fiend": "demon-gate",
+  "quest.slay": "quest-slay",
+  "quest.potion": "item-quest-potion",
+  "quest.map": "item-quest-map",
+  "quest.medicine": "item-quest-medicine",
+  "quest.ambush": "quest-ambush",
+  "quest.camp": "quest-defend",
+  "quest.wagon": "quest-wagon",
+  "event.obelisk": "event-obelisk",
+  "event.rats": "event-rats",
+  "event.plague": "plague-cloud",
+  "event.boom": "event-cradle",
+  "event.rebelCamp": "event-rebel-camp"
  }
 }

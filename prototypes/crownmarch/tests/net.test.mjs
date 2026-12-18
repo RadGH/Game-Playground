@@ -304,3 +304,30 @@ test('graceful restart: SIGTERM saves every world and closes sockets as "restart
   assert.equal(A.closed.code, 1012);
   assert.ok(existsSync(join(dir3, 'rooms', room.code + '.json.gz')), 'saved on the way down');
 });
+
+test('R7 online: a hero takes a quest over the wire (protocol 4), its news goes to him alone; a town to defend is told to every page', async () => {
+  const A = client(srv.port); await A.hello();
+  A.send({ t: 'create', name: 'Quest March', pname: 'Ann', role: 'both' });
+  const room = await until(() => A.last.room, 8000, 'the room');
+  const S = srv.hub.rooms.get(room.code).S;
+  const B = client(srv.port); await B.hello();
+  B.send({ t: 'join', code: room.code, pname: 'Bryn', role: 'hero' });
+  await until(() => B.last.room?.you === 1, 8000, 'Bryn\'s seat');
+  // a townsperson's map quest, Bryn's hero beside him
+  const g = S.quests.givers.find(o => !o.wander); g.quest = { type: 'map' }; g.ud = 1;
+  const h = S.heroes.of(1); h.x = h.px = g.x + 2; h.z = h.pz = g.z; h.slot = { x: h.x, z: h.z };
+  const r = await B.ask({ t: 'hero', msg: { t: 'quest', giver: g.id } });
+  assert.ok(r.ok, r.reason);
+  assert.ok(h.hd.bag.some(s => s?.id === 'quest_map'), 'the map is in his bag');
+  await until(() => B.evs.some(e => e.t === 'quest' && e.seat === 1), 4000, 'his quest news');
+  assert.ok(!A.evs.some(e => e.t === 'quest' && e.seat === 1), 'not sent to Ann');
+  // his town numbers carry the quest log
+  await until(() => B.evs.some(e => e.t === 'emp' && e.seat === 1 && JSON.stringify(e.e || e.d || {}).includes('"mine"')), 4000, 'the quest log in his numbers');
+  // a town's defence: a banner line to every page
+  const g2 = S.quests.givers.find(o => !o.wander && o !== g); g2.quest = { type: 'camp' }; g2.ud = 1;
+  const a = S.heroes.of(0); a.x = a.px = g2.x + 2; a.z = a.pz = g2.z; a.slot = { x: a.x, z: a.z };
+  assert.ok((await A.ask({ t: 'hero', msg: { t: 'quest', giver: g2.id } })).ok);
+  for (const C of [A, B]) await until(() => C.evs.some(e => e.t === 'say' && e.kind === 'event' && /will be attacked/.test(e.title)), 4000, 'the banner line');
+  await until(() => B.evs.some(e => e.t === 'campAttack'), 4000, 'the town\'s event');
+  A.close(); B.close();
+});

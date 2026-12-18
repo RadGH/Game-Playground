@@ -400,6 +400,9 @@ export function createHeroBot(S, seat, { skill = null, home = null, reach = 450,
       shopAt = S.time + 300; lairAt = { l: null, until: S.time + 90 }; S.order([h.id], t.at[0] + 4, t.at[1] + 8, { mode: 'move' }); say(`to ${t.name} to shop`); return;
     }
     if (lairAt && !lairAt.l && S.time < lairAt.until && !S.heroes.items?.townOf(h)) return;
+    // R7: quests — hand in what he carries, go after his quest's monster or potion, help a town under attack or the cargo
+    // wagon, else take a quest from a giver within reach now and then
+    if (S.quests && questThink(h)) return;
     // the town attacked: home
     const foesHome = S.units.some(u => u.seat < 0 && !u.dead && (u.x - base[0]) ** 2 + (u.z - base[1]) ** 2 < 150 * 150);
     if (foesHome && (h.x - base[0]) ** 2 + (h.z - base[1]) ** 2 > 60 * 60) { if (h.mode !== 'amove' || h.state !== 'move') { S.order([h.id], base[0], base[1], { mode: 'amove' }); say('home to defend'); } return; }
@@ -411,7 +414,29 @@ export function createHeroBot(S, seat, { skill = null, home = null, reach = 450,
       if (pick) { lairAt = { l: pick, until: S.time + 150 + (seat % 9) * 3 }; S.order([h.id], pick.x + 8, pick.z + 8, { mode: 'amove' }); say(`to ${pick.id} (level ${hd.level})`); }
     }
   }
+  let questAt = 0, questGo = null;
+  const goTo = (h, at, mode, why, hold = 60) => { if (questGo && questGo.why === why && S.time < questGo.until && h.state === 'move') return true; questGo = { why, until: S.time + hold }; lairAt = { l: null, until: S.time + hold }; const o = S.order([h.id], at[0], at[1], { mode }); if (o) say(why); return !!o; };
+  function questThink(h) {
+    const Q = S.quests, hd = h.hd, far = (at, r) => !at || Math.hypot(at[0] - h.x, at[1] - h.z) > r;
+    if (hd.questGo != null) return true;                                   // walking to a giver
+    if (hd.bag?.some(s => s && /^quest_/.test(s.id))) { const r = S.heroCmd(seat, { t: 'handin' }); if (r.ok) { questGo = { why: 'hand in', until: S.time + 120 }; lairAt = { l: null, until: S.time + 120 }; say('to the Captain to hand in'); return true; } }
+    const mine = Q.quests.filter(q => q.seat === seat && (q.state === 'on' || q.state === 'potion'));
+    for (const q of mine) {
+      if (!q.place || far(q.place, reach * 2)) continue;
+      if (q.state === 'potion') return goTo(h, q.place, 'move', 'to the potion');
+      if (q.monster && (q.type === 'slay' || q.type === 'potion' || q.type === 'ambush')) return goTo(h, q.place, 'amove', `after the quest's ${q.kind}`);
+    }
+    if (Q.camp && !far(Q.camp.at, reach * 2)) return goTo(h, Q.camp.at, 'amove', `to defend ${Q.camp.name}`);
+    if (Q.wagon?.unit) { const w = S.unit(Q.wagon.unit); if (w && !w.dead && !far([w.x, w.z], reach)) return goTo(h, [w.x + 4, w.z + 4], 'amove', 'beside the cargo wagon', 8); }
+    if (S.time < questAt || mine.length || Q.monsterDrop) return false;
+    questAt = S.time + 60;
+    const g = Q.givers.filter(o => o.quest && !far([o.x, o.z], reach * 1.6)).sort((a, b) => Math.hypot(a.x - h.x, a.z - h.z) - Math.hypot(b.x - h.x, b.z - h.z))[0];
+    if (!g) return false;
+    const r = S.heroCmd(seat, { t: 'quest', giver: g.id });
+    if (r.ok) { lairAt = { l: null, until: S.time + 200 }; say(`to ${g.name} for a quest`); return true; }
+    return false;
+  }
   return { step() { if (S.time < thinkAt) return; thinkAt = S.time + 0.5; think(); }, log, care,
-    saveState: () => ({ thinkAt, lairAt: lairAt?.l ? { l: lairAt.l.id, until: lairAt.until } : null, rs, shopAt }),
-    loadState(st) { thinkAt = st.thinkAt; rs = st.rs; shopAt = st.shopAt || 0; lairAt = st.lairAt ? { l: S.march.lairs.find(l => l.id === st.lairAt.l), until: st.lairAt.until } : null; if (lairAt && !lairAt.l) lairAt = null; } };
+    saveState: () => ({ thinkAt, lairAt: lairAt ? { l: lairAt.l?.id ?? null, until: lairAt.until } : null, rs, shopAt, questAt, questGo: questGo ? { ...questGo } : null }),
+    loadState(st) { thinkAt = st.thinkAt; rs = st.rs; shopAt = st.shopAt || 0; questAt = st.questAt || 0; questGo = st.questGo || null; lairAt = st.lairAt ? { l: st.lairAt.l == null ? null : S.march.lairs.find(l => l.id === st.lairAt.l) || null, until: st.lairAt.until } : null; } };
 }

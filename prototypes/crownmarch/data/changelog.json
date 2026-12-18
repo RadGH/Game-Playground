@@ -1,6 +1,23 @@
 {
   "entries": [
     {
+      "id": "2026-12-18-quests-and-events",
+      "date": "2026-12-18",
+      "title": "Quests and events: the March comes alive",
+      "items": [
+        "The townsfolk of Westford and Eastmere have quests: a gold mark over a head means one is waiting. Tap them to see what to do, where, and how much experience it pays at your level.",
+        "Slay a beast that fits your level, fetch a magical potion from one, carry a map or medicine to the Captain, or walk into an ambush. Later, wanderers out in the wilds have quests too.",
+        "Defend a trader town: the Black Keep sends soldiers for its children, wave after wave for a minute and a half. Keep one child alive and every hero nearby is rewarded.",
+        "Guard the cargo wagon on the road between the towns. If the Keep's soldiers destroy it, the Regent grows stronger.",
+        "Every hero near when a quest is done gets the reward, each at his own level — playing together, you share it.",
+        "Your hero's window has a Quests tab (key M): your quests with Go and Look, what is happening on the March, and every quest giver waiting.",
+        "A gold arrow at the edge of the screen points to your quest, with how far it is. The corner map shows quest givers, your quests, rebel camps and the Black Obelisk.",
+        "Every minute or so something may happen: rats eat your food, a plague thins your houses, a baby boom fills them, a Black Obelisk rises (break it within 10 minutes or the Regent grows stronger), or the Rebels pitch a camp that raises towers and sends war bands until you burn it.",
+        "Unhappy soldiers (below 200 happiness) now join the Rebels and turn on you.",
+        "Mark the Map now also shows every quest monster, the rebel camps and the Black Obelisk."
+      ]
+    },
+    {
       "id": "2026-12-18-heroes-in-full",
       "date": "2026-12-18",
       "title": "Heroes in full: seven classes, shops, forging and the camp",

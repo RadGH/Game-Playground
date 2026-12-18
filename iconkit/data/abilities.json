@@ -5447,7 +5447,7 @@
     "pick": null
    },
    "check": {
-    "ring": 1.0,
+    "ring": 1,
     "where": "circle radius 62px of 128",
     "sha1": "53ae5d688998fba0232506d6e322fbfc8b3439d7"
    }
@@ -5516,6 +5516,248 @@
     "ring": 1.47,
     "where": "circle radius 58px of 128",
     "sha1": "d2c24b536a4875e3d64d27fbbd4579a7db602372"
+   }
+  },
+  {
+   "id": "item-quest-map",
+   "name": "Quest Map",
+   "family": "physical",
+   "tags": [
+    "item",
+    "quest",
+    "map",
+    "parchment"
+   ],
+   "file": "layers/abilities/item-quest-map.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.96,
+    "where": "square band 1px of 128",
+    "sha1": "d5ada6de751223cadb7f925d98bebc9d8afd2da1"
+   }
+  },
+  {
+   "id": "item-quest-medicine",
+   "name": "Medicine Bottle",
+   "family": "nature",
+   "tags": [
+    "item",
+    "quest",
+    "medicine",
+    "bottle"
+   ],
+   "file": "layers/abilities/item-quest-medicine.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 1.02,
+    "where": "square band 0px of 128",
+    "sha1": "872d2a01b1cabca8c5b9241d245487feac0619c1"
+   }
+  },
+  {
+   "id": "item-quest-potion",
+   "name": "Magical Potion",
+   "family": "arcane",
+   "tags": [
+    "item",
+    "quest",
+    "potion",
+    "magic"
+   ],
+   "file": "layers/abilities/item-quest-potion.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.7,
+    "where": "square band 0px of 128",
+    "sha1": "75cb62bfb1cc0e1ac40fb572d9bbc52ebd2c215a"
+   }
+  },
+  {
+   "id": "quest-slay",
+   "name": "Slay the Beast",
+   "family": "physical",
+   "tags": [
+    "quest",
+    "hunt",
+    "beast",
+    "slay"
+   ],
+   "file": "layers/abilities/quest-slay.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.84,
+    "where": "square band 1px of 128",
+    "sha1": "b3d8daac10e398210830a5e3fcd9be6d4f46fb19"
+   }
+  },
+  {
+   "id": "quest-ambush",
+   "name": "Ambush",
+   "family": "shadow",
+   "tags": [
+    "quest",
+    "ambush",
+    "traitor",
+    "dagger"
+   ],
+   "file": "layers/abilities/quest-ambush.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.75,
+    "where": "square band 1px of 128",
+    "sha1": "002906472437c43276848ede828c1ec5c0b3ceee"
+   }
+  },
+  {
+   "id": "quest-defend",
+   "name": "Defend the Town",
+   "family": "holy",
+   "tags": [
+    "quest",
+    "defend",
+    "town",
+    "children"
+   ],
+   "file": "layers/abilities/quest-defend.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.44,
+    "where": "square band 2px of 128",
+    "sha1": "5efb6e75b91e0819bbd329868304204049ba423d"
+   }
+  },
+  {
+   "id": "quest-wagon",
+   "name": "Cargo Wagon",
+   "family": "physical",
+   "tags": [
+    "quest",
+    "wagon",
+    "escort",
+    "cargo"
+   ],
+   "file": "layers/abilities/quest-wagon.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.78,
+    "where": "square band 3px of 128",
+    "sha1": "b827b9f62bca13df042dc653987f4411321eff2b"
+   }
+  },
+  {
+   "id": "event-obelisk",
+   "name": "Black Obelisk",
+   "family": "shadow",
+   "tags": [
+    "event",
+    "obelisk",
+    "dark",
+    "strength"
+   ],
+   "file": "layers/abilities/event-obelisk.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.35,
+    "where": "square band 5px of 128",
+    "sha1": "b98b6b7bbb8581d689e217ad1d705bfd5b9b4d1d"
+   }
+  },
+  {
+   "id": "event-rats",
+   "name": "Rats",
+   "family": "poison",
+   "tags": [
+    "event",
+    "rats",
+    "food",
+    "stores"
+   ],
+   "file": "layers/abilities/event-rats.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.46,
+    "where": "circle radius 32px of 128",
+    "sha1": "9d80403687a7712f29d4aa1a2b04ee3847a5e152"
+   }
+  },
+  {
+   "id": "event-cradle",
+   "name": "Baby Boom",
+   "family": "holy",
+   "tags": [
+    "event",
+    "baby",
+    "cradle",
+    "town"
+   ],
+   "file": "layers/abilities/event-cradle.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.69,
+    "where": "square band 2px of 128",
+    "sha1": "286f71dc65f54d41c3d15bbc70f63bd028d04565"
+   }
+  },
+  {
+   "id": "event-rebel-camp",
+   "name": "Rebel Camp",
+   "family": "fire",
+   "tags": [
+    "event",
+    "rebels",
+    "camp",
+    "tent"
+   ],
+   "file": "layers/abilities/event-rebel-camp.webp",
+   "painted": {
+    "model": "codex/image_gen",
+    "seed": null,
+    "pick": null
+   },
+   "check": {
+    "ring": 0.48,
+    "where": "square band 1px of 128",
+    "sha1": "282c3fdaecb11b686177cb1cb967dad0d2962e24"
    }
   }
  ],

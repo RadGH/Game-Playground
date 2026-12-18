@@ -57,13 +57,29 @@ export function createFoes(ctx, rules) {
     if (!tn('lairs', 1)) return;
     const roll = 1 + Math.floor(rand() * lairs.length);
     const { table, count } = lairSeed(roll, lairs.length);
-    const heroes = (ctx.heroes?.heroes || []).filter(h => !h.dead && !h.hd.fallen && !h.hd.reviving && h.seat >= 0);
-    if (!heroes.length) { for (const l of lairs) if (l.rest > 0) l.rest--; return; }
+    // the units that wake a lair: the players' heroes and (R7) the cargo wagon, which carries their aura
+    const heroes = [...(ctx.heroes?.heroes || []).filter(h => !h.dead && !h.hd.fallen && !h.hd.reviving && h.seat >= 0), ...(ctx.quests?.wakers() || [])];
     const reach2 = L.heroReach ** 2;
-    for (const l of lairs) {
-      if (l.rest > 0) { l.rest--; continue; }
-      if (!heroes.some(h => (h.x - l.x) ** 2 + (h.z - l.z) ** 2 <= reach2)) continue;
-      if (blockedByTown(l)) continue;
+    // R7: the lairs' other jobs (the reference's Spawning): only lairs with no hero near and no town near; the k-th lair
+    // sees roll − k and the first free one strictly inside a job's window takes it (quest monster, wandering giver, the
+    // Black Obelisk, a rebel camp), then rests
+    const J = ctx.questData?.lairJobs, jobs = J && (ctx.quests || ctx.happen);
+    lairs.forEach((l, k0) => {
+      const k = k0 + 1;
+      if (l.rest > 0) { l.rest--; return; }
+      // the 'no spawn' round a wandering giver, the obelisk and a rebel camp (16.7 m)
+      if (J && (ctx.quests?.quietAt(l.x, l.z, J.quiet) || ctx.happen?.quietAt(l.x, l.z, J.quiet))) return;
+      const woke = heroes.some(h => (h.x - l.x) ** 2 + (h.z - l.z) ** 2 <= reach2);
+      if (!woke) {
+        if (!jobs || blockedByTown(l)) return;
+        const s = roll - k, W = J.window;
+        const job = Math.abs(s) < W.monster && ctx.quests?.monsterDrop ? 'monster' : Math.abs(s) < W.giver && ctx.quests?.questSpawn ? 'giver' : Math.abs(s) < W.obelisk && ctx.happen?.ob.spawn === 2 ? 'obelisk' : Math.abs(s) < W.camp && ctx.happen?.campQueued ? 'camp' : null;
+        if (!job) return;
+        const done = job === 'monster' ? ctx.quests.placeMonster(l) : job === 'giver' ? ctx.quests.placeGiver(l) : job === 'obelisk' ? ctx.happen.placeObelisk(l) : ctx.happen.placeCamp(l);
+        if (done) l.rest = J.rest[job];
+        return;
+      }
+      if (blockedByTown(l)) return;
       const lvl = creepLevel(strength, l.a), kind = pickCreep(L.tables[table], lvl);
       const ids = [];
       for (let k = 0; k < count; k++) {
@@ -75,7 +91,7 @@ export function createFoes(ctx, rules) {
       }
       l.rest = Math.round(L.rest / L.tick) - 1;
       if (ids.length) events.push({ t: 'creeps', lair: l.id, at: [l.x, l.z], kind, n: ids.length, level: lvl, ids });
-    }
+    });
   }
   /** The reference's "no spawn" auras: a town hall within 133 m or any other building within 33 m keeps a lair quiet. */
   function blockedByTown(l) {
@@ -275,7 +291,7 @@ export function createFoes(ctx, rules) {
 
   return {
     saveState, loadState,
-    step, keep, lairs, armies, hunted, keepSpots, seatOut,
+    step, keep, lairs, armies, hunted, keepSpots, seatOut, pickHunted, huntedAt,
     get strength() { return strength; }, set strength(v) { strength = v; },
     get won() { return won; }, get lost() { return lost; },
     record: () => ({ strength, nextRise, nextWave: waveAt, nextBig: bigAt, armies: Object.fromEntries(Object.entries(armies).map(([k, v]) => [k, alive(v).length])), boss: keep.boss, won, lost, lostAt, difficulty: diff().name, garrison: keep.spots.filter(s => s.unit && !byId.get(s.unit)?.dead).length, garrisonAll: keep.spots.length }),

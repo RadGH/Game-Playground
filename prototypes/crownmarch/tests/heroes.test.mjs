@@ -366,7 +366,7 @@ test('R6 state round-trips (bag, cooldowns, lasting effects, ground items, camp 
 
 test('protocol 3: the R6 hero orders pass, the events are routed, a new seat brings its class and way', async () => {
   const P = await import('../js/net/protocol.js');
-  assert.equal(P.PROTOCOL, 3);
+  assert.ok(P.PROTOCOL >= 3);
   for (const t of ['cast', 'buy', 'sell', 'use', 'hire', 'forge', 'brew', 'temple', 'up', 'combine', 'pitch', 'type']) assert.equal(P.validate({ t: 'hero', msg: { t } }), null, t);
   assert.equal(P.validate({ t: 'hero', msg: { t: 'nonsense' } }), 'msg');
   assert.equal(P.validate({ t: 'join', code: 'ABCD', cls: 'wizard', way: 'builder' }), null);

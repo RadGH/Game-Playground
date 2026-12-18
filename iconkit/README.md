@@ -113,6 +113,9 @@ them by writing a map.
   is, while `items.json` glyphs are cut-out art drawn inside the silver item frame. The map gains `skill.<id>` (42 hero
   skills) and `temple.<id>` (6 temple powers); skills may reuse pictures other games map too, but none repeats inside
   Crownmarch.
+  **Crownmarch R7 (2026-12-18):** 11 more by Codex — the quest items `item-quest-{map,medicine,potion}`, the quest types
+  `quest-{slay,ambush,defend,wagon}` and the events `event-{obelisk,rats,cradle,rebel-camp}`; the map gains `quest.<type>` and
+  `event.<kind>` (the plague reuses the library's `plague-cloud`).
 - **Weak spots:** a few thin subjects still read small at 32 px (Bone Spear, Sun Lance, Storm Beam: FLUX would not
   draw a horizontal beam); some figure scenes (Lunge, Disarm, Flurry) are busier than the rest.
 

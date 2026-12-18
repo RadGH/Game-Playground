@@ -279,8 +279,8 @@ test('the empire falls with its last town hall (its people with it); everyone fa
   assert.ok(S.foes.lost && got.some(e => e.t === 'defeat'));
 });
 
-test('deserters: unhappy soldiers change to the Rebels and walk to the Burnt Fields', () => {
-  const { S, W, seat, run } = makeSim({ T: { grace: 0, lairs: 0, waves: 0 } });
+test('deserters (R2–R6, without the R7 events): unhappy soldiers change to the Rebels and walk to the Burnt Fields', () => {
+  const { S, W, seat, run } = makeSim({ T: { grace: 0, lairs: 0, waves: 0 }, r7: false });
   W.command(seat, { t: 'unpack' });
   const E = W.emp(seat).E;
   const hall = raise(S, W, seat, 'townhall', 50, 50);

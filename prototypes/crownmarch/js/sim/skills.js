@@ -172,7 +172,7 @@ export function createSkills(ctx, H) {
     if (hd.vanish && id !== 'vanish') endVanish(u);
     const ev = { t: 'cast', id: u.id, seat: u.seat, skill: id, tier: n.tier, at: [r1(u.x), r1(u.z)] };
     switch (id) {
-      case 'spots': ev.spots = ctx.mercs?.spots() || []; break;
+      case 'spots': ev.spots = [...(ctx.mercs?.spots() || []), ...(ctx.quests?.spots(u.seat) || []), ...(ctx.happen?.spots() || [])]; break;     // R7: quests, rebel camps, the obelisk too
       case 'taunt': { let k = 0; near(u.x, u.z, sk.reach, o => { if (hostile(u.seat, o.seat) && !o.dead && !o.civil && o.dmg > 0) { ctx.combat.engage(o, u.id); k++; } return false; }); ev.n = k; ev.r = sk.reach; events.push({ t: 'taunt', id: u.id, seat: u.seat, n: k, at: ev.at, r: sk.reach }); break; }
       case 'battlecry': { for (const o of foesNear(u, u.x, u.z, sk.reach)) spellHit(u, o, n.dmg); setFx(u, 'cry', now() + sk.buff.secs, { dmg: sk.buff.dmg }); ev.r = sk.reach; break; }
       case 'thornring': case 'firenova': fx.push({ k: 'ring', by: u.id, seat: u.seat, x: u.x, z: u.z, ring: sk.ring, i: 0, next: now(), dmg: n.dmg, every: 0.1 }); ev.r = n.reach; break;

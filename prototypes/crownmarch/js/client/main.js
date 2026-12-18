@@ -30,6 +30,8 @@ import { createCamState, eyeOf, pitchOf, clampCam, rayOf, rayGround, project as 
 import { summary, pickAt } from './select.js';
 import { createArmyUI } from './army-ui.js';
 import { createHeroUI } from './hero-ui.js';
+import { createQuestUI } from './quest-ui.js';
+import { townPeople } from '../sim/quests.js';
 import { createSpellLook } from './spell-look.js';
 import { createGroundItems } from './ground-items.js';
 import { buildWorld } from './world.js';
@@ -56,7 +58,7 @@ const quality = ['low', 'medium', 'high'].includes(settings.quality) ? settings.
 
 // ---------------------------------------------------------------- data
 bootText('Reading the map', 0.02);
-const [T, spec, kinds, data, ages, foes, rules, research, heroes, items] = await Promise.all([
+const [T, spec, kinds, data, ages, foes, rules, research, heroes, items, questData] = await Promise.all([
   loadTuning(rel('../../data/tuning.json'), { game: 'crownmarch' }),
   fetch(rel('../../data/march.json')).then(r => r.json()),
   fetch(rel('../../data/units.json')).then(r => r.json()),
@@ -67,6 +69,7 @@ const [T, spec, kinds, data, ages, foes, rules, research, heroes, items] = await
   fetch(rel('../../data/research.json')).then(r => r.json()),
   fetch(rel('../../data/heroes.json')).then(r => r.json()),
   fetch(rel('../../data/items.json')).then(r => r.json()),
+  fetch(rel('../../data/quests.json')).then(r => r.json()),
   loadMarchKits(),
 ]);
 for (const k of Object.keys(kinds)) if (k.startsWith('_')) delete kinds[k];
@@ -118,7 +121,7 @@ app.canCommand = seat => seat === app.seat || (seat >= 0 && !!app.empire?.coop?.
 
 const world = await buildWorld({ scene, M, quality, shadows, progress: (t, p) => bootText(t, 0.08 + p * 0.5) });
 app.world = world;
-const units = createUnits({ renderer, scene, camera, M, spec, kinds, foes, rules, research, heroes, items, tuning: T, quality, seats, data, ages, testKinds: Q.has('soldiers'), stamp: bakeStamp });
+const units = createUnits({ renderer, scene, camera, M, spec, kinds, foes, rules, research, heroes, items, quests: questData, tuning: T, quality, seats, data, ages, testKinds: Q.has('soldiers'), stamp: bakeStamp });
 units.setSeat(() => app.seat);
 app.units = units;
 // the page's mirror of the towns (the ghost asks the sim's own rules of it), their drawing, placing, the town panel
@@ -137,15 +140,11 @@ const groundItems = createGroundItems(scene, { heightAt: (x, z) => M.walkY(x, z)
 app.groundItems = groundItems;
 let spellLook = null;
 createSpellLook({ THREE, scene, camera, renderer, heightAt: (x, z) => M.walkY(x, z), units, quality, minimap: { ping: (x, z, c) => app.minimap?.ping?.(x, z, c) } }).then(l => { spellLook = l; app.spellLook = l; });
-for (const t of M.places.towns) {
-  // five shopkeepers round the square's middle and the Captain by its way in (the Resource Trader … the Merchant)
-  const yaw0 = Math.atan2(M.places.crossing.at[0] - t.at[0], -(M.places.crossing.at[1] - t.at[1]));
-  for (let k = 0; k < 6; k++) {
-    const a = yaw0 + Math.PI + (k - 2.5) * 0.62, r = k === 5 ? 16 : 11;
-    const s = units.extra(k === 5 ? 'captain' : 'keeper', 0);
-    const x = t.at[0] + Math.sin(a) * r, z = t.at[1] - Math.cos(a) * r;
-    s.x = s.px = x; s.z = s.pz = z; s.yaw = a + Math.PI; s.fixed = true;
-  }
+// five shopkeepers round the square's middle and the Captain by its way in (the Resource Trader … the Merchant) — R7: where
+// the sim also measures the Captain's hand-ins from (js/sim/quests.js townPeople; its four townsfolk are the quest givers)
+for (const tp of townPeople(M)) for (const [k, p] of [...tp.keepers, tp.captain].entries()) {
+  const s = units.extra(k === 5 ? 'captain' : 'keeper', 0);
+  s.x = s.px = p.at[0]; s.z = s.pz = p.at[1]; s.yaw = p.yaw; s.fixed = true;
 }
 app.builder = builder;
 const folk = createFolk({ app, M, town, units, data, tuning: T, quality });
@@ -179,6 +178,7 @@ function screenOfXYZ(x, y, z) {
 }
 app.screenPoints = () => units.points(screenOfXYZ);
 app.screenOf = p => screenOfXYZ(p[0], M.walkY(p[0], p[1]), p[1]);
+app.screenOfXYZ = screenOfXYZ;
 /** screen px → the ground point [x, z] under it */
 app.groundAtScreen = (px, py) => {
   const sx = px / viewW() * 2 - 1, sy = 1 - py / viewH() * 2;
@@ -247,6 +247,7 @@ units.on(ev => {
   tv.event(ev);
   armyUI.event(ev);
   heroUI.event(ev);
+  questUI.event(ev);
   groundItems.event(ev);
   spellLook?.event(ev);
   if (ev.t === 'died' && ev.why === 'killed') { if (ev.bySeat === app.seat && ev.seat < 0) tally.kills++; if (ev.seat === app.seat) tally.lost++; }
@@ -264,7 +265,9 @@ units.on(ev => {
       toast('Your settlers are here. Choose workers, then Build a town hall: everything else starts from it.', 'good', 6500);
     } break;
     case 'built': if (ev.seat === app.seat && ev.kind === 'townhall' && !app.seenHall) { app.seenHall = true; toast('Roads start at the town hall. Huts need a road beside them.', 'info', 6000); } break;
-    case 'say': if (ev.seat === app.seat) { const now = performance.now(); if (now - (lastSaid.get(ev.text) || 0) > 8000) { lastSaid.set(ev.text, now); toast(ev.text, ev.kind === 'bad' ? 'bad' : ev.kind === 'good' ? 'good' : 'info'); } } break;
+    // R7: a big event (an obelisk, a rebel camp, a town under attack, the wagon, rats, plague): a banner with Look
+    case 'say': if (ev.seat === app.seat && ev.kind === 'event') { armyUI.banner(ev.title || ev.text, ev.title ? ev.text : '', ev.at || null, ev.tone === 'good' ? 'good' : ev.tone === 'info' ? 'info' : ev.tone === 'bad' && /obelisk|attack|camp|wagon was/i.test(ev.title) ? 'war' : 'bad'); break; }
+      if (ev.seat === app.seat) { const now = performance.now(); if (now - (lastSaid.get(ev.text) || 0) > 8000) { lastSaid.set(ev.text, now); toast(ev.text, ev.kind === 'bad' ? 'bad' : ev.kind === 'good' ? 'good' : 'info'); } } break;
     case 'age': if (ev.seat === app.seat) { hud.res(); panel.refresh(); } break;
     case 'cannot': if (ev.ids) toast(ev.why === 'wagon' ? 'The wagon keeps out of the Black Keep\'s land and the trader towns.' : 'They cannot get there.', 'bad');
       else if (ev.why === 'trees' && units.byId.get(ev.id)?.seat === app.seat) say1('No more trees near your woodcutters: send them to a wood.');
@@ -309,6 +312,10 @@ const armyUI = createArmyUI({ app, units, data, ages, rules, windows, toast, sce
 app.armyUI = armyUI;
 // R6: the hero's screens (chooser, card, window, shops, camp)
 const heroUI = createHeroUI({ app, units, data, rules, heroes, items, windows, toast, builder });
+// R7: quest givers, quest markers, the quest offer and log, the events' banners
+const questUI = createQuestUI({ app, THREE, scene, units, M, windows, toast, QD: questData, rows: units.rows, items });
+app.questUI = questUI;
+app.mapMarks = () => questUI.mapMarks();
 app.heroUI = heroUI;
 app.onLive = () => { if (cardWantsLive()) hud.card(); };
 /** The card shows live numbers (a unit's life, the hero, a barracks' queue): redrawn with each update. */
@@ -633,6 +640,7 @@ async function command(cmd, arg) {
     case 'cast': await heroUI.cast(arg); break;
     case 'skillkey': heroUI.skillKey(arg); break;
     case 'bag': heroUI.open('bag'); break;
+    case 'quests': heroUI.open('quests'); break;
     case 'shop': heroUI.shop(); break;
     case 'campkits': heroUI.open('camp'); break;
     case 'band': heroUI.open('band'); break;
@@ -841,6 +849,7 @@ function frame(now) {
   units.update(dt);
   if (units.takeSelChanged() && app.mode === 'play') hud.card();
   armyUI.update(dt);
+  if (app.mode === 'play' || app.mode === 'end') questUI.update(dt, camera);
   spellLook?.update(dt);
   groundItems.update(shown.x, shown.z);
   world.update(dt, camera, [shown.x, shown.z]);

@@ -18,7 +18,7 @@
   },
   "typeOrder": ["freelancer", "builder", "general"],
   "skills": {
-    "spots": { "name": "Mark the Map", "kind": "cast", "target": "self", "class": "all", "cd": 1, "books": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "secs": 15, "about": "Marks the trader towns and the Captains on the corner map for 15 s." },
+    "spots": { "name": "Mark the Map", "kind": "cast", "target": "self", "class": "all", "cd": 1, "books": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "secs": 15, "about": "Marks the trader towns and the Captains, every quest monster out in the wilds, the rebel camps and the Black Obelisk on the corner map for 15 s." },
 
     "taunt": { "name": "Taunt", "kind": "cast", "target": "self", "cd": 8, "reach": 100, "books": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "ours": "cooldown 8 s (the map's 0.5 s: a one-tap pull on a phone, not a button to hold down)", "about": "Every foe within 100 m turns on him." },
     "might": { "name": "Warrior's Might", "kind": "passive", "books": [1, 1, 2, 2, 3, 3, 4, 4, 5, 5], "tiers": [0.15, 0.3, 0.45, 0.6, 0.75], "about": "+{v}% damage on every blow." },

@@ -98,7 +98,7 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
     const big = !!row(u.kind).big, C = R.captains;
     const str = L * ((big ? Math.floor(L / 2) : Math.floor(L / 3)) + 1) * 2 * L;
     const int = Math.floor(L / 2) * (Math.floor(L / 4) + 1) * Math.floor(L / 2);
-    const agi = 2 * L * L;
+    const agi = row(u.kind).agiZero ? 0 : 2 * L * L;      // (R7: the rebel camps' Warchief: the reference reads the wrong level → 0)
     u.level = L; u.maxHp = C.baseLife + 10 * str; u.armour = C.baseArmour + 0.5 * agi;
     u.dmg = (C.baseDmg + 3 * int) * C.destruction; u.cd = C.cd / (1 + 0.01 * agi); u.captain = true;
   }
@@ -126,7 +126,7 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
    *  their first 30 s; the wagon never; a camping or reviving hero is safe) */
   function untouchable(u) {
     if (u.dead || u.gone || u.immortal || u.aboard) return true;
-    if (u.deserter != null && u.state === 'move') return true;       // deserters walk off to the Burnt Fields unharmed; there they are Rebels
+    if (u.deserter != null && u.state === 'move' && u.mode === 'move') return true;       // (R2–R6) deserters walking off to the Burnt Fields unharmed; R7's join the Rebels' army (attack-moving: fair game)
     if (u.hd) return ctx.time() < (u.hd.safeUntil || 0) || !!u.hd.camp || !!u.hd.reviving || u.hd.fallen || !!u.hd.inside;
     if (u.seat >= 0 && ctx.time() < grace()) return true;
     return false;

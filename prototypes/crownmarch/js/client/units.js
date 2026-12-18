@@ -41,7 +41,7 @@ export const REBEL_SEAT = FOE_SIDES[0];
 /** The friend / foe colours of the life bars. */
 const BAR = { mine: new THREE.Color('#5fe05a'), ally: new THREE.Color('#7fc8ff'), foe: new THREE.Color('#ff3b30'), back: new THREE.Color('#141010') };
 
-export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}, rules = null, research = null, heroes = null, items = null, tuning, quality = 'medium', seats, data = null, ages = null, testKinds = false, stamp = 'r3' }) {
+export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}, rules = null, research = null, heroes = null, items = null, quests = null, tuning, quality = 'medium', seats, data = null, ages = null, testKinds = false, stamp = 'r3' }) {
   const worker = new Worker(new URL('../sim/worker.js', import.meta.url), { type: 'module' });
   // R4: the sim behind units is the worker (solo) or the room server (online: js/client/net-link.js, the same messages)
   let link = worker, stepMs = STEP * 1000;
@@ -77,7 +77,7 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
 
   // ---------------------------------------------------------------- the army renderer (Fellhost's three tiers), types baked as they come
   const T = TIERS[quality] || TIERS.medium;
-  const drawable = k => { const r = rows[k]; return r && r.look && r.draw !== 'wagon' && r.draw !== 'piece' && r.draw !== 'vehicle' && (!r.test || testKinds); };
+  const drawable = k => { const r = rows[k]; return r && r.look && r.draw !== 'wagon' && r.draw !== 'piece' && r.draw !== 'vehicle' && r.draw !== 'structure' && (!r.test || testKinds); };
   const kindFor = (k, g) => {
     const row = rows[k], G = groups[g];
     // a foe's own armour (its row's faction); a deserter wears the Rebels'; a seat's troops the shared look
@@ -136,7 +136,7 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
     if (byId.has(u.id)) return;
     const K = rows[u.kind] || {};
     const r = { id: u.id, kind: u.kind, seat: u.seat, index: u.index, x: 0, z: 0, y: 0, yaw: 0, moving: false, dead: false, gone: false, carry: false, working: false, down: false, camp: false, fight: false, hp: 1, badge: 0,
-      draw: K.draw || 'army', soldier: !!K.soldier, hero: !!K.hero, foe: u.seat < 0, fly: K.fly || 0, size: Math.max(1, K.look?.height ? K.look.height / 1.8 : K.look?.scale || 1) };
+      draw: K.draw || 'army', soldier: !!K.soldier, hero: !!K.hero, foe: u.seat < 0, fly: K.fly || 0, size: K.top ? K.top / 2.15 : Math.max(1, K.look?.height ? K.look.height / 1.8 : K.look?.scale || 1) };      // (R7: a structure's bar over its top)
     list[u.index] = r; byId.set(u.id, r);
     simSoldiers[u.index] = { i: u.index, id: u.id, troop: u.kind, g: groupOf(u.seat), x: 0, z: 0, px: 0, pz: 0, yaw: 0, act: 0, actT: 0, alive: r.draw === 'army', look: (u.id * 40503) & 65535, side: u.seat, hero: false, isHero: r.hero, fled: false, burn: 0, deadAt: r.draw === 'army' ? -1 : -1e9, fixed: false };
   }
@@ -353,7 +353,7 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
     async ready(progress = () => {}) {
       const got = new Promise(r => { ready = r; });
       const T0 = Object.fromEntries(Object.keys(tuning).map(k => [k, tuning[k]]));
-      worker.postMessage({ t: 'init', spec, kinds, tuning: T0, seed: 1, data, ages, foes, rules, research, heroes, items });
+      worker.postMessage({ t: 'init', spec, kinds, tuning: T0, seed: 1, data, ages, foes, rules, research, heroes, items, quests });
       for (const st of seats) worker.postMessage({ t: 'seat', seat: { name: st.name, livery: st.livery, team: st.team, empire: !!st.empire } });
       const [r] = await Promise.all([got, army.prepare((t, p) => progress(t, p))]);
       booted = true;

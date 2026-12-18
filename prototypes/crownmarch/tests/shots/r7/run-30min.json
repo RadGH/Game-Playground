@@ -1,0 +1,437 @@
+{
+ "quests": {
+  "taken": 6,
+  "done": 3,
+  "failed": 1,
+  "xp": 552,
+  "byType": {
+   "slay": 3,
+   "potion": 1,
+   "wagon": 2
+  },
+  "open": 2,
+  "doneByType": {
+   "slay": 3
+  },
+  "givers": 2,
+  "wandering": 2
+ },
+ "events": {
+  "rolls": 32,
+  "byRoll": {
+   "obelisk": 1,
+   "rats": 2,
+   "plague": 1,
+   "camp": 6,
+   "boom": 1,
+   "none": 21
+  },
+  "fired": {
+   "obelisk": 1,
+   "rats": 2,
+   "plague": 1,
+   "camp": 6,
+   "boom": 1,
+   "obeliskPlaced": 1
+  },
+  "obeliskDone": 0,
+  "obeliskBroken": 0,
+  "campsPlaced": 4,
+  "campsDropped": 2,
+  "bandsOut": 28,
+  "workers": 18,
+  "built": 11,
+  "deserted": 0,
+  "campsNow": 3,
+  "campsBurnt": 1,
+  "campAttacks": 0,
+  "wagons": 1,
+  "rebelBuilt": 11
+ },
+ "secs": 201.216,
+ "worstStepMs": 344.1,
+ "rows": [
+  {
+   "min": 0,
+   "heroes": [
+    "warrior 1 (10 lives, 0 things, 0 tp)",
+    "ranger 1 (10 lives, 1 things, 300 tp)",
+    "necromancer 1 (10 lives, 0 things, 300 tp)",
+    "monk 1 (10 lives, 1 things, 300 tp)",
+    "cleric 1 (10 lives, 0 things, 300 tp)",
+    "wizard 1 (10 lives, 1 things, 300 tp)",
+    "trader 1 (10 lives, 0 things, 300 tp)"
+   ],
+   "age": 1,
+   "strength": 1,
+   "units": 54,
+   "ground": 0,
+   "simMs": 1.73
+  },
+  {
+   "min": 2,
+   "heroes": [
+    "warrior 1 (10 lives, 0 things, 0 tp)",
+    "ranger 1 (10 lives, 2 things, 300 tp)",
+    "necromancer 1 (10 lives, 0 things, 300 tp)",
+    "monk 1 (10 lives, 1 things, 300 tp)",
+    "cleric 1 (10 lives, 0 things, 300 tp)",
+    "wizard 1 (10 lives, 1 things, 300 tp)",
+    "trader 1 (10 lives, 0 things, 310 tp)"
+   ],
+   "age": 4,
+   "strength": 1,
+   "units": 94,
+   "ground": 1,
+   "simMs": 0.8
+  },
+  {
+   "min": 4,
+   "heroes": [
+    "warrior 1 (10 lives, 1 things, 0 tp)",
+    "ranger 1 (10 lives, 3 things, 300 tp)",
+    "necromancer 1 (10 lives, 0 things, 300 tp)",
+    "monk 1 (10 lives, 1 things, 300 tp)",
+    "cleric 1 (10 lives, 0 things, 300 tp)",
+    "wizard 1 (10 lives, 1 things, 300 tp)",
+    "trader 1 (10 lives, 0 things, 320 tp)"
+   ],
+   "age": 4,
+   "strength": 1,
+   "units": 114,
+   "ground": 3,
+   "simMs": 0.36
+  },
+  {
+   "min": 6,
+   "heroes": [
+    "warrior 2 (10 lives, 1 things, 0 tp)",
+    "ranger 1 (10 lives, 3 things, 300 tp)",
+    "necromancer 1 (10 lives, 2 things, 180 tp)",
+    "monk 1 (10 lives, 3 things, 180 tp)",
+    "cleric 2 (10 lives, 2 things, 300 tp)",
+    "wizard 1 (10 lives, 2 things, 300 tp)",
+    "trader 1 (10 lives, 0 things, 330 tp)"
+   ],
+   "age": 4,
+   "strength": 1,
+   "units": 166,
+   "ground": 4,
+   "simMs": 3.54
+  },
+  {
+   "min": 8,
+   "heroes": [
+    "warrior 2 (10 lives, 1 things, 0 tp)",
+    "ranger 1 (10 lives, 5 things, 40 tp)",
+    "necromancer 1 (10 lives, 2 things, 180 tp)",
+    "monk 1 (10 lives, 3 things, 180 tp)",
+    "cleric 2 (10 lives, 2 things, 300 tp)",
+    "wizard 1 (10 lives, 4 things, 40 tp)",
+    "trader 1 (10 lives, 2 things, 220 tp)"
+   ],
+   "age": 4,
+   "strength": 1,
+   "units": 205,
+   "ground": 6,
+   "simMs": 2.47
+  },
+  {
+   "min": 10,
+   "heroes": [
+    "warrior 3 (10 lives, 3 things, 0 tp)",
+    "ranger 1 (10 lives, 6 things, 40 tp)",
+    "necromancer 1 (10 lives, 2 things, 180 tp)",
+    "monk 1 (10 lives, 3 things, 180 tp)",
+    "cleric 2 (10 lives, 2 things, 300 tp)",
+    "wizard 1 (10 lives, 4 things, 40 tp)",
+    "trader 2 (10 lives, 2 things, 230 tp)"
+   ],
+   "age": 4,
+   "strength": 2,
+   "units": 243,
+   "ground": 5,
+   "simMs": 4.68
+  },
+  {
+   "min": 12,
+   "heroes": [
+    "warrior 4 (10 lives, 4 things, 0 tp)",
+    "ranger 2 (10 lives, 6 things, 40 tp)",
+    "necromancer 2 (10 lives, 2 things, 180 tp)",
+    "monk 2 (10 lives, 5 things, 180 tp)",
+    "cleric 3 (10 lives, 5 things, 180 tp)",
+    "wizard 2 (10 lives, 4 things, 40 tp)",
+    "trader 2 (10 lives, 2 things, 240 tp)"
+   ],
+   "age": 4,
+   "strength": 2,
+   "units": 299,
+   "ground": 4,
+   "simMs": 5.53
+  },
+  {
+   "min": 14,
+   "heroes": [
+    "warrior 7 (10 lives, 6 things, 0 tp)",
+    "ranger 2 (10 lives, 6 things, 40 tp)",
+    "necromancer 3 (10 lives, 2 things, 180 tp)",
+    "monk 2 (10 lives, 5 things, 180 tp)",
+    "cleric 3 (10 lives, 5 things, 180 tp)",
+    "wizard 2 (10 lives, 4 things, 40 tp)",
+    "trader 3 (10 lives, 2 things, 250 tp)"
+   ],
+   "age": 4,
+   "strength": 2,
+   "units": 339,
+   "ground": 7,
+   "simMs": 4.25
+  },
+  {
+   "min": 16,
+   "heroes": [
+    "warrior 8 (10 lives, 6 things, 0 tp)",
+    "ranger 3 (10 lives, 6 things, 40 tp)",
+    "necromancer 3 (10 lives, 2 things, 180 tp)",
+    "monk 2 (10 lives, 6 things, 180 tp)",
+    "cleric 4 (10 lives, 5 things, 180 tp)",
+    "wizard 2 (10 lives, 4 things, 40 tp)",
+    "trader 3 (10 lives, 2 things, 260 tp)"
+   ],
+   "age": 4,
+   "strength": 2,
+   "units": 395,
+   "ground": 6,
+   "simMs": 14.59
+  },
+  {
+   "min": 18,
+   "heroes": [
+    "warrior 8 (10 lives, 6 things, 0 tp)",
+    "ranger 3 (10 lives, 6 things, 40 tp)",
+    "necromancer 4 (10 lives, 2 things, 180 tp)",
+    "monk 2 (10 lives, 6 things, 180 tp)",
+    "cleric 5 (10 lives, 5 things, 180 tp)",
+    "wizard 2 (10 lives, 4 things, 40 tp)",
+    "trader 3 (10 lives, 2 things, 265 tp)"
+   ],
+   "age": 4,
+   "strength": 3,
+   "units": 463,
+   "ground": 5,
+   "simMs": 18.06
+  },
+  {
+   "min": 20,
+   "heroes": [
+    "warrior 8 (10 lives, 6 things, 0 tp)",
+    "ranger 3 (10 lives, 6 things, 40 tp)",
+    "necromancer 5 (10 lives, 3 things, 180 tp)",
+    "monk 3 (10 lives, 6 things, 180 tp)",
+    "cleric 5 (10 lives, 5 things, 180 tp)",
+    "wizard 3 (10 lives, 6 things, 40 tp)",
+    "trader 6 (10 lives, 4 things, 275 tp)"
+   ],
+   "age": 4,
+   "strength": 3,
+   "units": 514,
+   "ground": 10,
+   "simMs": 4.77
+  },
+  {
+   "min": 22,
+   "heroes": [
+    "warrior 8 (10 lives, 6 things, 0 tp)",
+    "ranger 4 (10 lives, 6 things, 40 tp)",
+    "necromancer 5 (10 lives, 3 things, 180 tp)",
+    "monk 5 (10 lives, 6 things, 180 tp)",
+    "cleric 5 (10 lives, 6 things, 180 tp)",
+    "wizard 4 (10 lives, 6 things, 40 tp)",
+    "trader 7 (10 lives, 4 things, 285 tp)"
+   ],
+   "age": 4,
+   "strength": 3,
+   "units": 568,
+   "ground": 13,
+   "simMs": 18.25
+  },
+  {
+   "min": 24,
+   "heroes": [
+    "warrior 9 (10 lives, 6 things, 0 tp)",
+    "ranger 4 (10 lives, 6 things, 40 tp)",
+    "necromancer 5 (10 lives, 4 things, 180 tp)",
+    "monk 5 (9 lives, 4 things, 180 tp)",
+    "cleric 6 (10 lives, 6 things, 180 tp)",
+    "wizard 4 (10 lives, 6 things, 40 tp)",
+    "trader 8 (10 lives, 4 things, 295 tp)"
+   ],
+   "age": 5,
+   "strength": 3,
+   "units": 606,
+   "ground": 12,
+   "simMs": 14.02
+  },
+  {
+   "min": 26,
+   "heroes": [
+    "warrior 9 (10 lives, 6 things, 0 tp)",
+    "ranger 5 (10 lives, 6 things, 40 tp)",
+    "necromancer 7 (10 lives, 4 things, 180 tp)",
+    "monk 6 (7 lives, 6 things, 180 tp)",
+    "cleric 6 (10 lives, 6 things, 180 tp)",
+    "wizard 4 (10 lives, 6 things, 40 tp)",
+    "trader 8 (9 lives, 3 things, 305 tp)"
+   ],
+   "age": 6,
+   "strength": 4,
+   "units": 650,
+   "ground": 8,
+   "simMs": 18.94
+  },
+  {
+   "min": 28,
+   "heroes": [
+    "warrior 9 (10 lives, 6 things, 0 tp)",
+    "ranger 5 (10 lives, 6 things, 40 tp)",
+    "necromancer 8 (10 lives, 6 things, 180 tp)",
+    "monk 6 (5 lives, 6 things, 180 tp)",
+    "cleric 7 (9 lives, 4 things, 180 tp)",
+    "wizard 5 (10 lives, 6 things, 40 tp)",
+    "trader 9 (8 lives, 3 things, 315 tp)"
+   ],
+   "age": 6,
+   "strength": 4,
+   "units": 696,
+   "ground": 4,
+   "simMs": 2.47
+  },
+  {
+   "min": 30,
+   "heroes": [
+    "warrior 10 (10 lives, 6 things, 0 tp)",
+    "ranger 6 (10 lives, 6 things, 40 tp)",
+    "necromancer 9 (10 lives, 6 things, 180 tp)",
+    "monk 7 (4 lives, 6 things, 180 tp)",
+    "cleric 7 (9 lives, 5 things, 180 tp)",
+    "wizard 5 (10 lives, 6 things, 40 tp)",
+    "trader 9 (8 lives, 5 things, 205 tp)"
+   ],
+   "age": 6,
+   "strength": 5,
+   "units": 755,
+   "ground": 4,
+   "simMs": 3.87
+  }
+ ],
+ "last": {
+  "min": 30,
+  "heroes": [
+   "warrior 10 (10 lives, 6 things, 0 tp)",
+   "ranger 6 (10 lives, 6 things, 40 tp)",
+   "necromancer 9 (10 lives, 6 things, 180 tp)",
+   "monk 7 (4 lives, 6 things, 180 tp)",
+   "cleric 7 (9 lives, 5 things, 180 tp)",
+   "wizard 5 (10 lives, 6 things, 40 tp)",
+   "trader 9 (8 lives, 5 things, 205 tp)"
+  ],
+  "age": 6,
+  "strength": 5,
+  "units": 755,
+  "ground": 4,
+  "simMs": 3.87
+ },
+ "casts": {
+  "servants": 4,
+  "taunt": 63,
+  "spiritshield": 8,
+  "holyshield": 7,
+  "fireball": 25
+ },
+ "picked": 29,
+ "bought": 14,
+ "mercs": 6,
+ "heroDowns": 9,
+ "mercsLost": 0,
+ "ev": {
+  "empire": 1,
+  "hero": 7,
+  "unpacked": 1,
+  "profile": 1,
+  "say": 197,
+  "spent": 53,
+  "order": 8484,
+  "bp": 3600,
+  "emp": 25200,
+  "boss": 1,
+  "b+": 117,
+  "cast": 107,
+  "b": 796,
+  "creeps": 153,
+  "built": 116,
+  "ageStart": 5,
+  "tick": 357,
+  "trained": 68,
+  "age": 5,
+  "era": 5,
+  "taunt": 63,
+  "shot": 2661,
+  "dmg": 2494,
+  "died": 553,
+  "heal": 259,
+  "spirit": 18,
+  "roll": 32,
+  "wood": 230,
+  "tp": 29,
+  "grew": 84,
+  "tree": 32,
+  "cannot": 140,
+  "item+": 63,
+  "bag": 61,
+  "item-": 59,
+  "settled": 167,
+  "rebelCamp": 5,
+  "rebelBand": 28,
+  "boom": 1,
+  "giver": 8,
+  "levelup": 46,
+  "gate": 52,
+  "boomEnd": 1,
+  "bought": 14,
+  "hiredMerc": 6,
+  "plague": 1,
+  "giver-": 6,
+  "quest": 11,
+  "rebelBuild": 11,
+  "questMonster": 4,
+  "plagueEnd": 1,
+  "upgraded": 2,
+  "research": 2,
+  "strength": 4,
+  "wave": 10,
+  "questPaid": 3,
+  "rats": 2,
+  "rank": 10,
+  "miss": 8,
+  "researched": 1,
+  "b-": 5,
+  "fire+": 3,
+  "fire-": 3,
+  "reface": 2,
+  "used": 18,
+  "heroDown": 9,
+  "revived": 9,
+  "wagon": 3,
+  "obelisk": 1,
+  "camp": 1,
+  "rested": 1,
+  "book": 1,
+  "wagonEnd": 1
+ },
+ "errors": [],
+ "empire": {
+  "age": 6,
+  "fallen": false,
+  "people": 4480
+ }
+}

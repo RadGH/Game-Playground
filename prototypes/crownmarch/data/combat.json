@@ -2,17 +2,18 @@
   "_doc": "Crownmarch R3 — fighting, the Regent's Strength, lairs, waves, the Black Keep, the hero. Reference numbers (ANALYSIS, read in references/heroes-and-empires) unless a field says ours. Distances in metres (reference / 15), times in seconds.",
 
   "counters": {
-    "_doc": "Ours (G3: the reference's attack × armour table has an engine-defined column order, so it is a guide only). Damage × this by the attacker's kind (rows) and the target's armour kind (columns). Blades are the even hand; arrows cut light troops down and glance off heavy armour; siege breaks buildings; magic bites armour; dread (the Keep's and the monsters') hits everything the same.",
-    "kinds": ["blade", "arrow", "siege", "magic", "dread"],
+    "_doc": "Ours (G3: the reference's attack × armour table has an engine-defined column order, so it is a guide only). Damage × this by the attacker's kind (rows) and the target's armour kind (columns). Blades are the even hand; arrows cut light troops down and glance off heavy armour; siege breaks buildings; magic bites armour; dread (the Keep's and the monsters') hits everything the same. R5: shot (muskets and rifles, the reference's magic attack on its gun line) bites armour like magic.",
+    "kinds": ["blade", "arrow", "siege", "magic", "shot", "dread"],
     "armours": ["light", "heavy", "building", "hero"],
     "table": {
       "blade":  { "light": 1.0,  "heavy": 0.8,  "building": 0.5,  "hero": 1.0 },
       "arrow":  { "light": 1.5,  "heavy": 0.5,  "building": 0.35, "hero": 1.0 },
       "siege":  { "light": 0.5,  "heavy": 1.0,  "building": 1.5,  "hero": 0.75 },
       "magic":  { "light": 1.25, "heavy": 1.25, "building": 0.75, "hero": 0.75 },
+      "shot":   { "light": 1.25, "heavy": 1.25, "building": 0.75, "hero": 0.75 },
       "dread":  { "light": 1.0,  "heavy": 1.0,  "building": 1.0,  "hero": 1.0 }
     },
-    "names": { "blade": "Blade", "arrow": "Arrows", "siege": "Siege", "magic": "Magic", "dread": "Dread", "light": "Light", "heavy": "Heavy", "building": "Building", "hero": "Hero" }
+    "names": { "blade": "Blade", "arrow": "Arrows", "siege": "Siege", "magic": "Magic", "shot": "Shot", "dread": "Dread", "light": "Light", "heavy": "Heavy", "building": "Building", "hero": "Hero" }
   },
   "armour": { "_doc": "Ours (G4; only DefenseArmor 0.01 is in the reference): a hit is cut by 0.01·a / (1 + 0.01·a) — armour 25 takes a fifth off, 100 half, 1,000 eleven twelfths.", "k": 0.01 },
 

@@ -14,7 +14,12 @@
 // a level into the axe, a camp when hurt, home to help when the town is attacked).
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
-export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt = 15, army = 24, home = null, care = false } = {}) {
+// R5: it picks a strength at the wagon (or lets the game pick), lays a foundation for the science lab in the Stone Age, puts
+// a share of its people to science and keeps a project running (Woodcraft, Farming and Housing first, then the army
+// lines), splits the rest of its workers between industry and commerce as the houses allow, and with collect: true builds
+// one of every building its age opens (by its upgrade chain: a barracks → Improved Barracks → Stables …) and trains one of
+// every unit — the "every unlock is reachable" check (tools/r5-run.mjs).
+export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt = 15, army = 24, home = null, care = false, profile = null, collect = false, research = true } = {}) {
   const W = S.works, g = S.grid, em = W.emp(seat), E = em.E, town = W.town, K = W.town.K;
   let phase = 'drive', thinkAt = 0, hall = null, plan = [], placed = 0, log = [];
   const say = t => log.push(`${Math.round(S.time)} s: ${t}`);
@@ -57,6 +62,8 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
     P.push({ kind: 'barracks', at: by(0, -1, 6, -1) }, { kind: 'barracks', at: by(1, 0, 6, 1), age: 5 });
     // R3: the first farm early (food is what an army and a growing town run out of first)
     const f0 = P.findIndex(p => p.kind === 'farm'); if (f0 > 2) P.splice(2, 0, P.splice(f0, 1)[0]);
+    // R5: the science lab's foundation soon after (research is slow: it should run from the Stone Age on)
+    P.splice(8, 0, { kind: 'foundation', at: by(-1, 0, 4, -1), then: 'lab' });
     return P;
   }
   /** Find a spot near `at` (spiral) where a kind may go. */
@@ -88,7 +95,7 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
         if (wagon.state !== 'move') S.order([wagon.id], home[0], home[1], { mode: 'move' });
         return;
       }
-      const r = cmd({ t: 'unpack' }); if (r.ok) { phase = 'hall'; say('unpacked'); } return;
+      const r = cmd({ t: 'unpack', profile }); if (r.ok) { phase = 'hall'; say(`unpacked (${r.profile || 'no strength'})`); } return;
     }
     if (phase === 'hall') {
       const c = home ? [home[0] - 26, home[1] - 6] : S.march.places.crossing.at, [ci, cj] = g.ij(g.cellAt(c[0] + 26, c[1] + 6));
@@ -103,18 +110,34 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
     // people to industry only as far as the houses still grow: they need happiness / 250 + resting % / 7.5 ≥ 13.5 a tick
     // (the reference's rule, with the 0.8 a second between ticks), so the share at work follows the mood (a 5 % margin)
     if (E.citizens > 100) {
-      const rest = 7.5 * (13.5 - E.happy / 250), ind = Math.max(0, Math.min(30, Math.floor((100 - rest - 5) / 5) * 5));
-      if (ind !== E.split.industry) cmd({ t: 'econ', split: { industry: ind, commerce: 0, science: 0 } });
+      // R5: a full town (every house at its room) can put more to work: the houses only need to hold, not grow
+      const er = W.empire(seat), full = er.room > 0 && er.living >= er.room * 0.97;
+      const rest = 7.5 * (13.5 - E.happy / 250 + (full ? 0 : 1)), work = Math.max(0, Math.min(50, Math.floor((100 - rest) / 5) * 5));
+      // R5: science while a project runs (a share that moves it: at least 20 people), then commerce and industry
+      // science costs gold (a tenth of its people a tick): never more than 40 % of the gold coming in, and none while the next
+      // age waits on gold (the ages come first)
+      const nx0 = S.ages?.ages?.[E.age] && E.age < (S.tuning?.ageCap ?? 12) ? S.ages.ages[E.age] : null, gShort = nx0 && !E.ageUp && E.gold < nx0.gold + 300;
+      const budget = Math.floor(Math.min(work, (4 * (E.last?.income || 0)) / Math.max(1, E.citizens) * 100) / 5) * 5;
+      const lab = research && W.labOf?.(seat), wantSci = lab && E.research?.proj && !(gShort && E.wood >= nx0.wood * 0.6) ? Math.max(E.gold > 400 ? 5 : 0, Math.min(budget, E.citizens > 2000 ? 15 : 10)) : 0;
+      // commerce while gold is what the next age waits on (wood is short far more often); the rest to industry
+      const woodRich = E.wood > 4 * E.gold + 3000;
+      const left = Math.max(0, work - wantSci), com = (gShort || woodRich) && E.citizens > 400 ? Math.floor(left * (woodRich || E.wood >= (nx0?.wood || 0) ? 0.8 : 0.5) / 5) * 5 : 0, ind = left - com;
+      if (ind !== E.split.industry || com !== E.split.commerce || wantSci !== E.split.science) cmd({ t: 'econ', split: { industry: ind, commerce: com, science: wantSci } });
     }
-    // keep fed and content: rations up when food runs low, tax with happiness
+    if (research) pickResearch();
+    if (collect) collectStep();
+    // keep fed and content (R5: happiness is what lets people work — keep it near the top: tax only when gold is short and
+    // the mood still rises; rations up to 8 while the store lasts)
     if (E.last && E.food < E.last.need * 20 && E.rations > 4) cmd({ t: 'econ', rations: E.rations - 1 });
-    else if (E.food > 30000 && E.rations < 7) cmd({ t: 'econ', rations: E.rations + 1 });
-    if (E.happy > 700 && E.tax < 4) cmd({ t: 'econ', tax: E.tax + 1 });
-    else if (E.happy < 350 && E.tax > 0) cmd({ t: 'econ', tax: E.tax - 1 });
+    else if (E.food > Math.max(30000, (E.last?.need || 0) * 60) && E.rations < 8) cmd({ t: 'econ', rations: E.rations + 1 });
+    const nxA = S.ages?.ages?.[E.age], goldShort = (nxA && E.gold < nxA.gold + 400) || E.gold < 1500;
+    if (E.happy < 880 && E.tax > 0) cmd({ t: 'econ', tax: E.tax - 1 });
+    else if (E.happy >= 950 && goldShort && E.tax < 4 && -20 + 6 * E.rations - 10 * (E.tax + 1) >= 0) cmd({ t: 'econ', tax: E.tax + 1 });
+    else if (E.happy >= 950 && !goldShort && E.tax > 1) cmd({ t: 'econ', tax: E.tax - 1 });
     // ages when the money is there
     if (!E.ageUp && E.age < (S.tuning?.ageCap ?? 4)) { const r = cmd({ t: 'age' }); if (r.ok) say(`age ${E.age + 1} started`); }
     // workers: up to 16; everyone but three builders chops (R3: wood is what the army and the towers wait on)
-    if (workers.length + (hall.train?.length || 0) < 16 && E.gold > 200 && E.wood > 600 && !hall.upgrading) cmd({ t: 'train', id: hall.id });
+    if (workers.length + (hall.train?.length || 0) < Math.min(30, 14 + 2 * E.age) && E.gold > 200 && E.wood > 600 && !hall.upgrading) cmd({ t: 'train', id: hall.id });
     const choppers = workers.filter(u => u.job?.kind === 'chop');
     const idle = workers.filter(u => !u.job && u.state !== 'move');
     while (choppers.length < workers.length - 3 && idle.length > 1) { const u = idle.pop(); cmd({ t: 'chop', ids: [u.id], tree: -1 }); choppers.push(u); }
@@ -151,7 +174,7 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
       placed++;
     }
     // finished foundations become what they were laid for
-    for (const b of town.buildings.values()) if (b.seat === seat && b.then && !b.site && !b.upgrading && b.kind === 'foundation') { const r = cmd({ t: 'upgrade', id: b.id, to: b.then }); if (r.ok) { if (instant) { b.upgrading.progress = b.upgrading.need; } delete b.then; } }
+    for (const b of town.buildings.values()) if (b.seat === seat && b.then && !b.site && !b.upgrading && b.kind === 'foundation' && (K[b.then].age || 1) <= E.age) { const r = cmd({ t: 'upgrade', id: b.id, to: b.then }); if (r.ok) { if (instant) { b.upgrading.progress = b.upgrading.need; } delete b.then; } }
     army3();
     defend(mine().filter(u => !u.hd && !u.civil && u.kind !== 'worker' && u.kind !== 'wagon'));
     // idle builders help any site nobody works on
@@ -160,8 +183,62 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
   }
 
   // ---------------------------------------------------------------- R3: the army
-  const SOLDIER_BEST = { barracks: ['maceman', 'stoneclub', 'clubman2', 'clubman'], barracks2: ['swordsman2', 'swordsman'], archery: ['archer2', 'archer'], siege: ['catapult'] };
-  const RANGED_BEST = { barracks: ['thrower', 'stonethrower'] };
+  const SOLDIER_BEST = { barracks: ['maceman', 'stoneclub', 'clubman2', 'clubman'], barracks2: ['swordsman3', 'swordsman2', 'swordsman'], archery: ['archer3', 'archer2', 'archer'], siege: ['catapult3', 'catapult2', 'catapult'], stables: ['cavalier2', 'cavalier', 'horseman'], cloister: ['priest2', 'priest'], training: ['musketeer2', 'musketeer', 'sharpshooter'] };
+  const RANGED_BEST = { barracks: ['thrower', 'stonethrower'], stables: ['horsearcher2', 'horsearcher'], training: ['sharpshooter'] };
+
+  // ---------------------------------------------------------------- R5: research
+  const PICKS = ['wood', 'grain', 'houses', 'weapons', 'armour', 'health', 'defence', 'building', 'regen', 'movement', 'precision', 'infantry', 'towers', 'machines', 'flight'];
+  function pickResearch() {
+    const Rz = E.research; if (!Rz || Rz.proj || !W.labOf?.(seat)) return;
+    for (const line of PICKS) { if (line === 'wood' && Rz.lv.wood >= 4 && Rz.lv.grain < 2) continue; const r = cmd({ t: 'research', line }); if (r.ok) { say(`research ${line} ${Rz.lv[line] + 1}`); return; } }
+  }
+
+  // ---------------------------------------------------------------- R5: one of every building and unit the age opens (collect)
+  const seen = new Set();               // kinds built / units trained once
+  const chainOf = kind => { const c = [kind]; while (K[c[0]].from) c.unshift(K[c[0]].from); return c; };
+  const BASE_SKIP = new Set(['road', 'hut', 'farm', 'woodcutter', 'townhall', 'foundation']);
+  let collectAt = 0;
+  function collectStep() {
+    if (S.time < collectAt) return; collectAt = S.time + 3;
+    for (const b of town.buildings.values()) if (b.seat === seat && !b.site) seen.add(b.kind);
+    const cap = S.tuning?.ageCap ?? 12;
+    const nx = !E.ageUp && E.age < cap && S.ages?.ages?.[E.age], keepG = nx ? nx.gold : 0, keepW = nx ? nx.wood : 0;
+    // buildings: the next missing kind whose age has come, by its chain
+    for (const kind of Object.keys(K)) {
+      const k = K[kind]; if (seen.has(kind) || k.age > E.age || k.age > cap || BASE_SKIP.has(kind) && !k.from) continue;
+      if (k.one && [...town.buildings.values()].some(b => b.seat === seat && (b.kind === kind || b.upgrading?.to === kind || b.then === kind))) continue;
+      // (only from what the town and its army do not need: after the plan, or with a good store)
+      if ((placed < plan.length && E.wood < 4000) || E.gold < k.gold + keepG + 100 || E.wood < k.wood + keepW + 700) continue;
+      const chain = chainOf(kind), hold = [...town.buildings.values()].filter(b => b.seat === seat && b.collect === kind);
+      // a building of the chain already set aside for it: take it a step on
+      const step = hold.find(b => !b.site && !b.upgrading);
+      if (step) {
+        const i = chain.indexOf(step.kind);
+        if (i >= 0 && i < chain.length - 1) { const r = cmd({ t: 'upgrade', id: step.id, to: chain[i + 1] }); if (r.ok) { if (instant) step.upgrading.progress = step.upgrading.need; return; } if (++step.collectFail > 5) step.collect = null; continue; }
+        step.collect = null; continue;
+      }
+      if (hold.length) continue;                                     // still going up
+      // lay the chain's first building, set aside for this kind (beside the streets, out past the huts)
+      const base = chain[0], idle = mine('worker').filter(u => !u.job && u.state !== 'move');
+      if (!idle.length) break;
+      const k0 = K[base], ang = (seen.size * 2.399) % (Math.PI * 2), R0 = 9 + (seen.size % 5) * 3;
+      const at = near(base, [hall.i0 + 1 + Math.round(Math.cos(ang) * R0), hall.j0 + 1 + Math.round(Math.sin(ang) * R0)], 7);
+      if (!at || E.gold < k0.gold + keepG || E.wood < k0.wood + keepW) break;
+      const r = cmd({ t: 'build', kind: base, ci: at[0], cj: at[1], ids: idle.slice(0, 2).map(u => u.id) });
+      if (r.ok) { const b = town.buildings.get(r.ids[0]); b.collect = kind; b.collectFail = 0; finish(b); say(`collect: ${base} for ${kind}`); }
+      break;
+    }
+    // units: one of each its buildings can train now
+    for (const b of town.buildings.values()) {
+      if (b.seat !== seat || b.site || b.upgrading || !K[b.kind].trains || (b.train?.length || 0) >= 6) continue;
+      for (const what of K[b.kind].trains) {
+        if (seen.has('u:' + what) || S.units.some(u => u.seat === seat && u.kind === what)) { seen.add('u:' + what); continue; }
+        const U = W.unitRow(what); if ((U.age || 1) > E.age) continue;
+        if (E.gold < (U.gold || 0) + keepG + 50 || E.wood < (U.wood || 0) + keepW + 100) continue;
+        const r = cmd({ t: 'train', id: b.id, what }); if (r.ok) { seen.add('u:' + what); say(`collect: train ${what}`); return; }
+      }
+    }
+  }
   let armyAt = 0, sent = false;
   const rally = () => { const K = S.march.places.keep.at, d = Math.hypot(K[0] - hall.x, K[1] - hall.z) || 1; return [hall.x + (K[0] - hall.x) / d * 22, hall.z + (K[1] - hall.z) / d * 22]; };
   function army3() {
@@ -223,8 +300,9 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
 
   return {
     /** R4: saving (the room server keeps its bot seats across a restart) */
-    saveState: () => ({ phase, thinkAt, hall: hall?.id ?? null, plan, placed, armyAt, sent, driveFrom }),
-    loadState(st) { ({ phase, thinkAt, plan, placed, armyAt, sent } = st); driveFrom = st.driveFrom ?? null; hall = st.hall != null ? town.buildings.get(st.hall) || null : null; },
+    saveState: () => ({ phase, thinkAt, hall: hall?.id ?? null, plan, placed, armyAt, sent, driveFrom, seen: [...seen] }),
+    loadState(st) { ({ phase, thinkAt, plan, placed, armyAt, sent } = st); driveFrom = st.driveFrom ?? null; hall = st.hall != null ? town.buildings.get(st.hall) || null : null; seen.clear(); for (const k of st.seen || []) seen.add(k); },
+    seen,
     care,
     get hall() { return hall; },
     step() {

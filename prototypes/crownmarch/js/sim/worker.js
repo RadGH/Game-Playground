@@ -21,7 +21,7 @@ async function init(m) {
   await loadMarchKits();
   STEP = sim.STEP; SNAPN = sim.SNAP;
   M = buildMarch(m.spec);
-  S = sim.createSim({ march: M, kinds: m.kinds, tuning: m.tuning || {}, seed: m.seed || 1, data: m.data || null, ages: m.ages || null, foes: m.foes || null, rules: m.rules || null });
+  S = sim.createSim({ march: M, kinds: m.kinds, tuning: m.tuning || {}, seed: m.seed || 1, data: m.data || null, ages: m.ages || null, foes: m.foes || null, rules: m.rules || null, research: m.research || null });
   post({ t: 'ready', ms: Date.now() - t, gridVersion: M.grid.version });
   for (const q of queue.splice(0)) handle(q);
   running = true; t0 = performance.now(); done = 0;

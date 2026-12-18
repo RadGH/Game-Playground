@@ -78,9 +78,21 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
       if (opts.keep) { const p = tn('keepPower', 1); u.maxHp *= p; u.dmg *= p; u.armour *= p; u.regen *= p; }
     }
     if (opts.captain) captainStats(u, opts.level || 1);
+    // R5: the map's unit abilities — Evade / Dodge (a share of blows miss), True Shot / Head Shot / Deadly Blow (a share of
+    // blows hit harder), Heavy Impact / Backstab (a share stun), unseen until striking (assassins), flying (the airship),
+    // shooting flyers (rows with air), priests' healing (mana, a heal a cast)
+    u.evade = K.evade || 0; u.crit = K.crit || null; u.bash = K.bash || null; u.hidden = !!K.hidden; u.flying = !!K.flying;
+    u.hitsAir = !!K.air; u.machine = !!K.machine;
+    if (K.heal) { u.heal = { ...K.heal }; u.mana = K.heal.mana; u.healCool = 0; }
     u.hp = u.maxHp;
     if (!u.mode) u.mode = 'idle';
+    // R5: an empire's research and strength (its base numbers kept on the unit)
+    if (u.seat >= 0) ctx.works?.applyMods?.(u);
   }
+  /** Can this unit's attacks reach a flyer? Foes that shoot can; of the players' units only the rows marked air. */
+  const reachesAir = u => (u.seat < 0 ? u.range > 4 : !!u.hitsAir);
+  /** An assassin is seen only for 2 s after it strikes. */
+  const seen = o => !o.hidden || ctx.time() - (o.struckAt ?? -1e9) < 2;
   /** The wave captains' numbers from the Regent's Strength L (the reference's attribute formulas). */
   function captainStats(u, L) {
     const big = !!row(u.kind).big, C = R.captains;
@@ -113,7 +125,7 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
   /** Can this unit be hit at all? (the reference: empire units are untouchable through the grace period; heroes after
    *  their first 30 s; the wagon never; a camping or reviving hero is safe) */
   function untouchable(u) {
-    if (u.dead || u.gone || u.immortal) return true;
+    if (u.dead || u.gone || u.immortal || u.aboard) return true;
     if (u.deserter != null && u.state === 'move') return true;       // deserters walk off to the Burnt Fields unharmed; there they are Rebels
     if (u.hd) return ctx.time() < (u.hd.safeUntil || 0) || !!u.hd.camp || !!u.hd.reviving || u.hd.fallen;
     if (u.seat >= 0 && ctx.time() < grace()) return true;
@@ -121,7 +133,7 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
   }
   function buildingUntouchable(b) {
     if (b.removed) return true;
-    if (ctx.time() < grace() && !(b.site && (b.kind === 'wall' || b.kind === 'gate'))) return true;   // the reference's grace (walls and gates being built are not)
+    if (ctx.time() < grace() && !(b.site && (bRows[b.kind]?.wall || bRows[b.kind]?.gate))) return true;   // the reference's grace (walls and gates being built are not)
     if (b.kind === 'hut' && b.house?.tier === 0 && !b.site) return true;     // the reference: the Hut is always invulnerable
     if (b.kind === 'road') return true;
     return false;
@@ -149,6 +161,7 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
     let best = null, bd = Infinity;
     near(u.x, u.z, reach + 2, o => {
       if (!hostile(u.seat, o.seat) || untouchable(o)) return false;
+      if ((o.flying && !reachesAir(u)) || !seen(o)) return false;
       const d = (o.x - u.x) ** 2 + (o.z - u.z) ** 2;
       if (d < bd && (u.fixed || d < 36 || grid.line(u.x, u.z, o.x, o.z) || u.range > 6)) { bd = d; best = o; }
       return false;
@@ -213,6 +226,7 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
     const t = targetOf(u);
     if (!t || (isB(u.target) ? buildingUntouchable(t) : untouchable(t))) { endFight(u); return; }
     const bld = isB(u.target);
+    if (!bld && t.flying && !reachesAir(u)) { endFight(u); return; }
     // too far from where it started chasing: give up and go back (an explicit attack order chases anywhere)
     if (u.mode !== 'attack' && !bld && u.anchor && !u.fixed) {
       const away = Math.hypot(u.x - u.anchor[0], u.z - u.anchor[1]);
@@ -263,6 +277,7 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
 
   // ---------------------------------------------------------------- blows and missiles
   function strike(u, t, bld) {
+    if (u.hidden) u.struckAt = ctx.time();
     if (u.missile) {
       const fly = u.missile === 'boulder' ? Math.max(0.6, Math.hypot(t.x - u.x, t.z - u.z) / CB.stone) : Math.max(0.12, Math.hypot(t.x - u.x, t.z - u.z) / CB.missile);
       const m = { src: u.id, seat: u.seat, kind: u.missile, sx: u.x, sz: u.z, tx: t.x, tz: t.z, to: bld ? 'b' + t.id : t.id, at: ctx.time() + fly, blow: blowOf(u), splash: u.splash };
@@ -276,13 +291,23 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
   function blowOf(u) {
     let bonus = rankBonus(R, u.kills || 0), crit = 1;
     if (u.hd) { bonus += u.hd.might || 0; if (u.hd.crit && rand() < u.hd.crit.chance) crit = u.hd.crit.mult; }
-    return { dmg: u.dmg, atk: u.atk, bonus, crit, by: u.id, seat: u.seat, hero: !!u.hd };
+    else if (u.crit && rand() < u.crit.chance) crit = u.crit.mult;
+    return { dmg: u.dmg, atk: u.atk, bonus, crit, by: u.id, seat: u.seat, hero: !!u.hd, bash: u.bash || null };
   }
-  function hit(srcU, t, bld, blow) {
+  function hit(srcU, t, bld, blow, main = true) {
+    // R5: Evade / Dodge — a share of blows miss (a building never dodges)
+    if (!bld && t.evade && rand() < t.evade) { events.push({ t: 'miss', id: t.id, at: [r1(t.x), r1(t.z)] }); return 0; }
     const target = bld ? { armour: t.armour || 0, armourType: 'building' } : { armour: t.armour || 0, armourType: t.armourType, skin: t.hd?.skin || 0 };
     const r = blowDamage(R, blow, target);
     if (bld) damageBuilding(t, r.dmg, blow);
-    else damage(t, r.dmg, blow);
+    else {
+      // R5: Heavy Impact / Backstab — the struck one is stunned (heroes half as long) and takes a little more
+      let extra = 0;
+      if (main && blow.bash && !t.dead && rand() < blow.bash.chance) { t.stunUntil = ctx.time() + blow.bash.stun * (t.hd ? 0.5 : 1); extra = blow.bash.dmg || 0; events.push({ t: 'stun', id: t.id, at: [r1(t.x), r1(t.z)] }); }
+      // a Snare Tower's shot slows a hero
+      if (blow.slow && !t.dead) { t.slowUntil = ctx.time() + blow.slow.secs; t.slowBy = blow.slow.by; }
+      damage(t, r.dmg + extra, blow);
+    }
     if (blow.hero || (!bld && t.hd)) events.push({ t: 'dmg', id: bld ? null : t.id, b: bld ? t.id : null, n: Math.round(r.dmg), crit: blow.crit > 1, at: [r1(t.x), r1(t.z)], by: blow.by });
     return r.dmg;
   }
@@ -309,7 +334,7 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
       // arrows and spears follow their mark; a boulder lands where it was thrown
       if (m.splash > 0) {
         const lx = m.tx, lz = m.tz;
-        near(lx, lz, m.splash + 1, o => { if (hostile(m.seat, o.seat) && !untouchable(o)) hit(src, o, false, { ...m.blow, dmg: m.blow.dmg * (o === t ? 1 : CB.splashShare) }); return false; });
+        near(lx, lz, m.splash + 1, o => { if (hostile(m.seat, o.seat) && !untouchable(o) && !o.flying) hit(src, o, false, { ...m.blow, dmg: m.blow.dmg * (o === t ? 1 : CB.splashShare) }, o === t); return false; });
         if (bld && t && !t.removed) hit(src, t, true, m.blow);
         else if (ctx.works) for (const b of ctx.works.town.buildings.values()) { if (!hostile(m.seat, b.seat)) continue; const hx = Math.max(0, Math.abs(lx - b.x) - b.w * grid.cell / 2), hz = Math.max(0, Math.abs(lz - b.z) - b.d * grid.cell / 2); if (hx * hx + hz * hz < m.splash * m.splash) hit(src, b, true, m.blow); }
         events.push({ t: 'boom', at: [r1(lx), r1(lz)], r: m.splash });
@@ -324,17 +349,26 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
   function stepTowers(dt) {
     if (!ctx.works) return;
     for (const b of ctx.works.town.buildings.values()) {
-      const a = bRows[b.kind]?.attack; if (!a || b.site || b.removed) continue;
+      if (!bRows[b.kind]?.attack || b.site || b.removed) continue;
+      // R5: research and strength (Defences, Tower Craft, Precision, Walls and Towers); a powered tower stops in a power cut
+      if (ctx.works.paused?.(b)) continue;
+      const a = ctx.works.towerAttack ? ctx.works.towerAttack(b) : bRows[b.kind].attack;
       b.cool = (b.cool ?? 0) - dt;
       if (b.cool > 0) continue;
       let best = null, bd = a.range * a.range;
-      near(b.x, b.z, a.range, o => { if (!hostile(b.seat, o.seat) || untouchable(o)) return false; const d = (o.x - b.x) ** 2 + (o.z - b.z) ** 2; if (d < bd) { bd = d; best = o; } return false; });
+      near(b.x, b.z, a.range, o => {
+        if (!hostile(b.seat, o.seat) || untouchable(o) || !seen(o)) return false;
+        if (o.flying && !a.air) return false;
+        if (a.heroes && !(o.captain || o.hd || row(o.kind).boss)) return false;           // a Snare Tower shoots heroes only
+        if (a.splash && o.flying) return false;
+        const d = (o.x - b.x) ** 2 + (o.z - b.z) ** 2; if (d < bd) { bd = d; best = o; } return false;
+      });
       if (!best) { b.cool = 0.25; continue; }
       b.cool = a.cd;
-      const fly = Math.max(0.12, Math.sqrt(bd) / CB.missile);
-      const blow = { dmg: a.dmg, atk: a.atk, bonus: 0, crit: 1, by: -b.id, seat: b.seat, tower: b.id };
-      missiles.push({ src: -b.id, seat: b.seat, kind: 'arrow', sx: b.x, sz: b.z, tx: best.x, tz: best.z, to: best.id, at: ctx.time() + fly, blow, splash: 0 });
-      events.push({ t: 'shot', k: 'arrow', a: [r1(b.x), r1(b.z)], b: [r1(best.x), r1(best.z)], fly: r2(fly), to: best.id, tower: b.id, y: 8 });
+      const boulder = !!a.splash, fly = boulder ? Math.max(0.6, Math.sqrt(bd) / CB.stone) : Math.max(0.12, Math.sqrt(bd) / CB.missile);
+      const blow = { dmg: a.dmg, atk: a.atk, bonus: 0, crit: 1, by: -b.id, seat: b.seat, tower: b.id, slow: a.slow || null };
+      missiles.push({ src: -b.id, seat: b.seat, kind: boulder ? 'boulder' : 'arrow', sx: b.x, sz: b.z, tx: best.x, tz: best.z, to: best.id, at: ctx.time() + fly, blow, splash: a.splash || 0 });
+      events.push({ t: 'shot', k: boulder ? 'boulder' : a.heroes ? 'bolt' : 'arrow', a: [r1(b.x), r1(b.z)], b: [r1(best.x), r1(best.z)], fly: r2(fly), to: best.id, tower: b.id, y: 8 });
     }
   }
 
@@ -371,6 +405,25 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
     }
     stepMissiles();
     stepTowers(dt);
+    stepHeal(dt);
+  }
+  /** R5: priests heal the most hurt of their side's people (not machines) within reach, a cast at a time, paid in mana. */
+  function stepHeal(dt) {
+    for (const u of units) {
+      const H = u.heal; if (!H || u.dead || u.gone || u.aboard) continue;
+      u.mana = Math.min(H.mana, (u.mana ?? H.mana) + H.regen * dt);
+      u.healCool = (u.healCool || 0) - dt;
+      if (u.healCool > 0 || u.mana < H.cost) continue;
+      if (u.stunUntil > ctx.time()) continue;
+      let best = null, bs = 1;
+      near(u.x, u.z, H.range, o => {
+        if (o.dead || o.gone || o.machine || hostile(u.seat, o.seat) || o.hp >= o.maxHp || o.hd?.reviving || o.aboard) return false;
+        const sh = o.hp / o.maxHp; if (sh < bs) { bs = sh; best = o; } return false;
+      });
+      if (!best) { u.healCool = 0.5; continue; }
+      best.hp = Math.min(best.maxHp, best.hp + H.amount); u.mana -= H.cost; u.healCool = H.cd;
+      events.push({ t: 'heal', id: best.id, by: u.id, n: H.amount, at: [r1(best.x), r1(best.z)] });
+    }
   }
 
   /** The page's order: fight this target (a unit id, or 'b' + a building id). */
@@ -390,7 +443,8 @@ export function createCombat(ctx, { units: unitRows, foes: foeRows, rules, build
   /** The numbers a card shows for a kind (or a unit). */
   function statsOf(u) {
     const K = row(u.kind);
-    return { life: u.hp, maxLife: u.maxHp, dmg: u.dmg, cd: u.cd, range: u.range, armour: u.armour, atk: u.atk, armourType: u.armourType, speed: K.speed ?? 1, kills: u.kills || 0, rank: rankOf(R, u.kills || 0), level: u.level };
+    return { life: u.hp, maxLife: u.maxHp, dmg: u.dmg, cd: u.cd, range: u.range, armour: u.armour, atk: u.atk, armourType: u.armourType, speed: (K.speed ?? 1) * (u.speedMul || 1), kills: u.kills || 0, rank: rankOf(R, u.kills || 0), level: u.level,
+      regen: u.regen || 0, mana: u.heal ? Math.floor(u.mana) : null, aboard: K.carry ? units.filter(o => o.aboard === u.id && !o.dead).length : null };
   }
 
   const turnTo = (a, b, k) => { let d = b - a; d = Math.atan2(Math.sin(d), Math.cos(d)); return a + d * Math.min(1, k); };

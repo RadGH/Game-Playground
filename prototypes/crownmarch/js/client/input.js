@@ -157,6 +157,7 @@ export function createInput({ el, app }) {
     else if (a === 'chop') app.command('chop');
     else if (a === 'unpack') app.command('unpack');
     else if (a === 'town') app.command('town');
+    else if (a === 'research') app.command('research');
     if (['panN', 'panS', 'panW', 'panE', 'turnL', 'turnR', 'zoomIn', 'zoomOut'].includes(a)) e.preventDefault();
   });
   addEventListener('keyup', e => { const a = app.keyAction(e.code); if (a) held.delete(a); });

@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { fmt, hp, short } from '../../../../shared/format.js';
 import { esc } from '../../../../uikit/js/windows.js';
 
-const KIND_WORD = { blade: 'Blade', arrow: 'Arrows', siege: 'Siege', magic: 'Magic', dread: 'Dread' };
+const KIND_WORD = { blade: 'Blade', arrow: 'Arrows', siege: 'Siege', magic: 'Magic', shot: 'Shot', dread: 'Dread' };
 const ARM_WORD = { light: 'Light', heavy: 'Heavy', building: 'Building', hero: 'Hero' };
 /** A clock: 75 → "1:15". */
 const clock = s => { s = Math.max(0, Math.ceil(s)); const m = Math.floor(s / 60), r = s % 60; return `${m}:${String(r).padStart(2, '0')}`; };
@@ -62,10 +62,25 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
         <div><dt>Speed</dt><dd>${K.speed === 0 || (L && (rows[kind]?.speed ?? 1) <= 0.02) ? 'Stands' : `${fmt(speed, { decimals: 1 })} m/s`}</dd></div>
       </dl>
       <p class="cm-card-line cm-counter"><b>${esc(KIND_WORD[atk])}</b> on <b>${esc(ARM_WORD[arm])}</b> armour.${b.strong.length ? ` Strong on ${esc(b.strong.join(', '))}.` : ''}${b.weak.length ? ` Weak on ${esc(b.weak.join(', '))}.` : ''}${wk.length ? ` Hurt most by ${esc(wk.join(', '))}.` : ''}</p>
+      ${abilities(K, L)}
       ${rank ? `<p class="cm-card-line cm-rank">★ ${esc(rank.name)} · ${fmt(L.kills)} kills · +${pct(rank.bonus)} damage</p>` : L && L.kills ? `<p class="cm-card-line cm-dim">${fmt(L.kills)} ${L.kills === 1 ? 'kill' : 'kills'} · Veteran at ${fmt(R.ranks.list[0].kills)}</p>` : ''}
     </div>`;
   }
 
+  /** R5: what a unit can do besides hitting (the map's abilities), in words with numbers. */
+  function abilities(K, L) {
+    const out = [];
+    if (K.evade) out.push(`${pct(K.evade)} of blows on it miss`);
+    if (K.crit) out.push(`${esc(K.crit.name)}: ${pct(K.crit.chance)} of its blows hit ×${fmt(K.crit.mult)}`);
+    if (K.bash) out.push(`${esc(K.bash.name)}: ${pct(K.bash.chance)} of its blows stun for ${fmt(K.bash.stun)} s`);
+    if (K.hidden) out.push('unseen by foes until 2 s after it strikes');
+    if (K.heal) out.push(`heals ${fmt(K.heal.amount)} a cast within ${fmt(Math.round(K.heal.range))} m (mana ${L?.mana != null ? `${fmt(L.mana)} / ` : ''}${fmt(K.heal.mana)}, ${fmt(K.heal.cost)} a cast)`);
+    if (K.flying) out.push(`flies; only shooters can reach it${K.carry ? ` · carries ${fmt(K.carry)}${L?.aboard != null ? ` (${fmt(L.aboard)} aboard)` : ''}` : ''}`);
+    if (K.air) out.push('can hit flyers');
+    if (K.repair) out.push(`mends buildings: ${fmt(K.repair.rate)} life a second`);
+    if (L?.regen) out.push(`heals itself ${fmt(Math.round(L.regen * 100) / 100, { decimals: 2 })} a second`);
+    return out.length ? `<p class="cm-card-line cm-abil">${out.map(t => `<span>${t}</span>`).join(' · ')}</p>` : '';
+  }
   /** The command card for chosen units (not workers alone): the kind's numbers and the orders. */
   function unitCard(list, btn) {
     const kindsOf = new Map(); for (const r of list) kindsOf.set(r.kind, (kindsOf.get(r.kind) || 0) + 1);
@@ -79,6 +94,13 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
     const acts = [];
     if (fighters) {
       acts.push(btn('amove', 'Attack-move', { hint: 'amove', primary: app.orderMode === 'amove' }), btn('hold', 'Hold', { hint: 'hold' }), btn('patrol', 'Patrol', { hint: 'patrol', primary: app.orderMode === 'patrol' }));
+    }
+    // R5: the airship — chosen with people: they board it; alone with people aboard: set them down
+    const ship = list.find(r => rows[r.kind]?.carry);
+    if (ship) {
+      const walkers = list.filter(r => r !== ship && !rows[r.kind]?.flying);
+      if (walkers.length) acts.unshift(btn('board', `Board the airship`, { primary: true, small: `${fmt(Math.min(walkers.length, rows[ship.kind].carry))} of the chosen` }));
+      else acts.unshift(btn('land', 'Set them down', { small: 'everyone aboard, below it' }));
     }
     return { head, chips, numbers: kindsOf.size === 1 ? numbers(lead.kind, L, lead) : '', acts };
   }
@@ -159,9 +181,13 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
     return { lines, acts };
   }
   function tower(b) {
-    const a = data.kinds[b.kind]?.attack; if (!a || b.site) return '';
+    const a0 = data.kinds[b.kind]?.attack; if (!a0 || b.site) return '';
+    // R5: with this empire's research and strength (the sim's own rule)
+    const M = b.seat === app.seat ? app.mods?.() : null, o = M ? M.tower(data.kinds[b.kind]) : { dmg: 1, haste: 1, range: 0 };
+    const a = { ...a0, dmg: a0.dmg * o.dmg, cd: a0.cd / o.haste, range: a0.range + o.range };
     const T = counters[a.atk] || {};
-    return `<p class="cm-card-line">Shoots ${esc(KIND_WORD[a.atk].toLowerCase())}: ${fmt(a.dmg)} damage every ${fmt(a.cd)} s at anything within ${fmt(Math.round(a.range))} m (×${fmt(T.light, { decimals: 2 })} on light troops, ×${fmt(T.heavy, { decimals: 2 })} on heavy).</p>`;
+    const who = a.heroes ? 'only at heroes (war band captains and their like)' : `at anything${a.air ? ' — flyers too —' : ''}`;
+    return `<p class="cm-card-line">Shoots ${esc(KIND_WORD[a.atk].toLowerCase())}: ${num(a.dmg)} damage every ${fmt(a.cd, { decimals: 2 })} s ${who} within ${fmt(Math.round(a.range))} m (×${fmt(T.light, { decimals: 2 })} on light troops, ×${fmt(T.heavy, { decimals: 2 })} on heavy)${a.splash ? `, hitting everyone within ${fmt(a.splash, { decimals: 1 })} m of where it lands` : ''}${a.slow ? `; slows them by ${pct(a.slow.by)} for ${fmt(a.slow.secs)} s` : ''}.</p>`;
   }
 
   // ---------------------------------------------------------------- the HUD: the Regent's Strength, the raid clock, the hero chip

@@ -9,7 +9,7 @@ import { fmt, pct } from '../../../../shared/format.js';
 import { esc } from '../../../../uikit/js/windows.js';
 import { foodNeeded, happyStep, goldIncome, woodIncome, workforce, houseGrowth, happyBand, foodMade, HAPPY_BANDS } from '../sim/empire.js';
 
-export function createTownPanel({ app, data, ages, windows }) {
+export function createTownPanel({ app, data, ages, windows, research = null }) {
   const K = data.kinds, TIERS = data.houses.tiers;
   let w = null, sig = '';
 
@@ -19,8 +19,8 @@ export function createTownPanel({ app, data, ages, windows }) {
     const people = e.people, work = workforce(people, x.split);
     const happyNext = Math.max(0, Math.min(1000, x.happy + happyStep(x.rations, x.tax)));
     return {
-      made: foodMade(e.farms, 0), need: foodNeeded(people, x.rations), happy: happyStep(x.rations, x.tax),
-      gold: goldIncome(people, x.tax, happyNext, work.commerce), wood: woodIncome(work.industry), work,
+      made: foodMade(e.farms, e.research?.lv?.grain || 0, e.profile), need: foodNeeded(people, x.rations), happy: happyStep(x.rations, x.tax),
+      gold: goldIncome(people, x.tax, happyNext, work.commerce, e.profile), wood: woodIncome(work.industry, e.profile), work,
       grow: houseGrowth(x.happy, x.split.relax),
     };
   }
@@ -35,7 +35,7 @@ export function createTownPanel({ app, data, ages, windows }) {
     const cap = app.tuning.ageCap ?? 4;
     const ageBtn = !next ? '' : e.ageUp
       ? `<div class="cm-tp-prog"><span>Reaching the ${esc(next.name)}</span><i style="width:${Math.round(100 * Math.min(1, ((app.simTime || e.time) - e.ageUp.at) / (e.ageUp.done - e.ageUp.at)))}%"></i></div>`
-      : e.age >= cap ? `<p class="cm-dim cm-tp-note">The ${esc(next.name)} opens in a later round.</p>`
+      : e.age >= cap ? `<p class="cm-dim cm-tp-note">The ${esc(next.name)} opens in a later update.</p>`
       : `<button type="button" class="cm-btn cm-primary cm-tp-age" data-tp="age"${e.gold < next.gold || e.wood < next.wood || !e.started ? ' aria-disabled="true"' : ''}><b>Enter the ${esc(next.name)}</b><small>${fmt(next.gold)} gold · ${fmt(next.wood)} wood · ${fmt(ages.secs)} s at the town hall${next.opens.length ? ' · opens ' + esc(opensText(next.opens)) : ''}</small></button>
          ${!e.started ? '<p class="cm-tp-why">Build a town hall first.</p>' : e.gold < next.gold || e.wood < next.wood ? `<p class="cm-tp-why">Needs ${[next.gold > e.gold ? fmt(next.gold - e.gold) + ' more gold' : '', next.wood > e.wood ? fmt(next.wood - e.wood) + ' more wood' : ''].filter(Boolean).join(' and ')}.</p>` : ''}`;
     const step = (key, v, label, sub, min, max, by = 1) => `<div class="cm-tp-row">
@@ -69,11 +69,24 @@ export function createTownPanel({ app, data, ages, windows }) {
         <h3>Work <span class="cm-tp-stock">${fmt(e.split.relax)}% rest</span></h3>
         ${step('industry', e.split.industry, 'Industry', `${fmt(P.work.industry)} people · +${fmt(Math.floor(P.work.industry / 5))} wood a tick`, 0, 100, 5)}
         ${step('commerce', e.split.commerce, 'Commerce', `${fmt(P.work.commerce)} people · more gold, more with happiness and tax`, 0, 100, 5)}
-        ${step('science', e.split.science, 'Science', `${fmt(P.work.science)} people · research comes with the science lab`, 0, 100, 5)}
+        ${step('science', e.split.science, 'Science', `${fmt(P.work.science)} people · ${e.lab == null ? 'nothing until you have a science lab' : P.work.science < 20 ? 'under 20: no research moves' : `${fmt(Math.floor(P.work.science / 20))} research points and ${fmt(Math.floor(P.work.science / 25))} gold every 2 s`}`, 0, 100, 5)}
         <p class="cm-tp-line cm-dim">The people resting make the houses grow: every 5% put to work slows each house by ${fmt(houseGrowth(0, 5) - houseGrowth(0, 0))} people a tick.</p>
       </section>
+      ${powerSec(e)}
+      ${research && e.profile ? `<section class="cm-tp-sec"><h3>Strength</h3><p class="cm-tp-line">${app.RU ? app.RU.strengthLine(e) : esc(e.profile)}</p></section>` : ''}
       <div class="cm-tp-tick" aria-label="Next tick"><span>Next tick</span><i style="width:${Math.round(100 * (1 - Math.min(1, tickIn / (app.tuning.econTick || 5))))}%"></i><b>${fmt(Math.ceil(tickIn))} s</b></div>
     </div>`;
+  }
+
+  /** R5: power — what your plants make, what your buildings need, a bar, and what a cut stops. */
+  function powerSec(e) {
+    const P = e.power || { supply: 0, need: 0, off: false };
+    const first = ages.ages.find(a => a.opens.some(id => data.kinds[id]?.supply));
+    if (!P.supply && !P.need) return `<section class="cm-tp-sec cm-tp-power"><h3>Power <span class="cm-tp-stock">none needed yet</span></h3><p class="cm-tp-line cm-dim">Power plants come with the ${esc(first?.name || 'Steam Age')}. Buildings that need power stop while your plants make less than they need.</p></section>`;
+    const share = P.supply > 0 ? Math.min(1, P.need / P.supply) : 1;
+    return `<section class="cm-tp-sec cm-tp-power"><h3>Power <span class="cm-tp-stock${P.off ? ' cm-bad' : ''}">${P.off ? 'Power cut' : 'On'}</span></h3>
+      <div class="cm-tp-pbar${P.off ? ' cm-off' : ''}" role="img" aria-label="Needs ${fmt(P.need)} of ${fmt(P.supply)} power"><i style="width:${Math.round(share * 100)}%"></i></div>
+      <p class="cm-tp-line">Plants make <b>${fmt(P.supply)}</b> · buildings need <b>${fmt(P.need)}</b>${P.off ? ` · <span class="cm-bad">every powered building has stopped until you make ${fmt(P.need - P.supply)} more</span>` : P.need > P.supply * 0.8 ? ' · close to a cut: build a plant' : ''}</p></section>`;
   }
 
   async function act(t) {
@@ -102,7 +115,7 @@ export function createTownPanel({ app, data, ages, windows }) {
     refresh() {
       if (!w || !windows.find('town')) { w = null; return; }
       const e = app.empire; if (!e) return;
-      const s = JSON.stringify([e.gold, e.wood, e.food, e.people, e.happy, e.rations, e.tax, e.split, e.age, e.ageUp, e.houses, e.room, e.started, Math.ceil(Math.max(0, e.nextEcon - (app.simTime || e.time)))]);
+      const s = JSON.stringify([e.gold, e.wood, e.food, e.people, e.happy, e.rations, e.tax, e.split, e.age, e.ageUp, e.houses, e.room, e.started, Math.ceil(Math.max(0, e.nextEcon - (app.simTime || e.time))), e.power, e.profile, e.lab]);
       if (s !== sig) { sig = s; w.render(); }
     },
     get isOpen() { return !!w; },

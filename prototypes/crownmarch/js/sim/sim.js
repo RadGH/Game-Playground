@@ -34,7 +34,7 @@ export const ACT = { idle: 0, walk: 1, run: 2, attack: 3, hit: 4, die: 5, shoot:
 /** Floats a unit in a snapshot: x, z, yaw, act, actT, moving, seat, flags (FLAG bits), life share (0–1), badge (R3: a
  *  soldier's rank + 1, a hero's level). */
 export const SNAP = 10;
-export const FLAG = { dead: 1, gone: 2, carry: 4, working: 8, down: 16, camp: 32, fight: 64 };
+export const FLAG = { dead: 1, gone: 2, carry: 4, working: 8, down: 16, camp: 32, fight: 64, aboard: 128 };
 const THINK = 4;            // a unit re-picks its waypoint every 4th step (a quarter of the army each step)
 
 /** Walking speed share by ground kind (wading slows). */
@@ -88,7 +88,7 @@ export function formationSlots(grid, goalCell, n, facing, { spacing = 1.7, r = 0
   return slots;
 }
 
-export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data = null, ages = null, foes = null, rules = null }) {
+export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data = null, ages = null, foes = null, rules = null, research = null }) {
   const grid = march.grid;
   // every kind the sim may spawn: the players' units, the foes (R3), the wave captains
   const kinds = { ...(foes || {}), ...(rules ? Object.fromEntries(Object.entries(rules.captains.rows).map(([k, v]) => [k, { ...v, speed: rules.captains.speed, marker: 'disc' }])) : {}), ...unitKinds };
@@ -116,6 +116,7 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     if (!grid.walkable(c)) { c = grid.nearestWalkable(c, 20); if (c < 0) return -1; [x, z] = grid.centre(c); }
     const u = { id: nextId++, kind, seat, x, z, px: x, pz: z, vx: 0, vz: 0, r: K.r || tn('unitRadius', 0.42), mass: K.r ? 3 : 1, yaw: rand() * Math.PI * 2, act: ACT.idle, actT: time - rand() * 3,
       look: Math.floor(rand() * 65536), state: 'idle', order: 0, slot: null, wp: null, facing: 0, best: Infinity, bestT: 0, detourT: 0, settled: false };
+    if (K.flying) u.flying = true;
     units.push(u); byId.set(u.id, u);
     if (combat) combat.arm(u, opts);
     return u.id;
@@ -135,7 +136,8 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     if (!list.length) return null;
     // the wagon keeps out of the Black Keep's land and the trader towns (the reference's "not allowed there")
     if (works && list.some(u => u.kind === 'wagon')) { const c0 = grid.cellAt(x, z); if (c0 >= 0 && works.town.forbid[c0]) { events.push({ t: 'cannot', x, z, ids, why: 'wagon' }); return null; } }
-    for (const u of list) { u.job = null; u.working = false; u.path = null; }
+    for (const u of list) { u.job = null; u.working = false; u.path = null; if (!keepBoarding) u.boarding = null; }
+    keepBoarding = false;
     let goal = grid.cellAt(x, z);
     if (!grid.walkable(goal)) goal = grid.nearestWalkable(goal, 40);
     if (goal < 0) { events.push({ t: 'cannot', x, z, ids }); return null; }
@@ -227,7 +229,7 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
   /** One step of a unit on an errand toward (x, z): its pace on this ground (roads 1.5×, wading slower). */
   function moveToward(u, x, z, dt) {
     const c = grid.cellAt(u.x, u.z);
-    const pace = (PACE[c >= 0 ? grid.kind[c] : 0] ?? 1) * (u.speedMul || 1) * (kinds[u.kind].speed || 1) * (c >= 0 && grid.road?.[c] === 2 ? tn('roadSpeed', 1.5) : 1);
+    const pace = (PACE[c >= 0 ? grid.kind[c] : 0] ?? 1) * (u.speedMul || 1) * (kinds[u.kind].speed || 1) * (c >= 0 && grid.road?.[c] === 2 ? tn('roadSpeed', 1.5) : 1) * (u.slowUntil > time ? 1 - (u.slowBy || 0) : 1);
     const dx = x - u.x, dz = z - u.z, L = Math.hypot(dx, dz) || 1;
     const k = Math.min(tn('footSpeed', 3.33) * pace * dt, L) / L;
     u.x += dx * k; u.z += dz * k;
@@ -279,6 +281,11 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
     for (const u of units) {
       u.px = u.x; u.pz = u.z;
       if (u.dead) continue;
+      // R5: carried in an airship (moves with it; a ship that falls takes its passengers with it), stunned (a Heavy Impact,
+      // a Backstab), walking to board one
+      if (u.aboard) { const sh = byId.get(u.aboard); if (!sh || sh.dead) { u.aboard = null; if (combat) combat.die(u, null, 'fell'); else u.dead = true; continue; } u.x = sh.x; u.z = sh.z; continue; }
+      if (u.stunUntil > time) continue;
+      if (u.boarding) boardStep(u);
       if (u.hd && (u.hd.reviving || u.hd.camp)) continue;
       if (combat) { combat.think(u); if (u.state === 'fight') { combat.stepFight(u, dt); continue; } }
       if (u.state === 'job') { works.stepUnit(u, dt); continue; }
@@ -291,6 +298,8 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
       const s = u.slot;
       const dx = s.x - u.x, dz = s.z - u.z, d = Math.hypot(dx, dz);
       if (d < arriveR) { arrive(u); continue; }
+      // R5: a flyer goes straight over walls, ridges and water
+      if (u.flying) { const sp = speedBase * (u.speedMul || 1) * (kinds[u.kind].speed || 1) * (u.slowUntil > time ? 1 - (u.slowBy || 0) : 1), k = Math.min(sp * dt, d) / d; u.x += dx * k; u.z += dz * k; continue; }
       // progress: no ground gained for a while = stuck behind others or on a corner. Measured along the way the field
       // walks (going round a wall the straight-line distance grows for a while — that is not being stuck)
       const hc = grid.cellAt(u.x, u.z), fdist = o && hc >= 0 ? o.field.dist[hc] : UNREACHED;
@@ -338,14 +347,15 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
         } else u.wp = { x: s.x, z: s.z, direct: true };
       }
       const c = grid.cellAt(u.x, u.z);
-      const pace = (PACE[c >= 0 ? grid.kind[c] : 0] ?? 1) * (u.speedMul || 1) * (kinds[u.kind].speed || 1) * (c >= 0 && grid.road?.[c] === 2 ? tn('roadSpeed', 1.5) : 1);
+      const pace = (PACE[c >= 0 ? grid.kind[c] : 0] ?? 1) * (u.speedMul || 1) * (kinds[u.kind].speed || 1) * (c >= 0 && grid.road?.[c] === 2 ? tn('roadSpeed', 1.5) : 1) * (u.slowUntil > time ? 1 - (u.slowBy || 0) : 1);
       let sp = speedBase * pace;
       if (u.wp.direct) sp *= Math.min(1, 0.35 + d / 2.2);       // ease into the slot
       const wx = u.wp.x - u.x, wz = u.wp.z - u.z, wl = Math.hypot(wx, wz) || 1;
       const k = Math.min(sp * dt, wl) / wl;
       u.x += wx * k; u.z += wz * k;
     }
-    live.length = 0; for (const u of units) if (!u.dead) live.push(u);
+    live.length = 0; for (const u of units) if (!u.dead && !u.flying && !u.aboard) live.push(u);
+    for (const u of units) if (u.flying && !u.dead) { const mx = u.x - u.px, mz = u.z - u.pz, v = Math.hypot(mx, mz) / dt; if (v > 0.25) u.yaw = turn(u.yaw, Math.atan2(mx, -mz), dt * 3); setAct(u, v > 0.3 ? ACT.walk : ACT.idle); }
     // units on an errand skip the sidestep (in a one-cell lane between buildings two side-stepping workers wedge each
     // other against the walls); they are still pushed apart, never overlap
     steerMoves(live, dt, { obstacles: wallObstacles(), blocked, iterations: 8, gap: 0.16, skip: errand });
@@ -406,13 +416,45 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
   const pending = [];        // patrols turning round (ordered after the step, one order each)
   const turn = (a, b, k) => { let d = b - a; d = Math.atan2(Math.sin(d), Math.cos(d)); return a + d * Math.min(1, k); };
 
+  // ---------------------------------------------------------------- R5: the airship carries people (the reference's zeppelin)
+  let keepBoarding = false;
+  const room = sh => (kinds[sh.kind].carry || 0) - units.filter(o => o.aboard === sh.id && !o.dead).length;
+  /** Chosen people walk to the airship and board it (as many as it has room for). */
+  function board(ids, shipId) {
+    const sh = byId.get(shipId); if (!sh || sh.dead || !kinds[sh.kind].carry) return { ok: false, reason: 'That is not an airship.' };
+    const list = ids.map(id => byId.get(id)).filter(u => u && !u.dead && !u.flying && !u.aboard && u.seat === sh.seat && !u.hd?.reviving && kinds[u.kind].draw !== 'wagon');
+    if (!list.length) return { ok: false, reason: 'Nobody there can board it.' };
+    if (room(sh) <= 0) return { ok: false, reason: 'The airship is full.' };
+    keepBoarding = true;
+    order(list.map(u => u.id), sh.x, sh.z, { mode: 'move' });
+    for (const u of list) { u.boarding = sh.id; u.boardAt = time; }
+    return { ok: true, n: Math.min(list.length, room(sh)) };
+  }
+  function boardStep(u) {
+    const sh = byId.get(u.boarding);
+    if (!sh || sh.dead || room(sh) <= 0 || time - (u.boardAt || 0) > 90) { u.boarding = null; return; }
+    if ((sh.x - u.x) ** 2 + (sh.z - u.z) ** 2 < 5 * 5) { u.aboard = sh.id; u.boarding = null; u.state = 'idle'; u.order = 0; u.target = null; u.job = null; events.push({ t: 'boarded', id: u.id, ship: sh.id, seat: u.seat }); return; }
+    if (u.state !== 'move' && u.state !== 'fight' && time - (u.boardAt || 0) > 3) { u.boardAt = time - 0.01; keepBoarding = true; order([u.id], sh.x, sh.z, { mode: 'move' }); u.boarding = sh.id; }
+  }
+  /** Everyone aboard steps off round the airship onto walkable ground below it. */
+  function land(shipId) {
+    const sh = byId.get(shipId); if (!sh || sh.dead) return { ok: false, reason: 'No airship.' };
+    const on = units.filter(o => o.aboard === sh.id && !o.dead); if (!on.length) return { ok: false, reason: 'Nobody is aboard.' };
+    const c = grid.cellAt(sh.x, sh.z), goal = c >= 0 && grid.walkable(c) ? c : grid.nearestWalkable(c, 3);
+    if (goal < 0) return { ok: false, reason: 'Nowhere to set them down here: fly over open ground.' };
+    const slots = formationSlots(grid, goal, on.length, sh.yaw || 0, { spacing: tn('formationSpacing', 1.7), r: tn('unitRadius', 0.42) });
+    on.forEach((u, k) => { const sl = slots[k] || slots[0]; u.aboard = null; u.x = u.px = sl.x; u.z = u.pz = sl.z; u.slot = { x: sl.x, z: sl.z }; u.state = 'idle'; u.settled = true; u.home = [sl.x, sl.z]; });
+    events.push({ t: 'landed', ship: sh.id, seat: sh.seat, n: on.length, at: [sh.x, sh.z] });
+    return { ok: true, n: on.length };
+  }
+
   function snapshot(out = null) {
     const n = units.length, need = n * SNAP;
     if (!out || out.length < need) out = new Float32Array(need);
     for (let i = 0; i < n; i++) {
       const u = units[i], o = i * SNAP;
       out[o] = u.x; out[o + 1] = u.z; out[o + 2] = u.yaw; out[o + 3] = u.act; out[o + 4] = u.actT; out[o + 5] = u.state === 'move' || (u.state === 'job' && !u.working) ? 1 : 0;
-      out[o + 6] = u.seat; out[o + 7] = (u.dead ? FLAG.dead : 0) | (u.gone ? FLAG.gone : 0) | (u.job?.load > 0 ? FLAG.carry : 0) | (u.working ? FLAG.working : 0) | (u.hd?.reviving ? FLAG.down : 0) | (u.hd?.camp ? FLAG.camp : 0) | (u.state === 'fight' ? FLAG.fight : 0);
+      out[o + 6] = u.seat; out[o + 7] = (u.dead ? FLAG.dead : 0) | (u.gone ? FLAG.gone : 0) | (u.job?.load > 0 ? FLAG.carry : 0) | (u.working ? FLAG.working : 0) | (u.hd?.reviving ? FLAG.down : 0) | (u.hd?.camp ? FLAG.camp : 0) | (u.state === 'fight' ? FLAG.fight : 0) | (u.aboard ? FLAG.aboard : 0);
       out[o + 8] = u.maxHp ? Math.max(0, u.hp / u.maxHp) : 1;
       out[o + 9] = u.hd ? u.hd.level : (u.kills >= 5 && combat ? combat.rules.ranks.list.filter(r => u.kills >= r.kills).length : 0);
     }
@@ -423,8 +465,8 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
   // R2: the empires (only when the building data is given: R1's tests run the bare walking sim)
   const works = data ? createWorks({
     grid, M: march, units, events, rand, ACT, T, tn, byId, seats,
-    time: () => time, spawn, spawnGroup, order, setAct, moveToward,
-  }, { data, ages, unitRows: unitKinds }) : null;
+    time: () => time, spawn, spawnGroup, order, setAct, moveToward, board: (ids, ship) => board(ids, ship), land: ship => land(ship),
+  }, { data, ages, unitRows: unitKinds, research }) : null;
   // R3: fighting, the hero, the foes (only when the rules are given: R1 / R2 tests run without them)
   const cctx = { grid, M: march, units, byId, events, rand, tn, T, seats, works, flows, time: () => time, steps: () => steps, spawn, order, setAct, moveToward };
   const combat = rules ? createCombat(cctx, { units: unitKinds, foes: foes || {}, rules, buildings: data?.kinds || {} }) : null;
@@ -486,7 +528,7 @@ export function createSim({ march, kinds: unitKinds, tuning = {}, seed = 1, data
   return {
     grid, flows, units, seats, orders, works, march, tuning: T, ages,
     get time() { return time; }, get steps() { return steps; },
-    addSeat, spawn, spawnGroup, order, stop, hold, setCell, setGate, step, snapshot, drain, combat, heroes, foes: foesW,
+    addSeat, spawn, spawnGroup, order, stop, hold, setCell, setGate, step, snapshot, drain, combat, heroes, foes: foesW, board, land, research,
     coop, saveState, loadState,
     /** R4: may seat `by` command seat `owner`'s units and buildings? (yours, or a player who shares with you) */
     canControl: (by, owner) => coop.canControl(by, owner),

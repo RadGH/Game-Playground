@@ -16,6 +16,7 @@ const PAGES = {
   vehiclekit: 'vehiclekit/index.html', iconkit: 'iconkit/index.html', spellkit: 'avatar-3d/spellkit/index.html',
   'spellkit-range': 'avatar-3d/spellkit/range/index.html', sfx: 'sfx/index.html', 'sfx-music': 'sfx/music.html',
   worldbuild: 'worldbuild/index.html', namegen: 'namegen/index.html', 'tune-demo': 'shared/tune-demo.html',
+  transitkit: 'transitkit/index.html',
 };
 
 test('the back button goes to the tools page', () => {
@@ -109,7 +110,9 @@ test('every tool page has What\'s new, and every changelog is valid, newest firs
     if (seen.has(file.href)) continue;
     seen.add(file.href);
     const { entries } = JSON.parse(readFileSync(file, 'utf8'));
-    assert.ok(entries.length >= 3, `${id}: at least 3 entries`);
+    // pages that existed at the tools overhaul (2026-12-15) carry its two entries; a page made later starts with its own
+    const fromOverhaul = entries.at(-1).date <= '2026-12-15';
+    assert.ok(entries.length >= (fromOverhaul ? 3 : 1), `${id}: at least ${fromOverhaul ? 3 : 1} entries`);
     const ids = entries.map(e => e.id);
     assert.equal(new Set(ids).size, ids.length, `${id}: ids unique`);
     for (let i = 1; i < entries.length; i++) assert.ok(entries[i - 1].date >= entries[i].date, `${id}: newest first (${entries[i].id})`);
@@ -118,7 +121,7 @@ test('every tool page has What\'s new, and every changelog is valid, newest firs
       assert.ok(e.title && e.items?.length, `${id}: ${e.id} has a title and items`);
       for (const it of e.items) assert.doesNotMatch(it, /\.(js|mjs|json|html|css)\b|[a-z]+[A-Z][a-z]+\(/, `${id}: ${e.id} in player language`);
     }
-    assert.ok(ids.includes('2026-12-15-header') && ids.includes('2026-12-15-share'), `${id}: today's two entries`);
+    if (fromOverhaul) assert.ok(ids.includes('2026-12-15-header') && ids.includes('2026-12-15-share'), `${id}: today's two entries`);
   }
 });
 

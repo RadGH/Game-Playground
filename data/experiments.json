@@ -363,6 +363,27 @@
       ]
     },
     {
+      "id": "transitkit",
+      "group": "world",
+      "title": "Transit Kit",
+      "href": "transitkit/",
+      "folder": "transitkit",
+      "summary": "Rails that curve, never turn square: drag to lay track and it leaves in a smooth arc no tighter than the kind allows (or joins two track ends with the shortest smooth curve), shows the curve it can do and why when you ask for more. One height profile per track decides where it runs on the ground, in a cutting, on an embankment, over a bridge (piers, a steel truss over wide water, always landing on dry banks) or through a tunnel (portals set into the hill), and splits the price into track, bridge and tunnel. Tram, metro (underground), regional, high-speed, maglev on concrete beams and a hyperloop in tubes on pylons; branches make switches; stations on straight track; lines that loop or run out and back; trains that slow for curves, stop at stations, keep their distance and lean into bends, every wagon following the curve. All pure and node-tested for games (Railbloom first); every model is textured in code.",
+      "status": "prototype",
+      "statusNote": "new kit (for Railbloom)",
+      "date": "2026-12-22",
+      "isNew": true,
+      "tags": [
+        "3d",
+        "rail",
+        "transport",
+        "bridges",
+        "tunnels",
+        "curves",
+        "review"
+      ]
+    },
+    {
       "id": "planetkit",
       "group": "world",
       "title": "Planet Kit",
@@ -800,6 +821,24 @@
       "tags": [
         "names",
         "languages"
+      ]
+    },
+    {
+      "id": "railbloom",
+      "group": "prototypes",
+      "title": "Railbloom",
+      "href": "prototypes/railbloom/",
+      "folder": "prototypes/railbloom",
+      "summary": "A city builder across a whole region: buy land tiles, found towns, zone them and link them with curving rails over bridges and through tunnels. Linked towns draw on each other (Reach), research flows with the passengers, and the skyline rebuilds itself from today to a neon future. Advisors, a citizen feed that points at real problems, and driving missions in the streets you built.",
+      "status": "prototype",
+      "statusNote": "Round 1: the region and its towns",
+      "date": "2026-12-22",
+      "isNew": true,
+      "tags": [
+        "city builder",
+        "trains",
+        "3D",
+        "phone"
       ]
     },
     {

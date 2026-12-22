@@ -19,13 +19,17 @@ export default {
     { name: 'menu', open: async page => { await esc(page); await page.locator('.cm-title [data-act=menu]').click(); await page.waitForSelector('.cm-menu-list'); }, close: esc },
     { name: 'controls', open: async page => { await page.locator('.cm-title [data-act=menu]').click(); await page.locator('[data-m=controls]').click(); await page.waitForSelector('.uk-set-table'); }, close: esc },
     { name: 'report', open: async page => { await esc(page); await page.evaluate(() => window.gameEye.app.report()); await page.waitForSelector('.uk-rep-text'); }, close: esc },
-    // R6: Play opens the hero chooser (class and way); Begin starts the game
-    { name: 'hero-choose', open: async (page, ctx) => { await esc(page); await tapOr(page, ctx, '[data-act=play]'); await page.waitForSelector('.cm-hu-choose .cm-hu-class'); await page.waitForTimeout(400); },
-      input: ['click:[data-cls=necromancer]', 'wait:400', 'click:[data-type=builder]', 'wait:400'], area: '.uk-win', close: async () => {} },
-    // R8: the chooser's "The Keep's army" → Change: the difficulty window (all eight levels with their numbers); Choose, then Begin
-    { name: 'difficulty', open: async (page, ctx) => { await page.locator('.cm-hu-diff').scrollIntoViewIfNeeded(); await tapOr(page, ctx, '.cm-hu-diff [data-diff]'); await page.waitForSelector('.cm-dk-win .cm-dk-level'); await page.waitForTimeout(400); },
+    // R10 (the owner: "How do I play as an empire?"): Play opens "Play as" — Empire and hero / Empire / Hero, and the Keep's army
+    { name: 'play-as', open: async (page, ctx) => { await esc(page); await tapOr(page, ctx, '[data-act=play]'); await page.waitForSelector('.cm-playas .cm-pa-role'); await page.waitForTimeout(400); },
+      input: ['click:[data-role=empire]', 'wait:400', 'click:[data-role=both]', 'wait:400'], area: '.uk-win', close: async () => {} },
+    // R8: "The Keep's army" → Change: the difficulty window (all eight levels with their numbers); Choose, then on to the hero
+    { name: 'difficulty', open: async (page, ctx) => { await page.locator('.cm-playas .cm-hu-diff').scrollIntoViewIfNeeded(); await tapOr(page, ctx, '.cm-playas .cm-hu-diff [data-diff]'); await page.waitForSelector('.cm-dk-win .cm-dk-level'); await page.waitForTimeout(400); },
       input: ['click:.cm-dk-level[data-dk="4"]', 'wait:400'], area: '.cm-dk-win',
-      close: async (page, ctx) => { await tapOr(page, ctx, '.cm-dk-win [data-dk-go]'); await page.waitForTimeout(400); await tapOr(page, ctx, '.cm-hu-choose [data-go]'); await mode(page, 'play'); } },
+      close: async (page, ctx) => { await tapOr(page, ctx, '.cm-dk-win [data-dk-go]'); await page.waitForTimeout(400); await tapOr(page, ctx, '.cm-playas [data-go]'); } },
+    // R6: Empire and hero / Hero go on to the hero chooser (class and way); Begin starts the game
+    { name: 'hero-choose', open: async page => { await page.waitForSelector('.cm-hu-choose .cm-hu-class'); await page.waitForTimeout(400); },
+      input: ['click:[data-cls=necromancer]', 'wait:400', 'click:[data-type=builder]', 'wait:400'], area: '.uk-win',
+      close: async (page, ctx) => { await tapOr(page, ctx, '.cm-hu-choose [data-go]'); await mode(page, 'play'); } },
     // the play screen: the camera pans with W (keys) or a drag (touch); units move on orders
     { name: 'play', open: async (page, ctx) => { await page.waitForTimeout(2500);
         await page.evaluate(() => { const a = window.crownmarch; a.selectAllOnScreen(); a.units.order([...a.units.selected], a.cam.x - 30, a.cam.z - 30); }); await page.waitForTimeout(800); },

@@ -498,7 +498,7 @@ camp), `js/sim/mercs.js` (the Captain's mercenaries); `js/sim/hero.js` holds the
 camp buildings' windows), `js/client/spell-look.js` (+ `data/spell-looks.json`: the Spell Kit's looks for every cast),
 `js/client/ground-items.js` (things on the ground). The choices the map does not set (all ours, said here once):
 - **Choosing.** Solo: Play opens the hero chooser (one screen: seven class cards with their book at level 90 in numbers,
-  three ways); the hero is made then, beside the wagon. Online: the lobby shows "Your hero (a new seat)" — the same
+  three ways); the hero is made then, beside the wagon (R10: after the "Play as" step, and only when the game has a hero). Online: the lobby shows "Your hero (a new seat)" — the same
   chooser, kept on the device — and a new seat brings its class and way (`join` / `create` carry `cls`, `way`); bots get
   a class and way by their seat number. An R5 hero keeps his class (the Warrior) and chooses his way once from his
   window. `?hero=wizard:builder` skips the chooser (tests, tools).
@@ -823,6 +823,14 @@ does not set (all ours, said here once):
   building diffs, facings implied by speed, `watch` (tools only: refused unless the server runs with `tools`, never on a
   stable build — the soak's pages). **Save format 8**, room format 2 (pace, away records). Every older save loads
   (fixtures 1–7 in `tests/fixtures/`, and `room-r9.json.gz` — a world as an R9 room server wrote it).
+- **Play as, alone** (the owner, 12-18: "How do I play as an empire? It looks like I have to choose a hero"): solo Play opens
+  *Play the March* (`js/client/start-ui.js`) — *Empire and hero* (the default, as before), *Empire* (a town, no hero) or *Hero* (a
+  hero, no town) — with the Keep's army (the difficulty) on the same screen; its button reads *Begin* for an empire and *Next:
+  your hero* otherwise, and the hero chooser follows only then. An empire alone is never "out" for having no hero; a hero alone
+  starts 6 m off the trader town nearest the Crossing (its shops, quests and the lairs round it) — his seat's wagon leaves the
+  world (`dropEmpire`, the same hero-only record a Hero seat online gets). The choice and the difficulty are kept on the device;
+  `?role=empire|hero|both` skips the screen. Click path: title `[data-act=play]` → `.cm-playas [data-go]` → (with a hero)
+  `.cm-hu-choose [data-go]`.
 
 **Random maps — the same recipe.** A seeded generator places: the start in the middle; the fortress in a random
 corner or edge on high ground with one causeway; rebel lands beside it; two trader towns on opposite sides, each ≥ 0.75

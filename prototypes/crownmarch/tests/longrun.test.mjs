@@ -278,6 +278,18 @@ test('protocol 7: the pace when making a game, the timeline asked for, the tools
   assert.equal(createRoom({ code: 'PACF', M0, data, now: () => 1, opts: { pace: 'warp' } }).O.pace, 'map', 'an unknown pace is the map\'s');
 });
 
+test('alone as an empire: no hero, the town plays on (and is not "out")', () => {
+  const { S, seat } = makeSim({ hero: false, T: { grace: 240 } });          // solo's "Play as: Empire": the seat's wagon, no hero
+  const eb = createEmpireBot(S, seat, {});
+  let defeat = false;
+  for (let k = 0; k < 360 / STEP; k++) { eb.step(); S.step(); for (const e of S.drain()) if (e.t === 'defeat' || e.t === 'defeatSoon') defeat = true; }
+  assert.ok(!S.heroes.of(seat), 'no hero');
+  const e = S.works.empire(seat);
+  assert.ok(e && !e.heroOnly && e.age >= 2, `a town of its own (age ${e?.age})`);
+  assert.ok(!S.foes.seatOut(seat), 'a town alone is still in the game');
+  assert.equal(defeat, false, 'no defeat');
+});
+
 test('alone as a hero: no town (the wagon leaves), the hero plays on in a trader town', () => {
   const { S, seat, M } = makeSim({ hero: false, T: { grace: 240 } });
   const wagonId = S.works.emp(seat).wagon;

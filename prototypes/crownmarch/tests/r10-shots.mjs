@@ -5,7 +5,7 @@
 // node server/main.mjs --speed 4) — New game with the pace (Long world, its numbers), the host's tools with the pace, a
 // second player who leaves and comes back to the "While you were away" card, Your games with each world's day.
 // Zero console errors, no sideways scroll. Pictures in tests/shots/r10/. Browsers take the heavy lock (browser-guard).
-//   node prototypes/crownmarch/tests/r10-shots.mjs [--base http://localhost:8401] [--only desktop|phone] [--part repair,story,win,together]
+//   node prototypes/crownmarch/tests/r10-shots.mjs [--base http://localhost:8401] [--only desktop|phone] [--part playas,repair,story,win,together]
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -41,6 +41,38 @@ try {
     const look = (page, x, z, dist = 60, yaw = null) => ev(page, ([x, z, d, y]) => { const a = window.crownmarch; a.jumpTo(x, z); a.cam.dist = d; if (y != null) a.cam.yaw = y; }, [x, z, dist, yaw]);
     const noScroll = async (page, what) => { const w = await ev(page, () => document.documentElement.scrollWidth - window.innerWidth); check(w <= 1, `${V.id}: no sideways scroll (${what}: ${w})`); };
     const esc = async page => { for (let i = 0; i < 4 && await ev(page, () => !!document.querySelector('.uk-shade')); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(200); } };
+
+    // ---------------------------------------------------------------- solo "Play as" (the owner, 12-18: "How do I play as an empire?")
+    // Play → Play as (Empire and hero / Empire / Hero + the Keep's army) → [data-go]; Empire starts at once (no hero, the
+    // wagon chosen); Hero goes on to the hero chooser → [data-go] Begin (no wagon, the hero in a trader town)
+    if (want('playas')) {
+      for (const role of ['empire', 'hero']) {
+        const { ctx, page } = await open(`?q=${V.mobile ? 'low' : 'medium'}`, 'title');
+        await press(page, '[data-act=play]');
+        await page.waitForSelector('.cm-playas .cm-pa-role', { timeout: 20000 }); await page.waitForTimeout(400);
+        if (role === 'empire') await shot(page, '00-play-as');
+        await press(page, `.cm-playas [data-role=${role}]`); await page.waitForTimeout(300);
+        const go = await ev(page, () => document.querySelector('.cm-playas [data-go]')?.textContent.trim());
+        check(role === 'empire' ? /Begin/.test(go) : /hero/i.test(go), `${V.id}: Play as ${role}: the button says "${go}"`);
+        if (role === 'empire') await shot(page, '00-play-as-empire');
+        await noScroll(page, 'play as');
+        await press(page, '.cm-playas [data-go]');
+        if (role === 'hero') {
+          await page.waitForSelector('.cm-hu-choose [data-go]', { timeout: 20000 }); await page.waitForTimeout(400);
+          await shot(page, '00-hero-chooser');
+          await press(page, '.cm-hu-choose [data-go]');
+        }
+        await page.waitForFunction(() => window.gameEye.state().mode === 'play', null, { timeout: 120000 });
+        await page.waitForTimeout(role === 'hero' ? 4000 : 3000);
+        const st = await ev(page, () => { const a = window.crownmarch; return { hero: a.heroId != null && !!a.units.byId.get(a.heroId), wagon: a.units.list.some(r => r && r.draw === 'wagon' && r.seat === 0 && !r.gone && !r.dead), heroOnly: !!a.empire?.heroOnly, chosen: a.units.selected?.size || 0 }; });
+        R['playas-' + role] = st;
+        if (role === 'empire') check(!st.hero && st.wagon && !st.heroOnly, `${V.id}: an empire alone: the wagon, no hero (${JSON.stringify(st)})`);
+        else check(st.hero && !st.wagon && st.heroOnly, `${V.id}: a hero alone: the hero, no wagon, no town (${JSON.stringify(st)})`);
+        await shot(page, `00-start-${role}`);
+        await noScroll(page, 'start ' + role);
+        await ctx.close();
+      }
+    }
 
     // ---------------------------------------------------------------- solo: a town grown by the bot, Repair, the story, the win
     if (want('repair') || want('story') || want('win')) {

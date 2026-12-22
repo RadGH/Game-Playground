@@ -42,6 +42,7 @@ import { KEYS } from './keys.js';
 import { createTogether } from './together.js';
 import { createKeepUI } from './keep-ui.js';
 import { createSessionUI } from './session-ui.js';
+import { createStartUI, SOLO_ROLES } from './start-ui.js';
 import { MEND } from '../sim/works.js';
 import { rememberedGames } from './net.js';
 
@@ -363,7 +364,7 @@ function title() {
     <div class="cm-title-main">
       <div class="cm-logo"><h1>Crownmarch</h1><p>Raise an empire or a hero on the March, and take the Black Keep together.</p></div>
       <nav class="cm-title-menu" aria-label="Main menu">
-        <button type="button" class="cm-btn cm-big cm-primary" data-act="play"><b>Play the March</b><small>Alone: choose your hero; he and your settlers' wagon wait at the Crossing</small></button>
+        <button type="button" class="cm-btn cm-big cm-primary" data-act="play"><b>Play the March</b><small>Alone: as an empire, a hero, or both</small></button>
         <button type="button" class="cm-btn cm-big" data-act="together"><b>Play together</b><small>${esc(lastGame ? `Carry on ${lastGame.name || 'your game'} (${lastGame.code}), or start or join a game` : 'Online with friends: start a game, join one, or carry yours on')}</small></button>
         <div class="cm-title-row">
           <button type="button" class="cm-btn" data-act="settings">Settings</button>
@@ -378,18 +379,32 @@ function title() {
   try { screens.querySelector('.cm-acct').append(accountButton({ game: 'crownmarch', gameName: 'Crownmarch' })); } catch (e) { console.warn('account', e); }
   setTimeout(() => screens.querySelector('.cm-primary')?.focus({ preventScroll: true }), 60);
 }
+const startUI = createStartUI(app, { windows, savedDifficulty: () => heroUI.savedDifficulty() });
 async function play() {
-  // R6: choose your hero (class and way) the first time — he joins the wagon at the Crossing
-  if (app.heroId == null) {
+  // R10 (the owner: "How do I play as an empire?"): Play opens "Play as" — Empire and hero, Empire, Hero — with the Keep's
+  // army (difficulty) on the same screen; then (R6) the hero chooser for a game with a hero. ?play=1 skips the screens
+  // (?role=empire|hero|both, ?hero=class:way, ?diff=0–7).
+  if (!app.started) {
     const q = (Q.get('hero') || '').split(':');
     let pick = heroes.classes[q[0]] ? { cls: q[0], type: heroes.types[q[1]] ? q[1] : 'freelancer' } : null;
-    if (!pick && !Q.has('play')) { pick = await heroUI.choose({ difficulty: true }); if (!pick) return; }
-    // R8: the game's difficulty (chosen with the hero: the chooser's "The Keep's army" line; ?diff=0–7 in the address)
-    const dq = Q.get('diff'), lv = dq != null && /^[0-7]$/.test(dq) ? +dq : pick?.diff ?? heroUI.savedDifficulty();
+    let start = SOLO_ROLES.includes(Q.get('role')) ? { role: Q.get('role'), diff: null } : null;
+    if (!start && (Q.has('play') || pick)) start = { role: 'both', diff: null };
+    if (!start) { start = await startUI.choose(); if (!start) return; }
+    if (start.role !== 'empire' && !pick && !Q.has('play')) { pick = await heroUI.choose({ difficulty: false }); if (!pick) return; }
+    // R8: the game's difficulty (the "Play as" screen's "The Keep's army" line; ?diff=0–7 in the address)
+    const dq = Q.get('diff'), lv = dq != null && /^[0-7]$/.test(dq) ? +dq : start.diff ?? heroUI.savedDifficulty();
     if (!app.online) { units.difficulty(lv); app.tuning.difficulty = lv; }
-    pick ||= { cls: 'warrior', type: 'freelancer' };
-    units.prewarm([pick.cls], 0);
-    app.heroId = await units.addHero(0, pick.cls, [M.places.crossing.at[0] + 9, M.places.crossing.at[1] + 7], pick.type);
+    app.role = start.role;
+    if (start.role === 'hero') await units.heroOnly(0);
+    if (start.role !== 'empire') {
+      pick ||= { cls: 'warrior', type: 'freelancer' };
+      units.prewarm([pick.cls], 0);
+      // a hero alone starts in the trader town nearest the Crossing (shops, quests, the lairs round it); with a town, beside the wagon
+      const c = M.places.crossing.at, town = [...M.places.towns].sort((a, b) => Math.hypot(a.at[0] - c[0], a.at[1] - c[1]) - Math.hypot(b.at[0] - c[0], b.at[1] - c[1]))[0];
+      app.heroStart = start.role === 'hero' ? [town.at[0] + 6, town.at[1] + 6] : [c[0] + 9, c[1] + 7];
+      app.heroId = await units.addHero(0, pick.cls, app.heroStart, pick.type);
+    }
+    app.started = true;
   }
   app.played = true;
   screens.innerHTML = '';
@@ -402,16 +417,18 @@ async function play() {
   const wagon = app.role === 'hero' ? null : units.list.find(r => r && r.draw === 'wagon' && r.seat === app.seat && !r.gone);     // (a hero alone has none: the page has not heard yet that it left)
   // (R3 review: the start is close on your wagon and your Warrior, the first things to do; the play zoom is a wheel away)
   const heroR = units.byId.get(app.heroId);
-  if (wagon) { if (wagon.x || wagon.z) { cam.x = heroR ? (wagon.x + heroR.x) / 2 : wagon.x; cam.z = heroR ? (wagon.z + heroR.z) / 2 : wagon.z; } app.select(new Set([wagon.id])); }
+  // (a hero just made is still at 0, 0 on the page until the next picture comes from the sim: use where he was put)
+  const heroAt = heroR && (heroR.x || heroR.z) ? [heroR.x, heroR.z] : heroR && app.heroStart ? app.heroStart : null;
+  if (wagon) { if (wagon.x || wagon.z) { cam.x = heroAt ? (wagon.x + heroAt[0]) / 2 : wagon.x; cam.z = heroAt ? (wagon.z + heroAt[1]) / 2 : wagon.z; } app.select(new Set([wagon.id])); }
   cam.dist = innerWidth < innerHeight ? 50 : 40;
   hud.card(); hud.tools(); hud.res();
   // the troop types the first minutes will bring, baked now in the background (the first creeps, the first war band)
   units.prewarm(['clubman'], 0); units.prewarm(['goblin_pup', 'goblin_thrower', 'goblin_boss', 'bog_sprite'], -3); units.prewarm(['rebel_captain', 'grave_lord'], -2); units.prewarm(['rebel_serf'], -1);
   // (R3 review: the hint sat over his first fight) not shown once he is already on his way somewhere
-  const heroFrom = heroR ? [heroR.x, heroR.z] : null, heroIdle = () => { const h = units.byId.get(app.heroId); return !h || !heroFrom || Math.hypot(h.x - heroFrom[0], h.z - heroFrom[1]) < 4; };
-  if (heroR && app.role === 'hero') { cam.x = heroR.x; cam.z = heroR.z; app.select(new Set([heroR.id])); }
+  const heroFrom = heroAt, heroIdle = () => { const h = units.byId.get(app.heroId); return !h || !heroFrom || Math.hypot(h.x - heroFrom[0], h.z - heroFrom[1]) < 4; };
+  if (heroAt && app.role === 'hero') { cam.x = heroAt[0]; cam.z = heroAt[1]; app.select(new Set([heroR.id])); }
   if (!app.seenHeroHint && heroR) { app.seenHeroHint = true; setTimeout(() => heroIdle() && toast('Your hero (the gold ring) levels up on the creeps that come out of the lairs near him. Raids from the Black Keep begin when the grace period ends.', 'info', 8000), 7600); }
-  if (!app.seenHint) { app.seenHint = true; setTimeout(() => toast(wagon ? (app.device === 'touch' ? 'Your wagon is chosen: tap open ground to drive it there, then Unpack.' : app.device === 'pad' ? 'Your wagon is chosen: A on open ground drives it there, then Unpack.' : 'Your wagon is chosen: right-click open ground to drive it there, then Unpack (U).') : 'Choose people with a tap or a box, then send them.', 'info', 6500), 600); }
+  if (!app.seenHint) { app.seenHint = true; setTimeout(() => toast(wagon ? (app.device === 'touch' ? 'Your wagon is chosen: tap open ground to drive it there, then Unpack.' : app.device === 'pad' ? 'Your wagon is chosen: A on open ground drives it there, then Unpack.' : 'Your wagon is chosen: right-click open ground to drive it there, then Unpack (U).') : app.role === 'hero' && heroR ? (app.device === 'touch' ? 'Your hero is chosen: tap the ground to send him. Quests wait in this town.' : app.device === 'pad' ? 'Your hero is chosen: A on the ground sends him. Quests wait in this town.' : 'Your hero is chosen: right-click the ground to send him. Quests wait in this town.') : 'Choose people with a tap or a box, then send them.', 'info', 6500), 600); }
 }
 
 /** R4: into a shared world (the room server runs it; js/client/together.js has swapped the sim for the room). The camera

@@ -252,12 +252,15 @@ document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click'
 function showView(v) {
   state.view = v;
   document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-selected', String(x.dataset.view === v)));
-  const sceneOn = v === 'scene';
+  const sceneOn = v === 'scene', agesOn = v === 'ages';
   document.body.classList.toggle('scene-on', sceneOn);
+  document.body.classList.toggle('ages-on', agesOn);
   $('#scene').hidden = !sceneOn;
+  $('#ages').hidden = !agesOn;
+  if (agesOn) openAges(); else agesView?.stop();
   try { localStorage.setItem('citykit:view', v); } catch { /* private window */ }
   if (state.id) drawAcross();
-  if (sceneOn) openScene(); else { scene?.stop(); redraw(); }
+  if (sceneOn) openScene(); else { scene?.stop(); if (!agesOn) redraw(); }
 }
 
 // ---------- the Scene ----------
@@ -305,8 +308,38 @@ function wireScene() {
   $('#sc-rate').addEventListener('input', e => { scene.spawnRate = +e.target.value; $('#sc-rate-label').textContent = RATE.find(([v]) => scene.spawnRate <= v)[1]; });
   $('#sc-shake').addEventListener('change', e => { scene.fx.shakeScale = e.target.checked ? 1 : 0; });
 }
+// ---------- the Ages view (Railbloom: buildings from today to the neon future, live 3D) ----------
+let agesView = null;
+async function openAges() {
+  if (!agesView) {
+    const [{ AgesView }, { AGE_KINDS }] = await Promise.all([import('./ages-view.js'), import('./kit/ages.js')]);
+    const kindSel = $('#ag-kind');
+    for (const [id, K] of Object.entries(AGE_KINDS)) { const o = document.createElement('option'); o.value = id; o.textContent = K.label; kindSel.append(o); }
+    agesView = new AgesView($('#ag-view'), $('#ag-labels'), { onInfo: t => { $('#ag-status').textContent = t; } });
+    window.citykit.ages = agesView;
+    const pickers = () => { const m = agesView.opts.mode; $('#ag-kind').closest('label').hidden = m !== 'kind'; $('#ag-density').closest('label').hidden = m !== 'kind' || !AGE_KINDS[agesView.opts.kind].densities; };
+    document.querySelectorAll('[data-ag-mode]').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('[data-ag-mode]').forEach(x => x.classList.toggle('on', x === b)); agesView.opts.mode = b.dataset.agMode; pickers(); agesView.rebuild(); }));
+    document.querySelectorAll('[data-ag-cam]').forEach(b => b.addEventListener('click', () => { document.querySelectorAll('[data-ag-cam]').forEach(x => x.classList.toggle('on', x === b)); agesView.camPreset(b.dataset.agCam); }));
+    kindSel.addEventListener('change', () => { agesView.opts.kind = kindSel.value; pickers(); agesView.rebuild(); });
+    $('#ag-density').addEventListener('change', e => agesView.set({ density: +e.target.value }));
+    $('#ag-lot').addEventListener('change', e => agesView.set({ lot: e.target.value }));
+    $('#ag-seed').addEventListener('change', e => agesView.set({ seed: Math.max(1, Math.round(+e.target.value || 1)) }));
+    $('#ag-rot-l').addEventListener('click', () => agesView.turn(-1));
+    $('#ag-rot-r').addEventListener('click', () => agesView.turn(1));
+    $('#ag-time').addEventListener('input', e => { const t = +e.target.value; agesView.setTime(t); $('#ag-time-label').textContent = t < 0.2 ? 'Noon' : t < 0.45 ? 'Dusk' : t < 0.75 ? 'Evening' : 'Night'; });
+    const q = new URLSearchParams(location.search);
+    for (const [k, sel] of [['agmode', null], ['agkind', '#ag-kind'], ['agdensity', '#ag-density'], ['aglot', '#ag-lot']]) if (q.get(k) && sel) $(sel).value = q.get(k);
+    if (q.get('agmode')) document.querySelectorAll('[data-ag-mode]').forEach(x => x.classList.toggle('on', x.dataset.agMode === q.get('agmode')));
+    agesView.opts = { ...agesView.opts, mode: q.get('agmode') || 'grid', kind: q.get('agkind') || 'res', density: +(q.get('agdensity') || 1), lot: q.get('aglot') || 'default', seed: +(q.get('agseed') || 1), time: +(q.get('agtime') || 0) };
+    $('#ag-time').value = agesView.opts.time; $('#ag-seed').value = agesView.opts.seed; $('#ag-time').dispatchEvent(new Event('input'));
+    pickers();
+  }
+  agesView.start();
+}
+
 window.addEventListener('keydown', e => {
   if (e.target.matches('input[type=text]')) return;
+  if (state.view === 'ages' && agesView) { if (e.code === 'KeyQ') return agesView.turn(-1); if (e.code === 'KeyE') return agesView.turn(1); }
   const sc = state.view === 'scene';
   if (e.code === 'KeyQ') $(sc ? '#sc-rot-l' : '#rot-l').click(); else if (e.code === 'KeyE') $(sc ? '#sc-rot-r' : '#rot-r').click();
   else if (sc && e.code === 'Space') { e.preventDefault(); $('#sc-pause').click(); }
@@ -323,7 +356,7 @@ let first = null; try { first = localStorage.getItem('citykit:last'); } catch { 
 select(RECIPES[first] ? first : 'com-hotel');
 let firstView = null; try { firstView = localStorage.getItem('citykit:view'); } catch { /* private window */ }
 const askView = new URLSearchParams(location.search).get('view');
-if (askView || firstView === 'scene') showView(askView || firstView);
+if (askView || firstView === 'scene' || firstView === 'ages') showView(askView || firstView);
 
 // ---------- controller: D-pad / left stick walks the focus through the page (chips, list, settings), A presses,
 // LB / RB turn the view. Sliders take left/right while focused.

@@ -73,3 +73,23 @@ body { overflow-x: hidden; }
 .sc-status { position: absolute; left: 10px; top: 10px; margin: 0; padding: 6px 10px; border-radius: 8px; background: rgba(8, 12, 20, .72); color: #dfe6ee; pointer-events: none; max-width: calc(100% - 20px); }
 body.scene-on .ck { display: none; }
 @media (max-width: 860px) { .sc { height: auto; } .sc-canvaswrap { height: 70vh; height: 70dvh; flex: none; } }
+
+/* Ages view (Railbloom): live 3D, the game's camera */
+.ag { display: flex; flex-direction: column; height: calc(100vh - 54px); height: calc(100dvh - 54px); background: #0d1016; }
+.ag[hidden] { display: none; }
+.ag-bar { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 8px 12px; background: var(--bg2); border-bottom: 1px solid var(--border); }
+.ag-bar button { min-height: 38px; }
+.ag-bar .on { border-color: var(--accent); color: var(--accent); }
+.ag-bar select, .ag-bar input[type=number] { min-height: 36px; }
+.ag-bar input[type=number] { width: 76px; }
+.ag-bar2 input[type=range] { width: 120px; vertical-align: middle; }
+.ag-pick[hidden] { display: none; }
+.ag-canvaswrap { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+#ag-view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+#ag-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.ag-label { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 12px; padding: 2px 7px; border-radius: 6px; background: rgba(8, 12, 20, .7); color: #e6edf4; will-change: transform; }
+.ag-label.ag-row { translate: -100% -50%; }
+.ag-label.ag-col { translate: -50% -100%; font-weight: 600; font-size: 13px; }
+.ag-status { position: absolute; left: 10px; bottom: 10px; margin: 0; padding: 6px 10px; border-radius: 8px; background: rgba(8, 12, 20, .72); color: #dfe6ee; pointer-events: none; max-width: calc(100% - 20px); }
+body.ages-on .ck { display: none; }
+@media (max-width: 860px) { .ag { height: auto; } .ag-canvaswrap { height: 70vh; height: 70dvh; flex: none; } }

@@ -18,3 +18,4 @@ import './forest.js';     // Overdrive Frame: Pinewatch, the pine-forest ridge
 import './snow.js';       // Overdrive Frame round 6: Frostline, the snowfield station
 import './desert.js';     // Overdrive Frame: Red Mesa badlands
 import './quarters.js';   // Overdrive Frame round 7: city layouts (park trees, planters, rail yard, harbour, megatowers)
+import './ages.js';      // Railbloom: buildings for four ages, today → the neon future (ages-*.js; the Ages tab)

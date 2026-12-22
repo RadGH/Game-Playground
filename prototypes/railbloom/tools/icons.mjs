@@ -11,7 +11,8 @@ const WANT = ['menu', 'landmark', 'zap', 'droplet', 'heart-pulse', 'graduation-c
   'share-2', 'bug', 'activity', 'sparkles', 'info', 'coins', 'gift', 'key-round', 'lock', 'unlock', 'tent', 'mountain', 'sailboat', 'ship', 'eye',
   'gauge', 'trending-up', 'trending-down', 'circle-alert', 'thumbs-up', 'megaphone', 'baby', 'star', 'trophy', 'helicopter', 'navigation', 'timer',
   'volume-2', 'volume-x', 'log-out', 'user-plus', 'qr-code', 'link', 'minus', 'plus', 'grid-3x3', 'construction', 'shovel', 'circle-dollar-sign',
-  'calendar', 'cpu', 'leaf', 'cloud', 'moon', 'traffic-cone', 'siren', 'tree-pine', 'circle', 'arrow-up', 'trash-2', 'newspaper', 'globe', 'link-2'];
+  'calendar', 'cpu', 'leaf', 'cloud', 'moon', 'traffic-cone', 'siren', 'tree-pine', 'circle', 'arrow-up', 'trash-2', 'newspaper', 'globe', 'link-2',
+  'package', 'clipboard-list', 'camera', 'life-buoy', 'medal', 'car-front', 'arrow-down-to-line', 'chevrons-up', 'chevrons-down', 'circle-check', 'rotate-ccw', 'locate-fixed'];
 const pascal = s => s.split('-').map(w => w[0].toUpperCase() + w.slice(1)).join('');
 const out = {}, miss = [];
 const toSvg = node => { const [tag, attrs, kids = []] = node; const a = Object.entries(attrs || {}).map(([k, v]) => `${k}="${v}"`).join(' '); return `<${tag} ${a}>${kids.map(toSvg).join('')}</${tag}>`; };

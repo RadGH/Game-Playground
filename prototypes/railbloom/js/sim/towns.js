@@ -79,6 +79,10 @@ export function townsMonth(S) {
     if (L.outside) { const t = towns[L.a]; if (t) t.outside = Math.max(t.outside, L.q); }
   }
 
+  // new links are news (Citywire, the council)
+  S.linkKeys ||= [];
+  for (const t of towns) for (const l of t.links) { if (l.town < t.id) continue; const key = `${t.id}-${l.town}`; if (!S.linkKeys.includes(key)) { S.linkKeys.push(key); event(S, { kind: 'link', a: t.id, b: l.town, mode: l.mode }); } }
+
   // ---- Reach, demand, specialties
   for (const t of towns) {
     let linkedPop = 0, linkedWorkers = 0, linkedJobs = 0, linkedC = 0;

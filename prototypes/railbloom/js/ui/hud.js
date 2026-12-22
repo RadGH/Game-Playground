@@ -141,7 +141,7 @@ export function createHud(app) {
     if (tb) { setGroup(tb.dataset.tool); return; }
     const ob = e.target.closest('[data-opt]');
     if (ob) {
-      const [k, v] = ob.dataset.opt.split(':');
+      const [k, ...rest] = ob.dataset.opt.split(':'), v = rest.join(':');
       if (k === 'road') app.tools.set({ kind: 'road', road: +v });
       else if (k === 'zone') app.tools.set({ kind: 'zone', zone: +v, den: zoneDen });
       else if (k === 'den') { zoneDen = +v; app.tools.set({ kind: 'zone', zone: app.tools.tool.zone ?? ZONE.RES, den: zoneDen }); }
@@ -166,7 +166,7 @@ export function createHud(app) {
   const status = $('[data-status]'), confirmBar = $('[data-confirm]');
   const ui = {
     status(text, kind = 'ok') { status.hidden = !text; $('[data-guide]').classList.toggle('rb-hide', !!text); if (text) { status.textContent = text; status.className = `rb-status ${kind}`; } },
-    confirm(plan) {
+    offer(plan) {
       if (!plan) { confirmBar.hidden = true; return; }
       const ok = plan.r?.ok, cost = plan.r?.cost ?? 0;
       confirmBar.innerHTML = `<button class="rb-btn" data-c="no">${icon('x', 18)}Cancel</button>${app.tools.tool.kind === 'place' ? `<button class="rb-btn" data-c="rot" aria-label="Turn">${icon('rotate-cw', 18)}</button>` : ''}<button class="rb-btn rb-primary" data-c="yes" ${ok ? '' : 'disabled'}>${icon('check', 18)}${plan.cmd?.type === 'clear' ? 'Clear' : 'Build'}${cost ? ' ' + money(cost) : ''}</button>`;
@@ -215,7 +215,7 @@ export function createHud(app) {
     ['r', 'c', 'i'].forEach((k, j) => { const v = t ? t.demand[k] : 0; const u = bars[j].firstElementChild; bars[j].classList.toggle('neg', v < 0); u.style.height = `${Math.abs(v) * 50}%`; });
     $('[data-reach]').textContent = t ? short(t.reach) : '0';
     const nx = t ? nextReach(mirror, t) : null;
-    $('[data-reach-next]').textContent = nx ? `· ${nx.name} ${short(nx.at)}` : '';
+    $('[data-reach-next]').textContent = nx ? (innerWidth < 440 ? `→ ${short(nx.at)}` : `· ${nx.name} at ${short(nx.at)}`) : '';
     // power / water: amber at 85 %, red over (lessons 62)
     for (const [k, sel] of [['power', '[data-power]'], ['water', '[data-water]']]) {
       const el = $(sel);

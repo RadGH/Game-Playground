@@ -1,0 +1,12 @@
+{
+  "_doc": "What each Transit Kit kind costs and does in Railbloom. age = first age it can be built. train = price of one train; trainUpkeep = its running cost a month; station = price of a station; fare = ₡ a rider pays; link = link quality between two towns it joins (multiplies the tuning's base); walk = how far (tiles) people walk to its stations; trackX = × the kit's track prices.",
+  "kinds": {
+    "tram":      { "age": 0, "train": 18000, "trainUpkeep": 260, "station": 6000, "fare": 1.2, "link": 0.5, "walk": 5, "trackX": 1.0, "icon": "tram-front" },
+    "metro":     { "age": 0, "train": 60000, "trainUpkeep": 700, "station": 40000, "fare": 1.8, "link": 0.6, "walk": 7, "trackX": 1.0, "icon": "train-front" },
+    "regional":  { "age": 0, "train": 45000, "trainUpkeep": 600, "station": 22000, "fare": 2.6, "link": 1.0, "walk": 8, "trackX": 1.0, "icon": "train-front" },
+    "freight":   { "age": 0, "train": 40000, "trainUpkeep": 500, "station": 18000, "fare": 0, "link": 0.0, "walk": 0, "trackX": 1.0, "icon": "train-front", "freight": true },
+    "highspeed": { "age": 1, "train": 140000, "trainUpkeep": 1500, "station": 60000, "fare": 4.5, "link": 1.3, "walk": 9, "trackX": 1.0, "icon": "train-front" },
+    "maglev":    { "age": 2, "train": 220000, "trainUpkeep": 2000, "station": 90000, "fare": 5.5, "link": 1.4, "walk": 10, "trackX": 1.0, "icon": "train-front" },
+    "hyperloop": { "age": 3, "train": 300000, "trainUpkeep": 2400, "station": 140000, "fare": 7.0, "link": 1.45, "walk": 11, "trackX": 1.0, "icon": "train-front" }
+  }
+}

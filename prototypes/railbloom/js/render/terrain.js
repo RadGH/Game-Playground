@@ -67,7 +67,7 @@ export function createTerrain({ scene, mirror, quality = 'medium' }) {
       vec2 pf = fract(vW.xz / ${PARCEL.toFixed(1)}); vec2 pd = min(pf, 1.0 - pf) * ${PARCEL.toFixed(1)};
       float edge = 1.0 - smoothstep(0.06, 0.22, min(pd.x, pd.y));
       vec4 P = texture2D(tParcel, vW.xz / uN);
-      col = mix(col, P.rgb, edge * (0.25 + 0.6 * P.a) * (0.35 + 0.65 * uLandMode));
+      col = mix(col, P.rgb, edge * mix(0.55 * step(0.01, P.a) * P.a, 0.3 + 0.6 * P.a, uLandMode));
       col *= mix(1.0, 0.84, uLandMode * (1.0 - step(0.5, P.a)));
       diffuseColor.rgb = col;`);
   };
@@ -77,7 +77,10 @@ export function createTerrain({ scene, mirror, quality = 'medium' }) {
   scene.add(group);
   const chunks = [];
   const H = W.H, S1 = N + 1;
-  const hAt = (x, z) => H[Math.max(0, Math.min(N, z)) * S1 + Math.max(0, Math.min(N, x))] * YS;
+  const hRaw = (x, z) => H[Math.max(0, Math.min(N, z)) * S1 + Math.max(0, Math.min(N, x))] * YS;
+  let shaper = null;                          // rails press cuttings and embankments into the ground (Transit Kit shapeGround)
+  const hAt = (x, z) => { const h = hRaw(x, z); return shaper ? shaper(x, z, h) : h; };
+  const shaped = new Set();
 
   function buildChunk(c) {
     const cx = c % CN, cz = (c - cx) / CN, x0 = cx * CHUNK, z0 = cz * CHUNK, n = CHUNK + 1;
@@ -105,6 +108,7 @@ export function createTerrain({ scene, mirror, quality = 'medium' }) {
     return m;
   }
   for (let c = 0; c < CN * CN; c++) { const m = buildChunk(c); chunks.push(m); group.add(m); }
+  function rebuild(c) { const old = chunks[c]; const m = buildChunk(c); group.remove(old); old.geometry.dispose(); chunks[c] = m; group.add(m); }
 
   // the map's edge: a skirt of earth down out of sight, so the region reads as a slab on the sea
   {
@@ -178,6 +182,14 @@ export function createTerrain({ scene, mirror, quality = 'medium' }) {
     tilesChanged(list) { for (const i of list) { landColour(i); overColour(i); } tLand.needsUpdate = true; tOver.needsUpdate = true; },
     repaintAll() { for (let i = 0; i < N * N; i++) { landColour(i); overColour(i); } tLand.needsUpdate = true; tOver.needsUpdate = true; },
     paintParcels,
+    /** Rails changed: rebuild the chunks the track bed touches (and those it used to). */
+    setShaper(fn, shape) {
+      shaper = fn;
+      const now = new Set();
+      if (shape) for (let c = 0; c < CN * CN; c++) { const cx = c % CN, cz = (c - cx) / CN; if (shape.touches(cx * CHUNK - 1, cz * CHUNK - 1, (cx + 1) * CHUNK + 1, (cz + 1) * CHUNK + 1)) now.add(c); }
+      for (const c of new Set([...now, ...shaped])) rebuild(c);
+      shaped.clear(); for (const c of now) shaped.add(c);
+    },
     /** A data view on the ground (null = zones). ramp(t 0..1) → [r,g,b]. */
     setView(v, data, ramp) { view = v; viewData = data; viewRamp = ramp; for (let i = 0; i < N * N; i++) overColour(i); tOver.needsUpdate = true; },
     setGrid(v) { U.uGrid.value = v; },

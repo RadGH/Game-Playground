@@ -47,10 +47,10 @@ export function createPanels(app) {
   // ---------------------------------------------------------------- the town card
   function town(tid = app.hud.townId) {
     const w = open({ id: 'town', title: 'Town', size: 'narrow', tabs: [{ id: 'overview', label: 'Overview' }, { id: 'reach', label: 'Reach & links' }, { id: 'taxes', label: 'Taxes' }, { id: 'towns', label: 'All towns' }],
-      render(body, tab) {
+      render(body, tab, win) {
         const t = mirror.towns[tid];
         if (!t) return `<p class="rb-note">Buy a land tile and place a Town Hall to found your first town.</p>`;
-        w.heading = t.name;
+        win.heading = t.name;
         if (tab === 'overview') {
           return `<div class="rb-kv"><span>People</span><b>${fmt(t.pop)}</b><span>Jobs</span><b>${fmt(t.jobs)}</b><span>Workers</span><b>${fmt(t.workers)}</b><span>Founded</span><b>${dateOf(T, t.founded)}</b><span>Owner</span><b>${esc(mirror.players[t.owner]?.name)}</b></div>
             <div class="rb-h3">Demand</div>${demandRow('Homes', t.demand.r, 'var(--rb-res)')}${demandRow('Shops', t.demand.c, 'var(--rb-com)')}${demandRow('Industry', t.demand.i, 'var(--rb-ind)')}
@@ -154,11 +154,11 @@ export function createPanels(app) {
     } });
   }
   function building(id) {
-    const w = open({ id: 'inspect', title: 'Building', size: 'narrow', render() {
+    const w = open({ id: 'inspect', title: 'Building', size: 'narrow', render(body, tab, win) {
       const b = mirror.buildings[id];
       if (!b) return '<p class="rb-note">It is gone.</p>';
       const D0 = b.civic ? D.byId[b.kind] : null;
-      w.heading = D0 ? D0.name : `${KIND_NAMES[b.kind][b.lvl]}`;
+      win.heading = D0 ? D0.name : `${KIND_NAMES[b.kind][b.lvl]}`;
       const town = mirror.towns[b.town];
       const state = b.s === BST.BUILDING ? '<span class="rb-tag amber">Being built</span>' : b.s === BST.ABANDONED ? '<span class="rb-tag" style="color:var(--rb-coral)">Empty</span>' : b.s === BST.FIRE ? '<span class="rb-tag" style="color:var(--rb-coral)">On fire</span>' : '';
       let rows = `<span>Town</span><b>${esc(town?.name || '—')}</b><span>Age</span><b>${D.ages[b.age]?.name}</b>`;

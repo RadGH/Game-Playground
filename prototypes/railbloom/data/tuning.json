@@ -478,5 +478,133 @@
     "label": "Key pan speed ×",
     "group": "Camera",
     "unit": "×"
+  },
+  "missionPayInspect": {
+    "value": 4000,
+    "min": 0,
+    "max": 100000,
+    "step": 500,
+    "label": "Inspect a complaint: gold reward",
+    "group": "Missions",
+    "unit": "₡"
+  },
+  "missionPayDelivery": {
+    "value": 9000,
+    "min": 0,
+    "max": 100000,
+    "step": 500,
+    "label": "Rush delivery: gold reward",
+    "group": "Missions",
+    "unit": "₡"
+  },
+  "missionPayMayor": {
+    "value": 7000,
+    "min": 0,
+    "max": 100000,
+    "step": 500,
+    "label": "Mayor's ride: gold reward",
+    "group": "Missions",
+    "unit": "₡"
+  },
+  "missionPayFire": {
+    "value": 14000,
+    "min": 0,
+    "max": 100000,
+    "step": 500,
+    "label": "Firefighting: gold reward",
+    "group": "Missions",
+    "unit": "₡"
+  },
+  "missionPayTraffic": {
+    "value": 6000,
+    "min": 0,
+    "max": 100000,
+    "step": 500,
+    "label": "Traffic report: gold reward",
+    "group": "Missions",
+    "unit": "₡"
+  },
+  "missionPaySurvey": {
+    "value": 6000,
+    "min": 0,
+    "max": 100000,
+    "step": 500,
+    "label": "Line survey: gold reward",
+    "group": "Missions",
+    "unit": "₡"
+  },
+  "missionPayRescue": {
+    "value": 12000,
+    "min": 0,
+    "max": 100000,
+    "step": 500,
+    "label": "Rescue: gold reward",
+    "group": "Missions",
+    "unit": "₡"
+  },
+  "missionSilver": {
+    "value": 0.75,
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "label": "Silver medal: share of the gold reward",
+    "group": "Missions",
+    "unit": "×"
+  },
+  "missionBronze": {
+    "value": 0.5,
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "label": "Bronze medal: share of the gold reward",
+    "group": "Missions",
+    "unit": "×"
+  },
+  "missionResearch": {
+    "value": 25,
+    "min": 0,
+    "max": 1000,
+    "step": 5,
+    "label": "Research for a mission (gold)",
+    "group": "Missions",
+    "unit": ""
+  },
+  "missionResearchSurvey": {
+    "value": 300,
+    "min": 0,
+    "max": 3000,
+    "step": 25,
+    "label": "Research for a line survey (gold)",
+    "group": "Missions",
+    "unit": "",
+    "note": "The survey photographs bridge and tunnel sites between towns."
+  },
+  "missionsPerMonth": {
+    "value": 12,
+    "min": 1,
+    "max": 60,
+    "step": 1,
+    "label": "Paid missions a month (each player)",
+    "group": "Missions",
+    "unit": ""
+  },
+  "driveCarSpeed": {
+    "value": 1.9,
+    "min": 0.5,
+    "max": 5,
+    "step": 0.1,
+    "label": "City car top speed on a street",
+    "group": "Missions",
+    "unit": "tiles/s",
+    "note": "A tile is 16 m: 1.9 tiles a second is about 110 km/h. Avenues ×1.2, highways ×1.5, off road about half."
+  },
+  "driveHeliSpeed": {
+    "value": 3.6,
+    "min": 1,
+    "max": 8,
+    "step": 0.1,
+    "label": "Helicopter top speed",
+    "group": "Missions",
+    "unit": "tiles/s"
   }
 }

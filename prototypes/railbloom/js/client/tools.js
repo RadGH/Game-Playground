@@ -81,11 +81,12 @@ export function createTools({ mirror, ghost, host, ui, pid, sound }) {
   }
 
   async function commit() {
+    if (tool.handler) return tool.handler.commit();
     if (!plan) return;
     if (plan.parcel !== undefined) { ui.openParcel(plan.parcel); return; }
     if (!plan.r?.ok) { ui.toast(plan.r?.why || 'Can\'t build here', 'bad'); sound?.('bad'); return; }
     const cmd = plan.cmd;
-    pending = null; ui.confirm(null);
+    pending = null; ui.offer(null);
     const r = await host.command(cmd);
     if (!r.ok) { ui.toast(r.why || 'Can\'t build here', 'bad'); sound?.('bad'); }
     else sound?.(cmd.type === 'clear' ? 'clear' : cmd.type === 'zone' ? 'zone' : 'build');
@@ -96,18 +97,20 @@ export function createTools({ mirror, ghost, host, ui, pid, sound }) {
   return {
     active: () => tool.kind !== 'look',
     get tool() { return tool; },
-    set(t) { tool = t || { kind: 'look' }; a = null; plan = null; pending = null; ghost.clear(); ui.status(null); ui.confirm(null); },
+    set(t) { if (tool.handler && tool.handler !== t?.handler) tool.handler.cancel(); tool = t || { kind: 'look' }; a = null; plan = null; pending = null; ghost.clear(); ui.status(null); ui.offer(null); },
     rotate() { rot = (rot + 1) & 3; if (hoverPt) preview(hoverPt); else if (pending) preview(pending); },
-    down(p) { if (tool.kind === 'place' || tool.kind === 'buy') { a = null; preview(p); return; } a = p; preview(p); },
-    move(p) { hoverPt = p; preview(p); },
-    hover(p) { hoverPt = p; if (!a) preview(p); },
+    down(p) {
+      if (tool.handler) return tool.handler.down(p); if (tool.kind === 'place' || tool.kind === 'buy') { a = null; preview(p); return; } a = p; preview(p); },
+    move(p) { hoverPt = p; if (tool.handler) return tool.handler.move(p); preview(p); },
+    hover(p) { hoverPt = p; if (tool.handler) return tool.handler.hover(p); if (!a) preview(p); },
     up(p, tap) {
+      if (tool.handler) return tool.handler.up(p, tap);
       if (tool.kind !== 'road' && tool.kind !== 'zone' && tool.kind !== 'clear') preview(p);
       else preview(p);
-      if (p.touch && tool.kind !== 'buy') { pending = p; ui.confirm(plan); return; }
+      if (p.touch && tool.kind !== 'buy') { pending = p; ui.offer(plan); return; }
       commit();
     },
-    cancel() { a = null; plan = null; pending = null; ghost.clear(); ui.status(null); ui.confirm(null); },
+    cancel() { if (tool.handler) tool.handler.cancel(); a = null; plan = null; pending = null; ghost.clear(); ui.status(null); ui.offer(null); },
     back() { if (plan) this.cancel(); else this.set(null); ui.toolChanged?.(); },
     commit,
     get plan() { return plan; },

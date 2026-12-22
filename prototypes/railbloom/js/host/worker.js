@@ -3,8 +3,13 @@
 //                { t: 'save', id } | { t: 'tune', T } | { t: 'map', name } | { t: 'join', pid, name }
 // Worker → page: { t: 'snap', snap } | { t: 'chg', chg } | { t: 'res', id, r } | { t: 'save', id, data } |
 //                { t: 'map', name, data } | { t: 'err', why }
-import { createSim } from '../sim/sim.js';
-import { loadState } from '../sim/state.js';
+// Lessons rule 108: a module worker sets its message handler BEFORE anything it imports can wait (the Transit Kit loads its
+// data with a top-level await): messages that arrive while the imports load are kept and handled once they are in.
+const early = [];
+let handle = null;
+onmessage = (e) => { if (handle) handle(e); else early.push(e); };
+const { createSim } = await import('../sim/sim.js');
+const { loadState } = await import('../sim/state.js');
 
 let sim = null, data = null, tuning = null, speed = 0, timer = 0, last = 0, acc = 0;
 
@@ -40,7 +45,7 @@ function snapshot() {
   return copy;
 }
 
-onmessage = (e) => {
+handle = (e) => {
   const m = e.data;
   try {
     if (m.t === 'init') { data = m.data; tuning = m.tuning; return; }
@@ -66,3 +71,4 @@ onmessage = (e) => {
     send({ t: 'err', why: String(err?.stack || err).slice(0, 800) });
   }
 };
+for (const e of early.splice(0)) handle(e);

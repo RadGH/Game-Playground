@@ -178,3 +178,36 @@ button { font: inherit; color: inherit; }
   .rb-chip { padding: 0 10px; }
 }
 .rb-guide.rb-hide { display: none; }
+
+/* ---- council */
+.rb-face { position: relative; flex: none; display: grid; place-items: center; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c) 55%, #1a2638), #101a2a); border: 2px solid var(--c); color: #0d1522; }
+.rb-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.rb-face .ic { color: var(--c); filter: brightness(1.25); }
+.rb-face img + .ic { display: none; }
+.rb-adv { justify-content: flex-start !important; text-align: left; align-items: center; gap: 12px; }
+.rb-adv small { display: block; color: var(--rb-dim); font-weight: 700; font-size: 12px; }
+.rb-adv-line { display: block; color: var(--rb-ink); font-weight: 600; font-size: 13px; margin-top: 3px; white-space: normal; }
+.rb-mood { flex: none; align-self: flex-start; padding: 3px 9px; border-radius: 999px; font-weight: 800; font-size: 11px; background: rgba(63, 224, 176, .14); color: var(--rb-mint); }
+.rb-mood.m1 { background: rgba(242, 184, 75, .16); color: var(--rb-amber); }
+.rb-mood.m2 { background: rgba(255, 107, 107, .18); color: var(--rb-coral); }
+.rb-adv-big { display: flex; align-items: center; gap: 14px; margin: 12px 0 6px; }
+.rb-adv-big b { display: block; font: 700 19px var(--rb-head); } .rb-adv-big small { display: block; color: var(--rb-dim); font-weight: 700; margin-bottom: 4px; }
+.rb-adv-say { font-size: 16px; font-weight: 600; line-height: 1.45; margin: 8px 0 12px; padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, .05); border: 1px solid var(--rb-line); }
+.rb-bubble { position: fixed; z-index: 24; display: flex; align-items: center; gap: 10px; max-width: min(340px, calc(100vw - 90px)); padding: 10px 12px; border-radius: 16px; border: 1px solid rgba(255, 107, 107, .55); background: rgba(10, 16, 28, .95); color: var(--rb-ink); text-align: left; cursor: pointer; font: 600 13px/1.35 var(--rb-font); box-shadow: 0 10px 30px rgba(0, 0, 0, .45); animation: rb-pop .25s ease-out; }
+.rb-bubble b { display: block; font-size: 12px; color: var(--rb-coral); }
+@keyframes rb-pop { from { transform: translateX(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---- Citywire */
+.rb-feed { display: flex; flex-direction: column; gap: 8px; }
+.rb-post { display: flex; gap: 10px; padding: 12px; border-radius: 14px; background: rgba(255, 255, 255, .04); border: 1px solid var(--rb-line); }
+.rb-post.praise { border-color: rgba(63, 224, 176, .3); }
+.rb-post.fixed { opacity: .7; }
+.rb-ava { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font: 800 17px var(--rb-head); color: #0d1522; }
+.rb-post-body { flex: 1; min-width: 0; }
+.rb-post header { font-size: 14px; } .rb-post header span { color: var(--rb-dim); font-weight: 600; font-size: 13px; }
+.rb-post p { margin: 4px 0 8px; font-size: 15px; font-weight: 600; line-height: 1.4; -webkit-user-select: text; user-select: text; }
+.rb-reply { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; font-size: 13px; color: var(--rb-dim); padding: 6px 10px; border-left: 3px solid var(--rb-mint); margin: 0 0 8px; }
+.rb-reply b { color: var(--rb-mint); }
+.rb-post footer { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; font-weight: 700; color: var(--rb-dim); }
+.rb-post footer span { display: inline-flex; align-items: center; gap: 4px; }
+.rb-pin { margin-left: auto; }

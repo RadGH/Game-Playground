@@ -59,6 +59,9 @@ export function createMirror({ tuning, data }) {
     if (c.options) M.options = c.options;
     if (c.month) { Object.assign(M, { budget: c.month.budget || M.budget, grids: c.month.grids || M.grids, researchParts: c.month.researchParts, milestones: c.month.milestones || M.milestones }); if (c.month.history) M.history.push(...c.month.history); emit('month', M); }
     if (c.maps) { Object.assign(M.maps, c.maps); emit('maps', M); }
+    if (c.feed) { M.feed = c.feed; emit('feed', M); }
+    if (c.rail !== undefined) { M.rail = c.rail; emit('rail', M); }
+    if (c.lines) { M.lines = c.lines; emit('lines', M); }
     if (c.events) for (const e of c.events) emit('event', e);
     if (M.age !== ageWas) emit('age', M.age);
     emit('change', c);

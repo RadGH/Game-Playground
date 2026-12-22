@@ -32,6 +32,12 @@ import { createHud, dateOf, money } from './ui/hud.js';
 import { createPanels, VIEWS, RAMPS } from './ui/panels.js';
 import { icon } from './ui/icons.js';
 import { saveStore } from './client/saves.js';
+import { createCouncil } from './ui/council.js';
+import { createFeed } from './ui/feed.js';
+import { createPulse } from './render/pulse.js';
+import { createRails } from './render/rails.js';
+import { createTraffic } from './render/traffic.js';
+import { createRailUI } from './ui/rail.js';
 
 const url = p => new URL(p, import.meta.url);
 const bootText = document.getElementById('boot-text'), bootFill = document.getElementById('boot-fill');
@@ -52,10 +58,11 @@ window.__railbloom = app;
 
 async function boot() {
   progress('Loading the region', 0.1);
-  const [buildings, ages] = await Promise.all([fetch(url('../data/buildings.json')).then(r => r.json()), fetch(url('../data/ages.json')).then(r => r.json())]);
+  const [buildings, ages, advisors, transit] = await Promise.all(['buildings', 'ages', 'advisors', 'transit'].map(n => fetch(url(`../data/${n}.json`)).then(r => r.json())));
+  app.advisors = advisors;
   const T = await loadTuning(url('../data/tuning.json'), { game: 'railbloom' });
   window.__railTune = T;
-  const D = prepareData({ buildings, ages });
+  const D = prepareData({ buildings, ages, transit });
   D.groupIcon = Object.fromEntries(buildings.groups.map(g => [g.id, g.icon]));
   Object.assign(app, { T, D });
   progress('Starting the town clerk', 0.3);
@@ -76,7 +83,7 @@ async function boot() {
 
   // the mirror + the host (solo: the sim in a worker)
   app.mirror = createMirror({ tuning: T, data: D });
-  app.host = createLocalHost({ data: { buildings, ages }, tuning: T, pid: app.pid,
+  app.host = createLocalHost({ data: { buildings, ages, transit }, tuning: T, pid: app.pid,
     onSnap: (s) => { app.mirror.applySnap(s); buildWorld(); },
     onChanges: (c) => app.mirror.applyChanges(c),
     onError: (why) => { console.error('host', why); app.toast('The town clerk tripped — see Report a bug', 'bad'); },
@@ -100,14 +107,17 @@ function buildWorld() {
   const M = app.mirror;
   if (!app.view) app.view = createView({ canvas: document.getElementById('view'), mirror: M, settings });
   const scene = app.view.scene;
-  for (const k of ['terrain', 'water', 'roads', 'blocks', 'trees']) if (app[k]?.group) { scene.remove(app[k].group); app[k].group.traverse(o => { o.geometry?.dispose?.(); }); }
+  for (const k of ['terrain', 'water', 'roads', 'blocks', 'trees', 'rails', 'traffic']) if (app[k]?.group) { scene.remove(app[k].group); app[k].group.traverse(o => { o.geometry?.dispose?.(); }); }
   app.ghostObj?.clear?.();
   app.terrain = createTerrain({ scene, mirror: M, quality: settings.quality });
   app.water = createWater({ scene, mirror: M, quality: settings.quality });
   app.roads = createRoads({ scene, mirror: M });
   app.blocks = createBlocks({ scene, mirror: M, data: app.D });
   app.trees = createTrees({ scene, mirror: M, quality: settings.quality });
+  app.rails = createRails({ scene, mirror: M, terrain: app.terrain, quality: settings.quality });
+  app.traffic = createTraffic({ scene, mirror: M, quality: settings.quality });
   if (!app.ghostObj) app.ghostObj = createGhost({ scene, mirror: M });
+  if (!app.pulseObj) app.pulseObj = createPulse({ scene, mirror: M });
   M.dirtyChunks.clear(); M.dirtyBuildings.clear(); M.dirtyTiles.length = 0;
   app.lag ||= createLagMeter({ settings }, { renderer: app.view.renderer });
   // look at your first town, or the middle of the map
@@ -140,6 +150,9 @@ function frame(now) {
   app.blocks.uniforms.uNight.value = L.night;
   app.water.update(dt, L.sky);
   app.trees.cull(v.rig.tx, v.rig.tz, v.rig.dist);
+  app.pulseObj.update(dt);
+  app.rails.update(dt, app.mode === 'play' ? app.speed : 1);
+  app.traffic.update(dt, v.rig);
   app.lag?.mid?.();
   v.renderer.render(v.scene, v.camera);
   app.lag?.end?.();
@@ -243,10 +256,15 @@ function play() {
   if (!app.hud) {
     app.ghost = app.ghostObj;
     // the tools talk to the HUD's status line and confirm bar (made just after them)
-    const ui = { status: (...x) => app.hud?.ui.status(...x), confirm: (...x) => app.hud?.ui.confirm(...x), toast: (...x) => app.toast(...x), openParcel: (pi) => app.openParcel(pi), toolChanged: () => app.hud?.ui.toolChanged() };
+    const ui = { status: (...x) => app.hud?.ui.status(...x), offer: (...x) => app.hud?.ui.offer(...x), toast: (...x) => app.toast(...x), openParcel: (pi) => app.openParcel(pi), toolChanged: () => app.hud?.ui.toolChanged() };
     app.tools = createTools({ mirror: app.mirror, ghost: app.ghostObj, host: app.host, ui, pid: app.pid, sound: k => app.sound(k) });
     app.hud = createHud(app);
     app.panels = createPanels(app);
+    app.council = createCouncil(app);
+    app.rail = createRailUI(app);
+    app.feed = createFeed(app);
+    app.mirror.on('month', () => app.council.update());
+    app.pulse = (x, z) => app.pulseObj.at(x, z);
     app.controls = createControls({ canvas: document.getElementById('view'), view: app.view, tool: app.tools, keysEnabled: () => app.mode === 'play' && !app.windows.count(),
       onTap: (p) => { if (p.inside) app.panels.inspect(p); } });
     app.mirror.on('change', () => app.hud.refresh());
@@ -257,6 +275,7 @@ function play() {
   app.terrain.paintParcels(app.pid);
   app.setSpeed(1);
   app.hud.refresh(); app.hud.layout();
+  app.council.update(); app.hud.badge('feed', app.feed.unread());
   startAutosave();
 }
 
@@ -278,7 +297,9 @@ app.act = (k, el) => {
   else if (k === 'demand' || k === 'reach') { const w = P.town(); w.setTab(k === 'reach' ? 'reach' : 'overview'); }
   else if (k === 'power' || k === 'water') P.utility(k);
   else if (k === 'ages') P.ages();
-  else if (k === 'council' || k === 'feed' || k === 'drive') app.toast(k === 'drive' ? 'Driving missions arrive with the next update' : k === 'feed' ? 'Citywire arrives with the next update' : 'The council arrives with the next update');
+  else if (k === 'council') app.council.open();
+  else if (k === 'feed') app.feed.open();
+  else if (k === 'drive') app.drive ? app.drive.open() : app.toast('Driving missions arrive with the next update');
 };
 
 function onEvent(e) {

@@ -4,8 +4,11 @@
 //   keys   — W A S D / arrows pan (W = screen north), Q / E turn, R / F tilt, + / − zoom
 //   pad    — left stick pans, right stick turns / zooms, A uses the tool at the screen centre, B backs out
 // The tool gets { down, move, up, cancel, hover, tap } with ground points; a short still press is a tap.
-export function createControls({ canvas, view, tool, onTap, keysEnabled = () => true }) {
+// `paused` (option, and a getter / setter on the result): while true the map takes no input at all — the drive mini game
+// (js/drive/) owns the camera then. Pausing drops any finger, drag or held key in progress.
+export function createControls({ canvas, view, tool, onTap, keysEnabled = () => true, paused: startPaused = false }) {
   const { rig } = view;
+  let paused = !!startPaused;
   const ptrs = new Map();
   let mode = null;         // 'tool' | 'pan' | 'gesture' | 'turn'
   let grab = null, start = null, gesture = null, toolLive = false;
@@ -19,6 +22,7 @@ export function createControls({ canvas, view, tool, onTap, keysEnabled = () => 
 
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('pointerdown', (e) => {
+    if (paused) return;
     canvas.setPointerCapture?.(e.pointerId);
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
     if (ptrs.size === 2) {
@@ -37,6 +41,7 @@ export function createControls({ canvas, view, tool, onTap, keysEnabled = () => 
     else { const g = view.pick(e.clientX, e.clientY); if (g) { grab = { x: g.x, z: g.z, y: g.y }; mode = 'pan'; } }
   });
   canvas.addEventListener('pointermove', (e) => {
+    if (paused) return;
     const P = ptrs.get(e.pointerId);
     if (!P) { if (e.pointerType === 'mouse' && tool.active()) tool.hover(pt(e)); return; }
     const dx = e.clientX - P.x, dy = e.clientY - P.y;
@@ -69,6 +74,7 @@ export function createControls({ canvas, view, tool, onTap, keysEnabled = () => 
   canvas.addEventListener('pointercancel', end);
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
+    if (paused) return;
     const before = view.pick(e.clientX, e.clientY);
     rig.dist *= Math.exp(Math.sign(e.deltaY) * Math.min(0.35, Math.abs(e.deltaY) * 0.0016));
     view.place();
@@ -77,11 +83,12 @@ export function createControls({ canvas, view, tool, onTap, keysEnabled = () => 
 
   // ---- keys (held) and the controller, applied every frame
   const held = new Set();
-  addEventListener('keydown', (e) => { if (!keysEnabled() || e.target.closest?.('input, textarea, select')) return; held.add(e.code); });
+  addEventListener('keydown', (e) => { if (paused || !keysEnabled() || e.target.closest?.('input, textarea, select')) return; held.add(e.code); });
   addEventListener('keyup', (e) => held.delete(e.code));
   addEventListener('blur', () => held.clear());
   let padA = false, padB = false;
   function update(dt) {
+    if (paused) return;
     let px = 0, pz = 0, turn = 0, tilt = 0, zoom = 0;
     if (held.has('KeyW') || held.has('ArrowUp')) pz += 1;
     if (held.has('KeyS') || held.has('ArrowDown')) pz -= 1;
@@ -109,5 +116,14 @@ export function createControls({ canvas, view, tool, onTap, keysEnabled = () => 
       view.place();
     }
   }
-  return { update, held, busy: () => ptrs.size > 0 };
+  function setPaused(v) {
+    v = !!v;
+    if (v === paused) return;
+    paused = v;
+    if (v) { if (toolLive) { tool.cancel(); toolLive = false; } ptrs.clear(); mode = null; grab = null; start = null; gesture = null; held.clear(); }
+  }
+  return {
+    update, held, busy: () => ptrs.size > 0,
+    get paused() { return paused; }, set paused(v) { setPaused(v); }, setPaused,
+  };
 }

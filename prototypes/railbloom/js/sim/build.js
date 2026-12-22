@@ -23,6 +23,13 @@ export function accessWhy(S, pid, i) {
   return `${S.players[P.owner]?.name || 'Another player'} owns this land`;
 }
 
+/** Roads and rails may cross land nobody owns (a right of way) — never another player's without access. */
+export function netWhy(S, pid, i) {
+  const x = i % N, z = (i - x) / N, P = S.parcels[parcelOf(x, z)];
+  if (P.owner == null || P.owner === pid || P.access.includes(pid) || P.access.includes('all')) return null;
+  return `${S.players[P.owner]?.name || 'Another player'} owns this land`;
+}
+
 // ---------------------------------------------------------------- land tiles and towns
 export function parcelPrice(S, pid, pi) {
   const T = S._T, wp = S.world.parcels[pi];
@@ -142,7 +149,7 @@ export function planRoad(S, pid, { kind, path }) {
     let struct = STRUCT.GROUND;
     if (wet[k] || y[k] - ground[k] > T.tunnelClear) struct = STRUCT.BRIDGE;
     else if (ground[k] - y[k] > T.tunnelClear) struct = STRUCT.TUNNEL;
-    const why = accessWhy(S, pid, i);
+    const why = netWhy(S, pid, i);
     if (why && struct !== STRUCT.TUNNEL) return { ok: false, why, at: [x, z] };
     if (S.bld[i] >= 0 && struct !== STRUCT.TUNNEL) return { ok: false, why: 'A building is in the way', at: [x, z] };
     const join = S.road[i] > 0;

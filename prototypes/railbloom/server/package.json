@@ -1,0 +1,15 @@
+{
+  "name": "railbloom-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Railbloom: the room server for playing together. The page is served by the playground; this package runs shared regions (the same js/sim the solo worker runs) over WebSockets, saved to disk, seats kept for rejoin.",
+  "author": "Radley Sustaire",
+  "scripts": {
+    "start": "node main.mjs",
+    "test": "node --test ../tests/server.test.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

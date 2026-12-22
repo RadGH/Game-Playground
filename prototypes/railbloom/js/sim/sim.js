@@ -14,11 +14,14 @@ import { updateGrids } from './utilities.js';
 import { updateMaps } from './maps.js';
 import { townsMonth } from './towns.js';
 import { makeRng } from './rng.js';
+import { cmdMission } from './missions.js';
+import { feedMonth, feedEvent } from './voice.js';
+import { cmdRail, cmdStation, cmdLine, cmdLineEdit, railClear, railMonth } from './rail.js';
 
 export function prepareData(data) {
   const byId = {};
   for (const b of data.buildings.list) byId[b.id] = b;
-  return { ...data, byId, ages: data.ages.list };
+  return { ...data, byId, ages: data.ages.list, transit: data.transit || { kinds: {} } };
 }
 
 export function createSim({ data, tuning, state = null, opts = {} }) {
@@ -32,7 +35,10 @@ export function createSim({ data, tuning, state = null, opts = {} }) {
   if (!state) { updateGrids(S); updateMaps(S); }
 
   const COMMANDS = {
-    buy: cmdBuy, share: cmdShare, gift: cmdGift, road: cmdRoad, zone: cmdZone, place: cmdPlace, clear: cmdClear,
+    buy: cmdBuy, share: cmdShare, gift: cmdGift, road: cmdRoad, zone: cmdZone, place: cmdPlace,
+    clear(S, pid, cmd) { const r = cmdClear(S, pid, cmd); const n = railClear(S, pid, cmd.rect || [0, 0, 0, 0]); return r.ok || !n ? r : { ok: true, cost: 0, rail: n }; },
+    rail: cmdRail, station: cmdStation, line: cmdLine, lineEdit: cmdLineEdit,
+    mission: cmdMission,
     tax(S, pid, { town, kind, value }) {
       const t = S.towns[town];
       if (!t) return { ok: false, why: 'No such town' };
@@ -63,9 +69,11 @@ export function createSim({ data, tuning, state = null, opts = {} }) {
     growDay(S, rng);
     if (S.day % DAYS_PER_MONTH === 0) {
       updateGrids(S);
+      railMonth(S);
       updateMaps(S);
       townsMonth(S);
       growMonth(S, rng);
+      feedMonth(S);
       S._mapsDirty = true;
     }
     S.rngState = rng.state();
@@ -92,7 +100,10 @@ export function createSim({ data, tuning, state = null, opts = {} }) {
     out.towns = S.towns; out.parcels = S.parcels; out.players = S.players; out.order = S.order; out.options = S.options;
     if (S.day % DAYS_PER_MONTH === 0 || S._townsDirty) { out.month = { budget: S.budget, grids: S.grids, history: S.history.slice(-1), researchParts: S.researchParts, milestones: S.milestones }; S._townsDirty = false; }
     if (S._mapsDirty) { out.maps = { traffic: S.maps.traffic.slice() }; S._mapsDirty = false; }
-    if (S._events && S._events.length) { out.events = S._events; S._events = []; }
+    if (S._events && S._events.length) { for (const e of S._events) feedEvent(S, e); out.events = S._events; S._events = []; }
+    if (S._feedDirty) { out.feed = S.feed; S._feedDirty = false; }
+    if (S._railDirty) { out.rail = S.rail; S._railDirty = false; }
+    if (S._linesDirty) { out.lines = S.lines; S._linesDirty = false; }
     return out;
   }
 

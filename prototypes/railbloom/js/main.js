@@ -38,6 +38,7 @@ import { createPulse } from './render/pulse.js';
 import { createRails } from './render/rails.js';
 import { createTraffic } from './render/traffic.js';
 import { createRailUI } from './ui/rail.js';
+import { createModels } from './render/models.js';
 
 const url = p => new URL(p, import.meta.url);
 const bootText = document.getElementById('boot-text'), bootFill = document.getElementById('boot-fill');
@@ -107,12 +108,14 @@ function buildWorld() {
   const M = app.mirror;
   if (!app.view) app.view = createView({ canvas: document.getElementById('view'), mirror: M, settings });
   const scene = app.view.scene;
-  for (const k of ['terrain', 'water', 'roads', 'blocks', 'trees', 'rails', 'traffic']) if (app[k]?.group) { scene.remove(app[k].group); app[k].group.traverse(o => { o.geometry?.dispose?.(); }); }
+  app.models?.clear?.();
+  for (const k of ['terrain', 'water', 'roads', 'blocks', 'trees', 'rails', 'traffic', 'models']) if (app[k]?.group) { scene.remove(app[k].group); app[k].group.traverse(o => { o.geometry?.dispose?.(); }); }
   app.ghostObj?.clear?.();
   app.terrain = createTerrain({ scene, mirror: M, quality: settings.quality });
   app.water = createWater({ scene, mirror: M, quality: settings.quality });
   app.roads = createRoads({ scene, mirror: M });
   app.blocks = createBlocks({ scene, mirror: M, data: app.D });
+  app.models = createModels({ scene, mirror: M, data: app.D, blocks: app.blocks, quality: settings.quality });
   app.trees = createTrees({ scene, mirror: M, quality: settings.quality });
   app.rails = createRails({ scene, mirror: M, terrain: app.terrain, quality: settings.quality });
   app.traffic = createTraffic({ scene, mirror: M, quality: settings.quality });
@@ -145,9 +148,11 @@ function frame(now) {
   // apply what changed since the last frame
   if (M.dirtyTiles.length) { app.terrain.tilesChanged(M.dirtyTiles); M.dirtyTiles.length = 0; }
   if (M.dirtyChunks.size) { for (const c of M.dirtyChunks) { app.roads.build(c); app.trees.build(c); } M.dirtyChunks.clear(); }
-  if (M.dirtyBuildings.size) { app.blocks.sync([...M.dirtyBuildings]); M.dirtyBuildings.clear(); }
+  if (M.dirtyBuildings.size) { app.models.dirty(app.blocks.sync([...M.dirtyBuildings])); M.dirtyBuildings.clear(); }
   const L = v.lighting(dt);
   app.blocks.uniforms.uNight.value = L.night;
+  app.models.update(v.rig, L.night);
+  app.roads.setNight(L.night);
   app.water.update(dt, L.sky);
   app.trees.cull(v.rig.tx, v.rig.tz, v.rig.dist);
   app.pulseObj.update(dt);

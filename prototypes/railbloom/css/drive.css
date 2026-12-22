@@ -20,6 +20,13 @@
 .rb-drv-bar u { display: block; height: 100%; width: 0; background: var(--rb-mint); transition: width .1s linear; }
 .rb-drv-clock { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 64px; padding: 4px 10px; border-radius: 14px; background: var(--rb-glass); border: 1px solid var(--rb-line); }
 .rb-drv-clock[hidden] { display: none; }
+/* phones: Exit and the clock / Missions on the first row, the objective across the whole second row */
+@media (max-width: 560px) {
+  .rb-drv-top { flex-wrap: wrap; row-gap: 6px; }
+  .rb-drv-goal { order: 3; flex-basis: 100%; }
+  .rb-drv-clock, .rb-drv-top > [data-board] { margin-left: auto; }
+  .rb-drv-clock { flex-direction: row; gap: 8px; min-height: 46px; }
+}
 .rb-drv-clock b { font: 800 18px var(--rb-head); font-variant-numeric: tabular-nums; }
 .rb-drv-clock small { font: 700 11px var(--rb-font); color: var(--rb-amber); white-space: nowrap; }
 .rb-drv-clock small.silver { color: #cfd8e2; } .rb-drv-clock small.bronze { color: #e0a070; } .rb-drv-clock small.late { color: var(--rb-coral); }
@@ -40,6 +47,7 @@
 .rb-drv-map canvas { width: 100%; height: 100%; display: block; }
 .rb-drv-map kbd { position: absolute; right: 5px; bottom: 5px; }
 .rb-drv-map.big { right: 50%; transform: translateX(50%); border-radius: 20px; opacity: .92; z-index: 2; }
+.rb-drv-mapbig .rb-drv-left, .rb-drv-mapbig .rb-drv-label, .rb-drv-mapbig .rb-drv-arrow { visibility: hidden; }
 
 /* the objective on screen / at the edge */
 .rb-drv-label { position: absolute; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 12px; background: rgba(14, 22, 36, .86); border: 1px solid rgba(242, 184, 75, .7); font-weight: 700; font-size: 13px; white-space: nowrap; }

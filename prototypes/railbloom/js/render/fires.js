@@ -129,7 +129,7 @@ export function createFires({ scene, mirror, renderer = null }) {
           owe -= 1;
           const x = x0 + rnd() * w, z = z0 + rnd() * d;
           if (rnd() < 0.62) glow.emit({ x, y: top + rnd() * 0.08, z, vx: (rnd() - 0.5) * 0.15, vy: 0.5 + rnd() * 0.6, vz: (rnd() - 0.5) * 0.15, life: 0.45 + rnd() * 0.45, size: 0.26 + rnd() * 0.2, size1: 0.06, color: rnd() < 0.3 ? '#ffd36a' : '#ff7a24', color1: '#c02a08', alpha: 0.95, alpha1: 0, drag: 1.2, rise: 0.4 });
-          else smoke.emit({ x, y: top + 0.15, z, vx: 0.12 + (rnd() - 0.5) * 0.1, vy: 0.45 + rnd() * 0.3, vz: 0.05 + (rnd() - 0.5) * 0.1, life: 3.2 + rnd() * 2.2, size: 0.35, size1: 1.6 + rnd() * 0.9, color: '#3a3532', color1: '#8a8682', alpha: 0.75, alpha1: 0, drag: 0.25, rise: 0.05 });
+          else smoke.emit({ x, y: top + 0.15, z, vx: 0.12 + (rnd() - 0.5) * 0.1, vy: 0.45 + rnd() * 0.3, vz: 0.05 + (rnd() - 0.5) * 0.1, life: 3.2 + rnd() * 2.2, size: 0.3, size1: 1.0 + rnd() * 0.6, color: '#4a4440', color1: '#a8a49e', alpha: 0.55, alpha1: 0, drag: 0.25, rise: 0.05 });
         }
         acc.set(b.id, owe);
       }

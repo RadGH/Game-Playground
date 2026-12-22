@@ -275,7 +275,7 @@ export function createTogether(app) {
     const M = app.mirror, r = remote.room(); if (!r) return '<p class="rb-note">Joining…</p>';
     const me = app.pid, iHost = r.host === me, shared = !!M.options.sharedMoney;
     const myLand = M.parcels.filter(p => p.owner === me);
-    if (qrOpen && qrFor !== r.code) { qrFor = r.code; qrHtml = ''; qrSvg(inviteLink(r.code)).then(s => { qrHtml = s; app.windows.find('players')?.render(); }).catch(() => { qrHtml = '<p class="rb-note">The QR code could not be drawn.</p>'; }); }
+    if (qrOpen && qrFor !== r.code) { qrFor = r.code; qrHtml = ''; qrSvg(inviteLink(r.code)).then(s => { qrHtml = s; app.windows.find('players')?.render(); }).catch(() => { qrHtml = '<p class="rb-note">The QR code could not be drawn — copy the link instead.</p>'; app.windows.find('players')?.render(); }); }
     const st = remote.state;
     const row = p => {
       const pl = M.players[p.pid] || {}, mine = p.pid === me;

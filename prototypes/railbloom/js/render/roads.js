@@ -43,7 +43,7 @@ function roadAtlas() {
 export function createRoads({ scene, mirror }) {
   const W = mirror.world, group = new THREE.Group(); group.name = 'roads';
   scene.add(group);
-  const mat = new THREE.MeshStandardMaterial({ map: roadAtlas(), roughness: 0.88, metalness: 0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const mat = new THREE.MeshStandardMaterial({ map: roadAtlas(), roughness: 0.88, metalness: 0, side: THREE.DoubleSide, emissive: '#ffb860', emissiveIntensity: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   const meshes = new Array(CN * CN).fill(null);
 
   const yOf = (i) => {
@@ -132,7 +132,9 @@ export function createRoads({ scene, mirror }) {
   }
 
   for (let c = 0; c < CN * CN; c++) build(c);
-  return { group, build, meshes };
+  // street lights at night: the roads take a warm glow (the night picture reads as a lit street plan)
+  const setNight = (k) => { mat.emissiveIntensity = k * 0.16; };
+  return { group, build, meshes, setNight };
 }
 
 /** A tunnel mouth at (x, z) facing link direction d (pointing into the hill), set into the slope. */

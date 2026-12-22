@@ -71,6 +71,7 @@ export function createBlocks({ scene, mirror, data }) {
   mat.customProgramCacheKey = () => 'railbloom-blocks';
 
   const meshes = new Array(CN * CN).fill(null), chunkOf = new Map();
+  const nearSet = new Set();          // chunks the City Kit models draw (models.js): here only their scaffolding
   const c3 = new THREE.Color();
 
   function build(c) {
@@ -108,6 +109,7 @@ export function createBlocks({ scene, mirror, data }) {
     for (const id of [...chunkOf.entries()].filter(([, cc]) => cc === c).map(([k]) => k)) {
       const b = mirror.buildings[id];
       if (!b) { chunkOf.delete(id); continue; }
+      if (nearSet.has(c) && b.s !== BST.BUILDING) continue;
       const D = b.civic ? data.byId[b.kind] : null;
       const key = b.civic ? 'civic' : b.kind, row = ROW[key] ?? 3, age = Math.min(3, b.age || 0);
       const pal = PALETTE[key][age], seed = b.seed || b.id;
@@ -188,7 +190,8 @@ export function createBlocks({ scene, mirror, data }) {
     return dirty;
   }
   sync(Object.keys(mirror.buildings).map(Number));
-  return { group, sync, build, uniforms: U, material: mat, meshes, chunkOf };
+  function setNear(c, on) { if (on === nearSet.has(c)) return; if (on) nearSet.add(c); else nearSet.delete(c); build(c); }
+  return { group, sync, build, setNear, uniforms: U, material: mat, meshes, chunkOf };
 }
 
 // how each placed building looks as a block until its City Kit model is drawn

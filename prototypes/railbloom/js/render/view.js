@@ -83,7 +83,7 @@ export function createView({ canvas, mirror, settings }) {
     sun.color.copy(C.sunDay).lerp(C.sunDusk, duskK * 0.8);
     sun.intensity = 0.45 + 2.2 * dayK;
     if (dayK < 0.3) sun.color.lerp(new THREE.Color('#9fb4ff'), 1 - dayK / 0.3);   // moonlight
-    hemi.intensity = 0.62 + 0.58 * dayK;
+    hemi.intensity = 0.78 + 0.42 * dayK;
     hemi.color.set('#dfeeff').lerp(new THREE.Color('#5a6aa0'), 1 - dayK);
     renderer.toneMappingExposure = 0.85 + 0.25 * dayK;
     // the sun swings across the sky; the shadow box follows the view

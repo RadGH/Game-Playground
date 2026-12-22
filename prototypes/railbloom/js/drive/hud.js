@@ -65,7 +65,7 @@ export function createDriveHud({ onExit, onBoard }) {
   }
   new ResizeObserver(layout).observe(top);
   addEventListener('resize', layout);
-  function setBig(v) { big = v; mapBtn.classList.toggle('big', big); layout(); }
+  function setBig(v) { big = v; mapBtn.classList.toggle('big', big); root.classList.toggle('rb-drv-mapbig', big); layout(); }
 
   // ---- the map, painted once: water, land by height, woods, roads, buildings
   const base = new OffscreenCanvas(N, N), bg = base.getContext('2d');
@@ -89,7 +89,7 @@ export function createDriveHud({ onExit, onBoard }) {
     const fx = Math.sin(me.yaw), fz = Math.cos(me.yaw), rx = -fz, rz = fx;
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.fillStyle = '#0b1320'; g.fillRect(0, 0, S, S);
-    g.imageSmoothingEnabled = false;
+    g.imageSmoothingEnabled = big;
     // canvas = (k·(right·d), −k·(fwd·d)) + centre, d = world − me
     g.setTransform(k * rx, -k * fx, k * rz, -k * fz, S / 2 - k * (rx * me.x + rz * me.z), S / 2 + k * (fx * me.x + fz * me.z));
     g.globalAlpha = big ? 0.85 : 1;
@@ -180,7 +180,7 @@ export function createDriveHud({ onExit, onBoard }) {
     /** The box arrows and labels stay inside (CSS px): under the top row and the minimap, above the touch controls. */
     safeBox() {
       const tb = top.getBoundingClientRect().bottom, mb = mapBtn.getBoundingClientRect();
-      return { left: 34, right: innerWidth - 34, top: tb + 34, bottom: innerHeight - Math.max(40, touchH + 20), map: mb };
+      return { left: 34, right: innerWidth - 34, top: tb + 34, bottom: innerHeight - Math.max(device === 'touch' ? 40 : 76, touchH + 20), map: mb };
     },
     tick(dt) {
       if (bannerT > 0 && (bannerT -= dt) <= 0) $('[data-banner]').hidden = true;

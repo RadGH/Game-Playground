@@ -456,7 +456,7 @@ export function createDrive(app) {
   function follow(d, dt) {
     const rig = app.view.rig, v = st.veh, heli = st.kind === 'heli', sp = Math.abs(v.speed || 0);
     const fx = Math.sin(d.yaw), fz = Math.cos(d.yaw);
-    const ahead = heli ? 1.0 + sp * 0.35 : 0.5 + sp * 0.4;
+    const ahead = (heli ? 1.0 + sp * 0.35 : 0.5 + sp * 0.4) * (device === 'touch' ? 0.55 : 1);   // phones: the car sits higher, clear of the sticks
     const dist = heli ? 6 + (v.clear || 2) * 1.5 + sp * 0.5 : 3.6 + sp * 0.8;
     const camYaw = cameraYawFor(d.yaw);
     const pitch = clearPitch(d, camYaw, dist, heli ? 60 : 54);
@@ -510,13 +510,12 @@ export function createDrive(app) {
     const box = hud.safeBox(), s = app.view.toScreen(main.x, main.y + 0.4, main.z);
     const onScreen = !s.behind && s.x > box.left && s.x < box.right && s.y > box.top && s.y < box.bottom;
     if (onScreen) { hud.pointer({ x: s.x, y: s.y - 6, off: false }, main.label, dist, main.icon); return; }
-    // off screen: an arrow on the box edge, in the direction it lies (heading-up: right = screen right)
+    // off screen: an arrow circling the vehicle, pointing the way (heading-up: right = screen right), clear of the
+    // vehicle itself, the minimap and the screen's edges
     const fx = Math.sin(d.yaw), fz = Math.cos(d.yaw), rx = -fz, rz = fx, dx = main.x - d.x, dz = main.z - d.z;
     const ux = dx * rx + dz * rz, uy = -(dx * fx + dz * fz), l = Math.hypot(ux, uy) || 1;
-    const me = app.view.toScreen(d.x, d.y, d.z), cx = Math.min(box.right - 20, Math.max(box.left + 20, me.x)), cy = Math.min(box.bottom - 20, Math.max(box.top + 20, me.y));
-    const tx = ux / l, ty = uy / l;
-    const k = Math.min(tx > 0 ? (box.right - cx) / tx : tx < 0 ? (box.left - cx) / tx : Infinity, ty > 0 ? (box.bottom - cy) / ty : ty < 0 ? (box.top - cy) / ty : Infinity);
-    let px = cx + tx * k, py = cy + ty * k;
+    const tx = ux / l, ty = uy / l, me = app.view.toScreen(d.x, d.y, d.z), R = Math.min(110, Math.max(80, innerWidth * 0.2));
+    let px = Math.min(innerWidth - 30, Math.max(30, me.x + tx * R)), py = Math.min(innerHeight - 40, Math.max(box.top, me.y + ty * R));
     const mb = box.map;
     if (px > mb.left - 34 && py < mb.bottom + 34) py = Math.max(py, mb.bottom + 34);
     hud.pointer({ x: px, y: py, off: true, angle: Math.atan2(tx, -ty) }, main.label, dist, main.icon);

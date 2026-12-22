@@ -145,7 +145,7 @@ export function createCouncil(app) {
     } });
     for (const a of list) seen[a.id] = last[a.id]?.head;
     app.hud.badge('council', 0);
-    w.body.addEventListener('click', (e) => {
+    w.el.addEventListener('click', (e) => {
       const ad = e.target.closest('[data-adv]'); if (ad) { cur = ad.dataset.adv; w.render(); return; }
       if (e.target.closest('[data-back]')) { cur = null; w.render(); return; }
       const tp = e.target.closest('[data-tip]');

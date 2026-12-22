@@ -159,7 +159,7 @@ export function createTogether(app) {
         </section>
         <section class="rb-tg-card">
           ${mine?.length ? `<div class="rb-h3">${icon('star', 16)}Your regions</div><ul class="rb-tg-games">${mine.map(g => card(g, 'rejoin', 'Go back in')).join('')}</ul>` : ''}
-          <div class="rb-h3 rb-tg-h3row">${icon('globe', 16)}Open regions<button class="rb-btn rb-small" data-tg="refresh" ${st === 'open' ? '' : 'disabled'}>${icon('repeat-2', 16)}Refresh</button></div>
+          <div class="rb-h3 rb-tg-h3row"><span>${icon('globe', 16)}Open regions</span><button class="rb-btn rb-small" data-tg="refresh" ${st === 'open' ? '' : 'disabled'}>${icon('repeat-2', 16)}Refresh</button></div>
           ${games == null ? '<p class="rb-note">Looking…</p>' : games.length ? `<ul class="rb-tg-games">${games.map(g => card(g, 'join-open', 'Join')).join('')}</ul>` : '<p class="rb-note">No open regions right now. Host one — public regions show here for everyone.</p>'}
         </section>
       </div></div></div>`;

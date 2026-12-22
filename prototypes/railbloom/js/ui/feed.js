@@ -43,7 +43,7 @@ export function createFeed(app) {
           </article>`).join('')}</div>`;
       } });
     markSeen();
-    w.body.addEventListener('click', (e) => {
+    w.el.addEventListener('click', (e) => {
       const g = e.target.closest('[data-go]'); if (!g) return;
       const p = M.feed.find(x => x.id === +g.dataset.go); if (!p) return;
       w.close();

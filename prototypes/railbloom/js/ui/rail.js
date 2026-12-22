@@ -141,7 +141,7 @@ export function createRailUI(app) {
         </div>`;
       }).join('')}</div>`;
     } });
-    w.body.addEventListener('click', async (e) => {
+    w.el.addEventListener('click', async (e) => {
       const t = e.target.closest('[data-t]'), rm = e.target.closest('[data-rm]');
       if (t) { const [id, d] = t.dataset.t.split(':'); const L = M.lines.find(l => l.id === id); const r = await app.host.command({ type: 'lineEdit', id, trains: L.trains + +d }); if (!r.ok) app.toast(r.why, 'bad'); }
       if (rm) { const r = await app.host.command({ type: 'lineEdit', id: rm.dataset.rm, remove: true }); if (!r.ok) app.toast(r.why, 'bad'); }

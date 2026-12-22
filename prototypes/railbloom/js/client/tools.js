@@ -21,10 +21,11 @@ export function line8(a, b) {
   return out;
 }
 
-export function createTools({ mirror, ghost, host, ui, pid, sound }) {
+export function createTools({ mirror, ghost, host, ui, pid: pidOf, sound }) {
+  const me = typeof pidOf === 'function' ? pidOf : () => pidOf;     // the player id can change (playing together)
   let tool = { kind: 'look' }, a = null, plan = null, pending = null, hoverPt = null, rot = 0;
 
-  const money = () => mirror.money(pid);
+  const money = () => mirror.money(me());
   const fmtC = n => '₡' + Math.round(n).toLocaleString('en-US');
 
   function preview(p) {
@@ -32,7 +33,7 @@ export function createTools({ mirror, ghost, host, ui, pid, sound }) {
     const k = tool.kind;
     if (k === 'road') {
       const path = line8(a || p, p);
-      plan = { cmd: { type: 'road', kind: tool.road, path }, r: planRoad(mirror, pid, { kind: tool.road, path }) };
+      plan = { cmd: { type: 'road', kind: tool.road, path }, r: planRoad(mirror, me(), { kind: tool.road, path }) };
       const r = plan.r;
       if (r.ok) {
         ghost.setTiles(r.tiles.map(t => ({ x: t.x, z: t.z, color: t.struct === STRUCT.BRIDGE ? GHOST.bridge : t.struct === STRUCT.TUNNEL ? GHOST.tunnel : GHOST.ok })));
@@ -48,13 +49,13 @@ export function createTools({ mirror, ghost, host, ui, pid, sound }) {
     } else if (k === 'zone' || k === 'clear') {
       const s = a || p, rect = [s.tx, s.tz, p.tx, p.tz];
       if (k === 'zone') {
-        const r = planZone(mirror, pid, { zone: tool.zone, den: tool.den, rect });
+        const r = planZone(mirror, me(), { zone: tool.zone, den: tool.den, rect });
         plan = { cmd: { type: 'zone', zone: tool.zone, den: tool.den, rect }, r };
         const col = tool.zone === ZONE.RES ? GHOST.zoneR : tool.zone === ZONE.COM ? GHOST.zoneC : tool.zone === ZONE.IND ? GHOST.zoneI : GHOST.clear;
         ghost.setTiles(r.tiles.map(i => ({ x: i % N, z: Math.floor(i / N), color: col })));
         ui.status(r.ok ? `${r.tiles.length} tiles${r.cost ? ' · ' + fmtC(r.cost) : ''}` : r.why, r.ok ? 'ok' : 'bad');
       } else {
-        const r = planClear(mirror, pid, { rect });
+        const r = planClear(mirror, me(), { rect });
         plan = { cmd: { type: 'clear', rect }, r };
         const list = [];
         for (const i of r.roads || []) list.push({ x: i % N, z: Math.floor(i / N), color: GHOST.clear });
@@ -66,7 +67,7 @@ export function createTools({ mirror, ghost, host, ui, pid, sound }) {
     } else if (k === 'place') {
       const D = mirror._D.byId[tool.id], [w, d] = footprint(D, rot);
       const x = p.tx - Math.floor((w - 1) / 2), z = p.tz - Math.floor((d - 1) / 2);
-      const r = placeCheck(mirror, pid, { id: tool.id, x, z, rot });
+      const r = placeCheck(mirror, me(), { id: tool.id, x, z, rot });
       plan = { cmd: { type: 'place', id: tool.id, x, z, rot }, r };
       ghost.setTiles([]);
       ghost.setBox({ x, z, w, d, h: Math.max(0.3, (D.h || 3) * FLOOR), color: r.ok ? GHOST.ok : GHOST.bad });

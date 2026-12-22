@@ -99,7 +99,8 @@ export function createSim({ data, tuning, state = null, opts = {} }) {
       S._bchg.clear();
     }
     out.towns = S.towns; out.parcels = S.parcels; out.players = S.players; out.order = S.order; out.options = S.options;
-    if (S.day % DAYS_PER_MONTH === 0 || S._townsDirty) { out.month = { budget: S.budget, grids: S.grids, history: S.history.slice(-1), researchParts: S.researchParts, milestones: S.milestones }; S._townsDirty = false; }
+    if ((S.day % DAYS_PER_MONTH === 0 && S._monthSent !== S.day) || S._townsDirty) {
+      S._monthSent = S.day; out.month = { budget: S.budget, grids: S.grids, history: S.history.slice(-1), researchParts: S.researchParts, milestones: S.milestones }; S._townsDirty = false; }
     if (S._mapsDirty) { out.maps = { traffic: S.maps.traffic.slice() }; S._mapsDirty = false; }
     if (S._events && S._events.length) { for (const e of S._events) feedEvent(S, e); out.events = S._events; S._events = []; }
     if (S._feedDirty) { out.feed = S.feed; S._feedDirty = false; }

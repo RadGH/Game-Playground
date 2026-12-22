@@ -78,9 +78,9 @@ export function createPanels(app) {
           return `<div class="rb-list">${mirror.towns.map(o => `<button class="rb-li rb-btn" data-goto="${o.id}" style="justify-content:flex-start">${icon('landmark', 18)}<span class="rb-grow" style="text-align:left"><b>${esc(o.name)}</b><small>${fmt(o.pop)} people · Reach ${fmt(o.reach)} · ${esc(mirror.players[o.owner]?.name)}</small></span></button>`).join('') || '<p class="rb-note">No towns yet.</p>'}</div>`;
         }
       } });
-    w.body.addEventListener('input', e => { const k = e.target.dataset.tax; if (k) { e.target.parentElement.querySelector('b').textContent = e.target.value + '%'; } });
-    w.body.addEventListener('change', e => { const k = e.target.dataset.tax; if (k) app.host.command({ type: 'tax', town: tid, kind: k, value: +e.target.value }); });
-    w.body.addEventListener('click', async e => {
+    w.el.addEventListener('input', e => { const k = e.target.dataset.tax; if (k) { e.target.parentElement.querySelector('b').textContent = e.target.value + '%'; } });
+    w.el.addEventListener('change', e => { const k = e.target.dataset.tax; if (k) app.host.command({ type: 'tax', town: tid, kind: k, value: +e.target.value }); });
+    w.el.addEventListener('click', async e => {
       const g = e.target.closest('[data-goto]'); if (g) { const o = mirror.towns[+g.dataset.goto]; w.close(); app.view.flyTo(o.hall[0], o.hall[1], 60); return; }
       if (e.target.closest('[data-rename]')) { const { askText } = await import('../../../../shared/dialog.js'); const n = await askText({ title: 'Rename town', value: mirror.towns[tid].name, maxLength: 28 }); if (n) { const r = await app.host.command({ type: 'rename', town: tid, name: n }); if (!r.ok) app.toast(r.why, 'bad'); w.render(); } }
     });
@@ -111,7 +111,7 @@ export function createPanels(app) {
       return `<div class="rb-views">${VIEWS.map(x => `<button class="rb-btn rb-small" data-view="${x.id}" aria-pressed="${x.id === cur}">${icon(x.icon, 18)}${x.name}</button>`).join('')}</div>
         ${v && v.ramp ? `<div class="rb-legend"><span>Low</span><i style="background:linear-gradient(90deg, rgb(${RAMPS[v.ramp](0)}), rgb(${RAMPS[v.ramp](0.5)}), rgb(${RAMPS[v.ramp](1)}))"></i><span>High</span></div>` : ''}`;
     } });
-    w.body.addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) { app.setView(b.dataset.view); w.render(); } });
+    w.el.addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) { app.setView(b.dataset.view); w.render(); } });
   }
 
   // ---------------------------------------------------------------- land tile card
@@ -129,11 +129,11 @@ export function createPanels(app) {
         ${foot}
         ${P.owner === app.pid && mirror.order.length > 1 ? `<div class="rb-h3">Who may build here</div><div class="rb-list">${mirror.order.filter(id => id !== app.pid).map(id => `<label class="rb-li"><span class="rb-grow">${esc(mirror.players[id].name)}</span><input type="checkbox" data-share="${id}" ${P.access.includes(id) ? 'checked' : ''}></label>`).join('')}</div>` : ''}`;
     } });
-    w.body.addEventListener('click', async e => {
+    w.el.addEventListener('click', async e => {
       if (e.target.closest('[data-buy]')) { const r = await app.host.command({ type: 'buy', parcel: pi }); if (!r.ok) app.toast(r.why, 'bad'); else { app.sound('buy'); app.terrain.paintParcels(app.pid); } w.render(); }
       if (e.target.closest('[data-hall]')) { w.close(); app.hud.setGroup('services'); app.tools.set({ kind: 'place', id: 'townhall' }); app.hud.opts(); const x = (pi % PN) * 32 + 16, z = Math.floor(pi / PN) * 32 + 16; app.view.flyTo(x, z, 70); }
     });
-    w.body.addEventListener('change', async e => { const s = e.target.dataset.share; if (s) await app.host.command({ type: 'share', parcel: pi, who: s, on: e.target.checked }); });
+    w.el.addEventListener('change', async e => { const s = e.target.dataset.share; if (s) await app.host.command({ type: 'share', parcel: pi, who: s, on: e.target.checked }); });
     follow(w, () => JSON.stringify(mirror.parcels[pi]) + mirror.money(app.pid));
   }
 

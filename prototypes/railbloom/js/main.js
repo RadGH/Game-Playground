@@ -21,6 +21,7 @@ import { createMirror } from './client/mirror.js';
 import { createLocalHost } from './client/host-link.js';
 import { createControls } from './client/controls.js';
 import { createTools } from './client/tools.js';
+import { createTogether } from './ui/together.js';
 import { createView } from './render/view.js';
 import { createTerrain } from './render/terrain.js';
 import { createWater } from './render/water.js';
@@ -60,6 +61,7 @@ const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.strin
 
 const app = { pid: 'p1', speed: 0, mode: 'boot', settings, viewId: 'none' };
 window.__railbloom = app;
+Object.assign(app, { play, title, buildWorld });     // for js/ui/together.js (playing together)
 // Claude's game-eye (game-standards §7) and the screen walk read the game through this
 window.gameEye = { app, state: () => ({ mode: app.mode, ...stateSummary() }) };
 
@@ -102,6 +104,7 @@ async function boot() {
     onError: (why) => { console.error('host', why); app.toast('The town clerk tripped — see Report a bug', 'bad'); },
   });
   app.mirror.on('event', onEvent);
+  app.together = createTogether(app);
   app.audio = createAudio(app);
 
   progress('Drawing the land', 0.5);
@@ -112,12 +115,14 @@ async function boot() {
   document.getElementById('boot').classList.add('gone');
   setTimeout(() => document.getElementById('boot').remove(), 600);
   title();
+  const joinCode = new URLSearchParams(location.search).get('join');      // an invite link joins at once
+  if (joinCode) app.together.join(joinCode);
   requestAnimationFrame(frame);
 }
 const titleSeed = () => (Math.floor(Date.now() / 86400000) * 7919) % 100000 + 1;
 
 // ---------------------------------------------------------------- the world's drawing (rebuilt for every snapshot)
-function buildWorld() {
+function buildWorld(keepCamera = false) {
   const M = app.mirror;
   if (!app.view) app.view = createView({ canvas: document.getElementById('view'), mirror: M, settings });
   const scene = app.view.scene;
@@ -140,7 +145,7 @@ function buildWorld() {
   // look at your first town, or the middle of the map
   const t = M.towns.find(x => x.owner === app.pid) || M.towns[0];
   const r = app.view.rig;
-  if (t) { r.tx = t.hall[0]; r.tz = t.hall[1]; r.dist = 80; } else { r.tx = N / 2; r.tz = N / 2; r.dist = 330; }
+  if (!keepCamera) { if (t) { r.tx = t.hall[0]; r.tz = t.hall[1]; r.dist = 80; } else { r.tx = N / 2; r.tz = N / 2; r.dist = 330; } }
   app.view.place();
   if (app.hud) { app.hud.refresh(); app.terrain.paintParcels(app.pid); }
 }
@@ -181,6 +186,7 @@ function frame(now) {
 
 // ---------------------------------------------------------------- title
 function title() {
+  if (app.host?.kind === 'remote') { app.together.leave(); return; }     // out of a shared region first (it comes back here)
   app.mode = 'title';
   document.body.dataset.mode = 'title';
   app.setSpeed?.(0);
@@ -209,7 +215,7 @@ function title() {
     if (t === 'continue') { const d = await app.saves.read(latest.slot); if (d) { await app.host.load(d); app.saveSlot = latest.slot; play(); } }
     else if (t === 'new') newRegion();
     else if (t === 'load') loadWindow();
-    else if (t === 'together') tell({ title: 'Play together', text: 'Hosting and joining a shared region open with the room server — coming in the next update of this build.' });
+    else if (t === 'together') app.together.openLobby();
     else if (t === 'news') app.news.open();
     else if (t === 'credits') app.credits.open();
     else if (t === 'settings') settingsWindow();
@@ -278,7 +284,7 @@ function play() {
     app.ghost = app.ghostObj;
     // the tools talk to the HUD's status line and confirm bar (made just after them)
     const ui = { status: (...x) => app.hud?.ui.status(...x), offer: (...x) => app.hud?.ui.offer(...x), toast: (...x) => app.toast(...x), openParcel: (pi) => app.openParcel(pi), toolChanged: () => app.hud?.ui.toolChanged() };
-    app.tools = createTools({ mirror: app.mirror, ghost: app.ghostObj, host: app.host, ui, pid: app.pid, sound: k => app.sound(k) });
+    app.tools = createTools({ mirror: app.mirror, ghost: app.ghostObj, host: { command: (c) => app.host.command(c) }, ui, pid: () => app.pid, sound: k => app.sound(k) });
     app.hud = createHud(app);
     app.panels = createPanels(app);
     app.council = createCouncil(app);
@@ -342,6 +348,7 @@ function stateSummary() {
 let autosaveTimer = 0;
 function startAutosave() { clearInterval(autosaveTimer); autosaveTimer = setInterval(() => { if (app.mode === 'play' && app.speed && !app.noAutosave) saveNow(true); }, 120000); }
 async function saveNow(quiet = false) {
+  if (quiet && app.host?.kind === 'remote') return;     // a shared region saves itself on the server; ☰ Save keeps a copy here
   if (!app.saveSlot) app.saveSlot = app.saves.newSlot(app.regionName || 'My region');
   const data = await app.host.save();
   const M = app.mirror, pop = M.towns.reduce((s, t) => s + t.pop, 0);
@@ -356,7 +363,7 @@ function loadWindow() {
     const list = app.saves.list();
     return list.length ? `<div class="rb-list">${list.map(s => `<div class="rb-li"><div class="rb-grow"><b>${esc(s.name)}</b><small>${esc(s.when || '')} · ${fmt(s.pop || 0)} people · ${s.towns || 0} towns · ${esc(s.age || '')}</small></div><button class="rb-btn rb-small rb-primary" data-open="${s.slot}">Open</button><button class="rb-btn rb-small rb-danger" data-del="${s.slot}" aria-label="Delete">${icon('trash-2', 16)}</button></div>`).join('')}</div>` : '<p class="rb-note">No saved regions on this device.</p>';
   } });
-  w.body.addEventListener('click', async (e) => {
+  w.el.addEventListener('click', async (e) => {
     const o = e.target.closest('[data-open]'), d = e.target.closest('[data-del]');
     if (o) { const data = await app.saves.read(o.dataset.open); if (!data) { app.toast('That save could not be read', 'bad'); return; } w.close(); await app.host.load(data); app.saveSlot = o.dataset.open; app.regionName = app.saves.list().find(s => s.slot === o.dataset.open)?.name; play(); }
     if (d && await ask({ title: 'Delete this save?', text: 'It cannot be brought back.', ok: 'Delete', danger: true })) { app.saves.remove(d.dataset.del); w.render(); }
@@ -366,18 +373,20 @@ function loadWindow() {
 // ---------------------------------------------------------------- menu + settings
 function menu() {
   const w = app.windows.open({ id: 'menu', title: 'Menu', size: 'narrow', render: () => `<div class="rb-menu-list">
+      <button class="rb-btn" data-m="players">${icon('users', 18)}Players</button>
       <button class="rb-btn" data-m="save">${icon('save', 18)}Save</button>
-      <button class="rb-btn" data-m="load">${icon('folder-open', 18)}Load</button>
+      ${app.together?.active ? '' : `<button class="rb-btn" data-m="load">${icon('folder-open', 18)}Load</button>`}
       <button class="rb-btn" data-m="settings">${icon('settings', 18)}Settings</button>
       <button class="rb-btn" data-m="news">${icon('newspaper', 18)}What's new</button>
       <button class="rb-btn" data-m="bug">${icon('bug', 18)}Report a bug</button>
       <button class="rb-btn" data-m="lag">${icon('activity', 18)}Send a lag report</button>
       <button class="rb-btn" data-m="credits">${icon('info', 18)}Credits</button>
-      <button class="rb-btn" data-m="title">${icon('log-out', 18)}Save and go to the title</button>
+      <button class="rb-btn" data-m="title">${icon('log-out', 18)}${app.together?.active ? 'Leave the region' : 'Save and go to the title'}</button>
     </div>` });
-  w.body.addEventListener('click', async (e) => {
+  w.el.addEventListener('click', async (e) => {
     const m = e.target.closest('[data-m]')?.dataset.m; if (!m) return;
-    if (m === 'save') { await saveNow(); }
+    if (m === 'players') { w.close(); app.together.openPlayers(); }
+    else if (m === 'save') { await saveNow(); }
     else if (m === 'load') { w.close(); loadWindow(); }
     else if (m === 'settings') { w.close(); settingsWindow(); }
     else if (m === 'news') { w.close(); app.news.open(); }
@@ -396,7 +405,7 @@ function settingsWindow() {
     <div class="rb-field"><label>Day and night</label>${seg('daynight', [['cycle', 'Cycle'], ['day', 'Always day'], ['night', 'Always night']])}</div>
     <div class="rb-field"><label>Next-step tips</label>${seg('guide', [[true, 'Show'], [false, 'Hide']])}</div>
     ${audioSettingsHtml(settings)}` });
-  w.body.addEventListener('click', (e) => {
+  w.el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-s]'); if (!b) return;
     const k = b.dataset.s, raw = b.dataset.v, v = raw === 'true' ? true : raw === 'false' ? false : isNaN(+raw) ? raw : +raw;
     settings[k] = v; saveSettings();
@@ -405,7 +414,7 @@ function settingsWindow() {
     if (k === 'guide') { app.hideGuide = !v; app.hud?.refresh(); }
     w.render();
   });
-  bindAudioSettings(w.body, settings, saveSettings, app.audio);
+  bindAudioSettings(w.el, settings, saveSettings, app.audio);
 }
 app.hideGuide = !settings.guide;
 

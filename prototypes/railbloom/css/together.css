@@ -15,6 +15,7 @@
 .rb-tg-codein { font: 800 22px/1 var(--rb-head); letter-spacing: 6px; text-transform: uppercase; text-align: center; max-width: 170px; }
 .rb-tg-hostbtn { margin-top: 18px; }
 .rb-tg-h3row { justify-content: space-between; }
+.rb-tg-h3row span { display: flex; align-items: center; gap: 8px; }
 .rb-tg-games { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .rb-tg-game { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .04); border: 1px solid var(--rb-line); }
 .rb-tg-game small { color: var(--rb-dim); font-size: 13px; }

@@ -70,5 +70,6 @@ export function createRails({ scene, mirror, terrain, quality = 'medium' }) {
       trains.update(runner.poses());
     },
     trains: () => runner?.trains() || [],
+    poses: (out) => runner?.poses(out) || [],
   };
 }

@@ -41,6 +41,7 @@ import { createRailUI } from './ui/rail.js';
 import { createModels } from './render/models.js';
 import { startCloud } from './client/cloud.js';
 import { createDrive } from './drive/drive.js';
+import { createAudio, settingsHtml as audioSettingsHtml, bindSettings as bindAudioSettings } from './audio/audio.js';
 import { createFires } from './render/fires.js';
 
 const url = p => new URL(p, import.meta.url);
@@ -89,7 +90,7 @@ async function boot() {
   });
   app.saves = saveStore();
   startCloud(app);
-  app.sound = () => {};
+  app.sound = (k, at) => app.audio?.sound(k, at);
   createPadNav({ busy: () => app.mode === 'play' && !app.windows.count(), back: () => { const w = app.windows.top(); if (w) { w.close(); return true; } return false; } });
   tunePanel({ game: 'railbloom', tuning: T, onChange: () => app.host?.tune(T) });
 
@@ -101,6 +102,7 @@ async function boot() {
     onError: (why) => { console.error('host', why); app.toast('The town clerk tripped — see Report a bug', 'bad'); },
   });
   app.mirror.on('event', onEvent);
+  app.audio = createAudio(app);
 
   progress('Drawing the land', 0.5);
   const latest = app.saves.latest();
@@ -171,6 +173,7 @@ function frame(now) {
   app.pulseObj.update(dt);
   app.rails.update(dt, app.mode === 'play' ? app.speed : 1);
   app.traffic.update(dt, v.rig);
+  app.audio?.update(dt);
   app.lag?.mid?.();
   v.renderer.render(v.scene, v.camera);
   app.lag?.end?.();
@@ -332,7 +335,7 @@ function onEvent(e) {
 
 function stateSummary() {
   const M = app.mirror;
-  return { mode: app.mode, day: M?.day, age: M?.age, towns: M?.towns?.map(t => ({ n: t.name, pop: t.pop, reach: t.reach })), buildings: M ? Object.keys(M.buildings).length : 0, money: M?.money(app.pid), speed: app.speed, quality: settings.quality, cam: app.view ? { x: Math.round(app.view.rig.tx), z: Math.round(app.view.rig.tz), d: Math.round(app.view.rig.dist) } : null };
+  return { mode: app.mode, day: M?.day, age: M?.age, towns: M?.towns?.map(t => ({ n: t.name, pop: t.pop, reach: t.reach })), buildings: M ? Object.keys(M.buildings).length : 0, money: M?.money(app.pid), speed: app.speed, quality: settings.quality, audio: app.audio?.state?.(), cam: app.view ? { x: Math.round(app.view.rig.tx), z: Math.round(app.view.rig.tz), d: Math.round(app.view.rig.dist) } : null };
 }
 
 // ---------------------------------------------------------------- saves
@@ -391,7 +394,8 @@ function settingsWindow() {
     <div class="rb-field"><label>Frame rate limit</label>${seg('frameCap', [[30, '30'], [60, '60'], [120, '120'], [0, 'No limit']])}</div>
     <div class="rb-field"><label>Render scale</label>${seg('scale', [[0.5, '50%'], [0.75, '75%'], [1, '100%']])}</div>
     <div class="rb-field"><label>Day and night</label>${seg('daynight', [['cycle', 'Cycle'], ['day', 'Always day'], ['night', 'Always night']])}</div>
-    <div class="rb-field"><label>Next-step tips</label>${seg('guide', [[true, 'Show'], [false, 'Hide']])}</div>` });
+    <div class="rb-field"><label>Next-step tips</label>${seg('guide', [[true, 'Show'], [false, 'Hide']])}</div>
+    ${audioSettingsHtml(settings)}` });
   w.body.addEventListener('click', (e) => {
     const b = e.target.closest('[data-s]'); if (!b) return;
     const k = b.dataset.s, raw = b.dataset.v, v = raw === 'true' ? true : raw === 'false' ? false : isNaN(+raw) ? raw : +raw;
@@ -401,6 +405,7 @@ function settingsWindow() {
     if (k === 'guide') { app.hideGuide = !v; app.hud?.refresh(); }
     w.render();
   });
+  bindAudioSettings(w.body, settings, saveSettings, app.audio);
 }
 app.hideGuide = !settings.guide;
 

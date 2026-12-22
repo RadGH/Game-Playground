@@ -1,0 +1,211 @@
+{
+ "wallMins": 120,
+ "speed": 3,
+ "seats": 8,
+ "gameMinutes": 78.5,
+ "rows": [
+  {
+   "wallMin": 0,
+   "gameMin": 0,
+   "tag": "start",
+   "heapMB": 29.3,
+   "rssMB": 136.6,
+   "stepMeanMs": 10.3,
+   "stepMaxMs": 74.5,
+   "clock": 0,
+   "slots": 276,
+   "alive": 275,
+   "buildings": 0,
+   "orders": 9,
+   "fields": 9,
+   "ages": "1 1 1 1 1 1 1 1",
+   "strength": 1,
+   "timeline": 9,
+   "saveKB": 327,
+   "gzKB": 19,
+   "saveMs": 9.5,
+   "pageKBs": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "errors": 0
+  },
+  {
+   "wallMin": 10,
+   "gameMin": 27.8,
+   "tag": "",
+   "heapMB": 35.9,
+   "rssMB": 289.9,
+   "stepMeanMs": 8.49,
+   "stepMaxMs": 164.9,
+   "clock": 2.7800000000000002,
+   "slots": 797,
+   "alive": 413,
+   "buildings": 558,
+   "orders": 29,
+   "fields": 24,
+   "ages": "5 6 7 5 6 6 5 6",
+   "strength": 6,
+   "timeline": 80,
+   "saveKB": 826,
+   "gzKB": 130,
+   "saveMs": 28.3,
+   "pageKBs": [
+    0.748,
+    0.971,
+    1.189,
+    0.767,
+    0.55,
+    0.601,
+    1.297,
+    1.1909999999999998
+   ],
+   "errors": 0
+  },
+  {
+   "wallMin": 20,
+   "gameMin": 50.3,
+   "tag": "",
+   "heapMB": 35.7,
+   "rssMB": 285.1,
+   "stepMeanMs": 11.66,
+   "stepMaxMs": 249.5,
+   "clock": 2.2399999999999998,
+   "slots": 797,
+   "alive": 352,
+   "buildings": 320,
+   "orders": 21,
+   "fields": 24,
+   "ages": "5 6 8 5 6 6 5 6",
+   "strength": 10,
+   "timeline": 106,
+   "saveKB": 595,
+   "gzKB": 91,
+   "saveMs": 19,
+   "pageKBs": [
+    0.305,
+    0.306,
+    0.423,
+    0.276,
+    0.27899999999999997,
+    0.29,
+    0.281,
+    0.36200000000000004
+   ],
+   "errors": 0
+  },
+  {
+   "wallMin": 30,
+   "gameMin": 78.5,
+   "tag": "",
+   "heapMB": 35.5,
+   "rssMB": 287.7,
+   "stepMeanMs": 4.13,
+   "stepMaxMs": 104.3,
+   "clock": 2.82,
+   "slots": 797,
+   "alive": 331,
+   "buildings": 321,
+   "orders": 13,
+   "fields": 24,
+   "ages": "5 6 8 5 6 6 5 6",
+   "strength": 17,
+   "timeline": 118,
+   "saveKB": 552,
+   "gzKB": 84,
+   "saveMs": 16.7,
+   "pageKBs": [
+    0.14300000000000002,
+    0.14300000000000002,
+    0.14300000000000002,
+    0.147,
+    0.146,
+    0.14300000000000002,
+    0.14400000000000002,
+    0.14300000000000002
+   ],
+   "errors": 0
+  }
+ ],
+ "errors": [],
+ "logs": [
+  {
+   "at": "2026-12-22T18:44:53.485Z",
+   "what": "server.up",
+   "ws": "ws://0.0.0.0:62870/ws",
+   "build": "soak",
+   "saves": "C:\\Users\\remote\\AppData\\Local\\Temp\\cm-soak-p6yG2Y",
+   "worlds": 0
+  },
+  {
+   "at": "2026-12-22T18:44:53.582Z",
+   "what": "room.create",
+   "code": "QSUL",
+   "public": false,
+   "bots": 7,
+   "ms": 82
+  }
+ ],
+ "bandwidth": {
+  "note": "KB a game second as received off the wire (per-message deflate), per page, over 10 game-second windows",
+  "median": 0.354,
+  "p95": 1.29,
+  "max": 2.281,
+  "pages": [
+   {
+    "seat": 0,
+    "median": 0.321,
+    "max": 2.066,
+    "maxAt": 833
+   },
+   {
+    "seat": 1,
+    "median": 0.355,
+    "max": 2.281,
+    "maxAt": 1389
+   },
+   {
+    "seat": 2,
+    "median": 0.56,
+    "max": 2.25,
+    "maxAt": 1068
+   },
+   {
+    "seat": 3,
+    "median": 0.299,
+    "max": 1.605,
+    "maxAt": 1151
+   },
+   {
+    "seat": 4,
+    "median": 0.314,
+    "max": 1.7009999999999998,
+    "maxAt": 1202
+   },
+   {
+    "seat": 5,
+    "median": 0.365,
+    "max": 1.8259999999999998,
+    "maxAt": 1233
+   },
+   {
+    "seat": 6,
+    "median": 0.33,
+    "max": 2.116,
+    "maxAt": 1451
+   },
+   {
+    "seat": 7,
+    "median": 0.41700000000000004,
+    "max": 1.9169999999999998,
+    "maxAt": 844
+   }
+  ]
+ }
+}

@@ -1,0 +1,399 @@
+{
+ "tag": "after",
+ "view": "phone",
+ "visits": [
+  {
+   "visit": 1,
+   "loadS": 54.5,
+   "titleAt": 8,
+   "marks": [
+    [
+     "title",
+     8
+    ],
+    [
+     "play",
+     12.1
+    ],
+    [
+     "begin",
+     21.3
+    ],
+    [
+     "unpack",
+     25.7
+    ],
+    [
+     "hero out",
+     30.8
+    ],
+    [
+     "close on soldiers",
+     47.2
+    ],
+    [
+     "look round",
+     53.3
+    ],
+    [
+     "hero windows",
+     59.3
+    ],
+    [
+     "end",
+     72.3
+    ]
+   ],
+   "stalls": 111,
+   "over100": 48,
+   "over250": 23,
+   "worstMs": 839,
+   "mid": {
+    "js/client/main.js FrameRequestCallback": [
+     122
+    ],
+    " TimerHandler": [
+     142,
+     155,
+     103,
+     148,
+     134,
+     138,
+     105,
+     139,
+     124,
+     143,
+     116,
+     158
+    ],
+    "tabard/js/anims-extra.js Response.json.then": [
+     163
+    ],
+    " Promise.resolve": [
+     245,
+     208,
+     201,
+     212,
+     215,
+     199,
+     200,
+     229
+    ],
+    "js/client/start-ui.js SECTION.onclick": [
+     105
+    ],
+    "vendor/three/three.core.js Response.arrayBuffer.then": [
+     114
+    ],
+    "tabard/js/tabard.js IMG[src=\"http": [
+     161
+    ]
+   },
+   "stalledMs": 19594,
+   "big": [
+    {
+     "at": 9.1,
+     "ms": 434,
+     "render": 15,
+     "outside": 419,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "418 ms  TimerHandler:setTimeout",
+      "139 ms  TimerHandler:setTimeout"
+     ]
+    },
+    {
+     "at": 9.8,
+     "ms": 587,
+     "render": 16,
+     "outside": 571,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "570 ms tabard/js/anims-extra.js Response.json.then",
+      "64 ms js/client/main.js FrameRequestCallback",
+      "51 ms  TimerHandler:setTimeout"
+     ]
+    },
+    {
+     "at": 11.2,
+     "ms": 403,
+     "render": 22,
+     "outside": 380,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "456 ms  Promise.resolve",
+      "379 ms  TimerHandler:setTimeout",
+      "56 ms  TimerHandler:setTimeout"
+     ]
+    },
+    {
+     "at": 11.8,
+     "ms": 621,
+     "render": 16,
+     "outside": 605,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "456 ms  Promise.resolve",
+      "379 ms  TimerHandler:setTimeout"
+     ]
+    },
+    {
+     "at": 13.3,
+     "ms": 460,
+     "render": 14,
+     "outside": 446,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "443 ms  TimerHandler:setTimeout",
+      "37 ms  TimerHandler:setTimeout"
+     ]
+    },
+    {
+     "at": 14.9,
+     "ms": 549,
+     "render": 15,
+     "outside": 534,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "380 ms  Promise.resolve",
+      "220 ms  TimerHandler:setTimeout"
+     ]
+    },
+    {
+     "at": 16.4,
+     "ms": 526,
+     "render": 15,
+     "outside": 511,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "509 ms  TimerHandler:setTimeout",
+      "37 ms  TimerHandler:setTimeout"
+     ]
+    },
+    {
+     "at": 18.1,
+     "ms": 588,
+     "render": 15,
+     "outside": 573,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "416 ms  Promise.resolve",
+      "188 ms  TimerHandler:setTimeout"
+     ]
+    },
+    {
+     "at": 19.4,
+     "ms": 504,
+     "render": 14,
+     "outside": 490,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "488 ms  TimerHandler:setTimeout",
+      "61 ms  TimerHandler:setTimeout",
+      "33 ms js/client/main.js FrameRequestCallback"
+     ]
+    },
+    {
+     "at": 20.7,
+     "ms": 324,
+     "render": 21,
+     "outside": 303,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "444 ms  Promise.resolve",
+      "301 ms  TimerHandler:setTimeout",
+      "71 ms  TimerHandler:setTimeout"
+     ]
+    },
+    {
+     "at": 21.3,
+     "ms": 608,
+     "render": 15,
+     "outside": 594,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "444 ms  Promise.resolve",
+      "301 ms  TimerHandler:setTimeout"
+     ]
+    },
+    {
+     "at": 23.8,
+     "ms": 583,
+     "render": 15,
+     "outside": 568,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "411 ms  Promise.resolve",
+      "173 ms  TimerHandler:setTimeout"
+     ]
+    },
+    {
+     "at": 25.7,
+     "ms": 417,
+     "render": 15,
+     "outside": 402,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "248 ms  Promise.resolve",
+      "187 ms  TimerHandler:setTimeout"
+     ]
+    },
+    {
+     "at": 27,
+     "ms": 405,
+     "render": 17,
+     "outside": 387,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "238 ms  Promise.resolve",
+      "194 ms  TimerHandler:setTimeout"
+     ]
+    },
+    {
+     "at": 28.4,
+     "ms": 277,
+     "render": 20,
+     "outside": 257,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "273 ms  Promise.resolve",
+      "255 ms  TimerHandler:setTimeout",
+      "49 ms  TimerHandler:setTimeout"
+     ]
+    },
+    {
+     "at": 28.9,
+     "ms": 430,
+     "render": 13,
+     "outside": 417,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "273 ms  Promise.resolve",
+      "255 ms  TimerHandler:setTimeout"
+     ]
+    },
+    {
+     "at": 30.4,
+     "ms": 435,
+     "render": 14,
+     "outside": 420,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "265 ms  Promise.resolve",
+      "178 ms  TimerHandler:setTimeout"
+     ]
+    },
+    {
+     "at": 32.9,
+     "ms": 519,
+     "render": 14,
+     "outside": 504,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "503 ms  TimerHandler:setTimeout",
+      "44 ms  TimerHandler:setTimeout"
+     ]
+    },
+    {
+     "at": 34.1,
+     "ms": 266,
+     "render": 21,
+     "outside": 245,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "447 ms  Promise.resolve",
+      "243 ms  TimerHandler:setTimeout",
+      "55 ms  TimerHandler:setTimeout"
+     ]
+    },
+    {
+     "at": 34.7,
+     "ms": 630,
+     "render": 22,
+     "outside": 608,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "447 ms  Promise.resolve",
+      "243 ms  TimerHandler:setTimeout"
+     ]
+    },
+    {
+     "at": 36.5,
+     "ms": 496,
+     "render": 24,
+     "outside": 472,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "296 ms  Promise.resolve",
+      "177 ms  TimerHandler:setTimeout"
+     ]
+    },
+    {
+     "at": 39.1,
+     "ms": 839,
+     "render": 15,
+     "outside": 823,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "818 ms  TimerHandler:setTimeout",
+      "130 ms  TimerHandler:setTimeout"
+     ]
+    },
+    {
+     "at": 40.8,
+     "ms": 579,
+     "render": 19,
+     "outside": 560,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "398 ms  Promise.resolve",
+      "207 ms  TimerHandler:setTimeout"
+     ]
+    }
+   ],
+   "errors": [],
+   "summary": {
+    "seconds": 65,
+    "fps": 59,
+    "frameMs": {
+     "median": 17,
+     "p95": 45,
+     "p99": 215,
+     "worst": 839
+    },
+    "stalls": {
+     "total": 112,
+     "over100": 48,
+     "over250": 23,
+     "withCompile": 0,
+     "withUploads": 12,
+     "withMemoryDrop": 0,
+     "mostlyUpdate": 0
+    }
+   }
+  }
+ ]
+}

@@ -78,6 +78,8 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
 
   // ---------------------------------------------------------------- the army renderer (Fellhost's three tiers), types baked as they come
   const T = TIERS[quality] || TIERS.medium;
+  /** Wait for the next frame to be drawn (a hidden tab: 100 ms at most). */
+  const nextFrame = () => new Promise(ok => { let done = false; const go = () => { if (!done) { done = true; setTimeout(ok, 0); } }; requestAnimationFrame(go); setTimeout(go, 100); });
   const drawable = k => { const r = rows[k]; return r && r.look && r.draw !== 'wagon' && r.draw !== 'piece' && r.draw !== 'vehicle' && r.draw !== 'structure' && (!r.test || testKinds); };
   const kindFor = (k, g) => {
     const row = rows[k], G = groups[g];
@@ -90,6 +92,9 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
   const army = createArmyRenderer({
     renderer, scene, camera, quality: quality === 'low' ? 'phone' : 'desktop', groundAt: M.walkY,
     qualityOverride: T, nearOnly: s => selected.has(s.id) || (quality !== 'low' && s.isHero && s.side === seatAt()), bakeStore: store, lazyNear: true, standIn: (key, s) => standIn(key, s),
+    // (L1, lag report #326: a type baked during play — its people built, its clips baked, its far cards — comes a frame
+    // at a time, never one long frozen frame)
+    pace: nextFrame,
     // the first types only (what the start shows: the wagon's driver, your Warrior): the wagon's people (workers, club men,
     // spear throwers) bake on the title, in the background, before anyone unpacks (main.js); the rest when first seen
     kinds: ['folk', 'warrior'].filter(drawable).map(k => kindFor(k, 0)),
@@ -386,6 +391,10 @@ const BEAM = new Set(['ray', 'spark']);
       worker.postMessage({ t: 'init', spec, kinds, tuning: T0, seed: 1, data, ages, foes, rules, research, heroes, items, quests, keep });
       for (const st of seats) worker.postMessage({ t: 'seat', seat: { name: st.name, livery: st.livery, team: st.team, empire: !!st.empire } });
       const [r] = await Promise.all([got, army.prepare((t, p) => progress(t, p))]);
+      // (L1, lag report #326) the hero's close-up characters built now: a visit's first Tabard build (its data, face and hair
+      // set-up, ~1 s on a desktop when the baked soldiers come from the browser's store) was paid in play
+      progress('Dressing your hero', 1);
+      if (army.warmNear) await army.warmNear('warrior|seat0').catch(() => {});
       booted = true;
       return r;
     },

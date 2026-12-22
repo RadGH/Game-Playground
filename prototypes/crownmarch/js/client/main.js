@@ -9,6 +9,7 @@ import { createWhatsNew } from '../../../../shared/whats-new.js';
 import { createCredits } from '../../../../shared/credits.js';
 import { fmt, hp, short } from '../../../../shared/format.js';
 import { createLagMeter } from '../../../../shared/lagmeter.js';
+import { warmShaders } from '../../../../shared/shader-warm.js';
 import { accountButton } from '../../../../shared/rgs-signin.js';
 import { createWindows, esc } from '../../../../uikit/js/windows.js';
 import { createPadNav, SHARED_LAYERS } from '../../../../uikit/js/nav.js';
@@ -309,7 +310,7 @@ const news = createWhatsNew({ url: rel('../../data/changelog.json'), key: 'crown
 const credits = createCredits({ game: 'crownmarch', made: 'Crownmarch by Radley Sustaire, built with Claude. People from Tabard, armies drawn with Fellhost\'s army tiers, the land from the Biome, Tree, Water and House Kits.' });
 const reporter = createReporter({ game: 'crownmarch', context: () => ({ mode: app.mode, quality, camera: { x: Math.round(cam.x), z: Math.round(cam.z), dist: Math.round(cam.dist) }, units: units.stats().units, selected: units.selected.size }) });
 const lag = createLagMeter(app, { renderer });
-app.lag = lag;
+app.lag = lag; lag.t0 = performance.now();          // (L1: the lag rows' "at" counts from here; tools/lag-path.mjs reads it)
 app.report = () => openReport({ reporter, open: o => windows.open(o) });
 app.lagReport = () => openLagReport({ reporter, lag, open: o => windows.open(o), renderer, settings: () => ({ quality, ...settings }) });
 const panel = createTownPanel({ app, data, ages, windows, research });
@@ -960,11 +961,34 @@ bootText('Lighting the camp', 0.96);
 // (R5: ?collect=1 — the bot also builds one of every building and trains one of every unit its age opens)
 if (Q.get('bot')) units.worker.postMessage({ t: 'bot', seat: 0, instant: Q.get('bot') === 'instant', collect: Q.has('collect') });
 if (Q.get('speed')) units.worker.postMessage({ t: 'speed', speed: +Q.get('speed') });
-renderer.compile(scene, camera);
+// L1 (lag report #326, 12-22): every shader the title, the start at the Crossing and a hero alone's trader town draw is
+// built here, behind the loading card (the first title frame built 31 of them: 1.1 s frozen here, more on the owner's PC),
+// and the building pictures' shaders (all the pictures were drawn in one go 4 s after the title: 0.8 s frozen)
+bootText('Lighting the March', 0.97);
+await warmViews();
+// the building pictures (the build menu, a foundation's picker, the hero's camp) are drawn after the title shows, a picture
+// a frame (build.js pictures): only the first one's shaders are built here
+await builder.pictures({ first: true });
 $('#boot').remove();
 title();
 // the wagon's people bake now, behind the title (a first visit; later visits read them back from the browser)
 setTimeout(() => units.prewarm(['worker', 'clubman2', 'thrower', 'clubman'], 0), 400);
+/** L1: draw the views the first minutes show (the title's turn over the Crossing, the start at the Crossing, the trader town
+ *  nearest it) under the loading card until no new shader comes, then build what is hidden (pools, rings, the ghost). */
+async function warmViews() {
+  const c = M.places.crossing.at, town = [...M.places.towns].sort((a, b) => Math.hypot(a.at[0] - c[0], a.at[1] - c[1]) - Math.hypot(b.at[0] - c[0], b.at[1] - c[1]))[0];
+  const views = [[c[0] - 30, c[1] - 50, 95, -0.75, 17], [c[0], c[1], 40, -0.55, null], [c[0], c[1], 140, -0.55, null], [town.at[0] + 6, town.at[1] + 6, 40, -0.55, null]];
+  const t0 = performance.now(), p0 = renderer.info.programs.length;
+  for (const [x, z, dist, yaw, pitch] of views) {
+    Object.assign(cam, { x, z, dist, yaw, pitchDeg: pitch }); Object.assign(shown, { x, z, dist, yaw, pitchDeg: pitch });
+    // the view's ground, water, trees and town pieces made (they are built a few a frame as the camera comes), then their
+    // shaders built side by side (the driver's parallel compile) and the view drawn once so nothing is left for its first frame
+    for (let k = 0; k < 8; k++) { applyCamera(0); world.update(0.05, camera, [shown.x, shown.z]); tv.update(0.05, camera); units.look(shown.x, shown.z); units.update(0.016); await new Promise(r => setTimeout(r, 0)); }
+    try { await warmShaders(renderer, scene, { camera, scene, into: ['screen'], hidden: true }); } catch (e) { console.warn('warm', e); }
+    renderer.render(scene, camera);
+  }
+  console.info(`[crownmarch] warmed ${renderer.info.programs.length - p0} shaders in ${Math.round(performance.now() - t0)} ms`);
+}
 /** R3 review: the types normal play brings next are baked ahead (never a soldier drawn as a stand-in in normal play):
  *  everything trainable from an age as it starts (its research time to bake in), the creeps of the Strength's next level,
  *  the Keep's garrison from the fourth age. Measured: tools/bake-gap.mjs. */

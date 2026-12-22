@@ -55,10 +55,11 @@ void main() {
 }
 
 /** A pool of `size` near characters for one troop type. */
-export async function createNearPool(troop, { faction, size, scene, onBuilt, texSize = 512 }) {
+export async function createNearPool(troop, { faction, size, scene, onBuilt, texSize = 512, pace = null }) {
   const actors = [];
   for (let k = 0; k < size; k++) {
-    const c = await troopCharacter(troop, { faction, texSize, body: troop.look?.body === 'mixed' ? (k % 3 === 2 ? 'female' : 'male') : null });
+    if (k && pace) { try { await pace(); } catch { /* a pacing hiccup never breaks a build */ } }
+    const c = await troopCharacter(troop, { faction, texSize, pace, body: troop.look?.body === 'mixed' ? (k % 3 === 2 ? 'female' : 'male') : null });
     const a = { c, fade: 0, soldier: -1, leaving: false, act: -1, actT: -1 };
     addDitherFade(c.group, a);
     c.group.visible = false;

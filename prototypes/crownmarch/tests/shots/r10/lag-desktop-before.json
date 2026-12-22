@@ -1,0 +1,382 @@
+{
+ "tag": "before",
+ "view": "desktop",
+ "visits": [
+  {
+   "visit": 1,
+   "loadS": 12.3,
+   "titleAt": 1,
+   "marks": [
+    [
+     "title",
+     1
+    ],
+    [
+     "play",
+     5
+    ],
+    [
+     "begin",
+     10.8
+    ],
+    [
+     "unpack",
+     15
+    ],
+    [
+     "hero out",
+     20.1
+    ],
+    [
+     "close on soldiers",
+     35.6
+    ],
+    [
+     "look round",
+     41.6
+    ],
+    [
+     "hero windows",
+     47.6
+    ],
+    [
+     "end",
+     60.3
+    ]
+   ],
+   "stalls": 47,
+   "over100": 44,
+   "over250": 13,
+   "worstMs": 1095,
+   "mid": {
+    "vendor/three/three.core.js Promise.resolve": [
+     167,
+     151,
+     124,
+     102,
+     216,
+     247,
+     177,
+     170
+    ],
+    " Promise.resolve": [
+     166,
+     168,
+     159,
+     161,
+     173,
+     161,
+     122,
+     139,
+     189,
+     174,
+     163,
+     165
+    ],
+    "shader compile": [
+     152
+    ],
+    "tabard/js/tabard.js import.then": [
+     123,
+     131,
+     154,
+     137,
+     125,
+     137,
+     120,
+     120
+    ],
+    "js/render/bake-store.js IDBTransaction.oncomplete": [
+     125,
+     192
+    ]
+   },
+   "stalledMs": 10475,
+   "big": [
+    {
+     "at": 2.5,
+     "ms": 1095,
+     "render": 1009,
+     "outside": 86,
+     "programs": 31,
+     "newPrograms": [
+      "biomekit ground",
+      "ground cover",
+      "waterkit mountain_stream",
+      "waterkit splash",
+      "physical,STANDARD,,highp,srgb,false,,uv,…     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>' + WET_ROUGH);\n  }|tk-wind",
+      "physical,STANDARD,,highp,srgb,false,,uv,…gmentShader.replace('#include <lights_fragment_begin>', softLeafLights(undefined, k));\n  }|tk-wind|tk-soft0.55"
+     ],
+     "scripts": [
+      "1009 ms js/client/main.js FrameRequestCallback",
+      "84 ms spellkit/js/spellkit.js Response.json.then"
+     ]
+    },
+    {
+     "at": 3.2,
+     "ms": 332,
+     "render": 6,
+     "outside": 326,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "322 ms vendor/three/three.core.js Promise.resolve",
+      "146 ms vendor/three/three.core.js Promise.resolve"
+     ]
+    },
+    {
+     "at": 4.4,
+     "ms": 444,
+     "render": 6,
+     "outside": 438,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "434 ms tabard/js/anims-extra.js Response.json.then",
+      "74 ms js/client/hero-ui.js TimerHandler:setTimeout"
+     ]
+    },
+    {
+     "at": 5.4,
+     "ms": 351,
+     "render": 6,
+     "outside": 345,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "321 ms vendor/three/three.core.js Promise.resolve"
+     ]
+    },
+    {
+     "at": 6.5,
+     "ms": 368,
+     "render": 6,
+     "outside": 363,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "337 ms vendor/three/three.core.js Promise.resolve"
+     ]
+    },
+    {
+     "at": 7.4,
+     "ms": 377,
+     "render": 6,
+     "outside": 371,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "347 ms vendor/three/three.core.js Promise.resolve"
+     ]
+    },
+    {
+     "at": 8.2,
+     "ms": 299,
+     "render": 6,
+     "outside": 293,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "267 ms tabard/js/tabard.js import.then"
+     ]
+    },
+    {
+     "at": 12.1,
+     "ms": 274,
+     "render": 5,
+     "outside": 269,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "260 ms vendor/three/three.core.js Promise.resolve"
+     ]
+    },
+    {
+     "at": 12.5,
+     "ms": 261,
+     "render": 6,
+     "outside": 255,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "249 ms vendor/three/three.core.js Promise.resolve"
+     ]
+    },
+    {
+     "at": 13.4,
+     "ms": 396,
+     "render": 5,
+     "outside": 391,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "391 ms tabard/js/tabard.js import.then"
+     ]
+    },
+    {
+     "at": 14.9,
+     "ms": 276,
+     "render": 6,
+     "outside": 269,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "267 ms vendor/three/three.core.js Promise.resolve",
+      "166 ms vendor/three/three.core.js Promise.resolve"
+     ]
+    },
+    {
+     "at": 20.9,
+     "ms": 516,
+     "render": 4,
+     "outside": 513,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "510 ms tabard/js/tabard.js import.then"
+     ]
+    },
+    {
+     "at": 21.9,
+     "ms": 455,
+     "render": 442,
+     "outside": 13,
+     "programs": 6,
+     "newPrograms": [
+      "lambert,highp,srgb,false,,uv,false,false…,false,false,false,0,,false,0,,0,1,6,0,0,1,0,0,0,0,0,0,0,1,4,0,0,0,8388608,8519715,srgb,tabard-brand-2|fh-near",
+      "lambert,highp,srgb,false,,uv,false,false…L}\nvoid main() {\n  if (uFhFade < 0.999 && fhHash(gl_FragCoord.xy) < 1.0 - uFhFade) discard;`);\n      }|fh-near",
+      "lambert,highp,srgb,false,,uv,false,false…L}\nvoid main() {\n  if (uFhFade < 0.999 && fhHash(gl_FragCoord.xy) < 1.0 - uFhFade) discard;`);\n      }|fh-near",
+      "lambert,highp,srgb,false,,uv,false,false…,false,false,false,0,,false,0,,0,1,6,0,0,1,0,0,0,0,0,0,0,1,4,0,0,0,8389120,8521731,srgb,tabard-brand-2|fh-near",
+      "lambert,highp,srgb,false,,false,false,fa…L}\nvoid main() {\n  if (uFhFade < 0.999 && fhHash(gl_FragCoord.xy) < 1.0 - uFhFade) discard;`);\n      }|fh-near",
+      "phong,highp,srgb,false,,uv,false,false,f…L}\nvoid main() {\n  if (uFhFade < 0.999 && fhHash(gl_FragCoord.xy) < 1.0 - uFhFade) discard;`);\n      }|fh-near"
+     ],
+     "scripts": [
+      "442 ms js/client/main.js FrameRequestCallback"
+     ]
+    }
+   ],
+   "errors": [],
+   "summary": {
+    "seconds": 60,
+    "fps": 59,
+    "frameMs": {
+     "median": 17,
+     "p95": 18,
+     "p99": 159,
+     "worst": 1095
+    },
+    "stalls": {
+     "total": 47,
+     "over100": 44,
+     "over250": 13,
+     "withCompile": 4,
+     "withUploads": 20,
+     "withMemoryDrop": 0,
+     "mostlyUpdate": 0
+    }
+   }
+  },
+  {
+   "visit": 2,
+   "loadS": 9.4,
+   "titleAt": 0.7,
+   "marks": [
+    [
+     "title",
+     0.7
+    ],
+    [
+     "play",
+     4.7
+    ],
+    [
+     "begin",
+     8.5
+    ],
+    [
+     "unpack",
+     12.6
+    ],
+    [
+     "hero out",
+     17.6
+    ],
+    [
+     "close on soldiers",
+     33.2
+    ],
+    [
+     "look round",
+     39.2
+    ],
+    [
+     "hero windows",
+     45.3
+    ],
+    [
+     "end",
+     58
+    ]
+   ],
+   "stalls": 11,
+   "over100": 4,
+   "over250": 2,
+   "worstMs": 829,
+   "mid": {
+    "tabard/js/tabard.js import.then": [
+     218
+    ],
+    "shader compile": [
+     109
+    ]
+   },
+   "stalledMs": 2190,
+   "big": [
+    {
+     "at": 18.7,
+     "ms": 829,
+     "render": 3,
+     "outside": 826,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "805 ms tabard/js/hair.js Response.json.then",
+      "64 ms tabard/js/tabard.js IMG[src=\"http://localhost:8400/avatar-3d/tabard/models/male/"
+     ]
+    },
+    {
+     "at": 19.6,
+     "ms": 525,
+     "render": 3,
+     "outside": 522,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "519 ms tabard/js/tabard.js import.then",
+      "203 ms vendor/three/three.core.js Response.arrayBuffer.then"
+     ]
+    }
+   ],
+   "errors": [],
+   "summary": {
+    "seconds": 58,
+    "fps": 59,
+    "frameMs": {
+     "median": 17,
+     "p95": 18,
+     "p99": 39,
+     "worst": 829
+    },
+    "stalls": {
+     "total": 11,
+     "over100": 4,
+     "over250": 2,
+     "withCompile": 1,
+     "withUploads": 5,
+     "withMemoryDrop": 0,
+     "mostlyUpdate": 0
+    }
+   }
+  }
+ ]
+}

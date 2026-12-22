@@ -11,7 +11,9 @@
 // every 10 wall minutes, the step (mean / p95 / worst per period), the clock kept (game seconds per wall second), units,
 // bytes each page received off the wire per game second (median and the busiest 10 game seconds), save size and time,
 // every error the server logged.
-//   node --expose-gc prototypes/crownmarch/tools/r10-soak.mjs [--wall-mins 120] [--speed 3] [--report-mins 10] [--json out]
+//   node --expose-gc prototypes/crownmarch/tools/r10-soak.mjs [--wall-mins 120] [--speed 3] [--report-mins 10] [--difficulty 2] [--json out]
+// (12-22: at Normal the eight bot towns fell 21–35 game minutes in and the world was lost at 60 — the bots cannot hold
+// eight seats' war bands; the R9 build does the same by ~40 min. The 2-hour soak runs at --difficulty 0 so the world lives.)
 import { mkdtempSync, writeFileSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -24,6 +26,7 @@ import { createEmpireBot, createHeroBot } from '../js/sim/bot.js';
 const args = process.argv.slice(2), flag = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const WALL = +flag('--wall-mins', 120), SPEED = +flag('--speed', 3), REPORT = +flag('--report-mins', 10), OUT = flag('--json', 'tests/shots/r10/soak.json');
 const PLAYED = +flag('--played-mins', 30);          // game minutes Ann plays before she leaves
+const DIFF = +flag('--difficulty', 2);              // the Keep's army: 2 Normal; 0 Peaceful (no war bands: the bot towns live all six hours)
 const saves = mkdtempSync(join(tmpdir(), 'cm-soak-'));
 const errors = [], logs = [];
 const log = (what, d) => { const line = { at: new Date().toISOString(), what, ...d }; if (/crash|failed|error/.test(what)) { errors.push(line); console.log('!!', JSON.stringify(line)); } if (/room\.(load|unload|create)|server\.(up|stop)/.test(what)) logs.push(line); };
@@ -53,7 +56,7 @@ const until = async (f, ms, what) => { const e = Date.now() + ms; while (Date.no
 
 // ---------------------------------------------------------------- the world: Ann creates it with 7 bot players
 const ann = page('Ann'); await ann.connect();
-ann.send({ t: 'create', name: 'Soak', pname: 'Ann', public: false, bots: 7, botRole: 'both', care: 'bot', difficulty: 2, role: 'both' });
+ann.send({ t: 'create', name: 'Soak', pname: 'Ann', public: false, bots: 7, botRole: 'both', care: 'bot', difficulty: DIFF, role: 'both' });
 const code = (await until(() => ann.room, 15000, 'room')).code;
 let room = srv.hub.rooms.get(code);
 // Ann plays (the R3 empire and hero bots stand in for her) for PLAYED game minutes

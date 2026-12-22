@@ -36,9 +36,17 @@ export function createBuilder({ app, scene, M, hk, tv, town, data, ages, rendere
   const cellAtScreen = (px, py) => { const p = app.groundAtScreen(px, py); if (!p) return null; const c = g.cellAt(p[0], p[1]); return c < 0 ? null : g.ij(c); };
 
   // ---------------------------------------------------------------- the picture of each building (rendered once)
-  async function pictures() {
-    if (pics) return pics;
-    pics = {};
+  // (L1, lag report #326: a picture a frame — all of them in one go froze the page 0.8 s; { first: true } draws only the first,
+  // behind the loading card, so its shaders are built there)
+  let picsDone = null;
+  async function pictures({ first = false } = {}) {
+    if (picsDone) return picsDone;
+    if (!first) return (picsDone = drawPictures(false));
+    await drawPictures(true);
+    return pics;
+  }
+  async function drawPictures(firstOnly) {
+    pics ||= {};
     const size = 160, rt = new THREE.WebGLRenderTarget(size, size, { samples: 4 });
     rt.texture.colorSpace = THREE.SRGBColorSpace;
     const sc = new THREE.Scene();
@@ -48,7 +56,8 @@ export function createBuilder({ app, scene, M, hk, tv, town, data, ages, rendere
     const buf = new Uint8Array(size * size * 4), canvas = document.createElement('canvas'); canvas.width = canvas.height = size;
     const cx = canvas.getContext('2d'), img = cx.createImageData(size, size);
     const kinds = [...data.order, ...Object.keys(K).filter(k => K[k].from), ...Object.keys(K).filter(k => K[k].camp && !(K[k].campTower > 1))];     // (R6: the hero's camp too)
-    for (const kind of kinds) {
+    for (const kind of firstOnly ? kinds.slice(0, 1) : kinds) {
+      if (pics[kind]) continue;
       const obj = previewOf(kind, false); if (!obj) continue;
       sc.add(obj);
       const box = new THREE.Box3().setFromObject(obj), c = box.getCenter(new THREE.Vector3()), r = Math.max(2.5, box.getSize(new THREE.Vector3()).length() / 2);
@@ -61,7 +70,7 @@ export function createBuilder({ app, scene, M, hk, tv, town, data, ages, rendere
       cx.putImageData(img, 0, 0);
       pics[kind] = canvas.toDataURL('image/webp', 0.85);
       sc.remove(obj);
-      await new Promise(r => setTimeout(r, 0));
+      await new Promise(r => { let d = false; const go = () => { if (!d) { d = true; setTimeout(r, 0); } }; requestAnimationFrame(go); setTimeout(go, 100); });
     }
     renderer.setClearColor(0x000000, 1);
     rt.dispose();

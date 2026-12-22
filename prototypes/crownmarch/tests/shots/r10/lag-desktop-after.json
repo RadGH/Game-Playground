@@ -1,0 +1,184 @@
+{
+ "tag": "after",
+ "view": "desktop",
+ "visits": [
+  {
+   "visit": 1,
+   "loadS": 15.4,
+   "titleAt": 2.6,
+   "marks": [
+    [
+     "title",
+     2.6
+    ],
+    [
+     "play",
+     6.6
+    ],
+    [
+     "begin",
+     12.1
+    ],
+    [
+     "unpack",
+     16.2
+    ],
+    [
+     "hero out",
+     21.2
+    ],
+    [
+     "close on soldiers",
+     36.4
+    ],
+    [
+     "look round",
+     42.4
+    ],
+    [
+     "hero windows",
+     48.4
+    ],
+    [
+     "end",
+     61.1
+    ]
+   ],
+   "stalls": 34,
+   "over100": 29,
+   "over250": 0,
+   "worstMs": 185,
+   "mid": {
+    "tabard/js/anims-extra.js Response.json.then": [
+     110
+    ],
+    " TimerHandler": [
+     177,
+     159,
+     115,
+     129,
+     152,
+     106,
+     113,
+     114,
+     127,
+     145,
+     102,
+     180,
+     146,
+     175,
+     151
+    ],
+    " Promise.resolve": [
+     185,
+     152,
+     174,
+     163,
+     167,
+     124,
+     124,
+     131,
+     164,
+     171,
+     160,
+     151
+    ],
+    "js/client/main.js FrameRequestCallback": [
+     169
+    ]
+   },
+   "stalledMs": 4656,
+   "big": [],
+   "errors": [],
+   "summary": {
+    "seconds": 59,
+    "fps": 59,
+    "frameMs": {
+     "median": 17,
+     "p95": 19,
+     "p99": 84,
+     "worst": 185
+    },
+    "stalls": {
+     "total": 34,
+     "over100": 29,
+     "over250": 0,
+     "withCompile": 0,
+     "withUploads": 14,
+     "withMemoryDrop": 0,
+     "mostlyUpdate": 0
+    }
+   }
+  },
+  {
+   "visit": 2,
+   "loadS": 11.9,
+   "titleAt": 1.4,
+   "marks": [
+    [
+     "title",
+     1.4
+    ],
+    [
+     "play",
+     5.4
+    ],
+    [
+     "begin",
+     10.5
+    ],
+    [
+     "unpack",
+     14.6
+    ],
+    [
+     "hero out",
+     19.6
+    ],
+    [
+     "close on soldiers",
+     34.7
+    ],
+    [
+     "look round",
+     40.8
+    ],
+    [
+     "hero windows",
+     46.8
+    ],
+    [
+     "end",
+     59.5
+    ]
+   ],
+   "stalls": 7,
+   "over100": 0,
+   "over250": 0,
+   "worstMs": 95,
+   "mid": {},
+   "stalledMs": 446,
+   "big": [],
+   "errors": [],
+   "summary": {
+    "seconds": 58,
+    "fps": 59,
+    "frameMs": {
+     "median": 17,
+     "p95": 18,
+     "p99": 23,
+     "worst": 95
+    },
+    "stalls": {
+     "total": 7,
+     "over100": 0,
+     "over250": 0,
+     "withCompile": 0,
+     "withUploads": 5,
+     "withMemoryDrop": 0,
+     "mostlyUpdate": 0
+    }
+   }
+  }
+ ]
+}

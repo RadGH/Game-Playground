@@ -35,6 +35,12 @@ keeps it). Crownmarch's first-visit / second-visit load times are in its checkli
 R5 (2026-12-17): `troop-look.js` — `look.set` may name any Tabard armour set (`'crownwall'`, `'saltwind'` …; the four types
 stay the faction's recolours), worn with the faction's cape and shield; crossbows and guns (`wpn_gun_*`) attack with Tabard's
 shoot clip (crossbows had slashed). Fellhost's own troops are unchanged (its crossbowmen are fal monsters).
+2026-12-22 (Crownmarch lag report #326, all optional — Fellhost itself unchanged): `pace` (an async "wait for the next
+frame") is awaited between a bake's steps — Tabard's own build steps, every 8 sampled frames of a clip, the far cards — and
+between near characters, so a type baked during play never freezes a frame (a desktop's slices ≤ ~200 ms); lazy near
+characters get their shaders built (`warmShaders`, hidden) before any is handed a soldier (the unused `warmLater` list
+did nothing: 4–7 programs compiled at a type's first close-up); `army.warmNear(key, n = 1)` builds n near characters now
+(behind a loading screen: a visit's first Tabard build — its data, face and hair set-up — is no longer paid in play).
 
 ## M1 — the playable slice (2026-12-05)
 

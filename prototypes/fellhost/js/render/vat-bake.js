@@ -188,7 +188,7 @@ async function simplifyParts(meshes, budget) {
  * Bake. `clips`: [{ name, play: () => void (starts the clip at time 0), seconds, loop }]. The character is stepped with
  * its own update(dt) so everything its near-tier self does is in the bake.
  */
-export async function bakeTroop(character, { clips, fps = 15, budget = 2400, preroll = 0.6 } = {}) {
+export async function bakeTroop(character, { clips, fps = 15, budget = 2400, preroll = 0.6, pace = null } = {}) {
   const t0 = performance.now();
   const root = character.group;
   root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.updateMatrixWorld(true);
@@ -219,10 +219,12 @@ export async function bakeTroop(character, { clips, fps = 15, budget = 2400, pre
   const plan = clips.map(c => { const n = Math.max(2, Math.round(Math.min(c.seconds, 3) * fps) + (c.loop ? 0 : 1)); const row = { start: frames, frames: n, fps, loop: !!c.loop, seconds: c.seconds }; frames += n; table[c.name] = row; return { c, row }; });
   const P = new Float32Array(W * rows * frames * 4), N = new Float32Array(W * rows * frames * 4);
   for (const { c, row } of plan) {
+    if (pace) await pace();               // (optional: a slice per clip — Crownmarch #326)
     c.play();
     character.update(0);
     if (c.loop && preroll) { for (let k = 0; k < Math.round(preroll * fps); k++) character.update(1 / fps); c.play(); character.update(0); }
     for (let f = 0; f < row.frames; f++) {
+      if (pace && f && f % 8 === 0) await pace();          // (a slice every 8 frames: a slowed phone sampled a whole clip in ~0.4 s)
       if (f) character.update(c.loop ? c.seconds / row.frames : 1 / fps);
       sampleFrame(parts, root, P, N, (row.start + f) * W * rows);
     }

@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "id": "2026-12-22-long-worlds",
+      "date": "2026-12-22",
+      "title": "Play as an empire or a hero alone, a helper while you are away, the world's story, a slower pace",
+      "items": [
+        "Playing alone, Play now asks how you want to play: Empire and hero (your town and your hero side by side, as before), Empire (a town and its army, no hero) or Hero (a hero alone, no town, who starts in a trader town with its shops and quests). The Black Keep's army is chosen on the same screen; the hero chooser comes next only when you play with a hero.",
+        "A smoother start: the game no longer stops for a second or more while the first soldiers, creeps and your hero are dressed in the first minutes — the land and the people are made ready on the loading screen, and new kinds of soldiers are made a little at a time while you play.",
+        "Leave a game together and come back hours or days later: if the game says \"A helper keeps it going\", a helper now runs your town while you are away — it keeps your people fed and content, repairs what is hurt, lays lost buildings again where they stood, defends the town and trains workers and soldiers back to the number you left. It starts no age or research and never spends below half of what you had.",
+        "When you come back, a card tells you what happened: how long you were gone, your gold, wood, food, people and buildings then and now, what was lost, how many foes your people slew, what the helper did, and the world's big moments meanwhile.",
+        "Workers can repair: send chosen workers to a hurt building. Full repair takes one and a half times its build time and costs a little over a third of its price; the building's card says what mending it will cost.",
+        "This world's story (in the ☰ menu, and on the win screen): every age reached, every war band beaten, quests, the fights with the Iron Regent and who joined, left and came back — by day (a day on the March is 48 minutes of play).",
+        "A pace for new games together: Map pace, Steady (the Black Keep's clock a quarter slower) or Long world (half as fast: the Regent grows stronger every 16 minutes instead of 8 at Normal, war bands and great armies come half as often). Towns, research and heroes keep their own speed. The host can change it any time.",
+        "A world nobody is in still waits for its players, and your games list now shows each world's day and whether it is waiting.",
+        "Big worlds run smoother for hours: the fallen leave the world after a minute, armies find their way with far less work, and busy battles send your device less to keep up with."
+      ]
+    },
+    {
       "id": "2026-12-18-the-late-ages",
       "date": "2026-12-18",
       "title": "The late ages: all twenty, to the Bright Age",

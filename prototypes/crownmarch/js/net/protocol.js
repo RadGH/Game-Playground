@@ -6,7 +6,7 @@
 //
 // A client says hello { v, token, ticket? } and gets welcome { token, build }; an older page (another PROTOCOL) gets
 // err { code: 'version' } and the page tells the player to reload.
-export const PROTOCOL = 6;                    // 1: R4 — rooms, seats, the binary unit stream, co-op orders; 2: R5 — research, strengths, power, the airship; 3: R6 — hero classes and ways, skills, items, shops, the camp, mercenaries; 4: R7 — quests (take, hand in), the random events; 5: R8 — the difficulty vote, the whole Keep and its fight, the foes' powers, the shared win / lose summary; 6: R9 — the late ages (the two wonders: launch, rift; blasts, walking bombs, flyers that fight)
+export const PROTOCOL = 7;                    // 1: R4 — rooms, seats, the binary unit stream, co-op orders; 2: R5 — research, strengths, power, the airship; 3: R6 — hero classes and ways, skills, items, shops, the camp, mercenaries; 4: R7 — quests (take, hand in), the random events; 5: R8 — the difficulty vote, the whole Keep and its fight, the foes' powers, the shared win / lose summary; 6: R9 — the late ages (the two wonders: launch, rift; blasts, walking bombs, flyers that fight); 7: R10 — long sessions (the session pace, the timeline, "While you were away", Repair, units' slots reused)
 export const STEP_HZ = 20;                    // the sim's own step (js/sim/sim.js STEP = 0.05 s)
 export const SNAP_EVERY = 2;                  // a unit update every 2nd step: 10 a second
 export const FAR_EVERY = 5;                   // your own units out of your view: every 5th update (2 a second)
@@ -20,7 +20,8 @@ export const CODE_LENGTH = 4;
 export const ROLES = ['both', 'empire', 'hero'];
 export const HERO_CLASSES = ['warrior', 'ranger', 'necromancer', 'monk', 'cleric', 'wizard', 'trader'];     // R6 (data/heroes.json classOrder)
 export const HERO_WAYS = ['freelancer', 'builder', 'general'];
-export const CARE = ['bot', 'idle'];          // a player who leaves: a simple bot looks after the town, or it stands idle
+export const CARE = ['bot', 'idle'];          // a player who leaves: the helper keeps the town going (R10: the full caretaker), or the town waits
+export const PACE_NAMES = ['map', 'steady', 'long'];   // R10: the session pace (js/sim/foes.js PACES: the foes' clocks at 1, 0.75, 0.5)
 export const VIEW = { min: 50, max: 420, margin: 30 };       // the interest circle round a client's view (metres)
 
 export const cleanCode = s => { const c = String(s || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, CODE_LENGTH); return c.length === CODE_LENGTH && [...c].every(ch => CODE_ALPHABET.includes(ch)) ? c : null; };
@@ -38,9 +39,10 @@ export const CLIENT_MSGS = Object.freeze({
   // the front desk
   games:  { fields: {}, rate: 1, burst: 4 },                                   // the public list
   mine:   { fields: { codes: '?arr:24' }, rate: 1, burst: 4 },                 // your games (seats this browser or account holds)
-  create: { fields: { name: '?str:24', pname: '?str:24', public: '?bool', bots: '?int', botRole: '?str:8', care: '?str:8', difficulty: '?int', role: '?str:8', cls: '?str:12', way: '?str:12' }, rate: 0.3, burst: 2 },
+  create: { fields: { name: '?str:24', pname: '?str:24', public: '?bool', bots: '?int', botRole: '?str:8', care: '?str:8', pace: '?str:8', difficulty: '?int', role: '?str:8', cls: '?str:12', way: '?str:12' }, rate: 0.3, burst: 2 },
   join:   { fields: { code: 'str:8', pname: '?str:24', role: '?str:8', take: '?int', cls: '?str:12', way: '?str:12' }, rate: 1, burst: 6 },
   leave:  { fields: {}, rate: 1, burst: 3 },
+  watch:  { fields: { code: 'str:8', seat: 'int' }, rate: 1, burst: 3 },    // tools only (the R10 soak): refused unless the server runs with tools on
   // in a room
   view:   { fields: { x: 'num', z: 'num', r: 'num' }, rate: 12, burst: 24 },   // where your camera looks (what you are sent)
   order:  { fields: { ids: 'arr:400', x: 'num', z: 'num', mode: '?str:8', ref: R }, rate: 8, burst: 16 },
@@ -52,7 +54,8 @@ export const CLIENT_MSGS = Object.freeze({
   coop:   { fields: { msg: 'obj', ref: R }, rate: 4, burst: 10 },             // hire / fire / pay / giveFood / giveTp / share
   unit:   { fields: { id: 'int', ref: R }, rate: 6, burst: 12 },              // a unit's numbers for its card
   chat:   { fields: { text: 'str:160' }, rate: 1, burst: 5 },
-  vote:   { fields: { level: '?int', ref: R }, rate: 1, burst: 4 },               // R8: the difficulty vote (level 0–7; none = no vote)
+  vote:   { fields: { level: '?int', ref: R }, rate: 1, burst: 4 },
+  timeline: { fields: { since: '?num', ref: R }, rate: 1, burst: 4 },          // R10: the session's story (entries after a time)               // R8: the difficulty vote (level 0–7; none = no vote)
   mark:   { fields: { x: 'num', z: 'num' }, rate: 1, burst: 4 },              // a ping on everyone's corner map
   // the host's tools
   kick:   { fields: { seat: 'int' }, rate: 2, burst: 4 },
@@ -63,7 +66,9 @@ export const CLIENT_MSGS = Object.freeze({
   bot:    { fields: { add: '?str:8', remove: '?int' }, rate: 1, burst: 4 },
 });
 /** What each message may carry inside its `msg` (cmd / hero / coop): the sim checks every value again. */
-export const CMD_TYPES = new Set(['unpack', 'build', 'line', 'chop', 'work', 'upgrade', 'age', 'train', 'untrain', 'econ', 'gate', 'pulldown', 'research', 'abort', 'profile', 'board', 'land', 'launch', 'rift', 'retire']);
+export const CMD_TYPES = new Set(['unpack', 'build', 'line', 'chop', 'work', 'upgrade', 'age', 'train', 'untrain', 'econ', 'gate', 'pulldown', 'research', 'abort', 'profile', 'board', 'land', 'launch', 'rift', 'retire',
+  // R10: workers repair a hurt building
+  'mend']);
 export const HERO_TYPES = new Set(['spend', 'camp', 'taunt',
   // R6: skills, the bag, shops, the Builder's camp, mercenaries, the hero's way
   'cast', 'toggle', 'type', 'buy', 'sell', 'use', 'drop', 'put', 'take', 'hire', 'combine', 'pitch', 'enter', 'leave', 'travel', 'forge', 'brew', 'sacrifice', 'gift', 'temple', 'up',
@@ -136,7 +141,9 @@ export const EVENT_ROUTE = {
     'cast', 'pulse', 'wave', 'ray', 'burst', 'trap', 'buff', 'seen', 'inside', 'outside', 'travelled', 'called', 'templeSpell',
     'questPaid', 'rebelBuild',
     // R8: the foes' casts, falling fire, a Spell Shield's block
-    'fcast', 'fwarn', 'fland', 'blocked']),
+    'fcast', 'fwarn', 'fland', 'blocked',
+    // R10: a building repaired to full life
+    'mended']),
   DROP: new Set(['order', 'reface', 'settled', 'attack', 'bp', 'roll']),
 };
 

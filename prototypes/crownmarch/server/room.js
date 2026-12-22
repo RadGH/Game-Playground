@@ -18,10 +18,11 @@ import { cloneMarch } from '../js/sim/march.js';
 import { createEmpireBot, createHeroBot, createSiegeBot } from '../js/sim/bot.js';
 import { createViewer, encodeShots } from '../js/net/snap.js';
 import { diff } from '../js/net/diff.js';
-import { SNAP_EVERY, BLIPS_EVERY, EMP_EVERY, SAVE_EVERY_MS, ROLES, CARE, EVENT_ROUTE, VIEW, SEAT_TEAMS, HERO_CLASSES, HERO_WAYS, cleanName, cleanText } from '../js/net/protocol.js';
+import { SNAP_EVERY, BLIPS_EVERY, EMP_EVERY, SAVE_EVERY_MS, ROLES, CARE, PACE_NAMES, EVENT_ROUTE, VIEW, SEAT_TEAMS, HERO_CLASSES, HERO_WAYS, cleanName, cleanText } from '../js/net/protocol.js';
+import { PACES } from '../js/sim/foes.js';
 
 export const AWAY_MS = 60000;            // a closed tab: this long before the caretaker takes over (a reload is back long before)
-export const ROOM_FORMAT = 1;
+export const ROOM_FORMAT = 2;            // 1: R4; 2: R10 — the session pace, away records ("While you were away")
 const r1 = v => Math.round(v * 10) / 10;
 
 /** Town sites for bot empires: a ring round the Crossing where a town hall fits, away from each other. */
@@ -44,13 +45,15 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
     name: cleanName(opts.name, 24) || 'A game on the March', public: !!opts.public,
     care: CARE.includes(opts.care) ? opts.care : 'bot', difficulty: Number.isInteger(opts.difficulty) ? Math.max(0, Math.min(7, opts.difficulty)) : 2,
     bots: Number.isInteger(opts.bots) ? Math.max(0, Math.min(15, opts.bots)) : 0, botRole: ROLES.includes(opts.botRole) ? opts.botRole : 'both',
+    pace: PACE_NAMES.includes(opts.pace) ? opts.pace : 'map',
   };
   const M = cloneMarch(M0);
-  const S = createSim({ march: M, kinds: data.kinds, tuning: { ...data.tuning, difficulty: O.difficulty }, seed: (code.charCodeAt(0) * 7919 + code.charCodeAt(3)) >>> 0, data: data.buildings, ages: data.ages, foes: data.foes, rules: data.rules, research: data.research, heroes: data.heroes, items: data.items, quests: data.quests || null, keep: data.keep || null });
+  const S = createSim({ march: M, kinds: data.kinds, tuning: { ...data.tuning, difficulty: O.difficulty, pace: PACES[O.pace] }, seed: (code.charCodeAt(0) * 7919 + code.charCodeAt(3)) >>> 0, data: data.buildings, ages: data.ages, foes: data.foes, rules: data.rules, research: data.research, heroes: data.heroes, items: data.items, quests: data.quests || null, keep: data.keep || null });
   const owners = [];               // seat → { token, acct, name, bot, kicked, seen }
   const banned = new Set();        // tokens / accounts the host sent out
   const bots = new Map();          // seat → { eb, hb, care }
   const clients = new Set();
+  const away = new Map();          // R10: seat → what its town held when its player went away, and what happened since
   let host = null, paused = false, tick = 0, ended = false, dirty = true, lastSave = now(), created = now(), lastActive = now(), sites = null;
   let bpN = 0;
   const stats = { steps: 0, stepMs: 0, maxStepMs: 0, simMs: 0, bytesOut: 0, botMs: 0 };
@@ -63,12 +66,15 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
     owners.push(...(blob.owners || []).map(o => ({ ...o, seen: now() })));
     for (const b of blob.banned || []) banned.add(b);
     host = blob.host ?? null; created = blob.created || created; paused = !!blob.paused;
+    if (!PACE_NAMES.includes(O.pace)) O.pace = 'map';
+    // (R10: away records carry over a restart; their wall clock starts again from the load)
+    for (const [seat, a] of blob.away || []) away.set(+seat, { ...a, wall0: now() - (a.wallSecs || 0) * 1000 });
     for (const [seat, st] of blob.bots || []) restoreBot(+seat, st);
   }
 
   // ---------------------------------------------------------------- seats
   const nameOf = s => owners[s]?.name || S.seats[s]?.name || `Player ${s + 1}`;
-  const online = s => { for (const c of clients) if (c.seat === s) return true; return false; };
+  const online = s => { for (const c of clients) if (c.seat === s && !c.watcher) return true; return false; };      // (a tools' watcher is not its player)
   const humans = () => { let n = 0; for (const c of clients) if (c.seat != null) n++; return n; };
   function addSeat({ name, role, bot = null, cls = null, way = null }) {
     const r = ROLES.includes(role) ? role : 'both';
@@ -103,7 +109,7 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
   const siege = createSiegeBot(S, [], { start: 3600, minArmy: 30, rest: 900, party: () => { const bs = [...bots].filter(([, b]) => !b.care); return { seats: bs.map(([s]) => s), empireBots: bs.map(([, b]) => b.eb).filter(Boolean), heroBots: bs.map(([, b]) => b.hb).filter(Boolean) }; } });
   if (blob?.siege) siege.loadState(blob.siege);
   let botsMade = !!blob;
-  function addStartBots() { if (botsMade) return; botsMade = true; for (let k = 0; k < O.bots; k++) { const s = addSeat({ name: `Bot ${k + 1}`, role: O.botRole, bot: O.botRole }); makeBot(s, false); } }
+  function addStartBots() { if (botsMade) return; botsMade = true; for (let k = 0; k < O.bots; k++) { const s = addSeat({ name: `Bot ${k + 1}`, role: O.botRole, bot: O.botRole }); makeBot(s, false); S.timeline.add({ k: 'bot', s, a: nameOf(s) }); } }
 
   /** Who may command seat `owner`'s units and buildings: its player, and anyone it shares command with. */
   const may = (seat, owner) => seat != null && owner >= 0 && S.canControl(seat, owner);
@@ -124,12 +130,16 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
       o.bot = null; o.kicked = false;
     }
     const name = cleanName(pname) || null;
-    if (seat < 0) seat = addSeat({ name: name || `Player ${S.seats.length + 1}`, role, cls, way });
+    let fresh = false;
+    if (seat < 0) { seat = addSeat({ name: name || `Player ${S.seats.length + 1}`, role, cls, way }); fresh = true; }
     const o = owners[seat];
     o.token = token; if (acct) o.acct = acct; o.seen = now();
     if (name) { o.name = name; S.seats[seat].name = name; }
-    // back in: the caretaker steps aside
-    const b = bots.get(seat); if (b?.care) bots.delete(seat);
+    // back in: the caretaker steps aside (R10: with what it did, for the "While you were away" card)
+    const b = bots.get(seat), helper = b?.care ? b.eb?.careReport() || {} : null;
+    if (b?.care) bots.delete(seat);
+    const was = away.get(seat); away.delete(seat);
+    if (fresh) S.timeline.add({ k: 'join', s: seat, a: nameOf(seat) }); else if (was) S.timeline.add({ k: 'back', s: seat, a: nameOf(seat) });
     if (host == null || owners[host]?.bot || owners[host]?.kicked) host = seat;
     addStartBots();
     client.seat = seat; client.viewer = createViewer(S.grid); client.view = null; client.emp = null; client.bp = new Map(); client.ev = []; client.sent = 0; client.since = now();
@@ -140,7 +150,7 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
     send(client, roomInfo(client));
     sendFull(client);
     for (const c of clients) if (c !== client) send(c, roomInfo(c));
-    if (b?.care) client.ev.push({ t: 'say', seat, text: 'Welcome back: your town was looked after while you were away.', kind: 'good' });
+    if (was) send(client, awaySummary(seat, was, helper));
     return { seat };
   }
   function detach(client) {
@@ -162,13 +172,14 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
     for (const g of S.heroes?.items?.ground || []) ev.push({ t: 'item+', g: { ...g } });      // R6: things lying on the ground
     const e = W.empire(c.seat); if (e) { ev.push({ t: 'emp', seat: c.seat, e }); c.emp = JSON.parse(JSON.stringify(e)); }
     if (S.foes?.won) ev.push({ t: 'victory', at: [0, 0], time: S.time, old: true });
+    c.brec = new Map(); for (const e of ev) if (e.t === 'b+') c.brec.set(e.b.id, e.b);
     send(c, { t: 'full', time: S.time, seat: c.seat, ev });
     c.viewer.reset(); c.full = true;
   }
   const send = (c, obj) => { const s = JSON.stringify(obj); c.sent += s.length; stats.bytesOut += s.length; c.send(s); };
   const bin = (c, u8) => { c.sent += u8.length; stats.bytesOut += u8.length; c.bin(u8); };
   function roomInfo(c) {
-    return { t: 'room', code, name: O.name, you: c?.seat ?? null, host, public: O.public, care: O.care, difficulty: S.foes ? S.foes.level : O.difficulty, voteOpen: !!S.foes?.voteOpen, paused, ended, time: Math.round(S.time),
+    return { t: 'room', code, name: O.name, you: c?.seat ?? null, host, public: O.public, care: O.care, pace: O.pace, day: S.day.dayNo, difficulty: S.foes ? S.foes.level : O.difficulty, voteOpen: !!S.foes?.voteOpen, paused, ended, time: Math.round(S.time),
       seats: S.seats.map((st, i) => { const o = owners[i] || {}; return { seat: i, name: nameOf(i), role: o.role || (st.empire && st.hero ? 'both' : st.empire ? 'empire' : 'hero'), bot: o.bot ? true : false, online: online(i), care: !!bots.get(i)?.care, kicked: !!o.kicked, open: !!(o.bot || (!o.token && !o.acct) || o.kicked), team: st.team }; }) };
   }
   function broadcastRoom() { for (const c of clients) send(c, roomInfo(c)); }
@@ -197,6 +208,7 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
       }
       case 'hero': { let res; try { res = S.heroCmd(me, m.msg); } catch { res = { ok: false, reason: 'That could not be done.' }; } dirty = true; return reply(c, m.ref, res); }
       case 'coop': { const res = S.coopCmd(me, m.msg); dirty = true; return reply(c, m.ref, res); }
+      case 'timeline': return reply(c, m.ref, { list: S.timeline.list(Number.isFinite(m.since) ? m.since : -1), time: Math.round(S.time), day: S.day, seats: S.seats.map((st, i) => ({ seat: i, name: nameOf(i), bot: !!owners[i]?.bot })) });
       case 'vote': { const res = S.vote(me, Number.isInteger(m.level) ? m.level : null); dirty = true; return reply(c, m.ref, res); }
       case 'unit': {
         const u = S.unit(m.id);
@@ -213,6 +225,7 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
         if (!isHost(c)) return;
         if (m.key === 'public' && typeof m.value === 'boolean') O.public = m.value;
         else if (m.key === 'care' && CARE.includes(m.value)) { O.care = m.value; if (O.care === 'idle') for (const [s, b] of [...bots]) if (b.care) bots.delete(s); }
+        else if (m.key === 'pace' && PACE_NAMES.includes(m.value)) { O.pace = m.value; S.setTuning({ pace: PACES[O.pace] }); toAll({ t: 'say', seat: me, text: `${nameOf(me)} set the pace: ${PACE_WORDS[O.pace]}.` }); }
         else if (m.key === 'difficulty' && Number.isInteger(m.value)) { O.difficulty = Math.max(0, Math.min(7, m.value)); if (S.foes) S.foes.setDifficulty(O.difficulty); else S.setTuning({ difficulty: O.difficulty }); }
         else return;
         dirty = true; broadcastRoom(); return;
@@ -243,9 +256,11 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
     if (ended) return;
     const t = now();
     // a player away long enough: the caretaker takes over (if the room wants one)
-    if (O.care === 'bot' && tick % 40 === 0) for (let s = 0; s < owners.length; s++) {
-      const o = owners[s]; if (!o || o.bot || bots.has(s) || online(s) || t - o.seen < AWAY_MS) continue;
-      makeBot(s, true);
+    // (R10: whatever the setting, the town's numbers are noted then, for the "While you were away" card)
+    if (tick % 40 === 0 && humans() > 0) for (let s = 0; s < owners.length; s++) {
+      const o = owners[s]; if (!o || o.bot || o.kicked || online(s) || t - o.seen < AWAY_MS) continue;
+      if (!away.has(s)) { away.set(s, startAway(s)); S.timeline.add({ k: 'away', s, a: nameOf(s) }); }
+      if (O.care === 'bot' && !bots.has(s)) makeBot(s, true);
     }
     // the host away that long: the first player here hosts (the host's tools must be in someone's hands)
     if (tick % 40 === 0 && host != null && !online(host) && t - (owners[host]?.seen || 0) > AWAY_MS) { for (const c of clients) if (c.seat != null) { host = c.seat; broadcastRoom(); break; } }
@@ -257,7 +272,9 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
     S.step();
     const e = performance.now();
     stats.botMs += m - a; stats.simMs += e - m;
-    route(S.drain());
+    const evs = S.drain();
+    if (away.size) tallyAway(evs);
+    route(evs);
     tick++;
     if (tick % SNAP_EVERY === 0) frames();
     const ms = performance.now() - a;
@@ -270,7 +287,7 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
     for (const ev of evs) {
       const R = ev.t;
       if (R === 'emp') { for (const c of clients) if (c.seat === ev.seat) empDiff(c, ev.e); continue; }
-      if (R === 'bp') { if ((bpN++ & 1) === 0) for (const c of clients) bpRows(c, ev.rows); continue; }     // (once a second: the bars move slowly)
+      if (R === 'bp') { if ((bpN++ & 1) === 0) { const farToo = (bpN & 3) === 1; for (const c of clients) bpRows(c, ev.rows, farToo); } continue; }     // (once a second: the bars move slowly; R10: your own far buildings' every 2 s)
       if (EVENT_ROUTE.DROP.has(R)) { if (R === 'order' && false) continue; continue; }
       if (EVENT_ROUTE.ALL.has(R)) {
         // a building's stage or a gate's swing far from your view comes in a batch every 5 s, only its latest (sixteen towns
@@ -302,6 +319,18 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
       }
     }
   }
+  /** R10: a building's record goes to a page as what changed since the record it last got of it (js/net/diff.js; a stage, a
+   *  bar or a gate was its whole record, ~350 bytes); the page's link puts the record back together (js/client/net-link.js). */
+  function slimB(c, evs) {
+    const R = c.brec ||= new Map(), out = [];
+    for (const ev of evs) {
+      if (ev.t === 'b+') R.set(ev.b.id, ev.b);
+      else if (ev.t === 'b-') R.delete(ev.id);
+      else if (ev.t === 'b') { const prev = R.get(ev.b.id); R.set(ev.b.id, ev.b); if (prev) { const d = diff(prev, ev.b); if (!d) continue; out.push({ t: 'b', id: ev.b.id, d }); continue; } }
+      out.push(ev);
+    }
+    return out;
+  }
   /** The town numbers: only what changed since the last (two levels deep: the hero's life alone is a few bytes). */
   function empDiff(c, e) {
     if ((tick % EMP_EVERY) !== 0 && c.emp) { c.empNext = e; return; }
@@ -309,12 +338,14 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
     if (d) { c.ev.push({ t: 'emp', seat: c.seat, d }); c.emp = JSON.parse(JSON.stringify(e)); }
   }
   /** Building progress rows: those near this page's view and its own, and only rows that changed. */
-  function bpRows(c, rows) {
+  function bpRows(c, rows, farToo = true) {
     const out = [], B = S.works.town.buildings;
     for (const r of rows) {
       const b = B.get(r[0]); if (!b) continue;
-      if (!may(c.seat, b.seat) && !inView(c, b.x, b.z, 20)) continue;
-      const k = r.slice(1).map(v => (typeof v === 'number' ? Math.round(v) : v)).join(',');
+      const near = inView(c, b.x, b.z, 20);
+      if (!near && (!farToo || !may(c.seat, b.seat))) continue;
+      // (R10: a house's people in steps of 2 — houses fill a little every second, and every house in view was a row a second)
+      const k = r.slice(1).map((v, j) => (typeof v === 'number' ? (j === 3 && v >= 0 ? Math.round(v / 2) * 2 : Math.round(v)) : v)).join(',');
       if (c.bp.get(r[0]) === k) continue;
       c.bp.set(r[0], k); out.push(r);
     }
@@ -327,6 +358,7 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
       const f = c.viewer.frame(S, { tick: tick / SNAP_EVERY, view: c.view, mine: s => may(c.seat, s), full: c.full });
       c.full = false;
       if (c.far?.size && tick % 100 === 0) { c.ev.push(...c.far.values()); c.far.clear(); }
+      if (c.ev.length) c.ev = slimB(c, c.ev);
       if (c.ev.length || f.born.length) { send(c, { t: 'ev', ev: c.ev, born: f.born }); c.ev = []; }
       bin(c, f.bin);
       if (c.shots?.length) { if (!idx) { idx = new Map(); S.units.forEach((u, i) => idx.set(u.id, i)); } bin(c, encodeShots(c.shots, S.grid, id => idx.get(id) ?? -1)); c.shots = []; }
@@ -334,17 +366,53 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
     }
   }
 
+  // ---------------------------------------------------------------- R10: while you were away
+  /** A seat's town and hero as they stand (the start of an away record). */
+  function startAway(s) {
+    const e = S.works?.empire(s), h = S.heroes?.of(s);
+    return { t0: S.time, wall0: now(), care: O.care === 'bot', e: e ? { gold: e.gold, wood: e.wood, food: e.food, people: e.people ?? 0, age: e.age, buildings: countB(s) } : null,
+      hero: h ? { level: h.hd.level, lives: h.hd.lives } : null, n: { soldiers: 0, workers: 0, buildings: 0, killed: 0, ages: [], levels: 0, mended: 0, fires: 0 } };
+  }
+  const countB = s => { let n = 0; for (const b of S.works?.town.buildings.values() || []) if (b.seat === s && !b.site && b.kind !== 'road') n++; return n; };
+  /** What happened to away seats in this step's events. */
+  function tallyAway(evs) {
+    for (const ev of evs) {
+      if (ev.t === 'died') {
+        const a = away.get(ev.seat); if (a) { if (ev.kind === 'worker') a.n.workers++; else if (!S.combat?.row(ev.kind)?.hero) a.n.soldiers++; }
+        const k = ev.seat < 0 && away.get(ev.bySeat); if (k) k.n.killed++;
+      } else if (ev.t === 'b-') { const a = away.get(ev.seat); if (a && ev.why !== 'pulled' && ev.kind !== 'road') a.n.buildings++; }
+      else if (ev.t === 'age') { const a = away.get(ev.seat); if (a) a.n.ages.push(ev.age); }
+      else if (ev.t === 'levelup') { const a = away.get(ev.seat); if (a) a.n.levels++; }
+      else if (ev.t === 'mended') { const a = away.get(ev.seat); if (a) a.n.mended++; }
+      else if (ev.t === 'fire+') { const b = S.works?.town.buildings.get(ev.b); const a = b && away.get(b.seat); if (a) a.n.fires++; }
+    }
+  }
+  /** The "While you were away" card: how long, the town then and now, what was lost and won, what the helper did, and the
+   *  world's big moments meanwhile (from the timeline). */
+  function awaySummary(s, a, helper) {
+    const e = S.works?.empire(s), h = S.heroes?.of(s);
+    const world = S.timeline.list(a.t0).filter(x => x.s !== s || x.k === 'age' || x.k === 'level' || x.k === 'fallen').filter(x => !['join', 'back', 'away', 'bot'].includes(x.k)).slice(-12);
+    return { t: 'away', seat: s, secs: Math.round(S.time - a.t0), wallSecs: Math.round((now() - a.wall0) / 1000), care: a.care,
+      then: a.e, now: e ? { gold: e.gold, wood: e.wood, food: e.food, people: e.people ?? 0, age: e.age, buildings: countB(s) } : null,
+      hero: a.hero && h ? { from: a.hero.level, to: h.hd.level, lives: h.hd.lives, livesThen: a.hero.lives } : null,
+      lost: { soldiers: a.n.soldiers, workers: a.n.workers, buildings: a.n.buildings }, killed: a.n.killed, ages: a.n.ages, fires: a.n.fires, mended: a.n.mended,
+      helper: helper ? { repaired: helper.repaired || 0, rebuilt: helper.rebuilt || 0, trained: helper.trained || 0, workers: helper.workers || 0, finished: helper.finished || 0, rations: helper.rations || 0, tax: helper.tax || 0, level: helper.level || null } : null,
+      world };
+  }
+  const PACE_WORDS = { map: "the map's own", steady: 'steady (the foes a quarter slower)', long: 'a long world (the foes half as fast)' };
+
   // ---------------------------------------------------------------- saving
   function save() {
     dirty = false; lastSave = now();
     const bs = [...bots].map(([s, b]) => [s, { care: b.care, home: b.home, eb: b.eb?.saveState() || null, hb: b.hb?.saveState() || null }]);
-    return { format: ROOM_FORMAT, code, build, opts: { ...O }, owners: owners.map(o => ({ ...o })), banned: [...banned], host, created, paused, bots: bs, siege: siege.saveState(), sim: S.saveState({ build }) };
+    return { format: ROOM_FORMAT, code, build, opts: { ...O }, owners: owners.map(o => ({ ...o })), banned: [...banned], host, created, paused, bots: bs, siege: siege.saveState(), away: [...away].map(([s, a]) => [s, { ...a, wallSecs: Math.round((now() - a.wall0) / 1000) }]), sim: S.saveState({ build }) };
   }
   /** Due an autosave? (every 30 s while it runs, when the last person left) */
   const wantsSave = () => dirty && (now() - lastSave >= SAVE_EVERY_MS || (humans() === 0 && now() - lastSave > 2000));
   function meta() {
     const E = [...(S.works?.empires.values() || [])].map(em => em.E);
     return { code, name: O.name, public: O.public, created, lastActive, time: Math.round(S.time), ended,
+      day: S.day.dayNo, pace: O.pace,
       age: E.length ? Math.max(...E.map(e => e.age)) : 0, strength: S.foes?.strength || 0, won: !!S.foes?.won,
       players: humans(), seats: S.seats.length, bots: owners.filter(o => o?.bot).length,
       hostName: host != null ? nameOf(host) : null,
@@ -356,7 +424,7 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
   /** Tools only (tools/r4-load.mjs): a page that follows a seat a bot plays — it is sent exactly what that seat's player
    *  would be sent (the bandwidth and step-time measures at 8 and 16 seats), without taking the seat from its bot. */
   function watch(client, seat) {
-    client.seat = seat; client.viewer = createViewer(S.grid); client.view = null; client.emp = null; client.bp = new Map(); client.ev = []; client.sent = 0; client.since = now();
+    client.watcher = true; client.seat = seat; client.viewer = createViewer(S.grid); client.view = null; client.emp = null; client.bp = new Map(); client.ev = []; client.sent = 0; client.since = now();
     clients.add(client); sendFull(client);
   }
 

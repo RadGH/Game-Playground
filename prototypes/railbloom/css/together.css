@@ -1,0 +1,65 @@
+/* Railbloom — playing together (js/ui/together.js): the Play together screen, Host a region (reuses .rb-new), the
+   Players window. Prefix rb-tg-. Phone first (390 × 664). */
+
+/* ---- the Play together screen */
+.rb-tg-screen { position: fixed; inset: 0; z-index: 42; overflow-y: auto; padding: calc(16px + var(--rb-safe-t)) 16px calc(24px + var(--rb-safe-b));
+  background: linear-gradient(180deg, rgba(8, 14, 24, .8), rgba(8, 14, 24, .95)); }
+.rb-tg-in { width: min(900px, 100%); margin: 0 auto; }
+.rb-tg-head { display: flex; align-items: center; gap: 12px; margin: 4px 0 6px; }
+.rb-tg-head h2 { font: 800 26px var(--rb-head); margin: 0; display: flex; align-items: center; gap: 10px; }
+.rb-tg-cols { display: grid; grid-template-columns: 1fr; gap: 14px; }
+@media (min-width: 800px) { .rb-tg-cols { grid-template-columns: 1fr 1.15fr; align-items: start; } }
+.rb-tg-card { padding: 4px 16px 16px; border-radius: 16px; border: 1px solid var(--rb-line); background: var(--rb-glass); }
+.rb-tg-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.rb-tg-row .rb-input { flex: 1; min-width: 0; }
+.rb-tg-codein { font: 800 22px/1 var(--rb-head); letter-spacing: 6px; text-transform: uppercase; text-align: center; max-width: 170px; }
+.rb-tg-hostbtn { margin-top: 18px; }
+.rb-tg-h3row { justify-content: space-between; }
+.rb-tg-h3row span { display: flex; align-items: center; gap: 8px; }
+.rb-tg-games { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.rb-tg-game { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .04); border: 1px solid var(--rb-line); }
+.rb-tg-game small { color: var(--rb-dim); font-size: 13px; }
+.rb-tg-game .rb-btn { align-self: flex-start; margin-top: 6px; }
+.rb-tg-gtop { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rb-tg-gtop b { font: 700 16px var(--rb-head); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rb-tg-codechip { font: 800 14px var(--rb-head); letter-spacing: 3px; padding: 3px 8px; border-radius: 8px; background: rgba(63, 224, 176, .12); color: var(--rb-mint); flex: none; }
+.rb-tg-status { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: rgba(242, 184, 75, .12); border: 1px solid rgba(242, 184, 75, .35); color: #ffe3ad; font-weight: 600; }
+.rb-tg-net { display: flex; align-items: center; gap: 8px; margin: 8px 0; color: var(--rb-dim); font-size: 13px; font-weight: 600; }
+.rb-tg-net i { width: 9px; height: 9px; border-radius: 50%; background: var(--rb-coral); flex: none; }
+.rb-tg-net-open i { background: var(--rb-mint); box-shadow: 0 0 8px rgba(63, 224, 176, .6); }
+.rb-tg-net-connecting i { background: var(--rb-amber); }
+
+/* ---- Host a region (inside .rb-new) */
+.rb-tg-map { margin-top: 10px; }
+.rb-tg-saves { margin-top: 10px; }
+.rb-tg-saves .rb-li { cursor: pointer; }
+.rb-tg-saves input { width: 20px; height: 20px; accent-color: var(--rb-mint); }
+
+/* ---- the Players window */
+.rb-tg-invite { text-align: center; padding-bottom: 6px; border-bottom: 1px solid var(--rb-line); margin-bottom: 10px; }
+.rb-tg-invite .rb-tg-row { justify-content: center; }
+.rb-tg-invite .rb-tg-net { justify-content: center; }
+.rb-tg-codebig { display: flex; justify-content: center; gap: 8px; margin: 6px 0 4px; }
+.rb-tg-codebig span { display: grid; place-items: center; width: 52px; height: 60px; border-radius: 12px; background: #0b1320; border: 1px solid rgba(63, 224, 176, .45);
+  font: 800 34px var(--rb-head); color: var(--rb-mint); -webkit-user-select: text; user-select: text; }
+.rb-tg-qr { display: grid; place-items: center; margin: 10px auto 0; padding: 12px; width: min(260px, 100%); border-radius: 14px; background: #fff; }
+.rb-tg-qr svg { width: 100%; height: auto; display: block; }
+.rb-tg-players { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.rb-tg-player { padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .04); border: 1px solid var(--rb-line); }
+.rb-tg-away { opacity: .72; }
+.rb-tg-ptop { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rb-tg-ptop b { font: 700 16px var(--rb-head); }
+.rb-tg-dot { width: 14px; height: 14px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 2px rgba(255, 255, 255, .15); flex: none; }
+.rb-tg-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 800; padding: 2px 7px; border-radius: 7px; background: rgba(255, 255, 255, .08); color: var(--rb-ink); }
+.rb-tg-hosttag { background: rgba(242, 184, 75, .16); color: var(--rb-amber); }
+.rb-tg-on { margin-left: auto; color: var(--rb-dim); font-size: 13px; }
+.rb-tg-money { margin: 4px 0 0 22px; font-weight: 800; color: var(--rb-amber); }
+.rb-tg-acts { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.rb-tg-gift { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.rb-tg-giftlbl { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--rb-dim); margin-right: 2px; }
+.rb-tg-amt { width: 92px; min-height: 38px; }
+.rb-tg-share { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; }
+.rb-tg-share input { width: 22px; height: 22px; accent-color: var(--rb-mint); flex: none; }
+.rb-tg-acts .rb-danger { align-self: flex-start; }
+.rb-tg-leave { margin-top: 16px; }
+.rb-tg-open { margin-top: 16px; }

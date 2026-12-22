@@ -1,0 +1,118 @@
+/* Railbloom — "Take the wheel": the drive HUD, the mission board and the results card. Same look as the game (deep
+   night-blue glass, mint = good, amber = money, coral = trouble); every class carries rb-drv-. Phone first: 390 × 664. */
+.rb-drv { position: fixed; inset: 0; z-index: 24; pointer-events: none; --drv-top: 64px; --drv-bottom: 0px; color: var(--rb-ink); font-family: var(--rb-font); }
+.rb-drv[hidden] { display: none; }
+.rb-drv button { pointer-events: auto; }
+.rb-drv kbd { font: 800 12px var(--rb-font); padding: 1px 5px; border-radius: 5px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .18); color: var(--rb-dim); }
+.rb-drv kbd[hidden] { display: none; }
+
+/* top row: Exit · the objective · the clock */
+.rb-drv-top { position: absolute; top: calc(8px + var(--rb-safe-t)); left: calc(8px + var(--rb-safe-l)); right: calc(8px + var(--rb-safe-r)); display: flex; gap: 8px; align-items: stretch; }
+.rb-drv-btn { display: flex; align-items: center; gap: 6px; min-height: 46px; padding: 0 12px; border-radius: 14px; background: var(--rb-glass); border: 1px solid var(--rb-line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); cursor: pointer; font: 700 14px var(--rb-font); color: var(--rb-ink); flex: none; }
+.rb-drv-btn:active { transform: scale(.97); }
+.rb-drv-goal { flex: 1 1 auto; min-width: 0; display: flex; gap: 10px; align-items: center; padding: 7px 12px; border-radius: 14px; background: var(--rb-glass); border: 1px solid var(--rb-line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.rb-drv-goal > i { flex: none; width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: rgba(242, 184, 75, .16); color: var(--rb-amber); }
+.rb-drv-goal-t { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.rb-drv-goal-t b { font: 700 15px/1.2 var(--rb-head); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rb-drv-goal-t small { font-size: 12px; font-weight: 600; color: var(--rb-dim); line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rb-drv-bar { height: 5px; border-radius: 3px; background: rgba(255, 255, 255, .12); overflow: hidden; margin-top: 2px; }
+.rb-drv-bar[hidden] { display: none; }
+.rb-drv-bar u { display: block; height: 100%; width: 0; background: var(--rb-mint); transition: width .1s linear; }
+.rb-drv-clock { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 64px; padding: 4px 10px; border-radius: 14px; background: var(--rb-glass); border: 1px solid var(--rb-line); }
+.rb-drv-clock[hidden] { display: none; }
+/* phones: Exit and the clock / Missions on the first row, the objective across the whole second row */
+@media (max-width: 560px) {
+  .rb-drv-top { flex-wrap: wrap; row-gap: 6px; }
+  .rb-drv-goal { order: 3; flex-basis: 100%; }
+  .rb-drv-clock, .rb-drv-top > [data-board] { margin-left: auto; }
+  .rb-drv-clock { flex-direction: row; gap: 8px; min-height: 46px; }
+}
+.rb-drv-clock b { font: 800 18px var(--rb-head); font-variant-numeric: tabular-nums; }
+.rb-drv-clock small { font: 700 12px var(--rb-font); color: var(--rb-amber); white-space: nowrap; }
+.rb-drv-clock small.silver { color: #cfd8e2; } .rb-drv-clock small.bronze { color: #e0a070; } .rb-drv-clock small.late { color: var(--rb-coral); }
+
+/* left column: speed, height, water tank, bumps */
+.rb-drv-left { position: absolute; left: calc(8px + var(--rb-safe-l)); top: var(--drv-top); display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.rb-drv-chip { display: flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 10px; border-radius: 11px; background: var(--rb-glass); border: 1px solid var(--rb-line); font-size: 13px; }
+.rb-drv-chip[hidden] { display: none; }
+.rb-drv-chip b { font: 800 16px var(--rb-head); font-variant-numeric: tabular-nums; min-width: 2ch; text-align: right; }
+.rb-drv-chip small { color: var(--rb-dim); font-weight: 700; }
+.rb-drv-tank .rb-drv-gauge { width: 64px; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.rb-drv-tank .rb-drv-gauge u { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #3a8ad8, #5fc4e8); }
+.rb-drv-tank.full { border-color: rgba(95, 196, 232, .8); }
+.rb-drv-tunnel { border-color: rgba(169, 139, 255, .6); }
+
+/* the minimap (corner) and the big map */
+.rb-drv-map { position: absolute; right: calc(8px + var(--rb-safe-r)); top: var(--drv-top); width: 104px; height: 104px; padding: 0; border-radius: 16px; overflow: hidden; border: 2px solid rgba(160, 190, 230, .35); background: #0b1320; cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
+.rb-drv-map canvas { width: 100%; height: 100%; display: block; }
+.rb-drv-map kbd { position: absolute; right: 5px; bottom: 5px; }
+.rb-drv-map.big { right: 50%; transform: translateX(50%); border-radius: 20px; opacity: .92; z-index: 2; }
+.rb-drv-mapbig .rb-drv-left, .rb-drv-mapbig .rb-drv-label, .rb-drv-mapbig .rb-drv-arrow { visibility: hidden; }
+
+/* the objective on screen / at the edge */
+.rb-drv-label { position: absolute; transform: translate(-50%, -100%); display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 12px; background: rgba(14, 22, 36, .86); border: 1px solid rgba(242, 184, 75, .7); font-weight: 700; font-size: 13px; white-space: nowrap; }
+.rb-drv-label[hidden], .rb-drv-arrow[hidden] { display: none; }
+.rb-drv-label i { color: var(--rb-amber); display: grid; } .rb-drv-label small { color: var(--rb-amber); font-weight: 800; }
+.rb-drv-arrow { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.rb-drv-arrow i { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: rgba(14, 22, 36, .8); border: 2px solid var(--rb-amber); color: var(--rb-amber); }
+.rb-drv-arrow i svg { transform: rotate(-45deg); }   /* Lucide's navigation arrow points to the top-right */
+.rb-drv-arrow small { font: 800 12px var(--rb-font); padding: 1px 6px; border-radius: 7px; background: rgba(14, 22, 36, .86); color: var(--rb-amber); }
+
+/* banners, hints, the photo flash */
+.rb-drv-banner { position: absolute; left: 50%; top: calc(var(--drv-top) + 4px); transform: translateX(-50%); max-width: calc(100% - 260px); min-width: 120px; text-align: center; padding: 8px 14px; border-radius: 13px; background: rgba(14, 22, 36, .9); border: 1px solid var(--rb-line); font: 700 14px var(--rb-font); }
+@media (max-width: 520px) { .rb-drv-banner { top: calc(var(--drv-top) + 118px); max-width: calc(100% - 32px); } }
+.rb-drv-banner[hidden] { display: none; }
+.rb-drv-banner.good { border-color: rgba(63, 224, 176, .8); color: #c8ffee; }
+.rb-drv-banner.bad { border-color: rgba(255, 107, 107, .8); color: #ffd0d0; }
+.rb-drv-banner.water { border-color: rgba(95, 196, 232, .8); color: #d4f2ff; }
+.rb-drv-hint { position: absolute; left: 50%; bottom: calc(12px + var(--rb-safe-b)); transform: translateX(-50%); padding: 6px 12px; border-radius: 11px; background: rgba(14, 22, 36, .72); color: var(--rb-dim); font: 700 12px var(--rb-font); white-space: nowrap; }
+.rb-drv-hint[hidden] { display: none; }
+.rb-drv-flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+.rb-drv-flash.on { animation: rb-drv-flash .45s ease-out; }
+@keyframes rb-drv-flash { 0% { opacity: .75; } 100% { opacity: 0; } }
+
+/* touch buttons (UI Kit) in the game's colours, named for their action */
+.rb-drv-touch .uk-tb { width: 70px; height: 70px; font: 800 12px var(--rb-font); gap: 2px; }
+.rb-drv-touch .uk-tb.uk-tb-big { width: 88px; height: 88px; border-color: var(--rb-sky); }
+.rb-drv-touch .uk-tb[hidden] { display: none; }
+
+/* ---- the mission board */
+.rb-drv-board { display: flex; flex-direction: column; gap: 12px; }
+.rb-drv-sec { font: 800 12px var(--rb-font); letter-spacing: .4px; text-transform: uppercase; color: var(--rb-dim); margin: 6px 2px 0; }
+.rb-drv-card { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 16px; background: var(--uk-panel2, #18253a); border: 1px solid var(--rb-line); }
+.rb-drv-card.done { border-color: rgba(63, 224, 176, .45); }
+.rb-drv-card-h { display: flex; align-items: center; gap: 10px; }
+.rb-drv-card-h > i { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(242, 184, 75, .14); color: var(--rb-amber); }
+.rb-drv-card-h > i.fire { background: rgba(255, 107, 107, .16); color: var(--rb-coral); }
+.rb-drv-card-h b { font: 700 16px var(--rb-head); display: block; }
+.rb-drv-card-h small { display: flex; align-items: center; gap: 4px; color: var(--rb-dim); font-weight: 700; font-size: 12px; }
+.rb-drv-card p { margin: 0; color: #d6e2ee; font-size: 14px; line-height: 1.4; }
+.rb-drv-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.rb-drv-meta span { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 9px; background: rgba(255, 255, 255, .06); font-size: 12px; font-weight: 700; color: var(--rb-dim); }
+.rb-drv-meta .gold { color: #f6cf5a; } .rb-drv-meta .silver { color: #cfd8e2; } .rb-drv-meta .bronze { color: #e0a070; } .rb-drv-meta .pay { color: var(--rb-amber); } .rb-drv-meta .sci { color: var(--rb-sky); }
+.rb-drv-meta .won { color: var(--rb-mint); background: rgba(63, 224, 176, .12); }
+.rb-drv-card .rb-btn { align-self: flex-start; }
+.rb-drv-free { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.rb-drv-free .rb-btn { justify-content: flex-start; min-height: 54px; }
+.rb-drv-free .rb-btn span { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
+.rb-drv-free .rb-btn small { font-weight: 600; font-size: 12px; opacity: .75; }
+.rb-drv-empty { color: var(--rb-dim); margin: 2px; font-size: 14px; }
+
+/* ---- the results card */
+.rb-drv-res { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.rb-drv-medal { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 16px; background: rgba(255, 255, 255, .05); }
+.rb-drv-medal > i { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; flex: none; background: radial-gradient(circle at 35% 30%, #fff6c8, #f2c230 45%, #b07a10); color: #3a2a02; box-shadow: 0 6px 18px rgba(242, 194, 48, .3); }
+.rb-drv-medal > i.silver { background: radial-gradient(circle at 35% 30%, #ffffff, #c8d2dc 45%, #7c8894); color: #1e2630; box-shadow: none; }
+.rb-drv-medal > i.bronze { background: radial-gradient(circle at 35% 30%, #ffe2c4, #d08a4a 45%, #7a4a1e); color: #2a1404; box-shadow: none; }
+.rb-drv-medal > i.none { background: rgba(255, 107, 107, .18); color: var(--rb-coral); box-shadow: none; }
+.rb-drv-medal b { font: 800 22px var(--rb-head); display: block; }
+.rb-drv-medal small { color: var(--rb-dim); font-weight: 700; }
+.rb-drv-gets { display: flex; flex-direction: column; gap: 8px; }
+.rb-drv-get { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 13px; background: rgba(255, 255, 255, .04); border: 1px solid var(--rb-line); }
+.rb-drv-get > i { flex: none; color: var(--rb-amber); display: grid; padding-top: 2px; }
+.rb-drv-get b { display: block; font-weight: 800; }
+.rb-drv-get small { color: var(--rb-dim); font-weight: 600; }
+.rb-drv-get.sci > i { color: var(--rb-sky); } .rb-drv-get.ok > i { color: var(--rb-mint); }
+.rb-drv-foot { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; width: 100%; }
+.rb-drv-foot .rb-btn { flex: 1 1 auto; }
+.rb-drv-chip small { font-size: 12px; }

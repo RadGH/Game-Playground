@@ -1,0 +1,28 @@
+{
+  "_doc": "The council. Portraits are rendered from Tabard bodies (art/advisors/<id>.webp, tools/bake-advisors.mjs; re-run it after changing a look). look = a Tabard look (avatar-3d/tabard/js/preset.js): body, skin, face, hair, worn items by slot; a slot colour dyes a piece Tabard has a dye mask for (tabard/data/dye.json); pose = the bake framing (yaw, tilt, zoom, lift, expression). portraits: true = the council shows them.",
+  "portraits": true,
+  "list": [
+    {"id":"rosa","name":"Rosa Whitlock","role":"Power & Water","icon":"zap","color":"#f2b84b",
+      "look": {"format":"tabard-look","v":5,"body":"female","skin":"#e2ac86","face":{"eyes":"almond","eyeColor":"#4a6a3a","brows":"straight","marks":["freckles_nose"]},"hair":{"id":"ponytail","color":"#8a3b1e"},
+        "slots": {"head":{"item":"hat_trade_miner"},"chest":{"item":"farm_slicker","color":"sunflower"},"legs":{"item":"farm_jeans"},"feet":{"item":"farm_work_boots"}} } },
+    {"id":"teo","name":"Teo Marsh","role":"Rail & Transit","icon":"train-front","color":"#3fe0b0",
+      "look": {"format":"tabard-look","v":5,"body":"male","skin":"#6e4630","face":{"eyes":"round","eyeColor":"#2a1a10","brows":"thick","beard":"short_boxed"},"hair":{"id":"short","color":"#1a1414"},
+        "slots": {"head":{"item":"hat_farm_flatcap"},"chest":{"item":"trade_tailor_waistcoat_navy"},"legs":{"item":"farm_tweed_trousers"},"feet":{"item":"farm_brogues"}} } },
+    {"id":"harold","name":"Harold Penn","role":"Treasury","icon":"coins","color":"#e8d27a",
+      "look": {"format":"tabard-look","v":5,"body":"male","skin":"#f0c8a8","face":{"eyes":"hooded","eyeColor":"#4a5a6a","brows":"bushy","beard":"mustache","age":"older"},"hair":{"id":"side_part","color":"#a8a49c"},
+        "slots": {"eyes":{"item":"glasses_half"},"chest":{"item":"farm_tweed_waistcoat"},"legs":{"item":"farm_tweed_trousers"},"feet":{"item":"farm_brogues"}} } },
+    {"id":"june","name":"June Okafor","role":"Fire & Health","icon":"heart-pulse","color":"#ff6b6b",
+      "look": {"format":"tabard-look","v":5,"body":"female","skin":"#5a3a28","face":{"eyes":"doe","eyeColor":"#2a1a10","brows":"arched","lips":"#8a4a44"},"hair":{"id":"locs","color":"#151012"},
+        "slots": {"chest":{"item":"farm_slicker_red"},"legs":{"item":"farm_khakis"},"feet":{"item":"farm_black_boots"}} } },
+    {"id":"mei","name":"Mei Lindqvist","role":"Planning & Housing","icon":"building-2","color":"#60a8f0",
+      "look": {"format":"tabard-look","v":5,"body":"female","skin":"#f3d6bd","face":{"eyes":"almond","eyeColor":"#2a1c14","brows":"thin"},"hair":{"id":"bob","color":"#1c1a1e"},
+        "slots": {"eyes":{"item":"glasses_square"},"chest":{"item":"farm_cardigan_navy"},"legs":{"item":"farm_wool_trousers"},"feet":{"item":"farm_lace_shoes"}} } },
+    {"id":"arjun","name":"Arjun Sato","role":"Science & Ages","icon":"flask-conical","color":"#b58cf0",
+      "look": {"format":"tabard-look","v":5,"body":"male","skin":"#a8714c","face":{"eyes":"narrow","eyeColor":"#2a1a10","brows":"soft","beard":"stubble"},"hair":{"id":"curly","color":"#1e1612"},
+        "slots": {"eyes":{"item":"glasses_round"},"chest":{"item":"farm_slicker","color":"#e9e6df"},"legs":{"item":"farm_khakis"},"feet":{"item":"farm_lace_shoes"}} } },
+    {"id":"kip","name":"Kip Rowan","role":"Parks & Clean Air","icon":"leaf","color":"#8fd36a",
+      "look": {"format":"tabard-look","v":5,"body":"male","skin":"#e3a57c","face":{"eyes":"round","eyeColor":"#3a5a2a","brows":"straight","marks":["freckles"]},"hair":{"id":"messy","color":"#c08a40"},
+        "slots": {"head":{"item":"hat_farm_widebrim"},"chest":{"item":"farm_field_jacket"},"legs":{"item":"farm_moleskins"},"feet":{"item":"farm_field_boots"}},
+        "pose": {"zoom":0.92} } }
+  ]
+}

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Transit Kit — curved rails, bridges, tunnels and trains</title>
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="css/transitkit.css">
+<link rel="stylesheet" href="../shared/tool-header.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+<script type="module" src="../shared/touch-guard.js"></script>
+</head>
+<body class="tk">
+<!-- Transit Kit review page (js/page.js). ?demo=0 starts empty · ?kind=maglev picks a kind · ?run=0 starts paused.
+     window.__tk = { ready, graph, runner, T, view, lay(from, to, kind), commit(), stats(), select(edge), tool(name), perfLine() } -->
+<script type="module">
+import { toolHeader } from '../shared/tool-header.js';
+toolHeader({
+  id: 'transitkit', news: 'data/changelog.json', title: 'Transit Kit', accent: '#5ab0ff', hint: '#hint',
+  sub: 'Rails that curve, never turn square: bridges and tunnels decided by the ground, stations, lines and trains.',
+  tools: ['#tk-view-tools'],
+  help: {
+    about: 'Lay track by dragging. It always leaves in a smooth curve no tighter than the kind allows (the ghost turns amber and says why when you ask for more). Over water and low ground it becomes a bridge, through hills a tunnel; the price splits into track, bridge and tunnel. Start a drag on a track end to continue it, on the middle of a track to branch off with a switch. Put stations on straight track, pick stations to make a line, and run the trains.',
+    keys: [['Drag (Track tool)', 'lay track'], ['Right-drag or Space + drag', 'move the map'], ['Wheel', 'zoom'], ['Q / E', 'turn'], ['R / F', 'tilt'], ['W A S D', 'move the map'], ['1–5', 'pick a tool'], ['Esc', 'cancel the track being laid']],
+    touch: [['Drag (Track tool)', 'lay track'], ['Drag (Look tool)', 'move the map'], ['Two fingers', 'move, pinch to zoom, twist to turn'], ['Tap a track', 'see its height profile']],
+  },
+});
+</script>
+
+<main class="tk-main">
+  <section class="tk-stage" id="stage" aria-label="Map: lay track, place stations, watch the trains">
+    <div class="tk-loading" id="loading">Shaping the valley…</div>
+
+    <div class="tk-readout" id="readout" aria-live="polite">
+      <div class="tk-readout-title" id="ro-title">Lay some track</div>
+      <div class="tk-readout-line" id="ro-line"></div>
+      <div class="tk-readout-why" id="ro-why" hidden></div>
+    </div>
+
+    <div class="tk-cam" aria-label="View">
+      <button type="button" data-cam="in" aria-label="Zoom in">+</button>
+      <button type="button" data-cam="out" aria-label="Zoom out">−</button>
+      <button type="button" data-cam="left" aria-label="Turn left">⟲</button>
+      <button type="button" data-cam="right" aria-label="Turn right">⟳</button>
+    </div>
+
+    <div class="tk-profile" id="profile" hidden>
+      <div class="tk-profile-head"><span id="pf-title">Profile</span><button type="button" id="pf-close" aria-label="Close the profile">✕</button></div>
+      <canvas id="pf-canvas" aria-label="Height profile: ground and track along the selected track"></canvas>
+      <div class="tk-profile-legend"><i class="g"></i>Ground <i class="t"></i>Track <i class="b"></i>Bridge <i class="u"></i>Tunnel <i class="w"></i>Water</div>
+    </div>
+
+    <div class="tk-dock" id="dock">
+      <div class="tk-lines" id="lines-panel" hidden>
+        <div class="tk-lines-head"><span>Make a line</span><span class="tk-dim" id="pick-hint">Tap stations in order</span></div>
+        <div class="tk-picked" id="picked"></div>
+        <div class="tk-lines-actions">
+          <button type="button" id="make-line" class="tk-primary" disabled>Make line</button>
+          <button type="button" id="clear-pick">Clear</button>
+        </div>
+        <ul class="tk-line-list" id="line-list"></ul>
+      </div>
+      <div class="tk-row tk-tools" role="toolbar" aria-label="Tools">
+        <button type="button" data-tool="look" aria-pressed="false"><b>1</b>Look</button>
+        <button type="button" data-tool="track" aria-pressed="true"><b>2</b>Track</button>
+        <button type="button" data-tool="station" aria-pressed="false"><b>3</b>Station</button>
+        <button type="button" data-tool="line" aria-pressed="false"><b>4</b>Line</button>
+        <button type="button" data-tool="remove" aria-pressed="false"><b>5</b>Remove</button>
+        <span class="tk-sep"></span>
+        <button type="button" id="run" class="tk-run" aria-pressed="true">Pause</button>
+        <button type="button" id="speed" class="tk-speed">×1</button>
+      </div>
+      <div class="tk-row tk-kinds" id="kinds" role="radiogroup" aria-label="Kind of track"></div>
+    </div>
+    <p class="tk-hint" id="hint">Drag on the ground to lay track. Start on a track end to continue it, on a track to branch off.</p>
+  </section>
+
+  <div id="tk-view-tools" class="tk-view-tools">
+    <button type="button" id="show-tunnels" aria-pressed="true">Tunnels</button>
+    <button type="button" id="reset-demo">Start over</button>
+  </div>
+</main>
+
+<script type="module" src="js/page.js"></script>
+</body>
+</html>

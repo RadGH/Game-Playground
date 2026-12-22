@@ -1,0 +1,16 @@
+{
+ "entries": [
+  {
+   "id": "2026-12-22-transit-kit",
+   "date": "2026-12-22",
+   "title": "New: the Transit Kit",
+   "items": [
+    "Lay track by dragging: it always curves smoothly, never turns a square corner, and says why when a curve would be too tight.",
+    "Bridges over rivers and valleys and tunnels through hills are chosen by the ground; the price splits into track, bridge and tunnel.",
+    "Six kinds of track: tram, metro (underground), regional rail, high-speed, maglev on its beams and the hyperloop on pylons.",
+    "Branch off a track to make a switch, put stations on straight track, make lines and watch the trains run, slow for curves and stop at stations.",
+    "Tap a track to see its height profile: ground, water, bridges and tunnels."
+   ]
+  }
+ ]
+}

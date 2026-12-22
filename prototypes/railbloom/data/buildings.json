@@ -1,0 +1,442 @@
+{
+  "_doc": "Placed (not zoned) buildings. size = [w, d] tiles. cost ₡, upkeep ₡ a month. power/water = supply (MW / kL a day) when positive. cover = { service: radius in tiles }. model = City Kit ages.js kind. age = first age it can be built (0 Today, 1 Smart, 2 Green, 3 Neon). reach = Reach the town needs. shore = must touch water. ages = the age looks it has (the game shows the town's age).",
+  "groups": [
+    {
+      "id": "civic",
+      "name": "Town",
+      "icon": "landmark"
+    },
+    {
+      "id": "power",
+      "name": "Power",
+      "icon": "zap"
+    },
+    {
+      "id": "water",
+      "name": "Water",
+      "icon": "droplet"
+    },
+    {
+      "id": "safety",
+      "name": "Fire & health",
+      "icon": "heart-pulse"
+    },
+    {
+      "id": "learn",
+      "name": "Learning",
+      "icon": "graduation-cap"
+    },
+    {
+      "id": "parks",
+      "name": "Parks",
+      "icon": "trees"
+    },
+    {
+      "id": "transit",
+      "name": "Buses & air",
+      "icon": "bus"
+    }
+  ],
+  "list": [
+    {
+      "id": "townhall",
+      "name": "Town Hall",
+      "group": "civic",
+      "size": [
+        2,
+        2
+      ],
+      "cost": 0,
+      "upkeep": 400,
+      "model": "townhall",
+      "jobs": 30,
+      "cover": {
+        "civic": 12
+      },
+      "lv": 18,
+      "note": "Founds a town on this land tile."
+    },
+    {
+      "id": "plaza",
+      "name": "Plaza",
+      "group": "parks",
+      "size": [
+        1,
+        1
+      ],
+      "cost": 3000,
+      "upkeep": 40,
+      "model": "plaza",
+      "lv": 22,
+      "cover": {
+        "park": 5
+      }
+    },
+    {
+      "id": "park",
+      "name": "Park",
+      "group": "parks",
+      "size": [
+        2,
+        2
+      ],
+      "cost": 8000,
+      "upkeep": 80,
+      "model": "park",
+      "lv": 34,
+      "cover": {
+        "park": 8
+      },
+      "pollution": -20
+    },
+    {
+      "id": "stadium",
+      "name": "Stadium",
+      "group": "parks",
+      "size": [
+        4,
+        3
+      ],
+      "cost": 240000,
+      "upkeep": 1600,
+      "model": "stadium",
+      "reach": 20000,
+      "lv": 20,
+      "jobs": 220,
+      "cover": {
+        "park": 14
+      },
+      "noise": 60,
+      "comBoost": 0.12
+    },
+    {
+      "id": "power_coal",
+      "name": "Coal Plant",
+      "group": "power",
+      "size": [
+        3,
+        3
+      ],
+      "cost": 60000,
+      "upkeep": 900,
+      "model": "power_coal",
+      "power": 420,
+      "pollution": 140,
+      "noise": 30,
+      "jobs": 120,
+      "maxAge": 1
+    },
+    {
+      "id": "power_gas",
+      "name": "Gas Plant",
+      "group": "power",
+      "size": [
+        2,
+        2
+      ],
+      "cost": 85000,
+      "upkeep": 1000,
+      "model": "power_gas",
+      "power": 300,
+      "pollution": 55,
+      "noise": 20,
+      "jobs": 60,
+      "maxAge": 2
+    },
+    {
+      "id": "power_wind",
+      "name": "Wind Turbine",
+      "group": "power",
+      "size": [
+        1,
+        1
+      ],
+      "cost": 9000,
+      "upkeep": 60,
+      "model": "power_wind",
+      "power": 14,
+      "windy": true,
+      "noise": 12,
+      "note": "More on hills and coasts."
+    },
+    {
+      "id": "power_hydro",
+      "name": "River Dam",
+      "group": "power",
+      "size": [
+        2,
+        2
+      ],
+      "cost": 160000,
+      "upkeep": 500,
+      "model": "power_hydro",
+      "power": 360,
+      "river": true,
+      "jobs": 40
+    },
+    {
+      "id": "power_solar",
+      "name": "Solar Farm",
+      "group": "power",
+      "size": [
+        3,
+        3
+      ],
+      "cost": 70000,
+      "upkeep": 200,
+      "model": "power_solar",
+      "power": 150,
+      "age": 1,
+      "jobs": 10
+    },
+    {
+      "id": "power_fusion",
+      "name": "Fusion Plant",
+      "group": "power",
+      "size": [
+        3,
+        3
+      ],
+      "cost": 600000,
+      "upkeep": 2600,
+      "model": "power_fusion",
+      "power": 3000,
+      "age": 2,
+      "jobs": 300,
+      "reach": 30000
+    },
+    {
+      "id": "water_pump",
+      "name": "Water Pump",
+      "group": "water",
+      "size": [
+        1,
+        1
+      ],
+      "cost": 12000,
+      "upkeep": 150,
+      "model": "water_pump",
+      "water": 900,
+      "shore": true,
+      "jobs": 6
+    },
+    {
+      "id": "water_tower",
+      "name": "Water Tower",
+      "group": "water",
+      "size": [
+        1,
+        1
+      ],
+      "cost": 7000,
+      "upkeep": 90,
+      "model": "water_tower",
+      "water": 250,
+      "jobs": 2
+    },
+    {
+      "id": "fire",
+      "name": "Fire Station",
+      "group": "safety",
+      "size": [
+        2,
+        2
+      ],
+      "cost": 30000,
+      "upkeep": 500,
+      "model": "fire",
+      "cover": {
+        "fire": 14
+      },
+      "jobs": 30,
+      "lv": 6,
+      "helipad": true
+    },
+    {
+      "id": "clinic",
+      "name": "Clinic",
+      "group": "safety",
+      "size": [
+        1,
+        1
+      ],
+      "cost": 14000,
+      "upkeep": 260,
+      "model": "clinic",
+      "cover": {
+        "health": 9
+      },
+      "jobs": 20,
+      "lv": 6
+    },
+    {
+      "id": "hospital",
+      "name": "Hospital",
+      "group": "safety",
+      "size": [
+        3,
+        2
+      ],
+      "cost": 120000,
+      "upkeep": 1400,
+      "model": "hospital",
+      "cover": {
+        "health": 22
+      },
+      "jobs": 260,
+      "reach": 6000,
+      "lv": 10,
+      "helipad": true
+    },
+    {
+      "id": "school",
+      "name": "School",
+      "group": "learn",
+      "size": [
+        2,
+        2
+      ],
+      "cost": 26000,
+      "upkeep": 420,
+      "model": "school",
+      "cover": {
+        "school": 11
+      },
+      "jobs": 40,
+      "lv": 10
+    },
+    {
+      "id": "university",
+      "name": "University",
+      "group": "learn",
+      "size": [
+        4,
+        3
+      ],
+      "cost": 260000,
+      "upkeep": 2200,
+      "model": "university",
+      "cover": {
+        "school": 24
+      },
+      "jobs": 400,
+      "research": "university",
+      "reach": 12000,
+      "lv": 18
+    },
+    {
+      "id": "lab",
+      "name": "Research Lab",
+      "group": "learn",
+      "size": [
+        2,
+        2
+      ],
+      "cost": 90000,
+      "upkeep": 900,
+      "model": "lab",
+      "jobs": 80,
+      "research": "lab",
+      "reach": 3000
+    },
+    {
+      "id": "bus_depot",
+      "name": "Bus Depot",
+      "group": "transit",
+      "size": [
+        2,
+        2
+      ],
+      "cost": 25000,
+      "upkeep": 500,
+      "model": "bus_depot",
+      "cover": {
+        "bus": 16
+      },
+      "jobs": 40,
+      "note": "Buses serve stops on roads nearby."
+    },
+    {
+      "id": "ferry",
+      "name": "Ferry Pier",
+      "group": "transit",
+      "size": [
+        1,
+        2
+      ],
+      "cost": 30000,
+      "upkeep": 320,
+      "model": "ferry",
+      "shore": true,
+      "jobs": 12,
+      "link": "ferry",
+      "note": "Ferries join towns with piers on the same water."
+    },
+    {
+      "id": "airport",
+      "name": "Regional Airport",
+      "group": "transit",
+      "size": [
+        4,
+        4
+      ],
+      "cost": 420000,
+      "upkeep": 3000,
+      "model": "airport",
+      "reach": 25000,
+      "noise": 110,
+      "jobs": 500,
+      "link": "air"
+    },
+    {
+      "id": "vertiport",
+      "name": "Air Taxi Port",
+      "group": "transit",
+      "size": [
+        1,
+        1
+      ],
+      "cost": 60000,
+      "upkeep": 500,
+      "model": "vertiport",
+      "age": 2,
+      "link": "air",
+      "jobs": 20
+    },
+    {
+      "id": "landmark_expo",
+      "name": "Expo Center",
+      "group": "civic",
+      "size": [
+        3,
+        3
+      ],
+      "cost": 500000,
+      "upkeep": 1500,
+      "model": "landmark_expo",
+      "reach": 60000,
+      "lv": 40,
+      "jobs": 300,
+      "comBoost": 0.2,
+      "landmark": true
+    },
+    {
+      "id": "landmark_elevator",
+      "name": "Space Elevator",
+      "group": "civic",
+      "size": [
+        3,
+        3
+      ],
+      "cost": 4000000,
+      "upkeep": 8000,
+      "model": "landmark_elevator",
+      "age": 3,
+      "reach": 150000,
+      "lv": 60,
+      "jobs": 900,
+      "research": "elevator",
+      "landmark": true
+    }
+  ]
+}

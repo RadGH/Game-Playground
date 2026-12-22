@@ -423,7 +423,10 @@ worker's own messages, so the drawing code is unchanged). The choices the refere
   median, 5.0 KB/s 95th percentile. 16 seats: 14 / 20 ms, p95 112 ms (one step in 20 over 60 ms); a page 2.6 / 7.4 KB/s.
   **8 players a world play smoothly, up to ~12 is fine, 16 runs but hitches in fights**; worlds share the droplet's one core,
   so about 16–20 players across all worlds at once. Nothing in the design caps seats: the limit is the sim's cost (16 towns'
-  flow fields and errands) — R10's world-per-worker-thread and time-sliced fields lift it.
+  flow fields and errands). **R10 re-measured (S7), the limit stands:** after R10's cheaper fields and target search, 16 seats
+  step 24 ms busy mean, p95 130 ms (1,487 of 30,000 steps over 60 ms) — crowd steering and workers' paths now lead the profile;
+  a thread per world adds nothing on the droplet's one core, so it was not built. **8 players a world smooth, up to ~12 fine,
+  16 runs with hitches in fights** (12 not re-measured); the 2-hour 8-seat soak below is the long-session proof.
 - **Ports.** 8730 ws dev, 8731 wss dev, **8732 the live server** (127.0.0.1 on the droplet behind Caddy's
   `/ws/crownmarch`), 8733 wss stable on the LAN.
 
@@ -498,7 +501,7 @@ camp), `js/sim/mercs.js` (the Captain's mercenaries); `js/sim/hero.js` holds the
 camp buildings' windows), `js/client/spell-look.js` (+ `data/spell-looks.json`: the Spell Kit's looks for every cast),
 `js/client/ground-items.js` (things on the ground). The choices the map does not set (all ours, said here once):
 - **Choosing.** Solo: Play opens the hero chooser (one screen: seven class cards with their book at level 90 in numbers,
-  three ways); the hero is made then, beside the wagon. Online: the lobby shows "Your hero (a new seat)" — the same
+  three ways); the hero is made then, beside the wagon (R10: after the "Play as" step, and only when the game has a hero). Online: the lobby shows "Your hero (a new seat)" — the same
   chooser, kept on the device — and a new seat brings its class and way (`join` / `create` carry `cls`, `way`); bots get
   a class and way by their seat number. An R5 hero keeps his class (the Warrior) and chooses his way once from his
   window. `?hero=wizard:builder` skips the chooser (tests, tools).
@@ -759,6 +762,99 @@ magic → shot, pierce → arrow, siege → siege, melee → blade; the towers' 
   percentile 30 / 29.5 / 26, ≤ 129 draws, ≤ 621k triangles, 671 MB script memory. A late army at the Iron Regent (his garrison
   cleared): 40 Laser Soldiers + 10 Laser Tanks bring him to 1 % before they fall; one Falling Star takes 3 % (12,500 after his
   Spell Ward) — R12's balance.
+
+**R10 — long sessions, as built (2026-12-18 → 12-22).** Long online worlds that hold up for hours and days. The choices the reference
+does not set (all ours, said here once):
+- **The caretaker in full** (`js/sim/bot.js` careThink; the room's *When a player leaves* setting, now worded "A helper keeps
+  it going" / "The town waits"): from the moment it takes over (a minute away) it notes the town's level — its workers and
+  soldiers — and half the store as a floor; then it keeps rations and tax as R4 did, **repairs** hurt buildings (under 85 % of
+  their life, the worst first, two at a time, two workers each — the new worker Repair below), **lays lost buildings again**
+  on their own spot (a Stables by its chain: the base laid, then raised step by step), works the player's own unfinished sites,
+  **trains workers and soldiers back to the level** (the best its barracks and age allow), **defends** with the soldiers
+  within 250 m of the town hall (soldiers sent farther are left where they were) and its hero helps when foes come within
+  150 m of the town and he is within 300 m. **Nothing big** (owner D8): no age, research, wonder or new kind of building, and
+  never below half the gold and wood held when the player left. Its notes are saved with the room (a restart carries them).
+- **"While you were away"** (`server/room.js` startAway / tallyAway / awaySummary; `js/client/session-ui.js`): the room notes
+  a seat's town and hero when its player has been gone a minute (whatever the setting), counts what happens to it (soldiers,
+  workers and buildings lost, foes its people slew, house fires, ages, levels) and on return sends a card: game time away (and
+  the wall time, which also counts time the world was empty), gold / wood / food / people / buildings then → now, the age, the
+  hero's levels and lives, the losses, what the helper did, and up to twelve of the world's big moments meanwhile.
+- **Repair** (`js/sim/works.js` 'mend', for players and the helper): workers sent to a hurt building mend it — from nothing to
+  full in **1.5× its build time**, for **35 % of its price** over its whole life, paid as the life comes back (Warcraft's own
+  repair defaults; the reference leaves repair to the engine). A crew shares it as on a site. The building's card says what
+  mending it all costs. Roads need none.
+- **Pause when empty** (D7, R4) stays: the room steps only while someone is in it; a returning player's first join starts it.
+  The Your games list now shows each world's day and "waiting for its players (its clock is stopped)".
+- **The session pace** (tuning `pace`; New game and the host's tools: *Map pace* 1, *Steady* 0.75, *Long world* 0.5): the
+  foes' clocks run at that share — the Regent's Strength (Normal: every 482 s → 643 s → 964 s), the war bands
+  ((100 − 9·P) s ÷ pace), the great army (300 s → 400 s → 600 s), the 56 s event roll (→ 75 s → 112 s) and rebel camps
+  growing (89 s → 119 s → 178 s). The grace period, the Keep's 600 s respawn, the obelisk's 600 s, the towns, research,
+  heroes and the lairs keep the map's times. The New game window and the host's tools show the table for the game's players
+  and difficulty.
+- **The session timeline** (`js/sim/timeline.js`, saved with the world; the room adds joins, aways, backs and bot players):
+  entries `{ t, k, s?, n?, a? }` for ages, war bands and great armies sent and **beaten** (every soldier of one dead: looked at
+  every 2 s), quests done, a town's defence and the cargo wagon, obelisks, rebel camps, the Iron Regent's fights and phases,
+  victory / defeat, heroes by every tenth level, the Strength by fives, Falling Stars, fallen towns and heroes, the vote.
+  At most 800 (the minor kinds go first). An older world's story starts where today's build first carries it on.
+  The window (☰ *This world's story*) groups it by day with filter chips (Towns, Battles, The Keep, Quests, Heroes, Players);
+  the win / lose screen shows its biggest moments.
+- **The day clock** (`dayClock(time)`): a day on the March is **48 minutes of play** — the Schedule Kit's own pace
+  (0.5 game minutes a real second), so `createTownLife.update(dt, { day, minute })` fits the world's clock as it is; the
+  first day starts at 06:00. The townsfolk themselves still walk R2's errands (the swap is client-side work, not this round).
+- **Long worlds' memory** (`js/sim/sim.js` reap): a unit dead 60 s (tuning `reapSecs`) gives up its slot — the slot holds an
+  empty record until the next unit is made into it (the lowest first), its id leaves byId (lookups find nothing, as for an id
+  never made), and **orders nobody alive follows are let go** (each held a whole-map flow field: 640 KB). Heroes, wagons and
+  the Iron Regent are never cleared. A standing order lets go of its field too and makes it again (from the cache when it is
+  still there) when one of its people is pushed off his slot. Pages are told **slot by slot** (a slot whose unit changed is
+  born again: `js/net/snap.js` keeps the id per slot, the worker too); a reconnect or a restart makes the page forget the units
+  it knew (`reset`). Saves keep the gaps as `null` with the free list (format 8), so a loaded world takes the same slots.
+- **A crash found by the long run, fixed**: a formation whose every slot was held (or whose ground round the goal was full)
+  had no slot to give and the step threw (`assignSlots`) — at ~45 game minutes with 8 seats the old build stopped the world.
+- **The server's cost** (all sim, behaviour the same): flow fields searched only as far as an order's people stand plus
+  160 m (`need`; a shared army field widens when a later caller is not reached), the search on two per-side tables made
+  once per grid version instead of a function call per neighbour (a whole-map field ~21 → ~12 ms measured side by side, ~8 ms on a quiet processor; a 200 m order ~1.6 ms);
+  foes pick a building to break from the 32 m squares within reach (they looked at every building of every town);
+  a soldier looks for foes only among the other side (idle soldiers looked through their own town-mates every think).
+- **The stream** (`js/net/snap.js`, `server/room.js`): units in the outer part of a page's view (past 55 % of its radius)
+  send their small changes every other update; a unit on the move faces the way it goes on the page (a facing is sent only
+  when 20° off its heading); a fight's repeated blow once a second, life in steps of 3 / 255, a press's jostle only past
+  0.4 m; past 240 bytes in an update a unit sent less than 0.6 s ago waits with its small changes, past 520 every small change
+  waits (who waited longest goes first next time); deaths, a unit coming into view or leaving it always go at once. A
+  building's change goes as what changed since the record the page last had (`js/net/diff.js`); your own buildings' bars
+  far from your view every 2 s; houses' people in steps of 2.
+- **Protocol 7**: `create.pace`, `timeline` (the story asked for), `mend` among the empire's orders, the `away` message,
+  building diffs, facings implied by speed, `watch` (tools only: refused unless the server runs with `tools`, never on a
+  stable build — the soak's pages). **Save format 8**, room format 2 (pace, away records). Every older save loads
+  (fixtures 1–7 in `tests/fixtures/`, and `room-r9.json.gz` — a world as an R9 room server wrote it).
+- **The 2-hour soak** (`tools/r10-soak.mjs`, 12-22: a real room server in one process, 8 seats — 7 bot players and Ann, played by
+  the bots for 30 game minutes, then away with the helper on — 8 pages on real WebSockets, the clock ×3 = 6 game hours, a
+  graceful restart at the hour; at Peaceful so the towns live — at Normal the eight bot towns fell 21–35 minutes in and the
+  world was lost at 60, which the R9 build does too by ~40, R12's balance): **0 errors**; heap after a full collection
+  36.7 → 38.4 MB over 3 game hours, then (the tool keeping the first world alive) 58.7 → 62.5 MB over 3 more — flat; step
+  3.7–6.2 ms mean, worst 86 ms, the ×3 clock kept; a page **0.38 / 0.89 / 3.0 KB/s** median / p95 / busiest 10 s; the
+  6-hour save **1.06 MB JSON, 153 KB gzipped, 31–45 ms** to write (every 30 s); after the restart 809 slots = 809, the
+  helper back on; Ann back after 5.5 hours: her seat, her town at age 7 with its 82 buildings, the card.
+- **Stalls in the first minutes** (lag report #326, the owner's desktop on the live R9: 11.7 s, 5.5 s, 3.3 s, 2.9 s frozen):
+  three causes. (1) Shaders built in the first frames (31 at the title's first frame; the near characters' 4–7 at each kind's
+  first close-up) → every view of the first minutes (the title's turn, the Crossing at play and far zoom, the trader town of a
+  hero alone) is made and its shaders built (the driver's parallel compile, `shared/shader-warm.js`) behind the loading card,
+  and Fellhost's lazy near characters are warmed before use. (2) Soldier types baked in play in one go (a Tabard body, its
+  paint, face and hair, the clip sampling, the far cards: 0.3–2 s each, several at once when they shared a picture) → the
+  army renderer's `pace` waits a frame between every step. (3) A visit's first Tabard build (its data, face and hair set-up)
+  happened in play when the bakes came from the browser's store → the hero's close-up character is built on the loading card.
+  The building pictures are drawn a frame each. `tools/lag-path.mjs` (title → Play → Play as → the chooser → the first minute
+  → the hero's windows), frames ≥ 250 ms after the loading screen, before (the live build) → after: desktop first visit
+  **13 (worst 1.1 s) → 0 (worst 185 ms)**, second visit **2 (0.83 s) → 0 (95 ms)**; a phone-sized page with the processor 4×
+  slower **43 (worst 2.2 s, 35.7 s frozen in all) → 23 (0.84 s, 19.6 s)** — still glTF reading and face painting in one piece
+  (R12 phone pass). Loading: desktop first visit ~13–14.7 → 15.4 s, second 9.4 → 11.9 s.
+- **Play as, alone** (the owner, 12-18: "How do I play as an empire? It looks like I have to choose a hero"): solo Play opens
+  *Play the March* (`js/client/start-ui.js`) — *Empire and hero* (the default, as before), *Empire* (a town, no hero) or *Hero* (a
+  hero, no town) — with the Keep's army (the difficulty) on the same screen; its button reads *Begin* for an empire and *Next:
+  your hero* otherwise, and the hero chooser follows only then. An empire alone is never "out" for having no hero; a hero alone
+  starts 6 m off the trader town nearest the Crossing (its shops, quests and the lairs round it) — his seat's wagon leaves the
+  world (`dropEmpire`, the same hero-only record a Hero seat online gets). The choice and the difficulty are kept on the device;
+  `?role=empire|hero|both` skips the screen. Click path: title `[data-act=play]` → `.cm-playas [data-go]` → (with a hero)
+  `.cm-hu-choose [data-go]`.
 
 **Random maps — the same recipe.** A seeded generator places: the start in the middle; the fortress in a random
 corner or edge on high ground with one causeway; rebel lands beside it; two trader towns on opposite sides, each ≥ 0.75

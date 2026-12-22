@@ -354,23 +354,98 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
     }
   }
 
-  /** R4: the caretaker (a player is away, the room's setting 'bot'): keeps the town fed and content, idle workers chopping
-   *  and the soldiers defending the town hall — it builds, trains and spends nothing (owner D8; the full caretaker is R10). */
+  // ---------------------------------------------------------------- R10: the caretaker in full
+  // A player is away and the room says "Helper keeps it going" (care 'bot'; owner D8: fed, happy and defended, nothing big
+  // spent). From the moment it takes over it keeps:
+  //   - the town fed and content (rations down when the store runs low, up when it is full; tax down when unhappy);
+  //   - the town's level: as many workers and soldiers as there were when the player left (losses trained again at the
+  //     town hall and the barracks, the best its age allows), sites the player had laid finished;
+  //   - what stood: a building lost (burnt, broken by a war band) is laid again on its own spot and raised again to what it
+  //     was (a Stables again by its chain); hurt buildings repaired by its workers (js/sim/works.js 'mend');
+  //   - the town defended: soldiers within 250 m of the town hall go at any foe within 150 m of it, then back to the
+  //     gathering spot; soldiers the player sent further off are left where they were;
+  //   - idle workers chopping.
+  // "Nothing big": it never starts an age, a research project, a wonder or a new kind of building, and never spends the
+  // store below half of what it held when the player left (income on top is its to use). What it did is counted for the
+  // player's "While you were away" (server/room.js).
+  const CARE = { soldiersNear: 250, reserve: 0.5, hurt: 0.85, menders: 2, mending: 2, rebuildTries: 3 };
+  const cs = { level: null, reserve: null, known: null, lost: [], report: { repaired: 0, rebuilt: 0, trained: 0, workers: 0, finished: 0, rations: 0, tax: 0 } };
+  const soldiersOf = () => mine().filter(u => !u.hd && !u.civil && u.kind !== 'worker' && u.kind !== 'wagon' && !W.unitRow(u.kind).merc && !W.unitRow(u.kind).summon);
+  function careInit() {
+    cs.level = { soldiers: soldiersOf().length, workers: mine('worker').length };
+    cs.reserve = { gold: Math.floor(E.gold * CARE.reserve), wood: Math.floor(E.wood * CARE.reserve) };
+    cs.known = new Map();
+    for (const b of town.buildings.values()) if (b.seat === seat && !b.site && b.kind !== 'road' && !b.camp) cs.known.set(b.id, { kind: b.kind, i: b.i0, j: b.j0 });
+  }
+  const canSpend = (g = 0, w = 0) => E.gold - g >= cs.reserve.gold && E.wood - w >= cs.reserve.wood;
+  let careAt = 0;
   function careThink(workers) {
     if (!hall || hall.removed) hall = ownHall();
     if (!hall || hall.site) return;
-    if (E.last && E.food < E.last.need * 20 && E.rations > 4) cmd({ t: 'econ', rations: E.rations - 1 });
-    else if (E.last && E.food > E.last.need * 60 && E.rations < 6) cmd({ t: 'econ', rations: E.rations + 1 });
-    if (E.happy < 350 && E.tax > 0) cmd({ t: 'econ', tax: E.tax - 1 });
-    for (const u of workers) if (!u.job && u.state !== 'move') cmd({ t: 'chop', ids: [u.id], tree: -1 });
-    defend(mine().filter(u => !u.hd && !u.civil && u.kind !== 'worker' && u.kind !== 'wagon'));
+    if (!cs.level) careInit();
+    const R = cs.report;
+    if (E.last && E.food < E.last.need * 20 && E.rations > 4) { if (cmd({ t: 'econ', rations: E.rations - 1 }).ok) R.rations--; }
+    else if (E.last && E.food > E.last.need * 60 && E.rations < 6) { if (cmd({ t: 'econ', rations: E.rations + 1 }).ok) R.rations++; }
+    if (E.happy < 350 && E.tax > 0) { if (cmd({ t: 'econ', tax: E.tax - 1 }).ok) R.tax--; }
+    const home = soldiersOf().filter(u => (u.x - hall.x) ** 2 + (u.z - hall.z) ** 2 < CARE.soldiersNear ** 2);
+    defend(home);
+    const idle = workers.filter(u => (!u.job || u.job.kind === 'chop') && u.state !== 'move');
+    const take = n => { const out = []; while (out.length < n && idle.length) out.push(idle.pop()); return out; };
+    if (S.time >= careAt) {
+      careAt = S.time + 3;
+      // what stood and is gone: laid again on its own spot (by its chain), then raised to what it was
+      for (const [id, k] of cs.known) if (!town.buildings.has(id) || town.buildings.get(id).removed) { cs.known.delete(id); cs.lost.push({ ...k, tries: 0 }); }
+      for (let n = 0; n < cs.lost.length && idle.length; n++) {
+        const L = cs.lost[n], base = chainOf(L.kind)[0], kb = K[base];
+        if (!canSpend(kb.gold || 0, kb.wood || 0)) break;
+        const r = base === 'wall' ? cmd({ t: 'line', kind: 'wall', cells: [[L.i, L.j]], ids: take(1).map(u => u.id) }) : cmd({ t: 'build', kind: base, ci: L.i, cj: L.j, ids: take(2).map(u => u.id) });
+        if (r.ok) { const b = town.buildings.get(r.ids[0]); if (b && base !== L.kind) b.careTo = L.kind; if (b) cs.known.set(b.id, { kind: L.kind, i: L.i, j: L.j }); R.rebuilt++; cs.lost.splice(n--, 1); }
+        else if (++L.tries >= CARE.rebuildTries) cs.lost.splice(n--, 1);
+      }
+      // rebuilt ones go back up their chain
+      for (const b of town.buildings.values()) {
+        if (b.seat !== seat || !b.careTo || b.site || b.upgrading) continue;
+        const ch = chainOf(b.careTo), i = ch.indexOf(b.kind);
+        if (i < 0 || i >= ch.length - 1) { delete b.careTo; continue; }
+        const nk = K[ch[i + 1]]; if (!canSpend(nk.gold || 0, nk.wood || 0)) continue;
+        if (cmd({ t: 'upgrade', id: b.id, to: ch[i + 1] }).ok && ch[i + 1] === b.careTo) delete b.careTo;
+      }
+      // hurt buildings mended, the worst first (two at a time, two workers each)
+      const mending = new Set(workers.filter(u => u.job?.kind === 'mend').map(u => u.job.target));
+      const hurt = [...town.buildings.values()].filter(b => b.seat === seat && !b.site && !b.removed && b.kind !== 'road' && b.life < b.maxLife * CARE.hurt && !mending.has(b.id)).sort((a, b) => a.life / a.maxLife - b.life / b.maxLife);
+      for (const b of hurt) {
+        if (mending.size >= CARE.mending || !idle.length) break;
+        const c = W.mendCost(b); if (!canSpend(c.gold, c.wood)) continue;
+        const r = cmd({ t: 'mend', id: b.id, ids: take(CARE.menders).map(u => u.id) });
+        if (r.ok) { mending.add(b.id); R.repaired++; }
+      }
+      // sites the player had laid: finished by idle workers
+      for (const b of town.buildings.values()) { if (b.seat !== seat || !b.site || b.crew || !idle.length) continue; if (cmd({ t: 'work', ids: take(1).map(u => u.id), id: b.id }).ok) { R.finished++; if (!b.careSite) b.careSite = true; } }
+      // the level: workers at the town hall, soldiers at the barracks (the best each can train now)
+      const queued = W.queued(seat);
+      if (workers.length + (hall.train?.length || 0) < cs.level.workers && !hall.upgrading && canSpend(W.unitRow('worker').gold || 0, W.unitRow('worker').wood || 0)) { if (cmd({ t: 'train', id: hall.id }).ok) R.workers++; }
+      const sold = soldiersOf().length;
+      if (sold + queued < cs.level.soldiers) for (const b of town.buildings.values()) {
+        if (b.seat !== seat || b.site || b.upgrading || !K[b.kind].trains || K[b.kind].hall || (b.train?.length || 0) >= 1) continue;
+        const can = k => (W.unitRow(k).age || 1) <= E.age && !W.town.techWhy?.(E, W.unitRow(k).tech);
+        const pick = (SOLDIER_BEST[b.kind] || []).find(can) || (RANGED_BEST[b.kind] || []).find(can);
+        if (!pick) continue;
+        const U = W.unitRow(pick); if (!canSpend(U.gold || 0, U.wood || 0)) continue;
+        if (cmd({ t: 'train', id: b.id, what: pick }).ok) { R.trained++; break; }
+      }
+    }
+    for (const u of idle) if (!u.job) cmd({ t: 'chop', ids: [u.id], tree: -1 });
   }
-  if (care || S.time > 1) { const h0 = ownHall(); if (h0) { hall = h0; if (!care) { phase = 'town'; plan = makePlan(); placed = 0; } } else if (em.wagon && !S.units.find(u => u.id === em.wagon)?.gone) phase = 'drive'; else phase = 'hall'; }
+  /** What the caretaker did since it took over (the "While you were away" card). */
+  const careReport = () => ({ ...cs.report, lostWaiting: cs.lost.length, level: cs.level ? { ...cs.level } : null });
+  if (care || S.time > 1) { const h0 = ownHall(); if (h0) { hall = h0; if (!care) { phase = 'town'; plan = makePlan(); placed = 0; } } else if (em.wagon && (w => w && !w.gone)(S.unit(em.wagon))) phase = 'drive'; else phase = 'hall'; }
 
   return {
     /** R4: saving (the room server keeps its bot seats across a restart) */
-    saveState: () => ({ phase, thinkAt, hall: hall?.id ?? null, plan, placed, armyAt, sent, driveFrom, seen: [...seen] }),
-    loadState(st) { ({ phase, thinkAt, plan, placed, armyAt, sent } = st); driveFrom = st.driveFrom ?? null; hall = st.hall != null ? town.buildings.get(st.hall) || null : null; seen.clear(); for (const k of st.seen || []) seen.add(k); },
+    saveState: () => ({ phase, thinkAt, hall: hall?.id ?? null, plan, placed, armyAt, sent, driveFrom, seen: [...seen], care: care ? { level: cs.level, reserve: cs.reserve, known: cs.known ? [...cs.known] : null, lost: cs.lost, report: cs.report, careAt } : null }),
+    loadState(st) { ({ phase, thinkAt, plan, placed, armyAt, sent } = st); driveFrom = st.driveFrom ?? null; hall = st.hall != null ? town.buildings.get(st.hall) || null : null; seen.clear(); for (const k of st.seen || []) seen.add(k);
+      if (st.care) { cs.level = st.care.level; cs.reserve = st.care.reserve; cs.known = st.care.known ? new Map(st.care.known) : null; cs.lost = st.care.lost || []; Object.assign(cs.report, st.care.report || {}); careAt = st.care.careAt || 0; } },
+    careReport,
     seen,
     care,
     get hall() { return hall; },
@@ -464,8 +539,15 @@ export function createHeroBot(S, seat, { skill = null, home = null, reach = 450,
       return;
     }
     if (h.state === 'fight') return;
-    // R4 caretaker: the hero only keeps himself safe (rests when hurt, above) and stands where he is
-    if (care) return;
+    // R4 caretaker: the hero keeps himself safe (rests when hurt, above) and stands where he was left; R10: within 300 m of
+    // his town when foes come within 150 m of it, he goes to help
+    if (care) {
+      if (h.state === 'move' && h.mode === 'amove') return;
+      let foe = null, fd = 150 * 150;
+      if ((h.x - base[0]) ** 2 + (h.z - base[1]) ** 2 < 300 * 300) for (const u of S.units) { if (u.seat >= 0 || u.dead || u.civil || u.seat === -99) continue; const d = (u.x - base[0]) ** 2 + (u.z - base[1]) ** 2; if (d < fd) { fd = d; foe = u; } }
+      if (foe) S.order([h.id], foe.x, foe.z, { mode: 'amove' });
+      return;
+    }
     // R6: trade points and no potion: a walk to the nearest trader town (heroShop buys there), every few minutes at most
     if (S.heroes.items && (S.seats[seat].tp || 0) >= 60 && !hd.bag.some(b => b && /^heal/.test(b.id)) && !S.heroes.items.townOf(h) && S.time > (shopAt || 0)) {
       const t = [...S.march.places.towns].sort((p, q) => Math.hypot(p.at[0] - h.x, p.at[1] - h.z) - Math.hypot(q.at[0] - h.x, q.at[1] - h.z))[0];
@@ -563,7 +645,7 @@ export function createSiegeBot(S, seats0, { empireBots = [], heroBots = [], retr
     const army = mine();
     const b = S.unit(S.foes.keep.boss);
     if (!b) { phase = 'won'; return; }
-    best.garrison = Math.min(best.garrison, S.foes.keep.spots.filter(s => s.unit && !S.unit(s.unit)?.dead).length);
+    best.garrison = Math.min(best.garrison, S.foes.keep.spots.filter(s => s.unit && S.unit(s.unit) && !S.unit(s.unit).dead).length);
     best.boss = Math.min(best.boss, b.hp / b.maxHp);
     if (phase === 'wait') { if (army.length < minArmy) { until = S.time + 30; return; } lend(true); phase = 'gather'; until = S.time + gatherFor; go(army, way[0], 'move'); say(`gather ${army.length} at the edge of the Keep's land`); return; }
     if (phase === 'gather') {

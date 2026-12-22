@@ -14,7 +14,7 @@ import { createRoom } from './room.js';
 export const PUBLIC_LIST_MAX = 40;
 export const UNLOAD_MS = 10 * 60000;          // a world nobody is in leaves memory after 10 minutes (it is saved first)
 
-export function createHub({ M0, data, store, now = () => Date.now(), log = () => {}, build = 'dev', randomToken = null, redeem = null, seed = Date.now(), maxLoaded = 24 }) {
+export function createHub({ M0, data, store, now = () => Date.now(), log = () => {}, build = 'dev', randomToken = null, redeem = null, seed = Date.now(), maxLoaded = 24, tools = false }) {
   const rooms = new Map();                    // code → room (loaded)
   let seedN = (seed >>> 0) || 1;
   const rand = () => { seedN = (Math.imul(seedN, 1664525) + 1013904223) >>> 0; return seedN / 4294967296; };
@@ -74,7 +74,7 @@ export function createHub({ M0, data, store, now = () => Date.now(), log = () =>
         case 'create': {
           let code, tries = 0; do { code = newCode(rand); } while ((rooms.has(code) || store?.index.has(code)) && tries++ < 50);
           const t = performance.now();
-          const r = createRoom({ code, M0, data, now, log, build, opts: { name: m.name, public: !!m.public, bots: m.bots, botRole: m.botRole, care: m.care, difficulty: m.difficulty } });
+          const r = createRoom({ code, M0, data, now, log, build, opts: { name: m.name, public: !!m.public, bots: m.bots, botRole: m.botRole, care: m.care, pace: m.pace, difficulty: m.difficulty } });
           rooms.set(code, r); stats.roomsMade++;
           log('room.create', { code, public: !!m.public, bots: r.O.bots, ms: Math.round(performance.now() - t) });
           enter(r, { pname: m.pname, role: ROLES.includes(m.role) ? m.role : 'both', cls: m.cls, way: m.way });
@@ -88,6 +88,12 @@ export function createHub({ M0, data, store, now = () => Date.now(), log = () =>
           return enter(r, { pname: m.pname, role: ROLES.includes(m.role) ? m.role : 'both', take: m.take, cls: m.cls, way: m.way });
         }
         case 'leave': leave(); return send({ t: 'left' });
+        // tools only (R10 soak, never on a stable build): a page that follows a seat its bot plays, sent what its player would be
+        case 'watch': {
+          if (!tools) return send({ t: 'err', code: 'watch', msg: 'Not here.' });
+          const r = room(cleanCode(m.code)); if (!r || !Number.isInteger(m.seat) || !r.owners[m.seat]) return send({ t: 'err', code: 'noroom', msg: 'No such seat.' });
+          leave(); r.watch(C, m.seat); C.room = r; return;
+        }
         default: if (C.room) C.room.message(C, m);
       }
     }
@@ -104,7 +110,7 @@ export function createHub({ M0, data, store, now = () => Date.now(), log = () =>
     L.sort((a, b) => b.players - a.players || b.lastActive - a.lastActive);
     return L.slice(0, PUBLIC_LIST_MAX);
   }
-  const card = m => ({ code: m.code, name: m.name, players: m.players || 0, seats: m.seats, bots: m.bots, time: m.time, age: m.age, strength: m.strength, won: m.won, hostName: m.hostName, lastActive: m.lastActive, names: (m.owners || []).filter(o => !o.bot && !o.kicked).map(o => o.name).slice(0, 8) });
+  const card = m => ({ code: m.code, name: m.name, players: m.players || 0, seats: m.seats, bots: m.bots, time: m.time, day: m.day || 1, pace: m.pace || 'map', age: m.age, strength: m.strength, won: m.won, hostName: m.hostName, lastActive: m.lastActive, names: (m.owners || []).filter(o => !o.bot && !o.kicked).map(o => o.name).slice(0, 8) });
   /** Your games: every world where this browser (token) or account holds a seat; plus the codes the page remembers. */
   function mine(C, codes) {
     const out = [], seen = new Set();

@@ -16,6 +16,8 @@ import { findPath, ringCells } from './path.js';
 import { BLOCK } from './grid.js';
 import { fmt } from '../../../../shared/format.js';
 import { enc, dec } from './save.js';
+/** R10: repair — full life takes this many times the build time, and costs this share of the price. */
+export const MEND = { time: 1.5, cost: 0.35 };
 
 /** The Rebels' seat: deserters change to it (R7 gives them their camps). */
 export const REBELS = -1;
@@ -109,6 +111,19 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
         return { ok: true, ids: bs.map(b => b.id), note: L.reason };
       }
       case 'chop': return chop(m.ids, m.tree, seat);
+      // R10: Repair — chosen workers mend a hurt building (yours, or one shared with you): life back at 1.5× its build time from
+      // nothing to full, for 35 % of its price over the whole of its life, paid as the life comes back (Warcraft's own repair rule
+      // — the reference leaves repair to the engine; ours: a crew shares the work as on a site)
+      case 'mend': {
+        const b = town.buildings.get(m.id); if (!b || b.seat !== seat || b.removed) return { ok: false, reason: 'Not yours.' };
+        if (b.site) return { ok: false, reason: 'It is still being built: workers build it.' };
+        if (b.life >= b.maxLife) return { ok: false, reason: 'It is not hurt.' };
+        if (b.kind === 'road') return { ok: false, reason: 'Roads need no repair.' };
+        const ws = (m.ids || []).filter(id => { const u = ctx.byId.get(id); return u && !u.dead && u.kind === 'worker' && u.seat === seat; });
+        if (!ws.length) return { ok: false, reason: 'Only workers repair.' };
+        for (const id of ws) startJob(ctx.byId.get(id), { kind: 'mend', target: b.id });
+        return { ok: true, n: ws.length, cost: mendCost(b) };
+      }
       case 'work': {
         // chosen workers go and build a site already laid out (or help one under way)
         const b = town.buildings.get(m.id); if (!b || b.seat !== seat) return { ok: false, reason: 'Not yours.' };
@@ -192,6 +207,8 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
 
   /** A unit's row: data/units.json (R3), else the R2 table. */
   const unitRow = what => UR[what] || data.units[what] || {};
+  /** R10: what mending a building from where it stands to full life costs (gold, wood). */
+  const mendCost = b => { const k = K[b.kind] || {}, share = Math.max(0, 1 - b.life / b.maxLife) * MEND.cost; return { gold: Math.ceil((k.gold || 0) * share), wood: Math.ceil((k.wood || 0) * share) }; };
   /** Why a building cannot train this unit now (null = it can). */
   function trainCheck(E, seat, id, what) {
     const b = town.buildings.get(id); if (!b || b.seat !== seat) return 'Not yours.';
@@ -516,6 +533,31 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
       }
       return;
     }
+    if (J.kind === 'mend') {
+      const b = town.buildings.get(J.target);
+      if (!b || b.removed || b.site || b.life >= b.maxLife) { stopJob(u); return; }
+      if (!u.path && !(u.goals && u.goalsFor === 'm' + b.id && u.goals.has(grid.cellAt(u.x, u.z)))) {
+        u.goalsFor = 'm' + b.id;
+        if (!plan(u, ringCells(grid, b.i0, b.j0, b.w, b.d)) || (u.stuck || 0) > 4) { u.stuck = 0; stopJob(u, 'site'); return; }
+      }
+      if (nearBox(u, b, 2.2) || follow(u, dt)) {
+        u.working = true; u.stuck = 0;
+        u.yaw = turnTo(u.yaw, Math.atan2(b.x - u.x, -(b.z - u.z)), dt * 8);
+        b.crewNext = (b.crewNext || 0) + 1;
+        const n = Math.max(1, b.crew || 1), share = (1 + (tn('crewBonus', 0.5)) * (n - 1)) / n;
+        const k = K[b.kind], gain = Math.min(b.maxLife - b.life, b.maxLife / Math.max(1, (b.need || k.build || 10) * MEND.time) * dt * share * (ctx.T.buildSpeed ?? 1));
+        // paid as it mends (whole coins and logs: the fractions wait in the building's purse)
+        const owe = b.mendOwe ||= { g: 0, w: 0 };
+        owe.g += gain / b.maxLife * MEND.cost * (k.gold || 0); owe.w += gain / b.maxLife * MEND.cost * (k.wood || 0);
+        const pg = Math.floor(owe.g), pw = Math.floor(owe.w);
+        if (E && (E.gold < pg || E.wood < pw)) { if (!J.warned) { J.warned = true; say(u.seat, `Not enough ${E.gold < pg ? 'gold' : 'wood'} to go on repairing the ${k.name || b.kind}.`, 'bad', [b.x, b.z]); } stopJob(u); return; }
+        if (E) { E.gold -= pg; E.wood -= pw; const P = b.mendPaid ||= { g: 0, w: 0 }; P.g += pg; P.w += pw; }
+        owe.g -= pg; owe.w -= pw;
+        b.life += gain; b.dirtyLife = true;
+        if (b.life >= b.maxLife - 1e-6) { b.life = b.maxLife; b.mendOwe = null; events.push({ t: 'mended', id: b.id, seat: b.seat, at: [b.x, b.z] }); changed(b); }
+      }
+      return;
+    }
     if (J.kind === 'fire') {
       const f = fires.find(q => q.id === J.fire);
       if (!f || ctx.time() > J.until) { u.dead = true; u.gone = true; u.state = 'dead'; return; }
@@ -791,7 +833,7 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
     return { gold: Math.floor(E.gold), wood: Math.floor(E.wood), food: Math.floor(E.food), rations: E.rations, tax: E.tax, happy: E.happy, mood: happyBand(E.happy), age: E.age, split: { ...E.split },
       people: E.citizens, room: houses.reduce((a, b) => a + TIERS[b.house.tier].cap, 0), living: Math.floor(houses.reduce((a, b) => a + b.house.people, 0)), houses: houses.length, farms: E.farms, started: E.started, starving: E.starving,
       ageUp: E.ageUp ? { ...E.ageUp } : null, last: E.last ? { made: E.last.made, need: E.last.need, gold: E.last.gold, wood: E.last.wood, happyDelta: E.last.happyDelta, work: E.last.work } : null,
-      nextEcon: econAt, nextHouse: houseAt, supply: supply(seat), queued: queued(seat), cap: ctx.T.supplyCap ?? 75, wagon: !(ctx.byId.get(em.wagon)?.gone), time: ctx.time(), fallen: !!E.fallen,
+      nextEcon: econAt, nextHouse: houseAt, supply: supply(seat), queued: queued(seat), cap: ctx.T.supplyCap ?? 75, wagon: (w => !!w && !w.gone)(ctx.byId.get(em.wagon)), time: ctx.time(), fallen: !!E.fallen,
       foes: W.foes ? W.foes.record() : null, hero: W.heroes?.of(seat) ? W.heroes.record(W.heroes.of(seat)) : null, payment: E.payment || 0, coop: W.coop?.record(seat) || null,
       // R7: quests (givers, yours, friends' open ones, the towns' events) and the random events (obelisk, camps, plague)
       quests: W.quests?.record(seat) || null, happen: W.happen?.record() || null,
@@ -826,7 +868,7 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
     town.setNextId(s.town.nextId);
   }
 
-  const W = { town, empires, fires, felled, treeWood, addEmpire, command, placed, stepUnit, step, empire, record, emp, kill, destroy, startFire, completeSite, stepGates, chop, nearestTree, onKill, onLost, trainCheck, unitRow, supply, queued, combat: null, heroes: null, foes: null, coop: null, saveState, loadState,
+  const W = { town, empires, fires, felled, treeWood, addEmpire, command, placed, stepUnit, step, empire, record, emp, kill, destroy, startFire, completeSite, stepGates, chop, nearestTree, onKill, onLost, trainCheck, unitRow, supply, queued, mendCost, combat: null, heroes: null, foes: null, coop: null, saveState, loadState,
     // R5
     research: RS, applyMods, applyBuildingMods, towerAttack, paused, labOf, powerOf, modsOf, refreshSeat, setProfile: (seat, id) => { const em = emp(seat); if (em) setProfile(em, id); } };
   return W;

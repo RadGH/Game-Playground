@@ -1,0 +1,619 @@
+{
+  "_doc": "Every number that sets Railbloom's feel. Read through loadTuning (page) / the host's tuning copy (worker, server) every time it is used. Panel: the ` key or ?tune. Changes go through tools/apply-tune.mjs railbloom and docs/feel-log.md.",
+  "dayMs": {
+    "value": 500,
+    "min": 150,
+    "max": 2000,
+    "step": 50,
+    "label": "Real time per game day",
+    "group": "Time",
+    "unit": "ms",
+    "note": "At speed ×1. A month is 30 days, a year 12 months."
+  },
+  "startYear": {
+    "value": 2026,
+    "min": 2000,
+    "max": 2060,
+    "step": 1,
+    "label": "Start year",
+    "group": "Time",
+    "unit": ""
+  },
+  "startMoney": {
+    "value": 500000,
+    "min": 50000,
+    "max": 5000000,
+    "step": 10000,
+    "label": "Start money (each player)",
+    "group": "Money",
+    "unit": "₡"
+  },
+  "startMoneyShared": {
+    "value": 700000,
+    "min": 50000,
+    "max": 5000000,
+    "step": 10000,
+    "label": "Start money (shared purse)",
+    "group": "Money",
+    "unit": "₡"
+  },
+  "taxDefault": {
+    "value": 9,
+    "min": 0,
+    "max": 20,
+    "step": 1,
+    "label": "Default tax",
+    "group": "Money",
+    "unit": "%"
+  },
+  "taxPerResident": {
+    "value": 1.5,
+    "min": 0.2,
+    "max": 10,
+    "step": 0.1,
+    "label": "Tax per resident a month at 10 %",
+    "group": "Money",
+    "unit": "₡"
+  },
+  "taxPerShopJob": {
+    "value": 2.1,
+    "min": 0.2,
+    "max": 10,
+    "step": 0.1,
+    "label": "Tax per shop / office job a month at 10 %",
+    "group": "Money",
+    "unit": "₡"
+  },
+  "taxPerFactoryJob": {
+    "value": 1.9,
+    "min": 0.2,
+    "max": 10,
+    "step": 0.1,
+    "label": "Tax per industry job a month at 10 %",
+    "group": "Money",
+    "unit": "₡"
+  },
+  "parcelBase": {
+    "value": 40000,
+    "min": 0,
+    "max": 400000,
+    "step": 1000,
+    "label": "First land tile price",
+    "group": "Land",
+    "unit": "₡"
+  },
+  "parcelGrowth": {
+    "value": 1.22,
+    "min": 1,
+    "max": 2,
+    "step": 0.01,
+    "label": "Price × per land tile already owned",
+    "group": "Land",
+    "unit": "×"
+  },
+  "newTownDiscount": {
+    "value": 0.5,
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "label": "New town's first land tile price ×",
+    "group": "Land",
+    "unit": "×"
+  },
+  "newTownGrant": {
+    "value": 3000,
+    "min": 0,
+    "max": 50000,
+    "step": 500,
+    "label": "New town grant a month (first year)",
+    "group": "Land",
+    "unit": "₡"
+  },
+  "streetCost": {
+    "value": 100,
+    "min": 0,
+    "max": 2000,
+    "step": 10,
+    "label": "Street per tile",
+    "group": "Building costs",
+    "unit": "₡"
+  },
+  "avenueCost": {
+    "value": 260,
+    "min": 0,
+    "max": 4000,
+    "step": 10,
+    "label": "Avenue per tile",
+    "group": "Building costs",
+    "unit": "₡"
+  },
+  "highwayCost": {
+    "value": 620,
+    "min": 0,
+    "max": 8000,
+    "step": 10,
+    "label": "Highway per tile",
+    "group": "Building costs",
+    "unit": "₡"
+  },
+  "bridgeFactor": {
+    "value": 6,
+    "min": 1,
+    "max": 20,
+    "step": 0.5,
+    "label": "Bridge cost × per tile",
+    "group": "Building costs",
+    "unit": "×"
+  },
+  "tunnelFactor": {
+    "value": 9,
+    "min": 1,
+    "max": 30,
+    "step": 0.5,
+    "label": "Tunnel cost × per tile",
+    "group": "Building costs",
+    "unit": "×"
+  },
+  "zoneCost": {
+    "value": 10,
+    "min": 0,
+    "max": 200,
+    "step": 1,
+    "label": "Zoning per tile",
+    "group": "Building costs",
+    "unit": "₡"
+  },
+  "bulldozeCost": {
+    "value": 5,
+    "min": 0,
+    "max": 200,
+    "step": 1,
+    "label": "Clearing per tile",
+    "group": "Building costs",
+    "unit": "₡"
+  },
+  "roadUpkeep": {
+    "value": 1.2,
+    "min": 0,
+    "max": 20,
+    "step": 0.1,
+    "label": "Road upkeep per tile a month",
+    "group": "Building costs",
+    "unit": "₡"
+  },
+  "maxGradeRoad": {
+    "value": 0.08,
+    "min": 0.02,
+    "max": 0.2,
+    "step": 0.005,
+    "label": "Steepest road",
+    "group": "Roads",
+    "unit": ""
+  },
+  "tunnelClear": {
+    "value": 4,
+    "min": 1,
+    "max": 20,
+    "step": 0.5,
+    "label": "Ground above a road/track that makes a tunnel",
+    "group": "Roads",
+    "unit": "m"
+  },
+  "buildSlope": {
+    "value": 6,
+    "min": 1,
+    "max": 30,
+    "step": 0.5,
+    "label": "Steepest tile a building stands on (corner rise)",
+    "group": "Roads",
+    "unit": "m"
+  },
+  "growthTriesPerDay": {
+    "value": 120,
+    "min": 5,
+    "max": 600,
+    "step": 5,
+    "label": "Zoned tiles looked at a day (per 1,000 zoned)",
+    "group": "Growth",
+    "unit": ""
+  },
+  "growthChance": {
+    "value": 0.32,
+    "min": 0.01,
+    "max": 1,
+    "step": 0.01,
+    "label": "Chance a ready tile builds at full demand",
+    "group": "Growth",
+    "unit": ""
+  },
+  "upgradeChance": {
+    "value": 0.08,
+    "min": 0,
+    "max": 1,
+    "step": 0.01,
+    "label": "Chance a ready building grows at full demand",
+    "group": "Growth",
+    "unit": ""
+  },
+  "rebuildAgeChance": {
+    "value": 0.025,
+    "min": 0,
+    "max": 1,
+    "step": 0.005,
+    "label": "Chance a month an old-age building rebuilds in the new look",
+    "group": "Growth",
+    "unit": ""
+  },
+  "abandonMonths": {
+    "value": 4,
+    "min": 1,
+    "max": 24,
+    "step": 1,
+    "label": "Months without power or demand before a building empties",
+    "group": "Growth",
+    "unit": ""
+  },
+  "peoplePerHomeFloorTile": {
+    "value": 10,
+    "min": 1,
+    "max": 40,
+    "step": 1,
+    "label": "People per home storey per tile",
+    "group": "Growth",
+    "unit": ""
+  },
+  "jobsPerShopFloorTile": {
+    "value": 6,
+    "min": 1,
+    "max": 40,
+    "step": 1,
+    "label": "Jobs per shop/office storey per tile",
+    "group": "Growth",
+    "unit": ""
+  },
+  "jobsPerFactoryTile": {
+    "value": 14,
+    "min": 1,
+    "max": 60,
+    "step": 1,
+    "label": "Jobs per industry tile (×level)",
+    "group": "Growth",
+    "unit": ""
+  },
+  "reachOwnShare": {
+    "value": 0.6,
+    "min": 0.1,
+    "max": 1,
+    "step": 0.05,
+    "label": "Reach: own people count ×",
+    "group": "Reach",
+    "unit": "×",
+    "note": "A lone town reaches density thresholds slower."
+  },
+  "reachMid": {
+    "value": 600,
+    "min": 100,
+    "max": 20000,
+    "step": 100,
+    "label": "Reach for medium density",
+    "group": "Reach",
+    "unit": ""
+  },
+  "reachHigh": {
+    "value": 4000,
+    "min": 500,
+    "max": 80000,
+    "step": 500,
+    "label": "Reach for high density",
+    "group": "Reach",
+    "unit": ""
+  },
+  "reachTowers": {
+    "value": 25000,
+    "min": 2000,
+    "max": 200000,
+    "step": 1000,
+    "label": "Reach for towers",
+    "group": "Reach",
+    "unit": ""
+  },
+  "reachArcology": {
+    "value": 80000,
+    "min": 5000,
+    "max": 500000,
+    "step": 5000,
+    "label": "Reach for arcology blocks (Neon Age)",
+    "group": "Reach",
+    "unit": ""
+  },
+  "linkRoad": {
+    "value": 0.35,
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "label": "Link quality: road",
+    "group": "Reach",
+    "unit": ""
+  },
+  "linkRail": {
+    "value": 0.7,
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "label": "Link quality: regional rail",
+    "group": "Reach",
+    "unit": ""
+  },
+  "linkFast": {
+    "value": 0.9,
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "label": "Link quality: high-speed / maglev",
+    "group": "Reach",
+    "unit": ""
+  },
+  "linkLoop": {
+    "value": 1,
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "label": "Link quality: hyperloop",
+    "group": "Reach",
+    "unit": ""
+  },
+  "linkFerry": {
+    "value": 0.4,
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "label": "Link quality: ferry",
+    "group": "Reach",
+    "unit": ""
+  },
+  "linkFadeTiles": {
+    "value": 260,
+    "min": 40,
+    "max": 1000,
+    "step": 10,
+    "label": "Road link fades out over (path length)",
+    "group": "Reach",
+    "unit": "tiles"
+  },
+  "outsidePeople": {
+    "value": 2500,
+    "min": 0,
+    "max": 50000,
+    "step": 250,
+    "label": "Outside link counts as this many people",
+    "group": "Reach",
+    "unit": ""
+  },
+  "researchPerLab": {
+    "value": 30,
+    "min": 0,
+    "max": 500,
+    "step": 5,
+    "label": "Research a month per lab",
+    "group": "Ages",
+    "unit": ""
+  },
+  "researchPerUniversity": {
+    "value": 90,
+    "min": 0,
+    "max": 1000,
+    "step": 5,
+    "label": "Research a month per university",
+    "group": "Ages",
+    "unit": ""
+  },
+  "researchPerTownLink": {
+    "value": 25,
+    "min": 0,
+    "max": 500,
+    "step": 5,
+    "label": "Research a month per linked pair of towns",
+    "group": "Ages",
+    "unit": ""
+  },
+  "researchRidersPer": {
+    "value": 40,
+    "min": 5,
+    "max": 1000,
+    "step": 5,
+    "label": "Inter-town riders per research point",
+    "group": "Ages",
+    "unit": ""
+  },
+  "researchBase": {
+    "value": 4,
+    "min": 0,
+    "max": 200,
+    "step": 1,
+    "label": "Research a month per town (schools, curiosity)",
+    "group": "Ages",
+    "unit": ""
+  },
+  "commuteCarShare": {
+    "value": 0.75,
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "label": "Share of trips by car with no transit",
+    "group": "Traffic",
+    "unit": ""
+  },
+  "streetCapacity": {
+    "value": 60,
+    "min": 5,
+    "max": 500,
+    "step": 5,
+    "label": "Street capacity (trips a tile)",
+    "group": "Traffic",
+    "unit": ""
+  },
+  "firesPerYear": {
+    "value": 1.5,
+    "min": 0,
+    "max": 20,
+    "step": 0.5,
+    "label": "Fires a year per 10,000 people outside fire cover",
+    "group": "Events",
+    "unit": ""
+  },
+  "camPitch": {
+    "value": 55,
+    "min": 30,
+    "max": 85,
+    "step": 1,
+    "label": "Camera tilt",
+    "group": "Camera",
+    "unit": "°"
+  },
+  "camPanSpeed": {
+    "value": 1,
+    "min": 0.2,
+    "max": 3,
+    "step": 0.1,
+    "label": "Key pan speed ×",
+    "group": "Camera",
+    "unit": "×"
+  },
+  "missionPayInspect": {
+    "value": 4000,
+    "min": 0,
+    "max": 100000,
+    "step": 500,
+    "label": "Inspect a complaint: gold reward",
+    "group": "Missions",
+    "unit": "₡"
+  },
+  "missionPayDelivery": {
+    "value": 9000,
+    "min": 0,
+    "max": 100000,
+    "step": 500,
+    "label": "Rush delivery: gold reward",
+    "group": "Missions",
+    "unit": "₡"
+  },
+  "missionPayMayor": {
+    "value": 7000,
+    "min": 0,
+    "max": 100000,
+    "step": 500,
+    "label": "Mayor's ride: gold reward",
+    "group": "Missions",
+    "unit": "₡"
+  },
+  "missionPayFire": {
+    "value": 14000,
+    "min": 0,
+    "max": 100000,
+    "step": 500,
+    "label": "Firefighting: gold reward",
+    "group": "Missions",
+    "unit": "₡"
+  },
+  "missionPayTraffic": {
+    "value": 6000,
+    "min": 0,
+    "max": 100000,
+    "step": 500,
+    "label": "Traffic report: gold reward",
+    "group": "Missions",
+    "unit": "₡"
+  },
+  "missionPaySurvey": {
+    "value": 6000,
+    "min": 0,
+    "max": 100000,
+    "step": 500,
+    "label": "Line survey: gold reward",
+    "group": "Missions",
+    "unit": "₡"
+  },
+  "missionPayRescue": {
+    "value": 12000,
+    "min": 0,
+    "max": 100000,
+    "step": 500,
+    "label": "Rescue: gold reward",
+    "group": "Missions",
+    "unit": "₡"
+  },
+  "missionSilver": {
+    "value": 0.75,
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "label": "Silver medal: share of the gold reward",
+    "group": "Missions",
+    "unit": "×"
+  },
+  "missionBronze": {
+    "value": 0.5,
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "label": "Bronze medal: share of the gold reward",
+    "group": "Missions",
+    "unit": "×"
+  },
+  "missionResearch": {
+    "value": 25,
+    "min": 0,
+    "max": 1000,
+    "step": 5,
+    "label": "Research for a mission (gold)",
+    "group": "Missions",
+    "unit": ""
+  },
+  "missionResearchSurvey": {
+    "value": 300,
+    "min": 0,
+    "max": 3000,
+    "step": 25,
+    "label": "Research for a line survey (gold)",
+    "group": "Missions",
+    "unit": "",
+    "note": "The survey photographs bridge and tunnel sites between towns."
+  },
+  "missionsPerMonth": {
+    "value": 12,
+    "min": 1,
+    "max": 60,
+    "step": 1,
+    "label": "Paid missions a month (each player)",
+    "group": "Missions",
+    "unit": ""
+  },
+  "driveCarSpeed": {
+    "value": 1.9,
+    "min": 0.5,
+    "max": 5,
+    "step": 0.1,
+    "label": "City car top speed on a street",
+    "group": "Missions",
+    "unit": "tiles/s",
+    "note": "A tile is 16 m: 1.9 tiles a second is about 110 km/h. Avenues ×1.2, highways ×1.5, off road about half."
+  },
+  "driveHeliSpeed": {
+    "value": 3.6,
+    "min": 1,
+    "max": 8,
+    "step": 0.1,
+    "label": "Helicopter top speed",
+    "group": "Missions",
+    "unit": "tiles/s"
+  },
+  "linkAir": {
+    "value": 0.5,
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "label": "Link quality: air",
+    "group": "Reach",
+    "unit": ""
+  }
+}

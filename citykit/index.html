@@ -17,6 +17,7 @@
     <button type="button" role="tab" data-view="catalog" aria-selected="true">Catalog</button>
     <button type="button" role="tab" data-view="sheet" aria-selected="false">Variants</button>
     <button type="button" role="tab" data-view="scene" aria-selected="false">Scene</button>
+    <button type="button" role="tab" data-view="ages" aria-selected="false">Ages</button>
   </nav>
   <span class="spacer"></span>
   <span id="status" class="muted small" role="status">Loading…</span>
@@ -89,6 +90,28 @@
   </div>
   <div class="sc-canvaswrap"><canvas id="sc-view" aria-label="The scene: drag to look around, pinch or scroll to zoom"></canvas>
     <p id="sc-status" class="sc-status small" role="status"></p>
+  </div>
+</section>
+
+<section id="ages" class="ag" hidden aria-label="Ages: Railbloom's buildings from today to the neon future">
+  <div class="ag-bar">
+    <div class="seg" role="group" aria-label="Show">
+      <button type="button" data-ag-mode="grid" class="on" data-tip="Every kind (rows) in the four ages (columns)">Every kind</button><button type="button" data-ag-mode="kind" data-tip="One kind: the four ages × six seeds">One kind</button><button type="button" data-ag-mode="street" data-tip="The same block of lots in all four ages">Street</button>
+    </div>
+    <label class="small ag-pick">Kind <select id="ag-kind" aria-label="Kind"></select></label>
+    <label class="small ag-pick">Density <select id="ag-density" aria-label="Density"><option value="1">1 · low</option><option value="2">2 · medium</option><option value="3">3 · high</option></select></label>
+    <label class="small">Lot <select id="ag-lot" aria-label="Lot size for zoned kinds, parks and plazas"><option value="default">Usual</option><option>1x1</option><option>2x1</option><option>2x2</option><option>3x2</option><option>3x3</option><option>4x4</option></select></label>
+    <label class="small">Seed <input type="number" id="ag-seed" min="1" max="9999" value="1" aria-label="Seed"></label>
+  </div>
+  <div class="ag-bar ag-bar2">
+    <div class="seg" role="group" aria-label="Camera">
+      <button type="button" data-ag-cam="game" class="on" data-tip="The game's camera: about 55° down">Game view</button><button type="button" data-ag-cam="close" data-tip="About 50 m away">Close</button><button type="button" data-ag-cam="far" data-tip="Everything">Far</button>
+      <button type="button" id="ag-rot-l" data-tip="Turn left (Q)">⟲</button><button type="button" id="ag-rot-r" data-tip="Turn right (E)">⟳</button>
+    </div>
+    <label class="small">Time <input type="range" id="ag-time" min="0" max="1" step="0.05" value="0" aria-label="Time of day"> <span id="ag-time-label">Noon</span></label>
+  </div>
+  <div class="ag-canvaswrap"><canvas id="ag-view" aria-label="Age buildings: drag to turn, right-drag or two fingers to move, wheel or pinch to zoom"></canvas><div id="ag-labels" aria-hidden="true"></div>
+    <p id="ag-status" class="ag-status small" role="status"></p>
   </div>
 </section>
 

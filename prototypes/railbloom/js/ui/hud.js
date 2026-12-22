@@ -1,0 +1,238 @@
+// The in-game HUD, phone first: the top bar (☰, town, money with its payday bar, date + age), the row under it (demand,
+// Reach, power / water pills — placed from the bar's measured height, lessons 14), the right column (council, feed,
+// views, speed), the tool dock with its options row, the ghost's status line, the touch Build / Cancel bar and the
+// one-line guide to the next step.
+import { icon } from './icons.js';
+import { fmt, pct } from '../../../../shared/format.js';
+import { tip } from '../../../../shared/tooltip.js';
+import { ZONE, MONTH_NAMES, DAYS_PER_MONTH } from '../sim/consts.js';
+import { parcelOf, N } from '../sim/worldgen.js';
+import { nextReach } from '../sim/growth.js';
+
+export const money = n => (n < 0 ? '−₡' : '₡') + fmt(Math.abs(Math.round(n)));
+export const short = n => { const a = Math.abs(n); const s = a >= 1e6 ? fmt(a / 1e6, { decimals: 2 }) + 'M' : a >= 1e4 ? fmt(a / 1e3, { decimals: 0 }) + 'k' : fmt(Math.round(a)); return (n < 0 ? '−' : '') + s; };
+export function dateOf(T, day) { const y = T.startYear + Math.floor(day / 360), m = Math.floor((day % 360) / DAYS_PER_MONTH); return `${MONTH_NAMES[m]} ${y}`; }
+
+const TOOLS = [
+  { id: 'land', label: 'Land', icon: 'map' },
+  { id: 'roads', label: 'Roads', icon: 'route' },
+  { id: 'rail', label: 'Rail', icon: 'train-front' },
+  { id: 'zones', label: 'Zones', icon: 'square-dashed' },
+  { id: 'utility', label: 'Power', icon: 'zap' },
+  { id: 'services', label: 'Services', icon: 'heart-pulse' },
+  { id: 'clear', label: 'Clear', icon: 'eraser' },
+];
+
+export function createHud(app) {
+  const { mirror, T, D } = app;
+  const root = document.getElementById('hud');
+  root.hidden = false;
+  root.innerHTML = `
+    <div class="rb-top" data-top>
+      <button class="rb-chip rb-round" data-act="menu" aria-label="Menu">${icon('menu', 22)}</button>
+      <button class="rb-chip rb-town" data-act="town"><span data-town-name><b>—</b></span>${icon('chevron-down', 16)}</button>
+      <button class="rb-chip rb-money" data-act="budget"><b data-money>₡0</b><div class="rb-pay"><i data-pay></i></div><small data-net></small></button>
+      <div class="rb-chip rb-date" data-act="ages"><b data-date></b><small data-age></small></div>
+      <div class="rb-spacer"></div>
+    </div>
+    <div class="rb-sub" data-sub>
+      <button class="rb-pill" data-act="demand"><span class="rb-rci" data-rci><i style="color:var(--rb-res)"><u></u></i><i style="color:var(--rb-com)"><u></u></i><i style="color:var(--rb-ind)"><u></u></i></span></button>
+      <button class="rb-pill rb-reach" data-act="reach">${icon('users', 16)}<b data-reach>0</b><small data-reach-next></small></button>
+      <button class="rb-pill" data-act="power" data-power hidden>${icon('zap', 16)}<span></span></button>
+      <button class="rb-pill" data-act="water" data-water hidden>${icon('droplet', 16)}<span></span></button>
+    </div>
+    <div class="rb-side" data-side>
+      <button class="rb-chip" data-act="council" aria-label="Council">${icon('users', 22)}<span class="rb-badge" data-badge-council hidden></span></button>
+      <button class="rb-chip" data-act="feed" aria-label="Citywire">${icon('message-circle', 22)}<span class="rb-badge" data-badge-feed hidden></span></button>
+      <button class="rb-chip" data-act="views" aria-label="Views">${icon('layers', 22)}</button>
+      <button class="rb-chip" data-act="drive" aria-label="Take the wheel">${icon('car', 22)}</button>
+      <div class="rb-speed" data-speed>
+        <button data-speed-v="0" aria-label="Pause">${icon('pause', 16)}</button>
+        <button data-speed-v="1" aria-label="Normal speed">${icon('play', 16)}</button>
+        <button data-speed-v="2" aria-label="Fast">×2</button>
+        <button data-speed-v="4" aria-label="Fastest">×4</button>
+      </div>
+    </div>
+    <div class="rb-guide" data-guide hidden></div>
+    <div class="rb-status" data-status hidden></div>
+    <div class="rb-confirm" data-confirm hidden></div>
+    <div class="rb-dock" data-dock>
+      <div class="rb-opts" data-opts></div>
+      <nav class="rb-tools" data-tools>${TOOLS.map(t => `<button class="rb-tool" data-tool="${t.id}" aria-pressed="false">${icon(t.icon, 22)}<span>${t.label}</span></button>`).join('')}</nav>
+    </div>`;
+  const $ = s => root.querySelector(s);
+  const top = $('[data-top]'), sub = $('[data-sub]'), side = $('[data-side]'), dock = $('[data-dock]');
+  tip($('[data-act=demand]'), 'Demand: homes, shops & offices, industry');
+
+  // ---- placing rows from measured sizes (never fixed pixels)
+  function layout() {
+    const th = top.getBoundingClientRect().bottom;
+    document.documentElement.style.setProperty('--rb-top-h', `${Math.round(th + 6)}px`);
+    side.style.top = `${Math.round(th + 6)}px`;
+    const db = dock.getBoundingClientRect().top;
+    $('[data-status]').style.bottom = $('[data-confirm]').style.bottom = `${Math.round(innerHeight - db + 8)}px`;
+    $('[data-guide]').style.bottom = `${Math.round(innerHeight - db + 8)}px`;
+  }
+  new ResizeObserver(layout).observe(top); new ResizeObserver(layout).observe(dock); new ResizeObserver(layout).observe(sub);
+  addEventListener('resize', layout);
+
+  // ---- which town the bar shows: the one under the camera, else your first
+  let townId = -1;
+  function pickTown() {
+    const { rig } = app.view;
+    const p = mirror.parcels[parcelOf(Math.max(0, Math.min(N - 1, Math.floor(rig.tx))), Math.max(0, Math.min(N - 1, Math.floor(rig.tz))))];
+    if (p && p.town >= 0) return p.town;
+    const mine = mirror.towns.find(t => t.owner === app.pid);
+    return mine ? mine.id : (mirror.towns[0]?.id ?? -1);
+  }
+
+  // ---- tools and their options
+  let group = null, zoneDen = 3;
+  function setGroup(g) {
+    group = group === g ? null : g;
+    root.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === group)));
+    app.terrain.setGrid(group && group !== 'land' ? 0.55 : 0);
+    app.terrain.setLandMode(group === 'land');
+    if (group === 'land') app.terrain.paintParcels(app.pid);
+    if (group === 'land') app.tools.set({ kind: 'buy' });
+    else if (group === 'clear') app.tools.set({ kind: 'clear' });
+    else if (group === 'roads') app.tools.set({ kind: 'road', road: app.tools.tool.road || 1 });
+    else if (group === 'zones') app.tools.set({ kind: 'zone', zone: app.tools.tool.zone ?? ZONE.RES, den: zoneDen });
+    else if (group === 'rail') app.tools.set(app.rail ? app.rail.toolFor() : { kind: 'look' });
+    else app.tools.set({ kind: 'look' });
+    opts();
+  }
+  function optBtn(id, title, sub, { pressed = false, locked = '', swatch = '', ic = '' } = {}) {
+    return `<button class="rb-opt${locked ? ' locked' : ''}" data-opt="${id}" aria-pressed="${pressed}">${swatch ? `<i class="rb-sw" style="background:${swatch}"></i>` : ic ? icon(ic, 20) : ''}<span><b>${title}</b><small>${locked || sub}</small></span></button>`;
+  }
+  function buildingOpts(groups) {
+    const t = app.tools.tool, town = mirror.towns[townId];
+    return D.buildings.list.filter(b => groups.includes(b.group) && (b.id !== 'townhall')).map(b => {
+      let locked = '';
+      if ((b.age || 0) > mirror.age) locked = `Opens in the ${D.ages[b.age].name}`;
+      else if (b.reach && (!town || town.reach < b.reach)) locked = `Needs Reach ${fmt(b.reach)}`;
+      return optBtn('b:' + b.id, b.name, money(b.cost), { pressed: t.kind === 'place' && t.id === b.id, locked, ic: D.groupIcon[b.group] });
+    }).join('');
+  }
+  function opts() {
+    const el = $('[data-opts]'), t = app.tools.tool;
+    let html = '';
+    if (group === 'roads') html = [1, 2, 3].map(k => optBtn('road:' + k, ['', 'Street', 'Avenue', 'Highway'][k], money(T[['', 'streetCost', 'avenueCost', 'highwayCost'][k]]) + ' a tile', { pressed: t.road === k, ic: 'route' })).join('');
+    else if (group === 'zones') {
+      html = [[ZONE.RES, 'Homes', 'var(--rb-res)'], [ZONE.COM, 'Shops & offices', 'var(--rb-com)'], [ZONE.IND, 'Industry', 'var(--rb-ind)']].map(([z, n, c]) => optBtn('zone:' + z, n, money(T.zoneCost) + ' a tile', { pressed: t.zone === z, swatch: c })).join('')
+        + optBtn('zone:0', 'Dezone', 'Free', { pressed: t.zone === 0, ic: 'x' })
+        + [1, 2, 3].map(d => optBtn('den:' + d, ['', 'Low', 'Medium', 'High'][d], 'density', { pressed: zoneDen === d, ic: d === 1 ? 'house' : d === 2 ? 'building' : 'building-2' })).join('');
+    }
+    else if (group === 'utility') html = buildingOpts(['power', 'water']);
+    else if (group === 'services') {
+      const hasTown = mirror.parcels.some(p => p.owner === app.pid && p.town < 0);
+      html = (hasTown || !mirror.towns.some(x => x.owner === app.pid) ? optBtn('b:townhall', 'Town Hall', 'Founds a town · free', { pressed: t.kind === 'place' && t.id === 'townhall', ic: 'landmark' }) : '') + buildingOpts(['safety', 'learn', 'parks', 'transit', 'civic']);
+    }
+    else if (group === 'rail' && app.rail) html = app.rail.opts();
+    else if (group === 'land') html = optBtn('land:info', 'Tap a land tile', 'to see its price and buy it', { ic: 'map' });
+    else if (group === 'clear') html = optBtn('clear:info', 'Drag over what to clear', money(T.bulldozeCost) + ' a tile', { ic: 'eraser' });
+    if (t.kind === 'place') html += optBtn('rotate', 'Turn', 'Z key', { ic: 'rotate-cw' });
+    const keep = el.scrollLeft;
+    el.innerHTML = html;
+    el.scrollLeft = keep;
+  }
+  root.addEventListener('click', (e) => {
+    const tb = e.target.closest('[data-tool]');
+    if (tb) { setGroup(tb.dataset.tool); return; }
+    const ob = e.target.closest('[data-opt]');
+    if (ob) {
+      const [k, ...rest] = ob.dataset.opt.split(':'), v = rest.join(':');
+      if (k === 'road') app.tools.set({ kind: 'road', road: +v });
+      else if (k === 'zone') app.tools.set({ kind: 'zone', zone: +v, den: zoneDen });
+      else if (k === 'den') { zoneDen = +v; app.tools.set({ kind: 'zone', zone: app.tools.tool.zone ?? ZONE.RES, den: zoneDen }); }
+      else if (k === 'b') {
+        const def = D.byId[v];
+        if ((def.age || 0) > mirror.age) { app.toast(`${def.name} opens in the ${D.ages[def.age].name}`, 'info'); return; }
+        app.tools.set({ kind: 'place', id: v });
+      }
+      else if (k === 'rotate') app.tools.rotate();
+      else if (k === 'rail') app.rail?.opt(v);
+      opts();
+      return;
+    }
+    const sp = e.target.closest('[data-speed-v]');
+    if (sp) { app.setSpeed(+sp.dataset.speedV); return; }
+    const a = e.target.closest('[data-act]');
+    if (a) app.act(a.dataset.act, a);
+  });
+  addEventListener('keydown', (e) => { if (e.code === 'KeyZ' && app.tools.tool.kind === 'place' && !e.target.closest?.('input')) app.tools.rotate(); });
+
+  // ---- status line + touch confirm bar
+  const status = $('[data-status]'), confirmBar = $('[data-confirm]');
+  const ui = {
+    status(text, kind = 'ok') { status.hidden = !text; $('[data-guide]').classList.toggle('rb-hide', !!text); if (text) { status.textContent = text; status.className = `rb-status ${kind}`; } },
+    offer(plan) {
+      if (!plan) { confirmBar.hidden = true; return; }
+      const ok = plan.r?.ok, cost = plan.r?.cost ?? 0;
+      confirmBar.innerHTML = `<button class="rb-btn" data-c="no">${icon('x', 18)}Cancel</button>${app.tools.tool.kind === 'place' ? `<button class="rb-btn" data-c="rot" aria-label="Turn">${icon('rotate-cw', 18)}</button>` : ''}<button class="rb-btn rb-primary" data-c="yes" ${ok ? '' : 'disabled'}>${icon('check', 18)}${plan.cmd?.type === 'clear' ? 'Clear' : 'Build'}${cost ? ' ' + money(cost) : ''}</button>`;
+      confirmBar.hidden = false;
+      confirmBar.onclick = (e) => { const c = e.target.closest('[data-c]')?.dataset.c; if (c === 'no') app.tools.cancel(); else if (c === 'yes') app.tools.commit(); else if (c === 'rot') app.tools.rotate(); };
+    },
+    toast: (t, k) => app.toast(t, k),
+    openParcel: (pi) => app.openParcel(pi),
+    toolChanged: () => { if (app.tools.tool.kind === 'look') { group = null; root.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', 'false')); app.terrain.setGrid(0); app.terrain.setLandMode(false); opts(); } },
+  };
+
+  // ---- the guide: one line, the next useful step
+  function guide() {
+    const me = app.pid, mine = mirror.parcels.filter(p => p.owner === me), towns = mirror.towns.filter(t => t.owner === me);
+    const blds = Object.values(mirror.buildings);
+    const has = id => blds.some(b => b.kind === id || (id === 'power' && app.D.byId[b.kind]?.power) || (id === 'water' && app.D.byId[b.kind]?.water));
+    let g = null;
+    if (!mine.length) g = ['map', 'Tap Land, then a land tile to buy your first'];
+    else if (!towns.length) g = ['landmark', 'Place your Town Hall on your land (Services)'];
+    else if (!mirror.road.some((r, i) => r && mirror.parcels[parcelOf(i % N, Math.floor(i / N))].owner === me)) g = ['route', 'Draw streets out from the Town Hall'];
+    else if (!has('power')) g = ['zap', 'Build power: a Coal Plant or Wind Turbines'];
+    else if (!has('water')) g = ['droplet', 'Build water: a Water Tower, or a Pump on the shore'];
+    else if (!mirror.zone.some(z => z)) g = ['square-dashed', 'Zone homes, shops and industry beside your streets'];
+    else if (towns.length === 1 && towns[0].pop > 1500 && mine.length < 3) g = ['map', 'Found a second town on new land — linked towns grow faster'];
+    else if (towns.length >= 2 && !towns.some(t => t.links?.length)) g = ['train-front', 'Link your towns with a road or a rail line'];
+    const el = $('[data-guide]');
+    if (!g || app.hideGuide) { el.hidden = true; return; }
+    el.hidden = false; el.innerHTML = `${icon(g[0], 18)}<span>${g[1]}</span>`;
+  }
+
+  // ---- refresh the numbers (cheap; called on every change message)
+  let lastOpts = '';
+  function refresh() {
+    townId = pickTown();
+    const t = mirror.towns[townId];
+    $('[data-town-name]').innerHTML = t ? `<b>${esc(t.name)}</b><small>${short(t.pop)}</small>` : '<b>No town yet</b>';
+    const m = mirror.money(app.pid);
+    $('[data-money]').textContent = money(m);
+    $('[data-money]').style.color = m < 0 ? 'var(--rb-coral)' : '';
+    $('[data-pay]').style.width = `${((mirror.day % DAYS_PER_MONTH) / DAYS_PER_MONTH) * 100}%`;
+    const net = mirror.budget?.[app.pid]?.net;
+    const nn = $('[data-net]'); nn.textContent = net == null ? 'payday' : `${net >= 0 ? '+' : '−'}${short(Math.abs(net))} a month`; nn.className = net == null ? '' : net >= 0 ? 'up' : 'down';
+    $('[data-date]').textContent = dateOf(T, mirror.day);
+    $('[data-age]').textContent = D.ages[mirror.age].name;
+    const bars = $('[data-rci]').children;
+    ['r', 'c', 'i'].forEach((k, j) => { const v = t ? t.demand[k] : 0; const u = bars[j].firstElementChild; bars[j].classList.toggle('neg', v < 0); u.style.height = `${Math.abs(v) * 50}%`; });
+    $('[data-reach]').textContent = t ? short(t.reach) : '0';
+    const nx = t ? nextReach(mirror, t) : null;
+    $('[data-reach-next]').textContent = nx ? (innerWidth < 440 ? `→ ${short(nx.at)}` : `· ${nx.name} at ${short(nx.at)}`) : '';
+    // power / water: amber at 85 %, red over (lessons 62)
+    for (const [k, sel] of [['power', '[data-power]'], ['water', '[data-water]']]) {
+      const el = $(sel);
+      const g = (mirror.grids || []).filter(G => G.towns.includes(townId)).reduce((a, G) => ({ s: a.s + G[k].supply, u: a.u + G[k].use }), { s: 0, u: 0 });
+      if (!t || (!g.s && !g.u)) { el.hidden = true; continue; }
+      const r = g.s ? g.u / g.s : 2;
+      el.hidden = false;
+      el.className = `rb-pill${r > 1 ? ' bad' : r >= 0.85 ? ' warn' : ''}`;
+      el.querySelector('span').textContent = g.s ? pct(Math.min(9.99, r)) : 'None';
+    }
+    root.querySelectorAll('[data-speed-v]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.speedV === app.speed)));
+    const sig = `${mirror.age}|${townId}|${t?.reach}|${app.tools.tool.kind}|${app.tools.tool.id}`;
+    if (sig !== lastOpts && (group === 'utility' || group === 'services')) { lastOpts = sig; opts(); }
+    guide();
+    app.panels?.refresh();
+  }
+  layout();
+  return { ui, refresh, setGroup, layout, get townId() { return townId; }, opts, badge(k, n) { const b = $(`[data-badge-${k}]`); if (!b) return; b.hidden = !n; b.textContent = n > 99 ? '99+' : String(n); } };
+}
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

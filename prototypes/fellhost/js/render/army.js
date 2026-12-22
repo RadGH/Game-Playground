@@ -18,6 +18,9 @@
 //   bakeStore            createBakeStore() (bake-store.js): bakes kept in IndexedDB between visits
 //   lazyNear: true       a type's near-tier characters are built the first time one of its soldiers is wanted close up
 //   standIn(key, soldier) → a ready type's key to draw a soldier as while its own type bakes (never an empty spot)
+// pace (optional, 2026-12-22, Crownmarch lag report #326): an async function awaited between a bake's heavy steps (each
+//   character's build steps, the bake per clip, the far cards) and between near-tier characters — a game passes "wait for
+//   the next frame" so bakes made during play come in small slices, never one long frozen frame. Without it, as before.
 import * as THREE from 'three';
 import { bakeTroop } from './vat-bake.js';
 import { createMidTier } from './army-mid.js';
@@ -47,7 +50,8 @@ function cacheFor(renderer) { let c = CACHE.get(renderer); if (!c) CACHE.set(ren
 /** The look a troop falls back to when its own (a monster body) cannot be built or baked. */
 const FALLBACK_LOOK = { body: 'male', set: 'leather', weapon: 'sword_arming', faction: 'stonehollow' };
 
-export function createArmyRenderer({ renderer, scene, camera, kinds, quality = 'desktop', nearPerKind = null, groundAt = null, nearOnly = null, qualityOverride = null, bakeStore = null, lazyNear = false, standIn = null }) {
+export function createArmyRenderer({ renderer, scene, camera, kinds, quality = 'desktop', nearPerKind = null, groundAt = null, nearOnly = null, qualityOverride = null, bakeStore = null, lazyNear = false, standIn = null, pace = null }) {
+  const breathe = pace ? async () => { try { await pace(); } catch { /* a pacing hiccup never breaks a bake */ } } : async () => {};
   // (qualityOverride: a game's own tier numbers on top of QUALITY — Crownmarch's strategy camera)
   const Q = { ...(QUALITY[quality] || QUALITY.desktop), ...(qualityOverride || {}) };
   const time = { value: 0 };
@@ -75,9 +79,11 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
     if (!baked) {
       progress(`Baking ${k.troop.name}`, done / total);
       const bake = async troop => {
-        const c = await troopCharacter(troop, { faction: k.faction, texSize: 512 });
-        const vat = await bakeTroop(c, { clips: c.bakeClips, fps: 15, budget });
+        const c = await troopCharacter(troop, { faction: k.faction, texSize: 512, pace });
+        await breathe();
+        const vat = await bakeTroop(c, { clips: c.bakeClips, fps: 15, budget, pace: pace ? breathe : null });
         c.tabard?.dispose?.();
+        await breathe();
         return { vat, imp: bakeImpostors(renderer, vat, { cellW: Q.cellW, cellH: Q.cellH }), troop };
       };
       try { baked = await bake(k.troop); }
@@ -102,7 +108,7 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
       pool = { troop: baked.troop, actors: [], want: nearN, faction: k.faction, lazy: true };
       cache.pools.set(poolKey, pool);
     } else {
-      try { pool = await createNearPool(baked.troop, { faction: k.faction, size: nearN, scene: root }); }
+      try { pool = await createNearPool(baked.troop, { faction: k.faction, size: nearN, scene: root, pace }); }
       catch (err) { console.warn('fellhost: near pool for ' + k.troop.id + ' failed, mid tier only', err); pool = { troop: k.troop, actors: [] }; }
       cache.pools.set(poolKey, pool);
     }
@@ -117,12 +123,13 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
   function growPool(pool) {
     if (!pool.lazy || pool.building || pool.actors.length >= pool.want) return;
     pool.building = true;
-    createNearPool(pool.troop, { faction: pool.faction, size: pool.want, scene: root })
-      .then(p => { pool.actors.push(...p.actors); for (const a of p.actors) warmLater.push(a); })
+    pool.buildP = createNearPool(pool.troop, { faction: pool.faction, size: pool.want - pool.actors.length, scene: root, pace })
+      // (2026-12-22, Crownmarch lag report #326: the characters' shaders are built — off to the side where the driver can —
+      // before any of them is handed a soldier; before, each new kind's first close-up built 4-6 programs in one frame)
+      .then(async p => { for (const a of p.actors) { await breathe(); try { await warmShaders(renderer, a.c.group, { camera, scene, into: ['screen'], hidden: true }); } catch { /* drawn anyway */ } } pool.actors.push(...p.actors); })
       .catch(err => { console.warn('fellhost: near pool for ' + pool.troop.id + ' failed, mid tier only', err); pool.want = 0; })
       .finally(() => { pool.building = false; });
   }
-  const warmLater = [];
   async function warmKinds(list) {
     for (const v of list) {
       v.mid.begin(); v.mid.add(0, -50, 0, 0, v.vat.clips.idle, 0, v.team, 0, 1); v.mid.end();
@@ -299,8 +306,20 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
 
   return {
     prepare, update, root, time, ensure,
+    /** (2026-12-22, Crownmarch #326) build n of a lazy type's near characters now — behind a loading screen, so the first
+     *  Tabard build of a visit (its one-time data, face and hair set-up) is not paid in play. Resolves when built. */
+    warmNear(key, n = 1) {
+      const v = byKey.get(key), pool = v?.pool; if (!pool?.lazy || pool.building || pool.actors.length >= n) return Promise.resolve();
+      pool.building = true;
+      return createNearPool(pool.troop, { faction: pool.faction, size: n - pool.actors.length, scene: root, pace })
+        .then(async p => { for (const a of p.actors) { try { await warmShaders(renderer, a.c.group, { camera, scene, into: ['screen'], hidden: true }); } catch { /* drawn anyway */ } } pool.actors.push(...p.actors); })
+        .catch(err => console.warn('fellhost: near characters for ' + key + ' failed', err)).finally(() => { pool.building = false; });
+    },
     /** Is this troop type (key) drawn yet? */
     has: key => byKey.has(key),
+    /** A soldier slot taken by someone new (Crownmarch R10: the long dead give up their slots): forget how the last one in it
+     *  looked (burnt black) and faced. */
+    forget(i) { if (i < charred.length) charred[i] = 0; if (i < ry.length) ry[i] = 0; },
     pending: () => ensuring.size,
     setDebugTint(on) { debugTint = !!on; },
     setOnlySide(side) { onlySide = side; },

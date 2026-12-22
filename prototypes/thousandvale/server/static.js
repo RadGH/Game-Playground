@@ -20,13 +20,13 @@ export const ALLOW = Object.freeze([
   'uikit',   // the shared UI + input kit (menus, controller, touch, key bindings, bug reports) that games import
   // experiments
   'armory', 'avatar-2d', 'avatar-3d', 'citykit', 'combined', 'conversations', 'highdef-3d', 'housekit', 'icons', 'iconkit', 'items', 'library', 'model-library',
-  'lingo', 'mechkit', 'meters', 'namegen', 'proctown', 'sfx', 'splat-town', 'treekit', 'universe', 'voice-lab', 'worldgen', 'biomekit', 'faunakit', 'biome-styles', 'crowdkit', 'schedulekit', 'netkit', 'waterkit', 'vehiclekit', 'planetkit', 'realmkit', 'drivekit', 'buildkit',
+  'lingo', 'mechkit', 'meters', 'namegen', 'proctown', 'sfx', 'splat-town', 'treekit', 'universe', 'voice-lab', 'worldgen', 'biomekit', 'faunakit', 'biome-styles', 'crowdkit', 'schedulekit', 'netkit', 'waterkit', 'dungeonkit', 'vehiclekit', 'planetkit', 'realmkit', 'drivekit', 'buildkit', 'transitkit',
   // prototypes (prototypes/tinyrts is a symlink to another repo, so a published copy cannot hold it)
   'prototypes/thousandvale', 'prototypes/farhold', 'prototypes/emberveil', 'prototypes/bannerline',
   'prototypes/frontier-foundry', 'prototypes/lanternfall', 'prototypes/lodestar', 'prototypes/kindlewild', 'prototypes/stoneward', 'prototypes/oddhaven', 'prototypes/voidwright', 'prototypes/spirehold',
   'prototypes/tumblefair', 'prototypes/knockabout', 'prototypes/roverlands', 'prototypes/rogueloot',
-  // the Spell Lab (avatar-3d/spellkit) reads Oathwild's spell visuals — only that one file of the game is served
-  'prototypes/oathwild/data/spell-visuals.json',
+  // Oathwild data used by the Spell Lab and Dungeon Kit
+  'prototypes/oathwild/data/spell-visuals.json', 'prototypes/oathwild/data/dungeons/catacombs.json',
   // the Icon Kit's "In game: Oathwild" tab reads the spell catalogue and the current icon code (read-only)
   'prototypes/oathwild/data/spells.json', 'prototypes/oathwild/data/classes.json', 'prototypes/oathwild/js/rules/data.js', 'prototypes/oathwild/js/rules/spells.js',
   'prototypes/oathwild/js/client/ui/icons.js',

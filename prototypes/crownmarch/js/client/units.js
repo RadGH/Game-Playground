@@ -65,6 +65,7 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
     const m = e.data;
     if (m.ref && waits.has(m.ref)) { waits.get(m.ref)(m); waits.delete(m.ref); }
     if (m.t === 'ready') ready?.(m);
+    else if (m.t === 'reset') clearUnits();
     else if (m.t === 'units') for (const u of m.list) addUnit(u);
     else if (m.t === 'snap') {
       prev = cur; cur = { time: m.time, n: m.n, buf: m.buf }; recvAt = performance.now(); simMs = m.simMs;
@@ -77,6 +78,8 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
 
   // ---------------------------------------------------------------- the army renderer (Fellhost's three tiers), types baked as they come
   const T = TIERS[quality] || TIERS.medium;
+  /** Wait for the next frame to be drawn (a hidden tab: 100 ms at most). */
+  const nextFrame = () => new Promise(ok => { let done = false; const go = () => { if (!done) { done = true; setTimeout(ok, 0); } }; requestAnimationFrame(go); setTimeout(go, 100); });
   const drawable = k => { const r = rows[k]; return r && r.look && r.draw !== 'wagon' && r.draw !== 'piece' && r.draw !== 'vehicle' && r.draw !== 'structure' && (!r.test || testKinds); };
   const kindFor = (k, g) => {
     const row = rows[k], G = groups[g];
@@ -89,6 +92,9 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
   const army = createArmyRenderer({
     renderer, scene, camera, quality: quality === 'low' ? 'phone' : 'desktop', groundAt: M.walkY,
     qualityOverride: T, nearOnly: s => selected.has(s.id) || (quality !== 'low' && s.isHero && s.side === seatAt()), bakeStore: store, lazyNear: true, standIn: (key, s) => standIn(key, s),
+    // (L1, lag report #326: a type baked during play — its people built, its clips baked, its far cards — comes a frame
+    // at a time, never one long frozen frame)
+    pace: nextFrame,
     // the first types only (what the start shows: the wagon's driver, your Warrior): the wagon's people (workers, club men,
     // spear throwers) bake on the title, in the background, before anyone unpacks (main.js); the rest when first seen
     kinds: ['folk', 'warrior'].filter(drawable).map(k => kindFor(k, 0)),
@@ -134,6 +140,9 @@ export function createUnits({ renderer, scene, camera, M, spec, kinds, foes = {}
 
   function addUnit(u) {
     if (byId.has(u.id)) return;
+    // R10: a slot taken by someone new (the long dead give up their slots in the sim): the one before leaves the page's lists
+    const old = list[u.index];
+    if (old && old.id !== u.id) { byId.delete(old.id); if (selected.delete(old.id)) selChanged = true; army.forget(u.index); }
     const K = rows[u.kind] || {};
     const r = { id: u.id, kind: u.kind, seat: u.seat, index: u.index, x: 0, z: 0, y: 0, yaw: 0, moving: false, dead: false, gone: false, carry: false, working: false, down: false, camp: false, fight: false, hp: 1, badge: 0,
       draw: K.draw || 'army', soldier: !!K.soldier, hero: !!K.hero, foe: u.seat < 0, fly: K.fly || 0, size: K.top ? K.top / 2.15 : Math.max(1, K.look?.height ? K.look.height / 1.8 : K.look?.scale || 1) };      // (R7: a structure's bar over its top)
@@ -347,6 +356,14 @@ const BEAM = new Set(['ray', 'spark']);
   }
   let seatAt = () => 0;
 
+  /** No units known (a new link; R10: the room sends its world afresh — a reconnect, a restart — and a loaded world's slots
+   *  may differ from the ones this page knew). */
+  function clearUnits() {
+    for (const s of simSoldiers) if (s) s.alive = false;
+    list.length = 0; simSoldiers.length = 0; byId.clear(); if (selected.size) { selected.clear(); selChanged = true; } flying.length = 0; booms.length = 0;
+    prev = cur = null;
+    battle.soldiers = extras.length ? [...extras] : [];
+  }
   const api = {
     worker, list, byId, selected, army, battle, extras, groupOf, rows, store, groups,
     setSeat(f) { seatAt = f; },
@@ -356,12 +373,11 @@ const BEAM = new Set(['ray', 'spark']);
       if (link === worker) worker.terminate();
       link?.terminate && link !== worker && link.terminate();
       link = l; stepMs = ms; l.onmessage = onMessage;
-      for (const s of simSoldiers) if (s) s.alive = false;
-      list.length = 0; simSoldiers.length = 0; byId.clear(); selected.clear(); flying.length = 0; booms.length = 0;
-      prev = cur = null; waits.clear();
-      battle.soldiers = extras.length ? [...extras] : [];
+      clearUnits(); waits.clear();
     },
     get link() { return link; },
+    /** R10: the world's story (js/sim/timeline.js) from the sim — the worker, or the room online. */
+    timeline: since => ask({ t: 'timeline', since }).then(m => m.res || null),
     /** Did the selection change by itself (a chosen unit died) since the last ask? */
     takeSelChanged() { const c = selChanged; selChanged = false; return c; },
     standIns, gaps,
@@ -375,12 +391,18 @@ const BEAM = new Set(['ray', 'spark']);
       worker.postMessage({ t: 'init', spec, kinds, tuning: T0, seed: 1, data, ages, foes, rules, research, heroes, items, quests, keep });
       for (const st of seats) worker.postMessage({ t: 'seat', seat: { name: st.name, livery: st.livery, team: st.team, empire: !!st.empire } });
       const [r] = await Promise.all([got, army.prepare((t, p) => progress(t, p))]);
+      // (L1, lag report #326) the hero's close-up characters built now: a visit's first Tabard build (its data, face and hair
+      // set-up, ~1 s on a desktop when the baked soldiers come from the browser's store) was paid in play
+      progress('Dressing your hero', 1);
+      if (army.warmNear) await army.warmNear('warrior|seat0').catch(() => {});
       booted = true;
       return r;
     },
     /** Bake these types now, in the background (the next age's soldiers, the creeps the Strength will bring). */
     prewarm(kindsList, seat = 0) { for (const k of kindsList) ensureKind(k, groupOf(seat), true); },
     async spawn(kind, n, x, z, seat = 0) { const m = await ask({ t: 'spawn', kind, n, x, z, seat }); return m.list.filter(u => u.kind === kind && u.seat === seat).map(u => u.id); },
+    /** R10: solo "Play as: Hero" — the seat plays without a town (its wagon leaves). */
+    heroOnly: (seat = 0) => ask({ t: 'heroOnly', seat }).then(m => m.res),
     async addHero(seat = 0, kind = 'warrior', at = null, type = null) { const m = await ask({ t: 'addHero', seat, kind, at, type }); return m.hero ?? null; },
     async order(ids, x, z, mode = 'move') { const m = await ask({ t: 'order', ids, x, z, mode }); showOrder(m.order, mode === 'amove' || mode === 'patrol' ? '#ff8a5a' : '#7fe08a'); return m.order; },
     async attack(ids, target) { const m = await ask({ t: 'attack', ids, target }); return m.res; },

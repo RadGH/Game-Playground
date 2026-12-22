@@ -17,6 +17,23 @@ import { FAR_EVERY, VIEW } from './protocol.js';
 export const Q = 40;                     // 1 / 40 m = 2.5 cm a step (1.6 km = 64,000 steps: fits 16 bits)
 export const POS_EPS = 2;                // a move smaller than 5 cm is not sent (the crowd's tiny nudges)
 export const YAW_EPS = 2;                // nor a turn under ~3°
+/** R10: the stream capped by distance. Units in the outer part of a page's view circle (past FAR_SHARE of its radius: small
+ *  on screen) send their small changes every other update — half of them on even updates, half on odd — and a turn only
+ *  past ~8°; a frame that has grown past FRAME_BUDGET bytes leaves the rest of the far units' small changes to the next
+ *  one. A death, a unit coming into view or leaving it always goes at once. */
+export const FAR_SHARE = 0.55, YAW_EPS_FAR = 6, FRAME_BUDGET = 520;
+/** R10: and over all of the view — once an update has SOFT_BUDGET bytes in it, a unit sent less than FRESH s ago waits
+ *  with its small changes (a crowd shuffling into its formation sent most of its 150 bodies ten times a second); past
+ *  FRAME_BUDGET every small change waits. Who waited longest goes first next time. */
+export const SOFT_BUDGET = 240, FRESH = 0.6;
+/** R10: a fight's small changes, near or far: a soldier swinging again with the same blow (its clip loops on the page) is
+ *  sent once a second at most; its life bar moves in steps of 3 / 255 (or 0.5 s after any change); pushed about in the
+ *  press, its place is corrected only past 0.4 m; a turn past ~6°. */
+/** R10: a unit on the move faces the way it goes: the page turns it to its speed's heading whenever a speed comes, so a
+ *  facing is sent only when it is more than YAW_VEL off that heading (a walker turning along a road sent one ten times a
+ *  second; in a crowded fight 9 records in 10 were facings). */
+export const YAW_VEL = 20;
+export const ACT_AGAIN = 1, HP_STEP = 3, HP_SECS = 0.5, POS_ERR_FIGHT = 0.4, YAW_EPS_FIGHT = 4;
 const M_ABS = 1, M_DEL = 2, M_YAW = 4, M_ACT = 8, M_FLAGS = 16, M_HP = 32, M_BADGE = 64, M_VEL = 128, M_HIDE = 0;   // (a record with no bits = hidden)
 /** Motion: a moving unit's position comes with its speed (0.1 m/s steps) and the page carries it on by itself; a new
  *  position is sent only once the page's guess is more than POS_ERR off (a column marching straight: about once a second
@@ -26,6 +43,7 @@ const TAU = Math.PI * 2;
 export const BLIP = { ally: 0, foe: 1, creep: 2, mine: 3, hero: 4 };
 export const BLIP_CELL = 8;              // the corner map's dots on an 8 m grid
 
+const MAJOR = FLAG.dead | FLAG.gone | FLAG.down | FLAG.camp | FLAG.aboard;
 const flagsOf = (u, combat) => (u.dead ? FLAG.dead : 0) | (u.gone ? FLAG.gone : 0) | (u.job?.load > 0 ? FLAG.carry : 0) | (u.working ? FLAG.working : 0) | (u.hd?.reviving ? FLAG.down : 0) | (u.hd?.camp ? FLAG.camp : 0) | (u.state === 'fight' ? FLAG.fight : 0);
 const badgeOf = (u, S) => (u.hd ? u.hd.level : (u.kills >= 5 && S.combat ? S.combat.rules.ranks.list.filter(r => u.kills >= r.kills).length : 0));
 const yaw8 = y => { let a = y % TAU; if (a < 0) a += TAU; return Math.round(a / TAU * 256) & 255; };
@@ -46,13 +64,17 @@ function writer(cap = 4096) {
 /** The server's memory of one page: what it last sent of each unit (by the sim's index). */
 export function createViewer(grid) {
   const minX = grid.minX, minZ = grid.minZ;
-  let cap = 0, last = new Int32Array(0), known = new Uint8Array(0), shown = new Uint8Array(0), lastT = new Float64Array(0), vel = new Int8Array(0), velT = new Float64Array(0);
+  let cap = 0, last = new Int32Array(0), known = new Uint8Array(0), ids = new Int32Array(0), actAt = new Float64Array(0), hpAt = new Float64Array(0), sentAt = new Float64Array(0), shown = new Uint8Array(0), lastT = new Float64Array(0), vel = new Int8Array(0), velT = new Float64Array(0);
   const F = 8;                // per unit: qx qz yaw act flags hp badge seat
   function grow(n) {
     if (n <= cap) return;
     const c = Math.max(n, cap * 2, 256);
     const l2 = new Int32Array(c * F); l2.set(last); last = l2;
     const k2 = new Uint8Array(c); k2.set(known); known = k2;
+    const i2 = new Int32Array(c); i2.set(ids); ids = i2;
+    const a2 = new Float64Array(c); a2.set(actAt); actAt = a2;
+    const h2 = new Float64Array(c); h2.set(hpAt); hpAt = h2;
+    const sa = new Float64Array(c); sa.set(sentAt); sentAt = sa;
     const s2 = new Uint8Array(c); s2.set(shown); shown = s2;
     const t2 = new Float64Array(c); t2.set(lastT); lastT = t2;
     const v2 = new Int8Array(c * 2); v2.set(vel); vel = v2;
@@ -60,7 +82,7 @@ export function createViewer(grid) {
     cap = c;
   }
   const W = writer();
-  const stats = { frames: 0, bytes: 0, records: 0 };
+  const stats = { frames: 0, bytes: 0, records: 0, deferred: 0, bits: { abs: 0, del: 0, vel: 0, yaw: 0, act: 0, flags: 0, hp: 0, badge: 0, hide: 0, born: 0 } };
   /**
    * One update for this page. view: { x, z, r } (where its camera looks); mine(seat) → may it command that seat's units
    * (always sent, at FAR_EVERY's slower beat while out of view); tick: the update's number.
@@ -73,19 +95,23 @@ export function createViewer(grid) {
     const born = [];
     const vx = view ? view.x : 0, vz = view ? view.z : 0, vr = view ? Math.max(VIEW.min, Math.min(VIEW.max, view.r)) + VIEW.margin : 0, vr2 = vr * vr;
     const slow = tick % FAR_EVERY !== 0;
+    const inner2 = (vr * FAR_SHARE) ** 2;
     let prev = -1, recs = 0;
     for (let i = 0; i < n; i++) {
       const u = units[i];
+      // R10: the slot's unit changed (the dead give up their slots): what the page knew of this slot is of another unit
+      if (ids[i] !== u.id) { ids[i] = u.id; known[i] = 0; shown[i] = 0; }
+      if (u.id === 0) continue;
       const own = u.seat >= 0 && mine(u.seat);
       const d2 = (u.x - vx) ** 2 + (u.z - vz) ** 2, inView = !!view && d2 <= vr2;
       // a long-dead or gone unit nobody sees any more is not followed (it stays where the page last drew it, or hidden)
       const want = (own || inView) && !(u.gone && !shown[i]) && !(u.dead && !shown[i] && !own);
       const o = i * F;
       if (!want) {
-        if (shown[i] && !u.dead) { W.vu(i - prev); prev = i; W.u8(M_HIDE); shown[i] = 0; recs++; }
+        if (shown[i] && !u.dead) { W.vu(i - prev); prev = i; W.u8(M_HIDE); shown[i] = 0; recs++; stats.bits.hide++; }
         continue;
       }
-      if (!known[i]) { known[i] = 1; born.push([u.id, u.kind, u.seat, i]); }
+      if (!known[i]) { known[i] = 1; born.push([u.id, u.kind, u.seat, i]); stats.bits.born++; }
       if (own && !inView && slow && shown[i] && !full) continue;
       const qx = Math.max(0, Math.min(65535, Math.round((u.x - minX) * Q))), qz = Math.max(0, Math.min(65535, Math.round((u.z - minZ) * Q)));
       const yw = yaw8(u.yaw), moving = u.state === 'move' || (u.state === 'job' && !u.working) ? 1 : 0;
@@ -95,34 +121,47 @@ export function createViewer(grid) {
       // its speed over the last sim step (px / pz: where it stood when the step began)
       const svx = u.dead ? 0 : Math.max(-127, Math.min(127, Math.round((u.x - u.px) / 0.05 * VQ))), svz = u.dead ? 0 : Math.max(-127, Math.min(127, Math.round((u.z - u.pz) / 0.05 * VQ)));
       let m = 0;
+      // (R10) far in the view: every other update, and none once the frame is over its budget — unless something big changed
+      // (a big change — dying, gone, down, resting, aboard — always goes; fighting, carrying or working may wait its turn)
+      const far = !own && d2 > inner2, minor = shown[i] && !full && ((fl ^ last[o + 4]) & MAJOR) === 0, keep = far && minor;
+      if (keep && (((i + tick) & 1) === 1 || W.length > FRAME_BUDGET)) { stats.deferred++; continue; }
+      if (minor && (W.length > FRAME_BUDGET || (W.length > SOFT_BUDGET && S.time - sentAt[i] < FRESH))) { stats.deferred++; continue; }
       if (!shown[i] || full) m = M_ABS | M_YAW | M_ACT | M_FLAGS | M_HP | M_BADGE | M_VEL;
       else {
         // where the page thinks it is now (the last position sent, carried on at the last speed sent)
         const dt = Math.min(2, S.time - velT[i]);
         const gx = minX + last[o] / Q + vel[i * 2] / VQ * dt, gz = minZ + last[o + 1] / Q + vel[i * 2 + 1] / VQ * dt;
-        const err = Math.hypot(gx - u.x, gz - u.z), stopped = (vel[i * 2] || vel[i * 2 + 1]) && !svx && !svz;
-        if (err > POS_ERR || (stopped && err > 0.03) || dt >= 2 && (vel[i * 2] || vel[i * 2 + 1])) {
+        const err = Math.hypot(gx - u.x, gz - u.z), stopped = (vel[i * 2] || vel[i * 2 + 1]) && !svx && !svz, fighting = u.state === 'fight';
+        if (err > (fighting ? POS_ERR_FIGHT : POS_ERR) || (stopped && err > (fighting ? POS_ERR_FIGHT : 0.03)) || dt >= 2 && (vel[i * 2] || vel[i * 2 + 1])) {
           const dx = qx - last[o], dz = qz - last[o + 1];
           m |= (Math.abs(dx) <= 127 && Math.abs(dz) <= 127 ? M_DEL : M_ABS) | M_VEL;
         }
         let dy = Math.abs(yw - last[o + 2]); if (dy > 128) dy = 256 - dy;
-        if (dy >= YAW_EPS) m |= M_YAW;
-        if (act !== last[o + 3] || u.actT !== lastT[i]) m |= M_ACT;
+        // (R10: on the move the page faces it along its speed: only a turn well off that counts)
+        if (dy >= ((vel[i * 2] || vel[i * 2 + 1]) && (svx || svz) ? Math.round(YAW_VEL * 256 / 360) : far ? YAW_EPS_FAR : fighting ? YAW_EPS_FIGHT : YAW_EPS)) m |= M_YAW;
+        const again = act === last[o + 3] && ((act & 7) === 3 || (act & 7) === 6);          // (attack / shoot again)
+        if (act !== last[o + 3] || (u.actT !== lastT[i] && (!again || S.time - actAt[i] >= ACT_AGAIN))) m |= M_ACT;
         if (fl !== last[o + 4]) m |= M_FLAGS;
-        if (hp !== last[o + 5]) m |= M_HP;
+        if (hp !== last[o + 5] && (hp === 0 || hp === 255 || Math.abs(hp - last[o + 5]) >= HP_STEP || S.time - hpAt[i] >= HP_SECS)) m |= M_HP;
         if (badge !== last[o + 6] || seat !== last[o + 7]) m |= M_BADGE;
       }
+      // (R10) a speed sent turns the page's unit to its heading: the facing goes too only when it is well off that heading
+      if ((m & M_VEL) && (svx || svz) && !(m & M_ABS && !shown[i])) {
+        const vy = yaw8(Math.atan2(svx, -svz)); let dv = Math.abs(yw - vy); if (dv > 128) dv = 256 - dv;
+        if (dv * 360 / 256 <= YAW_VEL) { m &= ~M_YAW; last[o + 2] = vy; } else m |= M_YAW;
+      } else if (m & M_VEL && (svx || svz)) m |= M_YAW;
       if (!m) continue;
       W.vu(i - prev); prev = i; W.u8(m); recs++;
+      { const B = stats.bits; if (m & M_ABS) B.abs++; if (m & M_DEL) B.del++; if (m & M_VEL) B.vel++; if (m & M_YAW) B.yaw++; if (m & M_ACT) B.act++; if (m & M_FLAGS) B.flags++; if (m & M_HP) B.hp++; if (m & M_BADGE) B.badge++; }
       if (m & M_ABS) { W.u16(qx); W.u16(qz); last[o] = qx; last[o + 1] = qz; }
       else if (m & M_DEL) { W.i8(qx - last[o]); W.i8(qz - last[o + 1]); last[o] = qx; last[o + 1] = qz; }
       if (m & M_VEL) { W.i8(svx); W.i8(svz); vel[i * 2] = svx; vel[i * 2 + 1] = svz; velT[i] = S.time; }
       if (m & M_YAW) { W.u8(yw); last[o + 2] = yw; }
-      if (m & M_ACT) { W.u8(act); W.u8(Math.max(0, Math.min(255, Math.round((S.time - u.actT) * 20)))); last[o + 3] = act; lastT[i] = u.actT; }
+      if (m & M_ACT) { W.u8(act); W.u8(Math.max(0, Math.min(255, Math.round((S.time - u.actT) * 20)))); last[o + 3] = act; lastT[i] = u.actT; actAt[i] = S.time; }
       if (m & M_FLAGS) { W.u8(fl); last[o + 4] = fl; }
-      if (m & M_HP) { W.u8(hp); last[o + 5] = hp; }
+      if (m & M_HP) { W.u8(hp); last[o + 5] = hp; hpAt[i] = S.time; }
       if (m & M_BADGE) { W.u16(Math.min(65535, badge)); W.i16(seat); last[o + 6] = badge; last[o + 7] = seat; }
-      shown[i] = 1;
+      shown[i] = 1; sentAt[i] = S.time;
     }
     stats.frames++; stats.bytes += W.length; stats.records += recs;
     return { bin: W.bytes(), born, records: recs };
@@ -132,7 +171,7 @@ export function createViewer(grid) {
     const seen = new Set();
     for (let i = 0; i < S.units.length; i++) {
       const u = S.units[i];
-      if (u.dead || u.gone || (i < cap && shown[i])) continue;
+      if (u.dead || u.gone || u.id === 0 || (i < cap && shown[i])) continue;
       const cls = u.seat === -3 ? BLIP.creep : u.seat < 0 ? BLIP.foe : u.hd && heroes ? BLIP.hero : mine(u.seat) ? BLIP.mine : BLIP.ally;
       const ci = Math.floor((u.x - minX) / BLIP_CELL), cj = Math.floor((u.z - minZ) / BLIP_CELL);
       if (ci < 0 || cj < 0 || ci > 255 || cj > 255) continue;
@@ -144,7 +183,7 @@ export function createViewer(grid) {
     return w.bytes();
   }
   /** Forget everything (the page reloaded its world: the next frame is sent in full). */
-  function reset() { known.fill(0); shown.fill(0); }
+  function reset() { known.fill(0); shown.fill(0); ids.fill(0); }
   return { frame, blips, reset, stats, get known() { return known; } };
 }
 
@@ -179,7 +218,7 @@ export function createReader(grid) {
       // (positions kept as the server's whole steps: a run of small moves adds up exactly)
       if (m & M_ABS) { const wasHidden = (buf[o + 7] & FLAG.gone) !== 0; qp[i * 2] = dv.getUint16(p, true); qp[i * 2 + 1] = dv.getUint16(p + 2, true); p += 4; if (wasHidden || (m & M_BADGE)) shownAgain.push(i); }
       else if (m & M_DEL) { qp[i * 2] += dv.getInt8(p); qp[i * 2 + 1] += dv.getInt8(p + 1); p += 2; }
-      if (m & M_VEL) { rv[i * 2] = dv.getInt8(p); rv[i * 2 + 1] = dv.getInt8(p + 1); rt[i] = time; p += 2; }
+      if (m & M_VEL) { rv[i * 2] = dv.getInt8(p); rv[i * 2 + 1] = dv.getInt8(p + 1); rt[i] = time; p += 2; if (!(m & M_YAW) && (rv[i * 2] || rv[i * 2 + 1])) buf[o + 2] = (Math.round(((Math.atan2(rv[i * 2], -rv[i * 2 + 1]) % TAU + TAU) % TAU) / TAU * 256) & 255) / 256 * TAU; }
       if (m & (M_ABS | M_DEL)) { buf[o] = minX + qp[i * 2] / Q; buf[o + 1] = minZ + qp[i * 2 + 1] / Q; }
       if (m & M_YAW) { buf[o + 2] = u8[p++] / 256 * TAU; }
       if (m & M_ACT) { const a = u8[p++], age = u8[p++]; buf[o + 3] = a & 7; buf[o + 5] = (a >> 3) & 1; buf[o + 4] = time - age / 20; }

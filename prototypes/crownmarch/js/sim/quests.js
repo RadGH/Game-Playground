@@ -270,7 +270,7 @@ export function createQuests(ctx, QD, rules) {
         if (kid && ids.length) ctx.order(ids, kid.x, kid.z, { mode: 'amove', side: 'raiders', loose: true });
       }
       if (t >= camp.until) {
-        const q = quests.find(o => o.id === camp.q), saved = camp.kids.filter(id => !byId.get(id)?.dead).length;
+        const q = quests.find(o => o.id === camp.q), saved = camp.kids.filter(id => byId.get(id) && !byId.get(id).dead).length;
         if (saved) { pay(camp.at[0], camp.at[1], RW.campReach, 'big', `${camp.name}'s children are saved`); if (q) done(q); for (const s of allSeats()) tell(s, `${camp.name}'s children are saved`, `${saved} of ${QD.camp.children} lived through the attack.`, 'good', camp.at); }
         else { if (q) fail(q, null); for (const s of allSeats()) tell(s, `${camp.name}'s children were lost`, `The Black Keep's soldiers reached them all.`, 'bad', camp.at); }
         for (const id of camp.kids) { const c = byId.get(id); if (c && !c.dead) { c.dead = true; c.gone = true; c.state = 'dead'; } }

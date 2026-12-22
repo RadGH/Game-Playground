@@ -224,13 +224,13 @@ export function createKeep(ctx, rules, KD) {
       const E = em?.E;
       return {
         seat: s, name: st.name, team: st.team,
-        empire: E && E.started ? { age: E.age, ageName: A?.[E.age - 1]?.name || `Age ${E.age}`, people: Math.round(E.people || 0), buildings: [...(ctx.works.town.buildings.values())].filter(b => b.seat === s && !b.removed && b.kind !== 'road').length, fallen: !!E.fallen } : null,
+        empire: E && E.started ? { age: E.age, ageName: A?.[E.age - 1]?.name || `Age ${E.age}`, people: Math.round(E.citizens || 0), buildings: [...(ctx.works.town.buildings.values())].filter(b => b.seat === s && !b.removed && b.kind !== 'road').length, fallen: !!E.fallen } : null,
         hero: h ? { cls: h.hd.cls, level: h.hd.level, lives: h.hd.lives, fallen: !!h.hd.fallen } : null,
         kills: o.kills, keepKills: o.keepKills, bossDmg: Math.round(o.bossDmg), lost: o.lost, lastBlow: !!o.lastBlow,
         quests: ctx.quests?.doneBy?.(s) ?? 0,
       };
     });
-    return { why, time: Math.round(ctx.time()), strength: ctx.foes?.strength || 1, difficulty: ctx.combat.diff().name, garrison: keep.spots.filter(s => s.unit && !byId.get(s.unit)?.dead).length, seats };
+    return { why, time: Math.round(ctx.time()), strength: ctx.foes?.strength || 1, difficulty: ctx.combat.diff().name, garrison: keep.spots.filter(s => s.unit && byId.get(s.unit) && !byId.get(s.unit).dead).length, seats };
   }
 
   function step() {
@@ -266,7 +266,7 @@ export function createKeep(ctx, rules, KD) {
     record: () => {
       const b = boss();
       return { boss: keep.boss, fight: fight.on, phase: fight.phase, nextSummon: fight.on ? Math.max(0, Math.round(fight.nextSummon - ctx.time())) : null, called: fight.called.length,
-        hp: b ? Math.round(b.hp) : 0, maxHp: b ? Math.round(b.maxHp) : 0, garrison: keep.spots.filter(s => s.unit && !byId.get(s.unit)?.dead).length, garrisonAll: keep.spots.length };
+        hp: b ? Math.round(b.hp) : 0, maxHp: b ? Math.round(b.maxHp) : 0, garrison: keep.spots.filter(s => s.unit && byId.get(s.unit) && !byId.get(s.unit).dead).length, garrisonAll: keep.spots.length };
     },
   };
 }

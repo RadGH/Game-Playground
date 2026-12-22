@@ -1,24 +1,22 @@
 # Crownmarch (working name)
 
-**Status:** R9 (2026-12-18) — the late ages, on top of R8's Black Keep, R7's quests and events, R6's heroes, R5's ages and R4's
-co-op (R9 needs the room server redeployed: protocol 6, save format 7 — R8 saves still load and open the full ladder). **All
-twenty ages** play, to the Bright Age: 47 new units and 28 new buildings from the map's tables, in new looks — soldiers in
-four new Tabard sets (field grey, strike trooper, power armour, stealth suit) with six new guns, and machines from the Vehicle
-Kit: tanks, field guns, artillery, hover tanks, walking war machines, helicopters, jets, bombers, a satellite, walking bombs,
-drawn instanced. The **tech tiers** open their elites (Knight, Ghost Marksman, Plasma Mortar Crew, Swift / Ray Tank, Long Gun,
-Rotor Scout, Rocket / Shade Flyer, the Storm Coils, the Spark and Bomb Works). **Power** is real: Atom, Sun and Star Furnace
-plants (the Atom Plant and the Star Furnace blow up when destroyed; pull them down to take them away safely); a cut stops
-every powered building. **Towers to tier 6** (Gatling → Machine Gun → Whirlwind, Cannon → Rocket → Laser, Implosion →
-Concussion, Storm Coils, anti-air), **walls and gates tiers 4–5** (Steel, Energy). **The two wonders**: the Star Tower
-launches the Falling Star (25,000 within 33 m, 10,000 out to 67 m, friend and foe; it can be shot down) and the Rift Engine
-opens a rift (1,000 a second within 27 m for 10 s) — everyone sees the warning rings. Soldiers and machines of the old ages can **Retire** (the map's: room under the 75, no price back).
+**Status:** R10 (2026-12-22) — long sessions, on top of R9's late ages, R8's Black Keep and R4's co-op (R10 needs the room
+server redeployed: protocol 7, save format 8, room format 2 — every older save loads, fixtures 1–7 and an R9 room world).
+**Play as, alone** (owner 12-18): Play asks Empire and hero / Empire / Hero (with the Keep's army on the same screen); the hero
+chooser follows only with a hero; a hero alone starts in the trader town nearest the Crossing. **A helper while you are
+away** (online): fed, content, repaired, lost buildings laid again, defended, workers and soldiers trained back to the number
+left — no age, research or big spending — and a **"While you were away"** card on return. Workers **Repair** (1.5× build time,
+35 % of the price). **The world's story** (☰ and the win screen) by days of 48 minutes. **A pace** for worlds played over days
+(Map / Steady / Long world: the Keep's clocks). The dead leave the world after a minute; a 2-hour, 8-seat soak ran clean
+(6 game hours, heap flat, 0.4 KB/s a page). **No frozen frames after loading on a desktop** (lag report #326: shaders built
+behind the loading card, soldier types baked a frame at a time).
 **Play:** solo `http://localhost:8401/prototypes/crownmarch/`; together: start the dev room server
 (`cd prototypes/crownmarch && node server/main.mjs`, port 8730, worlds in `server/saves/dev/`), then Play together (or
 `?together`; an invite is `?join=CODE`). A phone on the LAN: `http://192.168.1.111:8401/prototypes/crownmarch/`.
 Difficulty from the address: `?diff=0`–`7` (Peaceful … Impossible). Tuning panel: the ` key, ☰ → Tuning, or `?tune` (*Last age reachable*: 20, all the ages; lower it to end a game early). A bot builds
 your solo town: `?play=1&bot=1`; a hero without the chooser: `?hero=wizard:builder` (class:way) (`&collect=1`: one of every building and unit as its age opens), the sim faster: `?speed=4`.
-**Next:** R10 — long sessions (the caretaker bot, pause when empty, the session timeline, a 2-hour 8-seat soak); the four Vehicle Kit add-on sheets left unpainted by Codex's limit (vehiclekit/README "Pending"); the late balance against the Iron Regent (a late army brings him to 1 % at the map's numbers — R12); PLAN rounds.
-**Parked:** a rivals mode, a hands-on hero mode, random maps until R11, the full caretaker bot (R10), turrets that aim at their mark (the kit can; the game keeps them ahead) — all in docs/PLAN.md.
+**Next:** R9b art follow-up (the four Vehicle Kit add-on sheets, the strike trooper cuffs, the medic satchel, the power armour colour); R12 balance, bots, phone pass (the bot towns cannot hold eight seats of war bands at Normal — they fall ~40 min in; a slowed phone still hitches 0.3–0.8 s while soldier types bake in the first minute), publish. R11 (random maps) skipped by the owner.
+**Parked:** a rivals mode, a hands-on hero mode, random maps (R11 skipped, owner 12-18), turrets that aim at their mark (the kit can; the game keeps them ahead) — all in docs/PLAN.md.
 
 Crownmarch is a co-op strategy game for any number of people on one big map. Each player runs an **empire** (a town that grows
 from huts through twenty ages, with roads, walls, gates and towers on a grid, an army drawn in Fellhost's three tiers)
@@ -90,6 +88,12 @@ Kit, Icon Kit, UI Kit.
 | `js/sim/wonders.js` | R9: the Star Tower's Falling Star (a flying missile that can be shot down; 25,000 / 33 m + 10,000 / 67 m), the Rift Engine's rift (1,000 a second in 27 m for 10 s), power plants' blasts, walking bombs — every blast to friend and foe — pure |
 | `js/client/machines.js` | R9: every machine (tanks, guns, walkers, aircraft, the airship) drawn instanced from the Vehicle Kit: one prototype per look, its still parts merged, each moving part (turret, rotors, legs) posed per unit |
 | `tests/late.test.mjs`, `tools/r9-run.mjs`, `tests/r9-shots.mjs` | R9: every unit and building of the age table built / trained, tech tiers, power + blasts + taking a plant down, the wonders' areas, walking bombs, flyers, bombs, anti-air, coils, hero towers, Retire, saves (+ the R8 fixture), protocol 6; a bot empire to the Bright Age; the browser walk-through (shots in `tests/shots/r9/`) |
+| `js/sim/timeline.js` | R10: the world's story (ages, war bands sent and beaten, quests, the Keep's fights, heroes, joins / aways / backs; at most 800) and the day clock (a day = 48 minutes of play), saved with the world |
+| `js/client/session-ui.js` | R10: the story window (by day, filter chips), the win screen's story, "While you were away", the pace table for New game and the host's tools |
+| `js/client/start-ui.js` | R10 (owner 12-18): solo *Play the March* — Empire and hero / Empire / Hero with the Keep's army; the hero chooser follows only with a hero |
+| `tests/longrun.test.mjs`, `tests/fixtures/save-format7.json`, `room-r9.json.gz` | R10: every old save (formats 1–7) and an R9 room-server world load and run; reaping, the timeline, the pace, Repair, the caretaker, the away card, protocol 7, playing alone as an empire or a hero |
+| `tools/lag-path.mjs` | R10 L1 (lag report #326): the owner's path in a browser with the lag recorder on (title → Play → the first minute → the hero's windows), every frame ≥ 250 ms after the loading screen with its scripts and shaders; `--phone` (4× slower), `--visits 2`, `--base` (the stable build for a before) |
+| `tools/r10-soak.mjs`, `r10-grow.mjs`, `make-room-fixture.mjs`, `tests/r10-shots.mjs` | R10: the 2-hour 8-seat soak (a real room server, 8 WebSocket pages, a graceful restart in the middle; `tests/shots/r10/soak.json`); growing a long world; the room fixture; the browser look (Play as, Repair, the story, the win, pace, away and back) |
 | `js/sim/mercs.js` | R6: the Captain's mercenaries for a General (15 rations), their growth with his level, his pace, the Defender's taunt and the Enchanter's spells, Call to Arms, death with the hero — pure |
 | `js/client/hero-ui.js` | R6: the hero chooser, the hero's card (bars, the skill bar with its cooldowns, keys 1–7), his window (sheet with the weapon skills, the class book with every number, the bag with item cards, camp kits, band), the trader town's shops and the Captain, the camp buildings' windows |
 | `js/client/spell-look.js`, `data/spell-looks.json` | R6: the Spell Kit's looks for every skill, temple spell and trap at the size the sim says; the Coin Swarm's coins |

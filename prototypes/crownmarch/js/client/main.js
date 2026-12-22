@@ -9,6 +9,7 @@ import { createWhatsNew } from '../../../../shared/whats-new.js';
 import { createCredits } from '../../../../shared/credits.js';
 import { fmt, hp, short } from '../../../../shared/format.js';
 import { createLagMeter } from '../../../../shared/lagmeter.js';
+import { warmShaders } from '../../../../shared/shader-warm.js';
 import { accountButton } from '../../../../shared/rgs-signin.js';
 import { createWindows, esc } from '../../../../uikit/js/windows.js';
 import { createPadNav, SHARED_LAYERS } from '../../../../uikit/js/nav.js';
@@ -41,6 +42,9 @@ import { createMinimap } from './minimap.js';
 import { KEYS } from './keys.js';
 import { createTogether } from './together.js';
 import { createKeepUI } from './keep-ui.js';
+import { createSessionUI } from './session-ui.js';
+import { createStartUI, SOLO_ROLES } from './start-ui.js';
+import { MEND } from '../sim/works.js';
 import { rememberedGames } from './net.js';
 
 stopPageZoom(); installTooltips();
@@ -220,6 +224,8 @@ app.orderAt = async (px, py) => {
   if (workers.length) {
     const b = town.atXZ(g[0], g[1]);
     if (b && app.canCommand(b.seat) && b.site) { const r = await units.cmd(b.seat, { t: 'work', ids: workers, id: b.id }); if (r?.ok) { units.showOrder({ goal: [b.x, b.z], slots: [] }, '#ffd35a'); return; } }
+    // R10: workers sent to a hurt building repair it
+    if (b && app.canCommand(b.seat) && !b.site && b.kind !== 'road' && b.life < b.maxLife - 0.5) { const r = await units.cmd(b.seat, { t: 'mend', ids: workers, id: b.id }); if (r?.ok) { units.showOrder({ goal: [b.x, b.z], slots: [] }, '#ffd35a'); toast(`${fmt(r.n)} ${r.n === 1 ? 'worker repairs' : 'workers repair'} the ${data.kinds[b.kind]?.name || 'building'}.`, 'good', 2500, 'mend'); if (workers.length === ids.length) return; } else if (r) toast(r.reason, 'bad'); }
     const tree = treeAt(g[0], g[1]);
     if (tree >= 0) { const r = await units.cmd(units.byId.get(workers[0])?.seat ?? app.seat, { t: 'chop', ids: workers, tree }); if (r?.ok) { units.showOrder({ goal: [M.trees[tree].x, M.trees[tree].z], slots: [] }, '#c8e07a'); if (workers.length === ids.length) return; } }
   }
@@ -304,7 +310,7 @@ const news = createWhatsNew({ url: rel('../../data/changelog.json'), key: 'crown
 const credits = createCredits({ game: 'crownmarch', made: 'Crownmarch by Radley Sustaire, built with Claude. People from Tabard, armies drawn with Fellhost\'s army tiers, the land from the Biome, Tree, Water and House Kits.' });
 const reporter = createReporter({ game: 'crownmarch', context: () => ({ mode: app.mode, quality, camera: { x: Math.round(cam.x), z: Math.round(cam.z), dist: Math.round(cam.dist) }, units: units.stats().units, selected: units.selected.size }) });
 const lag = createLagMeter(app, { renderer });
-app.lag = lag;
+app.lag = lag; lag.t0 = performance.now();          // (L1: the lag rows' "at" counts from here; tools/lag-path.mjs reads it)
 app.report = () => openReport({ reporter, open: o => windows.open(o) });
 app.lagReport = () => openLagReport({ reporter, lag, open: o => windows.open(o), renderer, settings: () => ({ quality, ...settings }) });
 const panel = createTownPanel({ app, data, ages, windows, research });
@@ -319,6 +325,9 @@ app.armyUI = armyUI;
 // R8: the Black Keep's screens (the difficulty window, the Iron Regent's bar, the fight's moments, who did what)
 const keepUI = createKeepUI({ app, units, rules, windows, toast, banner: (...a) => armyUI.banner(...a) });
 app.keepUI = keepUI;
+// R10: the world's story, "While you were away", the session pace in words
+const session = createSessionUI(app, { windows, toast, units, ages, rules, questData });
+app.session = session;
 /** R8: your difficulty vote (solo: the game's difficulty; online: your vote while it is open). */
 app.vote = level => (app.online ? together.net?.ask({ t: 'vote', ...(level == null ? {} : { level }) }) : units.vote(app.seat, level));
 // R6: the hero's screens (chooser, card, window, shops, camp)
@@ -356,7 +365,7 @@ function title() {
     <div class="cm-title-main">
       <div class="cm-logo"><h1>Crownmarch</h1><p>Raise an empire or a hero on the March, and take the Black Keep together.</p></div>
       <nav class="cm-title-menu" aria-label="Main menu">
-        <button type="button" class="cm-btn cm-big cm-primary" data-act="play"><b>Play the March</b><small>Alone: choose your hero; he and your settlers' wagon wait at the Crossing</small></button>
+        <button type="button" class="cm-btn cm-big cm-primary" data-act="play"><b>Play the March</b><small>Alone: as an empire, a hero, or both</small></button>
         <button type="button" class="cm-btn cm-big" data-act="together"><b>Play together</b><small>${esc(lastGame ? `Carry on ${lastGame.name || 'your game'} (${lastGame.code}), or start or join a game` : 'Online with friends: start a game, join one, or carry yours on')}</small></button>
         <div class="cm-title-row">
           <button type="button" class="cm-btn" data-act="settings">Settings</button>
@@ -364,25 +373,39 @@ function title() {
           <button type="button" class="cm-btn" data-act="credits">Credits</button>
         </div>
       </nav>
-      <p class="cm-title-foot">Found a town behind walls and towers, train an army through six ages, raise your Warrior on the creeps of the March, hold off the Regent's war bands, and take the Black Keep.</p>
+      <p class="cm-title-foot">Found a town behind walls and towers, train an army through twenty ages, raise a hero on the creeps of the March, hold off the Regent's war bands, and take the Black Keep.</p>
     </div></section>`;
   const slot = screens.querySelector('.cm-news-slot');
   slot.append(news.button({ label: "What's new", className: 'cm-btn' }));
   try { screens.querySelector('.cm-acct').append(accountButton({ game: 'crownmarch', gameName: 'Crownmarch' })); } catch (e) { console.warn('account', e); }
   setTimeout(() => screens.querySelector('.cm-primary')?.focus({ preventScroll: true }), 60);
 }
+const startUI = createStartUI(app, { windows, savedDifficulty: () => heroUI.savedDifficulty() });
 async function play() {
-  // R6: choose your hero (class and way) the first time — he joins the wagon at the Crossing
-  if (app.heroId == null) {
+  // R10 (the owner: "How do I play as an empire?"): Play opens "Play as" — Empire and hero, Empire, Hero — with the Keep's
+  // army (difficulty) on the same screen; then (R6) the hero chooser for a game with a hero. ?play=1 skips the screens
+  // (?role=empire|hero|both, ?hero=class:way, ?diff=0–7).
+  if (!app.started) {
     const q = (Q.get('hero') || '').split(':');
     let pick = heroes.classes[q[0]] ? { cls: q[0], type: heroes.types[q[1]] ? q[1] : 'freelancer' } : null;
-    if (!pick && !Q.has('play')) { pick = await heroUI.choose({ difficulty: true }); if (!pick) return; }
-    // R8: the game's difficulty (chosen with the hero: the chooser's "The Keep's army" line; ?diff=0–7 in the address)
-    const dq = Q.get('diff'), lv = dq != null && /^[0-7]$/.test(dq) ? +dq : pick?.diff ?? heroUI.savedDifficulty();
+    let start = SOLO_ROLES.includes(Q.get('role')) ? { role: Q.get('role'), diff: null } : null;
+    if (!start && (Q.has('play') || pick)) start = { role: 'both', diff: null };
+    if (!start) { start = await startUI.choose(); if (!start) return; }
+    if (start.role !== 'empire' && !pick && !Q.has('play')) { pick = await heroUI.choose({ difficulty: false }); if (!pick) return; }
+    // R8: the game's difficulty (the "Play as" screen's "The Keep's army" line; ?diff=0–7 in the address)
+    const dq = Q.get('diff'), lv = dq != null && /^[0-7]$/.test(dq) ? +dq : start.diff ?? heroUI.savedDifficulty();
     if (!app.online) { units.difficulty(lv); app.tuning.difficulty = lv; }
-    pick ||= { cls: 'warrior', type: 'freelancer' };
-    units.prewarm([pick.cls], 0);
-    app.heroId = await units.addHero(0, pick.cls, [M.places.crossing.at[0] + 9, M.places.crossing.at[1] + 7], pick.type);
+    app.role = start.role;
+    if (start.role === 'hero') await units.heroOnly(0);
+    if (start.role !== 'empire') {
+      pick ||= { cls: 'warrior', type: 'freelancer' };
+      units.prewarm([pick.cls], 0);
+      // a hero alone starts in the trader town nearest the Crossing (shops, quests, the lairs round it); with a town, beside the wagon
+      const c = M.places.crossing.at, town = [...M.places.towns].sort((a, b) => Math.hypot(a.at[0] - c[0], a.at[1] - c[1]) - Math.hypot(b.at[0] - c[0], b.at[1] - c[1]))[0];
+      app.heroStart = start.role === 'hero' ? [town.at[0] + 6, town.at[1] + 6] : [c[0] + 9, c[1] + 7];
+      app.heroId = await units.addHero(0, pick.cls, app.heroStart, pick.type);
+    }
+    app.started = true;
   }
   app.played = true;
   screens.innerHTML = '';
@@ -392,18 +415,21 @@ async function play() {
   hudEl.hidden = false;
   cam.x = M.places.crossing.at[0]; cam.z = M.places.crossing.at[1]; cam.dist = startDist(); cam.yaw = -0.55;
   // your settlers' wagon, chosen, the camera over it (until it is unpacked)
-  const wagon = units.list.find(r => r && r.draw === 'wagon' && r.seat === app.seat && !r.gone);
+  const wagon = app.role === 'hero' ? null : units.list.find(r => r && r.draw === 'wagon' && r.seat === app.seat && !r.gone);     // (a hero alone has none: the page has not heard yet that it left)
   // (R3 review: the start is close on your wagon and your Warrior, the first things to do; the play zoom is a wheel away)
   const heroR = units.byId.get(app.heroId);
-  if (wagon) { if (wagon.x || wagon.z) { cam.x = heroR ? (wagon.x + heroR.x) / 2 : wagon.x; cam.z = heroR ? (wagon.z + heroR.z) / 2 : wagon.z; } app.select(new Set([wagon.id])); }
+  // (a hero just made is still at 0, 0 on the page until the next picture comes from the sim: use where he was put)
+  const heroAt = heroR && (heroR.x || heroR.z) ? [heroR.x, heroR.z] : heroR && app.heroStart ? app.heroStart : null;
+  if (wagon) { if (wagon.x || wagon.z) { cam.x = heroAt ? (wagon.x + heroAt[0]) / 2 : wagon.x; cam.z = heroAt ? (wagon.z + heroAt[1]) / 2 : wagon.z; } app.select(new Set([wagon.id])); }
   cam.dist = innerWidth < innerHeight ? 50 : 40;
   hud.card(); hud.tools(); hud.res();
   // the troop types the first minutes will bring, baked now in the background (the first creeps, the first war band)
   units.prewarm(['clubman'], 0); units.prewarm(['goblin_pup', 'goblin_thrower', 'goblin_boss', 'bog_sprite'], -3); units.prewarm(['rebel_captain', 'grave_lord'], -2); units.prewarm(['rebel_serf'], -1);
   // (R3 review: the hint sat over his first fight) not shown once he is already on his way somewhere
-  const heroFrom = heroR ? [heroR.x, heroR.z] : null, heroIdle = () => { const h = units.byId.get(app.heroId); return !h || !heroFrom || Math.hypot(h.x - heroFrom[0], h.z - heroFrom[1]) < 4; };
-  if (!app.seenHeroHint) { app.seenHeroHint = true; setTimeout(() => heroIdle() && toast('Your Warrior (the gold ring) levels up on the creeps that come out of the lairs near him. Raids from the Black Keep begin when the grace period ends.', 'info', 8000), 7600); }
-  if (!app.seenHint) { app.seenHint = true; setTimeout(() => toast(wagon ? (app.device === 'touch' ? 'Your wagon is chosen: tap open ground to drive it there, then Unpack.' : app.device === 'pad' ? 'Your wagon is chosen: A on open ground drives it there, then Unpack.' : 'Your wagon is chosen: right-click open ground to drive it there, then Unpack (U).') : 'Choose people with a tap or a box, then send them.', 'info', 6500), 600); }
+  const heroFrom = heroAt, heroIdle = () => { const h = units.byId.get(app.heroId); return !h || !heroFrom || Math.hypot(h.x - heroFrom[0], h.z - heroFrom[1]) < 4; };
+  if (heroAt && app.role === 'hero') { cam.x = heroAt[0]; cam.z = heroAt[1]; app.select(new Set([heroR.id])); }
+  if (!app.seenHeroHint && heroR) { app.seenHeroHint = true; setTimeout(() => heroIdle() && toast('Your hero (the gold ring) levels up on the creeps that come out of the lairs near him. Raids from the Black Keep begin when the grace period ends.', 'info', 8000), 7600); }
+  if (!app.seenHint) { app.seenHint = true; setTimeout(() => toast(wagon ? (app.device === 'touch' ? 'Your wagon is chosen: tap open ground to drive it there, then Unpack.' : app.device === 'pad' ? 'Your wagon is chosen: A on open ground drives it there, then Unpack.' : 'Your wagon is chosen: right-click open ground to drive it there, then Unpack (U).') : app.role === 'hero' && heroR ? (app.device === 'touch' ? 'Your hero is chosen: tap the ground to send him. Quests wait in this town.' : app.device === 'pad' ? 'Your hero is chosen: A on the ground sends him. Quests wait in this town.' : 'Your hero is chosen: right-click the ground to send him. Quests wait in this town.') : 'Choose people with a tap or a box, then send them.', 'info', 6500), 600); }
 }
 
 /** R4: into a shared world (the room server runs it; js/client/together.js has swapped the sim for the room). The camera
@@ -563,6 +589,8 @@ const hud = (() => {
       if (mine) acts.push(btn('pulldown', b.progress > 0 ? 'Pull down' : 'Take it back', { small: b.progress > 0 ? '' : cost(b.kind) }));
     } else {
       lines.push(`<div class="cm-card-life"><span>Life ${hp(b.life)} / ${hp(b.maxLife)}</span>${bar(b.life, b.maxLife, 'cm-bar-life')}</div>`);
+      // R10: repair — workers mend it (1.5× its build time from nothing; 35 % of its price for all of its life)
+      if (mine && b.kind !== 'road' && b.life < b.maxLife - 0.5) { const share = (1 - b.life / b.maxLife) * MEND.cost, g = Math.ceil((k.gold || 0) * share), w = Math.ceil((k.wood || 0) * share); lines.push(`<p class="cm-card-line">Hurt: choose workers and send them to it to repair it${g || w ? ` (${[g && `${fmt(g)} gold`, w && `${fmt(w)} wood`].filter(Boolean).join(' and ')} to mend it all)` : ''}.</p>`); }
       if (b.house) {
         const T0 = TIERS[b.house.tier], nx = TIERS[b.house.tier + 1];
         head = T0.name;
@@ -789,6 +817,7 @@ function menu() {
     body.innerHTML = `<div class="cm-menu-list">
       ${inPlay ? '<button type="button" class="cm-btn cm-primary" data-m="resume">Back to the March</button>' : ''}
       ${inPlay && app.online ? '<button type="button" class="cm-btn" data-m="players">Players, invite and help</button>' : ''}
+      ${inPlay ? '<button type="button" class="cm-btn" data-m="story">This world&rsquo;s story</button>' : ''}
       <button type="button" class="cm-btn" data-m="news">What's new</button>
       <button type="button" class="cm-btn" data-m="settings">Settings</button>
       <button type="button" class="cm-btn" data-m="controls">Controls</button>
@@ -846,6 +875,7 @@ document.addEventListener('click', e => {
   else if (k === 'clearbakes') { units.store.clear().then(ok => toast(ok ? 'Cleared: soldiers are drawn afresh on the next load.' : 'Nothing kept on this device.', 'info')); }
   else if (k === 'leave') { windows.closeAll(); app.select(new Set()); if (app.online) together.leave(); else title(); }
   else if (k === 'players') { windows.closeAll(); together.open(); }
+  else if (k === 'story') { windows.closeAll(); session.openTimeline(); }
 });
 
 // ---------------------------------------------------------------- R3: the end of the game (win: the Iron Regent falls; lose: everyone has fallen)
@@ -861,8 +891,10 @@ app.endScreen = (kind, summary = null) => {
   hudEl.hidden = true;
   screens.innerHTML = armyUI.endScreen(kind, stats, summary);
   screens.querySelector('.cm-end-news')?.append(news.button({ label: "What's new", className: 'cm-btn' }));
+  session.storyInto(screens.querySelector('.cm-end-story'));
   screens.onclick = ev => {
     const a = ev.target.closest('[data-end]'); if (!a) return;
+    if (a.dataset.end === 'story') { session.openTimeline(); return; }
     if (a.dataset.end === 'stay') { screens.innerHTML = ''; screens.onclick = null; setMode('play'); hudEl.hidden = false; hud.card(); }
     else { screens.onclick = null; location.href = location.pathname; }
   };
@@ -929,11 +961,34 @@ bootText('Lighting the camp', 0.96);
 // (R5: ?collect=1 — the bot also builds one of every building and trains one of every unit its age opens)
 if (Q.get('bot')) units.worker.postMessage({ t: 'bot', seat: 0, instant: Q.get('bot') === 'instant', collect: Q.has('collect') });
 if (Q.get('speed')) units.worker.postMessage({ t: 'speed', speed: +Q.get('speed') });
-renderer.compile(scene, camera);
+// L1 (lag report #326, 12-22): every shader the title, the start at the Crossing and a hero alone's trader town draw is
+// built here, behind the loading card (the first title frame built 31 of them: 1.1 s frozen here, more on the owner's PC),
+// and the building pictures' shaders (all the pictures were drawn in one go 4 s after the title: 0.8 s frozen)
+bootText('Lighting the March', 0.97);
+await warmViews();
+// the building pictures (the build menu, a foundation's picker, the hero's camp) are drawn after the title shows, a picture
+// a frame (build.js pictures): only the first one's shaders are built here
+await builder.pictures({ first: true });
 $('#boot').remove();
 title();
 // the wagon's people bake now, behind the title (a first visit; later visits read them back from the browser)
 setTimeout(() => units.prewarm(['worker', 'clubman2', 'thrower', 'clubman'], 0), 400);
+/** L1: draw the views the first minutes show (the title's turn over the Crossing, the start at the Crossing, the trader town
+ *  nearest it) under the loading card until no new shader comes, then build what is hidden (pools, rings, the ghost). */
+async function warmViews() {
+  const c = M.places.crossing.at, town = [...M.places.towns].sort((a, b) => Math.hypot(a.at[0] - c[0], a.at[1] - c[1]) - Math.hypot(b.at[0] - c[0], b.at[1] - c[1]))[0];
+  const views = [[c[0] - 30, c[1] - 50, 95, -0.75, 17], [c[0], c[1], 40, -0.55, null], [c[0], c[1], 140, -0.55, null], [town.at[0] + 6, town.at[1] + 6, 40, -0.55, null]];
+  const t0 = performance.now(), p0 = renderer.info.programs.length;
+  for (const [x, z, dist, yaw, pitch] of views) {
+    Object.assign(cam, { x, z, dist, yaw, pitchDeg: pitch }); Object.assign(shown, { x, z, dist, yaw, pitchDeg: pitch });
+    // the view's ground, water, trees and town pieces made (they are built a few a frame as the camera comes), then their
+    // shaders built side by side (the driver's parallel compile) and the view drawn once so nothing is left for its first frame
+    for (let k = 0; k < 8; k++) { applyCamera(0); world.update(0.05, camera, [shown.x, shown.z]); tv.update(0.05, camera); units.look(shown.x, shown.z); units.update(0.016); await new Promise(r => setTimeout(r, 0)); }
+    try { await warmShaders(renderer, scene, { camera, scene, into: ['screen'], hidden: true }); } catch (e) { console.warn('warm', e); }
+    renderer.render(scene, camera);
+  }
+  console.info(`[crownmarch] warmed ${renderer.info.programs.length - p0} shaders in ${Math.round(performance.now() - t0)} ms`);
+}
 /** R3 review: the types normal play brings next are baked ahead (never a soldier drawn as a stand-in in normal play):
  *  everything trainable from an age as it starts (its research time to bake in), the creeps of the Strength's next level,
  *  the Keep's garrison from the fourth age. Measured: tools/bake-gap.mjs. */

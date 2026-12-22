@@ -1,6 +1,6 @@
 # City Kit (`citykit/`)
 
-**Status:** round 0 of Arcline (2026-11-15) — the review page for every procedural building, wall, turret, creature
+**Status:** Railbloom ages (2026-12-22): every zoned + civic building in four ages, Today → Neon, live 3D Ages tab (see "Ages"). Round 0 of Arcline (2026-11-15) — the review page for every procedural building, wall, turret, creature
 and vehicle Arcline will draw, before any gameplay exists. Overdrive Frame round 0 (2026-11-17) added catalog
 categories, wreck stages for every building and true-to-scale workshop props.
 **Play:** http://192.168.1.34:8400/citykit/ (stable) · dev 8401
@@ -149,6 +149,132 @@ spawn, summon, roar, deploy, fire, open, hover, jam, brace, aim…). Extra contr
 - Glows: eyes, sacs, pores, vents, visors, the army's faction stripe, head/tail lights, engine glow — all glow
   materials, so the lights layer carries them at night. Deaths throw pieces and fire; glows go dark.
 
+## Ages (Railbloom, `js/kit/ages.js`)
+
+Railbloom (2026-12-22) draws its city live in 3D, top-down, and its skyline moves through four ages: **0 Today**
+(brick, render, siding, concrete, blue-green glass; pitched tile roofs and yards), **1 Smart Age** ~2045 (timber +
+glass, solar roofs, green terraces, balconies, slimmer towers), **2 Green Age** ~2070 (white + green, round windows over
+planting bands, curved / tapered / twisted towers, wind slots, sedum roofs with trees), **3 Neon Age** ~2100 (City
+Kit's own cyber facades, neon edges, word-free holo signs, beacons, arcologies). One module builds every zoned and
+civic building in every age; the game instances them.
+
+```js
+import { ageModel, ageParts, flattenForInstancing, AGE_KINDS, setAgeNight } from '../../citykit/js/kit/ages.js';
+ageModel(spec) → THREE.Group      // origin = footprint centre on the ground, +y up, front (+z) toward the street
+// spec = { kind, age: 0..3, w: 1..4, d: 1..4, storeys?, seed, density?: 1..3 }  (missing → defaults, clamped)
+flattenForInstancing(group) → [{ geometry, material }, …, { geometry, material, name: 'rotor', pivot: [x,y,z], axis: [0,0,1] }]
+ageParts(spec)                    // the same, cached by spec: what the game keeps per model variant
+normalizeSpec(spec) · storeyRange(kind, age, density) · triBudget(spec) · ageRows() · clearAgeParts()
+setAgeNight(k)                    // 0 noon … 1 night: every age material's emissiveIntensity at once
+AGE_KINDS                         // per kind: label, size (default footprint), ages, storeys, tris (+ perTile), densities, moving, waterSide
+AGES, AGE_NAMES, AGE_MATS         // names / years; the Set of every material made (shared, cached)
+```
+
+- **Pure and seeded**: same spec → the same geometry, byte for byte (no `Math.random`). Seeds 1, 2, 3, 4 walk through a
+  kind's four variants (then 5–8 again, mirrored or recoloured); a 1 × 1 plot inside a low-density lot takes the next
+  variant along, so a 3 × 2 lot is six different houses. **Storeys never change the variant**: a growing building keeps
+  its look and gets taller. An age a kind doesn't have snaps to the nearest one it has (`power_coal` in the Neon Age →
+  Smart).
+- **Footprint**: everything inside ±(w/2 − 0.06) × ±(d/2 − 0.06), nothing under the ground; low density splits the lot
+  into 1 × 1 plots (house / shop / workshop each, with yards, fences, drives); medium and high fill the lot. Water-side
+  kinds (`water_pump`, `power_hydro`) put the water toward −z.
+- **Instancing**: a model is already one mesh per material (the builder, `ages-shapes.js`, writes faces straight into a
+  buffer per material, flat-shaded, no bottoms under things). UVs are in world units (`material.userData.su / sv`), so
+  ONE material fits every size: ~360 materials in all, ~40–100 used by one age. Draw one `InstancedMesh` per (model
+  variant × material). The wind turbine's `rotor` comes apart in its own frame: place it at the instance position +
+  `pivot`, spin it about `axis` (its local z).
+- **Night**: lit windows are each facade's emissive map (a quarter-size picture of lit panes, warm in Today, cooler
+  later); neon, beacons, lamps and holo signs are lights (`userData.glow`, `dayGlow` = how much shows by day). Call
+  `setAgeNight(k)` when the light changes. Materials are made at full night strength (the catalog baker expects that).
+- **Textured**: every surface has a code-painted picture (lessons rule 77): brick, stone, render, siding, timber,
+  corrugated metal, concrete panels, glass curtain walls, shopfronts with awnings, round windows over planting bands;
+  roof tiles, slate, standing seam, gravel membrane, solar cells, sedum, lawn, paving, parking, helipad marking, AC
+  fans, a clock face with ticks only. Only lights are plain colour. No letters or marks on any sign (rule 7).
+- **Seen from above**: roofs carry the detail — AC units and water tanks (Today), solar rows and decks (Smart), sedum,
+  trees and small wind turbines (Green), neon edges, pads and glowing domes (Neon); helipads on office towers ≥ 20
+  storeys; chimneys with banded tops and beacons on industry.
+
+### Kinds (footprint, ages, triangles over ages × seeds 1–8, budget)
+
+Zoned kinds take any lot 1–4 × 1–4 (budgets: density 1 per 1 × 1 plot, others + `perTile` per extra tile).
+
+| Kind | What | Lot | Ages | Triangles | Budget |
+|---|---|---|---|---|---|
+| `res` d1 | Homes · Houses | 1×1 | 0, 1, 2, 3 | 121–298 | 300 |
+| `res` d2 | Homes · Apartments | 1×1 | 0, 1, 2, 3 | 96–304 | 600 |
+| `res` d2 | Homes · Apartments | 2×2 | 0, 1, 2, 3 | 116–344 | 840 |
+| `res` d3 | Homes · Tower | 1×1 | 0, 1, 2, 3 | 84–324 | 600 |
+| `res` d3 | Homes · Tower | 2×2 | 0, 1, 2, 3 | 122–392 | 720 |
+| `com` d1 | Shops & offices · Shops | 1×1 | 0, 1, 2, 3 | 38–170 | 300 |
+| `com` d2 | Shops & offices · Offices | 1×1 | 0, 1, 2, 3 | 76–200 | 600 |
+| `com` d2 | Shops & offices · Offices | 2×2 | 0, 1, 2, 3 | 86–186 | 720 |
+| `com` d3 | Shops & offices · Office tower | 1×1 | 0, 1, 2, 3 | 84–326 | 600 |
+| `com` d3 | Shops & offices · Office tower | 2×2 | 0, 1, 2, 3 | 122–416 | 720 |
+| `ind` d1 | Industry · Workshops | 1×1 | 0, 1, 2, 3 | 70–160 | 260 |
+| `ind` d2 | Industry · Factory | 1×1 | 0, 1, 2, 3 | 140–220 | 600 |
+| `ind` d2 | Industry · Factory | 2×2 | 0, 1, 2, 3 | 200–280 | 720 |
+| `ind` d3 | Industry · Heavy industry · data center · vertical farm | 1×1 | 0, 1, 2, 3 | 128–358 | 600 |
+| `ind` d3 | Industry · Heavy industry · data center · vertical farm | 2×2 | 0, 1, 2, 3 | 148–358 | 780 |
+| `townhall` | Town hall | 2×2 | 0, 1, 2, 3 | 228–466 | 900 |
+| `power_coal` | Coal power plant | 3×3 | 0, 1 | 304–556 | 1100 |
+| `power_gas` | Gas power plant | 2×2 | 0, 1, 2 | 250–385 | 800 |
+| `power_wind` | Wind turbine | 1×1 | 0, 1, 2, 3 | 90–150 | 200 |
+| `power_solar` | Solar farm | 2×2 | 0, 1, 2, 3 | 128–438 | 700 |
+| `power_hydro` | Hydro dam | 2×2 | 0, 1, 2, 3 | 146–239 | 700 |
+| `power_fusion` | Fusion plant | 3×3 | 2, 3 | 342–510 | 1100 |
+| `water_pump` | Water pump | 1×1 | 0, 1, 2, 3 | 64–165 | 300 |
+| `water_tower` | Water tower | 1×1 | 0, 1, 2, 3 | 98–170 | 300 |
+| `fire` | Fire station | 2×1 | 0, 1, 2, 3 | 132–197 | 600 |
+| `clinic` | Clinic | 1×1 | 0, 1, 2, 3 | 120–199 | 500 |
+| `hospital` | Hospital | 2×2 | 0, 1, 2, 3 | 210–330 | 900 |
+| `school` | School | 2×2 | 0, 1, 2, 3 | 136–208 | 700 |
+| `university` | University | 3×3 | 0, 1, 2, 3 | 220–522 | 1100 |
+| `lab` | Research lab | 2×1 | 0, 1, 2, 3 | 96–180 | 600 |
+| `park` | Park | 1×1 | 0, 1, 2, 3 | 116–226 | 260 |
+| `plaza` | Plaza | 1×1 | 0, 1, 2, 3 | 236–368 | 400 |
+| `stadium` | Stadium | 3×3 | 0, 1, 2, 3 | 226–264 | 900 |
+| `bus_depot` | Bus depot | 2×2 | 0, 1, 2, 3 | 150–338 | 800 |
+| `airport` | Airport | 4×4 | 0, 1, 2, 3 | 356–432 | 1200 |
+| `vertiport` | Vertiport | 2×2 | 2, 3 | 328–441 | 700 |
+| `landmark_expo` | Expo center | 3×3 | 0, 1, 2, 3 | 278–508 | 1300 |
+| `landmark_elevator` | Space elevator | 2×2 | 3 | 568–608 | 1000 |
+
+`ind` density 3 is heavy industry in Today, a data center in the Smart Age, a vertical farm (glowing pink at night) in
+the Green Age and a fab with glowing cooling towers in the Neon Age; `res` / `com` density 3 on a lot of 3 × 3 or more
+in the Neon Age (seed variant 4) is an arcology. `landmark_elevator`'s tether rises ~64 units (1 km) with lit rings.
+
+### Seeing them
+
+- **Ages tab** (`?view=ages`, `js/ages-view.js`): live 3D through the game's own path (ageParts → InstancedMesh, rotors
+  spinning), the game's ~55° camera (Game view / Close ≈ 50 m / Far, Q / E or ⟲ ⟳ turn, drag / pinch), a time slider
+  (noon → night), lot outlines. **Every kind**: every kind × density (rows) × the four ages (columns). **One kind**: the
+  four ages × six seeds. **Street**: the same block of 14 lots in all four ages, one street per age. Deep links:
+  `?view=ages&agmode=kind&agkind=res&agdensity=3&aglot=2x2&agseed=1&agtime=1`.
+- **Catalog**: one recipe per kind (`age-<kind>`, group "Ages (Railbloom)", category "Railbloom ages"), sliders Age /
+  Density / Storeys; baked like every other recipe, so Variants shows a kind across the four ages × the four turns.
+
+### Files and tests
+
+| File | What |
+|---|---|
+| `js/kit/ages.js` | The API above, `AGE_KINDS`, flattening, the catalog recipes |
+| `js/kit/ages-paint.js` | Facade / surface / glazing / light / sign materials, cached, world-UV; `setAgeNight` |
+| `js/kit/ages-shapes.js` | `Kit`: box, frustum (round / elliptic / tapered), gable, hip, wedge (mono-pitch, sawtooth, solar rows), barrel, dome, blob (canopies), rod; one buffer per material |
+| `js/kit/ages-looks.js` | Each age's palettes and the shared dressing (lot, block + cap, AC, solar, green roof, trees, helipad, chimney, tank, neon edges, signs, fences, pools, planters, lamps) |
+| `js/kit/ages-zoned.js` | Houses, apartments, towers, arcology; shops, strip malls, offices; workshops, factories, heavy industry |
+| `js/kit/ages-civic.js` | The 23 civic kinds |
+| `js/ages-view.js` | The Ages tab |
+
+- `node --test citykit/tests/ages.test.mjs` (node, no browser; `tests/canvas-stub.mjs` stands in for the canvas): kinds
+  sane; every kind × age × density × seeds 1–4 × footprints 1 × 1 … 4 × 4 inside the margin, above ground, within
+  budget; same spec → same model; storeys clamp, ages snap; seeds 1–4 give four different models everywhere; the four
+  ages of one block differ; flattening keeps every triangle (rotor apart, centred on its pivot, its sweep inside the
+  lot); materials shared and textured unless lights; **no two same-facing faces overlap in one plane** (rule 83 scan of
+  every model; it also proves it catches two boxes sharing a top).
+- `node citykit/tests/ages-shots.mjs [--only=grid,street,kind,phone,catalog]` (dev server 8401; takes the heavy-job
+  lock): pictures in `test-results/citykit-ages/` on desktop + phone, noon / dusk / night, and every age recipe × age
+  baked in the catalog with something lit at night; fails on any page error.
+
 ## The page
 
 - **Catalog**: every item by group, its settings as sliders (style, seed, storeys…), the 4 view turns (Q / E),
@@ -186,4 +312,6 @@ spawn, summon, roar, deploy, fire, open, hover, jam, brace, aim…). Extra contr
 | `js/kit/army.js` | Overdrive Frame's rival army (group `army`, category Military): `ar-troopers`, `ar-tank`, `ar-rocket-truck`, `ar-apc`, `ar-gunship`, `ar-drone`, `ar-aa`, `ar-shield`, `ar-jammer`, `ar-sniper`, round 5: `ar-flamer` (pilot light → fire jet), `ar-bulwark` (shield projector mast), `ar-medic` (heal drone, flyer); 2026-11-28: `ar-jam-mast` (Jamming Mast: a fixed lattice relay on a sandbagged pad, emitter rings + turning jammer array; `jam` / `die`); paint + faction stripe settings |
 | `tests/enemies.spec.js` | Every swarm/army recipe × animation × 16 facings poses cleanly and stays above the street; sizes match `dims` and ARCH.md; the broodmother loses each part alone; turrets point within 6° of their aim; hull/turret layers split |
 | `js/kit/all.js` | Imports every kit file |
+| `js/kit/ages*.js` | Railbloom: buildings for four ages (Today, Smart, Green, Neon), instancing-ready — see "Ages (Railbloom)" |
+| `js/ages-view.js` | The Ages tab: live 3D of every age building |
 | `js/app.js` | The review page |

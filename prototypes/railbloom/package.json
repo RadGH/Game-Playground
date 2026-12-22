@@ -1,0 +1,15 @@
+{
+  "name": "railbloom",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Railbloom: a region city builder. The page is served by the playground; this package is the room server for playing together (server/main.mjs: shared regions running the same js/sim the solo worker runs, over WebSockets, saved to disk, seats kept for rejoin).",
+  "author": "Radley Sustaire",
+  "scripts": {
+    "start": "node server/main.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

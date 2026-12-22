@@ -1,4 +1,4 @@
-// Citywire: what the region's people say. Once a month the sim looks for real problems at real places (a blackout on a
+// Citywire: what the region's people say (the feed engine is the shared City Voice module, shared/cityvoice.js). Once a month the sim looks for real problems at real places (a blackout on a
 // street, dry taps, a jammed avenue, no jobs, smog, no fire station near…) and for good news (power back, a new link,
 // a new age). One post per problem: when it is still there next month the same post gains likes and comes back to the
 // top instead of a new post (no spam — lessons 42); when it is fixed, someone sometimes says so. Every post keeps the
@@ -8,6 +8,7 @@ import { BST, DIRS, STRUCT } from './consts.js';
 import { citizen } from './names.js';
 import { hash01 } from './rng.js';
 import { idx } from './build.js';
+import { voiceMonth, voiceEvent } from '../../../../shared/cityvoice.js';
 
 const STREETS = ['Maple', 'Elm', 'Harbor', 'Cedar', 'Station', 'Mill', 'River', 'Park', 'Market', 'Bridge', 'Oak', 'Hill', 'Lake', 'Spring',
   'Church', 'Union', 'Garden', 'Willow', 'Ash', 'Linden', 'Quarry', 'Orchard', 'Canal', 'Tower', 'Pine', 'Meadow', 'Ferry', 'Rose', 'Granite', 'Copper'];
@@ -67,7 +68,6 @@ const REPLIES = {
   lonely: ['Teo Marsh (Rail & Transit)', 'Link this town to its neighbours — everyone gains.'],
 };
 
-const fill = (t, o) => t.replace('{s}', o.s || 'our street').replaceAll('{t}', o.t || 'town').replace('{n}', o.n ?? '').replace('{o}', o.o || '').replaceAll('{a}', o.a || '');
 
 /** Look at the region and update the feed (monthly). */
 export function feedMonth(S) {
@@ -105,54 +105,21 @@ export function feedMonth(S) {
     if (home && t.pop > 4000 && !t.links.length && towns.length > 1) add(`lonely:${t.id}`, { kind: 'lonely', x: t.hall[0], z: t.hall[1], town: t.id, n: 2 });
   }
 
-  const feed = S.feed;
-  const live = new Set();
-  let k = S.day;
-  for (const [key, o] of found) {
-    live.add(key);
-    const old = feed.find(p => p.issue === key && !p.fixed);
-    const t = towns[o.town];
-    if (old) { old.likes += Math.max(1, o.n + Math.floor(hash01(k++, 3, S.seed) * o.n)); old.day = S.day; old.x = o.x; old.z = o.z; continue; }
-    if (S.issues[key] && S.day - S.issues[key] < 90) continue;          // said recently and fixed: give it time
-    const who = citizen(S.seed, S.day * 31 + feed.length * 7 + o.x);
-    const lines = SAY[o.kind];
-    const text = fill(lines[Math.floor(hash01(S.day, o.x * 7 + o.z, S.seed) * lines.length)], { s: placeOf(S, o.x, o.z), t: t?.name, n: o.num });
-    const post = { id: S.nextPost = (S.nextPost || 0) + 1, day: S.day, kind: 'complaint', issue: key, topic: o.kind, who, text, x: o.x, z: o.z, town: o.town, likes: 1 + o.n, view: o.view || null };
-    const R = REPLIES[o.kind];
-    if (R && hash01(post.id, 5, S.seed) < 0.35) post.reply = { name: R[0], text: R[1] };
-    feed.unshift(post);
-  }
-  // fixed: mark, and now and then somebody is pleased
-  for (const p of feed) {
-    if (p.kind !== 'complaint' || p.fixed || live.has(p.issue)) continue;
-    p.fixed = S.day; S.issues[p.issue] = S.day;
-    const lines = PRAISE[p.topic];
-    if (lines && hash01(p.id, 11, S.seed) < 0.6) {
-      const who = citizen(S.seed, p.id * 13 + 1);
-      feed.unshift({ id: S.nextPost = (S.nextPost || 0) + 1, day: S.day, kind: 'praise', issue: p.issue + ':fixed', topic: p.topic, who, text: fill(lines[Math.floor(hash01(p.id, 13, S.seed) * lines.length)], { s: placeOf(S, p.x, p.z), t: towns[p.town]?.name }), x: p.x, z: p.z, town: p.town, likes: 2 + Math.floor(p.likes / 3), view: p.view });
-    }
-  }
-  sortTrim(S);
+  voiceMonth(S, found, { day: S.day, seed: S.seed, say: SAY, praise: PRAISE, replies: REPLIES, placeOf: (x, z) => placeOf(S, x, z),
+    townName: t => towns[t]?.name, who: n => citizen(S.seed, n), hash: hash01 });
   S._feedDirty = true;
 }
 
 /** Good news from an event (a new town, a new link, a new age, a milestone). */
 export function feedEvent(S, e) {
-  let lines = null, o = {};
   const towns = S.towns;
-  if (e.kind === 'town') { lines = PRAISE.town; o = { t: e.name }; }
-  else if (e.kind === 'link') { lines = PRAISE.link; o = { t: towns[e.a]?.name, o: towns[e.b]?.name }; }
-  else if (e.kind === 'age') { lines = PRAISE.age; o = { a: S._D.ages[e.age].name, t: towns[0]?.name }; }
-  else if (e.kind === 'milestone' && e.pop) { lines = PRAISE.milestone; o = { a: e.name.toLowerCase(), t: towns[0]?.name }; }
+  let lines = null, words = {};
+  if (e.kind === 'town') { lines = PRAISE.town; words = { t: e.name }; }
+  else if (e.kind === 'link') { lines = PRAISE.link; words = { t: towns[e.a]?.name, o: towns[e.b]?.name }; }
+  else if (e.kind === 'age') { lines = PRAISE.age; words = { a: S._D.ages[e.age].name, t: towns[0]?.name }; }
+  else if (e.kind === 'milestone' && e.pop) { lines = PRAISE.milestone; words = { a: e.name.toLowerCase(), t: towns[0]?.name }; }
   if (!lines) return;
-  const n = (S.nextPost || 0) + 1, who = citizen(S.seed, n * 17 + 3);
   const t = e.town != null ? towns[e.town] : towns[e.a] || towns[0];
-  S.feed.unshift({ id: S.nextPost = n, day: S.day, kind: 'praise', issue: `${e.kind}:${n}`, topic: e.kind, who, text: fill(lines[Math.floor(hash01(n, 19, S.seed) * lines.length)], o), x: t ? t.hall[0] : N / 2, z: t ? t.hall[1] : N / 2, town: t?.id ?? -1, likes: 3 + Math.floor(hash01(n, 23, S.seed) * 20) });
-  sortTrim(S);
+  voiceEvent(S, { kind: e.kind, x: t ? t.hall[0] : N / 2, z: t ? t.hall[1] : N / 2, town: t?.id ?? -1, words, lines, day: S.day, seed: S.seed, who: n => citizen(S.seed, n), hash: hash01 });
   S._feedDirty = true;
-}
-
-function sortTrim(S) {
-  S.feed.sort((a, b) => b.day - a.day || b.id - a.id);
-  if (S.feed.length > 80) S.feed.length = 80;
 }

@@ -309,3 +309,26 @@ screens are designed, not first passes.
 - **Two hosts drifting**: the server is the authority online; clients never simulate, they apply changes.
 - **Scope**: the rounds are ordered so each one is a complete, better game; nothing from §0 is dropped — if
   anything has to wait, it is named in the hand-back card.
+
+## 14. Guessed — decisions the lead made that the owner didn't specify (overrule any in one line)
+
+| # | Decision | Where |
+|---|---|---|
+| G1 | Name **Railbloom** (rails make towns bloom) | everywhere |
+| G2 | Real 3D seen from above (not Arcline's baked 2D pictures): one smooth zoom from street to the whole region | js/render |
+| G3 | Region 256 × 256 tiles of 16 m (4.1 km); 64 land tiles of 32 × 32 (512 m); four map kinds | js/sim/worldgen.js |
+| G4 | Land: first land tile ₡40,000, ×1.22 per tile you own; land away from your towns half price (a new town); mountain ×0.6, shore ×1.3 | tuning |
+| G5 | Roads and rails may cross land **nobody** owns (a right of way) — never another player's without access; buildings and zones need your own land | build.js netWhy |
+| G6 | **Reach** = own people × 0.6 + linked towns' people × link quality (+ outside links); medium density at 600, high at 4,000, towers at 25,000, arcologies at 80,000 | towns.js, tuning |
+| G7 | Link quality: road ≤ 0.35 (fades with distance and jams), regional rail 0.7, high-speed / maglev 0.9, hyperloop 1.0, tram 0.35, metro 0.42, ferry 0.4, air 0.5 | tuning, data/transit.json |
+| G8 | Ages: Smart 2045 or 6,000 research, Green 2068 or 20,000, Neon 2092 or 48,000; a game day = 0.5 s at ×1 (a year ≈ 3 min) | data/ages.json, tuning |
+| G9 | Research: labs 30/mo, universities 90/mo, 25/mo per linked pair of towns, + inter-town riders ÷ 40 | tuning |
+| G10 | Power and water run along roads, rails and zoned land (no pylons or pipes to draw); towns joined by road or rail share a grid | utilities.js |
+| G11 | Advisors: Rosa Whitlock (power & water), Teo Marsh (rail & transit), Harold Penn (treasury), June Okafor (fire & health), Mei Lindqvist (planning), Arjun Sato (science & ages), Kip Rowan (parks & clean air) | data/advisors.json |
+| G12 | The feed is called **Citywire**; avatars are coloured initials (no 2D faces) | js/ui/feed.js |
+| G13 | Taxes 9 % default (0–20 %); ₡1.5 a resident, ₡2.1 a shop job, ₡1.9 an industry job a month at 10 % | tuning, feel-log |
+| G14 | Start money ₡500,000 each (₡700,000 shared purse) | tuning |
+| G15 | Day and night on a real-time 8-minute clock (game days are too short to light one by one) | view.js |
+| G16 | Track prices from the Transit Kit (regional ≈ ₡900 a tile, bridges and tunnels much more); a train ₡45,000 (regional) | transitkit data, data/transit.json |
+| G17 | Fires: ~1.5 a year per 10,000 people, mostly where no fire station covers; a covered fire goes out by itself | growth.js |
+| G18 | Touch: a finished drag waits for Build / Cancel (no accidental roads); mouse builds on release | tools.js |

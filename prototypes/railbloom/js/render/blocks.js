@@ -109,7 +109,7 @@ export function createBlocks({ scene, mirror, data }) {
     for (const id of [...chunkOf.entries()].filter(([, cc]) => cc === c).map(([k]) => k)) {
       const b = mirror.buildings[id];
       if (!b) { chunkOf.delete(id); continue; }
-      if (nearSet.has(c) && b.s !== BST.BUILDING) continue;
+      if (nearSet.has(c) && b.s !== BST.BUILDING && (!api.hasModel || api.hasModel(b))) continue;
       const D = b.civic ? data.byId[b.kind] : null;
       const key = b.civic ? 'civic' : b.kind, row = ROW[key] ?? 3, age = Math.min(3, b.age || 0);
       const pal = PALETTE[key][age], seed = b.seed || b.id;
@@ -191,7 +191,8 @@ export function createBlocks({ scene, mirror, data }) {
   }
   sync(Object.keys(mirror.buildings).map(Number));
   function setNear(c, on) { if (on === nearSet.has(c)) return; if (on) nearSet.add(c); else nearSet.delete(c); build(c); }
-  return { group, sync, build, setNear, uniforms: U, material: mat, meshes, chunkOf };
+  const api = { group, sync, build, setNear, uniforms: U, material: mat, meshes, chunkOf, hasModel: null };
+  return api;
 }
 
 // how each placed building looks as a block until its City Kit model is drawn
@@ -216,6 +217,7 @@ const CIVIC = {
   university: { h: 0.9, col: '#c8a880', roof: '#6a4a3a', tower: 1.6 },
   lab: { h: 0.7, col: '#e4e8ec', roof: '#5aa0c8' },
   bus_depot: { h: 0.45, col: '#d8c060', roof: '#6a6a6a' },
+  ferry: { h: 0.25, col: '#c8b48a', roof: '#3a6a8a', inset: 0.1 },
   airport: { h: 0.4, col: '#d0d4d8', roof: '#8a8c90', tower: 1.2 },
   vertiport: { h: 0.3, col: '#e0e8f0', roof: '#5aa0c8' },
   landmark_expo: { h: 1.4, col: '#f4f0e0', roof: '#d8a840' },

@@ -47,7 +47,7 @@
     "unit": "%"
   },
   "taxPerResident": {
-    "value": 2.6,
+    "value": 1.5,
     "min": 0.2,
     "max": 10,
     "step": 0.1,
@@ -56,7 +56,7 @@
     "unit": "₡"
   },
   "taxPerShopJob": {
-    "value": 3.2,
+    "value": 2.1,
     "min": 0.2,
     "max": 10,
     "step": 0.1,
@@ -65,7 +65,7 @@
     "unit": "₡"
   },
   "taxPerFactoryJob": {
-    "value": 3,
+    "value": 1.9,
     "min": 0.2,
     "max": 10,
     "step": 0.1,
@@ -606,5 +606,14 @@
     "label": "Helicopter top speed",
     "group": "Missions",
     "unit": "tiles/s"
+  },
+  "linkAir": {
+    "value": 0.5,
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "label": "Link quality: air",
+    "group": "Reach",
+    "unit": ""
   }
 }

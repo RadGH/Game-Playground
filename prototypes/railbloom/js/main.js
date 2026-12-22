@@ -57,6 +57,8 @@ const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.strin
 
 const app = { pid: 'p1', speed: 0, mode: 'boot', settings, viewId: 'none' };
 window.__railbloom = app;
+// Claude's game-eye (game-standards §7) and the screen walk read the game through this
+window.gameEye = { app, state: () => ({ mode: app.mode, ...stateSummary() }) };
 
 async function boot() {
   progress('Loading the region', 0.1);
@@ -70,6 +72,8 @@ async function boot() {
   progress('Starting the town clerk', 0.3);
 
   app.windows = createWindows({ closeIcon: icon('x', 20) });
+  // on a phone an open window covers the map: hide the HUD under it (nothing reads through the shade)
+  app.windows.onChange(n => document.body.classList.toggle('rb-win-open', n > 0));
   const toasts = createToasts({ max: 2 });
   app.toast = (t, k = 'info', ms) => toasts(t, k === 'bad' ? 'bad' : k, ms);
   app.news = createWhatsNew({ url: url('../data/changelog.json'), key: 'railbloom', title: "What's new" });

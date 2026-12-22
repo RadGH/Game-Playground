@@ -27,6 +27,7 @@ export function specOf(b, D) {
 
 export function createModels({ scene, mirror, data, blocks, quality = 'medium' }) {
   const group = new THREE.Group(); group.name = 'models'; scene.add(group);
+  blocks.hasModel = (b) => !!specOf(b, data);           // what has no City Kit model keeps its block up close
   const near = new Map();           // chunk → { group, dirty }
   const queue = [];
   let lastNight = -1;

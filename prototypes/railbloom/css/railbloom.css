@@ -89,10 +89,10 @@ button { font: inherit; color: inherit; }
 .rb-money b { font: 800 16px var(--rb-head); color: var(--rb-amber); }
 .rb-money .rb-pay { width: 100%; min-width: 74px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .12); overflow: hidden; }
 .rb-money .rb-pay i { display: block; height: 100%; background: var(--rb-amber); }
-.rb-money small { font-size: 11px; font-weight: 700; color: var(--rb-dim); }
+.rb-money small { font-size: 12px; font-weight: 700; color: var(--rb-dim); }
 .rb-money small.up { color: var(--rb-mint); } .rb-money small.down { color: var(--rb-coral); }
 .rb-date { flex-direction: column; align-items: flex-start; gap: 0; padding: 4px 12px; line-height: 1.1; }
-.rb-date b { font: 700 14px var(--rb-head); } .rb-date small { color: var(--rb-mint); font-weight: 700; font-size: 11px; }
+.rb-date b { font: 700 14px var(--rb-head); } .rb-date small { color: var(--rb-mint); font-weight: 700; font-size: 12px; }
 .rb-spacer { flex: 1; }
 
 /* the row under the bar: demand, Reach, power / water pills (placed from the bar's measured height) */
@@ -111,9 +111,9 @@ button { font: inherit; color: inherit; }
 .rb-side { position: fixed; right: calc(8px + var(--rb-safe-r)); top: var(--rb-top-h); z-index: 19; display: flex; flex-direction: column; gap: 8px; }
 .rb-side .rb-chip { position: relative; width: 48px; height: 48px; padding: 0; justify-content: center; border-radius: 15px; }
 .rb-side .rb-chip.on { border-color: var(--rb-mint); color: var(--rb-mint); }
-.rb-badge { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--rb-coral); color: #fff; font: 800 11px/20px var(--rb-font); text-align: center; }
+.rb-badge { position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--rb-coral); color: #fff; font: 800 12px/20px var(--rb-font); text-align: center; }
 .rb-speed { display: flex; flex-direction: column; border-radius: 15px; overflow: hidden; background: var(--rb-glass); border: 1px solid var(--rb-line); }
-.rb-speed button { width: 48px; height: 40px; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; font-weight: 800; font-size: 12px; color: var(--rb-dim); }
+.rb-speed button { width: 48px; height: 40px; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; font-weight: 800; font-size: 13px; color: var(--rb-dim); }
 .rb-speed button[aria-pressed="true"] { color: #052219; background: var(--rb-mint); }
 
 /* bottom dock */
@@ -128,7 +128,7 @@ button { font: inherit; color: inherit; }
 .rb-opt.locked { opacity: .55; }
 .rb-opt .rb-sw { width: 14px; height: 14px; border-radius: 4px; flex: none; }
 .rb-tools { display: flex; gap: 4px; justify-content: space-between; padding: 6px; border-radius: 18px; background: var(--rb-glass); border: 1px solid var(--rb-line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); max-width: 720px; margin: 0 auto; }
-.rb-tool { flex: 1 1 0; min-width: 0; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; border-radius: 13px; background: transparent; cursor: pointer; color: var(--rb-dim); font-weight: 700; font-size: 11px; }
+.rb-tool { flex: 1 1 0; min-width: 0; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; border-radius: 13px; background: transparent; cursor: pointer; color: var(--rb-dim); font-weight: 700; font-size: 12px; letter-spacing: -.1px; }
 .rb-tool[aria-pressed="true"] { background: rgba(63, 224, 176, .16); color: var(--rb-mint); }
 .rb-tool:hover { color: var(--rb-ink); }
 .rb-status { position: fixed; left: 50%; transform: translateX(-50%); z-index: 22; max-width: calc(100vw - 24px); padding: 8px 14px; border-radius: 12px; background: rgba(8, 14, 24, .9); border: 1px solid var(--rb-line); font-weight: 700; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
@@ -187,7 +187,7 @@ button { font: inherit; color: inherit; }
 .rb-adv { justify-content: flex-start !important; text-align: left; align-items: center; gap: 12px; }
 .rb-adv small { display: block; color: var(--rb-dim); font-weight: 700; font-size: 12px; }
 .rb-adv-line { display: block; color: var(--rb-ink); font-weight: 600; font-size: 13px; margin-top: 3px; white-space: normal; }
-.rb-mood { flex: none; align-self: flex-start; padding: 3px 9px; border-radius: 999px; font-weight: 800; font-size: 11px; background: rgba(63, 224, 176, .14); color: var(--rb-mint); }
+.rb-mood { flex: none; align-self: flex-start; padding: 3px 9px; border-radius: 999px; font-weight: 800; font-size: 12px; background: rgba(63, 224, 176, .14); color: var(--rb-mint); }
 .rb-mood.m1 { background: rgba(242, 184, 75, .16); color: var(--rb-amber); }
 .rb-mood.m2 { background: rgba(255, 107, 107, .18); color: var(--rb-coral); }
 .rb-adv-big { display: flex; align-items: center; gap: 14px; margin: 12px 0 6px; }
@@ -211,3 +211,17 @@ button { font: inherit; color: inherit; }
 .rb-post footer { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; font-weight: 700; color: var(--rb-dim); }
 .rb-post footer span { display: inline-flex; align-items: center; gap: 4px; }
 .rb-pin { margin-left: auto; }
+
+/* an open window (UI Kit, What's new, Credits, a dialog) hides what is under it — nothing reads through the shade */
+body.rb-win-open #hud, body.rb-win-open .rb-bubble, body.rb-win-open .rb-title > *, body.rb-win-open .rb-acct,
+body:has(.wn-modal, .cr-modal, .gdlg, .rgs-signin) #hud, body:has(.wn-modal, .cr-modal, .gdlg, .rgs-signin) .rb-title > *, body:has(.wn-modal, .cr-modal, .gdlg, .rgs-signin) .rb-acct { visibility: hidden; }
+/* a phone: the new region fits one screen — a smaller map, the kinds as names only */
+@media (max-width: 560px), (max-height: 700px) {
+  .rb-new { padding-bottom: calc(76px + var(--rb-safe-b)); }
+  .rb-new h2 { font-size: 22px; margin: 0 0 8px; }
+  .rb-new-grid { gap: 10px; }
+  .rb-new-map { aspect-ratio: auto; height: min(36vh, 300px); }
+  .rb-kind { min-height: 0; padding: 10px 12px; }
+  .rb-kind span { display: none; }
+  .rb-field { margin-top: 8px; }
+}

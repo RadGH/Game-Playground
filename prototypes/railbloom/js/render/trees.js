@@ -13,7 +13,8 @@ function leafTexture() {
   for (let k = 0; k < 520; k++) {        // overlapping broad leaves, light on top
     const x = rnd() * S, y = rnd() * S, r = 4 + rnd() * 7, l = 30 + rnd() * 50;
     g.fillStyle = `hsl(${90 + rnd() * 34}, ${30 + rnd() * 18}%, ${l * 0.62}%)`;
-    g.beginPath(); g.ellipse(x, y, r, r * 0.6, rnd() * 3.14, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(x, y, r, r * 0.75, rnd() * 3.14, 0, 7); g.fill();
+    if (rnd() < 0.35) { g.fillStyle = 'rgba(200,230,150,0.18)'; g.beginPath(); g.ellipse(x - r * 0.2, y - r * 0.25, r * 0.45, r * 0.3, 0, 0, 7); g.fill(); }
   }
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
   return t;
@@ -38,7 +39,7 @@ export function createTrees({ scene, mirror, quality = 'medium' }) {
       parts.push(g.toNonIndexed());
     }
     const pos = [], nor = [], uv = [];
-    for (const g of parts) { g.computeVertexNormals(); pos.push(...g.getAttribute('position').array); nor.push(...g.getAttribute('normal').array); const p = g.getAttribute('position'); for (let k = 0; k < p.count; k++) uv.push(p.getX(k) * 2 + p.getZ(k), p.getY(k) * 2); }
+    for (const g of parts) { g.computeVertexNormals(); pos.push(...g.getAttribute('position').array); nor.push(...g.getAttribute('normal').array); const p = g.getAttribute('position'); for (let k = 0; k < p.count; k++) { const x = p.getX(k), y = p.getY(k), z = p.getZ(k); uv.push((Math.atan2(z, x) / (Math.PI * 2) + 0.5) * 3, y * 2.2 + Math.hypot(x, z) * 0.8); } }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     return g;
   })();

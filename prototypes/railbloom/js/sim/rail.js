@@ -251,9 +251,33 @@ export function railMonth(S) {
     const q = Math.min(1, base * crowdK);
     for (let a = 0; a < towns.length; a++) for (let b = a + 1; b < towns.length; b++) links.push({ a: towns[a], b: towns[b], q, mode: loop ? 'loop' : fast ? 'fast' : 'rail' });
   }
+  links.push(...portLinks(S));
   for (const [pid, p] of Object.entries(pay)) { if (p.income) earn(S, pid, p.income, 'Fares'); if (p.upkeep) spend(S, pid, p.upkeep, 'Trains running'); }
   S.railPay = pay;
   S._extraLinks = links;
   S._riders = Math.round(riders);
   S._linesDirty = true;
+}
+
+/** Ferry and air links: towns with a working pier on the same water, or an airport / air-taxi port each. */
+function portLinks(S) {
+  const T = S._T, D = S._D, W = S.world, out = [];
+  if (!S._waterComp) {                      // which body of water each water tile belongs to (once)
+    const comp = new Int32Array(N * N).fill(-1); let n = 0;
+    for (let s0 = 0; s0 < N * N; s0++) { if (!W.water[s0] || comp[s0] >= 0) continue; const q = [s0]; comp[s0] = n;
+      while (q.length) { const i = q.pop(), x = i % N, z = (i - x) / N; for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const xx = x + dx, zz = z + dz; if (xx < 0 || zz < 0 || xx >= N || zz >= N) continue; const j = zz * N + xx; if (W.water[j] && comp[j] < 0) { comp[j] = n; q.push(j); } } }
+      n++; }
+    S._waterComp = comp;
+  }
+  const piers = [], ports = [];
+  for (const b of Object.values(S.buildings)) {
+    if (!b.civic || b.s !== BST.OK || !b.pw || b.town < 0) continue;
+    const link = D.byId[b.kind]?.link;
+    if (link === 'ferry') { const bodies = new Set(); for (let z = b.z - 1; z <= b.z + b.d; z++) for (let x = b.x - 1; x <= b.x + b.w; x++) { if (x < 0 || z < 0 || x >= N || z >= N) continue; const c = S._waterComp[z * N + x]; if (c >= 0) bodies.add(c); } piers.push({ town: b.town, bodies }); }
+    if (link === 'air') ports.push(b.town);
+  }
+  for (let a = 0; a < piers.length; a++) for (let b = a + 1; b < piers.length; b++) { const A = piers[a], B = piers[b]; if (A.town !== B.town && [...A.bodies].some(c => B.bodies.has(c))) out.push({ a: A.town, b: B.town, q: T.linkFerry, mode: 'ferry' }); }
+  const towns = [...new Set(ports)];
+  for (let a = 0; a < towns.length; a++) for (let b = a + 1; b < towns.length; b++) out.push({ a: towns[a], b: towns[b], q: T.linkAir, mode: 'air' });
+  return out;
 }

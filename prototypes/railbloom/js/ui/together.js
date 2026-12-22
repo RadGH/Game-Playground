@@ -261,9 +261,10 @@ export function createTogether(app) {
     let sig = '', off = null;
     const w = app.windows.open({ id: 'players', title: 'Players', size: 'narrow', render: () => T.active ? roomBody() : soloBody(), onClose: () => off?.() });
     if (had) return w;
-    w.body.addEventListener('click', e => onPlayersClick(e, w));
-    w.body.addEventListener('input', e => { const p = e.target.dataset.giftIn; if (p) gift[p] = e.target.value.replace(/[^\d]/g, ''); });
-    w.body.addEventListener('change', e => onPlayersChange(e, w));
+    // (on w.el: a redraw makes a new body element)
+    w.el.addEventListener('click', e => onPlayersClick(e, w));
+    w.el.addEventListener('input', e => { const p = e.target.dataset.giftIn; if (p) gift[p] = e.target.value.replace(/[^\d]/g, ''); });
+    w.el.addEventListener('change', e => onPlayersChange(e, w));
     off = app.mirror.on('change', () => { const s = sigOf(); if (s !== sig) { sig = s; w.render(); } });
     return w;
   }

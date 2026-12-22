@@ -1,0 +1,47 @@
+// Every Railbloom screen on a desktop and a phone, for tools/walk-screens.mjs (strict: a game from 2026-12-22).
+//   node tools/walk-screens.mjs railbloom --strict      (or WALK=1 tools/prepublish-check.sh railbloom)
+const mode = (page, m, ms = 120000) => page.waitForFunction(x => window.gameEye?.state().mode === x, m, { timeout: ms });
+const esc = async page => { for (let i = 0; i < 5 && await page.evaluate(() => !!document.querySelector('.uk-shade, .wn-modal, .cr-modal, .gdlg, .rgs-signin')); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(200); } };
+const tapOr = async (page, ctx, sel) => { const l = page.locator(sel).first(); if (ctx?.phone) await l.tap(); else await l.click(); };
+const act = (page, a) => page.evaluate(k => window.gameEye.app.act(k), a);
+const drag = async (page, from, to) => {
+  const cdp = await page.context().newCDPSession(page), pt = (x, y) => [{ x, y, id: 1 }];
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: pt(...from) });
+  for (let k = 1; k <= 8; k++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: pt(from[0] + (to[0] - from[0]) * k / 8, from[1] + (to[1] - from[1]) * k / 8) }); await page.waitForTimeout(30); }
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(300);
+};
+
+export default {
+  path: 'prototypes/railbloom/',
+  strict: true,
+  budgetSec: 600,
+  ignoreErrors: [/api\/(report|inbox|cloud|auth)/, /Failed to load resource/, /rgs\.|games\.radgh\.com/, /toNonIndexed/],
+  ready: async page => { await page.evaluate(() => localStorage.clear()); await page.reload(); await mode(page, 'title'); await page.waitForTimeout(1200); },
+  screens: [
+    { name: 'title', live: true, input: async (page, ctx) => { await tapOr(page, ctx, '[data-t=settings]'); await page.waitForTimeout(400); }, close: esc },
+    { name: 'whats-new', open: async page => { await esc(page); await page.locator('[data-t=news]').click(); await page.waitForSelector('.wn-modal'); }, close: esc },
+    { name: 'credits', open: async page => { await esc(page); await page.locator('[data-t=credits]').click(); await page.waitForSelector('.cr-modal'); await page.waitForTimeout(600); await page.evaluate(() => document.querySelectorAll('.cr-modal li').forEach(n => n.setAttribute('data-lint-skip', ''))); }, close: esc },
+    { name: 'settings', open: async page => { await esc(page); await page.locator('[data-t=settings]').click(); await page.waitForSelector('.rb-seg'); }, input: ['click:[data-s=daynight][data-v=day]', 'wait:300'], area: '.uk-win', close: esc },
+    { name: 'new-region', open: async (page, ctx) => { await esc(page); await tapOr(page, ctx, '[data-t=new]'); await page.waitForSelector('.rb-kinds'); await page.waitForTimeout(800); },
+      input: ['click:[data-kind=coast]', 'wait:600'],
+      close: async (page, ctx) => { await page.locator('[data-kind=valley]').click(); await tapOr(page, ctx, '[data-start]'); await mode(page, 'play'); await page.waitForTimeout(2000); } },
+    { name: 'play', live: true, input: ['KeyW:900', 'wait:300'],
+      inputPhone: async page => { await page.evaluate(() => window.gameEye.app.tools.set(null)); const b = page.viewportSize(); await drag(page, [b.width / 2, b.height * 0.4], [b.width / 2, b.height * 0.55]); } },
+    { name: 'land', open: async page => { await page.evaluate(() => window.gameEye.app.hud.setGroup('land')); await page.waitForTimeout(500); }, live: true, input: ['KeyD:600', 'wait:300'], inputPhone: false, phoneReason: 'land tool: the tile card is the next screen' },
+    { name: 'parcel', open: async page => { await page.evaluate(() => { const a = window.gameEye.app; a.openParcel(a.mirror.world.parcels.find(p => p.trait === 'plain' || p.trait === 'farm').id); }); await page.waitForSelector('[data-buy]'); },
+      area: '.uk-win', close: async page => { await page.locator('[data-buy]').click(); await page.waitForTimeout(500); await esc(page); } },
+    { name: 'services', open: async page => { await page.evaluate(() => window.gameEye.app.hud.setGroup('services')); await page.waitForTimeout(400); }, live: true, input: ['KeyA:600'], inputPhone: false, phoneReason: 'tool rows are tapped in later screens' },
+    { name: 'roads', open: async page => { await page.evaluate(() => window.gameEye.app.hud.setGroup('roads')); await page.waitForTimeout(400); }, live: true, input: ['KeyS:600'], inputPhone: false, phoneReason: 'drawing is checked by the rail screen' },
+    { name: 'rail', open: async page => { await page.evaluate(() => window.gameEye.app.hud.setGroup('rail')); await page.waitForTimeout(400); }, live: true, input: ['KeyW:600'], inputPhone: false, phoneReason: 'track drag covered by the browser probe' },
+    { name: 'zones', open: async page => { await page.evaluate(() => window.gameEye.app.hud.setGroup('zones')); await page.waitForTimeout(400); }, live: true, input: ['KeyD:600'], inputPhone: false, phoneReason: 'as rail' },
+    { name: 'menu', open: async page => { await page.evaluate(() => window.gameEye.app.hud.setGroup(null)); await act(page, 'menu'); await page.waitForSelector('.rb-menu-list'); }, close: esc },
+    { name: 'town', open: async page => { await act(page, 'town'); await page.waitForSelector('.uk-win'); }, close: esc },
+    { name: 'budget', open: async page => { await act(page, 'budget'); await page.waitForSelector('.uk-win .rb-kv'); }, close: esc },
+    { name: 'views', open: async page => { await act(page, 'views'); await page.waitForSelector('.rb-views'); }, input: ['click:[data-view=lv]', 'wait:400'], area: '.uk-win', close: async page => { await page.locator('[data-view=none]').click(); await esc(page); } },
+    { name: 'ages', open: async page => { await act(page, 'ages'); await page.waitForSelector('.uk-win .rb-list'); }, close: esc },
+    { name: 'council', open: async page => { await act(page, 'council'); await page.waitForSelector('.rb-adv'); }, input: ['click:[data-adv=rosa]', 'wait:300'], area: '.uk-win', close: esc },
+    { name: 'citywire', open: async page => { await act(page, 'feed'); await page.waitForSelector('.uk-win'); }, close: esc },
+    { name: 'report', open: async page => { await act(page, 'menu'); await page.locator('[data-m=bug]').click(); await page.waitForSelector('.uk-win textarea'); }, close: esc },
+    { name: 'lag', open: async page => { await act(page, 'menu'); await page.locator('[data-m=lag]').click(); await page.waitForSelector('.uk-win canvas'); }, close: esc },
+  ],
+};

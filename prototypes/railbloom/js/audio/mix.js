@@ -95,7 +95,7 @@ export function levelsFrom(s = {}) {
 }
 
 /** Repeat limits: at most `n` plays of one kind in `win` seconds (dragging a zone across 40 tiles is not 40 brushes). */
-export const LIMITS = { build: [3, 0.3], zone: [2, 0.25], clear: [3, 0.35], buy: [1, 0.5], bad: [1, 0.7], station: [1, 2], horn: [1, 7], fire: [1, 5], siren: [1, 12], burnt: [1, 1.5], age: [1, 12], milestone: [1, 5], town: [1, 3], line: [1, 3] };
+export const LIMITS = { build: [3, 0.3], zone: [2, 0.25], clear: [3, 0.35], buy: [1, 0.5], bad: [1, 0.7], station: [1, 2], horn: [1, 7], fire: [1, 5], siren: [1, 12], burnt: [1, 1.5], age: [1, 12], milestone: [1, 5], town: [1, 3], line: [1, 3], link: [1, 5] };
 export function createThrottle(limits = LIMITS) {
   const seen = new Map();
   return (kind, now) => {

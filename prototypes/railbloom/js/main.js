@@ -40,6 +40,8 @@ import { createTraffic } from './render/traffic.js';
 import { createRailUI } from './ui/rail.js';
 import { createModels } from './render/models.js';
 import { startCloud } from './client/cloud.js';
+import { createDrive } from './drive/drive.js';
+import { createFires } from './render/fires.js';
 
 const url = p => new URL(p, import.meta.url);
 const bootText = document.getElementById('boot-text'), bootFill = document.getElementById('boot-fill');
@@ -75,7 +77,10 @@ async function boot() {
   // on a phone an open window covers the map: hide the HUD under it (nothing reads through the shade)
   app.windows.onChange(n => document.body.classList.toggle('rb-win-open', n > 0));
   const toasts = createToasts({ max: 2 });
-  app.toast = (t, k = 'info', ms) => toasts(t, k === 'bad' ? 'bad' : k, ms);
+  // a toast never sits over an open window or the drive HUD (lessons 15): it waits and shows when they close
+  const waiting = [];
+  app.toast = (t, k = 'info', ms) => { if (app.drive?.active && k !== 'bad') return; if (app.windows.count()) { if (waiting.length < 2 && !waiting.some(w => w[0] === t)) waiting.push([t, k, ms]); return; } toasts(t, k === 'bad' ? 'bad' : k, ms); };
+  app.windows.onChange(n => { if (!n) for (const w of waiting.splice(0)) app.toast(...w); });
   app.news = createWhatsNew({ url: url('../data/changelog.json'), key: 'railbloom', title: "What's new" });
   app.credits = createCredits({ game: 'railbloom', made: 'Railbloom by Radley Sustaire, built with Claude. Water from the Water Kit, roads, rails and towns from the playground kits.' });
   app.reporter = createReporter({
@@ -125,6 +130,7 @@ function buildWorld() {
   app.trees = createTrees({ scene, mirror: M, quality: settings.quality });
   app.rails = createRails({ scene, mirror: M, terrain: app.terrain, quality: settings.quality });
   app.traffic = createTraffic({ scene, mirror: M, quality: settings.quality });
+  app.fires ||= createFires({ scene, mirror: M, renderer: app.view.renderer });
   if (!app.ghostObj) app.ghostObj = createGhost({ scene, mirror: M });
   if (!app.pulseObj) app.pulseObj = createPulse({ scene, mirror: M });
   M.dirtyChunks.clear(); M.dirtyBuildings.clear(); M.dirtyTiles.length = 0;
@@ -151,6 +157,7 @@ function frame(now) {
   const M = app.mirror, v = app.view;
   if (app.mode === 'title') { v.rig.yaw += dt * 0.05; v.place(); }
   app.controls?.update(dt);
+  app.fires?.update(dt); app.drive?.update(dt);
   // apply what changed since the last frame
   if (M.dirtyTiles.length) { app.terrain.tilesChanged(M.dirtyTiles); M.dirtyTiles.length = 0; }
   if (M.dirtyChunks.size) { for (const c of M.dirtyChunks) { app.roads.build(c); app.trees.build(c); } M.dirtyChunks.clear(); }
@@ -278,6 +285,7 @@ function play() {
     app.pulse = (x, z) => app.pulseObj.at(x, z);
     app.controls = createControls({ canvas: document.getElementById('view'), view: app.view, tool: app.tools, keysEnabled: () => app.mode === 'play' && !app.windows.count(),
       onTap: (p) => { if (p.inside) app.panels.inspect(p); } });
+    app.drive = createDrive(app);
     app.mirror.on('change', () => app.hud.refresh());
     app.mirror.on('maps', () => { if (app.viewId === 'traffic') app.setView('traffic'); });
     addEventListener('keydown', (e) => { if (e.code === 'Escape' && app.mode === 'play' && !app.windows.count()) { if (app.tools.active()) app.tools.back(); } });

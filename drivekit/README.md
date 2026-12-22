@@ -1,6 +1,6 @@
 # Drive Kit — vehicles with real suspension (Jolt Physics)
 
-**Status:** **F4 (2026-12-16, tools overhaul follow-up): water and snow** — a lake with a House Kit jetty and a snow field on the track; Vehicle Kit's **rowboat, canoe and log raft float and are rowed / paddled / poled** (buoyancy at float points, keel drag, strokes, beaching) and the **cargo sled is kicked along on snow** (runners: glide, bite, grind off the snow), all on Jolt (`js/craft.js`, `data/craft.json`); riders row, paddle, pole and kick (arm IK to the oars / paddle / handlebar on the sitting and idle clips). See "Water and snow (F4)". **T6 (2026-12-16, tools overhaul):** three townsfolk road cars from Vehicle Kit — **sedan**, **station wagon**, **mail van** — with their own presets (rear-wheel drive, road tyres, four-speed automatic; the van heavier, firmer and low-geared), parked beside the fleet on the test track and in the vehicle row. **T5 (2026-12-15, tools overhaul):** on foot the dressing is solid. T4 (2026-12-15, tools overhaul): **the test track is dressed** — the Biome Kit's painted ground with worn verges, woods of 18-27 m trees, boulders, fences, a garage, fuel stop, workshop, barn and hay store, all off the lanes and solid (`js/dress.js`). Experiment, phase 1 + 2 + 3 (2026-12-10, owner approved the plan in `docs/vehicle-physics-research.md`). The
+**Status:** **Arcade (2026-12-22, for Railbloom): a top-down car and helicopter without Jolt** (`js/arcade.js`, pure, see "Arcade"). **F4 (2026-12-16, tools overhaul follow-up): water and snow** — a lake with a House Kit jetty and a snow field on the track; Vehicle Kit's **rowboat, canoe and log raft float and are rowed / paddled / poled** (buoyancy at float points, keel drag, strokes, beaching) and the **cargo sled is kicked along on snow** (runners: glide, bite, grind off the snow), all on Jolt (`js/craft.js`, `data/craft.json`); riders row, paddle, pole and kick (arm IK to the oars / paddle / handlebar on the sitting and idle clips). See "Water and snow (F4)". **T6 (2026-12-16, tools overhaul):** three townsfolk road cars from Vehicle Kit — **sedan**, **station wagon**, **mail van** — with their own presets (rear-wheel drive, road tyres, four-speed automatic; the van heavier, firmer and low-geared), parked beside the fleet on the test track and in the vehicle row. **T5 (2026-12-15, tools overhaul):** on foot the dressing is solid. T4 (2026-12-15, tools overhaul): **the test track is dressed** — the Biome Kit's painted ground with worn verges, woods of 18-27 m trees, boulders, fences, a garage, fuel stop, workshop, barn and hay store, all off the lanes and solid (`js/dress.js`). Experiment, phase 1 + 2 + 3 (2026-12-10, owner approved the plan in `docs/vehicle-physics-research.md`). The
 **jeep** (Vehicle Kit) and a new **all-terrain rover** (six 1.1 m balloon tyres on long-travel pillar suspension, front
 and rear wheels steer, very high grip; built in Vehicle Kit's Blender path and painted by Codex) drive on Jolt Physics'
 own car model: real springs and dampers, tyre grip curves, engine with a torque curve, gearbox, differentials and
@@ -413,6 +413,38 @@ dry, not steep (the least rise under its footprint) and clear of trunks, rocks a
 degrees. The session shows the button (and a "press Q" message) only while `canRight` holds; Q, controller B, the touch
 **Flip back** button.
 
+## Arcade (top-down, no Jolt), 2026-12-22 — for Railbloom
+
+`js/arcade.js` is a second, much lighter way to drive: a top-down arcade **car** and **helicopter** with no physics
+engine, pure and deterministic (same start + same inputs = the same path, byte for byte, in Node or a page). Made for
+Railbloom's "Take the wheel" missions (`prototypes/railbloom/js/drive/`), where the city seen from above is the level
+and Jolt's suspension would be wasted. The Jolt part of the kit is untouched.
+
+```js
+import { createCar, createHeli, cameraYawFor } from '<playground>/drivekit/js/arcade.js';
+const car = createCar({ length, width, maxSpeed, offroadSpeed, hover });    // sizes in YOUR units
+car.place(world, x, z, yaw);                                                // moved out of anything it lands in
+car.step(1 / 60, { throttle, steer, boost }, world);                        // fixed steps; draw between two of them
+const heli = createHeli({ maxSpeed, radius });
+heli.place(world, x, z, yaw, clear); heli.step(1 / 60, { throttle, steer, lift, boost }, world);
+rig.yaw = cameraYawFor(car.yaw);     // a heading-up camera: W / stick up = the nose = up the screen
+```
+
+| | Car | Helicopter |
+|---|---|---|
+| Input | throttle −1..1 (gas / brake, then reverse), steer −1..1 (+1 = right as seen from above), boost | the same, plus lift −1..1 (climb / descend; it holds the height it is left at) |
+| Ground | faster on roads (`roadAt` → a speed factor: Railbloom 1 street, 1.2 avenue, 1.5 highway), slower off road and in rough ground (`roughAt`), grips on the road, drifts a little when boosting through a turn | hovers `clear` above the tallest thing under its disc (ground, water, roofs) and climbs early for what lies ahead; `low` = at hover height (scoop, pick up, drop) |
+| Solid things | `solidAt(x, z)` = height above the surface: the footprint (samples every ≤ its width) is only ever moved or turned to a clear pose; a blocked move slides along the free axis, else bumps back (`hit`, `bumps` count them); a car found inside something is moved to the nearest clear spot | anything taller than its belly walls it sideways (it climbs over next step) |
+| Water | `waterAt` blocks a car at the edge (no bounce); `hover: true` floats over it | flies over; scoops when `low` over water (the game's rule) |
+| Looks | `steerAngle`, `speed`, `slip` | `bank` (into turns), `pitch` (nose down to go), `rotor`, `shadowY` (where its shadow falls) |
+
+**Units** are the caller's: Railbloom passes tiles of 16 m across and its draw units up (a ~7 m car drawn 1.5×, ~110 km/h
+on a street = 1.9 tiles a second). Defaults (`CAR_DEFAULTS`, `HELI_DEFAULTS`) are in those units; override any of them.
+Tests: `node --test drivekit/tests/arcade.test.mjs` — 11 checks: never inside a box from 24 angles × steering × boost (and
+a thin wall), stops before a box and counts the bump, slides along a wall met at 45°, moved out when something grows under
+it, never into water from any angle (a hover car floats over), heading-up (forward, right turn, `cameraYawFor` against
+Railbloom's view), roads faster, the helicopter over roofs and a tower, descend + hold + climb, banking, determinism.
+
 ## Tests and tools
 
 - `node --test drivekit/tests/r320.test.mjs` — 2 checks (R320, a few seconds): the two-wheelers' climb and speed targets.
@@ -449,6 +481,8 @@ degrees. The session shows the button (and a "press Q" message) only while `canR
   slower CPU. → `test-results/drivekit/` (`strip-desk.png`: the rover's wheels riding over the log pile, 10 frames); a copy of the key pictures is kept in `drivekit/shots/`.
 
 ## Files
+
+Arcade (2026-12-22): `js/arcade.js` (the top-down car + helicopter, pure), `tests/arcade.test.mjs`.
 
 H6: `js/fleet.js` (grip, crash damage, recover pick, modules + readers, stand-in spec — pure), `js/realm-ground.js` (Realm
 Kit surface / roads / way out, Node-safe), `js/fleetpanel.js` (the Fleet panel), `data/modules.json`, `tools/h6-shots.mjs`,
@@ -493,6 +527,7 @@ Kit surface / roads / way out, Node-safe), `js/fleetpanel.js` (the Fleet panel),
 
 ## History
 
+- **2026-12-22 (Railbloom "Take the wheel")** — `js/arcade.js`: a top-down arcade car and helicopter with no Jolt (pure, deterministic, world adapter of ground / solid / water / road / rough), 11 node checks; see "Arcade".
 - **2026-12-16 (F4 polish, lead review: "a flat grey slab with a hard edge")** — `js/snow.js`: the snow field drawn as snow over the unchanged physics ground — soft drifts (to ~0.12 m), wind ripples and bumps as a bend in the normal, blue in shade and hollows, glitter (not on Low), a patchy melting edge (noise against `T.snowAt`, which is now noisy too: the grip follows the visible edge), damp grass under the fringe; runner tracks laid as the sled moves on snow; snow-capped rocks (solid) and fallen logs (a snow-on-upward-faces material); the pines round the field under a full snow wind; the flat Biome Kit drift discs removed; the sled starts 16 m into the field. Phone cost unchanged (17.2 ms median, emulated).
 - **2026-12-16 (tools overhaul F3, phone frame check — emulated: phone-sized view, Chrome CPU 4× slower, desktop GPU)** — a phone plants 60 % of the dressing's trees and rocks; the lake's shore test is skipped far from the lake (the ground patches ask it thousands of times); a resting boat or sled sleeps (its forces no longer wake it). Median frame 19.9 → 17.4 ms on the pad, 21.6 → 18.3 ms rowing.
 - **2026-12-16 (tools overhaul F1 + F4)** — F1: the header title keeps its whole name beside the vehicle tabs (shared header: an overlay page's title never shrinks), the old key-hint line is gone (Help has every key), the Go to picker capped at 210 px. F4: water and snow — `js/craft.js` + `data/craft.json` (rowboat, canoe, raft, sled), the lake / jetty / snow field (`js/track.js`, `js/dress.js`), craft in `drive.js` (spawn on the water, rider weight, recover / safe spots / getting out for boats, a jetty deck), rider IK (`riders.js`), oars / paddles / kick / hull water cover (`view.js`), x

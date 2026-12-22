@@ -186,7 +186,8 @@ export function createMarkers(scene, n = 6) {
         if (!o) return;
         m.g.position.set(o.x, o.y + 0.03, o.z);
         m.ring.scale.set(o.r, 1, o.r);
-        m.beam.scale.set(Math.max(0.08, o.r * 0.22), o.beam ?? 5, Math.max(0.08, o.r * 0.22));
+        const bw = Math.min(0.16, Math.max(0.07, o.r * 0.12));
+        m.beam.scale.set(bw, o.beam ?? 5, bw);
         m.ring.material.color.set(o.color); m.beam.material.color.set(o.color);
       });
     },

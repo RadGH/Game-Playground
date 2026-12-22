@@ -12,9 +12,10 @@ import * as THREE from 'three';
 import { BST } from '../sim/consts.js';
 import { YS } from './units.js';
 import { buildingTop } from './heights.js';
+import { makeCanvas } from './canvas.js';
 
 function blobTexture(soft) {
-  const S = 64, c = new OffscreenCanvas(S, S), g = c.getContext('2d');
+  const S = 64, c = makeCanvas(S, S), g = c.getContext('2d');
   const grd = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
   grd.addColorStop(0, 'rgba(255,255,255,1)'); grd.addColorStop(soft ? 0.35 : 0.2, `rgba(255,255,255,${soft ? 0.75 : 0.9})`); grd.addColorStop(soft ? 0.7 : 0.55, `rgba(255,255,255,${soft ? 0.3 : 0.25})`); grd.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = grd; g.fillRect(0, 0, S, S);

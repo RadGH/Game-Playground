@@ -6,12 +6,13 @@ import * as THREE from 'three';
 import { N, WATER } from '../sim/worldgen.js';
 import { DIRS, STRUCT } from '../sim/consts.js';
 import { YS, CHUNK, CN, groundY } from './units.js';
+import { makeCanvas } from './canvas.js';
 
 const WIDTH = [0, 0.52, 0.78, 0.94];
 const COLS = 4;      // atlas columns: 0 street, 1 avenue, 2 highway, 3 concrete
 
 function roadAtlas() {
-  const w = 256, h = 256, c = new OffscreenCanvas(w * COLS, h), g = c.getContext('2d');
+  const w = 256, h = 256, c = makeCanvas(w * COLS, h), g = c.getContext('2d');
   let s = 11; const rnd = () => ((s = (s * 1103515245 + 12345) >>> 0) / 4294967296);
   const asphalt = (x0, base) => {
     g.fillStyle = base; g.fillRect(x0, 0, w, h);

@@ -5,13 +5,14 @@
 // Built in metres, then scaled into Railbloom's draw units by the caller (a tile is 16 m).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { makeCanvas } from '../render/canvas.js';
 
 const C = 128, COLS = 4, ROWS = 4;                // atlas: 4 × 4 cells of 128 px
 const CELL = { cabin: 0, boom: 1, cowl: 2, fin: 3, metal: 4, blade: 5, bucket: 6, hiker: 7, tent: 8, hbody: 9, hglass: 10, hglow: 11, rope: 12 };
 let ATLAS = null;
 function atlas() {
   if (ATLAS) return ATLAS;
-  const cv = new OffscreenCanvas(C * COLS, C * ROWS), g = cv.getContext('2d');
+  const cv = makeCanvas(C * COLS, C * ROWS), g = cv.getContext('2d');
   let s = 17; const rnd = () => ((s = (s * 1103515245 + 12345) >>> 0) / 4294967296);
   const cell = (k, f) => { g.save(); g.translate((k % COLS) * C, Math.floor(k / COLS) * C); g.beginPath(); g.rect(0, 0, C, C); g.clip(); f(g); g.restore(); };
   const grain = (a = 0.06, n = 260) => { for (let k = 0; k < n; k++) { g.fillStyle = `rgba(0,0,0,${rnd() * a})`; g.fillRect(rnd() * C, rnd() * C, 2, 2); } };
@@ -98,7 +99,7 @@ export function buildHelicopter() {
   const bladesMesh = new THREE.Mesh(blades, mat); bladesMesh.castShadow = true;
   rotor.add(bladesMesh);
   // the blur of the turning rotor (a faint disc, one material made once)
-  const discTex = (() => { const S = 128, cv = new OffscreenCanvas(S, S), g = cv.getContext('2d'); const gr = g.createRadialGradient(S / 2, S / 2, S * 0.05, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(40,44,50,0.0)'); gr.addColorStop(0.2, 'rgba(40,44,50,0.35)'); gr.addColorStop(0.9, 'rgba(60,64,70,0.28)'); gr.addColorStop(0.97, 'rgba(242,194,48,0.55)'); gr.addColorStop(1, 'rgba(242,194,48,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const discTex = (() => { const S = 128, cv = makeCanvas(S, S), g = cv.getContext('2d'); const gr = g.createRadialGradient(S / 2, S / 2, S * 0.05, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(40,44,50,0.0)'); gr.addColorStop(0.2, 'rgba(40,44,50,0.35)'); gr.addColorStop(0.9, 'rgba(60,64,70,0.28)'); gr.addColorStop(0.97, 'rgba(242,194,48,0.55)'); gr.addColorStop(1, 'rgba(242,194,48,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const disc = new THREE.Mesh(new THREE.CircleGeometry(5.2, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: discTex, transparent: true, depthWrite: false, opacity: 0.8, side: THREE.DoubleSide }));
   disc.position.set(0, 3.3, -0.2); disc.renderOrder = 4;
   root.add(rotor, disc);
@@ -157,7 +158,7 @@ export function buildHoverCar() {
 
 // ---------------------------------------------------------------- markers + shadows (draw units)
 function gradTex(kind) {
-  const S = 128, cv = new OffscreenCanvas(S, S), g = cv.getContext('2d');
+  const S = 128, cv = makeCanvas(S, S), g = cv.getContext('2d');
   if (kind === 'beam') { const gr = g.createLinearGradient(0, 0, 0, S); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.7, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0.85)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); }
   else if (kind === 'ring') { const gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(255,255,255,0.08)'); gr.addColorStop(0.78, 'rgba(255,255,255,0.18)'); gr.addColorStop(0.86, 'rgba(255,255,255,1)'); gr.addColorStop(0.95, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); }
   else { const gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(0,0,0,0.55)'); gr.addColorStop(0.55, 'rgba(0,0,0,0.38)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); }

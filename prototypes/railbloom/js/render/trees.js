@@ -5,9 +5,10 @@ import * as THREE from 'three';
 import { N, LAND } from '../sim/worldgen.js';
 import { CHUNK, CN, groundY } from './units.js';
 import { hash01 } from '../sim/rng.js';
+import { makeCanvas } from './canvas.js';
 
 function leafTexture() {
-  const S = 128, c = new OffscreenCanvas(S, S), g = c.getContext('2d');
+  const S = 128, c = makeCanvas(S, S), g = c.getContext('2d');
   g.fillStyle = '#3e6630'; g.fillRect(0, 0, S, S);
   let s = 3; const rnd = () => ((s = (s * 1103515245 + 12345) >>> 0) / 4294967296);
   for (let k = 0; k < 520; k++) {        // overlapping broad leaves, light on top
@@ -20,7 +21,7 @@ function leafTexture() {
   return t;
 }
 function barkTexture() {
-  const c = new OffscreenCanvas(32, 64), g = c.getContext('2d');
+  const c = makeCanvas(32, 64), g = c.getContext('2d');
   g.fillStyle = '#5a4434'; g.fillRect(0, 0, 32, 64);
   for (let x = 0; x < 32; x += 4) { g.fillStyle = `rgba(30,20,14,${0.3 + (x % 8) / 20})`; g.fillRect(x, 0, 2, 64); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;

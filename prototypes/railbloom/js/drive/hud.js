@@ -7,6 +7,7 @@ import { icon } from '../ui/icons.js';
 import { N, WATER } from '../sim/worldgen.js';
 import { fmt } from '../../../../shared/format.js';
 import { distText } from './missions.js';
+import { makeCanvas } from '../render/canvas.js';
 
 /** "1:05" from seconds. */
 export function clock(s) { s = Math.max(0, Math.floor(s)); return `${fmt(Math.floor(s / 60))}:${String(s % 60).padStart(2, '0')}`; }
@@ -68,7 +69,7 @@ export function createDriveHud({ onExit, onBoard }) {
   function setBig(v) { big = v; mapBtn.classList.toggle('big', big); root.classList.toggle('rb-drv-mapbig', big); layout(); }
 
   // ---- the map, painted once: water, land by height, woods, roads, buildings
-  const base = new OffscreenCanvas(N, N), bg = base.getContext('2d');
+  const base = makeCanvas(N, N), bg = base.getContext('2d');
   function paintMap(M) {
     const W = M.world, img = bg.createImageData(N, N);
     for (let z = 0; z < N; z++) for (let x = 0; x < N; x++) {

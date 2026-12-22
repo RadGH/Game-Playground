@@ -3,7 +3,7 @@
 .rb-drv { position: fixed; inset: 0; z-index: 24; pointer-events: none; --drv-top: 64px; --drv-bottom: 0px; color: var(--rb-ink); font-family: var(--rb-font); }
 .rb-drv[hidden] { display: none; }
 .rb-drv button { pointer-events: auto; }
-.rb-drv kbd { font: 800 10px var(--rb-font); padding: 1px 5px; border-radius: 5px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .18); color: var(--rb-dim); }
+.rb-drv kbd { font: 800 12px var(--rb-font); padding: 1px 5px; border-radius: 5px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .18); color: var(--rb-dim); }
 .rb-drv kbd[hidden] { display: none; }
 
 /* top row: Exit · the objective · the clock */
@@ -28,7 +28,7 @@
   .rb-drv-clock { flex-direction: row; gap: 8px; min-height: 46px; }
 }
 .rb-drv-clock b { font: 800 18px var(--rb-head); font-variant-numeric: tabular-nums; }
-.rb-drv-clock small { font: 700 11px var(--rb-font); color: var(--rb-amber); white-space: nowrap; }
+.rb-drv-clock small { font: 700 12px var(--rb-font); color: var(--rb-amber); white-space: nowrap; }
 .rb-drv-clock small.silver { color: #cfd8e2; } .rb-drv-clock small.bronze { color: #e0a070; } .rb-drv-clock small.late { color: var(--rb-coral); }
 
 /* left column: speed, height, water tank, bumps */
@@ -115,3 +115,4 @@
 .rb-drv-get.sci > i { color: var(--rb-sky); } .rb-drv-get.ok > i { color: var(--rb-mint); }
 .rb-drv-foot { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; width: 100%; }
 .rb-drv-foot .rb-btn { flex: 1 1 auto; }
+.rb-drv-chip small { font-size: 12px; }

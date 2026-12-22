@@ -6,6 +6,7 @@ import { N } from '../sim/worldgen.js';
 import { BST } from '../sim/consts.js';
 import { YS, CHUNK, CN } from './units.js';
 import { hash01 } from '../sim/rng.js';
+import { makeCanvas } from './canvas.js';
 
 export const FLOOR = 0.22;
 const AC = 8, AR = 5;     // atlas columns × rows
@@ -21,7 +22,7 @@ const PALETTE = {
 const ROOF_TINT = { res: ['#8a4a3a', '#6e5a52', '#5a6070', '#7a4434'], com: ['#77797c', '#8a8c8e', '#6a6c70'], ind: ['#6a6660', '#76706a'], civic: ['#7a7c80', '#5f7a62'] };
 
 function atlases() {
-  const C = 128, cv = new OffscreenCanvas(C * AC, C * AR), lv = new OffscreenCanvas(C * AC, C * AR);
+  const C = 128, cv = makeCanvas(C * AC, C * AR), lv = makeCanvas(C * AC, C * AR);
   const g = cv.getContext('2d'), l = lv.getContext('2d');
   l.fillStyle = '#000'; l.fillRect(0, 0, C * AC, C * AR);
   let s = 5; const rnd = () => ((s = (s * 1103515245 + 12345) >>> 0) / 4294967296);

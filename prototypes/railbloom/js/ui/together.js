@@ -18,6 +18,7 @@ import { account } from '../../../../shared/rgs-account.js';
 import { createRemoteHost, cleanCode, cleanName, MAX_SEATS } from '../client/net-host.js';
 import { generateRegion, MAP_KINDS, N, LAND, WATER, PARCEL } from '../sim/worldgen.js';
 import { groundY } from '../render/units.js';
+import { makeCanvas } from '../render/canvas.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const PREF_KEY = 'railbloom.together';
@@ -250,7 +251,7 @@ export function createTogether(app) {
       if (x % PARCEL === 0 || z % PARCEL === 0) c = c.map(v => v * 0.75);
       const o = i * 4; img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255;
     }
-    const t = new OffscreenCanvas(N, N); t.getContext('2d').putImageData(img, 0, 0);
+    const t = makeCanvas(N, N); t.getContext('2d').putImageData(img, 0, 0);
     g.imageSmoothingEnabled = true; g.drawImage(t, 0, 0, cv.width, cv.height);
   }
 

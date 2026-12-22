@@ -44,6 +44,7 @@ import { startCloud } from './client/cloud.js';
 import { createDrive } from './drive/drive.js';
 import { createAudio, settingsHtml as audioSettingsHtml, bindSettings as bindAudioSettings } from './audio/audio.js';
 import { createFires } from './render/fires.js';
+import { makeCanvas } from './render/canvas.js';
 
 const url = p => new URL(p, import.meta.url);
 const bootText = document.getElementById('boot-text'), bootFill = document.getElementById('boot-fill');
@@ -271,7 +272,7 @@ function paintMap(cv, W) {
     if (x % PARCEL === 0 || z % PARCEL === 0) c = c.map(v => v * 0.75);
     const o = i * 4; img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255;
   }
-  const t = new OffscreenCanvas(N, N); t.getContext('2d').putImageData(img, 0, 0);
+  const t = makeCanvas(N, N); t.getContext('2d').putImageData(img, 0, 0);
   g.imageSmoothingEnabled = true; g.drawImage(t, 0, 0, cv.width, cv.height);
 }
 

@@ -1,6 +1,16 @@
 {
   "entries": [
     {
+      "id": "2026-12-22-gear-fit",
+      "date": "2026-12-22",
+      "title": "Better-fitting gear and painted war machines",
+      "items": [
+        "Strike troopers' elbow, knee and wrist guards now sit snug on their arms and legs instead of floating around them.",
+        "The medic's satchel sits on the hip, and power armour is a clean off-white.",
+        "Attack helicopters' rocket pods, jets' missiles and scout pods, bombers' heavy parts and the walking bomb's casing are now painted."
+      ]
+    },
+    {
       "id": "2026-12-22-long-worlds",
       "date": "2026-12-22",
       "title": "Play as an empire or a hero alone, a helper while you are away, the world's story, a slower pace",

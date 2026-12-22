@@ -1540,6 +1540,21 @@ lands, then sockets) → `OUTFITS="fieldgrey strikeline vanguard shadeweave fiel
   keeps the faction's cape). Paint livery pieces in mid tones: the tint keeps their brightness (`0.45 + L × 2.1`).
 - **Checks:** `tests/qa-poke.mjs` knows a `chest` band (the vest on spine_03: only the torso's points; the arms in the arm
   holes are not counted). Fellhost `look.wear` (troop-look.js) swaps single pieces over a set (the field medic).
+- **R9b rules (2026-12-22, lead: "elbow pads, glove cuffs and knee pads float as big loose hoops")**:
+  - A rigid band rides its bone; the skin near a joint does not (it is blended with the next bone and folds in when the limb
+    bends: the gun arm's forearm skin at t <= 0.1 goes 13-25 mm in at idle / shoot). Put straps where the skin follows the bone
+    (forearm t 0.2-0.7, shin below the knee) and let a hard part (a cap) reach over the joint instead. Measure before moving:
+    the posed skin vs a rigid ride on the bone, per slice (`tests/limb-follow.mjs`; numbers in README R9b).
+  - qa-poke only counts the body coming THROUGH a band; a band standing off the body passes. `tests/band-gap.mjs` measures the
+    other side (gap to the skin, median and loosest of 64 cells round each band, per pose; clip `bind` = the fit itself).
+  - A thin dark strap reads as a hoop at 1 cm off the skin where a long bracer reads as armour: snug straps use `fit_spread: 0`
+    (the skin radius at the sample, not its neighbours' largest), 2 mm room, a 5 mm wall. Not at the wrist end of a cuff: the
+    bent wrist came through (11 % in the lunge).
+  - Recolouring a painting to near-white: keep its shadows off the painting's grey background (r9_recolour.py `sat_dark`), or
+    align.py's background key cuts them out (5 % of the figure keyed: holes). Re-align a prop with the flags it was painted
+    with (`fitWidth` props: `--fit-width`; paint.mjs adds it itself) — without it the glove cuff's fit moved 1.02 -> 1.10.
+  - `OUTFITS=<o> tools/rebuild-body.sh` re-saves EVERY outfit texture (head_clean, robe_paint, publish) with small drift
+    (0.05-6 % of pixels): commit only the outfit you re-baked, put the others back.
 
 ## 3. Bake + export
 `tools/rebuild-body.sh <body…>` = swap-in pieces → fit → face layer → align + bake every painted outfit (+ `head`, the

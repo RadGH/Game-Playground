@@ -412,12 +412,13 @@ def fit_r(F, t, ang, spread=1):
     return max(vals) if vals else None
 
 
-def band_rings(F, ts, pad, n=20, z_of=None):
-    """Rings (inner surface) at each t: the skin radius + pad(t, angle) all round, bumps smoothed outward only."""
+def band_rings(F, ts, pad, n=20, z_of=None, spread=1):
+    """Rings (inner surface) at each t: the skin radius + pad(t, angle) all round, bumps smoothed outward only.
+    spread: neighbouring fit samples (each way) the radius is the largest of (R9b: 0 for snug straps, build.fit_spread)."""
     rings = []
     z_of = z_of or (lambda t: t * F["L"])
     for t in ts:
-        rs = [fit_r(F, t, 2 * math.pi * i / n) for i in range(n)]
+        rs = [fit_r(F, t, 2 * math.pi * i / n, spread) for i in range(n)]
         known = [r for r in rs if r] or [0.04]; rs = [r or max(known) for r in rs]
         rs = [max(rs[i], (rs[i - 1] + rs[i] + rs[(i + 1) % n]) / 3) for i in range(n)]
         rings.append([Vector((math.cos(2 * math.pi * i / n) * (r + pad(t, 2 * math.pi * i / n)),
@@ -443,9 +444,9 @@ def thick_band(bm, inner, thick, lip=0.0):
     return outer
 
 
-def band_point(F, t, ang, out, z_of=None):
+def band_point(F, t, ang, out, z_of=None, spread=1):
     """A point `out` metres outside the skin at (t, angle) — where studs, buckles and pouches go."""
-    r = fit_r(F, t, ang) or 0.05; z = (z_of or (lambda t_: t_ * F["L"]))(t)
+    r = fit_r(F, t, ang, spread) or 0.05; z = (z_of or (lambda t_: t_ * F["L"]))(t)
     return Vector((math.cos(ang) * (r + out), math.sin(ang) * (r + out), z)), Vector((math.cos(ang), math.sin(ang), 0))
 
 
@@ -1944,9 +1945,13 @@ def build_mesh(pid):
             neck = p + Vector((0, 0, 0.07)); loft(bm, [ring(neck + Vector((0, 0, dz)), 0.014, 0.014, 8) for dz in (-0.006, 0.012, 0.02)], cap0=False, cap1=True)
             p2, n2 = band_point(F, zc, ang, po(zc, ang) + 0.002, zf); plate_on(bm, p2 - Vector((0, 0, 0.03)), n2, Vector((0, 0, 1)), 0.022, 0.1, 0.006, 2, sink=0.004)
         if "satchel" in parts:   # R9: a medic's satchel at the left hip (square bag with a flap), hanging off the belt
-            ang = -math.pi / 2 + 1.25; p, nrm = band_point(F, zc - 0.105, ang, po(zc - 0.105, ang) + 0.04, zf)
+            # R9b (2026-12-22, lead: "the satchel sits 4 cm off the hip"): its back was 4 cm outside the belt's wall; now it
+            # lies on the hip (build.satchel_out, metres outside the belt's wall at the bag's middle; its back sinks 8 mm),
+            # a little further round to the side (the thigh swings forward and back under the front of the hip)
+            ang = -math.pi / 2 + spec.get("satchel_a", 1.25); so = spec.get("satchel_out", 0.04)
+            p, nrm = band_point(F, zc - 0.105, ang, po(zc - 0.105, ang) + so, zf)
             plate_on(bm, p, nrm, Vector((0, 0, 1)), 0.19, 0.17, 0.075, 3)
-            p2, n2 = band_point(F, zc - 0.05, ang, po(zc - 0.05, ang) + 0.082, zf); plate_on(bm, p2 + Vector((0, 0, -0.004)), n2, Vector((0, 0, 1)), 0.2, 0.08, 0.012, 2, sink=0.005)
+            p2, n2 = band_point(F, zc - 0.05, ang, po(zc - 0.05, ang) + so + 0.042, zf); plate_on(bm, p2 + Vector((0, 0, -0.004)), n2, Vector((0, 0, 1)), 0.2, 0.08, 0.012, 2, sink=0.005)
             for dx in (-0.07, 0.07):
                 side = Vector((0, 0, 1)).cross(nrm).normalized(); p3, n3 = band_point(F, zc, ang, po(zc, ang) + 0.002, zf)
                 plate_on(bm, p3 + side * dx - Vector((0, 0, 0.035)), n3, Vector((0, 0, 1)), 0.022, 0.08, 0.006, 1, sink=0.004)
@@ -1964,6 +1969,7 @@ def build_mesh(pid):
         #   boot_cuff: a big fold-down cuff on the upper shin, wide at its top (build.flare); parts fold (a rolled lip),
         #              strap (a buckled strap round the middle)
         kind = "shin" if shape == "boot_cuff" else "forearm"; F = limb_fit(kind)
+        sp = spec.get("fit_spread", 1)   # R9b: 0 = the skin radius at the sample itself (snug elastic straps), not its neighbours' largest
         t0, t1 = spec.get("t", {"bracer": [0.28, 0.74], "gauntlet_cuff": [0.7, 0.96], "boot_cuff": [0.1, 0.4]}[shape])
         fl = spec.get("flare", {"bracer": 0.0, "gauntlet_cuff": 0.034, "boot_cuff": 0.034}[shape])
         base = spec.get("pad", {"bracer": 0.007, "gauntlet_cuff": 0.012, "boot_cuff": 0.012}[shape])
@@ -1991,8 +1997,8 @@ def build_mesh(pid):
                 if t <= tc + 0.03: u = (t - tc) / 0.03; return cuff + (shaft + 0.002 - cuff) * (u * u * (3 - 2 * u))
                 u = (t - tc - 0.03) / max(1e-6, t1 - tc - 0.03); return shaft + 0.002 - 0.004 * u
             ts = [t0 + (tc - t0) * i / 7 for i in range(8)] + [tc + 0.01, tc + 0.02, tc + 0.03] + [tc + 0.03 + (t1 - tc - 0.03) * i / 4 for i in range(1, 5)]
-            outer = band_rings(F, ts, off, n=24)
-            inner = band_rings(F, ts, lambda t, a: max(0.0005 if CLEAN else 0.0025, off(t) - wall), n=24)   # G21: a wall at least ~3.5 mm thick at the shaft's end (1.5 mm made needles)
+            outer = band_rings(F, ts, off, n=24, spread=sp)
+            inner = band_rings(F, ts, lambda t, a: max(0.0005 if CLEAN else 0.0025, off(t) - wall), n=24, spread=sp)   # G21: a wall at least ~3.5 mm thick at the shaft's end (1.5 mm made needles)
             lip = spec.get("lip", 0.007 if ("fold" in parts or shape == "gauntlet_cuff") else 0.004)
             def push(r, k): return [Vector((p.x, p.y, 0)).normalized() * (Vector((p.x, p.y, 0)).length + k) + Vector((0, 0, p.z)) for p in r]
             # the rolled top edge: a ring a little above the top, pushed out by the lip, then round into the inside wall
@@ -2014,7 +2020,7 @@ def build_mesh(pid):
             bmesh.ops.remove_doubles(bm, verts=[v for r in vs for v in r], dist=0.0002)
             pad = off; th = 0.0
         else:
-            inner = band_rings(F, ts, pad, n=20)
+            inner = band_rings(F, ts, pad, n=20, spread=sp)
             thick_band(bm, inner, th, lip=0.006 if ("fold" in parts or shape == "gauntlet_cuff") else 0.002)
         # the outer side: the back of the forearm (up in the rest T-pose: -x of the band frame), the outside of the shin
         outer_ang = math.pi
@@ -2029,11 +2035,11 @@ def build_mesh(pid):
                 p, nrm = band_point(F, t, outer_ang, pad(t, outer_ang) + th + 0.004); path.append(p); radii.append(0.014)
             tube(bm, path, radii, n=6, flat=(Vector((0, 1, 0)), 0.45), cap1=True)
         if "kneepad" in parts:   # R9 (2026-12-18): a domed hard pad over the front of the knee (a boot_cuff band round the knee)
-            tk = spec.get("pad_t", (t0 + t1) / 2); p, nrm = band_point(F, tk, -math.pi / 2, pad(tk, -math.pi / 2) + th - 0.004)
+            tk = spec.get("pad_t", (t0 + t1) / 2); p, nrm = band_point(F, tk, -math.pi / 2, pad(tk, -math.pi / 2) + th - 0.004, spread=sp)
             dome(bm, p, nrm, Vector((0, 0, -1)), spec.get("pad_w", 0.1), spec.get("pad_h", 0.12), spec.get("pad_d", 0.03), seg=(14, 8))
         if "elbowpad" in parts:  # R9: a domed hard pad over the point of the elbow (a bracer band high on the forearm)
             tk = spec.get("pad_t", t0 + 0.25 * (t1 - t0)); ea = spec.get("pad_a", math.pi / 2)
-            p, nrm = band_point(F, tk, ea, pad(tk, ea) + th - 0.004)
+            p, nrm = band_point(F, tk, ea, pad(tk, ea) + th - 0.004, spread=sp)
             dome(bm, p, nrm, Vector((0, 0, -1)), spec.get("pad_w", 0.075), spec.get("pad_h", 0.09), spec.get("pad_d", 0.024), seg=(14, 8))
         if "plate" in parts:     # R9: a hard shell plate down the outer side of a band (power armour vambraces / greaves)
             tk = (t0 + t1) / 2; ea = spec.get("plate_a", outer_ang)

@@ -29034,10 +29034,14 @@
      "elbowpad"
     ],
     "t": [
-     0,
-     0.2
+     0.2,
+     0.32
     ],
-    "thick": 0.007
+    "pad": 0.002,
+    "thick": 0.005,
+    "fit_spread": 0,
+    "pad_t": 0.14,
+    "pad_h": 0.1
    },
    "place": {
     "anchor": "forearm",
@@ -29055,7 +29059,13 @@
    "texture": 512,
    "build": {
     "shape": "gauntlet_cuff",
-    "flare": 0.028
+    "flare": 0.008,
+    "cuff": 0.01,
+    "t3": [
+     0.72,
+     0.84,
+     0.94
+    ]
    },
    "place": {
     "anchor": "forearm",
@@ -29075,17 +29085,19 @@
     "shape": "boot_cuff",
     "profile": false,
     "t": [
-     -0.02,
-     0.15
+     0.05,
+     0.16
     ],
-    "pad": 0.006,
-    "thick": 0.008,
+    "pad": 0.002,
+    "thick": 0.005,
     "flare": 0,
     "parts": [
      "kneepad"
     ],
-    "pad_t": 0.065,
-    "pad_h": 0.1
+    "pad_t": 0.02,
+    "pad_h": 0.11,
+    "pad_w": 0.095,
+    "fit_spread": 0
    },
    "place": {
     "anchor": "shin",
@@ -29452,7 +29464,7 @@
   "belt_fieldgrey_medic": {
    "name": "Medic's Webbing Belt",
    "kind": "belt",
-   "texture": 512,
+   "texture": 1024,
    "build": {
     "shape": "belt",
     "parts": [
@@ -29460,7 +29472,9 @@
      "canteen",
      "satchel"
     ],
-    "height": 0.055
+    "height": 0.055,
+    "satchel_out": 0.004,
+    "satchel_a": 1.75
    },
    "place": {
     "anchor": "waist"

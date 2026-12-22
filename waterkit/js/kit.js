@@ -14,6 +14,8 @@ export { waterMaterial, waterAttributes, rippleNormals, WK, LOOKS, REFLECTIONS }
 import { WK } from './shader.js';
 
 /** For a game drawing its own water geometry with waterMaterial: the clock and the weather, once a frame. */
+/** A world drawn in units other than metres (Railbloom: 1 unit = a 16 m tile): waves, ripples and splashes keep their real size. */
+export function setWaterScale(metresPerUnit = 1) { WK.uWkScale.value = metresPerUnit; }
 export function tickWater(t, { rain = null, wind = null, sky = null, shine = null } = {}) {
   WK.uWkTime.value = t;
   if (rain != null) WK.uWkRain.value = Math.max(0, Math.min(1, rain));
@@ -24,4 +26,4 @@ export function tickWater(t, { rain = null, wind = null, sky = null, shine = nul
 }
 /** A ring on the water at (x, z) now (a game's own splash; createWaterView.splash also throws droplets). */
 let ring = 0;
-export function waterRing(x, z, strength = 1) { WK.uWkSplash.value[ring].set(x, z, WK.uWkTime.value, strength); ring = (ring + 1) % WK.uWkSplash.value.length; }
+export function waterRing(x, z, strength = 1) { const s = WK.uWkScale.value; WK.uWkSplash.value[ring].set(x * s, z * s, WK.uWkTime.value, strength); ring = (ring + 1) % WK.uWkSplash.value.length; }

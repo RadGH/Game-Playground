@@ -1,0 +1,9 @@
+{
+  "_doc": "The four ages. An age starts in the calendar year OR when total research reaches its points, whichever comes first.",
+  "list": [
+    { "id": 0, "name": "Today", "year": 2026, "research": 0, "blurb": "Streets, buses and diesel trains." },
+    { "id": 1, "name": "Smart Age", "year": 2045, "research": 6000, "blurb": "Glass and timber towers, solar roofs, high-speed rail." },
+    { "id": 2, "name": "Green Age", "year": 2068, "research": 20000, "blurb": "Vertical gardens, maglev, air taxis, the first fusion plants." },
+    { "id": 3, "name": "Neon Age", "year": 2092, "research": 48000, "blurb": "Neon skylines, arcologies, hyperloops and sky cabins." }
+  ]
+}

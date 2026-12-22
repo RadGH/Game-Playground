@@ -16,7 +16,7 @@ import * as THREE from 'three';
 
 /** Uniforms every water material shares: time, weather, sky colour, splash rings, flow on/off, extra shine. */
 export const WK = {
-  uWkTime: { value: 0 }, uWkRain: { value: 0 }, uWkWind: { value: 0.3 }, uWkFlowOn: { value: 1 }, uWkShine: { value: 0 }, uWkSplashLive: { value: 0 },
+  uWkTime: { value: 0 }, uWkScale: { value: 1 }, uWkRain: { value: 0 }, uWkWind: { value: 0.3 }, uWkFlowOn: { value: 1 }, uWkShine: { value: 0 }, uWkSplashLive: { value: 0 },
   uWkSky: { value: new THREE.Color(0.55, 0.7, 0.86) },
   uWkSplash: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, 0, -99, 0)) },
   tWkMirror: { value: null }, uWkMirrorMat: { value: new THREE.Matrix4() }, uWkMirrorY: { value: -1e5 },
@@ -45,15 +45,16 @@ const WAVE_GLSL = /* glsl */`
 const VERT_COMMON = /* glsl */`
   attribute vec4 aWater; attribute float aFoam;
   varying vec4 vWk; varying float vWkFoam; varying vec3 vWkP;
-  uniform float uWkTime; uniform vec4 uWkC; uniform float uWkDir;
+  uniform float uWkTime; uniform vec4 uWkC; uniform float uWkDir; uniform float uWkScale;
   ${WAVE_GLSL}`;
 const VERT_BEGIN = /* glsl */`
   vWk = aWater; vWkFoam = aFoam;
   vec4 wkWp = modelMatrix * vec4(transformed, 1.0);
+  wkWp.xyz *= uWkScale;   // metres: a world drawn in bigger units (Railbloom: 16 m tiles) sets WK.uWkScale
   #if WK_Q >= 1
   if (uWkC.z > 0.0) {
     float dmp = smoothstep(0.0, 1.5, aWater.x);
-    transformed.y += wkWaveHG(wkWp.xz, uWkTime).x * uWkC.z * dmp;
+    transformed.y += wkWaveHG(wkWp.xz, uWkTime).x * uWkC.z * dmp / uWkScale;
     // rolling crests: the water moves a little toward each crest and back (Gerstner-style lean); the height stays
     // bodies.js waveHG, so what floats and what is drawn agree
     float L = max(0.5, uWkC.w);
@@ -61,7 +62,7 @@ const VERT_BEGIN = /* glsl */`
       float off = i == 0 ? 0.0 : (i == 1 ? 0.6 : -0.9), ls = i == 0 ? 1.0 : (i == 1 ? 0.61 : 0.37), as = i == 0 ? 0.55 : (i == 1 ? 0.3 : 0.15);
       vec2 d = vec2(cos(uWkDir + off), sin(uWkDir + off));
       float k = 6.283185307 / (L * ls), w = sqrt(9.81 * k) * 0.6;
-      transformed.xz += d * cos(k * dot(d, wkWp.xz) - w * uWkTime + float(i) * 1.7) * as * uWkC.z * 0.7 * dmp;
+      transformed.xz += d * cos(k * dot(d, wkWp.xz) - w * uWkTime + float(i) * 1.7) * as * uWkC.z * 0.7 * dmp / uWkScale;
     }
   }
   #endif

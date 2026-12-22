@@ -249,9 +249,8 @@ test('T6: the townsfolk cars are road cars; the boats and the sled have no wheel
 // ------------------------------------------------------------------------------------------------ Crownmarch R9 (2026-12-18)
 const R9_MARKS = { tank_light: ['plating', 'skirts'], tank_medium: ['blocks', 'roofgun'], fieldgun: ['heavy'], howitzer: ['long'], ray_tank: ['heavy'], walker: ['shoulder', 'plates'],
   helicopter: ['rockets'], jet: ['missiles', 'pod'], bomber: ['big'], sparker: ['big'] };
-// Mark sheets still painted from clay: Codex hit its usage limit on 2026-12-18 (resets 11:43). Repaint, bake, pack, then empty this list:
-//   node vehiclekit/tools/paint.mjs helicopter jet bomber sparker --marks && python vehiclekit/tools/vk_bake.py jet bomber sparker && python vehiclekit/tools/vk_bake.py helicopter --trust front,back && python vehiclekit/tools/vk_pack.py
-const R9_MARKS_PENDING = ['helicopter', 'jet', 'bomber', 'sparker'];
+// Mark sheets still painted from clay (none since R9b, 2026-12-22: the four Codex could not paint on 12-18 are painted)
+const R9_MARKS_PENDING = [];
 const R9_BUDGET = { bomber: 4000, destroyer: 4000, sparker: 1500, satellite: 1500, missile: 1500 };
 test('R9: sixteen war machines — crewless, budgets for crowds, few draws, one 256 tile each, painted, marks hidden until shown', () => {
   for (const id of R9) {

@@ -68,9 +68,14 @@ const CASES = [
     // walk / run / lunge (5 / 8 / 20 %, the man's run 10 %); the Shadeweave belt's lunge 15.4 % (woman)
     .flatMap(([set, ids]) => ids.map(id => [set, 'prop:' + id, id === 'belt_fieldgrey' ? { idle: 0.01, walk: 0.06, run: 0.11, attack: 0.21 } : id === 'belt_shadeweave' ? { idle: 0.01, walk: 0.01, run: 0.07, attack: 0.16 }
       // the man's tactical glove cuff at idle holding the carbine (the aim stance): 31 % of a few wrist points whatever the cuff's
-      // shape (flare 0.012-0.034, three profiles tried) — the bent hand itself, nothing shows in the close-ups
-      : id === 'glovecuff_strikeline' ? { idle: 0.31, walk: 0.01, run: 0.01, attack: 0.05 } : /belt/.test(id) ? { idle: 0.01, walk: 0.01, run: 0.07, attack: 0.15 }
+      // shape (flare 0.012-0.034, three profiles tried) — the bent hand itself, nothing shows in the close-ups. R9b (2026-12-22):
+      // the cuff made short and snug (flare 0.008, from t 0.72): the same wrist point(s) under fewer covered points, 33.3 %
+      : id === 'glovecuff_strikeline' ? { idle: 0.34, walk: 0.01, run: 0.01, attack: 0.05 } : /belt/.test(id) ? { idle: 0.01, walk: 0.01, run: 0.07, attack: 0.15 }
       : /glovecuff/.test(id) ? { idle: 0.01, walk: 0.01, run: 0.01, attack: 0.05 } : { idle: 0.01, walk: 0.01, run: 0.01, attack: 0.01 }])),
+  // R9b (2026-12-22): the field medic's belt (the satchel seated on the side of the left hip, was 4 cm off it) with the Fieldgrey
+  // belt's ceilings; run 13 %: the one thigh point at the belt's front lower edge that the plain belt has too (1 of 10 = 10 %),
+  // over the 8-9 points the medic belt counts (the satchel itself is clear at the side)
+  ['fieldgrey', 'prop:belt_fieldgrey_medic', { idle: 0.01, walk: 0.06, run: 0.13, attack: 0.21 }, 'belt=belt_fieldgrey_medic'],
   ['strikeline', 'prop:pauldrons_strikeline', { idle: 0.01, walk: 0.01, run: 0.03, attack: 0.11 }],   // (the man's lunge bends the belly out under the rigid vest's front: 10.8 %)
 ];
 // QA_POKE_ONLY=<text>: only the cases whose set, piece or held weapon contains it (a quick re-check after a fix; wpn_ = the weapon idles)
@@ -86,7 +91,8 @@ for (const body of bodies.split(',')) for (const [set, piece, limits, hold] of C
     const run = (stopAt) => page.evaluate(async ([piece, clip, stopAt, hold]) => {
       const THREE = await import('three');
       const a = window.__tabard.actors[0];
-      if (hold && a.worn.mainhand !== hold) { await a.equip('offhand', null); await a.equip('mainhand', hold); } await a._extra?.preload?.([clip]).catch(() => {}); a.play(clip, 0);
+      if (hold && hold.includes('=')) { const [s_, id_] = hold.split('='); if (a.worn[s_] !== id_) await a.equip(s_, id_); }   // R9b: 'slot=item' wears a piece over the set
+      else if (hold && a.worn.mainhand !== hold) { await a.equip('offhand', null); await a.equip('mainhand', hold); } await a._extra?.preload?.([clip]).catch(() => {}); a.play(clip, 0);
       let geo = null, body = null;
       const isProp = piece.startsWith('prop:'), pid = piece.slice(5);
       const kind = !isProp ? null : /belt|sash/.test(pid) ? 'belt' : /bootcuff/.test(pid) ? 'shin' : /pauldrons_strikeline|^vest_/.test(pid) ? 'chest' : 'arm';   // (R9: chest = the plate carrier on spine_03)

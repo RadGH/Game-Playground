@@ -15,7 +15,7 @@ behind the loading card, soldier types baked a frame at a time).
 `?together`; an invite is `?join=CODE`). A phone on the LAN: `http://192.168.1.111:8401/prototypes/crownmarch/`.
 Difficulty from the address: `?diff=0`–`7` (Peaceful … Impossible). Tuning panel: the ` key, ☰ → Tuning, or `?tune` (*Last age reachable*: 20, all the ages; lower it to end a game early). A bot builds
 your solo town: `?play=1&bot=1`; a hero without the chooser: `?hero=wizard:builder` (class:way) (`&collect=1`: one of every building and unit as its age opens), the sim faster: `?speed=4`.
-**Next:** R9b art follow-up (the four Vehicle Kit add-on sheets, the strike trooper cuffs, the medic satchel, the power armour colour); R12 balance, bots, phone pass (the bot towns cannot hold eight seats of war bands at Normal — they fall ~40 min in; a slowed phone still hitches 0.3–0.8 s while soldier types bake in the first minute), publish. R11 (random maps) skipped by the owner.
+**Next:** R12 balance, bots, phone pass (the bot towns cannot hold eight seats of war bands at Normal — they fall ~40 min in; a slowed phone still hitches 0.3–0.8 s while soldier types bake in the first minute), publish. R11 (random maps) skipped by the owner.
 **Parked:** a rivals mode, a hands-on hero mode, random maps (R11 skipped, owner 12-18), turrets that aim at their mark (the kit can; the game keeps them ahead) — all in docs/PLAN.md.
 
 Crownmarch is a co-op strategy game for any number of people on one big map. Each player runs an **empire** (a town that grows
@@ -198,6 +198,8 @@ Round checklist: `D:\playground\agent\crownmarch-checklist.md` ("Rounds (RESUME 
 - **Not yet played by a person.**
 
 ## History
+
+- **R9b (2026-12-22)** — the R9 art follow-up, kits only (no game code): the Vehicle Kit's last four add-on sheets painted (the attack helicopter's rocket pods, the jet's missiles and scout pod, the bomber's big parts, the walking bomb's big casing); Tabard's strike trooper (Strikeline) elbow pads, glove cuffs and knee pads fitted to the limbs (they stood off as loose hoops: the elbow pad's strap sat where the gun arm's skin folds in), the field medic's satchel seated on the side of the hip (was 4 cm off it), the power armour (Vanguard) off-white instead of bone / tan. Before / after pictures: `tests/shots/r9b/` (cmp-*.png; the battle close-up in `after/`). Tabard README "Future soldiers and guns" + Vehicle Kit README "Crownmarch R9".
 
 - **R9 (2026-12-18)** — the late ages (see the Status line; PLAN "R9 — the late ages, as built"). Kits changed by its three art helpers: Tabard (four future soldier sets, six guns), Vehicle Kit (16 war machines and aircraft, mover kinds turret / spin / leg, the atlas 2048 × 4096), House Kit (13 late landmarks, 15 tower tops, steel and energy wall tiers, the Steam / Lightning era looks). Save format 7, protocol 6 (the launch, rift and retire orders).
 

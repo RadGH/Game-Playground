@@ -6,7 +6,8 @@
 > Vanguard (power armour with a glowing visor and light strips) and Shadeweave (stealth suit, hood + mask with glowing lens
 > eyes) — and six guns (service rifle, carbine, long scoped rifle, ray rifle, plasma mortar, sidearm) + an energy blade.
 > New shapes: a fitted `vest` and a `bedroll`; pieces marked `livery` carry a side's colour in Fellhost-style armies without
-> a cape. Section "Future soldiers and guns".
+> a cape. Section "Future soldiers and guns". R9b (2026-12-22): Strikeline's elbow pads, glove cuffs and knee pads fitted to the
+> limbs, the medic's satchel on the hip, Vanguard off-white.
 
 > **Road weapons (2026-12-16, Wyrmroad R5):** five new held props made the §2g way (code pieces → `tools/build-props.sh` → Codex
 > paint → `tools/bake-props.sh`): `road_log` (a mossy log club, pole grip), `road_anchor` (an iron boat anchor, pole grip),
@@ -1337,10 +1338,34 @@ few wrist points in the aim stance whatever the cuff's shape); `tests/qa-hat-nap
 (one point 4.5 mm on the woman's hood in the run left); unit tests Tabard 113/113, Fellhost 97/97. Pictures (64):
 `node avatar-3d/tabard/tests/r9-shots.mjs` → `prototypes/crownmarch/tests/shots/r9/tabard-*.png` (sets: both bodies, front /
 back / walk / shoot or slash / head; guns: held, side + three-quarter). Steps and rules learned: WORKFLOW §2al.
-**Known:** the medic's satchel stands ~4 cm off the hip (a repaint after a move was not possible: Codex was out of uses);
-Codex refused realistic colours on the carbine and long rifle (painted as toy pieces, the carbine recoloured with
+**Known:** Codex refused realistic colours on the carbine and long rifle (painted as toy pieces, the carbine recoloured with
 `tools/r9_recolour.py`, the Shadeweave guards' / belt's / pads' brown leather and brass trims too); the knee pads and the
-tactical glove cuff were reshaped after painting and carry their first painting refitted (`align.py --fit-width`).
+tactical glove cuff were reshaped after painting and carry their first painting refitted (`align.py --fit-width`) — repainted
+in R9b.
+
+**R9b art follow-up (2026-12-22, lead review of the R9 close-ups):**
+- **Strikeline elbow pads, glove cuffs and knee pads** stood off the limbs as big loose hoops. Causes: the elbow pad's strap sat
+  at t 0–0.2 of the forearm, where the gun arm's skin is blended with the upper arm and folds 13–25 mm in at idle / shoot (from
+  t 0.2 on it follows the bone within ~3 mm; `tests/limb-follow.mjs`, per slice against a rigid ride on the bone); the glove cuff flared 2.8 cm
+  (a gauntlet's funnel, wrong for a tactical glove); every band took the largest skin radius of its neighbouring fit samples
+  plus 6–7 mm of room and a 7–8 mm wall. Now (`tools/future-sets.mjs`): the elbow strap at t 0.2–0.32 with the hard cap reaching
+  up over the elbow point, the knee strap at t 0.05–0.16 below the joint with the cap over the knee, both snug (`fit_spread: 0`
+  — new band option in `tb_prop.py`: the skin radius at the sample itself — 2 mm room, a 5 mm wall); the glove cuff a short
+  fitted cuff (flare 0.8 cm from t 0.72; its wrist keeps the usual fit: a snug one let the bent wrist through in the lunge).
+  Gap to the skin (`tests/band-gap.mjs`, median of 64 cells round each band, idle / shoot / walk): elbow pads 10–18 → 2–6 mm,
+  knee pads 11–15 → 3–6 mm, glove cuffs 6–18 → 4–12 mm (their loosest side 20–30 → 8–15 mm). All three repainted by Codex.
+- **Field medic's satchel**: its back was 4 cm outside the belt's wall; now on the side of the left hip, a little behind
+  (`build.satchel_out` 0.004, `satchel_a` 1.75 — new belt options), repainted, a 1024 px texture (the 19 cm bag got ~95 px
+  at 512). Poke-through: a new qa-poke case wears it over Fieldgrey (`slot=item` as the case's fourth field): the thigh
+  points are the plain Fieldgrey belt's (man run 10–11 %, woman run 7–8 %), the bag itself is clear.
+- **Vanguard** armour read bone / tan: both bodies' painting and the shoulder plates, waist ring, vambraces, gauntlet and
+  greave tops recoloured to the helm's off-white (`tools/r9_recolour.py`, now also for a body painting; warm grey shadows so
+  `align.py`'s background key does not take the shaded white for the grey background), re-aligned (the four bands with
+  `--fit-width`, as painted) and re-baked (`OUTFITS=vanguard tools/rebuild-body.sh male female`; only the two vanguard
+  textures kept — the re-bake also re-saved every other outfit with small drift, put back).
+- Pictures: `node avatar-3d/tabard/tests/r9b-shots.mjs before|after` → `prototypes/crownmarch/tests/shots/r9b/<tag>/`;
+  side by side in `r9b/cmp-*.png`. Checks: `qa-mesh` 0 faults on the nine pieces; `qa-poke` Strikeline / Fieldgrey / medic /
+  Vanguard pass (the man's tactical glove cuff idle ceiling 31 → 34 %: the same bent-wrist point under fewer covered points).
 
 ## Rebuild
 

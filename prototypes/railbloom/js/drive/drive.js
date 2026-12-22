@@ -460,8 +460,11 @@ export function createDrive(app) {
     const dist = heli ? 6 + (v.clear || 2) * 1.5 + sp * 0.5 : 3.6 + sp * 0.8;
     const camYaw = cameraYawFor(d.yaw);
     const pitch = clearPitch(d, camYaw, dist, heli ? 60 : 54);
+    // the rig looks at the ground: aim past a vehicle up in the air (its ground point shows nearer the camera) so it sits where a car would
+    const lift = Math.max(0, d.y - world.baseAt(d.x, d.z));
+    const aim = ahead + lift / Math.tan(st.camPitch * Math.PI / 180);
     const kp = 1 - Math.exp(-dt * 9), ky = 1 - Math.exp(-dt * 4), kd = 1 - Math.exp(-dt * 3), kt = 1 - Math.exp(-dt * 2.5);
-    rig.tx += (d.x + fx * ahead - rig.tx) * kp; rig.tz += (d.z + fz * ahead - rig.tz) * kp;
+    rig.tx += (d.x + fx * aim - rig.tx) * kp; rig.tz += (d.z + fz * aim - rig.tz) * kp;
     rig.yaw = lerpAng(rig.yaw, camYaw, ky);
     rig.dist += (dist - rig.dist) * kd;
     st.camPitch += (pitch - st.camPitch) * kt; rig.pitch = st.camPitch;

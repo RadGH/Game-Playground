@@ -39,6 +39,7 @@ import { createRails } from './render/rails.js';
 import { createTraffic } from './render/traffic.js';
 import { createRailUI } from './ui/rail.js';
 import { createModels } from './render/models.js';
+import { startCloud } from './client/cloud.js';
 
 const url = p => new URL(p, import.meta.url);
 const bootText = document.getElementById('boot-text'), bootFill = document.getElementById('boot-fill');
@@ -78,6 +79,7 @@ async function boot() {
     fetch: async (u, o) => { await account.call('/report/railbloom', { method: 'POST', body: JSON.parse(o.body), signal: o.signal }); return { ok: true }; },
   });
   app.saves = saveStore();
+  startCloud(app);
   app.sound = () => {};
   createPadNav({ busy: () => app.mode === 'play' && !app.windows.count(), back: () => { const w = app.windows.top(); if (w) { w.close(); return true; } return false; } });
   tunePanel({ game: 'railbloom', tuning: T, onChange: () => app.host?.tune(T) });
@@ -323,15 +325,16 @@ function stateSummary() {
 
 // ---------------------------------------------------------------- saves
 let autosaveTimer = 0;
-function startAutosave() { clearInterval(autosaveTimer); autosaveTimer = setInterval(() => { if (app.mode === 'play' && app.speed) saveNow(true); }, 120000); }
+function startAutosave() { clearInterval(autosaveTimer); autosaveTimer = setInterval(() => { if (app.mode === 'play' && app.speed && !app.noAutosave) saveNow(true); }, 120000); }
 async function saveNow(quiet = false) {
   if (!app.saveSlot) app.saveSlot = app.saves.newSlot(app.regionName || 'My region');
   const data = await app.host.save();
   const M = app.mirror, pop = M.towns.reduce((s, t) => s + t.pop, 0);
   const ok = await app.saves.write(app.saveSlot, data, { day: M.day, when: dateOf(app.T, M.day), towns: M.towns.length, pop, age: app.D.ages[M.age].name, money: M.money(app.pid) });
+  if (ok) app.cloud?.saveSoon?.();
   if (!quiet) app.toast(ok ? 'Saved' : 'Could not save on this device', ok ? 'good' : 'bad');
 }
-addEventListener('visibilitychange', () => { if (document.hidden && app.mode === 'play') saveNow(true); });
+addEventListener('visibilitychange', () => { if (document.hidden && app.mode === 'play' && !app.noAutosave) saveNow(true); });
 
 function loadWindow() {
   const w = app.windows.open({ id: 'load', title: 'Load a region', size: 'narrow', render() {

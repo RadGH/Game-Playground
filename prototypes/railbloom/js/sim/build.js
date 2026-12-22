@@ -136,11 +136,15 @@ export function planRoad(S, pid, { kind, path }) {
   const y = ground.map((g, k) => wet[k] ? g + 3 : g);
   // existing roads keep their height (a junction is at the old road's level)
   path.forEach(([x, z], k) => { const i = idx(x, z); if (S.road[i]) y[k] = S.roadH[i]; });
-  for (let it = 0; it < 3; it++) {
+  // the ends meet the ground (a bridge always lands on its bank); in between the grade is limited both ways
+  const pin = () => { if (!S.road[first]) y[0] = ground[0]; if (!S.road[last]) y[n - 1] = ground[n - 1]; };
+  for (let it = 0; it < 4; it++) {
+    pin();
     for (let k = 1; k < n; k++) y[k] = Math.min(Math.max(y[k], y[k - 1] - step[k]), y[k - 1] + step[k]);
     for (let k = n - 2; k >= 0; k--) y[k] = Math.min(Math.max(y[k], y[k + 1] - step[k + 1]), y[k + 1] + step[k + 1]);
     for (let k = 0; k < n; k++) if (wet[k]) y[k] = Math.max(y[k], ground[k] + 3);
   }
+  pin();
   const tiles = [];
   const lengths = { ground: 0, bridge: 0, tunnel: 0 };
   let cost = 0;

@@ -12,7 +12,7 @@ import { cmdBuy, cmdShare, cmdGift, cmdRoad, cmdZone, cmdPlace, cmdClear } from 
 import { growDay, growMonth } from './growth.js';
 import { updateGrids } from './utilities.js';
 import { updateMaps } from './maps.js';
-import { townsMonth } from './towns.js';
+import { townsMonth, checkAge } from './towns.js';
 import { makeRng } from './rng.js';
 import { cmdMission } from './missions.js';
 import { feedMonth, feedEvent } from './voice.js';
@@ -74,6 +74,7 @@ export function createSim({ data, tuning, state = null, opts = {} }) {
       townsMonth(S);
       growMonth(S, rng);
       feedMonth(S);
+      checkAge(S);                         // the calendar runs even before the first town
       S._mapsDirty = true;
     }
     S.rngState = rng.state();

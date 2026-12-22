@@ -21,11 +21,11 @@ export default {
     { name: 'report', open: async page => { await esc(page); await page.evaluate(() => window.gameEye.app.report()); await page.waitForSelector('.uk-rep-text'); }, close: esc },
     // R10 (the owner: "How do I play as an empire?"): Play opens "Play as" — Empire and hero / Empire / Hero, and the Keep's army
     { name: 'play-as', open: async (page, ctx) => { await esc(page); await tapOr(page, ctx, '[data-act=play]'); await page.waitForSelector('.cm-playas .cm-pa-role'); await page.waitForTimeout(400); },
-      input: ['click:[data-role=empire]', 'wait:400', 'click:[data-role=both]', 'wait:400'], area: '.uk-win', close: async () => {} },
+      input: ['click:[data-role=empire]', 'wait:400'], area: '.uk-win', close: async () => {} },
     // R8: "The Keep's army" → Change: the difficulty window (all eight levels with their numbers); Choose, then on to the hero
     { name: 'difficulty', open: async (page, ctx) => { await page.locator('.cm-playas .cm-hu-diff').scrollIntoViewIfNeeded(); await tapOr(page, ctx, '.cm-playas .cm-hu-diff [data-diff]'); await page.waitForSelector('.cm-dk-win .cm-dk-level'); await page.waitForTimeout(400); },
       input: ['click:.cm-dk-level[data-dk="4"]', 'wait:400'], area: '.cm-dk-win',
-      close: async (page, ctx) => { await tapOr(page, ctx, '.cm-dk-win [data-dk-go]'); await page.waitForTimeout(400); await tapOr(page, ctx, '.cm-playas [data-go]'); } },
+      close: async (page, ctx) => { await tapOr(page, ctx, '.cm-dk-win [data-dk-go]'); await page.waitForTimeout(400); await tapOr(page, ctx, '.cm-playas [data-role=both]'); await page.waitForTimeout(300); await tapOr(page, ctx, '.cm-playas [data-go]'); } },
     // R6: Empire and hero / Hero go on to the hero chooser (class and way); Begin starts the game
     { name: 'hero-choose', open: async page => { await page.waitForSelector('.cm-hu-choose .cm-hu-class'); await page.waitForTimeout(400); },
       input: ['click:[data-cls=necromancer]', 'wait:400', 'click:[data-type=builder]', 'wait:400'], area: '.uk-win',
@@ -191,7 +191,7 @@ export default {
     // the end of the game: lose (everyone has fallen; Back to the title reloads), then win (the Iron Regent falls) — each its own screen
     { name: 'lose', open: async page => { await page.evaluate(() => { const a = window.crownmarch; a.units.test({ what: 'lose' }); a.units.worker.postMessage({ t: 'speed', speed: 12 }); }); await page.waitForSelector('.cm-end-lose', { timeout: 60000 }); await page.waitForTimeout(600); },
       close: async (page, ctx) => { await tapOr(page, ctx, '[data-end=title]'); await mode(page, 'title'); await page.waitForTimeout(1500); } },
-    { name: 'win', open: async (page, ctx) => { await tapOr(page, ctx, '[data-act=play]'); await page.waitForSelector('.cm-hu-choose [data-go]', { timeout: 15000 }).then(() => tapOr(page, ctx, '.cm-hu-choose [data-go]')).catch(() => {}); await mode(page, 'play'); await page.waitForTimeout(1500); await page.evaluate(() => window.crownmarch.units.test({ what: 'win' })); await page.waitForSelector('.cm-end-win', { timeout: 15000 }); await page.waitForTimeout(600); },
+    { name: 'win', open: async (page, ctx) => { await tapOr(page, ctx, '[data-act=play]'); await page.waitForSelector('.cm-playas [data-go]', { timeout: 15000 }).then(() => tapOr(page, ctx, '.cm-playas [data-go]')).catch(() => {}); await page.waitForSelector('.cm-hu-choose [data-go]', { timeout: 15000 }).then(() => tapOr(page, ctx, '.cm-hu-choose [data-go]')).catch(() => {}); await mode(page, 'play'); await page.waitForTimeout(1500); await page.evaluate(() => window.crownmarch.units.test({ what: 'win' })); await page.waitForSelector('.cm-end-win', { timeout: 15000 }); await page.waitForTimeout(600); },
       input: ['click:[data-end=stay]', 'wait:600'], inputPhone: async page => { await page.locator('[data-end=stay]').tap(); await page.waitForTimeout(600); } },
     // R10: the world's story (☰ This world's story): by day, filter chips
     { name: 'story', open: async (page, ctx) => { await esc(page); await page.evaluate(() => window.crownmarch.menu()); await tapOr(page, ctx, '[data-m=story]'); await page.waitForSelector('.cm-tl-list .cm-tl-row'); await page.waitForTimeout(300); },

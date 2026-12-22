@@ -763,7 +763,7 @@ magic → shot, pierce → arrow, siege → siege, melee → blade; the towers' 
   cleared): 40 Laser Soldiers + 10 Laser Tanks bring him to 1 % before they fall; one Falling Star takes 3 % (12,500 after his
   Spell Ward) — R12's balance.
 
-**R10 — long sessions, as built (2026-12-18).** Long online worlds that hold up for hours and days. The choices the reference
+**R10 — long sessions, as built (2026-12-18 → 12-22).** Long online worlds that hold up for hours and days. The choices the reference
 does not set (all ours, said here once):
 - **The caretaker in full** (`js/sim/bot.js` careThink; the room's *When a player leaves* setting, now worded "A helper keeps
   it going" / "The town waits"): from the moment it takes over (a minute away) it notes the town's level — its workers and
@@ -826,6 +826,27 @@ does not set (all ours, said here once):
   building diffs, facings implied by speed, `watch` (tools only: refused unless the server runs with `tools`, never on a
   stable build — the soak's pages). **Save format 8**, room format 2 (pace, away records). Every older save loads
   (fixtures 1–7 in `tests/fixtures/`, and `room-r9.json.gz` — a world as an R9 room server wrote it).
+- **The 2-hour soak** (`tools/r10-soak.mjs`, 12-22: a real room server in one process, 8 seats — 7 bot players and Ann, played by
+  the bots for 30 game minutes, then away with the helper on — 8 pages on real WebSockets, the clock ×3 = 6 game hours, a
+  graceful restart at the hour; at Peaceful so the towns live — at Normal the eight bot towns fell 21–35 minutes in and the
+  world was lost at 60, which the R9 build does too by ~40, R12's balance): **0 errors**; heap after a full collection
+  36.7 → 38.4 MB over 3 game hours, then (the tool keeping the first world alive) 58.7 → 62.5 MB over 3 more — flat; step
+  3.7–6.2 ms mean, worst 86 ms, the ×3 clock kept; a page **0.38 / 0.89 / 3.0 KB/s** median / p95 / busiest 10 s; the
+  6-hour save **1.06 MB JSON, 153 KB gzipped, 31–45 ms** to write (every 30 s); after the restart 809 slots = 809, the
+  helper back on; Ann back after 5.5 hours: her seat, her town at age 7 with its 82 buildings, the card.
+- **Stalls in the first minutes** (lag report #326, the owner's desktop on the live R9: 11.7 s, 5.5 s, 3.3 s, 2.9 s frozen):
+  three causes. (1) Shaders built in the first frames (31 at the title's first frame; the near characters' 4–7 at each kind's
+  first close-up) → every view of the first minutes (the title's turn, the Crossing at play and far zoom, the trader town of a
+  hero alone) is made and its shaders built (the driver's parallel compile, `shared/shader-warm.js`) behind the loading card,
+  and Fellhost's lazy near characters are warmed before use. (2) Soldier types baked in play in one go (a Tabard body, its
+  paint, face and hair, the clip sampling, the far cards: 0.3–2 s each, several at once when they shared a picture) → the
+  army renderer's `pace` waits a frame between every step. (3) A visit's first Tabard build (its data, face and hair set-up)
+  happened in play when the bakes came from the browser's store → the hero's close-up character is built on the loading card.
+  The building pictures are drawn a frame each. `tools/lag-path.mjs` (title → Play → Play as → the chooser → the first minute
+  → the hero's windows), frames ≥ 250 ms after the loading screen, before (the live build) → after: desktop first visit
+  **13 (worst 1.1 s) → 0 (worst 185 ms)**, second visit **2 (0.83 s) → 0 (95 ms)**; a phone-sized page with the processor 4×
+  slower **43 (worst 2.2 s, 35.7 s frozen in all) → 23 (0.84 s, 19.6 s)** — still glTF reading and face painting in one piece
+  (R12 phone pass). Loading: desktop first visit ~13–14.7 → 15.4 s, second 9.4 → 11.9 s.
 - **Play as, alone** (the owner, 12-18: "How do I play as an empire? It looks like I have to choose a hero"): solo Play opens
   *Play the March* (`js/client/start-ui.js`) — *Empire and hero* (the default, as before), *Empire* (a town, no hero) or *Hero* (a
   hero, no town) — with the Keep's army (the difficulty) on the same screen; its button reads *Begin* for an empire and *Next:

@@ -125,11 +125,14 @@ export function createSessionUI(app, { windows, toast, units, ages, rules, quest
       H.tax && `tax ${H.tax > 0 ? 'up' : 'down'} by ${fmt(Math.abs(H.tax))}`,
     ].filter(Boolean) : [];
     const lost = m.lost || {};
+    // (U1) a hero player has no town (no numbers to show); a wagon not yet unpacked has none to look after
+    const town = !!(m.then && m.now && m.then.gold != null), packed = town && !T.buildings && !N.buildings;
+    const care = !town ? '' : packed ? 'Your wagon waited for you, still packed: there was no town to look after yet.' : m.care ? 'A helper looked after your town: it kept it fed and content, defended it and kept it at the size you left it. It began no age or research and kept half your store.' : 'Your town waited for you: nobody worked it.';
     windows.open({ id: 'away', title: 'While you were away', size: 'narrow', cls: 'cm-awwin', render(body) {
       body.innerHTML = `<div class="cm-aw">
         <p class="cm-aw-kicker">${span(m.secs)} of play went by${m.wallSecs > m.secs + 60 ? ` (you were gone ${span(m.wallSecs)}; the world waited while nobody was in it)` : ''}.</p>
-        <p>${m.care ? 'A helper looked after your town: it kept it fed and content, defended it and kept it at the size you left it. It began no age or research and kept half your store.' : 'Your town waited for you: nobody worked it.'}</p>
-        ${N && T ? `<dl class="cm-aw-grid">${line('Gold', T.gold, N.gold)}${line('Wood', T.wood, N.wood)}${line('Food', T.food, N.food)}${line('People', T.people, N.people)}${line('Buildings', T.buildings, N.buildings)}${N.age !== T.age ? `<div class="cm-aw-row"><dt>Age</dt><dd><b>${esc(ageName(N.age))}</b></dd></div>` : ''}</dl>` : ''}
+        ${care ? `<p>${care}</p>` : ''}
+        ${town ? `<dl class="cm-aw-grid">${line('Gold', T.gold, N.gold)}${line('Wood', T.wood, N.wood)}${line('Food', T.food, N.food)}${line('People', T.people, N.people)}${line('Buildings', T.buildings, N.buildings)}${N.age !== T.age ? `<div class="cm-aw-row"><dt>Age</dt><dd><b>${esc(ageName(N.age))}</b></dd></div>` : ''}</dl>` : ''}
         ${m.hero ? `<p>Your hero: level ${fmt(m.hero.from)}${m.hero.to !== m.hero.from ? ` → <b>${fmt(m.hero.to)}</b>` : ''}${m.hero.lives !== m.hero.livesThen ? ` · ${fmt(m.hero.lives)} ${m.hero.lives === 1 ? 'life' : 'lives'} left` : ''}.</p>` : ''}
         <ul class="cm-aw-list">
           ${lost.soldiers || lost.workers || lost.buildings ? `<li class="cm-bad">Lost: ${[lost.soldiers && `${fmt(lost.soldiers)} ${lost.soldiers === 1 ? 'soldier' : 'soldiers'}`, lost.workers && `${fmt(lost.workers)} ${lost.workers === 1 ? 'worker' : 'workers'}`, lost.buildings && `${fmt(lost.buildings)} ${lost.buildings === 1 ? 'building' : 'buildings'}`].filter(Boolean).join(', ')}</li>` : '<li class="cm-good">Nothing of yours was lost.</li>'}

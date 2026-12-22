@@ -423,7 +423,10 @@ worker's own messages, so the drawing code is unchanged). The choices the refere
   median, 5.0 KB/s 95th percentile. 16 seats: 14 / 20 ms, p95 112 ms (one step in 20 over 60 ms); a page 2.6 / 7.4 KB/s.
   **8 players a world play smoothly, up to ~12 is fine, 16 runs but hitches in fights**; worlds share the droplet's one core,
   so about 16–20 players across all worlds at once. Nothing in the design caps seats: the limit is the sim's cost (16 towns'
-  flow fields and errands) — R10's world-per-worker-thread and time-sliced fields lift it.
+  flow fields and errands). **R10 re-measured (S7), the limit stands:** after R10's cheaper fields and target search, 16 seats
+  step 24 ms busy mean, p95 130 ms (1,487 of 30,000 steps over 60 ms) — crowd steering and workers' paths now lead the profile;
+  a thread per world adds nothing on the droplet's one core, so it was not built. **8 players a world smooth, up to ~12 fine,
+  16 runs with hitches in fights** (12 not re-measured); the 2-hour 8-seat soak below is the long-session proof.
 - **Ports.** 8730 ws dev, 8731 wss dev, **8732 the live server** (127.0.0.1 on the droplet behind Caddy's
   `/ws/crownmarch`), 8733 wss stable on the LAN.
 

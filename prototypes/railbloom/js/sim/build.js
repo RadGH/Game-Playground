@@ -54,6 +54,7 @@ export function cmdBuy(S, pid, { parcel }) {
   if (purseOf(S, pid) < cost) return { ok: false, why: `Costs ₡${cost.toLocaleString('en-US')}` };
   spend(S, pid, cost, 'Land');
   P.owner = pid; P.bought = S.day;
+  P.access = [...(S.shareAll?.[pid] || [])];            // "share all my land" covers land bought later too
   const t = neighbours(parcel).map(q => S.parcels[q]).find(q => q.owner === pid && q.town >= 0);
   if (t) joinTown(S, parcel, t.town);
   event(S, { kind: 'buy', pid, parcel });
@@ -68,6 +69,7 @@ function joinTown(S, parcel, tid) {
 
 export function cmdShare(S, pid, { parcel, who, on }) {
   const list = parcel === 'all' ? S.parcels.filter(p => p.owner === pid) : [S.parcels[parcel]];
+  if (parcel === 'all') { S.shareAll ||= {}; const L = (S.shareAll[pid] || []).filter(w => w !== who); if (on) L.push(who); S.shareAll[pid] = L; }
   if (!list.length || list.some(p => !p || p.owner !== pid)) return { ok: false, why: 'Only the owner can share land' };
   for (const p of list) {
     p.access = p.access.filter(w => w !== who);

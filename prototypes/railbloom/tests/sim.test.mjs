@@ -101,6 +101,11 @@ test('land: the first buyer owns it, others need access; gifts move money betwee
   assert.equal(sim.command('p2', { type: 'road', kind: 1, path: [[px + 4, pz], [px + 5, pz]] }).ok, false);
   assert.ok(sim.command('p1', { type: 'share', parcel: pi, who: 'p2', on: true }).ok);
   assert.ok(sim.command('p2', { type: 'road', kind: 1, path: [[px + 4, pz], [px + 5, pz]] }).ok, 'shared: Ben may build');
+  // sharing ALL my land covers land bought later
+  assert.ok(sim.command('p1', { type: 'share', parcel: 'all', who: 'p2', on: true }).ok);
+  const later = S.world.parcels.find(p => p.trait !== 'water' && !S.parcels[p.id].owner).id;
+  assert.ok(sim.command('p1', { type: 'buy', parcel: later }).ok);
+  assert.ok(S.parcels[later].access.includes('p2'), 'new land is shared too');
   const m1 = S.players.p1.money, m2 = S.players.p2.money;
   assert.ok(sim.command('p1', { type: 'gift', to: 'p2', amount: 5000 }).ok);
   assert.equal(S.players.p1.money, m1 - 5000); assert.equal(S.players.p2.money, m2 + 5000);

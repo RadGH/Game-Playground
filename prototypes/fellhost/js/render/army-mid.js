@@ -84,7 +84,7 @@ export function createMidTier(vat, capacity, time) {
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   mesh.frustumCulled = false; mesh.count = 0;
   const M = mesh.instanceMatrix.array, A = iAnim.array, T = iTint.array, F = iFade.array;
-  let n = 0;
+  let n = 0, lastN = -1;
   return {
     mesh, vat, capacity,
     begin() { n = 0; },
@@ -104,6 +104,7 @@ export function createMidTier(vat, capacity, time) {
     },
     end() {
       mesh.count = n;
+      if (n === 0 && lastN === 0) return; lastN = n;          // (R12: nothing to draw again: nothing sent)
       mesh.instanceMatrix.clearUpdateRanges(); mesh.instanceMatrix.addUpdateRange(0, n * 16); mesh.instanceMatrix.needsUpdate = true;
       for (const [att, k] of [[iAnim, 4], [iTint, 4], [iFade, 1]]) { att.clearUpdateRanges(); att.addUpdateRange(0, n * k); att.needsUpdate = true; }
     },

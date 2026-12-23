@@ -611,7 +611,7 @@ export function createWorks(ctx, { data, ages, unitRows = null, research = null 
     town.remove(b);
     comfortDirty = true;
     W.wonders?.onDestroyed(b, quiet ? 'pulled' : why);            // R9: a plant's blast (pulled down: none)
-    events.push({ t: 'b-', id: b.id, seat: b.seat, kind: b.kind, why: quiet ? 'pulled' : why, at: [b.x, b.z] });
+    events.push({ t: 'b-', id: b.id, seat: b.seat, kind: b.kind, why: quiet ? 'pulled' : why, at: [b.x, b.z], ...(by != null ? { by } : {}) });
     if (!quiet && em) say(b.seat, `Your ${k.name} was ${why === 'fire' ? 'burnt down' : 'destroyed'}.`, 'bad', [b.x, b.z]);
     if (em && k.hall && em.E.started && !em.E.fallen && !town.hasHall(b.seat)) {
       em.E.fallen = true;

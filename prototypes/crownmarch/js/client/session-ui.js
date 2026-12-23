@@ -12,7 +12,7 @@ import { dayClock } from '../sim/timeline.js';
 import { PACES, strengthPeriod } from '../sim/foes.js';
 
 export const PACE_TEXT = {
-  map: ['Map pace', 'The Black Keep keeps the map\'s own clock.'],
+  map: ['Standard', 'The Black Keep keeps its full clock.'],
   steady: ['Steady', 'The Keep\'s clock runs a quarter slower: for evenings that run long.'],
   long: ['Long world', 'The Keep\'s clock runs at half speed: for worlds played over days.'],
 };
@@ -167,7 +167,7 @@ export function createSessionUI(app, { windows, toast, units, ages, rules, quest
   function paceTable(pace, players, level) {
     if (pace === 'map') return `<small class="cm-dim">${esc(PACE_TEXT.map[1])} Towns, research, heroes and the lairs keep their own times at every pace.</small>`;
     return `<small class="cm-dim">${esc(PACE_TEXT[pace][1])} Towns, research, heroes and the lairs keep their own times.</small>
-      <table class="cm-pace"><thead><tr><th></th><th>Map pace</th><th>${esc(PACE_TEXT[pace][0])}</th></tr></thead><tbody>${paceLines(pace, players, level).map(([a, b, c]) => `<tr><th>${esc(a)}</th><td>${b}</td><td><b>${c}</b></td></tr>`).join('')}</tbody></table>`;
+      <table class="cm-pace"><thead><tr><th></th><th>Standard</th><th>${esc(PACE_TEXT[pace][0])}</th></tr></thead><tbody>${paceLines(pace, players, level).map(([a, b, c]) => `<tr><th>${esc(a)}</th><td>${b}</td><td><b>${c}</b></td></tr>`).join('')}</tbody></table>`;
   }
   return { openTimeline, storyInto, away, paceLines, paceChoice, paceTable, text };
 }

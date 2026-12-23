@@ -125,13 +125,16 @@ def place_matrix(pr, pivot):
             @ Matrix.Translation(-pivot))
 
 
-def seat_matrix(pr):
+def seat_matrix(pr, body=None):
     """A shoulder guard's seat on the shoulder (data/props.json place.seat, F2 2026-12-03; also held items on a grip), in the pad's own frame (x out,
     y back, z up; the right pad is the left one mirrored, so the same numbers work on both): roll = degrees the OUTER side
     goes down about the front-back axis through the socket (the pads sat level and their inner edge floated off the
     shoulder with a gap underneath), pitch = degrees about the side axis, dx / dy / dz = metres. A rigid move, so the
     painting still fits. Picked with tests/qa-pauldron-gap.mjs TRY=…"""
-    st = pr.get("place", {}).get("seat") or {}
+    st = dict(pr.get("place", {}).get("seat") or {})
+    # per body (2026-12-22, Crownmarch R12): place.seat.<body> = numbers that replace the shared ones on that body only (the
+    # Vanguard's huge plates crossed the woman's own helm 60 mm in the run: smaller and lower on her)
+    if body and isinstance(st.get(body), dict): st.update(st[body])
     return (Matrix.Translation(Vector((st.get("dx", 0), st.get("dy", 0), st.get("dz", 0))))
             @ Matrix.Rotation(math.radians(st.get("roll", 0)), 4, "Y") @ Matrix.Rotation(math.radians(st.get("pitch", 0)), 4, "X")
             @ Matrix.Scale(st.get("scale", 1.0), 4))   # P3c: scale = a smaller / bigger pad (same painting), e.g. so a bell mantle fits without tipping far out
@@ -2737,7 +2740,7 @@ elif cmd == "sockets":
                     loc = hw("upperarm" + sd) + Vector((0.0, 0.0, 0.035))
                     s = 1.0 if body == "male" else 0.88
                     m = M(loc, (sg, 0, 0), (0, 1, 0), (0, 0, 1), s)       # the right one is the left one mirrored
-                    socks.append(("clavicle" + sd, m @ seat_matrix(pr)))
+                    socks.append(("clavicle" + sd, m @ seat_matrix(pr, body)))
                     # the lames (node "lames", lame_skirt) ride the upper arm bone: they swing with the arm and slide under
                     # the dome instead of the arm coming through them (2026-12-03); same place at rest
                     if {"lames", "tiers"} & set(pr.get("build", {}).get("parts", DEFAULT_PARTS.get(pr.get("build", {}).get("shape", pid), []))):
@@ -2746,12 +2749,12 @@ elif cmd == "sockets":
                         # instead of the one measured with
                         AF = json.load(open(os.path.join(L.TABARD, "data", "arm-fit.json")))
                         Dm = Matrix([[AF["sockets"][body][sd[1]][c * 4 + r] for c in range(4)] for r in range(4)])
-                        Dm = Dm @ seat_matrix({"place": {"seat": AF["seat"]}}).inverted() @ seat_matrix(pr)
+                        Dm = Dm @ seat_matrix({"place": {"seat": AF["seat"]}}).inverted() @ seat_matrix(pr, body)
                         # follow: js/tabard.js rideAll puts them part way between this place on the upper arm and the
                         # same place fixed to the shoulder (from) — fixed to the arm they left the dome in a swing, fixed
                         # to the shoulder the arm came through them (place.lamesFollow, default 0.75: at 0.5 the raised arm in the attack still came through them, 23% vs 8%)
                         socks.append(("upperarm" + sd, Dm, "lames", True, {"follow": pr["place"].get("lamesFollow", 0.75),
-                                      "from": {"bone": "clavicle" + sd, "matrix": [round(x, 5) for x in mlist(bone_space("clavicle" + sd, m @ seat_matrix(pr)))]}}))
+                                      "from": {"bone": "clavicle" + sd, "matrix": [round(x, 5) for x in mlist(bone_space("clavicle" + sd, m @ seat_matrix(pr, body)))]}}))
             elif a in ("waist", "forearm", "shin"):
                 # a band round the hips / a forearm / a shin: the frame limb_fit measured in (limb_frame), scaled per body
                 # sideways by its radius scale and along the bone by its length ratio; the right side is mirrored

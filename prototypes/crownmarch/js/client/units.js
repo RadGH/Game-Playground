@@ -22,11 +22,14 @@ import { SEAT_TEAMS, ALLY_MARKS, MINE_MARK } from '../net/protocol.js';
 /** The strategy camera's tiers (PLAN "Performance budget"): full Tabard bodies only for the selection and the heroes when
  *  zoomed right in (a pool of 4 on phones: each full body costs ~4 ms of a slowed phone's processor); baked soldiers to
  *  ~30 m (phones) / ~80 m (desktop) across the ground from the camera; picture cards beyond. A zoomed-out view is all
- *  cards (2 triangles a unit). The baked tier is lighter than Fellhost's (~1,000 / ~1,600 triangles). */
+ *  cards (2 triangles a unit). The baked tier is lighter than Fellhost's (~1,000 / ~1,600 triangles).
+ *  R12: heldScale — what soldiers hold is baked a third bigger (the lead: "guns hard to read at play zoom"); the close,
+ *  full bodies keep the true size. maxKinds (phones): past 12 baked soldier types the least seen (none within 450 m for
+ *  30 s) are let go — PLAN "Performance budget" 3; one comes back from the bake store when it is seen again. */
 export const TIERS = {
-  low: { nearR: 20, near: 4, farR: 30, band: 8, budget: 1000, fullR: 10 },
-  medium: { nearR: 30, near: 16, farR: 80, band: 12, budget: 1400, fullR: 18 },
-  high: { nearR: 34, near: 24, farR: 100, band: 14, budget: 1700, fullR: 22 },
+  low: { nearR: 20, near: 4, farR: 30, band: 8, budget: 1000, fullR: 10, heldScale: 1.35, maxKinds: 12 },
+  medium: { nearR: 30, near: 16, farR: 80, band: 12, budget: 1400, fullR: 18, heldScale: 1.3 },
+  high: { nearR: 34, near: 24, farR: 100, band: 14, budget: 1700, fullR: 22, heldScale: 1.25 },
 };
 
 /** The faction whose armour every seat's troops wear (colours come from the seat). */
@@ -462,6 +465,9 @@ const BEAM = new Set(['ray', 'spark']);
       }
       return out;
     },
+    /** R12: a soldier type's picture for its button / card (its far card standing, seen from the front, the livery
+     *  left grey); null until that type is baked (a type not met yet shows its name only) */
+    portrait(kind, seat = 0) { if (!drawable(kind)) return null; return army.portrait?.(`${kind}|seat${groupOf(seat)}`) || null; },
     stats: () => ({ units: list.filter(r => r && !r.dead && !r.gone).length, simMs, missiles: flying.length, bakes: store.stats, pendingKinds: army.pending(), ...army.stats() }),
   };
   return api;

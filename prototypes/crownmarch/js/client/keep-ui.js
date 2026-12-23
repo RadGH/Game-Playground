@@ -26,7 +26,7 @@ export function createKeepUI({ app, units, rules, windows, toast, banner }) {
     const LINES = [
       'No war bands from the Keep, no Black Obelisks or rebel camps. The creeps still grow stronger.',
       'Two small war bands after the grace period, a great army every 5 minutes.',
-      'As the map is meant to be played: small war bands, the Strength grows a little faster.',
+      'The standard game: small war bands, the Strength grows a little faster.',
       'War bands of three, the Strength grows faster, foes 10 % tougher.',
       'War bands of three, the Strength grows every 7½ minutes, foes 15 % tougher.',
       'War bands of five, the Strength grows every 7 minutes, foes a quarter tougher.',

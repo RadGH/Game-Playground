@@ -143,7 +143,7 @@
   },
 
   "hero": {
-    "_doc": "The hero (the reference's blank class hero). Attributes come only from points: 1 at the start and 1 a level, into eight weapon skills (cap 100 each); each point gives (skill/5 + 1) × the skill's multipliers (integer maths). Strength: +10 life, +3 damage; agility: +0.5 armour, +1 % attack speed; intellect: +1.5 mana. Base damage 10, 2 s a blow, 4.2 m/s, 10 lives, book level 1 + level/10 (max 10). Ours (G1, G13): base life 150, base mana 10, XP for the next level = 3 × a quest's XP at this level (3·(⌊3L²/2⌋ + 100 + 15L)), revive at full life after 2 s at the nearest waystone, 15 s safe.",
+    "_doc": "The hero (the reference's blank class hero). Attributes come only from points: 1 at the start and 1 a level, into eight weapon skills (cap 100 each); each point gives (skill/5 + 1) × the skill's multipliers (integer maths). Strength: +10 life, +3 damage; agility: +0.5 armour, +1 % attack speed; intellect: +1.5 mana. Base damage 10, 2 s a blow, 4.2 m/s, 10 lives, book level 1 + level/10 (max 10). Ours (G1, G13): base life 150, base mana 10, XP for the next level = 3 × a quest's XP at this level (3·(⌊3L²/2⌋ + 100 + 15L)), R12: × (0.4 + 0.06·L) below level 10 (the first levels come quicker), revive at full life after 2 s at the nearest waystone, 15 s safe.",
     "maxLevel": 800, "lives": 10, "skillCap": 100, "baseLife": 150, "baseMana": 10, "baseDmg": 10, "cd": 2, "speed": 1.25, "range": 2.67, "regen": 0.5,"strRegen":0.05,
     "strLife": 10, "strDmg": 3, "agiArmour": 0.5, "agiSpeed": 0.01, "intMana": 1.5,
     "reviveAfter": 2, "safeFor": 15, "campSafe": 50,

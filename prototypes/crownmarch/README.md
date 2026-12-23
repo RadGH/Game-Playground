@@ -1,21 +1,22 @@
 # Crownmarch (working name)
 
-**Status:** R10 (2026-12-22) — long sessions, on top of R9's late ages, R8's Black Keep and R4's co-op (R10 needs the room
-server redeployed: protocol 7, save format 8, room format 2 — every older save loads, fixtures 1–7 and an R9 room world).
-**Play as, alone** (owner 12-18): Play asks Empire and hero / Empire / Hero (with the Keep's army on the same screen); the hero
-chooser follows only with a hero; a hero alone starts in the trader town nearest the Crossing. **A helper while you are
-away** (online): fed, content, repaired, lost buildings laid again, defended, workers and soldiers trained back to the number
-left — no age, research or big spending — and a **"While you were away"** card on return. Workers **Repair** (1.5× build time,
-35 % of the price). **The world's story** (☰ and the win screen) by days of 48 minutes. **A pace** for worlds played over days
-(Map / Steady / Long world: the Keep's clocks). The dead leave the world after a minute; a 2-hour, 8-seat soak ran clean
-(6 game hours, heap flat, 0.4 KB/s a page). **No frozen frames after loading on a desktop** (lag report #326: shaders built
-behind the loading card, soldier types baked a frame at a time).
+**Status:** R12 (2026-12-23, the last round before the pause; not published) — balance, bots, a phone pass and polish on top
+of R10's long sessions (R12 needs the room server redeployed: the bot players changed in `js/sim/bot.js` / `server/room.js`;
+protocol 7, save format 8 unchanged). **Sound** at last (the Sound Lab: world sounds only, Settings → Sound). **Bot players
+defend like players** (towers before the raids and up their lines, walls and gates by tier, repairs, an army that grows,
+rebel camps burnt, the Black Obelisk broken, another player's hero paid): at Normal with 8 seats every bot town stands at
+40 min and 22 of 24 at 50 (were 12 of 16), about half still fall to the great armies by 60. **The first hero levels come
+quicker** (level 2 needs 160 experience, was 348; a bot hero paid by a bot empire reaches it at 1.7 min; the R10 bots, unpaid, took 12–14). A pacing report against the map's own clock in
+`docs/feel-log.md`. Looks: a glowing Black Obelisk, houses that vary, huts with yards, no grass through camps, lower grass,
+the side's colour on every tier, bigger held weapons far off, soldier pictures on Train buttons, Vanguard plates off women's
+helms. Phone: the Keep's fight 31.9 → 26.9 ms median (budget 20: not reached), first-minute stalls ≥ 250 ms 23 → 19.
+Earlier: R10 long sessions (caretaker, the world's story, pace, Play as alone), R9 late ages, R8 the Black Keep, R4 co-op.
 **Play:** solo `http://localhost:8401/prototypes/crownmarch/`; together: start the dev room server
 (`cd prototypes/crownmarch && node server/main.mjs`, port 8730, worlds in `server/saves/dev/`), then Play together (or
 `?together`; an invite is `?join=CODE`). A phone on the LAN: `http://192.168.1.111:8401/prototypes/crownmarch/`.
 Difficulty from the address: `?diff=0`–`7` (Peaceful … Impossible). Tuning panel: the ` key, ☰ → Tuning, or `?tune` (*Last age reachable*: 20, all the ages; lower it to end a game early). A bot builds
 your solo town: `?play=1&bot=1`; a hero without the chooser: `?hero=wizard:builder` (class:way) (`&collect=1`: one of every building and unit as its age opens), the sim faster: `?speed=4`.
-**Next:** R12 balance, bots, phone pass (the bot towns cannot hold eight seats of war bands at Normal — they fall ~40 min in; a slowed phone still hitches 0.3–0.8 s while soldier types bake in the first minute), publish. R11 (random maps) skipped by the owner.
+**Next:** PAUSED after R12 (owner 12-18). When work resumes: the Keep's phone frame to 20 ms (scene matrices / culling, a lighter Low castle), the Easy bot party at the Keep (its towns fall at ~48 min — see feel-log), mantles and hooded cloaks over the Vanguard plates (Tabard), bot ages vs defence (they age slower now).
 **Parked:** a rivals mode, a hands-on hero mode, random maps (R11 skipped, owner 12-18), turrets that aim at their mark (the kit can; the game keeps them ahead) — all in docs/PLAN.md.
 
 Crownmarch is a co-op strategy game for any number of people on one big map. Each player runs an **empire** (a town that grows
@@ -92,8 +93,11 @@ Kit, Icon Kit, UI Kit.
 | `js/client/session-ui.js` | R10: the story window (by day, filter chips), the win screen's story, "While you were away", the pace table for New game and the host's tools |
 | `js/client/start-ui.js` | R10 (owner 12-18): solo *Play the March* — Empire and hero / Empire / Hero with the Keep's army; the hero chooser follows only with a hero |
 | `tests/longrun.test.mjs`, `tests/fixtures/save-format7.json`, `room-r9.json.gz` | R10: every old save (formats 1–7) and an R9 room-server world load and run; reaping, the timeline, the pace, Repair, the caretaker, the away card, protocol 7, playing alone as an empire or a hero |
-| `tools/lag-path.mjs` | R10 L1 (lag report #326): the owner's path in a browser with the lag recorder on (title → Play → the first minute → the hero's windows), every frame ≥ 250 ms after the loading screen with its scripts and shaders; `--phone` (4× slower), `--visits 2`, `--base` (the stable build for a before) |
+| `tools/lag-path.mjs` | R10 L1 (lag report #326): the owner's path in a browser with the lag recorder on (title → Play → the first minute → the hero's windows), every frame ≥ 250 ms after the loading screen with its scripts and shaders; `--phone` (4× slower), `--visits 2`, `--base` (the stable build for a before); R12: `--prof` (a CPU profile: each stall's own-time functions), `--out` |
 | `tools/r10-soak.mjs`, `r10-grow.mjs`, `make-room-fixture.mjs`, `tests/r10-shots.mjs` | R10: the 2-hour 8-seat soak (a real room server, 8 WebSocket pages, a graceful restart in the middle; `tests/shots/r10/soak.json`); growing a long world; the room fixture; the browser look (Play as, Repair, the story, the win, pace, away and back) |
+| `js/client/sound.js` | R12: sound — the sim's events through the shared Sound Lab (`sfx/`), heard near where the camera looks, panned, at most 6 a frame; the town / woods bed; Settings → Sound |
+| `tools/r12-bots.mjs`, `tools/r12-pacing.mjs`, `docs/feel-log.md` | R12: the bot players on the real room code at a difficulty (ages, hero levels, trade points, what broke each town, the Strength's own clock beside them; `tests/shots/r12/bots-*.json`); the pacing tables from those runs; the pacing report |
+| `tests/r12-shots.mjs` | R12: the polish list in a browser, desktop + phone (difficulty words, the obelisk, a camp without grass, riders + priests close, guns at the play zoom, the Vanguard's side colour, a bot town's houses, Sound) |
 | `js/sim/mercs.js` | R6: the Captain's mercenaries for a General (15 rations), their growth with his level, his pace, the Defender's taunt and the Enchanter's spells, Call to Arms, death with the hero — pure |
 | `js/client/hero-ui.js` | R6: the hero chooser, the hero's card (bars, the skill bar with its cooldowns, keys 1–7), his window (sheet with the weapon skills, the class book with every number, the bag with item cards, camp kits, band), the trader town's shops and the Captain, the camp buildings' windows |
 | `js/client/spell-look.js`, `data/spell-looks.json` | R6: the Spell Kit's looks for every skill, temple spell and trap at the size the sim says; the Coin Swarm's coins |

@@ -48,7 +48,8 @@ export async function buildWorld({ scene, M, quality = 'medium', progress = () =
   const noCover = new Set([KIND.WATER, KIND.SHALLOW, KIND.RIDGE, KIND.CLIFF, KIND.BRIDGE, KIND.KEEP, KIND.TOWN]);
   // R2 (lead's look at R1: "the flower ground cover is noisy"): a quarter of the wildflowers, so units and buildings
   // stand out from a strategy camera (lessons rule 104); roads and lots clear their own patch (cover.clear)
-  const cover = makeCover({ size: M.size, center: [0, 0], groundAt: M.heightAt, biomeAt: M.biomeAt, quality, wind, foliage: 0.5, flowers: 0.2, seedHeads: 0.25, avoid: (x, z) => noCover.has(M.kindAt(x, z)) });
+  // (R12, the lead: "grass tall around units in close-ups" — the plants at 70 % of the kit's height: a soldier's boots show)
+  const cover = makeCover({ size: M.size, center: [0, 0], groundAt: M.heightAt, biomeAt: M.biomeAt, quality, wind, foliage: 0.5, flowers: 0.2, seedHeads: 0.25, scale: 0.7, avoid: (x, z) => noCover.has(M.kindAt(x, z)) });
   if (cover.mesh) root.add(cover.mesh);
   const coverAt = new THREE.Vector3();
 

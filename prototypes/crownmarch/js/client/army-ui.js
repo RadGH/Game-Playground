@@ -194,7 +194,7 @@ export function createArmyUI({ app, units, data, ages, rules, windows, toast, sc
     for (const k of K.trains) {
       // (R9: a tech tier's elite waits for its tech line: the reason on its button)
       const U = rows[k] || {}, ageLock = (U.age || 1) > (e.age || 1), have = U.tech ? (e.research?.lv?.[U.tech[0]] || 0) : 0, techLock = !!U.tech && have < U.tech[1], lock = ageLock || techLock;
-      acts.push(btn('train', lock ? U.name : `Train ${U.name}`, { arg: k, small: ageLock ? `Opens in the ${ages.ages[(U.age || 1) - 1].name}` : techLock ? `Needs ${research?.lines?.[U.tech[0]]?.name || U.tech[0]} ${fmt(U.tech[1])} (yours ${fmt(have)})` : `${fmt(U.gold || 0)} gold · ${fmt(U.wood || 0)} wood · ${fmt(U.train || 10)} s`, off: lock || e.gold < (U.gold || 0) || e.wood < (U.wood || 0) || q.length >= 7 || room < (U.supply ?? 1) }));
+      acts.push(btn('train', lock ? U.name : `Train ${U.name}`, { arg: k, pic: lock ? null : units.portrait?.(k, app.seat ?? 0), small: ageLock ? `Opens in the ${ages.ages[(U.age || 1) - 1].name}` : techLock ? `Needs ${research?.lines?.[U.tech[0]]?.name || U.tech[0]} ${fmt(U.tech[1])} (yours ${fmt(have)})` : `${fmt(U.gold || 0)} gold · ${fmt(U.wood || 0)} wood · ${fmt(U.train || 10)} s`, off: lock || e.gold < (U.gold || 0) || e.wood < (U.wood || 0) || q.length >= 7 || room < (U.supply ?? 1) }));
     }
     if (room <= 0) lines.push(`<p class="cm-card-line cm-bad">No room: ${fmt(e.supply ?? 0)} of ${fmt(e.cap ?? 75)} people and soldiers.</p>`);
     return { lines, acts };

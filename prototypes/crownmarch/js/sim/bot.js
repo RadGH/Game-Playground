@@ -19,7 +19,14 @@ const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 // lines), splits the rest of its workers between industry and commerce as the houses allow, and with collect: true builds
 // one of every building its age opens (by its upgrade chain: a barracks → Improved Barracks → Stables …) and trains one of
 // every unit — the "every unlock is reachable" check (tools/r5-run.mjs).
-export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt = 15, army = 24, home = null, care = false, profile = null, collect = false, research = true } = {}) {
+// R12: it defends like a player (defenceStep): watch towers round the town before the grace period ends, more as the ages
+// come, each raised up its tower line (Guard → Reinforced → Royal → Gatling …; every third one the cannon line from the
+// Steam Age); walls and gates raised a tier as the ages open them; hurt buildings mended by two workers once the foes
+// have gone; an army that grows with the ages (army: null = 18 + 3 a age, at most 45; 24 for instant / collect runs — a number pins it); a rebel camp
+// within 450 m of its hall burnt down by its army when no foe is near the town and it outnumbers the Rebels there (home
+// when half have fallen); its hero breaks a Black Obelisk and burns a camp near home; and (hire) it hires another seat's hero
+// for a share of its gold income — the reference's way heroes are paid in experience and trade points.
+export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt = 15, army = null, home = null, care = false, profile = null, collect = false, research = true, defence = true, hire = null } = {}) {
   const W = S.works, g = S.grid, em = W.emp(seat), E = em.E, town = W.town, K = W.town.K;
   let phase = 'drive', thinkAt = 0, hall = null, plan = [], placed = 0, log = [];
   const say = t => log.push(`${Math.round(S.time)} s: ${t}`);
@@ -159,7 +166,8 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
       if (P.late && E.age < 2 && !instant) break;
       if (P.age && E.age < P.age) { placed++; continue; }
       const k = K[P.kind];
-      // (the first four ages come first: their price is kept back from the plan until the Copper Age)
+      // (the first four ages come first: their price is kept back from the plan until the Copper Age — R12 tried keeping it
+      // back to the Knight Age: the huts then waited on the logs and the towns stopped growing, worse at every age)
       const nx = E.age < 4 && S.ages?.ages?.[E.age], rg = nx && !E.ageUp ? nx.gold : 0, rw = nx && !E.ageUp ? nx.wood : 0;
       if (E.gold < k.gold + 20 + rg || E.wood < k.wood + 50 + rw) {
         // waiting on the price: after 60 s, put it to the end of the plan (cheaper things first)
@@ -181,7 +189,8 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
     // finished foundations become what they were laid for
     for (const b of town.buildings.values()) if (b.seat === seat && b.then && !b.site && !b.upgrading && b.kind === 'foundation' && (K[b.then].age || 1) <= E.age) { const r = cmd({ t: 'upgrade', id: b.id, to: b.then }); if (r.ok) { if (instant) { b.upgrading.progress = b.upgrading.need; } delete b.then; } }
     army3();
-    defend(mine().filter(u => !u.hd && !u.civil && u.kind !== 'worker' && u.kind !== 'wagon'));
+    if (defence && !instant) { defenceStep(); hireStep(); }
+    if (!(defence && !instant && campStep())) defend(mine().filter(u => !u.hd && !u.civil && u.kind !== 'worker' && u.kind !== 'wagon'));
     // idle builders help any site nobody works on
     const lonely = [...town.buildings.values()].filter(b => b.seat === seat && b.site && !b.crew);
     for (const b of lonely) { const u = idle.shift(); if (!u) break; cmd({ t: 'work', ids: [u.id], id: b.id }); }
@@ -315,7 +324,7 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
     const queued = W.queued(seat);
     for (const b of town.buildings.values()) {
       if (b.seat !== seat || b.site || b.upgrading || !K[b.kind].trains || K[b.kind].hall) continue;
-      if ((b.train?.length || 0) >= 2 || soldiers.length + queued >= army) continue;
+      if ((b.train?.length || 0) >= 2 || soldiers.length + queued >= (army ?? (collect || instant ? 24 : Math.min(45, 18 + 3 * E.age)))) continue;
       // keep wood for the town: always 500 back, and 900 while the plan is unfinished before the grace period ends
       if (E.wood < 500 || (S.time < (S.tuning.grace ?? 600) - 180 && E.wood < 900 && placed < plan.length)) continue;
       // (R9: from the Steam Age the army is kept from the last eight ages only: the old lines are what Retire makes room from)
@@ -334,6 +343,110 @@ export function createEmpireBot(S, seat, { instant = false, streets = 9, wallAt 
         if (b.kind === 'barracks2' && want && [...town.buildings.values()].filter(q => q.seat === seat && q.kind === 'barracks2').length > 1) { const r = cmd({ t: 'upgrade', id: b.id, to: want }); if (r.ok) { if (instant) b.upgrading.progress = b.upgrading.need; break; } }
       }
     }
+  }
+  // ---------------------------------------------------------------- R12: defending like a player
+  // The tower lines a bot raises its towers along (each step opens with its age and its research; the first that may be
+  // built is taken): the arrow line for most, the cannon line for every third tower once the Steam Age comes.
+  const TOWER_LINE = ['tower', 'guardtower', 'guardtower2', 'guardtower3', 'gatling', 'machinegun', 'whirlwind'];
+  const CANNON_LINE = ['guardtower3', 'cannontower', 'rocketry', 'lasertower'];
+  const WALL_LINE = ['wall', 'wall2', 'wall3', 'wall4', 'wall5'], GATE_LINE = ['gate', 'gate2', 'gate3', 'gate4', 'gate5'];
+  let defAt = 0;
+  const foesNear = (x, z, r) => S.units.some(u => u.seat < 0 && !u.dead && !u.civil && (u.x - x) ** 2 + (u.z - z) ** 2 < r * r);
+  /** What may be spent on defence now: 60 % of the next age's price is kept back, except in the last minutes before the war
+   *  starts (and while foes are at the town) when the towers come first. */
+  function spare(gold, wood, urgent = false) {
+    const nx = !E.ageUp && E.age < (S.tuning?.ageCap ?? 20) && S.ages?.ages?.[E.age];
+    const kg = urgent || !nx ? 0 : nx.gold * 0.6, kw = urgent || !nx ? 0 : nx.wood * 0.6;
+    return E.gold - gold >= kg + 20 && E.wood - wood >= kw + 150;
+  }
+  function towerSpots() {
+    // inside each gate (both sides of the road), then a ring round the hall at 11 cells
+    const out = [], hi = hall.i0 + 1, hj = hall.j0 + 1;
+    for (const [di, dj] of DIRS) { const wi = hi + di * (wallAt + 2), wj = hj + dj * (wallAt + 2); out.push([wi + (dj ? 2 : 0) + (di ? -di : 0), wj + (di ? 2 : 0) + (dj ? -dj : 0)], [wi - (dj ? 2 : 0) + (di ? -di : 0), wj - (di ? 2 : 0) + (dj ? -dj : 0)]); }
+    for (let k = 0; k < 8; k++) { const a = (k + 0.5) / 8 * Math.PI * 2; out.push([hi + Math.round(Math.cos(a) * 11), hj + Math.round(Math.sin(a) * 11)]); }
+    return out;
+  }
+  function defenceStep() {
+    if (S.time < defAt || !hall || hall.site || E.age < 2) return;
+    defAt = S.time + 4;
+    const grace = S.tuning?.grace ?? 600, warSoon = S.time > grace - 300;
+    const mineB = [...town.buildings.values()].filter(b => b.seat === seat && !b.removed);
+    const threat = foesNear(hall.x, hall.z, 160);
+    const workers = mine('worker'), idle = workers.filter(u => (!u.job || u.job.kind === 'chop') && u.state !== 'move');
+    // 1. towers (the plan's gate towers count): 4 before the war, then 6 + one every two ages (at most 14); a new one only
+    //    when none is going up
+    const towers = mineB.filter(b => K[b.kind].tower && !K[b.kind].camp), going = towers.filter(b => b.site);
+    const want = Math.min(14, warSoon ? 6 + Math.floor(E.age / 2) : 4);
+    if (towers.length < want && !going.length && idle.length >= 2 && spare(K.tower.gold, K.tower.wood, warSoon && towers.length < 4)) {
+      for (const sp of towerSpots()) {
+        if (towers.some(t => Math.abs(t.i0 - sp[0]) < 3 && Math.abs(t.j0 - sp[1]) < 3)) continue;
+        const at = near('tower', sp, 2); if (!at) continue;
+        const r = cmd({ t: 'build', kind: 'tower', ci: at[0], cj: at[1], ids: idle.splice(0, 2).map(u => u.id) });
+        if (r.ok) { say('defence: a watch tower'); break; }
+      }
+    }
+    // 2. one upgrade at a time: a tower up its line, else a wall piece or a gate up a tier
+    if (!mineB.some(b => b.upgrading && (K[b.kind].tower || K[b.kind].wall || K[b.kind].gate))) {
+      const step = (b, line) => { const i = line.indexOf(b.kind); if (i < 0 || i >= line.length - 1) return null; const to = line[i + 1], k = K[to]; if (!k || (k.age || 1) > E.age || W.town.techWhy?.(E, k.tech)) return null; return to; };
+      let done = false;
+      for (const b of towers.filter(b => !b.site).sort((a, b) => TOWER_LINE.indexOf(a.kind) - TOWER_LINE.indexOf(b.kind))) {
+        const line = b.id % 3 === 0 && E.age >= 13 && CANNON_LINE.includes(b.kind) ? CANNON_LINE : CANNON_LINE.slice(1).includes(b.kind) ? CANNON_LINE : TOWER_LINE;
+        const to = step(b, line); if (!to || !spare(K[to].gold, K[to].wood, threat)) continue;
+        if (cmd({ t: 'upgrade', id: b.id, to }).ok) { say(`defence: ${K[b.kind].name} → ${K[to].name}`); done = true; break; }
+      }
+      if (!done && !threat) for (const b of mineB) {
+        if (b.site || !(K[b.kind].wall || K[b.kind].gate)) continue;
+        const to = step(b, K[b.kind].wall ? WALL_LINE : GATE_LINE); if (!to || !spare(K[to].gold * 3, K[to].wood * 3)) continue;
+        if (cmd({ t: 'upgrade', id: b.id, to }).ok) break;
+      }
+    }
+    // 3. repairs: the worst hurt building first, two workers each, two at a time, once no foe is within 60 m of it
+    const mending = new Set(workers.filter(u => u.job?.kind === 'mend').map(u => u.job.target));
+    if (mending.size < 2) {
+      const hurt = mineB.filter(b => !b.site && b.kind !== 'road' && b.life < b.maxLife * 0.7 && !mending.has(b.id) && !foesNear(b.x, b.z, 60)).sort((a, b) => a.life / a.maxLife - b.life / b.maxLife);
+      for (const b of hurt) {
+        if (mending.size >= 2 || idle.length < 2) break;
+        const c = W.mendCost(b); if (!spare(c.gold, c.wood, true)) continue;
+        if (cmd({ t: 'mend', id: b.id, ids: idle.splice(0, 2).map(u => u.id) }).ok) mending.add(b.id);
+      }
+    }
+  }
+  /** A rebel camp within 450 m of the hall: the army burns it down — only when no foe is near the town and it has 12
+   *  soldiers and more than the Rebels standing at the camp (its towers, guards and workers); it comes home when
+   *  half of those sent have fallen and leaves that camp alone for 5 minutes. → true while the army is out at a camp (the
+   *  home defence then waits). */
+  let campGo = null, campSent = 0, campCool = 0;
+  const rebelsAt = (u, r) => S.units.filter(o => o.seat === -1 && !o.dead && (o.x - u.x) ** 2 + (o.z - u.z) ** 2 < r * r).length;
+  function campStep() {
+    if (lent || !hall || !S.happen) return false;
+    const soldiers = mine().filter(u => !u.hd && !u.civil && u.kind !== 'worker' && u.kind !== 'wagon');
+    if (foesNear(hall.x, hall.z, 150)) { campGo = null; return false; }
+    const camp = campGo != null ? S.unit(campGo) : null;
+    if (camp && !camp.dead) {
+      if (soldiers.length < campSent * 0.5) { say('the army comes home from a rebel camp it could not burn'); campGo = null; campCool = S.time + 300; return false; }
+      if (S.time % 6 < 0.6) { const free = soldiers.filter(u => u.state !== 'fight' && u.target !== camp.id); if (free.length) S.attack(free.map(u => u.id), camp.id); }
+      return true;
+    }
+    if (campGo != null) { say('a rebel camp burnt'); campGo = null; return false; }
+    if (soldiers.length < 12 || S.time < campCool) return false;
+    let best = null, bd = 450 * 450;
+    for (const c of S.happen.camps) { const u = S.unit(c.unit); if (!u || u.dead) continue; const d = (u.x - hall.x) ** 2 + (u.z - hall.z) ** 2; if (d < bd) { bd = d; best = u; } }
+    if (!best || soldiers.length < rebelsAt(best, 95)) return false;
+    campGo = best.id; campSent = soldiers.length; say(`army out to burn a rebel camp ${Math.round(Math.sqrt(bd))} m away`);
+    S.order(soldiers.map(u => u.id), best.x, best.z, { mode: 'amove', loose: true });
+    return true;
+  }
+  /** hire: () → a seat whose hero this empire pays (the reference's pay: income × pay / 75 + 3 × pay experience and pay / 25
+   *  trade points a tick, given every 50 s); pay 15 % while the ages are young, 25 % from the Bronze Age (the reference: under 25 % the
+   *  pay brings no trade points at all — pay / 25 rounded down). */
+  let hireAt = 0;
+  function hireStep() {
+    if (!hire || S.time < hireAt) return; hireAt = S.time + 30;
+    const me = S.seats[seat];
+    if (!me || !S.coopCmd) return;
+    if (me.hire == null) { const h = hire(); if (h != null && h !== seat && S.coopCmd(seat, { t: 'hire', hero: h }).ok) say(`hired seat ${h}'s hero`); return; }
+    const want = E.age >= 5 ? 25 : 15;
+    if ((E.payment || 0) < want) S.coopCmd(seat, { t: 'pay', by: 5 });
   }
   /** Foes near the town: every soldier at them; else back to the gathering spot. */
   function defend(soldiers) {
@@ -560,6 +673,9 @@ export function createHeroBot(S, seat, { skill = null, home = null, reach = 450,
     // the town attacked: home
     const foesHome = S.units.some(u => u.seat < 0 && !u.dead && (u.x - base[0]) ** 2 + (u.z - base[1]) ** 2 < 150 * 150);
     if (foesHome && (h.x - base[0]) ** 2 + (h.z - base[1]) ** 2 > 60 * 60) { if (h.mode !== 'amove' || h.state !== 'move') { S.order([h.id], base[0], base[1], { mode: 'amove' }); say('home to defend'); } return; }
+    // R12: what a player does about the Regent's events — break the Black Obelisk (each one left standing 600 s makes the
+    // Strength 2 greater) and burn a rebel camp near home (each sends war bands every 20 s), as a player would on the card
+    if (S.happen && eventThink(h, base)) return;
     // the nearest lair within reach of home, out of the Keep's land
     if (!lairAt || S.time > lairAt.until) {
       const ok = S.march.lairs.filter(l => (!l.hard || hd.level >= 8) && Math.hypot(l.x - base[0], l.z - base[1]) < reach && Math.hypot(l.x - keep.at[0], l.z - keep.at[1]) > KR);
@@ -567,6 +683,18 @@ export function createHeroBot(S, seat, { skill = null, home = null, reach = 450,
       const pick = ok[Math.floor(rnd() * Math.min(3, ok.length))] || ok[0];
       if (pick) { lairAt = { l: pick, until: S.time + 150 + (seat % 9) * 3 }; S.order([h.id], pick.x + 8, pick.z + 8, { mode: 'amove' }); say(`to ${pick.id} (level ${hd.level})`); }
     }
+  }
+  function eventThink(h, base) {
+    const ob = S.happen.ob, hd = h.hd, d2 = (u, at) => (u.x - at[0]) ** 2 + (u.z - at[1]) ** 2;
+    const o = ob?.spawn === 3 && ob.unit != null ? S.unit(ob.unit) : null;
+    let target = null, why = null;
+    // (only while he has more than 4 lives left: a hero on his last lives keeps to the lairs)
+    if (hd.lives <= 4) return false;
+    if (o && !o.dead && hd.level >= 3 && (d2(o, [h.x, h.z]) < (reach * 2) ** 2 || d2(o, base) < (reach * 2) ** 2)) { target = o; why = 'to break the Black Obelisk'; }
+    if (!target && hd.level >= 6) for (const c of S.happen.camps) { const u = S.unit(c.unit); if (u && !u.dead && d2(u, base) < reach * reach) { target = u; why = 'to burn a rebel camp'; break; } }
+    if (!target) return false;
+    if (d2(target, [h.x, h.z]) < 25 * 25) { if (h.target !== target.id && h.state !== 'fight') S.attack([h.id], target.id); questGo = { why, until: S.time + 10 }; return true; }
+    return goTo(h, [target.x, target.z], 'amove', why, 90);
   }
   let questAt = 0, questGo = null;
   const goTo = (h, at, mode, why, hold = 60) => { if (questGo && questGo.why === why && S.time < questGo.until && h.state === 'move') return true; questGo = { why, until: S.time + hold }; lairAt = { l: null, until: S.time + hold }; const o = S.order([h.id], at[0], at[1], { mode }); if (o) say(why); return !!o; };

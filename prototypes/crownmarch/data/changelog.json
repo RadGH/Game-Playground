@@ -1,6 +1,25 @@
 {
   "entries": [
     {
+      "id": "2026-12-23-balance-sound",
+      "date": "2026-12-23",
+      "title": "Sounds, stronger helper players, livelier towns and a smoother phone",
+      "items": [
+        "The March has sounds: bowstrings and tower bolts, axes in the woods, hammers on new buildings, stone falling when a building is lost, a bell for each new age, a war horn when the Black Keep sends its armies, the crackle of a house fire, and the town or the woods around you. Settings → Sound sets how loud (or off).",
+        "Helper players defend like people do: watch towers before the first raids and more with every age, towers, walls and gates raised to stronger kinds, hurt buildings repaired, rebel camps near their town burnt when their army is big enough, and their heroes break the Black Obelisk. Their towns now stand far longer on Normal.",
+        "A helper's town pays another player's hero a share of its gold, as empires and heroes do together — heroes paid this way grow much faster and earn trade points.",
+        "A hero's first levels come quicker: the first ten levels need less experience (level 2 needs 160 instead of 348).",
+        "The Black Obelisk glows violet in the grass, easy to spot from afar.",
+        "Every house looks a little different — walls, roofs and roof shapes vary with the age — and huts have a yard behind them (a garden, a hen coop, a woodpile, a washing line).",
+        "Soldiers wear their side's colour on capes and shoulder plates up close too; weapons are drawn a bit bigger on far-off soldiers so you can tell guns, bows and blades apart; the grass is lower around everyone's boots.",
+        "No more grass growing through a Builder's camp, a rebel camp or the obelisk's ring.",
+        "Train buttons show a picture of the soldier once you have met that kind.",
+        "On phones: new kinds of soldiers are made ready in smaller steps, so the first minutes stop less often, and soldier kinds you have not seen for a while are put away to save memory.",
+        "Power-armour shoulder plates sit lower on women and no longer cut into the helmet when running.",
+        "The difficulty is described in plain words (\"The standard game\")."
+      ]
+    },
+    {
       "id": "2026-12-22-gear-fit",
       "date": "2026-12-22",
       "title": "Better-fitting gear and painted war machines",
@@ -112,7 +131,7 @@
         "Build a science lab on a foundation (from the Stone Age) and put some of your people to science: the Research window shows all sixteen lines — weapons, armour, defences, healing, vigour, precision, farming, housing, woodcraft, masonry, marching and the five tech lines — with what each level gives, what it costs and how long it takes. One project at a time.",
         "Choose your empire's strength when you unpack the wagon: Skyfleet, Iron Wheels, Foot Soldiers, Walls and Towers, or Gatherers.",
         "Power: from the Steam Age, power plants run your powered buildings. If they make less than your buildings need, those buildings stop until you build more. The town panel shows how much you make and need.",
-        "Soldiers now have their special skills from the map: some dodge blows, some strike harder now and then, some stun."
+        "Soldiers now have their special skills: some dodge blows, some strike harder now and then, some stun."
       ]
     },
     {

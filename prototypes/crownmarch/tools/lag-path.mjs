@@ -6,7 +6,9 @@
 // A fresh browser profile is a first visit (no baked soldiers in IndexedDB); --visits 2 plays the path again on the same
 // profile (a second visit). --phone: a phone-sized page on Low with the processor 4× slower (the desktop graphics card).
 // Browsers take the machine-wide heavy lock (browser-guard).
-//   node prototypes/crownmarch/tools/lag-path.mjs [--phone] [--visits 1] [--tag before] [--base http://localhost:8401]
+// R12: --prof = a CPU profile of the whole path (Chrome's sampler, 1 ms); every frame of 250 ms or more lists the functions
+// that ran longest inside it (their own time). --out <dir under tests/shots> (default r10).
+//   node prototypes/crownmarch/tools/lag-path.mjs [--phone] [--visits 1] [--tag before] [--prof] [--out r12] [--base http://localhost:8401]
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -15,7 +17,8 @@ import { fileURLToPath } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2), flag = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const BASE = flag('--base', 'http://localhost:8401'), PHONE = args.includes('--phone'), VISITS = +flag('--visits', 1), TAG = flag('--tag', 'run');
-const OUT = join(HERE, '..', 'tests', 'shots', 'r10'); mkdirSync(OUT, { recursive: true });
+const OUT = join(HERE, '..', 'tests', 'shots', flag('--out', 'r10')); mkdirSync(OUT, { recursive: true });
+const PROF = args.includes('--prof');
 const LIMIT = 250;
 
 const browser = await chromium.launch();
@@ -26,7 +29,9 @@ try {
     const page = await ctx.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    if (PHONE) { const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }); }
+    const cdp = (PHONE || PROF) ? await ctx.newCDPSession(page) : null;
+    if (PHONE) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    if (PROF) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 1000 }); await cdp.send('Profiler.start'); }
     // (an older build has no lag.t0: note when the page hands app its lag meter — the meter is made just before)
     await page.addInitScript(() => { let cm = null; Object.defineProperty(window, 'crownmarch', { configurable: true, get: () => cm, set(v) { cm = v; let l = null; Object.defineProperty(v, 'lag', { configurable: true, get: () => l, set(x) { l = x; v.__lagT0 = performance.now(); } }); } }); });
     const ev = (f, a) => page.evaluate(f, a);
@@ -69,15 +74,27 @@ try {
     await page.waitForTimeout(3000);
     await mark('end');
     const rows = await ev(() => window.crownmarch.lag.stalls());
+    // (--prof: the profile's clock → the page's: the profile ends now, and performance.now() is read right after)
+    let blame = null;
+    if (PROF) {
+      const { profile: P } = await cdp.send('Profiler.stop');
+      const [nowMs, t0] = await ev(() => [performance.now(), window.crownmarch.lag.t0 ?? window.crownmarch.__lagT0]);
+      const byId = new Map(P.nodes.map(n => [n.id, n]));
+      const times = []; let t = P.startTime; for (const d of P.timeDeltas) { t += d; times.push(t); }
+      const shift = nowMs - P.endTime / 1000;          // profile µs → page ms (≈ a few ms)
+      blame = (atS, ms) => { const a = t0 + atS * 1000 - ms - 50, b = t0 + atS * 1000 + 50, tally = {};          // (at is rounded to 0.1 s)
+        for (let i = 0; i < P.samples.length; i++) { const pt = times[i] / 1000 + shift; if (pt < a || pt > b) continue; const n = byId.get(P.samples[i]); const f = n.callFrame; if (f.functionName === '(idle)') continue; const k = `${f.functionName || '(anon)'} ${(f.url || '').split('/').slice(-2).join('/')}:${f.lineNumber + 1}`; tally[k] = (tally[k] || 0) + 1; }
+        return Object.entries(tally).sort((x, y) => y[1] - x[1]).slice(0, 12).map(([k, n]) => `${n} ms ${k}`); };
+    }
     const after = rows.filter(r => !r.gap && r.at >= titleAt);
-    const big = after.filter(r => r.ms >= LIMIT).map(r => ({ at: r.at, ms: r.ms, render: r.render, outside: r.outside, programs: r.programs, newPrograms: (r.newPrograms || []).map(p => p.split(' | ')[0]), scripts: (r.scripts || []).filter(s => s.ms >= 30).map(s => `${s.ms} ms ${s.src} ${s.by}`.trim()) }));
+    const big = after.filter(r => r.ms >= LIMIT).map(r => ({ at: r.at, ms: r.ms, render: r.render, outside: r.outside, programs: r.programs, newPrograms: (r.newPrograms || []).map(p => p.split(' | ')[0]), scripts: (r.scripts || []).filter(s => s.ms >= 30).map(s => `${s.ms} ms ${s.src} ${s.by}`.trim()), ...(blame ? { own: blame(r.at, r.ms) } : {}) }));
     const sum = after.reduce((a, r) => a + r.ms, 0);
     // frames of 100–249 ms, grouped by the script that ran longest in them (what is left to slice)
     const mid = {}; for (const r of after.filter(r => r.ms >= 100 && r.ms < LIMIT)) { const t = (r.scripts || [])[0]; const k = r.programs ? 'shader compile' : t ? t.src + ' ' + (t.by || '').split(':')[0] : 'outside scripts'; (mid[k] ||= []).push(r.ms); }
     const res = { visit: v, loadS: Math.round(loadS * 10) / 10, titleAt: Math.round(titleAt * 10) / 10, marks: marks.map(([w, t]) => [w, Math.round(t * 10) / 10]), stalls: after.length, over100: after.filter(r => r.ms >= 100).length, over250: big.length, worstMs: Math.max(0, ...after.map(r => r.ms)), mid, stalledMs: Math.round(sum), big, errors, summary: await ev(() => window.crownmarch.lag.summary()) };
     out.visits.push(res);
     console.log(`visit ${v} (${out.view}): load ${res.loadS} s · after the loading screen ${res.stalls} frames ≥ 50 ms, ${res.over100} ≥ 100 ms, ${res.over250} ≥ ${LIMIT} ms, worst ${res.worstMs} ms` + (errors.length ? ` · ${errors.length} errors` : ''));
-    for (const b of big) console.log(`  ${b.at} s ${b.ms} ms (render ${b.render}, outside ${b.outside}${b.programs ? `, ${b.programs} programs: ${b.newPrograms.join(', ')}` : ''}) ${b.scripts.join(' | ')}`);
+    for (const b of big) console.log(`  ${b.at} s ${b.ms} ms (render ${b.render}, outside ${b.outside}${b.programs ? `, ${b.programs} programs: ${b.newPrograms.join(', ')}` : ''}) ${b.scripts.join(' | ')}${b.own ? '\n      own: ' + b.own.join(' · ') : ''}`);
     for (const [k, v] of Object.entries(mid).sort((x, y) => y[1].length - x[1].length)) console.log(`  100–249 ms × ${v.length}: ${k} (max ${Math.max(...v)} ms)`);
     console.log('  marks ' + res.marks.map(([w, t]) => `${w} ${t}`).join(' · '));
     await page.close();

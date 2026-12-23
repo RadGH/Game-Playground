@@ -100,9 +100,9 @@ export function createQuestUI({ app, THREE, scene, units, M, windows, toast, QD,
   }
 
   // ---------------------------------------------------------------- the edge arrow: the nearest target off the screen, its distance
-  let arrowEl = null, arrowAt = null;
+  let arrowEl = null, arrowAt = null, arrowT = 0, hudEl = null;
   function edgeArrow() {
-    const hud = document.querySelector('#hud'); if (!hud) return;
+    const hud = hudEl?.isConnected ? hudEl : (hudEl = document.querySelector('#hud')); if (!hud) return;
     const list = app.mode === 'play' && !app.blocked() ? targets() : [];
     const W = innerWidth, H = innerHeight, me = heroAt();
     let best = null, bd = Infinity;
@@ -298,7 +298,8 @@ export function createQuestUI({ app, THREE, scene, units, M, windows, toast, QD,
   function update(dt, camera) {
     t += dt;
     drawMarkers(camera);
-    edgeArrow();
+    // (R12 phone pass: the edge arrow 20 times a second, not every frame — it was 2-3 % of a slowed phone's Keep fight frame)
+    arrowT += dt; if (arrowT >= 0.05) { arrowT = 0; edgeArrow(); }
     // the open windows follow the record (twice a second at most)
     const q = Q(), s = q ? JSON.stringify([q.givers.length, q.mine.map(m => m.state + m.id), !!q.camp, !!q.wagon, HP()?.obelisk ? 1 : 0, HP()?.camps.length]) : '';
     if (s !== sig) { sig = s; refresh(); }

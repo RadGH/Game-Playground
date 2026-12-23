@@ -64,7 +64,14 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
     const at = [b.x, b.z], facing = facingOf(b), seed = seedOf(b) % 9973;
     switch (kind) {
       // R3 (the lead's R2 look: "every house looks the same"): each house its own roof colour and plaster from its seed
-      case 'hut': return { at, facing, seed, roof: seed % 4, plaster: Math.floor(seed / 7) % 4, ...TIERS[tier].look };
+      // R12 (the lead: "every house the same look"): each tier also picks its walls, roof covering and roof shape from the
+      // house's own seed among what fits its era (the House Kit's styles, roof kinds and roof shapes); a hut stands at the
+      // front of its 8 m lot with a yard behind it (sideProps), so a street of huts reads full, not sparse
+      case 'hut': {
+        const s = { at, facing, seed, roof: seed % 4, plaster: Math.floor(seed / 7) % 4, ...TIERS[tier].look, ...houseVary(tier, seed) };
+        if (tier === 0) s.at = [b.x - Math.sin(facing) * 1.8, b.z - Math.cos(facing) * 1.8];
+        return s;
+      }
       case 'townhall': return { at, facing, seed, kind: 'townhall', style: 'timber', roofKind: 'shingles' };
       case 'stonehall': return hallLate(b, { at, facing, seed, kind: 'townhall' });
       // R5: the Steel Town Hall — a third storey and lead roofs
@@ -103,10 +110,31 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
     return null;
   }
   /** Props beside a building (on its lot, in front of nothing). */
+  /** R12: a house tier's variety (picked from the house's seed: walls, roof covering, roof shape that fit its era). */
+  const VARY = [
+    { roofKind: ['thatch', 'thatch', 'sod'] },
+    { style: ['timber', 'wood', 'stonetimber'], roofKind: ['thatch', 'shingles', 'thatch'], roofShape: ['classic', 'classic', 'saltbox'] },
+    { style: ['timber', 'stonetimber', 'plaster', 'timber'], roofKind: ['shingles', 'slate', 'clay'], roofShape: ['classic', 'cross', 'saltbox', 'classic', 'shallow'] },
+    { style: ['stonetimber', 'stone', 'plaster'], roofKind: ['slate', 'slate', 'clay'], roofShape: ['classic', 'cross', 'mansard', 'classic'] },
+    { style: ['plaster', 'stone', 'plaster'], roofShape: ['classic', 'mansard', 'flat'] },
+    { roofShape: ['mansard', 'mansard', 'turret'] },
+    {},
+  ];
+  function houseVary(tier, seed) {
+    const V = VARY[tier] || {}, out = {}; let k = 1;
+    for (const [field, list] of Object.entries(V)) { out[field] = list[Math.floor(seed / k) % list.length]; k *= 5; }
+    return out;
+  }
   function sideProps(kind, b, out) {
     const f = facingOf(b), c = Math.cos(f), s = Math.sin(f);
     // a local spot (x along the front, z toward the back) → world
     const at = (lx, lz) => [b.x + lx * c + lz * s, b.z - lx * s + lz * c];
+    // R12: a hut's yard behind it on its lot (a garden, a hen coop, a woodpile, a washing line — two of them by its seed)
+    if (kind === 'hut' && b.house && !b.house.rebuild && (b.house.tier || 0) === 0 && !b.site) {
+      const sd = seedOf(b) % 9973, Y = ['garden', 'coop', 'woodpile', 'washing'], a = Y[sd % 4], z = Y[(sd >> 2) % 4];
+      out.push({ kind: a, at: at(-1.9, 2.4), facing: f });
+      if (z !== a) out.push({ kind: z, at: at(2, 2.5), facing: f });
+    }
     if (kind === 'woodcutter') { out.push({ kind: 'log-stack', at: at(-2.6, 2.2), facing: f }, { kind: 'chop-block', at: at(2.6, -2.6), facing: f }); }
     if (kind === 'firestation') { out.push({ kind: 'well', at: at(-3.8, -4), facing: f }, { kind: 'bucket', at: at(-2.6, -4.6), facing: f }); }
     if (kind === 'barracks' || kind === 'barracks2') out.push({ kind: 'tool-rack', at: at(4.6, -4.4), facing: f });
@@ -237,7 +265,14 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
   }
   const touch = b => { const k = keyOf(b); dirty.add(k); const was = chunkOf.get(b.id); if (was && was !== k) dirty.add(was); dirtyAt = performance.now(); };
   /** No grass and flowers through what is built (a road, a lot). */
-  function clearGround(b) { if (cover?.clear) cover.clear(M.minX + b.i0 * cell - 0.5, M.minZ + b.j0 * cell - 0.5, M.minX + (b.i0 + b.w) * cell + 0.5, M.minZ + (b.j0 + b.d) * cell + 0.5); }
+  // (R12: the Builder's camp pieces stand on pads wider than their one-cell footprint — a 7–7.5 m pad, a ring of stones —
+  // so the grass is cleared round the cell's middle to the pad's edge)
+  function clearGround(b) {
+    if (!cover?.clear) return;
+    let x0 = M.minX + b.i0 * cell - 0.5, z0 = M.minZ + b.j0 * cell - 0.5, x1 = M.minX + (b.i0 + b.w) * cell + 0.5, z1 = M.minZ + (b.j0 + b.d) * cell + 0.5;
+    if (K[b.kind]?.camp) { const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, r = Math.max((x1 - x0) / 2, 4.3); x0 = cx - r; x1 = cx + r; z0 = cz - r; z1 = cz + r; }
+    cover.clear(x0, z0, x1, z1);
+  }
 
   // ---------------------------------------------------------------- sim events
   const fires = new Map();
@@ -248,6 +283,7 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
         const was = town.buildings.get(ev.b.id);
         const before = was ? JSON.stringify([was.kind, was.site, was.house?.tier, !!was.house?.rebuild, !!was.upgrading, was.gate?.axis]) : null;
         const b = town.adopt(ev.b);
+        if (!was) clearGround(b);              // (R12: a building first seen in a picture of the town — a join, a load)
         const after = JSON.stringify([b.kind, b.site, b.house?.tier, !!b.house?.rebuild, !!b.upgrading, b.gate?.axis]);
         if (before !== after) touch(b);
         else stage(b);
@@ -401,16 +437,30 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
   // Rebels' dark canvas), the Black Obelisk (the Biome Kit's obsidian shard, made tall, a violet rune ring at its foot)
   let biome = null, biomeLoad = null;      // (null: not asked yet or loading; false: no Biome Kit)
   const glowMat = new THREE.MeshBasicMaterial({ color: '#b46bff', transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+  let haloPic = null;
+  /** A soft round violet glow (made once, on a canvas) for the obelisk's halos. */
+  const haloTex = () => haloPic ||= (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, 'rgba(235,205,255,1)'); g.addColorStop(0.3, 'rgba(170,90,255,0.6)'); g.addColorStop(1, 'rgba(90,20,200,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  // (a hidden halo, so the loading card's shader warm-up builds the sprite shader before the first obelisk rises)
+  { const w = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: '#c48bff', transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending })); w.visible = false; w.name = 'obelisk halo (warm-up)'; root.add(w); }
   const runeMat = new THREE.MeshBasicMaterial({ color: '#7a2cff', transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide });      // (the ring on the ground: violet, not added to the bright grass)
   function structure(r, K) {
     if (K.biome && !biome) { biomeLoad ||= import('../../../../biomekit/js/kit.js').then(m => (biome = m)).catch(() => (biome = false)); if (biome === null) return null; }
     const group = new THREE.Group(); group.name = r.kind; root.add(group);
+    // (R12: no grass through a rebel camp's tent and barriers, a tower's foot or the obelisk's rune ring)
+    { const cr = r.kind === 'rebel_camp' ? 8 : K.biome ? 4.6 : 3.2; if (Number.isFinite(r.x)) cover?.clear?.(r.x - cr, r.z - cr, r.x + cr, r.z + cr); }
     if (K.biome) {
-      // a standing stone made tall and black (the waystones' stone, darkened), a violet glow up its middle and a rune ring
+      // a standing stone made tall and black (the waystones' stone, darkened), lit from inside in violet: the stone itself
+      // glows dark violet (pulsing), soft violet halos stand round it up its height, a thin beam of light rises from its
+      // tip and a rune ring burns at its foot (R12: the glow inside the stone could not be seen — a plain dark stone)
       const p = biome ? biome.buildProps([{ kind: K.biome, x: 0, y: -0.4, z: 0, rot: 0.4, scale: K.pieceScale || 1, look: 1, b: 'meadow' }], { quality }) : null;
-      if (p) { p.group.traverse(o => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.color?.multiplyScalar(0.16); if (o.material.emissive) o.material.emissive.set('#1a0830'); } }); group.add(p.group); }
+      const stone = [];
+      if (p) { p.group.traverse(o => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.color?.multiplyScalar(0.16); if (o.material.emissive) { o.material.emissive.set('#3a0f86'); o.material.emissiveIntensity = 0.3; stone.push(o.material); } } }); group.add(p.group); }
       const ring = new THREE.Mesh(new THREE.RingGeometry(3.4, 4.3, 48).rotateX(-Math.PI / 2), runeMat.clone()); ring.position.y = 0.14; ring.renderOrder = 4; group.add(ring); group.userData.ring = ring;
-      const core = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.55, 7.5, 8, 1, true), glowMat.clone()); core.position.y = 3.6; group.add(core); group.userData.core = core;
+      const halos = [[1.4, 5.5], [3.6, 5], [5.8, 4]].map(([y, s]) => { const h = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: '#c48bff', transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending })); h.position.y = y; h.scale.set(s, s * 1.3, 1); h.renderOrder = 5; group.add(h); return h; });
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.32, 9, 8, 1, true), glowMat.clone()); beam.material.color.set('#8a4dff'); beam.position.y = 7.5 + 4.5; beam.material.opacity = 0.15; group.add(beam);
+      group.userData.core = { halos, beam, stone };
     } else {
       const g = proto(K.piece, K.pieceLook || null).clone(); g.scale.setScalar(K.pieceScale || 1); group.add(g);
       // the camp itself: a cook fire and two stake barriers beside its tent (House Kit camp and siege pieces)
@@ -487,7 +537,8 @@ export function createTownView({ scene, M, hk, town, data, units, cover = null, 
       if (r.draw === 'structure') {
         // broken: it sinks into the ground over 2 s; the obelisk's runes pulse
         w.t += dt; w.group.position.y = y - (r.dead ? Math.min(1, (w.deadT || 0) / 2) * 7 : 0); w.group.rotation.y = 0.5 + (r.id % 7) * 0.9;
-        const u = w.group.userData; if (u.ring) { const k = 0.5 + 0.5 * Math.sin(w.t * 2.2); u.ring.material.opacity = 0.35 + 0.4 * k; u.core.material.opacity = 0.25 + 0.3 * k; u.ring.scale.setScalar(1 + 0.06 * k); }
+        const u = w.group.userData; if (u.ring) { const k = 0.5 + 0.5 * Math.sin(w.t * 2.2); u.ring.material.opacity = 0.45 + 0.45 * k; u.ring.scale.setScalar(1 + 0.06 * k);
+          const c = u.core; for (const h of c.halos) h.material.opacity = (0.22 + 0.22 * k) * (r.dead ? 0.3 : 1); c.beam.material.opacity = (0.08 + 0.12 * k) * (r.dead ? 0 : 1); for (const m of c.stone) m.emissiveIntensity = r.dead ? 0.05 : 0.12 + 0.3 * k; }
         continue;
       }
       // R5: a machine from the Vehicle Kit (the airship flies at its height, its rotors / wheels turning; the repair wagon)

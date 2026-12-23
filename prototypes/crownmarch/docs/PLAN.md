@@ -856,6 +856,43 @@ does not set (all ours, said here once):
   `?role=empire|hero|both` skips the screen. Click path: title `[data-act=play]` → `.cm-playas [data-go]` → (with a hero)
   `.cm-hu-choose [data-go]`.
 
+**R12 — balance, bots, phone pass and polish, as built (2026-12-22 → 23).** The last round before the pause (R11 random maps
+skipped by the owner). The choices the reference leaves open (all ours, said here once):
+- **The pacing report** (`docs/feel-log.md`, `tools/r12-bots.mjs` + `tools/r12-pacing.mjs`): the reference sets no target
+  time for an age or a hero level; its rhythm is the Strength clock (creep, Rebel and captain levels by the minute). The
+  report puts the bot players' ages, heroes' levels and trade points beside that clock, 8 seats at Normal, three room codes.
+- **XP curve (G1)**: a level is still three quests' worth, × (0.4 + 0.06·L) below level 10 — level 2 needs 160 XP (was
+  348): an unpaid hero waited 12–14 min for level 2.
+- **Bot players defend like players** (`js/sim/bot.js` defenceStep / campStep / hireStep; the room's bots hire the next bot
+  player's hero): 4 watch towers before the war, then 6 + one every two ages (at most 14), each raised along its tower line
+  (Guard → Reinforced → Royal → Gatling → Machine Gun → Whirlwind; every third the cannon line from the Steam Age); walls and
+  gates a tier up as the ages open them; the worst hurt building mended by two workers once no foe is within 60 m; an army of
+  18 + 3 a age (at most 45; 24 for instant / collect runs); a rebel camp within 450 m burnt when the army has 12 and more than the
+  Rebels standing at it (home when half have fallen, that camp left alone 5 minutes); its hero breaks a Black Obelisk within
+  reach and burns a rebel camp near home while he has more than 4 lives (a run without the heroes at the camps lost 3 towns
+  of 8 where one with them lost none: the camps' war bands are what breaks a town); pay 15 % of the gold income to
+  the hired hero, 25 % from the Bronze Age (under 25 % the map's pay brings no trade points). Defence spending keeps 60 % of
+  the next age's price back except in the last 5 minutes of the grace period.
+- **Sound** (`js/client/sound.js`, the shared Sound Lab): only world sounds (rule 88) — bowstrings and tower bolts, deaths by
+  the dead's family, hammers on sites, stone falling, a bell for an age, a war horn for the Keep's armies, a house fire, the
+  town / woods bed; heard within twice the view's reach of where the camera looks, panned by the screen, ≤ 6 a frame, the same
+  sound ≥ 90 ms apart; your own town's news from anywhere; a quiet click under buttons; Settings → Sound (Off / Low / Medium /
+  Full).
+- **Looks**: the Black Obelisk lit from inside (stone violet, three halos, a faint beam, the ring); houses vary their walls,
+  roof covering and roof shape by tier from their own seed, a hut stands at the front of its lot with a yard behind; no grass
+  through camp pieces, rebel camps or the obelisk ring; the grass at 70 % height (Biome Kit `makeCover({ scale })`); held
+  weapons baked 1.25–1.35× bigger for the baked / card tiers (Fellhost `heldScale`, the close full bodies true size); every
+  tier wears the side's colour on its livery pieces (Fellhost army-near: the near tier gets the mid tier's livery blend);
+  soldier pictures on Train buttons (Fellhost `army.portrait`: the far card, standing, from the front).
+- **Phone pass** (Fellhost + Tabard, measured with `tools/lag-path.mjs --phone --prof` and `tools/frame-battle.mjs --keep`):
+  a worn helmet's fitting grid cached by what the helmet is, not by its copy's id (it was cast again — 60–250 ms on a slowed
+  phone — for every soldier built); the far cards baked in slices (each pass, each read-back and the mip chain a frame apart)
+  and their packing for the bake store a frame later; a new kind's pictures sent to the graphics card one a frame before its
+  warm-up draw; a troop tier with nobody to draw sends nothing; the edge arrow 20 times a second; past 12 kinds on a phone the
+  least seen (no soldier of it within 450 m for 30 s) is let go and read back when seen again. Numbers (a phone-sized page, Low, the processor 4× slower): the Keep's full fight median 25.9 / 31.9 / 32.9 → 20.9 / 26.9 / 26.9 ms (zoomed out / play / close; 90th percentile 41 / 48 / 49 → 26 / 38 / 42) — still over the 20 ms budget at the play distance (the rest: the scene's matrices and culling ~12 %, the castle and its land ~13 ms alone, particles, two near bodies' cloth); the first-minute path frames ≥ 250 ms 23 → 19, time frozen 23.9 → 19.5 s, 95th percentile 61 → 49 ms (what is left: a new kind's pictures sent in one piece ~250 ms, and each Tabard soldier built — face painting, animation set-up: many small steps, none over 70 ms, still ~500 ms in one frame).
+- **Tabard**: `place.seat.<body>` (per-body seat numbers, `tools/blender/tb_prop.py`); the Vanguard plates on women 0.92 ×,
+  1 cm farther out, 1.5 cm lower, roll 22°: the helm crossing 59.5 → 33.4 mm (now in the cast pose, arms up; the class's usual).
+
 **Random maps — the same recipe.** A seeded generator places: the start in the middle; the fortress in a random
 corner or edge on high ground with one causeway; rebel lands beside it; two trader towns on opposite sides, each ≥ 0.75
 of the map's side apart; six waystones on the edges; lairs spread by a minimum spacing (130 m) and about a quarter harder ones

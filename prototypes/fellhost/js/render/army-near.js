@@ -24,9 +24,18 @@ function ownCopy(m) {
  * The copies keep the same textures and the same shader program (same cache key): no new compile, no new texture.
  * (globalThis.FH_SHARED_NEAR_MATS = the old patch-in-place behaviour, for tools/check-tiers.mjs --old.)
  */
+// (2026-12-22, Crownmarch R12: "the side's colour must show on every tier") the livery pieces — the same ones the bake
+// marks for the mid / far tiers (vat-bake.js: capes, tabards, shields, banners, surcoats, mantles, and Tabard pieces flagged
+// `livery`, the future sets' shoulder plates and hoods) — take the soldier's side colour in the near tier too, laid on from
+// the cloth's brightness exactly as the mid tier's shader does. Before, a full Tabard soldier wore its faction's own colours
+// (every seat's near soldiers in the shared look's red; a Vanguard's off-white shoulder plates with no side colour at all).
+const TEAM_RX = /cape|tabard|shield|banner|surcoat|mantle/i;
+const isLivery = o => TEAM_RX.test(o.name) || !!o.userData?.livery;
 export function addDitherFade(group, fadeRef) {
+  fadeRef.team ||= new THREE.Vector4(1, 1, 1, 0);            // rgb = the side's colour, w = 1 when set (setNearTeam)
   group.traverse(o => {
     if (!o.isMesh) return;
+    const team = isLivery(o);
     const arr = Array.isArray(o.material) ? o.material : [o.material];
     const mats = arr.map(m => (globalThis.FH_SHARED_NEAR_MATS || owned.get(m) === fadeRef ? m : ownCopy(m)));
     o.material = Array.isArray(o.material) ? mats : mats[0];
@@ -35,15 +44,23 @@ export function addDitherFade(group, fadeRef) {
       owned.set(m, fadeRef);
       const prev = m.onBeforeCompile, prevKey = m.customProgramCacheKey;
       m.userData.fhFade = { value: 1 };
+      if (team) m.userData.fhTeam = { value: fadeRef.team };
       m.onBeforeCompile = function (sh, r) {
         if (prev) prev.call(this, sh, r);
         sh.uniforms.uFhFade = m.userData.fhFade;
-        sh.fragmentShader = sh.fragmentShader.replace('void main() {', `uniform float uFhFade;
+        sh.fragmentShader = sh.fragmentShader.replace('void main() {', `uniform float uFhFade;${team ? '\nuniform vec4 uFhTeam;' : ''}
 ${DITHER_GLSL}
 void main() {
   if (uFhFade < 0.999 && fhHash(gl_FragCoord.xy) < 1.0 - uFhFade) discard;`);
+        if (team) {
+          sh.uniforms.uFhTeam = m.userData.fhTeam;
+          const at = sh.fragmentShader.includes('#include <alphamap_fragment>') ? '#include <alphamap_fragment>' : '#include <emissivemap_fragment>';
+          sh.fragmentShader = sh.fragmentShader.replace(at, `{ float fhL = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+  diffuseColor.rgb = mix(diffuseColor.rgb, uFhTeam.rgb * (0.45 + fhL * 2.1), uFhTeam.w * 0.9); }
+  ${at}`);
+        }
       };
-      m.customProgramCacheKey = function () { return prevKey.call(this) + '|fh-near'; };
+      m.customProgramCacheKey = function () { return prevKey.call(this) + (team ? '|fh-near-team' : '|fh-near'); };
       m.needsUpdate = true;
     }
     const before = o.onBeforeRender;
@@ -53,6 +70,8 @@ void main() {
     };
   });
 }
+/** The side colour a near character's livery pieces wear (a THREE.Color; null = its own colours). */
+export function setNearTeam(fadeRef, color) { if (!fadeRef.team) return; if (color) fadeRef.team.set(color.r, color.g, color.b, 1); else fadeRef.team.w = 0; }
 
 /** A pool of `size` near characters for one troop type. */
 export async function createNearPool(troop, { faction, size, scene, onBuilt, texSize = 512, pace = null }) {

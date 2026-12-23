@@ -29157,7 +29157,7 @@
      "roll": 24,
      "dx": 0.01,
      "dz": 0.02
-    }
+    , "female": { "scale": 0.92, "dx": 0.02, "dz": 0.005, "roll": 22 }}
    },
    "look": "a huge sculpted power-armour shoulder plate: a smooth domed off-white top plate with a thick slate-grey collar plate along its neck side and a raised slate-grey ridge over its top, a thin glowing pale cyan light strip round its rim, three overlapping slate-grey lames below with off-white edges, black ribbed lining at the inner edge, no emblem",
    "round": "future-sets-2026-12-18",

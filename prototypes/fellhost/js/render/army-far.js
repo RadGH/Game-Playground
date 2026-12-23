@@ -52,7 +52,16 @@ export function readLights(scene, L) {
 }
 
 /** Render the impostor atlases for one baked troop type. */
-export function bakeImpostors(renderer, vat, { cellW = 72, cellH = 112, light } = {}) {
+export function bakeImpostors(renderer, vat, opts = {}) { const it = impostorSteps(renderer, vat, opts); let r; while (!(r = it.next()).done); return r.value; }
+/** The same bake in slices (2026-12-22, Crownmarch R12 phone pass): `pace` is awaited after each of the three passes and
+ *  each read-back (each read waits for the graphics card to finish: done a frame later it hardly waits) and before the mip
+ *  chain — on a 4× slowed phone the whole bake was one 450-700 ms frozen frame. */
+export async function bakeImpostorsPaced(renderer, vat, opts = {}, pace = null) {
+  const it = impostorSteps(renderer, vat, opts); let r;
+  while (!(r = it.next()).done) if (pace) { try { await pace(); } catch { /* a pacing hiccup never breaks a bake */ } }
+  return r.value;
+}
+function* impostorSteps(renderer, vat, { cellW = 72, cellH = 112, light } = {}) {
   const cols = FAR_ANIMS.reduce((a, [, n]) => a + n, 0) + 1;            // + the 'dead' column (from above)
   const W = cols * cellW, H = DIRS * cellH;
   const time = { value: 0 };
@@ -80,14 +89,16 @@ export function bakeImpostors(renderer, vat, { cellW = 72, cellH = 112, light } 
   const mkRT = srgb => new THREE.WebGLRenderTarget(W, H, srgb ? { colorSpace: THREE.SRGBColorSpace } : {});
   const albedo = mkRT(true), normal = mkRT(false), mask = mkRT(false);
   const grey = new THREE.Color(TEAM_GREY, TEAM_GREY, TEAM_GREY);
-  const prev = { viewport: renderer.getViewport(new THREE.Vector4()), scissorBox: renderer.getScissor(new THREE.Vector4()), target: renderer.getRenderTarget(), clear: renderer.getClearColor(new THREE.Color()), alpha: renderer.getClearAlpha(), scissor: renderer.getScissorTest() };
-  renderer.setClearColor(0x000000, 0);
   const columns = {};
   const passes = [[albedo, { uAlbedoOut: 1 }], [normal, { uNormalOut: 1 }], [mask, { uTeamOnly: 1 }]];
   for (const [target, set] of passes) {
-    U.uAlbedoOut.value = set.uAlbedoOut || 0; U.uNormalOut.value = set.uNormalOut || 0; U.uTeamOnly.value = set.uTeamOnly || 0;
-    renderer.setRenderTarget(target); renderer.setScissorTest(false); renderer.clear();
-    renderer.setScissorTest(true);
+    // (each pass leaves the renderer as it found it: a paced bake lets the game draw frames between the passes)
+    // (R12: and a slice every 4 columns of cells too — one pass of 20+ columns × 8 turns was itself 200+ ms on a slowed phone)
+    let prev = null;
+    const enter = () => { prev = { viewport: renderer.getViewport(new THREE.Vector4()), scissorBox: renderer.getScissor(new THREE.Vector4()), target: renderer.getRenderTarget(), clear: renderer.getClearColor(new THREE.Color()), alpha: renderer.getClearAlpha(), scissor: renderer.getScissorTest() };
+      renderer.setClearColor(0x000000, 0); U.uAlbedoOut.value = set.uAlbedoOut || 0; U.uNormalOut.value = set.uNormalOut || 0; U.uTeamOnly.value = set.uTeamOnly || 0; renderer.setRenderTarget(target); renderer.setScissorTest(true); };
+    const leave = () => { U.uAlbedoOut.value = 0; U.uNormalOut.value = 0; U.uTeamOnly.value = 0; renderer.setScissorTest(prev.scissor); renderer.setRenderTarget(prev.target); renderer.setViewport(prev.viewport); renderer.setScissor(prev.scissorBox); renderer.setClearColor(prev.clear, prev.alpha); };
+    enter(); renderer.setScissorTest(false); renderer.clear(); renderer.setScissorTest(true);
     const cell = (col, d, camera) => { const x = col * cellW, y = H - (d + 1) * cellH; renderer.setViewport(x, y, cellW, cellH); renderer.setScissor(x, y, cellW, cellH); renderer.render(scene, camera); };
     let col = 0;
     for (const [name, n] of FAR_ANIMS) {
@@ -102,6 +113,7 @@ export function bakeImpostors(renderer, vat, { cellW = 72, cellH = 112, light } 
           mid.begin(); mid.add(0, 0, 0, yaw, row, 0, grey, 0, 1); mid.end();
           cell(col, d, cam);
         }
+        if (col % 4 === 3) { leave(); yield; enter(); }
       }
     }
     // the dead from above (row 0 only; facing 0 — the card is turned on the ground the way the soldier fell)
@@ -110,16 +122,19 @@ export function bakeImpostors(renderer, vat, { cellW = 72, cellH = 112, light } 
     time.value = (die.frames - 1) / (die.fps || 15) + 0.0001;
     mid.begin(); mid.add(0, 0, 0, 0, die, 0, grey, 0, 1); mid.end();
     cell(col, 0, top);
+    leave();
+    yield;
   }
-  U.uAlbedoOut.value = 0; U.uNormalOut.value = 0; U.uTeamOnly.value = 0;
-  renderer.setScissorTest(prev.scissor); renderer.setRenderTarget(prev.target); renderer.setViewport(prev.viewport); renderer.setScissor(prev.scissorBox); renderer.setClearColor(prev.clear, prev.alpha);
   mid.dispose();
   // read both back (a render target's picture is lost when a battle disposes its scene; data textures upload again, so
   // a baked troop type serves the next battle) and build the coverage-keeping mip chain
   const read = rt => { const px = new Uint8Array(W * H * 4); renderer.readRenderTargetPixels(rt, 0, 0, W, H, px); rt.dispose(); return px; };
-  const colPx = read(albedo), nrmPx = read(normal), maskPx = read(mask);
+  const colPx = read(albedo); yield;
+  const nrmPx = read(normal); yield;
+  const maskPx = read(mask); yield;
   for (let i = 0; i < nrmPx.length; i += 4) nrmPx[i + 3] = maskPx[i];     // the livery mask rides in the normal's alpha
   const levels = cutoutMips(colPx, nrmPx, W, H, cellW, cellH);
+  yield;
   const tex = (key, srgb) => {
     const t = new THREE.DataTexture(levels[0][key], W, H, THREE.RGBAFormat);
     t.mipmaps = levels.map(l => ({ data: l[key], width: l.width, height: l.height }));
@@ -220,7 +235,7 @@ export function createFarTier(imp, capacity, time, L = lightUniforms()) {
   const mesh = new THREE.Mesh(geo, mat);
   mesh.frustumCulled = false;
   const P = iPos.array, A = iAnim.array, T = iTint.array;
-  let n = 0;
+  let n = 0, lastN = -1;
   return {
     mesh, capacity,
     begin() { n = 0; },
@@ -235,6 +250,9 @@ export function createFarTier(imp, capacity, time, L = lightUniforms()) {
     },
     end() {
       geo.instanceCount = n;
+      // (2026-12-22, Crownmarch R12 phone pass: a kind with nobody to draw, frame after frame, sends nothing — at the Keep
+      // 38 kinds × 3 attributes were re-sent every frame, most of them empty)
+      if (n === 0 && lastN === 0) return; lastN = n;
       for (const att of [iPos, iAnim, iTint]) { att.clearUpdateRanges(); att.addUpdateRange(0, n * 4); att.needsUpdate = true; }
     },
     get count() { return n; },

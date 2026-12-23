@@ -1,0 +1,595 @@
+{
+ "tag": "prof-before",
+ "view": "phone",
+ "visits": [
+  {
+   "visit": 1,
+   "loadS": 64.8,
+   "titleAt": 9.2,
+   "marks": [
+    [
+     "title",
+     9.2
+    ],
+    [
+     "play",
+     13.8
+    ],
+    [
+     "begin",
+     24.2
+    ],
+    [
+     "unpack",
+     29.3
+    ],
+    [
+     "hero out",
+     34.4
+    ],
+    [
+     "close on soldiers",
+     50.9
+    ],
+    [
+     "look round",
+     57
+    ],
+    [
+     "hero windows",
+     63.1
+    ],
+    [
+     "end",
+     76.2
+    ]
+   ],
+   "stalls": 147,
+   "over100": 54,
+   "over250": 23,
+   "worstMs": 954,
+   "mid": {
+    "js/client/main.js FrameRequestCallback": [
+     142,
+     102
+    ],
+    " TimerHandler": [
+     163,
+     182,
+     118,
+     169,
+     186,
+     160,
+     171,
+     127,
+     117,
+     105,
+     235,
+     135,
+     190,
+     149,
+     114,
+     110
+    ],
+    "tabard/js/anims-extra.js Response.json.then": [
+     137
+    ],
+    "js/client/start-ui.js SECTION.onclick": [
+     125
+    ],
+    " Promise.resolve": [
+     241,
+     244,
+     240,
+     211,
+     222,
+     239,
+     221
+    ],
+    "js/client/units.js Worker.onmessage": [
+     100
+    ],
+    "vendor/three/three.core.js Response.arrayBuffer.then": [
+     143
+    ],
+    "tabard/js/tabard.js IMG[src=\"http": [
+     177,
+     189
+    ]
+   },
+   "stalledMs": 23897,
+   "big": [
+    {
+     "at": 10.8,
+     "ms": 472,
+     "render": 18,
+     "outside": 454,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "453 ms  TimerHandler:setTimeout",
+      "160 ms  TimerHandler:setTimeout"
+     ],
+     "own": [
+      "63 ms radialGrid js/hair.js:105",
+      "61 ms composePaint js/tabard.js:405",
+      "32 ms hairline js/face.js:439",
+      "31 ms facialHair js/face.js:374",
+      "18 ms rayTri js/hair.js:93",
+      "15 ms createImageBitmap :0"
+     ]
+    },
+    {
+     "at": 11.5,
+     "ms": 665,
+     "render": 21,
+     "outside": 644,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "642 ms tabard/js/anims-extra.js Response.json.then",
+      "61 ms  TimerHandler:setTimeout"
+     ],
+     "own": [
+      "89 ms radialGrid js/hair.js:105",
+      "64 ms segHits js/hair.js:302",
+      "19 ms rayTri js/hair.js:93",
+      "17 ms place js/anims-stance.js:108",
+      "15 ms (anon) js/anims-extra.js:118",
+      "14 ms setBone js/anims-extra.js:114"
+     ]
+    },
+    {
+     "at": 13.1,
+     "ms": 326,
+     "render": 26,
+     "outside": 300,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "507 ms  Promise.resolve",
+      "299 ms  TimerHandler:setTimeout",
+      "58 ms  TimerHandler:setTimeout"
+     ],
+     "own": [
+      "19 ms _sub js/cloth.js:159",
+      "16 ms updateMatrixWorld three/three.core.js:13067",
+      "15 ms collide js/cloth.js:211",
+      "11 ms updateBuffer three/three.module.js:141",
+      "10 ms sampleFrame render/vat-bake.js:121",
+      "8 ms write js/cloth.js:550"
+     ]
+    },
+    {
+     "at": 13.8,
+     "ms": 698,
+     "render": 18,
+     "outside": 679,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "507 ms  Promise.resolve",
+      "299 ms  TimerHandler:setTimeout"
+     ],
+     "own": [
+      "224 ms (program) :0",
+      "49 ms cutoutMips render/cutout-mips.js:11",
+      "27 ms WebGLRenderer.readRenderTargetPixels three/three.module.js:19169",
+      "18 ms pack render/bake-store.js:30",
+      "16 ms gz render/bake-store.js:18",
+      "14 ms serialiseBake render/bake-store.js:44"
+     ]
+    },
+    {
+     "at": 15.6,
+     "ms": 559,
+     "render": 18,
+     "outside": 541,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "540 ms  TimerHandler:setTimeout",
+      "39 ms  TimerHandler:setTimeout"
+     ],
+     "own": [
+      "34 ms hairline js/face.js:439",
+      "27 ms facialHair js/face.js:374",
+      "25 ms setBone js/anims-extra.js:114",
+      "18 ms (anon) js/anims-extra.js:118",
+      "15 ms createImageBitmap :0",
+      "12 ms multiplyQuaternions three/three.core.js:4576"
+     ]
+    },
+    {
+     "at": 17,
+     "ms": 266,
+     "render": 51,
+     "outside": 215,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "411 ms  Promise.resolve",
+      "212 ms  TimerHandler:setTimeout",
+      "72 ms  TimerHandler:setTimeout",
+      "51 ms js/client/main.js FrameRequestCallback"
+     ],
+     "own": [
+      "42 ms render js/windows.js:113",
+      "29 ms (program) :0",
+      "13 ms sampleFrame render/vat-bake.js:121",
+      "12 ms collide js/cloth.js:211",
+      "10 ms _sub js/cloth.js:159",
+      "10 ms bakeTroop render/vat-bake.js:191"
+     ]
+    },
+    {
+     "at": 17.6,
+     "ms": 592,
+     "render": 18,
+     "outside": 574,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "411 ms  Promise.resolve",
+      "212 ms  TimerHandler:setTimeout",
+      "51 ms js/client/main.js FrameRequestCallback"
+     ],
+     "own": [
+      "165 ms (program) :0",
+      "22 ms cutoutMips render/cutout-mips.js:11",
+      "21 ms WebGLRenderer.readRenderTargetPixels three/three.module.js:19169",
+      "14 ms (garbage collector) :0",
+      "14 ms gz render/bake-store.js:18",
+      "13 ms pack render/bake-store.js:30"
+     ]
+    },
+    {
+     "at": 19.2,
+     "ms": 601,
+     "render": 17,
+     "outside": 584,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "583 ms  TimerHandler:setTimeout",
+      "45 ms  TimerHandler:setTimeout"
+     ],
+     "own": [
+      "35 ms facialHair js/face.js:374",
+      "32 ms hairline js/face.js:439",
+      "14 ms createImageBitmap :0",
+      "11 ms solveLocals js/anims-extra.js:404",
+      "11 ms (anon) js/anims-extra.js:118",
+      "10 ms aimOnce js/anims-extra.js:431"
+     ]
+    },
+    {
+     "at": 21.2,
+     "ms": 622,
+     "render": 18,
+     "outside": 604,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "436 ms  Promise.resolve",
+      "210 ms  TimerHandler:setTimeout"
+     ],
+     "own": [
+      "166 ms (program) :0",
+      "26 ms WebGLRenderer.readRenderTargetPixels three/three.module.js:19169",
+      "22 ms cutoutMips render/cutout-mips.js:11",
+      "14 ms pack render/bake-store.js:30",
+      "13 ms gz render/bake-store.js:18",
+      "11 ms toHalf render/vat-bake.js:270"
+     ]
+    },
+    {
+     "at": 22.9,
+     "ms": 599,
+     "render": 20,
+     "outside": 579,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "577 ms  TimerHandler:setTimeout",
+      "48 ms  TimerHandler:setTimeout"
+     ],
+     "own": [
+      "30 ms hairline js/face.js:439",
+      "24 ms facialHair js/face.js:374",
+      "17 ms createImageBitmap :0",
+      "16 ms aimOnce js/anims-extra.js:431",
+      "13 ms place js/anims-stance.js:108",
+      "13 ms copyW js/anims-stance.js:86"
+     ]
+    },
+    {
+     "at": 24.2,
+     "ms": 264,
+     "render": 26,
+     "outside": 238,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "469 ms  Promise.resolve",
+      "236 ms  TimerHandler:setTimeout",
+      "62 ms  TimerHandler:setTimeout"
+     ],
+     "own": [
+      "24 ms sampleFrame render/vat-bake.js:121",
+      "22 ms collide js/cloth.js:211",
+      "13 ms _sub js/cloth.js:159",
+      "8 ms updateBuffer three/three.module.js:141",
+      "8 ms projectObject three/three.module.js:17897",
+      "8 ms write js/cloth.js:550"
+     ]
+    },
+    {
+     "at": 24.8,
+     "ms": 650,
+     "render": 18,
+     "outside": 632,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "469 ms  Promise.resolve",
+      "236 ms  TimerHandler:setTimeout"
+     ],
+     "own": [
+      "175 ms (program) :0",
+      "31 ms WebGLRenderer.readRenderTargetPixels three/three.module.js:19169",
+      "20 ms cutoutMips render/cutout-mips.js:11",
+      "16 ms pack render/bake-store.js:30",
+      "16 ms gz render/bake-store.js:18",
+      "13 ms toHalf render/vat-bake.js:270"
+     ]
+    },
+    {
+     "at": 27.9,
+     "ms": 646,
+     "render": 24,
+     "outside": 622,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "451 ms  Promise.resolve",
+      "220 ms  TimerHandler:setTimeout"
+     ],
+     "own": [
+      "212 ms (program) :0",
+      "30 ms WebGLRenderer.readRenderTargetPixels three/three.module.js:19169",
+      "21 ms cutoutMips render/cutout-mips.js:11",
+      "13 ms toHalf render/vat-bake.js:270",
+      "13 ms pack render/bake-store.js:30",
+      "13 ms gz render/bake-store.js:18"
+     ]
+    },
+    {
+     "at": 30.1,
+     "ms": 447,
+     "render": 23,
+     "outside": 424,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "258 ms  Promise.resolve",
+      "200 ms  TimerHandler:setTimeout"
+     ],
+     "own": [
+      "81 ms (program) :0",
+      "24 ms WebGLRenderer.readRenderTargetPixels three/three.module.js:19169",
+      "21 ms cutoutMips render/cutout-mips.js:11",
+      "14 ms render js/windows.js:113",
+      "13 ms toHalf render/vat-bake.js:270",
+      "12 ms pack render/bake-store.js:30"
+     ]
+    },
+    {
+     "at": 31.4,
+     "ms": 440,
+     "render": 18,
+     "outside": 422,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "265 ms  Promise.resolve",
+      "186 ms  TimerHandler:setTimeout"
+     ],
+     "own": [
+      "48 ms (program) :0",
+      "23 ms sampleFrame render/vat-bake.js:121",
+      "22 ms cutoutMips render/cutout-mips.js:11",
+      "18 ms WebGLRenderer.readRenderTargetPixels three/three.module.js:19169",
+      "13 ms skinMatrices render/vat-bake.js:107",
+      "13 ms gz render/bake-store.js:18"
+     ]
+    },
+    {
+     "at": 33.6,
+     "ms": 483,
+     "render": 19,
+     "outside": 464,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "305 ms  Promise.resolve",
+      "196 ms  TimerHandler:setTimeout"
+     ],
+     "own": [
+      "103 ms (program) :0",
+      "22 ms cutoutMips render/cutout-mips.js:11",
+      "14 ms pack render/bake-store.js:30",
+      "13 ms toHalf render/vat-bake.js:270",
+      "13 ms WebGLRenderer.readRenderTargetPixels three/three.module.js:19169",
+      "13 ms gz render/bake-store.js:18"
+     ]
+    },
+    {
+     "at": 35.5,
+     "ms": 498,
+     "render": 38,
+     "outside": 460,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "287 ms  Promise.resolve",
+      "193 ms  TimerHandler:setTimeout",
+      "38 ms js/client/main.js FrameRequestCallback",
+      "31 ms js/client/main.js FrameRequestCallback"
+     ],
+     "own": [
+      "132 ms (program) :0",
+      "22 ms cutoutMips render/cutout-mips.js:11",
+      "19 ms WebGLRenderer.readRenderTargetPixels three/three.module.js:19169",
+      "14 ms pack render/bake-store.js:30",
+      "13 ms toHalfFloat three/three.core.js:16859",
+      "13 ms gz render/bake-store.js:18"
+     ]
+    },
+    {
+     "at": 38.6,
+     "ms": 585,
+     "render": 17,
+     "outside": 568,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "566 ms  TimerHandler:setTimeout",
+      "57 ms  TimerHandler:setTimeout"
+     ],
+     "own": [
+      "48 ms composePaint js/tabard.js:405",
+      "37 ms hairline js/face.js:439",
+      "26 ms facialHair js/face.js:374",
+      "15 ms createImageBitmap :0",
+      "12 ms (program) :0",
+      "12 ms (anon) js/anims-extra.js:118"
+     ]
+    },
+    {
+     "at": 40,
+     "ms": 288,
+     "render": 33,
+     "outside": 255,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "246 ms  TimerHandler:setTimeout",
+      "71 ms  TimerHandler:setTimeout",
+      "34 ms js/client/main.js FrameRequestCallback"
+     ],
+     "own": [
+      "27 ms _sub js/cloth.js:159",
+      "21 ms collide js/cloth.js:211",
+      "17 ms sampleFrame render/vat-bake.js:121",
+      "14 ms updateBuffer three/three.module.js:141",
+      "12 ms updateMatrixWorld three/three.core.js:13067",
+      "11 ms write js/cloth.js:550"
+     ]
+    },
+    {
+     "at": 40.7,
+     "ms": 709,
+     "render": 40,
+     "outside": 668,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "484 ms  Promise.resolve",
+      "246 ms  TimerHandler:setTimeout",
+      "40 ms js/client/main.js FrameRequestCallback",
+      "34 ms js/client/main.js FrameRequestCallback"
+     ],
+     "own": [
+      "198 ms (program) :0",
+      "39 ms WebGLRenderer.readRenderTargetPixels three/three.module.js:19169",
+      "20 ms cutoutMips render/cutout-mips.js:11",
+      "17 ms pack render/bake-store.js:30",
+      "16 ms gz render/bake-store.js:18",
+      "15 ms toHalf render/vat-bake.js:270"
+     ]
+    },
+    {
+     "at": 42.8,
+     "ms": 531,
+     "render": 25,
+     "outside": 506,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "325 ms  Promise.resolve",
+      "208 ms  TimerHandler:setTimeout"
+     ],
+     "own": [
+      "94 ms (program) :0",
+      "26 ms WebGLRenderer.readRenderTargetPixels three/three.module.js:19169",
+      "22 ms sampleFrame render/vat-bake.js:121",
+      "22 ms cutoutMips render/cutout-mips.js:11",
+      "15 ms pack render/bake-store.js:30",
+      "14 ms toHalf render/vat-bake.js:270"
+     ]
+    },
+    {
+     "at": 46,
+     "ms": 954,
+     "render": 16,
+     "outside": 937,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "931 ms  TimerHandler:setTimeout",
+      "154 ms  TimerHandler:setTimeout"
+     ],
+     "own": [
+      "254 ms radialGrid js/hair.js:105",
+      "70 ms rayTri js/hair.js:93",
+      "69 ms composePaint js/tabard.js:405",
+      "34 ms hairline js/face.js:439",
+      "30 ms facialHair js/face.js:374",
+      "15 ms createImageBitmap :0"
+     ]
+    },
+    {
+     "at": 47.9,
+     "ms": 611,
+     "render": 24,
+     "outside": 588,
+     "programs": 0,
+     "newPrograms": [],
+     "scripts": [
+      "411 ms  Promise.resolve",
+      "193 ms  TimerHandler:setTimeout"
+     ],
+     "own": [
+      "145 ms (program) :0",
+      "24 ms WebGLRenderer.readRenderTargetPixels three/three.module.js:19169",
+      "21 ms cutoutMips render/cutout-mips.js:11",
+      "13 ms pack render/bake-store.js:30",
+      "13 ms gz render/bake-store.js:18",
+      "12 ms sampleFrame render/vat-bake.js:121"
+     ]
+    }
+   ],
+   "errors": [],
+   "summary": {
+    "seconds": 68,
+    "fps": 50,
+    "frameMs": {
+     "median": 20,
+     "p95": 61,
+     "p99": 288,
+     "worst": 954
+    },
+    "stalls": {
+     "total": 149,
+     "over100": 55,
+     "over250": 24,
+     "withCompile": 0,
+     "withUploads": 12,
+     "withMemoryDrop": 0,
+     "mostlyUpdate": 0
+    }
+   }
+  }
+ ]
+}

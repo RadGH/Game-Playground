@@ -91,7 +91,9 @@ export function createRoom({ code, M0, data, now = () => Date.now(), log = () =>
     const used = [...bots.values()].filter(b => b.home).length;
     const home = care ? null : sites[used % Math.max(1, sites.length)] || null;
     const b = { care, home, eb: null, hb: null };
-    if (role !== 'hero' && S.works.emp(seat)) b.eb = createEmpireBot(S, seat, { care, home });
+    // (R12: a bot empire hires the next bot player's hero — the reference's way heroes are paid)
+    const hire = care ? null : () => { const n = S.seats.length, hs = [...bots].filter(([s2, o]) => s2 !== seat && o.hb && !o.care).map(([s2]) => s2).sort((p, q) => (p - seat + n) % n - (q - seat + n) % n); return hs[0] ?? null; };
+    if (role !== 'hero' && S.works.emp(seat)) b.eb = createEmpireBot(S, seat, { care, home, hire });
     if (role !== 'empire' && S.heroes.of(seat)) b.hb = createHeroBot(S, seat, { care, home: () => b.eb?.hall ? [b.eb.hall.x, b.eb.hall.z] : home || M.places.crossing.at });
     bots.set(seat, b);
     return b;

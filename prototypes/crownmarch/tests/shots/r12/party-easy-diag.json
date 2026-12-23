@@ -1,0 +1,398 @@
+{
+ "diff": 1,
+ "power": 1,
+ "mins": 55,
+ "end": 55,
+ "won": null,
+ "atSiege": null,
+ "last": {
+  "min": 55,
+  "ages": [
+   5,
+   8
+  ],
+  "heroes": [
+   "warrior 25",
+   "necromancer 30",
+   "wizard 31",
+   "cleric 32"
+  ],
+  "army": 12,
+  "strength": 9,
+  "garrison": 244,
+  "boss": 100,
+  "siege": {
+   "phase": "wait",
+   "sieges": 0,
+   "stretch": 1,
+   "stretches": 0,
+   "best": {
+    "wp": 0,
+    "garrison": null,
+    "boss": 100
+   }
+  },
+  "simMs": 2.15
+ },
+ "why": {
+  "buildings": {
+   "keep": 117,
+   "rebels": 83
+  },
+  "soldiers": {
+   "rebels": 220,
+   "creeps": 1,
+   "keep": 117
+  },
+  "starved": 0,
+  "deserted": 0,
+  "fell": [
+   {
+    "seat": 1,
+    "min": 48.4
+   },
+   {
+    "seat": 0,
+    "min": 48.4
+   }
+  ]
+ },
+ "siege": {
+  "phase": "wait",
+  "sieges": 0,
+  "stretch": 1,
+  "stretches": 0,
+  "best": {
+   "wp": 0,
+   "garrison": null,
+   "boss": 100
+  }
+ },
+ "siegeLog": [],
+ "keepKills": 0,
+ "lost": 338,
+ "worstStepMs": 3261,
+ "secs": 384,
+ "rows": [
+  {
+   "min": 0,
+   "ages": [
+    1,
+    1
+   ],
+   "heroes": [
+    "warrior 1",
+    "necromancer 1",
+    "wizard 1",
+    "cleric 1"
+   ],
+   "army": 10,
+   "strength": 1,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "wait",
+    "sieges": 0,
+    "stretch": 1,
+    "stretches": 0,
+    "best": {
+     "wp": 0,
+     "garrison": null,
+     "boss": 100
+    }
+   },
+   "simMs": 1.79
+  },
+  {
+   "min": 5,
+   "ages": [
+    4,
+    4
+   ],
+   "heroes": [
+    "warrior 1",
+    "necromancer 2",
+    "wizard 6",
+    "cleric 6"
+   ],
+   "army": 32,
+   "strength": 1,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "wait",
+    "sieges": 0,
+    "stretch": 1,
+    "stretches": 0,
+    "best": {
+     "wp": 0,
+     "garrison": null,
+     "boss": 100
+    }
+   },
+   "simMs": 3.14
+  },
+  {
+   "min": 10,
+   "ages": [
+    4,
+    4
+   ],
+   "heroes": [
+    "warrior 2",
+    "necromancer 5",
+    "wizard 11",
+    "cleric 10"
+   ],
+   "army": 33,
+   "strength": 2,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "wait",
+    "sieges": 0,
+    "stretch": 1,
+    "stretches": 0,
+    "best": {
+     "wp": 0,
+     "garrison": null,
+     "boss": 100
+    }
+   },
+   "simMs": 2.29
+  },
+  {
+   "min": 15,
+   "ages": [
+    4,
+    4
+   ],
+   "heroes": [
+    "warrior 7",
+    "necromancer 10",
+    "wizard 13",
+    "cleric 13"
+   ],
+   "army": 43,
+   "strength": 2,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "wait",
+    "sieges": 0,
+    "stretch": 1,
+    "stretches": 0,
+    "best": {
+     "wp": 0,
+     "garrison": null,
+     "boss": 100
+    }
+   },
+   "simMs": 4.61
+  },
+  {
+   "min": 20,
+   "ages": [
+    4,
+    4
+   ],
+   "heroes": [
+    "warrior 8",
+    "necromancer 12",
+    "wizard 16",
+    "cleric 15"
+   ],
+   "army": 67,
+   "strength": 3,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "wait",
+    "sieges": 0,
+    "stretch": 1,
+    "stretches": 0,
+    "best": {
+     "wp": 0,
+     "garrison": null,
+     "boss": 100
+    }
+   },
+   "simMs": 5.66
+  },
+  {
+   "min": 25,
+   "ages": [
+    4,
+    5
+   ],
+   "heroes": [
+    "warrior 12",
+    "necromancer 14",
+    "wizard 18",
+    "cleric 17"
+   ],
+   "army": 83,
+   "strength": 3,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "wait",
+    "sieges": 0,
+    "stretch": 1,
+    "stretches": 0,
+    "best": {
+     "wp": 0,
+     "garrison": null,
+     "boss": 100
+    }
+   },
+   "simMs": 5.17
+  },
+  {
+   "min": 30,
+   "ages": [
+    4,
+    6
+   ],
+   "heroes": [
+    "warrior 14",
+    "necromancer 16",
+    "wizard 19",
+    "cleric 19"
+   ],
+   "army": 110,
+   "strength": 4,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "wait",
+    "sieges": 0,
+    "stretch": 1,
+    "stretches": 0,
+    "best": {
+     "wp": 0,
+     "garrison": null,
+     "boss": 100
+    }
+   },
+   "simMs": 3.87
+  },
+  {
+   "min": 35,
+   "ages": [
+    5,
+    6
+   ],
+   "heroes": [
+    "warrior 16",
+    "necromancer 17",
+    "wizard 21",
+    "cleric 20"
+   ],
+   "army": 106,
+   "strength": 5,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "wait",
+    "sieges": 0,
+    "stretch": 1,
+    "stretches": 0,
+    "best": {
+     "wp": 0,
+     "garrison": null,
+     "boss": 100
+    }
+   },
+   "simMs": 7.59
+  },
+  {
+   "min": 40,
+   "ages": [
+    5,
+    7
+   ],
+   "heroes": [
+    "warrior 17",
+    "necromancer 21",
+    "wizard 24",
+    "cleric 23"
+   ],
+   "army": 105,
+   "strength": 5,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "wait",
+    "sieges": 0,
+    "stretch": 1,
+    "stretches": 0,
+    "best": {
+     "wp": 0,
+     "garrison": null,
+     "boss": 100
+    }
+   },
+   "simMs": 14.12
+  },
+  {
+   "min": 45,
+   "ages": [
+    5,
+    8
+   ],
+   "heroes": [
+    "warrior 20",
+    "necromancer 22",
+    "wizard 27",
+    "cleric 26"
+   ],
+   "army": 88,
+   "strength": 8,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "wait",
+    "sieges": 0,
+    "stretch": 1,
+    "stretches": 0,
+    "best": {
+     "wp": 0,
+     "garrison": null,
+     "boss": 100
+    }
+   },
+   "simMs": 11.91
+  },
+  {
+   "min": 50,
+   "ages": [
+    5,
+    8
+   ],
+   "heroes": [
+    "warrior 23",
+    "necromancer 24",
+    "wizard 29",
+    "cleric 28"
+   ],
+   "army": 12,
+   "strength": 8,
+   "garrison": 244,
+   "boss": 100,
+   "siege": {
+    "phase": "wait",
+    "sieges": 0,
+    "stretch": 1,
+    "stretches": 0,
+    "best": {
+     "wp": 0,
+     "garrison": null,
+     "boss": 100
+    }
+   },
+   "simMs": 3.14
+  }
+ ],
+ "errors": []
+}

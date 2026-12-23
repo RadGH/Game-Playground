@@ -1,0 +1,3056 @@
+{
+ "seats": 8,
+ "mins": 60,
+ "difficulty": 2,
+ "code": "GROW",
+ "fell": [
+  {
+   "s": 0,
+   "at": 56.4
+  },
+  {
+   "s": 1,
+   "at": 54.9
+  },
+  {
+   "s": 4,
+   "at": 58.8
+  },
+  {
+   "s": 5,
+   "at": 57.2
+  },
+  {
+   "s": 6,
+   "at": 55
+  }
+ ],
+ "standing": 3,
+ "ages": [
+  {
+   "2": 0.7,
+   "3": 0.9,
+   "4": 2.2,
+   "5": 17.1,
+   "6": 20.2,
+   "7": 24.2,
+   "8": 34.4,
+   "9": 38.6,
+   "10": 46.3
+  },
+  {
+   "2": 0.9,
+   "3": 1,
+   "4": 2.3,
+   "5": 17.1,
+   "6": 20,
+   "7": 26.6,
+   "8": 41,
+   "9": 45.7
+  },
+  {
+   "2": 1,
+   "3": 1.2,
+   "4": 2.4,
+   "5": 17.6,
+   "6": 20.3,
+   "7": 24.3,
+   "8": 34.5,
+   "9": 38.9,
+   "10": 46.1,
+   "11": 54.5
+  },
+  {
+   "2": 1,
+   "3": 1.2,
+   "4": 2.7,
+   "5": 18.8,
+   "6": 21.8,
+   "7": 26.6,
+   "8": 29.6,
+   "9": 33.8,
+   "10": 37.8,
+   "11": 41.3,
+   "12": 45.3
+  },
+  {
+   "2": 0.7,
+   "3": 0.9,
+   "4": 1.9,
+   "5": 15.5,
+   "6": 17.2,
+   "7": 18.9,
+   "8": 22.7,
+   "9": 24.7,
+   "10": 27.1,
+   "11": 29.5,
+   "12": 33.8,
+   "13": 38.9,
+   "14": 46.3,
+   "15": 54.1
+  },
+  {
+   "2": 1.3,
+   "3": 1.5,
+   "4": 2.5,
+   "5": 17.4,
+   "6": 19.6,
+   "7": 21.5,
+   "8": 26.5,
+   "9": 28.9,
+   "10": 32.3,
+   "11": 36.3,
+   "12": 40.1,
+   "13": 46.5
+  },
+  {
+   "2": 1,
+   "3": 1.2,
+   "4": 2.5,
+   "5": 18.4,
+   "6": 20.1,
+   "7": 22.7,
+   "8": 28.3,
+   "9": 31.6,
+   "10": 40.4,
+   "11": 44.1,
+   "12": 48.8
+  },
+  {
+   "2": 1.2,
+   "3": 1.4,
+   "4": 2.4,
+   "5": 22,
+   "6": 25.3,
+   "7": 28.5,
+   "8": 31.3,
+   "9": 35.6,
+   "10": 40.1,
+   "11": 44.3,
+   "12": 52.8
+  }
+ ],
+ "heroLevels": [
+  {
+   "2": 11.9,
+   "3": 12.5,
+   "4": 13.2,
+   "5": 19.9,
+   "6": 24.6,
+   "7": 26.4,
+   "8": 27.8,
+   "9": 29.4,
+   "10": 34.8,
+   "11": 36.6,
+   "12": 41.5,
+   "13": 43.4,
+   "14": 48,
+   "15": 50.2,
+   "16": 51.2,
+   "17": 51.9,
+   "18": 53.7,
+   "19": 55.9
+  },
+  {
+   "2": 12.5,
+   "3": 13.3,
+   "4": 19.9,
+   "5": 24.6,
+   "6": 28.1,
+   "7": 30.9,
+   "8": 33.4,
+   "9": 34,
+   "10": 37.7,
+   "11": 40.9,
+   "12": 42.8,
+   "13": 45,
+   "14": 48.8,
+   "15": 55.6,
+   "16": 59.9
+  },
+  {
+   "2": 14,
+   "3": 17.6,
+   "4": 19.5,
+   "5": 21.6,
+   "6": 23.4,
+   "7": 25.9,
+   "8": 30.3,
+   "9": 31.4,
+   "10": 34.8,
+   "11": 35,
+   "12": 38,
+   "13": 39.1,
+   "14": 40,
+   "15": 42.9,
+   "16": 44.3,
+   "17": 46.8,
+   "18": 47.9,
+   "19": 51.3,
+   "20": 55.2,
+   "21": 57.8,
+   "22": 59.5
+  },
+  {
+   "2": 11.9,
+   "3": 12.6,
+   "4": 13.3,
+   "5": 17.6,
+   "6": 24.9,
+   "7": 26.5,
+   "8": 29,
+   "9": 33.2,
+   "10": 35.7,
+   "11": 38.2,
+   "12": 40.6,
+   "13": 42.6,
+   "14": 43.5,
+   "15": 44.7,
+   "16": 46.1,
+   "17": 47.9,
+   "18": 48.2,
+   "19": 51,
+   "20": 53
+  },
+  {
+   "2": 12.5,
+   "3": 13.3,
+   "4": 22.4,
+   "5": 23.8,
+   "6": 30.6,
+   "7": 35.3,
+   "8": 38.2,
+   "9": 39.8,
+   "10": 43.4,
+   "11": 47.6,
+   "12": 51.5,
+   "13": 55.5
+  },
+  {
+   "2": 12.6,
+   "3": 17.6,
+   "4": 19.5,
+   "5": 21.8,
+   "6": 25,
+   "7": 27.2,
+   "8": 30.5,
+   "9": 31.5,
+   "10": 34.5,
+   "11": 38,
+   "12": 40,
+   "13": 43.4,
+   "14": 43.8,
+   "15": 45.8,
+   "16": 49.7,
+   "17": 50.6,
+   "18": 52.4,
+   "19": 55.2
+  },
+  {
+   "2": 12.1,
+   "3": 12.7,
+   "4": 13.3,
+   "5": 17.7,
+   "6": 24.6,
+   "7": 26.3,
+   "8": 27.1,
+   "9": 28.8,
+   "10": 31.4,
+   "11": 37.5,
+   "12": 39,
+   "13": 41.3,
+   "14": 41.3,
+   "15": 43.4,
+   "16": 53.4
+  },
+  {
+   "2": 12.5,
+   "3": 13.3,
+   "4": 19.9,
+   "5": 23.5,
+   "6": 25,
+   "7": 28.8,
+   "8": 29.6,
+   "9": 31.7,
+   "10": 34.8,
+   "11": 38,
+   "12": 41.1,
+   "13": 44.5,
+   "14": 47.4,
+   "15": 47.7,
+   "16": 51.3,
+   "17": 52.3,
+   "18": 55.2,
+   "19": 55.9
+  }
+ ],
+ "lostBy": [
+  {
+   "rebels": 18,
+   "keep": 72
+  },
+  {
+   "keep": 79,
+   "rebels": 3
+  },
+  {
+   "rebels": 14,
+   "fire": 1
+  },
+  {
+   "rebels": 27
+  },
+  {
+   "fire": 1,
+   "rebels": 20,
+   "keep": 43
+  },
+  {
+   "keep": 83,
+   "rebels": 29
+  },
+  {
+   "keep": 98,
+   "rebels": 2
+  },
+  {
+   "rebels": 7
+  }
+ ],
+ "unitsLostBy": [
+  {
+   "keep": 80,
+   "rebels": 26,
+   "creeps": 1
+  },
+  {
+   "keep": 134,
+   "rebels": 13
+  },
+  {
+   "rebels": 102,
+   "keep": 11,
+   "creeps": 6
+  },
+  {
+   "rebels": 150,
+   "keep": 8
+  },
+  {
+   "keep": 90,
+   "creeps": 1,
+   "rebels": 23
+  },
+  {
+   "keep": 86,
+   "rebels": 48,
+   "creeps": 1
+  },
+  {
+   "keep": 111,
+   "creeps": 2,
+   "rebels": 12
+  },
+  {
+   "rebels": 114,
+   "creeps": 5
+  }
+ ],
+ "killers": [
+  [
+   [
+    "grave_lord",
+    48
+   ],
+   [
+    "warchief",
+    25
+   ],
+   [
+    "hourkeeper",
+    10
+   ],
+   [
+    "mire_brute",
+    10
+   ],
+   [
+    "rebel_captain",
+    4
+   ],
+   [
+    "dark_sage",
+    4
+   ]
+  ],
+  [
+   [
+    "hourkeeper",
+    46
+   ],
+   [
+    "dark_sage",
+    45
+   ],
+   [
+    "deep_spirit",
+    12
+   ],
+   [
+    "lesser_water_spirit",
+    9
+   ],
+   [
+    "rebel_bone_caller",
+    9
+   ],
+   [
+    "grave_lord",
+    7
+   ]
+  ],
+  [
+   [
+    "warchief",
+    94
+   ],
+   [
+    "grave_lord",
+    8
+   ],
+   [
+    "rebel_poacher",
+    4
+   ],
+   [
+    "rebel_spearman",
+    3
+   ],
+   [
+    "deep_spirit",
+    3
+   ],
+   [
+    "drake",
+    3
+   ]
+  ],
+  [
+   [
+    "warchief",
+    140
+   ],
+   [
+    "rebel_bone_caller",
+    7
+   ],
+   [
+    "dark_sage",
+    6
+   ],
+   [
+    "rebel_brawler",
+    3
+   ],
+   [
+    "rebel_captain",
+    2
+   ]
+  ],
+  [
+   [
+    "rebel_captain",
+    57
+   ],
+   [
+    "dark_sage",
+    29
+   ],
+   [
+    "warchief",
+    22
+   ],
+   [
+    "hourkeeper",
+    2
+   ],
+   [
+    "goblin_thrower",
+    1
+   ],
+   [
+    "grave_lord",
+    1
+   ]
+  ],
+  [
+   [
+    "warchief",
+    42
+   ],
+   [
+    "grave_lord",
+    29
+   ],
+   [
+    "hourkeeper",
+    25
+   ],
+   [
+    "rebel_captain",
+    16
+   ],
+   [
+    "dark_sage",
+    14
+   ],
+   [
+    "rebel_poacher",
+    6
+   ]
+  ],
+  [
+   [
+    "dark_sage",
+    52
+   ],
+   [
+    "hourkeeper",
+    28
+   ],
+   [
+    "deep_spirit",
+    15
+   ],
+   [
+    "rebel_bone_caller",
+    8
+   ],
+   [
+    "lesser_water_spirit",
+    7
+   ],
+   [
+    "grove_keeper",
+    5
+   ]
+  ],
+  [
+   [
+    "warchief",
+    102
+   ],
+   [
+    "rebel_poacher",
+    6
+   ],
+   [
+    "rebel_bone_caller",
+    3
+   ],
+   [
+    "goblin_boss",
+    2
+   ],
+   [
+    "rebel_spearman",
+    2
+   ],
+   [
+    "wolf_cub",
+    1
+   ]
+  ]
+ ],
+ "peak": [
+  {
+   "soldiers": 25,
+   "towers": 9,
+   "walls": 47,
+   "buildings": 104
+  },
+  {
+   "soldiers": 24,
+   "towers": 9,
+   "walls": 39,
+   "buildings": 98
+  },
+  {
+   "soldiers": 27,
+   "towers": 9,
+   "walls": 31,
+   "buildings": 87
+  },
+  {
+   "soldiers": 25,
+   "towers": 9,
+   "walls": 48,
+   "buildings": 153
+  },
+  {
+   "soldiers": 25,
+   "towers": 9,
+   "walls": 42,
+   "buildings": 153
+  },
+  {
+   "soldiers": 25,
+   "towers": 9,
+   "walls": 45,
+   "buildings": 133
+  },
+  {
+   "soldiers": 25,
+   "towers": 9,
+   "walls": 45,
+   "buildings": 138
+  },
+  {
+   "soldiers": 25,
+   "towers": 9,
+   "walls": 41,
+   "buildings": 134
+  }
+ ],
+ "tp": [
+  {
+   "sold": 0,
+   "quest": 0,
+   "pay": 0,
+   "flow": 0,
+   "gift": 0,
+   "spent": 0
+  },
+  {
+   "sold": 0,
+   "quest": 0,
+   "pay": 0,
+   "flow": 0,
+   "gift": 0,
+   "spent": 0
+  },
+  {
+   "sold": 0,
+   "quest": 0,
+   "pay": 0,
+   "flow": 0,
+   "gift": 0,
+   "spent": 0
+  },
+  {
+   "sold": 0,
+   "quest": 0,
+   "pay": 0,
+   "flow": 0,
+   "gift": 0,
+   "spent": 0
+  },
+  {
+   "sold": 0,
+   "quest": 0,
+   "pay": 0,
+   "flow": 0,
+   "gift": 0,
+   "spent": 0
+  },
+  {
+   "sold": 0,
+   "quest": 0,
+   "pay": 0,
+   "flow": 0,
+   "gift": 0,
+   "spent": 0
+  },
+  {
+   "sold": 0,
+   "quest": 0,
+   "pay": 0,
+   "flow": 285,
+   "gift": 0,
+   "spent": 0
+  },
+  {
+   "sold": 0,
+   "quest": 0,
+   "pay": 0,
+   "flow": 0,
+   "gift": 0,
+   "spent": 0
+  }
+ ],
+ "world": {
+  "bands": 57,
+  "camps": 4,
+  "waves": 24,
+  "bigs": 8,
+  "strength": []
+ },
+ "rows": [
+  {
+   "min": 0,
+   "strength": 1,
+   "bands": 0,
+   "camps": 0,
+   "waves": 0,
+   "bigs": 0,
+   "foes": 0,
+   "stepMs": 0,
+   "worstMs": 0,
+   "wall": 0,
+   "seats": [
+    {
+     "s": 0,
+     "age": 1,
+     "fallen": false,
+     "people": 0,
+     "happy": 450,
+     "gold": 700,
+     "wood": 6000,
+     "hall": null,
+     "buildings": 0,
+     "soldiers": 0,
+     "towers": 0,
+     "walls": 0,
+     "gates": 0,
+     "hero": {
+      "lv": 1,
+      "lives": 10,
+      "cls": "warrior",
+      "tp": 0
+     }
+    },
+    {
+     "s": 1,
+     "age": 1,
+     "fallen": false,
+     "people": 0,
+     "happy": 450,
+     "gold": 700,
+     "wood": 6000,
+     "hall": null,
+     "buildings": 0,
+     "soldiers": 0,
+     "towers": 0,
+     "walls": 0,
+     "gates": 0,
+     "hero": {
+      "lv": 1,
+      "lives": 10,
+      "cls": "ranger",
+      "tp": 0
+     }
+    },
+    {
+     "s": 2,
+     "age": 1,
+     "fallen": false,
+     "people": 0,
+     "happy": 450,
+     "gold": 700,
+     "wood": 6000,
+     "hall": null,
+     "buildings": 0,
+     "soldiers": 0,
+     "towers": 0,
+     "walls": 0,
+     "gates": 0,
+     "hero": {
+      "lv": 1,
+      "lives": 10,
+      "cls": "necromancer",
+      "tp": 0
+     }
+    },
+    {
+     "s": 3,
+     "age": 1,
+     "fallen": false,
+     "people": 0,
+     "happy": 450,
+     "gold": 700,
+     "wood": 6000,
+     "hall": null,
+     "buildings": 0,
+     "soldiers": 0,
+     "towers": 0,
+     "walls": 0,
+     "gates": 0,
+     "hero": {
+      "lv": 1,
+      "lives": 10,
+      "cls": "monk",
+      "tp": 0
+     }
+    },
+    {
+     "s": 4,
+     "age": 1,
+     "fallen": false,
+     "people": 0,
+     "happy": 450,
+     "gold": 700,
+     "wood": 6000,
+     "hall": null,
+     "buildings": 0,
+     "soldiers": 0,
+     "towers": 0,
+     "walls": 0,
+     "gates": 0,
+     "hero": {
+      "lv": 1,
+      "lives": 10,
+      "cls": "cleric",
+      "tp": 0
+     }
+    },
+    {
+     "s": 5,
+     "age": 1,
+     "fallen": false,
+     "people": 0,
+     "happy": 450,
+     "gold": 700,
+     "wood": 6000,
+     "hall": null,
+     "buildings": 0,
+     "soldiers": 0,
+     "towers": 0,
+     "walls": 0,
+     "gates": 0,
+     "hero": {
+      "lv": 1,
+      "lives": 10,
+      "cls": "wizard",
+      "tp": 0
+     }
+    },
+    {
+     "s": 6,
+     "age": 1,
+     "fallen": false,
+     "people": 0,
+     "happy": 450,
+     "gold": 700,
+     "wood": 6000,
+     "hall": null,
+     "buildings": 0,
+     "soldiers": 0,
+     "towers": 0,
+     "walls": 0,
+     "gates": 0,
+     "hero": {
+      "lv": 1,
+      "lives": 10,
+      "cls": "trader",
+      "tp": 0
+     }
+    },
+    {
+     "s": 7,
+     "age": 1,
+     "fallen": false,
+     "people": 0,
+     "happy": 450,
+     "gold": 700,
+     "wood": 6000,
+     "hall": null,
+     "buildings": 0,
+     "soldiers": 0,
+     "towers": 0,
+     "walls": 0,
+     "gates": 0,
+     "hero": {
+      "lv": 1,
+      "lives": 10,
+      "cls": "warrior",
+      "tp": 0
+     }
+    }
+   ]
+  },
+  {
+   "min": 5,
+   "strength": 1,
+   "bands": 0,
+   "camps": 0,
+   "waves": 0,
+   "bigs": 0,
+   "foes": 0,
+   "stepMs": 2.3,
+   "worstMs": 79,
+   "wall": 14,
+   "seats": [
+    {
+     "s": 0,
+     "age": 4,
+     "fallen": false,
+     "people": 407,
+     "happy": 1000,
+     "gold": 137,
+     "wood": 99,
+     "hall": 100,
+     "buildings": 44,
+     "soldiers": 10,
+     "towers": 0,
+     "walls": 11,
+     "gates": 1,
+     "hero": {
+      "lv": 1,
+      "lives": 10,
+      "cls": "warrior",
+      "tp": 0
+     }
+    },
+    {
+     "s": 1,
+     "age": 4,
+     "fallen": false,
+     "people": 360,
+     "happy": 1000,
+     "gold": 129,
+     "wood": 84,
+     "hall": 100,
+     "buildings": 36,
+     "soldiers": 10,
+     "towers": 0,
+     "walls": 4,
+     "gates": 0,
+     "hero": {
+      "lv": 1,
+      "lives": 10,
+      "cls": "ranger",
+      "tp": 0
+     }
+    },
+    {
+     "s": 2,
+     "age": 4,
+     "fallen": false,
+     "people": 306,
+     "happy": 1000,
+     "gold": 130,
+     "wood": 282,
+     "hall": 100,
+     "buildings": 20,
+     "soldiers": 22,
+     "towers": 0,
+     "walls": 0,
+     "gates": 0,
+     "hero": {
+      "lv": 1,
+      "lives": 10,
+      "cls": "necromancer",
+      "tp": 0
+     }
+    },
+    {
+     "s": 3,
+     "age": 4,
+     "fallen": false,
+     "people": 466,
+     "happy": 1000,
+     "gold": 117,
+     "wood": 274,
+     "hall": 100,
+     "buildings": 45,
+     "soldiers": 10,
+     "towers": 0,
+     "walls": 9,
+     "gates": 1,
+     "hero": {
+      "lv": 1,
+      "lives": 10,
+      "cls": "monk",
+      "tp": 0
+     }
+    },
+    {
+     "s": 4,
+     "age": 4,
+     "fallen": false,
+     "people": 594,
+     "happy": 1000,
+     "gold": 222,
+     "wood": 180,
+     "hall": 100,
+     "buildings": 41,
+     "soldiers": 10,
+     "towers": 0,
+     "walls": 6,
+     "gates": 1,
+     "hero": {
+      "lv": 1,
+      "lives": 10,
+      "cls": "cleric",
+      "tp": 0
+     }
+    },
+    {
+     "s": 5,
+     "age": 4,
+     "fallen": false,
+     "people": 334,
+     "happy": 1000,
+     "gold": 145,
+     "wood": 209,
+     "hall": 100,
+     "buildings": 40,
+     "soldiers": 10,
+     "towers": 0,
+     "walls": 5,
+     "gates": 1,
+     "hero": {
+      "lv": 1,
+      "lives": 10,
+      "cls": "wizard",
+      "tp": 0
+     }
+    },
+    {
+     "s": 6,
+     "age": 4,
+     "fallen": false,
+     "people": 344,
+     "happy": 1000,
+     "gold": 114,
+     "wood": 181,
+     "hall": 100,
+     "buildings": 41,
+     "soldiers": 10,
+     "towers": 0,
+     "walls": 8,
+     "gates": 1,
+     "hero": {
+      "lv": 1,
+      "lives": 10,
+      "cls": "trader",
+      "tp": 20
+     }
+    },
+    {
+     "s": 7,
+     "age": 4,
+     "fallen": false,
+     "people": 305,
+     "happy": 1000,
+     "gold": 162,
+     "wood": 279,
+     "hall": 100,
+     "buildings": 20,
+     "soldiers": 10,
+     "towers": 0,
+     "walls": 0,
+     "gates": 0,
+     "hero": {
+      "lv": 1,
+      "lives": 10,
+      "cls": "warrior",
+      "tp": 0
+     }
+    }
+   ]
+  },
+  {
+   "min": 10,
+   "strength": 2,
+   "bands": 0,
+   "camps": 0,
+   "waves": 0,
+   "bigs": 0,
+   "foes": 0,
+   "stepMs": 3.3,
+   "worstMs": 31,
+   "wall": 34,
+   "seats": [
+    {
+     "s": 0,
+     "age": 4,
+     "fallen": false,
+     "people": 1071,
+     "happy": 1000,
+     "gold": 609,
+     "wood": 487,
+     "hall": 100,
+     "buildings": 65,
+     "soldiers": 12,
+     "towers": 0,
+     "walls": 23,
+     "gates": 2,
+     "hero": {
+      "lv": 1,
+      "lives": 10,
+      "cls": "warrior",
+      "tp": 0
+     }
+    },
+    {
+     "s": 1,
+     "age": 4,
+     "fallen": false,
+     "people": 1013,
+     "happy": 1000,
+     "gold": 566,
+     "wood": 316,
+     "hall": 100,
+     "buildings": 57,
+     "soldiers": 11,
+     "towers": 0,
+     "walls": 15,
+     "gates": 2,
+     "hero": {
+      "lv": 1,
+      "lives": 10,
+      "cls": "ranger",
+      "tp": 0
+     }
+    },
+    {
+     "s": 2,
+     "age": 4,
+     "fallen": false,
+     "people": 826,
+     "happy": 1000,
+     "gold": 555,
+     "wood": 80,
+     "hall": 100,
+     "buildings": 40,
+     "soldiers": 22,
+     "towers": 0,
+     "walls": 3,
+     "gates": 1,
+     "hero": {
+      "lv": 1,
+      "lives": 10,
+      "cls": "necromancer",
+      "tp": 0
+     }
+    },
+    {
+     "s": 3,
+     "age": 4,
+     "fallen": false,
+     "people": 1222,
+     "happy": 1000,
+     "gold": 646,
+     "wood": 218,
+     "hall": 100,
+     "buildings": 84,
+     "soldiers": 10,
+     "towers": 0,
+     "walls": 19,
+     "gates": 2,
+     "hero": {
+      "lv": 1,
+      "lives": 10,
+      "cls": "monk",
+      "tp": 0
+     }
+    },
+    {
+     "s": 4,
+     "age": 4,
+     "fallen": false,
+     "people": 1413,
+     "happy": 1000,
+     "gold": 819,
+     "wood": 385,
+     "hall": 100,
+     "buildings": 83,
+     "soldiers": 13,
+     "towers": 0,
+     "walls": 18,
+     "gates": 2,
+     "hero": {
+      "lv": 1,
+      "lives": 10,
+      "cls": "cleric",
+      "tp": 0
+     }
+    },
+    {
+     "s": 5,
+     "age": 4,
+     "fallen": false,
+     "people": 1063,
+     "happy": 1000,
+     "gold": 656,
+     "wood": 139,
+     "hall": 100,
+     "buildings": 72,
+     "soldiers": 11,
+     "towers": 0,
+     "walls": 13,
+     "gates": 2,
+     "hero": {
+      "lv": 1,
+      "lives": 10,
+      "cls": "wizard",
+      "tp": 0
+     }
+    },
+    {
+     "s": 6,
+     "age": 4,
+     "fallen": false,
+     "people": 1044,
+     "happy": 1000,
+     "gold": 556,
+     "wood": 294,
+     "hall": 100,
+     "buildings": 78,
+     "soldiers": 12,
+     "towers": 0,
+     "walls": 19,
+     "gates": 2,
+     "hero": {
+      "lv": 1,
+      "lives": 10,
+      "cls": "trader",
+      "tp": 5
+     }
+    },
+    {
+     "s": 7,
+     "age": 4,
+     "fallen": false,
+     "people": 760,
+     "happy": 1000,
+     "gold": 628,
+     "wood": 82,
+     "hall": 100,
+     "buildings": 46,
+     "soldiers": 10,
+     "towers": 0,
+     "walls": 9,
+     "gates": 1,
+     "hero": {
+      "lv": 1,
+      "lives": 10,
+      "cls": "warrior",
+      "tp": 0
+     }
+    }
+   ]
+  },
+  {
+   "min": 15,
+   "strength": 2,
+   "bands": 2,
+   "camps": 1,
+   "waves": 3,
+   "bigs": 1,
+   "foes": 20,
+   "stepMs": 5.3,
+   "worstMs": 53,
+   "wall": 65,
+   "seats": [
+    {
+     "s": 0,
+     "age": 4,
+     "fallen": false,
+     "people": 1200,
+     "happy": 1000,
+     "gold": 798,
+     "wood": 442,
+     "hall": 100,
+     "buildings": 103,
+     "soldiers": 21,
+     "towers": 0,
+     "walls": 47,
+     "gates": 4,
+     "hero": {
+      "lv": 4,
+      "lives": 10,
+      "cls": "warrior",
+      "tp": 0
+     }
+    },
+    {
+     "s": 1,
+     "age": 4,
+     "fallen": false,
+     "people": 1180,
+     "happy": 1000,
+     "gold": 775,
+     "wood": 315,
+     "hall": 100,
+     "buildings": 95,
+     "soldiers": 21,
+     "towers": 0,
+     "walls": 39,
+     "gates": 4,
+     "hero": {
+      "lv": 3,
+      "lives": 10,
+      "cls": "ranger",
+      "tp": 0
+     }
+    },
+    {
+     "s": 2,
+     "age": 4,
+     "fallen": false,
+     "people": 1192,
+     "happy": 1000,
+     "gold": 754,
+     "wood": 87,
+     "hall": 100,
+     "buildings": 81,
+     "soldiers": 24,
+     "towers": 0,
+     "walls": 21,
+     "gates": 3,
+     "hero": {
+      "lv": 2,
+      "lives": 10,
+      "cls": "necromancer",
+      "tp": 0
+     }
+    },
+    {
+     "s": 3,
+     "age": 4,
+     "fallen": false,
+     "people": 2134,
+     "happy": 1000,
+     "gold": 1062,
+     "wood": 436,
+     "hall": 100,
+     "buildings": 120,
+     "soldiers": 17,
+     "towers": 0,
+     "walls": 36,
+     "gates": 3,
+     "hero": {
+      "lv": 4,
+      "lives": 10,
+      "cls": "monk",
+      "tp": 0
+     }
+    },
+    {
+     "s": 4,
+     "age": 4,
+     "fallen": false,
+     "people": 2451,
+     "happy": 1000,
+     "gold": 1029,
+     "wood": 547,
+     "hall": 100,
+     "buildings": 150,
+     "soldiers": 24,
+     "towers": 5,
+     "walls": 42,
+     "gates": 4,
+     "hero": {
+      "lv": 3,
+      "lives": 10,
+      "cls": "cleric",
+      "tp": 0
+     }
+    },
+    {
+     "s": 5,
+     "age": 4,
+     "fallen": false,
+     "people": 1630,
+     "happy": 1000,
+     "gold": 919,
+     "wood": 502,
+     "hall": 100,
+     "buildings": 104,
+     "soldiers": 24,
+     "towers": 0,
+     "walls": 33,
+     "gates": 3,
+     "hero": {
+      "lv": 2,
+      "lives": 10,
+      "cls": "wizard",
+      "tp": 0
+     }
+    },
+    {
+     "s": 6,
+     "age": 4,
+     "fallen": false,
+     "people": 1566,
+     "happy": 1000,
+     "gold": 872,
+     "wood": 202,
+     "hall": 100,
+     "buildings": 127,
+     "soldiers": 22,
+     "towers": 0,
+     "walls": 34,
+     "gates": 4,
+     "hero": {
+      "lv": 4,
+      "lives": 10,
+      "cls": "trader",
+      "tp": 30
+     }
+    },
+    {
+     "s": 7,
+     "age": 4,
+     "fallen": false,
+     "people": 1264,
+     "happy": 1000,
+     "gold": 784,
+     "wood": 151,
+     "hall": 100,
+     "buildings": 97,
+     "soldiers": 14,
+     "towers": 0,
+     "walls": 19,
+     "gates": 2,
+     "hero": {
+      "lv": 3,
+      "lives": 10,
+      "cls": "warrior",
+      "tp": 0
+     }
+    }
+   ]
+  },
+  {
+   "min": 20,
+   "strength": 3,
+   "bands": 5,
+   "camps": 2,
+   "waves": 6,
+   "bigs": 2,
+   "foes": 17,
+   "stepMs": 8.1,
+   "worstMs": 71,
+   "wall": 114,
+   "seats": [
+    {
+     "s": 0,
+     "age": 5,
+     "fallen": false,
+     "people": 1200,
+     "happy": 1000,
+     "gold": 656,
+     "wood": 1296,
+     "hall": 100,
+     "buildings": 103,
+     "soldiers": 24,
+     "towers": 7,
+     "walls": 47,
+     "gates": 4,
+     "hero": {
+      "lv": 5,
+      "lives": 10,
+      "cls": "warrior",
+      "tp": 0
+     }
+    },
+    {
+     "s": 1,
+     "age": 5,
+     "fallen": false,
+     "people": 1200,
+     "happy": 1000,
+     "gold": 16,
+     "wood": 206,
+     "hall": 100,
+     "buildings": 95,
+     "soldiers": 24,
+     "towers": 7,
+     "walls": 39,
+     "gates": 4,
+     "hero": {
+      "lv": 4,
+      "lives": 10,
+      "cls": "ranger",
+      "tp": 0
+     }
+    },
+    {
+     "s": 2,
+     "age": 5,
+     "fallen": false,
+     "people": 1280,
+     "happy": 1000,
+     "gold": 820,
+     "wood": 1118,
+     "hall": 100,
+     "buildings": 87,
+     "soldiers": 24,
+     "towers": 8,
+     "walls": 31,
+     "gates": 4,
+     "hero": {
+      "lv": 4,
+      "lives": 10,
+      "cls": "necromancer",
+      "tp": 0
+     }
+    },
+    {
+     "s": 3,
+     "age": 5,
+     "fallen": false,
+     "people": 2560,
+     "happy": 1000,
+     "gold": 542,
+     "wood": 459,
+     "hall": 100,
+     "buildings": 152,
+     "soldiers": 23,
+     "towers": 9,
+     "walls": 48,
+     "gates": 4,
+     "hero": {
+      "lv": 5,
+      "lives": 10,
+      "cls": "monk",
+      "tp": 0
+     }
+    },
+    {
+     "s": 4,
+     "age": 7,
+     "fallen": false,
+     "people": 5120,
+     "happy": 944,
+     "gold": 582,
+     "wood": 358,
+     "hall": 100,
+     "buildings": 151,
+     "soldiers": 24,
+     "towers": 9,
+     "walls": 42,
+     "gates": 4,
+     "hero": {
+      "lv": 3,
+      "lives": 10,
+      "cls": "cleric",
+      "tp": 0
+     }
+    },
+    {
+     "s": 5,
+     "age": 6,
+     "fallen": false,
+     "people": 2154,
+     "happy": 1000,
+     "gold": 444,
+     "wood": 505,
+     "hall": 100,
+     "buildings": 130,
+     "soldiers": 24,
+     "towers": 9,
+     "walls": 45,
+     "gates": 4,
+     "hero": {
+      "lv": 4,
+      "lives": 10,
+      "cls": "wizard",
+      "tp": 0
+     }
+    },
+    {
+     "s": 6,
+     "age": 5,
+     "fallen": false,
+     "people": 2000,
+     "happy": 1000,
+     "gold": 263,
+     "wood": 47,
+     "hall": 100,
+     "buildings": 135,
+     "soldiers": 24,
+     "towers": 7,
+     "walls": 45,
+     "gates": 4,
+     "hero": {
+      "lv": 5,
+      "lives": 10,
+      "cls": "trader",
+      "tp": 55
+     }
+    },
+    {
+     "s": 7,
+     "age": 4,
+     "fallen": false,
+     "people": 2066,
+     "happy": 1000,
+     "gold": 944,
+     "wood": 191,
+     "hall": 100,
+     "buildings": 131,
+     "soldiers": 20,
+     "towers": 3,
+     "walls": 41,
+     "gates": 4,
+     "hero": {
+      "lv": 4,
+      "lives": 10,
+      "cls": "warrior",
+      "tp": 0
+     }
+    }
+   ]
+  },
+  {
+   "min": 25,
+   "strength": 3,
+   "bands": 13,
+   "camps": 3,
+   "waves": 9,
+   "bigs": 3,
+   "foes": 27,
+   "stepMs": 9.8,
+   "worstMs": 66,
+   "wall": 173,
+   "seats": [
+    {
+     "s": 0,
+     "age": 7,
+     "fallen": false,
+     "people": 2400,
+     "happy": 1000,
+     "gold": 177,
+     "wood": 1003,
+     "hall": 100,
+     "buildings": 102,
+     "soldiers": 24,
+     "towers": 9,
+     "walls": 46,
+     "gates": 4,
+     "hero": {
+      "lv": 6,
+      "lives": 10,
+      "cls": "warrior",
+      "tp": 0
+     }
+    },
+    {
+     "s": 1,
+     "age": 6,
+     "fallen": false,
+     "people": 2521,
+     "happy": 1000,
+     "gold": 577,
+     "wood": 697,
+     "hall": 100,
+     "buildings": 96,
+     "soldiers": 24,
+     "towers": 9,
+     "walls": 39,
+     "gates": 4,
+     "hero": {
+      "lv": 5,
+      "lives": 10,
+      "cls": "ranger",
+      "tp": 0
+     }
+    },
+    {
+     "s": 2,
+     "age": 7,
+     "fallen": false,
+     "people": 2560,
+     "happy": 1000,
+     "gold": 289,
+     "wood": 638,
+     "hall": 100,
+     "buildings": 86,
+     "soldiers": 24,
+     "towers": 9,
+     "walls": 30,
+     "gates": 4,
+     "hero": {
+      "lv": 6,
+      "lives": 10,
+      "cls": "necromancer",
+      "tp": 0
+     }
+    },
+    {
+     "s": 3,
+     "age": 6,
+     "fallen": false,
+     "people": 5120,
+     "happy": 974,
+     "gold": 461,
+     "wood": 1985,
+     "hall": 100,
+     "buildings": 153,
+     "soldiers": 24,
+     "towers": 9,
+     "walls": 48,
+     "gates": 4,
+     "hero": {
+      "lv": 6,
+      "lives": 9,
+      "cls": "monk",
+      "tp": 0
+     }
+    },
+    {
+     "s": 4,
+     "age": 9,
+     "fallen": false,
+     "people": 5120,
+     "happy": 1000,
+     "gold": 208,
+     "wood": 1793,
+     "hall": 100,
+     "buildings": 153,
+     "soldiers": 24,
+     "towers": 9,
+     "walls": 42,
+     "gates": 4,
+     "hero": {
+      "lv": 5,
+      "lives": 10,
+      "cls": "cleric",
+      "tp": 0
+     }
+    },
+    {
+     "s": 5,
+     "age": 7,
+     "fallen": false,
+     "people": 4160,
+     "happy": 1000,
+     "gold": 1152,
+     "wood": 623,
+     "hall": 100,
+     "buildings": 133,
+     "soldiers": 24,
+     "towers": 9,
+     "walls": 45,
+     "gates": 4,
+     "hero": {
+      "lv": 6,
+      "lives": 9,
+      "cls": "wizard",
+      "tp": 0
+     }
+    },
+    {
+     "s": 6,
+     "age": 7,
+     "fallen": false,
+     "people": 4000,
+     "happy": 891,
+     "gold": 565,
+     "wood": 1441,
+     "hall": 100,
+     "buildings": 136,
+     "soldiers": 25,
+     "towers": 9,
+     "walls": 45,
+     "gates": 4,
+     "hero": {
+      "lv": 6,
+      "lives": 10,
+      "cls": "trader",
+      "tp": 80
+     }
+    },
+    {
+     "s": 7,
+     "age": 5,
+     "fallen": false,
+     "people": 2080,
+     "happy": 1000,
+     "gold": 507,
+     "wood": 1132,
+     "hall": 100,
+     "buildings": 133,
+     "soldiers": 24,
+     "towers": 9,
+     "walls": 41,
+     "gates": 4,
+     "hero": {
+      "lv": 6,
+      "lives": 10,
+      "cls": "warrior",
+      "tp": 0
+     }
+    }
+   ]
+  },
+  {
+   "min": 30,
+   "strength": 4,
+   "bands": 21,
+   "camps": 3,
+   "waves": 13,
+   "bigs": 4,
+   "foes": 29,
+   "stepMs": 11,
+   "worstMs": 77,
+   "wall": 239,
+   "seats": [
+    {
+     "s": 0,
+     "age": 7,
+     "fallen": false,
+     "people": 2474,
+     "happy": 984,
+     "gold": 1006,
+     "wood": 1230,
+     "hall": 100,
+     "buildings": 104,
+     "soldiers": 24,
+     "towers": 9,
+     "walls": 46,
+     "gates": 4,
+     "hero": {
+      "lv": 9,
+      "lives": 10,
+      "cls": "warrior",
+      "tp": 0
+     }
+    },
+    {
+     "s": 1,
+     "age": 7,
+     "fallen": false,
+     "people": 2560,
+     "happy": 984,
+     "gold": 573,
+     "wood": 328,
+     "hall": 94,
+     "buildings": 97,
+     "soldiers": 24,
+     "towers": 9,
+     "walls": 39,
+     "gates": 4,
+     "hero": {
+      "lv": 6,
+      "lives": 10,
+      "cls": "ranger",
+      "tp": 0
+     }
+    },
+    {
+     "s": 2,
+     "age": 7,
+     "fallen": false,
+     "people": 2560,
+     "happy": 984,
+     "gold": 1135,
+     "wood": 1598,
+     "hall": 97,
+     "buildings": 85,
+     "soldiers": 27,
+     "towers": 8,
+     "walls": 29,
+     "gates": 4,
+     "hero": {
+      "lv": 7,
+      "lives": 9,
+      "cls": "necromancer",
+      "tp": 0
+     }
+    },
+    {
+     "s": 3,
+     "age": 8,
+     "fallen": false,
+     "people": 5120,
+     "happy": 984,
+     "gold": 52,
+     "wood": 1033,
+     "hall": 100,
+     "buildings": 153,
+     "soldiers": 21,
+     "towers": 9,
+     "walls": 47,
+     "gates": 3,
+     "hero": {
+      "lv": 8,
+      "lives": 9,
+      "cls": "monk",
+      "tp": 0
+     }
+    },
+    {
+     "s": 4,
+     "age": 11,
+     "fallen": false,
+     "people": 10240,
+     "happy": 912,
+     "gold": 544,
+     "wood": 5158,
+     "hall": 97,
+     "buildings": 153,
+     "soldiers": 24,
+     "towers": 9,
+     "walls": 42,
+     "gates": 4,
+     "hero": {
+      "lv": 5,
+      "lives": 10,
+      "cls": "cleric",
+      "tp": 0
+     }
+    },
+    {
+     "s": 5,
+     "age": 9,
+     "fallen": false,
+     "people": 4964,
+     "happy": 984,
+     "gold": 528,
+     "wood": 2753,
+     "hall": 100,
+     "buildings": 132,
+     "soldiers": 25,
+     "towers": 9,
+     "walls": 44,
+     "gates": 4,
+     "hero": {
+      "lv": 7,
+      "lives": 8,
+      "cls": "wizard",
+      "tp": 0
+     }
+    },
+    {
+     "s": 6,
+     "age": 8,
+     "fallen": false,
+     "people": 4000,
+     "happy": 994,
+     "gold": 895,
+     "wood": 2925,
+     "hall": 100,
+     "buildings": 138,
+     "soldiers": 25,
+     "towers": 9,
+     "walls": 45,
+     "gates": 4,
+     "hero": {
+      "lv": 9,
+      "lives": 10,
+      "cls": "trader",
+      "tp": 105
+     }
+    },
+    {
+     "s": 7,
+     "age": 7,
+     "fallen": false,
+     "people": 4160,
+     "happy": 984,
+     "gold": 516,
+     "wood": 1808,
+     "hall": 97,
+     "buildings": 134,
+     "soldiers": 25,
+     "towers": 9,
+     "walls": 41,
+     "gates": 4,
+     "hero": {
+      "lv": 8,
+      "lives": 9,
+      "cls": "warrior",
+      "tp": 0
+     }
+    }
+   ]
+  },
+  {
+   "min": 35,
+   "strength": 5,
+   "bands": 28,
+   "camps": 4,
+   "waves": 15,
+   "bigs": 5,
+   "foes": 25,
+   "stepMs": 11.2,
+   "worstMs": 95,
+   "wall": 306,
+   "seats": [
+    {
+     "s": 0,
+     "age": 8,
+     "fallen": false,
+     "people": 2521,
+     "happy": 1000,
+     "gold": 574,
+     "wood": 565,
+     "hall": 100,
+     "buildings": 104,
+     "soldiers": 24,
+     "towers": 8,
+     "walls": 46,
+     "gates": 4,
+     "hero": {
+      "lv": 10,
+      "lives": 10,
+      "cls": "warrior",
+      "tp": 0
+     }
+    },
+    {
+     "s": 1,
+     "age": 7,
+     "fallen": false,
+     "people": 2508,
+     "happy": 1000,
+     "gold": 1215,
+     "wood": 317,
+     "hall": 94,
+     "buildings": 98,
+     "soldiers": 19,
+     "towers": 9,
+     "walls": 39,
+     "gates": 4,
+     "hero": {
+      "lv": 9,
+      "lives": 10,
+      "cls": "ranger",
+      "tp": 0
+     }
+    },
+    {
+     "s": 2,
+     "age": 8,
+     "fallen": false,
+     "people": 2521,
+     "happy": 985,
+     "gold": 642,
+     "wood": 505,
+     "hall": 97,
+     "buildings": 87,
+     "soldiers": 23,
+     "towers": 8,
+     "walls": 29,
+     "gates": 4,
+     "hero": {
+      "lv": 10,
+      "lives": 9,
+      "cls": "necromancer",
+      "tp": 0
+     }
+    },
+    {
+     "s": 3,
+     "age": 9,
+     "fallen": false,
+     "people": 5012,
+     "happy": 1000,
+     "gold": 592,
+     "wood": 3622,
+     "hall": 100,
+     "buildings": 153,
+     "soldiers": 24,
+     "towers": 9,
+     "walls": 47,
+     "gates": 3,
+     "hero": {
+      "lv": 9,
+      "lives": 9,
+      "cls": "monk",
+      "tp": 0
+     }
+    },
+    {
+     "s": 4,
+     "age": 12,
+     "fallen": false,
+     "people": 9896,
+     "happy": 951,
+     "gold": 1015,
+     "wood": 6886,
+     "hall": 97,
+     "buildings": 153,
+     "soldiers": 25,
+     "towers": 9,
+     "walls": 42,
+     "gates": 4,
+     "hero": {
+      "lv": 6,
+      "lives": 10,
+      "cls": "cleric",
+      "tp": 0
+     }
+    },
+    {
+     "s": 5,
+     "age": 10,
+     "fallen": false,
+     "people": 7906,
+     "happy": 1000,
+     "gold": 1467,
+     "wood": 6752,
+     "hall": 97,
+     "buildings": 129,
+     "soldiers": 25,
+     "towers": 9,
+     "walls": 41,
+     "gates": 4,
+     "hero": {
+      "lv": 10,
+      "lives": 8,
+      "cls": "wizard",
+      "tp": 0
+     }
+    },
+    {
+     "s": 6,
+     "age": 9,
+     "fallen": false,
+     "people": 5865,
+     "happy": 1000,
+     "gold": 61,
+     "wood": 1540,
+     "hall": 100,
+     "buildings": 138,
+     "soldiers": 19,
+     "towers": 9,
+     "walls": 45,
+     "gates": 4,
+     "hero": {
+      "lv": 10,
+      "lives": 10,
+      "cls": "trader",
+      "tp": 130
+     }
+    },
+    {
+     "s": 7,
+     "age": 8,
+     "fallen": false,
+     "people": 4086,
+     "happy": 1000,
+     "gold": 1221,
+     "wood": 4056,
+     "hall": 97,
+     "buildings": 133,
+     "soldiers": 25,
+     "towers": 9,
+     "walls": 40,
+     "gates": 4,
+     "hero": {
+      "lv": 10,
+      "lives": 9,
+      "cls": "warrior",
+      "tp": 0
+     }
+    }
+   ]
+  },
+  {
+   "min": 40,
+   "strength": 5,
+   "bands": 34,
+   "camps": 4,
+   "waves": 18,
+   "bigs": 6,
+   "foes": 19,
+   "stepMs": 10.8,
+   "worstMs": 87,
+   "wall": 370,
+   "seats": [
+    {
+     "s": 0,
+     "age": 9,
+     "fallen": false,
+     "people": 3327,
+     "happy": 1000,
+     "gold": 97,
+     "wood": 812,
+     "hall": 100,
+     "buildings": 104,
+     "soldiers": 24,
+     "towers": 8,
+     "walls": 46,
+     "gates": 4,
+     "hero": {
+      "lv": 11,
+      "lives": 10,
+      "cls": "warrior",
+      "tp": 0
+     }
+    },
+    {
+     "s": 1,
+     "age": 7,
+     "fallen": false,
+     "people": 2560,
+     "happy": 1000,
+     "gold": 1440,
+     "wood": 1103,
+     "hall": 94,
+     "buildings": 98,
+     "soldiers": 24,
+     "towers": 9,
+     "walls": 39,
+     "gates": 4,
+     "hero": {
+      "lv": 10,
+      "lives": 9,
+      "cls": "ranger",
+      "tp": 0
+     }
+    },
+    {
+     "s": 2,
+     "age": 9,
+     "fallen": false,
+     "people": 3051,
+     "happy": 1000,
+     "gold": 100,
+     "wood": 752,
+     "hall": 97,
+     "buildings": 87,
+     "soldiers": 19,
+     "towers": 8,
+     "walls": 29,
+     "gates": 4,
+     "hero": {
+      "lv": 14,
+      "lives": 9,
+      "cls": "necromancer",
+      "tp": 0
+     }
+    },
+    {
+     "s": 3,
+     "age": 10,
+     "fallen": false,
+     "people": 10164,
+     "happy": 958,
+     "gold": 1541,
+     "wood": 7176,
+     "hall": 100,
+     "buildings": 152,
+     "soldiers": 25,
+     "towers": 9,
+     "walls": 46,
+     "gates": 3,
+     "hero": {
+      "lv": 11,
+      "lives": 9,
+      "cls": "monk",
+      "tp": 0
+     }
+    },
+    {
+     "s": 4,
+     "age": 13,
+     "fallen": false,
+     "people": 11234,
+     "happy": 944,
+     "gold": 971,
+     "wood": 7001,
+     "hall": 97,
+     "buildings": 152,
+     "soldiers": 25,
+     "towers": 9,
+     "walls": 40,
+     "gates": 4,
+     "hero": {
+      "lv": 9,
+      "lives": 10,
+      "cls": "cleric",
+      "tp": 0
+     }
+    },
+    {
+     "s": 5,
+     "age": 11,
+     "fallen": false,
+     "people": 8320,
+     "happy": 992,
+     "gold": 35,
+     "wood": 2982,
+     "hall": 97,
+     "buildings": 129,
+     "soldiers": 24,
+     "towers": 9,
+     "walls": 41,
+     "gates": 4,
+     "hero": {
+      "lv": 11,
+      "lives": 8,
+      "cls": "wizard",
+      "tp": 0
+     }
+    },
+    {
+     "s": 6,
+     "age": 9,
+     "fallen": false,
+     "people": 7982,
+     "happy": 1000,
+     "gold": 1767,
+     "wood": 5733,
+     "hall": 100,
+     "buildings": 138,
+     "soldiers": 24,
+     "towers": 9,
+     "walls": 45,
+     "gates": 4,
+     "hero": {
+      "lv": 12,
+      "lives": 10,
+      "cls": "trader",
+      "tp": 155
+     }
+    },
+    {
+     "s": 7,
+     "age": 9,
+     "fallen": false,
+     "people": 8248,
+     "happy": 924,
+     "gold": 61,
+     "wood": 2744,
+     "hall": 97,
+     "buildings": 133,
+     "soldiers": 24,
+     "towers": 9,
+     "walls": 40,
+     "gates": 4,
+     "hero": {
+      "lv": 11,
+      "lives": 8,
+      "cls": "warrior",
+      "tp": 0
+     }
+    }
+   ]
+  },
+  {
+   "min": 45,
+   "strength": 6,
+   "bands": 41,
+   "camps": 4,
+   "waves": 20,
+   "bigs": 7,
+   "foes": 22,
+   "stepMs": 12.2,
+   "worstMs": 83,
+   "wall": 444,
+   "seats": [
+    {
+     "s": 0,
+     "age": 9,
+     "fallen": false,
+     "people": 5120,
+     "happy": 1000,
+     "gold": 1254,
+     "wood": 5025,
+     "hall": 100,
+     "buildings": 104,
+     "soldiers": 25,
+     "towers": 8,
+     "walls": 46,
+     "gates": 4,
+     "hero": {
+      "lv": 13,
+      "lives": 8,
+      "cls": "warrior",
+      "tp": 0
+     }
+    },
+    {
+     "s": 1,
+     "age": 8,
+     "fallen": false,
+     "people": 2560,
+     "happy": 1000,
+     "gold": 1325,
+     "wood": 3549,
+     "hall": 94,
+     "buildings": 98,
+     "soldiers": 24,
+     "towers": 9,
+     "walls": 39,
+     "gates": 4,
+     "hero": {
+      "lv": 12,
+      "lives": 9,
+      "cls": "ranger",
+      "tp": 0
+     }
+    },
+    {
+     "s": 2,
+     "age": 9,
+     "fallen": false,
+     "people": 5120,
+     "happy": 1000,
+     "gold": 1421,
+     "wood": 5084,
+     "hall": 94,
+     "buildings": 86,
+     "soldiers": 26,
+     "towers": 8,
+     "walls": 29,
+     "gates": 4,
+     "hero": {
+      "lv": 16,
+      "lives": 8,
+      "cls": "necromancer",
+      "tp": 0
+     }
+    },
+    {
+     "s": 3,
+     "age": 11,
+     "fallen": false,
+     "people": 10240,
+     "happy": 928,
+     "gold": 3560,
+     "wood": 10276,
+     "hall": 100,
+     "buildings": 151,
+     "soldiers": 25,
+     "towers": 9,
+     "walls": 45,
+     "gates": 3,
+     "hero": {
+      "lv": 15,
+      "lives": 9,
+      "cls": "monk",
+      "tp": 0
+     }
+    },
+    {
+     "s": 4,
+     "age": 13,
+     "fallen": false,
+     "people": 19234,
+     "happy": 959,
+     "gold": 4680,
+     "wood": 19446,
+     "hall": 97,
+     "buildings": 150,
+     "soldiers": 25,
+     "towers": 9,
+     "walls": 37,
+     "gates": 4,
+     "hero": {
+      "lv": 10,
+      "lives": 7,
+      "cls": "cleric",
+      "tp": 0
+     }
+    },
+    {
+     "s": 5,
+     "age": 12,
+     "fallen": false,
+     "people": 8320,
+     "happy": 984,
+     "gold": 3426,
+     "wood": 9421,
+     "hall": 97,
+     "buildings": 128,
+     "soldiers": 24,
+     "towers": 9,
+     "walls": 40,
+     "gates": 4,
+     "hero": {
+      "lv": 14,
+      "lives": 7,
+      "cls": "wizard",
+      "tp": 0
+     }
+    },
+    {
+     "s": 6,
+     "age": 11,
+     "fallen": false,
+     "people": 8000,
+     "happy": 1000,
+     "gold": 635,
+     "wood": 5347,
+     "hall": 100,
+     "buildings": 138,
+     "soldiers": 25,
+     "towers": 9,
+     "walls": 45,
+     "gates": 4,
+     "hero": {
+      "lv": 15,
+      "lives": 8,
+      "cls": "trader",
+      "tp": 180
+     }
+    },
+    {
+     "s": 7,
+     "age": 11,
+     "fallen": false,
+     "people": 8320,
+     "happy": 938,
+     "gold": 553,
+     "wood": 5306,
+     "hall": 94,
+     "buildings": 131,
+     "soldiers": 25,
+     "towers": 9,
+     "walls": 38,
+     "gates": 4,
+     "hero": {
+      "lv": 13,
+      "lives": 8,
+      "cls": "warrior",
+      "tp": 0
+     }
+    }
+   ]
+  },
+  {
+   "min": 50,
+   "strength": 9,
+   "bands": 48,
+   "camps": 4,
+   "waves": 22,
+   "bigs": 8,
+   "foes": 23,
+   "stepMs": 12,
+   "worstMs": 78,
+   "wall": 516,
+   "seats": [
+    {
+     "s": 0,
+     "age": 10,
+     "fallen": false,
+     "people": 5120,
+     "happy": 952,
+     "gold": 424,
+     "wood": 4673,
+     "hall": 100,
+     "buildings": 104,
+     "soldiers": 24,
+     "towers": 8,
+     "walls": 46,
+     "gates": 4,
+     "hero": {
+      "lv": 14,
+      "lives": 7,
+      "cls": "warrior",
+      "tp": 0
+     }
+    },
+    {
+     "s": 1,
+     "age": 9,
+     "fallen": false,
+     "people": 5032,
+     "happy": 1000,
+     "gold": 95,
+     "wood": 451,
+     "hall": 91,
+     "buildings": 98,
+     "soldiers": 20,
+     "towers": 9,
+     "walls": 39,
+     "gates": 4,
+     "hero": {
+      "lv": 14,
+      "lives": 9,
+      "cls": "ranger",
+      "tp": 0
+     }
+    },
+    {
+     "s": 2,
+     "age": 10,
+     "fallen": false,
+     "people": 5120,
+     "happy": 1000,
+     "gold": 1119,
+     "wood": 6232,
+     "hall": 94,
+     "buildings": 86,
+     "soldiers": 25,
+     "towers": 8,
+     "walls": 29,
+     "gates": 4,
+     "hero": {
+      "lv": 18,
+      "lives": 7,
+      "cls": "necromancer",
+      "tp": 0
+     }
+    },
+    {
+     "s": 3,
+     "age": 12,
+     "fallen": false,
+     "people": 10240,
+     "happy": 882,
+     "gold": 2259,
+     "wood": 10149,
+     "hall": 100,
+     "buildings": 151,
+     "soldiers": 25,
+     "towers": 9,
+     "walls": 45,
+     "gates": 3,
+     "hero": {
+      "lv": 18,
+      "lives": 7,
+      "cls": "monk",
+      "tp": 0
+     }
+    },
+    {
+     "s": 4,
+     "age": 14,
+     "fallen": false,
+     "people": 22393,
+     "happy": 950,
+     "gold": 4793,
+     "wood": 25248,
+     "hall": 97,
+     "buildings": 150,
+     "soldiers": 25,
+     "towers": 9,
+     "walls": 37,
+     "gates": 4,
+     "hero": {
+      "lv": 11,
+      "lives": 6,
+      "cls": "cleric",
+      "tp": 0
+     }
+    },
+    {
+     "s": 5,
+     "age": 13,
+     "fallen": false,
+     "people": 12126,
+     "happy": 892,
+     "gold": 945,
+     "wood": 6728,
+     "hall": 97,
+     "buildings": 130,
+     "soldiers": 24,
+     "towers": 9,
+     "walls": 40,
+     "gates": 4,
+     "hero": {
+      "lv": 16,
+      "lives": 7,
+      "cls": "wizard",
+      "tp": 0
+     }
+    },
+    {
+     "s": 6,
+     "age": 12,
+     "fallen": false,
+     "people": 8000,
+     "happy": 894,
+     "gold": 779,
+     "wood": 5987,
+     "hall": 100,
+     "buildings": 138,
+     "soldiers": 24,
+     "towers": 9,
+     "walls": 45,
+     "gates": 4,
+     "hero": {
+      "lv": 15,
+      "lives": 7,
+      "cls": "trader",
+      "tp": 205
+     }
+    },
+    {
+     "s": 7,
+     "age": 11,
+     "fallen": false,
+     "people": 8320,
+     "happy": 888,
+     "gold": 2872,
+     "wood": 9635,
+     "hall": 94,
+     "buildings": 130,
+     "soldiers": 24,
+     "towers": 9,
+     "walls": 37,
+     "gates": 4,
+     "hero": {
+      "lv": 15,
+      "lives": 7,
+      "cls": "warrior",
+      "tp": 0
+     }
+    }
+   ]
+  },
+  {
+   "min": 55,
+   "strength": 9,
+   "bands": 54,
+   "camps": 4,
+   "waves": 24,
+   "bigs": 8,
+   "foes": 21,
+   "stepMs": 13.6,
+   "worstMs": 96,
+   "wall": 598,
+   "seats": [
+    {
+     "s": 0,
+     "age": 10,
+     "fallen": false,
+     "people": 5120,
+     "happy": 887,
+     "gold": 528,
+     "wood": 4091,
+     "hall": 100,
+     "buildings": 92,
+     "soldiers": 12,
+     "towers": 6,
+     "walls": 37,
+     "gates": 3,
+     "hero": {
+      "lv": 18,
+      "lives": 6,
+      "cls": "warrior",
+      "tp": 0
+     }
+    },
+    {
+     "s": 1,
+     "age": 9,
+     "fallen": true,
+     "people": 3520,
+     "happy": 882,
+     "gold": 91,
+     "wood": 2682,
+     "hall": null,
+     "buildings": 59,
+     "soldiers": 1,
+     "towers": 5,
+     "walls": 20,
+     "gates": 2,
+     "hero": {
+      "lv": 14,
+      "lives": 8,
+      "cls": "ranger",
+      "tp": 0
+     }
+    },
+    {
+     "s": 2,
+     "age": 11,
+     "fallen": false,
+     "people": 5120,
+     "happy": 983,
+     "gold": 128,
+     "wood": 2170,
+     "hall": 94,
+     "buildings": 85,
+     "soldiers": 12,
+     "towers": 8,
+     "walls": 28,
+     "gates": 4,
+     "hero": {
+      "lv": 19,
+      "lives": 6,
+      "cls": "necromancer",
+      "tp": 0
+     }
+    },
+    {
+     "s": 3,
+     "age": 12,
+     "fallen": false,
+     "people": 9920,
+     "happy": 905,
+     "gold": 2458,
+     "wood": 8490,
+     "hall": 100,
+     "buildings": 137,
+     "soldiers": 7,
+     "towers": 8,
+     "walls": 37,
+     "gates": 3,
+     "hero": {
+      "lv": 20,
+      "lives": 6,
+      "cls": "monk",
+      "tp": 0
+     }
+    },
+    {
+     "s": 4,
+     "age": 15,
+     "fallen": false,
+     "people": 22038,
+     "happy": 1000,
+     "gold": 1054,
+     "wood": 27291,
+     "hall": 97,
+     "buildings": 150,
+     "soldiers": 25,
+     "towers": 9,
+     "walls": 37,
+     "gates": 4,
+     "hero": {
+      "lv": 12,
+      "lives": 5,
+      "cls": "cleric",
+      "tp": 0
+     }
+    },
+    {
+     "s": 5,
+     "age": 13,
+     "fallen": false,
+     "people": 18330,
+     "happy": 857,
+     "gold": 2859,
+     "wood": 14655,
+     "hall": 97,
+     "buildings": 113,
+     "soldiers": 10,
+     "towers": 7,
+     "walls": 28,
+     "gates": 3,
+     "hero": {
+      "lv": 18,
+      "lives": 3,
+      "cls": "wizard",
+      "tp": 0
+     }
+    },
+    {
+     "s": 6,
+     "age": 12,
+     "fallen": true,
+     "people": 3840,
+     "happy": 698,
+     "gold": 773,
+     "wood": 5344,
+     "hall": 10,
+     "buildings": 81,
+     "soldiers": 0,
+     "towers": 2,
+     "walls": 18,
+     "gates": 1,
+     "hero": {
+      "lv": 16,
+      "lives": 4,
+      "cls": "trader",
+      "tp": 230
+     }
+    },
+    {
+     "s": 7,
+     "age": 12,
+     "fallen": false,
+     "people": 8320,
+     "happy": 864,
+     "gold": 61,
+     "wood": 3291,
+     "hall": 94,
+     "buildings": 127,
+     "soldiers": 18,
+     "towers": 9,
+     "walls": 35,
+     "gates": 4,
+     "hero": {
+      "lv": 17,
+      "lives": 7,
+      "cls": "warrior",
+      "tp": 0
+     }
+    }
+   ]
+  },
+  {
+   "min": 60,
+   "strength": 10,
+   "bands": 57,
+   "camps": 4,
+   "waves": 24,
+   "bigs": 8,
+   "foes": 22,
+   "stepMs": 18.3,
+   "worstMs": 268,
+   "wall": 707,
+   "seats": [
+    {
+     "s": 0,
+     "age": 10,
+     "fallen": true,
+     "people": 0,
+     "happy": 1000,
+     "gold": 133,
+     "wood": 799,
+     "hall": null,
+     "buildings": 20,
+     "soldiers": 0,
+     "towers": 0,
+     "walls": 0,
+     "gates": 0,
+     "hero": {
+      "lv": 19,
+      "lives": 5,
+      "cls": "warrior",
+      "tp": 0
+     }
+    },
+    {
+     "s": 1,
+     "age": 9,
+     "fallen": true,
+     "people": 0,
+     "happy": 1000,
+     "gold": 214,
+     "wood": 622,
+     "hall": null,
+     "buildings": 20,
+     "soldiers": 0,
+     "towers": 0,
+     "walls": 0,
+     "gates": 0,
+     "hero": {
+      "lv": 16,
+      "lives": 7,
+      "cls": "ranger",
+      "tp": 0
+     }
+    },
+    {
+     "s": 2,
+     "age": 11,
+     "fallen": false,
+     "people": 5120,
+     "happy": 995,
+     "gold": 41,
+     "wood": 3166,
+     "hall": 93,
+     "buildings": 75,
+     "soldiers": 20,
+     "towers": 6,
+     "walls": 21,
+     "gates": 3,
+     "hero": {
+      "lv": 22,
+      "lives": 6,
+      "cls": "necromancer",
+      "tp": 0
+     }
+    },
+    {
+     "s": 3,
+     "age": 12,
+     "fallen": false,
+     "people": 8320,
+     "happy": 835,
+     "gold": 355,
+     "wood": 4542,
+     "hall": 100,
+     "buildings": 128,
+     "soldiers": 10,
+     "towers": 7,
+     "walls": 34,
+     "gates": 3,
+     "hero": {
+      "lv": 20,
+      "lives": 4,
+      "cls": "monk",
+      "tp": 0
+     }
+    },
+    {
+     "s": 4,
+     "age": 15,
+     "fallen": true,
+     "people": 7184,
+     "happy": 326,
+     "gold": 7,
+     "wood": 27661,
+     "hall": 10,
+     "buildings": 95,
+     "soldiers": 0,
+     "towers": 4,
+     "walls": 19,
+     "gates": 2,
+     "hero": {
+      "lv": 13,
+      "lives": 2,
+      "cls": "cleric",
+      "tp": 0
+     }
+    },
+    {
+     "s": 5,
+     "age": 13,
+     "fallen": true,
+     "people": 0,
+     "happy": 272,
+     "gold": 710,
+     "wood": 249,
+     "hall": null,
+     "buildings": 40,
+     "soldiers": 0,
+     "towers": 0,
+     "walls": 0,
+     "gates": 0,
+     "hero": {
+      "lv": 19,
+      "lives": 0,
+      "cls": "wizard",
+      "tp": 0
+     }
+    },
+    {
+     "s": 6,
+     "age": 12,
+     "fallen": true,
+     "people": 0,
+     "happy": 1000,
+     "gold": 500,
+     "wood": 399,
+     "hall": null,
+     "buildings": 45,
+     "soldiers": 0,
+     "towers": 0,
+     "walls": 0,
+     "gates": 0,
+     "hero": {
+      "lv": 16,
+      "lives": 0,
+      "cls": "trader",
+      "tp": 245
+     }
+    },
+    {
+     "s": 7,
+     "age": 12,
+     "fallen": false,
+     "people": 8320,
+     "happy": 909,
+     "gold": 83,
+     "wood": 3368,
+     "hall": 90,
+     "buildings": 127,
+     "soldiers": 10,
+     "towers": 9,
+     "walls": 35,
+     "gates": 4,
+     "hero": {
+      "lv": 19,
+      "lives": 7,
+      "cls": "warrior",
+      "tp": 0
+     }
+    }
+   ]
+  }
+ ]
+}

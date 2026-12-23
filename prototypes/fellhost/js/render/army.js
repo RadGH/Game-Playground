@@ -24,8 +24,8 @@
 import * as THREE from 'three';
 import { bakeTroop } from './vat-bake.js';
 import { createMidTier } from './army-mid.js';
-import { bakeImpostors, createFarTier, lightUniforms, readLights } from './army-far.js';
-import { createNearPool, NEAR_ACT } from './army-near.js';
+import { bakeImpostors, bakeImpostorsPaced, createFarTier, lightUniforms, readLights } from './army-far.js';
+import { createNearPool, NEAR_ACT, setNearTeam } from './army-near.js';
 import { troopCharacter } from './troop-look.js';
 import { warmShaders } from '../../../../shared/shader-warm.js';
 import { STEP, ACT } from '../sim/battle.js';
@@ -79,12 +79,14 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
     if (!baked) {
       progress(`Baking ${k.troop.name}`, done / total);
       const bake = async troop => {
-        const c = await troopCharacter(troop, { faction: k.faction, texSize: 512, pace });
+        const c = await troopCharacter(troop, { faction: k.faction, texSize: 512, pace, heldScale: Q.heldScale || 1 });
         await breathe();
         const vat = await bakeTroop(c, { clips: c.bakeClips, fps: 15, budget, pace: pace ? breathe : null });
         c.tabard?.dispose?.();
         await breathe();
-        return { vat, imp: bakeImpostors(renderer, vat, { cellW: Q.cellW, cellH: Q.cellH }), troop };
+        // (R12 phone pass: the far cards in slices too — their three passes, read-backs and mips were one 450-700 ms frame)
+        const imp = pace ? await bakeImpostorsPaced(renderer, vat, { cellW: Q.cellW, cellH: Q.cellH }, breathe) : bakeImpostors(renderer, vat, { cellW: Q.cellW, cellH: Q.cellH });
+        return { vat, imp, troop };
       };
       try { baked = await bake(k.troop); }
       catch (err) {
@@ -93,7 +95,8 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
         baked = await bake({ ...k.troop, look: { ...FALLBACK_LOOK }, monster: null });
       }
       cache.bakes.set(bakeKey, baked); fresh = true;
-      if (bakeStore) bakeStore.put(storeKey(k.troop, k.faction, budget), baked);      // (not awaited: written while play goes on)
+      // (not awaited: written while play goes on — R12: a frame later, its packing was part of the bake's frozen frame)
+      if (bakeStore) { const sk = storeKey(k.troop, k.faction, budget); if (pace) breathe().then(() => bakeStore.put(sk, baked)); else bakeStore.put(sk, baked); }
     } else progress(`Ready: ${k.troop.name}`, done / total);
     const { vat, imp } = baked;
     const cap = k.capacity || 600;
@@ -113,12 +116,12 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
       cache.pools.set(poolKey, pool);
     }
     cache.used.add(pool);
-    const v = { ...k, vat, imp, mid, far, pool, team: new THREE.Color(k.team) };
+    const v = { ...k, vat, imp, mid, far, pool, team: new THREE.Color(k.team), bakeKey, poolKey, seenAt: lastTime };
     byKey.set(k.key, v);
     stat.bake.push({ troop: k.troop.name, ...vat.stats, cached: !fresh, stored, impostor: `${imp.width}×${imp.height}` });
     return v;
   }
-  const storeKey = (troop, faction, budget) => JSON.stringify([troop.id, troop.look || null, troop.mount || null, troop.monster || null, faction, budget, Q.cellW, Q.cellH]);
+  const storeKey = (troop, faction, budget) => JSON.stringify([troop.id, troop.look || null, troop.mount || null, troop.monster || null, faction, budget, Q.cellW, Q.cellH, ...(Q.heldScale && Q.heldScale !== 1 ? [Q.heldScale] : [])]);
   /** A near pool built on first need (lazyNear): the characters come in the background; the mid tier shows meanwhile. */
   function growPool(pool) {
     if (!pool.lazy || pool.building || pool.actors.length >= pool.want) return;
@@ -129,6 +132,36 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
       .then(async p => { for (const a of p.actors) { await breathe(); try { await warmShaders(renderer, a.c.group, { camera, scene, into: ['screen'], hidden: true }); } catch { /* drawn anyway */ } } pool.actors.push(...p.actors); })
       .catch(err => { console.warn('fellhost: near pool for ' + pool.troop.id + ' failed, mid tier only', err); pool.want = 0; })
       .finally(() => { pool.building = false; });
+  }
+  // ---- (2026-12-22, Crownmarch R12 phone pass) the least-seen kinds past a cap (Q.maxKinds — Crownmarch: 12 on phones,
+  // PLAN "Performance budget" 3) are let go: their mid / far meshes, their pictures on the graphics card, their near
+  // characters. Never a kind drawn in the last 30 s or one asked to stay (kinds given at creation). A kind let go comes back
+  // when asked again (ensure: read back from the bake store in a fraction of a second) and is drawn as a stand-in meanwhile.
+  let lastTime = 0;
+  const firstKeys = new Set(kinds.map(k => k.key));
+  function evict() {
+    const cap = Q.maxKinds; if (!cap || byKey.size <= cap) return;
+    const cand = [...byKey.values()].filter(v => !firstKeys.has(v.key) && lastTime - (v.seenAt ?? -1e9) > 30).sort((a, b) => (a.seenAt ?? -1e9) - (b.seenAt ?? -1e9));
+    const cache = cacheFor(renderer);
+    while (byKey.size > cap && cand.length) {
+      const v = cand.shift();
+      root.remove(v.mid.mesh); root.remove(v.far.mesh); v.mid.dispose?.(); v.far.mesh.geometry?.dispose?.(); v.far.mesh.material?.dispose?.();
+      for (const t of kindTextures(v)) t.dispose();
+      for (const a of v.pool?.actors || []) { root.remove(a.c.group); a.c.tabard?.dispose?.(); }
+      if (v.pool) { v.pool.actors = []; cache.used?.delete(v.pool); }
+      cache.pools.delete(v.poolKey); cache.bakes.delete(v.bakeKey);
+      byKey.delete(v.key); stat.evicted = (stat.evicted || 0) + 1;
+    }
+  }
+  /** Every texture a kind's mid and far tiers draw with. */
+  function kindTextures(v) {
+    const out = new Set(), look = o => { if (o?.isTexture) out.add(o); };
+    for (const m of [v.mid?.mesh?.material, v.far?.mesh?.material].flat().filter(Boolean)) {
+      for (const k in m) look(m[k]);
+      for (const u of Object.values(m.uniforms || {})) look(u?.value);
+      for (const u of Object.values(m.userData?.vatUniforms || {})) look(u?.value);
+    }
+    return [...out];
   }
   async function warmKinds(list) {
     for (const v of list) {
@@ -162,8 +195,12 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
         const cache = cacheFor(renderer); cache.used ||= new Set();
         const v = await addKind(k, Math.max(1, byKey.size + 1));
         await new Promise(r => setTimeout(r, 0));
+        // (R12, Crownmarch phone pass: its pictures — the animation and colour textures, the far cards' mip chains — sent to
+        // the graphics card one a frame; drawn all at once in the warm-up they were one 400-650 ms frozen frame)
+        if (pace && v) for (const t of kindTextures(v)) { try { renderer.initTexture(t); } catch { /* drawn anyway */ } await breathe(); }
         await warmKinds([v]);
         ensuring.delete(k.key);
+        evict();
         return v;
       }).catch(err => { console.warn('fellhost: could not add ' + k.key, err); ensuring.delete(k.key); });
       ensuring.set(k.key, p);
@@ -179,7 +216,7 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
   function update(battle, alpha = 1, dt = 1 / 60) {
     const S = battle.soldiers, n = S.length;
     if (ry.length < n) { const r2 = new Float32Array(n); r2.set(ry); for (let i = ry.length; i < n; i++) r2[i] = S[i].yaw; ry = r2; const c2 = new Uint8Array(n); c2.set(charred); charred = c2; }
-    frameNo++;
+    frameNo++; lastTime = battle.time;
     const now = battle.time - STEP * (1 - alpha);
     time.value = now;
     camera.updateMatrixWorld(); pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); frustum.setFromProjectionMatrix(pv);
@@ -218,7 +255,7 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
         cand.sort((p, q) => p[0] - q[0]);
         for (let k = 0; k < Math.min(free.length, cand.length); k++) {
           const a = free[k], s = S[cand[k][1]];
-          a.soldier = s.i; a.leaving = false; a.fade = 0; a.act = -1; a.actT = -1;
+          a.soldier = s.i; a.leaving = false; a.fade = 0; a.act = -1; a.actT = -1; setNearTeam(a, v.team);
           a.c.group.visible = true;
         }
       }
@@ -265,6 +302,7 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
       const s = S[i];
       if (s.fled || s.hero || (onlySide != null && s.side !== onlySide)) continue;
       const v = kindOf(battle, s); if (!v) continue;
+      if ((s.x - cx) ** 2 + (s.z - cz) ** 2 < 450 * 450) v.seenAt = battle.time;      // (evict: a kind with soldiers within 450 m stays)
       const x = s.alive && !s.fixed ? s.px + (s.x - s.px) * alpha : s.x, z = s.alive && !s.fixed ? s.pz + (s.z - s.pz) * alpha : s.z;
       // #275: the dead lie a while, then sink into the ground and are gone
       let y = groundAt ? groundAt(x, z) : 0, sinkK = 0;
@@ -306,6 +344,20 @@ export function createArmyRenderer({ renderer, scene, camera, kinds, quality = '
 
   return {
     prepare, update, root, time, ensure,
+    /** (2026-12-22, Crownmarch R12: "every unit has its icon") a baked kind's picture — its far card standing, seen from the
+     *  front — as an image URL for a card or a button; null until the kind is baked. Made once per kind. */
+    portrait(key) {
+      const v = byKey.get(key); if (!v) return null;
+      if (v.pic !== undefined) return v.pic;
+      try {
+        const imp = v.imp, d = imp.colour.texture.image.data, W = imp.width, cw = imp.cellW, ch = imp.cellH, col = imp.columns.idle.start;
+        const c = document.createElement('canvas'); c.width = cw; c.height = ch;
+        const g = c.getContext('2d'), im = g.createImageData(cw, ch);
+        for (let r = 0; r < ch; r++) { const src = ((imp.height - 1 - r) * W + col * cw) * 4; im.data.set(d.subarray(src, src + cw * 4), r * cw * 4); }
+        g.putImageData(im, 0, 0); v.pic = c.toDataURL('image/png');
+      } catch { v.pic = null; }
+      return v.pic;
+    },
     /** (2026-12-22, Crownmarch #326) build n of a lazy type's near characters now — behind a loading screen, so the first
      *  Tabard build of a visit (its one-time data, face and hair set-up) is not paid in play. Resolves when built. */
     warmNear(key, n = 1) {

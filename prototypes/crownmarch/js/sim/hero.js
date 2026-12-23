@@ -5,7 +5,7 @@
 // damage: +3 a point); the class book a level every 10 hero levels; ten lives, a revive at a waystone, a camp to rest in.
 // XP per level is ours (G1). Pure and seeded.
 //
-//   xpToNext(L)                       XP from level L to L + 1 (ours: 3 × a quest's XP at L)
+//   xpToNext(L)                       XP from level L to L + 1 (ours: 3 × a quest's XP at L; less below level 10, R12)
 //   pointGain(skill, row)             { str, agi, int } one point gives at that skill level (after the +1)
 //   heroNumbers(hd, rules, H, I)      life, damage, armour, blow seconds, mana, reach from attributes, book and bag
 //   bookLevel(L)                      1 + ⌊L/10⌋, max 10
@@ -19,8 +19,10 @@ import { createMercs } from './mercs.js';
 export const idiv = (a, b) => Math.trunc(a / b);
 /** The reference's quest reward at hero level L (⌊3L²/2⌋ + 100 + 15L). */
 export const questXp = L => idiv(3 * L * L, 2) + 100 + 15 * L;
-/** Ours (G1, PLAN): a level costs three quests' worth at that level. */
-export const xpToNext = L => 3 * questXp(L);
+/** Ours (G1, PLAN): a level costs three quests' worth at that level. R12 (the pacing bot, docs/feel-log.md): the first nine
+ *  levels cost less — 46 % of that at level 1, 6 % more each level, the full price from level 10 — a hero nobody pays took
+ *  12 minutes to reach level 2 (16 kills of the creeps the clock makes then). */
+export const xpToNext = L => Math.round(3 * questXp(L) * Math.min(1, 0.4 + 0.06 * L));
 export const bookLevel = L => Math.min(10, 1 + idiv(L, 10));
 /** The stats one point gives once the skill has reached `skill` (the reference: (skill/5 + 1) × each multiplier). */
 export function pointGain(skill, mult) { const k = idiv(skill, 5) + 1; return { str: k * (mult.str || 0), agi: k * (mult.agi || 0), int: k * (mult.int || 0) }; }

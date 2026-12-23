@@ -28,7 +28,8 @@ export function runParty({ mins = 60, end = 110, diff = 1, power = 1, seed = 3, 
   const L = load ? JSON.parse(readFileSync(load, 'utf8')) : null;
   if (L) S.loadState(L.sim);
   if (!L) for (const s of [s2, s3]) S.seats[s].tp = 300;
-  const ebs = [createEmpireBot(S, seat, { army: armySize }), createEmpireBot(S, s1, { army: armySize, home: L ? null : townSites(S)[0] })];
+  // (R12: each empire hires one of the hero players, as a player would: the reference's pay in experience and trade points)
+  const ebs = [createEmpireBot(S, seat, { army: armySize, hire: () => s2 }), createEmpireBot(S, s1, { army: armySize, home: L ? null : townSites(S)[0], hire: () => s3 })];
   const homeOf = s => () => { const e = ebs[s]; return e?.hall ? [e.hall.x, e.hall.z] : c; };
   const hbs = [createHeroBot(S, seat, { home: homeOf(0) }), createHeroBot(S, s1, { home: homeOf(1) }), createHeroBot(S, s2, { reach: 520 }), createHeroBot(S, s3, { reach: 520 })];
   if (load) {
@@ -40,6 +41,8 @@ export function runParty({ mins = 60, end = 110, diff = 1, power = 1, seed = 3, 
   const siege = createSiegeBot(S, seats, { empireBots: ebs, heroBots: hbs, start: mins * 60 });
   const rows = [], errors = [], sieges = [];
   let worst = 0, won = null, atSiege = null, keepKills = 0, lost = 0;
+  // (R12: what happened to the party's towns — buildings and soldiers lost by who did it, starving, deserters, a fallen town)
+  const SIDE = { [-1]: 'rebels', [-2]: 'keep', [-3]: 'creeps' }, why = { buildings: {}, soldiers: {}, starved: 0, deserted: 0, fell: [] };
   const steps = Math.round(end * 60 / STEP), t0 = Date.now();
   const state = () => ({ min: Math.round(S.time / 6) / 10, ages: ebs.map((e, k) => W.empire(seats[k])?.age ?? null), heroes: seats.map(s => { const h = S.heroes.of(s); return h ? `${h.hd.cls} ${h.hd.level}${h.hd.fallen ? ' fallen' : ''}` : null; }),
     army: S.units.filter(u => seats.includes(u.seat) && !u.dead && !u.hd && !u.civil && u.kind !== 'worker' && u.kind !== 'wagon').length, strength: S.foes.strength,
@@ -55,18 +58,23 @@ export function runParty({ mins = 60, end = 110, diff = 1, power = 1, seed = 3, 
       for (const e of S.drain()) {
         if (e.t === 'victory') won = { time: e.time, summary: e.summary };
         if (e.t === 'died' && e.why === 'killed' && e.bySeat != null && e.bySeat >= 0 && e.seat < 0) { const u = S.unit(e.id); if (u?.guard || u?.called) keepKills++; }
-        if (e.t === 'died' && e.why === 'killed' && e.seat >= 0) lost++;
+        if (e.t === 'died' && e.why === 'killed' && e.seat >= 0) { lost++; const k = SIDE[e.bySeat] || 'other'; why.soldiers[k] = (why.soldiers[k] || 0) + 1; }
+        if (e.t === 'died' && e.seat >= 0 && e.why === 'starved') why.starved++;
+        if (e.t === 'deserted') why.deserted++;
+        if (e.t === 'fallen') why.fell.push({ seat: e.seat, min: Math.round(S.time / 6) / 10 });
+        if (e.t === 'b-' && e.why !== 'pulled') { const k = e.why === 'fire' ? 'fire' : SIDE[e.by] || 'other'; why.buildings[k] = (why.buildings[k] || 0) + 1; }
       }
       if (k % Math.round(every / STEP) === 0) { const r = state(); rows.push(r); if (log) console.log(JSON.stringify(r)); }
     }
   } catch (err) { errors.push(err.stack || String(err)); }
   const last = state();
-  return { diff, power, mins, end, won, atSiege, last, siege: siege.report(), siegeLog: siege.log, keepKills, lost, worstStepMs: Math.round(worst), secs: Math.round((Date.now() - t0) / 1000), rows, errors };
+  return { diff, power, mins, end, won, atSiege, last, why, siege: siege.report(), siegeLog: siege.log, keepKills, lost, worstStepMs: Math.round(worst), secs: Math.round((Date.now() - t0) / 1000), rows, errors };
 }
 
 if ((process.argv[1] || '').split(String.fromCharCode(92)).join('/').endsWith('tools/r8-run.mjs')) {
   const r = runParty({ mins: +flag('--mins', 60), end: +flag('--end', 110), diff: +flag('--diff', 1), power: +flag('--power', 1), seed: +flag('--seed', 3), log: true, save: flag('--save', null), load: flag('--load', null) });
   if (r.saved) { console.log(JSON.stringify(r, null, 1)); process.exit(0); }
+  console.log('why', JSON.stringify(r.why));
   console.log(JSON.stringify({ won: r.won ? { time: r.won.time, seats: r.won.summary.seats.map(s => ({ name: s.name, age: s.empire?.ageName, hero: s.hero && `${s.hero.cls} ${s.hero.level}`, kills: s.kills, keepKills: s.keepKills, bossDmg: s.bossDmg, last: s.lastBlow })) } : null, atSiege: r.atSiege, last: r.last, siege: r.siege, keepKills: r.keepKills, lost: r.lost, worstStepMs: r.worstStepMs, secs: r.secs, errors: r.errors }, null, 1));
   console.log(r.siegeLog.join('\n'));
   const out = flag('--json', null);

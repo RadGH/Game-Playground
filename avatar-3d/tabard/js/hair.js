@@ -36,6 +36,17 @@ const DEG = Math.PI / 180, TAU = Math.PI * 2;
 const NT = 37, NP = 72;                       // scalp grid: θ 0..180 step 5°, φ -180..175 step 5°
 let STYLES = null;
 const shapeCache = new Map(), hatCache = new Map(), MATS = new Map();
+// (2026-12-22, Crownmarch R12 phone pass) a worn head item's cache key by what it IS — its shape and its place on the Head
+// bone — not by its geometry's id: every new character wears new copies of its helm, so the id never matched and the hat's
+// ray grid (36 × 72 rays against every triangle: 60-250 ms of a 4× slowed phone) was cast again for every soldier built
+const geoSigs = new WeakMap();
+function geoSig(geo) {
+  let s = geoSigs.get(geo); if (s) return s;
+  const a = geo.attributes.position.array; let h = 2166136261;
+  for (let i = 0; i < a.length; i++) { h ^= Math.round(a[i] * 1e4); h = Math.imul(h, 16777619); }
+  s = a.length + ':' + (h >>> 0).toString(36) + ':' + (geo.index ? geo.index.count : 0); geoSigs.set(geo, s); return s;
+}
+const wornKey = worn => worn.map(w => geoSig(w.geo) + '@' + w.toBone.elements.map(e => Math.round(e * 1e4)).join(',')).join(';');
 let TEX = null, loaderP = null;
 
 /** The style table (data/hair.json), loaded once. */
@@ -227,7 +238,7 @@ async function hatShape(ctx, shape, propId) {
   // O12: the hat AS WORN when tabard.js can say (ctx.wornHead: its nape flare, crown room and shoulder drape change the
   // file's shape — the Bangs' nape hair went 29 mm through the draped back of the Felt hat); else the file
   const worn = ctx.wornHead?.(propId) || null;
-  const key = ctx.body + '|' + propId + (worn ? '|' + worn.map(w => w.geo.uuid).join(',') : '');
+  const key = ctx.body + '|' + propId + (worn ? '|' + wornKey(worn) : '');
   if (!hatCache.has(key)) hatCache.set(key, (async () => {
     const { THREE, D } = ctx;
     const tri = [], v = new THREE.Vector3();
@@ -476,7 +487,9 @@ function material(THREE, color) {
  */
 async function itemVox(ctx, shape, propId, sig = '') {
   const worn = ctx.wornHead?.(propId) || null;
-  const key = 'vox|' + ctx.body + '|' + propId + '|' + sig + (worn ? '|' + worn.map(w => w.geo.uuid).join(',') : '');
+  // (R12: sig carries the worn meshes' ids — new for every character — so only its open / shut part goes in the key; what
+  // shows is in wornKey already)
+  const key = 'vox|' + ctx.body + '|' + propId + '|' + (sig.endsWith('|open') ? 'open' : '') + (worn ? '|' + wornKey(worn) : '');
   if (!hatCache.has(key)) {
     if (hatCache.size > 400) hatCache.clear();
     hatCache.set(key, (async () => {

@@ -46,6 +46,7 @@ import { createSessionUI } from './session-ui.js';
 import { createStartUI, SOLO_ROLES } from './start-ui.js';
 import { MEND } from '../sim/works.js';
 import { rememberedGames } from './net.js';
+import { createSound } from './sound.js';
 
 stopPageZoom(); installTooltips();
 const $ = s => document.querySelector(s);
@@ -56,7 +57,7 @@ const bootText = (t, p) => { $('#boot-text').textContent = t; if (p != null) $('
 // ---------------------------------------------------------------- settings (per device)
 const SKEY = 'crownmarch.settings';
 const phoneLike = Math.min(innerWidth, innerHeight) < 700 || matchMedia('(pointer: coarse)').matches;
-const settings = { quality: phoneLike ? 'low' : 'medium', fps: 60, edgePan: true, ...(() => { try { return JSON.parse(localStorage.getItem(SKEY) || '{}'); } catch { return {}; } })() };
+const settings = { quality: phoneLike ? 'low' : 'medium', fps: 60, edgePan: true, sound: 'medium', ...(() => { try { return JSON.parse(localStorage.getItem(SKEY) || '{}'); } catch { return {}; } })() };
 if (Q.get('q')) settings.quality = Q.get('q');
 const saveSettings = () => { try { localStorage.setItem(SKEY, JSON.stringify(settings)); } catch { /* private window */ } };
 const quality = ['low', 'medium', 'high'].includes(settings.quality) ? settings.quality : 'medium';
@@ -185,6 +186,10 @@ function screenOfXYZ(x, y, z) {
 app.screenPoints = () => units.points(screenOfXYZ);
 app.screenOf = p => screenOfXYZ(p[0], M.walkY(p[0], p[1]), p[1]);
 app.screenOfXYZ = screenOfXYZ;
+// R12: sound — the sim's events through the shared Sound Lab, heard near where the camera looks (js/client/sound.js)
+app.nearTown = () => { for (const b of town.buildings.values()) if (!b.removed && (b.x - shown.x) ** 2 + (b.z - shown.z) ** 2 < 70 * 70) return true; return false; };
+const sound = createSound({ app, settings, focus: () => [shown.x, shown.z], view: () => shown.dist, screenX: at => { const q = app.screenOf(at); return q ? q[0] / innerWidth : null; }, rows: { ...foes, ...kinds } });
+app.sound = sound;
 /** screen px → the ground point [x, z] under it */
 app.groundAtScreen = (px, py) => {
   const sx = px / viewW() * 2 - 1, sy = 1 - py / viewH() * 2;
@@ -252,6 +257,7 @@ app.toggleGrid = (on, byBuild = false) => {
 const lastSaid = new Map();
 const tally = { kills: 0, lost: 0, waves: 0 };
 units.on(ev => {
+  sound.event(ev);
   prewarmAhead(ev);
   tv.event(ev);
   armyUI.event(ev);
@@ -307,7 +313,7 @@ rebuildCodes();
 app.keyAction = code => codeOf.get(code) || null;
 app.hint = id => B.hint(keys, id, app.device === 'pad' ? 'pad' : app.device === 'touch' ? 'touch' : 'keys');
 const news = createWhatsNew({ url: rel('../../data/changelog.json'), key: 'crownmarch', title: "What's new" });
-const credits = createCredits({ game: 'crownmarch', made: 'Crownmarch by Radley Sustaire, built with Claude. People from Tabard, armies drawn with Fellhost\'s army tiers, the land from the Biome, Tree, Water and House Kits.' });
+const credits = createCredits({ game: 'crownmarch', made: 'Crownmarch by Radley Sustaire, built with Claude. People from Tabard, armies drawn with Fellhost\'s army tiers, the land from the Biome, Tree, Water and House Kits, sounds from the Sound Lab.' });
 const reporter = createReporter({ game: 'crownmarch', context: () => ({ mode: app.mode, quality, camera: { x: Math.round(cam.x), z: Math.round(cam.z), dist: Math.round(cam.dist) }, units: units.stats().units, selected: units.selected.size }) });
 const lag = createLagMeter(app, { renderer });
 app.lag = lag; lag.t0 = performance.now();          // (L1: the lag rows' "at" counts from here; tools/lag-path.mjs reads it)
@@ -507,7 +513,7 @@ const hud = (() => {
   });
   const K = data.kinds, TIERS = data.houses.tiers;
   const key = id => { const h = app.hint(id); return h ? ` <kbd>${esc(h)}</kbd>` : ''; };
-  const btn = (cmd, label, { arg = '', primary = false, off = false, small = '', hint = null } = {}) => `<button type="button" class="cm-btn cm-act${primary ? ' cm-primary' : ''}" data-cmd="${cmd}"${arg ? ` data-arg="${esc(arg)}"` : ''}${off ? ' aria-disabled="true"' : ''}><span>${esc(label)}${small ? `<small>${esc(small)}</small>` : ''}</span>${hint ? key(hint) : ''}</button>`;
+  const btn = (cmd, label, { arg = '', primary = false, off = false, small = '', hint = null, pic = null } = {}) => `<button type="button" class="cm-btn cm-act${primary ? ' cm-primary' : ''}${pic ? ' cm-act-pic' : ''}" data-cmd="${cmd}"${arg ? ` data-arg="${esc(arg)}"` : ''}${off ? ' aria-disabled="true"' : ''}>${pic ? `<img class="cm-act-img" alt="" src="${pic}">` : ''}<span>${esc(label)}${small ? `<small>${esc(small)}</small>` : ''}</span>${hint ? key(hint) : ''}</button>`;
   const cost = k => builder.costText(k);
   const bar = (v, max, cls = '') => `<div class="cm-bar ${cls}"><i style="width:${Math.max(0, Math.min(100, 100 * v / Math.max(1e-9, max)))}%"></i></div>`;
 
@@ -836,6 +842,7 @@ function settingsWin() {
       ${pick('quality', 'Picture', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']])}
       ${pick('fps', 'Frame rate limit', [[30, '30'], [60, '60'], [120, '120'], [0, 'Unlimited']])}
       ${pick('edgePan', 'Pan at the screen edges', [[true, 'On'], [false, 'Off']])}
+      ${pick('sound', 'Sound', [['off', 'Off'], ['low', 'Low'], ['medium', 'Medium'], ['full', 'Full']])}
       <p class="cm-dim">${settings.quality !== quality ? 'The new picture setting starts when the page reloads.' : `Picture: ${esc(quality)}. Every setting is kept on this device.`}</p>
       <div class="cm-set-row"><span>Soldier pictures kept on this device (quicker loading)</span><button type="button" class="cm-btn cm-small" data-m="clearbakes">Clear them</button></div>
       ${settings.quality !== quality ? '<button type="button" class="cm-btn cm-primary" data-m="reload">Reload now</button>' : ''}
@@ -849,7 +856,8 @@ function controlsWin() {
 }
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-act]'), m = e.target.closest('[data-m]'), s = e.target.closest('[data-set]');
-  if (s) { const v = s.dataset.v; settings[s.dataset.set] = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; saveSettings(); windows.find('settings')?.render(); return; }
+  if (e.target.closest('button')) sound.ui();                  // (R12: a quiet click under every button)
+  if (s) { const v = s.dataset.v; settings[s.dataset.set] = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v; saveSettings(); if (s.dataset.set === 'sound') sound.setLevel(settings.sound); windows.find('settings')?.render(); return; }
   if (a) {
     const k = a.dataset.act;
     if (k === 'play') play(); else if (k === 'menu') menu(); else if (k === 'settings') settingsWin(); else if (k === 'credits') credits.open();
@@ -942,6 +950,7 @@ function frame(now) {
   groundItems.update(shown.x, shown.z);
   world.update(dt, camera, [shown.x, shown.z]);
   tv.update(dt, camera);
+  sound.update(dt);
   if (app.mode === 'play' && panel.isOpen && (panelT += dt) > 0.5) { panelT = 0; panel.refresh(); }
   renderer.render(scene, camera);
   if (app.mode === 'play' && (miniT += dt) > 0.2) { miniT = 0; hud.mini.draw(); }

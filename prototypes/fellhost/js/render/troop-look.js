@@ -96,7 +96,7 @@ export async function monsterCharacter(troop) {
   return { group, update, play, get act() { return act; }, bakeClips, tabard: { dispose() {} }, horse: null, height: box.max.y, clipSecs, monster: true };
 }
 
-async function tabardCharacter(troop, { faction = 'redmarch', body = null, texSize = 512, pace = null } = {}) {
+async function tabardCharacter(troop, { faction = 'redmarch', body = null, texSize = 512, pace = null, heldScale = 1 } = {}) {
   const { items, banner, D } = await troopItems(troop, faction);
   const look = troop.look || {};
   const t = await createTabard({ body: body || (look.body === 'female' ? 'female' : 'male'), items, banner, texSize, clip: 'idle', pace });
@@ -116,6 +116,10 @@ async function tabardCharacter(troop, { faction = 'redmarch', body = null, texSi
   // (optional, 2026-12-17 for Crownmarch's Keep: look.scale makes a troop bigger or smaller — on the body, not the root,
   // so the bake, which samples relative to the root, keeps it)
   if (look.scale && look.scale !== 1 && !look.mount) t.group.scale.setScalar(look.scale);
+  // (2026-12-22, Crownmarch R12: "guns hard to read at play zoom") heldScale: what is held in the hands drawn bigger — for the
+  // baked tiers only (the army's bake passes it; the close, full characters keep their true size), so a gun or a blade still
+  // reads on a soldier a few dozen pixels tall
+  if (heldScale !== 1) t.group.traverse(o => { if (/@hand_[lr]$/.test(o.name)) o.scale.multiplyScalar(heldScale); });
 
   let act = 'idle';
   const SPEED = { idle: 0, walk: 1.6, run: troop.mount ? 8 : 3.6, attack: troop.mount ? 3 : 0, hit: 0, die: 0 };

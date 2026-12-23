@@ -709,3 +709,6 @@ body[data-mode="play"]:has(#hud.cm-boss-on) .uk-toasts { top: calc(192px + var(-
 .cm-pa-role b { font: 700 18px/1.15 'Cinzel', Georgia, serif; color: var(--cm-gold); }
 .cm-pa-role small { font: 400 15px/1.3 'Alegreya Sans', sans-serif; color: var(--cm-ink); white-space: normal; }
 .cm-pa-role.cm-on b { color: #fff2cf; }
+
+/* R12: a soldier type's picture on its Train button (its baked far card) */
+.cm-act-img { width: 26px; height: 40px; object-fit: contain; flex: none; margin: -4px 0; image-rendering: auto; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .5)); }

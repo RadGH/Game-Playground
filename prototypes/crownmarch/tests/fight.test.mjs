@@ -123,7 +123,7 @@ test('the Regent\'s Strength: +1 every 500 − 3·td s (Normal 482 s), the first
 });
 
 test('the hero: XP curve, points into weapon skills, book levels, numbers', () => {
-  assert.equal(questXp(1), 116); assert.equal(xpToNext(1), 348); assert.equal(xpToNext(10), 3 * (150 + 100 + 150));
+  assert.equal(questXp(1), 116); assert.equal(xpToNext(1), 160); assert.equal(xpToNext(5), Math.round(3 * questXp(5) * 0.7)); assert.equal(xpToNext(10), 3 * (150 + 100 + 150)); assert.equal(xpToNext(30), 3 * questXp(30));
   assert.equal(bookLevel(9), 1); assert.equal(bookLevel(10), 2); assert.equal(bookLevel(25), 3); assert.equal(bookLevel(800), 10);
   assert.deepEqual(pointGain(5, R.hero.skills.sword), { str: 4, agi: 4, int: 0 });
   const hd = newHero(R);

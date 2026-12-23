@@ -149,6 +149,8 @@ export function createTerrain({ scene, mirror, quality = 'medium' }) {
 
   // ---- overlay: zone tints (empty zoned land shows its colour; built lots only faintly), or a data view
   let view = null, viewData = null, viewRamp = null;
+  /** Is a street (not a highway, not a bridge or tunnel) within two tiles, straight across? */
+  const nearStreet = (i) => { const x = i % N, z = (i - x) / N; for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let s = 1; s <= 2; s++) { const xx = x + dx * s, zz = z + dz * s; if (xx < 0 || zz < 0 || xx >= N || zz >= N) break; const j = zz * N + xx, r = mirror.road[j]; if (r && r < 3 && mirror.struct[j] === 0) return true; } return false; };
   function overColour(i) {
     const k = i * 4;
     if (view && viewData) {
@@ -161,7 +163,8 @@ export function createTerrain({ scene, mirror, quality = 'medium' }) {
     const z = zoneOf(mirror.zone[i]);
     if (!z || mirror.road[i]) { overData[k + 3] = 0; return; }
     const c = ZONE_RGB[z], built = mirror.bld[i] >= 0;
-    overData[k] = c[0]; overData[k + 1] = c[1]; overData[k + 2] = c[2]; overData[k + 3] = built ? 30 : 78;
+    // R7: zoned land too far behind a street to be built on shows pale — the bright strip is where homes will rise
+    overData[k] = c[0]; overData[k + 1] = c[1]; overData[k + 2] = c[2]; overData[k + 3] = built ? 30 : nearStreet(i) ? 96 : 34;
   }
   for (let i = 0; i < N * N; i++) overColour(i);
   tOver.needsUpdate = true;
@@ -180,7 +183,15 @@ export function createTerrain({ scene, mirror, quality = 'medium' }) {
   return {
     group, chunks, uniforms: U,
     /** Tiles changed: repaint their texels (cheap). */
-    tilesChanged(list) { for (const i of list) { landColour(i); overColour(i); } tLand.needsUpdate = true; tOver.needsUpdate = true; },
+    tilesChanged(list) {
+      for (const i of list) {
+        landColour(i); overColour(i);
+        // a street that came or went changes how the zoned land two tiles either side of it is shown
+        const x = i % N, z = (i - x) / N;
+        for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (let s = 1; s <= 2; s++) { const xx = x + dx * s, zz = z + dz * s; if (xx >= 0 && zz >= 0 && xx < N && zz < N && mirror.zone[zz * N + xx]) overColour(zz * N + xx); }
+      }
+      tLand.needsUpdate = true; tOver.needsUpdate = true;
+    },
     repaintAll() { for (let i = 0; i < N * N; i++) { landColour(i); overColour(i); } tLand.needsUpdate = true; tOver.needsUpdate = true; },
     paintParcels,
     /** Rails changed: rebuild the chunks the track bed touches (and those it used to). */

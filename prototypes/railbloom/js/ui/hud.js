@@ -5,9 +5,11 @@
 import { icon } from './icons.js';
 import { fmt, pct } from '../../../../shared/format.js';
 import { tip } from '../../../../shared/tooltip.js';
-import { ZONE, MONTH_NAMES, DAYS_PER_MONTH } from '../sim/consts.js';
+import { ZONE, zoneOf, MONTH_NAMES, DAYS_PER_MONTH } from '../sim/consts.js';
 import { parcelOf, N } from '../sim/worldgen.js';
 import { nextReach } from '../sim/growth.js';
+import { SERVICE_REACH } from '../sim/utilities.js';
+import { graphOf } from '../sim/rail.js';
 
 export const money = n => (n < 0 ? '−₡' : '₡') + fmt(Math.abs(Math.round(n)));
 export const short = n => { const a = Math.abs(n); const s = a >= 1e6 ? fmt(a / 1e6, { decimals: 2 }) + 'M' : a >= 1e4 ? fmt(a / 1e3, { decimals: 0 }) + 'k' : fmt(Math.round(a)); return (n < 0 ? '−' : '') + s; };
@@ -53,7 +55,7 @@ export function createHud(app) {
         <button data-speed-v="4" aria-label="Fastest">×4</button>
       </div>
     </div>
-    <div class="rb-guide" data-guide hidden></div>
+    <button class="rb-guide" data-guide hidden></button>
     <div class="rb-status" data-status hidden></div>
     <div class="rb-confirm" data-confirm hidden></div>
     <div class="rb-dock" data-dock>
@@ -101,6 +103,7 @@ export function createHud(app) {
     else if (group === 'rail') app.tools.set(app.rail ? app.rail.toolFor() : { kind: 'look' });
     else app.tools.set({ kind: 'look' });
     opts();
+    guide(true);
   }
   function optBtn(id, title, sub, { pressed = false, locked = '', swatch = '', ic = '' } = {}) {
     return `<button class="rb-opt${locked ? ' locked' : ''}" data-opt="${id}" aria-pressed="${pressed}">${swatch ? `<i class="rb-sw" style="background:${swatch}"></i>` : ic ? icon(ic, 20) : ''}<span><b>${title}</b><small>${locked || sub}</small></span></button>`;
@@ -129,7 +132,7 @@ export function createHud(app) {
       html = (hasTown || !mirror.towns.some(x => x.owner === app.pid) ? optBtn('b:townhall', 'Town Hall', 'Founds a town · free', { pressed: t.kind === 'place' && t.id === 'townhall', ic: 'landmark' }) : '') + buildingOpts(['safety', 'learn', 'parks', 'transit', 'civic']);
     }
     else if (group === 'rail' && app.rail) html = app.rail.opts();
-    else if (group === 'land') html = optBtn('land:info', 'Tap a land tile', 'to see its price and buy it', { ic: 'map' });
+    else if (group === 'land') { const n = mirror.parcels.filter(q => q.owner === app.pid).length; html = optBtn('land:info', n ? `${n} land tile${n > 1 ? 's' : ''} yours` : 'Land for sale', n ? 'land away from your towns is half price' : 'flat land by a river or lake suits a first town', { ic: 'map' }); }
     else if (group === 'clear') html = optBtn('clear:info', 'Drag over what to clear', money(T.bulldozeCost) + ' a tile', { ic: 'eraser' });
     if (t.kind === 'place') html += optBtn('rotate', 'Turn', 'Z key', { ic: 'rotate-cw' });
     const keep = el.scrollLeft;
@@ -165,7 +168,7 @@ export function createHud(app) {
   // ---- status line + touch confirm bar
   const status = $('[data-status]'), confirmBar = $('[data-confirm]');
   const ui = {
-    status(text, kind = 'ok') { status.hidden = !text; $('[data-guide]').classList.toggle('rb-hide', !!text); if (text) { status.textContent = text; status.className = `rb-status ${kind}`; } },
+    status(text, kind = 'ok') { text = sentence(text); status.hidden = !text; $('[data-guide]').classList.toggle('rb-hide', !!text); if (text) { status.textContent = text; status.className = `rb-status ${kind}`; } },
     offer(plan) {
       if (!plan) { confirmBar.hidden = true; return; }
       const ok = plan.r?.ok, cost = plan.r?.cost ?? 0;
@@ -178,24 +181,80 @@ export function createHud(app) {
     toolChanged: () => { if (app.tools.tool.kind === 'look') { group = null; root.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', 'false')); app.terrain.setGrid(0); app.terrain.setLandMode(false); opts(); } },
   };
 
-  // ---- the guide: one line, the next useful step
-  function guide() {
-    const me = app.pid, mine = mirror.parcels.filter(p => p.owner === me), towns = mirror.towns.filter(t => t.owner === me);
-    const blds = Object.values(mirror.buildings);
-    const has = id => blds.some(b => b.kind === id || (id === 'power' && app.D.byId[b.kind]?.power) || (id === 'water' && app.D.byId[b.kind]?.water));
-    let g = null;
-    if (!mine.length) g = ['map', 'Tap Land, then a land tile to buy your first'];
-    else if (!towns.length) g = ['landmark', 'Place your Town Hall on your land (Services)'];
-    else if (!mirror.road.some((r, i) => r && mirror.parcels[parcelOf(i % N, Math.floor(i / N))].owner === me)) g = ['route', 'Draw streets out from the Town Hall'];
-    else if (!has('power')) g = ['zap', 'Build power: a Coal Plant or Wind Turbines'];
-    else if (!has('water')) g = ['droplet', 'Build water: a Water Tower, or a Pump on the shore'];
-    else if (!mirror.zone.some(z => z)) g = ['square-dashed', 'Zone homes, shops and industry beside your streets'];
-    else if (towns.length === 1 && towns[0].pop > 1500 && mine.length < 3) g = ['map', 'Found a second town on new land — linked towns grow faster'];
-    else if (towns.length >= 2 && !towns.some(t => t.links?.length)) g = ['train-front', 'Link your towns with a road or a rail line'];
-    const el = $('[data-guide]');
-    if (!g || app.hideGuide) { el.hidden = true; return; }
-    el.hidden = false; el.innerHTML = `${icon(g[0], 18)}<span>${g[1]}</span>`;
+  // ---- the guide: one line, the next useful step — and a tap on it takes you to the tool it names (R7: it used to
+  // stop at "zone", just when a new player needs it: why nothing grows, what to add, the second town, the rail link)
+  const pickGroup = (g) => { if (group !== g) setGroup(g); };
+  const pickBuilding = (id) => { pickGroup(['power', 'water'].includes(D.byId[id].group) ? 'utility' : 'services'); app.tools.set({ kind: 'place', id }); opts(); };
+  const seen = (k) => { try { return localStorage.getItem('railbloom.guide.' + k) === '1'; } catch { return false; } };
+  const markSeen = (k) => { try { localStorage.setItem('railbloom.guide.' + k, '1'); } catch { /* private mode */ } };
+  function guideStep() {
+    const me = app.pid, towns = mirror.towns.filter(t => t.owner === me);
+    const owns = mirror.parcels.map(p => p.owner === me);
+    if (!owns.some(Boolean)) return ['map', group === 'land' ? 'Tap a land tile on the map to see its price' : 'Buy your first land tile', () => pickGroup('land')];
+    if (!towns.length) return ['landmark', 'Place your Town Hall on your land', () => pickBuilding('townhall')];
+    const blds = Object.values(mirror.buildings).filter(b => mirror.towns[b.town]?.owner === me);
+    const has = id => blds.some(b => b.kind === id), makes = k => blds.some(b => D.byId[b.kind]?.[k] > 0);
+    let roads = 0, zoned = 0, dark = 0, dry = 0, freeHomes = 0, frontHomes = 0;
+    const street = j => j >= 0 && j < N * N && mirror.road[j] > 0 && mirror.road[j] < 3 && mirror.struct[j] === 0;
+    const zk = [0, 0, 0, 0];
+    for (let i = 0; i < N * N; i++) {
+      const r = mirror.road[i], z = mirror.zone[i];
+      if (!r && !z) continue;
+      if (!owns[parcelOf(i % N, (i - i % N) / N)]) continue;
+      if (r) roads++;
+      if (z) {
+        zoned++; zk[zoneOf(z)]++; if (!(mirror.util[i] & 1)) dark++; if (!(mirror.util[i] & 2)) dry++;
+        if (zoneOf(z) === ZONE.RES && mirror.bld[i] < 0) { freeHomes++; const x = i % N; if ((x > 0 && street(i - 1)) || (x < N - 1 && street(i + 1)) || street(i - N) || street(i + N)) frontHomes++; }
+      }
+    }
+    if (!roads) return ['route', 'Draw streets out from the Town Hall', () => pickGroup('roads')];
+    if (!makes('power')) return ['zap', 'Build power: a Coal Plant or Wind Turbines', () => pickGroup('utility')];
+    if (!makes('water')) return ['droplet', 'Build water: a Water Tower, or a Pump on the shore', () => pickGroup('utility')];
+    if (!zoned) return ['square-dashed', 'Zone homes, shops and industry beside your streets', () => pickGroup('zones')];
+    // short (a grid makes less than it uses) is not the same as not joined up
+    const short2 = k => (mirror.grids || []).some(G => G[k].supply > 0 && G[k].use > G[k].supply && G.towns.some(id => mirror.towns[id]?.owner === me));
+    if (dark > zoned * 0.5 && short2('power')) return ['zap', 'Your town uses more power than it makes — build another plant', () => { app.setView('power'); pickGroup('utility'); }];
+    if (dark > zoned * 0.5) return ['zap', `No power reaches your zones — a plant has to stand within ${SERVICE_REACH} tiles of a street`, () => { app.setView('power'); pickGroup('utility'); }];
+    const pop = towns.reduce((a, t) => a + t.pop, 0), big = towns.slice().sort((a, b) => b.pop - a.pop)[0];
+    if (!blds.some(b => !b.civic)) return app.speed >= 2 ? ['timer', 'Homes rise along the streets — the first families are on their way', null] : ['fast-forward', 'Homes rise along the streets. Tap here to pass the time faster', () => app.setSpeed(4)];
+    if (dry > zoned * 0.5 && short2('water')) return ['droplet', 'Your town uses more water than it pumps — add a Water Tower or a Pump', () => { app.setView('water'); pickGroup('utility'); }];
+    if (dry > zoned * 0.5) return ['droplet', `No water reaches your zones — a tower has to stand within ${SERVICE_REACH} tiles of a street`, () => { app.setView('water'); pickGroup('utility'); }];
+    if (!zk[ZONE.COM] && big.demand.c > 0.2) return ['store', 'People want shops: zone Shops & offices beside a street', () => pickGroup('zones')];
+    if (!zk[ZONE.IND] && big.demand.i > 0.2) return ['factory', 'People want work: zone Industry, away from the homes', () => pickGroup('zones')];
+    // full up: every home lot beside a street is taken, and people still want in
+    if (big.demand.r > 0.25 && !frontHomes) return freeHomes > 8 ? ['route', 'Homes only rise beside a street — draw streets through your empty zones', () => pickGroup('roads')] : ['house', 'Every home is taken and more people want in: zone more Homes beside your streets', () => pickGroup('zones')];
+    if (pop > 800 && !has('fire')) return ['flame', 'Add a Fire Station — a fire spreads where no station is near', () => pickBuilding('fire')];
+    if (towns.length === 1 && pop > 1500) return ['map', 'Found a second town on new land — linked towns grow faster', () => pickGroup('land')];
+    if (towns.length >= 2) {
+      const railLink = towns.some(t => t.links?.some(l => l.mode !== 'road'));
+      if (!railLink) {
+        const g = mirror.rail ? graphOf(mirror) : null, st = g ? g.stations().length : 0;
+        if (!g || !g.edges().length) return ['train-front', 'Link your towns: pick Rail, then drag from one town to the other', () => pickGroup('rail')];
+        if (st < 2) return ['landmark', 'Add a station on the track beside each town (Rail, then Station)', () => { pickGroup('rail'); app.rail.opt('station'); opts(); }];
+        if (!mirror.lines.length) return ['route', 'Start the trains: Rail, New line, then tap the stations in order', () => { pickGroup('rail'); app.rail.opt('line'); opts(); }];
+      }
+    }
+    if (pop > 2500 && !seen('drive')) return ['car', 'Your town has jobs for you: take the wheel', () => { markSeen('drive'); app.act('drive'); }];
+    if (towns.length >= 2 && mirror.age === 0 && !seen('ages')) return ['sparkles', `Research ${short(mirror.research)} of ${short(D.ages[1].research)} for the ${D.ages[1].name} — every rider between towns adds to it`, () => { markSeen('ages'); app.act('ages'); }];
+    return null;
   }
+  let guideAt = 0, guideAct = null, guideKey = '';
+  function guide(force = false) {
+    const el = $('[data-guide]');
+    if (app.hideGuide) { el.hidden = true; return; }
+    const now = performance.now();
+    if (!force && now - guideAt < 400) return;         // it reads the whole map: a few times a second is plenty
+    guideAt = now;
+    const g = guideStep();
+    if (!g) { el.hidden = true; guideAct = null; guideKey = ''; return; }
+    guideAct = g[2];
+    const key = g[0] + g[1] + (g[2] ? 1 : 0);
+    if (key === guideKey && !el.hidden) return;
+    guideKey = key;
+    el.hidden = false; el.disabled = !g[2];
+    el.innerHTML = `${icon(g[0], 18)}<span>${g[1]}</span>${g[2] ? icon('chevron-right', 16) : ''}`;
+  }
+  $('[data-guide]').addEventListener('click', () => { const f = guideAct; if (f) { f(); guide(true); } });
 
   // ---- refresh the numbers (cheap; called on every change message)
   let lastOpts = '';
@@ -235,4 +294,6 @@ export function createHud(app) {
   layout();
   return { ui, refresh, setGroup, layout, get townId() { return townId; }, opts, badge(k, n) { const b = $(`[data-badge-${k}]`); if (!b) return; b.hidden = !n; b.textContent = n > 99 ? '99+' : String(n); } };
 }
+/** Reasons from the kits arrive as fragments ("stations can't go in a tunnel"): shown as sentences. */
+export const sentence = s => s ? String(s)[0].toUpperCase() + String(s).slice(1) : s;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

@@ -9,7 +9,8 @@
 //      counts as regional): a tram line laid over a regional one just crosses it.
 //   g.nearest(x, z, maxDist) → { edge, s, x, z, y, heading, dist, node?, end? } | null   (node / end when s is at an end)
 //   g.removeEdge(id), g.path(fromNode, toNode) → { length, steps: [{ edge, dir }] } | null
-//   g.addStation({ edge, s, length, name, kind? }) → { ok, id?, s?, why? }  (only on a nearly straight stretch)
+//   g.addStation({ edge, s, length, name, kind?, dry? }) → { ok, id?, s?, why? }  (only on a nearly straight stretch;
+//      dry: true only asks — nothing is added)
 //   g.stations(), g.station(id), g.removeStation(id), g.edges(), g.edge(id), g.nodes(), g.node(id), g.pointAt(edge, s)
 //   g.version (bumped on every change), g.toJSON()
 //
@@ -283,7 +284,7 @@ export function createTrackGraph(json = null, { joinDist = JOIN_DIST, joinAngle 
   }
 
   // ---------- stations ----------
-  function addStation({ edge, s, length = 6, name = '', kind = null } = {}) {
+  function addStation({ edge, s, length = 6, name = '', kind = null, dry = false } = {}) {
     const e = edges.get(edge);
     if (!e) return { ok: false, why: 'no track there' };
     if (e.length < length) return { ok: false, why: 'this stretch of track is shorter than the platform (' + round1(length) + ' tiles)' };
@@ -297,6 +298,7 @@ export function createTrackGraph(json = null, { joinDist = JOIN_DIST, joinAngle 
     }
     if (worst > straightTol) return { ok: false, why: 'a platform needs straight track: this stretch curves ' + Math.round(worst * 180 / Math.PI) + '° over ' + round1(length) + ' tiles' };
     for (const st of stationsOn(edge)) if (Math.abs(st.s - s) < (st.length + length) / 2 + 0.5) return { ok: false, why: 'too close to ' + (st.name || 'another station') };
+    if (dry) return { ok: true, s };             // only asking (a ghost): nothing is added
     const id = 's' + next.station++;
     stations.set(id, { id, edge, s, length, name: name || 'Station ' + id.slice(1), kind: kind || e.kind });
     g.version++;

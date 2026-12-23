@@ -2,6 +2,8 @@
 // (a handful of draws for every car). Cars drive their lane tile to tile along the road links, pick a turn at
 // junctions, slow down where the road is jammed, vanish in tunnels and rise onto bridges. How many there are near the
 // camera follows the traffic map, so a jam shows as a queue and a fix visibly empties the road.
+// R7: while you drive (js/drive), the cars are solid — solidAt() is what your car runs into, they brake for you when
+// you are in their way (setObstacle), and a car you hit stops and waits a moment (bump).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { N } from '../sim/worldgen.js';
@@ -48,6 +50,16 @@ export function createTraffic({ scene, mirror, quality = 'medium' }) {
     ready = true;
   });
   const cars = [];
+  // ---- solid cars for the driving game: where every drawn car is (by tile), and the thing they give way to
+  const HALF = 0.1, WIDE = 0.07;                 // a car's half length and half width, in tiles
+  const cells = new Map();
+  let obstacle = null;
+  const blocks = (c, x, z, pad = 0) => { const dx = x - c.px, dz = z - c.pz, a = dx * c.ux + dz * c.uz, b = -dx * c.uz + dz * c.ux; return Math.abs(a) < HALF + pad && Math.abs(b) < WIDE + pad; };
+  function carAt(x, z, pad = 0) {
+    const tx = Math.floor(x), tz = Math.floor(z);
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) { const list = cells.get((tz + dz) * N + tx + dx); if (list) for (const c of list) if (blocks(c, x, z, pad)) return c; }
+    return null;
+  }
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), up = new THREE.Vector3(0, 1, 0);
   let seed = 1;
   const rnd = () => hash01(seed++, 7, 11);
@@ -91,13 +103,18 @@ export function createTraffic({ scene, mirror, quality = 'medium' }) {
       want = Math.min(max, Math.round(want / 60 * r * r * 0.45));
       for (let k = 0; k < 6 && cars.length < want; k++) spawn(rig.tx, rig.tz, r);
       // drive
+      cells.clear();
       const counts = new Array(meshes.length).fill(0);
       for (let k = cars.length - 1; k >= 0; k--) {
         const c = cars[k];
         const x0 = c.i % N, z0 = (c.i - x0) / N;
         if (!mirror.road[c.i] || Math.hypot(x0 - rig.tx, z0 - rig.tz) > r * 1.4 || cars.length > want * 1.3) { cars.splice(k, 1); continue; }
         const jam = (mirror.maps.traffic[c.i] || 0) / 128, len = c.d & 1 ? 1.414 : 1;
-        c.t += dt * c.speed * Math.max(0.12, 1.3 - jam * 0.75) / len * (mirror.road[c.i] === 3 ? 1.8 : mirror.road[c.i] === 2 ? 1.25 : 1);
+        // a driver in the way: brake behind them (anything close ahead), and stand still for a moment after a bump
+        let go = 1;
+        if (c.stun > 0) { c.stun -= dt; go = 0; }
+        else if (obstacle && c.px !== undefined) { const ox = obstacle.x - c.px, oz = obstacle.z - c.pz, d = Math.hypot(ox, oz), ahead = ox * c.ux + oz * c.uz; if (ahead > -0.02 && d < obstacle.r + 0.45 && Math.abs(-ox * c.uz + oz * c.ux) < 0.18) go = 0; }      // in ITS lane, close ahead (the other lane drives on past you)
+        c.t += go * dt * c.speed * Math.max(0.12, 1.3 - jam * 0.75) / len * (mirror.road[c.i] === 3 ? 1.8 : mirror.road[c.i] === 2 ? 1.25 : 1);
         while (c.t >= 1) {
           const [dx, dz] = DIRS[c.d], j = (z0 + dz) * N + x0 + dx;
           if (!mirror.road[j]) { cars.splice(k, 1); break; }
@@ -114,6 +131,8 @@ export function createTraffic({ scene, mirror, quality = 'medium' }) {
         const lane = mirror.road[c.i] === 1 ? 0.12 : 0.2;
         const px = xi + 0.5 + dx * c.t - uz * lane, pz = zi + 0.5 + dz * c.t + ux * lane;
         const y = roadY(c.i, px, pz) * (1 - c.t) + (mirror.road[j] ? roadY(j, px, pz) : roadY(c.i, px, pz)) * c.t;
+        c.px = px; c.pz = pz; c.ux = ux; c.uz = uz;
+        const ck = Math.floor(pz) * N + Math.floor(px); let cl = cells.get(ck); if (!cl) cells.set(ck, cl = []); cl.push(c);
         const li = Math.min(c.look, meshes.length - 1), im = meshes[li];
         if (counts[li] >= max) continue;
         q.setFromAxisAngle(up, Math.atan2(ux, uz));
@@ -122,6 +141,13 @@ export function createTraffic({ scene, mirror, quality = 'medium' }) {
       }
       meshes.forEach((im, k) => { im.count = counts[k]; im.instanceMatrix.needsUpdate = true; });
     },
-    clear() { cars.length = 0; },
+    clear() { cars.length = 0; cells.clear(); },
+    /** Driving: is a traffic car standing on this spot? (the Drive Kit's car treats it as solid) */
+    solidAt: (x, z) => !!carAt(x, z),
+    /** Driving: the cars give way to this { x, z, r } (null = nobody is driving). */
+    setObstacle(o) { obstacle = o; },
+    /** Driving: you ran into something here — the traffic car there (if it was one) stops for a moment. → true if a car */
+    bump(x, z) { const c = carAt(x, z, 0.14); if (!c) return false; c.stun = 1.6; return true; },
+    get count() { return cars.length; }, get cars() { return cars; },
   };
 }

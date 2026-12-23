@@ -28,11 +28,15 @@ export const VIEWS = [
   { id: 'park', name: 'Parks', icon: 'trees', ramp: 'cover', skipZero: true },
   { id: 'bus', name: 'Bus cover', icon: 'bus', ramp: 'cover', skipZero: true },
   { id: 'transit', name: 'Stations', icon: 'train-front', ramp: 'cover', skipZero: true },
+  // R7: where power and water reach (drawn from the page's own copy of the map: green has it, red does not)
+  { id: 'power', name: 'Power', icon: 'zap', ramp: 'onoff', skipZero: true, bit: 1, ends: ['Without', 'Has power'] },
+  { id: 'water', name: 'Water', icon: 'droplet', ramp: 'onoff', skipZero: true, bit: 2, ends: ['Without', 'Has water'] },
 ];
 export const RAMPS = {
   heat: t => [Math.round(60 + 195 * t), Math.round(200 - 140 * t), Math.round(90 - 60 * t)],
   value: t => [Math.round(220 - 170 * t), Math.round(80 + 140 * t), Math.round(120 + 60 * t)],
   cover: t => [Math.round(60 + 20 * t), Math.round(140 + 100 * t), Math.round(200 + 40 * t)],
+  onoff: t => t > 0.5 ? [70, 214, 140] : [255, 96, 96],
 };
 
 export function createPanels(app) {
@@ -109,7 +113,7 @@ export function createPanels(app) {
     const w = open({ id: 'views', title: 'Views', size: 'narrow', render() {
       const cur = app.viewId || 'none', v = VIEWS.find(x => x.id === cur);
       return `<div class="rb-views">${VIEWS.map(x => `<button class="rb-btn rb-small" data-view="${x.id}" aria-pressed="${x.id === cur}">${icon(x.icon, 18)}${x.name}</button>`).join('')}</div>
-        ${v && v.ramp ? `<div class="rb-legend"><span>Low</span><i style="background:linear-gradient(90deg, rgb(${RAMPS[v.ramp](0)}), rgb(${RAMPS[v.ramp](0.5)}), rgb(${RAMPS[v.ramp](1)}))"></i><span>High</span></div>` : ''}`;
+        ${v && v.ramp ? `<div class="rb-legend"><span>${v.ends?.[0] || 'Low'}</span><i style="background:linear-gradient(90deg, rgb(${RAMPS[v.ramp](0)}), rgb(${RAMPS[v.ramp](0.5)}), rgb(${RAMPS[v.ramp](1)}))"></i><span>${v.ends?.[1] || 'High'}</span></div>` : ''}`;
     } });
     w.el.addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (b) { app.setView(b.dataset.view); w.render(); } });
   }
@@ -150,7 +154,7 @@ export function createPanels(app) {
         ${mirror.road[i] ? `<span>Traffic</span><b>${pct(tr / 128)} of capacity</b><span>Kind</span><b>${['On the ground', 'Bridge', 'Tunnel'][mirror.struct[i]]}</b>` : ''}
         ${z ? `<span>Wanted density</span><b>${['', 'Low', 'Medium', 'High'][denOf(z)]}</b><span>Power</span><b class="${mirror.util[i] & 1 ? 'rb-good' : 'rb-badtxt'}">${mirror.util[i] & 1 ? 'Yes' : 'No'}</b><span>Water</span><b class="${mirror.util[i] & 2 ? 'rb-good' : 'rb-warntxt'}">${mirror.util[i] & 2 ? 'Yes' : 'No'}</b>` : ''}
         <span>Land value</span><b>${fmt(lv)}</b><span>Height</span><b>${fmt(Math.round(W.H[p.tz * (N + 1) + p.tx]))} m</b><span>Land tile</span><b>${P.owner ? esc(mirror.players[P.owner]?.name) : 'For sale'}</b></div>
-        ${z && !(mirror.util[i] & 1) ? '<p class="rb-note rb-badtxt">Nothing grows without power. Join this zone to a power plant by road.</p>' : ''}`;
+        ${z && !(mirror.util[i] & 1) ? '<p class="rb-note rb-badtxt">Nothing grows without power. A plant has to stand within 3 tiles of this zone or of a street that leads here.</p>' : ''}`;
     } });
   }
   function building(id) {

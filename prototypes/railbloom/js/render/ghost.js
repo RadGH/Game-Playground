@@ -7,7 +7,9 @@ import { YS } from './units.js';
 export const GHOST = { ok: '#5be37d', bridge: '#f2b84b', tunnel: '#a98bff', bad: '#ff5a5a', zoneR: '#70d678', zoneC: '#60a8f0', zoneI: '#ecc454', clear: '#ff6a4a', sel: '#ffffff', land: '#5fc4e8' };
 
 export function createGhost({ scene, mirror }) {
-  const W = mirror.world, MAX = 4096;
+  // (R7: the world is read live — the mirror gets a NEW world with every region loaded or started. Holding the first
+  // one put every ghost at the title screen region's heights: under the ground or in the air, on any other map.)
+  const MAX = 4096;
   const tileGeo = new THREE.PlaneGeometry(0.94, 0.94); tileGeo.rotateX(-Math.PI / 2);
   const tileMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.55, depthWrite: false, depthTest: true, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
   const tiles = new THREE.InstancedMesh(tileGeo, tileMat, MAX);
@@ -19,7 +21,7 @@ export function createGhost({ scene, mirror }) {
   edges.visible = false; edges.renderOrder = 7;
   scene.add(tiles, boxes, edges);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3(1, 1, 1), c = new THREE.Color();
-  const yOf = (x, z) => { const S = N + 1, xi = Math.max(0, Math.min(N - 1, x)), zi = Math.max(0, Math.min(N - 1, z)); return Math.max(W.H[zi * S + xi], W.H[zi * S + xi + 1], W.H[(zi + 1) * S + xi], W.H[(zi + 1) * S + xi + 1], W.water[zi * N + xi] ? W.wl[zi * N + xi] : -999) * YS; };
+  const yOf = (x, z) => { const W = mirror.world, S = N + 1, xi = Math.max(0, Math.min(N - 1, x)), zi = Math.max(0, Math.min(N - 1, z)); return Math.max(W.H[zi * S + xi], W.H[zi * S + xi + 1], W.H[(zi + 1) * S + xi], W.H[(zi + 1) * S + xi + 1], W.water[zi * N + xi] ? W.wl[zi * N + xi] : -999) * YS; };
 
   return {
     /** list: [{ x, z, color, y? }] */

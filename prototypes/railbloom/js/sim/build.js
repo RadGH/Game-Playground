@@ -139,7 +139,9 @@ export function planRoad(S, pid, { kind, path }) {
   // existing roads keep their height (a junction is at the old road's level)
   path.forEach(([x, z], k) => { const i = idx(x, z); if (S.road[i]) y[k] = S.roadH[i]; });
   // the ends meet the ground (a bridge always lands on its bank); in between the grade is limited both ways
-  const pin = () => { if (!S.road[first]) y[0] = ground[0]; if (!S.road[last]) y[n - 1] = ground[n - 1]; };
+  // (R7) and so does every street it crosses on the way: the line is graded between those fixed points
+  const joins = []; path.forEach(([x, z], k) => { const i = idx(x, z); if (S.road[i]) joins.push([k, S.roadH[i]]); });
+  const pin = () => { if (!S.road[first]) y[0] = ground[0]; if (!S.road[last]) y[n - 1] = ground[n - 1]; for (const [k, h] of joins) y[k] = h; };
   for (let it = 0; it < 4; it++) {
     pin();
     for (let k = 1; k < n; k++) y[k] = Math.min(Math.max(y[k], y[k - 1] - step[k]), y[k - 1] + step[k]);
@@ -150,16 +152,29 @@ export function planRoad(S, pid, { kind, path }) {
   const tiles = [];
   const lengths = { ground: 0, bridge: 0, tunnel: 0 };
   let cost = 0;
+  // bridge over water, or where the ground falls / rises well away from the graded line
+  const structs = path.map((_, k) => wet[k] || y[k] - ground[k] > T.tunnelClear ? STRUCT.BRIDGE : ground[k] - y[k] > T.tunnelClear ? STRUCT.TUNNEL : STRUCT.GROUND);
+  // R7: a dip or a bump is not a ravine or a ridge. A dry run of bridge / tunnel that is short, or never far from the
+  // ground, is laid on the ground instead (the street follows the land) — a stub of bridge on gentle grass also kept
+  // every later street from crossing ("Roads can only meet on the ground").
+  const far = T.roadCutClear ?? 12, shortRun = T.roadStubTiles ?? 4;
+  path.forEach(([x, z], k) => { const i = idx(x, z); if (S.road[i] && S.struct[i] === STRUCT.GROUND && !wet[k]) structs[k] = STRUCT.GROUND; });
+  for (let k = 0; k < n;) {
+    if (structs[k] === STRUCT.GROUND) { k++; continue; }
+    let e = k, dev = 0, anyWet = false;
+    // (a bank too steep to drive stays a cutting or a ramp: the approach to a river bridge)
+    while (e < n && structs[e] === structs[k]) { dev = Math.max(dev, Math.abs(y[e] - ground[e])); anyWet ||= wet[e] || maxCornerRise(W, path[e][0], path[e][1]) > T.buildSlope * 2.2; e++; }
+    if (!anyWet && (e - k < shortRun || dev < far)) for (let j = k; j < e; j++) structs[j] = STRUCT.GROUND;
+    k = e;
+  }
   for (let k = 0; k < n; k++) {
     const [x, z] = path[k], i = idx(x, z);
-    let struct = STRUCT.GROUND;
-    if (wet[k] || y[k] - ground[k] > T.tunnelClear) struct = STRUCT.BRIDGE;
-    else if (ground[k] - y[k] > T.tunnelClear) struct = STRUCT.TUNNEL;
+    const struct = structs[k];
     const why = netWhy(S, pid, i);
     if (why && struct !== STRUCT.TUNNEL) return { ok: false, why, at: [x, z] };
     if (S.bld[i] >= 0 && struct !== STRUCT.TUNNEL) return { ok: false, why: 'A building is in the way', at: [x, z] };
     const join = S.road[i] > 0;
-    if (join && (S.struct[i] !== STRUCT.GROUND || struct !== STRUCT.GROUND)) return { ok: false, why: 'Roads can only meet on the ground', at: [x, z] };
+    if (join && (S.struct[i] !== STRUCT.GROUND || struct !== STRUCT.GROUND)) return { ok: false, why: 'A road can\'t join a bridge or a tunnel — cross on open ground', at: [x, z] };
     if (S.railT[i] && struct === STRUCT.GROUND && kind === ROAD.HIGHWAY) return { ok: false, why: 'A highway must cross rails on a bridge', at: [x, z] };
     if (struct === STRUCT.GROUND && !wet[k] && maxCornerRise(W, x, z) > T.buildSlope * 2.2) return { ok: false, why: 'Too steep here', at: [x, z] };
     tiles.push({ i, x, z, y: struct === STRUCT.GROUND ? ground[k] : y[k], struct, join, upgrade: join && S.road[i] < kind });

@@ -6,6 +6,7 @@ import { fmt, pct } from '../../../../shared/format.js';
 import { money, short } from './hud.js';
 import { nextReach } from '../sim/growth.js';
 import { BST } from '../sim/consts.js';
+import { SERVICE_REACH } from '../sim/utilities.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MOODS = ['Calm', 'Worried', 'Alarmed'];
@@ -30,6 +31,7 @@ export function advise(app) {
       for (const G of grids) {
         const g = G[kind], r = g.supply ? g.use / g.supply : (g.use > 2 ? 9 : 0);
         const names = G.towns.map(t => M.towns[t]?.name).filter(Boolean).join(' + ');
+        if (!g.supply && g.use > 2) { mood = 2; head = `No ${kind} reaches ${names || 'part of town'}. A ${kind === 'power' ? 'plant' : 'tower or pump'} has to stand within ${SERVICE_REACH} tiles of its streets.`; tips.push({ text: kind === 'power' ? `Wind Turbines ${money(D.byId.power_wind.cost)}, a Coal Plant ${money(D.byId.power_coal.cost)} — set one beside a street.` : `A Water Tower (${money(D.byId.water_tower.cost)}) beside a street is enough to start.`, at: at(M.towns[G.towns[0]]), view: kind, tool: { kind: 'place', id: kind === 'power' ? 'power_wind' : 'water_tower' } }); continue; }
         if (r > 1) { mood = 2; head = `${kind === 'power' ? 'Brownouts' : 'Dry taps'} in ${names}: ${kind === 'power' ? 'use' : 'demand'} is ${pct(Math.min(9.99, r))} of what we make.`; }
         else if (r >= 0.85 && mood < 2) { mood = Math.max(mood, 1); head = `${names} uses ${pct(r)} of its ${kind}. Over 100 %, buildings go without.`; }
         if (r >= 0.85) {

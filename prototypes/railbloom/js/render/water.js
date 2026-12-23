@@ -6,10 +6,12 @@ import { waterMaterial, waterAttributes, waterStyle, tickWater, setWaterScale } 
 import { N, WATER } from '../sim/worldgen.js';
 import { YS } from './units.js';
 
-/** The looks: a temperate sea, clear lakes, a green-blue river (the default lowland river reads as mud from above). */
-const LOOKS = { sea: 'temperate_sea', lake: 'clear_lake', river: 'forest_brook' };
+/** The looks: a temperate sea, clear lakes, and a clear blue river. R7: the forest brook's shaded, tea-brown look read
+ *  as a strip of tarmac from above — a river here is the lake's water, moving. */
+const LOOKS = { sea: 'temperate_sea', lake: 'clear_lake', river: 'clear_lake' };
+const RIVER = { shallow: '#7cc4cf', deep: '#2a7396', murk: 0.5, clarity: 1.4, caustics: 0.2, flow: 0.7, foam: 0.08, shoreFoam: 0.3 };
 // from far above, fine ripples and glints alias into sparkle: keep them soft
-const look = (kind) => ({ ...waterStyle(LOOKS[kind]), ripple: 0.14, glow: 0.05 });
+const look = (kind) => ({ ...waterStyle(LOOKS[kind]), ...(kind === 'river' ? RIVER : {}), ripple: 0.14, glow: 0.05 });
 
 export function createWater({ scene, mirror, quality = 'medium' }) {
   const W = mirror.world, group = new THREE.Group(); group.name = 'water';

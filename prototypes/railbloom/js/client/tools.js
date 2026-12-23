@@ -4,6 +4,7 @@
 // release.
 import { planRoad, planZone, placeCheck, planClear, parcelPrice, footprint } from '../sim/build.js';
 import { parcelOf, N } from '../sim/worldgen.js';
+import { joinsGrid, SERVICE_REACH } from '../sim/utilities.js';
 import { STRUCT, ROAD_KINDS, ZONE } from '../sim/consts.js';
 import { GHOST } from '../render/ghost.js';
 import { FLOOR } from '../render/blocks.js';
@@ -71,7 +72,9 @@ export function createTools({ mirror, ghost, host, ui, pid: pidOf, sound }) {
       plan = { cmd: { type: 'place', id: tool.id, x, z, rot }, r };
       ghost.setTiles([]);
       ghost.setBox({ x, z, w, d, h: Math.max(0.3, (D.h || 3) * FLOOR), color: r.ok ? GHOST.ok : GHOST.bad });
-      ui.status(r.ok ? `${D.name} · ${fmtC(D.cost)}` : r.why, r.ok ? 'ok' : 'bad');
+      // a building too far from everything would stand there dark and dry: say so before it is built (R7)
+      const lone = r.ok && tool.id !== 'townhall' && !joinsGrid(mirror, x, z, w, d);
+      ui.status(r.ok ? `${D.name} · ${fmtC(D.cost)}${lone ? ` · too far from a street — within ${SERVICE_REACH} tiles joins it up` : ''}` : r.why, !r.ok ? 'bad' : lone ? 'warn' : 'ok');
     } else if (k === 'buy') {
       const pi = parcelOf(p.tx, p.tz), P = mirror.parcels[pi];
       const x0 = (pi % 8) * 32, z0 = Math.floor(pi / 8) * 32, list = [];

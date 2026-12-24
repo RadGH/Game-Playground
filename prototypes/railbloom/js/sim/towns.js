@@ -5,6 +5,18 @@ import { N, PN, PARCEL, parcelOf } from './worldgen.js';
 import { BST, DIRS, STRUCT } from './consts.js';
 import { earn, spend } from './state.js';
 import { event, idx } from './build.js';
+import { fireGaps } from './growth.js';
+
+/**
+ * R10 — what a town's everyday services cost a month (street lights, bins, police, the town's own staff): nothing for
+ * its first `servicesFreePop` people, then so much a head — more in each later age and more a head in a big city.
+ * Before R10 a region's running costs were 6 % of its taxes and money only piled up (docs/feel-log.md R10).
+ */
+export function servicesCost(T, age, pop) {
+  const per = T.servicesPerHead ?? 0, free = T.servicesFreePop ?? 0;
+  if (!(per > 0) || pop <= free) return 0;
+  return Math.round((pop - free) * per * (1 + (T.servicesAgeStep ?? 0) * age) * (1 + (T.servicesSizeStep ?? 0) * Math.min(1, pop / (T.servicesBigTown || 150000))));
+}
 
 /** Road links: from each town's roads, how far (in road tiles) to every other town's roads and to the map edge. */
 export function roadLinks(S) {
@@ -56,6 +68,7 @@ export function townsMonth(S) {
     else t.jobsI += b.jobs || 0;
   }
   for (const t of towns) { t.workers = Math.round(t.pop * 0.5); t.jobs = t.jobsC + t.jobsI + t.jobsCivic; }
+  fireGaps(S);                                    // R10: how much of each town no fire station reaches, and what would
 
   // ---- links: roads (and later rail, ferry, air: S._extraLinks adds { a, b, q, mode })
   const R = S._linksDirty || !S._roadLinks || S.day % 90 === 0 ? (S._roadLinks = roadLinks(S)) : S._roadLinks;
@@ -140,16 +153,18 @@ export function townsMonth(S) {
   for (const t of towns) {
     const inc = Math.round(t.pop * T.taxPerResident * t.tax.r / 10 + t.jobsC * T.taxPerShopJob * t.tax.c / 10 + t.jobsI * T.taxPerFactoryJob * t.tax.i / 10);
     const grant = S.day < t.grantUntil && towns.length > 1 ? T.newTownGrant : 0;
-    t.month = { income: inc, grant, upkeep: t.upkeep, net: inc + grant - t.upkeep };
-    const p = perPlayer[t.owner] ||= { income: 0, upkeep: 0, roads: 0 };
-    p.income += inc + grant; p.upkeep += t.upkeep;
+    const services = servicesCost(T, S.age, t.pop);
+    t.month = { income: inc, grant, upkeep: t.upkeep, services, net: inc + grant - t.upkeep - services };
+    const p = perPlayer[t.owner] ||= { income: 0, upkeep: 0, roads: 0, services: 0 };
+    p.income += inc + grant; p.upkeep += t.upkeep; p.services += services;
   }
-  for (const [pid, n] of Object.entries(roadTiles)) { (perPlayer[pid] ||= { income: 0, upkeep: 0, roads: 0 }).roads = Math.round(n * T.roadUpkeep); }
+  for (const [pid, n] of Object.entries(roadTiles)) { (perPlayer[pid] ||= { income: 0, upkeep: 0, roads: 0, services: 0 }).roads = Math.round(n * T.roadUpkeep); }
   for (const [pid, p] of Object.entries(perPlayer)) {
     if (p.income) earn(S, pid, p.income, 'Taxes');
     if (p.upkeep) spend(S, pid, p.upkeep, 'Upkeep');
     if (p.roads) spend(S, pid, p.roads, 'Roads');
-    p.net = p.income - p.upkeep - p.roads;
+    if (p.services) spend(S, pid, p.services, 'City services');
+    p.net = p.income - p.upkeep - p.roads - (p.services || 0);
   }
   S.budget = perPlayer;
 

@@ -671,5 +671,63 @@
     "label": "Link quality: air",
     "group": "Reach",
     "unit": ""
+  },
+  "servicesPerHead": {
+    "value": 0.3,
+    "min": 0,
+    "max": 3,
+    "step": 0.05,
+    "label": "City services per resident a month (Today, past the free size)",
+    "group": "Money",
+    "unit": "₡",
+    "note": "Street lights, bins, police, the town's own staff. Paid by the town's owner each month."
+  },
+  "servicesFreePop": {
+    "value": 8000,
+    "min": 0,
+    "max": 50000,
+    "step": 500,
+    "label": "A town's first people cost nothing in services",
+    "group": "Money",
+    "unit": ""
+  },
+  "servicesAgeStep": {
+    "value": 1,
+    "min": 0,
+    "max": 2,
+    "step": 0.05,
+    "label": "City services × more in each later age",
+    "group": "Money",
+    "unit": "×",
+    "note": "1: ×2 in the Smart Age, ×3 Green, ×4 Neon."
+  },
+  "servicesSizeStep": {
+    "value": 0.35,
+    "min": 0,
+    "max": 2,
+    "step": 0.05,
+    "label": "City services × more a head in a big city",
+    "group": "Money",
+    "unit": "×",
+    "note": "Reached in full at the big-city size below."
+  },
+  "servicesBigTown": {
+    "value": 150000,
+    "min": 10000,
+    "max": 1000000,
+    "step": 10000,
+    "label": "Big-city size for city services",
+    "group": "Money",
+    "unit": ""
+  },
+  "fireReachPerAge": {
+    "value": 0.15,
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "label": "Fire cover reaches this much farther in each later age",
+    "group": "Events",
+    "unit": "×",
+    "note": "A Fire Station: 14 tiles Today, 16 Smart, 18 Green, 20 Neon."
   }
 }

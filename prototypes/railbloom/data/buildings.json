@@ -1,5 +1,5 @@
 {
-  "_doc": "Placed (not zoned) buildings. size = [w, d] tiles. cost ₡, upkeep ₡ a month. power/water = supply (MW / kL a day) when positive. cover = { service: radius in tiles }. model = City Kit ages.js kind. age = first age it can be built (0 Today, 1 Smart, 2 Green, 3 Neon). reach = Reach the town needs. shore = must touch water. ages = the age looks it has (the game shows the town's age).",
+  "_doc": "Placed (not zoned) buildings. size = [w, d] tiles. cost ₡, upkeep ₡ a month. power/water = supply (MW / kL a day) when positive. cover = { service: radius in tiles }. model = City Kit ages.js kind. age = first age it can be built (0 Today, 1 Smart, 2 Green, 3 Neon). maxAge = last age it can be built in (the ones standing keep running). reach = Reach the town needs. shore = must touch water. ages = the age looks it has (the game shows the town's age).",
   "groups": [
     {
       "id": "civic",
@@ -235,6 +235,23 @@
       "jobs": 2
     },
     {
+      "id": "water_works",
+      "name": "Water Works",
+      "group": "water",
+      "size": [
+        2,
+        2
+      ],
+      "cost": 220000,
+      "upkeep": 1800,
+      "model": "water_works",
+      "water": 9000,
+      "shore": true,
+      "jobs": 60,
+      "age": 1,
+      "note": "Clean water for 150,000 people from a lake, a river or the sea. Towns joined by road or rail share it."
+    },
+    {
       "id": "fire",
       "name": "Fire Station",
       "group": "safety",
@@ -251,6 +268,27 @@
       "jobs": 30,
       "lv": 6,
       "helipad": true
+    },
+    {
+      "id": "fire_hq",
+      "name": "Fire Headquarters",
+      "group": "safety",
+      "size": [
+        3,
+        2
+      ],
+      "cost": 160000,
+      "upkeep": 2400,
+      "model": "fire_hq",
+      "cover": {
+        "fire": 30
+      },
+      "jobs": 120,
+      "lv": 6,
+      "helipad": true,
+      "age": 1,
+      "reach": 6000,
+      "note": "Reaches more than twice as far as a Fire Station."
     },
     {
       "id": "clinic",
@@ -428,7 +466,7 @@
         3,
         3
       ],
-      "cost": 4000000,
+      "cost": 12000000,
       "upkeep": 8000,
       "model": "landmark_elevator",
       "age": 3,

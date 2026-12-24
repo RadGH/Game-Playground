@@ -229,6 +229,70 @@ const CIVIC = {
     k.box(0.1, 0.08, 0.08, W * 0.3, y, D * 0.3, { side: L.steel, top: L.dark });
   },
 
+  // A water works on a shore (water side −z): round settling tanks open to the sky, a filter hall, a pump house on
+  // the intake, pipes out over the water, a clean-water tank. Seeds: two or three tanks, the hall left or right.
+  // It always stands on a shore, where the ground falls to the water: the whole works sits on a quay 0.1 high and the
+  // tanks have walls, so a game that seats a model on its lot's lowest corner does not bury them in the bank.
+  water_works(k, L, R, ctx) {
+    const { W, D } = ctx, a = L.age, v = ctx.v, s = v % 2 ? -1 : 1;
+    const cm = surf('conc', a === 2 ? '#dfe3dc' : '#c2c0b8'), wet = a === 3 ? surf('water', '#59d8f0') : L.water;
+    lot(k, L, ctx.w, ctx.d, L.paving);
+    const y = k.box(W, 0.1, D, 0, G0, 0, { side: cm, top: a === 2 ? L.lawn : L.paving });
+    // settling tanks along the water side
+    const n = v >= 2 ? 3 : 2, r = Math.min(D * 0.19, (W * 0.62) / (n * 2) - 0.02), tz = -D * 0.2;
+    for (let i = 0; i < n; i++) {
+      const tx = -s * W * 0.16 + (i - (n - 1) / 2) * (r * 2 + 0.05);
+      const t = k.frustum(r, r, 0.14, 12, tx, y, tz, { side: cm, top: wet });
+      k.box(r * 2, 0.012, 0.02, tx, t, tz, { side: L.steel, top: L.steel });                    // the scraper bridge
+      k.frustum(0.02, 0.02, 0.03, 6, tx, t, tz, { side: L.dark, top: L.dark });
+      if (a === 3) k.frustum(r + 0.008, r + 0.008, 0.012, 12, tx, y + 0.11, tz, { side: glow('#3fd0ff', 0.4), top: false });
+    }
+    // the filter hall (front, toward the street) and the pump house on the intake
+    const hw = W * 0.56, hd = D * 0.3, hx = -s * W * 0.18, hz = D * 0.3;
+    const wall = a === 0 ? facadeMat({ pattern: 'brick', wall: '#9c4a35', win: 'arch', bay: 0.16 }) : L.indWall(R);
+    const t = block(k, L, { w: hw, d: hd, x: hx, z: hz, y, floors: 2, wall, cap: a !== 0, roof: hallRoof(L, R) });
+    if (a === 0) k.gable(hw, hd, 0.12, hx, t, hz, { roof: surf('slate', '#59606a'), end: L.blank(R, '#9c4a35') });
+    else roofOf(k, L, R, hw, hd, hx, hz, t, { n: 2 });
+    const px = s * W * 0.33, pz = -D * 0.26, pw = W * 0.2, pd = D * 0.24;
+    const pt = block(k, L, { w: pw, d: pd, x: px, z: pz, y, floors: 1.5, wall: L.indWall(R), roof: hallRoof(L, R) });
+    if (a === 3) neonEdges(k, pw + 0.02, pd + 0.02, px, pz, pt, '#3fd0ff');
+    for (const o of v >= 2 ? [-0.07, 0, 0.07] : [-0.05, 0.05]) k.rod([px + o, y + 0.07, pz - pd / 2], [px + o, G0 + 0.03, -D / 2 + 0.02], 0.03, L.steel, 6);
+    // the main from the tanks to the hall, and the clean-water tank beside it
+    k.rod([-s * W * 0.16, y + 0.03, tz + r], [hx, y + 0.03, hz - hd / 2], 0.035, surf('steel', '#5f8fb4'), 6);
+    tank(k, L, Math.min(0.2, W * 0.11), 0.3, s * W * 0.3, D * 0.26, y, surf('steel', a === 2 ? '#eef0ea' : '#cfd6d8'), 10);
+    if (a === 2) trees(k, L, R, ctx, [[s * W / 2, D / 2, 0.45], [-s * W / 2, -D / 2, 0.4]], y);
+    lampPost(k, L, R, hx + s * (hw / 2 + 0.06), D / 2 - 0.05, y, 0.22);
+  },
+
+  // A fire headquarters: a long engine hall with a row of red doors, an office wing over it, a tall drill tower and a
+  // helipad on the yard. Seeds: the tower and the pad change sides, the wing is two or three storeys over the hall.
+  fire_hq(k, L, R, ctx) {
+    const { W, D } = ctx, y = G0, a = L.age, v = ctx.v, s = v % 2 ? -1 : 1;
+    lot(k, L, ctx.w, ctx.d, L.paving);
+    const brick = facadeMat({ pattern: 'brick', wall: '#9c4a35', win: 'punched', bay: 0.16 });
+    const hw = W * 0.62, hd = D * 0.5, hx = -s * W * 0.15, hz = -D * 0.16;
+    const t = block(k, L, { w: hw, d: hd, x: hx, z: hz, floors: 2, wall: a === 0 ? brick : L.civicWall(R), roof: hallRoof(L, R) });
+    // the office wing set back on the hall
+    const ow = hw * (v >= 2 ? 0.55 : 0.7), od = hd * 0.5, oz = hz - hd / 2 + od / 2 + 0.01, ox = hx - s * (hw - ow) / 2;
+    const t2 = block(k, L, { w: ow, d: od, x: ox, z: oz, y: t, floors: v >= 2 ? 2 : 1, wall: a === 0 ? brick : L.officeWall(R), roof: hallRoof(L, R) });
+    roofOf(k, L, R, ow, od, ox, oz, t2, { n: 2 });
+    const doors = Math.max(4, Math.round(hw / 0.3)), red = surf('steel', '#c0392b');
+    for (let i = 0; i < doors; i++) k.box(hw / doors - 0.05, FLOOR * 1.25, 0.012, hx - hw / 2 + (i + 0.5) * hw / doors, y, hz + hd / 2 + 0.006, { side: red, top: red });
+    k.box(hw - 0.02, 0.018, 0.016, hx, y + FLOOR * 1.4, hz + hd / 2 + 0.008, { side: glow('#ff4a3a', 0.35) });
+    strip(k, L.asphalt, hw, D / 2 - (hz + hd / 2) - 0.02, hx, (hz + hd / 2 + D / 2) / 2, y);      // the apron the engines leave by
+    // the drill tower
+    const tx = s * (W / 2 - 0.16), tz = hz - hd / 2 + 0.14;
+    const tt = block(k, L, { w: 0.22, d: 0.22, x: tx, z: tz, floors: 6, wall: L.blank(R, a === 0 ? '#9c4a35' : undefined), cap: a !== 0, roof: hallRoof(L, R) });
+    if (a === 0) k.hip(0.22, 0.22, 0.1, tx, tt, tz, { roof: surf('slate', '#4f555d'), oh: 0.01 });
+    if (a === 3) neonEdges(k, 0.24, 0.24, tx, tz, tt, '#ff4a3a');
+    beacon(k, tx, tt + (a === 0 ? 0.1 : 0.014), tz, '#ff3030', 0.034);
+    // the helipad on the yard, and the fuel tank behind it
+    helipad(k, L, Math.min(0.26, D * 0.16), s * (W / 2 - 0.34), D * 0.22, y);
+    tank(k, L, 0.07, 0.12, s * (W / 2 - 0.12), hz + 0.12, y, surf('steel', '#cfd6d8'));
+    lampPost(k, L, R, hx - s * (hw / 2 + 0.06), D / 2 - 0.06, y, 0.26);
+    if (a === 2) trees(k, L, R, ctx, [[s * W / 2, D / 2, 0.4]]);
+  },
+
   fire(k, L, R, ctx) {
     const { W, D } = ctx, y = G0, a = L.age;
     lot(k, L, ctx.w, ctx.d, L.paving);

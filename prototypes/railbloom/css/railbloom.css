@@ -130,7 +130,8 @@ button { font: inherit; color: inherit; }
 .rb-opt { flex: none; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 6px 12px; border-radius: 13px; background: var(--rb-glass); border: 1px solid var(--rb-line); cursor: pointer; text-align: left; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .rb-opt b { display: block; font-size: 14px; } .rb-opt small { display: block; color: var(--rb-dim); font-weight: 700; font-size: 12px; }
 .rb-opt[aria-pressed="true"] { border-color: var(--rb-mint); background: rgba(63, 224, 176, .16); }
-.rb-opt.locked { opacity: .55; }
+/* R10: a locked kind is greyed (its name and icon) but its reason stays readable: "No longer built since the Green Age began" was lost at 55 % over the map */
+.rb-opt.locked { background: rgba(10, 16, 28, .82); cursor: default; } .rb-opt.locked > svg, .rb-opt.locked > i, .rb-opt.locked b { opacity: .5; }
 .rb-opt .rb-sw { width: 14px; height: 14px; border-radius: 4px; flex: none; }
 .rb-tools { display: flex; gap: 4px; justify-content: space-between; padding: 6px; border-radius: 18px; background: var(--rb-glass); border: 1px solid var(--rb-line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); max-width: 720px; margin: 0 auto; }
 .rb-tool { flex: 1 1 0; min-width: 0; min-height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; border-radius: 13px; background: transparent; cursor: pointer; color: var(--rb-dim); font-weight: 700; font-size: 12px; letter-spacing: -.1px; }
@@ -287,6 +288,9 @@ body.rb-win-open .uk-toasts { visibility: hidden; }
 .rb-key-r em { flex: none; font-style: normal; font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; }
 .rb-key-f { margin: 6px 0 0; color: var(--rb-dim); font-size: 12px; line-height: 1.35; }
 .rb-key-tight .rb-key-r small, .rb-key-tighter .rb-key-f { display: none; }
+/* R10: an advisor is speaking and a short phone has no room for both — the key keeps its heading until the bubble goes */
+.rb-key-yield .rb-key-r, .rb-key-yield .rb-key-f { display: none; }
+.rb-key-yield .rb-key-h { margin-bottom: 0; }
 /* R9: a status of two parts (what you place, then what it will do): the second part wraps */
 .rb-status.rb-two { white-space: pre-line; overflow: visible; text-overflow: clip; text-align: center; width: max-content; max-width: min(560px, calc(100vw - 24px)); font-size: 13px; line-height: 1.35; }
 .rb-status.rb-two::first-line { font-size: 14px; }

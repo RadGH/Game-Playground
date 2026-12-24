@@ -221,3 +221,123 @@ What is dull or broken, worst first (✔ = fixed in R9):
 - The scripted mayor's towns lose people in the last age (619,000 → 536,000 over five years, then back): fires and
   dry taps in towns nobody tends. A tended region was not watched.
 - The numbers under "Numbers for the owner" — ages, money, fires, water.
+
+## R10 — the late-game numbers: ages that last, towns that cost money to run, a fire service that scales, a Water Works (2026-12-23 night, helper)
+
+The owner was away; the lead put R9's "Numbers for the owner" in scope. Every choice is a Guessed row (PLAN §14
+G40–G48) and one number in `data/tuning.json`, `data/ages.json` or `data/buildings.json` — overrule any in one line.
+Measured in node before and after with the same tools: `tools/late-game.mjs` (the scripted mayor; `--plain` is R9's
+mayor, without it he also does what the R10 guide line says) and the new `tools/idle-run.mjs` (a saved region left
+alone: `node tools/idle-run.mjs shots/r9/save-late-a1.json 16`, `… save-late-end.json 12 [--fire]`). The regions are
+R9's saves, made before R10 — so every "after" is also an old save running under the new rules.
+
+### 1. The ages raced past → research for the Green and Neon ages × 3 and × 3.3
+
+| | Smart Age | Green Age | Neon Age |
+|---|---|---|---|
+| research needed, before | 6,000 | 20,000 | 48,000 |
+| research needed, now | 6,000 | **60,000** | **160,000** |
+| by the calendar (unchanged) | 2045 | 2068 | 2092 |
+
+| who | before | after |
+|---|---|---|
+| R9's scripted mayor, seed 3 (research +900 to +2,000 a month — the fastest region measured) | Smart 2031, Green 2032, Neon 2035: 1 year of Smart Age, 3 of Green | Smart 2031, Green 2035, Neon 2039: **4 years and 4 years** |
+| the mayor who follows the guide, seed 3 (three towns, +600 a month) | — | Smart 2031, Green 2039, Neon 2053: 8 years and 14 |
+| the same mayor, seed 5 (four towns, +650 then +920 a month) | — | Smart 2031, Green 2038, Neon 2047: 7 years and 9 |
+| the Smart Age region left alone (+540 a month) | Green Apr 2033, Neon Aug 2037 | Green **Mar 2039**; Neon not by 2047 (111,600 of 160,000 — about 2055 at that rate) |
+
+- The Smart Age's own number (6,000) is untouched: the keen mayor reaches it in 2031 either way — five years, fifteen
+  minutes at ×1 — and that felt right in R7's and R8's playtests.
+- Research a month swings fourfold between regions (riders ÷ 40 grows with people and fast lines), so one threshold
+  cannot give every region the same years. These give the fastest region four years an age (12 minutes at ×1, three at
+  ×4) and a middling one seven to nine (one stalled region: fourteen). A region that neglects its links waits longer — the calendar still caps it.
+- The road to the next age (Ages window, Arjun, the tip line) reads the same data and needs no change.
+
+### 2. Money piled up → towns cost money to run ("City services")
+
+Before R10 a region's running costs were 6–9 % of its taxes (buildings' upkeep and roads) at every size. Now each town
+pays for its everyday services on payday — street lights, bins, police, its own staff:
+
+    (people − 8,000) × ₡0.30 × (1 + age) × (1 + 0.35 × min(1, people ÷ 150,000))      a month, per town
+
+so ₡0.30 a head Today, ₡0.60 in the Smart Age, ₡0.90 Green, ₡1.20 Neon, up to 35 % more a head in a city of 150,000
+(a resident pays ₡1.35 in tax at 9 %, and every job about ₡1.80 more). A town's first 8,000 people cost nothing.
+
+| | before | after |
+|---|---|---|
+| one scripted town, six years (`tools/play-town.mjs 3 6`): money | ₡1,596,786 | ₡1,545,904 (−3 %) — early play is all but untouched |
+| the Smart Age region left alone, 2031 → 2046 (five towns of 20–30,000, 112,000 people): money | ₡0.58 M → ₡45.6 M | ₡0.58 M → **₡35.5 M** |
+| …its costs as a share of taxes | 9 % | 30 % (Smart Age) → 41 % (Green Age) |
+| the 620,000 people region left alone, 2038 → 2050: money | ₡41 M → ₡236 M | ₡41 M → **₡115 M** |
+| …its month | taxes +₡1.24 M, costs −₡0.08 M (6 %) | taxes +₡1.23 M, costs −₡0.98 M (79 %); rail +₡0.25 M on top |
+
+- The Space Elevator costs **₡12,000,000** (was ₡4,000,000): four months of a megaregion's money before, about two
+  years of it now.
+- Said in the game: a "City services" line in the budget and on each town's card, Harold's page (the sum, its share
+  of taxes, the dearest town, "the next age will cost more again"), and the age card ("city services are ₡162,202 a
+  month now (they were ₡108,134)").
+- Honest limit: money still grows when nobody spends it — at about half the speed in a big region, a fifth slower in
+  a region of small towns (their first 8,000 people each are free). Making the middle game tight would take costs of
+  85–90 % of taxes, which is a different economy; that is the owner's call. Left as is: tax rates, rail fares.
+
+### 3. Fires burnt 86 % of what they touched → reach grows with the ages, a bigger station, and a guide line with numbers
+
+- **Fire cover reaches 15 % of its first radius farther in each age** (faster engines): a Fire Station 14 tiles (224 m)
+  Today, 16 / 18 / 20 tiles after.
+- **Fire Headquarters** (Smart Age, Reach 6,000, 3 × 2 tiles, ₡160,000, ₡2,400 a month): 30 tiles — 4.6 stations'
+  ground. Four Fire Stations (₡120,000) stay the cheaper way; the headquarters is the one-building way.
+- **The sim counts, once a month, each town's buildings that no station would reach in time** and works out how many
+  more stations close the gap (the spot that reaches the most unreached buildings, again and again, until 5 % or fewer
+  are left). The guide line and June say it: "No fire station reaches 165 of Hartstead's 276 buildings (12 burnt down
+  in the last year) — add 2 Fire Stations (₡60,000), or 1 Fire Headquarters (₡160,000)". A tap flies to the best spot
+  with the Fire cover view on and the building in hand.
+
+| the 620,000 people region, 2038 → 2050 (one station a town, as R9's mayor left it) | fires | burnt down |
+|---|---|---|
+| before | 905 | 777 — **86 %** |
+| after, nobody touching it (the farther reach alone) | 755 | 569 — 75 % |
+| after, doing only what the fire line says (`--fire`): 15 more Fire Stations, ₡450,000 | 448 | 43 — **10 %** (17 in the first year while the stations went up, then 1 to 3 a year) |
+
+  (2035 → 2054, the whole late game: R9's mayor, one station a town, lost 825 buildings to 977 fires — 84 %; the mayor
+  who adds stations where the line says lost 34 to 264 on seed 3 and 7 to 193 on seed 5 — 13 % and 4 %.)
+  Fewer fires start at all once a town is covered: cover also lowers the chance a fire starts (the old rule).
+
+### 4. No big water building → the Water Works
+
+Smart Age, on a shore (lake, river or sea), 2 × 2 tiles, **9,000 kL a day — water for 150,000 people** — ₡220,000,
+₡1,800 a month. Ten Water Pumps make the same for ₡120,000 on ten shore tiles; the guide's sums pick the Works when
+the gap would take more than six pumps ("Pinewood is 8,100 kL short of water — add 2 Water Works on a shore, or 38
+Water Towers"). Towns joined by road or rail share a grid, so one town's shore can water its neighbours. The model is
+City Kit Ages `water_works` (settling tanks, a filter hall, a pump house on the intake, in all four ages' looks);
+the Fire Headquarters is `fire_hq`. Both from code, in the kit, for any game.
+
+Found on the way: **a building on a shore stood on the river bed.** A placed building stands on its lot's lowest
+corner, and a shore lot's corners dip under the water — the Works' tanks were buried in the bank (so, less visibly,
+were the pump's pipes). Shore and river buildings now stand on the level of the water beside them (+0.4 m). Only new
+ones: a standing pump keeps its place.
+
+### 5. Coal and Gas could be built past their age → the build rule reads `maxAge`
+
+A Coal Plant is no longer built once the Green Age begins, a Gas Plant once the Neon Age begins: the command and the
+ghost refuse with "No longer built since the Green Age began", the tool row keeps the kind — greyed, last, with that
+line — and a tap on it says the ones standing keep running. They do: nothing is removed, old saves keep every plant.
+The age card lists what the new age retired.
+
+### 6. On a phone the advisor's bubble lay over the Land view's map key
+
+R9 moved a bubble under the key when the key was already open and there was room. It still covered the key's heading
+and its ✕ when the key opened after the bubble, when the key was folded to its button, and on a 390 × 844 phone it
+landed on the key's foot line. Now the key makes room for the bubble while it is up (its notes go, then its foot
+line; on a 390 × 664 phone it folds to its heading) and the bubble stands under it; when the bubble leaves, the key
+is whole again. Measured, phone 390 × 844: key 198–486, bubble 492–565, guide line from 620; short phone: key
+198–245, bubble 251–324, guide from 440 — nothing overlaps.
+
+### Seen, not changed
+
+- The scripted mayor's towns stop growing for years at a time (262,000 people from 2034 to 2050 in one run): homes
+  demand sits at zero while industry demand stays up — his zoning never changes. A person would rezone. It makes the
+  scripted years-per-age numbers swing; the table above gives the range.
+- A region can jump from 170,000 to 580,000 people in the first year of the Neon Age (arcology blocks open all at
+  once). Not new, not touched.
+- Rosa's page repeats a tip once for every grid that is short.
+- The Expo Center (₡500,000) and every other price are as they were.

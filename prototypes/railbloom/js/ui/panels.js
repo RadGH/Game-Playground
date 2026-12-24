@@ -9,6 +9,7 @@ import { LAND, WATER, N, PN, parcelOf } from '../sim/worldgen.js';
 import { parcelPrice } from '../sim/build.js';
 import { levelFor, nextReach, LEVEL_NAMES } from '../sim/growth.js';
 import { SPEC_NAMES } from '../sim/towns.js';
+import { fireRadius } from '../sim/maps.js';
 import { planFor, headline, moveText, doMove, togetherText } from './ageplan.js';
 import { monthName, span } from '../sim/ageplan.js';
 
@@ -61,7 +62,7 @@ export function createPanels(app) {
           return `<div class="rb-kv"><span>People</span><b>${fmt(t.pop)}</b><span>Jobs</span><b>${fmt(t.jobs)}</b><span>Workers</span><b>${fmt(t.workers)}</b><span>Founded</span><b>${dateOf(T, t.founded)}</b><span>Owner</span><b>${esc(mirror.players[t.owner]?.name)}</b></div>
             <div class="rb-h3">Demand</div>${demandRow('Homes', t.demand.r, 'var(--rb-res)')}${demandRow('Shops', t.demand.c, 'var(--rb-com)')}${demandRow('Industry', t.demand.i, 'var(--rb-ind)')}
             <div class="rb-h3">Known for</div><div>${t.spec?.length ? t.spec.map(s => `<span class="rb-tag">${SPEC_NAMES[s]}</span>`).join('') : '<span class="rb-note">Nothing yet — towns earn a specialty from what they build and the land they stand on.</span>'}</div>
-            <div class="rb-h3">This month</div><div class="rb-kv"><span>Taxes</span><b class="rb-good">${money(t.month?.income || 0)}</b>${t.month?.grant ? `<span>New-town grant</span><b class="rb-good">${money(t.month.grant)}</b>` : ''}<span>Upkeep</span><b class="rb-badtxt">${money(-(t.month?.upkeep || 0))}</b><span>Research</span><b>${fmt(t.research || 0)} a month</b>${t.goods ? `<span>Goods by rail</span><b>${fmt(t.goods)} loads a month</b>` : ''}</div>
+            <div class="rb-h3">This month</div><div class="rb-kv"><span>Taxes</span><b class="rb-good">${money(t.month?.income || 0)}</b>${t.month?.grant ? `<span>New-town grant</span><b class="rb-good">${money(t.month.grant)}</b>` : ''}<span>Upkeep</span><b class="rb-badtxt">${money(-(t.month?.upkeep || 0))}</b>${t.month?.services ? `<span>City services</span><b class="rb-badtxt">${money(-t.month.services)}</b>` : ''}<span>Research</span><b>${fmt(t.research || 0)} a month</b>${t.goods ? `<span>Goods by rail</span><b>${fmt(t.goods)} loads a month</b>` : ''}</div>
             ${t.owner === app.pid ? `<button class="rb-btn rb-small" data-rename>${icon('sparkles', 16)}Rename</button>` : ''}`;
         }
         if (tab === 'reach') {
@@ -103,8 +104,8 @@ export function createPanels(app) {
       return `<div class="rb-kv"><span>${mirror.options.sharedMoney ? 'Shared purse' : 'Your money'}</span><b class="rb-warntxt">${money(mirror.money(app.pid))}</b><span>Next payday</span><b>${30 - (mirror.day % 30)} days</b></div>
         ${bar((mirror.day % 30) / 30, 2)}
         <div class="rb-h3">Last month</div>
-        <div class="rb-kv"><span>Taxes and grants</span><b class="rb-good">${money(b.income || 0)}</b><span>Buildings' upkeep</span><b class="rb-badtxt">${money(-(b.upkeep || 0))}</b><span>Roads</span><b class="rb-badtxt">${money(-(b.roads || 0))}</b><span><b>Each month</b></span><b class="${(b.net || 0) >= 0 ? 'rb-good' : 'rb-badtxt'}">${money(b.net || 0)}</b></div>
-        <div class="rb-h3">By town</div>
+        <div class="rb-kv"><span>Taxes and grants</span><b class="rb-good">${money(b.income || 0)}</b><span>Buildings' upkeep</span><b class="rb-badtxt">${money(-(b.upkeep || 0))}</b><span>Roads</span><b class="rb-badtxt">${money(-(b.roads || 0))}</b>${b.services ? `<span>City services</span><b class="rb-badtxt">${money(-b.services)}</b>` : ''}<span><b>Each month</b></span><b class="${(b.net || 0) >= 0 ? 'rb-good' : 'rb-badtxt'}">${money(b.net || 0)}</b></div>
+        ${b.services ? `<p class="rb-note">City services — street lights, bins, police — are free for a town's first ${fmt(T.servicesFreePop)} people, then cost more a head as the town grows and in each later age.</p>` : ''}<div class="rb-h3">By town</div>
         <div class="rb-list">${mine.map(t => `<div class="rb-li"><div class="rb-grow"><b>${esc(t.name)}</b><small>${fmt(t.pop)} people · taxes ${t.tax.r}/${t.tax.c}/${t.tax.i} %</small></div><b class="${(t.month?.net || 0) >= 0 ? 'rb-good' : 'rb-badtxt'}">${money(t.month?.net || 0)}</b></div>`).join('') || '<p class="rb-note">No towns yet.</p>'}</div>`;
     } });
     follow(w, () => String(Math.floor(mirror.day / 30)) + mirror.money(app.pid));
@@ -170,8 +171,8 @@ export function createPanels(app) {
       let rows = `<span>Town</span><b>${esc(town?.name || '—')}</b><span>Age</span><b>${D.ages[b.age]?.name}</b>`;
       if (!b.civic) rows += `<span>${b.kind === 'res' ? 'People' : 'Jobs'}</span><b>${fmt(b.kind === 'res' ? b.pop : b.jobs)} of ${fmt(b.cap)}</b><span>Storeys</span><b>${fmt(b.st)}</b><span>Density</span><b>${LEVEL_NAMES[b.lvl]}</b>`;
       if (D0?.power) rows += `<span>Makes</span><b>${fmt(D0.power)} MW</b>`;
-      if (D0?.water) rows += `<span>Pumps</span><b>${fmt(D0.water)} kL a day</b>`;
-      if (D0?.cover) rows += Object.entries(D0.cover).filter(([k]) => k !== 'civic').map(([k, r]) => `<span>Covers (${k})</span><b>${fmt(r * 16)} m</b>`).join('');
+      if (D0?.water) rows += `<span>Pumps</span><b>${fmt(D0.water)} kL a day</b><span>Enough for</span><b>${fmt(Math.round(D0.water / 0.06 / 100) * 100)} people</b>`;
+      if (D0?.cover) rows += Object.entries(D0.cover).filter(([k]) => k !== 'civic').map(([k, r]) => `<span>Covers (${k})</span><b>${fmt(Math.round((k === 'fire' ? fireRadius(mirror, D0) : r) * 16))} m</b>`).join('');
       if (D0?.upkeep) rows += `<span>Upkeep</span><b>${money(D0.upkeep)} a month</b>`;
       rows += `<span>Power</span><b class="${b.pw ? 'rb-good' : 'rb-badtxt'}">${b.pw ? 'Yes' : 'No'}</b><span>Water</span><b class="${b.wt ? 'rb-good' : 'rb-warntxt'}">${b.wt ? 'Yes' : 'No'}</b>`;
       let grow = '';

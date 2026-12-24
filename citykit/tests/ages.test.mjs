@@ -27,7 +27,7 @@ const sig = g => { let h = 0, n = 0; g.traverse(o => { if (!o.isMesh) return; co
 test('AGE_KINDS: footprints, ages, storeys and budgets are sane', () => {
   const kinds = Object.keys(AGE_KINDS);
   for (const k of ['res', 'com', 'ind', 'townhall', 'power_coal', 'power_gas', 'power_wind', 'power_solar', 'power_hydro', 'power_fusion',
-    'water_pump', 'water_tower', 'fire', 'clinic', 'hospital', 'school', 'university', 'lab', 'park', 'plaza', 'stadium', 'bus_depot',
+    'water_pump', 'water_tower', 'water_works', 'fire', 'fire_hq', 'clinic', 'hospital', 'school', 'university', 'lab', 'park', 'plaza', 'stadium', 'bus_depot',
     'airport', 'vertiport', 'landmark_expo', 'landmark_elevator']) assert.ok(kinds.includes(k), `kind ${k}`);
   for (const [kind, K] of Object.entries(AGE_KINDS)) {
     assert.ok(K.label, kind);

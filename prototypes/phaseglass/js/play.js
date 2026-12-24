@@ -1,6 +1,6 @@
 // Phaseglass: one level being played. No DOM, no drawing — the page, the node tests and the browser check all drive
 // this same object, so a test that solves a level travels the road a player does.
-import { evaluate, stepCharges, clampSource, canMove, canFlip, emitters, wavelengths, TAU, DEFAULT_RULES } from './rules/field.js';
+import { evaluate, stepCharges, clampSource, canMove, canFlip, emitters, wavelengths, norm, TAU, DEFAULT_RULES } from './rules/field.js';
 import { startState, answerState } from './rules/levels.js';
 
 export function createPlay({ rules = DEFAULT_RULES, on = () => {} } = {}) {
@@ -11,7 +11,10 @@ export function createPlay({ rules = DEFAULT_RULES, on = () => {} } = {}) {
     P.level = level; P.state = startState(level);
     P.charges = level.targets.map(() => 0); P.smooth = level.targets.map(() => 0); P.pulse = level.sources.map(() => 0);
     P.results = evaluate(level, P.state, R());
-    P.solved = false; P.solvedFor = 0; P.moves = 0; P.seconds = 0; P.hint = null;
+    P.solved = false; P.solvedFor = 0; P.moves = 0; P.seconds = 0; P.hint = null; P.hints = 0;
+    P.kal = kaleidoscope(level);
+    const buds = level.targets.filter(t => t.want !== 'still'), mid = buds.length ? buds : level.targets;
+    P.heart = [mid.reduce((a, t) => a + t.x, 0) / mid.length, mid.reduce((a, t) => a + t.y, 0) / mid.length];      // where the solve's bloom starts
     P.picked = level.sources.findIndex(canMove);
     if (P.picked < 0) P.picked = level.sources.findIndex(canFlip);
     on('load', level);
@@ -35,7 +38,7 @@ export function createPlay({ rules = DEFAULT_RULES, on = () => {} } = {}) {
   P.moveTo = (i, x, y) => {
     const def = P.level.sources[i], s = P.state.sources[i];
     if (!def || !canMove(def)) return false;
-    const [nx, ny] = clampSource(def, x, y);
+    const [nx, ny] = clampSource(def, x, y, P.level.mirrors);
     if (nx === s.x && ny === s.y) return false;
     s.x = nx; s.y = ny;
     if (P.hint && P.hint.i === i && Math.hypot(nx - P.hint.x, ny - P.hint.y) < 0.12) P.hint = null;
@@ -73,8 +76,18 @@ export function createPlay({ rules = DEFAULT_RULES, on = () => {} } = {}) {
       .filter(o => (canMove(o.d) && Math.hypot(o.a.x - o.s.x, o.a.y - o.s.y) > 0.12) || (canFlip(o.d) && o.a.flip !== o.s.flip));
     if (!list.length) { P.hint = null; return null; }
     const next = list.find(o => o.i !== P.hint?.i) || list[0];
+    P.hints++;
     P.hint = { i: next.i, x: next.a.x, y: next.a.y, flip: next.a.flip, needsFlip: canFlip(next.d) && next.a.flip !== next.s.flip, needsMove: canMove(next.d) };
     on('hint', P.hint); return P.hint;
+  };
+
+  /**
+   * How close each target is to content, 0..1 (1 = content): a bud's light against what it needs, a hollow's stillness
+   * against what it needs. The HUD's pips show this; the shader draws the same thing on the target itself.
+   */
+  P.closeness = () => {
+    const r = R();
+    return P.results.map(t => (t.want === 'still' ? 1 - Math.sqrt(Math.min(1, Math.max(0, (t.I - r.still) / 0.55))) : Math.min(1, t.I / r.bright)));
   };
 
   /** Plain numbers for the picture (render/view.js draw). */
@@ -84,14 +97,30 @@ export function createPlay({ rules = DEFAULT_RULES, on = () => {} } = {}) {
     const ems = emitters(lv, P.state), lam = wavelengths(lv, r);
     const toneN = [0, 0]; for (const e of ems) toneN[e.tone ? 1 : 0]++;
     return {
-      emitters: ems, k: [TAU / lam[0], TAU / (lam[1] || lam[0])], toneN,
+      emitters: ems, k: [TAU / lam[0], TAU / (lam[1] || lam[0])], toneN, norm: [norm(toneN[0]), norm(toneN[1])],
+      kal: P.kal, burstN: P.kal ? Math.round(TAU / P.kal.seg) : 0, solveAt: P.heart,
       sources: lv.sources.map((d, i) => ({ x: P.state.sources[i].x, y: P.state.sources[i].y, kind: d.move === 'fixed' ? 0 : d.move === 'free' ? 1 : 2, flip: P.state.sources[i].flip, picked: i === P.picked && !P.solved, flips: canFlip(d), pulse: P.pulse[i] })),
       targets: lv.targets.map((t, i) => ({ x: t.x, y: t.y, still: t.want === 'still', fill: P.charges[i], I: P.smooth[i] })),
       rails: lv.sources.filter(d => d.move === 'rail').map(d => d.rail),
       mirrors: lv.mirrors || [],
-      hint: P.hint ? { x: P.hint.x, y: P.hint.y, a: 1 } : null,
+      hint: P.hint ? { x: P.hint.x, y: P.hint.y, a: 1, ...(P.hint.needsMove ? { fx: P.state.sources[P.hint.i].x, fy: P.state.sources[P.hint.i].y } : {}) } : null,
       solved: P.solved ? P.solvedFor : -1, gate: [r.bright, r.still], frame: 1,
     };
   };
   return P;
+}
+
+/**
+ * Two mirrors that meet at one point make a kaleidoscope: → { x, y (the point), a0 (the first mirror's angle),
+ * seg (the angle between them: a mirror line every `seg` all the way round) }, or null for any other level.
+ */
+export function kaleidoscope(level) {
+  const m = level.mirrors || [];
+  if (m.length !== 2 || !m[0].ray || !m[1].ray) return null;
+  const tip = q => (q.ray === 1 ? [q.x1, q.y1, q.x2, q.y2] : [q.x2, q.y2, q.x1, q.y1]);
+  const [ax, ay, bx, by] = tip(m[0]), [cx, cy, dx, dy] = tip(m[1]);
+  if (Math.hypot(ax - cx, ay - cy) > 1e-3) return null;
+  const a0 = Math.atan2(by - ay, bx - ax), a1 = Math.atan2(dy - cy, dx - cx);
+  let seg = Math.abs(a1 - a0); if (seg > Math.PI) seg = TAU - seg;
+  return seg > 0.05 ? { x: ax, y: ay, a0, seg } : null;
 }

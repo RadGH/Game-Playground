@@ -12,24 +12,25 @@ import { createToasts } from '../../../uikit/js/toast.js';
 import { createReporter, openReport } from '../../../uikit/js/report.js';
 import { openLagReport } from '../../../uikit/js/lagreport.js';
 import { applyTheme } from '../../../uikit/js/theme.js';
-import { TAU } from './rules/field.js';
 import { flatten, openLevels, nextUnsolved } from './rules/levels.js';
 import { createPlay } from './play.js';
 import { createSaves, markSolved, blankSave } from './save.js';
 import { createView } from './render/view.js';
+import { moodOf } from './render/moods.js';
+import { attract, mapScene, passageScene } from './render/scenes.js';
 import { createAudio } from './audio/engine.js';
 import { createInput } from './input.js';
 import { createScreens } from './ui/screens.js';
 import { openMenu, openSettings } from './ui/menu.js';
 import { icon } from './ui/icons.js';
 
-const BUILD = 'r0';
+const BUILD = 'r1';
 const THEME = { bg: '#070614', shade: 'rgba(5, 4, 16, .58)', panel: '#15132c', panel2: '#1e1b3e', line: '#37336c', ink: '#f1eeff', dim: '#aaa5d8', accent: '#ffd98a', accentInk: '#1c1404',
   good: '#8fe6b0', bad: '#ff8b7a', focus: '#7fe6ff', radius: '18px', font: "'Outfit', system-ui, sans-serif", head: "'Outfit', system-ui, sans-serif" };
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const coarse = matchMedia('(pointer: coarse)').matches;
 
-const app = { mode: 'boot', build: BUILD, unread: 0, overlayAtKey: false, solvedCardAt: 0 };
+const app = { mode: 'boot', build: BUILD, unread: 0, overlayAtKey: false, solvedCardAt: 0, passage: null, mapFade: 1, mapTo: null };
 window.gameEye = { app, state: () => eyeState() };
 
 boot().catch(err => {
@@ -41,6 +42,17 @@ boot().catch(err => {
 async function boot() {
   stopPageZoom();
   applyTheme(THEME);
+  // each chapter tints the screens' own accents too (render/moods.js): the buttons belong to the place you are in
+  let moodNow = null;
+  const setMood = (id, now = false) => {
+    app.view.setMood(id, now);
+    if (id === moodNow) return;
+    moodNow = id;
+    const ui = moodOf(id).ui, root = document.documentElement.style;
+    root.setProperty('--pg-gold', ui.accent); root.setProperty('--pg-warm', ui.accent2); root.setProperty('--pg-ice', ui.ice);
+    applyTheme({ ...THEME, accent: ui.accent });
+    document.body.dataset.chapter = id;
+  };
   const canvas = document.getElementById('view');
   const [book, T] = await Promise.all([
     fetch(new URL('../data/levels.json', import.meta.url)).then(r => r.json()),
@@ -59,7 +71,11 @@ async function boot() {
 
   // ---- the picture
   const probe = document.getElementById('safe-probe');
-  const reserve = () => { const cs = getComputedStyle(probe); return { top: 64 + (parseFloat(cs.paddingTop) || 0), bottom: 78 + (parseFloat(cs.paddingBottom) || 0) }; };
+  const reserve = () => {
+    const cs = getComputedStyle(probe), top = parseFloat(cs.paddingTop) || 0, bottom = parseFloat(cs.paddingBottom) || 0;
+    if (app.mode === 'levels') { const r = app.screens?.mapReserve(); if (r) return r; }
+    return { top: 78 + top, bottom: 78 + bottom };                    // the HUD: ☰, the level's name and its pips above; the hint line below
+  };
   const view = app.view = createView(canvas, { reserve });
   const lag = app.lag = createLagMeter(app, { renderer: view.renderer });
   app.settings = app.save.settings;                                  // (the lag report reads app.settings)
@@ -81,10 +97,11 @@ async function boot() {
   // ---- one level in play
   const buzz = ms => { if (app.save.settings.buzz && navigator.vibrate) try { navigator.vibrate(ms); } catch { /* not allowed */ } };
   const play = app.play = createPlay({ rules, on: (what, a) => {
-    if (what === 'grab') audio.grab(play.state.sources[a].y);
+    if (what === 'load') { audio.setChapter(a.chapter); screens?.hintOffer(false); }
+    else if (what === 'grab') audio.grab(play.state.sources[a].y);
     else if (what === 'flip') { audio.flip(); buzz(10); const s = play.state.sources[a]; view.ripple(s.x, s.y, 1.4); }
     else if (what === 'fill') { const t = play.level.targets[a]; audio.fill(play.level.targets.slice(0, a).filter(x => x.want === t.want).length, t.want === 'still'); view.ripple(t.x, t.y, 0.9); buzz(8); }
-    else if (what === 'hint') audio.hint();
+    else if (what === 'hint') { audio.hint(); screens.hintOffer(false); }
     else if (what === 'solved') {
       audio.solved(a.targets.filter(t => t.want !== 'still').length); buzz([14, 60, 14]);
       markSolved(app.save, a.id, { moves: play.moves, seconds: play.seconds, at: Date.now() }); app.persist();
@@ -92,7 +109,8 @@ async function boot() {
     }
   } });
 
-  const screens = app.screens = createScreens(app);
+  let screens = null;
+  screens = app.screens = createScreens(app);
   const input = app.input = createInput({
     canvas, view, play, tuning: T,
     active: () => app.mode === 'play' && !overlay(),
@@ -110,6 +128,7 @@ async function boot() {
     const s = app.save.settings;
     view.setQuality(startQuality());
     view.setLook(s.visuals, s.motion ? T.reducedMotionSpeed : 1);
+    app.calm = !!s.motion;
     audio.setVolume(s.sound);
     document.documentElement.classList.toggle('pg-still', !!s.motion);
   };
@@ -122,32 +141,48 @@ async function boot() {
   applySettings();
 
   // ---- moving between screens
+  const chapterOf = id => app.book.chapters.find(c => c.id === id);
+  app.moodFor = (mode, arg) => (mode === 'play' ? play.level.chapter : mode === 'chapter' || mode === 'passage' ? arg.id : mode === 'levels' ? screens.map.mood : app.nextLevel()?.chapter) || app.book.chapters[0].id;
   app.go = (mode, arg) => {
     app.mode = mode;
     if (mode === 'warn') screens.warn();
     if (mode === 'title') screens.titleScreen();
-    if (mode === 'levels') screens.levels();
     if (mode === 'chapter') screens.chapter(arg);
+    if (mode === 'passage') { screens.passage(arg); app.passage = { chapter: arg, t0: performance.now(), ready: false }; audio.setChapter(arg.id); audio.passage(); }
     if (mode !== 'play') audio.rest();
-    view.setDim(mode === 'levels' || mode === 'chapter' || mode === 'warn' ? 0.5 : 0);
-    view.setPalette(mode === 'play' ? play.level.chapter : 'title');
-    view.clearTrails();
     screens.show(mode);
+    if (mode === 'levels') { screens.levels(arg ?? null); app.mapFade = 0; app.mapTo = null; }       // (after show: the map measures its own chrome)
+    view.resize(true);
+    if (mode === 'levels') screens.placeMap();
+    view.setDim(mode === 'chapter' || mode === 'warn' ? 0.5 : mode === 'levels' && !screens.map.chapter ? 0.45 : 0);
+    setMood(app.moodFor(mode, arg));
+    if (mode !== 'play') audio.setChapter(app.moodFor(mode, arg));
+    view.clearTrails();
   };
   app.start = id => {
     const lv = app.levels.find(l => l.id === id);
     if (!lv || !app.openSet().has(lv.id)) return false;
+    // the first time into a later chapter, the passage plays first (the first chapter starts straight from the title)
+    if (!app.save.seen[lv.chapter] && app.book.chapters[0].id !== lv.chapter) { app.go('passage', chapterOf(lv.chapter)); app.passage.then = lv.id; return true; }
+    if (!app.save.seen[lv.chapter]) app.save.seen[lv.chapter] = true;
     play.load(lv); app.solvedCardAt = 0;
     app.save.last = lv.id; app.persist();
     screens.hud(); app.go('play');
     return true;
   };
   app.advance = () => {
-    const lv = play.level, i = app.levels.findIndex(l => l.id === lv.id), ch = app.book.chapters.find(c => c.id === lv.chapter);
+    const lv = play.level, i = app.levels.findIndex(l => l.id === lv.id), ch = chapterOf(lv.chapter);
     const chapterDone = app.levels.filter(l => l.chapter === lv.chapter).every(l => app.save.solved[l.id]);
     if (app.isLastOfChapter(lv)) return chapterDone ? app.go('chapter', ch) : app.go('levels');
     const next = app.levels[i + 1];
     return next && app.start(next.id) ? true : app.go('levels');
+  };
+  /** Turn the map to another page: the water of the old page sinks, the new page's rises. */
+  app.mapPage = page => {
+    const n = screens.pages().length;
+    if (app.mode !== 'levels' || page < 0 || page >= n || page === screens.map.page) return false;
+    app.mapTo = page; audio.tap();
+    return true;
   };
 
   app.act = (name, data = {}) => {
@@ -159,6 +194,17 @@ async function boot() {
       case 'play': audio.tap(); return app.start(app.nextLevel().id);
       case 'level': audio.tap(); return app.start(data.level);
       case 'levels': audio.tap(); windows.closeAll(); return app.go('levels');
+      case 'page': return app.mapPage(Number(data.page));
+      case 'page-prev': return app.mapPage(screens.map.page - 1);
+      case 'page-next': return app.mapPage(screens.map.page + 1);
+      case 'chapter-next': { audio.tap(); const lv = app.levels.find(l => l.chapter === data.chapter && app.openSet().has(l.id) && !app.save.solved[l.id]) || app.levels.find(l => l.chapter === data.chapter); return lv ? app.start(lv.id) : app.go('levels'); }
+      case 'passage-skip': if (app.mode !== 'passage') return false; app.passage.ready = true; screens.passageReady(); return true;
+      case 'enter': {
+        if (app.mode !== 'passage') return false;
+        const p = app.passage; app.save.seen[p.chapter.id] = true; app.persist(); audio.tap();
+        const lv = app.levels.find(l => l.id === p.then) || app.levels.find(l => l.chapter === p.chapter.id);
+        return app.start(lv.id) || app.go('levels');
+      }
       case 'title': audio.tap(); windows.closeAll(); return app.go('title');
       case 'menu':
         if (fromKey && app.overlayAtKey) return false;                // Esc closed a window: that press is spent
@@ -192,20 +238,17 @@ async function boot() {
   };
 
   createPadNav({ layers: `${SHARED_LAYERS}, .uk-win`, busy: () => app.mode === 'play' && !overlay() && !play.solved, back: () => { const w = windows.top(); if (w) { w.close(); return true; } if (app.mode === 'levels' || app.mode === 'chapter') { app.go('title'); return true; } return false; } });
+  addEventListener('keydown', e => {                                 // Q / E turn the map's pages (the keys that pick a light in play)
+    if (app.mode !== 'levels' || overlay() || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === 'KeyQ') app.act('page-prev'); else if (e.code === 'KeyE') app.act('page-next');
+  });
   tunePanel({ game: 'phaseglass', tuning: T });
   document.addEventListener('visibilitychange', () => audio.hush(document.hidden));
-  addEventListener('resize', () => view.resize());
-
-  // ---- the title's own water: three lights wandering, nothing to solve
-  const attract = t => {
-    const k = TAU / 2.6, e = [];
-    for (let i = 0; i < 3; i++) e.push({ x: 2.9 * Math.sin(t * 0.11 * (i + 1) + i * 2.1), y: 4.6 * Math.cos(t * 0.083 * (i + 1.3) + i * 1.3), sign: 1, tone: 0 });
-    return { emitters: e, k: [k, k], toneN: [3, 0], frame: 0, solved: -1, gain: 1.7 };
-  };
+  addEventListener('resize', () => { view.resize(true); if (app.mode === 'levels') { view.resize(true); screens.placeMap(); } });
 
   // ---- frames
   view.warm();
-  let last = performance.now(), tAttract = 0, slowSince = 0;
+  let last = performance.now(), tAttract = 0, slowSince = 0, lastPips = 0, stirAt = null;
   const recent = [];
   function frame(now) {
     requestAnimationFrame(frame);
@@ -221,7 +264,27 @@ async function boot() {
       audio.follow(play.results, play.charges, rules(), now);
       scene = play.scene();
       if (play.solved && app.solvedCardAt && now >= app.solvedCardAt) { app.solvedCardAt = 0; screens.solved(true); }
-    } else { tAttract += dt * (app.save.settings.motion ? T.reducedMotionSpeed : 1); scene = attract(tAttract + 40); }
+      if (now - lastPips > 90) {
+        lastPips = now; screens.pips(play.closeness(), play.charges);
+        if (!play.solved && !play.hint && play.hints === 0 && play.seconds > T.hintAfter) screens.hintOffer(true);        // stuck a while: the Hint button comes in
+      }
+      // the water stirs (sound) with the speed of the light in hand
+      const ps = play.state.sources[play.picked], was = stirAt;
+      stirAt = ps ? { i: play.picked, x: ps.x, y: ps.y } : null;
+      audio.stir(ps && was && was.i === stirAt.i && !play.solved ? Math.hypot(ps.x - was.x, ps.y - was.y) / dt : 0);
+    } else {
+      tAttract += dt * (app.save.settings.motion ? T.reducedMotionSpeed : 1);
+      if (app.mode === 'levels') {
+        // turning the page: the old page's water sinks, then the new page's rises
+        if (app.mapTo != null) { app.mapFade = Math.max(0, app.mapFade - dt * 4); if (app.mapFade === 0) { const to = app.mapTo; app.go('levels', to); } }
+        else app.mapFade = Math.min(1, app.mapFade + dt * 2.2);
+        scene = screens.map.nodes.length ? mapScene(screens.map.nodes, tAttract, { fade: app.mapFade, gate: [T.bright, T.still] }) : attract(tAttract + 40);
+      } else if (app.mode === 'passage') {
+        const age = (now - app.passage.t0) / 1000;
+        scene = passageScene(tAttract + 40, age, moodOf(app.passage.chapter.id).fold);
+        if (!app.passage.ready && age > (app.save.settings.motion ? 0.4 : 1.1 + T.passageHold)) { app.passage.ready = true; screens.passageReady(); }
+      } else scene = attract(tAttract + 40);
+    }
     lag.mid();
     view.draw(scene, dt);
     lag.end();
@@ -246,7 +309,9 @@ async function boot() {
 function eyeState() {
   const p = app.play, v = app.view;
   return {
-    mode: app.mode, build: BUILD, level: p?.level?.id || null, solved: !!p?.solved, picked: p?.picked ?? -1, moves: p?.moves || 0,
+    mode: app.mode, build: BUILD, chapter: document.body.dataset.chapter || null, mood: v?.mood, page: app.screens?.map.page ?? -1, burst: Math.round((v?.burst || 0) * 100) / 100,
+    near: p?.level ? p.closeness().map(x => Math.round(x * 100) / 100) : [],
+    level: p?.level?.id || null, solved: !!p?.solved, picked: p?.picked ?? -1, moves: p?.moves || 0,
     quality: v?.quality, look: v?.look, device: app.input?.device, frameMs: app.frameMs || 0, windows: app.windows?.count() || 0,
     targets: (p?.results || []).map((r, i) => ({ want: r.want, ok: r.ok, I: Math.round(r.I * 100) / 100, fill: Math.round((p.charges[i] || 0) * 100) / 100 })),
     sources: p?.level ? p.level.sources.map((d, i) => { const s = p.state.sources[i], [sx, sy] = v.toScreen(s.x, s.y); return { x: s.x, y: s.y, flip: s.flip, move: d.move, flips: !!d.flips, sx: Math.round(sx), sy: Math.round(sy) }; }) : [],

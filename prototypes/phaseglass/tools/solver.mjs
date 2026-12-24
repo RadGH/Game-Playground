@@ -15,7 +15,7 @@ export function randomState(level, state, rand) {
   const s = copy(state);
   level.sources.forEach((def, i) => {
     if (canMove(def)) {
-      const [x, y] = clampSource(def, FIELD.minX + rand() * (FIELD.maxX - FIELD.minX), FIELD.minY + rand() * (FIELD.maxY - FIELD.minY));
+      const [x, y] = clampSource(def, FIELD.minX + rand() * (FIELD.maxX - FIELD.minX), FIELD.minY + rand() * (FIELD.maxY - FIELD.minY), level.mirrors);
       s.sources[i].x = x; s.sources[i].y = y;
     }
     if (canFlip(def)) s.sources[i].flip = rand() < 0.5;
@@ -40,7 +40,7 @@ export function solve(level, from, { seed = 1, maxSteps = 6000, reach = 1.2, rul
     } else if (movers.length) {
       const i = movers[Math.floor(rand() * movers.length)], def = level.sources[i];
       const u = rand(), r = reach * (u < 0.5 ? 0.15 : u < 0.85 ? 1 : 3.5) * rand(), a = rand() * Math.PI * 2;      // mostly small moves, sometimes a long slide
-      const [x, y] = clampSource(def, next.sources[i].x + Math.cos(a) * r, next.sources[i].y + Math.sin(a) * r);
+      const [x, y] = clampSource(def, next.sources[i].x + Math.cos(a) * r, next.sources[i].y + Math.sin(a) * r, level.mirrors);
       next.sources[i].x = x; next.sources[i].y = y;
     } else break;
     const e = shortfall(level, next, rules);

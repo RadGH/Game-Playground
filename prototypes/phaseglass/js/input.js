@@ -1,11 +1,20 @@
 // Phaseglass controls: touch and mouse on the field, keys, a controller. Everything ends in the same few calls on the
 // play object (grab / moveTo / nudge / flip / cycle), so every device plays by the same rules.
-//   Touch / mouse   drag a light (or drag anywhere: the picked light moves by as much as the finger), tap a light to flip it
+//   Touch / mouse   drag a light (or drag anywhere: the picked light moves by as much as the finger), tap a light to flip it.
+//                   A finger moving slowly moves the light by less than itself (tuning dragFine), so the last few
+//                   pixels onto a bright band can be placed with care; a quick drag is one to one.
 //   Keys            arrows / W A S D move (Shift = fine), Space flips, Tab or Q / E picks, R starts over, H hint, Esc menu (Enter presses Next once a level is solved: it has the focus)
 //   Controller      left stick moves, right stick moves finely, A flips, LB / RB or d-pad picks, X starts over, Y hint, Start menu
 import { canMove } from './rules/field.js';
 
-const TAP_MS = 350, TAP_PX = 8;
+const TAP_MS = 350, TAP_PX = { touch: 12, mouse: 6 };          // a thumb wobbles more than a mouse: a tap may slip 12 px and still be a tap
+const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+/** How much of a finger's move the light makes, for a finger moving at `speed` px a second (pure: tests read it). */
+export function dragScale(speed, tuning = {}) {
+  const fine = tuning.dragFine ?? 0.5, below = tuning.dragFineBelow ?? 120;
+  return (tuning.dragGain || 1) * (fine + (1 - fine) * sstep(below * 0.4, below * 1.5, speed));
+}
 
 export function createInput({ canvas, view, play, tuning, active, keysActive = active, act, onDevice = () => {}, onTouch = () => {} }) {
   const I = { device: matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse', drag: null };
@@ -29,7 +38,7 @@ export function createInput({ canvas, view, play, tuning, active, keysActive = a
     if (i < 0 || !play.usable(i)) return;
     if (direct) play.grab(i);
     const s = play.state.sources[i];
-    I.drag = { id: e.pointerId, i, direct, cx, cy, sx: s.x, sy: s.y, moved: false, t0: performance.now() };
+    I.drag = { id: e.pointerId, i, direct, cx, cy, lx: cx, ly: cy, lt: performance.now(), v: 0, touch: e.pointerType !== 'mouse', moved: false, t0: performance.now() };
     try { canvas.setPointerCapture(e.pointerId); } catch { /* an old browser */ }
     e.preventDefault();
   });
@@ -37,10 +46,19 @@ export function createInput({ canvas, view, play, tuning, active, keysActive = a
     const d = I.drag;
     if (!d || d.id !== e.pointerId) return;
     const r = canvas.getBoundingClientRect(), cx = e.clientX - r.left, cy = e.clientY - r.top;
-    if (!d.moved && Math.hypot(cx - d.cx, cy - d.cy) < TAP_PX) return;
-    if (!d.moved) { d.moved = true; if (!d.direct) play.grab(d.i); }
-    const k = tuning.dragGain || 1;
-    play.moveTo(d.i, d.sx + (cx - d.cx) / view.scale * k, d.sy + (cy - d.cy) / view.scale * k);
+    const now = performance.now();
+    if (!d.moved) {
+      if (Math.hypot(cx - d.cx, cy - d.cy) < (d.touch ? TAP_PX.touch : TAP_PX.mouse)) return;
+      d.moved = true; d.lx = cx; d.ly = cy; d.lt = now; d.v = 400;       // the slack before a drag starts is not paid back as a jump
+      if (!d.direct) play.grab(d.i);
+      return;
+    }
+    // step by step (not "where the finger is"): a light held at the edge comes straight back when the finger turns round
+    const dx = cx - d.lx, dy = cy - d.ly, ms = Math.max(4, now - d.lt);
+    d.v += (Math.hypot(dx, dy) / ms * 1000 - d.v) * 0.45;
+    const k = d.touch ? dragScale(d.v, tuning) : (tuning.dragGain || 1);
+    d.lx = cx; d.ly = cy; d.lt = now;
+    play.nudge(d.i, dx / view.scale * k, dy / view.scale * k);
   });
   const end = e => {
     const d = I.drag;
@@ -51,6 +69,11 @@ export function createInput({ canvas, view, play, tuning, active, keysActive = a
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
   canvas.addEventListener('contextmenu', e => e.preventDefault());
+  // A finger that leaves the water still moving must not start a browser "fling": with nothing to scroll it never ends,
+  // and the browser swallows the next tap to stop it (seen in R1: a quick upward drag, then a tap on a button that did
+  // nothing). The water has nothing a browser gesture is for, so its touches are ours alone; pointer events still come.
+  canvas.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+  canvas.addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
 
   // ---- keys
   const MOVE = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1], KeyA: [-1, 0], KeyD: [1, 0], KeyW: [0, -1], KeyS: [0, 1] };
@@ -75,7 +98,10 @@ export function createInput({ canvas, view, play, tuning, active, keysActive = a
       const b = n => !!pad.buttons[n]?.pressed, edge = (n, name) => { const on = b(n); if (on && !padWas[n]) { setDevice('pad'); if (keysActive() || name === 'menu') act(name, 'pad'); } padWas[n] = on; };
       edge(9, 'menu');
       if (keysActive()) { edge(0, 'flipOrAdvance'); edge(4, 'prev'); edge(5, 'next'); edge(14, 'prev'); edge(15, 'next'); edge(2, 'restart'); edge(3, 'hint'); }
-      else for (const n of [0, 4, 5, 14, 15, 2, 3]) padWas[n] = b(n);            // a press that closed a menu does not also flip a light
+      else {
+        for (const [n, name] of [[4, 'page-prev'], [5, 'page-next']]) { const on = b(n); if (on && !padWas[n]) { setDevice('pad'); act(name, 'pad'); } padWas[n] = on; }      // LB / RB turn the map's pages
+        for (const n of [0, 14, 15, 2, 3]) padWas[n] = b(n);                      // a press that closed a menu does not also flip a light
+      }
     }
     if (!keysActive()) { held.clear(); return; }
     let dx = 0, dy = 0, fine = false;

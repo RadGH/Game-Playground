@@ -286,4 +286,11 @@ body.rb-win-open .uk-toasts { visibility: hidden; }
 .rb-key-r small { display: block; color: var(--rb-dim); font-size: 12px; }
 .rb-key-r em { flex: none; font-style: normal; font-weight: 800; font-size: 14px; font-variant-numeric: tabular-nums; }
 .rb-key-f { margin: 6px 0 0; color: var(--rb-dim); font-size: 12px; line-height: 1.35; }
-@media (max-height: 520px) { .rb-key-r small, .rb-key-f { display: none; } }
+.rb-key-tight .rb-key-r small, .rb-key-tighter .rb-key-f { display: none; }
+/* R9: a status of two parts (what you place, then what it will do): the second part wraps */
+.rb-status.rb-two { white-space: pre-line; overflow: visible; text-overflow: clip; text-align: center; width: max-content; max-width: min(560px, calc(100vw - 24px)); font-size: 13px; line-height: 1.35; }
+.rb-status.rb-two::first-line { font-size: 14px; }
+/* R9: the card a new age opens with */
+.rb-age-head > .ic { color: var(--rb-amber); background: rgba(242, 184, 75, .14); }
+.rb-age-blurb { margin: 0 0 12px; font-size: 16px; }
+.rb-opt em.rb-fresh { font-style: normal; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: rgba(242, 184, 75, .18); color: var(--rb-amber); font-size: 12px; font-weight: 800; vertical-align: 1px; }

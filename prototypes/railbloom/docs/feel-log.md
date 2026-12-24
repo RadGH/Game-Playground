@@ -110,3 +110,114 @@ what the player is told.
   says "Stations can't go in a tunnel"). Starting the line a few tiles back from the edge avoids it.
 - Seen, not changed: a goods line between a big town and a village cannot pay yet (₡5 a load); money still piles up
   late; cars drive the streets of an empty town; land kinds have no key on the map.
+
+## R9 — bluffs, traffic, a map key, goods forecasts, and a second fresh-eyes pass on the late game (2026-12-23, helper)
+
+No tax, money or age number changed (the owner's call) — the numbers seen are under "Numbers for the owner".
+
+### The four asked-for fixes
+
+- **A line that starts on a bluff over a river** went straight into a cutting and a tunnel to get down to its bridge and
+  left no room for a station at that end. Now an open end that has no room keeps to the ground for a platform's length
+  + 3 tiles and the rest of the line makes up the height. `node tools/rail-ends.mjs 6` (188 starts on level ground a
+  dozen tiles back from a river 9 m or more below, 24 maps): no room at the bluff end 8 → 5 (the five climb to a river
+  that lies ABOVE the start — a real viaduct; the ghost now says "no room for a station at the start"); mean tunnel a
+  line 14 m → 11 m, cost ₡188,969 → ₡188,165. A line on easy ground is laid exactly as before (the tools' two towns:
+  ₡109,074, same).
+- **Cars in an empty town**: the drawn cars had a base number on every road tile, and a town's plant and Town Hall
+  made trips with nobody to drive them. Now no trips, no cars; a job makes trips only when somebody holds it. The
+  scripted town is unchanged day for day (`tools/play-town.mjs 3 6`: 12,893 people, ₡1,596,786 before and after).
+- **Land kinds have a key** in the Land view (colour, what a land tile of it is, × its price), and a land tile's card
+  says its ×.
+- **Goods between a big town and a village**: said before you pay. On the playtest's saved region the depot ghost
+  reads "Goods Ironpoint – Glen Stead: about 15 loads, ₡75 a month — a train costs ₡500 a month to run. Glen Stead's
+  shops (36 jobs) hold the trade back: it pays from about 340 jobs." — the same in the new-line bar and in the line's
+  first month. The line then carried 15 loads for ₡75: the forecast is the sim's own sum.
+
+### The late game, watched (not played by a person)
+
+How: `tools/late-game.mjs` — a scripted mayor who does everything a keen player would, at once: five towns, rail
+between them, labs, universities, new land when a town is full — writes a region at the start of each age. Then
+`tests/r9-late.mjs` loads one in the browser and lets it run at ×4 with the page's own button, counting what the player
+is shown (toasts, advisor bubbles, the guide line, frame times) with pictures on the way: the Smart Age region on a
+desktop for 11.6 minutes (2031 → 2046), the Green Age region on a phone for 10.6 minutes (2033 → 2046), the 620,000
+people region on a desktop for 10 minutes (2038 → 2050) — 32 minutes, 40 game years.
+
+What is dull or broken, worst first (✔ = fixed in R9):
+
+1. ✔ **The game shouts every four seconds and says nothing.** An advisor bubble came up every month — the same
+   "Dry taps in Brightstead + Pinewood + Hartstead: demand is 133 % of what we make", then 142 %, then 136 % — 141
+   bubbles in 11.6 minutes; "Fire in Pinewood" 145 times in the same watch, 295 times in the phone's 10.6 minutes, 556
+   times in the big region's 10. On a phone the bubble and two fire toasts lay over the date and the power and water
+   pills for the whole watch, and the one piece of real news — "The Neon Age begins!" — was pushed off the screen by
+   them (the toasts hold two).
+2. ✔ **A new age was a five second toast.** Nothing said what it opened; the Power row in the Green Age still began
+   with Coal Plant and Gas Plant (Solar and Fusion were off the right edge of a phone).
+3. ✔ **The guide line gave up.** With three towns short of water it read "Your town uses more water than it pumps —
+   add a Water Tower or a Pump" for four years, then "…more power than it makes — build another plant" for ten, to a
+   mayor with ₡45,000,000 — no number, the same two buildings in every age. Towns left like that stop growing: 112,000
+   people from 2032 to 2046. And in the last age, once the driving line had been tapped, it showed nothing at all.
+4. **Fires burn most of what they touch.** 188 fires, 148 buildings burnt down (the Smart Age watch); 1,030 and 888
+   in the big region's twelve years: one Fire Station a town does not reach a town of four land tiles. The count is
+   now on June's page and in the guide line (✔ said); the rule itself is unchanged.
+5. **Water has no big answer.** Power grows up (Solar 150 MW, Fusion 3,000 MW); water stays a Tower (250 kL) or a Pump
+   on a shore (900 kL, 15,000 people) in every age — a town of 150,000 wants ten pumps. Needs a new building (a
+   model, a price): not done; the guide now says how many.
+6. **Nothing to spend on** (seen in R7 too) and **the ages race past** — see the numbers.
+7. Frame time was never the trouble: median 16.7 ms on every watch (95th percentile 18–24 ms, 120–540 draws), a
+   phone-sized view included (desktop GPU, CPU not slowed).
+
+### The top three, fixed
+
+- **Quiet, and said once.** An advisor's alarm makes a bubble when it is new, and again after three years if it
+  still stands — not when its number moves. A fire a station will reach says nothing (it goes out; the flames and the siren
+  are on the map); a fire nobody will reach is said once a year, with that town's count ("Fire in Hartstead — no
+  fire station near: 3 buildings lost this year"). June's page lists the towns' losses with a jump to
+  the Fire cover view. Same Smart Age region, first six minutes at ×4: see "after" below.
+- **The age card.** "The Green Age begins": when, and how much sooner research brought it; what is new to build with
+  its numbers — Maglev (500 km/h, joins two towns at 90 % of each other's people against 70 %), Fusion Plant (3,000
+  MW), Air Taxi Port — each row a tap from building it; then the road to the next age. It waits for an open window,
+  like the link card. What an age opened wears "New" and comes first in its tool row.
+- **The guide line always has a next step, with numbers.** "Pinewood's grid is 2,423 kL short of water — add 4 Water
+  Pumps on a shore, or 15 Water Towers" / "Brightstead is 2,480 MW short of power — add 1 Fusion Plant (₡600,000)" —
+  the cheapest set of at most six buildings open in this age that covers the use and 15 % more; a tap flies there,
+  shows the view and picks the building. It now speaks when a grid is short at all (it waited until half the town was
+  dark). Then fire losses; then, when nothing is wrong: a landmark you can build, the next density and the Reach it
+  needs, the region's next name.
+
+### Numbers for the owner (nothing changed)
+
+- **Ages.** The scripted mayor (seed 3, five towns): Smart Age 2031, Green Age 2032, Neon Age 2035 — nine years, 27
+  minutes at ×1, under 7 at ×4. Research a month: +208 (2030, three towns) → +431 (2031) → +825 (2032) → +1,104
+  (2036); thresholds 6,000 / 20,000 / 48,000. Even with nobody touching the Smart Age region (+540 a month) the Green
+  Age came in Apr 2033 and the Neon Age in Aug 2037. The whole climb through the ages can be over before the second
+  town's skyline has rebuilt once.
+- **Money.** ₡583,741 at the Smart Age (2031) → ₡45.9 M in 2046 untouched (+₡215,000 a month from 112,000 people);
+  the big region ₡41 M → ₡246 M in twelve years (+₡1.16 M a month from 620,000 people). The dearest things: Space
+  Elevator ₡4 M, Fusion Plant ₡600,000, maglev ₡4,200 a tile.
+- **Fires.** `firesPerYear` 1.5 per 10,000 people: 620,000 people → about 85 a year; 86 % burnt down in the big
+  region's watch (cover from one station a town).
+- **Water.** 0.06 kL a person: a Pump serves 15,000 people, a Tower 4,200.
+
+### Before → after (the same regions, the same watch)
+
+- The Smart Age region on a desktop, first six minutes at ×4 (2031 → 2046, measured with a fire toast a year for each
+  town and a yearly reminder): toasts 79 → 24, advisor bubbles 76 → 15, and both new ages opened their card. The
+  620,000 people region on a phone, 4.4 minutes: toasts about 230 → 27, bubbles 52 → 10.
+- Then made calmer still (one fire toast a year for the region, a standing alarm repeated after three years): one
+  minute at ×4 on the Smart Age region — about 14 toasts and 16 bubbles before R9, 1 toast and 2 bubbles now.
+- The guide line over the same six minutes: "Pinewood's grid is 2,411 kL short of water — add 4 Water Pumps on a
+  shore, or 15 Water Towers" from the first month (before: "Your town has jobs for you: take the wheel" for a year,
+  then the line without numbers).
+- Pictures: `shots/r9/keep/` — `before-neon-age-begins-phone.png` (the Neon Age begins: two fire toasts and a
+  bubble over the date, no word of the age) against `age-card-phone.png`; `after-guide-and-new-phone.png`.
+
+### Seen, not changed
+
+- A Coal Plant can still be built after the Smart Age and a Gas Plant after the Green Age (the council stops
+  suggesting them — `maxAge` in the data — but the build rule does not read it). The guide's sums leave them out.
+- Toasts sit over the row of pills on a phone (top centre). With one every few seconds that hid the date for good;
+  at a few a year it is a glance.
+- The scripted mayor's towns lose people in the last age (619,000 → 536,000 over five years, then back): fires and
+  dry taps in towns nobody tends. A tended region was not watched.
+- The numbers under "Numbers for the owner" — ages, money, fires, water.

@@ -210,7 +210,7 @@ export function checkAge(S) {
   }
 }
 
-const MILESTONES = [[1000, 'Village'], [5000, 'Town'], [20000, 'City'], [60000, 'Big city'], [150000, 'Metropolis'], [400000, 'Megaregion']];
+export const MILESTONES = [[1000, 'Village'], [5000, 'Town'], [20000, 'City'], [60000, 'Big city'], [150000, 'Metropolis'], [400000, 'Megaregion']];
 function milestones(S, pop) {
   for (const [n, name] of MILESTONES) if (pop >= n && !S.milestones[name]) { S.milestones[name] = S.day; event(S, { kind: 'milestone', name, pop: n }); }
   const linked = S.towns.filter(t => t.links.length).length;

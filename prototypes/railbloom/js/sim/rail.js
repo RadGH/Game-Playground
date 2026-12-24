@@ -275,6 +275,44 @@ export function railClear(S, pid, rect) {
   return gone.length;
 }
 
+/**
+ * Goods between two towns in a month: each town's industry sells to the other's shops (the smaller side of each trade
+ * counts), × freightShare, × freightMatch when an industry, farm or port town trades with a market town.
+ * → { loads, match, perJob (loads per matched job), ab, ba (matched jobs each way) }
+ */
+export function goodsLoads(T, tA, tB) {
+  const makes = t => ['industry', 'farm', 'port'].some(k => (t.spec || []).includes(k)), sells = t => (t.spec || []).includes('market');
+  const match = makes(tA) && sells(tB) || makes(tB) && sells(tA);
+  const perJob = (T.freightShare ?? 0.3) * (match ? (T.freightMatch ?? 1.5) : 1);
+  const ab = Math.min(tA.jobsI || 0, tB.jobsC || 0), ba = Math.min(tB.jobsI || 0, tA.jobsC || 0);
+  return { loads: (ab + ba) * perJob, match, perJob, ab, ba };
+}
+/**
+ * R9 — what a goods line between two towns would do in a month, BEFORE it is built (the depot ghost, the new-line bar
+ * and a line's first month read it): the same sums railMonth makes. S may be the sim's state or the page's mirror.
+ * → { ok, a, b, loads, income, upkeep, net, trains, pays (matched jobs at which one train pays its way),
+ *     hold: { town, what: 'industry' | 'shops', jobs } (the side that holds the bigger trade back) } or { ok: false, why }
+ */
+export function goodsForecast(S, a, b, trains = 1) {
+  const tA = S.towns[a], tB = S.towns[b];
+  if (!tA || !tB) return { ok: false, why: 'Goods need a depot in each of two towns' };
+  if (a === b) return { ok: false, why: `Both depots would serve ${tA.name} — goods need a depot in each of two towns` };
+  const TD = S._D.transit.kinds.freight, g = goodsLoads(S._T, tA, tB);
+  const loads = Math.round(g.loads), income = Math.round(loads * TD.fare), upkeep = trains * TD.trainUpkeep;
+  const [from, to] = g.ab >= g.ba ? [tA, tB] : [tB, tA];
+  const hold = (from.jobsI || 0) <= (to.jobsC || 0) ? { town: from.id, what: 'industry', jobs: from.jobsI || 0 } : { town: to.id, what: 'shops', jobs: to.jobsC || 0 };
+  return { ok: true, a, b, from: from.id, to: to.id, loads, income, upkeep, net: income - upkeep, trains, match: g.match, pays: Math.ceil(upkeep / (TD.fare * g.perJob) / 10) * 10, hold };
+}
+/** The town a new depot at (x, z) would trade with: one that has a depot already (not its own), else the best trade among the others. → id or -1 */
+export function goodsPartner(S, town, pid = null) {
+  const g = graphOf(S);
+  const yards = [...new Set(g.stations().filter(s => s.kind === 'freight').map(s => townNear(S, s.x, s.z, 48)).filter(t => t >= 0 && t !== town))];
+  const pool = yards.length ? yards : S.towns.filter(t => t && t.id !== town && (pid == null || t.owner === pid)).map(t => t.id);
+  let best = -1, bl = -1;
+  for (const id of pool) { const f = goodsForecast(S, town, id); if (f.ok && f.loads > bl) { bl = f.loads; best = id; } }
+  return best;
+}
+
 /** Once a month: riders, fares, upkeep, rail links between towns, the walk-to-a-station map, research riders. */
 export function railMonth(S) {
   const g = graphOf(S), T = S._T, D = S._D;
@@ -315,8 +353,7 @@ export function railMonth(S) {
       const share = {};
       for (let a = 0; a < ts.length; a++) for (let b = a + 1; b < ts.length; b++) {
         const tA = S.towns[ts[a]], tB = S.towns[ts[b]]; if (!tA || !tB) continue;
-        const match = ['industry', 'farm', 'port'].some(k => (tA.spec || []).includes(k)) && (tB.spec || []).includes('market') || ['industry', 'farm', 'port'].some(k => (tB.spec || []).includes(k)) && (tA.spec || []).includes('market');
-        const loads = (Math.min(tA.jobsI || 0, tB.jobsC || 0) + Math.min(tB.jobsI || 0, tA.jobsC || 0)) * (T.freightShare ?? 0.3) * (match ? (T.freightMatch ?? 1.5) : 1);
+        const loads = goodsLoads(T, tA, tB).loads;
         want += loads; share[tA.id] = (share[tA.id] || 0) + loads; share[tB.id] = (share[tB.id] || 0) + loads;
       }
       const cycleMin = Math.max(4, (L.cycle || 600) / 60);

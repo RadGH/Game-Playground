@@ -1,0 +1,62 @@
+// Phaseglass levels: reading the level file, the starting state of a level, which levels are open. Pure.
+import { FIELD, MAX_EMITTERS, MAX_TARGETS, emitters, clampSource, canMove, mirrorSide } from './field.js';
+
+/** The state a level starts in: every light at its listed spot, unflipped unless the level says so. */
+export function startState(level) {
+  return { sources: level.sources.map(s => ({ x: s.x, y: s.y, flip: !!s.flip })) };
+}
+
+/** The state the level file lists as one known answer (the hint and the tests use it). */
+export function answerState(level) {
+  return { sources: level.sources.map((s, i) => { const a = level.answer?.[i] || {}; return { x: a.x ?? s.x, y: a.y ?? s.y, flip: a.flip ?? !!s.flip }; }) };
+}
+
+/** Problems with a level's data (an empty list = fine). */
+export function levelProblems(level) {
+  const out = [], bad = m => out.push(`${level.id || '?'}: ${m}`);
+  if (!level.id || !level.name) bad('needs an id and a name');
+  if (!Array.isArray(level.sources) || !level.sources.length) bad('needs lights');
+  if (!Array.isArray(level.targets) || !level.targets.length) bad('needs targets');
+  if ((level.targets || []).length > MAX_TARGETS) bad(`more than ${MAX_TARGETS} targets`);
+  for (const [i, s] of (level.sources || []).entries()) {
+    if (!['free', 'rail', 'ring', 'fixed'].includes(s.move)) bad(`light ${i}: move "${s.move}"`);
+    if (s.move === 'rail' && !(Array.isArray(s.rail) && s.rail.length === 4)) bad(`light ${i}: a rail light needs rail [x1, y1, x2, y2]`);
+    if (canMove(s)) { const [x, y] = clampSource(s, s.x, s.y); if (Math.hypot(x - s.x, y - s.y) > 1e-6) bad(`light ${i} does not start where it may be`); }
+    if (Math.abs(s.x) > FIELD.w / 2 || Math.abs(s.y) > FIELD.h / 2) bad(`light ${i} is off the field`);
+  }
+  for (const [i, t] of (level.targets || []).entries()) {
+    if (!['bright', 'still'].includes(t.want)) bad(`target ${i}: want "${t.want}"`);
+    if (Math.abs(t.x) > FIELD.maxX || Math.abs(t.y) > FIELD.maxY) bad(`target ${i} is off the field`);
+    for (const m of level.mirrors || []) if (mirrorSide(t.x, t.y, m) <= 0) bad(`target ${i} is behind a mirror`);
+  }
+  if (level.sources && level.targets && emitters(level, startState(level), 99).length > MAX_EMITTERS) bad(`more than ${MAX_EMITTERS} lights and mirror images`);
+  return out;
+}
+
+/** Flat list of levels in play order, each with its chapter and its number in it. */
+export function flatten(book) {
+  const out = [];
+  for (const [c, ch] of book.chapters.entries()) for (const [i, lv] of (ch.levels || []).entries()) out.push({ ...lv, chapter: ch.id, chapterName: ch.name, chapterNo: c + 1, no: i + 1, of: ch.levels.length });
+  return out;
+}
+
+/**
+ * Open levels: everything solved, the first unsolved one, and the one after it (so nobody is ever stuck on one puzzle).
+ * `solved` = a Set or array of level ids.
+ */
+export function openLevels(levels, solved) {
+  const done = solved instanceof Set ? solved : new Set(solved || []);
+  const open = new Set();
+  let spare = 2;
+  for (const lv of levels) {
+    if (done.has(lv.id)) { open.add(lv.id); continue; }
+    if (spare > 0) { open.add(lv.id); spare--; }
+  }
+  return open;
+}
+
+/** The level to play next: the first open one that is not solved, else the last one. */
+export function nextUnsolved(levels, solved) {
+  const done = solved instanceof Set ? solved : new Set(solved || []);
+  return levels.find(l => !done.has(l.id)) || levels[levels.length - 1] || null;
+}

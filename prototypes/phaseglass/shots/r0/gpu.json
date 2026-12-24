@@ -1,0 +1,87 @@
+{
+ "card": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "timer": true,
+ "rows": [
+  {
+   "quality": "low",
+   "visuals": "calm",
+   "pixels": "390 x 844",
+   "megapixels": 0.33,
+   "gpuMs": 0.027,
+   "samples": 40,
+   "calls": 1
+  },
+  {
+   "quality": "low",
+   "visuals": "vivid",
+   "pixels": "390 x 844",
+   "megapixels": 0.33,
+   "gpuMs": 0.104,
+   "samples": 40,
+   "calls": 1
+  },
+  {
+   "quality": "low",
+   "visuals": "wild",
+   "pixels": "390 x 844",
+   "megapixels": 0.33,
+   "gpuMs": 0.161,
+   "samples": 40,
+   "calls": 1
+  },
+  {
+   "quality": "medium",
+   "visuals": "calm",
+   "pixels": "585 x 1266",
+   "megapixels": 0.74,
+   "gpuMs": 0.61,
+   "samples": 40,
+   "calls": 1
+  },
+  {
+   "quality": "medium",
+   "visuals": "vivid",
+   "pixels": "585 x 1266",
+   "megapixels": 0.74,
+   "gpuMs": 0.734,
+   "samples": 40,
+   "calls": 1
+  },
+  {
+   "quality": "medium",
+   "visuals": "wild",
+   "pixels": "585 x 1266",
+   "megapixels": 0.74,
+   "gpuMs": 0.736,
+   "samples": 40,
+   "calls": 1
+  },
+  {
+   "quality": "high",
+   "visuals": "calm",
+   "pixels": "780 x 1688",
+   "megapixels": 1.32,
+   "gpuMs": 1.018,
+   "samples": 40,
+   "calls": 1
+  },
+  {
+   "quality": "high",
+   "visuals": "vivid",
+   "pixels": "780 x 1688",
+   "megapixels": 1.32,
+   "gpuMs": 1.318,
+   "samples": 40,
+   "calls": 1
+  },
+  {
+   "quality": "high",
+   "visuals": "wild",
+   "pixels": "780 x 1688",
+   "megapixels": 1.32,
+   "gpuMs": 1.353,
+   "samples": 40,
+   "calls": 1
+  }
+ ]
+}

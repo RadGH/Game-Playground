@@ -842,6 +842,24 @@
       ]
     },
     {
+      "id": "phaseglass",
+      "group": "prototypes",
+      "title": "Phaseglass",
+      "href": "prototypes/phaseglass/",
+      "folder": "prototypes/phaseglass",
+      "summary": "An abstract puzzle to sink into, made for a phone. Lights send rings across dark water; where rings meet they add up or cancel. Drag the lights until every bud sits in bright water and every hollow in still water. The whole screen is the moving wave pattern, each bud is a note of a chord, and later levels add lights you can turn inside out, rails and a mirror.",
+      "status": "prototype",
+      "statusNote": "Round 0: the first chapter, eight levels",
+      "date": "2026-12-23",
+      "isNew": true,
+      "tags": [
+        "puzzle",
+        "abstract",
+        "shaders",
+        "phone"
+      ]
+    },
+    {
       "id": "larkfield",
       "group": "prototypes",
       "title": "Larkfield",

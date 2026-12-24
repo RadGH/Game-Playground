@@ -1,0 +1,295 @@
+{
+ "_doc": "Phaseglass levels. Units: the field is 9 wide and 16 tall, origin in the middle, y down. A light: x, y, move (fixed | free | rail [x1, y1, x2, y2]), flips (may be tapped to turn its ripples inside out). A target wants \"bright\" (a bud) or \"still\" (a hollow). answer = one known solution per light (null = stays). Made by tools/make-levels.mjs; hand edits are fine (tests/levels.test.mjs checks this file).",
+ "chapters": [
+  {
+   "id": "first-light",
+   "name": "First Light",
+   "line": "Two lights, and the water between them.",
+   "levels": [
+    {
+     "id": "two-stones",
+     "name": "Two Stones",
+     "hint": "Drag the bright light. Wake the bud.",
+     "sources": [
+      {
+       "x": 0,
+       "y": -3.2,
+       "move": "fixed"
+      },
+      {
+       "x": 0,
+       "y": 3.4,
+       "move": "free"
+      }
+     ],
+     "answer": [
+      null,
+      {
+       "x": 1.3,
+       "y": 2.2
+      }
+     ],
+     "targets": [
+      { "x": 0.1, "y": -0.3, "want": "bright" }
+     ]
+    },
+    {
+     "id": "crossing",
+     "name": "Crossing",
+     "hint": "",
+     "sources": [
+      {
+       "x": -1.6,
+       "y": -3.6,
+       "move": "fixed"
+      },
+      {
+       "x": 1.8,
+       "y": 4.2,
+       "move": "free"
+      }
+     ],
+     "answer": [
+      null,
+      {
+       "x": -0.6,
+       "y": 1.9
+      }
+     ],
+     "targets": [
+      { "x": -2.3, "y": 0.6, "want": "bright" },
+      { "x": 2.2, "y": -3.1, "want": "bright" }
+     ]
+    },
+    {
+     "id": "quiet-water",
+     "name": "Quiet Water",
+     "hint": "A hollow ring wants still water.",
+     "sources": [
+      {
+       "x": 1.4,
+       "y": -2.8,
+       "move": "fixed"
+      },
+      {
+       "x": -2,
+       "y": 4,
+       "move": "free"
+      }
+     ],
+     "answer": [
+      null,
+      {
+       "x": -1.1,
+       "y": 0.8
+      }
+     ],
+     "targets": [
+      { "x": 1.2, "y": -4.7, "want": "bright" },
+      { "x": 1, "y": 4.6, "want": "still" }
+     ]
+    },
+    {
+     "id": "the-rail",
+     "name": "The Rail",
+     "hint": "Some lights only slide.",
+     "sources": [
+      {
+       "x": 0.4,
+       "y": -3.4,
+       "move": "fixed"
+      },
+      {
+       "x": -3,
+       "y": 2.6,
+       "move": "rail",
+       "rail": [
+        -3,
+        2.6,
+        3,
+        2.6
+       ]
+      }
+     ],
+     "answer": [
+      null,
+      {
+       "x": 1.35,
+       "y": 2.6
+      }
+     ],
+     "targets": [
+      { "x": 2.7, "y": 5, "want": "bright" },
+      { "x": 1.2, "y": -1.5, "want": "bright" },
+      { "x": -2.6, "y": 1, "want": "still" }
+     ]
+    },
+    {
+     "id": "turnabout",
+     "name": "Turnabout",
+     "hint": "Tap a light to turn its ripples inside out.",
+     "sources": [
+      {
+       "x": -1.5,
+       "y": -2.4,
+       "move": "fixed"
+      },
+      {
+       "x": 1.3,
+       "y": 3.2,
+       "move": "fixed",
+       "flips": true
+      }
+     ],
+     "answer": [
+      null,
+      {
+       "flip": true
+      }
+     ],
+     "targets": [
+      { "x": 0.4, "y": -4.7, "want": "bright" },
+      { "x": -1.1, "y": 2.9, "want": "bright" },
+      { "x": -1.7, "y": 5.1, "want": "still" }
+     ]
+    },
+    {
+     "id": "three-voices",
+     "name": "Three Voices",
+     "hint": "",
+     "sources": [
+      {
+       "x": 0,
+       "y": -4.4,
+       "move": "fixed"
+      },
+      {
+       "x": -2.6,
+       "y": 4.6,
+       "move": "free"
+      },
+      {
+       "x": 2.6,
+       "y": 4.6,
+       "move": "free",
+       "flips": true
+      }
+     ],
+     "answer": [
+      null,
+      {
+       "x": -2.1,
+       "y": 0.6
+      },
+      {
+       "x": 1.7,
+       "y": 2.3,
+       "flip": false
+      }
+     ],
+     "targets": [
+      { "x": 3.5, "y": 2.6, "want": "bright" },
+      { "x": 2.7, "y": -0.4, "want": "bright" },
+      { "x": -0.3, "y": 0.8, "want": "still" }
+     ]
+    },
+    {
+     "id": "looking-glass",
+     "name": "Looking Glass",
+     "hint": "A mirror holds a second light.",
+     "sources": [
+      {
+       "x": 2.4,
+       "y": 3.8,
+       "move": "free"
+      }
+     ],
+     "answer": [
+      {
+       "x": -0.5,
+       "y": -0.6
+      }
+     ],
+     "targets": [
+      { "x": 1.2, "y": 0.5, "want": "bright" },
+      { "x": 3.3, "y": -1.8, "want": "bright" },
+      { "x": 0.4, "y": -3.2, "want": "still" }
+     ],
+     "mirrors": [
+      {
+       "x1": -2.6,
+       "y1": 8,
+       "x2": -2.6,
+       "y2": -8
+      }
+     ]
+    },
+    {
+     "id": "first-chord",
+     "name": "First Chord",
+     "hint": "",
+     "sources": [
+      {
+       "x": 2.2,
+       "y": -4.4,
+       "move": "free",
+       "flips": true
+      },
+      {
+       "x": -2.4,
+       "y": 4.4,
+       "move": "rail",
+       "rail": [
+        -2.4,
+        4.4,
+        3.2,
+        1.6
+       ]
+      }
+     ],
+     "answer": [
+      {
+       "x": 0.2,
+       "y": -2.2,
+       "flip": true
+      },
+      {
+       "x": 1.2,
+       "y": 2.686
+      }
+     ],
+     "targets": [
+      { "x": 3.2, "y": 4.7, "want": "bright" },
+      { "x": 1.9, "y": 3.6, "want": "bright" },
+      { "x": 2, "y": -1.4, "want": "still" }
+     ],
+     "mirrors": [
+      {
+       "x1": -3,
+       "y1": 8,
+       "x2": -3,
+       "y2": -8
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "later": [
+  {
+   "id": "looking-glasses",
+   "name": "Looking Glasses",
+   "line": "Two mirrors make a ring of lights."
+  },
+  {
+   "id": "colours",
+   "name": "Colours",
+   "line": "Red water only meets red water."
+  },
+  {
+   "id": "drift",
+   "name": "Drift",
+   "line": "Lights that will not hold still."
+  }
+ ]
+}

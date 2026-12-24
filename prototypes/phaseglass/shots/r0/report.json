@@ -1,0 +1,117 @@
+{
+ "when": "2026-12-24T06:01:49.527Z",
+ "runs": {
+  "phone": {
+   "when": "2026-12-24T06:00:25.203Z",
+   "frames": {
+    "title": {
+     "n": 180,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "play": {
+     "n": 240,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "wild": {
+     "n": 150,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "calm": {
+     "n": 150,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    }
+   },
+   "audio": {
+    "ready": true,
+    "failed": false,
+    "context": "running"
+   },
+   "quality": "medium",
+   "lag": {
+    "seconds": 25,
+    "fps": 59,
+    "frameMs": {
+     "median": 17,
+     "p95": 18,
+     "p99": 318,
+     "worst": 767
+    },
+    "stalls": {
+     "total": 11,
+     "over100": 11,
+     "over250": 11,
+     "withCompile": 0,
+     "withUploads": 0,
+     "withMemoryDrop": 0,
+     "mostlyUpdate": 1
+    }
+   },
+   "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "errors": []
+  },
+  "desktop": {
+   "when": "2026-12-24T06:01:49.676Z",
+   "frames": {
+    "title": {
+     "n": 180,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "play": {
+     "n": 240,
+     "median": 16.7,
+     "p95": 16.8,
+     "worst": 16.8
+    },
+    "wild": {
+     "n": 150,
+     "median": 16.7,
+     "p95": 16.8,
+     "worst": 16.8
+    },
+    "calm": {
+     "n": 150,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    }
+   },
+   "audio": {
+    "ready": true,
+    "failed": false,
+    "context": "running"
+   },
+   "quality": "high",
+   "lag": {
+    "seconds": 24,
+    "fps": 59,
+    "frameMs": {
+     "median": 17,
+     "p95": 18,
+     "p99": 18,
+     "worst": 49
+    },
+    "stalls": {
+     "total": 0,
+     "over100": 0,
+     "over250": 0,
+     "withCompile": 0,
+     "withUploads": 0,
+     "withMemoryDrop": 0,
+     "mostlyUpdate": 0
+    }
+   },
+   "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "errors": []
+  }
+ }
+}

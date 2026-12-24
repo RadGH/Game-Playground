@@ -1,0 +1,12 @@
+{
+  "_doc": "Every number that sets Phaseglass's feel. Read through loadTuning (js/main.js) every time it is used. Panel: the ` key or ?tune. Changes go through tools/apply-tune.mjs phaseglass and docs/feel-log.md. The levels were placed for bright 0.72 / still 0.12 / wavelength 2: after changing those, run node prototypes/phaseglass/tools/make-levels.mjs --check.",
+  "bright": { "value": 0.72, "min": 0.5, "max": 0.95, "step": 0.01, "label": "Bud opens at", "group": "Rules", "unit": "of full light", "note": "Lower = wider bright bands, easier." },
+  "still": { "value": 0.12, "min": 0.02, "max": 0.3, "step": 0.01, "label": "Hollow calms at", "group": "Rules", "unit": "of full light", "note": "Higher = wider still bands, easier." },
+  "hold": { "value": 0.6, "min": 0.1, "max": 2, "step": 0.05, "label": "Time to fill a target", "group": "Rules", "unit": "s", "note": "How long a target must stay content before it counts." },
+  "wavelength": { "value": 2, "min": 1, "max": 4, "step": 0.1, "label": "Ripple spacing", "group": "Rules", "unit": "units", "note": "For levels that do not set their own." },
+  "dragGain": { "value": 1, "min": 0.4, "max": 1.5, "step": 0.05, "label": "Drag speed", "group": "Feel", "unit": "x", "note": "1 = the light moves as far as the finger." },
+  "keySpeed": { "value": 3, "min": 1, "max": 8, "step": 0.25, "label": "Key and stick speed", "group": "Feel", "unit": "units/s", "note": "Shift and the right stick move at a fifth of this." },
+  "solvedCardDelay": { "value": 1.6, "min": 0.3, "max": 5, "step": 0.1, "label": "Wait before Next shows", "group": "Feel", "unit": "s", "note": "Time to watch the bloom." },
+  "reducedMotionSpeed": { "value": 0.12, "min": 0, "max": 0.5, "step": 0.01, "label": "Ripple speed with Reduce motion", "group": "Look", "unit": "x", "note": "0 = frozen water." },
+  "autoStepMs": { "value": 22, "min": 17, "max": 40, "step": 1, "label": "Auto quality: slow frame", "group": "Look", "unit": "ms", "note": "A middle frame over this for 2.5 s steps the picture quality down." }
+}

@@ -16,7 +16,8 @@
     { "title": "Barlow", "author": "Jeremy Tribby", "license": "SIL Open Font License 1.1", "licenseUrl": "https://openfontlicense.org", "url": "https://fonts.google.com/specimen/Barlow", "games": ["hullforge", "farhaul"] },
     { "title": "Barlow Condensed", "author": "Jeremy Tribby", "license": "SIL Open Font License 1.1", "licenseUrl": "https://openfontlicense.org", "url": "https://fonts.google.com/specimen/Barlow+Condensed", "games": ["overdrive-frame"] },
     { "title": "Orbitron", "author": "Matt McInerney", "license": "SIL Open Font License 1.1", "licenseUrl": "https://openfontlicense.org", "url": "https://fonts.google.com/specimen/Orbitron", "games": ["arcline"] },
-    { "title": "Exo 2", "author": "Natanael Gama", "license": "SIL Open Font License 1.1", "licenseUrl": "https://openfontlicense.org", "url": "https://fonts.google.com/specimen/Exo+2", "games": ["arcline", "farhaul"] }
+    { "title": "Exo 2", "author": "Natanael Gama", "license": "SIL Open Font License 1.1", "licenseUrl": "https://openfontlicense.org", "url": "https://fonts.google.com/specimen/Exo+2", "games": ["arcline", "farhaul"] },
+    { "title": "Outfit", "author": "Rodrigo Fuenzalida (Outfit Fonts)", "license": "SIL Open Font License 1.1", "licenseUrl": "https://openfontlicense.org", "url": "https://fonts.google.com/specimen/Outfit", "games": ["phaseglass"] }
    ]
   },
   {
@@ -54,7 +55,8 @@
    "id": "code",
    "title": "Code libraries",
    "items": [
-    { "title": "three.js", "author": "three.js authors", "license": "MIT", "licenseUrl": "https://github.com/mrdoob/three.js/blob/dev/LICENSE", "url": "https://threejs.org", "games": ["fellhost", "arcline", "overdrive-frame", "wyrmroad", "bannerline", "emberveil", "farhold", "frontier-foundry", "grimring", "hullforge", "knockabout", "oddhaven", "roverlands", "rogueloot", "thousandvale", "tumblefair", "oathwild", "deepmark", "farhaul"] },
+    { "title": "three.js", "author": "three.js authors", "license": "MIT", "licenseUrl": "https://github.com/mrdoob/three.js/blob/dev/LICENSE", "url": "https://threejs.org", "games": ["phaseglass", "fellhost", "arcline", "overdrive-frame", "wyrmroad", "bannerline", "emberveil", "farhold", "frontier-foundry", "grimring", "hullforge", "knockabout", "oddhaven", "roverlands", "rogueloot", "thousandvale", "tumblefair", "oathwild", "deepmark", "farhaul"] },
+    { "title": "Tone.js", "author": "Yotam Mann and contributors", "license": "MIT", "licenseUrl": "https://github.com/Tonejs/Tone.js/blob/dev/LICENSE.md", "url": "https://tonejs.github.io", "games": ["phaseglass"] },
     { "title": "Fluffy tree technique (camera-facing leaf tufts)", "author": "Michael Dougall (douges.dev), after Pontus Karlsson; leoawen/fluffytree-threejs", "license": "Technique only (no code copied); fluffytree-threejs is MIT", "licenseUrl": "https://github.com/leoawen/fluffytree-threejs", "url": "https://douges.dev/blog/threejs-trees-1", "games": ["fellhost", "oathwild", "deepmark", "farhaul", "wyrmroad"] },
     { "title": "cannon-es", "author": "Stefan Hedman and the pmndrs contributors", "license": "MIT", "licenseUrl": "https://github.com/pmndrs/cannon-es/blob/master/LICENSE", "url": "https://github.com/pmndrs/cannon-es", "games": ["knockabout"] },
     { "title": "Rapier", "author": "Dimforge", "license": "Apache 2.0", "licenseUrl": "https://www.apache.org/licenses/LICENSE-2.0", "url": "https://rapier.rs", "games": ["oddhaven", "roverlands"] },

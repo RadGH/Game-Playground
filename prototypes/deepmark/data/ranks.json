@@ -49,6 +49,15 @@
     "maxHpPct": 2,
     "armorPct": 3
    }
+  },
+  "bard": {
+   "name": "Road-hardened",
+   "fromLevel": 11,
+   "perLevel": {
+    "maxHpPct": 3.4,
+    "armorPct": 4.2
+   },
+   "_doc": "Round D12 (tests/boss-sim.mjs --act all, 6 fights a boss): the bard lost most to bosses - 53 of 72 fights, 2 of 6 against the colossus, 4 against the wyrm and the dust king - with the least health of any class (500-700 at level 25 against 800-1300) and the least armour, in fights that last 70-110 s; his damage is middling (tests/class-dps.mjs: 1660 a second at 20), so it is the health. A travelling player toughened by the road: from level 11 (act 1 and its tuned bosses are untouched) +3.4 % health and +4.2 % armour a level -> 61 of 72 (the colossus 5, the wyrm 6, the dust king 5; the abbot still 3, as hard as he is for a warrior). From level 1 at 2.5 / 3 he won 68 but Lord Hadric stopped being the hardest boss of act 1; at this strength every act keeps its order."
   }
  }
 }

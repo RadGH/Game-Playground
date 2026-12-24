@@ -54,14 +54,14 @@ test('act 3 opens on Morrowmaw: Highmere shut until the Sunken Cathedral is clea
   assert.equal(zoneState(D, c, 'glassbarrens').state, 'open');
   for (const id of [...ACT3, 'highmere']) assert.equal(homeOf(D, id), 'highmere');
   assert.ok(actsShown(D).some(a => a.id === 'act3'), 'act 3 has its tab on the map');
-  const M = actMap(D, c, 'act3'); assert.equal(M.hub.name, 'Highmere'); assert.deepEqual(M.zones.map(z => z.id), ACT3);
+  const M = actMap(D, c, 'act3'); assert.equal(M.hub.name, 'Highmere'); assert.deepEqual(M.zones.map(z => z.id).slice(0, 3), ACT3);
 });
 
 test('act 3 rises 21-25: the zones in order, their dungeons inside them, the bosses at 24, 25 and the middle boss at 26', () => {
   const L = zoneList(D).filter(z => z.act === 'act3');
-  assert.deepEqual(L.map(z => z.id), ACT3);
+  assert.deepEqual(L.map(z => z.id).slice(0, 3), ACT3, 'the first half (round D12 adds two more)');
   let last = 20;
-  for (const z of L) { assert.ok(z.levels[0] >= last && z.levels[1] <= 25, `${z.id} ${z.levels}`); last = z.levels[0]; }
+  for (const z of L.slice(0, 3)) { assert.ok(z.levels[0] >= last && z.levels[1] <= 25, `${z.id} ${z.levels}`); last = z.levels[0]; }
   const want = { windscour: 24, rimewood: 25, glassbarrens: 26 };
   for (const id of ACT3) { const d = dungeonOf(D, id, 0); assert.equal(floorLevels(d.levels, d.floors).at(-1) + D.world.bossStep, want[id], id); }
   assert.ok(dungeonOf(D, 'glassbarrens', 0).midBoss);

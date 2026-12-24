@@ -216,7 +216,7 @@ Sunken Chapel 12-13 → Mirewood 12-14 (opens on the fens' named elite) and the 
 the Hollow is cleared) and the Drowned Abbey 14-15 with the act's middle boss at 16; the second half, round D10 — the Saltreach 16-18 (opens once the abbey is cleared, by a shore road east off Greymere) and
 the Wreckers' Caves 17-18 with Captain Vell at 19 → the Duskmouth 18-20 (opens on the Saltreach's named elite) and the Sunken
 Cathedral 18-20 with the act boss, Morrowmaw the Duskwater Wyrm, at 22),
-act 3 "The High Barrens" 21-30 (hub Highmere, round D11: opens once Morrowmaw falls, by a road east off the Duskmouth; its first half — the Windscour 21-22 and the Dust Kings' Tombs 22-23 (Varnoth the Dust-Crowned at 24) → Rimewood 22-24 (opens on the Windscour's named elite) and the Rime Halls 23-24 (Hrimmar the Rime Troll at 25) → the Glass Barrens 24-25 (opens once the Rime Halls are cleared) and the Glassfall Vault 23-25 with the act's middle boss, the Shardbound Colossus, at 26; the second half, 26-30 with the act boss, later). Each place belongs to its act's town (`zones.js homeOf`): walking back,
+act 3 "The High Barrens" 21-30 (hub Highmere, round D11: opens once Morrowmaw falls, by a road east off the Duskmouth; its first half — the Windscour 21-22 and the Dust Kings' Tombs 22-23 (Varnoth the Dust-Crowned at 24) → Rimewood 22-24 (opens on the Windscour's named elite) and the Rime Halls 23-24 (Hrimmar the Rime Troll at 25) → the Glass Barrens 24-25 (opens once the Rime Halls are cleared) and the Glassfall Vault 23-25 with the act's middle boss, the Shardbound Colossus, at 26; the second half, round D12 — the Stonewood 26-28 (opens once the vault is cleared, by the old kings' road east off the Glass Barrens) and the Stoneroot Deep 27-28 with Gorvash Cinderhand at 29 → the Cinderscar 28-30 (opens on the Stonewood's named elite) and the Crownfire Deep 28-30 with the act boss, Ordrun the Star-Called, at 32). Each place belongs to its act's town (`zones.js homeOf`): walking back,
 waking after a fall and "Return to …" go there; the map shows a tab per act reached. Then **The Endless Deep** (§8).
 
 Dungeons are generated per visit (`js/rules/briefs.js`: template + seed + level range + size → a Dungeon Kit brief →
@@ -604,5 +604,52 @@ dungeons" — our own words and numbers (illustrative, in `data/world.json endle
   - **Tests**: `d11.test` (10), `net.test` D11, `act3-pack.test`, `boss-sim.test` D11 (unit 135 / 135), `d11-flow.mjs` (34 / 34 desktop
     and phone, 0 errors), `coop-flow.mjs` act-3 leg (all ok: both pages up to Highmere, the Windscour's variants coloured on the guest's
     page, both down in the same tombs), `contrast.mjs` (Highmere, the three zones, the three dungeons).
-- **Next** — act 3's second half (26-30, the act boss); the Endless Deep borrowing act 3's dungeons past the cap (deep-sim first); the bard against the middle bosses.
+- **D12 (2026-12-23) — act 3 "The High Barrens", second half, the act boss; the deep past the cap; the bard's class fix.** What landed:
+  - **The story the act ends on**: when the cold came down on the Barrens (Rimewood), the last High King, Ordrun, called a star out
+    of the sky to warm his land. It broke over the plateau (the Glass Barrens), turned his hunting forest to stone in a night (the
+    Stonewood) and its heart struck his hall (the Cinderscar). He still stands in its fire with his burned court; the Glassfall
+    cult, the Ashmark clans and the walking dust kings all answer to him, and he is calling again.
+  - **The Stonewood** (26-28, `petrified_forest`: dead grey trunks close along a pale dressed-stone road, a dry gully under a
+    footbridge, the stone-cutters' camp — Halla Durn; opens once the Glassfall Vault is cleared, by `glassbarrens.ends.east`, off the
+    road short of the tower by a signpost — the Greymere → Saltreach pattern), **the Stoneroot Deep** (`stoneroot`, caverns, 27-28)
+    and **Gorvash Cinderhand** (29, the Goblin Warchief's body burned red, drawn 1.6 times its 1.35 m: cleaver sweep, cinder fist,
+    the warchief's rush; at half "the clans answer": burning chains, hot coals, an Ashmark orc and two goblins).
+  - **The Cinderscar** (28-30, `volcanic_ashlands` with an `ash_plain` belt, Highmere's last watchfire — Serjeant Dag Holloway;
+    opens on the Stonewood's named champion; the High King's burned hall where the road ends — House Kit ruin in `basalt-block`,
+    a new `keep.stone` pass-through in `fields.js`), **the Crownfire Deep** (`crownfire`, caverns with the kit's fire rooms — bone
+    pits, clutch chambers — three floors 28-30) and **the act boss, Ordrun the Star-Called** (32) in the Dungeon Kit's **lair arena**
+    (54 × 48 m with a lake of fire; nobody is placed in it and nobody walks into it: the kit's pits are not floor): the dust kings'
+    body (the Barrow King's model, as Varnoth's) drawn 1.4 times (2.9 m beside a 1.8 m hero) in white-gold. **Four phases** (from
+    100 / 70 / 40 / 15 %): the last High King (burning blade, the king strides, the crown's weight) → the court that burned (the
+    king's command ring, falling stars, star fire; a burned guard and two archers) → the star answers (falling stars, the crater
+    shakes, star bursts; a slag golem and two cinder drakes) → the crown burns out (crown of fire, every 3.8 s, 18 % faster; two
+    cultists). Every blow one of Oathwild's marked specials reshaped per phase, in fire.
+  - **Drawn size**: a `bosses.json` monster row may carry `size` (`js/client/foes.js grow`: the body's drawn scale, which the
+    boss bar's height, the outline and the ground ring already follow) — lessons rule 21 / 84: a king and a warchief stand over a hero.
+  - **Ten variants** on existing bodies (`of` + `recolour`): stonebark, cinder hound (a wolf is dark grey: `lift` so its fur takes
+    the colour), Ashmark goblin / sneak / shaman / orc, basalt ogre, slag golem, cinder drake, burned guard.
+  - **Quests** (6): the warden's old kings' road (clear the Stoneroot Deep), Halla's Ashmark champion (slay) and the stone-cutters'
+    charter (item, where the warchief falls), Serjeant Holloway's thing in the ash (slay), the watchman who went down (free Corin
+    Pike in the Crownfire Deep) and the Star-Called (clear, handed in to the warden: four pieces, 2,000 gold).
+  - **How the act ends** (as acts 1 and 2 do, and there is no act 4 to open): climbing out, the game says the High Barrens are free
+    (`main.js CLEARED_SAYS`); the watch serjeant sends you to the warden; the warden's reward; after it his words point at the
+    Endless Deep (`talk.json hm-warden act-after`), which now holds what you fought up here.
+  - **The Endless Deep past the cap** (`world.json endless.templatesLater`): the tombs, the rime halls and the vault join the mix from
+    depth 24, the Stoneroot and Crownfire Deeps from 28; depths 1-23 build exactly as before (the guardians are the same three; a depth's packs are drawn from the new rosters past 24: numbers under Balance).
+  - **The bard against bosses** (`boss-sim.mjs --act all`, 6 fights a boss, before): 53 of 72 — Hadric 3, Corvin 4, the abbot 3, the
+    wyrm 4, Varnoth 4, the colossus 2 — winning at 80-100 % health or dying with the boss at 20-55 %: the least health of any class
+    (500-700 at level 25 against 800-1300) and the least armour, in 70-110 s fights; his damage is middling (`class-dps`: 1660 a
+    second at 20, over the cleric and the mage). Fix, Deepmark-side like the mage's: `ranks.json classMods.bard` — **Road-hardened**,
+    from level 11 +3.4 % health and +4.2 % armour a level (level 25: +51 % / +63 %), its own line on the sheet. After: **61 of 72**
+    (the colossus 5, the wyrm 6, Varnoth 5, Vell 6; the abbot still 3; act 1 unchanged). Tried and dropped: from level 1 at 2.5 / 3
+    (68 of 72, but Lord Hadric stopped being act 1's hardest boss, and making him harder cost the rogue a win). Every act's
+    hardest-boss order holds.
+  - **Balance**: `boss-sim --act 3b` — Gorvash 1.25 / 0.7 → 42 of 48, 61 s (at 0.85 / 0.45 a blade killed him in 9-18 s); Ordrun
+    0.75 / 0.2 → 37 of 48 (rogue 3, mage 3, bard 4), 79 s, the hardest of the act (at 1.1 / 0.3: 27 of 48 and three minutes for a
+    cleric). Packs (`act2-pack-sim --act 3`): the Stonewood 1.8 / 1.8 → 102 of 112 (at 1.4 / 1.5 a blade cleared a pack in 2 s),
+    the Cinderscar 1.65 / 1.7 → 91 of 96. Knock-ons of the bard's fix (he had been the only one who ever fell there, and the tests ask that somebody does): Captain Vell 0.85 / 0.45 → 0.85 / 0.6 (45 of 48, mage 4, bard 5; at 1 / 0.7 the mage won 2) and the Windscour's packs 1.45 / 1.6 → 1.7 / 2 (109 of 112). The deep (`deep-sim` 4 fights, before → after): depths 1-21 the same packs and guardians; at depth 30 the strongest packs won 22 → 19 of 32 and at 40 21 → 18 (act 3's ogres, golems and guards in the mix), the three guardians unchanged.
+  - **Looks fixed on the way**: both new caverns' floors read near black at first (floor tints raised: the arena's cobbles and the
+    fire now read); the Cinderscar's light raised and its monsters' glow lowered (they read white); the world map's row fits six
+    stops on a wide screen (it cut the sixth card off).
+- **Next** — a real-phone look at the new places; an act 4 or the deep's own guardians from act 3's bosses; the abbot against the bard; the boss bar's long names on a phone.
 - **Parked (owner)** — item professions other than enchanting.

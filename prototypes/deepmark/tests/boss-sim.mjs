@@ -13,7 +13,7 @@
 // a player who sees most warnings, not all). Open ground: no walls (the boss room is open in the game too).
 //
 // Reports per boss and class: wins of N fights, time to kill (s), deaths (fights lost), flask sips, health left.
-//   node prototypes/deepmark/tests/boss-sim.mjs [fights=6] [--boss mire_lord] [--dodge 0.6] [--act 2|2b|3|all]   (boss-sim.test.mjs holds the bounds)
+//   node prototypes/deepmark/tests/boss-sim.mjs [fights=6] [--boss mire_lord] [--dodge 0.6] [--act 2|2b|3|3b|all]   (boss-sim.test.mjs holds the bounds)
 import { readFileSync } from 'node:fs';
 import { bootDeepmark } from '../js/rules/boot.js';
 import { createHero, gainXp, CLASS_ORDER } from '../js/rules/hero.js';
@@ -56,6 +56,11 @@ export const BOSSES_ACT3 = [
   { id: 'dusttombs', zone: 'windscour', hero: 23, name: "The Dust Kings' Tombs" },
   { id: 'rimehalls', zone: 'rimewood', hero: 24, name: 'The Rime Halls' },
   { id: 'glassvault', zone: 'glassbarrens', hero: 25, name: 'The Glassfall Vault' },
+];
+/** Round D12: act 3's second half — the Ashmark warchief and the act boss, Ordrun the Star-Called (met at the cap, 30, two under him). */
+export const BOSSES_ACT3B = [
+  { id: 'stoneroot', zone: 'stonewood', hero: 28, name: 'The Stoneroot Deep' },
+  { id: 'crownfire', zone: 'cinderscar', hero: 30, name: 'The Crownfire Deep' },
 ];
 
 /** A hero of `cls` at `level` as a player has them by then (see the top of this file). */
@@ -198,7 +203,7 @@ export async function runBossSim({ fights = 6, only = null, dodge = 0.6, classes
   const { rules, D } = booted || await bootDeepmark({ seed: 7 });
   if (tune) D.bosses.tune = { ...(D.bosses.tune || {}), ...tune };     // (trying numbers before they go into data/bosses.json)
   const out = [];
-  for (const b of act === 2 ? BOSSES_ACT2 : act === '2b' ? BOSSES_ACT2B : act === 3 || act === '3' ? BOSSES_ACT3 : act === 'all' ? [...BOSSES, ...BOSSES_ACT2, ...BOSSES_ACT2B, ...BOSSES_ACT3] : BOSSES) {
+  for (const b of act === 2 ? BOSSES_ACT2 : act === '2b' ? BOSSES_ACT2B : act === 3 || act === '3' ? BOSSES_ACT3 : act === '3b' ? BOSSES_ACT3B : act === 'all' ? [...BOSSES, ...BOSSES_ACT2, ...BOSSES_ACT2B, ...BOSSES_ACT3, ...BOSSES_ACT3B] : BOSSES) {
     if (only && b.id !== only && b.zone !== only) continue;
     const packs = Array.from({ length: fights }, (_, i) => bossPack(D, b, 11 + i * 53));
     for (const cls of classes) {
@@ -212,7 +217,7 @@ export async function runBossSim({ fights = 6, only = null, dodge = 0.6, classes
 
 if (import.meta.url === `file:///${process.argv[1]?.replace(/\\/g, '/').replace(/^\//, '')}`) {
   const a = process.argv.slice(2), opt = k => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : null; };
-  const r = await runBossSim({ fights: Number(a.find(x => /^\d+$/.test(x))) || 6, only: opt('--boss'), dodge: opt('--dodge') != null ? Number(opt('--dodge')) : 0.6, act: ['all', '2b', '3'].includes(opt('--act')) ? opt('--act') : opt('--boss') && BOSSES_ACT3.some(b => b.id === opt('--boss') || b.zone === opt('--boss')) ? '3' : opt('--boss') && BOSSES_ACT2B.some(b => b.id === opt('--boss') || b.zone === opt('--boss')) ? '2b' : Number(opt('--act') || (opt('--boss') && BOSSES_ACT2.some(b => b.id === opt('--boss') || b.zone === opt('--boss')) ? 2 : 1)) });
+  const r = await runBossSim({ fights: Number(a.find(x => /^\d+$/.test(x))) || 6, only: opt('--boss'), dodge: opt('--dodge') != null ? Number(opt('--dodge')) : 0.6, act: ['all', '2b', '3', '3b'].includes(opt('--act')) ? opt('--act') : opt('--boss') && BOSSES_ACT3B.some(b => b.id === opt('--boss') || b.zone === opt('--boss')) ? '3b' : opt('--boss') && BOSSES_ACT3.some(b => b.id === opt('--boss') || b.zone === opt('--boss')) ? '3' : opt('--boss') && BOSSES_ACT2B.some(b => b.id === opt('--boss') || b.zone === opt('--boss')) ? '2b' : Number(opt('--act') || (opt('--boss') && BOSSES_ACT2.some(b => b.id === opt('--boss') || b.zone === opt('--boss')) ? 2 : 1)) });
   let last = '';
   for (const v of r) {
     if (v.dungeon !== last) { console.log(`\n${v.boss} (level ${v.bossLevel}, ${v.bossHp} health) — heroes at level ${v.hero}`); last = v.dungeon; }

@@ -419,7 +419,7 @@ body.dm-winopen .dm-names, body.dm-winopen .dm-stick, body.dm-winopen .dm-tbtns,
 .dm-map-head p { margin: 4px 0 0; color: var(--uk-dim, #b3a596); }
 .dm-map-acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 10px; }
 .dm-map-acts .dm-btn { min-height: 44px; }
-.dm-map-path { list-style: none; margin: 0; padding: 18px 4px 8px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(170px, 1fr); gap: 14px; position: relative; overflow-x: auto; }
+.dm-map-path { list-style: none; margin: 0; padding: 18px 4px 8px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(140px, 1fr); gap: 12px; position: relative; overflow-x: auto; }
 .dm-map-path::before { content: ''; position: absolute; left: 30px; right: 30px; top: 33px; height: 4px; border-radius: 2px; background: repeating-linear-gradient(90deg, #8a6c42 0 14px, transparent 14px 22px); opacity: .8; }
 .dm-map-stop { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 10px; }
 .dm-map-step { position: relative; z-index: 1; width: 34px; height: 34px; margin-left: 10px; border-radius: 50%; display: grid; place-items: center; font: 700 15px 'Cinzel', Georgia, serif;

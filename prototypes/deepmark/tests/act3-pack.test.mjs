@@ -5,10 +5,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { runAct2PackSim } from './act2-pack-sim.mjs';
 
-test('act 3\'s packs: beatable by every class, not a walkover, few draughts (3 zones x 8 classes, 2 road plans)', async () => {
+test('act 3\'s packs: beatable by every class, not a walkover, few draughts (5 zones x 8 classes, 2 road plans)', async () => {
   const r = await runAct2PackSim({ seeds: 2, act: 'act3' });
   const zones = [...new Set(r.map(v => v.zone))];
-  assert.deepEqual(zones, ['windscour', 'rimewood', 'glassbarrens']);
+  assert.deepEqual(zones, ['windscour', 'rimewood', 'glassbarrens', 'stonewood', 'cinderscar']);   // (round D12: the second half too)
   for (const z of zones) {
     const rows = r.filter(v => v.zone === z);
     for (const v of rows) {

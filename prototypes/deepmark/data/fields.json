@@ -3582,11 +3582,11 @@
     }
    ],
    "weight": {
-    "hp": 1.45,
-    "dmg": 1.6
+    "hp": 1.7,
+    "dmg": 2
    },
    "_elitesDoc": "Round D11 (tests/act2-pack-sim.mjs --act 3): a pack's first member is its elite past eliteFrom — a champion hill ogre or dust golem at 22 beat the bard 5 times in 14, so the big ones walk behind a lighter leader",
-   "weightDoc": "Round D11 (act2-pack-sim --act 3): with the big ones walking behind a lighter leader, 1.45 / 1.6 — every class wins 13-14 of 14, the bard falls once"
+   "weightDoc": "Round D11 (act2-pack-sim --act 3): with the big ones walking behind a lighter leader, 1.45 / 1.6 — every class wins 13-14 of 14, the bard falls once. Round D12: with the bard road-hardened nobody fell here any more (112 of 112) - 1.7 / 2 -> 109 of 112, winners keep 78-98 % health"
   },
   "air": {
    "fog": "#c9a084",
@@ -3966,6 +3966,12 @@
     "at": 0.58,
     "side": 1,
     "off": 5.5
+   },
+   {
+    "kind": "signpost",
+    "at": 0.86,
+    "side": 1,
+    "off": 5
    }
   ],
   "waystone": {
@@ -3991,6 +3997,15 @@
     "name": "Rimewood",
     "at": 0.005,
     "to": "rimewood"
+   },
+   "east": {
+    "name": "The old kings' road east to the Stonewood",
+    "at": 0.86,
+    "side": 1,
+    "off": 9,
+    "to": "stonewood",
+    "blocked": "The Shardbound Colossus guards the vault under the tower, and its glass grows across the old kings' road. Break it and the way east to the Stonewood is open.",
+    "_doc": "Round D12: the way on to the act's second half, off the road short of the tower (a signpost beside it); opens once the vault is cleared."
    }
   },
   "arrive": {
@@ -4002,6 +4017,11 @@
    "waystone": {
     "facing": -1.5708,
     "why": "The Glass Barrens waystone"
+   },
+   "east": {
+    "at": 0.84,
+    "facing": -1.5708,
+    "why": "The Glass Barrens"
    }
   },
   "camp": {
@@ -4182,6 +4202,613 @@
    "exposure": 1,
    "outline": "#120c08",
    "_doc": "a thin violet-grey light high on the plateau; pale stony ground, so a near-black outline"
+  }
+ },
+ "stonewood": {
+  "name": "The Stonewood",
+  "zone": "stonewood",
+  "biome": "petrified_forest",
+  "woodBiome": "petrified_forest",
+  "length": 230,
+  "_doc": "Round D12: the High Kings' hunting forest, turned to stone in a night when the star came down — grey trunks standing like pillars, fallen logs of banded stone, pale dust; the stone-cutters' camp by the road, the Ashmark clans (goblins and orcs burned grey) raiding out of the caves under the roots.",
+  "bounds": [
+   -16,
+   -66,
+   246,
+   66
+  ],
+  "walkBounds": [
+   -2,
+   -42,
+   236,
+   42
+  ],
+  "road": {
+   "every": 23,
+   "wiggle": 6,
+   "width": 4.2,
+   "surface": [
+    "limestone",
+    "#cfc8bc"
+   ],
+   "_doc": "the old kings' road: pale dressed stone, as in Cragpass"
+  },
+  "wood": {
+   "from": 9,
+   "density": 2.6,
+   "rocks": true,
+   "_doc": "the stone trunks and fallen stone logs close along the road"
+  },
+  "meadow": {
+   "density": 1.3,
+   "clearRoad": 2,
+   "clearFarm": 1.5,
+   "clearStream": 2.5
+  },
+  "stream": {
+   "at": 0.44,
+   "wiggle": 3,
+   "every": 15,
+   "z0": -84,
+   "z1": 84,
+   "width": 6,
+   "depth": 1.1,
+   "surface": -0.7,
+   "style": "desert_wash",
+   "_doc": "a dry gully with a thread of grey water in its bed"
+  },
+  "bridge": {
+   "kind": "trestle",
+   "width": 4.2,
+   "y": 0.1,
+   "half": 6
+  },
+  "farms": [],
+  "cropSpacing": [
+   1.1,
+   1.3
+  ],
+  "props": [
+   {
+    "kind": "signpost",
+    "at": 0.02,
+    "side": 1,
+    "off": 3.8
+   },
+   {
+    "kind": "stone-pile",
+    "at": 0.3,
+    "side": 1,
+    "off": 5.5
+   },
+   {
+    "kind": "cart",
+    "at": 0.6,
+    "side": -1,
+    "off": 5,
+    "facing": 2.3
+   },
+   {
+    "kind": "fallen-trees",
+    "at": 1,
+    "side": 0,
+    "off": 0,
+    "facing": 1.5708,
+    "unless": "cinderscar"
+   },
+   {
+    "kind": "log-pile",
+    "at": 0.985,
+    "side": 1,
+    "off": 5.5,
+    "when": "cinderscar",
+    "facing": 0
+   }
+  ],
+  "waystone": {
+   "at": 0.6,
+   "side": 1,
+   "off": 5
+  },
+  "ends": {
+   "west": {
+    "name": "The Glass Barrens",
+    "at": 0.005,
+    "to": "glassbarrens"
+   },
+   "east": {
+    "name": "The road down to the Cinderscar",
+    "at": 0.985,
+    "to": "cinderscar",
+    "blocked": "Fallen stone trunks lie across the road down to the Cinderscar. The stone-cutters will not clear them while the Ashmark's champion hunts the wood."
+   }
+  },
+  "arrive": {
+   "town": {
+    "at": 0.03,
+    "facing": 1.5708,
+    "why": "The Stonewood"
+   },
+   "waystone": {
+    "facing": -1.5708,
+    "why": "The Stonewood waystone"
+   },
+   "east": {
+    "at": 0.965,
+    "facing": -1.5708,
+    "why": "The Stonewood"
+   }
+  },
+  "camp": {
+   "at": 0.11,
+   "side": -1,
+   "off": 11,
+   "name": "The stone-cutters' camp",
+   "tents": 2,
+   "npc": {
+    "id": "stonecutter",
+    "name": "Halla Durn",
+    "job": "stone-cutter",
+    "talk": "stonecutter",
+    "body": {
+     "sex": "female",
+     "age": "middle",
+     "job": "smith"
+    }
+   }
+  },
+  "cave": {
+   "at": 0.8,
+   "side": -1,
+   "off": 14,
+   "radius": 7.5,
+   "height": 5,
+   "stones": 10,
+   "name": "The Stoneroot Deep",
+   "rock": "cracked_boulder",
+   "tone": "#8c8880",
+   "moss": 0,
+   "_doc": "Round D12: a cave mouth under the roots of the greatest stone tree: the way down into the Stonewood's own dungeon (template stoneroot)."
+  },
+  "packs": {
+   "count": 7,
+   "at": [
+    0.16,
+    0.28,
+    0.4,
+    0.52,
+    0.64,
+    0.76,
+    0.9
+   ],
+   "off": [
+    6,
+    13
+   ],
+   "spread": 3,
+   "eliteFrom": 0.55,
+   "named": {
+    "names": [
+     "Karg the Burned",
+     "Old Flintback",
+     "the Grey Widow",
+     "Ashmaw"
+    ]
+   },
+   "bands": [
+    {
+     "to": 0.35,
+     "groups": [
+      [
+       [
+        "cinder_hound",
+        2,
+        3
+       ]
+      ],
+      [
+       [
+        "ash_goblin",
+        2,
+        2
+       ],
+       [
+        "ash_sneak",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "stone_thornling",
+        2,
+        2
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 0.7,
+     "groups": [
+      [
+       [
+        "ash_goblin",
+        1,
+        2
+       ],
+       [
+        "ash_shaman",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "cinder_hound",
+        1,
+        2
+       ],
+       [
+        "ash_orc",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "stone_thornling",
+        1,
+        2
+       ],
+       [
+        "basalt_ogre",
+        1,
+        1
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 1,
+     "groups": [
+      [
+       [
+        "ash_orc",
+        1,
+        2
+       ],
+       [
+        "ash_shaman",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "ash_sneak",
+        1,
+        2
+       ],
+       [
+        "basalt_ogre",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "cinder_hound",
+        2,
+        2
+       ],
+       [
+        "ash_orc",
+        1,
+        1
+       ]
+      ]
+     ]
+    }
+   ],
+   "weight": {
+    "hp": 1.8,
+    "dmg": 1.8
+   },
+   "_elitesDoc": "As round D11: a pack's first member is its elite past eliteFrom, so the lighter ones lead and the basalt ogres walk behind",
+   "weightDoc": "Round D12 (act2-pack-sim --act 3 --zone stonewood): at 1.4 / 1.5 every class won 13-14 of 14 and a blade cleared a pack in 2 s; 1.8 / 1.8 - 102 of 112 packs won, the bard 11 of 14"
+  },
+  "air": {
+   "fog": "#a9a59c",
+   "near": 46,
+   "far": 150,
+   "sun": 0.9,
+   "hemi": "#d8d2c6",
+   "hemiGround": "#5a564e",
+   "hemiK": 1,
+   "exposure": 0.98,
+   "outline": "#120c08",
+   "_doc": "pale stone dust hanging between the stone trunks, a flat white sun: pale ground, so a near-black outline"
+  }
+ },
+ "cinderscar": {
+  "name": "The Cinderscar",
+  "zone": "cinderscar",
+  "biome": "volcanic_ashlands",
+  "woodBiome": "ash_plain",
+  "length": 200,
+  "_doc": "Round D12, the act's end: the black crater at the plateau's far rim where the heart of the star struck the High King's hall — ash and black glass, cracks that still glow, dead burned trees; Highmere's last watchfire by the road; the ruin of the hall where the road ends, over the Crownfire Deep and the act boss.",
+  "bounds": [
+   -16,
+   -80,
+   280,
+   80
+  ],
+  "walkBounds": [
+   -2,
+   -44,
+   262,
+   44
+  ],
+  "road": {
+   "every": 22,
+   "wiggle": 6,
+   "width": 4.2,
+   "surface": [
+    "limestone",
+    "#8e8780"
+   ],
+   "_doc": "the old kings' road, smoked dark"
+  },
+  "wood": {
+   "from": 22,
+   "density": 0.7,
+   "rocks": true,
+   "_doc": "the ash plain's black rocks and burned trunks kept in a belt"
+  },
+  "meadow": {
+   "density": 0.5,
+   "clearRoad": 2,
+   "clearFarm": 1.5,
+   "clearStream": 2.5
+  },
+  "farms": [],
+  "cropSpacing": [
+   1.1,
+   1.3
+  ],
+  "props": [
+   {
+    "kind": "signpost",
+    "at": 0.02,
+    "side": 1,
+    "off": 3.8
+   },
+   {
+    "kind": "stone-pile",
+    "at": 0.34,
+    "side": -1,
+    "off": 5.5
+   },
+   {
+    "kind": "cart",
+    "at": 0.56,
+    "side": 1,
+    "off": 5,
+    "facing": 2.2
+   }
+  ],
+  "waystone": {
+   "at": 0.6,
+   "side": -1,
+   "off": 5
+  },
+  "keep": {
+   "off": 40,
+   "seed": 53,
+   "style": "ruin",
+   "name": "The Crownfire Deep",
+   "scale": 0.62,
+   "door": 9,
+   "track": [
+    "cobble-river",
+    "#7c746e"
+   ],
+   "_doc": "Round D12: the High King's burned hall (House Kit describeCastle, style ruin) where the road ends; its cellar door leads down into the Crownfire Deep (template crownfire) and the act boss.",
+   "stone": "basalt-block"
+  },
+  "ends": {
+   "west": {
+    "name": "The Stonewood",
+    "at": 0.005,
+    "to": "stonewood"
+   }
+  },
+  "arrive": {
+   "town": {
+    "at": 0.03,
+    "facing": 1.5708,
+    "why": "The Cinderscar"
+   },
+   "waystone": {
+    "facing": -1.5708,
+    "why": "The Cinderscar waystone"
+   }
+  },
+  "camp": {
+   "at": 0.1,
+   "side": -1,
+   "off": 11,
+   "name": "The last watchfire",
+   "tents": 1,
+   "npc": {
+    "id": "watchserjeant",
+    "name": "Serjeant Dag Holloway",
+    "job": "serjeant of the watch",
+    "talk": "watchserjeant",
+    "body": {
+     "sex": "male",
+     "age": "middle",
+     "job": "guard"
+    }
+   }
+  },
+  "packs": {
+   "count": 6,
+   "at": [
+    0.18,
+    0.32,
+    0.46,
+    0.6,
+    0.74,
+    0.88
+   ],
+   "off": [
+    6,
+    14
+   ],
+   "spread": 3,
+   "eliteFrom": 0.55,
+   "named": {
+    "names": [
+     "the Coal-Eater",
+     "Sir Aldous the Burned",
+     "Slagjaw",
+     "the Last Herald"
+    ]
+   },
+   "bands": [
+    {
+     "to": 0.35,
+     "groups": [
+      [
+       [
+        "cinder_drake",
+        2,
+        2
+       ]
+      ],
+      [
+       [
+        "ash_orc",
+        1,
+        1
+       ],
+       [
+        "ash_shaman",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "cinder_hound",
+        2,
+        3
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 0.7,
+     "groups": [
+      [
+       [
+        "burned_guard",
+        1,
+        1
+       ],
+       [
+        "cinder_hound",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "star_cultist",
+        1,
+        2
+       ],
+       [
+        "slag_golem",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "cinder_drake",
+        1,
+        2
+       ],
+       [
+        "ash_orc",
+        1,
+        1
+       ]
+      ]
+     ]
+    },
+    {
+     "to": 1,
+     "groups": [
+      [
+       [
+        "burned_guard",
+        1,
+        1
+       ],
+       [
+        "star_cultist",
+        1,
+        2
+       ]
+      ],
+      [
+       [
+        "cinder_drake",
+        2,
+        2
+       ],
+       [
+        "slag_golem",
+        1,
+        1
+       ]
+      ],
+      [
+       [
+        "burned_guard",
+        1,
+        2
+       ],
+       [
+        "cinder_hound",
+        1,
+        1
+       ]
+      ]
+     ]
+    }
+   ],
+   "weight": {
+    "hp": 1.65,
+    "dmg": 1.7
+   },
+   "weightDoc": "Round D12 (act2-pack-sim --act 3 --zone cinderscar): 1.65 / 1.7 - 91 of 96 packs won, winners keep 91 % health on average"
+  },
+  "air": {
+   "fog": "#4e4440",
+   "near": 44,
+   "far": 150,
+   "sun": 0.85,
+   "hemi": "#b89c8c",
+   "hemiGround": "#3c2c26",
+   "hemiK": 1.3,
+   "exposure": 1.2,
+   "outline": "#fff1cc",
+   "foeLift": 0.12,
+   "_doc": "smoke over black ash, a low red sun: dark ground, so a pale outline and a little glow (as on the Broken Keep's gloom hills)"
   }
  }
 }

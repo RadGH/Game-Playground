@@ -1,0 +1,155 @@
+{
+ "dev": "desktop",
+ "checks": [
+  {
+   "what": "the Glass Barrens: a road east (The old kings' road east to the Stonewood)",
+   "ok": true
+  },
+  {
+   "what": "shut while the colossus stands (\"The old kings' road east runs under the star-watchers' tower. While the Shardbound Colossus guards t\")",
+   "ok": true
+  },
+  {
+   "what": "walked the old kings' road into The Stonewood at its west end (7,-1)",
+   "ok": true
+  },
+  {
+   "what": "and back onto the Glass Barrens by the same road (9 m from its signpost)",
+   "ok": true
+  },
+  {
+   "what": "The Stonewood: air #a9a59c, levels 26-28, Halla Durn has a quest (!), the named one: the Grey Widow",
+   "ok": true
+  },
+  {
+   "what": "The Stonewood: monsters in their own colours (Stonebark, Cinder Hound, Ashmark Orc, Ashmark Goblin, Ashmark Shaman, the Grey Widow)",
+   "ok": true
+  },
+  {
+   "what": "Halla Durn's quest taken (stone-champion)",
+   "ok": true
+  },
+  {
+   "what": "stonewood: the way down (The Stoneroot Deep)",
+   "ok": true
+  },
+  {
+   "what": "the road down to the Cinderscar is shut (\"The stone-cutters will not clear the last fallen trunks off the road down to the Cinderscar while th\")",
+   "ok": true
+  },
+  {
+   "what": "and open once the champion is dead: down onto the Cinderscar",
+   "ok": true
+  },
+  {
+   "what": "The Cinderscar: air #4e4440, levels 29-30, Serjeant Dag Holloway has a quest (!), the named one: Sir Aldous the Burned",
+   "ok": true
+  },
+  {
+   "what": "The Cinderscar: monsters in their own colours (Cinder Hound, Glassfall Cultist, Slag Golem, Cinder Drake, Sir Aldous the Burned)",
+   "ok": true
+  },
+  {
+   "what": "Serjeant Dag Holloway's quest taken (scar-terror)",
+   "ok": true
+  },
+  {
+   "what": "cinderscar: the way down (The Crownfire Deep)",
+   "ok": true
+  },
+  {
+   "what": "down in The Stoneroot Deep: Gorvash Cinderhand (level 29), its own air #12100c",
+   "ok": true
+  },
+  {
+   "what": "Gorvash in his own colours (11 materials), drawn 1.6 times his body (2.16 m beside a 1.8 m hero)",
+   "ok": true
+  },
+  {
+   "what": "he falls: the Stoneroot Deep cleared, 11 drops (the charter among them), the warden's errand done (done)",
+   "ok": true
+  },
+  {
+   "what": "down in The Crownfire Deep: Ordrun the Star-Called (level 32), 2 pools of fire in his arena, air #160d0a",
+   "ok": true
+  },
+  {
+   "what": "Ordrun the Star-Called: the boss bar comes up",
+   "ok": true
+  },
+  {
+   "what": "the High King in the star's light (11 materials), drawn 1.4 times the dust kings' body: 2.94 m beside a 1.8 m hero",
+   "ok": true
+  },
+  {
+   "what": "a marked blow: Burning blade (cone)",
+   "ok": true
+  },
+  {
+   "what": "down to 65 %: The court that burned · phase 2 of 4; 3 called in, none standing in the fire",
+   "ok": true
+  },
+  {
+   "what": "down to 35 %: The star answers · phase 3 of 4; 3 called in, none standing in the fire",
+   "ok": true
+  },
+  {
+   "what": "down to 12 %: The crown burns out · phase 4 of 4; 2 called in, none standing in the fire",
+   "ok": true
+  },
+  {
+   "what": "he falls: the Crownfire Deep cleared, 8 drops, the quest ready to hand in (done)",
+   "ok": true
+  },
+  {
+   "what": "climbing out: \"The Cinderscar | The fire under the hall has gone out. Ordrun the Star-Called is dead, and the High Barrens are free from the Windscour to the rim. Wa\"",
+   "ok": true
+  },
+  {
+   "what": "Warden Hale waits for the news (?)",
+   "ok": true
+  },
+  {
+   "what": "he hears it: the High Barrens are free",
+   "ok": true
+  },
+  {
+   "what": "the act's rewards to choose from (no sideways scroll)",
+   "ok": true
+  },
+  {
+   "what": "and after: he points you at the Endless Deep",
+   "ok": true
+  },
+  {
+   "what": "the world map: the Stonewood, the Cinderscar and the Crownfire Deep on act 3's road",
+   "ok": true
+  },
+  {
+   "what": "depth 30 (seed 16) dug out of the Crownfire Deep: The Endless Deep, depth 30; Burned Guard, Cinder Drake, Glassfall Cultist, Slag Golem, Hollowborn, Skeleton Archer",
+   "ok": true
+  },
+  {
+   "what": "no console errors ()",
+   "ok": true
+  }
+ ],
+ "numbers": {
+  "stonewood": {
+   "worstFrameMs": 23
+  },
+  "cinderscar": {
+   "worstFrameMs": 35
+  },
+  "stonewood-dungeon": {
+   "worstFrameMs": 22
+  },
+  "cinderscar-dungeon": {
+   "worstFrameMs": 22
+  },
+  "deep": {
+   "worstFrameMs": 39
+  }
+ },
+ "errors": []
+}

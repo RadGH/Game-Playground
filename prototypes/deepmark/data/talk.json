@@ -2986,6 +2986,16 @@
   "start": "greet",
   "starts": [
    {
+    "quest": "star-called",
+    "state": "done",
+    "node": "star-called-turnin"
+   },
+   {
+    "quest": "kings-road",
+    "state": "done",
+    "node": "kings-road-turnin"
+   },
+   {
     "quest": "glass-colossus",
     "state": "done",
     "node": "glass-colossus-turnin"
@@ -3009,6 +3019,31 @@
     "quest": "glass-colossus",
     "state": "active",
     "node": "colossus-remind"
+   },
+   {
+    "quest": "kings-road",
+    "state": "available",
+    "node": "kings-road-offer"
+   },
+   {
+    "quest": "kings-road",
+    "state": "active",
+    "node": "kings-road-remind"
+   },
+   {
+    "quest": "star-called",
+    "state": "active",
+    "node": "star-called-remind"
+   },
+   {
+    "quest": "star-called",
+    "state": "rewarded",
+    "node": "act-after"
+   },
+   {
+    "quest": "kings-road",
+    "state": "rewarded",
+    "node": "kings-road-after"
    },
    {
     "quest": "glass-colossus",
@@ -3174,7 +3209,169 @@
      {
       "who": "npc",
       "mood": "smile",
-      "say": "The plateau is quiet as far as the Glass Barrens. What lies beyond them is a tale for another day, {name}."
+      "say": "The plateau is quiet as far as the Glass Barrens, {name}. East of them is the old kings' road — and I have work on it, when you are ready."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "kings-road-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "With the glass gone dark, my scouts walked the old kings' road east for the first time in my life. It runs under the star-watchers' tower and on into the Stonewood."
+     },
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "A forest of stone, and the Ashmark clans camped all through it — goblins and orcs burned grey, raiding west. Their warchief sits in the caves under the roots."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "His name is Gorvash Cinderhand. Go down and kill him, and the Ashmark will break."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:kings-road",
+      "then": "kings-road-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "kings-road-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Look for the signpost short of the tower on the Glass Barrens. The stone-cutters still work the near edge of the wood; Halla Durn will know where the cave is."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "kings-road-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The Ashmark still raid out of the Stonewood. Their warchief is in the caves under the roots."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "kings-road-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "The clans are running east with no one to lead them. Cinderhand is dead, then."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "They were not raiding for themselves, {name}. Something on the Cinderscar was feeding them. But first: choose."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:kings-road",
+      "end": true
+     }
+    ]
+   },
+   "kings-road-after": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "sad",
+      "say": "The road ends at the Cinderscar, where the High King's hall stood. I keep one watchfire there. Serjeant Holloway will tell you what his men have seen in the ash."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "star-called-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "sad",
+      "say": "Holloway sent a rider. He says the last High King is still down there under his hall, burning, and calling to the sky."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "If a king could call one star down, he can call another. End him."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "star-called-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "The glow over the Cinderscar went out last night. Two hundred years it has burned on the edge of the sky, and last night it went out."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "So Ordrun is dead at last. He froze, and begged the sky for fire, and got it. I will not judge him. But I am glad it is over."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "The High Barrens are free from the Windscour to the rim, and that is your doing, {name}. Highmere has kept these for a long time. Choose well."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:star-called",
+      "end": true
+     }
+    ]
+   },
+   "act-after": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Snow on Rimewood, dust on the Windscour, and nothing worse than weather. I had forgotten what quiet was like."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "If you are restless, {name}: Ione the stone-reader in Millbridge says the Endless Deep goes further down than anyone has been. And what you fought up here has started to turn up in it."
      }
     ],
     "replies": [
@@ -3936,6 +4133,551 @@
       "who": "npc",
       "mood": "smile",
       "say": "The sky is ours to watch again. Thank you, {name}."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   }
+  }
+ },
+ "stonecutter": {
+  "name": "Halla Durn",
+  "start": "greet",
+  "starts": [
+   {
+    "quest": "stone-champion",
+    "state": "done",
+    "node": "stone-champion-turnin"
+   },
+   {
+    "quest": "stone-charter",
+    "state": "done",
+    "node": "stone-charter-turnin"
+   },
+   {
+    "quest": "stone-champion",
+    "state": "available",
+    "node": "stone-champion-offer"
+   },
+   {
+    "quest": "stone-charter",
+    "state": "available",
+    "node": "stone-charter-offer"
+   },
+   {
+    "quest": "stone-champion",
+    "state": "active",
+    "node": "stone-champion-remind"
+   },
+   {
+    "quest": "stone-charter",
+    "state": "active",
+    "node": "stone-charter-remind"
+   },
+   {
+    "quest": "stone-charter",
+    "state": "rewarded",
+    "node": "after"
+   }
+  ],
+  "nodes": {
+   "greet": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Every tree here was alive once. One night of fire in the sky, and by morning it was all stone. My family has cut it ever since. Best stone on the plateau."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "stone-champion-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "The Ashmark come through at dusk, grey as the trees, and you do not see them until they move. They have a champion who leads the raids. Three of my cutters are dead."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Kill that one, and we will clear the fallen trunks off the road down to the Cinderscar. Until then they stay where they are. They are the only wall we have."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:stone-champion",
+      "then": "stone-champion-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "stone-champion-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "It hunts the far half of the wood, toward the crater. Mind the stone trees that are not trees. Some of them walk."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "stone-champion-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The Ashmark's champion still hunts the wood. The road east stays shut."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "stone-champion-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "Dead? Then we can work till dark again."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "The cutters are clearing the road east now. And these are yours — take one."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:stone-champion",
+      "end": true
+     }
+    ]
+   },
+   "stone-charter-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "sad",
+      "say": "One more thing. When the clans first came, they took the charter off our lodge wall: a bronze plate with the High King's crowned star on it. His leave for the Durns to cut this stone for ever."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Their warchief wears it round his neck, down in the Stoneroot Deep. Bring it back. It is all we have that says this wood is ours."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:stone-charter",
+      "then": "stone-charter-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "stone-charter-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The cave is under the roots of the great tree, off the road to the north. You cannot miss the smoke."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "stone-charter-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The charter is still round Cinderhand's neck, down in the Stoneroot Deep."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "stone-charter-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "That is it. Look, the crowned star. Two hundred years old and you can still read every word."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Back on the lodge wall it goes. Take your pick of these, and thank you."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:stone-charter",
+      "end": true
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "The wood is ours again, {name}. If you ever need a hearthstone cut, it is yours for nothing."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   }
+  }
+ },
+ "watchserjeant": {
+  "name": "Serjeant Dag Holloway",
+  "start": "greet",
+  "starts": [
+   {
+    "quest": "scar-terror",
+    "state": "done",
+    "node": "scar-terror-turnin"
+   },
+   {
+    "quest": "lost-watchman",
+    "state": "done",
+    "node": "lost-watchman-turnin"
+   },
+   {
+    "quest": "scar-terror",
+    "state": "available",
+    "node": "scar-terror-offer"
+   },
+   {
+    "quest": "lost-watchman",
+    "state": "available",
+    "node": "lost-watchman-offer"
+   },
+   {
+    "quest": "star-called",
+    "state": "available",
+    "node": "star-called-offer"
+   },
+   {
+    "quest": "scar-terror",
+    "state": "active",
+    "node": "scar-terror-remind"
+   },
+   {
+    "quest": "lost-watchman",
+    "state": "active",
+    "node": "lost-watchman-remind"
+   },
+   {
+    "quest": "star-called",
+    "state": "active",
+    "node": "star-called-remind"
+   },
+   {
+    "quest": "star-called",
+    "state": "done",
+    "node": "star-called-done"
+   },
+   {
+    "quest": "star-called",
+    "state": "rewarded",
+    "node": "after"
+   }
+  ],
+  "nodes": {
+   "greet": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "This is the last fire Highmere keeps. Past it is the Cinderscar, and the hall where the High King called the star down. Nobody goes further. We only watch."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "scar-terror-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "Something comes out of the ash at night and takes a man off the picket. Four so far. It does not eat them. It carries them toward the hall."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Kill it. I cannot hold this fire with the men I have left."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:scar-terror",
+      "then": "scar-terror-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "scar-terror-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "It keeps to the far half of the scar, near the hall. Stay on the road where you can. The ground beside it is hot in places."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "scar-terror-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The thing in the ash is still out there. We double the picket and it takes them anyway."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "scar-terror-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "You killed it? Then tonight I sleep."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "The watch pays what it owes. Take one of these."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:scar-terror",
+      "end": true
+     }
+    ]
+   },
+   "lost-watchman-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "sad",
+      "say": "One of mine followed the thing down under the hall to get his friend back. Corin Pike. Nineteen years old and too brave by half."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "We heard him shouting for a day. Then nothing. If he is alive down there, bring him out."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:lost-watchman",
+      "then": "lost-watchman-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "lost-watchman-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The cellar door is in the hall yard, where the road ends. It is the only way down we have found."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "lost-watchman-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "sad",
+      "say": "Pike is still down there, in the Crownfire Deep under the hall."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "lost-watchman-turnin": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Pike walked into camp an hour ago, black as a chimney and talking about a king in the fire."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "So it is true, what the old tales say. Take one of these first. Then we need to talk."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Show me the rewards.",
+      "do": "quest:rewards:lost-watchman",
+      "end": true
+     }
+    ]
+   },
+   "star-called-offer": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Pike saw him. Ordrun, the last High King. When the cold came down on the Barrens, he called a star out of the sky to warm his land. It turned his forest to stone and his hall to that crater."
+     },
+     {
+      "who": "npc",
+      "mood": "angry",
+      "say": "And he is still standing in it. Burning, crowned, with his whole court round him. The cult on the Glass Barrens, the Ashmark, the dust kings walking: all of it answers to him."
+     },
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Pike says he is calling again. Go down to the bottom and end him, before the sky answers a second time. Then tell the warden."
+     }
+    ],
+    "replies": [
+     {
+      "text": "I will do it.",
+      "do": "quest:accept:star-called",
+      "then": "star-called-accepted"
+     },
+     {
+      "text": "Not yet.",
+      "end": true
+     }
+    ]
+   },
+   "star-called-accepted": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "Three floors down, where the fire is brightest. When the ground lights up under you, move. And when he calls the stars, do not stand still."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "star-called-remind": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "neutral",
+      "say": "The glow over the hall is brighter every night. The king still stands."
+     }
+    ],
+    "replies": [
+     {
+      "text": "On my way.",
+      "end": true
+     }
+    ]
+   },
+   "star-called-done": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "surprised",
+      "say": "The glow went out. Just like that. I watched it go from here."
+     },
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "Go to Warden Hale in Highmere. He has your reward, and he will want to hear this from you."
+     }
+    ],
+    "replies": [
+     {
+      "text": "Leave",
+      "end": true
+     }
+    ]
+   },
+   "after": {
+    "lines": [
+     {
+      "who": "npc",
+      "mood": "smile",
+      "say": "First night in two hundred years with no light over the hall. We will keep the fire anyway, {name}. Old habits."
      }
     ],
     "replies": [

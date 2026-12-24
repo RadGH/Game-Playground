@@ -129,6 +129,36 @@ test("round D11: act 3 syncs — the leader takes the party up to Highmere (the 
   }
 });
 
+test("round D12: act 3's second half syncs — the room builds the Stonewood and the Cinderscar with their recoloured variants, both dungeons with their bosses, and runs the act boss's four phases for the whole party", () => {
+  const { R, of } = roomOf(14);
+  const a = R.add({ char: hero('warrior', 'Ash') }), b = R.add({ char: hero('mage', 'Bea') });
+  for (const [zone, tpl, boss] of [['stonewood', 'stoneroot', 'ash_chief'], ['cinderscar', 'crownfire', 'star_king']]) {
+    assert.ok(R.go(a, { kind: 'fields', zone, arrive: 'town' }).ok, `${zone}: out to the zone`);
+    const F = R.place();
+    assert.equal(F.S.zone, zone); assert.equal(of(b, 'place').at(-1).spec.zone, zone, 'the other page is told the same place');
+    const variants = [...F.world.units.values()].filter(u => u.kind === 'monster' && rules.data.monsters.monsters[u.defId]?.recolour);
+    assert.ok(variants.length > 0, `${zone}: its recoloured monsters stand in the room (the page draws them by def id)`);
+    assert.ok(R.go(a, { kind: 'dungeon', zone }).ok, `${zone}: down`);
+    const P = R.place(), pg = simDungeon(D, data.purposes, { zone, n: 0, seed: P.spec.seed });
+    assert.equal(P.S.row.template, tpl); assert.equal(pg.Dg.plan.name, P.S.Dg.plan.name);
+    assert.deepEqual([pg.made.plan.grid.cols, pg.made.plan.grid.rows, pg.made.plan.encounters.length], [P.S.made.plan.grid.cols, P.S.made.plan.grid.rows, P.S.made.plan.encounters.length], 'the same layout as the page builds');
+    const bossU = [...P.world.units.values()].find(u => u.rank === 'boss');
+    assert.equal(bossU?.defId, boss, `${zone}: its boss`);
+    assert.ok(P.fight, `${zone}: his designed fight runs in the room`);
+    if (boss !== 'star_king') continue;
+    // the act boss: two heroes' share of health on him; worn down, the room walks him through his four phases and tells every page
+    assert.equal(bossU.level, 32);
+    const solo = roomOf(14), s1 = solo.R.add({ char: hero('warrior', 'Solo') }); assert.ok(solo.R.go(s1, { kind: 'dungeon', zone }).ok);
+    const soloBoss = [...solo.R.place().world.units.values()].find(u => u.rank === 'boss');
+    assert.ok(bossU.maxHp / soloBoss.maxHp > partyScale(D, 2).hp * 0.85 && bossU.maxHp / soloBoss.maxHp < partyScale(D, 2).hp * 1.15, `the party's share of health on the king (${bossU.maxHp} / ${soloBoss.maxHp})`);
+    const seen = new Set([P.fight.state().phase]);
+    for (const share of [0.69, 0.39, 0.14]) { bossU.hp = Math.round(bossU.maxHp * share); for (let i = 0; i < 4; i++) P.fight.tick(); seen.add(P.fight.state().phase); }
+    assert.deepEqual([...seen], [1, 2, 3, 4], 'four phases in order');
+    const adds = [...P.world.units.values()].filter(u => u.kind === 'monster' && u.alive && ['burned_guard', 'slag_golem', 'cinder_drake', 'star_cultist'].includes(u.defId));
+    assert.ok(adds.length >= 5, `his court and the star's beasts called in (${adds.length})`);
+  }
+});
+
 test('only the leader chooses where the party goes; the next in line leads when the leader leaves; a full party says so', () => {
   const { R, of } = roomOf();
   const a = R.add({ char: hero('warrior', 'A') }), b = R.add({ char: hero('mage', 'B') });

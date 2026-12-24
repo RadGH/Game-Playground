@@ -149,7 +149,7 @@ export function planFields(FIELDS, D, id, seed, STYLES, { open = {} } = {}) {
     bounds: Fd.bounds,
   };
   // a ruined keep where the road ends (round D5, the Broken Keep): House Kit describeCastle (style ruin), its colliders on the walk
-  if (Fd.keep) { const kz = roadZ(L); desc.castles = [{ style: Fd.keep.style || 'ruin', seed: Fd.keep.seed ?? seed, ...(Fd.keep.track ? { track: Fd.keep.track } : {}), keep: { at: [r2(L + Fd.keep.off), r2(kz)], scale: Fd.keep.scale ?? 1, knobs: { storeys: Fd.keep.storeys ?? 2 } }, roads: [{ pts: [[r2(L - 30), r2(roadZ(L - 30))], [r2(L), r2(kz)]], width: R.width }] }]; }
+  if (Fd.keep) { const kz = roadZ(L); desc.castles = [{ style: Fd.keep.style || 'ruin', seed: Fd.keep.seed ?? seed, ...(Fd.keep.track ? { track: Fd.keep.track } : {}), ...(Fd.keep.stone ? { stone: Fd.keep.stone } : {}), keep: { at: [r2(L + Fd.keep.off), r2(kz)], scale: Fd.keep.scale ?? 1, knobs: { storeys: Fd.keep.storeys ?? 2 } }, roads: [{ pts: [[r2(L - 30), r2(roadZ(L - 30))], [r2(L), r2(kz)]], width: R.width }] }]; }
   let layout = describeLayout(desc, STYLES, { groundAt, bounds: Fd.bounds });
   const walls = desc.castles ? describeWalls(desc, layout, STYLES, { groundAt }) : [];
   // the keep's way down: a cellar door in the bailey, `door` metres out from the keep's stair toward the gate (from

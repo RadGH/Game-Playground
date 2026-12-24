@@ -1,5 +1,5 @@
 {
-  "_doc": "Act 1's quests in the classic style (round D5; round D9 adds act 2's first half: Marshal Hesketh in Stonecross and three camps in the Duskwater; round D10 the second half: the salt-wardens' camp on the Saltreach and the bell-ringer on the Duskmouth, the act boss handed in to the marshal): js/rules/quests.js is the ONE reader. Each is given by a person (`giver`, an npc id; `place` = where they stand: the town or a zone's camp) once the quest named in `after` has been rewarded, handed in to `turnIn` (default the giver), and done when its goal is met: `clear` (that place's dungeon cleared: char.dm.trip.cleared), `slay` (that zone's named elite has fallen: trip.slain), `item` (a quest item found: trip.found — it lies where its dungeon's boss falls, picked up like any piece), `free` (a captive freed: trip.freed — they wait in a room of that place's dungeon, walk up and free them). Goals count whenever they happened, before the quest too (lessons rule 41: a named foe, a pick-up and a visit count early). Rewards (owner 2026-12-06: 'Quests should give multiple rewards to choose from'): `choices` pieces the hero's class wants and can wear now, each for a different open slot, at the quest's `level` (the first rare, the rest magic), plus one plain option (twice the gold, or draughts); the quest's own gold and experience come on top (js/rules/shop.js questRewards). The granary cellar (town.json `quest`) is the chain's first step and keeps its own row there. Round D11 act 3's first half: Warden Hale in Highmere and three camps on the High Barrens (the prospectors, the trappers, the star-watchers), the middle boss handed in to the warden.",
+  "_doc": "Act 1's quests in the classic style (round D5; round D9 adds act 2's first half: Marshal Hesketh in Stonecross and three camps in the Duskwater; round D10 the second half: the salt-wardens' camp on the Saltreach and the bell-ringer on the Duskmouth, the act boss handed in to the marshal): js/rules/quests.js is the ONE reader. Each is given by a person (`giver`, an npc id; `place` = where they stand: the town or a zone's camp) once the quest named in `after` has been rewarded, handed in to `turnIn` (default the giver), and done when its goal is met: `clear` (that place's dungeon cleared: char.dm.trip.cleared), `slay` (that zone's named elite has fallen: trip.slain), `item` (a quest item found: trip.found — it lies where its dungeon's boss falls, picked up like any piece), `free` (a captive freed: trip.freed — they wait in a room of that place's dungeon, walk up and free them). Goals count whenever they happened, before the quest too (lessons rule 41: a named foe, a pick-up and a visit count early). Rewards (owner 2026-12-06: 'Quests should give multiple rewards to choose from'): `choices` pieces the hero's class wants and can wear now, each for a different open slot, at the quest's `level` (the first rare, the rest magic), plus one plain option (twice the gold, or draughts); the quest's own gold and experience come on top (js/rules/shop.js questRewards). The granary cellar (town.json `quest`) is the chain's first step and keeps its own row there. Round D11 act 3's first half: Warden Hale in Highmere and three camps on the High Barrens (the prospectors, the trappers, the star-watchers), the middle boss handed in to the warden. Round D12 act 3's second half: Warden Hale sends you down the old kings' road, the stone-cutters' camp in the Stonewood and Highmere's last watchfire on the Cinderscar; the act boss handed in to the warden.",
   "quests": [
     {
       "id": "reeve-seal",
@@ -609,6 +609,137 @@
         "gold": 1100,
         "xp": 10400,
         "draughts": 5,
+        "choices": 4
+      }
+    },
+    {
+      "id": "kings-road",
+      "name": "The old kings' road",
+      "giver": "hm-warden",
+      "place": "highmere",
+      "after": "glass-colossus",
+      "kind": "clear",
+      "target": {
+        "zone": "stonewood"
+      },
+      "goal": "Take the old kings' road east off the Glass Barrens into the Stonewood, go down into the Stoneroot Deep and kill Gorvash Cinderhand, warchief of the Ashmark clans.",
+      "level": 28,
+      "reward": {
+        "gold": 1000,
+        "xp": 11200,
+        "draughts": 4,
+        "choices": 3
+      }
+    },
+    {
+      "id": "stone-champion",
+      "name": "The Ashmark's champion",
+      "giver": "stonecutter",
+      "place": "stonewood",
+      "kind": "slay",
+      "target": {
+        "zone": "stonewood"
+      },
+      "goal": "Kill the named champion who leads the Ashmark's raids through the Stonewood. Then the stone-cutters will clear the road down to the Cinderscar.",
+      "level": 27,
+      "reward": {
+        "gold": 900,
+        "xp": 10600,
+        "draughts": 4,
+        "choices": 3
+      }
+    },
+    {
+      "id": "stone-charter",
+      "name": "The stone-cutters' charter",
+      "giver": "stonecutter",
+      "place": "stonewood",
+      "after": "stone-champion",
+      "kind": "item",
+      "target": {
+        "zone": "stonewood",
+        "item": "cutters-charter"
+      },
+      "item": {
+        "id": "cutters-charter",
+        "name": "The Stone-Cutters' Charter",
+        "words": "A bronze plate stamped with a crowned star: the High King's leave for the Durn family to cut stone in his forest for ever. The warchief wore it round his neck as a trophy."
+      },
+      "goal": "Go down into the Stoneroot Deep and bring back the stone-cutters' charter. Gorvash Cinderhand wears it.",
+      "level": 28,
+      "reward": {
+        "gold": 960,
+        "xp": 11000,
+        "draughts": 4,
+        "choices": 3
+      }
+    },
+    {
+      "id": "scar-terror",
+      "name": "The thing in the ash",
+      "giver": "watchserjeant",
+      "place": "cinderscar",
+      "kind": "slay",
+      "target": {
+        "zone": "cinderscar"
+      },
+      "goal": "Kill the named creature that hunts the watch on the Cinderscar.",
+      "level": 29,
+      "reward": {
+        "gold": 1040,
+        "xp": 11800,
+        "draughts": 4,
+        "choices": 3
+      }
+    },
+    {
+      "id": "lost-watchman",
+      "name": "The watchman who went down",
+      "giver": "watchserjeant",
+      "place": "cinderscar",
+      "after": "scar-terror",
+      "kind": "free",
+      "target": {
+        "zone": "cinderscar",
+        "captive": "watchman-pike"
+      },
+      "captive": {
+        "id": "watchman-pike",
+        "name": "Corin Pike",
+        "job": "watchman",
+        "body": {
+          "sex": "male",
+          "age": "young",
+          "job": "guard"
+        },
+        "words": "The serjeant sent you? They chained me where I could see him. He talks to the fire, and the fire talks back. Get me out, then go and end it."
+      },
+      "goal": "Find Corin Pike, the watchman taken by the burned court, in the Crownfire Deep under the hall, and set him free.",
+      "level": 30,
+      "reward": {
+        "gold": 1120,
+        "xp": 12400,
+        "draughts": 5,
+        "choices": 3
+      }
+    },
+    {
+      "id": "star-called",
+      "name": "The Star-Called",
+      "giver": "watchserjeant",
+      "turnIn": "hm-warden",
+      "place": "cinderscar",
+      "after": "lost-watchman",
+      "kind": "clear",
+      "target": {
+        "zone": "cinderscar"
+      },
+      "goal": "Go down under the burned hall to the bottom of the Crownfire Deep and end Ordrun the Star-Called, the last High King of the Barrens. Then tell Warden Hale in Highmere.",
+      "level": 32,
+      "reward": {
+        "gold": 2000,
+        "xp": 16000,
+        "draughts": 6,
         "choices": 4
       }
     }

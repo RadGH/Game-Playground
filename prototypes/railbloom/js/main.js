@@ -314,6 +314,7 @@ function play() {
 
 app.setSpeed = (s) => { app.speed = s; app.host?.setSpeed(s); app.hud?.refresh(); };
 app.openParcel = (pi) => app.panels.parcel(pi);
+app.linkCard = (e) => linkCard(e);      // (the screen walk opens it)
 app.setView = async (id) => {
   app.viewId = id;
   const v = VIEWS.find(x => x.id === id);
@@ -364,7 +365,7 @@ function linkCard(e) {
   const w = app.windows.open({ id: 'linked', title: 'Towns linked', size: 'narrow', render: () => `
     <div class="rb-link-head">${icon(ic, 30)}<div><b>${esc(A.name)} ${icon('link-2', 16)} ${esc(B.name)}</b><small>Linked ${how} · each town now draws on the other's people</small></div></div>
     ${row(A, e.reach[0], e.opened?.[0])}${row(B, e.reach[1], e.opened?.[1])}
-    <div class="rb-kv" style="margin-top:14px"><span>Research</span><b class="rb-good">+${fmt(app.T.researchPerTownLink)} a month, and more with every rider between them</b>${e.grant ? `<span>Regional grant for your first line</span><b class="rb-good">+${money(e.grant)}</b>` : ''}</div>
+    <div class="rb-link-more"><p>${icon('flask-conical', 18)}<span>Research <b class="rb-good">+${fmt(app.T.researchPerTownLink)} a month</b>, and more with every rider between them</span></p>${e.grant ? `<p>${icon('gift', 18)}<span>The region backs your first line: <b class="rb-good">+${money(e.grant)}</b></span></p>` : ''}</div>
     <div class="rb-link-foot"><button class="rb-btn" data-lk="reach">${icon('users', 18)}Reach & links</button><button class="rb-btn rb-primary" data-lk="ok">${icon('check', 18)}Carry on</button></div>` });
   w.el.addEventListener('click', (ev) => { const k = ev.target.closest('[data-lk]')?.dataset.lk; if (!k) return; w.close(); if (k === 'reach') { const t = app.panels.town(A.owner === app.pid ? A.id : B.id); t.setTab('reach'); } });
 }

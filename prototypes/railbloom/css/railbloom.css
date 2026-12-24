@@ -244,3 +244,7 @@ body:has(.wn-modal, .cr-modal, .gdlg, .rgs-signin) #hud, body:has(.wn-modal, .cr
 .rb-link-reach b { font-size: 18px; } .rb-link-reach em { font-style: normal; font-size: 13px; padding: 2px 8px; border-radius: 999px; background: rgba(63, 224, 176, .14); color: var(--rb-mint); }
 .rb-link-town .rb-tag { justify-self: start; margin: 0; }
 .rb-link-foot { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; } .rb-link-foot .rb-btn { min-height: 46px; }
+.rb-link-more { margin-top: 14px; display: grid; gap: 8px; } .rb-link-more p { margin: 0; display: flex; gap: 10px; align-items: flex-start; color: var(--rb-dim); } .rb-link-more .ic { flex: none; color: var(--rb-mint); margin-top: 1px; } .rb-link-more b { color: var(--rb-mint); }
+/* R7: on a phone the date and the age sit in the row of pills (the top bar has no room for them) */
+.rb-when { display: none; }
+@media (max-width: 420px) { .rb-when { display: inline-flex; } }

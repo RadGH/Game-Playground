@@ -35,6 +35,9 @@ export function waterAtDraw(W, x, z) {
 // short as one tile) on this map's exaggerated relief put a portal in every river bank and a 'tunnel' at the edge of
 // town where a station had to go. Now: a cutting or an embankment up to ~7 m, and no tunnel or dry bridge under 3 tiles.
 export const RAIL_PROFILE = { clear: 0.6, minSpan: 3, cover: 0.75 };
+// …and trains here climb 1.6 × the kit's grades (regional 3 % → 4.8 %): the map's hills are drawn 1.35 × their height,
+// and a line that cannot climb to a town on a rise becomes one long viaduct with nowhere to put a station.
+export const RAIL_GRADE = 1.6;
 /** The town whose land is nearest (x, z), within about `reach` tiles (a halt just outside a town is that town's) → id or -1 */
 export function townNear(S, x, z, reach = 18) {
   const at = (px, pz) => px < 0 || pz < 0 || px >= N || pz >= N ? -1 : S.parcels[parcelOf(Math.floor(px), Math.floor(pz))]?.town ?? -1;
@@ -58,7 +61,7 @@ export function planRail(S, pid, { kind = 'regional', from, to }) {
   if (Math.hypot(to.x - from.x, to.z - from.z) < 1.5) return { ok: false, why: 'Drag further' };
   const W = S.world;
   const g = graphOf(S);
-  const layWith = (sy, ey) => layTrack({ from, to, kind, groundAt: (x, z) => groundAtDraw(W, x, z), waterAt: (x, z) => waterAtDraw(W, x, z), startY: sy, endY: ey, profile: RAIL_PROFILE });
+  const layWith = (sy, ey) => layTrack({ from, to, kind, groundAt: (x, z) => groundAtDraw(W, x, z), waterAt: (x, z) => waterAtDraw(W, x, z), startY: sy, endY: ey, profile: { ...RAIL_PROFILE, maxGrade: kindOf(kind).maxGrade * RAIL_GRADE } });
   let lay = layWith(from.y, to.y);
   // R7: an open end must not finish under a hill (a line that ran out in a tunnel at the edge of town left no room for
   // a station). When it would, that end is set on the ground and the climb is spread back along the line — a longer
@@ -126,7 +129,11 @@ export function planStation(S, pid, { x, z, depot = false }) {
   let fit = null, firstWhy = null;
   for (let k = 0; k <= 40 && !fit; k++) {
     const off = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.5, r = g.addStation({ edge: near.edge, s: near.s + off, length: K.stationLength, kind, dry: true });
-    if (r.ok) fit = r; else firstWhy ||= r.why;
+    if (!r.ok) { firstWhy ||= r.why; continue; }
+    // (and never on a bridge: a platform over the river with its building hanging in the air)
+    let deck = false; if (kind !== 'metro') for (let t = r.s - K.stationLength / 2; t <= r.s + K.stationLength / 2 + 1e-6; t += 0.5) if (g.pointAt(near.edge, t)?.kind === 'bridge') { deck = true; break; }
+    if (deck) { firstWhy ||= 'A station needs level ground, not a bridge — carry the track on a few tiles past the bridge'; continue; }
+    fit = r;
   }
   if (!fit) return { ok: false, why: firstWhy || 'No room for a platform here' };
   const at = g.pointAt(near.edge, fit.s);
@@ -146,7 +153,7 @@ export function cmdStation(S, pid, cmd) {
   const road = nearestRoadName(S, Math.floor(p.near.x), Math.floor(p.near.z));
   const yards = g.stations().filter(s => s.town === town && s.kind === 'freight').length;
   // (R7) a halt just outside a town's land is still that town's station; and no two stations share a name
-  const near2 = tname ? null : S.towns[townNear(S, p.near.x, p.near.z)] || null;
+  const near2 = tname ? null : S.towns[townNear(S, p.near.x, p.near.z, p.depot ? 48 : 18)] || null;
   const name0 = p.depot ? (tname ? `${tname} ${yards ? ['East', 'West', 'North', 'South'][(yards - 1) % 4] + ' ' : ''}Goods Yard` : near2 ? `${near2.name} Goods Yard` : 'Country Sidings') : tname ? (count === 0 ? `${tname} Central` : road ? `${road.replace(/ (Street|Road|Lane|Avenue|Highway)$/, '')} ${tname.length < 10 ? tname : ''}`.trim() : `${tname} ${['East', 'West', 'North', 'South', 'Park', 'Square'][count % 6]}`) : near2 ? `${near2.name} Halt` : (road ? road.replace(/ (Street|Road|Lane|Avenue|Highway)$/, '') + ' Halt' : 'Country Halt');
   let name = name0; for (let k = 2; g.stations().some(x => x.name === name); k++) name = `${name0} ${k}`;
   const r = g.addStation({ edge: p.near.edge, s: p.near.s, length: p.length, name, kind: p.kind });
@@ -191,7 +198,9 @@ export function cmdLine(S, pid, { stations, trains = 2, cars = null, name = '' }
   S.lines.push({ id, kind, stations: stations.slice(), trains: line.trains, cars: line.cars, name: line.name, color, owner: pid, made: S.day, riders: 0, capacity: 0, crowd: 0, income: 0, upkeep: 0, cycle: line.cycle });
   S._linksDirty = true; S._linesDirty = true;
   event(S, { kind: 'line', pid, id, name: line.name });
-  return { ok: true, cost, id, warnings: line.warnings };
+  const warnings = [...(line.warnings || [])];
+  if (TD.freight && new Set(st.map(s => townNear(S, s.x, s.z, 48))).size < 2) warnings.unshift('Both depots serve the same town — goods need a depot in each of two towns');
+  return { ok: true, cost, id, warnings };
 }
 export function cmdLineEdit(S, pid, { id, trains, remove }) {
   const L = S.lines.find(l => l.id === id);
@@ -245,7 +254,7 @@ export function railMonth(S) {
     // still serves it), else the town of the land it stands on
     const best = Object.entries(byTown).sort((x, y) => y[1] - x[1])[0];
     let town = best ? +best[0] : S.parcels[parcelOf(Math.floor(st.x), Math.floor(st.z))]?.town ?? -1;
-    if (town < 0) town = townNear(S, st.x, st.z);
+    if (town < 0 || st.kind === 'freight') town = townNear(S, st.x, st.z, st.kind === 'freight' ? 48 : 18);      // a goods yard serves the town whose land is nearest, even from out of town
     catchOf[st.id] = { pop, jobs, town };
     if (S.stationMeta?.[st.id]) S.stationMeta[st.id].serves = town;
     for (let z = Math.max(0, Math.floor(st.z - W)); z < Math.min(N, Math.ceil(st.z + W)); z++) for (let x = Math.max(0, Math.floor(st.x - W)); x < Math.min(N, Math.ceil(st.x + W)); x++) {

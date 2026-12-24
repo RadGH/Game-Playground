@@ -46,6 +46,21 @@ export default {
     { name: 'town', open: async page => { await act(page, 'town'); await page.waitForSelector('.uk-win'); }, close: esc },
     { name: 'budget', open: async page => { await act(page, 'budget'); await page.waitForSelector('.uk-win .rb-kv'); }, close: esc },
     { name: 'views', open: async page => { await act(page, 'views'); await page.waitForSelector('.rb-views'); }, input: ['click:[data-view=lv]', 'wait:400'], area: '.uk-win', close: async page => { await page.locator('[data-view=none]').click(); await esc(page); } },
+    { name: 'views-power', open: async page => { await act(page, 'views'); await page.waitForSelector('.rb-views'); await page.locator('[data-view=power]').click(); await page.waitForTimeout(400); }, close: async page => { await page.locator('[data-view=none]').click(); await esc(page); } },
+    // R7: the "Towns linked" card (two towns founded by command, then the card the sim's 'linked' event opens)
+    { name: 'linked', open: async page => { await esc(page); await page.evaluate(async () => {
+        const a = window.gameEye.app, M = a.mirror, { placeCheck } = await import(new URL('js/sim/build.js', location.href).href);
+        for (const p of M.world.parcels.filter(p => p.trait === 'plain' || p.trait === 'farm')) {
+          if (M.towns.length >= 2) break;
+          if (M.parcels[p.id].owner && M.parcels[p.id].town >= 0) continue;
+          if (!M.parcels[p.id].owner && !(await a.host.command({ type: 'buy', parcel: p.id })).ok) continue;
+          if (M.parcels[p.id].town >= 0) continue;
+          let done = false;
+          for (let z = p.pz * 32 + 6; z < p.pz * 32 + 26 && !done; z += 2) for (let x = p.px * 32 + 6; x < p.px * 32 + 26 && !done; x += 2) if (placeCheck(M, a.pid, { id: 'townhall', x, z, rot: 0 }).ok) done = (await a.host.command({ type: 'place', id: 'townhall', x, z, rot: 0 })).ok;
+        }
+        await new Promise(r => setTimeout(r, 300));
+        a.linkCard({ kind: 'linked', a: 0, b: 1, mode: 'rail', reach: [[2715, 3102], [331, 3499]], opened: [null, 'Medium density'], grant: 100000 });
+      }); await page.waitForSelector('.rb-link-head'); }, close: esc },
     { name: 'ages', open: async page => { await act(page, 'ages'); await page.waitForSelector('.uk-win .rb-list'); }, close: esc },
     { name: 'council', open: async page => { await act(page, 'council'); await page.waitForSelector('.rb-adv'); }, input: ['click:[data-adv=rosa]', 'wait:300'], area: '.uk-win', close: esc },
     { name: 'citywire', open: async page => { await act(page, 'feed'); await page.waitForSelector('.uk-win'); }, close: esc },

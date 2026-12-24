@@ -175,7 +175,7 @@ export function createCouncil(app) {
     }
     last = next;
     app.hud.badge('council', fresh);
-    if (bubble && app.mode === 'play' && !app.windows.count()) say(bubble.a, bubble.v.head);
+    if (bubble && app.mode === 'play' && !app.windows.count() && !app.drive?.active) say(bubble.a, bubble.v.head);      // (R7: not over the driving screen)
     const w = app.windows.find('council'); if (w) w.render();
   }
   function say(a, text) {

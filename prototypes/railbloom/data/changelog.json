@@ -1,6 +1,23 @@
 {
   "entries": [
     {
+      "id": "2026-12-23-second-day",
+      "date": "2026-12-23",
+      "title": "Easier to start, better to link",
+      "items": [
+        "You can see what you are about to build again: the green, amber and red outline of a road, zone, building or rail line had gone missing on most maps.",
+        "Power and water are forgiving: a plant, tower or any other building joins up when it stands within 3 tiles of a street, and streets drawn on the diagonal carry power too. A building too far away says so before you place it. New Power and Water views show what is joined.",
+        "The tip line keeps going after your first zones — why nothing is growing, where homes can rise, when to add shops, industry, a fire station, a second town, the rail line, its stations and its trains. Tap the tip to jump to the right tool.",
+        "Streets follow gentle land and cross each other without fuss (no more scraps of bridge on flat grass).",
+        "Rail lines are easier: track cuts through small rises without a tunnel, a line no longer ends buried at the edge of town, and a station slides along the track to the nearest spot that fits. From high above, every line shows as a bright ribbon with its stations.",
+        "Towns linked: when a rail line, ferry or air link opens, a card shows what it did for both towns — Reach before and after, and what that opened. The region pays ₡100,000 toward your first line.",
+        "Goods trains: put a Freight depot on regional rail in two towns and run a goods line between them. One town's industry sells to the other's shops — money every month, and more demand for industry.",
+        "Take the wheel: other cars are solid now. They brake when you are in their lane, and bumping one costs you time on the mayor's ride.",
+        "Nights are moonlit instead of pitch dark, and rivers look like water.",
+        "A new region waits for your first Town Hall before the calendar starts."
+      ]
+    },
+    {
       "id": "2026-12-22-first-look",
       "date": "2026-12-22",
       "title": "Railbloom opens",

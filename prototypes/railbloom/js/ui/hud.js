@@ -42,6 +42,7 @@ export function createHud(app) {
       <button class="rb-pill rb-reach" data-act="reach">${icon('users', 16)}<b data-reach>0</b><small data-reach-next></small></button>
       <button class="rb-pill" data-act="power" data-power hidden>${icon('zap', 16)}<span></span></button>
       <button class="rb-pill" data-act="water" data-water hidden>${icon('droplet', 16)}<span></span></button>
+      <button class="rb-pill rb-when" data-act="ages">${icon('calendar', 16)}<span data-when></span></button>
     </div>
     <div class="rb-side" data-side>
       <button class="rb-chip" data-act="council" aria-label="Council">${icon('users', 22)}<span class="rb-badge" data-badge-council hidden></span></button>
@@ -72,7 +73,10 @@ export function createHud(app) {
     document.documentElement.style.setProperty('--rb-top-h', `${Math.round(th + 6)}px`);
     side.style.top = `${Math.round(th + 6)}px`;
     const db = dock.getBoundingClientRect().top;
-    $('[data-status]').style.bottom = $('[data-confirm]').style.bottom = `${Math.round(innerHeight - db + 8)}px`;
+    // the status line stands above the Build / Cancel bar when both show (R7: on a phone the bar covered it)
+    const cb = $('[data-confirm]'), lift = cb.hidden ? 0 : cb.offsetHeight + 6;
+    cb.style.bottom = `${Math.round(innerHeight - db + 8)}px`;
+    $('[data-status]').style.bottom = `${Math.round(innerHeight - db + 8 + lift)}px`;
     $('[data-guide]').style.bottom = `${Math.round(innerHeight - db + 8)}px`;
   }
   new ResizeObserver(layout).observe(top); new ResizeObserver(layout).observe(dock); new ResizeObserver(layout).observe(sub);
@@ -114,7 +118,9 @@ export function createHud(app) {
       let locked = '';
       if ((b.age || 0) > mirror.age) locked = `Opens in the ${D.ages[b.age].name}`;
       else if (b.reach && (!town || town.reach < b.reach)) locked = `Needs Reach ${fmt(b.reach)}`;
-      return optBtn('b:' + b.id, b.name, money(b.cost), { pressed: t.kind === 'place' && t.id === b.id, locked, ic: D.groupIcon[b.group] });
+      // what a plant or a pump gives goes beside its price (R7: nothing told a Coal Plant from Wind Turbines but the price)
+      const gives = b.power > 0 ? ` · ${fmt(b.power)} MW` : b.water > 0 ? ` · ${fmt(b.water)} kL` : '';
+      return optBtn('b:' + b.id, b.name, money(b.cost) + gives, { pressed: t.kind === 'place' && t.id === b.id, locked, ic: D.groupIcon[b.group] });
     }).join('');
   }
   function opts() {
@@ -170,10 +176,10 @@ export function createHud(app) {
   const ui = {
     status(text, kind = 'ok') { text = sentence(text); status.hidden = !text; $('[data-guide]').classList.toggle('rb-hide', !!text); if (text) { status.textContent = text; status.className = `rb-status ${kind}`; } },
     offer(plan) {
-      if (!plan) { confirmBar.hidden = true; return; }
+      if (!plan) { confirmBar.hidden = true; layout(); return; }
       const ok = plan.r?.ok, cost = plan.r?.cost ?? 0;
       confirmBar.innerHTML = `<button class="rb-btn" data-c="no">${icon('x', 18)}Cancel</button>${app.tools.tool.kind === 'place' ? `<button class="rb-btn" data-c="rot" aria-label="Turn">${icon('rotate-cw', 18)}</button>` : ''}<button class="rb-btn rb-primary" data-c="yes" ${ok ? '' : 'disabled'}>${icon('check', 18)}${plan.cmd?.type === 'clear' ? 'Clear' : 'Build'}${cost ? ' ' + money(cost) : ''}</button>`;
-      confirmBar.hidden = false;
+      confirmBar.hidden = false; layout();
       confirmBar.onclick = (e) => { const c = e.target.closest('[data-c]')?.dataset.c; if (c === 'no') app.tools.cancel(); else if (c === 'yes') app.tools.commit(); else if (c === 'rot') app.tools.rotate(); };
     },
     toast: (t, k) => app.toast(t, k),
@@ -190,7 +196,7 @@ export function createHud(app) {
   function guideStep() {
     const me = app.pid, towns = mirror.towns.filter(t => t.owner === me);
     const owns = mirror.parcels.map(p => p.owner === me);
-    if (!owns.some(Boolean)) return ['map', group === 'land' ? 'Tap a land tile on the map to see its price' : 'Buy your first land tile', () => pickGroup('land')];
+    if (!owns.some(Boolean)) return group === 'land' ? ['map', 'Tap a land tile on the map to see its price', null] : ['map', 'Buy your first land tile', () => pickGroup('land')];
     if (!towns.length) return ['landmark', 'Place your Town Hall on your land', () => pickBuilding('townhall')];
     const blds = Object.values(mirror.buildings).filter(b => mirror.towns[b.town]?.owner === me);
     const has = id => blds.some(b => b.kind === id), makes = k => blds.some(b => D.byId[b.kind]?.[k] > 0);
@@ -235,6 +241,7 @@ export function createHud(app) {
       }
     }
     if (pop > 2500 && !seen('drive')) return ['car', 'Your town has jobs for you: take the wheel', () => { markSeen('drive'); app.act('drive'); }];
+    if (towns.length >= 2 && mirror.age === 0 && big.reach >= (D.byId.lab.reach || 0) && !has('lab') && mirror.money(me) > D.byId.lab.cost * 2) return ['flask-conical', `The ${D.ages[1].name} comes sooner with a Research Lab (+${fmt(T.researchPerLab)} research a month)`, () => pickBuilding('lab')];
     if (towns.length >= 2 && mirror.age === 0 && !seen('ages')) return ['sparkles', `Research ${short(mirror.research)} of ${short(D.ages[1].research)} for the ${D.ages[1].name} — every rider between towns adds to it`, () => { markSeen('ages'); app.act('ages'); }];
     return null;
   }
@@ -270,6 +277,7 @@ export function createHud(app) {
     const nn = $('[data-net]'); nn.textContent = net == null ? 'payday' : `${net >= 0 ? '+' : '−'}${short(Math.abs(net))} a month`; nn.className = net == null ? '' : net >= 0 ? 'up' : 'down';
     $('[data-date]').textContent = dateOf(T, mirror.day);
     $('[data-age]').textContent = D.ages[mirror.age].name;
+    $('[data-when]').textContent = `${dateOf(T, mirror.day)} · ${D.ages[mirror.age].name}`;      // phones: the top bar has no room for the date (R7: it was not shown at all)
     const bars = $('[data-rci]').children;
     ['r', 'c', 'i'].forEach((k, j) => { const v = t ? t.demand[k] : 0; const u = bars[j].firstElementChild; bars[j].classList.toggle('neg', v < 0); u.style.height = `${Math.abs(v) * 50}%`; });
     $('[data-reach]').textContent = t ? short(t.reach) : '0';

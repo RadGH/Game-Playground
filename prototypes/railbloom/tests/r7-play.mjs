@@ -150,7 +150,7 @@ await tap('[data-act=town]'); await wait(500); await shot('town-card'); await pa
 await tap('[data-act=budget]'); await wait(500); await shot('money'); await closeWin();
 await tap('[data-act=council]'); await wait(700); await shot('council'); await tap('[data-adv=teo]'); await wait(400); await shot('council-teo'); await closeWin();
 await tap('[data-act=feed]'); await wait(600); await shot('citywire'); await closeWin();
-await tap('[data-act=ages]'); await wait(500); await shot('ages'); await closeWin();
+await tap('[data-act=ages]:visible'); await wait(500); await shot('ages'); await closeWin();
 await tap('[data-act=views]'); await wait(500); await shot('views'); await closeWin();
 await tap('[data-act=reach]'); await wait(500); await shot('reach-pill'); await closeWin();
 // tap a house
@@ -199,19 +199,22 @@ note('rail options:', (await page.locator('[data-opts] .rb-opt').allInnerTexts()
 const mx = (hx + gx) / 2, mz = (hz + gz) / 2, span = Math.hypot(gx - hx, gz - hz);
 await look(mx, mz, Math.max(150, span * (phone ? 2.6 : 1.5)));
 const ux = (gx - hx) / span, uz = (gz - hz) / span;
-const r0 = [hx + ux * 17 + 0.5, hz + uz * 17 + 0.5], r1 = [gx - ux * 15 + 0.5, gz - uz * 15 + 0.5];
+// the line runs past the edge of each town (a station needs a level stretch beside the town, not a bridge end)
+const side = +flag('--side', -16), r0 = [hx - uz * side - ux * 6 + 0.5, hz + ux * side - uz * 6 + 0.5], r1 = [gx - uz * side + ux * 6 + 0.5, gz + ux * side + uz * 6 + 0.5];
 // drag, and look before letting go (the ghost with its bridge / tunnel split)
 { const p = await scr(...r0), q = await scr(...r1);
   if (!phone) { await page.mouse.move(p[0], p[1]); await page.mouse.down(); for (let k = 1; k <= 14; k++) { await page.mouse.move(p[0] + (q[0] - p[0]) * k / 14, p[1] + (q[1] - p[1]) * k / 14); await wait(30); } await wait(400); await shot('rail-ghost'); note('rail status:', await page.locator('[data-status]').innerText().catch(() => '')); await page.mouse.up(); await wait(500); }
   else { await dragXY(p, q, 14); await shot('rail-ghost'); note('rail status:', await page.locator('[data-status]').innerText().catch(() => '')); await confirm(); } }
 await wait(600); await shot('rail-laid');
+
 const railInfo = await ev(async () => { const { graphOf, planStation } = await import(new URL('js/sim/rail.js', location.href).href); const a = window.gameEye.app, g = graphOf(a.mirror); return g.edges().map(e => { const ok = k => planStation(a.mirror, a.pid, { x: e.pts[k].x, z: e.pts[k].z }); let i = 4, j = e.pts.length - 5; while (i < e.pts.length - 1 && !ok(i).ok) i++; while (j > 0 && !ok(j).ok) j--; return { n: e.pts.length, i, j, why: ok(4).why, a: [e.pts[i]?.x, e.pts[i]?.z], b: [e.pts[j]?.x, e.pts[j]?.z] }; }); });
 note('rail edges', railInfo);
 note('track pieces', railInfo.length, 'money', (await state()).money);
 if (railInfo.length) {
   await tap('[data-opt="rail:station"]'); await wait(300);
-  const E = railInfo[0];
-  for (const [which, pt] of [['a', E.a], ['b', E.b]]) { await look(pt[0], pt[1], 45); await mapTap(pt[0], pt[1]); note('station tap', which, pt, await page.locator('[data-status]').innerText().catch(() => '')); if (which === 'a' && phone) await shot('station-confirm'); await confirm(); await wait(500); }
+  const ends = await ev(async ([hx, hz, gx, gz]) => { const { graphOf, planStation } = await import(new URL('js/sim/rail.js', location.href).href); const a = window.gameEye.app, g = graphOf(a.mirror), out = []; for (const [tx, tz] of [[hx, hz], [gx, gz]]) { let best = null; for (const e of g.edges()) for (let k = 0; k < e.pts.length; k += 2) { const p = e.pts[k], r = planStation(a.mirror, a.pid, { x: p.x, z: p.z }); if (!r.ok) continue; const d = Math.hypot(r.near.x - tx, r.near.z - tz); if (!best || d < best.d) best = { d, at: [r.near.x, r.near.z] }; } out.push(best?.at || null); } return out; }, [hx, hz, gx, gz]);
+  note('station spots nearest each town', ends);
+  for (const [which, pt] of [['a', ends[0]], ['b', ends[1]]].filter(x => x[1])) { await look(pt[0], pt[1], 45); await mapTap(pt[0], pt[1]); note('station tap', which, pt, await page.locator('[data-status]').innerText().catch(() => '')); if (which === 'a' && phone) await shot('station-confirm'); await confirm(); await wait(500); }
   await shot('station-placed');
   const sts = await ev(async () => { const { graphOf } = await import(new URL('js/sim/rail.js', location.href).href); return graphOf(window.gameEye.app.mirror).stations().map(s => ({ id: s.id, x: s.x, z: s.z, name: s.name })); });
   note('stations', sts);
@@ -221,7 +224,22 @@ if (railInfo.length) {
   if (await page.locator('[data-confirm] [data-l=yes]').count()) await tap('[data-confirm] [data-l=yes]'); else note('NO Make line button'); await wait(800); await shot('line-made');
   note('lines', await ev(() => window.gameEye.app.mirror.lines.map(l => ({ name: l.name, trains: l.trains }))));
   await tap('[data-tool=rail]');
+  // the month turns: the "Towns linked" card
+  await step(31); await wait(1500); await shot('linked-card');
+  note('linked card:', (await page.locator('.uk-win').innerText().catch(() => '(no card)')).replace(/\n+/g, ' / ').slice(0, 400));
+  await closeWin();
+  // goods: a depot beside each station, a freight line of one train
+  await tap('[data-tool=rail]'); await wait(300); await tap('[data-opt="rail:depot"]'); await wait(300);
+  const yards = await ev(async () => { const { graphOf, planStation } = await import(new URL('js/sim/rail.js', location.href).href); const a = window.gameEye.app, g = graphOf(a.mirror), e = g.edges()[0], n = e.pts.length; const out = []; for (const [k0, st] of [[Math.floor(n * 0.32), 2], [Math.floor(n * 0.68), -2]]) for (let k = k0; k > 0 && k < n; k += st) { const r = planStation(a.mirror, a.pid, { x: e.pts[k].x, z: e.pts[k].z, depot: true }); if (r.ok) { out.push([r.near.x, r.near.z]); break; } } return out; });
+  note('depot spots', yards);
+  for (const y of yards) { await look(y[0], y[1], 45); await mapTap(y[0], y[1]); if (phone) await shot('depot-confirm'); await confirm(); await wait(500); }
+  await shot('depots');
+  const dps = await ev(async () => { const { graphOf } = await import(new URL('js/sim/rail.js', location.href).href); return graphOf(window.gameEye.app.mirror).stations().filter(s => s.kind === 'freight').map(s => ({ x: s.x, z: s.z, name: s.name })); });
+  note('depots', dps);
+  if (dps.length >= 2) { await tap('[data-opt="rail:line"]'); for (const d of dps) { await look(d.x, d.z, 45); await mapTap(d.x, d.z); await wait(300); } await tap('[data-confirm] [data-l=minus]'); await shot('goods-line-confirm'); await tap('[data-confirm] [data-l=yes]'); await wait(800); }
+  await tap('[data-tool=rail]');
   await look(mx, mz, Math.max(120, span * 1.2)); await tap('[data-speed-v="2"]'); await wait(5000); await shot('trains-running');
+  await look(dps[0]?.x ?? mx, dps[0]?.z ?? mz, 22); await wait(2500); await shot('depot-close');
   await step(90); await wait(1500); await shot('linked-3-months'); note('linked, 3 months', await state());
   await tap('[data-tool=rail]'); await tap('[data-opt="rail:lines"]'); await wait(500); await shot('lines-window'); await closeWin(); await tap('[data-tool=rail]');
   await tap('[data-act=town]'); await wait(400); await page.locator('.uk-tab, [data-tab]').nth(1).click().catch(() => {}); await wait(300); await shot('town-reach-linked'); await closeWin();
@@ -250,5 +268,5 @@ let reached = null;
 for (let y = 0; y < 22 && !reached; y++) { await step(360); const s = await state(); if (s.age >= 1) reached = s.day; if (y === 2) { await shot('year-plus-3'); note('3 years after the link', s); } }
 await wait(1500); await look(hx, hz, 70); await shot('smart-age');
 note('Smart Age reached on day', reached, '=', reached ? `${Math.floor(reached / 360)} years in (${Math.floor((reached - t0) / 360)} after the link)` : 'not in 22 years', await state());
-await tap('[data-act=ages]'); await wait(500); await shot('ages-smart'); await closeWin();
+await tap('[data-act=ages]:visible'); await wait(500); await shot('ages-smart'); await closeWin();
 await finish();

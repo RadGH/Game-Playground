@@ -116,8 +116,8 @@ export function createRailUI(app) {
     const k = g.station(picked[0])?.kind, TD = D.transit.kinds[k];
     ui().status(`${picked.map(id => g.station(id)?.name).join(' → ')}`, 'ok');
     const el = document.querySelector('[data-confirm]');
-    el.hidden = false;
-    el.innerHTML = `<button class="rb-btn" data-l="no">${icon('x', 18)}Cancel</button><button class="rb-btn" data-l="minus" aria-label="Fewer trains">${icon('minus', 18)}</button><span class="rb-ln-n">${trainsWanted} trains</span><button class="rb-btn" data-l="plus" aria-label="More trains">${icon('plus', 18)}</button><button class="rb-btn rb-primary" data-l="yes" ${picked.length >= 2 ? '' : 'disabled'}>${icon('check', 18)}Make line ${money(trainsWanted * TD.train)}</button>`;
+    el.hidden = false; app.hud.layout();
+    el.innerHTML = `<button class="rb-btn" data-l="no">${icon('x', 18)}Cancel</button><button class="rb-btn" data-l="minus" aria-label="Fewer trains">${icon('minus', 18)}</button><span class="rb-ln-n">${trainsWanted} ${trainsWanted === 1 ? 'train' : 'trains'}</span><button class="rb-btn" data-l="plus" aria-label="More trains">${icon('plus', 18)}</button><button class="rb-btn rb-primary" data-l="yes" ${picked.length >= 2 ? '' : 'disabled'}>${icon('check', 18)}Make line ${money(trainsWanted * TD.train)}</button>`;
     el.onclick = (e) => { const c = e.target.closest('[data-l]')?.dataset.l; if (c === 'no') { picked = []; bar(); } else if (c === 'minus') { trainsWanted = Math.max(1, trainsWanted - 1); bar(); } else if (c === 'plus') { trainsWanted = Math.min(12, trainsWanted + 1); bar(); } else if (c === 'yes') make(); };
   }
   async function make() {
@@ -126,7 +126,7 @@ export function createRailUI(app) {
     if (!r.ok) { app.toast(r.why, 'bad'); return; }
     app.toast('The line opens — trains are on their way', 'good'); app.sound('build');
     if (r.warnings?.length) app.toast(r.warnings[0], 'info', 5000);
-    picked = []; bar(); document.querySelector('[data-confirm]').hidden = true; ui().status(null); app.ghost.clear();
+    picked = []; bar(); document.querySelector('[data-confirm]').hidden = true; app.hud.layout(); ui().status(null); app.ghost.clear();
   }
 
   function lines() {
@@ -139,7 +139,7 @@ export function createRailUI(app) {
           <div style="display:flex;align-items:center;gap:10px"><i class="rb-sw" style="width:14px;height:14px;border-radius:4px;background:${L.color}"></i><b style="flex:1">${esc(L.name)}</b><small>${kindOf(L.kind).name}</small></div>
           <small>${st.map(esc).join(' → ')}</small>
           <div class="rb-kv"><span>${L.kind === 'freight' ? 'Loads of goods a month' : 'Riders a month'}</span><b>${fmt(L.riders || 0)}</b><span>Full</span><b class="${L.crowd > 1 ? 'rb-badtxt' : L.crowd > 0.85 ? 'rb-warntxt' : ''}">${pct(Math.min(9.99, L.crowd || 0))}</b><span>${L.kind === 'freight' ? 'Goods sold' : 'Fares'}</span><b class="rb-good">${money(L.income || 0)}</b><span>Running</span><b class="rb-badtxt">${money(-(L.upkeep || 0))}</b></div>
-          <div class="rb-row" style="display:flex;gap:8px;align-items:center"><button class="rb-btn rb-small" data-t="${L.id}:-1" aria-label="Fewer trains">${icon('minus', 16)}</button><span>${L.trains} trains</span><button class="rb-btn rb-small" data-t="${L.id}:1" aria-label="More trains">${icon('plus', 16)}</button><span style="flex:1"></span><button class="rb-btn rb-small rb-danger" data-rm="${L.id}">${icon('trash-2', 16)}Close</button></div>
+          <div class="rb-row" style="display:flex;gap:8px;align-items:center"><button class="rb-btn rb-small" data-t="${L.id}:-1" aria-label="Fewer trains">${icon('minus', 16)}</button><span>${L.trains} ${L.trains === 1 ? 'train' : 'trains'}</span><button class="rb-btn rb-small" data-t="${L.id}:1" aria-label="More trains">${icon('plus', 16)}</button><span style="flex:1"></span><button class="rb-btn rb-small rb-danger" data-rm="${L.id}">${icon('trash-2', 16)}Close</button></div>
         </div>`;
       }).join('')}</div>`;
     } });

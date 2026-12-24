@@ -1,6 +1,6 @@
 // Phaseglass: one level being played. No DOM, no drawing — the page, the node tests and the browser check all drive
 // this same object, so a test that solves a level travels the road a player does.
-import { evaluate, stepCharges, clampSource, canMove, canFlip, emitters, wavelengths, norm, TAU, DEFAULT_RULES } from './rules/field.js';
+import { evaluate, stepCharges, clampSource, canMove, canFlip, canTune, emitters, wavelengths, norm, turnOf, pitchSpread, TAU, DEFAULT_RULES } from './rules/field.js';
 import { startState, answerState } from './rules/levels.js';
 
 export function createPlay({ rules = DEFAULT_RULES, on = () => {} } = {}) {
@@ -16,10 +16,11 @@ export function createPlay({ rules = DEFAULT_RULES, on = () => {} } = {}) {
     const buds = level.targets.filter(t => t.want !== 'still'), mid = buds.length ? buds : level.targets;
     P.heart = [mid.reduce((a, t) => a + t.x, 0) / mid.length, mid.reduce((a, t) => a + t.y, 0) / mid.length];      // where the solve's bloom starts
     P.picked = level.sources.findIndex(canMove);
-    if (P.picked < 0) P.picked = level.sources.findIndex(canFlip);
+    if (P.picked < 0) P.picked = level.sources.findIndex(d => canFlip(d) || canTune(d));
+    P.beats = level.sources.some(d => d.pitch || canTune(d));                      // a level whose water can beat (chapter 3)
     on('load', level);
   };
-  P.usable = i => { const d = P.level?.sources[i]; return !!d && (canMove(d) || canFlip(d)); };
+  P.usable = i => { const d = P.level?.sources[i]; return !!d && (canMove(d) || canFlip(d) || canTune(d)); };
 
   /** The usable light nearest a point, within `reach` units (-1 = none). */
   P.nearest = (x, y, reach = 1.2) => {
@@ -45,8 +46,18 @@ export function createPlay({ rules = DEFAULT_RULES, on = () => {} } = {}) {
     return true;
   };
   P.nudge = (i, dx, dy) => { const s = P.state.sources[i]; return s ? P.moveTo(i, s.x + dx, s.y + dy) : false; };
+  /** A tap on a light that can be tuned: its pitch steps to the next in its list (and round again). */
+  P.tune = i => {
+    const def = P.level.sources[i], s = P.state.sources[i];
+    if (!def || !canTune(def)) return false;
+    s.pitch = def.tunes[(def.tunes.indexOf(s.pitch) + 1) % def.tunes.length]; P.pulse[i] = 1; P.moves++;
+    if (P.hint && P.hint.i === i && P.hint.pitch === s.pitch && !canMove(def)) P.hint = null;
+    on('tune', i); return true;
+  };
+  /** A tap on a light: it turns inside out, or steps its pitch — whichever this light does. */
   P.flip = i => {
     const def = P.level.sources[i];
+    if (def && canTune(def)) return P.tune(i);
     if (!def || !canFlip(def)) return false;
     P.state.sources[i].flip = !P.state.sources[i].flip; P.pulse[i] = 1; P.moves++;
     if (P.hint && P.hint.i === i && P.hint.flip === P.state.sources[i].flip && !canMove(def)) P.hint = null;
@@ -57,6 +68,8 @@ export function createPlay({ rules = DEFAULT_RULES, on = () => {} } = {}) {
   P.tick = dt => {
     if (!P.level) return;
     const r = R();
+    // the level's clock (the beat rides on it): once solved the water holds its breath, so the picture made stays
+    P.state.t += dt * (P.solved ? Math.max(0, 1 - P.solvedFor / 0.5) : 1);
     P.results = evaluate(P.level, P.state, r);
     const before = P.charges.map(c => c >= 1);
     const all = stepCharges(P.charges, P.results, dt, r);
@@ -69,15 +82,21 @@ export function createPlay({ rules = DEFAULT_RULES, on = () => {} } = {}) {
     else { P.seconds += dt; if (all) { P.solved = true; P.solvedFor = 0; P.hint = null; on('solved', P.level); } }
   };
 
+  /** True when every light is where (and as) the level's listed answer has it. */
+  P.atAnswer = () => {
+    const ans = answerState(P.level);
+    return P.level.sources.every((d, i) => { const a = ans.sources[i], s = P.state.sources[i]; return !(canMove(d) && Math.hypot(a.x - s.x, a.y - s.y) > 0.12) && !(canFlip(d) && a.flip !== s.flip) && !(canTune(d) && a.pitch !== s.pitch); });
+  };
+
   /** The next light that is not where the level's listed answer puts it → { i, x, y, flip } (null = nothing to show). */
   P.showHint = () => {
     const ans = answerState(P.level);
     const list = P.level.sources.map((d, i) => ({ d, i, a: ans.sources[i], s: P.state.sources[i] }))
-      .filter(o => (canMove(o.d) && Math.hypot(o.a.x - o.s.x, o.a.y - o.s.y) > 0.12) || (canFlip(o.d) && o.a.flip !== o.s.flip));
+      .filter(o => (canMove(o.d) && Math.hypot(o.a.x - o.s.x, o.a.y - o.s.y) > 0.12) || (canFlip(o.d) && o.a.flip !== o.s.flip) || (canTune(o.d) && o.a.pitch !== o.s.pitch));
     if (!list.length) { P.hint = null; return null; }
     const next = list.find(o => o.i !== P.hint?.i) || list[0];
     P.hints++;
-    P.hint = { i: next.i, x: next.a.x, y: next.a.y, flip: next.a.flip, needsFlip: canFlip(next.d) && next.a.flip !== next.s.flip, needsMove: canMove(next.d) };
+    P.hint = { i: next.i, x: next.a.x, y: next.a.y, flip: next.a.flip, pitch: next.a.pitch, needsFlip: canFlip(next.d) && next.a.flip !== next.s.flip, needsTune: canTune(next.d) && next.a.pitch !== next.s.pitch, needsMove: canMove(next.d) };
     on('hint', P.hint); return P.hint;
   };
 
@@ -90,6 +109,9 @@ export function createPlay({ rules = DEFAULT_RULES, on = () => {} } = {}) {
     return P.results.map(t => (t.want === 'still' ? 1 - Math.sqrt(Math.min(1, Math.max(0, (t.I - r.still) / 0.55))) : Math.min(1, t.I / r.bright)));
   };
 
+  /** How fast the water beats right now, in beats a second (0 = every light in tune, or the level is solved and holding). */
+  P.beatHz = () => (P.level && !P.solved ? pitchSpread(P.level, P.state) * (R().beat ?? DEFAULT_RULES.beat) : 0);
+
   /** Plain numbers for the picture (render/view.js draw). */
   P.scene = () => {
     const lv = P.level, r = R();
@@ -97,9 +119,9 @@ export function createPlay({ rules = DEFAULT_RULES, on = () => {} } = {}) {
     const ems = emitters(lv, P.state), lam = wavelengths(lv, r);
     const toneN = [0, 0]; for (const e of ems) toneN[e.tone ? 1 : 0]++;
     return {
-      emitters: ems, k: [TAU / lam[0], TAU / (lam[1] || lam[0])], toneN, norm: [norm(toneN[0]), norm(toneN[1])],
+      emitters: ems, turn: turnOf(P.state, r), beats: P.beats, k: [TAU / lam[0], TAU / (lam[1] || lam[0])], toneN, norm: [norm(toneN[0]), norm(toneN[1])],
       kal: P.kal, burstN: P.kal ? Math.round(TAU / P.kal.seg) : 0, solveAt: P.heart,
-      sources: lv.sources.map((d, i) => ({ x: P.state.sources[i].x, y: P.state.sources[i].y, kind: d.move === 'fixed' ? 0 : d.move === 'free' ? 1 : 2, flip: P.state.sources[i].flip, picked: i === P.picked && !P.solved, flips: canFlip(d), pulse: P.pulse[i] })),
+      sources: lv.sources.map((d, i) => ({ x: P.state.sources[i].x, y: P.state.sources[i].y, kind: d.move === 'fixed' ? 0 : d.move === 'free' ? 1 : 2, flip: P.state.sources[i].flip, picked: i === P.picked && !P.solved, flips: canFlip(d), pulse: P.pulse[i], pitch: P.state.sources[i].pitch || 0, tunes: canTune(d) ? d.tunes.length : 0, tuneAt: canTune(d) ? d.tunes.indexOf(P.state.sources[i].pitch) : 0 })),
       targets: lv.targets.map((t, i) => ({ x: t.x, y: t.y, still: t.want === 'still', fill: P.charges[i], I: P.smooth[i] })),
       rails: lv.sources.filter(d => d.move === 'rail').map(d => d.rail),
       mirrors: lv.mirrors || [],

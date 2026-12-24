@@ -21,3 +21,20 @@ feel; never undo a tuned number silently.
   - **Lights stop 0.32 units in front of a mirror** (`MIRROR_GAP`): on the glass a light and its image are one.
   - **Hint button after `hintAfter` 50 s** on a level with no hint taken yet. `passageHold` 1.3 s before a chapter card.
   - Every chapter 2 answer was chosen so that at least half of the 0.15-unit slips around it (6 px) still count.
+
+- 2026-12-24 (R2, Claude, phone-sized browser view only — still not played by a person or on a real iPhone):
+  - **Beat speed** `beat` 0.1 turns a second for each step two lights are out of tune (a swell every 10 s; two steps:
+    every 5 s). First tried 0.125 (8 s): a hollow between two detuned lights is calm for only 22 % of a beat — 1.8 s of
+    8 — which left under a second to spare after the 0.6 s fill; at 10 s it is 2.25 s. Chapter 3's levels were placed
+    for 0.1: after changing it run `node prototypes/phaseglass/tools/make-levels.mjs --check`.
+  - **A step of pitch draws the ripples 7 % closer** (`PITCH_K` in js/rules/field.js): enough to see the bands bend,
+    not enough to change where a level's bright spots roughly are.
+  - **Chapter 3 ripple spacing 2.4** (chapter 1: 2, chapter 2: 2.6).
+  - **Every chapter 3 answer holds for at least 1.4 s of each beat**, and (as in chapter 2) at least half of the
+    0.15-unit slips around it still solve it. The bot counts a state as solved when every target is content together
+    for 1 s somewhere in the beat (0.6 s to fill + 0.4 s to spare).
+  - **After a solve the water holds its breath**: the level's clock eases to a stop over half a second, so the buds
+    stay open in the picture the player made (and in the picture they save).
+  - **No rule of chapters 1-2 changed**: their levels in data/levels.json are byte for byte R1's (checked), the bot
+    finishes all 15 again, and they were solved again in the page at 390 × 844. What did change there: an open bud is
+    laid over the water in gold (was added to it: white under the glow).

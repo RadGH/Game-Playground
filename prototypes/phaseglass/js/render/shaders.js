@@ -15,12 +15,14 @@ uniform float uScale;         // pixels per unit
 uniform float uTime;          // seconds (already slowed by the motion setting)
 uniform float uClock;         // seconds, never slowed (piece animation)
 uniform vec4 uEm[16];         // every light and mirror image: x, y, sign, colour family
+uniform vec2 uEmB[16];        // its pitch: how much closer its ripples are (× the family's 2 pi / wavelength), and how far its arrow has drifted (radians)
 uniform int uEmCount;
 uniform vec2 uK;              // 2 pi / wavelength, per colour family
 uniform vec2 uToneN;          // how many sources each family has
 uniform vec2 uNorm;           // what each family's summed arrows are measured against (rules/field.js norm)
 uniform vec4 uSrc[6];         // the real lights: x, y, kind (0 fixed, 1 free, 2 rail), flipped
 uniform vec4 uSrcB[6];        // picked, can flip, grab pulse, -
+uniform vec4 uSrcC[6];        // pitch (steps out of tune), how many pitches a tap steps through (0 = none), which one it is on, its beat (-1..1)
 uniform int uSrcCount;
 uniform vec4 uTg[8];          // targets: x, y, want (0 bud, 1 hollow), fill 0..1
 uniform float uTgI[8];        // brightness at each target (smoothed)
@@ -41,6 +43,7 @@ uniform float uPal;           // palette shift
 uniform vec3 uRamp[4];        // the chapter's colours, still water → bright water
 uniform vec3 uBg;             // the chapter's dark
 uniform float uFacet;         // 0 = liquid, 1 = cut glass (the chapter's flavour)
+uniform float uSilk;          // 0 = none, 1 = shot silk: fine threads of the same waves, five times finer, shimmer inside the fringes (chapter 3)
 uniform vec4 uFold;           // the whole picture folded like a kaleidoscope: centre x, y, segments, amount 0..1
 uniform vec3 uSolveC;         // where the solve's bloom starts: x, y, strength
 uniform float uFx;            // 0 calm, 1 vivid, 2 wild
@@ -74,13 +77,19 @@ void main() {
   float wild = clamp(uFx - 1.0, 0.0, 1.0), vivid = clamp(uFx, 0.0, 1.0);
 
   // ---- the waves: one arrow per source, summed (rules/field.js intensityAt)
-  vec2 A0 = vec2(0.0), A1 = vec2(0.0);
+  vec2 A0 = vec2(0.0), A1 = vec2(0.0), S0 = vec2(0.0);
   for (int i = 0; i < 16; i++) {
     if (i >= uEmCount) break;
     vec4 e = uEm[i];
+    vec2 eb = uEmB[i];
     float d = length(p - e.xy);
-    if (e.w < 0.5) { float ph = uK.x * d; A0 += e.z * vec2(cos(ph), sin(ph)); }
-    else { float ph = uK.y * d; A1 += e.z * vec2(cos(ph), sin(ph)); }
+    if (e.w < 0.5) {
+      float ph = uK.x * eb.x * d + eb.y;
+      vec2 cs = vec2(cos(ph), sin(ph));
+      A0 += e.z * cs;
+      // the same arrow turned five times as fast (cos 5a and sin 5a from cos a and sin a: no more trigonometry)
+      if (uSilk > 0.001) { vec2 q = cs * cs; S0 += e.z * cs * (16.0 * q * q - 20.0 * q + 5.0); }
+    } else { float ph = uK.y * eb.x * d + eb.y; A1 += e.z * vec2(cos(ph), sin(ph)); }
   }
   float I0 = dot(A0, A0) / max(1.0, uNorm.x);
   float I1 = dot(A1, A1) / max(1.0, uNorm.y);
@@ -98,10 +107,13 @@ void main() {
   w1 = mix(w1, floor(w1 * 2.0 + 0.5) * 0.5, uFacet * 0.85);
   float v0 = min(I0, 1.0) + 0.12 * (1.0 - exp(-max(I0 - 1.0, 0.0)));         // past "bright" the water only glows a little more (never to white)
   float v1 = min(I1, 1.0) + 0.12 * (1.0 - exp(-max(I1 - 1.0, 0.0)));
-  vec3 c0 = pal(shift + sqrt(min(I0, 1.0)) + 0.14 * w0 * vivid);
+  // shot silk (a chapter's flavour): threads five times finer than the fringes lean the colour to and fro and lift a sheen
+  float silk = uSilk * (0.45 + 0.55 * vivid), th = clamp(dot(S0, S0) / max(1.0, uNorm.x), 0.0, 1.0);
+  vec3 c0 = pal(shift + sqrt(min(I0, 1.0)) + 0.14 * w0 * vivid + silk * 0.2 * (th - 0.45));
   vec3 c1 = pal(shift + sqrt(min(I1, 1.0)) + 0.14 * w1 * vivid + 0.5);
   vec3 col = uBg + pal(shift) * 0.05 * (1.0 - min(I0, 1.0)) * step(0.5, uToneN.x);      // still water keeps a breath of its own colour
-  col += c0 * v0 * (0.64 + 0.36 * w0) * 1.05;
+  col += c0 * v0 * (0.64 + 0.36 * w0) * 1.05 * (1.0 - silk * 0.3 * (1.0 - th));
+  col += vec3(0.3, 1.0, 0.86) * th * th * silk * (0.03 + 0.11 * (1.0 - min(I0, 1.0))) * step(0.5, uToneN.x);      // the sheen: sea-green threads, clearest where the water is still
   col += c1 * v1 * (0.64 + 0.36 * w1) * 1.05 * step(0.5, uToneN.y);
   col += c0 * pow(max(w0, 0.0), 10.0) * sqrt(v0) * (0.16 + 0.14 * wild) * (1.0 - uFacet);       // bright crests
   col += mix(c0, vec3(1.0), 0.55) * edge0 * (0.2 + 0.12 * vivid);
@@ -165,11 +177,16 @@ void main() {
       col += vec3(0.75, 0.8, 1.0) * line(d - 0.6, 0.004 + 0.008 * there, px) * (0.2 + 0.5 * smoothstep(0.6, 1.0, near));
       float petals = 0.5 + 0.5 * cos(ang * 6.0 + uClock * 0.35 * (1.0 + c));
       float R = mix(0.2, 0.585, pow(near, 1.8)) * (0.64 + 0.36 * petals);
-      vec3 bc = mix(mix(vec3(0.42, 0.48, 0.95), vec3(0.8, 0.78, 1.0), near), vec3(1.0, 0.9, 0.56), there);
-      col = mix(col, bc * (0.12 + 0.66 * min(ti, 1.0)), smoothstep(R + px * 1.5, R - px * 1.5, d) * 0.88);
-      col += bc * line(d - R, 0.012, px) * (0.55 + 0.45 * c);
-      col += bc * exp(-d * d * 10.0) * c * 0.55;
-      col += vec3(1.0, 0.95, 0.75) * arc;
+      // (R2: an open bud is a deep gold laid OVER the bright water, not added to it — added, the glow and the bright water under it washed it to white)
+      vec3 bc = mix(mix(vec3(0.42, 0.48, 0.95), vec3(0.8, 0.78, 1.0), near), vec3(1.0, 0.74, 0.2), there);
+      float inside = smoothstep(R + px * 1.5, R - px * 1.5, d);
+      col = mix(col, bc * mix(0.12 + 0.66 * min(ti, 1.0), 0.86 - 0.24 * smoothstep(0.0, R, d), there), inside * mix(0.88, 0.97, there));
+      col = mix(col, bc * 0.9, line(d - R, 0.012, px) * (0.55 + 0.45 * c) * mix(0.0, 0.9, there));
+      col += bc * line(d - R, 0.012, px) * (0.55 + 0.45 * c) * (1.0 - there);
+      col += vec3(1.0, 0.62, 0.14) * exp(-d * d * 10.0) * c * mix(0.55, 0.16, there);
+      col = mix(col, vec3(1.0, 0.78, 0.3) * 0.8, arc * 0.9);
+      // nothing under an open bud may shine through to white: its light is capped to gold
+      col = mix(col, min(col, vec3(0.8, 0.6, 0.18) + 0.25 * bc), there * smoothstep(0.66, 0.56, d));
     } else {
       // a hollow is its own gauge too: a restless red ring shrinks onto the hollow's ring as the water stills
       float over = sqrt(clamp((ti - uGate.y) / 0.55, 0.0, 1.0)), rough = smoothstep(0.0, 0.3, over);
@@ -194,7 +211,9 @@ void main() {
     float d = length(q);
     if (d > 1.4) continue;
     float ang = atan(q.y, q.x);
+    vec4 tn = uSrcC[i];
     vec3 lc = s.w > 0.5 ? vec3(0.62, 0.84, 1.0) : vec3(1.0, 0.96, 0.86);              // a turned light glows cool
+    lc = mix(lc, tn.x > 0.0 ? vec3(1.0, 0.56, 0.74) : vec3(0.5, 1.0, 0.9), min(1.0, abs(tn.x) * 0.6));     // out of tune: sharp glows rose, flat glows sea green
     float core = s.z > 0.5 ? 0.17 : 0.13;
     col += lc * exp(-d * d * 5.5) * (s.w > 0.5 ? 0.42 : 0.6);
     if (s.w > 0.5) {                                                         // flipped: a dark heart in a bright ring
@@ -210,6 +229,16 @@ void main() {
       vec2 o = vec2(cos(a), sin(a)) * rr;
       col += lc * (smoothstep(0.075, 0.045, length(q - o)) + smoothstep(0.075, 0.045, length(q + o)));
       if (s.z < 0.5) col += lc * line(d - rr, 0.006, px) * 0.4;
+    }
+    if (abs(tn.x) > 0.5) col += lc * line(d - (0.29 + 0.045 * tn.w), 0.008, px) * 0.75;                 // out of tune: a thin ring that breathes with its beat
+    if (tn.y > 1.5) {                                                        // it can be tuned: one bead per pitch in an arc over it, the one it is on lit
+      for (int j = 0; j < 3; j++) {
+        if (float(j) >= tn.y) break;
+        float ba = -1.5708 + (float(j) - (tn.y - 1.0) * 0.5) * 0.42;
+        float bd = length(q - vec2(cos(ba), sin(ba)) * 0.74);
+        col += lc * (abs(float(j) - tn.z) < 0.5 ? smoothstep(0.085, 0.055, bd) : line(bd - 0.06, 0.008, px) * 0.7);
+      }
+      if (s.z < 0.5) col += lc * line(d - 0.36, 0.006, px) * 0.4;
     }
     if (b.z > 0.001) col += lc * line(d - (0.46 + (1.0 - b.z) * 0.6), 0.02, px * 2.0) * b.z * 0.8;        // grab pulse
   }

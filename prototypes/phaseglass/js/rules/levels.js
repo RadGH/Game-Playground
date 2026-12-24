@@ -1,14 +1,14 @@
 // Phaseglass levels: reading the level file, the starting state of a level, which levels are open. Pure.
-import { FIELD, MAX_EMITTERS, MAX_TARGETS, emitters, clampSource, canMove, mirrorSide, mirrorDist } from './field.js';
+import { FIELD, MAX_EMITTERS, MAX_TARGETS, emitters, clampSource, canMove, canTune, mirrorSide, mirrorDist } from './field.js';
 
 /** The state a level starts in: every light at its listed spot, unflipped unless the level says so. */
 export function startState(level) {
-  return { sources: level.sources.map(s => ({ x: s.x, y: s.y, flip: !!s.flip })) };
+  return { t: 0, sources: level.sources.map(s => ({ x: s.x, y: s.y, flip: !!s.flip, pitch: s.pitch || 0 })) };
 }
 
 /** The state the level file lists as one known answer (the hint and the tests use it). */
 export function answerState(level) {
-  return { sources: level.sources.map((s, i) => { const a = level.answer?.[i] || {}; return { x: a.x ?? s.x, y: a.y ?? s.y, flip: a.flip ?? !!s.flip }; }) };
+  return { t: 0, sources: level.sources.map((s, i) => { const a = level.answer?.[i] || {}; return { x: a.x ?? s.x, y: a.y ?? s.y, flip: a.flip ?? !!s.flip, pitch: a.pitch ?? s.pitch ?? 0 }; }) };
 }
 
 /** Problems with a level's data (an empty list = fine). */
@@ -21,6 +21,9 @@ export function levelProblems(level) {
   for (const [i, s] of (level.sources || []).entries()) {
     if (!['free', 'rail', 'ring', 'fixed'].includes(s.move)) bad(`light ${i}: move "${s.move}"`);
     if (s.move === 'rail' && !(Array.isArray(s.rail) && s.rail.length === 4)) bad(`light ${i}: a rail light needs rail [x1, y1, x2, y2]`);
+    if (s.tunes && !(canTune(s) && s.tunes.every(Number.isInteger) && s.tunes.includes(s.pitch || 0))) bad(`light ${i}: tunes must be whole steps with its starting pitch among them`);
+    if (s.tunes && s.flips) bad(`light ${i}: a tap either turns a light or tunes it, not both`);
+    if (Math.abs(s.pitch || 0) > 2 || (s.tunes || []).some(p => Math.abs(p) > 2)) bad(`light ${i}: pitch beyond two steps`);
     if (canMove(s)) { const [x, y] = clampSource(s, s.x, s.y, level.mirrors); if (Math.hypot(x - s.x, y - s.y) > 1e-6) bad(`light ${i} does not start where it may be`); }
     if (Math.abs(s.x) > FIELD.w / 2 || Math.abs(s.y) > FIELD.h / 2) bad(`light ${i} is off the field`);
     for (const m of level.mirrors || []) {
@@ -28,6 +31,7 @@ export function levelProblems(level) {
       if (s.rail && (mirrorDist(s.rail[0], s.rail[1], m) < 0.2 || mirrorDist(s.rail[2], s.rail[3], m) < 0.2)) bad(`light ${i}: its rail crosses a mirror`);
     }
     const a = level.answer?.[i];
+    if (a && a.pitch != null && a.pitch !== (s.pitch || 0) && !(s.tunes || []).includes(a.pitch)) bad(`light ${i}: the listed answer needs a pitch it cannot be tuned to`);
     if (a && s.move === 'free' && a.x != null) { const [x, y] = clampSource(s, a.x, a.y, level.mirrors); if (Math.hypot(x - a.x, y - a.y) > 1e-3) bad(`light ${i}: the listed answer is not somewhere it may be`); }
   }
   for (const [i, t] of (level.targets || []).entries()) {

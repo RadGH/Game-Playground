@@ -11,6 +11,10 @@
 //   Looking Glasses  E with a raised fourth in the plucks (a brighter, glassier colour); bell-like sine voices with a
 //                    twelfth above; short repeating echoes (mirrors); every stray pluck is answered by its mirror
 //                    image in the scale; the solve rolls up and comes back down (a palindrome).
+//   Slow Tides       C, minor with a ninth (darker, wider); round sine voices with an octave above; one long slow echo;
+//                    and the drone itself BEATS: a second low voice sits as many beats a second away as the water
+//                    has (beatHz), so the swell you see is the swell you hear, and tuning the lights stills both.
+//                    The solve comes in like a tide: low and high notes by turns, closing on the middle.
 
 export const VOICINGS = {
   'first-light': {
@@ -22,6 +26,11 @@ export const VOICINGS = {
     buds: ['E4', 'B4', 'G#4', 'F#5', 'C#5', 'E5', 'B5', 'G#5'], hollows: ['E2', 'B2', 'E3', 'F#2'],
     scale: ['E3', 'F#3', 'G#3', 'A#3', 'B3', 'E4', 'F#4', 'G#4', 'A#4', 'B4', 'E5', 'F#5', 'G#5', 'B5'],
     drone: ['E2', 'B2', 'E3'], wave: 'sine', shimmer: 19, echo: [0.27, 0.52], stir: 2500, roll: 'mirror', answer: true,
+  },
+  'slow-tides': {
+    buds: ['C4', 'G4', 'D#4', 'A#4', 'D5', 'C5', 'G5', 'D#5'], hollows: ['C2', 'G2', 'C3', 'D2'],
+    scale: ['C3', 'D3', 'D#3', 'G3', 'A#3', 'C4', 'D4', 'D#4', 'G4', 'A#4', 'C5', 'D5', 'D#5', 'G5'],
+    drone: ['C2', 'G2', 'C3'], wave: 'sine', shimmer: 12, echo: [0.62, 0.44], stir: 800, roll: 'tide', answer: false, beats: true,
   },
 };
 export const DEFAULT_VOICING = 'first-light';
@@ -74,7 +83,21 @@ export function solveRoll(nBuds, chapter) {
   const V = voicing(chapter), own = V.buds.slice(0, Math.max(1, Math.min(8, nBuds)));
   const root = V.drone[0].replace(/\d$/, ''), fifth = V.drone[1].replace(/\d$/, '');
   const up = [...own].sort((a, b) => pitch(a) - pitch(b)).concat([`${root}5`, `${fifth}5`, `${root}6`]).filter((n, i, a) => a.indexOf(n) === i).sort((a, b) => pitch(a) - pitch(b));
+  if (V.roll === 'tide') { const out = []; for (let lo = 0, hi = up.length - 1; lo <= hi; lo++, hi--) { out.push(up[lo]); if (hi > lo) out.push(up[hi]); } return out; }      // low, high, low, high … closing on the middle
   return V.roll === 'mirror' ? [...up, ...up.slice(0, -1).reverse()] : up;
+}
+
+/**
+ * The second low voice of a beating drone: how many Hz it sits above the drone and how loud it is, for water that
+ * beats `hz` times a second (0 = in tune: it falls silent, the drone is one steady voice). Two voices that far apart
+ * swell and fade exactly that many times a second: the beat seen is the beat heard.
+ */
+export const droneBeat = hz => ({ offset: Math.max(0, hz), gain: hz > 0 ? 1 : 0 });
+
+/** The pluck for a tap that tunes a light: the root, a step up for sharp, a step down for flat. */
+export function tuneNote(pitch, chapter) {
+  const S = voicing(chapter).scale, i = Math.min(S.length - 1, Math.max(0, 5 + Math.round(pitch)));
+  return S[i];
 }
 
 /** How loud the stir of the water is for a light moving at \`speed\` field units a second (0..1). */

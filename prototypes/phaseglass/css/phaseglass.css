@@ -109,7 +109,7 @@ html[data-device="pad"] .pg-k::after { content: attr(data-p); }
 .pg-pagedot[aria-current] i { background: var(--pg-gold); border-color: var(--pg-gold); transform: scale(1.35); box-shadow: 0 0 10px var(--pg-gold); }
 .pg-laters { touch-action: pan-y; list-style: none; position: absolute; left: 0; right: 0; top: calc(190px + var(--sat)); bottom: calc(84px + var(--sab)); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; margin: 0 auto; max-width: 520px; padding: 0 18px; display: grid; gap: 10px; align-content: start; }
 .pg-later { position: relative; display: grid; gap: 2px; padding: 14px 76px 14px 18px; border-radius: 20px; border: 1px dashed var(--pg-edge); background: var(--pg-glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-.pg-later[data-mood="colours"] { border-color: rgba(255, 157, 138, .45); }
+.pg-later[data-mood="colours"] { border-color: rgba(201, 168, 255, .45); }
 .pg-later[data-mood="drift"] { border-color: rgba(207, 224, 255, .45); }
 .pg-later .pg-eyebrow { color: var(--pg-dim); }
 .pg-later b { font-weight: 400; font-size: 19px; }
@@ -151,7 +151,14 @@ html[data-device="pad"] .pg-k::after { content: attr(data-p); }
 @keyframes pg-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .pg-solved { position: absolute; left: 50%; bottom: calc(18px + var(--sab)); transform: translateX(-50%); width: min(400px, calc(100% - 28px)); box-sizing: border-box; padding: 16px 18px 16px; border-radius: 26px; border: 1px solid var(--pg-edge); background: var(--pg-glass-strong); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); text-align: center; pointer-events: auto; animation: pg-card-in .8s cubic-bezier(.2, .8, .2, 1); }
 .pg-solved[hidden] { display: none; }
-.pg-solved > b { display: block; margin: 2px 0 14px; font-weight: 300; font-size: 26px; }
+.pg-solved > b { display: block; margin: 2px 0 4px; font-weight: 300; font-size: 26px; }
+.pg-solved .pg-save { margin: 0 auto 10px; min-height: 44px; border-color: var(--pg-edge); cursor: pointer; }
+/* ---- the picture of a solve (js/ui/picture.js) */
+.pg-picture .pg-pic { margin: 0 auto 14px; max-width: min(100%, 46vh); border-radius: 18px; overflow: hidden; border: 1px solid var(--pg-edge); box-shadow: 0 10px 40px rgba(0, 0, 0, .5); background: #070614; }
+.pg-picture .pg-pic img { display: block; width: 100%; height: auto; -webkit-touch-callout: default; user-select: auto; -webkit-user-select: auto; }      /* (a long press on an iPhone offers Save to Photos) */
+.pg-pic-row { display: flex; gap: 10px; }
+.pg-pic-row .pg-btn { flex: 1; min-height: 52px; padding: 6px 16px; text-decoration: none; color: var(--pg-ink); box-sizing: border-box; font: inherit; }
+.pg-pic-row .pg-btn.pg-main { background: linear-gradient(135deg, var(--pg-gold), var(--pg-warm)); border-color: transparent; color: #1c1404; }
 .pg-solved-row { display: grid; grid-template-columns: 1fr 1.25fr; gap: 10px; }
 .pg-solved-row .pg-btn { padding: 8px 14px; }
 @keyframes pg-card-in { from { opacity: 0; transform: translate(-50%, 26px); } to { opacity: 1; transform: translate(-50%, 0); } }

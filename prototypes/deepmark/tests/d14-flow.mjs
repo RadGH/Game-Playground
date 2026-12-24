@@ -68,8 +68,11 @@ for (const dev of devs) {
     const at0 = await page.evaluate(() => [window.deepmark.play.hero.x, window.deepmark.play.hero.z]);
     await tapEl('.dm-gptr');
     await page.waitForFunction(() => { const P = window.deepmark.play, t = window.deepmark.hud.guide().step?.to; return t && Math.hypot(t.x - P.hero.x, t.z - P.hero.z) < 9; }, null, { timeout: 40000 }).catch(() => {});
-    const walked = await page.evaluate(a => { const P = window.deepmark.play, t = window.deepmark.hud.guide().step.to; P.input.moveTo = null;   /* (round D15: the tap goes on to talk to him — d15-flow holds that; here the walk is stopped in view of him) */ return { moved: Math.round(Math.hypot(P.hero.x - a[0], P.hero.z - a[1])), left: Math.round(Math.hypot(t.x - P.hero.x, t.z - P.hero.z)) }; }, at0);
+    const walked = await page.evaluate(a => { const P = window.deepmark.play, t = window.deepmark.hud.guide().step.to; return { moved: Math.round(Math.hypot(P.hero.x - a[0], P.hero.z - a[1])), left: Math.round(Math.hypot(t.x - P.hero.x, t.z - P.hero.z)) }; }, at0);
     check(r, walked.moved > 15 && walked.left < 10, `a tap on the pointer walks there (${walked.moved} m walked, ${walked.left} m left)`);
+    // (round D15: the tap goes on to talk to him — d15-flow holds that; here his talk is closed again)
+    await page.waitForSelector('.dm-talkwin', { timeout: 8000 }).catch(() => {});
+    await page.evaluate(() => window.deepmark.windows.closeAll());
     await page.waitForTimeout(1200);
     g = await guide();
     check(r, g.pointer === 'over' || g.pointer === null, `in view, the pointer stands over him (${g.pointer})`);

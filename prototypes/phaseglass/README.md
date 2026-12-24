@@ -130,7 +130,7 @@ combat rules, genre sheets.
   No shader was built after start-up (the program count is the same after everything). The R3 check (phone
   49, desktop 52) and the R2 check from a first visit (phone undefined, desktop undefined) pass with their ending and
   last-page expectations moved to R4's. The colour-blind check passes. The strict screen walk (38 screens ×
-  desktop and a 390 × 664 phone) inside `WALK=1 tools/prepublish-check.sh phaseglass`: run after this commit (the check reads the committed tree); game-lint
+  desktop and a 390 × 664 phone) inside `WALK=1 tools/prepublish-check.sh phaseglass`: all screens clean, the check passes; game-lint
   clean; every module connected (19 of 19).
   **Frame times** (this PC's graphics card, Auto = Medium on the phone-sized view, High on the desktop): the
   middle frame is 16.7 ms and the slowest 1 in 20 is 16.8 ms on every screen measured — the passage, Orbit in play

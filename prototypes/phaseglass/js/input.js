@@ -1,7 +1,7 @@
 // Phaseglass controls: touch and mouse on the field, keys, a controller. Everything ends in the same few calls on the
 // play object (grab / moveTo / nudge / flip / cycle), so every device plays by the same rules.
-//   Touch / mouse   drag a light (or drag anywhere: the picked light moves by as much as the finger), tap a light to flip it
-//                   (or, a light that can be tuned, to step its pitch: play.flip does whichever the light does).
+//   Touch / mouse   drag a light (or drag anywhere: the picked light moves by as much as the finger), tap the picked light to flip it (a tap on another
+//                   light only picks it, so switching never changes the water) (or, a light that can be tuned, to step its pitch: play.flip does whichever the light does).
 //                   A finger moving slowly moves the light by less than itself (tuning dragFine), so the last few
 //                   pixels onto a bright band can be placed with care; a quick drag is one to one.
 //   Keys            arrows / W A S D move (Shift = fine), Space flips, Tab or Q / E picks, R starts over, H hint, Esc menu (Enter presses Next once a level is solved: it has the focus)
@@ -37,9 +37,12 @@ export function createInput({ canvas, view, play, tuning, active, keysActive = a
     let i = play.nearest(wx, wy, reach), direct = i >= 0;
     if (i < 0) i = play.picked;
     if (i < 0 || !play.usable(i)) return;
+    // a tap on a light that isn't the picked one only picks it: switching lights must never change the water (owner 12-24).
+    // A light that can't move has nothing to pick it for, so a tap on it acts at once.
+    const act = !direct || i === play.picked || !canMove(play.level.sources[i]);
     if (direct) play.grab(i);
     const s = play.state.sources[i];
-    I.drag = { id: e.pointerId, i, direct, cx, cy, lx: cx, ly: cy, lt: performance.now(), v: 0, touch: e.pointerType !== 'mouse', moved: false, t0: performance.now() };
+    I.drag = { id: e.pointerId, i, direct, cx, cy, lx: cx, ly: cy, lt: performance.now(), v: 0, touch: e.pointerType !== 'mouse', moved: false, act, t0: performance.now() };
     try { canvas.setPointerCapture(e.pointerId); } catch { /* an old browser */ }
     e.preventDefault();
   });
@@ -65,7 +68,7 @@ export function createInput({ canvas, view, play, tuning, active, keysActive = a
     const d = I.drag;
     if (!d || d.id !== e.pointerId) return;
     I.drag = null;
-    if (e.type === 'pointerup' && !d.moved && d.direct && performance.now() - d.t0 < TAP_MS) play.flip(d.i);
+    if (e.type === 'pointerup' && !d.moved && d.direct && d.act && performance.now() - d.t0 < TAP_MS) play.flip(d.i);
   };
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);

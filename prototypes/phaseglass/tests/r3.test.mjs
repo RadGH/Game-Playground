@@ -99,8 +99,8 @@ test('Either Or is solved by one tap; the hint says so; Prism is solved through 
 });
 
 test('chapters 1 to 3 are the levels that are live (not a spot moved)', () => {
-  const sum = createHash('sha1').update(JSON.stringify(book.chapters.slice(0, 3))).digest('hex');
-  assert.equal(sum, '5b3dda20388109a0ee4d2aadf39e78e296e4019e');
+  const sum = createHash('sha1').update(JSON.stringify(book.chapters.slice(0, 3).map(ch => ({ ...ch, levels: ch.levels.map(({ hint, ...l }) => l) })))).digest('hex');   // hints may be reworded (12-24); spots may not move
+  assert.equal(sum, 'eb6f353e0f890a5ae8e6fc8dde6167cf5f897046');
 });
 
 test('the Colours mood, map, passage and voicing', () => {

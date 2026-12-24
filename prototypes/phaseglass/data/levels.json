@@ -128,7 +128,7 @@
     {
      "id": "turnabout",
      "name": "Turnabout",
-     "hint": "Tap a light to turn its ripples inside out.",
+     "hint": "Tap a light twice to turn its ripples inside out.",
      "sources": [
       {
        "x": -1.5,

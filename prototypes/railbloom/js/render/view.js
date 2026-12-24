@@ -71,8 +71,8 @@ export function createView({ canvas, mirror, settings }) {
   // ---- day and night on a real-time clock (the sim's days are far too short to be lit one by one)
   const dayLen = 8 * 60;
   let clock = 0.32 * dayLen;
-  const C = { day: new THREE.Color('#9cc6e8'), dusk: new THREE.Color('#e7a173'), night: new THREE.Color('#0f1830'), sunDay: new THREE.Color('#fff1dc'), sunDusk: new THREE.Color('#ffb070') };
-  const night = { value: 0 };
+  const C = { day: new THREE.Color('#9cc6e8'), dusk: new THREE.Color('#e7a173'), night: new THREE.Color('#16244a'), sunDay: new THREE.Color('#fff1dc'), sunDusk: new THREE.Color('#ffb070') };
+  const night = { value: 0 }, MOON = new THREE.Color('#a9bcff'), NIGHT_SKY = new THREE.Color('#8298d6');
   function lighting(dt) {
     if (settings.daynight === 'day') clock = 0.32 * dayLen; else if (settings.daynight === 'night') clock = 0.9 * dayLen; else clock = (clock + dt) % dayLen;
     const t = clock / dayLen, a = t * Math.PI * 2, elev = Math.sin(a - Math.PI / 2 + Math.PI * 0.62);
@@ -81,11 +81,13 @@ export function createView({ canvas, mirror, settings }) {
     const bg = C.night.clone().lerp(C.day, dayK).lerp(C.dusk, duskK * 0.55);
     scene.background.copy(bg); scene.fog.color.copy(bg);
     sun.color.copy(C.sunDay).lerp(C.sunDusk, duskK * 0.8);
-    sun.intensity = 0.45 + 2.2 * dayK;
-    if (dayK < 0.3) sun.color.lerp(new THREE.Color('#9fb4ff'), 1 - dayK / 0.3);   // moonlight
-    hemi.intensity = 0.78 + 0.42 * dayK;
-    hemi.color.set('#dfeeff').lerp(new THREE.Color('#5a6aa0'), 1 - dayK);
-    renderer.toneMappingExposure = 0.85 + 0.25 * dayK;
+    // R7: a builder's night is a bright moonlit one — you still have to see the land, the roads and the ghost you
+    // are drawing (the first night was near black: the playtest could not see its own rail line)
+    sun.intensity = 1.25 + 1.4 * dayK;
+    if (dayK < 0.3) sun.color.lerp(MOON, 1 - dayK / 0.3);   // moonlight
+    hemi.intensity = 1.5 - 0.3 * dayK;
+    hemi.color.set('#dfeeff').lerp(NIGHT_SKY, 1 - dayK);
+    renderer.toneMappingExposure = 1.12 - 0.02 * dayK;
     // the sun swings across the sky; the shadow box follows the view
     const az = a * 0.5 + 0.6, el = Math.max(0.18, elev);
     sun.position.set(rig.tx + Math.cos(az) * 60, groundY(mirror.world, rig.tx, rig.tz) + 60 * el + 20, rig.tz + Math.sin(az) * 60);

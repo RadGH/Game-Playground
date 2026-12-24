@@ -1,6 +1,6 @@
 {
  "_doc": "Deepmark's own bosses (round D5). js/rules/bosses.js is the ONE reader. `monsters`: rows laid into Oathwild's monster table IN MEMORY at boot (js/rules/boot.js wrapRules; Oathwild's file is never written), resolved by Oathwild's spawnMonster like any row (`base` = a Farhold enemy row, `scale` on its numbers, `art` = the model). `fights`: a designed fight per boss — `phases` in order, each from a share of the boss's health (`from`: 1 = the start, 0.66 = once two thirds are left …); each phase gives the boss Oathwild's marked specials (data/specials.json kinds: every one has its warning shape on the ground and a way out), how often (`every` seconds), a speed and damage step on its own numbers, the words it shouts (shown over the boss bar and as a toast), and `adds`: [monster, count] called in round it when the phase starts (they stand up `addRing` metres out, never on the hero; at the boss's level + `addLevel`, round D7: the deepest floor's own level). On a phase change the boss stands for `pause` seconds (a breath to read the words) before its next special. `loot`: the boss's own drop on top of its ordinary one — `guaranteed` = one piece the hero's class WANTS and can wear now, in a slot they have open (shop.js wantsBase + fitsHero), at the boss's level, of a rarity by weight (rare / legendary); `extra` = that many ordinary rolls of the boss table; `gold` [low, high].",
- "_tuneDoc": "Round D7: each act-1 dungeon boss's own weight on top of packScale.boss (js/rules/spawns.js bossTune; the page, the co-op room and the sim all spawn through it). Set with tests/boss-sim.mjs: a hero of every class at the level a player meets the boss, in magic gear the class wants in every open slot, wins most fights while dodging most marked blows (dodge 0.6); tests/boss-sim.test.mjs holds the bounds. Round D9 (act 2, on the hero curve: world.json act2 heroCurve): Mother Sallow 1.4 / 0.37, Gnarlback 0.85 / 0.26, Abbot Severin 1 / 0.27 — boss-sim --act 2: 44, 44 and 32 of 48 fights won, every class at least 2 of 6, the abbot the hardest. Round D10 (boss-sim --act 2b, 6 fights a class): Captain Vell 0.85 / 0.45 → 44 of 48 won (mage 3), Morrowmaw 0.45 / 0.34 → 40 of 48 (mage 2, bard 4), 60 s to kill; more health left the mage unable to finish him (0 of 6 at 0.75), more damage dropped her to 1. Round D11 (boss-sim --act 3, 6 fights a class; mage after her class fix): Varnoth 1 / 0.25 → 42 of 48 (mage 4, bard 4), Hrimmar 1.3 / 0.9 → 42 (at 1 / 0.3 nobody fell: 48 of 48), the Shardbound Colossus 1.1 / 0.7 → 39 (mage 3, bard 2), the hardest of the three; 48-64 s to kill.",
+ "_tuneDoc": "Round D7: each act-1 dungeon boss's own weight on top of packScale.boss (js/rules/spawns.js bossTune; the page, the co-op room and the sim all spawn through it). Set with tests/boss-sim.mjs: a hero of every class at the level a player meets the boss, in magic gear the class wants in every open slot, wins most fights while dodging most marked blows (dodge 0.6); tests/boss-sim.test.mjs holds the bounds. Round D9 (act 2, on the hero curve: world.json act2 heroCurve): Mother Sallow 1.4 / 0.37, Gnarlback 0.85 / 0.26, Abbot Severin 1 / 0.27 — boss-sim --act 2: 44, 44 and 32 of 48 fights won, every class at least 2 of 6, the abbot the hardest. Round D10 (boss-sim --act 2b, 6 fights a class): Captain Vell 0.85 / 0.45 → 44 of 48 won (mage 3), Morrowmaw 0.45 / 0.34 → 40 of 48 (mage 2, bard 4), 60 s to kill; more health left the mage unable to finish him (0 of 6 at 0.75), more damage dropped her to 1. Round D11 (boss-sim --act 3, 6 fights a class; mage after her class fix): Varnoth 1 / 0.25 → 42 of 48 (mage 4, bard 4), Hrimmar 1.3 / 0.9 → 42 (at 1 / 0.3 nobody fell: 48 of 48), the Shardbound Colossus 1.1 / 0.7 → 39 (mage 3, bard 2), the hardest of the three; 48-64 s to kill. Round D12 (boss-sim --act 3b, 6 fights a class, the bard after his class fix): Gorvash Cinderhand 1.25 / 0.7 -> 42 of 48 (at 0.85 / 0.45 he fell in 9-18 s to a blade: 47 of 48), 61 s to kill; Ordrun the Star-Called 0.75 / 0.2 -> 37 of 48 (rogue 3, mage 3, bard 4), 79 s, the hardest of the act (at 1.1 / 0.3: 27 of 48, the cleric three minutes a fight). Round D12 knock-on of the bard's fix: he was the only one who ever fell to Captain Vell (45 of 48 with nobody dying), so Vell hits harder: 0.85 / 0.6 -> 45 of 48 (mage 4, bard 5); at 1 / 0.7 the mage won 2.",
  "tune": {
   "deep_troll": {
    "hp": 1,
@@ -44,7 +44,7 @@
   },
   "wreck_captain": {
    "hp": 0.85,
-   "dmg": 0.45
+   "dmg": 0.6
   },
   "dusk_wyrm": {
    "hp": 0.45,
@@ -61,6 +61,14 @@
   "glass_colossus": {
    "hp": 1.1,
    "dmg": 0.7
+  },
+  "ash_chief": {
+   "hp": 1.25,
+   "dmg": 0.7
+  },
+  "star_king": {
+   "hp": 0.75,
+   "dmg": 0.2
   }
  },
  "monsters": {
@@ -422,6 +430,157 @@
     "val": 1.15
    },
    "_doc": "Round D11, the act's middle boss under the Glass Barrens (template glassvault): the fallen star's glass grown into a giant that guards the vault. The Earth Elemental's body in star-violet (recolour)."
+  },
+  "_variantsDocD12": "Round D12: the second half's own beasts — the Ashmark clans (goblins and orcs burned ash-grey), the Stonewood's stone-barked things and the Cinderscar's burned court and fire-fed beasts. A boss row may carry `size` (js/client/foes.js: its body drawn that much bigger — a High King stands over his guard).",
+  "stone_thornling": {
+   "of": "thornling",
+   "name": "Stonebark",
+   "recolour": {
+    "hue": "#4c5664",
+    "mix": 0.9,
+    "sat": 0.5,
+    "val": 0.62,
+    "_doc": "contrast D12: pale grey bark vanished on the Stonewood's pale dust (under 3:1) - dark slate"
+   }
+  },
+  "cinder_hound": {
+   "of": "vale_wolf",
+   "name": "Cinder Hound",
+   "recolour": {
+    "hue": "#e0582a",
+    "mix": 0.9,
+    "sat": 1,
+    "val": 1.3,
+    "lift": 0.42,
+    "satFloor": 0.6,
+    "_doc": "a wolf is dark grey: without lift its dark fur stayed black in any hue"
+   }
+  },
+  "ash_goblin": {
+   "of": "goblin_warrior",
+   "name": "Ashmark Goblin",
+   "recolour": {
+    "hue": "#8a8480",
+    "mix": 0.8,
+    "sat": 0.3,
+    "val": 0.95
+   }
+  },
+  "ash_sneak": {
+   "of": "goblin_sneak",
+   "name": "Ashmark Sneak",
+   "recolour": {
+    "hue": "#8a8480",
+    "mix": 0.8,
+    "sat": 0.3,
+    "val": 0.95
+   }
+  },
+  "ash_shaman": {
+   "of": "goblin_shaman",
+   "name": "Ashmark Shaman",
+   "recolour": {
+    "hue": "#a0604a",
+    "mix": 0.75,
+    "sat": 0.6,
+    "val": 0.95
+   }
+  },
+  "ash_orc": {
+   "of": "orc_grunt",
+   "name": "Ashmark Orc",
+   "recolour": {
+    "hue": "#7c7672",
+    "mix": 0.8,
+    "sat": 0.3,
+    "val": 0.9
+   }
+  },
+  "basalt_ogre": {
+   "of": "hill_ogre",
+   "name": "Basalt Ogre",
+   "recolour": {
+    "hue": "#5c6c90",
+    "mix": 0.85,
+    "sat": 0.6,
+    "val": 0.95,
+    "lift": 0.25
+   }
+  },
+  "slag_golem": {
+   "of": "earth_elemental",
+   "name": "Slag Golem",
+   "recolour": {
+    "hue": "#e0662a",
+    "mix": 0.8,
+    "sat": 1,
+    "val": 1
+   }
+  },
+  "cinder_drake": {
+   "of": "drake_whelp",
+   "name": "Cinder Drake",
+   "recolour": {
+    "hue": "#e04a1e",
+    "mix": 0.8,
+    "sat": 1,
+    "val": 1
+   }
+  },
+  "burned_guard": {
+   "of": "wraith_knight",
+   "name": "Burned Guard",
+   "recolour": {
+    "hue": "#d8843a",
+    "mix": 0.75,
+    "sat": 0.85,
+    "val": 1
+   }
+  },
+  "ash_chief": {
+   "name": "Gorvash Cinderhand",
+   "base": "brigand_captain",
+   "art": "goblin-warchief",
+   "scale": {
+    "hp": 0.9,
+    "dmg": 0.7,
+    "xp": 1.5,
+    "gold": 3
+   },
+   "set": {
+    "armor": 7
+   },
+   "size": 1.6,
+   "recolour": {
+    "hue": "#b0563a",
+    "mix": 0.8,
+    "sat": 0.8,
+    "val": 1
+   },
+   "_doc": "Round D12, the Stonewood's own dungeon (template stoneroot): the warchief who led the Ashmark clans up out of the burned lands to serve the fire in the crater. The Goblin Warchief's body, drawn 1.6 times its size (the body is 1.35 m: a warchief stands over a hero) and burned red (recolour)."
+  },
+  "star_king": {
+   "name": "Ordrun the Star-Called",
+   "base": "cursed_knight",
+   "art": "barrow-king",
+   "scale": {
+    "hp": 0.44,
+    "dmg": 0.46,
+    "xp": 1.8,
+    "gold": 3.5
+   },
+   "set": {
+    "armor": 9,
+    "family": "undead"
+   },
+   "size": 1.4,
+   "recolour": {
+    "hue": "#ffe8b0",
+    "mix": 0.85,
+    "sat": 0.55,
+    "val": 1.35
+   },
+   "_doc": "Round D12, the High Barrens' act boss under the burned hall on the Cinderscar (template crownfire): the last High King, who called a star down to warm his freezing kingdom; it burned his forest to stone and his hall to a crater, and he has stood in its fire ever since. The dust kings' body (the Barrow King's model, as Varnoth's), drawn bigger (size) and white-gold with the star's light (recolour)."
   }
  },
  "fights": {
@@ -1504,6 +1663,289 @@
     "gold": [
      620,
      820
+    ]
+   }
+  },
+  "ash_chief": {
+   "act": "act3",
+   "addRing": 7,
+   "addLevel": -1,
+   "pause": 1.6,
+   "phases": [
+    {
+     "from": 1,
+     "name": "The Ashmark warchief",
+     "specials": [
+      "cleave",
+      "slam",
+      "charge"
+     ],
+     "every": 5.5,
+     "speed": 1,
+     "dmg": 1,
+     "say": "The fire in the crater feeds the Ashmark. You it will only burn.",
+     "adds": [],
+     "kinds": {
+      "cleave": {
+       "name": "Cleaver sweep"
+      },
+      "slam": {
+       "name": "Cinder fist"
+      },
+      "charge": {
+       "name": "Warchief's rush"
+      }
+     }
+    },
+    {
+     "from": 0.5,
+     "name": "The clans answer",
+     "specials": [
+      "whirl",
+      "charge",
+      "poison_pool",
+      "cleave"
+     ],
+     "every": 4.8,
+     "speed": 1.1,
+     "dmg": 1.08,
+     "say": "Ashmark! To me! Burn this one grey like the rest of us!",
+     "adds": [
+      [
+       "ash_orc",
+       1
+      ],
+      [
+       "ash_goblin",
+       2
+      ]
+     ],
+     "kinds": {
+      "whirl": {
+       "name": "Burning chains"
+      },
+      "charge": {
+       "name": "Warchief's rush"
+      },
+      "poison_pool": {
+       "name": "Hot coals",
+       "element": "fire",
+       "status": null,
+       "seconds": 4
+      },
+      "cleave": {
+       "name": "Cleaver sweep"
+      }
+     }
+    }
+   ],
+   "loot": {
+    "guaranteed": {
+     "rarity": {
+      "rare": 0.7,
+      "legendary": 0.3
+     }
+    },
+    "extra": 2,
+    "gold": [
+     700,
+     900
+    ]
+   }
+  },
+  "star_king": {
+   "act": "act3",
+   "actBoss": true,
+   "addRing": 8,
+   "addLevel": -2,
+   "pause": 1.8,
+   "phases": [
+    {
+     "from": 1,
+     "name": "The last High King",
+     "specials": [
+      "shadow_cleave",
+      "charge",
+      "slam"
+     ],
+     "every": 5.5,
+     "speed": 1,
+     "dmg": 1,
+     "say": "I asked the sky for fire, and the sky answered. Kneel in its light, little oath-taker.",
+     "adds": [],
+     "kinds": {
+      "shadow_cleave": {
+       "name": "Burning blade",
+       "element": "fire",
+       "status": null,
+       "reach": 4.4
+      },
+      "charge": {
+       "name": "The king strides",
+       "length": 12,
+       "windup": 1.1
+      },
+      "slam": {
+       "name": "The crown's weight",
+       "radius": 3.2
+      }
+     }
+    },
+    {
+     "from": 0.7,
+     "name": "The court that burned",
+     "specials": [
+      "dirge",
+      "shadow_cleave",
+      "volley",
+      "void_pool"
+     ],
+     "every": 5,
+     "speed": 1.05,
+     "dmg": 1.05,
+     "say": "My court! You swore to stand with me to the end. It has not ended. Stand!",
+     "adds": [
+      [
+       "burned_guard",
+       1
+      ],
+      [
+       "skeleton_archer",
+       2
+      ]
+     ],
+     "kinds": {
+      "dirge": {
+       "name": "The king's command",
+       "element": "fire",
+       "status": null,
+       "inner": 3,
+       "radius": 9,
+       "windup": 1.4
+      },
+      "shadow_cleave": {
+       "name": "Burning blade",
+       "element": "fire",
+       "status": null,
+       "reach": 4.4
+      },
+      "volley": {
+       "name": "Falling stars",
+       "element": "fire",
+       "shot": false
+      },
+      "void_pool": {
+       "name": "Star fire",
+       "element": "fire",
+       "status": null,
+       "seconds": 4
+      }
+     }
+    },
+    {
+     "from": 0.4,
+     "name": "The star answers",
+     "specials": [
+      "volley",
+      "quake",
+      "charge",
+      "frost_burst"
+     ],
+     "every": 4.4,
+     "speed": 1.1,
+     "dmg": 1.1,
+     "say": "Do you hear it? It still answers me. Come down, my star, come down again!",
+     "adds": [
+      [
+       "slag_golem",
+       1
+      ],
+      [
+       "cinder_drake",
+       2
+      ]
+     ],
+     "kinds": {
+      "volley": {
+       "name": "Falling stars",
+       "element": "fire",
+       "shot": false
+      },
+      "quake": {
+       "name": "The crater shakes",
+       "inner": 2.6,
+       "radius": 7.5,
+       "windup": 1.3
+      },
+      "charge": {
+       "name": "The king strides",
+       "length": 12,
+       "windup": 1
+      },
+      "frost_burst": {
+       "name": "Star burst",
+       "element": "fire",
+       "status": null
+      }
+     }
+    },
+    {
+     "from": 0.15,
+     "name": "The crown burns out",
+     "specials": [
+      "whirl",
+      "shadow_cleave",
+      "volley",
+      "quake"
+     ],
+     "every": 3.8,
+     "speed": 1.18,
+     "dmg": 1.15,
+     "say": "Then burn with me! A king does not go into the dark alone!",
+     "adds": [
+      [
+       "star_cultist",
+       2
+      ]
+     ],
+     "kinds": {
+      "whirl": {
+       "name": "Crown of fire",
+       "inner": 2,
+       "radius": 6,
+       "element": "fire"
+      },
+      "shadow_cleave": {
+       "name": "Burning blade",
+       "element": "fire",
+       "status": null,
+       "reach": 4.4
+      },
+      "volley": {
+       "name": "Falling stars",
+       "element": "fire",
+       "shot": false
+      },
+      "quake": {
+       "name": "The crater shakes",
+       "inner": 2.6,
+       "radius": 7.5,
+       "windup": 1.3
+      }
+     }
+    }
+   ],
+   "loot": {
+    "guaranteed": {
+     "rarity": {
+      "rare": 0.5,
+      "legendary": 0.5
+     }
+    },
+    "extra": 4,
+    "gold": [
+     1100,
+     1400
     ]
    }
   }

@@ -54,7 +54,7 @@ import { planTrack, sampleTrack, trackProfile, rasterizeTrack, trackCost, shapeG
 | `rasterizeTrack(samples, halfWidth = 0.6, kinds?)` | `{ tiles: [[tx, tz]…], kinds: [...] }` sorted by tz then tx, unique; each tile's kind is the one that matters most there: ground > fill > cut > bridge > tunnel (a `tunnel` tile has nothing on the surface; a `bridge` tile only a deck overhead). |
 | `trackCost(profile, rates)` | `{ track, bridge, tunnel, total, lengths: { ground, bridge, tunnel } }` — rates per tile (`{ track, bridge, tunnel, cut?, fill? }`; a kinds.json `cost` fits). |
 | `shapeGround(tracks, { halfWidth = 0.42, slope = 0.55, bed = 0.04 })` | `{ heightAt(x, z, h), touches(box), reach }` — the game's ground pressed to the track bed: flat under the track, cuttings and embankments blending out at `slope`, nothing changed over tunnels or under bridges, nothing past a portal or a bridge end. Feed it to the terrain mesh (the review page does). |
-| `layTrack({ from, to, kind, groundAt, waterAt, startY?, endY?, radius?, rates? })` | `{ ok, why?, plan, samples, profile, cost, kind, minRadius }` — one call per pointer move (3–7 ms for a 2 km line). |
+| `layTrack({ from, to, kind, groundAt, waterAt, startY?, endY?, radius?, rates?, profile? })` (`profile`: your own `trackProfile` options — `clear`, `minSpan`, `cover`…) | `{ ok, why?, plan, samples, profile, cost, kind, minRadius }` — one call per pointer move (3–7 ms for a 2 km line). |
 
 ### The track graph
 

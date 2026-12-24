@@ -125,11 +125,12 @@ export function createFoeLook(view, { T, outdoor = false, outline = null, phone 
   let t = 0;
   return {
     discs, bolts,
-    grow(a) {
+    /** Small bodies drawn grown (a rat, a bat); round D12: a monster row's own `size` (bosses.json: a High King stands over his guard). */
+    grow(a, size = 0) {
       if (!a?.body || a.dmGrown === a.body) return;
       a.dmGrown = a.body;
       const h = a.height || 1.6, want = T.foeMinHeight ?? 0.9;
-      a.baseScale = h < want ? Math.min(T.foeMaxGrow ?? 1.7, want / h) : 1;
+      a.baseScale = size > 0 ? size : h < want ? Math.min(T.foeMaxGrow ?? 1.7, want / h) : 1;
     },
     /** The dark outline on a monster's body (outdoors only; safe to call again: new meshes get theirs). */
     outline(group, a = null) {

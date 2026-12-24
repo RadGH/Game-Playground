@@ -150,10 +150,17 @@ function placeToasts() {
     const r = winBox(), n = Math.max(1, box.children.length);
     box.style.top = where === 'above' ? `${Math.max(4, r.top - TOAST_H * n - 6)}px` : where === 'below' ? `${r.bottom + 8}px` : '';
     box.style.visibility = where ? '' : 'hidden';
+    // (round D12) a boss's shout never covers his bar (or a depth's): with no window open the toasts stack under whichever bar is up
+    if (where === 'free') {
+      let low = 0;
+      for (const el of document.querySelectorAll('.dm-bossbar, .dm-deepbar')) { const b = el.getBoundingClientRect(); if (!el.hidden && b.height) low = Math.max(low, b.bottom); }
+      const own = box.getBoundingClientRect().top;
+      if (low && own < low + 8) box.style.top = `${Math.round(low + 8)}px`;
+    }
   }
   if (!windows.count() && toastWait.length) for (const [t, k, ms] of toastWait.splice(0)) toasts(t, k, ms);
 }
-setInterval(() => { const s = document.querySelector('.uk-toasts')?.style; if (windows.count() || toastWait.length || s?.top || s?.visibility) placeToasts(); }, 120);
+setInterval(() => { const s = document.querySelector('.uk-toasts')?.style; if (windows.count() || toastWait.length || s?.top || s?.visibility || document.body.classList.contains('dm-bossfight') || document.body.classList.contains('dm-indeep')) placeToasts(); }, 120);
 const reporter = createReporter({ game: 'deepmark', context: () => ({ mode: app.mode, descent: app.play?.state?.() || null, quality, device: app.device, portraits: app.portraits.stats }) });
 app.report = () => openReport({ reporter, open: o => windows.open(o) });
 /** ☰ → Send a lag report: UI Kit's lag report window (uikit/js/lagreport.js, 2026-12-12 — was a copy of Oathwild's
@@ -362,7 +369,7 @@ async function descend(char, owner = 'millbridge') {
   const seed = Number(params.get('seed')) || (Date.now() % 100000) + (++descentN);   // lint-ok: a new dungeon each descent; ?seed= repeats one
   if (Number(params.get('depth')) > 0) { deepDown(char, Number(params.get('depth')), { free: true }); return; }   // (tests: ?depth=N, a depth of the Endless Deep)
   const zone = params.get('zone') || owner;
-  const first = { 'mill-fields': 'Opening the barrow', millbridge: 'Digging the cellars', rookwood: 'Climbing down into the caves', bleakmoor: 'Wading down into the drowned hold', cragpass: 'Lighting a lamp in the old mine', 'broken-keep': "Climbing the keep's stair", reedwater: 'Wading down into the sunken chapel', mirewood: 'Crawling under the roots', greymere: "Going down the abbey's stair", saltreach: 'Wading into the sea cave', duskmouth: "Going down the cathedral's stair", windscour: 'Opening the tomb door', rimewood: 'Climbing down into the ice', glassbarrens: "Going down the tower's stair" }[zone] || 'Finding the way in';
+  const first = { 'mill-fields': 'Opening the barrow', millbridge: 'Digging the cellars', rookwood: 'Climbing down into the caves', bleakmoor: 'Wading down into the drowned hold', cragpass: 'Lighting a lamp in the old mine', 'broken-keep': "Climbing the keep's stair", reedwater: 'Wading down into the sunken chapel', mirewood: 'Crawling under the roots', greymere: "Going down the abbey's stair", saltreach: 'Wading into the sea cave', duskmouth: "Going down the cathedral's stair", windscour: 'Opening the tomb door', rimewood: 'Climbing down into the ice', glassbarrens: "Going down the tower's stair", stonewood: 'Climbing down under the stone roots', cinderscar: "Going down the burned hall's stair" }[zone] || 'Finding the way in';
   await go(char, { title: 'Going down', first, start: say => startDescent(app, { char, zone, n: 0, seed, progress: say }) });
   if (app.play) app.toast(`${app.play.S.name}`, 'place', 2600);
 }
@@ -472,7 +479,9 @@ const CLEARED_SAYS = {
   duskmouth: 'The Sunken Cathedral is silent. Morrowmaw is dead, every bell in the Duskwater has stopped, and the road east to Highmere is open.',
   windscour: "The Dust Kings' Tombs are quiet. The dust king is back in his grave.",
   rimewood: 'The Rime Halls are quiet, and the ice stair up to the Glass Barrens is open.',
-  glassbarrens: 'The Glassfall Vault is dark. The Shardbound Colossus is broken and the crystals of the barrens have gone out.',
+  glassbarrens: "The Glassfall Vault is dark. The Shardbound Colossus is broken, the crystals of the barrens have gone out, and the old kings' road east to the Stonewood is open.",
+  stonewood: 'The Stoneroot Deep is quiet. Gorvash Cinderhand is dead and the Ashmark clans are scattering.',
+  cinderscar: 'The fire under the hall has gone out. Ordrun the Star-Called is dead, and the High Barrens are free from the Windscour to the rim. Warden Hale in Highmere will want to hear it.',
 };
 function saveHero() { if (app.char) store.set(SAVE_KEY, app.char); }
 app.save = saveHero;

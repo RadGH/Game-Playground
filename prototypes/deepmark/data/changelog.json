@@ -1,6 +1,23 @@
 {
   "entries": [
     {
+      "id": "2026-12-23-star-called",
+      "date": "2026-12-23",
+      "title": "The Star-Called",
+      "items": [
+        "Act 3 can be finished. Once the Shardbound Colossus is broken, the old kings' road opens east off the Glass Barrens (look for the signpost short of the tower).",
+        "Two new places for levels 26 to 30: the Stonewood (a forest turned to stone in one night, raided by the Ashmark clans) and the Cinderscar (black ash and burned rock where the High King's hall once stood). Each has its own light, a waystone, a camp and a named foe.",
+        "Two new dungeons: the Stoneroot Deep under the stone trees, where the warchief Gorvash Cinderhand waits, and the Crownfire Deep under the burned hall, three floors down to a cavern with a lake of fire.",
+        "The act boss: Ordrun the Star-Called, the last High King, level 32. He stands half as tall again as you, the fight has four parts, and he calls his burned court and the star's own beasts to help him. Every blow is marked on the ground before it lands.",
+        "New monsters: Ashmark goblins, orcs and shamans, stonebarks, cinder hounds, basalt ogres, slag golems, cinder drakes and the burned guard.",
+        "Six new quests from Warden Hale, the stone-cutters and Highmere's last watchfire: kill the warchief, bring back the stone-cutters' charter, free the watchman Corin Pike, and end the High King. Each lets you choose your reward; the last one offers four pieces.",
+        "When the High King falls the warden has new things to say, and he points you to the Endless Deep. From depth 24 the Endless Deep now uses the High Barrens' dungeons too (tombs, ice halls and the vault), and from depth 28 the stone caves and the caverns of fire.",
+        "Bards hold up better against bosses: from level 11 a bard is Road-hardened, with 3.4% more health and 4.2% more armour for each level. You can see it on the character sheet.",
+        "The world map fits all six stops of an act side by side on a wide screen.",
+        "On a phone the boss's name stays on one line with the fight's stage under the health bar, and a boss's shouts appear below the bar instead of over it."
+      ]
+    },
+    {
       "id": "2026-12-13-animation-fixes",
       "date": "2026-12-13",
       "title": "Smoother animations",

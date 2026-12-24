@@ -1,8 +1,8 @@
 # Railbloom
 
-**Status:** LIVE 2026-12-22 — first public build: the region, towns, roads with bridges and tunnels, growth by Reach, power / water, money, four ages; curved rails (Transit Kit) with stations, lines and trains that raise Reach and research; ferries and air links; City Kit Ages buildings; traffic; the council (Tabard portraits) and Citywire; Take the wheel (car + rescue helicopter missions); sound and music; play together on its room server; cloud saves. Not yet played by a person.
+**Status:** LIVE 2026-12-22; **R7 "second day" (2026-12-23) built and tested, NOT published yet** — a fresh-eyes playtest (docs/feel-log.md R7) and its fixes: build ghosts visible again, forgiving power and water, a guide that keeps going, streets that follow the land, rails that end on the ground with stations that fit, a rail map line from high above, moonlit nights, rivers that look like water; new: Freight depots and goods lines, the "Towns linked" card, a first-line grant, solid traffic when you drive. Not yet played by a person.
 **Play:** https://games.radgh.com/railbloom/ · on this PC http://localhost:8400/prototypes/railbloom/ (stable) or :8401 (dev) · a phone on the LAN http://192.168.1.111:8400/prototypes/railbloom/ · together: Play together (live server wss://games.radgh.com/ws/railbloom; locally node server/main.mjs on 8750).
-**Next:** the owner plays it and says what to change; real recordings for the four stand-in sounds (zone, buy, horn, siren); solid traffic cars in driving; balance from play (docs/feel-log.md).
+**Next:** the lead publishes R7; the owner plays it and says what to change (money piles up late — docs/feel-log.md "Seen, not changed"); real recordings for the four stand-in sounds (zone, buy, horn, siren — ffmpeg is not installed on this PC); trees fading over the car when you drive.
 **Parked:** nothing yet — every owner item (docs/PLAN.md §0, O1–O18) is planned into R1–R6.
 
 A city builder across a whole region, with no combat: buy land tiles, found towns, zone them, and tie them together with
@@ -31,7 +31,9 @@ Independent project by Radley Sustaire. Sandbox.
 | `js/client/cloud.js` | cloud saves + the conflict kit (describe, stale tab) |
 | `tools/` | `map-png.mjs` (draw a generated region), `play-town.mjs` (a scripted mayor in node), `two-towns.mjs` (two towns, then a rail line: Reach and research before / after), `bake-advisors.mjs` (Tabard portraits), `icons.mjs` |
 | `tests/` | node tests (`node --test prototypes/railbloom/tests/*.test.mjs`), `walk.mjs` (strict screen walk: `node tools/walk-screens.mjs railbloom --strict`) |
-| `docs/feel-log.md` | every balance change with why |
+| `docs/feel-log.md` | every balance change with why; R7: the ranked playtest findings |
+| `tests/r7-play.mjs`, `r7-look.mjs`, `r7-probe.mjs` | R7's playtest: plays a new region with real clicks / touches and a picture at every step (`--view desktop\|phone`, `--from town2` to start at the saved two-town region); quick looks at water and night; a probe that runs a snippet on the saved region. Pictures in `shots/r7/` (only `keep/` — the before / after set — is in the repo) |
+| `tools/road-stubs.mjs` | how often a plain street is refused or gets a bridge / tunnel it should not need |
 
 ## History
 
@@ -41,3 +43,4 @@ Independent project by Radley Sustaire. Sandbox.
 - 2026-12-22 — R2: rails in the game (Transit Kit), Reach from rail / ferry / air links, research from riders between towns; City Kit Ages models near the camera; Vehicle Kit cars; cloud saves; sim tests (10) + strict walk; City Voice moved to `shared/cityvoice.js`.
 - 2026-12-22 — Sound and music (helper): `js/audio/` — `audio.js` (`createAudio(app)`: one-shots through the Sound Lab, positioned + panned by where they happen, quieter zoomed out, repeat limits; mirror events → sounds; settings section with Volume / Music / Effects / Ambience + Mute), `mix.js` (pure: camera-height mix, what lies under the camera — traffic map, sea / river, towns, a passing train — the horn picker, the event → sound table), `voices.js` (our own stand-ins until the Sound Lab has a recording: train horns by age, siren, deed stamp, brush stroke; synthesized traffic, surf, river and train-rumble beds), `music.js` (procedural music by age: Today piano + guitar, Smart Age electric piano + pads, Green Age airy pads + marimba + flute, Neon Age Arcline synthwave; night thins it; a swell when an age begins). Tests: `tests/audio.test.mjs` (16).
 - 2026-12-22 — LIVE (with Crownmarch R10, stable 1425e940f): room server 8752 behind /ws/railbloom; runs on iPhone WebKit; phone frame 16.7 ms median with the CPU 4× slower.
+- 2026-12-23 — R7 "second day" (helper, not published): a playtest as a new player on desktop and phone found the build ghosts invisible on every map but the title's, a first town that never grew (the plant two tiles from the street), a guide that ended at zoning, streets that would not cross, rails that ended in a hill, a Freight track that did nothing, black nights and tarmac rivers — all fixed (docs/feel-log.md R7, PLAN §14 G19–G27). New: Freight depots + goods lines, the "Towns linked" card, a ₡100,000 grant for the first line, solid traffic in driving, Power and Water views. Kits: Transit Kit `layTrack({ profile })`, `addStation({ dry })`, a goods-yard station model. Tests: `tests/r7.test.mjs` (7).

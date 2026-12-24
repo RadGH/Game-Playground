@@ -1,7 +1,7 @@
 // The city as a driving level: Drive Kit's arcade world adapter read straight from the mirror (tiles across, draw units
 // up — the same units the map is drawn in). Buildings are solid to their roofs, dense woods are solid to a car, water
 // stops cars (a bridge tile is road, not water), roads are fast (avenues and highways faster), bridges carry you on their
-// deck, tunnels under the hill.
+// deck, tunnels under the hill. Traffic cars are solid too (R7), for a car: the helicopter flies over them.
 import { N } from '../sim/worldgen.js';
 import { STRUCT } from '../sim/consts.js';
 import { YS, groundY } from '../render/units.js';
@@ -9,7 +9,7 @@ import { buildingTop, buildingSpire } from '../render/heights.js';
 
 const ROAD_SPEED = [0, 1, 1.2, 1.5];
 
-export function createDriveWorld(M) {
+export function createDriveWorld(M, traffic = null) {
   const W = M.world;
   const tile = (x, z) => { const tx = Math.floor(x), tz = Math.floor(z); return tx < 0 || tz < 0 || tx >= N || tz >= N ? -1 : tz * N + tx; };
   const waterTop = (i) => W.wl[i] * YS;
@@ -37,6 +37,7 @@ export function createDriveWorld(M) {
         }
       }
       if (!M.road[i] && M.trees[i] >= 2) return 1.5;    // a wood: big trees (lessons 74)
+      if (M.road[i] && traffic?.solidAt(x, z)) return 0.09;      // R7: another car — solid, to hit or to steer round
       return 0;
     },
     waterAt(x, z) { const i = tile(x, z); if (i < 0) return true; return !!W.water[i] && !(M.road[i] && M.struct[i] === STRUCT.BRIDGE); },

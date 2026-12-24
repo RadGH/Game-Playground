@@ -81,7 +81,17 @@ export function townsMonth(S) {
 
   // new links are news (Citywire, the council)
   S.linkKeys ||= [];
-  for (const t of towns) for (const l of t.links) { if (l.town < t.id) continue; const key = `${t.id}-${l.town}`; if (!S.linkKeys.includes(key)) { S.linkKeys.push(key); event(S, { kind: 'link', a: t.id, b: l.town, mode: l.mode }); } }
+  const fresh = [], was = towns.map(t => t.reach || 0);
+  // (a save from before R7 has links but no list of them: its links are old news — no card, no grant)
+  const oldSave = !S.railKeys && S.linkKeys.length > 0;
+  S.railKeys ||= [];
+  for (const t of towns) for (const l of t.links) {
+    if (l.town < t.id) continue;
+    const key = `${t.id}-${l.town}`;
+    if (!S.linkKeys.includes(key)) { S.linkKeys.push(key); event(S, { kind: 'link', a: t.id, b: l.town, mode: l.mode }); if (l.mode === 'road') fresh.push({ a: t.id, b: l.town, mode: l.mode }); }
+    // R7: the first time two towns are joined by something better than a road is its own piece of news
+    if (l.mode !== 'road' && !S.railKeys.includes(key)) { S.railKeys.push(key); if (!oldSave) fresh.push({ a: t.id, b: l.town, mode: l.mode }); else S.milestones['First line'] ||= S.day; }
+  }
 
   // ---- Reach, demand, specialties
   for (const t of towns) {
@@ -97,7 +107,8 @@ export function townsMonth(S) {
     const customers = (t.pop + linkedPop * 0.7 + t.outside * 1500) * 0.13 * (1 + t.comBoost);
     let c = 0.05 + 1.2 * (customers - t.jobsC) / (t.jobsC + 150) - taxC;
     if (Jreg > Wreg * 1.25) c -= 0.25;                                          // shops need staff too
-    const freight = t.outside > 0 ? 1 : t.links.length ? 0.75 : 0.4;
+    t.goods = Math.round(S._goods?.[t.id] || 0);                                 // R7: loads a month by freight line
+    const freight = (t.outside > 0 ? 1 : t.links.length ? 0.75 : 0.4) + (t.goods ? (T.freightDemand ?? 0.2) : 0);
     let i = freight * (0.15 + 1.0 * (Wreg - Jreg) / (Wreg + 500)) - taxI;
     t.spec = specialties(S, t);
     for (const l of t.links) {
@@ -106,9 +117,20 @@ export function townsMonth(S) {
       if (comp(t.spec, o.spec, 'suburb', 'market')) { r += 0.08 * l.q; c += 0.1 * l.q; }
       if (o.spec.includes('resort') || o.spec.includes('farm')) c += 0.06 * l.q;
     }
+    if (t.goods) c += (T.freightDemand ?? 0.2) * 0.5;                            // goods in the shops
     if (t.unpowered > 3) { r -= 0.15; c -= 0.15; i -= 0.15; }
     const cl = v => Math.max(-1, Math.min(1, Math.round(v * 100) / 100));
     t.demand = { r: cl(r), c: cl(c), i: cl(i) };
+  }
+
+  // R7 — what each new link did (the page shows it as a card): both towns' Reach before and after, what opened, and
+  // the region's grant for the first line that joins two towns by more than a road
+  for (const f of fresh) {
+    const A = towns[f.a], B = towns[f.b];
+    const step = (t, w) => { const before = nextReachName(T, w), after = nextReachName(T, t.reach); return before !== after ? before : null; };
+    let grant = 0;
+    if (f.mode !== 'road' && !S.milestones['First line'] && T.firstLineGrant > 0) { grant = T.firstLineGrant; S.milestones['First line'] = S.day; earn(S, A.owner, grant, 'Regional grant'); }
+    event(S, { kind: 'linked', a: f.a, b: f.b, mode: f.mode, reach: [[was[f.a], A.reach], [was[f.b], B.reach]], opened: [step(A, was[f.a]), step(B, was[f.b])], grant });
   }
 
   // ---- money: taxes in, upkeep out, paid to the town's owner (or the shared purse)
@@ -151,6 +173,8 @@ export function townsMonth(S) {
   milestones(S, pop);
 }
 
+/** The name of the next density a Reach of r has not opened yet (null: all open). */
+function nextReachName(T, r) { for (const [v, name] of [[T.reachMid, 'Medium density'], [T.reachHigh, 'High density'], [T.reachTowers, 'Towers'], [T.reachArcology, 'Arcology blocks']]) if (r < v) return name; return null; }
 const comp = (a, b, x, y) => (a.includes(x) && b.includes(y)) || (a.includes(y) && b.includes(x));
 
 function avgLv(S, t) {

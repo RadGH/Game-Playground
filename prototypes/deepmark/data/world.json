@@ -411,10 +411,64 @@
       "cleared": "rimewood",
       "why": "The only way up onto the Glass Barrens is the ice stair at the back of the Rime Halls. Clear the halls first."
      }
+    },
+    {
+     "id": "stonewood",
+     "name": "The Stonewood",
+     "biome": "petrified_forest",
+     "levels": [
+      26,
+      28
+     ],
+     "dungeons": [
+      {
+       "template": "stoneroot",
+       "levels": [
+        27,
+        28
+       ],
+       "floors": 2,
+       "rooms": 5,
+       "name": "The Stoneroot Deep",
+       "_doc": "Round D12: the caves under the stone forest where the Ashmark clans keep their fires (template stoneroot, its own boss); the warchief at 29."
+      }
+     ],
+     "opens": {
+      "cleared": "glassbarrens",
+      "why": "The old kings' road east runs under the star-watchers' tower. While the Shardbound Colossus guards the vault beneath it, nobody passes onto the Stonewood."
+     }
+    },
+    {
+     "id": "cinderscar",
+     "name": "The Cinderscar",
+     "biome": "volcanic_ashlands",
+     "levels": [
+      28,
+      30
+     ],
+     "dungeons": [
+      {
+       "template": "crownfire",
+       "levels": [
+        28,
+        30
+       ],
+       "floors": 3,
+       "rooms": 4,
+       "actBoss": true,
+       "name": "The Crownfire Deep",
+       "_doc": "Round D12: the act boss under the burned hall at the crater's rim (template crownfire, three floors 28-30; the High King at 32: the boss step + the act boss's own)."
+      }
+     ],
+     "opens": {
+      "slain": "stonewood",
+      "why": "The stone-cutters will not clear the last fallen trunks off the road down to the Cinderscar while the Ashmark's champion still hunts the Stonewood."
+     },
+     "_doc": "The act's end (round D12): the black crater at the plateau's far rim where the heart of the star came down on the High King's hall; the ruin of that hall where the road ends holds the act boss."
     }
    ],
    "heroCurve": true,
-   "_doc": "Round D11: the High Barrens, act 3's first half — Highmere (the act's town, opens once Morrowmaw falls: a road east off the Duskmouth) and three zones at levels 21-25 on the cold high plateau: the Windscour's red rock, Rimewood's frozen forest and the Glass Barrens' crystal flats, each with a camp, a named elite and a dungeon; the Glassfall Vault holds the act's middle boss. On the hero curve like act 2."
+   "_doc": "Round D11: the High Barrens, act 3's first half — Highmere (the act's town, opens once Morrowmaw falls: a road east off the Duskmouth) and three zones at levels 21-25 on the cold high plateau: the Windscour's red rock, Rimewood's frozen forest and the Glass Barrens' crystal flats, each with a camp, a named elite and a dungeon; the Glassfall Vault holds the act's middle boss. Round D12: the second half — the Stonewood (26-28, a forest the star turned to stone, the Ashmark clans' caves) and the Cinderscar (28-30) where the act boss, Ordrun the Star-Called, the last High King of the Barrens, still burns under his hall. On the hero curve like act 2."
   }
  ],
  "endless": {
@@ -469,6 +523,23 @@
      "wyrmdeep"
     ],
     "_doc": "Round D10: past the hero cap (depth 22 on) the act's second-half dungeons join the mix; depths 1-21 build exactly as before (deep-sim's depth-21 packs unchanged)."
+   },
+   {
+    "from": 24,
+    "list": [
+     "dusttombs",
+     "rimehalls",
+     "glassvault"
+    ],
+    "_doc": "Round D12: past the cap (depth 24 on) the High Barrens' first dungeons join the mix; depths 1-23 build exactly as before."
+   },
+   {
+    "from": 28,
+    "list": [
+     "stoneroot",
+     "crownfire"
+    ],
+    "_doc": "Round D12: from depth 28 the Stoneroot Deep and the Crownfire Deep (its rooms of fire) join too."
    }
   ],
   "size": [

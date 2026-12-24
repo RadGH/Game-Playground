@@ -182,7 +182,7 @@
     "unit": "₡"
   },
   "maxGradeRoad": {
-    "value": 0.08,
+    "value": 0.1,
     "min": 0.02,
     "max": 0.2,
     "step": 0.005,
@@ -198,6 +198,25 @@
     "label": "Ground above a road/track that makes a tunnel",
     "group": "Roads",
     "unit": "m"
+  },
+  "roadCutClear": {
+    "value": 12,
+    "min": 4,
+    "max": 30,
+    "step": 0.5,
+    "label": "Dry ground this far off a road's line makes a bridge or tunnel",
+    "group": "Roads",
+    "unit": "m",
+    "note": "R7: under this, a street follows the land (no bridge stubs on gentle grass)"
+  },
+  "roadStubTiles": {
+    "value": 4,
+    "min": 1,
+    "max": 12,
+    "step": 1,
+    "label": "Shortest dry bridge or tunnel on a road",
+    "group": "Roads",
+    "unit": "tiles"
   },
   "buildSlope": {
     "value": 6,
@@ -386,6 +405,43 @@
     "max": 50000,
     "step": 250,
     "label": "Outside link counts as this many people",
+    "group": "Reach",
+    "unit": ""
+  },
+  "firstLineGrant": {
+    "value": 100000,
+    "min": 0,
+    "max": 400000,
+    "step": 10000,
+    "label": "Grant for the first line joining two towns (better than a road)",
+    "group": "Reach",
+    "unit": "₡",
+    "note": "R7 (guessed): the first rail link costs most of a new player's money"
+  },
+  "freightShare": {
+    "value": 0.3,
+    "min": 0,
+    "max": 1,
+    "step": 0.05,
+    "label": "Loads of goods a month per matched industry job / shop job on a freight line",
+    "group": "Reach",
+    "unit": ""
+  },
+  "freightMatch": {
+    "value": 1.5,
+    "min": 1,
+    "max": 3,
+    "step": 0.1,
+    "label": "× goods when an industry, farm or port town trades with a market town",
+    "group": "Reach",
+    "unit": "×"
+  },
+  "freightDemand": {
+    "value": 0.2,
+    "min": 0,
+    "max": 0.6,
+    "step": 0.05,
+    "label": "Extra industry demand in a town with a freight line (half as much for shops)",
     "group": "Reach",
     "unit": ""
   },

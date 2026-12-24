@@ -1400,6 +1400,189 @@
           "Dravo"
         ]
       ]
+    },
+    "stoneroot": {
+      "name": [
+        "The Stoneroot Deep"
+      ],
+      "theme": "cavern",
+      "environment": "cavern",
+      "style": {
+        "wall": "granite",
+        "floor": "fieldstone",
+        "trim": "granite",
+        "column": "basalt-block",
+        "wallTint": "#a09c98",
+        "floorTint": "#6c7078",
+        "fog": "#100e0b",
+        "fill": "#c8a47c",
+        "cave": true
+      },
+      "air": {
+        "fog": "#12100c",
+        "fill": "#d0ac84",
+        "fillGround": "#5c5044",
+        "_doc": "round D12: the caves under the stone forest — grey stone roots through the roof, the Ashmark clans' cook-fires and diggings (contrast D12: a warm brown floor left the drakes 2 phone spots under 3:1 - a cool grey floor)"
+      },
+      "roster": {
+        "melee": [
+          "ash_goblin"
+        ],
+        "ranged": [
+          "ash_sneak"
+        ],
+        "caster": [
+          "ash_shaman"
+        ],
+        "brute": [
+          "basalt_ogre"
+        ],
+        "skirmisher": [
+          "cinder_hound"
+        ],
+        "minion": [
+          "cave_bat"
+        ],
+        "leader": [
+          "ash_orc"
+        ]
+      },
+      "entrance": "mouth",
+      "pool": [
+        "cavern",
+        "den",
+        "mine",
+        "grotto",
+        "cavern",
+        "storeroom",
+        "roost"
+      ],
+      "branches": [
+        "den",
+        "mine",
+        "storeroom",
+        "hoard"
+      ],
+      "bossRoom": "cavern",
+      "bossSize": [
+        40,
+        36
+      ],
+      "boss": "ash_chief",
+      "bossNames": [
+        [
+          "Gorvash"
+        ],
+        [
+          "Cinderhand"
+        ]
+      ],
+      "named": "ash_orc",
+      "namedNames": [
+        [
+          "Burned",
+          "Flint",
+          "Grey"
+        ],
+        [
+          "Karg",
+          "Urzo",
+          "Dramm",
+          "Skarn"
+        ]
+      ]
+    },
+    "crownfire": {
+      "name": [
+        "The Crownfire Deep"
+      ],
+      "theme": "cavern",
+      "environment": "cavern",
+      "style": {
+        "wall": "granite",
+        "floor": "fieldstone",
+        "trim": "charcoal",
+        "column": "basalt-block",
+        "wallTint": "#94807a",
+        "floorTint": "#8c7a70",
+        "fog": "#140c09",
+        "fill": "#d8905c",
+        "cave": true
+      },
+      "air": {
+        "fog": "#160d0a",
+        "fill": "#e09a64",
+        "fillGround": "#6a4c3e",
+        "_doc": "round D12: the crater under the High King's hall — black rock, pools of fire where the star's heart still burns, the burned court that never left him"
+      },
+      "roster": {
+        "melee": [
+          "burned_guard"
+        ],
+        "ranged": [
+          "skeleton_archer"
+        ],
+        "caster": [
+          "star_cultist"
+        ],
+        "brute": [
+          "slag_golem"
+        ],
+        "skirmisher": [
+          "cinder_drake"
+        ],
+        "minion": [
+          "hollowborn"
+        ],
+        "leader": [
+          "burned_guard"
+        ]
+      },
+      "entrance": "mouth",
+      "pool": [
+        "cavern",
+        "bonepit",
+        "eggs",
+        "grotto",
+        "cavern",
+        "den",
+        "bonepit"
+      ],
+      "branches": [
+        "hoard",
+        "bonepit",
+        "den",
+        "grotto"
+      ],
+      "bossRoom": "arena",
+      "bossSize": [
+        54,
+        48
+      ],
+      "boss": "star_king",
+      "actBoss": "cinderscar",
+      "bossNames": [
+        [
+          "Ordrun"
+        ],
+        [
+          "the Star-Called"
+        ]
+      ],
+      "named": "burned_guard",
+      "namedNames": [
+        [
+          "Marshal",
+          "Steward",
+          "Herald"
+        ],
+        [
+          "Vey",
+          "Oswin",
+          "Hadrec",
+          "Brannic"
+        ]
+      ]
     }
   }
 }

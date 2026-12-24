@@ -6,6 +6,7 @@ import { fmt, pct } from '../../../../shared/format.js';
 import { money, short } from './hud.js';
 import { nextReach } from '../sim/growth.js';
 import { BST } from '../sim/consts.js';
+import { SERVICE_REACH } from '../sim/utilities.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MOODS = ['Calm', 'Worried', 'Alarmed'];
@@ -30,6 +31,7 @@ export function advise(app) {
       for (const G of grids) {
         const g = G[kind], r = g.supply ? g.use / g.supply : (g.use > 2 ? 9 : 0);
         const names = G.towns.map(t => M.towns[t]?.name).filter(Boolean).join(' + ');
+        if (!g.supply && g.use > 2) { mood = 2; head = `No ${kind} reaches ${names || 'part of town'}. A ${kind === 'power' ? 'plant' : 'tower or pump'} has to stand within ${SERVICE_REACH} tiles of its streets.`; tips.push({ text: kind === 'power' ? `Wind Turbines ${money(D.byId.power_wind.cost)}, a Coal Plant ${money(D.byId.power_coal.cost)} — set one beside a street.` : `A Water Tower (${money(D.byId.water_tower.cost)}) beside a street is enough to start.`, at: at(M.towns[G.towns[0]]), view: kind, tool: { kind: 'place', id: kind === 'power' ? 'power_wind' : 'water_tower' } }); continue; }
         if (r > 1) { mood = 2; head = `${kind === 'power' ? 'Brownouts' : 'Dry taps'} in ${names}: ${kind === 'power' ? 'use' : 'demand'} is ${pct(Math.min(9.99, r))} of what we make.`; }
         else if (r >= 0.85 && mood < 2) { mood = Math.max(mood, 1); head = `${names} uses ${pct(r)} of its ${kind}. Over 100 %, buildings go without.`; }
         if (r >= 0.85) {
@@ -173,7 +175,7 @@ export function createCouncil(app) {
     }
     last = next;
     app.hud.badge('council', fresh);
-    if (bubble && app.mode === 'play' && !app.windows.count()) say(bubble.a, bubble.v.head);
+    if (bubble && app.mode === 'play' && !app.windows.count() && !app.drive?.active) say(bubble.a, bubble.v.head);      // (R7: not over the driving screen)
     const w = app.windows.find('council'); if (w) w.render();
   }
   function say(a, text) {
@@ -182,7 +184,9 @@ export function createCouncil(app) {
     el.className = 'rb-bubble';
     el.innerHTML = `${portrait(a, 40)}<span><b>${esc(a.name)}</b>${esc(text)}</span>`;
     const side = document.querySelector('[data-side]')?.getBoundingClientRect();
-    if (side) { el.style.top = `${Math.round(side.top)}px`; el.style.right = `${Math.round(innerWidth - side.left + 8)}px`; }
+    // beside the council button — and on a phone under the row of pills, never over it (R7)
+    const sub = document.querySelector('[data-sub]')?.getBoundingClientRect();
+    if (side) { el.style.top = `${Math.round(sub && innerWidth < 600 ? Math.max(side.top, sub.bottom + 6) : side.top)}px`; el.style.right = `${Math.round(innerWidth - side.left + 8)}px`; }
     el.onclick = () => { el.remove(); open(a.id); };
     document.body.append(el);
     clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => el.remove(), 7000);

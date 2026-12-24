@@ -197,7 +197,7 @@ export function createDrive(app) {
     if (!st.active) enter();
     document.activeElement?.blur?.();             // Space must never press a focused button
     if (st.model) scene.remove(st.model);
-    world = createDriveWorld(M);
+    world = createDriveWorld(M, kind === 'heli' ? null : app.traffic);      // R7: traffic is solid to a car
     const model = makeModel(kind, free ? null : def);
     scene.add(model);
     const veh = makeVehicle(kind, model);
@@ -225,6 +225,7 @@ export function createDrive(app) {
     if (st.mission) hud.banner(st.mission.title, 'info', 2.4);
   }
   function teardown() {
+    app.traffic?.setObstacle(null);
     if (st.model) scene.remove(st.model);
     st.model = null; st.veh = null; st.mission = null; st.run = null;
     markers.hide(); shadow.visible = false; tent.visible = false;
@@ -537,13 +538,16 @@ export function createDrive(app) {
       while (st.acc >= STEP && n < 6) {
         st.prev = snap();
         st.veh.step(STEP, inp, world);
+        // R7: ran into a traffic car? it stops and waits (a bump on the mayor's ride like any other)
+        if (st.kind !== 'heli' && st.veh.hit > 0.2 && st.veh.blockedBy === 'solid' && app.traffic) { const f = st.veh, nx = Math.sin(f.yaw) * Math.sign(f.speed || 1), nz = Math.cos(f.yaw) * Math.sign(f.speed || 1); if (app.traffic.bump(f.x + nx * f.o.length * 0.6, f.z + nz * f.o.length * 0.6) || app.traffic.bump(f.x, f.z)) app.sound?.('bad'); }
         missionStep(STEP);
         action = false;
         st.acc -= STEP; n++;
       }
       if (n >= 6) st.acc = 0;
     }
-    if (!st.active || !st.veh) return;      // the step may have ended the drive
+    if (!st.active || !st.veh) { app.traffic?.setObstacle(null); return; }      // the step may have ended the drive
+    app.traffic?.setObstacle(st.kind === 'heli' ? null : { x: st.veh.x, z: st.veh.z, r: 0.2 });
     const d = lerpSnap(st.prev, snap(), Math.min(1, st.acc / STEP));
     drawVehicle(d, dt);
     follow(d, dt);

@@ -134,7 +134,8 @@ export function createRoads({ scene, mirror }) {
 
   for (let c = 0; c < CN * CN; c++) build(c);
   // street lights at night: the roads take a warm glow (the night picture reads as a lit street plan)
-  const setNight = (k) => { mat.emissiveIntensity = k * 0.16; };
+  // (R7: night is brighter now — at 0.16 the streets read as dirt tracks)
+  const setNight = (k) => { mat.emissiveIntensity = k * 0.03; };
   return { group, build, meshes, setNight };
 }
 

@@ -6,6 +6,18 @@ import { BST } from './consts.js';
 import { idx, markTile, markBuilding } from './build.js';
 import { hash01 } from './rng.js';
 
+/** How far (tiles) a placed building's own line reaches to a street, zone, rail or another building. */
+export const SERVICE_REACH = 3;
+/** Would a w × d building at (x, z) be joined to anything (a street, zone, rail, another building)? For the ghost. */
+export function joinsGrid(S, x, z, w, d) {
+  const R = SERVICE_REACH + 1;      // its own reach, and things one tile past it touch the reach
+  for (let zz = Math.max(0, z - R); zz < Math.min(N, z + d + R); zz++) for (let xx = Math.max(0, x - R); xx < Math.min(N, x + w + R); xx++) {
+    if (xx >= x && xx < x + w && zz >= z && zz < z + d) continue;
+    const i = zz * N + xx;
+    if (S.road[i] > 0 || S.bld[i] >= 0 || S.zone[i] > 0 || S.railT[i] > 0) return true;
+  }
+  return false;
+}
 const POWER_USE = 0.025, WATER_USE = 0.06, CIVIC_POWER = 3, CIVIC_WATER = 8;
 
 export function powerOut(S, b) {
@@ -27,7 +39,15 @@ export const waterUse = (S, b) => b.civic ? (S._D.byId[b.kind]?.water ? 0 : CIVI
  *  (1 = power, 2 = water) for every tile: a building's own state, or what its grid offers to empty zoned land. */
 export function updateGrids(S) {
   const NN = N * N, comp = new Int32Array(NN).fill(-1);
-  const conducts = i => S.road[i] > 0 || S.bld[i] >= 0 || S.zone[i] > 0 || S.railT[i] > 0;
+  // R7: every placed building runs its own short line — the ground within SERVICE_REACH tiles of it carries power and
+  // water too, so a plant set down a little way off the street still feeds the town (the first playtest's town never
+  // grew: its coal plant stood two tiles from the road and nothing said so)
+  const halo = new Uint8Array(NN);
+  for (const b of Object.values(S.buildings)) {
+    if (!b.civic) continue;
+    for (let z = Math.max(0, b.z - SERVICE_REACH); z < Math.min(N, b.z + b.d + SERVICE_REACH); z++) for (let x = Math.max(0, b.x - SERVICE_REACH); x < Math.min(N, b.x + b.w + SERVICE_REACH); x++) halo[z * N + x] = 1;
+  }
+  const conducts = i => S.road[i] > 0 || S.bld[i] >= 0 || S.zone[i] > 0 || S.railT[i] > 0 || halo[i] > 0;
   const grids = [];
   const stack = [];
   for (let s = 0; s < NN; s++) {
@@ -36,10 +56,14 @@ export function updateGrids(S) {
     comp[s] = g; stack.push(s);
     while (stack.length) {
       const i = stack.pop(), x = i % N, z = (i - x) / N; grids[g].tiles++;
-      if (x > 0 && comp[i - 1] < 0 && conducts(i - 1)) { comp[i - 1] = g; stack.push(i - 1); }
-      if (x < N - 1 && comp[i + 1] < 0 && conducts(i + 1)) { comp[i + 1] = g; stack.push(i + 1); }
-      if (z > 0 && comp[i - N] < 0 && conducts(i - N)) { comp[i - N] = g; stack.push(i - N); }
-      if (z < N - 1 && comp[i + N] < 0 && conducts(i + N)) { comp[i + N] = g; stack.push(i + N); }
+      // all eight neighbours (R7): a street drawn on the diagonal carries power like any other
+      for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dz) continue;
+        const xx = x + dx, zz = z + dz;
+        if (xx < 0 || zz < 0 || xx >= N || zz >= N) continue;
+        const j = zz * N + xx;
+        if (comp[j] < 0 && conducts(j)) { comp[j] = g; stack.push(j); }
+      }
     }
   }
   const blds = Object.values(S.buildings);

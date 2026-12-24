@@ -64,7 +64,7 @@ async function dungeonPlace(app, { char, zone = 'mill-fields', n = 0, seed = 1, 
   // the plan, the walk, the way in: js/rules/sim-place.js (the co-op room server builds the same one from the same seed)
   const S0 = simDungeon(D, await purposes(), { zone, n, seed, depth });
   const { made, row, Z, Dg, walk } = S0;
-  progress(depth ? `Lighting a lamp at depth ${depth}` : { barrow: 'Opening the barrow', caverns: 'Finding the way into the caves', rootcaves: 'Finding the way into the caves', mirehold: 'Draining the drowned hold', cragdeep: 'Lighting the old galleries', brokenkeep: 'Climbing down under the keep', sunkenchapel: 'Wading into the sunken chapel', rothollow: 'Crawling under the roots', drownedabbey: 'Going down into the drowned abbey', saltcaves: "Wading into the wreckers' caves", wyrmdeep: 'Going down under the cathedral', dusttombs: 'Opening the tombs', rimehalls: 'Climbing down into the ice', glassvault: 'Going down into the vault' }[row.template] || 'Digging the cellars', 0.15);   // (round D8: a depth says its number)
+  progress(depth ? `Lighting a lamp at depth ${depth}` : { barrow: 'Opening the barrow', caverns: 'Finding the way into the caves', rootcaves: 'Finding the way into the caves', mirehold: 'Draining the drowned hold', cragdeep: 'Lighting the old galleries', brokenkeep: 'Climbing down under the keep', sunkenchapel: 'Wading into the sunken chapel', rothollow: 'Crawling under the roots', drownedabbey: 'Going down into the drowned abbey', saltcaves: "Wading into the wreckers' caves", wyrmdeep: 'Going down under the cathedral', dusttombs: 'Opening the tombs', rimehalls: 'Climbing down into the ice', glassvault: 'Going down into the vault', stoneroot: 'Climbing down under the stone roots', crownfire: 'Going down under the burned hall' }[row.template] || 'Digging the cellars', 0.15);   // (round D8: a depth says its number)
   app.walk = walk;
   const W = { dungeon: Dg };
   progress('Lighting the torches', 0.35);
@@ -196,7 +196,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   // (round D11) a monster row's own colours on a shared body (recolour.js: Morrowmaw sea-green on the Cinder Wyrm's body) —
   // checked every frame so a body never shows its old colours, then the rim patch on the fresh materials at once
   const recolour = () => { for (const u of S.units.values()) { if (!u.hostile) continue; const a = actors.get(u.id); if (!a?.body || a.dmRecol === a.body) continue; a.dmRecol = a.body; const spec = recolourOf(rules, u.info?.def); if (spec && recolourBody(a.body.group, spec)) foes.mark(a.root || a.body.group); } };
-  const markFoes = (dt = 1) => { recolour(); if ((markT -= dt) > 0) return; markT = 0.5; for (const u of S.units.values()) { const a = u.hostile && actors.get(u.id); if (a?.body) { foes.mark(a.root || a.body.group); foes.grow(a); foes.outline(a.body.group, a); } } };
+  const markFoes = (dt = 1) => { recolour(); if ((markT -= dt) > 0) return; markT = 0.5; for (const u of S.units.values()) { const a = u.hostile && actors.get(u.id); if (a?.body) { foes.mark(a.root || a.body.group); foes.grow(a, rules.data.monsters.monsters[u.info?.def]?.size); foes.outline(a.body.group, a); } } };
   cam.snap({ x: start[0], y: heightAt(start[0], start[1]), z: start[1] });
 
   const gearLook = c => { const o = {}; for (const [s, it] of Object.entries(c.gear || {})) if (it) o[s] = { b: it.baseKey, s: it.subtype || null, r: it.rarity || null, two: !!it.twoHanded, c: it.weaponCategory || null, sh: !!it.isShield }; return o; };

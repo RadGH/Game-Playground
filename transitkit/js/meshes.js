@@ -375,8 +375,29 @@ export function stationModel(THREE, kind = 'regional', length = null) {
   const K = kindOf(kind), L = length || K.stationLength, look = K.look, accent = K.color;
   const parts = {};
   const add = (mat, g) => (parts[mat] ||= []).push(g);
-  const ride = rideHeight(kind);
-  if (look === 'metro') {
+  const ride = rideHeight(kind === 'freight' ? 'regional' : kind);
+  if (kind === 'freight') {
+    // a goods yard (2026-12-23, Railbloom R7): a low loading dock each side of the tracks, a long shed with a
+    // loading canopy on one side, stacked containers on the other, a gantry crane over both tracks
+    const platTop = ride + 0.02, inner = TRACK_OFFSET + 0.115, wid = 0.24;
+    for (const sgn of [-1, 1]) add('concrete', box(THREE, L, platTop + 0.1, wid, 0, (platTop - 0.1) / 2, sgn * (inner + wid / 2), 0, { uvScale: 2 }));
+    const sz = inner + wid + 0.3, sl = L * 0.55, sh = 0.34;
+    add('facade', box(THREE, sl, sh, 0.5, -L * 0.18, sh / 2 - 0.02, sz, 0));
+    add('roof', box(THREE, sl + 0.1, 0.05, 0.62, -L * 0.18, sh + 0.01, sz, 0));
+    add('roof', box(THREE, sl * 0.8, 0.02, 0.2, -L * 0.18, sh - 0.08, sz - 0.36, 0));
+    for (const dx of [-0.5, 0, 0.5]) add('dark', box(THREE, sl * 0.18, sh * 0.62, 0.02, -L * 0.18 + dx * sl * 0.62, sh * 0.31, sz - 0.255, 0));
+    // containers: rows of two and three high (roof = the painted, ribbed sheet; steel = bare)
+    const cz = -(inner + wid / 2), cw = 0.36, ch = 0.11, cd = 0.15;
+    for (let k = 0, x = -L / 2 + 0.35; x < L / 2 - 0.3; x += cw + 0.05, k++) {
+      const high = 1 + ((k * 7 + 3) % 3);
+      for (let j = 0; j < high; j++) add((k + j) % 3 === 1 ? 'steel' : j % 2 ? 'facade' : 'roof', box(THREE, cw, ch, cd, x, platTop + ch / 2 + j * (ch + 0.004), cz - 0.02, 0));
+    }
+    // the gantry: two legs and a beam across both tracks, a trolley under it
+    const gx = L * 0.3, gh = platTop + 0.5, span = 2 * (inner + wid) + 0.1;
+    for (const sgn of [-1, 1]) for (const dx of [-0.12, 0.12]) add('steel', box(THREE, 0.035, gh - platTop, 0.035, gx + dx, (gh + platTop) / 2, sgn * (span / 2 - 0.03), 0));
+    add('steel', box(THREE, 0.3, 0.05, span, gx, gh + 0.025, 0, 0));
+    add('roof', box(THREE, 0.14, 0.07, 0.16, gx, gh - 0.04, 0.12, 0));
+  } else if (look === 'metro') {
     // underground platforms: on the street, two entrance pavilions and a vent strip
     for (const sx of [-L / 2 + 0.4, L / 2 - 0.4]) {
       add('facade', box(THREE, 0.4, 0.16, 0.3, sx, 0.08, 0.55, 0));

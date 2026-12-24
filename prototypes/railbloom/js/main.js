@@ -29,7 +29,7 @@ import { createRoads } from './render/roads.js';
 import { createBlocks } from './render/blocks.js';
 import { createTrees } from './render/trees.js';
 import { createGhost } from './render/ghost.js';
-import { createHud, dateOf, money } from './ui/hud.js';
+import { createHud, dateOf, money, sentence } from './ui/hud.js';
 import { createPanels, VIEWS, RAMPS } from './ui/panels.js';
 import { icon } from './ui/icons.js';
 import { saveStore } from './client/saves.js';
@@ -83,8 +83,9 @@ async function boot() {
   const toasts = createToasts({ max: 2 });
   // a toast never sits over an open window or the drive HUD (lessons 15): it waits and shows when they close
   const waiting = [];
-  app.toast = (t, k = 'info', ms) => { if (app.drive?.active && k !== 'bad') return; if (app.windows.count()) { if (waiting.length < 2 && !waiting.some(w => w[0] === t)) waiting.push([t, k, ms]); return; } toasts(t, k === 'bad' ? 'bad' : k, ms); };
+  app.toast = (t, k = 'info', ms) => { t = sentence(t); if (app.drive?.active && k !== 'bad') return; if (app.windows.count()) { if (waiting.length < 2 && !waiting.some(w => w[0] === t)) waiting.push([t, k, ms]); return; } toasts(t, k === 'bad' ? 'bad' : k, ms); };
   app.windows.onChange(n => { if (!n) for (const w of waiting.splice(0)) app.toast(...w); });
+  app.windows.onChange(n => { if (!n && linkWaiting.length) setTimeout(() => { if (!app.windows.count() && linkWaiting.length) linkCard(linkWaiting.shift()); }, 600); });
   app.news = createWhatsNew({ url: url('../data/changelog.json'), key: 'railbloom', title: "What's new" });
   app.credits = createCredits({ game: 'railbloom', made: 'Railbloom by Radley Sustaire, built with Claude. Water from the Water Kit, roads, rails and towns from the playground kits.' });
   app.reporter = createReporter({
@@ -177,7 +178,7 @@ function frame(now) {
   app.water.update(dt, L.sky);
   app.trees.cull(v.rig.tx, v.rig.tz, v.rig.dist);
   app.pulseObj.update(dt);
-  app.rails.update(dt, app.mode === 'play' ? app.speed : 1);
+  app.rails.update(dt, app.mode === 'play' ? app.speed : 1, v.rig);
   app.traffic.update(dt, v.rig);
   app.audio?.update(dt);
   app.lag?.mid?.();
@@ -297,12 +298,15 @@ function play() {
       onTap: (p) => { if (p.inside) app.panels.inspect(p); } });
     app.drive = createDrive(app);
     app.mirror.on('change', () => app.hud.refresh());
-    app.mirror.on('maps', () => { if (app.viewId === 'traffic') app.setView('traffic'); });
+    app.mirror.on('maps', () => { if (app.viewId === 'traffic' || app.viewId === 'power' || app.viewId === 'water') app.setView(app.viewId); });
     addEventListener('keydown', (e) => { if (e.code === 'Escape' && app.mode === 'play' && !app.windows.count()) { if (app.tools.active()) app.tools.back(); } });
   }
   document.getElementById('hud').hidden = false;
   app.terrain.paintParcels(app.pid);
-  app.setSpeed(1);
+  // R7: a new region waits for its first town — the calendar does not run (and the bank does not drain) while a new
+  // player is still choosing land; the clock starts when the Town Hall stands
+  app.waitTown = app.host.kind === 'local' && !app.mirror.towns.length;
+  app.setSpeed(app.waitTown ? 0 : 1);
   app.hud.refresh(); app.hud.layout();
   app.council.update(); app.hud.badge('feed', app.feed.unread());
   startAutosave();
@@ -310,13 +314,16 @@ function play() {
 
 app.setSpeed = (s) => { app.speed = s; app.host?.setSpeed(s); app.hud?.refresh(); };
 app.openParcel = (pi) => app.panels.parcel(pi);
+app.linkCard = (e) => linkCard(e);      // (the screen walk opens it)
 app.setView = async (id) => {
   app.viewId = id;
   const v = VIEWS.find(x => x.id === id);
   if (!v || id === 'none') { app.terrain.setView(null); return; }
-  const data = id === 'traffic' ? app.mirror.maps.traffic : await app.host.map(id);
+  const data = id === 'traffic' ? app.mirror.maps.traffic : v.bit ? utilMap(v.bit) : await app.host.map(id);
   app.terrain.setView(v, data, RAMPS[v.ramp]);
 };
+/** Power / water view: every zoned or built tile, 255 where it has it, 1 where it does not (0 = nothing there). */
+function utilMap(bit) { const M = app.mirror, out = new Uint8Array(N * N); for (let i = 0; i < out.length; i++) if (M.zone[i] || M.bld[i] >= 0) out[i] = M.util[i] & bit ? 255 : 1; return out; }
 app.act = (k, el) => {
   const P = app.panels;
   if (k === 'menu') menu();
@@ -334,12 +341,34 @@ app.act = (k, el) => {
 function onEvent(e) {
   const M = app.mirror;
   if (e.kind === 'age') { app.toast(`The ${app.D.ages[e.age].name} begins!`, 'good', 5000); }
-  else if (e.kind === 'milestone') app.toast(e.name === 'First link' ? 'Your towns are linked — both grow faster' : `Your region is now a ${e.name} (${fmt(e.pop)} people)`, 'good', 4500);
-  else if (e.kind === 'town' && e.pid === app.pid) { app.toast(`${e.name} is founded`, 'good', 4000); app.terrain.paintParcels(app.pid); }
+  else if (e.kind === 'milestone') { if (e.name !== 'First link') app.toast(`Your region is now a ${e.name} (${fmt(e.pop)} people)`, 'good', 4500); }
+  else if (e.kind === 'linked') linkCard(e);
+  else if (e.kind === 'town' && e.pid === app.pid) { app.toast(`${e.name} is founded`, 'good', 4000); app.terrain.paintParcels(app.pid); if (app.waitTown) { app.waitTown = false; if (!app.speed) app.setSpeed(1); } }
   else if (e.kind === 'buy') app.terrain.paintParcels(app.pid);
   else if (e.kind === 'fire') app.toast(`Fire in ${M.towns[e.town]?.name || 'town'}`, 'bad', 4000);
 }
 
+// ---------------------------------------------------------------- a new link between two towns (R7)
+// The moment the game is about: what the link did, in numbers — both towns' Reach before and after, what opened, the
+// region's grant for the first line. A road link is a line of text; a rail, ferry or air link gets the card. One card
+// at a time, never over another window (lessons 42): it waits until nothing is open.
+const LINK_MODES = { road: ['route', 'by road'], rail: ['train-front', 'by rail'], fast: ['train-front', 'by high-speed rail'], loop: ['train-front', 'by hyperloop'], ferry: ['ship', 'by ferry'], air: ['plane', 'by air'] };
+const linkWaiting = [];
+function linkCard(e) {
+  const M = app.mirror, A = M.towns[e.a], B = M.towns[e.b];
+  if (!A || !B || (A.owner !== app.pid && B.owner !== app.pid && !M.options.sharedMoney)) return;
+  const gain = (e.reach[0][1] - e.reach[0][0]) + (e.reach[1][1] - e.reach[1][0]);
+  if (e.mode === 'road') { app.toast(`${A.name} and ${B.name} are joined by road${gain > 0 ? ` — Reach +${fmt(gain)}` : ''}. A rail line counts for much more`, 'good', 5500); return; }
+  if (app.mode !== 'play' || app.windows.count() || app.drive?.active) { linkWaiting.push(e); return; }
+  const [ic, how] = LINK_MODES[e.mode] || LINK_MODES.rail;
+  const row = (t, [was, now], opened) => `<div class="rb-link-town"><b>${esc(t.name)}</b><div class="rb-link-reach"><span>Reach</span><s>${fmt(was)}</s>${icon('chevron-right', 14)}<b class="rb-good">${fmt(now)}</b>${now > was ? `<em>+${fmt(now - was)}</em>` : ''}</div>${opened ? `<span class="rb-tag">${icon('building-2', 14)}${opened} now open</span>` : ''}</div>`;
+  const w = app.windows.open({ id: 'linked', title: 'Towns linked', size: 'narrow', render: () => `
+    <div class="rb-link-head">${icon(ic, 30)}<div><b>${esc(A.name)} ${icon('link-2', 16)} ${esc(B.name)}</b><small>Linked ${how} · each town now draws on the other's people</small></div></div>
+    ${row(A, e.reach[0], e.opened?.[0])}${row(B, e.reach[1], e.opened?.[1])}
+    <div class="rb-link-more"><p>${icon('flask-conical', 18)}<span>Research <b class="rb-good">+${fmt(app.T.researchPerTownLink)} a month</b>, and more with every rider between them</span></p>${e.grant ? `<p>${icon('gift', 18)}<span>The region backs your first line: <b class="rb-good">+${money(e.grant)}</b></span></p>` : ''}</div>
+    <div class="rb-link-foot"><button class="rb-btn" data-lk="reach">${icon('users', 18)}Reach & links</button><button class="rb-btn rb-primary" data-lk="ok">${icon('check', 18)}Carry on</button></div>` });
+  w.el.addEventListener('click', (ev) => { const k = ev.target.closest('[data-lk]')?.dataset.lk; if (!k) return; w.close(); if (k === 'reach') { const t = app.panels.town(A.owner === app.pid ? A.id : B.id); t.setTab('reach'); } });
+}
 function stateSummary() {
   const M = app.mirror;
   return { mode: app.mode, day: M?.day, age: M?.age, towns: M?.towns?.map(t => ({ n: t.name, pop: t.pop, reach: t.reach })), buildings: M ? Object.keys(M.buildings).length : 0, money: M?.money(app.pid), speed: app.speed, quality: settings.quality, audio: app.audio?.state?.(), cam: app.view ? { x: Math.round(app.view.rig.tx), z: Math.round(app.view.rig.tz), d: Math.round(app.view.rig.dist) } : null };

@@ -31,6 +31,21 @@ export function waterAtDraw(W, x, z) {
   const i = tz * N + tx;
   return W.water[i] ? Math.max(0.0005, W.wl[i] * YT) : false;
 }
+// R7: tunnels are for hills and bridges for water and valleys. The kit's defaults (a tunnel under 4 m of ground, as
+// short as one tile) on this map's exaggerated relief put a portal in every river bank and a 'tunnel' at the edge of
+// town where a station had to go. Now: a cutting or an embankment up to ~7 m, and no tunnel or dry bridge under 3 tiles.
+export const RAIL_PROFILE = { clear: 0.6, minSpan: 3, cover: 0.75 };
+// …and trains here climb 1.6 × the kit's grades (regional 3 % → 4.8 %): the map's hills are drawn 1.35 × their height,
+// and a line that cannot climb to a town on a rise becomes one long viaduct with nowhere to put a station.
+export const RAIL_GRADE = 1.6;
+/** The town whose land is nearest (x, z), within about `reach` tiles (a halt just outside a town is that town's) → id or -1 */
+export function townNear(S, x, z, reach = 18) {
+  const at = (px, pz) => px < 0 || pz < 0 || px >= N || pz >= N ? -1 : S.parcels[parcelOf(Math.floor(px), Math.floor(pz))]?.town ?? -1;
+  let t = at(x, z); if (t >= 0) return t;
+  for (let r = 3; r <= reach; r += 3) for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; t = at(x + Math.cos(a) * r, z + Math.sin(a) * r); if (t >= 0) return t; }
+  return -1;
+}
+const endGround = (W, p) => waterAtDraw(W, p.x, p.z) ? undefined : groundAtDraw(W, p.x, p.z);
 const netWhy = (S, pid, i) => {            // roads and rails may cross land nobody owns (a right of way); not another player's
   const x = i % N, z = (i - x) / N, P = S.parcels[parcelOf(x, z)];
   if (P.owner == null || P.owner === pid || P.access.includes(pid) || P.access.includes('all')) return null;
@@ -46,8 +61,16 @@ export function planRail(S, pid, { kind = 'regional', from, to }) {
   if (Math.hypot(to.x - from.x, to.z - from.z) < 1.5) return { ok: false, why: 'Drag further' };
   const W = S.world;
   const g = graphOf(S);
-  const lay = layTrack({ from, to, kind, groundAt: (x, z) => groundAtDraw(W, x, z), waterAt: (x, z) => waterAtDraw(W, x, z),
-    startY: from.y, endY: to.y });
+  const layWith = (sy, ey) => layTrack({ from, to, kind, groundAt: (x, z) => groundAtDraw(W, x, z), waterAt: (x, z) => waterAtDraw(W, x, z), startY: sy, endY: ey, profile: { ...RAIL_PROFILE, maxGrade: kindOf(kind).maxGrade * RAIL_GRADE } });
+  let lay = layWith(from.y, to.y);
+  // R7: an open end must not finish under a hill (a line that ran out in a tunnel at the edge of town left no room for
+  // a station). When it would, that end is set on the ground and the climb is spread back along the line — a longer
+  // ramp, a higher bridge. If the line cannot make that climb, the first plan stands.
+  const kd = lay.profile?.kind;
+  if (lay.ok && kd?.length) {
+    const sy = from.y ?? (kd[0] === 'tunnel' ? endGround(W, from) : undefined), ey = to.y ?? (kd[kd.length - 1] === 'tunnel' ? endGround(W, to) : undefined);
+    if (sy !== from.y || ey !== to.y) { const again = layWith(sy, ey); if (again.ok) lay = again; }
+  }
   if (!lay.samples?.length) return { ok: false, why: lay.why || 'Too short', lay };
   const ras = rasterizeTrack(lay.samples, 0.55, lay.profile?.kind);
   const tiles = [], kinds = [];
@@ -91,16 +114,34 @@ export function cmdRail(S, pid, cmd) {
 }
 
 /** A station on the track nearest (x, z). */
-export function planStation(S, pid, { x, z }) {
+export function planStation(S, pid, { x, z, depot = false }) {
   const g = graphOf(S);
-  const near = g.nearest(x, z, 1.2);
+  const near = g.nearest(x, z, 2);
   if (!near) return { ok: false, why: 'Tap on a track' };
-  const kind = g.edge(near.edge)?.kind || 'regional', TD = S._D.transit.kinds[kind], K = kindOf(kind);
-  if (TD.freight) return { ok: false, why: 'Freight track has depots, not stations' };
+  // R7: a freight depot is a station of the freight kind on regional track (goods trains share the passenger line)
+  const ek = g.edge(near.edge)?.kind || 'regional';
+  if (depot && ek !== 'regional' && ek !== 'freight') return { ok: false, why: 'A freight depot goes on regional rail' };
+  if (!depot && S._D.transit.kinds[ek]?.freight) return { ok: false, why: 'This is freight track: pick Freight depot' };
+  const kind = depot ? 'freight' : ek, TD = S._D.transit.kinds[kind], K = kindOf(kind);
+  // R7: the platform is tried where you tapped, then slid along the track (up to 10 tiles either way) to the nearest
+  // stretch that takes it — straight enough, out of the tunnel, clear of the next station. The ghost shows that spot,
+  // and the command builds exactly it (the ghost used to say yes where the command said no).
+  let fit = null, firstWhy = null;
+  for (let k = 0; k <= 40 && !fit; k++) {
+    const off = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.5, r = g.addStation({ edge: near.edge, s: near.s + off, length: K.stationLength, kind, dry: true });
+    if (!r.ok) { firstWhy ||= r.why; continue; }
+    // (and never on a bridge: a platform over the river with its building hanging in the air)
+    let deck = false; if (kind !== 'metro') for (let t = r.s - K.stationLength / 2; t <= r.s + K.stationLength / 2 + 1e-6; t += 0.5) if (g.pointAt(near.edge, t)?.kind === 'bridge') { deck = true; break; }
+    if (deck) { firstWhy ||= 'A station needs level ground, not a bridge — carry the track on a few tiles past the bridge'; continue; }
+    fit = r;
+  }
+  if (!fit) return { ok: false, why: firstWhy || 'No room for a platform here' };
+  const at = g.pointAt(near.edge, fit.s);
+  Object.assign(near, { s: fit.s, x: at.x, z: at.z, y: at.y, heading: at.heading });
   const i = idx(Math.floor(near.x), Math.floor(near.z));
   const w = netWhy(S, pid, i); if (w) return { ok: false, why: w };
   if (purseOf(S, pid) < TD.station) return { ok: false, why: `Costs ₡${TD.station.toLocaleString('en-US')}` };
-  return { ok: true, near, kind, cost: TD.station, length: K.stationLength };
+  return { ok: true, near, kind, depot: !!depot, cost: TD.station, length: K.stationLength };
 }
 export function cmdStation(S, pid, cmd) {
   const p = planStation(S, pid, cmd);
@@ -110,7 +151,11 @@ export function cmdStation(S, pid, cmd) {
   const tname = S.towns[town]?.name;
   const count = g.stations().filter(s => s.town === town).length;
   const road = nearestRoadName(S, Math.floor(p.near.x), Math.floor(p.near.z));
-  const name = tname ? (count === 0 ? `${tname} Central` : road ? `${road.replace(/ (Street|Road|Lane|Avenue|Highway)$/, '')} ${tname.length < 10 ? tname : ''}`.trim() : `${tname} ${['East', 'West', 'North', 'South', 'Park', 'Square'][count % 6]}`) : (road ? road.replace(/ (Street|Road|Lane|Avenue|Highway)$/, '') + ' Halt' : 'Country Halt');
+  const yards = g.stations().filter(s => s.town === town && s.kind === 'freight').length;
+  // (R7) a halt just outside a town's land is still that town's station; and no two stations share a name
+  const near2 = tname ? null : S.towns[townNear(S, p.near.x, p.near.z, p.depot ? 48 : 18)] || null;
+  const name0 = p.depot ? (tname ? `${tname} ${yards ? ['East', 'West', 'North', 'South'][(yards - 1) % 4] + ' ' : ''}Goods Yard` : near2 ? `${near2.name} Goods Yard` : 'Country Sidings') : tname ? (count === 0 ? `${tname} Central` : road ? `${road.replace(/ (Street|Road|Lane|Avenue|Highway)$/, '')} ${tname.length < 10 ? tname : ''}`.trim() : `${tname} ${['East', 'West', 'North', 'South', 'Park', 'Square'][count % 6]}`) : near2 ? `${near2.name} Halt` : (road ? road.replace(/ (Street|Road|Lane|Avenue|Highway)$/, '') + ' Halt' : 'Country Halt');
+  let name = name0; for (let k = 2; g.stations().some(x => x.name === name); k++) name = `${name0} ${k}`;
   const r = g.addStation({ edge: p.near.edge, s: p.near.s, length: p.length, name, kind: p.kind });
   if (!r.ok) return { ok: false, why: r.why };
   spend(S, pid, p.cost, 'Station');
@@ -153,7 +198,9 @@ export function cmdLine(S, pid, { stations, trains = 2, cars = null, name = '' }
   S.lines.push({ id, kind, stations: stations.slice(), trains: line.trains, cars: line.cars, name: line.name, color, owner: pid, made: S.day, riders: 0, capacity: 0, crowd: 0, income: 0, upkeep: 0, cycle: line.cycle });
   S._linksDirty = true; S._linesDirty = true;
   event(S, { kind: 'line', pid, id, name: line.name });
-  return { ok: true, cost, id, warnings: line.warnings };
+  const warnings = [...(line.warnings || [])];
+  if (TD.freight && new Set(st.map(s => townNear(S, s.x, s.z, 48))).size < 2) warnings.unshift('Both depots serve the same town — goods need a depot in each of two towns');
+  return { ok: true, cost, id, warnings };
 }
 export function cmdLineEdit(S, pid, { id, trains, remove }) {
   const L = S.lines.find(l => l.id === id);
@@ -207,7 +254,7 @@ export function railMonth(S) {
     // still serves it), else the town of the land it stands on
     const best = Object.entries(byTown).sort((x, y) => y[1] - x[1])[0];
     let town = best ? +best[0] : S.parcels[parcelOf(Math.floor(st.x), Math.floor(st.z))]?.town ?? -1;
-    if (town < 0) { let bd = 14; for (const t of S.towns) { const d = Math.hypot(t.hall[0] - st.x, t.hall[1] - st.z) - 16; if (d < bd) { bd = d; town = t.id; } } }
+    if (town < 0 || st.kind === 'freight') town = townNear(S, st.x, st.z, st.kind === 'freight' ? 48 : 18);      // a goods yard serves the town whose land is nearest, even from out of town
     catchOf[st.id] = { pop, jobs, town };
     if (S.stationMeta?.[st.id]) S.stationMeta[st.id].serves = town;
     for (let z = Math.max(0, Math.floor(st.z - W)); z < Math.min(N, Math.ceil(st.z + W)); z++) for (let x = Math.max(0, Math.floor(st.x - W)); x < Math.min(N, Math.ceil(st.x + W)); x++) {
@@ -215,12 +262,35 @@ export function railMonth(S) {
       const v = Math.round(255 * (1 - d * d * 0.8)); const i = z * N + x; if (v > M.transit[i]) M.transit[i] = v;
     }
   }
-  const links = [];
+  const links = [], goods = {};
   let riders = 0;
   const pay = {};
   for (const L of S.lines) {
     const TD = D.transit.kinds[L.kind], K = kindOf(L.kind);
     const cs = L.stations.map(id => catchOf[id]).filter(Boolean);
+    if (TD.freight) {
+      // R7 — goods: a freight line sells one town's industry to the other town's shops (both ways). No riders, no
+      // link quality, no research: money, and more demand for industry and shops in the towns it serves.
+      const ts = [...new Set(cs.map(c => c.town).filter(t => t >= 0))];
+      let want = 0;
+      const share = {};
+      for (let a = 0; a < ts.length; a++) for (let b = a + 1; b < ts.length; b++) {
+        const tA = S.towns[ts[a]], tB = S.towns[ts[b]]; if (!tA || !tB) continue;
+        const match = ['industry', 'farm', 'port'].some(k => (tA.spec || []).includes(k)) && (tB.spec || []).includes('market') || ['industry', 'farm', 'port'].some(k => (tB.spec || []).includes(k)) && (tA.spec || []).includes('market');
+        const loads = (Math.min(tA.jobsI || 0, tB.jobsC || 0) + Math.min(tB.jobsI || 0, tA.jobsC || 0)) * (T.freightShare ?? 0.3) * (match ? (T.freightMatch ?? 1.5) : 1);
+        want += loads; share[tA.id] = (share[tA.id] || 0) + loads; share[tB.id] = (share[tB.id] || 0) + loads;
+      }
+      const cycleMin = Math.max(4, (L.cycle || 600) / 60);
+      const capacity = Math.round(L.trains * (L.cars || K.cars) * K.capacity * (18 * 60 / cycleMin) * 30 * 0.25);
+      const r = Math.round(Math.min(want, capacity));
+      L.riders = r; L.capacity = capacity; L.crowd = capacity ? want / capacity : 0; L.goods = true;
+      L.income = Math.round(r * TD.fare); L.upkeep = L.trains * TD.trainUpkeep;
+      const p = pay[L.owner] ||= { income: 0, upkeep: 0 };
+      p.income += L.income; p.upkeep += L.upkeep;
+      const k = want ? r / want : 0;
+      for (const [t, v] of Object.entries(share)) goods[t] = (goods[t] || 0) + v * k;
+      continue;
+    }
     let intra = 0, inter = 0;
     for (let a = 0; a < cs.length; a++) for (let b = a + 1; b < cs.length; b++) {
       const A = cs[a], B = cs[b];
@@ -256,6 +326,7 @@ export function railMonth(S) {
   S.railPay = pay;
   S._extraLinks = links;
   S._riders = Math.round(riders);
+  S._goods = goods;                        // town id → loads of goods a month by freight line (townsMonth reads it)
   S._linesDirty = true;
 }
 

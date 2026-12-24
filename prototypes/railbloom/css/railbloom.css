@@ -138,7 +138,7 @@ button { font: inherit; color: inherit; }
 .rb-confirm .rb-btn { min-height: 48px; }
 
 /* guide: the next step, one line */
-.rb-guide { position: fixed; left: calc(8px + var(--rb-safe-l)); z-index: 18; display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 10px; border-radius: 14px; background: rgba(8, 14, 24, .88); border: 1px solid rgba(63, 224, 176, .45); font-weight: 700; font-size: 14px; max-width: calc(100vw - 80px); }
+.rb-guide { color: inherit; font-family: inherit; text-align: left; cursor: pointer; min-height: 44px; position: fixed; left: calc(8px + var(--rb-safe-l)); z-index: 18; display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 10px; border-radius: 14px; background: rgba(8, 14, 24, .88); border: 1px solid rgba(63, 224, 176, .45); font-weight: 700; font-size: 14px; max-width: calc(100vw - 80px); }
 .rb-guide .ic { color: var(--rb-mint); }
 
 /* toasts (UI Kit) */
@@ -178,7 +178,7 @@ button { font: inherit; color: inherit; }
   .rb-date { display: none; }
   .rb-chip { padding: 0 10px; }
 }
-.rb-guide.rb-hide { display: none; }
+@media (max-width: 760px) { .rb-guide.rb-hide { display: none; } }      /* R7: only where the status line would cover it */
 
 /* ---- council */
 .rb-face { position: relative; flex: none; display: grid; place-items: center; border-radius: 50%; overflow: hidden; background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c) 55%, #1a2638), #101a2a); border: 2px solid var(--c); color: #0d1522; }
@@ -226,3 +226,27 @@ body:has(.wn-modal, .cr-modal, .gdlg, .rgs-signin) #hud, body:has(.wn-modal, .cr
   .rb-kind span { display: none; }
   .rb-field { margin-top: 8px; }
 }
+/* R7: the guide is a button (a tap takes you to the tool it names); a status line can warn */
+.rb-guide:disabled { cursor: default; opacity: 1; }
+.rb-guide .ic:last-child { color: var(--rb-dim, #9fb0c8); flex: none; }
+.rb-guide:not(:disabled):hover { border-color: var(--rb-mint); }
+.rb-status.warn { color: #ffe2a8; border-color: rgba(242, 184, 75, .6); }
+/* R7: the "Towns linked" card */
+.rb-link-head { display: flex; align-items: center; gap: 14px; margin: 4px 0 14px; }
+.rb-link-head > .ic { color: var(--rb-mint); flex: none; padding: 10px; box-sizing: content-box; border-radius: 16px; background: rgba(63, 224, 176, .12); }
+.rb-link-head b { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font: 700 19px var(--rb-head); }
+.rb-link-head b .ic { color: var(--rb-dim); }
+.rb-link-head small { display: block; color: var(--rb-dim); font-size: 13px; margin-top: 3px; }
+.rb-link-town { display: grid; gap: 6px; padding: 12px 14px; margin-top: 8px; border-radius: 14px; background: var(--rb-glass2); border: 1px solid var(--rb-line); }
+.rb-link-town > b { font: 700 16px var(--rb-head); }
+.rb-link-reach { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.rb-link-reach span { color: var(--rb-dim); flex: 1; font-weight: 600; } .rb-link-reach s { color: var(--rb-dim); text-decoration: none; } .rb-link-reach .ic { color: var(--rb-dim); }
+.rb-link-reach b { font-size: 18px; } .rb-link-reach em { font-style: normal; font-size: 13px; padding: 2px 8px; border-radius: 999px; background: rgba(63, 224, 176, .14); color: var(--rb-mint); }
+.rb-link-town .rb-tag { justify-self: start; margin: 0; }
+.rb-link-foot { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; flex-wrap: wrap; } .rb-link-foot .rb-btn { min-height: 46px; }
+.rb-link-more { margin-top: 14px; display: grid; gap: 8px; } .rb-link-more p { margin: 0; display: flex; gap: 10px; align-items: flex-start; color: var(--rb-dim); } .rb-link-more .ic { flex: none; color: var(--rb-mint); margin-top: 1px; } .rb-link-more b { color: var(--rb-mint); }
+/* R7: on a phone the date and the age sit in the row of pills (the top bar has no room for them) */
+.rb-when { display: none; }
+@media (max-width: 420px) { .rb-when { display: inline-flex; } }
+/* R7: a toast that is still showing when a window opens steps aside (a new one waits already — lessons 15) */
+body.rb-win-open .uk-toasts { visibility: hidden; }

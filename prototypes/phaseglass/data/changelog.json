@@ -1,6 +1,14 @@
 {
   "entries": [
     {
+      "id": "2026-12-24-pick",
+      "date": "2026-12-24",
+      "title": "Switching lights keeps your work",
+      "items": [
+        "Tapping a different light now only picks it. It used to also turn it inside out (or retune it, or change its colour), so the water shifted and your careful placing was lost. Tap the picked light again to turn it."
+      ]
+    },
+    {
       "id": "2026-12-24-drift",
       "date": "2026-12-24",
       "title": "Drift, and the whole water",

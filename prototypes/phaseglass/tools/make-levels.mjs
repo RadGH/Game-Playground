@@ -62,7 +62,7 @@ const CHAPTERS = [
       sources: [{ x: 1.4, y: -2.8, move: 'fixed' }, { x: -2, y: 4, move: 'free', answer: { x: -1.1, y: 0.8 } }] },
     { id: 'the-rail', name: 'The Rail', hint: 'Some lights only slide.', buds: 2, hollows: 1, share: [0.03, 0.14], seed: 47,
       sources: [{ x: 0.4, y: -3.4, move: 'fixed' }, { x: -3, y: 2.6, move: 'rail', rail: [-3, 2.6, 3, 2.6], answer: { x: 1.35, y: 2.6 } }] },
-    { id: 'turnabout', name: 'Turnabout', hint: 'Tap a light to turn its ripples inside out.', buds: 2, hollows: 1, share: [0.3, 0.6], seed: 53,
+    { id: 'turnabout', name: 'Turnabout', hint: 'Tap a light twice to turn its ripples inside out.', buds: 2, hollows: 1, share: [0.3, 0.6], seed: 53,
       sources: [{ x: -1.5, y: -2.4, move: 'fixed' }, { x: 1.3, y: 3.2, move: 'fixed', flips: true, answer: { flip: true } }] },
     { id: 'three-voices', name: 'Three Voices', hint: '', buds: 2, hollows: 1, share: [0.004, 0.03], seed: 61,
       sources: [{ x: 0, y: -4.4, move: 'fixed' }, { x: -2.6, y: 4.6, move: 'free', answer: { x: -2.1, y: 0.6 } }, { x: 2.6, y: 4.6, move: 'free', flips: true, answer: { x: 1.7, y: 2.3, flip: false } }] },

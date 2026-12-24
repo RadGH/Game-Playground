@@ -8,6 +8,8 @@ import { nextReach, burntLastYear } from '../sim/growth.js';
 import { BST } from '../sim/consts.js';
 import { SERVICE_REACH } from '../sim/utilities.js';
 import { planFor, headline, moveText, doMove } from './ageplan.js';
+import { fireText } from './short.js';
+import { fireRadius } from '../sim/maps.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MOODS = ['Calm', 'Worried', 'Alarmed'];
@@ -40,7 +42,8 @@ export function advise(app) {
           if (kind === 'power') {
             const opts = ['power_wind', 'power_gas', 'power_coal', 'power_solar', 'power_hydro', 'power_fusion'].filter(ageOk).map(id => D.byId[id]).sort((a, b) => b.power / b.cost - a.power / a.cost).slice(0, 2);
             for (const o of opts) tips.push({ text: `${o.name}: ${money(o.cost)} for ${fmt(o.power)} MW.`, at: at(t), tool: { kind: 'place', id: o.id } });
-          } else tips.push({ text: `A Water Pump on a shore gives ${fmt(D.byId.water_pump.water)} kL a day for ${money(D.byId.water_pump.cost)}; a Water Tower ${fmt(D.byId.water_tower.water)}.`, at: at(t), tool: { kind: 'place', id: 'water_pump' } });
+          } else if (ageOk('water_works') && g.use > D.byId.water_pump.water * 3) tips.push({ text: `A Water Works on a shore gives ${fmt(D.byId.water_works.water)} kL a day for ${money(D.byId.water_works.cost)} — one for ${fmt(Math.round(D.byId.water_works.water / 0.06 / 1000) * 1000)} people; a Water Pump ${fmt(D.byId.water_pump.water)} kL for ${money(D.byId.water_pump.cost)}.`, at: at(t), view: 'water', tool: { kind: 'place', id: 'water_works' } });
+          else tips.push({ text: `A Water Pump on a shore gives ${fmt(D.byId.water_pump.water)} kL a day for ${money(D.byId.water_pump.cost)}; a Water Tower ${fmt(D.byId.water_tower.water)}.`, at: at(t), tool: { kind: 'place', id: 'water_pump' } });
           const spare = (M.grids || []).find(H => H !== G && H[kind].supply > H[kind].use * 1.3);
           if (spare) { const s = M.towns[spare.towns[0]]; if (s) tips.push({ text: `${s.name} has ${fmt(Math.round(spare[kind].supply - spare[kind].use))} spare. Link the towns by road or rail and the grids join.`, at: at(s) }); }
         }
@@ -75,6 +78,11 @@ export function advise(app) {
     for (const t of towns) if (Math.max(t.tax.r, t.tax.c, t.tax.i) >= 13) tips.push({ text: `${t.name}'s taxes are high (${Math.max(t.tax.r, t.tax.c, t.tax.i)} %): growth slows above 9 %.`, at: at(t) });
     const up = towns.reduce((s, t) => s + (t.month?.upkeep || 0), 0);
     if (up > 0) tips.push({ text: `Buildings cost ${money(up)} a month to run; roads ${money(b.roads || 0)}.` });
+    // R10: what the towns' everyday services cost, and why the sum moves (size and age)
+    if (b.services > 0) {
+      const dear = towns.slice().sort((x, y) => (y.month?.services || 0) - (x.month?.services || 0))[0], nextAge = D.ages[M.age + 1];
+      tips.push({ text: `City services — street lights, bins, police — cost ${money(b.services)} a month, ${pct(b.services / Math.max(1, b.income))} of our taxes${dear?.month?.services ? ` (${dear.name}: ${money(dear.month.services)})` : ''}. A town's first ${fmt(T.servicesFreePop)} people cost nothing; a bigger city costs more a head${nextAge ? `, and the ${nextAge.name} will cost more again` : ''}.`, at: at(dear) });
+    }
     out.harold = { mood, head, tips };
   }
   // ---- June: fire + health (from what people post, and fires burning now)
@@ -89,8 +97,16 @@ export function advise(app) {
     if (lost.length) {
       const [t, n] = lost[0];
       if (n >= 3) { mood = Math.max(mood, 1); if (!burning.length) head = `${t.name} lost ${fmt(n)} buildings to fire in the last year — too far from a fire station.`; }
-      for (const [o, k] of lost.slice(0, 3)) tips.push({ text: `${o.name}: ${fmt(k)} building${k > 1 ? 's' : ''} burnt down in the last year. See where no station reaches, then add a Fire Station (${money(D.byId.fire.cost)}).`, at: at(o), view: 'fire' });
+      for (const [o, k] of lost.slice(0, 3)) { if (fireText(o, D, k)) continue; tips.push({ text: `${o.name}: ${fmt(k)} building${k > 1 ? 's' : ''} burnt down in the last year. See where no station reaches, then add a Fire Station (${money(D.byId.fire.cost)}).`, at: at(o), view: 'fire' }); }
     }
+    // R10: every town that has outgrown its stations, with the numbers and the spot where one more does the most
+    const gaps = towns.filter(t => t.fire && t.fire.all >= 20 && t.fire.open > t.fire.all * 0.1).sort((a, b) => b.fire.open - a.fire.open);
+    for (const o of gaps.slice(0, 3)) {
+      const ft = fireText(o, D, burntLastYear(M, o)); if (!ft) continue;
+      if (o.fire.open > o.fire.all * 0.25) { mood = Math.max(mood, 1); if (!burning.length && o === gaps[0]) head = `${o.name} has outgrown its fire stations: ${pct(o.fire.open / o.fire.all)} of it is out of reach.`; }
+      tips.push({ text: ft.text + '.', at: ft.at || at(o), view: 'fire', tool: { kind: 'place', id: ft.best.id } });
+    }
+    if (towns.length && M.age > 0 && T.fireReachPerAge > 0) tips.push({ text: `In the ${D.ages[M.age].name} a Fire Station reaches ${fmt(Math.round(fireRadius(M, D.byId.fire) * 16))} m${ageOk('fire_hq') ? `, a Fire Headquarters ${fmt(Math.round(fireRadius(M, D.byId.fire_hq) * 16))} m` : ''} — farther in each age.` });
     out.june = { mood, head, tips };
   }
   // ---- Mei: planning
@@ -167,7 +183,7 @@ export function createCouncil(app) {
         if (t.move) { doMove(app, t.move); return; }
         if (t.view) app.setView(t.view);
         if (t.at) app.view.flyTo(t.at[0], t.at[1], 50);
-        if (t.tool?.kind === 'place') { app.hud.setGroup(['power_coal', 'power_gas', 'power_wind', 'power_solar', 'power_hydro', 'power_fusion', 'water_pump', 'water_tower'].includes(t.tool.id) ? 'utility' : 'services'); app.tools.set(t.tool); app.hud.opts(); }
+        if (t.tool?.kind === 'place') { app.hud.setGroup(['power', 'water'].includes(D.byId[t.tool.id]?.group) ? 'utility' : 'services'); app.tools.set(t.tool); app.hud.opts(); }
         else if (t.tool?.kind === 'rail') app.hud.setGroup('rail');
         else if (t.tool?.kind === 'buy') app.hud.setGroup('land');
       }
@@ -199,12 +215,20 @@ export function createCouncil(app) {
     // beside the council button — and on a phone under the row of pills, never over it (R7)
     const sub = document.querySelector('[data-sub]')?.getBoundingClientRect();
     if (side) { el.style.top = `${Math.round(sub && innerWidth < 600 ? Math.max(side.top, sub.bottom + 6) : side.top)}px`; el.style.right = `${Math.round(innerWidth - side.left + 8)}px`; }
-    el.onclick = () => { el.remove(); open(a.id); };
+    el.onclick = () => { el.remove(); app.hud.layout(); open(a.id); };
     document.body.append(el);
-    // R9: on a narrow screen the Land view's map key sits where the bubble goes — the bubble moves under it
-    const key = document.querySelector('[data-key]:not([hidden])')?.getBoundingClientRect(), me = el.getBoundingClientRect();
-    if (key && key.width > 120 && me.left < key.right && me.top < key.bottom) el.style.top = `${Math.round(key.bottom + 6)}px`;
-    clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => el.remove(), 7000);
+    el.dataset.top = el.style.top;
+    app.hud.layout();                 // (the Land view's key makes room, then place() below puts the bubble under it)
+    clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => { el.remove(); app.hud.layout(); }, 7000);
   }
-  return { open, update, say, get last() { return last; } };
+  // R9 / R10: on a narrow screen the Land view's map key (open, or folded to its button) sits where the bubble goes.
+  // The bubble goes under it — also when the key opens AFTER the bubble (R10: the bubble lay over the key's heading and
+  // its ✕). hud.js layout() has already made the key leave room (on a short phone it folds to its heading meanwhile).
+  function place() {
+    const el = document.querySelector('.rb-bubble'); if (!el) return;
+    el.style.top = el.dataset.top || el.style.top;
+    const key = document.querySelector('[data-key]:not([hidden])')?.getBoundingClientRect(), me = el.getBoundingClientRect();
+    if (key && key.height && me.left < key.right && me.right > key.left && me.top < key.bottom && me.bottom > key.top) el.style.top = `${Math.round(key.bottom + 6)}px`;
+  }
+  return { open, update, say, place, get last() { return last; } };
 }

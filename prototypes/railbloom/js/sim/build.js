@@ -268,6 +268,10 @@ export function placeCheck(S, pid, { id, x, z, rot = 0 }) {
   const D = S._D.byId[id], T = S._T, W = S.world;
   if (!D) return { ok: false, why: 'Unknown building' };
   if ((D.age || 0) > S.age) return { ok: false, why: `Opens in the ${S._D.ages[D.age].name}` };
+  // R10: a kind an age has retired (Coal after the Smart Age, Gas after the Green Age) is no longer built — the ones
+  // already standing keep running
+  const gone = retiredWhy(S._D, D, S.age);
+  if (gone) return { ok: false, why: gone };
   const [w, d] = footprint(D, rot);
   if (x < 0 || z < 0 || x + w > N || z + d > N) return { ok: false, why: 'Off the map' };
   const parcel = parcelOf(x + (w >> 1), z + (d >> 1));
@@ -298,6 +302,13 @@ export function placeCheck(S, pid, { id, x, z, rot = 0 }) {
   return { ok: true, cost: D.cost, w, d, parcel, rise: hi - lo };
 }
 
+/** R10 — why a building kind can no longer be built in this age ("maxAge" in the data), or null. */
+export function retiredWhy(D, def, age) {
+  if (def?.maxAge == null || age <= def.maxAge) return null;
+  const A = D.ages.list || D.ages;
+  return `No longer built since the ${A[def.maxAge + 1]?.name || 'new age'} began`;
+}
+
 export function cmdPlace(S, pid, cmd) {
   const c = placeCheck(S, pid, cmd);
   if (!c.ok) return c;
@@ -321,6 +332,14 @@ export function addBuilding(S, o) {
     const i = idx(xx, zz);
     S.bld[i] = id; S.trees[i] = 0; markTile(S, i);
     for (const h of tileCorners(W, xx, zz)) lo = Math.min(lo, h);
+  }
+  // R10: a building that must stand on a shore or a river bank (pump, Water Works, pier, dam) has corners that dip
+  // under the water beside it — it stands on the water's level, not on the bed (the Water Works' tanks were under the bank)
+  const def = b.civic ? S._D?.byId?.[b.kind] : null;
+  if (def && (def.shore || def.river)) {
+    let wl = -Infinity;
+    for (let zz = b.z - 1; zz <= b.z + b.d; zz++) for (let xx = b.x - 1; xx <= b.x + b.w; xx++) { if (!inMap(xx, zz)) continue; const j = idx(xx, zz); if (W.water[j] && W.wl) wl = Math.max(wl, W.wl[j]); }
+    if (wl > -Infinity) lo = Math.max(lo, wl + 0.4);
   }
   b.y = Math.round(lo * 10) / 10;                 // stands on its lowest corner; a plinth fills the rest
   S.buildings[id] = b;

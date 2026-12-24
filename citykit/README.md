@@ -177,7 +177,7 @@ AGES, AGE_NAMES, AGE_MATS         // names / years; the Set of every material ma
   Smart).
 - **Footprint**: everything inside ±(w/2 − 0.06) × ±(d/2 − 0.06), nothing under the ground; low density splits the lot
   into 1 × 1 plots (house / shop / workshop each, with yards, fences, drives); medium and high fill the lot. Water-side
-  kinds (`water_pump`, `power_hydro`) put the water toward −z.
+  kinds (`water_pump`, `water_works`, `power_hydro`) put the water toward −z.
 - **Instancing**: a model is already one mesh per material (the builder, `ages-shapes.js`, writes faces straight into a
   buffer per material, flat-shaded, no bottoms under things). UVs are in world units (`material.userData.su / sv`), so
   ONE material fits every size: ~360 materials in all, ~40–100 used by one age. Draw one `InstancedMesh` per (model
@@ -224,7 +224,9 @@ Zoned kinds take any lot 1–4 × 1–4 (budgets: density 1 per 1 × 1 plot, oth
 | `power_fusion` | Fusion plant | 3×3 | 2, 3 | 342–510 | 1100 |
 | `water_pump` | Water pump | 1×1 | 0, 1, 2, 3 | 64–165 | 300 |
 | `water_tower` | Water tower | 1×1 | 0, 1, 2, 3 | 98–170 | 300 |
+| `water_works` | Water works (2026-12-23, Railbloom R10: settling tanks, filter hall, pump house on the intake) | 2×2 | 0, 1, 2, 3 | 272–514 | 900 |
 | `fire` | Fire station | 2×1 | 0, 1, 2, 3 | 132–197 | 600 |
+| `fire_hq` | Fire headquarters (2026-12-23, Railbloom R10: long engine hall, office wing, drill tower, helipad) | 3×2 | 0, 1, 2, 3 | 290–374 | 1000 |
 | `clinic` | Clinic | 1×1 | 0, 1, 2, 3 | 120–199 | 500 |
 | `hospital` | Hospital | 2×2 | 0, 1, 2, 3 | 210–330 | 900 |
 | `school` | School | 2×2 | 0, 1, 2, 3 | 136–208 | 700 |

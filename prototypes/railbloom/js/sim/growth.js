@@ -5,6 +5,7 @@ import { N, parcelOf, tileCorners } from './worldgen.js';
 import { STRUCT, ZONE, ZONE_KEYS, zoneOf, denOf, BST, DAYS_PER_MONTH } from './consts.js';
 import { addBuilding, removeBuilding, markBuilding, markTile, event, idx } from './build.js';
 import { hash01 } from './rng.js';
+import { fireRadius } from './maps.js';
 
 const STOREYS = {
   res: [null, [1, 2], [3, 6], [7, 16], [18, 40], [45, 80]],
@@ -165,6 +166,45 @@ export function putOut(S, b, how = 'crew') {
 }
 /** Fire cover above which a station reaches a fire before the building is lost (burnDay). */
 export const FIRE_SAVED = 40;
+/**
+ * R10 — per town, once a month: how many of its buildings stand where no station would reach a fire in time, and how
+ * many more stations would close the gap (a greedy pick: the spot that reaches the most unreached buildings, again
+ * and again, until 5 % or fewer are left) — with a plain Fire Station and with each bigger kind open in this age.
+ * t.fire = { all, open, add: [{ id, n, cost }], at: [x, z] | null }     (at = where the first new station does most)
+ */
+export function fireGaps(S) {
+  const D = S._D, kinds = D.buildings.list.filter(d => d.cover?.fire && (d.age || 0) <= S.age && !(d.maxAge != null && S.age > d.maxAge));
+  const per = S.towns.map(() => ({ all: 0, pts: [] }));
+  for (const b of Object.values(S.buildings)) {
+    const p = per[b.town]; if (!p || b.s === BST.ABANDONED) continue;
+    p.all++;
+    if (!(S.maps.fire[idx(b.x, b.z)] > FIRE_SAVED)) p.pts.push(b.x + b.w / 2, b.z + b.d / 2);
+  }
+  for (const t of S.towns) {
+    const { all, pts } = per[t.id], n = pts.length / 2, out = { all, open: n, add: [], at: null };
+    t.fire = out;
+    if (!n || n <= all * 0.05) continue;
+    for (const d of kinds) {
+      if (d.reach && t.reach < d.reach) continue;
+      const r2 = fireRadius(S, d) ** 2, left = new Uint8Array(n).fill(1), step = Math.max(1, Math.floor(n / 90));
+      let open = n, count = 0, first = null;
+      while (open > all * 0.05 && count < 12) {
+        let best = -1, bestN = 0;
+        for (let c = 0; c < n; c += step) {
+          let k = 0; const cx = pts[c * 2], cz = pts[c * 2 + 1];
+          for (let j = 0; j < n; j++) if (left[j] && (pts[j * 2] - cx) ** 2 + (pts[j * 2 + 1] - cz) ** 2 < r2) k++;
+          if (k > bestN) { bestN = k; best = c; }
+        }
+        if (best < 0 || bestN < 2) break;
+        const cx = pts[best * 2], cz = pts[best * 2 + 1];
+        for (let j = 0; j < n; j++) if (left[j] && (pts[j * 2] - cx) ** 2 + (pts[j * 2 + 1] - cz) ** 2 < r2) { left[j] = 0; open--; }
+        if (!first) first = [Math.round(cx), Math.round(cz)];
+        count++;
+      }
+      if (count) { out.add.push({ id: d.id, n: count, cost: count * d.cost }); if (!out.at || d.id === 'fire') out.at = first; }
+    }
+  }
+}
 /** R9: buildings a town lost to fire in the last 12 months (its card, June on the council and the guide line read it). */
 export const burntLastYear = (S, t) => (t?.burnt || []).filter(d => d > S.day - 360).length;
 function burnDay(S, b) {

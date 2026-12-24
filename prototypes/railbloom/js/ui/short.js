@@ -41,6 +41,21 @@ export function shortfalls(M, D, pid) {
   return out.sort((a, b) => b.ratio - a.ratio);
 }
 
+/**
+ * R10 — a town too big for its fire stations, in numbers (the sim counts them once a month: growth.js fireGaps):
+ * "No fire station reaches 412 of Hartstead's 1,030 buildings (38 burnt down in the last year) — add 3 Fire Stations
+ * (₡90,000), or 1 Fire Headquarters (₡160,000)". → { text, best: { id, n, cost }, at } or null when the town is covered.
+ */
+export function fireText(t, D, lost = 0) {
+  const f = t?.fire;
+  if (!f || !f.add?.length || !(f.open > 0)) return null;
+  const sets = f.add.map(a => ({ ...a, def: D.byId ? D.byId[a.id] : D.buildings.list.find(b => b.id === a.id) })).filter(a => a.def).sort((a, b) => a.cost - b.cost);
+  if (!sets.length) return null;
+  const say = a => `${fmt(a.n)} ${a.def.name}${a.n > 1 ? 's' : ''} (${money(a.cost)})`;
+  const best = sets[0], other = sets.find(a => a !== best && a.n < best.n);
+  return { best, at: f.at, text: `No fire station reaches ${fmt(f.open)} of ${t.name}'s ${fmt(f.all)} buildings${lost > 0 ? ` (${fmt(lost)} burnt down in the last year)` : ''} — add ${say(best)}${other ? `, or ${say(other)}` : ''}` };
+}
+
 const many = (s) => `${fmt(s.n)} ${s.def.name}${s.n > 1 ? 's' : ''}`;
 /**
  * "Brightstead is 1,240 MW short of power — add 1 Fusion Plant (₡600,000)" ·

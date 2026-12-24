@@ -2,6 +2,8 @@
 // Reach allows, new land when a town is full — to the Smart Age and on to the Green Age. Prints a line a year (people,
 // money, research, what happened) and can write a save for the browser pass (tests/r9-late.mjs).
 //   node tools/late-game.mjs [seed=3] [years=45] [--save shots/r9/save-late] [--towns 5]
+//   --plain: the R9 mayor (one Fire Station a town, Water Towers only) — without it the mayor does what the R10 guide
+//   line says: a station where it reaches the most unreached buildings, a Water Works when a town is dry
 //   (--save writes <name>-a1.json when the Smart Age begins, -a2 / -a3 for the next ages, and -end.json at the end)
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -35,8 +37,8 @@ export function linkTowns(sim, a, b, { kind = 'regional', trains = 2, pid = 'p1'
 }
 
 /** Run the mayor. → { sim, log } — `onYear(row, sim)` each year, `until(sim)` stops early. */
-export function lateGame({ seed = 3, years = 45, towns: wantTowns = 5, kind = 'valley', onYear = null, until = null, quiet = false } = {}) {
-  const sim = createSim({ data: loadData(), tuning: loadTuning(), opts: { seed, kind } }), S = sim.S, W = S.world, pid = 'p1';
+export function lateGame({ seed = 3, years = 45, towns: wantTowns = 5, kind = 'valley', onYear = null, until = null, quiet = false, plain = false, tuning = {} } = {}) {
+  const sim = createSim({ data: loadData(), tuning: loadTuning(tuning), opts: { seed, kind } }), S = sim.S, W = S.world, pid = 'p1';
   const sites = W.parcels.filter(p => p.trait !== 'water' && p.trait !== 'mountain').map(p => ({ p, f: flatOf(W, p) })).sort((a, b) => b.f - a.f);
   const picks = [];
   for (const o of sites) { if (picks.length >= wantTowns || o.f < 110) break; if (picks.every(q => Math.abs(q.px - o.p.px) + Math.abs(q.pz - o.p.pz) >= 2)) picks.push(o.p); }
@@ -47,6 +49,15 @@ export function lateGame({ seed = 3, years = 45, towns: wantTowns = 5, kind = 'v
     const t = S.towns[town]; if (!t) return false;
     const def = S._D.byId[id]; if (!def || (def.age || 0) > S.age || (def.reach && t.reach < def.reach) || money() < def.cost * 1.3) return false;
     for (const pi of t.parcels) { const px = (pi % PN) * PARCEL, pz = Math.floor(pi / PN) * PARCEL; for (let z = pz + 4; z < pz + PARCEL - 4; z += 1) for (let x = px + 4; x < px + PARCEL - 4; x += 1) { const r = sim.command(pid, { type: 'place', id, x, z, rot: 0 }); if (r.ok) { note(`${t.name}: ${def.name}`); return true; } } }
+    return false;
+  };
+  // R10: a building as near a spot as it fits (the guide line's "add a station here")
+  const placeNear = (town, id, x0, z0) => {
+    const t = S.towns[town], def = S._D.byId[id]; if (!t || !def || money() < def.cost * 1.3) return false;
+    for (let r = 0; r <= 9; r++) for (let dz = -r; dz <= r; dz++) for (let dx = -r; dx <= r; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;
+      if (sim.command(pid, { type: 'place', id, x: x0 + dx, z: z0 + dz, rot: 0 }).ok) { note(`${t.name}: ${def.name} (where the guide says)`); return true; }
+    }
     return false;
   };
   const count = (town, id) => Object.values(S.buildings).filter(b => b.town === town && b.kind === id).length;
@@ -83,8 +94,13 @@ export function lateGame({ seed = 3, years = 45, towns: wantTowns = 5, kind = 'v
         if (!count(t.id, 'hospital') && money() > 500000) place(t.id, 'hospital');
         // power and water when the grid runs short
         const g = S.grids?.[t.id] || S.grids?.find?.(q => q.towns?.includes(t.id));
-        if (t.unpowered > 3 && money() > 120000) place(t.id, S.age >= 2 && money() > 900000 ? 'power_fusion' : S.age >= 1 ? 'power_solar' : 'power_coal');
-        if (t.dry > 3 && money() > 30000) place(t.id, 'water_tower');
+        // (R10, not --plain: the guide line speaks as soon as a grid uses more than it makes — the R9 mayor waited for
+        // four dark buildings and could sit for ten years on a grid at 107 % with nothing growing)
+        const short = k => !plain && g && g[k].supply > 0 && g[k].use > g[k].supply;
+        if ((t.unpowered > 3 || short('power')) && money() > 120000) place(t.id, S.age >= 2 && money() > 900000 ? 'power_fusion' : S.age >= 1 ? 'power_solar' : 'power_coal');
+        if ((t.dry > 3 || short('water')) && money() > 30000) (!plain && S.age >= 1 && money() > 400000 && place(t.id, 'water_works')) || place(t.id, 'water_tower');
+        // R10: the guide's fire line — a station where it reaches the most buildings no station reaches now
+        if (!plain && t.fire?.at && t.fire.open > t.fire.all * 0.1 && t.pop > 800) placeNear(t.id, 'fire', t.fire.at[0], t.fire.at[1]);
         // a full town with demand takes the land next door
         if (t.demand.r > 0.25 && t.parcels.length < 4 && money() > 420000) {
           const next = t.parcels.flatMap(pi => neighbours(pi)).filter(q => S.parcels[q].owner == null && !['water', 'mountain'].includes(W.parcels[q].trait)).sort((p, q) => flatOf(W, W.parcels[q]) - flatOf(W, W.parcels[p]))[0];
@@ -104,10 +120,11 @@ export function lateGame({ seed = 3, years = 45, towns: wantTowns = 5, kind = 'v
       }
     }
     const pop = S.towns.reduce((s, t) => s + t.pop, 0);
-    const row = { year: 2027 + y, age: S.age, towns: S.towns.length, pop, pops: S.towns.map(t => t.pop), reach: S.towns.map(t => t.reach), money: Math.round(money()), net: Math.round(S.budget?.[pid]?.net || 0), rail: Math.round((S.railPay?.[pid]?.income || 0) - (S.railPay?.[pid]?.upkeep || 0)), research: S.research, perMonth: S.researchMonth, blds: Object.keys(S.buildings).length, feed: S.feed?.length || 0, events: { ...events } };
+    const b0 = S.budget?.[pid] || {};
+    const row = { costs: Math.round((b0.upkeep || 0) + (b0.roads || 0) + (b0.services || 0)), year: 2027 + y, age: S.age, towns: S.towns.length, pop, pops: S.towns.map(t => t.pop), reach: S.towns.map(t => t.reach), money: Math.round(money()), net: Math.round(S.budget?.[pid]?.net || 0), rail: Math.round((S.railPay?.[pid]?.income || 0) - (S.railPay?.[pid]?.upkeep || 0)), research: S.research, perMonth: S.researchMonth, blds: Object.keys(S.buildings).length, feed: S.feed?.length || 0, events: { ...events } };
     for (const k of Object.keys(events)) delete events[k];
     log.push(row);
-    if (!quiet) console.log(`${row.year} age ${row.age} towns ${row.towns} pop ${pop.toLocaleString('en-US')} [${row.pops.join(', ')}] money ₡${row.money.toLocaleString('en-US')} (+${row.net.toLocaleString('en-US')} tax, ${row.rail >= 0 ? '+' : ''}${row.rail.toLocaleString('en-US')} rail) research ${row.research} (+${row.perMonth}) ev ${JSON.stringify(row.events)}`);
+    if (!quiet) console.log(`${row.year} age ${row.age} towns ${row.towns} pop ${pop.toLocaleString('en-US')} [${row.pops.join(', ')}] money ₡${row.money.toLocaleString('en-US')} (+${row.net.toLocaleString('en-US')} net of −${row.costs.toLocaleString('en-US')} costs, ${row.rail >= 0 ? '+' : ''}${row.rail.toLocaleString('en-US')} rail) research ${row.research} (+${row.perMonth}) ev ${JSON.stringify(row.events)}`);
     onYear?.(row, sim);
     if (until?.(sim)) break;
   }
@@ -135,7 +152,7 @@ if (process.argv[1] && /late-game\.mjs$/.test(process.argv[1])) {
   let saved = 0;
   const write = (sim, tag, year) => { const f = `${saveTo}-${tag}.json`; mkdirSync(dirname(resolve(f)), { recursive: true }); writeFileSync(f, JSON.stringify({ save: sim.save(), year })); console.log('   saved', f); };
   const t0 = Date.now();
-  const { sim, notes, ageAt } = lateGame({ seed, years, towns: +flag('--towns', 5), onYear: (row, sim) => {
+  const { sim, notes, ageAt } = lateGame({ seed, years, plain: args.includes('--plain'), towns: +flag('--towns', 5), onYear: (row, sim) => {
     while (saveTo && saved < sim.S.age) write(sim, 'a' + (++saved), row.year);
   } });
   if (saveTo) write(sim, 'end', 2026 + years);

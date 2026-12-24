@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "id": "2026-12-24-ages-that-last",
+      "date": "2026-12-24",
+      "title": "Ages that last, and a late game with choices",
+      "items": [
+        "The Green Age and the Neon Age take much more research to reach, so each age gives you years to build in instead of rushing past. The Smart Age comes as soon as before. A region already in a later age keeps it.",
+        "Towns now cost money to run. \"City services\" — street lights, bins, police — are free for a town's first 8,000 people, then cost more as the town grows and in each new age. A big region banks about half as much each month as before; Harold Penn has the sums, and the budget shows the line.",
+        "Fire stations reach farther in every age, and the Smart Age brings the Fire Headquarters, which covers more than twice the distance. The tip line and June Okafor now count the gap for you: \"No fire station reaches 165 of Hartstead's 276 buildings — add 2 Fire Stations (₡60,000), or 1 Fire Headquarters\". Tap it to fly to the best spot.",
+        "New building: the Water Works. One on a shore gives water for 150,000 people, in place of ten Water Pumps. Opens in the Smart Age.",
+        "Coal Plants are no longer built once the Green Age begins, and Gas Plants once the Neon Age begins — they stay in the Power row, greyed, with the reason. The ones you have keep running.",
+        "The Space Elevator now costs ₡12,000,000: something to save for.",
+        "On a phone, an advisor's speech bubble no longer covers the map key in the Land view."
+      ]
+    },
+    {
       "id": "2026-12-23-a-new-age",
       "date": "2026-12-23",
       "title": "A new age, properly announced",

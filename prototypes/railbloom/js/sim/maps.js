@@ -6,6 +6,10 @@ import { idx } from './build.js';
 
 const SERVICES = ['fire', 'health', 'school', 'park', 'bus'];
 
+/** R10 — how far (tiles) a building's fire cover reaches now: its own radius, and `fireReachPerAge` more of it in each
+ *  later age (faster engines, then drones). A Fire Station's 14 tiles are 14 / 16 / 18 / 20 through the four ages. */
+export const fireRadius = (S, D) => (D?.cover?.fire || 0) * (1 + (S._T?.fireReachPerAge ?? 0) * (S.age || 0));
+
 function blur(src, r, passes = 2) {
   let a = Float32Array.from(src), b = new Float32Array(a.length);
   for (let p = 0; p < passes; p++) {
@@ -28,8 +32,9 @@ export function updateMaps(S) {
     const D = b.civic ? S._D.byId[b.kind] : null;
     if (!D?.cover || b.s !== BST.OK || !b.pw) continue;
     const cx = b.x + b.w / 2, cz = b.z + b.d / 2;
-    for (const [k, r] of Object.entries(D.cover)) {
+    for (const [k, r0] of Object.entries(D.cover)) {
       if (!M[k]) continue;
+      const r = k === 'fire' ? fireRadius(S, D) : r0;
       for (let z = Math.max(0, Math.floor(cz - r)); z < Math.min(N, Math.ceil(cz + r)); z++) for (let x = Math.max(0, Math.floor(cx - r)); x < Math.min(N, Math.ceil(cx + r)); x++) {
         const d = Math.hypot(x + 0.5 - cx, z + 0.5 - cz) / r;
         if (d >= 1) continue;

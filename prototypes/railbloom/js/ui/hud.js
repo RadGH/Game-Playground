@@ -9,7 +9,8 @@ import { ZONE, zoneOf, MONTH_NAMES, DAYS_PER_MONTH } from '../sim/consts.js';
 import { parcelOf, N, LAND_KEY } from '../sim/worldgen.js';
 import { nextReach, burntLastYear } from '../sim/growth.js';
 import { MILESTONES } from '../sim/towns.js';
-import { shortfalls, shortText, lateGoal } from './short.js';
+import { shortfalls, shortText, lateGoal, fireText } from './short.js';
+import { retiredWhy } from '../sim/build.js';
 import { SERVICE_REACH } from '../sim/utilities.js';
 import { graphOf } from '../sim/rail.js';
 import { planFor, moveText } from './ageplan.js';
@@ -87,11 +88,16 @@ export function createHud(app) {
     // drops its notes, then its foot line, until it fits
     const key = $('[data-key]');
     key.style.top = `${Math.round(Math.max(th, sub.getBoundingClientRect().bottom) + 6)}px`;
-    key.classList.remove('rb-key-tight', 'rb-key-tighter');
+    key.classList.remove('rb-key-tight', 'rb-key-tighter', 'rb-key-yield');
     if (!key.hidden && !key.classList.contains('rb-key-shut')) {
-      const floor = Math.min(db, ...['[data-guide]', '[data-status]', '[data-confirm]'].map(q => $(q)).filter(e => !e.hidden && e.offsetHeight).map(e => e.getBoundingClientRect().top)) - 8;
-      for (const c of ['rb-key-tight', 'rb-key-tighter']) if (key.getBoundingClientRect().bottom > floor) key.classList.add(c);
+      // R10: an advisor's bubble that shares the key's columns (a phone) goes UNDER the key, so the key leaves it room:
+      // its notes go, then its foot line, and on a short phone it folds to its heading while the bubble is up
+      const bub = document.querySelector('.rb-bubble')?.getBoundingClientRect(), kr = key.getBoundingClientRect();
+      const room = bub && bub.left < kr.right && bub.right > kr.left ? bub.height + 6 : 0;
+      const floor = Math.min(db, ...['[data-guide]', '[data-status]', '[data-confirm]'].map(q => $(q)).filter(e => !e.hidden && e.offsetHeight).map(e => e.getBoundingClientRect().top)) - 8 - room;
+      for (const c of ['rb-key-tight', 'rb-key-tighter', ...(room ? ['rb-key-yield'] : [])]) if (key.getBoundingClientRect().bottom > floor) key.classList.add(c);
     }
+    app.council?.place?.();          // …and the bubble takes its place under it (also when the key opens after the bubble)
   }
   new ResizeObserver(layout).observe(top); new ResizeObserver(layout).observe(dock); new ResizeObserver(layout).observe(sub); new ResizeObserver(layout).observe($('[data-guide]'));
   addEventListener('resize', layout);
@@ -150,10 +156,11 @@ export function createHud(app) {
     const t = app.tools.tool, town = mirror.towns[townId];
     // R9: what this age opened comes first and wears "New" (on a phone the Green Age's Power row began with the Coal Plant)
     const fresh = b => mirror.age > 0 && (b.age || 0) === mirror.age;
-    return D.buildings.list.filter(b => groups.includes(b.group) && (b.id !== 'townhall')).sort((a, b) => fresh(b) - fresh(a)).map(b => {
-      let locked = '';
-      if ((b.age || 0) > mirror.age) locked = `Opens in the ${D.ages[b.age].name}`;
-      else if (b.reach && (!town || town.reach < b.reach)) locked = `Needs Reach ${fmt(b.reach)}`;
+    return D.buildings.list.filter(b => groups.includes(b.group) && (b.id !== 'townhall')).sort((a, b) => (fresh(b) - fresh(a)) || (!!retiredWhy(D, a, mirror.age) - !!retiredWhy(D, b, mirror.age))).map(b => {
+      // R10: a kind this age has retired stays in the row, greyed, last, with the reason (it could still be built)
+      let locked = retiredWhy(D, b, mirror.age) || '';
+      if (!locked && (b.age || 0) > mirror.age) locked = `Opens in the ${D.ages[b.age].name}`;
+      else if (!locked && b.reach && (!town || town.reach < b.reach)) locked = `Needs Reach ${fmt(b.reach)}`;
       // what a plant or a pump gives goes beside its price (R7: nothing told a Coal Plant from Wind Turbines but the price)
       const gives = b.power > 0 ? ` · ${fmt(b.power)} MW` : b.water > 0 ? ` · ${fmt(b.water)} kL` : '';
       return optBtn('b:' + b.id, b.name, money(b.cost) + gives, { pressed: t.kind === 'place' && t.id === b.id, locked, ic: D.groupIcon[b.group], fresh: fresh(b) });
@@ -193,6 +200,8 @@ export function createHud(app) {
       else if (k === 'b') {
         const def = D.byId[v];
         if ((def.age || 0) > mirror.age) { app.toast(`${def.name} opens in the ${D.ages[def.age].name}`, 'info'); return; }
+        const gone = retiredWhy(D, def, mirror.age);
+        if (gone) { app.toast(`${def.name}: ${gone[0].toLowerCase()}${gone.slice(1)}. The ones standing keep running`, 'info'); return; }
         app.tools.set({ kind: 'place', id: v });
       }
       else if (k === 'rotate') app.tools.rotate();
@@ -278,6 +287,11 @@ export function createHud(app) {
     if (pop > 800 && !has('fire')) return ['flame', 'Add a Fire Station — a fire spreads where no station is near', () => pickBuilding('fire')];
     // R9: a grid that is short at all (not only when half the town is dark), and a town that keeps losing buildings to fire
     if (sf.length && sf[0].ratio > 1.03) return cover(sf[0]);
+    // R10: a town that has outgrown its fire stations, with the numbers (a quarter of it out of reach, or it keeps
+    // losing buildings) — how many are out of reach, how many stations close the gap, and a tap flies to the best spot
+    const gap = towns.map(t => [t, burntLastYear(mirror, t)]).filter(([t, lost]) => t.fire && t.fire.all >= 20 && (t.fire.open > t.fire.all * 0.25 || (lost >= 3 && t.fire.open > t.fire.all * 0.05))).sort((a, b) => (b[1] * 40 + b[0].fire.open) - (a[1] * 40 + a[0].fire.open))[0];
+    const ft = gap ? fireText(gap[0], D, gap[1]) : null;
+    if (ft) return ['flame', ft.text, () => { const at = ft.at || gap[0].hall; app.view.flyTo(at[0], at[1], 90); app.setView('fire'); pickBuilding(ft.best.id); }];
     const burnt = towns.map(t => [t, burntLastYear(mirror, t)]).sort((a, b) => b[1] - a[1])[0];
     if (burnt && burnt[1] >= 3) return ['flame', `${burnt[0].name} lost ${fmt(burnt[1])} buildings to fire in the last year — see where no station reaches and add one`, () => { app.view.flyTo(burnt[0].hall[0], burnt[0].hall[1], 90); app.setView('fire'); pickBuilding('fire'); }];
     if (towns.length === 1 && pop > 1500) return ['map', 'Found a second town on new land — linked towns grow faster', () => pickGroup('land')];

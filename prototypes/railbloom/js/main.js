@@ -41,6 +41,8 @@ import { createTraffic } from './render/traffic.js';
 import { createRailUI } from './ui/rail.js';
 import { createModels } from './render/models.js';
 import { FIRE_SAVED, burntLastYear } from './sim/growth.js';
+import { fireRadius } from './sim/maps.js';
+import { servicesCost } from './sim/towns.js';
 import { span } from './sim/ageplan.js';
 import { kindOf } from '../../../transitkit/js/kit.js';
 import { startCloud } from './client/cloud.js';
@@ -393,16 +395,21 @@ function ageCard(e) {
   }
   for (const b of D.buildings.list) {
     if ((b.age || 0) !== e.age) continue;
-    const gives = b.power ? `${fmt(b.power)} MW` : b.water ? `${fmt(b.water)} kL` : b.link === 'air' ? 'an air link to every town with one' : b.research === 'elevator' ? 'the region\'s last landmark' : D.buildings.groups?.find(g => g.id === b.group)?.name || '';
+    const gives = b.power ? `${fmt(b.power)} MW` : b.water ? `${fmt(b.water)} kL a day — water for ${fmt(Math.round(b.water / 0.06 / 1000) * 1000)} people` : b.cover?.fire ? `fire cover ${fmt(Math.round(fireRadius(M, b) * 16))} m (a Fire Station: ${fmt(Math.round(fireRadius(M, D.byId.fire) * 16))} m)` : b.link === 'air' ? 'an air link to every town with one' : b.research === 'elevator' ? 'the region\'s last landmark' : D.buildings.groups?.find(g => g.id === b.group)?.name || '';
     const lock = b.reach && (!big || big.reach < b.reach) ? `needs Reach ${fmt(b.reach)}${big ? ` — ${big.name} has ${fmt(big.reach)}` : ''}` : '';
     rows.push({ go: 'b:' + b.id, ic: D.groupIcon[b.group] || 'building-2', name: b.name, sub: `${gives} · ${money(b.cost)}`, lock });
   }
   const last = !next;
+  // R10: what this age stops building, and what running the towns costs now (both changed with the age)
+  const retired = D.buildings.list.filter(b => b.maxAge === e.age - 1).map(b => b.name);
+  const svc = mine.reduce((s, t) => s + servicesCost(T, e.age, t.pop), 0), svcWas = mine.reduce((s, t) => s + servicesCost(T, e.age - 1, t.pop), 0);
   const w = app.windows.open({ id: 'age', title: `The ${A.name} begins`, size: 'narrow', render: () => `
     <div class="rb-link-head rb-age-head">${icon('sparkles', 30)}<div><b>${esc(A.name)}</b><small>${dateOf(T, M.day)} · ${how}</small></div></div>
     <p class="rb-age-blurb">${esc(A.blurb)}</p>
     ${rows.length ? `<div class="rb-h3">New to build</div><div class="rb-list">${rows.map(r => `<button class="rb-li rb-btn rb-move${r.lock ? ' locked' : ''}" data-age-go="${r.go}">${icon(r.lock ? 'lock' : r.ic, 20)}<span class="rb-grow"><b>${esc(r.name)}</b><small>${esc(r.sub)}</small>${r.lock ? `<small class="rb-warntxt">${esc(r.lock)}</small>` : ''}</span>${icon('chevron-right', 16)}</button>`).join('')}</div>` : ''}
     <div class="rb-link-more"><p>${icon('building-2', 18)}<span>Homes, shops and industry rebuild in the ${esc(A.name)} look as they grow — watch the skyline change over the next years.</span></p>
+    ${retired.length ? `<p>${icon('lock', 18)}<span>No longer built: ${esc(retired.join(', '))}. The ones standing keep running.</span></p>` : ''}
+    ${svc > svcWas ? `<p>${icon('coins', 18)}<span>A newer town costs more to run: city services are ${money(svc)} a month now (they were ${money(svcWas)}). Harold has the sums.</span></p>` : ''}
     ${last ? `<p>${icon('landmark', 18)}<span>This is the last age. From here the region is yours to finish: arcology blocks at Reach ${fmt(T.reachArcology)}, the landmarks, a megaregion.</span></p>` : ''}</div>
     `,
     // (the buttons are the window's own footer: pinned, in reach on a short phone — lessons rule 11)

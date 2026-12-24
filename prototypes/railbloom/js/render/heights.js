@@ -6,11 +6,11 @@ import { BST } from '../sim/consts.js';
 
 const CIVIC_TOP = {
   _: 0.5, townhall: 0.9, plaza: 0, park: 0, stadium: 0.7, power_coal: 0.9, power_gas: 0.6, power_wind: 0.12, power_hydro: 0.8,
-  power_solar: 0.06, power_fusion: 1.0, water_pump: 0.35, water_tower: 0.12, fire: 0.55, clinic: 0.5, hospital: 1.2, school: 0.5,
+  power_solar: 0.06, power_fusion: 1.0, water_pump: 0.35, water_tower: 0.12, water_works: 0.4, fire: 0.55, fire_hq: 0.75, clinic: 0.5, hospital: 1.2, school: 0.5,
   university: 0.9, lab: 0.7, bus_depot: 0.45, airport: 0.4, vertiport: 0.3, landmark_expo: 1.4, landmark_elevator: 1.2,
 };
 /** Thin things on a civic building (a tower, a chimney): their top, and they stand near the middle only. */
-const CIVIC_SPIRE = { townhall: 1.9, power_coal: 2.34, power_gas: 1.56, power_wind: 2.2, water_tower: 1.7, university: 1.9, airport: 1.5, landmark_elevator: 9.3 };
+const CIVIC_SPIRE = { townhall: 1.9, power_coal: 2.34, power_gas: 1.56, power_wind: 2.2, water_tower: 1.7, fire_hq: 1.6, university: 1.9, airport: 1.5, landmark_elevator: 9.3 };
 
 /** The roof's height above the building's base. */
 export function buildingTop(b) {

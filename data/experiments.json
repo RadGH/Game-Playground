@@ -860,6 +860,24 @@
       ]
     },
     {
+      "id": "chimneylight",
+      "group": "prototypes",
+      "title": "Chimneylight",
+      "href": "prototypes/chimneylight/",
+      "folder": "prototypes/chimneylight",
+      "summary": "A pixel-art Christmas Eve game for one thumb. The sleigh flies over six snowy villages; drag to choose its height and drop red, green and gold gifts so they arc down the chimneys. Every house you reach lights up behind you. Fly around pines, owls, bakery smoke and gusts, collect bells, and reach the town clock by midnight.",
+      "status": "prototype",
+      "statusNote": "Round 0: six villages and midnight",
+      "date": "2026-12-24",
+      "isNew": true,
+      "tags": [
+        "arcade",
+        "pixel art",
+        "christmas",
+        "phone"
+      ]
+    },
+    {
       "id": "larkfield",
       "group": "prototypes",
       "title": "Larkfield",

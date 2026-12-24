@@ -722,6 +722,8 @@
   "noticeMetres": 14,
   "shotMetres": 8.5
  },
+ "_firstCellarDoc": "Round D15 (feel-log D14 #13: a hero who mashes the attack and spends no skill point fell at level 2 to a level-3 elite and his two on the second floor). The first town's own cellar only (js/rules/sim-place.js firstDungeon, spawns.js): nobody but the boss and his guards stands more than overHero levels over the hero who walks in (an elite: eliteOverHero), and they carry hp / dmg of their usual share. A hero who comes back stronger meets them stronger. Set with tests/masher-sim.mjs (12 cellars a class, every room of both floors, no points spent, no rolls): 11 of 96 cellars cleared without a fall before, 80 of 96 after; tests/d15.test.mjs holds it.",
+ "firstCellar": { "overHero": 1, "eliteOverHero": 0, "hp": 0.85, "dmg": 0.75 },
  "spawnSafety": {
   "clearMetres": 20,
   "sightMetres": 30,

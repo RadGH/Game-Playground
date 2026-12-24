@@ -3,6 +3,8 @@
  "pointsPerLevel": 1,
  "hardCap": 20,
  "plusNeedsPoint": true,
+ "_autoSpendDoc": "Round D15: a hero who has never spent a skill point by hand and is at most untilLevel keeps the newest keep points after a level; older ones go into the starter skill by themselves (js/rules/ranks.js autoSpend, the level card says so). One point spent by hand ends it for good.",
+ "autoSpend": { "untilLevel": 5, "keep": 1 },
  "power": {
   "early": 0.14,
   "earlyTo": 8,

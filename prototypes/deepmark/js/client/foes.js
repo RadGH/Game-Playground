@@ -73,11 +73,11 @@ const OUTLINE_VS = `#include <project_vertex>
     vec4 cc = projectionMatrix * (viewMatrix * vec4(dmCenter, 1.0));   // (dmCenter: the character's middle, in the world)
     vec2 d = (gl_Position.xy / gl_Position.w - cc.xy / cc.w) * dmRes; float l = length(d);
     if (l > 1e-3) gl_Position.xy += d / l * dmOutPx * dmK * 2.0 / dmRes * gl_Position.w; }`;
-function outlineMaterial(center, k) {
+function outlineMaterial(center, k, extra = null) {
   const m = new THREE.MeshBasicMaterial({ color: '#3b2616', side: THREE.DoubleSide, fog: false, toneMapped: false });
   const own = { dmCenter: { value: center }, dmK: k };   // (dmK: a small body — a rat — gets a bolder line)          // (the character's shared centre vector: every part of one body agrees)
   m.onBeforeCompile = s => {
-    Object.assign(s.uniforms, OUTLINE, own);
+    Object.assign(s.uniforms, OUTLINE, own, extra || {});   // (round D15: the hero's own thickness and colour ride in `extra`)
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float dmOutPx; uniform vec2 dmRes; uniform float dmBack; uniform vec3 dmCenter; uniform float dmK;')
       .replace('#include <project_vertex>', OUTLINE_VS);
     // the outline's colour is the place's (dark on sunlit grass, pale on a dark forest floor)
@@ -89,13 +89,13 @@ function outlineMaterial(center, k) {
 }
 const outlined = new WeakSet();
 /** Give every mesh under `group` its outline child (once per mesh). → how many were added. */
-function addOutline(group, centre, k) {
+function addOutline(group, centre, k, extra = null) {
   let n = 0;
   const meshes = [];
   group?.traverse(o => { if (o.isMesh && o.visible !== undefined && !o.userData.dmOutline && !outlined.has(o) && o.geometry?.attributes?.position && !o.material?.transparent) meshes.push(o); });
   for (const m of meshes) {
     outlined.add(m);
-    const mat = outlineMaterial(centre, k);
+    const mat = outlineMaterial(centre, k, extra);
     const o = m.isSkinnedMesh ? new THREE.SkinnedMesh(m.geometry, mat) : new THREE.Mesh(m.geometry, mat);
     if (m.isSkinnedMesh) { o.bindMode = m.bindMode; o.bind(m.skeleton, m.bindMatrix); }
     o.userData.dmOutline = true; o.name = 'dm outline'; o.castShadow = false; o.receiveShadow = false; o.frustumCulled = m.frustumCulled; o.renderOrder = m.renderOrder;
@@ -119,6 +119,9 @@ export function createFoeLook(view, { T, outdoor = false, outline = null, phone 
   // (the glow is set against the picture's brightness: a sunlit town at exposure 1 gets as bright a monster as a cellar at 1.4) — a zone may set its own outdoor glow (Rookwood's dark forest floor)
   const sync = () => { const ex = Math.max(1, 1.4 / Math.max(0.5, view.renderer.toneMappingExposure || 1)); const o = outdoor ? { rim: T.foeRimOutdoor ?? 1, lift: lift ?? T.foeLiftOutdoor ?? 1 } : { rim: 1, lift: 1 }; FOE.dmRimK.value = (T.foeRim ?? 0.8) * ex * o.rim; FOE.dmLift.value = (T.foeLift ?? 0.8) * ex * o.lift; FOE.dmMin.value = T.foeFloor ?? 0.22; OUTLINE.dmOutPx.value = ((phone ? T.foeOutlinePhone : T.foeOutline) ?? 2) * (view.renderer.getPixelRatio?.() || 1); view.renderer.getDrawingBufferSize(OUTLINE.dmRes.value); discMat.opacity = T.foeDisc ?? 0.85; };
   sync();
+  // (round D15, feel-log D14 #11: "the hero is small on a portrait phone") the hero's own outline: gold, in every place
+  const HERO_OUT = { dmOutPx: { value: 0 }, dmOutCol: { value: new THREE.Color('#ffc83d') } };
+  const heroPx = () => (phone ? T.heroOutlinePhone : T.heroOutline) ?? 0;
   // every outlined body's middle, kept up to date (its feet + half its drawn height)
   const bodies = new Map();
   const place = (g, b) => { g.getWorldPosition(b.c); b.c.y += ((b.a?.height || 1.6) * (b.a?.baseScale || 1)) * 0.5; };
@@ -140,9 +143,16 @@ export function createFoeLook(view, { T, outdoor = false, outline = null, phone 
       b.k.value = (a?.height || 1.6) < 0.6 ? (phone ? 2 : 3) : 1;         // (a rat or a bat, drawn grown: its thin tail and wings need a bolder line)
       return addOutline(group, b.c, b.k);
     },
+    /** Round D15: the hero's gold outline (indoors and out; safe to call again: a newly worn piece gets its own). */
+    heroOutline(group, a = null) {
+      if (!(heroPx() > 0) || !group) return 0;
+      let b = bodies.get(group);
+      if (!b) { b = { c: new THREE.Vector3(), a, k: { value: 1 } }; bodies.set(group, b); place(group, b); }
+      return addOutline(group, b.c, b.k, HERO_OUT);
+    },
     mark(group) { let n = 0; group?.traverse(o => { if (!o.isMesh || !o.material || o.userData.dmOutline) return; for (const m of [].concat(o.material)) if (patch(m)) n++; }); return n; },
     update(dt, units, { heightAt, heightOf, dying, projectiles, hostileId, ahead = 0 }) {
-      sync(); t += dt;
+      sync(); t += dt; HERO_OUT.dmOutPx.value = heroPx() * (view.renderer.getPixelRatio?.() || 1);
       for (const [g, b] of bodies) { if (!g.parent) bodies.delete(g); else place(g, b); }
       let n = 0;
       if (discMat.opacity > 0) for (const u of units.values()) {

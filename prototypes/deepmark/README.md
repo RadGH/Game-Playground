@@ -1,6 +1,19 @@
 # Deepmark
 
-**Status:** 2026-12-23 — round D14 (built and tested, NOT published yet: the lead publishes): **fresh eyes** — the game played
+**Status:** 2026-12-24 — round D15 (built and tested, NOT published yet: the lead publishes): **the fresh-eyes list's
+leftovers**. **Talk**: a press on the words finishes a line / goes on, and **Skip all** lays the whole talk out as one card with
+the replies under it — the reeve's first task 10 presses → 3, no line lost. **A forgiving first cellar** (`world.json
+firstCellar`): nobody but its boss and his guards more than a level over the hero who walks in, the elite at the hero's level,
+85 % health and 75 % damage — a hero who mashes the attack, never rolls and spends no point cleared 11 of 96 cellars without a
+fall before and 80 of 96 after (`tests/masher-sim.mjs`); the boss untouched. **Unspent points**: the Skills button glows, the
+guide says "You have 1 skill point — tap ★" once, and for a hero who has never spent one the older points go into the starter
+skill at a level-up (to level 5; the newest waits). **The hero reads**: a gold outline and a two-part ring (bigger on a phone);
+the camera's width is the owner's and is unchanged. **The Reedwater**: reeds lower and off the causeway, the ground cover at
+62 % height and bent away round the hero. **Passives**: each of the 48 has its own Icon Kit glyph and plate colour (no new
+art). **Found by a second fresh-eyes pass (act 1 → act 2)**: a tap on the gold arrow walks there AND talks / takes the road
+(it used to stand there); a long walk on one tap stops at the first blow (it walked a hero to his death down the causeway);
+the fallen panel no longer says "cellar" out of doors. Details: `docs/feel-log.md` D15.
+Before it — round D14: **fresh eyes** — the game played
 as a brand-new player with real clicks and taps on a desktop and a phone, every step looked at, what tripped a new player
 ranked in `docs/feel-log.md` and the top of the list fixed. **The guide**: a line under the hero's frame says the next step
 and a gold arrow points to it (at the screen's edge with the metres, over the spot once in view; tap it to walk there) — a
@@ -43,10 +56,11 @@ the Cinderscar and down to the king. Earlier: D11 (act 3's first half), D10, D9 
 **Play:** dev http://localhost:8401/prototypes/deepmark/ (LAN http://192.168.1.111:8401/prototypes/deepmark/; https
 for a controller: https://192.168.1.111:8441/prototypes/deepmark/). `?seed=N` repeats a dungeon; `?depth=N` goes straight down a
 depth of the Endless Deep (`?go=deep&cls=mage&depth=N&lvl=N`; `?go=town&cls=warrior&lvl=14&open=1&best=4` = Millbridge after the act with depths 1-4 behind you, Ione by the waystone); `?go=1&cls=mage` skips straight into a cellar, `?go=town&cls=mage` into Millbridge, `?go=fields&cls=mage` into the Mill Fields (`&at=waystone|east|barrow`), `?go=<zone>&cls=mage&open=1` into any act-1 zone (`open=1`: every zone before it counts as cleared and its named elite as slain; `&lvl=N` a hero of that level) (tests); `?town=N` picks the world seed; `?zone=mill-fields` / `?zone=rookwood` / `?zone=bleakmoor` / `?zone=cragpass` goes down that zone's dungeon (tests). Act 2 (D9): `?go=stonecross&cls=mage&lvl=11&open=1` = Stonecross with act 1 done (`&at=west|fields|back`), `?go=reedwater|mirewood|greymere&cls=mage&lvl=13&open=1` = a Duskwater zone with everything before it done, `?zone=reedwater|mirewood|greymere` its dungeon. D10: `?go=saltreach|duskmouth&cls=mage&lvl=18&open=1`, `?zone=saltreach|duskmouth` (the wreckers' caves, the cathedral and the wyrm). D11: `?go=highmere&cls=mage&lvl=21&open=1` (Highmere with acts 1-2 done), `?go=windscour|rimewood|glassbarrens&cls=mage&lvl=22&open=1`, `?zone=windscour|rimewood|glassbarrens` (the tombs, the rime halls, the vault and the colossus). D12: `?go=stonewood|cinderscar&cls=mage&lvl=28&open=1`, `?zone=stonewood|cinderscar` (the Stoneroot Deep; the Crownfire Deep and the High King). D13: `?go=deep&cls=warrior&depth=25&lvl=30` (a crowned depth; 30 / 35 / 40 / 45 the others), `?go=town&cls=warrior&lvl=30&open=1&best=27` (27 depths behind you: the notice board on the square, Ione's window on depth 25).
-**Next:** publish D14 (the lead; the room server too: `js/rules/boot.js` and `data/ranks.json` are on its side); painted icons
-for the passive skills (every one wears the same grey stone: `docs/feel-log.md` D14 #10); a real-phone look at the guide
-line, the crowned guardians' colours, the Stonewood, the Cinderscar and the king's arena; the hero is small on a portrait
-phone and sinks into the Reedwater's reeds; a low-level guest carried to a crowned depth gets no guaranteed piece (nothing
+**Next:** publish D15 (the lead; the room server too: `js/rules/spawns.js`, `sim-place.js`, `ranks.js`, `fields.js` and
+`data/world.json`, `ranks.json`, `fields.json` are on its side); a real-phone look at the hero's outline and ring, the guide
+line, the lowered reeds, the crowned guardians' colours, the Stonewood, the Cinderscar and the king's arena; the ranger, rogue
+and bard still fall in about half of first cellars when played with no rolls at all (`masher-sim`: 6-7 of 12); the same reed
+treatment for Mirewood and Greymere if the owner likes it; a low-level guest carried to a crowned depth gets no guaranteed piece (nothing
 that deep fits them); an act 4.
 **Parked:** item professions other than enchanting (owner); public party lists (invite only for now); depth leaderboards.
 

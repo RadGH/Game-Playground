@@ -1855,7 +1855,10 @@
    "foeLift": 1,
    "_doc": "a grey-green fen mist, a pale sun; reeds mid-dark: a pale outline and a little glow (contrast D9: at 0.85 a bounty hunter in leathers measured under 3:1 on the reeds)"
   },
+  "_coverDoc": "Round D15 (feel-log D14: the hero and the foes sank into the reeds — plants as tall as they are, and as dark). The ground cover's plants at `scale` of their height (the fen's reed cards are 1.1-1.8 m: at 0.62 they are 0.7-1.1 m, waist high), and within `push` metres of the hero they lean away and sink (`pushK`: how hard, 1 = the kit's own). js/client/fields.js sets the kit's uniforms; the kit is unchanged.",
+  "cover": { "scale": 0.62, "push": 2.6, "pushK": 1.7 },
   "scatter": {
+   "reeds": { "bands": [ { "within": 5, "keep": 0 }, { "within": 16, "keep": 0.55, "size": [0.6, 0.95] }, { "keep": 0.8, "size": [0.9, 1.4] } ], "_doc": "Round D15: the Biome Kit's reed clumps (1.3-2.3 m, a hero is 1.8 m) — none within 5 m of the causeway, knee to hip high where the packs stand (to 16 m), chest high at most beyond" },
    "puddle_ring": {
     "keep": 0.4,
     "size": [

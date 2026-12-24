@@ -3,6 +3,32 @@
 What the game is like to play, found by playing it — not by reading its code. Each round that plays the game through
 adds a section: how it was played, what a player trips on (ranked), what was fixed, what was left and why.
 
+## D15 — the list's leftovers, and a second look (2026-12-24)
+
+**What it was.** D14's unfixed rows (#10 passive icons, #11 the small hero, #12 the 9-tap talk, #13 the masher's death) and
+the reeds, then a short second fresh-eyes pass from act 1's end into act 2 with real clicks
+(`tests/d14-eyes.mjs --part act2 --out d15/eyes`: a level-11 hero walks into Stonecross and does only what the screen says).
+
+| D14 # | What | Before → after |
+|---|---|---|
+| 12 | The first task's talk | 10 presses (counted by `app.talkTaps`, pressed the quickest old way) → **3** with Skip all: the three lines on one card, "I will clear the cellar.", "Leave". A press on the words themselves works like the button. |
+| 13 | The masher in the first cellar | `tests/masher-sim.mjs`, 12 cellars a class, every room of both floors, no rolls, no points: **11 of 96** cleared without a fall (76 of the 85 falls on floor 2, where a level-3 elite and his two wait for a level-2 hero) → **80 of 96**. Warrior 3 → 12, mage 3 → 12, cleric 1 → 12, druid 3 → 12, shaman 1 → 12, bard 0 → 7, rogue 0 → 7, ranger 0 → 6. The boss is as he was. Spending points at once instead: 81 of 96 — at level 2-3 the points were never what killed him. |
+| 13 | Unspent points | The star glows; "You have 1 skill point — tap ★" once on the guide line; the older point goes into the starter at the level-up (the level card says so). |
+| 11 | The hero on a portrait phone | Same camera. A gold outline (2 px) and a ring with a dark band and a solid gold line, 2.56 m across on a phone (was a 1.7 m soft glow that vanished on sunlit cobbles). `shots/d15/phone-05-hero-town.png` against `shots/d14/eyes/phone-town-*.png`. |
+| — | The Reedwater's reeds | Cover plants at 62 % height, bent away within 2.6 m of the hero; reed clumps none within 5 m of the causeway, hip high to 16 m, chest high at most beyond. `shots/d15/desktop-07-reedwater-hero.png` against `shots/d14/eyes/desktop-later-05-reedwater-fight.png`. |
+| 10 | Passive icons | 31 of 48 were the same stone → 48 of 48 their own glyph + colour, from glyphs the Icon Kit already has. `shots/d15/passive-icons-before.png` → `passive-icons.png`. |
+
+### The second pass: what tripped, worst first
+
+| # | What happened | Fixed? |
+|---|---|---|
+| 1 | **One tap on the gold arrow walked the hero 150 m down the causeway, through four packs, to his death** — a walk order never stops, and the hero does not fight back while walking. | ✅ a walk ordered by the arrow ends at the first blow; the hero turns on who struck; "You are under attack — the walk stops here." |
+| 2 | **A tap on the arrow walked to the marshal and then stood beside him** (and at the road's end, and at a door): the player had to find the use key or tap the name. A tap on a name tag already walked AND talked. | ✅ the arrow does the same: talks to the person, takes the road, opens the door. |
+| 3 | **"The cellar will be dug anew"** on the fallen panel, out on the fens. | ✅ by place: the packs will be back / the place / the depth. |
+| 4 | My own new line: "You have 11 skill points" took the guide's pointer away while it showed. | ✅ the pointer stays on the quest under the tip; a hero who has spent a point by hand never sees the tip. |
+| 5 | Waking at Stonecross's chapel puts the hero beside the WEST gate (back to act 1); the task is east. The guide points east, so it holds. | ⚠️ left. |
+| 6 | The ranger, rogue and bard still fall in about half of first cellars with no rolls at all. | ⚠️ left: a fall costs the walk back, and they come back a level up. Watch reports. |
+
 ## D14 — fresh eyes (2026-12-23)
 
 **How it was played.** As a brand-new player, with real input only: mouse clicks and keys on a desktop (1366 × 860), taps

@@ -258,6 +258,13 @@ body.dm-dragging, body.dm-dragging * { cursor: grabbing !important; user-select:
 .dm-say { min-height: 180px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; padding: 14px 16px; border-radius: 12px; background: rgba(0, 0, 0, .25); border: 1px solid #3b3035; }
 .dm-words { margin: 0; font-size: 19px; line-height: 1.45; min-height: 84px; }
 .dm-replies { display: flex; flex-direction: column; gap: 8px; }
+/* round D15: a press on the words finishes the line / goes on; "Skip all" shows the whole talk as one card */
+.dm-words[data-talk] { cursor: pointer; }
+.dm-talkrow { display: flex; gap: 8px; } .dm-talkrow .dm-btn { flex: 1 1 0; } .dm-talkrow .dm-skipall { flex: 0 0 auto; }
+.dm-talkcount { align-self: flex-end; font: 600 12px/1 system-ui, sans-serif; font-style: normal; color: #a39686; letter-spacing: .04em; }
+.dm-allwords { max-height: min(46vh, 340px); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; font-size: 17px; }
+.dm-aline { margin: 0; padding-left: 10px; border-left: 3px solid #b88a45; } .dm-aline b { display: block; font: 700 13px 'Cinzel', Georgia, serif; color: #d9c39a; letter-spacing: .03em; }
+.dm-aline.dm-mine { border-left-color: #6fa6c9; } .dm-aline.dm-mine b { color: #a9cfe6; }
 @media (max-width: 700px) { .dm-talk { grid-template-columns: 1fr 1fr; } .dm-say { grid-column: 1 / -1; order: 3; } }
 
 .dm-menu-list { display: flex; flex-direction: column; gap: 8px; }
@@ -741,6 +748,11 @@ body.dm-bossfight .dm-target { top: calc(84px + var(--safe-t)); }
 .dm-g-body b { font-weight: 600; text-shadow: 0 1px 2px #000; }
 .dm-guide em { font: 700 15px/1 'Alegreya Sans', system-ui, sans-serif; font-style: normal; color: #ffd890; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dm-guide[data-kind=hand] { border-color: rgba(141, 224, 168, .6); } .dm-guide[data-kind=hand] small { color: #8de0a8; }
+/* round D15: unspent skill points — the Skills button glows, the guide's one-time line is gold */
+.dm-round.dm-glow { border-color: #ffd890; color: #ffe9b8; animation: dm-skglow 1.6s ease-in-out infinite; }
+@keyframes dm-skglow { 0%, 100% { box-shadow: 0 0 0 1px #000, 0 0 6px 1px rgba(255, 200, 90, .55), 0 3px 10px rgba(0, 0, 0, .5); } 50% { box-shadow: 0 0 0 1px #000, 0 0 16px 5px rgba(255, 200, 90, .95), 0 3px 10px rgba(0, 0, 0, .5); } }
+.dm-guide[data-kind=tip] { border-color: #ffd890; background: linear-gradient(rgba(74, 52, 18, .94), rgba(46, 31, 10, .94)); } .dm-guide[data-kind=tip] small { color: #ffd890; }
+@media (prefers-reduced-motion: reduce) { .dm-round.dm-glow { animation: none; box-shadow: 0 0 0 1px #000, 0 0 12px 3px rgba(255, 200, 90, .8); } }
 .dm-guide.dm-g-new { animation: dm-g-in .9s ease-out; }
 @keyframes dm-g-in { 0% { transform: translateX(-14px); opacity: 0; box-shadow: 0 0 0 0 rgba(255, 200, 90, .9); } 35% { transform: none; opacity: 1; box-shadow: 0 0 22px 4px rgba(255, 200, 90, .55); } 100% { box-shadow: 0 4px 14px rgba(0, 0, 0, .5); } }
 .dm-gptr { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 1px; padding: 0; border: 0; background: none; color: #ffcf5c; cursor: pointer; pointer-events: auto; will-change: transform; }

@@ -136,7 +136,9 @@ export function createHud(app) {
     const out = P.S.kind === 'dungeon' && P.S.cleared && !P.S.dead;
     $('gotown').hidden = !out; $('leave').hidden = !out;
     $('deeper').hidden = !(out && P.S.deep);
-    $('skdot').hidden = pointsLeft(app.D, c) <= 0;
+    const pts = pointsLeft(app.D, c) > 0;
+    $('skdot').hidden = !pts;
+    if (last.skglow !== pts) { last.skglow = pts; root.querySelector('.dm-round[data-act=skills]')?.classList.toggle('dm-glow', pts); }   // (round D15: unspent points glow)
     $('shdot').hidden = $('medot').hidden = attrPointsLeft(app.rules, c) <= 0;
   }
   function frameTarget() {
@@ -352,7 +354,7 @@ export function createHud(app) {
       if (!P) return;
       drawBar(); cooldowns(); frameMe(); frameTarget(); moveBars(); moveNumbers(); moveArrows(); moveNames(); guide.update(); deepBar(); map.update(dt);
       if (levelT > 0 && (levelT -= dt) <= 0) $('levelcard').hidden = true;
-      if (deadShown && P.S.dead) { const w = Math.max(0, app.T.respawnSeconds - (performance.now() / 1000 - P.S.dead.at)), party = !!P.remote; set('fallenp', party ? (w > 0 ? `You rise at the way in in ${fmt(Math.ceil(w))}` : 'The party fights on. You keep everything you carry.') : w > 0 ? `You wake in ${app.homeName?.() || 'Millbridge'} in ${fmt(Math.ceil(w))}` : 'You keep everything you carry. The cellar will be dug anew.'); root.querySelector('[data-act=rise]').disabled = w > 0; }
+      if (deadShown && P.S.dead) { const w = Math.max(0, app.T.respawnSeconds - (performance.now() / 1000 - P.S.dead.at)), party = !!P.remote; set('fallenp', party ? (w > 0 ? `You rise at the way in in ${fmt(Math.ceil(w))}` : 'The party fights on. You keep everything you carry.') : w > 0 ? `You wake in ${app.homeName?.() || 'Millbridge'} in ${fmt(Math.ceil(w))}` : `You keep everything you carry. ${P.S.kind === 'dungeon' ? (P.S.deep ? 'The depth' : 'The place') + ' will be dug anew.' : 'The packs out here will be back.'}`); root.querySelector('[data-act=rise]').disabled = w > 0; }
       $('touch').hidden = app.device !== 'touch' || !!P.S.dead;
       if (document.body.dataset.dev !== app.device) document.body.dataset.dev = app.device;
     },
@@ -371,15 +373,16 @@ export function createHud(app) {
      * The level-up card (round D4: it names what just opened): the level, the skill point (and an attribute point when one
      * came), the skills and passives whose tier opens at this level, the gear slots that open (a new kind of drop).
      */
-    levelCard(level, slots = []) {
+    levelCard(level, slots = [], placed = null) {   // (placed, round D15: a point that went into a skill by itself — { name, rank, n })
       const el = $('levelcard'), c = P?.char || app.char;
       const fresh = c ? opensAt(app.rules, app.D, c.dm.cls, level) : [];
       const attr = c && attrPointsLeft(app.rules, c) > 0;
       const slotNames = slots.map(s => app.D.slots.slots[s]?.name || s);
       el.innerHTML = `<b>Level ${fmt(level)}</b><span>A skill point to spend${attr ? ' · attribute points on your sheet' : ''}</span>
         ${fresh.length ? `<p class="dm-lv-new"><em>New skills</em>${fresh.map(f => `<i class="${f.passive ? 'dm-lv-pas' : ''}">${esc(f.name)}${f.passive ? ' (passive)' : ''}</i>`).join('')}</p>` : ''}
+        ${placed ? `<p class="dm-lv-new dm-lv-placed"><em>${placed.n === 1 ? 'A point placed for you' : `${fmt(placed.n)} points placed for you`}</em><i>${esc(placed.name)} rank ${fmt(placed.rank)}</i><small>open Skills ★ to spend the next one yourself</small></p>` : ''}
         ${slotNames.length ? `<p class="dm-lv-new"><em>New gear</em>${slotNames.map(n => `<i>${esc(n)}</i>`).join('')}<small>now drops and can be worn</small></p>` : ''}`;
-      el.hidden = false; levelT = fresh.length || slotNames.length ? 5 : 3.2;
+      el.hidden = false; levelT = fresh.length || slotNames.length || placed ? 5 : 3.2;
     },
     dead(on) { deadShown = on; $('fallen').hidden = !on; document.body.classList.toggle('dm-isdead', !!on);   // (round D14: the floor's labels never show through the fallen panel's words)
       if (on) { const b = root.querySelector('[data-act=rise]'); b.disabled = true; b.textContent = P?.remote ? 'Rise at the way in' : `Wake in ${app.homeName?.() || 'Millbridge'}`; } },

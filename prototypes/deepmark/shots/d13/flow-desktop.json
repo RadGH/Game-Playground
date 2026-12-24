@@ -2,6 +2,54 @@
  "dev": "desktop",
  "checks": [
   {
+   "what": "Millbridge: a notice board to walk up to (Notice board)",
+   "ok": true
+  },
+  {
+   "what": "shut before the deep opens: \"Notice board × The Endless Deep Something stirs under the waystone. Bring down Lord Hadric in the Broken Keep \"",
+   "ok": true
+  },
+  {
+   "what": "the record: deepest 27, Varnoth Unburied beaten twice (best 7:11)",
+   "ok": true
+  },
+  {
+   "what": "the four still to beat, and where the next one waits",
+   "ok": true
+  },
+  {
+   "what": "the window fits the screen, nothing scrolls sideways",
+   "ok": true
+  },
+  {
+   "what": "five crowned guardians listed (done far far far far)",
+   "ok": true
+  },
+  {
+   "what": "the character sheet: Deepest depth 27 Guardians beaten 27 Crowned guardians 1 of 5 Swift depths 9",
+   "ok": true
+  },
+  {
+   "what": "the sheet still fits",
+   "ok": true
+  },
+  {
+   "what": "Highmere's board reads the same record",
+   "ok": true
+  },
+  {
+   "what": "Ione's window on depth 25: crowned, who guards it, its hoard",
+   "ok": true
+  },
+  {
+   "what": "it fits",
+   "ok": true
+  },
+  {
+   "what": "depth 26: the next crowned depth and what opens it",
+   "ok": true
+  },
+  {
    "what": "crowned depth 25 is dug as the dust tombs (dusttombs)",
    "ok": true
   },
@@ -72,7 +120,7 @@
  ],
  "numbers": {
   "depth25": {
-   "worstFrameMs": 26
+   "worstFrameMs": 21
   }
  },
  "errors": []

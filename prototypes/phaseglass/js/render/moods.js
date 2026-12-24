@@ -1,5 +1,5 @@
 // Phaseglass moods: each chapter is its own place — a colour ramp for the water (still → bright), a dark, a shader
-// flavour (liquid, cut glass or shot silk), how the trails turn (and whether they breathe), the kaleidoscope the solve folds into, and the colours the
+// flavour (liquid, cut glass, shot silk or drift), how the trails turn (and whether they breathe), the kaleidoscope the solve folds into, and the colours the
 // screens' own accents take (css/phaseglass.css reads them as --pg-* variables). Plain data: the picture
 // (render/view.js), the map and the small level pictures (ui/thumb.js) all read this one table.
 export const MOODS = {
@@ -34,12 +34,28 @@ export const MOODS = {
     facet: 0, duo: 1, trailHue: 0.16, chroma: 2.2, shade: 1, turn: -1, fold: 3, burstN: 7,
     ui: { accent: '#ffc9a3', accent2: '#8fd6ff', ice: '#e9dcff', deep: '#0b0616' },
   },
-  // (not built yet: the map's "still to come" page tints its card with these)
+  // Drift: ink let go in deep water — navy in the still, then magenta, then electric cyan, and a warm pale gold where
+  // the ripples agree: the colours do not run from cool to warm like the other chapters', they cross over, so every
+  // fringe is ringed like a soap film. Nothing here holds still: a slow spiral of colour turns through the water
+  // (flow), the trails swirl three times as hard and draw in and out with the level's own cycle, the passage folds
+  // four ways and wheels, and a solve blooms nine ways.
   // The ending's last picture: dusk colours again, brighter, and trails that turn right round the colour wheel as they
   // echo — so the mandala passes through every chapter's colours
   ending: { ramp: [[0.1, 0.3, 1.0], [0.7, 0.12, 1.0], [1.0, 0.26, 0.5], [1.0, 0.8, 0.42]], bg: [0.014, 0.01, 0.04], facet: 0, shade: 1, turn: 1, fold: 5, trailHue: 0.3, ui: { accent: '#ffe3a8', accent2: '#ffaabe', ice: '#c4f0ff', deep: '#070614' } },
-  drift: { ramp: [[0.2, 0.2, 0.6], [0.4, 0.6, 0.9], [0.8, 0.9, 1.0], [1.0, 0.95, 0.8]], bg: [0.01, 0.012, 0.03], facet: 0, shade: 1, turn: 1, fold: 6, ui: { accent: '#cfe0ff', accent2: '#a8f0ff', ice: '#ffffff', deep: '#060914' } },
 };
+MOODS.drift = {
+  ramp: [[0.1, 0.06, 0.44], [0.86, 0.08, 0.9], [0.0, 0.82, 1.0], [1.0, 0.82, 0.5]], bg: [0.01, 0.006, 0.036],
+  facet: 0, flow: 1, swirl: 3, breathe: 0.7, spin: 1, shade: 1, turn: 1, fold: 4, burstN: 9,
+  ui: { accent: '#9ff3ff', accent2: '#f5b3ff', ice: '#fff0c9', deep: '#07061a' },
+};
+// Last Chord (the last level of the game) wears every chapter at once: Colours' two lights (rose and blue: the level
+// has both), threads of shot silk, Drift's spiral and swirl, a mirror from Looking Glasses in the level itself, on First Light's dusk.
+MOODS['last-chord'] = {
+  ramp: MOODS.colours.ramp, rampB: MOODS.colours.rampB, bg: MOODS['first-light'].bg,
+  facet: 0, silk: 0.3, duo: 1, flow: 1, swirl: 2, gain: 0.84, breathe: 0.7, spin: 1, trailHue: 0.1, chroma: 1.6, shade: 1, turn: 1, fold: 5, burstN: 5,
+  ui: { accent: '#ffe3a8', accent2: '#8fd6ff', ice: '#e9dcff', deep: '#0b0616' },
+};
+// (the order chapters were built in is the order the ending plays them: the ending's own mood stays last in spirit, not in this table)
 export const DEFAULT_MOOD = 'first-light';
 export const moodOf = id => MOODS[id] || MOODS[DEFAULT_MOOD];
 

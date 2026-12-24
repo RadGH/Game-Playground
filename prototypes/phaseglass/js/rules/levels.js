@@ -1,5 +1,5 @@
 // Phaseglass levels: reading the level file, the starting state of a level, which levels are open. Pure.
-import { FIELD, MAX_EMITTERS, MAX_TARGETS, emitters, clampSource, canMove, canTune, canHue, families, mirrorSide, mirrorDist } from './field.js';
+import { FIELD, MAX_EMITTERS, MAX_TARGETS, emitters, clampSource, canMove, canTune, canHue, families, mirrorSide, mirrorDist, driftReach } from './field.js';
 export const MAX_LIGHTS = 6;                                       // the lights the picture can draw (render/shaders.js uSrc)
 
 /** The state a level starts in: every light at its listed spot, unflipped unless the level says so. */
@@ -21,12 +21,19 @@ export function levelProblems(level) {
   if ((level.targets || []).length > MAX_TARGETS) bad(`more than ${MAX_TARGETS} targets`);
   if ((level.sources || []).length > MAX_LIGHTS) bad(`more than ${MAX_LIGHTS} lights`);
   const two = families(level) === 2;
+  // R4 — drift: a piece that moves by itself goes round a circle or to and fro on a line, in whole seconds, and stays on the field
+  const driftBad = dr => !dr ? null : !['orbit', 'sway'].includes(dr.kind) ? `drift "${dr.kind}"` : !(Number.isInteger(dr.period) && dr.period >= 4 && dr.period <= 40) ? 'a drift takes a whole number of seconds, 4 to 40' : !(driftReach(dr) > 0 && driftReach(dr) <= 2.4) ? 'a drift reaches up to 2.4 units' : null;
+  if (level.breath && !(Number.isInteger(level.breath.period) && level.breath.period >= 4 && level.breath.amp > 0 && level.breath.amp <= 0.2)) bad('breath: a whole number of seconds and at most a fifth of the spacing');
+  if ([...(level.sources || []), ...(level.targets || [])].filter(d => d.drift).length > 4) bad('more than 4 pieces that drift (the picture draws four paths)');
   for (const [i, s] of (level.sources || []).entries()) {
     if (![0, 1, 2].includes(s.tone || 0) || (!two && s.tone)) bad(`light ${i}: colour "${s.tone}"`);
     if (s.hues && !(two && canHue(s) && s.hues.every(h => [0, 1, 2].includes(h)) && s.hues.includes(s.tone || 0))) bad(`light ${i}: hues must be colours of a two-colour level with its starting colour among them`);
     if (s.hues && (s.flips || s.tunes)) bad(`light ${i}: a tap does one thing to a light`);
     if (level.answer?.[i]?.tone != null && level.answer[i].tone !== (s.tone || 0) && !(s.hues || []).includes(level.answer[i].tone)) bad(`light ${i}: the listed answer needs a colour it cannot take`);
     if (!['free', 'rail', 'ring', 'fixed'].includes(s.move)) bad(`light ${i}: move "${s.move}"`);
+    if (driftBad(s.drift)) bad(`light ${i}: ${driftBad(s.drift)}`);
+    if (s.drift && s.move === 'rail') bad(`light ${i}: a rail light does not drift`);
+    if (s.drift && (Math.abs(s.x) + driftReach(s.drift) > FIELD.maxX + 1e-6 || Math.abs(s.y) + driftReach(s.drift) > FIELD.maxY + 1e-6)) bad(`light ${i}: its path leaves the field`);
     if (s.move === 'rail' && !(Array.isArray(s.rail) && s.rail.length === 4)) bad(`light ${i}: a rail light needs rail [x1, y1, x2, y2]`);
     if (s.tunes && !(canTune(s) && s.tunes.every(Number.isInteger) && s.tunes.includes(s.pitch || 0))) bad(`light ${i}: tunes must be whole steps with its starting pitch among them`);
     if (s.tunes && s.flips) bad(`light ${i}: a tap either turns a light or tunes it, not both`);
@@ -34,7 +41,7 @@ export function levelProblems(level) {
     if (canMove(s)) { const [x, y] = clampSource(s, s.x, s.y, level.mirrors); if (Math.hypot(x - s.x, y - s.y) > 1e-6) bad(`light ${i} does not start where it may be`); }
     if (Math.abs(s.x) > FIELD.w / 2 || Math.abs(s.y) > FIELD.h / 2) bad(`light ${i} is off the field`);
     for (const m of level.mirrors || []) {
-      if (mirrorDist(s.x, s.y, m) < 0.2) bad(`light ${i} starts on or behind a mirror`);
+      if (mirrorDist(s.x, s.y, m) - driftReach(s.drift) < 0.2) bad(`light ${i} starts on or behind a mirror`);
       if (s.rail && (mirrorDist(s.rail[0], s.rail[1], m) < 0.2 || mirrorDist(s.rail[2], s.rail[3], m) < 0.2)) bad(`light ${i}: its rail crosses a mirror`);
     }
     const a = level.answer?.[i];
@@ -44,8 +51,9 @@ export function levelProblems(level) {
   for (const [i, t] of (level.targets || []).entries()) {
     if (!['bright', 'still'].includes(t.want)) bad(`target ${i}: want "${t.want}"`);
     if (![0, 1, 2].includes(t.tone || 0) || (!two && t.tone)) bad(`target ${i}: colour "${t.tone}"`);
-    if (Math.abs(t.x) > FIELD.maxX || Math.abs(t.y) > FIELD.maxY) bad(`target ${i} is off the field`);
-    for (const m of level.mirrors || []) if (mirrorSide(t.x, t.y, m) <= 0) bad(`target ${i} is behind a mirror`);
+    if (Math.abs(t.x) + driftReach(t.drift) > FIELD.maxX || Math.abs(t.y) + driftReach(t.drift) > FIELD.maxY) bad(`target ${i} is off the field`);
+    if (driftBad(t.drift)) bad(`target ${i}: ${driftBad(t.drift)}`);
+    for (const m of level.mirrors || []) if (mirrorSide(t.x, t.y, m) <= 0 || mirrorDist(t.x, t.y, m) < driftReach(t.drift)) bad(`target ${i} is behind a mirror`);
   }
   if (level.sources && level.targets && emitters(level, startState(level), 99).length > MAX_EMITTERS) bad(`more than ${MAX_EMITTERS} lights and mirror images`);
   return out;

@@ -70,6 +70,8 @@ export function createInput({ canvas, view, play, tuning, active, keysActive = a
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
   canvas.addEventListener('contextmenu', e => e.preventDefault());
+  // the mouse pointer hides while keys or a controller are in use (css: html[data-device]) and comes back when the mouse really moves (lessons rule 71)
+  addEventListener('mousemove', e => { if ((I.device === 'keys' || I.device === 'pad') && Math.hypot(e.movementX || 0, e.movementY || 0) > 3) setDevice('mouse'); });
   // A finger that leaves the water still moving must not start a browser "fling": with nothing to scroll it never ends,
   // and the browser swallows the next tap to stop it (seen in R1: a quick upward drag, then a tap on a button that did
   // nothing). The water has nothing a browser gesture is for, so its touches are ours alone; pointer events still come.

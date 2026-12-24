@@ -15,6 +15,9 @@
 // R3 — colours: a level may have two families of light ("tone" 0 and 1, `level.tones`). Ripples only add up or cancel
 // inside their own colour. A light is of one colour, or of both (tone 2: one light in each family); some change colour
 // on a tap (`hues`). A bud wants its own colour, a white bud (tone 2) both at once; a hollow wants every colour still.
+// R4 — drift: a light or a target may move by itself (`drift`: round a circle, or to and fro on a line), and a level's
+// ripple spacing may breathe (`breath`). A light's listed spot is then the middle of its path — that is what a player
+// drags — and where it IS depends on the level's clock (`posAt`). Everything repeats after `periodOf` seconds.
 // What the shader draws is this same sum (render/shaders.js), so what players see is what is measured.
 
 export const TAU = Math.PI * 2;
@@ -31,6 +34,39 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 /** What the summed arrows of n sources are measured against: 2n (for two lights: the brightest possible). */
 export const norm = n => (n >= 2 ? 2 * n : 1);
 
+/**
+ * R4 — drift. How far a piece that moves by itself is from the middle of its path at `t` seconds:
+ *   { kind: 'orbit', r, period, dir (1 | -1), phase (turns) }    round a circle, once a period
+ *   { kind: 'sway', dx, dy, period, phase }                      to and fro along a line (slow at the ends, like a pendulum)
+ */
+export function driftAt(dr, t = 0) {
+  if (!dr) return [0, 0];
+  const a = TAU * ((t / (dr.period || 12)) * (dr.dir || 1) + (dr.phase || 0));
+  if (dr.kind === 'sway') { const k = Math.sin(a); return [(dr.dx || 0) * k, (dr.dy || 0) * k]; }
+  return [(dr.r || 0) * Math.cos(a), (dr.r || 0) * Math.sin(a)];
+}
+/** How far from the middle of its path a drifting piece ever gets (0 = it does not drift). */
+export const driftReach = dr => (!dr ? 0 : dr.kind === 'sway' ? Math.hypot(dr.dx || 0, dr.dy || 0) : dr.r || 0);
+/** Where a piece is at `t` seconds: `def` says how it drifts, `at` holds the middle of its path ({ x, y }). */
+export function posAt(def, at, t = 0) {
+  if (!def.drift) return [at.x, at.y];
+  const [dx, dy] = driftAt(def.drift, t);
+  return [at.x + dx, at.y + dy];
+}
+/** True when something in a level moves by itself: a light, a target, or the ripple spacing. */
+export const drifting = level => !!level.breath || level.sources.some(d => d.drift) || (level.targets || []).some(d => d.drift);
+/** True when a state changes in time by itself: its lights beat, or something drifts. A player may have to wait. */
+export const timed = (level, state) => drifting(level) || beating(level, state);
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+/** After how many seconds a state is back where it began (whole seconds; 0 = it never changes). */
+export function periodOf(level, state, rules = DEFAULT_RULES) {
+  const list = [];
+  for (const d of [...level.sources, ...(level.targets || [])]) if (d.drift) list.push(Math.max(1, Math.round(d.drift.period || 12)));
+  if (level.breath) list.push(Math.max(1, Math.round(level.breath.period || 12)));
+  if (beating(level, state)) list.push(Math.max(1, Math.round(1 / (rules.beat ?? DEFAULT_RULES.beat))));
+  return list.reduce((a, b) => a * b / gcd(a, b), list.length ? 1 : 0);
+}
+
 /** Mirror a point in the endless line through (x1, y1)-(x2, y2). */
 export function reflect(x, y, m) {
   const dx = m.x2 - m.x1, dy = m.y2 - m.y1, L = dx * dx + dy * dy || 1;
@@ -46,12 +82,12 @@ export function mirrorSide(x, y, m) { return (m.x2 - m.x1) * (y - m.y1) - (m.y2 
  * Every wave source in play: the lights and their mirror images (images of images too, until nothing new appears or
  * the cap is hit). → [{ x, y, sign: 1 | -1, tone, real, of }]   (`of` = index of the light an image belongs to)
  */
-export function emitters(level, state, cap = MAX_EMITTERS) {
+export function emitters(level, state, cap = MAX_EMITTERS, t = state.t || 0) {
   const out = [];
   level.sources.forEach((def, i) => {
-    const s = state.sources[i], tone = s.tone ?? def.tone ?? 0;
+    const s = state.sources[i], tone = s.tone ?? def.tone ?? 0, [x, y] = posAt(def, s, t);
     // R3 — colours: a light of both colours (tone 2) is one light in each family
-    for (const k of tone === 2 ? [0, 1] : [tone]) out.push({ x: s.x, y: s.y, sign: s.flip ? -1 : 1, tone: k, pitch: s.pitch ?? def.pitch ?? 0, real: true, of: i });
+    for (const k of tone === 2 ? [0, 1] : [tone]) out.push({ x, y, sign: s.flip ? -1 : 1, tone: k, pitch: s.pitch ?? def.pitch ?? 0, real: true, of: i });
   });
   const mirrors = level.mirrors || [];
   if (!mirrors.length) return out;
@@ -72,9 +108,11 @@ export function emitters(level, state, cap = MAX_EMITTERS) {
 }
 
 /** The wavelength of each wave family ("tone") in a level. */
-export function wavelengths(level, rules = DEFAULT_RULES) {
-  if (Array.isArray(level.tones) && level.tones.length) return level.tones.map(t => t.wavelength || rules.wavelength);
-  return [level.wavelength || rules.wavelength];
+export function wavelengths(level, rules = DEFAULT_RULES, t = 0) {
+  // R4 — a level whose water breathes: every ripple spacing swells and shrinks by `breath.amp` once a `breath.period`
+  const b = level.breath ? 1 + (level.breath.amp || 0) * Math.sin(TAU * t / (level.breath.period || 12)) : 1;
+  if (Array.isArray(level.tones) && level.tones.length) return level.tones.map(o => (o.wavelength || rules.wavelength) * b);
+  return [(level.wavelength || rules.wavelength) * b];
 }
 
 /** Brightness 0..1 of one wave family at a point. `turn` = how far the beat has come round (rules.beat × seconds). */
@@ -94,16 +132,17 @@ export function intensityAt(x, y, ems, tone, wavelength, turn = 0) {
  * (≤ rules.still). → [{ I, ok, want }]
  */
 export function evaluate(level, state, rules = DEFAULT_RULES) {
-  return measure(level, emitters(level, state), wavelengths(level, rules), turnOf(state, rules), rules);
+  return measure(level, emitters(level, state), wavelengths(level, rules, state.t || 0), turnOf(state, rules), rules, state.t || 0);
 }
 /** How far the beat has come round for a state: turns (whole number = back where it began). */
 export const turnOf = (state, rules = DEFAULT_RULES) => (rules.beat ?? DEFAULT_RULES.beat) * (state.t || 0);
-function measure(level, ems, lam, turn, rules) {
+function measure(level, ems, lam, turn, rules, at = 0) {
   return level.targets.map(t => {
     let I;
-    if (t.want === 'still') { I = 0; for (let k = 0; k < lam.length; k++) I = Math.max(I, intensityAt(t.x, t.y, ems, k, lam[k], turn)); }
-    else if (t.tone === 2) I = Math.min(intensityAt(t.x, t.y, ems, 0, lam[0], turn), intensityAt(t.x, t.y, ems, 1, lam[1] ?? lam[0], turn));      // a white bud wants both colours at once
-    else I = intensityAt(t.x, t.y, ems, t.tone || 0, lam[t.tone || 0] ?? lam[0], turn);
+    const [x, y] = posAt(t, t, at);                                  // (R4: a target may drift too)
+    if (t.want === 'still') { I = 0; for (let k = 0; k < lam.length; k++) I = Math.max(I, intensityAt(x, y, ems, k, lam[k], turn)); }
+    else if (t.tone === 2) I = Math.min(intensityAt(x, y, ems, 0, lam[0], turn), intensityAt(x, y, ems, 1, lam[1] ?? lam[0], turn));      // a white bud wants both colours at once
+    else I = intensityAt(x, y, ems, t.tone || 0, lam[t.tone || 0] ?? lam[0], turn);
     return { I, want: t.want, ok: t.want === 'still' ? I <= rules.still : I >= rules.bright };
   });
 }
@@ -136,13 +175,18 @@ export function pitchSpread(level, state) {
  * In still water this is `shortfall`. The bot, the level tool and the tests use it; play itself just runs the clock.
  */
 export function shortfallOver(level, state, rules = DEFAULT_RULES, { span = null, samples = 32 } = {}) {
-  if (!beating(level, state)) return { err: shortfall(level, { ...state, t: 0 }, rules), at: 0 };
-  const ems = emitters(level, state), lam = wavelengths(level, rules), T = 1 / (rules.beat ?? DEFAULT_RULES.beat);
+  const moves = drifting(level);
+  if (!moves && !beating(level, state)) return { err: shortfall(level, { ...state, t: 0 }, rules), at: 0 };
+  // (R4: where something drifts, the lights are found again for every moment looked at, and the moments are at most 0.3 s apart)
+  const beat = rules.beat ?? DEFAULT_RULES.beat, T = moves ? periodOf(level, state, rules) : 1 / beat;
+  if (moves) samples = Math.max(samples, Math.ceil(T / 0.3));
+  const ems0 = moves ? null : emitters(level, state), lam0 = moves ? null : wavelengths(level, rules);
   const need = span ?? rules.hold + 0.4, w = Math.max(1, Math.ceil(need / (T / samples)));
   const e = new Array(samples);
   for (let j = 0; j < samples; j++) {
     let s = 0;
-    for (const r of measure(level, ems, lam, j / samples, rules)) s += r.want === 'still' ? Math.max(0, r.I - rules.still) : Math.max(0, rules.bright - r.I);
+    const tj = j / samples * T, row = moves ? measure(level, emitters(level, state, MAX_EMITTERS, tj), wavelengths(level, rules, tj), beat * tj, rules, tj) : measure(level, ems0, lam0, j / samples, rules);
+    for (const r of row) s += r.want === 'still' ? Math.max(0, r.I - rules.still) : Math.max(0, rules.bright - r.I);
     e[j] = s;
   }
   let best = Infinity, at = 0;
@@ -186,9 +230,11 @@ export function clampSource(def, x, y, mirrors = null) {
     return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
   }
   if (def.move === 'free') {
-    x = clamp(x, FIELD.minX, FIELD.maxX); y = clamp(y, FIELD.minY, FIELD.maxY);
+    const pad = driftReach(def.drift);                               // (R4: a light that drifts keeps its whole path in the field and in front of the glass)
+    const box = () => { x = clamp(x, FIELD.minX + pad, FIELD.maxX - pad); y = clamp(y, FIELD.minY + pad, FIELD.maxY - pad); };
+    box();
     if (mirrors && mirrors.length) {
-      const N = mirrors.map(m => { const L = Math.hypot(m.x2 - m.x1, m.y2 - m.y1) || 1, nx = -(m.y2 - m.y1) / L, ny = (m.x2 - m.x1) / L; return { nx, ny, c: nx * m.x1 + ny * m.y1 + MIRROR_GAP }; });   // in front: nx·x + ny·y ≥ c
+      const N = mirrors.map(m => { const L = Math.hypot(m.x2 - m.x1, m.y2 - m.y1) || 1, nx = -(m.y2 - m.y1) / L, ny = (m.x2 - m.x1) / L; return { nx, ny, c: nx * m.x1 + ny * m.y1 + MIRROR_GAP + pad }; });   // in front: nx·x + ny·y ≥ c
       const short = () => N.filter(n => n.nx * x + n.ny * y < n.c - 1e-9);
       for (let pass = 0; pass < 3; pass++) {                           // out of each mirror in turn
         const bad = short(); if (!bad.length) break;
@@ -198,7 +244,7 @@ export function clampSource(def, x, y, mirrors = null) {
         const [p, q] = N, det = p.nx * q.ny - p.ny * q.nx;
         if (Math.abs(det) > 1e-6) { x = (p.c * q.ny - p.ny * q.c) / det; y = (p.nx * q.c - p.c * q.nx) / det; }
       }
-      x = clamp(x, FIELD.minX, FIELD.maxX); y = clamp(y, FIELD.minY, FIELD.maxY);
+      box();
     }
     return [x, y];
   }

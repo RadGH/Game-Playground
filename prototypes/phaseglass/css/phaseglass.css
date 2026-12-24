@@ -56,8 +56,8 @@ html[data-device="pad"] .pg-k::after { content: attr(data-p); }
 /* ---- first visit, chapter complete */
 .pg-warn, .pg-chapter { display: grid; place-items: safe center; overflow-y: auto; }
 .pg-card-wide { width: min(520px, 100%); text-align: center; }
-.pg-strip { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 16px 0 18px; }
-.pg-strip canvas { width: 100%; aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--pg-edge); display: block; }
+.pg-strip { display: flex; justify-content: center; gap: 6px; margin: 16px 0 18px; }      /* (R4: centred — a chapter of seven left a hole at the right of a grid of eight) */
+.pg-strip canvas { flex: none; width: calc((100% - 42px) / 8); aspect-ratio: 1; border-radius: 50%; border: 1px solid var(--pg-edge); display: block; }
 .pg-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 0 18px; }
 .pg-stats div { padding: 10px 6px; border-radius: 16px; background: rgba(255, 255, 255, .05); }
 .pg-stats dt { color: var(--pg-dim); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
@@ -243,3 +243,23 @@ button.pg-tile:disabled { opacity: .45; cursor: default; }
 .pg-pip.is-rose { --pip: #ff8f6b; } .pg-pip.is-blue { --pip: #6fd0ff; border-radius: 4px; } .pg-pip.is-white { --pip: #ffffff; outline: 1.5px solid rgba(255, 255, 255, .55); outline-offset: 2px; }
 .pg-pip.is-rose, .pg-pip.is-blue, .pg-pip.is-white { background: conic-gradient(var(--pip) calc(var(--v) * 360deg), rgba(241, 238, 255, .2) 0); }
 .pg-pip.is-rose.is-there, .pg-pip.is-blue.is-there, .pg-pip.is-white.is-there { filter: drop-shadow(0 0 5px var(--pip)); }
+
+/* R4 — the map's last page once every chapter is built: the whole water (a row per chapter, the ending to watch again) */
+.pg-wholes { gap: 8px; }
+.pg-wholes li { list-style: none; }
+.pg-whole { width: 100%; box-sizing: border-box; display: grid; grid-template-columns: 22px auto 1fr auto; align-items: center; gap: 10px; min-height: 52px; padding: 8px 16px 8px 12px; border-radius: 18px; border: 1px solid var(--pg-edge); background: var(--pg-glass); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pg-whole i { width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--pg-dim); justify-self: center; }
+.pg-whole.is-done i { border-color: #ffd98a; background: radial-gradient(circle, #ffe9b8 0 30%, #ffb648 70%); box-shadow: 0 0 10px rgba(255, 190, 90, .6); }
+.pg-whole.is-part i { border-color: #ffd98a; background: linear-gradient(90deg, #ffc56a 50%, transparent 50%); }
+.pg-whole .pg-eyebrow { color: var(--pg-dim); white-space: nowrap; }
+.pg-whole b { font-weight: 400; font-size: 18px; }
+.pg-whole em { font-style: normal; color: var(--pg-dim); font-size: 14px; white-space: nowrap; }
+.pg-whole:focus-visible { outline: 2px solid var(--pg-ice); outline-offset: 2px; }
+@media (max-height: 700px) { .pg-wholes { gap: 6px; } .pg-whole { min-height: 46px; padding: 6px 16px 6px 12px; } }
+/* R4, from the lessons pass: a card that a tap has just brought takes no press for its first moment (rule 86); the mouse pointer hides while keys or a controller are in use (rule 71) */
+.pg-pass-card.is-fresh { pointer-events: none; }
+html[data-device="keys"] body, html[data-device="keys"] body *, html[data-device="pad"] body, html[data-device="pad"] body * { cursor: none !important; }
+/* R4: six pages now (five chapters and the whole water) — the pager must still fit a 360 px phone with every dot a full 44 px to press */
+.pg-pager { gap: 4px; padding-left: calc(8px + var(--sal)); padding-right: calc(8px + var(--sar)); }
+.pg-pagedots, .pg-pagedot { flex: none; }
+@media (max-width: 384px) { .pg-pager { gap: 0; padding-left: calc(4px + var(--sal)); padding-right: calc(4px + var(--sar)); } .pg-pager .pg-round { width: 44px; height: 44px; } .pg-whole { grid-template-columns: 22px auto 1fr auto; gap: 8px; } .pg-whole b { font-size: 16px; } .pg-whole .pg-eyebrow { letter-spacing: .12em; } }

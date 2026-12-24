@@ -16,12 +16,21 @@
 // Chapter 4 (colours): `tones` gives the level two families of light (a ripple spacing each); a light has a `tone`
 // (0 rose, 1 blue, 2 both) and maybe `hues` (the colours a tap steps it through); `buds` is then a list of the colours
 // wanted (2 = a white bud: both at once). Targets are judged in every colour's own water.
+// Chapter 5 (drift): a light with a `drift` moves by itself (orbit: r, period; sway: dx, dy, period) round the spot it
+// is listed at; `budDrift` / `hollowDrift` list a drift per target (null = it stays); `breath` makes the ripple spacing
+// swell and shrink. As in chapter 3, "solved" means content together for a second and a half somewhere in the level's
+// period, and the start must never solve itself.
+//   node prototypes/phaseglass/tools/make-levels.mjs --level prism      make that one level again, keep everything else
+// `bot` (R4): the level must also be FAIR to the bot — a hill climber that only keeps moves that do not make things
+// worse, like a player following the gauges. From 12 different seeds (the ones tools/bot-steps.mjs uses) it must finish every time, and the middle run
+// must take no more than `bot` small moves, the slowest no more than five times that. (A set of targets can be rare to hit and still lead the climber straight
+// in; another can be common and full of dead ends. Prism was the second kind: half the runs never finished.)
 // Same recipe + seed → the same level. Hand edits to data/levels.json are fine: the tests check the file, not this tool.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { DEFAULT_RULES, emitters, intensityAt, wavelengths, mirrorDist, shortfallOver, beating, clampSource, canMove, canTune, canHue } from '../js/rules/field.js';
+import { DEFAULT_RULES, emitters, intensityAt, wavelengths, evaluate, mirrorDist, shortfallOver, beating, clampSource, canMove, canTune, canHue, drifting, timed, periodOf, driftAt, driftReach } from '../js/rules/field.js';
 import { startState, answerState, levelProblems } from '../js/rules/levels.js';
-import { rng, solveShare, solveAny, randomState, need } from './solver.mjs';
+import { rng, solveShare, solveAny, solve, randomState, need } from './solver.mjs';
 
 const OUT = fileURLToPath(new URL('../data/levels.json', import.meta.url));
 const UP = { x1: 0, y1: 8, x2: 0, y2: -8 };                       // a mirror line pointing up the screen lights its right side
@@ -37,6 +46,10 @@ const wedge = (ax, ay, half, soft = 0) => {
 /** Two facing mirrors across the screen at y = top and y = bottom: the lit side is the strip between them. */
 /** Two families of light: the ripple spacing of the first (rose) and of the second (blue). */
 const duo = (a, b) => [{ wavelength: a }, { wavelength: b }];
+/** A piece that circles by itself: radius, seconds a round, which way. */
+const orbit = (r, period, dir = 1, phase = 0) => ({ kind: 'orbit', r, period, ...(dir !== 1 ? { dir } : {}), ...(phase ? { phase } : {}) });
+/** A piece that swings to and fro by (dx, dy) either side of its spot. */
+const sway = (dx, dy, period, phase = 0) => ({ kind: 'sway', dx, dy, period, ...(phase ? { phase } : {}) });
 const hall = (top, bottom) => [{ x1: -8, y1: top, x2: 8, y2: top }, { x1: 8, y1: bottom, x2: -8, y2: bottom }];
 
 const CHAPTERS = [
@@ -95,7 +108,7 @@ const CHAPTERS = [
       sources: [{ x: -1.4, y: -3.8, move: 'fixed', tone: 0 }, { x: 1.6, y: -3.2, move: 'fixed', tone: 1 }, { x: -2.2, y: 4.4, move: 'free', tone: 0 }, { x: 2.2, y: 4.8, move: 'free', tone: 1 }] },
     { id: 'shared-stone', name: 'Shared Stone', hint: 'A white light is both colours at once.', buds: [0, 1], hollows: 0, share: [0.04, 0.13], seed: 311, find: true, tol: 0.65, tones: duo(2.4, 2.4),
       sources: [{ x: -2.0, y: -3.6, move: 'fixed', tone: 0 }, { x: 2.2, y: -2.4, move: 'fixed', tone: 1 }, { x: 0.4, y: 4.8, move: 'free', tone: 2 }] },
-    { id: 'white-bud', name: 'White Bud', hint: 'A white bud wants both colours together.', buds: [2, 0], hollows: 0, share: [0.015, 0.06], seed: 313, find: true, tol: 0.6, tones: duo(2.4, 2.4),
+    { id: 'white-bud', name: 'White Bud', hint: 'A white bud wants both colours together.', buds: [2, 0], hollows: 0, share: [0.015, 0.06], seed: 313, find: true, tol: 0.6, bot: 150, tones: duo(2.4, 2.4),
       sources: [{ x: -2.4, y: -4.0, move: 'fixed', tone: 0 }, { x: 2.4, y: -4.0, move: 'fixed', tone: 1 }, { x: -1.8, y: 4.6, move: 'free', tone: 0 }, { x: 1.8, y: 4.6, move: 'free', tone: 1 }] },
     { id: 'short-water', name: 'Short Water', hint: 'Blue ripples run closer together here.', buds: [0, 1], hollows: 1, share: [0.01, 0.05], seed: 317, find: true, tol: 0.55, tones: duo(2.6, 1.7),
       sources: [{ x: -1.8, y: -3.8, move: 'fixed', tone: 0 }, { x: 2.0, y: -2.0, move: 'fixed', tone: 1 }, { x: 0.2, y: 4.8, move: 'free', tone: 2 }] },
@@ -103,8 +116,25 @@ const CHAPTERS = [
       sources: [{ x: -2.2, y: -3.6, move: 'fixed', tone: 0 }, { x: 2.4, y: -1.6, move: 'fixed', tone: 1 }, { x: 0.3, y: 0.4, move: 'fixed', tone: 2 }, { x: -0.8, y: 4.0, move: 'fixed', tone: 0, hues: [0, 1], answer: { tone: 1 } }] },
     { id: 'two-tunings', name: 'Two Tunings', hint: 'Only the rose water is out of tune.', buds: [0, 1], hollows: 1, share: [0.004, 0.03], seed: 337, find: true, tol: 0.5, tones: duo(2.4, 2.4),
       sources: [{ x: -2.0, y: -4.0, move: 'fixed', tone: 0 }, { x: -2.4, y: 4.4, move: 'free', tone: 0, pitch: 1 }, { x: 2.2, y: -3.0, move: 'fixed', tone: 1 }, { x: 3, y: 2.6, move: 'rail', rail: [3, 2.6, -1, 4.6], tone: 1 }] },
-    { id: 'prism', name: 'Prism', hint: '', buds: [0, 1, 2], hollows: 1, share: [0.001, 0.012], seed: 347, find: true, tol: 0.5, tones: duo(2.6, 1.9), mirrors: [mirrorAt(-2.9)],
+    { id: 'prism', name: 'Prism', hint: '', buds: [0, 1, 2], hollows: 1, share: [0.003, 0.012], seed: 347, find: true, tol: 0.5, bot: 300, tones: duo(2.6, 1.9), mirrors: [mirrorAt(-2.9)],
       sources: [{ x: 2.4, y: -4.4, move: 'fixed', tone: 0 }, { x: 2.8, y: 0.2, move: 'fixed', tone: 1 }, { x: 0.6, y: 4.8, move: 'free', tone: 2 }, { x: 3.2, y: 3.0, move: 'rail', rail: [3.2, 3.0, -1.8, 3.0], tone: 0, hues: [0, 1] }] },
+  ] },
+  { id: 'drift', name: 'Drift', line: 'Lights that will not hold still.', map: 'spiral', recipes: [
+    { id: 'orbit', name: 'Orbit', hint: 'One light circles. Open both buds together.', buds: 2, hollows: 0, share: [0.12, 0.26], seed: 401, find: true, tol: 0.7, bot: 60, wavelength: 2.6,
+      sources: [{ x: 0.4, y: -2.6, move: 'fixed', drift: orbit(0.7, 12) }, { x: -1.6, y: 4.6, move: 'free' }] },
+    { id: 'pendulum', startGap: 0.3, name: 'Pendulum', hint: 'This one swings to and fro.', buds: 2, hollows: 1, share: [0.04, 0.12], seed: 409, find: true, tol: 0.6, bot: 120, wavelength: 2.6,
+      sources: [{ x: 0, y: -3.4, move: 'fixed', drift: sway(1.7, 0, 10) }, { x: 2.0, y: 4.4, move: 'free' }] },
+    { id: 'driftwood', startGap: 0.3, name: 'Driftwood', hint: 'Here the buds drift. The lights hold still.', buds: 2, hollows: 1, share: [0.03, 0.1], seed: 419, find: true, tol: 0.6, bot: 120, wavelength: 2.6,
+      budDrift: [orbit(0.8, 12), sway(0, 1.0, 12)],
+      sources: [{ x: -1.8, y: -3.8, move: 'fixed' }, { x: 1.6, y: 4.6, move: 'free' }] },
+    { id: 'wanderer', startGap: 0.3, name: 'Wanderer', hint: 'Drag the middle of its circle.', buds: 2, hollows: 1, share: [0.02, 0.07], seed: 421, find: true, tol: 0.6, bot: 150, wavelength: 2.6,
+      sources: [{ x: 1.2, y: -3.6, move: 'fixed' }, { x: -1.4, y: 3.8, move: 'free', drift: orbit(0.9, 12, -1) }] },
+    { id: 'swell', startGap: 0.3, name: 'Swell', hint: 'The ripples themselves breathe in and out.', buds: 2, hollows: 1, share: [0.015, 0.05], seed: 431, find: true, tol: 0.55, bot: 200, wavelength: 2.6, breath: { amp: 0.1, period: 12 },
+      sources: [{ x: -2.2, y: -4.0, move: 'fixed' }, { x: 2.4, y: -1.4, move: 'fixed', flips: true }, { x: 0.4, y: 4.6, move: 'free' }] },
+    { id: 'carousel', startGap: 0.3, name: 'Carousel', hint: '', buds: 2, hollows: 1, share: [0.007, 0.014], seed: 433, find: true, tol: 0.55, bot: 250, wavelength: 2.6, mirrors: wedge(0, -2.2, 30),
+      sources: [{ x: 0, y: 4.2, move: 'free', drift: orbit(0.7, 12) }] },
+    { id: 'last-chord', name: 'Last Chord', hint: '', mood: 'last-chord', startGap: 0.5, startOpen: 1, buds: [0, 1, 2], hollows: 1, share: [0.003, 0.012], seed: 439, find: true, tol: 0.5, bot: 400, tones: duo(2.6, 2.1), mirrors: [mirrorAt(-2.9)],
+      sources: [{ x: 2.2, y: -4.4, move: 'fixed', tone: 0 }, { x: 2.8, y: -0.4, move: 'fixed', tone: 1, pitch: 1 }, { x: 0.4, y: 4.4, move: 'free', tone: 2, drift: orbit(0.7, 10) }, { x: 3.2, y: 2.6, move: 'rail', rail: [3.2, 2.6, -1.6, 3.4], tone: 1, flips: true }] },
   ] },
 ];
 
@@ -119,6 +149,8 @@ function build(recipe, rules = DEFAULT_RULES) {
   if (recipe.tones) base.tones = recipe.tones;
   if (recipe.mirrors) base.mirrors = recipe.mirrors;
   if (recipe.mirrorDepth) base.mirrorDepth = recipe.mirrorDepth;
+  if (recipe.breath) base.breath = recipe.breath;
+  if (recipe.mood) base.mood = recipe.mood;
   const rand = rng(recipe.seed), start = startState(base);
   let best = null;
   for (let a = 0; a < (recipe.find ? 60 : 1); a++) {
@@ -138,9 +170,9 @@ function build(recipe, rules = DEFAULT_RULES) {
         level.answer[i] = o;
       });
       const at = answerState(level).sources;                         // no two lights end up on top of each other
-      if (!far || at.some((p, i) => at.some((q, j) => j > i && Math.hypot(p.x - q.x, p.y - q.y) < 1.6))) continue;
+      if (!far || at.some((p, i) => at.some((q, j) => j > i && Math.hypot(p.x - q.x, p.y - q.y) < 1.6 + driftReach(level.sources[i].drift) + driftReach(level.sources[j].drift)))) continue;
     }
-    const got = pickTargets(recipe, level, rand, rules);
+    const got = drifting(level) || recipe.budDrift || recipe.hollowDrift ? pickDrift(recipe, level, rand, rules) : pickTargets(recipe, level, rand, rules);
     if (got && (!best || got.score < best.score)) best = { ...got, answer: level.answer };
     if (best && best.score < 0.2) break;
   }
@@ -213,10 +245,88 @@ function pickTargets(recipe, level, rand, rules) {
     const share = solveShare(trial, start, { samples: beats || beats0 ? 700 : 1500, seed: 5 });
     const [lo, hi] = recipe.share, mid = Math.sqrt(lo * hi);
     const score = share >= lo && share <= hi ? Math.abs(Math.log(share / mid)) : 10 + Math.abs(Math.log((share + 1e-5) / mid));
+    if (recipe.bot && (!best || score < best.score) && !fair(trial, recipe.bot)) continue;
     if (!best || score < best.score) best = { score, share, targets: trial.targets };
     if (score < 0.15) break;
   }
   return best;
+}
+
+/**
+ * Chapter 5: the same search where something moves by itself (a light, a target, the ripple spacing). Spots are judged
+ * at one moment of the level's period and 0.7 s either side of it, with every light where it is at that moment.
+ */
+function pickDrift(recipe, level, rand, rules) {
+  const start = startState(level), ans = answerState(level), beat = rules.beat ?? 0.1;
+  const wants = Array.isArray(recipe.buds) ? recipe.buds : new Array(recipe.buds).fill(0);
+  const specs = [...wants.map((tone, i) => ({ want: 'bright', tone, drift: recipe.budDrift?.[i] || null })), ...Array.from({ length: recipe.hollows }, (_, i) => ({ want: 'still', tone: 'all', drift: recipe.hollowDrift?.[i] || null }))];
+  const probe = { ...level, targets: specs.map(sp => ({ x: 0, y: 0, want: sp.want, ...(sp.drift ? { drift: sp.drift } : {}) })) };
+  const T = periodOf(probe, ans, rules) || 1, t0 = rand() * T, side = 0.7;
+  const moments = [t0 - side, t0, t0 + side].map(t => ({ t, ems: emitters(level, ans, 99, t), lam: wavelengths(level, rules, t) }));
+  const two = moments[0].lam.length > 1;
+  const mix = (tone, a, b) => (tone === 2 ? Math.min(a, b) : tone === 'all' ? Math.max(a, b) : tone ? b : a);
+  const light = (x, y, tone, m, dr) => { const [dx, dy] = driftAt(dr, m.t), a = intensityAt(x + dx, y + dy, m.ems, 0, m.lam[0], beat * m.t); return two ? mix(tone, a, intensityAt(x + dx, y + dy, m.ems, 1, m.lam[1], beat * m.t)) : a; };
+  const pools = new Map();
+  const poolOf = sp => {
+    const key = JSON.stringify([sp.want, sp.tone, sp.drift]);
+    if (pools.has(key)) return pools.get(key);
+    const out = [], reach = driftReach(sp.drift);
+    for (let y = -5.4 + reach; y <= 5.4 - reach; y += 0.1) for (let x = -3.6 + reach; x <= 3.6 - reach; x += 0.1) {
+      if ((level.mirrors || []).some(m => mirrorDist(x, y, m) < 0.75 + reach)) continue;
+      if (level.sources.some((s, i) => { const r = 1.1 + reach + driftReach(s.drift); return Math.hypot(x - s.x, y - s.y) < r || Math.hypot(x - ans.sources[i].x, y - ans.sources[i].y) < r; })) continue;
+      if (level.sources.some(s => s.rail && distSeg(x, y, s.rail) < 0.8 + reach)) continue;
+      const I = moments.map(m => light(x, y, sp.tone, m, sp.drift));
+      if (sp.want === 'bright' ? Math.min(...I) >= rules.bright + 0.04 : Math.max(...I) <= rules.still - 0.03) out.push({ x: +x.toFixed(2), y: +y.toFixed(2) });
+    }
+    pools.set(key, out); return out;
+  };
+  let best = null;
+  for (let tryNo = 0; tryNo < 60; tryNo++) {
+    const picks = [];
+    let ok = true;
+    for (const sp of specs) {
+      const pool = poolOf(sp), reach = driftReach(sp.drift);
+      let got = false;
+      for (let k = 0; k < 60 && !got; k++) {
+        const p = pool[Math.floor(rand() * pool.length)];
+        if (!p || picks.some(q => Math.hypot(q.x - p.x, q.y - p.y) < 1.7 + reach + driftReach(q.drift))) continue;
+        picks.push({ x: p.x, y: p.y, want: sp.want, ...(sp.tone && sp.tone !== 'all' ? { tone: sp.tone } : {}), ...(sp.drift ? { drift: sp.drift } : {}) }); got = true;
+      }
+      if (!got) { ok = false; break; }
+    }
+    if (!ok) continue;
+    const trial = { ...level, targets: picks };
+    if (need(trial, start, rules, { span: 0.25 }) < (recipe.startGap ?? 0.12)) continue;      // left alone, the start never (nearly) solves itself
+    if (recipe.startOpen != null && evaluate(trial, start, rules).filter(r => r.ok).length > recipe.startOpen) continue;      // … and does not open half solved
+    if (need(trial, ans, rules, { span: 1.4 }) > 0) continue;                // the answer holds for well over a second of every period
+    if (recipe.tol) {                                                // a thumb's slip from the answer must still count
+      let hit = 0, n = 0;
+      for (const [i, d] of level.sources.entries()) {
+        if (!canMove(d)) continue;
+        for (let k = 0; k < 12; k++) {
+          const st = answerState(trial), a = k / 12 * Math.PI * 2;
+          [st.sources[i].x, st.sources[i].y] = clampSource(d, st.sources[i].x + Math.cos(a) * 0.15, st.sources[i].y + Math.sin(a) * 0.15, level.mirrors);
+          n++; if (need(trial, st, rules) === 0) hit++;
+        }
+      }
+      if (n && hit / n < recipe.tol) continue;
+    }
+    const share = solveShare(trial, start, { samples: 500, seed: 5 });
+    const [lo, hi] = recipe.share, mid = Math.sqrt(lo * hi);
+    const score = share >= lo && share <= hi ? Math.abs(Math.log(share / mid)) : 10 + Math.abs(Math.log((share + 1e-5) / mid));
+    if (recipe.bot && (!best || score < best.score) && !fair(trial, recipe.bot)) continue;
+    if (!best || score < best.score) best = { score, share, targets: trial.targets };
+    if (score < 0.15) break;
+  }
+  return best;
+}
+
+/** Fair to the bot: 12 runs from the start, each a different seed — all finish, the middle one within `mid` small moves and the slowest within five times that. */
+function fair(level, mid) {
+  const steps = [];
+  for (let k = 0; k < 12; k++) { const r = solve(level, startState(level), { seed: 1 + k * 7919, maxSteps: mid * 5 }); if (!r.solved) return false; steps.push(r.steps); }
+  steps.sort((a, b) => a - b);
+  return steps[6] <= mid && steps[11] <= mid * 5;
 }
 
 function distSeg(x, y, [x1, y1, x2, y2]) {
@@ -228,23 +338,24 @@ function report(book) {
   console.log('level                 lights  imgs  buds  hollows  share    bot steps  start ok  answer ok  waits  problems');
   for (const ch of book.chapters) for (const lv of ch.levels) {
     const s0 = startState(lv), a = answerState(lv);
-    const share = solveShare(lv, s0, { samples: 6000 });
+    const share = solveShare(lv, s0, { samples: drifting(lv) ? 2500 : 6000 });
     const bot = solveAny(lv, s0, { tries: 8 });
     const over = shortfallOver(lv, a), ra = over.err === 0, idle = need(lv, s0, DEFAULT_RULES, { span: 0.25 }) > 0;
-    console.log(`${lv.id.padEnd(22)}${String(lv.sources.length).padEnd(8)}${String(emitters(lv, s0).length - lv.sources.length).padEnd(6)}${String(lv.targets.filter(t => t.want === 'bright').length).padEnd(6)}${String(lv.targets.filter(t => t.want === 'still').length).padEnd(9)}${(share * 100).toFixed(2).padStart(6)}%  ${bot.solved ? String(bot.steps).padStart(9) : '   FAILED'}  ${(idle ? 'unsolved' : 'SOLVED').padEnd(9)} ${String(ra).padEnd(10)} ${(beating(lv, a) ? over.at.toFixed(1) + ' s' : '-').padEnd(6)} ${levelProblems(lv).join('; ') || '-'}`);
+    console.log(`${lv.id.padEnd(22)}${String(lv.sources.length).padEnd(8)}${String(emitters(lv, s0).length - lv.sources.length).padEnd(6)}${String(lv.targets.filter(t => t.want === 'bright').length).padEnd(6)}${String(lv.targets.filter(t => t.want === 'still').length).padEnd(9)}${(share * 100).toFixed(2).padStart(6)}%  ${bot.solved ? String(bot.steps).padStart(9) : '   FAILED'}  ${(idle ? 'unsolved' : 'SOLVED').padEnd(9)} ${String(ra).padEnd(10)} ${(timed(lv, a) ? over.at.toFixed(1) + ' s' : '-').padEnd(6)} ${levelProblems(lv).join('; ') || '-'}`);
   }
 }
 
 if (process.argv.includes('--check')) report(JSON.parse(readFileSync(OUT, 'utf8')));
 else {
-  const only = process.argv.includes('--chapter') ? process.argv[process.argv.indexOf('--chapter') + 1] : null;
+  const one = process.argv.includes('--level') ? process.argv[process.argv.indexOf('--level') + 1] : null;
+  const only = one ? CHAPTERS.find(c => c.recipes.some(r => r.id === one))?.id : process.argv.includes('--chapter') ? process.argv[process.argv.indexOf('--chapter') + 1] : null;
+  if (one && !only) throw new Error(`no level "${one}"`);
   const old = only ? JSON.parse(readFileSync(OUT, 'utf8')) : null;
+  const kept = id => (one && id !== one ? old.chapters.flatMap(c => c.levels).find(l => l.id === id) : null);
   const book = {
-    _doc: 'Phaseglass levels. Units: the field is 9 wide and 16 tall, origin in the middle, y down. A light: x, y, move (fixed | free | rail [x1, y1, x2, y2]), flips (may be tapped to turn its ripples inside out), pitch (whole steps out of tune: lights of different pitch make the water beat), tunes (the pitches a tap steps it through). A mirror: a line x1, y1 → x2, y2 that lights the side to its left; ray 1 = it starts at (x1, y1), ray 2 = it ends at (x2, y2) (two of those from one point make a wedge); soft = dark glass, its image is turned inside out. wavelength = the ripple spacing of this level; mirrorDepth = how many times images are mirrored again (facing mirrors). tones = two families of light, each with its own wavelength (ripples only meet their own colour); the tone of a light = 0 (rose), 1 (blue) or 2 (both); hues = the colours a tap steps it through. A target wants "bright" (a bud; tone = the colour it wants, 2 = both at once) or "still" (a hollow: every colour). answer = one known solution per light (null = stays). A chapter: map = how its levels stand on the Levels screen (path | rose | tide | braid). Made by tools/make-levels.mjs; hand edits are fine (tests/levels.test.mjs checks this file).',
-    chapters: CHAPTERS.map(ch => only && ch.id !== only && old?.chapters.find(c => c.id === ch.id) ? old.chapters.find(c => c.id === ch.id) : ({ id: ch.id, name: ch.name, line: ch.line, map: ch.map, levels: ch.recipes.map(r => { const t0 = Date.now(), lv = build(r); console.error(`  made ${r.id} in ${((Date.now() - t0) / 1000).toFixed(1)} s`); return lv; }) })),
-    later: [
-      { id: 'drift', name: 'Drift', line: 'Lights that will not hold still.' },
-    ],
+    _doc: 'Phaseglass levels. Units: the field is 9 wide and 16 tall, origin in the middle, y down. A light: x, y, move (fixed | free | rail [x1, y1, x2, y2]), flips (may be tapped to turn its ripples inside out), pitch (whole steps out of tune: lights of different pitch make the water beat), tunes (the pitches a tap steps it through). A mirror: a line x1, y1 → x2, y2 that lights the side to its left; ray 1 = it starts at (x1, y1), ray 2 = it ends at (x2, y2) (two of those from one point make a wedge); soft = dark glass, its image is turned inside out. wavelength = the ripple spacing of this level; mirrorDepth = how many times images are mirrored again (facing mirrors). mood = the look a level wears when it is not the one of its chapter (js/render/moods.js). tones = two families of light, each with its own wavelength (ripples only meet their own colour); the tone of a light = 0 (rose), 1 (blue) or 2 (both); hues = the colours a tap steps it through. A target wants "bright" (a bud; tone = the colour it wants, 2 = both at once) or "still" (a hollow: every colour). answer = one known solution per light (null = stays). drift = a light or a target that moves by itself round the spot it is listed at ({ kind: orbit, r, period (s), dir, phase } or { kind: sway, dx, dy, period, phase }); breath = { amp, period }: every ripple spacing swells and shrinks by that share. A chapter: map = how its levels stand on the Levels screen (path | rose | tide | braid | spiral). Made by tools/make-levels.mjs; hand edits are fine (tests/levels.test.mjs checks this file).',
+    chapters: CHAPTERS.map(ch => only && ch.id !== only && old?.chapters.find(c => c.id === ch.id) ? old.chapters.find(c => c.id === ch.id) : ({ id: ch.id, name: ch.name, line: ch.line, map: ch.map, levels: ch.recipes.map(r => { if (kept(r.id)) return kept(r.id); const t0 = Date.now(), lv = build(r); console.error(`  made ${r.id} in ${((Date.now() - t0) / 1000).toFixed(1)} s`); return lv; }) })),
+    later: [],
   };
   writeFileSync(OUT, JSON.stringify(book, null, 1).replace(/\{\s+"x": ([-\d.]+),\s+"y": ([-\d.]+),\s+"want": "(\w+)"\s+\}/g, '{ "x": $1, "y": $2, "want": "$3" }').replace(/\{\s+"x": ([-\d.]+),\s+"y": ([-\d.]+),\s+"want": "(\w+)",\s+"tone": (\d)\s+\}/g, '{ "x": $1, "y": $2, "want": "$3", "tone": $4 }') + '\n');
   report(book);

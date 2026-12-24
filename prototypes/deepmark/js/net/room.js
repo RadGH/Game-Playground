@@ -208,7 +208,7 @@ export function createRoom({ rules, D, data, code, worldSeed = 1, now = () => Da
     respawnPlayer(place.world, id, [at.x, at.z]);
     u.safeUntil = place.world.t + D.world.spawnSafety.graceSeconds;
   }
-  /** Dev / test servers only (the browser checks): stand next to the nearest live monster and leave it at 1 health; or be safe. */
+  /** Dev / test servers only (the browser checks): stand next to the nearest live monster and leave it at 1 health; or be safe; or stand by the boss. */
   function dev(id, a) {
     const W = place?.world, u = W?.units.get(id); if (!u) return;
     if (a === 'safe') { u.safeUntil = 1e9; return; }
@@ -222,6 +222,11 @@ export function createRoom({ rules, D, data, code, worldSeed = 1, now = () => Da
     if (a === 'guardian' && place.deep?.guardian) {
       const g = place.deep.guardian; if (!g.alive) return;
       const s = place.S.walk.standAt(g.x + 1.4, g.z + 0.6); u.x = s.x; u.z = s.z; g.hp = 1; u.safeUntil = W.t + 8; return;
+    }
+    // (round D12, the two-page flow) 'boss': stand in sight of the place's boss, safe (its health untouched)
+    if (a === 'boss' && place.bossId) {
+      const b = W.units.get(place.bossId); if (!b?.alive) return;
+      const s = place.S.walk.standAt(b.x + 6, b.z + 2); u.x = s.x; u.z = s.z; u.safeUntil = 1e9; return;
     }
     if (a === 'near') {
       let best = null, bd = 1e9;

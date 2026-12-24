@@ -198,6 +198,25 @@ try {
   await A.evaluate(() => window.deepmark.toTown('left', { asked: true }));
   await play(A, 'fields'); await play(B, 'fields');
   check((await st(B)).play.kind === 'fields', 'the leader took everyone back out of the tombs');
+  // (round D12) the act's end together: out onto the Cinderscar and down into the Crownfire Deep — the same arena on both
+  // pages, the High King drawn bigger and in his own colours on the guest's page too
+  await A.evaluate(() => window.deepmark.party.route({ kind: 'fields', zone: 'cinderscar', arrive: 'town', open: { cinderscar: true } }));
+  for (const p of [A, B]) await p.waitForFunction(() => window.deepmark.play?.place?.zoneId === 'cinderscar' && window.deepmark.play.started(), null, { timeout: 300000 });
+  check((await st(B)).play.name === 'The Cinderscar', 'both on the Cinderscar');
+  await shot(B, '13-cinderscar');
+  await A.evaluate(() => window.deepmark.party.route({ kind: 'dungeon', zone: 'cinderscar' }));
+  await play(A, 'dungeon'); await play(B, 'dungeon');
+  const kA = await st(A), kB = await st(B);
+  check(kA.play.name === kB.play.name && kA.play.seed === kB.play.seed && /Crownfire/.test(kB.play.name), `both down in ${kB.play.name} (seed ${kB.play.seed})`);
+  await devAct(A, 'boss'); await devAct(B, 'boss');
+  const kingOn = p => p.waitForFunction(() => { const P = window.deepmark.play, A2 = window.deepmark.rk.actors, u = [...P.S.units.values()].find(u => u.info?.def === 'star_king'); return !!A2.get(u?.id)?.body; }, null, { timeout: 30000 }).catch(() => {});
+  await kingOn(A); await kingOn(B); await B.waitForTimeout(1200);
+  const look = await B.evaluate(() => { const P = window.deepmark.play, A2 = window.deepmark.rk.actors, u = [...P.S.units.values()].find(u => u.info?.def === 'star_king'), a = A2.get(u?.id); let n = 0; a?.body?.group?.traverse(o => { for (const m of [].concat(o.material || [])) if (m?.userData?.dmRecol) n++; }); return { name: u?.info?.n || u?.name, body: !!a?.body, n, scale: a?.baseScale || 1 }; });
+  check(look.name === 'Ordrun the Star-Called' && look.body && look.n > 0 && Math.abs(look.scale - 1.4) < 0.01, `the guest's page draws ${look.name} in his own colours (${look.n} materials), ${look.scale} times the body`);
+  await shot(A, '14-crownfire'); await shot(B, '14-crownfire');
+  await A.evaluate(() => window.deepmark.toTown('left', { asked: true }));
+  await play(A, 'fields'); await play(B, 'fields');
+  check((await st(B)).play.kind === 'fields', 'the leader took everyone back out of the Crownfire Deep');
   // B leaves the party: back to their own Millbridge, alone
   await B.evaluate(() => { window.deepmark.party.net.leave(); });
   await B.waitForTimeout(300);

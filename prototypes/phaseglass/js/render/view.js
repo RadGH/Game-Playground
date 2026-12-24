@@ -29,7 +29,7 @@ const vec4s = n => Array.from({ length: n }, () => new THREE.Vector4());
 class TrailPass extends Pass {
   constructor() {
     super();
-    this.uniforms = { tDiffuse: { value: null }, tPrev: { value: null }, uDecay: { value: 0.9 }, uZoom: { value: 0.99 }, uRot: { value: 0.001 }, uMix: { value: 0.7 }, uAspect: { value: 1 }, uHue: { value: 0 }, uBurst: { value: new THREE.Vector4(0.5, 0.5, 6, 0) } };
+    this.uniforms = { tDiffuse: { value: null }, tPrev: { value: null }, uDecay: { value: 0.9 }, uZoom: { value: 0.99 }, uRot: { value: 0.001 }, uMix: { value: 0.7 }, uAspect: { value: 1 }, uHue: { value: 0 }, uSpin: { value: 0 }, uBurst: { value: new THREE.Vector4(0.5, 0.5, 6, 0) } };
     this.quad = new FullScreenQuad(new THREE.ShaderMaterial({ name: 'pg-trail', uniforms: this.uniforms, vertexShader: QUAD_VERT, fragmentShader: TRAIL_FRAG, depthTest: false, depthWrite: false }));
     this.copyU = { tDiffuse: { value: null } };
     this.copy = new FullScreenQuad(new THREE.ShaderMaterial({ name: 'pg-copy', uniforms: this.copyU, vertexShader: QUAD_VERT, fragmentShader: COPY_FRAG, depthTest: false, depthWrite: false }));
@@ -75,6 +75,7 @@ export function createView(canvas, { reserve = () => ({ top: 56, bottom: 64 }) }
     uRail: { value: vec4s(4) }, uRailCount: { value: 0 }, uMir: { value: vec4s(2) }, uMirB: { value: vec4s(2) }, uMirCount: { value: 0 }, uShade: { value: 1 }, uKal: { value: new THREE.Vector4() },
     uRip: { value: vec4s(4) }, uHint: { value: new THREE.Vector4() }, uHintB: { value: new THREE.Vector4() }, uGate: { value: new THREE.Vector2(0.72, 0.12) },
     uSpeed: { value: 1.6 }, uPal: { value: 0 }, uRamp: { value: MOODS[DEFAULT_MOOD].ramp.map(c => new THREE.Vector3(...c)) }, uBg: { value: new THREE.Vector3(...MOODS[DEFAULT_MOOD].bg) }, uFacet: { value: 0 }, uSilk: { value: 0 },
+    uRampB: { value: MOODS.colours.rampB.map(c => new THREE.Vector3(...c)) }, uDuo: { value: 0 }, uTgB: { value: new Array(8).fill(0) }, uSrcD: { value: vec4s(6) },
     uFold: { value: new THREE.Vector4(0, 0, 6, 0) }, uSolveC: { value: new THREE.Vector3(0, 0, 1) }, uFx: { value: 1 }, uSolve: { value: -1 }, uFrame: { value: 1 }, uGain: { value: 1 }, uRings: { value: 1 },
   };
   const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.UnsignedByteType, depthBuffer: false });
@@ -94,7 +95,7 @@ export function createView(canvas, { reserve = () => ({ top: 56, bottom: 64 }) }
     palShift: 0, waveTime: 0, clock: 0, dim: 0, dimTo: 0, mood: DEFAULT_MOOD, burst: 0,
   };
   // the mood in use, eased toward the chapter's (so walking into a new chapter is a slow change of light, never a cut)
-  const M = { facet: 0, shade: 1, turn: 1, silk: 0, breathe: 0 };
+  const M = { facet: 0, shade: 1, turn: 1, silk: 0, breathe: 0, duo: 0, hue: 0, chroma: 1 };
   const ripples = [];                                                // { x, y, t0, s }
 
   V.setQuality = q => { V.quality = QUALITY[q] ? q : 'medium'; V.resize(true); };
@@ -124,7 +125,7 @@ export function createView(canvas, { reserve = () => ({ top: 56, bottom: 64 }) }
   /** The chapter whose colours and flavour the picture takes; `now` = at once (the first frame), else over about a second. */
   V.setMood = (id, now = false) => {
     V.mood = MOODS[id] ? id : DEFAULT_MOOD;
-    if (now) { const m = moodOf(V.mood); m.ramp.forEach((c, i) => U.uRamp.value[i].set(...c)); U.uBg.value.set(...m.bg); M.facet = m.facet; M.shade = m.shade; M.turn = m.turn; M.silk = m.silk || 0; M.breathe = m.breathe || 0; }
+    if (now) { const m = moodOf(V.mood); m.ramp.forEach((c, i) => U.uRamp.value[i].set(...c)); U.uBg.value.set(...m.bg); M.facet = m.facet; M.shade = m.shade; M.turn = m.turn; M.silk = m.silk || 0; M.breathe = m.breathe || 0; M.duo = m.duo || 0; M.hue = m.trailHue || 0; M.chroma = m.chroma || 1; if (m.rampB) m.rampB.forEach((c, i) => U.uRampB.value[i].set(...c)); }
   };
 
   /**
@@ -143,6 +144,9 @@ export function createView(canvas, { reserve = () => ({ top: 56, bottom: 64 }) }
     mood.ramp.forEach((c, i) => { const v = U.uRamp.value[i]; v.set(v.x + (c[0] - v.x) * ease, v.y + (c[1] - v.y) * ease, v.z + (c[2] - v.z) * ease); });
     U.uBg.value.set(U.uBg.value.x + (mood.bg[0] - U.uBg.value.x) * ease, U.uBg.value.y + (mood.bg[1] - U.uBg.value.y) * ease, U.uBg.value.z + (mood.bg[2] - U.uBg.value.z) * ease);
     M.facet += (mood.facet - M.facet) * ease; M.shade += (mood.shade - M.shade) * ease; M.turn += (mood.turn - M.turn) * ease; M.silk += ((mood.silk || 0) - M.silk) * ease; M.breathe += ((mood.breathe || 0) - M.breathe) * ease;
+    M.duo += ((mood.duo || 0) - M.duo) * ease; M.hue += ((mood.trailHue || 0) - M.hue) * ease; M.chroma += ((mood.chroma || 1) - M.chroma) * ease;
+    if (mood.rampB) mood.rampB.forEach((c, i) => { const v = U.uRampB.value[i]; v.set(v.x + (c[0] - v.x) * ease, v.y + (c[1] - v.y) * ease, v.z + (c[2] - v.z) * ease); });
+    U.uDuo.value = M.duo;
     U.uFacet.value = M.facet * (scene.facet ?? 1); U.uShade.value = M.shade;
     const calmMotion = slow < 0.5;
     U.uSilk.value = M.silk * (scene.silk ?? 1) * (calmMotion ? 0.35 : 1);
@@ -156,10 +160,10 @@ export function createView(canvas, { reserve = () => ({ top: 56, bottom: 64 }) }
     U.uNorm.value.set(scene.norm?.[0] || nrm(scene.toneN?.[0] || 0), scene.norm?.[1] || nrm(scene.toneN?.[1] || 0));
     const src = scene.sources || [];
     U.uSrcCount.value = Math.min(6, src.length);
-    for (let i = 0; i < U.uSrcCount.value; i++) { const s = src[i]; U.uSrc.value[i].set(s.x, s.y, s.kind, s.flip ? 1 : 0); U.uSrcB.value[i].set(s.picked ? 1 : 0, s.flips ? 1 : 0, s.pulse || 0, 0); U.uSrcC.value[i].set(s.pitch || 0, s.tunes || 0, s.tuneAt || 0, Math.sin(TAU * tf * (s.pitch || 0))); }
+    for (let i = 0; i < U.uSrcCount.value; i++) { const s = src[i]; U.uSrc.value[i].set(s.x, s.y, s.kind, s.flip ? 1 : 0); U.uSrcB.value[i].set(s.picked ? 1 : 0, s.flips ? 1 : 0, s.pulse || 0, s.tone || 0); U.uSrcC.value[i].set(s.pitch || 0, s.hues ? -s.hues.length : s.tunes || 0, s.hues ? s.hues.indexOf(s.tone || 0) : s.tuneAt || 0, Math.sin(TAU * tf * (s.pitch || 0))); if (s.hues) U.uSrcD.value[i].set(s.hues[0] || 0, s.hues[1] || 0, s.hues[2] || 0, 0); }
     const tg = scene.targets || [];
     U.uTgCount.value = Math.min(8, tg.length);
-    for (let i = 0; i < U.uTgCount.value; i++) { const t = tg[i]; U.uTg.value[i].set(t.x, t.y, t.still ? 1 : 0, t.fill || 0); U.uTgI.value[i] = t.I || 0; }
+    for (let i = 0; i < U.uTgCount.value; i++) { const t = tg[i]; U.uTg.value[i].set(t.x, t.y, t.still ? 1 : 0, t.fill || 0); U.uTgI.value[i] = t.I || 0; U.uTgB.value[i] = t.tone || 0; }
     const rails = scene.rails || [];
     U.uRailCount.value = Math.min(4, rails.length);
     for (let i = 0; i < U.uRailCount.value; i++) U.uRail.value[i].set(...rails[i]);
@@ -182,11 +186,11 @@ export function createView(canvas, { reserve = () => ({ top: 56, bottom: 64 }) }
     V.burst = sv < 0 || !trail.enabled ? 0 : L.burst * ss(0, 0.9, sv) * (1 - 0.7 * ss(2.2, 5.5, sv));
     const tu = trail.uniforms, bz = V.burst;
     // (the echo is dimmer than the frame it echoes, every time round: it thins out as it runs, and never piles up to white — lessons rule 75)
-    tu.uDecay.value = L.decay - 0.05 * bz; tu.uZoom.value = L.zoom - 0.02 * bz + M.breathe * 0.011 * Math.sin(TAU * (scene.beats ? tf : V.clock * 0.1)) * (1 - bz);      // chapter 3: the trails draw in and out with the beat tu.uRot.value = (L.rot + 0.003 * bz) * M.turn; tu.uMix.value = L.trail + (0.9 - L.trail) * bz; tu.uHue.value = L.hue + 0.03 * bz;
+    tu.uDecay.value = L.decay - 0.05 * bz; tu.uZoom.value = L.zoom - 0.02 * bz + M.breathe * 0.011 * Math.sin(TAU * (scene.beats ? tf : V.clock * 0.1)) * (1 - bz);      // chapter 3: the trails draw in and out with the beat tu.uRot.value = (L.rot + 0.003 * bz) * M.turn; tu.uMix.value = L.trail + (0.9 - L.trail) * bz; tu.uHue.value = L.hue + 0.03 * bz; tu.uSpin.value = M.hue * L.fx;       // (chapter 4: every echo of the trails turns its colours a little further round the wheel)
     const [bx, by] = V.toScreen(sat[0], sat[1]);
     tu.uBurst.value.set(0.5 + (bx / V.css.w - 0.5) * Math.min(1, bz * 2), 0.5 + (1 - by / V.css.h - 0.5) * Math.min(1, bz * 2), scene.burstN || mood.burstN || mood.fold, bz);
     bloom.enabled = Q.bloom; bloom.strength = L.bloom + 0.05 * bz;
-    lensU.uChroma.value = Q.lens ? L.chroma : 0; lensU.uGrain.value = Q.lens ? L.grain : 0; lensU.uTime.value = V.clock; lensU.uDim.value = V.dim;
+    lensU.uChroma.value = Q.lens ? L.chroma * M.chroma : 0; lensU.uGrain.value = Q.lens ? L.grain : 0; lensU.uTime.value = V.clock; lensU.uDim.value = V.dim;
     composer.render(dt);
   };
 

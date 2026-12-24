@@ -5,7 +5,8 @@ import { fmt } from '../../../../shared/format.js';
 import { icon } from './icons.js';
 import { paintThumb } from './thumb.js';
 import { controlsLine } from '../input.js';
-import { mapLayout, MAP_WIDE } from '../render/scenes.js';
+import { mapLayout, MAP_WIDE, strandOf } from '../render/scenes.js';
+import { GLASS, TAPS } from '../free.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const minutes = s => (s < 90 ? `${fmt(Math.max(1, Math.round(s)), { decimals: 0 })} s` : `${fmt(Math.round(s / 60), { decimals: 0 })} min`);
@@ -20,7 +21,9 @@ export function createScreens(app) {
     <section class="pg-screen pg-levels" data-screen="levels" hidden></section>
     <div class="pg-hud" data-screen="play" hidden></div>
     <section class="pg-screen pg-passage" data-screen="passage" hidden></section>
-    <section class="pg-screen pg-chapter" data-screen="chapter" hidden></section>`;
+    <section class="pg-screen pg-chapter" data-screen="chapter" hidden></section>
+    <div class="pg-hud pg-free" data-screen="free" hidden></div>
+    <section class="pg-screen pg-passage pg-ending" data-screen="ending" hidden></section>`;
   const el = name => ui.querySelector(`[data-screen="${name}"]`);
   const S = {};
 
@@ -56,7 +59,10 @@ export function createScreens(app) {
       </div>
       <nav class="pg-title-nav">
         <button type="button" class="pg-btn pg-main pg-play" data-act="play" data-first>${icon('play', 20)}<span><b>${any ? 'Continue' : 'Play'}</b>${next ? `<small>${esc(next.chapterName)} · ${next.no} · ${esc(next.name)}</small>` : ''}</span></button>
-        <button type="button" class="pg-btn" data-act="levels">${icon('levels', 20)}<span><b>Levels</b></span></button>
+        <div class="pg-title-pair">
+          <button type="button" class="pg-btn" data-act="levels">${icon('levels', 20)}<span><b>Levels</b></span></button>
+          ${app.freeOpen() ? `<button type="button" class="pg-btn" data-act="free">${icon('wave', 20)}<span><b>Open Water</b></span></button>` : ''}
+        </div>
         <div class="pg-title-row">
           <button type="button" class="pg-chip" data-act="settings">${icon('settings', 18)}Settings</button>
           <button type="button" class="pg-chip" data-act="news" data-news>${icon('news', 18)}What's new<i class="pg-dot" hidden></i></button>
@@ -80,7 +86,8 @@ export function createScreens(app) {
     const head = ch
       ? `<small class="pg-eyebrow">Chapter ${c + 1}</small><h3>${esc(ch.name)}</h3><p>${esc(ch.line)}</p><span class="pg-count">${done} of ${lvls.length}</span>`
       : `<small class="pg-eyebrow">Later</small><h3>Still to come</h3><p>More water, further out.</p>`;
-    const later = ch ? '' : `<ul class="pg-laters">${(book.later || []).map((l, i) => `<li class="pg-later" data-mood="${esc(l.id)}"><small class="pg-eyebrow">Chapter ${book.chapters.length + i + 1}</small><b>${esc(l.name)}</b><span>${esc(l.line)}</span><em>Later</em></li>`).join('')}</ul>`;
+    const later = ch ? '' : `<ul class="pg-laters">${(book.later || []).map((l, i) => `<li class="pg-later" data-mood="${esc(l.id)}"><small class="pg-eyebrow">Chapter ${book.chapters.length + i + 1}</small><b>${esc(l.name)}</b><span>${esc(l.line)}</span><em>Later</em></li>`).join('')}
+      ${app.endingOpen() ? `<li class="pg-later-act"><button type="button" class="pg-btn" data-act="ending">${icon('play', 18)}<span><b>Watch the ending</b><small>The water so far, played out</small></span></button></li>` : ''}</ul>`;
     el('levels').innerHTML = `
       <header class="pg-bar"><button type="button" class="pg-round" data-act="title" aria-label="Back to the title">${icon('back')}</button><h2>Levels</h2><button type="button" class="pg-round" data-act="menu" aria-label="Menu">${icon('menu')}</button></header>
       <div class="pg-map-head" data-map-head>${head}</div>
@@ -98,7 +105,7 @@ export function createScreens(app) {
         <button type="button" class="pg-round" data-act="page-next" aria-label="The chapter after" ${page === pages.length - 1 ? 'disabled' : ''} ${ch && !lvls.some(l => l.id === next?.id) ? 'data-first' : ''}>${icon('next')}${key('E', 'RB')}</button>
       </nav>`;
     const spots = ch ? mapLayout(ch.map || 'path', lvls.length, { wide: S.wideMap() }) : [];
-    S.map = { page, chapter: ch?.id || null, mood: ch?.id || book.later?.[0]?.id || null, nodes: lvls.map((l, i) => ({ id: l.id, x: spots[i][0], y: spots[i][1], state: solved[l.id] ? 'solved' : open.has(l.id) ? 'open' : 'locked' })) };
+    S.map = { page, chapter: ch?.id || null, mood: ch?.id || book.later?.[0]?.id || null, nodes: lvls.map((l, i) => ({ id: l.id, x: spots[i][0], y: spots[i][1], side: strandOf(spots[i], S.wideMap()), state: solved[l.id] ? 'solved' : open.has(l.id) ? 'open' : 'locked' })) };
     S.placeMap();
     const first = el('levels').querySelector('[data-first]:not(:disabled)') || el('levels').querySelector('.pg-pagedot[aria-current]');
     if (first && app.input?.device !== 'touch') try { first.focus({ preventScroll: true }); } catch { /* not focusable */ }
@@ -134,7 +141,7 @@ export function createScreens(app) {
       <header class="pg-top">
         <button type="button" class="pg-round" data-act="menu" aria-label="Menu">${icon('menu')}${key('Esc', 'Start')}</button>
         <div class="pg-where"><small>${esc(lv.chapterName)} · ${lv.no} of ${lv.of}</small><b>${esc(lv.name)}</b>
-          <div class="pg-pips" data-pips role="img" aria-label="">${lv.targets.map(t => `<i class="pg-pip ${t.want === 'still' ? 'is-hollow' : 'is-bud'}"></i>`).join('')}</div></div>
+          <div class="pg-pips" data-pips role="img" aria-label="">${lv.targets.map(t => `<i class="pg-pip ${t.want === 'still' ? 'is-hollow' : 'is-bud'}${t.want !== 'still' && lv.tones ? [' is-rose', ' is-blue', ' is-white'][t.tone || 0] : ''}"></i>`).join('')}</div></div>
         <button type="button" class="pg-round" data-act="restart" aria-label="Start over">${icon('restart')}${key('R', 'X')}</button>
       </header>
       <div class="pg-foot">
@@ -152,7 +159,7 @@ export function createScreens(app) {
       </div>`;
     S.device(app.input?.device || 'touch');
   };
-  S.device = d => { document.documentElement.dataset.device = d; const k = el('play').querySelector('[data-keys]'); if (k) k.textContent = controlsLine(d, !!app.play.level?.sources.some(x => x.tunes)); };
+  S.device = d => { document.documentElement.dataset.device = d; for (const k of ui.querySelectorAll('[data-keys]')) k.textContent = controlsLine(d, app.play.verb, !!k.closest('.pg-free')); };
   S.line = text => { const p = el('play').querySelector('[data-line]'); if (p) { p.textContent = text; p.classList.remove('is-new'); void p.offsetWidth; p.classList.add('is-new'); } };
   /**
    * The row of pips under the level's name: one per target, each filling as its target nears content (a bud's light,
@@ -192,6 +199,7 @@ export function createScreens(app) {
       <h2>${esc(ch.name)}</h2>
       <div class="pg-strip">${lvls.map(l => `<canvas width="72" height="72" data-thumb="${esc(l.id)}" aria-label="${esc(l.name)}"></canvas>`).join('')}</div>
       <dl class="pg-stats"><div><dt>Levels</dt><dd>${rows.length} of ${lvls.length}</dd></div><div><dt>Time</dt><dd>${minutes(secs)}</dd></div><div><dt>Moves</dt><dd>${fmt(moves, { decimals: 0 })}</dd></div></dl>
+      ${app.book.chapters.indexOf(ch) === 0 ? '<p><b>Open Water</b> is now on the title: the same water with nothing to solve.</p>' : ''}
       ${nextCh ? `<p>Next comes <b>${esc(nextCh.name)}</b>: ${about}.${built ? '' : ' It arrives in a later update.'}</p>` : ''}
       <div class="pg-choice">${built
         ? `<button type="button" class="pg-btn" data-act="levels">${icon('levels', 18)}<span><b>Levels</b></span></button><button type="button" class="pg-btn pg-main" data-act="chapter-next" data-chapter="${esc(built.id)}" data-first><span><b>Go on</b></span>${icon('next', 18)}</button>`
@@ -216,6 +224,65 @@ export function createScreens(app) {
     if (!card || !card.hidden) return;
     card.hidden = false; el('passage').querySelector('.pg-pass-skip').hidden = true;
     if (app.input?.device !== 'touch') try { card.querySelector('[data-act="enter"]').focus({ preventScroll: true }); } catch { /* gone */ }
+  };
+
+  // ---- Open Water: the field with nothing to solve; a tray of six tools under it
+  S.free = () => {
+    el('free').innerHTML = `
+      <header class="pg-top">
+        <button type="button" class="pg-round" data-act="menu" aria-label="Menu">${icon('menu')}${key('Esc', 'Start')}</button>
+        <div class="pg-where"><small data-free-mood></small><b>Open Water</b></div>
+        <button type="button" class="pg-round" data-act="title" aria-label="Back to the title">${icon('home')}</button>
+      </header>
+      <p class="pg-keys pg-free-keys" data-keys></p>
+      <div class="pg-tray" data-tray role="group" aria-label="Tools"></div>`;
+    S.freeTray(); S.device(app.input?.device || 'touch');
+  };
+  /** The tray as the setup stands: lights (fewer / more), glass, what a tap does, whose water, the fold, Save picture. */
+  S.freeTray = () => {
+    const tray = el('free').querySelector('[data-tray]'), F = app.free;
+    if (!tray || !F) return;
+    const had = document.activeElement?.closest?.('[data-tray]') ? document.activeElement.dataset.act : null;
+    const moodName = app.book.chapters.find(c => c.id === F.mood)?.name || '', max = GLASS[F.glass].lights;
+    const tile = (act, label, value, extra = '') => `<button type="button" class="pg-tile" data-act="${act}" ${extra}><small>${label}</small><b>${esc(value)}</b></button>`;
+    tray.innerHTML = `
+      ${tile('free-lights', 'Lights', `${F.n} of ${max}`, max < 2 ? 'disabled' : '')}
+      ${tile('free-glass', 'Glass', GLASS[F.glass].name)}
+      ${tile('free-tap', 'A tap', TAPS[F.tap])}
+      ${tile('free-mood', 'Water', moodName, app.freeMoods().length < 2 ? 'disabled' : '')}
+      ${tile('free-fold', 'Fold', F.fold ? 'On' : 'Off', `aria-pressed="${F.fold}"`)}
+      ${tile('picture', 'Picture', 'Save', 'data-pic')}`;
+    el('free').querySelector('[data-free-mood]').textContent = moodName;
+    if (had) try { (tray.querySelector(`[data-act="${had}"]:not(:disabled)`) || tray.querySelector('button:not(:disabled)')).focus({ preventScroll: true }); } catch { /* gone */ }
+  };
+  /** Keys and a controller: H / Y moves the focus into the tray (and back to the water). */
+  S.freeFocus = on => { const b = el('free').querySelector('[data-tray] button:not(:disabled)'); try { if (on) b?.focus({ preventScroll: true }); else document.activeElement?.blur?.(); } catch { /* gone */ } };
+
+  // ---- the ending: the journey plays out behind this (main.js, render/scenes.js endingScene); the card comes when it is over
+  S.ending = () => {
+    const solved = app.save.solved, chs = app.book.chapters, later = app.book.later || [];
+    const rows = Object.values(solved), all = app.levels.filter(l => solved[l.id]);
+    const secs = all.reduce((a, l) => a + solved[l.id].seconds, 0), moves = all.reduce((a, l) => a + solved[l.id].moves, 0);
+    el('ending').innerHTML = `<button type="button" class="pg-pass-skip" data-act="ending-skip" aria-label="Skip to the end"></button>
+      <div class="pg-pass-card pg-end-card" data-end hidden>
+        <small class="pg-eyebrow">The water so far</small>
+        <h2>Phaseglass</h2>
+        <ol class="pg-end-list">${chs.map(c => { const lv = app.levels.filter(l => l.chapter === c.id), n = lv.filter(l => solved[l.id]).length; return `<li class="${n === lv.length ? 'is-done' : 'is-part'}" data-mood="${esc(c.id)}"><i></i><b>${esc(c.name)}</b><span>${n} of ${lv.length}</span></li>`; }).join('')}${later.map(l => `<li class="is-later"><i></i><b>${esc(l.name)}</b><span>Still to come</span></li>`).join('')}</ol>
+        <dl class="pg-stats"><div><dt>Levels</dt><dd>${all.length} of ${app.levels.length}</dd></div><div><dt>Time</dt><dd>${minutes(secs)}</dd></div><div><dt>Moves</dt><dd>${fmt(moves, { decimals: 0 })}</dd></div></dl>
+        <div class="pg-choice">
+          <button type="button" class="pg-btn" data-act="levels">${icon('levels', 18)}<span><b>Levels</b></span></button>
+          <button type="button" class="pg-btn pg-main" data-act="${app.freeOpen() ? 'free' : 'title'}" data-end-go>${icon(app.freeOpen() ? 'wave' : 'home', 18)}<span><b>${app.freeOpen() ? 'Open Water' : 'Title'}</b></span></button>
+        </div>
+        <button type="button" class="pg-chip pg-end-again" data-act="ending">${icon('restart', 18)}Watch again</button>
+      </div>`;
+    void rows;
+  };
+  S.endingReady = () => {
+    const card = el('ending').querySelector('[data-end]');
+    if (!card || !card.hidden) return;
+    card.hidden = false; el('ending').querySelector('.pg-pass-skip').hidden = true;
+    app.save.seen.ending = true; app.persist();
+    if (app.input?.device !== 'touch') try { card.querySelector('[data-end-go]').focus({ preventScroll: true }); } catch { /* gone */ }
   };
 
   // a sideways swipe on the map turns the page

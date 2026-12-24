@@ -38,3 +38,21 @@ feel; never undo a tuned number silently.
   - **No rule of chapters 1-2 changed**: their levels in data/levels.json are byte for byte R1's (checked), the bot
     finishes all 15 again, and they were solved again in the page at 390 × 844. What did change there: an open bud is
     laid over the water in gold (was added to it: white under the glow).
+
+- 2026-12-24 (R3, Claude, phone-sized browser view only — still not played by a person or on a real iPhone):
+  - **Two colours of light** (chapter 4). Ripple spacing 2.4 for both in the first levels; Short Water sets rose 2.6
+    and blue 1.7, Prism 2.6 and 1.9 (the two lattices then drift against each other: moiré). A white bud reads the
+    dimmer of its two colours; a hollow the brighter.
+  - **Every chapter 4 answer forgives a 0.15-unit slip at least half the time** (as chapters 2-3); Two Tunings' answer
+    holds 1.4 s of each beat. Solve share runs 12 % (Two Waters) → 0.17 % (Prism); Either Or is a one-tap teaching
+    level (50 %), like Turnabout and Out of Tune.
+  - **Where both colours are bright the water turns pearl** (starts at 45 % of the dimmer colour, full at 95 %). First
+    tried from 22 % with a near-white pearl: the whole screen washed to grey-white under the glow. Now a mid grey with
+    strong oil-film tints, so the rose and the blue stay readable.
+  - **Trails turn their colours 0.16 radians further each echo on Vivid (0.32 on Wild)**, by a true turn round the
+    colour wheel. First tried by blending toward swapped channels: it greyed everything.
+  - **Touch feedback**: 6 ms for a light taken, 10 ms for a tap, 8 ms when a target fills, 14-60-14-60-22 for a solve.
+    Short on purpose (a tick, not a rumble). js/haptics.js PATTERNS.
+  - **The ending**: 6 s a chapter, 9 s for the ring, its card 6.2 s into the ring (30 s in all with four chapters); a
+    tap brings the card at once. js/render/scenes.js ENDING.
+  - **No rule or level of chapters 1-3 changed** (tests/r3.test.mjs holds a checksum of their level data).

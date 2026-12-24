@@ -1,5 +1,5 @@
 {
- "_doc": "Phaseglass levels. Units: the field is 9 wide and 16 tall, origin in the middle, y down. A light: x, y, move (fixed | free | rail [x1, y1, x2, y2]), flips (may be tapped to turn its ripples inside out), pitch (whole steps out of tune: lights of different pitch make the water beat), tunes (the pitches a tap steps it through). A mirror: a line x1, y1 → x2, y2 that lights the side to its left; ray 1 = it starts at (x1, y1), ray 2 = it ends at (x2, y2) (two of those from one point make a wedge); soft = dark glass, its image is turned inside out. wavelength = the ripple spacing of this level; mirrorDepth = how many times images are mirrored again (facing mirrors). A target wants \"bright\" (a bud) or \"still\" (a hollow). answer = one known solution per light (null = stays). A chapter: map = how its levels stand on the Levels screen (path | rose | tide). Made by tools/make-levels.mjs; hand edits are fine (tests/levels.test.mjs checks this file).",
+ "_doc": "Phaseglass levels. Units: the field is 9 wide and 16 tall, origin in the middle, y down. A light: x, y, move (fixed | free | rail [x1, y1, x2, y2]), flips (may be tapped to turn its ripples inside out), pitch (whole steps out of tune: lights of different pitch make the water beat), tunes (the pitches a tap steps it through). A mirror: a line x1, y1 → x2, y2 that lights the side to its left; ray 1 = it starts at (x1, y1), ray 2 = it ends at (x2, y2) (two of those from one point make a wedge); soft = dark glass, its image is turned inside out. wavelength = the ripple spacing of this level; mirrorDepth = how many times images are mirrored again (facing mirrors). tones = two families of light, each with its own wavelength (ripples only meet their own colour); the tone of a light = 0 (rose), 1 (blue) or 2 (both); hues = the colours a tap steps it through. A target wants \"bright\" (a bud; tone = the colour it wants, 2 = both at once) or \"still\" (a hollow: every colour). answer = one known solution per light (null = stays). A chapter: map = how its levels stand on the Levels screen (path | rose | tide | braid). Made by tools/make-levels.mjs; hand edits are fine (tests/levels.test.mjs checks this file).",
  "chapters": [
   {
    "id": "first-light",
@@ -868,14 +868,413 @@
      "wavelength": 2.4
     }
    ]
-  }
- ],
- "later": [
+  },
   {
    "id": "colours",
    "name": "Colours",
-   "line": "Red water only meets red water."
-  },
+   "line": "Two colours of light. Each only meets its own.",
+   "map": "braid",
+   "levels": [
+    {
+     "id": "two-waters",
+     "name": "Two Waters",
+     "hint": "Rose ripples only meet rose. Blue only meet blue.",
+     "sources": [
+      {
+       "x": -1.4,
+       "y": -3.8,
+       "move": "fixed",
+       "tone": 0
+      },
+      {
+       "x": 1.6,
+       "y": -3.2,
+       "move": "fixed",
+       "tone": 1
+      },
+      {
+       "x": -2.2,
+       "y": 4.4,
+       "move": "free",
+       "tone": 0
+      },
+      {
+       "x": 2.2,
+       "y": 4.8,
+       "move": "free",
+       "tone": 1
+      }
+     ],
+     "answer": [
+      null,
+      null,
+      {
+       "x": 0.9,
+       "y": -0.17
+      },
+      {
+       "x": -1.83,
+       "y": -2.21
+      }
+     ],
+     "targets": [
+      { "x": 2.8, "y": -1.5, "want": "bright" },
+      { "x": 1.3, "y": -4.7, "want": "bright", "tone": 1 }
+     ],
+     "tones": [
+      {
+       "wavelength": 2.4
+      },
+      {
+       "wavelength": 2.4
+      }
+     ]
+    },
+    {
+     "id": "shared-stone",
+     "name": "Shared Stone",
+     "hint": "A white light is both colours at once.",
+     "sources": [
+      {
+       "x": -2,
+       "y": -3.6,
+       "move": "fixed",
+       "tone": 0
+      },
+      {
+       "x": 2.2,
+       "y": -2.4,
+       "move": "fixed",
+       "tone": 1
+      },
+      {
+       "x": 0.4,
+       "y": 4.8,
+       "move": "free",
+       "tone": 2
+      }
+     ],
+     "answer": [
+      null,
+      null,
+      {
+       "x": -2.89,
+       "y": -1.92
+      }
+     ],
+     "targets": [
+      { "x": 2.2, "y": -0.7, "want": "bright" },
+      { "x": 2.6, "y": 1.9, "want": "bright", "tone": 1 }
+     ],
+     "tones": [
+      {
+       "wavelength": 2.4
+      },
+      {
+       "wavelength": 2.4
+      }
+     ]
+    },
+    {
+     "id": "white-bud",
+     "name": "White Bud",
+     "hint": "A white bud wants both colours together.",
+     "sources": [
+      {
+       "x": -2.4,
+       "y": -4,
+       "move": "fixed",
+       "tone": 0
+      },
+      {
+       "x": 2.4,
+       "y": -4,
+       "move": "fixed",
+       "tone": 1
+      },
+      {
+       "x": -1.8,
+       "y": 4.6,
+       "move": "free",
+       "tone": 0
+      },
+      {
+       "x": 1.8,
+       "y": 4.6,
+       "move": "free",
+       "tone": 1
+      }
+     ],
+     "answer": [
+      null,
+      null,
+      {
+       "x": 0.24,
+       "y": -0.72
+      },
+      {
+       "x": 2.24,
+       "y": 0.43
+      }
+     ],
+     "targets": [
+      { "x": -1, "y": -4.2, "want": "bright", "tone": 2 },
+      { "x": -1.1, "y": -0.4, "want": "bright" }
+     ],
+     "tones": [
+      {
+       "wavelength": 2.4
+      },
+      {
+       "wavelength": 2.4
+      }
+     ]
+    },
+    {
+     "id": "short-water",
+     "name": "Short Water",
+     "hint": "Blue ripples run closer together here.",
+     "sources": [
+      {
+       "x": -1.8,
+       "y": -3.8,
+       "move": "fixed",
+       "tone": 0
+      },
+      {
+       "x": 2,
+       "y": -2,
+       "move": "fixed",
+       "tone": 1
+      },
+      {
+       "x": 0.2,
+       "y": 4.8,
+       "move": "free",
+       "tone": 2
+      }
+     ],
+     "answer": [
+      null,
+      null,
+      {
+       "x": 0.28,
+       "y": -4.82
+      }
+     ],
+     "targets": [
+      { "x": 1.2, "y": 0.3, "want": "bright" },
+      { "x": -1, "y": 1.3, "want": "bright", "tone": 1 },
+      { "x": -1.3, "y": -0.8, "want": "still" }
+     ],
+     "tones": [
+      {
+       "wavelength": 2.6
+      },
+      {
+       "wavelength": 1.7
+      }
+     ]
+    },
+    {
+     "id": "either-or",
+     "name": "Either Or",
+     "hint": "Tap the ringed light to change its colour.",
+     "sources": [
+      {
+       "x": -2.2,
+       "y": -3.6,
+       "move": "fixed",
+       "tone": 0
+      },
+      {
+       "x": 2.4,
+       "y": -1.6,
+       "move": "fixed",
+       "tone": 1
+      },
+      {
+       "x": 0.3,
+       "y": 0.4,
+       "move": "fixed",
+       "tone": 2
+      },
+      {
+       "x": -0.8,
+       "y": 4,
+       "move": "fixed",
+       "tone": 0,
+       "hues": [
+        0,
+        1
+       ]
+      }
+     ],
+     "answer": [
+      null,
+      null,
+      null,
+      {
+       "tone": 1
+      }
+     ],
+     "targets": [
+      { "x": 0.4, "y": -0.9, "want": "bright" },
+      { "x": 0.5, "y": 4.8, "want": "bright", "tone": 1 },
+      { "x": 2.4, "y": -0.2, "want": "still" }
+     ],
+     "tones": [
+      {
+       "wavelength": 2.4
+      },
+      {
+       "wavelength": 2.4
+      }
+     ]
+    },
+    {
+     "id": "two-tunings",
+     "name": "Two Tunings",
+     "hint": "Only the rose water is out of tune.",
+     "sources": [
+      {
+       "x": -2,
+       "y": -4,
+       "move": "fixed",
+       "tone": 0
+      },
+      {
+       "x": -2.4,
+       "y": 4.4,
+       "move": "free",
+       "tone": 0,
+       "pitch": 1
+      },
+      {
+       "x": 2.2,
+       "y": -3,
+       "move": "fixed",
+       "tone": 1
+      },
+      {
+       "x": 3,
+       "y": 2.6,
+       "move": "rail",
+       "rail": [
+        3,
+        2.6,
+        -1,
+        4.6
+       ],
+       "tone": 1
+      }
+     ],
+     "answer": [
+      null,
+      {
+       "x": -1.46,
+       "y": 2.67
+      },
+      null,
+      {
+       "x": 1.36,
+       "y": 3.42
+      }
+     ],
+     "targets": [
+      { "x": 2.4, "y": -5.4, "want": "bright" },
+      { "x": -3.6, "y": 1.5, "want": "bright", "tone": 1 },
+      { "x": 2.2, "y": -1.6, "want": "still" }
+     ],
+     "tones": [
+      {
+       "wavelength": 2.4
+      },
+      {
+       "wavelength": 2.4
+      }
+     ]
+    },
+    {
+     "id": "prism",
+     "name": "Prism",
+     "hint": "",
+     "sources": [
+      {
+       "x": 2.4,
+       "y": -4.4,
+       "move": "fixed",
+       "tone": 0
+      },
+      {
+       "x": 2.8,
+       "y": 0.2,
+       "move": "fixed",
+       "tone": 1
+      },
+      {
+       "x": 0.6,
+       "y": 4.8,
+       "move": "free",
+       "tone": 2
+      },
+      {
+       "x": 3.2,
+       "y": 3,
+       "move": "rail",
+       "rail": [
+        3.2,
+        3,
+        -1.8,
+        3
+       ],
+       "tone": 0,
+       "hues": [
+        0,
+        1
+       ]
+      }
+     ],
+     "answer": [
+      null,
+      null,
+      {
+       "x": -1.9,
+       "y": 1.43
+      },
+      {
+       "x": 0.88,
+       "y": 3,
+       "tone": 1
+      }
+     ],
+     "targets": [
+      { "x": -1.7, "y": -2.6, "want": "bright" },
+      { "x": 1.1, "y": -0.9, "want": "bright", "tone": 1 },
+      { "x": -1.7, "y": -5.3, "want": "bright", "tone": 2 },
+      { "x": 0.2, "y": -4.2, "want": "still" }
+     ],
+     "tones": [
+      {
+       "wavelength": 2.6
+      },
+      {
+       "wavelength": 1.9
+      }
+     ],
+     "mirrors": [
+      {
+       "x1": -2.9,
+       "y1": 8,
+       "x2": -2.9,
+       "y2": -8
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "later": [
   {
    "id": "drift",
    "name": "Drift",

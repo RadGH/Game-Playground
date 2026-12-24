@@ -24,8 +24,20 @@ export const MOODS = {
     facet: 0, silk: 1, breathe: 1, shade: 1, turn: 1, fold: 2, burstN: 5,
     ui: { accent: '#ffb38a', accent2: '#9ff5e6', ice: '#c4fff4', deep: '#120509' },
   },
-  // (not built yet: the map's "still to come" page tints its cards with these)
-  colours: { ramp: [[0.3, 0.2, 0.9], [0.9, 0.2, 0.7], [0.2, 0.8, 0.9], [1.0, 1.0, 1.0]], bg: [0.02, 0.01, 0.04], facet: 0, shade: 1, turn: 1, fold: 6, ui: { accent: '#c9a8ff', accent2: '#8ab6ff', ice: '#ffe0a8', deep: '#0c0616' } },
+  // Colours: two lights that never meet — rose (wine in the still, crimson and coral between, peach where the ripples
+  // agree) and blue (midnight, azure, cyan, ice). Where both are bright the water turns pearl, shot through with the
+  // colours of oil on water; everywhere a faint lattice where the two sets of ripples cross. The trails turn their
+  // colours a little further at every echo (a rainbow tunnel on Vivid and Wild), the lens splits colour harder (a
+  // prism), the passage folds three ways and a solve blooms seven ways.
+  colours: {
+    ramp: [[0.4, 0.02, 0.16], [1.0, 0.05, 0.22], [1.0, 0.3, 0.12], [1.0, 0.72, 0.4]], rampB: [[0.02, 0.06, 0.5], [0.03, 0.3, 1.0], [0.05, 0.7, 1.0], [0.6, 0.95, 1.0]], bg: [0.01, 0.006, 0.028],
+    facet: 0, duo: 1, trailHue: 0.16, chroma: 2.2, shade: 1, turn: -1, fold: 3, burstN: 7,
+    ui: { accent: '#ffc9a3', accent2: '#8fd6ff', ice: '#e9dcff', deep: '#0b0616' },
+  },
+  // (not built yet: the map's "still to come" page tints its card with these)
+  // The ending's last picture: dusk colours again, brighter, and trails that turn right round the colour wheel as they
+  // echo — so the mandala passes through every chapter's colours
+  ending: { ramp: [[0.1, 0.3, 1.0], [0.7, 0.12, 1.0], [1.0, 0.26, 0.5], [1.0, 0.8, 0.42]], bg: [0.014, 0.01, 0.04], facet: 0, shade: 1, turn: 1, fold: 5, trailHue: 0.3, ui: { accent: '#ffe3a8', accent2: '#ffaabe', ice: '#c4f0ff', deep: '#070614' } },
   drift: { ramp: [[0.2, 0.2, 0.6], [0.4, 0.6, 0.9], [0.8, 0.9, 1.0], [1.0, 0.95, 0.8]], bg: [0.01, 0.012, 0.03], facet: 0, shade: 1, turn: 1, fold: 6, ui: { accent: '#cfe0ff', accent2: '#a8f0ff', ice: '#ffffff', deep: '#060914' } },
 };
 export const DEFAULT_MOOD = 'first-light';

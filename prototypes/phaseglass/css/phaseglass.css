@@ -205,3 +205,41 @@ html[data-device="pad"] .pg-k::after { content: attr(data-p); }
   .pg-node-name { font-size: 14px; }
   .pg-node-pic i { font-size: 18px; }
 }
+
+/* ---- R3: the title's second row, Open Water (the field with nothing to solve) and the ending */
+.pg-title-pair { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+.pg-title-pair .pg-btn { padding: 8px 16px; gap: 10px; white-space: nowrap; }
+.pg-free .pg-free-keys { position: absolute; left: 0; right: 0; bottom: calc(140px + var(--sab)); margin: 0; text-align: center; text-shadow: 0 1px 10px #070614, 0 0 3px #070614; }
+.pg-tray { position: absolute; left: 50%; bottom: calc(12px + var(--sab)); transform: translateX(-50%); width: min(520px, calc(100% - 20px - var(--sal) - var(--sar))); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; pointer-events: auto; }
+.pg-tile { box-sizing: border-box; min-height: 56px; padding: 5px 6px; border-radius: 18px; border: 1px solid var(--pg-edge); background: var(--pg-glass-strong); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; min-width: 0; transition: border-color .2s; }
+.pg-tile small { display: block; color: var(--pg-dim); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+.pg-tile b { display: block; max-width: 100%; font-weight: 400; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+button.pg-tile:hover { border-color: color-mix(in srgb, var(--pg-gold) 60%, transparent); }
+button.pg-tile:disabled { opacity: .45; cursor: default; }
+.pg-tile[aria-pressed="true"] { border-color: var(--pg-gold); }
+.pg-tile[aria-pressed="true"] b { color: var(--pg-gold); }
+.pg-tile[data-pic] b { color: var(--pg-gold); }
+.pg-later-act { list-style: none; margin-top: 6px; }
+.pg-later-act .pg-btn { width: 100%; box-sizing: border-box; justify-content: flex-start; }
+.pg-later-act small { display: block; color: var(--pg-dim); font-size: 14px; }
+.pg-ending { display: grid; place-items: center; }
+.pg-end-card { max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+.pg-end-list { list-style: none; margin: 4px 0 14px; padding: 0; display: grid; gap: 6px; text-align: left; }
+.pg-end-list li { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; padding: 7px 12px; border-radius: 14px; background: rgba(255, 255, 255, .05); }
+.pg-end-list i { width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--pg-dim); justify-self: center; }
+.pg-end-list .is-done i { border-color: #ffd98a; background: radial-gradient(circle, #ffe9b8 0 30%, #ffb648 70%); box-shadow: 0 0 10px rgba(255, 190, 90, .6); }
+.pg-end-list .is-part i { border-color: #ffd98a; background: linear-gradient(90deg, #ffc56a 50%, transparent 50%); }
+.pg-end-list .is-later i { border-style: dashed; }
+.pg-end-list b { font-weight: 400; font-size: 17px; }
+.pg-end-list span { color: var(--pg-dim); font-size: 14px; }
+.pg-end-list .is-later b { color: var(--pg-dim); }
+.pg-end-card .pg-choice { display: grid; grid-template-columns: 1fr 1.2fr; gap: 10px; }
+.pg-end-card .pg-choice .pg-btn { flex-direction: row; align-items: center; justify-content: center; gap: 8px; min-height: 54px; padding: 8px 12px; }
+.pg-end-again { margin: 8px auto 0; }
+.pg-still .pg-end-card { animation: none; }
+@media (max-height: 700px) { .pg-end-list li { padding: 5px 12px; } .pg-end-card .pg-stats { margin-bottom: 12px; } .pg-end-card h2 { font-size: 28px; } }
+@media (max-width: 359px) { .pg-tile b { font-size: 14px; } .pg-title-pair .pg-btn { padding: 8px 10px; } }
+/* chapter 4: a pip wears its bud's colour (and a blue one is squarer, a white one has a second ring: never colour alone) */
+.pg-pip.is-rose { --pip: #ff8f6b; } .pg-pip.is-blue { --pip: #6fd0ff; border-radius: 4px; } .pg-pip.is-white { --pip: #ffffff; outline: 1.5px solid rgba(255, 255, 255, .55); outline-offset: 2px; }
+.pg-pip.is-rose, .pg-pip.is-blue, .pg-pip.is-white { background: conic-gradient(var(--pip) calc(var(--v) * 360deg), rgba(241, 238, 255, .2) 0); }
+.pg-pip.is-rose.is-there, .pg-pip.is-blue.is-there, .pg-pip.is-white.is-there { filter: drop-shadow(0 0 5px var(--pip)); }

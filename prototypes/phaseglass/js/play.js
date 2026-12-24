@@ -1,6 +1,6 @@
 // Phaseglass: one level being played. No DOM, no drawing — the page, the node tests and the browser check all drive
 // this same object, so a test that solves a level travels the road a player does.
-import { evaluate, stepCharges, clampSource, canMove, canFlip, canTune, emitters, wavelengths, norm, turnOf, pitchSpread, TAU, DEFAULT_RULES } from './rules/field.js';
+import { evaluate, stepCharges, clampSource, canMove, canFlip, canTune, canHue, canTap, families, emitters, wavelengths, norm, turnOf, pitchSpread, TAU, DEFAULT_RULES } from './rules/field.js';
 import { startState, answerState } from './rules/levels.js';
 
 export function createPlay({ rules = DEFAULT_RULES, on = () => {} } = {}) {
@@ -9,18 +9,20 @@ export function createPlay({ rules = DEFAULT_RULES, on = () => {} } = {}) {
 
   P.load = level => {
     P.level = level; P.state = startState(level);
+    if (level.free) level.sources.forEach((d, i) => { P.state.sources[i].flip = !!d.flip; });      // (Open Water: a light keeps the way it was turned)
     P.charges = level.targets.map(() => 0); P.smooth = level.targets.map(() => 0); P.pulse = level.sources.map(() => 0);
     P.results = evaluate(level, P.state, R());
     P.solved = false; P.solvedFor = 0; P.moves = 0; P.seconds = 0; P.hint = null; P.hints = 0;
     P.kal = kaleidoscope(level);
     const buds = level.targets.filter(t => t.want !== 'still'), mid = buds.length ? buds : level.targets;
-    P.heart = [mid.reduce((a, t) => a + t.x, 0) / mid.length, mid.reduce((a, t) => a + t.y, 0) / mid.length];      // where the solve's bloom starts
+    P.heart = mid.length ? [mid.reduce((a, t) => a + t.x, 0) / mid.length, mid.reduce((a, t) => a + t.y, 0) / mid.length] : [0, 0];      // where the solve's bloom starts
     P.picked = level.sources.findIndex(canMove);
-    if (P.picked < 0) P.picked = level.sources.findIndex(d => canFlip(d) || canTune(d));
-    P.beats = level.sources.some(d => d.pitch || canTune(d));                      // a level whose water can beat (chapter 3)
+    if (P.picked < 0) P.picked = level.sources.findIndex(canTap);
+    P.beats = level.sources.some(d => d.pitch || canTune(d));
+    P.verb = level.sources.some(canTune) ? 'tunes' : level.sources.some(canHue) ? 'colours' : 'turns';      // what a tap does here (the line under the field)                      // a level whose water can beat (chapter 3)
     on('load', level);
   };
-  P.usable = i => { const d = P.level?.sources[i]; return !!d && (canMove(d) || canFlip(d) || canTune(d)); };
+  P.usable = i => { const d = P.level?.sources[i]; return !!d && (canMove(d) || canTap(d)); };
 
   /** The usable light nearest a point, within `reach` units (-1 = none). */
   P.nearest = (x, y, reach = 1.2) => {
@@ -54,10 +56,19 @@ export function createPlay({ rules = DEFAULT_RULES, on = () => {} } = {}) {
     if (P.hint && P.hint.i === i && P.hint.pitch === s.pitch && !canMove(def)) P.hint = null;
     on('tune', i); return true;
   };
-  /** A tap on a light: it turns inside out, or steps its pitch — whichever this light does. */
+  /** A tap on a light that changes colour: it steps to the next colour in its list (and round again). */
+  P.hue = i => {
+    const def = P.level.sources[i], s = P.state.sources[i];
+    if (!def || !canHue(def)) return false;
+    s.tone = def.hues[(def.hues.indexOf(s.tone) + 1) % def.hues.length]; P.pulse[i] = 1; P.moves++;
+    if (P.hint && P.hint.i === i && P.hint.tone === s.tone && !canMove(def)) P.hint = null;
+    on('hue', i); return true;
+  };
+  /** A tap on a light: it turns inside out, steps its pitch or changes colour — whichever this light does. */
   P.flip = i => {
     const def = P.level.sources[i];
     if (def && canTune(def)) return P.tune(i);
+    if (def && canHue(def)) return P.hue(i);
     if (!def || !canFlip(def)) return false;
     P.state.sources[i].flip = !P.state.sources[i].flip; P.pulse[i] = 1; P.moves++;
     if (P.hint && P.hint.i === i && P.hint.flip === P.state.sources[i].flip && !canMove(def)) P.hint = null;
@@ -85,18 +96,18 @@ export function createPlay({ rules = DEFAULT_RULES, on = () => {} } = {}) {
   /** True when every light is where (and as) the level's listed answer has it. */
   P.atAnswer = () => {
     const ans = answerState(P.level);
-    return P.level.sources.every((d, i) => { const a = ans.sources[i], s = P.state.sources[i]; return !(canMove(d) && Math.hypot(a.x - s.x, a.y - s.y) > 0.12) && !(canFlip(d) && a.flip !== s.flip) && !(canTune(d) && a.pitch !== s.pitch); });
+    return P.level.sources.every((d, i) => { const a = ans.sources[i], s = P.state.sources[i]; return !(canMove(d) && Math.hypot(a.x - s.x, a.y - s.y) > 0.12) && !(canFlip(d) && a.flip !== s.flip) && !(canTune(d) && a.pitch !== s.pitch) && !(canHue(d) && a.tone !== s.tone); });
   };
 
   /** The next light that is not where the level's listed answer puts it → { i, x, y, flip } (null = nothing to show). */
   P.showHint = () => {
     const ans = answerState(P.level);
     const list = P.level.sources.map((d, i) => ({ d, i, a: ans.sources[i], s: P.state.sources[i] }))
-      .filter(o => (canMove(o.d) && Math.hypot(o.a.x - o.s.x, o.a.y - o.s.y) > 0.12) || (canFlip(o.d) && o.a.flip !== o.s.flip) || (canTune(o.d) && o.a.pitch !== o.s.pitch));
+      .filter(o => (canMove(o.d) && Math.hypot(o.a.x - o.s.x, o.a.y - o.s.y) > 0.12) || (canFlip(o.d) && o.a.flip !== o.s.flip) || (canTune(o.d) && o.a.pitch !== o.s.pitch) || (canHue(o.d) && o.a.tone !== o.s.tone));
     if (!list.length) { P.hint = null; return null; }
     const next = list.find(o => o.i !== P.hint?.i) || list[0];
     P.hints++;
-    P.hint = { i: next.i, x: next.a.x, y: next.a.y, flip: next.a.flip, pitch: next.a.pitch, needsFlip: canFlip(next.d) && next.a.flip !== next.s.flip, needsTune: canTune(next.d) && next.a.pitch !== next.s.pitch, needsMove: canMove(next.d) };
+    P.hint = { i: next.i, x: next.a.x, y: next.a.y, flip: next.a.flip, pitch: next.a.pitch, needsFlip: canFlip(next.d) && next.a.flip !== next.s.flip, needsTune: canTune(next.d) && next.a.pitch !== next.s.pitch, tone: next.a.tone, needsHue: canHue(next.d) && next.a.tone !== next.s.tone, needsMove: canMove(next.d) };
     on('hint', P.hint); return P.hint;
   };
 
@@ -119,10 +130,10 @@ export function createPlay({ rules = DEFAULT_RULES, on = () => {} } = {}) {
     const ems = emitters(lv, P.state), lam = wavelengths(lv, r);
     const toneN = [0, 0]; for (const e of ems) toneN[e.tone ? 1 : 0]++;
     return {
-      emitters: ems, turn: turnOf(P.state, r), beats: P.beats, k: [TAU / lam[0], TAU / (lam[1] || lam[0])], toneN, norm: [norm(toneN[0]), norm(toneN[1])],
+      emitters: ems, turn: turnOf(P.state, r), beats: P.beats, duo: families(lv) === 2 ? 1 : 0, k: [TAU / lam[0], TAU / (lam[1] || lam[0])], toneN, norm: [norm(toneN[0]), norm(toneN[1])],
       kal: P.kal, burstN: P.kal ? Math.round(TAU / P.kal.seg) : 0, solveAt: P.heart,
-      sources: lv.sources.map((d, i) => ({ x: P.state.sources[i].x, y: P.state.sources[i].y, kind: d.move === 'fixed' ? 0 : d.move === 'free' ? 1 : 2, flip: P.state.sources[i].flip, picked: i === P.picked && !P.solved, flips: canFlip(d), pulse: P.pulse[i], pitch: P.state.sources[i].pitch || 0, tunes: canTune(d) ? d.tunes.length : 0, tuneAt: canTune(d) ? d.tunes.indexOf(P.state.sources[i].pitch) : 0 })),
-      targets: lv.targets.map((t, i) => ({ x: t.x, y: t.y, still: t.want === 'still', fill: P.charges[i], I: P.smooth[i] })),
+      sources: lv.sources.map((d, i) => ({ x: P.state.sources[i].x, y: P.state.sources[i].y, kind: d.move === 'fixed' ? 0 : d.move === 'free' ? 1 : 2, flip: P.state.sources[i].flip, picked: i === P.picked && !P.solved, flips: canFlip(d), pulse: P.pulse[i], pitch: P.state.sources[i].pitch || 0, tunes: canTune(d) ? d.tunes.length : 0, tuneAt: canTune(d) ? d.tunes.indexOf(P.state.sources[i].pitch) : 0, tone: P.state.sources[i].tone || 0, hues: canHue(d) ? d.hues : null })),
+      targets: lv.targets.map((t, i) => ({ x: t.x, y: t.y, still: t.want === 'still', fill: P.charges[i], I: P.smooth[i], tone: t.tone || 0 })),
       rails: lv.sources.filter(d => d.move === 'rail').map(d => d.rail),
       mirrors: lv.mirrors || [],
       hint: P.hint ? { x: P.hint.x, y: P.hint.y, a: 1, ...(P.hint.needsMove ? { fx: P.state.sources[P.hint.i].x, fy: P.state.sources[P.hint.i].y } : {}) } : null,

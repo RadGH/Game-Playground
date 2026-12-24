@@ -12,6 +12,9 @@
 // together and lets its arrow drift one whole turn every 1 / rules.beat seconds, so two lights of different pitch make
 // wide fringes that sweep slowly across the water (beats): the brightness at a spot rises and falls in time.
 // `state.t` is the level's clock in seconds. Lights of one pitch hold still against each other, as before.
+// R3 — colours: a level may have two families of light ("tone" 0 and 1, `level.tones`). Ripples only add up or cancel
+// inside their own colour. A light is of one colour, or of both (tone 2: one light in each family); some change colour
+// on a tap (`hues`). A bud wants its own colour, a white bud (tone 2) both at once; a hollow wants every colour still.
 // What the shader draws is this same sum (render/shaders.js), so what players see is what is measured.
 
 export const TAU = Math.PI * 2;
@@ -46,8 +49,9 @@ export function mirrorSide(x, y, m) { return (m.x2 - m.x1) * (y - m.y1) - (m.y2 
 export function emitters(level, state, cap = MAX_EMITTERS) {
   const out = [];
   level.sources.forEach((def, i) => {
-    const s = state.sources[i];
-    out.push({ x: s.x, y: s.y, sign: s.flip ? -1 : 1, tone: def.tone || 0, pitch: s.pitch ?? def.pitch ?? 0, real: true, of: i });
+    const s = state.sources[i], tone = s.tone ?? def.tone ?? 0;
+    // R3 — colours: a light of both colours (tone 2) is one light in each family
+    for (const k of tone === 2 ? [0, 1] : [tone]) out.push({ x: s.x, y: s.y, sign: s.flip ? -1 : 1, tone: k, pitch: s.pitch ?? def.pitch ?? 0, real: true, of: i });
   });
   const mirrors = level.mirrors || [];
   if (!mirrors.length) return out;
@@ -98,7 +102,8 @@ function measure(level, ems, lam, turn, rules) {
   return level.targets.map(t => {
     let I;
     if (t.want === 'still') { I = 0; for (let k = 0; k < lam.length; k++) I = Math.max(I, intensityAt(t.x, t.y, ems, k, lam[k], turn)); }
-    else I = intensityAt(t.x, t.y, ems, t.tone || 0, lam[t.tone || 0], turn);
+    else if (t.tone === 2) I = Math.min(intensityAt(t.x, t.y, ems, 0, lam[0], turn), intensityAt(t.x, t.y, ems, 1, lam[1] ?? lam[0], turn));      // a white bud wants both colours at once
+    else I = intensityAt(t.x, t.y, ems, t.tone || 0, lam[t.tone || 0] ?? lam[0], turn);
     return { I, want: t.want, ok: t.want === 'still' ? I <= rules.still : I >= rules.bright };
   });
 }
@@ -111,14 +116,17 @@ export function shortfall(level, state, rules = DEFAULT_RULES) {
 }
 
 /** True when the lights of a state are not all of one pitch: the water beats (its brightness changes in time). */
-export function beating(level, state) {
-  const p = level.sources.map((d, i) => state.sources[i].pitch ?? d.pitch ?? 0);
-  return p.some(v => v !== p[0]);
-}
+export function beating(level, state) { return pitchSpread(level, state) > 0; }
 /** The widest gap in pitch between the lights of a state, in steps (0 = in tune: the water holds still). */
 export function pitchSpread(level, state) {
-  const p = level.sources.map((d, i) => state.sources[i].pitch ?? d.pitch ?? 0);
-  return Math.max(...p) - Math.min(...p);
+  // (R3: only lights of one colour beat against each other, so the gap is measured inside each colour)
+  let spread = 0;
+  for (const k of [0, 1]) {
+    const p = [];
+    level.sources.forEach((d, i) => { const tone = state.sources[i].tone ?? d.tone ?? 0; if (tone === k || tone === 2) p.push(state.sources[i].pitch ?? d.pitch ?? 0); });
+    if (p.length > 1) spread = Math.max(spread, Math.max(...p) - Math.min(...p));
+  }
+  return spread;
 }
 
 /**
@@ -201,3 +209,9 @@ export const canMove = def => def.move === 'free' || def.move === 'rail' || def.
 export const canFlip = def => !!def.flips;
 /** A light that can be tuned: a tap steps it through `tunes` (a list of pitches, its starting one among them). */
 export const canTune = def => Array.isArray(def.tunes) && def.tunes.length > 1;
+/** A light whose colour a tap changes: it steps through `hues` (0 = the first colour, 1 = the second, 2 = both). */
+export const canHue = def => Array.isArray(def.hues) && def.hues.length > 1;
+/** A light a tap changes in some way (it turns, tunes or changes colour: one of the three). */
+export const canTap = def => canFlip(def) || canTune(def) || canHue(def);
+/** How many colours of light a level has (1, or 2 from chapter 4). */
+export const families = level => (Array.isArray(level.tones) && level.tones.length > 1 ? 2 : 1);

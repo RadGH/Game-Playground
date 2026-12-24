@@ -21,8 +21,8 @@ uniform vec2 uK;              // 2 pi / wavelength, per colour family
 uniform vec2 uToneN;          // how many sources each family has
 uniform vec2 uNorm;           // what each family's summed arrows are measured against (rules/field.js norm)
 uniform vec4 uSrc[6];         // the real lights: x, y, kind (0 fixed, 1 free, 2 rail), flipped
-uniform vec4 uSrcB[6];        // picked, can flip, grab pulse, -
-uniform vec4 uSrcC[6];        // pitch (steps out of tune), how many pitches a tap steps through (0 = none), which one it is on, its beat (-1..1)
+uniform vec4 uSrcB[6];        // picked, can flip, grab pulse, its colour (0 the first, 1 the second, 2 both)
+uniform vec4 uSrcC[6];        // pitch (steps out of tune), how many pitches a tap steps through (0 = none; negative = that many COLOURS instead), which one it is on, its beat (-1..1)
 uniform int uSrcCount;
 uniform vec4 uTg[8];          // targets: x, y, want (0 bud, 1 hollow), fill 0..1
 uniform float uTgI[8];        // brightness at each target (smoothed)
@@ -41,6 +41,10 @@ uniform vec2 uGate;           // bud threshold, hollow threshold
 uniform float uSpeed;         // ripple speed, radians a second
 uniform float uPal;           // palette shift
 uniform vec3 uRamp[4];        // the chapter's colours, still water → bright water
+uniform vec3 uRampB[4];       // the second family's colours (chapter 4: two colours of light)
+uniform float uDuo;           // 0 = one colour of light; 1 = two: each family wears its own ramp, and where both are bright the water turns pearl
+uniform float uTgB[8];        // the colour each target wants: 0 the first, 1 the second, 2 both (a white bud)
+uniform vec4 uSrcD[6];        // a light that changes colour on a tap: the colours of its beads (up to three), -
 uniform vec3 uBg;             // the chapter's dark
 uniform float uFacet;         // 0 = liquid, 1 = cut glass (the chapter's flavour)
 uniform float uSilk;          // 0 = none, 1 = shot silk: fine threads of the same waves, five times finer, shimmer inside the fringes (chapter 3)
@@ -61,6 +65,14 @@ vec3 pal(float u) {
   c = mix(c, uRamp[2], smoothstep(1.0, 2.0, u));
   return mix(c, uRamp[3], smoothstep(2.0, 3.0, u));
 }
+vec3 palB(float u) {
+  u = (1.0 - abs(1.0 - mod(u, 2.0))) * 3.0;
+  vec3 c = mix(uRampB[0], uRampB[1], smoothstep(0.0, 1.0, u));
+  c = mix(c, uRampB[2], smoothstep(1.0, 2.0, u));
+  return mix(c, uRampB[3], smoothstep(2.0, 3.0, u));
+}
+// the colour a piece of family t wears (0, 1, 2 = both): the families' own bright colours, white for both
+vec3 famCol(float t) { return t < 0.5 ? mix(uRamp[2], vec3(1.0), 0.3) : t < 1.5 ? mix(uRampB[2], vec3(1.0), 0.3) : vec3(1.0, 0.98, 0.94); }
 float line(float d, float w, float px) { return 1.0 - smoothstep(w, w + px * 1.6, abs(d)); }
 float segDist(vec2 p, vec4 s) { vec2 a = s.xy, b = s.zw, ab = b - a; float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-5), 0.0, 1.0); return length(p - a - ab * t); }
 float boxDist(vec2 p, vec2 h, float r) { vec2 q = abs(p) - h + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
@@ -93,8 +105,9 @@ void main() {
   }
   float I0 = dot(A0, A0) / max(1.0, uNorm.x);
   float I1 = dot(A1, A1) / max(1.0, uNorm.y);
-  float w0 = cos(atan(A0.y, A0.x) - uTime * uSpeed);          // the ripple travelling outward, -1..1
-  float w1 = cos(atan(A1.y, A1.x) - uTime * uSpeed * 1.13);
+  float a0 = atan(A0.y, A0.x), a1 = atan(A1.y, A1.x);
+  float w0 = cos(a0 - uTime * uSpeed);          // the ripple travelling outward, -1..1
+  float w1 = cos(a1 - uTime * uSpeed * 1.13);
 
   // the solve's bloom runs outward from the buds: a soft front, never a flash
   float solve = 0.0;
@@ -111,10 +124,25 @@ void main() {
   float silk = uSilk * (0.45 + 0.55 * vivid), th = clamp(dot(S0, S0) / max(1.0, uNorm.x), 0.0, 1.0);
   vec3 c0 = pal(shift + sqrt(min(I0, 1.0)) + 0.14 * w0 * vivid + silk * 0.2 * (th - 0.45));
   vec3 c1 = pal(shift + sqrt(min(I1, 1.0)) + 0.14 * w1 * vivid + 0.5);
+  if (uDuo > 0.001) c1 = mix(c1, palB(shift + sqrt(min(I1, 1.0)) + 0.14 * w1 * vivid), uDuo);
   vec3 col = uBg + pal(shift) * 0.05 * (1.0 - min(I0, 1.0)) * step(0.5, uToneN.x);      // still water keeps a breath of its own colour
   col += c0 * v0 * (0.64 + 0.36 * w0) * 1.05 * (1.0 - silk * 0.3 * (1.0 - th));
   col += vec3(0.3, 1.0, 0.86) * th * th * silk * (0.03 + 0.11 * (1.0 - min(I0, 1.0))) * step(0.5, uToneN.x);      // the sheen: sea-green threads, clearest where the water is still
   col += c1 * v1 * (0.64 + 0.36 * w1) * 1.05 * step(0.5, uToneN.y);
+  if (uDuo > 0.001 && uToneN.y > 0.5) {
+    // two colours of light: where both are bright the water turns pearl (the colour a white bud wants), shot through
+    // with the colours of a film of oil — they follow how far the two families' ripples are out of step, so they
+    // drift slowly and never jump — and everywhere a faint lattice where the two sets of ripples cross (moiré)
+    float dph = a0 - a1;
+    vec3 iris = 0.5 + 0.5 * cos(dph + uTime * 0.21 + vec3(0.0, 2.094, 4.189));
+    float ov = smoothstep(0.45, 0.95, min(v0, v1)) * uDuo;
+    col += palB(shift) * 0.05 * (1.0 - min(I1, 1.0)) * uDuo;
+    col = mix(col, (vec3(0.6, 0.58, 0.66) + 0.8 * (iris - 0.5)) * (0.78 + 0.22 * max(w0, w1)), ov * 0.7);
+    col *= 1.0 - 0.16 * ov;                                                  // (two colours add up: the pearl is held a little under them, so it never glows out to white)
+    col += iris * (0.5 + 0.5 * cos(3.0 * dph)) * sqrt(v0 * v1) * (0.05 + 0.09 * vivid + 0.1 * wild) * uDuo * (1.0 - ov);
+    float fw1 = fwidth(I1) + 1e-4;
+    col += vec3(0.86, 0.95, 1.0) * (1.0 - smoothstep(0.0, 1.4, abs(I1 - uGate.x) / fw1)) * 0.11 * vivid * uDuo;
+  }
   col += c0 * pow(max(w0, 0.0), 10.0) * sqrt(v0) * (0.16 + 0.14 * wild) * (1.0 - uFacet);       // bright crests
   col += mix(c0, vec3(1.0), 0.55) * edge0 * (0.2 + 0.12 * vivid);
   // the two thresholds as thin lines of glass: where a bud would open, where a hollow would calm
@@ -162,7 +190,9 @@ void main() {
     vec4 tg = uTg[i];
     vec2 q = p - tg.xy;
     float d = length(q);
-    float ti = uTgI[i], c = tg.w;
+    float ti = uTgI[i], c = tg.w, tt = uTgB[i];
+    vec3 fam = uDuo > 0.5 ? famCol(tt) : vec3(0.75, 0.8, 1.0);
+    float np = uDuo > 0.5 ? (tt < 0.5 ? 6.0 : tt < 1.5 ? 4.0 : 8.0) : 6.0;                 // a shape per colour too: six round petals, four long ones, eight for a white bud
     if (uSolve >= 0.0 && tg.z < 0.5) {                                        // the bloom: slow rings out of every bud
       float r = uSolve * 2.6;
       col += pal(shift + 0.8) * line(d - r, 0.03, px * 3.0) * exp(-uSolve * 0.85) * 0.5 * uRings;
@@ -174,11 +204,17 @@ void main() {
     if (tg.z < 0.5) {
       // a bud is its own gauge: the flower grows with the light, and its petal tips touch the ring exactly when it is bright enough
       float near = clamp(ti / uGate.x, 0.0, 1.0), there = smoothstep(0.9, 1.0, near);
-      col += vec3(0.75, 0.8, 1.0) * line(d - 0.6, 0.004 + 0.008 * there, px) * (0.2 + 0.5 * smoothstep(0.6, 1.0, near));
-      float petals = 0.5 + 0.5 * cos(ang * 6.0 + uClock * 0.35 * (1.0 + c));
-      float R = mix(0.2, 0.585, pow(near, 1.8)) * (0.64 + 0.36 * petals);
+      col += fam * line(d - 0.6, 0.004 + 0.008 * there, px) * (0.2 + 0.5 * smoothstep(0.6, 1.0, near)) * (1.0 + 1.2 * uDuo);
+      if (uDuo > 0.5) {                                                        // its colour stays readable when it is open and gold: a second ring, doubled for a white bud
+        col += fam * line(d - 0.69, 0.011, px) * 0.75;
+        if (tt > 1.5) col += mix(uRamp[2], vec3(1.0), 0.2) * line(d - 0.77, 0.009, px) * step(0.0, sin(ang * 4.0 + uClock * 0.2)) * 0.8 + mix(uRampB[2], vec3(1.0), 0.2) * line(d - 0.77, 0.009, px) * step(sin(ang * 4.0 + uClock * 0.2), 0.0) * 0.8;
+      }
+      float petals = 0.5 + 0.5 * cos(ang * np + uClock * 0.35 * (1.0 + c));
+      float deep = np < 5.0 ? 0.52 : 0.36;
+      float R = mix(0.2, 0.585, pow(near, 1.8)) * (1.0 - deep + deep * petals);
       // (R2: an open bud is a deep gold laid OVER the bright water, not added to it — added, the glow and the bright water under it washed it to white)
       vec3 bc = mix(mix(vec3(0.42, 0.48, 0.95), vec3(0.8, 0.78, 1.0), near), vec3(1.0, 0.74, 0.2), there);
+      if (uDuo > 0.5) bc = mix(mix(fam * 0.5, fam, near), vec3(1.0, 0.74, 0.2), there);
       float inside = smoothstep(R + px * 1.5, R - px * 1.5, d);
       col = mix(col, bc * mix(0.12 + 0.66 * min(ti, 1.0), 0.86 - 0.24 * smoothstep(0.0, R, d), there), inside * mix(0.88, 0.97, there));
       col = mix(col, bc * 0.9, line(d - R, 0.012, px) * (0.55 + 0.45 * c) * mix(0.0, 0.9, there));
@@ -213,13 +249,23 @@ void main() {
     float ang = atan(q.y, q.x);
     vec4 tn = uSrcC[i];
     vec3 lc = s.w > 0.5 ? vec3(0.62, 0.84, 1.0) : vec3(1.0, 0.96, 0.86);              // a turned light glows cool
+    float dc = d;                                                              // (the core's own shape)
+    if (uDuo > 0.5) {                                                          // two colours of light: a light wears its colour, and a shape with it (round, a diamond, a round heart in a diamond for both)
+      lc = famCol(b.w);
+      float dia = (abs(q.x) + abs(q.y)) * 0.74;
+      if (b.w > 0.5 && b.w < 1.5) dc = dia;
+      if (b.w > 1.5) col += mix(uRampB[2], vec3(1.0), 0.3) * line(dia - 0.2, 0.012, px) * 0.95;
+      col = mix(col, vec3(0.01, 0.008, 0.03), smoothstep(0.42, 0.14, d) * 0.5);                // a little dark round it, so it reads on bright water
+      col += lc * line(d - 0.3, 0.011, px) * 0.85 * step(s.z, 0.5);
+    }
     lc = mix(lc, tn.x > 0.0 ? vec3(1.0, 0.56, 0.74) : vec3(0.5, 1.0, 0.9), min(1.0, abs(tn.x) * 0.6));     // out of tune: sharp glows rose, flat glows sea green
     float core = s.z > 0.5 ? 0.17 : 0.13;
     col += lc * exp(-d * d * 5.5) * (s.w > 0.5 ? 0.42 : 0.6);
     if (s.w > 0.5) {                                                         // flipped: a dark heart in a bright ring
-      col = mix(col, vec3(0.02, 0.02, 0.06), smoothstep(core, core - px * 2.0, d));
-      col += lc * (line(d - core + 0.01, 0.022, px) + smoothstep(0.055, 0.03, d));
-    } else col = mix(col, lc, smoothstep(core, core - px * 2.0, d));
+      col = mix(col, vec3(0.02, 0.02, 0.06), smoothstep(core, core - px * 2.0, dc));
+      col += lc * (line(dc - core + 0.01, 0.022, px) + smoothstep(0.055, 0.03, dc));
+    } else col = mix(col, lc, smoothstep(core, core - px * 2.0, dc));
+    if (uDuo > 0.5 && s.w < 0.5) col = mix(col, vec3(1.0), smoothstep(core * 0.5, core * 0.5 - px * 2.0, dc) * 0.85);      // a white-hot heart, so a coloured light reads on coloured water
     if (s.z > 0.5) {                                                         // it can move: a ring to hold
       float dash = b.x > 0.5 ? 0.55 + 0.45 * step(0.5, fract(ang / TAU * 10.0 + uClock * 0.12)) : 0.5;
       col += lc * line(d - 0.46, b.x > 0.5 ? 0.022 : 0.01, px) * dash;
@@ -237,6 +283,17 @@ void main() {
         float ba = -1.5708 + (float(j) - (tn.y - 1.0) * 0.5) * 0.42;
         float bd = length(q - vec2(cos(ba), sin(ba)) * 0.74);
         col += lc * (abs(float(j) - tn.z) < 0.5 ? smoothstep(0.085, 0.055, bd) : line(bd - 0.06, 0.008, px) * 0.7);
+      }
+      if (s.z < 0.5) col += lc * line(d - 0.36, 0.006, px) * 0.4;
+    }
+    if (tn.y < -1.5) {                                                       // it changes colour on a tap: one bead per colour in an arc over it, each in its own colour, the one it is on full
+      vec4 hd = uSrcD[i];
+      for (int j = 0; j < 3; j++) {
+        if (float(j) >= -tn.y) break;
+        float ba = -1.5708 + (float(j) + (tn.y + 1.0) * 0.5) * 0.42;
+        float bd = length(q - vec2(cos(ba), sin(ba)) * 0.74);
+        vec3 hc = famCol(j == 0 ? hd.x : j == 1 ? hd.y : hd.z);
+        col += hc * (abs(float(j) - tn.z) < 0.5 ? smoothstep(0.095, 0.065, bd) : line(bd - 0.065, 0.009, px) * 0.8);
       }
       if (s.z < 0.5) col += lc * line(d - 0.36, 0.006, px) * 0.4;
     }
@@ -275,6 +332,7 @@ varying vec2 vUv;
 uniform sampler2D tDiffuse;
 uniform sampler2D tPrev;
 uniform float uDecay, uZoom, uRot, uMix, uAspect, uHue;
+uniform float uSpin;          // chapter 4: each echo's colours turned this far round the colour wheel (radians), keeping their strength
 uniform vec4 uBurst;          // the solve's kaleidoscope: centre (uv), segments, amount 0..1
 void main() {
   vec2 c = vUv - uBurst.xy; c.x *= uAspect;
@@ -287,6 +345,7 @@ void main() {
   c.x /= uAspect;
   vec3 prev = texture2D(tPrev, c + uBurst.xy).rgb * (1.0 - 0.36 * uBurst.w);
   prev = mix(prev, prev.brg, uHue);
+  if (uSpin > 0.0005) { float sc = cos(uSpin), sn = sin(uSpin); vec3 ax = vec3(0.57735); prev = max(prev * sc + cross(ax, prev) * sn + ax * dot(ax, prev) * (1.0 - sc), 0.0); }
   vec3 cur = texture2D(tDiffuse, vUv).rgb;
   gl_FragColor = vec4(mix(cur, max(cur, prev * uDecay), uMix), 1.0);
 }`;

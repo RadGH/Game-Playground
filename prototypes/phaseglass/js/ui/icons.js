@@ -18,6 +18,7 @@ const P = {
   picture: '<rect x="4" y="5" width="16" height="14" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M12 7.6v1.1M12 15.3v1.1M7.6 12h1.1M15.3 12h1.1"/>',
   share: '<path d="M12 14.5V4M8 7.5l4-4 4 4"/><path d="M6.5 11.5h-1v8h13v-8h-1"/>',
   download: '<path d="M12 4v10.5M8 11l4 4 4-4"/><path d="M5 19.5h14"/>',
+  wave: '<path d="M3.5 9c2.2-2.4 4.3-2.4 6.5 0s4.3 2.4 6.5 0 3-2 4-1.4"/><path d="M3.5 15c2.2-2.4 4.3-2.4 6.5 0s4.3 2.4 6.5 0 3-2 4-1.4"/>',
   resume: '<path d="M8 5.5v13l10.5-6.5z"/>',
 };
 export const icon = (name, size = 22) => `<svg class="pg-ico" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;

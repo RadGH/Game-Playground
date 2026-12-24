@@ -23,7 +23,7 @@ for (const lv of levels) {
     // (where the water beats — chapter 3 — "solved" means every target content together for a second somewhere in the beat: tools/solver.mjs need)
     assert.ok(need(lv, startState(lv), undefined, { span: 0.25 }) > 0, 'something to do at the start');
     assert.equal(need(lv, answerState(lv)), 0, 'the listed answer solves it');
-    assert.ok(lv.sources.some(s => canMove(s) || canFlip(s) || canTune(s)), 'something to move, turn or tune');
+    assert.ok(lv.sources.some(s => canMove(s) || canFlip(s) || canTune(s) || (s.hues || []).length > 1), 'something to move, turn, tune or colour');
     const bot = solveAny(lv, startState(lv), { tries: 8 });
     assert.ok(bot.solved, 'the bot reaches a solved state from the start');
     // idle: the start state held for a minute never fills every target
@@ -36,7 +36,7 @@ for (const lv of levels) {
 test('difficulty grows: the first level is the easiest, the finale among the hardest', () => {
   const share = levels.map(l => solveShare(l, startState(l), { samples: 3000 }));
   assert.ok(share[0] > 0.2, `level 1 is forgiving (${share[0]})`);
-  assert.ok(share[0] >= Math.max(...share.slice(1).filter((_, i) => !['turnabout', 'out-of-tune'].includes(levels[i + 1].id))), 'nothing after level 1 is easier, bar the tap-only teaching levels');
+  assert.ok(share[0] >= Math.max(...share.slice(1).filter((_, i) => !['turnabout', 'out-of-tune', 'either-or'].includes(levels[i + 1].id))), 'nothing after level 1 is easier, bar the tap-only teaching levels');
   const last = share[share.length - 1];
   assert.ok(last < 0.02 && last > 0.0005, `the finale is hard but fair (${last})`);
   assert.ok(share.every(s => s > 0.0005), 'no level is a needle in a haystack');

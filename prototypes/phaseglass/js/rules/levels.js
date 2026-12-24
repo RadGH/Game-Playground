@@ -1,14 +1,15 @@
 // Phaseglass levels: reading the level file, the starting state of a level, which levels are open. Pure.
-import { FIELD, MAX_EMITTERS, MAX_TARGETS, emitters, clampSource, canMove, canTune, mirrorSide, mirrorDist } from './field.js';
+import { FIELD, MAX_EMITTERS, MAX_TARGETS, emitters, clampSource, canMove, canTune, canHue, families, mirrorSide, mirrorDist } from './field.js';
+export const MAX_LIGHTS = 6;                                       // the lights the picture can draw (render/shaders.js uSrc)
 
 /** The state a level starts in: every light at its listed spot, unflipped unless the level says so. */
 export function startState(level) {
-  return { t: 0, sources: level.sources.map(s => ({ x: s.x, y: s.y, flip: !!s.flip, pitch: s.pitch || 0 })) };
+  return { t: 0, sources: level.sources.map(s => ({ x: s.x, y: s.y, flip: !!s.flip, pitch: s.pitch || 0, tone: s.tone || 0 })) };
 }
 
 /** The state the level file lists as one known answer (the hint and the tests use it). */
 export function answerState(level) {
-  return { t: 0, sources: level.sources.map((s, i) => { const a = level.answer?.[i] || {}; return { x: a.x ?? s.x, y: a.y ?? s.y, flip: a.flip ?? !!s.flip, pitch: a.pitch ?? s.pitch ?? 0 }; }) };
+  return { t: 0, sources: level.sources.map((s, i) => { const a = level.answer?.[i] || {}; return { x: a.x ?? s.x, y: a.y ?? s.y, flip: a.flip ?? !!s.flip, pitch: a.pitch ?? s.pitch ?? 0, tone: a.tone ?? s.tone ?? 0 }; }) };
 }
 
 /** Problems with a level's data (an empty list = fine). */
@@ -18,7 +19,13 @@ export function levelProblems(level) {
   if (!Array.isArray(level.sources) || !level.sources.length) bad('needs lights');
   if (!Array.isArray(level.targets) || !level.targets.length) bad('needs targets');
   if ((level.targets || []).length > MAX_TARGETS) bad(`more than ${MAX_TARGETS} targets`);
+  if ((level.sources || []).length > MAX_LIGHTS) bad(`more than ${MAX_LIGHTS} lights`);
+  const two = families(level) === 2;
   for (const [i, s] of (level.sources || []).entries()) {
+    if (![0, 1, 2].includes(s.tone || 0) || (!two && s.tone)) bad(`light ${i}: colour "${s.tone}"`);
+    if (s.hues && !(two && canHue(s) && s.hues.every(h => [0, 1, 2].includes(h)) && s.hues.includes(s.tone || 0))) bad(`light ${i}: hues must be colours of a two-colour level with its starting colour among them`);
+    if (s.hues && (s.flips || s.tunes)) bad(`light ${i}: a tap does one thing to a light`);
+    if (level.answer?.[i]?.tone != null && level.answer[i].tone !== (s.tone || 0) && !(s.hues || []).includes(level.answer[i].tone)) bad(`light ${i}: the listed answer needs a colour it cannot take`);
     if (!['free', 'rail', 'ring', 'fixed'].includes(s.move)) bad(`light ${i}: move "${s.move}"`);
     if (s.move === 'rail' && !(Array.isArray(s.rail) && s.rail.length === 4)) bad(`light ${i}: a rail light needs rail [x1, y1, x2, y2]`);
     if (s.tunes && !(canTune(s) && s.tunes.every(Number.isInteger) && s.tunes.includes(s.pitch || 0))) bad(`light ${i}: tunes must be whole steps with its starting pitch among them`);
@@ -36,6 +43,7 @@ export function levelProblems(level) {
   }
   for (const [i, t] of (level.targets || []).entries()) {
     if (!['bright', 'still'].includes(t.want)) bad(`target ${i}: want "${t.want}"`);
+    if (![0, 1, 2].includes(t.tone || 0) || (!two && t.tone)) bad(`target ${i}: colour "${t.tone}"`);
     if (Math.abs(t.x) > FIELD.maxX || Math.abs(t.y) > FIELD.maxY) bad(`target ${i} is off the field`);
     for (const m of level.mirrors || []) if (mirrorSide(t.x, t.y, m) <= 0) bad(`target ${i} is behind a mirror`);
   }

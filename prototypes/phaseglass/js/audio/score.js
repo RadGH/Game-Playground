@@ -33,6 +33,16 @@ export const VOICINGS = {
     drone: ['C2', 'G2', 'C3'], wave: 'sine', shimmer: 12, echo: [0.62, 0.44], stir: 800, roll: 'tide', answer: false, beats: true,
   },
 };
+// Colours: A, bright (lydian). Each colour of light has its own voice and its own notes: rose buds are warm triangle
+// voices on the chord itself (A, E, C sharp), blue buds are clear sine voices on the notes above it (B, G sharp, D
+// sharp) with a fifth ringing over them, and a white bud holds a note between the two. Together they make one wide
+// chord. A tap that changes a light's colour plucks that colour's note. The solve is braided: two notes up, one back.
+VOICINGS.colours = {
+  buds: ['A3', 'E4', 'C#4', 'A4', 'E5', 'C#5', 'A5', 'E3'], budsB: ['B4', 'G#4', 'D#5', 'B5', 'G#5', 'D#4', 'B3', 'G#3'], budsW: ['F#4', 'C#5', 'F#5', 'E5'],
+  hollows: ['A2', 'E2', 'A3', 'B2'],
+  scale: ['A3', 'B3', 'C#4', 'D#4', 'E4', 'F#4', 'G#4', 'A4', 'B4', 'C#5', 'D#5', 'E5', 'G#5', 'A5'],
+  drone: ['A2', 'E3', 'A3'], wave: 'triangle', waveB: 'sine', shimmer: 12, shimmerB: 7, echo: [0.33, 0.46], stir: 1800, roll: 'braid', answer: false,
+};
 export const DEFAULT_VOICING = 'first-light';
 export const voicing = id => VOICINGS[id] || VOICINGS[DEFAULT_VOICING];
 
@@ -51,15 +61,18 @@ export const pitch = n => { const m = /^([A-G]#?)(\d)$/.exec(n); return m ? ORDE
  * → { buds: [{ note, gain, shimmer, cents }], hollows: [{ note, gain }], open: 0..1, progress: 0..1 }
  * results = [{ I, want, ok }] from rules/field.js evaluate; charges = fill 0..1 per target; chapter = whose voicing.
  */
-export function mixFor(results, charges, rules, chapter) {
+export function mixFor(results, charges, rules, chapter, tones = null) {
   const V = voicing(chapter), buds = [], hollows = [];
   let b = 0, h = 0, sum = 0;
+  const count = [0, 0, 0];
+  // (two colours of light: a bud's note and voice come from its own colour's list; `tones` = the colour each target wants)
+  const voiceOf = i => { const t = V.budsB ? tones?.[i] || 0 : 0, list = t === 1 ? V.budsB : t === 2 ? V.budsW : V.buds; return { note: list[(V.budsB ? count[t]++ : b++) % list.length], ...(V.budsB ? { wave: t === 0 ? V.wave : V.waveB, over: t === 1 ? V.shimmerB : V.shimmer, tone: t } : {}) }; };
   results.forEach((r, i) => {
     const c = charges[i] || 0; sum += c;
     if (r.want === 'still') hollows.push({ note: V.hollows[h++ % V.hollows.length], gain: sstep(rules.still, 0.55, r.I) * (1 - c) });
     else {
       const near = Math.min(1, Math.max(0, r.I / rules.bright));
-      buds.push({ note: V.buds[b++ % V.buds.length], gain: 0.04 + 0.96 * sstep(0.15, rules.bright + 0.1, r.I), shimmer: c >= 1 ? 1 : 0, cents: FLAT_CENTS * (sstep(0.35, 1, near) - 1) });
+      buds.push({ ...voiceOf(i), gain: 0.04 + 0.96 * sstep(0.15, rules.bright + 0.1, r.I), shimmer: c >= 1 ? 1 : 0, cents: FLAT_CENTS * (sstep(0.35, 1, near) - 1) });
     }
   });
   const progress = results.length ? sum / results.length : 0;
@@ -84,6 +97,7 @@ export function solveRoll(nBuds, chapter) {
   const root = V.drone[0].replace(/\d$/, ''), fifth = V.drone[1].replace(/\d$/, '');
   const up = [...own].sort((a, b) => pitch(a) - pitch(b)).concat([`${root}5`, `${fifth}5`, `${root}6`]).filter((n, i, a) => a.indexOf(n) === i).sort((a, b) => pitch(a) - pitch(b));
   if (V.roll === 'tide') { const out = []; for (let lo = 0, hi = up.length - 1; lo <= hi; lo++, hi--) { out.push(up[lo]); if (hi > lo) out.push(up[hi]); } return out; }      // low, high, low, high … closing on the middle
+  if (V.roll === 'braid') { const out = []; for (let i = 0; i < up.length; i++) { out.push(up[i]); if (i + 2 < up.length && i % 2 === 0) out.push(up[i + 2]); } return out; }      // two up, one back: a braid
   return V.roll === 'mirror' ? [...up, ...up.slice(0, -1).reverse()] : up;
 }
 
@@ -105,3 +119,6 @@ export const stirGain = speed => sstep(0.3, 9, Math.max(0, speed));
 
 /** Master loudness for the Sound setting. */
 export const VOLUME = { off: 0, soft: 0.32, full: 0.8 };
+
+/** The pluck for a tap that changes a light's colour: that colour's own note (both colours: the note between). */
+export function hueNote(tone, chapter) { const V = voicing(chapter); return (tone === 1 ? V.budsB : tone === 2 ? V.budsW : V.buds)?.[0] || V.buds[0]; }

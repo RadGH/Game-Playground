@@ -13,9 +13,10 @@ test('every field round-trips through storage', () => {
   markSolved(s, 'a-level-from-a-later-build', { moves: 9, seconds: 80, at: 1700000001000 });
   s.last = 'crossing'; s.warned = true; s.seen = { 'first-light': true, 'looking-glasses': true };
   s.settings = { sound: 'soft', visuals: 'wild', motion: true, quality: 'low', fps: 30, buzz: false };
+  s.free = { n: 2, glass: 'six', tap: 'tune', mood: 'looking-glasses', fold: true, lights: [{ x: 1, y: 2, flip: true, pitch: -1, tone: 0 }, { x: -1, y: 3, flip: false, pitch: 0, tone: 0 }] };      // the last Open Water setup
   saves.write(s);
   assert.deepEqual(saves.load(), s);
-  assert.deepEqual(Object.keys(saves.load()).sort(), ['last', 'seen', 'settings', 'solved', 'v', 'warned']);
+  assert.deepEqual(Object.keys(saves.load()).sort(), ['free', 'last', 'seen', 'settings', 'solved', 'v', 'warned']);
 });
 
 test('broken or foreign data becomes a clean save; odd settings fall back one by one', () => {

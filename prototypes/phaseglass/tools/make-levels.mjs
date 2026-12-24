@@ -13,10 +13,13 @@
 // Chapter 3 (beats): a light with a `pitch` is a little out of tune, so the water sweeps in time; `tunes` lists the
 // pitches a tap steps it through. There "solved" means: every target content together for a second and a half somewhere
 // in the beat (the player only has to wait), and the start must never solve itself however long it is left.
+// Chapter 4 (colours): `tones` gives the level two families of light (a ripple spacing each); a light has a `tone`
+// (0 rose, 1 blue, 2 both) and maybe `hues` (the colours a tap steps it through); `buds` is then a list of the colours
+// wanted (2 = a white bud: both at once). Targets are judged in every colour's own water.
 // Same recipe + seed → the same level. Hand edits to data/levels.json are fine: the tests check the file, not this tool.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { DEFAULT_RULES, emitters, intensityAt, wavelengths, mirrorDist, shortfallOver, beating, clampSource, canMove, canTune } from '../js/rules/field.js';
+import { DEFAULT_RULES, emitters, intensityAt, wavelengths, mirrorDist, shortfallOver, beating, clampSource, canMove, canTune, canHue } from '../js/rules/field.js';
 import { startState, answerState, levelProblems } from '../js/rules/levels.js';
 import { rng, solveShare, solveAny, randomState, need } from './solver.mjs';
 
@@ -32,6 +35,8 @@ const wedge = (ax, ay, half, soft = 0) => {
   return [left, right];
 };
 /** Two facing mirrors across the screen at y = top and y = bottom: the lit side is the strip between them. */
+/** Two families of light: the ripple spacing of the first (rose) and of the second (blue). */
+const duo = (a, b) => [{ wavelength: a }, { wavelength: b }];
 const hall = (top, bottom) => [{ x1: -8, y1: top, x2: 8, y2: top }, { x1: 8, y1: bottom, x2: -8, y2: bottom }];
 
 const CHAPTERS = [
@@ -85,6 +90,22 @@ const CHAPTERS = [
     { id: 'slack-water', name: 'Slack Water', hint: '', buds: 3, hollows: 1, share: [0.002, 0.012], seed: 251, find: true, tol: 0.5, wavelength: 2.4,
       sources: [{ x: 0, y: -4.6, move: 'fixed', pitch: 1 }, { x: -2.6, y: 4.6, move: 'free', pitch: 1, tunes: [1, 0, -1] }, { x: 3, y: 2.2, move: 'rail', rail: [3, 2.2, -3, 0.2] }] },
   ] },
+  { id: 'colours', name: 'Colours', line: 'Two colours of light. Each only meets its own.', map: 'braid', recipes: [
+    { id: 'two-waters', name: 'Two Waters', hint: 'Rose ripples only meet rose. Blue only meet blue.', buds: [0, 1], hollows: 0, share: [0.05, 0.2], seed: 307, find: true, tol: 0.7, tones: duo(2.4, 2.4),
+      sources: [{ x: -1.4, y: -3.8, move: 'fixed', tone: 0 }, { x: 1.6, y: -3.2, move: 'fixed', tone: 1 }, { x: -2.2, y: 4.4, move: 'free', tone: 0 }, { x: 2.2, y: 4.8, move: 'free', tone: 1 }] },
+    { id: 'shared-stone', name: 'Shared Stone', hint: 'A white light is both colours at once.', buds: [0, 1], hollows: 0, share: [0.04, 0.13], seed: 311, find: true, tol: 0.65, tones: duo(2.4, 2.4),
+      sources: [{ x: -2.0, y: -3.6, move: 'fixed', tone: 0 }, { x: 2.2, y: -2.4, move: 'fixed', tone: 1 }, { x: 0.4, y: 4.8, move: 'free', tone: 2 }] },
+    { id: 'white-bud', name: 'White Bud', hint: 'A white bud wants both colours together.', buds: [2, 0], hollows: 0, share: [0.015, 0.06], seed: 313, find: true, tol: 0.6, tones: duo(2.4, 2.4),
+      sources: [{ x: -2.4, y: -4.0, move: 'fixed', tone: 0 }, { x: 2.4, y: -4.0, move: 'fixed', tone: 1 }, { x: -1.8, y: 4.6, move: 'free', tone: 0 }, { x: 1.8, y: 4.6, move: 'free', tone: 1 }] },
+    { id: 'short-water', name: 'Short Water', hint: 'Blue ripples run closer together here.', buds: [0, 1], hollows: 1, share: [0.01, 0.05], seed: 317, find: true, tol: 0.55, tones: duo(2.6, 1.7),
+      sources: [{ x: -1.8, y: -3.8, move: 'fixed', tone: 0 }, { x: 2.0, y: -2.0, move: 'fixed', tone: 1 }, { x: 0.2, y: 4.8, move: 'free', tone: 2 }] },
+    { id: 'either-or', name: 'Either Or', hint: 'Tap the ringed light to change its colour.', buds: [0, 1], hollows: 1, share: [0.3, 0.6], seed: 331, find: true, onlyTuned: true, tones: duo(2.4, 2.4),
+      sources: [{ x: -2.2, y: -3.6, move: 'fixed', tone: 0 }, { x: 2.4, y: -1.6, move: 'fixed', tone: 1 }, { x: 0.3, y: 0.4, move: 'fixed', tone: 2 }, { x: -0.8, y: 4.0, move: 'fixed', tone: 0, hues: [0, 1], answer: { tone: 1 } }] },
+    { id: 'two-tunings', name: 'Two Tunings', hint: 'Only the rose water is out of tune.', buds: [0, 1], hollows: 1, share: [0.004, 0.03], seed: 337, find: true, tol: 0.5, tones: duo(2.4, 2.4),
+      sources: [{ x: -2.0, y: -4.0, move: 'fixed', tone: 0 }, { x: -2.4, y: 4.4, move: 'free', tone: 0, pitch: 1 }, { x: 2.2, y: -3.0, move: 'fixed', tone: 1 }, { x: 3, y: 2.6, move: 'rail', rail: [3, 2.6, -1, 4.6], tone: 1 }] },
+    { id: 'prism', name: 'Prism', hint: '', buds: [0, 1, 2], hollows: 1, share: [0.001, 0.012], seed: 347, find: true, tol: 0.5, tones: duo(2.6, 1.9), mirrors: [mirrorAt(-2.9)],
+      sources: [{ x: 2.4, y: -4.4, move: 'fixed', tone: 0 }, { x: 2.8, y: 0.2, move: 'fixed', tone: 1 }, { x: 0.6, y: 4.8, move: 'free', tone: 2 }, { x: 3.2, y: 3.0, move: 'rail', rail: [3.2, 3.0, -1.8, 3.0], tone: 0, hues: [0, 1] }] },
+  ] },
 ];
 
 function build(recipe, rules = DEFAULT_RULES) {
@@ -95,6 +116,7 @@ function build(recipe, rules = DEFAULT_RULES) {
     targets: [],
   };
   if (recipe.wavelength) base.wavelength = recipe.wavelength;
+  if (recipe.tones) base.tones = recipe.tones;
   if (recipe.mirrors) base.mirrors = recipe.mirrors;
   if (recipe.mirrorDepth) base.mirrorDepth = recipe.mirrorDepth;
   const rand = rng(recipe.seed), start = startState(base);
@@ -106,12 +128,13 @@ function build(recipe, rules = DEFAULT_RULES) {
       let far = true;
       level.sources.forEach((d, i) => {
         const given = recipe.sources[i].answer;
-        if ((given && given.pitch == null) || !(canMove(d) || d.flips || canTune(d))) return;
+        if ((given && given.pitch == null) || !(canMove(d) || d.flips || canTune(d) || canHue(d))) return;
         if (given && !canMove(d)) return;
         const o = { ...(given || {}) };
         if (canTune(d) && o.pitch == null) { const others = d.tunes.filter(p => p !== d.pitch); o.pitch = others[Math.floor(rand() * others.length)]; }      // the listed answer uses the tap
         if (canMove(d)) { o.x = +r.sources[i].x.toFixed(2); o.y = +r.sources[i].y.toFixed(2); [o.x, o.y] = clampSource(d, o.x, o.y, level.mirrors).map(v => +v.toFixed(3)); if (Math.hypot(o.x - d.x, o.y - d.y) < 1.6 || Math.abs(o.x) > 3.5 || o.y > 5.3 || o.y < -5.5) far = false; }
         if (d.flips) o.flip = !d.flip;                               // the listed answer uses the turn
+        if (canHue(d) && o.tone == null) { const others = d.hues.filter(h => h !== (d.tone || 0)); o.tone = others[Math.floor(rand() * others.length)]; }      // … or the change of colour
         level.answer[i] = o;
       });
       const at = answerState(level).sources;                         // no two lights end up on top of each other
@@ -128,35 +151,43 @@ function build(recipe, rules = DEFAULT_RULES) {
 /** The best set of targets for one answer → { score (lower = better; < 10 = inside the band), share, targets } or null. */
 function pickTargets(recipe, level, rand, rules) {
   const start = startState(level), ans = answerState(level);
-  const ems = emitters(level, ans), ems0 = emitters(level, start), lam = wavelengths(level, rules)[0];
+  const ems = emitters(level, ans), ems0 = emitters(level, start), lams = wavelengths(level, rules), two = lams.length > 1;
+  const count = k => ems.filter(e => e.tone === k).length;
   // where the answer's water beats, targets are judged at one moment of the beat and a little either side of it
   const beats = beating(level, ans), beats0 = beating(level, start), turn = beats ? rand() : 0, side = 0.7 * (rules.beat ?? 0.1);
-  const at = (x, y, dt) => intensityAt(x, y, ems, 0, lam, turn + dt);
+  // the light a target of colour `tone` would measure (2 = a white bud: the dimmer of the two; 'all' = a hollow: the brighter)
+  const mix = (tone, a, b) => (tone === 2 ? Math.min(a, b) : tone === 'all' ? Math.max(a, b) : tone ? b : a);
+  const at = (x, y, dt, tone = 0) => (two ? mix(tone, intensityAt(x, y, ems, 0, lams[0], turn + dt), intensityAt(x, y, ems, 1, lams[1], turn + dt)) : intensityAt(x, y, ems, 0, lams[0], turn + dt));
+  const at0 = (x, y, tone = 0) => (two ? mix(tone, intensityAt(x, y, ems0, 0, lams[0]), intensityAt(x, y, ems0, 1, lams[1])) : intensityAt(x, y, ems0, 0, lams[0]));
+  const wants = Array.isArray(recipe.buds) ? recipe.buds : new Array(recipe.buds).fill(0);
   // candidate spots on a fine grid, judged in the answer's field
-  const buds = [], hollows = [];
-  const budMin = ems.length <= 2 ? 0.95 : recipe.find ? 1.0 : 0.92, edge = recipe.find ? 0.75 : 0.9;
+  const buds = [[], [], []], hollows = [];
+  const budMinOf = n => (n <= 2 ? 0.95 : recipe.find ? 1.0 : 0.92), edge = recipe.find ? 0.75 : 0.9;
+  const budMin = two ? [budMinOf(count(0)), budMinOf(count(1)), 0.95] : [budMinOf(ems.length)], stillMax = two ? 0.02 : 0.012;
   for (let y = -5.4; y <= 5.4; y += 0.1) for (let x = -3.6; x <= 3.6; x += 0.1) {
     if ((level.mirrors || []).some(m => mirrorDist(x, y, m) < edge)) continue;
     if (level.sources.some((s, i) => Math.hypot(x - s.x, y - s.y) < 1.1 || Math.hypot(x - ans.sources[i].x, y - ans.sources[i].y) < 1.1)) continue;
     if (level.sources.some(s => s.rail && distSeg(x, y, s.rail) < 0.8)) continue;
-    const I = at(x, y, 0), I0 = intensityAt(x, y, ems0, 0, lam);
-    const p = { x: +x.toFixed(2), y: +y.toFixed(2), I, I0 };
-    if (beats) { const a = at(x, y, -side), b = at(x, y, side); if (Math.min(I, a, b) >= rules.bright + 0.04) buds.push(p); else if (Math.max(I, a, b) <= rules.still - 0.03) hollows.push(p); }
-    else if (I >= budMin) buds.push(p); else if (I <= 0.012) hollows.push(p);
+    for (const tone of two ? [0, 1, 2, 'all'] : [0]) {
+      if (tone !== 'all' && !wants.includes(tone)) continue;
+      const I = at(x, y, 0, tone), p = { x: +x.toFixed(2), y: +y.toFixed(2), I, I0: at0(x, y, tone) };
+      if (beats) { const a = at(x, y, -side, tone), b = at(x, y, side, tone); if (tone !== 'all' && Math.min(I, a, b) >= rules.bright + 0.04) buds[tone].push(p); else if ((tone === 'all' || !two) && Math.max(I, a, b) <= rules.still - 0.03) hollows.push(p); }
+      else if (tone !== 'all' && I >= budMin[tone]) buds[tone].push(p); else if ((tone === 'all' || !two) && I <= stillMax) hollows.push(p);
+    }
   }
   let best = null;
   for (let tryNo = 0; tryNo < (recipe.find ? 60 : 400); tryNo++) {
     const picks = [];
-    const take = (pool, want) => {
+    const take = (pool, want, tone = 0) => {
       for (let k = 0; k < 60; k++) {
         const p = pool[Math.floor(rand() * pool.length)];
         if (!p || picks.some(q => Math.hypot(q.x - p.x, q.y - p.y) < 1.7)) continue;
-        picks.push({ x: p.x, y: p.y, want, I0: p.I0 }); return true;
+        picks.push({ x: p.x, y: p.y, want, ...(tone ? { tone } : {}), I0: p.I0 }); return true;
       }
       return false;
     };
     let ok = true;
-    for (let i = 0; i < recipe.buds && ok; i++) ok = take(buds, 'bright');
+    for (let i = 0; i < wants.length && ok; i++) ok = take(buds[wants[i]], 'bright', wants[i]);
     for (let i = 0; i < recipe.hollows && ok; i++) ok = take(hollows, 'still');
     if (!ok) continue;
     // at the start most targets must be unhappy (the level is not half solved when it opens)
@@ -164,7 +195,8 @@ function pickTargets(recipe, level, rand, rules) {
     if (!beats0 && unhappy < Math.ceil(picks.length * 0.6)) continue;
     const trial = { ...level, targets: picks.map(({ I0, ...t }) => t) };
     if (beats0 && need(trial, start, rules, { span: 0.25 }) < 0.12) continue;      // left alone, the start never (nearly) solves itself
-    if (recipe.onlyTuned && level.sources.some((d, i) => canTune(d) && d.tunes.some(p => { if (p === ans.sources[i].pitch) return false; const st = answerState(trial); st.sources[i].pitch = p; return need(trial, st, rules, { span: 0.2 }) < 0.1; }))) continue;      // a tap-only level: no wrong pitch comes even close, however long it is left
+    if (recipe.onlyTuned && level.sources.some((d, i) => canTune(d) && d.tunes.some(p => { if (p === ans.sources[i].pitch) return false; const st = answerState(trial); st.sources[i].pitch = p; return need(trial, st, rules, { span: 0.2 }) < 0.1; }))) continue;
+    if (recipe.onlyTuned && level.sources.some((d, i) => canHue(d) && d.hues.some(h => { if (h === ans.sources[i].tone) return false; const st = answerState(trial); st.sources[i].tone = h; return need(trial, st, rules) < 0.1; }))) continue;      // … and no wrong colour      // a tap-only level: no wrong pitch comes even close, however long it is left
     if (beats && need(trial, ans, rules, { span: 1.4 }) > 0) continue;             // the answer holds for well over a second of every beat
     if (recipe.tol) {                                                // a thumb's slip from the answer must still count
       let hit = 0, n = 0;
@@ -208,13 +240,12 @@ else {
   const only = process.argv.includes('--chapter') ? process.argv[process.argv.indexOf('--chapter') + 1] : null;
   const old = only ? JSON.parse(readFileSync(OUT, 'utf8')) : null;
   const book = {
-    _doc: 'Phaseglass levels. Units: the field is 9 wide and 16 tall, origin in the middle, y down. A light: x, y, move (fixed | free | rail [x1, y1, x2, y2]), flips (may be tapped to turn its ripples inside out), pitch (whole steps out of tune: lights of different pitch make the water beat), tunes (the pitches a tap steps it through). A mirror: a line x1, y1 → x2, y2 that lights the side to its left; ray 1 = it starts at (x1, y1), ray 2 = it ends at (x2, y2) (two of those from one point make a wedge); soft = dark glass, its image is turned inside out. wavelength = the ripple spacing of this level; mirrorDepth = how many times images are mirrored again (facing mirrors). A target wants "bright" (a bud) or "still" (a hollow). answer = one known solution per light (null = stays). A chapter: map = how its levels stand on the Levels screen (path | rose | tide). Made by tools/make-levels.mjs; hand edits are fine (tests/levels.test.mjs checks this file).',
+    _doc: 'Phaseglass levels. Units: the field is 9 wide and 16 tall, origin in the middle, y down. A light: x, y, move (fixed | free | rail [x1, y1, x2, y2]), flips (may be tapped to turn its ripples inside out), pitch (whole steps out of tune: lights of different pitch make the water beat), tunes (the pitches a tap steps it through). A mirror: a line x1, y1 → x2, y2 that lights the side to its left; ray 1 = it starts at (x1, y1), ray 2 = it ends at (x2, y2) (two of those from one point make a wedge); soft = dark glass, its image is turned inside out. wavelength = the ripple spacing of this level; mirrorDepth = how many times images are mirrored again (facing mirrors). tones = two families of light, each with its own wavelength (ripples only meet their own colour); the tone of a light = 0 (rose), 1 (blue) or 2 (both); hues = the colours a tap steps it through. A target wants "bright" (a bud; tone = the colour it wants, 2 = both at once) or "still" (a hollow: every colour). answer = one known solution per light (null = stays). A chapter: map = how its levels stand on the Levels screen (path | rose | tide | braid). Made by tools/make-levels.mjs; hand edits are fine (tests/levels.test.mjs checks this file).',
     chapters: CHAPTERS.map(ch => only && ch.id !== only && old?.chapters.find(c => c.id === ch.id) ? old.chapters.find(c => c.id === ch.id) : ({ id: ch.id, name: ch.name, line: ch.line, map: ch.map, levels: ch.recipes.map(r => { const t0 = Date.now(), lv = build(r); console.error(`  made ${r.id} in ${((Date.now() - t0) / 1000).toFixed(1)} s`); return lv; }) })),
     later: [
-      { id: 'colours', name: 'Colours', line: 'Red water only meets red water.' },
       { id: 'drift', name: 'Drift', line: 'Lights that will not hold still.' },
     ],
   };
-  writeFileSync(OUT, JSON.stringify(book, null, 1).replace(/\{\s+"x": ([-\d.]+),\s+"y": ([-\d.]+),\s+"want": "(\w+)"\s+\}/g, '{ "x": $1, "y": $2, "want": "$3" }') + '\n');
+  writeFileSync(OUT, JSON.stringify(book, null, 1).replace(/\{\s+"x": ([-\d.]+),\s+"y": ([-\d.]+),\s+"want": "(\w+)"\s+\}/g, '{ "x": $1, "y": $2, "want": "$3" }').replace(/\{\s+"x": ([-\d.]+),\s+"y": ([-\d.]+),\s+"want": "(\w+)",\s+"tone": (\d)\s+\}/g, '{ "x": $1, "y": $2, "want": "$3", "tone": $4 }') + '\n');
   report(book);
 }

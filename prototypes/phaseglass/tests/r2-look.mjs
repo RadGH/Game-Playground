@@ -100,9 +100,10 @@ for (const tag of only) {
   await press('[data-act="page-next"]'); await page.waitForFunction(() => window.gameEye.state().page === 2); await page.waitForTimeout(1600); await shot('03c-map-chapter-3-locked');
   m = await eye();
   check(m.mood === 'slow-tides' && await page.evaluate(() => document.querySelectorAll('.pg-node').length === 7 && [...document.querySelectorAll('.pg-node')].every(n => n.disabled) && getComputedStyle(document.documentElement).getPropertyValue('--pg-gold').trim() === '#ffb38a'), 'the map of chapter 3: seven locked levels in its own colours', m.mood);
-  await press('[data-act="page-next"]'); await page.waitForFunction(() => window.gameEye.state().page === 3); await page.waitForTimeout(900); await shot('03d-map-still-to-come');
-  check(await page.evaluate(() => document.querySelectorAll('.pg-later').length === 2 && document.querySelector('[data-act="page-next"]').disabled), 'the last page lists the two chapters still to come');
-  if (phone) { await drag([90, 500], [300, 505], 8); await page.waitForFunction(() => window.gameEye.state().page === 2, null, { timeout: 4000 }).catch(() => {}); check((await eye()).page === 2, 'a swipe turns the map back a page'); }
+  await press('[data-act="page-next"]'); await page.waitForFunction(() => window.gameEye.state().page === 3); await page.waitForTimeout(900);
+  await press('[data-act="page-next"]'); await page.waitForFunction(() => window.gameEye.state().page === 4); await page.waitForTimeout(900); await shot('03d-map-still-to-come');       // (R3: chapter 4 is page 3 now; tests/r3-look.mjs looks at it)
+  check(await page.evaluate(() => document.querySelectorAll('.pg-later').length === 1 && document.querySelector('[data-act="page-next"]').disabled), 'the last page lists the chapter still to come');
+  if (phone) { await drag([90, 500], [300, 505], 8); await page.waitForFunction(() => window.gameEye.state().page === 3, null, { timeout: 4000 }).catch(() => {}); check((await eye()).page === 3, 'a swipe turns the map back a page'); }
   await page.evaluate(() => window.gameEye.app.act('page', { page: 0 })); await page.waitForFunction(() => window.gameEye.state().page === 0); await page.waitForTimeout(900);
   check((await eye()).mood === 'first-light', 'back on chapter 1 the colours are its own again');
   await pressTo('.pg-node[data-level="two-stones"]', 'play'); await page.waitForTimeout(1500); await shot('04-level-1-start');
@@ -365,9 +366,11 @@ for (const tag of only) {
 
   // ---- chapter 3 complete → its card → the map, all seven solved
   await pressTo('[data-act="advance"]', 'chapter'); await page.waitForTimeout(700); await shot('44-chapter-3-complete');
-  check((await page.locator('.pg-chapter').innerText()).includes('Colours') && (await page.locator('.pg-chapter').innerText()).includes('later update'), 'chapter 3\'s card says what comes later');
-  await pressTo('.pg-chapter [data-act="levels"]', 'levels'); await page.waitForTimeout(1600); await shot('45-map-chapter-3-solved');
-  check((await eye()).page === 2 && await page.evaluate(() => document.querySelectorAll('.pg-node.is-solved').length === 7), 'the map opens on chapter 3, all seven solved');
+  check((await page.locator('.pg-chapter').innerText()).includes('Colours') && await page.locator('[data-act="chapter-next"]').isVisible(), 'chapter 3\'s card leads on to Colours');
+  await pressTo('.pg-chapter [data-act="levels"]', 'levels'); await page.waitForTimeout(600);
+  check((await eye()).page === 3, 'the map opens on the chapter that comes next (Colours)');
+  await page.evaluate(() => window.gameEye.app.go('levels', 2)); await page.waitForTimeout(1600); await shot('45-map-chapter-3-solved');
+  check((await eye()).page === 2 && await page.evaluate(() => document.querySelectorAll('.pg-node.is-solved').length === 7), 'the map of chapter 3: all seven solved');
   check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll on the map');
   // the map's size: on a desktop it is laid out across the screen (R1: a thin column at phone proportions); on a phone it is the tall column
   for (const pg of [2, 1, 0]) {
@@ -384,7 +387,7 @@ for (const tag of only) {
   if (!phone) { await page.keyboard.press('KeyE'); await page.waitForFunction(() => window.gameEye.state().page === 1, null, { timeout: 4000 }).catch(() => {}); check((await eye()).page === 1, 'E turns the map\'s page'); }
   // the title wears the colours of the chapter the player is in (everything is solved: the last one)
   await page.evaluate(() => window.gameEye.app.go('title')); await page.waitForTimeout(1500); await shot('25-title-in-chapter-3');
-  check((await eye()).mood === 'slow-tides', 'the title wears the colours of the chapter you are in');
+  check((await eye()).mood === 'colours', 'the title wears the colours of the chapter that comes next (Colours)');
   // ---- Calm with Reduce motion in chapter 3: no trails, no fold, the threads nearly gone; the beat itself stays (it is the puzzle) and is slow
   await page.evaluate(() => { const A = window.gameEye.app; A.setSetting('visuals', 'calm'); A.setSetting('motion', true); A.start('together'); });
   await mode('play'); await page.waitForTimeout(1500); await shot('46-tides-calm-reduced');

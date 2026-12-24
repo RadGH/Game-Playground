@@ -1,7 +1,7 @@
 // Phaseglass bot: solves a level the way a player does — small moves of one light at a time, keeping the ones that
 // help. Pure and seeded. The tests use it to prove every level can be finished from its start; the level tool uses
 // `solveShare` to say how hard a level is; the hint on the page shows the answer listed in the level file.
-import { shortfallOver, clampSource, canMove, canFlip, canTune, FIELD, DEFAULT_RULES } from '../js/rules/field.js';
+import { shortfallOver, clampSource, canMove, canFlip, canTune, canHue, canTap, FIELD, DEFAULT_RULES } from '../js/rules/field.js';
 
 /**
  * How far a state is from solved (0 = solved). Where the water beats (chapter 3), "solved" means: wait, and every
@@ -26,6 +26,7 @@ export function randomState(level, state, rand) {
     }
     if (canFlip(def)) s.sources[i].flip = rand() < 0.5;
     if (canTune(def)) s.sources[i].pitch = def.tunes[Math.floor(rand() * def.tunes.length)];
+    if (canHue(def)) s.sources[i].tone = def.hues[Math.floor(rand() * def.hues.length)];
   });
   return s;
 }
@@ -38,13 +39,14 @@ export function solve(level, from, { seed = 1, maxSteps = 6000, reach = 1.2, rul
   const rand = rng(seed);
   let cur = copy(from), err = need(level, cur, rules), steps = 0;
   const movers = level.sources.map((d, i) => canMove(d) ? i : -1).filter(i => i >= 0);
-  const flippers = level.sources.map((d, i) => canFlip(d) || canTune(d) ? i : -1).filter(i => i >= 0);       // lights a tap changes
+  const flippers = level.sources.map((d, i) => canTap(d) ? i : -1).filter(i => i >= 0);       // lights a tap changes
   while (err > 0 && steps < maxSteps) {
     steps++;
     const next = copy(cur);
     if (flippers.length && (rand() < 0.06 || !movers.length)) {
       const i = flippers[Math.floor(rand() * flippers.length)], def = level.sources[i];
       if (canTune(def)) next.sources[i].pitch = def.tunes[(def.tunes.indexOf(next.sources[i].pitch) + 1) % def.tunes.length];
+      else if (canHue(def)) next.sources[i].tone = def.hues[(def.hues.indexOf(next.sources[i].tone) + 1) % def.hues.length];
       else next.sources[i].flip = !next.sources[i].flip;
     } else if (movers.length) {
       const i = movers[Math.floor(rand() * movers.length)], def = level.sources[i];

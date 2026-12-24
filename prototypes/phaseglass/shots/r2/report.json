@@ -1,13 +1,13 @@
 {
- "when": "2026-12-24T07:42:42.127Z",
+ "when": "2026-12-24T08:28:37.472Z",
  "runs": {
   "phone": {
-   "when": "2026-12-24T07:42:42.274Z",
+   "when": "2026-12-24T08:28:37.623Z",
    "frames": {
     "title": {
      "n": 180,
      "median": 16.7,
-     "p95": 16.8,
+     "p95": 16.7,
      "worst": 16.8
     },
     "play": {
@@ -25,11 +25,11 @@
     "calm": {
      "n": 150,
      "median": 16.7,
-     "p95": 16.8,
+     "p95": 16.7,
      "worst": 16.8
     },
     "passage": {
-     "n": 150,
+     "n": 151,
      "median": 16.7,
      "p95": 16.7,
      "worst": 16.8
@@ -37,7 +37,7 @@
     "twelvefold": {
      "n": 150,
      "median": 16.7,
-     "p95": 16.8,
+     "p95": 16.7,
      "worst": 16.8
     },
     "burst": {
@@ -49,13 +49,13 @@
     "tidesPassage": {
      "n": 150,
      "median": 16.7,
-     "p95": 16.7,
+     "p95": 16.8,
      "worst": 16.8
     },
     "tides": {
-     "n": 151,
+     "n": 150,
      "median": 16.7,
-     "p95": 16.7,
+     "p95": 16.8,
      "worst": 16.8
     },
     "tidesBurst": {
@@ -90,7 +90,7 @@
      "median": 17,
      "p95": 18,
      "p99": 18,
-     "worst": 76
+     "worst": 71
     },
     "stalls": {
      "total": 3,
@@ -106,24 +106,24 @@
    "errors": []
   },
   "desktop": {
-   "when": "2026-12-24T07:46:14.359Z",
+   "when": "2026-12-24T08:32:11.956Z",
    "frames": {
     "title": {
      "n": 180,
      "median": 16.7,
-     "p95": 16.8,
+     "p95": 16.7,
      "worst": 16.8
     },
     "play": {
      "n": 240,
      "median": 16.7,
-     "p95": 16.8,
+     "p95": 16.7,
      "worst": 16.8
     },
     "wild": {
      "n": 150,
      "median": 16.7,
-     "p95": 16.8,
+     "p95": 16.7,
      "worst": 16.8
     },
     "calm": {
@@ -165,7 +165,7 @@
     "tidesBurst": {
      "n": 150,
      "median": 16.7,
-     "p95": 16.7,
+     "p95": 16.8,
      "worst": 16.8
     },
     "map": {
@@ -177,7 +177,7 @@
     "tidesCalm": {
      "n": 120,
      "median": 16.7,
-     "p95": 16.7,
+     "p95": 16.8,
      "worst": 16.8
     }
    },
@@ -194,7 +194,7 @@
      "median": 17,
      "p95": 18,
      "p99": 18,
-     "worst": 74
+     "worst": 78
     },
     "stalls": {
      "total": 3,
@@ -203,7 +203,7 @@
      "withCompile": 0,
      "withUploads": 0,
      "withMemoryDrop": 0,
-     "mostlyUpdate": 1
+     "mostlyUpdate": 0
     }
    },
    "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",

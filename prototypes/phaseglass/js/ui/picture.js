@@ -49,7 +49,7 @@ export function captionPicture(canvas, level, accent = '#ffd98a') {
   };
   g.textBaseline = 'alphabetic';
   g.fillStyle = accent; g.font = font(500, 26);
-  spaced(`${level.chapterName} · ${level.no} of ${level.of}`, pad, H - pad - 84, 6);
+  spaced(level.free ? level.moodName || 'Phaseglass' : `${level.chapterName} · ${level.no} of ${level.of}`, pad, H - pad - 84, 6);
   g.fillStyle = '#f6f3ff'; g.font = font(300, 76); g.textAlign = 'left';
   let name = level.name;
   while (g.measureText(name).width > W - pad * 2 - 250 && name.length > 4) name = `${name.slice(0, -2).trimEnd()}…`;
@@ -78,7 +78,7 @@ export async function openPicture(app, glCanvas) {
     id: 'picture', title: 'Your picture', size: 'narrow', cls: 'pg-picture',
     render(body) {
       body.innerHTML = `
-        <figure class="pg-pic"><img src="${url}" width="${PICTURE.w}" height="${PICTURE.h}" alt="The water of ${level.name.replace(/[&<>"]/g, '')}, solved" draggable="false"></figure>
+        <figure class="pg-pic"><img src="${url}" width="${PICTURE.w}" height="${PICTURE.h}" alt="${level.free ? 'Your open water' : `The water of ${level.name.replace(/[&<>"]/g, '')}, solved`}" draggable="false"></figure>
         <div class="pg-pic-row">
           ${canShare ? `<button type="button" class="pg-btn pg-main" data-pic="share">${icon('share', 18)}<span><b>Share</b></span></button>` : ''}
           <a class="pg-btn ${canShare ? '' : 'pg-main'}" data-pic="save" href="${url}" download="${name}">${icon('download', 18)}<span><b>${canShare ? 'Download' : 'Save picture'}</b></span></a>

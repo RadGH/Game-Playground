@@ -126,8 +126,9 @@ export function createInput({ canvas, view, play, tuning, active, keysActive = a
 }
 
 /** The one line under the field that says how this device plays (nothing for touch and mouse: dragging explains itself). */
-export function controlsLine(device, tunes = false) {
-  if (device === 'keys') return `Arrows move · Space ${tunes ? 'tunes' : 'turns'} · Tab picks`;
-  if (device === 'pad') return `Stick moves · A ${tunes ? 'tunes' : 'turns'} · LB RB pick`;
+export function controlsLine(device, verb = 'turns', tools = false) {
+  if (verb === true) verb = 'tunes'; else if (!verb) verb = 'turns';
+  if (device === 'keys') return `Arrows move · Space ${verb} · Tab picks${tools ? ' · H tools' : ''}`;
+  if (device === 'pad') return `Stick moves · A ${verb} · LB RB pick${tools ? ' · Y tools' : ''}`;
   return '';
 }

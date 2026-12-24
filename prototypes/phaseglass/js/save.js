@@ -11,7 +11,7 @@ export const SETTING_CHOICES = {
 };
 export const defaultSettings = ({ reducedMotion = false } = {}) => ({ sound: 'full', visuals: reducedMotion ? 'calm' : 'vivid', motion: !!reducedMotion, quality: 'auto', fps: 60, buzz: true });
 
-export const blankSave = (env = {}) => ({ v: SAVE_VERSION, solved: {}, last: null, seen: {}, settings: defaultSettings(env), warned: false });
+export const blankSave = (env = {}) => ({ v: SAVE_VERSION, solved: {}, last: null, seen: {}, settings: defaultSettings(env), warned: false, free: null });
 
 /** Anything read from storage → a whole, valid save (unknown level ids are kept: a later build may know them). */
 export function cleanSave(raw, env = {}) {
@@ -24,6 +24,7 @@ export function cleanSave(raw, env = {}) {
   if (typeof raw.last === 'string') out.last = raw.last;
   if (raw.seen && typeof raw.seen === 'object') for (const [id, v] of Object.entries(raw.seen)) if (v) out.seen[id] = true;      // chapters walked into (their passage has played)
   out.warned = !!raw.warned;
+  if (raw.free && typeof raw.free === 'object') { try { out.free = JSON.parse(JSON.stringify(raw.free)); } catch { /* not plain data */ } }      // the last Open Water setup (js/free.js cleanFree checks it when it is used)
   const s = raw.settings || {};
   for (const [k, list] of Object.entries(SETTING_CHOICES)) if (list.includes(s[k])) out.settings[k] = s[k];
   if (typeof s.motion === 'boolean') out.settings.motion = s.motion;

@@ -67,6 +67,13 @@ and "at the same time" becomes a moment to find or to wait for. Each bud is a no
   22 %). The rule for solving does not change — every target full at once, 0.6 s to fill — so a beating level is
   solved by tuning the beat away, by catching the moment, or by placing the lights where every target comes round
   together and waiting. After a solve the level's clock eases to a stop: the water holds its breath.
+- **Colours (R3, chapter 4).** A level may have two families of light, rose and blue (`tones`, a ripple spacing
+  each). The sum above is taken inside each family only: rose ripples never add to or cancel blue ones. A light is
+  rose, blue or white (both: one light in each family); some change colour on a tap (`hues`; a light flips, tunes or
+  changes colour, never two of them). A bud wants its own colour; a **white bud** wants both at once (it reads the
+  dimmer of the two); a hollow wants every colour still (it reads the brighter). Beats happen only between lights
+  of one colour. Never colour alone: rose pieces are round (six petals), blue ones diamonds (four petals), white
+  both (eight petals, a doubled ring).
 - Numbers (0.72, 0.12, 0.6 s, the beat, speeds) live in `data/tuning.json`.
 
 ## 4. Puzzle grammar: how difficulty grows
@@ -89,7 +96,7 @@ beat (`shortfallOver`): the player would only have to wait.
 One new idea per level at most; the level after a new idea uses it for real; each chapter ends on a "chord" level
 that mixes the chapter's ideas.
 
-## 5. Levels: 5 chapters, 35 levels (22 built)
+## 5. Levels: 5 chapters, 35 levels (29 built)
 
 **Chapter 1 — First Light** (R0, built; one colour, λ = 2)
 
@@ -138,10 +145,21 @@ Share solved here = the share of all legal states that solve themselves if left 
 at least 1.4 s of each beat and forgives a 0.15-unit slip at least half the time; no level solves itself from its
 start however long it is left; in Out of Tune neither wrong pitch ever comes close.
 
-**Chapter 4 — Colours** (later) — 7 levels: Red and Blue (two families that ignore each other), Shared Stone (one
-light carries both colours), White Bud (wants every colour), Short Water (a shorter wavelength), Dial (turn a light to
-change its colour), Two Tunings (a colour each for two pitches: beats inside one colour only), Prism (finale).
-(Its old "Shimmer" level became chapter 3.)
+**Chapter 4 — Colours** (R3, built 2026-12-24; two families of light, rose and blue)
+
+| # | Name | New idea | Lights | Buds / hollows | Share solved |
+|---|---|---|---|---|---|
+| 1 | Two Waters | two colours that ignore each other: a pair of lights each | fixed + free rose, fixed + free blue | rose + blue / 0 | 12 % |
+| 2 | Shared Stone | a white light is both colours: one spot must serve both | fixed rose, fixed blue, free white | rose + blue / 0 | 10 % |
+| 3 | White Bud | a bud that wants both colours together | fixed + free rose, fixed + free blue | white + rose / 0 | 2.6 % |
+| 4 | Short Water | blue ripples run closer together (1.7 against 2.6) | fixed rose, fixed blue, free white | rose + blue / 1 | 1.7 % |
+| 5 | Either Or | tap a light to change its colour (one tap solves it: a teaching level) | fixed rose, blue, white + a fixed light that changes | rose + blue / 1 | 50 % |
+| 6 | Two Tunings | beats inside one colour only: the rose water sweeps, the blue holds | fixed + free sharp rose, fixed + rail blue | rose + blue / 1 | 2.0 % |
+| 7 | Prism | finale: a mirror, a white light, a rail light that changes colour, two spacings | fixed rose, fixed blue, free white, rail that changes + mirror (10) | rose + blue + white / 1 | 0.17 % |
+
+Made by the level tool as chapters 2-3 (it finds the answers; every answer forgives a 0.15-unit slip at least half
+the time; Two Tunings' answer holds 1.4 s of each beat; nothing solves itself). The bot finishes all seven; Prism
+takes it by far the longest (about 4,500 small moves against under 100 for the others).
 
 **Chapter 5 — Drift** (later) — 6 levels: Orbit (a light circles by itself; place the other so the buds stay lit all
 the way round), Pendulum, Two Clocks, Tide (the wavelength breathes), Carousel (ring lights you turn), Last Chord.
@@ -184,6 +202,23 @@ the way round), Pendulum, Two Clocks, Tide (the wavelength breathes), Carousel (
   breathe; the drone starts to beat with it.
 - **An open bud is gold** (R2): it is laid over the bright water in a deep gold and its light is capped, where R1 added
   it to the water and the glow washed it to white.
+- **Chapter 4's mood** (R3, `colours`): two ramps — rose (wine, crimson, coral, peach) and blue (midnight, azure,
+  cyan, ice) — on near-black. Where both are bright the water turns **pearl**, tinted like oil on water by how far
+  the two families' ripples are out of step (so the tints drift slowly and never jump), and everywhere a faint
+  lattice shows where the two sets of ripples cross (moiré; clearest in Short Water and Prism, where the spacings
+  differ). The trails turn their colours a little further round the wheel at every echo (a rainbow tunnel on Vivid
+  and Wild), and the lens splits colour twice as hard (a prism). A solve blooms seven ways. With Calm or Reduce
+  motion there are no trails, so none of the turning; the pearl and the lattice are steady colour and stay.
+- **Chapter 4's passage** (R3): the wandering water folds three ways while a fourth light wanders in and the four
+  part into two families that no longer meet; the second colour eases in over about a second.
+- **The ending** (R3): after the last level of the last chapter built, the journey plays out without a word. One
+  part per chapter (6 s): its levels stand where they stand on the map and wake one after another as lights — only
+  those the player solved; the rest stay shut — in the chapter's own colours, water and sound; then the
+  constellation folds into that chapter's mandala and sinks. Last (9 s), every chapter of the game stands in one
+  slowly turning ring: an open gold bud for each one finished, a shut bud for each still to come, and the water
+  blooms as many ways as there are chapters. Then a card: the chapters with what was solved, the ones still to come,
+  the totals, Levels / Open Water, Watch again. A tap brings the card at once. When chapter 5 is built it simply
+  becomes one more part and one more open bud. With Reduce motion nothing folds; the colours still change.
 - **Passage** (R1): the first time into a later chapter the wandering water folds into a ring of wedges while the
   colours and the sound move over; after a moment a card rises (Chapter 2 · Looking Glasses · Enter). A tap brings the
   card at once. With Reduce motion the water does not fold; the colours still change.
@@ -217,6 +252,11 @@ the way round), Pendulum, Two Clocks, Tide (the wavelength breathes), Carousel (
   low voice sits as many Hz above the drone as the water has beats a second (0.1 Hz a step), so the swell that is seen
   is the swell that is heard; in tune it falls silent and the drone is one steady voice. A tap that tunes plucks a
   step up for sharp, a step down for flat.
+- **R3 — Colours' voicing**: A, bright (lydian). Each colour has its own voice and notes: rose buds are warm triangle
+  voices on the chord (A, E, C sharp), blue buds clear sine voices on the notes above it (B, G sharp, D sharp) with
+  a fifth ringing over them, a white bud holds a note between the two. A tap that changes a colour plucks that
+  colour's note; the solve is braided (two notes up, one back). In the ending each bud that wakes rings a note of
+  its chapter's chord.
 - Pure mapping in `js/audio/score.js` (tested); the engine in `js/audio/engine.js`. Volume setting Off / Soft / Full.
 - iPhone: start in the tap handler, `navigator.audioSession.type = 'playback'` where it exists (so the silent switch
   does not mute it), resume on the next tap after an interruption, quiet when the page is hidden.
@@ -271,7 +311,15 @@ Target: 60 frames a second on an iPhone 12 or newer (16.6 ms; aim ≤ 8 ms of GP
    R2: chapter 3 is a crescent open to the right (a low moon). On a wide screen (900 px and wider, and wider than
    tall) every chapter is laid out ACROSS the screen — the path left to right, the rose window as a wide ring, the
    crescent as one long wave — and the picture is fitted to that box (R1 drew the phone's column in the middle).
+   R3: chapter 4 is two strands that cross in the middle (a braid; the levels on the left are blue lights in the
+   map's water, on the right rose). Once the ending has been reached, the last page offers **Watch the ending**.
 3b. **Passage** (R1): see §6.
+3c. **Open Water** (R3; on the title once chapter 1 is finished): the field with nothing to solve. A tray of six
+   tools under it, each one press: **Lights** (one more, up to what the glass holds, then back to one), **Glass**
+   (none, one mirror, a corner, sixfold, twelvefold, a hall), **A tap** (turns / tunes / colours a light), **Water**
+   (any chapter reached), **Fold** (the solve's mandala, on for as long as you like), **Picture** (Save picture).
+   The setup is kept. Keys and controller: H / Y moves into the tray, Esc / B back to the water.
+3d. **The ending** (R3): see §6.
 4. **Play**: ☰ top left, level name centre, ↺ top right; the hint line at the bottom; nothing else.
 5. **Solved**: the bloom, the level's name, Next (and Levels), and (R2) **Save picture**: the water as it is at that
    moment (the mandala), cropped 4 : 5 round the field, 1080 × 1350, with the chapter, the level's name and
@@ -281,7 +329,12 @@ Target: 60 frames a second on an iPhone 12 or newer (16.6 ms; aim ≤ 8 ms of GP
 6. **Chapter complete**: after level 8, a card with what was learnt and what comes later.
 7. **☰ menu**: Resume, Show a hint, Start over, Levels, Settings, What's new, Credits, Report a bug, Send a lag report, Title.
 8. **Settings**: Sound, Visuals (Calm / Vivid / Wild), Reduce motion, Picture quality, Frame rate, Vibration (where the
-   device has it), Clear progress.
+   device has it; "Touch ticks" on an iPhone that can), Clear progress.
+9. **Touch feedback** (R3, `js/haptics.js`): a short buzz when a light is taken or tapped, a target fills, a level is
+   solved, a bud of the ending wakes. Android: `navigator.vibrate`. iPhone has no vibrate; the only road that needs
+   no permission and shows nothing is the light tick Safari 17.4+ gives when a switch-style checkbox is toggled
+   (through its label). It is undocumented, may be limited to presses or removed in any iOS release, and has not
+   been felt on a real iPhone from this PC — if it does nothing, nothing is lost.
 
 ## 11. Save
 
@@ -296,10 +349,10 @@ Every field round-trips (test). Unknown level ids are kept (a later build may kn
 | **R0** | The slice: rules + bot + level tool, chapter 1 (8 levels), the look (field, trails, bloom, lens), generated sound, all screens, settings, save, touch / mouse / keys / controller, tests, phone + desktop browser check | **built 2026-12-23** |
 | **R1** | Chapter 2 — Looking Glasses (7 levels: wedges of 90°, 60° and 30°, dark glass, facing mirrors); a mood per chapter and the passage between; the solve's bloom and kaleidoscope burst; Levels as a living map; a voicing per chapter; the feel pass on a phone-sized view (fine drag, tap slack, targets as gauges, pips, Hint button + thread) | **built 2026-12-24** |
 | **R2** | Chapter 3 — Slow Tides (7 levels of beats: pitch, tuning by a tap, timing); its mood (shot silk, breathing trails), passage and voicing (a drone that beats with the water); Save picture; open buds gold; the map laid out wide on a desktop | **built 2026-12-24** |
-| R2b | Still owed: a real-iPhone pass (frame rate, heat, thumb feel, how it sounds, that Share opens the sheet) | next |
-| R3 | Chapter 4 — Colours (two families, white buds, the colour dial); colour-blind safe palettes + shapes per colour | |
-| R3b | Chapter 5 — Drift (moving lights, breathing wavelength, ring lights) | |
-| R4 | A free-play garden (place anything, save a picture), a daily level from a seed, WebGPU look-again, installable page | |
+| R2b | Still owed: a real-iPhone pass (frame rate, heat, thumb feel, how it sounds, that Share opens the sheet, whether the touch tick is felt) | owed |
+| **R3** | Chapter 4 — Colours (7 levels: two families, a white light, white buds, two spacings, lights that change colour, beats in one colour); a shape per colour; its mood (pearl, lattice, rainbow trails), passage and voicing; the ending; touch feedback; Open Water (free play) | **built 2026-12-24** |
+| R3b | Chapter 5 — Drift (moving lights, breathing wavelength, ring lights) | next |
+| R4 | A daily level from a seed, WebGPU look-again, installable page; a colour-blind check of chapter 4's two ramps on real eyes | |
 
 ## 13. Tests
 
@@ -311,6 +364,12 @@ Every field round-trips (test). Unknown level ids are kept (a later build may kn
   visit card, title, levels, level 1 solved by real drags, the solved card, menu, settings; 0 console errors; frame
   times; pictures in `shots/r0/`.
 - `tests/walk.mjs` for `tools/walk-screens.mjs` (strict).
+- R3: `tests/r3.test.mjs` (two colours never meet, white buds and hollows, a white light, the colour tap, beats per
+  colour, chapter 4's seven levels: difficulty, slips, the bot; a checksum of chapters 1-3; the mood, map, passage
+  and voicing; the ending's parts and ring; touch feedback's roads and patterns; every Open Water setup);
+  `tests/r3-look.mjs` (a real browser from a save with chapters 1-3 solved: chapter 4 by real drags and a real tap,
+  the ending, Open Water, the Vibration switch, frame times); `tests/r3-gpu.mjs` (GPU time on Rose Window, Slack
+  Water, Prism and Open Water at its fullest). `tests/r2-look.mjs` still plays chapters 1-3 from a first visit.
 - R2: `tests/r2.test.mjs` (beats: one swell a beat, the knob is read, solved-somewhere-in-the-beat, chapter 3's seven
   levels and their difficulty, answers that hold and forgive, the tap that tunes, the clock stopping on a solve, the
   mood / map / voicing, the wide map, the picture's crop and name); `tests/r2-look.mjs` (was r1-look: everything
@@ -368,3 +427,13 @@ Every field round-trips (test). Unknown level ids are kept (a later build may kn
 | G45 | (R2) The picture is 1080 × 1350 (4 : 5), cropped round the field from what is on screen, with the chapter, the level name and "Phaseglass" along the foot | The mandala exists only as the trails on screen, so it cannot be drawn again larger; 4 : 5 suits photo apps |
 | G46 | (R2) On a wide screen the map is laid out across it (path left to right, rose as a wide ring, crescent as a wave); the play field stays a portrait column (G10) | The polish item: the map was a thin column on a desktop. Levels are designed for the portrait field, so play does not change |
 | G47 | (R2) Five chapters, 35 levels planned (was four, 28) | Beats took chapter 3; Colours and Drift keep their plans as 4 and 5 |
+| G48 | (R3) The two colours are **rose and blue** (warm coral-red against azure), never told apart by colour alone: round / diamond lights, six / four / eight petals | Orange-red against blue is the pair most colour-blind eyes keep apart; the chapter line's old "red water" became "Two colours of light. Each only meets its own." |
+| G49 | (R3) A white light is one light in each family; a white bud reads the dimmer of its two colours; where both are bright the water is drawn pearl | "Mixing makes new colours where families overlap": the overlap is its own colour AND the thing a white bud wants, so the picture still is the rule |
+| G50 | (R3) Changing colour is the same tap as flipping and tuning (a light does one of the three); the level is **Either Or** (planned as "Dial"), the first **Two Waters** (planned as "Red and Blue") | One verb for "change this light" (G37); plain words |
+| G51 | (R3) Two Tunings has no tuning tap: the rose pair can never match, the blue pair is in tune and one of them slides on a rail | Beats inside one colour, as planned; a second tap-verb in one level would break G50 |
+| G52 | (R3) The mood: pearl overlaps with oil-film tints, a moiré lattice, trails that turn through the colour wheel, a harder colour split, a three-way passage and a seven-way solve | "The most visually wild chapter yet", from effects that ARE the idea (two sets of ripples crossing); all of it steady or slow, none of it on Calm's missing trails |
+| G53 | (R3) The ending comes straight from Finish on the last level (no chapter card first), takes 30 s, can be skipped by a tap, and ends on a card with a few words (chapters, totals, where to go) | A closing moment, not a toll; the sequence itself is wordless, the card is how you leave. The last chapter's stats are on that card |
+| G54 | (R3) The ending shows only what was solved (a skipped level stays shut; a chapter with a gap is a shut bud in the ring) and one shut bud per chapter still to come | It plays out THIS player's journey, and says wordlessly what remains |
+| G55 | (R3) iPhone touch feedback uses the switch-checkbox tick, overruling G9 | The lead asked for "the iOS Safari light-touch alternative if one exists without a popup": this is the only one. It is unofficial; it fails silently |
+| G56 | (R3) Free play is called **Open Water**, opens after chapter 1, has six one-press tools and no menus of its own; the fold is a switch the player holds | "Pure experience": nothing to read, nothing to finish; the mandala is the reward players already know |
+| G57 | (R3) Open Water limits the lights by the glass (6 with none or one mirror, 4 in a corner, 2 sixfold or in a hall, 1 twelvefold) and has no white lights | The picture sums 16 lights and images at most; past that the kaleidoscope would be drawn wrong |

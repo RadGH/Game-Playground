@@ -1,0 +1,167 @@
+{
+ "when": "2026-12-24T08:38:50.819Z",
+ "runs": {
+  "phone": {
+   "when": "2026-12-24T08:35:42.952Z",
+   "frames": {
+    "passage": {
+     "n": 120,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "solveBurst": {
+     "n": 120,
+     "median": 16.7,
+     "p95": 16.8,
+     "worst": 16.8
+    },
+    "prism": {
+     "n": 180,
+     "median": 16.7,
+     "p95": 16.8,
+     "worst": 16.8
+    },
+    "prismBurst": {
+     "n": 150,
+     "median": 16.7,
+     "p95": 16.8,
+     "worst": 16.8
+    },
+    "ending": {
+     "n": 180,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "openWater": {
+     "n": 180,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "calm": {
+     "n": 121,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "prismWild": {
+     "n": 150,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    }
+   },
+   "checks": 56,
+   "haptics": {
+    "kind": "vibrate",
+    "count": 7,
+    "last": "solved"
+   },
+   "quality": "medium",
+   "lag": {
+    "seconds": 16,
+    "fps": 59,
+    "frameMs": {
+     "median": 17,
+     "p95": 18,
+     "p99": 18,
+     "worst": 56
+    },
+    "stalls": {
+     "total": 0,
+     "over100": 0,
+     "over250": 0,
+     "withCompile": 0,
+     "withUploads": 0,
+     "withMemoryDrop": 0,
+     "mostlyUpdate": 0
+    }
+   },
+   "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "errors": []
+  },
+  "desktop": {
+   "when": "2026-12-24T08:38:50.819Z",
+   "frames": {
+    "passage": {
+     "n": 120,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "solveBurst": {
+     "n": 120,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "prism": {
+     "n": 181,
+     "median": 16.7,
+     "p95": 16.8,
+     "worst": 16.8
+    },
+    "prismBurst": {
+     "n": 150,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "ending": {
+     "n": 180,
+     "median": 16.7,
+     "p95": 16.8,
+     "worst": 16.8
+    },
+    "openWater": {
+     "n": 180,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "calm": {
+     "n": 120,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "prismWild": {
+     "n": 150,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    }
+   },
+   "checks": 59,
+   "haptics": {
+    "kind": "vibrate",
+    "count": 5,
+    "last": "solved"
+   },
+   "quality": "high",
+   "lag": {
+    "seconds": 16,
+    "fps": 59,
+    "frameMs": {
+     "median": 17,
+     "p95": 18,
+     "p99": 18,
+     "worst": 60
+    },
+    "stalls": {
+     "total": 0,
+     "over100": 0,
+     "over250": 0,
+     "withCompile": 0,
+     "withUploads": 0,
+     "withMemoryDrop": 0,
+     "mostlyUpdate": 0
+    }
+   },
+   "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "errors": []
+  }
+ }
+}

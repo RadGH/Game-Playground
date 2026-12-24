@@ -1,6 +1,21 @@
 {
   "entries": [
     {
+      "id": "2026-12-23-crowned-depths",
+      "date": "2026-12-23",
+      "title": "The crowned depths",
+      "items": [
+        "The Endless Deep has milestones now. From depth 25, every fifth depth is a crowned depth: one of the High Barrens' lords guards it, come back stronger. Varnoth Unburied at 25, Hrimmar the Thawed at 30, the Colossus Reforged at 35, Gorvash Twice-Burned at 40 and Ordrun the Hollow Star at 45. After that they come round again, deeper and tougher, with no end.",
+        "Each of them has new colours, stands bigger than before and fights a new fight: more parts than the first time, new marked blows and a court borrowed from the others. A crowned depth is dug as that lord's own dungeon, and the bar tells you who you are waking.",
+        "They pay better than an ordinary depth: their best piece is three item levels higher (so stronger lines can roll on it, though weaker ones still can), two more pieces, twice the gold, and a better chance of a legendary. The first time you beat each one, the best piece is always legendary.",
+        "Ione's window shows which depths are crowned, who guards them, what they pay, and where the next one is.",
+        "Every town's notice board now keeps your hero's depth record: the deepest depth beaten, guardians beaten, swift depths, your best times, and which crowned guardians have fallen and which still wait. Walk up to the board on the square and use it. The same numbers are on your character sheet.",
+        "Bards are a little tougher from level 6 into the early twenties (Road-hardened now starts gently at level 6). Lord Hadric and the abbot were a coin toss for a bard; now a bard wins most of those fights.",
+        "Sir Corvin in the Drowned Hold hits a little softer. He was harder on mages and rogues than the second boss of the game should be.",
+        "When a person and something you can use are both in reach, the nearer one now answers (the warden no longer talks over Highmere's notice board)."
+      ]
+    },
+    {
       "id": "2026-12-23-star-called",
       "date": "2026-12-23",
       "title": "The Star-Called",

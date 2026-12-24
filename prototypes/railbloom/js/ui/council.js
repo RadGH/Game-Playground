@@ -7,6 +7,7 @@ import { money, short } from './hud.js';
 import { nextReach } from '../sim/growth.js';
 import { BST } from '../sim/consts.js';
 import { SERVICE_REACH } from '../sim/utilities.js';
+import { planFor, headline, moveText, doMove } from './ageplan.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const MOODS = ['Calm', 'Worried', 'Alarmed'];
@@ -103,15 +104,12 @@ export function advise(app) {
   // ---- Arjun: science + ages
   {
     const tips = []; let mood = 0;
-    const A = D.ages, next = A[M.age + 1], year = T.startYear + Math.floor(M.day / 360);
-    let head = next ? `${fmt(M.research)} of ${fmt(next.research)} research for the ${next.name} — or it arrives in ${next.year}.` : 'We have reached the Neon Age.';
-    if (next) {
-      const rate = M.researchMonth || 0, months = rate ? Math.ceil((next.research - M.research) / rate) : Infinity, byCal = (next.year - year) * 12;
-      head += months < byCal ? ` At ${fmt(rate)} a month, research gets us there in ${months} months.` : ` At ${fmt(rate)} a month the calendar wins (${Math.max(0, byCal)} months).`;
-      const rp = M.researchParts || { towns: 0, links: 0 };
-      if (!rp.links) tips.push({ text: 'Travel between towns brings ideas home: link two towns and research jumps.', tool: { kind: 'rail' } });
-      if (!blds.some(b => mine(b) && b.kind === 'lab')) tips.push({ text: `A Research Lab adds ${fmt(T.researchPerLab)} a month (${money(D.byId.lab.cost)}, needs Reach ${fmt(D.byId.lab.reach)}).`, at: at(big), tool: { kind: 'place', id: 'lab' } });
-      if (!blds.some(b => mine(b) && b.kind === 'university')) tips.push({ text: `A University adds ${fmt(T.researchPerUniversity)} a month (Reach ${fmt(D.byId.university.reach)}).`, tool: { kind: 'place', id: 'university' } });
+    // R8: Arjun reads the road to the next age (js/sim/ageplan.js) — his best three moves, each with its numbers
+    const P = planFor(app);
+    let head = 'We have reached the Neon Age.';
+    if (P) {
+      head = towns.length ? headline(app, P) : `The ${P.next.name} arrives in ${P.next.year}, or sooner with research. Found a town first.`;
+      for (const m of P.moves.slice(0, 3)) { const t = moveText(app, P, m); tips.push({ text: `${t.title}: ${t.sub}. ${t.locked || t.gain}`.replace(/\. $/, '.'), at: m.at, move: m }); }
     }
     out.arjun = { mood, head, tips };
   }
@@ -141,7 +139,7 @@ export function createCouncil(app) {
         return `<button class="rb-btn rb-small" data-back>${icon('chevron-left', 16)}All advisors</button>
           <div class="rb-adv-big">${portrait(a, 84)}<div><b>${esc(a.name)}</b><small>${esc(a.role)}</small><span class="rb-mood m${v.mood}">${MOODS[v.mood]}</span></div></div>
           <p class="rb-adv-say">“${esc(v.head)}”</p>
-          ${v.tips.length ? `<div class="rb-list">${v.tips.map((t, i) => `<button class="rb-li rb-btn" data-tip="${i}" style="justify-content:flex-start;text-align:left">${icon(t.at ? 'map-pin' : t.tool ? 'construction' : 'info', 18)}<span class="rb-grow">${esc(t.text)}</span>${t.at || t.tool ? icon('chevron-right', 16) : ''}</button>`).join('')}</div>` : ''}`;
+          ${v.tips.length ? `<div class="rb-list">${v.tips.map((t, i) => `<button class="rb-li rb-btn" data-tip="${i}" style="justify-content:flex-start;text-align:left">${icon(t.at ? 'map-pin' : t.tool || t.move ? 'construction' : 'info', 18)}<span class="rb-grow">${esc(t.text)}</span>${t.at || t.tool || t.move ? icon('chevron-right', 16) : ''}</button>`).join('')}</div>` : ''}`;
       }
       return `<div class="rb-list">${list.map(a => { const v = A[a.id] || { mood: 0, head: '' }; return `<button class="rb-li rb-btn rb-adv" data-adv="${a.id}">${portrait(a)}<span class="rb-grow"><b>${esc(a.name)}</b><small>${esc(a.role)}</small><span class="rb-adv-line">${esc(v.head)}</span></span><span class="rb-mood m${v.mood}">${MOODS[v.mood]}</span></button>`; }).join('')}</div>`;
     } });
@@ -154,6 +152,7 @@ export function createCouncil(app) {
       if (tp) {
         const t = last[cur].tips[+tp.dataset.tip];
         w.close();
+        if (t.move) { doMove(app, t.move); return; }
         if (t.view) app.setView(t.view);
         if (t.at) app.view.flyTo(t.at[0], t.at[1], 50);
         if (t.tool?.kind === 'place') { app.hud.setGroup(['power_coal', 'power_gas', 'power_wind', 'power_solar', 'power_hydro', 'power_fusion', 'water_pump', 'water_tower'].includes(t.tool.id) ? 'utility' : 'services'); app.tools.set(t.tool); app.hud.opts(); }

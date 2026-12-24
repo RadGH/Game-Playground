@@ -10,6 +10,8 @@ import { parcelOf, N } from '../sim/worldgen.js';
 import { nextReach } from '../sim/growth.js';
 import { SERVICE_REACH } from '../sim/utilities.js';
 import { graphOf } from '../sim/rail.js';
+import { planFor, moveText } from './ageplan.js';
+import { monthName, span } from '../sim/ageplan.js';
 
 export const money = n => (n < 0 ? '−₡' : '₡') + fmt(Math.abs(Math.round(n)));
 export const short = n => { const a = Math.abs(n); const s = a >= 1e6 ? fmt(a / 1e6, { decimals: 2 }) + 'M' : a >= 1e4 ? fmt(a / 1e3, { decimals: 0 }) + 'k' : fmt(Math.round(a)); return (n < 0 ? '−' : '') + s; };
@@ -38,7 +40,7 @@ export function createHud(app) {
       <div class="rb-spacer"></div>
     </div>
     <div class="rb-sub" data-sub>
-      <button class="rb-pill" data-act="demand"><span class="rb-rci" data-rci><i style="color:var(--rb-res)"><u></u></i><i style="color:var(--rb-com)"><u></u></i><i style="color:var(--rb-ind)"><u></u></i></span></button>
+      <button class="rb-pill" data-act="demand"><span class="rb-rci" data-rci>${[['Homes', 'res'], ['Shops', 'com'], ['Industry', 'ind']].map(([n, c]) => `<span class="rb-rci-col"><i style="color:var(--rb-${c})"><u></u></i><small>${n}</small></span>`).join('')}</span></button>
       <button class="rb-pill rb-reach" data-act="reach">${icon('users', 16)}<b data-reach>0</b><small data-reach-next></small></button>
       <button class="rb-pill" data-act="power" data-power hidden>${icon('zap', 16)}<span></span></button>
       <button class="rb-pill" data-act="water" data-water hidden>${icon('droplet', 16)}<span></span></button>
@@ -65,7 +67,7 @@ export function createHud(app) {
     </div>`;
   const $ = s => root.querySelector(s);
   const top = $('[data-top]'), sub = $('[data-sub]'), side = $('[data-side]'), dock = $('[data-dock]');
-  tip($('[data-act=demand]'), 'Demand: homes, shops & offices, industry');
+  tip($('[data-act=demand]'), 'What the town wants built: a bar above the line means zone more of it, below the line means too much');
 
   // ---- placing rows from measured sizes (never fixed pixels)
   function layout() {
@@ -176,6 +178,7 @@ export function createHud(app) {
   const ui = {
     status(text, kind = 'ok') { text = sentence(text); status.hidden = !text; $('[data-guide]').classList.toggle('rb-hide', !!text); if (text) { status.textContent = text; status.className = `rb-status ${kind}`; } },
     offer(plan) {
+      confirmBar.classList.remove('rb-confirm-line');
       if (!plan) { confirmBar.hidden = true; layout(); return; }
       const ok = plan.r?.ok, cost = plan.r?.cost ?? 0;
       confirmBar.innerHTML = `<button class="rb-btn" data-c="no">${icon('x', 18)}Cancel</button>${app.tools.tool.kind === 'place' ? `<button class="rb-btn" data-c="rot" aria-label="Turn">${icon('rotate-cw', 18)}</button>` : ''}<button class="rb-btn rb-primary" data-c="yes" ${ok ? '' : 'disabled'}>${icon('check', 18)}${plan.cmd?.type === 'clear' ? 'Clear' : 'Build'}${cost ? ' ' + money(cost) : ''}</button>`;
@@ -244,8 +247,15 @@ export function createHud(app) {
       }
     }
     if (pop > 2500 && !seen('drive')) return ['car', 'Your town has jobs for you: take the wheel', () => { markSeen('drive'); app.act('drive'); }];
-    if (towns.length >= 2 && mirror.age === 0 && big.reach >= (D.byId.lab.reach || 0) && !has('lab') && mirror.money(me) > D.byId.lab.cost * 2) return ['flask-conical', `The ${D.ages[1].name} comes sooner with a Research Lab (+${fmt(T.researchPerLab)} research a month)`, () => pickBuilding('lab')];
-    if (towns.length >= 2 && mirror.age === 0 && !seen('ages')) return ['sparkles', `Research ${short(mirror.research)} of ${short(D.ages[1].research)} for the ${D.ages[1].name} — every rider between towns adds to it`, () => { markSeen('ages'); app.act('ages'); }];
+    // R8 — nothing is wrong and nothing is missing: the next age is what there is to work toward. The line says when
+    // it comes and the best move that would bring it sooner; a tap opens the road to it (Ages)
+    const P = pop > 800 ? planFor(app) : null;
+    if (P && P.months > 6) {
+      const best = P.moves.find(m => m.ok && !m.once && m.sooner >= 3);
+      const when = `${P.next.name} in ${monthName(mirror, P.months)}`;
+      if (best) { const t = moveText(app, P, best); return [t.icon, `${when} — ${span(best.sooner)} sooner: ${t.title[0].toLowerCase()}${t.title.slice(1)}`, () => app.act('ages')]; }
+      if (!seen('ages' + mirror.age)) return ['sparkles', `${when}, at +${fmt(P.rate)} research a month — see the road to it`, () => { markSeen('ages' + mirror.age); app.act('ages'); }];
+    }
     return null;
   }
   let guideAt = 0, guideAct = null, guideKey = '';
@@ -282,7 +292,7 @@ export function createHud(app) {
     $('[data-age]').textContent = D.ages[mirror.age].name;
     $('[data-when]').textContent = `${dateOf(T, mirror.day)} · ${D.ages[mirror.age].name}`;      // phones: the top bar has no room for the date (R7: it was not shown at all)
     const bars = $('[data-rci]').children;
-    ['r', 'c', 'i'].forEach((k, j) => { const v = t ? t.demand[k] : 0; const u = bars[j].firstElementChild; bars[j].classList.toggle('neg', v < 0); u.style.height = `${Math.abs(v) * 50}%`; });
+    ['r', 'c', 'i'].forEach((k, j) => { const v = t ? t.demand[k] : 0; const bar = bars[j].firstElementChild, u = bar.firstElementChild; bar.classList.toggle('neg', v < 0); u.style.height = `${Math.abs(v) * 50}%`; });
     $('[data-reach]').textContent = t ? short(t.reach) : '0';
     const nx = t ? nextReach(mirror, t) : null;
     $('[data-reach-next]').textContent = nx ? (innerWidth < 440 ? `→ ${short(nx.at)}` : `· ${nx.name} at ${short(nx.at)}`) : '';

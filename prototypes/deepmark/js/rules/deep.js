@@ -15,14 +15,17 @@
 //   modsTotal(mods)                         → every modifier's effect multiplied together
 //   worthOf(D, unit, mods)                  → what one kill adds to the bar
 //   spawnDeep(world, D, id, level, at, o)   → a monster spawned at its stat level, shown at its real level
-//   guardianOf(D, depth, seed)              → { id, name }
+//   crownOf(D, depth)                       → a crowned depth's row { id, home, name, was, words, n, cycle, reward } or null (round D13)
+//   nextCrown(D, depth)                     → the first crowned depth at or below `depth`
+//   guardianOf(D, depth, seed)              → { id, name, crown? }
 //   guardianSpot(S, near)                   → { x, z } a clear spot in sight, 7-10 m from `near`
 //   spawnGuardian(world, D, S, near, o)     → the guardian unit
 //   addSpawner(world, D, S, party)          → runBossFight's spawnAdd for a guardian's adds
 //   createDeepRun({ D, world, S, … })       the bar → the guardian → done (see below)
 //   deepDrops(rules, D, S, args)            → a corpse's drop in a depth (rollDrops at the depth's item level)
 //   deepReward(rules, D, char, deep, o)     → { gold, items, guaranteed }   the guardian's own drop
-//   deepRecord(char) / deepUnlocked(D, char) / openTo(char) / noteDepth(char, depth, seconds, swift)
+//   deepRecord(char) / deepUnlocked(D, char) / openTo(char) / noteDepth(char, depth, seconds, swift, crown)
+//   crownsOf(D, char)                       → every crowned guardian with what this hero has done to it (the record's own list)
 //   parSeconds(D, deep)                     → the swift time for a depth
 import { spawnMonster } from '../../../oathwild/js/rules/combat.js';
 import { limitReach, bossTune } from './spawns.js';
@@ -72,6 +75,24 @@ export function unitScale(D, level) {
 
 const hash = (...n) => n.reduce((h, v) => (Math.imul(h ^ (v >>> 0), 2654435761) + 0x9e3779b9) >>> 0, 0x811c9dc5);
 
+/**
+ * A crowned depth (round D13, world.json endless.crowned): past act 3's depths every `every`-th depth from `from` is guarded
+ * by one of act 3's bosses come back (bosses.json crown_*), in the list's order, round and round. → its row with the
+ * monster's name, which of the list it is (`n`) and how many times the list has gone round (`cycle`), or null.
+ */
+export function crownOf(D, depth) {
+  const C = deepOf(D).crowned, d = Math.floor(Number(depth) || 0);
+  if (!C?.list?.length || d < C.from || (d - C.from) % C.every) return null;
+  const k = (d - C.from) / C.every, n = k % C.list.length, row = C.list[n];
+  return { ...row, name: D.bosses?.monsters?.[row.id]?.name || row.id, n, cycle: Math.floor(k / C.list.length), depth: d, reward: C.reward || {} };
+}
+/** The first crowned depth at or below `depth` (the window's "next crowned depth"). */
+export function nextCrown(D, depth) {
+  const C = deepOf(D).crowned; if (!C?.list?.length) return null;
+  const d = Math.max(C.from, Math.floor(Number(depth) || 1));
+  return C.from + Math.ceil((d - C.from) / C.every) * C.every;
+}
+
 /** The generator's row for a depth: the first floor's template (its look), later floors borrowing another's rooms and monsters. */
 export function deepRow(D, depth, seed = 1) {
   const E = deepOf(D), sc = depthScale(D, depth), T = D.themes.templates;
@@ -79,7 +100,9 @@ export function deepRow(D, depth, seed = 1) {
   const later = (E.templatesLater || []).filter(L => sc.depth >= L.from).flatMap(L => L.list);
   const list = [...E.templates, ...later].filter(t => T[t]);
   const r = rngOf(hash(seed, sc.depth, 17));
-  const template = list[Math.floor(r() * list.length)];
+  // (round D13) a crowned depth is dug as its guardian's own dungeon first; the picks after it are seeded as before
+  const crown = crownOf(D, sc.depth), pick = list[Math.floor(r() * list.length)];
+  const template = crown && T[crown.home] ? crown.home : pick;
   const mix = [template];
   for (let f = 1; f < sc.floors; f++) { const others = list.filter(t => t !== mix[f - 1]); mix.push(others[Math.floor(r() * others.length)]); }
   return { template, mix, levels: [sc.level, sc.top], floors: sc.floors, rooms: sc.rooms };
@@ -126,6 +149,8 @@ export function spawnDeep(world, D, id, level, at, { rank = 'normal', camp = nul
 
 /** The depth's guardian: which one and its name (seeded by seed + depth: the room and every page agree). */
 export function guardianOf(D, depth, seed = 1) {
+  const crown = crownOf(D, depth);
+  if (crown) return { id: crown.id, name: crown.name, crown };       // (round D13: a crowned depth's guardian is fixed, its own name)
   const E = deepOf(D), r = rngOf(hash(seed, depth, 5));
   const id = E.guardians[Math.floor(r() * E.guardians.length)];
   const [a, b] = E.guardianNames;
@@ -162,7 +187,8 @@ export function guardianSpot(S, near) {
 
 /** The guardian: a designed fight (bosses.json deep_*), at the deepest floor's level + the boss step, every share applied. */
 export function spawnGuardian(world, D, S, near, { party = { hp: 1, dmg: 1 }, seed = 1, id = null } = {}) {
-  const deep = S.deep, K = modsTotal(S.mods), G = { ...guardianOf(D, deep.depth, seed), ...(id ? { id } : {}) };   // (id: the balance sim fights each)
+  const deep = S.deep, K = modsTotal(S.mods), G0 = guardianOf(D, deep.depth, seed);
+  const G = id && id !== G0.id ? { ...G0, id, crown: null, ...(G0.crown ? { name: D.bosses?.monsters?.[id]?.name || id } : {}) } : G0;   // (id: the balance sim fights each)
   const at = guardianSpot(S, near);
   const B = D.world.packScale.boss, tune = bossTune(D, G.id) || {};
   const level = deep.top + (D.world.bossStep ?? 1);
@@ -173,6 +199,7 @@ export function spawnGuardian(world, D, S, near, { party = { hp: 1, dmg: 1 }, se
   u.facing = Math.atan2(near.x - at.x, near.z - at.z);
   u.swingAt = world.t + 1.6;                   // it rises first (a moment to see it)
   u.dmGuardian = true;
+  if (G.crown) u.dmCrown = G.crown.id;
   return u;
 }
 
@@ -234,9 +261,13 @@ export function deepDrops(rules, D, S, args) {
 /** The guardian's own drop: a piece the hero's class wants and can wear now at the depth's item level, extra rolls, gold. */
 export function deepReward(rules, D, char, deep, { swift = false, mods = [], rng = Math.random } = {}) {
   const E = deepOf(D), R = E.reward, K = modsTotal(mods);
-  const leg = Math.min(R.legendaryMax, R.rarity.legendary + R.legendaryPerDepth * (deep.depth - 1) + K.legendary);
-  const rarity = rng() < leg ? 'legendary' : 'rare';
-  const ilvl = deep.ilvl, heroLevel = char.level || 1;
+  // (round D13) a crowned depth pays more: item levels over the depth's (the tiers and +skills that opens; lower tiers
+  // still roll), a better chance of a legendary — always one the first time this hero beats that guardian — more pieces, more gold
+  const crown = crownOf(D, deep.depth), CR = crown?.reward || {};
+  const first = !!crown && !char?.dm?.deep?.crowns?.[crown.id];
+  const leg = Math.min(R.legendaryMax, R.rarity.legendary + R.legendaryPerDepth * (deep.depth - 1) + K.legendary) + (crown ? CR.legendary || 0 : 0);
+  const rarity = (first && CR.firstLegendary) || rng() < leg ? 'legendary' : 'rare';
+  const ilvl = deep.ilvl + (crown ? CR.ilvl || 0 : 0), heroLevel = char.level || 1;
   const by = basesBySlot(rules, D, ilvl, heroLevel);
   const slots = Object.keys(by).sort(() => rng() - 0.5);
   let guaranteed = null;
@@ -251,8 +282,8 @@ export function deepReward(rules, D, char, deep, { swift = false, mods = [], rng
     if (guaranteed) break;
   }
   const items = guaranteed ? [guaranteed] : [];
-  let gold = Math.round((R.gold[0] + rng() * (R.gold[1] - R.gold[0])) * (1 + R.goldPerDepth * (deep.depth - 1)) * K.gold);
-  const extra = R.extra + (swift ? R.swiftExtra : 0) + K.bossExtra;
+  let gold = Math.round((R.gold[0] + rng() * (R.gold[1] - R.gold[0])) * (1 + R.goldPerDepth * (deep.depth - 1)) * K.gold * (crown ? CR.gold || 1 : 1));
+  const extra = R.extra + (swift ? R.swiftExtra : 0) + K.bossExtra + (crown ? CR.extra || 0 : 0);
   // each extra is a piece (a roll that drops nothing is rolled again, a few times at most)
   for (let i = 0; i < extra; i++) {
     for (let t = 0; t < 6; t++) {
@@ -264,7 +295,7 @@ export function deepReward(rules, D, char, deep, { swift = false, mods = [], rng
       break;
     }
   }
-  return { gold, items, guaranteed };
+  return { gold, items, guaranteed, crown: crown ? { id: crown.id, name: crown.name, first } : null };
 }
 
 // ---------------------------------------------------------------- the hero's record (char.dm.deep)
@@ -274,7 +305,7 @@ export const deepUnlocked = (D, char) => !!char?.dm?.trip?.cleared?.[deepOf(D).o
 /** The deepest depth this hero may choose: their best + 1 (the deep sigil of their best). */
 export const openTo = char => (char?.dm?.deep?.best || 0) + 1;
 /** A guardian beaten at `depth` in `seconds`: the record (best, best time per depth, runs). → { best, newBest, opens } */
-export function noteDepth(char, depth, seconds, swift = false) {
+export function noteDepth(char, depth, seconds, swift = false, crown = null) {
   const R = deepRecord(char), d = Math.floor(depth);
   const newBest = d > R.best;
   if (newBest) R.best = d;
@@ -282,5 +313,18 @@ export function noteDepth(char, depth, seconds, swift = false) {
   const was = R.times[d];
   if (was == null || seconds < was) R.times[d] = seconds;
   if (swift) R.swift = (R.swift || 0) + 1;
-  return { best: R.best, newBest, opens: R.best + 1 };
+  // (round D13) a crowned guardian beaten: how often, the deepest depth it fell at, the best time against it
+  let firstCrown = false;
+  if (crown?.id) {
+    const C = ((R.crowns ||= {})[crown.id] ||= { n: 0, depth: 0, time: null });
+    firstCrown = !C.n;
+    C.n += 1; C.depth = Math.max(C.depth || 0, d);
+    if (C.time == null || seconds < C.time) C.time = seconds;
+  }
+  return { best: R.best, newBest, opens: R.best + 1, firstCrown };
+}
+/** Every crowned guardian with what this hero has done to it: [{ id, name, was, words, depth (where it first waits), beaten, deepest, time }]. */
+export function crownsOf(D, char) {
+  const C = deepOf(D).crowned, R = char?.dm?.deep?.crowns || {};
+  return (C?.list || []).map((row, i) => { const got = R[row.id] || null; return { id: row.id, name: D.bosses?.monsters?.[row.id]?.name || row.id, was: row.was, words: row.words, depth: C.from + i * C.every, beaten: got?.n || 0, deepest: got?.depth || 0, time: got?.time ?? null }; });
 }

@@ -226,6 +226,7 @@ export function createDrive(app) {
   }
   function teardown() {
     app.traffic?.setObstacle(null);
+    app.trees?.setClear();
     if (st.model) scene.remove(st.model);
     st.model = null; st.veh = null; st.mission = null; st.run = null;
     markers.hide(); shadow.visible = false; tent.visible = false;
@@ -441,6 +442,8 @@ export function createDrive(app) {
       hud.tunnel(world.tunnelAt(d.x, d.z));
     }
     shadow.visible = true;
+    // R8: tree crowns between the camera and the vehicle are cut away (they hid the car under every wood and avenue tree)
+    app.trees?.setClear(d.x, d.y + 0.06, d.z, st.kind === 'heli' ? 0.75 : 0.62);
     lastDraw = d;
   }
   // tall buildings must never hide the vehicle: tilt the camera up until the line of sight is clear
@@ -588,6 +591,8 @@ export function createDrive(app) {
     /** For tests and tools: the vehicle and the mission now. */
     get state() { return st.active ? { kind: st.kind, x: st.veh?.x, z: st.veh?.z, y: st.veh?.y, yaw: st.veh?.yaw, speed: st.veh?.speed, low: st.veh?.low, mission: st.mission?.id || null, step: st.run?.i ?? null, tank: st.run?.tank ?? null, finished: st.finished, t: st.run?.t ?? 0 } : null; },
     offers,
+    /** R8: research this month's board could still pay (gold on every mission, less what a medal already paid). */
+    researchLeft() { let n = 0; for (const o of offers()) n += Math.max(0, o.reward[3].research - (st.done[o.id] ? o.reward[st.done[o.id]].research : 0)); return n; },
     /** Tools and tests: the arcade vehicle itself and the level it drives on. */
     get vehicle() { return st.veh; }, get world() { return world; }, get mission() { return st.mission; },
   };

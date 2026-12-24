@@ -576,6 +576,51 @@
    "deep_maw",
    "deep_herald"
   ],
+  "crowned": {
+   "_doc": "Round D13: the crowned depths. Past act 3's depths (the High Barrens' dungeons join the deep's mix from depth 24), every `every`-th depth from `from` is crowned: its guardian is one of act 3's five bosses come back (data/bosses.json crown_*: a new name, colours, size and fight), in the order of `list`, round and round with no end (depth 50 is the first again, as much stronger as the depth is). The depth's first floor is dug as that boss's own dungeon (`home`). `reward`: on top of a depth's ordinary reward — the guaranteed piece `ilvl` item levels over the depth's (the affix tiers and +skills that opens; lower tiers still roll, PLAN §0.1), `legendary` more chance of a legendary (the first time a hero beats each one: always legendary, `firstLegendary`), `extra` more pieces, gold times `gold`. The record keeps each one a hero has beaten (char.dm.deep.crowns).",
+   "from": 25,
+   "every": 5,
+   "name": "Crowned depth",
+   "list": [
+    {
+     "id": "crown_dust",
+     "home": "dusttombs",
+     "was": "Varnoth the Dust-Crowned",
+     "words": "The dust king you buried in the Windscour, dug up again by the deep."
+    },
+    {
+     "id": "crown_rime",
+     "home": "rimehalls",
+     "was": "Hrimmar the Rime Troll",
+     "words": "The troll from under Rimewood, with the ice melted off him."
+    },
+    {
+     "id": "crown_glass",
+     "home": "glassvault",
+     "was": "The Shardbound Colossus",
+     "words": "The colossus you broke, its shards run together again."
+    },
+    {
+     "id": "crown_ash",
+     "home": "stoneroot",
+     "was": "Gorvash Cinderhand",
+     "words": "The Ashmark warchief, burned a second time."
+    },
+    {
+     "id": "crown_star",
+     "home": "crownfire",
+     "was": "Ordrun the Star-Called",
+     "words": "The last High King, with his star burned out."
+    }
+   ],
+   "reward": {
+    "ilvl": 3,
+    "legendary": 0.25,
+    "firstLegendary": true,
+    "extra": 2,
+    "gold": 2
+   }
+  },
   "guardianNames": [
    [
     "Vorm",

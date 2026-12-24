@@ -259,7 +259,23 @@ dungeons" — our own words and numbers (illustrative, in `data/world.json endle
 - **Co-op**: the room's `go { kind: 'deep', depth }` (the leader's own best + 1 at most, the act done for them); the room builds the
   same depth, runs one bar for the party (`deep` messages: bar / guardian / done), the guardian's fight with the party's
   shares, each hero's own reward; every page notes the record on its own hero.
+- **Crowned depths (round D13, `endless.crowned`, `deep.js crownOf`)**: past act 3's depths the deep has milestones. Every
+  fifth depth from 25 is **crowned**: its guardian is one of act 3's five bosses come back (`bosses.json crown_*`, each `of` its
+  own row: the same body in new colours, drawn bigger, under a new name, with a new fight — one more phase than the first
+  meeting or a new mix of marked blows, a court borrowed from the others): **Varnoth Unburied** 25, **Hrimmar the Thawed** 30,
+  **the Colossus Reforged** 35, **Gorvash Twice-Burned** 40, **Ordrun the Hollow Star** 45, then round again from 50 with no end
+  (the depth's own shares make each round tougher). A crowned depth's first floor is dug as that boss's own dungeon; the bar
+  says who it wakes; the guardian still rises by the hero when the bar is full (one rule for every depth, the page and the
+  room). **Its hoard** on top of a depth's ordinary reward: the guaranteed piece 3 item levels over the depth's (the tiers and
+  +skills that opens; lower tiers still roll, §0.1), +25 % chance of a legendary and always legendary the first time a hero
+  beats that guardian, 2 more pieces, twice the gold. **The record** keeps each one beaten (`char.dm.deep.crowns`: how often,
+  the deepest, the best time).
+- **The record in the world (round D13)**: every town's notice board (the House Kit's own prop on the square; `town.js` spot
+  `board`, `js/client/deeprecord.js`) opens the hero's depth record — deepest depth, guardians beaten, swift depths, the five
+  deepest best times, the five crowned guardians (beaten / waiting / how far off), what is open next — and the character
+  sheet carries the short form. This hero, this device (public lists stay parked).
 - **Guessed (overrule in one line)**: Ione and the waystone as the way in; depth 1 = level 10; the level stops at cap + 2;
+  (D13) crowned depths every fifth from 25, their names, the hoard's numbers, the notice board as the record's place;
   the shares; the bar at 60 %; the swift time; the three guardians; a depth rerolled every visit (only its modifiers are fixed).
 
 ## §9 Rounds
@@ -651,5 +667,31 @@ dungeons" — our own words and numbers (illustrative, in `data/world.json endle
   - **Looks fixed on the way**: both new caverns' floors read near black at first (floor tints raised: the arena's cobbles and the
     fire now read); the Cinderscar's light raised and its monsters' glow lowered (they read white); the world map's row fits six
     stops on a wide screen (it cut the sixth card off).
-- **Next** — a real-phone look at the new places; an act 4 or the deep's own guardians from act 3's bosses; the abbot against the bard; the boss bar's long names on a phone.
+- **D13 (2026-12-23) — the endgame after act 3: crowned depths, the depth record, the bard's early step.** What landed:
+  - **Crowned depths** (§8): every fifth depth from 25 one of act 3's five bosses guards again (`world.json endless.crowned`,
+    `bosses.json crown_*` rows `of` the originals + their own fights, `deep.js crownOf / nextCrown / guardianOf / deepRow /
+    deepReward / noteDepth / crownsOf`). The guardian still rises when the bar fills — one rule for every depth, so the page and
+    the co-op room needed no new path. Ione's window shows the crowned card or where the next one is; the depth's bar turns
+    gold-edged and names who it wakes.
+  - **Their weight** (`tests/deep-sim.mjs 6 --crowned`, every class at the depth's level in rare gear two item levels under
+    the depth's, 6 fights): Varnoth Unburied 0.55 / 0.5 → 40 of 48; Hrimmar the Thawed 0.6 / 1.05 → 40 (at 0.55 / 0.62 he was
+    a walkover: 45); the Colossus Reforged 0.55 / 0.58 → 38; Gorvash Twice-Burned 0.5 / 0.5 → 39 (at 0.6 / 0.56 the cleric
+    won 1); Ordrun the Hollow Star 0.38 / 0.27 → 35 (at 0.7 / 0.5 only 6 of 24: four phases of adds). Every class at least 2 of
+    6 against each; the ordinary guardians at the same depths win 41-44 of 48, and each crowned one is tougher by the
+    toughness measure (25: 47.5 against 19.2; 45: 124 against 101). They carry less health than an ordinary guardian of
+    their depth and hit about twice as hard: the slow classes (cleric, druid, bard) already take 2-3 minutes a guardian.
+  - **The gate** (`deep-sim.test`): past depth 21 the sim's hero wears the depth's own gear, so "beatable" said nothing about
+    going deeper in old gear. Measured and now held: a level-30 hero still in depth 21's gear wins 12 of 24 at crowned depth 30
+    (20 in the depth's gear) and 4 of 24 at 40. Depths 29 and 39 (ordinary) hold ≥ 70 % of guardian fights in their own gear.
+  - **The depth record** (§8): `js/client/deeprecord.js` — the notice board's window in every town and the sheet's four lines.
+    Found on the way: the use key gave a person within 3.2 m the say over a spot the hero stood on (Highmere's warden stands
+    by the board) — the nearer of the two answers now (`play.js`).
+  - **Balance** (`boss-sim 6 --act all`, before → after): the bard's early step (`ranks.json classMods.bard.early`: +2.4 %
+    health and armour a level from 6 to 15, folded back from 16 so that from 25 he is exactly as D12 left him) — Lord Hadric
+    3 → 5 of 6, the abbot 3 → 5 (33 → 35 of 48, still act 2's hardest), Sir Corvin 4 → 5. That tied Hadric with Corvin (42
+    each), so Corvin's blows are a little lighter (0.85 / 0.2 → 0.17: 41 → 45 of 48, mage 3 → 5, rogue 4 → 5) and Hadric (40 →
+    42) stays act 1's hardest. Kept for good, the early step tied the colossus with Hrimmar (43 each) — hence the fold.
+  - **Tests**: `d13.test` (7), `deep-sim.test` (5), `d12.test` trait numbers, `d13-flow.mjs` desktop + phone (0 errors),
+    `coop-flow.mjs` D13 leg (all ok).
+- **Next** — publish D13; a real-phone look; the cleric against the crowned guardians (slow, 2-3 of 6); an act 4.
 - **Parked (owner)** — item professions other than enchanting.

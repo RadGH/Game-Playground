@@ -47,6 +47,29 @@ export function createTrees({ scene, mirror, quality = 'medium' }) {
   const trunk = new THREE.CylinderGeometry(0.035, 0.065, 1, 6, 1, true); trunk.translate(0, 0.5, 0);
   const crownMat = new THREE.MeshStandardMaterial({ map: leafTexture(), roughness: 0.9 });
   const trunkMat = new THREE.MeshStandardMaterial({ map: barkTexture(), roughness: 1 });
+  // R8 — a window through the trees to the vehicle you drive: every bit of crown or trunk within a short reach of the
+  // line from the camera to the car is cut away (a few dots of it stay, so you still see a wood is there — it is solid
+  // to a car). One uniform shared by both materials, set once a frame: nothing is made or sorted while driving.
+  const clear = { value: new THREE.Vector4(0, 0, 0, 0) };      // x, y, z of the vehicle; w = the reach (0 = off)
+  for (const m of [crownMat, trunkMat]) {
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uClear = clear;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vClearW;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 cw = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\ncw = instanceMatrix * cw;\n#endif\nvClearW = (modelMatrix * cw).xyz; }');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec4 uClear;\nvarying vec3 vClearW;')
+        .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+        if (uClear.w > 0.0) {
+          vec3 ab = uClear.xyz - cameraPosition;
+          float t = clamp(dot(vClearW - cameraPosition, ab) / dot(ab, ab), 0.0, 1.15);
+          float d = length(vClearW - (cameraPosition + ab * t));
+          float reach = uClear.w * (0.5 + 0.5 * t);          // a cone: narrow at the camera, full width at the vehicle
+          float keep = max(0.14, smoothstep(reach * 0.6, reach, d));
+          float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+          if (keep < n) discard;
+        }`);
+    };
+    m.customProgramCacheKey = () => 'rb-tree-clear';
+  }
 
   const chunks = new Array(CN * CN).fill(null);
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
@@ -83,6 +106,9 @@ export function createTrees({ scene, mirror, quality = 'medium' }) {
 
   return {
     group, build,
+    /** R8: keep the line of sight to a vehicle at (x, y, z) clear of crowns and trunks, `reach` tiles wide; 0 = off. */
+    setClear(x = 0, y = 0, z = 0, reach = 0) { clear.value.set(x, y, z, reach); },
+    get clearing() { return clear.value.w; },
     /** Show only the chunks near what the camera looks at, and none from very far. */
     cull(tx, tz, dist) {
       const far = dist > 170, r = Math.max(60, dist * 1.35);

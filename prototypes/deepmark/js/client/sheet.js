@@ -14,6 +14,7 @@ import { xpToReach } from '../../../oathwild/js/rules/levels.js';
 import { classDef } from '../../../oathwild/js/rules/classes.js';
 import { treesOf, treeRows, skillName, hardRank, plusRanks, effectiveRank, pointsLeft, pointsSpent, plusLines } from '../rules/ranks.js';
 import { paint } from './portraits.js';
+import { sheetRecord } from './deeprecord.js';
 
 const SCHOOL = { fire: 'Fire', ice: 'Frost', lightning: 'Lightning', arcane: 'Arcane', shadow: 'Shadow', holy: 'Holy', nature: 'Nature', poison: 'Poison', physical: 'Physical' };
 const pc = (v, d = 1) => `${fmt(v, { decimals: d })}%`;
@@ -73,7 +74,8 @@ export function createSheet(app, ui) {
           </section>
           <section class="dm-sh-col"><h3>Attributes${left > 0 ? ` <span class="dm-sh-pts">${fmt(left)} ${left === 1 ? 'point' : 'points'} to spend</span>` : ''}</h3><div class="dm-sh-attrs">${attrs}</div>
             <h3>Skills <span class="dm-sh-pts2">${fmt(pointsSpent(c))} points spent${pointsLeft(D, c) > 0 ? ` · <b>${fmt(pointsLeft(D, c))} to spend</b>` : ''}</span></h3><div class="dm-sh-skills">${skills || '<p class="dm-dim">No skills yet.</p>'}</div>
-            <h4>From your gear</h4>${plusList}</section>
+            <h4>From your gear</h4>${plusList}
+            <h3>The Endless Deep</h3><div class="dm-sh-stats" data-shdeep>${sheetRecord(D, c).map(([l, v, tip]) => row(l, v, tip)).join('')}</div></section>
           <section class="dm-sh-col"><h3>Body</h3><div class="dm-sh-stats">
               ${row('Health', fmt(s.maxHp))}${row('Mana', fmt(s.maxMp))}${row('Health back', `${fmt(s.hpRegen, { decimals: 1 })} a second`)}${row('Mana back', `${fmt(s.mpRegen, { decimals: 1 })} a second`)}${row('Move speed', `${fmt(s.moveSpeed, { decimals: 1 })} m/s`)}</div>
             <h3>Defence</h3><div class="dm-sh-stats">

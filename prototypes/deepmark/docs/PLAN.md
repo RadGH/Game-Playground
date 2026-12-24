@@ -87,6 +87,20 @@ steps.
   - The cleric: holy spells' level-power from 25 (`ranks.json levelPower.fromLevelBy`) and the trait Consecrated arms from 26
     (its name and numbers are mine).
 
+- **Round D15 (the fresh-eyes list's leftovers), owner away — every one of these is a guess:**
+  - Talk: "Skip all" shows every line of the part as one card and stays on for the rest of that talk (not for the next
+    talk); the words themselves take a press.
+  - The first cellar's numbers (`world.json firstCellar`: overHero 1, eliteOverHero 0, hp 0.85, dmg 0.75), that they bind to
+    the level the hero walks in at, and that the boss and his guards are left alone.
+  - Points spend themselves only for a hero who has NEVER spent one by hand, only to level 5, always leaving the newest
+    (`ranks.json autoSpend`); into the starter skill. The guide's line shows from level 2, once per hero, 40 s at most.
+  - The hero's outline is gold, 2 px, in every place and on every device; the ring is 1.35× on a phone. The camera is the
+    owner's (§2, 2026-12-06 "killed by something off screen"): not touched.
+  - The Reedwater only: cover at 0.62 height with a 2.6 m trodden ring, reed clumps none within 5 m of the causeway, to
+    0.95 m out to 16 m, to 1.4 m beyond. Mirewood and Greymere (the same reeds) are left for the owner's eye.
+  - Each passive's glyph and colour (`skill-trees.json passiveIcons`): Icon Kit glyphs that exist, colour by what it does.
+  - A tap on the guide's arrow also talks to / uses what it walks to; a walk ordered that way stops at the first blow.
+
 ## §1 What is shared and what is Deepmark's own
 
 | Part | From | How |
@@ -725,5 +739,29 @@ dungeons" — our own words and numbers (illustrative, in `data/world.json endle
   - **Not done** (feel-log): painted icons for the passive skills; the hero's size on a portrait phone (owner's camera
     ruling); the two-tap talk lines; the first cellar for a hero who spends no points.
   - **Tests**: `d14.test` (8), `d14-flow.mjs` desktop + phone (27 each, 0 errors), the unit suite, `coop-flow.mjs`.
-- **Next** — publish D14 (page + room server); painted passive icons; a real-phone look; an act 4.
+- **D15 (2026-12-24) — the fresh-eyes list's leftovers** (feel-log D14 #10-#13 and the reeds). What landed:
+  - **Talk** (`ui.js talk`): a press on the words = Skip / Go on; **Skip all** = the part's lines as one card (who says what)
+    with the replies, kept for the rest of that talk; `app.talkTaps` counts. The reeve's first task: 10 presses → 3.
+  - **The first cellar** (`world.json firstCellar`, `spawns.js` `firstDungeon`, set in `sim-place.js simDungeon` for the
+    first hub's own dungeon — page and room alike): levels capped over the hero who walks in, 0.85 health / 0.75 damage; boss
+    and guards as before. `tests/masher-sim.mjs` (12 cellars a class, every room of both floors, attack + first skill +
+    draughts, no rolls, no points): 11 of 96 cleared without a fall → 80 of 96 (warrior, mage, cleric, druid, shaman 12; bard
+    and rogue 7; ranger 6). Spending the points changes almost nothing at level 2-3 (81 of 96): the cellar was the trouble,
+    not the points. `pack-sim` (the first three rooms) as before: 10-12 of 12.
+  - **Points**: `ranks.js autoSpend` + `spentByHand` (`dm.auto` counts the placed ones), called at a level-up
+    (`play.js levelGained`, the level card names the skill); `guide.js pointsTip` (`dm.told.points`; the pointer stays on the
+    quest under it); `.dm-round.dm-glow` on the Skills button.
+  - **The hero**: `foes.js heroOutline` (the monsters' outline shader with its own colour and width), `play.js heroRing`
+    (a dark band and a solid gold line under the additive glow, so it shows on bright ground); tuning `heroOutline`,
+    `heroOutlinePhone`, `heroRingPhone`.
+  - **The Reedwater** (`fields.json reedwater.cover` + `scatter.reeds.bands`): `client/fields.js` sets the Biome Kit
+    cover's own uniforms (height, the push round the player) — the kit is unchanged; `rules/fields.js` bands reed clumps by
+    metres from the road.
+  - **Passive icons** (`skill-trees.json passiveIcons`, `ui.js passiveOwn`, `tools/passive-icons.mjs`): 31 of 48 wore the
+    kit's "physical buff" stone; now 48 glyph + colour pairs, none repeated in a class.
+  - **Second fresh-eyes pass** (`tests/d14-eyes.mjs --part act2 --out d15/eyes`: Stonecross → the marshal → the Reedwater by
+    the guide alone): the arrow's tap now talks / uses (`guide.js`), a guide walk stops at the first blow (`play.js`), the
+    fallen panel's words by place (`hud.js`).
+  - **Tests**: `d15.test` (5), `d15-flow.mjs` desktop + phone, the unit suite, `town-flow`, `d14-flow`.
+- **Next** — publish D15 (page + room server); a real-phone look; the reeds of Mirewood and Greymere; an act 4.
 - **Parked (owner)** — item professions other than enchanting.

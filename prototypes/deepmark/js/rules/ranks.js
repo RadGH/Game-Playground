@@ -182,6 +182,30 @@ export function rankUp(rules, D, char, id) {
   return { ok: true, why: null, rank: dm.ranks[id] };
 }
 
+/** Has this hero ever put a point in by hand? (the points autoSpend placed are counted in dm.auto) */
+export const spentByHand = char => pointsSpent(char) > (char?.dm?.auto || 0);
+
+/**
+ * Round D15 (feel-log D14 #13: a new player who never opens Skills fights the whole first cellar at rank 1). After a level,
+ * a hero who has NEVER spent a point by hand and is at most ranks.json autoSpend.untilLevel keeps the newest
+ * `autoSpend.keep` points to choose with; the older ones go in by themselves — the starter first, else the first skill of
+ * the trees that can take one. Returns what was placed: [{ id, rank }] (the page says so in a toast).
+ */
+export function autoSpend(rules, D, char) {
+  const A = R(D).autoSpend, out = [];
+  if (!A || !char?.dm?.cls || (char.level || 1) > A.untilLevel || spentByHand(char)) return out;
+  const dm = dmOf(char), order = [starterOf(D, dm.cls), ...treesOf(D, dm.cls).flatMap(t => treeRows(t).map(([id]) => id))].filter(Boolean);
+  while (pointsLeft(D, char) > (A.keep ?? 1)) {
+    const id = order.find(s => !rankRefusal(D, char, s));
+    if (!id) break;
+    const r = rankUp(rules, D, char, id);
+    if (!r.ok) break;
+    dm.auto = (dm.auto || 0) + 1;
+    out.push({ id, rank: r.rank });
+  }
+  return out;
+}
+
 /** A new hero of `cls`: the class's skills, the starter at rank 1 (free), on the bar. */
 export function startSkills(rules, D, char, cls) {
   const dm = dmOf(char);

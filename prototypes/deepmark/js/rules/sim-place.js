@@ -80,9 +80,11 @@ export function simDungeon(D, purposes, { zone = 'mill-fields', n = 0, seed = 1,
   const main = Dg.plan.entrances.find(e => !e.collapsed) || Dg.plan.entrances[0];
   const arrive = walk.standAt(main.at[0] + Math.sin(main.facing || 0) * 6, main.at[1] + Math.cos(main.facing || 0) * 6);
   const firstZone = !deep && (Z?.index ?? 0) === 0;
+  // (round D15) the first town's own cellar: the forgiving one (world.json firstCellar, spawns.js)
+  const firstDungeon = !deep && zone === D.world.acts[0].hub.id && n === 0;
   const sees = (p, q) => lineOfSight(walk, p, q);
   return {
-    kind: 'dungeon', made, row, Z, Dg, walk, main, arrive: { x: arrive.x, z: arrive.z }, facing: (main.facing || 0), firstZone, deep, sees, mods: deep ? modifiersOf(D, deep.depth) : [],
+    kind: 'dungeon', made, row, Z, Dg, walk, main, arrive: { x: arrive.x, z: arrive.z }, facing: (main.facing || 0), firstZone, firstDungeon, deep, sees, mods: deep ? modifiersOf(D, deep.depth) : [],
     towards(u, p) {
       if (sees(u, p)) return p;
       const f = Dg.pather.flowTo(p);
@@ -99,7 +101,7 @@ export function populateDungeon(world, D, S, { heroLevel = 1, party = 1 } = {}) 
   const PK = partyScale(D, party);
   let bossId = null, monsters = 0;
   const K = S.deep ? modsTotal(S.mods) : null;
-  for (const sp of planSpawns(D, S.Dg.encounters.packs, { arrive: S.arrive, heroLevel, firstZone: S.firstZone, sees: S.sees, deep: S.deep })) {
+  for (const sp of planSpawns(D, S.Dg.encounters.packs, { arrive: S.arrive, heroLevel, firstZone: S.firstZone, firstDungeon: S.firstDungeon, sees: S.sees, deep: S.deep })) {
     const { pack: pk, member: m } = sp;
     const p = S.walk.standAt(m.at[0], m.at[1]);
     if (S.deep) {

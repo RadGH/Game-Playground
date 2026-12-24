@@ -11,7 +11,7 @@ import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 const args = process.argv.slice(2);
 const arg = (k, d) => (args.includes('--' + k) ? args[args.indexOf('--' + k) + 1] : d);
 const dev = arg('dev', 'desktop'), part = arg('part', 'open'), cls = arg('cls', 'warrior');
-const OUT = fileURLToPath(new URL('../shots/d14/eyes/', import.meta.url)); mkdirSync(OUT, { recursive: true });
+const OUT = fileURLToPath(new URL(`../shots/${arg('out', 'd14/eyes')}/`, import.meta.url));   // (round D15: --out d15/eyes) mkdirSync(OUT, { recursive: true });
 const STATE = arg('state', `${OUT}.state-${dev}.json`);
 const DEV = {
   desktop: { viewport: { width: 1366, height: 860 }, deviceScaleFactor: 1 },

@@ -232,6 +232,15 @@ export function planFields(FIELDS, D, id, seed, STYLES, { open = {} } = {}) {
     biome.props = biome.props.filter(p => {
       if (p.kind !== kind) return true;
       const h = Math.abs(Math.sin(p.x * 12.9898 + p.z * 78.233) * 43758.5453) % 1;
+      // (round D15) `bands`: by metres from the nearest road or track — [{ within, keep, size }], the last one has no `within`
+      // (the Reedwater's reeds stood as tall as the hero right beside the causeway)
+      if (o.bands) {
+        const dRoad = tracks.reduce((m, r) => Math.min(m, lineDist(r.pts, p.x, p.z) - r.w / 2), 1e9);
+        const band = o.bands.find(b => b.within == null || dRoad < b.within);
+        if (!band || h >= (band.keep ?? 1)) return false;
+        if (band.size) { const s = r2(band.size[0] + (band.size[1] - band.size[0]) * ((h * 7.31) % 1)); p.size = p.scale = s; }
+        return true;
+      }
       if (h >= (o.keep ?? 1)) return false;
       if (o.size) { const s = r2(o.size[0] + (o.size[1] - o.size[0]) * ((h * 7.31) % 1)); p.size = p.scale = s; }
       if (o.tone) p.tone = o.tone;
@@ -255,7 +264,7 @@ export function planFields(FIELDS, D, id, seed, STYLES, { open = {} } = {}) {
   const packs = planPacks(Fd, D, { along, rnd, roadZ, L, avoid: (x, z, g = 0.6) => wet(x, z) || (ponds.length > 0 && pondGap(x, z) < g + 1) || lineDist(spts, x, z) < half + g || inFarm(x, z, g) || layout.boxes.some(b => inBox(b, x, z, 0.8)) || (!!mound && Math.hypot(x - mound.c[0], z - mound.c[1]) < mound.radius + 3 + g) || (!!camp && Math.hypot(x - camp.at[0], z - camp.at[1]) < 14 + g) || (!!keep && Math.hypot(x - keep.at[0], z - keep.at[1]) < keep.radius + 1 + g) });
   return {
     id, name: Fd.name, zone: Fd.zone, seed, desc, layout, groundAt, wet, bare, stream, road: roadLine, roadZ, drives, farms, crops, biome, wood: woodTrees,
-    packs, arrive, ends, ponds, waystone: { at: wsAt }, bounds: Fd.bounds, walkBounds: Fd.walkBounds, length: L, mound, camp, keep, castle, air: Fd.air || null, pondLook: Fd.pondLook || null,
+    packs, arrive, ends, ponds, waystone: { at: wsAt }, bounds: Fd.bounds, walkBounds: Fd.walkBounds, length: L, mound, camp, keep, castle, air: Fd.air || null, cover: Fd.cover || null, pondLook: Fd.pondLook || null,
   };
 }
 

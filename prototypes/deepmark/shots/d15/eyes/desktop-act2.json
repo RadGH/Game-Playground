@@ -1,0 +1,489 @@
+{
+ "dev": "desktop",
+ "part": "act2",
+ "notes": [
+  {
+   "k": "start",
+   "v": {
+    "state": {
+     "kind": "town",
+     "name": "Stonecross",
+     "zone": "The Duskwater",
+     "owner": null,
+     "template": null,
+     "seed": 7,
+     "level": 11,
+     "hp": 303,
+     "maxHp": 303,
+     "mp": 42,
+     "at": [
+      -39.7,
+      1.8
+     ],
+     "monsters": 0,
+     "killed": 0,
+     "cleared": false,
+     "drops": 0,
+     "dead": false,
+     "target": null,
+     "bar": [
+      "cleave"
+     ],
+     "cam": {
+      "x": -39.75,
+      "z": 1.75,
+      "y": 0,
+      "yaw": 0.7853981633974483,
+      "pitch": 0.9773843811168246,
+      "distance": 28.06,
+      "lx": 0,
+      "lz": 0
+     },
+     "deep": null
+    },
+    "guide": {
+     "step": {
+      "kind": "tip",
+      "text": "You have 11 skill points — tap ★",
+      "to": {
+       "x": -6.75,
+       "z": 5.25,
+       "name": "Marshal Hesketh"
+      },
+      "quest": null
+     },
+     "line": true,
+     "pointer": "edge"
+    },
+    "hud": {
+     "dm-place@14,92": "Stonecross · The Duskwater",
+     "dm-spare@455,817": "+4",
+     "dm-rk@530,765": "1",
+     "dm-qm@3256,2886": "!",
+     "dm-mm-name@1217,248": "Stonecross"
+    }
+   }
+  },
+  {
+   "k": "guide",
+   "v": {
+    "place": "town:Stonecross",
+    "step": {
+     "kind": "tip",
+     "text": "You have 11 skill points — tap ★",
+     "to": {
+      "x": -6.75,
+      "z": 5.25,
+      "name": "Marshal Hesketh"
+     },
+     "quest": null
+    },
+    "pointer": "edge"
+   }
+  },
+  {
+   "k": "tip",
+   "v": "You have 11 skill points — tap ★"
+  },
+  {
+   "k": "window",
+   "v": {
+    "windows": [
+     "Skills"
+    ],
+    "text": [
+     "Skills × Weapons 1 1 + + 3 6 + + 10 + 15 22 Shield 1 + 3 6 10 15 22 Battle 1 3 6 + 10 15 22 Cleave Weapons · opens at level 1 Rank 1 Deals 82–169 Physical damage to everything in a 206° arc 4.2 m in front of you. Knocks targets back 1.2 m. Power ×1 · Mana ×1 With rank 2 Deals 94–193 Physical damage to everything in a 206° arc 4.2 m in front of you. Knocks targets back 1.2 m. Power ×1.14 · Mana ×1.06 · Area ×1.02 11 skill points to spend Add a point"
+    ]
+   }
+  },
+  {
+   "k": "guide",
+   "v": {
+    "place": "town:Stonecross",
+    "step": {
+     "kind": "take",
+     "text": "Marshal Hesketh has work for you.",
+     "to": {
+      "x": -6.75,
+      "z": 5.25,
+      "name": "Marshal Hesketh"
+     },
+     "quest": "sunken-bells"
+    },
+    "pointer": "edge"
+   }
+  },
+  {
+   "k": "stuck",
+   "v": {
+    "at": [
+     -9.197050148211037,
+     4.558404467556495
+    ],
+    "to": [
+     -6.75,
+     5.25
+    ],
+    "d": 2.542903617590622
+   }
+  },
+  {
+   "k": "walked",
+   "v": {
+    "ok": false,
+    "to": {
+     "x": -6.75,
+     "z": 5.25,
+     "name": "Marshal Hesketh"
+    },
+    "hero": {
+     "x": -9.197050148211037,
+     "z": 4.558404467556495,
+     "hp": 303,
+     "maxHp": 303,
+     "mp": 42,
+     "level": 11,
+     "dead": false
+    },
+    "hint": []
+   }
+  },
+  {
+   "k": "talk 1",
+   "v": {
+    "presses": 3,
+    "said": [
+     "Marshal Hesketh You came over from the Reach? Then you killed the Oathless Lord. Good. We have our own trouble. Marshal Hesketh There is a chapel out on the fens, sunk to its roof in the peat. At night its bells ring — and the drowned walk up the causeway after. Marshal Hesketh Go down into the Sunken Chapel and silence whoever rings them. The door is in the mound past the river. I will do it. Not yet.",
+     "Marshal Hesketh Take the east road out of town. The mound stands off the causeway, beyond the trestle bridge. Leave"
+    ],
+    "toasts": [
+     "New quest: The bells under the fen. Go down into the Sunken Chapel off the fen causeway and silence whoever rings its bells at night."
+    ],
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "Go down into the Sunken Chapel off the fen causeway and silence whoever rings its bells at night.",
+      "to": {
+       "x": 52.5,
+       "z": 0,
+       "name": "The Reedwater Fens"
+      },
+      "quest": "sunken-bells"
+     },
+     "line": true,
+     "pointer": "edge"
+    }
+   }
+  },
+  {
+   "k": "guide",
+   "v": {
+    "place": "town:Stonecross",
+    "step": {
+     "kind": "goal",
+     "text": "Go down into the Sunken Chapel off the fen causeway and silence whoever rings its bells at night.",
+     "to": {
+      "x": 52.5,
+      "z": 0,
+      "name": "The Reedwater Fens"
+     },
+     "quest": "sunken-bells"
+    },
+    "pointer": "edge"
+   }
+  },
+  {
+   "k": "stuck",
+   "v": {
+    "at": [
+     7.25,
+     -0.75
+    ],
+    "to": [
+     52.5,
+     0
+    ],
+    "d": 45.25621504279827
+   }
+  },
+  {
+   "k": "walked",
+   "v": {
+    "ok": false,
+    "to": {
+     "x": 52.5,
+     "z": 0,
+     "name": "The Reedwater Fens"
+    },
+    "hero": {
+     "x": 7.25,
+     "z": -0.75,
+     "hp": 303,
+     "maxHp": 303,
+     "mp": 42,
+     "level": 11,
+     "dead": false
+    },
+    "hint": []
+   }
+  },
+  {
+   "k": "arrived",
+   "v": {
+    "place": "fields:The Reedwater Fens",
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "Go down into the Sunken Chapel off the fen causeway and silence whoever rings its bells at night.",
+      "to": {
+       "x": 163.91,
+       "z": 1.54,
+       "name": "The Sunken Chapel"
+      },
+      "quest": "sunken-bells"
+     },
+     "line": true,
+     "pointer": "edge"
+    },
+    "hud": {
+     "dm-place@14,92": "The Reedwater Fens · The Duskwater",
+     "dm-spare@455,817": "+4",
+     "dm-rk@530,765": "2",
+     "dm-qm@2207,803": "!",
+     "dm-mm-name@1189,248": "The Reedwater Fens"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "k": "guide",
+   "v": {
+    "place": "fields:The Reedwater Fens",
+    "step": {
+     "kind": "goal",
+     "text": "Go down into the Sunken Chapel off the fen causeway and silence whoever rings its bells at night.",
+     "to": {
+      "x": 163.91,
+      "z": 1.54,
+      "name": "The Sunken Chapel"
+     },
+     "quest": "sunken-bells"
+    },
+    "pointer": "edge"
+   }
+  },
+  {
+   "k": "walked",
+   "v": {
+    "ok": true,
+    "to": {
+     "x": 163.91,
+     "z": 1.54,
+     "name": "The Sunken Chapel"
+    },
+    "hero": {
+     "x": 163.7465566415507,
+     "z": 1.581445739072594,
+     "hp": 303,
+     "maxHp": 303,
+     "mp": 42,
+     "level": 11,
+     "dead": false
+    },
+    "hint": []
+   }
+  },
+  {
+   "k": "arrived",
+   "v": {
+    "place": "fields:The Broken Keep",
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "Go down into the Sunken Chapel off the fen causeway and silence whoever rings its bells at night.",
+      "to": {
+       "x": 151.95,
+       "z": -3.12,
+       "name": "The road east to Stonecross"
+      },
+      "quest": "sunken-bells"
+     },
+     "line": true,
+     "pointer": "edge"
+    },
+    "hud": {
+     "dm-place@14,92": "The Broken Keep · The Greywater Reach",
+     "dm-spare@455,817": "+4",
+     "dm-rk@530,765": "2",
+     "dm-mm-name@1200,248": "The Broken Keep"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "k": "guide",
+   "v": {
+    "place": "fields:The Broken Keep",
+    "step": {
+     "kind": "goal",
+     "text": "Go down into the Sunken Chapel off the fen causeway and silence whoever rings its bells at night.",
+     "to": {
+      "x": 151.95,
+      "z": -3.12,
+      "name": "The road east to Stonecross"
+     },
+     "quest": "sunken-bells"
+    },
+    "pointer": "edge"
+   }
+  },
+  {
+   "k": "walked",
+   "v": {
+    "ok": false,
+    "to": {
+     "x": 151.95,
+     "z": -3.12,
+     "name": "The road east to Stonecross"
+    },
+    "hero": {
+     "x": -51.75,
+     "z": 0.25,
+     "hp": 303,
+     "maxHp": 303,
+     "mp": 42,
+     "level": 11,
+     "dead": false
+    },
+    "hint": []
+   }
+  },
+  {
+   "k": "arrived",
+   "v": {
+    "place": "town:Stonecross",
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "Go down into the Sunken Chapel off the fen causeway and silence whoever rings its bells at night.",
+      "to": {
+       "x": 52.5,
+       "z": 0,
+       "name": "The Reedwater Fens"
+      },
+      "quest": "sunken-bells"
+     },
+     "line": true,
+     "pointer": "edge"
+    },
+    "hud": {
+     "dm-place@14,92": "Stonecross · The Duskwater",
+     "dm-spare@455,817": "+4",
+     "dm-rk@530,765": "2",
+     "dm-mm-name@1217,248": "Stonecross"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "k": "guide",
+   "v": {
+    "place": "town:Stonecross",
+    "step": {
+     "kind": "goal",
+     "text": "Go down into the Sunken Chapel off the fen causeway and silence whoever rings its bells at night.",
+     "to": {
+      "x": 52.5,
+      "z": 0,
+      "name": "The Reedwater Fens"
+     },
+     "quest": "sunken-bells"
+    },
+    "pointer": "edge"
+   }
+  },
+  {
+   "k": "stuck",
+   "v": {
+    "at": [
+     61.53633806461583,
+     0.25531841190041465
+    ],
+    "to": [
+     52.5,
+     0
+    ],
+    "d": 9.039944308981134
+   }
+  },
+  {
+   "k": "walked",
+   "v": {
+    "ok": false,
+    "to": {
+     "x": 52.5,
+     "z": 0,
+     "name": "The Reedwater Fens"
+    },
+    "hero": {
+     "x": 61.53633806461583,
+     "z": 0.25531841190041465,
+     "hp": 11.758400000000023,
+     "maxHp": 303,
+     "mp": 42,
+     "level": 11,
+     "dead": false
+    },
+    "hint": []
+   }
+  },
+  {
+   "k": "dead",
+   "v": {
+    "kind": "fields",
+    "name": "The Broken Keep",
+    "zone": "The Greywater Reach",
+    "owner": null,
+    "template": null,
+    "seed": 224,
+    "level": 11,
+    "hp": 0,
+    "maxHp": 303,
+    "mp": 42,
+    "at": [
+     61.5,
+     0.3
+    ],
+    "monsters": 10,
+    "killed": 0,
+    "cleared": false,
+    "drops": 0,
+    "dead": true,
+    "target": null,
+    "bar": [
+     "cleave"
+    ],
+    "cam": {
+     "x": 61.536338064615855,
+     "z": 0.2553184119004148,
+     "y": 0,
+     "yaw": 0.7853981633974483,
+     "pitch": 0.9773843811168246,
+     "distance": 28.06,
+     "lx": -0.8429768158038377,
+     "lz": -0.023527999163751145
+    },
+    "deep": null
+   }
+  },
+  {
+   "k": "errors",
+   "v": [
+    "script: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-act=rise]').first()\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" data-act=\"rise\" class=\"dm-btn dm-main\">Wake in Millbridge</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <section class=\"dm-ql-side\">…</section> from <div class=\"uk-shade\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <section class=\"dm-ql-side\">…</section> from <div class=\"uk-shade\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    55 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <section class=\"dm-ql-side\">…</section> from <div class=\"uk-shade\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
+   ]
+  }
+ ],
+ "errors": [
+  "script: locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-act=rise]').first()\u001b[22m\n\u001b[2m    - locator resolved to <button type=\"button\" data-act=\"rise\" class=\"dm-btn dm-main\">Wake in Millbridge</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <section class=\"dm-ql-side\">…</section> from <div class=\"uk-shade\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - <section class=\"dm-ql-side\">…</section> from <div class=\"uk-shade\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    55 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - <section class=\"dm-ql-side\">…</section> from <div class=\"uk-shade\">…</div> subtree intercepts pointer events\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n"
+ ]
+}

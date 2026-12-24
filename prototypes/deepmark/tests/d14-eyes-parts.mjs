@@ -112,5 +112,70 @@ export function parts(t) {
       }
     },
 
+  
+    // round D15: act 1 → act 2 with fresh eyes. A hero who has finished act 1 stands in Millbridge; from there ONLY what the
+    // screen says is followed, with real clicks: the guide's line and pointer, the use key / a tap, the talk's buttons, the
+    // main button of whatever window opens. Notes every step, pictures at each change.
+    //   node tests/d14-eyes.mjs --dev desktop --part act2 --out d15/eyes [--secs 300]
+    async act2() {
+      // (--from town: Millbridge with act 1's zones cleared; default: the hero walks into Stonecross, act 2's town, at level 11)
+      await page.goto(BASE + (arg('from') === 'town' ? '?go=town&cls=' + cls + '&town=7&lvl=10&open=1' : '?go=stonecross&cls=' + cls + '&town=7&lvl=11&open=1'));
+      await page.waitForFunction(() => window.gameEye?.state().mode === 'play' && window.deepmark.play?.started(), null, { timeout: 300000 });
+      await wait(2500); await watchToasts(); await shot('millbridge-act1-done');
+      const guide = () => P(() => window.deepmark.hud.guide?.());
+      const place = async () => { const s = (await st()).play; return s ? s.kind + ':' + (s.place || s.name || s.zone || '') : ''; };
+      const t0 = Date.now(), secs = Number(arg('secs', 300)); let here = await place(), k = 0, talks = 0, lastKey = '', same = 0, fights = 0;
+      note('start', { state: (await st()).play, guide: await guide(), hud: await hudWords() });
+      while (Date.now() - t0 < secs * 1000 && k < 60) {
+        k++;
+        const s = await st(); if (!s.play) break;
+        if (s.play.dead) { await shot('dead'); note('dead', s.play); await wait(7000); const b = page.locator('[data-act=rise]').first(); if (await b.count()) await tap('[data-act=rise]'); await wait(3000); continue; }
+        const now = await place(); if (now !== here) { here = now; await wait(2500); await shot('arrive-' + k); note('arrived', { place: now, guide: await guide(), hud: await hudWords(), toasts: await toasts() }); }
+        // a window: a talk is read and answered (Skip all, then the first reply); anything else: its main button, else close
+        if (s.windows.length) {
+          if (await page.locator('.dm-talkwin').count()) {
+            talks++; await wait(600); await shot('talk-' + talks);
+            let presses = 0; const said = [];
+            for (let i = 0; i < 12 && await page.locator('.dm-talkwin').count(); i++) {
+              if (await page.locator('.dm-talkwin [data-talk=all]').count()) { await tap('.dm-talkwin [data-talk=all]'); presses++; await wait(350); continue; }
+              if (await page.locator('.dm-talkwin [data-rep=skip], .dm-talkwin [data-rep=next]').count()) { await tap('.dm-talkwin [data-rep=skip], .dm-talkwin [data-rep=next]'); presses++; await wait(350); continue; }
+              said.push(await page.evaluate(() => document.querySelector('.dm-talkwin .dm-say')?.innerText.replace(/\s+/g, ' ').slice(0, 700)));
+              if (i < 3) await shot('talk-' + talks + '-card');
+              await tap('.dm-talkwin .dm-replies [data-rep]'); presses++; await wait(900);
+            }
+            note('talk ' + talks, { presses, said, toasts: await toasts(), guide: await guide() });
+            continue;
+          }
+          await wait(500); await shot('window-' + k); note('window', { windows: s.windows, text: await winText() });
+          const main = page.locator('.uk-win .dm-btn.dm-main:not([disabled])').first();
+          if (await main.count()) { await main.scrollIntoViewIfNeeded().catch(() => {}); if (phone) await main.tap().catch(() => {}); else await main.click().catch(() => {}); await wait(1200); await shot('window-' + k + '-after'); if ((await st()).windows.length) { await esc(); await P(() => window.deepmark.windows.closeAll()); } }
+          else { await esc(); await P(() => window.deepmark.windows.closeAll()); }
+          continue;
+        }
+        // foes close by: fight them first (and look at it once per place)
+        const F = await foes();
+        if (F.length && F[0].d < 11) { const r = await fight(11, 25); fights++; if (fights <= 4) await shot('fight-' + fights); note('fight', { r, hero: await hero(), toasts: await toasts() }); continue; }
+        const g = await guide(); const key2 = (g?.step?.text || '') + '|' + here;
+        if (key2 === lastKey) same++; else { same = 0; lastKey = key2; note('guide', { place: here, step: g?.step, pointer: g?.pointer }); }
+        if (same > 5) { await shot('stuck-' + k); note('the same line after six tries: stopping', { g, hud: await hudWords(), toasts: await toasts(), spots: await spots(), people: await people() }); break; }
+        if (g?.step?.kind === 'tip') { await shot('tip-' + k); note('tip', g.step.text); await tap('.dm-guide'); await wait(900); continue; }
+        if (!g?.step) { await shot('no-guide-' + k); note('no guide line', { hud: await hudWords() }); break; }
+        if (g.step.to) {
+          // the pointer is a button: press it once, then walk by clicks until there; then use what is there
+          if (same === 0 && await page.locator('.dm-gptr:not([hidden])').count()) { await tap('.dm-gptr').catch(() => {}); await wait(600); }
+          const ok = await walkTo(g.step.to.x, g.step.to.z, 2.4, 50);
+          await wait(500); if (same === 0) await shot('at-' + k);
+          note('walked', { ok, to: g.step.to, hero: await hero(), hint: await texts('.dm-usehint, .dm-hint, [class*=usehint]') });
+          if (phone) { const sp = await proj(g.step.to.x, g.step.to.z); await page.touchscreen.tap(sp.x, sp.y - 10); } else await key('KeyE');
+          await wait(2200);
+        } else if (F.length) { await walkTo(F[0].x, F[0].z, 9, 8); }
+        else { await shot('no-target-' + k); note('a line with nowhere to go and nobody to fight', g); break; }
+      }
+      note('end', { seconds: (Date.now() - t0) / 1000, state: (await st()).play, guide: await guide(), talks, fights, toastLog: await P(() => window.__tl) });
+      await shot('end');
+      if (!phone) await key('KeyK'); else await page.locator('#hud [data-act=skills]').first().tap(); await wait(900); await shot('skills'); await esc(); await P(() => window.deepmark.windows.closeAll());
+      if (!phone) await key('KeyM'); else await P(() => window.deepmark.map()); await wait(900); await shot('worldmap'); await esc(); await P(() => window.deepmark.windows.closeAll());
+    },
+
   };
 }

@@ -68,14 +68,14 @@ for (const dev of devs) {
     const at0 = await page.evaluate(() => [window.deepmark.play.hero.x, window.deepmark.play.hero.z]);
     await tapEl('.dm-gptr');
     await page.waitForFunction(() => { const P = window.deepmark.play, t = window.deepmark.hud.guide().step?.to; return t && Math.hypot(t.x - P.hero.x, t.z - P.hero.z) < 9; }, null, { timeout: 40000 }).catch(() => {});
-    const walked = await page.evaluate(a => { const P = window.deepmark.play, t = window.deepmark.hud.guide().step.to; return { moved: Math.round(Math.hypot(P.hero.x - a[0], P.hero.z - a[1])), left: Math.round(Math.hypot(t.x - P.hero.x, t.z - P.hero.z)) }; }, at0);
+    const walked = await page.evaluate(a => { const P = window.deepmark.play, t = window.deepmark.hud.guide().step.to; P.input.moveTo = null;   /* (round D15: the tap goes on to talk to him — d15-flow holds that; here the walk is stopped in view of him) */ return { moved: Math.round(Math.hypot(P.hero.x - a[0], P.hero.z - a[1])), left: Math.round(Math.hypot(t.x - P.hero.x, t.z - P.hero.z)) }; }, at0);
     check(r, walked.moved > 15 && walked.left < 10, `a tap on the pointer walks there (${walked.moved} m walked, ${walked.left} m left)`);
     await page.waitForTimeout(1200);
     g = await guide();
     check(r, g.pointer === 'over' || g.pointer === null, `in view, the pointer stands over him (${g.pointer})`);
     await shot('02-guide-at-the-reeve');
     // take the task (the reeve's own words are town-flow's business)
-    await page.evaluate(async () => { const { takeQuest } = await import(new URL('js/rules/quests.js', location.href).href); const A = window.deepmark; takeQuest(A.D, A.TOWN, A.play.char, 'cellar'); A.play.input.moveTo = null; });
+    await page.evaluate(async () => { const { takeQuest } = await import(new URL('js/rules/quests.js', location.href).href); const A = window.deepmark; takeQuest(A.D, A.TOWN, A.play.char, 'cellar'); A.play.input.moveTo = null; A.play.char.dm.told = { points: true };   /* (round D15: the one-time skill-point line is d15-flow's business) */ });
     await page.waitForTimeout(900);
     g = await guide();
     check(r, g.step?.kind === 'goal' && /cellar/i.test(g.step.text) && g.step.to?.name === 'The old granary cellar' && g.pointer === 'edge', `the task taken: "${g.step?.text}" → ${g.step?.to?.name} (${g.pointer})`);

@@ -50,7 +50,19 @@ export function createUi(app) {
   // ---------------------------------------------------------------- the item card
   function spellName(id) { const c = P()?.char || app.char; return skillName(rules, D, c?.dm?.cls, id); }
   /** A skill's picture: its spell icon, or the Icon Kit's passive look for a ranked passive (round D4). */
-  function skillIcon(id, size, cls) { return skillSpot(D, cls, id)?.passive ? (passiveIcon({ name: skillName(rules, D, cls, id), cls, size }) || `<span class="dm-ico-fallback" style="--s:${size}px">${esc(skillName(rules, D, cls, id)[0])}</span>`) : spellIcon(id, size, { cls }); }   // lint-ok: the icon's size is data, set as a CSS variable
+  // (round D15) a passive's own glyph and plate colour (data/skill-trees.json passiveIcons) in the Icon Kit's passive look
+  const ownPassive = new Map();
+  function passiveOwn(id, size, cls) {
+    const row = D.trees.passiveIcons?.[id], kit = iconKit();
+    if (!row || !kit?.glyph?.(row.glyph)) return null;
+    const k = `${id}|${size}|${cls}`;
+    if (!ownPassive.has(k)) {
+      const base = kit.iconFor({ name: skillName(rules, D, cls, id), mechanic: 'buff', element: 'physical' }, cls, { frame: 'hairline', frameColor: 'class', shape: 'circle' }).spec;
+      ownPassive.set(k, kit.iconHtml({ ...base, glyph: row.glyph, glyphArt: 'best', tint: row.tint, strength: row.strength ?? 0.6, glyphTint: kit.glyph(row.glyph).tintable ? (row.glyphTint || row.tint) : null, glow: null, size, state: 'passive' }, { cls: 'ow-ik' }));
+    }
+    return ownPassive.get(k);
+  }
+  function skillIcon(id, size, cls) { return skillSpot(D, cls, id)?.passive ? (passiveOwn(id, size, cls) || passiveIcon({ name: skillName(rules, D, cls, id), cls, size }) || `<span class="dm-ico-fallback" style="--s:${size}px">${esc(skillName(rules, D, cls, id)[0])}</span>`) : spellIcon(id, size, { cls }); }   // lint-ok: the icon's size is data, set as a CSS variable
   function plusText(p) {
     if (p.kind === 'skill') return `+${fmt(p.value)} to ${spellName(p.skill)}`;
     if (p.kind === 'tree') { const t = treesOf(D, p.cls).find(x => x.id === p.tree); return `+${fmt(p.value)} to ${t?.name || 'one'} skills`; }
@@ -204,6 +216,7 @@ export function createUi(app) {
   function skills() {
     const p = P(); if (!p) return;
     const c = p.char;
+    if (c.dm && !c.dm.told?.points) { c.dm.told = { ...(c.dm.told || {}), points: true }; app.save?.(); }   // (round D15: the guide's one-time "you have points" line is answered)
     if (!skillSel) skillSel = c.dm.free;
     const win = W.open({
       id: 'skills', title: 'Skills', size: 'wide', cls: 'dm-skillwin',
@@ -236,6 +249,8 @@ export function createUi(app) {
     app.paused = true;
     const st = (T.starts || []).find(x => stateOf(app.D, app.TOWN, p.char, x.quest) === x.state);   // (round D5: available / active / done / rewarded)
     let node = T.nodes[st?.node || T.start], li = 0, typed = 0, timer = 0, mouth = 0;
+    let whole = false;                               // (round D15: "Skip all" — every line of this talk at once, then the replies)
+    app.talkTaps = 0;                                // (how many presses this talk took: tests/d15-flow.mjs measures it)
     const fill = s => s.replace('{boss}', p.S.bossName || bossName()).replace('{place}', p.S.name).replace('{name}', p.char.name).replace('{craft}', app.talkData?._craft?.[p.char.dm?.cls] || 'handle trouble');
     function bossName() { const b = p.world.units.get(p.S.boss); p.S.bossName = b?.name || 'their leader'; return p.S.bossName; }
     const say = () => fill(node.lines[li].say);
@@ -257,10 +272,18 @@ export function createUi(app) {
         const line = node.lines[li];
         const done = typed >= fill(line.say).length;
         const last = li >= node.lines.length - 1;
+        const replies = () => node.replies.map((r, i) => `<button type="button" class="dm-btn${i === 0 ? ' dm-main' : ''}" data-rep="${i}">${esc(r.text)}</button>`).join('');
+        // (round D15) one press on the words finishes the line, the next goes on; "Skip all" lays the whole talk out as one card
+        const more = !last;                        // (on the last line Skip already shows the replies)
+        const words = whole
+          ? `<div class="dm-words dm-allwords" aria-live="polite">${node.lines.map(l => `<p class="dm-aline${l.who === 'hero' ? ' dm-mine' : ''}"><b>${esc(l.who === 'hero' ? p.char.name : T.name)}</b> ${esc(fill(l.say))}</p>`).join('')}</div>`
+          : `<p class="dm-words"${done && last ? '' : ` data-talk="${done ? 'next' : 'skip'}"`} aria-live="polite">${esc(fill(line.say).slice(0, typed))}</p>`;
+        const btns = whole || (done && last) ? replies()
+          : `<div class="dm-talkrow"><button type="button" class="dm-btn dm-main" data-rep="${done ? 'next' : 'skip'}">${done ? 'Go on' : 'Skip'}</button>${more ? '<button type="button" class="dm-btn dm-skipall" data-talk="all">Skip all</button>' : ''}</div><i class="dm-talkcount" aria-hidden="true">${fmt(li + 1)} / ${fmt(node.lines.length)}</i>`;
         body.innerHTML = `<div class="dm-talk">
           <figure class="dm-tp dm-tp-npc${line.who === 'npc' ? ' dm-speaking' : ''}"><canvas data-pic="npc" width="300" height="380"></canvas><figcaption>${esc(T.name)}</figcaption></figure>
-          <div class="dm-say"><p class="dm-words" aria-live="polite">${esc(fill(line.say).slice(0, typed))}</p>
-            <div class="dm-replies">${done ? (last ? node.replies.map((r, i) => `<button type="button" class="dm-btn${i === 0 ? ' dm-main' : ''}" data-rep="${i}">${esc(r.text)}</button>`).join('') : '<button type="button" class="dm-btn dm-main" data-rep="next">Go on</button>') : '<button type="button" class="dm-btn" data-rep="skip">Skip</button>'}</div></div>
+          <div class="dm-say${whole ? ' dm-sayall' : ''}">${words}
+            <div class="dm-replies">${btns}</div></div>
           <figure class="dm-tp dm-tp-hero${line.who === 'hero' ? ' dm-speaking' : ''}"><canvas data-pic="hero" width="300" height="380"></canvas><figcaption>${esc(p.char.name)}</figcaption></figure>
         </div>`;
         if (w) pics();
@@ -275,18 +298,20 @@ export function createUi(app) {
       const el = w.body.querySelector('.dm-words'); if (el) el.textContent = s.slice(0, typed);
       pics();
     }
-    const start = () => { clearInterval(timer); typed = 0; w.render(); timer = setInterval(tick, 45); };
+    const start = () => { clearInterval(timer); timer = 0; if (whole) { typed = say().length; mouth = 0; w.render(); return; } typed = 0; w.render(); timer = setInterval(tick, 45); };
     // (the window's body is made again on every redraw: listen on the window itself)
     if (w.el._dmTalk) w.el.removeEventListener('click', w.el._dmTalk);
     w.el.addEventListener('click', w.el._dmTalk = e => {
-      const b = e.target.closest('[data-rep]'); if (!b) return;
-      const k = b.dataset.rep;
+      const b = e.target.closest('[data-rep], [data-talk]'); if (!b) return;
+      const k = b.dataset.rep || b.dataset.talk; if (!k) return;   // (data-talk: the words themselves and Skip all, round D15)
+      app.talkTaps++;
+      if (k === 'all') { whole = true; li = node.lines.length - 1; typed = say().length; mouth = 0; clearInterval(timer); timer = 0; w.render(); return; }
       if (k === 'skip') { typed = say().length; mouth = 0; clearInterval(timer); w.render(); return; }
       if (k === 'next') { li++; start(); return; }
       const rep = node.replies[Number(k)];
       if (rep?.do) { const out = townAction(rep.do, npc); if (out === false) return; }
       if (!rep || rep.end) { w.close(); if (rep?.do) afterTalk(rep.do, npc); return; }
-      node = T.nodes[rep.then]; li = 0; start();
+      node = T.nodes[rep.then]; li = whole ? node.lines.length - 1 : 0; start();
     });
     start();
     app.talkStats = app.portraits.stats;

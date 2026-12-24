@@ -9,7 +9,7 @@
 //   its packScale share of health and damage (× the endless depth's on top; a boss × its own data/bosses.json `tune`).
 export const rankOf = m => (m.rank === 'boss' ? 'boss' : m.rank === 'rare' ? 'champion' : 'normal');
 
-export function planSpawns(D, packs, { arrive, heroLevel = 1, firstZone = false, sees = () => true, deep = null } = {}) {
+export function planSpawns(D, packs, { arrive, heroLevel = 1, firstZone = false, sees = () => true, deep = null, firstDungeon = false } = {}) {
   const S = D.world.spawnSafety, out = [];
   for (const pack of packs) for (const member of pack.members) {
     // (round D7, tests/boss-sim.mjs) the boss's guards stand at the deepest floor's level, not his: the boss's own level
@@ -22,12 +22,16 @@ export function planSpawns(D, packs, { arrive, heroLevel = 1, firstZone = false,
     let level = member.level;
     if (lead) level = Math.max(1, Math.min(level, lead.level + (D.bosses?.fights?.[lead.monster]?.addLevel ?? -(D.world.bossStep ?? 1))));
     if (firstZone && rank === 'champion') level = Math.min(level, heroLevel + S.eliteOverHero);
+    // (round D15, tests/masher-sim.mjs) the very first cellar is forgiving: nobody but its boss and his guards stands more
+    // than firstCellar.overHero levels over the hero who walks in (an elite: eliteOverHero), and all of them hit a little softer
+    const FC = firstDungeon && rank !== 'boss' && !lead ? D.world.firstCellar : null;
+    if (FC) level = Math.max(1, Math.min(level, heroLevel + (rank === 'champion' ? FC.eliteOverHero : FC.overHero)));
     const K = D.world.packScale?.[rank] || D.world.packScale?.normal || { hp: 1, dmg: 1 };
     // a dungeon boss's own weight (round D7, tests/boss-sim.mjs: every class wins at the expected level and gear)
     const B = rank === 'boss' ? bossTune(D, member.monster) : null;
     // (round D10) a zone's own pack weight (fields.json packs.weight, tests/act2-pack-sim.mjs): late act-2 zones were walkovers
     const Wt = pack.weight || null;
-    out.push({ pack, member, level, rank, hpK: K.hp * (B?.hp ?? 1) * (deep?.hp ?? 1) * (Wt?.hp ?? 1), dmgK: K.dmg * (B?.dmg ?? 1) * (deep?.dmg ?? 1) * (Wt?.dmg ?? 1) });
+    out.push({ pack, member, level, rank, hpK: K.hp * (B?.hp ?? 1) * (deep?.hp ?? 1) * (Wt?.hp ?? 1) * (FC?.hp ?? 1), dmgK: K.dmg * (B?.dmg ?? 1) * (deep?.dmg ?? 1) * (Wt?.dmg ?? 1) * (FC?.dmg ?? 1) });
   }
   return out;
 }

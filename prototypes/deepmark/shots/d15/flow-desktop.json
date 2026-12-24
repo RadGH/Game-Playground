@@ -1,0 +1,129 @@
+{
+ "dev": "desktop",
+ "checks": [
+  {
+   "what": "the talk shows Skip and Skip all, both on the screen",
+   "ok": true
+  },
+  {
+   "what": "pressed through line by line: 10 presses to take the task and leave (5 of them on the words themselves)",
+   "ok": true
+  },
+  {
+   "what": "Skip all: the whole talk as one card (3 lines, nothing lost), the replies under it (I will clear the cellar. / Not yet.)",
+   "ok": true
+  },
+  {
+   "what": "the card and its buttons are on the screen",
+   "ok": true
+  },
+  {
+   "what": "the next part comes whole too (2 lines, Leave)",
+   "ok": true
+  },
+  {
+   "what": "the task taken in 3 presses (were 10); the guide: \"Clear the cellar under the old granary across the bridge.\"",
+   "ok": true
+  },
+  {
+   "what": "a new hero (1 point): the Skills button glows; the guide stays on the reeve (\"Reeve Aldous has work for you.\")",
+   "ok": true
+  },
+  {
+   "what": "level 2 with points never touched: one went into Cleave by itself (rank 2, 1 left); the level card says so — \"Level 2 A skill point to spend · attribute points on your sheet A POINT PLACED FOR YOU Cleave rank 2 open Skills ★ to spend the next one you\"",
+   "ok": true
+  },
+  {
+   "what": "the guide's one-time line: \"NEW You have 1 skill point — tap ★\" (the button glows)",
+   "ok": true
+  },
+  {
+   "what": "the line is on the screen",
+   "ok": true
+  },
+  {
+   "what": "a press on the line opens Skills; the line is answered for good",
+   "ok": true
+  },
+  {
+   "what": "the line is the task's again (\"Fight down to the master of the Flooded Cellars.\")",
+   "ok": true
+  },
+  {
+   "what": "in town: a gold outline on the hero (15 parts) and the two-part ring (1.90 m)",
+   "ok": true
+  },
+  {
+   "what": "in the cellar too (15 parts)",
+   "ok": true
+  },
+  {
+   "what": "the Reedwater, 9 m off the causeway: low cover (× 0.62), 270 reed clumps, the hero outlined",
+   "ok": true
+  },
+  {
+   "what": "warrior: 6 passives, 6 different pictures",
+   "ok": true
+  },
+  {
+   "what": "bard: 6 passives, 6 different pictures",
+   "ok": true
+  },
+  {
+   "what": "a tap on the arrow walks to the marshal and opens his talk (\"Marshal Hesketh ×\")",
+   "ok": true
+  },
+  {
+   "what": "the task taken, a tap on the arrow walks out by the road: The Reedwater Fens",
+   "ok": true
+  },
+  {
+   "what": "struck on the way (38 m along), the walk stops and the hero fights back (health 297 of 303; it used to walk on to its death)",
+   "ok": true
+  },
+  {
+   "what": "and says so (\"You are under attack — the walk stops here.\")",
+   "ok": true
+  },
+  {
+   "what": "fallen out on the fens: \"You keep everything you carry. The packs out here will be back.\"",
+   "ok": true
+  },
+  {
+   "what": "no sideways scroll",
+   "ok": true
+  },
+  {
+   "what": "no errors (none)",
+   "ok": true
+  }
+ ],
+ "numbers": {
+  "talk": {
+   "before": 10,
+   "after": 3
+  },
+  "look": {
+   "hero": {
+    "out": 16,
+    "ring": {
+     "visible": true,
+     "parts": 2,
+     "size": 1.9
+    }
+   },
+   "reedwater": {
+    "x": 70.25,
+    "z": 6.25,
+    "cover": {
+     "scale": 0.62,
+     "push": 2.6,
+     "pushK": 1.7
+    },
+    "reeds": 270
+   },
+   "foe": "Bandit Crossbowman"
+  }
+ },
+ "errors": []
+}

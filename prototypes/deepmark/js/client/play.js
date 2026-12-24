@@ -23,6 +23,7 @@ import { createSwings } from '../../../oathwild/js/client/render/swings.js';
 import { simDungeon, populateDungeon, placeAdds } from '../rules/sim-place.js';
 import { rollDrops } from '../rules/loot.js';
 import { gainXp } from '../rules/hero.js';
+import { autoSpend, skillName } from '../rules/ranks.js';
 import { createTopCamera, seeThrough, SEE } from './camera.js';
 import { createDrops } from './drops.js';
 import { createFoeLook } from './foes.js';
@@ -188,7 +189,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     unitsNear: (at, r) => [...S.units].filter(([, u]) => u.hostile && Math.hypot(u.x - at.x, u.z - at.z) < r).map(([id]) => id) });
   const cam = createTopCamera(view, { tuning: T, phone: app.phone, outdoor: place.kind !== 'dungeon' });
   // a soft warm ring on the floor under the hero (lead review: never lost against the floor from above)
-  const ring = heroRing(); view.scene.add(ring);
+  const ring = heroRing(app.phone ? T.heroRingPhone ?? 1.35 : 1); view.scene.add(ring);
   // every hostile reads against the floor: a light rim on its body, a red ring under it, its shots glowing (foes.js)
   const foes = createFoeLook(view, { T, outdoor: place.kind === 'fields' || place.kind === 'town', outline: place.plan?.air?.outline || null, lift: place.plan?.air?.foeLift ?? null, phone: app.phone });   // (round D4: a wood's dark floor takes a pale outline)
   // (again every half second: a body can swap in a part or a material after it arrived; patched ones are skipped)
@@ -196,7 +197,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   // (round D11) a monster row's own colours on a shared body (recolour.js: Morrowmaw sea-green on the Cinder Wyrm's body) —
   // checked every frame so a body never shows its old colours, then the rim patch on the fresh materials at once
   const recolour = () => { for (const u of S.units.values()) { if (!u.hostile) continue; const a = actors.get(u.id); if (!a?.body || a.dmRecol === a.body) continue; a.dmRecol = a.body; const spec = recolourOf(rules, u.info?.def); if (spec && recolourBody(a.body.group, spec)) foes.mark(a.root || a.body.group); } };
-  const markFoes = (dt = 1) => { recolour(); if ((markT -= dt) > 0) return; markT = 0.5; for (const u of S.units.values()) { const a = u.hostile && actors.get(u.id); if (a?.body) { foes.mark(a.root || a.body.group); foes.grow(a, rules.data.monsters.monsters[u.info?.def]?.size); foes.outline(a.body.group, a); } } };
+  const markFoes = (dt = 1) => { recolour(); if ((markT -= dt) > 0) return; markT = 0.5; for (const u of S.units.values()) { const a = u.hostile && actors.get(u.id); if (a?.body) { foes.mark(a.root || a.body.group); foes.grow(a, rules.data.monsters.monsters[u.info?.def]?.size); foes.outline(a.body.group, a); } } const me = actors.get('hero'); if (me?.body) foes.heroOutline(me.root || me.body.group, me); };
   cam.snap({ x: start[0], y: heightAt(start[0], start[1]), z: start[1] });
 
   const gearLook = c => { const o = {}; for (const [s, it] of Object.entries(c.gear || {})) if (it) o[s] = { b: it.baseKey, s: it.subtype || null, r: it.rarity || null, two: !!it.twoHanded, c: it.weaponCategory || null, sh: !!it.isShield }; return o; };
@@ -283,6 +284,9 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
         const lk = look.hit(e) || { scale: 1 };
         if (p && e.spell) { const at = [p[0], p[1] + 1.1, p[2]]; fx.impact(at, e.spell, e.element, 1.2, lk); fx.noteHit(at, e.spell); }
         else if (p && e.vis) fx.impact([p[0], p[1] + 1.1, p[2]], fx.kit ? fx.kit.visualFor(null, { kind: 'bolt', element: e.element }) : null, e.element, 0.7);
+        // (round D15, found by playing: one tap on the guide's arrow walked a hero 150 m down the causeway through four packs
+        // to his death) a walk ordered by the arrow ends at the first blow: the hero stops and turns to who struck
+        if (e.to === HERO && IN.moveTo?.guide && S.units.get(e.from)?.hostile) { IN.moveTo = null; if (!S.safe) IN.followTarget = e.from; if (performance.now() - (S.guideStopT || 0) > 20000) { S.guideStopT = performance.now(); app.toast('You are under attack — the walk stops here.', 'bad', 2600); } }
         if (e.to === HERO) { app.hud.hurtBy(e.from, e.amount, hero.maxHp); app.hud.flinch('me'); sfx(e.crit ? 'melee.crit' : 'melee.hit'); }
         else if (e.from === HERO) { sfx(e.crit ? 'melee.crit' : e.spell ? `spell.${e.element === 'ice' ? 'ice' : e.element || 'physical'}.impact` : 'melee.hit'); if (S.units.get(e.to)?.hostile) { S.target = S.target || e.to; app.hud.flinch('target'); } }
         break;
@@ -415,7 +419,11 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   }
   function levelGained(L) {
     app.cue('levelup');
-    app.hud.levelCard(L.level, L.slots);
+    // (round D15) points a new hero has never touched: the older ones go into a skill by themselves, the newest waits —
+    // said on the level card itself (a toast lay over the card)
+    const put = autoSpend(rules, D, char), last = put[put.length - 1];
+    app.hud.levelCard(L.level, L.slots, last ? { name: skillName(rules, D, char.dm.cls, last.id), rank: last.rank, n: put.length } : null);
+    if (put.length) app.save?.();
     gearChanged();
   }
 
@@ -627,7 +635,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     if (me) {
       cam.update(dt, { x: me.x, y: me.y, z: me.z }, IN.device === 'keys' ? IN.cursor : null);
       view.follow(me.x, me.y, me.z);
-      ring.position.set(me.x, me.y + 0.05, me.z); ring.material.opacity = S.dead ? 0 : T.heroRing; ring.rotation.z += dt * 0.4;
+      ring.position.set(me.x, me.y + 0.05, me.z); ring.userData.show(S.dead ? 0 : T.heroRing); ring.userData.glow.rotation.z += dt * 0.4;
       SEE.uHero.value.set(me.x, me.y, me.z); SEE.uCam.value.copy(view.camera.position); SEE.uViewInv.value = view.camera.matrixWorld;
       heroV.set(me.x, me.y + 1, me.z).project(view.camera); SEE.uScr.value.set(heroV.x, heroV.y);
       view.camera.getWorldDirection(SEE.uFwd.value); SEE.uHeroDepth.value = SEE.uFwd.value.dot(heroV.set(me.x - view.camera.position.x, me.y - view.camera.position.y, me.z - view.camera.position.z)); SEE.uViewProj.value.multiplyMatrices(view.camera.projectionMatrix, view.camera.matrixWorldInverse); SEE.uBand.value = T.canopyBand ?? 6; SEE.uR.value = T.fadeRadius;
@@ -810,9 +818,30 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   return P;
 }
 
-/** The hero's floor ring: a soft gold glow with a brighter rim (one additive quad; its material is made once). */
-let ringMat = null;
-function heroRing() {
+/** The hero's floor ring: a soft gold glow with a brighter rim (one additive quad; its material is made once). Round D15
+ *  (feel-log D14 #11: faint on a sunlit street): under it a dark soft band with a solid gold line, drawn the plain way, so
+ *  the ring reads on bright ground as well; `k` = its size (a phone draws it bigger). */
+let ringMat = null, ringBaseMat = null;
+function heroRing(k = 1) {
+  if (!ringBaseMat) {
+    const c = document.createElement('canvas'); c.width = c.height = 128;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 26, 64, 64, 63);
+    gr.addColorStop(0, 'rgba(20,12,4,0)'); gr.addColorStop(0.55, 'rgba(20,12,4,0.42)'); gr.addColorStop(0.8, 'rgba(20,12,4,0.5)'); gr.addColorStop(1, 'rgba(20,12,4,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    g.strokeStyle = 'rgba(255,205,96,0.95)'; g.lineWidth = 3.2; g.beginPath(); g.arc(64, 64, 51, 0, Math.PI * 2); g.stroke();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    ringBaseMat = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, toneMapped: false, opacity: 1, polygonOffset: true, polygonOffsetFactor: -2 });
+  }
+  const G = new THREE.Group(); G.name = 'hero ring';
+  const base = new THREE.Mesh(new THREE.PlaneGeometry(1.9 * k, 1.9 * k), ringBaseMat);
+  base.rotation.x = -Math.PI / 2; base.renderOrder = 2; base.name = 'hero ring base';
+  const glow = heroGlow(k);
+  G.add(base, glow);
+  G.userData.glow = glow;
+  G.userData.show = v => { glow.material.opacity = v; base.material.opacity = Math.min(1, v * 1.6); G.visible = v > 0; };
+  return G;
+}
+function heroGlow(k = 1) {
   if (!ringMat) {
     const c = document.createElement('canvas'); c.width = c.height = 128;
     const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 20, 64, 64, 62);
@@ -821,7 +850,7 @@ function heroRing() {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
     ringMat = new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, opacity: 0.55 });
   }
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7), ringMat);
-  m.rotation.x = -Math.PI / 2; m.renderOrder = 3; m.name = 'hero ring';
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1.7 * k, 1.7 * k), ringMat);
+  m.rotation.x = -Math.PI / 2; m.renderOrder = 3; m.name = 'hero ring glow';
   return m;
 }

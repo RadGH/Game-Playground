@@ -88,6 +88,10 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
   const wood = await buildBiome(F.wood, { quality: q, wind, groundAt: F.groundAt, ground: false, grass: false, cover: false });
   root.add(wood);
   const grass = biome.userData.grass;
+  // (round D15, feel-log D14: "the hero sinks into the reeds") a zone's own ground cover: every plant's height × cover.scale,
+  // and a wider, harder trodden ring round the hero (the kit's push: plants lean away and sink within `push` metres)
+  const gcU = grass?.cover?.uniforms || null, COVER = F.cover || null;
+  if (gcU && COVER?.scale) gcU.uGcScale.value = COVER.scale;
   // a camp by the road and a cave mouth (round D5)
   const camp = F.camp ? buildCamp(hk, F.camp, F.groundAt) : null;
   if (camp) root.add(camp.group);
@@ -187,6 +191,7 @@ async function fieldsPlace(app, { char, arrive = 'town', zone = 'mill-fields', p
       camp?.tick(wt);
       tickGrass(wind, wt);
       grass?.update?.(view.camera.position, view.camera, me ? { x: me.x, y: me.y, z: me.z } : null);
+      if (gcU && COVER?.push && me) { gcU.uGcPush.value.z = COVER.push; gcU.uGcPush.value.w = COVER.pushK ?? 1; }
       water?.update(dt, { sky: view.scene.fog.color });
       // the waystone is found by walking up to it
       if (!found && me && Math.hypot(me.x - ws[0], me.z - ws[1]) < 7) {

@@ -156,3 +156,24 @@ test('ground shaping: the bed is flat under the track, embankments blend out, th
   // far from the track nothing changes
   assert.equal(sh.heightAt(60, 100, 1.234), 1.234);
 });
+
+test('levelStart: an open end on a bluff stays on the ground for a platform, the rest makes up the height', () => {
+  // a level top 12 tiles long, a bank falling 1.2 units in 4 tiles, then a river 6 tiles wide and flat land beyond
+  const groundAt = (x) => x < 12 ? 2 : x < 16 ? 2 - (x - 12) * 0.5 : 0;
+  const waterAt = (x) => x >= 16 && x < 22 ? 0.05 : false;
+  const samples = []; for (let x = 0; x <= 50; x += 0.25) samples.push({ x, z: 0, s: x, heading: 0 });
+  const base = { groundAt, waterAt, maxGrade: 0.048, clear: 0.6, minSpan: 3, cover: 0.75 };
+  const dive = trackProfile(samples, base), level = trackProfile(samples, { ...base, levelStart: 9 });
+  assert.ok(level.ok, level.why);
+  const first = (p, n) => p.kind.slice(0, n * 4);
+  assert.ok(first(dive, 9).some(k => k === 'tunnel' || k === 'bridge' || k === 'cut'), 'without it the line leaves the ground at once');
+  assert.ok(first(level, 9).every(k => k === 'ground'), 'with it the first 9 tiles lie on the ground');
+  for (let i = 0; i < 36; i++) assert.ok(Math.abs(level.y[i] - 2) < 0.03);
+  assert.ok(level.grade <= 0.048 * 1.001, 'the grade still holds');
+  assert.ok(level.kind.includes('bridge'), 'and the river is still bridged');
+  // a pinned end is left alone, and a line too short for it too
+  const pinned = trackProfile(samples, { ...base, startY: 1.2, levelStart: 9 });
+  assert.equal(pinned.y[0].toFixed(2), '1.20');
+  const short = samples.slice(0, 60);
+  assert.deepEqual([...trackProfile(short, { ...base, levelStart: 9 }).y], [...trackProfile(short, base).y]);
+});

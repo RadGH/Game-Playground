@@ -16,6 +16,23 @@ export const TILE = 16;          // metres a tile
 export const PARCEL = 32;        // tiles a land-tile side
 export const PN = N / PARCEL;    // land tiles a side (8)
 export const LAND = { GRASS: 0, FOREST: 1, FARM: 2, ROCK: 3, SAND: 4, ORE: 5 };
+/** The ground's colour by land kind (the page paints it; the Land view's key shows the same colours). */
+export const LAND_RGB = { 0: [118, 158, 84], 1: [74, 112, 60], 2: [176, 168, 98], 3: [138, 132, 122], 4: [214, 200, 152], 5: [150, 112, 88] };
+/** × the price of a land tile, by what the tile is (its trait); every other trait is × 1. */
+export const TRAIT_PRICE = { mountain: 0.6, port: 1.3, beach: 1.3, water: 0.5 };
+/**
+ * R9 — the Land view's key: what each colour on the map is, the kind of land tile it makes when there is enough of it
+ * (the trait rules below), and what that does to the price. `rgb` null = water.
+ */
+export const LAND_KEY = [
+  { land: 0, name: 'Grass', note: 'open country, easy to build on', trait: 'plain' },
+  { land: 1, name: 'Forest', note: 'trees to clear before you build', trait: 'forest' },
+  { land: 2, name: 'Farmland', note: 'a small town here is a farm town', trait: 'farm' },
+  { land: 5, name: 'Ore', note: 'ore in the hills', trait: 'ore' },
+  { land: 3, name: 'Rock', note: 'mountains: steep, little room', trait: 'mountain' },
+  { land: 4, name: 'Sand', note: 'a beach: a resort town', trait: 'beach' },
+  { land: -1, name: 'River or sea', note: 'a harbour: a port town', trait: 'port' },
+].map(r => ({ ...r, rgb: r.land < 0 ? [58, 124, 176] : LAND_RGB[r.land], priceX: TRAIT_PRICE[r.trait] ?? 1 }));
 export const WATER = { NONE: 0, SEA: 1, LAKE: 2, RIVER: 3 };
 export const MAP_KINDS = [
   { id: 'valley', name: 'River Valley', blurb: 'A broad river runs from the mountains to the sea.' },
@@ -256,7 +273,7 @@ export function generateRegion({ seed = 1, kind = 'valley' } = {}) {
     else if (cnt[LAND.FOREST] > area * 0.3) trait = 'forest';
     else if (cnt[LAND.FARM] > area * 0.2) trait = 'farm';
     else if (meanH > 60) trait = 'hills';
-    const priceX = trait === 'mountain' ? 0.6 : trait === 'port' || trait === 'beach' ? 1.3 : trait === 'water' ? 0.5 : 1;
+    const priceX = TRAIT_PRICE[trait] ?? 1;
     parcels.push({ id: pz * PN + px, px, pz, trait, priceX, land: n });
   }
 

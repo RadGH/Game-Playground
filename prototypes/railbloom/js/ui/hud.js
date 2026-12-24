@@ -6,7 +6,7 @@ import { icon } from './icons.js';
 import { fmt, pct } from '../../../../shared/format.js';
 import { tip } from '../../../../shared/tooltip.js';
 import { ZONE, zoneOf, MONTH_NAMES, DAYS_PER_MONTH } from '../sim/consts.js';
-import { parcelOf, N } from '../sim/worldgen.js';
+import { parcelOf, N, LAND_KEY } from '../sim/worldgen.js';
 import { nextReach } from '../sim/growth.js';
 import { SERVICE_REACH } from '../sim/utilities.js';
 import { graphOf } from '../sim/rail.js';
@@ -46,6 +46,7 @@ export function createHud(app) {
       <button class="rb-pill" data-act="water" data-water hidden>${icon('droplet', 16)}<span></span></button>
       <button class="rb-pill rb-when" data-act="ages">${icon('calendar', 16)}<span data-when></span></button>
     </div>
+    <div class="rb-key" data-key hidden></div>
     <div class="rb-side" data-side>
       <button class="rb-chip" data-act="council" aria-label="Council">${icon('users', 22)}<span class="rb-badge" data-badge-council hidden></span></button>
       <button class="rb-chip" data-act="feed" aria-label="Citywire">${icon('message-circle', 22)}<span class="rb-badge" data-badge-feed hidden></span></button>
@@ -74,6 +75,7 @@ export function createHud(app) {
     const th = top.getBoundingClientRect().bottom;
     document.documentElement.style.setProperty('--rb-top-h', `${Math.round(th + 6)}px`);
     side.style.top = `${Math.round(th + 6)}px`;
+    $('[data-key]').style.top = `${Math.round(Math.max(th, sub.getBoundingClientRect().bottom) + 6)}px`;
     const db = dock.getBoundingClientRect().top;
     // the status line stands above the Build / Cancel bar when both show (R7: on a phone the bar covered it)
     const cb = $('[data-confirm]'), lift = cb.hidden ? 0 : cb.offsetHeight + 6;
@@ -94,6 +96,24 @@ export function createHud(app) {
     return mine ? mine.id : (mirror.towns[0]?.id ?? -1);
   }
 
+  // ---- R9: the Land view's key — what each colour on the map is and what it does to a land tile's price. Open by
+  // default in the Land view; the ✕ folds it to a "Map key" button (kept on this device).
+  const keyEl = $('[data-key]');
+  function landKey() {
+    const show = group === 'land';
+    keyEl.hidden = !show;
+    if (!show) return;
+    if (app.settings.landKey === false) { keyEl.className = 'rb-key rb-key-shut'; keyEl.innerHTML = `<button class="rb-pill" data-keytoggle>${icon('map', 16)}Map key</button>`; return; }
+    const owned = mirror.parcels.filter(q => q.owner === app.pid).length, base = Math.round(T.parcelBase * Math.pow(T.parcelGrowth, owned) / 100) * 100;
+    const x = v => v === 1 ? '× 1' : `× ${fmt(v, { decimals: 1 })}`;
+    keyEl.className = 'rb-key';
+    keyEl.innerHTML = `<div class="rb-key-h"><b>Map key</b><span>price of a land tile</span><button class="rb-key-x" data-keytoggle aria-label="Hide the map key">${icon('x', 18)}</button></div>`
+      + LAND_KEY.map(r => `<div class="rb-key-r"><i style="background:rgb(${r.rgb.join(',')})"></i><span><b>${r.name}</b><small>${r.note}</small></span><em class="${r.priceX < 1 ? 'rb-good' : r.priceX > 1 ? 'rb-warntxt' : ''}">${x(r.priceX)}</em></div>`).join('')
+      + `<p class="rb-key-f">× 1 is ${money(base)} now${owned ? ` (each tile you own adds ${fmt(Math.round((T.parcelGrowth - 1) * 100))} %). Away from your towns: half price` : ''}. A tile mostly under water is not for sale.</p>`;
+  }
+  keyEl.addEventListener('click', (e) => { if (!e.target.closest('[data-keytoggle]')) return; app.settings.landKey = app.settings.landKey === false; app.saveSettings?.(); landKey(); });
+  mirror.on('event', (e) => { if (e.kind === 'buy' && group === 'land') landKey(); });
+
   // ---- tools and their options
   let group = null, zoneDen = 3;
   function setGroup(g) {
@@ -109,6 +129,7 @@ export function createHud(app) {
     else if (group === 'rail') app.tools.set(app.rail ? app.rail.toolFor() : { kind: 'look' });
     else app.tools.set({ kind: 'look' });
     opts();
+    landKey(); layout();
     guide(true);
   }
   function optBtn(id, title, sub, { pressed = false, locked = '', swatch = '', ic = '' } = {}) {
@@ -187,7 +208,7 @@ export function createHud(app) {
     },
     toast: (t, k) => app.toast(t, k),
     openParcel: (pi) => app.openParcel(pi),
-    toolChanged: () => { if (app.tools.tool.kind === 'look') { group = null; root.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', 'false')); app.terrain.setGrid(0); app.terrain.setLandMode(false); opts(); } },
+    toolChanged: () => { if (app.tools.tool.kind === 'look') { group = null; landKey(); root.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', 'false')); app.terrain.setGrid(0); app.terrain.setLandMode(false); opts(); } },
   };
 
   // ---- the guide: one line, the next useful step — and a tap on it takes you to the tool it names (R7: it used to

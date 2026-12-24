@@ -23,3 +23,5 @@ export const TILE_LAYERS = ['road', 'roadDir', 'struct', 'zone', 'trees', 'util'
 /** Map layers sent monthly (data views). */
 export const MAP_LAYERS = ['lv', 'pol', 'traffic', 'fire', 'health', 'school', 'park', 'bus', 'noise', 'transit'];
 export const PLAYER_COLORS = ['#f2b84b', '#5fc4e8', '#e86a8f', '#8fd36a', '#b58cf0', '#f08c5a'];
+/** R9: cars drawn per sampled road tile for a traffic-map value (0–255). Traffic comes from people and jobs (maps.js): none → no cars. */
+export const carsOn = tr => tr > 0 ? 0.15 + tr / 90 : 0;

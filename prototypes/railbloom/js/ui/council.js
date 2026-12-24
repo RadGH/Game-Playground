@@ -188,7 +188,10 @@ export function createCouncil(app) {
     if (side) { el.style.top = `${Math.round(sub && innerWidth < 600 ? Math.max(side.top, sub.bottom + 6) : side.top)}px`; el.style.right = `${Math.round(innerWidth - side.left + 8)}px`; }
     el.onclick = () => { el.remove(); open(a.id); };
     document.body.append(el);
+    // R9: on a narrow screen the Land view's map key sits where the bubble goes — the bubble moves under it
+    const key = document.querySelector('[data-key]:not([hidden])')?.getBoundingClientRect(), me = el.getBoundingClientRect();
+    if (key && key.width > 120 && me.left < key.right && me.top < key.bottom) el.style.top = `${Math.round(key.bottom + 6)}px`;
     clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => el.remove(), 7000);
   }
-  return { open, update, get last() { return last; } };
+  return { open, update, say, get last() { return last; } };
 }

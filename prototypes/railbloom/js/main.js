@@ -60,7 +60,7 @@ const isPhone = matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, 
 const settings = Object.assign({ quality: isPhone ? 'low' : 'medium', daynight: 'cycle', frameCap: 60, scale: 1, pitch: 55, guide: true }, (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch { return {}; } })());
 const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* private mode */ } };
 
-const app = { pid: 'p1', speed: 0, mode: 'boot', settings, viewId: 'none' };
+const app = { pid: 'p1', speed: 0, mode: 'boot', settings, saveSettings, viewId: 'none' };
 window.__railbloom = app;
 Object.assign(app, { play, title, buildWorld });     // for js/ui/together.js (playing together)
 // Claude's game-eye (game-standards §7) and the screen walk read the game through this

@@ -68,7 +68,9 @@ export function createRailUI(app) {
         const L = r.lengths, parts = [`${kindOf(kind).name} ${fmt((r.lay.plan.length * 16) / 1000, { decimals: 1 })} km`];
         if (L.bridge >= 1) parts.push(`bridge ${fmt(Math.round(L.bridge * 16))} m`);
         if (L.tunnel >= 1) parts.push(`tunnel ${fmt(Math.round(L.tunnel * 16))} m`);
-        ui().status(`${parts.join(' · ')} · ${money(r.cost)}`, 'ok');
+        // R9: an end that will not take a station (a slope too steep to level out) is said while you still drag
+        if (r.tight?.length) ui().status(`${money(r.cost)} · no room for a station at ${r.tight.length > 1 ? 'either end' : r.tight[0] === 'start' ? 'the start' : 'the far end'}`, 'warn');
+        else ui().status(`${parts.join(' · ')} · ${money(r.cost)}`, 'ok');
       } else ui().status(r.why, 'bad');
     }
     return {

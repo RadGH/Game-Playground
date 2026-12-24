@@ -4,15 +4,11 @@
 // tile: owner colour for the border lines, dimming of land you don't own in the Land view). Changing a zone is one
 // texel; nothing is rebuilt.
 import * as THREE from 'three';
-import { N, PN, PARCEL, WATER, LAND } from '../sim/worldgen.js';
+import { N, PN, PARCEL, WATER, LAND, LAND_RGB } from '../sim/worldgen.js';
 import { YS, CHUNK, CN } from './units.js';
 import { zoneOf } from '../sim/consts.js';
 import { makeCanvas } from './canvas.js';
 
-const LAND_RGB = {
-  [LAND.GRASS]: [118, 158, 84], [LAND.FOREST]: [74, 112, 60], [LAND.FARM]: [176, 168, 98], [LAND.ROCK]: [138, 132, 122],
-  [LAND.SAND]: [214, 200, 152], [LAND.ORE]: [150, 112, 88],
-};
 const ZONE_RGB = [null, [112, 214, 120], [110, 150, 236], [236, 196, 84]];
 const PAVED = { res: [150, 150, 140], com: [126, 128, 132], ind: [120, 116, 108] };
 

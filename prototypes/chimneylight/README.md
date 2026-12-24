@@ -82,3 +82,7 @@ Clear progress. Font: Jersey 15 (OFL, in `shared/credits.json`).
 - **Guessed:** `docs/PLAN.md` §14 (the name, bells instead of star pickups, no game over, one reindeer, the font, the
   carols, midnight lighting every house).
 - **Not yet played by a person.**
+- **Not run:** the strict screen walk (`node tools/walk-screens.mjs chimneylight`, `tests/walk.mjs` is written). It
+  waited 30 minutes behind another helper's long browser job on the machine-wide lock and was stopped; the browser
+  check above opens every one of its screens. The big-screen HUD sizes (the last rule in the CSS) were added after the
+  desktop pictures were taken and have not been looked at.

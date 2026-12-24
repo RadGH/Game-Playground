@@ -1,0 +1,12 @@
+{
+  "_doc": "The six villages of one night. js/rules/village.js lays each one out from its row and seed (same row + seed = the same village everywhere). speed in game pixels a second; wants = the share of houses that ask for one colour; gap = [least, most] pixels between buildings; stars = the share of happy houses for 1, 2 and 3 stars.",
+  "stars": [0.5, 0.75, 0.9],
+  "villages": [
+    { "id": "pinewick", "name": "Pinewick", "kind": "A hamlet in the pines", "clock": [18, 19], "seed": 11, "speed": 38, "houses": 14, "gap": [58, 92], "wants": 0, "colours": ["red"], "lesson": true, "pines": 0, "owls": 0, "bakeries": 0, "gusts": 0, "spires": 0, "tower": false, "bells": 6, "tune": "jingle", "aurora": 0.25, "snow": 1 },
+    { "id": "frostmill", "name": "Frostmill", "kind": "A mill village", "clock": [19, 20], "seed": 23, "speed": 42, "houses": 18, "gap": [50, 86], "wants": 0.45, "colours": ["red", "green"], "pines": 4, "owls": 0, "bakeries": 0, "gusts": 0, "spires": 0, "tower": false, "bells": 8, "tune": "deck", "aurora": 0.35, "snow": 1 },
+    { "id": "candlerow", "name": "Candle Row", "kind": "One long street", "clock": [20, 21], "seed": 37, "speed": 45, "houses": 22, "gap": [46, 80], "wants": 0.55, "colours": ["red", "green", "gold"], "pines": 4, "owls": 4, "bakeries": 0, "gusts": 0, "spires": 0, "tower": false, "bells": 9, "tune": "wish", "aurora": 0.45, "snow": 2 },
+    { "id": "bakershill", "name": "Bakers' Hill", "kind": "Ovens lit all night", "clock": [21, 22], "seed": 41, "speed": 48, "houses": 24, "gap": [44, 78], "wants": 0.6, "colours": ["red", "green", "gold"], "pines": 5, "owls": 4, "bakeries": 4, "gusts": 0, "spires": 0, "tower": false, "bells": 10, "tune": "joy", "aurora": 0.55, "snow": 2 },
+    { "id": "galewood", "name": "Galewood", "kind": "A windy market town", "clock": [22, 23], "seed": 59, "speed": 51, "houses": 27, "gap": [42, 76], "wants": 0.65, "colours": ["red", "green", "gold"], "pines": 5, "owls": 5, "bakeries": 3, "gusts": 4, "spires": 1, "tower": false, "bells": 11, "tune": "rest", "aurora": 0.7, "snow": 3 },
+    { "id": "bellhaven", "name": "Bellhaven", "kind": "The town under the clock", "clock": [23, 24], "seed": 67, "speed": 54, "houses": 32, "gap": [40, 74], "wants": 0.7, "colours": ["red", "green", "gold"], "pines": 5, "owls": 6, "bakeries": 4, "gusts": 4, "spires": 1, "tower": true, "bells": 12, "tune": "jingle2", "aurora": 0.85, "snow": 3 }
+  ]
+}

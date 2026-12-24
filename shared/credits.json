@@ -17,7 +17,8 @@
     { "title": "Barlow Condensed", "author": "Jeremy Tribby", "license": "SIL Open Font License 1.1", "licenseUrl": "https://openfontlicense.org", "url": "https://fonts.google.com/specimen/Barlow+Condensed", "games": ["overdrive-frame"] },
     { "title": "Orbitron", "author": "Matt McInerney", "license": "SIL Open Font License 1.1", "licenseUrl": "https://openfontlicense.org", "url": "https://fonts.google.com/specimen/Orbitron", "games": ["arcline"] },
     { "title": "Exo 2", "author": "Natanael Gama", "license": "SIL Open Font License 1.1", "licenseUrl": "https://openfontlicense.org", "url": "https://fonts.google.com/specimen/Exo+2", "games": ["arcline", "farhaul"] },
-    { "title": "Outfit", "author": "Rodrigo Fuenzalida (Outfit Fonts)", "license": "SIL Open Font License 1.1", "licenseUrl": "https://openfontlicense.org", "url": "https://fonts.google.com/specimen/Outfit", "games": ["phaseglass"] }
+    { "title": "Outfit", "author": "Rodrigo Fuenzalida (Outfit Fonts)", "license": "SIL Open Font License 1.1", "licenseUrl": "https://openfontlicense.org", "url": "https://fonts.google.com/specimen/Outfit", "games": ["phaseglass"] },
+    { "title": "Jersey 15", "author": "Sarah Cadigan-Fried", "license": "SIL Open Font License 1.1", "licenseUrl": "https://openfontlicense.org", "url": "https://fonts.google.com/specimen/Jersey+15", "games": ["chimneylight"] }
    ]
   },
   {

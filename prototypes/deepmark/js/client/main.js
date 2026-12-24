@@ -43,6 +43,7 @@ import { createQuestLog } from './questlog.js';
 import { refreshQuests } from '../rules/quests.js';
 import { createLootCard } from './lootcard.js';
 import { createDeepWindow } from './deepwin.js';
+import { createDeepRecord } from './deeprecord.js';
 import { deepUnlocked, openTo } from '../rules/deep.js';
 import { placeOf, zoneOf, zoneList, hubOf, homeOf, firstOfAct, zoneState } from '../rules/zones.js';
 import { PLAY_KEYS, SKILL_KEYS } from './keys.js';
@@ -184,8 +185,8 @@ app.onQuestEvent = () => {
 };
 app.onSlain = (zone, name) => { app.toast(`${name || 'The named foe'} has fallen.`, 'good', 3600); app.onQuestEvent(); };
 app.lootCard = createLootCard(app, ui);
-const deepWin = createDeepWindow(app);
-Object.assign(app, { deep: () => deepWin.open(), map: (o = {}) => worldMap.open(o), bag: () => ui.bag(), skills: () => ui.skills(), talk: n => ui.talk(n), stash: () => app.crafts.stash(), sheet: () => sheetWin.open() });
+const deepWin = createDeepWindow(app), deepRec = createDeepRecord(app);
+Object.assign(app, { deep: () => deepWin.open(), deepRecord: () => deepRec.open(), map: (o = {}) => worldMap.open(o), bag: () => ui.bag(), skills: () => ui.skills(), talk: n => ui.talk(n), stash: () => app.crafts.stash(), sheet: () => sheetWin.open() });
 
 // ------------------------------------------------------------------ screens
 const screens = document.getElementById('screens');

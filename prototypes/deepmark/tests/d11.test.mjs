@@ -162,7 +162,7 @@ test('the recolour hook: a variant row is an existing body in its own colours (r
     assert.ok(M[id], id); assert.equal(M[id].art, M[v.of].art, `${id}: the body of ${v.of}`);
     assert.equal(M[id].base, M[v.of].base, `${id}: the rules of ${v.of}`); assert.equal(M[id].name, v.name);
     assert.ok(/^#[0-9a-f]{6}$/i.test(M[id].recolour.hue), `${id}: a colour`);
-    if (S[v.of]) assert.deepEqual(S[id], S[v.of], `${id}: the marked specials of ${v.of}`);
+    if (S[v.of] && !D.bosses.fights[id]) assert.deepEqual(S[id], S[v.of], `${id}: the marked specials of ${v.of}`);   // (round D13: a variant with its own designed fight — a crowned guardian — opens with that fight's first phase instead)
   }
   const W = M.dusk_wyrm.recolour; assert.ok(W, 'Morrowmaw recoloured');
   const hex = W.hue.slice(1), [r, g, b] = [0, 2, 4].map(i => parseInt(hex.slice(i, i + 2), 16));

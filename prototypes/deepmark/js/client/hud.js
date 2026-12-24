@@ -13,6 +13,7 @@ import { xpToReach } from '../../../oathwild/js/rules/levels.js';
 import { effectiveRank, hardRank, pointsLeft, opensAt } from '../rules/ranks.js';
 import { paint } from './portraits.js';
 import { createMinimap } from './minimap.js';
+import { crownOf } from '../rules/deep.js';
 
 const SVG = {
   menu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
@@ -326,10 +327,12 @@ export function createHud(app) {
     if (document.body.classList.contains('dm-indeep') !== show) document.body.classList.toggle('dm-indeep', show);   // (a phone's target frame steps below it)
     if (!st) return;
     const secs = st.phase === 'done' ? st.seconds : Math.max(0, Math.round((P.world.t ?? 0) - (st.t0 ?? 0)));
-    set('dbname', `Depth ${fmt(st.depth)}`);
+    const crown = crownOf(app.D, st.depth);                    // (round D13: a crowned depth says who waits under its bar)
+    set('dbname', `${crown ? 'Crowned depth' : 'Depth'} ${fmt(st.depth)}`);
+    el.classList.toggle('dm-db-crown', !!crown);
     set('dbtime', `${mmss(secs)}${secs <= st.par ? ` · swift under ${mmss(st.par)}` : ''}`);
     width('dbf', st.phase === 'hunt' ? st.have / Math.max(1, st.goal) : 1);
-    set('dbtext', st.phase === 'hunt' ? `Slay monsters to wake the guardian · ${fmt(Math.round(st.have / Math.max(1, st.goal) * 100))}%` : st.phase === 'guardian' ? `${st.guardian?.name || 'The guardian'} has risen` : `Beaten in ${mmss(st.seconds)}${st.swift ? ' · swift' : ''}`);
+    set('dbtext', st.phase === 'hunt' ? `Slay monsters to wake ${crown ? crown.name : 'the guardian'} · ${fmt(Math.round(st.have / Math.max(1, st.goal) * 100))}%` : st.phase === 'guardian' ? `${st.guardian?.name || 'The guardian'} has risen` : `Beaten in ${mmss(st.seconds)}${st.swift ? ' · swift' : ''}`);
     el.classList.toggle('dm-db-done', st.phase === 'done');
     const mods = (P.place?.mods || []).map(m => m.name).join(' · ');
     set('dbmods', mods);

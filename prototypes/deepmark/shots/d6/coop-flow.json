@@ -5,7 +5,7 @@
    "ok": true
   },
   {
-   "what": "A started a party (PVYM)",
+   "what": "A started a party (ESGZ)",
    "ok": true
   },
   {
@@ -37,7 +37,7 @@
    "ok": true
   },
   {
-   "what": "both in the same cellar (The Flooded Cellars, seed 31658)",
+   "what": "both in the same cellar (The Smugglers' Cellars, seed 61067)",
    "ok": true
   },
   {
@@ -45,7 +45,7 @@
    "ok": true
   },
   {
-   "what": "each page was sent its own drops (desktop 1 drops / 2 items, phone 2 / 0)",
+   "what": "each page was sent its own drops (desktop 1 drops / 0 items, phone 1 / 1)",
    "ok": true
   },
   {
@@ -53,15 +53,15 @@
    "ok": true
   },
   {
-   "what": "the desktop's floor holds only its own items (2 on the floor)",
+   "what": "the desktop's floor holds only its own items (0 on the floor)",
    "ok": true
   },
   {
-   "what": "B earned experience in the party (423)",
+   "what": "B earned experience in the party (413)",
    "ok": true
   },
   {
-   "what": "B reloaded and walked back into the party's cellar (The Flooded Cellars)",
+   "what": "B reloaded and walked back into the party's cellar (The Smugglers' Cellars)",
    "ok": true
   },
   {
@@ -73,15 +73,15 @@
    "ok": true
   },
   {
-   "what": "both in the same depth (The Endless Deep, depth 1, seed 31211)",
+   "what": "both in the same depth (The Endless Deep, depth 1, seed 63791)",
    "ok": true
   },
   {
-   "what": "one bar for the party (goal 30)",
+   "what": "one bar for the party (goal 32)",
    "ok": true
   },
   {
-   "what": "B's kills filled the bar: Vorm the Unlit rose on both pages",
+   "what": "B's kills filled the bar: Ashka of the Long Stair rose on both pages",
    "ok": true
   },
   {
@@ -89,7 +89,7 @@
    "ok": true
   },
   {
-   "what": "the guardian fell for both (2 s)",
+   "what": "the guardian fell for both (3 s)",
    "ok": true
   },
   {
@@ -109,6 +109,66 @@
    "ok": true
   },
   {
+   "what": "the leader took everyone up to Highmere",
+   "ok": true
+  },
+  {
+   "what": "both on The Windscour",
+   "ok": true
+  },
+  {
+   "what": "the guest's page draws the Windscour's variants in their own colours (2)",
+   "ok": true
+  },
+  {
+   "what": "both down in The Dust Kings' Tombs (seed 75084)",
+   "ok": true
+  },
+  {
+   "what": "the leader took everyone back out of the tombs",
+   "ok": true
+  },
+  {
+   "what": "both on the Cinderscar",
+   "ok": true
+  },
+  {
+   "what": "both down in The Crownfire Deep (seed 66319)",
+   "ok": true
+  },
+  {
+   "what": "the guest's page draws Ordrun the Star-Called in his own colours (11 materials), 1.4 times the body",
+   "ok": true
+  },
+  {
+   "what": "the leader took everyone back out of the Crownfire Deep",
+   "ok": true
+  },
+  {
+   "what": "both in crowned depth 25, dug as the dust tombs (seed 35345)",
+   "ok": true
+  },
+  {
+   "what": "the guest's bar names the guardian: Crowned depth 25 0:00 · swift under 10:00 Slay monsters to wake Varnoth Unburied · 0%",
+   "ok": true
+  },
+  {
+   "what": "the guest's page draws Varnoth Unburied in his new colours (11 materials), 1.25 times the body",
+   "ok": true
+  },
+  {
+   "what": "he fell: both heroes' records keep him (leader best 25; guest {\"crown_dust\":{\"n\":1,\"depth\":25,\"time\":3}})",
+   "ok": true
+  },
+  {
+   "what": "the guest's own hoard on the floor (5 drops; a level-3 guest gets 3 or 4 pieces and gold, 2 and gold from an ordinary depth)",
+   "ok": true
+  },
+  {
+   "what": "the leader took everyone back up from the crowned depth",
+   "ok": true
+  },
+  {
    "what": "B left; A sees the party of one",
    "ok": true
   },
@@ -124,38 +184,29 @@
  "numbers": {
   "bMovedSeenByA": 6.5,
   "monstersSeen": [
-   3,
-   3
+   5,
+   5
   ],
   "drops": {
    "desktop": [
     {
-     "gold": 4,
-     "items": [
-      "i3u44vc",
-      "tbhdfo1"
-     ],
+     "gold": 12,
+     "items": [],
      "at": [
-      153.47,
-      52.46
+      43.83,
+      121.36
      ]
     }
    ],
    "phone": [
     {
-     "gold": 4,
-     "items": [],
+     "gold": 8,
+     "items": [
+      "i3qj57w"
+     ],
      "at": [
-      153.47,
-      52.46
-     ]
-    },
-    {
-     "gold": 12,
-     "items": [],
-     "at": [
-      151.54,
-      50.91
+      47.02,
+      124.19
      ]
     }
    ]

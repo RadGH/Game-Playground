@@ -226,10 +226,10 @@ test('the bard\'s class fix (round D12): road-hardened from level 11 — more he
   const { classTrait } = await import('../js/rules/ranks.js');
   const { sheetOf } = await import('../../oathwild/js/rules/sheet.js');
   const { castRow } = await import('../../oathwild/js/rules/classes.js');
-  assert.equal(classTrait(D, heroAt('bard', 10)), null, 'nothing in act 1 (its bosses are tuned as they are)');
+  assert.equal(classTrait(D, heroAt('bard', 5)), null, 'nothing before level 6 (round D13: a gentle early step from 6 to 15, tests/d13.test.mjs)');
   const b25 = heroAt('bard', 25), T = classTrait(D, b25);
-  assert.equal(T.source, 'Road-hardened'); assert.deepEqual(T.mods, { maxHpPct: 51, armorPct: 63 });
-  assert.equal(classTrait(D, heroAt('bard', 11)).mods.maxHpPct, 3.4);
+  assert.equal(T.source, 'Road-hardened'); assert.deepEqual(T.mods, { maxHpPct: 51, armorPct: 63 });   // (round D13's early step has faded by 25)
+  assert.equal(classTrait(D, heroAt('bard', 11)).mods.maxHpPct, 17.8);
   for (const cls of CLASSES.filter(c => c !== 'bard' && c !== 'mage')) assert.equal(classTrait(D, heroAt(cls, 25)), null, `${cls}: no trait`);
   assert.ok(rules.modsLayer(b25).some(s => s.source === 'Road-hardened'), 'on the sheet as its own line');
   // the same hero without the trait: less health, less armour, the same blows

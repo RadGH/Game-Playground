@@ -1,0 +1,79 @@
+{
+ "dev": "desktop",
+ "checks": [
+  {
+   "what": "crowned depth 25 is dug as the dust tombs (dusttombs)",
+   "ok": true
+  },
+  {
+   "what": "the bar names its guardian: Crowned depth 25 0:00 · swift under 10:00 Slay monsters to wake Varnoth Unburied · 0% Proud elites · Iron guardian · Swarming",
+   "ok": true
+  },
+  {
+   "what": "the bar's words fit the bar",
+   "ok": true
+  },
+  {
+   "what": "the bar is full: Varnoth Unburied (level 33) rises",
+   "ok": true
+  },
+  {
+   "what": "the game says so (\"The crowned depth wakes. Varnoth Unburied rises! | Varnoth Unburied: \"You buried\")",
+   "ok": true
+  },
+  {
+   "what": "in his new colours (11 recoloured materials), drawn 1.25 times his body: 2.63 m against the hero's 1.8 m",
+   "ok": true
+  },
+  {
+   "what": "his boss bar: the name on one line, the health number in the bar",
+   "ok": true
+  },
+  {
+   "what": "a marked blow: Tomb blade (cone)",
+   "ok": true
+  },
+  {
+   "what": "down to 55 %: The tombs empty · phase 2 of 3; 2 called in",
+   "ok": true
+  },
+  {
+   "what": "phase 2: the bar holds, his shout under it (1 shown, 0 over the bar)",
+   "ok": true
+  },
+  {
+   "what": "down to 25 %: Dust to dust · phase 3 of 3; 2 called in",
+   "ok": true
+  },
+  {
+   "what": "phase 3: the bar holds, his shout under it (1 shown, 0 over the bar)",
+   "ok": true
+  },
+  {
+   "what": "beaten: 17 drops on the floor (an ordinary depth leaves 3 or 4)",
+   "ok": true
+  },
+  {
+   "what": "the game says so (\"Varnoth Unburied dropped Sturdy Champion Stonereach Gloves of Vitality. | Varnoth Unburied is beaten for the first time: crowned depth 25 in 0:17, swift! A deep\")",
+   "ok": true
+  },
+  {
+   "what": "the record: best 25, Varnoth Unburied beaten once ({\"crown_dust\":{\"n\":1,\"depth\":25,\"time\":17}})",
+   "ok": true
+  },
+  {
+   "what": "Go deeper: depth 26",
+   "ok": true
+  },
+  {
+   "what": "no console errors ()",
+   "ok": true
+  }
+ ],
+ "numbers": {
+  "depth25": {
+   "worstFrameMs": 26
+  }
+ },
+ "errors": []
+}

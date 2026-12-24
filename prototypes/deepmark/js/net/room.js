@@ -18,7 +18,7 @@ import { rollDrops } from '../rules/loot.js';
 import { bossLoot } from '../rules/bosses.js';
 import { gainXp } from '../rules/hero.js';
 import { dungeonOf, zoneOf, hubOf } from '../rules/zones.js';
-import { createDeepRun, spawnGuardian, addSpawner, deepDrops, deepReward, deepUnlocked, openTo } from '../rules/deep.js';
+import { createDeepRun, spawnGuardian, addSpawner, deepDrops, deepReward, deepUnlocked, openTo, noteDepth, crownOf } from '../rules/deep.js';
 import { STEP, MAX_PLAYERS, MAX_CHAR, VIEW_METRES, EVENT_METRES, READY_WAIT_MS, UF, inputOf, gearLook, cleanName } from './protocol.js';
 
 const ID_KEYS = ['who', 'to', 'from', 'by', 'owner'];
@@ -339,6 +339,9 @@ export function createRoom({ rules, D, data, code, worldSeed = 1, now = () => Da
       for (const m of members.values()) {
         const bl = deepReward(rules, D, m.char, place.S.deep, { swift: done.swift, mods: place.S.mods, rng: W.rng });
         send(m.id, { t: 'drops', at: [r2(e.at[0]), r2(e.at[1])], gold: bl.gold || 0, items: bl.items || [], boss: true, from: place.bossName, guaranteed: bl.guaranteed ? { name: bl.guaranteed.name, rarity: bl.guaranteed.rarity || 'rare' } : null, spread: 1.4 });
+        // (round D13) the room's own copy of the hero keeps the record too (each page notes its own and sends it with the
+        // next save): going deeper at once is allowed, and a crowned guardian's first-time legendary is paid once
+        noteDepth(m.char, place.S.deep.depth, done.seconds, done.swift, crownOf(D, place.S.deep.depth));
       }
       all({ t: 'deep', no: place.no, k: 'done', st: place.deep.state(), seconds: done.seconds, swift: done.swift });
       return;

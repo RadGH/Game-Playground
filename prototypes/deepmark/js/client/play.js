@@ -32,7 +32,7 @@ import { bossLoot, fightOf } from '../rules/bosses.js';
 import { noteSlain } from '../rules/zones.js';
 import { recolourOf, recolourBody } from './recolour.js';
 import { wantsItem, wantsCaptive, noteFound, noteFreed } from '../rules/quests.js';
-import { createDeepRun, spawnGuardian, addSpawner, deepDrops, deepReward, noteDepth } from '../rules/deep.js';
+import { createDeepRun, spawnGuardian, addSpawner, deepDrops, deepReward, noteDepth, crownOf } from '../rules/deep.js';
 
 const STEP = 0.05;                     // Oathwild's sim step (js/net/protocol.js STEP: 20 a second)
 const HERO = 'hero';
@@ -355,7 +355,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     fight = createBossFight({ app, world, rules, D, walk, bossId: g.id, hero, scale: D.world.packScale.normal, spawnAdd: addSpawner(world, D, place.sim) });
     syncUnits();
     app.cue('kill.elite', { gain: 0.8 });
-    app.toast(`The deep stirs. ${g.name} rises!`, 'bad', 4200);
+    app.toast(crownOf(D, place.deep.depth) ? `The crowned depth wakes. ${g.name} rises!` : `The deep stirs. ${g.name} rises!`, 'bad', 4200);
   }
   /** The depth's guardian fell (solo): its reward, the record, the next depth's sigil (round D8). */
   function deepDown(wb) {
@@ -371,13 +371,14 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   }
   /** The hero's record and the words (solo and in a party, from the room's 'done'). */
   function deepNoted(done) {
-    const rec = noteDepth(char, place.deep.depth, done.seconds, done.swift);
+    const crown = crownOf(D, place.deep.depth);                 // (round D13: a crowned depth's guardian goes on the hero's record)
+    const rec = noteDepth(char, place.deep.depth, done.seconds, done.swift, crown);
     S.cleared = true; S.deepDone = done;
     app.save?.();
     app.cue('quest.done');
     app.hud.boss(null);
     const t = `${Math.floor(done.seconds / 60)}:${String(done.seconds % 60).padStart(2, '0')}`;
-    app.toast(`Depth ${place.deep.depth} beaten in ${t}${done.swift ? ', swift!' : '.'} ${rec.newBest ? `A deep sigil glows: depth ${rec.opens} is open.` : 'Go deeper, or climb back up.'}`, 'good', 5600);
+    app.toast(`${crown ? `${crown.name} is beaten${rec.firstCrown ? ' for the first time' : ''}: crowned depth ${place.deep.depth}` : `Depth ${place.deep.depth} beaten`} in ${t}${done.swift ? ', swift!' : '.'} ${rec.newBest ? `A deep sigil glows: depth ${rec.opens} is open.` : 'Go deeper, or climb back up.'}`, 'good', crown ? 7000 : 5600);
   }
   function bossDown(u) {
     if (place.deep) { const wb = world.units.get(S.boss) || S.bossUnit; if (!remote && wb) deepDown(wb); return; }
@@ -551,7 +552,9 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   function spotNear() { return (place.spots || []).find(sp => Math.hypot(sp.x - hero.x, sp.z - hero.z) < sp.r + 0.6) || null; }
   function pickUp(id = null) {
     if (S.dead) return;
-    if (!id) { const n = npcNear(3.2); if (n) { if (n.captive) freeCaptive(n); else app.talk(n); return; } const sp = spotNear(); if (sp) { sp.use(); return; } }
+    // (round D13) a person and a spot both in reach (the warden stands by Highmere's notice board): the nearer one is meant
+    if (!id) { const n = npcNear(3.2), sp = spotNear(), spFirst = n && sp && Math.hypot(sp.x - hero.x, sp.z - hero.z) < Math.hypot(n.x - hero.x, n.z - hero.z);
+      if (n && !spFirst) { if (n.captive) freeCaptive(n); else app.talk(n); return; } if (sp) { sp.use(); return; } }
     const d = id ? drops.get(id) : drops.nearest(hero.x, hero.z, T.pickupMetres);
     if (!d) return;
     if (Math.hypot(d.x - hero.x, d.z - hero.z) > T.pickupMetres + 0.3) { IN.moveTo = { x: d.x, z: d.z, pickup: d.id }; return; }
@@ -763,7 +766,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     deepNet(m) {
       if (!place.deep || m.no !== NET?.msg.no) return;
       if (m.st) S.deepState = m.st;
-      if (m.k === 'guardian') { app.cue('kill.elite', { gain: 0.8 }); app.toast(`The deep stirs. ${m.name} rises!`, 'bad', 4200); }
+      if (m.k === 'guardian') { app.cue('kill.elite', { gain: 0.8 }); app.toast(crownOf(D, place.deep.depth) ? `The crowned depth wakes. ${m.name} rises!` : `The deep stirs. ${m.name} rises!`, 'bad', 4200); }
       if (m.k === 'done' && !S.deepDone) deepNoted({ seconds: m.seconds, swift: !!m.swift });
     },
     started: () => started,

@@ -95,9 +95,19 @@ export function passiveSources(rules, D, char) {
  */
 export function classTrait(D, char) {
   const C = R(D).classMods?.[char?.dm?.cls]; if (!C) return null;
-  const n = Math.max(0, (char.level || 1) - (C.fromLevel ?? 1) + 1); if (!n) return null;
+  // (round D13) a trait may start sooner with a gentler step: `early` { fromLevel, toLevel, perLevel, fadeFrom } counts its own
+  // levels (up to toLevel) and is added to the main ramp; from `fadeFrom` it gives one of those levels back a level, until
+  // none is left — the main ramp has taken over (the bard's Road-hardened: a little from level 6, the full step from 11; the
+  // early part folded away between 16 and 25, so from 25 on he is exactly as he was before it)
   const mods = {};
-  for (const [k, v] of Object.entries(C.perLevel || {})) mods[k] = Math.round(v * n * 100) / 100;
+  for (const P of [C, C.early]) {
+    if (!P) continue;
+    let n = Math.max(0, Math.min(char.level || 1, P.toLevel ?? Infinity) - (P.fromLevel ?? 1) + 1);
+    if (P.fadeFrom != null) n -= Math.min(n, Math.max(0, (char.level || 1) - P.fadeFrom + 1));
+    if (!n) continue;
+    for (const [k, v] of Object.entries(P.perLevel || {})) mods[k] = Math.round(((mods[k] || 0) + v * n) * 100) / 100;
+  }
+  if (!Object.keys(mods).length) return null;
   return { source: C.name || 'Class trait', mods };
 }
 

@@ -217,6 +217,38 @@ try {
   await A.evaluate(() => window.deepmark.toTown('left', { asked: true }));
   await play(A, 'fields'); await play(B, 'fields');
   check((await st(B)).play.kind === 'fields', 'the leader took everyone back out of the Crownfire Deep');
+  // (round D13) a crowned depth together: the leader (24 depths behind them) leads down to depth 25 — dug as the dust tombs
+  // on both pages, one bar that names its guardian, Varnoth Unburied rising in his colours and size on the guest's page
+  // too, and when he falls each page notes him on its own hero's record
+  await A.evaluate(() => { const P = window.deepmark.play, c = P.char; c.dm.deep = { best: 24, runs: 24, times: {} }; window.deepmark.party.net.send({ t: 'char', char: c }); });
+  await A.waitForTimeout(400);
+  await A.evaluate(() => window.deepmark.enterDeep(25));
+  await play(A, 'dungeon'); await play(B, 'dungeon');
+  const ca = await st(A), cb = await st(B);
+  const barB = await B.evaluate(() => document.querySelector('.dm-deepbar').innerText.replace(/\s+/g, ' '));
+  check(ca.play.deep?.depth === 25 && cb.play.deep?.depth === 25 && ca.play.seed === cb.play.seed && cb.play.template === 'dusttombs', `both in crowned depth 25, dug as the dust tombs (seed ${cb.play.seed})`);
+  check(/Crowned depth 25/.test(barB) && /Varnoth Unburied/.test(barB), `the guest's bar names the guardian: ${barB.slice(0, 90)}`);
+  for (const p of [A, B]) await p.evaluate(() => { window.__drops = []; });
+  await devAct(A, 'safe'); await devAct(B, 'safe');
+  await devAct(B, 'fill');
+  for (const p of [A, B]) await p.waitForFunction(() => window.gameEye.state().play.deep?.phase === 'guardian', null, { timeout: 20000 }).catch(() => {});
+  await devAct(B, 'boss');
+  const crownOn = p => p.waitForFunction(() => { const P = window.deepmark.play, A2 = window.deepmark.rk.actors, u = [...P.S.units.values()].find(u => u.info?.def === 'crown_dust'); return !!A2.get(u?.id)?.body; }, null, { timeout: 30000 }).catch(() => {});
+  await crownOn(B); await B.waitForTimeout(1500);
+  const cl = await B.evaluate(() => { const P = window.deepmark.play, A2 = window.deepmark.rk.actors, u = [...P.S.units.values()].find(u => u.info?.def === 'crown_dust'), a = A2.get(u?.id); let n = 0; a?.body?.group?.traverse(o => { for (const m of [].concat(o.material || [])) if (m?.userData?.dmRecol) n++; }); return { name: u?.info?.n || u?.name, n, scale: a?.baseScale || 1, bar: document.querySelector('.dm-bossbar [data-f=bbname]')?.textContent || '' }; });
+  check(cl.name === 'Varnoth Unburied' && cl.n > 0 && Math.abs(cl.scale - 1.25) < 0.01, `the guest's page draws ${cl.name} in his new colours (${cl.n} materials), ${cl.scale} times the body`);
+  await shot(A, '15-crowned-guardian'); await shot(B, '15-crowned-guardian');
+  await devAct(A, 'guardian');
+  await A.evaluate(() => { const Pl = window.deepmark.play; const g = [...Pl.S.units.values()].find(u => u.info?.def === 'crown_dust'); if (g) { Pl.input.followTarget = g.id; Pl.S.target = g.id; } });
+  for (const p of [A, B]) await p.waitForFunction(() => window.gameEye.state().play.deep?.done, null, { timeout: 40000 }).catch(() => {});
+  await B.waitForTimeout(800);
+  const ra = await A.evaluate(() => ({ rec: window.deepmark.play.char.dm.deep, got: window.__drops.filter(d => d.items.length).length })), rb = await B.evaluate(() => ({ rec: window.deepmark.play.char.dm.deep, drops: window.deepmark.play.drops.count() }));
+  check(ra.rec.best === 25 && ra.rec.crowns?.crown_dust?.n === 1 && rb.rec.crowns?.crown_dust?.n === 1, `he fell: both heroes' records keep him (leader best ${ra.rec.best}; guest ${JSON.stringify(rb.rec.crowns)})`);
+  check(rb.drops >= 4, `the guest's own hoard on the floor (${rb.drops} drops; a level-3 guest gets 3 or 4 pieces and gold, 2 and gold from an ordinary depth)`);
+  await shot(B, '16-crowned-beaten');
+  await A.evaluate(() => window.deepmark.toTown('cleared'));
+  await play(A, 'town'); await play(B, 'town');
+  check((await st(B)).play.kind === 'town', 'the leader took everyone back up from the crowned depth');
   // B leaves the party: back to their own Millbridge, alone
   await B.evaluate(() => { window.deepmark.party.net.leave(); });
   await B.waitForTimeout(300);

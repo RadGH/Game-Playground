@@ -1,6 +1,6 @@
 {
  "_doc": "Deepmark's own bosses (round D5). js/rules/bosses.js is the ONE reader. `monsters`: rows laid into Oathwild's monster table IN MEMORY at boot (js/rules/boot.js wrapRules; Oathwild's file is never written), resolved by Oathwild's spawnMonster like any row (`base` = a Farhold enemy row, `scale` on its numbers, `art` = the model). `fights`: a designed fight per boss — `phases` in order, each from a share of the boss's health (`from`: 1 = the start, 0.66 = once two thirds are left …); each phase gives the boss Oathwild's marked specials (data/specials.json kinds: every one has its warning shape on the ground and a way out), how often (`every` seconds), a speed and damage step on its own numbers, the words it shouts (shown over the boss bar and as a toast), and `adds`: [monster, count] called in round it when the phase starts (they stand up `addRing` metres out, never on the hero; at the boss's level + `addLevel`, round D7: the deepest floor's own level). On a phase change the boss stands for `pause` seconds (a breath to read the words) before its next special. `loot`: the boss's own drop on top of its ordinary one — `guaranteed` = one piece the hero's class WANTS and can wear now, in a slot they have open (shop.js wantsBase + fitsHero), at the boss's level, of a rarity by weight (rare / legendary); `extra` = that many ordinary rolls of the boss table; `gold` [low, high].",
- "_tuneDoc": "Round D7: each act-1 dungeon boss's own weight on top of packScale.boss (js/rules/spawns.js bossTune; the page, the co-op room and the sim all spawn through it). Set with tests/boss-sim.mjs: a hero of every class at the level a player meets the boss, in magic gear the class wants in every open slot, wins most fights while dodging most marked blows (dodge 0.6); tests/boss-sim.test.mjs holds the bounds. Round D9 (act 2, on the hero curve: world.json act2 heroCurve): Mother Sallow 1.4 / 0.37, Gnarlback 0.85 / 0.26, Abbot Severin 1 / 0.27 — boss-sim --act 2: 44, 44 and 32 of 48 fights won, every class at least 2 of 6, the abbot the hardest. Round D10 (boss-sim --act 2b, 6 fights a class): Captain Vell 0.85 / 0.45 → 44 of 48 won (mage 3), Morrowmaw 0.45 / 0.34 → 40 of 48 (mage 2, bard 4), 60 s to kill; more health left the mage unable to finish him (0 of 6 at 0.75), more damage dropped her to 1. Round D11 (boss-sim --act 3, 6 fights a class; mage after her class fix): Varnoth 1 / 0.25 → 42 of 48 (mage 4, bard 4), Hrimmar 1.3 / 0.9 → 42 (at 1 / 0.3 nobody fell: 48 of 48), the Shardbound Colossus 1.1 / 0.7 → 39 (mage 3, bard 2), the hardest of the three; 48-64 s to kill. Round D12 (boss-sim --act 3b, 6 fights a class, the bard after his class fix): Gorvash Cinderhand 1.25 / 0.7 -> 42 of 48 (at 0.85 / 0.45 he fell in 9-18 s to a blade: 47 of 48), 61 s to kill; Ordrun the Star-Called 0.75 / 0.2 -> 37 of 48 (rogue 3, mage 3, bard 4), 79 s, the hardest of the act (at 1.1 / 0.3: 27 of 48, the cleric three minutes a fight). Round D12 knock-on of the bard's fix: he was the only one who ever fell to Captain Vell (45 of 48 with nobody dying), so Vell hits harder: 0.85 / 0.6 -> 45 of 48 (mage 4, bard 5); at 1 / 0.7 the mage won 2.",
+ "_tuneDoc": "Round D7: each act-1 dungeon boss's own weight on top of packScale.boss (js/rules/spawns.js bossTune; the page, the co-op room and the sim all spawn through it). Set with tests/boss-sim.mjs: a hero of every class at the level a player meets the boss, in magic gear the class wants in every open slot, wins most fights while dodging most marked blows (dodge 0.6); tests/boss-sim.test.mjs holds the bounds. Round D9 (act 2, on the hero curve: world.json act2 heroCurve): Mother Sallow 1.4 / 0.37, Gnarlback 0.85 / 0.26, Abbot Severin 1 / 0.27 — boss-sim --act 2: 44, 44 and 32 of 48 fights won, every class at least 2 of 6, the abbot the hardest. Round D10 (boss-sim --act 2b, 6 fights a class): Captain Vell 0.85 / 0.45 → 44 of 48 won (mage 3), Morrowmaw 0.45 / 0.34 → 40 of 48 (mage 2, bard 4), 60 s to kill; more health left the mage unable to finish him (0 of 6 at 0.75), more damage dropped her to 1. Round D11 (boss-sim --act 3, 6 fights a class; mage after her class fix): Varnoth 1 / 0.25 → 42 of 48 (mage 4, bard 4), Hrimmar 1.3 / 0.9 → 42 (at 1 / 0.3 nobody fell: 48 of 48), the Shardbound Colossus 1.1 / 0.7 → 39 (mage 3, bard 2), the hardest of the three; 48-64 s to kill. Round D12 (boss-sim --act 3b, 6 fights a class, the bard after his class fix): Gorvash Cinderhand 1.25 / 0.7 -> 42 of 48 (at 0.85 / 0.45 he fell in 9-18 s to a blade: 47 of 48), 61 s to kill; Ordrun the Star-Called 0.75 / 0.2 -> 37 of 48 (rogue 3, mage 3, bard 4), 79 s, the hardest of the act (at 1.1 / 0.3: 27 of 48, the cleric three minutes a fight). Round D12 knock-on of the bard's fix: he was the only one who ever fell to Captain Vell (45 of 48 with nobody dying), so Vell hits harder: 0.85 / 0.6 -> 45 of 48 (mage 4, bard 5); at 1 / 0.7 the mage won 2. Round D13 (boss-sim, 6 fights a class): the bard's early step (ranks.json classMods bard.early) took him from 3 to 5 of 6 against Lord Hadric and against the abbot (33 -> 35 of 48, still the hardest of his act); that left Hadric level with Sir Corvin (42 of 48 each), whose losses were a mage's (3 of 6) and a rogue's (4), so Corvin hits a little softer: 0.85 / 0.17 -> 45 of 48 (mage 5, rogue 5, somebody still falls) and Hadric (42) stays the hardest of act 1.",
  "tune": {
   "deep_troll": {
    "hp": 1,
@@ -8,7 +8,7 @@
   },
   "mire_lord": {
    "hp": 0.85,
-   "dmg": 0.2
+   "dmg": 0.17
   },
   "quarry_king": {
    "hp": 1,
@@ -69,6 +69,26 @@
   "star_king": {
    "hp": 0.75,
    "dmg": 0.2
+  },
+  "crown_dust": {
+   "hp": 0.55,
+   "dmg": 0.5
+  },
+  "crown_rime": {
+   "hp": 0.6,
+   "dmg": 1.05
+  },
+  "crown_glass": {
+   "hp": 0.55,
+   "dmg": 0.58
+  },
+  "crown_ash": {
+   "hp": 0.5,
+   "dmg": 0.5
+  },
+  "crown_star": {
+   "hp": 0.38,
+   "dmg": 0.27
   }
  },
  "monsters": {
@@ -581,6 +601,67 @@
     "val": 1.35
    },
    "_doc": "Round D12, the High Barrens' act boss under the burned hall on the Cinderscar (template crownfire): the last High King, who called a star down to warm his freezing kingdom; it burned his forest to stone and his hall to a crater, and he has stood in its fire ever since. The dust kings' body (the Barrow King's model, as Varnoth's), drawn bigger (size) and white-gold with the star's light (recolour)."
+  },
+  "_crownedDoc": "Round D13: the Endless Deep's crowned depths (world.json endless.crowned) — act 3's five bosses come back as guardians past the act's depths, each `of` its own row (the same body and numbers) under a new name, in new colours (`recolour`), drawn bigger (`size`), with a new fight below (`fights`: one more phase than the first meeting or a new mix of marked blows, a court borrowed from the others). Their weight is `tune` (tests/deep-sim.mjs --crowned; deep-sim.test.mjs holds the bounds).",
+  "crown_dust": {
+   "of": "dust_king",
+   "name": "Varnoth Unburied",
+   "size": 1.25,
+   "recolour": {
+    "hue": "#4fb58a",
+    "mix": 0.85,
+    "sat": 0.8,
+    "val": 1.05
+   },
+   "_doc": "The dust king again, dug out of his own tomb by the deep: the Barrow King's body in grave-green."
+  },
+  "crown_rime": {
+   "of": "rime_king",
+   "name": "Hrimmar the Thawed",
+   "size": 1.25,
+   "recolour": {
+    "hue": "#d8542e",
+    "mix": 0.88,
+    "sat": 0.9,
+    "val": 1.1
+   },
+   "_doc": "The rime troll with the ice melted off him by the fires below: the Deep Troll's body in scalded red."
+  },
+  "crown_glass": {
+   "of": "glass_colossus",
+   "name": "The Colossus Reforged",
+   "size": 1.2,
+   "recolour": {
+    "hue": "#3fd0d8",
+    "mix": 0.9,
+    "sat": 0.9,
+    "val": 1.15
+   },
+   "_doc": "The broken colossus, its shards run together again in the deep: the Earth Elemental's body in pale sea-glass."
+  },
+  "crown_ash": {
+   "of": "ash_chief",
+   "name": "Gorvash Twice-Burned",
+   "size": 1.9,
+   "recolour": {
+    "hue": "#d9d4cc",
+    "mix": 0.85,
+    "sat": 0.25,
+    "val": 1.25
+   },
+   "_doc": "The warchief burned a second time, white as ash: the Goblin Warchief's body, 1.9 times its size."
+  },
+  "crown_star": {
+   "of": "star_king",
+   "name": "Ordrun the Hollow Star",
+   "size": 1.6,
+   "recolour": {
+    "hue": "#7a4fe0",
+    "mix": 0.88,
+    "sat": 0.85,
+    "val": 1.1
+   },
+   "_doc": "The High King with his star burned out: the Barrow King's body, 1.6 times its size, in the dark violet of a dead star."
   }
  },
  "fights": {
@@ -1948,6 +2029,747 @@
      1400
     ]
    }
+  },
+  "crown_dust": {
+   "act": "endless",
+   "crowned": true,
+   "addRing": 7,
+   "addLevel": -1,
+   "pause": 1.6,
+   "phases": [
+    {
+     "from": 1,
+     "name": "The king unburied",
+     "specials": [
+      "shadow_cleave",
+      "charge",
+      "slam",
+      "frost_burst"
+     ],
+     "every": 5.2,
+     "speed": 1,
+     "dmg": 1,
+     "say": "You buried me once. The deep dug me up. It will not need to dig for you.",
+     "adds": [],
+     "kinds": {
+      "shadow_cleave": {
+       "name": "Tomb blade"
+      },
+      "charge": {
+       "name": "Kingly charge"
+      },
+      "slam": {
+       "name": "The crown's weight"
+      },
+      "frost_burst": {
+       "name": "Grave dust",
+       "element": "physical",
+       "status": null
+      }
+     }
+    },
+    {
+     "from": 0.6,
+     "name": "The tombs empty",
+     "specials": [
+      "quake",
+      "shadow_cleave",
+      "void_pool",
+      "volley"
+     ],
+     "every": 4.6,
+     "speed": 1.08,
+     "dmg": 1.06,
+     "say": "Every tomb above us stands open. Guard! Stone! To your king!",
+     "adds": [
+      [
+       "tomb_guard",
+       1
+      ],
+      [
+       "dust_golem",
+       1
+      ]
+     ],
+     "kinds": {
+      "quake": {
+       "name": "Dust storm",
+       "inner": 2.4,
+       "radius": 7.5,
+       "windup": 1.3
+      },
+      "shadow_cleave": {
+       "name": "Tomb blade"
+      },
+      "void_pool": {
+       "name": "Grave sand",
+       "seconds": 4,
+       "status": null
+      },
+      "volley": {
+       "name": "Sand squall",
+       "element": "physical",
+       "shot": false
+      }
+     }
+    },
+    {
+     "from": 0.3,
+     "name": "Dust to dust",
+     "specials": [
+      "whirl",
+      "charge",
+      "quake",
+      "void_pool"
+     ],
+     "every": 4.1,
+     "speed": 1.14,
+     "dmg": 1.1,
+     "say": "Then we go to dust together, and the wind can sort us out!",
+     "adds": [
+      [
+       "skeleton_archer",
+       2
+      ]
+     ],
+     "kinds": {
+      "whirl": {
+       "name": "Scouring wind",
+       "inner": 2,
+       "radius": 6
+      },
+      "charge": {
+       "name": "Kingly charge"
+      },
+      "quake": {
+       "name": "Dust storm",
+       "inner": 2.4,
+       "radius": 7.5,
+       "windup": 1.3
+      },
+      "void_pool": {
+       "name": "Grave sand",
+       "seconds": 4,
+       "status": null
+      }
+     }
+    }
+   ]
+  },
+  "crown_rime": {
+   "act": "endless",
+   "crowned": true,
+   "addRing": 7.5,
+   "addLevel": -1,
+   "pause": 1.6,
+   "phases": [
+    {
+     "from": 1,
+     "name": "The troll, thawed",
+     "specials": [
+      "maul",
+      "slam",
+      "frost_burst"
+     ],
+     "every": 5.2,
+     "speed": 1,
+     "dmg": 1,
+     "say": "The ice is gone. All that long cold, gone. Now I am only hungry.",
+     "adds": [],
+     "kinds": {
+      "maul": {
+       "name": "Scalding claws",
+       "element": "fire",
+       "status": null
+      },
+      "slam": {
+       "name": "Hot stamp"
+      },
+      "frost_burst": {
+       "name": "Steam burst",
+       "element": "fire",
+       "status": null
+      }
+     }
+    },
+    {
+     "from": 0.6,
+     "name": "The meltwater boils",
+     "specials": [
+      "quake",
+      "poison_pool",
+      "charge",
+      "maul"
+     ],
+     "every": 4.6,
+     "speed": 1.1,
+     "dmg": 1.06,
+     "say": "Hounds of the low fire! The water is hot. Chase it in!",
+     "adds": [
+      [
+       "cinder_hound",
+       2
+      ]
+     ],
+     "kinds": {
+      "quake": {
+       "name": "Boiling ground",
+       "element": "fire",
+       "inner": 2.4,
+       "radius": 7,
+       "windup": 1.3
+      },
+      "poison_pool": {
+       "name": "Boiling pool",
+       "element": "fire",
+       "status": null,
+       "seconds": 4
+      },
+      "charge": {
+       "name": "Mud slide"
+      },
+      "maul": {
+       "name": "Scalding claws",
+       "element": "fire",
+       "status": null
+      }
+     }
+    },
+    {
+     "from": 0.3,
+     "name": "Nothing left frozen",
+     "specials": [
+      "whirl",
+      "frost_burst",
+      "slam",
+      "charge"
+     ],
+     "every": 4.1,
+     "speed": 1.15,
+     "dmg": 1.1,
+     "say": "Nothing holds me now. No ice. No wood. Not you!",
+     "adds": [
+      [
+       "basalt_ogre",
+       1
+      ]
+     ],
+     "kinds": {
+      "whirl": {
+       "name": "Flailing arms",
+       "inner": 2,
+       "radius": 6
+      },
+      "frost_burst": {
+       "name": "Steam burst",
+       "element": "fire",
+       "status": null
+      },
+      "slam": {
+       "name": "Hot stamp"
+      },
+      "charge": {
+       "name": "Mud slide"
+      }
+     }
+    }
+   ]
+  },
+  "crown_glass": {
+   "act": "endless",
+   "crowned": true,
+   "addRing": 8,
+   "addLevel": -2,
+   "pause": 1.8,
+   "phases": [
+    {
+     "from": 1,
+     "name": "The colossus, reforged",
+     "specials": [
+      "slam",
+      "frost_burst",
+      "charge",
+      "volley"
+     ],
+     "every": 5.2,
+     "speed": 1,
+     "dmg": 1,
+     "say": "YOU BROKE THE VAULT. THE DEEP MADE IT WHOLE. BREAK NOTHING ELSE.",
+     "adds": [],
+     "kinds": {
+      "slam": {
+       "name": "Glass fist"
+      },
+      "frost_burst": {
+       "name": "Shard burst",
+       "element": "arcane",
+       "status": null
+      },
+      "charge": {
+       "name": "Crystal rush",
+       "length": 12
+      },
+      "volley": {
+       "name": "Falling glass",
+       "element": "arcane",
+       "shot": false
+      }
+     }
+    },
+    {
+     "from": 0.7,
+     "name": "Every shard remembers",
+     "specials": [
+      "dirge",
+      "volley",
+      "slam",
+      "void_pool"
+     ],
+     "every": 4.8,
+     "speed": 1.05,
+     "dmg": 1.05,
+     "say": "SHARDS. YOU WERE ONE STAR ONCE. BE ONE AGAIN.",
+     "adds": [
+      [
+       "glass_golem",
+       1
+      ],
+      [
+       "glass_drake",
+       1
+      ]
+     ],
+     "kinds": {
+      "dirge": {
+       "name": "Starglass ring",
+       "element": "arcane",
+       "status": null,
+       "inner": 2.6,
+       "radius": 8,
+       "windup": 1.4
+      },
+      "volley": {
+       "name": "Falling glass",
+       "element": "arcane",
+       "shot": false
+      },
+      "slam": {
+       "name": "Glass fist"
+      },
+      "void_pool": {
+       "name": "Molten glass",
+       "element": "arcane",
+       "status": null,
+       "seconds": 4
+      }
+     }
+    },
+    {
+     "from": 0.45,
+     "name": "The seams glow",
+     "specials": [
+      "quake",
+      "charge",
+      "dirge",
+      "frost_burst"
+     ],
+     "every": 4.4,
+     "speed": 1.1,
+     "dmg": 1.08,
+     "say": "THE SEAMS HOLD. THE SEAMS BURN. STAND IN THE LIGHT.",
+     "adds": [
+      [
+       "star_cultist",
+       2
+      ]
+     ],
+     "kinds": {
+      "quake": {
+       "name": "The deep shakes",
+       "inner": 2.6,
+       "radius": 7.5,
+       "windup": 1.3
+      },
+      "charge": {
+       "name": "Crystal rush",
+       "length": 12
+      },
+      "dirge": {
+       "name": "Starglass ring",
+       "element": "arcane",
+       "status": null,
+       "inner": 2.6,
+       "radius": 8,
+       "windup": 1.4
+      },
+      "frost_burst": {
+       "name": "Shard burst",
+       "element": "arcane",
+       "status": null
+      }
+     }
+    },
+    {
+     "from": 0.2,
+     "name": "It comes apart",
+     "specials": [
+      "whirl",
+      "quake",
+      "volley",
+      "slam"
+     ],
+     "every": 3.9,
+     "speed": 1.15,
+     "dmg": 1.12,
+     "say": "IT WILL NOT HOLD. THEN ALL OF IT FALLS ON YOU.",
+     "adds": [
+      [
+       "glass_drake",
+       2
+      ]
+     ],
+     "kinds": {
+      "whirl": {
+       "name": "Storm of shards",
+       "element": "arcane",
+       "inner": 2,
+       "radius": 6
+      },
+      "quake": {
+       "name": "The deep shakes",
+       "inner": 2.6,
+       "radius": 7.5,
+       "windup": 1.3
+      },
+      "volley": {
+       "name": "Falling glass",
+       "element": "arcane",
+       "shot": false
+      },
+      "slam": {
+       "name": "Glass fist"
+      }
+     }
+    }
+   ]
+  },
+  "crown_ash": {
+   "act": "endless",
+   "crowned": true,
+   "addRing": 7,
+   "addLevel": -1,
+   "pause": 1.6,
+   "phases": [
+    {
+     "from": 1,
+     "name": "The warchief, twice burned",
+     "specials": [
+      "cleave",
+      "slam",
+      "charge",
+      "poison_pool"
+     ],
+     "every": 5.2,
+     "speed": 1,
+     "dmg": 1,
+     "say": "The fire took me twice and spat me out twice. It does not want me. It wants you.",
+     "adds": [],
+     "kinds": {
+      "cleave": {
+       "name": "Cleaver sweep"
+      },
+      "slam": {
+       "name": "Cinder fist"
+      },
+      "charge": {
+       "name": "Warchief's rush"
+      },
+      "poison_pool": {
+       "name": "Hot coals",
+       "element": "fire",
+       "status": null,
+       "seconds": 4
+      }
+     }
+    },
+    {
+     "from": 0.6,
+     "name": "The clans below",
+     "specials": [
+      "whirl",
+      "charge",
+      "volley",
+      "cleave"
+     ],
+     "every": 4.6,
+     "speed": 1.1,
+     "dmg": 1.06,
+     "say": "Ashmark! You followed me into the fire. Follow me through this one!",
+     "adds": [
+      [
+       "ash_orc",
+       1
+      ],
+      [
+       "ash_shaman",
+       1
+      ]
+     ],
+     "kinds": {
+      "whirl": {
+       "name": "Burning chains"
+      },
+      "charge": {
+       "name": "Warchief's rush"
+      },
+      "volley": {
+       "name": "Thrown brands",
+       "element": "fire",
+       "shot": false
+      },
+      "cleave": {
+       "name": "Cleaver sweep"
+      }
+     }
+    },
+    {
+     "from": 0.3,
+     "name": "White ash",
+     "specials": [
+      "quake",
+      "whirl",
+      "poison_pool",
+      "charge"
+     ],
+     "every": 4.1,
+     "speed": 1.16,
+     "dmg": 1.1,
+     "say": "Grey was not enough. White, then. Burn it all white!",
+     "adds": [
+      [
+       "ash_goblin",
+       2
+      ],
+      [
+       "cinder_hound",
+       1
+      ]
+     ],
+     "kinds": {
+      "quake": {
+       "name": "Ground of coals",
+       "element": "fire",
+       "inner": 2.4,
+       "radius": 7,
+       "windup": 1.3
+      },
+      "whirl": {
+       "name": "Burning chains"
+      },
+      "poison_pool": {
+       "name": "Hot coals",
+       "element": "fire",
+       "status": null,
+       "seconds": 4
+      },
+      "charge": {
+       "name": "Warchief's rush"
+      }
+     }
+    }
+   ]
+  },
+  "crown_star": {
+   "act": "endless",
+   "crowned": true,
+   "addRing": 8,
+   "addLevel": -2,
+   "pause": 1.8,
+   "phases": [
+    {
+     "from": 1,
+     "name": "The king without a star",
+     "specials": [
+      "shadow_cleave",
+      "charge",
+      "slam",
+      "void_pool"
+     ],
+     "every": 5.2,
+     "speed": 1,
+     "dmg": 1,
+     "say": "You put out my star. It is dark where I stand now. Come and see how dark.",
+     "adds": [],
+     "kinds": {
+      "shadow_cleave": {
+       "name": "Dark blade",
+       "element": "shadow",
+       "status": null,
+       "reach": 4.4
+      },
+      "charge": {
+       "name": "The king strides",
+       "length": 12,
+       "windup": 1.1
+      },
+      "slam": {
+       "name": "The crown's weight",
+       "radius": 3.2
+      },
+      "void_pool": {
+       "name": "Cold ash",
+       "element": "shadow",
+       "status": null,
+       "seconds": 4
+      }
+     }
+    },
+    {
+     "from": 0.7,
+     "name": "The court in the dark",
+     "specials": [
+      "dirge",
+      "volley",
+      "shadow_cleave",
+      "frost_burst"
+     ],
+     "every": 4.8,
+     "speed": 1.05,
+     "dmg": 1.05,
+     "say": "My court followed me into the fire. They will follow me into this.",
+     "adds": [
+      [
+       "burned_guard",
+       1
+      ],
+      [
+       "star_cultist",
+       1
+      ]
+     ],
+     "kinds": {
+      "dirge": {
+       "name": "The king's command",
+       "element": "shadow",
+       "status": null,
+       "inner": 3,
+       "radius": 9,
+       "windup": 1.4
+      },
+      "volley": {
+       "name": "Falling cinders",
+       "element": "shadow",
+       "shot": false
+      },
+      "shadow_cleave": {
+       "name": "Dark blade",
+       "element": "shadow",
+       "status": null,
+       "reach": 4.4
+      },
+      "frost_burst": {
+       "name": "Dark burst",
+       "element": "shadow",
+       "status": null
+      }
+     }
+    },
+    {
+     "from": 0.45,
+     "name": "What the star left",
+     "specials": [
+      "quake",
+      "volley",
+      "charge",
+      "whirl"
+     ],
+     "every": 4.3,
+     "speed": 1.1,
+     "dmg": 1.1,
+     "say": "Slag and glass. That is all a star leaves. Get up, both of you!",
+     "adds": [
+      [
+       "slag_golem",
+       1
+      ],
+      [
+       "glass_drake",
+       1
+      ]
+     ],
+     "kinds": {
+      "quake": {
+       "name": "The crater shakes",
+       "inner": 2.6,
+       "radius": 7.5,
+       "windup": 1.3
+      },
+      "volley": {
+       "name": "Falling cinders",
+       "element": "shadow",
+       "shot": false
+      },
+      "charge": {
+       "name": "The king strides",
+       "length": 12,
+       "windup": 1
+      },
+      "whirl": {
+       "name": "Crown of ash",
+       "inner": 2,
+       "radius": 6,
+       "element": "shadow"
+      }
+     }
+    },
+    {
+     "from": 0.2,
+     "name": "The last of the light",
+     "specials": [
+      "whirl",
+      "dirge",
+      "shadow_cleave",
+      "volley"
+     ],
+     "every": 3.7,
+     "speed": 1.18,
+     "dmg": 1.15,
+     "say": "There is one spark left in me. I kept it for you.",
+     "adds": [
+      [
+       "star_cultist",
+       2
+      ]
+     ],
+     "kinds": {
+      "whirl": {
+       "name": "Crown of ash",
+       "inner": 2,
+       "radius": 6,
+       "element": "shadow"
+      },
+      "dirge": {
+       "name": "The king's command",
+       "element": "shadow",
+       "status": null,
+       "inner": 3,
+       "radius": 9,
+       "windup": 1.4
+      },
+      "shadow_cleave": {
+       "name": "Dark blade",
+       "element": "shadow",
+       "status": null,
+       "reach": 4.4
+      },
+      "volley": {
+       "name": "Falling cinders",
+       "element": "shadow",
+       "shot": false
+      }
+     }
+    }
+   ]
   }
  },
  "_saysDoc": "Round D8b: a phase may carry `says` (variants); js/rules/bossfight.js picks one by the boss's own name, so a depth's guardian (named anew each depth) does not repeat the same words every depth, and the room and every page say the same."

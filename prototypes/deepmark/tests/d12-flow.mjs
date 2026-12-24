@@ -228,11 +228,11 @@ for (const dev of devs) {
     // a depth of the Endless Deep that starts in the Crownfire Deep (deep.js deepRow: act 3's dungeons past the cap)
     const { bootDeepmark } = await import('../js/rules/boot.js'), { deepRow } = await import('../js/rules/deep.js');
     const { D } = await bootDeepmark({ seed: 7 });
-    let sd = 1; while (sd < 400 && deepRow(D, 30, sd).template !== 'crownfire') sd++;
-    await page.goto(`${BASE}?go=deep&cls=warrior&depth=30&lvl=30&seed=${sd}`);
+    let sd = 1; while (sd < 400 && deepRow(D, 31, sd).template !== 'crownfire') sd++;   // (round D13: depth 30 is a crowned depth, always the rime halls)
+    await page.goto(`${BASE}?go=deep&cls=warrior&depth=31&lvl=30&seed=${sd}`);
     await playIn('dungeon'); await safe(); await waitBodies();
     const dp = await page.evaluate(() => { const P = window.deepmark.play; return { name: P.S.name, tpl: P.place.template, mons: [...new Set([...P.world.units.values()].filter(u => u.kind === 'monster').map(u => u.name))], bar: !!document.querySelector('.dm-deepbar, .dm-deep') }; });
-    check(r, dp.tpl === 'crownfire' && dp.mons.length >= 3, `depth 30 (seed ${sd}) dug out of the Crownfire Deep: ${dp.name}; ${dp.mons.slice(0, 6).join(', ')}`);
+    check(r, dp.tpl === 'crownfire' && dp.mons.length >= 3, `depth 31 (seed ${sd}) dug out of the Crownfire Deep: ${dp.name}; ${dp.mons.slice(0, 6).join(', ')}`);
     r.numbers.deep = { worstFrameMs: await frames(2500) };
     await page.evaluate(() => { const P = window.deepmark.play; const u = [...P.world.units.values()].find(u => u.kind === 'monster'); if (u) { const s = P.walk.standAt(u.x + 4, u.z + 3); P.hero.x = s.x; P.hero.z = s.z; } });
     await page.waitForTimeout(1500); await shot('24-deep-30-crownfire');

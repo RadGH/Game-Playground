@@ -145,6 +145,10 @@ async function townPlace(app, { char, arrive = 'new', town = 'millbridge', progr
   ];
   // the hero's strongbox by the inn's door (round D3): stand at its front (its −z side, turned by the inn's facing)
   if (plan.stash) { const f = plan.stash.facing || 0, front = walk.standAt(plan.stash.at[0] - Math.sin(f) * 1.3, plan.stash.at[1] - Math.cos(f) * 1.3); spots.push({ id: 'stash', name: plan.stash.name, x: front.x, z: front.z, r: 1.3, mark: [plan.stash.at[0], 1.2, plan.stash.at[1]], use: () => app.stash?.() }); }
+  // the notice board (round D13): how deep this hero has gone in the Endless Deep (js/client/deeprecord.js) — the House
+  // Kit's own board on the square, in every town; stand at its front
+  const board = (plan.desc?.props || []).find(p => p.kind === 'notice-board');
+  if (board) { const f = board.facing || 0, front = walk.standAt(board.at[0] - Math.sin(f) * 1.4, board.at[1] - Math.cos(f) * 1.4); spots.push({ id: 'board', name: 'Notice board', x: front.x, z: front.z, r: 1.3, mark: [board.at[0], 2.3, board.at[1]], use: () => app.deepRecord?.() }); }
   // the road out to the Mill Fields (round D3): the east end of the mill lane
   if (plan.road) spots.push({ id: 'road', name: plan.road.name, x: plan.road.at[0], z: plan.road.at[1], r: 2.2, mark: [plan.road.at[0], 2.2, plan.road.at[1]], use: () => app.toFields?.('road') });
   // the road back west (round D9, Stonecross: to the Broken Keep's east road)

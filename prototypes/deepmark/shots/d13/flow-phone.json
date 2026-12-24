@@ -1,0 +1,127 @@
+{
+ "dev": "phone",
+ "checks": [
+  {
+   "what": "Millbridge: a notice board to walk up to (Notice board)",
+   "ok": true
+  },
+  {
+   "what": "shut before the deep opens: \"Notice board × The Endless Deep Something stirs under the waystone. Bring down Lord Hadric in the Broken Keep \"",
+   "ok": true
+  },
+  {
+   "what": "the record: deepest 27, Varnoth Unburied beaten twice (best 7:11)",
+   "ok": true
+  },
+  {
+   "what": "the four still to beat, and where the next one waits",
+   "ok": true
+  },
+  {
+   "what": "the window fits the screen, nothing scrolls sideways",
+   "ok": true
+  },
+  {
+   "what": "five crowned guardians listed (done far far far far)",
+   "ok": true
+  },
+  {
+   "what": "the character sheet: Deepest depth 27 Guardians beaten 27 Crowned guardians 1 of 5 Swift depths 9",
+   "ok": true
+  },
+  {
+   "what": "the sheet still fits",
+   "ok": true
+  },
+  {
+   "what": "Highmere's board reads the same record",
+   "ok": true
+  },
+  {
+   "what": "Ione's window on depth 25: crowned, who guards it, its hoard",
+   "ok": true
+  },
+  {
+   "what": "it fits",
+   "ok": true
+  },
+  {
+   "what": "depth 26: the next crowned depth and what opens it",
+   "ok": true
+  },
+  {
+   "what": "crowned depth 25 is dug as the dust tombs (dusttombs)",
+   "ok": true
+  },
+  {
+   "what": "the bar names its guardian: Crowned depth 25 0:00 · swift under 10:00 Slay monsters to wake Varnoth Unburied · 0%",
+   "ok": true
+  },
+  {
+   "what": "the bar's words fit the bar",
+   "ok": true
+  },
+  {
+   "what": "the bar is full: Varnoth Unburied (level 33) rises",
+   "ok": true
+  },
+  {
+   "what": "the game says so (\"The crowned depth wakes. Varnoth Unburied rises! | Varnoth Unburied: \"You buried\")",
+   "ok": true
+  },
+  {
+   "what": "in his new colours (11 recoloured materials), drawn 1.25 times his body: 2.63 m against the hero's 1.8 m",
+   "ok": true
+  },
+  {
+   "what": "his boss bar: the name on one line, the health number in the bar",
+   "ok": true
+  },
+  {
+   "what": "a marked blow: Tomb blade (cone)",
+   "ok": true
+  },
+  {
+   "what": "down to 55 %: The tombs empty · phase 2 of 3; 2 called in",
+   "ok": true
+  },
+  {
+   "what": "phase 2: the bar holds, his shout under it (1 shown, 0 over the bar)",
+   "ok": true
+  },
+  {
+   "what": "down to 25 %: Dust to dust · phase 3 of 3; 2 called in",
+   "ok": true
+  },
+  {
+   "what": "phase 3: the bar holds, his shout under it (1 shown, 0 over the bar)",
+   "ok": true
+  },
+  {
+   "what": "beaten: 16 drops on the floor (an ordinary depth leaves 3 or 4)",
+   "ok": true
+  },
+  {
+   "what": "the game says so (\"Varnoth Unburied dropped Reinforced Champion Hawkridge Hauberk of Vitality. | Varnoth Unburied is beaten for the first time: crowned depth 25 in 0:16, swift! A \")",
+   "ok": true
+  },
+  {
+   "what": "the record: best 25, Varnoth Unburied beaten once ({\"crown_dust\":{\"n\":1,\"depth\":25,\"time\":16}})",
+   "ok": true
+  },
+  {
+   "what": "Go deeper: depth 26",
+   "ok": true
+  },
+  {
+   "what": "no console errors ()",
+   "ok": true
+  }
+ ],
+ "numbers": {
+  "depth25": {
+   "worstFrameMs": 22
+  }
+ },
+ "errors": []
+}

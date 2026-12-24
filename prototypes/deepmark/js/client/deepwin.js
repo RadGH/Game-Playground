@@ -7,7 +7,7 @@
 //   const W = createDeepWindow(app)   W.open()
 import { fmt } from '../../../../shared/format.js';
 import { esc } from '../../../../uikit/js/windows.js';
-import { depthScale, modifiersOf, deepRecord, openTo, parSeconds, deepOf } from '../rules/deep.js';
+import { depthScale, modifiersOf, deepRecord, openTo, parSeconds, deepOf, crownOf, nextCrown } from '../rules/deep.js';
 
 const mmss = n => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
 const pct = k => `${k >= 1 ? '+' : ''}${fmt(Math.round((k - 1) * 100))}%`;
@@ -23,6 +23,13 @@ export function createDeepWindow(app) {
       render(body, tab, w) {
         const d = depthScale(app.D, pick), mods = modifiersOf(app.D, pick), best = R.times?.[pick];
         const low = c.level < d.recommended;
+        // (round D13) a crowned depth: who guards it, whether this hero has beaten them, what it pays; else where the next one is
+        const crown = crownOf(app.D, pick), got = crown ? R.crowns?.[crown.id] : null, CR = crown?.reward || {};
+        const nextAt = nextCrown(app.D, pick), next = crown ? null : crownOf(app.D, nextAt);
+        const crownCard = crown ? `<div class="dm-dp-crown"><span class="dm-dp-crowntag">Crowned depth</span><b>${esc(crown.name)}</b><p>${esc(crown.words)}</p>
+            <ul><li>${got?.n ? `You have beaten them ${fmt(got.n)} ${got.n === 1 ? 'time' : 'times'}, deepest at depth ${fmt(got.depth)}.` : `Not beaten yet: the first time, their best piece is always legendary.`}</li>
+            <li>Their hoard: the best piece ${fmt(CR.ilvl || 0)} item levels higher (item level ${fmt(d.ilvl + (CR.ilvl || 0))}), ${fmt(CR.extra || 0)} more pieces, ${fmt(CR.gold || 1)} times the gold.</li></ul></div>`
+          : next ? `<p class="dm-dp-nextcrown"><b>Next crowned depth: ${fmt(nextAt)}</b> ${esc(next.name)} guards it.${nextAt > top ? ` Beat depth ${fmt(nextAt - 1)} to open it.` : ''}</p>` : '';
         const chips = [...new Set([1, Math.max(1, R.best), top])].sort((a, b) => a - b)
           .map(n => `<button type="button" class="dm-btn dm-small${n === pick ? ' dm-on' : ''}" data-dp="${n}">${n === top && n > 1 ? `Newest · ${fmt(n)}` : n === R.best ? `Best · ${fmt(n)}` : `Depth ${fmt(n)}`}</button>`).join('');
         body.innerHTML = `<div class="dm-dp">
@@ -34,14 +41,16 @@ export function createDeepWindow(app) {
               <button type="button" class="dm-btn" data-dp-step="1" aria-label="One depth down"${pick >= top ? ' disabled' : ''}>+</button>
             </div>
             <div class="dm-dp-chips">${chips}</div>
-            <p class="dm-dp-how">Slay the depth's monsters to fill the bar (elites count more). When it is full, its guardian rises near you. Beat it for its hoard and a deep sigil: the next depth opens. Each depth is dug anew every time you go down.</p>
+            ${crown ? '' : crownCard}
+            <p class="dm-dp-how">Slay the depth's monsters to fill the bar (elites count more). When it is full, its guardian rises near you. Beat it for its hoard and a deep sigil: the next depth opens. Each depth is dug anew every time you go down. From depth ${fmt(deepOf(app.D).crowned.from)}, every ${fmt(deepOf(app.D).crowned.every)}th depth is crowned: a lord of the High Barrens guards it, come back stronger, with a richer hoard.</p>
           </section>
           <section class="dm-dp-card">
-            <h3>Depth ${fmt(pick)}</h3>
+            <h3>${crown ? 'Crowned depth' : 'Depth'} ${fmt(pick)}</h3>
+            ${crown ? crownCard : ''}
             <dl class="dm-dp-facts">
               <div><dt>Monster level</dt><dd>${fmt(d.level)}-${fmt(d.top)}</dd></div>
               <div class="${low ? 'dm-dp-warn' : ''}"><dt>Recommended level</dt><dd>${fmt(d.recommended)}${low ? ` (you are ${fmt(c.level)})` : ''}</dd></div>
-              <div><dt>Item level of its loot</dt><dd>${fmt(d.ilvl)}</dd></div>
+              <div><dt>Item level of its loot</dt><dd>${fmt(d.ilvl)}${crown && CR.ilvl ? ` (hoard ${fmt(d.ilvl + CR.ilvl)})` : ''}</dd></div>
               <div><dt>Floors</dt><dd>${fmt(d.floors)}</dd></div>
               <div><dt>Monster health</dt><dd>${esc(pct(d.hp))}</dd></div>
               <div><dt>Monster damage</dt><dd>${esc(pct(d.dmg))}</dd></div>

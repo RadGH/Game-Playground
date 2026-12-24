@@ -486,7 +486,7 @@ body.dm-winopen .dm-names, body.dm-winopen .dm-stick, body.dm-winopen .dm-tbtns,
 .dm-bossbar { position: absolute; top: calc(10px + var(--safe-t)); left: 50%; transform: translateX(-50%); width: min(560px, 46vw); padding: 8px 14px 10px;
   border-radius: 12px; border: 1px solid #7a3a30; background: linear-gradient(rgba(42, 20, 20, .92), rgba(22, 12, 14, .92)); box-shadow: 0 4px 18px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 200, 170, .08); }
 .dm-bossbar header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
-.dm-bossbar header b { font: 700 18px 'Cinzel', Georgia, serif; color: #f2d7b8; letter-spacing: .02em; text-shadow: 0 1px 3px #000; }
+.dm-bossbar header b { font: 700 18px 'Cinzel', Georgia, serif; color: #f2d7b8; letter-spacing: .02em; text-shadow: 0 1px 3px #000; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* (D12: a long name never wraps) */
 .dm-bossbar header span { font: 600 13px 'Alegreya Sans', system-ui, sans-serif; color: #e6a28c; white-space: nowrap; }
 .dm-bossbar .dm-bar { position: relative; height: 16px; }
 .dm-bb-notches i { position: absolute; top: -3px; bottom: -3px; left: var(--at); width: 2px; background: #f4e2c4; box-shadow: 0 0 0 1px rgba(0, 0, 0, .6); opacity: .85; }
@@ -494,6 +494,9 @@ body.dm-bossfight .dm-target { top: calc(84px + var(--safe-t)); }
 @media (max-width: 700px) {
   .dm-bossbar { top: calc(78px + var(--safe-t)); left: calc(10px + var(--safe-l)); right: calc(10px + var(--safe-r)); width: auto; transform: none; padding: 6px 10px 8px; }
   .dm-bossbar header b { font-size: 15px; } .dm-bossbar header span { font-size: 12px; }
+  /* (D12, phone: 'Ordrun the Star-Called' wrapped and pushed the health number down) the name alone on its line, the bar, then the phase under it */
+  .dm-bossbar { display: grid; grid-template-columns: minmax(0, 1fr); } .dm-bossbar[hidden] { display: none; }
+  .dm-bossbar header { display: contents; } .dm-bossbar header b { order: 1; margin-bottom: 5px; } .dm-bossbar .dm-bar { order: 2; } .dm-bossbar header span { order: 3; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; }
   body.dm-bossfight .dm-target { display: none; }
 }
 

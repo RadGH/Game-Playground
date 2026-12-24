@@ -58,6 +58,9 @@ for (const dev of devs) {
   // the boss as drawn: recoloured materials, how much bigger than its own body, how tall on the screen against the hero
   const bossLook = () => page.evaluate(() => { const P = window.deepmark.play, A = window.deepmark.rk.actors, a = A.get(P.S.boss), h = A.get(P.hero.id); let n = 0; a?.body?.group?.traverse(o => { for (const m of [].concat(o.material || [])) if (m?.userData?.dmRecol) n++; }); return { n, scale: a?.baseScale || 1, tall: Math.round((a?.height || 0) * (a?.baseScale || 1) * 100) / 100, hero: Math.round((h?.height || 1.8) * 100) / 100 }; });
 
+  // the boss bar as laid out: the name on one line, the health number inside the bar, no toast (his shout) over any of it
+  const barLook = () => page.evaluate(() => { const bb = document.querySelector('.dm-bossbar'), nm = bb.querySelector('[data-f=bbname]'), hp = bb.querySelector('[data-f=bbhp]'), bar = bb.querySelector('.dm-bar'); const B = bb.getBoundingClientRect(), N = nm.getBoundingClientRect(), H = hp.getBoundingClientRect(), R = bar.getBoundingClientRect(); const ts = [...document.querySelectorAll('.uk-toasts > *')].map(t => t.getBoundingClientRect()).filter(t => t.height); return { name: nm.textContent, oneLine: N.height < parseFloat(getComputedStyle(nm).fontSize) * 1.7, hpIn: H.top >= R.top - 1 && H.bottom <= R.bottom + 1, toasts: ts.length, over: ts.filter(t => t.top < B.bottom && t.bottom > B.top && t.left < B.right && t.right > B.left).length, inside: B.left >= 0 && B.right <= innerWidth + 0.5 }; });
+
   if (want('road')) {
     await page.goto(`${BASE}?go=glassbarrens&cls=warrior&town=7&lvl=26&open=1`);
     await play(); await safe();
@@ -137,6 +140,8 @@ for (const dev of devs) {
     await page.waitForTimeout(2500);
     const bl = await bossLook();
     check(r, bl.n > 0 && Math.abs(bl.scale - 1.6) < 0.01 && bl.tall > bl.hero, `Gorvash in his own colours (${bl.n} materials), drawn ${bl.scale} times his body (${bl.tall} m beside a ${bl.hero} m hero)`);
+    const gb = await barLook();
+    check(r, gb.oneLine && gb.hpIn && gb.toasts >= 1 && gb.over === 0 && gb.inside, `the boss bar with a short name (${gb.name}): one line, the health number in the bar, his shout under it (${gb.toasts} shown, ${gb.over} over the bar)`);
     await shot('10-stoneroot-boss');
     await page.evaluate(() => { const P = window.deepmark.play, b = P.world.units.get(P.S.boss); for (const u of P.world.units.values()) if (u.kind === 'monster' && u !== b) u.hp = 0; b.hp = 1; P.input.followTarget = b.id; });
     await page.waitForFunction(() => window.deepmark.play.S.cleared, null, { timeout: 30000 }).catch(() => {});
@@ -172,6 +177,8 @@ for (const dev of devs) {
       await page.evaluate(s => { const P = window.deepmark.play, b = P.world.units.get(P.S.boss); b.hp = Math.round(b.maxHp * s); P.hero.hp = P.hero.maxHp; }, share);
       await page.waitForTimeout(2600);
       const p = await page.evaluate(() => ({ bar: document.querySelector('.dm-bossbar span')?.textContent || '', adds: [...window.deepmark.play.world.units.values()].filter(u => u.kind === 'monster' && u.alive && u.hp > 0).length - 1, wet: [...window.deepmark.play.world.units.values()].filter(u => u.kind === 'monster' && u.alive && window.deepmark.play.walk.standAt(u.x, u.z) && Math.hypot(window.deepmark.play.walk.standAt(u.x, u.z).x - u.x, window.deepmark.play.walk.standAt(u.x, u.z).z - u.z) > 1.5).length }));
+      const kb = await barLook();
+      check(r, kb.oneLine && kb.hpIn && kb.toasts >= 1 && kb.over === 0 && kb.inside, `phase ${n}: the boss bar with a long name (${kb.name}) on one line, the health number in the bar, his shout under it (${kb.toasts} shown, ${kb.over} over the bar)`);
       check(r, new RegExp('phase ' + n).test(p.bar) && p.adds >= 1 && p.wet === 0, `down to ${Math.round(share * 100)} %: ${p.bar}; ${p.adds} called in, none standing in the fire`); await shot(k);
       await page.evaluate(() => { const P = window.deepmark.play, b = P.world.units.get(P.S.boss); for (const u of P.world.units.values()) if (u.kind === 'monster' && u !== b) u.hp = 0; P.hero.hp = P.hero.maxHp; });
     }

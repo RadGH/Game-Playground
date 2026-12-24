@@ -150,10 +150,17 @@ function placeToasts() {
     const r = winBox(), n = Math.max(1, box.children.length);
     box.style.top = where === 'above' ? `${Math.max(4, r.top - TOAST_H * n - 6)}px` : where === 'below' ? `${r.bottom + 8}px` : '';
     box.style.visibility = where ? '' : 'hidden';
+    // (round D12) a boss's shout never covers his bar (or a depth's): with no window open the toasts stack under whichever bar is up
+    if (where === 'free') {
+      let low = 0;
+      for (const el of document.querySelectorAll('.dm-bossbar, .dm-deepbar')) { const b = el.getBoundingClientRect(); if (!el.hidden && b.height) low = Math.max(low, b.bottom); }
+      const own = box.getBoundingClientRect().top;
+      if (low && own < low + 8) box.style.top = `${Math.round(low + 8)}px`;
+    }
   }
   if (!windows.count() && toastWait.length) for (const [t, k, ms] of toastWait.splice(0)) toasts(t, k, ms);
 }
-setInterval(() => { const s = document.querySelector('.uk-toasts')?.style; if (windows.count() || toastWait.length || s?.top || s?.visibility) placeToasts(); }, 120);
+setInterval(() => { const s = document.querySelector('.uk-toasts')?.style; if (windows.count() || toastWait.length || s?.top || s?.visibility || document.body.classList.contains('dm-bossfight') || document.body.classList.contains('dm-indeep')) placeToasts(); }, 120);
 const reporter = createReporter({ game: 'deepmark', context: () => ({ mode: app.mode, descent: app.play?.state?.() || null, quality, device: app.device, portraits: app.portraits.stats }) });
 app.report = () => openReport({ reporter, open: o => windows.open(o) });
 /** ☰ → Send a lag report: UI Kit's lag report window (uikit/js/lagreport.js, 2026-12-12 — was a copy of Oathwild's

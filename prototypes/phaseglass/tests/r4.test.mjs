@@ -347,7 +347,7 @@ test('a drifting light is taken by the light itself or by the middle of its path
 });
 
 test('What\'s new says what R4 brought, in plain words', () => {
-  const log = JSON.parse(read('../data/changelog.json')), e = (log.entries || log)[0];
+  const log = JSON.parse(read('../data/changelog.json')), e = (log.entries || log).find(x => x.id === '2026-12-24-drift');
   assert.equal(e.date, '2026-12-24'); assert.match(e.title, /Drift/);
   assert.ok(e.items.length >= 4 && e.items.every(t => !/\.js|shader|uniform|R4\b|bot\b/i.test(t)));
 });

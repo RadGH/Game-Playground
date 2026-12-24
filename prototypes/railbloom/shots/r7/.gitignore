@@ -1,0 +1,5 @@
+# R7 playtest pictures: only keep/ is in the repo (a run makes ~60 pictures a view)
+*
+!.gitignore
+!keep/
+!keep/*

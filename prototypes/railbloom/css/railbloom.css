@@ -248,3 +248,5 @@ body:has(.wn-modal, .cr-modal, .gdlg, .rgs-signin) #hud, body:has(.wn-modal, .cr
 /* R7: on a phone the date and the age sit in the row of pills (the top bar has no room for them) */
 .rb-when { display: none; }
 @media (max-width: 420px) { .rb-when { display: inline-flex; } }
+/* R7: a toast that is still showing when a window opens steps aside (a new one waits already — lessons 15) */
+body.rb-win-open .uk-toasts { visibility: hidden; }

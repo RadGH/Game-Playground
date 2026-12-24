@@ -54,11 +54,14 @@ export default {
           if (M.towns.length >= 2) break;
           if (M.parcels[p.id].owner && M.parcels[p.id].town >= 0) continue;
           if (!M.parcels[p.id].owner && !(await a.host.command({ type: 'buy', parcel: p.id })).ok) continue;
+          await new Promise(r => setTimeout(r, 250));
           if (M.parcels[p.id].town >= 0) continue;
           let done = false;
           for (let z = p.pz * 32 + 6; z < p.pz * 32 + 26 && !done; z += 2) for (let x = p.px * 32 + 6; x < p.px * 32 + 26 && !done; x += 2) if (placeCheck(M, a.pid, { id: 'townhall', x, z, rot: 0 }).ok) done = (await a.host.command({ type: 'place', id: 'townhall', x, z, rot: 0 })).ok;
+          await new Promise(r => setTimeout(r, 250));
         }
-        await new Promise(r => setTimeout(r, 300));
+        await new Promise(r => setTimeout(r, 600));
+        if (M.towns.length < 2) throw new Error('walk: could not found two towns: ' + M.towns.length + ', land ' + M.parcels.filter(q => q.owner).length + ', money ' + M.money(a.pid));
         a.linkCard({ kind: 'linked', a: 0, b: 1, mode: 'rail', reach: [[2715, 3102], [331, 3499]], opened: [null, 'Medium density'], grant: 100000 });
       }); await page.waitForSelector('.rb-link-head'); }, close: esc },
     { name: 'ages', open: async page => { await act(page, 'ages'); await page.waitForSelector('.uk-win .rb-list'); }, close: esc },

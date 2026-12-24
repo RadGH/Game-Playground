@@ -141,7 +141,9 @@ export function growDay(S, rng) {
   // fires: rare, likelier where no fire station covers
   const people = S.towns.reduce((s, t) => s + t.pop, 0);
   if (people > 300 && rng() < T.firesPerYear * people / 10000 / 360) {
-    const list = Object.values(S.buildings).filter(b => b.s === BST.OK && b.kind !== 'townhall');
+    // (R7: never the power plant or the water works — one unlucky fire in a town with no fire station yet took the only
+    // plant, and with it every building: the final playtest's first town went from 7,800 people to none)
+    const list = Object.values(S.buildings).filter(b => b.s === BST.OK && b.kind !== 'townhall' && !(S._D.byId[b.kind]?.power > 0) && !(S._D.byId[b.kind]?.water > 0));
     if (list.length) {
       const b = list[Math.floor(rng() * list.length)];
       const cover = S.maps.fire[idx(b.x, b.z)];

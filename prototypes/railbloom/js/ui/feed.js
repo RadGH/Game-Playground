@@ -30,7 +30,7 @@ export function createFeed(app) {
           <article class="rb-post${p.fixed ? ' fixed' : ''}${p.kind === 'praise' ? ' praise' : ''}">
             <span class="rb-ava" style="background:${colourOf(p.who.handle)}">${esc(p.who.name[0])}</span>
             <div class="rb-post-body">
-              <header><b>${esc(p.who.name)}</b> <span>@${esc(p.who.handle)} · ${ago(p.day)}</span></header>
+              <header><b>${esc(p.who.name)}</b> <span data-lint-skip>@${esc(p.who.handle)} · ${ago(p.day)}</span></header>
               <p>${esc(p.text)}</p>
               ${p.reply ? `<div class="rb-reply">${icon('message-circle', 14)}<b>${esc(p.reply.name)}</b> ${esc(p.reply.text)}</div>` : ''}
               <footer>

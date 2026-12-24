@@ -341,3 +341,4 @@ screens are designed, not first passes.
 | G25 | (R7) **Nights are moonlit**, bright enough to build in; rivers wear the lake's clear blue | view.js, water.js |
 | G26 | (R7) **"Towns linked" card** the month a rail, ferry or air link opens: both towns' Reach before and after, what density that opened, the research it adds, the grant. A road link is one line of text | main.js `linkCard`, towns.js `linked` event |
 | G27 | (R7) **Traffic is solid when you drive** a car: cars in your lane brake behind you, a car you hit stops for 1.6 s, and a hit is a bump on the mayor's ride (3 s) like any other. The helicopter flies over them | traffic.js, drive/world.js |
+| G28 | (R7) **Random fires never start in a power plant or the water works** (nor the Town Hall, as before): losing the only plant to one fire emptied a whole town in the playtest | growth.js `growDay` |

@@ -32,7 +32,7 @@ Independent project by Radley Sustaire. Sandbox.
 | `tools/` | `map-png.mjs` (draw a generated region), `play-town.mjs` (a scripted mayor in node), `two-towns.mjs` (two towns, then a rail line: Reach and research before / after), `bake-advisors.mjs` (Tabard portraits), `icons.mjs` |
 | `tests/` | node tests (`node --test prototypes/railbloom/tests/*.test.mjs`), `walk.mjs` (strict screen walk: `node tools/walk-screens.mjs railbloom --strict`) |
 | `docs/feel-log.md` | every balance change with why; R7: the ranked playtest findings |
-| `tests/r7-play.mjs`, `r7-look.mjs`, `r7-probe.mjs` | R7's playtest: plays a new region with real clicks / touches and a picture at every step (`--view desktop\|phone`, `--from town2` to start at the saved two-town region); quick looks at water and night; a probe that runs a snippet on the saved region. Pictures in `shots/r7/` |
+| `tests/r7-play.mjs`, `r7-look.mjs`, `r7-probe.mjs` | R7's playtest: plays a new region with real clicks / touches and a picture at every step (`--view desktop\|phone`, `--from town2` to start at the saved two-town region); quick looks at water and night; a probe that runs a snippet on the saved region. Pictures in `shots/r7/` (only `keep/` — the before / after set — is in the repo) |
 | `tools/road-stubs.mjs` | how often a plain street is refused or gets a bridge / tunnel it should not need |
 
 ## History

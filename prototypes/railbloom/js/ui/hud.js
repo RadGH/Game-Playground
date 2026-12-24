@@ -217,6 +217,9 @@ export function createHud(app) {
     if (!makes('power')) return ['zap', 'Build power: a Coal Plant or Wind Turbines', () => pickGroup('utility')];
     if (!makes('water')) return ['droplet', 'Build water: a Water Tower, or a Pump on the shore', () => pickGroup('utility')];
     if (!zoned) return ['square-dashed', 'Zone homes, shops and industry beside your streets', () => pickGroup('zones')];
+    // a town of yours with buildings and no plant on its grid at all (a second town before its plant; a plant lost)
+    const unlit = towns.find(t => t.buildings >= 2 && mirror.day > t.founded + 45 && !(mirror.grids || []).some(G => G.towns.includes(t.id) && G.power.supply > 0));
+    if (unlit) return ['zap', `${unlit.name} has no power — build a plant there`, () => { app.view.flyTo(unlit.hall[0], unlit.hall[1], 70); pickGroup('utility'); }];
     // short (a grid makes less than it uses) is not the same as not joined up
     const short2 = k => (mirror.grids || []).some(G => G[k].supply > 0 && G[k].use > G[k].supply && G.towns.some(id => mirror.towns[id]?.owner === me));
     if (dark > zoned * 0.5 && short2('power')) return ['zap', 'Your town uses more power than it makes — build another plant', () => { app.setView('power'); pickGroup('utility'); }];

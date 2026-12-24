@@ -23,6 +23,10 @@ export function createControls({ canvas, view, tool, onTap, keysEnabled = () => 
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('pointerdown', (e) => {
     if (paused) return;
+    // a first finger down means no other finger is down: anything still listed is a finger whose lift never arrived
+    // (iPhones skip pointerup now and then — lessons 30). Left in, it turned every later one-finger drag into a
+    // two-finger pan / zoom and no tool worked until the page was reloaded.
+    if (e.pointerType === 'touch' && e.isPrimary && ptrs.size) { if (toolLive) { tool.cancel(); toolLive = false; } ptrs.clear(); mode = null; grab = null; gesture = null; }
     canvas.setPointerCapture?.(e.pointerId);
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
     if (ptrs.size === 2) {

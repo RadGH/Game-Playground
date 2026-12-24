@@ -201,6 +201,8 @@ await look(mx, mz, Math.max(150, span * (phone ? 2.6 : 1.5)));
 const ux = (gx - hx) / span, uz = (gz - hz) / span;
 // the line runs past the edge of each town (a station needs a level stretch beside the town, not a bridge end)
 const side = +flag('--side', -16), r0 = [hx - uz * side - ux * 6 + 0.5, hz + ux * side - uz * 6 + 0.5], r1 = [gx - uz * side + ux * 6 + 0.5, gz + ux * side + uz * 6 + 0.5];
+// on a phone: turn the map so the line runs up the screen (two fingers would do it), and let an advisor's bubble pass
+if (phone) { await ev(([ux, uz]) => { const v = window.gameEye.app.view; v.rig.yaw = Math.atan2(-ux, -uz); v.place(); }, [ux, uz]); await wait(7500); for (const k of [2.4, 3, 3.6, 4.4, 5.2]) { await look(mx - uz * side, mz + ux * side, span * k); const a = await scr(...r0), b = await scr(...r1); if (await ev(([a, b]) => [a, b].every(([x, y]) => [[0, 0], [0, 36], [0, -36], [36, 0], [-36, 0]].every(([dx, dy]) => document.elementFromPoint(x + dx, y + dy)?.id === 'view')), [a, b])) { note('rail drag fits the clear part of the screen at', k, '× the span'); break; } } }
 // drag, and look before letting go (the ghost with its bridge / tunnel split)
 { const p = await scr(...r0), q = await scr(...r1);
   if (!phone) { await page.mouse.move(p[0], p[1]); await page.mouse.down(); for (let k = 1; k <= 14; k++) { await page.mouse.move(p[0] + (q[0] - p[0]) * k / 14, p[1] + (q[1] - p[1]) * k / 14); await wait(30); } await wait(400); await shot('rail-ghost'); note('rail status:', await page.locator('[data-status]').innerText().catch(() => '')); await page.mouse.up(); await wait(500); }

@@ -184,7 +184,9 @@ export function createCouncil(app) {
     el.className = 'rb-bubble';
     el.innerHTML = `${portrait(a, 40)}<span><b>${esc(a.name)}</b>${esc(text)}</span>`;
     const side = document.querySelector('[data-side]')?.getBoundingClientRect();
-    if (side) { el.style.top = `${Math.round(side.top)}px`; el.style.right = `${Math.round(innerWidth - side.left + 8)}px`; }
+    // beside the council button — and on a phone under the row of pills, never over it (R7)
+    const sub = document.querySelector('[data-sub]')?.getBoundingClientRect();
+    if (side) { el.style.top = `${Math.round(sub && innerWidth < 600 ? Math.max(side.top, sub.bottom + 6) : side.top)}px`; el.style.right = `${Math.round(innerWidth - side.left + 8)}px`; }
     el.onclick = () => { el.remove(); open(a.id); };
     document.body.append(el);
     clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => el.remove(), 7000);

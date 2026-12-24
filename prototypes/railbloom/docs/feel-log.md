@@ -39,7 +39,11 @@ river, stations, a line, a mission, on to the Smart Age. First run: `shots/r7/be
 10. ✔ **The big moment was one line of text.** "Your towns are linked — both grow faster", with no number.
 11. ✔ **The calendar ran, and money showed red "− a month", before there was a town.**
 12. ✔ **Traffic was ghosts** when you took the wheel.
-13. ✔ Messages from the rail kit started in lower case; the advisor's bubble lay over the driving screen; "1 trains".
+13. ✔ **One fire could end a town.** In the last desktop run the first town (7,800 people, no fire station yet) lost its
+    only power plant to a random fire and emptied to nobody. Fires no longer start in plants or water works.
+14. ✔ **On a phone the date and the age were never shown** (the chip is hidden under 420 px) — now a pill under the bar;
+    the advisor's bubble lay over the row of pills; the status line hid behind Build / Cancel.
+15. ✔ Messages from the rail kit started in lower case; the advisor's bubble lay over the driving screen; "1 trains".
 
 ### Seen, not changed (for the owner's play)
 

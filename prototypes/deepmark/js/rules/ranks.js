@@ -238,7 +238,8 @@ export function installRankLayer(rules, D) {
     const plus = effectiveRank(D, char, spellId) - hard;
     rankRow(D, row, hard + plus);
     // (round D8b) a few-big-spells class keeps up with the fast hitters as levels and gear grow (ranks.json levelPower)
-    const LP = R(D).levelPower, k = LP?.classes?.[char.dm.cls] || 0, lv = (char.level || 1) - (LP?.fromLevel ?? 10);
+    // (round D14) `fromLevelBy[cls]`: a class's own start (the cleric's holy spells from 25: the acts before stay as tuned)
+    const LP = R(D).levelPower, k = LP?.classes?.[char.dm.cls] || 0, lv = (char.level || 1) - (LP?.fromLevelBy?.[char.dm.cls] ?? LP?.fromLevel ?? 10);
     // (round D9) past the level cap the hero stops levelling but the depths' gear keeps rising: the weapon's item level over
     // the cap counts on (pastCap a level) — the fast hitters' rare lines grow with item level, a few big spells did not
     const kp = LP?.pastCap?.[char.dm.cls] || 0, cap = D.levels?.cap ?? 30, wil = char.gear?.weapon?.ilvl || 0;

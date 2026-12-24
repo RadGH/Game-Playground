@@ -74,6 +74,18 @@ steps.
   losing half its first rooms).
 - Ranked passives (D4): two of the class's own Oathwild passives in each tree, ranked 1-20 (§5).
 - First zone and its dungeon names, the scout Tess, the hub names (Millbridge, Stonecross, Highmere).
+- **Round D14 (fresh eyes), not asked for by the owner:**
+  - The guide: a next-step line on the HUD and a gold pointer to it (`js/rules/nextstep.js`, `js/client/guide.js`); in a
+    dungeon it gives words but no arrow (finding the way is the game); with no quest in hand it names where the road goes on.
+  - The welcome toast now teaches the arrow instead of naming the reeve's well.
+  - A wait of two seconds or less on a skill says nothing; a longer wait is said once, not again until it is over.
+  - A click on gold walks to it (it used to throw); goods have no Wear button.
+  - Item cards drop Oathwild's Speech line and its Weight and Durability rows; a fall never wears gear in Deepmark
+    (`boot.js`: respawnLoss 0) — there is no smith's repair here.
+  - The reeve's greeting names the hero's craft by class (`talk.json _craft`).
+  - Narrow phones: 44 px skill slots (were 48, edge to edge).
+  - The cleric: holy spells' level-power from 25 (`ranks.json levelPower.fromLevelBy`) and the trait Consecrated arms from 26
+    (its name and numbers are mine).
 
 ## §1 What is shared and what is Deepmark's own
 
@@ -693,5 +705,25 @@ dungeons" — our own words and numbers (illustrative, in `data/world.json endle
     42) stays act 1's hardest. Kept for good, the early step tied the colossus with Hrimmar (43 each) — hence the fold.
   - **Tests**: `d13.test` (7), `deep-sim.test` (5), `d12.test` trait numbers, `d13-flow.mjs` desktop + phone (0 errors),
     `coop-flow.mjs` D13 leg (all ok).
-- **Next** — publish D13; a real-phone look; the cleric against the crowned guardians (slow, 2-3 of 6); an act 4.
+- **D14 (2026-12-23) — fresh eyes.** Played as a new player with real input (`tests/d14-eyes.mjs`: desktop warrior, phone
+  mage; title → hero → town → the reeve → the cellar → fights, loot, a level, a death → bag / skills / sheet; later play
+  sampled by link), every picture looked at, findings ranked in `docs/feel-log.md`. What landed:
+  - **The guide** (feel-log #1): `js/rules/nextstep.js` decides the step (hand in → a taken quest's goal or the way to it →
+    someone here has work → the road goes on from here → someone elsewhere has work; a dungeon's own line), `js/client/guide.js`
+    draws the line and the pointer (edge with metres / over the spot; hidden behind windows, in a boss fight, while a foe is
+    targeted, when fallen). The same step for every quest of the three acts; `roadOrder` gives which end of a place leads on.
+  - **Found by real clicks**: gold's label (`play.js pickUp`: no item → walk there); refused-cast toasts (`play.js`); the
+    goods card and Oathwild's words (`ui.js itemCard`); no gear wear on a fall (`boot.js`); the fallen panel
+    (`body.dm-isdead`); the phone's skill bar; the level card over names; the reeve's greeting (`talk.json _craft`).
+  - **Known ones**: toasts clear the target's frame as well as the boss bar (`main.js placeToasts`); the cleric
+    (`ranks.json`: `levelPower.fromLevelBy.cleric` 25 at 0.4 a level = the mage's ×3 at 30, pastCap 0.25;
+    `classMods.cleric` Consecrated arms from 26: armour 10, health 4, melee 16, haste 3 % a level). Tried first from level 21
+    at half the step — the same at 30, but the colossus tied Hrimmar (43 each) and the abbot fight changed; from 25 / 26
+    `boss-sim 6 --act all` is number for number as before up to the colossus, then Gorvash 42 → 44 and Ordrun 38 → 39 of 48
+    (cleric 4 → 6 and 5 → 6, 119 → 78 s and 142 → 89 s). `deep-sim 6 --crowned`: cleric 2, 3, 2, 2, 2 of 6 at 181 / 156 /
+    156 / 123 / 180 s → 6, 6, 6, 5, 4 at 91 / 103 / 134 / 118 / 172 s; all classes 40, 40, 38, 39, 35 → 44, 43, 42, 42, 37.
+  - **Not done** (feel-log): painted icons for the passive skills; the hero's size on a portrait phone (owner's camera
+    ruling); the two-tap talk lines; the first cellar for a hero who spends no points.
+  - **Tests**: `d14.test` (8), `d14-flow.mjs` desktop + phone (27 each, 0 errors), the unit suite, `coop-flow.mjs`.
+- **Next** — publish D14 (page + room server); painted passive icons; a real-phone look; an act 4.
 - **Parked (owner)** — item professions other than enchanting.

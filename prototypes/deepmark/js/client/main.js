@@ -154,14 +154,15 @@ function placeToasts() {
     // (round D12) a boss's shout never covers his bar (or a depth's): with no window open the toasts stack under whichever bar is up
     if (where === 'free') {
       let low = 0;
-      for (const el of document.querySelectorAll('.dm-bossbar, .dm-deepbar')) { const b = el.getBoundingClientRect(); if (!el.hidden && b.height) low = Math.max(low, b.bottom); }
+      // (round D14) nor the target's frame under it: 'The crowned depth wakes…' lay over Varnoth's frame
+      for (const el of document.querySelectorAll('.dm-bossbar, .dm-deepbar, .dm-target')) { const b = el.getBoundingClientRect(); if (!el.hidden && b.height && getComputedStyle(el).display !== 'none') low = Math.max(low, b.bottom); }
       const own = box.getBoundingClientRect().top;
       if (low && own < low + 8) box.style.top = `${Math.round(low + 8)}px`;
     }
   }
   if (!windows.count() && toastWait.length) for (const [t, k, ms] of toastWait.splice(0)) toasts(t, k, ms);
 }
-setInterval(() => { const s = document.querySelector('.uk-toasts')?.style; if (windows.count() || toastWait.length || s?.top || s?.visibility || document.body.classList.contains('dm-bossfight') || document.body.classList.contains('dm-indeep')) placeToasts(); }, 120);
+setInterval(() => { const s = document.querySelector('.uk-toasts')?.style; if (windows.count() || toastWait.length || s?.top || s?.visibility || document.body.classList.contains('dm-bossfight') || document.body.classList.contains('dm-indeep') || (document.querySelector('.uk-toasts')?.children.length && document.querySelector('.dm-target:not([hidden])'))) placeToasts(); }, 120);
 const reporter = createReporter({ game: 'deepmark', context: () => ({ mode: app.mode, descent: app.play?.state?.() || null, quality, device: app.device, portraits: app.portraits.stats }) });
 app.report = () => openReport({ reporter, open: o => windows.open(o) });
 /** ☰ → Send a lag report: UI Kit's lag report window (uikit/js/lagreport.js, 2026-12-12 — was a copy of Oathwild's
@@ -349,7 +350,7 @@ async function enterTown(char, how = 'new', lines = [], town = 'millbridge') {
   for (const l of lines) app.toast(l, 'good', 4200);
   const ways = (char.dm.trip.waystones ||= ['millbridge']);
   if (!ways.includes(T0)) { ways.push(T0); app.save?.(); app.cue('waystone.found'); setTimeout(() => app.toast(`Waystone found: ${name}. Any waystone you have found can bring you here.`, 'good', 4200), 1400); }
-  if (T0 === 'millbridge' && how === 'new' && questState(char, TOWN.quest.id) === 'none') setTimeout(() => app.toast('Reeve Aldous by the well has work for you.', '', 4200), 1800);
+  if (T0 === 'millbridge' && how === 'new' && questState(char, TOWN.quest.id) === 'none') setTimeout(() => app.toast('Welcome to Millbridge. The gold arrow shows your next step.', '', 5200), 1800);   // (round D14: it said "Reeve Aldous by the well" — the hero wakes beside another well, 33 m from him; the guide line names him now)
 }
 /** The town of the place the hero is in (round D9): where "Return to …" goes and where a fall wakes them. */
 function homeHere() {

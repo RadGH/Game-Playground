@@ -5,7 +5,7 @@
    "ok": true
   },
   {
-   "what": "A started a party (ESGZ)",
+   "what": "A started a party (HQFV)",
    "ok": true
   },
   {
@@ -33,11 +33,19 @@
    "ok": true
   },
   {
+   "what": "desktop: the guide line sits under the party's frames and covers nothing (\"WORK Reeve Aldous has work for you. 45 m\", at 156 px under 148; over: nothing)",
+   "ok": true
+  },
+  {
+   "what": "phone: the guide line sits under the party's frames and covers nothing (\"Reeve Aldous has work for you. 50 m\", at 130 px under 122; over: nothing)",
+   "ok": true
+  },
+  {
    "what": "B at the cellar door: told the leader chooses",
    "ok": true
   },
   {
-   "what": "both in the same cellar (The Smugglers' Cellars, seed 61067)",
+   "what": "both in the same cellar (The Smugglers' Cellars, seed 2995)",
    "ok": true
   },
   {
@@ -57,7 +65,7 @@
    "ok": true
   },
   {
-   "what": "B earned experience in the party (413)",
+   "what": "B earned experience in the party (412)",
    "ok": true
   },
   {
@@ -73,15 +81,15 @@
    "ok": true
   },
   {
-   "what": "both in the same depth (The Endless Deep, depth 1, seed 63791)",
+   "what": "both in the same depth (The Endless Deep, depth 1, seed 29779)",
    "ok": true
   },
   {
-   "what": "one bar for the party (goal 32)",
+   "what": "one bar for the party (goal 33)",
    "ok": true
   },
   {
-   "what": "B's kills filled the bar: Ashka of the Long Stair rose on both pages",
+   "what": "B's kills filled the bar: Bael the Drowned Bell rose on both pages",
    "ok": true
   },
   {
@@ -97,7 +105,7 @@
    "ok": true
   },
   {
-   "what": "B found its own reward on the floor (4 drops)",
+   "what": "B found its own reward on the floor (3 drops)",
    "ok": true
   },
   {
@@ -121,7 +129,7 @@
    "ok": true
   },
   {
-   "what": "both down in The Dust Kings' Tombs (seed 75084)",
+   "what": "both down in The Dust Kings' Tombs (seed 82825)",
    "ok": true
   },
   {
@@ -133,7 +141,7 @@
    "ok": true
   },
   {
-   "what": "both down in The Crownfire Deep (seed 66319)",
+   "what": "both down in The Crownfire Deep (seed 30439)",
    "ok": true
   },
   {
@@ -145,7 +153,7 @@
    "ok": true
   },
   {
-   "what": "both in crowned depth 25, dug as the dust tombs (seed 35345)",
+   "what": "both in crowned depth 25, dug as the dust tombs (seed 40080)",
    "ok": true
   },
   {
@@ -184,8 +192,8 @@
  "numbers": {
   "bMovedSeenByA": 6.5,
   "monstersSeen": [
-   5,
-   5
+   13,
+   13
   ],
   "drops": {
    "desktop": [
@@ -193,20 +201,20 @@
      "gold": 12,
      "items": [],
      "at": [
-      43.83,
-      121.36
+      41.45,
+      40.69
      ]
     }
    ],
    "phone": [
     {
-     "gold": 8,
+     "gold": 10,
      "items": [
-      "i3qj57w"
+      "i96fykp"
      ],
      "at": [
-      47.02,
-      124.19
+      40.44,
+      42.25
      ]
     }
    ]

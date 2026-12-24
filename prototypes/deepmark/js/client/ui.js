@@ -70,7 +70,10 @@ export function createUi(app) {
   function itemCard(item, { slot = null, rolls = app.settings.rolls !== false, compareSlots = null } = {}) {
     const c = P()?.char || app.char, d = describeItem(rules, c, item, { slot });
     const r = rarityOf(item), s = itemSlot(item);
-    const lines = d.lines.map(plain);
+    // (round D14) Oathwild's cards speak of Speech, of weight and of durability: Deepmark has none of them (no haggling attribute, a bag
+    // of slots, no repairs) — those words are left out here
+    const lines = d.lines.map(plain).map(t => t.replace(/\s*More Speech gets a better price\./, '')).filter(Boolean);
+    d.rows = d.rows.filter(x => !/^(Weight|Durability)$/.test(plain(x.label)));   // (nothing wears out here, nothing is weighed)
     const plus = plusLines(D, item).map(plusText);
     const reqs = d.reqs.map(q => `<li class="${q.ok ? '' : 'dm-bad'}">${esc(plain(q.text))}</li>`);
     if (s && !slotOpen(D, s === 'ring2' ? 'ring' : s, c.level)) reqs.push(`<li class="dm-bad">Your ${esc((D.slots.slots[s]?.name || s).toLowerCase())} slot opens at level ${fmt(slotLevel(D, s))}</li>`);
@@ -120,7 +123,7 @@ export function createUi(app) {
         body.innerHTML = `<div class="dm-bag">
           <section class="dm-doll"><h3>Worn</h3><div class="dm-dollgrid">${doll}</div>${nx && !nx.future ? `<p class="dm-next">Next slot: ${esc(nx.name.toLowerCase())} at level ${fmt(nx.level)}</p>` : ''}<p class="dm-gold"><b>${fmt(c.gold || 0)}</b> gold</p></section>
           <section class="dm-pack"><h3>Bag <span>${fmt((c.bag || []).length)}</span></h3><div class="dm-packgrid" data-bagdrop>${items}</div>${app.crafts ? `<h3 class="dm-mats-h">Materials</h3>${app.crafts.matsStrip(c)}` : ''}<p class="dm-dim dm-small-note">Drag a piece onto its slot to wear it (on a phone: hold it, then drag). Drag a worn piece back to the bag to take it off.</p></section>
-          <section class="dm-sel-card">${sel ? itemCard(sel, { slot: pick.slot || null, compareSlots: ring2 && pick.from === 'bag' ? ['ring', 'ring2'] : null }) + `<div class="dm-actions">${pick.from === 'bag' ? `${ring2 ? ringButtons(c) : '<button type="button" class="dm-btn dm-main" data-do="wear">Wear</button>'}${offOk(sel) ? '<button type="button" class="dm-btn" data-do="off-hand">Wear in off hand</button>' : ''}<button type="button" class="dm-btn" data-do="drop">Leave it here</button>` : `<button type="button" class="dm-btn" data-do="off">Take off</button>`}</div>` : `<p class="dm-empty-note">Choose a piece to see everything it does.</p>`}</section>
+          <section class="dm-sel-card">${sel ? itemCard(sel, { slot: pick.slot || null, compareSlots: ring2 && pick.from === 'bag' ? ['ring', 'ring2'] : null }) + `<div class="dm-actions">${pick.from === 'bag' ? `${ring2 ? ringButtons(c) : itemSlot(sel) ? '<button type="button" class="dm-btn dm-main" data-do="wear">Wear</button>' : ''}${offOk(sel) ? '<button type="button" class="dm-btn" data-do="off-hand">Wear in off hand</button>' : ''}<button type="button" class="dm-btn" data-do="drop">Leave it here</button>` : `<button type="button" class="dm-btn" data-do="off">Take off</button>`}</div>` : `<p class="dm-empty-note">Choose a piece to see everything it does.</p>`}</section>
         </div>`;
       },
       onClose() { pick = null; },
@@ -233,7 +236,7 @@ export function createUi(app) {
     app.paused = true;
     const st = (T.starts || []).find(x => stateOf(app.D, app.TOWN, p.char, x.quest) === x.state);   // (round D5: available / active / done / rewarded)
     let node = T.nodes[st?.node || T.start], li = 0, typed = 0, timer = 0, mouth = 0;
-    const fill = s => s.replace('{boss}', p.S.bossName || bossName()).replace('{place}', p.S.name).replace('{name}', p.char.name);
+    const fill = s => s.replace('{boss}', p.S.bossName || bossName()).replace('{place}', p.S.name).replace('{name}', p.char.name).replace('{craft}', app.talkData?._craft?.[p.char.dm?.cls] || 'handle trouble');
     function bossName() { const b = p.world.units.get(p.S.boss); p.S.bossName = b?.name || 'their leader'; return p.S.bossName; }
     const say = () => fill(node.lines[li].say);
     /** Both pictures: the speaker's face for this line, mouth open / shut while typing; the listener at rest. */

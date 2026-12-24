@@ -1,0 +1,583 @@
+{
+ "dev": "desktop",
+ "part": "later",
+ "notes": [
+  {
+   "k": "stonecross",
+   "v": {
+    "state": {
+     "kind": "town",
+     "name": "Stonecross",
+     "zone": "The Duskwater",
+     "owner": null,
+     "template": null,
+     "seed": 7,
+     "level": 11,
+     "hp": 303,
+     "maxHp": 303,
+     "mp": 42,
+     "at": [
+      -39.7,
+      1.8
+     ],
+     "monsters": 0,
+     "killed": 0,
+     "cleared": false,
+     "drops": 0,
+     "dead": false,
+     "target": null,
+     "bar": [
+      "cleave"
+     ],
+     "cam": {
+      "x": -39.75,
+      "z": 1.75,
+      "y": 0,
+      "yaw": 0.7853981633974483,
+      "pitch": 0.9773843811168246,
+      "distance": 28.06,
+      "lx": 0,
+      "lz": 0
+     },
+     "deep": null
+    },
+    "guide": {
+     "step": {
+      "kind": "take",
+      "text": "Marshal Hesketh has work for you.",
+      "to": {
+       "x": -6.75,
+       "z": 5.25,
+       "name": "Marshal Hesketh"
+      },
+      "quest": "sunken-bells"
+     },
+     "line": true,
+     "pointer": "edge"
+    },
+    "hud": {
+     "dm-place@14,92": "Stonecross · The Duskwater",
+     "dm-spare@455,817": "+4",
+     "dm-rk@530,765": "1",
+     "dm-qm@3256,2886": "!",
+     "dm-mm-name@1217,248": "Stonecross"
+    },
+    "toasts": [
+     "Waystone found: Stonecross. Any waystone you have found can bring you here."
+    ],
+    "people": [
+     {
+      "id": "marshal",
+      "name": "Marshal Hesketh",
+      "x": -6.75,
+      "z": 5.25
+     },
+     {
+      "id": "sc-smith",
+      "name": "Garet the smith",
+      "x": -5.25,
+      "z": -6.25
+     },
+     {
+      "id": "sc-healer",
+      "name": "Brother Edwy",
+      "x": -45.25,
+      "z": -1.75
+     }
+    ],
+    "spots": [
+     "waystone:Waystone",
+     "stash:Your strongbox",
+     "board:Notice board",
+     "road:The Reedwater Fens",
+     "west:The road west to the Broken Keep"
+    ]
+   }
+  },
+  {
+   "k": "reedwater",
+   "v": {
+    "state": {
+     "kind": "fields",
+     "name": "The Reedwater Fens",
+     "zone": "The Duskwater",
+     "owner": null,
+     "template": null,
+     "seed": 224,
+     "level": 11,
+     "hp": 303,
+     "maxHp": 303,
+     "mp": 42,
+     "at": [
+      7.3,
+      -0.7
+     ],
+     "monsters": 23,
+     "killed": 0,
+     "cleared": false,
+     "drops": 0,
+     "dead": false,
+     "target": null,
+     "bar": [
+      "cleave"
+     ],
+     "cam": {
+      "x": 7.25,
+      "z": -0.75,
+      "y": 0,
+      "yaw": 0.7853981633974483,
+      "pitch": 0.9773843811168246,
+      "distance": 28.06,
+      "lx": 0,
+      "lz": 0
+     },
+     "deep": null
+    },
+    "guide": {
+     "step": {
+      "kind": "take",
+      "text": "Nell Garrow has work for you.",
+      "to": {
+       "x": 30.25,
+       "z": -10.75,
+       "name": "Nell Garrow"
+      },
+      "quest": "fen-terror"
+     },
+     "line": true,
+     "pointer": "edge"
+    },
+    "hud": {
+     "dm-place@14,92": "The Reedwater Fens · The Duskwater",
+     "dm-spare@455,817": "+4",
+     "dm-rk@530,765": "1",
+     "dm-qm@2248,826": "!",
+     "dm-mm-name@1189,248": "The Reedwater Fens"
+    },
+    "toasts": [],
+    "people": [
+     {
+      "id": "eelcatcher",
+      "name": "Nell Garrow",
+      "x": 30.25,
+      "z": -10.75
+     }
+    ],
+    "spots": [
+     "west:Stonecross",
+     "waystone:Waystone",
+     "east:The channel into Mirewood",
+     "barrow:The Sunken Chapel"
+    ]
+   }
+  },
+  {
+   "k": "reedwater after",
+   "v": {
+    "state": {
+     "kind": "fields",
+     "name": "The Reedwater Fens",
+     "zone": "The Duskwater",
+     "owner": null,
+     "template": null,
+     "seed": 224,
+     "level": 11,
+     "hp": 0,
+     "maxHp": 303,
+     "mp": 41,
+     "at": [
+      62.4,
+      7.2
+     ],
+     "monsters": 19,
+     "killed": 4,
+     "cleared": false,
+     "drops": 2,
+     "dead": true,
+     "target": "m7",
+     "bar": [
+      "cleave"
+     ],
+     "cam": {
+      "x": 62.39335410234331,
+      "z": 7.163566147384567,
+      "y": 0,
+      "yaw": 0.7853981633974483,
+      "pitch": 0.9773843811168246,
+      "distance": 28.06,
+      "lx": 0.1725079435021965,
+      "lz": 0.19504162466778033
+     },
+     "deep": null
+    },
+    "toasts": [
+     [
+      39,
+      "Healing Draught is not ready (24s)."
+     ],
+     [
+      43,
+      "Healing Draught is not ready (20s)."
+     ],
+     [
+      47,
+      "Healing Draught is not ready (16s)."
+     ],
+     [
+      50,
+      "Healing Draught is not ready (13s)."
+     ],
+     [
+      53,
+      "Healing Draught is not ready (9s)."
+     ],
+     [
+      58,
+      "Healing Draught is not ready (5s)."
+     ]
+    ]
+   }
+  },
+  {
+   "k": "highmere",
+   "v": {
+    "state": {
+     "kind": "town",
+     "name": "Highmere",
+     "zone": "The High Barrens",
+     "owner": null,
+     "template": null,
+     "seed": 7,
+     "level": 21,
+     "hp": 568,
+     "maxHp": 568,
+     "mp": 62,
+     "at": [
+      -39.7,
+      1.8
+     ],
+     "monsters": 0,
+     "killed": 0,
+     "cleared": false,
+     "drops": 0,
+     "dead": false,
+     "target": null,
+     "bar": [
+      "cleave"
+     ],
+     "cam": {
+      "x": -39.75,
+      "z": 1.75,
+      "y": 0,
+      "yaw": 0.7853981633974483,
+      "pitch": 0.9773843811168246,
+      "distance": 28.06,
+      "lx": 0,
+      "lz": 0
+     },
+     "deep": null
+    },
+    "guide": {
+     "step": {
+      "kind": "road",
+      "text": "The road goes on: Millbridge.",
+      "to": {
+       "x": -55.5,
+       "z": 0,
+       "name": "The road west to the Duskmouth"
+      },
+      "quest": null
+     },
+     "line": true,
+     "pointer": "edge"
+    },
+    "hud": {
+     "dm-place@14,92": "Highmere · The High Barrens",
+     "dm-spare@455,817": "+4",
+     "dm-rk@530,765": "1",
+     "dm-mm-name@1224,248": "Highmere"
+    },
+    "toasts": [
+     "Waystone found: Highmere. Any waystone you have found can bring you here."
+    ],
+    "people": [
+     {
+      "id": "hm-warden",
+      "name": "Warden Brannoc Hale",
+      "x": -6.75,
+      "z": 5.25
+     },
+     {
+      "id": "hm-smith",
+      "name": "Ottilie the smith",
+      "x": -5.25,
+      "z": -6.25
+     },
+     {
+      "id": "hm-healer",
+      "name": "Mother Agnes",
+      "x": -45.25,
+      "z": -1.75
+     }
+    ],
+    "spots": [
+     "waystone:Waystone",
+     "stash:Your strongbox",
+     "board:Notice board",
+     "road:The Windscour",
+     "west:The road west to the Duskmouth"
+    ]
+   }
+  },
+  {
+   "k": "rimewood",
+   "v": {
+    "state": {
+     "kind": "fields",
+     "name": "Rimewood",
+     "zone": "The High Barrens",
+     "owner": null,
+     "template": null,
+     "seed": 224,
+     "level": 23,
+     "hp": 612,
+     "maxHp": 612,
+     "mp": 66,
+     "at": [
+      6.8,
+      -0.7
+     ],
+     "monsters": 14,
+     "killed": 0,
+     "cleared": false,
+     "drops": 0,
+     "dead": false,
+     "target": null,
+     "bar": [
+      "cleave"
+     ],
+     "cam": {
+      "x": 6.75,
+      "z": -0.75,
+      "y": 0,
+      "yaw": 0.7853981633974483,
+      "pitch": 0.9773843811168246,
+      "distance": 28.06,
+      "lx": 0,
+      "lz": 0
+     },
+     "deep": null
+    },
+    "guide": {
+     "step": {
+      "kind": "take",
+      "text": "Inga Rask has work for you.",
+      "to": {
+       "x": 29.75,
+       "z": -10.25,
+       "name": "Inga Rask"
+      },
+      "quest": "rime-beast"
+     },
+     "line": true,
+     "pointer": "edge"
+    },
+    "hud": {
+     "dm-place@14,92": "Rimewood · The High Barrens",
+     "dm-spare@455,817": "+4",
+     "dm-rk@530,765": "1",
+     "dm-qm@2239,851": "!",
+     "dm-mm-name@1221,248": "Rimewood"
+    },
+    "toasts": [],
+    "people": [
+     {
+      "id": "trapper",
+      "name": "Inga Rask",
+      "x": 29.75,
+      "z": -10.25
+     }
+    ],
+    "spots": [
+     "west:The Windscour",
+     "waystone:Waystone",
+     "east:The ice stair up to the Glass Barrens",
+     "cave:The Rime Halls"
+    ]
+   }
+  },
+  {
+   "k": "rimewood after",
+   "v": {
+    "state": {
+     "kind": "fields",
+     "name": "Rimewood",
+     "zone": "The High Barrens",
+     "owner": null,
+     "template": null,
+     "seed": 224,
+     "level": 23,
+     "hp": 0,
+     "maxHp": 612,
+     "mp": 63,
+     "at": [
+      53.8,
+      -11.1
+     ],
+     "monsters": 14,
+     "killed": 0,
+     "cleared": false,
+     "drops": 0,
+     "dead": true,
+     "target": "m1",
+     "bar": [
+      "cleave"
+     ],
+     "cam": {
+      "x": 53.82244407073434,
+      "z": -11.082744471926837,
+      "y": 0,
+      "yaw": 0.7853981633974483,
+      "pitch": 0.9773843811168246,
+      "distance": 28.06,
+      "lx": 0.34333035263274636,
+      "lz": -0.10527001285640993
+     },
+     "deep": null
+    },
+    "toasts": [
+     [
+      31,
+      "Healing Draught is not ready (29s)."
+     ]
+    ]
+   }
+  },
+  {
+   "k": "deep-3",
+   "v": {
+    "state": {
+     "kind": "dungeon",
+     "name": "The Endless Deep, depth 3",
+     "zone": "The Endless Deep",
+     "owner": null,
+     "template": "caverns",
+     "seed": 5,
+     "level": 30,
+     "hp": 834,
+     "maxHp": 834,
+     "mp": 80,
+     "at": [
+      35,
+      73
+     ],
+     "monsters": 45,
+     "killed": 0,
+     "cleared": false,
+     "drops": 0,
+     "dead": false,
+     "target": null,
+     "bar": [
+      "cleave"
+     ],
+     "cam": {
+      "x": 35,
+      "z": 73,
+      "y": 0,
+      "yaw": 0.7853981633974483,
+      "pitch": 0.9773843811168246,
+      "distance": 23,
+      "lx": 0,
+      "lz": 0
+     },
+     "deep": {
+      "depth": 3,
+      "have": 0,
+      "goal": 25,
+      "phase": "hunt",
+      "seconds": 0,
+      "t0": 0,
+      "par": 480,
+      "swift": true,
+      "guardian": null,
+      "done": null
+     }
+    },
+    "guide": {
+     "step": null,
+     "line": false,
+     "pointer": null
+    },
+    "hud": {
+     "dm-place@14,92": "The Endless Deep, depth 3",
+     "dm-db-time@817,24": "0:03 · swift under 8:00",
+     "dm-db-mods@438,68": "Swarming",
+     "dm-spare@455,817": "+4",
+     "dm-rk@530,765": "1",
+     "dm-mm-name@1170,248": "The Endless Deep, depth 3"
+    },
+    "toasts": [],
+    "people": [],
+    "spots": []
+   }
+  },
+  {
+   "k": "deep-3 after",
+   "v": {
+    "state": {
+     "kind": "dungeon",
+     "name": "The Endless Deep, depth 3",
+     "zone": "The Endless Deep",
+     "owner": null,
+     "template": "caverns",
+     "seed": 5,
+     "level": 30,
+     "hp": 401,
+     "maxHp": 834,
+     "mp": 79,
+     "at": [
+      61.3,
+      119.3
+     ],
+     "monsters": 36,
+     "killed": 9,
+     "cleared": false,
+     "drops": 17,
+     "dead": false,
+     "target": null,
+     "bar": [
+      "cleave"
+     ],
+     "cam": {
+      "x": 61.25964117842749,
+      "z": 119.34405140483021,
+      "y": 0,
+      "yaw": 0.7853981633974483,
+      "pitch": 0.9773843811168246,
+      "distance": 23,
+      "lx": -0.09590566951912637,
+      "lz": 0.2486040513897199
+     },
+     "deep": {
+      "depth": 3,
+      "have": 6.8,
+      "goal": 25,
+      "phase": "hunt",
+      "seconds": 45,
+      "t0": 0,
+      "par": 480,
+      "swift": true,
+      "guardian": null,
+      "done": null
+     }
+    },
+    "toasts": []
+   }
+  },
+  {
+   "k": "errors",
+   "v": []
+  }
+ ],
+ "errors": []
+}

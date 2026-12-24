@@ -85,6 +85,17 @@ try {
   const moved = Math.hypot(bx1[0] - bx0[0], bx1[1] - bx0[1]);
   results.numbers.bMovedSeenByA = Math.round(moved * 10) / 10;
   check(moved > 1.5, `A saw B walk (${results.numbers.bMovedSeenByA} m)`);
+  // (round D14) the guide line in a party: under the mates' frames, over nothing (it lay across the phone's sticks)
+  for (const [pg, who] of [[A, 'desktop'], [B, 'phone']]) {
+    await pg.waitForTimeout(700);
+    const g = await pg.evaluate(() => {
+      const box = e => { const b = e?.getBoundingClientRect(); return b && b.width && b.height && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none' ? b : null; };
+      const me = box(document.querySelector('.dm-guide')); if (!me) return { shown: false };
+      const hit = ['.dm-frames', '.dm-corner', '.dm-mm', '.dm-netpill', '.dm-bottom', '.dm-stick', '.dm-tbtns', '.dm-target'].filter(s => [...document.querySelectorAll(s)].some(e => { const b = box(e); return b && me.left < b.right - 1 && me.right > b.left + 1 && me.top < b.bottom - 1 && me.bottom > b.top + 1; }));
+      return { shown: true, hit, text: document.querySelector('.dm-guide').innerText.replace(/\s+/g, ' '), top: Math.round(me.top), frames: Math.round(document.querySelector('.dm-frames').getBoundingClientRect().bottom) };
+    });
+    check(g.shown && !g.hit.length && g.top >= g.frames, `${who}: the guide line sits under the party's frames and covers nothing ("${g.text}", at ${g.top} px under ${g.frames}; over: ${(g.hit || []).join(', ') || 'nothing'})`);
+  }
   await shot(A, '02-town-together'); await shot(B, '02-town-together');
   // the Party window: code, QR, link
   await A.evaluate(() => window.deepmark.party.open());

@@ -1,5 +1,9 @@
 {
  "_doc": "Who says what (round 0 has one person: the scout at the door of the first cellar). js/client/ui.js talk() reads it. A line: { who: 'npc' | 'hero', say, mood } — mood = the face for that line (Tabard face EXPRESSIONS: smile, angry, surprised, sad, closed, neutral); {boss}, {place}, {name} are filled in from the descent. `replies` end the talk; a reply's `then` names the next node. Round D2: `starts` picks the first node by a quest's state ({ quest, state, node }, first match; else `start`); a reply's `do` runs a town action after the talk closes (quest:accept, quest:rewards, shop:buy, shop:sell, shop:gamble, heal) — `then` still names the next node when the talk goes on. Round D5: `starts` match a quest's shown state (js/rules/quests.js stateOf: available / active / done / rewarded); replies `do: quest:accept:<id>` and `quest:rewards:<id>` take and hand in any quest of data/quests.json.",
+ "_craft": {
+  "_doc": "Round D14: {craft} in a line = what this hero's class does, in the speaker's words (the reeve told a mage she had the look of someone who can swing a blade). js/client/ui.js talk() fills it.",
+  "warrior": "swing a blade", "ranger": "bend a bow", "rogue": "use a knife", "mage": "call fire", "cleric": "swing a mace and mend what it breaks", "druid": "call on the wild", "bard": "make steel sing", "shaman": "call the storm"
+ },
  "scout": {
   "name": "Tess the scout",
   "start": "greet",
@@ -126,7 +130,7 @@
      {
       "who": "npc",
       "mood": "neutral",
-      "say": "You have the look of someone who can swing a blade. Good. Millbridge has need of one, {name}."
+      "say": "You have the look of someone who can {craft}. Good. Millbridge has need of one, {name}."
      },
      {
       "who": "npc",

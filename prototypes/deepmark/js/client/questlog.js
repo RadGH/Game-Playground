@@ -51,7 +51,7 @@ export function createQuestLog(app) {
         if (!rows.some(r => r.q.id === sel)) sel = (rows.find(r => r.state === 'done') || rows.find(r => r.state === 'active') || rows[0])?.q.id || null;
         const cur = rows.find(r => r.q.id === sel);
         const list = GROUPS.map(g => { const rs = rows.filter(r => r.state === g.state); return rs.length ? `<h4 class="dm-ql-group">${esc(g.title)}</h4>${rs.map(r => `<button type="button" class="dm-ql-row dm-ql-${esc(r.state)}${r.q.id === sel ? ' dm-sel' : ''}" data-ql="${esc(r.q.id)}"><span class="dm-ql-mark" aria-hidden="true">${r.state === 'done' ? '?' : r.state === 'available' ? '!' : ''}</span><span class="dm-ql-name">${esc(r.q.name)}<small>${esc(placeName(r.q.target?.zone || r.q.place))}</small></span><em>${esc(CHIP[r.state])}</em></button>`).join('')}` : ''; }).join('');
-        body.innerHTML = `<div class="dm-ql">${rows.length ? `<section class="dm-ql-list">${list}</section><section class="dm-ql-side">${cur ? detail(cur) : ''}</section>` : '<p class="dm-empty-note">No quests yet. Reeve Aldous by the well in Millbridge has work for you.</p>'}</div>`;
+        body.innerHTML = `<div class="dm-ql">${rows.length ? `<section class="dm-ql-list">${list}</section><section class="dm-ql-side">${cur ? detail(cur) : ''}</section>` : '<p class="dm-empty-note">No quests yet. Reeve Aldous in Millbridge has work for you.</p>'}</div>`;
         if (w.footEl) w.footEl.innerHTML = '<button type="button" class="dm-btn" data-qlmap>Show on the map</button>';
       },
     });

@@ -1,0 +1,282 @@
+{
+ "dev": "desktop",
+ "part": "cellar",
+ "notes": [
+  {
+   "k": "walk to the reeve",
+   "v": true
+  },
+  {
+   "k": "talk 0",
+   "v": [
+    "Reeve Aldous × Reeve Aldous The granary cellar, across the bridge and past the mill. Come back when the thing down there is dead. On my way. Bram"
+   ]
+  },
+  {
+   "k": "toasts after talk",
+   "v": []
+  },
+  {
+   "k": "hud after talk",
+   "v": {
+    "dm-place@14,92": "Millbridge · The Greywater Reach",
+    "dm-spare@455,817": "+4",
+    "dm-rk@530,765": "1",
+    "dm-mm-name@1219,248": "Millbridge"
+   }
+  },
+  {
+   "k": "reached the cellar door",
+   "v": {
+    "ok": true,
+    "seconds": 8.668
+   }
+  },
+  {
+   "k": "hud at door",
+   "v": {}
+  },
+  {
+   "k": "went down while walking up to the door",
+   "v": "page.evaluate: TypeError: Cannot read properties of null (reading 'walk')\n    at"
+  },
+  {
+   "k": "cellar state",
+   "v": {
+    "kind": "dungeon",
+    "name": "The Drowned Storerooms",
+    "zone": "Millbridge",
+    "owner": "millbridge",
+    "template": "cellars",
+    "seed": 9135,
+    "level": 1,
+    "hp": 103,
+    "maxHp": 103,
+    "mp": 22,
+    "at": [
+     188,
+     16.2
+    ],
+    "monsters": 30,
+    "killed": 0,
+    "cleared": false,
+    "drops": 0,
+    "dead": false,
+    "target": null,
+    "bar": [
+     "cleave"
+    ],
+    "cam": {
+     "x": 188.0332000472291,
+     "z": 16.176842423088566,
+     "y": 0,
+     "yaw": 0.7853981633974483,
+     "pitch": 0.9773843811168246,
+     "distance": 23,
+     "lx": 0.5494453259119636,
+     "lz": 0.1676690415049474
+    },
+    "deep": null
+   }
+  },
+  {
+   "k": "hud in cellar",
+   "v": {
+    "dm-place@14,92": "The Drowned Storerooms · Millbridge",
+    "dm-spare@455,817": "+4",
+    "dm-rk@530,765": "1",
+    "dm-mm-name@1168,248": "The Drowned Storerooms"
+   }
+  },
+  {
+   "k": "level",
+   "v": {
+    "level": 2,
+    "seconds": 47.663,
+    "hud": {
+     "dm-place@14,92": "The Drowned Storerooms · Millbridge",
+     "dm-spare@455,817": "+4",
+     "dm-rk@530,765": "1",
+     "dm-mm-name@1168,248": "The Drowned Storerooms"
+    }
+   }
+  },
+  {
+   "k": "dead",
+   "v": {
+    "at": [
+     85.6,
+     70.1
+    ],
+    "killed": 15,
+    "windows": [],
+    "words": []
+   }
+  },
+  {
+   "k": "dead",
+   "v": {
+    "at": [
+     85.6,
+     70.1
+    ],
+    "killed": 15,
+    "windows": [],
+    "words": []
+   }
+  },
+  {
+   "k": "dead",
+   "v": {
+    "at": [
+     85.6,
+     70.1
+    ],
+    "killed": 15,
+    "windows": [],
+    "words": []
+   }
+  },
+  {
+   "k": "delve end",
+   "v": {
+    "seconds": 129.76,
+    "deaths": 3,
+    "kind": "dungeon",
+    "name": "The Drowned Storerooms",
+    "zone": "Millbridge",
+    "owner": "millbridge",
+    "template": "cellars",
+    "seed": 9135,
+    "level": 2,
+    "hp": 0,
+    "maxHp": 120,
+    "mp": 23,
+    "at": [
+     85.6,
+     70.1
+    ],
+    "monsters": 15,
+    "killed": 15,
+    "cleared": false,
+    "drops": 12,
+    "dead": true,
+    "target": "m13",
+    "bar": [
+     "cleave"
+    ],
+    "cam": {
+     "x": 85.55094734800136,
+     "z": 70.11619428690626,
+     "y": -7.999999999999998,
+     "yaw": 0.7853981633974483,
+     "pitch": 0.9773843811168246,
+     "distance": 23,
+     "lx": 0.01961285120352496,
+     "lz": -0.3420916014888309
+    },
+    "deep": null
+   }
+  },
+  {
+   "k": "toast log",
+   "v": [
+    [
+     24,
+     "You wake at the inn"
+    ],
+    [
+     55,
+     "The Drowned Storerooms"
+    ],
+    [
+     75,
+     "Cleave is not ready (1s)."
+    ],
+    [
+     79,
+     "Rat Tail"
+    ],
+    [
+     80,
+     "Barbed Iron Mace of Quickness"
+    ],
+    [
+     97,
+     "Cleave is not ready (1s)."
+    ],
+    [
+     113,
+     "Rat Tail"
+    ],
+    [
+     129,
+     "Cleave is not ready (1s)."
+    ],
+    [
+     132,
+     "Frosted Sword"
+    ],
+    [
+     133,
+     "Cleave is not ready (1s)."
+    ],
+    [
+     137,
+     "Healing Draught is not ready (26s)."
+    ],
+    [
+     138,
+     "Healing Draught is not ready (25s)."
+    ],
+    [
+     138,
+     "Cleave is not ready (1s)."
+    ],
+    [
+     139,
+     "Healing Draught is not ready (24s)."
+    ],
+    [
+     140,
+     "Healing Draught is not ready (23s)."
+    ],
+    [
+     141,
+     "Healing Draught is not ready (22s)."
+    ],
+    [
+     151,
+     "Healing Draught is not ready (12s)."
+    ],
+    [
+     152,
+     "Healing Draught is not ready (11s)."
+    ],
+    [
+     153,
+     "Healing Draught is not ready (10s)."
+    ],
+    [
+     153,
+     "Cleave is not ready (1s)."
+    ]
+   ]
+  },
+  {
+   "k": "bag text",
+   "v": [
+    "Bag and gear × Worn Main hand Off hand Chest Hands Level 3 Legs Feet Neck Level 8 Ring Level 5 Next slot: hands at level 3 129 gold Bag 4 Materials 0 Arcane dust 0 Glimmer shard 0 Starheart Drag a piece onto its slot to wear it (on a phone: hold it, then drag). Drag a worn piece back to the bag to take it off. Rat Tail Goods A shop pays 1 gold Weight 0.1 kg Sell it at any shop. More Speech gets a better price. Wear Leave it here"
+   ]
+  },
+  {
+   "k": "errors",
+   "v": [
+    "Cannot read properties of null (reading 'questItem')"
+   ]
+  }
+ ],
+ "errors": [
+  "Cannot read properties of null (reading 'questItem')"
+ ]
+}

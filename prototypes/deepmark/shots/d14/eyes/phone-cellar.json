@@ -1,0 +1,224 @@
+{
+ "dev": "phone",
+ "part": "cellar",
+ "notes": [
+  {
+   "k": "walk to the reeve",
+   "v": true
+  },
+  {
+   "k": "talk 0",
+   "v": [
+    "Reeve Aldous × Reeve Aldous You have the look of someone who can swing a blade. Good. Millbridge has need of one, Bram. Go on Bram"
+   ]
+  },
+  {
+   "k": "talk 1",
+   "v": [
+    "Reeve Aldous × Reeve Aldous Something has nested in the cellar under Skip Bram"
+   ]
+  },
+  {
+   "k": "talk 2",
+   "v": [
+    "Reeve Aldous × Reeve Aldous Something has nested in the cellar under the old granary, across the bridge. Our grain is gone and the miller's boy went down after it. Go on Bram"
+   ]
+  },
+  {
+   "k": "talk 3",
+   "v": [
+    "Reeve Aldous × Reeve Aldous Clear it out and I will see you rewarded Skip Bram"
+   ]
+  },
+  {
+   "k": "talk 4",
+   "v": [
+    "Reeve Aldous × Reeve Aldous Clear it out and I will see you rewarded. Pick what you need from the reeve's store — I will not hand you a robe if you fight in mail. I will clear the cellar. Not yet. Bram"
+   ]
+  },
+  {
+   "k": "talk 5",
+   "v": [
+    "Reeve Aldous × Reeve Aldous Brannoc at the smithy sells what you mig Skip Bram"
+   ]
+  },
+  {
+   "k": "talk 6",
+   "v": [
+    "Reeve Aldous × Reeve Aldous Brannoc at the smithy sells what you might lack, and Sister Maelis at the chapel will fill your flask for nothing. Go on Bram"
+   ]
+  },
+  {
+   "k": "talk 7",
+   "v": [
+    "Reeve Aldous × Reeve Aldous The cellar door is past the mill. Come b Skip Bram"
+   ]
+  },
+  {
+   "k": "talk 8",
+   "v": [
+    "Reeve Aldous × Reeve Aldous The cellar door is past the mill. Come back to the waystone when it is done. Leave Bram"
+   ]
+  },
+  {
+   "k": "toasts after talk",
+   "v": []
+  },
+  {
+   "k": "hud after talk",
+   "v": {
+    "dm-spare@14,651": "+4",
+    "dm-rk@74,612": "1"
+   }
+  },
+  {
+   "k": "reached the cellar door",
+   "v": {
+    "ok": true,
+    "seconds": 8.459
+   }
+  },
+  {
+   "k": "hud at door",
+   "v": {}
+  },
+  {
+   "k": "went down while walking up to the door",
+   "v": "page.evaluate: TypeError: Cannot read properties of null (reading 'walk')\n    at"
+  },
+  {
+   "k": "cellar state",
+   "v": {
+    "kind": "dungeon",
+    "name": "The Old Undercroft",
+    "zone": "Millbridge",
+    "owner": "millbridge",
+    "template": "cellars",
+    "seed": 57357,
+    "level": 1,
+    "hp": 72,
+    "maxHp": 72,
+    "mp": 44,
+    "at": [
+     16.8,
+     85.3
+    ],
+    "monsters": 24,
+    "killed": 0,
+    "cleared": false,
+    "drops": 0,
+    "dead": false,
+    "target": null,
+    "bar": [
+     "fireball"
+    ],
+    "cam": {
+     "x": 16.750827698473486,
+     "z": 85.28886564452988,
+     "y": 0,
+     "yaw": 0.7853981633974483,
+     "pitch": 0.9773843811168246,
+     "distance": 27,
+     "lx": 0,
+     "lz": 0
+    },
+    "deep": null
+   }
+  },
+  {
+   "k": "hud in cellar",
+   "v": {
+    "dm-spare@14,651": "+4",
+    "dm-rk@74,612": "1"
+   }
+  },
+  {
+   "k": "level",
+   "v": {
+    "level": 2,
+    "seconds": 35.633,
+    "hud": {
+     "dm-spare@14,651": "+4",
+     "dm-rk@74,612": "1"
+    }
+   }
+  },
+  {
+   "k": "delve end",
+   "v": {
+    "seconds": 246.261,
+    "deaths": 0,
+    "kind": "dungeon",
+    "name": "The Old Undercroft",
+    "zone": "Millbridge",
+    "owner": "millbridge",
+    "template": "cellars",
+    "seed": 57357,
+    "level": 2,
+    "hp": 79,
+    "maxHp": 79,
+    "mp": 56,
+    "at": [
+     65,
+     76.7
+    ],
+    "monsters": 17,
+    "killed": 7,
+    "cleared": false,
+    "drops": 3,
+    "dead": false,
+    "target": null,
+    "bar": [
+     "fireball"
+    ],
+    "cam": {
+     "x": 64.99999999999999,
+     "z": 75.95503177498142,
+     "y": 0,
+     "yaw": 0.7853981633974483,
+     "pitch": 0.9773843811168246,
+     "distance": 27,
+     "lx": 0,
+     "lz": 0
+    },
+    "deep": null
+   }
+  },
+  {
+   "k": "toast log",
+   "v": [
+    [
+     21,
+     "You wake at the inn"
+    ],
+    [
+     21,
+     "Welcome to Millbridge. The gold arrow shows your next step."
+    ],
+    [
+     33,
+     "New task: The granary cellar. Clear the cellar under the old granary across the bridge."
+    ],
+    [
+     58,
+     "The Old Undercroft"
+    ],
+    [
+     67,
+     "Wand"
+    ]
+   ]
+  },
+  {
+   "k": "bag text",
+   "v": [
+    "Bag and gear × Worn Main hand Off hand Chest Hands Level 3 Legs Feet Neck Level 8 Ring Level 5 Next slot: hands at level 3 60 gold Bag 1 Materials 0 Arcane dust 0 Glimmer shard 0 Starheart Drag a piece onto its slot to wear it (on a phone: hold it, then drag). Drag a worn piece back to the bag to take it off. Wand Common Wand Held One-hand Spell power +2–5 Element Arcane Durability 100 / 100 Item level 1 (Tier 1) Wand style Forking Bolt Reach 30 m Attacks every 0.48s Mana None Basic attack (Forking Bolt): throws an arcane bolt dealing 8–13 Arcane damage to the first enemy it hits, up to 30 m away, and half that (4–7) to everything within 1.2 m of it. Where it hits it splits into 2 shards that strike other enemies within 8 m for 50% of the bolt (4–7). In the off hand: fires its Forking Bolt right after each of your attacks, for 5–8 Arcane damage (60% of its own). Requires Wands training R"
+   ]
+  },
+  {
+   "k": "errors",
+   "v": []
+  }
+ ],
+ "errors": []
+}

@@ -27,12 +27,18 @@
   "_doc": "Round D8b (tests/deep-sim.mjs): a class whose damage comes from a few big spells falls behind the fast hitters as gear grows — rare gear's added damage, attack speed and on-hit lines pay per hit (depth 30, expected rare gear: mage 4.4 k damage a second against rogue 39 k, ranger 37 k; at level 10 they were even). Its damaging skills get `classes[cls]` more power a hero level from `fromLevel` (js/rules/ranks.js rankLayer; Oathwild unchanged).",
   "fromLevel": 10,
   "classes": {
-   "mage": 0.1
+   "mage": 0.1,
+   "cleric": 0.4
   },
   "pastCap": {
-   "mage": 0.25
+   "mage": 0.25,
+   "cleric": 0.25
   },
-  "_pastCapDoc": "Round D9 (tests/deep-sim.mjs, mage past depth 30: 1 of 6 against each guardian at 30, 0 at 40, while the others won most): once the hero is at the level cap, each item level of the worn weapon over the cap adds pastCap[cls] more power, so a few-big-spells class keeps growing with the depths' gear as the fast hitters do (their rare lines grow with item level). Below the cap nothing changes."
+  "_pastCapDoc": "Round D9 (tests/deep-sim.mjs, mage past depth 30: 1 of 6 against each guardian at 30, 0 at 40, while the others won most): once the hero is at the level cap, each item level of the worn weapon over the cap adds pastCap[cls] more power, so a few-big-spells class keeps growing with the depths' gear as the fast hitters do (their rare lines grow with item level). Below the cap nothing changes.",
+  "_clericDoc": "Round D14 (tests/deep-sim.mjs --crowned, 6 fights a guardian): the cleric won 2-3 of 6 against every crowned guardian, in 2-3 minutes when he won (warrior 6 of 6 in half a minute; druid and bard 5-6 in about two). tests/class-dps.mjs at level 30: 4570 damage a second, the least of the eight, three quarters of it plain mace swings - his holy spells (Sunlance 810, Holy Nova 350) are a few big casts like the mage's, so they get the mage's step, but late: `fromLevelBy.cleric` 25 (a class's own start in place of `fromLevel`) and +0.4 power a level, so x3 at level 30 as the mage's are, and +0.25 an item level of the weapon past the cap. Up to level 25 he is exactly as he was (every boss of acts 1 and 2 and act 3's first three keep their numbers and their order). With classMods.cleric (below).",
+  "fromLevelBy": {
+   "cleric": 25
+  }
  },
  "rowTune": {
   "mage": {
@@ -68,6 +74,17 @@
    },
    "_doc": "Round D12 (tests/boss-sim.mjs --act all, 6 fights a boss): the bard lost most to bosses - 53 of 72 fights, 2 of 6 against the colossus, 4 against the wyrm and the dust king - with the least health of any class (500-700 at level 25 against 800-1300) and the least armour, in fights that last 70-110 s; his damage is middling (tests/class-dps.mjs: 1660 a second at 20), so it is the health. A travelling player toughened by the road: from level 11 (act 1 and its tuned bosses are untouched) +3.4 % health and +4.2 % armour a level -> 61 of 72 (the colossus 5, the wyrm 6, the dust king 5; the abbot still 3, as hard as he is for a warrior). From level 1 at 2.5 / 3 he won 68 but Lord Hadric stopped being the hardest boss of act 1; at this strength every act keeps its order.",
    "_docD13": "Round D13 (tests/boss-sim.mjs): two fights were still a coin toss for him - Lord Hadric at level 10 (3 of 6, with 224 health against a rogue's 315 and a warrior's 638; his three losses left Hadric at 22 %, 3 % and 1 %) and the abbot at 15 (3 of 6). `early`: the road starts hardening him sooner and more gently - +2.4 % health and armour a level from 6 to 15 (js/rules/ranks.js classTrait adds it to the main step; +12 % at 10, +24 % at 15), then folded back into the main step a level at a time from 16 (`fadeFrom`: he gains 1 % a level there instead of 3.4, never loses any), so from level 25 on he is exactly as round D12 left him and act 3's bosses keep their order (kept for good, it tied the colossus with Hrimmar)."
+  },
+  "cleric": {
+   "name": "Consecrated arms",
+   "fromLevel": 26,
+   "perLevel": {
+    "armorPct": 10,
+    "maxHpPct": 4,
+    "meleePct": 16,
+    "hastePct": 3
+   },
+   "_doc": "Round D14: the other half of the cleric in the deep. In the acts he never loses (boss-sim: 6 of 6 nearly everywhere, the slowest wins); past the cap he had a rogue's armour (230-350 at depth 25 against a warrior's 500-600, a bard's 360-560) while standing in a guardian's reach, and half his losses were deaths, the other half the 5 minute bell. A fighter-priest's mail and mace are blessed on the old kings' road: from level 26, +10 % armour, +4 % health, +16 % melee damage and +3 % haste a level (+50 / +20 / +80 / +15 at 30). First tried from level 21 at half the step: the same at 30, but it tied the colossus with Hrimmar (43 of 48 each) and act 3's first half lost its order - from 26 nothing before the Stonewood changes. Crowned guardians, 6 fights each at depths 25 / 30 / 35 / 40 / 45: 2, 3, 2, 2, 2 of 6 at 181 / 156 / 156 / 123 / 180 s -> 6, 6, 6, 5, 4 at 91 / 103 / 134 / 118 / 172 s (druid 6, 6, 6, 5, 3 at 107-164 s; bard 5 each at 127-181 s); all classes together 40, 40, 38, 39, 35 of 48 -> 44, 43, 42, 42, 37."
   }
  }
 }

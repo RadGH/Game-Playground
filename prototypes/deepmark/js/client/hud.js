@@ -14,6 +14,7 @@ import { effectiveRank, hardRank, pointsLeft, opensAt } from '../rules/ranks.js'
 import { paint } from './portraits.js';
 import { createMinimap } from './minimap.js';
 import { crownOf } from '../rules/deep.js';
+import { createGuide } from './guide.js';
 
 const SVG = {
   menu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
@@ -219,6 +220,8 @@ export function createHud(app) {
     const W = innerWidth, H = innerHeight, portrait = H > W;
     return { l: 16, r: W - 16, t: portrait ? 96 : 70, b: H - (app.device === 'touch' ? (portrait ? 230 : 150) : 120) };
   }
+  // (round D14) the next step and the pointer to it (js/client/guide.js)
+  const guide = createGuide(app, root, { clearRect });
   function moveArrows() {
     const now = performance.now();
     for (const [id, th] of threats) {
@@ -272,7 +275,7 @@ export function createHud(app) {
     else if (act === 'skills') app.skills();
     else if (act === 'sheet') app.sheet();
     else if (act === 'potion') P?.drink();
-    else if (act === 'rise') { if (P?.S.kind === 'town' || !P?.S.dead) { deadShown = false; $('fallen').hidden = true; } else if (P.canRespawn()) app.toTown('died'); }
+    else if (act === 'rise') { if (P?.S.kind === 'town' || !P?.S.dead) { deadShown = false; $('fallen').hidden = true; document.body.classList.remove('dm-isdead'); } else if (P.canRespawn()) app.toTown('died'); }
     else if (act === 'gotown') app.toTown('cleared');
     else if (act === 'deeper' && P?.S.deep) app.enterDeep?.(P.S.deep.depth + 1);
   });
@@ -343,11 +346,11 @@ export function createHud(app) {
   return {
     root,
     map,
-    attach(p) { P = p; map.attach(p); deadShown = false; clearThreats(); $('fallen').hidden = true; buildNames(); barKey = ''; myPic = ''; tgtPic = ''; if (app.device === 'touch' && !touchOn) { touchOn = true; setupTouch(); } $('touch').hidden = app.device !== 'touch'; set('place', p.S.deep ? p.S.name : `${p.S.name} · ${p.S.zone?.name || ''}`); set('gotownt', p.S.owner && p.S.owner !== 'millbridge' ? `Climb out to ${p.S.zone?.name || 'the light'}` : `Return to ${app.homeName?.() || 'Millbridge'}`); },
+    attach(p) { P = p; map.attach(p); deadShown = false; document.body.classList.remove('dm-isdead'); clearThreats(); $('fallen').hidden = true; buildNames(); guide.attach(p); barKey = ''; myPic = ''; tgtPic = ''; if (app.device === 'touch' && !touchOn) { touchOn = true; setupTouch(); } $('touch').hidden = app.device !== 'touch'; set('place', p.S.deep ? p.S.name : `${p.S.name} · ${p.S.zone?.name || ''}`); set('gotownt', p.S.owner && p.S.owner !== 'millbridge' ? `Climb out to ${p.S.zone?.name || 'the light'}` : `Return to ${app.homeName?.() || 'Millbridge'}`); },
     detach() { P = null; map.detach(); document.body.classList.remove('dm-indeep'); },
     update(dt) {
       if (!P) return;
-      drawBar(); cooldowns(); frameMe(); frameTarget(); moveBars(); moveNumbers(); moveArrows(); moveNames(); deepBar(); map.update(dt);
+      drawBar(); cooldowns(); frameMe(); frameTarget(); moveBars(); moveNumbers(); moveArrows(); moveNames(); guide.update(); deepBar(); map.update(dt);
       if (levelT > 0 && (levelT -= dt) <= 0) $('levelcard').hidden = true;
       if (deadShown && P.S.dead) { const w = Math.max(0, app.T.respawnSeconds - (performance.now() / 1000 - P.S.dead.at)), party = !!P.remote; set('fallenp', party ? (w > 0 ? `You rise at the way in in ${fmt(Math.ceil(w))}` : 'The party fights on. You keep everything you carry.') : w > 0 ? `You wake in ${app.homeName?.() || 'Millbridge'} in ${fmt(Math.ceil(w))}` : 'You keep everything you carry. The cellar will be dug anew.'); root.querySelector('[data-act=rise]').disabled = w > 0; }
       $('touch').hidden = app.device !== 'touch' || !!P.S.dead;
@@ -378,8 +381,10 @@ export function createHud(app) {
         ${slotNames.length ? `<p class="dm-lv-new"><em>New gear</em>${slotNames.map(n => `<i>${esc(n)}</i>`).join('')}<small>now drops and can be worn</small></p>` : ''}`;
       el.hidden = false; levelT = fresh.length || slotNames.length ? 5 : 3.2;
     },
-    dead(on) { deadShown = on; $('fallen').hidden = !on; if (on) { const b = root.querySelector('[data-act=rise]'); b.disabled = true; b.textContent = P?.remote ? 'Rise at the way in' : `Wake in ${app.homeName?.() || 'Millbridge'}`; } },
+    dead(on) { deadShown = on; $('fallen').hidden = !on; document.body.classList.toggle('dm-isdead', !!on);   // (round D14: the floor's labels never show through the fallen panel's words)
+      if (on) { const b = root.querySelector('[data-act=rise]'); b.disabled = true; b.textContent = P?.remote ? 'Rise at the way in' : `Wake in ${app.homeName?.() || 'Millbridge'}`; } },
     /** The boss bar (round D5): name, health, a mark where each later phase starts, the phase's name; null hides it. */
+    guide: () => guide.state(),
     boss(b) {
       const el = $('bossbar');
       if (!b) { el.hidden = true; bossKey = ''; return; }

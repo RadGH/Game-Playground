@@ -1,0 +1,133 @@
+{
+ "dev": "desktop",
+ "checks": [
+  {
+   "what": "a new hero's first line: \"Reeve Aldous has work for you.\"",
+   "ok": true
+  },
+  {
+   "what": "the reeve is 33 m off, out of view: a pointer at the screen's edge says \"33 m\"",
+   "ok": true
+  },
+  {
+   "what": "the line carries the metres too (\"WORK Reeve Aldous has work for you. 33 m\")",
+   "ok": true
+  },
+  {
+   "what": "the line covers nothing of the HUD (clear; box 10,114,288,49)",
+   "ok": true
+  },
+  {
+   "what": "nor does the pointer (clear; box 995,668,44,65)",
+   "ok": true
+  },
+  {
+   "what": "a tap on the pointer walks there (24 m walked, 9 m left)",
+   "ok": true
+  },
+  {
+   "what": "in view, the pointer stands over him (null)",
+   "ok": true
+  },
+  {
+   "what": "the task taken: \"Clear the cellar under the old granary across the bridge.\" → The old granary cellar (edge)",
+   "ok": true
+  },
+  {
+   "what": "the longer line still covers nothing (clear; box 10,114,380,69)",
+   "ok": true
+  },
+  {
+   "what": "a tap on the line opens the quest log at that task (the line steps back behind the window)",
+   "ok": true
+  },
+  {
+   "what": "in the cellar: \"Fight down to the master of the Flooded Cellars.\", no pointer",
+   "ok": true
+  },
+  {
+   "what": "covering nothing (clear)",
+   "ok": true
+  },
+  {
+   "what": "its master beaten: \"Its master is beaten. Take what fell, then leave by the way in.\" → The way out",
+   "ok": true
+  },
+  {
+   "what": "the wake's words are up with the boss bar (2 shown)",
+   "ok": true
+  },
+  {
+   "what": "and the target's frame under the bar",
+   "ok": true
+  },
+  {
+   "what": "no toast over the boss bar (0) or the target's frame (0); toasts from 168 px, bar to 77, frame to 160",
+   "ok": true
+  },
+  {
+   "what": "his shout at the next phase: over the bar 0, over the frame 0",
+   "ok": true
+  },
+  {
+   "what": "a pile of gold lies on the floor with its label",
+   "ok": true
+  },
+  {
+   "what": "a click on the label walks there and the gold is yours (10 → 47; errors: 0)",
+   "ok": true
+  },
+  {
+   "what": "goods have no Wear button (Leave it here)",
+   "ok": true
+  },
+  {
+   "what": "and no words about Speech or weight (\"Goods A shop pays 1 gold Sell it at any shop. Leave it here\")",
+   "ok": true
+  },
+  {
+   "what": "Cleave pressed 16 times in 4 s: nothing said for a wait of a second or two, once for a longer one (Cleave is not ready (3s). / Healing Draught is not ready (30s).)",
+   "ok": true
+  },
+  {
+   "what": "the draught says it once in 4 s (1 different lines)",
+   "ok": true
+  },
+  {
+   "what": "a level card (new gear slot) covers nothing of the HUD (clear; box 448,241,469,230)",
+   "ok": true
+  },
+  {
+   "what": "nor the guide line",
+   "ok": true
+  },
+  {
+   "what": "fallen: the panel is up, the floor's labels (hidden) and the guide (hidden) step back",
+   "ok": true
+  },
+  {
+   "what": "no console errors ()",
+   "ok": true
+  }
+ ],
+ "numbers": {
+  "guide": {
+   "far": 33,
+   "walked": {
+    "moved": 24,
+    "left": 9
+   }
+  },
+  "toast": {
+   "toasts": 2,
+   "bar": true,
+   "target": true,
+   "overBar": 0,
+   "overTarget": 0,
+   "top": 168,
+   "barBottom": 77,
+   "targetBottom": 160
+  }
+ },
+ "errors": []
+}

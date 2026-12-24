@@ -267,6 +267,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   const later = (s, f) => (s > 0 ? setTimeout(f, s * 1000) : f());
   const posOf = id => { const u = S.units.get(id); return u ? [u.x, u.y ?? heightAt(u.x, u.z), u.z] : null; };
   const sfx = id => app.sfx(id);
+  const refusedAt = new Map();
   function onEvent(e) {
     swings?.event(e);
     switch (e.t) {
@@ -324,7 +325,17 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
       case 'channelEnd': look.channelEnd(e); break;
       case 'interrupt': { const p = posOf(e.who); if (p) app.hud.number(p[0], p[1] + 0.4, p[2], 'Interrupted', 'block'); endTell(e.who); break; }
       case 'potion': if (e.who === HERO) { sfx('heal'); app.hud.flashPotion(); } break;
-      case 'refused': if (e.who === HERO && e.why && (e.potion || e.spell)) app.toast(e.why, 'bad', 1400); break;
+      case 'refused': {
+        if (e.who !== HERO || !e.why || !(e.potion || e.spell)) break;
+        // (round D14) "Cleave is not ready (1s)." on every early press, and a fresh "Healing Draught is not ready (26s)" …
+        // "(25s)" … each second a low hero hammers Q: a wait of a second or so says nothing (the button's own sweep shows
+        // it), and a longer wait is said once, not again until it is over
+        const wait = /not ready \((\d+)s\)/.exec(e.why), k = e.potion ? 'potion' : e.spell, now = performance.now();
+        if (wait && Number(wait[1]) <= 2) break;
+        if (wait && now < (refusedAt.get(k) || 0)) break;
+        refusedAt.set(k, now + (wait ? Math.max(3, Number(wait[1]) - 2) * 1000 : 0));   // once a wait: it speaks again when that wait is over
+        app.toast(e.why, 'bad', 1400); break;
+      }
       default: break;
     }
   }
@@ -557,6 +568,9 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
       if (n && !spFirst) { if (n.captive) freeCaptive(n); else app.talk(n); return; } if (sp) { sp.use(); return; } }
     const d = id ? drops.get(id) : drops.nearest(hero.x, hero.z, T.pickupMetres);
     if (!d) return;
+    // (round D14, found by playing with real clicks) a click on a pile of gold's label: gold has no item — it threw here and the
+    // pile was gone with nothing gained. Gold is picked up by walking over it, so a click on it walks there.
+    if (!d.item) { IN.moveTo = { x: d.x, z: d.z }; IN.followTarget = null; return; }
     if (Math.hypot(d.x - hero.x, d.z - hero.z) > T.pickupMetres + 0.3) { IN.moveTo = { x: d.x, z: d.z, pickup: d.id }; return; }
     drops.take(d.id);
     // a quest item (round D5): noted on the hero, not carried

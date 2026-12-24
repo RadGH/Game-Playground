@@ -727,3 +727,44 @@ body.dm-bossfight .dm-target { top: calc(84px + var(--safe-t)); }
   .dm-dp-num b { font-size: 38px; }
   .dm-dp-facts { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* ---------------------------------------------------------------- the guide (round D14): the next step and the pointer to it */
+.dm-guide { position: absolute; top: calc(114px + var(--safe-t)); left: calc(10px + var(--safe-l)); max-width: min(380px, 44vw); display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; align-items: center; gap: 8px;
+  padding: 7px 12px 8px 8px; border-radius: 12px; border: 1px solid rgba(226, 173, 88, .55); background: linear-gradient(rgba(38, 30, 24, .9), rgba(22, 17, 16, .9)); box-shadow: 0 4px 14px rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 220, 160, .08);
+  color: #f4e6cc; text-align: left; cursor: pointer; pointer-events: auto; font: 500 16px/1.25 'Alegreya Sans', system-ui, sans-serif; }
+.dm-guide[hidden], .dm-gptr[hidden] { display: none; }
+.dm-g-arrow { display: block; width: 24px; height: 24px; color: #ffcf5c; filter: drop-shadow(0 0 5px rgba(255, 190, 70, .65)); transition: transform .18s ease-out; }
+.dm-g-arrow svg, .dm-gp-arrow svg { display: block; width: 100%; height: 100%; }
+.dm-guide.dm-g-nodir { grid-template-columns: minmax(0, 1fr); padding-left: 12px; } .dm-guide.dm-g-nodir .dm-g-arrow, .dm-guide.dm-g-nodir em { display: none; }
+.dm-g-body { display: grid; gap: 1px; min-width: 0; }
+.dm-g-body small { font: 700 11px/1 'Cinzel', Georgia, serif; letter-spacing: .08em; text-transform: uppercase; color: #e2ad58; }
+.dm-g-body b { font-weight: 600; text-shadow: 0 1px 2px #000; }
+.dm-guide em { font: 700 15px/1 'Alegreya Sans', system-ui, sans-serif; font-style: normal; color: #ffd890; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dm-guide[data-kind=hand] { border-color: rgba(141, 224, 168, .6); } .dm-guide[data-kind=hand] small { color: #8de0a8; }
+.dm-guide.dm-g-new { animation: dm-g-in .9s ease-out; }
+@keyframes dm-g-in { 0% { transform: translateX(-14px); opacity: 0; box-shadow: 0 0 0 0 rgba(255, 200, 90, .9); } 35% { transform: none; opacity: 1; box-shadow: 0 0 22px 4px rgba(255, 200, 90, .55); } 100% { box-shadow: 0 4px 14px rgba(0, 0, 0, .5); } }
+.dm-gptr { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 1px; padding: 0; border: 0; background: none; color: #ffcf5c; cursor: pointer; pointer-events: auto; will-change: transform; }
+.dm-gp-arrow { display: block; width: 44px; height: 44px; filter: drop-shadow(0 0 3px rgba(0, 0, 0, .9)) drop-shadow(0 0 9px rgba(255, 190, 70, .75)); }
+.dm-gptr span { font: 800 15px/1 'Alegreya Sans', system-ui, sans-serif; color: #ffe2a6; padding: 2px 7px 3px; border-radius: 8px; background: rgba(16, 12, 14, .7); text-shadow: 0 1px 2px #000; font-variant-numeric: tabular-nums; }
+.dm-gptr[data-mode=edge] .dm-gp-arrow { animation: dm-gp-pulse 1.3s ease-in-out infinite; }
+.dm-gptr[data-mode=over] { animation: dm-gp-bob 1.1s ease-in-out infinite; } .dm-gptr[data-mode=over] span { display: none; }
+@keyframes dm-gp-pulse { 50% { opacity: .55; } }
+@keyframes dm-gp-bob { 50% { margin-top: -9px; } }
+body.dm-winopen .dm-guide, body.dm-winopen .dm-gptr, body.dm-bossfight .dm-guide { visibility: hidden; }
+.dm-guide.dm-g-away { visibility: hidden; }
+@media (max-width: 700px), (max-height: 520px) {
+  .dm-guide { top: calc(74px + var(--safe-t)); max-width: calc(100vw - 142px - var(--safe-l) - var(--safe-r)); font-size: 14px; padding: 5px 9px 6px 6px; gap: 6px; grid-template-columns: 20px minmax(0, 1fr) auto; }
+  .dm-g-arrow { width: 20px; height: 20px; } .dm-g-body small { display: none; }
+  .dm-gp-arrow { width: 38px; height: 38px; } .dm-gptr span { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { .dm-guide.dm-g-new, .dm-gptr[data-mode=edge] .dm-gp-arrow, .dm-gptr[data-mode=over] { animation: none; } }
+/* (round D14) fallen: the loot labels, the names and the guide step back behind the panel */
+body.dm-isdead #labels, body.dm-isdead .dm-names, body.dm-isdead .dm-guide, body.dm-isdead .dm-gptr, body.dm-isdead .dm-hpbars { visibility: hidden; }
+/* (round D14) a 390 px phone: the draught and six 48 px slots came to exactly 390 px — the draught's count hung off the left
+   edge and the bar touched both sides. 44 px each (still a full tap target) leaves a margin. */
+@media (max-width: 430px) {
+  .dm-slot, .dm-potion { width: 44px; height: 44px; }
+  .dm-skills { gap: 5px; padding: 5px; } .dm-bottom { gap: 6px 8px; }
+}
+/* (round D14) a person's name never lies across the level card's words */
+.dm-level { z-index: 3; }

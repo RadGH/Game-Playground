@@ -1,0 +1,131 @@
+{
+ "dev": "desktop",
+ "part": "open",
+ "notes": [
+  {
+   "k": "create words",
+   "v": [
+    "‹ Back A new hero",
+    "Warrior Frontline fighter",
+    "Ranger Bow and the wild",
+    "Rogue Blades in the dark",
+    "Mage Fire, frost and lightning",
+    "Cleric Holy fighter-priest",
+    "Druid Shapeshifter and storm",
+    "Bard Songs that hit hard",
+    "Shaman Spirits and storm",
+    "Steel, nerve and a shield or a great blade. The toughest body in the party.",
+    "Starts with Cleave and one skill point.",
+    "Descend"
+   ]
+  },
+  {
+   "k": "seconds to town",
+   "v": 18.718
+  },
+  {
+   "k": "toasts 5s",
+   "v": [
+    "Reeve Aldous by the well has work for you."
+   ]
+  },
+  {
+   "k": "hud words",
+   "v": {
+    "dm-place@14,92": "Millbridge · The Greywater Reach",
+    "dm-spare@455,817": "+4",
+    "dm-rk@530,765": "1",
+    "dm-qm@3231,1984": "!",
+    "dm-mm-name@1219,248": "Millbridge"
+   }
+  },
+  {
+   "k": "toasts 13s",
+   "v": []
+  },
+  {
+   "k": "state",
+   "v": {
+    "kind": "town",
+    "name": "Millbridge",
+    "zone": "The Greywater Reach",
+    "owner": null,
+    "template": null,
+    "seed": 23390,
+    "level": 1,
+    "hp": 103,
+    "maxHp": 103,
+    "mp": 22,
+    "at": [
+     -39.7,
+     -1.2
+    ],
+    "monsters": 0,
+    "killed": 0,
+    "cleared": false,
+    "drops": 0,
+    "dead": false,
+    "target": null,
+    "bar": [
+     "cleave"
+    ],
+    "cam": {
+     "x": -39.75,
+     "z": -1.25,
+     "y": 0,
+     "yaw": 0.7853981633974483,
+     "pitch": 0.9773843811168246,
+     "distance": 28.06,
+     "lx": 0,
+     "lz": 0
+    },
+    "deep": null
+   }
+  },
+  {
+   "k": "spots",
+   "v": [
+    {
+     "id": "cellar",
+     "name": "The old granary cellar",
+     "x": 44.25,
+     "z": 6.25,
+     "r": 1.6
+    },
+    {
+     "id": "waystone",
+     "name": "Waystone",
+     "x": 38,
+     "z": -3.2,
+     "r": 1.6
+    },
+    {
+     "id": "stash",
+     "name": "Your strongbox",
+     "x": -37.75,
+     "z": -1.25,
+     "r": 1.3
+    },
+    {
+     "id": "board",
+     "name": "Notice board",
+     "x": -8.75,
+     "z": -7.25,
+     "r": 1.3
+    },
+    {
+     "id": "road",
+     "name": "The Mill Fields",
+     "x": 52.5,
+     "z": 0,
+     "r": 2.2
+    }
+   ]
+  },
+  {
+   "k": "errors",
+   "v": []
+  }
+ ],
+ "errors": []
+}

@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "id": "2026-12-23-the-gold-arrow",
+      "date": "2026-12-23",
+      "title": "The gold arrow",
+      "items": [
+        "You are no longer left to guess what to do next. A line under your hero's frame says your next step, and a gold arrow points to it: at the edge of the screen with the distance while it is out of view, over the spot once you can see it. Tap the arrow to walk there. Tap the line to open that quest.",
+        "It works for every quest in all three acts: who has work for you, where the task is, who to tell when it is done. With no quest in hand it shows where the road goes on. Inside a dungeon it tells you what you are there for and, once its master is beaten, points to the way out.",
+        "Clicking or tapping a pile of gold now walks you to it. Before, the gold vanished and you got nothing.",
+        "Fewer nagging messages: pressing a skill a moment early says nothing (the button already shows the wait), and the healing draught tells you it is not ready once, not every second.",
+        "Reeve Aldous greets you by what you are. He used to tell mages they looked handy with a blade.",
+        "Rat tails and other goods no longer offer a Wear button. Item cards no longer talk about Speech, weight or durability, which do nothing in Deepmark. Falling in a party never wears your gear down.",
+        "On small phones the skill bar has a margin again; the healing draught's count had slipped off the edge of the screen.",
+        "When you fall, the names of loot on the floor no longer cover the words on the screen. Messages never cover a boss's health bar or your target's frame, and a person's name never covers the level-up card.",
+        "Clerics are much stronger in the Endless Deep. From level 25 their holy spells grow with every level, and from level 26 they are blessed with Consecrated arms: 10% more armour, 4% more health, 16% more melee damage and 3% more haste for each level (you can see it on the character sheet). Against the crowned guardians a cleric used to win about two fights in six; now it is five or six, in about two thirds of the time."
+      ]
+    },
+    {
       "id": "2026-12-23-crowned-depths",
       "date": "2026-12-23",
       "title": "The crowned depths",

@@ -1,0 +1,4669 @@
+{
+ "dev": "phone",
+ "cls": "ranger",
+ "run": 7,
+ "notes": [
+  {
+   "t": 27.3,
+   "k": "continued",
+   "v": {
+    "run": 7
+   }
+  },
+  {
+   "t": 29.2,
+   "k": "start",
+   "v": {
+    "place": "town:Millbridge",
+    "level": 6,
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    }
+   }
+  },
+  {
+   "t": 29.2,
+   "k": "GUIDE",
+   "v": {
+    "place": "town:Millbridge",
+    "step": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": "The old granary cellar"
+    },
+    "pointer": "edge",
+    "level": 6
+   }
+  },
+  {
+   "t": 63.6,
+   "k": "ARRIVED",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "from": "town:Millbridge",
+    "level": 6,
+    "secondsThere": 34,
+    "stats": {
+     "deaths": 0,
+     "talks": 0,
+     "fights": 0,
+     "sips": 0,
+     "worn": 0,
+     "points": 0,
+     "pointerTaps": 1,
+     "mapSteps": 0,
+     "stuck": 0,
+     "grabbed": 0,
+     "leftOnFloor": 0,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 66.2,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+     "to": null,
+     "quest": "cellar"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 66.2,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "step": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 6
+   }
+  },
+  {
+   "t": 88.8,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 3,
+    "labels": [
+     "Rat Tail",
+     "Rat Tail",
+     "13 gold"
+    ],
+    "hero": [
+     130.47371167381135,
+     146.3516840164564
+    ]
+   }
+  },
+  {
+   "t": 122.9,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 3,
+    "labels": [
+     "Rat Tail",
+     "Rat Tail",
+     "13 gold"
+    ],
+    "hero": [
+     108.6658894225504,
+     131.60321190018036
+    ]
+   }
+  },
+  {
+   "t": 149,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 4,
+    "labels": [
+     "Rat Tail",
+     "Rat Tail",
+     "13 gold",
+     "Barbed Shortbow of the Wellspring"
+    ],
+    "hero": [
+     97.9831456351663,
+     97.25656963647718
+    ]
+   }
+  },
+  {
+   "t": 177.4,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 4,
+    "labels": [
+     "Rat Tail",
+     "Rat Tail",
+     "13 gold",
+     "Barbed Shortbow of the Wellspring"
+    ],
+    "hero": [
+     107.07226057113812,
+     59.83455495724603
+    ]
+   }
+  },
+  {
+   "t": 181.2,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 187.9,
+   "k": "the card calls another kind of weapon better than the class's own",
+   "v": {
+    "name": "Humming Staff",
+    "ok": false,
+    "cur": "Smouldering Shortbow of Quickness",
+    "curRanged": true,
+    "up": 6,
+    "down": 1
+   }
+  },
+  {
+   "t": 219.6,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 4,
+    "labels": [
+     "Rat Tail",
+     "Rat Tail",
+     "13 gold",
+     "Barbed Shortbow of the Wellspring"
+    ],
+    "hero": [
+     66.52733347115837,
+     26.167212503236065
+    ]
+   }
+  },
+  {
+   "t": 250.7,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 4,
+    "labels": [
+     "Rat Tail",
+     "Rat Tail",
+     "13 gold",
+     "Barbed Shortbow of the Wellspring"
+    ],
+    "hero": [
+     43.283247875144795,
+     46.10142290840262
+    ]
+   }
+  },
+  {
+   "t": 250.7,
+   "k": "nobody left to reach: walking to the shut gate on the corner map",
+   "v": {
+    "seen": false
+   }
+  },
+  {
+   "t": 255.6,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "step": {
+     "kind": "goal",
+     "text": "The gate is shut. Find its lever: walk up to it and it is pulled.",
+     "to": "The lever"
+    },
+    "pointer": "edge",
+    "level": 6
+   }
+  },
+  {
+   "t": 259.9,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     255.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 264.8,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     255.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 269.7,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     255.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 274.6,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     255.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 279.6,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     255.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 284.5,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     255.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 289.4,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     255.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 311.8,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "step": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Drowned Storerooms.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 6
+   }
+  },
+  {
+   "t": 331.2,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 364.8,
+   "k": "FELL",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "level": 6,
+    "at": [
+     27.5,
+     69.3
+    ],
+    "killed": 22,
+    "panel": "You have fallen You wake in Millbridge in 2 Wake in Millbridge",
+    "near": [
+     "Black Hob the Smuggler L4 boss"
+    ]
+   }
+  },
+  {
+   "t": 372.9,
+   "k": "woke",
+   "v": {
+    "state": "Millbridge",
+    "toasts": [
+     "You wake in the chapel, your wounds tended. The cellar will be dug anew."
+    ],
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    }
+   }
+  },
+  {
+   "t": 372.9,
+   "k": "ARRIVED",
+   "v": {
+    "place": "town:Millbridge",
+    "from": "dungeon:The Drowned Storerooms",
+    "level": 6,
+    "secondsThere": 309,
+    "stats": {
+     "deaths": 1,
+     "talks": 0,
+     "fights": 10,
+     "sips": 13,
+     "worn": 0,
+     "points": 0,
+     "pointerTaps": 9,
+     "mapSteps": 114,
+     "stuck": 0,
+     "grabbed": 34,
+     "leftOnFloor": 22,
+     "stickDropped": 0,
+     "gateWalks": 5
+    }
+   }
+  },
+  {
+   "t": 375.5,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 377.2,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 386.4,
+   "k": "GUIDE",
+   "v": {
+    "place": "town:Millbridge",
+    "step": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": "The old granary cellar"
+    },
+    "pointer": "edge",
+    "level": 6
+   }
+  },
+  {
+   "t": 418.1,
+   "k": "ARRIVED",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "from": "town:Millbridge",
+    "level": 6,
+    "secondsThere": 45,
+    "stats": {
+     "deaths": 1,
+     "talks": 0,
+     "fights": 10,
+     "sips": 13,
+     "worn": 0,
+     "points": 0,
+     "pointerTaps": 10,
+     "mapSteps": 114,
+     "stuck": 0,
+     "grabbed": 34,
+     "leftOnFloor": 22,
+     "stickDropped": 0,
+     "gateWalks": 5
+    }
+   }
+  },
+  {
+   "t": 420.6,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Smugglers' Cellars. A lever in a side room opens his gate.",
+     "to": null,
+     "quest": "cellar"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 420.6,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "step": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Smugglers' Cellars. A lever in a side room opens his gate.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 6
+   }
+  },
+  {
+   "t": 438.2,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 3,
+    "labels": [
+     "10 gold",
+     "Chain Legs",
+     "8 gold"
+    ],
+    "hero": [
+     96.96427875340444,
+     25.093676338409267
+    ]
+   }
+  },
+  {
+   "t": 460.3,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 4,
+    "labels": [
+     "16 gold",
+     "Bandit's Token",
+     "15 gold",
+     "Bandit's Token"
+    ],
+    "hero": [
+     107.81088386900505,
+     26.584421745843393
+    ]
+   }
+  },
+  {
+   "t": 473,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 10,
+    "labels": [
+     "16 gold",
+     "Bandit's Token",
+     "15 gold",
+     "Bandit's Token",
+     "11 gold"
+    ],
+    "hero": [
+     119.24803508812526,
+     23.239098760617594
+    ]
+   }
+  },
+  {
+   "t": 496.6,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 9,
+    "labels": [
+     "11 gold",
+     "Bandit's Token",
+     "12 gold",
+     "Bandit's Token",
+     "1 gold"
+    ],
+    "hero": [
+     116.63982621273867,
+     42.08260529957637
+    ]
+   }
+  },
+  {
+   "t": 524.3,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 14,
+    "labels": [
+     "11 gold",
+     "Bandit's Token",
+     "12 gold",
+     "Bandit's Token",
+     "1 gold"
+    ],
+    "hero": [
+     102.68293688426573,
+     39.944460163984836
+    ]
+   }
+  },
+  {
+   "t": 538.3,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 579.5,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 16,
+    "labels": [
+     "11 gold",
+     "Bandit's Token",
+     "12 gold",
+     "Bandit's Token",
+     "1 gold"
+    ],
+    "hero": [
+     129.0580268059205,
+     88.80585532192157
+    ]
+   }
+  },
+  {
+   "t": 589.3,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 16,
+    "labels": [
+     "11 gold",
+     "Bandit's Token",
+     "12 gold",
+     "Bandit's Token",
+     "1 gold"
+    ],
+    "hero": [
+     128.98970234645466,
+     90.74164993092297
+    ]
+   }
+  },
+  {
+   "t": 615.1,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 16,
+    "labels": [
+     "11 gold",
+     "Bandit's Token",
+     "12 gold",
+     "Bandit's Token",
+     "1 gold"
+    ],
+    "hero": [
+     100.57187015266678,
+     97.15759302606331
+    ]
+   }
+  },
+  {
+   "t": 642.9,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 16,
+    "labels": [
+     "11 gold",
+     "Bandit's Token",
+     "12 gold",
+     "Bandit's Token",
+     "1 gold"
+    ],
+    "hero": [
+     83.53876467806887,
+     118.92566819067152
+    ]
+   }
+  },
+  {
+   "t": 687.3,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 17,
+    "labels": [
+     "11 gold",
+     "Bandit's Token",
+     "12 gold",
+     "Bandit's Token",
+     "1 gold"
+    ],
+    "hero": [
+     59.083814746416294,
+     71.31258153325503
+    ]
+   }
+  },
+  {
+   "t": 689.1,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 710.7,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "step": {
+     "kind": "goal",
+     "text": "The gate is shut. Find its lever: walk up to it and it is pulled.",
+     "to": "The lever"
+    },
+    "pointer": "edge",
+    "level": 6
+   }
+  },
+  {
+   "t": 722.1,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "step": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Smugglers' Cellars.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 6
+   }
+  },
+  {
+   "t": 754.4,
+   "k": "LEVEL",
+   "v": {
+    "level": 7,
+    "place": "dungeon:The Smugglers' Cellars",
+    "minute": 12.6
+   }
+  },
+  {
+   "t": 770.3,
+   "k": "FELL",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "level": 7,
+    "at": [
+     29.3,
+     72.1
+    ],
+    "killed": 31,
+    "panel": "You have fallen You wake in Millbridge in 2 Wake in Millbridge",
+    "near": [
+     "Crake Two-Knives L4 boss"
+    ]
+   }
+  },
+  {
+   "t": 778.2,
+   "k": "woke",
+   "v": {
+    "state": "Millbridge",
+    "toasts": [
+     "You wake in the chapel, your wounds tended. The cellar will be dug anew."
+    ],
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    }
+   }
+  },
+  {
+   "t": 778.2,
+   "k": "ARRIVED",
+   "v": {
+    "place": "town:Millbridge",
+    "from": "dungeon:The Smugglers' Cellars",
+    "level": 7,
+    "secondsThere": 360,
+    "stats": {
+     "deaths": 2,
+     "talks": 0,
+     "fights": 23,
+     "sips": 28,
+     "worn": 0,
+     "points": 0,
+     "pointerTaps": 11,
+     "mapSteps": 277,
+     "stuck": 0,
+     "grabbed": 77,
+     "leftOnFloor": 143,
+     "stickDropped": 0,
+     "gateWalks": 17
+    }
+   }
+  },
+  {
+   "t": 780.7,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 782.4,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 792,
+   "k": "GUIDE",
+   "v": {
+    "place": "town:Millbridge",
+    "step": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": "The old granary cellar"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 793.7,
+   "k": "points spent by hand",
+   "v": 1
+  },
+  {
+   "t": 827,
+   "k": "ARRIVED",
+   "v": {
+    "place": "dungeon:The Old Undercroft",
+    "from": "town:Millbridge",
+    "level": 7,
+    "secondsThere": 49,
+    "stats": {
+     "deaths": 2,
+     "talks": 0,
+     "fights": 23,
+     "sips": 28,
+     "worn": 0,
+     "points": 1,
+     "pointerTaps": 12,
+     "mapSteps": 277,
+     "stuck": 0,
+     "grabbed": 77,
+     "leftOnFloor": 143,
+     "stickDropped": 0,
+     "gateWalks": 17
+    }
+   }
+  },
+  {
+   "t": 829.6,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Old Undercroft. A lever in a side room opens his gate.",
+     "to": null,
+     "quest": "cellar"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 829.6,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Old Undercroft",
+    "step": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Old Undercroft. A lever in a side room opens his gate.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 7
+   }
+  },
+  {
+   "t": 906.3,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 1,
+    "labels": [
+     "18 gold"
+    ],
+    "hero": [
+     50.23796709799756,
+     21.596128848791057
+    ]
+   }
+  },
+  {
+   "t": 914.7,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 1,
+    "labels": [
+     "18 gold"
+    ],
+    "hero": [
+     50.23796709799756,
+     21.596128848791057
+    ]
+   }
+  },
+  {
+   "t": 944.3,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 976.3,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 4,
+    "labels": [
+     "18 gold",
+     "1 gold",
+     "Rat Tail",
+     "Rat Tail"
+    ],
+    "hero": [
+     111.98673124652542,
+     30.363575043372894
+    ]
+   }
+  },
+  {
+   "t": 1007.8,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 6,
+    "labels": [
+     "18 gold",
+     "1 gold",
+     "Rat Tail",
+     "Rat Tail",
+     "14 gold"
+    ],
+    "hero": [
+     166.07368245522073,
+     52.6455891216629
+    ]
+   }
+  },
+  {
+   "t": 1021.2,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 4,
+    "labels": [
+     "18 gold",
+     "1 gold",
+     "Rat Tail",
+     "Rat Tail"
+    ],
+    "hero": [
+     181.33022758450372,
+     50.583128720284954
+    ]
+   }
+  },
+  {
+   "t": 1034.7,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Old Undercroft",
+    "step": {
+     "kind": "goal",
+     "text": "The gate is shut. Find its lever: walk up to it and it is pulled.",
+     "to": "The lever"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 1047.4,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Old Undercroft",
+    "step": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Old Undercroft.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 7
+   }
+  },
+  {
+   "t": 1083.6,
+   "k": "FELL",
+   "v": {
+    "place": "dungeon:The Old Undercroft",
+    "level": 7,
+    "at": [
+     154.6,
+     72.6
+    ],
+    "killed": 18,
+    "panel": "You have fallen You wake in Millbridge in 2 Wake in Millbridge",
+    "near": [
+     "Old Tam the Rat King L4 boss"
+    ]
+   }
+  },
+  {
+   "t": 1091.6,
+   "k": "woke",
+   "v": {
+    "state": "Millbridge",
+    "toasts": [
+     "You wake in the chapel, your wounds tended. The cellar will be dug anew."
+    ],
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    }
+   }
+  },
+  {
+   "t": 1091.6,
+   "k": "ARRIVED",
+   "v": {
+    "place": "town:Millbridge",
+    "from": "dungeon:The Old Undercroft",
+    "level": 7,
+    "secondsThere": 265,
+    "stats": {
+     "deaths": 3,
+     "talks": 0,
+     "fights": 32,
+     "sips": 35,
+     "worn": 0,
+     "points": 1,
+     "pointerTaps": 13,
+     "mapSteps": 427,
+     "stuck": 0,
+     "grabbed": 101,
+     "leftOnFloor": 159,
+     "stickDropped": 0,
+     "gateWalks": 31
+    }
+   }
+  },
+  {
+   "t": 1094.1,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 1095.9,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 1105.5,
+   "k": "GUIDE",
+   "v": {
+    "place": "town:Millbridge",
+    "step": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": "The old granary cellar"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 1137.1,
+   "k": "ARRIVED",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "from": "town:Millbridge",
+    "level": 7,
+    "secondsThere": 45,
+    "stats": {
+     "deaths": 3,
+     "talks": 0,
+     "fights": 32,
+     "sips": 35,
+     "worn": 0,
+     "points": 1,
+     "pointerTaps": 14,
+     "mapSteps": 427,
+     "stuck": 0,
+     "grabbed": 101,
+     "leftOnFloor": 159,
+     "stickDropped": 0,
+     "gateWalks": 31
+    }
+   }
+  },
+  {
+   "t": 1139.7,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Smugglers' Cellars. A lever in a side room opens his gate.",
+     "to": null,
+     "quest": "cellar"
+    },
+    "toasts": [
+     "The Smugglers' Cellars"
+    ]
+   }
+  },
+  {
+   "t": 1139.7,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "step": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Smugglers' Cellars. A lever in a side room opens his gate.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 7
+   }
+  },
+  {
+   "t": 1166.2,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 2,
+    "labels": [
+     "1 gold",
+     "Rat Tail"
+    ],
+    "hero": [
+     142.78868299461598,
+     101.32083077482096
+    ]
+   }
+  },
+  {
+   "t": 1178.8,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 4,
+    "labels": [
+     "1 gold",
+     "Rat Tail",
+     "15 gold",
+     "12 gold"
+    ],
+    "hero": [
+     134.69028889024682,
+     112.15273230554891
+    ]
+   }
+  },
+  {
+   "t": 1211.4,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 2,
+    "labels": [
+     "15 gold",
+     "12 gold"
+    ],
+    "hero": [
+     103.7457226495535,
+     102.35534526163603
+    ]
+   }
+  },
+  {
+   "t": 1243.9,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 4,
+    "labels": [
+     "15 gold",
+     "12 gold",
+     "15 gold",
+     "11 gold"
+    ],
+    "hero": [
+     57.872747353026206,
+     70.34159964006311
+    ]
+   }
+  },
+  {
+   "t": 1261.9,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 2,
+    "labels": [
+     "15 gold",
+     "12 gold"
+    ],
+    "hero": [
+     54.11654196556225,
+     71.1593848603193
+    ]
+   }
+  },
+  {
+   "t": 1263.7,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 1298,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 2,
+    "labels": [
+     "15 gold",
+     "12 gold"
+    ],
+    "hero": [
+     46.872886601037095,
+     48.808224097840316
+    ]
+   }
+  },
+  {
+   "t": 1311.4,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 6,
+    "labels": [
+     "15 gold",
+     "12 gold",
+     "18 gold",
+     "14 gold",
+     "Hardy Chain Gauntlets of the Leech"
+    ],
+    "hero": [
+     62.039782816530554,
+     46.65036963493664
+    ]
+   }
+  },
+  {
+   "t": 1327.7,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 2,
+    "labels": [
+     "15 gold",
+     "12 gold"
+    ],
+    "hero": [
+     72.91571343357165,
+     43.00803892733375
+    ]
+   }
+  },
+  {
+   "t": 1347.2,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 2,
+    "labels": [
+     "15 gold",
+     "12 gold"
+    ],
+    "hero": [
+     75.26864438448584,
+     26.76281796111184
+    ]
+   }
+  },
+  {
+   "t": 1383.5,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 2,
+    "labels": [
+     "15 gold",
+     "12 gold"
+    ],
+    "hero": [
+     46.10472461289756,
+     20.323399100132598
+    ]
+   }
+  },
+  {
+   "t": 1408,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "step": {
+     "kind": "goal",
+     "text": "The gate is shut. Find its lever: walk up to it and it is pulled.",
+     "to": "The lever"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 1412.4,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     313.6640625,
+     110,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 1415.1,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 1429,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     313.6640625,
+     110,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 1433.9,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     313.6640625,
+     110,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 1438.9,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     313.6640625,
+     110,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 1443.8,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     313.6640625,
+     110,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 1448.7,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     313.6640625,
+     110,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 1453.6,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     313.6640625,
+     110,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 1461.2,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     313.6640625,
+     132,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 1471.9,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "step": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Smugglers' Cellars.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 7
+   }
+  },
+  {
+   "t": 1516.7,
+   "k": "FELL",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "level": 7,
+    "at": [
+     124.5,
+     32.8
+    ],
+    "killed": 25,
+    "panel": "You have fallen You wake in Millbridge in 2 Wake in Millbridge",
+    "near": [
+     "Wenna the Collector L4 boss"
+    ]
+   }
+  },
+  {
+   "t": 1524.3,
+   "k": "woke",
+   "v": {
+    "state": "Millbridge",
+    "toasts": [
+     "You wake in the chapel, your wounds tended. The cellar will be dug anew."
+    ],
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    }
+   }
+  },
+  {
+   "t": 1524.3,
+   "k": "ARRIVED",
+   "v": {
+    "place": "town:Millbridge",
+    "from": "dungeon:The Smugglers' Cellars",
+    "level": 7,
+    "secondsThere": 387,
+    "stats": {
+     "deaths": 4,
+     "talks": 0,
+     "fights": 44,
+     "sips": 46,
+     "worn": 0,
+     "points": 1,
+     "pointerTaps": 23,
+     "mapSteps": 581,
+     "stuck": 0,
+     "grabbed": 150,
+     "leftOnFloor": 187,
+     "stickDropped": 0,
+     "gateWalks": 56
+    }
+   }
+  },
+  {
+   "t": 1526.8,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 1528.6,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 1538.6,
+   "k": "GUIDE",
+   "v": {
+    "place": "town:Millbridge",
+    "step": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": "The old granary cellar"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 1571.5,
+   "k": "ARRIVED",
+   "v": {
+    "place": "dungeon:The Flooded Cellars",
+    "from": "town:Millbridge",
+    "level": 7,
+    "secondsThere": 47,
+    "stats": {
+     "deaths": 4,
+     "talks": 0,
+     "fights": 44,
+     "sips": 46,
+     "worn": 0,
+     "points": 1,
+     "pointerTaps": 24,
+     "mapSteps": 581,
+     "stuck": 0,
+     "grabbed": 150,
+     "leftOnFloor": 187,
+     "stickDropped": 0,
+     "gateWalks": 56
+    }
+   }
+  },
+  {
+   "t": 1574.1,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Flooded Cellars. A lever in a side room opens his gate.",
+     "to": null,
+     "quest": "cellar"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 1574.1,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Flooded Cellars",
+    "step": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Flooded Cellars. A lever in a side room opens his gate.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 7
+   }
+  },
+  {
+   "t": 1608.4,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 2,
+    "labels": [
+     "15 gold",
+     "Sturdy Leather Armor of Warding"
+    ],
+    "hero": [
+     20.679225322745555,
+     171.529122388732
+    ]
+   }
+  },
+  {
+   "t": 1649.3,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 2,
+    "labels": [
+     "15 gold",
+     "Sturdy Leather Armor of Warding"
+    ],
+    "hero": [
+     29.74852619489261,
+     128.76767737076298
+    ]
+   }
+  },
+  {
+   "t": 1659.3,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 5,
+    "labels": [
+     "15 gold",
+     "Sturdy Leather Armor of Warding",
+     "16 gold",
+     "Wise Chain Legs of Regeneration",
+     "12 gold"
+    ],
+    "hero": [
+     38.08930349367349,
+     128.63486196495077
+    ]
+   }
+  },
+  {
+   "t": 1690.3,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 7,
+    "labels": [
+     "15 gold",
+     "Sturdy Leather Armor of Warding",
+     "16 gold",
+     "Wise Chain Legs of Regeneration",
+     "12 gold"
+    ],
+    "hero": [
+     39.21942117058237,
+     75.02819533375929
+    ]
+   }
+  },
+  {
+   "t": 1692.1,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 1724.3,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 7,
+    "labels": [
+     "15 gold",
+     "Sturdy Leather Armor of Warding",
+     "16 gold",
+     "Wise Chain Legs of Regeneration",
+     "12 gold"
+    ],
+    "hero": [
+     71.4640053595369,
+     78.68158257668536
+    ]
+   }
+  },
+  {
+   "t": 1830.6,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 7,
+    "labels": [
+     "15 gold",
+     "Sturdy Leather Armor of Warding",
+     "16 gold",
+     "Wise Chain Legs of Regeneration",
+     "12 gold"
+    ],
+    "hero": [
+     70.76679459592984,
+     107.2424962140396
+    ]
+   }
+  },
+  {
+   "t": 1843,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 1870.1,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Flooded Cellars",
+    "step": {
+     "kind": "goal",
+     "text": "The gate is shut. Find its lever: walk up to it and it is pulled.",
+     "to": "The lever"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 1896.3,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Flooded Cellars",
+    "step": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Flooded Cellars.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 7
+   }
+  },
+  {
+   "t": 1934.4,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 8,
+    "labels": [
+     "15 gold",
+     "Sturdy Leather Armor of Warding",
+     "16 gold",
+     "Wise Chain Legs of Regeneration",
+     "12 gold"
+    ],
+    "hero": [
+     111.43230142724792,
+     37.80708351810942
+    ]
+   }
+  },
+  {
+   "t": 1942.3,
+   "k": "FELL",
+   "v": {
+    "place": "dungeon:The Flooded Cellars",
+    "level": 7,
+    "at": [
+     111.4,
+     37.8
+    ],
+    "killed": 30,
+    "panel": "You have fallen You wake in Millbridge in 2 Wake in Millbridge",
+    "near": [
+     "Black Hob the Hammer L4 boss"
+    ]
+   }
+  },
+  {
+   "t": 1950.2,
+   "k": "woke",
+   "v": {
+    "state": "Millbridge",
+    "toasts": [
+     "You wake in the chapel, your wounds tended. The cellar will be dug anew."
+    ],
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    }
+   }
+  },
+  {
+   "t": 1950.2,
+   "k": "ARRIVED",
+   "v": {
+    "place": "town:Millbridge",
+    "from": "dungeon:The Flooded Cellars",
+    "level": 7,
+    "secondsThere": 379,
+    "stats": {
+     "deaths": 5,
+     "talks": 0,
+     "fights": 59,
+     "sips": 61,
+     "worn": 0,
+     "points": 1,
+     "pointerTaps": 25,
+     "mapSteps": 763,
+     "stuck": 0,
+     "grabbed": 201,
+     "leftOnFloor": 225,
+     "stickDropped": 0,
+     "gateWalks": 84
+    }
+   }
+  },
+  {
+   "t": 1952.7,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 1954.5,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 1964.9,
+   "k": "GUIDE",
+   "v": {
+    "place": "town:Millbridge",
+    "step": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": "The old granary cellar"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 1996.4,
+   "k": "ARRIVED",
+   "v": {
+    "place": "dungeon:The Flooded Cellars",
+    "from": "town:Millbridge",
+    "level": 7,
+    "secondsThere": 46,
+    "stats": {
+     "deaths": 5,
+     "talks": 0,
+     "fights": 59,
+     "sips": 61,
+     "worn": 0,
+     "points": 1,
+     "pointerTaps": 26,
+     "mapSteps": 763,
+     "stuck": 0,
+     "grabbed": 201,
+     "leftOnFloor": 225,
+     "stickDropped": 0,
+     "gateWalks": 84
+    }
+   }
+  },
+  {
+   "t": 1998.9,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Flooded Cellars. A lever in a side room opens his gate.",
+     "to": null,
+     "quest": "cellar"
+    },
+    "toasts": [
+     "The Flooded Cellars"
+    ]
+   }
+  },
+  {
+   "t": 1998.9,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Flooded Cellars",
+    "step": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Flooded Cellars. A lever in a side room opens his gate.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 7
+   }
+  },
+  {
+   "t": 2085.1,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 4,
+    "labels": [
+     "1 gold",
+     "1 gold",
+     "Rat Tail",
+     "18 gold"
+    ],
+    "hero": [
+     53.445980039618306,
+     68.01220049741987
+    ]
+   }
+  },
+  {
+   "t": 2111.9,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 4,
+    "labels": [
+     "1 gold",
+     "1 gold",
+     "Rat Tail",
+     "18 gold"
+    ],
+    "hero": [
+     20.7293853858059,
+     50.182431062089826
+    ]
+   }
+  },
+  {
+   "t": 2116.8,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 2160.5,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 4,
+    "labels": [
+     "1 gold",
+     "1 gold",
+     "Rat Tail",
+     "18 gold"
+    ],
+    "hero": [
+     44.21376563517291,
+     21.675539706884518
+    ]
+   }
+  },
+  {
+   "t": 2181,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 4,
+    "labels": [
+     "1 gold",
+     "1 gold",
+     "Rat Tail",
+     "18 gold"
+    ],
+    "hero": [
+     10.819867033686894,
+     19.23155065621058
+    ]
+   }
+  },
+  {
+   "t": 2267.7,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 2414.5,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Flooded Cellars",
+    "step": {
+     "kind": "goal",
+     "text": "The gate is shut. Find its lever: walk up to it and it is pulled.",
+     "to": "The lever"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 2418.3,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 2487.7,
+   "k": "STUCK",
+   "v": {
+    "place": "dungeon:The Flooded Cellars",
+    "at": [
+     17.7,
+     10
+    ],
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "The gate is shut. Find its lever: walk up to it and it is pulled.",
+      "to": {
+       "x": 9,
+       "z": 8.6,
+       "name": "The lever"
+      },
+      "quest": "cellar"
+     },
+     "line": true,
+     "pointer": "over"
+    },
+    "toasts": [],
+    "nearest": null,
+    "hero": {
+     "x": 17.734948722524035,
+     "z": 10.00240743339819,
+     "hp": 146,
+     "maxHp": 146,
+     "level": 7,
+     "dead": false,
+     "moving": true,
+     "follow": false,
+     "gold": 5639,
+     "xp": 2569
+    },
+    "moveTo": {
+     "x": 9,
+     "z": 8.6,
+     "y": -8,
+     "heroY": -8,
+     "walkable": true,
+     "sees": true
+    }
+   }
+  },
+  {
+   "t": 2539.2,
+   "k": "STUCK",
+   "v": {
+    "place": "dungeon:The Flooded Cellars",
+    "at": [
+     15,
+     9
+    ],
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "The gate is shut. Find its lever: walk up to it and it is pulled.",
+      "to": {
+       "x": 9,
+       "z": 8.6,
+       "name": "The lever"
+      },
+      "quest": "cellar"
+     },
+     "line": true,
+     "pointer": "over"
+    },
+    "toasts": [],
+    "nearest": null,
+    "hero": {
+     "x": 15.005898702337245,
+     "z": 9.036951266619097,
+     "hp": 146,
+     "maxHp": 146,
+     "level": 7,
+     "dead": false,
+     "moving": true,
+     "follow": false,
+     "gold": 5639,
+     "xp": 2569
+    },
+    "moveTo": {
+     "x": 15.714281959308245,
+     "z": 2.777476177174357,
+     "y": 0,
+     "heroY": -8,
+     "walkable": false,
+     "sees": false
+    }
+   }
+  },
+  {
+   "t": 2542.4,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Flooded Cellars",
+    "step": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Flooded Cellars.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 7
+   }
+  },
+  {
+   "t": 2569,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 2581.6,
+   "k": "FELL",
+   "v": {
+    "place": "dungeon:The Flooded Cellars",
+    "level": 7,
+    "at": [
+     74.1,
+     18.6
+    ],
+    "killed": 26,
+    "panel": "You have fallen You wake in Millbridge in 2 Wake in Millbridge",
+    "near": [
+     "Road Thug L3 normal",
+     "Mag the Rat King L4 boss",
+     "Bandit Crossbowman L3 normal"
+    ]
+   }
+  },
+  {
+   "t": 2589.2,
+   "k": "woke",
+   "v": {
+    "state": "Millbridge",
+    "toasts": [
+     "You wake in the chapel, your wounds tended. The cellar will be dug anew."
+    ],
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    }
+   }
+  },
+  {
+   "t": 2589.2,
+   "k": "ARRIVED",
+   "v": {
+    "place": "town:Millbridge",
+    "from": "dungeon:The Flooded Cellars",
+    "level": 7,
+    "secondsThere": 593,
+    "stats": {
+     "deaths": 6,
+     "talks": 0,
+     "fights": 70,
+     "sips": 62,
+     "worn": 0,
+     "points": 1,
+     "pointerTaps": 27,
+     "mapSteps": 1081,
+     "stuck": 2,
+     "grabbed": 250,
+     "leftOnFloor": 241,
+     "stickDropped": 0,
+     "gateWalks": 183
+    }
+   }
+  },
+  {
+   "t": 2591.7,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 2593.6,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 2604.2,
+   "k": "GUIDE",
+   "v": {
+    "place": "town:Millbridge",
+    "step": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": "The old granary cellar"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 2635.7,
+   "k": "ARRIVED",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "from": "town:Millbridge",
+    "level": 7,
+    "secondsThere": 47,
+    "stats": {
+     "deaths": 6,
+     "talks": 0,
+     "fights": 70,
+     "sips": 62,
+     "worn": 0,
+     "points": 1,
+     "pointerTaps": 28,
+     "mapSteps": 1081,
+     "stuck": 2,
+     "grabbed": 250,
+     "leftOnFloor": 241,
+     "stickDropped": 0,
+     "gateWalks": 183
+    }
+   }
+  },
+  {
+   "t": 2638.2,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Smugglers' Cellars. A lever in a side room opens his gate.",
+     "to": null,
+     "quest": "cellar"
+    },
+    "toasts": [
+     "The Smugglers' Cellars"
+    ]
+   }
+  },
+  {
+   "t": 2638.2,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "step": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Smugglers' Cellars. A lever in a side room opens his gate.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 7
+   }
+  },
+  {
+   "t": 2703.7,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 2,
+    "labels": [
+     "3 gold",
+     "Rat Tail"
+    ],
+    "hero": [
+     11.085641894583873,
+     104.78805176957694
+    ]
+   }
+  },
+  {
+   "t": 2723.8,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 2,
+    "labels": [
+     "3 gold",
+     "Rat Tail"
+    ],
+    "hero": [
+     45.379866786124765,
+     106.9919678532371
+    ]
+   }
+  },
+  {
+   "t": 2765.8,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 2,
+    "labels": [
+     "3 gold",
+     "Rat Tail"
+    ],
+    "hero": [
+     46.02989378770826,
+     52.970966460565656
+    ]
+   }
+  },
+  {
+   "t": 2767.7,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 2792.8,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 6,
+    "labels": [
+     "3 gold",
+     "Rat Tail",
+     "15 gold",
+     "Smouldering Ring of Vitality",
+     "15 gold"
+    ],
+    "hero": [
+     65.0784148132986,
+     50.677000163526344
+    ]
+   }
+  },
+  {
+   "t": 2808.7,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 2,
+    "labels": [
+     "3 gold",
+     "Rat Tail"
+    ],
+    "hero": [
+     78.7909472931064,
+     49.587919697773074
+    ]
+   }
+  },
+  {
+   "t": 2826,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 2,
+    "labels": [
+     "3 gold",
+     "Rat Tail"
+    ],
+    "hero": [
+     72.61314101482395,
+     33.10485724127122
+    ]
+   }
+  },
+  {
+   "t": 2851.7,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 2,
+    "labels": [
+     "3 gold",
+     "Rat Tail"
+    ],
+    "hero": [
+     111.8919869533846,
+     18.420105717773538
+    ]
+   }
+  },
+  {
+   "t": 2873,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 4,
+    "labels": [
+     "3 gold",
+     "Rat Tail",
+     "15 gold",
+     "Bandit's Token"
+    ],
+    "hero": [
+     109.58447461683494,
+     48.03099212541596
+    ]
+   }
+  },
+  {
+   "t": 2881.4,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 4,
+    "labels": [
+     "3 gold",
+     "Rat Tail",
+     "15 gold",
+     "Bandit's Token"
+    ],
+    "hero": [
+     109.58447461683494,
+     48.03099212541596
+    ]
+   }
+  },
+  {
+   "t": 2886.3,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "step": {
+     "kind": "goal",
+     "text": "The gate is shut. Find its lever: walk up to it and it is pulled.",
+     "to": "The lever"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 2890.6,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     274.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 2895.5,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     274.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 2900.4,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     274.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 2905.6,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     274.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 2910.6,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     274.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 2915.5,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     274.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 2918.2,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 2933.3,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     274.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 2941.3,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     275.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 2949.3,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     273.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 2957.3,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     271.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 2966.3,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     284.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 2974.3,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     284.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 2982.2,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     284.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 2990.2,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     308,
+     227.078125,
+     38,
+     38
+    ],
+    "on": {}
+   }
+  },
+  {
+   "t": 2993.5,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "step": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Smugglers' Cellars.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 7
+   }
+  },
+  {
+   "t": 3028.4,
+   "k": "FELL",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "level": 7,
+    "at": [
+     104.5,
+     76
+    ],
+    "killed": 26,
+    "panel": "You have fallen You wake in Millbridge in 2 Wake in Millbridge",
+    "near": [
+     "Big Nell Two-Knives L4 boss"
+    ]
+   }
+  },
+  {
+   "t": 3036.6,
+   "k": "woke",
+   "v": {
+    "state": "Millbridge",
+    "toasts": [
+     "You wake in the chapel, your wounds tended. The cellar will be dug anew."
+    ],
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    }
+   }
+  },
+  {
+   "t": 3036.6,
+   "k": "ARRIVED",
+   "v": {
+    "place": "town:Millbridge",
+    "from": "dungeon:The Smugglers' Cellars",
+    "level": 7,
+    "secondsThere": 401,
+    "stats": {
+     "deaths": 7,
+     "talks": 0,
+     "fights": 84,
+     "sips": 74,
+     "worn": 0,
+     "points": 1,
+     "pointerTaps": 42,
+     "mapSteps": 1220,
+     "stuck": 2,
+     "grabbed": 293,
+     "leftOnFloor": 267,
+     "stickDropped": 0,
+     "gateWalks": 188
+    }
+   }
+  },
+  {
+   "t": 3039.1,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 3041,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 3052.1,
+   "k": "GUIDE",
+   "v": {
+    "place": "town:Millbridge",
+    "step": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": "The old granary cellar"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 3083.6,
+   "k": "ARRIVED",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "from": "town:Millbridge",
+    "level": 7,
+    "secondsThere": 47,
+    "stats": {
+     "deaths": 7,
+     "talks": 0,
+     "fights": 84,
+     "sips": 74,
+     "worn": 0,
+     "points": 1,
+     "pointerTaps": 43,
+     "mapSteps": 1220,
+     "stuck": 2,
+     "grabbed": 293,
+     "leftOnFloor": 267,
+     "stickDropped": 0,
+     "gateWalks": 188
+    }
+   }
+  },
+  {
+   "t": 3086.2,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Smugglers' Cellars. A lever in a side room opens his gate.",
+     "to": null,
+     "quest": "cellar"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 3086.2,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "step": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Smugglers' Cellars. A lever in a side room opens his gate.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 7
+   }
+  },
+  {
+   "t": 3122,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 6,
+    "labels": [
+     "13 gold",
+     "8 gold",
+     "Chain Shirt",
+     "Bandit's Token",
+     "11 gold"
+    ],
+    "hero": [
+     46.629945534456745,
+     48.35913651551299
+    ]
+   }
+  },
+  {
+   "t": 3154.2,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 10,
+    "labels": [
+     "13 gold",
+     "8 gold",
+     "Chain Shirt",
+     "Bandit's Token",
+     "11 gold"
+    ],
+    "hero": [
+     115.63620767094348,
+     51.080773492767555
+    ]
+   }
+  },
+  {
+   "t": 3169.2,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 7,
+    "labels": [
+     "13 gold",
+     "8 gold",
+     "Chain Shirt",
+     "Bandit's Token",
+     "11 gold"
+    ],
+    "hero": [
+     129.82030809238958,
+     49.490306263287934
+    ]
+   }
+  },
+  {
+   "t": 3182.4,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 9,
+    "labels": [
+     "13 gold",
+     "8 gold",
+     "Chain Shirt",
+     "Bandit's Token",
+     "11 gold"
+    ],
+    "hero": [
+     128.5863181633148,
+     65.37769445477842
+    ]
+   }
+  },
+  {
+   "t": 3198.3,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 7,
+    "labels": [
+     "13 gold",
+     "8 gold",
+     "Chain Shirt",
+     "Bandit's Token",
+     "11 gold"
+    ],
+    "hero": [
+     123.39813366247641,
+     76.44628006632252
+    ]
+   }
+  },
+  {
+   "t": 3204.2,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 3236.1,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 7,
+    "labels": [
+     "13 gold",
+     "8 gold",
+     "Chain Shirt",
+     "Bandit's Token",
+     "11 gold"
+    ],
+    "hero": [
+     116.74344964754303,
+     103.98143409669878
+    ]
+   }
+  },
+  {
+   "t": 3259.6,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 7,
+    "labels": [
+     "13 gold",
+     "8 gold",
+     "Chain Shirt",
+     "Bandit's Token",
+     "11 gold"
+    ],
+    "hero": [
+     147.40391418305353,
+     103.31582253811102
+    ]
+   }
+  },
+  {
+   "t": 3274.9,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "step": {
+     "kind": "goal",
+     "text": "The gate is shut. Find its lever: walk up to it and it is pulled.",
+     "to": "The lever"
+    },
+    "pointer": null,
+    "level": 7
+   }
+  },
+  {
+   "t": 3324.5,
+   "k": "STUCK",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "at": [
+     129.5,
+     115.6
+    ],
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "The gate is shut. Find its lever: walk up to it and it is pulled.",
+      "to": {
+       "x": 157,
+       "z": 94.6,
+       "name": "The lever"
+      },
+      "quest": "cellar"
+     },
+     "line": true,
+     "pointer": null
+    },
+    "toasts": [],
+    "nearest": null,
+    "hero": {
+     "x": 129.4808750106475,
+     "z": 115.59788338223561,
+     "hp": 146,
+     "maxHp": 146,
+     "level": 7,
+     "dead": false,
+     "moving": true,
+     "follow": false,
+     "gold": 6092,
+     "xp": 2574
+    },
+    "moveTo": {
+     "x": 137.24156748579225,
+     "z": 117.15647793152189,
+     "y": 0,
+     "heroY": -8,
+     "walkable": false,
+     "sees": false
+    }
+   }
+  },
+  {
+   "t": 3340.7,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "step": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Smugglers' Cellars.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 7
+   }
+  },
+  {
+   "t": 3354.6,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 3394,
+   "k": "FELL",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "level": 7,
+    "at": [
+     118.7,
+     130.5
+    ],
+    "killed": 18,
+    "panel": "You have fallen You wake in Millbridge in 2 Wake in Millbridge",
+    "near": [
+     "Crake of the Cellars L4 boss"
+    ]
+   }
+  },
+  {
+   "t": 3401.7,
+   "k": "woke",
+   "v": {
+    "state": "Millbridge",
+    "toasts": [
+     "You wake in the chapel, your wounds tended. The cellar will be dug anew."
+    ],
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    }
+   }
+  },
+  {
+   "t": 3401.7,
+   "k": "ARRIVED",
+   "v": {
+    "place": "town:Millbridge",
+    "from": "dungeon:The Smugglers' Cellars",
+    "level": 7,
+    "secondsThere": 318,
+    "stats": {
+     "deaths": 8,
+     "talks": 0,
+     "fights": 93,
+     "sips": 83,
+     "worn": 0,
+     "points": 1,
+     "pointerTaps": 43,
+     "mapSteps": 1340,
+     "stuck": 3,
+     "grabbed": 316,
+     "leftOnFloor": 320,
+     "stickDropped": 0,
+     "gateWalks": 203
+    }
+   }
+  },
+  {
+   "t": 3404.2,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 3406.1,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 3417.3,
+   "k": "GUIDE",
+   "v": {
+    "place": "town:Millbridge",
+    "step": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": "The old granary cellar"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 3450.2,
+   "k": "ARRIVED",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "from": "town:Millbridge",
+    "level": 7,
+    "secondsThere": 48,
+    "stats": {
+     "deaths": 8,
+     "talks": 0,
+     "fights": 93,
+     "sips": 83,
+     "worn": 0,
+     "points": 1,
+     "pointerTaps": 44,
+     "mapSteps": 1340,
+     "stuck": 3,
+     "grabbed": 316,
+     "leftOnFloor": 320,
+     "stickDropped": 0,
+     "gateWalks": 203
+    }
+   }
+  },
+  {
+   "t": 3452.7,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Smugglers' Cellars. A lever in a side room opens his gate.",
+     "to": null,
+     "quest": "cellar"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 3453.1,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "step": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Smugglers' Cellars. A lever in a side room opens his gate.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 7
+   }
+  },
+  {
+   "t": 3526.3,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 3,
+    "labels": [
+     "3 gold",
+     "Rat Tail",
+     "Rat Tail"
+    ],
+    "hero": [
+     27.151252027359092,
+     65.3156527114904
+    ]
+   }
+  },
+  {
+   "t": 3546.4,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 3,
+    "labels": [
+     "3 gold",
+     "Rat Tail",
+     "Rat Tail"
+    ],
+    "hero": [
+     20.422951178815588,
+     92.22232488978412
+    ]
+   }
+  },
+  {
+   "t": 3572.2,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 3,
+    "labels": [
+     "3 gold",
+     "Rat Tail",
+     "Rat Tail"
+    ],
+    "hero": [
+     49.91280474899986,
+     93.83559503733903
+    ]
+   }
+  },
+  {
+   "t": 3574.1,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 3616.3,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 3,
+    "labels": [
+     "3 gold",
+     "Rat Tail",
+     "Rat Tail"
+    ],
+    "hero": [
+     23.807855203423124,
+     126.79129038420037
+    ]
+   }
+  },
+  {
+   "t": 3646.2,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "step": {
+     "kind": "goal",
+     "text": "The gate is shut. Find its lever: walk up to it and it is pulled.",
+     "to": "The lever"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 3650.6,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     266.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 3655.5,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     266.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 3660.4,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     266.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 3665.3,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     266.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 3670.6,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     266.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 3675.5,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     266.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 3680.4,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     266.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 3688.4,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     273.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 3696.4,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     299.6640625,
+     107,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 3704.4,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     313.6640625,
+     117,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 3712.4,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     313.6640625,
+     127,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 3720.3,
+   "k": "the arrow would not take a tap",
+   "v": {
+    "box": [
+     313.6640625,
+     136,
+     40.671875,
+     58
+    ],
+    "on": "dm-mm-btn"
+   }
+  },
+  {
+   "t": 3724.1,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 3739.1,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "step": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Smugglers' Cellars.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 7
+   }
+  },
+  {
+   "t": 3776.4,
+   "k": "FELL",
+   "v": {
+    "place": "dungeon:The Smugglers' Cellars",
+    "level": 7,
+    "at": [
+     97.5,
+     93.1
+    ],
+    "killed": 25,
+    "panel": "You have fallen You wake in Millbridge in 2 Wake in Millbridge",
+    "near": [
+     "Wenna the Smuggler L4 boss"
+    ]
+   }
+  },
+  {
+   "t": 3784.3,
+   "k": "woke",
+   "v": {
+    "state": "Millbridge",
+    "toasts": [
+     "You wake in the chapel, your wounds tended. The cellar will be dug anew."
+    ],
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    }
+   }
+  },
+  {
+   "t": 3784.3,
+   "k": "ARRIVED",
+   "v": {
+    "place": "town:Millbridge",
+    "from": "dungeon:The Smugglers' Cellars",
+    "level": 7,
+    "secondsThere": 334,
+    "stats": {
+     "deaths": 9,
+     "talks": 0,
+     "fights": 102,
+     "sips": 91,
+     "worn": 0,
+     "points": 1,
+     "pointerTaps": 57,
+     "mapSteps": 1474,
+     "stuck": 3,
+     "grabbed": 351,
+     "leftOnFloor": 332,
+     "stickDropped": 0,
+     "gateWalks": 234
+    }
+   }
+  },
+  {
+   "t": 3786.8,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 3788.8,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 3800.6,
+   "k": "GUIDE",
+   "v": {
+    "place": "town:Millbridge",
+    "step": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": "The old granary cellar"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 3833.3,
+   "k": "ARRIVED",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "from": "town:Millbridge",
+    "level": 7,
+    "secondsThere": 49,
+    "stats": {
+     "deaths": 9,
+     "talks": 0,
+     "fights": 102,
+     "sips": 91,
+     "worn": 0,
+     "points": 1,
+     "pointerTaps": 58,
+     "mapSteps": 1474,
+     "stuck": 3,
+     "grabbed": 351,
+     "leftOnFloor": 332,
+     "stickDropped": 0,
+     "gateWalks": 234
+    }
+   }
+  },
+  {
+   "t": 3835.9,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+     "to": null,
+     "quest": "cellar"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 3835.9,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "step": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 7
+   }
+  },
+  {
+   "t": 3952.2,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 5,
+    "labels": [
+     "12 gold",
+     "14 gold",
+     "Chain Boots of the Wanderer",
+     "12 gold",
+     "Leather Legs of Vitality"
+    ],
+    "hero": [
+     65.32719511593704,
+     90.15276650718877
+    ]
+   }
+  },
+  {
+   "t": 3954.2,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 3984.4,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 9,
+    "labels": [
+     "12 gold",
+     "14 gold",
+     "Chain Boots of the Wanderer",
+     "12 gold",
+     "Leather Legs of Vitality"
+    ],
+    "hero": [
+     43.894102083530136,
+     81.67442834822687
+    ]
+   }
+  },
+  {
+   "t": 4003.3,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 5,
+    "labels": [
+     "12 gold",
+     "14 gold",
+     "Chain Boots of the Wanderer",
+     "12 gold",
+     "Leather Legs of Vitality"
+    ],
+    "hero": [
+     33.24140033512683,
+     89.0853784386048
+    ]
+   }
+  },
+  {
+   "t": 4003.3,
+   "k": "END",
+   "v": {
+    "seconds": 4003.3,
+    "place": "dungeon:The Drowned Storerooms",
+    "state": {
+     "kind": "dungeon",
+     "name": "The Drowned Storerooms",
+     "zone": "Millbridge",
+     "owner": "millbridge",
+     "template": "cellars",
+     "seed": 35622,
+     "level": 7,
+     "hp": 146,
+     "maxHp": 146,
+     "mp": 66,
+     "at": [
+      33.2,
+      89.1
+     ],
+     "monsters": 10,
+     "killed": 18,
+     "cleared": false,
+     "drops": 5,
+     "dead": false,
+     "target": null,
+     "bar": [
+      "multi_shot"
+     ],
+     "cam": {
+      "x": 33.241400335126855,
+      "z": 89.08537843860476,
+      "y": -8,
+      "yaw": 0.7853981633974483,
+      "pitch": 0.9773843811168246,
+      "distance": 27,
+      "lx": 0,
+      "lz": 0
+     },
+     "deep": null
+    },
+    "guide": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+     "to": null,
+     "quest": "cellar"
+    },
+    "stats": {
+     "deaths": 9,
+     "talks": 0,
+     "fights": 111,
+     "sips": 91,
+     "worn": 0,
+     "points": 1,
+     "pointerTaps": 58,
+     "mapSteps": 1558,
+     "stuck": 3,
+     "grabbed": 381,
+     "leftOnFloor": 351,
+     "stickDropped": 0,
+     "gateWalks": 234
+    },
+    "quests": {
+     "quests": {
+      "cellar": {
+       "state": "active"
+      }
+     },
+     "waystones": [
+      "millbridge"
+     ]
+    },
+    "toastLog": [
+     [
+      29,
+      "You wake at the inn"
+     ],
+     [
+      63,
+      "The Drowned Storerooms"
+     ],
+     [
+      103,
+      "Sturdy Ring of Focus"
+     ],
+     [
+      110,
+      "Sturdy Leather Boots of the Bulwark"
+     ],
+     [
+      113,
+      "Bandit's Token"
+     ],
+     [
+      139,
+      "Savage Dagger of Force"
+     ],
+     [
+      141,
+      "Rat Tail"
+     ],
+     [
+      166,
+      "Bandit's Token"
+     ],
+     [
+      170,
+      "Hardy Robes of Vitality"
+     ],
+     [
+      170,
+      "Reinforced Dagger of Quickness"
+     ],
+     [
+      212,
+      "Rat Tail"
+     ],
+     [
+      241,
+      "Wand"
+     ],
+     [
+      311,
+      "You pull the lever. Somewhere a gate grinds open."
+     ],
+     [
+      370,
+      "You wake at the chapel"
+     ],
+     [
+      370,
+      "You wake in the chapel, your wounds tended. The cellar will be dug anew."
+     ],
+     [
+      418,
+      "The Smugglers' Cellars"
+     ],
+     [
+      452,
+      "Chain Legs"
+     ],
+     [
+      488,
+      "Bandit's Token"
+     ],
+     [
+      581,
+      "Envenomed Dagger of Warding"
+     ],
+     [
+      582,
+      "Wise Ring of Focus"
+     ],
+     [
+      604,
+      "Chain Boots"
+     ],
+     [
+      608,
+      "Hardy Chain Legs of Vitality"
+     ],
+     [
+      630,
+      "Hardy Sword of Wounding"
+     ],
+     [
+      633,
+      "Frosted Staff"
+     ],
+     [
+      635,
+      "Hardy Ring of Evasion"
+     ],
+     [
+      660,
+      "Hardy Chain Legs"
+     ],
+     [
+      663,
+      "Jagged Dagger"
+     ],
+     [
+      664,
+      "Bandit's Token"
+     ],
+     [
+      680,
+      "Rat Tail"
+     ],
+     [
+      721,
+      "You pull the lever. Somewhere a gate grinds open."
+     ],
+     [
+      775,
+      "You wake at the chapel"
+     ],
+     [
+      775,
+      "You wake in the chapel, your wounds tended. The cellar will be dug anew."
+     ],
+     [
+      826,
+      "The Old Undercroft"
+     ],
+     [
+      842,
+      "Sturdy Leather Boots of Focus"
+     ],
+     [
+      843,
+      "Bandit's Token"
+     ],
+     [
+      851,
+      "Reinforced Quiver of Evasion"
+     ],
+     [
+      865,
+      "Smouldering Ring of Regeneration"
+     ],
+     [
+      870,
+      "Rat Tail"
+     ],
+     [
+      907,
+      "Rat Tail"
+     ],
+     [
+      967,
+      "Swift Chain Boots of the Hauberk"
+     ],
+     [
+      969,
+      "Shortbow"
+     ],
+     [
+      1012,
+      "Rat Tail"
+     ],
+     [
+      1047,
+      "You pull the lever. Somewhere a gate grinds open."
+     ],
+     [
+      1089,
+      "You wake at the chapel"
+     ],
+     [
+      1089,
+      "You wake in the chapel, your wounds tended. The cellar will be dug anew."
+     ],
+     [
+      1137,
+      "The Smugglers' Cellars"
+     ],
+     [
+      1155,
+      "Envenomed Dagger"
+     ],
+     [
+      1157,
+      "Rat Tail"
+     ],
+     [
+      1196,
+      "Rat Tail"
+     ],
+     [
+      1202,
+      "Rat Tail"
+     ],
+     [
+      1253,
+      "Smouldering Scepter of the Wellspring"
+     ],
+     [
+      1254,
+      "Bandit's Token"
+     ],
+     [
+      1284,
+      "Smouldering Leather Gauntlets of Regeneration"
+     ],
+     [
+      1289,
+      "Chain Boots of the Wanderer"
+     ],
+     [
+      1291,
+      "Envenomed Leather Gauntlets of Regeneration"
+     ],
+     [
+      1317,
+      "Hardy Chain Gauntlets of the Leech"
+     ],
+     [
+      1319,
+      "Bandit's Token"
+     ],
+     [
+      1321,
+      "Rat Tail"
+     ],
+     [
+      1338,
+      "Spear"
+     ],
+     [
+      1340,
+      "Linen Leggings"
+     ],
+     [
+      1373,
+      "Bandit's Token"
+     ],
+     [
+      1376,
+      "Robes"
+     ],
+     [
+      1471,
+      "You pull the lever. Somewhere a gate grinds open."
+     ],
+     [
+      1522,
+      "You wake at the chapel"
+     ],
+     [
+      1522,
+      "You wake in the chapel, your wounds tended. The cellar will be dug anew."
+     ],
+     [
+      1570,
+      "The Flooded Cellars"
+     ],
+     [
+      1588,
+      "Rat Tail"
+     ],
+     [
+      1592,
+      "Rat Tail"
+     ],
+     [
+      1601,
+      "Sturdy Wand of Hindering"
+     ],
+     [
+      1635,
+      "Spear"
+     ],
+     [
+      1637,
+      "Smouldering Scepter of Warding"
+     ],
+     [
+      1639,
+      "Bandit's Token"
+     ],
+     [
+      1642,
+      "Bandit's Token"
+     ],
+     [
+      1660,
+      "You lift the bar. The door is open: a shorter way back."
+     ],
+     [
+      1683,
+      "Bandit's Token"
+     ],
+     [
+      1714,
+      "Scepter"
+     ],
+     [
+      1737,
+      "Dagger"
+     ],
+     [
+      1739,
+      "Jagged Greataxe of Quickness"
+     ],
+     [
+      1740,
+      "Bandit's Token"
+     ],
+     [
+      1744,
+      "Leather Armor of the Shieldbearer"
+     ],
+     [
+      1761,
+      "Bandit's Token"
+     ],
+     [
+      1818,
+      "Quiver"
+     ],
+     [
+      1822,
+      "Sturdy Leather Legs of Vitality"
+     ],
+     [
+      1823,
+      "Bandit's Token"
+     ],
+     [
+      1896,
+      "You pull the lever. Somewhere a gate grinds open."
+     ],
+     [
+      1947,
+      "You wake at the chapel"
+     ],
+     [
+      1947,
+      "You wake in the chapel, your wounds tended. The cellar will be dug anew."
+     ],
+     [
+      1996,
+      "The Flooded Cellars"
+     ],
+     [
+      2011,
+      "Bandit's Token"
+     ],
+     [
+      2013,
+      "Rat Tail"
+     ],
+     [
+      2027,
+      "Jagged Iron Mace of the Wellspring"
+     ],
+     [
+      2028,
+      "Bandit's Token"
+     ],
+     [
+      2064,
+      "Bandit's Token"
+     ],
+     [
+      2065,
+      "Frosted Wand of Evasion"
+     ],
+     [
+      2070,
+      "Reinforced Chain Shirt of Vitality"
+     ],
+     [
+      2072,
+      "Leather Armor"
+     ],
+     [
+      2099,
+      "Smouldering Ring of Fortune"
+     ],
+     [
+      2100,
+      "Bandit's Token"
+     ],
+     [
+      2105,
+      "Rat Tail"
+     ],
+     [
+      2174,
+      "Rat Tail"
+     ],
+     [
+      2216,
+      "Rat Tail"
+     ],
+     [
+      2542,
+      "You pull the lever. Somewhere a gate grinds open."
+     ],
+     [
+      2586,
+      "You wake at the chapel"
+     ],
+     [
+      2586,
+      "You wake in the chapel, your wounds tended. The cellar will be dug anew."
+     ],
+     [
+      2636,
+      "The Smugglers' Cellars"
+     ],
+     [
+      2659,
+      "Jagged Spear"
+     ],
+     [
+      2685,
+      "Sword"
+     ],
+     [
+      2686,
+      "Bandit's Token"
+     ],
+     [
+      2694,
+      "Rat Tail"
+     ],
+     [
+      2696,
+      "Rat Tail"
+     ],
+     [
+      2752,
+      "Wise Chain Boots of Haste"
+     ],
+     [
+      2753,
+      "Bandit's Token"
+     ],
+     [
+      2755,
+      "Bandit's Token"
+     ],
+     [
+      2757,
+      "Quarterstaff"
+     ],
+     [
+      2759,
+      "Quarterstaff"
+     ],
+     [
+      2797,
+      "Smouldering Ring of Vitality"
+     ],
+     [
+      2799,
+      "Bandit's Token"
+     ],
+     [
+      2802,
+      "Rat Tail"
+     ],
+     [
+      2817,
+      "Envenomed Dagger of Hindering"
+     ],
+     [
+      2844,
+      "Bandit's Token"
+     ],
+     [
+      2866,
+      "Frosted Staff of Hindering"
+     ],
+     [
+      2874,
+      "Rat Tail"
+     ],
+     [
+      2993,
+      "You pull the lever. Somewhere a gate grinds open."
+     ],
+     [
+      3034,
+      "You wake at the chapel"
+     ],
+     [
+      3034,
+      "You wake in the chapel, your wounds tended. The cellar will be dug anew."
+     ],
+     [
+      3084,
+      "The Smugglers' Cellars"
+     ],
+     [
+      3115,
+      "Wise Quiver"
+     ],
+     [
+      3156,
+      "Frosted Spear of Quickness"
+     ],
+     [
+      3161,
+      "Sword of Force"
+     ],
+     [
+      3162,
+      "Bandit's Token"
+     ],
+     [
+      3189,
+      "Rat Tail"
+     ],
+     [
+      3226,
+      "Wand"
+     ],
+     [
+      3229,
+      "Bandit's Token"
+     ],
+     [
+      3252,
+      "Frosted Dagger of Wounding"
+     ],
+     [
+      3340,
+      "You pull the lever. Somewhere a gate grinds open."
+     ],
+     [
+      3399,
+      "You wake at the chapel"
+     ],
+     [
+      3399,
+      "You wake in the chapel, your wounds tended. The cellar will be dug anew."
+     ],
+     [
+      3449,
+      "The Smugglers' Cellars"
+     ],
+     [
+      3467,
+      "Envenomed Sword of Warding"
+     ],
+     [
+      3468,
+      "Robes"
+     ],
+     [
+      3470,
+      "Bandit's Token"
+     ],
+     [
+      3480,
+      "Quick-tongued Staff"
+     ],
+     [
+      3487,
+      "Rat Tail"
+     ],
+     [
+      3494,
+      "Bandit's Token"
+     ],
+     [
+      3518,
+      "Swift Ring of Axes"
+     ],
+     [
+      3519,
+      "Frosted Wand of Fortune"
+     ],
+     [
+      3538,
+      "Bandit's Token"
+     ],
+     [
+      3539,
+      "Ring of Focus"
+     ],
+     [
+      3564,
+      "Bandit's Token"
+     ],
+     [
+      3607,
+      "Sword"
+     ],
+     [
+      3609,
+      "Bandit's Token"
+     ],
+     [
+      3739,
+      "You pull the lever. Somewhere a gate grinds open."
+     ],
+     [
+      3782,
+      "You wake at the chapel"
+     ],
+     [
+      3782,
+      "You wake in the chapel, your wounds tended. The cellar will be dug anew."
+     ],
+     [
+      3832,
+      "The Drowned Storerooms"
+     ],
+     [
+      3852,
+      "Rat Tail"
+     ],
+     [
+      3856,
+      "Sword of Wounding"
+     ],
+     [
+      3867,
+      "Sturdy Quiver of Warding"
+     ],
+     [
+      3905,
+      "Bandit's Token"
+     ],
+     [
+      3910,
+      "Bandit's Token"
+     ],
+     [
+      3934,
+      "Wise Chain Boots of Vitality"
+     ],
+     [
+      3935,
+      "Humming Scepter"
+     ],
+     [
+      3936,
+      "Bandit's Token"
+     ],
+     [
+      3991,
+      "Bandit's Token"
+     ],
+     [
+      3993,
+      "Bandit's Token"
+     ],
+     [
+      3996,
+      "Rat Tail"
+     ]
+    ]
+   }
+  },
+  {
+   "t": 4003.5,
+   "k": "errors",
+   "v": []
+  }
+ ],
+ "errors": []
+}

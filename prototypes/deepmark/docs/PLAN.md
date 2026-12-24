@@ -101,6 +101,29 @@ steps.
   - Each passive's glyph and colour (`skill-trees.json passiveIcons`): Icon Kit glyphs that exist, colour by what it does.
   - A tap on the guide's arrow also talks to / uses what it walks to; a walk ordered that way stops at the first blow.
 
+- **Round D16 (ranged mashers, two more fens, a real act-1 run on a phone, the Stonecross wake), owner away — every one of these is a guess:**
+  - **Levers are pulled by walking up to them** (`js/rules/gates.js`: a lever or a bar within 2.6 m, a cracked wall within
+    3.2 m). Every dungeon of two floors or more has shut its boss's room behind a portcullis since round D1 and nothing in
+    Deepmark could pull the lever: no boss could be reached on foot. A top-down game has no "use" on a wall, so a touch does it.
+  - The guide inside a dungeon: "…A lever in a side room opens his gate." from the way in; once the hero has stood within
+    11 m of the shut gate the gold arrow shows the lever — the one arrow inside a dungeon (D14 said none: "finding the way
+    is the game"; a lever in a dark side room on a phone is not that).
+  - **The first cellar never grows past a level-1 hero's version** (`world.json firstCellar.heroCap` 1). D15 had it grow
+    with the hero ("come back stronger and they are stronger"); a hero who fell and came back met a harder cellar each time.
+  - **"A fresh start"** (`ranks.json classStart`): the ranger +20 health and +40 % bow damage, the rogue +15 and +20 % melee,
+    the bard +18 and +30 % melee, in full to level 3, fading, gone at level 6. Its name and numbers are mine.
+  - **The flask fills from the spares every 8 s out of a fight** (`world.json flask`; Oathwild's 30 s is untouched).
+  - Mirewood and the Greymere shore take the Reedwater's reed rule; their far reeds stop at × 1.2 (their own tallest), not 1.4.
+  - A fallen hero in Stonecross and Highmere wakes at [-37, 0.5] on the high street looking east (it was [-43.5, 0.5], 12 m
+    from the west gate); Millbridge's wake looks east too. After a fall out of doors the wake's words leave the cellar out.
+  - **The first cellar's boss and his guards carry 45 % health and 25 % damage of their share** (`firstCellar.boss`), set for a
+    new hero in the starter kit who dodges nothing. D15's What's new said "its master is as tough as before"; he is not now.
+  - A long walk goes straight only when a hero's width of floor is clear (it stuck on door corners); the gold arrow and the
+    foes' edge arrows keep below 230 px on a portrait phone (under the frame, the guide line and the corner map).
+  - The bag's card shows "You cannot wear this yet" and the reason in place of a live Wear button.
+  - Phones: the level card is a wide band under the guide line (not a tall column over the hero); the target's frame cuts a
+    long name short instead of running off the screen.
+
 ## §1 What is shared and what is Deepmark's own
 
 | Part | From | How |
@@ -763,5 +786,21 @@ dungeons" — our own words and numbers (illustrative, in `data/world.json endle
     the guide alone): the arrow's tap now talks / uses (`guide.js`), a guide walk stops at the first blow (`play.js`), the
     fallen panel's words by place (`hud.js`).
   - **Tests**: `d15.test` (5), `d15-flow.mjs` desktop + phone, the unit suite, `town-flow`, `d14-flow`.
-- **Next** — publish D15 (page + room server); a real-phone look; the reeds of Mirewood and Greymere; an act 4.
+- **D16 (2026-12-24) — act 1 on a phone for real** (the walk, what it found ranked, and the numbers: `docs/feel-log.md` D16). What landed:
+  - **Gates** (`js/rules/gates.js`, pure; `play.js` dungeon place, `room.js` + `party.js` `gate` message, `placeMsg.gates`):
+    levers, bars and cracked walls open at a hero's touch; `nextstep.js` + `guide.js` `barred` (the hint, then the arrow).
+    Before it no boss of a two-floor dungeon could be reached on foot.
+  - **The first cellar** (`world.json firstCellar`: `heroCap` 1, `boss` { hp 0.45, dmg 0.25 }; `spawns.js`), **the flask**
+    (`world.json flask.refillSeconds` 8; `boot.js`), **A fresh start** (`ranks.json classStart`; `ranks.js classStart`).
+  - **Walking** (`sim-place.js` dungeon `towards`: three sight lines a hero's width apart), **the arrow's room** (`hud.js clearRect`),
+    **the bag card** (`ui.js wearButton`), phone level card + target frame (`deepmark.css`), the wake's words out of doors
+    (`journey.js afterDescent outdoors`).
+  - **Reeds** (`fields.json mirewood / greymere`: `cover` + `scatter.reeds.bands`), **the wake** (`town.json` `arrive.died`
+    of the three towns).
+  - **Sims**: `masher-sim` `--level N` (a hero who comes back), `--zone` (any place's first dungeon), `--d15`; `boss-sim --act first`
+    (the cellar's master and the barrow's Sexton, never fought by a sim before), `starterHero`, `fightBoss` `char`.
+  - **Tests**: `d16.test` (10), `net.test` D16 (the room opens a gate, tells every page, late joiners), `d16-flow.mjs`
+    (reeds, wake, lever, phone card + frame; desktop + phone), `d16-eyes.mjs` (the walker), the unit suite, `d15-flow`, `coop-flow`.
+- **Next** — publish D16 (page + room server: a party cannot open a gate without the deploy); the barrow for a hero in a poor
+  kit; the bag's order; a real-phone look; an act 4.
 - **Parked (owner)** — item professions other than enchanting.

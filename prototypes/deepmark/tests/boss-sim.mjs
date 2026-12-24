@@ -13,11 +13,11 @@
 // a player who sees most warnings, not all). Open ground: no walls (the boss room is open in the game too).
 //
 // Reports per boss and class: wins of N fights, time to kill (s), deaths (fights lost), flask sips, health left.
-//   node prototypes/deepmark/tests/boss-sim.mjs [fights=6] [--boss mire_lord] [--dodge 0.6] [--act 2|2b|3|3b|all]   (boss-sim.test.mjs holds the bounds)
+//   node prototypes/deepmark/tests/boss-sim.mjs [fights=6] [--boss mire_lord] [--dodge 0.6] [--act first|2|2b|3|3b|all]   (boss-sim.test.mjs holds the bounds)
 import { readFileSync } from 'node:fs';
 import { bootDeepmark } from '../js/rules/boot.js';
 import { createHero, gainXp, CLASS_ORDER } from '../js/rules/hero.js';
-import { rankUp, starterOf, pointsLeft, allSkills, isPassive, skillSpot } from '../js/rules/ranks.js';
+import { rankUp, starterOf, pointsLeft, allSkills, isPassive, skillSpot, autoSpend } from '../js/rules/ranks.js';
 import { simDungeon, spawnPlaced, placeAdds } from '../js/rules/sim-place.js';
 import { planSpawns, limitReach } from '../js/rules/spawns.js';
 import { runBossFight } from '../js/rules/bossfight.js';
@@ -38,6 +38,12 @@ export const BOSSES = [
   { id: 'mirehold', zone: 'bleakmoor', hero: 7, name: 'The Drowned Hold' },
   { id: 'cragdeep', zone: 'cragpass', hero: 8, name: 'The Old Pass Mine' },
   { id: 'brokenkeep', zone: 'broken-keep', hero: 10, name: 'The Broken Keep' },
+];
+/** Round D16: the two bosses before the Rook Caves that no sim had fought — the granary cellar's master (the game's first boss,
+ *  met about level 3) and the barrow's Sexton (about 4). `--act first`. */
+export const BOSSES_FIRST = [
+  { id: 'cellar', zone: 'millbridge', hero: 3, name: 'The granary cellar' },
+  { id: 'barrow', zone: 'mill-fields', hero: 4, name: 'The barrow' },
 ];
 /** Round D9: act 2's first half — the Duskwater's three dungeon bosses (the Drowned Abbey's abbot is the act's middle boss). */
 export const BOSSES_ACT2 = [
@@ -118,10 +124,17 @@ export function expectedHero(rules, D, cls, level, seed = 1, { gearLevel = level
 }
 
 /** The boss pack of a generated dungeon, as the game spawns it: [{ monster, level, rank, hpK, dmgK, at:[x,z] }] round (0, 0). */
+/** Round D16: a hero as a NEW player really is at the first boss — the starter kit, the points placed by the game (ranks.js autoSpend). */
+export function starterHero(rules, D, cls, level, seed = 1) {
+  const c = createHero(rules, D, { cls, name: 'New' }, makeRng(seed));
+  if (level > 1) gainXp(rules, D, c, xpToReach(rules, level) - (c.xp || 0));
+  autoSpend(rules, D, c);
+  return c;
+}
 export function bossPack(D, b, seed) {
   const S = simDungeon(D, purposes, { zone: b.zone, n: 0, seed });
   const packs = S.Dg.encounters.packs.filter(p => p.kind === 'boss');
-  const spawns = planSpawns(D, packs, { arrive: { x: 1e6, z: 1e6 }, heroLevel: b.hero, firstZone: false, sees: () => false });
+  const spawns = planSpawns(D, packs, { arrive: { x: 1e6, z: 1e6 }, heroLevel: b.hero, firstZone: false, sees: () => false, firstDungeon: !!S.firstDungeon });   // (round D16: the first cellar's own boss share)
   const home = packs[0].home;
   return { name: S.made.plan.name, Z: S.Z, members: spawns.map(s => ({ monster: s.member.monster, level: s.level, rank: s.rank, hpK: s.hpK, dmgK: s.dmgK, name: s.member.name || null, at: [s.member.at[0] - home[0], s.member.at[1] - home[1]] })) };
 }
@@ -163,8 +176,8 @@ export function playerInput(w, u, { dodge, ranged }) {
 }
 const fromRange = (rules, char, u) => !u.form && (!!u.sheet.holdsRanged || (castRow(rules, char, char.bar?.[0])?.range || 0) >= 25);   // (a bow, or a long-range first skill: the mage's bolt; a cleric's or a druid's staff fights close, as the bot does)
 
-export function fightBoss(rules, D, b, cls, { seed = 1, dodge = 0.6, pack = null, limit = 300 } = {}) {
-  const char = expectedHero(rules, D, cls, b.hero, seed);
+export function fightBoss(rules, D, b, cls, { seed = 1, dodge = 0.6, pack = null, limit = 300, char: given = null } = {}) {
+  const char = given || expectedHero(rules, D, cls, b.hero, seed);   // (round D16: `char` — a hero as he really is, e.g. still in the starter kit)
   const P = pack || bossPack(D, b, seed);
   const w = createWorld(rules, { seed: seed * 7919 });
   const u = addPlayer(w, char, { at: [0, -16] });
@@ -203,7 +216,7 @@ export async function runBossSim({ fights = 6, only = null, dodge = 0.6, classes
   const { rules, D } = booted || await bootDeepmark({ seed: 7 });
   if (tune) D.bosses.tune = { ...(D.bosses.tune || {}), ...tune };     // (trying numbers before they go into data/bosses.json)
   const out = [];
-  for (const b of act === 2 ? BOSSES_ACT2 : act === '2b' ? BOSSES_ACT2B : act === 3 || act === '3' ? BOSSES_ACT3 : act === '3b' ? BOSSES_ACT3B : act === 'all' ? [...BOSSES, ...BOSSES_ACT2, ...BOSSES_ACT2B, ...BOSSES_ACT3, ...BOSSES_ACT3B] : BOSSES) {
+  for (const b of act === 'first' ? BOSSES_FIRST : act === 2 ? BOSSES_ACT2 : act === '2b' ? BOSSES_ACT2B : act === 3 || act === '3' ? BOSSES_ACT3 : act === '3b' ? BOSSES_ACT3B : act === 'all' ? [...BOSSES, ...BOSSES_ACT2, ...BOSSES_ACT2B, ...BOSSES_ACT3, ...BOSSES_ACT3B] : BOSSES) {
     if (only && b.id !== only && b.zone !== only) continue;
     const packs = Array.from({ length: fights }, (_, i) => bossPack(D, b, 11 + i * 53));
     for (const cls of classes) {
@@ -217,7 +230,7 @@ export async function runBossSim({ fights = 6, only = null, dodge = 0.6, classes
 
 if (import.meta.url === `file:///${process.argv[1]?.replace(/\\/g, '/').replace(/^\//, '')}`) {
   const a = process.argv.slice(2), opt = k => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : null; };
-  const r = await runBossSim({ fights: Number(a.find(x => /^\d+$/.test(x))) || 6, only: opt('--boss'), dodge: opt('--dodge') != null ? Number(opt('--dodge')) : 0.6, act: ['all', '2b', '3', '3b'].includes(opt('--act')) ? opt('--act') : opt('--boss') && BOSSES_ACT3B.some(b => b.id === opt('--boss') || b.zone === opt('--boss')) ? '3b' : opt('--boss') && BOSSES_ACT3.some(b => b.id === opt('--boss') || b.zone === opt('--boss')) ? '3' : opt('--boss') && BOSSES_ACT2B.some(b => b.id === opt('--boss') || b.zone === opt('--boss')) ? '2b' : Number(opt('--act') || (opt('--boss') && BOSSES_ACT2.some(b => b.id === opt('--boss') || b.zone === opt('--boss')) ? 2 : 1)) });
+  const r = await runBossSim({ fights: Number(a.find(x => /^\d+$/.test(x))) || 6, only: opt('--boss'), dodge: opt('--dodge') != null ? Number(opt('--dodge')) : 0.6, act: ['all', '2b', '3', '3b', 'first'].includes(opt('--act')) ? opt('--act') : opt('--boss') && BOSSES_ACT3B.some(b => b.id === opt('--boss') || b.zone === opt('--boss')) ? '3b' : opt('--boss') && BOSSES_ACT3.some(b => b.id === opt('--boss') || b.zone === opt('--boss')) ? '3' : opt('--boss') && BOSSES_ACT2B.some(b => b.id === opt('--boss') || b.zone === opt('--boss')) ? '2b' : Number(opt('--act') || (opt('--boss') && BOSSES_ACT2.some(b => b.id === opt('--boss') || b.zone === opt('--boss')) ? 2 : 1)) });
   let last = '';
   for (const v of r) {
     if (v.dungeon !== last) { console.log(`\n${v.boss} (level ${v.bossLevel}, ${v.bossHp} health) — heroes at level ${v.hero}`); last = v.dungeon; }

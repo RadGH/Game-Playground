@@ -33,9 +33,11 @@ test('the first cellar: nobody but the boss and his guards stands more than a le
   assert.equal(soft.find(s => s.rank === 'boss').level, 4, 'the boss keeps his level');
   assert.equal(soft.filter(s => s.pack.id === 'c')[1].level, plain.filter(s => s.pack.id === 'c')[1].level, 'and his guards theirs');
   assert.ok(soft[0].dmgK < plain[0].dmgK && soft[0].hpK < plain[0].hpK, 'and they are a little lighter');
-  assert.equal(soft.find(s => s.rank === 'boss').dmgK, plain.find(s => s.rank === 'boss').dmgK);
+  // (round D16: the boss has his own share of damage and health now — firstCellar.boss, tests/d16.test.mjs — his level is kept)
+  assert.ok(Math.abs(soft.find(s => s.rank === 'boss').dmgK - plain.find(s => s.rank === 'boss').dmgK * FC.boss.dmg) < 1e-9);
   assert.equal(plain.find(s => s.pack.id === 'a').level, 4, 'every other dungeon is as it was');
-  assert.deepEqual(at(3, true).filter(s => s.pack.id === 'a').map(s => s.level), [4, 1], 'a hero who comes back stronger meets them stronger');
+  // (round D16: heroCap 1 — D15 let them grow with the hero, and a hero who fell and came back met a harder cellar each time)
+  assert.deepEqual(at(3, true).filter(s => s.pack.id === 'a').map(s => s.level), [2, 1], 'a hero who comes back stronger meets the same cellar');
 });
 
 test('the masher (never rolls, never spends a point) clears most first cellars without a fall — and did not before', async () => {

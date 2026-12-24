@@ -1,0 +1,836 @@
+{
+ "dev": "phone",
+ "cls": "ranger",
+ "run": 6,
+ "notes": [
+  {
+   "t": 27.3,
+   "k": "continued",
+   "v": {
+    "run": 6
+   }
+  },
+  {
+   "t": 29.2,
+   "k": "start",
+   "v": {
+    "place": "town:Millbridge",
+    "level": 6,
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    }
+   }
+  },
+  {
+   "t": 29.2,
+   "k": "GUIDE",
+   "v": {
+    "place": "town:Millbridge",
+    "step": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": "The old granary cellar"
+    },
+    "pointer": "edge",
+    "level": 6
+   }
+  },
+  {
+   "t": 63.7,
+   "k": "ARRIVED",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "from": "town:Millbridge",
+    "level": 6,
+    "secondsThere": 34,
+    "stats": {
+     "deaths": 0,
+     "talks": 0,
+     "fights": 0,
+     "sips": 0,
+     "worn": 0,
+     "points": 0,
+     "pointerTaps": 1,
+     "mapSteps": 0,
+     "stuck": 0,
+     "grabbed": 0,
+     "leftOnFloor": 0,
+     "stickDropped": 0
+    }
+   }
+  },
+  {
+   "t": 66.2,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+     "to": null,
+     "quest": "cellar"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 66.2,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "step": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 6
+   }
+  },
+  {
+   "t": 85.8,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 3,
+    "labels": [
+     "Rat Tail",
+     "11 gold",
+     "9 gold"
+    ],
+    "hero": [
+     23.290878489055522,
+     64.53641260032697
+    ]
+   }
+  },
+  {
+   "t": 106.5,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 1,
+    "labels": [
+     "8 gold"
+    ],
+    "hero": [
+     37.94934009230538,
+     55.20171784951285
+    ]
+   }
+  },
+  {
+   "t": 118.4,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 4,
+    "labels": [
+     "18 gold",
+     "Hardy Chain Boots of Vitality",
+     "15 gold",
+     "18 gold"
+    ],
+    "hero": [
+     43.76474971939163,
+     49.3659007924811
+    ]
+   }
+  },
+  {
+   "t": 137.7,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 4,
+    "labels": [
+     "18 gold",
+     "Hardy Chain Boots of Vitality",
+     "15 gold",
+     "18 gold"
+    ],
+    "hero": [
+     67.05089609177925,
+     54.39069974533996
+    ]
+   }
+  },
+  {
+   "t": 162.4,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 4,
+    "labels": [
+     "18 gold",
+     "Hardy Chain Boots of Vitality",
+     "15 gold",
+     "18 gold"
+    ],
+    "hero": [
+     54.58122797526738,
+     86.59665876767536
+    ]
+   }
+  },
+  {
+   "t": 181.5,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 188.1,
+   "k": "the card calls another kind of weapon better than the class's own",
+   "v": {
+    "name": "Humming Staff",
+    "ok": false,
+    "cur": "Smouldering Shortbow of Quickness",
+    "curRanged": true,
+    "up": 6,
+    "down": 1
+   }
+  },
+  {
+   "t": 209.8,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 5,
+    "labels": [
+     "18 gold",
+     "Hardy Chain Boots of Vitality",
+     "15 gold",
+     "18 gold",
+     "18 gold"
+    ],
+    "hero": [
+     102.00044121993339,
+     87.76316515403637
+    ]
+   }
+  },
+  {
+   "t": 219.5,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 5,
+    "labels": [
+     "18 gold",
+     "Hardy Chain Boots of Vitality",
+     "15 gold",
+     "18 gold",
+     "18 gold"
+    ],
+    "hero": [
+     102.1180077055725,
+     85.23289498635583
+    ]
+   }
+  },
+  {
+   "t": 240,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 5,
+    "labels": [
+     "18 gold",
+     "Hardy Chain Boots of Vitality",
+     "15 gold",
+     "18 gold",
+     "18 gold"
+    ],
+    "hero": [
+     101.02319287756697,
+     55.75349408879663
+    ]
+   }
+  },
+  {
+   "t": 259.8,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 5,
+    "labels": [
+     "18 gold",
+     "Hardy Chain Boots of Vitality",
+     "15 gold",
+     "18 gold",
+     "18 gold"
+    ],
+    "hero": [
+     122.20223990060705,
+     58.92217771326205
+    ]
+   }
+  },
+  {
+   "t": 280,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 5,
+    "labels": [
+     "18 gold",
+     "Hardy Chain Boots of Vitality",
+     "15 gold",
+     "18 gold",
+     "18 gold"
+    ],
+    "hero": [
+     134.84043765137272,
+     36.53364991636783
+    ]
+   }
+  },
+  {
+   "t": 289.8,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 5,
+    "labels": [
+     "18 gold",
+     "Hardy Chain Boots of Vitality",
+     "15 gold",
+     "18 gold",
+     "18 gold"
+    ],
+    "hero": [
+     126.79601253732386,
+     32.63354420184517
+    ]
+   }
+  },
+  {
+   "t": 331.5,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 358.5,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 1,
+    "labels": [
+     "18 gold"
+    ],
+    "hero": [
+     52.272758782913954,
+     60.150757811104725
+    ]
+   }
+  },
+  {
+   "t": 386.2,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 1,
+    "labels": [
+     "18 gold"
+    ],
+    "hero": [
+     36.93147052461607,
+     26.86236571279091
+    ]
+   }
+  },
+  {
+   "t": 466.5,
+   "k": "STUCK",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "at": [
+     39.6,
+     33.6
+    ],
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+      "to": null,
+      "quest": "cellar"
+     },
+     "line": true,
+     "pointer": null
+    },
+    "toasts": [],
+    "nearest": null,
+    "hero": {
+     "x": 39.58474727972287,
+     "z": 33.61221373775535,
+     "hp": 138,
+     "maxHp": 138,
+     "level": 6,
+     "dead": false,
+     "moving": false,
+     "follow": false,
+     "gold": 4051,
+     "xp": 2422
+    },
+    "moveTo": null
+   }
+  },
+  {
+   "t": 482.3,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 558.9,
+   "k": "STUCK",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "at": [
+     39.5,
+     33.6
+    ],
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+      "to": null,
+      "quest": "cellar"
+     },
+     "line": true,
+     "pointer": null
+    },
+    "toasts": [],
+    "nearest": null,
+    "hero": {
+     "x": 39.534522933897975,
+     "z": 33.6444051515125,
+     "hp": 138,
+     "maxHp": 138,
+     "level": 6,
+     "dead": false,
+     "moving": false,
+     "follow": false,
+     "gold": 4051,
+     "xp": 2422
+    },
+    "moveTo": null
+   }
+  },
+  {
+   "t": 621.9,
+   "k": "STUCK",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "at": [
+     39.5,
+     33.6
+    ],
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+      "to": null,
+      "quest": "cellar"
+     },
+     "line": true,
+     "pointer": null
+    },
+    "toasts": [],
+    "nearest": null,
+    "hero": {
+     "x": 39.50269747539647,
+     "z": 33.645221722996126,
+     "hp": 138,
+     "maxHp": 138,
+     "level": 6,
+     "dead": false,
+     "moving": false,
+     "follow": false,
+     "gold": 4051,
+     "xp": 2422
+    },
+    "moveTo": null
+   }
+  },
+  {
+   "t": 632.8,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 717.4,
+   "k": "STUCK",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "at": [
+     39.6,
+     33.7
+    ],
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+      "to": null,
+      "quest": "cellar"
+     },
+     "line": true,
+     "pointer": null
+    },
+    "toasts": [],
+    "nearest": null,
+    "hero": {
+     "x": 39.59987739374417,
+     "z": 33.654353160198916,
+     "hp": 138,
+     "maxHp": 138,
+     "level": 6,
+     "dead": false,
+     "moving": false,
+     "follow": false,
+     "gold": 4051,
+     "xp": 2422
+    },
+    "moveTo": null
+   }
+  },
+  {
+   "t": 781.4,
+   "k": "STUCK",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "at": [
+     39.6,
+     33.6
+    ],
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+      "to": null,
+      "quest": "cellar"
+     },
+     "line": true,
+     "pointer": null
+    },
+    "toasts": [],
+    "nearest": null,
+    "hero": {
+     "x": 39.568051935242664,
+     "z": 33.6150428364199,
+     "hp": 138,
+     "maxHp": 138,
+     "level": 6,
+     "dead": false,
+     "moving": false,
+     "follow": false,
+     "gold": 4051,
+     "xp": 2422
+    },
+    "moveTo": null
+   }
+  },
+  {
+   "t": 785.6,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 873.8,
+   "k": "STUCK",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "at": [
+     39.5,
+     33.6
+    ],
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+      "to": null,
+      "quest": "cellar"
+     },
+     "line": true,
+     "pointer": null
+    },
+    "toasts": [],
+    "nearest": null,
+    "hero": {
+     "x": 39.51782758941778,
+     "z": 33.61202518490276,
+     "hp": 138,
+     "maxHp": 138,
+     "level": 6,
+     "dead": false,
+     "moving": false,
+     "follow": false,
+     "gold": 4051,
+     "xp": 2422
+    },
+    "moveTo": null
+   }
+  },
+  {
+   "t": 936.3,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 945.6,
+   "k": "STUCK",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "at": [
+     39.5,
+     33.6
+    ],
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+      "to": null,
+      "quest": "cellar"
+     },
+     "line": true,
+     "pointer": null
+    },
+    "toasts": [],
+    "nearest": null,
+    "hero": {
+     "x": 39.48600213091627,
+     "z": 33.61284175638641,
+     "hp": 138,
+     "maxHp": 138,
+     "level": 6,
+     "dead": false,
+     "moving": false,
+     "follow": false,
+     "gold": 4051,
+     "xp": 2422
+    },
+    "moveTo": null
+   }
+  },
+  {
+   "t": 945.6,
+   "k": "END",
+   "v": {
+    "seconds": 945.6,
+    "place": "dungeon:The Drowned Storerooms",
+    "state": {
+     "kind": "dungeon",
+     "name": "The Drowned Storerooms",
+     "zone": "Millbridge",
+     "owner": "millbridge",
+     "template": "cellars",
+     "seed": 85828,
+     "level": 6,
+     "hp": 138,
+     "maxHp": 138,
+     "mp": 62,
+     "at": [
+      39.5,
+      33.6
+     ],
+     "monsters": 7,
+     "killed": 26,
+     "cleared": false,
+     "drops": 1,
+     "dead": false,
+     "target": null,
+     "bar": [
+      "multi_shot"
+     ],
+     "cam": {
+      "x": 39.48600213091627,
+      "z": 33.61284175638641,
+      "y": 0,
+      "yaw": 0.7853981633974483,
+      "pitch": 0.9773843811168246,
+      "distance": 27,
+      "lx": 0,
+      "lz": 0
+     },
+     "deep": null
+    },
+    "guide": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+     "to": null,
+     "quest": "cellar"
+    },
+    "stats": {
+     "deaths": 0,
+     "talks": 0,
+     "fights": 13,
+     "sips": 0,
+     "worn": 0,
+     "points": 0,
+     "pointerTaps": 1,
+     "mapSteps": 651,
+     "stuck": 7,
+     "grabbed": 48,
+     "leftOnFloor": 48,
+     "stickDropped": 0
+    },
+    "quests": {
+     "quests": {
+      "cellar": {
+       "state": "active"
+      }
+     },
+     "waystones": [
+      "millbridge"
+     ]
+    },
+    "toastLog": [
+     [
+      29,
+      "You wake at the inn"
+     ],
+     [
+      63,
+      "The Drowned Storerooms"
+     ],
+     [
+      92,
+      "Rat Tail"
+     ],
+     [
+      98,
+      "Frosted Dagger of Vitality"
+     ],
+     [
+      99,
+      "Bandit's Token"
+     ],
+     [
+      129,
+      "Wand of the Wanderer"
+     ],
+     [
+      130,
+      "Bandit's Token"
+     ],
+     [
+      154,
+      "Sparking Chain Gauntlets of Warding"
+     ],
+     [
+      155,
+      "Staff"
+     ],
+     [
+      198,
+      "Frosted Shortbow of Hindering"
+     ],
+     [
+      201,
+      "Leather Gauntlets of Focus"
+     ],
+     [
+      202,
+      "Frosted Ring of Warding"
+     ],
+     [
+      212,
+      "Swift Leather Boots of Haste"
+     ],
+     [
+      231,
+      "Spellguard Chain Legs of Warding"
+     ],
+     [
+      252,
+      "Dagger of Crushing"
+     ],
+     [
+      270,
+      "Barbed Dagger"
+     ],
+     [
+      273,
+      "Swift Ring"
+     ],
+     [
+      350,
+      "Hardy Chain Boots of Vitality"
+     ],
+     [
+      377,
+      "Frosted Scepter of Fortune"
+     ],
+     [
+      379,
+      "Bandit's Token"
+     ]
+    ]
+   }
+  },
+  {
+   "t": 945.9,
+   "k": "errors",
+   "v": []
+  }
+ ],
+ "errors": []
+}

@@ -1,0 +1,35 @@
+{
+ "dev": "desktop",
+ "checks": [
+  {
+   "what": "on the way in the guide hints: \"Fight down to the master of the Old Undercroft. A lever in a side room opens his gate.\" (no arrow yet)",
+   "ok": true
+  },
+  {
+   "what": "the boss cannot be walked to while the gate is shut",
+   "ok": true
+  },
+  {
+   "what": "at the shut gate: \"The gate is shut. Find its lever: walk up to it and it is pulled.\" with the arrow (edge)",
+   "ok": true
+  },
+  {
+   "what": "a tap on the arrow walks to the lever and it is pulled (\"You pull the lever. Somewhere a gate grinds open.\")",
+   "ok": true
+  },
+  {
+   "what": "the gate is up: the hero walks through towards the master (14 m in 3.5 s), the guide: \"Fight down to the master of the Old Undercroft.\"",
+   "ok": true
+  },
+  {
+   "what": "no sideways scroll",
+   "ok": true
+  },
+  {
+   "what": "no errors (none)",
+   "ok": true
+  }
+ ],
+ "numbers": {},
+ "errors": []
+}

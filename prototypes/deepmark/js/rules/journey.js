@@ -31,14 +31,15 @@ export function acceptQuest(char, id) {
 }
 
 /** The hero came back up. A cleared cellar finishes the reeve's task (handed in at the reeve); the smith restocks. */
-export function afterDescent(char, TOWN, { cleared = false, died = false, owner = null } = {}) {
+export function afterDescent(char, TOWN, { cleared = false, died = false, owner = null, outdoors = false } = {}) {
   const t = ensureTrip(char, TOWN), lines = [];
   t.trips++;
   t.restock++;
   t.bought = [];
   const q = TOWN?.quest?.id;
   if (cleared && q && questState(char, q) === 'active' && (!owner || owner === (TOWN.quest.dungeon || 'millbridge'))) { t.quests[q].state = 'done'; lines.push(`${TOWN.quest.name}: done. Tell the reeve.`); }
-  if (died) lines.push(`You wake in the chapel, your wounds tended. ${owner && owner !== 'millbridge' ? 'The way down will be new next time.' : 'The cellar will be dug anew.'}`);
+  // (round D16) a fall out of doors has no cellar to dig anew (it said so in Stonecross after a fall on the fens)
+  if (died) lines.push(`You wake in the chapel, your wounds tended.${outdoors ? '' : owner && owner !== 'millbridge' ? ' The way down will be new next time.' : ' The cellar will be dug anew.'}`);
   return { arrive: died ? 'died' : 'back', lines };
 }
 

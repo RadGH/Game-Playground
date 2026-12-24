@@ -218,9 +218,11 @@ export function createHud(app) {
     if (u) threats.set(from, { t0: performance.now(), x: u.x, y: u.y ?? 0, z: u.z });
   }
   /** The part of the screen where a foe counts as seen (the corner frames and the bottom bar cover the rest). */
+  // (round D16: a portrait phone's top is taken to 226 px by the frame, the guide line and the corner map — the gold arrow sat
+  // under the map at 96 px and a tap on it opened the map)
   function clearRect() {
     const W = innerWidth, H = innerHeight, portrait = H > W;
-    return { l: 16, r: W - 16, t: portrait ? 96 : 70, b: H - (app.device === 'touch' ? (portrait ? 230 : 150) : 120) };
+    return { l: 16, r: W - 16, t: portrait ? 230 : 70, b: H - (app.device === 'touch' ? (portrait ? 230 : 150) : 120) };
   }
   // (round D14) the next step and the pointer to it (js/client/guide.js)
   const guide = createGuide(app, root, { clearRect });

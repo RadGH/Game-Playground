@@ -1,6 +1,23 @@
 {
   "entries": [
     {
+      "id": "2026-12-24-the-lever",
+      "date": "2026-12-24",
+      "title": "The lever, and a fairer first cellar",
+      "items": [
+        "The gate in front of a dungeon's master can be opened now. Its lever stands in a side room on the same floor: walk up to it and it is pulled. Until this update nothing could pull it, so no master of a two-floor dungeon could be reached on foot. Bars on shortcut doors lift the same way, and a cracked wall gives way when you walk up to it.",
+        "The line under your hero's frame tells you about the lever on the way in. Once you have stood at the shut gate, the gold arrow points to the lever.",
+        "The cellar under Millbridge's granary no longer grows with you. If you fall and come back a level or two higher, it is the same cellar as before, so every level makes it easier. It used to get harder each time you returned.",
+        "The cellar's master is gentler. He was the hardest boss of the first act for a brand-new hero, and nobody in starting gear could beat him without rolling out of every blow. He has less health now and hits much less hard. Later bosses are as they were.",
+        "Rangers, rogues and bards start a little sturdier. For their first levels they have more health and hit harder with their own weapon. The help fades and is gone by level 6.",
+        "Your flask fills from your spare draughts much sooner between fights: one sip every 8 seconds, not every 30.",
+        "In your bag, a piece you cannot wear says why on its card. The Wear button used to be there anyway and did nothing.",
+        "On phones the level-up card is a short band under your frame, out of the way of the fight. The target's frame no longer runs off the edge of the screen when the name is long.",
+        "Mirewood and the Greymere shore: the reeds are lower, keep off the road, and bend away around your feet, as in the Reedwater Fens.",
+        "If you fall in the lands past Stonecross or Highmere, you wake a little way up the street, facing the way the road goes on. The message no longer talks about a cellar after a fall out of doors."
+      ]
+    },
+    {
       "id": "2026-12-24-a-kinder-first-cellar",
       "date": "2026-12-24",
       "title": "A kinder first cellar",

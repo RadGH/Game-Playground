@@ -1,0 +1,264 @@
+{
+ "dev": "phone",
+ "cls": "ranger",
+ "run": 3,
+ "notes": [
+  {
+   "t": 18.4,
+   "k": "continued",
+   "v": {
+    "run": 3
+   }
+  },
+  {
+   "t": 20.3,
+   "k": "start",
+   "v": {
+    "place": "town:Millbridge",
+    "level": 4,
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    }
+   }
+  },
+  {
+   "t": 20.3,
+   "k": "GUIDE",
+   "v": {
+    "place": "town:Millbridge",
+    "step": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": "The old granary cellar"
+    },
+    "pointer": "edge",
+    "level": 4
+   }
+  },
+  {
+   "t": 41.2,
+   "k": "ARRIVED",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "from": "town:Millbridge",
+    "level": 4,
+    "secondsThere": 21,
+    "stats": {
+     "deaths": 0,
+     "talks": 0,
+     "fights": 0,
+     "sips": 0,
+     "worn": 0,
+     "points": 0,
+     "pointerTaps": 1,
+     "mapSteps": 0,
+     "stuck": 0,
+     "grabbed": 0,
+     "leftOnFloor": 0,
+     "stickDropped": 0
+    }
+   }
+  },
+  {
+   "t": 43.8,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+     "to": null,
+     "quest": "cellar"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 43.8,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "step": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 4
+   }
+  },
+  {
+   "t": 75.7,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 5,
+    "labels": [
+     "3 gold",
+     "Rat Tail",
+     "1 gold",
+     "Rat Tail",
+     "Rat Tail"
+    ],
+    "hero": [
+     137.10490353938278,
+     104.73597821091782
+    ]
+   }
+  },
+  {
+   "t": 90.7,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 5,
+    "labels": [
+     "3 gold",
+     "Rat Tail",
+     "1 gold",
+     "Rat Tail",
+     "Rat Tail"
+    ],
+    "hero": [
+     103.01489699084536,
+     128.09032426606186
+    ]
+   }
+  },
+  {
+   "t": 125.2,
+   "k": "FELL",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "level": 4,
+    "at": [
+     135.7,
+     57.7
+    ],
+    "killed": 14,
+    "panel": "You have fallen You wake in Millbridge in 2 Wake in Millbridge",
+    "near": [
+     "Warden Pell L4 champion",
+     "Road Thug L3 normal",
+     "Road Thug L3 normal",
+     "Barn Rat L4 normal"
+    ]
+   }
+  },
+  {
+   "t": 133,
+   "k": "woke",
+   "v": {
+    "state": "Millbridge",
+    "toasts": [
+     "You wake in the chapel, your wounds tended. The cellar will be dug anew."
+    ],
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    }
+   }
+  },
+  {
+   "t": 133,
+   "k": "ARRIVED",
+   "v": {
+    "place": "town:Millbridge",
+    "from": "dungeon:The Drowned Storerooms",
+    "level": 4,
+    "secondsThere": 92,
+    "stats": {
+     "deaths": 1,
+     "talks": 0,
+     "fights": 7,
+     "sips": 12,
+     "worn": 0,
+     "points": 0,
+     "pointerTaps": 1,
+     "mapSteps": 66,
+     "stuck": 0,
+     "grabbed": 11,
+     "leftOnFloor": 10,
+     "stickDropped": 0
+    }
+   }
+  },
+  {
+   "t": 135.5,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 137.1,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 141.6,
+   "k": "the bag said better, the game refused",
+   "v": {
+    "name": "Quiver",
+    "up": 1,
+    "down": 0,
+    "button": "Wear",
+    "toasts": []
+   }
+  },
+  {
+   "t": 143.3,
+   "k": "the bag said better, the game refused",
+   "v": {
+    "name": "Quiver of Vitality",
+    "up": 2,
+    "down": 0,
+    "button": "Wear",
+    "toasts": []
+   }
+  },
+  {
+   "t": 145.5,
+   "k": "the bag said better, the game refused",
+   "v": {
+    "name": "",
+    "up": 6,
+    "down": 0,
+    "button": "Wear",
+    "toasts": []
+   }
+  }
+ ],
+ "errors": []
+}

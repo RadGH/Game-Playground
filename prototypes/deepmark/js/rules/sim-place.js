@@ -85,8 +85,11 @@ export function simDungeon(D, purposes, { zone = 'mill-fields', n = 0, seed = 1,
   const sees = (p, q) => lineOfSight(walk, p, q);
   return {
     kind: 'dungeon', made, row, Z, Dg, walk, main, arrive: { x: arrive.x, z: arrive.z }, facing: (main.facing || 0), firstZone, firstDungeon, deep, sees, mods: deep ? modifiersOf(D, deep.depth) : [],
+    // (round D16: straight there only when a hero's WIDTH of floor is clear — the sight line alone passed a door's corner and the
+    // hero walked into the jamb for good, 23 m from the way out with the arrow pointing at it)
     towards(u, p) {
-      if (sees(u, p)) return p;
+      const dx = p.x - u.x, dz = p.z - u.z, l = Math.hypot(dx, dz) || 1, ox = -dz / l * 0.55, oz = dx / l * 0.55;
+      if (sees(u, p) && sees({ x: u.x + ox, z: u.z + oz }, { x: p.x + ox, z: p.z + oz }) && sees({ x: u.x - ox, z: u.z - oz }, { x: p.x - ox, z: p.z - oz })) return p;
       const f = Dg.pather.flowTo(p);
       return (f && Dg.pather.nextStep(f, u)) || p;
     },

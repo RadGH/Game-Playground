@@ -1,0 +1,23 @@
+{
+ "dev": "phone",
+ "checks": [
+  {
+   "what": "the level card: 370 × 145 px at 236 (it was 190 × 370 over the hero)",
+   "ok": true
+  },
+  {
+   "what": "the target's frame with a long name stays on the screen (frame 10 px, bar 19 px, name 19 px from the right edge): \"Quick Ossel the Unwashed Level 1 · Elite 224 / 264\"",
+   "ok": true
+  },
+  {
+   "what": "no sideways scroll",
+   "ok": true
+  },
+  {
+   "what": "no errors (none)",
+   "ok": true
+  }
+ ],
+ "numbers": {},
+ "errors": []
+}

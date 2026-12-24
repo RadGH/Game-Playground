@@ -50,6 +50,10 @@ export function wrapRules(rules, D) {
   // (round D14) Deepmark has no smith's repair, so a fall wears nothing: Oathwild's respawn took 10 of 100 durability off every
   // worn piece (a party member rising in a dungeon went through it on the room's copy of the hero) and a piece at 0 gives nothing
   rules.data.inventory = { ...rules.data.inventory, durability: { ...rules.data.inventory.durability, respawnLoss: 0 } };
+  // (round D16, a real act-1 run on a phone) the flask fills from the spare draughts sooner out of a fight: Oathwild's 30 s a
+  // sip suits a walk between camps; here the next pack is ten steps on, and a new hero fell twice in the first cellar with
+  // an empty flask and four spares in the bag (world.json flask.refillSeconds; the sip's 30 s cooldown in a fight is Oathwild's)
+  if (D.world.flask?.refillSeconds && rules.data.combat?.potion) rules.data.combat = { ...rules.data.combat, potion: { ...rules.data.combat.potion, refillSeconds: D.world.flask.refillSeconds } };
   installRankLayer(rules, D);
   installLateGear(rules, D);                     // round D5: shoulders / waist / wrists / back / trinket bases + Oathwild's slot and Tabard hooks
   installBossMonsters(rules, D);                 // round D5: the act boss's row + its first phase's specials, in memory

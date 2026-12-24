@@ -1,6 +1,19 @@
 # Deepmark
 
-**Status:** 2026-12-24 — round D15 (built and tested, NOT published yet: the lead publishes): **the fresh-eyes list's
+**Status:** 2026-12-24 — round D16 (built and tested, NOT published yet: the lead publishes — the page AND the room
+server): **act 1 played for real on a phone** (`tests/d16-eyes.mjs`: a new ranger, real touch on the sticks and buttons, only
+what the screen says; five hours, `docs/feel-log.md` D16). It found that **no dungeon boss could be reached on foot** — every
+dungeon of two floors or more shuts its master's room behind a gate whose lever nothing could pull (since D1; every test
+stood the hero beside the boss). Now a lever is pulled by walking up to it (`js/rules/gates.js`, alone and in a party), the
+guide hints at it and shows it once the hero has stood at the shut gate. **The first cellar** no longer grows with a hero who
+comes back (`firstCellar.heroCap`: he fell 19 times in 70 minutes on the old rule; sim 42 → 95 of 96 coming back at level
+4) and **its boss** has his own share at last (`firstCellar.boss`: 0 → 47 of 48 for a new hero in the starter kit who dodges
+nothing). **The ranger, rogue and bard** start with a little more health and weapon damage that fades by level 6
+(`ranks.json classStart`: 6 / 7 / 7 → 12 / 11 / 11 of 12 first cellars with no rolls). **The flask** fills from the spares every
+8 s out of a fight (30 before). A long walk no longer sticks on a door's corner; the gold arrow keeps clear of the corner map on
+a phone; the bag's card says why a piece cannot be worn; the phone's level card and target frame fit. **Mirewood and
+Greymere** have the Reedwater's low reeds. **A fallen hero in Stonecross / Highmere** wakes up the street, looking east.
+Before it — round D15: **the fresh-eyes list's
 leftovers**. **Talk**: a press on the words finishes a line / goes on, and **Skip all** lays the whole talk out as one card with
 the replies under it — the reeve's first task 10 presses → 3, no line lost. **A forgiving first cellar** (`world.json
 firstCellar`): nobody but its boss and his guards more than a level over the hero who walks in, the elite at the hero's level,
@@ -56,12 +69,13 @@ the Cinderscar and down to the king. Earlier: D11 (act 3's first half), D10, D9 
 **Play:** dev http://localhost:8401/prototypes/deepmark/ (LAN http://192.168.1.111:8401/prototypes/deepmark/; https
 for a controller: https://192.168.1.111:8441/prototypes/deepmark/). `?seed=N` repeats a dungeon; `?depth=N` goes straight down a
 depth of the Endless Deep (`?go=deep&cls=mage&depth=N&lvl=N`; `?go=town&cls=warrior&lvl=14&open=1&best=4` = Millbridge after the act with depths 1-4 behind you, Ione by the waystone); `?go=1&cls=mage` skips straight into a cellar, `?go=town&cls=mage` into Millbridge, `?go=fields&cls=mage` into the Mill Fields (`&at=waystone|east|barrow`), `?go=<zone>&cls=mage&open=1` into any act-1 zone (`open=1`: every zone before it counts as cleared and its named elite as slain; `&lvl=N` a hero of that level) (tests); `?town=N` picks the world seed; `?zone=mill-fields` / `?zone=rookwood` / `?zone=bleakmoor` / `?zone=cragpass` goes down that zone's dungeon (tests). Act 2 (D9): `?go=stonecross&cls=mage&lvl=11&open=1` = Stonecross with act 1 done (`&at=west|fields|back`), `?go=reedwater|mirewood|greymere&cls=mage&lvl=13&open=1` = a Duskwater zone with everything before it done, `?zone=reedwater|mirewood|greymere` its dungeon. D10: `?go=saltreach|duskmouth&cls=mage&lvl=18&open=1`, `?zone=saltreach|duskmouth` (the wreckers' caves, the cathedral and the wyrm). D11: `?go=highmere&cls=mage&lvl=21&open=1` (Highmere with acts 1-2 done), `?go=windscour|rimewood|glassbarrens&cls=mage&lvl=22&open=1`, `?zone=windscour|rimewood|glassbarrens` (the tombs, the rime halls, the vault and the colossus). D12: `?go=stonewood|cinderscar&cls=mage&lvl=28&open=1`, `?zone=stonewood|cinderscar` (the Stoneroot Deep; the Crownfire Deep and the High King). D13: `?go=deep&cls=warrior&depth=25&lvl=30` (a crowned depth; 30 / 35 / 40 / 45 the others), `?go=town&cls=warrior&lvl=30&open=1&best=27` (27 depths behind you: the notice board on the square, Ione's window on depth 25).
-**Next:** publish D15 (the lead; the room server too: `js/rules/spawns.js`, `sim-place.js`, `ranks.js`, `fields.js` and
-`data/world.json`, `ranks.json`, `fields.json` are on its side); a real-phone look at the hero's outline and ring, the guide
-line, the lowered reeds, the crowned guardians' colours, the Stonewood, the Cinderscar and the king's arena; the ranger, rogue
-and bard still fall in about half of first cellars when played with no rolls at all (`masher-sim`: 6-7 of 12); the same reed
-treatment for Mirewood and Greymere if the owner likes it; a low-level guest carried to a crowned depth gets no guaranteed piece (nothing
-that deep fits them); an act 4.
+**Next:** publish D16 (the lead; **the room server too**: `js/rules/gates.js` is new and `js/net/room.js`, `spawns.js`,
+`sim-place.js`, `ranks.js`, `boot.js`, `journey.js` and `data/world.json`, `ranks.json`, `fields.json`, `town.json` are on its
+side — without the deploy a party cannot open a boss's gate); **the dungeons after the first cellar for a player who never rolls** (the phone run ended at the barrow's elite room, 22 falls of 22; `masher-sim --zone mill-fields --level 4 --gear magic`: 22 of 96, the Rook Caves 7, the Old Pass Mine 2 — feel-log D16 #11: the owner's call how hard they should be); a real-phone look (the lever's arrow, the Attack stick
+with a second thumb on a skill, the level card); the bag after an hour of play (no sorting, goods first — feel-log D16 #12); a
+weapon of another kind shown as "better" than the class's own (#13); loot that falls where the hero cannot walk (#14); the
+barrow's Sexton against a shaman who dodges nothing (3 of 6); a low-level guest carried to a crowned depth gets no guaranteed
+piece; an act 4.
 **Parked:** item professions other than enchanting (owner); public party lists (invite only for now); depth leaderboards.
 
 A top-down action RPG in the classic style — fixed high camera, click to walk and fight, loot on the floor — that plays
@@ -130,6 +144,18 @@ above, roll and pick-up buttons, a tap on the floor walks there. Rebind on Menu 
 
 ## Tests
 
+- `node --test prototypes/deepmark/tests/d16.test.mjs` (D16, 10): A fresh start by level (and no level loses health), the masher
+  ≥ 10 of 12 with every class, a hero who comes back to the first cellar at level 3-4 clears it (and did not), the first boss
+  falls to a starter-kit hero who dodges nothing (and beat them all before), the boss's gate in the guide (hint → arrow → open),
+  the flask's refill, Mirewood's and Greymere's reeds, where a fallen hero wakes and what he is told.
+- `node prototypes/deepmark/tests/d16-flow.mjs [--desktop|--phone] [--only reeds|wake|lever|phone] [--tag before|after]` (D16) —
+  in a browser: the two fens' reeds, the Stonecross wake, the cellar's gate (hint, arrow, a tap walks to the lever, the hero
+  walks through), the phone's level card and target frame. Pictures in `shots/d16/`.
+- `node prototypes/deepmark/tests/d16-eyes.mjs [--new] [--cls ranger] [--secs 1500]` (D16) — the real-touch phone walk from a new
+  hero, following only the screen; the hero is kept between runs. Pictures and notes in `shots/d16/eyes/` (ignored by git: a run is
+  about 100 pictures of 1.2 MB; D16's kept ones are in `shots/d16/eyes-keep/`). Asserts nothing but
+  "no errors": it is for looking.
+- `node prototypes/deepmark/tests/masher-sim.mjs 12 nudge --level 4 [--zone mill-fields]`, `boss-sim.mjs 6 --act first [--dodge 0]` (D16).
 - `node --test prototypes/deepmark/tests/*.test.mjs` — 19 (+ card line = rolled number, + the pack sim): slots (open by level, only ever open, future never), loot
   (no drop for a closed slot in 400 kills, pools widen, a moved slot level is read, the first band steers to usable
   gear), affix tiers (every tier up to the item level rolls and none above, the lowest still rolls at 40, higher weighted

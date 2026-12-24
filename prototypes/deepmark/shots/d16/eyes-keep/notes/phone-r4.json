@@ -1,0 +1,932 @@
+{
+ "dev": "phone",
+ "cls": "ranger",
+ "run": 4,
+ "notes": [
+  {
+   "t": 18.1,
+   "k": "continued",
+   "v": {
+    "run": 4
+   }
+  },
+  {
+   "t": 20,
+   "k": "start",
+   "v": {
+    "place": "town:Millbridge",
+    "level": 4,
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    }
+   }
+  },
+  {
+   "t": 20,
+   "k": "GUIDE",
+   "v": {
+    "place": "town:Millbridge",
+    "step": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": "The old granary cellar"
+    },
+    "pointer": "edge",
+    "level": 4
+   }
+  },
+  {
+   "t": 40.9,
+   "k": "ARRIVED",
+   "v": {
+    "place": "dungeon:The Old Undercroft",
+    "from": "town:Millbridge",
+    "level": 4,
+    "secondsThere": 21,
+    "stats": {
+     "deaths": 0,
+     "talks": 0,
+     "fights": 0,
+     "sips": 0,
+     "worn": 0,
+     "points": 0,
+     "pointerTaps": 1,
+     "mapSteps": 0,
+     "stuck": 0,
+     "grabbed": 0,
+     "leftOnFloor": 0,
+     "stickDropped": 0
+    }
+   }
+  },
+  {
+   "t": 43.4,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Old Undercroft. A lever in a side room opens his gate.",
+     "to": null,
+     "quest": "cellar"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 43.4,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Old Undercroft",
+    "step": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Old Undercroft. A lever in a side room opens his gate.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 4
+   }
+  },
+  {
+   "t": 48.7,
+   "k": "talk",
+   "v": {
+    "n": 1,
+    "presses": 4,
+    "said": [
+     "Tess the scout Another one going down? Good. I lost two friends in The Old Undercroft this morning. Tess the scout Mag the Smuggler runs the place now. Kill him and the rest will scatter.",
+     "Tess the scout Their marks on the floor fill before the blow lands. Step out of them. Tess the scout And pick up what they drop. Read it, though — not every shiny thing is better.",
+     "Bram Keep the door for me. Tess the scout Come back in one piece, Bram."
+    ],
+    "picked": [
+     "What should I watch for?",
+     "Thanks. I'm going in.",
+     "Leave"
+    ],
+    "guide": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Old Undercroft. A lever in a side room opens his gate.",
+     "to": null,
+     "quest": "cellar"
+    }
+   }
+  },
+  {
+   "t": 146.3,
+   "k": "FELL",
+   "v": {
+    "place": "dungeon:The Old Undercroft",
+    "level": 4,
+    "at": [
+     66.2,
+     82.9
+    ],
+    "killed": 14,
+    "panel": "You have fallen You wake in Millbridge in 2 Wake in Millbridge",
+    "near": [
+     "Sour Ossel L4 champion",
+     "Barn Rat L3 normal",
+     "Shrine Cultist L3 normal",
+     "Shrine Cultist L3 normal"
+    ]
+   }
+  },
+  {
+   "t": 153.9,
+   "k": "woke",
+   "v": {
+    "state": "Millbridge",
+    "toasts": [
+     "You wake in the chapel, your wounds tended. The cellar will be dug anew."
+    ],
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    }
+   }
+  },
+  {
+   "t": 153.9,
+   "k": "ARRIVED",
+   "v": {
+    "place": "town:Millbridge",
+    "from": "dungeon:The Old Undercroft",
+    "level": 4,
+    "secondsThere": 113,
+    "stats": {
+     "deaths": 1,
+     "talks": 1,
+     "fights": 7,
+     "sips": 10,
+     "worn": 0,
+     "points": 0,
+     "pointerTaps": 1,
+     "mapSteps": 66,
+     "stuck": 0,
+     "grabbed": 15,
+     "leftOnFloor": 0,
+     "stickDropped": 0
+    }
+   }
+  },
+  {
+   "t": 156.5,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 158.1,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 160.8,
+   "k": "worn",
+   "v": {
+    "name": "",
+    "up": 99,
+    "down": 3,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 163.5,
+   "k": "worn",
+   "v": {
+    "name": "Quiver",
+    "up": 1,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 165.1,
+   "k": "worn",
+   "v": {
+    "name": "Quiver of Vitality",
+    "up": 1,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 166.6,
+   "k": "the card calls another kind of weapon better than the class's own",
+   "v": {
+    "name": "Humming Staff",
+    "ok": false,
+    "cur": "Smouldering Shortbow of Quickness",
+    "curRanged": true,
+    "up": 6,
+    "down": 1
+   }
+  },
+  {
+   "t": 167.4,
+   "k": "GUIDE",
+   "v": {
+    "place": "town:Millbridge",
+    "step": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": "The old granary cellar"
+    },
+    "pointer": "edge",
+    "level": 4
+   }
+  },
+  {
+   "t": 185.9,
+   "k": "ARRIVED",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "from": "town:Millbridge",
+    "level": 4,
+    "secondsThere": 32,
+    "stats": {
+     "deaths": 1,
+     "talks": 1,
+     "fights": 7,
+     "sips": 10,
+     "worn": 3,
+     "points": 0,
+     "pointerTaps": 2,
+     "mapSteps": 66,
+     "stuck": 0,
+     "grabbed": 15,
+     "leftOnFloor": 0,
+     "stickDropped": 0
+    }
+   }
+  },
+  {
+   "t": 188.5,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+     "to": null,
+     "quest": "cellar"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 188.5,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "step": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 4
+   }
+  },
+  {
+   "t": 318.9,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 326.3,
+   "k": "STUCK",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "at": [
+     78.9,
+     39
+    ],
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+      "to": null,
+      "quest": "cellar"
+     },
+     "line": true,
+     "pointer": null
+    },
+    "toasts": [],
+    "nearest": {
+     "id": "m16",
+     "name": "Road Thug",
+     "x": 99.905977761342,
+     "z": 47.51312350317376,
+     "level": 4,
+     "rank": "normal",
+     "d": 22.621613825529092
+    },
+    "hero": {
+     "x": 78.85820022734286,
+     "z": 39.0822649795901,
+     "hp": 135,
+     "maxHp": 135,
+     "level": 4,
+     "dead": false,
+     "moving": true,
+     "follow": false,
+     "gold": 950,
+     "xp": 1105
+    }
+   }
+  },
+  {
+   "t": 469.5,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 609.6,
+   "k": "STUCK",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "at": [
+     76.9,
+     38.7
+    ],
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+      "to": null,
+      "quest": "cellar"
+     },
+     "line": true,
+     "pointer": null
+    },
+    "toasts": [],
+    "nearest": {
+     "id": "m17",
+     "name": "Barn Rat",
+     "x": 99.01061867817799,
+     "z": 47.30720329178304,
+     "level": 4,
+     "rank": "normal",
+     "d": 23.673472330908897
+    },
+    "hero": {
+     "x": 77.05750429389231,
+     "z": 39.25647152457577,
+     "hp": 135,
+     "maxHp": 135,
+     "level": 4,
+     "dead": false,
+     "moving": true,
+     "follow": false,
+     "gold": 950,
+     "xp": 1105
+    }
+   }
+  },
+  {
+   "t": 626.1,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 776.5,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 926.6,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 1076.6,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 1227,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 1377.4,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 1399,
+   "k": "STUCK",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "at": [
+     45.1,
+     36.6
+    ],
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+      "to": null,
+      "quest": "cellar"
+     },
+     "line": true,
+     "pointer": null
+    },
+    "toasts": [],
+    "nearest": {
+     "id": "m25",
+     "name": "Cutpurse",
+     "x": 96.5003011956803,
+     "z": 18.696441539457673,
+     "level": 4,
+     "rank": "normal",
+     "d": 54.467832108195516
+    },
+    "hero": {
+     "x": 45.05383817840885,
+     "z": 36.58515799724297,
+     "hp": 135,
+     "maxHp": 135,
+     "level": 4,
+     "dead": false,
+     "moving": true,
+     "follow": false,
+     "gold": 997,
+     "xp": 1148
+    }
+   }
+  },
+  {
+   "t": 1448.5,
+   "k": "STUCK",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "at": [
+     48.3,
+     36.4
+    ],
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+      "to": null,
+      "quest": "cellar"
+     },
+     "line": true,
+     "pointer": null
+    },
+    "toasts": [],
+    "nearest": {
+     "id": "m17",
+     "name": "Barn Rat",
+     "x": 98.45259890077534,
+     "z": 48.82605420463489,
+     "level": 4,
+     "rank": "normal",
+     "d": 51.623133784673094
+    },
+    "hero": {
+     "x": 48.34518947803789,
+     "z": 36.4085076396963,
+     "hp": 135,
+     "maxHp": 135,
+     "level": 4,
+     "dead": false,
+     "moving": true,
+     "follow": false,
+     "gold": 997,
+     "xp": 1148
+    }
+   }
+  },
+  {
+   "t": 1497.1,
+   "k": "STUCK",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "at": [
+     40.9,
+     36.8
+    ],
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+      "to": null,
+      "quest": "cellar"
+     },
+     "line": true,
+     "pointer": null
+    },
+    "toasts": [],
+    "nearest": {
+     "id": "m17",
+     "name": "Barn Rat",
+     "x": 96.15994884293717,
+     "z": 42.63784568162803,
+     "level": 4,
+     "rank": "normal",
+     "d": 55.54010572859883
+    },
+    "hero": {
+     "x": 40.913570736556956,
+     "z": 36.77361342015128,
+     "hp": 135,
+     "maxHp": 135,
+     "level": 4,
+     "dead": false,
+     "moving": true,
+     "follow": false,
+     "gold": 997,
+     "xp": 1148
+    }
+   }
+  },
+  {
+   "t": 1527.6,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 1547.2,
+   "k": "STUCK",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "at": [
+     44.6,
+     36.6
+    ],
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+      "to": null,
+      "quest": "cellar"
+     },
+     "line": true,
+     "pointer": null
+    },
+    "toasts": [],
+    "nearest": {
+     "id": "m17",
+     "name": "Barn Rat",
+     "x": 94.99691780666308,
+     "z": 49.58472587025792,
+     "level": 4,
+     "rank": "normal",
+     "d": 52.07085289836198
+    },
+    "hero": {
+     "x": 44.571185841839466,
+     "z": 36.59937730448511,
+     "hp": 135,
+     "maxHp": 135,
+     "level": 4,
+     "dead": false,
+     "moving": true,
+     "follow": false,
+     "gold": 997,
+     "xp": 1148
+    }
+   }
+  },
+  {
+   "t": 1608.5,
+   "k": "STUCK",
+   "v": {
+    "place": "dungeon:The Drowned Storerooms",
+    "at": [
+     37,
+     37
+    ],
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+      "to": null,
+      "quest": "cellar"
+     },
+     "line": true,
+     "pointer": null
+    },
+    "toasts": [],
+    "nearest": {
+     "id": "m25",
+     "name": "Cutpurse",
+     "x": 96.85313908106987,
+     "z": 16.279069865129447,
+     "level": 4,
+     "rank": "normal",
+     "d": 63.35988729290304
+    },
+    "hero": {
+     "x": 36.862198018746135,
+     "z": 36.861227945506684,
+     "hp": 135,
+     "maxHp": 135,
+     "level": 4,
+     "dead": false,
+     "moving": true,
+     "follow": false,
+     "gold": 997,
+     "xp": 1148
+    }
+   }
+  },
+  {
+   "t": 1608.5,
+   "k": "END",
+   "v": {
+    "seconds": 1608.5,
+    "place": "dungeon:The Drowned Storerooms",
+    "state": {
+     "kind": "dungeon",
+     "name": "The Drowned Storerooms",
+     "zone": "Millbridge",
+     "owner": "millbridge",
+     "template": "cellars",
+     "seed": 96404,
+     "level": 4,
+     "hp": 135,
+     "maxHp": 135,
+     "mp": 54,
+     "at": [
+      36.9,
+      36.9
+     ],
+     "monsters": 16,
+     "killed": 14,
+     "cleared": false,
+     "drops": 0,
+     "dead": false,
+     "target": null,
+     "bar": [
+      "multi_shot"
+     ],
+     "cam": {
+      "x": 37.01196167319923,
+      "z": 37.01204587880328,
+      "y": -8,
+      "yaw": 0.7853981633974483,
+      "pitch": 0.9773843811168246,
+      "distance": 27,
+      "lx": 0,
+      "lz": 0
+     },
+     "deep": null
+    },
+    "guide": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Drowned Storerooms. A lever in a side room opens his gate.",
+     "to": null,
+     "quest": "cellar"
+    },
+    "stats": {
+     "deaths": 1,
+     "talks": 1,
+     "fights": 15,
+     "sips": 16,
+     "worn": 3,
+     "points": 0,
+     "pointerTaps": 2,
+     "mapSteps": 2083,
+     "stuck": 7,
+     "grabbed": 34,
+     "leftOnFloor": 0,
+     "stickDropped": 0
+    },
+    "quests": {
+     "quests": {
+      "cellar": {
+       "state": "active"
+      }
+     },
+     "waystones": [
+      "millbridge"
+     ]
+    },
+    "toastLog": [
+     [
+      20,
+      "You wake at the inn"
+     ],
+     [
+      40,
+      "The Old Undercroft"
+     ],
+     [
+      53,
+      "Sword"
+     ],
+     [
+      55,
+      "Rat Tail"
+     ],
+     [
+      80,
+      "Bandit's Token"
+     ],
+     [
+      82,
+      "Rat Tail"
+     ],
+     [
+      91,
+      "Bandit's Token"
+     ],
+     [
+      100,
+      "Deadly Chain Gauntlets of Vitality"
+     ],
+     [
+      151,
+      "You wake at the chapel"
+     ],
+     [
+      151,
+      "You wake in the chapel, your wounds tended. The cellar will be dug anew."
+     ],
+     [
+      185,
+      "The Drowned Storerooms"
+     ],
+     [
+      199,
+      "Bandit's Token"
+     ],
+     [
+      204,
+      "Wand"
+     ],
+     [
+      206,
+      "Bandit's Token"
+     ],
+     [
+      213,
+      "Rat Tail"
+     ],
+     [
+      217,
+      "Rat Tail"
+     ],
+     [
+      246,
+      "Hardy Steel Chain Boots of the Wanderer"
+     ],
+     [
+      248,
+      "Wise Linen Leggings"
+     ],
+     [
+      622,
+      "Steel Chain Shirt"
+     ],
+     [
+      623,
+      "Rat Tail"
+     ]
+    ]
+   }
+  },
+  {
+   "t": 1608.7,
+   "k": "errors",
+   "v": []
+  }
+ ],
+ "errors": []
+}

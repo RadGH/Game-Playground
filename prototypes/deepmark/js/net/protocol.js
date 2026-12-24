@@ -23,6 +23,8 @@
 //   drops  { at, gold, items }                   YOUR loot (nobody else sees it)
 //   boss   { k: start | phase | bar | over, … }  a designed boss fight's moments
 //   deep   { no, k: bar | guardian | done, st, name?, seconds?, swift? }   a depth of the Endless Deep (round D8): its bar, its guardian, its end
+//   gate   { no, k: lever | bar | secret, id, gate }   a dungeon's mechanism worked by a hero walking up to it (round D16); `place.gates` lists the open ones for a page that joins late
+//   gate   { no, k: lever | bar | secret, id, gate }                        a dungeon's mechanism worked by a hero walking up to it (round D16); `place.gates` lists the open ones for a page that joins late
 //   left   { why }      err { code, msg }      pong { at }
 import { cleanCode, newCode, cleanName, CODE_ALPHABET, CODE_LENGTH } from '../../../oathwild/js/net/protocol.js';
 

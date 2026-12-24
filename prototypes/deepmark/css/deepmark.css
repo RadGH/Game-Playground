@@ -780,3 +780,21 @@ body.dm-isdead #labels, body.dm-isdead .dm-names, body.dm-isdead .dm-guide, body
 }
 /* (round D14) a person's name never lies across the level card's words */
 .dm-level { z-index: 3; }
+
+/* ---- round D16 (a real act-1 run on a phone) ---- */
+/* the target's frame: a long name beside "Level 2 · Elite" pushed the frame's body off the screen's right edge */
+.dm-fbody { min-width: 0; }
+.dm-fname b, .dm-fname span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dm-fname b { flex: 1 1 auto; } .dm-fname span { flex: 0 1 auto; max-width: 48%; }
+@media (max-width: 700px) {
+  /* the level card: it shrank to half the screen's width (left: 50% + shrink to fit), one chip a line, 370 px tall over the
+     hero in the middle of a fight; on a phone it is a wide, short band under the guide line */
+  .dm-level { left: calc(10px + var(--safe-l, 0px)); right: calc(10px + var(--safe-r, 0px)); transform: none; max-width: none; top: calc(236px + var(--safe-t)); padding: 8px 12px 10px; }
+  .dm-level { animation-name: dm-rise-flat; }
+  .dm-level b { font-size: 22px; } .dm-level span { font-size: 14px; }
+  .dm-level b { display: inline; margin-right: 8px; } .dm-level span { font-size: 13px; }
+  .dm-lv-new { margin-top: 5px; gap: 4px 6px; } .dm-lv-new em { width: auto; font-size: 11px; } .dm-lv-new i { padding: 1px 9px; font-size: 14px; } .dm-lv-new small { width: auto; font-size: 12px; }
+}
+@keyframes dm-rise-flat { from { opacity: 0; transform: translateY(12px); } }
+.dm-cannot { flex: 1 1 100%; margin: 0; padding: 8px 10px; border-radius: 8px; border: 1px dashed rgba(238, 123, 102, .6); background: rgba(238, 123, 102, .08); color: #f0c8bd; font-size: 14px; }
+.dm-cannot b { color: #ffb4a2; }

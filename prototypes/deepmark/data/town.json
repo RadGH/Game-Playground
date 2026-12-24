@@ -253,7 +253,7 @@
      -43.5,
      -0.5
     ],
-    "facing": 0,
+    "facing": 1.5708,
     "why": "You wake at the chapel"
    },
    "back": {
@@ -678,11 +678,12 @@
     "why": "You wake at the Grey Heron"
    },
    "died": {
+    "_doc": "Round D16: it was [-43.5, 0.5] facing the houses, 12 m from the west gate (the road back down the act), that gate's name over the hero's frame. Now 6.5 m up the street, looking east: the square, the town's quest giver and the road on are ahead.",
     "at": [
-     -43.5,
+     -37,
      0.5
     ],
-    "facing": 3.1416,
+    "facing": 1.5708,
     "why": "You wake at the chapel"
    },
    "back": {
@@ -1084,11 +1085,12 @@
     "why": "You wake at the Cold Hearth"
    },
    "died": {
+    "_doc": "Round D16: it was [-43.5, 0.5] facing the houses, 12 m from the west gate (the road back down the act), that gate's name over the hero's frame. Now 6.5 m up the street, looking east: the square, the town's quest giver and the road on are ahead.",
     "at": [
-     -43.5,
+     -37,
      0.5
     ],
-    "facing": 3.1416,
+    "facing": 1.5708,
     "why": "You wake at the chapel"
    },
    "back": {

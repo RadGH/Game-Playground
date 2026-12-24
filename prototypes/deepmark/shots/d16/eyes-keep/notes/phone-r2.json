@@ -1,0 +1,1140 @@
+{
+ "dev": "phone",
+ "cls": "ranger",
+ "run": 2,
+ "notes": [
+  {
+   "t": 18.2,
+   "k": "continued",
+   "v": {
+    "run": 2
+   }
+  },
+  {
+   "t": 20.1,
+   "k": "start",
+   "v": {
+    "place": "town:Millbridge",
+    "level": 2,
+    "guide": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": {
+      "x": 44.25,
+      "z": 6.25,
+      "name": "The old granary cellar"
+     },
+     "quest": "cellar"
+    }
+   }
+  },
+  {
+   "t": 20.1,
+   "k": "GUIDE",
+   "v": {
+    "place": "town:Millbridge",
+    "step": {
+     "kind": "goal",
+     "text": "Clear the cellar under the old granary across the bridge.",
+     "to": "The old granary cellar"
+    },
+    "pointer": "edge",
+    "level": 2
+   }
+  },
+  {
+   "t": 40.9,
+   "k": "ARRIVED",
+   "v": {
+    "place": "dungeon:The Flooded Cellars",
+    "from": "town:Millbridge",
+    "level": 2,
+    "secondsThere": 21,
+    "stats": {
+     "deaths": 0,
+     "talks": 0,
+     "fights": 0,
+     "sips": 0,
+     "worn": 0,
+     "points": 0,
+     "pointerTaps": 1,
+     "mapSteps": 0,
+     "stuck": 0,
+     "grabbed": 0,
+     "leftOnFloor": 0,
+     "stickDropped": 0
+    }
+   }
+  },
+  {
+   "t": 43.5,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Flooded Cellars. A lever in a side room opens his gate.",
+     "to": null,
+     "quest": "cellar"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 43.5,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Flooded Cellars",
+    "step": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Flooded Cellars. A lever in a side room opens his gate.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 2
+   }
+  },
+  {
+   "t": 62,
+   "k": "LEVEL",
+   "v": {
+    "level": 3,
+    "place": "dungeon:The Flooded Cellars",
+    "minute": 1
+   }
+  },
+  {
+   "t": 167,
+   "k": "LEVEL",
+   "v": {
+    "level": 4,
+    "place": "dungeon:The Flooded Cellars",
+    "minute": 2.8
+   }
+  },
+  {
+   "t": 172.2,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 176.7,
+   "k": "worn",
+   "v": {
+    "name": "Quiver",
+    "up": 1,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 178.3,
+   "k": "worn",
+   "v": {
+    "name": "Quiver of Vitality",
+    "up": 2,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 180.3,
+   "k": "worn",
+   "v": {
+    "name": "",
+    "up": 6,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 208.5,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Flooded Cellars",
+    "step": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Flooded Cellars.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 4
+   }
+  },
+  {
+   "t": 322.8,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 327.3,
+   "k": "worn",
+   "v": {
+    "name": "Quiver",
+    "up": 1,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 328.9,
+   "k": "worn",
+   "v": {
+    "name": "Quiver of Vitality",
+    "up": 2,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 330.9,
+   "k": "worn",
+   "v": {
+    "name": "",
+    "up": 6,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 474,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 478.4,
+   "k": "worn",
+   "v": {
+    "name": "Quiver",
+    "up": 1,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 480,
+   "k": "worn",
+   "v": {
+    "name": "Quiver of Vitality",
+    "up": 2,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 482,
+   "k": "worn",
+   "v": {
+    "name": "",
+    "up": 6,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 501.8,
+   "k": "STUCK",
+   "v": {
+    "place": "dungeon:The Flooded Cellars",
+    "at": [
+     59,
+     46.6
+    ],
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "Fight down to the master of the Flooded Cellars.",
+      "to": null,
+      "quest": "cellar"
+     },
+     "line": true,
+     "pointer": null
+    },
+    "toasts": [],
+    "nearest": {
+     "id": "m23",
+     "name": "Bandit Crossbowman",
+     "x": 99.80117293633441,
+     "z": 26.82925834939941,
+     "level": 3,
+     "rank": "normal",
+     "d": 45.33319789447715
+    },
+    "hero": {
+     "x": 58.990449685483064,
+     "z": 46.56713308510104,
+     "hp": 111,
+     "maxHp": 111,
+     "level": 4,
+     "dead": false,
+     "moving": false,
+     "follow": false,
+     "gold": 527,
+     "xp": 761
+    }
+   }
+  },
+  {
+   "t": 624.7,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 629.2,
+   "k": "worn",
+   "v": {
+    "name": "Quiver",
+    "up": 1,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 630.7,
+   "k": "worn",
+   "v": {
+    "name": "Quiver of Vitality",
+    "up": 2,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 632.7,
+   "k": "worn",
+   "v": {
+    "name": "",
+    "up": 6,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 774.7,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 779.2,
+   "k": "worn",
+   "v": {
+    "name": "Quiver",
+    "up": 1,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 780.8,
+   "k": "worn",
+   "v": {
+    "name": "Quiver of Vitality",
+    "up": 2,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 782.8,
+   "k": "worn",
+   "v": {
+    "name": "",
+    "up": 6,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 785.9,
+   "k": "STUCK",
+   "v": {
+    "place": "dungeon:The Flooded Cellars",
+    "at": [
+     59,
+     46.9
+    ],
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "Fight down to the master of the Flooded Cellars.",
+      "to": null,
+      "quest": "cellar"
+     },
+     "line": true,
+     "pointer": null
+    },
+    "toasts": [],
+    "nearest": {
+     "id": "m22",
+     "name": "Road Thug",
+     "x": 100.71049746018416,
+     "z": 26.606501794384734,
+     "level": 3,
+     "rank": "normal",
+     "d": 46.402228629724505
+    },
+    "hero": {
+     "x": 58.99622752385925,
+     "z": 46.9682196446742,
+     "hp": 111,
+     "maxHp": 111,
+     "level": 4,
+     "dead": false,
+     "moving": true,
+     "follow": false,
+     "gold": 527,
+     "xp": 761
+    }
+   }
+  },
+  {
+   "t": 925.3,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 929.8,
+   "k": "worn",
+   "v": {
+    "name": "Quiver",
+    "up": 1,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 931.4,
+   "k": "worn",
+   "v": {
+    "name": "Quiver of Vitality",
+    "up": 2,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 933.4,
+   "k": "worn",
+   "v": {
+    "name": "",
+    "up": 6,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 1056.3,
+   "k": "STUCK",
+   "v": {
+    "place": "dungeon:The Flooded Cellars",
+    "at": [
+     59,
+     46.6
+    ],
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "Fight down to the master of the Flooded Cellars.",
+      "to": null,
+      "quest": "cellar"
+     },
+     "line": true,
+     "pointer": null
+    },
+    "toasts": [],
+    "nearest": {
+     "id": "m21",
+     "name": "Crake Two-Knives",
+     "x": 99.99770211208715,
+     "z": 25.597359675793115,
+     "level": 4,
+     "rank": "boss",
+     "d": 46.07432045679263
+    },
+    "hero": {
+     "x": 58.98953988026677,
+     "z": 46.60149345759712,
+     "hp": 111,
+     "maxHp": 111,
+     "level": 4,
+     "dead": false,
+     "moving": false,
+     "follow": false,
+     "gold": 527,
+     "xp": 761
+    }
+   }
+  },
+  {
+   "t": 1076.5,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 1081,
+   "k": "worn",
+   "v": {
+    "name": "Quiver",
+    "up": 1,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 1082.5,
+   "k": "worn",
+   "v": {
+    "name": "Quiver of Vitality",
+    "up": 2,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 1084.6,
+   "k": "worn",
+   "v": {
+    "name": "",
+    "up": 6,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 1227.5,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 1232,
+   "k": "worn",
+   "v": {
+    "name": "Quiver",
+    "up": 1,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 1233.5,
+   "k": "worn",
+   "v": {
+    "name": "Quiver of Vitality",
+    "up": 2,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 1235.6,
+   "k": "worn",
+   "v": {
+    "name": "",
+    "up": 6,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 1297,
+   "k": "STUCK",
+   "v": {
+    "place": "dungeon:The Flooded Cellars",
+    "at": [
+     59,
+     47
+    ],
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "Fight down to the master of the Flooded Cellars.",
+      "to": null,
+      "quest": "cellar"
+     },
+     "line": true,
+     "pointer": null
+    },
+    "toasts": [],
+    "nearest": {
+     "id": "m21",
+     "name": "Crake Two-Knives",
+     "x": 102.23879629239137,
+     "z": 26.788167993586757,
+     "level": 4,
+     "rank": "boss",
+     "d": 47.72000885002145
+    },
+    "hero": {
+     "x": 59.00102165252603,
+     "z": 46.82525422066024,
+     "hp": 111,
+     "maxHp": 111,
+     "level": 4,
+     "dead": false,
+     "moving": true,
+     "follow": false,
+     "gold": 527,
+     "xp": 761
+    }
+   }
+  },
+  {
+   "t": 1378,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 1382.5,
+   "k": "worn",
+   "v": {
+    "name": "Quiver",
+    "up": 1,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 1384,
+   "k": "worn",
+   "v": {
+    "name": "Quiver of Vitality",
+    "up": 2,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 1386,
+   "k": "worn",
+   "v": {
+    "name": "",
+    "up": 6,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 1451.6,
+   "k": "STUCK",
+   "v": {
+    "place": "dungeon:The Flooded Cellars",
+    "at": [
+     59,
+     46.4
+    ],
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "Fight down to the master of the Flooded Cellars.",
+      "to": null,
+      "quest": "cellar"
+     },
+     "line": true,
+     "pointer": null
+    },
+    "toasts": [],
+    "nearest": {
+     "id": "m22",
+     "name": "Road Thug",
+     "x": 99.57880992505737,
+     "z": 27.260046851999807,
+     "level": 3,
+     "rank": "normal",
+     "d": 44.90893302851864
+    },
+    "hero": {
+     "x": 58.969352747359345,
+     "z": 46.4351414669602,
+     "hp": 111,
+     "maxHp": 111,
+     "level": 4,
+     "dead": false,
+     "moving": false,
+     "follow": false,
+     "gold": 527,
+     "xp": 761
+    }
+   }
+  },
+  {
+   "t": 1512,
+   "k": "STUCK",
+   "v": {
+    "place": "dungeon:The Flooded Cellars",
+    "at": [
+     59,
+     46.8
+    ],
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "Fight down to the master of the Flooded Cellars.",
+      "to": null,
+      "quest": "cellar"
+     },
+     "line": true,
+     "pointer": null
+    },
+    "toasts": [],
+    "nearest": {
+     "id": "m23",
+     "name": "Bandit Crossbowman",
+     "x": 99.0025678265305,
+     "z": 25.218913819257327,
+     "level": 3,
+     "rank": "normal",
+     "d": 45.449612609486884
+    },
+    "hero": {
+     "x": 58.99450985066067,
+     "z": 46.88096771923594,
+     "hp": 111,
+     "maxHp": 111,
+     "level": 4,
+     "dead": false,
+     "moving": true,
+     "follow": false,
+     "gold": 527,
+     "xp": 761
+    }
+   }
+  },
+  {
+   "t": 1529.3,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 0,
+    "down": 0,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Bandit's Token",
+    "inView": true
+   }
+  },
+  {
+   "t": 1533.8,
+   "k": "worn",
+   "v": {
+    "name": "Quiver",
+    "up": 1,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 1535.3,
+   "k": "worn",
+   "v": {
+    "name": "Quiver of Vitality",
+    "up": 2,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 1537.4,
+   "k": "worn",
+   "v": {
+    "name": "",
+    "up": 6,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 1604.7,
+   "k": "STUCK",
+   "v": {
+    "place": "dungeon:The Flooded Cellars",
+    "at": [
+     58.9,
+     46.6
+    ],
+    "guide": {
+     "step": {
+      "kind": "goal",
+      "text": "Fight down to the master of the Flooded Cellars.",
+      "to": null,
+      "quest": "cellar"
+     },
+     "line": true,
+     "pointer": null
+    },
+    "toasts": [],
+    "nearest": {
+     "id": "m21",
+     "name": "Crake Two-Knives",
+     "x": 98.983262638241,
+     "z": 25.463580519351243,
+     "level": 4,
+     "rank": "boss",
+     "d": 45.26178887336243
+    },
+    "hero": {
+     "x": 58.93609630862209,
+     "z": 46.555490692537646,
+     "hp": 111,
+     "maxHp": 111,
+     "level": 4,
+     "dead": false,
+     "moving": true,
+     "follow": false,
+     "gold": 527,
+     "xp": 761
+    }
+   }
+  },
+  {
+   "t": 1604.7,
+   "k": "END",
+   "v": {
+    "seconds": 1604.7,
+    "place": "dungeon:The Flooded Cellars",
+    "state": {
+     "kind": "dungeon",
+     "name": "The Flooded Cellars",
+     "zone": "Millbridge",
+     "owner": "millbridge",
+     "template": "cellars",
+     "seed": 16461,
+     "level": 4,
+     "hp": 111,
+     "maxHp": 111,
+     "mp": 54,
+     "at": [
+      58.9,
+      46.6
+     ],
+     "monsters": 9,
+     "killed": 25,
+     "cleared": false,
+     "drops": 2,
+     "dead": false,
+     "target": null,
+     "bar": [
+      "multi_shot"
+     ],
+     "cam": {
+      "x": 58.93609752625724,
+      "z": 46.55549311645903,
+      "y": -8,
+      "yaw": 0.7853981633974483,
+      "pitch": 0.9773843811168246,
+      "distance": 27,
+      "lx": 0,
+      "lz": 0
+     },
+     "deep": null
+    },
+    "guide": {
+     "kind": "goal",
+     "text": "Fight down to the master of the Flooded Cellars.",
+     "to": null,
+     "quest": "cellar"
+    },
+    "stats": {
+     "deaths": 0,
+     "talks": 0,
+     "fights": 12,
+     "sips": 0,
+     "worn": 30,
+     "points": 0,
+     "pointerTaps": 1,
+     "mapSteps": 998,
+     "stuck": 7,
+     "grabbed": 38,
+     "leftOnFloor": 1955,
+     "stickDropped": 0
+    },
+    "quests": {
+     "quests": {
+      "cellar": {
+       "state": "active"
+      }
+     },
+     "waystones": [
+      "millbridge"
+     ]
+    },
+    "toastLog": [
+     [
+      20,
+      "You wake at the inn"
+     ],
+     [
+      40,
+      "The Flooded Cellars"
+     ],
+     [
+      58,
+      "Sturdy Leather Legs of Regeneration"
+     ],
+     [
+      59,
+      "Bandit's Token"
+     ],
+     [
+      61,
+      "Humming Staff"
+     ],
+     [
+      78,
+      "Reinforced Linen Leggings of Evasion"
+     ],
+     [
+      79,
+      "Bandit's Token"
+     ],
+     [
+      81,
+      "Jagged Dagger of the Leech"
+     ],
+     [
+      85,
+      "Jagged Spear"
+     ],
+     [
+      99,
+      "Sparking Wand of the Wanderer"
+     ],
+     [
+      101,
+      "Bandit's Token"
+     ],
+     [
+      118,
+      "Sturdy Tanned Leather Gauntlets of Vitality"
+     ],
+     [
+      121,
+      "Wand"
+     ],
+     [
+      123,
+      "Arcing Shortbow of Evasion"
+     ],
+     [
+      124,
+      "Sparking Shortbow of Quickness"
+     ],
+     [
+      125,
+      "Bandit's Token"
+     ],
+     [
+      134,
+      "Rat Tail"
+     ],
+     [
+      137,
+      "Rat Tail"
+     ],
+     [
+      148,
+      "Rat Tail"
+     ],
+     [
+      161,
+      "Rat Tail"
+     ],
+     [
+      163,
+      "Reinforced Tanned Leather Legs of Evasion"
+     ],
+     [
+      181,
+      "A quiver goes beside a bow."
+     ],
+     [
+      181,
+      "Humming Staff: needs Staves training."
+     ],
+     [
+      207,
+      "You pull the lever. Somewhere a gate grinds open."
+     ],
+     [
+      332,
+      "A quiver goes beside a bow."
+     ],
+     [
+      332,
+      "Humming Staff: needs Staves training."
+     ],
+     [
+      483,
+      "A quiver goes beside a bow."
+     ],
+     [
+      483,
+      "Humming Staff: needs Staves training."
+     ],
+     [
+      633,
+      "A quiver goes beside a bow."
+     ],
+     [
+      633,
+      "Humming Staff: needs Staves training."
+     ],
+     [
+      783,
+      "A quiver goes beside a bow."
+     ],
+     [
+      783,
+      "Humming Staff: needs Staves training."
+     ],
+     [
+      934,
+      "A quiver goes beside a bow."
+     ],
+     [
+      934,
+      "Humming Staff: needs Staves training."
+     ],
+     [
+      1085,
+      "A quiver goes beside a bow."
+     ],
+     [
+      1085,
+      "Humming Staff: needs Staves training."
+     ],
+     [
+      1236,
+      "A quiver goes beside a bow."
+     ],
+     [
+      1236,
+      "Humming Staff: needs Staves training."
+     ],
+     [
+      1387,
+      "A quiver goes beside a bow."
+     ],
+     [
+      1387,
+      "Humming Staff: needs Staves training."
+     ],
+     [
+      1538,
+      "A quiver goes beside a bow."
+     ],
+     [
+      1538,
+      "Humming Staff: needs Staves training."
+     ]
+    ]
+   }
+  },
+  {
+   "t": 1605,
+   "k": "errors",
+   "v": []
+  }
+ ],
+ "errors": []
+}

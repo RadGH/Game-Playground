@@ -5,7 +5,7 @@
 // and its pointer (js/client/guide.js) only draw it.
 //
 //   nextStep(D, TOWN, char, here, { npcName }) → { kind, text, to, quest } | null       (npcName: id → a person's name)
-//     here: { kind: 'town' | 'fields' | 'dungeon', id (the town's or the zone's id; a dungeon: whose it is), deep, cleared,
+//     here: { kind: 'town' | 'fields' | 'dungeon', id (the town's or the zone's id; a dungeon: whose it is), deep, cleared, barred,
 //             npcs: [{ id, name, x, z }], spots: [{ id, name, x, z }], start: { x, z } }
 //     kind: 'hand' (tell someone it is done) | 'goal' (a taken quest's work) | 'take' (someone has work) | 'road' (go on)
 //     to:   { x, z, name } in THIS place — the person, the door, the road's end — or null when there is nothing to point at
@@ -51,6 +51,14 @@ export function nextStep(D, TOWN, char, here, { npcName = () => null } = {}) {
     if (here.cleared) return { kind: 'road', text: 'Its master is beaten. Take what fell, then leave by the way in.', to: here.start ? { x: here.start.x, z: here.start.z, name: 'The way out' } : null, quest: mine?.q || null };
     // (a clearing's goal is written for the road there — "the cellar under the old granary across the bridge" — so down here it is said plainly)
     if (mine && mine.q.kind !== 'clear') return { kind: 'goal', text: mine.q.goal, to: null, quest: mine.q };
+    // (round D16) the master's hall is shut behind a gate: before the hero has stood at it the words only hint; once he has,
+    // the arrow shows its lever (the one arrow inside a dungeon: a lever in a dark side room is not "finding the way")
+    if (here.barred) {
+      const nm = lc(here.name || 'this place');
+      return here.barred.seen
+        ? { kind: 'goal', text: 'The gate is shut. Find its lever: walk up to it and it is pulled.', to: { x: here.barred.lever.x, z: here.barred.lever.z, name: 'The lever' }, quest: mine?.q || null }
+        : { kind: 'goal', text: `Fight down to the master of ${nm}. A lever in a side room opens his gate.`, to: null, quest: mine?.q || null };
+    }
     return { kind: 'goal', text: `Fight down to the master of ${lc(here.name || 'this place')}.`, to: null, quest: mine?.q || null };
   }
   // 1. something to hand in

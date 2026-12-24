@@ -342,3 +342,41 @@ test("round D8: the Endless Deep syncs — the leader's sigils decide the depth,
   assert.ok(done && Number.isFinite(done.seconds) && typeof done.swift === 'boolean', 'the time and swift to every page');
   assert.equal(done.st.phase, 'done');
 });
+
+test("round D16: a dungeon's lever is pulled by a hero walking up to it — the room opens the boss's gate, tells every page, a page that joins late is told too, and the page's own copy opens the same way", async () => {
+  const { stepGates, applyGate, barred, openList } = await import('../js/rules/gates.js');
+  const { R, of } = roomOf(3);
+  const a = R.add({ char: hero('warrior', 'Ash') }), b = R.add({ char: hero('mage', 'Bel', 2) });
+  R.go(a, { kind: 'dungeon', zone: 'millbridge' });
+  const pm = of(a, 'place').at(-1);
+  assert.deepEqual(pm.gates, [], 'nothing open at first');
+  const P = R.place(), Dg = P.S.Dg, bar = barred(Dg);
+  assert.ok(bar, 'the boss room is behind a shut gate');
+  const boss = P.world.units.get(P.bossId), cost = () => Dg.pather.cost(P.S.arrive, { x: boss.x, z: boss.z });
+  assert.equal(cost(), Infinity, 'no way to the boss while it is shut');
+  assert.ok(Dg.pather.cost(P.S.arrive, bar.lever) < Infinity, 'the lever can be walked to');
+  for (const id of [a, b]) R.ready?.(id, P.no);
+  for (let i = 0; i < 80 && !P.started; i++) R.step();
+  assert.equal(of(a, 'gate').length, 0);
+  const u = P.world.units.get(a); u.x = bar.lever.x + 1; u.z = bar.lever.z + 1;
+  for (let i = 0; i < 200 && !of(a, 'gate').length; i++) R.step();
+  const g = of(a, 'gate').at(-1);
+  assert.ok(g && g.k === 'lever' && g.gate === 'gate-boss-room' && g.no === P.no, 'the room says so');
+  assert.equal(of(b, 'gate').length, 1, 'to everyone, once');
+  assert.ok(cost() < Infinity && !barred(Dg), 'the way to the boss is open');
+  // the page: its own copy of the dungeon opens on the room's word (and twice does no harm)
+  const page = simDungeon(D, data.purposes, { zone: pm.spec.zone, n: 0, seed: pm.spec.seed });
+  assert.ok(barred(page.Dg)); assert.equal(applyGate(page.Dg, g), true); assert.equal(applyGate(page.Dg, g), false); assert.equal(barred(page.Dg), null);
+  // a third hero joins now: the place message lists what is open
+  const c = R.add({ char: hero('cleric', 'Cyn', 3) });
+  assert.deepEqual(of(c, 'place').at(-1).gates, openList(Dg));
+  assert.equal(of(c, 'place').at(-1).gates[0].gate, 'gate-boss-room');
+  // alone (no room): the same rule on the page's dungeon — a bar from its own side, a cracked wall
+  const solo = simDungeon(D, data.purposes, { zone: 'millbridge', n: 0, seed: 46887 });
+  const far = stepGates(solo.Dg, [{ x: solo.arrive.x, z: solo.arrive.z }]);
+  assert.deepEqual(far, [], 'nothing opens from the way in');
+  const kinds = new Set();
+  for (const f of solo.Dg.plan.features) if (f.kind === 'lever' || f.kind === 'secret') for (const ev of stepGates(solo.Dg, [{ x: (f.searchAt || f.at)[0] + 1, z: (f.searchAt || f.at)[1] }])) kinds.add(ev.k);
+  assert.deepEqual([...kinds].sort(), ['bar', 'lever', 'secret']);
+  assert.deepEqual(stepGates(solo.Dg, [{ x: 0, z: 0, downed: true }]), []);
+});

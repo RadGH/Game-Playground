@@ -1,0 +1,3590 @@
+{
+ "dev": "phone",
+ "cls": "ranger",
+ "run": 10,
+ "notes": [
+  {
+   "t": 28.8,
+   "k": "continued",
+   "v": {
+    "run": 10
+   }
+  },
+  {
+   "t": 30.7,
+   "k": "start",
+   "v": {
+    "place": "town:Millbridge",
+    "level": 7,
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 52.5,
+      "z": 0,
+      "name": "The Mill Fields"
+     },
+     "quest": "reeve-seal"
+    }
+   }
+  },
+  {
+   "t": 30.7,
+   "k": "GUIDE",
+   "v": {
+    "place": "town:Millbridge",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": "The Mill Fields"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 65.4,
+   "k": "ARRIVED",
+   "v": {
+    "place": "fields:The Mill Fields",
+    "from": "town:Millbridge",
+    "level": 7,
+    "secondsThere": 35,
+    "stats": {
+     "deaths": 0,
+     "talks": 0,
+     "fights": 0,
+     "sips": 0,
+     "worn": 0,
+     "points": 0,
+     "pointerTaps": 1,
+     "mapSteps": 0,
+     "stuck": 0,
+     "grabbed": 0,
+     "leftOnFloor": 0,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 67.9,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 80.6,
+      "z": -6.47,
+      "name": "The barrow"
+     },
+     "quest": "reeve-seal"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 67.9,
+   "k": "GUIDE",
+   "v": {
+    "place": "fields:The Mill Fields",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": "The barrow"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 94.2,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 6,
+    "labels": [
+     "1 gold",
+     "Rat Tail",
+     "2 gold",
+     "Rat Tail",
+     "1 gold"
+    ],
+    "hero": [
+     46.11584695415359,
+     -3.759927553156846
+    ]
+   }
+  },
+  {
+   "t": 101.2,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 7,
+    "labels": [
+     "1 gold",
+     "Rat Tail",
+     "2 gold",
+     "Rat Tail",
+     "1 gold"
+    ],
+    "hero": [
+     46.11584695415359,
+     -3.759927553156846
+    ]
+   }
+  },
+  {
+   "t": 121.2,
+   "k": "ARRIVED",
+   "v": {
+    "place": "dungeon:The Barrow of the Nine",
+    "from": "fields:The Mill Fields",
+    "level": 7,
+    "secondsThere": 56,
+    "stats": {
+     "deaths": 0,
+     "talks": 0,
+     "fights": 3,
+     "sips": 0,
+     "worn": 0,
+     "points": 0,
+     "pointerTaps": 3,
+     "mapSteps": 0,
+     "stuck": 0,
+     "grabbed": 5,
+     "leftOnFloor": 13,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 123.7,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": null,
+     "quest": "reeve-seal"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 123.7,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Barrow of the Nine",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 7
+   }
+  },
+  {
+   "t": 181.6,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 2,
+    "labels": [
+     "17 gold",
+     "Bone Dust"
+    ],
+    "hero": [
+     86.32114959014356,
+     56.24020626753795
+    ]
+   }
+  },
+  {
+   "t": 182.7,
+   "k": "the bag",
+   "v": {
+    "pieces": 611,
+    "wearable": 267,
+    "emptySlots": 12
+   }
+  },
+  {
+   "t": 184.6,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 1,
+    "down": 0,
+    "btn": [
+     {
+      "d": "wear",
+      "t": "Wear"
+     },
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Leather Armor",
+    "inView": false
+   }
+  },
+  {
+   "t": 186.4,
+   "k": "worn",
+   "v": {
+    "name": "Leather Armor",
+    "up": 1,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 191.6,
+   "k": "worn",
+   "v": {
+    "name": "Wise Leather Boots",
+    "up": 2,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 196.7,
+   "k": "worn",
+   "v": {
+    "name": "",
+    "up": 2,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 200,
+   "k": "the card calls another kind of weapon better than the class's own",
+   "v": {
+    "name": "Dagger",
+    "ok": false,
+    "cur": "Smouldering Shortbow of Quickness",
+    "curRanged": true,
+    "up": 3,
+    "down": 1
+   }
+  },
+  {
+   "t": 203.6,
+   "k": "worn",
+   "v": {
+    "name": "Frosted Ring of Haste",
+    "up": 2,
+    "down": 1,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 238.9,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 2,
+    "labels": [
+     "17 gold",
+     "Bone Dust"
+    ],
+    "hero": [
+     87.15967620730702,
+     80.4828835749891
+    ]
+   }
+  },
+  {
+   "t": 263.6,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 5,
+    "labels": [
+     "17 gold",
+     "Bone Dust",
+     "14 gold",
+     "19 gold",
+     "Swift Ring of Warding"
+    ],
+    "hero": [
+     132.54466584188657,
+     81.06206770521594
+    ]
+   }
+  },
+  {
+   "t": 276.6,
+   "k": "FELL",
+   "v": {
+    "place": "dungeon:The Barrow of the Nine",
+    "level": 7,
+    "at": [
+     132.5,
+     81.1
+    ],
+    "killed": 16,
+    "panel": "You have fallen You wake in Millbridge in 2 Wake in Millbridge",
+    "near": [
+     "Old Osric L4 champion",
+     "Skeleton Warrior L4 normal",
+     "Skeleton Archer L4 normal",
+     "Skeleton Warrior L4 normal"
+    ]
+   }
+  },
+  {
+   "t": 284.6,
+   "k": "woke",
+   "v": {
+    "state": "Millbridge",
+    "toasts": [
+     "You wake in the chapel, your wounds tended. The way down will be new next time."
+    ],
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 52.5,
+      "z": 0,
+      "name": "The Mill Fields"
+     },
+     "quest": "reeve-seal"
+    }
+   }
+  },
+  {
+   "t": 284.6,
+   "k": "ARRIVED",
+   "v": {
+    "place": "town:Millbridge",
+    "from": "dungeon:The Barrow of the Nine",
+    "level": 7,
+    "secondsThere": 163,
+    "stats": {
+     "deaths": 1,
+     "talks": 0,
+     "fights": 10,
+     "sips": 15,
+     "worn": 4,
+     "points": 0,
+     "pointerTaps": 3,
+     "mapSteps": 41,
+     "stuck": 0,
+     "grabbed": 32,
+     "leftOnFloor": 22,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 287.1,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 52.5,
+      "z": 0,
+      "name": "The Mill Fields"
+     },
+     "quest": "reeve-seal"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 290,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 3,
+    "down": 1,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Tanned Buckler of Evasion",
+    "inView": false
+   }
+  },
+  {
+   "t": 312.4,
+   "k": "GUIDE",
+   "v": {
+    "place": "town:Millbridge",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": "The Mill Fields"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 348.5,
+   "k": "ARRIVED",
+   "v": {
+    "place": "fields:The Mill Fields",
+    "from": "town:Millbridge",
+    "level": 7,
+    "secondsThere": 64,
+    "stats": {
+     "deaths": 1,
+     "talks": 0,
+     "fights": 10,
+     "sips": 15,
+     "worn": 4,
+     "points": 0,
+     "pointerTaps": 4,
+     "mapSteps": 41,
+     "stuck": 0,
+     "grabbed": 32,
+     "leftOnFloor": 22,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 351,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 80.6,
+      "z": -6.47,
+      "name": "The barrow"
+     },
+     "quest": "reeve-seal"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 351,
+   "k": "GUIDE",
+   "v": {
+    "place": "fields:The Mill Fields",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": "The barrow"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 379.9,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 3,
+    "labels": [
+     "Rat Tail",
+     "1 gold",
+     "Rat Tail"
+    ],
+    "hero": [
+     35.15948682074859,
+     5.910827774678177
+    ]
+   }
+  },
+  {
+   "t": 398.9,
+   "k": "ARRIVED",
+   "v": {
+    "place": "dungeon:The Grey Barrow",
+    "from": "fields:The Mill Fields",
+    "level": 7,
+    "secondsThere": 50,
+    "stats": {
+     "deaths": 1,
+     "talks": 0,
+     "fights": 12,
+     "sips": 15,
+     "worn": 4,
+     "points": 0,
+     "pointerTaps": 6,
+     "mapSteps": 41,
+     "stuck": 0,
+     "grabbed": 39,
+     "leftOnFloor": 25,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 401.5,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": null,
+     "quest": "reeve-seal"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 401.5,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Grey Barrow",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 7
+   }
+  },
+  {
+   "t": 419.3,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 6,
+    "labels": [
+     "11 gold",
+     "14 gold",
+     "Sturdy Ring of Vitality",
+     "Bone Dust",
+     "14 gold"
+    ],
+    "hero": [
+     41.44619323711794,
+     132.77690960063572
+    ]
+   }
+  },
+  {
+   "t": 447,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 8,
+    "labels": [
+     "11 gold",
+     "14 gold",
+     "Sturdy Ring of Vitality",
+     "Bone Dust",
+     "14 gold"
+    ],
+    "hero": [
+     28.367379346030816,
+     98.3023851590541
+    ]
+   }
+  },
+  {
+   "t": 469.5,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 8,
+    "labels": [
+     "11 gold",
+     "14 gold",
+     "Sturdy Ring of Vitality",
+     "Bone Dust",
+     "14 gold"
+    ],
+    "hero": [
+     32.94696349624226,
+     81.32737994587276
+    ]
+   }
+  },
+  {
+   "t": 472.4,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 6,
+    "down": 1,
+    "btn": [
+     {
+      "d": "wear",
+      "t": "Wear"
+     },
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "",
+    "inView": false
+   }
+  },
+  {
+   "t": 474.3,
+   "k": "worn",
+   "v": {
+    "name": "",
+    "up": 6,
+    "down": 1,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 533,
+   "k": "FELL",
+   "v": {
+    "place": "dungeon:The Grey Barrow",
+    "level": 7,
+    "at": [
+     78.1,
+     73.7
+    ],
+    "killed": 11,
+    "panel": "You have fallen You wake in Millbridge in 2 Wake in Millbridge",
+    "near": [
+     "Sir Hereward L4 champion",
+     "Skeleton Archer L3 normal",
+     "Skeleton Warrior L3 normal",
+     "Skeleton Warrior L3 normal"
+    ]
+   }
+  },
+  {
+   "t": 541,
+   "k": "woke",
+   "v": {
+    "state": "Millbridge",
+    "toasts": [
+     "You wake in the chapel, your wounds tended. The way down will be new next time."
+    ],
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 52.5,
+      "z": 0,
+      "name": "The Mill Fields"
+     },
+     "quest": "reeve-seal"
+    }
+   }
+  },
+  {
+   "t": 541,
+   "k": "ARRIVED",
+   "v": {
+    "place": "town:Millbridge",
+    "from": "dungeon:The Grey Barrow",
+    "level": 7,
+    "secondsThere": 142,
+    "stats": {
+     "deaths": 2,
+     "talks": 0,
+     "fights": 18,
+     "sips": 30,
+     "worn": 5,
+     "points": 0,
+     "pointerTaps": 6,
+     "mapSteps": 82,
+     "stuck": 0,
+     "grabbed": 54,
+     "leftOnFloor": 47,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 543.6,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 52.5,
+      "z": 0,
+      "name": "The Mill Fields"
+     },
+     "quest": "reeve-seal"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 546.4,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 1,
+    "down": 6,
+    "btn": [
+     {
+      "d": "wear",
+      "t": "Wear"
+     },
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Reinforced Leather Legs",
+    "inView": false
+   }
+  },
+  {
+   "t": 568.7,
+   "k": "GUIDE",
+   "v": {
+    "place": "town:Millbridge",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": "The Mill Fields"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 604.2,
+   "k": "ARRIVED",
+   "v": {
+    "place": "fields:The Mill Fields",
+    "from": "town:Millbridge",
+    "level": 7,
+    "secondsThere": 63,
+    "stats": {
+     "deaths": 2,
+     "talks": 0,
+     "fights": 18,
+     "sips": 30,
+     "worn": 5,
+     "points": 0,
+     "pointerTaps": 7,
+     "mapSteps": 82,
+     "stuck": 0,
+     "grabbed": 54,
+     "leftOnFloor": 47,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 606.7,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 80.6,
+      "z": -6.47,
+      "name": "The barrow"
+     },
+     "quest": "reeve-seal"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 606.7,
+   "k": "GUIDE",
+   "v": {
+    "place": "fields:The Mill Fields",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": "The barrow"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 634.9,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 6,
+    "labels": [
+     "1 gold",
+     "Rat Tail",
+     "1 gold",
+     "Rat Tail",
+     "1 gold"
+    ],
+    "hero": [
+     48.783352661958226,
+     -12.08183864325371
+    ]
+   }
+  },
+  {
+   "t": 648.2,
+   "k": "ARRIVED",
+   "v": {
+    "place": "dungeon:The Old Barrow",
+    "from": "fields:The Mill Fields",
+    "level": 7,
+    "secondsThere": 44,
+    "stats": {
+     "deaths": 2,
+     "talks": 0,
+     "fights": 20,
+     "sips": 30,
+     "worn": 5,
+     "points": 0,
+     "pointerTaps": 9,
+     "mapSteps": 82,
+     "stuck": 0,
+     "grabbed": 61,
+     "leftOnFloor": 53,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 650.7,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": null,
+     "quest": "reeve-seal"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 650.7,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Old Barrow",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 7
+   }
+  },
+  {
+   "t": 702,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 9,
+    "labels": [
+     "9 gold",
+     "Swift Ring",
+     "8 gold",
+     "Bone Dust",
+     "15 gold"
+    ],
+    "hero": [
+     158.12152485923457,
+     105.15781908256665
+    ]
+   }
+  },
+  {
+   "t": 730.6,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 5,
+    "down": 0,
+    "btn": [
+     {
+      "d": "wear",
+      "t": "Wear"
+     },
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Jagged Sword",
+    "inView": false
+   }
+  },
+  {
+   "t": 777.1,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 9,
+    "labels": [
+     "9 gold",
+     "Swift Ring",
+     "8 gold",
+     "Bone Dust",
+     "15 gold"
+    ],
+    "hero": [
+     136.8862923371759,
+     61.1230153249556
+    ]
+   }
+  },
+  {
+   "t": 817.6,
+   "k": "FELL",
+   "v": {
+    "place": "dungeon:The Old Barrow",
+    "level": 7,
+    "at": [
+     83.3,
+     45.3
+    ],
+    "killed": 17,
+    "panel": "You have fallen You wake in Millbridge in 2 Wake in Millbridge",
+    "near": [
+     "Sir Hereward L4 champion",
+     "Shrine Cultist L3 normal",
+     "Skeleton Warrior L3 normal",
+     "Crypt Zombie L3 normal"
+    ]
+   }
+  },
+  {
+   "t": 825,
+   "k": "woke",
+   "v": {
+    "state": "Millbridge",
+    "toasts": [
+     "You wake in the chapel, your wounds tended. The way down will be new next time."
+    ],
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 52.5,
+      "z": 0,
+      "name": "The Mill Fields"
+     },
+     "quest": "reeve-seal"
+    }
+   }
+  },
+  {
+   "t": 825,
+   "k": "ARRIVED",
+   "v": {
+    "place": "town:Millbridge",
+    "from": "dungeon:The Old Barrow",
+    "level": 7,
+    "secondsThere": 177,
+    "stats": {
+     "deaths": 3,
+     "talks": 0,
+     "fights": 27,
+     "sips": 46,
+     "worn": 5,
+     "points": 0,
+     "pointerTaps": 9,
+     "mapSteps": 139,
+     "stuck": 0,
+     "grabbed": 87,
+     "leftOnFloor": 71,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 827.5,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 52.5,
+      "z": 0,
+      "name": "The Mill Fields"
+     },
+     "quest": "reeve-seal"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 830.4,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 5,
+    "down": 0,
+    "btn": [
+     {
+      "d": "wear",
+      "t": "Wear"
+     },
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Jagged Sword",
+    "inView": false
+   }
+  },
+  {
+   "t": 853.3,
+   "k": "GUIDE",
+   "v": {
+    "place": "town:Millbridge",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": "The Mill Fields"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 888.8,
+   "k": "ARRIVED",
+   "v": {
+    "place": "fields:The Mill Fields",
+    "from": "town:Millbridge",
+    "level": 7,
+    "secondsThere": 64,
+    "stats": {
+     "deaths": 3,
+     "talks": 0,
+     "fights": 27,
+     "sips": 46,
+     "worn": 5,
+     "points": 0,
+     "pointerTaps": 10,
+     "mapSteps": 139,
+     "stuck": 0,
+     "grabbed": 87,
+     "leftOnFloor": 71,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 891.3,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 80.6,
+      "z": -6.47,
+      "name": "The barrow"
+     },
+     "quest": "reeve-seal"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 891.3,
+   "k": "GUIDE",
+   "v": {
+    "place": "fields:The Mill Fields",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": "The barrow"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 918.5,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 3,
+    "labels": [
+     "Rat Tail",
+     "1 gold",
+     "Rat Tail"
+    ],
+    "hero": [
+     35.14103846133366,
+     5.9364067909088325
+    ]
+   }
+  },
+  {
+   "t": 936.7,
+   "k": "ARRIVED",
+   "v": {
+    "place": "dungeon:The Hollow Mound",
+    "from": "fields:The Mill Fields",
+    "level": 7,
+    "secondsThere": 48,
+    "stats": {
+     "deaths": 3,
+     "talks": 0,
+     "fights": 29,
+     "sips": 46,
+     "worn": 5,
+     "points": 0,
+     "pointerTaps": 12,
+     "mapSteps": 139,
+     "stuck": 0,
+     "grabbed": 93,
+     "leftOnFloor": 74,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 939.3,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": null,
+     "quest": "reeve-seal"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 939.7,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Hollow Mound",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 7
+   }
+  },
+  {
+   "t": 1001.3,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 1,
+    "labels": [
+     "19 gold"
+    ],
+    "hero": [
+     105.72635445748953,
+     24.91843450691494
+    ]
+   }
+  },
+  {
+   "t": 1006.4,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 3,
+    "down": 2,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Staff",
+    "inView": false
+   }
+  },
+  {
+   "t": 1066.2,
+   "k": "FELL",
+   "v": {
+    "place": "dungeon:The Hollow Mound",
+    "level": 7,
+    "at": [
+     111,
+     66
+    ],
+    "killed": 12,
+    "panel": "You have fallen You wake in Millbridge in 2 Wake in Millbridge",
+    "near": [
+     "Old Hereward L4 champion",
+     "Crypt Zombie L3 normal",
+     "Skeleton Warrior L3 normal",
+     "Skeleton Warrior L3 normal"
+    ]
+   }
+  },
+  {
+   "t": 1073.4,
+   "k": "woke",
+   "v": {
+    "state": "Millbridge",
+    "toasts": [
+     "You wake in the chapel, your wounds tended. The way down will be new next time."
+    ],
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 52.5,
+      "z": 0,
+      "name": "The Mill Fields"
+     },
+     "quest": "reeve-seal"
+    }
+   }
+  },
+  {
+   "t": 1073.4,
+   "k": "ARRIVED",
+   "v": {
+    "place": "town:Millbridge",
+    "from": "dungeon:The Hollow Mound",
+    "level": 7,
+    "secondsThere": 137,
+    "stats": {
+     "deaths": 4,
+     "talks": 0,
+     "fights": 35,
+     "sips": 60,
+     "worn": 5,
+     "points": 0,
+     "pointerTaps": 12,
+     "mapSteps": 174,
+     "stuck": 0,
+     "grabbed": 115,
+     "leftOnFloor": 75,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 1075.9,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 52.5,
+      "z": 0,
+      "name": "The Mill Fields"
+     },
+     "quest": "reeve-seal"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 1078.9,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 3,
+    "down": 2,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Staff",
+    "inView": false
+   }
+  },
+  {
+   "t": 1102.4,
+   "k": "GUIDE",
+   "v": {
+    "place": "town:Millbridge",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": "The Mill Fields"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 1137.9,
+   "k": "ARRIVED",
+   "v": {
+    "place": "fields:The Mill Fields",
+    "from": "town:Millbridge",
+    "level": 7,
+    "secondsThere": 64,
+    "stats": {
+     "deaths": 4,
+     "talks": 0,
+     "fights": 35,
+     "sips": 60,
+     "worn": 5,
+     "points": 0,
+     "pointerTaps": 13,
+     "mapSteps": 174,
+     "stuck": 0,
+     "grabbed": 115,
+     "leftOnFloor": 75,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 1140.4,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 80.6,
+      "z": -6.47,
+      "name": "The barrow"
+     },
+     "quest": "reeve-seal"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 1140.4,
+   "k": "GUIDE",
+   "v": {
+    "place": "fields:The Mill Fields",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": "The barrow"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 1175,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 9,
+    "labels": [
+     "1 gold",
+     "Rat Tail",
+     "1 gold",
+     "Rat Tail",
+     "1 gold"
+    ],
+    "hero": [
+     42.04220452878311,
+     -7.77890696694924
+    ]
+   }
+  },
+  {
+   "t": 1189.6,
+   "k": "ARRIVED",
+   "v": {
+    "place": "dungeon:The Grey Barrow",
+    "from": "fields:The Mill Fields",
+    "level": 7,
+    "secondsThere": 52,
+    "stats": {
+     "deaths": 4,
+     "talks": 0,
+     "fights": 37,
+     "sips": 60,
+     "worn": 5,
+     "points": 0,
+     "pointerTaps": 15,
+     "mapSteps": 174,
+     "stuck": 0,
+     "grabbed": 119,
+     "leftOnFloor": 84,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 1192.2,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": null,
+     "quest": "reeve-seal"
+    },
+    "toasts": [
+     "The Grey Barrow"
+    ]
+   }
+  },
+  {
+   "t": 1192.2,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Grey Barrow",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 7
+   }
+  },
+  {
+   "t": 1255.7,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 1,
+    "down": 6,
+    "btn": [
+     {
+      "d": "wear",
+      "t": "Wear"
+     },
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "",
+    "inView": false
+   }
+  },
+  {
+   "t": 1259.6,
+   "k": "worn",
+   "v": {
+    "name": "Hardy Chain Shirt of Warding",
+    "up": 2,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 1360.3,
+   "k": "FELL",
+   "v": {
+    "place": "dungeon:The Grey Barrow",
+    "level": 7,
+    "at": [
+     61.1,
+     75.9
+    ],
+    "killed": 18,
+    "panel": "You have fallen You wake in Millbridge in 2 Wake in Millbridge",
+    "near": [
+     "Old Aldwin L4 champion",
+     "Skeleton Warrior L3 normal",
+     "Crypt Zombie L3 normal",
+     "Crypt Zombie L3 normal"
+    ]
+   }
+  },
+  {
+   "t": 1367.9,
+   "k": "woke",
+   "v": {
+    "state": "Millbridge",
+    "toasts": [
+     "You wake in the chapel, your wounds tended. The way down will be new next time."
+    ],
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 52.5,
+      "z": 0,
+      "name": "The Mill Fields"
+     },
+     "quest": "reeve-seal"
+    }
+   }
+  },
+  {
+   "t": 1367.9,
+   "k": "ARRIVED",
+   "v": {
+    "place": "town:Millbridge",
+    "from": "dungeon:The Grey Barrow",
+    "level": 7,
+    "secondsThere": 178,
+    "stats": {
+     "deaths": 5,
+     "talks": 0,
+     "fights": 45,
+     "sips": 76,
+     "worn": 6,
+     "points": 0,
+     "pointerTaps": 15,
+     "mapSteps": 224,
+     "stuck": 0,
+     "grabbed": 157,
+     "leftOnFloor": 84,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 1370.4,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 52.5,
+      "z": 0,
+      "name": "The Mill Fields"
+     },
+     "quest": "reeve-seal"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 1373.5,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 2,
+    "down": 1,
+    "btn": [
+     {
+      "d": "wear",
+      "t": "Wear"
+     },
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "",
+    "inView": false
+   }
+  },
+  {
+   "t": 1375.4,
+   "k": "worn",
+   "v": {
+    "name": "",
+    "up": 2,
+    "down": 1,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 1382.9,
+   "k": "worn",
+   "v": {
+    "name": "",
+    "up": 4,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 1402.2,
+   "k": "GUIDE",
+   "v": {
+    "place": "town:Millbridge",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": "The Mill Fields"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 1438.9,
+   "k": "ARRIVED",
+   "v": {
+    "place": "fields:The Mill Fields",
+    "from": "town:Millbridge",
+    "level": 7,
+    "secondsThere": 71,
+    "stats": {
+     "deaths": 5,
+     "talks": 0,
+     "fights": 45,
+     "sips": 76,
+     "worn": 8,
+     "points": 0,
+     "pointerTaps": 16,
+     "mapSteps": 224,
+     "stuck": 0,
+     "grabbed": 157,
+     "leftOnFloor": 84,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 1441.4,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 80.6,
+      "z": -6.47,
+      "name": "The barrow"
+     },
+     "quest": "reeve-seal"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 1441.4,
+   "k": "GUIDE",
+   "v": {
+    "place": "fields:The Mill Fields",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": "The barrow"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 1493.2,
+   "k": "ARRIVED",
+   "v": {
+    "place": "dungeon:The Old Barrow",
+    "from": "fields:The Mill Fields",
+    "level": 7,
+    "secondsThere": 54,
+    "stats": {
+     "deaths": 5,
+     "talks": 0,
+     "fights": 49,
+     "sips": 76,
+     "worn": 8,
+     "points": 0,
+     "pointerTaps": 19,
+     "mapSteps": 224,
+     "stuck": 0,
+     "grabbed": 174,
+     "leftOnFloor": 84,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 1495.7,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": null,
+     "quest": "reeve-seal"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 1495.7,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Old Barrow",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 7
+   }
+  },
+  {
+   "t": 1528,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 7,
+    "labels": [
+     "15 gold",
+     "12 gold",
+     "Frosted Carved Staff of Hindering",
+     "Bone Dust",
+     "15 gold"
+    ],
+    "hero": [
+     56.57753955484144,
+     36.63999613069716
+    ]
+   }
+  },
+  {
+   "t": 1543.9,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 9,
+    "labels": [
+     "15 gold",
+     "12 gold",
+     "Frosted Carved Staff of Hindering",
+     "Bone Dust",
+     "15 gold"
+    ],
+    "hero": [
+     71.16552047006063,
+     45.35122324717996
+    ]
+   }
+  },
+  {
+   "t": 1558.9,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 11,
+    "labels": [
+     "15 gold",
+     "12 gold",
+     "Frosted Carved Staff of Hindering",
+     "Bone Dust",
+     "15 gold"
+    ],
+    "hero": [
+     77.62438353192955,
+     49.129347099894275
+    ]
+   }
+  },
+  {
+   "t": 1562,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 3,
+    "down": 1,
+    "btn": [
+     {
+      "d": "wear",
+      "t": "Wear"
+     },
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Barbed Shortbow of Warding",
+    "inView": false
+   }
+  },
+  {
+   "t": 1564,
+   "k": "worn",
+   "v": {
+    "name": "Barbed Shortbow of Warding",
+    "up": 3,
+    "down": 1,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 1569.8,
+   "k": "worn",
+   "v": {
+    "name": "Frosted Ring of Vitality",
+    "up": 5,
+    "down": 1,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 1662.4,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 11,
+    "labels": [
+     "15 gold",
+     "12 gold",
+     "Frosted Carved Staff of Hindering",
+     "Bone Dust",
+     "15 gold"
+    ],
+    "hero": [
+     20.189293336778217,
+     30.916447189405257
+    ]
+   }
+  },
+  {
+   "t": 1713.2,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 8,
+    "labels": [
+     "15 gold",
+     "12 gold",
+     "Frosted Carved Staff of Hindering",
+     "Bone Dust",
+     "15 gold"
+    ],
+    "hero": [
+     86.99196738861676,
+     47.379297012505745
+    ]
+   }
+  },
+  {
+   "t": 1716.3,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 1,
+    "down": 1,
+    "btn": [
+     {
+      "d": "wear",
+      "t": "Wear"
+     },
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Reinforced Tanned Leather Gauntlets",
+    "inView": false
+   }
+  },
+  {
+   "t": 1789.3,
+   "k": "FELL",
+   "v": {
+    "place": "dungeon:The Old Barrow",
+    "level": 7,
+    "at": [
+     143.3,
+     54.2
+    ],
+    "killed": 19,
+    "panel": "You have fallen You wake in Millbridge in 2 Wake in Millbridge",
+    "near": [
+     "Cold Aldwin L4 champion",
+     "Skeleton Warrior L3 normal",
+     "Skeleton Warrior L3 normal",
+     "Shrine Cultist L3 normal"
+    ]
+   }
+  },
+  {
+   "t": 1796.8,
+   "k": "woke",
+   "v": {
+    "state": "Millbridge",
+    "toasts": [
+     "You wake in the chapel, your wounds tended. The way down will be new next time."
+    ],
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 52.5,
+      "z": 0,
+      "name": "The Mill Fields"
+     },
+     "quest": "reeve-seal"
+    }
+   }
+  },
+  {
+   "t": 1796.8,
+   "k": "ARRIVED",
+   "v": {
+    "place": "town:Millbridge",
+    "from": "dungeon:The Old Barrow",
+    "level": 7,
+    "secondsThere": 304,
+    "stats": {
+     "deaths": 6,
+     "talks": 0,
+     "fights": 59,
+     "sips": 90,
+     "worn": 10,
+     "points": 0,
+     "pointerTaps": 19,
+     "mapSteps": 350,
+     "stuck": 0,
+     "grabbed": 212,
+     "leftOnFloor": 130,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 1799.3,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 52.5,
+      "z": 0,
+      "name": "The Mill Fields"
+     },
+     "quest": "reeve-seal"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 1802.5,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 1,
+    "down": 1,
+    "btn": [
+     {
+      "d": "wear",
+      "t": "Wear"
+     },
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Reinforced Tanned Leather Gauntlets",
+    "inView": false
+   }
+  },
+  {
+   "t": 1828.4,
+   "k": "GUIDE",
+   "v": {
+    "place": "town:Millbridge",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": "The Mill Fields"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 1865,
+   "k": "ARRIVED",
+   "v": {
+    "place": "fields:The Mill Fields",
+    "from": "town:Millbridge",
+    "level": 7,
+    "secondsThere": 68,
+    "stats": {
+     "deaths": 6,
+     "talks": 0,
+     "fights": 59,
+     "sips": 90,
+     "worn": 10,
+     "points": 0,
+     "pointerTaps": 20,
+     "mapSteps": 350,
+     "stuck": 0,
+     "grabbed": 212,
+     "leftOnFloor": 130,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 1867.6,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 80.6,
+      "z": -6.47,
+      "name": "The barrow"
+     },
+     "quest": "reeve-seal"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 1867.6,
+   "k": "GUIDE",
+   "v": {
+    "place": "fields:The Mill Fields",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": "The barrow"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 1899.8,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 2,
+    "labels": [
+     "1 gold",
+     "Rat Tail"
+    ],
+    "hero": [
+     45.63910555801667,
+     -4.265067362009115
+    ]
+   }
+  },
+  {
+   "t": 1914.6,
+   "k": "ARRIVED",
+   "v": {
+    "place": "dungeon:The Hollow Mound",
+    "from": "fields:The Mill Fields",
+    "level": 7,
+    "secondsThere": 50,
+    "stats": {
+     "deaths": 6,
+     "talks": 0,
+     "fights": 64,
+     "sips": 90,
+     "worn": 10,
+     "points": 0,
+     "pointerTaps": 23,
+     "mapSteps": 350,
+     "stuck": 0,
+     "grabbed": 220,
+     "leftOnFloor": 132,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 1917.1,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": null,
+     "quest": "reeve-seal"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 1917.1,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Hollow Mound",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 7
+   }
+  },
+  {
+   "t": 1932.4,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 6,
+    "labels": [
+     "14 gold",
+     "Swift Leather Armor of Warding",
+     "8 gold",
+     "Bone Dust",
+     "14 gold"
+    ],
+    "hero": [
+     56.34208161853505,
+     48.61292263326187
+    ]
+   }
+  },
+  {
+   "t": 1972.2,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 2,
+    "labels": [
+     "11 gold",
+     "Bone Dust"
+    ],
+    "hero": [
+     28.975952849697034,
+     52.333230195942434
+    ]
+   }
+  },
+  {
+   "t": 1981.8,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 3,
+    "down": 0,
+    "btn": [
+     {
+      "d": "wear",
+      "t": "Wear"
+     },
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "",
+    "inView": false
+   }
+  },
+  {
+   "t": 1988.1,
+   "k": "worn",
+   "v": {
+    "name": "Swift Leather Armor of Warding",
+    "up": 4,
+    "down": 2,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 2076.8,
+   "k": "FELL",
+   "v": {
+    "place": "dungeon:The Hollow Mound",
+    "level": 7,
+    "at": [
+     113.7,
+     22.9
+    ],
+    "killed": 13,
+    "panel": "You have fallen You wake in Millbridge in 2 Wake in Millbridge",
+    "near": [
+     "Old Aldwin L4 champion",
+     "Barrow Ghoul L4 normal",
+     "Barrow Ghoul L4 normal",
+     "Skeleton Warrior L4 normal"
+    ]
+   }
+  },
+  {
+   "t": 2085,
+   "k": "woke",
+   "v": {
+    "state": "Millbridge",
+    "toasts": [
+     "You wake in the chapel, your wounds tended. The way down will be new next time."
+    ],
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 52.5,
+      "z": 0,
+      "name": "The Mill Fields"
+     },
+     "quest": "reeve-seal"
+    }
+   }
+  },
+  {
+   "t": 2085,
+   "k": "ARRIVED",
+   "v": {
+    "place": "town:Millbridge",
+    "from": "dungeon:The Hollow Mound",
+    "level": 7,
+    "secondsThere": 170,
+    "stats": {
+     "deaths": 7,
+     "talks": 0,
+     "fights": 70,
+     "sips": 100,
+     "worn": 11,
+     "points": 0,
+     "pointerTaps": 23,
+     "mapSteps": 409,
+     "stuck": 0,
+     "grabbed": 242,
+     "leftOnFloor": 140,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 2087.5,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 52.5,
+      "z": 0,
+      "name": "The Mill Fields"
+     },
+     "quest": "reeve-seal"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 2090.8,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 2,
+    "down": 4,
+    "btn": [
+     {
+      "d": "wear",
+      "t": "Wear"
+     },
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Hardy Chain Shirt of Warding",
+    "inView": false
+   }
+  },
+  {
+   "t": 2117.5,
+   "k": "GUIDE",
+   "v": {
+    "place": "town:Millbridge",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": "The Mill Fields"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 2153.7,
+   "k": "ARRIVED",
+   "v": {
+    "place": "fields:The Mill Fields",
+    "from": "town:Millbridge",
+    "level": 7,
+    "secondsThere": 69,
+    "stats": {
+     "deaths": 7,
+     "talks": 0,
+     "fights": 70,
+     "sips": 100,
+     "worn": 11,
+     "points": 0,
+     "pointerTaps": 24,
+     "mapSteps": 409,
+     "stuck": 0,
+     "grabbed": 242,
+     "leftOnFloor": 140,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 2156.2,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 80.6,
+      "z": -6.47,
+      "name": "The barrow"
+     },
+     "quest": "reeve-seal"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 2156.2,
+   "k": "GUIDE",
+   "v": {
+    "place": "fields:The Mill Fields",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": "The barrow"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 2188,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 1,
+    "labels": [
+     "Rat Tail"
+    ],
+    "hero": [
+     33.90523861040445,
+     1.6701600628337228
+    ]
+   }
+  },
+  {
+   "t": 2196.8,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 2,
+    "labels": [
+     "Rat Tail",
+     "1 gold"
+    ],
+    "hero": [
+     58.35648355319758,
+     -2.5923533679392654
+    ]
+   }
+  },
+  {
+   "t": 2207.3,
+   "k": "ARRIVED",
+   "v": {
+    "place": "dungeon:The Hollow Mound",
+    "from": "fields:The Mill Fields",
+    "level": 7,
+    "secondsThere": 54,
+    "stats": {
+     "deaths": 7,
+     "talks": 0,
+     "fights": 73,
+     "sips": 100,
+     "worn": 11,
+     "points": 0,
+     "pointerTaps": 27,
+     "mapSteps": 409,
+     "stuck": 0,
+     "grabbed": 250,
+     "leftOnFloor": 143,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 2209.8,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": null,
+     "quest": "reeve-seal"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 2209.8,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Hollow Mound",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 7
+   }
+  },
+  {
+   "t": 2244,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 2,
+    "labels": [
+     "12 gold",
+     "Bone Dust"
+    ],
+    "hero": [
+     26.642536939430542,
+     157.90887738995477
+    ]
+   }
+  },
+  {
+   "t": 2262.7,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 1,
+    "labels": [
+     "12 gold"
+    ],
+    "hero": [
+     10.877675313626403,
+     168.59296401665264
+    ]
+   }
+  },
+  {
+   "t": 2271,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 2,
+    "down": 4,
+    "btn": [
+     {
+      "d": "wear",
+      "t": "Wear"
+     },
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Hardy Chain Shirt of Warding",
+    "inView": false
+   }
+  },
+  {
+   "t": 2368.5,
+   "k": "FELL",
+   "v": {
+    "place": "dungeon:The Hollow Mound",
+    "level": 7,
+    "at": [
+     58.6,
+     75.6
+    ],
+    "killed": 13,
+    "panel": "You have fallen You wake in Millbridge in 2 Wake in Millbridge",
+    "near": [
+     "Cold Wulfric L4 champion",
+     "Skeleton Warrior L3 normal",
+     "Skeleton Warrior L3 normal",
+     "Crypt Zombie L3 normal"
+    ]
+   }
+  },
+  {
+   "t": 2376.5,
+   "k": "woke",
+   "v": {
+    "state": "Millbridge",
+    "toasts": [
+     "You wake in the chapel, your wounds tended. The way down will be new next time."
+    ],
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 52.5,
+      "z": 0,
+      "name": "The Mill Fields"
+     },
+     "quest": "reeve-seal"
+    }
+   }
+  },
+  {
+   "t": 2376.5,
+   "k": "ARRIVED",
+   "v": {
+    "place": "town:Millbridge",
+    "from": "dungeon:The Hollow Mound",
+    "level": 7,
+    "secondsThere": 169,
+    "stats": {
+     "deaths": 8,
+     "talks": 0,
+     "fights": 79,
+     "sips": 111,
+     "worn": 11,
+     "points": 0,
+     "pointerTaps": 27,
+     "mapSteps": 472,
+     "stuck": 0,
+     "grabbed": 273,
+     "leftOnFloor": 146,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 2379,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 52.5,
+      "z": 0,
+      "name": "The Mill Fields"
+     },
+     "quest": "reeve-seal"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 2382.2,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 7,
+    "down": 0,
+    "btn": [
+     {
+      "d": "wear",
+      "t": "Wear"
+     },
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Hardy Leather Armor of Haste",
+    "inView": false
+   }
+  },
+  {
+   "t": 2384.4,
+   "k": "worn",
+   "v": {
+    "name": "Hardy Leather Armor of Haste",
+    "up": 7,
+    "down": 0,
+    "button": "Wear"
+   }
+  },
+  {
+   "t": 2411.9,
+   "k": "GUIDE",
+   "v": {
+    "place": "town:Millbridge",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": "The Mill Fields"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 2448.5,
+   "k": "ARRIVED",
+   "v": {
+    "place": "fields:The Mill Fields",
+    "from": "town:Millbridge",
+    "level": 7,
+    "secondsThere": 72,
+    "stats": {
+     "deaths": 8,
+     "talks": 0,
+     "fights": 79,
+     "sips": 111,
+     "worn": 12,
+     "points": 0,
+     "pointerTaps": 28,
+     "mapSteps": 472,
+     "stuck": 0,
+     "grabbed": 273,
+     "leftOnFloor": 146,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 2451,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": {
+      "x": 80.6,
+      "z": -6.47,
+      "name": "The barrow"
+     },
+     "quest": "reeve-seal"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 2451,
+   "k": "GUIDE",
+   "v": {
+    "place": "fields:The Mill Fields",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": "The barrow"
+    },
+    "pointer": "edge",
+    "level": 7
+   }
+  },
+  {
+   "t": 2487.9,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 2,
+    "labels": [
+     "2 gold",
+     "Rat Tail"
+    ],
+    "hero": [
+     40.375253620179514,
+     3.943174813530768
+    ]
+   }
+  },
+  {
+   "t": 2504.8,
+   "k": "ARRIVED",
+   "v": {
+    "place": "dungeon:The Old Barrow",
+    "from": "fields:The Mill Fields",
+    "level": 7,
+    "secondsThere": 56,
+    "stats": {
+     "deaths": 8,
+     "talks": 0,
+     "fights": 82,
+     "sips": 111,
+     "worn": 12,
+     "points": 0,
+     "pointerTaps": 30,
+     "mapSteps": 472,
+     "stuck": 0,
+     "grabbed": 286,
+     "leftOnFloor": 148,
+     "stickDropped": 0,
+     "gateWalks": 0
+    }
+   }
+  },
+  {
+   "t": 2507.3,
+   "k": "on arriving",
+   "v": {
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": null,
+     "quest": "reeve-seal"
+    },
+    "toasts": []
+   }
+  },
+  {
+   "t": 2507.3,
+   "k": "GUIDE",
+   "v": {
+    "place": "dungeon:The Old Barrow",
+    "step": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": null
+    },
+    "pointer": null,
+    "level": 7
+   }
+  },
+  {
+   "t": 2522.8,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 8,
+    "labels": [
+     "9 gold",
+     "Hardy Leather Boots of the Wanderer",
+     "Bone Dust",
+     "11 gold",
+     "Bone Dust"
+    ],
+    "hero": [
+     17.505469125005266,
+     73.66102351156465
+    ]
+   }
+  },
+  {
+   "t": 2555.6,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 9,
+    "labels": [
+     "9 gold",
+     "Hardy Leather Boots of the Wanderer",
+     "Bone Dust",
+     "11 gold",
+     "Bone Dust"
+    ],
+    "hero": [
+     25.183063452900363,
+     110.12368962065683
+    ]
+   }
+  },
+  {
+   "t": 2566,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 8,
+    "labels": [
+     "9 gold",
+     "Hardy Leather Boots of the Wanderer",
+     "Bone Dust",
+     "11 gold",
+     "Bone Dust"
+    ],
+    "hero": [
+     35.87703316884728,
+     110.7533675727602
+    ]
+   }
+  },
+  {
+   "t": 2569.4,
+   "k": "a piece in the bag",
+   "v": {
+    "up": 2,
+    "down": 2,
+    "btn": [
+     {
+      "d": "drop",
+      "t": "Leave it here"
+     }
+    ],
+    "name": "Smouldering Wand of Regeneration",
+    "inView": false
+   }
+  },
+  {
+   "t": 2605.8,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 12,
+    "labels": [
+     "9 gold",
+     "Hardy Leather Boots of the Wanderer",
+     "Bone Dust",
+     "11 gold",
+     "Bone Dust"
+    ],
+    "hero": [
+     38.47770556635214,
+     110.71208705851413
+    ]
+   }
+  },
+  {
+   "t": 2624.1,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 8,
+    "labels": [
+     "9 gold",
+     "Hardy Leather Boots of the Wanderer",
+     "Bone Dust",
+     "11 gold",
+     "Bone Dust"
+    ],
+    "hero": [
+     49.43693349189205,
+     112.4504609016383
+    ]
+   }
+  },
+  {
+   "t": 2669.5,
+   "k": "drops left on the floor (the grab button and a tap did not take them)",
+   "v": {
+    "left": 8,
+    "labels": [
+     "9 gold",
+     "Hardy Leather Boots of the Wanderer",
+     "Bone Dust",
+     "11 gold",
+     "Bone Dust"
+    ],
+    "hero": [
+     50.95466500822807,
+     79.67237597644969
+    ]
+   }
+  },
+  {
+   "t": 2700.4,
+   "k": "END",
+   "v": {
+    "seconds": 2700.4,
+    "place": "dungeon:The Old Barrow",
+    "state": {
+     "kind": "dungeon",
+     "name": "The Old Barrow",
+     "zone": "The Mill Fields",
+     "owner": "mill-fields",
+     "template": "barrow",
+     "seed": 53334,
+     "level": 7,
+     "hp": 186,
+     "maxHp": 186,
+     "mp": 66,
+     "at": [
+      43.7,
+      107.4
+     ],
+     "monsters": 23,
+     "killed": 13,
+     "cleared": false,
+     "drops": 8,
+     "dead": false,
+     "target": null,
+     "bar": [
+      "multi_shot"
+     ],
+     "cam": {
+      "x": 43.409234245816165,
+      "z": 107.55018041959887,
+      "y": 0,
+      "yaw": 0.7853981633974483,
+      "pitch": 0.9773843811168246,
+      "distance": 27,
+      "lx": 0,
+      "lz": 0
+     },
+     "deep": null
+    },
+    "guide": {
+     "kind": "goal",
+     "text": "Bring back the old reeve's seal from the barrow in the Mill Fields. Whoever keeps the barrow carries it.",
+     "to": null,
+     "quest": "reeve-seal"
+    },
+    "stats": {
+     "deaths": 8,
+     "talks": 0,
+     "fights": 89,
+     "sips": 111,
+     "worn": 12,
+     "points": 0,
+     "pointerTaps": 30,
+     "mapSteps": 558,
+     "stuck": 0,
+     "grabbed": 310,
+     "leftOnFloor": 201,
+     "stickDropped": 0,
+     "gateWalks": 0
+    },
+    "quests": {
+     "quests": {
+      "cellar": {
+       "state": "rewarded",
+       "took": "q-cellar-0"
+      },
+      "reeve-seal": {
+       "state": "active"
+      }
+     },
+     "cleared": {
+      "millbridge": true
+     },
+     "waystones": [
+      "millbridge"
+     ]
+    },
+    "toastLog": [
+     [
+      31,
+      "You wake at the inn"
+     ],
+     [
+      65,
+      "The Mill Fields"
+     ],
+     [
+      81,
+      "Rat Tail"
+     ],
+     [
+      85,
+      "Rat Tail"
+     ],
+     [
+      87,
+      "Rat Tail"
+     ],
+     [
+      120,
+      "The Barrow of the Nine"
+     ],
+     [
+      137,
+      "Sturdy Robes of Haste"
+     ],
+     [
+      139,
+      "Bone Dust"
+     ],
+     [
+      142,
+      "Bone Dust"
+     ],
+     [
+      147,
+      "Grave Trinket"
+     ],
+     [
+      149,
+      "Leather Armor"
+     ],
+     [
+      150,
+      "Bone Dust"
+     ],
+     [
+      162,
+      "Bone Dust"
+     ],
+     [
+      173,
+      "Bone Dust"
+     ],
+     [
+      228,
+      "Smouldering Sword of Regeneration"
+     ],
+     [
+      231,
+      "Tanned Buckler of Evasion"
+     ],
+     [
+      232,
+      "Bone Dust"
+     ],
+     [
+      282,
+      "You wake at the chapel"
+     ],
+     [
+      282,
+      "You wake in the chapel, your wounds tended. The way down will be new next time."
+     ],
+     [
+      347,
+      "The Mill Fields"
+     ],
+     [
+      366,
+      "Rat Tail"
+     ],
+     [
+      370,
+      "Rat Tail"
+     ],
+     [
+      372,
+      "Rat Tail"
+     ],
+     [
+      398,
+      "The Grey Barrow"
+     ],
+     [
+      437,
+      "Jagged Sword"
+     ],
+     [
+      439,
+      "Steel Chain Gauntlets"
+     ],
+     [
+      441,
+      "Bone Dust"
+     ],
+     [
+      458,
+      "Swift Linen Leggings of Vitality"
+     ],
+     [
+      459,
+      "Bone Dust"
+     ],
+     [
+      462,
+      "Bone Dust"
+     ],
+     [
+      538,
+      "You wake at the chapel"
+     ],
+     [
+      538,
+      "You wake in the chapel, your wounds tended. The way down will be new next time."
+     ],
+     [
+      603,
+      "The Mill Fields"
+     ],
+     [
+      624,
+      "Rat Tail"
+     ],
+     [
+      628,
+      "Rat Tail"
+     ],
+     [
+      647,
+      "The Old Barrow"
+     ],
+     [
+      685,
+      "Wise Ring"
+     ],
+     [
+      688,
+      "Bone Dust"
+     ],
+     [
+      691,
+      "Grave Trinket"
+     ],
+     [
+      692,
+      "Bone Dust"
+     ],
+     [
+      721,
+      "Quick-tongued Carved Scepter of the Wellspring"
+     ],
+     [
+      725,
+      "Bone Dust"
+     ],
+     [
+      727,
+      "Jagged Sword"
+     ],
+     [
+      766,
+      "Bone Dust"
+     ],
+     [
+      768,
+      "Bone Dust"
+     ],
+     [
+      770,
+      "Grave Trinket"
+     ],
+     [
+      822,
+      "You wake at the chapel"
+     ],
+     [
+      822,
+      "You wake in the chapel, your wounds tended. The way down will be new next time."
+     ],
+     [
+      887,
+      "The Mill Fields"
+     ],
+     [
+      906,
+      "Rat Tail"
+     ],
+     [
+      910,
+      "Rat Tail"
+     ],
+     [
+      912,
+      "Rat Tail"
+     ],
+     [
+      936,
+      "The Hollow Mound"
+     ],
+     [
+      955,
+      "Bone Dust"
+     ],
+     [
+      958,
+      "Bone Dust"
+     ],
+     [
+      966,
+      "Bone Dust"
+     ],
+     [
+      969,
+      "Smouldering Woven Ring of Evasion"
+     ],
+     [
+      970,
+      "Bone Dust"
+     ],
+     [
+      978,
+      "Bone Dust"
+     ],
+     [
+      981,
+      "Sturdy Woven Ring"
+     ],
+     [
+      991,
+      "Staff"
+     ],
+     [
+      1071,
+      "You wake at the chapel"
+     ],
+     [
+      1071,
+      "You wake in the chapel, your wounds tended. The way down will be new next time."
+     ],
+     [
+      1137,
+      "The Mill Fields"
+     ],
+     [
+      1168,
+      "Rat Tail"
+     ],
+     [
+      1190,
+      "The Grey Barrow"
+     ],
+     [
+      1205,
+      "Bone Dust"
+     ],
+     [
+      1207,
+      "Grave Trinket"
+     ],
+     [
+      1209,
+      "Bone Dust"
+     ],
+     [
+      1219,
+      "Bone Dust"
+     ],
+     [
+      1220,
+      "Hardy Chain Shirt of Warding"
+     ],
+     [
+      1243,
+      "Swift Steel Chain Legs of Regeneration"
+     ],
+     [
+      1245,
+      "Bone Dust"
+     ],
+     [
+      1247,
+      "Bone Dust"
+     ],
+     [
+      1293,
+      "Grave Trinket"
+     ],
+     [
+      1298,
+      "Frosted Ring of Regeneration"
+     ],
+     [
+      1302,
+      "Hardy Ring of Regeneration"
+     ],
+     [
+      1303,
+      "Carved Wand of the Wellspring"
+     ],
+     [
+      1305,
+      "Bone Dust"
+     ],
+     [
+      1309,
+      "Grave Trinket"
+     ],
+     [
+      1314,
+      "Reinforced Tanned Leather Legs of Evasion"
+     ],
+     [
+      1317,
+      "Reinforced Leather Gauntlets of Quickness"
+     ],
+     [
+      1317,
+      "Bone Dust"
+     ],
+     [
+      1320,
+      "Grave Trinket"
+     ],
+     [
+      1365,
+      "You wake at the chapel"
+     ],
+     [
+      1365,
+      "You wake in the chapel, your wounds tended. The way down will be new next time."
+     ],
+     [
+      1438,
+      "The Mill Fields"
+     ],
+     [
+      1456,
+      "Rat Tail"
+     ],
+     [
+      1460,
+      "Rat Tail"
+     ],
+     [
+      1464,
+      "Rat Tail"
+     ],
+     [
+      1466,
+      "Rat Tail"
+     ],
+     [
+      1475,
+      "Rat Tail"
+     ],
+     [
+      1492,
+      "The Old Barrow"
+     ],
+     [
+      1508,
+      "Frosted Ring of Vitality"
+     ],
+     [
+      1509,
+      "Bone Dust"
+     ],
+     [
+      1511,
+      "Grave Trinket"
+     ],
+     [
+      1512,
+      "Reinforced Quiver of Warding"
+     ],
+     [
+      1513,
+      "Grave Trinket"
+     ],
+     [
+      1537,
+      "Bone Dust"
+     ],
+     [
+      1552,
+      "Barbed Shortbow of Warding"
+     ],
+     [
+      1624,
+      "Jagged Spear of Warding"
+     ],
+     [
+      1630,
+      "Reinforced Woven Linen Leggings of Regeneration"
+     ],
+     [
+      1631,
+      "Bone Dust"
+     ],
+     [
+      1636,
+      "Sturdy Ring of Vitality"
+     ],
+     [
+      1639,
+      "Dagger"
+     ],
+     [
+      1645,
+      "Bone Dust"
+     ],
+     [
+      1646,
+      "Wise Steel Sword of the Leech"
+     ],
+     [
+      1647,
+      "Bone Dust"
+     ],
+     [
+      1652,
+      "Reinforced Tanned Leather Gauntlets"
+     ],
+     [
+      1654,
+      "Bone Dust"
+     ],
+     [
+      1655,
+      "Grave Trinket"
+     ],
+     [
+      1706,
+      "Bone Dust"
+     ],
+     [
+      1794,
+      "You wake at the chapel"
+     ],
+     [
+      1794,
+      "You wake in the chapel, your wounds tended. The way down will be new next time."
+     ],
+     [
+      1864,
+      "The Mill Fields"
+     ],
+     [
+      1881,
+      "Rat Tail"
+     ],
+     [
+      1890,
+      "Rat Tail"
+     ],
+     [
+      1893,
+      "Rat Tail"
+     ],
+     [
+      1914,
+      "The Hollow Mound"
+     ],
+     [
+      1940,
+      "Swift Leather Armor of Warding"
+     ],
+     [
+      1944,
+      "Bone Dust"
+     ],
+     [
+      1947,
+      "Bone Dust"
+     ],
+     [
+      1952,
+      "Sturdy Leather Boots of the Wanderer"
+     ],
+     [
+      1962,
+      "Bone Dust"
+     ],
+     [
+      1965,
+      "Envenomed Steel Sword of Wounding"
+     ],
+     [
+      1977,
+      "Bone Dust"
+     ],
+     [
+      2023,
+      "Grave Trinket"
+     ],
+     [
+      2026,
+      "Bone Dust"
+     ],
+     [
+      2082,
+      "You wake at the chapel"
+     ],
+     [
+      2082,
+      "You wake in the chapel, your wounds tended. The way down will be new next time."
+     ],
+     [
+      2152,
+      "The Mill Fields"
+     ],
+     [
+      2168,
+      "You are under attack — the walk stops here."
+     ],
+     [
+      2173,
+      "Rat Tail"
+     ],
+     [
+      2180,
+      "Rat Tail"
+     ],
+     [
+      2182,
+      "Rat Tail"
+     ],
+     [
+      2206,
+      "The Hollow Mound"
+     ],
+     [
+      2221,
+      "Bone Dust"
+     ],
+     [
+      2223,
+      "Bone Dust"
+     ],
+     [
+      2235,
+      "Bone Dust"
+     ],
+     [
+      2238,
+      "Bone Dust"
+     ],
+     [
+      2250,
+      "Bone Dust"
+     ],
+     [
+      2255,
+      "Bone Dust"
+     ],
+     [
+      2325,
+      "Bone Dust"
+     ],
+     [
+      2329,
+      "Hardy Leather Armor of Haste"
+     ],
+     [
+      2374,
+      "You wake at the chapel"
+     ],
+     [
+      2374,
+      "You wake in the chapel, your wounds tended. The way down will be new next time."
+     ],
+     [
+      2447,
+      "The Mill Fields"
+     ],
+     [
+      2466,
+      "Rat Tail"
+     ],
+     [
+      2475,
+      "Rat Tail"
+     ],
+     [
+      2480,
+      "Rat Tail"
+     ],
+     [
+      2504,
+      "The Old Barrow"
+     ],
+     [
+      2535,
+      "Sword of Quickness"
+     ],
+     [
+      2537,
+      "Bone Dust"
+     ],
+     [
+      2540,
+      "Wise Leather Armor of Regeneration"
+     ],
+     [
+      2541,
+      "Bone Dust"
+     ],
+     [
+      2544,
+      "Smouldering Wand of Regeneration"
+     ],
+     [
+      2547,
+      "Bone Dust"
+     ],
+     [
+      2548,
+      "Grave Trinket"
+     ],
+     [
+      2615,
+      "Smouldering Woven Ring of the Hauberk"
+     ],
+     [
+      2615,
+      "Bone Dust"
+     ],
+     [
+      2617,
+      "Bandit's Token"
+     ],
+     [
+      2659,
+      "Piercing Steel Shortbow of Evasion"
+     ],
+     [
+      2662,
+      "Bone Dust"
+     ]
+    ]
+   }
+  },
+  {
+   "t": 2700.8,
+   "k": "errors",
+   "v": []
+  }
+ ],
+ "errors": []
+}

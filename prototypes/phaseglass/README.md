@@ -128,7 +128,7 @@ combat rules, genre sheets.
   buds), its card, Watch again, the skip; the spiral map; the last page; Open Water in Drift's water (a real
   drag); the trails; Calm with Reduce motion; and on the phone the new screens again at 360 × 640 and 390 × 664.
   No shader was built after start-up (the program count is the same after everything). The R3 check (phone
-  49, desktop 52) and the R2 check from a first visit (phone undefined, desktop undefined) pass with their ending and
+  49, desktop 52) and the R2 check from a first visit (phone 112, desktop 119) pass with their ending and
   last-page expectations moved to R4's. The colour-blind check passes. The strict screen walk (38 screens ×
   desktop and a 390 × 664 phone) inside `WALK=1 tools/prepublish-check.sh phaseglass`: all screens clean, the check passes; game-lint
   clean; every module connected (19 of 19).

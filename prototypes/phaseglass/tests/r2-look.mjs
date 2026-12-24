@@ -1,16 +1,20 @@
-// Phaseglass (R0 + R1) in a real browser, a phone (390 × 844, real touches) then a desktop (1280 × 800, mouse + keys):
+// Phaseglass (R0 + R1 + R2) in a real browser, a phone (390 × 844, real touches) then a desktop (1280 × 800, mouse + keys):
 // first-visit card → title → levels → level 1 solved by a real drag → Next → menu, settings, the three strengths of
 // visuals, keys; then R1: the map and its pages, a near miss on the targets and the pips, the slow-finger drag, the Hint
 // button, the solve's burst (and none of it on Calm / Reduce motion), the passage into chapter 2 with its own colours
-// and sound, every chapter 2 level solved in the page; frame times; 0 console errors. Pictures + report.json in shots/r1/.
-//   node prototypes/phaseglass/tests/r1-look.mjs [--phone | --desktop] [--base http://localhost:8401]
+// and sound, every chapter 2 level solved in the page; then R2: the passage into chapter 3 (the water folds onto its own
+// reflection and starts to beat), a light tuned by real taps, buds made to open together by a real drag and a wait, every
+// chapter 3 level solved in the page, the water holding its breath after a solve, an open bud that reads gold, Save
+// picture (its window, the picture's size, a real download, no popup), the map laid out wide on a desktop; frame times;
+// 0 console errors. Pictures + report.json in shots/r2/.
+//   node prototypes/phaseglass/tests/r2-look.mjs [--phone | --desktop] [--base http://localhost:8401]
 // One browser at a time (tools/browser-guard.cjs holds the machine-wide lock through the Playwright hook).
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'shots', 'r1'); mkdirSync(OUT, { recursive: true });
+const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'shots', 'r2'); mkdirSync(OUT, { recursive: true });
 const arg = n => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : null);
 const BASE = arg('--base') || 'http://localhost:8401';
 const only = process.argv.includes('--phone') ? ['phone'] : process.argv.includes('--desktop') ? ['desktop'] : ['phone', 'desktop'];
@@ -93,9 +97,12 @@ for (const tag of only) {
   check(m.mood === 'looking-glasses' && m.chapter === 'looking-glasses', 'the map of chapter 2 takes its colours', m.mood);
   check(await page.evaluate(() => document.querySelectorAll('.pg-node').length === 7 && [...document.querySelectorAll('.pg-node')].every(n => n.disabled)), 'chapter 2: seven levels, locked until chapter 1 is nearly done');
   check(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--pg-gold').trim() === '#a8f7d6'), 'the screens take the chapter\'s accent colour');
-  await press('[data-act="page-next"]'); await page.waitForFunction(() => window.gameEye.state().page === 2); await page.waitForTimeout(900); await shot('03c-map-still-to-come');
+  await press('[data-act="page-next"]'); await page.waitForFunction(() => window.gameEye.state().page === 2); await page.waitForTimeout(1600); await shot('03c-map-chapter-3-locked');
+  m = await eye();
+  check(m.mood === 'slow-tides' && await page.evaluate(() => document.querySelectorAll('.pg-node').length === 7 && [...document.querySelectorAll('.pg-node')].every(n => n.disabled) && getComputedStyle(document.documentElement).getPropertyValue('--pg-gold').trim() === '#ffb38a'), 'the map of chapter 3: seven locked levels in its own colours', m.mood);
+  await press('[data-act="page-next"]'); await page.waitForFunction(() => window.gameEye.state().page === 3); await page.waitForTimeout(900); await shot('03d-map-still-to-come');
   check(await page.evaluate(() => document.querySelectorAll('.pg-later').length === 2 && document.querySelector('[data-act="page-next"]').disabled), 'the last page lists the two chapters still to come');
-  if (phone) { await drag([90, 500], [300, 505], 8); await page.waitForFunction(() => window.gameEye.state().page === 1, null, { timeout: 4000 }).catch(() => {}); check((await eye()).page === 1, 'a swipe turns the map back a page'); }
+  if (phone) { await drag([90, 500], [300, 505], 8); await page.waitForFunction(() => window.gameEye.state().page === 2, null, { timeout: 4000 }).catch(() => {}); check((await eye()).page === 2, 'a swipe turns the map back a page'); }
   await page.evaluate(() => window.gameEye.app.act('page', { page: 0 })); await page.waitForFunction(() => window.gameEye.state().page === 0); await page.waitForTimeout(900);
   check((await eye()).mood === 'first-light', 'back on chapter 1 the colours are its own again');
   await pressTo('.pg-node[data-level="two-stones"]', 'play'); await page.waitForTimeout(1500); await shot('04-level-1-start');
@@ -208,9 +215,9 @@ for (const tag of only) {
   // ---- pictures of later levels and the chapter card (levels opened for the picture; solved through the game's own hint road)
   await page.evaluate(() => { const A = window.gameEye.app; for (const l of A.levels) A.save.solved[l.id] ||= { at: 1, moves: 12, seconds: 95 }; });
   await page.evaluate(() => { window.gameEye.app.save.seen = { 'first-light': true }; });
-  for (const id of ['quiet-water', 'three-voices', 'looking-glass', 'first-chord']) {
+  for (const id of ['crossing', 'quiet-water', 'the-rail', 'turnabout', 'three-voices', 'looking-glass', 'first-chord']) {
     await page.evaluate(id => window.gameEye.app.start(id), id); await mode('play'); await page.waitForTimeout(1400); await shot(`14-${id}-start`);
-    await page.evaluate(() => { const P = window.gameEye.app.play; for (let g = 0; g < 8; g++) { const h = P.showHint(); if (!h) break; if (h.needsMove) P.moveTo(h.i, h.x, h.y); if (P.state.sources[h.i].flip !== h.flip) P.flip(h.i); } });
+    await page.evaluate(() => { const P = window.gameEye.app.play; for (let g = 0; g < 8; g++) { const h = P.showHint(); if (!h) break; if (h.needsMove) P.moveTo(h.i, h.x, h.y); if (P.state.sources[h.i].flip !== h.flip) P.flip(h.i); for (let k = 0; k < 3 && P.state.sources[h.i].pitch !== h.pitch; k++) P.flip(h.i); } });
     await page.waitForFunction(() => window.gameEye.state().solved, null, { timeout: 6000 }).catch(() => {});
     check((await eye()).solved, `${id} solves in the page`);
     await page.waitForTimeout(1300); await shot(`15-${id}-bloom`);
@@ -219,7 +226,7 @@ for (const tag of only) {
   await page.evaluate(() => { const A = window.gameEye.app; A.setSetting('visuals', 'calm'); A.setSetting('motion', true); A.start('two-stones'); const P = A.play, h = P.showHint(); P.moveTo(h.i, h.x, h.y); });
   await page.waitForFunction(() => window.gameEye.state().solved, null, { timeout: 6000 }).catch(() => {}); await page.waitForTimeout(1500); await shot('15b-calm-solve');
   check(await page.evaluate(() => { const v = window.gameEye.app.view; return window.gameEye.state().solved && v.burst === 0 && v.uniforms.uRings.value === 0 && v.uniforms.uFold.value.w === 0; }), 'on Calm with Reduce motion a solve has no burst, no rings, no fold');
-  await page.evaluate(() => { const A = window.gameEye.app; A.setSetting('visuals', 'vivid'); A.setSetting('motion', false); A.start('first-chord'); const P = A.play; for (let g = 0; g < 8; g++) { const h = P.showHint(); if (!h) break; if (h.needsMove) P.moveTo(h.i, h.x, h.y); if (P.state.sources[h.i].flip !== h.flip) P.flip(h.i); } });
+  await page.evaluate(() => { const A = window.gameEye.app; A.setSetting('visuals', 'vivid'); A.setSetting('motion', false); A.start('first-chord'); const P = A.play; for (let g = 0; g < 8; g++) { const h = P.showHint(); if (!h) break; if (h.needsMove) P.moveTo(h.i, h.x, h.y); if (P.state.sources[h.i].flip !== h.flip) P.flip(h.i); for (let k = 0; k < 3 && P.state.sources[h.i].pitch !== h.pitch; k++) P.flip(h.i); } });
   await page.waitForFunction(() => window.gameEye.state().solved, null, { timeout: 6000 }).catch(() => {});
 
   // ---- chapter 1 complete → Go on → the passage into chapter 2 → Enter
@@ -248,23 +255,143 @@ for (const tag of only) {
     const st = await eye();
     check(st.level === id && !st.solved && st.targets.some(t => !t.ok), `${id} starts unsolved`);
     if (id === 'twelvefold') run.frames.twelvefold = await frames(2500);
-    await page.evaluate(() => { const P = window.gameEye.app.play; for (let g = 0; g < 8; g++) { const h = P.showHint(); if (!h) break; if (h.needsMove) P.moveTo(h.i, h.x, h.y); if (P.state.sources[h.i].flip !== h.flip) P.flip(h.i); } });
+    await page.evaluate(() => { const P = window.gameEye.app.play; for (let g = 0; g < 8; g++) { const h = P.showHint(); if (!h) break; if (h.needsMove) P.moveTo(h.i, h.x, h.y); if (P.state.sources[h.i].flip !== h.flip) P.flip(h.i); for (let k = 0; k < 3 && P.state.sources[h.i].pitch !== h.pitch; k++) P.flip(h.i); } });
     await page.waitForFunction(() => window.gameEye.state().solved, null, { timeout: 6000 }).catch(() => {});
     check((await eye()).solved, `${id} solves in the page`);
     await page.waitForTimeout(1500); await shot(`21-${id}-bloom`);
     if (id === 'rose-window') { run.frames.burst = await frames(2500); await page.waitForTimeout(1500); await shot('21b-rose-window-later'); }
   }
   await page.waitForSelector('[data-solved]:not([hidden])', { timeout: 6000 }); await pressTo('[data-act="advance"]', 'chapter'); await page.waitForTimeout(700); await shot('22-chapter-2-complete');
-  check((await page.locator('.pg-chapter').innerText()).includes('Colours') && (await page.locator('.pg-chapter').innerText()).includes('later update'), 'chapter 2\'s card says what comes later');
-  await pressTo('.pg-chapter [data-act="levels"]', 'levels'); await page.waitForTimeout(1600); await shot('23-map-chapter-2-solved');
-  check((await eye()).page === 1 && await page.evaluate(() => document.querySelectorAll('.pg-node.is-solved').length === 7), 'the map opens on chapter 2, all seven solved');
+  check((await page.locator('.pg-chapter').innerText()).includes('Slow Tides') && await page.locator('[data-act="chapter-next"]').isVisible(), 'chapter 2\'s card leads on to Slow Tides');
+
+  // ==== R2: chapter 3, Slow Tides
+  // ---- the passage: the water folds onto its own reflection, slips out of tune and starts to beat
+  await pressTo('[data-act="chapter-next"]', 'passage'); await page.waitForTimeout(900); await shot('30-tides-passage-folding');
+  ps = await page.evaluate(() => { const A = window.gameEye.app, sc = A.view.uniforms; return { fold: sc.uFold.value.w, n: sc.uFold.value.z, card: !document.querySelector('[data-pass]').hidden, mood: window.gameEye.state().mood, voice: A.audio.chapter, pitch: sc.uEmB.value[1].x }; });
+  check(ps.fold > 0 && ps.fold < 1 && ps.n === 2 && !ps.card && ps.mood === 'slow-tides' && ps.voice === 'slow-tides' && ps.pitch > 1 && ps.pitch <= 1.0701, 'the passage into chapter 3: the water folds in two, its lights sliding out of tune; its colours and sound; no card yet', JSON.stringify(ps));
+  await page.waitForSelector('[data-pass]:not([hidden])', { timeout: 8000 }); await page.waitForTimeout(1500); await shot('31-tides-passage-card');
+  ps = await page.evaluate(() => { const u = window.gameEye.app.view.uniforms; return { fold: u.uFold.value.w, silk: u.uSilk.value, facet: u.uFacet.value, a: u.uEmB.value[1].y, text: document.querySelector('[data-pass]').innerText }; });
+  await page.waitForTimeout(700);
+  const drift = await page.evaluate(() => window.gameEye.app.view.uniforms.uEmB.value[1].y);
+  check(ps.fold > 0.95 && ps.silk > 0.8 && ps.facet < 0.2 && drift !== ps.a && /chapter 3/i.test(ps.text) && ps.text.includes('Slow Tides'), 'then the card: Chapter 3, Slow Tides, over water that beats (shot silk, no cut glass)', JSON.stringify({ ...ps, drift }));
+  run.frames.tidesPassage = await frames(2500);
+  await pressTo('[data-act="enter"]', 'play'); await page.waitForTimeout(1500); await shot('32-out-of-tune-start');
+  s = await eye();
+  check(s.level === 'out-of-tune' && s.mood === 'slow-tides' && s.beatHz > 0 && s.sources[1].pitch === 2 && await page.evaluate(() => window.gameEye.app.save.seen['slow-tides'] === true), 'Enter starts Out of Tune: the ringed light is two steps sharp and the water beats', JSON.stringify({ level: s.level, beatHz: s.beatHz }));
+  // the water really moves by itself: the brightness at the targets changes while nothing is touched, and never solves
+  const i0 = s.targets.map(t => t.I); await page.waitForTimeout(1300); const i1 = (await eye()).targets.map(t => t.I);
+  check(i0.some((v, k) => Math.abs(v - i1[k]) > 0.08) && !(await eye()).solved, 'left alone, the water sweeps over the targets (their light rises and falls)', `${i0.join(' ')} → ${i1.join(' ')}`);
+  check((await page.locator('[data-line]').innerText()).includes('Tap the ringed light'), 'the level says what a tap does');
+  // tune it by real taps: one tap = one step; in tune, the water holds still and the level solves
+  const tl = s.sources[1];
+  if (phone) await page.touchscreen.tap(tl.sx, tl.sy); else await page.mouse.click(tl.sx, tl.sy);
+  await page.waitForTimeout(500); s = await eye();
+  check(s.sources[1].pitch === 1 && s.beatHz > 0 && s.beatHz < 0.15 && !s.solved, 'one tap: a step nearer, the beat half as fast', JSON.stringify({ pitch: s.sources[1].pitch, beatHz: s.beatHz }));
+  await shot('33-out-of-tune-one-tap');
+  if (phone) await page.touchscreen.tap(tl.sx, tl.sy); else await page.mouse.click(tl.sx, tl.sy);
+  await page.waitForFunction(() => window.gameEye.state().solved, null, { timeout: 6000 }).catch(() => {});
+  s = await eye();
+  check(s.solved && s.sources[1].pitch === 0 && s.beatHz === 0, 'a second tap: in tune, the water holds still, solved', JSON.stringify({ pitch: s.sources[1].pitch, solved: s.solved }));
+  await page.waitForTimeout(1500); await shot('34-out-of-tune-bloom');
+  check(await page.evaluate(() => window.gameEye.app.audio.ready ? true : null) !== false, 'the sound engine followed the tuning without an error');
+
+  // ---- Together: two lights that never agree. A real drag to the listed answer, then only waiting: the buds open together
+  await page.evaluate(() => window.gameEye.app.start('together')); await mode('play'); await page.waitForTimeout(1200); await shot('35-together-start');
+  s = await eye();
+  check(s.level === 'together' && s.beatHz > 0 && !s.solved, 'Together starts unsolved, beating');
+  {
+    const from = s.sources[1], to = s.answer[1];
+    // (a slow finger moves a light by half: drag in a few legs until it is there, as a thumb does)
+    for (let leg = 0; leg < 9; leg++) { const c = (await eye()).sources[1]; if (Math.hypot(c.sx - to.sx, c.sy - to.sy) < 3 || (await eye()).solved) break; await drag([c.sx, c.sy], [to.sx, to.sy], 10, 60); await page.waitForTimeout(120); }
+    const at = (await eye()).sources[1], early = (await eye()).solved;      // (the buds may open together while the light is still on its way: that is a solve too)
+    check((Math.hypot(at.sx - to.sx, at.sy - to.sy) < 6 || early) && Math.hypot(from.sx - to.sx, from.sy - to.sy) > 40, 'the out-of-tune light is dragged to where the buds breathe together', `${at.sx},${at.sy} for ${to.sx},${to.sy}${early ? ' (solved on the way)' : ''}`);
+    const t0 = Date.now();
+    await page.waitForFunction(() => window.gameEye.state().solved, null, { timeout: 14000 }).catch(() => {});
+    s = await eye();
+    check(s.solved && s.beatHz === 0, 'then only waiting: within one beat the buds open together and the level solves', `${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  }
+  await page.waitForTimeout(1300); await shot('36-together-bloom');
+  // once solved the water holds its breath: the level's clock stops, so the picture made stays
+  const tA = (await eye()).t; await page.waitForTimeout(900); const tB = (await eye()).t;
+  check(tA === tB && (await eye()).targets.every(t => t.ok), 'after a solve the water holds its breath (the buds stay open)', `${tA} → ${tB}`);
+
+  // ---- every chapter 3 level: starts unsolved, never solves by being left, solves in the page through the hint road
+  for (const id of ['out-of-tune', 'together', 'ebb-and-flow', 'still-point', 'three-tides', 'tide-glass', 'slack-water']) {
+    await page.evaluate(id => window.gameEye.app.start(id), id); await mode('play'); await page.waitForTimeout(1500); await shot(`40-${id}-start`);
+    const st = await eye();
+    check(st.level === id && !st.solved && st.mood === 'slow-tides', `${id} starts unsolved`);
+    if (id === 'slack-water') { run.frames.tides = await frames(2500); await page.waitForTimeout(1200); await shot('40b-slack-water-later'); }
+    await page.evaluate(() => { const P = window.gameEye.app.play; for (let g = 0; g < 8; g++) { const h = P.showHint(); if (!h) break; if (h.needsMove) P.moveTo(h.i, h.x, h.y); for (let k = 0; k < 3 && P.state.sources[h.i].pitch !== h.pitch; k++) P.flip(h.i); } });
+    await page.waitForFunction(() => window.gameEye.state().solved, null, { timeout: 14000 }).catch(() => {});
+    check((await eye()).solved, `${id} solves in the page`);
+    await page.waitForTimeout(1500); await shot(`41-${id}-bloom`);
+    if (id === 'slack-water') { run.frames.tidesBurst = await frames(2500); await page.waitForTimeout(1200); await shot('41b-slack-water-mandala'); }
+  }
+  check((await eye()).burst > 0.1 && await page.evaluate(() => window.gameEye.app.view.uniforms.uSilk.value > 0.8), 'chapter 3 wears shot silk, and its solve folds into a mandala');
+
+  // ---- an open bud reads gold, not white (R1: the glow washed it out). Read from the picture itself, at the bud's middle and on a petal.
+  const gold = await page.evaluate(() => {
+    const A = window.gameEye.app, v = A.view, cv = v.still(A.play.scene()), gl = v.renderer.getContext(), k = cv.width / v.css.w, out = [];
+    for (const t of A.play.level.targets.filter(t => t.want === 'bright')) for (const [dx, dy] of [[0, 0], [0.12, 0.1], [-0.15, 0.05]]) {
+      const [sx, sy] = v.toScreen(t.x + dx, t.y + dy), px = new Uint8Array(4);
+      gl.readPixels(Math.round(sx * k), cv.height - Math.round(sy * k), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      out.push([px[0], px[1], px[2]]);
+    }
+    return out;
+  });
+  check(gold.length >= 6 && gold.every(([r, g, b]) => r > 120 && r > g && g > b * 1.5 && b < 150), 'an open bud reads gold in the finished picture (red over green over blue, never white)', JSON.stringify(gold));
+
+  // ---- Save picture: the solved card offers it; it shows the picture in a window; the file is a real 1080 × 1350 PNG; no popup
+  await page.waitForSelector('[data-solved]:not([hidden])', { timeout: 6000 });
+  const sb = await page.evaluate(() => { const b = document.querySelector('[data-act="picture"]'), r = b.getBoundingClientRect(); return { h: r.height, w: r.width, text: b.innerText.trim(), l: r.left, r: r.right }; });
+  check(sb.text === 'Save picture' && sb.h >= 44 && sb.l >= 0 && sb.r <= innerWidthOf(phone), 'the solved card has a thumb-sized Save picture button', JSON.stringify(sb));
+  await press('[data-act="picture"]'); await page.waitForSelector('.pg-picture img', { timeout: 8000 }); await page.waitForTimeout(900); await shot('42-save-picture');
+  const pic = await page.evaluate(async () => {
+    const img = document.querySelector('.pg-picture img'); await img.decode();
+    const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+    const mid = g.getImageData(0, 300, c.width, 500).data; let lit = 0; for (let i = 0; i < mid.length; i += 4) if (mid[i] + mid[i + 1] + mid[i + 2] > 90) lit++;
+    const a = document.querySelector('[data-pic="save"]'), r = img.getBoundingClientRect(), w = document.querySelector('.pg-picture').getBoundingClientRect();
+    return { w: img.naturalWidth, h: img.naturalHeight, lit: +(lit / (mid.length / 4)).toFixed(2), name: a.getAttribute('download'), href: a.href.slice(0, 5), share: !!document.querySelector('[data-pic="share"]'), shown: r.width > 150 && r.bottom <= innerHeight && r.right <= innerWidth, fits: w.bottom <= innerHeight + 1 };
+  });
+  check(pic.w === 1080 && pic.h === 1350 && pic.lit > 0.25 && pic.name === 'phaseglass-slack-water.png' && pic.href === 'blob:' && pic.shown && pic.fits, 'the picture: 1080 × 1350, the water in it (not black), named for the level, shown whole in its window', JSON.stringify(pic));
+  {
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 8000 }).catch(() => null), press('[data-pic="save"]')]);
+    const path = dl ? await dl.path().catch(() => null) : null, bytes = path ? readFileSync(path) : null;
+    check(!!bytes && bytes.length > 100000 && bytes.readUInt32BE(0) === 0x89504e47 && bytes.readUInt32BE(16) === 1080 && bytes.readUInt32BE(20) === 1350 && dl.suggestedFilename() === 'phaseglass-slack-water.png', 'Save picture downloads a real PNG, 1080 × 1350', bytes ? `${Math.round(bytes.length / 1024)} kB` : 'no download');
+    if (bytes) writeFileSync(join(OUT, `${tag}-43-the-saved-picture.png`), bytes);
+  }
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  check((await eye()).windows === 0 && (await eye()).solved, 'closing the picture returns to the solved level');
+
+  // ---- chapter 3 complete → its card → the map, all seven solved
+  await pressTo('[data-act="advance"]', 'chapter'); await page.waitForTimeout(700); await shot('44-chapter-3-complete');
+  check((await page.locator('.pg-chapter').innerText()).includes('Colours') && (await page.locator('.pg-chapter').innerText()).includes('later update'), 'chapter 3\'s card says what comes later');
+  await pressTo('.pg-chapter [data-act="levels"]', 'levels'); await page.waitForTimeout(1600); await shot('45-map-chapter-3-solved');
+  check((await eye()).page === 2 && await page.evaluate(() => document.querySelectorAll('.pg-node.is-solved').length === 7), 'the map opens on chapter 3, all seven solved');
   check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll on the map');
+  // the map's size: on a desktop it is laid out across the screen (R1: a thin column at phone proportions); on a phone it is the tall column
+  for (const pg of [2, 1, 0]) {
+    await page.evaluate(p => window.gameEye.app.act('page', { page: p }), pg); await page.waitForFunction(p => window.gameEye.state().page === p, pg); await page.waitForTimeout(1300);
+    if (pg === 1) await shot('23-map-chapter-2-solved');
+    const box = await page.evaluate(() => { const r = [...document.querySelectorAll('.pg-node-pic')].map(n => n.getBoundingClientRect()), h = document.querySelector('[data-map-head]').getBoundingClientRect(), p = document.querySelector('[data-pager]').getBoundingClientRect(), all = [...document.querySelectorAll('.pg-node')].map(n => n.getBoundingClientRect()); const cx = r.map(q => q.left + q.width / 2), cy = r.map(q => q.top + q.height / 2); return { span: Math.max(...cx) - Math.min(...cx), tall: Math.max(...cy) - Math.min(...cy), l: Math.min(...all.map(q => q.left)), r: Math.max(...all.map(q => q.right)), t: Math.min(...all.map(q => q.top)), b: Math.max(...all.map(q => q.bottom)), head: h.bottom, pager: p.top, wide: window.gameEye.app.screens.wideMap(), near: Math.min(...cx.flatMap((x, i) => cx.map((x2, j) => (i === j ? 1e9 : Math.hypot(x - x2, cy[i] - cy[j]))))) }; });
+    const ok = box.l >= 0 && box.r <= innerWidthOf(phone) + 0.5 && box.t >= box.head - 1 && box.b <= box.pager + 1 && box.near > 72;
+    if (phone) check(!box.wide && ok && box.tall > 340, `the map of chapter ${pg + 1} on a phone: a tall column between its heading and its dots`, JSON.stringify(box));
+    else check(box.wide && ok && box.span > 1280 * 0.55, `the map of chapter ${pg + 1} on a desktop is laid out across the screen`, JSON.stringify(box));
+  }
+  await page.evaluate(() => window.gameEye.app.act('page', { page: 1 })); await page.waitForFunction(() => window.gameEye.state().page === 1); await page.waitForTimeout(900);
   await press('[data-act="page-prev"]'); await page.waitForFunction(() => window.gameEye.state().page === 0); await page.waitForTimeout(1500); await shot('24-map-chapter-1-solved');
   run.frames.map = await frames(2500);
   if (!phone) { await page.keyboard.press('KeyE'); await page.waitForFunction(() => window.gameEye.state().page === 1, null, { timeout: 4000 }).catch(() => {}); check((await eye()).page === 1, 'E turns the map\'s page'); }
-  // the title now continues in chapter 2's colours
-  await page.evaluate(() => window.gameEye.app.go('title')); await page.waitForTimeout(1500); await shot('25-title-in-chapter-2');
-  check((await eye()).mood === 'looking-glasses', 'the title wears the colours of the chapter you are in');
+  // the title wears the colours of the chapter the player is in (everything is solved: the last one)
+  await page.evaluate(() => window.gameEye.app.go('title')); await page.waitForTimeout(1500); await shot('25-title-in-chapter-3');
+  check((await eye()).mood === 'slow-tides', 'the title wears the colours of the chapter you are in');
+  // ---- Calm with Reduce motion in chapter 3: no trails, no fold, the threads nearly gone; the beat itself stays (it is the puzzle) and is slow
+  await page.evaluate(() => { const A = window.gameEye.app; A.setSetting('visuals', 'calm'); A.setSetting('motion', true); A.start('together'); });
+  await mode('play'); await page.waitForTimeout(1500); await shot('46-tides-calm-reduced');
+  const calm = await page.evaluate(() => { const A = window.gameEye.app, u = A.view.uniforms; return { silk: u.uSilk.value, beat: A.play.beatHz(), burst: A.view.burst, fx: u.uFx.value }; });
+  check(calm.silk < 0.4 && calm.fx === 0 && calm.beat > 0 && calm.beat <= 0.2 && calm.burst === 0, 'Calm + Reduce motion in chapter 3: threads faint, no trails; the water still beats, slowly (one swell in ten seconds)', JSON.stringify(calm));
+  run.frames.tidesCalm = await frames(2000);
+  await page.evaluate(() => { const A = window.gameEye.app; A.setSetting('visuals', 'vivid'); A.setSetting('motion', false); A.go('title'); });
 
   run.quality = (await eye()).quality; run.lag = await page.evaluate(() => window.gameEye.app.lag.summary());
   run.gpu = await page.evaluate(() => { const gl = window.gameEye.app.view.renderer.getContext(), e = gl.getExtension('WEBGL_debug_renderer_info'); return e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'hidden'; });

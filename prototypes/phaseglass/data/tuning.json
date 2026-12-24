@@ -4,6 +4,7 @@
   "still": { "value": 0.12, "min": 0.02, "max": 0.3, "step": 0.01, "label": "Hollow calms at", "group": "Rules", "unit": "of full light", "note": "Higher = wider still bands, easier." },
   "hold": { "value": 0.6, "min": 0.1, "max": 2, "step": 0.05, "label": "Time to fill a target", "group": "Rules", "unit": "s", "note": "How long a target must stay content before it counts." },
   "wavelength": { "value": 2, "min": 1, "max": 4, "step": 0.1, "label": "Ripple spacing", "group": "Rules", "unit": "units", "note": "For levels that do not set their own." },
+  "beat": { "value": 0.1, "min": 0.04, "max": 0.3, "step": 0.01, "label": "Beat speed", "group": "Rules", "unit": "turns/s", "note": "Chapter 3: how fast the water comes round for each step two lights are out of tune (0.1 = every 10 s). Its levels were placed for 0.1." },
   "dragGain": { "value": 1, "min": 0.4, "max": 1.5, "step": 0.05, "label": "Drag speed", "group": "Feel", "unit": "x", "note": "1 = the light moves as far as the finger (a quick drag)." },
   "dragFine": { "value": 0.5, "min": 0.2, "max": 1, "step": 0.05, "label": "Slow-finger drag", "group": "Feel", "unit": "x", "note": "How much of a SLOW finger's move the light makes (touch only). 1 = no fine control." },
   "dragFineBelow": { "value": 120, "min": 30, "max": 400, "step": 10, "label": "Slow finger is under", "group": "Feel", "unit": "px/s", "note": "Fine control fades out between 0.4 and 1.5 times this speed." },

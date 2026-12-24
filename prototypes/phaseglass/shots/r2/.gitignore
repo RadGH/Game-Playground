@@ -1,0 +1,17 @@
+# tests/r2-look.mjs writes about 170 pictures here (45 MB). Only the report, the GPU numbers and a few pictures are kept in the repo.
+*.jpg
+*.png
+!phone-06-level-1-bloom.jpg
+!phone-31-tides-passage-card.jpg
+!phone-33-out-of-tune-one-tap.jpg
+!phone-36-together-bloom.jpg
+!phone-40-three-tides-start.jpg
+!phone-40b-slack-water-later.jpg
+!phone-41b-slack-water-mandala.jpg
+!phone-42-save-picture.jpg
+!phone-43-the-saved-picture.png
+!phone-45-map-chapter-3-solved.jpg
+!phone-46-tides-calm-reduced.jpg
+!desktop-24-map-chapter-1-solved.jpg
+!desktop-40-three-tides-start.jpg
+!desktop-45-map-chapter-3-solved.jpg

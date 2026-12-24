@@ -1,14 +1,20 @@
 // Phaseglass bot: solves a level the way a player does — small moves of one light at a time, keeping the ones that
 // help. Pure and seeded. The tests use it to prove every level can be finished from its start; the level tool uses
 // `solveShare` to say how hard a level is; the hint on the page shows the answer listed in the level file.
-import { shortfall, clampSource, canMove, canFlip, FIELD, DEFAULT_RULES } from '../js/rules/field.js';
+import { shortfallOver, clampSource, canMove, canFlip, canTune, FIELD, DEFAULT_RULES } from '../js/rules/field.js';
+
+/**
+ * How far a state is from solved (0 = solved). Where the water beats (chapter 3), "solved" means: wait, and every
+ * target will be content together for long enough somewhere in the beat (rules/field.js shortfallOver).
+ */
+export const need = (level, state, rules = DEFAULT_RULES, opts) => shortfallOver(level, state, rules, opts).err;
 
 export function rng(seed) {
   let a = (seed >>> 0) || 1;
   return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 }
 
-const copy = s => ({ sources: s.sources.map(x => ({ ...x })) });
+const copy = s => ({ t: 0, sources: s.sources.map(x => ({ ...x })) });
 
 /** A random legal state: every movable light somewhere it may be, every flippable light either way. */
 export function randomState(level, state, rand) {
@@ -19,6 +25,7 @@ export function randomState(level, state, rand) {
       s.sources[i].x = x; s.sources[i].y = y;
     }
     if (canFlip(def)) s.sources[i].flip = rand() < 0.5;
+    if (canTune(def)) s.sources[i].pitch = def.tunes[Math.floor(rand() * def.tunes.length)];
   });
   return s;
 }
@@ -29,21 +36,23 @@ export function randomState(level, state, rand) {
  */
 export function solve(level, from, { seed = 1, maxSteps = 6000, reach = 1.2, rules = DEFAULT_RULES } = {}) {
   const rand = rng(seed);
-  let cur = copy(from), err = shortfall(level, cur, rules), steps = 0;
+  let cur = copy(from), err = need(level, cur, rules), steps = 0;
   const movers = level.sources.map((d, i) => canMove(d) ? i : -1).filter(i => i >= 0);
-  const flippers = level.sources.map((d, i) => canFlip(d) ? i : -1).filter(i => i >= 0);
+  const flippers = level.sources.map((d, i) => canFlip(d) || canTune(d) ? i : -1).filter(i => i >= 0);       // lights a tap changes
   while (err > 0 && steps < maxSteps) {
     steps++;
     const next = copy(cur);
     if (flippers.length && (rand() < 0.06 || !movers.length)) {
-      const i = flippers[Math.floor(rand() * flippers.length)]; next.sources[i].flip = !next.sources[i].flip;
+      const i = flippers[Math.floor(rand() * flippers.length)], def = level.sources[i];
+      if (canTune(def)) next.sources[i].pitch = def.tunes[(def.tunes.indexOf(next.sources[i].pitch) + 1) % def.tunes.length];
+      else next.sources[i].flip = !next.sources[i].flip;
     } else if (movers.length) {
       const i = movers[Math.floor(rand() * movers.length)], def = level.sources[i];
       const u = rand(), r = reach * (u < 0.5 ? 0.15 : u < 0.85 ? 1 : 3.5) * rand(), a = rand() * Math.PI * 2;      // mostly small moves, sometimes a long slide
       const [x, y] = clampSource(def, next.sources[i].x + Math.cos(a) * r, next.sources[i].y + Math.sin(a) * r, level.mirrors);
       next.sources[i].x = x; next.sources[i].y = y;
     } else break;
-    const e = shortfall(level, next, rules);
+    const e = need(level, next, rules);
     if (e <= err) { cur = next; err = e; }
   }
   return { state: cur, steps, solved: err === 0 };
@@ -64,6 +73,6 @@ export function solveAny(level, from, { tries = 6, seed = 1, ...opts } = {}) {
 export function solveShare(level, from, { samples = 4000, seed = 7, rules = DEFAULT_RULES } = {}) {
   const rand = rng(seed);
   let hit = 0;
-  for (let k = 0; k < samples; k++) if (shortfall(level, randomState(level, from, rand), rules) === 0) hit++;
+  for (let k = 0; k < samples; k++) if (need(level, randomState(level, from, rand), rules) === 0) hit++;
   return hit / samples;
 }

@@ -31,8 +31,9 @@ spell rules (§13-15 of the standards), the genre sheets (no sheet covers abstra
 
 Lights sit in dark water and send out rings. Where rings from two lights arrive together the water is bright; where a
 crest meets a trough it is still. **Buds** open in bright water. **Hollows** want still water. Drag the lights (and
-later flip them, slide them on rails, face them to mirrors, colour them) until every bud is open and every hollow is
-calm at the same time. Each bud is a note: the solved picture is a chord.
+later flip them, slide them on rails, face them to mirrors, tune them, colour them) until every bud is open and every
+hollow is calm at the same time. From chapter 3 the lights may be a little out of tune: then the water sweeps in time,
+and "at the same time" becomes a moment to find or to wait for. Each bud is a note: the solved picture is a chord.
 
 ## 2. Core loop
 
@@ -56,12 +57,24 @@ calm at the same time. Each bud is a note: the solved picture is a chord.
   facing mirrors go on for ever; the level says how many times images are mirrored again (`mirrorDepth`).
 - A free light stays 0.32 units in front of every mirror (R1; in R0 it could slip behind the glass).
 - A light is fixed, free (anywhere in the field), on a rail, or (later) on a ring; some can be flipped by a tap.
-- Numbers (0.72, 0.12, 0.6 s, speeds) live in `data/tuning.json`.
+- **Pitch (R2, chapter 3).** A light may be whole steps out of tune (`pitch`, −2 … 2). Each step draws its ripples 7 %
+  closer and lets its arrow drift one whole turn every 10 s (`beat` 0.1 turns a second), so the sum above gains a term
+  that changes in time: e^(i·(2π·d·(1 + 0.07·p)/λ − 2π·beat·p·t)). Lights of one pitch hold still against each other;
+  lights of different pitch make wide fringes that sweep slowly across the water (beats), and the brightness at any
+  spot swells and fades once a beat. A mirror image keeps its light's pitch. Some lights can be **tuned**: a tap steps
+  the pitch through a short list (a light either flips or tunes, never both).
+- With beats a target is content only for part of each beat (a bud between two detuned lights: 35 % of it; a hollow:
+  22 %). The rule for solving does not change — every target full at once, 0.6 s to fill — so a beating level is
+  solved by tuning the beat away, by catching the moment, or by placing the lights where every target comes round
+  together and waiting. After a solve the level's clock eases to a stop: the water holds its breath.
+- Numbers (0.72, 0.12, 0.6 s, the beat, speeds) live in `data/tuning.json`.
 
 ## 4. Puzzle grammar: how difficulty grows
 
 Hardness is measured, not guessed: **solve share** = the share of all legal states that count as solved
 (`tools/make-levels.mjs`), and a bot (`tools/solver.mjs`) must finish every level from its start with small moves.
+Where the water beats, a state counts as solved when every target is content together for a second somewhere in the
+beat (`shortfallOver`): the player would only have to wait.
 
 | Lever | Easier → harder |
 |---|---|
@@ -69,13 +82,14 @@ Hardness is measured, not guessed: **solve share** = the share of all legal stat
 | Lights | 2 → 3 → mirror images (4-12) |
 | Freedom | free drag → rail → ring → fixed with only a flip |
 | Wavelength | long (wide fringes, 2 units) → short (1.2) |
-| Pieces | flip → mirror → two mirrors → soft mirror (flips the image) → colours → white buds → moving lights |
+| Pieces | flip → mirror → two mirrors → soft mirror (flips the image) → pitch (tune it away, or time it) → colours → white buds → moving lights |
+| Time | still water → water that beats: only a tap stills it → nothing stills it, the targets must come round together → both, with a rail and a mirror |
 | Share solved | 34 % (level 1) → about 0.5 % (chapter finale) → 0.1 % (late chapters) |
 
 One new idea per level at most; the level after a new idea uses it for real; each chapter ends on a "chord" level
 that mixes the chapter's ideas.
 
-## 5. Levels: 4 chapters, 28 levels
+## 5. Levels: 5 chapters, 35 levels (22 built)
 
 **Chapter 1 — First Light** (R0, built; one colour, λ = 2)
 
@@ -106,12 +120,31 @@ point above the middle: you play in the thumb's half and the mandala grows over 
 The level tool finds these answers itself (`find`): random answers, targets placed in each one's field, and only sets
 where at least half of the 0.15-unit slips round the answer still solve it (`tol`) are kept.
 
-**Chapter 3 — Colours** (R2) — 7 levels: Red and Blue (two families that ignore each other), Shared Stone (one light
-carries both colours), White Bud (wants every colour), Short Water (a shorter wavelength), Shimmer (two close
-wavelengths beat into slow wide fringes), Dial (turn a light to change its colour), Prism (finale).
+**Chapter 3 — Slow Tides** (R2, built 2026-12-24; beats, λ = 2.4, one beat = 10 s a step). The lead's ruling on G35:
+chapter 3 is led by beats — two lights of slightly different pitch make slow, wide, moving fringes; the water visibly
+pulses, and solutions are about timing or matching pitch, not only place.
 
-**Chapter 4 — Drift** (R3) — 6 levels: Orbit (a light circles by itself; place the other so the buds stay lit all the
-way round), Pendulum, Two Clocks, Tide (the wavelength breathes), Carousel (ring lights you turn), Last Chord (finale).
+| # | Name | New idea | Lights | Buds / hollows | Share solved | The answer |
+|---|---|---|---|---|---|---|
+| 1 | Out of Tune | tap a light to tune it; in tune, the water holds still (two taps solve it: a teaching level) | fixed + fixed that tunes (3 pitches) | 2 / 1 | 32 % | a pitch |
+| 2 | Together | two lights that can never match: find where both buds open at the same moment, then wait | fixed + free a step sharp | 2 / 0 | 29 % | a moment |
+| 3 | Ebb and Flow | a bud at the crest while a hollow lies in the trough | fixed a step sharp + free | 2 / 1 | 5.8 % | a moment |
+| 4 | Still Point | tune it AND place it | fixed + free that tunes | 2 / 1 | 3.7 % | a pitch and a place |
+| 5 | Three Tides | three lights, one of them out of tune: part of the water holds, part sweeps | fixed + fixed sharp + free | 2 / 1 | 2.8 % | a moment |
+| 6 | Tide Glass | a mirror (chapter 2 comes back): a flat light, its image, and an in-tune light | fixed + free a step flat + mirror (4) | 2 / 1 | 2.4 % | a moment |
+| 7 | Slack Water | finale: a light that tunes, a rail, a sharp fixed light | fixed sharp + free that tunes + rail | 3 / 1 | 0.7 % | a pitch, two places and a moment |
+
+Share solved here = the share of all legal states that solve themselves if left for one beat. Every answer holds for
+at least 1.4 s of each beat and forgives a 0.15-unit slip at least half the time; no level solves itself from its
+start however long it is left; in Out of Tune neither wrong pitch ever comes close.
+
+**Chapter 4 — Colours** (later) — 7 levels: Red and Blue (two families that ignore each other), Shared Stone (one
+light carries both colours), White Bud (wants every colour), Short Water (a shorter wavelength), Dial (turn a light to
+change its colour), Two Tunings (a colour each for two pitches: beats inside one colour only), Prism (finale).
+(Its old "Shimmer" level became chapter 3.)
+
+**Chapter 5 — Drift** (later) — 6 levels: Orbit (a light circles by itself; place the other so the buds stay lit all
+the way round), Pendulum, Two Clocks, Tide (the wavelength breathes), Carousel (ring lights you turn), Last Chord.
 
 ## 6. The look
 
@@ -137,6 +170,20 @@ way round), Pendulum, Two Clocks, Tide (the wavelength breathes), Carousel (ring
   instead of rolling, with a bright edge on every step; every mirror line of the ring drawn faintly as spokes; trails
   turn the other way). The colours lean back and forth a little but stay the chapter's own; Wild lets them run right
   round. Moving between moods is eased over about a second.
+- **Chapter 3's mood** (R2, `slow-tides`): a night sea under a low red moon — deep sea green in the still, crimson
+  and hot orange between, moon cream where the ripples agree. Its flavour is **shot silk**: the same waves summed a
+  second time five times finer (cos 5a and sin 5a come from cos a and sin a, so it costs no more trigonometry), which
+  lays fine threads inside the fringes; they lean the colour to and fro, lift a sea-green sheen that is clearest in
+  still water, and drift with the beat. The trails draw in and out once a beat (breathing) instead of only running
+  outward. An out-of-tune light glows rose (sharp) or sea green (flat) with a thin ring that breathes on its own beat; a
+  light that can be tuned carries one bead per pitch in an arc over it, the one it is on lit. A solve blooms five ways.
+  With Reduce motion the threads fade to a third and trails are off; the beat itself stays (it is the puzzle): one
+  swell in ten seconds, the whole screen never changing brightness at once.
+- **Chapter 3's passage** (R2): the wandering water folds in two (onto its own reflection, like an ink blot) while its
+  three lights slide out of tune one way and the other — pitch eased in, never a jump — so the folded picture starts to
+  breathe; the drone starts to beat with it.
+- **An open bud is gold** (R2): it is laid over the bright water in a deep gold and its light is capped, where R1 added
+  it to the water and the glow washed it to white.
 - **Passage** (R1): the first time into a later chapter the wandering water folds into a ring of wedges while the
   colours and the sound move over; after a moment a card rises (Chapter 2 · Looking Glasses · Enter). A tap brings the
   card at once. With Reduce motion the water does not fold; the colours still change.
@@ -165,6 +212,11 @@ way round), Pendulum, Two Clocks, Tide (the wavelength breathes), Carousel (ring
   that rings up and back down (a palindrome). The drone, the chord and the echo glide over during the passage.
 - **R1 — more of it answers the hand**: a bud sits up to 34 cents flat in dark water and slides into tune as the light
   arrives (a near miss is audible); a breath of filtered noise follows the speed of the light being moved.
+- **R2 — Slow Tides' voicing**: C minor with a ninth, round sine voices with an octave above, one long slow echo, and a
+  solve that comes in like a tide (low and high notes by turns, closing on the middle). **The drone beats**: a second
+  low voice sits as many Hz above the drone as the water has beats a second (0.1 Hz a step), so the swell that is seen
+  is the swell that is heard; in tune it falls silent and the drone is one steady voice. A tap that tunes plucks a
+  step up for sharp, a step down for flat.
 - Pure mapping in `js/audio/score.js` (tested); the engine in `js/audio/engine.js`. Volume setting Off / Soft / Full.
 - iPhone: start in the tap handler, `navigator.audioSession.type = 'playback'` where it exists (so the silent switch
   does not mute it), resume on the next tap after an interruption, quiet when the page is hidden.
@@ -199,6 +251,8 @@ Target: 60 frames a second on an iPhone 12 or newer (16.6 ms; aim ≤ 8 ms of GP
 - Dragging is relative (the light moves by as much as the finger does), so the thumb never has to cover the light.
   R1: a slow finger moves the light by half as much (fine control for the last few pixels; touch only), a tap may slip
   12 px, and Q / E or LB / RB (or a swipe) turn the map's pages.
+- R2: a tap on a light that can be tuned steps its pitch (the same tap, key and button that flip a light that flips:
+  Space, A); the line under the field says "tunes" for those levels.
 - R1: a **Hint** button comes into the bottom corner once a level has taken 50 s with no hint; the hint draws a dotted
   thread from the light to its gold ring.
 - Menus: the UI Kit's controller navigation everywhere.
@@ -214,9 +268,16 @@ Target: 60 frames a second on an iPhone 12 or newer (16.6 ms; aim ≤ 8 ms of GP
    the solved and open levels as lights, in the chapter's colours. Chapter 1 is a winding path, chapter 2 a rose
    window with the finale in the middle. A thread joins them. Swipe, the arrows or the dots turn the page (the old
    page's water sinks, the new one's rises); the last page lists the chapters still to come. Nothing scrolls.
+   R2: chapter 3 is a crescent open to the right (a low moon). On a wide screen (900 px and wider, and wider than
+   tall) every chapter is laid out ACROSS the screen — the path left to right, the rose window as a wide ring, the
+   crescent as one long wave — and the picture is fitted to that box (R1 drew the phone's column in the middle).
 3b. **Passage** (R1): see §6.
 4. **Play**: ☰ top left, level name centre, ↺ top right; the hint line at the bottom; nothing else.
-5. **Solved**: the bloom, the level's name, Next (and Levels).
+5. **Solved**: the bloom, the level's name, Next (and Levels), and (R2) **Save picture**: the water as it is at that
+   moment (the mandala), cropped 4 : 5 round the field, 1080 × 1350, with the chapter, the level's name and
+   "Phaseglass" along the foot. It opens in a small window with **Share** (the device's own share sheet, where the
+   browser can share files — iPhone can) and **Download**; a long press on the picture also saves it on an iPhone.
+   The sheet opens only from its own button; nothing pops up by itself.
 6. **Chapter complete**: after level 8, a card with what was learnt and what comes later.
 7. **☰ menu**: Resume, Show a hint, Start over, Levels, Settings, What's new, Credits, Report a bug, Send a lag report, Title.
 8. **Settings**: Sound, Visuals (Calm / Vivid / Wild), Reduce motion, Picture quality, Frame rate, Vibration (where the
@@ -234,9 +295,10 @@ Every field round-trips (test). Unknown level ids are kept (a later build may kn
 |---|---|---|
 | **R0** | The slice: rules + bot + level tool, chapter 1 (8 levels), the look (field, trails, bloom, lens), generated sound, all screens, settings, save, touch / mouse / keys / controller, tests, phone + desktop browser check | **built 2026-12-23** |
 | **R1** | Chapter 2 — Looking Glasses (7 levels: wedges of 90°, 60° and 30°, dark glass, facing mirrors); a mood per chapter and the passage between; the solve's bloom and kaleidoscope burst; Levels as a living map; a voicing per chapter; the feel pass on a phone-sized view (fine drag, tap slack, targets as gauges, pips, Hint button + thread) | **built 2026-12-24** |
-| R1b | Left from R1: a real-iPhone pass (frame rate, heat, thumb feel, how it sounds); a solve picture to share | next |
-| R2 | Chapter 3 — Colours (two families, white buds, the colour dial, shimmer levels); colour-blind safe palettes + shapes per colour | |
-| R3 | Chapter 4 — Drift (moving lights, breathing wavelength, ring lights) | |
+| **R2** | Chapter 3 — Slow Tides (7 levels of beats: pitch, tuning by a tap, timing); its mood (shot silk, breathing trails), passage and voicing (a drone that beats with the water); Save picture; open buds gold; the map laid out wide on a desktop | **built 2026-12-24** |
+| R2b | Still owed: a real-iPhone pass (frame rate, heat, thumb feel, how it sounds, that Share opens the sheet) | next |
+| R3 | Chapter 4 — Colours (two families, white buds, the colour dial); colour-blind safe palettes + shapes per colour | |
+| R3b | Chapter 5 — Drift (moving lights, breathing wavelength, ring lights) | |
 | R4 | A free-play garden (place anything, save a picture), a daily level from a seed, WebGPU look-again, installable page | |
 
 ## 13. Tests
@@ -249,6 +311,11 @@ Every field round-trips (test). Unknown level ids are kept (a later build may kn
   visit card, title, levels, level 1 solved by real drags, the solved card, menu, settings; 0 console errors; frame
   times; pictures in `shots/r0/`.
 - `tests/walk.mjs` for `tools/walk-screens.mjs` (strict).
+- R2: `tests/r2.test.mjs` (beats: one swell a beat, the knob is read, solved-somewhere-in-the-beat, chapter 3's seven
+  levels and their difficulty, answers that hold and forgive, the tap that tunes, the clock stopping on a solve, the
+  mood / map / voicing, the wide map, the picture's crop and name); `tests/r2-look.mjs` (was r1-look: everything
+  before plus chapter 3 in a real browser, Save picture with a real download, the bud's colour read from the picture,
+  the wide map); `tests/r2-gpu.mjs` (GPU time on Rose Window, Tide Glass and Slack Water).
 
 ## 14. Guessed (choices made for the owner — overrule any in one line)
 
@@ -288,4 +355,16 @@ Every field round-trips (test). Unknown level ids are kept (a later build may kn
 | G32 | (R1) A slow finger moves the light half as far (touch only); a tap may slip 12 px | Chapter 2's bright spots need finer placing than 1 : 1; all in the tuning panel |
 | G33 | (R1) The Hint button appears only after 50 s on a level (the menu, H and Y always have it); the hint draws a thread from the light | Offered when wanted, not a temptation on every level |
 | G34 | (R1) Sound: a voicing per chapter (D triangle voices → E glassy sine voices with mirrored plucks and a palindrome solve); buds sit flat until lit; a stir of noise follows the hand | "Richer reactive audio per chapter"; a near miss should be heard as well as seen |
-| G35 | (R1) Chapter 3 was NOT started | The stretch was allowed only once 1-4 were solid; the time went on checking them. Note the lead's brief calls chapter 3 "moiré / beats" while §5 plans "Colours" with beats as its Shimmer level: the owner or lead should pick which leads |
+| G35 | (R1) Chapter 3 was NOT started. **Settled 2026-12-24 (the lead's ruling): chapter 3 is led by BEATS** — two lights of slightly different pitch make slow, wide, moving fringes; solutions involve timing or matching pitch, not only place. Colours may be the chapter's look or a later chapter | Built in R2 as Slow Tides (§5). Colours came in as the look only (rose and sea-green lights, sea-green threads); as a rule they are now chapter 4, and Drift is chapter 5 |
+| G36 | (R2) Pitch is whole steps; a step = ripples 7 % closer and one swell every 10 s; lights of one pitch hold still | "Slightly different pitches make slow, wide fringes": 7 % bends the bands without moving a level's bright spots far; 10 s leaves a hollow 2.25 s of calm each beat (8 s left too little after the 0.6 s fill) |
+| G37 | (R2) Tuning is the same tap as flipping; a light does one or the other; a tunable light shows a bead per pitch | One verb for "change this light"; nothing new to learn on the hand |
+| G38 | (R2) A beating level is solved by the old rule (all full at once), so it can be won by tuning, by catching the moment, or by placing and waiting; the bot counts a state as solved if waiting one beat solves it | Timing as asked, without a new fail state or a timer on screen (G3) |
+| G39 | (R2) After a solve the water holds its breath (the clock eases to a stop in half a second) | Otherwise the buds would close again in the picture the player just made — and in the one they save |
+| G40 | (R2) Chapter and level names: Slow Tides — Out of Tune, Together, Ebb and Flow, Still Point, Three Tides, Tide Glass, Slack Water | Plain sea words; "Tide" was a planned Drift level name and is free to rename there |
+| G41 | (R2) The mood: night sea in crimson, orange and cream with sea-green threads ("shot silk"), trails that breathe, a passage that folds in two, a five-way solve | Each chapter a new place (G26): the hues the first two left unused, and an effect that IS the chapter's idea (finer waves beating inside the waves) |
+| G42 | (R2) The drone beats at the water's own rate and steadies when the lights are in tune | Beats are a sound before they are a picture; matching pitch should be heard |
+| G43 | (R2) With Reduce motion the beat still runs (threads fade, no trails) | It is the puzzle, it is one slow swell in ten seconds, and no pixel flickers faster than about once a second |
+| G44 | (R2) Save picture opens a small window with the picture, then Share / Download as its own buttons (not straight into the share sheet) | iPhone only opens the share sheet from a tap; making the PNG takes a moment, so a second tap is the reliable road — and the player sees the picture first. A long press on it also saves |
+| G45 | (R2) The picture is 1080 × 1350 (4 : 5), cropped round the field from what is on screen, with the chapter, the level name and "Phaseglass" along the foot | The mandala exists only as the trails on screen, so it cannot be drawn again larger; 4 : 5 suits photo apps |
+| G46 | (R2) On a wide screen the map is laid out across it (path left to right, rose as a wide ring, crescent as a wave); the play field stays a portrait column (G10) | The polish item: the map was a thin column on a desktop. Levels are designed for the portrait field, so play does not change |
+| G47 | (R2) Five chapters, 35 levels planned (was four, 28) | Beats took chapter 3; Colours and Drift keep their plans as 4 and 5 |

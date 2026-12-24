@@ -8,13 +8,18 @@
 // (R1: measured against the brightest possible, a kaleidoscope was nearly all dark and no bud could open).
 // A mirror is the same as a second light at the mirrored spot. Two mirrors make mirror images of mirror images: two
 // that meet at 90, 60, 45 or 30 degrees make a closed ring of 4, 6, 8 or 12 lights (the kaleidoscope).
+// R2 — pitch: a light may be a little out of tune (`pitch`, whole steps). Each step makes its ripples PITCH_K closer
+// together and lets its arrow drift one whole turn every 1 / rules.beat seconds, so two lights of different pitch make
+// wide fringes that sweep slowly across the water (beats): the brightness at a spot rises and falls in time.
+// `state.t` is the level's clock in seconds. Lights of one pitch hold still against each other, as before.
 // What the shader draws is this same sum (render/shaders.js), so what players see is what is measured.
 
 export const TAU = Math.PI * 2;
 export const FIELD = { w: 9, h: 16, minX: -4, maxX: 4, minY: -6.2, maxY: 6.2 };
 export const MAX_EMITTERS = 16;                 // lights + mirror images the shader sums per pixel
 export const MAX_TARGETS = 8;
-export const DEFAULT_RULES = { bright: 0.72, still: 0.12, hold: 0.6, wavelength: 2 };
+export const DEFAULT_RULES = { bright: 0.72, still: 0.12, hold: 0.6, wavelength: 2, beat: 0.1 };     // beat: turns a second per step of pitch
+export const PITCH_K = 0.07;                    // one step of pitch: ripples this much closer together
 
 export const MIRROR_GAP = 0.32;                 // a light stays at least this far in front of a mirror (units)
 
@@ -42,7 +47,7 @@ export function emitters(level, state, cap = MAX_EMITTERS) {
   const out = [];
   level.sources.forEach((def, i) => {
     const s = state.sources[i];
-    out.push({ x: s.x, y: s.y, sign: s.flip ? -1 : 1, tone: def.tone || 0, real: true, of: i });
+    out.push({ x: s.x, y: s.y, sign: s.flip ? -1 : 1, tone: def.tone || 0, pitch: s.pitch ?? def.pitch ?? 0, real: true, of: i });
   });
   const mirrors = level.mirrors || [];
   if (!mirrors.length) return out;
@@ -52,9 +57,9 @@ export function emitters(level, state, cap = MAX_EMITTERS) {
     const next = [];
     for (const e of wave) for (const m of mirrors) {
       const [x, y] = reflect(e.x, e.y, m);
-      if (out.some(o => o.tone === e.tone && Math.abs(o.x - x) < 2e-3 && Math.abs(o.y - y) < 2e-3)) continue;
+      if (out.some(o => o.tone === e.tone && o.pitch === e.pitch && Math.abs(o.x - x) < 2e-3 && Math.abs(o.y - y) < 2e-3)) continue;
       if (out.length >= cap) break;
-      const img = { x, y, sign: m.soft ? -e.sign : e.sign, tone: e.tone, real: false, of: e.of };
+      const img = { x, y, sign: m.soft ? -e.sign : e.sign, tone: e.tone, pitch: e.pitch, real: false, of: e.of };
       out.push(img); next.push(img);
     }
     wave = next;
@@ -68,13 +73,13 @@ export function wavelengths(level, rules = DEFAULT_RULES) {
   return [level.wavelength || rules.wavelength];
 }
 
-/** Brightness 0..1 of one wave family at a point. */
-export function intensityAt(x, y, ems, tone, wavelength) {
-  const k = TAU / wavelength;
+/** Brightness 0..1 of one wave family at a point. `turn` = how far the beat has come round (rules.beat × seconds). */
+export function intensityAt(x, y, ems, tone, wavelength, turn = 0) {
+  const k = TAU / wavelength, tf = turn - Math.floor(turn);
   let re = 0, im = 0, n = 0;
   for (const e of ems) {
     if (e.tone !== tone) continue;
-    const ph = k * Math.hypot(x - e.x, y - e.y);
+    const p = e.pitch || 0, ph = k * (1 + PITCH_K * p) * Math.hypot(x - e.x, y - e.y) - TAU * tf * p;
     re += e.sign * Math.cos(ph); im += e.sign * Math.sin(ph); n++;
   }
   return n ? (re * re + im * im) / norm(n) : 0;
@@ -85,11 +90,15 @@ export function intensityAt(x, y, ems, tone, wavelength) {
  * (≤ rules.still). → [{ I, ok, want }]
  */
 export function evaluate(level, state, rules = DEFAULT_RULES) {
-  const ems = emitters(level, state), lam = wavelengths(level, rules);
+  return measure(level, emitters(level, state), wavelengths(level, rules), turnOf(state, rules), rules);
+}
+/** How far the beat has come round for a state: turns (whole number = back where it began). */
+export const turnOf = (state, rules = DEFAULT_RULES) => (rules.beat ?? DEFAULT_RULES.beat) * (state.t || 0);
+function measure(level, ems, lam, turn, rules) {
   return level.targets.map(t => {
     let I;
-    if (t.want === 'still') { I = 0; for (let k = 0; k < lam.length; k++) I = Math.max(I, intensityAt(t.x, t.y, ems, k, lam[k])); }
-    else I = intensityAt(t.x, t.y, ems, t.tone || 0, lam[t.tone || 0]);
+    if (t.want === 'still') { I = 0; for (let k = 0; k < lam.length; k++) I = Math.max(I, intensityAt(t.x, t.y, ems, k, lam[k], turn)); }
+    else I = intensityAt(t.x, t.y, ems, t.tone || 0, lam[t.tone || 0], turn);
     return { I, want: t.want, ok: t.want === 'still' ? I <= rules.still : I >= rules.bright };
   });
 }
@@ -99,6 +108,42 @@ export function shortfall(level, state, rules = DEFAULT_RULES) {
   let e = 0;
   for (const r of evaluate(level, state, rules)) e += r.want === 'still' ? Math.max(0, r.I - rules.still) : Math.max(0, rules.bright - r.I);
   return e;
+}
+
+/** True when the lights of a state are not all of one pitch: the water beats (its brightness changes in time). */
+export function beating(level, state) {
+  const p = level.sources.map((d, i) => state.sources[i].pitch ?? d.pitch ?? 0);
+  return p.some(v => v !== p[0]);
+}
+/** The widest gap in pitch between the lights of a state, in steps (0 = in tune: the water holds still). */
+export function pitchSpread(level, state) {
+  const p = level.sources.map((d, i) => state.sources[i].pitch ?? d.pitch ?? 0);
+  return Math.max(...p) - Math.min(...p);
+}
+
+/**
+ * How far a state is from solved when the water beats: the beat comes round every 1 / rules.beat seconds, and the state
+ * counts as solved when every target is content for `span` seconds in a row somewhere in it (a player only has to
+ * wait). → { err (0 = it will solve itself), at (seconds into the beat where the best stretch starts) }.
+ * In still water this is `shortfall`. The bot, the level tool and the tests use it; play itself just runs the clock.
+ */
+export function shortfallOver(level, state, rules = DEFAULT_RULES, { span = null, samples = 32 } = {}) {
+  if (!beating(level, state)) return { err: shortfall(level, { ...state, t: 0 }, rules), at: 0 };
+  const ems = emitters(level, state), lam = wavelengths(level, rules), T = 1 / (rules.beat ?? DEFAULT_RULES.beat);
+  const need = span ?? rules.hold + 0.4, w = Math.max(1, Math.ceil(need / (T / samples)));
+  const e = new Array(samples);
+  for (let j = 0; j < samples; j++) {
+    let s = 0;
+    for (const r of measure(level, ems, lam, j / samples, rules)) s += r.want === 'still' ? Math.max(0, r.I - rules.still) : Math.max(0, rules.bright - r.I);
+    e[j] = s;
+  }
+  let best = Infinity, at = 0;
+  for (let j = 0; j < samples; j++) {
+    let worst = 0;
+    for (let i = 0; i <= w && worst < best; i++) worst = Math.max(worst, e[(j + i) % samples]);
+    if (worst < best) { best = worst; at = j / samples * T; }
+  }
+  return { err: best, at };
 }
 
 /**
@@ -154,3 +199,5 @@ export function clampSource(def, x, y, mirrors = null) {
 
 export const canMove = def => def.move === 'free' || def.move === 'rail' || def.move === 'ring';
 export const canFlip = def => !!def.flips;
+/** A light that can be tuned: a tap steps it through `tunes` (a list of pitches, its starting one among them). */
+export const canTune = def => Array.isArray(def.tunes) && def.tunes.length > 1;

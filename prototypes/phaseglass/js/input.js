@@ -1,6 +1,7 @@
 // Phaseglass controls: touch and mouse on the field, keys, a controller. Everything ends in the same few calls on the
 // play object (grab / moveTo / nudge / flip / cycle), so every device plays by the same rules.
-//   Touch / mouse   drag a light (or drag anywhere: the picked light moves by as much as the finger), tap a light to flip it.
+//   Touch / mouse   drag a light (or drag anywhere: the picked light moves by as much as the finger), tap a light to flip it
+//                   (or, a light that can be tuned, to step its pitch: play.flip does whichever the light does).
 //                   A finger moving slowly moves the light by less than itself (tuning dragFine), so the last few
 //                   pixels onto a bright band can be placed with care; a quick drag is one to one.
 //   Keys            arrows / W A S D move (Shift = fine), Space flips, Tab or Q / E picks, R starts over, H hint, Esc menu (Enter presses Next once a level is solved: it has the focus)
@@ -125,8 +126,8 @@ export function createInput({ canvas, view, play, tuning, active, keysActive = a
 }
 
 /** The one line under the field that says how this device plays (nothing for touch and mouse: dragging explains itself). */
-export function controlsLine(device) {
-  if (device === 'keys') return 'Arrows move · Space turns · Tab picks';
-  if (device === 'pad') return 'Stick moves · A turns · LB RB pick';
+export function controlsLine(device, tunes = false) {
+  if (device === 'keys') return `Arrows move · Space ${tunes ? 'tunes' : 'turns'} · Tab picks`;
+  if (device === 'pad') return `Stick moves · A ${tunes ? 'tunes' : 'turns'} · LB RB pick`;
   return '';
 }

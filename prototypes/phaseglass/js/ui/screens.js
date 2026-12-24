@@ -5,7 +5,7 @@ import { fmt } from '../../../../shared/format.js';
 import { icon } from './icons.js';
 import { paintThumb } from './thumb.js';
 import { controlsLine } from '../input.js';
-import { mapLayout } from '../render/scenes.js';
+import { mapLayout, MAP_WIDE } from '../render/scenes.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const minutes = s => (s < 90 ? `${fmt(Math.max(1, Math.round(s)), { decimals: 0 })} s` : `${fmt(Math.round(s / 60), { decimals: 0 })} min`);
@@ -97,17 +97,20 @@ export function createScreens(app) {
         <div class="pg-pagedots">${pages.map((p, i) => `<button type="button" class="pg-pagedot" data-act="page" data-page="${i}" aria-label="${p.ch ? `Chapter ${i + 1}: ${esc(p.ch.name)}` : 'Still to come'}" ${i === page ? 'aria-current="true"' : ''}><i></i></button>`).join('')}</div>
         <button type="button" class="pg-round" data-act="page-next" aria-label="The chapter after" ${page === pages.length - 1 ? 'disabled' : ''} ${ch && !lvls.some(l => l.id === next?.id) ? 'data-first' : ''}>${icon('next')}${key('E', 'RB')}</button>
       </nav>`;
-    const spots = ch ? mapLayout(ch.map || 'path', lvls.length) : [];
+    const spots = ch ? mapLayout(ch.map || 'path', lvls.length, { wide: S.wideMap() }) : [];
     S.map = { page, chapter: ch?.id || null, mood: ch?.id || book.later?.[0]?.id || null, nodes: lvls.map((l, i) => ({ id: l.id, x: spots[i][0], y: spots[i][1], state: solved[l.id] ? 'solved' : open.has(l.id) ? 'open' : 'locked' })) };
     S.placeMap();
     const first = el('levels').querySelector('[data-first]:not(:disabled)') || el('levels').querySelector('.pg-pagedot[aria-current]');
     if (first && app.input?.device !== 'touch') try { first.focus({ preventScroll: true }); } catch { /* not focusable */ }
   };
-  /** How much of the screen the map's own chrome takes (the picture fits the water between). */
+  /** A wide screen (a desktop, a tablet on its side): the map is laid out across it, not as a phone's tall column. */
+  S.wideMap = () => innerWidth >= 900 && innerWidth > innerHeight * 1.25;
+  /** How much of the screen the map's own chrome takes (the picture fits the water between), and the box the map needs in field units. */
   S.mapReserve = () => {
     const h = el('levels').querySelector('[data-map-head]'), p = el('levels').querySelector('[data-pager]');
     if (!h || !p || el('levels').hidden) return null;
-    return { top: h.getBoundingClientRect().bottom + 26, bottom: innerHeight - p.getBoundingClientRect().top + 30 };
+    const wide = S.wideMap();
+    return { top: h.getBoundingClientRect().bottom + (wide ? 44 : 26), bottom: innerHeight - p.getBoundingClientRect().top + (wide ? 56 : 30), fit: wide ? MAP_WIDE : null };
   };
   /** Put each level's button on its bud (after the picture has been sized), and draw the thread between them. */
   S.placeMap = () => {
@@ -141,6 +144,7 @@ export function createScreens(app) {
       <button type="button" class="pg-hintbtn" data-act="hint" data-hintbtn hidden>${icon('hint', 20)}<span>Hint</span>${key('H', 'Y')}</button>
       <div class="pg-solved" data-solved hidden>
         <small class="pg-eyebrow">Solved</small><b>${esc(lv.name)}</b>
+        <button type="button" class="pg-chip pg-save" data-act="picture">${icon('picture', 18)}Save picture</button>
         <div class="pg-solved-row">
           <button type="button" class="pg-btn" data-act="levels">${icon('levels', 18)}<span><b>Levels</b></span></button>
           <button type="button" class="pg-btn pg-main" data-act="advance" data-next><span><b>${app.isLastOfChapter(lv) ? 'Finish' : 'Next'}</b></span>${icon('next', 18)}${key('Enter', 'A')}</button>
@@ -148,7 +152,7 @@ export function createScreens(app) {
       </div>`;
     S.device(app.input?.device || 'touch');
   };
-  S.device = d => { document.documentElement.dataset.device = d; const k = el('play').querySelector('[data-keys]'); if (k) k.textContent = controlsLine(d); };
+  S.device = d => { document.documentElement.dataset.device = d; const k = el('play').querySelector('[data-keys]'); if (k) k.textContent = controlsLine(d, !!app.play.level?.sources.some(x => x.tunes)); };
   S.line = text => { const p = el('play').querySelector('[data-line]'); if (p) { p.textContent = text; p.classList.remove('is-new'); void p.offsetWidth; p.classList.add('is-new'); } };
   /**
    * The row of pips under the level's name: one per target, each filling as its target nears content (a bud's light,

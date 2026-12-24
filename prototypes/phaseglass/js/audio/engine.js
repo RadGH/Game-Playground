@@ -2,7 +2,7 @@
 // first tap (browsers start audio only inside one); Tone.js itself (345 kB) is fetched then, not at page load.
 // iPhone: the audio session is set to "playback" where Safari has the API, so the ring / silent switch does not mute
 // the game; after a call or a tab switch the next tap resumes it.
-import { mixFor, grabNote, solveRoll, answerNote, stirGain, voicing, DEFAULT_VOICING, VOLUME } from './score.js';
+import { mixFor, grabNote, solveRoll, answerNote, stirGain, droneBeat, tuneNote, voicing, DEFAULT_VOICING, VOLUME } from './score.js';
 
 const TONE_URL = new URL('../../../../vendor/tone/Tone.js', import.meta.url).href;
 let loading = null;
@@ -21,7 +21,7 @@ function loadTone() {
 export function createAudio({ volume = 'full' } = {}) {
   const A = { ready: false, failed: false, volume, starting: null, chapter: DEFAULT_VOICING };
   let Tone = null, master = null, drone = null, droneFilter = null, buds = [], hollows = [], pluck = null, bell = null, loop = null;
-  let delay = null, droneOsc = [], stir = null, stirFilter = null;
+  let delay = null, droneOsc = [], stir = null, stirFilter = null, beatOsc = [], beatHz = 0;
   let progress = 0, lastMix = 0, V = voicing(A.chapter);
   const hz = (note, semis = 0) => Tone.Frequency(note).transpose(semis).toFrequency();
 
@@ -44,6 +44,10 @@ export function createAudio({ volume = 'full' } = {}) {
     drone = new Tone.Gain(0.0).connect(droneFilter);
     for (const [k, type, g] of [[0, 'sine', 0.5], [1, 'sine', 0.28], [2, 'sawtooth', 0.07]]) {
       const o = new Tone.Oscillator(V.drone[k], type).start(), og = new Tone.Gain(g).connect(drone); o.connect(og); droneOsc.push(o);
+    }
+    // the beat (chapter 3): a second voice beside the lowest and the highest drone voice, silent while the water is in tune
+    for (const [k, g] of [[0, 0.42], [2, 0.26]]) {
+      const o = new Tone.Oscillator(V.drone[k], 'sine').start(), og = new Tone.Gain(0).connect(drone); o.connect(og); beatOsc.push({ o, g: og, k, full: g });
     }
     // eight bud voices (a soft triangle + an octave shimmer) and four hollow voices (two saws a little apart: rough)
     for (let i = 0; i < 8; i++) {
@@ -94,11 +98,18 @@ export function createAudio({ volume = 'full' } = {}) {
     if (!A.ready) return;
     try {
       droneOsc.forEach((o, k) => o.frequency.rampTo(hz(V.drone[k]), 1.5));
+      beatOsc.forEach(v => v.o.frequency.rampTo(hz(V.drone[v.k]) + droneBeat(beatHz).offset, 1.5));
       for (const v of buds) { v.o.type = V.wave; v.note = null; }
       for (const v of hollows) v.note = null;
       delay.delayTime.rampTo(V.echo[0], 0.8); delay.feedback.rampTo(V.echo[1], 0.8);
       stirFilter.frequency.rampTo(V.stir, 0.8);
     } catch { /* a voice was busy */ }
+  };
+  /** The water beats `rate` times a second (0 = in tune): the drone's second voice sits that far off, so the sound swells with the picture. */
+  A.beat = rate => {
+    if (!A.ready || rate === beatHz) return;
+    beatHz = rate;
+    safe(() => { const b = droneBeat(rate); beatOsc.forEach(v => { if (b.gain) v.o.frequency.rampTo(hz(V.drone[v.k]) + b.offset, 0.4); v.g.gain.rampTo(b.gain * v.full, 0.7); }); });
   };
   /** The water stirs while a light moves: `speed` in field units a second (0 = still). */
   A.stir = speed => { if (A.ready) stir.gain.rampTo(stirGain(speed) * 0.05, 0.12); };
@@ -129,7 +140,8 @@ export function createAudio({ volume = 'full' } = {}) {
   A.grab = y => safe(() => pluck.triggerAttackRelease(grabNote(y, A.chapter), 0.25, undefined, 0.45));
   A.flip = () => safe(() => { const t = Tone.now(); pluck.triggerAttackRelease(up(V.drone[1], 24), 0.15, t, 0.5); pluck.triggerAttackRelease(up(V.drone[0], 24), 0.25, t + 0.09, 0.5); });
   A.fill = (i, still) => safe(() => bell.triggerAttackRelease(still ? up(V.drone[0], 24) : V.buds[i % V.buds.length], 1.2, undefined, 0.5));
-  A.solved = nBuds => safe(() => { const t = Tone.now() + 0.05, roll = solveRoll(nBuds, A.chapter); roll.forEach((n, k) => bell.triggerAttackRelease(n, 2.2, t + k * (roll.length > 8 ? 0.13 : 0.16), k < 8 ? 0.42 : 0.3)); });
+  A.solved = nBuds => safe(() => { const t = Tone.now() + 0.05, roll = solveRoll(nBuds, A.chapter); roll.forEach((n, k) => bell.triggerAttackRelease(n, 2.2, t + k * (V.roll === 'tide' ? 0.24 : roll.length > 8 ? 0.13 : 0.16), k < 8 ? 0.42 : 0.3)); });
+  A.tune = p => safe(() => { const t = Tone.now(); pluck.triggerAttackRelease(tuneNote(p, A.chapter), 0.3, t, 0.5); bell.triggerAttackRelease(up(tuneNote(p, A.chapter), 12), 0.8, t + 0.05, 0.25); });
   A.tap = () => safe(() => pluck.triggerAttackRelease(up(V.drone[0], 36), 0.08, undefined, 0.22));
   A.hint = () => safe(() => { const t = Tone.now(); pluck.triggerAttackRelease(up(V.drone[0], 38), 0.2, t, 0.35); pluck.triggerAttackRelease(up(V.drone[1], 24), 0.3, t + 0.12, 0.3); });
   /** Walking into a chapter: its chord, low and slow, one note after another. */

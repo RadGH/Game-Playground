@@ -49,6 +49,17 @@
    }
   }
  },
+ "_classStartDoc": "Round D16 (tests/masher-sim.mjs, 12 first cellars a class, no rolls, no points): the ranger, the rogue and the bard cleared 6, 7 and 7 of 12 while the other five cleared 12. Measured: the least health of the eight (73-75 against 99-103; the mage and the shaman have as little, but she has Fireball every second and he a hammer and a buckler) AND the weakest plain attack (the bow 16 damage a second on one foe, dagger and rapier 22, a sword / mace / hammer / staff 30), so the second floor's elite room (an elite of 290 health and his two) took them 10-15 s against a warrior's 6-8 and 46 of their 74 health. The sim's stepping back was not it (without it the ranger clears 2 of 12). js/rules/ranks.js classStart: each of the three gets its own mods in full up to toLevel, a share less each level after, nothing from goneAt (level 6: before the first boss a sim fights, so tests/boss-sim.mjs and every later number is untouched). Flat health, a step no bigger than a class level gives (7-8), so no level ever loses health. After: 12, 12 and 11 of 12 (34, 35, 33 of 36).",
+ "classStart": {
+  "name": "A fresh start",
+  "toLevel": 3,
+  "goneAt": 6,
+  "by": {
+   "ranger": { "maxHp": 20, "rangedPct": 40 },
+   "rogue": { "maxHp": 15, "meleePct": 20 },
+   "bard": { "maxHp": 18, "meleePct": 30 }
+  }
+ },
  "classMods": {
   "mage": {
    "name": "Arcane ward",

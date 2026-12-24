@@ -57,6 +57,7 @@ export function createParty(app, { screens, windows, setMode, title, create, go,
     });
     net.on('place', m => { if (app.play?.placeNo === m.no && app.play?.remote?.myId === m.you) return; pending = m; run(); });   // (a rejoin can be told the same place twice)
     net.on('drops', m => app.play?.netDrops?.(m));
+    net.on('gate', m => app.play?.gateNet?.(m));                // (round D16: a lever pulled, a bar lifted, a hidden door found)
     net.on('deep', m => app.play?.deepNet?.(m));                // (round D8: a depth's bar, its guardian, its end)
     net.on('boss', m => { if (m.k === 'start') look.start(m); else if (m.k === 'phase') look.phase(m); else if (m.k === 'over') look.over(); });
     net.on('left', m => { room = null; if (m.why === 'kicked') app.toast('The leader sent you out of the party. You carry on alone.', 'bad', 5000); solo(); });

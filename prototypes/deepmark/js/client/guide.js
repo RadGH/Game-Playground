@@ -52,6 +52,7 @@ export function createGuide(app, root, { clearRect }) {
       npcs: (P.npcs || []).filter(n => !n.captive).map(n => ({ id: n.id, name: n.name, x: n.x, z: n.z })),
       spots: (pl.spots || []).map(s => ({ id: s.id, name: s.name, x: s.x, z: s.z })),
       start: pl.start || null,
+      barred: pl.barred?.() || null,                 // (round D16) the boss's gate is shut: { lever, seen }
     };
   }
   function refresh() {

@@ -3,6 +3,57 @@
 What the game is like to play, found by playing it — not by reading its code. Each round that plays the game through
 adds a section: how it was played, what a player trips on (ranked), what was fixed, what was left and why.
 
+## D16 — act 1 on a phone, for real (2026-12-24)
+
+**How it was played.** `tests/d16-eyes.mjs`: a new ranger made on the title screen of a 390 × 844 phone, then only what the
+screen says, with real touch events — the gold arrow, the talk's buttons, the main button of any window, the right thumb
+holding the **Attack stick** towards the nearest foe, the left thumb on the skill and the draught, the move stick where
+there is no arrow, the bag's "Against what you wear", the ★. It never rolls. Its only help is the corner map: inside a
+dungeon it walks towards the nearest foe it could walk to. About five hours of play across ten runs (the hero is kept
+between runs). Fourteen of its pictures and every run's notes are kept in `shots/d16/eyes-keep/`; the other 1,100 pictures
+(1.4 GB) are outside the repository in `D:\playground\agent\deepmark-d16-eyes\` (a new run writes to `shots/d16/eyes/`, which git ignores). D14's phone walk fought by tapping
+foes and its skill buttons' selector matched nothing; this is the first run that fought the way a phone is held.
+
+### What stopped a new player, worst first
+
+| # | What happened | Fixed? |
+|---|---|---|
+| 1 | **No boss could be reached.** Every dungeon of two floors or more shuts its master's room behind a portcullis; the lever stands in a side room; the gate and the lever were drawn; nothing in Deepmark could pull the lever (since round D1 — every flow test stood the hero beside the boss). The hero cleared the cellar and walked into the wall beside the gate. | ✅ `js/rules/gates.js`: walk up to a lever and it is pulled (a bar the same from its own side; a cracked wall gives way). The page steps it alone, the room for a party (`gate` message; late joiners get the list). The guide hints on the way in and shows the lever once the hero has stood at the shut gate. On the phone: gate seen → arrow → lever → gate up, every run after the fix. |
+| 2 | **The first cellar got harder each time he came back.** D15 let it grow with the level the hero walked in at. He fell at level 2, came back, fell at 3, came back… 19 falls in 70 minutes at levels 4-6, all in the elite's room, never past it. The sim agrees once asked (`masher-sim --level N`, starter kit): cleared 72 of 96 coming back at level 2, 59 at 3, 42 at 4 (ranger 2, rogue 0, bard 0 of 12). | ✅ `world.json firstCellar.heroCap` 1: always the cellar a level-1 hero meets → 94-95 of 96 at every level; on the phone the cellar was cleared in every run after it with no fall before the boss. |
+| 3 | **The first boss was the hardest of the act and no sim had ever fought him.** Every later boss has a tune (damage 0.15-0.4 of his share); the cellar's has none. Nine tries, nine falls at levels 6-7. `boss-sim --act first`: in magic gear at level 3, 25 of 48 dodging most blows, 17 dodging none; in the starter kit a new hero really has, **0 of 48**. | ✅ `firstCellar.boss` hp 0.45 / dmg 0.25: 47-48 of 48 in the starter kit dodging nothing (12-52 s). First tried 0.6 / 0.5 (48 of 48 in magic gear): the phone ranger still lost 5 of 6. |
+| 4 | **The flask stayed empty with four spares in the bag.** Out of a fight a sip came back every 30 s; from pack to pack takes ten. Fell twice with "0" on the flask and "+4" under it. (The masher sim filled the flask between rooms — kinder than the game.) | ✅ every 8 s in Deepmark (`world.json flask`). |
+| 5 | **After the boss fell, one tap on the arrow walked him into a door jamb for seven minutes**, 23 m from the way out. A long walk went straight wherever the sight line was clear; a door's corner is clear to the eye and not to the shoulders. | ✅ straight only when a hero's width is clear, else the path (`sim-place.js towards`). |
+| 6 | **The gold arrow sat under the corner map** on a portrait phone (the "clear" part of the screen started at 96 px; the frame, the guide line and the map reach 226): 41 taps on it opened the map or nothing. | ✅ from 230 px down. |
+| 7 | **The bag said "better" and the game said no.** A staff showed six green rows against his bow; Wear was a live button; only a toast said "needs Staves training". Pressed ten times. A second quiver the same. | ✅ the card shows "You cannot wear this yet" and the reason where the button was. |
+| 8 | **The level-up card covered the fight**: on a phone it shrank to half the screen's width, one chip a line, 370 px tall, over the hero. | ✅ a wide, short band under the guide line. |
+| 9 | The target's frame ran off the right edge with a long name beside "Level 2 · Elite". | ✅ the name is cut short. |
+| 10 | "The cellar will be dug anew" in the wake's words after a fall out of doors. | ✅ |
+| 11 | **The run ended at the barrow, the second dungeon.** With the cellar done, the reward taken and the reeve's second task in hand, the level-7 ranger walked the Mill Fields, went down, and fell in the room of its level-4 elite and his three — 22 times in 22 tries over two hours, first in a poor kit (the walker had not seen the gear in its bag), then with twelve pieces worn and 186 health. He never rolls. The sim says the same of every class once asked (`masher-sim 12 starter --zone <zone> --level N --gear magic`: a magic piece in every open slot, every room of both floors, no rolls): the barrow at level 4 **22 of 96** cleared, the Rook Caves at 6 **7**, the Drowned Hold at 7 **16**, the Old Pass Mine at 8 **2**; the first cellar 93. The pack sims that set these places' numbers fight the first three rooms (act 1) and the packs out of doors; the deep rooms with a named elite were never fought by a sim. | ⚠️ **left, on purpose**: it is how hard every dungeon after the first is for a player who does not roll — a ruling for the owner, not a guess for a night. The tool to set it with exists now. |
+| 12 | The bag does not sort: 383 pieces after five hours, goods first, the quest's reward at the very end; Hands, Feet and Ring stood empty for hours because the pieces for them were never seen. (The run never sold anything — a player would; but nothing on the screen says "sell at the smith" until a piece's card is opened.) | ⚠️ left. |
+| 13 | A dagger or a wand shows more green rows than a ranger's bow; wearing it swaps Multi-shot for a melee swing with no word of warning. | ⚠️ left (the walker was told to keep to bows after it did exactly that). |
+| 14 | Loot that falls where the hero cannot walk (behind a pillar's foot, in a wall's edge): the label shows, the hand button walks at it and stops. Two or three pieces a dungeon. | ⚠️ left. |
+| 15 | Seen through the test's touch events only, not proven on glass: a second finger on a skill while the Attack stick is held clears the stick's aim for a moment. | ⚠️ check on a real phone. |
+
+### The three light-armed classes (item 1 of the round)
+
+`tests/masher-sim.mjs 12 none` before: ranger 6, rogue 7, bard 7 of 12 first cellars without a fall; the other five 12.
+Measured in the cellar: the least health of the eight (73-75; the warrior 103, cleric and druid 99) and the weakest plain
+attack — the bow 16 damage a second on one foe, dagger and rapier 22, a sword / mace / hammer / staff 30 — so the elite's
+room took them 10-15 s against a warrior's 6-8 and 46 of their 74 health. The mage and the shaman have as little health:
+she has Fireball every second, he a hammer and a buckler. The sim's stepping back is not it (without it the ranger clears
+2 of 12). **A fresh start** (`ranks.json classStart`): ranger +20 health and +40 % bow damage, rogue +15 and +20 % melee,
+bard +18 and +30 % melee; full to level 3, fading, gone at level 6 — before the first boss the boss sim fights, so every
+later number is as it was. After: **12, 11, 11 of 12** (36 cellars: 34, 35, 33); the first-rooms sim 10 / 10 / 10 → 11 / 12 /
+11 of 12. No level loses health on the way out of it (tested 1-8).
+
+### Reeds, and the wake at Stonecross
+
+Mirewood and the Greymere shore wear the Reedwater's rule: cover at 62 % height bending away within 2.6 m, no reed clump
+within 5 m of the road, low ones to 16 m (their far reeds stop at their own tallest, × 1.2). `shots/d16/<dev>-before-<zone>-hero.png`
+against `-after-`. A hero who falls in act 2 or 3 wakes 6.5 m further up the high street, looking east — the square, the
+town's quest giver and the road on ahead of him, the west gate's name off his frame (`shots/d16/<dev>-before-wake-stonecross.png`
+against `-after-`).
+
 ## D15 — the list's leftovers, and a second look (2026-12-24)
 
 **What it was.** D14's unfixed rows (#10 passive icons, #11 the small hero, #12 the 9-tap talk, #13 the masher's death) and

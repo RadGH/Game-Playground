@@ -135,11 +135,18 @@ export function createUi(app) {
         body.innerHTML = `<div class="dm-bag">
           <section class="dm-doll"><h3>Worn</h3><div class="dm-dollgrid">${doll}</div>${nx && !nx.future ? `<p class="dm-next">Next slot: ${esc(nx.name.toLowerCase())} at level ${fmt(nx.level)}</p>` : ''}<p class="dm-gold"><b>${fmt(c.gold || 0)}</b> gold</p></section>
           <section class="dm-pack"><h3>Bag <span>${fmt((c.bag || []).length)}</span></h3><div class="dm-packgrid" data-bagdrop>${items}</div>${app.crafts ? `<h3 class="dm-mats-h">Materials</h3>${app.crafts.matsStrip(c)}` : ''}<p class="dm-dim dm-small-note">Drag a piece onto its slot to wear it (on a phone: hold it, then drag). Drag a worn piece back to the bag to take it off.</p></section>
-          <section class="dm-sel-card">${sel ? itemCard(sel, { slot: pick.slot || null, compareSlots: ring2 && pick.from === 'bag' ? ['ring', 'ring2'] : null }) + `<div class="dm-actions">${pick.from === 'bag' ? `${ring2 ? ringButtons(c) : itemSlot(sel) ? '<button type="button" class="dm-btn dm-main" data-do="wear">Wear</button>' : ''}${offOk(sel) ? '<button type="button" class="dm-btn" data-do="off-hand">Wear in off hand</button>' : ''}<button type="button" class="dm-btn" data-do="drop">Leave it here</button>` : `<button type="button" class="dm-btn" data-do="off">Take off</button>`}</div>` : `<p class="dm-empty-note">Choose a piece to see everything it does.</p>`}</section>
+          <section class="dm-sel-card">${sel ? itemCard(sel, { slot: pick.slot || null, compareSlots: ring2 && pick.from === 'bag' ? ['ring', 'ring2'] : null }) + `<div class="dm-actions">${pick.from === 'bag' ? `${ring2 ? ringButtons(c) : itemSlot(sel) ? wearButton(c, sel) : ''}${offOk(sel) ? '<button type="button" class="dm-btn" data-do="off-hand">Wear in off hand</button>' : ''}<button type="button" class="dm-btn" data-do="drop">Leave it here</button>` : `<button type="button" class="dm-btn" data-do="off">Take off</button>`}</div>` : `<p class="dm-empty-note">Choose a piece to see everything it does.</p>`}</section>
         </div>`;
       },
       onClose() { pick = null; },
     });
+  }
+  /** The Wear button — or, when the game would refuse the piece, the reason in its place (round D16: the card's rows said
+   *  "better", the button was live and only a toast said no: a ranger pressed Wear on a staff ten times). */
+  function wearButton(c, it) {
+    const s = itemSlot(it);
+    const why = !slotOpen(D, s, c.level) ? `Your ${(D.slots.slots[s]?.name || s).toLowerCase()} slot opens at level ${fmt(slotLevel(D, s))}.` : equipRefusal(rules, c, it, s);
+    return why ? `<p class="dm-cannot"><b>You cannot wear this yet.</b> ${esc(plain(why))}</p>` : '<button type="button" class="dm-btn dm-main" data-do="wear">Wear</button>';
   }
   /** Two buttons for a ring when both ring slots are open: which one it replaces (or fills), named (round D4). */
   function ringButtons(c) {

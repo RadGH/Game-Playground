@@ -87,6 +87,7 @@ export function passiveSources(rules, D, char) {
     out.push({ source: `${skillName(rules, D, cls, id)} rank ${r}`, mods: passiveMods(rules, D, cls, id, r) });
   }
   const T = classTrait(D, char); if (T) out.push(T);
+  const S = classStart(D, char); if (S) out.push(S);
   return out;
 }
 /**
@@ -109,6 +110,22 @@ export function classTrait(D, char) {
   }
   if (!Object.keys(mods).length) return null;
   return { source: C.name || 'Class trait', mods };
+}
+
+/**
+ * A light-armed class's first levels (round D16, ranks.json classStart, tests/masher-sim.mjs): the ranger, the rogue and
+ * the bard start with the least health AND the weakest plain attack, so the first cellar's elite room took them twice as
+ * long as a warrior and half of them fell there. Their own mods in full up to `toLevel`, then a share less each level,
+ * nothing from `goneAt` on (before the first boss a sim knows: tests/boss-sim.mjs starts at level 6). → a sheet source or null.
+ */
+export function classStart(D, char) {
+  const S = R(D).classStart, by = S?.by?.[char?.dm?.cls]; if (!by) return null;
+  const lv = char.level || 1, to = S.toLevel ?? 1, gone = S.goneAt ?? to + 1;
+  const k = lv <= to ? 1 : lv >= gone ? 0 : (gone - lv) / (gone - to);
+  if (k <= 0) return null;
+  const mods = {};
+  for (const [key, v] of Object.entries(by)) { const n = Math.round(v * k); if (n) mods[key] = n; }
+  return Object.keys(mods).length ? { source: S.name || 'A good start', mods } : null;
 }
 
 // ---------------------------------------------------------------- ranks a hero has

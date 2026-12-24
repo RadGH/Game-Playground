@@ -25,13 +25,18 @@ export function planSpawns(D, packs, { arrive, heroLevel = 1, firstZone = false,
     // (round D15, tests/masher-sim.mjs) the very first cellar is forgiving: nobody but its boss and his guards stands more
     // than firstCellar.overHero levels over the hero who walks in (an elite: eliteOverHero), and all of them hit a little softer
     const FC = firstDungeon && rank !== 'boss' && !lead ? D.world.firstCellar : null;
-    if (FC) level = Math.max(1, Math.min(level, heroLevel + (rank === 'champion' ? FC.eliteOverHero : FC.overHero)));
+    // (round D16) …and never as if the hero were over FC.heroCap: a hero who fell and came back a level or two up in the same
+    // kit met a HARDER cellar each time (tests/masher-sim.mjs --level 4: ranger 2 of 12, rogue and bard 0)
+    if (FC) level = Math.max(1, Math.min(level, Math.min(heroLevel, FC.heroCap ?? Infinity) + (rank === 'champion' ? FC.eliteOverHero : FC.overHero)));
+    // (round D16) …and its master and his guards carry firstCellar.boss of their share: the game's FIRST boss had no tune of his
+    // own (every later one has, data/bosses.json) and was the hardest fight of the act for a new hero (tests/boss-sim.mjs --first)
+    const FB = firstDungeon && (rank === 'boss' || lead) ? D.world.firstCellar?.boss : null;
     const K = D.world.packScale?.[rank] || D.world.packScale?.normal || { hp: 1, dmg: 1 };
     // a dungeon boss's own weight (round D7, tests/boss-sim.mjs: every class wins at the expected level and gear)
     const B = rank === 'boss' ? bossTune(D, member.monster) : null;
     // (round D10) a zone's own pack weight (fields.json packs.weight, tests/act2-pack-sim.mjs): late act-2 zones were walkovers
     const Wt = pack.weight || null;
-    out.push({ pack, member, level, rank, hpK: K.hp * (B?.hp ?? 1) * (deep?.hp ?? 1) * (Wt?.hp ?? 1) * (FC?.hp ?? 1), dmgK: K.dmg * (B?.dmg ?? 1) * (deep?.dmg ?? 1) * (Wt?.dmg ?? 1) * (FC?.dmg ?? 1) });
+    out.push({ pack, member, level, rank, hpK: K.hp * (B?.hp ?? 1) * (deep?.hp ?? 1) * (Wt?.hp ?? 1) * (FC?.hp ?? 1) * (FB?.hp ?? 1), dmgK: K.dmg * (B?.dmg ?? 1) * (deep?.dmg ?? 1) * (Wt?.dmg ?? 1) * (FC?.dmg ?? 1) * (FB?.dmg ?? 1) });
   }
   return out;
 }

@@ -2212,7 +2212,10 @@
    "foeLift": 0.95,
    "_doc": "under the swamp trees: a close green-brown fog, a weak sun, a warm wet fill"
   },
+  "_coverDoc": "Round D16: the Reedwater's rule (round D15) here too - the same tall plants, the hero and the packs half hidden in them. Ground cover at `scale` of its height, leaning away within `push` metres of the hero; reed clumps by distance from the road (scatter.reeds.bands).",
+  "cover": { "scale": 0.62, "push": 2.6, "pushK": 1.7 },
   "scatter": {
+   "reeds": { "bands": [ { "within": 5, "keep": 0 }, { "within": 16, "keep": 0.55, "size": [0.6, 0.95] }, { "keep": 0.8, "size": [0.8, 1.2] } ], "_doc": "Round D16: as the Reedwater's (round D15); the far band stops at this zone's own tallest (x 1.22)" },
    "puddle_ring": {
     "keep": 0.4,
     "size": [
@@ -2564,7 +2567,10 @@
    "foeLift": 0.7,
    "_doc": "dusk on the lake shore: a grey-blue haze, a low sun; grey reeds mid-dark: a pale outline"
   },
+  "_coverDoc": "Round D16: the Reedwater's rule (round D15) here too - the same tall plants, the hero and the packs half hidden in them. Ground cover at `scale` of its height, leaning away within `push` metres of the hero; reed clumps by distance from the road (scatter.reeds.bands).",
+  "cover": { "scale": 0.62, "push": 2.6, "pushK": 1.7 },
   "scatter": {
+   "reeds": { "bands": [ { "within": 5, "keep": 0 }, { "within": 16, "keep": 0.55, "size": [0.6, 0.95] }, { "keep": 0.8, "size": [0.8, 1.2] } ], "_doc": "Round D16: as the Reedwater's (round D15); the far band stops at this zone's own tallest (x 1.22)" },
    "puddle_ring": {
     "keep": 0.4,
     "size": [

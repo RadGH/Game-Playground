@@ -12,6 +12,7 @@
 //   R.step()   (20 a second)        R.info() → the room message for a member       R.size()
 import { createWorld, addPlayer, removePlayer, refreshPlayer, respawnPlayer, walkSpeedOf, die, step as simStep } from '../../../oathwild/js/rules/combat.js';
 import { classDef } from '../../../oathwild/js/rules/classes.js';
+import { stepGates, openList } from '../rules/gates.js';
 import { simDungeon, simFields, simTown, populateDungeon, populateFields, arrivalSpots, partyScale, placeAdds } from '../rules/sim-place.js';
 import { runBossFight } from '../rules/bossfight.js';
 import { rollDrops } from '../rules/loot.js';
@@ -102,7 +103,7 @@ export function createRoom({ rules, D, data, code, worldSeed = 1, now = () => Da
     return u;
   }
   function placeMsg(p, m) {
-    return { t: 'place', no: p.no, spec: p.spec, you: m.id, worldSeed, ...(p.deep ? { deep: p.deep.state() } : {}), at: (() => { const u = p.world.units.get(m.id); return u ? [r2(u.x), r2(u.z)] : null; })(), bossId: p.bossId, named: Object.fromEntries(p.named) };
+    return { t: 'place', no: p.no, spec: p.spec, you: m.id, worldSeed, ...(p.deep ? { deep: p.deep.state() } : {}), at: (() => { const u = p.world.units.get(m.id); return u ? [r2(u.x), r2(u.z)] : null; })(), bossId: p.bossId, named: Object.fromEntries(p.named), ...(p.S.Dg ? { gates: openList(p.S.Dg) } : {}) };
   }
   function moveTo(spec) {
     // what each hero carried in the old place (the flask) goes with them
@@ -272,6 +273,8 @@ export function createRoom({ rules, D, data, code, worldSeed = 1, now = () => Da
     const before = new Map();
     for (const u of W.units.values()) before.set(u.id, { x: u.x, z: u.z });
     const events = simStep(W, STEP, inputs);
+    // (round D16) levers, bars and hidden doors: worked by a hero walking up to them, told to every page
+    if (place.S.Dg) for (const g of stepGates(place.S.Dg, [...members.keys()].map(id => W.units.get(id)))) all({ t: 'gate', no: place.no, ...g });
     for (const u of W.units.values()) {
       const b = before.get(u.id);
       if (!b || (b.x === u.x && b.z === u.z)) continue;

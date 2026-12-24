@@ -8,6 +8,7 @@
 //
 //   const P = await startDescent(app, { char, zone, n, seed, progress })
 //   P.frame(dt)   P.input   P.state()   P.dispose()
+import { stepGates, applyGate, barred, GATE_WORDS } from '../rules/gates.js';
 import * as THREE from 'three';
 import { createWorld, addPlayer, step as simStep, refreshPlayer, respawnPlayer } from '../../../oathwild/js/rules/combat.js';
 import { castRow, barFor } from '../../../oathwild/js/rules/classes.js';
@@ -107,7 +108,18 @@ async function dungeonPlace(app, { char, zone = 'mill-fields', n = 0, seed = 1, 
     /** Who stands where (js/rules/spawns.js): nobody at the way in or in sight of it, elites never far over a new hero in
      *  the first zone, packScale shares; the sim does not run until the loading screen is gone (begin()). */
     populate(world, { party = 1 } = {}) { return populateDungeon(world, D, S0, { heroLevel: char.level || 1, party }); },
-    update(dt, me) { dv.update(dt, me ? { x: me.x, z: me.z } : null); },
+    // (round D16) levers, bars and hidden doors are worked by walking up to them (js/rules/gates.js): alone the page
+    // steps them, in a party the room does and says so (gateNet). `gateSeen`: the hero has stood before the shut gate.
+    gates: { seen: false },
+    barred() { const b = barred(Dg); return b ? { ...b, seen: this.gates.seen } : null; },
+    gateOpened(ev) { app.cue(ev.k === 'secret' ? 'waystone.found' : 'quest.done', { gain: 0.6 }); app.toast(GATE_WORDS[ev.k] || GATE_WORDS.lever, 'good', 4200); },
+    gateNet(ev) { if (applyGate(Dg, ev)) this.gateOpened(ev); },
+    update(dt, me, more) {
+      dv.update(dt, me ? { x: me.x, z: me.z } : null);
+      if (!me) return;
+      if (!more?.remote) for (const ev of stepGates(Dg, [me])) this.gateOpened(ev);
+      if (!this.gates.seen) { const b = barred(Dg); if (b && Math.hypot(me.x - b.gate.x, me.z - b.gate.z) < 11) this.gates.seen = true; }
+    },
     dispose() { dv.dispose(); dv.root.removeFromParent(); view.afterWeather = null; app.walk = null; },
   };
 }
@@ -134,6 +146,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
   // in the same shape, so everything below draws, aims and targets the same way solo and online
   const NET = app.netPlace || null;
   const remote = NET ? createRemote({ net: NET.net, walk, place: NET.msg, rules, char }) : null;
+  if (NET?.msg.gates && place.sim?.Dg) for (const ev of NET.msg.gates) applyGate(place.sim.Dg, ev);   // (round D16: what the party opened before this page came in)
   if (remote) await remote.first();
   const world = remote ? remote.world : createWorld(rules, { seed: ((place.seed || 1) * 7919) >>> 0 });
   if (place.safe && !remote) world.walkable = (x, z) => walk.walkable(x, z);
@@ -645,7 +658,7 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     actors.update(wdt); moves.update(wdt);
     if (fx.kit) { fx.kit.shakeOn = app.settings.shake !== false; view.shakeOffset = fx.kit.shakeOffset; }
     fx.update(wdt);
-    place.update?.(dt, me, { actors, heightAt, S });
+    place.update?.(dt, me, { actors, heightAt, S, remote: !!remote });
     drops.update(dt, me, { project: cam.project, showAll: IN.showAll });
     if (S.target && !S.units.has(S.target)) S.target = null;
     S.shown++;
@@ -784,6 +797,8 @@ export async function startPlace(app, { char, place, progress = () => {} }) {
     begin() { started = true; grace(); acc = 0; deepRun?.begin(world.t); if (remote) NET.net.send({ t: 'ready', no: NET.msg.no }); },
     /** The depth's bar now (round D8): the page's own run, or the room's last word. */
     deepNow() { return deepRun ? deepRun.state() : S.deepState; },
+    /** The room's word that a lever was pulled / a hidden door found (round D16). */
+    gateNet(m) { if (m.no === NET?.msg.no) place.gateNet?.(m); },
     /** The room's depth moments (round D8): the bar, the guardian rising, the guardian beaten. */
     deepNet(m) {
       if (!place.deep || m.no !== NET?.msg.no) return;

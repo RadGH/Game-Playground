@@ -436,7 +436,7 @@ app.toTown = async (how = 'left', { asked = false, town = null } = {}) => {
   const home = town || homeHere(), homeName = TOWN[home]?.name || 'Millbridge';
   if (P.S.kind === 'fields') {
     if (how === 'left' && !asked && !(await ask({ title: `Return to ${homeName}?`, text: 'You walk back along the road. The packs out here will be back next time. You keep everything you carry.', ok: `Return to ${homeName}` }))) return;
-    if (how === 'died') { const r = afterDescent(app.char, TOWN, { died: true }); if (app.char.dm.trip) app.char.dm.trip.flask = null; await enterTown(app.char, r.arrive, r.lines, home); return; }
+    if (how === 'died') { const r = afterDescent(app.char, TOWN, { died: true, outdoors: true }); if (app.char.dm.trip) app.char.dm.trip.flask = null; await enterTown(app.char, r.arrive, r.lines, home); return; }
     await enterTown(app.char, how === 'waystone' || town ? 'back' : firstOfAct(D, P.place.zoneId) ? 'fields' : 'back', [], home);
     return;
   }

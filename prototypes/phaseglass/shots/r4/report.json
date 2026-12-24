@@ -1,0 +1,215 @@
+{
+ "when": "2026-12-24T10:00:44.973Z",
+ "runs": {
+  "phone": {
+   "when": "2026-12-24T10:00:44.973Z",
+   "frames": {
+    "passage": {
+     "n": 150,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "orbit": {
+     "n": 150,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "orbitBurst": {
+     "n": 120,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "carousel": {
+     "n": 180,
+     "median": 16.7,
+     "p95": 16.8,
+     "worst": 16.8
+    },
+    "carouselBurst": {
+     "n": 151,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "lastChord": {
+     "n": 180,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "lastChordBurst": {
+     "n": 151,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "ending": {
+     "n": 72,
+     "median": 16.7,
+     "p95": 16.8,
+     "worst": 16.8
+    },
+    "openWaterDrift": {
+     "n": 180,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "calm": {
+     "n": 120,
+     "median": 16.7,
+     "p95": 16.8,
+     "worst": 16.8
+    },
+    "lastChordWild": {
+     "n": 150,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "carouselWild": {
+     "n": 150,
+     "median": 16.7,
+     "p95": 16.8,
+     "worst": 16.8
+    }
+   },
+   "checks": 78,
+   "haptics": {
+    "kind": "vibrate",
+    "count": 13,
+    "last": "solved"
+   },
+   "quality": "medium",
+   "lag": {
+    "seconds": 150,
+    "fps": 59,
+    "frameMs": {
+     "median": 17,
+     "p95": 18,
+     "p99": 18,
+     "worst": 56
+    },
+    "stalls": {
+     "total": 4,
+     "over100": 1,
+     "over250": 0,
+     "withCompile": 0,
+     "withUploads": 0,
+     "withMemoryDrop": 0,
+     "mostlyUpdate": 1
+    }
+   },
+   "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "errors": []
+  },
+  "desktop": {
+   "when": "2026-12-24T10:04:32.722Z",
+   "frames": {
+    "passage": {
+     "n": 150,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "orbit": {
+     "n": 151,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "orbitBurst": {
+     "n": 120,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "carousel": {
+     "n": 180,
+     "median": 16.7,
+     "p95": 16.8,
+     "worst": 16.8
+    },
+    "carouselBurst": {
+     "n": 150,
+     "median": 16.7,
+     "p95": 16.8,
+     "worst": 16.8
+    },
+    "lastChord": {
+     "n": 180,
+     "median": 16.7,
+     "p95": 16.8,
+     "worst": 16.8
+    },
+    "lastChordBurst": {
+     "n": 150,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "ending": {
+     "n": 72,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    },
+    "openWaterDrift": {
+     "n": 180,
+     "median": 16.7,
+     "p95": 16.8,
+     "worst": 16.8
+    },
+    "calm": {
+     "n": 120,
+     "median": 16.7,
+     "p95": 16.8,
+     "worst": 16.8
+    },
+    "lastChordWild": {
+     "n": 150,
+     "median": 16.7,
+     "p95": 16.8,
+     "worst": 16.8
+    },
+    "carouselWild": {
+     "n": 150,
+     "median": 16.7,
+     "p95": 16.7,
+     "worst": 16.8
+    }
+   },
+   "checks": 66,
+   "haptics": {
+    "kind": "vibrate",
+    "count": 12,
+    "last": "solved"
+   },
+   "quality": "high",
+   "lag": {
+    "seconds": 150,
+    "fps": 59,
+    "frameMs": {
+     "median": 17,
+     "p95": 18,
+     "p99": 18,
+     "worst": 21
+    },
+    "stalls": {
+     "total": 2,
+     "over100": 0,
+     "over250": 0,
+     "withCompile": 0,
+     "withUploads": 0,
+     "withMemoryDrop": 0,
+     "mostlyUpdate": 0
+    }
+   },
+   "gpu": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+   "errors": []
+  }
+ }
+}

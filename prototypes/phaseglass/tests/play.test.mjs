@@ -57,7 +57,7 @@ test('the hint walks a stuck player to the listed answer on every level', () => 
       for (let k = 0; k < 3 && P.state.sources[h.i].pitch !== h.pitch; k++) P.flip(h.i);       // a light that tunes: tap until it is on the pitch
       for (let k = 0; k < 3 && h.needsHue && P.state.sources[h.i].tone !== h.tone; k++) P.flip(h.i);      // a light that changes colour: tap until it is the colour
     }
-    run(P, P.beatHz() > 0 ? 12 : 1.5);                                // where the water beats, the answer comes round within one beat
+    run(P, P.waits() ? 14 : 1.5);                                     // where the water beats or something drifts, the answer comes round within one period (12 s at most)
     assert.equal(P.solved, true, lv.id);
   }
 });

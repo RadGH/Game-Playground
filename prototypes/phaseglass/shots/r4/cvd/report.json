@@ -1,0 +1,172 @@
+{
+ "when": "2026-12-24T09:56:02.165Z",
+ "need": 25,
+ "levels": {
+  "two-waters": {
+   "lights": {
+    "worst": "protan",
+    "apart": 49.5
+   },
+   "shape": {
+    "rose": 0.99,
+    "blue": 1.37
+   },
+   "buds": {
+    "worst": "protan",
+    "apart": 50.5
+   },
+   "budShape": {
+    "rose": 1.02,
+    "blue": 1.42
+   },
+   "pips": {
+    "worst": "protan",
+    "apart": 60
+   }
+  },
+  "shared-stone": {
+   "lights": {
+    "worst": "protan",
+    "apart": 53.4
+   },
+   "shape": {
+    "rose": 1,
+    "blue": 1.36
+   },
+   "buds": {
+    "worst": "protan",
+    "apart": 50.9
+   },
+   "budShape": {
+    "rose": 1,
+    "blue": 1.42
+   },
+   "pips": {
+    "worst": "protan",
+    "apart": 60
+   }
+  },
+  "white-bud": {
+   "lights": {
+    "worst": "protan",
+    "apart": 49.4
+   },
+   "shape": {
+    "rose": 1,
+    "blue": 1.38
+   }
+  },
+  "short-water": {
+   "lights": {
+    "worst": "protan",
+    "apart": 53.7
+   },
+   "shape": {
+    "rose": 0.98,
+    "blue": 1.39
+   },
+   "buds": {
+    "worst": "protan",
+    "apart": 57
+   },
+   "budShape": {
+    "rose": 0.99,
+    "blue": 1.42
+   },
+   "pips": {
+    "worst": "protan",
+    "apart": 60
+   }
+  },
+  "either-or": {
+   "lights": {
+    "worst": "protan",
+    "apart": 51
+   },
+   "shape": {
+    "rose": 1,
+    "blue": 1.4
+   },
+   "buds": {
+    "worst": "protan",
+    "apart": 52.3
+   },
+   "budShape": {
+    "rose": 1,
+    "blue": 1.42
+   },
+   "pips": {
+    "worst": "protan",
+    "apart": 60
+   }
+  },
+  "two-tunings": {
+   "lights": {
+    "worst": "protan",
+    "apart": 42.7
+   },
+   "shape": {
+    "rose": 1.06,
+    "blue": 1.38
+   },
+   "buds": {
+    "worst": "protan",
+    "apart": 47.6
+   },
+   "budShape": {
+    "rose": 1.01,
+    "blue": 1.37
+   },
+   "pips": {
+    "worst": "protan",
+    "apart": 60
+   }
+  },
+  "prism": {
+   "lights": {
+    "worst": "protan",
+    "apart": 49.6
+   },
+   "shape": {
+    "rose": 1,
+    "blue": 1.35
+   },
+   "buds": {
+    "worst": "protan",
+    "apart": 57.3
+   },
+   "budShape": {
+    "rose": 0.99,
+    "blue": 1.43
+   },
+   "pips": {
+    "worst": "protan",
+    "apart": 60
+   }
+  },
+  "last-chord": {
+   "lights": {
+    "worst": "protan",
+    "apart": 48.1
+   },
+   "shape": {
+    "rose": 1.01,
+    "blue": 1.4
+   },
+   "buds": {
+    "worst": "protan",
+    "apart": 51.6
+   },
+   "budShape": {
+    "rose": 0.99,
+    "blue": 1.42
+   },
+   "pips": {
+    "worst": "protan",
+    "apart": 60
+   }
+  }
+ },
+ "failed": [],
+ "errors": []
+}

@@ -77,6 +77,7 @@ export function createView(canvas, { reserve = () => ({ top: 56, bottom: 64 }) }
     uSpeed: { value: 1.6 }, uPal: { value: 0 }, uRamp: { value: MOODS[DEFAULT_MOOD].ramp.map(c => new THREE.Vector3(...c)) }, uBg: { value: new THREE.Vector3(...MOODS[DEFAULT_MOOD].bg) }, uFacet: { value: 0 }, uSilk: { value: 0 },
     uRampB: { value: MOODS.colours.rampB.map(c => new THREE.Vector3(...c)) }, uDuo: { value: 0 }, uTgB: { value: new Array(8).fill(0) }, uSrcD: { value: vec4s(6) },
     uFold: { value: new THREE.Vector4(0, 0, 6, 0) }, uSolveC: { value: new THREE.Vector3(0, 0, 1) }, uFx: { value: 1 }, uSolve: { value: -1 }, uFrame: { value: 1 }, uGain: { value: 1 }, uRings: { value: 1 },
+    uPath: { value: vec4s(4) }, uPathB: { value: Array.from({ length: 4 }, () => new THREE.Vector2()) }, uPathCount: { value: 0 }, uFlow: { value: 0 }, uFoldRot: { value: 0 },
   };
   const target = new THREE.WebGLRenderTarget(4, 4, { type: THREE.UnsignedByteType, depthBuffer: false });
   const composer = new EffectComposer(renderer, target);
@@ -95,7 +96,7 @@ export function createView(canvas, { reserve = () => ({ top: 56, bottom: 64 }) }
     palShift: 0, waveTime: 0, clock: 0, dim: 0, dimTo: 0, mood: DEFAULT_MOOD, burst: 0,
   };
   // the mood in use, eased toward the chapter's (so walking into a new chapter is a slow change of light, never a cut)
-  const M = { facet: 0, shade: 1, turn: 1, silk: 0, breathe: 0, duo: 0, hue: 0, chroma: 1 };
+  const M = { facet: 0, shade: 1, turn: 1, silk: 0, breathe: 0, duo: 0, hue: 0, chroma: 1, flow: 0, swirl: 1, gain: 1 };
   const ripples = [];                                                // { x, y, t0, s }
 
   V.setQuality = q => { V.quality = QUALITY[q] ? q : 'medium'; V.resize(true); };
@@ -125,7 +126,7 @@ export function createView(canvas, { reserve = () => ({ top: 56, bottom: 64 }) }
   /** The chapter whose colours and flavour the picture takes; `now` = at once (the first frame), else over about a second. */
   V.setMood = (id, now = false) => {
     V.mood = MOODS[id] ? id : DEFAULT_MOOD;
-    if (now) { const m = moodOf(V.mood); m.ramp.forEach((c, i) => U.uRamp.value[i].set(...c)); U.uBg.value.set(...m.bg); M.facet = m.facet; M.shade = m.shade; M.turn = m.turn; M.silk = m.silk || 0; M.breathe = m.breathe || 0; M.duo = m.duo || 0; M.hue = m.trailHue || 0; M.chroma = m.chroma || 1; if (m.rampB) m.rampB.forEach((c, i) => U.uRampB.value[i].set(...c)); }
+    if (now) { const m = moodOf(V.mood); m.ramp.forEach((c, i) => U.uRamp.value[i].set(...c)); U.uBg.value.set(...m.bg); M.facet = m.facet; M.shade = m.shade; M.turn = m.turn; M.silk = m.silk || 0; M.breathe = m.breathe || 0; M.duo = m.duo || 0; M.hue = m.trailHue || 0; M.chroma = m.chroma || 1; M.flow = m.flow || 0; M.swirl = m.swirl || 1; M.gain = m.gain || 1; if (m.rampB) m.rampB.forEach((c, i) => U.uRampB.value[i].set(...c)); }
   };
 
   /**
@@ -144,9 +145,12 @@ export function createView(canvas, { reserve = () => ({ top: 56, bottom: 64 }) }
     mood.ramp.forEach((c, i) => { const v = U.uRamp.value[i]; v.set(v.x + (c[0] - v.x) * ease, v.y + (c[1] - v.y) * ease, v.z + (c[2] - v.z) * ease); });
     U.uBg.value.set(U.uBg.value.x + (mood.bg[0] - U.uBg.value.x) * ease, U.uBg.value.y + (mood.bg[1] - U.uBg.value.y) * ease, U.uBg.value.z + (mood.bg[2] - U.uBg.value.z) * ease);
     M.facet += (mood.facet - M.facet) * ease; M.shade += (mood.shade - M.shade) * ease; M.turn += (mood.turn - M.turn) * ease; M.silk += ((mood.silk || 0) - M.silk) * ease; M.breathe += ((mood.breathe || 0) - M.breathe) * ease;
-    M.duo += ((mood.duo || 0) - M.duo) * ease; M.hue += ((mood.trailHue || 0) - M.hue) * ease; M.chroma += ((mood.chroma || 1) - M.chroma) * ease;
+    M.duo += ((mood.duo || 0) - M.duo) * ease; M.hue += ((mood.trailHue || 0) - M.hue) * ease; M.chroma += ((mood.chroma || 1) - M.chroma) * ease; M.flow += ((mood.flow || 0) - M.flow) * ease; M.swirl += ((mood.swirl || 1) - M.swirl) * ease; M.gain += ((mood.gain || 1) - M.gain) * ease;
     if (mood.rampB) mood.rampB.forEach((c, i) => { const v = U.uRampB.value[i]; v.set(v.x + (c[0] - v.x) * ease, v.y + (c[1] - v.y) * ease, v.z + (c[2] - v.z) * ease); });
-    U.uDuo.value = M.duo;
+    U.uDuo.value = M.duo; U.uFlow.value = M.flow * (scene.flow ?? 1);
+    const paths = scene.paths || [];
+    U.uPathCount.value = Math.min(4, paths.length);
+    for (let i = 0; i < U.uPathCount.value; i++) { const q = paths[i]; U.uPath.value[i].set(q.x, q.y, q.a, q.b); U.uPathB.value[i].set(q.kind, q.held ? 1 : 0); }
     U.uFacet.value = M.facet * (scene.facet ?? 1); U.uShade.value = M.shade;
     const calmMotion = slow < 0.5;
     U.uSilk.value = M.silk * (scene.silk ?? 1) * (calmMotion ? 0.35 : 1);
@@ -171,12 +175,12 @@ export function createView(canvas, { reserve = () => ({ top: 56, bottom: 64 }) }
     U.uMirCount.value = Math.min(2, mir.length);
     for (let i = 0; i < U.uMirCount.value; i++) { U.uMir.value[i].set(mir[i].x1, mir[i].y1, mir[i].x2, mir[i].y2); U.uMirB.value[i].set(mir[i].ray || 0, mir[i].soft ? 1 : 0, 0, 0); }
     const kal = scene.kal; U.uKal.value.set(kal?.x || 0, kal?.y || 0, kal?.a0 || 0, kal?.seg || 0);
-    const fold = scene.fold; U.uFold.value.set(fold?.x || 0, fold?.y || 0, fold?.n || 6, calmMotion ? 0 : fold?.a || 0);
+    const fold = scene.fold; U.uFold.value.set(fold?.x || 0, fold?.y || 0, fold?.n || 6, calmMotion ? 0 : fold?.a || 0); U.uFoldRot.value = fold?.rot || 0;
     for (let i = 0; i < 4; i++) { const r = ripples[i]; if (r) U.uRip.value[i].set(r.x, r.y, V.clock - r.t0, r.s); else U.uRip.value[i].set(0, 0, 9, 0); }
     while (ripples.length && V.clock - ripples[0].t0 > 0.95) ripples.shift();
     const h = scene.hint; U.uHint.value.set(h?.x || 0, h?.y || 0, h?.a || 0, 0); U.uHintB.value.set(h?.fx || 0, h?.fy || 0, h && h.fx != null ? 1 : 0, 0);
     const sat = scene.solveAt || [0, 0]; U.uSolveC.value.set(sat[0], sat[1], 1);
-    U.uSolve.value = scene.solved ?? -1; U.uFrame.value = scene.frame ?? 1; U.uGain.value = scene.gain ?? 1;
+    U.uSolve.value = scene.solved ?? -1; U.uFrame.value = scene.frame ?? 1; U.uGain.value = (scene.gain ?? 1) * M.gain;                         // (a mood may hold its water down a little: Last Chord, where two colours, ten lights and a sheen add up)
     if (scene.gate) U.uGate.value.set(scene.gate[0], scene.gate[1]);
 
     U.uRings.value = calmMotion ? 0 : 1;
@@ -186,7 +190,19 @@ export function createView(canvas, { reserve = () => ({ top: 56, bottom: 64 }) }
     V.burst = sv < 0 || !trail.enabled ? 0 : L.burst * ss(0, 0.9, sv) * (1 - 0.7 * ss(2.2, 5.5, sv));
     const tu = trail.uniforms, bz = V.burst;
     // (the echo is dimmer than the frame it echoes, every time round: it thins out as it runs, and never piles up to white — lessons rule 75)
-    tu.uDecay.value = L.decay - 0.05 * bz; tu.uZoom.value = L.zoom - 0.02 * bz + M.breathe * 0.011 * Math.sin(TAU * (scene.beats ? tf : V.clock * 0.1)) * (1 - bz);      // chapter 3: the trails draw in and out with the beat tu.uRot.value = (L.rot + 0.003 * bz) * M.turn; tu.uMix.value = L.trail + (0.9 - L.trail) * bz; tu.uHue.value = L.hue + 0.03 * bz; tu.uSpin.value = M.hue * L.fx;       // (chapter 4: every echo of the trails turns its colours a little further round the wheel)
+    // chapter 3: the trails draw in and out with the beat; chapter 5: with the level's own cycle
+    const swing = scene.beats ? tf : scene.cycle ?? V.clock * 0.1;
+    tu.uDecay.value = L.decay - 0.05 * bz;
+    tu.uZoom.value = L.zoom - 0.02 * bz + M.breathe * 0.011 * Math.sin(TAU * swing) * (1 - bz);
+    // R4: the four lines below had been swallowed by a comment since R2 (they sat on one long line after "//"), so the
+    // trails never turned the chapter's way, Wild's trails were Vivid's, a solve's fold mixed no stronger, and chapter
+    // 4's colours never turned round the wheel. tests/r4.test.mjs reads this file to keep them alive.
+    tu.uRot.value = (L.rot + 0.003 * bz) * M.turn * M.swirl;           // (chapter 5: the trails swirl — its mood turns them harder)
+    tu.uMix.value = L.trail + (0.9 - L.trail) * bz;
+    // (two colours of light: the colours ARE the rule there, so the trails do not drift toward swapped channels — on Wild that greyed rose and blue alike, measured in tests/r4-wash.mjs — and their turn round the wheel is Vivid's on Wild too)
+    tu.uHue.value = (L.hue + 0.03 * bz) * (1 - M.duo);
+    tu.uSpin.value = M.hue * Math.min(1, L.fx);                                     // (chapter 4: every echo of the trails turns its colours a little further round the wheel)
+    V.trailNow = { rot: tu.uRot.value, mix: tu.uMix.value, hue: tu.uHue.value, spin: tu.uSpin.value };      // (read by the browser check)
     const [bx, by] = V.toScreen(sat[0], sat[1]);
     tu.uBurst.value.set(0.5 + (bx / V.css.w - 0.5) * Math.min(1, bz * 2), 0.5 + (1 - by / V.css.h - 0.5) * Math.min(1, bz * 2), scene.burstN || mood.burstN || mood.fold, bz);
     bloom.enabled = Q.bloom; bloom.strength = L.bloom + 0.05 * bz;

@@ -2,7 +2,7 @@
 // first tap (browsers start audio only inside one); Tone.js itself (345 kB) is fetched then, not at page load.
 // iPhone: the audio session is set to "playback" where Safari has the API, so the ring / silent switch does not mute
 // the game; after a call or a tab switch the next tap resumes it.
-import { mixFor, grabNote, solveRoll, answerNote, stirGain, droneBeat, tuneNote, hueNote, voicing, DEFAULT_VOICING, VOLUME } from './score.js';
+import { mixFor, grabNote, solveRoll, answerNote, stirGain, droneBeat, tuneNote, hueNote, cycleNote, voicing, DEFAULT_VOICING, VOLUME } from './score.js';
 
 const TONE_URL = new URL('../../../../vendor/tone/Tone.js', import.meta.url).href;
 let loading = null;
@@ -143,6 +143,8 @@ export function createAudio({ volume = 'full' } = {}) {
   A.solved = nBuds => safe(() => { const t = Tone.now() + 0.05, roll = solveRoll(nBuds, A.chapter); roll.forEach((n, k) => bell.triggerAttackRelease(n, 2.2, t + k * (V.roll === 'tide' ? 0.24 : roll.length > 8 ? 0.13 : 0.16), k < 8 ? 0.42 : 0.3)); });
   A.tune = p => safe(() => { const t = Tone.now(); pluck.triggerAttackRelease(tuneNote(p, A.chapter), 0.3, t, 0.5); bell.triggerAttackRelease(up(tuneNote(p, A.chapter), 12), 0.8, t + 0.05, 0.25); });
   A.hue = tone => safe(() => { const t = Tone.now(), n = hueNote(tone, A.chapter); pluck.triggerAttackRelease(n, 0.3, t, 0.5); bell.triggerAttackRelease(up(n, tone === 2 ? 7 : 12), 0.8, t + 0.06, 0.25); });
+  /** Chapter 5: one step of the level's own cycle — a soft note, the first of each round a little clearer. */
+  A.cycle = k => safe(() => { const n = cycleNote(k, A.chapter); if (n) pluck.triggerAttackRelease(n, 0.5, undefined, k % 8 === 0 ? 0.2 : 0.11); });
   /** One bud of the ending waking: the i-th note of the chapter's chord. */
   A.wake = i => safe(() => bell.triggerAttackRelease(V.buds[i % V.buds.length], 1.6, undefined, 0.36));
   A.tap = () => safe(() => pluck.triggerAttackRelease(up(V.drone[0], 36), 0.08, undefined, 0.22));

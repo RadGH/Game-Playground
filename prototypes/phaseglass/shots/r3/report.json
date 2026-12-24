@@ -1,13 +1,13 @@
 {
- "when": "2026-12-24T08:38:50.819Z",
+ "when": "2026-12-24T09:57:28.608Z",
  "runs": {
   "phone": {
-   "when": "2026-12-24T08:35:42.952Z",
+   "when": "2026-12-24T09:57:28.609Z",
    "frames": {
     "passage": {
      "n": 120,
      "median": 16.7,
-     "p95": 16.7,
+     "p95": 16.8,
      "worst": 16.8
     },
     "solveBurst": {
@@ -19,29 +19,23 @@
     "prism": {
      "n": 180,
      "median": 16.7,
-     "p95": 16.8,
+     "p95": 16.7,
      "worst": 16.8
     },
     "prismBurst": {
-     "n": 150,
+     "n": 151,
      "median": 16.7,
      "p95": 16.8,
-     "worst": 16.8
-    },
-    "ending": {
-     "n": 180,
-     "median": 16.7,
-     "p95": 16.7,
      "worst": 16.8
     },
     "openWater": {
      "n": 180,
      "median": 16.7,
-     "p95": 16.7,
+     "p95": 16.8,
      "worst": 16.8
     },
     "calm": {
-     "n": 121,
+     "n": 120,
      "median": 16.7,
      "p95": 16.7,
      "worst": 16.8
@@ -49,11 +43,11 @@
     "prismWild": {
      "n": 150,
      "median": 16.7,
-     "p95": 16.7,
+     "p95": 16.8,
      "worst": 16.8
     }
    },
-   "checks": 56,
+   "checks": 49,
    "haptics": {
     "kind": "vibrate",
     "count": 7,
@@ -67,7 +61,7 @@
      "median": 17,
      "p95": 18,
      "p99": 18,
-     "worst": 56
+     "worst": 55
     },
     "stalls": {
      "total": 0,
@@ -83,7 +77,7 @@
    "errors": []
   },
   "desktop": {
-   "when": "2026-12-24T08:38:50.819Z",
+   "when": "2026-12-24T09:59:06.351Z",
    "frames": {
     "passage": {
      "n": 120,
@@ -94,13 +88,13 @@
     "solveBurst": {
      "n": 120,
      "median": 16.7,
-     "p95": 16.7,
+     "p95": 16.8,
      "worst": 16.8
     },
     "prism": {
-     "n": 181,
+     "n": 180,
      "median": 16.7,
-     "p95": 16.8,
+     "p95": 16.7,
      "worst": 16.8
     },
     "prismBurst": {
@@ -109,32 +103,26 @@
      "p95": 16.7,
      "worst": 16.8
     },
-    "ending": {
+    "openWater": {
      "n": 180,
      "median": 16.7,
      "p95": 16.8,
      "worst": 16.8
     },
-    "openWater": {
-     "n": 180,
-     "median": 16.7,
-     "p95": 16.7,
-     "worst": 16.8
-    },
     "calm": {
      "n": 120,
      "median": 16.7,
-     "p95": 16.7,
+     "p95": 16.8,
      "worst": 16.8
     },
     "prismWild": {
      "n": 150,
      "median": 16.7,
-     "p95": 16.7,
+     "p95": 16.8,
      "worst": 16.8
     }
    },
-   "checks": 59,
+   "checks": 52,
    "haptics": {
     "kind": "vibrate",
     "count": 5,
@@ -148,7 +136,7 @@
      "median": 17,
      "p95": 18,
      "p99": 18,
-     "worst": 60
+     "worst": 62
     },
     "stalls": {
      "total": 0,

@@ -1,6 +1,6 @@
 // Phaseglass: one level being played. No DOM, no drawing — the page, the node tests and the browser check all drive
 // this same object, so a test that solves a level travels the road a player does.
-import { evaluate, stepCharges, clampSource, canMove, canFlip, canTune, canHue, canTap, families, emitters, wavelengths, norm, turnOf, pitchSpread, TAU, DEFAULT_RULES } from './rules/field.js';
+import { evaluate, stepCharges, clampSource, canMove, canFlip, canTune, canHue, canTap, families, emitters, wavelengths, norm, turnOf, pitchSpread, posAt, drifting, timed, periodOf, TAU, DEFAULT_RULES } from './rules/field.js';
 import { startState, answerState } from './rules/levels.js';
 
 export function createPlay({ rules = DEFAULT_RULES, on = () => {} } = {}) {
@@ -19,15 +19,22 @@ export function createPlay({ rules = DEFAULT_RULES, on = () => {} } = {}) {
     P.picked = level.sources.findIndex(canMove);
     if (P.picked < 0) P.picked = level.sources.findIndex(canTap);
     P.beats = level.sources.some(d => d.pitch || canTune(d));
+    P.drifts = drifting(level);                                       // R4: something here moves by itself (a light, a target, the ripple spacing)
     P.verb = level.sources.some(canTune) ? 'tunes' : level.sources.some(canHue) ? 'colours' : 'turns';      // what a tap does here (the line under the field)                      // a level whose water can beat (chapter 3)
     on('load', level);
   };
+  /** Where light i IS right now (a light that drifts: the middle of its path is `state.sources[i]`, this is the light itself). */
+  P.pos = i => posAt(P.level.sources[i], P.state.sources[i], P.state.t);
+  /** True while the water changes by itself (beats, or something drifts): a state may only need waiting for. */
+  P.waits = () => !!P.level && !P.solved && timed(P.level, P.state);
+  /** How far the level's own cycle has come round, 0..1 (0 where nothing repeats). */
+  P.cycle01 = () => { const T = P.level ? periodOf(P.level, P.state, R()) : 0; return T ? ((P.state.t / T) % 1 + 1) % 1 : 0; };
   P.usable = i => { const d = P.level?.sources[i]; return !!d && (canMove(d) || canTap(d)); };
 
   /** The usable light nearest a point, within `reach` units (-1 = none). */
   P.nearest = (x, y, reach = 1.2) => {
     let best = -1, bd = reach;
-    P.state.sources.forEach((s, i) => { if (!P.usable(i)) return; const d = Math.hypot(s.x - x, s.y - y); if (d < bd) { bd = d; best = i; } });
+    P.state.sources.forEach((s, i) => { if (!P.usable(i)) return; const [px, py] = P.pos(i), d = Math.min(Math.hypot(px - x, py - y), Math.hypot(s.x - x, s.y - y)); if (d < bd) { bd = d; best = i; } });      // (a drifting light: the light itself, or the middle of its path)
     return best;
   };
   P.pick = i => { if (P.usable(i) && i !== P.picked) { P.picked = i; on('pick', i); } return P.picked; };
@@ -107,7 +114,7 @@ export function createPlay({ rules = DEFAULT_RULES, on = () => {} } = {}) {
     if (!list.length) { P.hint = null; return null; }
     const next = list.find(o => o.i !== P.hint?.i) || list[0];
     P.hints++;
-    P.hint = { i: next.i, x: next.a.x, y: next.a.y, flip: next.a.flip, pitch: next.a.pitch, needsFlip: canFlip(next.d) && next.a.flip !== next.s.flip, needsTune: canTune(next.d) && next.a.pitch !== next.s.pitch, tone: next.a.tone, needsHue: canHue(next.d) && next.a.tone !== next.s.tone, needsMove: canMove(next.d) };
+    P.hint = { i: next.i, x: next.a.x, y: next.a.y, flip: next.a.flip, pitch: next.a.pitch, needsFlip: canFlip(next.d) && next.a.flip !== next.s.flip, needsTune: canTune(next.d) && next.a.pitch !== next.s.pitch, tone: next.a.tone, needsHue: canHue(next.d) && next.a.tone !== next.s.tone, needsMove: canMove(next.d), drifts: !!next.d.drift };
     on('hint', P.hint); return P.hint;
   };
 
@@ -127,13 +134,18 @@ export function createPlay({ rules = DEFAULT_RULES, on = () => {} } = {}) {
   P.scene = () => {
     const lv = P.level, r = R();
     if (!lv) return { frame: 0 };
-    const ems = emitters(lv, P.state), lam = wavelengths(lv, r);
+    const ems = emitters(lv, P.state), lam = wavelengths(lv, r, P.state.t), T = periodOf(lv, P.state, r);
+    // R4: the paths of the pieces that drift (a circle, or a line to and fro), drawn faintly under them
+    const paths = [];
+    const path = (d, at, held) => { if (d.drift) paths.push(d.drift.kind === 'sway' ? { kind: 2, x: at.x, y: at.y, a: d.drift.dx || 0, b: d.drift.dy || 0, held } : { kind: 1, x: at.x, y: at.y, a: d.drift.r || 0, b: 0, held }); };
+    lv.sources.forEach((d, i) => path(d, P.state.sources[i], canMove(d)));
+    lv.targets.forEach(t => path(t, t, false));
     const toneN = [0, 0]; for (const e of ems) toneN[e.tone ? 1 : 0]++;
     return {
-      emitters: ems, turn: turnOf(P.state, r), beats: P.beats, duo: families(lv) === 2 ? 1 : 0, k: [TAU / lam[0], TAU / (lam[1] || lam[0])], toneN, norm: [norm(toneN[0]), norm(toneN[1])],
+      emitters: ems, turn: turnOf(P.state, r), beats: P.beats, paths, cycle: T ? (P.state.t / T) % 1 : null, duo: families(lv) === 2 ? 1 : 0, k: [TAU / lam[0], TAU / (lam[1] || lam[0])], toneN, norm: [norm(toneN[0]), norm(toneN[1])],
       kal: P.kal, burstN: P.kal ? Math.round(TAU / P.kal.seg) : 0, solveAt: P.heart,
-      sources: lv.sources.map((d, i) => ({ x: P.state.sources[i].x, y: P.state.sources[i].y, kind: d.move === 'fixed' ? 0 : d.move === 'free' ? 1 : 2, flip: P.state.sources[i].flip, picked: i === P.picked && !P.solved, flips: canFlip(d), pulse: P.pulse[i], pitch: P.state.sources[i].pitch || 0, tunes: canTune(d) ? d.tunes.length : 0, tuneAt: canTune(d) ? d.tunes.indexOf(P.state.sources[i].pitch) : 0, tone: P.state.sources[i].tone || 0, hues: canHue(d) ? d.hues : null })),
-      targets: lv.targets.map((t, i) => ({ x: t.x, y: t.y, still: t.want === 'still', fill: P.charges[i], I: P.smooth[i], tone: t.tone || 0 })),
+      sources: lv.sources.map((d, i) => ({ x: P.pos(i)[0], y: P.pos(i)[1], kind: d.move === 'fixed' ? 0 : d.move === 'free' ? 1 : 2, flip: P.state.sources[i].flip, picked: i === P.picked && !P.solved, flips: canFlip(d), pulse: P.pulse[i], pitch: P.state.sources[i].pitch || 0, tunes: canTune(d) ? d.tunes.length : 0, tuneAt: canTune(d) ? d.tunes.indexOf(P.state.sources[i].pitch) : 0, tone: P.state.sources[i].tone || 0, hues: canHue(d) ? d.hues : null })),
+      targets: lv.targets.map((t, i) => ({ x: posAt(t, t, P.state.t)[0], y: posAt(t, t, P.state.t)[1], still: t.want === 'still', fill: P.charges[i], I: P.smooth[i], tone: t.tone || 0 })),
       rails: lv.sources.filter(d => d.move === 'rail').map(d => d.rail),
       mirrors: lv.mirrors || [],
       hint: P.hint ? { x: P.hint.x, y: P.hint.y, a: 1, ...(P.hint.needsMove ? { fx: P.state.sources[P.hint.i].x, fy: P.state.sources[P.hint.i].y } : {}) } : null,

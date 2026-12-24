@@ -1,5 +1,5 @@
 {
- "_doc": "Phaseglass levels. Units: the field is 9 wide and 16 tall, origin in the middle, y down. A light: x, y, move (fixed | free | rail [x1, y1, x2, y2]), flips (may be tapped to turn its ripples inside out), pitch (whole steps out of tune: lights of different pitch make the water beat), tunes (the pitches a tap steps it through). A mirror: a line x1, y1 → x2, y2 that lights the side to its left; ray 1 = it starts at (x1, y1), ray 2 = it ends at (x2, y2) (two of those from one point make a wedge); soft = dark glass, its image is turned inside out. wavelength = the ripple spacing of this level; mirrorDepth = how many times images are mirrored again (facing mirrors). tones = two families of light, each with its own wavelength (ripples only meet their own colour); the tone of a light = 0 (rose), 1 (blue) or 2 (both); hues = the colours a tap steps it through. A target wants \"bright\" (a bud; tone = the colour it wants, 2 = both at once) or \"still\" (a hollow: every colour). answer = one known solution per light (null = stays). A chapter: map = how its levels stand on the Levels screen (path | rose | tide | braid). Made by tools/make-levels.mjs; hand edits are fine (tests/levels.test.mjs checks this file).",
+ "_doc": "Phaseglass levels. Units: the field is 9 wide and 16 tall, origin in the middle, y down. A light: x, y, move (fixed | free | rail [x1, y1, x2, y2]), flips (may be tapped to turn its ripples inside out), pitch (whole steps out of tune: lights of different pitch make the water beat), tunes (the pitches a tap steps it through). A mirror: a line x1, y1 → x2, y2 that lights the side to its left; ray 1 = it starts at (x1, y1), ray 2 = it ends at (x2, y2) (two of those from one point make a wedge); soft = dark glass, its image is turned inside out. wavelength = the ripple spacing of this level; mirrorDepth = how many times images are mirrored again (facing mirrors). mood = the look a level wears when it is not the one of its chapter (js/render/moods.js). tones = two families of light, each with its own wavelength (ripples only meet their own colour); the tone of a light = 0 (rose), 1 (blue) or 2 (both); hues = the colours a tap steps it through. A target wants \"bright\" (a bud; tone = the colour it wants, 2 = both at once) or \"still\" (a hollow: every colour). answer = one known solution per light (null = stays). drift = a light or a target that moves by itself round the spot it is listed at ({ kind: orbit, r, period (s), dir, phase } or { kind: sway, dx, dy, period, phase }); breath = { amp, period }: every ripple spacing swells and shrinks by that share. A chapter: map = how its levels stand on the Levels screen (path | rose | tide | braid | spiral). Made by tools/make-levels.mjs; hand edits are fine (tests/levels.test.mjs checks this file).",
  "chapters": [
   {
    "id": "first-light",
@@ -1009,17 +1009,17 @@
       null,
       null,
       {
-       "x": 0.24,
-       "y": -0.72
+       "x": 1.41,
+       "y": 4.97
       },
       {
-       "x": 2.24,
-       "y": 0.43
+       "x": -1.45,
+       "y": 4.02
       }
      ],
      "targets": [
-      { "x": -1, "y": -4.2, "want": "bright", "tone": 2 },
-      { "x": -1.1, "y": -0.4, "want": "bright" }
+      { "x": -3.4, "y": 3.3, "want": "bright", "tone": 2 },
+      { "x": 1.5, "y": 1, "want": "bright" }
      ],
      "tones": [
       {
@@ -1239,20 +1239,20 @@
       null,
       null,
       {
-       "x": -1.9,
-       "y": 1.43
+       "x": 2.58,
+       "y": 2.94
       },
       {
-       "x": 0.88,
+       "x": 0.56,
        "y": 3,
        "tone": 1
       }
      ],
      "targets": [
-      { "x": -1.7, "y": -2.6, "want": "bright" },
-      { "x": 1.1, "y": -0.9, "want": "bright", "tone": 1 },
-      { "x": -1.7, "y": -5.3, "want": "bright", "tone": 2 },
-      { "x": 0.2, "y": -4.2, "want": "still" }
+      { "x": -0.3, "y": -3.8, "want": "bright" },
+      { "x": 0.7, "y": -0.3, "want": "bright", "tone": 1 },
+      { "x": -1.1, "y": 1.5, "want": "bright", "tone": 2 },
+      { "x": -2.1, "y": -0.8, "want": "still" }
      ],
      "tones": [
       {
@@ -1272,13 +1272,338 @@
      ]
     }
    ]
-  }
- ],
- "later": [
+  },
   {
    "id": "drift",
    "name": "Drift",
-   "line": "Lights that will not hold still."
+   "line": "Lights that will not hold still.",
+   "map": "spiral",
+   "levels": [
+    {
+     "id": "orbit",
+     "name": "Orbit",
+     "hint": "One light circles. Open both buds together.",
+     "sources": [
+      {
+       "x": 0.4,
+       "y": -2.6,
+       "move": "fixed",
+       "drift": {
+        "kind": "orbit",
+        "r": 0.7,
+        "period": 12
+       }
+      },
+      {
+       "x": -1.6,
+       "y": 4.6,
+       "move": "free"
+      }
+     ],
+     "answer": [
+      null,
+      {
+       "x": 2.12,
+       "y": -4.46
+      }
+     ],
+     "targets": [
+      { "x": -1.8, "y": -0.1, "want": "bright" },
+      { "x": -0.2, "y": 0.6, "want": "bright" }
+     ],
+     "wavelength": 2.6
+    },
+    {
+     "id": "pendulum",
+     "name": "Pendulum",
+     "hint": "This one swings to and fro.",
+     "sources": [
+      {
+       "x": 0,
+       "y": -3.4,
+       "move": "fixed",
+       "drift": {
+        "kind": "sway",
+        "dx": 1.7,
+        "dy": 0,
+        "period": 10
+       }
+      },
+      {
+       "x": 2,
+       "y": 4.4,
+       "move": "free"
+      }
+     ],
+     "answer": [
+      null,
+      {
+       "x": 0.02,
+       "y": 0.55
+      }
+     ],
+     "targets": [
+      { "x": -3.6, "y": 4, "want": "bright" },
+      { "x": -2.3, "y": 1.7, "want": "bright" },
+      { "x": -1.5, "y": 5.4, "want": "still" }
+     ],
+     "wavelength": 2.6
+    },
+    {
+     "id": "driftwood",
+     "name": "Driftwood",
+     "hint": "Here the buds drift. The lights hold still.",
+     "sources": [
+      {
+       "x": -1.8,
+       "y": -3.8,
+       "move": "fixed"
+      },
+      {
+       "x": 1.6,
+       "y": 4.6,
+       "move": "free"
+      }
+     ],
+     "answer": [
+      null,
+      {
+       "x": -1.06,
+       "y": 1.31
+      }
+     ],
+     "targets": [
+      {
+       "x": 0.6,
+       "y": -0.8,
+       "want": "bright",
+       "drift": {
+        "kind": "orbit",
+        "r": 0.8,
+        "period": 12
+       }
+      },
+      {
+       "x": -1.7,
+       "y": 4.1,
+       "want": "bright",
+       "drift": {
+        "kind": "sway",
+        "dx": 0,
+        "dy": 1,
+        "period": 12
+       }
+      },
+      { "x": 2, "y": 2.4, "want": "still" }
+     ],
+     "wavelength": 2.6
+    },
+    {
+     "id": "wanderer",
+     "name": "Wanderer",
+     "hint": "Drag the middle of its circle.",
+     "sources": [
+      {
+       "x": 1.2,
+       "y": -3.6,
+       "move": "fixed"
+      },
+      {
+       "x": -1.4,
+       "y": 3.8,
+       "move": "free",
+       "drift": {
+        "kind": "orbit",
+        "r": 0.9,
+        "period": 12,
+        "dir": -1
+       }
+      }
+     ],
+     "answer": [
+      null,
+      {
+       "x": -2.74,
+       "y": -5.16
+      }
+     ],
+     "targets": [
+      { "x": 0.4, "y": 2.9, "want": "bright" },
+      { "x": -3.1, "y": -0.4, "want": "bright" },
+      { "x": 2.6, "y": 2.5, "want": "still" }
+     ],
+     "wavelength": 2.6
+    },
+    {
+     "id": "swell",
+     "name": "Swell",
+     "hint": "The ripples themselves breathe in and out.",
+     "sources": [
+      {
+       "x": -2.2,
+       "y": -4,
+       "move": "fixed"
+      },
+      {
+       "x": 2.4,
+       "y": -1.4,
+       "move": "fixed",
+       "flips": true
+      },
+      {
+       "x": 0.4,
+       "y": 4.6,
+       "move": "free"
+      }
+     ],
+     "answer": [
+      null,
+      {
+       "flip": true
+      },
+      {
+       "x": -2.14,
+       "y": -1.08
+      }
+     ],
+     "targets": [
+      { "x": -0.9, "y": -4.9, "want": "bright" },
+      { "x": 1.6, "y": 5.2, "want": "bright" },
+      { "x": 3.5, "y": -1.1, "want": "still" }
+     ],
+     "wavelength": 2.6,
+     "breath": {
+      "amp": 0.1,
+      "period": 12
+     }
+    },
+    {
+     "id": "carousel",
+     "name": "Carousel",
+     "hint": "",
+     "sources": [
+      {
+       "x": 0,
+       "y": 4.2,
+       "move": "free",
+       "drift": {
+        "kind": "orbit",
+        "r": 0.7,
+        "period": 12
+       }
+      }
+     ],
+     "answer": [
+      {
+       "x": 2.48,
+       "y": 4.14
+      }
+     ],
+     "targets": [
+      { "x": -2.4, "y": 4.3, "want": "bright" },
+      { "x": -0.4, "y": 0.4, "want": "bright" },
+      { "x": -1.4, "y": 2, "want": "still" }
+     ],
+     "wavelength": 2.6,
+     "mirrors": [
+      {
+       "x1": -9.999999999999998,
+       "y1": 15.120508075688775,
+       "x2": 0,
+       "y2": -2.2,
+       "ray": 2
+      },
+      {
+       "x1": 0,
+       "y1": -2.2,
+       "x2": 9.999999999999998,
+       "y2": 15.120508075688775,
+       "ray": 1
+      }
+     ]
+    },
+    {
+     "id": "last-chord",
+     "name": "Last Chord",
+     "hint": "",
+     "sources": [
+      {
+       "x": 2.2,
+       "y": -4.4,
+       "move": "fixed",
+       "tone": 0
+      },
+      {
+       "x": 2.8,
+       "y": -0.4,
+       "move": "fixed",
+       "tone": 1,
+       "pitch": 1
+      },
+      {
+       "x": 0.4,
+       "y": 4.4,
+       "move": "free",
+       "tone": 2,
+       "drift": {
+        "kind": "orbit",
+        "r": 0.7,
+        "period": 10
+       }
+      },
+      {
+       "x": 3.2,
+       "y": 2.6,
+       "move": "rail",
+       "rail": [
+        3.2,
+        2.6,
+        -1.6,
+        3.4
+       ],
+       "tone": 1,
+       "flips": true
+      }
+     ],
+     "answer": [
+      null,
+      null,
+      {
+       "x": -0.31,
+       "y": -0.29
+      },
+      {
+       "x": 1.419,
+       "y": 2.897,
+       "flip": true
+      }
+     ],
+     "targets": [
+      { "x": -1.2, "y": 2.5, "want": "bright" },
+      { "x": -1.9, "y": -1.7, "want": "bright", "tone": 1 },
+      { "x": 0, "y": -4.8, "want": "bright", "tone": 2 },
+      { "x": -2.1, "y": 0, "want": "still" }
+     ],
+     "tones": [
+      {
+       "wavelength": 2.6
+      },
+      {
+       "wavelength": 2.1
+      }
+     ],
+     "mirrors": [
+      {
+       "x1": -2.9,
+       "y1": 8,
+       "x2": -2.9,
+       "y2": -8
+      }
+     ],
+     "mood": "last-chord"
+    }
+   ]
   }
- ]
+ ],
+ "later": []
 }

@@ -65,8 +65,7 @@ test('chapter 4, Colours: seven levels, each with two colours, valid, and harder
   const share = ch4.map(l => solveShare(l, startState(l), { samples: 3000 }));
   assert.ok(share[0] > 0.05 && share[0] === Math.max(...share.filter((_, i) => ch4[i].id !== 'either-or')), `the first is the gentlest (${share[0]})`);
   assert.ok(share[6] < 0.012 && share[6] > 0.0005 && share[6] === Math.min(...share), `Prism is the hardest, and fair (${share[6]})`);
-  assert.equal(book.later.length, 1); assert.equal(book.later[0].id, 'drift');
-  assert.equal(levels.length, 29);
+  assert.equal(levels.filter(l => ['first-light', 'looking-glasses', 'slow-tides', 'colours'].includes(l.chapter)).length, 29);      // (R4: Drift is built — tests/r4.test.mjs — and nothing is left to come)
 });
 
 test('chapter 4 forgives a thumb: half the small slips round every answer still count; nothing solves itself', () => {
@@ -127,7 +126,8 @@ test('the Colours mood, map, passage and voicing', () => {
 });
 
 test('the ending plays the journey out: a part per chapter, then every chapter in one ring', () => {
-  const chs = book.chapters.map((c, i) => ({ id: c.id, map: c.map, solved: c.levels.map((_, k) => !(i === 1 && k === 2)), fold: MOODS[c.id].fold, beat: MOODS[c.id].silk ? 0.16 : 0, duo: !!MOODS[c.id].duo }));
+  // (the four chapters R3 had, with one still to come; the whole game of five is in tests/r4.test.mjs)
+  const chs = book.chapters.slice(0, 4).map((c, i) => ({ id: c.id, map: c.map, solved: c.levels.map((_, k) => !(i === 1 && k === 2)), fold: MOODS[c.id].fold, beat: MOODS[c.id].silk ? 0.16 : 0, duo: !!MOODS[c.id].duo }));
   let last = 0;
   for (let age = 0; age <= endingLength(chs.length) + 1; age += 0.25) {
     const r = endingScene(age, chs, 1);

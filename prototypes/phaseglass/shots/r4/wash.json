@@ -1,0 +1,294 @@
+{
+ "when": "2026-12-24T10:00:42.038Z",
+ "rows": [
+  {
+   "view": "r2/phone-40-three-tides-start.jpg",
+   "before": {
+    "mean": 0.199,
+    "spread": 0.137,
+    "colour": 0.536,
+    "white": 0
+   },
+   "after": {
+    "mean": 0.199,
+    "spread": 0.137,
+    "colour": 0.535,
+    "white": 0
+   }
+  },
+  {
+   "view": "r2/phone-40b-slack-water-later.jpg",
+   "before": {
+    "mean": 0.224,
+    "spread": 0.143,
+    "colour": 0.519,
+    "white": 0.02
+   },
+   "after": {
+    "mean": 0.225,
+    "spread": 0.143,
+    "colour": 0.515,
+    "white": 0.03
+   }
+  },
+  {
+   "view": "r2/desktop-40-three-tides-start.jpg",
+   "before": {
+    "mean": 0.186,
+    "spread": 0.117,
+    "colour": 0.621,
+    "white": 0
+   },
+   "after": {
+    "mean": 0.186,
+    "spread": 0.117,
+    "colour": 0.617,
+    "white": 0
+   }
+  },
+  {
+   "view": "r3/phone-05-two-waters.jpg",
+   "before": {
+    "mean": 0.412,
+    "spread": 0.17,
+    "colour": 0.361,
+    "white": 0.32
+   },
+   "after": {
+    "mean": 0.402,
+    "spread": 0.164,
+    "colour": 0.373,
+    "white": 0.28
+   }
+  },
+  {
+   "view": "r3/phone-07-white-bud.jpg",
+   "before": {
+    "mean": 0.379,
+    "spread": 0.207,
+    "colour": 0.348,
+    "white": 0.14
+   },
+   "after": {
+    "mean": 0.386,
+    "spread": 0.209,
+    "colour": 0.343,
+    "white": 0.64
+   }
+  },
+  {
+   "view": "r3/phone-09-prism.jpg",
+   "before": {
+    "mean": 0.353,
+    "spread": 0.187,
+    "colour": 0.381,
+    "white": 0.17
+   },
+   "after": {
+    "mean": 0.347,
+    "spread": 0.184,
+    "colour": 0.385,
+    "white": 0.33
+   }
+  },
+  {
+   "view": "r3/desktop-09-prism.jpg",
+   "before": {
+    "mean": 0.314,
+    "spread": 0.183,
+    "colour": 0.415,
+    "white": 0.39
+   },
+   "after": {
+    "mean": 0.309,
+    "spread": 0.179,
+    "colour": 0.424,
+    "white": 0.33
+   }
+  },
+  {
+   "view": "r2/phone-06-level-1-bloom.jpg",
+   "before": {
+    "mean": 0.253,
+    "spread": 0.138,
+    "colour": 0.61,
+    "white": 0
+   },
+   "after": {
+    "mean": 0.267,
+    "spread": 0.145,
+    "colour": 0.581,
+    "white": 0.34
+   }
+  },
+  {
+   "view": "r2/phone-36-together-bloom.jpg",
+   "before": {
+    "mean": 0.279,
+    "spread": 0.133,
+    "colour": 0.507,
+    "white": 0.01
+   },
+   "after": {
+    "mean": 0.287,
+    "spread": 0.13,
+    "colour": 0.502,
+    "white": 0.01
+   }
+  },
+  {
+   "view": "r2/phone-41b-slack-water-mandala.jpg",
+   "before": {
+    "mean": 0.27,
+    "spread": 0.138,
+    "colour": 0.583,
+    "white": 0.11
+   },
+   "after": {
+    "mean": 0.271,
+    "spread": 0.138,
+    "colour": 0.571,
+    "white": 0.13
+   }
+  },
+  {
+   "view": "r3/phone-06-two-waters-solved.jpg",
+   "before": {
+    "mean": 0.422,
+    "spread": 0.163,
+    "colour": 0.401,
+    "white": 0.5
+   },
+   "after": {
+    "mean": 0.408,
+    "spread": 0.142,
+    "colour": 0.438,
+    "white": 0.06
+   }
+  },
+  {
+   "view": "r3/phone-10-prism-solved.jpg",
+   "before": {
+    "mean": 0.394,
+    "spread": 0.164,
+    "colour": 0.334,
+    "white": 0.15
+   },
+   "after": {
+    "mean": 0.437,
+    "spread": 0.167,
+    "colour": 0.362,
+    "white": 0.28
+   }
+  },
+  {
+   "view": "r3/desktop-10-prism-solved.jpg",
+   "before": {
+    "mean": 0.346,
+    "spread": 0.157,
+    "colour": 0.363,
+    "white": 0.38
+   },
+   "after": {
+    "mean": 0.397,
+    "spread": 0.168,
+    "colour": 0.392,
+    "white": 1.02
+   }
+  },
+  {
+   "view": "r3/phone-23-prism-wild.jpg",
+   "before": {
+    "mean": 0.362,
+    "spread": 0.156,
+    "colour": 0.441,
+    "white": 0
+   },
+   "after": {
+    "mean": 0.381,
+    "spread": 0.152,
+    "colour": 0.4,
+    "white": 0.01
+   }
+  },
+  {
+   "view": "r3/phone-24-prism-wild-solved.jpg",
+   "before": {
+    "mean": 0.317,
+    "spread": 0.134,
+    "colour": 0.607,
+    "white": 0.12
+   },
+   "after": {
+    "mean": 0.326,
+    "spread": 0.132,
+    "colour": 0.648,
+    "white": 0.02
+   }
+  },
+  {
+   "view": "r3/phone-19-open-water-fold.jpg",
+   "before": {
+    "mean": 0.422,
+    "spread": 0.216,
+    "colour": 0.347,
+    "white": 3.66
+   },
+   "after": {
+    "mean": 0.35,
+    "spread": 0.166,
+    "colour": 0.494,
+    "white": 0.63
+   }
+  },
+  {
+   "view": "r2/phone-46-tides-calm-reduced.jpg",
+   "before": {
+    "mean": 0.218,
+    "spread": 0.186,
+    "colour": 0.595,
+    "white": 0
+   },
+   "after": {
+    "mean": 0.222,
+    "spread": 0.188,
+    "colour": 0.528,
+    "white": 0
+   }
+  },
+  {
+   "view": "r3/phone-22-colours-calm-reduced.jpg",
+   "before": {
+    "mean": 0.366,
+    "spread": 0.213,
+    "colour": 0.358,
+    "white": 0.06
+   },
+   "after": {
+    "mean": 0.357,
+    "spread": 0.207,
+    "colour": 0.374,
+    "white": 0.04
+   }
+  }
+ ],
+ "summary": {
+  "mean": {
+   "before": 0.318,
+   "after": 0.32
+  },
+  "spread": {
+   "before": 0.163,
+   "after": 0.159
+  },
+  "colour": {
+   "before": 0.463,
+   "after": 0.471
+  },
+  "white": {
+   "before": 0.335,
+   "after": 0.231
+  }
+ },
+ "washed": []
+}

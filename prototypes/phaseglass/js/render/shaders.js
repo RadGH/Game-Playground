@@ -55,6 +55,11 @@ uniform float uSolve;         // seconds since the level was solved (-1 = not so
 uniform float uFrame;         // 0..1: how visible the field's border is
 uniform float uGain;
 uniform float uRings;          // 0 with reduced motion: no rings run out of the buds on a solve
+uniform vec4 uPath[4];        // chapter 5 — the path of a piece that moves by itself: its middle x, y, then the circle's radius (or the half-swing dx, dy)
+uniform vec2 uPathB[4];       // 1 = a circle, 2 = a line to and fro; 1 = its middle can be dragged
+uniform int uPathCount;
+uniform float uFlow;          // 0 = none, 1 = drift (chapter 5's flavour): a slow spiral of colour turns through the water
+uniform float uFoldRot;       // the fold (between chapters) turned this far, radians: into chapter 5 it wheels
 
 const float TAU = 6.28318530718;
 
@@ -71,11 +76,20 @@ vec3 palB(float u) {
   c = mix(c, uRampB[2], smoothstep(1.0, 2.0, u));
   return mix(c, uRampB[3], smoothstep(2.0, 3.0, u));
 }
-// the colour a piece of family t wears (0, 1, 2 = both): the families' own bright colours, white for both
-vec3 famCol(float t) { return t < 0.5 ? mix(uRamp[2], vec3(1.0), 0.3) : t < 1.5 ? mix(uRampB[2], vec3(1.0), 0.3) : vec3(1.0, 0.98, 0.94); }
+// the colour a piece of family t wears (0, 1, 2 = both): a full orange-rose, a full blue, white for both.
+// (R4, the colour-blind check: R3 took the families' water colours with a third of white in them — pale pink against
+// pale sky blue, which eyes without red cones saw as two near-whites. These two stay far apart for every kind of
+// colour blindness, tests/cvd.mjs; and each colour now has a FRAME of its own shape as well, below.)
+vec3 famCol(float t) { return t < 0.5 ? vec3(1.0, 0.36, 0.2) : t < 1.5 ? vec3(0.2, 0.62, 1.0) : vec3(1.0, 0.98, 0.94); }
 float line(float d, float w, float px) { return 1.0 - smoothstep(w, w + px * 1.6, abs(d)); }
 float segDist(vec2 p, vec4 s) { vec2 a = s.xy, b = s.zw, ab = b - a; float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-5), 0.0, 1.0); return length(p - a - ab * t); }
 float boxDist(vec2 p, vec2 h, float r) { vec2 q = abs(p) - h + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
+// a frame per colour: rose pieces stand in a round frame, blue ones in a diamond, white ones in both. → how strongly
+// a frame of size r shows at q (x: the round one, y: the diamond), for family t
+vec2 famFrame(vec2 q, float r, float w, float px, float t) {
+  float ring = line(length(q) - r, w, px), dia = line((abs(q.x) + abs(q.y)) * 0.74 - r, w, px);      // (0.74: the diamond's sides pass just inside the round frame, its points stand a third further out)
+  return vec2(t > 0.5 && t < 1.5 ? 0.0 : ring, t < 0.5 ? 0.0 : dia);
+}
 
 void main() {
   vec2 fc = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
@@ -83,7 +97,7 @@ void main() {
   float px = 1.0 / uScale;
   if (uFold.w > 0.001) {                                                     // (between chapters only: never while a level is in play)
     vec2 fq = p - uFold.xy;
-    float fr = length(fq), seg = TAU / uFold.z, fa = abs(mod(atan(fq.x, fq.y) + seg * 0.5, seg) - seg * 0.5);
+    float fr = length(fq), seg = TAU / uFold.z, fa = abs(mod(atan(fq.x, fq.y) + uFoldRot + seg * 0.5, seg) - seg * 0.5);
     p = mix(p, uFold.xy + fr * vec2(sin(fa), cos(fa)), uFold.w);
   }
   float wild = clamp(uFx - 1.0, 0.0, 1.0), vivid = clamp(uFx, 0.0, 1.0);
@@ -113,6 +127,9 @@ void main() {
   float solve = 0.0;
   if (uSolve >= 0.0) solve = smoothstep(0.0, 0.7, uSolve) * mix(smoothstep(uSolve * 3.4 + 0.4, uSolve * 3.4 - 2.6, length(p - uSolveC.xy)), 1.0, smoothstep(2.6, 4.2, uSolve)) * uSolveC.z;
   float shift = uPal + 0.22 * solve + 0.025 * length(p) * vivid;
+  // drift (a chapter's flavour): a slow three-armed spiral of colour turns through the whole water. It leans the
+  // colours only — the brightness is still the rule's own sum — and it turns about once a minute: nothing flickers.
+  if (uFlow > 0.001) { float sr = length(p); shift += uFlow * (0.07 + 0.05 * vivid + 0.05 * wild) * sin(atan(p.y, p.x + 1e-5) * 3.0 + log(sr + 0.4) * 4.5 - uTime * 0.11) * smoothstep(0.0, 0.8, sr); }
   // cut glass (a chapter's flavour): the travelling ripple steps instead of rolling, with a bright edge on every step
   float f0 = w0 * 2.0, fe = 0.5 - abs(fract(f0 + 0.5) - 0.5);
   float edge0 = (1.0 - smoothstep(0.0, 1.6, fe / (fwidth(f0) + 1e-4))) * smoothstep(0.02, 0.2, I0) * uFacet;
@@ -184,6 +201,17 @@ void main() {
     col += vec3(0.8, 0.85, 1.0) * (line(length(p - uRail[i].xy) - 0.09, 0.012, px) + line(length(p - uRail[i].zw) - 0.09, 0.012, px)) * 0.4;
   }
 
+  // ---- chapter 5: the paths of the pieces that move by themselves (a dotted circle, or a dotted line to and fro)
+  for (int i = 0; i < 4; i++) {
+    if (i >= uPathCount) break;
+    vec4 pa = uPath[i]; vec2 pb = uPathB[i];
+    float pd, along;
+    if (pb.x < 1.5) { vec2 q = p - pa.xy; pd = length(q) - pa.z; along = atan(q.y, q.x) / TAU * max(8.0, floor(pa.z * 16.0)); }
+    else { vec2 h = pa.zw; float hl = max(length(h), 1e-4); pd = segDist(p, vec4(pa.xy - h, pa.xy + h)); along = dot(p - pa.xy, h / hl) * 2.6; }
+    col += vec3(0.82, 0.9, 1.0) * line(pd, 0.007, px) * step(0.5, fract(along)) * 0.5;
+    if (pb.y > 0.5) col += vec3(0.82, 0.9, 1.0) * (line(length(p - pa.xy) - 0.085, 0.01, px) * 0.75 + smoothstep(0.035, 0.015, length(p - pa.xy)) * 0.8);      // its middle: the spot a drag moves
+  }
+
   // ---- targets: buds open in bright water, hollows calm in still water
   for (int i = 0; i < 8; i++) {
     if (i >= uTgCount) break;
@@ -205,9 +233,10 @@ void main() {
       // a bud is its own gauge: the flower grows with the light, and its petal tips touch the ring exactly when it is bright enough
       float near = clamp(ti / uGate.x, 0.0, 1.0), there = smoothstep(0.9, 1.0, near);
       col += fam * line(d - 0.6, 0.004 + 0.008 * there, px) * (0.2 + 0.5 * smoothstep(0.6, 1.0, near)) * (1.0 + 1.2 * uDuo);
-      if (uDuo > 0.5) {                                                        // its colour stays readable when it is open and gold: a second ring, doubled for a white bud
-        col += fam * line(d - 0.69, 0.011, px) * 0.75;
-        if (tt > 1.5) col += mix(uRamp[2], vec3(1.0), 0.2) * line(d - 0.77, 0.009, px) * step(0.0, sin(ang * 4.0 + uClock * 0.2)) * 0.8 + mix(uRampB[2], vec3(1.0), 0.2) * line(d - 0.77, 0.009, px) * step(sin(ang * 4.0 + uClock * 0.2), 0.0) * 0.8;
+      if (uDuo > 0.5) {                                                        // its colour stays readable when it is open and gold: a frame in its colour AND its shape (round for rose, a diamond for blue, both for a white bud)
+        vec2 fr = famFrame(q, 0.69, 0.02, px, tt);
+        col = mix(col, famCol(0.0), fr.x * 0.92);
+        col = mix(col, famCol(1.0), fr.y * 0.92);
       }
       float petals = 0.5 + 0.5 * cos(ang * np + uClock * 0.35 * (1.0 + c));
       float deep = np < 5.0 ? 0.52 : 0.36;
@@ -256,7 +285,7 @@ void main() {
       if (b.w > 0.5 && b.w < 1.5) dc = dia;
       if (b.w > 1.5) col += mix(uRampB[2], vec3(1.0), 0.3) * line(dia - 0.2, 0.012, px) * 0.95;
       col = mix(col, vec3(0.01, 0.008, 0.03), smoothstep(0.42, 0.14, d) * 0.5);                // a little dark round it, so it reads on bright water
-      col += lc * line(d - 0.3, 0.011, px) * 0.85 * step(s.z, 0.5);
+      if (s.z < 0.5) { vec2 fr = famFrame(q, 0.3, 0.016, px, b.w); col = mix(col, famCol(0.0), fr.x * 0.92); col = mix(col, famCol(1.0), fr.y * 0.92); }      // a light that stays: its frame (round, a diamond, or both)
     }
     lc = mix(lc, tn.x > 0.0 ? vec3(1.0, 0.56, 0.74) : vec3(0.5, 1.0, 0.9), min(1.0, abs(tn.x) * 0.6));     // out of tune: sharp glows rose, flat glows sea green
     float core = s.z > 0.5 ? 0.17 : 0.13;
@@ -268,7 +297,10 @@ void main() {
     if (uDuo > 0.5 && s.w < 0.5) col = mix(col, vec3(1.0), smoothstep(core * 0.5, core * 0.5 - px * 2.0, dc) * 0.85);      // a white-hot heart, so a coloured light reads on coloured water
     if (s.z > 0.5) {                                                         // it can move: a ring to hold
       float dash = b.x > 0.5 ? 0.55 + 0.45 * step(0.5, fract(ang / TAU * 10.0 + uClock * 0.12)) : 0.5;
-      col += lc * line(d - 0.46, b.x > 0.5 ? 0.022 : 0.01, px) * dash;
+      if (uDuo > 0.5) {                                                      // two colours of light: the ring to hold is the light's frame (round, a diamond, or both)
+        vec2 fr = famFrame(q, 0.46, b.x > 0.5 ? 0.024 : 0.014, px, b.w) * (0.45 + 0.55 * dash);
+        col = mix(col, famCol(0.0), fr.x * 0.95); col = mix(col, famCol(1.0), fr.y * 0.95);
+      } else col += lc * line(d - 0.46, b.x > 0.5 ? 0.022 : 0.01, px) * dash;
     }
     if (b.y > 0.5) {                                                         // it can turn: two beads circling it
       float rr = s.z > 0.5 ? 0.46 : 0.36, a = uClock * 1.1;
@@ -276,7 +308,10 @@ void main() {
       col += lc * (smoothstep(0.075, 0.045, length(q - o)) + smoothstep(0.075, 0.045, length(q + o)));
       if (s.z < 0.5) col += lc * line(d - rr, 0.006, px) * 0.4;
     }
-    if (abs(tn.x) > 0.5) col += lc * line(d - (0.29 + 0.045 * tn.w), 0.008, px) * 0.75;                 // out of tune: a thin ring that breathes with its beat
+    if (abs(tn.x) > 0.5) {                                                   // out of tune: a thin ring that breathes with its beat (two colours of light: in the shape of its colour's frame)
+      if (uDuo > 0.5) { vec2 fr = famFrame(q, 0.29 + 0.045 * tn.w, 0.008, px, b.w); col += lc * max(fr.x, fr.y) * 0.75; }
+      else col += lc * line(d - (0.29 + 0.045 * tn.w), 0.008, px) * 0.75;
+    }
     if (tn.y > 1.5) {                                                        // it can be tuned: one bead per pitch in an arc over it, the one it is on lit
       for (int j = 0; j < 3; j++) {
         if (float(j) >= tn.y) break;

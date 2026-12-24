@@ -43,7 +43,19 @@ VOICINGS.colours = {
   scale: ['A3', 'B3', 'C#4', 'D#4', 'E4', 'F#4', 'G#4', 'A4', 'B4', 'C#5', 'D#5', 'E5', 'G#5', 'A5'],
   drone: ['A2', 'E3', 'A3'], wave: 'triangle', waveB: 'sine', shimmer: 12, shimmerB: 7, echo: [0.33, 0.46], stir: 1800, roll: 'braid', answer: false,
 };
+// Drift: G, with no third at all — fifths stacked on fifths (G, D, A, E, B), so the chord never settles: it floats.
+// Soft sine voices with a fifth ringing over them, long repeating echoes that overlap into a haze, and a quiet figure
+// of eight steps that goes round in time with whatever circles in the level (cycleNote): what turns is heard turning.
+// The solve is a round: the notes rise, and the same notes come in again behind them.
+VOICINGS.drift = {
+  buds: ['G3', 'D4', 'A4', 'E4', 'B4', 'G4', 'D5', 'A5'], hollows: ['G2', 'D2', 'G3', 'A2'],
+  scale: ['G3', 'A3', 'B3', 'D4', 'E4', 'G4', 'A4', 'B4', 'D5', 'E5', 'G5', 'A5', 'B5', 'D6'],
+  drone: ['G2', 'D3', 'G3'], wave: 'sine', shimmer: 7, echo: [0.5, 0.58], stir: 1000, roll: 'round', answer: false,
+  cycle: ['G4', 'D5', 'A4', 'E5', 'B4', 'E5', 'A4', 'D5'],
+};
 export const DEFAULT_VOICING = 'first-light';
+/** Chapter 5: the note of step k (0-7) of the level's cycle — a figure that climbs and comes back as the cycle comes round (null where a chapter has none). */
+export const cycleNote = (k, chapter) => { const c = voicing(chapter).cycle; return c ? c[((k % c.length) + c.length) % c.length] : null; };
 export const voicing = id => VOICINGS[id] || VOICINGS[DEFAULT_VOICING];
 
 // (R0 names, kept for the first chapter)
@@ -98,6 +110,7 @@ export function solveRoll(nBuds, chapter) {
   const up = [...own].sort((a, b) => pitch(a) - pitch(b)).concat([`${root}5`, `${fifth}5`, `${root}6`]).filter((n, i, a) => a.indexOf(n) === i).sort((a, b) => pitch(a) - pitch(b));
   if (V.roll === 'tide') { const out = []; for (let lo = 0, hi = up.length - 1; lo <= hi; lo++, hi--) { out.push(up[lo]); if (hi > lo) out.push(up[hi]); } return out; }      // low, high, low, high … closing on the middle
   if (V.roll === 'braid') { const out = []; for (let i = 0; i < up.length; i++) { out.push(up[i]); if (i + 2 < up.length && i % 2 === 0) out.push(up[i + 2]); } return out; }      // two up, one back: a braid
+  if (V.roll === 'round') return [...up, ...up.slice(2)];                      // a round: the same notes come in again behind the first
   return V.roll === 'mirror' ? [...up, ...up.slice(0, -1).reverse()] : up;
 }
 

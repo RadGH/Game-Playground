@@ -214,5 +214,5 @@ test('atAnswer: true only when every light is placed, turned and tuned as the li
   while (P.state.sources[1].pitch !== a.pitch) P.flip(1);
   assert.equal(P.atAnswer(), true);
   const src = readFileSync(new URL('../js/main.js', import.meta.url), 'utf8');
-  assert.match(src, /play\.beatHz\(\) > 0 && play\.atAnswer\(\)\) screens\.line\('Now wait for the water to come round\.'\)/, 'the page says so once the hinted lights are in place and only waiting is left');
+  assert.match(src, /play\.waits\(\) && play\.atAnswer\(\)\) screens\.line\('Now wait for the water to come round\.'\)/, 'the page says so once the hinted lights are in place and only waiting is left');
 });

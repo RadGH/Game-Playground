@@ -6,6 +6,8 @@
 // drag and tap, lights, glass, the four waters, the fold, Save picture, the setup kept over a reload), Calm with
 // Reduce motion, frame times, 0 console errors, no browser popup. Pictures + report.json in shots/r3/.
 //   node prototypes/phaseglass/tests/r3-look.mjs [--phone | --desktop] [--base http://localhost:8401]
+// R4 (chapter 5 is built): the ending as a whole is now checked by tests/r4-look.mjs — here Finish on Prism leads to
+// chapter 4's chapter card, and the ending's card is only the road into Open Water.
 // One browser at a time (tools/browser-guard.cjs holds the machine-wide lock through the Playwright hook).
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
@@ -86,7 +88,7 @@ for (const tag of only) {
 
     await page.goto(`${BASE}/prototypes/phaseglass/?t=${Date.now()}`);
     await page.waitForFunction(() => window.gameEye?.app.levels, null, { timeout: 60000 });
-    await page.evaluate(() => { const A = window.gameEye.app; localStorage.clear(); A.save.warned = true; for (const l of A.levels) if (l.chapter !== 'colours') { A.save.solved[l.id] = { at: 1, moves: 6, seconds: 40 }; A.save.seen[l.chapter] = true; } A.persist(); });
+    await page.evaluate(() => { const A = window.gameEye.app; localStorage.clear(); A.save.warned = true; for (const l of A.levels) if (l.chapter !== 'colours' && l.chapter !== 'drift') { A.save.solved[l.id] = { at: 1, moves: 6, seconds: 40 }; A.save.seen[l.chapter] = true; } A.persist(); });
     await page.reload(); await mode('title'); await page.waitForTimeout(1200);
 
     // ---- the title: Open Water is there (chapter 1 is finished), and the game goes on at chapter 4
@@ -103,8 +105,8 @@ for (const tag of only) {
     check(s.page === 3 && s.mood === 'colours' && map.n === 7 && map.open === 2 && /chapter 4/i.test(map.head) && map.head.includes('Colours'), 'the map opens on chapter 4, Colours: seven levels, two open', JSON.stringify(map));
     check(map.near > 72 && map.l >= 0 && map.r <= W + 0.5 && await noSideScroll(), 'its seven buttons stand apart and on the screen', `${map.near} px`);
     check(map.duo > 0.9 && map.toneN[0] > 0 && map.toneN[1] > 0, 'the map\'s own water is two colours of light', JSON.stringify(map.toneN));
-    await page.evaluate(() => window.gameEye.app.act('page', { page: 4 })); await page.waitForFunction(() => window.gameEye.state().page === 4); await page.waitForTimeout(900); await shot('03-map-still-to-come');
-    check(await page.evaluate(() => document.querySelectorAll('.pg-later').length === 1 && document.querySelector('.pg-later').innerText.includes('Drift') && !document.querySelector('[data-act="ending"]')), 'the last page: Drift still to come, and no ending to watch yet');
+    await page.evaluate(() => window.gameEye.app.act('page', { page: 5 })); await page.waitForFunction(() => window.gameEye.state().page === 5); await page.waitForTimeout(900); await shot('03-map-the-whole-water');
+    check(await page.evaluate(() => document.querySelectorAll('.pg-whole').length === 5 && document.querySelectorAll('.pg-whole.is-done').length === 3 && !document.querySelector('[data-act="ending"]')), 'the last page: the whole water — three chapters done, and no ending to watch yet');
     await page.evaluate(() => window.gameEye.app.act('page', { page: 3 })); await page.waitForFunction(() => window.gameEye.state().page === 3); await page.waitForTimeout(900);
 
     // ---- the passage into chapter 4: the water folds three ways and parts into two colours
@@ -158,31 +160,11 @@ for (const tag of only) {
     run.frames.prismBurst = await frames(2500);
     check(await page.evaluate(() => document.querySelector('[data-next]').innerText.includes('Finish')) && await onScreen('.pg-solved button'), 'the last level offers Finish');
 
-    // ---- the ending
-    await pressTo('[data-act="advance"]', 'ending'); await page.waitForTimeout(2600);
-    s = await eye(); await shot('11-ending-first-light');
-    check(s.ending.part === 0 && s.mood === 'first-light' && s.ending.opened >= 2 && !s.ending.ready && await page.evaluate(() => document.querySelector('[data-end]').hidden && !document.querySelector('.pg-ending').innerText.trim()), 'Finish starts the ending: no words, chapter 1\'s water, its buds waking one by one', JSON.stringify(s.ending));
-    run.frames.ending = await frames(3000);
-    const seen = [s.mood]; let opened = s.ending.opened, mono = true;
-    for (const [at, name] of [[8.6, '12-ending-looking-glasses'], [16.5, '13-ending-slow-tides'], [22.6, '14-ending-colours'], [29.4, '15-ending-ring']]) {
-      await page.waitForFunction(a => window.gameEye.state().ending?.age >= a, at, { timeout: 30000 });
-      s = await eye(); seen.push(s.mood); mono = mono && s.ending.opened >= opened; opened = s.ending.opened; await shot(name);
-    }
-    check(seen.join() === 'first-light,looking-glasses,slow-tides,colours,ending' && mono, 'a part for each chapter in turn, in its own colours, then the ring', seen.join(' → '));
-    const ring = await page.evaluate(() => { const sc = window.gameEye.app.view.uniforms; return { targets: sc.uTgCount.value, fills: [...sc.uTg.value].slice(0, sc.uTgCount.value).map(v => Math.round(v.w)), solve: sc.uSolve.value, burst: window.gameEye.app.view.burst }; });
-    check(ring.targets === 5 && ring.fills.join() === '1,1,1,1,0' && ring.solve > 0 && ring.burst > 0.1 && opened === 33, 'the ring: five buds, four open and gold, the one still to come shut; the water blooms five ways', JSON.stringify(ring));
-    await page.waitForFunction(() => window.gameEye.state().ending?.ready, null, { timeout: 12000 }); await page.waitForTimeout(1600); await shot('16-ending-card');
-    const card = await page.evaluate(() => { const c = document.querySelector('[data-end]'), r = c.getBoundingClientRect(); return { text: c.innerText, done: c.querySelectorAll('.is-done').length, later: c.querySelectorAll('.is-later').length, top: r.top, bottom: r.bottom, seen: window.gameEye.app.save.seen.ending === true, fits: c.scrollHeight <= c.clientHeight + 1 }; });
-    check(card.done === 4 && card.later === 1 && card.text.includes('Drift') && card.text.includes('Still to come') && card.text.includes('29 of 29') && card.seen, 'then its card: four chapters done, Drift still to come, 29 of 29 levels', JSON.stringify({ done: card.done, later: card.later }));
-    check(card.top >= 0 && card.bottom <= H && card.fits && await onScreen('[data-end] button') && await noSideScroll(), 'the card fits the screen; its buttons are thumb-sized', JSON.stringify({ top: card.top, bottom: card.bottom }));
-    await press('[data-act="ending"]'); await page.waitForFunction(() => window.gameEye.state().ending && !window.gameEye.state().ending.ready && window.gameEye.state().ending.age < 3, null, { timeout: 6000 }).catch(() => {});
-    check((await eye()).ending.ready === false, 'Watch again starts it over');
-    await page.waitForTimeout(900); await tapAt(W / 2, H / 2); await page.waitForTimeout(700);
-    check((await eye()).ending.ready === true && await page.evaluate(() => !document.querySelector('[data-end]').hidden), 'a tap brings the card at once');
-    await page.evaluate(() => window.gameEye.app.go('levels', 4)); await page.waitForTimeout(900);
-    check(await page.evaluate(() => !!document.querySelector('.pg-laters [data-act="ending"]')), 'the last page of the map now offers the ending again');
-    await shot('17-map-watch-the-ending');
-    await page.evaluate(() => window.gameEye.app.act('ending')); await mode('ending'); await page.evaluate(() => window.gameEye.app.act('ending-skip')); await page.waitForTimeout(600);
+    // ---- R4: Finish on Prism now leads to the chapter card (chapter 5 follows); the ending itself is in tests/r4-look.mjs
+    await pressTo('[data-act="advance"]', 'chapter'); await page.waitForTimeout(700);
+    check(await page.evaluate(() => /chapter complete/i.test(document.querySelector('.pg-chapter').innerText) && document.querySelector('.pg-chapter').innerText.includes('Colours')), 'Finish on Prism: the chapter card of Colours');
+    await page.evaluate(() => { const A = window.gameEye.app; for (const l of A.levels) if (l.chapter === 'drift') A.save.solved[l.id] = { at: 1, moves: 6, seconds: 40 }; A.save.seen.drift = true; A.persist(); A.act('ending'); });
+    await mode('ending'); await page.evaluate(() => window.gameEye.app.act('ending-skip')); await page.waitForTimeout(900);
 
     // ---- Open Water
     await pressTo('[data-end] [data-act="free"]', 'free'); await page.waitForTimeout(1500); await shot('18-open-water');

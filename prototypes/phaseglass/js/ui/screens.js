@@ -1,9 +1,11 @@
-// Phaseglass screens: the first-visit card, the title, the level list, the play HUD (with the solved card) and the
-// chapter-complete card. Each is its own screen with one job; buttons carry data-act and main.js decides what they do.
+// Phaseglass screens: the first-visit card, the title, the map of levels (one chapter a page; the buds and the water are
+// drawn by the picture, the buttons here sit on them), the play HUD (with the solved card), the passage into a new
+// chapter and the chapter-complete card. Each is its own screen with one job; buttons carry data-act and main.js decides what they do.
 import { fmt } from '../../../../shared/format.js';
 import { icon } from './icons.js';
 import { paintThumb } from './thumb.js';
 import { controlsLine } from '../input.js';
+import { mapLayout } from '../render/scenes.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const minutes = s => (s < 90 ? `${fmt(Math.max(1, Math.round(s)), { decimals: 0 })} s` : `${fmt(Math.round(s / 60), { decimals: 0 })} min`);
@@ -17,6 +19,7 @@ export function createScreens(app) {
     <section class="pg-screen pg-title" data-screen="title" hidden></section>
     <section class="pg-screen pg-levels" data-screen="levels" hidden></section>
     <div class="pg-hud" data-screen="play" hidden></div>
+    <section class="pg-screen pg-passage" data-screen="passage" hidden></section>
     <section class="pg-screen pg-chapter" data-screen="chapter" hidden></section>`;
   const el = name => ui.querySelector(`[data-screen="${name}"]`);
   const S = {};
@@ -65,28 +68,60 @@ export function createScreens(app) {
   };
   S.newsDot = n => { for (const d of document.querySelectorAll('.pg-dot')) d.hidden = !(n > 0); };
 
-  // ---- levels
-  S.levels = () => {
-    const open = app.openSet(), solved = app.save.solved, book = app.book;
-    const chapters = book.chapters.map((ch, c) => {
-      const lvls = app.levels.filter(l => l.chapter === ch.id), done = lvls.filter(l => solved[l.id]).length;
-      return `<article class="pg-chap">
-        <header><small class="pg-eyebrow">Chapter ${c + 1}</small><h3>${esc(ch.name)}</h3><p>${esc(ch.line)}</p><span class="pg-count">${done} of ${lvls.length}</span></header>
-        <div class="pg-nodes">${lvls.map(l => {
-          const state = solved[l.id] ? 'solved' : open.has(l.id) ? 'open' : 'locked';
-          return `<button type="button" class="pg-node is-${state}" data-act="level" data-level="${esc(l.id)}" ${state === 'locked' ? 'disabled' : ''} ${l.id === app.nextLevel()?.id ? 'data-first' : ''} aria-label="${l.no}. ${esc(l.name)}${state === 'solved' ? ', solved' : state === 'locked' ? ', locked' : ''}">
-            <span class="pg-node-pic"><canvas width="96" height="96" data-thumb="${esc(l.id)}"></canvas><i>${state === 'solved' ? icon('check', 18) : state === 'locked' ? icon('lock', 18) : l.no}</i></span>
-            <span class="pg-node-name">${esc(l.name)}</span></button>`;
-        }).join('')}</div></article>`;
-    }).join('');
-    const later = (book.later || []).map((ch, i) => `<li class="pg-later"><small class="pg-eyebrow">Chapter ${book.chapters.length + i + 1}</small><b>${esc(ch.name)}</b><span>${esc(ch.line)}</span><em>Later</em></li>`).join('');
+  // ---- levels: a living map. One chapter a page; the last page lists what is still to come.
+  S.map = { page: 0, nodes: [], chapter: null };
+  S.pages = () => [...app.book.chapters.map(ch => ({ kind: 'chapter', ch })), ...((app.book.later || []).length ? [{ kind: 'later' }] : [])];
+  S.levels = (page = null) => {
+    const open = app.openSet(), solved = app.save.solved, book = app.book, pages = S.pages(), next = app.nextLevel();
+    if (page == null) page = Math.max(0, book.chapters.findIndex(c => c.id === next?.chapter));
+    page = Math.min(pages.length - 1, Math.max(0, page));
+    const P = pages[page], ch = P.ch || null, c = ch ? book.chapters.indexOf(ch) : -1;
+    const lvls = ch ? app.levels.filter(l => l.chapter === ch.id) : [], done = lvls.filter(l => solved[l.id]).length;
+    const head = ch
+      ? `<small class="pg-eyebrow">Chapter ${c + 1}</small><h3>${esc(ch.name)}</h3><p>${esc(ch.line)}</p><span class="pg-count">${done} of ${lvls.length}</span>`
+      : `<small class="pg-eyebrow">Later</small><h3>Still to come</h3><p>More water, further out.</p>`;
+    const later = ch ? '' : `<ul class="pg-laters">${(book.later || []).map((l, i) => `<li class="pg-later" data-mood="${esc(l.id)}"><small class="pg-eyebrow">Chapter ${book.chapters.length + i + 1}</small><b>${esc(l.name)}</b><span>${esc(l.line)}</span><em>Later</em></li>`).join('')}</ul>`;
     el('levels').innerHTML = `
       <header class="pg-bar"><button type="button" class="pg-round" data-act="title" aria-label="Back to the title">${icon('back')}</button><h2>Levels</h2><button type="button" class="pg-round" data-act="menu" aria-label="Menu">${icon('menu')}</button></header>
-      <div class="pg-levels-body">${chapters}${later ? `<h4 class="pg-later-head">Still to come</h4><ul class="pg-laters">${later}</ul>` : ''}</div>`;
-    for (const cv of el('levels').querySelectorAll('[data-thumb]')) {
-      const lv = app.levels.find(l => l.id === cv.dataset.thumb);
-      paintThumb(cv, lv, { solved: !!solved[lv.id], dim: solved[lv.id] ? 1 : open.has(lv.id) ? 0.75 : 0.3 });
-    }
+      <div class="pg-map-head" data-map-head>${head}</div>
+      <svg class="pg-map-path" data-map-path aria-hidden="true"></svg>
+      <div class="pg-nodes" data-nodes>${lvls.map(l => {
+        const state = solved[l.id] ? 'solved' : open.has(l.id) ? 'open' : 'locked';
+        return `<button type="button" class="pg-node is-${state}" data-act="level" data-level="${esc(l.id)}" ${state === 'locked' ? 'disabled' : ''} ${l.id === next?.id ? 'data-first' : ''} aria-label="${l.no}. ${esc(l.name)}${state === 'solved' ? ', solved' : state === 'locked' ? ', locked' : ''}">
+          <span class="pg-node-pic"><i>${state === 'locked' ? icon('lock', 16) : l.no}</i></span>
+          <span class="pg-node-name">${esc(l.name)}</span></button>`;
+      }).join('')}</div>
+      ${later}
+      <nav class="pg-pager" data-pager aria-label="Chapters">
+        <button type="button" class="pg-round" data-act="page-prev" aria-label="The chapter before" ${page === 0 ? 'disabled' : ''}>${icon('back')}${key('Q', 'LB')}</button>
+        <div class="pg-pagedots">${pages.map((p, i) => `<button type="button" class="pg-pagedot" data-act="page" data-page="${i}" aria-label="${p.ch ? `Chapter ${i + 1}: ${esc(p.ch.name)}` : 'Still to come'}" ${i === page ? 'aria-current="true"' : ''}><i></i></button>`).join('')}</div>
+        <button type="button" class="pg-round" data-act="page-next" aria-label="The chapter after" ${page === pages.length - 1 ? 'disabled' : ''} ${ch && !lvls.some(l => l.id === next?.id) ? 'data-first' : ''}>${icon('next')}${key('E', 'RB')}</button>
+      </nav>`;
+    const spots = ch ? mapLayout(ch.map || 'path', lvls.length) : [];
+    S.map = { page, chapter: ch?.id || null, mood: ch?.id || book.later?.[0]?.id || null, nodes: lvls.map((l, i) => ({ id: l.id, x: spots[i][0], y: spots[i][1], state: solved[l.id] ? 'solved' : open.has(l.id) ? 'open' : 'locked' })) };
+    S.placeMap();
+    const first = el('levels').querySelector('[data-first]:not(:disabled)') || el('levels').querySelector('.pg-pagedot[aria-current]');
+    if (first && app.input?.device !== 'touch') try { first.focus({ preventScroll: true }); } catch { /* not focusable */ }
+  };
+  /** How much of the screen the map's own chrome takes (the picture fits the water between). */
+  S.mapReserve = () => {
+    const h = el('levels').querySelector('[data-map-head]'), p = el('levels').querySelector('[data-pager]');
+    if (!h || !p || el('levels').hidden) return null;
+    return { top: h.getBoundingClientRect().bottom + 26, bottom: innerHeight - p.getBoundingClientRect().top + 30 };
+  };
+  /** Put each level's button on its bud (after the picture has been sized), and draw the thread between them. */
+  S.placeMap = () => {
+    const box = el('levels'), nodes = S.map.nodes;
+    if (!nodes.length) return;
+    const pts = nodes.map(n => app.view.toScreen(n.x, n.y));
+    [...box.querySelectorAll('.pg-node')].forEach((b, i) => { b.style.left = `${pts[i][0]}px`; b.style.top = `${pts[i][1]}px`; });
+    const svg = box.querySelector('[data-map-path]');
+    svg.setAttribute('viewBox', `0 0 ${innerWidth} ${innerHeight}`);
+    svg.innerHTML = pts.slice(1).map((p, i) => {
+      const q = pts[i], d = Math.hypot(p[0] - q[0], p[1] - q[1]) || 1, r = 0.6 * app.view.scale + 5, ux = (p[0] - q[0]) / d, uy = (p[1] - q[1]) / d;
+      const lit = nodes[i].state === 'solved' && nodes[i + 1].state !== 'locked';
+      return d > r * 2 ? `<line x1="${(q[0] + ux * r).toFixed(1)}" y1="${(q[1] + uy * r).toFixed(1)}" x2="${(p[0] - ux * r).toFixed(1)}" y2="${(p[1] - uy * r).toFixed(1)}" class="${lit ? 'is-lit' : ''}"/>` : '';
+    }).join('');
   };
 
   // ---- play HUD
@@ -95,13 +130,15 @@ export function createScreens(app) {
     el('play').innerHTML = `
       <header class="pg-top">
         <button type="button" class="pg-round" data-act="menu" aria-label="Menu">${icon('menu')}${key('Esc', 'Start')}</button>
-        <div class="pg-where"><small>${esc(lv.chapterName)} · ${lv.no} of ${lv.of}</small><b>${esc(lv.name)}</b></div>
+        <div class="pg-where"><small>${esc(lv.chapterName)} · ${lv.no} of ${lv.of}</small><b>${esc(lv.name)}</b>
+          <div class="pg-pips" data-pips role="img" aria-label="">${lv.targets.map(t => `<i class="pg-pip ${t.want === 'still' ? 'is-hollow' : 'is-bud'}"></i>`).join('')}</div></div>
         <button type="button" class="pg-round" data-act="restart" aria-label="Start over">${icon('restart')}${key('R', 'X')}</button>
       </header>
       <div class="pg-foot">
         <p class="pg-line" data-line>${esc(lv.hint || '')}</p>
         <p class="pg-keys" data-keys></p>
       </div>
+      <button type="button" class="pg-hintbtn" data-act="hint" data-hintbtn hidden>${icon('hint', 20)}<span>Hint</span>${key('H', 'Y')}</button>
       <div class="pg-solved" data-solved hidden>
         <small class="pg-eyebrow">Solved</small><b>${esc(lv.name)}</b>
         <div class="pg-solved-row">
@@ -113,29 +150,84 @@ export function createScreens(app) {
   };
   S.device = d => { document.documentElement.dataset.device = d; const k = el('play').querySelector('[data-keys]'); if (k) k.textContent = controlsLine(d); };
   S.line = text => { const p = el('play').querySelector('[data-line]'); if (p) { p.textContent = text; p.classList.remove('is-new'); void p.offsetWidth; p.classList.add('is-new'); } };
+  /**
+   * The row of pips under the level's name: one per target, each filling as its target nears content (a bud's light,
+   * a hollow's stillness), glowing once it is, whole once it has held. The same numbers the picture draws on the targets.
+   */
+  S.pips = (near, charges) => {
+    const row = el('play').querySelector('[data-pips]');
+    if (!row) return;
+    let ok = 0;
+    [...row.children].forEach((p, i) => {
+      const v = Math.round((near[i] || 0) * 20) / 20, full = (charges[i] || 0) >= 1, there = (near[i] || 0) >= 1;
+      if (there) ok++;
+      if (p.dataset.v !== String(v)) { p.dataset.v = String(v); p.style.setProperty('--v', v); }
+      p.classList.toggle('is-there', there); p.classList.toggle('is-full', full);
+    });
+    const text = `${ok} of ${near.length} content`;
+    if (row.getAttribute('aria-label') !== text) row.setAttribute('aria-label', text);
+  };
+  /** The Hint button: it comes in once a level has taken a while (main.js decides), and leaves when the hint is showing. */
+  S.hintOffer = on => { const b = el('play').querySelector('[data-hintbtn]'); if (b && b.hidden === on) b.hidden = !on; };
   S.solved = on => {
     const box = el('play').querySelector('[data-solved]'), foot = el('play').querySelector('.pg-foot');
     if (!box) return;
     box.hidden = !on; if (foot) foot.hidden = on;
+    if (on) S.hintOffer(false);
     if (on && app.input?.device !== 'touch') try { box.querySelector('[data-next]').focus({ preventScroll: true }); } catch { /* gone */ }
   };
 
   // ---- chapter complete
   S.chapter = ch => {
     const lvls = app.levels.filter(l => l.chapter === ch.id), rows = lvls.map(l => app.save.solved[l.id]).filter(Boolean);
-    const secs = rows.reduce((a, r) => a + r.seconds, 0), moves = rows.reduce((a, r) => a + r.moves, 0), nextCh = app.book.later?.[0];
+    const secs = rows.reduce((a, r) => a + r.seconds, 0), moves = rows.reduce((a, r) => a + r.moves, 0);
+    const built = app.book.chapters[app.book.chapters.indexOf(ch) + 1], nextCh = built || app.book.later?.[0];
+    const about = nextCh ? esc(nextCh.line.replace(/\.$/, '').replace(/^./, c => c.toLowerCase())) : '';
     el('chapter').innerHTML = `<div class="pg-card pg-card-wide">
       <small class="pg-eyebrow">Chapter complete</small>
       <h2>${esc(ch.name)}</h2>
       <div class="pg-strip">${lvls.map(l => `<canvas width="72" height="72" data-thumb="${esc(l.id)}" aria-label="${esc(l.name)}"></canvas>`).join('')}</div>
       <dl class="pg-stats"><div><dt>Levels</dt><dd>${rows.length} of ${lvls.length}</dd></div><div><dt>Time</dt><dd>${minutes(secs)}</dd></div><div><dt>Moves</dt><dd>${fmt(moves, { decimals: 0 })}</dd></div></dl>
-      ${nextCh ? `<p>Next comes <b>${esc(nextCh.name)}</b>: ${esc(nextCh.line.replace(/\.$/, '').replace(/^./, c => c.toLowerCase()))}. It arrives in a later update.</p>` : ''}
-      <div class="pg-choice"><button type="button" class="pg-btn" data-act="title">${icon('home', 18)}<span><b>Title</b></span></button><button type="button" class="pg-btn pg-main" data-act="levels" data-first>${icon('levels', 18)}<span><b>Levels</b></span></button></div>
+      ${nextCh ? `<p>Next comes <b>${esc(nextCh.name)}</b>: ${about}.${built ? '' : ' It arrives in a later update.'}</p>` : ''}
+      <div class="pg-choice">${built
+        ? `<button type="button" class="pg-btn" data-act="levels">${icon('levels', 18)}<span><b>Levels</b></span></button><button type="button" class="pg-btn pg-main" data-act="chapter-next" data-chapter="${esc(built.id)}" data-first><span><b>Go on</b></span>${icon('next', 18)}</button>`
+        : `<button type="button" class="pg-btn" data-act="title">${icon('home', 18)}<span><b>Title</b></span></button><button type="button" class="pg-btn pg-main" data-act="levels" data-first>${icon('levels', 18)}<span><b>Levels</b></span></button>`}</div>
     </div>`;
-    for (const cv of el('chapter').querySelectorAll('[data-thumb]')) paintThumb(cv, app.levels.find(l => l.id === cv.dataset.thumb), { solved: true });
+    for (const cv of el('chapter').querySelectorAll('[data-thumb]')) paintThumb(cv, app.levels.find(l => l.id === cv.dataset.thumb), { solved: true, mood: ch.id });
   };
 
+  // ---- the passage into a new chapter: the water folds behind this; the card comes in after a moment (main.js: passageReady)
+  S.passage = ch => {
+    const c = app.book.chapters.indexOf(ch);
+    el('passage').innerHTML = `<button type="button" class="pg-pass-skip" data-act="passage-skip" aria-label="Show the chapter"></button>
+      <div class="pg-pass-card" data-pass hidden>
+        <small class="pg-eyebrow">Chapter ${c + 1}</small>
+        <h2>${esc(ch.name)}</h2>
+        <p>${esc(ch.line)}</p>
+        <button type="button" class="pg-btn pg-main" data-act="enter"><span><b>Enter</b></span>${icon('next', 18)}</button>
+      </div>`;
+  };
+  S.passageReady = () => {
+    const card = el('passage').querySelector('[data-pass]');
+    if (!card || !card.hidden) return;
+    card.hidden = false; el('passage').querySelector('.pg-pass-skip').hidden = true;
+    if (app.input?.device !== 'touch') try { card.querySelector('[data-act="enter"]').focus({ preventScroll: true }); } catch { /* gone */ }
+  };
+
+  // a sideways swipe on the map turns the page
+  let swipe = null;
+  el('levels').addEventListener('pointerdown', e => { swipe = { x: e.clientX, y: e.clientY, id: e.pointerId }; });
+  // (a sideways swipe is ours, not the browser's: left to it, the lift starts a fling that swallows the next tap)
+  let touch0 = null;
+  el('levels').addEventListener('touchstart', e => { const t = e.touches[0]; touch0 = t ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
+  el('levels').addEventListener('touchmove', e => { const t = e.touches[0]; if (touch0 && t && e.cancelable && Math.abs(t.clientX - touch0.x) > Math.abs(t.clientY - touch0.y)) e.preventDefault(); }, { passive: false });
+  el('levels').addEventListener('pointerup', e => {
+    if (!swipe || swipe.id !== e.pointerId) return;
+    const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; swipe = null;
+    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.6) { S.swiped = performance.now(); app.act(dx < 0 ? 'page-next' : 'page-prev'); }
+  });
   ui.addEventListener('click', e => {
+    if (S.swiped && performance.now() - S.swiped < 350) return;               // the lift that ended a swipe is not also a press
     const b = e.target.closest('[data-act]');
     if (!b || b.disabled) return;
     app.act(b.dataset.act, b.dataset);

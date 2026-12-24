@@ -1,10 +1,11 @@
 {
- "_doc": "Phaseglass levels. Units: the field is 9 wide and 16 tall, origin in the middle, y down. A light: x, y, move (fixed | free | rail [x1, y1, x2, y2]), flips (may be tapped to turn its ripples inside out). A target wants \"bright\" (a bud) or \"still\" (a hollow). answer = one known solution per light (null = stays). Made by tools/make-levels.mjs; hand edits are fine (tests/levels.test.mjs checks this file).",
+ "_doc": "Phaseglass levels. Units: the field is 9 wide and 16 tall, origin in the middle, y down. A light: x, y, move (fixed | free | rail [x1, y1, x2, y2]), flips (may be tapped to turn its ripples inside out). A mirror: a line x1, y1 → x2, y2 that lights the side to its left; ray 1 = it starts at (x1, y1), ray 2 = it ends at (x2, y2) (two of those from one point make a wedge); soft = dark glass, its image is turned inside out. wavelength = the ripple spacing of this level; mirrorDepth = how many times images are mirrored again (facing mirrors). A target wants \"bright\" (a bud) or \"still\" (a hollow). answer = one known solution per light (null = stays). A chapter: map = how its levels stand on the Levels screen (path | rose). Made by tools/make-levels.mjs; hand edits are fine (tests/levels.test.mjs checks this file).",
  "chapters": [
   {
    "id": "first-light",
    "name": "First Light",
    "line": "Two lights, and the water between them.",
+   "map": "path",
    "levels": [
     {
      "id": "two-stones",
@@ -188,9 +189,9 @@
       }
      ],
      "targets": [
-      { "x": 3.5, "y": 2.6, "want": "bright" },
-      { "x": 2.7, "y": -0.4, "want": "bright" },
-      { "x": -0.3, "y": 0.8, "want": "still" }
+      { "x": -1.5, "y": -5.2, "want": "bright" },
+      { "x": 3.1, "y": -4.2, "want": "bright" },
+      { "x": -0.6, "y": 3.5, "want": "still" }
      ]
     },
     {
@@ -211,9 +212,9 @@
       }
      ],
      "targets": [
-      { "x": 1.2, "y": 0.5, "want": "bright" },
-      { "x": 3.3, "y": -1.8, "want": "bright" },
-      { "x": 0.4, "y": -3.2, "want": "still" }
+      { "x": 2.6, "y": 0.3, "want": "bright" },
+      { "x": -1.6, "y": -0.7, "want": "bright" },
+      { "x": 1.1, "y": 2.6, "want": "still" }
      ],
      "mirrors": [
       {
@@ -259,9 +260,9 @@
       }
      ],
      "targets": [
-      { "x": 3.2, "y": 4.7, "want": "bright" },
-      { "x": 1.9, "y": 3.6, "want": "bright" },
-      { "x": 2, "y": -1.4, "want": "still" }
+      { "x": 2, "y": 3.8, "want": "bright" },
+      { "x": 1.3, "y": -3.7, "want": "bright" },
+      { "x": -1, "y": 4.6, "want": "still" }
      ],
      "mirrors": [
       {
@@ -273,14 +274,332 @@
      ]
     }
    ]
-  }
- ],
- "later": [
+  },
   {
    "id": "looking-glasses",
    "name": "Looking Glasses",
-   "line": "Two mirrors make a ring of lights."
-  },
+   "line": "Two mirrors make a ring of lights.",
+   "map": "rose",
+   "levels": [
+    {
+     "id": "corner",
+     "name": "Corner",
+     "hint": "Two mirrors hold three more lights.",
+     "sources": [
+      {
+       "x": 0,
+       "y": 4.6,
+       "move": "free"
+      }
+     ],
+     "answer": [
+      {
+       "x": -2.719,
+       "y": 1.771
+      }
+     ],
+     "targets": [
+      { "x": -3.6, "y": 4.6, "want": "bright" },
+      { "x": 0.6, "y": 0.8, "want": "bright" }
+     ],
+     "wavelength": 2.6,
+     "mirrors": [
+      {
+       "x1": -14.14213562373095,
+       "y1": 12.74213562373095,
+       "x2": 0,
+       "y2": -1.4,
+       "ray": 2
+      },
+      {
+       "x1": 0,
+       "y1": -1.4,
+       "x2": 14.14213562373095,
+       "y2": 12.74213562373095,
+       "ray": 1
+      }
+     ]
+    },
+    {
+     "id": "sixfold",
+     "name": "Sixfold",
+     "hint": "",
+     "sources": [
+      {
+       "x": 0,
+       "y": 5,
+       "move": "free"
+      }
+     ],
+     "answer": [
+      {
+       "x": -1.346,
+       "y": 0.772
+      }
+     ],
+     "targets": [
+      { "x": -2.1, "y": 3.4, "want": "bright" },
+      { "x": -2.8, "y": 5.2, "want": "bright" },
+      { "x": 0.3, "y": 0.1, "want": "still" }
+     ],
+     "wavelength": 2.6,
+     "mirrors": [
+      {
+       "x1": -9.999999999999998,
+       "y1": 15.120508075688775,
+       "x2": 0,
+       "y2": -2.2,
+       "ray": 2
+      },
+      {
+       "x1": 0,
+       "y1": -2.2,
+       "x2": 9.999999999999998,
+       "y2": 15.120508075688775,
+       "ray": 1
+      }
+     ]
+    },
+    {
+     "id": "snowflake",
+     "name": "Snowflake",
+     "hint": "",
+     "sources": [
+      {
+       "x": -2.5,
+       "y": 3.4,
+       "move": "rail",
+       "rail": [
+        -2.5,
+        3.4,
+        2.5,
+        3.4
+       ]
+      },
+      {
+       "x": 0,
+       "y": 0.4,
+       "move": "fixed"
+      }
+     ],
+     "answer": [
+      {
+       "x": -0.41,
+       "y": 3.4
+      },
+      null
+     ],
+     "targets": [
+      { "x": -0.8, "y": 1.9, "want": "bright" },
+      { "x": 2.1, "y": 5, "want": "bright" },
+      { "x": -1.2, "y": 4.4, "want": "still" }
+     ],
+     "wavelength": 2.6,
+     "mirrors": [
+      {
+       "x1": -9.999999999999998,
+       "y1": 15.120508075688775,
+       "x2": 0,
+       "y2": -2.2,
+       "ray": 2
+      },
+      {
+       "x1": 0,
+       "y1": -2.2,
+       "x2": 9.999999999999998,
+       "y2": 15.120508075688775,
+       "ray": 1
+      }
+     ]
+    },
+    {
+     "id": "dark-glass",
+     "name": "Dark Glass",
+     "hint": "Dark glass turns its light inside out.",
+     "sources": [
+      {
+       "x": 1.2,
+       "y": 4.8,
+       "move": "free"
+      }
+     ],
+     "answer": [
+      {
+       "x": 3.44,
+       "y": 3.76
+      }
+     ],
+     "targets": [
+      { "x": 2.5, "y": 5.1, "want": "bright" },
+      { "x": -0.3, "y": 0, "want": "bright" },
+      { "x": 0.5, "y": 3.5, "want": "still" }
+     ],
+     "wavelength": 2.6,
+     "mirrors": [
+      {
+       "x1": -14.14213562373095,
+       "y1": 12.74213562373095,
+       "x2": 0,
+       "y2": -1.4,
+       "ray": 2,
+       "soft": true
+      },
+      {
+       "x1": 0,
+       "y1": -1.4,
+       "x2": 14.14213562373095,
+       "y2": 12.74213562373095,
+       "ray": 1
+      }
+     ]
+    },
+    {
+     "id": "hall-of-two",
+     "name": "Hall of Two",
+     "hint": "Facing mirrors go on and on.",
+     "sources": [
+      {
+       "x": -3,
+       "y": 1.6,
+       "move": "free"
+      },
+      {
+       "x": 2.4,
+       "y": -1.2,
+       "move": "fixed"
+      }
+     ],
+     "answer": [
+      {
+       "x": -1.63,
+       "y": -1.25
+      },
+      null
+     ],
+     "targets": [
+      { "x": -0.8, "y": 1.4, "want": "bright" },
+      { "x": 1.3, "y": -1.3, "want": "bright" },
+      { "x": -3.3, "y": -1.5, "want": "still" }
+     ],
+     "wavelength": 2.6,
+     "mirrors": [
+      {
+       "x1": -8,
+       "y1": -2.9,
+       "x2": 8,
+       "y2": -2.9
+      },
+      {
+       "x1": 8,
+       "y1": 2.9,
+       "x2": -8,
+       "y2": 2.9
+      }
+     ],
+     "mirrorDepth": 3
+    },
+    {
+     "id": "twelvefold",
+     "name": "Twelvefold",
+     "hint": "",
+     "sources": [
+      {
+       "x": 0,
+       "y": 5.2,
+       "move": "free"
+      }
+     ],
+     "answer": [
+      {
+       "x": -2.14,
+       "y": 4.95
+      }
+     ],
+     "targets": [
+      { "x": 0.2, "y": 0.3, "want": "bright" },
+      { "x": -0.8, "y": 2.9, "want": "bright" },
+      { "x": 1.2, "y": 4.1, "want": "still" }
+     ],
+     "wavelength": 2.6,
+     "mirrors": [
+      {
+       "x1": -5.176380902050415,
+       "y1": 14.518516525781365,
+       "x2": 0,
+       "y2": -4.8,
+       "ray": 2
+      },
+      {
+       "x1": 0,
+       "y1": -4.8,
+       "x2": 5.176380902050415,
+       "y2": 14.518516525781365,
+       "ray": 1
+      }
+     ]
+    },
+    {
+     "id": "rose-window",
+     "name": "Rose Window",
+     "hint": "",
+     "sources": [
+      {
+       "x": -1.6,
+       "y": 5.2,
+       "move": "free",
+       "flips": true
+      },
+      {
+       "x": 2.5,
+       "y": 3.2,
+       "move": "rail",
+       "rail": [
+        2.5,
+        3.2,
+        -2.5,
+        3.2
+       ]
+      }
+     ],
+     "answer": [
+      {
+       "x": -1.987,
+       "y": 1.882,
+       "flip": true
+      },
+      {
+       "x": 0.53,
+       "y": 3.2
+      }
+     ],
+     "targets": [
+      { "x": -3.3, "y": 5.1, "want": "bright" },
+      { "x": 0.6, "y": 1.6, "want": "bright" },
+      { "x": -0.3, "y": 5.1, "want": "bright" },
+      { "x": 2.2, "y": 5.1, "want": "still" }
+     ],
+     "wavelength": 2.6,
+     "mirrors": [
+      {
+       "x1": -9.999999999999998,
+       "y1": 15.120508075688775,
+       "x2": 0,
+       "y2": -2.2,
+       "ray": 2
+      },
+      {
+       "x1": 0,
+       "y1": -2.2,
+       "x2": 9.999999999999998,
+       "y2": 15.120508075688775,
+       "ray": 1
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "later": [
   {
    "id": "colours",
    "name": "Colours",

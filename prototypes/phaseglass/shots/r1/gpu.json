@@ -1,0 +1,156 @@
+{
+ "card": "ANGLE (NVIDIA, NVIDIA GeForce RTX 3080 Ti (0x00002208) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+ "timer": true,
+ "rows": [
+  {
+   "state": "play",
+   "quality": "low",
+   "visuals": "calm",
+   "pixels": "390 x 844",
+   "megapixels": 0.33,
+   "gpuMs": 0.04,
+   "samples": 40,
+   "calls": 1
+  },
+  {
+   "state": "play",
+   "quality": "low",
+   "visuals": "vivid",
+   "pixels": "390 x 844",
+   "megapixels": 0.33,
+   "gpuMs": 0.208,
+   "samples": 40,
+   "calls": 1
+  },
+  {
+   "state": "play",
+   "quality": "low",
+   "visuals": "wild",
+   "pixels": "390 x 844",
+   "megapixels": 0.33,
+   "gpuMs": 0.275,
+   "samples": 40,
+   "calls": 1
+  },
+  {
+   "state": "play",
+   "quality": "medium",
+   "visuals": "calm",
+   "pixels": "585 x 1266",
+   "megapixels": 0.74,
+   "gpuMs": 0.819,
+   "samples": 40,
+   "calls": 1
+  },
+  {
+   "state": "play",
+   "quality": "medium",
+   "visuals": "vivid",
+   "pixels": "585 x 1266",
+   "megapixels": 0.74,
+   "gpuMs": 0.985,
+   "samples": 40,
+   "calls": 1
+  },
+  {
+   "state": "play",
+   "quality": "medium",
+   "visuals": "wild",
+   "pixels": "585 x 1266",
+   "megapixels": 0.74,
+   "gpuMs": 1.005,
+   "samples": 40,
+   "calls": 1
+  },
+  {
+   "state": "play",
+   "quality": "high",
+   "visuals": "calm",
+   "pixels": "780 x 1688",
+   "megapixels": 1.32,
+   "gpuMs": 1.431,
+   "samples": 40,
+   "calls": 1
+  },
+  {
+   "state": "play",
+   "quality": "high",
+   "visuals": "vivid",
+   "pixels": "780 x 1688",
+   "megapixels": 1.32,
+   "gpuMs": 1.804,
+   "samples": 40,
+   "calls": 1
+  },
+  {
+   "state": "play",
+   "quality": "high",
+   "visuals": "wild",
+   "pixels": "780 x 1688",
+   "megapixels": 1.32,
+   "gpuMs": 1.906,
+   "samples": 40,
+   "calls": 1
+  },
+  {
+   "state": "solve",
+   "quality": "low",
+   "visuals": "vivid",
+   "pixels": "390 x 844",
+   "megapixels": 0.33,
+   "gpuMs": 0.292,
+   "samples": 40,
+   "calls": 1
+  },
+  {
+   "state": "solve",
+   "quality": "low",
+   "visuals": "wild",
+   "pixels": "390 x 844",
+   "megapixels": 0.33,
+   "gpuMs": 0.291,
+   "samples": 40,
+   "calls": 1
+  },
+  {
+   "state": "solve",
+   "quality": "medium",
+   "visuals": "vivid",
+   "pixels": "585 x 1266",
+   "megapixels": 0.74,
+   "gpuMs": 0.989,
+   "samples": 40,
+   "calls": 1
+  },
+  {
+   "state": "solve",
+   "quality": "medium",
+   "visuals": "wild",
+   "pixels": "585 x 1266",
+   "megapixels": 0.74,
+   "gpuMs": 1.01,
+   "samples": 40,
+   "calls": 1
+  },
+  {
+   "state": "solve",
+   "quality": "high",
+   "visuals": "vivid",
+   "pixels": "780 x 1688",
+   "megapixels": 1.32,
+   "gpuMs": 1.797,
+   "samples": 40,
+   "calls": 1
+  },
+  {
+   "state": "solve",
+   "quality": "high",
+   "visuals": "wild",
+   "pixels": "780 x 1688",
+   "megapixels": 1.32,
+   "gpuMs": 1.892,
+   "samples": 40,
+   "calls": 1
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 // Phaseglass levels: reading the level file, the starting state of a level, which levels are open. Pure.
-import { FIELD, MAX_EMITTERS, MAX_TARGETS, emitters, clampSource, canMove, mirrorSide } from './field.js';
+import { FIELD, MAX_EMITTERS, MAX_TARGETS, emitters, clampSource, canMove, mirrorSide, mirrorDist } from './field.js';
 
 /** The state a level starts in: every light at its listed spot, unflipped unless the level says so. */
 export function startState(level) {
@@ -21,8 +21,14 @@ export function levelProblems(level) {
   for (const [i, s] of (level.sources || []).entries()) {
     if (!['free', 'rail', 'ring', 'fixed'].includes(s.move)) bad(`light ${i}: move "${s.move}"`);
     if (s.move === 'rail' && !(Array.isArray(s.rail) && s.rail.length === 4)) bad(`light ${i}: a rail light needs rail [x1, y1, x2, y2]`);
-    if (canMove(s)) { const [x, y] = clampSource(s, s.x, s.y); if (Math.hypot(x - s.x, y - s.y) > 1e-6) bad(`light ${i} does not start where it may be`); }
+    if (canMove(s)) { const [x, y] = clampSource(s, s.x, s.y, level.mirrors); if (Math.hypot(x - s.x, y - s.y) > 1e-6) bad(`light ${i} does not start where it may be`); }
     if (Math.abs(s.x) > FIELD.w / 2 || Math.abs(s.y) > FIELD.h / 2) bad(`light ${i} is off the field`);
+    for (const m of level.mirrors || []) {
+      if (mirrorDist(s.x, s.y, m) < 0.2) bad(`light ${i} starts on or behind a mirror`);
+      if (s.rail && (mirrorDist(s.rail[0], s.rail[1], m) < 0.2 || mirrorDist(s.rail[2], s.rail[3], m) < 0.2)) bad(`light ${i}: its rail crosses a mirror`);
+    }
+    const a = level.answer?.[i];
+    if (a && s.move === 'free' && a.x != null) { const [x, y] = clampSource(s, a.x, a.y, level.mirrors); if (Math.hypot(x - a.x, y - a.y) > 1e-3) bad(`light ${i}: the listed answer is not somewhere it may be`); }
   }
   for (const [i, t] of (level.targets || []).entries()) {
     if (!['bright', 'still'].includes(t.want)) bad(`target ${i}: want "${t.want}"`);

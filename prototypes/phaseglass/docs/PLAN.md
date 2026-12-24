@@ -45,10 +45,16 @@ calm at the same time. Each bud is a note: the solved picture is a chord.
 ## 3. Rules (one copy: `js/rules/field.js`)
 
 - Field: 9 × 16 units, origin in the middle, y down. One wavelength per colour (2 units in chapter 1).
-- Brightness at a point = |Σ ± e^(i·2π·d/λ)|² / n², over the n lights and mirror images of that colour, d = distance,
-  minus sign for a flipped light. 0 = still, 1 = brightest possible.
+- Brightness at a point = |Σ ± e^(i·2π·d/λ)|² / 2n, over the n lights and mirror images of that colour, d = distance,
+  minus sign for a flipped light. 0 = still, 1 = the arrows mostly agree. For two lights that is the brightest possible
+  (as in R0); a ring of 6 or 12 images can pass 1 where they all agree. (R1: measured against n², a kaleidoscope was
+  nearly all dark and no bud could open — G19.)
 - A bud is content at ≥ 0.72 of its colour. A hollow is content at ≤ 0.12 in every colour.
-- A mirror = one more light at the mirrored spot (two mirrors: images of images, 16 sources at most).
+- A mirror = one more light at the mirrored spot (two mirrors: images of images, 16 sources at most). Two mirrors that
+  meet at 90°, 60°, 45° or 30° close into a ring of 4, 6, 8 or 12 lights: the picture is the same in every wedge, so the
+  whole screen is a kaleidoscope. Dark glass (`soft`) turns its image inside out: the water along it is still. Two
+  facing mirrors go on for ever; the level says how many times images are mirrored again (`mirrorDepth`).
+- A free light stays 0.32 units in front of every mirror (R1; in R0 it could slip behind the glass).
 - A light is fixed, free (anywhere in the field), on a rail, or (later) on a ring; some can be flipped by a tap.
 - Numbers (0.72, 0.12, 0.6 s, speeds) live in `data/tuning.json`.
 
@@ -80,13 +86,25 @@ that mixes the chapter's ideas.
 | 3 | Quiet Water | hollows want still water | fixed + free | 1 / 1 | 7 % |
 | 4 | The Rail | a light that only slides | fixed + rail | 2 / 1 | 6 % |
 | 5 | Turnabout | tap to flip (one tap solves it: a teaching level) | fixed + fixed that flips | 2 / 1 | 50 % |
-| 6 | Three Voices | three lights, flip used for real | fixed + free + free that flips | 2 / 1 | 0.8 % |
+| 6 | Three Voices | three lights, flip used for real | fixed + free + free that flips | 2 / 1 | 1.3 % |
 | 7 | Looking Glass | a mirror is a second light | free + mirror | 2 / 1 | 4.5 % |
-| 8 | First Chord | everything so far | free that flips + rail + mirror | 2 / 1 | 0.5 % |
+| 8 | First Chord | everything so far | free that flips + rail + mirror | 2 / 1 | 0.6 % |
 
-**Chapter 2 — Looking Glasses** (R1; kaleidoscope) — 7 levels: Corner (two mirrors at 90°: four lights), Sixfold
-(60°: a ring of six), Snowflake (rail light in a 60° wedge), Soft Glass (a mirror that flips its image), Hall of Two
-(parallel mirrors: a row of lights), Twelvefold (30°), Rose Window (finale: wedge + flip + rail).
+**Chapter 2 — Looking Glasses** (R1, built 2026-12-24; kaleidoscope, λ = 2.6). The wedge opens down the screen from a
+point above the middle: you play in the thumb's half and the mandala grows over the rest.
+
+| # | Name | New idea | Lights (+ images) | Buds / hollows | Share solved |
+|---|---|---|---|---|---|
+| 1 | Corner | two mirrors at 90°: four lights | free (4) | 2 / 0 | 30 % |
+| 2 | Sixfold | 60°: a ring of six | free (6) | 2 / 1 | 4.2 % |
+| 3 | Snowflake | the twist: only a slide | rail + fixed (12) | 2 / 1 | 5.5 % |
+| 4 | Dark Glass | a mirror that turns its image inside out | free (4), one dark mirror | 2 / 1 | 4.0 % |
+| 5 | Hall of Two | facing mirrors: a row of lights | free + fixed (14) | 2 / 1 | 2.3 % |
+| 6 | Twelvefold | 30°: a ring of twelve in a narrow wedge | free (12) | 2 / 1 | 2.5 % |
+| 7 | Rose Window | finale: wedge + turn + rail | free that flips + rail (12) | 3 / 1 | 0.33 % |
+
+The level tool finds these answers itself (`find`): random answers, targets placed in each one's field, and only sets
+where at least half of the 0.15-unit slips round the answer still solve it (`tol`) are kept.
 
 **Chapter 3 — Colours** (R2) — 7 levels: Red and Blue (two families that ignore each other), Shared Stone (one light
 carries both colours), White Bud (wants every colour), Short Water (a shorter wavelength), Shimmer (two close
@@ -108,8 +126,23 @@ way round), Pendulum, Two Clocks, Tide (the wavelength breathes), Carousel (ring
 - **Bloom** (three.js `UnrealBloomPass`, half size) on High and Medium, threshold above the field's mid tones so it
   glows without washing out (lessons rule 75).
 - **Lens pass**: slight colour split toward the edges, vignette, fine grain.
-- **Solve**: a slow bloom over about 2.5 s (the palette swings warm, rings run out from every bud, trails deepen);
-  nothing flashes.
+- **Solve** (R1): a bloom that starts at the buds and runs outward (a soft front: the colours lean warm behind it,
+  rings run out from every bud), while the trails fold into a kaleidoscope round the buds — the level's own number of
+  wedges, 6 where it has no mirrors — and echo outward, then settle into a slow turning mandala for as long as the
+  player stays. The buds themselves stay whole. Each echo is dimmer than the frame it echoes, so it never piles up to
+  white (lessons rule 75). Calm has no trails, so no fold; Reduce motion also drops the rings. Nothing flashes.
+- **A mood per chapter** (R1, `js/render/moods.js`): a four-colour ramp from still to bright water, a dark, a shader
+  flavour, the way trails turn, and the screens' own accent colours. First Light is open water at dusk (azure, violet,
+  rose, gold; liquid). Looking Glasses is the inside of cut glass (bottle green, emerald, ice, rose; the ripples step
+  instead of rolling, with a bright edge on every step; every mirror line of the ring drawn faintly as spokes; trails
+  turn the other way). The colours lean back and forth a little but stay the chapter's own; Wild lets them run right
+  round. Moving between moods is eased over about a second.
+- **Passage** (R1): the first time into a later chapter the wandering water folds into a ring of wedges while the
+  colours and the sound move over; after a moment a card rises (Chapter 2 · Looking Glasses · Enter). A tap brings the
+  card at once. With Reduce motion the water does not fold; the colours still change.
+- **Targets are their own gauges** (R1): a bud's flower grows with the light and its petal tips touch its ring exactly
+  when it is bright enough (then it turns gold); a hollow has a restless red ring that shrinks onto the hollow's own
+  ring as the water stills. Under the level's name one small mark per target fills the same way.
 - **Effects strength**: Calm (no trails, slow ripples, soft palette, no colour split), Vivid (default), Wild (strong
   trails, palette cycling, contour bands, kaleidoscope swirl on solve).
 - **Safety**: no strobing at any strength — full-screen brightness never jumps (changes ease over ≥ 0.4 s, ripple speed
@@ -126,6 +159,12 @@ way round), Pendulum, Two Clocks, Tide (the wavelength breathes), Carousel (ring
 - Touch: a soft pluck on grab, pitch by where the light is; a two-note turn on flip; a bell when a target fills.
 - Solved: the chord rolls upward through a long reverb.
 - Now and then (a slow random loop) single plucks from the scale, more often as the level nears solved.
+- **R1 — a voicing per chapter** (`VOICINGS`): First Light is D with soft triangle voices, one long echo, and a solve
+  that rolls upward. Looking Glasses is E with a raised fourth in the stray plucks, bell-like sine voices with a
+  twelfth above, short repeating echoes, every stray pluck answered by its mirror image in the scale, and a solve
+  that rings up and back down (a palindrome). The drone, the chord and the echo glide over during the passage.
+- **R1 — more of it answers the hand**: a bud sits up to 34 cents flat in dark water and slides into tune as the light
+  arrives (a near miss is audible); a breath of filtered noise follows the speed of the light being moved.
 - Pure mapping in `js/audio/score.js` (tested); the engine in `js/audio/engine.js`. Volume setting Off / Soft / Full.
 - iPhone: start in the tap handler, `navigator.audioSession.type = 'playback'` where it exists (so the silent switch
   does not mute it), resume on the next tap after an interruption, quiet when the page is hidden.
@@ -158,6 +197,10 @@ Target: 60 frames a second on an iPhone 12 or newer (16.6 ms; aim ≤ 8 ms of GP
 | Controller | left stick (right stick = fine) | A | LB / RB, d-pad | Start | X | A |
 
 - Dragging is relative (the light moves by as much as the finger does), so the thumb never has to cover the light.
+  R1: a slow finger moves the light by half as much (fine control for the last few pixels; touch only), a tap may slip
+  12 px, and Q / E or LB / RB (or a swipe) turn the map's pages.
+- R1: a **Hint** button comes into the bottom corner once a level has taken 50 s with no hint; the hint draws a dotted
+  thread from the light to its gold ring.
 - Menus: the UI Kit's controller navigation everywhere.
 - Hints under the field follow the device in use; nothing about keys on a phone.
 
@@ -166,8 +209,12 @@ Target: 60 frames a second on an iPhone 12 or newer (16.6 ms; aim ≤ 8 ms of GP
 1. **First visit**: one card — bright moving patterns, pick Calm or Full visuals (changeable in Settings).
 2. **Title**: the live field behind the name; Play (continues), Levels, Settings, What's new, Credits; the
    photosensitivity line.
-3. **Levels**: chapter 1 as a constellation of eight nodes (solved / open / locked), the three later chapters as
-   quiet "later" cards.
+3. **Levels** (R1: a living map): one chapter a page. Every level is a bud standing in the live water — open wide and
+   gold when solved, half open and breathing when it can be played, shut when locked — and the water itself is made by
+   the solved and open levels as lights, in the chapter's colours. Chapter 1 is a winding path, chapter 2 a rose
+   window with the finale in the middle. A thread joins them. Swipe, the arrows or the dots turn the page (the old
+   page's water sinks, the new one's rises); the last page lists the chapters still to come. Nothing scrolls.
+3b. **Passage** (R1): see §6.
 4. **Play**: ☰ top left, level name centre, ↺ top right; the hint line at the bottom; nothing else.
 5. **Solved**: the bloom, the level's name, Next (and Levels).
 6. **Chapter complete**: after level 8, a card with what was learnt and what comes later.
@@ -178,7 +225,7 @@ Target: 60 frames a second on an iPhone 12 or newer (16.6 ms; aim ≤ 8 ms of GP
 ## 11. Save
 
 `localStorage`, key `playground:phaseglass:v1:save` through `shared/store.js`:
-`{ v: 1, solved: { <level id>: { at, moves, seconds } }, last: <level id>, settings: { sound, visuals, motion, quality, fps, buzz }, warned: true }`.
+`{ v: 1, solved: { <level id>: { at, moves, seconds } }, last: <level id>, seen: { <chapter id>: true }, settings: { sound, visuals, motion, quality, fps, buzz }, warned: true }`.
 Every field round-trips (test). Unknown level ids are kept (a later build may know them). No cloud save (O7).
 
 ## 12. Rounds
@@ -186,7 +233,8 @@ Every field round-trips (test). Unknown level ids are kept (a later build may kn
 | Round | What | State |
 |---|---|---|
 | **R0** | The slice: rules + bot + level tool, chapter 1 (8 levels), the look (field, trails, bloom, lens), generated sound, all screens, settings, save, touch / mouse / keys / controller, tests, phone + desktop browser check | **built 2026-12-23** |
-| R1 | Chapter 2 — Looking Glasses (two mirrors, soft mirrors, wedges); a per-chapter palette; solve replay picture to share; first real-iPhone pass on feel (drag speed, thresholds) | next |
+| **R1** | Chapter 2 — Looking Glasses (7 levels: wedges of 90°, 60° and 30°, dark glass, facing mirrors); a mood per chapter and the passage between; the solve's bloom and kaleidoscope burst; Levels as a living map; a voicing per chapter; the feel pass on a phone-sized view (fine drag, tap slack, targets as gauges, pips, Hint button + thread) | **built 2026-12-24** |
+| R1b | Left from R1: a real-iPhone pass (frame rate, heat, thumb feel, how it sounds); a solve picture to share | next |
 | R2 | Chapter 3 — Colours (two families, white buds, the colour dial, shimmer levels); colour-blind safe palettes + shapes per colour | |
 | R3 | Chapter 4 — Drift (moving lights, breathing wavelength, ring lights) | |
 | R4 | A free-play garden (place anything, save a picture), a daily level from a seed, WebGPU look-again, installable page | |
@@ -224,3 +272,20 @@ Every field round-trips (test). Unknown level ids are kept (a later build may kn
 | G16 | Tone.js is the one new library; LYGIA, tweakpane, `postprocessing` and a physics library were looked at and left out | Licence (LYGIA) or already covered by what the playground has |
 | G17 | Picture quality Auto steps down by itself and never back up in a session | Heat on phones; no flapping |
 | G18 | No "skip level" button beyond G4, no level editor in R0 | Scope of the slice |
+| G19 | (R1) Brightness is measured against twice the number of lights and images, not the brightest possible | With 6-12 mirror images the old measure left under 0.3 % of the water bright: no bud could open and the picture was dark. Two-light levels read exactly as before |
+| G20 | (R1) Three Voices, Looking Glass and First Chord have new target spots | G19 changes levels with 3-4 sources; G22 changes mirror levels. Saves hold level ids only, so nobody loses progress |
+| G21 | (R1) Chapter 2's wedges open DOWN the screen from a point above the middle | The play area is the thumb's half of an iPhone; the mandala fills the rest |
+| G22 | (R1) A free light stops 0.32 units in front of a mirror | On the glass a light and its image are one light: the count (and the brightness) would jump |
+| G23 | (R1) Chapter 2 uses ripple spacing 2.6 (chapter 1: 2) | Bright spots in a ring of images are small; wider ripples give a thumb about 20 px |
+| G24 | (R1) "Soft Glass" became **Dark Glass**; the levels are Corner, Sixfold, Snowflake, Dark Glass, Hall of Two, Twelvefold, Rose Window | "Soft mirror" is a rule-book word; dark glass is what you see |
+| G25 | (R1) Snowflake is a rail light plus a fixed light (12 sources), Hall of Two a free light plus a fixed one | A lone rail light in a wedge was a one-line search; the second light gives the picture its snowflake |
+| G26 | (R1) Moods: First Light = dusk water (azure → violet → rose → gold, liquid); Looking Glasses = cut glass (bottle green → emerald → ice → rose, stepped ripples with bright edges, spokes) | A new chapter should feel like a new place, not a new tint |
+| G27 | (R1) Colours stay the chapter's own on Calm and Vivid (they lean back and forth); only Wild cycles right round | In R0 the hue drifted through everything in 80 s, so no chapter could have a colour of its own |
+| G28 | (R1) The passage plays once per chapter, only for chapters after the first, and a tap brings its card at once | A moment, not a toll; the first chapter starts straight from the title |
+| G29 | (R1) The solve burst folds the trails round the buds into the level's own number of wedges (6 without mirrors) and settles into a slow mandala; none of it on Calm | The brief asks for a bloom-out or kaleidoscope burst; Calm promises no trails |
+| G30 | (R1) Levels is a map with one chapter a page (path for chapter 1, rose window for chapter 2); the little level pictures moved to the chapter-complete card only | A living map on a phone has room for eight buds a page; a page per chapter lets each wear its own colours |
+| G31 | (R1) Targets show how close they are by their own shape (petals reach the ring; a red ring shrinks onto the hollow), plus a row of small marks under the level name — no numbers | "Players should SEE how close each target is"; numbers would break the wordless look |
+| G32 | (R1) A slow finger moves the light half as far (touch only); a tap may slip 12 px | Chapter 2's bright spots need finer placing than 1 : 1; all in the tuning panel |
+| G33 | (R1) The Hint button appears only after 50 s on a level (the menu, H and Y always have it); the hint draws a thread from the light | Offered when wanted, not a temptation on every level |
+| G34 | (R1) Sound: a voicing per chapter (D triangle voices → E glassy sine voices with mirrored plucks and a palindrome solve); buds sit flat until lit; a stir of noise follows the hand | "Richer reactive audio per chapter"; a near miss should be heard as well as seen |
+| G35 | (R1) Chapter 3 was NOT started | The stretch was allowed only once 1-4 were solid; the time went on checking them. Note the lead's brief calls chapter 3 "moiré / beats" while §5 plans "Colours" with beats as its Shimmer level: the owner or lead should pick which leads |

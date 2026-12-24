@@ -16,7 +16,7 @@ const dragLight = async page => {
 export default {
   path: 'prototypes/phaseglass/',
   strict: true,
-  budgetSec: 300,
+  budgetSec: 420,
   ignoreErrors: [/api\/(report|inbox)/, /Failed to load resource/, /games\.radgh\.com/, /fonts\.g/],
   ready: async page => { await page.evaluate(() => localStorage.clear()); await page.reload(); await mode(page, 'warn'); await page.waitForTimeout(800); },
   screens: [
@@ -33,6 +33,11 @@ export default {
     { name: 'hint', open: async page => { await act(page, 'hint'); await page.waitForTimeout(600); }, live: true, input: ['ArrowRight:400', 'wait:200'], inputPhone: dragLight },
     { name: 'solved', open: async page => { await page.evaluate(() => { const P = window.gameEye.app.play, h = P.showHint(); if (h) P.moveTo(h.i, h.x, h.y); }); await page.waitForSelector('[data-solved]:not([hidden])', { timeout: 8000 }); await page.waitForTimeout(900); }, live: true, input: false, inputPhone: false, phoneReason: 'Next is pressed by the browser check (tests/r0-look.mjs)' },
     { name: 'mirror-level', open: async page => { await page.evaluate(() => { const A = window.gameEye.app; for (const l of A.levels) A.save.solved[l.id] ||= { at: 1, moves: 9, seconds: 70 }; A.start('first-chord'); }); await page.waitForTimeout(900); }, live: true, input: ['Space', 'wait:300'], inputPhone: dragLight },
+    { name: 'passage', open: async page => { await page.evaluate(() => { const A = window.gameEye.app; A.save.seen = {}; A.start('corner'); }); await mode(page, 'passage'); await page.waitForSelector('[data-pass]:not([hidden])', { timeout: 9000 }); await page.waitForTimeout(1300); }, live: true, input: false, inputPhone: false, phoneReason: 'one button: pressed by the next screen' },
+    { name: 'glass-level', open: async page => { await page.locator('[data-act="enter"]').click(); await mode(page, 'play'); await page.waitForTimeout(900); }, live: true, input: ['ArrowLeft:400', 'wait:300'], inputPhone: dragLight },
+    { name: 'hint-offered', open: async page => { await page.evaluate(() => { window.gameEye.app.play.seconds = 999; }); await page.waitForSelector('[data-hintbtn]:not([hidden])', { timeout: 4000 }); await page.waitForTimeout(1000); }, live: true, input: ['click:[data-hintbtn]', 'wait:400'], inputPhone: async page => { await page.locator('[data-hintbtn]').tap(); await page.waitForTimeout(400); } },
+    { name: 'map-glasses', open: async page => { await esc(page); await page.evaluate(() => window.gameEye.app.go('levels', 1)); await page.waitForTimeout(1400); }, live: true, input: false, inputPhone: false, phoneReason: 'a map: its buttons are pressed by other screens' },
+    { name: 'map-later', open: async page => { await page.locator('[data-act="page-next"]').click(); await page.waitForFunction(() => window.gameEye.state().page === 2, null, { timeout: 5000 }); await page.waitForTimeout(900); }, live: true, input: false, inputPhone: false, phoneReason: 'a list of what is to come: nothing to press' },
     { name: 'chapter-complete', open: async page => { await page.evaluate(() => { const A = window.gameEye.app; A.go('chapter', A.book.chapters[0]); }); await page.waitForTimeout(600); }, live: true, input: false, inputPhone: false, phoneReason: 'two buttons back to lists already walked' },
   ],
 };

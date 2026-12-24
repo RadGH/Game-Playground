@@ -3,8 +3,11 @@
 // The field is a 9 × 16 box of units, origin in the middle, x to the right, y DOWN (as on screen).
 // Every light sends out rings of one wavelength. At a point, each light adds an arrow (a "phasor") whose angle is its
 // distance in wavelengths; a flipped light's arrow points the other way. The brightness there is the length of the
-// summed arrows, squared, over the brightest it could be (all arrows in line): 0 = still water, 1 = full light.
-// A mirror is the same as a second light at the mirrored spot. Two mirrors make mirror images of mirror images.
+// summed arrows, squared, over TWICE the number of arrows (`norm`): 0 = still water, 1 = the arrows mostly agree. For two
+// lights that is the brightest it can be; a ring of six or twelve mirror images can go past 1 where they all agree
+// (R1: measured against the brightest possible, a kaleidoscope was nearly all dark and no bud could open).
+// A mirror is the same as a second light at the mirrored spot. Two mirrors make mirror images of mirror images: two
+// that meet at 90, 60, 45 or 30 degrees make a closed ring of 4, 6, 8 or 12 lights (the kaleidoscope).
 // What the shader draws is this same sum (render/shaders.js), so what players see is what is measured.
 
 export const TAU = Math.PI * 2;
@@ -13,7 +16,12 @@ export const MAX_EMITTERS = 16;                 // lights + mirror images the sh
 export const MAX_TARGETS = 8;
 export const DEFAULT_RULES = { bright: 0.72, still: 0.12, hold: 0.6, wavelength: 2 };
 
+export const MIRROR_GAP = 0.32;                 // a light stays at least this far in front of a mirror (units)
+
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/** What the summed arrows of n sources are measured against: 2n (for two lights: the brightest possible). */
+export const norm = n => (n >= 2 ? 2 * n : 1);
 
 /** Mirror a point in the endless line through (x1, y1)-(x2, y2). */
 export function reflect(x, y, m) {
@@ -44,7 +52,7 @@ export function emitters(level, state, cap = MAX_EMITTERS) {
     const next = [];
     for (const e of wave) for (const m of mirrors) {
       const [x, y] = reflect(e.x, e.y, m);
-      if (out.some(o => o.tone === e.tone && Math.abs(o.x - x) < 1e-4 && Math.abs(o.y - y) < 1e-4)) continue;
+      if (out.some(o => o.tone === e.tone && Math.abs(o.x - x) < 2e-3 && Math.abs(o.y - y) < 2e-3)) continue;
       if (out.length >= cap) break;
       const img = { x, y, sign: m.soft ? -e.sign : e.sign, tone: e.tone, real: false, of: e.of };
       out.push(img); next.push(img);
@@ -69,7 +77,7 @@ export function intensityAt(x, y, ems, tone, wavelength) {
     const ph = k * Math.hypot(x - e.x, y - e.y);
     re += e.sign * Math.cos(ph); im += e.sign * Math.sin(ph); n++;
   }
-  return n ? (re * re + im * im) / (n * n) : 0;
+  return n ? (re * re + im * im) / norm(n) : 0;
 }
 
 /**
@@ -107,8 +115,14 @@ export function stepCharges(charges, results, dt, rules = DEFAULT_RULES) {
   return all;
 }
 
-/** Where a light may be: free lights stay in the field, rail lights on their rail, ring lights on their circle. */
-export function clampSource(def, x, y) {
+/** How far a point is in front of a mirror, in units (< 0 = behind it). */
+export function mirrorDist(x, y, m) { return mirrorSide(x, y, m) / (Math.hypot(m.x2 - m.x1, m.y2 - m.y1) || 1); }
+
+/**
+ * Where a light may be: free lights stay in the field and in front of every mirror (`mirrors`: the level's), rail
+ * lights on their rail, ring lights on their circle.
+ */
+export function clampSource(def, x, y, mirrors = null) {
   if (def.move === 'rail' && def.rail) {
     const [x1, y1, x2, y2] = def.rail, dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy || 1;
     const t = clamp(((x - x1) * dx + (y - y1) * dy) / L, 0, 1);
@@ -118,7 +132,23 @@ export function clampSource(def, x, y) {
     const [cx, cy, r] = def.ring, a = Math.atan2(y - cy, x - cx);
     return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
   }
-  if (def.move === 'free') return [clamp(x, FIELD.minX, FIELD.maxX), clamp(y, FIELD.minY, FIELD.maxY)];
+  if (def.move === 'free') {
+    x = clamp(x, FIELD.minX, FIELD.maxX); y = clamp(y, FIELD.minY, FIELD.maxY);
+    if (mirrors && mirrors.length) {
+      const N = mirrors.map(m => { const L = Math.hypot(m.x2 - m.x1, m.y2 - m.y1) || 1, nx = -(m.y2 - m.y1) / L, ny = (m.x2 - m.x1) / L; return { nx, ny, c: nx * m.x1 + ny * m.y1 + MIRROR_GAP }; });   // in front: nx·x + ny·y ≥ c
+      const short = () => N.filter(n => n.nx * x + n.ny * y < n.c - 1e-9);
+      for (let pass = 0; pass < 3; pass++) {                           // out of each mirror in turn
+        const bad = short(); if (!bad.length) break;
+        for (const n of bad) { const d = n.c - (n.nx * x + n.ny * y); if (d > 0) { x += n.nx * d; y += n.ny * d; } }
+      }
+      if (short().length && N.length === 2) {                           // still behind one: it is in the corner where the two meet
+        const [p, q] = N, det = p.nx * q.ny - p.ny * q.nx;
+        if (Math.abs(det) > 1e-6) { x = (p.c * q.ny - p.ny * q.c) / det; y = (p.nx * q.c - p.c * q.nx) / det; }
+      }
+      x = clamp(x, FIELD.minX, FIELD.maxX); y = clamp(y, FIELD.minY, FIELD.maxY);
+    }
+    return [x, y];
+  }
   return [def.x, def.y];                                             // fixed
 }
 

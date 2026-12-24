@@ -1,4 +1,4 @@
-// Phaseglass save: what is solved, where the player was, and the settings — on this device (localStorage through
+// Phaseglass save: what is solved, where the player was, which chapters they have walked into, and the settings — on this device (localStorage through
 // shared/store.js). The cleaning and merging are pure so the node test can round-trip every field.
 import { makeStore } from '../../../shared/store.js';
 
@@ -11,7 +11,7 @@ export const SETTING_CHOICES = {
 };
 export const defaultSettings = ({ reducedMotion = false } = {}) => ({ sound: 'full', visuals: reducedMotion ? 'calm' : 'vivid', motion: !!reducedMotion, quality: 'auto', fps: 60, buzz: true });
 
-export const blankSave = (env = {}) => ({ v: SAVE_VERSION, solved: {}, last: null, settings: defaultSettings(env), warned: false });
+export const blankSave = (env = {}) => ({ v: SAVE_VERSION, solved: {}, last: null, seen: {}, settings: defaultSettings(env), warned: false });
 
 /** Anything read from storage → a whole, valid save (unknown level ids are kept: a later build may know them). */
 export function cleanSave(raw, env = {}) {
@@ -22,6 +22,7 @@ export function cleanSave(raw, env = {}) {
     out.solved[id] = { at: Number(r.at) || 0, moves: Math.max(0, Math.round(Number(r.moves) || 0)), seconds: Math.max(0, Math.round(Number(r.seconds) || 0)) };
   }
   if (typeof raw.last === 'string') out.last = raw.last;
+  if (raw.seen && typeof raw.seen === 'object') for (const [id, v] of Object.entries(raw.seen)) if (v) out.seen[id] = true;      // chapters walked into (their passage has played)
   out.warned = !!raw.warned;
   const s = raw.settings || {};
   for (const [k, list] of Object.entries(SETTING_CHOICES)) if (list.includes(s[k])) out.settings[k] = s[k];

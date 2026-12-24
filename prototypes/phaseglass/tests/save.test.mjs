@@ -11,11 +11,11 @@ test('every field round-trips through storage', () => {
   const s = blankSave();
   markSolved(s, 'two-stones', { moves: 3, seconds: 12.4, at: 1700000000000 });
   markSolved(s, 'a-level-from-a-later-build', { moves: 9, seconds: 80, at: 1700000001000 });
-  s.last = 'crossing'; s.warned = true;
+  s.last = 'crossing'; s.warned = true; s.seen = { 'first-light': true, 'looking-glasses': true };
   s.settings = { sound: 'soft', visuals: 'wild', motion: true, quality: 'low', fps: 30, buzz: false };
   saves.write(s);
   assert.deepEqual(saves.load(), s);
-  assert.deepEqual(Object.keys(saves.load()).sort(), ['last', 'settings', 'solved', 'v', 'warned']);
+  assert.deepEqual(Object.keys(saves.load()).sort(), ['last', 'seen', 'settings', 'solved', 'v', 'warned']);
 });
 
 test('broken or foreign data becomes a clean save; odd settings fall back one by one', () => {

@@ -1,0 +1,14 @@
+# tests/r1-look.mjs writes about 150 pictures here (21 MB). Only the report, the GPU numbers and a few pictures are kept in the repo.
+*.jpg
+!phone-03-levels.jpg
+!phone-04b-near-miss.jpg
+!phone-04d-hint-thread.jpg
+!phone-06-level-1-bloom.jpg
+!phone-18-passage-card.jpg
+!phone-20-sixfold-start.jpg
+!phone-20-twelvefold-start.jpg
+!phone-20-dark-glass-start.jpg
+!phone-21-rose-window-bloom.jpg
+!phone-23-map-chapter-2-solved.jpg
+!desktop-18-passage-card.jpg
+!desktop-20-twelvefold-start.jpg

@@ -23,6 +23,7 @@ export function createMirror({ tuning, data }) {
       road: s.road, roadDir: s.roadDir, struct: s.struct, roadH: s.roadH, zone: s.zone, bld: s.bld, trees: s.trees, util: s.util, railT: s.railT,
       parcels: s.parcels, towns: s.towns, buildings: s.buildings, players: s.players, order: s.order, options: s.options, purse: s.purse,
       rail: s.rail, lines: s.lines || [], feed: s.feed || [], history: s.history || [], milestones: s.milestones || {},
+      grids: s.grids || [], budget: s.budget || {}, researchMonth: s.researchMonth || 0, researchParts: s.researchParts || null,
     });
     M.maps = { traffic: s.maps?.traffic || new Uint8Array(N * N), lv: s.maps?.lv || new Uint8Array(N * N) };
     M.ready = true;

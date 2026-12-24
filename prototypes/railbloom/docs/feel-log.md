@@ -73,3 +73,40 @@ river, stations, a line, a mission, on to the Smart Age. First run: `shots/r7/be
 - Freight (new): the tools' two towns, one goods train between two depots: see `tests/r7.test.mjs`; in the browser
   playtest's small region 115 loads a month, ₡575 against ₡500 running — it pays once both towns have industry and
   shops to trade (`freightShare` 0.3, ₡5 a load, `freightMatch` × 1.5, `freightDemand` +0.2).
+
+## R8 — the R7 leftovers (2026-12-23, helper)
+
+No balance number changed this round (age thresholds, taxes and research rates are the owner's call). What changed is
+what the player is told.
+
+- **The waiting player.** R7's two modest towns sat 19 years for the Smart Age with a date and nothing to do. Now the
+  Ages window opens on "The road to the Smart Age": the date by research, the date by the calendar (the sooner one
+  marked), and every move with its numbers. On the playtest's saved region (Ironpoint 4,524 + Glen Stead 552, no rail,
+  +8 research a month): research alone would take 59 years 10 months, the calendar 14 years 4 months; a rail link is
+  "about +20 a month — by itself the calendar still comes first", the lab is locked ("Needs Reach 3,000 — Ironpoint
+  has 2,714"), the month's missions are "+75 at gold, once — as much as 9 months of today's research". On the tools'
+  two full towns (`tools/two-towns.mjs`): +8 a month → the plan offers the rail link (about +49: 8 years 5 months
+  sooner) and a lab (+30: 4 years 2 months sooner); with the link built the real rate is +59 (plan said 57) and the age
+  comes in Apr 2036; a lab on top: +91, Jun 2033. So a player who acts on the list reaches the Smart Age in 2033,
+  not 2045.
+- **Demand bars** wear their names (Homes, Shops, Industry, 12 px) with a line across the middle for "enough".
+- **Trees over the car**: cut away in a cone from the camera to the car (before / after: `shots/r8/keep/`).
+- **Goods between two different towns** (R7 saw a pair in one town), built with the page's own buttons on desktop and
+  phone: both depots took their own town's name, the line ran, each town's card got its goods. Ironpoint (1,083
+  industry jobs) to Glen Stead (36 shop jobs): 15 loads, ₡75 a month against ₡1,000 for the two trains the bar offered
+  — and nothing said why. Now: one train by default (₡500), the "Full 0 %" row is gone, and the line reads "Glen
+  Stead's shops (36 jobs) set the size of the trade — goods grow as that grows. It runs at a loss of ₡425 a month for
+  now."
+
+### Small things found while playing (✔ = fixed)
+
+- ✔ A region you load said "Ironpoint has no power — build a plant there" over a lit town, showed "payday" for the
+  budget and +0 research until the next month: the snapshot now carries grids, budget and the research rate (a player
+  joining a room gets them too).
+- ✔ On a phone the new line's bar (Cancel, −, trains, +, Make line) ran off both sides of the screen.
+- ✔ A goods line showed "Full 0 %" (its trains could carry about a million loads a month).
+- Seen, not changed: a rail line that starts on a bluff above a river goes straight into a cutting and a tunnel to
+  get down to its bridge — correct for the grade, but it leaves no room for a station at that end (the station tool
+  says "Stations can't go in a tunnel"). Starting the line a few tiles back from the edge avoids it.
+- Seen, not changed: a goods line between a big town and a village cannot pay yet (₡5 a load); money still piles up
+  late; cars drive the streets of an empty town; land kinds have no key on the map.

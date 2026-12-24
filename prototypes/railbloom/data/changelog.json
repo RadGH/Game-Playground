@@ -1,6 +1,19 @@
 {
   "entries": [
     {
+      "id": "2026-12-23-road-to-the-next-age",
+      "date": "2026-12-23",
+      "title": "The road to the next age",
+      "items": [
+        "Waiting for the next age? The Ages window now shows the road to it: when research gets you there, when the calendar would anyway, and a list of what would bring it sooner — a rail link, a Research Lab, a University, one more train on a full line, this month's driving missions — each with what it adds a month and how many years it saves. Tap one to go and do it.",
+        "Arjun Sato on the council gives the same advice with the same numbers, and the tip line points at the best next step once your towns are running.",
+        "The three demand bars at the top left now say what they are: Homes, Shops, Industry. A bar above the line means the town wants more of it.",
+        "Driving under trees: the leaves between you and your car fade away, so you can always see where you are going.",
+        "Goods lines tell you more: the Lines window says which town's shops or industry set the size of the trade and whether the line pays for itself yet. A new goods line starts with one train, and each town's card shows the goods it gets by rail.",
+        "On a phone the bar for a new line fits the screen, and a region you load no longer claims a town has no power for its first month."
+      ]
+    },
+    {
       "id": "2026-12-23-second-day",
       "date": "2026-12-23",
       "title": "Easier to start, better to link",

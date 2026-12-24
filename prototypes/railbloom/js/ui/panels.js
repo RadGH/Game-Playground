@@ -9,6 +9,8 @@ import { LAND, WATER, N, PN, parcelOf } from '../sim/worldgen.js';
 import { parcelPrice } from '../sim/build.js';
 import { levelFor, nextReach, LEVEL_NAMES } from '../sim/growth.js';
 import { SPEC_NAMES } from '../sim/towns.js';
+import { planFor, headline, moveText, doMove, togetherText } from './ageplan.js';
+import { monthName, span } from '../sim/ageplan.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const LAND_NAMES = ['Grass', 'Forest', 'Farmland', 'Rock', 'Sand', 'Ore'];
@@ -59,7 +61,7 @@ export function createPanels(app) {
           return `<div class="rb-kv"><span>People</span><b>${fmt(t.pop)}</b><span>Jobs</span><b>${fmt(t.jobs)}</b><span>Workers</span><b>${fmt(t.workers)}</b><span>Founded</span><b>${dateOf(T, t.founded)}</b><span>Owner</span><b>${esc(mirror.players[t.owner]?.name)}</b></div>
             <div class="rb-h3">Demand</div>${demandRow('Homes', t.demand.r, 'var(--rb-res)')}${demandRow('Shops', t.demand.c, 'var(--rb-com)')}${demandRow('Industry', t.demand.i, 'var(--rb-ind)')}
             <div class="rb-h3">Known for</div><div>${t.spec?.length ? t.spec.map(s => `<span class="rb-tag">${SPEC_NAMES[s]}</span>`).join('') : '<span class="rb-note">Nothing yet — towns earn a specialty from what they build and the land they stand on.</span>'}</div>
-            <div class="rb-h3">This month</div><div class="rb-kv"><span>Taxes</span><b class="rb-good">${money(t.month?.income || 0)}</b>${t.month?.grant ? `<span>New-town grant</span><b class="rb-good">${money(t.month.grant)}</b>` : ''}<span>Upkeep</span><b class="rb-badtxt">${money(-(t.month?.upkeep || 0))}</b><span>Research</span><b>${fmt(t.research || 0)} a month</b></div>
+            <div class="rb-h3">This month</div><div class="rb-kv"><span>Taxes</span><b class="rb-good">${money(t.month?.income || 0)}</b>${t.month?.grant ? `<span>New-town grant</span><b class="rb-good">${money(t.month.grant)}</b>` : ''}<span>Upkeep</span><b class="rb-badtxt">${money(-(t.month?.upkeep || 0))}</b><span>Research</span><b>${fmt(t.research || 0)} a month</b>${t.goods ? `<span>Goods by rail</span><b>${fmt(t.goods)} loads a month</b>` : ''}</div>
             ${t.owner === app.pid ? `<button class="rb-btn rb-small" data-rename>${icon('sparkles', 16)}Rename</button>` : ''}`;
         }
         if (tab === 'reach') {
@@ -205,16 +207,30 @@ export function createPanels(app) {
 
   // ---------------------------------------------------------------- ages
   function ages() {
+    let plan = null;
     const w = open({ id: 'ages', title: 'Ages', size: 'narrow', render() {
       const year = T.startYear + Math.floor(mirror.day / 360), rp = mirror.researchParts || { towns: 0, links: 0 };
-      return `<div class="rb-kv"><span>Research</span><b>${fmt(mirror.research)}</b><span>This month</span><b>+${fmt(mirror.researchMonth || 0)}</b><span>From towns' labs</span><b>${fmt(rp.towns)}</b><span>From links between towns</span><b class="rb-good">${fmt(rp.links)}</b></div>
-        <div class="rb-list">${D.ages.map(a => {
+      const P = plan = planFor(app);
+      // R8 — the road to the next age: when it comes either way, and what would bring it sooner (a waiting player
+      // had a date and nothing to do about it)
+      const road = !P ? '' : `<div class="rb-road">
+          <div class="rb-h3">${icon('sparkles', 16)}The road to the ${P.next.name}</div>
+          <p class="rb-road-say">${headline(app, P)}</p>
+          <div class="rb-road-two">
+            <div class="${P.first === 'research' ? 'first' : ''}"><small>By research</small><b>${P.byResearch === Infinity ? 'Never' : monthName(mirror, P.byResearch)}</b><small>${fmt(P.research)} of ${fmt(P.next.research)} · +${fmt(P.rate)} a month</small></div>
+            <div class="${P.first === 'calendar' ? 'first' : ''}"><small>By the calendar</small><b>${monthName(mirror, P.byCalendar)}</b><small>in ${span(P.byCalendar)}</small></div>
+          </div>
+          ${P.moves.length ? `<div class="rb-h3">What would bring it sooner</div><div class="rb-list">${P.moves.map((m, i) => { const t = moveText(app, P, m); return `<button class="rb-li rb-btn rb-move${t.locked ? ' locked' : ''}" data-move="${i}">${icon(t.locked ? 'lock' : t.icon, 20)}<span class="rb-grow"><b>${esc(t.title)}</b><small>${esc(t.sub)}</small>${t.locked ? `<small class="rb-warntxt">${esc(t.locked)}</small>` : t.gain ? `<small class="${m.sooner > 0 ? 'rb-good' : ''}">${esc(t.gain)}</small>` : ''}</span>${icon('chevron-right', 16)}</button>`; }).join('')}</div>${P.together ? `<p class="rb-note rb-good">${icon('trending-up', 14)} ${esc(togetherText(app, P))}</p>` : ''}` : ''}
+        </div>`;
+      return `${road}<div class="rb-h3">${icon('flask-conical', 16)}Research</div><div class="rb-kv"><span>So far</span><b>${fmt(mirror.research)}</b><span>This month</span><b>+${fmt(mirror.researchMonth || 0)}</b><span>From towns and their labs</span><b>${fmt(rp.towns)}</b><span>From links between towns</span><b class="rb-good">${fmt(rp.links)}</b></div>
+        <div class="rb-h3">${icon('calendar', 16)}The four ages</div><div class="rb-list">${D.ages.map(a => {
           const done = mirror.age >= a.id, cur = mirror.age === a.id;
           return `<div class="rb-li" style="${cur ? 'border-color:var(--rb-mint)' : ''}"><div class="rb-grow"><b>${a.name}</b><small>${a.blurb}</small>${!done ? `<small>Arrives in ${a.year} or at ${fmt(a.research)} research</small>${bar(Math.max(mirror.research / a.research, (year - T.startYear) / (a.year - T.startYear)), 2)}` : ''}</div>${done ? icon('check', 18) : ''}</div>`;
         }).join('')}</div>
         <p class="rb-note">Every passenger travelling between your towns brings ideas home. A lone town waits for the calendar.</p>`;
     } });
-    follow(w, () => String(mirror.research) + mirror.age);
+    w.el.addEventListener('click', (e) => { const b = e.target.closest('[data-move]'); if (!b || !plan) return; const m = plan.moves[+b.dataset.move]; if (!m) return; w.close(); doMove(app, m); });
+    follow(w, () => String(mirror.research) + mirror.age + '|' + Math.round(mirror.money(app.pid) / 10000));
   }
 
   return {

@@ -310,6 +310,7 @@ export function railMonth(S) {
     const p = pay[L.owner] ||= { income: 0, upkeep: 0 };
     p.income += L.income; p.upkeep += L.upkeep;
     const interShare = want ? inter * 0.6 / want : 0;
+    L.inter = Math.round(interShare * 100) / 100;      // R8: the share of its riders who travel between towns (the age plan reads it)
     riders += r * interShare;
     // links: every pair of towns this line serves
     const towns = [...new Set(cs.map(c => c.town).filter(t => t >= 0))];

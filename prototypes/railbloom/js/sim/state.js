@@ -109,5 +109,8 @@ export function snapshotOf(S) {
     maps: { traffic: S.maps.traffic, lv: S.maps.lv },
     parcels: S.parcels, towns: S.towns, buildings: S.buildings, players: S.players, order: S.order, options: S.options, purse: S.purse,
     rail: S.rail, lines: S.lines, feed: S.feed, history: S.history, milestones: S.milestones,
+    // R8: the month's numbers come with the picture — a loaded region (or a player joining) had no grids, budget or
+    // research rate until the next payday, and the guide said "no power" over a lit town
+    grids: S.grids || [], budget: S.budget || {}, researchMonth: S.researchMonth || 0, researchParts: S.researchParts || null,
   };
 }

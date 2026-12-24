@@ -64,7 +64,8 @@ export default {
         if (M.towns.length < 2) throw new Error('walk: could not found two towns: ' + M.towns.length + ', land ' + M.parcels.filter(q => q.owner).length + ', money ' + M.money(a.pid));
         a.linkCard({ kind: 'linked', a: 0, b: 1, mode: 'rail', reach: [[2715, 3102], [331, 3499]], opened: [null, 'Medium density'], grant: 100000 });
       }); await page.waitForSelector('.rb-link-head'); }, close: esc },
-    { name: 'ages', open: async page => { await act(page, 'ages'); await page.waitForSelector('.uk-win .rb-list'); }, close: esc },
+    { name: 'ages', open: async page => { await act(page, 'ages'); await page.waitForSelector('.uk-win .rb-road'); }, close: esc },
+    { name: 'lines', open: async page => { await page.evaluate(() => window.gameEye.app.rail.lines()); await page.waitForSelector('.uk-win .rb-note, .uk-win .rb-list'); }, close: esc },
     { name: 'council', open: async page => { await act(page, 'council'); await page.waitForSelector('.rb-adv'); }, input: ['click:[data-adv=rosa]', 'wait:300'], area: '.uk-win', close: esc },
     { name: 'citywire', open: async page => { await act(page, 'feed'); await page.waitForSelector('.uk-win'); }, close: esc },
     { name: 'report', open: async page => { await act(page, 'menu'); await page.locator('[data-m=bug]').click(); await page.waitForSelector('.uk-win textarea'); }, close: esc },

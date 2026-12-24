@@ -47,6 +47,9 @@ export async function loadDeepmarkData(read = readJson) {
 export function wrapRules(rules, D) {
   // the level table: Oathwild's row keeps every other field (kill XP, level gap, group share, respec prices)
   rules.data.levels = { ...rules.data.levels, cap: D.levels.cap, xpToReach: [...D.levels.xpToReach] };
+  // (round D14) Deepmark has no smith's repair, so a fall wears nothing: Oathwild's respawn took 10 of 100 durability off every
+  // worn piece (a party member rising in a dungeon went through it on the room's copy of the hero) and a piece at 0 gives nothing
+  rules.data.inventory = { ...rules.data.inventory, durability: { ...rules.data.inventory.durability, respawnLoss: 0 } };
   installRankLayer(rules, D);
   installLateGear(rules, D);                     // round D5: shoulders / waist / wrists / back / trinket bases + Oathwild's slot and Tabard hooks
   installBossMonsters(rules, D);                 // round D5: the act boss's row + its first phase's specials, in memory

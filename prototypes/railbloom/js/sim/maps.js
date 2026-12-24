@@ -61,9 +61,14 @@ export function updateMaps(S) {
   // ---- traffic: every building's car trips enter the road next to it and spread along the network
   const seed = new Float32Array(NN);
   const T = S._T;
+  // R9: a job makes trips only when somebody holds it — a town with nobody living in it has no traffic (its plant and
+  // Town Hall used to put cars on empty streets). A town with as many people as jobs or more is as before.
+  const popOf = {}, jobsOf = {};
+  for (const b of blds) { if (b.s !== BST.OK) continue; popOf[b.town] = (popOf[b.town] || 0) + (b.pop || 0); jobsOf[b.town] = (jobsOf[b.town] || 0) + (b.jobs || 0); }
   for (const b of blds) {
     if (b.s !== BST.OK) continue;
-    const trips = ((b.pop || 0) + (b.jobs || 0)) * 0.32;
+    const staffed = jobsOf[b.town] ? Math.min(1, (popOf[b.town] || 0) / jobsOf[b.town]) : 0;
+    const trips = ((b.pop || 0) + (b.jobs || 0) * staffed) * 0.32;
     if (!trips) continue;
     const i0 = idx(b.x, b.z);
     const share = T.commuteCarShare * (1 - 0.4 * M.bus[i0] / 255) * (1 - 0.65 * M.transit[i0] / 255);

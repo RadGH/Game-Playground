@@ -9,7 +9,7 @@ import { createCredits } from '../../../shared/credits.js';
 import { createLagMeter } from '../../../shared/lagmeter.js';
 import { account } from '../../../shared/rgs-account.js';
 import { accountButton } from '../../../shared/rgs-signin.js';
-import { fmt } from '../../../shared/format.js';
+import { fmt, pct } from '../../../shared/format.js';
 import { createWindows } from '../../../uikit/js/windows.js';
 import { createToasts } from '../../../uikit/js/toast.js';
 import { createReporter, openReport } from '../../../uikit/js/report.js';
@@ -40,6 +40,9 @@ import { createRails } from './render/rails.js';
 import { createTraffic } from './render/traffic.js';
 import { createRailUI } from './ui/rail.js';
 import { createModels } from './render/models.js';
+import { FIRE_SAVED, burntLastYear } from './sim/growth.js';
+import { span } from './sim/ageplan.js';
+import { kindOf } from '../../../transitkit/js/kit.js';
 import { startCloud } from './client/cloud.js';
 import { createDrive } from './drive/drive.js';
 import { createAudio, settingsHtml as audioSettingsHtml, bindSettings as bindAudioSettings } from './audio/audio.js';
@@ -60,7 +63,7 @@ const isPhone = matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, 
 const settings = Object.assign({ quality: isPhone ? 'low' : 'medium', daynight: 'cycle', frameCap: 60, scale: 1, pitch: 55, guide: true }, (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch { return {}; } })());
 const saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* private mode */ } };
 
-const app = { pid: 'p1', speed: 0, mode: 'boot', settings, viewId: 'none' };
+const app = { pid: 'p1', speed: 0, mode: 'boot', settings, saveSettings, viewId: 'none' };
 window.__railbloom = app;
 Object.assign(app, { play, title, buildWorld });     // for js/ui/together.js (playing together)
 // Claude's game-eye (game-standards §7) and the screen walk read the game through this
@@ -85,7 +88,7 @@ async function boot() {
   const waiting = [];
   app.toast = (t, k = 'info', ms) => { t = sentence(t); if (app.drive?.active && k !== 'bad') return; if (app.windows.count()) { if (waiting.length < 2 && !waiting.some(w => w[0] === t)) waiting.push([t, k, ms]); return; } toasts(t, k === 'bad' ? 'bad' : k, ms); };
   app.windows.onChange(n => { if (!n) for (const w of waiting.splice(0)) app.toast(...w); });
-  app.windows.onChange(n => { if (!n && linkWaiting.length) setTimeout(() => { if (!app.windows.count() && linkWaiting.length) linkCard(linkWaiting.shift()); }, 600); });
+  app.windows.onChange(n => { if (!n && linkWaiting.length) setTimeout(() => { if (!app.windows.count() && linkWaiting.length) { const e = linkWaiting.shift(); (e.kind === 'age' ? ageCard : linkCard)(e); } }, 600); });
   app.news = createWhatsNew({ url: url('../data/changelog.json'), key: 'railbloom', title: "What's new" });
   app.credits = createCredits({ game: 'railbloom', made: 'Railbloom by Radley Sustaire, built with Claude. Water from the Water Kit, roads, rails and towns from the playground kits.' });
   app.reporter = createReporter({
@@ -315,6 +318,7 @@ function play() {
 app.setSpeed = (s) => { app.speed = s; app.host?.setSpeed(s); app.hud?.refresh(); };
 app.openParcel = (pi) => app.panels.parcel(pi);
 app.linkCard = (e) => linkCard(e);      // (the screen walk opens it)
+app.ageCard = (e) => ageCard(e);
 app.setView = async (id) => {
   app.viewId = id;
   const v = VIEWS.find(x => x.id === id);
@@ -340,12 +344,28 @@ app.act = (k, el) => {
 
 function onEvent(e) {
   const M = app.mirror;
-  if (e.kind === 'age') { app.toast(`The ${app.D.ages[e.age].name} begins!`, 'good', 5000); }
+  if (e.kind === 'age') ageCard(e);
   else if (e.kind === 'milestone') { if (e.name !== 'First link') app.toast(`Your region is now a ${e.name} (${fmt(e.pop)} people)`, 'good', 4500); }
   else if (e.kind === 'linked') linkCard(e);
   else if (e.kind === 'town' && e.pid === app.pid) { app.toast(`${e.name} is founded`, 'good', 4000); app.terrain.paintParcels(app.pid); if (app.waitTown) { app.waitTown = false; if (!app.speed) app.setSpeed(1); } }
   else if (e.kind === 'buy') app.terrain.paintParcels(app.pid);
-  else if (e.kind === 'fire') app.toast(`Fire in ${M.towns[e.town]?.name || 'town'}`, 'bad', 4000);
+  else if (e.kind === 'fire') fireNews(e);
+}
+
+// ---------------------------------------------------------------- fires (R9)
+// A big region has a fire every few days: "Fire in Pinewood" came up every four seconds at ×4 (295 times in a ten
+// minute watch) and pushed the real news — a new age — off the screen. Now a fire a station will reach says nothing
+// (it goes out by itself; the flames and the siren are on the map), and a fire nobody will reach is said once a
+// year — the town it is in, and what fire has cost that town this year. June on the council and the guide line carry
+// the running count for every town.
+let fireSaid = null;
+function fireNews(e) {
+  const M = app.mirror, t = M.towns[e.town];
+  if (e.cover > FIRE_SAVED || (t && t.owner !== app.pid && !M.options?.sharedMoney)) return;
+  if (fireSaid != null && M.day - fireSaid < 360 && M.day >= fireSaid) return;
+  fireSaid = M.day;
+  const lost = burntLastYear(M, t);
+  app.toast(`Fire in ${t?.name || 'town'} — no fire station near${lost > 1 ? `: ${fmt(lost)} buildings lost this year` : ''}`, 'bad', 6000);
 }
 
 // ---------------------------------------------------------------- a new link between two towns (R7)
@@ -354,6 +374,47 @@ function onEvent(e) {
 // at a time, never over another window (lessons 42): it waits until nothing is open.
 const LINK_MODES = { road: ['route', 'by road'], rail: ['train-front', 'by rail'], fast: ['train-front', 'by high-speed rail'], loop: ['train-front', 'by hyperloop'], ferry: ['ship', 'by ferry'], air: ['plane', 'by air'] };
 const linkWaiting = [];
+// ---------------------------------------------------------------- a new age (R9)
+// The late game's big moment was a five second toast (and at ×4 the fire toasts pushed it off the screen: in the
+// phone watch the Neon Age began with nothing saying so). Now a card: how it came, what opens with it — every row a
+// tap away from building it — and the road to the age after. Like the link card it waits for an open window.
+function ageCard(e) {
+  const M = app.mirror, D = app.D, T = app.T, A = D.ages[e.age], next = D.ages[e.age + 1];
+  if (!A) return;
+  if (app.mode !== 'play' || app.windows.count() || app.drive?.active) { linkWaiting.push(e); return; }
+  const mine = M.towns.filter(t => t.owner === app.pid || M.options.sharedMoney), big = mine.slice().sort((a, b) => b.reach - a.reach)[0];
+  const year = T.startYear + Math.floor(M.day / 360), early = (A.year - year) * 12 - Math.floor(M.day % 360 / 30);
+  const how = e.by === 'research' && early > 0 ? `Your research brought it ${span(early)} before the calendar would have` : 'The calendar brought it — links, labs and riders bring the next one sooner';
+  const rows = [];
+  for (const [k, TD] of Object.entries(D.transit.kinds)) {
+    if (TD.age !== e.age || TD.freight) continue;
+    const K = kindOf(k), q = k === 'hyperloop' ? T.linkLoop : (k === 'highspeed' || k === 'maglev') ? T.linkFast : T.linkRail * (TD.link || 1);
+    rows.push({ go: 'rail:' + k, ic: 'train-front', name: K.name, sub: `${fmt(K.speed)} km/h · joins two towns at ${pct(Math.min(1, q))} of each other's people (regional rail: ${pct(T.linkRail)}) · ${money(K.cost.track * TD.trackX)} a tile` });
+  }
+  for (const b of D.buildings.list) {
+    if ((b.age || 0) !== e.age) continue;
+    const gives = b.power ? `${fmt(b.power)} MW` : b.water ? `${fmt(b.water)} kL` : b.link === 'air' ? 'an air link to every town with one' : b.research === 'elevator' ? 'the region\'s last landmark' : D.buildings.groups?.find(g => g.id === b.group)?.name || '';
+    const lock = b.reach && (!big || big.reach < b.reach) ? `needs Reach ${fmt(b.reach)}${big ? ` — ${big.name} has ${fmt(big.reach)}` : ''}` : '';
+    rows.push({ go: 'b:' + b.id, ic: D.groupIcon[b.group] || 'building-2', name: b.name, sub: `${gives} · ${money(b.cost)}`, lock });
+  }
+  const last = !next;
+  const w = app.windows.open({ id: 'age', title: `The ${A.name} begins`, size: 'narrow', render: () => `
+    <div class="rb-link-head rb-age-head">${icon('sparkles', 30)}<div><b>${esc(A.name)}</b><small>${dateOf(T, M.day)} · ${how}</small></div></div>
+    <p class="rb-age-blurb">${esc(A.blurb)}</p>
+    ${rows.length ? `<div class="rb-h3">New to build</div><div class="rb-list">${rows.map(r => `<button class="rb-li rb-btn rb-move${r.lock ? ' locked' : ''}" data-age-go="${r.go}">${icon(r.lock ? 'lock' : r.ic, 20)}<span class="rb-grow"><b>${esc(r.name)}</b><small>${esc(r.sub)}</small>${r.lock ? `<small class="rb-warntxt">${esc(r.lock)}</small>` : ''}</span>${icon('chevron-right', 16)}</button>`).join('')}</div>` : ''}
+    <div class="rb-link-more"><p>${icon('building-2', 18)}<span>Homes, shops and industry rebuild in the ${esc(A.name)} look as they grow — watch the skyline change over the next years.</span></p>
+    ${last ? `<p>${icon('landmark', 18)}<span>This is the last age. From here the region is yours to finish: arcology blocks at Reach ${fmt(T.reachArcology)}, the landmarks, a megaregion.</span></p>` : ''}</div>
+    `,
+    // (the buttons are the window's own footer: pinned, in reach on a short phone — lessons rule 11)
+    foot: `${last ? '' : `<button class="rb-btn" data-age-go="ages">${icon('calendar', 18)}The road to the ${esc(next.name)}</button>`}<button class="rb-btn rb-primary" data-age-go="ok">${icon('check', 18)}Carry on</button>` });
+  w.el.addEventListener('click', (ev) => {
+    const k = ev.target.closest('[data-age-go]')?.dataset.ageGo; if (!k) return;
+    w.close();
+    if (k === 'ages') app.act('ages');
+    else if (k.startsWith('rail:')) { app.hud.setGroup(null); app.hud.setGroup('rail'); app.rail.opt('k:' + k.slice(5)); app.hud.opts(); }
+    else if (k.startsWith('b:')) { const def = D.byId[k.slice(2)]; if (big) app.view.flyTo(big.hall[0], big.hall[1], 80); app.hud.setGroup(null); app.hud.setGroup(['power', 'water'].includes(def.group) ? 'utility' : 'services'); app.tools.set({ kind: 'place', id: def.id }); app.hud.opts(); }
+  });
+}
 function linkCard(e) {
   const M = app.mirror, A = M.towns[e.a], B = M.towns[e.b];
   if (!A || !B || (A.owner !== app.pid && B.owner !== app.pid && !M.options.sharedMoney)) return;

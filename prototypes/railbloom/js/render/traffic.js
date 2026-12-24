@@ -2,12 +2,14 @@
 // (a handful of draws for every car). Cars drive their lane tile to tile along the road links, pick a turn at
 // junctions, slow down where the road is jammed, vanish in tunnels and rise onto bridges. How many there are near the
 // camera follows the traffic map, so a jam shows as a queue and a fix visibly empties the road.
+// R9: no trips, no cars — the streets of a town nobody lives in yet stay empty (there used to be a base number of
+// cars on every road tile), and the first cars come with the first month's homes and jobs.
 // R7: while you drive (js/drive), the cars are solid — solidAt() is what your car runs into, they brake for you when
 // you are in their way (setObstacle), and a car you hit stops and waits a moment (bump).
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { N } from '../sim/worldgen.js';
-import { DIRS, STRUCT } from '../sim/consts.js';
+import { DIRS, STRUCT, carsOn } from '../sim/consts.js';
 import { YS, groundY } from './units.js';
 import { hash01 } from '../sim/rng.js';
 
@@ -81,7 +83,7 @@ export function createTraffic({ scene, mirror, quality = 'medium' }) {
       const i = z * N + x;
       if (!mirror.road[i] || mirror.struct[i] === STRUCT.TUNNEL) continue;
       const tr = mirror.maps.traffic[i] || 0;
-      if (rnd() * 140 > tr + 12) continue;                      // busy roads get more cars
+      if (!tr || rnd() * 140 > tr + 12) continue;               // busy roads get more cars; a road nobody uses gets none (R9)
       const d = nextDir(i, Math.floor(rnd() * 8));
       if (d < 0) continue;
       cars.push({ i, d, t: rnd(), look: Math.floor(rnd() * Math.max(1, looks.length)), speed: 0.9 + rnd() * 0.5 });
@@ -99,7 +101,7 @@ export function createTraffic({ scene, mirror, quality = 'medium' }) {
       const r = Math.max(24, rig.dist * 0.9);
       // how many cars the view should hold: the traffic under it, capped
       let want = 0, roads = 0;
-      for (let k = 0; k < 60; k++) { const x = Math.floor(rig.tx + (hash01(k, 1, 3) * 2 - 1) * r), z = Math.floor(rig.tz + (hash01(k, 2, 3) * 2 - 1) * r); if (x < 0 || z < 0 || x >= N || z >= N) continue; const i = z * N + x; if (mirror.road[i]) { roads++; want += 0.4 + (mirror.maps.traffic[i] || 0) / 90; } }
+      for (let k = 0; k < 60; k++) { const x = Math.floor(rig.tx + (hash01(k, 1, 3) * 2 - 1) * r), z = Math.floor(rig.tz + (hash01(k, 2, 3) * 2 - 1) * r); if (x < 0 || z < 0 || x >= N || z >= N) continue; const i = z * N + x; if (mirror.road[i]) { roads++; want += carsOn(mirror.maps.traffic[i] || 0); } }
       want = Math.min(max, Math.round(want / 60 * r * r * 0.45));
       for (let k = 0; k < 6 && cars.length < want; k++) spawn(rig.tx, rig.tz, r);
       // drive

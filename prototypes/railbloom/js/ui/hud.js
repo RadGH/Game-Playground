@@ -6,8 +6,10 @@ import { icon } from './icons.js';
 import { fmt, pct } from '../../../../shared/format.js';
 import { tip } from '../../../../shared/tooltip.js';
 import { ZONE, zoneOf, MONTH_NAMES, DAYS_PER_MONTH } from '../sim/consts.js';
-import { parcelOf, N } from '../sim/worldgen.js';
-import { nextReach } from '../sim/growth.js';
+import { parcelOf, N, LAND_KEY } from '../sim/worldgen.js';
+import { nextReach, burntLastYear } from '../sim/growth.js';
+import { MILESTONES } from '../sim/towns.js';
+import { shortfalls, shortText, lateGoal } from './short.js';
 import { SERVICE_REACH } from '../sim/utilities.js';
 import { graphOf } from '../sim/rail.js';
 import { planFor, moveText } from './ageplan.js';
@@ -46,6 +48,7 @@ export function createHud(app) {
       <button class="rb-pill" data-act="water" data-water hidden>${icon('droplet', 16)}<span></span></button>
       <button class="rb-pill rb-when" data-act="ages">${icon('calendar', 16)}<span data-when></span></button>
     </div>
+    <div class="rb-key" data-key hidden></div>
     <div class="rb-side" data-side>
       <button class="rb-chip" data-act="council" aria-label="Council">${icon('users', 22)}<span class="rb-badge" data-badge-council hidden></span></button>
       <button class="rb-chip" data-act="feed" aria-label="Citywire">${icon('message-circle', 22)}<span class="rb-badge" data-badge-feed hidden></span></button>
@@ -80,8 +83,17 @@ export function createHud(app) {
     cb.style.bottom = `${Math.round(innerHeight - db + 8)}px`;
     $('[data-status]').style.bottom = `${Math.round(innerHeight - db + 8 + lift)}px`;
     $('[data-guide]').style.bottom = `${Math.round(innerHeight - db + 8)}px`;
+    // the Land view's key sits under the pills and must end above the guide line (a short phone: 390 × 664) — it
+    // drops its notes, then its foot line, until it fits
+    const key = $('[data-key]');
+    key.style.top = `${Math.round(Math.max(th, sub.getBoundingClientRect().bottom) + 6)}px`;
+    key.classList.remove('rb-key-tight', 'rb-key-tighter');
+    if (!key.hidden && !key.classList.contains('rb-key-shut')) {
+      const floor = Math.min(db, ...['[data-guide]', '[data-status]', '[data-confirm]'].map(q => $(q)).filter(e => !e.hidden && e.offsetHeight).map(e => e.getBoundingClientRect().top)) - 8;
+      for (const c of ['rb-key-tight', 'rb-key-tighter']) if (key.getBoundingClientRect().bottom > floor) key.classList.add(c);
+    }
   }
-  new ResizeObserver(layout).observe(top); new ResizeObserver(layout).observe(dock); new ResizeObserver(layout).observe(sub);
+  new ResizeObserver(layout).observe(top); new ResizeObserver(layout).observe(dock); new ResizeObserver(layout).observe(sub); new ResizeObserver(layout).observe($('[data-guide]'));
   addEventListener('resize', layout);
 
   // ---- which town the bar shows: the one under the camera, else your first
@@ -93,6 +105,24 @@ export function createHud(app) {
     const mine = mirror.towns.find(t => t.owner === app.pid);
     return mine ? mine.id : (mirror.towns[0]?.id ?? -1);
   }
+
+  // ---- R9: the Land view's key — what each colour on the map is and what it does to a land tile's price. Open by
+  // default in the Land view; the ✕ folds it to a "Map key" button (kept on this device).
+  const keyEl = $('[data-key]');
+  function landKey() {
+    const show = group === 'land';
+    keyEl.hidden = !show;
+    if (!show) return;
+    if (app.settings.landKey === false) { keyEl.className = 'rb-key rb-key-shut'; keyEl.innerHTML = `<button class="rb-pill" data-keytoggle>${icon('map', 16)}Map key</button>`; return; }
+    const owned = mirror.parcels.filter(q => q.owner === app.pid).length, base = Math.round(T.parcelBase * Math.pow(T.parcelGrowth, owned) / 100) * 100;
+    const x = v => v === 1 ? '× 1' : `× ${fmt(v, { decimals: 1 })}`;
+    keyEl.className = 'rb-key';
+    keyEl.innerHTML = `<div class="rb-key-h"><b>Map key</b><span>price of a land tile</span><button class="rb-key-x" data-keytoggle aria-label="Hide the map key">${icon('x', 18)}</button></div>`
+      + LAND_KEY.map(r => `<div class="rb-key-r"><i style="background:rgb(${r.rgb.join(',')})"></i><span><b>${r.name}</b><small>${r.note}</small></span><em class="${r.priceX < 1 ? 'rb-good' : r.priceX > 1 ? 'rb-warntxt' : ''}">${x(r.priceX)}</em></div>`).join('')
+      + `<p class="rb-key-f">× 1 is ${money(base)} now${owned ? ` (each tile you own adds ${fmt(Math.round((T.parcelGrowth - 1) * 100))} %). Away from your towns: half price` : ''}. A tile mostly under water is not for sale.</p>`;
+  }
+  keyEl.addEventListener('click', (e) => { if (!e.target.closest('[data-keytoggle]')) return; app.settings.landKey = app.settings.landKey === false; app.saveSettings?.(); landKey(); layout(); });
+  mirror.on('event', (e) => { if (e.kind === 'buy' && group === 'land') { landKey(); layout(); } });
 
   // ---- tools and their options
   let group = null, zoneDen = 3;
@@ -109,20 +139,24 @@ export function createHud(app) {
     else if (group === 'rail') app.tools.set(app.rail ? app.rail.toolFor() : { kind: 'look' });
     else app.tools.set({ kind: 'look' });
     opts();
+    landKey();
     guide(true);
+    layout();
   }
-  function optBtn(id, title, sub, { pressed = false, locked = '', swatch = '', ic = '' } = {}) {
-    return `<button class="rb-opt${locked ? ' locked' : ''}" data-opt="${id}" aria-pressed="${pressed}">${swatch ? `<i class="rb-sw" style="background:${swatch}"></i>` : ic ? icon(ic, 20) : ''}<span><b>${title}</b><small>${locked || sub}</small></span></button>`;
+  function optBtn(id, title, sub, { pressed = false, locked = '', swatch = '', ic = '', fresh = false } = {}) {
+    return `<button class="rb-opt${locked ? ' locked' : ''}" data-opt="${id}" aria-pressed="${pressed}">${swatch ? `<i class="rb-sw" style="background:${swatch}"></i>` : ic ? icon(ic, 20) : ''}<span><b>${title}${fresh ? '<em class="rb-fresh">New</em>' : ''}</b><small>${locked || sub}</small></span></button>`;
   }
   function buildingOpts(groups) {
     const t = app.tools.tool, town = mirror.towns[townId];
-    return D.buildings.list.filter(b => groups.includes(b.group) && (b.id !== 'townhall')).map(b => {
+    // R9: what this age opened comes first and wears "New" (on a phone the Green Age's Power row began with the Coal Plant)
+    const fresh = b => mirror.age > 0 && (b.age || 0) === mirror.age;
+    return D.buildings.list.filter(b => groups.includes(b.group) && (b.id !== 'townhall')).sort((a, b) => fresh(b) - fresh(a)).map(b => {
       let locked = '';
       if ((b.age || 0) > mirror.age) locked = `Opens in the ${D.ages[b.age].name}`;
       else if (b.reach && (!town || town.reach < b.reach)) locked = `Needs Reach ${fmt(b.reach)}`;
       // what a plant or a pump gives goes beside its price (R7: nothing told a Coal Plant from Wind Turbines but the price)
       const gives = b.power > 0 ? ` · ${fmt(b.power)} MW` : b.water > 0 ? ` · ${fmt(b.water)} kL` : '';
-      return optBtn('b:' + b.id, b.name, money(b.cost) + gives, { pressed: t.kind === 'place' && t.id === b.id, locked, ic: D.groupIcon[b.group] });
+      return optBtn('b:' + b.id, b.name, money(b.cost) + gives, { pressed: t.kind === 'place' && t.id === b.id, locked, ic: D.groupIcon[b.group], fresh: fresh(b) });
     }).join('');
   }
   function opts() {
@@ -176,7 +210,7 @@ export function createHud(app) {
   // ---- status line + touch confirm bar
   const status = $('[data-status]'), confirmBar = $('[data-confirm]');
   const ui = {
-    status(text, kind = 'ok') { text = sentence(text); status.hidden = !text; $('[data-guide]').classList.toggle('rb-hide', !!text); if (text) { status.textContent = text; status.className = `rb-status ${kind}`; } },
+    status(text, kind = 'ok') { text = text && String(text).split('\n').map(sentence).join('\n'); status.hidden = !text; $('[data-guide]').classList.toggle('rb-hide', !!text); if (text) { status.textContent = text; status.className = `rb-status ${kind}`; } },
     offer(plan) {
       confirmBar.classList.remove('rb-confirm-line');
       if (!plan) { confirmBar.hidden = true; layout(); return; }
@@ -187,7 +221,7 @@ export function createHud(app) {
     },
     toast: (t, k) => app.toast(t, k),
     openParcel: (pi) => app.openParcel(pi),
-    toolChanged: () => { if (app.tools.tool.kind === 'look') { group = null; root.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', 'false')); app.terrain.setGrid(0); app.terrain.setLandMode(false); opts(); } },
+    toolChanged: () => { if (app.tools.tool.kind === 'look') { group = null; landKey(); root.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', 'false')); app.terrain.setGrid(0); app.terrain.setLandMode(false); opts(); } },
   };
 
   // ---- the guide: one line, the next useful step — and a tap on it takes you to the tool it names (R7: it used to
@@ -225,10 +259,16 @@ export function createHud(app) {
     if (unlit) return ['zap', `${unlit.name} has no power — build a plant there`, () => { app.view.flyTo(unlit.hall[0], unlit.hall[1], 70); pickGroup('utility'); }];
     // short (a grid makes less than it uses) is not the same as not joined up
     const short2 = k => (mirror.grids || []).some(G => G[k].supply > 0 && G[k].use > G[k].supply && G.towns.some(id => mirror.towns[id]?.owner === me));
+    // R9: how much is missing and what covers it (it said "build another plant" for ten years of the late game)
+    const sf = shortfalls(mirror, D, me);
+    const cover = s => [s.kind === 'power' ? 'zap' : 'droplet', shortText(s), () => { const t = mirror.towns[s.town]; if (t) app.view.flyTo(t.hall[0], t.hall[1], 70); app.setView(s.kind); pickBuilding(s.best.def.id); }];
+    const sp = sf.find(s => s.kind === 'power'), sw = sf.find(s => s.kind === 'water');
+    if (dark > zoned * 0.5 && sp) return cover(sp);
     if (dark > zoned * 0.5 && short2('power')) return ['zap', 'Your town uses more power than it makes — build another plant', () => { app.setView('power'); pickGroup('utility'); }];
     if (dark > zoned * 0.5) return ['zap', `No power reaches your zones — a plant has to stand within ${SERVICE_REACH} tiles of a street`, () => { app.setView('power'); pickGroup('utility'); }];
     const pop = towns.reduce((a, t) => a + t.pop, 0), big = towns.slice().sort((a, b) => b.pop - a.pop)[0];
     if (!blds.some(b => !b.civic)) return app.speed >= 2 ? ['timer', 'Homes rise along the streets — the first families are on their way', null] : ['fast-forward', 'Homes rise along the streets. Tap here to pass the time faster', () => app.setSpeed(4)];
+    if (dry > zoned * 0.5 && sw) return cover(sw);
     if (dry > zoned * 0.5 && short2('water')) return ['droplet', 'Your town uses more water than it pumps — add a Water Tower or a Pump', () => { app.setView('water'); pickGroup('utility'); }];
     if (dry > zoned * 0.5) return ['droplet', `No water reaches your zones — a tower has to stand within ${SERVICE_REACH} tiles of a street`, () => { app.setView('water'); pickGroup('utility'); }];
     if (!zk[ZONE.COM] && big.demand.c > 0.2) return ['store', 'People want shops: zone Shops & offices beside a street', () => pickGroup('zones')];
@@ -236,6 +276,10 @@ export function createHud(app) {
     // full up: every home lot beside a street is taken, and people still want in
     if (big.demand.r > 0.25 && !frontHomes) return freeHomes > 8 ? ['route', 'Homes only rise beside a street — draw streets through your empty zones', () => pickGroup('roads')] : ['house', 'Every home is taken and more people want in: zone more Homes beside your streets', () => pickGroup('zones')];
     if (pop > 800 && !has('fire')) return ['flame', 'Add a Fire Station — a fire spreads where no station is near', () => pickBuilding('fire')];
+    // R9: a grid that is short at all (not only when half the town is dark), and a town that keeps losing buildings to fire
+    if (sf.length && sf[0].ratio > 1.03) return cover(sf[0]);
+    const burnt = towns.map(t => [t, burntLastYear(mirror, t)]).sort((a, b) => b[1] - a[1])[0];
+    if (burnt && burnt[1] >= 3) return ['flame', `${burnt[0].name} lost ${fmt(burnt[1])} buildings to fire in the last year — see where no station reaches and add one`, () => { app.view.flyTo(burnt[0].hall[0], burnt[0].hall[1], 90); app.setView('fire'); pickBuilding('fire'); }];
     if (towns.length === 1 && pop > 1500) return ['map', 'Found a second town on new land — linked towns grow faster', () => pickGroup('land')];
     if (towns.length >= 2) {
       const railLink = towns.some(t => t.links?.some(l => l.mode !== 'road'));
@@ -256,6 +300,15 @@ export function createHud(app) {
       if (best) { const t = moveText(app, P, best); return [t.icon, `${when} — ${span(best.sooner)} sooner: ${t.title[0].toLowerCase()}${t.title.slice(1)}`, () => app.act('ages')]; }
       if (!seen('ages' + mirror.age)) return ['sparkles', `${when}, at +${fmt(P.rate)} research a month — see the road to it`, () => { markSeen('ages' + mirror.age); app.act('ages'); }];
     }
+    // R9 — and when nothing is wrong and no age is near: something to build toward (the line went blank in the last age)
+    const goal = lateGoal(mirror, D, T, me, { nextReach, milestones: MILESTONES });
+    if (goal) return [goal.icon, goal.text, () => {
+      const t = mirror.towns[goal.go.town];
+      if (t) app.view.flyTo(t.hall[0], t.hall[1], 80);
+      if (goal.go.building) pickBuilding(goal.go.building);
+      else if (goal.go.act === 'reach') { const w = app.panels.town(t.id); w.setTab?.('reach'); }
+      else if (goal.go.act) app.act(goal.go.act);
+    }];
     return null;
   }
   let guideAt = 0, guideAct = null, guideKey = '';

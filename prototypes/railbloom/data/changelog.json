@@ -1,6 +1,20 @@
 {
   "entries": [
     {
+      "id": "2026-12-23-a-new-age",
+      "date": "2026-12-23",
+      "title": "A new age, properly announced",
+      "items": [
+        "A new age now opens a card instead of a passing line: when it came, how many years your research saved, and everything it lets you build — with its numbers, one tap from building it. New buildings and track wear a New tag and come first in their row.",
+        "Big regions are much quieter. An advisor speaks up when a problem is new, not every month it lasts. A fire that a station will reach no longer interrupts you; a fire nobody can reach is said once a year, with how many buildings that town has lost. June Okafor keeps the count and can take you to the gaps in your fire cover.",
+        "The tip line now does the sums: \"Pinewood's grid is 2,423 kL short of water — add 4 Water Pumps on a shore, or 15 Water Towers\", \"1 Fusion Plant\" for a big town short of power. Tap it to fly there with the building in hand. And when nothing is wrong it gives you something to build toward: a landmark, the next density, a bigger region.",
+        "Rail lines that start on high ground above a river no longer dive straight into a tunnel: the end of the line stays level, so there is room for a station.",
+        "The Land view has a map key: what each colour is and what it does to the price of a land tile.",
+        "Freight depots tell you what a goods line would earn before you pay for it — and which town's shops or industry would have to grow for it to pay.",
+        "No more cars driving around a town nobody lives in yet."
+      ]
+    },
+    {
       "id": "2026-12-23-road-to-the-next-age",
       "date": "2026-12-23",
       "title": "The road to the next age",

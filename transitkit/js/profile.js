@@ -3,7 +3,8 @@
 // ONE profile decides where a track is a tunnel, a bridge, a cutting or an embankment; meshes, costs, tile checks and
 // the trains all read it (lessons rule 22: drawn == measured).
 //
-//   trackProfile(samples, { groundAt, waterAt, maxGrade, clear, deck, waterClear, startY, endY, underground, minSpan })
+//   trackProfile(samples, { groundAt, waterAt, maxGrade, clear, deck, waterClear, startY, endY, underground, minSpan,
+//                           levelStart, levelEnd })
 //     → { y: Float32Array, ground: Float32Array, water: Float32Array (surface or NaN), kind: string[], spans, grade, ok, why }
 //   rasterizeTrack(samples, halfWidth = 0.6, kinds?) → { tiles: [[tx, tz]…], kinds: [...] }   (sorted by tz, then tx)
 //   trackCost(profile, rates) → { track, bridge, tunnel, total, lengths: { ground, bridge, tunnel } }
@@ -86,6 +87,9 @@ function limit(t, s, G, backwardFirst) {
  *    (the average of a forward-first and a backward-first pass, so a hill gets the same treatment on both sides);
  *  - over water the track is raised to surface + deck + waterClear, and the rise spreads out at the grade;
  *  - startY / endY pin the ends (joining an existing track), their reach limited by the grade;
+ *  - levelStart / levelEnd (tiles, default 0): a run-out — that much of an open end stays on the ground (room for a
+ *    platform) and the rest of the line makes up the height: a longer ramp, a higher bridge. Ignored at a pinned end,
+ *    over water, and on a line too short to hold it;
  *  - kind per sample: ground above the track by more than `clear` = tunnel, below by more than `clear` or water = bridge,
  *    otherwise cut / fill / ground; spans shorter than `minSpan` are merged into their neighbours (no 2 m tunnels), and a
  *    bridge over water always runs on to dry land (`abut` tiles past the water) before it ends, and a tunnel's mouths
@@ -94,6 +98,7 @@ function limit(t, s, G, backwardFirst) {
 export function trackProfile(samples, {
   groundAt, waterAt = () => false, maxGrade = 0.03, clear = 0.25, deck = 0.1, waterClear = 0.12,
   startY, endY, underground = 0, minSpan = 1, abut = 0.3, smooth = 0.75, band = 0.03, cover = 0.45,
+  levelStart = 0, levelEnd = 0,
 } = {}) {
   const n = samples.length;
   const s = samples.map(p => p.s);
@@ -124,6 +129,24 @@ export function trackProfile(samples, {
   const a = limit(fit, s, maxGrade, false), b = limit(fit, s, maxGrade, true);
   const y = new Float64Array(n);
   for (let i = 0; i < n; i++) y[i] = (a[i] + b[i]) / 2;
+  // 2b. run-outs: an open end keeps to the ground for a platform's length; from there the line may only leave that
+  //     height at the grade (the cone from the run-out's inner end)
+  if (!underground) {
+    const Ltot = s[n - 1];
+    const hold = (len, rev) => {
+      if (!(len > 0) || len * 2.5 > Ltot) return;
+      const d = i => rev ? Ltot - s[i] : s[i], ix = j => rev ? n - 1 - j : j;
+      let m = 0; while (m + 1 < n && d(ix(m + 1)) <= len) m++;
+      for (let j = 0; j <= m; j++) if (wet(ix(j))) return;
+      // the ground along the run-out, grade-limited from the open end inwards and back
+      const gy = []; for (let j = 0; j <= m; j++) gy.push(t[ix(j)]);
+      for (let j = 1; j <= m; j++) { const lim = maxGrade * Math.abs(d(ix(j)) - d(ix(j - 1))); gy[j] = Math.min(gy[j - 1] + lim, Math.max(gy[j - 1] - lim, gy[j])); }
+      for (let j = 0; j <= m; j++) y[ix(j)] = gy[j];
+      for (let j = m + 1; j < n; j++) { const lim = maxGrade * (d(ix(j)) - d(ix(m))); y[ix(j)] = Math.min(gy[m] + lim, Math.max(gy[m] - lim, y[ix(j)])); }
+    };
+    if (typeof startY !== 'number') hold(levelStart, false);
+    if (typeof endY !== 'number') hold(levelEnd, true);
+  }
   // 3. floors over water, spread at the grade (raise only: y = max(y, the cone under every floor))
   if (!underground) {
     for (let i = 0; i < n; i++) if (wet(i)) y[i] = Math.max(y[i], wl[i] + deck + waterClear);

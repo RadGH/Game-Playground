@@ -4,7 +4,7 @@
 import { icon } from './icons.js';
 import { fmt, pct } from '../../../../shared/format.js';
 import { money, short } from './hud.js';
-import { nextReach } from '../sim/growth.js';
+import { nextReach, burntLastYear } from '../sim/growth.js';
 import { BST } from '../sim/consts.js';
 import { SERVICE_REACH } from '../sim/utilities.js';
 import { planFor, headline, moveText, doMove } from './ageplan.js';
@@ -84,6 +84,13 @@ export function advise(app) {
     const posts = (M.feed || []).filter(p => !p.fixed && p.kind === 'complaint' && towns.some(t => t.id === p.town));
     if (burning.length) { mood = 2; head = `${burning.length} building${burning.length > 1 ? 's are' : ' is'} on fire right now.`; for (const b of burning.slice(0, 2)) tips.push({ text: 'Go to the fire (the rescue helicopter can help: Drive).', at: [b.x + b.w / 2, b.z + b.d / 2] }); }
     for (const p of posts.filter(p => p.topic === 'fire' || p.topic === 'health').slice(0, 3)) { mood = Math.max(mood, 1); if (!burning.length) head = p.topic === 'fire' ? 'Part of town has no fire station near.' : 'Part of town has no clinic near.'; tips.push({ text: `${p.topic === 'fire' ? 'Fire Station' : 'Clinic'} near ${M.towns[p.town]?.name}: ${money(D.byId[p.topic === 'fire' ? 'fire' : 'clinic'].cost)}.`, at: [p.x, p.z], view: p.topic, tool: { kind: 'place', id: p.topic === 'fire' ? 'fire' : 'clinic' } }); }
+    // (R9) the year's losses, town by town — the count the fire toasts used to shout one at a time
+    const lost = towns.map(t => [t, burntLastYear(M, t)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
+    if (lost.length) {
+      const [t, n] = lost[0];
+      if (n >= 3) { mood = Math.max(mood, 1); if (!burning.length) head = `${t.name} lost ${fmt(n)} buildings to fire in the last year — too far from a fire station.`; }
+      for (const [o, k] of lost.slice(0, 3)) tips.push({ text: `${o.name}: ${fmt(k)} building${k > 1 ? 's' : ''} burnt down in the last year. See where no station reaches, then add a Fire Station (${money(D.byId.fire.cost)}).`, at: at(o), view: 'fire' });
+    }
     out.june = { mood, head, tips };
   }
   // ---- Mei: planning
@@ -128,6 +135,11 @@ export function advise(app) {
 export function createCouncil(app) {
   const list = app.advisors.list;
   let last = {}, seen = {}, bubbleTimer = 0;
+  // R9: a bubble is for a NEW alarm. The same alarm with a new number ("demand is 133 %", then 142 %) or a fire count
+  // that changed made a bubble every month — 141 in an eleven minute watch at ×4. One alarm speaks once, and again
+  // after AGAIN days if it still stands (the badge on the council button and the guide line carry it meanwhile).
+  const said = {}, AGAIN = 1080;
+  const alarmKey = (a, v) => a.id + ':' + v.head.replace(/\d[\d.,]*\s?%?/g, '#').replace(/buildings are/, 'building is');
   const portrait = (a, size = 56) => `<span class="rb-face" style="--c:${a.color};width:${size}px;height:${size}px">${app.advisors.portraits ? `<img src="art/advisors/${a.id}.webp" alt="">` : ''}${icon(a.icon, Math.round(size * 0.42))}</span>`;
 
   function open(focus = null) {
@@ -170,11 +182,12 @@ export function createCouncil(app) {
     for (const a of list) {
       const v = next[a.id];
       if (v.mood >= 1 && v.head !== seen[a.id]) fresh++;
-      if (v.mood === 2 && last[a.id]?.head !== v.head && (!bubble || v.mood > bubble.v.mood)) bubble = { a, v };
+      const key = alarmKey(a, v), day = app.mirror.day;
+      if (v.mood === 2 && last[a.id]?.head !== v.head && !bubble && !(said[key] != null && day >= said[key] && day - said[key] < AGAIN)) bubble = { a, v, key };
     }
     last = next;
     app.hud.badge('council', fresh);
-    if (bubble && app.mode === 'play' && !app.windows.count() && !app.drive?.active) say(bubble.a, bubble.v.head);      // (R7: not over the driving screen)
+    if (bubble && app.mode === 'play' && !app.windows.count() && !app.drive?.active) { said[bubble.key] = app.mirror.day; say(bubble.a, bubble.v.head); }      // (R7: not over the driving screen)
     const w = app.windows.find('council'); if (w) w.render();
   }
   function say(a, text) {
@@ -188,7 +201,10 @@ export function createCouncil(app) {
     if (side) { el.style.top = `${Math.round(sub && innerWidth < 600 ? Math.max(side.top, sub.bottom + 6) : side.top)}px`; el.style.right = `${Math.round(innerWidth - side.left + 8)}px`; }
     el.onclick = () => { el.remove(); open(a.id); };
     document.body.append(el);
+    // R9: on a narrow screen the Land view's map key sits where the bubble goes — the bubble moves under it
+    const key = document.querySelector('[data-key]:not([hidden])')?.getBoundingClientRect(), me = el.getBoundingClientRect();
+    if (key && key.width > 120 && me.left < key.right && me.top < key.bottom) el.style.top = `${Math.round(key.bottom + 6)}px`;
     clearTimeout(bubbleTimer); bubbleTimer = setTimeout(() => el.remove(), 7000);
   }
-  return { open, update, get last() { return last; } };
+  return { open, update, say, get last() { return last; } };
 }

@@ -154,19 +154,28 @@ export function growDay(S, rng) {
 
 export function startFire(S, b) {
   b.s = BST.FIRE; b.fire = S.day; markBuilding(S, b.id);
-  event(S, { kind: 'fire', b: b.id, x: b.x + b.w / 2, z: b.z + b.d / 2, town: b.town });
+  // (R9) cover: the fire cover where it burns (0–255). Over FIRE_SAVED a station puts it out (burnDay) — the page only
+  // raises the alarm for a fire nobody will reach
+  event(S, { kind: 'fire', b: b.id, x: b.x + b.w / 2, z: b.z + b.d / 2, town: b.town, cover: S.maps.fire[idx(b.x, b.z)] || 0 });
 }
 export function putOut(S, b, how = 'crew') {
   if (b.s !== BST.FIRE) return;
   b.s = BST.OK; b.fire = 0; markBuilding(S, b.id);
   event(S, { kind: 'fireOut', b: b.id, how, town: b.town });
 }
+/** Fire cover above which a station reaches a fire before the building is lost (burnDay). */
+export const FIRE_SAVED = 40;
+/** R9: buildings a town lost to fire in the last 12 months (its card, June on the council and the guide line read it). */
+export const burntLastYear = (S, t) => (t?.burnt || []).filter(d => d > S.day - 360).length;
 function burnDay(S, b) {
   const cover = S.maps.fire[idx(b.x, b.z)];
   const age = S.day - b.fire;
   if (cover > 120 && age >= 4) return putOut(S, b, 'station');
-  if (cover > 40 && age >= 14) return putOut(S, b, 'station');
-  if (age >= 40) { event(S, { kind: 'burnt', b: b.id, x: b.x + b.w / 2, z: b.z + b.d / 2, town: b.town }); removeBuilding(S, b.id); }
+  if (cover > FIRE_SAVED && age >= 14) return putOut(S, b, 'station');
+  if (age >= 40) {
+    const t = S.towns[b.town]; if (t) t.burnt = [...(t.burnt || []).filter(d => d > S.day - 360), S.day];
+    event(S, { kind: 'burnt', b: b.id, x: b.x + b.w / 2, z: b.z + b.d / 2, town: b.town }); removeBuilding(S, b.id);
+  }
 }
 
 /** Once a month: people move in / out, jobs fill, buildings without power empty, old-age buildings rebuild. */

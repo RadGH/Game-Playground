@@ -38,11 +38,30 @@ export const RAIL_PROFILE = { clear: 0.6, minSpan: 3, cover: 0.75 };
 // …and trains here climb 1.6 × the kit's grades (regional 3 % → 4.8 %): the map's hills are drawn 1.35 × their height,
 // and a line that cannot climb to a town on a rise becomes one long viaduct with nowhere to put a station.
 export const RAIL_GRADE = 1.6;
+// R9: an open end of a line stays on the ground for a platform's length + this many tiles when it would otherwise dive
+export const RUN_OUT = 3;
 /** The town whose land is nearest (x, z), within about `reach` tiles (a halt just outside a town is that town's) → id or -1 */
 export function townNear(S, x, z, reach = 18) {
   const at = (px, pz) => px < 0 || pz < 0 || px >= N || pz >= N ? -1 : S.parcels[parcelOf(Math.floor(px), Math.floor(pz))]?.town ?? -1;
   let t = at(x, z); if (t >= 0) return t;
   for (let r = 3; r <= reach; r += 3) for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2; t = at(x + Math.cos(a) * r, z + Math.sin(a) * r); if (t >= 0) return t; }
+  return -1;
+}
+/**
+ * R9: is there room for a platform near one end of a planned track? A stretch `length` tiles long within `within`
+ * tiles of the end with no tunnel, no bridge and no curve (the rules planStation applies when you tap there).
+ * end: 0 = the start, 1 = the far end. → the distance of that stretch from the end, or -1
+ */
+export function stationRoom(samples, kinds, length, end = 0, within = length + 10) {
+  const n = samples.length, L = samples[n - 1].s, at = i => end ? n - 1 - i : i, dist = i => end ? L - samples[i].s : samples[i].s;
+  const wrap = a => Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
+  let i0 = 0;
+  for (let i = 0; i < n && dist(at(i)) <= within; i++) {
+    const p = samples[at(i)], k = kinds[at(i)];
+    if (k === 'tunnel' || k === 'bridge') { i0 = i + 1; continue; }
+    while (i0 < i && wrap(samples[at(i0)].heading - p.heading) > 0.06) i0++;
+    if (Math.abs(dist(at(i)) - dist(at(i0))) >= length) return dist(at(i0));
+  }
   return -1;
 }
 const endGround = (W, p) => waterAtDraw(W, p.x, p.z) ? undefined : groundAtDraw(W, p.x, p.z);
@@ -53,7 +72,7 @@ const netWhy = (S, pid, i) => {            // roads and rails may cross land nob
 };
 
 /** Plan a track for the ghost and the command. → { ok, why?, lay, tiles, kinds, cost, lengths } */
-export function planRail(S, pid, { kind = 'regional', from, to }) {
+export function planRail(S, pid, { kind = 'regional', from, to, runOut = true }) {
   const TD = S._D.transit?.kinds?.[kind];
   if (!TD) return { ok: false, why: 'Pick a kind of track' };
   if (TD.age > S.age) return { ok: false, why: `${kindOf(kind).name} opens in the ${S._D.ages[TD.age].name}` };
@@ -61,7 +80,7 @@ export function planRail(S, pid, { kind = 'regional', from, to }) {
   if (Math.hypot(to.x - from.x, to.z - from.z) < 1.5) return { ok: false, why: 'Drag further' };
   const W = S.world;
   const g = graphOf(S);
-  const layWith = (sy, ey) => layTrack({ from, to, kind, groundAt: (x, z) => groundAtDraw(W, x, z), waterAt: (x, z) => waterAtDraw(W, x, z), startY: sy, endY: ey, profile: { ...RAIL_PROFILE, maxGrade: kindOf(kind).maxGrade * RAIL_GRADE } });
+  const layWith = (sy, ey, ls = 0, le = 0) => layTrack({ from, to, kind, groundAt: (x, z) => groundAtDraw(W, x, z), waterAt: (x, z) => waterAtDraw(W, x, z), startY: sy, endY: ey, profile: { ...RAIL_PROFILE, maxGrade: kindOf(kind).maxGrade * RAIL_GRADE, levelStart: ls, levelEnd: le } });
   let lay = layWith(from.y, to.y);
   // R7: an open end must not finish under a hill (a line that ran out in a tunnel at the edge of town left no room for
   // a station). When it would, that end is set on the ground and the climb is spread back along the line — a longer
@@ -69,7 +88,27 @@ export function planRail(S, pid, { kind = 'regional', from, to }) {
   const kd = lay.profile?.kind;
   if (lay.ok && kd?.length) {
     const sy = from.y ?? (kd[0] === 'tunnel' ? endGround(W, from) : undefined), ey = to.y ?? (kd[kd.length - 1] === 'tunnel' ? endGround(W, to) : undefined);
-    if (sy !== from.y || ey !== to.y) { const again = layWith(sy, ey); if (again.ok) lay = again; }
+    if (sy !== from.y || ey !== to.y) { const again = layWith(sy, ey); if (again.ok) { lay = again; lay.pinned = [sy, ey]; } }
+  }
+  // R9: an open end keeps room for a station. A line that began on a bluff over a river went straight into a cutting
+  // and a tunnel (or out onto a viaduct) to get down to its bridge, and no platform fitted at that end. When an open
+  // end has no such room, that end runs level on the ground for a platform and a little more (RUN_OUT) and the line
+  // makes up the height after it — a longer ramp, a higher bridge. If the line cannot be laid that way the earlier
+  // plan stands, and `tight` says which ends will not take a station (the ghost warns).
+  const K = kindOf(kind), room = (l, end) => stationRoom(l.samples, l.profile.kind, K.stationLength, end) >= 0;
+  let tight = [];
+  if (lay.ok && lay.profile && kind !== 'metro') {
+    const open = [from.y === undefined, to.y === undefined];
+    let need = [open[0] && !room(lay, 0), open[1] && !room(lay, 1)];
+    if ((need[0] || need[1]) && runOut) {
+      const run = K.stationLength + RUN_OUT;
+      for (const [a, b] of [[need[0], need[1]], [need[0], false], [false, need[1]]]) {
+        if (!a && !b) continue;
+        const again = layWith(a ? undefined : from.y ?? (lay.pinned?.[0]), b ? undefined : to.y ?? (lay.pinned?.[1]), a ? run : 0, b ? run : 0);
+        if (again.ok && (!a || room(again, 0)) && (!b || room(again, 1))) { again.pinned = lay.pinned; lay = again; need = [need[0] && !a, need[1] && !b]; if (!need[0] && !need[1]) break; }
+      }
+    }
+    tight = [need[0] ? 'start' : null, need[1] ? 'end' : null].filter(Boolean);
   }
   if (!lay.samples?.length) return { ok: false, why: lay.why || 'Too short', lay };
   const ras = rasterizeTrack(lay.samples, 0.55, lay.profile?.kind);
@@ -91,7 +130,7 @@ export function planRail(S, pid, { kind = 'regional', from, to }) {
   // where the ends would join existing track
   const s0 = lay.samples[0], s1 = lay.samples[lay.samples.length - 1];
   const joinA = g.joinFor(s0.x, s0.z, s0.heading, { kind }), joinB = g.joinFor(s1.x, s1.z, s1.heading, { kind });
-  return { ok: !why, why, lay, tiles, kinds, cost: total, lengths: lay.cost.lengths, joinA, joinB };
+  return { ok: !why, why, lay, tiles, kinds, cost: total, lengths: lay.cost.lengths, joinA, joinB, tight };
 }
 
 export function cmdRail(S, pid, cmd) {
@@ -236,6 +275,44 @@ export function railClear(S, pid, rect) {
   return gone.length;
 }
 
+/**
+ * Goods between two towns in a month: each town's industry sells to the other's shops (the smaller side of each trade
+ * counts), × freightShare, × freightMatch when an industry, farm or port town trades with a market town.
+ * → { loads, match, perJob (loads per matched job), ab, ba (matched jobs each way) }
+ */
+export function goodsLoads(T, tA, tB) {
+  const makes = t => ['industry', 'farm', 'port'].some(k => (t.spec || []).includes(k)), sells = t => (t.spec || []).includes('market');
+  const match = makes(tA) && sells(tB) || makes(tB) && sells(tA);
+  const perJob = (T.freightShare ?? 0.3) * (match ? (T.freightMatch ?? 1.5) : 1);
+  const ab = Math.min(tA.jobsI || 0, tB.jobsC || 0), ba = Math.min(tB.jobsI || 0, tA.jobsC || 0);
+  return { loads: (ab + ba) * perJob, match, perJob, ab, ba };
+}
+/**
+ * R9 — what a goods line between two towns would do in a month, BEFORE it is built (the depot ghost, the new-line bar
+ * and a line's first month read it): the same sums railMonth makes. S may be the sim's state or the page's mirror.
+ * → { ok, a, b, loads, income, upkeep, net, trains, pays (matched jobs at which one train pays its way),
+ *     hold: { town, what: 'industry' | 'shops', jobs } (the side that holds the bigger trade back) } or { ok: false, why }
+ */
+export function goodsForecast(S, a, b, trains = 1) {
+  const tA = S.towns[a], tB = S.towns[b];
+  if (!tA || !tB) return { ok: false, why: 'Goods need a depot in each of two towns' };
+  if (a === b) return { ok: false, why: `Both depots would serve ${tA.name} — goods need a depot in each of two towns` };
+  const TD = S._D.transit.kinds.freight, g = goodsLoads(S._T, tA, tB);
+  const loads = Math.round(g.loads), income = Math.round(loads * TD.fare), upkeep = trains * TD.trainUpkeep;
+  const [from, to] = g.ab >= g.ba ? [tA, tB] : [tB, tA];
+  const hold = (from.jobsI || 0) <= (to.jobsC || 0) ? { town: from.id, what: 'industry', jobs: from.jobsI || 0 } : { town: to.id, what: 'shops', jobs: to.jobsC || 0 };
+  return { ok: true, a, b, from: from.id, to: to.id, loads, income, upkeep, net: income - upkeep, trains, match: g.match, pays: Math.ceil(upkeep / (TD.fare * g.perJob) / 10) * 10, hold };
+}
+/** The town a new depot at (x, z) would trade with: one that has a depot already (not its own), else the best trade among the others. → id or -1 */
+export function goodsPartner(S, town, pid = null) {
+  const g = graphOf(S);
+  const yards = [...new Set(g.stations().filter(s => s.kind === 'freight').map(s => townNear(S, s.x, s.z, 48)).filter(t => t >= 0 && t !== town))];
+  const pool = yards.length ? yards : S.towns.filter(t => t && t.id !== town && (pid == null || t.owner === pid)).map(t => t.id);
+  let best = -1, bl = -1;
+  for (const id of pool) { const f = goodsForecast(S, town, id); if (f.ok && f.loads > bl) { bl = f.loads; best = id; } }
+  return best;
+}
+
 /** Once a month: riders, fares, upkeep, rail links between towns, the walk-to-a-station map, research riders. */
 export function railMonth(S) {
   const g = graphOf(S), T = S._T, D = S._D;
@@ -276,8 +353,7 @@ export function railMonth(S) {
       const share = {};
       for (let a = 0; a < ts.length; a++) for (let b = a + 1; b < ts.length; b++) {
         const tA = S.towns[ts[a]], tB = S.towns[ts[b]]; if (!tA || !tB) continue;
-        const match = ['industry', 'farm', 'port'].some(k => (tA.spec || []).includes(k)) && (tB.spec || []).includes('market') || ['industry', 'farm', 'port'].some(k => (tB.spec || []).includes(k)) && (tA.spec || []).includes('market');
-        const loads = (Math.min(tA.jobsI || 0, tB.jobsC || 0) + Math.min(tB.jobsI || 0, tA.jobsC || 0)) * (T.freightShare ?? 0.3) * (match ? (T.freightMatch ?? 1.5) : 1);
+        const loads = goodsLoads(T, tA, tB).loads;
         want += loads; share[tA.id] = (share[tA.id] || 0) + loads; share[tB.id] = (share[tB.id] || 0) + loads;
       }
       const cycleMin = Math.max(4, (L.cycle || 600) / 60);

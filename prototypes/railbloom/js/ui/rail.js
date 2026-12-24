@@ -4,9 +4,11 @@
 import { icon } from './icons.js';
 import { fmt, pct } from '../../../../shared/format.js';
 import { money, short } from './hud.js';
-import { planRail, planStation, graphOf, townNear } from '../sim/rail.js';
+import { planRail, planStation, graphOf, townNear, goodsForecast, goodsPartner } from '../sim/rail.js';
 import { kindOf } from '../../../../transitkit/js/kit.js';
 import { GHOST } from '../render/ghost.js';
+import { forecastText } from './goods.js';
+export { forecastText };
 import { N } from '../sim/worldgen.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -28,6 +30,8 @@ export function goodsNote(M, L, g = graphOf(M)) {
   const [from, to, n] = ab >= ba ? [A, B, ab] : [B, A, ba];
   const short = (from.jobsI || 0) <= (to.jobsC || 0) ? `${from.name}'s industry (${fmt(from.jobsI || 0)} jobs)` : `${to.name}'s shops (${fmt(to.jobsC || 0)} jobs)`;
   let text = n ? `${from.name}'s industry sells to ${to.name}'s shops. ${short[0].toUpperCase()}${short.slice(1)} set the size of the trade — goods grow as that grows.` : `Nothing to trade yet: one town needs industry and the other shops.`;
+  // (R9) a line that has not had its first month yet shows the forecast, not zeros
+  if (n && !L.upkeep && !L.income) return forecastText(M, goodsForecast(M, A.id, B.id, L.trains), { lead: 'This line' });
   const loss = (L.upkeep || 0) - (L.income || 0);
   if (loss > 0 && L.riders != null) text += ` It runs at a loss of ${money(loss)} a month for now${L.trains > 1 ? ' — one train would carry it all' : ''}.`;
   return { kind: loss > 0 || !n ? 'warn' : 'ok', text };
@@ -68,7 +72,9 @@ export function createRailUI(app) {
         const L = r.lengths, parts = [`${kindOf(kind).name} ${fmt((r.lay.plan.length * 16) / 1000, { decimals: 1 })} km`];
         if (L.bridge >= 1) parts.push(`bridge ${fmt(Math.round(L.bridge * 16))} m`);
         if (L.tunnel >= 1) parts.push(`tunnel ${fmt(Math.round(L.tunnel * 16))} m`);
-        ui().status(`${parts.join(' · ')} · ${money(r.cost)}`, 'ok');
+        // R9: an end that will not take a station (a slope too steep to level out) is said while you still drag
+        if (r.tight?.length) ui().status(`${money(r.cost)} · no room for a station at ${r.tight.length > 1 ? 'either end' : r.tight[0] === 'start' ? 'the start' : 'the far end'}`, 'warn');
+        else ui().status(`${parts.join(' · ')} · ${money(r.cost)}`, 'ok');
       } else ui().status(r.why, 'bad');
     }
     return {
@@ -98,7 +104,18 @@ export function createRailUI(app) {
       if (r.ok) {
         const pt = r.near, hx = Math.cos(pt.heading), hz = Math.sin(pt.heading), list = [];
         for (let a = -r.length / 2; a <= r.length / 2; a += 0.5) for (const off of [-0.7, 0.7]) list.push({ x: Math.floor(pt.x + hx * a - hz * off), z: Math.floor(pt.z + hz * a + hx * off), color: GHOST.ok });
-        app.ghost.setTiles(list); ui().status(`${depot ? 'Freight depot' : 'Station'} · ${money(r.cost)}`, 'ok');
+        app.ghost.setTiles(list);
+        // R9: a depot says what its goods line would earn BEFORE you pay for it (a big town and a village cannot pay
+        // at ₡5 a load — R8 only said so a month after the line was running)
+        let note = null;
+        if (depot) {
+          const town = townNear(M, pt.x, pt.z, 48), other = town >= 0 ? goodsPartner(M, town, app.pid) : -1;
+          if (town < 0) note = { kind: 'warn', text: 'No town near here — a depot serves the town whose land is nearest.' };
+          else if (other < 0) note = { kind: 'warn', text: `Goods need a second town: a depot here serves ${M.towns[town].name} alone.` };
+          else note = forecastText(M, goodsForecast(M, town, other), { lead: `Goods ${M.towns[town].name} – ${M.towns[other].name}` });
+        }
+        this.plan.note = note;
+        ui().status(`${depot ? 'Freight depot' : 'Station'} · ${money(r.cost)}${note ? '\n' + note.text : ''}`, note ? note.kind + ' rb-two' : 'ok');
       } else { app.ghost.setTiles([]); ui().status(r.why, 'bad'); }
     },
     up(p) { this.move(p); if (p.touch) { ui().offer({ r: this.plan.r, cmd: { type: 'station' } }); return; } this.commit(); },
@@ -134,7 +151,13 @@ export function createRailUI(app) {
     app.ghost.setTiles(marks);
     if (!picked.length) { ui().status('Tap the stations of the new line, in order (depots for a goods line)', 'ok'); ui().offer(null); return; }
     const k = g.station(picked[0])?.kind, TD = D.transit.kinds[k];
-    ui().status(`${picked.map(id => g.station(id)?.name).join(' → ')}`, 'ok');
+    // R9: a goods line's bar says what the line would earn with this many trains, before Make line
+    let fc = null;
+    if (k === 'freight' && picked.length >= 2) {
+      const ts = [...new Set(picked.map(id => g.station(id)).filter(Boolean).map(s => townNear(M, s.x, s.z, 48)))];
+      fc = forecastText(M, ts.length < 2 || ts.includes(-1) ? goodsForecast(M, ts[0], ts[0]) : goodsForecast(M, ts[0], ts[1], trainsWanted), { lead: 'Goods' });
+    }
+    ui().status(`${picked.map(id => g.station(id)?.name).join(' → ')}${fc ? '\n' + fc.text : ''}`, fc ? fc.kind + ' rb-two' : 'ok');
     const el = document.querySelector('[data-confirm]');
     el.hidden = false; app.hud.layout();
     el.innerHTML = `<button class="rb-btn" data-l="no" aria-label="Cancel">${icon('x', 18)}<span class="rb-wide">Cancel</span></button><button class="rb-btn" data-l="minus" aria-label="Fewer trains">${icon('minus', 18)}</button><span class="rb-ln-n">${trainsWanted} ${trainsWanted === 1 ? 'train' : 'trains'}</span><button class="rb-btn" data-l="plus" aria-label="More trains">${icon('plus', 18)}</button><button class="rb-btn rb-primary" data-l="yes" ${picked.length >= 2 ? '' : 'disabled'}>${icon('check', 18)}<span><span class="rb-wide">Make line </span>${money(trainsWanted * TD.train)}</span></button>`;
@@ -178,7 +201,7 @@ export function createRailUI(app) {
     toolFor() { return { kind: 'custom', name: 'rail', handler: handler() }; },
     opts() {
       const ok = k => (D.transit.kinds[k].age || 0) <= M.age;
-      const kinds = ORDER.map(k => { const K = kindOf(k), TD = D.transit.kinds[k]; return `<button class="rb-opt${ok(k) ? '' : ' locked'}" data-opt="rail:k:${k}" aria-pressed="${mode === 'track' && kind === k}"><i class="rb-sw" style="background:${K.color}"></i><span><b>${K.name}</b><small>${ok(k) ? money(K.cost.track * TD.trackX) + ' a tile' : 'Opens in the ' + D.ages[TD.age].name}</small></span></button>`; }).join('');
+      const kinds = ORDER.map(k => { const K = kindOf(k), TD = D.transit.kinds[k]; return `<button class="rb-opt${ok(k) ? '' : ' locked'}" data-opt="rail:k:${k}" aria-pressed="${mode === 'track' && kind === k}"><i class="rb-sw" style="background:${K.color}"></i><span><b>${K.name}${M.age > 0 && TD.age === M.age ? '<em class="rb-fresh">New</em>' : ''}</b><small>${ok(k) ? money(K.cost.track * TD.trackX) + ' a tile' : 'Opens in the ' + D.ages[TD.age].name}</small></span></button>`; }).join('');
       return kinds
         + `<button class="rb-opt" data-opt="rail:station" aria-pressed="${mode === 'station'}">${icon('landmark', 20)}<span><b>Station</b><small>${money(D.transit.kinds[kind]?.station || 0)} · tap a track</small></span></button>`
         + `<button class="rb-opt" data-opt="rail:depot" aria-pressed="${mode === 'depot'}">${icon('package', 20)}<span><b>Freight depot</b><small>${money(D.transit.kinds.freight.station)} · on regional rail</small></span></button>`

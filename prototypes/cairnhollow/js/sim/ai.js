@@ -8,6 +8,7 @@ import { think } from './mind.js';
 import { roomQuality } from './rooms.js';
 import { S_HELP } from './sim.js';
 import { isElder } from './life.js';
+import { maybeMasterwork, artefactOf, tell } from './artefacts.js';
 
 export const hourOf = S => (S.day % 1) * 24;
 export const isNight = S => { const h = hourOf(S); return h >= 22 || h < 6; };
@@ -125,13 +126,14 @@ function strike(S, a, b) {
   a.cool = S.T.attackEvery;
   a.facing = Math.atan2(xOf(b.cell) - xOf(a.cell), zOf(b.cell) - zOf(a.cell));
   a.swing = S.tick;
-  const skA = a.skills.fighting + (isSoldier(a) ? 2 : 0) + (a.armed ? 2 : 0) + (a.kind === KIND.LURKER ? 3 : 0), skB = b.skills.fighting + (isSoldier(b) ? 2 : 0) + (b.armed ? 2 : 0);
+  const wA = artefactOf(S, a)?.type === 'weapon' ? 2 : 0;
+  const skA = a.skills.fighting + (isSoldier(a) ? 2 : 0) + (a.armed ? 2 : 0) + wA + (a.kind === KIND.LURKER ? 3 : 0), skB = b.skills.fighting + (isSoldier(b) ? 2 : 0) + (b.armed ? 2 : 0);
   const p = S.T.hitChance + (skA - skB) * 0.035;
   S.sound.push('melee.swing');
   if (S.rng.next() < p) {
-    const dmg = Math.max(1, 3 + Math.round(S.rng.next() * 3) + Math.round(skA / 3) + (a.kind === KIND.MERC ? 1 : 0) + (a.armed ? 2 : 0) - (b.armed ? 2 : 0));
+    const dmg = Math.max(1, 3 + Math.round(S.rng.next() * 3) + Math.round(skA / 3) + (a.kind === KIND.MERC ? 1 : 0) + (a.armed ? 2 : 0) + wA - (b.armed ? 2 : 0));
     hurt(S, b, dmg, a); S.sound.push('melee.hit');
-    if (!HOSTILE.has(a.kind) && b.gone) { think(S, a, 'fought_well'); a.skills.fighting = Math.min(10, a.skills.fighting + 0.3); }
+    if (!HOSTILE.has(a.kind) && b.gone) { const art = artefactOf(S, a); if (art && art.type === 'weapon' && (art.kills = (art.kills || 0) + 1) <= 3) tell(S, art, `${a.short} struck down ${b.kind === KIND.BEAST ? 'a wolf' : b.kind === KIND.LURKER ? 'a deep lurker' : 'a raider'} with it on day ${Math.floor(S.day) + 1}.`); think(S, a, 'fought_well'); a.skills.fighting = Math.min(10, a.skills.fighting + 0.3); }
   }
 }
 
@@ -378,7 +380,8 @@ function doOrder(S, p, t) {
   if (!o) return done(S, p);
   const sk = p.skills[skillFor[o.type]] || 0;
   const need = o.type === 'cut' ? S.T.chopTime : (o.type === 'dig' || o.type === 'stairs') ? S.T.digTime * (MAT[S.g.mat[o.type === 'stairs' ? o.cell - LAYER : o.cell]]?.hard || 1) : S.T.buildTime;
-  o.progress = (o.progress || 0) + (0.6 + sk * 0.08) * (isElder(S, p) ? 0.8 : 1) / need;
+  const tool = artefactOf(S, p); const toolK = tool?.type === 'tool' && tool.skill === skillFor[o.type] ? 1.15 : 1;
+  o.progress = (o.progress || 0) + (0.6 + sk * 0.08) * (isElder(S, p) ? 0.8 : 1) * toolK / need;
   p.lastJob = o.type === 'cut' ? 'cut' : (o.type === 'dig' || o.type === 'stairs') ? 'dig' : 'build';
   p.facing = Math.atan2(xOf(o.cell) - xOf(p.cell), zOf(o.cell) - zOf(p.cell)) || p.facing;
   if (S.tick % 14 === p.id % 14) fx(S, o.type === 'cut' ? 'chop' : (o.type === 'dig' || o.type === 'stairs') ? 'dig' : 'build', o.cell, { who: p.id });
@@ -398,12 +401,12 @@ function doWork(S, p, t) {
   if (t.job === 'train') { if (S.tick % 30 === 0) fx(S, 'train', p.cell, { who: p.id }); if (--t.t > 0) return; p.skills.fighting = Math.min(10, p.skills.fighting + 0.12); p.needs.fun = Math.min(100, p.needs.fun + 6); return done(S, p); }
   if (t.job === 'heal') { if (--t.t > 0) return; return done(S, p); }
   if (--t.t > 0) { if (S.tick % 30 === p.id % 30) fx(S, 'work', p.cell, { who: p.id, job: t.job }); return; }
-  const sk = p.skills[JOBS[t.job]] || 0, bonus = (0.7 + sk * 0.06) * (isElder(S, p) ? 0.85 : 1);
+  const sk = p.skills[JOBS[t.job]] || 0, tl = artefactOf(S, p), bonus = (0.7 + sk * 0.06) * (isElder(S, p) ? 0.85 : 1) * (tl?.type === 'tool' && tl.skill === JOBS[t.job] ? 1.15 : 1);
   if (t.job === 'farm') { room.grow = (room.grow || 0) + T.farmYield * room.cells.length * (T.workTime / T.dayTicks) * 3 * bonus; const n = Math.floor(room.grow); if (n) { st.crops = Math.min(S.cap.crops, st.crops + n); room.grow -= n; } }
   if (t.job === 'brew' && st.crops >= 2) { st.crops -= 2; st.drink = Math.min(S.cap.drink, st.drink + Math.round(T.brewYield * bonus)); }
   if (t.job === 'cook' && st.crops >= 1) { st.crops -= 1; st.meals = Math.min(S.cap.meals, st.meals + Math.round(T.cookYield * bonus)); }
-  if (t.job === 'craft') { if (st.stone >= 2) st.stone -= 2; else st.wood -= 2; st.goods += 1; }
-  if (t.job === 'smith' && st.ore >= 2 && st.wood >= 1) { st.ore -= 2; st.wood -= 1; st.gear = (st.gear || 0) + 1; log(S, `${p.short} forged a set of weapons and armour.`, 'good', p.cell, p.id); S.sound.push('build.done'); }
+  if (t.job === 'craft') { if (st.stone >= 2) st.stone -= 2; else st.wood -= 2; st.goods += 1; maybeMasterwork(S, p, 'craft'); }
+  if (t.job === 'smith' && st.ore >= 2 && st.wood >= 1) { st.ore -= 2; st.wood -= 1; st.gear = (st.gear || 0) + 1; log(S, `${p.short} forged a set of weapons and armour.`, 'good', p.cell, p.id); S.sound.push('build.done'); maybeMasterwork(S, p, 'smith'); }
   p.skills[JOBS[t.job]] = Math.min(10, sk + 0.05);
   done(S, p);
 }

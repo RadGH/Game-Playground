@@ -25,6 +25,7 @@ export function createInspect(app) {
     if (a === 'close') return api.close();
     if (a === 'person') return api.open({ kind: 'person', id });
     if (a === 'room') return api.open({ kind: 'room', id });
+    if (a === 'art') { app.gw.artefact(id); return; }
     if (a === 'fly') { const p = M.byId.get(id); if (p) { app.follow = id; app.flyTo(p.cell); } return; }
     if (a === 'enlist') { const r = await app.host.command({ type: 'enlist', id }); if (r.ok) app.toast(r.off ? 'Back to their old work' : 'Joined the squad'); }
     if (a === 'hire') { const r = await app.host.command({ type: 'hire', id }); if (!r.ok) app.toast(r.why || 'Could not hire them', r.more ? 'info' : 'bad'); else app.toast('Hired as a sellsword', 'good'); }
@@ -74,6 +75,7 @@ export function createInspect(app) {
     if (p.kind === KIND.VISITOR) h += row('Coins in purse', fmt(p.coins)) + row('From', esc(p.origin || 'the road')) + (p.rentRoom ? row('Room', 'Renting an inn room') : '');
     if (p.child && p.family?.learns) h += row('Learning', `${SKILL_NAMES[p.family.learns] || p.family.learns} (${fmt(Math.floor(p.skills[p.family.learns] || 0))}), from watching a parent`);
     if (p.elder) h += row('Elder', 'Works a little slower; their stories cheer the young');
+    if (p.heirloomArt) h += `<button class="ch-list-row" data-act="art" data-id="${p.heirloomArt.id}"><span class="face">${icon({ weapon: 'sword', armour: 'shield', tool: 'hammer', instrument: 'music' }[p.heirloomArt.type] || 'gem', 20)}</span><span class="who"><b>Carries ${esc(p.heirloomArt.name)}</b><span>${esc(p.heirloomArt.qualityWord)} ${esc(p.heirloomArt.material)} ${esc(p.heirloomArt.kind)} · ${esc(p.heirloomArt.bonus)}</span></span></button>`;
     if (p.armed) h += row('Gear', 'Forged weapons and armour (+2 to hit, +2 damage, 2 less taken, +10 health)');
     if (p.kind === KIND.MERC) h += row('Wage', `${fmt(app.T.mercWage)} coins a season`) + row('Loyalty', `${fmt(p.loyalty ?? 3)} of 3`);
     // wants first: what they ask for (the owner's "requirements")

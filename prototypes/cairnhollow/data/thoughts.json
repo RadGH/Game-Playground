@@ -419,6 +419,51 @@
    "text": "Laid {x} to rest",
    "mood": 1,
    "days": 2
+  },
+  "made_masterwork": {
+   "text": "Made {x}, a masterwork",
+   "mood": 14,
+   "days": 8
+  },
+  "saw_masterwork": {
+   "text": "Saw {x}, made here",
+   "mood": 3,
+   "days": 3
+  },
+  "carries_artefact": {
+   "text": "Carries {x}",
+   "mood": 4,
+   "days": 0.2
+  },
+  "treasures_own": {
+   "text": "Treasures {x}",
+   "mood": 7,
+   "days": 0.2
+  },
+  "treasures_on_show": {
+   "text": "Proud of the treasures in the hall ({x})",
+   "mood": 3,
+   "days": 0.2
+  },
+  "inherited": {
+   "text": "Keeps {x} now, in memory",
+   "mood": 5,
+   "days": 6
+  },
+  "given_artefact": {
+   "text": "Was given {x}",
+   "mood": 10,
+   "days": 6
+  },
+  "gave_away": {
+   "text": "Had to give up {x}",
+   "mood": -6,
+   "days": 4
+  },
+  "gave_to_hall": {
+   "text": "Gave {x} to the hall",
+   "mood": 2,
+   "days": 3
   }
  }
 }

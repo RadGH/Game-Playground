@@ -59,7 +59,7 @@ export function createGameWindows(app) {
   }
 
   function town(tab = 'stores') {
-    W.open({ id: 'town', title: M.name, sub: `Fame ${fmt(M.fame)}`, size: 'wide', tab, tabs: [{ id: 'stores', label: 'Stores' }, { id: 'rooms', label: 'Rooms' }, { id: 'stories', label: `Stories${M.cards.length ? ` (${M.cards.length})` : ''}` }, { id: 'chronicle', label: 'Chronicle' }],
+    W.open({ id: 'town', title: M.name, sub: `Fame ${fmt(M.fame)}`, size: 'wide', tab, tabs: [{ id: 'stores', label: 'Stores' }, { id: 'rooms', label: 'Rooms' }, { id: 'stories', label: `Stories${M.cards.length ? ` (${M.cards.length})` : ''}` }, { id: 'treasures', label: `Treasures${(M.arts || []).filter(a => !a.lost).length ? ` (${(M.arts || []).filter(a => !a.lost).length})` : ''}` }, { id: 'chronicle', label: 'Chronicle' }],
       render(body, t) {
         if (t === 'stores') {
           const st = M.stock, cap = M.cap, inc = M.income || {};
@@ -73,6 +73,11 @@ export function createGameWindows(app) {
         } else if (t === 'stories') {
           body.innerHTML = M.cards.length ? M.cards.map(c => `<button class="ch-list-row" data-card="${c.id}"><span class="face">${icon(c.icon || 'scroll', 22)}</span><span class="who"><b>${esc(c.title)}</b><span>${esc(c.text)}</span></span></button>`).join('') : '<p class="dim">No story is waiting for you.</p>';
           body.onclick = e => { const b = e.target.closest('[data-card]'); if (!b) return; const c = M.cards.find(x => x.id === +b.dataset.card); W.closeAll(); if (c) app.story.showCard(c); };
+        } else if (t === 'treasures') {
+          const arts = (M.arts || []).slice().sort((a, b) => (a.lost - b.lost) || b.made - a.made);
+          body.innerHTML = '<div class="ch-tabs-body">' + (arts.length ? arts.map(a => `<button class="ch-list-row${a.lost ? ' is-lost' : ''}" data-art="${a.id}"><span class="face ch-art-${a.type}">${icon(ART_ICON[a.type] || 'gem', 22)}</span><span class="who"><b>${esc(a.name)}</b><span>${esc(cap1(a.qualityWord))} ${esc(a.material)} ${esc(a.kind)} · ${a.lost ? 'taken away' : a.shown ? 'on show in the hall' : `kept by ${esc(a.ownerName)}`}</span></span></button>`).join('')
+            : '<p class="dim">No named things yet. A skilled crafter (a workshop) or smith (a forge) now and then makes a masterwork with a name of its own: it helps whoever carries it and is handed down when they are gone.</p>') + '</div>';
+          body.onclick = e => { const b = e.target.closest('[data-art]'); if (b) artefact(+b.dataset.art); };
         } else {
           // the chronicle: a book, one chapter a season, written from what happened (js/sim/chronicle.js)
           body.innerHTML = '<p class="dim">Opening the book…</p>';
@@ -162,5 +167,30 @@ export function createGameWindows(app) {
       body.onclick = async e => { const b = e.target.closest('[data-tr]'); if (!b || b.disabled) return; const r = await app.host.command({ type: 'trade', good: b.dataset.tr, qty: +b.dataset.q }); if (!r.ok) app.toast(r.why, 'bad'); setTimeout(() => W.find('market')?.render(), 120); };
     } });
   }
-  return { people, defend, town, goals, settings, menu, market, KIND };
+  const ART_ICON = { weapon: 'sword', armour: 'shield', tool: 'hammer', instrument: 'music', treasure: 'gem' };
+  const cap1 = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+  /** One artefact: what it is, what it does, its story, who keeps it; give it to someone or put it on show. */
+  function artefact(id) {
+    W.open({ id: 'artefact', title: 'Treasure', size: 'normal', render(body) {
+      const a = (M.arts || []).find(x => x.id === id); if (!a) { body.innerHTML = '<p class="dim">Gone.</p>'; return; }
+      const C = M.citizens().filter(p => !p.child && p.id !== a.owner);
+      body.innerHTML = `<div class="ch-art"><div class="ch-art-head"><span class="ch-art-ico ch-art-${a.type}">${icon(ART_ICON[a.type] || 'gem', 34)}</span><div><h3>${esc(a.name)}</h3><p>${esc(cap1(a.qualityWord))} ${esc(a.material)} ${esc(a.kind)} · its name means “${esc(a.gloss)}”</p></div></div>
+        <div class="ch-row"><span>Made by</span><b>${esc(a.maker)}</b></div>
+        <div class="ch-row"><span>Kept by</span><b>${a.lost ? 'Taken away' : a.shown ? 'On show in the hall' : esc(a.ownerName)}</b></div>
+        <div class="ch-row"><span>For its keeper</span><b>${esc(a.bonus)}</b></div>
+        <div class="ch-row"><span>Worth</span><b>${fmt(a.value)} coins</b></div>
+        <h4>Its story</h4><ul class="ch-page-list">${a.story.map(s => `<li><span>${esc(clockText(s.day))}</span> ${esc(s.text)}</li>`).join('')}</ul>
+        ${a.lost ? '' : `<h4>Give it to</h4><div class="ch-art-give">${C.map(p => `<button class="ch-btn ch-small" data-give="${p.id}" ${p.heirloomId ? "disabled" : ""}>${esc(p.short)}${p.heirloomId ? " · has one" : ""}</button>`).join('') || '<span class="dim">Nobody else in town</span>'}</div>
+        <div class="ch-actions">${a.shown ? '' : `<button class="ch-btn ch-small" data-showart>${icon('landmark', 16)}Put it on show in the hall</button>`}${a.owner ? `<button class="ch-btn ch-small" data-keeper="${a.owner}">${icon('user', 16)}See ${esc(a.ownerName)}</button>` : ''}</div>`}</div>`;
+      body.onclick = async e => {
+        const g = e.target.closest('[data-give]'), s = e.target.closest('[data-showart]'), k = e.target.closest('[data-keeper]');
+        if (g && !g.disabled) { const r = await app.host.command({ type: 'gift', art: id, to: +g.dataset.give }); if (!r.ok) app.toast(r.why, 'bad'); }
+        if (s) { const r = await app.host.command({ type: 'show', art: id }); if (!r.ok) app.toast(r.why, 'bad'); }
+        if (k) { W.closeAll(); app.inspect.open({ kind: 'person', id: +k.dataset.keeper }); return; }
+        setTimeout(() => W.find('artefact')?.render(), 150);
+      };
+    } });
+  }
+  const clockText = d => { const day = Math.floor(d); return `Year ${Math.floor(day / 24) + 1}, ${['spring', 'summer', 'autumn', 'winter'][Math.floor(day / 6) % 4]}`; };
+  return { people, defend, town, goals, settings, menu, market, artefact, KIND };
 }

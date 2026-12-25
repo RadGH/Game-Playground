@@ -5,7 +5,7 @@ import { createSim } from '../js/sim/sim.js';
 import { W, D, H, GROUND, idx, xOf, yOf, zOf } from '../js/sim/consts.js';
 
 const read = f => JSON.parse(readFileSync(new URL(`../data/${f}.json`, import.meta.url), 'utf8'));
-export function loadData() { return { races: read('races'), rooms: read('rooms'), furniture: read('furniture'), thoughts: read('thoughts'), talk: read('talk'), events: read('events') }; }
+export function loadData() { return { races: read('races'), rooms: read('rooms'), furniture: read('furniture'), thoughts: read('thoughts'), talk: read('talk'), events: read('events'), artefacts: read('artefacts') }; }
 export function tuning(over = {}) { const T = makeTuning(read('tuning')); return Object.assign(T, over); }
 export function newSim({ seed = 7, mode = 'calm', T = {}, data = loadData() } = {}) { const sim = createSim(data, tuning(T)); sim.newGame({ seed, race: 'dwarf', mode, name: 'Testhold' }); return sim; }
 export const run = (sim, n) => { for (let i = 0; i < n; i++) sim.step(); };

@@ -22,7 +22,7 @@ export function makeLingo(json, { Lingo, Speaker }, seed = 1) {
 }
 export const BANNED = new RegExp(['em' + 'ber', 'veil', 'mus' + 'ter', 'rim(?![a-z])', 'gyre', 'shove'].join('|'), 'i');   // (spelt in parts so the word check does not flag this list itself)
 export function makeNames(gen) {
-  return (race, sex, seed) => {
+  const fn = (race, sex, seed) => {
     try {
       // never a banned word inside a made-up name (docs/banned-names.md: ember, veil, muster, rim, gyre, shove)
       for (let k = 0; k < 8; k++) {
@@ -34,4 +34,8 @@ export function makeNames(gen) {
       return null;
     } catch { return null; }
   };
+  // an artefact's name: { word, gloss } (the caller keeps one-word names with a gentle meaning)
+  fn.object = (race, seed) => { try { const r = gen.generate('object', { race, seed }); return r && !BANNED.test(r.text) ? { word: r.text, gloss: r.gloss || '' } : null; } catch { return null; } };
+  fn.banned = BANNED;
+  return fn;
 }

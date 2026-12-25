@@ -199,6 +199,16 @@ body:not([data-mode="play"]) #bubbles { display: none; }
 .ch-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
 .ch-tabs-body h4 { margin: 14px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--brass); }
 
+/* treasures (R3b) */
+.ch-art-head { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
+.ch-art-head h3 { font-family: var(--head); color: #f6d99a; font-size: 24px; margin: 0; }
+.ch-art-head p { margin: 2px 0 0; color: var(--dim); }
+.ch-art-ico { width: 64px; height: 64px; flex: none; border-radius: 16px; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, #5a4428, #2a1f14); border: 1px solid #a0763a; color: #f3cf7a; box-shadow: 0 0 18px rgba(243, 207, 122, .25) inset; }
+.ch-art-weapon, .ch-art-armour { color: #d8dde6; } .ch-art-tool { color: #e8b27a; } .ch-art-instrument { color: #b9e0a8; }
+.ch-list-row .face.ch-art-weapon, .ch-list-row .face.ch-art-armour, .ch-list-row .face.ch-art-tool, .ch-list-row .face.ch-art-instrument, .ch-list-row .face.ch-art-treasure { color: #f3cf7a; }
+.ch-list-row.is-lost { opacity: .55; }
+.ch-art-give { display: flex; flex-wrap: wrap; gap: 6px; }
+
 /* the market */
 .ch-market { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
 .ch-mk-head, .ch-mk-row { display: grid; grid-template-columns: 1.6fr .6fr .6fr 1.3fr .6fr .6fr 1.3fr; gap: 6px; align-items: center; }

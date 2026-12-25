@@ -166,3 +166,84 @@ test('raiders and beasts leave children alone; a hurt child is never killed', as
   for (let k = 0; k < 2000; k++) sim.step();
   assert.ok(!S.people.some(p => p.kind === 'raider' && p.task?.type === 'fight' && p.task.target === c.id));
 });
+
+// ---------------------------------------------------------------- R3b: named artefacts and heirlooms
+import { makeArtefact, maybeMasterwork, settleArtefacts, artefactOf, heirOf } from '../js/sim/artefacts.js';
+import { readFileSync } from 'node:fs';
+import { NameGen } from '../../../namegen/js/namegen.js';
+import { makeNames } from '../js/sim/lingo-bridge.js';
+
+test('a skilled crafter sometimes makes a named masterwork; the unskilled never do', () => {
+  const sim = newSim({ seed: 50 }); const S = sim.S;
+  const p = S.people[0], q = S.people[1];
+  p.skills.crafting = 9; q.skills.crafting = 3;
+  let made = 0; for (let k = 0; k < 400; k++) { if (maybeMasterwork(S, p, 'craft')) made++; }
+  assert.ok(made >= 10 && made <= 80, `masterworks: ${made}`);
+  for (let k = 0; k < 400; k++) assert.equal(maybeMasterwork(S, q, 'craft'), null);
+  const a = S.artefacts[0];
+  assert.equal(artefactOf(S, p), a, 'the maker carries the first');
+  assert.ok(S.artefacts.slice(1).every(x => x.shown), 'more go on show in the hall (one each)');
+  assert.ok(a.name && a.gloss && a.title.startsWith(a.name) && a.story[0].text.includes(p.short));
+  assert.ok(p.thoughts.some(t => t.id === 'made_masterwork'));
+});
+
+test('artefact names come from Name Forge in the maker\'s tongue, one gentle word', () => {
+  const j = f => JSON.parse(readFileSync(new URL(`../../../namegen/data/${f}.json`, import.meta.url), 'utf8'));
+  const data = { ...newSim().S.data, names: makeNames(new NameGen({ languages: j('languages'), concepts: j('concepts'), patterns: j('patterns') })) };
+  const sim = newSim({ data }); const S = sim.S;
+  const names = []; for (let k = 0; k < 30; k++) { const a = makeArtefact(S, { maker: S.people[k % 5], job: k % 2 ? 'smith' : 'craft', skill: 8, owner: 0 }); names.push(a.name + ' / ' + a.gloss); }
+  for (const n of names) { assert.doesNotMatch(n.split(" / ")[0], /\s/, `one word: ${n}`); assert.doesNotMatch(n, /blood|death|kill|eater|stealer/i, n); }
+  assert.ok(new Set(names).size >= 20, names.join(', '));
+});
+
+test('carrying one helps: a weapon in a fight, armour health, a tool its skill', async () => {
+  const sim = newSim({ seed: 51 }); const S = sim.S;
+  const p = S.people[0], hp = p.maxHp;
+  makeArtefact(S, { maker: p, job: 'smith', kind: 'shield', skill: 8 });
+  assert.equal(p.maxHp, hp + 8);
+  const q = S.people[1];
+  const t = makeArtefact(S, { maker: q, job: 'smith', kind: 'pick', skill: 8 });
+  assert.equal(t.skill, 'mining');
+  const r = makeArtefact(S, { maker: S.people[2], job: 'craft', kind: 'lute', skill: 8 });
+  assert.equal(S.people[2].skills.music >= 2, true);
+  // giving the shield away moves the health with it
+  assert.ok(sim.command({ type: 'gift', art: S.artefacts[0].id, to: S.people[3].id }).ok);
+  assert.equal(p.maxHp, hp); assert.equal(S.people[3].heirloom, S.artefacts[0].id);
+  assert.equal(sim.command({ type: 'gift', art: r.id, to: S.people[3].id }).ok, false, 'one each');
+  assert.ok(sim.command({ type: 'show', art: r.id }).ok);
+  assert.ok(r.shown && !S.people[2].heirloom);
+});
+
+test('an heirloom passes to a child, then a partner, then a friend; a leaver takes theirs away', () => {
+  const sim = newSim({ seed: 52, mode: 'normal' }); const S = sim.S;
+  const [a, b] = couple(S);
+  const kid = makeChild(S, a, b);
+  const art = makeArtefact(S, { maker: a, job: 'craft', skill: 8 });
+  assert.deepEqual(heirOf(S, a).map(x => x.id ?? x), [kid.id, 'child']);
+  a.dead = a.gone = true;
+  settleArtefacts(S);
+  assert.equal(art.owner, kid.id); assert.equal(kid.heirloom, art.id);
+  assert.match(art.story.at(-1).text, /Passed to .*when .* died/);
+  // the child leaves unhappy: it goes with them
+  kid.leaving = true; settleArtefacts(S);
+  assert.ok(art.lost && !art.owner);
+  // an elder going to kin (calm) passes theirs on
+  const c = S.people.find(p => p.kind === 'citizen' && !p.gone && p !== b && p !== kid && !p.heirloom);
+  const art2 = makeArtefact(S, { maker: c, job: 'smith', skill: 8 });
+  c.rel[b.id] = { warmth: 60, talks: 0, love: 0 };
+  c.leaving = true; c.retired = true; settleArtefacts(S);
+  assert.equal(art2.owner, b.id, 'to the closest friend');
+});
+
+test('artefacts survive a save and load, and the page sees them', () => {
+  const sim = newSim({ seed: 53 }); const S = sim.S;
+  const art = makeArtefact(S, { maker: S.people[0], job: 'craft', skill: 8 });
+  const sv = JSON.parse(JSON.stringify(sim.save()));
+  sim.load(sv);
+  assert.equal(sim.S.artefacts[0].name, art.name);
+  assert.equal(sim.S.people[0].heirloom, art.id);
+  const fr = sim.full();
+  assert.equal(fr.arts[0].ownerName, S.people[0].short);
+  assert.equal(sim.person(S.people[0].id).heirloomArt.id, art.id);
+  assert.equal(sim.command({ type: 'masterwork' }).ok, true);
+});

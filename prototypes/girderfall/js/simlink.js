@@ -16,7 +16,7 @@ export async function createSimLink({ config, onFrame, onError }) {
     post = m => queueMicrotask(() => {
       if (m.type === 'load') { if (m.tuning) Object.assign(config.tuning, m.tuning); sim.load(m.site); acc = 0; onMsg({ type: 'loaded', token: m.token, events: sim.drain(), poses: new Float32Array(sim.poses(true)), extras: sim.extras(), stats: sim.stats(), counts: sim.counts }); }
       else if (m.type === 'advance') { acc = Math.min(acc + m.dt, sim.H * 3); let n = 0; const t0 = performance.now(); while (acc >= sim.H && n < 3) { sim.step(); acc -= sim.H; n++; } onMsg({ type: 'frame', token: m.token, steps: n, time: sim.time, poses: new Float32Array(n ? sim.poses() : []), events: sim.drain(), extras: sim.extras(), ms: performance.now() - t0, quiet: sim.quiet, moving: sim.moving, lastAction: sim.lastAction, stats: sim.stats(), counts: sim.counts }); }
-      else if (m.type === 'act') onMsg({ type: 'acted', seq: m.seq, result: sim.act(m.cmd), events: sim.drain(), extras: sim.extras() });
+      else if (m.type === 'act') onMsg({ type: 'acted', seq: m.seq, result: sim.act(m.cmd), why: sim.why, events: sim.drain(), extras: sim.extras() });
     });
   } else {
     const worker = new Worker(new URL('./sim/worker.js', import.meta.url), { type: 'module' });

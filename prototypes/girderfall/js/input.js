@@ -3,15 +3,15 @@
 // it, HUD buttons included). One table of keys (lessons rule 34).
 const TAP_PX = 9, TAP_MS = 450;
 export const KEYS = {
-  Digit1: ['tool', { tool: 'charge' }], Digit2: ['tool', { tool: 'cutter' }], Digit3: ['tool', { tool: 'blast' }], Digit4: ['tool', { tool: 'rope' }], Digit0: ['tool', { tool: '' }], Backquote: null,
+  Digit1: ['tool', { tool: 'charge' }], Digit2: ['tool', { tool: 'cutter' }], Digit3: ['tool', { tool: 'blast' }], Digit4: ['tool', { tool: 'rope' }], Digit0: ['tool', { tool: '' }], Backquote: null, KeyG: ['multi-step'],
   Space: ['detonate'], Enter: ['detonate'], KeyR: ['restart'], KeyF: ['frame'], Tab: ['slow'], Escape: ['menu'], Delete: ['remove'], Backspace: ['remove'], KeyX: ['cut'], KeyC: ['cut'],
   Minus: ['fuse', { d: -0.5 }], Equal: ['fuse', { d: 0.5 }], NumpadSubtract: ['fuse', { d: -0.5 }], NumpadAdd: ['fuse', { d: 0.5 }],
 };
 // held keys: [what, value] — they steer what is picked (a crane or a rope), else the camera
 const HELD = { KeyA: ['x', -1], KeyD: ['x', 1], ArrowLeft: ['x', -1], ArrowRight: ['x', 1], KeyW: ['y', 1], KeyS: ['y', -1], ArrowUp: ['y', 1], ArrowDown: ['y', -1], KeyQ: ['turn', -1], KeyE: ['turn', 1], KeyZ: ['zoom', -1], KeyV: ['zoom', 1] };
 
-export function createInput({ canvas, view, active, act, onTap, onHover, onDevice, onTouch }) {
-  const pts = new Map(); let pinch = 0, mid = null, moved = 0, downAt = 0, downPos = null, button = 0, device = 'mouse';
+export function createInput({ canvas, view, active, act, onTap, onHover, onDevice, onTouch, lineStart = null, onLine = null }) {
+  const pts = new Map(); let line = false, pinch = 0, mid = null, moved = 0, downAt = 0, downPos = null, button = 0, device = 'mouse';
   const held = new Set(), input = { device, axis: { x: 0, y: 0, turn: 0, zoom: 0 }, cursor: { x: innerWidth / 2, y: innerHeight / 2, on: false }, padWas: {} };
   const setDevice = d => { if (d !== device) { device = input.device = d; onDevice(d); } if (d !== 'pad') input.cursor.on = false; };
 
@@ -22,8 +22,8 @@ export function createInput({ canvas, view, active, act, onTap, onHover, onDevic
     if (!active()) return;
     try { canvas.setPointerCapture(e.pointerId); } catch { /* an old browser */ }
     pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pts.size === 1) { moved = 0; downAt = performance.now(); downPos = { x: e.clientX, y: e.clientY }; button = e.button; }
-    else { moved = 99; const [a, b] = [...pts.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+    if (pts.size === 1) { moved = 0; downAt = performance.now(); downPos = { x: e.clientX, y: e.clientY }; button = e.button; line = button === 0 && !!lineStart?.(e.clientX, e.clientY); }
+    else { moved = 99; if (line) { line = false; onLine(null); } const [a, b] = [...pts.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
   });
   canvas.addEventListener('pointermove', e => {
     const p = pts.get(e.pointerId);
@@ -31,7 +31,7 @@ export function createInput({ canvas, view, active, act, onTap, onHover, onDevic
     const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
     if (pts.size === 1) {
       moved += Math.abs(dx) + Math.abs(dy);
-      if (moved > TAP_PX) { if (button === 2 || button === 1) view.pan(dx, dy); else view.orbit(dx, dy); }
+      if (moved > TAP_PX) { if (line) onLine(downPos.x, downPos.y, e.clientX, e.clientY, false); else if (button === 2 || button === 1) view.pan(dx, dy); else view.orbit(dx, dy); }
     } else if (pts.size === 2) {
       const [a, b] = [...pts.values()], d = Math.hypot(a.x - b.x, a.y - b.y), m = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
       if (pinch > 0 && d > 0) view.zoom(pinch / d);
@@ -42,6 +42,7 @@ export function createInput({ canvas, view, active, act, onTap, onHover, onDevic
   const up = e => {
     if (!pts.has(e.pointerId)) return;
     pts.delete(e.pointerId);
+    if (line) { line = false; if (moved > TAP_PX) { if (e.type === 'pointerup') onLine(downPos.x, downPos.y, e.clientX, e.clientY, true); else onLine(null); return; } }
     if (pts.size === 0 && e.type === 'pointerup' && moved <= TAP_PX && performance.now() - downAt < TAP_MS && button === 0 && active()) onTap(downPos.x, downPos.y);
     if (pts.size < 2) { pinch = 0; mid = null; }
     if (pts.size === 1) moved = 99;

@@ -271,7 +271,7 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
     for (const m of charges.values()) scene.remove(m.group); charges.clear();
     for (const c of cranes.values()) scene.remove(c.group); cranes.clear();
     for (const f of frames) { scene.remove(f.group); f.dispose(); } frames = [];
-    fx.clear(); view.extras = { ropes: [], charges: [], cranes: [] };
+    fx.clear(); view.preview(null); view.extras = { ropes: [], charges: [], cranes: [] };
     if (backdrop) { scene.remove(backdrop.group); backdrop.dispose(); }
     backdrop = createBackdrop(tex, { half, seed }); scene.add(backdrop.group);
     view.half = half; view.setLook(look);
@@ -323,9 +323,10 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
 
   // ---- picking: a ray against every part's box (its real size), the ball, and the ground
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), o = new THREE.Vector3(), d = new THREE.Vector3();
-  view.pick = (cx, cy) => {
+  view.pick = (cx, cy, all = null) => {
     const rect = canvas.getBoundingClientRect(); ndc.set((cx - rect.left) / rect.width * 2 - 1, -((cy - rect.top) / rect.height) * 2 + 1);
     ray.setFromCamera(ndc, camera);
+    const gy = ray.ray.direction.y, tGround = gy < -1e-6 ? -ray.ray.origin.y / gy : Infinity;
     let best = null, bt = Infinity;
     for (const pc of view.pieces.values()) {
       if (pc.kind === 'hook') continue;
@@ -339,7 +340,10 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
         let ta = (-h - oa) / da, tb = (h - oa) / da, s = -1; if (ta > tb) { const x = ta; ta = tb; tb = x; s = 1; }
         if (ta > t0) { t0 = ta; axis = a; sgn = s; } if (tb < t1) t1 = tb; if (t0 > t1) hit = false;
       }
-      if (!hit || axis < 0 || t0 >= bt) continue;
+      if (!hit || axis < 0) continue;
+      // (every part the ray goes through, for a line of cutters: where it enters each)
+      if (all && t0 < tGround && pc.kind === 'part') { const w = V.copy(ray.ray.origin).addScaledVector(ray.ray.direction, t0); all.push({ piece: pc.id, m: pc.m, kind: pc.kind, bid: pc.bid, tag: pc.tag, t: t0, at: [w.x, w.y, w.z], size: pc.size }); }
+      if (t0 >= bt) continue;
       bt = t0; const n = [0, 0, 0]; n[axis] = sgn;
       V.set(n[0], n[1], n[2]); if (pc.shape === 'ball') V.copy(o).addScaledVector(d, t0).normalize(); V.applyQuaternion(Qt.invert());
       best = { piece: pc.id, m: pc.m, kind: pc.kind, bid: pc.bid, tag: pc.tag, normal: [V.x, V.y, V.z], t: t0 };
@@ -354,6 +358,14 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
   // a ring that shows where a tool would go
   const ghost = new THREE.Mesh(new THREE.RingGeometry(0.22, 0.34, 28), new THREE.MeshBasicMaterial({ color: 0xffd060, transparent: true, opacity: 0.95, depthTest: false, side: THREE.DoubleSide, toneMapped: false })); ghost.renderOrder = 40; ghost.visible = false; scene.add(ghost);
   view.ghost = (hit, ok = true) => { if (!hit) { ghost.visible = false; return; } ghost.visible = true; ghost.position.set(hit.at[0] + hit.normal[0] * 0.03, hit.at[1] + hit.normal[1] * 0.03, hit.at[2] + hit.normal[2] * 0.03); ghost.lookAt(ghost.position.x + hit.normal[0], ghost.position.y + hit.normal[1], ghost.position.z + hit.normal[2]); ghost.material.color.setHex(ok ? 0xffd060 : 0xff5a4a); };
+  // rings on every part a line of charges would take (drawn over everything, facing the camera)
+  const ringPool = [];
+  view.preview = spots => {
+    const n = spots ? Math.min(60, spots.length) : 0;
+    while (ringPool.length < n) { const r = new THREE.Mesh(ghost.geometry, ghost.material.clone()); r.renderOrder = 41; r.visible = false; scene.add(r); ringPool.push(r); }
+    ringPool.forEach((r, i) => { r.visible = i < n; if (i < n) { r.position.set(spots[i].at[0], spots[i].at[1], spots[i].at[2]); r.userData.ok = spots[i].ok !== false; r.material.color.setHex(r.userData.ok ? 0xffd060 : 0xff5a4a); } });
+  };
+  view.faceRings = () => { for (const r of ringPool) if (r.visible) { r.quaternion.copy(camera.quaternion); const s = Math.max(1, camera.position.distanceTo(r.position) / 22); r.scale.setScalar(s * (1 + 0.12 * Math.sin(time * 6))); } };
   // a line from the first end of a rope being tied to the pointer
   const tying = ropeMesh(tex, { thick: 0.05 }); tying.mesh.visible = false; tying.mesh.castShadow = false; scene.add(tying.mesh);
   view.tying = (a, b) => { tying.mesh.visible = !!(a && b); if (a && b) tying.update(a, b, Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) * 1.03); };
@@ -405,6 +417,7 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
     for (const f of frames) f.pulse(time);
     backdrop?.update(dt);
     placeCamera(dt);
+    view.faceRings();
     fx.update(dt, time);
     if (composer) { gradePass.uniforms.time.value = time % 100; composer.render(dt); } else renderer.render(scene, camera);
     view.stats.draws = renderer.info.render.calls; view.stats.tris = renderer.info.render.triangles; renderer.info.reset();

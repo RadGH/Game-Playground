@@ -31,6 +31,6 @@ async function handle(m) {
     self.postMessage(out, [poses.buffer]);
   } else if (m.type === 'act') {
     const result = sim.act(m.cmd);
-    self.postMessage({ type: 'acted', seq: m.seq, result, events: sim.drain(), extras: sim.extras() });
+    self.postMessage({ type: 'acted', seq: m.seq, result, why: sim.why, events: sim.drain(), extras: sim.extras() });
   }
 }

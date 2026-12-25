@@ -1,6 +1,16 @@
 {
   "entries": [
     {
+      "id": "2026-12-24-cutters",
+      "date": "2026-12-24",
+      "title": "Cutters always cut",
+      "items": [
+        "Fixed: a cutter stuck near the top or bottom of a column could fire without cutting and still cost you. Every cutter that fires now cuts.",
+        "A second cutter on the same part is refused and costs nothing, and a charge whose part is already gone when it fires gives your money back.",
+        "New: with a charge or cutter in hand, choose One, Line or Whole floor. Drag a line across columns, or tap one column to set the whole floor, and they all go off together on one fuse."
+      ]
+    },
+    {
       "id": "2026-12-24-first-jobs",
       "date": "2026-12-24",
       "title": "The first ten jobs",

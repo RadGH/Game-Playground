@@ -15,7 +15,7 @@ export function createMirror() {
     const S = m.S;
     setMapSize(S.size || 40);
     M.g = { ...S.g, top: Int8Array.from(S.g.top) };
-    Object.assign(M, { seed: S.seed, race: S.race, mode: S.mode, name: S.name });
+    Object.assign(M, { seed: S.seed, race: S.race, mode: S.mode, name: S.name, kind: S.kind, size: S.size });
     for (let y = 0; y < H; y++) M.dirtyLevels.add(y);
     M.fluidDirty = M.itemsDirty = M.roomsDirty = M.ordersDirty = M.treesDirty = M.structDirty = true;
     M.log = []; M.talks = [];
@@ -34,6 +34,7 @@ export function createMirror() {
     if (m.orders) { M.orders = m.orders; M.orderAt = new Map(m.orders.map(o => [o.cell, o])); M.ordersDirty = true; }
     if (m.mons) M.mons = m.mons;
     if (m.rank) { M.rank = m.rank; M.charter = m.charter; }
+    M.region = m.region || null; M.sisters = m.sisters || 0; M.canFound = m.canFound ?? '';
     M.power = m.power || 0; M.market = !!m.market; M.siegeCamp = m.siegeCamp ?? -1; M.wallHp = m.wallHp || null;
     if (m.arts) { M.arts = m.arts; M.artsDirty = true; }
     if (m.trees) { M.trees = m.trees; M.treeAt = new Map(m.trees.map(t => [t.cell, t])); M.treesDirty = true; }

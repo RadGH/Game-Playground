@@ -41,6 +41,7 @@ export default {
     { name: 'treasures', open: async page => { await esc(page); await A(page, () => window.gameEye.app.gw.town('treasures')); await page.waitForSelector('[data-art]'); }, close: esc },
     { name: 'artefact', open: async page => { await esc(page); await A(page, () => window.gameEye.app.gw.artefact(window.gameEye.app.mirror.arts[0].id)); await page.waitForSelector('.ch-art'); }, close: esc },
     { name: 'ladder', open: async page => { await esc(page); await A(page, () => window.gameEye.app.gw.town('stores')); await page.waitForSelector('.ch-ladder'); }, close: esc },
+    { name: 'region', open: async page => { await esc(page); await A(page, () => window.gameEye.app.gw.town('region')); await page.waitForSelector('.ch-region-map'); }, close: esc },
     { name: 'chronicle', open: async page => { await esc(page); await A(page, () => window.gameEye.app.gw.town('chronicle')); await page.waitForSelector('.ch-page'); }, close: esc },
     { name: 'menu', open: async page => { await esc(page); await page.locator('[data-menu]').click(); await page.waitForSelector('[data-m="report"]'); }, close: esc },
     { name: 'report', open: async page => { await esc(page); await page.locator('[data-menu]').click(); await page.locator('[data-m="report"]').click(); await page.waitForSelector('.uk-rep-text'); }, close: esc },

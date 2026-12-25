@@ -59,7 +59,7 @@ export function createGameWindows(app) {
   }
 
   function town(tab = 'stores') {
-    W.open({ id: 'town', title: M.name, sub: `${M.rank?.rank?.name || ''} · Fame ${fmt(M.fame)}`, size: 'wide', tab, tabs: [{ id: 'stores', label: 'Stores' }, { id: 'rooms', label: 'Rooms' }, { id: 'stories', label: `Stories${M.cards.length ? ` (${M.cards.length})` : ''}` }, { id: 'treasures', label: `Treasures${(M.arts || []).filter(a => !a.lost).length ? ` (${(M.arts || []).filter(a => !a.lost).length})` : ''}` }, { id: 'chronicle', label: 'Chronicle' }],
+    W.open({ id: 'town', title: M.name, sub: `${M.rank?.rank?.name || ''} · Fame ${fmt(M.fame)}`, size: 'wide', tab, tabs: [{ id: 'stores', label: 'Stores' }, { id: 'rooms', label: 'Rooms' }, { id: 'stories', label: `Stories${M.cards.length ? ` (${M.cards.length})` : ''}` }, { id: 'treasures', label: `Treasures${(M.arts || []).filter(a => !a.lost).length ? ` (${(M.arts || []).filter(a => !a.lost).length})` : ''}` }, { id: 'chronicle', label: 'Chronicle' }, { id: 'region', label: 'Region' }],
       render(body, t) {
         if (t === 'stores') {
           const st = M.stock, cap = M.cap, inc = M.income || {};
@@ -74,6 +74,8 @@ export function createGameWindows(app) {
         } else if (t === 'stories') {
           body.innerHTML = M.cards.length ? M.cards.map(c => `<button class="ch-list-row" data-card="${c.id}"><span class="face">${icon(c.icon || 'scroll', 22)}</span><span class="who"><b>${esc(c.title)}</b><span>${esc(c.text)}</span></span></button>`).join('') : '<p class="dim">No story is waiting for you.</p>';
           body.onclick = e => { const b = e.target.closest('[data-card]'); if (!b) return; const c = M.cards.find(x => x.id === +b.dataset.card); W.closeAll(); if (c) app.story.showCard(c); };
+        } else if (t === 'region') {
+          body.innerHTML = '<p class="dim">Unrolling the map…</p>'; app.regionWin.render(body);
         } else if (t === 'treasures') {
           const arts = (M.arts || []).slice().sort((a, b) => (a.lost - b.lost) || b.made - a.made);
           body.innerHTML = '<div class="ch-tabs-body">' + (arts.length ? arts.map(a => `<button class="ch-list-row${a.lost ? ' is-lost' : ''}" data-art="${a.id}"><span class="face ch-art-${a.type}">${icon(ART_ICON[a.type] || 'gem', 22)}</span><span class="who"><b>${esc(a.name)}</b><span>${esc(cap1(a.qualityWord))} ${esc(a.material)} ${esc(a.kind)} · ${a.lost ? 'taken away' : a.shown ? (a.stand ? 'on show' : 'waiting for a display case, rack or stand') : `kept by ${esc(a.ownerName)}`}</span></span></button>`).join('')

@@ -28,6 +28,7 @@ import { createFx } from './render/fx.js';
 import { createDressing } from './render/dressing.js';
 import { createTreasures } from './render/treasures.js';
 import { createKitPieces } from './render/kitpieces.js';
+import { createRegionWin } from './ui/regionwin.js';
 import { createEngines } from './render/engines.js';
 import { createTools } from './client/tools.js';
 import { createHud } from './ui/hud.js';
@@ -114,6 +115,7 @@ async function boot() {
   app.bubbles = createBubbles(app);
   app.story = createStory(app);
   app.gw = createGameWindows(app);
+  app.regionWin = createRegionWin(app);
   app.screens = createScreens(app);
   app.controls = createControls({ canvas, view, hooks: {
     tool: () => app.tools.current(),
@@ -160,6 +162,7 @@ app.loadSlot = async (slot) => {
   app.loading = false;
   if (r?.error) { app.toast(`That save could not be opened (${r.error})`, 'bad'); return false; }
   app.slot = slot; app.frameCamera(true);
+  await app.regionWin?.arrived();
   return true;
 };
 app.saveNow = async () => {

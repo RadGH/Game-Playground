@@ -175,7 +175,9 @@ export function createInspect(app) {
     const it = M.itemAt.get(c); if (!it) return tileCard(c);
     const f = app.data.furniture.items[it.kind];
     const room = M.rooms.find(r => r.id === it.room);
-    let h = head(f.name, `${it.built ? 'Built' : 'Planned — waiting for a builder'}${room ? ` · in the ${esc(app.data.rooms.kinds[room.kind].name.toLowerCase())}` : ''}`, `<div class="por">${icon('sofa', 34)}</div>`) + '<div class="ch-card-body">';
+    let h = head(f.name, `${it.built ? (f.monument ? 'Standing' : 'Built') : 'Planned — waiting for a builder'}${room ? ` · in the ${esc(app.data.rooms.kinds[room.kind].name.toLowerCase())}` : ''}`, `<div class="por">${icon(f.monument ? 'landmark' : 'sofa', 34)}</div>`) + '<div class="ch-card-body">';
+    const mon = f.monument && (M.mons || []).find(x => x.item === it.id);
+    if (mon) h += `<div class="ch-inscription"><span>${icon('landmark', 18)}</span><p>“${esc(mon.text)}”</p></div>` + row('Remembers', esc(mon.label)) + (mon.built ? row('Raised', `${['Spring', 'Summer', 'Autumn', 'Winter'][Math.floor(mon.day / 6) % 4]}, year ${Math.floor(mon.day / 24) + 1}`) : '') + row('Fame when it stands', `+${fmt(f.fame)}`);
     h += row('Adds to a room', `+${fmt(f.value)} quality`) + row('Made from', Object.entries(f.cost).map(([k, v]) => `${fmt(v)} ${k}`).join(', ')) + row('Burns', f.burns ? 'Yes' : 'No');
     if (f.light) h += row('Light', `Lights ${fmt(f.light)} tiles around`);
     const sleeper = it.kind === 'bed' ? M.people.find(p => p.kind === 'citizen' && p.sleeping && p.cell === c) : null;

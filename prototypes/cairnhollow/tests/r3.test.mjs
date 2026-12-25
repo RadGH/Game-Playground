@@ -335,3 +335,65 @@ test('a turned-away guest: a little fame lost, the road tries again later; the c
   const vip = S.people.find(p => p.rank);
   assert.ok(vip && vip.met.feast && S.stock.meals <= 20);
 });
+
+// ---------------------------------------------------------------- R3d: monuments
+import { memories } from '../js/sim/monuments.js';
+
+/** A free, standable floor tile near the wagon. */
+function freeTile(S) { const w = S.g.spots.wagon; for (let k = 3; k < 40; k++) { const c = w + k; if (!S.itemAt.has(c) && !S.orderAt.has(c) && S.g.mat[c] === 0 && S.g.mat[c - S.g.mat.length / 10] !== 0) return c; } return -1; }
+
+test('the town\'s memories: founding, those gone, battles, weddings, honoured guests; each remembered once', () => {
+  const sim = newSim({ seed: 70, mode: 'normal' }); const S = sim.S;
+  S.remembered = [{ id: 99, name: 'Old Brakka Stonefist', short: 'Brakka', age: 160, day: 20, how: 'old age' }];
+  S.victories = [{ day: 12.5, what: 'raiders' }];
+  S.weddings = [{ a: 1, b: 2, names: 'Ylva and Drurn', day: 8 }];
+  S.honoured = [{ key: 'sage', name: 'Ithra the sage', day: 30, met: 3, of: 3 }, { key: 'minstrel', name: 'X', day: 31, met: 1, of: 3 }];
+  const m = memories(S);
+  assert.deepEqual(m.map(x => x.kind), ['visit', 'person', 'victory', 'wedding', 'founding']);
+  assert.match(m.find(x => x.kind === 'person').text, /lived 160 years/);
+  assert.match(m.find(x => x.kind === 'victory').text, /stood firm against the raiders/);
+});
+
+test('a monument is planned, built from stone, and its town is proud; its memory is used up; taking it down hurts', () => {
+  const sim = newSim({ seed: 71 }); const S = sim.S;
+  assert.equal(sim.command({ type: 'place', kind: 'mon_stone', cell: freeTile(S) }).ok, false, 'not from the furniture list');
+  const cell = freeTile(S);
+  const r = sim.command({ type: 'monument', kind: 'mon_stone', memory: 'founding', cell });
+  assert.ok(r.ok, r.why);
+  assert.equal(sim.command({ type: 'monument', kind: 'mon_cairn', memory: 'founding', cell: freeTile(S) }).ok, false, 'remembered once');
+  assert.ok(!memories(S).some(x => x.id === 'founding'));
+  S.stock.stone = 50;
+  const fame = S.fame;
+  for (let k = 0; k < 4000 && !S.monuments[0].built; k++) sim.step();
+  assert.ok(S.monuments[0].built, 'the builders raised it');
+  assert.ok(S.fame >= fame + 4 - 1);
+  assert.ok(S.log.some(l => /raised a memorial stone/.test(l.text)));
+  run(sim, 60);
+  assert.ok(S.people.some(p => p.thoughts.some(t => t.id === 'proud_monuments')));
+  // the crowned head's ask is met by a standing monument
+  const vip = welcomeRank(S, 'monarch', false); assert.ok(rankAsks(S, vip).find(a => a.id === 'monument').met);
+  // a save keeps it; the page sees it
+  const sv = JSON.parse(JSON.stringify(sim.save())); sim.load(sv);
+  assert.equal(sim.full().mons[0].text, S.monuments[0].text);
+  // taken down
+  const S2 = sim.S; const it = S2.monuments[0].item;
+  sim.command({ type: 'remove', cells: [S2.monuments[0].cell] });
+  for (let k = 0; k < 4000 && S2.monuments.length; k++) sim.step();
+  assert.equal(S2.monuments.length, 0);
+  assert.ok(S2.log.some(l => /was taken down/.test(l.text)), 'taken down: ' + it);
+});
+
+test('a monument to someone comforts their family and friends', async () => {
+  const { monumentRaised } = await import('../js/sim/monuments.js');
+  const sim = newSim({ seed: 72, mode: 'normal' }); const S = sim.S;
+  const p = S.people[0], friend = S.people[1];
+  friend.rel[p.id] = { warmth: 50, talks: 0, love: 0 };
+  S.remembered = [{ id: p.id, name: p.name, short: p.short, age: 150, day: 3, how: 'battle' }];
+  p.gone = true;
+  S.stock.stone = 20; S.stock.gold = 1;
+  const cell = freeTile(S);
+  assert.ok(sim.command({ type: 'monument', kind: 'mon_statue', memory: `person:${p.id}`, cell }).ok);
+  const it = S.items.get(S.itemAt.get(cell)); it.built = true; monumentRaised(S, it);
+  assert.ok(friend.thoughts.some(t => t.id === 'remembered_well'));
+  assert.match(S.monuments[0].text, /fell defending/);
+});

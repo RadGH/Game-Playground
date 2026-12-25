@@ -72,6 +72,7 @@ export function createTools(app) {
     if (tool.id === 'stairs') r = await app.host.command({ type: 'stairs', cell: standable(a.c) ? a.c : a.c + W * D });
     else if (tool.id === 'door' || tool.id === 'gate' || tool.id === 'floodgate') r = await app.host.command({ type: tool.id, cell: a.c });
     else if (tool.id === 'station') { r = await app.host.command({ type: 'station', squad: 1, cell: a.c }); if (r.ok) { app.toast('The squad will wait there in a raid'); set(null); } }
+    else if (tool.monument) { r = await app.host.command({ type: 'monument', kind: tool.kind, memory: tool.monument, cell: a.c }); if (r.ok) { app.toast(`The builders will raise the ${tool.name.toLowerCase()} when the stone is there`); set(null); } }
     else if (tool.place) r = await app.host.command({ type: 'place', kind: tool.kind, cell: a.c });
     if (r && !r.ok) app.toast(r.why || 'That can’t be done there', 'bad'); else if (r) app.audio.play('build.place');
   }
@@ -86,6 +87,7 @@ export function createTools(app) {
     current: () => tool,
     set, TOOLS,
     room(kind) { const K = app.data.rooms.kinds[kind]; set({ id: 'room:' + kind, room: true, kind, name: K.name, min: K.min, box: true, colour: parseInt(K.colour.slice(1), 16) }); },
+    monument(kind, memory, label) { const F = app.data.furniture.items[kind]; set({ id: 'place:' + kind, place: true, monument: memory, kind, name: F.name, colour: 0xf0c25a }); app.hud.hint(`Tap a floor tile for the ${F.name.toLowerCase()} to ${label}`); },
     place(kind) { const F = app.data.furniture.items[kind]; set({ id: 'place:' + kind, place: true, kind, name: F.name, colour: 0x7fd8ff }); },
     escape() { if (pending) { pending = null; anchor = null; show(); return true; } if (tool) { set(null); return true; } if (app.inspect.isOpen()) { app.inspect.close(); return true; } return false; },
     tap(x, y) { if (!tool) return inspectAt(x, y); if (!tool.box) return spot(x, y); corner(anchorOf(pick(x, y))); },

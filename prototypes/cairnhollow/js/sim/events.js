@@ -134,6 +134,7 @@ export function resolve(S, cardId, choice) {
       a.married = b.married = true; think(S, a, 'married', b.short); think(S, b, 'married', a.short);
       if (choice === 'feast') { pay(S, ctx.cost); all('feast'); all('wedding_guest'); } else C.filter(p => p.rel[a.id]?.warmth > 10).forEach(p => think(S, p, 'wedding_guest'));
       log(S, `${a.short} and ${b.short} are married!`, 'good'); S.sound.push('crowd.cheer');
+      (S.weddings ||= []).push({ a: a.id, b: b.id, names: `${a.short} and ${b.short}`, day: S.day });
       break;
     case 'plague':
       if (choice === 'infirmary') { a.sick = true; if (r.chance(0.2)) think(S, r.pick(C), 'sick'); S.fame += 2; }

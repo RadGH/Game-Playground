@@ -25,6 +25,7 @@ export function createHost({ onFull, onFrame, onError }) {
     talks: () => ask({ t: 'talks' }),
     log: () => ask({ t: 'log' }),
     chronicle: () => ask({ t: 'chronicle' }),
+    memories: () => ask({ t: 'memories' }),
     step: (k) => ask({ t: 'step', n: k }),
     tune: (T) => w.postMessage({ t: 'tune', T: { ...T } }),
   };

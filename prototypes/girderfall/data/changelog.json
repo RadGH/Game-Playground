@@ -1,6 +1,15 @@
 {
   "entries": [
     {
+      "id": "2026-12-24-cards",
+      "date": "2026-12-24",
+      "title": "Real pictures of every job",
+      "items": [
+        "Every job card now shows a real picture of its site from the game, with the city, the evening light and the goal line, in place of the flat drawings.",
+        "On a phone the Jobs list is two columns of picture cards. Jobs you haven't reached yet are greyed out with a lock."
+      ]
+    },
+    {
       "id": "2026-12-24-cutters",
       "date": "2026-12-24",
       "title": "Cutters always cut",

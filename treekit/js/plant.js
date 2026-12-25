@@ -45,14 +45,14 @@ export function groupTrees(list, { looks = 2, cell = 0, season = 'summer' } = {}
   return groups;
 }
 
-export async function plantTrees(list, { lod = 1, cheap = false, wind = null, looks = 2, species = null, shadows = true, cell = 0, vary = 1, season = 'summer' } = {}) {
+export async function plantTrees(list, { lod = 1, cheap = false, wind = null, looks = 2, species = null, shadows = true, cell = 0, vary = 1, season = 'summer', bareWinter = false } = {}) {
   const mats = await treeMaterials({ cheap, wind });
   const group = new THREE.Group(); group.name = 'treekit forest';
   const built = new Map(), geos = [];
   const geoFor = (id, look, state = 'mature', ssn = season) => {
-    const k = id + '#' + look + '#' + state + '#' + ssn;
+    const k = id + '#' + look + '#' + state + '#' + ssn + (bareWinter ? '#bare' : '');
     if (!built.has(k)) {
-      const t = buildStoryTree(id, { seed: LOOK_SEED(look), lod, tufts: tuftAtlas(), species: species?.[id] || null, state, season: ssn });
+      const t = buildStoryTree(id, { seed: LOOK_SEED(look), lod, tufts: tuftAtlas(), species: species?.[id] || null, state, season: ssn, bareWinter });
       for (const g of [t.bark, t.foliage, t.tufts]) if (g) geos.push(g);
       built.set(k, t);
     }

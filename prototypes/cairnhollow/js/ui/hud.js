@@ -53,7 +53,7 @@ export function createHud(app) {
     const lv = e.target.closest('[data-lv]'); if (lv) { app.setLevel(app.level + +lv.dataset.lv); app.audio.play('ui.tab'); return; }
     const b = e.target.closest('[data-bar]'); if (b) { barPress(b.dataset.bar); return; }
     if (e.target.closest('[data-goal]')) { app.gw.goals(); return; }
-    if (e.target.closest('[data-alert]')) { app.gw.defend(); return; }
+    if (e.target.closest('[data-alert]')) { if (M.caravan && !M.people.some(p => (p.kind === 'raider' || p.kind === 'lurker' || p.kind === 'beast') && !p.gone) && !M.pendingRaid) app.gw.market(); else app.gw.defend(); return; }
     const ch = e.target.closest('[data-chip]'); if (ch) { ch.dataset.chip === 'people' ? app.gw.people() : app.gw.town(); return; }
     const t = e.target.closest('[data-tool]'); if (t) { pickTool(t.dataset.tool); return; }
     if (e.target.closest('[data-closedrawer]')) { openDrawer(null); return; }
@@ -119,7 +119,7 @@ export function createHud(app) {
     // alerts
     const al = $('[data-alert]');
     const foes = M.people.filter(p => (p.kind === 'raider' || p.kind === 'lurker') && !p.gone).length;
-    const msg = foes ? `${icon('swords', 18)} ${foes} enemies in the valley` : M.pendingRaid ? `${icon('shield-alert', 18)} Raiders come at first light` : M.flood > 0 ? `${icon('waves', 18)} The river is flooding` : M.weather === 'storm' ? `${icon('cloud-lightning', 18)} Storm` : '';
+    const msg = !foes && !M.pendingRaid && M.caravan ? `${icon('store', 18)} A caravan from ${esc(M.caravan.from)} is trading` : foes ? `${icon('swords', 18)} ${foes} enemies in the valley` : M.pendingRaid ? `${icon('shield-alert', 18)} Raiders come at first light` : M.flood > 0 ? `${icon('waves', 18)} The river is flooding` : M.weather === 'storm' ? `${icon('cloud-lightning', 18)} Storm` : '';
     al.hidden = !msg; if (msg) al.innerHTML = msg;
     // levels
     $('[data-lvname]').innerHTML = app.level >= H - 1 ? 'Surface<small>all</small>' : `${levelName(app.level)}<small>${app.level < GROUND ? 'below' : app.level === GROUND ? 'valley' : 'above'}</small>`;

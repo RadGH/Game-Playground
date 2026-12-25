@@ -3,13 +3,15 @@
     {
       "id": "2026-12-25-r2",
       "date": "2026-12-25",
-      "title": "Your saves in your account, a chronicle, and winter",
+      "title": "Your saves in your account, a chronicle, winter and caravans",
       "items": [
         "Sign in (top right of the title) and your settlements follow you to any device. If two devices disagree, you see both copies side by side with when each was played, and the one you do not pick is kept: Load → Bring these saves back.",
         "A game left open on another device asks before it saves over a newer copy.",
         "The chronicle (Town → Chronicle) is the town's history as a book: a chapter for every season, telling how the town grew and felt, with the weddings, raids, finds, newcomers and leavers worth remembering.",
         "Winter comes: snow on the valley, the roofs and the hills, ice on the river and lake, snowflakes drifting down. Grain fields under the sky rest until spring (cave farms keep growing), a night under the open sky is bitterly cold, and a hearth or brazier keeps a hall warm.",
-        "Story choices no longer say a cost twice (\"6 wood wood\"), and cave-ins only happen under real rock."
+        "Story choices no longer say a cost twice (\"6 wood wood\"), and cave-ins only happen under real rock.",
+        "Caravans now stop on the road. Let them set up a market for a day and trade at their prices: each caravan has its own cheap goods and its own wants, and a famous town gets better deals.",
+        "In winter the oaks and beeches stand bare under the snow, and the pines and firs keep their green under white tops."
       ]
     },
     {

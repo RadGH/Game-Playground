@@ -355,6 +355,24 @@
      }
     }
    ]
+  },
+  "caravan": {
+   "title": "A caravan on the road",
+   "icon": "store",
+   "weight": 3,
+   "minDay": 3,
+   "gap": 5,
+   "text": "Wagons, mules and a dozen tired traders from {from} have stopped by the road. They will trade for a day if there is somewhere to set up.",
+   "choices": [
+    {
+     "id": "market",
+     "label": "Let them set up a market"
+    },
+    {
+     "id": "no",
+     "label": "Wave them on"
+    }
+   ]
   }
  }
 }

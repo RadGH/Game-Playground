@@ -163,7 +163,8 @@ body:not([data-mode="play"]) #bubbles { display: none; }
 .ch-title-menu .cont { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.15; }
 .ch-title-menu .cont small { font-weight: 500; font-size: 13px; opacity: .8; }
 .ch-title-small { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
-.ch-new { min-height: 100%; padding: calc(var(--safe-t) + 16px) 16px calc(var(--safe-b) + 90px); background: rgba(16, 12, 9, .86); }
+.ch-new { position: fixed; left: 0; right: 0; top: 0; bottom: calc(var(--safe-b) + 77px); overflow-y: auto; overscroll-behavior: contain; padding: calc(var(--safe-t) + 16px) 16px 24px; background: rgba(16, 12, 9, .86); }
+.ch-new::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--safe-b) + 77px); background: rgba(16, 12, 9, .86); z-index: -1; }
 .ch-new-in { max-width: 980px; margin: 0 auto; }
 .ch-new h2 { font-family: var(--head); color: #f6d99a; font-size: 30px; margin: 4px 0 14px; display: flex; align-items: center; gap: 10px; }
 .ch-new h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--brass); margin: 18px 0 8px; }
@@ -197,6 +198,16 @@ body:not([data-mode="play"]) #bubbles { display: none; }
 .ch-log-row.bad { color: #ffc2b4; } .ch-log-row.good { color: #c8f0c8; } .ch-log-row.fight { color: #ffd6a8; } .ch-log-row.coin { color: #ffe39a; }
 .ch-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
 .ch-tabs-body h4 { margin: 14px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--brass); }
+
+/* the market */
+.ch-market { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; }
+.ch-mk-head, .ch-mk-row { display: grid; grid-template-columns: 1.6fr .6fr .6fr 1.3fr .6fr .6fr 1.3fr; gap: 6px; align-items: center; }
+.ch-mk-head { font: 700 12px var(--font); text-transform: uppercase; letter-spacing: .06em; color: var(--brass); padding: 0 6px; }
+.ch-mk-row { background: #2a221a; border-radius: 10px; padding: 6px; font-size: 14px; }
+.ch-mk-row small { font-size: 12px; }
+.ch-mk-row span:nth-child(n+2) { text-align: center; }
+.ch-mk-row .ch-btn { min-height: 36px; padding: 0 8px; margin: 0 2px; }
+@media (max-width: 760px) { .ch-mk-head { display: none; } .ch-mk-row { grid-template-columns: 1fr 1fr 1fr; } .ch-mk-row span:first-child { grid-column: 1 / -1; } .ch-mk-row span:nth-child(2)::before { content: 'Have '; color: var(--dim); } .ch-mk-row span:nth-child(3)::before { content: 'They pay '; color: var(--dim); } .ch-mk-row span:nth-child(5)::before { content: 'They ask '; color: var(--dim); } .ch-mk-row span:nth-child(6)::before { content: 'They have '; color: var(--dim); } }
 
 /* the chronicle: a parchment book */
 .ch-book-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
@@ -234,3 +245,4 @@ body:not([data-mode="play"]) #bubbles { display: none; }
   .ch-map { max-width: 360px; margin: 0 auto; }
   .ch-story .art .por { width: 92px; height: 116px; }
 }
+body.ch-win-open .uk-toasts { display: none; }

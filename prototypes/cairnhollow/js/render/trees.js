@@ -11,7 +11,7 @@ export function createTrees({ scene, mirror, quality = 'medium' }) {
     building = true;
     try {
       const list = mirror.trees.map(t => ({ id: t.species, x: xOf(t.cell) * TILE + 1, z: zOf(t.cell) * TILE + 1, h: Math.max(4, t.h * Math.min(1, t.age ?? 1)), rot: (t.seed % 628) / 100, seed: t.seed }));
-      const next = list.length ? await makeForest(list, { quality: quality === 'high' ? 'medium' : 'low', wind, season }) : null;
+      const next = list.length ? await makeForest(list, { quality: quality === 'high' ? 'medium' : 'low', wind, season, bareWinter: true }) : null;
       if (next) {
         // each tree stands on its own ground (the forest is laid flat at y 0)
         next.group.position.y = 0;
@@ -40,7 +40,7 @@ export function createTrees({ scene, mirror, quality = 'medium' }) {
     wind,
     update(dt, view, w) {
       const s = String(mirror.season || 'Spring').toLowerCase();
-      if (s !== season) { season = s; wind.setSnow?.(s === 'winter' ? 1 : 0); mirror.treesDirty = true; }
+      if (s !== season) { season = s; wind.setSnow?.(s === 'winter' ? 0.85 : 0, { now: true }); mirror.treesDirty = true; }
       if (mirror.treesDirty) { mirror.treesDirty = false; build(); }
       if (w !== weather) { weather = w; wind.setFromWeather?.({ kind: w === 'storm' ? 'storm' : 'clear' }); }
       wind.update(dt);

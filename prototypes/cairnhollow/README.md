@@ -1,9 +1,9 @@
 # Cairnhollow
 
-**Status:** R1 built 2026-12-25 (not published yet; the lead publishes). All three peoples are playable: dwarves dig into the mountain; elves and humans build on the valley floor with **Raise walls and roof**. Also new: the forge and armed soldiers, floodgates, wolves. R0 is ready to publish. Not yet played by a person.
+**Status:** R2 built 2026-12-25 (R0–R2d live; R2e — caravans + bare winter trees — waiting to be published): map sizes and valley kinds, cloud saves, the chronicle, winter, caravans; built-looking walls. Not yet played by a person.
 **Play:** on this PC http://localhost:8401/prototypes/cairnhollow/ (dev) · http://localhost:8400/prototypes/cairnhollow/ once on stable · a phone on the LAN http://192.168.1.111:8401/prototypes/cairnhollow/ · live https://games.radgh.com/cairnhollow/ once published.
-**Next:** R2 (docs/PLAN.md §3): bigger maps and map types, cloud saves with the save-conflict kit, a chronicle book, snow in winter, trade caravans; lava forges, water wheels, a market.
-**Parked:** cloud saves (R2, with the save-conflict kit), bigger maps and map types (R2), children growing up and old age (R3), sieges (R4).
+**Next:** R3 (docs/PLAN.md §3): the town over years — children growing up, old age, heirlooms and named artefacts, legendary visitors, monuments, a fame ladder.
+**Parked:** lava forges, water wheels and a market square (moved from R1/R2 to R3); sieges (R4).
 
 A fantasy settlement builder in the colony-sim style, phone first. Lead seven dwarves into a mountain valley and dig a home
 into the rock, one level at a time. Paint rooms over dug floor and your people furnish them. Water and lava flow into what
@@ -56,7 +56,12 @@ See the hand-back card in the lead's report and docs/PLAN.md §0 for every Guess
 - Elves and humans (data/races.json: looks, likes, stores, start), the house goal; the raise command in js/sim/sim.js (walls by race, a door, roofs over room + walls); hipped roofs in js/render/terrain.js (height from each corner's distance to the eaves); floodgates (fluids treat a shut gate as rock); the forge (the smith job) and armed soldiers; wolves (events.js + spawnBeasts, the Fauna Kit wolf in js/render/monsters.js).
 - Tests: tests/r1.test.mjs (7). Now 41 node tests; browser check 11/11 desktop + 11/11 phone; strict walk all screens clean.
 
+## R2 (2026-12-25)
+- Map sizes and kinds (js/sim/consts.js setMapSize, js/sim/world.js MAP_KINDS); cloud saves (js/client/cloud.js); the chronicle (js/sim/chronicle.js, Town → Chronicle); winter (snow / ice / snowfall in the renderers, resting grain and cold nights in js/sim/ai.js); caravans (js/sim/market.js, the Market window); Tree Kit `bareWinter` (opt-in, documented in treekit/README.md).
+- Tests: tests/r2.test.mjs (8). Now 48 node tests.
+
 ## History
+- 2026-12-25 — R2: sizes, valley kinds, cloud saves, chronicle, winter, caravans; built walls; Tree Kit bareWinter.
 - 2026-12-25 — R1: elves and humans, raised buildings, the forge, floodgates, wolves.
 - 2026-12-25 — R0: the dwarves. Brainstorm + plan; the sim (valley generation, fluids, fire, people, needs, thoughts, talk,
   rooms, visitors, migrants, squads, raids, lurkers, 16 stories); the cut-away 3D view; the play screen; tests.

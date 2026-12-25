@@ -58,6 +58,9 @@ Owner items (each one is planned into a round below):
 - G16 (R1) Elves and humans build on the valley floor: a room painted under the sky gets **Raise walls and roof** — walls of the people's own kind (dwarves stone, 1 stone a tile; humans timber, 1 wood; elves grow living wood for nothing, but mind every felled tree) round it with a door on the road side, and a hipped roof over room and walls (tiles for humans, turf for elves, slate for dwarves). Voxel buildings, not House Kit houses: the building IS the room, so the cut-away shows inside it.
 - G17 (R1) The forge makes one set of weapons and armour from 2 ore + 1 wood; an armed soldier gets +2 to hit, +2 damage, takes 2 less, +10 health, and wears the watch outfit.
 - G18 (R1) Floodgates (2 stone + 1 ore) all open and shut together from the Defend window or a floodgate's card (no separate levers).
+- G20 (R2) Map sizes 40 / 52 / 64 (large is for desktops; phones default to small). A caravan trades for one day; prices are
+  each good's base × the caravan's home (cheap 0.7×, dear 1.4×), they pay 80 % and ask 125 %, fame narrows the gap by up to 15 %.
+- G21 (R2) Winter is the 4th season: grain under the sky rests, cave farms do not; −7 for a night under the sky, +3 near a fire.
 - G19 (R1) Wolves are the Fauna Kit's fal.ai wolf (a creature: allowed); 2-4 of them, they flee at half; a ring of fires (8 wood) keeps them off.
 
 ## §1 The game in one paragraph
@@ -126,8 +129,9 @@ a few lines, 1–3 choices with their cost shown.
   node tests + a phone / desktop browser check.
 - **R1 (built 2026-12-25)** — elves and humans playable (their own looks, likes, stores, first goal; raised buildings with
   hipped roofs), the forge and armed soldiers, floodgates, wolves. Moved to R2: lava forges, water wheels, a market.
-- **R2** — bigger maps (64 × 64, 10 levels), map types (river valley, lake shore, volcano), cloud saves with the conflict
-  kit, a chronicle (the town's history as a book), seasons on the surface (snow), trade caravans with prices.
+- **R2 (built 2026-12-25)** — map sizes 40 / 52 / 64 and kinds (river valley, lake shore, fire mountain); cloud saves with the
+  conflict kit; the chronicle (a chapter a season); winter (snow, ice, resting grain, cold nights, bare trees via the Tree Kit's
+  opt-in bareWinter); trade caravans with their own prices. Also: built-looking walls, clean floors.
 - **R3** — the town over years: children growing up, old age, heirlooms and named artefacts, legendary visitors,
   monuments, a fame ladder that unlocks visitors of rank.
 - **R4** — the long game: sieges with siege engines, the deep below the caverns, a second settlement on the region map.

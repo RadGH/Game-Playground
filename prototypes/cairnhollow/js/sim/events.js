@@ -40,6 +40,7 @@ function prepare(S, ev, ctx = {}) {
     case 'contest': { const br = C.filter(p => p.skills.brewing >= 3); if (br.length < 2 || S.stock.drink < 6) return null; const [a, b] = r.shuffle(br); return { a, b, cost: { drink: 6 } }; }
     case 'lost': return { a: S.makeNewcomer({ hold: true }), cost: { meals: 2 } };
     case 'bard': return { a: S.makeNewcomer({ hold: true, bard: true }), cost: { coins: 25 } };
+    case 'siege': { if (!S.siegeReady?.() || C.length < 5) return null; const z = S.siegeSize(); return { ...z, cost: { coins: 40 + z.n * 8 }, vars: { engines: z.engines.length > 1 ? ', a battering ram and a catapult' : ' and a battering ram' } }; }
     case 'gold': case 'lurkers': case 'migrants': case 'leaving': return ctx;
     default: return null;
   }
@@ -62,7 +63,7 @@ export function raise(S, ev, ctx = {}) {
   if (!ctx) return null;
   const E = TXT(S, ev);
   S.lastStory[ev] = S.day;
-  const v = { from: '', age: ctx.age ?? '', a: ctx.a?.short || ctx.a?.name || ctx.who, b: ctx.b?.short, n: ctx.n ?? '', room: ctx.room ? `the ${S.data.rooms.kinds[ctx.room.kind].name.toLowerCase()}` : '', town: S.name, cost: costText(ctx.cost) };
+  const v = { from: '', age: ctx.age ?? '', n: ctx.n ?? '', a: ctx.a?.short || ctx.a?.name || ctx.who, b: ctx.b?.short, n: ctx.n ?? '', room: ctx.room ? `the ${S.data.rooms.kinds[ctx.room.kind].name.toLowerCase()}` : '', town: S.name, cost: costText(ctx.cost) };
   if (ev === 'leaving') v.n = ctx.want || 'to be happier';
   if (ev === 'caravan') v.from = ctx.from;
   Object.assign(v, ctx.vars || {});
@@ -105,6 +106,10 @@ export function resolve(S, cardId, choice) {
       else S.spawnBeasts(ctx.n);
       break;
     case 'rank_up': break;
+    case 'siege':
+      if (choice === 'pay') { pay(S, ctx.cost); S.fame = Math.max(0, S.fame - 3); log(S, `The warband took ${ctx.cost.coins} coins and went back over the pass.`, 'coin'); }
+      else { S.pendingSiege = { at: S.day + 0.5, n: ctx.n, engines: ctx.engines }; S.g.gateShut = true; log(S, 'Gates shut, walls manned: the warband will come at dawn.', 'fight'); }
+      break;
     case 'rank_visitor':
       if (choice === 'away') { S.fame = Math.max(0, S.fame - 1); log(S, 'Word went down the road that the town is not ready for great guests.', 'info'); S.nextRankVisit = S.day + 4; }
       else { if (choice === 'feast') pay(S, ctx.cost); welcomeRank(S, ctx.key, choice === 'feast'); }

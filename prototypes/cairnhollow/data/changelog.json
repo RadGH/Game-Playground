@@ -1,6 +1,15 @@
 {
   "entries": [
     {
+      "id": "2026-12-25-r4",
+      "date": "2026-12-25",
+      "title": "Sieges",
+      "items": [
+        "Sieges: once your town is known, a goblin warband may camp where the road enters the valley, with a battering ram (and later a catapult). Pay their tribute, or shut the gates and man the walls. The ram rolls up to a gate, door or wall and beats it down; the catapult throws stones that crack walls and roofs and hurt anyone underneath.",
+        "Build a ballista (Build → Furniture): in a fight a soldier mans it and shoots bolts that smash siege engines. Beat the warband and it leaves its engines behind, broken up for wood, and the town can raise a monument to the siege it broke."
+      ]
+    },
+    {
       "id": "2026-12-25-hall",
       "date": "2026-12-25",
       "title": "Treasures on show, water wheels, lava forges and a market",

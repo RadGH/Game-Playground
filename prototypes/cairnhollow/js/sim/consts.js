@@ -47,8 +47,8 @@ export const FL = { GRASS: 1, STAIRS: 2, DIG: 4, DIGSTAIR: 8, CAVERN: 16, ASH: 3
 export const S = { NONE: 0, DOOR: 1, GATE: 2, FLOODGATE: 3 };
 
 // people kinds
-export const KIND = { CITIZEN: 'citizen', VISITOR: 'visitor', MERC: 'merc', RAIDER: 'raider', LURKER: 'lurker', BEAST: 'beast' };
-export const HOSTILE = new Set([KIND.RAIDER, KIND.LURKER, KIND.BEAST]);
+export const KIND = { CITIZEN: 'citizen', VISITOR: 'visitor', MERC: 'merc', RAIDER: 'raider', LURKER: 'lurker', BEAST: 'beast', ENGINE: 'engine' };
+export const HOSTILE = new Set([KIND.RAIDER, KIND.LURKER, KIND.BEAST, KIND.ENGINE]);
 
 export const NEEDS = ['food', 'drink', 'rest', 'room', 'fun', 'faith', 'social', 'safety'];
 export const NEED_NAMES = { food: 'Food', drink: 'Drink', rest: 'Rest', room: 'Own room', fun: 'Fun', faith: 'Faith', social: 'Company', safety: 'Safety' };

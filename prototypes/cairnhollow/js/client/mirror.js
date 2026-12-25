@@ -33,7 +33,7 @@ export function createMirror() {
     if (m.orders) { M.orders = m.orders; M.orderAt = new Map(m.orders.map(o => [o.cell, o])); M.ordersDirty = true; }
     if (m.mons) M.mons = m.mons;
     if (m.rank) { M.rank = m.rank; M.charter = m.charter; }
-    M.power = m.power || 0; M.market = !!m.market;
+    M.power = m.power || 0; M.market = !!m.market; M.siegeCamp = m.siegeCamp ?? -1; M.wallHp = m.wallHp || null;
     if (m.arts) { M.arts = m.arts; M.artsDirty = true; }
     if (m.trees) { M.trees = m.trees; M.treeAt = new Map(m.trees.map(t => [t.cell, t])); M.treesDirty = true; }
     if (m.cells) M.cellsVersion = (M.cellsVersion || 0) + 1;

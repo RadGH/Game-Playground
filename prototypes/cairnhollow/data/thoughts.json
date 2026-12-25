@@ -539,6 +539,11 @@
    "text": "Forged at the lava forge",
    "mood": 4,
    "days": 2
+  },
+  "siege_won": {
+   "text": "We broke the siege!",
+   "mood": 14,
+   "days": 8
   }
  }
 }

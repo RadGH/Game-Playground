@@ -50,6 +50,15 @@ export function createFx({ scene, view, mirror, data }) {
   const R = Math.random;
   const c3 = c => [xOf(c) * TILE + 1, yOf(c) * LEVEL, zOf(c) * TILE + 1];
   let fires = [], flames = [], lavaSpots = [], acc = 0, hidden = 0, scanT = 0;
+  // flying things (R4a): catapult stones on an arc, ballista bolts straight and fast; a burst where they land
+  const shots = [], stoneGeo = new THREE.DodecahedronGeometry(0.32, 0), stoneMat = new THREE.MeshStandardMaterial({ color: 0x8a8378, roughness: 0.9 });
+  const boltGeo = new THREE.CylinderGeometry(0.035, 0.035, 1.3, 6).rotateX(Math.PI / 2), boltMat = new THREE.MeshStandardMaterial({ color: 0xc8b48a, roughness: 0.7 });
+  function fly(kind, from, to) {
+    const a = c3(from), b = c3(to), stone = kind === 'stone';
+    const m = new THREE.Mesh(stone ? stoneGeo : boltGeo, stone ? stoneMat : boltMat); m.castShadow = true; scene.add(m);
+    const d = Math.hypot(b[0] - a[0], b[2] - a[2]);
+    shots.push({ m, a: [a[0], a[1] + (stone ? 5.5 : 1.4), a[2]], b: [b[0], b[1] + (stone ? 0.3 : 1.0), b[2]], t: 0, T: stone ? 1.1 + d * 0.02 : 0.12 + d * 0.012, h: stone ? 4 + d * 0.35 : 0.4, stone, cell: to });
+  }
   function rescan() {
     const g = mirror.g; fires = []; lavaSpots = [];
     for (let i = 0; i < g.fire.length; i++) { if (g.fire[i]) fires.push(i); else if (g.fkind[i] === F.LAVA && g.fluid[i] >= 4 && (i * 7) % 5 === 0 && !(i + W * D < g.fluid.length && g.fkind[i + W * D] === F.LAVA)) lavaSpots.push(i); }
@@ -58,9 +67,10 @@ export function createFx({ scene, view, mirror, data }) {
   }
   const api = {
     burst(kind, cell, extra = {}) {
+      if ((kind === 'stone' || kind === 'bolt') && extra.from >= 0 && cell >= 0) { fly(kind, extra.from, cell); return; }
       if (cell < 0 || yOf(cell) > hidden) return;
       const [x, y, z] = c3(cell);
-      const n = { dug: 14, dig: 4, chop: 5, build: 3, built: 10, steam: 6, collapse: 30, fall: 8, hit: 5, scuffle: 6, fell: 18, train: 2, work: 2, joy: 22 }[kind] || 0;
+      const n = { dug: 14, dig: 4, chop: 5, build: 3, built: 10, steam: 6, collapse: 30, fall: 8, hit: 5, scuffle: 6, fell: 18, train: 2, work: 2, joy: 22, ramhit: 12 }[kind] || 0;
       for (let i = 0; i < n; i++) {
         if (kind === 'steam') L.puff.add({ x: x + (R() - 0.5) * 1.5, y: y + 0.6, z: z + (R() - 0.5) * 1.5, vx: (R() - 0.5) * 0.6, vy: 1.5 + R(), vz: (R() - 0.5) * 0.6, life: 0, max: 1.8 + R(), r: 0.95, g: 0.97, b: 1, a: 0.55, s: 1.4, grow: 2.2, drag: 0.8 });
         else if (kind === 'hit' || kind === 'scuffle') L.flame.add({ x: x + (R() - 0.5) * 0.6, y: y + 1.1, z: z + (R() - 0.5) * 0.6, vx: (R() - 0.5) * 4, vy: R() * 3, vz: (R() - 0.5) * 4, life: 0, max: 0.3, r: 1, g: 0.85, b: 0.5, a: 1, s: 0.25, drag: 2 });
@@ -68,7 +78,7 @@ export function createFx({ scene, view, mirror, data }) {
         else if (kind === 'joy') { const a = (i / 22) * 6.283, rr = 0.5 + R() * 0.6; L.flame.add({ x: x + Math.cos(a) * rr, y: y + 0.4 + R() * 0.8, z: z + Math.sin(a) * rr, vx: Math.cos(a) * 0.25, vy: 0.9 + R() * 0.7, vz: Math.sin(a) * 0.25, life: 0, max: 1.4 + R() * 0.8, r: 1, g: 0.82 + R() * 0.12, b: 0.45 + R() * 0.25, a: 0.95, s: 0.22 + R() * 0.12, drag: 0.6 }); }
         else if (kind === 'built') L.flame.add({ x: x + (R() - 0.5) * 1.6, y: y + R() * 1.5, z: z + (R() - 0.5) * 1.6, vx: 0, vy: 0.8, vz: 0, life: 0, max: 0.9, r: 1, g: 0.9, b: 0.5, a: 0.9, s: 0.25 });
         else {
-          const col = kind === 'chop' || kind === 'fell' ? [0.75, 0.55, 0.32] : kind === 'dug' || kind === 'dig' || kind === 'collapse' ? [0.62, 0.56, 0.5] : [0.8, 0.75, 0.68];
+          const col = kind === 'chop' || kind === 'fell' || kind === 'ramhit' ? [0.75, 0.55, 0.32] : kind === 'dug' || kind === 'dig' || kind === 'collapse' ? [0.62, 0.56, 0.5] : [0.8, 0.75, 0.68];
           L.puff.add({ x: x + (R() - 0.5) * 2, y: y + (kind === 'dig' ? 1 : 0.4) + R(), z: z + (R() - 0.5) * 2, vx: (R() - 0.5) * 1.5, vy: 0.4 + R(), vz: (R() - 0.5) * 1.5, life: 0, max: 1 + R() * 1.2, r: col[0], g: col[1], b: col[2], a: kind === 'collapse' ? 0.75 : 0.5, s: kind === 'collapse' ? 2.4 : 1, grow: 1.5, drag: 1.4 });
         }
       }
@@ -77,6 +87,14 @@ export function createFx({ scene, view, mirror, data }) {
     },
     update(dt, viewLevel, focus, night) {
       hidden = viewLevel;
+      for (let i = shots.length - 1; i >= 0; i--) {
+        const s = shots[i]; s.t += dt; const f = Math.min(1, s.t / s.T);
+        const x = s.a[0] + (s.b[0] - s.a[0]) * f, z = s.a[2] + (s.b[2] - s.a[2]) * f, y = s.a[1] + (s.b[1] - s.a[1]) * f + Math.sin(f * Math.PI) * s.h;
+        s.m.lookAt(x + (s.b[0] - s.a[0]) * 0.01, y + (s.b[1] - s.a[1]) * 0.01 + Math.cos(f * Math.PI) * s.h * 0.03, z + (s.b[2] - s.a[2]) * 0.01); s.m.position.set(x, y, z);
+        if (s.stone) s.m.rotation.x += dt * 6;
+        s.m.visible = yOf(s.cell) <= viewLevel + 1;
+        if (f >= 1) { scene.remove(s.m); shots.splice(i, 1); api.burst(s.stone ? 'collapse' : 'hit', s.cell); }
+      }
       scanT -= dt; if (scanT <= 0) { rescan(); scanT = 0.5; }
       acc += dt;
       // burning tiles

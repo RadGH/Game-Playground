@@ -78,7 +78,7 @@ export function createPeople({ scene, mirror, quality = 'medium', renderer, came
     bodyOf(id) { return P.get(id)?.body || null; },
     stats: () => ({ people: P.size, bodies: [...P.values()].filter(e => e.body).length, building }),
     update(dt, view, focus) {
-      const list = mirror.people.filter(p => !p.held && p.cell >= 0 && !(p.gone && !p.dead));
+      const list = mirror.people.filter(p => !p.held && p.cell >= 0 && !(p.gone && !p.dead) && p.kind !== 'engine');   // engines: js/render/engines.js
       const seen = new Set();
       const humans = [], monstersList = [];
       for (const p of list) {

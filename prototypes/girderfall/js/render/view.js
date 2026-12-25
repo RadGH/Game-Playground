@@ -311,7 +311,76 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
   // (from behind and a little to the left: a three-quarter view shows the machine's side, its boom and where it is going)
   const CHASE_SIDE = 0.6;
   const chaseYaw = h => { const want = Math.atan2(-Math.cos(h), -Math.sin(h)) + CHASE_SIDE; return cam.tYaw + Math.atan2(Math.sin(want - cam.tYaw), Math.cos(want - cam.tYaw)); };
+  // ---- R5 (owner 12-25: "add alternate views to vehicles like the crane so you can orient with the crane arm or ball"):
+  // every driven machine and the tower crane have views (VIEWS below): the chase camera, one lined up along the arm or jib
+  // looking at the tool, one that follows the tool (the head, the ball, the hook) to aim it, and the cab. A drag still
+  // looks round (an offset on top of the view, dropped when the view changes). The camera's boom is shortened when a
+  // building is between it and what it looks at (boomClear), so it never sits inside a wall.
+  let camSel = null;                                                 // { kind: 'vehicle' | 'crane', id, mode }
+  const off = { yaw: 0, pitch: 0 };
+  view.camView = sel => { camSel = sel && sel.mode && sel.mode !== 'chase' && sel.mode !== 'site' ? { ...sel } : null; off.yaw = 0; off.pitch = 0; if (!camSel && sel?.kind === 'vehicle') { const id = chaseOn; chaseOn = null; view.chase(sel.id || id); } };
+  view.camMode = () => camSel?.mode || null;
+  const F = new THREE.Vector3(), T2 = new THREE.Vector3();
+  /** Point the camera from `from` at `to` (world arrays), with the drag offset on top. */
+  function lookFrom(from, to) {
+    const dx = from[0] - to[0], dy = from[1] - to[1], dz = from[2] - to[2], d = Math.max(2.5, Math.hypot(dx, dy, dz));
+    cam.tTarget.set(to[0], to[1], to[2]); cam.tDist = d; cam.tYaw = Math.atan2(dx, dz) + off.yaw; cam.tPitch = Math.max(-0.5, Math.min(1.4, Math.asin(Math.max(-1, Math.min(1, dy / d))) + off.pitch));
+    // (the angle the camera swings through goes the short way round)
+    cam.yaw = cam.tYaw + Math.atan2(Math.sin(cam.yaw - cam.tYaw), Math.cos(cam.yaw - cam.tYaw));
+  }
+  function viewTick() {
+    if (!camSel) return false;
+    const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], up = [0, 1, 0];
+    if (camSel.kind === 'vehicle') {
+      const v = view.extras.vehicles.find(x => x.id === camSel.id); if (!v) return false;
+      const D = VEHICLES[v.kind], fwd = [Math.cos(v.heading), 0, Math.sin(v.heading)], side = [-Math.sin(v.heading), 0, Math.cos(v.heading)];
+      const c = v.crane ? view.extras.cranes.find(x => x.id === v.crane) : null, tool = v.head || c?.ball || add(v.at, fwd, D.size[0] / 2 + 3), m = camSel.mode;
+      const cab = add(add(add(v.at, up, D.size[1] / 2 + 0.9), fwd, D.arm || D.crane ? -0.2 : D.size[0] * 0.18), side, D.arm || D.crane ? -0.8 : 0);
+      if (m === 'cab') { lookFrom(cab, D.arm || D.crane ? tool : add(add(v.at, fwd, 18), up, -0.5)); return true; }
+      if (m === 'high') { lookFrom(add(add(v.at, fwd, -7), up, 24), add(v.at, fwd, 7)); return true; }
+      if (m === 'arm') {
+        // behind the foot of the boom, looking along it at the tool
+        const foot = add(add(v.at, up, (D.arm ? D.arm.base[1] : 2) - D.size[1] / 2 + 1.8), fwd, -D.size[0] * 0.45), dir = [tool[0] - foot[0], tool[1] - foot[1], tool[2] - foot[2]], L = Math.hypot(...dir) || 1;
+        lookFrom(add(add(foot, dir, -Math.min(8, 3 + L * 0.25) / L), up, 1.6), tool); return true;
+      }
+      if (m === 'tool') { lookFrom(add(add(add(tool, fwd, -(D.arm ? 6 : 9)), up, D.arm ? 2.6 : 3.5), side, 2.2), tool); return true; }
+      return false;
+    }
+    const k = cranes.get(camSel.id), c = view.extras.cranes.find(x => x.id === camSel.id); if (!k || !c) return false;
+    const mast = [k.def.at[0], k.def.height + 1.2, k.def.at[1]], ball = c.ball || c.tip, out = [Math.cos(c.angle), 0, Math.sin(c.angle)];
+    if (camSel.mode === 'jib') { lookFrom(add(add(mast, out, -6), up, 3.5), ball); return true; }
+    if (camSel.mode === 'hook') { const fl = Math.hypot(ball[0] - mast[0], ball[2] - mast[2]) || 1, back = [(mast[0] - ball[0]) / fl, 0, (mast[2] - ball[2]) / fl]; lookFrom(add(add(ball, back, 10), up, 4.5), ball); return true; }
+    return false;
+  }
+  /** The camera never sits inside a building: the boom from what it looks at to where it would stand is shortened at the
+   *  first part it passes through (each part's box, turned with the part). */
+  const QI = new THREE.Quaternion(), RO = new THREE.Vector3(), RD = new THREE.Vector3();
+  function boomClear() {
+    if (!camSel && !chaseOn) return;
+    const cp = Math.cos(cam.pitch), dir = [Math.sin(cam.yaw) * cp, Math.sin(cam.pitch), Math.cos(cam.yaw) * cp], tg = cam.target, L = cam.dist;
+    let best = 1, out = 0;
+    for (const pc of view.pieces.values()) {
+      if (pc.kind !== 'part' && pc.kind !== 'chunk') continue;
+      const s = pc.size, r = Math.hypot(s[0], s[1], s[2]) / 2, ox = pc.pos[0] - tg.x, oy = pc.pos[1] - tg.y, oz = pc.pos[2] - tg.z;
+      const along = ox * dir[0] + oy * dir[1] + oz * dir[2]; if (along < -r || along > L * best + r) continue;
+      if (ox * ox + oy * oy + oz * oz - along * along > r * r) continue;
+      QI.set(pc.q[0], pc.q[1], pc.q[2], pc.q[3]).invert();
+      RO.set(-ox, -oy, -oz).applyQuaternion(QI); RD.set(dir[0], dir[1], dir[2]).applyQuaternion(QI);
+      let t0 = 0, t1 = L, hit = true;
+      for (const [o, d, h] of [[RO.x, RD.x, s[0] / 2], [RO.y, RD.y, s[1] / 2], [RO.z, RD.z, s[2] / 2]]) {
+        if (Math.abs(d) < 1e-6) { if (o < -h || o > h) { hit = false; break; } continue; }
+        let a = (-h - o) / d, b = (h - o) / d; if (a > b) [a, b] = [b, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) { hit = false; break; }
+      }
+      if (!hit) continue;
+      if (t0 > 0.3) best = Math.min(best, Math.max(0.1, t0 - 0.35) / L);
+      // (what it looks at is inside this part, and so would the camera be: it stands just out of the far side instead)
+      else if (t1 > L - 0.3) out = Math.max(out, t1 + 0.6);
+    }
+    if (best < 1) cam.dist = L * best;
+    else if (out) cam.dist = out;
+  }
   function chaseTick(dt) {
+    if (viewTick()) return;
     const v = chaseOn && view.extras.vehicles.find(x => x.id === chaseOn); if (!v) return;
     const D = VEHICLES[v.kind], up = D.arm && v.head ? Math.max(0, (v.head[1] - v.at[1]) * 0.45) : D.crane ? 5 : 0.8, ahead = D.arm ? Math.min(8, v.ext * 0.3) : D.crane ? 5 : 1.5;
     cam.tTarget.set(v.at[0] + Math.cos(v.heading) * ahead, v.at[1] + up, v.at[2] + Math.sin(v.heading) * ahead);
@@ -347,7 +416,7 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
   view.reset = ({ half = 34, look = 'golden', seed = 7, goals = [], zones = [], tall = 0, buildings: defs = [] } = {}) => {
     view.zones = zones; view.tall = tall; cam.max = Math.max(190, tall * 3.2, half * 3);
     for (const pc of [...view.pieces.values()]) if (pc.mesh) scene.remove(pc.mesh);
-    for (const m of machines.values()) m.dispose(); machines.clear(); chaseOn = null;
+    for (const m of machines.values()) m.dispose(); machines.clear(); chaseOn = null; camSel = null;
     view.pieces.clear(); view.panes.clear(); moving.clear(); decor = []; lightsOf = []; buildings = new Map();
     for (const G of Object.values(groups)) { G.used = 0; G.free.length = 0; G.mesh.count = 0; }
     paneMesh.count = 0; curtainMesh.count = 0; decorMesh.count = 0; lightMesh.count = 0; shellMesh.count = 0;
@@ -375,7 +444,7 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
 
   // ---- camera: orbit, zoom, pan, shake
   const cam = view.cam = { target: new THREE.Vector3(0, 6, 0), yaw: 0.7, pitch: 0.32, dist: 60, tYaw: 0.7, tPitch: 0.32, tDist: 60, tTarget: new THREE.Vector3(0, 6, 0), trauma: 0, min: 8, max: 190, auto: 0 };
-  view.orbit = (dx, dy) => { lastOrbit = time; cam.tYaw -= dx * 0.0052; cam.tPitch = Math.max(0.05, Math.min(1.42, cam.tPitch + dy * 0.0042)); };
+  view.orbit = (dx, dy) => { lastOrbit = time; if (camSel) { off.yaw -= dx * 0.0052; off.pitch = Math.max(-0.6, Math.min(0.8, off.pitch + dy * 0.0042)); return; } cam.tYaw -= dx * 0.0052; cam.tPitch = Math.max(0.05, Math.min(1.42, cam.tPitch + dy * 0.0042)); };
   view.zoom = f => { cam.tDist = Math.max(cam.min, Math.min(cam.max, cam.tDist * f)); };
   view.pan = (dx, dy) => { const k = cam.dist * 0.0014, s = Math.sin(cam.yaw), c = Math.cos(cam.yaw); cam.tTarget.x += (-dx * c - dy * s * 0.0) * k; cam.tTarget.z += (dx * s) * k; cam.tTarget.y = Math.max(1, Math.min(Math.max(90, (view.tall || 0) * 0.9), cam.tTarget.y + dy * k)); const lim = (view.half || 34) + 10; cam.tTarget.x = Math.max(-lim, Math.min(lim, cam.tTarget.x)); cam.tTarget.z = Math.max(-lim, Math.min(lim, cam.tTarget.z)); };
   view.frame = (b, { snap = false, yaw = null, pitch = null } = {}) => {
@@ -391,6 +460,7 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
     const k = 1 - Math.exp(-dt * 9);
     cam.tYaw += cam.auto * dt;
     cam.yaw += (cam.tYaw - cam.yaw) * k; cam.pitch += (cam.tPitch - cam.pitch) * k; cam.dist += (cam.tDist - cam.dist) * k; cam.target.lerp(cam.tTarget, k);
+    boomClear();
     const cp = Math.cos(cam.pitch);
     camera.position.set(cam.target.x + Math.sin(cam.yaw) * cp * cam.dist, Math.max(0.6, cam.target.y + Math.sin(cam.pitch) * cam.dist), cam.target.z + Math.cos(cam.yaw) * cp * cam.dist);
     camera.lookAt(cam.target);

@@ -76,7 +76,7 @@ export function openHelp(app) {
         ${line('cutter', 'Steel bends', 'A charge breaks brick, concrete and wood but only bends steel. A cutter slices one part through.')}
         ${line('rope', 'Ropes', 'Tie two things together (or a thing to the ground). Tap the rope\'s tag to pull it in, let it out or cut it.')}
         ${line('crane', 'Crane', `Tap the crane's tag, then hold Swing${touch ? '' : pad ? ' (d-pad)' : ' (A / D, W / S for the rope)'}. Crane time costs money.`)}
-        ${line('frame', 'Look around', touch ? 'Drag to turn, pinch to zoom, drag with two fingers to move.' : pad ? 'Right stick turns, the triggers zoom.' : 'Drag to turn, scroll to zoom, right-drag to move.')}
+        ${line('frame', 'Look around', touch ? 'Drag to turn, pinch to zoom, drag with two fingers to move.' : pad ? 'Right stick turns, the triggers zoom. Driving a machine or on a crane, click the right stick to change the view.' : 'Drag to turn, scroll to zoom, right-drag to move. Driving a machine or on a crane, V (or the View button) changes the view.')}
         ${line('star', 'Stars', 'One for the job done. More for money left over.')}
       </ul>`;
     },

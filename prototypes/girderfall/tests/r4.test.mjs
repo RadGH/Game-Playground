@@ -38,7 +38,7 @@ test('the turn rule on its own: tip towards and away from the camera', () => {
 import { playJob } from './helpers.mjs';
 import { SOLUTIONS, MACHINE_SOLUTIONS } from './solutions.mjs';
 import { replayPlan, replayCursor, replayLength } from '../js/rules/replay.js';
-import { encodeReplay, decodeReplay, packReplay, unpackReplay, levelHash, packQuat, unpackQuat, REPLAY_CAP } from '../js/rules/replaycodec.js';
+import { levelHash } from '../js/rules/score.js';
 
 /** Play a job's test plan and record it the way the page does: every step's poses, events, extras and moving count. */
 async function recordRun(id, plan) {
@@ -92,44 +92,6 @@ test('the replay hands out every recorded frame once, in order, and stands where
   const p = replayPlan(runs.depot.frames); assert.ok(p.lead < p.from - 1, `the drive in is shown: lead ${p.lead.toFixed(1)} s, first break ${p.from.toFixed(1)} s`);
 });
 
-test('quaternions pack into 32 bits within about a tenth of a degree', () => {
-  for (let i = 0; i < 500; i++) {
-    let q = [Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5]; const l = Math.hypot(...q); q = q.map(v => v / l);
-    const u = unpackQuat(packQuat(...q)), dot = Math.abs(q[0] * u[0] + q[1] * u[1] + q[2] * u[2] + q[3] * u[3]);
-    assert.ok(2 * Math.acos(Math.min(1, dot)) < 0.004, `angle ${2 * Math.acos(dot)}`);
-  }
-});
-
-test('the online replay round trip: bytes -> frames that match the live run (half a centimetre each way, about a tenth of a degree), under the cap', async () => {
-  for (const [name, run] of Object.entries(runs)) {
-    const { frames, first, level } = run, plan = replayPlan(frames), meta = { job: level.id, hash: levelHash(level), version: 'test' };
-    const raw = encodeReplay({ frames }, plan, meta, 12), back = decodeReplay(raw);
-    assert.equal(back.meta.job, level.id); assert.equal(back.meta.hash, levelHash(level)); assert.deepEqual(Object.keys(back.plan).sort(), Object.keys(plan).sort());
-    // the decoded keyframes, played over the fresh site, stand where the run stood at each keyframe's time
-    const live = world(first), rep = world(first); let k = 0, checked = 0;
-    for (const f of back.frames) {
-      while (k < frames.length && frames[k].t <= f.t + 0.0006) live.apply(frames[k++]);
-      rep.apply(f);
-      const d = worst(live, rep); assert.ok(d.pos < 0.009 && d.rot < 0.003 && !d.missing, `${name} at ${f.t.toFixed(2)} s: ${JSON.stringify(d)}`); checked++;
-    }
-    while (k < frames.length) live.apply(frames[k++]);
-    const end = worst(live, rep); assert.ok(end.pos < 0.009 && end.rot < 0.003 && !end.missing, `${name}: ends where the run ended ${JSON.stringify(end)}`);
-    assert.ok(checked > 20, `${checked} keyframes`);
-    // every event is in it, in order
-    // every event is kept in order, except that a joint's bend is set once per keyframe (only its last angle counts)
-    const count = (list, bend) => list.reduce((n, f) => n + f.events.filter(e => (e.type === 'bend') === bend).length, 0);
-    assert.equal(count(back.frames, false), count(frames, false), `${name}: every event kept`);
-    assert.ok(count(back.frames, true) <= count(frames, true));
-    const lastBend = new Map(), lastBack = new Map(); for (const f of frames) for (const e of f.events) if (e.type === 'bend') lastBend.set(`${e.a}:${e.b}`, e.r);
-    for (const f of back.frames) for (const e of f.events) if (e.type === 'bend') lastBack.set(`${e.a}:${e.b}`, e.r);
-    for (const [k, r] of lastBend) assert.ok(lastBack.has(k) && r.every((v, i) => Math.abs(v - lastBack.get(k)[i]) < 0.002), `${name}: joint ${k} ends bent as in the run`);
-    const packed = await packReplay({ frames }, plan, meta);
-    assert.ok(packed.ok, `${name}: ${packed.size} bytes`); assert.ok(packed.size <= REPLAY_CAP);
-    const again = await unpackReplay(packed.bytes); assert.equal(again.frames.length > 10, true);
-    console.log(`  ${name}: ${frames.length} frames, ${(raw.length / 1024).toFixed(0)} KB raw at 12/s, ${(packed.size / 1024).toFixed(0)} KB gzipped at ${packed.rate}/s`);
-  }
-});
-
 test('a changed site has a different level hash; the same site the same one', () => {
   const job = jobs.find(j => j.id === 'tower'), same = JSON.parse(JSON.stringify(job));
   assert.equal(levelHash(job), levelHash(same)); assert.match(levelHash(job), /^[0-9a-f]{16}$/);
@@ -139,7 +101,7 @@ test('a changed site has a different level hash; the same site the same one', ()
 });
 
 // ---- the board client (shared/rgs-board.js): never blocks; a run that can't go now is kept and sent later
-test('board client: a name is asked once, offline runs wait (the better one kept), then go up; a too-long replay is dropped, not the score', async () => {
+test('board client: a name is asked once, offline runs wait (the better one kept), then go up', async () => {
   const store = new Map();
   globalThis.localStorage = { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) };
   let online = false, posts = [];
@@ -147,7 +109,7 @@ test('board client: a name is asked once, offline runs wait (the better one kept
     if (!online) throw new TypeError('Failed to fetch');
     const json = (status, body) => ({ ok: status < 400, status, json: async () => body, arrayBuffer: async () => new ArrayBuffer(0) });
     if (url.endsWith('/auth/session')) return json(200, { user: null });
-    if (opt.method === 'POST') { const b = JSON.parse(opt.body); posts.push(b); if (b.replay && b.replay.length > 100) return json(413, { error: { code: 'replay_too_big', message: 'That replay is too long to keep' } }); return json(200, { ok: true, improved: true, rank: 2, entry: { name: b.name } }); }
+    if (opt.method === 'POST') { const b = JSON.parse(opt.body); posts.push(b); return json(200, { ok: true, improved: { score: true }, ranks: { score: 2 }, rank: 2, entry: { name: b.name } }); }
     return json(404, {});
   };
   const { createBoard, quickName, deviceId } = await import('../../../shared/rgs-board.js');
@@ -164,7 +126,10 @@ test('board client: a name is asked once, offline runs wait (the better one kept
   online = true;
   assert.equal(await b.flush(), 1); assert.equal(b.pending().length, 0);
   assert.deepEqual(posts[0].score, { stars: 3, spent: 2600 }); assert.equal(posts[0].name, 'Wrecking Crew'); assert.equal(posts[0].player, deviceId());
-  r = await b.submit('cottage', { score: { stars: 3, spent: 500 }, replay: new Uint8Array(500).fill(7) });
-  assert.equal(r.sent, true); assert.equal(r.tooLong, true, 'too long: sent again without the replay');
-  assert.equal(posts.at(-1).replay, undefined);
+  // R5: scored runs; the better one waiting is the one with more points; no replay is ever sent
+  online = false;
+  await b.submit('cottage', { score: { stars: 3, spent: 500, points: 5200, time: 30 } }); await b.submit('cottage', { score: { stars: 3, spent: 450, points: 5100, time: 60 } });
+  assert.deepEqual(b.pending().map(p => p.score.points), [5200], 'more points is the better run');
+  online = true; assert.equal(await b.flush(), 1);
+  assert.deepEqual(posts.at(-1).score, { stars: 3, spent: 500, points: 5200, time: 30 }); assert.equal('replay' in posts.at(-1), false);
 });

@@ -4,11 +4,11 @@
 const TAP_PX = 9, TAP_MS = 450;
 export const KEYS = {
   Digit1: ['tool', { tool: 'charge' }], Digit2: ['tool', { tool: 'cutter' }], Digit3: ['tool', { tool: 'blast' }], Digit4: ['tool', { tool: 'rope' }], Digit0: ['tool', { tool: '' }], Backquote: null, KeyG: ['multi-step'],
-  Space: ['detonate'], Enter: ['detonate'], KeyR: ['restart'], KeyF: ['frame'], Tab: ['slow'], Escape: ['menu'], Delete: ['remove'], Backspace: ['remove'], KeyX: ['cut'], KeyC: ['cut'],
+  Space: ['detonate'], Enter: ['detonate'], KeyR: ['restart'], KeyF: ['frame'], Tab: ['slow'], Escape: ['menu'], Delete: ['remove'], Backspace: ['remove'], KeyX: ['cut'], KeyC: ['cut'], KeyV: ['view'],
   Minus: ['fuse', { d: -0.5 }], Equal: ['fuse', { d: 0.5 }], NumpadSubtract: ['fuse', { d: -0.5 }], NumpadAdd: ['fuse', { d: 0.5 }],
 };
 // held keys: [what, value] — they steer what is picked (a crane or a rope), else the camera
-const HELD = { KeyA: ['x', -1], KeyD: ['x', 1], ArrowLeft: ['x', -1], ArrowRight: ['x', 1], KeyW: ['y', 1], KeyS: ['y', -1], ArrowUp: ['lift', 1], ArrowDown: ['lift', -1], KeyQ: ['turn', -1], KeyE: ['turn', 1], KeyZ: ['zoom', -1], KeyV: ['zoom', 1],
+const HELD = { KeyA: ['x', -1], KeyD: ['x', 1], ArrowLeft: ['x', -1], ArrowRight: ['x', 1], KeyW: ['y', 1], KeyS: ['y', -1], ArrowUp: ['lift', 1], ArrowDown: ['lift', -1], KeyQ: ['turn', -1], KeyE: ['turn', 1], KeyZ: ['zoom', -1], KeyB: ['zoom', 1],
   // a machine's boom: I K raise and lower it, J L pull it in and reach out; Space (held, while driving) works its tool
   KeyI: ['boom', 1], KeyK: ['boom', -1], KeyL: ['reach', 1], KeyJ: ['reach', -1], Space: ['work', 1] };
 
@@ -78,7 +78,7 @@ export function createInput({ canvas, view, active, act, onTap, onHover, onDevic
       if (device === 'pad' && driving()) {
         // driving: the left stick moves the machine, the right one its boom, A (or the right trigger) works the tool
         input.cursor.on = false; ax.x += lx; ax.y += -ly; ax.reach += rx; ax.boom += -ry; if (b(0) || (p.buttons[7]?.value || 0) > 0.3) ax.work = 1;
-        if (edge(0)) act('vprimary', { from: 'pad' }); if (edge(2)) act('vtool', { from: 'pad' }); if (edge(1)) act('leave', { from: 'pad' }); if (edge(3)) act('slow', { from: 'pad' }); if (edge(9)) act('menu', { from: 'pad' });
+        if (edge(0)) act('vprimary', { from: 'pad' }); if (edge(2)) act('vtool', { from: 'pad' }); if (edge(1)) act('leave', { from: 'pad' }); if (edge(3)) act('slow', { from: 'pad' }); if (edge(9)) act('menu', { from: 'pad' }); if (edge(11)) act('view', { from: 'pad' });
         const tz = (b(5) ? 1 : 0) - (b(4) ? 1 : 0); if (tz) view.orbit(tz * 420 * dt, 0);
         ax.lift += (b(12) ? 1 : 0) - (b(13) ? 1 : 0);
       } else if (device === 'pad') {
@@ -92,7 +92,7 @@ export function createInput({ canvas, view, active, act, onTap, onHover, onDevic
           if (btn && !btn.disabled) { if (btn.hasAttribute('data-hold')) { /* held buttons: the d-pad does these */ } else btn.click(); } else if (el === canvas) onTap(c.x, c.y);
         }
         if (edge(2)) act('detonate', { from: 'pad' }); if (edge(3)) act('slow', { from: 'pad' }); if (edge(1)) act('deselect', { from: 'pad' });
-        if (edge(4)) act('tool-step', { d: -1, from: 'pad' }); if (edge(5)) act('tool-step', { d: 1, from: 'pad' }); if (edge(9)) act('menu', { from: 'pad' }); if (edge(8)) act('frame', { from: 'pad' });
+        if (edge(4)) act('tool-step', { d: -1, from: 'pad' }); if (edge(5)) act('tool-step', { d: 1, from: 'pad' }); if (edge(9)) act('menu', { from: 'pad' }); if (edge(8)) act('frame', { from: 'pad' }); if (edge(11)) act('view', { from: 'pad' });
       }
     } else if (p) { for (let i = 0; i < p.buttons.length; i++) input.padWas[i] = !!p.buttons[i]?.pressed; }
     if (ax.turn) view.orbit(-ax.turn * 420 * dt, 0);

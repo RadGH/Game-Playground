@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "id": "2026-12-26-scores",
+      "date": "2026-12-26",
+      "title": "Points, times and a new leaderboard; glass that breaks in a wave",
+      "items": [
+        "New: every job you finish now scores points: stars, money left over, speed against the job's par time, and bonuses for a clean job (nothing else hurt, the rubble kept on the site, few explosives, all in one go). The result card shows the whole breakdown.",
+        "Your time is the job's own clock: from Start until the last piece settles. It stops while a menu is open.",
+        "The leaderboard ranks by Score, Money or Time, and shows stars, points, money and time for every run. Each of your best runs counts: your best score, your cheapest run and your quickest run.",
+        "This device: see your own best runs and your last few runs on each job. Totals: your best scores added up for Act 1, Act 2 and every job.",
+        "After a job the card tells you where you stand (\"New best: 3rd of 41 for score\") and how many points beat the run above yours.",
+        "The job card is smaller: a picture, a one-line brief and quick facts (goals, machine, budget, star lines, par time, your best), with See details for the full text. A Back button (or Esc, or B on a controller) takes you back to the jobs.",
+        "Leaderboard replays are gone (they were too big to keep). Your own replay right after a job is still there.",
+        "High-rises: the glass now breaks where the building bends, lands or is hit, and the breaking runs along the tower in a wave instead of every window at once.",
+        "High-rises: the big floor slabs break up and fold when a tower lands, instead of lying in the rubble whole."
+      ]
+    },
+    {
       "id": "2026-12-25-leaderboard",
       "date": "2026-12-25",
       "title": "Online leaderboards, and replays that show the whole run",

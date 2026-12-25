@@ -1,0 +1,45 @@
+{
+ "checks": [
+  {
+   "ok": true,
+   "what": "phone: the job card fits without scrolling (435 px of 844), 5 chips, a Back button"
+  },
+  {
+   "ok": true,
+   "what": "phone: See details opens the full text in place"
+  },
+  {
+   "ok": true,
+   "what": "phone: Back goes to the Jobs list at the chapter ({\"mode\":\"jobs\",\"chapter\":\"mach\"})"
+  },
+  {
+   "ok": true,
+   "what": "phone: Esc on the card goes back too"
+  },
+  {
+   "ok": true,
+   "what": "phone: the result card shows the points (5900), time 7.3 s and the breakdown"
+  },
+  {
+   "ok": true,
+   "what": "phone: This device shows your best on each measure"
+  },
+  {
+   "ok": true,
+   "what": "phone: Global offers Score / Money / Time"
+  },
+  {
+   "ok": true,
+   "what": "phone: totals for Act 1, Act 2 and every job"
+  },
+  {
+   "ok": true,
+   "what": "phone: no sideways scroll"
+  },
+  {
+   "ok": true,
+   "what": "no page errors"
+  }
+ ],
+ "errors": []
+}

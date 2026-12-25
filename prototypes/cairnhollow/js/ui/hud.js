@@ -84,11 +84,11 @@ export function createHud(app) {
     if (id === 'build') {
       const F = app.data.furniture.items;
       const cost = c => Object.entries(c).map(([k, v]) => `${v} ${({ wood: 'wood', stone: 'stone', ore: 'ore', gold: 'gold', goods: 'goods', crops: 'crops' })[k]}`).join(', ');
-      el.innerHTML = head('Build') + `<div class="ch-tools">${['wall', 'door', 'gate', 'station'].map(k => tool(k, TOOLS[k].name, TOOLS[k].icon, TOOLS[k].hint)).join('')}</div>
+      el.innerHTML = head('Build') + `<div class="ch-tools">${['wall', 'door', 'gate', 'floodgate', 'station'].map(k => tool(k, TOOLS[k].name, TOOLS[k].icon, TOOLS[k].hint)).join('')}</div>
         <h3 style="margin-top:12px">Furniture</h3><div class="ch-tools">${Object.entries(F).map(([k, f]) => tool('place:' + k, f.name, 'sofa', cost(f.cost))).join('')}</div>`;
     }
   }
-  const isToolOf = (bar) => { const t = app.tools.current(); if (!t) return false; if (bar === 'rooms') return !!t.room; if (bar === 'build') return !!t.place || ['wall', 'door', 'gate', 'station'].includes(t.id); if (bar === 'dig') return ['dig', 'stairs', 'cut', 'remove'].includes(t.id); return false; };
+  const isToolOf = (bar) => { const t = app.tools.current(); if (!t) return false; if (bar === 'rooms') return !!t.room; if (bar === 'build') return !!t.place || ['wall', 'door', 'gate', 'floodgate', 'station'].includes(t.id); if (bar === 'dig') return ['dig', 'stairs', 'cut', 'remove'].includes(t.id); return false; };
 
   let lastSig = '';
   function refresh() {

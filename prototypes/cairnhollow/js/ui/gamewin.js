@@ -35,7 +35,7 @@ export function createGameWindows(app) {
 
   function defend() {
     W.open({ id: 'defend', title: 'Defend', size: 'wide', render(body) {
-      const foes = M.people.filter(p => (p.kind === 'raider' || p.kind === 'lurker') && !p.gone);
+      const foes = M.people.filter(p => (p.kind === 'raider' || p.kind === 'lurker' || p.kind === 'beast') && !p.gone);
       const squad = M.people.filter(p => !p.gone && (p.squad || p.kind === 'merc'));
       const advs = M.visitors().filter(p => p.adventurer);
       const cands = M.citizens().filter(p => !p.squad).sort((a, b) => b.id - a.id);
@@ -43,13 +43,15 @@ export function createGameWindows(app) {
       body.innerHTML = `
         <div class="ch-row"><span>Danger</span><b class="${foes.length || M.pendingRaid ? 'bad' : 'good'}">${foes.length ? `${fmt(foes.length)} enemies in the valley` : M.pendingRaid ? 'Raiders come at first light' : 'All quiet'}</b></div>
         <div class="ch-actions"><button class="ch-btn ch-small" data-gates>${icon(M.gateShut ? 'lock-open' : 'lock', 16)}${M.gateShut ? 'Open the gates' : 'Shut the gates'}</button>
+          ${M.items !== undefined && M.g.struct.includes(3) ? `<button class="ch-btn ch-small" data-flood>${icon(M.floodShut ? 'lock-open' : 'lock', 16)}${M.floodShut ? 'Open the floodgates' : 'Shut the floodgates'}</button>` : ''}
           <button class="ch-btn ch-small" data-station>${icon('flag', 16)}${st >= 0 ? 'Move the squad’s post' : 'Choose where the squad waits'}</button></div>
-        <h4>${esc(M.squads[0]?.name || 'The Watch')} · ${fmt(squad.length)}</h4>${squad.map(p => personRow(p, `${p.kind === 'merc' ? 'Sellsword' : 'Enlisted'} · ${what(p)} · health ${fmt(p.hp)}/${fmt(p.maxHp)}`)).join('') || '<p class="dim">Nobody yet.</p>'}
+        <h4>${esc(M.squads[0]?.name || 'The Watch')} · ${fmt(squad.length)}</h4>${squad.map(p => personRow(p, `${p.kind === 'merc' ? 'Sellsword' : 'Enlisted'}${p.armed ? ', armed' : ''} · ${what(p)} · health ${fmt(p.hp)}/${fmt(p.maxHp)}`)).join('') || '<p class="dim">Nobody yet.</p>'}
         <h4>Adventurers at the tavern (hire for ${fmt(app.T.mercWage)} coins a season)</h4>${advs.map(p => personRow(p, `Adventurer from the road · tap to see them and hire`)).join('') || '<p class="dim">None in town just now.</p>'}
         <h4>Enlist a citizen</h4><p class="dim" style="margin:0 0 6px">Brave people join gladly; the timid are unhappy about it. Their old work waits for them.</p>${cands.map(p => personRow(p, `${what(p)} · tap to see their courage and enlist`)).join('')}
         ${foes.length ? `<h4>Enemies</h4>${foes.map(p => personRow(p, `${p.name} · health ${fmt(p.hp)}/${fmt(p.maxHp)}`)).join('')}` : ''}`;
       for (const p of [...squad, ...advs, ...cands]) app.portraits.want(p.id);
       body.querySelector('[data-gates]').onclick = async () => { await app.host.command({ type: 'gates', shut: !M.gateShut }); setTimeout(() => W.find('defend')?.render(), 150); };
+      const fl = body.querySelector('[data-flood]'); if (fl) fl.onclick = async () => { await app.host.command({ type: 'floodgates', shut: !M.floodShut }); setTimeout(() => W.find('defend')?.render(), 150); };
       body.querySelector('[data-station]').onclick = () => { W.closeAll(); app.tools.set(app.tools.TOOLS.station); };
     } });
     goPerson(W.find('defend').body);
@@ -83,7 +85,7 @@ export function createGameWindows(app) {
       body.innerHTML = `${g ? `<p><b>Now:</b> ${esc(g.text)} (${fmt(g.have)} of ${fmt(g.target)})</p>` : '<p><b>All the first goals are done.</b> Grow the town, keep everyone happy, and be ready for raiders.</p>'}
         <h4>How to play</h4>
         <p>${icon('pickaxe', 16)} <b>Dig</b> into the mountain: choose Dig, then drag a box over the rock (or tap two corners) and confirm. Change level with the arrows on the right to dig deeper; <b>Stairs down</b> joins the levels.</p>
-        <p>${icon('layers', 16)} <b>Rooms</b> are painted over dug floor. <b>Paint and furnish</b> asks your builders for the beds, tables and barrels a room needs. Wood comes from felled trees.</p>
+        <p>${icon('layers', 16)} <b>Rooms</b> are painted over dug floor. <b>Paint and furnish</b> asks your builders for the beds, tables and barrels a room needs. Wood comes from felled trees. A room on the open valley floor gets walls and a roof with <b>Raise walls and roof</b> on its card.</p>
         <p>${icon('users', 16)} Tap anyone to see what they think, want and feel, who they like and what they said. Low moods have reasons: fix the reason.</p>
         <p>${icon('beer', 16)} A <b>tavern</b> with ale brings travellers in from the road; <b>inn rooms</b> earn coins every night. Happy travellers raise your fame, and fame brings newcomers.</p>
         <p>${icon('shield', 16)} When raiders are warned, <b>Defend</b>: enlist the brave, hire adventurers, station the squad and shut the gate.</p>

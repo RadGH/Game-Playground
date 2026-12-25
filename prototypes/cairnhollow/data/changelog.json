@@ -1,6 +1,18 @@
 {
   "entries": [
     {
+      "id": "2026-12-25-peoples",
+      "date": "2026-12-25",
+      "title": "Elves and humans",
+      "items": [
+        "Elves and humans can now settle the valley. Elves grow halls of living wood under grass roofs and hate to see a tree felled; humans raise timber houses with tiled roofs.",
+        "Rooms painted on the valley floor can be given walls and a roof with one button (Raise walls and roof). Sleeping under the open sky makes people grumpy.",
+        "A forge turns ore and wood into weapons and armour; soldiers pick up a set and fight harder for it.",
+        "Floodgates: build one, then shut them all from the Defend window to hold back water or lava.",
+        "Wolves now come out of the woods now and then. Send the squad, or ring the camp with fires."
+      ]
+    },
+    {
       "id": "2026-12-25-first",
       "date": "2026-12-25",
       "title": "The first settlers",
@@ -11,8 +23,7 @@
         "Every person has a face, a name, a nature and likes of their own. Tap anyone to see their mood and every reason for it, what they want, who they like and what they said.",
         "Travellers come in from the road when you have a tavern: they rent inn rooms, drink your ale and spread the word. Newcomers arrive each season.",
         "Raiders come now and then, and something lives in the caverns below. Enlist the brave or hire adventurers, station the squad and shut the gate.",
-        "Stories happen on their own: storms, floods, cave-ins, feuds, weddings, a noble's visit, a strange trader and more — each a short card with a choice.",
-        "Elves and humans come in the next update."
+        "Stories happen on their own: storms, floods, cave-ins, feuds, weddings, a noble's visit, a strange trader and more — each a short card with a choice."
       ]
     }
   ]

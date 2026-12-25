@@ -6,13 +6,15 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 
 const BASE = new URL('../../../../model-library/', import.meta.url);
-const HEIGHT = { goblin_warrior: 1.15, goblin_guard: 1.25, goblin_shaman: 1.1, lizardfolk: 1.85 };
+const HEIGHT = { goblin_warrior: 1.15, goblin_guard: 1.25, goblin_shaman: 1.1, lizardfolk: 1.85, wolf: 0.95 };
+// models that are not in the Model Library (the Fauna Kit's wolf: a fal.ai animal, allowed for creatures)
+const FILES = { wolf: new URL('../../../../avatar-3d/fal/models/final/fa-wolf.glb', import.meta.url).href };
 
 export function createMonsters({ scene, quality = 'medium' }) {
   const files = new Map();     // model → Promise<{ scene, clips, scale }>
   const live = new Map();      // id → { root, mixer, actions, clip }
   const load = (model) => {
-    if (!files.has(model)) files.set(model, new GLTFLoader().loadAsync(new URL(`models/${model}.glb`, BASE).href).then(g => {
+    if (!files.has(model)) files.set(model, new GLTFLoader().loadAsync(FILES[model] || new URL(`models/${model}.glb`, BASE).href).then(g => {
       const box = new THREE.Box3().setFromObject(g.scene), h = box.max.y - box.min.y || 1;
       const clips = g.animations.map(c => { const k = c.clone(); k.tracks = k.tracks.filter(t => !/\.position$/.test(t.name) || !/hip|pelvis|root/i.test(t.name)); return k; });
       return { scene: g.scene, clips, scale: (HEIGHT[model] || 1.3) / h };

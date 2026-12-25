@@ -1,68 +1,348 @@
 {
-  "_doc": "Thoughts: what a person thinks, how much it moves their mood (+/-) and for how many days. {x} is filled in (a person, a room, a food). stack: the most copies that add up.",
-  "thoughts": {
-    "ate_table":      { "text": "Ate a meal at a table", "mood": 3, "days": 1 },
-    "ate_floor":      { "text": "Ate without a table", "mood": -3, "days": 1 },
-    "ate_raw":        { "text": "Ate raw mushrooms", "mood": -2, "days": 1 },
-    "ate_liked":      { "text": "Had {x}, a favourite", "mood": 5, "days": 1 },
-    "hungry":         { "text": "Is hungry", "mood": -8, "days": 0.3 },
-    "thirsty":        { "text": "Is thirsty", "mood": -6, "days": 0.3 },
-    "no_ale":         { "text": "No ale in the stores", "mood": -6, "days": 0.5 },
-    "drank_ale":      { "text": "Had a good drink of ale", "mood": 3, "days": 0.6 },
-    "slept_floor":    { "text": "Slept on the floor", "mood": -6, "days": 1 },
-    "slept_dorm":     { "text": "Slept in a dormitory", "mood": -1, "days": 1 },
-    "slept_cramped":  { "text": "Slept in a cramped room", "mood": -3, "days": 1 },
-    "slept_own":      { "text": "Slept in a {x} bedroom", "mood": 3, "days": 1 },
-    "slept_fine":     { "text": "Slept in a fine bedroom", "mood": 6, "days": 1 },
-    "slept_grand":    { "text": "Slept in a grand bedroom", "mood": 10, "days": 1 },
-    "slept_wet":      { "text": "Slept in a wet room", "mood": -5, "days": 1 },
-    "tired":          { "text": "Is worn out", "mood": -6, "days": 0.3 },
-    "enjoyed_music":  { "text": "Enjoyed {x}'s music", "mood": 5, "days": 0.8 },
-    "fun_tavern":     { "text": "Had a good evening at the tavern", "mood": 4, "days": 0.8 },
-    "bored":          { "text": "Is bored", "mood": -4, "days": 0.3 },
-    "prayed":         { "text": "Prayed at the shrine", "mood": 4, "days": 1 },
-    "no_shrine":      { "text": "Has nowhere to pray", "mood": -3, "days": 1 },
-    "lonely":         { "text": "Is lonely", "mood": -4, "days": 0.3 },
-    "chat_good":      { "text": "Had a nice talk with {x}", "mood": 3, "days": 0.6, "stack": 3 },
-    "chat_bad":       { "text": "Was annoyed by {x}", "mood": -3, "days": 0.6, "stack": 2 },
-    "quarrel":        { "text": "Quarrelled with {x}", "mood": -6, "days": 1.5 },
-    "fistfight":      { "text": "Got into a fight with {x}", "mood": -8, "days": 2 },
-    "in_love":        { "text": "Is in love with {x}", "mood": 10, "days": 4 },
-    "married":        { "text": "Married {x}!", "mood": 15, "days": 6 },
-    "wedding_guest":  { "text": "Went to a wedding", "mood": 5, "days": 2 },
-    "feast":          { "text": "Ate at a feast", "mood": 8, "days": 2 },
-    "saw_fire":       { "text": "Saw a fire", "mood": -4, "days": 1 },
-    "burnt":          { "text": "Was burnt", "mood": -8, "days": 2 },
-    "saw_flood":      { "text": "Saw water flood the halls", "mood": -5, "days": 1 },
-    "saw_lava":       { "text": "Saw lava pour into the halls", "mood": -8, "days": 1.5 },
-    "wet_feet":       { "text": "Got soaked to the knees", "mood": -2, "days": 0.4 },
-    "danger":         { "text": "Feels unsafe", "mood": -6, "days": 0.4 },
-    "raid_won":       { "text": "Saw the raiders beaten", "mood": 6, "days": 2 },
-    "fought_well":    { "text": "Fought well", "mood": 6, "days": 2 },
-    "was_hurt":       { "text": "Was hurt in a fight", "mood": -8, "days": 2 },
-    "friend_hurt":    { "text": "{x} was hurt", "mood": -4, "days": 1 },
-    "friend_died":    { "text": "{x} died", "mood": -20, "days": 8 },
-    "friend_left":    { "text": "{x} left the town", "mood": -5, "days": 2 },
-    "drafted_sad":    { "text": "Didn't want to be a soldier", "mood": -6, "days": 3 },
-    "drafted_proud":  { "text": "Proud to guard the town", "mood": 4, "days": 3 },
-    "hired_pay":      { "text": "Paid on time", "mood": 3, "days": 3 },
-    "unpaid":         { "text": "Was not paid", "mood": -10, "days": 3 },
-    "good_hall":      { "text": "Admired a {x} hall", "mood": 2, "days": 0.6 },
-    "saw_liked":      { "text": "Admired the {x}", "mood": 3, "days": 1 },
-    "gold_vein":      { "text": "Gold was found!", "mood": 5, "days": 2 },
-    "cave_in":        { "text": "Lived through a cave-in", "mood": -6, "days": 2 },
-    "storm":          { "text": "Weathered a storm", "mood": -2, "days": 1 },
-    "sick":           { "text": "Feels ill", "mood": -5, "days": 2 },
-    "noble_pleased":  { "text": "The noble's visit went well", "mood": 4, "days": 2 },
-    "contest":        { "text": "Enjoyed the brewing contest", "mood": 6, "days": 2 },
-    "won_contest":    { "text": "Won the brewing contest!", "mood": 12, "days": 4 },
-    "new_home":       { "text": "Arrived at a new home", "mood": 4, "days": 2 },
-    "welcomed":       { "text": "Was welcomed warmly", "mood": 5, "days": 2 },
-    "turned_away":    { "text": "A traveller was turned away", "mood": -2, "days": 1 },
-    "rented_room":    { "text": "Got a {x} room at the inn", "mood": 4, "days": 1 },
-    "no_room":        { "text": "There was no room at the inn", "mood": -6, "days": 1 },
-    "served_slow":    { "text": "Waited a long time for a drink", "mood": -3, "days": 0.5 },
-    "hurt_work":      { "text": "Is hurt and in pain", "mood": -6, "days": 0.4 },
-    "healed":         { "text": "Was looked after in the infirmary", "mood": 3, "days": 1 }
+ "_doc": "Thoughts: what a person thinks, how much it moves their mood (+/-) and for how many days. {x} is filled in (a person, a room, a food). stack: the most copies that add up.",
+ "thoughts": {
+  "ate_table": {
+   "text": "Ate a meal at a table",
+   "mood": 3,
+   "days": 1
+  },
+  "ate_floor": {
+   "text": "Ate without a table",
+   "mood": -3,
+   "days": 1
+  },
+  "ate_raw": {
+   "text": "Ate raw mushrooms",
+   "mood": -2,
+   "days": 1
+  },
+  "ate_liked": {
+   "text": "Had {x}, a favourite",
+   "mood": 5,
+   "days": 1
+  },
+  "hungry": {
+   "text": "Is hungry",
+   "mood": -8,
+   "days": 0.3
+  },
+  "thirsty": {
+   "text": "Is thirsty",
+   "mood": -6,
+   "days": 0.3
+  },
+  "no_ale": {
+   "text": "No ale in the stores",
+   "mood": -6,
+   "days": 0.5
+  },
+  "drank_ale": {
+   "text": "Had a good drink of ale",
+   "mood": 3,
+   "days": 0.6
+  },
+  "slept_floor": {
+   "text": "Slept on the floor",
+   "mood": -6,
+   "days": 1
+  },
+  "slept_dorm": {
+   "text": "Slept in a dormitory",
+   "mood": -1,
+   "days": 1
+  },
+  "slept_cramped": {
+   "text": "Slept in a cramped room",
+   "mood": -3,
+   "days": 1
+  },
+  "slept_own": {
+   "text": "Slept in a {x} bedroom",
+   "mood": 3,
+   "days": 1
+  },
+  "slept_fine": {
+   "text": "Slept in a fine bedroom",
+   "mood": 6,
+   "days": 1
+  },
+  "slept_grand": {
+   "text": "Slept in a grand bedroom",
+   "mood": 10,
+   "days": 1
+  },
+  "slept_wet": {
+   "text": "Slept in a wet room",
+   "mood": -5,
+   "days": 1
+  },
+  "tired": {
+   "text": "Is worn out",
+   "mood": -6,
+   "days": 0.3
+  },
+  "enjoyed_music": {
+   "text": "Enjoyed {x}'s music",
+   "mood": 5,
+   "days": 0.8
+  },
+  "fun_tavern": {
+   "text": "Had a good evening at the tavern",
+   "mood": 4,
+   "days": 0.8
+  },
+  "bored": {
+   "text": "Is bored",
+   "mood": -4,
+   "days": 0.3
+  },
+  "prayed": {
+   "text": "Prayed at the shrine",
+   "mood": 4,
+   "days": 1
+  },
+  "no_shrine": {
+   "text": "Has nowhere to pray",
+   "mood": -3,
+   "days": 1
+  },
+  "lonely": {
+   "text": "Is lonely",
+   "mood": -4,
+   "days": 0.3
+  },
+  "chat_good": {
+   "text": "Had a nice talk with {x}",
+   "mood": 3,
+   "days": 0.6,
+   "stack": 3
+  },
+  "chat_bad": {
+   "text": "Was annoyed by {x}",
+   "mood": -3,
+   "days": 0.6,
+   "stack": 2
+  },
+  "quarrel": {
+   "text": "Quarrelled with {x}",
+   "mood": -6,
+   "days": 1.5
+  },
+  "fistfight": {
+   "text": "Got into a fight with {x}",
+   "mood": -8,
+   "days": 2
+  },
+  "in_love": {
+   "text": "Is in love with {x}",
+   "mood": 10,
+   "days": 4
+  },
+  "married": {
+   "text": "Married {x}!",
+   "mood": 15,
+   "days": 6
+  },
+  "wedding_guest": {
+   "text": "Went to a wedding",
+   "mood": 5,
+   "days": 2
+  },
+  "feast": {
+   "text": "Ate at a feast",
+   "mood": 8,
+   "days": 2
+  },
+  "saw_fire": {
+   "text": "Saw a fire",
+   "mood": -4,
+   "days": 1
+  },
+  "burnt": {
+   "text": "Was burnt",
+   "mood": -8,
+   "days": 2
+  },
+  "saw_flood": {
+   "text": "Saw water flood the halls",
+   "mood": -5,
+   "days": 1
+  },
+  "saw_lava": {
+   "text": "Saw lava pour into the halls",
+   "mood": -8,
+   "days": 1.5
+  },
+  "wet_feet": {
+   "text": "Got soaked to the knees",
+   "mood": -2,
+   "days": 0.4
+  },
+  "danger": {
+   "text": "Feels unsafe",
+   "mood": -6,
+   "days": 0.4
+  },
+  "raid_won": {
+   "text": "Saw the raiders beaten",
+   "mood": 6,
+   "days": 2
+  },
+  "fought_well": {
+   "text": "Fought well",
+   "mood": 6,
+   "days": 2
+  },
+  "was_hurt": {
+   "text": "Was hurt in a fight",
+   "mood": -8,
+   "days": 2
+  },
+  "friend_hurt": {
+   "text": "{x} was hurt",
+   "mood": -4,
+   "days": 1
+  },
+  "friend_died": {
+   "text": "{x} died",
+   "mood": -20,
+   "days": 8
+  },
+  "friend_left": {
+   "text": "{x} left the town",
+   "mood": -5,
+   "days": 2
+  },
+  "drafted_sad": {
+   "text": "Didn't want to be a soldier",
+   "mood": -6,
+   "days": 3
+  },
+  "drafted_proud": {
+   "text": "Proud to guard the town",
+   "mood": 4,
+   "days": 3
+  },
+  "hired_pay": {
+   "text": "Paid on time",
+   "mood": 3,
+   "days": 3
+  },
+  "unpaid": {
+   "text": "Was not paid",
+   "mood": -10,
+   "days": 3
+  },
+  "good_hall": {
+   "text": "Admired a {x} hall",
+   "mood": 2,
+   "days": 0.6
+  },
+  "saw_liked": {
+   "text": "Admired the {x}",
+   "mood": 3,
+   "days": 1
+  },
+  "gold_vein": {
+   "text": "Gold was found!",
+   "mood": 5,
+   "days": 2
+  },
+  "cave_in": {
+   "text": "Lived through a cave-in",
+   "mood": -6,
+   "days": 2
+  },
+  "storm": {
+   "text": "Weathered a storm",
+   "mood": -2,
+   "days": 1
+  },
+  "sick": {
+   "text": "Feels ill",
+   "mood": -5,
+   "days": 2
+  },
+  "noble_pleased": {
+   "text": "The noble's visit went well",
+   "mood": 4,
+   "days": 2
+  },
+  "contest": {
+   "text": "Enjoyed the brewing contest",
+   "mood": 6,
+   "days": 2
+  },
+  "won_contest": {
+   "text": "Won the brewing contest!",
+   "mood": 12,
+   "days": 4
+  },
+  "new_home": {
+   "text": "Arrived at a new home",
+   "mood": 4,
+   "days": 2
+  },
+  "welcomed": {
+   "text": "Was welcomed warmly",
+   "mood": 5,
+   "days": 2
+  },
+  "turned_away": {
+   "text": "A traveller was turned away",
+   "mood": -2,
+   "days": 1
+  },
+  "rented_room": {
+   "text": "Got a {x} room at the inn",
+   "mood": 4,
+   "days": 1
+  },
+  "no_room": {
+   "text": "There was no room at the inn",
+   "mood": -6,
+   "days": 1
+  },
+  "served_slow": {
+   "text": "Waited a long time for a drink",
+   "mood": -3,
+   "days": 0.5
+  },
+  "hurt_work": {
+   "text": "Is hurt and in pain",
+   "mood": -6,
+   "days": 0.4
+  },
+  "healed": {
+   "text": "Was looked after in the infirmary",
+   "mood": 3,
+   "days": 1
+  },
+  "tree_felled": {
+   "text": "A tree was felled",
+   "mood": -3,
+   "days": 1,
+   "stack": 2
+  },
+  "new_gear": {
+   "text": "Was given good armour",
+   "mood": 4,
+   "days": 3
+  },
+  "wolves": {
+   "text": "Heard wolves in the night",
+   "mood": -4,
+   "days": 1
+  },
+  "under_sky": {
+   "text": "Slept under the open sky",
+   "mood": -4,
+   "days": 1
+  },
+  "in_grove": {
+   "text": "Rested among the trees",
+   "mood": 3,
+   "days": 1
   }
+ }
 }

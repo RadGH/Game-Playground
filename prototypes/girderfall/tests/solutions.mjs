@@ -10,7 +10,17 @@ export const SOLUTIONS = {
   // cut the columns of the left half of the ground floor
   office(g) { for (const c of g.parts('office', (pc, h) => pc.tag === 'column' && low(h) && h[0] < 3).slice(0, 8)) g.place('cutter', c); g.detonate(); },
   // swing the ball into the depot, back and forth
-  depot(g) { for (let i = 0; i < 10; i++) { g.crane('crane', 1, 3.2 + (i % 3) * 0.5); g.crane('crane', -1, 3.2 + (i % 2) * 0.6, i % 4 === 3 ? -1 : i % 4 === 1 ? 1 : 0); if (g.verdict().won) break; } },
+  depot(g) {
+    // aim the ball at the nearest column still standing, low down, and swing hard; again until it is down
+    const crane = g.sim.state.cranes.get('crane');
+    for (let i = 0; i < 14 && !g.verdict().won; i++) {
+      const cols = g.parts('depot', (pc, h) => pc.tag === 'column' && h[1] < 6).map(pc => ({ pc, at: g.sim.pieceAt(pc.id).at })).filter(c => Math.hypot(c.at[0] - c.pc.home[0], c.at[1] - c.pc.home[1], c.at[2] - c.pc.home[2]) < 0.5);
+      if (!cols.length) break;
+      cols.sort((a, b) => Math.hypot(a.at[0] - crane.at[0], a.at[2] - crane.at[1]) - Math.hypot(b.at[0] - crane.at[0], b.at[2] - crane.at[1]));
+      const t = cols[0].at, dx = crane.at[0] - t[0], dz = crane.at[1] - t[2];
+      if (!g.swing('crane', [t[0], Math.max(2.2, t[1]), t[2]], t[0] < -3 ? [-1, 0, 0] : [0, 0, -1], 1)) break;
+    }
+  },
   // the first stack falls on the second, the second on the third
   stacks(g) { const foot = g.parts('s1', (pc, h) => h[1] < 1.3).sort((a, b) => b.home[0] - a.home[0]); g.place('charge', foot[0]); g.detonate(); },
   // cut the tall tower's columns on the side of the short one: it falls across it

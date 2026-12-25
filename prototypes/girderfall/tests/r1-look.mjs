@@ -11,7 +11,7 @@ const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'shots', 'r1'); 
 const arg = n => (process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : null);
 const BASE = arg('--base') || 'http://localhost:8401', URL0 = `${BASE}/prototypes/girderfall/`;
 const tags = process.argv.includes('--phone') ? ['phone'] : process.argv.includes('--desktop') ? ['desktop'] : ['phone', 'desktop'];
-const only = (arg('--only') || 'line,floor').split(',');
+const only = (arg('--only') || 'line,floor,crane').split(',');
 const old = existsSync(join(OUT, 'report.json')) ? JSON.parse(readFileSync(join(OUT, 'report.json'), 'utf8')) : { runs: {} };
 const report = { when: new Date().toISOString(), runs: { ...old.runs } };
 let failed = 0;
@@ -102,6 +102,39 @@ for (const tag of tags) {
       const p = await T.partPoint(p => p.tag === 'column' && p.pos[1] < 2);
       check(!!p, 'a ground-floor column of the tower is on screen');
       if (p) { await T.tapAt(p.x, p.y); await T.wait(500); const s = await T.eye(); check(s.charges.length >= 6 && s.charges.every(c => c.group === s.charges[0].group), `one tap: a cutter on every column of that floor that the kit holds (${s.charges.length})`); await T.shot('floor-placed'); }
+    }
+    if (only.includes('crane')) {
+      // ---- the wrecking ball: pick the crane, tap a column, the path shows, Swing sends the ball through it
+      await T.start('depot');
+      await T.press('.gf-mark.crane'); await T.wait(300);
+      check(await page.locator('[data-act="swing"]').isDisabled(), 'with the crane picked, Swing waits for a target');
+      const p = await T.partPoint(p => p.bid === 'depot' && p.pos[1] > 1 && p.pos[1] < 6 && (p.tag === 'column' || p.tag === 'wall'));
+      check(!!p, 'a part of the depot is on screen');
+      await T.tapAt(p.x, p.y); await T.wait(300);
+      let s = await T.eye();
+      check(!!s.aim && s.aim.speed > 5, 'a tap on the depot aims the ball: the path shows', s.aim ? `${s.aim.speed} m/s at the target` : '');
+      await T.shot('crane-aimed');
+      await T.noSideScroll('crane picked');
+      const before = (await T.eye()).stats.depot;
+      await T.press('[data-act="swing"]');
+      await T.until(() => window.gameEye.state().cranes[0].phase === 'wind', null, 5000); await T.wait(900); await T.shot('crane-hauling');
+      await T.until(() => window.gameEye.state().cranes[0].phase === 'swing', null, 20000);
+      let near = 99; for (let i = 0; i < 80; i++) { s = await T.eye(); const b = s.cranes[0].ball; near = Math.min(near, Math.hypot(b[0] - s.aim.at[0], b[1] - s.aim.at[1], b[2] - s.aim.at[2])); if (s.cranes[0].phase !== 'swing') break; await T.wait(40); }
+      await T.shot('crane-hit');
+      check(near < 2.6, `the ball reached what was aimed at (within ${near.toFixed(1)} m of the point, the ball is 2.1 m across)`);
+      await T.until(() => !window.gameEye.state().cranes[0].phase, null, 20000);
+      s = await T.eye();
+      check(s.stats.depot.standing < before.standing, `the swing wrecked part of the depot (${Math.round(before.standing * 100)}% -> ${Math.round(s.stats.depot.standing * 100)}% standing)`);
+      check(s.spent > 50 && s.spent < 600, `one swing cost $${Math.round(s.spent)} of crane time`);
+      check(await page.locator('[data-act="swing"]').isEnabled(), 'Swing again is ready');
+      await T.press('[data-act="power"][data-d="-1"]'); check((await T.eye()).power === 'firm', 'the power steps down to Firm');
+      // fine control: hold Out for a second, the hook runs out and the ball stays under it
+      const r0 = (await T.eye()).cranes[0].radius, hold = page.locator('[data-trolley="-1"]'), box = await hold.boundingBox();
+      if (phone) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: box.x + box.width / 2, y: box.y + box.height / 2, id: 1 }] }); await T.wait(1000); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
+      else { await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down(); await T.wait(1000); await page.mouse.up(); }
+      await T.wait(400); s = await T.eye();
+      check(Math.abs(s.cranes[0].radius - r0) > 1, `holding In runs the hook along the jib (${r0} -> ${s.cranes[0].radius} m)`);
+      await T.shot('crane-after');
     }
     for (const [name, fn] of Object.entries(PARTS)) if (only.includes(name)) await fn(T);
     check(errors.length === 0, 'no console errors or browser popups', errors.slice(0, 4).join(' | '));

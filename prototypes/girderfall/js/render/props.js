@@ -149,10 +149,10 @@ export function buildCrane(tex, { height, reach }) {
   tie(0, 5.8, jl * 0.62, 1.6); tie(0, 5.8, -cj * 0.85, 1.2);
   const cab = add(jib, new THREE.BoxGeometry(1.5, 1.7, 1.4), paint, 1.7, -0.75, 1.1);
   add(cab, new THREE.BoxGeometry(1.52, 0.8, 1.1), new THREE.MeshStandardMaterial({ color: 0x18242c, roughness: 0.08, metalness: 0.8 }), 0, 0.25, 0.18);
-  add(jib, new THREE.BoxGeometry(1.2, 0.5, 1.5), paint, reach, 0.15, 0);                   // the trolley over the hook
+  const trolley = add(jib, new THREE.BoxGeometry(1.2, 0.5, 1.5), paint, reach, 0.15, 0);  // the trolley over the hook (it runs in and out)
   const beacon = add(jib, new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff3020, toneMapped: false }), 0, 6.1, 0); beacon.castShadow = false;
   g.add(jib);
-  return { group: g, jib, beacon };
+  return { group: g, jib, beacon, trolley };
 }
 
 /** A charge as it sits on a part. kind: charge (a bundle of sticks), cutter (a copper strip), blast (a drum). */

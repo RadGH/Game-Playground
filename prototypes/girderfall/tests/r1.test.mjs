@@ -89,3 +89,53 @@ test('a cutter on a part too short to slice still cuts it loose', async () => {
   assert.equal(count(sim.drain(), 'cut'), 1); assert.equal(stub.joints.size, 0, 'it holds nothing any more');
   sim.destroy();
 });
+
+// ---- the wrecking ball (owner: "very hard to control and swings wildly")
+import { swingPlan, arcPoint, POWERS } from '../js/rules/crane.js';
+const craneSite = (buildings = []) => ({ buildings, cranes: [{ id: 'c', at: [0, 0], height: 20, reach: 12, maxReach: 16, angle: 0, rope: 12, ball: 2.1, mass: 8000 }], watch: [] });
+const sway = (sim, ball) => { const c = sim.extras().cranes[0], p = sim.pieceAt(ball.id).at; return Math.hypot(p[0] - c.tip[0], p[2] - c.tip[2]); };
+
+test('turning the crane never whips the ball about: it stays under the hook and is still soon after', async () => {
+  const sim = await newSim(); sim.load(craneSite()); sim.drain();
+  const ball = [...sim.state.pieces.values()].find(p => p.kind === 'ball'); let worst = 0;
+  for (const [slew, trolley, secs] of [[1, 0, 3], [-1, 0, 1.5], [1, -1, 2], [0, 1, 1.5], [-1, 1, 2.5]]) { sim.act({ type: 'crane', id: 'c', slew, trolley }); run(sim, secs, () => { worst = Math.max(worst, sway(sim, ball)); }); }
+  sim.act({ type: 'crane', id: 'c', slew: 0, trolley: 0 });
+  assert.ok(worst < 1.6, `the ball swung ${worst.toFixed(2)} m out from under the hook at worst`);
+  let after = 0; run(sim, 2.5, i => { if (i > 90) after = Math.max(after, sway(sim, ball)); });
+  assert.ok(after < 0.35, `${after.toFixed(2)} m of sway left 1.5 s after letting go`);
+  sim.destroy();
+});
+
+test('an aimed swing goes through the point aimed at, at the planned speed, and never wider than it was pulled back', async () => {
+  for (const [target, normal, P] of [[[8, 5, 6], [0, 0, 1], POWERS[2]], [[-9, 3, 4], [-1, 0, 0], POWERS[1]], [[6, 8, -9], [0, 1, 0], POWERS[0]]]) {
+    const sim = await newSim(); sim.load(craneSite()); sim.drain();
+    const ball = [...sim.state.pieces.values()].find(p => p.kind === 'ball'), def = { at: [0, 0], height: 20, reach: 16, near: 4, ball: 2.1 }, plan = swingPlan(def, target, normal, P.power);
+    assert.ok(plan.ok); assert.equal(sim.act({ type: 'craneSwing', id: 'c', at: target, normal, power: P.power }), true);
+    let near = 9, fast = 0, wide = 0, phases = new Set(), done = false;
+    for (let i = 0; i < 60 * 40 && !done; i++) {
+      sim.step(); const c = sim.extras().cranes[0], p = sim.pieceAt(ball.id).at; phases.add(c.phase);
+      if (c.phase === 'swing' || c.phase === 'settle') { const v = sim.state.pieces.get(ball.id).body.GetLinearVelocity(), sp = Math.hypot(v.GetX(), v.GetY(), v.GetZ()); near = Math.min(near, Math.hypot(p[0] - target[0], p[1] - target[1], p[2] - target[2]) - sp / 120); if (c.phase === 'swing') fast = Math.max(fast, sp); wide = Math.max(wide, Math.hypot(p[0] - target[0], p[2] - target[2])); }
+      done = !c.phase;
+    }
+    assert.ok(done && phases.has('wind') && phases.has('swing') && phases.has('settle'), 'hauled back, swung, settled');
+    assert.ok(near < 0.2, `${P.name}: the ball passed ${near.toFixed(2)} m from the point aimed at`);
+    assert.ok(Math.abs(fast - plan.speed) < plan.speed * 0.08, `${P.name}: ${fast.toFixed(1)} m/s at the bottom, planned ${plan.speed.toFixed(1)}`);
+    assert.ok(wide < plan.len * Math.sin(plan.theta) + 0.3, `${P.name}: never wider than the pull-back (${wide.toFixed(1)} m)`);
+    let rest = 0; run(sim, 2, () => { rest = Math.max(rest, sway(sim, ball)); }); assert.ok(rest < 0.6, `at rest under the hook afterwards (${rest.toFixed(2)} m)`);
+    assert.ok(arcPoint(plan, 0).every((v, k) => Math.abs(v - plan.at[k]) < 1e-9), 'the drawn path goes through the target');
+    sim.destroy();
+  }
+});
+
+test('an aimed swing breaks the wall it was aimed at; a target out of reach is refused and costs no crane time', async () => {
+  const sim = await newSim();
+  sim.load(craneSite([{ id: 'w', modules: [{ kind: 'house', at: [6, 4], size: [6, 5], storeys: 2, wall: 'brick', windows: false }] }])); sim.drain();
+  const wall = sim.findPart('w', (pc, h) => pc.tag === 'wall' && h[2] < 4.3 && h[1] < 2.8)[0], c = sim.state.cranes.get('c');
+  assert.equal(sim.act({ type: 'craneSwing', id: 'c', at: [40, 3, 0], normal: [1, 0, 0], power: 1 }), false); assert.match(sim.why, /cannot reach/); assert.equal(c.ran, 0);
+  assert.equal(sim.act({ type: 'craneSwing', id: 'c', at: [1, 3, 1], normal: [1, 0, 0], power: 1 }), false); assert.match(sim.why, /Too close/);
+  assert.equal(sim.act({ type: 'craneSwing', id: 'c', at: [wall.home[0], wall.home[1], wall.home[2] - 0.15], normal: [0, 0, -1], power: 1 }), true);
+  for (let i = 0; i < 60 * 30 && c.auto; i++) sim.step();
+  assert.ok(!sim.state.pieces.has(wall.id), 'the wall panel aimed at is broken'); assert.ok(c.ran > 3 && c.ran < 16, `one swing took ${c.ran.toFixed(1)} s of crane time`);
+  assert.ok(sim.stats().w.standing < 0.9);
+  sim.destroy();
+});

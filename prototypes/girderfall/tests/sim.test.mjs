@@ -124,7 +124,7 @@ test('the crane turns, the ball swings after it, and can be dropped', async () =
   assert.ok(Math.abs(x0[0] - 12) < 0.1 && x0[1] < 9);
   sim.act({ type: 'crane', id: 'c', slew: 1 }); run(sim, 2); sim.act({ type: 'crane', id: 'c', slew: 0 });
   const c = sim.extras().cranes[0], p = sim.pieceAt(ball.id).at;
-  assert.ok(c.angle > 0.8 && c.ran > 1.9, `turned ${c.angle.toFixed(2)} rad in ${c.ran.toFixed(1)} s`); assert.ok(p[2] > 3, 'the ball followed'); assert.ok(Math.hypot(p[0], p[2]) < 12 + 8, 'on its rope');
+  assert.ok(c.angle > 0.5 && c.ran > 1.9, `turned ${c.angle.toFixed(2)} rad in ${c.ran.toFixed(1)} s`); assert.ok(p[2] > 3, 'the ball followed'); assert.ok(Math.hypot(p[0], p[2]) < 12 + 8, 'on its rope');
   sim.act({ type: 'crane', id: 'c', hoist: -1 }); run(sim, 1); sim.act({ type: 'crane', id: 'c', hoist: 0 }); assert.ok(sim.extras().cranes[0].rope < 12 - 1.5, 'the rope winds in');
   assert.equal(sim.act({ type: 'drop', id: 'c' }), true); run(sim, 3);
   assert.ok(sim.pieceAt(ball.id).at[1] < 1.3 && sim.extras().cranes[0].dropped, 'the ball is on the ground');

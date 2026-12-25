@@ -11,6 +11,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { makeTextures, girderGeometry } from './textures.js';
+import { arcPoint } from '../rules/crane.js';
 import { createFx, MAT_COLOR } from './fx.js';
 import { createBackdrop, metreMaterial, buildCrane, chargeMesh, ropeMesh, winchMesh, goalFrame, keepFrame } from './props.js';
 
@@ -238,7 +239,14 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
     const cs = new Set();
     for (const c of ex.charges) { cs.add(c.id); let m = charges.get(c.id); if (!m) { m = chargeMesh(c.kind, tex); scene.add(m.group); charges.set(c.id, m); } m.group.position.set(c.at[0], c.at[1], c.at[2]); m.data = c; }
     for (const [id, m] of charges) if (!cs.has(id)) { scene.remove(m.group); charges.delete(id); }
-    for (const c of ex.cranes) { const k = cranes.get(c.id); if (k) { k.jib.rotation.y = -c.angle; k.data = c; } }
+    for (const c of ex.cranes) {
+      const k = cranes.get(c.id); if (!k) continue;
+      k.jib.rotation.y = -c.angle; k.data = c; if (c.radius != null) k.trolley.position.x = c.radius;
+      // the drag line that hauls the ball back before a swing (from the foot of the jib)
+      const hauling = c.phase === 'wind' && c.ball;
+      if (hauling && !k.drag) { k.drag = ropeMesh(tex, { thick: 0.035, cable: true }); scene.add(k.drag.mesh); }
+      if (k.drag) { k.drag.mesh.visible = !!hauling; if (hauling) { const a = [k.def.at[0], k.def.height - 0.6, k.def.at[1]]; k.drag.update(a, c.ball, Math.hypot(c.ball[0] - a[0], c.ball[1] - a[1], c.ball[2] - a[2]) * 1.01); } }
+    }
   };
 
   view.ropeMid = id => { const R = ropes.get(id); return R ? [R.rope.mid.x, R.rope.mid.y, R.rope.mid.z] : null; };
@@ -269,7 +277,7 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
     paneMesh.count = 0; decorMesh.count = 0; lightMesh.count = 0;
     for (const R of ropes.values()) { scene.remove(R.rope.mesh); R.rope.dispose(); if (R.winch) scene.remove(R.winch.group); } ropes.clear();
     for (const m of charges.values()) scene.remove(m.group); charges.clear();
-    for (const c of cranes.values()) scene.remove(c.group); cranes.clear();
+    for (const c of cranes.values()) { scene.remove(c.group); if (c.drag) { scene.remove(c.drag.mesh); c.drag.dispose(); } } cranes.clear(); view.swingGhost?.(null);
     for (const f of frames) { scene.remove(f.group); f.dispose(); } frames = [];
     fx.clear(); view.preview(null); view.extras = { ropes: [], charges: [], cranes: [] };
     if (backdrop) { scene.remove(backdrop.group); backdrop.dispose(); }
@@ -366,6 +374,21 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
     ringPool.forEach((r, i) => { r.visible = i < n; if (i < n) { r.position.set(spots[i].at[0], spots[i].at[1], spots[i].at[2]); r.userData.ok = spots[i].ok !== false; r.material.color.setHex(r.userData.ok ? 0xffd060 : 0xff5a4a); } });
   };
   view.faceRings = () => { for (const r of ringPool) if (r.visible) { r.quaternion.copy(camera.quaternion); const s = Math.max(1, camera.position.distanceTo(r.position) / 22); r.scale.setScalar(s * (1 + 0.12 * Math.sin(time * 6))); } };
+  // where an aimed swing of the ball will go: beads along the arc from where it is let go, through the target, and a ghost of the ball there
+  const beadMat = new THREE.MeshBasicMaterial({ color: 0xffd060, transparent: true, opacity: 0.95, depthTest: false, toneMapped: false });
+  const beads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.16, 10, 8), beadMat, 40); beads.count = 0; beads.frustumCulled = false; beads.renderOrder = 42; scene.add(beads);
+  const ghostBall = new THREE.Mesh(new THREE.SphereGeometry(0.5, 24, 16), new THREE.MeshBasicMaterial({ color: 0xffc040, transparent: true, opacity: 0.3, depthWrite: false, toneMapped: false })); ghostBall.visible = false; ghostBall.renderOrder = 39; scene.add(ghostBall);
+  const dropRing = new THREE.Mesh(new THREE.RingGeometry(0.75, 1, 40), new THREE.MeshBasicMaterial({ color: 0xffd060, transparent: true, opacity: 0.8, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); dropRing.rotation.x = -Math.PI / 2; dropRing.visible = false; scene.add(dropRing);
+  let swingPlanNow = null;
+  view.swingGhost = (plan, { ball = 2, ok = true } = {}) => {
+    swingPlanNow = plan && plan.pivot ? plan : null; ghostBall.visible = dropRing.visible = !!swingPlanNow; beads.count = 0; if (!swingPlanNow) return;
+    const n = 36; beads.count = n; beadMat.color.setHex(ok ? 0xffd060 : 0xff5a4a); ghostBall.material.color.setHex(ok ? 0xffc040 : 0xff5a4a);
+    for (let i = 0; i < n; i++) { const a = plan.theta * (1 - 1.55 * i / (n - 1)), p = arcPoint(plan, a), s = a > 0 ? 1 : 0.55; M4.compose(V.set(p[0], p[1], p[2]), Qt.identity(), S.set(s, s, s)); beads.setMatrixAt(i, M4); }
+    beads.instanceMatrix.needsUpdate = true;
+    ghostBall.position.set(plan.at[0], plan.at[1], plan.at[2]); ghostBall.scale.setScalar(ball);
+    dropRing.position.set(plan.at[0], 0.06, plan.at[2]); dropRing.scale.setScalar(ball * 0.6);
+  };
+  view.craneDef = id => { const c = cranes.get(id); return c ? { at: c.def.at, height: c.def.height, reach: c.def.reach, near: c.def.near, ball: c.def.ball } : null; };
   // a line from the first end of a rope being tied to the pointer
   const tying = ropeMesh(tex, { thick: 0.05 }); tying.mesh.visible = false; tying.mesh.castShadow = false; scene.add(tying.mesh);
   view.tying = (a, b) => { tying.mesh.visible = !!(a && b); if (a && b) tying.update(a, b, Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) * 1.03); };
@@ -414,6 +437,7 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
     // charges blink; a lit fuse blinks fast
     for (const m of charges.values()) { const c = m.data, rate = c?.armed ? 14 : 2.2; m.led.visible = Math.sin(time * rate * Math.PI) > 0; }
     for (const c of cranes.values()) c.beacon.visible = Math.sin(time * 3) > 0.2;
+    if (swingPlanNow) ghostBall.material.opacity = 0.22 + 0.1 * Math.sin(time * 5);
     for (const f of frames) f.pulse(time);
     backdrop?.update(dt);
     placeCamera(dt);

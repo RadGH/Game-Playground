@@ -38,6 +38,8 @@ export async function playJob(level, plan, { maxSeconds = 45, over = {} } = {}) 
     winch(id, dir, seconds) { sim.act({ type: 'winch', id, dir }); run(sim, seconds); sim.act({ type: 'winch', id, dir: 0 }); },
     cut(id) { return sim.act({ type: 'cut', id }); },
     crane(id, slew, seconds, hoist = 0) { sim.act({ type: 'crane', id, slew, hoist }); const c = sim.state.cranes.get(id), was = c.ran; run(sim, seconds); sim.act({ type: 'crane', id, slew: 0, hoist: 0 }); kit.charge((c.ran - was) * tools.crane.perSecond); },
+    /** An aimed swing of the ball at a point (the face hit looks along `normal`); crane time is paid. Returns false when the crane refuses. */
+    swing(id, at, normal = [0, 0, 0], power = 1) { const c = sim.state.cranes.get(id), was = c.ran; if (!sim.act({ type: 'craneSwing', id, at, normal, power })) return false; for (let i = 0; i < 60 * 30 && c.auto; i++) sim.step(); kit.charge((c.ran - was) * tools.crane.perSecond); return true; },
     wait(seconds) { run(sim, seconds); },
     verdict: () => judge(level, sim.stats()),
   };

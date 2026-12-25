@@ -293,6 +293,7 @@ test('the hero leaves a named weapon for the hall; a disappointed guest costs fa
   const sim = newSim({ seed: 62 }); const S = sim.S;
   room(S, 'tavern'); room(S, 'forge');
   makeArtefact(S, { maker: S.people[0], job: 'craft', skill: 8, owner: 0 }).shown = true;
+  const cc = freeTile(S); sim.command({ type: 'place', kind: 'display_case', cell: cc }); S.items.get(S.itemAt.get(cc)).built = true; settleArtefacts(S);
   for (const q of S.people.slice(0, 3)) q.squad = 1;
   const h = welcomeRank(S, 'hero', false);
   const out = rankLeave(S, h);
@@ -396,4 +397,23 @@ test('a monument to someone comforts their family and friends', async () => {
   const it = S.items.get(S.itemAt.get(cell)); it.built = true; monumentRaised(S, it);
   assert.ok(friend.thoughts.some(t => t.id === 'remembered_well'));
   assert.match(S.monuments[0].text, /fell defending/);
+});
+
+test('artefacts on show take a stand that suits them; without a stand they wait in the stores', () => {
+  const sim = newSim({ seed: 80 }); const S = sim.S;
+  const sword = makeArtefact(S, { maker: S.people[0], job: 'smith', kind: 'sword', skill: 8, owner: 0 }); sword.shown = true;
+  const cup = makeArtefact(S, { maker: S.people[1], job: 'craft', kind: 'goblet', skill: 8, owner: 0 }); cup.shown = true;
+  settleArtefacts(S);
+  assert.ok(!sword.stand && !cup.stand, 'no stands yet');
+  assert.ok(!S.people.some(p => p.thoughts.some(t => t.id === 'treasures_on_show')));
+  const put = kind => { const c = freeTile(S); assert.ok(sim.command({ type: 'place', kind, cell: c }).ok); const it = S.items.get(S.itemAt.get(c)); it.built = true; return it; };
+  const caseIt = put('display_case'), rack = put('weapon-rack');
+  settleArtefacts(S);
+  assert.equal(cup.stand, caseIt.id, 'the goblet in the case');
+  assert.equal(sword.stand, rack.id, 'the sword on the rack');
+  assert.ok(S.people.some(p => p.thoughts.some(t => t.id === 'treasures_on_show')));
+  assert.equal(sim.full().arts.find(a => a.id === cup.id).standCell, caseIt.cell);
+  // given away: off the stand
+  sim.command({ type: 'gift', art: cup.id, to: S.people[2].id }); settleArtefacts(S);
+  assert.equal(cup.stand, 0);
 });

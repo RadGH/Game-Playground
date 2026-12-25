@@ -115,6 +115,24 @@ export function inherit(S, art, from) {
   else { tell(S, art, `Put on show in the hall when ${from.short} ${from.dead ? 'died' : 'left for kin'}.`); log(S, `${art.name} is on show in the hall now, in memory of ${from.short}.`, 'info'); }
 }
 
+/** Artefacts on show each take a built stand that suits them: a display case for treasures and instruments, a weapon
+ * rack for weapons and tools, an armour stand for armour (any free stand when none suits). The rest wait in the stores. */
+export const STAND_FOR = { treasure: 'treasure', instrument: 'treasure', weapon: 'weapon', tool: 'weapon', armour: 'armour' };
+export function placeOnStands(S) {
+  const F = S.data.furniture.items;
+  const stands = [...S.items.values()].filter(it => it.built && F[it.kind]?.display);
+  const free = new Set(stands.map(it => it.id));
+  const arts = (S.artefacts || []).filter(a => a.shown && !a.lost);
+  // keep those already standing (their stand still there)
+  for (const a of arts) { if (a.stand && free.has(a.stand)) free.delete(a.stand); else a.stand = 0; }
+  for (const a of arts.filter(x => !x.stand).sort((x, y) => y.value - x.value)) {
+    const want = STAND_FOR[a.type];
+    const pick = stands.find(it => free.has(it.id) && F[it.kind].display === want) || stands.find(it => free.has(it.id));
+    if (pick) { a.stand = pick.id; free.delete(pick.id); S.dirty.arts = true; }
+  }
+  for (const a of S.artefacts || []) if ((!a.shown || a.lost) && a.stand) { a.stand = 0; S.dirty.arts = true; }
+}
+
 /** Now and then: artefacts whose keeper has gone find a new home (or leave with them). */
 export function settleArtefacts(S) {
   for (const art of S.artefacts || []) {
@@ -130,8 +148,10 @@ export function settleArtefacts(S) {
     setOwner(S, art, null); tell(S, art, 'Put on show in the hall.');
   }
   // the hall's pride: things on show cheer the whole town (and a keeper is proud of theirs)
-  const shown = (S.artefacts || []).filter(a => a.shown && !a.lost);
-  const hall = S.rooms.some(r => r.works && (r.kind === 'hall' || r.kind === 'dining' || r.kind === 'tavern'));
+  placeOnStands(S);
+  const shown = (S.artefacts || []).filter(a => a.shown && !a.lost && a.stand);
+  const hall = shown.length > 0;
+  if (shown.length) for (const q of S.people) if (q.kind === KIND.VISITOR && !q.gone && q.cell >= 0) think(S, q, 'saw_treasures', String(shown.length));
   for (const q of S.people) {
     if (q.kind !== KIND.CITIZEN || q.gone || q.child) continue;
     if (shown.length && hall) think(S, q, 'treasures_on_show', String(shown.length));
@@ -166,5 +186,5 @@ export function showArtefact(S, art) {
 export function artLite(S, a) {
   const o = S.people.find(q => q.id === a.owner);
   return { id: a.id, name: a.name, called: a.called, gloss: a.gloss, kind: a.kind, type: a.type, material: a.material, quality: a.quality, qualityWord: a.qualityWord, value: a.value,
-    maker: a.maker, makerId: a.makerId, owner: o && !o.gone ? o.id : 0, ownerName: o && !o.gone ? o.short : '', shown: a.shown, lost: a.lost, bonus: bonusText(a), story: a.story, made: a.made };
+    maker: a.maker, makerId: a.makerId, owner: o && !o.gone ? o.id : 0, ownerName: o && !o.gone ? o.short : '', shown: a.shown, stand: a.stand || 0, standCell: a.stand ? S.items.get(a.stand)?.cell ?? -1 : -1, lost: a.lost, bonus: bonusText(a), story: a.story, made: a.made };
 }

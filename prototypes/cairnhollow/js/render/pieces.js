@@ -54,6 +54,13 @@ export function createPieces({ scene, mirror, terrain, data }) {
 
   // monuments (R3d): built from atlas boxes, lit by side so the carving reads
   const S1 = { side: true };
+  // the display case (artefacts on show): a panelled oak cabinet, a stone top, brass corner posts for the glass (js/render/treasures.js draws the glass and the piece)
+  art.pieces.set('ch-case', atlasBox(art, [
+    { size: [0.92, 0.12, 0.72], pos: [0, 0.06, 0], cell: 'timber', ...S1 }, { size: [0.84, 0.7, 0.64], pos: [0, 0.47, 0], cell: 'wood', ...S1 }, { size: [0.7, 0.5, 0.02], pos: [0, 0.47, 0.325], cell: 'timber', shade: 0.85 },
+    { size: [0.98, 0.07, 0.78], pos: [0, 0.855, 0], cell: 'stone', ...S1 },
+    ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz]) => ({ size: [0.03, 0.62, 0.03], pos: [sx * 0.42, 1.2, sz * 0.32], cell: 'gold' })),
+    { size: [0.88, 0.03, 0.03], pos: [0, 1.515, 0.32], cell: 'gold' }, { size: [0.88, 0.03, 0.03], pos: [0, 1.515, -0.32], cell: 'gold' }, { size: [0.03, 0.03, 0.66], pos: [0.42, 1.515, 0], cell: 'gold' }, { size: [0.03, 0.03, 0.66], pos: [-0.42, 1.515, 0], cell: 'gold' },
+  ]));
   art.pieces.set('ch-mon-stone', atlasBox(art, [
     { size: [1.5, 0.22, 1.1], pos: [0, 0.11, 0], cell: 'stone', ...S1 }, { size: [1.2, 0.18, 0.8], pos: [0, 0.31, 0], cell: 'stone', shade: 0.95, ...S1 },
     { size: [0.86, 2.1, 0.42], pos: [0, 1.4, 0], cell: 'rock', ...S1 }, { size: [0.7, 0.3, 0.36], pos: [0, 2.5, 0], cell: 'rock', shade: 0.95, ...S1 },

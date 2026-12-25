@@ -564,6 +564,13 @@ export function createSim(data, T) {
       }
       S.dirty.items = true; return { ok: true, cells: out };
     },
+    // testing / the screen walk: a display case, a weapon rack and an armour stand by the wagon, with treasures on them
+    treasureDemo() {
+      const w = S.g.spots.wagon, put = [];
+      for (const kind of ['display_case', 'display_case', 'weapon-rack', 'armor-stand']) { let c = -1; for (let k = 7; k < 60 && c < 0; k++) for (const d of [k, k + 3 * W, k - 3 * W, -k]) { const x = w + d; if (x > 0 && x < N && standable(S.g, x, S.treeAt) && !S.itemAt.has(x) && !S.orderAt.has(x) && !put.some(p => Math.abs(xOf(p) - xOf(x)) + Math.abs(zOf(p) - zOf(x)) < 3)) { c = x; break; } } if (c < 0) continue; const it = addItem(kind, c, true); put.push(c); void it; }
+      for (const [job, kind, skill] of [['craft', 'goblet', 10], ['craft', 'lute', 8], ['smith', 'sword', 10], ['smith', 'shield', 8]]) { const a = makeArtefact(S, { maker: S.people[0], job, kind, skill, owner: 0 }); a.shown = true; }
+      settleArtefacts(S); S.dirty.items = true; return { ok: true, cells: put };
+    },
     // testing / the screen walk: fame for the ladder, a visitor of rank now
     fame({ add = 0 }) { S.fame += add; rankTick(S); return { ok: true, rank: rankOf(S) }; },
     vip({ key = 'minstrel', feast = false } = {}) { const p = welcomeRank(S, key, feast); return { ok: !!p, id: p?.id }; },

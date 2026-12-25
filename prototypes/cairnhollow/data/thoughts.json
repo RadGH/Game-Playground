@@ -519,6 +519,11 @@
    "text": "The {x} was taken down",
    "mood": -6,
    "days": 4
+  },
+  "saw_treasures": {
+   "text": "Admired the treasures on show ({x})",
+   "mood": 4,
+   "days": 0.2
   }
  }
 }

@@ -75,8 +75,8 @@ export function createGameWindows(app) {
           body.onclick = e => { const b = e.target.closest('[data-card]'); if (!b) return; const c = M.cards.find(x => x.id === +b.dataset.card); W.closeAll(); if (c) app.story.showCard(c); };
         } else if (t === 'treasures') {
           const arts = (M.arts || []).slice().sort((a, b) => (a.lost - b.lost) || b.made - a.made);
-          body.innerHTML = '<div class="ch-tabs-body">' + (arts.length ? arts.map(a => `<button class="ch-list-row${a.lost ? ' is-lost' : ''}" data-art="${a.id}"><span class="face ch-art-${a.type}">${icon(ART_ICON[a.type] || 'gem', 22)}</span><span class="who"><b>${esc(a.name)}</b><span>${esc(cap1(a.qualityWord))} ${esc(a.material)} ${esc(a.kind)} · ${a.lost ? 'taken away' : a.shown ? 'on show in the hall' : `kept by ${esc(a.ownerName)}`}</span></span></button>`).join('')
-            : '<p class="dim">No named things yet. A skilled crafter (a workshop) or smith (a forge) now and then makes a masterwork with a name of its own: it helps whoever carries it and is handed down when they are gone.</p>') + '</div>';
+          body.innerHTML = '<div class="ch-tabs-body">' + (arts.length ? arts.map(a => `<button class="ch-list-row${a.lost ? ' is-lost' : ''}" data-art="${a.id}"><span class="face ch-art-${a.type}">${icon(ART_ICON[a.type] || 'gem', 22)}</span><span class="who"><b>${esc(a.name)}</b><span>${esc(cap1(a.qualityWord))} ${esc(a.material)} ${esc(a.kind)} · ${a.lost ? 'taken away' : a.shown ? (a.stand ? 'on show' : 'waiting for a display case, rack or stand') : `kept by ${esc(a.ownerName)}`}</span></span></button>`).join('')
+            : '<p class="dim">No named things yet. A skilled crafter (a workshop) or smith (a forge) now and then makes a masterwork with a name of its own: it helps whoever carries it and is handed down when they are gone. Put one on show and it stands on a display case, weapon rack or armour stand (Build → Furniture), where the whole town and every traveller can admire it.</p>') + '</div>';
           body.onclick = e => { const b = e.target.closest('[data-art]'); if (b) artefact(+b.dataset.art); };
         } else {
           // the chronicle: a book, one chapter a season, written from what happened (js/sim/chronicle.js)
@@ -183,7 +183,7 @@ export function createGameWindows(app) {
       const C = M.citizens().filter(p => !p.child && p.id !== a.owner);
       body.innerHTML = `<div class="ch-art"><div class="ch-art-head"><span class="ch-art-ico ch-art-${a.type}">${icon(ART_ICON[a.type] || 'gem', 34)}</span><div><h3>${esc(a.name)}</h3><p>${esc(cap1(a.qualityWord))} ${esc(a.material)} ${esc(a.kind)} · its name means “${esc(a.gloss)}”</p></div></div>
         <div class="ch-row"><span>Made by</span><b>${esc(a.maker)}</b></div>
-        <div class="ch-row"><span>Kept by</span><b>${a.lost ? 'Taken away' : a.shown ? 'On show in the hall' : esc(a.ownerName)}</b></div>
+        <div class="ch-row"><span>Kept by</span><b>${a.lost ? 'Taken away' : a.shown ? (a.stand ? 'On show' : 'Waiting for a display case, rack or stand (Build)') : esc(a.ownerName)}</b></div>
         <div class="ch-row"><span>For its keeper</span><b>${esc(a.bonus)}</b></div>
         <div class="ch-row"><span>Worth</span><b>${fmt(a.value)} coins</b></div>
         <h4>Its story</h4><ul class="ch-page-list">${a.story.map(s => `<li><span>${esc(clockText(s.day))}</span> ${esc(s.text)}</li>`).join('')}</ul>

@@ -1,0 +1,136 @@
+// Cairnhollow — the windows: ☰ menu (Report a bug, lag report, What's new, Credits, Settings, saving), People, Defend,
+// Town (stores, rooms, stories, the chronicle), goals, how to play.
+import { fmt } from '../../../../shared/format.js';
+import { openReport } from '../../../../uikit/js/report.js';
+import { openLagReport } from '../../../../uikit/js/lagreport.js';
+import { STOCK_NAMES, KIND } from '../sim/consts.js';
+import { icon } from './icons.js';
+import { moodColour, moodWord, clock } from './hud.js';
+import { setTextureFilter } from '../../../../shared/texfilter.js';
+
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+export function createGameWindows(app) {
+  const M = app.mirror, W = app.windows;
+  const personRow = (p, sub) => `<button class="ch-list-row" data-person="${p.id}"><span class="face">${app.portraits.img(p.id) || icon('user', 22)}</span><span class="who"><b>${esc(p.name)}</b><span>${esc(sub)}</span></span>${p.mood != null ? `<i class="ch-moodpip" style="background:${moodColour(p.mood)}" data-tip="Mood ${fmt(p.mood)}"></i>` : ''}</button>`;
+  const goPerson = (body) => { body.addEventListener('click', e => { const b = e.target.closest('[data-person]'); if (!b) return; const id = +b.dataset.person; W.closeAll(); const p = M.byId.get(id); app.inspect.open({ kind: p && (p.kind === 'raider' || p.kind === 'lurker') ? 'foe' : 'person', id }); if (p) app.flyTo(p.cell); }); };
+  const TASK = { order: 'Working', eat: 'Eating', drink: 'Drinking', sleep: 'Sleeping', work: 'At work', fun: 'Relaxing', pray: 'Praying', idle: 'Taking a break', flee: 'Running from danger', fight: 'Fighting', guard: 'On guard', visit: 'At the tavern', leave: 'Leaving', raid: 'Raiding', '': 'Walking' };
+  const what = p => p.down ? 'Down, hurt' : (p.job && p.task === 'work' ? ({ farm: 'Farming', brew: 'Brewing', cook: 'Cooking', craft: 'Crafting', serve: 'Serving drinks', music: 'Playing music', heal: 'Minding the sick', train: 'Training' })[p.job] : TASK[p.task] || 'Busy');
+
+  function people(tab = 'citizens') {
+    W.open({ id: 'people', title: 'People', size: 'wide', tab, tabs: [{ id: 'citizens', label: 'Citizens' }, { id: 'visitors', label: 'Visitors' }, { id: 'squad', label: 'Soldiers' }],
+      render(body, t) {
+        let list = t === 'visitors' ? M.visitors() : t === 'squad' ? M.people.filter(p => !p.gone && (p.squad || p.kind === 'merc')) : M.citizens();
+        list = list.slice().sort((a, b) => (a.mood ?? 50) - (b.mood ?? 50));
+        for (const p of list) app.portraits.want(p.id);
+        const cit = M.citizens(), avg = cit.length ? Math.round(cit.reduce((s, p) => s + (p.mood ?? 50), 0) / cit.length) : 0;
+        body.innerHTML = (t === 'citizens' ? `<div class="ch-row"><span>${fmt(cit.length)} people · average mood</span><b style="color:${moodColour(avg)}">${fmt(avg)} ${moodWord(avg)}</b></div>` : '')
+          + (list.length ? list.map(p => personRow(p, `${what(p)} · ${moodWord(p.mood ?? 50)}${p.adventurer ? ' · adventurer: can be hired' : ''}${p.kind === 'merc' ? ' · sellsword' : ''}`)).join('') : `<p class="dim">${t === 'visitors' ? 'No travellers right now. Open a tavern and they will come in from the road.' : t === 'squad' ? 'No soldiers yet. Enlist someone brave, or hire an adventurer from the tavern.' : 'Nobody lives here.'}</p>`);
+      } });
+    goPerson(W.find('people').body);
+    W.find('people').follow?.(app, 'people', () => JSON.stringify(M.people.map(p => [p.id, p.task, p.mood, p.squad])));
+  }
+
+  function defend() {
+    W.open({ id: 'defend', title: 'Defend', size: 'wide', render(body) {
+      const foes = M.people.filter(p => (p.kind === 'raider' || p.kind === 'lurker') && !p.gone);
+      const squad = M.people.filter(p => !p.gone && (p.squad || p.kind === 'merc'));
+      const advs = M.visitors().filter(p => p.adventurer);
+      const cands = M.citizens().filter(p => !p.squad).sort((a, b) => b.id - a.id);
+      const st = M.squads[0]?.station ?? -1;
+      body.innerHTML = `
+        <div class="ch-row"><span>Danger</span><b class="${foes.length || M.pendingRaid ? 'bad' : 'good'}">${foes.length ? `${fmt(foes.length)} enemies in the valley` : M.pendingRaid ? 'Raiders come at first light' : 'All quiet'}</b></div>
+        <div class="ch-actions"><button class="ch-btn ch-small" data-gates>${icon(M.gateShut ? 'lock-open' : 'lock', 16)}${M.gateShut ? 'Open the gates' : 'Shut the gates'}</button>
+          <button class="ch-btn ch-small" data-station>${icon('flag', 16)}${st >= 0 ? 'Move the squad’s post' : 'Choose where the squad waits'}</button></div>
+        <h4>${esc(M.squads[0]?.name || 'The Watch')} · ${fmt(squad.length)}</h4>${squad.map(p => personRow(p, `${p.kind === 'merc' ? 'Sellsword' : 'Enlisted'} · ${what(p)} · health ${fmt(p.hp)}/${fmt(p.maxHp)}`)).join('') || '<p class="dim">Nobody yet.</p>'}
+        <h4>Adventurers at the tavern (hire for ${fmt(app.T.mercWage)} coins a season)</h4>${advs.map(p => personRow(p, `Fighting ${fmt(Math.floor(p.adventurer ? 6 : 0))}+ · ${p.coins != null ? '' : ''}tap to see them and hire`)).join('') || '<p class="dim">None in town just now.</p>'}
+        <h4>Enlist a citizen</h4><p class="dim" style="margin:0 0 6px">Brave people join gladly; the timid are unhappy about it. Their old work waits for them.</p>${cands.map(p => personRow(p, `${what(p)} · tap to see their courage and enlist`)).join('')}
+        ${foes.length ? `<h4>Enemies</h4>${foes.map(p => personRow(p, `${p.name} · health ${fmt(p.hp)}/${fmt(p.maxHp)}`)).join('')}` : ''}`;
+      for (const p of [...squad, ...advs, ...cands]) app.portraits.want(p.id);
+      body.querySelector('[data-gates]').onclick = async () => { await app.host.command({ type: 'gates', shut: !M.gateShut }); setTimeout(() => W.find('defend')?.render(), 150); };
+      body.querySelector('[data-station]').onclick = () => { W.closeAll(); app.tools.set(app.tools.TOOLS.station); };
+    } });
+    goPerson(W.find('defend').body);
+  }
+
+  function town(tab = 'stores') {
+    W.open({ id: 'town', title: M.name, sub: `Fame ${fmt(M.fame)}`, size: 'wide', tab, tabs: [{ id: 'stores', label: 'Stores' }, { id: 'rooms', label: 'Rooms' }, { id: 'stories', label: `Stories${M.cards.length ? ` (${M.cards.length})` : ''}` }, { id: 'chronicle', label: 'Chronicle' }],
+      render(body, t) {
+        if (t === 'stores') {
+          const st = M.stock, cap = M.cap, inc = M.income || {};
+          body.innerHTML = `<div class="ch-tabs-body"><h4>In the stores</h4>${['meals', 'crops', 'drink', 'wood', 'stone', 'ore', 'gold', 'gems', 'goods', 'coins'].map(k => `<div class="ch-row"><span>${STOCK_NAMES[k]}</span><b>${fmt(st[k] || 0)}${cap[k] && cap[k] < 1e5 && k !== 'coins' ? ` <span class="dim">of ${fmt(cap[k])}</span>` : ''}</b></div>`).join('')}
+            <h4>Coins earned</h4><div class="ch-row"><span>Inn rooms</span><b>${fmt(inc.rooms || 0)}</b></div><div class="ch-row"><span>Drinks and meals sold</span><b>${fmt(inc.drinks || 0)}</b></div><div class="ch-row"><span>Trade</span><b>${fmt(inc.trade || 0)}</b></div>
+            <h4>Fame</h4><p class="dim" style="margin:0">Travellers who leave happy raise it; more fame brings more travellers and bigger groups of newcomers each season. Fame now: <b>${fmt(M.fame)}</b>.</p>
+            <h4>This season</h4><div class="ch-row"><span>Travellers so far</span><b>${fmt(M.stats?.visitors || 0)}</b></div><div class="ch-row"><span>Newcomers</span><b>${fmt(M.stats?.migrants || 0)}</b></div><div class="ch-row"><span>Raids</span><b>${fmt(M.stats?.raids || 0)}</b></div></div>`;
+        } else if (t === 'rooms') {
+          body.innerHTML = M.rooms.length ? M.rooms.map(r => { const K = app.data.rooms.kinds[r.kind]; return `<button class="ch-list-row" data-room="${r.id}"><span class="face" style="border-color:${K.colour}">${icon(K.icon, 22)}</span><span class="who"><b>${esc(K.name)}</b><span>${r.works ? `${esc(r.tier)} · quality ${fmt(r.quality)}` : `Needs: ${esc((r.lacks || []).map(l => l.name).join(', '))}`}</span></span></button>`; }).join('') : '<p class="dim">No rooms yet: open Rooms on the bar and paint one over dug floor.</p>';
+          body.onclick = e => { const b = e.target.closest('[data-room]'); if (!b) return; const r = M.rooms.find(x => x.id === +b.dataset.room); W.closeAll(); app.inspect.open({ kind: 'room', id: r.id, cell: r.cells[0] }); app.flyTo(r.cells[0]); };
+        } else if (t === 'stories') {
+          body.innerHTML = M.cards.length ? M.cards.map(c => `<button class="ch-list-row" data-card="${c.id}"><span class="face">${icon(c.icon || 'scroll', 22)}</span><span class="who"><b>${esc(c.title)}</b><span>${esc(c.text)}</span></span></button>`).join('') : '<p class="dim">No story is waiting for you.</p>';
+          body.onclick = e => { const b = e.target.closest('[data-card]'); if (!b) return; const c = M.cards.find(x => x.id === +b.dataset.card); W.closeAll(); if (c) app.story.showCard(c); };
+        } else {
+          const log = M.log.slice().reverse();
+          body.innerHTML = log.map(l => { const c = clock(l.day); return `<div class="ch-log-row ${l.kind}"><span class="t">${c.season.slice(0, 3)} ${c.dayOfSeason}, ${c.text}</span><span>${esc(l.text)}</span></div>`; }).join('') || '<p class="dim">Nothing has happened yet.</p>';
+        }
+      } });
+  }
+
+  function goals() {
+    W.open({ id: 'goals', title: 'Getting started', size: 'narrow', render(body) {
+      const g = M.goal;
+      body.innerHTML = `${g ? `<p><b>Now:</b> ${esc(g.text)} (${fmt(g.have)} of ${fmt(g.target)})</p>` : '<p><b>All the first goals are done.</b> Grow the town, keep everyone happy, and be ready for raiders.</p>'}
+        <h4>How to play</h4>
+        <p>${icon('pickaxe', 16)} <b>Dig</b> into the mountain: choose Dig, then drag a box over the rock (or tap two corners) and confirm. Change level with the arrows on the right to dig deeper; <b>Stairs down</b> joins the levels.</p>
+        <p>${icon('layers', 16)} <b>Rooms</b> are painted over dug floor. <b>Paint and furnish</b> asks your builders for the beds, tables and barrels a room needs. Wood comes from felled trees.</p>
+        <p>${icon('users', 16)} Tap anyone to see what they think, want and feel, who they like and what they said. Low moods have reasons: fix the reason.</p>
+        <p>${icon('beer', 16)} A <b>tavern</b> with ale brings travellers in from the road; <b>inn rooms</b> earn coins every night. Happy travellers raise your fame, and fame brings newcomers.</p>
+        <p>${icon('shield', 16)} When raiders are warned, <b>Defend</b>: enlist the brave, hire adventurers, station the squad and shut the gate.</p>
+        <p>${icon('droplets', 16)} Water and lava flow into what you dig. Lava that meets water turns to stone.</p>`;
+    } });
+  }
+
+  function settings() {
+    const S = app.settings;
+    W.open({ id: 'settings', title: 'Settings', size: 'narrow', render(body) {
+      const seg = (k, opts) => `<div class="ch-seg">${opts.map(([v, l, s]) => `<button data-k="${k}" data-v="${v}" aria-pressed="${String(S[k]) === String(v)}"><b>${l}</b>${s ? `<span>${s}</span>` : ''}</button>`).join('')}</div>`;
+      body.innerHTML = `<div class="ch-set">
+        <div class="grp"><b>Picture quality</b>${seg('quality', [['low', 'Low', 'Phones'], ['medium', 'Medium', ''], ['high', 'High', 'Strong graphics card']])}<span class="dim" style="font-size:13px">Takes effect when the page is opened again.</span></div>
+        <div class="grp"><b>Textures</b>${seg('tex', [['crisp', 'Crisp', 'Sharp painting'], ['smooth', 'Smooth', '']])}</div>
+        <div class="grp"><b>Frame rate limit</b>${seg('cap', [[30, '30', 'Saves battery'], [60, '60', ''], [0, 'None', '']])}</div>
+        <div class="grp"><b>Sound</b>${seg('sound', [[0, 'Off', ''], [0.4, 'Quiet', ''], [0.8, 'Normal', '']])}</div>
+        <div class="grp"><b>Speech bubbles</b>${seg('bubbles', [[true, 'Show', ''], [false, 'Hide', '']])}</div>
+        <div class="grp"><b>Pause for stories</b>${seg('autopause', [[true, 'Yes', 'The game waits for your choice'], [false, 'No', '']])}</div>
+        <div class="grp"><b>Difficulty</b>${seg('diff', [['calm', 'Calm', 'Nobody dies; smaller raids'], ['normal', 'Normal', 'Bigger raids; the fallen may die']])}</div></div>`;
+      body.querySelectorAll('[data-k]').forEach(b => { if (b.dataset.k === 'diff') b.setAttribute('aria-pressed', String(M.mode === b.dataset.v)); if (b.dataset.k === 'tex') b.setAttribute('aria-pressed', String((S.tex || 'crisp') === b.dataset.v)); });
+      body.onclick = async e => {
+        const b = e.target.closest('[data-k]'); if (!b) return;
+        const k = b.dataset.k; let v = b.dataset.v; v = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v;
+        if (k === 'diff') await app.host.command({ type: 'mode', mode: v });
+        else { S[k] = v; app.saveSettings(); if (k === 'sound') app.audio.setVolume(v); if (k === 'tex') setTextureFilter(v); }
+        setTimeout(() => W.find('settings')?.render(), 100);
+      };
+    } });
+  }
+
+  function menu() {
+    if (W.find('menu')) { W.find('menu').close(); return; }
+    W.open({ id: 'menu', title: 'Menu', size: 'narrow', render(body) {
+      const rows = [['resume', 'play', 'Back to the game'], ['save', 'save', 'Save now'], ['goals', 'goal', 'Goals and how to play'], ['news', 'newspaper', "What's new"], ['settings', 'settings', 'Settings'],
+        ['report', 'bug', 'Report a bug'], ['lag', 'activity', 'Send a lag report'], ['credits', 'info', 'Credits'], ['title', 'log-out', 'Save and leave to the title']];
+      body.innerHTML = `<div class="ch-title-menu" style="width:100%">${rows.map(([k, ic, l]) => `<button class="ch-btn" data-m="${k}" style="justify-content:flex-start">${icon(ic, 20)}${l}</button>`).join('')}</div>`;
+      app.news.button?.(body.querySelector('[data-m="news"]'));
+      body.onclick = async e => {
+        const b = e.target.closest('[data-m]'); if (!b) return;
+        const k = b.dataset.m;
+        if (k === 'resume') return W.closeAll();
+        W.find('menu')?.close();
+        if (k === 'save') { await app.saveNow(); app.toast('Saved', 'good'); }
+        else if (k === 'goals') goals(); else if (k === 'news') app.news.open(); else if (k === 'settings') settings(); else if (k === 'credits') app.credits.open();
+        else if (k === 'report') openReport({ reporter: app.reporter, open: W.open, sendIcon: icon('bug', 18) });
+        else if (k === 'lag') openLagReport({ reporter: app.reporter, lag: app.lag, open: W.open, renderer: app.view.renderer, settings: app.settings, frameCap: app.settings.cap, extra: () => ({ people: app.people.stats(), level: app.level }) });
+        else if (k === 'title') app.toTitle();
+      };
+    } });
+  }
+  return { people, defend, town, goals, settings, menu, KIND };
+}

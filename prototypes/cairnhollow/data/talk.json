@@ -1,0 +1,58 @@
+{
+  "_doc": "Conversation topics (js/sim/social.js). A topic is picked by what the two share and know; the opener is said by A, the reply by B depending on how it went (good / bad). Slots: {a} {b} speaker names, {like} a shared or own like, {other} a third person, {want} something the town lacks, {job} A's work, {room} where they are, {from} a visitor's home, {say} A's latest thought in their own words.",
+  "topics": {
+    "shared_like": {
+      "open": ["You like {like} too? Nobody here talks about {like}.", "Tell me you've tried {like}, {b}.", "If I could have {like} every day I'd never complain again.", "I was thinking about {like} all morning."],
+      "good": ["{like}! At last, someone with taste.", "We should find some {like} tonight, you and me.", "Ha, same. Best thing there is."],
+      "bad": ["I like it, but you go on about it.", "Not everything is about {like}, {a}."]
+    },
+    "own_like": {
+      "open": ["Have you ever had {like}? You should.", "Nothing beats {like}. Nothing.", "I'd trade a week's pay for some {like}."],
+      "good": ["Maybe I'll try it. For you.", "You make it sound good.", "I'll take your word for it."],
+      "bad": ["Can't stand {like}, myself.", "{like}? Really?", "You'd trade a week's pay for that?"]
+    },
+    "thought": {
+      "open": ["{say}.", "Did you hear? {say}.", "You know what, {b}? {say}."],
+      "good": ["That's the way of it. Chin up.", "I'm glad you told me.", "Ha! Good for you."],
+      "bad": ["Everyone has troubles, {a}.", "And you're telling me why?", "Hm."]
+    },
+    "gossip": {
+      "open": ["What do you make of {other}?", "Have you talked to {other} lately?", "{other} was up before the bell again."],
+      "good": ["{other}? A good sort, mostly.", "We get on, {other} and me.", "Works hard, that one."],
+      "bad": ["Don't get me started on {other}.", "I keep out of {other}'s way.", "{other} owes me a drink."]
+    },
+    "work": {
+      "open": ["My arms ache from {job}.", "I was {job} since dawn.", "If I never do any more {job}, it'll be too soon.", "There's an art to {job}, you know."],
+      "good": ["Honest work. Have a sit.", "You do it well, everyone says so.", "Rest a bit, then."],
+      "bad": ["We all work, {a}.", "You picked it, didn't you?"]
+    },
+    "town": {
+      "open": ["This place needs {want}.", "If I ran things we'd have {want} by now.", "Someone should see about {want}."],
+      "good": ["Aye, I'd like that too.", "Say it louder, maybe they'll hear.", "We'll get there."],
+      "bad": ["There are bigger worries than that.", "You always want something."]
+    },
+    "deep": {
+      "open": ["Heard scratching from below last night.", "There's something down in the dark, I'm sure of it.", "The stone sings when you're deep enough. Have you heard it?"],
+      "good": ["I've felt it too.", "Stay close to the light, then.", "Probably the water. Probably."],
+      "bad": ["You've had too much ale.", "Stop scaring the young ones."]
+    },
+    "road": {
+      "open": ["Long road from {from}. Good to have a roof.", "They told me in {from} this place was worth the walk.", "Is the ale here as good as they say?"],
+      "good": ["Welcome! Stay as long as you like.", "Best in the valley, if I'm honest.", "Sit, sit. Tell me about {from}."],
+      "bad": ["We'll see if you can pay for it.", "Mind your boots on the floor."]
+    },
+    "romance": {
+      "open": ["I like it when you're around, {b}.", "Sit with me a while?", "You've got a way about you, {b}."],
+      "good": ["I was hoping you'd say that.", "I'd like that very much.", "Only if you save me a seat tomorrow too."],
+      "bad": ["You're kind, but no.", "Let's just be friends, {a}."]
+    },
+    "quarrel": {
+      "open": ["You took my seat again, {b}.", "Were you the one who left the door open?", "I heard what you said about me."],
+      "good": ["Sorry. I wasn't thinking.", "Fair. Let's leave it there."],
+      "bad": ["Say that again. I dare you.", "Mind your own business, {a}.", "Get out of my face."]
+    }
+  },
+  "jobs": { "dig": "digging", "build": "building", "cut": "cutting trees", "farm": "tending the mushrooms", "brew": "brewing", "cook": "cooking", "craft": "crafting", "serve": "serving drinks", "music": "playing music", "heal": "minding the sick", "train": "training with the axe" },
+  "wants": { "bedroom": "a proper bedroom for everyone", "dining": "a dining hall with real tables", "tavern": "a tavern", "temple": "a shrine", "drink": "more ale", "food": "more food", "brewery": "a brewery", "kitchen": "a kitchen", "barracks": "a barracks", "inn": "rooms for travellers" },
+  "homes": ["the river towns", "the high pass", "the salt coast", "the eastern hills", "the old capital", "the lake country", "the iron hills", "the southern farms"]
+}

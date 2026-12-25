@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17130f">
+<meta name="description" content="Cairnhollow: lead a band of settlers into a mountain valley, dig a home, welcome travellers and migrants, and keep everyone happy. Water and lava flow, people talk, fall in love and quarrel, and now and then something comes for the stores.">
+<title>Cairnhollow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700;800&family=Alegreya+Sans:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="../../shared/tooltip.css">
+<link rel="stylesheet" href="../../shared/dialog.css">
+<link rel="stylesheet" href="../../shared/whats-new.css">
+<link rel="stylesheet" href="../../shared/credits.css">
+<link rel="stylesheet" href="../../shared/tune.css">
+<link rel="stylesheet" href="../../uikit/css/uikit.css">
+<link rel="stylesheet" href="css/cairnhollow.css">
+<script type="importmap">{ "imports": { "three": "../../vendor/three/three.module.js", "three/addons/": "../../vendor/three/addons/" } }</script>
+<script type="module" src="../../shared/touch-guard.js"></script><!-- iPhone: no text selection, callout or page zoom in play (after the import map: Safari needs the map first) -->
+</head>
+<body data-mode="boot" data-device="mouse">
+<canvas id="view" aria-label="The settlement"></canvas>
+<div id="bubbles" aria-hidden="true"></div>
+<div id="ui"></div>
+<div id="screens"></div>
+<div id="boot" class="ch-boot"><div class="ch-boot-card"><h1>Cairnhollow</h1><p id="boot-text">Packing the wagon</p><div class="ch-loadbar"><i id="boot-fill"></i></div></div></div>
+<noscript>Cairnhollow needs JavaScript.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

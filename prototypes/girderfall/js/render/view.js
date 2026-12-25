@@ -209,6 +209,8 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
       else if (e.kind === 'trim') { mesh.setColorAt(d.slot, C.setRGB(0.045, 0.05, 0.058)); mesh.instanceColor.needsUpdate = true; }
       else { const k = 0.6 + Math.random() * 0.7; mesh.setColorAt(d.slot, C.setRGB(k * 0.29, k * 0.92 * 0.25, k * 0.84 * 0.22)); if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; }
     },
+    // (R5: a pane of a high-rise segment that burst rides on with the plate of its storey until its crack reaches it)
+    rehost(e) { const p = view.panes.get(e.id), h = view.pieces.get(e.host); if (!p || !h || p.broken) return; p.host = h; p.local = e.local; (h.panes ||= []).push(p); writePane(p); },
     shatter(e) { const p = view.panes.get(e.id); if (p && !p.broken) { p.broken = true; p.mesh.setMatrixAt(p.slot, ZERO); p.mesh.instanceMatrix.needsUpdate = true; } fx.shatter(e); },
     hurt(e) { const b = buildings.get(e.bid); if (b && !b.hurt) b.hurt = time; },
     break(e) {

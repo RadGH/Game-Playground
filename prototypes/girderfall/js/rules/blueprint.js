@@ -151,7 +151,7 @@ const MODULES = {
     const core = mod.core === undefined ? [w * 0.3, d * 0.3] : mod.core, inset = cw / 2 + 0.05, light = mod.light || 1;
     const px = i => ox + inset + (w - 2 * inset) * i / nx, pz = j => oz + inset + (d - 2 * inset) * j / nz;
     const grid = []; for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) if (!(mod.perimeter !== false && i > 0 && i < nx && j > 0 && j < nz)) grid.push([px(i), pz(j)]);
-    let below = null, segNow = -1;
+    let below = null, segNow = -1, segUnder = null;
     for (let k = 0; k < n; k++) {
       const yb = y0 + k * H, ch = H - t, cols = [], real = k < detail;
       let plate;
@@ -162,6 +162,7 @@ const MODULES = {
       } else {
         if ((k - detail) % seg === 0) {
           const c = Math.min(seg, n - k);
+          segUnder = below;                   // (R5: the body under this segment: its glass cracks where the two bend apart)
           segNow = out.part({ m: pm, at: [ox + w / 2, yb + c * H / 2, oz + d / 2], size: [w, c * H, d], tag: 'segment', storey: k, keep: 4, light: (mod.segLight ?? 0.1) * light, tie: mod.tie ?? 30,
             inner: { n: c, H, t, cw, cm, core: core || null, cols: grid.map(([x, z]) => [x - ox - w / 2, z - oz - d / 2]) } });
         }
@@ -172,7 +173,9 @@ const MODULES = {
         out.decor.push({ host: plate, kind: 'shell', at: [ox + w / 2, yb + H - t / 2, oz + d / 2], size: [w, t, d] });
       }
       if (skin === 'glass' && !(mod.open || []).includes(k)) {
-        const other = cols[0], gh = ch - 0.1;
+        // (a pane in a rigid segment rides the segment; its `other` is the body under the segment, so the glass breaks
+        // where the tower really bends, not when the whole segment tips — R5, the owner: "most all the glass breaks instantly")
+        const other = real ? cols[0] : segUnder ?? segNow, gh = ch - 0.1;
         for (const [axis, len, face, fx] of [[2, w, -1, 0], [2, w, 1, 0], [0, d, -1, 0], [0, d, 1, 0]]) {
           const c = Math.max(1, Math.round(len / (mod.pane || 3.2))), pl = len / c;
           for (let i = 0; i < c; i++) {

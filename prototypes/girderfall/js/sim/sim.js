@@ -213,7 +213,8 @@ export function createSim(J, { materials, tools, tuning }) {
       for (const j of b.joints) addJoint({ a: B.parts[j.a], b: j.b < 0 ? null : B.parts[j.b], at: j.at, area: j.area, axis: j.axis, ground: !!j.ground });
       b.panes.forEach((p, i) => {
         const host = B.parts[p.host], other = B.parts[p.other], id = S.nextId++;
-        const pane = { id, bid: b.id, host, other, local: sub(p.at, host.home), size: p.size, axis: p.axis, face: p.face, rest: sub(other.home, host.home), q0: rotOf(host.body), at: [...p.at], broken: false };
+        const pane = { id, bid: b.id, host, other, local: sub(p.at, host.home), size: p.size, axis: p.axis, face: p.face, rest: sub(other.home, host.home), q0: rotOf(host.body), at: [...p.at], broken: false,
+          far: other !== host && (other.tag === 'plate' || other.tag === 'segment'), r0: qMul(qInv(rotOf(other.body)), rotOf(host.body)) };
         S.panes.set(id, pane);
         emit({ type: 'pane', id, bid: b.id, host: host.id, at: p.at, local: pane.local, size: p.size, axis: p.axis, face: p.face, storey: p.storey, curtain: !!p.curtain });
       });
@@ -332,13 +333,27 @@ export function createSim(J, { materials, tools, tuning }) {
     const total = list.reduce((k, p) => k + p.size[0] * p.size[1] * p.size[2] * materials[p.m].density, 0);
     S.counts.fractures++;
     emit({ type: 'burst', id: pc.id, at: p0, hit: at || p0, size: pc.size, q, vel: v0, bid: pc.bid });
-    shatterHosted(pc, at);
     for (const [i, p] of list.entries()) {
       const off = qRot(q, p.at), sp = (hash(pc.id, i) - 0.5) * 0.6;
       const vel = [v0[0] + w0[1] * off[2] - w0[2] * off[1] + (hash(pc.id, i + 50) - 0.5), v0[1] + w0[2] * off[0] - w0[0] * off[2], v0[2] + w0[0] * off[1] - w0[1] * off[0] + (hash(pc.id, i + 90) - 0.5)];
       made.push(addPiece({ m: p.m, size: p.size, at: add(p0, off), q, kind: 'chunk', bid: pc.bid, tag: p.tag, gen: 0, awake: true, vel, ang: [w0[0] + sp, w0[1], w0[2] - sp], origin: false, mass: p.size[0] * p.size[1] * p.size[2] * materials[p.m].density / total * pc.mass }));
     }
     moveAttachments(pc, made);
+    // (R5: the glass of a segment that bursts is not all broken in that instant: each pane moves on to the plate of its
+    // storey and cracks outward from where the segment was hit, at the speed a crack runs through a curtain wall)
+    const plates = []; list.forEach((p, i) => { if (p.tag === 'plate') plates.push(made[i]); });
+    const hit = at || p0;
+    for (const p of S.panes.values()) {
+      if (p.broken) continue;
+      if (p.other === pc && p.host !== pc) { p.other = p.host; p.far = false; continue; }
+      if (p.host !== pc) continue;
+      const c = paneCentre(p), l = toLocal(pc, c), s = Math.max(0, Math.min(plates.length - 1, Math.floor((l[1] + pc.size[1] / 2) / I.H))), nh = plates[s];
+      if (!nh) { shatter(p, at); continue; }
+      const dq = qMul(rotOf(pc.body), qInv(p.q0)), np = posOf(nh.body);
+      p.host = nh; p.other = nh; p.far = false; p.q0 = qMul(qInv(dq), rotOf(nh.body)); p.local = qRot(qInv(dq), sub(c, np)); p.rest = [0, 0, 0]; p.r0 = [0, 0, 0, 1]; p.hv = null;
+      emit({ type: 'rehost', id: p.id, host: nh.id, local: p.local });
+      crack(p, hit, at, null, 'burst');
+    }
     removePiece(pc, 'broke');
     return true;
   }
@@ -352,7 +367,13 @@ export function createSim(J, { materials, tools, tuning }) {
       if (r.dirty) { r.dirty = false; sys.RemoveConstraint(r.c); r.c = ropeConstraint(r); }
     }
   }
-  function shatterHosted(pc, at) { for (const p of S.panes.values()) if (!p.broken && (p.host === pc || p.other === pc)) shatter(p, at); }
+  function shatterHosted(pc, at) {
+    for (const p of S.panes.values()) {
+      if (p.broken) continue;
+      if (p.host === pc) { p.at = paneCentre(p); p.qAt = qMul(rotOf(pc.body), qInv(p.q0)); crack(p, at || p.at, at, null, 'host'); }
+      else if (p.other === pc) { if (p.far) { p.other = p.host; p.far = false; } else crack(p, at, at, null, 'other'); }
+    }
+  }
 
   /** Cut a part clean in two across its long side (the cutter charge). Joints stay with the half they are on. */
   function cutPiece(pc, world) {
@@ -389,30 +410,47 @@ export function createSim(J, { materials, tools, tuning }) {
   }
 
   // ---- glass
-  function shatter(p, at = null, push = null) {
+  function shatter(p, at = null, push = null, why = 'other') {
     if (p.broken) return;
+    S.glassLog?.push([S.time, why]);                                 // (tests/glass-wave.mjs: when and why each pane broke)
     p.broken = true; S.counts.shatters++;
     const host = S.pieces.has(p.host.id) ? p.host : null;
-    const q = host ? qMul(rotOf(host.body), qInv(p.q0)) : [0, 0, 0, 1];
+    const q = host ? qMul(rotOf(host.body), qInv(p.q0)) : p.qAt || [0, 0, 0, 1];
     const c = host ? add(posOf(host.body), qRot(q, p.local)) : p.at;
     emit({ type: 'shatter', id: p.id, bid: p.bid, at: c, q, size: p.size, axis: p.axis, face: p.face, hit: at, vel: host ? velOf(host.body) : [0, 0, 0], push });
     if (p.bid) { const b = S.buildings.get(p.bid); if (b && !b.hurt) { b.hurt = S.time; emit({ type: 'hurt', bid: b.id }); } }
   }
+  /** R5 (owner 12-25: "most all the glass breaks instantly. To be realistic it should travel in a wave"): a pane cracks
+   *  after the time a crack takes to run to it from `origin` (none: now, give or take a few hundredths of a second). */
+  function crack(p, origin, at = null, push = null, why = 'crack') {
+    if (p.broken || p.due) return;
+    const d = origin ? dist(paneCentre(p), origin) : 0, wait = d / (T.glassCrack ?? 26) + hash(p.id, 7) * (T.glassJitter ?? 0.08);
+    if (wait < H) { shatter(p, at, push, why); return; }
+    p.due = true; S.timers.push({ at: S.time + wait, run: () => { p.due = false; shatter(p, at, push, why); } });
+  }
   function checkGlass() {
     if (!S.panes.size) return;
-    const rack = T.glassRack ?? 0.06, fast = [];
+    // A pane breaks where its frame really deforms: racked out of square (near), or bent against the storey under it by
+    // more than glassBend degrees (a whole tower tipping in one piece bends nothing: before R5 a tilt of 20 degrees from
+    // where it was built broke every pane of a falling tower in the same instant); jolted (a sudden change of speed: it
+    // landed or was hit — the crack runs out from the lowest pane of that body); touching the ground; or struck by debris.
+    const rack = T.glassRack ?? 0.06, bend = Math.cos((T.glassBend ?? 5) * Math.PI / 360), fast = [], jolted = new Map();
     for (const pc of S.pieces.values()) { if (!pc.body.IsActive() || pc.kind === 'hook') continue; const v = velOf(pc.body), s = len(v); if (s > (T.glassHit ?? 3.5)) fast.push({ pc, p: posOf(pc.body), r: Math.min(1.6, Math.max(...pc.size) * 0.5) }); }
     for (const p of S.panes.values()) {
-      if (p.broken) continue;
+      if (p.broken || p.due) continue;
       const hostAwake = p.host.body.IsActive(), otherAwake = p.other.body.IsActive();
       if (!hostAwake && !otherAwake && !fast.length) continue;
       const hp = posOf(p.host.body), hq = rotOf(p.host.body), dq = qMul(hq, qInv(p.q0));
       if (hostAwake || otherAwake) {
-        const rel = qRot(qInv(dq), sub(posOf(p.other.body), hp));
-        if (dist(rel, p.rest) > rack || Math.abs(dq[3]) < 0.985) { shatter(p); continue; }
-        const hv = velOf(p.host.body), dv = len(sub(hv, p.hv || hv)); p.hv = hv;
-        if (dv > (T.glassJolt ?? 1.4)) { shatter(p); continue; }
+        if (p.other !== p.host) {
+          const oq = rotOf(p.other.body), dr = qMul(qMul(qInv(oq), hq), qInv(p.r0));
+          if (Math.abs(dr[3]) < bend) { crack(p, p.far ? toWorld(p.host, [0, -p.host.size[1] / 2, 0]) : null, null, null, 'bend'); continue; }
+          if (!p.far && dist(qRot(qInv(dq), sub(posOf(p.other.body), hp)), p.rest) > rack) { crack(p, null, null, null, 'rack'); continue; }
+        }
+        const hv = velOf(p.host.body), dv = p.hv ? len(sub(hv, p.hv)) : 0; p.hv = hv;
+        if (dv > (T.glassJolt ?? 1.4)) { let list = jolted.get(p.host); if (!list) jolted.set(p.host, list = []); list.push(p); continue; }
       }
+      if (hostAwake && hp[1] < 30) { const c = add(hp, qRot(dq, p.local)); if (c[1] - p.size[1] / 2 < 0.15 && c[1] < p.at[1] - 0.5) { crack(p, null, c, null, 'ground'); continue; } }
       if (fast.length) {
         const c = add(hp, qRot(dq, p.local)), nrm = [0, 0, 0]; nrm[p.axis] = 1; const wn = qRot(dq, nrm);
         const half = Math.max(p.size[0], p.size[2]) / 2 + 0.2, hy = p.size[1] / 2 + 0.2;
@@ -422,10 +460,12 @@ export function createSim(J, { materials, tools, tuning }) {
           if (Math.abs(dn) > f.r) continue;
           const inPlane = sub(d, mul(wn, dn));
           if (Math.abs(inPlane[1]) > hy + f.r || Math.hypot(inPlane[0], inPlane[2]) > half + f.r) continue;
-          shatter(p, f.p, mul(velOf(f.pc.body), 0.4)); break;
+          shatter(p, f.p, mul(velOf(f.pc.body), 0.4), 'debris'); break;
         }
       }
     }
+    // a jolted body: the crack starts at its lowest pane (where it landed, as a rule) and runs out from there
+    for (const list of jolted.values()) { const cs = list.map(paneCentre); let o = cs[0]; for (const c of cs) if (c[1] < o[1]) o = c; for (const p of list) crack(p, o, null, null, 'jolt'); }
   }
 
   // ---- explosives
@@ -463,7 +503,7 @@ export function createSim(J, { materials, tools, tuning }) {
       touch(p);
     }
     // glass, as the wave reaches it
-    for (const p of S.panes.values()) { if (p.broken) continue; const c = paneCentre(p), r = dist(c, at); if (r < t.glass) S.timers.push({ at: S.time + r / wave, run: () => shatter(p, null, mul(sub(c, at), Math.min(6, 30 / (r * r + 4)))) }); }
+    for (const p of S.panes.values()) { if (p.broken) continue; const c = paneCentre(p), r = dist(c, at); if (r < t.glass) S.timers.push({ at: S.time + r / wave, run: () => shatter(p, null, mul(sub(c, at), Math.min(6, 30 / (r * r + 4))), 'blast') }); }
     wakeAll();
   }
   const paneCentre = p => (S.pieces.has(p.host.id) ? add(posOf(p.host.body), qRot(qMul(rotOf(p.host.body), qInv(p.q0)), p.local)) : p.at);

@@ -45,7 +45,7 @@ export function createScreens(app) {
       </nav>
     </section>
     <section class="gf-screen gf-jobs" data-screen="jobs" hidden>
-      <header class="gf-head"><button type="button" class="gf-round" data-act="jobs-back" aria-label="Back">${icon('back')}</button><h2 data-jobshead>Jobs</h2><span class="gf-head-stars" data-jobstars></span></header>
+      <header class="gf-head"><button type="button" class="gf-round" data-act="jobs-back" aria-label="Back">${icon('back')}</button><h2 data-jobshead>Jobs</h2><span class="gf-head-stars" data-jobstars></span><button type="button" class="gf-round gf-head-board" data-act="board" data-boardjob aria-label="Leaderboards">${icon('trophy')}</button></header>
       <div class="gf-joblist" data-joblist></div>
     </section>
     <section class="gf-hud" data-screen="play" hidden>
@@ -105,6 +105,7 @@ export function createScreens(app) {
     const open = openJobs(app.jobs, app.save), list = $('[data-joblist]'), chapters = chapterState(app.jobs, app.save, app.chapters), ch = chapters.find(c => c.id === app.chapter);
     const sig = `${app.chapter || ''}`, keep = list.dataset.view === sig ? list.scrollTop : 0; list.dataset.view = sig;
     $('[data-jobshead]').textContent = ch ? ch.name : 'Jobs'; list.classList.toggle('chapters', !ch);
+    { const pick = ch ? (ch.jobs.find(j => open.has(j.id) && !app.save.jobs[j.id]) || ch.jobs[0]) : (app.jobs.find(j => j.id === app.save.last) || app.jobs[0]); $('[data-boardjob]').dataset.job = pick.id; }
     $('[data-jobstars]').innerHTML = `${icon('star', 16)} ${ch ? `${ch.stars} of ${ch.jobs.length * 3}` : `${totalStars(app.save)} of ${app.jobs.length * 3}`}`;
     if (!ch) {
       list.innerHTML = chapters.map(c => `<button type="button" class="gf-chapter${c.open ? '' : ' locked'}" data-act="chapter" data-chapter="${c.id}" ${c.open ? '' : 'disabled'}>
@@ -127,7 +128,7 @@ export function createScreens(app) {
 
   // ---- the HUD
   S.hud = job => {
-    $('[data-jobname]').textContent = app.sandbox ? `Sandbox: ${job.name}` : job.name;
+    $('[data-jobname]').textContent = app.sandbox ? `Sandbox: ${job.name}` : app.job?.watch ? `${job.name}: ${app.job.watch.name}'s run` : job.name;
     $('[data-result]').hidden = true; $('[data-replay]').hidden = true; $('[data-coach]').hidden = true;
     for (const el of markEls.values()) el.remove(); markEls.clear();
     S.goals(null); S.tools(); S.money(); S.ctx(null); S.slow(false); app.layout?.();
@@ -135,7 +136,7 @@ export function createScreens(app) {
   S.goals = verdict => {
     const job = app.job?.level; if (!job) return;
     const names = siteNames(job);
-    const html = app.sandbox ? '<span class="gf-goal free">No goal: break things</span>' : job.goals.map((g, i) => {
+    const html = app.sandbox ? '<span class="gf-goal free">No goal: break things</span>' : app.job.watch ? '<span class="gf-goal free">Leaderboard replay</span>' : job.goals.map((g, i) => {
       const st = verdict?.goals[i];
       return `<span class="gf-goal ${g.type}${st?.met && g.type !== 'protect' ? ' met' : ''}${st?.failed ? ' failed' : ''}">${icon(g.type === 'protect' ? 'shield' : 'line', 15)}<b>${esc(names[g.building])}</b><em>${esc(goalChipText(g, st))}</em></span>`;
     }).join('');
@@ -143,7 +144,7 @@ export function createScreens(app) {
   };
   S.money = () => {
     const kit = app.job?.kit, el = $('[data-money]'); if (!kit) return;
-    const html = app.sandbox ? '' : `<small>Spent</small><b>${money(kit.spent)}</b><em>of ${money(kit.budget)}</em>`;
+    const w = app.job.watch, html = app.sandbox ? '' : w ? `<small>Spent</small><b>${money(w.detail?.spent ?? w.score.b)}</b><em>of ${money(kit.budget)}</em>` : `<small>Spent</small><b>${money(kit.spent)}</b><em>of ${money(kit.budget)}</em>`;
     if (el.dataset.sig !== html) { el.dataset.sig = html; el.innerHTML = html; el.hidden = !html; }
   };
   S.tools = () => {
@@ -221,17 +222,27 @@ export function createScreens(app) {
       ${machines.length && blastKit.length ? `<p class="gf-brief-kit gf-brief-ways">${icon(blastKit[0], 16)}<span>Two ways to do it: drive the ${machines.length > 1 ? 'machines' : esc(VEHICLES[machines[0]].short.toLowerCase())} in, or use the ${blastKit.map(t => esc(TOOL_WORD[t])).join(' and ')} in the kit instead.</span></p>` : ''}
       ${!machines.length && job.site.cranes?.length && blastKit.length && job.chapter !== 'first' ? `<p class="gf-brief-kit gf-brief-ways">${icon(blastKit[0], 16)}<span>Two ways to do it: swing the tower crane’s ball, or use the ${blastKit.map(t => esc(TOOL_WORD[t])).join(' and ')} in the kit instead.</span></p>` : ''}
       <p class="gf-brief-kit">${icon('money', 16)}<span>${money(job.budget)} to spend. ${job.par[1] >= job.budget ? 'The kit is exactly enough: finish it for three stars.' : job.par[0] >= job.budget ? `Finish it for two stars, three under ${money(job.par[1] + 1)}.` : `Two stars under ${money(job.par[0] + 1)}, three under ${money(job.par[1] + 1)}.`}</span></p>
-      <button type="button" class="gf-big" data-act="begin">${icon('play', 22)}<span>Start the job</span></button>`;
+      <div class="gf-brief-end"><button type="button" class="gf-big" data-act="begin">${icon('play', 22)}<span>Start the job</span></button><button type="button" class="gf-mid gf-boardbtn" data-act="board" data-job="${job.id}" aria-label="Leaderboard for ${esc(job.name)}">${icon('trophy', 22)}<span>Leaderboard</span></button></div>`;
     el.hidden = false; card();
   };
   S.result = res => {
     const el = $('[data-result]'); if (!res) { el.hidden = true; card(); return; }
+    if (res.watch) {                                                // a run from the leaderboard, watched
+      const e = res.watch, job = app.job.level;
+      el.innerHTML = `<small>Leaderboard replay</small><h2>${esc(job.name)}</h2>
+        <p class="gf-watchwho">${e.rank ? `<b>#${e.rank}</b>` : ''}<span>${esc(e.name)}</span>${e.verified ? `<i class="gf-bver" aria-label="Verified account">${icon('verified', 18)}</i>` : ''}</p>
+        <div class="gf-result-stars">${starsHtml(res.stars, 34)}</div>
+        <p class="gf-brief-kit">${icon('money', 16)}<span>${money(res.spent)} spent of ${money(job.budget)}.</span></p>
+        <div class="gf-result-row"><button type="button" class="gf-mid" data-act="replay">${icon('replay', 20)}<span>Watch again</span></button><button type="button" class="gf-mid" data-act="board" data-job="${job.id}">${icon('trophy', 20)}<span>Leaderboard</span></button></div>
+        ${openJobs(app.jobs, app.save).has(job.id) ? `<button type="button" class="gf-big" data-act="play-job" data-job="${job.id}">${icon('play', 22)}<span>Play this job</span></button>` : `<button type="button" class="gf-mid gf-wide" data-act="jobs">${icon('jobs', 20)}<span>All jobs</span></button>`}`;
+      el.hidden = false; card(); return;
+    }
     const job = app.job.level, names = siteNames(job), nxt = app.jobs[app.jobs.indexOf(job) + 1], last = !nxt || !openJobs(app.jobs, app.save).has(nxt.id);
     el.innerHTML = `<small>${res.won ? 'Job done' : res.lost ? 'Job failed' : 'Still standing'}</small><h2>${esc(job.name)}</h2>
       ${res.won ? `<div class="gf-result-stars">${starsHtml(res.stars, 40)}</div>` : ''}
       <ul class="gf-brief-goals">${res.goals.map(g => `<li class="${g.type}${g.met ? ' met' : ''}${g.failed || (!g.met && g.type !== 'protect') ? ' failed' : ''}">${icon(g.met ? 'check' : 'x', 18)}<span>${esc(goalText(g, names[g.building]))}</span><em>${esc(goalValueText(g, g))}</em></li>`).join('')}</ul>
       <p class="gf-brief-kit">${icon('money', 16)}<span>${money(res.spent)} spent of ${money(job.budget)}.${res.won && res.stars < 3 ? ` ${res.stars === 1 ? 'Two' : 'Three'} stars under ${money(job.par[res.stars - 1] + 1)}.` : ''}</span></p>
-      <div class="gf-result-row">${res.canReplay ? `<button type="button" class="gf-mid" data-act="replay">${icon('replay', 20)}<span>Replay</span></button>` : ''}<button type="button" class="gf-mid" data-act="restart">${icon('restart', 20)}<span>${res.won ? 'Again' : 'Try again'}</span></button></div>
+      <div class="gf-result-row">${res.canReplay ? `<button type="button" class="gf-mid" data-act="replay">${icon('replay', 20)}<span>Replay</span></button>` : ''}<button type="button" class="gf-mid" data-act="restart">${icon('restart', 20)}<span>${res.won ? 'Again' : 'Try again'}</span></button>${app.sandbox ? '' : `<button type="button" class="gf-mid" data-act="board" data-job="${job.id}" aria-label="Leaderboard">${icon('trophy', 20)}<span>Board</span></button>`}</div>
       ${!res.won && !res.lost ? `<button type="button" class="gf-mid gf-wide" data-act="watch">${icon('play', 20)}<span>Wait and watch</span></button>` : ''}
       ${res.won ? `<button type="button" class="gf-big" data-act="${last ? 'jobs' : 'next'}">${icon(last ? 'jobs' : 'next', 22)}<span>${last ? 'All jobs' : 'Next job'}</span></button>` : `<button type="button" class="gf-mid gf-wide" data-act="jobs">${icon('jobs', 20)}<span>All jobs</span></button>`}`;
     el.hidden = false; card();

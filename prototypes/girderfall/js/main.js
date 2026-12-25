@@ -15,7 +15,7 @@ import { openLagReport } from '../../../uikit/js/lagreport.js';
 import { applyTheme } from '../../../uikit/js/theme.js';
 import { judge, stars, createKit, TOOL_ORDER } from './rules/goals.js';
 import { swingPlan, POWERS } from './rules/crane.js';
-import { replayPlan, replayRate } from './rules/replay.js';
+import { replayPlan, replayCursor } from './rules/replay.js';
 import { VEHICLES, VEHICLES_ON } from './rules/vehicles.js';
 import { createSaves, markDone, blankSave, openJobs, nextJob } from './save.js';
 import { createView } from './render/view.js';
@@ -25,11 +25,14 @@ import { createInput } from './input.js';
 import { createScreens } from './ui/screens.js';
 import { openMenu, openSettings, openHelp, openSites } from './ui/menu.js';
 import { icon } from './ui/icons.js';
+import { openBoard, askName } from './ui/board.js';
+import { createBoard } from '../../../shared/rgs-board.js';
+import { packReplay, unpackReplay, levelHash } from './rules/replaycodec.js';
 
-const BUILD = 'r0';
+const BUILD = 'r4';
 const THEME = { bg: '#14171c', shade: 'rgba(10, 12, 16, .62)', panel: '#1d2229', panel2: '#272e37', line: '#3a434f', ink: '#f2efe8', dim: '#a9b0ba', accent: '#ffb020', accentInk: '#1b1300',
   good: '#4be08a', bad: '#ff6a55', focus: '#7fd4ff', radius: '14px', font: "'Barlow', system-ui, sans-serif", head: "'Barlow Condensed', 'Barlow', system-ui, sans-serif" };
-const REC_LIMIT = 26e6;                                               // bytes of poses a replay may hold
+const REC_LIMIT = 30e6;                                               // bytes of poses kept at the full rate; past it frames are merged (never dropped)
 const coarse = matchMedia('(pointer: coarse)').matches;
 
 const MULTI = ['one', 'line', 'floor'], MANY = new Set(['charge', 'cutter']);     // tools that can be placed several at a time
@@ -52,6 +55,7 @@ async function boot() {
   if (!VEHICLES_ON) book.jobs = book.jobs.filter(j => !j.machinesOnly).map(j => (j.site.vehicles ? { ...j, site: { ...j.site, vehicles: undefined } } : j));
   app.jobs = book.jobs; app.sandboxSites = (book.sandbox || []).map(j => (VEHICLES_ON || !j.site.vehicles ? j : { ...j, site: { ...j.site, vehicles: undefined } })); app.chapters = book.chapters || [{ id: 'first', name: 'Jobs', blurb: '', art: book.jobs[0].id }]; app.chapter = null; app.tools = tools; app.tuning = T;
   app.saves = createSaves(); app.save = app.saves.load(); app.settings = app.save.settings;
+  app.board = createBoard({ game: 'girderfall' });                   // R4: the online leaderboard (shared/rgs-board.js)
   app.persist = () => app.saves.write(app.save);
   app.nextJob = () => nextJob(app.jobs, app.save);
 
@@ -81,7 +85,7 @@ async function boot() {
   screens = app.screens = createScreens(app);
   app.layout = () => { document.documentElement.style.setProperty('--gf-low', `${screens.reserve().bottom}px`); view.resize(); };
   const inJob = () => app.mode === 'play' || app.mode === 'sandbox';
-  const canPlay = () => inJob() && !overlay() && !app.replaying && !screens.cardOpen() && app.job && !app.job.loading;
+  const canPlay = () => inJob() && !overlay() && !app.replaying && !screens.cardOpen() && app.job && !app.job.loading && !app.job.watch;
   news.onUnread(n => { app.unread = n; screens.newsDot(n); });
 
   // ---- settings
@@ -144,7 +148,7 @@ async function boot() {
 
   // ---- what the worker reports
   function onFrame(m) {
-    const J = app.job; if (!J || J.loading || app.replaying) return;
+    const J = app.job; if (!J || J.loading || app.replaying || J.watch) return;
     app.simMs = app.simMs * 0.9 + m.ms * 0.1; J.time = m.time; J.quiet = m.quiet; J.lastAction = m.lastAction;
     if (m.events.length) { view.apply(m.events); sounds(m.events); refunds(m.events); if (m.events.some(e => e.type === 'boom' || e.type === 'ropeCut')) J.acted = true; }
     if (m.steps) view.setPoses(m.poses, m.steps / 60 / (app.slow ? T.slowmo : 1));
@@ -157,10 +161,23 @@ async function boot() {
     if (app.craneBusy && !m.extras.cranes.some(c => c.phase)) audio.motor(false);
     app.craneBusy = m.extras.cranes.some(c => c.phase);
   }
+  // The recording is the worker's own messages, every one of them (R4, owner: "sometimes replays don't match what
+  // happened" — a big collapse used to fill the recording and the rest of it was never recorded). Past REC_LIMIT the
+  // messages are merged into one every 0.1-0.4 s: each body's newest pose and every event in order, so nothing is lost.
   function record(J, m) {
-    const R = J.rec; if (!R || R.full || (!m.steps && !m.events.length)) return;
-    R.frames.push({ t: m.time, poses: m.poses, events: m.events, extras: m.extras });
-    R.bytes += m.poses.byteLength + 400; if (R.bytes > REC_LIMIT) R.full = true;
+    const R = J.rec; if (!R || (!m.steps && !m.events.length)) return;
+    if (R.bytes < REC_LIMIT && !R.merge) { R.frames.push({ t: m.time, poses: m.poses, events: m.events, extras: m.extras, moving: m.moving || 0 }); R.bytes += m.poses.byteLength + 400; return; }
+    const M = R.merge ||= { t0: m.time, poses: new Map(), events: [], extras: null, moving: 0 };
+    for (let i = 0; i < m.poses.length; i += 8) M.poses.set(m.poses[i], m.poses.subarray(i, i + 8));
+    if (m.events.length) M.events.push(...m.events);
+    M.extras = m.extras; M.moving = Math.max(M.moving, m.moving || 0); M.t = m.time;
+    if (m.time - M.t0 >= Math.min(0.4, 0.1 * R.bytes / REC_LIMIT)) flushRec(R);
+  }
+  function flushRec(R) {
+    const M = R?.merge; if (!M) return;
+    const poses = new Float32Array(M.poses.size * 8); let i = 0; for (const p of M.poses.values()) { poses.set(p, i); i += 8; }
+    R.frames.push({ t: M.t ?? M.t0, poses, events: M.events, extras: M.extras, moving: M.moving }); R.bytes += poses.byteLength + 400;
+    R.merge = null;
   }
   /** A charge whose part was gone before it could fire is handed back: nothing is paid for that did nothing. */
   function refunds(events) {
@@ -168,7 +185,7 @@ async function boot() {
     for (const e of events) if (e.type === 'unplaced' && e.refund && J?.kit.refund(e.refund)) { n++; kind = e.refund; }
     if (n) { toast(n > 1 ? `${n} charges lost their part before they fired: money back` : `A ${tools[kind].short.toLowerCase()} lost its part before it fired: money back`, 'good'); screens.tools(); screens.money(); }
   }
-  function afterAct(r) { if (!r) return; if (r.events?.length) { view.apply(r.events); sounds(r.events); refunds(r.events); const J = app.job; if (J?.rec && !J.rec.full) J.rec.frames.push({ t: J.time, poses: new Float32Array(0), events: r.events, extras: r.extras }); } view.setExtras(r.extras); screens.tools(); }
+  function afterAct(r) { if (!r) return; if (r.events?.length) { view.apply(r.events); sounds(r.events); refunds(r.events); const J = app.job; if (J?.rec) { flushRec(J.rec); J.rec.frames.push({ t: J.time, poses: new Float32Array(0), events: r.events, extras: r.extras, moving: 0 }); } } view.setExtras(r.extras); screens.tools(); }
   const send = cmd => link.act(cmd).then(r => { afterAct(r); app.why = r.why || ''; return r.result; });
 
   /** Machines are hired by the second they work. */
@@ -227,38 +244,85 @@ async function boot() {
     if (won && app.save.settings.replay && J.result.canReplay) { J.result.auto = true; startReplay(); }
     else showResult();
   }
-  function showResult() { const J = app.job; if (!J?.result) return; screens.result(J.result); if (J.result.won) for (let i = 0; i < J.result.stars; i++) setTimeout(() => { if (app.job === J && !app.replaying) audio.star(i); }, 250 + i * 320); view.resize(); }
+  function showResult() { const J = app.job; if (!J?.result) return; screens.result(J.result); if (J.result.won && !J.watch && !J.submitted) { J.submitted = true; setTimeout(() => submitRun(J), 400); } if (J.result.won) for (let i = 0; i < J.result.stars; i++) setTimeout(() => { if (app.job === J && !app.replaying) audio.star(i); }, 250 + i * 320); view.resize(); }
+
+  // ---- the online leaderboard (R4): a won job sends its score and its replay (packed: rules/replaycodec.js) when it
+  // beats what this device last sent for that job; offline it is kept and sent later (shared/rgs-board.js)
+  const SENT_KEY = 'girderfall.board.sent';
+  const sentRuns = () => { try { return JSON.parse(localStorage.getItem(SENT_KEY) || '{}') || {}; } catch { return {}; } };
+  const markSent = (id, r) => { const all = sentRuns(); all[id] = r; try { localStorage.setItem(SENT_KEY, JSON.stringify(all)); } catch { /* full or blocked storage */ } };
+  async function submitRun(J, again = false) {
+    const res = J.result, id = J.level.id, spent = Math.ceil(res.spent - 1e-6), old = sentRuns()[id];   // (whole dollars, rounded up: the same stars)
+    if (!again && old && (old.stars > res.stars || (old.stars === res.stars && old.spent <= spent))) return;
+    let packed = J.packed;
+    if (!packed) { try { flushRec(J.rec); packed = J.packed = await packReplay({ frames: J.rec.frames }, replayPlan(J.rec.frames), { job: id, hash: levelHash(J.level), version: BUILD }); } catch (e) { console.warn('replay not packed', e); packed = { ok: false }; } }
+    const r = await app.board.submit(id, { score: { stars: res.stars, spent }, hash: levelHash(J.level), version: BUILD, replay: packed.ok ? packed.bytes : null });
+    if (r.needName) {
+      const name = await askName(app, { now: app.board.name, why: r.reason === 'none' ? 'Your run can go on the online leaderboard. Pick the name it shows (3 to 20 letters or numbers, kept on this device).' : r.message });
+      if (name) return submitRun(J, true);
+      toast('Kept on this device: it goes on the leaderboard once you pick a name'); return;
+    }
+    if (r.sent || r.ok) {
+      markSent(id, { stars: res.stars, spent });
+      toast(r.improved ? `On the leaderboard: #${r.rank} on ${J.level.name}` : `Leaderboard: your best on ${J.level.name} is still #${r.rank}`, 'good');
+      if (!packed.ok || r.tooLong) toast('That run was too long to keep as a replay; the score is on the board');
+    } else if (r.queued) toast('No connection: your run is kept and goes on the leaderboard later');
+    else if (r.refused) toast(r.message || 'The leaderboard did not take that run');
+    if (app.windows.find('board')) openBoard(app, id);
+  }
+  app.openBoard = id => openBoard(app, id || app.job?.level?.id || app.save.last || app.jobs[0].id);
+  /** Watch a run from the board: the job's site built fresh, the downloaded replay played over it. */
+  app.watchRun = async (level, entry) => {
+    if (entry.hash && entry.hash !== levelHash(level)) { toast('This job has changed since that run: its replay no longer fits'); return false; }
+    let rep;
+    try { rep = await unpackReplay(await app.board.replay(level.id, entry.id)); } catch (e) { toast(e.code === 'network' ? "Couldn't reach the leaderboard. Check your connection." : e.message || 'That replay could not be loaded'); return false; }
+    if (rep.meta.job !== level.id) { toast('That replay is for another job'); return false; }
+    stopHolds(); windows.closeAll(); app.replaying = null; screens.replay(false);
+    const J = app.job = { level, watch: entry, kit: createKit(level, tools), loading: true, result: null, wonAt: 0, lostAt: 0, acted: false, craneRan: {}, vehicleRan: {}, said: '', rec: null, coach: 0, time: 0, quiet: 0 };
+    app.sandbox = null; app.tool = ''; app.sel = null; app.rope = null; app.slow = false;
+    app.mode = 'play'; screens.show('play'); screens.hud(level); screens.brief(null); screens.result(null);
+    const m = await link.load(siteOf(level), { ...T }); if (app.job !== J) return false;
+    buildScene(level, m);
+    J.rec = { load: m, frames: rep.frames, plan: rep.plan }; J.loading = false;
+    J.result = { watch: entry, won: true, stars: entry.detail?.stars ?? entry.score.a, spent: entry.detail?.spent ?? entry.score.b, goals: judge(level, m.stats).goals, canReplay: true, at: 0 };
+    view.frame(view.siteBounds(), { snap: true, yaw: level.camera?.yaw ?? 0.6, pitch: level.camera?.pitch ?? 0.25 });
+    screens.money(); view.resize();
+    return startReplay();
+  };
 
   // ---- the replay: the same messages again at real speed (slow motion only round the big moments, rules/replay.js), the camera drifting round
   function startReplay() {
     const J = app.job, R = J?.rec; if (!R || R.frames.length < 2 || app.replaying) return false;
-    stopHolds();
-    // real speed, slowed only round the big moments (the first blast or cut, the first hard crash after it), and no longer than it needs to be
-    const plan = replayPlan(R.frames), from = plan.from;
+    stopHolds(); flushRec(R);
+    // real speed, slowed only round the big moments, fast through a machine's drive in and a long collapse's tail; it
+    // ends when the site has gone still (rules/replay.js), and every recorded frame is shown in order
+    const plan = R.plan || replayPlan(R.frames), cur = replayCursor(R.frames, plan, { slowmo: T.replaySpeed, speed: app.replaySpeed || 1 });
     buildScene(J.level, R.load, true);
-    view.fx.muted = true; let i = 0;
-    for (; i < R.frames.length && R.frames[i].t < from; i++) { const f = R.frames[i]; view.apply(f.events); if (f.poses.length) view.snapPoses(f.poses); view.setExtras(f.extras); }
+    view.fx.muted = true;
+    for (const f of cur.start()) { view.apply(f.events); if (f.poses.length) view.snapPoses(f.poses); view.setExtras(f.extras); }
     view.fx.muted = false;
-    app.replaying = { i, t: from, last: from, end: plan.end, slow: plan.slow, plan, speed: app.replaySpeed || 1 };
+    app.replaying = { cur, t: cur.t, end: plan.end, slow: plan.slow, plan, speed: cur.speed, last: cur.t };
     screens.replaySpeed(app.replaying.speed);
     view.showGoals(false); view.cam.auto = 0.11; view.frame(view.siteBounds(), {});
     screens.replay(true); screens.result(null); screens.ctx(null);
     return true;
   }
   function tickReplay(dt) {
-    const P = app.replaying, R = app.job.rec, rate = replayRate(P.plan, P.t, T.replaySpeed, P.speed); P.t += dt * rate;
-    while (P.i < R.frames.length && R.frames[P.i].t <= P.t) {
-      const f = R.frames[P.i++];
+    const P = app.replaying, c = P.cur; c.speed = P.speed;
+    const { frames, rate } = c.step(dt);
+    for (const f of frames) {
       if (f.events.length) { view.apply(f.events); sounds(f.events, true); }
       if (f.poses.length) view.setPoses(f.poses, Math.max(1 / 60, f.t - P.last) / rate);
-      view.setExtras(f.extras); P.last = f.t;
+      if (f.extras) view.setExtras(f.extras);
+      P.last = f.t;
     }
-    if (P.t >= P.end) endReplay();
+    P.t = c.t;
+    if (c.done()) endReplay();
   }
   function endReplay() {
-    const P = app.replaying, R = app.job?.rec; if (!P) return;
+    const P = app.replaying; if (!P) return;
     view.fx.muted = true;
-    for (; P.i < R.frames.length; P.i++) { const f = R.frames[P.i]; view.apply(f.events); if (f.poses.length) view.snapPoses(f.poses); view.setExtras(f.extras); }
+    for (const f of P.cur.rest()) { view.apply(f.events); if (f.poses.length) view.snapPoses(f.poses); if (f.extras) view.setExtras(f.extras); }
     view.fx.muted = false;
     app.replaying = null; view.cam.auto = 0; view.showGoals(true); screens.replay(false); showResult();
   }
@@ -400,7 +464,9 @@ async function boot() {
       case 'title': audio.tick(); windows.closeAll(); return app.go('title');
       case 'sandbox': audio.unlock(); audio.tick(true); windows.closeAll(); return app.startJob(data.site || app.save.sandbox || app.jobs[2].id, { sandbox: true });
       case 'sites': return openSites(app);
+      case 'board': audio.tick(); windows.find('menu')?.close(); return app.openBoard(data.job);
       case 'watch': audio.tick(); return watchOn();
+      case 'play-job': audio.tick(true); return app.startJob(data.job || J?.level.id);
       case 'restart': if (!inJob() || !J) return false; audio.tick(); document.activeElement?.blur?.(); return app.startJob(J.level.id, { sandbox: !!app.sandbox, brief: false });
       case 'menu':
         if (fromKey && app.overlayAtKey) return false;                // Esc closed a window: that press is spent
@@ -484,7 +550,7 @@ async function boot() {
     const J = app.job;
     if (J && !J.loading) {
       if (app.replaying) tickReplay(dt);
-      else if (!overlay() || J.attract) link.advance(dt * (app.slow ? T.slowmo : 1));
+      else if ((!overlay() || J.attract) && !J.watch) link.advance(dt * (app.slow ? T.slowmo : 1));
       // held keys steer what is picked: a crane (swing, rope) or a rope (pull in, let out)
       const s = canPlay() ? selData() : null, ax = input.axis, sig = s ? `${s.kind}:${s.id}:${ax.x}:${ax.y}:${ax.lift}` : '';
       if (sig !== heldKeys && !screens.holding()) {

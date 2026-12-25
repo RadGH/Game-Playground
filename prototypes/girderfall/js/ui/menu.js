@@ -24,6 +24,7 @@ export function openMenu(app) {
         ${app.mode === 'sandbox' ? row('sites', 'sandbox', 'Change site') : ''}
         ${app.mode !== 'jobs' ? row('jobs', 'jobs', 'Jobs') : ''}
         ${app.mode !== 'sandbox' ? row('sandbox', 'sandbox', 'Sandbox') : ''}
+        ${row('board', 'trophy', 'Leaderboards')}
         ${row('help', 'help', 'How to play')}
         ${row('settings', 'settings', 'Settings')}
         ${row('news', 'news', "What's new", `<i class="gf-dot" ${app.unread > 0 ? '' : 'hidden'}></i>`)}
@@ -34,7 +35,7 @@ export function openMenu(app) {
       body.onclick = e => {
         const b = e.target.closest('[data-act]'); if (!b) return;
         const act = b.dataset.act;
-        if (['resume', 'restart', 'jobs', 'title', 'sandbox', 'sites', 'help'].includes(act)) app.windows.find('menu')?.close();
+        if (['resume', 'restart', 'jobs', 'title', 'sandbox', 'sites', 'help', 'board'].includes(act)) app.windows.find('menu')?.close();
         if (act !== 'resume') app.act(act, { from: 'menu' });
       };
     },

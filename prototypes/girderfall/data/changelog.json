@@ -1,6 +1,19 @@
 {
   "entries": [
     {
+      "id": "2026-12-25-leaderboard",
+      "date": "2026-12-25",
+      "title": "Online leaderboards, and replays that show the whole run",
+      "items": [
+        "New: every job has an online leaderboard. Open it from the job card, the result card, the Jobs list (the trophy) or the menu.",
+        "Finish a job and your best run goes on its board, with a replay anyone can watch. Pick a name the first time; sign in and your account name shows with a verified tick.",
+        "Verified only shows just the runs by signed-in players. Your own run is highlighted.",
+        "Watch any run from the board: the site is built fresh and the run plays out exactly as it happened.",
+        "No connection? Your run is kept and goes up later. A run too long to keep as a replay still puts its score on the board.",
+        "Fixed: replays sometimes showed pieces stuck in mid-air or stopped before the collapse was over. A replay now shows the whole run, fast through the long quiet parts, and ends exactly where the run ended."
+      ]
+    },
+    {
       "id": "2026-12-25-fixes",
       "date": "2026-12-25",
       "title": "Steadier skyline, a crane that turns the right way",

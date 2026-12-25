@@ -39,6 +39,14 @@ judging waits for the site to really go still (and a card that turns into Job do
 on the spot at their full rate (the robot turned at 7 degrees a second); North Stand rebuilt as a big raked stand with a
 cantilever roof and floodlight pylons for the high-reach excavator; every machine job audited for the right machine.
 
+Owner, 2026-12-25, after playing R3, word for word: "Demolition game is very good. One bug I reported I wanted to add a
+screenshot. Can we add an online leaderboard with public names and a verified symbol if you were logged in with an
+account, and an option to show only verified. If possible include replays so you can see how it was done. However I have
+noticed sometimes replays don't match what happened". With reports #330 (roads z-fighting under the Skyline slabs; his
+screenshot is Crown Tower from above) and #329 (Boiler House: "Crane is inverted. Left arrow rotates to the right etc").
+Done in R4 (2026-12-25): both bugs (committed alone first), replays that show exactly the run, the online leaderboard with
+verified names, Verified only and Watch (README "Online leaderboard and replays").
+
 Rulings:
 - **3D, real physics** (lead, 2026-12-24): three.js + Jolt Physics, phone first, also good on a desktop.
 - **Visuals must be impressive** (owner through the lead, 2026-12-24, mid-round): physically based materials with textures and

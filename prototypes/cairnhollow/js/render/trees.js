@@ -37,7 +37,7 @@ export function createTrees({ scene, mirror, quality = 'medium' }) {
     void list;
   }
   return {
-    wind, debug: () => ({ season, building, n: forest?.group.children.length, names: forest ? [...new Set(forest.group.children.map(c => c.name + ':' + (c.geometry?.attributes.position.count)))].slice(0, 12) : null }),
+    wind,
     update(dt, view, w) {
       const s = String(mirror.season || 'Spring').toLowerCase();
       if (s !== season) { season = s; wind.setSnow?.(s === 'winter' ? 0.85 : 0, { now: true }); mirror.treesDirty = true; }

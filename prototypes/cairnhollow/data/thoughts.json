@@ -544,6 +544,11 @@
    "text": "We broke the siege!",
    "mood": 14,
    "days": 8
+  },
+  "deep_treasure": {
+   "text": "The old kings' vault is ours!",
+   "mood": 12,
+   "days": 8
   }
  }
 }

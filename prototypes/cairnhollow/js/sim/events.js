@@ -106,6 +106,10 @@ export function resolve(S, cardId, choice) {
       else S.spawnBeasts(ctx.n);
       break;
     case 'rank_up': break;
+    case 'deep':
+      if (choice === 'seal') { for (const c of ctx.breach || []) S.addOrder({ type: 'wall', cell: c, prio: 3 }); S.deepOpen = false; log(S, 'The builders will wall the hall up again. Whatever stands guard there can wait.', 'info'); }
+      else { S.wakeGuardians(ctx.n); for (const p of C) if (p.squad) { p.task = null; p.path = null; } }
+      break;
     case 'siege':
       if (choice === 'pay') { pay(S, ctx.cost); S.fame = Math.max(0, S.fame - 3); log(S, `The warband took ${ctx.cost.coins} coins and went back over the pass.`, 'coin'); }
       else { S.pendingSiege = { at: S.day + 0.5, n: ctx.n, engines: ctx.engines }; S.g.gateShut = true; log(S, 'Gates shut, walls manned: the warband will come at dawn.', 'fight'); }

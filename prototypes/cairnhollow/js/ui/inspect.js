@@ -37,6 +37,7 @@ export function createInspect(app) {
     if (a === 'remove') await app.host.command({ type: 'remove', cells: [cur.cell] });
     if (a === 'cancel') await app.host.command({ type: 'cancel', cells: [cur.cell] });
     if (a === 'gates') await app.host.command({ type: 'gates', shut: !M.gateShut });
+    if (a === 'vault') { const r = await app.host.command({ type: 'vault' }); if (!r.ok) app.toast(r.why, 'bad'); return; }
     if (a === 'floodgates') await app.host.command({ type: 'floodgates', shut: !M.floodShut });
     if (a === 'raise') { const r = await app.host.command({ type: 'raise', room: id }); app.toast(r.ok ? `Walls and a roof planned (${r.n} pieces)` : r.why); }
     if (a === 'pin') { await app.host.command({ type: 'pin', id, skill: b.dataset.skill || null }); }
@@ -111,7 +112,7 @@ export function createInspect(app) {
   const nameOf = id => M.byId.get(id)?.short || 'Someone';
 
   function foeCard(p) {
-    const names = { goblin_warrior: 'Goblin raider', goblin_guard: 'Goblin shieldbearer', goblin_shaman: 'Goblin firecaller', lizardfolk: 'Deep lurker', wolf: 'Grey wolf', ram: 'Battering ram', catapult: 'Siege catapult' };
+    const names = { goblin_warrior: 'Goblin raider', goblin_guard: 'Goblin shieldbearer', goblin_shaman: 'Goblin firecaller', lizardfolk: 'Deep lurker', wolf: 'Grey wolf', ram: 'Battering ram', catapult: 'Siege catapult', skeleton_warrior: 'Restless guard', skeleton_archer: 'Restless guard', ogre: 'The Deep Warden' };
     let h = head(names[p.model] || p.name, p.kind === 'engine' ? (p.model === 'ram' ? 'Rolls to a gate or wall and beats it down' : 'Throws stones at walls, roofs and people from afar') : p.kind === 'lurker' ? 'Climbed out of the caverns' : p.kind === 'beast' ? 'Came out of the woods, hungry' : 'Came down the road for the stores', `<div class="por">${icon('skull', 34)}</div>`) + '<div class="ch-card-body">';
     h += row('Health', `${fmt(Math.round(p.hp))} / ${fmt(p.maxHp)}`) + row('Doing', p.down || p.dead ? 'Beaten' : p.task === 'fight' ? 'Fighting' : p.task === 'leave' ? 'Running away' : 'Looking for the stores');
     h += sec('How to beat them', p.kind === 'engine' ? '<div class="dim">Soldiers can hack it apart, and a manned ballista (Build → Furniture) shoots bolts that hit it hard. Beat the warband and it leaves its engines behind.</div>' : '<div class="dim">Enlist people or hire an adventurer (Defend), station the squad near the way in and shut the gate. Raiders run when half of them are down.</div>');
@@ -149,7 +150,8 @@ export function createInspect(app) {
       rows.push(['Floor', g.flags[c] & FL.STAIRS ? 'Stairs' : below ? (g.flags[c] & FL.GRASS ? 'Grass' : g.flags[c] & FL.ROAD ? 'The road' : g.flags[c] & FL.ASH ? 'Ash' : MAT[below].name) : 'Open drop']);
       if (g.fluid[c]) rows.push([g.fkind[c] === F.LAVA ? 'Lava' : 'Water', `${fmt(g.fluid[c])} of ${FMAX} deep${g.fkind[c] === F.WATER ? (g.fluid[c] >= 4 ? ' — too deep to walk' : ' — slows walkers') : ' — burns anything it touches'}`]);
       if (g.fire[c]) rows.push(['Fire', 'Burning — it will die out soon, or water puts it out']);
-      if (g.struct[c]) rows.push([g.struct[c] === ST.GATE ? 'Gate' : g.struct[c] === ST.FLOODGATE ? 'Floodgate' : 'Door', g.struct[c] === ST.GATE ? (M.gateShut ? 'Shut' : 'Open') : g.struct[c] === ST.FLOODGATE ? (M.floodShut ? 'Shut: water and lava stop here' : 'Open') : 'People pass through']);
+      if (g.struct[c] === ST.VAULT) rows.push(['Vault door', M.vaultOpen ? 'Broken open' : 'Sealed since the old kings: something waits behind it']);
+      else if (g.struct[c]) rows.push([g.struct[c] === ST.GATE ? 'Gate' : g.struct[c] === ST.FLOODGATE ? 'Floodgate' : 'Door', g.struct[c] === ST.GATE ? (M.gateShut ? 'Shut' : 'Open') : g.struct[c] === ST.FLOODGATE ? (M.floodShut ? 'Shut: water and lava stop here' : 'Open') : 'People pass through']);
       if (y >= GROUND && y > g.top[zOf(c) * W + xOf(c)]) rows.push(['Sky', 'Open to the sky']);
     }
     const o = M.orderAt?.get(c); if (o) rows.push(['Planned', ({ dig: 'Dig out', stairs: 'Stairs down', cut: 'Fell', build: 'Build', wall: 'Wall', door: 'Door', gate: 'Gate', remove: 'Take apart' })[o.type] + (o.stuck ? ' — nobody can reach it' : o.wait ? ' — waiting for materials' : o.taker ? ' — someone is on it' : '')]);
@@ -158,16 +160,17 @@ export function createInspect(app) {
       h += '<div class="ch-actions">';
       if (m && !o) h += `<button class="ch-btn ch-small ch-primary" data-act="dig">${icon('pickaxe', 16)}Dig it out</button>`;
       if (o) h += `<button class="ch-btn ch-small" data-act="cancel">${icon('x', 16)}Cancel the plan</button>`;
+      if (g.struct[c] === ST.VAULT && !M.vaultOpen) h += `<button class="ch-btn ch-small ch-primary" data-act="vault">${icon('lock-open', 16)}Break the seal</button>`;
       if (g.struct[c] === ST.FLOODGATE) h += `<button class="ch-btn ch-small" data-act="floodgates">${icon(M.floodShut ? 'lock-open' : 'lock', 16)}${M.floodShut ? 'Open the floodgates' : 'Shut the floodgates'}</button>`;
       if (g.struct[c] === ST.GATE) h += `<button class="ch-btn ch-small" data-act="gates">${icon(M.gateShut ? 'lock-open' : 'lock', 16)}${M.gateShut ? 'Open the gates' : 'Shut the gates'}</button>`;
-      if (g.struct[c] || m === 11) h += `<button class="ch-btn ch-small ch-danger" data-act="remove">${icon('eraser', 16)}Take it down</button>`;
+      if ((g.struct[c] && g.struct[c] !== ST.VAULT) || m === 11) h += `<button class="ch-btn ch-small ch-danger" data-act="remove">${icon('eraser', 16)}Take it down</button>`;
       h += '</div>';
     }
     return h;
   }
   function tileCard(c) {
     const g = M.g, m = g.mat[c];
-    const title = m ? MAT[m].name : g.fire[c] ? 'Fire' : g.fluid[c] ? (g.fkind[c] === F.LAVA ? 'Lava' : 'Water') : g.struct[c] === ST.FLOODGATE ? 'Floodgate' : g.struct[c] === ST.GATE ? 'Gate' : g.struct[c] === ST.DOOR ? 'Door' : 'Open floor';
+    const title = m ? MAT[m].name : g.fire[c] ? 'Fire' : g.fluid[c] ? (g.fkind[c] === F.LAVA ? 'Lava' : 'Water') : g.struct[c] === ST.VAULT ? 'Vault door' : g.struct[c] === ST.FLOODGATE ? 'Floodgate' : g.struct[c] === ST.GATE ? 'Gate' : g.struct[c] === ST.DOOR ? 'Door' : 'Open floor';
     const ic = m ? (MAT[m].gives === 'gems' ? 'gem' : MAT[m].gives === 'gold' ? 'coins' : 'mountain') : g.fire[c] ? 'flame' : g.fluid[c] ? (g.fkind[c] === F.LAVA ? 'flame' : 'droplets') : 'square-dashed';
     return head(title, `${levelName(yOf(c))} · tile ${xOf(c) + 1}, ${zOf(c) + 1}`, `<div class="por">${icon(ic, 34)}</div>`) + '<div class="ch-card-body">' + tileBits(c) + '</div>';
   }

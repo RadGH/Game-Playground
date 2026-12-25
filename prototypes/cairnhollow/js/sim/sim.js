@@ -21,6 +21,7 @@ import { rankTick, rankWatch, rankVisitorDue, rankLeave, rankAsks, rankInfo, ran
 import { memories, placeMonument, monumentRaised, monumentGone, monumentTick, monumentLite } from './monuments.js';
 import { placeRule, worksTick, marketDay, hasMarket, power } from './works.js';
 import { spawnSiege, siegeReady, siegeSize } from './siege.js';
+import { furnishDeep, deepBreach, wakeGuardians, openVault, claimVault } from './deep.js';
 import { newCaravan, trade as tradeGood, price as goodPrice, GOODS } from './market.js';
 
 export const VERSION = 1;
@@ -46,6 +47,7 @@ export function createSim(data, T) {
     // a mix of skills among the founders: make sure someone can dig, build, farm and brew
     const need = ['mining', 'building', 'farming', 'brewing'];
     need.forEach((s, i) => { const p = S.people[i]; if (p && p.skills[s] < 5) p.skills[s] = 5 + (i % 3); });
+    furnishDeep(S, addItem);
     openChapter(S);
     log(S, `${R.name} arrive in the valley and name it ${name}.`, 'good', wagon);
     prime();
@@ -81,7 +83,7 @@ export function createSim(data, T) {
     S.siegeApi = { setMat, spawnRaid, ignite: c => { if (burns(c) && !S.g.fire[c]) { S.g.fire[c] = 6; S.fluidDirty = true; } } };
     S.siegeReady = () => siegeReady(S); S.siegeSize = () => siegeSize(S);
     S.raiseRank = (r, V) => raise(S, 'rank_up', { vars: { rank: r.name.toLowerCase(), rtext: r.text, vtext: V ? `From now on, ${V.who[0].toLowerCase() + V.who.slice(1)} may come calling.` : '' } });
-    S.settleArtefacts = () => settleArtefacts(S); S.makeArtefact = o => makeArtefact(S, o);
+    S.settleArtefacts = () => settleArtefacts(S); S.claimVault = () => claimVault(S); S.wakeGuardians = n => wakeGuardians(S, n); S.makeArtefact = o => makeArtefact(S, o);
     S.raiseFuneral = p => { if (!S.cards.some(c => c.ev === 'funeral')) raise(S, 'funeral', { who: p.short, name: p.name, age: Math.round(p.age), cost: { meals: 6, drink: 6 } }); };
     Object.assign(S, { finishOrder, addOrder, setMat, removeItem, spawnVisitor, addVisitor, makeNewcomer, addCitizen, spawnLurkers, spawnBeasts, giveItem });
     recount();
@@ -179,6 +181,7 @@ export function createSim(data, T) {
     if (info.gives === 'stone') S.stock.stone = Math.min(S.cap.stone, S.stock.stone + (S.rng.next() < S.T.stonePerTile ? 1 : 0) + (m === M.WALL || m === M.RUBBLE ? 1 : 0));
     if (info.gives === 'ore') S.stock.ore += 1;
     if (info.gives === 'wood') S.stock.wood = Math.min(S.cap.wood, S.stock.wood + 1);
+    if (info.gives === 'deepsilver') { S.stock.deepsilver = (S.stock.deepsilver || 0) + 1; if (!S.silverFound) { S.silverFound = true; log(S, `${p?.short || 'A miner'} found deepsilver: pale, light and harder than steel. A smith can work it into wonders.`, 'good', c, p?.id || 0); } }
     if (info.gives === 'gems') { S.stock.gems += 1; log(S, `${p?.short || 'A miner'} found a gem pocket.`, 'good', c, p?.id || 0); }
     if (info.gives === 'gold') { S.stock.gold += 1; if (!S.goldFound) { S.goldFound = true; raise(S, 'gold', { a: p, cost: { drink: 4 } }); } }
     fx(S, 'dug', c, { mat: m });
@@ -189,6 +192,7 @@ export function createSim(data, T) {
       raise(S, 'lurkers', { n: Math.round(S.T.lurkerCount * (S.mode === 'calm' ? 0.7 : 1)) || 1, breach: [c], cost: { stone: 3 } });
       break;
     }
+    deepBreach(S, c, m, p, raise);
     // water or lava pouring in: everyone near sees it
     for (const j of around6(c)) if (j >= 0 && S.g.fluid[j] >= 3) { const lava = S.g.fkind[j] === F.LAVA; log(S, lava ? 'Lava is pouring into the tunnels!' : 'Water is pouring into the tunnels!', 'bad', c); for (const q of S.people) if (q.kind === KIND.CITIZEN && Math.abs(xOf(q.cell) - xOf(c)) + Math.abs(zOf(q.cell) - zOf(c)) < 12) think(S, q, lava ? 'saw_lava' : 'saw_flood'); S.sound.push(lava ? 'lava.bubble' : 'water.splash.big'); break; }
   }
@@ -605,6 +609,9 @@ export function createSim(data, T) {
     // testing / the screen walk: a family (the first woman and man marry and have a child, grown to the given share)
     kid({ grow = 0.3 } = {}) { const C = S.people.filter(p => p.kind === KIND.CITIZEN && !p.gone && !p.child); const a = C.find(p => p.sex === 'female'), b = C.find(p => p.sex === 'male' && p !== a) || C.find(p => p !== a); if (!a || !b) return { ok: false }; a.partner = b.id; b.partner = a.id; a.married = b.married = true; const c = makeChild(S, a, b); c.grow = grow; c.age = grow * LIFE(S, c.race).adult; c.look.scale = childScale(S, c); return { ok: true, id: c.id }; },
     // testing / the screen walk: start a story now
+    vault() { return openVault(S); },
+    // testing / the screen walk: open the Deep Hall now (as if a miner broke in)
+    deepNow() { const d = S.g.spots.deep; S.deepOpen = true; raise(S, 'deep', { breach: [d.hall[0]], n: S.mode === 'calm' ? 3 : 4 }); return { ok: true, cell: d.hall[Math.floor(d.hall.length / 2)], door: d.door }; },
     siegeNow({ n = 6, engines = ['ram', 'catapult'] } = {}) { spawnSiege(S, S.siegeApi, { n, engines }); return { ok: true }; },
     story({ ev }) { const map = { raiders: () => raise(S, 'raiders', { n: 3, cost: { coins: 30 } }), lurkers: () => raise(S, 'lurkers', { n: 2, breach: [], cost: { stone: 3 } }), siege: () => { const z = siegeSize(S); return raise(S, 'siege', { ...z, cost: { coins: 40 + z.n * 8 }, vars: { engines: z.engines.length > 1 ? ', a battering ram and a catapult' : ' and a battering ram' } }); } }; const c = map[ev] ? map[ev]() : raise(S, ev, ev === 'migrants' ? { n: 3 } : null); return { ok: !!c }; },
   };
@@ -646,10 +653,10 @@ export function createSim(data, T) {
   };
   sim.full = () => ({ t: 'full', S: {
     seed: S.seed, race: S.race, mode: S.mode, name: S.name, tick: S.tick, day: S.day, size: S.size, kind: S.kind,
-    g: { mat: S.g.mat.slice(), fluid: S.g.fluid.slice(), fkind: S.g.fkind.slice(), fire: S.g.fire.slice(), flags: S.g.flags.slice(), struct: S.g.struct.slice(), room: S.g.room.slice(), top: Array.from(S.g.top), spots: { wagon: S.g.spots.wagon, roadWest: S.g.spots.roadWest, roadEast: S.g.spots.roadEast }, gateShut: !!S.g.gateShut, floodShut: !!S.g.floodShut },
+    g: { mat: S.g.mat.slice(), fluid: S.g.fluid.slice(), fkind: S.g.fkind.slice(), fire: S.g.fire.slice(), flags: S.g.flags.slice(), struct: S.g.struct.slice(), room: S.g.room.slice(), top: Array.from(S.g.top), spots: { wagon: S.g.spots.wagon, deep: S.g.spots.deep, roadWest: S.g.spots.roadWest, roadEast: S.g.spots.roadEast }, gateShut: !!S.g.gateShut, floodShut: !!S.g.floodShut, vaultOpen: !!S.g.vaultOpen },
   }, ...frameBody(true) });
   function frameBody(all) {
-    const out = { tick: S.tick, day: S.day, stock: { ...S.stock }, cap: S.cap, fame: Math.round(S.fame), weather: S.weather, storm: S.storm, flood: S.flood, threat: S.threat, gateShut: !!S.g.gateShut, floodShut: !!S.g.floodShut, mode: S.mode, caravan: S.caravan ? { ...S.caravan, prices: Object.fromEntries(Object.keys(GOODS).map(k => [k, [goodPrice(S, S.caravan, k, 'sell'), goodPrice(S, S.caravan, k, 'buy')]])) } : null, name: S.name,
+    const out = { tick: S.tick, day: S.day, stock: { ...S.stock }, cap: S.cap, fame: Math.round(S.fame), weather: S.weather, storm: S.storm, flood: S.flood, threat: S.threat, gateShut: !!S.g.gateShut, floodShut: !!S.g.floodShut, vaultOpen: !!S.g.vaultOpen, mode: S.mode, caravan: S.caravan ? { ...S.caravan, prices: Object.fromEntries(Object.keys(GOODS).map(k => [k, [goodPrice(S, S.caravan, k, 'sell'), goodPrice(S, S.caravan, k, 'buy')]])) } : null, name: S.name,
       people: S.people.map(lite), cards: S.cards, goal: sim.goal(), income: { ...S.income }, squads: S.squads, pendingRaid: !!S.pendingRaid, arts: (all || S.dirty.arts) ? (S.dirty.arts = false, (S.artefacts || []).map(a => artLite(S, a))) : undefined, siegeCamp: S.siegeCamp?.cell ?? -1, wallHp: S.wallHp && Object.keys(S.wallHp).length ? S.wallHp : null, mons: (all || S.dirty.items) ? (S.monuments || []).map(monumentLite) : undefined, power: power(S), market: hasMarket(S), rank: rankInfo(S), charter: !!S.charter, season: SEASONS[S.season % 4], year: Math.floor(S.day / DAYS_PER_YEAR) + 1, stats: S.stats };
     if (all || S.dirty.items) { out.items = [...S.items.values()].map(it => ({ ...it })); S.dirty.items = false; }
     if (all || S.dirty.rooms) { out.rooms = S.rooms.map(r => ({ id: r.id, kind: r.kind, cells: r.cells, works: r.works, quality: r.quality, tier: r.tier, lacks: r.lacks, level: r.level, shored: !!r.shored })); S.dirty.rooms = false; }
@@ -672,11 +679,11 @@ export function createSim(data, T) {
   sim.save = () => ({
     format: 'cairnhollow-save', v: VERSION, savedAt: Date.now(),
     seed: S.seed, race: S.race, mode: S.mode, name: S.name, tick: S.tick, day: S.day, rng: S.rng.state, size: S.size, kind: S.kind,
-    grid: { mat: b64(S.g.mat), fluid: b64(S.g.fluid), fkind: b64(S.g.fkind), fire: b64(S.g.fire), flags: b64(S.g.flags), struct: b64(S.g.struct), room: b64(new Uint8Array(S.g.room.buffer)), gateShut: !!S.g.gateShut, floodShut: !!S.g.floodShut },
+    grid: { mat: b64(S.g.mat), fluid: b64(S.g.fluid), fkind: b64(S.g.fkind), fire: b64(S.g.fire), flags: b64(S.g.flags), struct: b64(S.g.struct), room: b64(new Uint8Array(S.g.room.buffer)), gateShut: !!S.g.gateShut, floodShut: !!S.g.floodShut, vaultOpen: !!S.g.vaultOpen },
     trees: S.g.trees, people: S.people.filter(p => !p.gone).map(p => ({ ...p, path: null, task: null })),
     items: [...S.items.values()], rooms: S.rooms, orders: S.orders.map(o => ({ ...o, taker: 0 })),
     stock: S.stock, income: S.income, fame: S.fame, flood: S.flood, floodPower: S.floodPower, storm: S.storm, weather: S.weather, threat: S.threat, pendingRaid: S.pendingRaid, pendingLurkers: S.pendingLurkers,
-    pendingSiege: S.pendingSiege || null, siegeCamp: S.siegeCamp || null, siegeNow: !!S.siegeNow, wallHp: S.wallHp || {}, monuments: S.monuments || [], nextMon: S.nextMon || 0, victories: S.victories || [], weddings: S.weddings || [], bestRank: S.bestRank || 0, nextRankVisit: S.nextRankVisit ?? null, charter: !!S.charter, songs: S.songs || [], honoured: S.honoured || [], artefacts: S.artefacts || [], nextArt: S.nextArt || 0, remembered: S.remembered || [], caravan: S.caravan || null, chronicle: S.chronicle || [], chapterStart: S.chapterStart, logAll: S.logAll || [], logCount: S.logCount || 0, squads: S.squads, log: S.log.slice(-80), cards: S.cards, cardCtx: [...S.cardCtx].map(([k, c]) => [k, { ...c, a: c.a?.id, b: c.b?.id, room: c.room?.id, aHeld: c.a?.held ? { ...c.a } : null }]), nextCard: S.nextCard,
+    deepOpen: !!S.deepOpen, deepSeen: !!S.deepSeen, vaultClaimed: !!S.vaultClaimed, silverFound: !!S.silverFound, pendingSiege: S.pendingSiege || null, siegeCamp: S.siegeCamp || null, siegeNow: !!S.siegeNow, wallHp: S.wallHp || {}, monuments: S.monuments || [], nextMon: S.nextMon || 0, victories: S.victories || [], weddings: S.weddings || [], bestRank: S.bestRank || 0, nextRankVisit: S.nextRankVisit ?? null, charter: !!S.charter, songs: S.songs || [], honoured: S.honoured || [], artefacts: S.artefacts || [], nextArt: S.nextArt || 0, remembered: S.remembered || [], caravan: S.caravan || null, chronicle: S.chronicle || [], chapterStart: S.chapterStart, logAll: S.logAll || [], logCount: S.logCount || 0, squads: S.squads, log: S.log.slice(-80), cards: S.cards, cardCtx: [...S.cardCtx].map(([k, c]) => [k, { ...c, a: c.a?.id, b: c.b?.id, room: c.room?.id, aHeld: c.a?.held ? { ...c.a } : null }]), nextCard: S.nextCard,
     talks: S.talks.slice(-30), lastStory: S.lastStory, nextStory: S.nextStory, nextVisitor: S.nextVisitor, cavernOpen: S.cavernOpen, goldFound: S.goldFound,
     dug: S.dug, goals: S.goals, season: S.season, nextId: S.nextId, nextItem: S.nextItem, nextRoom: S.nextRoom, nextOrder: S.nextOrder, stats: S.stats,
   });
@@ -685,13 +692,13 @@ export function createSim(data, T) {
     setMapSize(sv.size || 40);
     const g = generateWorld(sv.seed, { kind: sv.kind || 'valley' });
     for (const k of ['mat', 'fluid', 'fkind', 'fire', 'flags', 'struct']) g[k] = unb64(sv.grid[k]);
-    g.room = unb64(sv.grid.room, Uint16Array); g.gateShut = sv.grid.gateShut; g.floodShut = !!sv.grid.floodShut;
+    g.room = unb64(sv.grid.room, Uint16Array); g.gateShut = sv.grid.gateShut; g.floodShut = !!sv.grid.floodShut; g.vaultOpen = !!sv.grid.vaultOpen;
     g.trees = sv.trees;
     for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) { let t = -1; for (let y = H - 1; y >= 0; y--) if (g.mat[idx(x, y, z)]) { t = y; break; } g.top[z * W + x] = t; }
     S = base(sv.seed, sv.race, sv.mode, sv.name, g);
     S.rng.state = sv.rng;
     Object.assign(S, { tick: sv.tick, day: sv.day, stock: sv.stock, income: sv.income || S.income, fame: sv.fame, flood: sv.flood, floodPower: sv.floodPower ?? 1, storm: sv.storm, weather: sv.weather, threat: sv.threat, pendingRaid: sv.pendingRaid, pendingLurkers: sv.pendingLurkers,
-      pendingSiege: sv.pendingSiege || null, siegeCamp: sv.siegeCamp || null, siegeNow: !!sv.siegeNow, wallHp: sv.wallHp || {}, monuments: sv.monuments || [], nextMon: sv.nextMon || 0, victories: sv.victories || [], weddings: sv.weddings || [], bestRank: sv.bestRank || 0, nextRankVisit: sv.nextRankVisit ?? undefined, charter: !!sv.charter, songs: sv.songs || [], honoured: sv.honoured || [], artefacts: sv.artefacts || [], nextArt: sv.nextArt || 0, remembered: sv.remembered || [], caravan: sv.caravan || null, chronicle: sv.chronicle || [], chapterStart: sv.chapterStart, logAll: sv.logAll || [], logCount: sv.logCount || 0, squads: sv.squads, log: sv.log, talks: sv.talks || [], lastStory: sv.lastStory, nextStory: sv.nextStory, nextVisitor: sv.nextVisitor, cavernOpen: sv.cavernOpen, goldFound: sv.goldFound,
+      deepOpen: !!sv.deepOpen, deepSeen: !!sv.deepSeen, vaultClaimed: !!sv.vaultClaimed, silverFound: !!sv.silverFound, pendingSiege: sv.pendingSiege || null, siegeCamp: sv.siegeCamp || null, siegeNow: !!sv.siegeNow, wallHp: sv.wallHp || {}, monuments: sv.monuments || [], nextMon: sv.nextMon || 0, victories: sv.victories || [], weddings: sv.weddings || [], bestRank: sv.bestRank || 0, nextRankVisit: sv.nextRankVisit ?? undefined, charter: !!sv.charter, songs: sv.songs || [], honoured: sv.honoured || [], artefacts: sv.artefacts || [], nextArt: sv.nextArt || 0, remembered: sv.remembered || [], caravan: sv.caravan || null, chronicle: sv.chronicle || [], chapterStart: sv.chapterStart, logAll: sv.logAll || [], logCount: sv.logCount || 0, squads: sv.squads, log: sv.log, talks: sv.talks || [], lastStory: sv.lastStory, nextStory: sv.nextStory, nextVisitor: sv.nextVisitor, cavernOpen: sv.cavernOpen, goldFound: sv.goldFound,
       dug: sv.dug, goals: sv.goals, season: sv.season, nextId: sv.nextId, nextItem: sv.nextItem, nextRoom: sv.nextRoom, nextOrder: sv.nextOrder, stats: sv.stats || S.stats, nextCard: sv.nextCard || 0 });
     S.people = sv.people.map(p => ({ ...p, path: null, task: null }));
     for (const it of sv.items) { S.items.set(it.id, it); S.itemAt.set(it.cell, it.id); }

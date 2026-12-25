@@ -3,10 +3,13 @@
     {
       "id": "2026-12-25-r4",
       "date": "2026-12-25",
-      "title": "Sieges",
+      "title": "Sieges and the Deep Hall",
       "items": [
         "Sieges: once your town is known, a goblin warband may camp where the road enters the valley, with a battering ram (and later a catapult). Pay their tribute, or shut the gates and man the walls. The ram rolls up to a gate, door or wall and beats it down; the catapult throws stones that crack walls and roofs and hurt anyone underneath.",
-        "Build a ballista (Build → Furniture): in a fight a soldier mans it and shoots bolts that smash siege engines. Beat the warband and it leaves its engines behind, broken up for wood, and the town can raise a monument to the siege it broke."
+        "Build a ballista (Build → Furniture): in a fight a soldier mans it and shoots bolts that smash siege engines. Beat the warband and it leaves its engines behind, broken up for wood, and the town can raise a monument to the siege it broke.",
+        "The Deep Hall: somewhere under the mountain, on the cavern level, lies a hall of the old kings — pillars of ancient stone, tombs, statues and braziers still burning with cold fire. Dig into it and its old guards rise; send the squad in first, or wall it up again for now.",
+        "Behind the hall's sealed vault door waits the Deep Warden. Break the seal once the guards are beaten; bring the Warden down and the old kings' treasure is yours: gold, gems, a crown and a deepsilver warhammer.",
+        "Deepsilver: pale, light and harder than steel, found in seams around the hall. With deepsilver in the stores, smiths make masterworks three times as often."
       ]
     },
     {

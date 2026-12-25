@@ -169,6 +169,7 @@ export async function createTerrain({ scene, mirror, quality = 'medium' }) {
       // elves: leaves on top of the living wall
       if (elf && ((x + z * 3) % 2 === 0)) box(cx - 0.7, by + H1 - 0.1, cz - 0.7, cx + 0.7, by + H1 + 0.55, cz + 0.7, ['moss', 1.2, [0.9, 1.15, 0.8]], 1.1, air);
     }
+    const marketIds = new Set((mirror.rooms || []).filter(r => r.kind === 'market').map(r => r.id));
     for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) {
       const c = idx(x, y, z), m = g.mat[c];
       if (!m) { stairs(x, y, z, c); continue; }
@@ -184,6 +185,7 @@ export async function createTerrain({ scene, mirror, quality = 'medium' }) {
       const uvTop = cs.map(v => [v[0], v[2]]);
       if (topOpen) {
         let tl = look;
+        const market = above >= 0 && g.room[above] && marketIds.has(g.room[above]);   // a market square is paved
         const snowy = winter && g.top[z * W + x] === y && !(above >= 0 && g.flags[above] & (FL.ROAD | FL.ASH));
         if (snowy && roof) tl = [roofLook[0], roofLook[1], roofLook[2].map(v => v * 0.45 + 0.75)];
         else if (snowy && (natural || (above >= 0 && g.flags[above] & FL.GRASS))) tl = SNOW;
@@ -191,6 +193,7 @@ export async function createTerrain({ scene, mirror, quality = 'medium' }) {
         else if (above >= 0 && g.top[z * W + x] > y + 1 && (g.flags[above] & FL.GRASS || m === M.SOIL || m === M.SAND)) tl = mirror.race === 'dwarf' ? FLOOR : PLANKS;
         else if (above >= 0 && !natural) tl = look;
         else if (above >= 0 && g.room[above] && g.top[z * W + x] > y + 1 && (m === M.SOIL || m === M.SAND)) tl = PLANKS;
+        else if (market) tl = ROAD;
         else if (above >= 0) { const fl = g.flags[above]; const under = g.top[z * W + x] > y + 1; if (fl & FL.ROAD) tl = ROAD; else if (fl & FL.ASH) tl = ASH; else if (fl & FL.GRASS) tl = GRASS; else if (m !== M.SOIL && m !== M.SAND) tl = g.room[above] ? FLOOR : under || y < GROUND ? DUG : look; }
         // corner shade: darker where the next level up is solid round the corner
         const ao = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => { let n = 0; if (solid(x + (sx > 0 ? 1 : -1), y1, z)) n++; if (solid(x, y1, z + (sz > 0 ? 1 : -1))) n++; if (solid(x + (sx > 0 ? 1 : -1), y1, z + (sz > 0 ? 1 : -1))) n++; return 1 - n * 0.14; });

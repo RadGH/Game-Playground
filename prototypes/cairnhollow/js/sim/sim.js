@@ -19,6 +19,7 @@ import { lifeDay, lifeSeason, newYear, ageText, isElder, DAYS_PER_YEAR, makeChil
 import { settleArtefacts, giveArtefact, showArtefact, artLite, artefactOf, makeArtefact } from './artefacts.js';
 import { rankTick, rankWatch, rankVisitorDue, rankLeave, rankAsks, rankInfo, rankOf, welcomeRank } from './rank.js';
 import { memories, placeMonument, monumentRaised, monumentGone, monumentTick, monumentLite } from './monuments.js';
+import { placeRule, worksTick, marketDay, hasMarket, power } from './works.js';
 import { newCaravan, trade as tradeGood, price as goodPrice, GOODS } from './market.js';
 
 export const VERSION = 1;
@@ -293,7 +294,7 @@ export function createSim(data, T) {
     for (const p of S.people) runPerson(S, p);
     if (S.tick % 10 === 0) for (const p of S.people) if (!p.gone && !HOSTILE.has(p.kind)) { decayNeeds(S, p, 10 / T.dayTicks); }
     if (S.tick % 20 === 0) social();
-    if (S.tick % 50 === 25) { settleArtefacts(S); rankTick(S); rankWatch(S); monumentTick(S); }
+    if (S.tick % 50 === 25) { worksTick(S); settleArtefacts(S); rankTick(S); rankWatch(S); monumentTick(S); }
     if (S.tick % 50 === 0) { recount(); for (const p of S.people) if (!p.gone && !HOSTILE.has(p.kind)) { pruneThoughts(S, p); p.mood = moodOf(S, p).mood; if (p.kind === KIND.CITIZEN) S.lastWants.set(p.id, wants(S, p)); } }
     // threats
     if (S.pendingRaid && S.day >= S.pendingRaid.at) { spawnRaid(S.pendingRaid.n); S.pendingRaid = null; }
@@ -367,6 +368,9 @@ export function createSim(data, T) {
         if (p.unhappy >= S.T.leaveDays && !p.leaving && !S.cards.some(c => c.ev === 'leaving' && c.people.includes(p.id))) { const w = wants(S, p)[0]; raise(S, 'leaving', { a: p, want: w ? w.text.toLowerCase() : 'to be happier' }); p.unhappy = 0; }
       }
     }
+    // the market: goods sold to travellers; caravans come by on their own every few days
+    marketDay(S);
+    if (hasMarket(S) && !S.caravan && !S.cards.some(c => c.ev === 'caravan') && d % 5 === 0) raise(S, 'caravan', { from: S.rng.pick(S.data.talk.homes) });
     // a visitor of rank on the road
     { const key = rankVisitorDue(S); if (key) { const V = S.data.fame.visitors[key]; raise(S, 'rank_visitor', { key, cost: { meals: 10, drink: 10 }, vars: { vtext: V.text.replace(/\{town\}/g, S.name), asks: V.asks.map(a => S.data.fame.askText[a].toLowerCase()).join('; ') } }); } }
     // children grow
@@ -510,6 +514,7 @@ export function createSim(data, T) {
       if (!data.furniture.items[kind]) return { ok: false, why: 'No such piece' };
       if (data.furniture.items[kind].monument && !COMMANDS._monument) return { ok: false, why: 'Raise a monument from Build → Monuments' };
       if (!standable(S.g, cell, S.treeAt) || S.itemAt.has(cell) || S.orderAt.has(cell)) return { ok: false, why: 'That spot is taken' };
+      { const why = placeRule(S, kind, cell); if (why) return { ok: false, why }; }
       const it = addItem(kind, cell, false); addOrder({ type: 'build', cell, kind, item: it.id });
       return { ok: true };
     },
@@ -571,6 +576,23 @@ export function createSim(data, T) {
       for (const [job, kind, skill] of [['craft', 'goblet', 10], ['craft', 'lute', 8], ['smith', 'sword', 10], ['smith', 'shield', 8]]) { const a = makeArtefact(S, { maker: S.people[0], job, kind, skill, owner: 0 }); a.shown = true; }
       settleArtefacts(S); S.dirty.items = true; return { ok: true, cells: put };
     },
+    // testing / the screen walk: a water wheel on the nearest river bank, a lava forge by the nearest lava, a market square
+    worksDemo() {
+      const out = {}, w = S.g.spots.wagon, d = c => Math.abs(xOf(c) - xOf(w)) + Math.abs(zOf(c) - zOf(w)) + Math.abs(yOf(c) - yOf(w)) * 4;
+      const free = c => standable(S.g, c, S.treeAt) && !S.itemAt.has(c) && !S.orderAt.has(c) && !S.g.room[c] && !(S.g.flags[c] & FL.ROAD);
+      const near = (kind) => { let best = -1, bd = 1e9; for (let c = 0; c < N; c++) if (free(c) && !placeRule(S, kind, c)) { const k = d(c); if (k < bd) { bd = k; best = c; } } return best; };
+      for (const kind of ['water_wheel', 'lava_forge']) { const c = near(kind); if (c >= 0) { addItem(kind, c, true); out[kind] = c; } }
+      // the market: a 3 × 3 square of open ground near the wagon
+      for (let r = 4; r < 14 && !out.market; r++) for (const [ox, oz] of [[r, 0], [-r, 0], [0, r], [0, -r], [r, r], [-r, r]]) {
+        const x0 = xOf(w) + ox, z0 = zOf(w) + oz, y = yOf(w); const cells = [];
+        for (let dz = 0; dz < 3; dz++) for (let dx = 0; dx < 3; dx++) { const x = x0 + dx, z = z0 + dz; if (x < 0 || z < 0 || x >= W || z >= D) continue; const c = idx(x, y, z); if (free(c) && S.g.top[z * W + x] < y) cells.push(c); }
+        if (cells.length < 9) continue;
+        const rr = COMMANDS.room({ kind: 'market', cells }); if (!rr.ok) continue;
+        for (const [k, c] of [['market_stall', cells[0]], ['market_stall', cells[2]], ['market_stall', cells[6]], ['market_cross', cells[4]]]) addItem(k, c, true);
+        out.market = cells[4]; break;
+      }
+      worksTick(S); recount(); S.dirty.items = true; S.dirty.rooms = true; return { ok: true, ...out };
+    },
     // testing / the screen walk: fame for the ladder, a visitor of rank now
     fame({ add = 0 }) { S.fame += add; rankTick(S); return { ok: true, rank: rankOf(S) }; },
     vip({ key = 'minstrel', feast = false } = {}) { const p = welcomeRank(S, key, feast); return { ok: !!p, id: p?.id }; },
@@ -621,7 +643,7 @@ export function createSim(data, T) {
   }, ...frameBody(true) });
   function frameBody(all) {
     const out = { tick: S.tick, day: S.day, stock: { ...S.stock }, cap: S.cap, fame: Math.round(S.fame), weather: S.weather, storm: S.storm, flood: S.flood, threat: S.threat, gateShut: !!S.g.gateShut, floodShut: !!S.g.floodShut, mode: S.mode, caravan: S.caravan ? { ...S.caravan, prices: Object.fromEntries(Object.keys(GOODS).map(k => [k, [goodPrice(S, S.caravan, k, 'sell'), goodPrice(S, S.caravan, k, 'buy')]])) } : null, name: S.name,
-      people: S.people.map(lite), cards: S.cards, goal: sim.goal(), income: { ...S.income }, squads: S.squads, pendingRaid: !!S.pendingRaid, arts: (all || S.dirty.arts) ? (S.dirty.arts = false, (S.artefacts || []).map(a => artLite(S, a))) : undefined, mons: (all || S.dirty.items) ? (S.monuments || []).map(monumentLite) : undefined, rank: rankInfo(S), charter: !!S.charter, season: SEASONS[S.season % 4], year: Math.floor(S.day / DAYS_PER_YEAR) + 1, stats: S.stats };
+      people: S.people.map(lite), cards: S.cards, goal: sim.goal(), income: { ...S.income }, squads: S.squads, pendingRaid: !!S.pendingRaid, arts: (all || S.dirty.arts) ? (S.dirty.arts = false, (S.artefacts || []).map(a => artLite(S, a))) : undefined, mons: (all || S.dirty.items) ? (S.monuments || []).map(monumentLite) : undefined, power: power(S), market: hasMarket(S), rank: rankInfo(S), charter: !!S.charter, season: SEASONS[S.season % 4], year: Math.floor(S.day / DAYS_PER_YEAR) + 1, stats: S.stats };
     if (all || S.dirty.items) { out.items = [...S.items.values()].map(it => ({ ...it })); S.dirty.items = false; }
     if (all || S.dirty.rooms) { out.rooms = S.rooms.map(r => ({ id: r.id, kind: r.kind, cells: r.cells, works: r.works, quality: r.quality, tier: r.tier, lacks: r.lacks, level: r.level, shored: !!r.shored })); S.dirty.rooms = false; }
     if (all || S.dirty.orders) { out.orders = S.orders.map(o => ({ id: o.id, type: o.type, cell: o.cell, kind: o.kind, taker: o.taker, progress: Math.round(o.progress * 100) / 100, stuck: (o.unreachable || 0) > 2, wait: !!o.wait })); S.dirty.orders = false; }

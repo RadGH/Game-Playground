@@ -10,11 +10,16 @@ import { S_HELP } from './sim.js';
 
 export const hourOf = S => (S.day % 1) * 24;
 export const isNight = S => { const h = hourOf(S); return h >= 22 || h < 6; };
+export const isWinter = S => Math.floor(S.day / 6) % 4 === 3;
 export const isEvening = S => { const h = hourOf(S); return h >= 17 && h < 23; };
 const dist = (a, b) => Math.hypot(xOf(a) - xOf(b), zOf(a) - zOf(b)) + Math.abs(yOf(a) - yOf(b)) * 2;
 const near = (a, b, r) => dist(a, b) <= r;
 
-export function log(S, text, kind = 'info', cell = -1, who = 0) { S.log.push({ day: S.day, text, kind, cell, who }); if (S.log.length > 160) S.log.shift(); S.newLog.push(S.log[S.log.length - 1]); }
+export function log(S, text, kind = 'info', cell = -1, who = 0) {
+  S.log.push({ day: S.day, text, kind, cell, who }); if (S.log.length > 160) S.log.shift(); S.newLog.push(S.log[S.log.length - 1]);
+  // the season's weighty lines, for the chronicle (js/sim/chronicle.js)
+  if (kind !== 'info' && kind !== 'visitor') { (S.logAll ||= []).push({ n: S.logCount = (S.logCount || 0) + 1, day: S.day, text, kind }); if (S.logAll.length > 300) S.logAll.shift(); }
+}
 export function fx(S, t, cell, extra = {}) { S.fx.push({ t, cell, ...extra }); }
 
 // ------------------------------------------------------------------ getting there
@@ -270,6 +275,7 @@ function roomWork(S, p) {
     let job = K.job;
     if (!job) continue;
     if (job === 'farm' && busy(room, job) >= Math.ceil(room.cells.length / 6)) continue;
+    if (job === 'farm' && isWinter(S) && room.cells.some(c => yOf(c) > S.g.top[zOf(c) * W + xOf(c)])) continue;   // grain under the sky sleeps through winter
     const pop = S.people.filter(q => !q.gone && !HOSTILE.has(q.kind)).length;
     if (job === 'brew' && (st.crops < 2 || st.drink >= cap.drink || busy(room, job) || (st.drink >= Math.max(20, pop * 4) && st.crops < 30))) continue;
     if (job === 'cook' && (st.crops < 1 || st.meals >= cap.meals || busy(room, job) || (st.meals >= Math.max(20, pop * 4) && st.crops < 30))) continue;
@@ -345,7 +351,8 @@ function perform(S, p) {
 
 function sleptThought(S, p, t) {
   const it = S.items.get(t.bed);
-  if (p.cell >= 0 && yOf(p.cell) > S.g.top[zOf(p.cell) * W + xOf(p.cell)]) think(S, p, 'under_sky');
+  if (p.cell >= 0 && yOf(p.cell) > S.g.top[zOf(p.cell) * W + xOf(p.cell)]) think(S, p, isWinter(S) ? 'cold_night' : 'under_sky');
+  else if (isWinter(S) && S.lights.some(l => yOf(l.cell) === yOf(p.cell) && Math.abs(xOf(l.cell) - xOf(p.cell)) + Math.abs(zOf(l.cell) - zOf(p.cell)) <= 5)) think(S, p, 'warm_hearth');
   if (!it || it.cell !== p.cell) { think(S, p, 'slept_floor'); p.needs.room = Math.max(0, p.needs.room - 20); return; }
   const room = S.rooms.find(r => r.id === it.room);
   if (room && S.g.fkind[p.cell] === F.WATER && S.g.fluid[p.cell]) think(S, p, 'slept_wet');

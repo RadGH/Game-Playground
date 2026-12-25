@@ -47,6 +47,7 @@ function handle(m) {
     case 'person': reply(sim.S ? sim.person(m.pid) : null); break;
     case 'talks': reply(sim.S ? sim.S.talks.slice(-40) : []); break;
     case 'log': reply(sim.S ? sim.S.log.slice() : []); break;
+    case 'chronicle': reply(sim.chronicle()); break;
     case 'room': { const S = sim.S, r = S?.rooms.find(x => x.id === m.rid); if (!r) { reply(null); break; } reply({ ...r, cells: r.cells, sleepers: S.people.filter(p => !p.gone && p.bed && S.items.get(p.bed)?.room === r.id).map(p => ({ id: p.id, name: p.short })), workers: S.people.filter(p => !p.gone && p.task?.room === r.id).map(p => ({ id: p.id, name: p.short, task: sim.taskText(p) })), guests: S.people.filter(p => !p.gone && p.rent === r.id).map(p => ({ id: p.id, name: p.short })) }); break; }
     case 'tune': if (sim.S) Object.assign(sim.S.T, m.T); break;
     case 'step': for (let i = 0; i < (m.n || 1); i++) sim.step(); post(sim.frame()); reply(true); break;

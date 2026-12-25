@@ -343,6 +343,16 @@
    "text": "Rested among the trees",
    "mood": 3,
    "days": 1
+  },
+  "cold_night": {
+   "text": "Shivered through a winter night",
+   "mood": -7,
+   "days": 1
+  },
+  "warm_hearth": {
+   "text": "Slept warm by a fire in winter",
+   "mood": 3,
+   "days": 1
   }
  }
 }

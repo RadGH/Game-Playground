@@ -87,6 +87,8 @@ export function createFx({ scene, view, mirror, data }) {
         L.flame.add({ x: x + (R() - 0.5) * 0.2, y: y + h, z: z + (R() - 0.5) * 0.2, vx: 0, vy: 0.7 + R() * 0.4, vz: 0, life: 0, max: 0.45 + R() * 0.3, r: 1, g: 0.78, b: 0.45, a: 0.9, s: it.kind === 'candles' ? 0.18 : it.kind === 'hearth' || it.kind === 'campfire' ? 0.7 : 0.4, grow: -0.5 });
       }
       for (const c of lavaSpots) { if (yOf(c) > viewLevel || R() > dt * 0.8) continue; const [x, y, z] = c3(c); L.flame.add({ x: x + (R() - 0.5) * 1.6, y: y + 2.7, z: z + (R() - 0.5) * 1.6, vx: (R() - 0.5), vy: 2.4, vz: (R() - 0.5), rise: -5, life: 0, max: 0.9, r: 1, g: 0.55, b: 0.15, a: 1, s: 0.22 }); }
+      // snow drifting down over the surface in winter
+      if (mirror.season === 'Winter' && viewLevel >= GROUND) for (let i = 0; i < 8; i++) { const x = focus[0] + (R() - 0.5) * 80, z = focus[2] + (R() - 0.5) * 80; L.puff.add({ x, y: focus[1] + 26, z, vx: 0.6 + R(), vy: -2.2 - R(), vz: 0.3, life: 0, max: 9, r: 1, g: 1, b: 1, a: 0.85, s: 0.18, drag: 0 }); }
       // rain over the surface in a storm
       if (mirror.weather === 'storm' && viewLevel >= GROUND) for (let i = 0; i < 18; i++) { const x = focus[0] + (R() - 0.5) * 70, z = focus[2] + (R() - 0.5) * 70; L.rain.add({ x, y: focus[1] + 30, z, vx: 2, vy: -26, vz: 1, life: 0, max: 1.3, r: 0.8, g: 0.85, b: 0.95, a: 0.5, s: 0.9, drag: 0 }); }
       for (const l of Object.values(L)) l.update(dt);

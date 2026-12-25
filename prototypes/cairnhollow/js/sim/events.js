@@ -3,7 +3,7 @@
 //   storyteller(S)                  maybe start a story (called every sim step; cheap)
 //   raise(S, ev, ctx)               start a story now (migrants each season, gold found, a cavern breached, someone leaving)
 //   resolve(S, cardId, choiceId)    the player's choice
-import { KIND, GROUND, FL, M, W, D, yOf, xOf, zOf, idx } from './consts.js';
+import { KIND, GROUND, FL, M, W, D, BUILT, yOf, xOf, zOf, idx } from './consts.js';
 import { think } from './mind.js';
 import { log, fx, canAfford, pay, hurt } from './ai.js';
 
@@ -23,7 +23,7 @@ function prepare(S, ev, ctx = {}) {
     case 'wolves': if (S.threat || C.length < 4) return null; return { n: Math.max(2, Math.round((3 + Math.floor(S.day / 10)) * (S.mode === 'calm' ? 0.7 : 1))), cost: { wood: 8 } };
     case 'flood': return S.flood ? null : { cost: { stone: 8 } };
     case 'cave_in': {
-      const big = S.rooms.filter(rm => rm.cells.length >= 12 && !rm.shored && yOf(rm.cells[0]) < GROUND + 1 && rm.cells.every(c => S.g.mat[c + W * D]));
+      const big = S.rooms.filter(rm => rm.cells.length >= 12 && !rm.shored && yOf(rm.cells[0]) < GROUND + 1 && rm.cells.every(c => S.g.mat[c + W * D] && !BUILT.has(S.g.mat[c + W * D])));
       if (!big.length || !C.length) return null; const room = r.pick(big);
       return { room, a: r.pick(C), cost: { wood: 6 } };
     }

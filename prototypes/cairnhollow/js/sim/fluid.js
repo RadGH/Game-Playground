@@ -94,7 +94,7 @@ export function keepSources(g, spots, flood = 0) {
  * burnOut(i) (take away what burnt) }. g.fire[i] = fire steps left.
  */
 export function stepFire(g, rng, ev, hooks, T = {}) {
-  const spread = T.fireSpread ?? 0.035, fromLava = T.lavaIgnite ?? 0.05, last = [T.fireMin ?? 5, T.fireMax ?? 10];
+  const spread = (T.fireSpread ?? 0.035) * (hooks.winter ? 0.5 : 1), fromLava = T.lavaIgnite ?? 0.05, last = [T.fireMin ?? 5, T.fireMax ?? 10];
   const lit = [];
   for (let i = 0; i < N; i++) {
     if (g.fire[i]) {

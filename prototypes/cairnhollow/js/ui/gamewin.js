@@ -73,12 +73,21 @@ export function createGameWindows(app) {
           body.innerHTML = M.cards.length ? M.cards.map(c => `<button class="ch-list-row" data-card="${c.id}"><span class="face">${icon(c.icon || 'scroll', 22)}</span><span class="who"><b>${esc(c.title)}</b><span>${esc(c.text)}</span></span></button>`).join('') : '<p class="dim">No story is waiting for you.</p>';
           body.onclick = e => { const b = e.target.closest('[data-card]'); if (!b) return; const c = M.cards.find(x => x.id === +b.dataset.card); W.closeAll(); if (c) app.story.showCard(c); };
         } else {
-          const log = M.log.slice().reverse();
-          body.innerHTML = log.map(l => { const c = clock(l.day); return `<div class="ch-log-row ${l.kind}"><span class="t">${c.season.slice(0, 3)} ${c.dayOfSeason}, ${c.text}</span><span>${esc(l.text)}</span></div>`; }).join('') || '<p class="dim">Nothing has happened yet.</p>';
+          // the chronicle: a book, one chapter a season, written from what happened (js/sim/chronicle.js)
+          body.innerHTML = '<p class="dim">Opening the book…</p>';
+          app.host.chronicle().then(book => { if (!body.isConnected) return; const page = Math.min(app.chronPage ?? book.length - 1, book.length - 1); app.chronPage = page; body.innerHTML = bookHtml(book, page); body.onclick = e => { const b = e.target.closest('[data-page]'); if (!b) return; app.chronPage = +b.dataset.page; W.find('town')?.render(); }; });
         }
       } });
   }
 
+  function bookHtml(book, i) {
+    const ch = book[i]; if (!ch) return '<p class="dim">Nothing has happened yet.</p>';
+    const stat = (k, v) => `<div class="ch-book-stat"><b>${v}</b>${k}</div>`;
+    return `<div class="ch-book"><div class="ch-book-tabs">${book.map((c, k) => `<button class="ch-btn ch-small${k === i ? ' ch-primary' : ''}" data-page="${k}">${esc(c.name)}${c.open ? ' (now)' : ''}</button>`).join('')}</div>
+      <article class="ch-page"><h3>${esc(ch.name)}${ch.open ? '<small>still being written</small>' : ''}</h3><p class="ch-page-text">${esc(ch.text)}</p>
+        <div class="ch-book-stats">${stat('people', fmt(ch.to.pop))}${stat('mood', fmt(ch.to.mood))}${stat('fame', fmt(ch.to.fame))}${stat('coins', fmt(ch.to.coins))}</div>
+        ${ch.events.length ? `<h4>Remembered</h4><ul class="ch-page-list">${ch.events.map(l => { const c = clock(l.day); return `<li><span>Day ${c.dayOfSeason}</span> ${esc(l.text)}</li>`; }).join('')}</ul>` : '<p class="dim">A quiet season so far.</p>'}</article></div>`;
+  }
   function goals() {
     W.open({ id: 'goals', title: 'Getting started', size: 'narrow', render(body) {
       const g = M.goal;

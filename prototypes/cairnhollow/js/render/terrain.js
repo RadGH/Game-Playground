@@ -18,7 +18,7 @@ const LOOK = {
   [M.WALL]: ['stone', 1.8, [1, 0.97, 0.92]], [M.RUBBLE]: ['rock', 1.2, [0.8, 0.75, 0.7]],
   [M.TIMBER]: ['timber', 1.6, [1.05, 0.95, 0.85]], [M.LIVEWOOD]: ['wood', 1.4, [1.15, 1.3, 0.95]], [M.ROOF]: ['wood', 1.2, [1.1, 0.88, 0.72]],
 };
-const GRASS = ['soil', 3.2, [0.5, 0.84, 0.34]], ROAD = ['rock', 1.5, [1.0, 0.92, 0.8]], ASH = ['ash', 1.6, [0.7, 0.62, 0.6]], FLOOR = ['dark-stone', 2.2, [1.0, 0.94, 0.86]], DUG = ['rock', 1.8, [0.86, 0.76, 0.66]], CAP = ['rock', 2.0, [0.86, 0.76, 0.66]], PLANKS = ['wood', 1.6, [1.05, 0.92, 0.8]];
+const GRASS = ['soil', 3.2, [0.5, 0.84, 0.34]], ROAD = ['rock', 1.5, [1.0, 0.92, 0.8]], ASH = ['ash', 1.6, [0.7, 0.62, 0.6]], FLOOR = ['dark-stone', 2.2, [1.0, 0.94, 0.86]], DUG = ['rock', 1.8, [0.86, 0.76, 0.66]], CAP = ['rock', 2.0, [0.86, 0.76, 0.66]], SNOW = ['wax', 2.6, [1.18, 1.22, 1.3]], PLANKS = ['wood', 1.6, [1.05, 0.92, 0.8]];
 
 function hash3(x, y, z) { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 
@@ -52,7 +52,7 @@ export async function createTerrain({ scene, mirror, quality = 'medium' }) {
 
   const group = new THREE.Group(); group.name = 'ground'; scene.add(group);
   const levels = [];      // y → { main, cap, air: Int32Array (per vertex: the open cell lighting it) }
-  let view = H - 1;
+  let view = H - 1, lastSeason = null;
   let light = new Float32Array(N * 3);     // baked light per open cell (re-made when the map size changes)
 
   // ---------------------------------------------------------- light: BFS from each source through open cells on its level
@@ -99,6 +99,7 @@ export async function createTerrain({ scene, mirror, quality = 'medium' }) {
     for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) { if (g.mat[idx(x, y, z)] !== M.ROOF) { rd[z * W + x] = 0; rq.push(z * W + x); } }
     for (let h = 0; h < rq.length; h++) { const k = rq[h], x = k % W, z = Math.floor(k / W); for (const [dx, dz] of CARD) { const nx = x + dx, nz = z + dz; if (nx < 0 || nz < 0 || nx >= W || nz >= D) continue; const j = nz * W + nx; if (rd[j] < 0) { rd[j] = rd[k] + 1; rq.push(j); } } }
     const ridge = (cx, cz) => { let m = 99; for (const [ox, oz] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]) { const x = cx + ox, z = cz + oz; m = Math.min(m, x < 0 || z < 0 || x >= W || z >= D ? 0 : rd[z * W + x]); } return m; };
+    const winter = mirror.season === 'Winter';
     const roofLook = mirror.race === 'elf' ? ['moss', 1.3, [0.95, 1.1, 0.85]] : mirror.race === 'human' ? ['leather', 1.6, [1.05, 0.62, 0.48]] : ['stone', 1.6, [0.85, 0.82, 0.8]];
     const solid = (x, yy, z) => x < 0 || z < 0 || x >= W || z >= D || yy < 0 ? true : yy >= H ? false : g.mat[idx(x, yy, z)] !== 0;
     const inMap = (x, z) => x >= 0 && z >= 0 && x < W && z < D;
@@ -183,7 +184,10 @@ export async function createTerrain({ scene, mirror, quality = 'medium' }) {
       const uvTop = cs.map(v => [v[0], v[2]]);
       if (topOpen) {
         let tl = look;
-        if (roof) tl = roofLook;
+        const snowy = winter && g.top[z * W + x] === y && !(above >= 0 && g.flags[above] & (FL.ROAD | FL.ASH));
+        if (snowy && roof) tl = [roofLook[0], roofLook[1], roofLook[2].map(v => v * 0.45 + 0.75)];
+        else if (snowy && (natural || (above >= 0 && g.flags[above] & FL.GRASS))) tl = SNOW;
+        else if (roof) tl = roofLook;
         else if (above >= 0 && g.top[z * W + x] > y + 1 && (g.flags[above] & FL.GRASS || m === M.SOIL || m === M.SAND)) tl = mirror.race === 'dwarf' ? FLOOR : PLANKS;
         else if (above >= 0 && !natural) tl = look;
         else if (above >= 0 && g.room[above] && g.top[z * W + x] > y + 1 && (m === M.SOIL || m === M.SAND)) tl = PLANKS;
@@ -295,6 +299,7 @@ export async function createTerrain({ scene, mirror, quality = 'medium' }) {
     update(force = false) {
       if (!mirror.g) return;
       let relit = false;
+      if (mirror.season !== lastSeason) { lastSeason = mirror.season; force = true; }
       if (mirror.itemsDirty || mirror.lavaMoved || force) { computeLight(); relit = true; mirror.lavaMoved = false; }
       if (force) { for (let y = 0; y < H; y++) mirror.dirtyLevels.add(y); for (const L of levels) if (L) for (const k of ["main", "cap"]) { group.remove(L[k]); L[k].geometry.dispose(); } levels.length = 0; }
       const list = [...mirror.dirtyLevels]; mirror.dirtyLevels.clear();

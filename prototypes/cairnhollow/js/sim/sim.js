@@ -14,6 +14,7 @@ import { runPerson, log, fx, setTask, pay, canAfford, claimBed, hourOf, isNight 
 import { roomQuality, roomLacks, furnishPlan, canFarm, roomItems } from './rooms.js';
 import { talk } from './social.js';
 import { storyteller, raise, resolve } from './events.js';
+import { openChapter, closeChapter, writeChapter, snapshot } from './chronicle.js';
 
 export const VERSION = 1;
 
@@ -38,6 +39,7 @@ export function createSim(data, T) {
     // a mix of skills among the founders: make sure someone can dig, build, farm and brew
     const need = ['mining', 'building', 'farming', 'brewing'];
     need.forEach((s, i) => { const p = S.people[i]; if (p && p.skills[s] < 5) p.skills[s] = 5 + (i % 3); });
+    openChapter(S);
     log(S, `${R.name} arrive in the valley and name it ${name}.`, 'good', wagon);
     prime();
     return S;
@@ -266,7 +268,7 @@ export function createSim(data, T) {
     if (S.storm > 0) { S.storm = Math.max(0, S.storm - 1 / T.dayTicks); if (!S.storm) S.weather = 'clear'; }
     if (S.tick % T.waterEvery === 0) { keepSources(g, g.spots, S.flood > 0 ? Math.min(1, S.flood * 3) * S.floodPower : 0); stepFluid(g, F.WATER, S.rng, ev, T); S.fluidDirty = true; }
     if (S.tick % T.lavaEvery === 0) { stepFluid(g, F.LAVA, S.rng, ev, T); S.fluidDirty = true; }
-    if (S.tick % T.fireEvery === 0) { stepFire(g, S.rng, ev, { burns, burnOut, raining: c => S.storm > 0 && yOf(c) >= GROUND && g.top[zOf(c) * W + xOf(c)] < yOf(c) }, T); }
+    if (S.tick % T.fireEvery === 0) { stepFire(g, S.rng, ev, { burns, burnOut, winter: S.season % 4 === 3, raining: c => S.storm > 0 && yOf(c) >= GROUND && g.top[zOf(c) * W + xOf(c)] < yOf(c) }, T); }
     for (const e of ev) {
       if (e.t === 'obsidian') { S.dirty.cells.add(e.cell); fx(S, 'steam', e.cell); }
       else if (e.t === 'steam') { fx(S, 'steam', e.cell); if (S.rng.chance(0.2)) S.sound.push('steam.hiss'); }
@@ -352,8 +354,10 @@ export function createSim(data, T) {
     // seasons: migrants, wages
     const season = Math.floor(d / DAYS_PER_SEASON);
     if (season !== S.season) {
+      closeChapter(S, S.season);
       S.season = season;
       log(S, `${SEASONS[season % 4]} has come to ${S.name}.`, 'info');
+      if (season % 4 === 3) log(S, 'Snow covers the valley. Grain under the sky sleeps until spring; a hearth keeps the halls warm.', 'warn');
       for (const p of S.people) if (p.kind === KIND.MERC && !p.gone) {
         if (S.stock.coins >= S.T.mercWage) { S.stock.coins -= S.T.mercWage; think(S, p, 'hired_pay'); }
         else { think(S, p, 'unpaid'); p.loyalty = (p.loyalty ?? 3) - 1; if (p.loyalty <= 0 || p.stats.greed >= 7) { p.leaving = true; p.task = null; log(S, `${p.short} left: their wage was not paid.`, 'bad', p.cell, p.id); } }
@@ -514,6 +518,7 @@ export function createSim(data, T) {
     // testing / the screen walk / the card picture: add to the stores, jump to an hour
     give({ stock = {} }) { for (const [k, v] of Object.entries(stock)) if (k in S.stock) S.stock[k] += v; recount(); return { ok: true }; },
     hour({ h }) { S.day = Math.floor(S.day) + (h / 24); return { ok: true }; },
+    skipTo({ day }) { S.day = day; S.season = Math.floor(day / DAYS_PER_SEASON); return { ok: true }; },
     // testing / the screen walk: start a story now
     story({ ev }) { const map = { raiders: () => raise(S, 'raiders', { n: 3, cost: { coins: 30 } }), lurkers: () => raise(S, 'lurkers', { n: 2, breach: [], cost: { stone: 3 } }) }; const c = map[ev] ? map[ev]() : raise(S, ev, ev === 'migrants' ? { n: 3 } : null); return { ok: !!c }; },
   };
@@ -578,7 +583,7 @@ export function createSim(data, T) {
     trees: S.g.trees, people: S.people.filter(p => !p.gone).map(p => ({ ...p, path: null, task: null })),
     items: [...S.items.values()], rooms: S.rooms, orders: S.orders.map(o => ({ ...o, taker: 0 })),
     stock: S.stock, income: S.income, fame: S.fame, flood: S.flood, floodPower: S.floodPower, storm: S.storm, weather: S.weather, threat: S.threat, pendingRaid: S.pendingRaid, pendingLurkers: S.pendingLurkers,
-    squads: S.squads, log: S.log.slice(-80), cards: S.cards, cardCtx: [...S.cardCtx].map(([k, c]) => [k, { ...c, a: c.a?.id, b: c.b?.id, room: c.room?.id, aHeld: c.a?.held ? { ...c.a } : null }]), nextCard: S.nextCard,
+    chronicle: S.chronicle || [], chapterStart: S.chapterStart, logAll: S.logAll || [], logCount: S.logCount || 0, squads: S.squads, log: S.log.slice(-80), cards: S.cards, cardCtx: [...S.cardCtx].map(([k, c]) => [k, { ...c, a: c.a?.id, b: c.b?.id, room: c.room?.id, aHeld: c.a?.held ? { ...c.a } : null }]), nextCard: S.nextCard,
     talks: S.talks.slice(-30), lastStory: S.lastStory, nextStory: S.nextStory, nextVisitor: S.nextVisitor, cavernOpen: S.cavernOpen, goldFound: S.goldFound,
     dug: S.dug, goals: S.goals, season: S.season, nextId: S.nextId, nextItem: S.nextItem, nextRoom: S.nextRoom, nextOrder: S.nextOrder, stats: S.stats,
   });
@@ -593,7 +598,7 @@ export function createSim(data, T) {
     S = base(sv.seed, sv.race, sv.mode, sv.name, g);
     S.rng.state = sv.rng;
     Object.assign(S, { tick: sv.tick, day: sv.day, stock: sv.stock, income: sv.income || S.income, fame: sv.fame, flood: sv.flood, floodPower: sv.floodPower ?? 1, storm: sv.storm, weather: sv.weather, threat: sv.threat, pendingRaid: sv.pendingRaid, pendingLurkers: sv.pendingLurkers,
-      squads: sv.squads, log: sv.log, talks: sv.talks || [], lastStory: sv.lastStory, nextStory: sv.nextStory, nextVisitor: sv.nextVisitor, cavernOpen: sv.cavernOpen, goldFound: sv.goldFound,
+      chronicle: sv.chronicle || [], chapterStart: sv.chapterStart, logAll: sv.logAll || [], logCount: sv.logCount || 0, squads: sv.squads, log: sv.log, talks: sv.talks || [], lastStory: sv.lastStory, nextStory: sv.nextStory, nextVisitor: sv.nextVisitor, cavernOpen: sv.cavernOpen, goldFound: sv.goldFound,
       dug: sv.dug, goals: sv.goals, season: sv.season, nextId: sv.nextId, nextItem: sv.nextItem, nextRoom: sv.nextRoom, nextOrder: sv.nextOrder, stats: sv.stats || S.stats, nextCard: sv.nextCard || 0 });
     S.people = sv.people.map(p => ({ ...p, path: null, task: null }));
     for (const it of sv.items) { S.items.set(it.id, it); S.itemAt.set(it.cell, it.id); }
@@ -604,6 +609,7 @@ export function createSim(data, T) {
     prime();
     return S;
   };
+  sim.chronicle = () => { if (!S) return []; const now = { season: S.season, name: `${SEASONS[S.season % 4]}, year ${Math.floor(S.season / 4) + 1}`, from: S.chapterStart || snapshot(S), to: snapshot(S), open: true, weddings: 0, deaths: 0, raidsBeaten: 0, events: (S.logAll || []).filter(l => l.n > (S.chapterStart?.logFrom || 0)).slice(-14) }; now.text = writeChapter(now); return [...(S.chronicle || []), now]; };
   sim.setTuning = (T2) => { if (S) S.T = T2; };
   sim.levelName = levelName;
   return sim;

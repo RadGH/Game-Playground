@@ -19,7 +19,7 @@ const LOOK = {
   [M.WALL]: ['stone', 1.8, [1, 0.97, 0.92]], [M.RUBBLE]: ['rock', 1.2, [0.8, 0.75, 0.7]],
   [M.TIMBER]: ['timber', 1.6, [1.05, 0.95, 0.85]], [M.LIVEWOOD]: ['wood', 1.4, [1.15, 1.3, 0.95]], [M.ROOF]: ['wood', 1.2, [1.1, 0.88, 0.72]],
 };
-const GRASS = ['soil', 3.2, [0.5, 0.84, 0.34]], ROAD = ['leather', 2.4, [0.9, 0.85, 0.78]], ASH = ['ash', 1.6, [0.7, 0.62, 0.6]], FLOOR = ['dark-stone', 2.2, [1.0, 0.94, 0.86]], DUG = ['rock', 1.8, [0.86, 0.76, 0.66]], CAP = ['rock', 2.0, [0.86, 0.76, 0.66]];
+const GRASS = ['soil', 3.2, [0.5, 0.84, 0.34]], ROAD = ['rock', 1.5, [1.0, 0.92, 0.8]], ASH = ['ash', 1.6, [0.7, 0.62, 0.6]], FLOOR = ['dark-stone', 2.2, [1.0, 0.94, 0.86]], DUG = ['rock', 1.8, [0.86, 0.76, 0.66]], CAP = ['rock', 2.0, [0.86, 0.76, 0.66]], PLANKS = ['wood', 1.6, [1.05, 0.92, 0.8]];
 
 function hash3(x, y, z) { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 
@@ -117,22 +117,75 @@ export async function createTerrain({ scene, mirror, quality = 'medium' }) {
       }
     }
     const main = [P, NR, UV, TL, C, B, AIR], cap = [capP, capNR, capUV, capTL, capC, capB, capAIR];
+    // a box in world metres (no bottom), every face on the atlas in real-scale repeats
+    function box(x0, y0, z0, x1, y1, z1, look, tint, air) {
+      const n = [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]];
+      quad(main, [n[0], n[3], n[2], n[1]], [0, 1, 0], look, [[x0, z0], [x0, z1], [x1, z1], [x1, z0]], tint, air);
+      const sides = [[[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [1, 0, 0]], [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-1, 0, 0]], [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1]], [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [0, 0, -1]]];
+      for (const [a, b, c2, d, nn] of sides) { const along = nn[0] !== 0 ? 2 : 0; quad(main, [a, b, c2, d], nn, look, [a, b, c2, d].map(v => [v[along], v[1]]), tint * 0.92, air, [0.82, 0.82, 1, 1]); }
+    }
+    // a raised wall tile drawn as a built wall: stone footing, a post at the middle, planks (humans) or bark and leaves
+    // (elves) along the line to each neighbouring wall, a top beam, and now and then a window with open shutters
+    function builtWall(x, y, z, c, m) {
+      const elf = m === M.LIVEWOOD, by = y * LEVEL, cx = x * TILE + 1, cz = z * TILE + 1;
+      const wallAt = (dx, dz) => { const nx = x + dx, nz = z + dz; if (nx < 0 || nz < 0 || nx >= W || nz >= D) return false; const j = idx(nx, y, nz); return g.mat[j] === M.TIMBER || g.mat[j] === M.LIVEWOOD || g.mat[j] === M.WALL || g.struct[j] === 1 || g.struct[j] === 2; };
+      let air = -1; for (const [dx, dz] of CARD) { const nx = x + dx, nz = z + dz; if (nx >= 0 && nz >= 0 && nx < W && nz < D && !g.mat[idx(nx, y, nz)]) { air = idx(nx, y, nz); break; } }
+      const arms = CARD.filter(([dx, dz]) => wallAt(dx, dz));
+      const T = 0.26, H1 = LEVEL;          // half thickness, full height
+      const BODY = elf ? ['wood', 1.1, [1.0, 0.86, 0.66]] : ['timber', 1.2, [1.0, 0.9, 0.8]];
+      const BEAM = elf ? ['moss', 1.4, [0.85, 1.1, 0.75]] : ['wood', 0.9, [0.62, 0.48, 0.38]];
+      const FOOT = ['stone', 0.9, [0.95, 0.92, 0.88]], POST = elf ? ['wood', 0.8, [0.8, 0.66, 0.5]] : ['wood', 0.8, [0.55, 0.42, 0.33]];
+      const straight = arms.length === 2 && arms[0][0] === -arms[1][0] && arms[0][1] === -arms[1][1];
+      const win = straight && !elf && (((x * 7 + z * 13) % 5) < 2);
+      const list = arms.length ? arms : [[1, 0], [-1, 0]];
+      for (const [dx, dz] of list) {
+        // the arm runs from the middle of the tile to its edge
+        const ax0 = dx < 0 ? cx - 1 : dx > 0 ? cx : cx - T, ax1 = dx > 0 ? cx + 1 : dx < 0 ? cx : cx + T;
+        const az0 = dz < 0 ? cz - 1 : dz > 0 ? cz : cz - T, az1 = dz > 0 ? cz + 1 : dz < 0 ? cz : cz + T;
+        if (!elf) box(ax0 - (dz ? 0.08 : 0), by, az0 - (dx ? 0.08 : 0), ax1 + (dz ? 0.08 : 0), by + 0.5, az1 + (dx ? 0.08 : 0), FOOT, 1, air);
+        const b0 = elf ? by : by + 0.5;
+        if (win) {
+          box(ax0, b0, az0, ax1, by + 1.25, az1, BODY, 1, air);
+          box(ax0, by + 2.15, az0, ax1, H1 + by - 0.3, az1, BODY, 1, air);
+          box(ax0 - (dz ? 0.04 : 0), by + 1.2, az0 - (dx ? 0.04 : 0), ax1 + (dz ? 0.04 : 0), by + 1.3, az1 + (dx ? 0.04 : 0), POST, 1, air);   // sill
+        } else box(ax0, b0, az0, ax1, H1 + by - 0.3, az1, BODY, 1, air);
+        box(ax0 - (dz ? 0.06 : 0), by + H1 - 0.3, az0 - (dx ? 0.06 : 0), ax1 + (dz ? 0.06 : 0), by + H1, az1 + (dx ? 0.06 : 0), BEAM, 1, air);
+      }
+      if (win) {
+        // two shutters folded open, painted, on the outer face
+        const [dx, dz] = list[0], side = (x + z) % 2 ? 1 : -1, col = [[0.55, 0.9, 0.6], [0.55, 0.7, 1.05], [1.05, 0.6, 0.5]][(x * 3 + z) % 3];
+        const SH = ['cloth', 0.6, col];
+        for (const s2 of [-1, 1]) {
+          if (dx) { const zz = cz + side * (T + 0.03); box(cx + s2 * 0.45 - 0.22, by + 1.3, zz - 0.03, cx + s2 * 0.45 + 0.22, by + 2.1, zz + 0.03, SH, 1, air); }
+          else { const xx = cx + side * (T + 0.03); box(xx - 0.03, by + 1.3, cz + s2 * 0.45 - 0.22, xx + 0.03, by + 2.1, cz + s2 * 0.45 + 0.22, SH, 1, air); }
+        }
+      }
+      // the post (elves: a living trunk, wider at the foot)
+      const pw = elf ? 0.42 : 0.34;
+      if (elf) box(cx - pw - 0.12, by, cz - pw - 0.12, cx + pw + 0.12, by + 0.5, cz + pw + 0.12, POST, 1, air);
+      box(cx - pw, by + (elf ? 0 : 0.5), cz - pw, cx + pw, by + H1 + 0.12, cz + pw, POST, 1, air);
+      // elves: leaves on top of the living wall
+      if (elf && ((x + z * 3) % 2 === 0)) box(cx - 0.7, by + H1 - 0.1, cz - 0.7, cx + 0.7, by + H1 + 0.55, cz + 0.7, ['moss', 1.2, [0.9, 1.15, 0.8]], 1.1, air);
+    }
     for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) {
       const c = idx(x, y, z), m = g.mat[c];
       if (!m) { stairs(x, y, z, c); continue; }
+      if (m === M.TIMBER || m === M.LIVEWOOD) { builtWall(x, y, z, c, m); continue; }
       const natural = m !== M.WALL && m !== M.TIMBER && m !== M.ROOF && m !== M.LIVEWOOD;
       const roof = m === M.ROOF, thin = v => { if (roof) { const cx = Math.round(v[0] / TILE), cz = Math.round(v[2] / TILE); v[1] = y * LEVEL + 0.35 + Math.min(3, ridge(cx, cz)) * 1.35; } return v; };
       const look = LOOK[m] || LOOK[M.STONE];
       const y1 = y + 1;
       // top face
       const above = y1 < H ? idx(x, y1, z) : -1;
-      const topOpen = y1 >= H || !g.mat[above];
+      const topOpen = y1 >= H || !g.mat[above] || g.mat[above] === M.TIMBER || g.mat[above] === M.LIVEWOOD;
       const cs = [corner(x, y1, z, natural), corner(x + 1, y1, z, natural), corner(x + 1, y1, z + 1, natural), corner(x, y1, z + 1, natural)].map(thin);
       const uvTop = cs.map(v => [v[0], v[2]]);
       if (topOpen) {
         let tl = look;
         if (roof) tl = roofLook;
+        else if (above >= 0 && g.top[z * W + x] > y + 1 && (g.flags[above] & FL.GRASS || m === M.SOIL || m === M.SAND)) tl = mirror.race === 'dwarf' ? FLOOR : PLANKS;
         else if (above >= 0 && !natural) tl = look;
+        else if (above >= 0 && g.room[above] && g.top[z * W + x] > y + 1 && (m === M.SOIL || m === M.SAND)) tl = PLANKS;
         else if (above >= 0) { const fl = g.flags[above]; const under = g.top[z * W + x] > y + 1; if (fl & FL.ROAD) tl = ROAD; else if (fl & FL.ASH) tl = ASH; else if (fl & FL.GRASS) tl = GRASS; else if (m !== M.SOIL && m !== M.SAND) tl = g.room[above] ? FLOOR : under || y < GROUND ? DUG : look; }
         // corner shade: darker where the next level up is solid round the corner
         const ao = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => { let n = 0; if (solid(x + (sx > 0 ? 1 : -1), y1, z)) n++; if (solid(x, y1, z + (sz > 0 ? 1 : -1))) n++; if (solid(x + (sx > 0 ? 1 : -1), y1, z + (sz > 0 ? 1 : -1))) n++; return 1 - n * 0.14; });

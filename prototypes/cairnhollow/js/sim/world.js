@@ -123,6 +123,7 @@ export function standable(g, i, treeAt = null) {
   if (!floor && stairTop && !(y > 0 && g.flags[i - W * D] & FL.STAIRS)) return false;
   if (g.fluid[i] && (g.fkind[i] === F.LAVA || g.fluid[i] >= 4)) return false;
   if (g.struct[i] === S.GATE && g.gateShut) return false;
+  if (g.struct[i] === S.FLOODGATE && g.floodShut) return false;
   if (treeAt && treeAt.has(i)) return false;
   return true;
 }

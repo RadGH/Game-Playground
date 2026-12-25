@@ -13,6 +13,7 @@ export const TOOLS = {
   door: { id: 'door', name: 'Door', icon: 'door-closed', hint: '1 wood', colour: 0xd8b070 },
   gate: { id: 'gate', name: 'Gate', icon: 'castle', hint: '2 stone; shut it in a raid', colour: 0xd8b070 },
   remove: { id: 'remove', name: 'Remove', icon: 'eraser', box: true, hint: 'Furniture, walls, doors, plans', colour: 0xff5a4a },
+  floodgate: { id: 'floodgate', name: 'Floodgate', icon: 'waves', hint: '2 stone, 1 ore; holds water and lava when shut', colour: 0x6ac8ff },
   station: { id: 'station', name: 'Station the squad', icon: 'flag', hint: 'Where soldiers wait in a raid', colour: 0xff8a8a },
 };
 
@@ -69,7 +70,7 @@ export function createTools(app) {
     const a = anchorOf(pick(x, y)); if (!a) return;
     let r;
     if (tool.id === 'stairs') r = await app.host.command({ type: 'stairs', cell: standable(a.c) ? a.c : a.c + W * D });
-    else if (tool.id === 'door' || tool.id === 'gate') r = await app.host.command({ type: tool.id, cell: a.c });
+    else if (tool.id === 'door' || tool.id === 'gate' || tool.id === 'floodgate') r = await app.host.command({ type: tool.id, cell: a.c });
     else if (tool.id === 'station') { r = await app.host.command({ type: 'station', squad: 1, cell: a.c }); if (r.ok) { app.toast('The squad will wait there in a raid'); set(null); } }
     else if (tool.place) r = await app.host.command({ type: 'place', kind: tool.kind, cell: a.c });
     if (r && !r.ok) app.toast(r.why || 'That can’t be done there', 'bad'); else if (r) app.audio.play('build.place');

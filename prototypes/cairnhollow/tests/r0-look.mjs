@@ -30,7 +30,7 @@ async function session(kind) {
   await page.waitForTimeout(1500); await shot('01-title');
   // a new settlement, the way a player starts one
   await press('[data-t="new"]'); await page.waitForTimeout(1800); await shot('02-new');
-  check(`${kind}: elves and humans are shown as coming next`, await page.locator('.ch-race:disabled').count() === 2);
+  check(`${kind}: all three peoples can be chosen`, await page.locator('.ch-race:disabled').count() === 0 && await page.locator('.ch-race').count() === 3);
   await page.locator('[data-setname]').fill('Ironvale');
   await press('[data-start]');
   await page.waitForFunction(() => window.gameEye.state().mode === 'play' && !window.gameEye.state().loading, null, { timeout: 60000 });

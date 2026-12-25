@@ -4,7 +4,7 @@
 //   sim.step()                            one sim step (10 a game second at 1×)
 //   sim.command(cmd) → { ok, why? }       the player's orders (see COMMANDS below)
 //   sim.full() → the whole state for a page mirror · sim.frame() → what changed since the last frame
-import { W, D, H, N, GROUND, M, MAT, F, FL, S as ST, KIND, HOSTILE, NEEDS, STOCK, SEASONS, DAYS_PER_SEASON, idx, xOf, yOf, zOf, levelName } from './consts.js';
+import { BUILT, W, D, H, N, GROUND, M, MAT, F, FL, S as ST, KIND, HOSTILE, NEEDS, STOCK, SEASONS, DAYS_PER_SEASON, idx, xOf, yOf, zOf, levelName } from './consts.js';
 import { makeRng, hash } from './rng.js';
 import { generateWorld, standable, around6, surfaceY } from './world.js';
 import { stepFluid, stepFire, keepSources } from './fluid.js';
@@ -18,6 +18,7 @@ import { storyteller, raise, resolve } from './events.js';
 const LAYER = W * D;
 export const VERSION = 1;
 
+export const S_HELP = { wallCost: m => (m === 11 ? { stone: 1 } : m === 14 ? {} : { wood: 1 }) };
 export function createSim(data, T) {
   let S = null;
   const sim = { get S() { return S; } };
@@ -48,7 +49,7 @@ export function createSim(data, T) {
       treeAt, tick: 0, day: 0.3, people: [], nextId: 0,
       items: new Map(), itemAt: new Map(), nextItem: 0,
       rooms: [], nextRoom: 0, orders: [], orderById: new Map(), orderAt: new Map(), nextOrder: 0,
-      stock: { stone: 10, wood: 40, ore: 0, gold: 0, gems: 0, crops: 30, meals: 24, drink: 30, goods: 0, coins: 60 },
+      stock: { stone: 10, wood: 40, ore: 0, gold: 0, gems: 0, crops: 30, meals: 24, drink: 30, goods: 0, gear: 0, coins: 60, ...(data.races.races[race]?.stock || {}) },
       income: { rooms: 0, drinks: 0, trade: 0 }, cap: {}, lights: [],
       fame: 10, flood: 0, floodPower: 1, storm: 0, weather: 'clear', threat: false, pendingRaid: null, pendingLurkers: null,
       squads: [{ id: 1, name: 'The Watch', station: -1 }], log: [], newLog: [], cards: [], cardCtx: new Map(), nextCard: 0,
@@ -65,7 +66,7 @@ export function createSim(data, T) {
   }
   /** Wire the helpers the other sim files call through S. */
   function prime() {
-    Object.assign(S, { finishOrder, addOrder, setMat, removeItem, spawnVisitor, addVisitor, makeNewcomer, addCitizen, spawnLurkers, giveItem });
+    Object.assign(S, { finishOrder, addOrder, setMat, removeItem, spawnVisitor, addVisitor, makeNewcomer, addCitizen, spawnLurkers, spawnBeasts, giveItem });
     recount();
   }
 
@@ -124,6 +125,7 @@ export function createSim(data, T) {
       }
       case 'cut': {
         const t = S.treeAt.get(c);
+        if (t && S.race === 'elf') for (const q of S.people) if (q.kind === KIND.CITIZEN && q.race === 'elf' && !q.gone) think(S, q, 'tree_felled');
         if (t) { S.treeAt.delete(c); S.g.trees = S.g.trees.filter(x => x !== t); S.stock.wood = Math.min(S.cap.wood, S.stock.wood + S.T.woodPerTree); S.dirty.trees = true; fx(S, 'fell', c, { species: t.species }); S.sound.push('wood.chop'); }
         break;
       }
@@ -134,25 +136,31 @@ export function createSim(data, T) {
         else if (it) { o.progress = 0.9; o.wait = true; return; }   // waits for materials
         break;
       }
-      case 'wall': if (S.stock.stone >= 1 && !S.g.mat[c]) { S.stock.stone--; for (const q of S.people) if (q.cell === c) { q.cell = c + LAYER < N && standable(S.g, c + LAYER) ? c + LAYER : q.cell; } const it = S.itemAt.get(c); if (it) removeItem(it); setMat(c, M.WALL); S.sound.push('build.place'); } break;
+      case 'wall': { const wm = o.mat || M.WALL, cost = wallCost(wm); if (!S.g.mat[c] && canAfford(S, cost)) { pay(S, cost); for (const q of S.people) if (q.cell === c) { q.cell = c + LAYER < N && standable(S.g, c + LAYER) ? c + LAYER : q.cell; } const it = S.itemAt.get(c); if (it) removeItem(it); setMat(c, wm); S.sound.push('build.place'); } break; }
+      case 'roof': if (!S.g.mat[c] && canAfford(S, wallCost(M.ROOF))) { pay(S, wallCost(M.ROOF)); setMat(c, M.ROOF); S.sound.push('build.place'); } break;
+      case 'floodgate': if (canAfford(S, { stone: 2, ore: 1 })) { pay(S, { stone: 2, ore: 1 }); S.g.struct[c] = ST.FLOODGATE; S.dirty.cells.add(c); S.sound.push('build.place'); } break;
       case 'door': if (S.stock.wood >= 1) { S.stock.wood--; S.g.struct[c] = ST.DOOR; S.dirty.cells.add(c); S.sound.push('build.place'); } break;
       case 'gate': if (S.stock.stone >= 2) { S.stock.stone -= 2; S.g.struct[c] = ST.GATE; S.dirty.cells.add(c); S.sound.push('build.place'); } break;
       case 'remove': {
         const id = S.itemAt.get(c);
         if (id) { const it = S.items.get(id); const cost = data.furniture.items[it.kind]?.cost || {}; for (const [k, v] of Object.entries(cost)) S.stock[k] = (S.stock[k] || 0) + Math.floor(v / 2); removeItem(id); }
         else if (S.g.struct[c]) { S.g.struct[c] = 0; S.dirty.cells.add(c); }
-        else if (S.g.mat[c] === M.WALL) { setMat(c, M.AIR); S.stock.stone++; }
+        else if (BUILT.has(S.g.mat[c])) { const m0 = S.g.mat[c]; setMat(c, M.AIR); if (m0 === M.WALL) S.stock.stone++; else S.stock.wood++; }
         break;
       }
     }
     dropOrder(o);
   }
+  const raceWall = () => S.race === 'human' ? M.TIMBER : S.race === 'elf' ? M.LIVEWOOD : M.WALL;
+  function wallCost(m) { return m === M.WALL ? { stone: 1 } : m === M.LIVEWOOD ? {} : { wood: 1 }; }
+  S_HELP.wallCost = wallCost;
   function digOut(c, p) {
     const m = S.g.mat[c], info = MAT[m];
     setMat(c, M.AIR);
     S.dug++;
     if (info.gives === 'stone') S.stock.stone = Math.min(S.cap.stone, S.stock.stone + (S.rng.next() < S.T.stonePerTile ? 1 : 0) + (m === M.WALL || m === M.RUBBLE ? 1 : 0));
     if (info.gives === 'ore') S.stock.ore += 1;
+    if (info.gives === 'wood') S.stock.wood = Math.min(S.cap.wood, S.stock.wood + 1);
     if (info.gives === 'gems') { S.stock.gems += 1; log(S, `${p?.short || 'A miner'} found a gem pocket.`, 'good', c, p?.id || 0); }
     if (info.gives === 'gold') { S.stock.gold += 1; if (!S.goldFound) { S.goldFound = true; raise(S, 'gold', { a: p, cost: { drink: 4 } }); } }
     fx(S, 'dug', c, { mat: m });
@@ -220,6 +228,20 @@ export function createSim(data, T) {
     S.threat = true; S.stats.raids++;
     log(S, `${n} goblin raiders are coming down the road!`, 'fight', from);
     S.sound.push('arena.horn');
+  }
+  function spawnBeasts(n) {
+    // wolves come out of the woods at a map edge
+    const edges = []; for (let z = 0; z < D; z++) for (const x of [0, W - 1]) { const y = surfaceY(S.g, x, z); if (y > 0 && standable(S.g, idx(x, y, z), S.treeAt)) edges.push(idx(x, y, z)); }
+    const from = S.rng.pick(edges.length ? edges : [S.g.spots.roadWest]);
+    for (let k = 0; k < n; k++) {
+      const p = makePerson(data, { seed: hash(S.seed, 'wolf', S.nextId + 1), race: 'human', kind: KIND.BEAST, id: ++S.nextId });
+      p.model = 'wolf'; p.name = p.short = 'Grey wolf'; p.skills.fighting = S.rng.int(2, 5); p.hp = p.maxHp = 16;
+      p.cell = from; p.from = from;
+      S.people.push(p);
+    }
+    S.threat = true;
+    log(S, `${n} wolves are coming out of the woods!`, 'fight', from);
+    S.sound.push('wolf.howl');
   }
   function spawnLurkers(n) {
     const cav = S.g.spots.cavern.filter(c => standable(S.g, c, S.treeAt));
@@ -383,7 +405,8 @@ export function createSim(data, T) {
 
   // ------------------------------------------------------------ the guided start (PLAN §1; easy to play)
   const GOALS = [
-    { id: 'dig', text: 'Dig into the mountain', target: 10, of: () => S.dug },
+    { id: 'dig', text: 'Dig into the mountain', target: 10, of: () => S.dug, race: 'dwarf' },
+    { id: 'house', text: 'Paint a dormitory on the valley floor, then raise its walls and roof', target: 1, of: () => S.rooms.filter(r => r.works && r.cells.every(c => S.g.top[zOf(c) * W + xOf(c)] > yOf(c))).length, race: 'other' },
     { id: 'beds', text: 'Paint a dormitory and furnish it with beds', target: 1, of: () => S.rooms.filter(r => (r.kind === 'dormitory' || r.kind === 'bedroom') && r.works).length },
     { id: 'farm', text: 'Paint a farm plot on soil', target: 1, of: () => S.rooms.filter(r => r.kind === 'farm' && r.works).length },
     { id: 'brew', text: 'Set up a brewery', target: 1, of: () => S.rooms.filter(r => r.kind === 'brewery' && r.works).length },
@@ -396,20 +419,39 @@ export function createSim(data, T) {
   function goals() {
     if (S.tick % 25) return;
     const G = S.goals;
+    while (G.step < GOALS.length && GOALS[G.step].race && GOALS[G.step].race !== (S.race === 'dwarf' ? 'dwarf' : 'other')) G.step++;
     while (G.step < GOALS.length && GOALS[G.step].of() >= GOALS[G.step].target) { G.done.push(GOALS[G.step].id); log(S, `Goal done: ${GOALS[G.step].text}.`, 'goal'); S.sound.push('build.done'); G.step++; }
   }
-  sim.goal = () => { if (!S || S.goals.step >= GOALS.length) return null; const g = GOALS[S.goals.step]; return { id: g.id, text: g.text, have: Math.min(g.target, g.of()), target: g.target, n: S.goals.step + 1, of: GOALS.length }; };
+  sim.goal = () => { if (!S) return null; while (S.goals.step < GOALS.length && GOALS[S.goals.step].race && GOALS[S.goals.step].race !== (S.race === 'dwarf' ? 'dwarf' : 'other')) S.goals.step++; if (S.goals.step >= GOALS.length) return null; const g = GOALS[S.goals.step]; return { id: g.id, text: g.text, have: Math.min(g.target, g.of()), target: g.target, n: S.goals.step + 1, of: GOALS.length }; };
 
   // ------------------------------------------------------------ the player's orders
   const COMMANDS = {
     dig({ cells }) { let n = 0; for (const c of cells) if (S.g.mat[c] && c >= 0 && !(yOf(c) === 0)) { if (addOrder({ type: 'dig', cell: c })) n++; } return n ? { ok: true, n } : { ok: false, why: 'Nothing to dig there' }; },
     stairs({ cell }) { if (S.g.mat[cell] || yOf(cell) === 0) return { ok: false, why: 'Stairs start on an open floor' }; if (S.g.flags[cell] & FL.STAIRS && !S.g.mat[cell - LAYER] && S.g.flags[cell - LAYER] & FL.STAIRS) return { ok: false, why: 'Stairs are already here' }; return addOrder({ type: 'stairs', cell }) ? { ok: true } : { ok: false, why: 'Something is already planned here' }; },
     cut({ cells }) { let n = 0; for (const c of cells) if (S.treeAt.has(c) && addOrder({ type: 'cut', cell: c })) n++; return n ? { ok: true, n } : { ok: false, why: 'No trees there' }; },
-    wall({ cells }) { let n = 0; for (const c of cells) if (!S.g.mat[c] && !S.itemAt.has(c) && addOrder({ type: 'wall', cell: c })) n++; return n ? { ok: true, n } : { ok: false, why: 'Walls go on open floor' }; },
+    wall({ cells }) { let n = 0; for (const c of cells) if (!S.g.mat[c] && !S.itemAt.has(c) && addOrder({ type: 'wall', cell: c, mat: raceWall() })) n++; return n ? { ok: true, n } : { ok: false, why: 'Walls go on open floor' }; },
     door({ cell }) { if (S.g.mat[cell] || S.g.struct[cell]) return { ok: false, why: 'Doors go on open floor' }; return addOrder({ type: 'door', cell }) ? { ok: true } : { ok: false, why: 'Something is already planned here' }; },
     gate({ cell }) { if (S.g.mat[cell] || S.g.struct[cell]) return { ok: false, why: 'Gates go on open floor' }; return addOrder({ type: 'gate', cell }) ? { ok: true } : { ok: false, why: 'Something is already planned here' }; },
+    floodgates({ shut }) { S.g.floodShut = !!shut; for (const p of S.people) p.path = null; log(S, shut ? 'The floodgates are shut.' : 'The floodgates are open.', 'info'); S.sound.push('sluice.open'); return { ok: true }; },
+    floodgate({ cell }) { if (S.g.mat[cell] || S.g.struct[cell]) return { ok: false, why: 'Floodgates go on open floor' }; return addOrder({ type: 'floodgate', cell }) ? { ok: true } : { ok: false, why: 'Something is already planned here' }; },
+    raise({ room }) {
+      // a building round a room under the sky: walls of the people's own kind round it (a door left on the side nearest
+      // the road), a roof over it. Dwarves build stone, humans timber, elves grow living wood.
+      const r = S.rooms.find(x => x.id === room); if (!r) return { ok: false };
+      const set = new Set(r.cells), wm = raceWall();
+      const ring = new Set();
+      for (const c of r.cells) for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = xOf(c) + dx, z = zOf(c) + dz; if (x < 0 || z < 0 || x >= W || z >= D) continue; const j = idx(x, yOf(c), z); if (!set.has(j) && standable(S.g, j, S.treeAt) && !S.g.room[j] && !(S.g.flags[j] & FL.ROAD) && !S.orderAt.has(j)) ring.add(j); }
+      const road = S.g.spots.road, near = c => Math.min(...road.map(q => Math.abs(xOf(q) - xOf(c)) + Math.abs(zOf(q) - zOf(c))));
+      const list = [...ring].sort((a, b) => near(a) - near(b));
+      let n = 0;
+      if (list.length) { addOrder({ type: 'door', cell: list[0], prio: 1 }); n++; }
+      for (const c of list.slice(1)) if (addOrder({ type: 'wall', cell: c, mat: wm, prio: 1 })) n++;
+      // the roof covers the room and its walls (the eaves rest on the walls)
+      for (const c of [...r.cells, ...list]) { const up = c + LAYER; if (yOf(c) + 1 < H && !S.g.mat[up] && S.g.top[zOf(c) * W + xOf(c)] <= yOf(c) && addOrder({ type: 'roof', cell: up, prio: 1 })) n++; }
+      return n ? { ok: true, n } : { ok: false, why: 'This room already has walls and a roof' };
+    },
     gates({ shut }) { S.g.gateShut = !!shut; for (const p of S.people) p.path = null; return { ok: true }; },
-    remove({ cells }) { let n = 0; for (const c of cells) { const o = S.orderAt.get(c); if (o) { dropOrder(S.orderById.get(o)); n++; continue; } if ((S.itemAt.has(c) || S.g.struct[c] || S.g.mat[c] === M.WALL) && addOrder({ type: 'remove', cell: c })) n++; } return n ? { ok: true, n } : { ok: false, why: 'Nothing to remove there' }; },
+    remove({ cells }) { let n = 0; for (const c of cells) { const o = S.orderAt.get(c); if (o) { dropOrder(S.orderById.get(o)); n++; continue; } if ((S.itemAt.has(c) || S.g.struct[c] || BUILT.has(S.g.mat[c])) && addOrder({ type: 'remove', cell: c })) n++; } return n ? { ok: true, n } : { ok: false, why: 'Nothing to remove there' }; },
     cancel({ cells }) { let n = 0; for (const c of cells) { const o = S.orderAt.get(c); if (o) { dropOrder(S.orderById.get(o)); n++; } } return { ok: n > 0, n }; },
     room({ kind, cells }) {
       const K = data.rooms.kinds[kind]; if (!K) return { ok: false, why: 'No such room' };
@@ -495,7 +537,7 @@ export function createSim(data, T) {
     }
   };
   sim.taskText = p => taskText(p);
-  const lite = p => ({ id: p.id, kind: p.kind, cell: p.cell, next: p.path?.length ? p.path[0] : -1, prog: Math.round(p.prog * 100) / 100, task: p.task?.type || '', job: p.task?.job || '', down: p.down > 0, gone: !!p.gone, dead: !!p.dead, hp: Math.round(p.hp), maxHp: p.maxHp, facing: Math.round(p.facing * 100) / 100, swing: p.swing || 0, squad: p.squad, mood: p.mood, model: p.model || null, look: p.look, race: p.race, jobLook: p.job, name: p.name, short: p.short, sex: p.sex, adventurer: !!p.adventurer, noble: !!p.noble, held: !!p.held, sleeping: p.task?.type === 'sleep' && !p.path?.length });
+  const lite = p => ({ id: p.id, kind: p.kind, cell: p.cell, next: p.path?.length ? p.path[0] : -1, prog: Math.round(p.prog * 100) / 100, task: p.task?.type || '', job: p.task?.job || '', down: p.down > 0, gone: !!p.gone, dead: !!p.dead, hp: Math.round(p.hp), maxHp: p.maxHp, facing: Math.round(p.facing * 100) / 100, swing: p.swing || 0, squad: p.squad, armed: !!p.armed, mood: p.mood, model: p.model || null, look: p.look, race: p.race, jobLook: p.job, name: p.name, short: p.short, sex: p.sex, adventurer: !!p.adventurer, noble: !!p.noble, held: !!p.held, sleeping: p.task?.type === 'sleep' && !p.path?.length });
   sim.person = (id) => {
     const p = S.people.find(x => x.id === id); if (!p) return null;
     const m = moodOf(S, p);
@@ -506,10 +548,10 @@ export function createSim(data, T) {
   };
   sim.full = () => ({ t: 'full', S: {
     seed: S.seed, race: S.race, mode: S.mode, name: S.name, tick: S.tick, day: S.day,
-    g: { mat: S.g.mat.slice(), fluid: S.g.fluid.slice(), fkind: S.g.fkind.slice(), fire: S.g.fire.slice(), flags: S.g.flags.slice(), struct: S.g.struct.slice(), room: S.g.room.slice(), top: Array.from(S.g.top), spots: { wagon: S.g.spots.wagon, roadWest: S.g.spots.roadWest, roadEast: S.g.spots.roadEast }, gateShut: !!S.g.gateShut },
+    g: { mat: S.g.mat.slice(), fluid: S.g.fluid.slice(), fkind: S.g.fkind.slice(), fire: S.g.fire.slice(), flags: S.g.flags.slice(), struct: S.g.struct.slice(), room: S.g.room.slice(), top: Array.from(S.g.top), spots: { wagon: S.g.spots.wagon, roadWest: S.g.spots.roadWest, roadEast: S.g.spots.roadEast }, gateShut: !!S.g.gateShut, floodShut: !!S.g.floodShut },
   }, ...frameBody(true) });
   function frameBody(all) {
-    const out = { tick: S.tick, day: S.day, stock: { ...S.stock }, cap: S.cap, fame: Math.round(S.fame), weather: S.weather, storm: S.storm, flood: S.flood, threat: S.threat, gateShut: !!S.g.gateShut, mode: S.mode, name: S.name,
+    const out = { tick: S.tick, day: S.day, stock: { ...S.stock }, cap: S.cap, fame: Math.round(S.fame), weather: S.weather, storm: S.storm, flood: S.flood, threat: S.threat, gateShut: !!S.g.gateShut, floodShut: !!S.g.floodShut, mode: S.mode, name: S.name,
       people: S.people.map(lite), cards: S.cards, goal: sim.goal(), income: { ...S.income }, squads: S.squads, pendingRaid: !!S.pendingRaid, season: SEASONS[S.season % 4], stats: S.stats };
     if (all || S.dirty.items) { out.items = [...S.items.values()].map(it => ({ ...it })); S.dirty.items = false; }
     if (all || S.dirty.rooms) { out.rooms = S.rooms.map(r => ({ id: r.id, kind: r.kind, cells: r.cells, works: r.works, quality: r.quality, tier: r.tier, lacks: r.lacks, level: r.level, shored: !!r.shored })); S.dirty.rooms = false; }
@@ -532,7 +574,7 @@ export function createSim(data, T) {
   sim.save = () => ({
     format: 'cairnhollow-save', v: VERSION, savedAt: Date.now(),
     seed: S.seed, race: S.race, mode: S.mode, name: S.name, tick: S.tick, day: S.day, rng: S.rng.state,
-    grid: { mat: b64(S.g.mat), fluid: b64(S.g.fluid), fkind: b64(S.g.fkind), fire: b64(S.g.fire), flags: b64(S.g.flags), struct: b64(S.g.struct), room: b64(new Uint8Array(S.g.room.buffer)), gateShut: !!S.g.gateShut },
+    grid: { mat: b64(S.g.mat), fluid: b64(S.g.fluid), fkind: b64(S.g.fkind), fire: b64(S.g.fire), flags: b64(S.g.flags), struct: b64(S.g.struct), room: b64(new Uint8Array(S.g.room.buffer)), gateShut: !!S.g.gateShut, floodShut: !!S.g.floodShut },
     trees: S.g.trees, people: S.people.filter(p => !p.gone).map(p => ({ ...p, path: null, task: null })),
     items: [...S.items.values()], rooms: S.rooms, orders: S.orders.map(o => ({ ...o, taker: 0 })),
     stock: S.stock, income: S.income, fame: S.fame, flood: S.flood, floodPower: S.floodPower, storm: S.storm, weather: S.weather, threat: S.threat, pendingRaid: S.pendingRaid, pendingLurkers: S.pendingLurkers,
@@ -544,7 +586,7 @@ export function createSim(data, T) {
     if (!sv || sv.format !== 'cairnhollow-save') throw new Error('Not a Cairnhollow save');
     const g = generateWorld(sv.seed);
     for (const k of ['mat', 'fluid', 'fkind', 'fire', 'flags', 'struct']) g[k] = unb64(sv.grid[k]);
-    g.room = unb64(sv.grid.room, Uint16Array); g.gateShut = sv.grid.gateShut;
+    g.room = unb64(sv.grid.room, Uint16Array); g.gateShut = sv.grid.gateShut; g.floodShut = !!sv.grid.floodShut;
     g.trees = sv.trees;
     for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) { let t = -1; for (let y = H - 1; y >= 0; y--) if (g.mat[idx(x, y, z)]) { t = y; break; } g.top[z * W + x] = t; }
     S = base(sv.seed, sv.race, sv.mode, sv.name, g);

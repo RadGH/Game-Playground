@@ -1,54 +1,336 @@
 {
-  "_doc": "The three peoples. ready: false = shown on the pick screen as coming in the next update (PLAN R1). body: Tabard body scale (height, width). names: the Name Forge race. likes: what people of this race may love (food, drink, material, pastime). needWeight: how much each need counts toward mood.",
-  "races": {
-    "dwarf": {
-      "name": "Dwarves", "one": "dwarf", "adj": "Dwarven", "ready": true,
-      "pitch": "Dig halls into the mountain, brew ale, and find what lies below.",
-      "home": "Halls dug into the mountain",
-      "body": [0.86, 1.12],
-      "names": "dwarf",
-      "skins": ["#f0c9a8", "#e7b48f", "#d59c74", "#c98e66", "#a9714c", "#8d5a3c"],
-      "hairs": ["#7a2e1a", "#a8501e", "#3b2618", "#2a1e16", "#5a3a22", "#8a8a8a", "#c8b48a", "#d8d4c8"],
-      "hairStyles": ["warrior_braids", "war_braid", "long_braid", "twin_braids", "crown_braid", "messy", "short", "bald", "topknot", "bun", "braids", "wild_mane"],
-      "beards": ["long_full", "forked", "braided", "full", "short_boxed", "mutton_chops", "side_whiskers", "handlebar"],
-      "beardChance": [0.95, 0.25],
-      "jobs": { "mining": "miner", "building": "carpenter", "woodcutting": "woodcutter", "farming": "farmer", "brewing": "innkeeper", "cooking": "cook", "crafting": "smith", "serving": "innkeeper", "music": "bard", "healing": "healer", "fighting": "guard" },
-      "likes": {
-        "food": ["mushroom stew", "roast boar", "hard cheese", "dark bread", "smoked trout"],
-        "drink": ["dark ale", "mushroom beer", "honey mead", "stout"],
-        "material": ["granite", "gold", "silver", "iron", "gems", "obsidian"],
-        "pastime": ["dice", "songs", "stone carving", "arm wrestling", "storytelling", "brewing contests"]
-      },
-      "needWeight": { "food": 1, "drink": 1.4, "rest": 1, "room": 1.2, "fun": 0.9, "faith": 0.6, "social": 0.8, "safety": 1 },
-      "start": 7
-    },
-    "elf": {
-      "name": "Elves", "one": "elf", "adj": "Elven", "ready": false,
-      "pitch": "Grow a town among the trees; music and quiet halls.",
-      "home": "Groves and tree halls",
-      "body": [1.06, 0.92], "names": "elf",
-      "skins": ["#f6d7bd", "#f0c9a8", "#c98e66", "#8d5a3c"],
-      "hairs": ["#e8e0c8", "#d8c08a", "#2a1e16", "#a8a8b4", "#5a3a22"],
-      "hairStyles": ["elven_long", "flowing_waves", "long", "crown_braid", "high_ponytail", "twin_braids"],
-      "beards": [], "beardChance": [0, 0],
-      "jobs": {},
-      "likes": { "food": ["berry bread", "honey cakes"], "drink": ["moon wine", "herb tea"], "material": ["silver", "gems"], "pastime": ["songs", "poetry"] },
-      "needWeight": { "food": 1, "drink": 0.6, "rest": 1, "room": 0.8, "fun": 1.3, "faith": 1, "social": 0.9, "safety": 1 },
-      "start": 6
-    },
-    "human": {
-      "name": "Humans", "one": "human", "adj": "Human", "ready": false,
-      "pitch": "A walled village on the valley floor; markets and fairs.",
-      "home": "A walled village",
-      "body": [1, 1], "names": "human",
-      "skins": ["#f6d7bd", "#e7b48f", "#c98e66", "#8d5a3c", "#5e3b28"],
-      "hairs": ["#2a1e16", "#5a3a22", "#a87a3a", "#d8c08a", "#7a2e1a"],
-      "hairStyles": ["short", "side_part", "bob", "long", "ponytail", "curly", "wavy"],
-      "beards": ["short_beard", "full", "goatee", "stubble"], "beardChance": [0.4, 0],
-      "jobs": {},
-      "likes": { "food": ["pies", "roast chicken"], "drink": ["cider", "ale"], "material": ["iron", "gold"], "pastime": ["fairs", "dice", "songs"] },
-      "needWeight": { "food": 1, "drink": 0.8, "rest": 1, "room": 1, "fun": 1, "faith": 1, "social": 1.1, "safety": 1.1 },
-      "start": 7
-    }
+ "_doc": "The three peoples. ready: false = shown on the pick screen as coming in the next update (PLAN R1). body: Tabard body scale (height, width). names: the Name Forge race. likes: what people of this race may love (food, drink, material, pastime). needWeight: how much each need counts toward mood.",
+ "races": {
+  "dwarf": {
+   "name": "Dwarves",
+   "one": "dwarf",
+   "adj": "Dwarven",
+   "ready": true,
+   "pitch": "Dig halls into the mountain, brew ale, and find what lies below.",
+   "home": "Halls dug into the mountain",
+   "body": [
+    0.86,
+    1.12
+   ],
+   "names": "dwarf",
+   "skins": [
+    "#f0c9a8",
+    "#e7b48f",
+    "#d59c74",
+    "#c98e66",
+    "#a9714c",
+    "#8d5a3c"
+   ],
+   "hairs": [
+    "#7a2e1a",
+    "#a8501e",
+    "#3b2618",
+    "#2a1e16",
+    "#5a3a22",
+    "#8a8a8a",
+    "#c8b48a",
+    "#d8d4c8"
+   ],
+   "hairStyles": [
+    "warrior_braids",
+    "war_braid",
+    "long_braid",
+    "twin_braids",
+    "crown_braid",
+    "messy",
+    "short",
+    "bald",
+    "topknot",
+    "bun",
+    "braids",
+    "wild_mane"
+   ],
+   "beards": [
+    "long_full",
+    "forked",
+    "braided",
+    "full",
+    "short_boxed",
+    "mutton_chops",
+    "side_whiskers",
+    "handlebar"
+   ],
+   "beardChance": [
+    0.95,
+    0.25
+   ],
+   "jobs": {
+    "mining": "miner",
+    "building": "carpenter",
+    "woodcutting": "woodcutter",
+    "farming": "farmer",
+    "brewing": "innkeeper",
+    "cooking": "cook",
+    "crafting": "smith",
+    "serving": "innkeeper",
+    "music": "bard",
+    "healing": "healer",
+    "fighting": "guard"
+   },
+   "likes": {
+    "food": [
+     "mushroom stew",
+     "roast boar",
+     "hard cheese",
+     "dark bread",
+     "smoked trout"
+    ],
+    "drink": [
+     "dark ale",
+     "mushroom beer",
+     "honey mead",
+     "stout"
+    ],
+    "material": [
+     "granite",
+     "gold",
+     "silver",
+     "iron",
+     "gems",
+     "obsidian"
+    ],
+    "pastime": [
+     "dice",
+     "songs",
+     "stone carving",
+     "arm wrestling",
+     "storytelling",
+     "brewing contests"
+    ]
+   },
+   "needWeight": {
+    "food": 1,
+    "drink": 1.4,
+    "rest": 1,
+    "room": 1.2,
+    "fun": 0.9,
+    "faith": 0.6,
+    "social": 0.8,
+    "safety": 1
+   },
+   "start": 7,
+   "stock": {}
+  },
+  "elf": {
+   "name": "Elves",
+   "one": "elf",
+   "adj": "Elven",
+   "ready": true,
+   "pitch": "Grow a town in the valley: halls of living wood, music, and the woods kept whole.",
+   "home": "Living-wood halls in the valley",
+   "body": [
+    1.06,
+    0.92
+   ],
+   "names": "elf",
+   "skins": [
+    "#f6d7bd",
+    "#f0c9a8",
+    "#c98e66",
+    "#8d5a3c"
+   ],
+   "hairs": [
+    "#e8e0c8",
+    "#d8c08a",
+    "#2a1e16",
+    "#a8a8b4",
+    "#5a3a22"
+   ],
+   "hairStyles": [
+    "elven_long",
+    "flowing_waves",
+    "long",
+    "crown_braid",
+    "high_ponytail",
+    "twin_braids",
+    "long_braid",
+    "wavy",
+    "bun"
+   ],
+   "beards": [
+    "van_dyke",
+    "short_boxed"
+   ],
+   "beardChance": [
+    0.08,
+    0
+   ],
+   "jobs": {
+    "mining": "miner",
+    "building": "carpenter",
+    "woodcutting": "woodcutter",
+    "farming": "farmer",
+    "brewing": "innkeeper",
+    "cooking": "cook",
+    "crafting": "tailor",
+    "serving": "innkeeper",
+    "music": "bard",
+    "healing": "healer",
+    "fighting": "hunter"
+   },
+   "likes": {
+    "food": [
+     "berry bread",
+     "honey cakes",
+     "wild mushrooms",
+     "plum tart",
+     "nut loaf"
+    ],
+    "drink": [
+     "moon wine",
+     "herb tea",
+     "elderflower cordial",
+     "spring water"
+    ],
+    "material": [
+     "silver",
+     "gems",
+     "living wood",
+     "gold"
+    ],
+    "pastime": [
+     "songs",
+     "poetry",
+     "star gazing",
+     "dancing",
+     "gardening",
+     "storytelling"
+    ]
+   },
+   "needWeight": {
+    "food": 1,
+    "drink": 0.6,
+    "rest": 1,
+    "room": 0.8,
+    "fun": 1.3,
+    "faith": 1,
+    "social": 0.9,
+    "safety": 1
+   },
+   "start": 7,
+   "stock": {
+    "wood": 60,
+    "stone": 4,
+    "crops": 40,
+    "drink": 20
+   }
+  },
+  "human": {
+   "name": "Humans",
+   "one": "human",
+   "adj": "Human",
+   "ready": true,
+   "pitch": "A timber village on the valley floor: fields, a busy inn and the road at your door.",
+   "home": "Timber houses on the valley floor",
+   "body": [
+    1,
+    1
+   ],
+   "names": "human",
+   "skins": [
+    "#f6d7bd",
+    "#e7b48f",
+    "#c98e66",
+    "#8d5a3c",
+    "#5e3b28"
+   ],
+   "hairs": [
+    "#2a1e16",
+    "#5a3a22",
+    "#a87a3a",
+    "#d8c08a",
+    "#7a2e1a"
+   ],
+   "hairStyles": [
+    "short",
+    "side_part",
+    "bob",
+    "long",
+    "ponytail",
+    "curly",
+    "wavy",
+    "messy",
+    "braids",
+    "bun",
+    "buzz",
+    "afro",
+    "locs"
+   ],
+   "beards": [
+    "short_beard",
+    "full",
+    "goatee",
+    "stubble",
+    "mustache",
+    "mutton_chops"
+   ],
+   "beardChance": [
+    0.45,
+    0
+   ],
+   "jobs": {
+    "mining": "miner",
+    "building": "carpenter",
+    "woodcutting": "woodcutter",
+    "farming": "farmer",
+    "brewing": "innkeeper",
+    "cooking": "baker",
+    "crafting": "smith",
+    "serving": "innkeeper",
+    "music": "bard",
+    "healing": "healer",
+    "fighting": "guard"
+   },
+   "likes": {
+    "food": [
+     "meat pies",
+     "roast chicken",
+     "apple tart",
+     "fresh bread",
+     "cheese and onions"
+    ],
+    "drink": [
+     "cider",
+     "brown ale",
+     "mulled wine",
+     "small beer"
+    ],
+    "material": [
+     "iron",
+     "gold",
+     "oak",
+     "silver"
+    ],
+    "pastime": [
+     "fairs",
+     "dice",
+     "songs",
+     "cards",
+     "wrestling",
+     "gossip"
+    ]
+   },
+   "needWeight": {
+    "food": 1,
+    "drink": 0.8,
+    "rest": 1,
+    "room": 1,
+    "fun": 1,
+    "faith": 1,
+    "social": 1.1,
+    "safety": 1.1
+   },
+   "start": 7,
+   "stock": {
+    "wood": 50,
+    "stone": 6,
+    "coins": 90
+   }
   }
+ }
 }

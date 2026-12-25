@@ -58,7 +58,7 @@ export function createDressing({ scene, mirror, quality = 'medium', cut }) {
     for (let y = 1; y < H; y++) for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) {
       const c = idx(x, y, z); if (g.mat[c] || !g.mat[c - W * D]) continue;
       const fl = g.flags[c];
-      if (g.room[c] || g.fluid[c] || g.struct[c] || (mirror.itemAt && mirror.itemAt.has(c))) continue;
+      if (g.room[c] || g.fluid[c] || g.struct[c] || (mirror.itemAt && mirror.itemAt.has(c)) || g.mat[c - W * D] >= 11) continue;
       const bx = x * TILE, bz = z * TILE, by = y * LEVEL;
       if (fl & FL.GRASS && !(fl & FL.ROAD)) {
         const n = trees.has(c) ? 1 : per;

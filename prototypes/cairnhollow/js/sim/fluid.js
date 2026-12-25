@@ -3,7 +3,9 @@
 //   keepSources(g, spots, flood)    the river refilled at the west edge (higher in a flood), drained at the east; magma refilled
 //   stepFire(g, rng, ev, hooks, T)  fire burns a few seconds, spreads a little to touching things that burn, water puts it out
 // ev: an array the caller drains: { t: 'steam' | 'obsidian' | 'ignite' | 'burnt', cell }
-import { W, D, H, N, F, FMAX, FL, M, xOf, yOf, zOf } from './consts.js';
+import { W, D, H, N, F, FMAX, FL, M, S as ST, xOf, yOf, zOf } from './consts.js';
+// a shut floodgate holds water and lava like rock
+const blk = (g, j) => g.mat[j] !== 0 || (g.struct[j] === ST.FLOODGATE && !!g.floodShut);
 
 const LAYER = W * D;
 const SIDE = [1, -1, W, -W];
@@ -29,7 +31,7 @@ export function stepFluid(g, kind, rng, ev, T = {}) {
         const x = flip ? W - 1 - xx : xx;
         const i = (y * D + z) * W + x;
         if (g.fkind[i] !== kind || !g.fluid[i]) continue;
-        if (g.mat[i]) { g.fluid[i] = 0; g.fkind[i] = 0; continue; }       // walled over
+        if (blk(g, i)) { if (g.mat[i]) { g.fluid[i] = 0; g.fkind[i] = 0; } continue; }       // walled over (a shut floodgate keeps what is in it)
         // touching the other fluid (sides, above, below): they react
         const other = kind === F.WATER ? F.LAVA : F.WATER;
         let reacted = false;
@@ -42,7 +44,7 @@ export function stepFluid(g, kind, rng, ev, T = {}) {
         // fall
         if (y > 0) {
           const b = i - LAYER;
-          if (!g.mat[b] && (g.fkind[b] === kind || !g.fluid[b]) && g.fluid[b] < FMAX) {
+          if (!blk(g, b) && (g.fkind[b] === kind || !g.fluid[b]) && g.fluid[b] < FMAX) {
             const m = Math.min(g.fluid[i], FMAX - g.fluid[b]);
             g.fluid[b] += m; g.fkind[b] = kind; g.fluid[i] -= m; moved += m;
             if (!g.fluid[i]) { g.fkind[i] = 0; continue; }
@@ -56,9 +58,9 @@ export function stepFluid(g, kind, rng, ev, T = {}) {
           const o = SIDE[(start + k) & 3];
           if ((o === 1 && x === W - 1) || (o === -1 && x === 0) || (o === W && z === D - 1) || (o === -W && z === 0)) continue;
           const j = i + o;
-          if (g.mat[j] || (g.fluid[j] && g.fkind[j] !== kind)) continue;
+          if (blk(g, j) || (g.fluid[j] && g.fkind[j] !== kind)) continue;
           // a single unit only moves where it can fall next (so puddles settle instead of wandering)
-          const lower = y > 0 && !g.mat[j - LAYER] && g.fluid[j - LAYER] < FMAX && (!g.fluid[j - LAYER] || g.fkind[j - LAYER] === kind);
+          const lower = y > 0 && !blk(g, j - LAYER) && g.fluid[j - LAYER] < FMAX && (!g.fluid[j - LAYER] || g.fkind[j - LAYER] === kind);
           // a step of one level moves now and then (so a sloping surface keeps creeping until it is flat)
           const diff = g.fluid[i] - g.fluid[j];
           if (diff >= 2 || (diff === 1 && (lower || rng.next() < (g.fluid[i] === 1 ? wanderOne : wander)))) {

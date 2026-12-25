@@ -8,7 +8,7 @@ import { icon } from './icons.js';
 import { moodColour, moodWord } from './hud.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const KIND_NAME = { citizen: 'Citizen', visitor: 'Traveller', merc: 'Sellsword', raider: 'Raider', lurker: 'Lurker' };
+const KIND_NAME = { citizen: 'Citizen', visitor: 'Traveller', merc: 'Sellsword', raider: 'Raider', lurker: 'Lurker', beast: 'Wolf' };
 const RACE = { dwarf: 'Dwarf', elf: 'Elf', human: 'Human' };
 const TRAIT = { abrasive: 'Blunt', kind: 'Kind', shy: 'Shy', pompous: 'Grand airs', pious: 'Devout', cynical: 'Gloomy', jolly: 'Cheerful', nervous: 'Nervous', greedy: 'Greedy', brave: 'Brave', coward: 'Timid', gruff: 'Gruff', romantic: 'Romantic', scholar: 'Curious mind', drunkard: 'Loves a drink', grieving: 'Grieving', paranoid: 'Suspicious', archaic: 'Old-fashioned', honorable: 'Honest', loyal: 'Loyal', sarcastic: 'Dry wit', hungry: 'Always hungry', third_person: 'Odd speaker', bloodlust: 'Fierce', cruel: 'Harsh' };
 const STAT_TIP = { charm: 'How easily they make friends and how talks go', temper: 'How quickly they quarrel (and come to blows)', courage: 'Whether they stand and fight or run, and how gladly they join the squad', greed: 'How much they want to be paid, and whether they leave when they are not', kindness: 'How well they take what others say', faith: 'How much they need a shrine', curiosity: 'What they talk about, and how quickly they learn' };
@@ -36,6 +36,8 @@ export function createInspect(app) {
     if (a === 'remove') await app.host.command({ type: 'remove', cells: [cur.cell] });
     if (a === 'cancel') await app.host.command({ type: 'cancel', cells: [cur.cell] });
     if (a === 'gates') await app.host.command({ type: 'gates', shut: !M.gateShut });
+    if (a === 'floodgates') await app.host.command({ type: 'floodgates', shut: !M.floodShut });
+    if (a === 'raise') { const r = await app.host.command({ type: 'raise', room: id }); app.toast(r.ok ? `Walls and a roof planned (${r.n} pieces)` : r.why); }
     if (a === 'pin') { await app.host.command({ type: 'pin', id, skill: b.dataset.skill || null }); }
     setTimeout(() => render(true), 120);
   });
@@ -70,6 +72,7 @@ export function createInspect(app) {
     h += `<div class="ch-row"><span>Mood</span><span style="color:${moodColour(p.mood)}"><b>${fmt(p.mood)}</b> ${moodWord(p.mood)}</span></div><div class="ch-mood"><i style="width:${p.mood}%;background:${moodColour(p.mood)}"></i></div>`;
     h += row('Health', `${fmt(Math.round(p.hp))} / ${fmt(p.maxHp)}${lite.down ? ' <span class="bad">(down)</span>' : ''}`);
     if (p.kind === KIND.VISITOR) h += row('Coins in purse', fmt(p.coins)) + row('From', esc(p.origin || 'the road')) + (p.rentRoom ? row('Room', 'Renting an inn room') : '');
+    if (p.armed) h += row('Gear', 'Forged weapons and armour (+2 to hit, +2 damage, 2 less taken, +10 health)');
     if (p.kind === KIND.MERC) h += row('Wage', `${fmt(app.T.mercWage)} coins a season`) + row('Loyalty', `${fmt(p.loyalty ?? 3)} of 3`);
     // wants first: what they ask for (the owner's "requirements")
     if (p.wants?.length) h += sec('Wants', p.wants.map(w => `<div class="ch-th"><span>${icon('circle-alert', 15)} ${esc(w.text)}</span></div>`).join(''));
@@ -99,8 +102,8 @@ export function createInspect(app) {
   const nameOf = id => M.byId.get(id)?.short || 'Someone';
 
   function foeCard(p) {
-    const names = { goblin_warrior: 'Goblin raider', goblin_guard: 'Goblin shieldbearer', goblin_shaman: 'Goblin firecaller', lizardfolk: 'Deep lurker' };
-    let h = head(names[p.model] || p.name, p.kind === 'lurker' ? 'Climbed out of the caverns' : 'Came down the road for the stores', `<div class="por">${icon('skull', 34)}</div>`) + '<div class="ch-card-body">';
+    const names = { goblin_warrior: 'Goblin raider', goblin_guard: 'Goblin shieldbearer', goblin_shaman: 'Goblin firecaller', lizardfolk: 'Deep lurker', wolf: 'Grey wolf' };
+    let h = head(names[p.model] || p.name, p.kind === 'lurker' ? 'Climbed out of the caverns' : p.kind === 'beast' ? 'Came out of the woods, hungry' : 'Came down the road for the stores', `<div class="por">${icon('skull', 34)}</div>`) + '<div class="ch-card-body">';
     h += row('Health', `${fmt(Math.round(p.hp))} / ${fmt(p.maxHp)}`) + row('Doing', p.down || p.dead ? 'Beaten' : p.task === 'fight' ? 'Fighting' : p.task === 'leave' ? 'Running away' : 'Looking for the stores');
     h += sec('How to beat them', '<div class="dim">Enlist people or hire an adventurer (Defend), station the squad near the way in and shut the gate. Raiders run when half of them are down.</div>');
     return h + `<div class="ch-actions"><button class="ch-btn ch-small" data-act="fly" data-id="${p.id}">${icon('locate-fixed', 16)}Follow</button></div></div>`;
@@ -120,7 +123,9 @@ export function createInspect(app) {
       if (ppl.length) h += sec('People', ppl.map(([x, t]) => `<button class="ch-list-row" data-act="person" data-id="${x.id}"><span class="who"><b>${esc(x.name)}</b><span>${esc(t)}</span></span></button>`).join(''));
     }
     if (r.shored) h += row('Shored up', 'Timber props hold the ceiling');
-    h += `<div class="ch-actions"><button class="ch-btn ch-small ch-primary" data-act="furnish" data-id="${r.id}">${icon('hammer', 16)}Furnish</button><button class="ch-btn ch-small ch-danger" data-act="unroom" data-id="${r.id}">${icon('eraser', 16)}Remove room</button></div>`;
+    const open = r.cells.some(c => yOf(c) > M.g.top[zOf(c) * W + xOf(c)]);
+    if (open) h += sec('Open to the sky', `<div class="dim">Rain falls in and people sleep badly under the sky. Raise walls and a roof (${M.race === 'dwarf' ? 'stone' : M.race === 'elf' ? 'grown living wood' : 'timber'}).</div>`);
+    h += `<div class="ch-actions">${open ? `<button class="ch-btn ch-small ch-primary" data-act="raise" data-id="${r.id}">${icon('house', 16)}Raise walls and roof</button>` : ''}<button class="ch-btn ch-small ${open ? '' : 'ch-primary'}" data-act="furnish" data-id="${r.id}">${icon('hammer', 16)}Furnish</button><button class="ch-btn ch-small ch-danger" data-act="unroom" data-id="${r.id}">${icon('eraser', 16)}Remove room</button></div>`;
     if (cur.cell >= 0) h += tileBits(cur.cell, true);
     return h + '</div>';
   }
@@ -135,7 +140,7 @@ export function createInspect(app) {
       rows.push(['Floor', g.flags[c] & FL.STAIRS ? 'Stairs' : below ? (g.flags[c] & FL.GRASS ? 'Grass' : g.flags[c] & FL.ROAD ? 'The road' : g.flags[c] & FL.ASH ? 'Ash' : MAT[below].name) : 'Open drop']);
       if (g.fluid[c]) rows.push([g.fkind[c] === F.LAVA ? 'Lava' : 'Water', `${fmt(g.fluid[c])} of ${FMAX} deep${g.fkind[c] === F.WATER ? (g.fluid[c] >= 4 ? ' — too deep to walk' : ' — slows walkers') : ' — burns anything it touches'}`]);
       if (g.fire[c]) rows.push(['Fire', 'Burning — it will die out soon, or water puts it out']);
-      if (g.struct[c]) rows.push([g.struct[c] === ST.GATE ? 'Gate' : 'Door', g.struct[c] === ST.GATE ? (M.gateShut ? 'Shut' : 'Open') : 'People pass through']);
+      if (g.struct[c]) rows.push([g.struct[c] === ST.GATE ? 'Gate' : g.struct[c] === ST.FLOODGATE ? 'Floodgate' : 'Door', g.struct[c] === ST.GATE ? (M.gateShut ? 'Shut' : 'Open') : g.struct[c] === ST.FLOODGATE ? (M.floodShut ? 'Shut: water and lava stop here' : 'Open') : 'People pass through']);
       if (y >= GROUND && y > g.top[zOf(c) * W + xOf(c)]) rows.push(['Sky', 'Open to the sky']);
     }
     const o = M.orderAt?.get(c); if (o) rows.push(['Planned', ({ dig: 'Dig out', stairs: 'Stairs down', cut: 'Fell', build: 'Build', wall: 'Wall', door: 'Door', gate: 'Gate', remove: 'Take apart' })[o.type] + (o.stuck ? ' — nobody can reach it' : o.wait ? ' — waiting for materials' : o.taker ? ' — someone is on it' : '')]);
@@ -144,6 +149,7 @@ export function createInspect(app) {
       h += '<div class="ch-actions">';
       if (m && !o) h += `<button class="ch-btn ch-small ch-primary" data-act="dig">${icon('pickaxe', 16)}Dig it out</button>`;
       if (o) h += `<button class="ch-btn ch-small" data-act="cancel">${icon('x', 16)}Cancel the plan</button>`;
+      if (g.struct[c] === ST.FLOODGATE) h += `<button class="ch-btn ch-small" data-act="floodgates">${icon(M.floodShut ? 'lock-open' : 'lock', 16)}${M.floodShut ? 'Open the floodgates' : 'Shut the floodgates'}</button>`;
       if (g.struct[c] === ST.GATE) h += `<button class="ch-btn ch-small" data-act="gates">${icon(M.gateShut ? 'lock-open' : 'lock', 16)}${M.gateShut ? 'Open the gates' : 'Shut the gates'}</button>`;
       if (g.struct[c] || m === 11) h += `<button class="ch-btn ch-small ch-danger" data-act="remove">${icon('eraser', 16)}Take it down</button>`;
       h += '</div>';
@@ -152,7 +158,7 @@ export function createInspect(app) {
   }
   function tileCard(c) {
     const g = M.g, m = g.mat[c];
-    const title = m ? MAT[m].name : g.fire[c] ? 'Fire' : g.fluid[c] ? (g.fkind[c] === F.LAVA ? 'Lava' : 'Water') : g.struct[c] === ST.GATE ? 'Gate' : g.struct[c] === ST.DOOR ? 'Door' : 'Open floor';
+    const title = m ? MAT[m].name : g.fire[c] ? 'Fire' : g.fluid[c] ? (g.fkind[c] === F.LAVA ? 'Lava' : 'Water') : g.struct[c] === ST.FLOODGATE ? 'Floodgate' : g.struct[c] === ST.GATE ? 'Gate' : g.struct[c] === ST.DOOR ? 'Door' : 'Open floor';
     const ic = m ? (MAT[m].gives === 'gems' ? 'gem' : MAT[m].gives === 'gold' ? 'coins' : 'mountain') : g.fire[c] ? 'flame' : g.fluid[c] ? (g.fkind[c] === F.LAVA ? 'flame' : 'droplets') : 'square-dashed';
     return head(title, `${levelName(yOf(c))} · tile ${xOf(c) + 1}, ${zOf(c) + 1}`, `<div class="por">${icon(ic, 34)}</div>`) + '<div class="ch-card-body">' + tileBits(c) + '</div>';
   }

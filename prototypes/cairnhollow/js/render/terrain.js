@@ -17,6 +17,7 @@ const LOOK = {
   [M.COPPER]: ['rock', 2.0, [1.15, 0.72, 0.5]], [M.IRON]: ['ash', 1.8, [1.05, 0.85, 0.8]], [M.SILVER]: ['iron', 1.6, [1.35, 1.4, 1.5]],
   [M.GOLD]: ['gold', 1.4, [1.0, 0.9, 0.6]], [M.GEM]: ['crystal', 1.2, [1, 1, 1]], [M.OBSIDIAN]: ['iron', 1.4, [0.42, 0.3, 0.52]],
   [M.WALL]: ['stone', 1.8, [1, 0.97, 0.92]], [M.RUBBLE]: ['rock', 1.2, [0.8, 0.75, 0.7]],
+  [M.TIMBER]: ['timber', 1.6, [1.05, 0.95, 0.85]], [M.LIVEWOOD]: ['wood', 1.4, [1.15, 1.3, 0.95]], [M.ROOF]: ['wood', 1.2, [1.1, 0.88, 0.72]],
 };
 const GRASS = ['soil', 3.2, [0.5, 0.84, 0.34]], ROAD = ['leather', 2.4, [0.9, 0.85, 0.78]], ASH = ['ash', 1.6, [0.7, 0.62, 0.6]], FLOOR = ['dark-stone', 2.2, [1.0, 0.94, 0.86]], DUG = ['rock', 1.8, [0.86, 0.76, 0.66]], CAP = ['rock', 2.0, [0.86, 0.76, 0.66]];
 
@@ -92,6 +93,12 @@ export async function createTerrain({ scene, mirror, quality = 'medium' }) {
     const g = mirror.g;
     const P = [], NR = [], UV = [], TL = [], C = [], B = [], AIR = [];
     const capP = [], capNR = [], capUV = [], capTL = [], capC = [], capB = [], capAIR = [];
+    // roofs: a hipped roof over every building, its height at each corner from how far the corner is from the eaves
+    const rd = new Int16Array(W * D).fill(-1); const rq = [];
+    for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) { if (g.mat[idx(x, y, z)] !== M.ROOF) { rd[z * W + x] = 0; rq.push(z * W + x); } }
+    for (let h = 0; h < rq.length; h++) { const k = rq[h], x = k % W, z = Math.floor(k / W); for (const [dx, dz] of CARD) { const nx = x + dx, nz = z + dz; if (nx < 0 || nz < 0 || nx >= W || nz >= D) continue; const j = nz * W + nx; if (rd[j] < 0) { rd[j] = rd[k] + 1; rq.push(j); } } }
+    const ridge = (cx, cz) => { let m = 99; for (const [ox, oz] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]) { const x = cx + ox, z = cz + oz; m = Math.min(m, x < 0 || z < 0 || x >= W || z >= D ? 0 : rd[z * W + x]); } return m; };
+    const roofLook = mirror.race === 'elf' ? ['moss', 1.3, [0.95, 1.1, 0.85]] : mirror.race === 'human' ? ['leather', 1.6, [1.05, 0.62, 0.48]] : ['stone', 1.6, [0.85, 0.82, 0.8]];
     const solid = (x, yy, z) => x < 0 || z < 0 || x >= W || z >= D || yy < 0 ? true : yy >= H ? false : g.mat[idx(x, yy, z)] !== 0;
     const inMap = (x, z) => x >= 0 && z >= 0 && x < W && z < D;
     const skyOf = c => { const yy = yOf(c), col = zOf(c) * W + xOf(c); return yy > g.top[col] ? 1 : 0.44; };
@@ -113,17 +120,20 @@ export async function createTerrain({ scene, mirror, quality = 'medium' }) {
     for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) {
       const c = idx(x, y, z), m = g.mat[c];
       if (!m) { stairs(x, y, z, c); continue; }
-      const natural = m !== M.WALL;
+      const natural = m !== M.WALL && m !== M.TIMBER && m !== M.ROOF && m !== M.LIVEWOOD;
+      const roof = m === M.ROOF, thin = v => { if (roof) { const cx = Math.round(v[0] / TILE), cz = Math.round(v[2] / TILE); v[1] = y * LEVEL + 0.35 + Math.min(3, ridge(cx, cz)) * 1.35; } return v; };
       const look = LOOK[m] || LOOK[M.STONE];
       const y1 = y + 1;
       // top face
       const above = y1 < H ? idx(x, y1, z) : -1;
       const topOpen = y1 >= H || !g.mat[above];
-      const cs = [corner(x, y1, z, natural), corner(x + 1, y1, z, natural), corner(x + 1, y1, z + 1, natural), corner(x, y1, z + 1, natural)];
+      const cs = [corner(x, y1, z, natural), corner(x + 1, y1, z, natural), corner(x + 1, y1, z + 1, natural), corner(x, y1, z + 1, natural)].map(thin);
       const uvTop = cs.map(v => [v[0], v[2]]);
       if (topOpen) {
         let tl = look;
-        if (above >= 0) { const fl = g.flags[above]; const under = g.top[z * W + x] > y + 1; if (fl & FL.ROAD) tl = ROAD; else if (fl & FL.ASH) tl = ASH; else if (fl & FL.GRASS) tl = GRASS; else if (m !== M.SOIL && m !== M.SAND) tl = g.room[above] ? FLOOR : under || y < GROUND ? DUG : look; }
+        if (roof) tl = roofLook;
+        else if (above >= 0 && !natural) tl = look;
+        else if (above >= 0) { const fl = g.flags[above]; const under = g.top[z * W + x] > y + 1; if (fl & FL.ROAD) tl = ROAD; else if (fl & FL.ASH) tl = ASH; else if (fl & FL.GRASS) tl = GRASS; else if (m !== M.SOIL && m !== M.SAND) tl = g.room[above] ? FLOOR : under || y < GROUND ? DUG : look; }
         // corner shade: darker where the next level up is solid round the corner
         const ao = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => { let n = 0; if (solid(x + (sx > 0 ? 1 : -1), y1, z)) n++; if (solid(x, y1, z + (sz > 0 ? 1 : -1))) n++; if (solid(x + (sx > 0 ? 1 : -1), y1, z + (sz > 0 ? 1 : -1))) n++; return 1 - n * 0.14; });
         // the order of corners above is (−x−z, +x−z, +x+z, −x+z); flip winding so the top faces up
@@ -140,10 +150,11 @@ export async function createTerrain({ scene, mirror, quality = 'medium' }) {
         const [dx, dz] = CARD[k], nx = x + dx, nz = z + dz;
         const edge = !inMap(nx, nz);
         if (!edge && g.mat[idx(nx, y, nz)]) continue;
+        if (roof && !edge && g.mat[idx(nx, y - 1, nz)] === 0) { /* an overhang edge over open air: still drawn, thin */ }
         const air = edge ? -1 : idx(nx, y, nz);
         let a, b;   // the edge's two corners, so the face looks outward
         if (dx === 1) { a = [x + 1, z + 1]; b = [x + 1, z]; } else if (dx === -1) { a = [x, z]; b = [x, z + 1]; } else if (dz === 1) { a = [x, z + 1]; b = [x + 1, z + 1]; } else { a = [x + 1, z]; b = [x, z]; }
-        const q = [corner(a[0], y, a[1], natural), corner(b[0], y, b[1], natural), corner(b[0], y1, b[1], natural), corner(a[0], y1, a[1], natural)];
+        const q = [corner(a[0], y, a[1], natural), corner(b[0], y, b[1], natural), thin(corner(b[0], y1, b[1], natural)), thin(corner(a[0], y1, a[1], natural))];
         const along = dx !== 0 ? 2 : 0;
         const uvs = q.map(v => [v[along] * (dx + dz), v[1]]);
         const sl = (above >= 0 && g.flags[above] & FL.GRASS && m === M.SOIL) ? look : look;

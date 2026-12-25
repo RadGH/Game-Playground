@@ -94,6 +94,7 @@ export function createPieces({ scene, mirror, terrain, data }) {
       // turn the frame across the passage: its open sides are where people walk through
       const ox = (xOf(c) > 0 && !g.mat[c - 1]) || (xOf(c) < W - 1 && !g.mat[c + 1]);
       const f = ox ? Math.PI / 2 : 0;
+      if (g.struct[c] === ST.FLOODGATE) { list.push({ id: 'ch-gate', at: at(c), facing: f }); if (g.floodShut) list.push({ id: 'portcullis', at: at(c), facing: f }); continue; }
       if (g.struct[c] === ST.DOOR) list.push({ id: 'ch-door', at: at(c), facing: f });
       else { list.push({ id: 'ch-gate', at: at(c), facing: f }); if (g.gateShut) list.push({ id: 'ch-bars', at: at(c), facing: f }); }
     }

@@ -20,6 +20,7 @@ function prepare(S, ev, ctx = {}) {
   switch (ev) {
     case 'raiders': if (S.threat || S.pendingRaid || C.length < 4) return null; return { n: raidSize(S), cost: { coins: raidSize(S) * 10 } };
     case 'storm': return S.storm ? null : {};
+    case 'wolves': if (S.threat || C.length < 4) return null; return { n: Math.max(2, Math.round((3 + Math.floor(S.day / 10)) * (S.mode === 'calm' ? 0.7 : 1))), cost: { wood: 8 } };
     case 'flood': return S.flood ? null : { cost: { stone: 8 } };
     case 'cave_in': {
       const big = S.rooms.filter(rm => rm.cells.length >= 12 && !rm.shored && yOf(rm.cells[0]) < GROUND + 1 && rm.cells.every(c => S.g.mat[c + W * D]));
@@ -94,6 +95,10 @@ export function resolve(S, cardId, choice) {
     case 'lurkers':
       if (choice === 'wall') { pay(S, ctx.cost); for (const c of ctx.breach || []) if (!S.g.mat[c]) S.addOrder({ type: 'wall', cell: c, prio: 2 }); S.pendingLurkers = { at: S.day + 1.5, n: Math.max(1, ctx.n - 1), breach: ctx.breach }; }
       else S.spawnLurkers(ctx.n);
+      break;
+    case 'wolves':
+      if (choice === 'fires') { pay(S, ctx.cost); log(S, 'Fires ring the camp; the wolves keep away.', 'good'); C.forEach(p => think(S, p, 'wolves')); }
+      else S.spawnBeasts(ctx.n);
       break;
     case 'storm': S.storm = 0.45; all('storm'); S.weather = 'storm'; break;
     case 'flood': S.flood = choice === 'dyke' ? 0.3 : 0.6; S.floodPower = choice === 'dyke' ? 0.45 : 1; if (choice === 'dyke') pay(S, ctx.cost); break;

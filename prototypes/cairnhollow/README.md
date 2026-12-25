@@ -1,8 +1,8 @@
 # Cairnhollow
 
-**Status:** R0 built 2026-12-25, not published yet (the lead publishes). The dwarves are complete; elves and humans are on the pick screen as "coming in the next update" (R1). Not yet played by a person.
+**Status:** R1 built 2026-12-25 (not published yet; the lead publishes). All three peoples are playable: dwarves dig into the mountain; elves and humans build on the valley floor with **Raise walls and roof**. Also new: the forge and armed soldiers, floodgates, wolves. R0 is ready to publish. Not yet played by a person.
 **Play:** on this PC http://localhost:8401/prototypes/cairnhollow/ (dev) · http://localhost:8400/prototypes/cairnhollow/ once on stable · a phone on the LAN http://192.168.1.111:8401/prototypes/cairnhollow/ · live https://games.radgh.com/cairnhollow/ once published.
-**Next:** R1 (docs/PLAN.md §3): elves (tree halls, groves) and humans (House Kit village, walls, market), wolves, a forge whose weapons and armour soldiers wear, floodgates and levers, water wheels.
+**Next:** R2 (docs/PLAN.md §3): bigger maps and map types, cloud saves with the save-conflict kit, a chronicle book, snow in winter, trade caravans; lava forges, water wheels, a market.
 **Parked:** cloud saves (R2, with the save-conflict kit), bigger maps and map types (R2), children growing up and old age (R3), sieges (R4).
 
 A fantasy settlement builder in the colony-sim style, phone first. Lead seven dwarves into a mountain valley and dig a home
@@ -52,6 +52,11 @@ lurkers climb out of the caverns. Stories arrive as cards with a choice. Indepen
 ## R0 (2026-12-25)
 See the hand-back card in the lead's report and docs/PLAN.md §0 for every Guessed choice.
 
+## R1 (2026-12-25)
+- Elves and humans (data/races.json: looks, likes, stores, start), the house goal; the raise command in js/sim/sim.js (walls by race, a door, roofs over room + walls); hipped roofs in js/render/terrain.js (height from each corner's distance to the eaves); floodgates (fluids treat a shut gate as rock); the forge (the smith job) and armed soldiers; wolves (events.js + spawnBeasts, the Fauna Kit wolf in js/render/monsters.js).
+- Tests: tests/r1.test.mjs (7). Now 41 node tests; browser check 11/11 desktop + 11/11 phone; strict walk all screens clean.
+
 ## History
+- 2026-12-25 — R1: elves and humans, raised buildings, the forge, floodgates, wolves.
 - 2026-12-25 — R0: the dwarves. Brainstorm + plan; the sim (valley generation, fluids, fire, people, needs, thoughts, talk,
   rooms, visitors, migrants, squads, raids, lurkers, 16 stories); the cut-away 3D view; the play screen; tests.

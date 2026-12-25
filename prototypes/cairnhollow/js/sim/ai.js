@@ -6,6 +6,7 @@ import { standable, CARD } from './world.js';
 import { findPath } from './path.js';
 import { think } from './mind.js';
 import { roomQuality } from './rooms.js';
+import { S_HELP } from './sim.js';
 
 const LAYER = W * D;
 export const hourOf = S => (S.day % 1) * 24;
@@ -119,11 +120,11 @@ function strike(S, a, b) {
   a.cool = S.T.attackEvery;
   a.facing = Math.atan2(xOf(b.cell) - xOf(a.cell), zOf(b.cell) - zOf(a.cell));
   a.swing = S.tick;
-  const skA = a.skills.fighting + (isSoldier(a) ? 2 : 0) + (a.kind === KIND.LURKER ? 3 : 0), skB = b.skills.fighting + (isSoldier(b) ? 2 : 0);
+  const skA = a.skills.fighting + (isSoldier(a) ? 2 : 0) + (a.armed ? 2 : 0) + (a.kind === KIND.LURKER ? 3 : 0), skB = b.skills.fighting + (isSoldier(b) ? 2 : 0) + (b.armed ? 2 : 0);
   const p = S.T.hitChance + (skA - skB) * 0.035;
   S.sound.push('melee.swing');
   if (S.rng.next() < p) {
-    const dmg = 3 + Math.round(S.rng.next() * 3) + Math.round(skA / 3) + (a.kind === KIND.MERC ? 1 : 0);
+    const dmg = Math.max(1, 3 + Math.round(S.rng.next() * 3) + Math.round(skA / 3) + (a.kind === KIND.MERC ? 1 : 0) + (a.armed ? 2 : 0) - (b.armed ? 2 : 0));
     hurt(S, b, dmg, a); S.sound.push('melee.hit');
     if (!HOSTILE.has(a.kind) && b.gone) { think(S, a, 'fought_well'); a.skills.fighting = Math.min(10, a.skills.fighting + 0.3); }
   }
@@ -136,6 +137,8 @@ function decide(S, p) {
   if (p.leaving) { setTask(p, { type: 'leave' }); if (!goTo(S, p, c => c === S.g.spots.roadEast || c === S.g.spots.roadWest)) p.gone = true; return; }
   const N = p.needs, st = S.stock;
   // soldiers on duty in a raid
+  // a soldier without gear takes a set from the stores
+  if (isSoldier(p) && !p.armed && S.stock.gear > 0) { S.stock.gear--; p.armed = true; p.maxHp += 10; p.hp += 10; think(S, p, 'new_gear'); }
   if (isSoldier(p) && S.threat) { const e = nearestEnemy(S, p, 40); if (e) { setTask(p, { type: 'fight', target: e.id, run: true }); return; } }
   if (isSoldier(p) && p.squad) { const sq = S.squads.find(s => s.id === p.squad); if (sq?.station >= 0 && S.threat && !near(p.cell, sq.station, 2)) { setTask(p, { type: 'guard', t: 80 }); if (goTo(S, p, c => near(c, sq.station, 1.5), sq.station)) return; } }
   if (p.hp < p.maxHp * 0.5) { if (sleepTask(S, p, true)) return; }
@@ -153,14 +156,16 @@ function decide(S, p) {
   idleTask(S, p);
 }
 
-const skillFor = { dig: 'mining', stairs: 'mining', build: 'building', wall: 'building', door: 'building', gate: 'building', cut: 'woodcutting', remove: 'building' };
+const skillFor = { dig: 'mining', stairs: 'mining', build: 'building', wall: 'building', roof: 'building', door: 'building', gate: 'building', floodgate: 'building', cut: 'woodcutting', remove: 'building' };
 function orderTask(S, p) {
   if (isSoldier(p) && p.kind === KIND.MERC) return false;
   let best = null, bs = -1e9;
   for (const o of S.orders) {
     if (o.taker || o.blockedUntil > S.tick || o.wait) continue;
     if (o.type === 'build' && !canAfford(S, S.data.furniture.items[o.kind]?.cost)) continue;
-    if ((o.type === 'wall' || o.type === 'gate') && S.stock.stone < 1) continue;
+    if (o.type === 'wall' && !canAfford(S, S_HELP.wallCost(o.mat || 11))) continue;
+    if (o.type === 'roof' && S.stock.wood < 1) continue;
+    if ((o.type === 'gate' && S.stock.stone < 2) || (o.type === 'floodgate' && !canAfford(S, { stone: 2, ore: 1 }))) continue;
     if (o.type === 'door' && S.stock.wood < 1) continue;
     const sk = p.skills[skillFor[o.type]] || 0;
     const score = sk * 2.5 - dist(p.cell, o.cell) * 0.35 + (p.pin && skillFor[o.type] === p.pin ? 20 : 0) - (o.type === 'cut' ? 2 : 0) + (o.prio || 0) * 6;
@@ -176,7 +181,9 @@ function orderTask(S, p) {
 }
 /** Where one stands to do an order: beside the rock you dig, on the floor you build on, beside the tree. */
 function standGoal(S, o) {
-  if (o.type === 'stairs' || o.type === 'build' || o.type === 'remove' || o.type === 'door' || o.type === 'gate') { const adj = adjacentTo(S, o.cell); return c => c === o.cell || adj.has(c); }
+  // a roof is built from the floor under it (or beside it)
+  if (o.type === 'roof') { const below = o.cell - LAYER, adj = adjacentTo(S, below); return c => c === below || adj.has(c); }
+  if (o.type === 'stairs' || o.type === 'build' || o.type === 'remove' || o.type === 'door' || o.type === 'gate' || o.type === 'floodgate') { const adj = adjacentTo(S, o.cell); return c => c === o.cell || adj.has(c); }
   const adj = adjacentTo(S, o.cell);
   // dig: from beside it, or from the cell above (digging down into a channel) when that is open
   return c => adj.has(c) || (o.type === 'dig' && c === o.cell + LAYER);
@@ -253,7 +260,7 @@ function idleTask(S, p) {
 }
 
 /** Room work: the best job among the rooms that can run now (inputs in the stores, someone to serve). */
-const JOBS = { farm: 'farming', brew: 'brewing', cook: 'cooking', craft: 'crafting', serve: 'serving', music: 'music', heal: 'healing', train: 'fighting' };
+const JOBS = { farm: 'farming', brew: 'brewing', cook: 'cooking', craft: 'crafting', smith: 'crafting', serve: 'serving', music: 'music', heal: 'healing', train: 'fighting' };
 function roomWork(S, p) {
   const st = S.stock, cap = S.cap;
   const options = [];
@@ -268,6 +275,7 @@ function roomWork(S, p) {
     if (job === 'brew' && (st.crops < 2 || st.drink >= cap.drink || busy(room, job) || (st.drink >= Math.max(20, pop * 4) && st.crops < 30))) continue;
     if (job === 'cook' && (st.crops < 1 || st.meals >= cap.meals || busy(room, job) || (st.meals >= Math.max(20, pop * 4) && st.crops < 30))) continue;
     if (job === 'craft' && ((st.stone < 2 && st.wood < 2) || st.goods >= cap.goods || busy(room, job))) continue;
+    if (job === 'smith' && (st.ore < 2 || st.wood < 1 || busy(room, job) || st.gear >= 2 + S.people.filter(q => !q.gone && (q.squad || q.kind === KIND.MERC) && !q.armed).length)) continue;
     if (job === 'serve') {
       const guests = S.people.some(q => q.kind === KIND.VISITOR && !q.gone);
       if (busy(room, 'serve') === 0 && guests) options.push([room, 'serve']);
@@ -338,6 +346,7 @@ function perform(S, p) {
 
 function sleptThought(S, p, t) {
   const it = S.items.get(t.bed);
+  if (p.cell >= 0 && yOf(p.cell) > S.g.top[zOf(p.cell) * W + xOf(p.cell)]) think(S, p, 'under_sky');
   if (!it || it.cell !== p.cell) { think(S, p, 'slept_floor'); p.needs.room = Math.max(0, p.needs.room - 20); return; }
   const room = S.rooms.find(r => r.id === it.room);
   if (room && S.g.fkind[p.cell] === F.WATER && S.g.fluid[p.cell]) think(S, p, 'slept_wet');
@@ -377,6 +386,7 @@ function doWork(S, p, t) {
   if (t.job === 'brew' && st.crops >= 2) { st.crops -= 2; st.drink = Math.min(S.cap.drink, st.drink + Math.round(T.brewYield * bonus)); }
   if (t.job === 'cook' && st.crops >= 1) { st.crops -= 1; st.meals = Math.min(S.cap.meals, st.meals + Math.round(T.cookYield * bonus)); }
   if (t.job === 'craft') { if (st.stone >= 2) st.stone -= 2; else st.wood -= 2; st.goods += 1; }
+  if (t.job === 'smith' && st.ore >= 2 && st.wood >= 1) { st.ore -= 2; st.wood -= 1; st.gear = (st.gear || 0) + 1; log(S, `${p.short} forged a set of weapons and armour.`, 'good', p.cell, p.id); S.sound.push('build.done'); }
   p.skills[JOBS[t.job]] = Math.min(10, sk + 0.05);
   done(S, p);
 }
@@ -430,7 +440,8 @@ function doVisit(S, p, t) {
 
 // ------------------------------------------------------------------ raiders and lurkers (PLAN §2.6)
 function decideHostile(S, p) {
-  const foe = nearestEnemy(S, p, p.kind === KIND.LURKER ? 14 : 10);
+  const foe = nearestEnemy(S, p, p.kind === KIND.LURKER ? 14 : p.kind === KIND.BEAST ? 18 : 10);
+  if (p.kind === KIND.BEAST && !foe && !p.fleeing) { setTask(p, { type: 'idle', t: 60 }); goTo(S, p, c => near(c, S.g.spots.wagon, 6), S.g.spots.wagon, 8000); p.bored = (p.bored || 0) + 1; if (p.bored > 12) p.fleeing = true; return; }
   if (p.fleeing) { setTask(p, { type: 'leave' }); if (!goTo(S, p, c => c === S.g.spots.roadWest || c === S.g.spots.roadEast || (p.kind === KIND.LURKER && S.g.flags[c] & FL.CAVERN), -1, 6000)) p.gone = true; return; }
   if (foe) { setTask(p, { type: 'fight', target: foe.id, run: true }); return; }
   setTask(p, { type: 'raid' });

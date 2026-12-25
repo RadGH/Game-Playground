@@ -55,6 +55,10 @@ Owner items (each one is planned into a round below):
   stone and soil use the Dungeon Kit's painted atlas. No new House Kit pieces in R0 (no surface houses for dwarves).
 - G14 Conversations: Lingo lines (crude / gore / cruel tags turned off), traits made from the social stats.
 - G15 Saves in this browser (three slots + autosave); cloud saves in R2.
+- G16 (R1) Elves and humans build on the valley floor: a room painted under the sky gets **Raise walls and roof** — walls of the people's own kind (dwarves stone, 1 stone a tile; humans timber, 1 wood; elves grow living wood for nothing, but mind every felled tree) round it with a door on the road side, and a hipped roof over room and walls (tiles for humans, turf for elves, slate for dwarves). Voxel buildings, not House Kit houses: the building IS the room, so the cut-away shows inside it.
+- G17 (R1) The forge makes one set of weapons and armour from 2 ore + 1 wood; an armed soldier gets +2 to hit, +2 damage, takes 2 less, +10 health, and wears the watch outfit.
+- G18 (R1) Floodgates (2 stone + 1 ore) all open and shut together from the Defend window or a floodgate's card (no separate levers).
+- G19 (R1) Wolves are the Fauna Kit's fal.ai wolf (a creature: allowed); 2-4 of them, they flee at half; a ring of fires (8 wood) keeps them off.
 
 ## §1 The game in one paragraph
 
@@ -120,8 +124,8 @@ a few lines, 1–3 choices with their cost shown.
   people with needs / thoughts / talk / love / quarrels, visitors + inn + tavern, migrants, enlist + hire, raiders +
   lurkers, 12+ events, guided start, calm / normal, saves, ☰ menu, What's new, Credits, settings, tuning panel, sound,
   node tests + a phone / desktop browser check.
-- **R1** — elves (tree halls on the surface, groves) and humans (House Kit village houses, walls, a market); wolves;
-  a forge (ore → weapons and armour worn by soldiers); a hospital; lava forges; water wheels; floodgates + levers.
+- **R1 (built 2026-12-25)** — elves and humans playable (their own looks, likes, stores, first goal; raised buildings with
+  hipped roofs), the forge and armed soldiers, floodgates, wolves. Moved to R2: lava forges, water wheels, a market.
 - **R2** — bigger maps (64 × 64, 10 levels), map types (river valley, lake shore, volcano), cloud saves with the conflict
   kit, a chronicle (the town's history as a book), seasons on the surface (snow), trade caravans with prices.
 - **R3** — the town over years: children growing up, old age, heirlooms and named artefacts, legendary visitors,

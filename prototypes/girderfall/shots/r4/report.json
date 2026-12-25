@@ -1,0 +1,95 @@
+{
+ "when": "2026-12-25T21:03:26.620Z",
+ "checks": [
+  {
+   "ok": true,
+   "what": "the job card has a Leaderboard button",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "no sideways scroll (the job card)",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "a ground-floor column is on screen",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "won: 3 stars for $1800",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "a rude name is refused with a plain message",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "the run went up: \"On the leaderboard\" toast",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "the replay runs at 2x",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "the replay ends where the run ended (worst 0.000 m, 0 missing, 185 pieces)",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "the signed-in player is #1 with the verified mark",
+   "extra": "#1 Cranemy3h2y18 $1,650Dec 25No replay"
+  },
+  {
+   "ok": true,
+   "what": "your row is highlighted, with Watch",
+   "extra": "#15 Demo WreckerYou $1,800Dec 25Watch"
+  },
+  {
+   "ok": true,
+   "what": "a run on an older version of the job says \"Job changed since\"",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "no sideways scroll (the leaderboard)",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "Verified only shows verified runs (6 rows, yours kept below when not verified)",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "Watch plays the run (the window closed)",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "the watch card names the player and offers Play this job",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "no sideways scroll (the watch card)",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "the Jobs list has a Leaderboards button",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "no console errors",
+   "extra": ""
+  }
+ ]
+}

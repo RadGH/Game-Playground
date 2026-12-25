@@ -1,12 +1,50 @@
 # Girderfall
 
-**Status:** R3 built 2026-12-25 (not published: the lead publishes): the tracked machines **turn on the spot** at their full rate, on the flat and in rubble (the robot turned at 7 degrees a second before), and the chase camera swings round with a turn; **North Stand** is a big raked stand (seven rows of seats on steel frames, a cantilever roof, two floodlight pylons) for the high-reach excavator's shears or cutters; every machine job audited for the right machine (Gate Crasher gets the bulldozer, the Arena loses the robot, Cold Store and Boiler House lose an idle bulldozer); a job is never judged "Still standing" on the bang or while something is still leaning (Wait and watch on that card). R2: the Customs Shed is replaced by the **Customs House** (seven storeys of brick on a steel frame, a 30 m clock tower, a loading dock; the high-reach excavator's shears or cutters + charges), and **every job with a machine can also be won with explosives only** (22 jobs, the Machine Yard included; both ways are tested, star lines fair to both). R1 stage 5 (2026-12-25): The driven machines are ON (bulldozer, high-reach excavator, demolition robot, ball-and-chain crane on tracks, dump truck): pick one and drive it with a chase camera (touch sticks + Work, keys, controller), hire by the second. 45 jobs in seven chapters (First Jobs 10, Docklands 6, Rail Yards 6, Stadium Quarter 6, Power Station 6, Skyline 5, Machine Yard 6 — machines first, explosives as well). Skyscrapers have a curtain wall (mirror glass, mullions that fade with distance, lit crowns) and the city stays lower round them; a sandbox-only site, Skyscraper Yard. Earlier R1 stages: cutters + Line / Whole floor, rendered job cards, the aimed wrecking ball, five chapters, 50-storey towers, quick replays.
+**Status:** R4 built 2026-12-25 (not published: the lead publishes; the API part needs its deploy): **online leaderboards** — one board per job (stars, then least money, then first), public names (typed once on the device, checked for rude words, impersonation, the banned list and account names) and a **verified** mark for signed-in players, a Verified only switch, your own row highlighted, **Watch** any run with a replay over a freshly built site ("this job has changed since" when the site changed); runs that can't be sent wait on the device. **Replays now show the whole run** exactly (every recorded frame in order, a piece's last pose never lost, fast through a machine's drive in and a long tail, never cut while things still fall). Bugs #330 (streets flickering through the Skyline slabs) and #329 (crane turning the wrong way) fixed. Earlier: R3 built 2026-12-25 (not published: the lead publishes): the tracked machines **turn on the spot** at their full rate, on the flat and in rubble (the robot turned at 7 degrees a second before), and the chase camera swings round with a turn; **North Stand** is a big raked stand (seven rows of seats on steel frames, a cantilever roof, two floodlight pylons) for the high-reach excavator's shears or cutters; every machine job audited for the right machine (Gate Crasher gets the bulldozer, the Arena loses the robot, Cold Store and Boiler House lose an idle bulldozer); a job is never judged "Still standing" on the bang or while something is still leaning (Wait and watch on that card). R2: the Customs Shed is replaced by the **Customs House** (seven storeys of brick on a steel frame, a 30 m clock tower, a loading dock; the high-reach excavator's shears or cutters + charges), and **every job with a machine can also be won with explosives only** (22 jobs, the Machine Yard included; both ways are tested, star lines fair to both). R1 stage 5 (2026-12-25): The driven machines are ON (bulldozer, high-reach excavator, demolition robot, ball-and-chain crane on tracks, dump truck): pick one and drive it with a chase camera (touch sticks + Work, keys, controller), hire by the second. 45 jobs in seven chapters (First Jobs 10, Docklands 6, Rail Yards 6, Stadium Quarter 6, Power Station 6, Skyline 5, Machine Yard 6 — machines first, explosives as well). Skyscrapers have a curtain wall (mirror glass, mullions that fade with distance, lit crowns) and the city stays lower round them; a sandbox-only site, Skyscraper Yard. Earlier R1 stages: cutters + Line / Whole floor, rendered job cards, the aimed wrecking ball, five chapters, 50-storey towers, quick replays.
 **Play:** http://localhost:8401/prototypes/girderfall/ on this PC (LAN http://192.168.1.111:8401/prototypes/girderfall/); live at https://games.radgh.com/girderfall/ once published.
-**Next:** R1 checks on a real iPhone (the machines on touch); a pile driver and a cherry picker (not built: see Chapters and machines); then R1b in docs/PLAN.md. Checklist `agent/girderfall-checklist.md`.
-**Parked:** cloud saves and the shared account (R4), ropes that wrap round corners (R2), a physical iPhone check (every browser check was Chromium at phone size on this PC).
+**Next:** deploy the API (migration 007 + `tools/deploy.sh update api`) with this publish; R1 checks on a real iPhone (the machines on touch, the leaderboard); a pile driver and a cherry picker (not built: see Chapters and machines); then R1b in docs/PLAN.md. Checklist `agent/girderfall-checklist.md`.
+**Parked:** cloud saves (the shared account is used for the leaderboard only), ropes that wrap round corners (R2), a physical iPhone check (every browser check was Chromium at phone size on this PC), a real controller on the leaderboard (the window is plain buttons the UI Kit pad navigation walks; not pressed by a real pad).
 
 A 3D demolition game with real physics. Owner request, rulings and the round plan: [docs/PLAN.md](docs/PLAN.md); research:
 [docs/BRAINSTORM.md](docs/BRAINSTORM.md); tuning history: [docs/feel-log.md](docs/feel-log.md).
+
+## Online leaderboard and replays (R4)
+
+- **Owner 12-25:** "Can we add an online leaderboard with public names and a verified symbol if you were logged in with an
+  account, and an option to show only verified. If possible include replays so you can see how it was done. However I
+  have noticed sometimes replays don't match what happened".
+- **The board** (`js/ui/board.js`, client `shared/rgs-board.js` + `shared/BOARDS.md`, server rgs-api `/api/boards/*`):
+  one per job, from the job card, the result card (Board), the Jobs list (trophy) and the menu; a job switcher; Everyone
+  / Verified only; rank, name, verified mark, stars, money, date, Watch. Your row is highlighted (shown under the list
+  when below the top 50). Signed out: "On this device you are X", Change name, Sign in. A won job sends its run when
+  it beats what this device last sent for that job (`girderfall.board.sent`), after the replay; the name is asked the
+  first time (`askName`, the server's check). Money is sent in whole dollars rounded up, so the stars stay the same.
+  The server checks the score against the published job (budget, star lines).
+- **The packed replay** (`js/rules/replaycodec.js`): the recorded frames → a start snapshot, keyframes at 15/12/9/6/4 a
+  second (the most that fits 300 KB; slow-motion windows twice as dense), an end snapshot; positions in centimetres as
+  varint differences per body, rotations as smallest-three 10-bit parts (differences when the dropped part is the same),
+  three streams (ids, positions, rotations); every event in order (a joint's bend only its last per keyframe, through
+  a joint table); machines / ropes / charges / cranes when they change; the plan; the level hash (`levelHash`: job
+  site, goals, tools, budget); then gzip (CompressionStream). Meridian Tower by cutters: 291 KB at 15/s; Bus Depot by
+  the excavator (3,479 frames): 120 KB at 15/s. Too long: the score goes up without it, and the player is told.
+- **Watch** (`app.watchRun`): the replay downloaded, checked against the job's hash, the site built fresh by the worker
+  (not stepped), the frames played by the same player as a local replay, then a card: Watch again, Leaderboard, Play
+  this job.
+- **Why replays did not match** (all fixed): (1) the view's `setPoses` froze a piece that the next message did not move
+  at its in-between drawn pose instead of the pose it was sent — when two messages arrived before a frame was drawn
+  (every replay at 2x, or a busy phone) a piece's resting pose (sent once, as it falls asleep) was lost: pieces hung in
+  the air or half turned; (2) the recording stopped at 26 MB of poses, so the rest of a big collapse was never recorded
+  and the replay (and the picture after it) ended on that moment; now past 30 MB the messages are merged into one every
+  0.1-0.4 s (newest pose per body, every event), nothing dropped; (3) the replay was cut at 22 s of the job while things
+  still fell; now it ends after the last moment with bodies moving and runs fast past 22 s (and through a machine's
+  drive in) instead; (4) frames are handed out by `replayCursor` (every frame once, in order, the rest at the end).
+  The camera still drifts round on its own during a replay (a camera path is not recorded).
+- **Tests**: `tests/r4.test.mjs` — the crane from four camera sides; Meridian Tower and Bus Depot recorded step by step:
+  the replay at 1x and 2x hands out every frame once, stands exactly where the run stood every 30 frames and at the end,
+  is never cut while moving, shows the drive in; the packed replay round trip within half a centimetre and a tenth of a
+  degree at every keyframe and at the end, every event kept, under 300 KB; quaternion packing; the level hash; the board
+  client (name once, offline queue keeps the better run, flush, a too-long replay dropped not the score).
+  `tests/r4-look.mjs` (phone, real touches, a local API): 16 checks, pictures in `shots/r4/`.
 
 ## Chapters and machines (R1, R2, R3)
 
@@ -136,7 +174,7 @@ Things worth knowing before changing the physics (each cost an hour):
 
 ## Tests
 
-- `node --test prototypes/girderfall/tests/*.test.mjs` — 140 checks since R3 (tests/r3.test.mjs: judging waits for a fall, every tracked machine turns on the spot), about 8 min (every machine job is played both ways): `rules.test.mjs` (blueprints, joint maths,
+- `node --test prototypes/girderfall/tests/*.test.mjs` — 148 checks since R4 (tests/r4.test.mjs: the crane turns the screen's way, replays match the run, the packed replay, the board client; r3: judging waits for a fall, every tracked machine turns on the spot), about 8 min (every machine job is played both ways): `rules.test.mjs` (blueprints, joint maths,
   breaking up, goals / stars / kit, the save, the job data), `sim.test.mjs` (real Jolt: pushing never breaks a joint and
   hanging does; steel bends and stays bent, concrete snaps; a charge on brick and on steel; fuses; the cutter; glass; rope,
   winch and cut; the crane; the same plan gives the same collapse; knobs are read), `jobs.test.mjs` (every job stands when
@@ -145,6 +183,7 @@ Things worth knowing before changing the physics (each cost an hour):
 - `node prototypes/girderfall/tests/r0-look.mjs [--phone | --desktop] [--only flow,windows,rope,crane,shots,frames]` — a real
   browser: the first job by real touches (and by keys and a mocked controller on the desktop), every window, a rope tied,
   winched and cut, the crane, pictures of the big collapses, frame times. Pictures + `report.json` in `shots/r0/`.
+- `node prototypes/girderfall/tests/r4-look.mjs [--api http://localhost:8609/api]` — R4 at phone size against a LOCAL rgs-api (start it from `rads-game-server/api` with a Postgres, `RGS_PLAYGROUND_DIR` = this repo; see shared/BOARDS.md): Bus Depot won by touches, the name asked (a rude one refused), the run on the board, the replay again at 2x ends where the run ended, the board window (your row, verified marks, Verified only, Job changed since), Watch and its card, the Jobs list trophy. `tests/r4-zfight.mjs`: steep phone shots of the big sites (#330). Pictures + `report.json` in `shots/r4/`.
 - `node prototypes/girderfall/tests/r3-look.mjs` — R3 at phone size by real touches: North Stand's card, the excavator picked, turned on the spot both ways with the left stick (rate, on the spot, the camera swinging round), driven round the back, the shears on a tall column. Pictures + `report.json` in `shots/r3/`.
 - `node prototypes/girderfall/tests/r2-look.mjs` — R2 at phone size: the Customs House card (says both ways) and site, Bus
   Depot won by real touches with charges only (no machine driven). Pictures + `report.json` in `shots/r2/`.

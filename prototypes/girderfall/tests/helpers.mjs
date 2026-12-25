@@ -20,9 +20,10 @@ export const jobs = data('levels.json').jobs;
 export const siteOf = level => ({ ...level.site, watch: level.goals.filter(g => g.type === 'below').map(g => ({ building: g.building, line: g.line })) });
 
 /** Play `level` with `plan(api)`; returns { won, lost, stars, spent, verdict, seconds, counts }. */
-export async function playJob(level, plan, { maxSeconds = 45, over = {} } = {}) {
+export async function playJob(level, plan, { maxSeconds = 45, over = {}, onSim = null } = {}) {
   const sim = await newSim(over), kit = createKit(level, tools);
   sim.load(siteOf(level)); sim.drain();
+  onSim?.(sim);                                                       // (R4: the replay tests record every step)
   const api = {
     sim, kit,
     parts: (bid, test) => sim.findPart(bid, test),

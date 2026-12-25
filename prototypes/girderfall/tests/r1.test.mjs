@@ -163,10 +163,12 @@ test('a replay runs at real speed, slows only round the first blast and the firs
   assert.ok(len < was * 0.6, `${len.toFixed(1)} s, it was ${was.toFixed(1)} s all in slow motion`);
   assert.ok(replayLength(plan, slowmo, 2) < len * 0.55, 'twice as fast at 2x');
 });
-test('a replay never runs past its last big moment by much, nor longer than 22 s of the job', () => {
+// (R4: past 22 s of the job the replay runs fast instead of stopping, so it shows the whole run and is still short to watch)
+test('a replay never runs past its last big moment by much, and past 22 s of the job it runs fast', () => {
   const frames = Array.from({ length: 60 * 80 }, (_, i) => ({ t: i / 60, events: i === 120 ? [{ type: 'boom' }] : i === 300 ? [{ type: 'impact', power: 0.9 }] : i === 60 * 50 ? [{ type: 'impact', power: 1 }] : [] }));
   const p = replayPlan(frames);
-  assert.ok(Math.abs(p.from - 1.3) < 0.02 && p.end <= p.from + 22 + 1e-9, `from ${p.from} to ${p.end}`);
+  assert.ok(Math.abs(p.from - 1.3) < 0.02 && Math.abs(p.end - 53.5) < 0.02, `from ${p.from} to ${p.end}`);
+  assert.ok(replayRate(p, p.from + 30, 0.35) >= 3 && replayLength(p, 0.35) < 22 + 6 + 4, `${replayLength(p, 0.35).toFixed(1)} s to watch`);
   assert.deepEqual(p.slow.map(w => w.map(x => Math.round(x * 100) / 100)), [[1.85, 2.9], [4.75, 5.7]]);
   const q = replayPlan(frames.slice(0, 60 * 12)); assert.ok(Math.abs(q.end - (5 + 3.5)) < 0.02, `ends 3.5 s after the crash: ${q.end}`);
 });

@@ -256,18 +256,24 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
 
   /** New poses from the worker: [id, x, y, z, qx, qy, qz, qw]..., to be reached over `dur` seconds. */
   view.setPoses = (arr, dur, now = performance.now()) => {
-    for (const pc of moving) { pc.p0[0] = pc.pos[0]; pc.p0[1] = pc.pos[1]; pc.p0[2] = pc.pos[2]; pc.q0[0] = pc.q[0]; pc.q0[1] = pc.q[1]; pc.q0[2] = pc.q[2]; pc.q0[3] = pc.q[3]; pc.p1[0] = pc.pos[0]; pc.p1[1] = pc.pos[1]; pc.p1[2] = pc.pos[2]; pc.q1.splice(0, 4, ...pc.q); pc.fresh = false; }
+    // (R4, owner: "sometimes replays don't match what happened"): a piece still on its way to the last pose it was sent
+    // starts from where it is drawn now; one that this message does not move is put AT that last pose. It used to stop
+    // where it was drawn — and when two messages came before a frame was drawn (every replay at 2x, or a busy page),
+    // a piece's resting pose, sent once as it fell asleep, was lost: it stayed in the air or half turned.
+    for (const pc of moving) { pc.p0[0] = pc.pos[0]; pc.p0[1] = pc.pos[1]; pc.p0[2] = pc.pos[2]; pc.q0[0] = pc.q[0]; pc.q0[1] = pc.q[1]; pc.q0[2] = pc.q[2]; pc.q0[3] = pc.q[3]; pc.fresh = false; }
     for (let i = 0; i < arr.length; i += 8) {
       const pc = view.pieces.get(arr[i]); if (!pc) continue;
       pc.p1[0] = arr[i + 1]; pc.p1[1] = arr[i + 2]; pc.p1[2] = arr[i + 3]; pc.q1[0] = arr[i + 4]; pc.q1[1] = arr[i + 5]; pc.q1[2] = arr[i + 6]; pc.q1[3] = arr[i + 7];
       pc.speed = Math.hypot(pc.p1[0] - pc.p0[0], pc.p1[1] - pc.p0[1], pc.p1[2] - pc.p0[2]) / Math.max(dur, 1e-3);
       pc.fresh = true; moving.add(pc);
     }
-    for (const pc of moving) if (!pc.fresh) moving.delete(pc);
+    for (const pc of moving) if (!pc.fresh) { settle(pc); moving.delete(pc); }
     animStart = now; animDur = Math.max(1 / 240, dur);
   };
   /** Jump every piece to given poses at once (the start of a replay). */
-  view.snapPoses = arr => { for (let i = 0; i < arr.length; i += 8) { const pc = view.pieces.get(arr[i]); if (!pc) continue; for (let k = 0; k < 3; k++) pc.pos[k] = pc.p0[k] = pc.p1[k] = arr[i + 1 + k]; for (let k = 0; k < 4; k++) pc.q[k] = pc.q0[k] = pc.q1[k] = arr[i + 4 + k]; writePiece(pc); if (pc.panes) for (const p of pc.panes) writePane(p); if (pc.decor) for (const d of pc.decor) writeDecor(d, pc); } moving.clear(); };
+  /** Put a piece exactly at the last pose it was sent. */
+  function settle(pc) { for (let k = 0; k < 3; k++) pc.pos[k] = pc.p0[k] = pc.p1[k]; for (let k = 0; k < 4; k++) pc.q[k] = pc.q0[k] = pc.q1[k]; writePiece(pc); if (pc.panes) for (const p of pc.panes) writePane(p); if (pc.decor) for (const d of pc.decor) if (!d.gone) writeDecor(d, pc); }
+  view.snapPoses = arr => { for (const pc of moving) settle(pc); for (let i = 0; i < arr.length; i += 8) { const pc = view.pieces.get(arr[i]); if (!pc) continue; for (let k = 0; k < 3; k++) pc.pos[k] = pc.p0[k] = pc.p1[k] = arr[i + 1 + k]; for (let k = 0; k < 4; k++) pc.q[k] = pc.q0[k] = pc.q1[k] = arr[i + 4 + k]; writePiece(pc); if (pc.panes) for (const p of pc.panes) writePane(p); if (pc.decor) for (const d of pc.decor) writeDecor(d, pc); } moving.clear(); };
   /** Every piece's pose now (for a replay's first frame). */
   view.allPoses = () => { const out = new Float32Array(view.pieces.size * 8); let i = 0; for (const pc of view.pieces.values()) { out[i++] = pc.id; out[i++] = pc.p1[0]; out[i++] = pc.p1[1]; out[i++] = pc.p1[2]; out[i++] = pc.q1[0]; out[i++] = pc.q1[1]; out[i++] = pc.q1[2]; out[i++] = pc.q1[3]; } return out; };
 

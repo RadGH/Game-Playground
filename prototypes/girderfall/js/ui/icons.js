@@ -58,6 +58,11 @@ const P = {
   money: '<circle cx="12" cy="12" r="8.5"/><path d="M14.6 9.3c-.5-.9-1.5-1.4-2.6-1.4-1.6 0-2.8.9-2.8 2.1 0 2.9 5.6 1.2 5.6 4.1 0 1.2-1.2 2.1-2.8 2.1-1.2 0-2.3-.6-2.8-1.6M12 6v12"/>',
   hand: '<path d="M8.5 12V6.5a1.5 1.5 0 0 1 3 0V11M11.5 10.5V5a1.5 1.5 0 0 1 3 0v6M14.5 11V7a1.5 1.5 0 0 1 3 0v8.5c0 3-2.2 5-5.2 5-2.3 0-3.7-1-4.9-3L5 13.5c-.6-1.1.9-2.2 1.9-1.2l1.6 1.8"/>',
   pad: '<rect x="3" y="8" width="18" height="9" rx="4.5"/><path d="M7.5 11v3M6 12.5h3M15 12.5h.2M17.5 11.2h.2"/>',
+  // R4: the leaderboard
+  trophy: '<path d="M8 4.5h8v5a4 4 0 0 1-8 0zM8 6.5H5.2a2.6 2.6 0 0 0 2.9 3.6M16 6.5h2.8a2.6 2.6 0 0 1-2.9 3.6M12 13.5v3M8.5 19.5h7M10 16.5h4l.6 3h-5.2z"/>',
+  verified: '<path d="M12 3l2.1 1.6 2.6-.2.8 2.5 2.2 1.4-.8 2.5.8 2.5-2.2 1.4-.8 2.5-2.6-.2L12 18.6l-2.1-1.6-2.6.2-.8-2.5-2.2-1.4.8-2.5-.8-2.5 2.2-1.4.8-2.5 2.6.2z"/><path d="M8.8 11.2l2.2 2.2 4.2-4.3"/>',
+  user: '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>',
+  watch: '<rect x="3.5" y="6" width="17" height="12" rx="2"/><path d="M10.5 9.5v5l4.2-2.5z"/>',
 };
 export function icon(name, size = 22) { return `<svg class="gf-ico" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`; }
 export const hasIcon = name => name in P;

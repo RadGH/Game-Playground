@@ -112,6 +112,10 @@ Off the real host the QR link the dev API hands out points at the dev API itself
   (admin), `tvhero` (Thousandvale), `plain`; password `password123`), then set `localStorage['rgs.api']` to
   `http://<host>:8609/api`.
 
+## Leaderboards (`shared/rgs-board.js`)
+
+Online boards with the verified mark for signed-in players, typed names for the rest and replays: `shared/BOARDS.md`.
+
 ## Cloud saves for browser-only games (`shared/rgs-cloudsave.js`)
 
 `cloudSave({ game, keys, prefixes, canRestore, onRestore, onConflict })` copies named localStorage keys to the account

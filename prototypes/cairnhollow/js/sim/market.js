@@ -30,7 +30,7 @@ export function newCaravan(S, rng) {
 /** side 'sell' = what the caravan pays the town for one; 'buy' = what it asks for one. Fame gets the town a better deal. */
 export function price(S, cv, good, side) {
   const g = GOODS[good]; if (!g) return 0;
-  const fame = Math.min(0.15, (S.fame || 0) / 400);
+  const fame = Math.min(0.15, (S.fame || 0) / 400) + (S.charter ? 0.05 : 0);
   const p = g.base * cv.mult[good] * (side === 'sell' ? 0.8 + fame : 1.25 - fame);
   return Math.max(1, Math.round(p));
 }

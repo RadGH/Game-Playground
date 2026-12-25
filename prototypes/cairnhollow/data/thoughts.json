@@ -464,6 +464,31 @@
    "text": "Gave {x} to the hall",
    "mood": 2,
    "days": 3
+  },
+  "town_rank": {
+   "text": "Our home is a {x} now",
+   "mood": 6,
+   "days": 6
+  },
+  "honoured_guest": {
+   "text": "{x} praised our town",
+   "mood": 6,
+   "days": 5
+  },
+  "royal_visit": {
+   "text": "A crowned head visited, and was pleased!",
+   "mood": 10,
+   "days": 8
+  },
+  "song_of_town": {
+   "text": "They sing “{x}” on the road",
+   "mood": 5,
+   "days": 8
+  },
+  "learned_from_sage": {
+   "text": "Learned from {x} the sage",
+   "mood": 6,
+   "days": 6
   }
  }
 }

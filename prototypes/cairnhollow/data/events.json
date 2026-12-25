@@ -393,6 +393,42 @@
      "label": "A quiet farewell"
     }
    ]
+  },
+  "rank_up": {
+   "title": "Word spreads",
+   "icon": "crown",
+   "weight": 0,
+   "text": "{town} is known as a {rank} now. {rtext} {vtext}",
+   "choices": [
+    {
+     "id": "ok",
+     "label": "Wonderful"
+    }
+   ]
+  },
+  "rank_visitor": {
+   "title": "A visitor of rank",
+   "icon": "crown",
+   "weight": 0,
+   "text": "{vtext} They will ask for: {asks}.",
+   "choices": [
+    {
+     "id": "feast",
+     "label": "Welcome them with a feast ({cost})",
+     "cost": {
+      "meals": 10,
+      "drink": 10
+     }
+    },
+    {
+     "id": "welcome",
+     "label": "Welcome them"
+    },
+    {
+     "id": "away",
+     "label": "Send word the town is not ready yet"
+    }
+   ]
   }
  }
 }

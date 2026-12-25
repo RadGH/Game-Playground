@@ -59,13 +59,13 @@ export function createGameWindows(app) {
   }
 
   function town(tab = 'stores') {
-    W.open({ id: 'town', title: M.name, sub: `Fame ${fmt(M.fame)}`, size: 'wide', tab, tabs: [{ id: 'stores', label: 'Stores' }, { id: 'rooms', label: 'Rooms' }, { id: 'stories', label: `Stories${M.cards.length ? ` (${M.cards.length})` : ''}` }, { id: 'treasures', label: `Treasures${(M.arts || []).filter(a => !a.lost).length ? ` (${(M.arts || []).filter(a => !a.lost).length})` : ''}` }, { id: 'chronicle', label: 'Chronicle' }],
+    W.open({ id: 'town', title: M.name, sub: `${M.rank?.rank?.name || ''} · Fame ${fmt(M.fame)}`, size: 'wide', tab, tabs: [{ id: 'stores', label: 'Stores' }, { id: 'rooms', label: 'Rooms' }, { id: 'stories', label: `Stories${M.cards.length ? ` (${M.cards.length})` : ''}` }, { id: 'treasures', label: `Treasures${(M.arts || []).filter(a => !a.lost).length ? ` (${(M.arts || []).filter(a => !a.lost).length})` : ''}` }, { id: 'chronicle', label: 'Chronicle' }],
       render(body, t) {
         if (t === 'stores') {
           const st = M.stock, cap = M.cap, inc = M.income || {};
           body.innerHTML = `<div class="ch-tabs-body"><h4>In the stores</h4>${['meals', 'crops', 'drink', 'wood', 'stone', 'ore', 'gold', 'gems', 'goods', 'coins'].map(k => `<div class="ch-row"><span>${STOCK_NAMES[k]}</span><b>${fmt(st[k] || 0)}${cap[k] && cap[k] < 1e5 && k !== 'coins' ? ` <span class="dim">of ${fmt(cap[k])}</span>` : ''}</b></div>`).join('')}
             <h4>Coins earned</h4><div class="ch-row"><span>Inn rooms</span><b>${fmt(inc.rooms || 0)}</b></div><div class="ch-row"><span>Drinks and meals sold</span><b>${fmt(inc.drinks || 0)}</b></div><div class="ch-row"><span>Trade</span><b>${fmt(inc.trade || 0)}</b></div>
-            <h4>Fame</h4><p class="dim" style="margin:0">Travellers who leave happy raise it; more fame brings more travellers and bigger groups of newcomers each season. Fame now: <b>${fmt(M.fame)}</b>.</p>
+            <h4>Fame</h4><p class="dim" style="margin:0 0 8px">Travellers who leave happy raise it, and so do masterworks and battles won; more fame brings more travellers and bigger groups of newcomers. Each step on the ladder opens the road to a visitor of rank.${M.charter ? ' <b>The old capital\'s charter:</b> more travellers, better prices.' : ''}</p>${ladderHtml()}
             <h4>This season</h4><div class="ch-row"><span>Travellers so far</span><b>${fmt(M.stats?.visitors || 0)}</b></div><div class="ch-row"><span>Newcomers</span><b>${fmt(M.stats?.migrants || 0)}</b></div><div class="ch-row"><span>Raids</span><b>${fmt(M.stats?.raids || 0)}</b></div></div>`;
         } else if (t === 'rooms') {
           body.innerHTML = M.rooms.length ? M.rooms.map(r => { const K = app.data.rooms.kinds[r.kind]; return `<button class="ch-list-row" data-room="${r.id}"><span class="face" style="border-color:${K.colour}">${icon(K.icon, 22)}</span><span class="who"><b>${esc(K.name)}</b><span>${r.works ? `${esc(r.tier)} · quality ${fmt(r.quality)}` : `Needs: ${esc((r.lacks || []).map(l => l.name).join(', '))}`}</span></span></button>`; }).join('') : '<p class="dim">No rooms yet: open Rooms on the bar and paint one over dug floor.</p>';
@@ -166,6 +166,13 @@ export function createGameWindows(app) {
             <span><button class="ch-btn ch-small" data-tr="${k}" data-q="1" ${theirs < 1 || M.stock.coins < buy ? 'disabled' : ''}>Buy 1</button><button class="ch-btn ch-small" data-tr="${k}" data-q="5" ${theirs < 5 || M.stock.coins < buy * 5 ? 'disabled' : ''}>5</button></span></div>`; }).join('')}</div>`;
       body.onclick = async e => { const b = e.target.closest('[data-tr]'); if (!b || b.disabled) return; const r = await app.host.command({ type: 'trade', good: b.dataset.tr, qty: +b.dataset.q }); if (!r.ok) app.toast(r.why, 'bad'); setTimeout(() => W.find('market')?.render(), 120); };
     } });
+  }
+  /** The fame ladder: every rank, the one reached, how far to the next and who it brings. */
+  function ladderHtml() {
+    const R = M.rank; if (!R) return '';
+    const nx = R.next, pct = nx ? Math.max(0, Math.min(100, Math.round((R.fame - R.rank.fame) / (nx.fame - R.rank.fame) * 100))) : 100;
+    return `<div class="ch-ladder">${R.ranks.map((r, k) => `<div class="ch-rung${r.reached ? ' is-reached' : ''}${k === R.i ? ' is-now' : ''}"><span class="ch-rung-pip">${icon(r.reached ? 'crown' : 'circle', 16)}</span><span class="ch-rung-t"><b>${esc(r.name)}</b><span>${fmt(r.fame)} fame${r.visitorTitle ? ` · brings ${esc(r.visitorTitle)}` : ''}</span></span></div>`).join('')}</div>
+      ${nx ? `<div class="ch-row"><span>To ${esc(nx.name.toLowerCase())}</span><b>${fmt(Math.max(0, nx.fame - R.fame))} more fame</b></div><div class="ch-mood"><i style="width:${pct}%;background:#e0b04a"></i></div>` : '<p class="dim">The top of the ladder.</p>'}`;
   }
   const ART_ICON = { weapon: 'sword', armour: 'shield', tool: 'hammer', instrument: 'music', treasure: 'gem' };
   const cap1 = s => s ? s[0].toUpperCase() + s.slice(1) : '';

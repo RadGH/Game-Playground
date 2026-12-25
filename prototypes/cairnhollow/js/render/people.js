@@ -28,7 +28,7 @@ export function createPeople({ scene, mirror, quality = 'medium', renderer, came
   /** Clothes by what they do: soldiers in guard gear, visitors by who they are, the rest by their best skill. */
   // a body is rebuilt when the clothes or the face change (grown up, grown old)
   const sigOf = p => jobOf(p) + '|' + (p.lookV || 0);
-  function jobOf(p) { if (p.child) return 'villager'; if (p.squad || p.kind === 'merc') return p.armed ? 'watch' : 'guard'; if (p.noble) return 'noble'; if (p.kind === 'visitor') return p.adventurer ? 'hunter' : (p.seedJob ||= ['trader', 'courier', 'merchant', 'shepherd', 'bard'][p.id % 5]); return p.jobLook || 'villager'; }
+  function jobOf(p) { if (p.child) return 'villager'; if (p.rank) return p.jobLook; if (p.squad || p.kind === 'merc') return p.armed ? 'watch' : 'guard'; if (p.noble) return 'noble'; if (p.kind === 'visitor') return p.adventurer ? 'hunter' : (p.seedJob ||= ['trader', 'courier', 'merchant', 'shepherd', 'bard'][p.id % 5]); return p.jobLook || 'villager'; }
   async function build(e, p) {
     building++;
     try {

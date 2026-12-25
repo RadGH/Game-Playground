@@ -17,6 +17,7 @@ import { storyteller, raise, resolve } from './events.js';
 import { openChapter, closeChapter, writeChapter, snapshot } from './chronicle.js';
 import { lifeDay, lifeSeason, newYear, ageText, isElder, DAYS_PER_YEAR, makeChild, childScale, LIFE } from './life.js';
 import { settleArtefacts, giveArtefact, showArtefact, artLite, artefactOf, makeArtefact } from './artefacts.js';
+import { rankTick, rankWatch, rankVisitorDue, rankLeave, rankAsks, rankInfo, rankOf, welcomeRank } from './rank.js';
 import { newCaravan, trade as tradeGood, price as goodPrice, GOODS } from './market.js';
 
 export const VERSION = 1;
@@ -73,6 +74,8 @@ export function createSim(data, T) {
   /** Wire the helpers the other sim files call through S. */
   function prime() {
     S.makeCaravan = () => newCaravan(S, S.rng);
+    S.spawnVisitor = spawnVisitor; S.addVisitor = addVisitor;
+    S.raiseRank = (r, V) => raise(S, 'rank_up', { vars: { rank: r.name.toLowerCase(), rtext: r.text, vtext: V ? `From now on, ${V.who[0].toLowerCase() + V.who.slice(1)} may come calling.` : '' } });
     S.settleArtefacts = () => settleArtefacts(S); S.makeArtefact = o => makeArtefact(S, o);
     S.raiseFuneral = p => { if (!S.cards.some(c => c.ev === 'funeral')) raise(S, 'funeral', { who: p.short, name: p.name, age: Math.round(p.age), cost: { meals: 6, drink: 6 } }); };
     Object.assign(S, { finishOrder, addOrder, setMat, removeItem, spawnVisitor, addVisitor, makeNewcomer, addCitizen, spawnLurkers, spawnBeasts, giveItem });
@@ -219,8 +222,9 @@ export function createSim(data, T) {
   function addVisitor(p) {
     p.held = false;
     const tavern = S.rooms.some(r => r.kind === 'tavern' && r.works);
-    if (!tavern || (!p.noble && S.rng.next() > S.T.visitorEnter)) { p.passing = true; p.leaving = true; }
-    else { S.stats.visitors++; log(S, `${p.name}${p.adventurer ? ', an adventurer,' : ''} from ${p.origin} has come to the tavern.`, 'visitor', p.cell, p.id); }
+    if (!tavern && p.vip) { log(S, `${p.name} found no tavern in ${S.name} and turned back.`, 'bad', p.cell, p.id); p.leaving = true; }
+    else if (!tavern || (!p.noble && !p.vip && S.rng.next() > S.T.visitorEnter)) { p.passing = true; p.leaving = true; }
+    else { S.stats.visitors++; log(S, p.vip ? `${p.name} has arrived in ${S.name}.` : `${p.name}${p.adventurer ? ', an adventurer,' : ''} from ${p.origin} has come to the tavern.`, 'visitor', p.cell, p.id); }
     if (!S.people.includes(p)) S.people.push(p);
     return p;
   }
@@ -287,7 +291,7 @@ export function createSim(data, T) {
     for (const p of S.people) runPerson(S, p);
     if (S.tick % 10 === 0) for (const p of S.people) if (!p.gone && !HOSTILE.has(p.kind)) { decayNeeds(S, p, 10 / T.dayTicks); }
     if (S.tick % 20 === 0) social();
-    if (S.tick % 50 === 25) settleArtefacts(S);
+    if (S.tick % 50 === 25) { settleArtefacts(S); rankTick(S); rankWatch(S); }
     if (S.tick % 50 === 0) { recount(); for (const p of S.people) if (!p.gone && !HOSTILE.has(p.kind)) { pruneThoughts(S, p); p.mood = moodOf(S, p).mood; if (p.kind === KIND.CITIZEN) S.lastWants.set(p.id, wants(S, p)); } }
     // threats
     if (S.pendingRaid && S.day >= S.pendingRaid.at) { spawnRaid(S.pendingRaid.n); S.pendingRaid = null; }
@@ -302,7 +306,7 @@ export function createSim(data, T) {
       }
     }
     // visitors on the road
-    if (S.day >= S.nextVisitor) { S.nextVisitor = S.day + T.visitorEvery * (0.6 + S.rng.next() * 0.8) * (1.2 - Math.min(0.6, S.fame / 120)); if (S.people.filter(p => p.kind === KIND.VISITOR && !p.gone).length < 8) spawnVisitor(); }
+    if (S.day >= S.nextVisitor) { S.nextVisitor = S.day + T.visitorEvery * (0.6 + S.rng.next() * 0.8) * (1.2 - Math.min(0.6, S.fame / 120)) * (S.charter ? 0.8 : 1); if (S.people.filter(p => p.kind === KIND.VISITOR && !p.gone).length < 8) spawnVisitor(); }
     // a new day
     if (Math.floor(S.day) !== Math.floor(S.day - 1 / T.dayTicks)) newDay();
     storyteller(S);
@@ -361,6 +365,8 @@ export function createSim(data, T) {
         if (p.unhappy >= S.T.leaveDays && !p.leaving && !S.cards.some(c => c.ev === 'leaving' && c.people.includes(p.id))) { const w = wants(S, p)[0]; raise(S, 'leaving', { a: p, want: w ? w.text.toLowerCase() : 'to be happier' }); p.unhappy = 0; }
       }
     }
+    // a visitor of rank on the road
+    { const key = rankVisitorDue(S); if (key) { const V = S.data.fame.visitors[key]; raise(S, 'rank_visitor', { key, cost: { meals: 10, drink: 10 }, vars: { vtext: V.text.replace(/\{town\}/g, S.name), asks: V.asks.map(a => S.data.fame.askText[a].toLowerCase()).join('; ') } }); } }
     // children grow
     for (const c of lifeDay(S)) fx(S, 'joy', c.cell, { who: c.id });
     // seasons: migrants, wages
@@ -385,6 +391,7 @@ export function createSim(data, T) {
     if (S.rng.chance(0.6)) regrow();
   }
   function visitorLeaves(p) {
+    if (p.rank) rankLeave(S, p);
     p.leaving = true; p.task = null; p.path = null;
     const m = moodOf(S, p).mood;
     const delta = Math.round((m - 50) / 8) + (p.noble ? (m > 55 ? 8 : -6) : 0);
@@ -540,6 +547,9 @@ export function createSim(data, T) {
     show({ art }) { return showArtefact(S, (S.artefacts || []).find(x => x.id === art)); },
     // testing / the screen walk: a masterwork in the first crafter's hands
     masterwork({ job = 'craft' } = {}) { const p = S.people.filter(q => q.kind === KIND.CITIZEN && !q.gone && !q.child && !q.heirloom).sort((a, b) => b.skills.crafting - a.skills.crafting)[0]; if (!p) return { ok: false }; const a = makeArtefact(S, { maker: p, job, skill: Math.max(7, p.skills.crafting) }); log(S, `${p.short} made ${a.called}!`, 'good', p.cell, p.id); return { ok: true, id: a.id }; },
+    // testing / the screen walk: fame for the ladder, a visitor of rank now
+    fame({ add = 0 }) { S.fame += add; rankTick(S); return { ok: true, rank: rankOf(S) }; },
+    vip({ key = 'minstrel', feast = false } = {}) { const p = welcomeRank(S, key, feast); return { ok: !!p, id: p?.id }; },
     // testing / the screen walk: a family (the first woman and man marry and have a child, grown to the given share)
     kid({ grow = 0.3 } = {}) { const C = S.people.filter(p => p.kind === KIND.CITIZEN && !p.gone && !p.child); const a = C.find(p => p.sex === 'female'), b = C.find(p => p.sex === 'male' && p !== a) || C.find(p => p !== a); if (!a || !b) return { ok: false }; a.partner = b.id; b.partner = a.id; a.married = b.married = true; const c = makeChild(S, a, b); c.grow = grow; c.age = grow * LIFE(S, c.race).adult; c.look.scale = childScale(S, c); return { ok: true, id: c.id }; },
     // testing / the screen walk: start a story now
@@ -566,7 +576,7 @@ export function createSim(data, T) {
     }
   };
   sim.taskText = p => taskText(p);
-  const lite = p => ({ id: p.id, kind: p.kind, cell: p.cell, next: p.path?.length ? p.path[0] : -1, prog: Math.round(p.prog * 100) / 100, task: p.task?.type || '', job: p.task?.job || '', down: p.down > 0, gone: !!p.gone, dead: !!p.dead, hp: Math.round(p.hp), maxHp: p.maxHp, facing: Math.round(p.facing * 100) / 100, swing: p.swing || 0, squad: p.squad, armed: !!p.armed, mood: p.mood, model: p.model || null, look: p.look, race: p.race, jobLook: p.job, name: p.name, short: p.short, sex: p.sex, adventurer: !!p.adventurer, noble: !!p.noble, held: !!p.held, sleeping: p.task?.type === 'sleep' && !p.path?.length, heirloomId: p.heirloom || 0, child: !!p.child, elder: !p.child && isElder(S, p), lookV: p.lookV || 0, age: Math.round(p.age) });
+  const lite = p => ({ id: p.id, kind: p.kind, cell: p.cell, next: p.path?.length ? p.path[0] : -1, prog: Math.round(p.prog * 100) / 100, task: p.task?.type || '', job: p.task?.job || '', down: p.down > 0, gone: !!p.gone, dead: !!p.dead, hp: Math.round(p.hp), maxHp: p.maxHp, facing: Math.round(p.facing * 100) / 100, swing: p.swing || 0, squad: p.squad, armed: !!p.armed, mood: p.mood, model: p.model || null, look: p.look, race: p.race, jobLook: p.job, name: p.name, short: p.short, sex: p.sex, adventurer: !!p.adventurer, noble: !!p.noble, held: !!p.held, sleeping: p.task?.type === 'sleep' && !p.path?.length, rank: p.rank || '', heirloomId: p.heirloom || 0, child: !!p.child, elder: !p.child && isElder(S, p), lookV: p.lookV || 0, age: Math.round(p.age) });
   /** Parents, partner, children (and the departed) of a person, for their card. */
   function familyOf(p) {
     const who = id => { const q = S.people.find(x => x.id === id); if (q && !q.gone) return { id: q.id, name: q.short, age: Math.round(q.age), child: !!q.child }; const r = (S.remembered || []).find(x => x.id === id); return r ? { id: 0, name: r.short, gone: true } : null; };
@@ -578,7 +588,7 @@ export function createSim(data, T) {
     const rels = Object.entries(p.rel).map(([k, r]) => { const q = S.people.find(x => x.id === +k); return q && !q.gone ? { id: q.id, name: q.short, warmth: Math.round(r.warmth), partner: p.partner === q.id, married: p.partner === q.id && p.married } : null; }).filter(Boolean).sort((a, b) => Math.abs(b.warmth) - Math.abs(a.warmth)).slice(0, 8);
     const talks = p.talk.map(id => S.talks.find(t => t.id === id)).filter(Boolean).slice(0, 4);
     const bedRoom = p.bed && S.rooms.find(r => r.id === S.items.get(p.bed)?.room);
-    return { ...JSON.parse(JSON.stringify({ ...p, path: null, task: null, rel: null })), task: taskText(p), mood: m.mood, moodParts: m.parts, wants: wants(S, p), rels, talks, bedRoom: bedRoom ? { id: bedRoom.id, kind: bedRoom.kind, tier: bedRoom.tier } : null, rentRoom: p.rent || 0, heirloomArt: artefactOf(S, p) ? artLite(S, artefactOf(S, p)) : null, ageText: ageText(S, p), elder: isElder(S, p), family: familyOf(p) };
+    return { ...JSON.parse(JSON.stringify({ ...p, path: null, task: null, rel: null })), task: taskText(p), mood: m.mood, moodParts: m.parts, wants: wants(S, p), rels, talks, bedRoom: bedRoom ? { id: bedRoom.id, kind: bedRoom.kind, tier: bedRoom.tier } : null, rentRoom: p.rent || 0, asks: rankAsks(S, p), heirloomArt: artefactOf(S, p) ? artLite(S, artefactOf(S, p)) : null, ageText: ageText(S, p), elder: isElder(S, p), family: familyOf(p) };
   };
   sim.full = () => ({ t: 'full', S: {
     seed: S.seed, race: S.race, mode: S.mode, name: S.name, tick: S.tick, day: S.day, size: S.size, kind: S.kind,
@@ -586,7 +596,7 @@ export function createSim(data, T) {
   }, ...frameBody(true) });
   function frameBody(all) {
     const out = { tick: S.tick, day: S.day, stock: { ...S.stock }, cap: S.cap, fame: Math.round(S.fame), weather: S.weather, storm: S.storm, flood: S.flood, threat: S.threat, gateShut: !!S.g.gateShut, floodShut: !!S.g.floodShut, mode: S.mode, caravan: S.caravan ? { ...S.caravan, prices: Object.fromEntries(Object.keys(GOODS).map(k => [k, [goodPrice(S, S.caravan, k, 'sell'), goodPrice(S, S.caravan, k, 'buy')]])) } : null, name: S.name,
-      people: S.people.map(lite), cards: S.cards, goal: sim.goal(), income: { ...S.income }, squads: S.squads, pendingRaid: !!S.pendingRaid, arts: (all || S.dirty.arts) ? (S.dirty.arts = false, (S.artefacts || []).map(a => artLite(S, a))) : undefined, season: SEASONS[S.season % 4], year: Math.floor(S.day / DAYS_PER_YEAR) + 1, stats: S.stats };
+      people: S.people.map(lite), cards: S.cards, goal: sim.goal(), income: { ...S.income }, squads: S.squads, pendingRaid: !!S.pendingRaid, arts: (all || S.dirty.arts) ? (S.dirty.arts = false, (S.artefacts || []).map(a => artLite(S, a))) : undefined, rank: rankInfo(S), charter: !!S.charter, season: SEASONS[S.season % 4], year: Math.floor(S.day / DAYS_PER_YEAR) + 1, stats: S.stats };
     if (all || S.dirty.items) { out.items = [...S.items.values()].map(it => ({ ...it })); S.dirty.items = false; }
     if (all || S.dirty.rooms) { out.rooms = S.rooms.map(r => ({ id: r.id, kind: r.kind, cells: r.cells, works: r.works, quality: r.quality, tier: r.tier, lacks: r.lacks, level: r.level, shored: !!r.shored })); S.dirty.rooms = false; }
     if (all || S.dirty.orders) { out.orders = S.orders.map(o => ({ id: o.id, type: o.type, cell: o.cell, kind: o.kind, taker: o.taker, progress: Math.round(o.progress * 100) / 100, stuck: (o.unreachable || 0) > 2, wait: !!o.wait })); S.dirty.orders = false; }
@@ -612,7 +622,7 @@ export function createSim(data, T) {
     trees: S.g.trees, people: S.people.filter(p => !p.gone).map(p => ({ ...p, path: null, task: null })),
     items: [...S.items.values()], rooms: S.rooms, orders: S.orders.map(o => ({ ...o, taker: 0 })),
     stock: S.stock, income: S.income, fame: S.fame, flood: S.flood, floodPower: S.floodPower, storm: S.storm, weather: S.weather, threat: S.threat, pendingRaid: S.pendingRaid, pendingLurkers: S.pendingLurkers,
-    artefacts: S.artefacts || [], nextArt: S.nextArt || 0, remembered: S.remembered || [], caravan: S.caravan || null, chronicle: S.chronicle || [], chapterStart: S.chapterStart, logAll: S.logAll || [], logCount: S.logCount || 0, squads: S.squads, log: S.log.slice(-80), cards: S.cards, cardCtx: [...S.cardCtx].map(([k, c]) => [k, { ...c, a: c.a?.id, b: c.b?.id, room: c.room?.id, aHeld: c.a?.held ? { ...c.a } : null }]), nextCard: S.nextCard,
+    bestRank: S.bestRank || 0, nextRankVisit: S.nextRankVisit ?? null, charter: !!S.charter, songs: S.songs || [], honoured: S.honoured || [], artefacts: S.artefacts || [], nextArt: S.nextArt || 0, remembered: S.remembered || [], caravan: S.caravan || null, chronicle: S.chronicle || [], chapterStart: S.chapterStart, logAll: S.logAll || [], logCount: S.logCount || 0, squads: S.squads, log: S.log.slice(-80), cards: S.cards, cardCtx: [...S.cardCtx].map(([k, c]) => [k, { ...c, a: c.a?.id, b: c.b?.id, room: c.room?.id, aHeld: c.a?.held ? { ...c.a } : null }]), nextCard: S.nextCard,
     talks: S.talks.slice(-30), lastStory: S.lastStory, nextStory: S.nextStory, nextVisitor: S.nextVisitor, cavernOpen: S.cavernOpen, goldFound: S.goldFound,
     dug: S.dug, goals: S.goals, season: S.season, nextId: S.nextId, nextItem: S.nextItem, nextRoom: S.nextRoom, nextOrder: S.nextOrder, stats: S.stats,
   });
@@ -627,7 +637,7 @@ export function createSim(data, T) {
     S = base(sv.seed, sv.race, sv.mode, sv.name, g);
     S.rng.state = sv.rng;
     Object.assign(S, { tick: sv.tick, day: sv.day, stock: sv.stock, income: sv.income || S.income, fame: sv.fame, flood: sv.flood, floodPower: sv.floodPower ?? 1, storm: sv.storm, weather: sv.weather, threat: sv.threat, pendingRaid: sv.pendingRaid, pendingLurkers: sv.pendingLurkers,
-      artefacts: sv.artefacts || [], nextArt: sv.nextArt || 0, remembered: sv.remembered || [], caravan: sv.caravan || null, chronicle: sv.chronicle || [], chapterStart: sv.chapterStart, logAll: sv.logAll || [], logCount: sv.logCount || 0, squads: sv.squads, log: sv.log, talks: sv.talks || [], lastStory: sv.lastStory, nextStory: sv.nextStory, nextVisitor: sv.nextVisitor, cavernOpen: sv.cavernOpen, goldFound: sv.goldFound,
+      bestRank: sv.bestRank || 0, nextRankVisit: sv.nextRankVisit ?? undefined, charter: !!sv.charter, songs: sv.songs || [], honoured: sv.honoured || [], artefacts: sv.artefacts || [], nextArt: sv.nextArt || 0, remembered: sv.remembered || [], caravan: sv.caravan || null, chronicle: sv.chronicle || [], chapterStart: sv.chapterStart, logAll: sv.logAll || [], logCount: sv.logCount || 0, squads: sv.squads, log: sv.log, talks: sv.talks || [], lastStory: sv.lastStory, nextStory: sv.nextStory, nextVisitor: sv.nextVisitor, cavernOpen: sv.cavernOpen, goldFound: sv.goldFound,
       dug: sv.dug, goals: sv.goals, season: sv.season, nextId: sv.nextId, nextItem: sv.nextItem, nextRoom: sv.nextRoom, nextOrder: sv.nextOrder, stats: sv.stats || S.stats, nextCard: sv.nextCard || 0 });
     S.people = sv.people.map(p => ({ ...p, path: null, task: null }));
     for (const it of sv.items) { S.items.set(it.id, it); S.itemAt.set(it.cell, it.id); }

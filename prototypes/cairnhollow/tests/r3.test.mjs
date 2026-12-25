@@ -247,3 +247,91 @@ test('artefacts survive a save and load, and the page sees them', () => {
   assert.equal(sim.person(S.people[0].id).heirloomArt.id, art.id);
   assert.equal(sim.command({ type: 'masterwork' }).ok, true);
 });
+
+// ---------------------------------------------------------------- R3c: the fame ladder and visitors of rank
+import { rankOf, rankInfo, rankAsks, rankLeave, welcomeRank, rankVisitorDue, rankTick } from '../js/sim/rank.js';
+
+/** A tavern room, made directly (the rule reads rooms, not furniture). */
+function room(S, kind, tier = 'Decent') { const r = { id: ++S.nextRoom, kind, cells: [S.g.spots.wagon], works: true, quality: 40, tier }; S.rooms.push(r); return r; }
+
+test('fame climbs the ladder (never down); each rank tells the town and opens the road to a visitor', () => {
+  const sim = newSim({ seed: 60 }); const S = sim.S;
+  assert.equal(rankOf(S), 0);
+  S.fame = 45; rankTick(S);
+  assert.equal(rankOf(S), 2, 'hamlet and village at once');
+  assert.equal(S.cards.filter(c => c.ev === 'rank_up').length, 2);
+  assert.match(S.cards.at(-1).text, /village now.*sage may come calling/);
+  S.fame = 5; rankTick(S);
+  assert.equal(rankOf(S), 2, 'a town keeps its name');
+  const info = rankInfo(S);
+  assert.equal(info.next.id, 'town'); assert.equal(info.ranks.filter(r => r.reached).length, 3);
+  for (const c of S.cards.slice()) sim.command({ type: 'choose', card: c.id, choice: 'ok' });
+  S.day = S.nextRankVisit + 0.1;
+  const key = rankVisitorDue(S);
+  assert.ok(['minstrel', 'sage'].includes(key));
+});
+
+test('a visitor of rank: asks checked live, met asks stay met, every ask met earns the gift', () => {
+  const sim = newSim({ seed: 61 }); const S = sim.S;
+  room(S, 'tavern'); const inn = room(S, 'inn');
+  const p = welcomeRank(S, 'minstrel', true);
+  assert.ok(p && p.rank === 'minstrel' && !p.passing && /the wandering minstrel/.test(p.name));
+  let asks = rankAsks(S, p);
+  assert.deepEqual(asks.map(a => [a.id, a.met]), [['tavern', true], ['inn', false], ['feast', true]]);
+  p.rent = inn.id; asks = rankAsks(S, p);
+  assert.ok(asks.every(a => a.met));
+  p.rent = 0; assert.ok(rankAsks(S, p).every(a => a.met), 'met once, met for good');
+  const fame = S.fame;
+  const out = rankLeave(S, p);
+  assert.equal(out.met, 3); assert.match(out.gift, /of Testhold/);
+  assert.equal(S.fame, fame + 6);
+  assert.ok(S.people.some(q => q.thoughts.some(t => t.id === 'song_of_town')));
+  assert.equal(rankLeave(S, p), null, 'only once');
+});
+
+test('the hero leaves a named weapon for the hall; a disappointed guest costs fame', () => {
+  const sim = newSim({ seed: 62 }); const S = sim.S;
+  room(S, 'tavern'); room(S, 'forge');
+  makeArtefact(S, { maker: S.people[0], job: 'craft', skill: 8, owner: 0 }).shown = true;
+  for (const q of S.people.slice(0, 3)) q.squad = 1;
+  const h = welcomeRank(S, 'hero', false);
+  const out = rankLeave(S, h);
+  assert.equal(out.met, 4);
+  const sword = S.artefacts.find(a => a.kind === 'sword');
+  assert.ok(sword && sword.shown && sword.quality === 'legendary' && /the Bold/.test(sword.maker));
+  // a monarch with nothing ready
+  const sim2 = newSim({ seed: 63 }); const S2 = sim2.S; room(S2, 'tavern');
+  S2.fame = 30;
+  const m = welcomeRank(S2, 'monarch', false);
+  const o2 = rankLeave(S2, m);
+  assert.ok(o2.met < 3 && S2.fame === 26);
+});
+
+test('the envoy\'s charter: more travellers, better prices; it is saved', async () => {
+  const { price, newCaravan } = await import('../js/sim/market.js');
+  const sim = newSim({ seed: 64 }); const S = sim.S;
+  const cv = newCaravan(S, S.rng);
+  const before = price(S, cv, 'gems', 'sell');
+  S.charter = true;
+  assert.ok(price(S, cv, 'gems', 'sell') > before);
+  S.bestRank = 3; S.songs = [{ name: 'The Song of Testhold' }];
+  const sv = JSON.parse(JSON.stringify(sim.save())); sim.load(sv);
+  assert.ok(sim.S.charter && sim.S.bestRank === 3 && sim.S.songs.length === 1);
+  assert.equal(sim.frame().rank.rank.id, 'town');
+});
+
+test('a turned-away guest: a little fame lost, the road tries again later; the card welcomes with a feast', () => {
+  const sim = newSim({ seed: 65 }); const S = sim.S;
+  room(S, 'tavern');
+  S.fame = 25; rankTick(S); for (const c of S.cards.slice()) sim.command({ type: 'choose', card: c.id, choice: 'ok' });
+  S.day = S.nextRankVisit + 0.01;
+  sim.command({ type: 'skipTo', day: S.day });
+  run(sim, Math.ceil(1.05 * S.T.dayTicks));
+  const card = S.cards.find(c => c.ev === 'rank_visitor');
+  assert.ok(card, 'a visitor of rank on the road');
+  assert.match(card.text, /ask for: .*tavern/);
+  S.stock.meals = 30; S.stock.drink = 30;
+  sim.command({ type: 'choose', card: card.id, choice: 'feast' });
+  const vip = S.people.find(p => p.rank);
+  assert.ok(vip && vip.met.feast && S.stock.meals <= 20);
+});

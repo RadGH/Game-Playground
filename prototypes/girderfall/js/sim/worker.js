@@ -1,6 +1,6 @@
 // Girderfall — the physics worker. The page asks it to load a site, to advance time and to act; it answers with the
 // poses of what moved and what happened. The message handler is set before anything is imported (lessons rule 108).
-let sim = null, boot = null, acc = 0, statTick = 0;
+let sim = null, boot = null, acc = 0, statTick = 0, cfg = null;
 self.onmessage = e => { handle(e.data).catch(err => self.postMessage({ type: 'error', text: String(err && err.stack || err) })); };
 
 async function handle(m) {
@@ -8,13 +8,14 @@ async function handle(m) {
     boot = (async () => {
       const [{ createSim }, jolt] = await Promise.all([import('./sim.js'), import('../../../../vendor/jolt/jolt-physics.wasm.js')]);
       const J = await jolt.default();
-      sim = createSim(J, m.config);
+      cfg = m.config; sim = createSim(J, cfg);
       self.postMessage({ type: 'ready' });
     })();
     return boot;
   }
   await boot;
   if (m.type === 'load') {
+    if (m.tuning) Object.assign(cfg.tuning, m.tuning);              // the tuning panel's numbers, as they are now
     sim.load(m.site); acc = 0;
     const poses = new Float32Array(sim.poses(true));
     self.postMessage({ type: 'loaded', token: m.token, events: sim.drain(), poses, extras: sim.extras(), stats: sim.stats(), counts: sim.counts }, [poses.buffer]);

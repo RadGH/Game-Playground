@@ -117,7 +117,7 @@ async function boot() {
     app.tool = ''; app.sel = null; app.rope = null; app.slow = false; app.counts = null;
     app.mode = sandbox ? 'sandbox' : 'play'; screens.show(app.mode); screens.hud(level); screens.brief(null); screens.result(null);
     view.ghost(null); view.tying(null);
-    const m = await link.load(siteOf(level));
+    const m = await link.load(siteOf(level), { ...T });
     if (app.job !== J) return false;
     buildScene(level, m);
     J.rec = { load: m, frames: [], bytes: 0, full: false };
@@ -276,7 +276,7 @@ async function boot() {
     if (app.job?.level === level && !app.job.acted && !app.job.result) { view.cam.auto = 0.06; view.showGoals(false); return; }
     const J = app.job = { level, kit: createKit({ tools: null, budget: Infinity }, tools), loading: true, attract: true, craneRan: {}, rec: null };
     app.sandbox = null; app.sel = null; app.tool = '';
-    const m = await link.load(siteOf(level)); if (app.job !== J) return;
+    const m = await link.load(siteOf(level), { ...T }); if (app.job !== J) return;
     buildScene(level, m); view.showGoals(false); J.loading = false;
     view.frame(view.siteBounds(), { snap: true, yaw: 0.7, pitch: 0.16 }); view.cam.tDist *= 0.9; view.cam.dist = view.cam.tDist; view.cam.auto = 0.06;
   }

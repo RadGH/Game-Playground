@@ -14,7 +14,7 @@ export async function createSimLink({ config, onFrame, onError }) {
     const [{ createSim }, jolt] = await Promise.all([import('./sim/sim.js'), import('../../../vendor/jolt/jolt-physics.wasm.js')]);
     const J = await jolt.default(), sim = createSim(J, config); let acc = 0;
     post = m => queueMicrotask(() => {
-      if (m.type === 'load') { sim.load(m.site); acc = 0; onMsg({ type: 'loaded', token: m.token, events: sim.drain(), poses: new Float32Array(sim.poses(true)), extras: sim.extras(), stats: sim.stats(), counts: sim.counts }); }
+      if (m.type === 'load') { if (m.tuning) Object.assign(config.tuning, m.tuning); sim.load(m.site); acc = 0; onMsg({ type: 'loaded', token: m.token, events: sim.drain(), poses: new Float32Array(sim.poses(true)), extras: sim.extras(), stats: sim.stats(), counts: sim.counts }); }
       else if (m.type === 'advance') { acc = Math.min(acc + m.dt, sim.H * 3); let n = 0; const t0 = performance.now(); while (acc >= sim.H && n < 3) { sim.step(); acc -= sim.H; n++; } onMsg({ type: 'frame', token: m.token, steps: n, time: sim.time, poses: new Float32Array(n ? sim.poses() : []), events: sim.drain(), extras: sim.extras(), ms: performance.now() - t0, quiet: sim.quiet, moving: sim.moving, lastAction: sim.lastAction, stats: sim.stats(), counts: sim.counts }); }
       else if (m.type === 'act') onMsg({ type: 'acted', seq: m.seq, result: sim.act(m.cmd), events: sim.drain(), extras: sim.extras() });
     });
@@ -27,7 +27,7 @@ export async function createSimLink({ config, onFrame, onError }) {
   }
   return {
     /** Load a site; resolves with its first state (events to build the picture, every pose). */
-    load(site) { token++; pending = false; return new Promise(res => { loaded = res; post({ type: 'load', site, token }); }); },
+    load(site, tuning = null) { token++; pending = false; return new Promise(res => { loaded = res; post({ type: 'load', site, token, tuning }); }); },
     /** Ask for `dt` seconds more of the world (ignored while the last answer is still on its way). */
     advance(dt) { if (pending) return false; pending = true; post({ type: 'advance', dt, token }); return true; },
     /** A command; resolves with { result, events, extras }. */

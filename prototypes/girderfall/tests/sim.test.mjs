@@ -148,3 +148,11 @@ test('knobs are read: weaker joints break sooner, gravity pulls harder', async (
   assert.ok(heavy.top < normal.top - 0.3, 'under double gravity it is further down after the same time');
   assert.ok(materials.steel.yield > 0);
 });
+
+test('tuning changed between jobs reaches the next job (the worker keeps one sim)', async () => {
+  const { tuning: base, tools: tl, jolt } = await import('./helpers.mjs'), { createSim } = await import('../js/sim/sim.js');
+  const cfg = { materials, tools: tl, tuning: { ...base } }, sim = createSim(await jolt(), cfg), fall = () => { sim.load({ buildings: [], loose: [{ id: 'w', m: 'steel', size: [1, 1, 1], at: [0, 30, 0] }], watch: [] }); const w = [...sim.state.pieces.values()][0]; sim.wake(w.id); run(sim, 1); return sim.pieceAt(w.id).at[1]; };
+  const y1 = fall(); Object.assign(cfg.tuning, { gravity: 19 }); const y2 = fall();
+  assert.ok(y2 < y1 - 3, `it fell further under the new gravity (${y1.toFixed(1)} m then ${y2.toFixed(1)} m)`);
+  sim.destroy();
+});

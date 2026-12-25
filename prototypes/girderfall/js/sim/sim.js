@@ -199,6 +199,7 @@ export function createSim(J, { materials, tools, tuning }) {
   // ---- load a site
   function load(site) {
     clear();
+    V([0, -(T.gravity ?? 9.81), 0]); sys.SetGravity(v3);            // (tuning may have changed since the last job)
     const gs = new J.BoxShape(V([400, 5, 400]), 0.05, null);
     S.ground = makeBody({ shape: gs, at: [0, -5, 0], type: J.EMotionType_Static, layer: L_STATIC, friction: 0.8 });
     S.ground.SetUserData(0);

@@ -62,7 +62,7 @@ Things worth knowing before changing the physics (each cost an hour):
 
 ## Tests
 
-- `node --test prototypes/girderfall/tests/*.test.mjs` — 47 checks, about 35 s: `rules.test.mjs` (blueprints, joint maths,
+- `node --test prototypes/girderfall/tests/*.test.mjs` — 48 checks, about 35 s: `rules.test.mjs` (blueprints, joint maths,
   breaking up, goals / stars / kit, the save, the job data), `sim.test.mjs` (real Jolt: pushing never breaks a joint and
   hanging does; steel bends and stays bent, concrete snaps; a charge on brick and on steel; fuses; the cutter; glass; rope,
   winch and cut; the crane; the same plan gives the same collapse; knobs are read), `jobs.test.mjs` (every job stands when
@@ -77,7 +77,7 @@ Things worth knowing before changing the physics (each cost an hour):
 ## Round 0 hand-back (2026-12-24)
 
 - **Play:** http://localhost:8401/prototypes/girderfall/ (dev). Not on stable or live yet: the lead publishes.
-- **Checked:** node tests 47 of 47 (rules 14, physics 10, jobs 23: every job stands idle with every part awake, and a
+- **Checked:** node tests 48 of 48 (rules 14, physics 11, jobs 23: every job stands idle with every part awake, and a
   player's plan wins it); game-lint clean; every module connected (17); the browser check on a phone (390 x 844, real
   touches) and a desktop (1280 x 800: mouse, keys, a mocked controller): every check passed, zero console errors, no
   browser popups, no sideways scroll, every HUD button on screen; the strict screen walk (21 screens, both sizes).

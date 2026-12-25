@@ -1,6 +1,21 @@
 {
   "entries": [
     {
+      "id": "2026-12-25-machines",
+      "date": "2026-12-25",
+      "title": "Drive the machines",
+      "items": [
+        "Five machines you drive yourself: a bulldozer, a high-reach excavator with a breaker and shears, a small demolition robot that fits under floors, a ball-and-chain crane on tracks and a dump truck. Tap one to take it, and the camera follows behind.",
+        "On a phone: the left stick drives, the right stick moves the boom, hold Work to hammer or cut. Keys: W A S D, I K J L for the boom, hold Space. A controller works too.",
+        "They push for real: a wall the bulldozer cannot move stops it, the ball swings through brick, the truck rams light walls and carries rubble away. You pay for every second a machine works.",
+        "Every machine is built in detail: track plates that run round their wheels, rams that follow the boom, lit lamps and a flashing beacon, black smoke when it pulls hard and dust behind it.",
+        "Eleven jobs in Docklands, Rail Yards, Stadium Quarter and Power Station bring their machines back, and Clear the Quay is back.",
+        "A new chapter, Machine Yard: six jobs to knock down with the machines alone, ending with the whole fleet on one site.",
+        "Skyscrapers look like real glass towers now: mirror glass that reflects the sky, window frames that soften with distance instead of a grid, a lit crown on top, and the city round them stays lower so they lead the skyline.",
+        "A new sandbox site, Skyscraper Yard: three glass towers with every machine parked at their feet."
+      ]
+    },
+    {
       "id": "2026-12-25-chapters",
       "date": "2026-12-25",
       "title": "Five new chapters and skyscrapers",

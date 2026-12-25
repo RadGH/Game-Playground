@@ -101,6 +101,32 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
   const glassMat = new THREE.MeshStandardMaterial({ map: tex.glass, transparent: true, depthWrite: false, metalness: 0.9, roughness: 0.04, envMapIntensity: 1.5, color: 0xffffff });
   const PANES = 2600;
   const paneMesh = new THREE.InstancedMesh(boxG, glassMat, PANES); paneMesh.count = 0; paneMesh.frustumCulled = false; paneMesh.renderOrder = 10; paneMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(paneMesh);
+  // a high-rise's curtain wall: mirror glass that reflects the sky, mullions drawn in the shader that fade out with
+  // distance (no lattice far off), see-through close up and near solid from afar, a few panes lit from inside at dusk
+  const CURTAIN = 4200, curtainG = boxG.clone();
+  curtainG.setAttribute('aLit', new THREE.InstancedBufferAttribute(new Float32Array(CURTAIN), 1));
+  curtainG.setAttribute('aCols', new THREE.InstancedBufferAttribute(new Float32Array(CURTAIN).fill(2), 1));
+  const curtainMat = new THREE.MeshStandardMaterial({ color: 0x9ab4c4, metalness: 0.95, roughness: 0.05, envMapIntensity: 5, transparent: true, depthWrite: false });
+  curtainMat.userData.night = { value: 0.4 };
+  curtainMat.onBeforeCompile = sh => {
+    sh.uniforms.uNight = curtainMat.userData.night;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aLit; attribute float aCols; varying float vLit; varying float vCols; varying vec2 vPane; varying float vDist;')
+      .replace('#include <fog_vertex>', '#include <fog_vertex>\nvLit = aLit; vCols = aCols; vPane = uv; vDist = -mvPosition.z;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+uniform float uNight; varying float vLit; varying float vCols; varying vec2 vPane; varying float vDist;
+// a line of width w (in pane units) that never shimmers: once it is thinner than a pixel it fades to its share of the pane
+float gfLine(float x, float w) { float d = abs(fract(x + 0.5) - 0.5), fw = fwidth(x) + 1e-5; float l = 1.0 - smoothstep(w - fw, w + fw, d); return l * clamp(w / fw, 0.0, 1.0); }`)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+float mull = max(gfLine(vPane.x * vCols, 0.035), max(gfLine(vPane.y, 0.03), gfLine(vPane.y - 0.78, 0.012)));
+float near = 1.0 - smoothstep(70.0, 260.0, vDist);
+mull *= near;
+float sill = smoothstep(0.1, 0.06, vPane.y) * 0.85;                         // the spandrel at each floor: opaque and dark
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.17, 0.19), max(mull, sill));
+diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, sill));`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.45, mull);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(1.0, 0.7, 0.4) * vLit * uNight * (1.0 - max(mull, sill)) * 0.22;');
+  };
+  const curtainMesh = new THREE.InstancedMesh(curtainG, curtainMat, CURTAIN); curtainMesh.count = 0; curtainMesh.frustumCulled = false; curtainMesh.renderOrder = 9; curtainMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(curtainMesh);
   const decorMesh = new THREE.InstancedMesh(boxG, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 }), 5200);
   // the floors, columns and cores of a high-rise segment (the same concrete as real parts, riding the segment's body)
   const shellMesh = new THREE.InstancedMesh(boxG.clone(), partMat(tex.concrete, { color: 0xd6d2ca }), 1600); shellMesh.geometry.setAttribute('aSeed', new THREE.InstancedBufferAttribute(new Float32Array(3200).fill(1.7), 2)); shellMesh.count = 0; shellMesh.frustumCulled = false; shellMesh.castShadow = shellMesh.receiveShadow = true; scene.add(shellMesh); decorMesh.count = 0; decorMesh.frustumCulled = false; decorMesh.castShadow = false; decorMesh.receiveShadow = true; scene.add(decorMesh);
@@ -156,7 +182,7 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
     const h = p.host; if (p.broken || !h) return;
     Qt.set(h.q[0], h.q[1], h.q[2], h.q[3]); V.set(p.local[0], p.local[1], p.local[2]).applyQuaternion(Qt).add(S.set(h.pos[0], h.pos[1], h.pos[2]));
     if (p.axis === 0) Qt.multiply(Q2.setFromAxisAngle(S.set(0, 1, 0), Math.PI / 2));
-    M4.compose(V, Qt, S.set(p.axis === 2 ? p.size[0] : p.size[2], p.size[1], 0.035)); paneMesh.setMatrixAt(p.slot, M4); paneMesh.instanceMatrix.needsUpdate = true;
+    M4.compose(V, Qt, S.set(p.axis === 2 ? p.size[0] : p.size[2], p.size[1], 0.035)); p.mesh.setMatrixAt(p.slot, M4); p.mesh.instanceMatrix.needsUpdate = true;
   }
   function writeDecor(d, pc) {
     if (d.gone) return;
@@ -169,7 +195,7 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
     spawn: addPiece,
     remove: e => removePiece(e.id),
     building(e) { buildings.set(e.id, { ...e, hurt: 0 }); },
-    pane(e) { const host = view.pieces.get(e.host); if (!host || paneMesh.count >= PANES) return; const p = { id: e.id, host, local: e.local, size: e.size, axis: e.axis, face: e.face, slot: paneMesh.count++, broken: false, bid: e.bid }; view.panes.set(e.id, p); (host.panes ||= []).push(p); writePane(p); },
+    pane(e) { const host = view.pieces.get(e.host), mesh = e.curtain ? curtainMesh : paneMesh; if (!host || mesh.count >= mesh.instanceMatrix.count) return; const p = { id: e.id, host, local: e.local, size: e.size, axis: e.axis, face: e.face, mesh, slot: mesh.count++, broken: false, bid: e.bid }; if (e.curtain) { const w = e.axis === 2 ? e.size[0] : e.size[2], h = (e.id * 2654435761 >>> 0) / 4294967296; curtainG.attributes.aCols.setX(p.slot, Math.max(1, Math.round(w / 1.6))); curtainG.attributes.aLit.setX(p.slot, h < 0.07 ? 0.45 + h * 7 : 0); curtainG.attributes.aCols.needsUpdate = curtainG.attributes.aLit.needsUpdate = true; } view.panes.set(e.id, p); (host.panes ||= []).push(p); writePane(p); },
     decor(e) {
       const host = view.pieces.get(e.host); if (!host) return;
       const mesh = e.kind === 'light' ? lightMesh : e.kind === 'shell' ? shellMesh : decorMesh; if (mesh.count >= mesh.instanceMatrix.count) return;
@@ -180,7 +206,7 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
       else if (e.kind === 'trim') { mesh.setColorAt(d.slot, C.setRGB(0.045, 0.05, 0.058)); mesh.instanceColor.needsUpdate = true; }
       else { const k = 0.6 + Math.random() * 0.7; mesh.setColorAt(d.slot, C.setRGB(k * 0.29, k * 0.92 * 0.25, k * 0.84 * 0.22)); if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; }
     },
-    shatter(e) { const p = view.panes.get(e.id); if (p && !p.broken) { p.broken = true; paneMesh.setMatrixAt(p.slot, ZERO); paneMesh.instanceMatrix.needsUpdate = true; } fx.shatter(e); },
+    shatter(e) { const p = view.panes.get(e.id); if (p && !p.broken) { p.broken = true; p.mesh.setMatrixAt(p.slot, ZERO); p.mesh.instanceMatrix.needsUpdate = true; } fx.shatter(e); },
     hurt(e) { const b = buildings.get(e.bid); if (b && !b.hurt) b.hurt = time; },
     break(e) {
       if (e.m === 'steel') { fx.sparks(e.at, e.why === 'tear' ? 14 : 8, [0, 0.4, 0], 7); }
@@ -300,6 +326,7 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
     fx.setLook({ sun: new THREE.Color(L.sun), sky: new THREE.Color(L.sky), fog: scene.fog.color, density: L.density });
     backdrop?.setLook(L);
     for (const d of lightsOf) lightMesh.setColorAt(d.slot, C.setRGB(1, 0.86, 0.62).multiplyScalar(L.interior)); if (lightMesh.instanceColor) lightMesh.instanceColor.needsUpdate = true;
+    curtainMat.userData.night.value = L.cityLit * 0.6;
   };
   /** Clear everything of the last site and set the stage for a new one. */
   view.reset = ({ half = 34, look = 'golden', seed = 7, goals = [], zones = [], tall = 0, buildings: defs = [] } = {}) => {
@@ -308,14 +335,14 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
     for (const m of machines.values()) m.dispose(); machines.clear(); chaseOn = null;
     view.pieces.clear(); view.panes.clear(); moving.clear(); decor = []; lightsOf = []; buildings = new Map();
     for (const G of Object.values(groups)) { G.used = 0; G.free.length = 0; G.mesh.count = 0; }
-    paneMesh.count = 0; decorMesh.count = 0; lightMesh.count = 0; shellMesh.count = 0;
+    paneMesh.count = 0; curtainMesh.count = 0; decorMesh.count = 0; lightMesh.count = 0; shellMesh.count = 0;
     for (const R of ropes.values()) { scene.remove(R.rope.mesh); R.rope.dispose(); if (R.winch) scene.remove(R.winch.group); } ropes.clear();
     for (const m of charges.values()) scene.remove(m.group); charges.clear();
     for (const c of cranes.values()) { scene.remove(c.group); if (c.drag) { scene.remove(c.drag.mesh); c.drag.dispose(); } } cranes.clear(); view.swingGhost?.(null);
     for (const f of frames) { scene.remove(f.group); f.dispose(); } frames = [];
     fx.clear(); view.preview(null); view.extras = { ropes: [], charges: [], cranes: [], vehicles: [] };
     if (backdrop) { scene.remove(backdrop.group); backdrop.dispose(); }
-    backdrop = createBackdrop(tex, { half, seed }); scene.add(backdrop.group);
+    backdrop = createBackdrop(tex, { half, seed, tall }); scene.add(backdrop.group);
     view.half = half; view.setLook(look);
     if (tall > 100) scene.fog.density = lookNow.density * 0.55;         // (a high-rise is seen from far off: thinner haze, so its top is not lost)
     const sc = sun.shadow.camera, r = Math.max(half * 1.25, tall * 0.75); sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 1; sc.far = 400; sc.updateProjectionMatrix();

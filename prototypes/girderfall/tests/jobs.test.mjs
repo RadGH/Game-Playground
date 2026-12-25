@@ -4,7 +4,7 @@
 //   node --test prototypes/girderfall/tests/jobs.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { jobs, playJob, newSim, run, siteOf, tools } from './helpers.mjs';
+import { jobs, playJob, newSim, run, siteOf, tools, data } from './helpers.mjs';
 import { judge } from '../js/rules/goals.js';
 import { SOLUTIONS } from './solutions.mjs';
 
@@ -45,3 +45,15 @@ test('money is the limit: a job cannot be finished by placing more than its kit'
   await assert.rejects(playJob(job, g => { for (const b of g.parts('stack', (pc, h) => h[1] < 3).slice(0, 4)) g.place('charge', b); }), /cannot place charge/);
   assert.ok(job.tools.charge * tools.charge.price >= job.budget);
 });
+
+// the sandbox's own sites (no goal): they stand when left alone too
+for (const site of data('levels.json').sandbox || []) {
+  test(`sandbox site ${site.name}: stands when left alone`, async () => {
+    const sim = await newSim(); sim.load(siteOf(site)); sim.drain();
+    run(sim, 2); assert.equal(sim.counts.awake, 0, 'asleep until touched');
+    for (const pc of sim.state.pieces.values()) if (pc.kind === 'part') sim.wake(pc.id);
+    run(sim, 7);
+    assert.equal(sim.counts.breaks, 0, 'no joint breaks under its own weight'); for (const [id, s] of Object.entries(sim.stats())) assert.ok(s.standing > 0.99, `${id} stands`);
+    sim.destroy();
+  });
+}

@@ -50,7 +50,7 @@ async function boot() {
   const [book, tools, materials, T] = await Promise.all([get('levels.json'), get('tools.json'), get('materials.json'), loadTuning(new URL('../data/tuning.json', import.meta.url), { game: 'girderfall' })]);
   // (the machines are behind a switch until they are finished: with it off no site ever gets one)
   if (!VEHICLES_ON) book.jobs = book.jobs.filter(j => !j.machinesOnly).map(j => (j.site.vehicles ? { ...j, site: { ...j.site, vehicles: undefined } } : j));
-  app.jobs = book.jobs; app.chapters = book.chapters || [{ id: 'first', name: 'Jobs', blurb: '', art: book.jobs[0].id }]; app.chapter = null; app.tools = tools; app.tuning = T;
+  app.jobs = book.jobs; app.sandboxSites = (book.sandbox || []).map(j => (VEHICLES_ON || !j.site.vehicles ? j : { ...j, site: { ...j.site, vehicles: undefined } })); app.chapters = book.chapters || [{ id: 'first', name: 'Jobs', blurb: '', art: book.jobs[0].id }]; app.chapter = null; app.tools = tools; app.tuning = T;
   app.saves = createSaves(); app.save = app.saves.load(); app.settings = app.save.settings;
   app.persist = () => app.saves.write(app.save);
   app.nextJob = () => nextJob(app.jobs, app.save);
@@ -115,7 +115,7 @@ async function boot() {
   // ---- a job
   const siteOf = level => ({ ...level.site, watch: level.goals.filter(g => g.type === 'below').map(g => ({ building: g.building, line: g.line })) });
   app.startJob = async (id, { sandbox = false, brief = true } = {}) => {
-    const level = app.jobs.find(j => j.id === id) || app.jobs[0];
+    const level = app.jobs.find(j => j.id === id) || (sandbox && app.sandboxSites.find(j => j.id === id)) || app.jobs[0];
     if (!sandbox && !openJobs(app.jobs, app.save).has(level.id)) return false;
     stopHolds(); app.replaying = null; screens.replay(false);
     app.sandbox = sandbox ? level.id : null;

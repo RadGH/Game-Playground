@@ -215,7 +215,7 @@ export function createSim(J, { materials, tools, tuning }) {
         const host = B.parts[p.host], other = B.parts[p.other], id = S.nextId++;
         const pane = { id, bid: b.id, host, other, local: sub(p.at, host.home), size: p.size, axis: p.axis, face: p.face, rest: sub(other.home, host.home), q0: rotOf(host.body), at: [...p.at], broken: false };
         S.panes.set(id, pane);
-        emit({ type: 'pane', id, bid: b.id, host: host.id, at: p.at, local: pane.local, size: p.size, axis: p.axis, face: p.face, storey: p.storey });
+        emit({ type: 'pane', id, bid: b.id, host: host.id, at: p.at, local: pane.local, size: p.size, axis: p.axis, face: p.face, storey: p.storey, curtain: !!p.curtain });
       });
       b.decor.forEach(d => { const host = B.parts[d.host]; emit({ type: 'decor', bid: b.id, host: host.id, kind: d.kind, local: sub(d.at, host.home), size: d.size }); });
       emit({ type: 'building', id: b.id, name: b.name, role: b.role, bounds: b.bounds, height: b.height });

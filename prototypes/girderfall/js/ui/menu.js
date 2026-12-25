@@ -87,7 +87,7 @@ export function openSites(app) {
   return app.windows.open({
     id: 'sites', title: 'Sandbox site', size: 'narrow', cls: 'gf-sites',
     render(body) {
-      body.innerHTML = `<div class="gf-rows">${app.jobs.map((j, i) => `<button type="button" class="gf-row" data-site="${j.id}" aria-pressed="${app.sandbox === j.id}">${icon('sandbox', 20)}<span>${esc(j.name)}</span><em>${j.site.buildings.length} building${j.site.buildings.length > 1 ? 's' : ''}${j.site.cranes ? ', a crane' : ''}${j.site.vehicles ? `, ${j.site.vehicles.length === 1 ? 'a machine' : `${j.site.vehicles.length} machines`}` : ''}${j.tall ? `, ${Math.round(j.tall)} m tall` : ''}</em></button>`).join('')}</div>`;
+      body.innerHTML = `<div class="gf-rows">${[...(app.sandboxSites || []), ...app.jobs].map((j, i) => `<button type="button" class="gf-row" data-site="${j.id}" aria-pressed="${app.sandbox === j.id}">${icon('sandbox', 20)}<span>${esc(j.name)}</span><em>${j.site.buildings.length} building${j.site.buildings.length > 1 ? 's' : ''}${j.site.cranes ? ', a crane' : ''}${j.site.vehicles ? `, ${j.site.vehicles.length === 1 ? 'a machine' : `${j.site.vehicles.length} machines`}` : ''}${j.tall ? `, ${Math.round(j.tall)} m tall` : ''}</em></button>`).join('')}</div>`;
       body.onclick = e => { const b = e.target.closest('[data-site]'); if (!b) return; app.windows.find('sites')?.close(); app.act('sandbox', { site: b.dataset.site }); };
     },
   });

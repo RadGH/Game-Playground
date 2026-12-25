@@ -27,6 +27,7 @@ import { createPeople } from './render/people.js';
 import { createFx } from './render/fx.js';
 import { createDressing } from './render/dressing.js';
 import { createTreasures } from './render/treasures.js';
+import { createKitPieces } from './render/kitpieces.js';
 import { createTools } from './client/tools.js';
 import { createHud } from './ui/hud.js';
 import { createInspect } from './ui/inspect.js';
@@ -98,6 +99,7 @@ async function boot() {
   app.people = createPeople({ scene: view.scene, mirror, quality: settings.quality, renderer: view.renderer, camera: view.camera });
   app.fx = createFx({ scene: view.scene, view, mirror, data: app.data });
   app.treasures = createTreasures({ scene: view.scene, mirror, data: app.data });
+  app.kitPieces = createKitPieces({ scene: view.scene, mirror, data: app.data, quality: settings.quality });
   app.dressing = createDressing({ scene: view.scene, mirror, quality: settings.quality, cut: app.terrain.U.uCut });
   app.portraits = createPortraits(app);
   app.audio = createAudio(app);
@@ -223,7 +225,7 @@ function frame(now) {
     app.terrain.U.uBake.value = 1 + L.night * 0.6;
     app.terrain.update();
     app.fluids.update(dt, app.level);
-    app.pieces.update(app.level); app.pieces.tick(dt); app.treasures.update(dt, app.level);
+    app.pieces.update(app.level); app.pieces.tick(dt); app.treasures.update(dt, app.level); app.kitPieces.update(dt, app.level);
     app.trees.update(dt, app.level, mirror.weather);
     app.dressing.update(dt);
     app.people.update(dt, app.level, focus);

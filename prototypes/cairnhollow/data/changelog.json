@@ -3,9 +3,13 @@
     {
       "id": "2026-12-25-hall",
       "date": "2026-12-25",
-      "title": "Treasures on show",
+      "title": "Treasures on show, water wheels, lava forges and a market",
       "items": [
-        "Treasures you put on show now stand in the town for real: build a display case (Build → Furniture) and a goblet, crown or lute turns slowly under its glass; weapons and tools hang on weapon racks, shields and helms sit on armour stands. Legendary pieces glow. Townsfolk are proud of them and travellers stop to admire them."
+        "Treasures you put on show now stand in the town for real: build a display case (Build → Furniture) and a goblet, crown or lute turns slowly under its glass; weapons and tools hang on weapon racks, shields and helms sit on armour stands. Legendary pieces glow. Townsfolk are proud of them and travellers stop to admire them.",
+        "Water wheels: build one on a river bank or lake shore and it turns while the water runs past; each turning wheel (up to three) makes the brewery, kitchen and workshop yield 15% more.",
+        "Lava forges: dig to the lava and build a forge right beside it. It is the forge's hearth, needs no wood, works faster and turns out more masterworks.",
+        "Market squares: paint one under the open sky (Rooms → Market square) and build stalls. Travellers buy your crafted goods every evening, caravans stay two days and come by on their own every few days. The square is paved.",
+        "Lava glows a deeper, truer orange."
       ]
     },
     {

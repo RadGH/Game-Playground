@@ -524,6 +524,21 @@
    "text": "Admired the treasures on show ({x})",
    "mood": 4,
    "days": 0.2
+  },
+  "bought_at_market": {
+   "text": "Bought something fine at the market",
+   "mood": 5,
+   "days": 1
+  },
+  "market_town": {
+   "text": "A market town, with stalls and travellers",
+   "mood": 2,
+   "days": 1.2
+  },
+  "forged_in_lava": {
+   "text": "Forged at the lava forge",
+   "mood": 4,
+   "days": 2
   }
  }
 }

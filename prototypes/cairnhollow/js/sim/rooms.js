@@ -54,8 +54,9 @@ export function roomLacks(S, room) {
   const items = roomItems(S, room).filter(it => it.built);
   const out = [];
   if (room.cells.length < K.min) out.push({ kind: 'size', name: `At least ${K.min} tiles`, have: room.cells.length, want: K.min });
+  if (K.sky && room.cells.some(c => !(S.g.top && S.g.top[zOf(c) * W + xOf(c)] < yOf(c)))) out.push({ kind: 'sky', name: 'Open sky over every tile', have: 0, want: 1 });
   for (const rule of K.needs) {
-    const have = items.filter(it => it.kind === rule[0]).length, need = want(rule, room.cells.length);
+    const have = items.filter(it => it.kind === rule[0] || S.data.furniture.items[it.kind]?.counts === rule[0]).length, need = want(rule, room.cells.length);
     if (have < need) out.push({ kind: rule[0], name: S.data.furniture.items[rule[0]]?.name || rule[0], have, want: need });
   }
   return out;

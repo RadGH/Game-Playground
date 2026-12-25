@@ -25,7 +25,7 @@ export function newCaravan(S, rng) {
     mult[k] = Math.round(m * 100) / 100;
     stock[k] = home.cheap.includes(k) ? rng.int(20, 45) : k === 'gold' || k === 'gems' ? rng.int(0, 3) : rng.int(4, 16);
   }
-  return { from: home.from, mult, stock, until: S.day + 1, coins: 150 + Math.round(S.fame * 3) };
+  return { from: home.from, mult, stock, until: S.day + (S.rooms.some(r => r.kind === 'market' && r.works) ? 2 : 1), coins: 150 + Math.round(S.fame * 3) };
 }
 /** side 'sell' = what the caravan pays the town for one; 'buy' = what it asks for one. Fame gets the town a better deal. */
 export function price(S, cv, good, side) {

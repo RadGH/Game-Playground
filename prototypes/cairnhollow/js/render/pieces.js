@@ -61,6 +61,14 @@ export function createPieces({ scene, mirror, terrain, data }) {
     ...[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sz]) => ({ size: [0.03, 0.62, 0.03], pos: [sx * 0.42, 1.2, sz * 0.32], cell: 'gold' })),
     { size: [0.88, 0.03, 0.03], pos: [0, 1.515, 0.32], cell: 'gold' }, { size: [0.88, 0.03, 0.03], pos: [0, 1.515, -0.32], cell: 'gold' }, { size: [0.03, 0.03, 0.66], pos: [0.42, 1.515, 0], cell: 'gold' }, { size: [0.03, 0.03, 0.66], pos: [-0.42, 1.515, 0], cell: 'gold' },
   ]));
+  // the lava forge: a dressed-stone basin fed by a lava channel (glowing embers), an iron anvil on a block, a hood and flue
+  art.pieces.set('ch-lavaforge', atlasBox(art, [
+    { size: [1.6, 0.55, 1.1], pos: [0, 0.275, -0.1], cell: 'dark-stone', ...S1 }, { size: [1.3, 0.08, 0.8], pos: [0, 0.56, -0.1], cell: 'embers', shade: 1.35 },
+    { size: [0.36, 0.1, 0.9], pos: [0.62, 0.52, 0.5], cell: 'embers', shade: 1.3 }, { size: [0.5, 0.42, 0.5], pos: [-0.35, 0.21, 0.62], cell: 'stone', ...S1 },
+    { size: [0.62, 0.16, 0.26], pos: [-0.35, 0.5, 0.62], cell: 'iron', ...S1 }, { size: [0.18, 0.1, 0.14], pos: [-0.72, 0.53, 0.62], cell: 'iron', ...S1 },
+    ...[[-0.72, -0.55], [0.72, -0.55]].map(([x, z]) => ({ size: [0.16, 1.7, 0.16], pos: [x, 1.4, z], cell: 'dark-stone', ...S1 })),
+    { size: [1.7, 0.5, 0.7], pos: [0, 2.3, -0.35], cell: 'dark-stone', ...S1 }, { size: [0.5, 1.2, 0.5], pos: [0, 3.1, -0.45], cell: 'rock', ...S1 },
+  ]));
   art.pieces.set('ch-mon-stone', atlasBox(art, [
     { size: [1.5, 0.22, 1.1], pos: [0, 0.11, 0], cell: 'stone', ...S1 }, { size: [1.2, 0.18, 0.8], pos: [0, 0.31, 0], cell: 'stone', shade: 0.95, ...S1 },
     { size: [0.86, 2.1, 0.42], pos: [0, 1.4, 0], cell: 'rock', ...S1 }, { size: [0.7, 0.3, 0.36], pos: [0, 2.5, 0], cell: 'rock', shade: 0.95, ...S1 },

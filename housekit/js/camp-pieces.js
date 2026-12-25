@@ -9,12 +9,16 @@
 //   camp    tent (look 'ridge' | 'bell' | 'pavilion', colour) · cookfire
 //   siege   trebuchet (look 'cocked' | 'loosed') · mantlet · stake-barrier (len) · shot-pile
 //   travel  wagon (look 'loaded' | 'empty', colour) — a settlers' wagon (2026-12-17, Crownmarch's start wagon)
+//   mill    water-wheel (the frame: stone footings, trestles, bearings, a flume over the top) · water-wheel-rotor (the
+//           wheel alone, to turn: its axle is the line y = WHEEL.axle, z = 0 along x) — 2026-12-25, Cairnhollow
 //
 // Every piece: origin on the ground (the ship and the stilt house: on the water line), −z = the side you walk up to
 // (the ship's bow is +x, the trebuchet throws toward +x). Sizes against a 1.8 m person.
 import { r3, W_TINT, W_DARK, STONE, pen, barrel } from './pen.js';
 
 const TAR = '#3a3028', ROPE = '#c8b48a', IRON = '#3a3a3e';
+/** The water wheel's numbers, shared by its frame and its rotor (a game spins the rotor about x at height `axle`). */
+export const WHEEL = { r: 1.6, axle: 1.85, width: 0.8, flume: 1.9 };
 const CLOTH_TENT = ['#e8dcc0', '#d8cca8', '#c8b890', '#b8c0a0'];
 
 /** A boat's outline seen from above: length L along x (bow +x), beam B, a square stern `stern` × B wide. */
@@ -338,6 +342,47 @@ export const CAMP_PIECES = {
     }
     k.box('planks', '#8a6a48', 0.7, 0.7, 0.7, 1.35, 0.35, 0.3, 'shot crate');
     k.solid(0.35, 0, 2.95, 1.95, 1.4);
+    void r;
+    return k;
+  },
+  /** A water wheel's frame (an overshot wheel, the kind a mill race feeds from above): two fieldstone footings either
+   *  side of the wheel, an A-frame trestle on each carrying an iron bearing at axle height, and a plank flume on two
+   *  posts running in from −z over the wheel's top, its end cut so the water falls on the paddles. Put the rotor on the
+   *  same spot; the wheel hangs over +z (the water side). WHEEL.width 0.8 m wheel between footings 1.5 m apart. */
+  'water-wheel'(r) {
+    const k = pen(), { r: R, axle: A, flume: FL } = WHEEL, fx = 0.72;
+    for (const sx of [-1, 1]) {
+      k.box('fieldstone', STONE, 0.42, 0.55, 0.86, sx * fx, 0.275, 0, 'wheel footing');
+      for (const sz of [-1, 1]) k.beam([sx * fx, 0.5, sz * 0.36], [sx * fx, A, 0], 0.13, 0.13, 'timber', '#6a4e34', 'wheel trestle');
+      k.box('timber', '#5a4430', 0.2, 0.12, 0.8, sx * fx, 0.95, 0, 'wheel trestle brace');
+      k.box('iron', IRON, 0.24, 0.22, 0.24, sx * fx, A, 0, 'wheel bearing');
+    }
+    // the flume: a plank trough on two posts, sloping a little down toward the wheel; its lip just over the top paddles
+    const y0 = A + R + 0.32, z0 = -FL - 0.4, z1 = -0.25;
+    for (const zp of [z0 + 0.15, -0.9]) for (const sx of [-1, 1]) k.rod([sx * 0.32, 0, zp], [sx * 0.32, y0 - 0.06, zp], 0.06, 'timber', '#5a4430', 'flume post');
+    const L = z1 - z0, zc = (z0 + z1) / 2;
+    k.box('planks', '#7e6040', 0.7, 0.06, L, 0, y0, zc, 'flume floor', { r: [-0.04, 0, 0] });
+    for (const sx of [-1, 1]) k.box('planks', '#8a6a48', 0.06, 0.28, L, sx * 0.33, y0 + 0.14, zc, 'flume side', { r: [-0.04, 0, 0] });
+    k.box('glass', '#7ab8e0', 0.58, 0.04, L - 0.05, 0, y0 + 0.06, zc, 'flume water', { r: [-0.04, 0, 0] });
+    for (const sx of [-1, 1]) k.solid(sx * fx, 0, 0.44, 0.88, A + 0.11);
+    for (const zp of [z0 + 0.15, -0.9]) k.solid(0, zp, 0.78, 0.16, 2.0);
+    void r;
+    return k;
+  },
+  /** The water wheel itself, to put on the frame's spot and turn about its axle (the line y = WHEEL.axle, z = 0, along
+   *  x): a timber hub on an iron axle, eight spokes to each of two rims, sixteen paddles between the rims. */
+  'water-wheel-rotor'(r) {
+    const k = pen(), { r: R, axle: A, width: Wd } = WHEEL, n = 16;
+    k.rod([-0.85, A, 0], [0.85, A, 0], 0.07, 'iron', IRON, 'wheel axle', 10);
+    k.rod([-0.34, A, 0], [0.34, A, 0], 0.24, 'timber', '#6a4e34', 'wheel hub', 12);
+    const ch = 2 * Math.PI * R / n + 0.04;
+    for (const sx of [-1, 1]) {
+      const x = sx * (Wd / 2 - 0.04);
+      for (let i = 0; i < n; i++) { const a = (i + 0.5) / n * Math.PI * 2; k.box('planks', '#7e6040', 0.08, 0.16, ch, x, A + Math.cos(a) * R, Math.sin(a) * R, 'wheel rim', { r: [r3(a), 0, 0] }); }
+      for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; k.beam([x, A, 0], [x, A + Math.cos(a) * (R - 0.06), Math.sin(a) * (R - 0.06)], 0.08, 0.08, 'timber', '#6a4e34', 'wheel spoke'); }
+    }
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, rr = R - 0.22; k.box('planks', '#8a6a48', Wd - 0.04, 0.42, 0.05, 0, A + Math.cos(a) * rr, Math.sin(a) * rr, 'wheel paddle', { r: [r3(a), 0, 0] }); }
+    k.solid(0, 0, 1.8, 2 * R + 0.2, A + R + 0.1);   // the axle's ends reach into the frame's bearings
     void r;
     return k;
   },

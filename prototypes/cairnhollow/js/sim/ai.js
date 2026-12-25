@@ -9,6 +9,7 @@ import { roomQuality } from './rooms.js';
 import { S_HELP } from './sim.js';
 import { isElder } from './life.js';
 import { maybeMasterwork, artefactOf, tell } from './artefacts.js';
+import { millBonus, hotForge } from './works.js';
 
 export const hourOf = S => (S.day % 1) * 24;
 export const isNight = S => { const h = hourOf(S); return h >= 22 || h < 6; };
@@ -285,7 +286,7 @@ function roomWork(S, p) {
     if (job === 'brew' && (st.crops < 2 || st.drink >= cap.drink || busy(room, job) || (st.drink >= Math.max(20, pop * 4) && st.crops < 30))) continue;
     if (job === 'cook' && (st.crops < 1 || st.meals >= cap.meals || busy(room, job) || (st.meals >= Math.max(20, pop * 4) && st.crops < 30))) continue;
     if (job === 'craft' && ((st.stone < 2 && st.wood < 2) || st.goods >= cap.goods || busy(room, job))) continue;
-    if (job === 'smith' && (st.ore < 2 || st.wood < 1 || busy(room, job) || st.gear >= 2 + S.people.filter(q => !q.gone && (q.squad || q.kind === KIND.MERC) && !q.armed).length)) continue;
+    if (job === 'smith' && (st.ore < 2 || (st.wood < 1 && !hotForge(S, room)) || busy(room, job) || st.gear >= 2 + S.people.filter(q => !q.gone && (q.squad || q.kind === KIND.MERC) && !q.armed).length)) continue;
     if (job === 'serve') {
       const guests = S.people.some(q => q.kind === KIND.VISITOR && !q.gone);
       if (busy(room, 'serve') === 0 && guests) options.push([room, 'serve']);
@@ -303,7 +304,7 @@ function roomWork(S, p) {
     if (s > bs) { bs = s; best = [room, job]; }
   }
   const [room, job] = best;
-  setTask(p, { type: 'work', room: room.id, job, t: S.T.workTime });
+  setTask(p, { type: 'work', room: room.id, job, t: Math.round(S.T.workTime * (job === 'smith' && hotForge(S, room) ? 0.6 : 1)) });
   return goTo(S, p, roomGoal(S, room), room.cells[0]) || (p.task = null, false);
 }
 
@@ -404,10 +405,12 @@ function doWork(S, p, t) {
   if (--t.t > 0) { if (S.tick % 30 === p.id % 30) fx(S, 'work', p.cell, { who: p.id, job: t.job }); return; }
   const sk = p.skills[JOBS[t.job]] || 0, tl = artefactOf(S, p), bonus = (0.7 + sk * 0.06) * (isElder(S, p) ? 0.85 : 1) * (tl?.type === 'tool' && tl.skill === JOBS[t.job] ? 1.15 : 1);
   if (t.job === 'farm') { room.grow = (room.grow || 0) + T.farmYield * room.cells.length * (T.workTime / T.dayTicks) * 3 * bonus; const n = Math.floor(room.grow); if (n) { st.crops = Math.min(S.cap.crops, st.crops + n); room.grow -= n; } }
-  if (t.job === 'brew' && st.crops >= 2) { st.crops -= 2; st.drink = Math.min(S.cap.drink, st.drink + Math.round(T.brewYield * bonus)); }
-  if (t.job === 'cook' && st.crops >= 1) { st.crops -= 1; st.meals = Math.min(S.cap.meals, st.meals + Math.round(T.cookYield * bonus)); }
-  if (t.job === 'craft') { if (st.stone >= 2) st.stone -= 2; else st.wood -= 2; st.goods += 1; maybeMasterwork(S, p, 'craft'); }
-  if (t.job === 'smith' && st.ore >= 2 && st.wood >= 1) { st.ore -= 2; st.wood -= 1; st.gear = (st.gear || 0) + 1; log(S, `${p.short} forged a set of weapons and armour.`, 'good', p.cell, p.id); S.sound.push('build.done'); maybeMasterwork(S, p, 'smith'); }
+  const mill = millBonus(S);
+  if (t.job === 'brew' && st.crops >= 2) { st.crops -= 2; st.drink = Math.min(S.cap.drink, st.drink + Math.round(T.brewYield * bonus * mill)); }
+  if (t.job === 'cook' && st.crops >= 1) { st.crops -= 1; st.meals = Math.min(S.cap.meals, st.meals + Math.round(T.cookYield * bonus * mill)); }
+  if (t.job === 'craft') { if (st.stone >= 2) st.stone -= 2; else st.wood -= 2; st.goods += 1 + (S.rng.next() < mill - 1 ? 1 : 0); maybeMasterwork(S, p, 'craft'); }
+  const lava = t.job === 'smith' && hotForge(S, room);
+  if (t.job === 'smith' && st.ore >= 2 && (st.wood >= 1 || lava)) { st.ore -= 2; if (!lava) st.wood -= 1; else think(S, p, 'forged_in_lava'); st.gear = (st.gear || 0) + 1; log(S, `${p.short} forged a set of weapons and armour.`, 'good', p.cell, p.id); S.sound.push('build.done'); maybeMasterwork(S, p, 'smith'); if (lava) maybeMasterwork(S, p, 'smith'); }
   p.skills[JOBS[t.job]] = Math.min(10, sk + 0.05);
   done(S, p);
 }

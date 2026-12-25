@@ -185,6 +185,8 @@ every one. −z is the side you walk up to (a door, a tent's flap), sizes agains
 | `stake-barrier` | `len` 2–8 m (4) | a cheval-de-frise: a log bristling with crossed sharpened stakes, points out both ways; 1.6 m tall, 2.2 m deep |
 | `shot-pile` | — | dressed stone balls stacked in a pyramid on a pallet, a crate beside it |
 | `wagon` | `look` 'loaded' (default) / 'empty', `colour` (the tilt) | a settlers' wagon (2026-12-17, Crownmarch's start wagon; a caravan, a camp): a plank bed on four iron-shod wheels (big ones behind), a canvas tilt over three hoops, a barrel and a sack at the tail, a draw shaft with a cross bar at the front (−z, where the team or the people pulling it walk); 1.9 × 4.9 m with the shaft, 2.6 m tall |
+| `water-wheel` | — | an overshot mill wheel's frame (2026-12-25, Cairnhollow; any mill): two fieldstone footings 1.44 m apart, an A-frame trestle on each with an iron bearing at axle height (`WHEEL.axle` 1.85 m), a plank flume on two posts coming in from −z over the wheel's top with water in it; the wheel itself hangs over +z (the water side) |
+| `water-wheel-rotor` | — | the wheel alone, to turn (`WHEEL` in `js/camp-pieces.js`: radius 1.6 m, 0.8 m wide): an iron axle, a timber hub, two rims of 16 planks on 8 spokes each, 16 paddles. Build it on the frame's spot as its own group and spin it about the line y = `WHEEL.axle`, z = 0 (along x): put the group in a pivot at that height, offset by −axle, and turn the pivot's x |
 
 ```js
 town = hk.build({ seed: 3, culture: 'fishing-hamlet', props: [
@@ -1449,6 +1451,7 @@ it). `?mode=bridges&bspan=30&btier=highway&bfocus=wide-road`. Pictures: `shots/b
 
 ## History
 
+- **2026-12-25** — Cairnhollow: a water mill wheel — `water-wheel` (frame, bearings, flume) and `water-wheel-rotor` (the turning wheel, `WHEEL` numbers shared), camp pieces, colliders = drawn.
 - **2026-12-18** — Crownmarch R9: late-age landmarks (`js/late.js`: factory, advlab, sparkworks, bombworks, helipad, robotworks, lighttower, atomplant, sunplant, starfurnace, startower, riftengine, plantyard — each a building site too), fifteen weapon tops on grid towers (`js/tower-tops.js`, `[i, j, style, top, yaw]`, heads apart), wall tiers 4-5 (`steel`, `energy`, grid only), the `glow` look (flag 128, shader v6), `sphere` / `torus` shapes, stone `brick`, frontier `flats` + `civic-hall`, the Late ages tab, `tests/late.test.mjs`.
 - **2026-12-17** — Crownmarch R2: walls, gates, watch towers and roads laid on a grid (`describeGridFort`, `gridGateLeaf`, `describeGridRoads`, `build({ grid })`, section "Walls and roads on a grid", `tests/grid-fort.test.mjs`); a settlers' `wagon` camp piece.
 - **2026-12-17** — Wyrmroad R6b: **coast, camp and siege pieces** (`js/camp-pieces.js`: lighthouse, ship-moored, stilt-house, tent ridge / bell / pavilion, cookfire, trebuchet cocked / loosed, mantlet, stake-barrier, shot-pile; colliders = drawn), the review page's **Coast, camp & siege** group and the `&tfocus=<n>` close-up link on every Trades group.

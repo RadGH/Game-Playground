@@ -453,6 +453,31 @@
    ],
    "job": "smith",
    "blurb": "Ore and wood into weapons and armour for the squad"
+  },
+  "market": {
+   "name": "Market square",
+   "icon": "store",
+   "colour": "#e0a84a",
+   "min": 6,
+   "sky": true,
+   "social": true,
+   "needs": [
+    [
+     "market_stall",
+     2
+    ]
+   ],
+   "furnish": [
+    [
+     "market_stall",
+     3
+    ],
+    [
+     "market_cross",
+     1
+    ]
+   ],
+   "blurb": "Stalls under the open sky: travellers buy your crafted goods each evening, caravans stay two days"
   }
  },
  "quality": [

@@ -45,10 +45,11 @@ export function createFluids({ scene, mirror, cut }) {
         vec2 q = vW.xz * 0.55 + vec2(uTime * 0.05, uTime * 0.03);
         float crust = fbm(q * 1.6 + fbm(q + uTime * 0.08) * 1.5);
         float hot = smoothstep(0.42, 0.7, crust);
-        vec3 rock = vec3(0.16, 0.06, 0.08), glow = vec3(0.95, 0.3, 0.04), core = vec3(1.0, 0.7, 0.25);
+        vec3 rock = vec3(0.045, 0.012, 0.01), glow = vec3(0.92, 0.11, 0.008), core = vec3(1.0, 0.42, 0.06);   // linear colours (the screen brightens them)
         diffuseColor.rgb = mix(glow * 0.95, rock, hot) + core * pow(1.0 - hot, 8.0) * (0.2 + 0.15 * sin(uTime * 2.0 + crust * 9.0));`);
   };
-  lava.customProgramCacheKey = () => 'cairnhollow-lava-v1';
+  lava.toneMapped = false;   // its own colours, not pushed to cream by the daylight exposure
+  lava.customProgramCacheKey = () => 'cairnhollow-lava-v2';
   const meshes = { [F.WATER]: null, [F.LAVA]: null };
   const group = new THREE.Group(); group.name = 'fluids'; scene.add(group);
   let wait = 0;

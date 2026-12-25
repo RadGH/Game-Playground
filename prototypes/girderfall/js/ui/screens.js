@@ -25,6 +25,9 @@ export function jobPicture(job) {
   const w = x1 - x0 + 4, h = top + 2, lines = job.goals.filter(g => g.type === 'below').map(g => `<path d="M${x0 - 2} ${top + 1 - g.line}H${x1 + 2}" stroke="#ffb020" stroke-width="${h / 90}" stroke-dasharray="${h / 30} ${h / 45}"/>`).join('');
   return `<svg class="gf-pic" viewBox="${x0 - 2} 0 ${w} ${h + 0.6}" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${rects.map(r => `<rect x="${r[0].toFixed(2)}" y="${(top + 1 - r[1] - r[3]).toFixed(2)}" width="${r[2].toFixed(2)}" height="${r[3].toFixed(2)}" fill="${r[4]}"/>`).join('')}${lines}<path d="M${x0 - 2} ${top + 1}H${x1 + 2}" stroke="#3a3f47" stroke-width="${h / 60}"/></svg>`;
 }
+/** The picture of a job: its site drawn by the game's renderer (tools/render-cards.mjs → art/jobs/<id>.webp). */
+const ART = new URL('../../art/jobs/', import.meta.url);
+export const jobArt = job => `<img class="gf-pic" src="${new URL(`${job.id}.webp`, ART)}" data-jobart="${job.id}" alt="" loading="lazy" decoding="async" draggable="false">`;
 const starsHtml = (n, size = 18) => `<span class="gf-stars" data-stars="${n}">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}">${icon('star', size)}</i>`).join('')}</span>`;
 
 export function createScreens(app) {
@@ -71,6 +74,8 @@ export function createScreens(app) {
   const S = { dev: matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse' };
   document.body.dataset.device = S.dev; ui.querySelector('[data-key]').hidden = S.dev === 'touch';
 
+  // a picture that is not there yet (a job newer than its render) falls back to the drawn side view
+  ui.addEventListener('error', e => { const id = e.target?.dataset?.jobart, job = id && app.jobs.find(j => j.id === id); if (!job) return; if (!pics.has(id)) pics.set(id, jobPicture(job)); const t = document.createElement('template'); t.innerHTML = pics.get(id); e.target.replaceWith(t.content.firstChild); }, true);
   ui.addEventListener('click', e => {
     const b = e.target.closest('[data-act]'); if (!b || b.disabled || b.hasAttribute('data-hold')) return;
     app.act(b.dataset.act, { ...b.dataset, from: 'ui' });
@@ -95,9 +100,8 @@ export function createScreens(app) {
     $('[data-jobstars]').innerHTML = `${icon('star', 16)} ${totalStars(app.save)} of ${app.jobs.length * 3}`;
     list.innerHTML = app.jobs.map((j, i) => {
       const done = app.save.jobs[j.id], isOpen = open.has(j.id);
-      if (!pics.has(j.id)) pics.set(j.id, jobPicture(j));
       return `<button type="button" class="gf-jobcard${isOpen ? '' : ' locked'}" data-act="job" data-job="${j.id}" ${isOpen ? '' : 'disabled'}>
-        <span class="gf-jobpic">${pics.get(j.id)}</span>
+        <span class="gf-jobpic">${jobArt(j)}${isOpen ? '' : `<i class="gf-jobveil">${icon('lock', 26)}</i>`}</span>
         <span class="gf-jobtext"><small>Job ${i + 1}</small><b>${esc(j.name)}</b>${isOpen ? (done ? `<span class="gf-jobdone">${starsHtml(done.stars, 16)}<em>${money(done.spent)} spent</em></span>` : `<em>${esc(j.goals.length > 1 ? `${j.goals.length} goals` : 'Not done yet')}</em>`) : `<em class="gf-lockline">${icon('lock', 14)} Finish job ${i} first</em>`}</span>
       </button>`;
     }).join('');
@@ -175,7 +179,7 @@ export function createScreens(app) {
   S.brief = job => {
     const el = $('[data-brief]'); if (!job) { el.hidden = true; card(); return; }
     const names = Object.fromEntries(job.site.buildings.map(b => [b.id, b.name || b.id])), i = app.jobs.indexOf(job);
-    el.innerHTML = `<small>Job ${i + 1} of ${app.jobs.length}</small><h2>${esc(job.name)}</h2><p>${esc(job.brief)}</p>
+    el.innerHTML = `<span class="gf-briefpic">${jobArt(job)}</span><small>Job ${i + 1} of ${app.jobs.length}</small><h2>${esc(job.name)}</h2><p>${esc(job.brief)}</p>
       <ul class="gf-brief-goals">${job.goals.map(g => `<li class="${g.type}">${icon(g.type === 'protect' ? 'shield' : 'line', 18)}<span>${esc(goalText(g, names[g.building]))}</span></li>`).join('')}</ul>
       <p class="gf-brief-kit">${icon('money', 16)}<span>${money(job.budget)} to spend. Two stars under ${money(job.par[0] + 1)}, three under ${money(job.par[1] + 1)}.</span></p>
       <button type="button" class="gf-big" data-act="begin">${icon('play', 22)}<span>Start the job</span></button>`;

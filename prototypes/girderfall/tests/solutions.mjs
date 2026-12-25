@@ -108,6 +108,25 @@ export const MACHINE_SOLUTIONS = {
     // three lanes across the front; in each: the boom's end over the front wall, the middle, the back wall
     for (const z of [-2.3, 2.3, 0]) { g.driveTo('ball', [-19, z], { near: 0.8, reverse: g.vstate('ball').at[0] > -18, max: 20 }); g.face('ball', [20, z]); for (const x of [-12.4, -8, -3.6]) { if (g.verdict().won) return; g.driveTo('ball', [x, z], { near: 0.5, max: 10 }); g.face('ball', [30, z]); g.vact('ball', 'swing', { power: 1 }); } }
   },
+  // ---- Machine Yard (R1 stage 5): plain destruction, the machines only
+  'mach-sheds'(g) { lanes(g, 'dozer', [[-30, -1.6, 26, -1.6], [-30, 1.6, 26, 1.6], [-30, 0, 26, 0], [-30, -3, 26, -3], [-30, 3, 26, 3]]); },
+  'mach-depot'(g) { for (let k = 0; k < 3 && !g.verdict().won; k++) for (const c of g.parts('depot', (pc, h) => pc.tag === 'column' && h[1] < 3).filter(c => still(g, c)).sort((a, b) => a.home[0] - b.home[0] || a.home[2] - b.home[2])) { if (g.verdict().won) return; g.armTo('digger', c.home, { work: 1 }); } },
+  'mach-deck'(g) {
+    for (let k = 0; k < 2 && !g.verdict().won; k++) for (const c of g.parts('deck', (pc, h) => pc.tag === 'column' && low(h)).filter(c => still(g, c)).sort((a, b) => b.home[2] - a.home[2] || a.home[0] - b.home[0])) {
+      if (g.verdict().won || !still(g, c)) continue; const side = c.home[2] >= 0 ? 1 : -1; g.driveTo('robot', [c.home[0], c.home[2] + side * 3.4], { near: 0.8, max: 14 }); g.armTo('robot', [c.home[0], 1.1, c.home[2]], { work: 0.7, max: 6 });
+    }
+  },
+  'mach-mill'(g) { ballLanes(g, 'ball', [-3, 3, 0, -1.5, 1.5], -2, 4); },
+  'mach-gate'(g) {
+    for (let k = 0; k < 3 && !g.verdict().won; k++) { g.driveTo('truck', [-34, 0], { near: 1.5, reverse: true, max: 20 }); g.face('truck', [30, 0]); g.driveTo('truck', [30, 0], { near: 2, max: 20 }); }
+  },
+  'mach-fleet'(g) {
+    // the ball crane first (its lanes run past where the bulldozer leaves the store's rubble), then the excavator, then the bulldozer
+    ballLanes(g, 'ball', [10, 13, 11.5, 9, 14, 11.5, 10], 10, 4, () => g.verdict().goals[2].met);
+    for (let k = 0; k < 2 && !g.verdict().goals[0].met; k++) for (const c of g.parts('works', (pc, h) => pc.tag === 'column' && h[1] < 3).filter(c => still(g, c)).sort((a, b) => a.home[0] - b.home[0])) { if (g.verdict().goals[0].met) break; g.armTo('digger', c.home, { work: 1 }); }
+    lanes(g, 'dozer', [[-34, 10, -10, 10], [-34, 14, -10, 14], [-34, 12, -10, 12]]);
+  },
+
   'power-hall'(g) { g.vact('digger', 'head'); for (const c of g.parts('hall', (pc, h) => pc.tag === 'column' && low(h, 3)).sort((a, b) => a.home[0] - b.home[0])) g.armTo('digger', c.home, { work: 0.5 }); },
 };
 if (VEHICLES_ON) Object.assign(SOLUTIONS, MACHINE_SOLUTIONS);
@@ -115,6 +134,10 @@ if (VEHICLES_ON) Object.assign(SOLUTIONS, MACHINE_SOLUTIONS);
 // ---- what a player does, as small moves
 /** Is a part still where it was built? */
 function still(g, pc) { const p = g.sim.pieceAt(pc.id); return !!p && Math.hypot(p.at[0] - pc.home[0], p.at[1] - pc.home[1], p.at[2] - pc.home[2]) < 0.5; }
+/** The ball crane in lanes along x: from well short of the front wall (at x = front) it stops at points, faces down the lane and swings. */
+function ballLanes(g, id, zs, front, stops = 3, done = () => g.verdict().won) {
+  for (const z of zs) { if (done()) return; g.driveTo(id, [front - 17, z], { near: 0.8, reverse: g.vstate(id).at[0] > front - 16, max: 20 }); g.face(id, [front + 40, z]); for (let i = 0; i < stops; i++) { if (done()) return; g.driveTo(id, [front - 10.4 + i * 4.4, z], { near: 0.5, max: 10 }); g.face(id, [front + 40, z]); g.vact(id, 'swing', { power: 1 }); } }
+}
 /** Drive a machine up and down lanes [x0, z0, x1, z1]: forward along each, backed out again. */
 function lanes(g, id, list) { for (const [x0, z0, x1, z1] of list) { if (g.verdict().won) return; g.driveTo(id, [x0, z0], { near: 1, reverse: true, max: 25 }); g.face(id, [x1, z1]); g.driveTo(id, [x1, z1], { near: 1.5, max: 25 }); } }
 /** Charges on the foot of the walls of a house, spread round its sides (the long sides get more). */

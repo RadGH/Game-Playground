@@ -2985,7 +2985,8 @@
         "storeys": 40,
         "height": 3.4,
         "detail": 3,
-        "segment": 4
+        "segment": 4,
+        "crown": false
        },
        {
         "kind": "tower",
@@ -3186,6 +3187,532 @@
     "cardZoom": 1.02,
     "cardPitch": 0.1
    }
+  },
+  {
+   "budget": 700,
+   "par": [400, 300],
+   "id": "mach-sheds",
+   "chapter": "mach",
+   "name": "Timber Row",
+   "brief": "Three timber sheds on the yard. Take the bulldozer through them, end to end.",
+   "look": "day",
+   "half": 36,
+   "site": {
+    "buildings": [
+     {
+      "id": "a",
+      "name": "the first shed",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [-20, -4],
+        "size": [9, 8],
+        "storeys": 1,
+        "height": 3.4,
+        "wall": "wood",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1.6,
+        "panel": 2.2
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "name": "the middle shed",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [-4.5, -4],
+        "size": [9, 8],
+        "storeys": 1,
+        "height": 3.8,
+        "wall": "wood",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 2,
+        "panel": 2.2
+       }
+      ]
+     },
+     {
+      "id": "c",
+      "name": "the last shed",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [11, -4],
+        "size": [9, 8],
+        "storeys": 1,
+        "height": 3.4,
+        "wall": "wood",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1.6,
+        "panel": 2.2
+       }
+      ]
+     }
+    ],
+    "vehicles": [
+     {
+      "id": "dozer",
+      "kind": "dozer",
+      "at": [-30, 0],
+      "angle": 0
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "wreck",
+     "building": "a",
+     "allow": 0.35
+    },
+    {
+     "type": "wreck",
+     "building": "b",
+     "allow": 0.35
+    },
+    {
+     "type": "wreck",
+     "building": "c",
+     "allow": 0.35
+    }
+   ],
+   "tools": {},
+   "camera": {
+    "yaw": 0.4,
+    "pitch": 0.32
+   }
+  },
+  {
+   "budget": 2300,
+   "par": [1700, 1350],
+   "id": "mach-depot",
+   "chapter": "mach",
+   "name": "Bus Depot",
+   "brief": "Two floors of concrete and glass. Hammer the columns with the excavator until the roof is down.",
+   "look": "golden",
+   "half": 36,
+   "site": {
+    "buildings": [
+     {
+      "id": "depot",
+      "name": "the depot",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [0, -5],
+        "bays": [3, 2],
+        "bay": [5, 5],
+        "storeys": 2,
+        "height": 3.8,
+        "column": "concrete",
+        "beam": "concrete",
+        "floor": "concrete",
+        "skin": "glass",
+        "columnWidth": 0.5,
+        "beamWidth": 0.36,
+        "beamDepth": 0.42,
+        "dress": false
+       }
+      ]
+     }
+    ],
+    "vehicles": [
+     {
+      "id": "digger",
+      "kind": "excavator",
+      "at": [-10, 0],
+      "angle": 0
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "depot",
+     "line": 3,
+     "allow": 0.15
+    }
+   ],
+   "tools": {},
+   "camera": {
+    "yaw": 0.5,
+    "pitch": 0.26
+   }
+  },
+  {
+   "budget": 2800,
+   "par": [2050, 1650],
+   "id": "mach-deck",
+   "chapter": "mach",
+   "name": "Loading Deck",
+   "brief": "A low concrete deck on a forest of columns. Only the robot fits underneath.",
+   "look": "dusk",
+   "half": 34,
+   "site": {
+    "buildings": [
+     {
+      "id": "deck",
+      "name": "the deck",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-8, -2],
+        "bays": [4, 1],
+        "bay": [4, 4],
+        "storeys": 1,
+        "height": 2.8,
+        "column": "concrete",
+        "beam": "concrete",
+        "floor": "concrete",
+        "skin": null,
+        "columnWidth": 0.45,
+        "dress": false
+       }
+      ]
+     }
+    ],
+    "vehicles": [
+     {
+      "id": "robot",
+      "kind": "robot",
+      "at": [-14, 5.4],
+      "angle": 0
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "wreck",
+     "building": "deck",
+     "allow": 0.35
+    }
+   ],
+   "tools": {},
+   "camera": {
+    "yaw": 0.6,
+    "pitch": 0.3
+   }
+  },
+  {
+   "budget": 1500,
+   "par": [1000, 800],
+   "id": "mach-mill",
+   "chapter": "mach",
+   "name": "Brick Mill",
+   "brief": "Three floors of old brick. Bring the ball crane up and swing it through, wall after wall.",
+   "look": "golden",
+   "half": 38,
+   "site": {
+    "buildings": [
+     {
+      "id": "mill",
+      "name": "the mill",
+      "role": "target",
+      "strength": 1.5,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [-2, -4.5],
+        "size": [10, 9],
+        "storeys": 3,
+        "height": 3,
+        "wall": "brick",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1.6,
+        "panel": 2.2,
+        "def": {
+         "strength": 1.5
+        }
+       }
+      ]
+     }
+    ],
+    "vehicles": [
+     {
+      "id": "ball",
+      "kind": "crawler",
+      "at": [-20, 0],
+      "angle": 0
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "wreck",
+     "building": "mill",
+     "allow": 0.4
+    }
+   ],
+   "tools": {},
+   "camera": {
+    "yaw": 0.5,
+    "pitch": 0.24
+   }
+  },
+  {
+   "budget": 600,
+   "par": [350, 250],
+   "id": "mach-gate",
+   "chapter": "mach",
+   "name": "Gate Crasher",
+   "brief": "Three brick kiosks across the yard road, and the weighbridge office beside it stays. Get the truck up to speed and ram them.",
+   "look": "day",
+   "half": 40,
+   "site": {
+    "buildings": [
+     {
+      "id": "k1",
+      "name": "the first kiosk",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [-12, -2],
+        "size": [3, 4],
+        "storeys": 1,
+        "height": 2.6,
+        "wall": "brick",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1,
+        "panel": 2.2
+       }
+      ]
+     },
+     {
+      "id": "k2",
+      "name": "the second kiosk",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [0, -2],
+        "size": [3, 4],
+        "storeys": 1,
+        "height": 2.6,
+        "wall": "brick",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1,
+        "panel": 2.2
+       }
+      ]
+     },
+     {
+      "id": "k3",
+      "name": "the third kiosk",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [12, -2],
+        "size": [3, 4],
+        "storeys": 1,
+        "height": 2.6,
+        "wall": "brick",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1,
+        "panel": 2.2
+       }
+      ]
+     },
+     {
+      "id": "office",
+      "name": "the weighbridge office",
+      "role": "protect",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [-4, 8],
+        "size": [8, 5],
+        "storeys": 1,
+        "height": 3,
+        "wall": "brick",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1.6,
+        "panel": 2.2
+       }
+      ]
+     }
+    ],
+    "vehicles": [
+     {
+      "id": "truck",
+      "kind": "truck",
+      "at": [-30, 0],
+      "angle": 0
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "wreck",
+     "building": "k1",
+     "allow": 0.4
+    },
+    {
+     "type": "wreck",
+     "building": "k2",
+     "allow": 0.4
+    },
+    {
+     "type": "wreck",
+     "building": "k3",
+     "allow": 0.4
+    },
+    {
+     "type": "protect",
+     "building": "office",
+     "keep": 0.9
+    }
+   ],
+   "tools": {},
+   "camera": {
+    "yaw": 0.3,
+    "pitch": 0.32
+   }
+  },
+  {
+   "budget": 3800,
+   "par": [2900, 2350],
+   "id": "mach-fleet",
+   "chapter": "mach",
+   "name": "The Whole Fleet",
+   "brief": "A works, a store and a boiler house, and every machine in the yard. Pick the right one for each.",
+   "look": "dusk",
+   "half": 44,
+   "site": {
+    "buildings": [
+     {
+      "id": "works",
+      "name": "the works",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [8, -16],
+        "bays": [2, 2],
+        "bay": [4.5, 4],
+        "storeys": 3,
+        "height": 3.4,
+        "column": "concrete",
+        "beam": "concrete",
+        "floor": "concrete",
+        "skin": "brick",
+        "columnWidth": 0.5,
+        "beamWidth": 0.36,
+        "beamDepth": 0.4,
+        "dress": false
+       }
+      ]
+     },
+     {
+      "id": "store",
+      "name": "the store",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [-24, 8],
+        "size": [9, 8],
+        "storeys": 1,
+        "height": 3.6,
+        "wall": "brick",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1.6,
+        "panel": 2.2
+       }
+      ]
+     },
+     {
+      "id": "boiler",
+      "name": "the boiler house",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [10, 8],
+        "size": [9, 7],
+        "storeys": 2,
+        "height": 3,
+        "wall": "brick",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1.6,
+        "panel": 2.2
+       }
+      ]
+     }
+    ],
+    "vehicles": [
+     {
+      "id": "digger",
+      "kind": "excavator",
+      "at": [-6, -12],
+      "angle": 0
+     },
+     {
+      "id": "dozer",
+      "kind": "dozer",
+      "at": [-34, 12],
+      "angle": 0
+     },
+     {
+      "id": "ball",
+      "kind": "crawler",
+      "at": [-14, 2],
+      "angle": 0
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "works",
+     "line": 4,
+     "allow": 0.15
+    },
+    {
+     "type": "wreck",
+     "building": "store",
+     "allow": 0.35
+    },
+    {
+     "type": "wreck",
+     "building": "boiler",
+     "allow": 0.4
+    }
+   ],
+   "tools": {},
+   "camera": {
+    "yaw": 0.45,
+    "pitch": 0.3
+   }
   }
  ],
  "chapters": [
@@ -3219,7 +3746,7 @@
   {
    "id": "power",
    "name": "Power Station",
-   "blurb": "Cooling towers, chimneys and the turbine hall: the big shapes.",
+   "blurb": "Cooling towers, chimneys and the turbine hall: the big shapes, and a machine on most of the sites.",
    "art": "power-cooling",
    "brings": "Every machine"
   },
@@ -3229,6 +3756,116 @@
    "blurb": "High-rises, up to fifty storeys, with neighbours close by. Cut low and stand well back.",
    "art": "sky-crown",
    "brings": "Skyscrapers"
+  },
+  {
+   "id": "mach",
+   "name": "Machine Yard",
+   "blurb": "Six jobs for the whole fleet: drive in, and break it all with the machines. No charges needed.",
+   "art": "mach-fleet",
+   "brings": "The whole fleet"
+  }
+ ],
+ "sandbox": [
+  {
+   "id": "sb-towers",
+   "name": "Skyscraper Yard",
+   "brief": "Three glass towers, forty-eight, thirty and twenty storeys, with the whole fleet parked at their feet.",
+   "look": "golden",
+   "half": 90,
+   "tall": 175,
+   "site": {
+    "buildings": [
+     {
+      "id": "big",
+      "name": "the big tower",
+      "role": "target",
+      "strength": 2,
+      "modules": [
+       {
+        "kind": "tower",
+        "at": [-26, -8],
+        "size": [16, 16],
+        "storeys": 48,
+        "height": 3.4,
+        "detail": 3,
+        "segment": 4
+       }
+      ]
+     },
+     {
+      "id": "mid",
+      "name": "the middle tower",
+      "role": "target",
+      "strength": 2,
+      "modules": [
+       {
+        "kind": "tower",
+        "at": [6, -24],
+        "size": [14, 14],
+        "storeys": 30,
+        "height": 3.4,
+        "detail": 3,
+        "segment": 4
+       }
+      ]
+     },
+     {
+      "id": "small",
+      "name": "the small tower",
+      "role": "target",
+      "strength": 2,
+      "modules": [
+       {
+        "kind": "tower",
+        "at": [8, 14],
+        "size": [12, 12],
+        "storeys": 20,
+        "height": 3.4,
+        "detail": 3,
+        "segment": 4
+       }
+      ]
+     }
+    ],
+    "vehicles": [
+     {
+      "id": "digger",
+      "kind": "excavator",
+      "at": [-12, 26],
+      "angle": -90
+     },
+     {
+      "id": "dozer",
+      "kind": "dozer",
+      "at": [-30, 26],
+      "angle": -60
+     },
+     {
+      "id": "ball",
+      "kind": "crawler",
+      "at": [30, 0],
+      "angle": 180
+     },
+     {
+      "id": "robot",
+      "kind": "robot",
+      "at": [-6, 10],
+      "angle": 180
+     },
+     {
+      "id": "truck",
+      "kind": "truck",
+      "at": [30, 30],
+      "angle": 180
+     }
+    ]
+   },
+   "goals": [],
+   "tools": {},
+   "camera": {
+    "yaw": 0.6,
+    "pitch": 0.1
+   }
   }
  ]
 }

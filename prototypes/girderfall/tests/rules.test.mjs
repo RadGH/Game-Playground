@@ -134,7 +134,7 @@ test('chapters open when half of the one before is done; inside a chapter jobs o
   assert.ok(!openJobs(jobs, s).has(of(ch[1].id)[0].id), 'four of ten: chapter 2 is still shut');
   markDone(s, of(ch[0].id)[4].id, { stars: 1, spent: 0 });
   const open = openJobs(jobs, s); assert.ok(open.has(of(ch[1].id)[0].id), 'five of ten: chapter 2 opens'); assert.ok(!open.has(of(ch[1].id)[1].id)); assert.ok(open.has(of(ch[0].id)[5].id)); assert.ok(!open.has(of(ch[2].id)[0].id));
-  assert.deepEqual(chapterState(jobs, s, ch).map(c => c.open), [true, true, false, false, false, false]);
+  assert.deepEqual(chapterState(jobs, s, ch).map(c => c.open), [true, true, ...ch.slice(2).map(() => false)]);
 });
 test('jobs open one after another', () => {
   const s = blankSave();
@@ -164,6 +164,12 @@ test('the job data holds together', () => {
   assert.ok(parts < 9000, `${parts} parts in all`);
   // the machines are switched off until they are finished: no job puts one on its site, and no chapter talks about them
   if (!VEHICLES_ON) { assert.ok(jobs.every(j => !j.site.vehicles && !j.machinesOnly && !j.plain), 'no machine on any site'); assert.ok(book.chapters.every(c => !/bulldozer|excavator|robot|truck|machine/i.test(`${c.blurb} ${c.brings || ''}`)), 'no chapter promises a machine'); for (const j of jobs) assert.ok(!/bulldozer|excavator|robot|dump truck|ball crane|drive/i.test(`${j.brief} ${(j.coach || []).map(c => c.text).join(' ')}`), `${j.id}: no machine in its words`); }
+  // with the machines on: every kind is driven somewhere, the Machine Yard is all machines, and no machine job asks for charges it does not need
+  if (VEHICLES_ON) {
+    const driven = new Set(jobs.flatMap(j => (j.site.vehicles || []).map(v => v.kind))); for (const k of Object.keys(VEHICLES)) assert.ok(driven.has(k), `the ${k} is on some site`);
+    const yard = jobs.filter(j => j.chapter === 'mach'); assert.equal(yard.length, 6, 'six Machine Yard jobs'); for (const j of yard) assert.ok(j.site.vehicles?.length && !Object.keys(j.tools).length, `${j.id}: machines only`);
+    assert.ok(jobs.some(j => j.id === 'dock-quay'), 'Clear the Quay is back');
+  }
   // chapters: every one has jobs, its picture is one of its own jobs, and R0's ten are the first
   for (const c of book.chapters) { const mine = jobs.filter(j => j.chapter === c.id); assert.ok(c.name && c.blurb && mine.length >= 5 && mine.length <= 10, `${c.id}: ${mine.length} jobs`); assert.ok(mine.some(j => j.id === c.art), `${c.id}: its picture`); }
   assert.ok(book.chapters.length >= 5 && jobs.length >= 35); assert.equal(jobs.filter(j => j.chapter === 'first').length, 10);

@@ -5,6 +5,8 @@ import { expandBuilding } from '../rules/blueprint.js';
 import { goalText, goalValueText, goalChipText, TOOL_ORDER, siteNames } from '../rules/goals.js';
 import { openJobs, totalStars, chapterState } from '../save.js';
 import { VEHICLES } from '../rules/vehicles.js';
+// R2: the words for the explosives in a kit, on the job card of a machine job ("or use the charges in the kit instead")
+const TOOL_WORD = { charge: 'charges', cutter: 'cutters', blast: 'big blast' };
 import { icon } from './icons.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -212,10 +214,11 @@ export function createScreens(app) {
   const hud = ui.querySelector('.gf-hud'), card = () => { hud.toggleAttribute('data-card', S.cardOpen()); app.layout?.(); };
   S.brief = job => {
     const el = $('[data-brief]'); if (!job) { el.hidden = true; card(); return; }
-    const names = siteNames(job), mine = inChapter(job), i = mine.indexOf(job), machines = [...new Set((job.site.vehicles || []).map(v => v.kind))];
+    const names = siteNames(job), mine = inChapter(job), i = mine.indexOf(job), machines = [...new Set((job.site.vehicles || []).map(v => v.kind))], blastKit = ['charge', 'cutter', 'blast'].filter(t => job.tools?.[t] > 0);
     el.innerHTML = `<span class="gf-briefpic">${jobArt(job)}</span><small>${esc(chapterOf(job).name)} · job ${i + 1} of ${mine.length}</small><h2>${esc(job.name)}</h2><p>${esc(job.brief)}</p>
       <ul class="gf-brief-goals">${job.goals.map(g => `<li class="${g.type}">${icon(g.type === 'protect' ? 'shield' : 'line', 18)}<span>${esc(goalText(g, names[g.building]))}</span></li>`).join('')}</ul>
       ${machines.length ? `<p class="gf-brief-kit">${icon(machines[0], 16)}<span>On site: ${machines.map(k => `${esc(VEHICLES[k].name.toLowerCase())} (${money(VEHICLES[k].perSecond)} a second)`).join(', ')}. Tap one to drive it.</span></p>` : ''}
+      ${machines.length && blastKit.length ? `<p class="gf-brief-kit gf-brief-ways">${icon(blastKit[0], 16)}<span>Two ways to do it: drive the ${machines.length > 1 ? 'machines' : esc(VEHICLES[machines[0]].short.toLowerCase())} in, or use the ${blastKit.map(t => esc(TOOL_WORD[t])).join(' and ')} in the kit instead.</span></p>` : ''}
       <p class="gf-brief-kit">${icon('money', 16)}<span>${money(job.budget)} to spend. ${job.par[1] >= job.budget ? 'The kit is exactly enough: finish it for three stars.' : job.par[0] >= job.budget ? `Finish it for two stars, three under ${money(job.par[1] + 1)}.` : `Two stars under ${money(job.par[0] + 1)}, three under ${money(job.par[1] + 1)}.`}</span></p>
       <button type="button" class="gf-big" data-act="begin">${icon('play', 22)}<span>Start the job</span></button>`;
     el.hidden = false; card();

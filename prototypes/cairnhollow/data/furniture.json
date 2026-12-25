@@ -1,0 +1,32 @@
+{
+  "_doc": "Furniture: what it costs, what it is worth to a room, whether it burns, the Dungeon Kit painted piece that draws it, a light it gives (radius in tiles) and a use the people know.",
+  "items": {
+    "bed":          { "name": "Bed",            "piece": "bed",          "cost": { "wood": 4 },             "value": 6,  "burns": true,  "use": "sleep" },
+    "table":        { "name": "Table",          "piece": "table",        "cost": { "wood": 3 },             "value": 4,  "burns": true,  "use": "eat" },
+    "bench":        { "name": "Bench",          "piece": "bench",        "cost": { "wood": 2 },             "value": 2,  "burns": true,  "use": "sit" },
+    "stool":        { "name": "Stool",          "piece": "stool",        "cost": { "wood": 1 },             "value": 1,  "burns": true,  "use": "sit" },
+    "chest":        { "name": "Chest",          "piece": "chest",        "cost": { "wood": 3 },             "value": 3,  "burns": true },
+    "barrel":       { "name": "Barrel",         "piece": "barrel",       "cost": { "wood": 2 },             "value": 2,  "burns": true,  "use": "brew" },
+    "barrels":      { "name": "Ale barrels",    "piece": "barrels",      "cost": { "wood": 4 },             "value": 3,  "burns": true,  "use": "brew" },
+    "crates":       { "name": "Crates",         "piece": "crates",       "cost": { "wood": 3 },             "value": 1,  "burns": true,  "use": "store" },
+    "sacks":        { "name": "Sacks",          "piece": "sacks",        "cost": { "crops": 1 },            "value": 1,  "burns": true,  "use": "store" },
+    "hearth":       { "name": "Hearth",         "piece": "hearth",       "cost": { "stone": 6 },            "value": 6,  "burns": false, "use": "cook", "light": 4, "color": "#ff9a4a" },
+    "cauldron":     { "name": "Cauldron",       "piece": "cauldron",     "cost": { "stone": 2, "ore": 2 },  "value": 4,  "burns": false, "use": "cook" },
+    "workbench":    { "name": "Workbench",      "piece": "workbench",    "cost": { "wood": 4 },             "value": 3,  "burns": true,  "use": "craft" },
+    "bookshelf":    { "name": "Bookshelf",      "piece": "bookshelf",    "cost": { "wood": 4 },             "value": 6,  "burns": true },
+    "altar":        { "name": "Altar",          "piece": "altar",        "cost": { "stone": 6 },            "value": 10, "burns": false, "use": "pray" },
+    "statue":       { "name": "Statue",         "piece": "statue",       "cost": { "stone": 8 },            "value": 12, "burns": false },
+    "throne":       { "name": "Stone throne",   "piece": "throne",       "cost": { "stone": 10, "gold": 2 },"value": 30, "burns": false },
+    "urn":          { "name": "Urn",            "piece": "urn",          "cost": { "stone": 2 },            "value": 3,  "burns": false },
+    "lectern":      { "name": "Lectern",        "piece": "lectern",      "cost": { "wood": 2 },             "value": 3,  "burns": true },
+    "candles":      { "name": "Candles",        "piece": "candles",      "cost": { "goods": 1 },            "value": 2,  "burns": true,  "light": 2, "color": "#ffd08a" },
+    "brazier":      { "name": "Brazier",        "piece": "brazier",      "cost": { "ore": 2 },              "value": 4,  "burns": false, "light": 5, "color": "#ff8a3a" },
+    "torch":        { "name": "Wall torch",     "piece": "torch",        "cost": { "wood": 1 },             "value": 1,  "burns": true,  "light": 4, "color": "#ffb060" },
+    "rug":          { "name": "Rug",            "piece": "rug",          "cost": { "goods": 1 },            "value": 4,  "burns": true },
+    "banner":       { "name": "Banner",         "piece": "banner",       "cost": { "goods": 1 },            "value": 4,  "burns": true },
+    "weapon-rack":  { "name": "Weapon rack",    "piece": "weapon-rack",  "cost": { "wood": 3 },             "value": 3,  "burns": true,  "use": "train" },
+    "armor-stand":  { "name": "Armour stand",   "piece": "armor-stand",  "cost": { "wood": 2, "ore": 1 },   "value": 3,  "burns": true,  "use": "train" },
+    "well":         { "name": "Well",           "piece": "well",         "cost": { "stone": 6 },            "value": 5,  "burns": false }
+  },
+  "lightSources": ["hearth", "candles", "brazier", "torch"]
+}

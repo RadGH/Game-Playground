@@ -29,6 +29,14 @@ const MODULES = {
     const cw = mod.columnWidth || 0.4, bd = mod.beamDepth || 0.32, bw = mod.beamWidth || 0.26, sl = mod.slab || 0.2;
     const cm = mod.column || 'steel', bm = mod.beam || cm, fm = mod.floor || 'concrete', skin = mod.skin || null, y0 = mod.base || 0;
     const colAt = new Map();
+    // bands: a stone string course round the building at each floor; cornice: a deeper one along the top (decor riding
+    // the edge beam of that bay; the end bays run on past the corner column so the band goes round it)
+    const band = (host, along, i, count, [x, top, z], face, cornice) => {
+      const len = (along === 0 ? bx : bz) + (i === 0 ? cw / 2 + 0.2 : 0) + (i === count - 1 ? cw / 2 + 0.2 : 0), shift = (i === count - 1 ? cw / 2 + 0.2 : 0) / 2 - (i === 0 ? cw / 2 + 0.2 : 0) / 2;
+      const h = cornice ? 0.62 : 0.22, d = cornice ? 0.42 : 0.16, out1 = cw / 2 + d / 2 - 0.02, y = cornice ? top + 0.12 : top - sl / 2;
+      const at = along === 0 ? [x + shift, y, z + face * out1] : [x + face * out1, y, z + shift];
+      out.decor.push({ host, kind: 'shell', at, size: along === 0 ? [len, h, d] : [d, h, len] });
+    };
     for (let k = 0; k < n; k++) {
       const yb = y0 + k * H, top = yb + H;
       const open = (mod.open || []).includes(k);                  // an open storey: no skin (a car park, a lobby)
@@ -43,10 +51,12 @@ const MODULES = {
       for (let i = 0; i < nx; i++) for (let j = 0; j <= nz; j++) {
         const b = out.part({ m: bm, at: [ox + i * bx + bx / 2, top - sl - bd / 2, oz + j * bz], size: [bx - cw, bd, bw], tag: 'beam', storey: k });
         if (edgeX(j) && skin && !open) out.skin(mod, skin, { host: b, other: colAt.get(`${i},${j},${k}`), at: [ox + i * bx + bx / 2, yb + (H - sl - bd) / 2, oz + j * bz + (j === 0 ? -1 : 1) * (cw / 2 - 0.06)], size: [bx - cw, H - sl - bd, 0], axis: 2, face: j === 0 ? -1 : 1, storey: k });
+        if (edgeX(j) && skin && (mod.bands || (mod.cornice && k === n - 1))) band(b, 0, i, nx, [ox + i * bx + bx / 2, top, oz + j * bz], j === 0 ? -1 : 1, k === n - 1 && mod.cornice);
       }
       for (let i = 0; i <= nx; i++) for (let j = 0; j < nz; j++) {
         const b = out.part({ m: bm, at: [ox + i * bx, top - sl - bd / 2, oz + j * bz + bz / 2], size: [bw, bd, bz - cw], tag: 'beam', storey: k });
         if (edgeZ(i) && skin && !open) out.skin(mod, skin, { host: b, other: colAt.get(`${i},${j},${k}`), at: [ox + i * bx + (i === 0 ? -1 : 1) * (cw / 2 - 0.06), yb + (H - sl - bd) / 2, oz + j * bz + bz / 2], size: [0, H - sl - bd, bz - cw], axis: 0, face: i === 0 ? -1 : 1, storey: k });
+        if (edgeZ(i) && skin && (mod.bands || (mod.cornice && k === n - 1))) band(b, 2, j, nz, [ox + i * bx, top, oz + j * bz + bz / 2], i === 0 ? -1 : 1, k === n - 1 && mod.cornice);
       }
       for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
         const s = out.part({ m: fm, at: [ox + i * bx + bx / 2, top - sl / 2, oz + j * bz + bz / 2], size: [bx, sl, bz], tag: 'slab', storey: k, keep: 2 });
@@ -105,7 +115,27 @@ const MODULES = {
     for (let k = 0; k < n; k++) {
       const s = S - taper * k, L = s - t, o = (s - t) / 2, y = y0 + ch * (k + 0.5), flip = k % 2 ? -1 : 1;
       const row = [[-t / 2 * flip, -o, L, t], [o, -t / 2 * flip, t, L], [t / 2 * flip, o, L, t], [-o, t / 2 * flip, t, L]];
-      for (const [x, z, sx, sz] of row) out.part({ m, at: [ox + x, y, oz + z], size: [sx, ch, sz], tag: 'block', storey: k, keep: 3 });
+      const ids = row.map(([x, z, sx, sz]) => out.part({ m, at: [ox + x, y, oz + z], size: [sx, ch, sz], tag: 'block', storey: k, keep: 3 }));
+      // a clock tower: a lit dial on each face of this course, a dark bezel, hour marks and two hands (decor on the block)
+      if (mod.clock && k === Math.round(n * mod.clock) - 1) {
+        const D = Math.min(2.4, s * 0.72), ty = ch * 0.5;
+        row.forEach(([x, z], f) => {
+          const host = ids[f], axis = f % 2 ? 0 : 2, face = f === 0 || f === 3 ? -1 : 1, off = (axis === 2 ? Math.abs(z) : Math.abs(x)) + t / 2 + 0.04;
+          const c = axis === 2 ? [ox, y + ty, oz + face * off] : [ox + face * off, y + ty, oz];
+          const P = (u, v, w, hh, kind, dz = 0) => out.decor.push({ host, kind, at: axis === 2 ? [c[0] + u, c[1] + v, c[2] + face * dz] : [c[0] + face * dz, c[1] + v, c[2] + u], size: axis === 2 ? [w, hh, 0.06] : [0.06, hh, w] });
+          P(0, 0, D, D, 'light');
+          for (const [u, v, w, hh] of [[0, D / 2, D + 0.24, 0.12], [0, -D / 2, D + 0.24, 0.12], [-D / 2, 0, 0.12, D], [D / 2, 0, 0.12, D]]) P(u, v, w, hh, 'trim', 0.03);
+          for (const [u, v] of [[0, D * 0.4], [D * 0.4, 0], [0, -D * 0.4], [-D * 0.4, 0]]) P(u, v, 0.1, 0.1, 'trim', 0.04);
+          P(0, D * 0.17, 0.08, D * 0.36, 'trim', 0.06); P(face * (axis === 2 ? 1 : -1) * D * 0.12, 0, D * 0.26, 0.09, 'trim', 0.07);
+        });
+      }
+    }
+    if (mod.cap) {
+      // the cap of a clock tower: a stone cornice, a stepped roof and a spire (real parts: they fall with it)
+      const s = S - taper * (n - 1), top = y0 + ch * n, cm = mod.capMaterial || 'concrete';
+      out.part({ m: cm, at: [ox, top + 0.2, oz], size: [s + 0.5, 0.4, s + 0.5], tag: 'block', storey: n, keep: 6 });
+      [[0.95, 0.7], [0.68, 0.7], [0.42, 0.8]].reduce((yb, [k, hh]) => { out.part({ m: cm, at: [ox, yb + hh / 2, oz], size: [s * k, hh, s * k], tag: 'block', storey: n, keep: 4 }); return yb + hh; }, top + 0.4);
+      out.part({ m: 'steel', at: [ox, top + 0.4 + 2.2 + 1.6, oz], size: [0.16, 3.2, 0.16], tag: 'spire', storey: n, keep: 2 });
     }
   },
   /** A high-rise: a floor plate a storey on a few big columns and a concrete core (few, big parts, so fifty storeys stay

@@ -1,0 +1,20 @@
+{
+  "_doc": "Room kinds. needs: furniture a room must have to work (per: one for every N tiles). furnish: what the Furnish button adds, in order (per: one for every N tiles). job: the work done there. social: idle people gather and talk there. colour: the outline and the plan tint.",
+  "kinds": {
+    "bedroom":   { "name": "Bedroom",       "icon": "bed",         "colour": "#7aa0d8", "min": 2,  "needs": [["bed", 1]], "furnish": [["bed", 1], ["chest", 1], ["torch", 1], ["rug", 1]], "blurb": "A room of one's own (two for a couple)" },
+    "dormitory": { "name": "Dormitory",     "icon": "bed-double",  "colour": "#8a9ac8", "min": 4,  "needs": [["bed", 1]], "furnish": [["bed", 0, 3], ["chest", 1], ["torch", 0, 10]], "blurb": "Beds for many; better than the floor" },
+    "dining":    { "name": "Dining hall",   "icon": "utensils",    "colour": "#d8b070", "min": 4,  "needs": [["table", 1]], "furnish": [["table", 0, 6], ["bench", 0, 6], ["torch", 0, 10]], "social": true, "blurb": "Meals at a table, with company" },
+    "kitchen":   { "name": "Kitchen",       "icon": "cooking-pot", "colour": "#e08a50", "min": 3,  "needs": [["hearth", 1]], "furnish": [["hearth", 1], ["cauldron", 1], ["barrel", 1]], "job": "cook", "blurb": "Turns mushrooms and grain into meals" },
+    "brewery":   { "name": "Brewery",       "icon": "beer",        "colour": "#c8a040", "min": 3,  "needs": [["barrels", 1]], "furnish": [["barrels", 1], ["barrel", 1], ["torch", 1]], "job": "brew", "blurb": "Turns mushrooms and grain into ale" },
+    "farm":      { "name": "Farm plot",     "icon": "sprout",      "colour": "#7ab85a", "min": 3,  "needs": [], "furnish": [["sacks", 1]], "job": "farm", "blurb": "Glowing cave caps under the mountain, grain on soil outside" },
+    "store":     { "name": "Storeroom",     "icon": "package",     "colour": "#a08a6a", "min": 3,  "needs": [["crates", 1]], "furnish": [["crates", 0, 4], ["sacks", 0, 6], ["barrel", 1]], "blurb": "More room for everything in the stores" },
+    "workshop":  { "name": "Workshop",      "icon": "hammer",      "colour": "#b08060", "min": 3,  "needs": [["workbench", 1]], "furnish": [["workbench", 1], ["crates", 1], ["torch", 1]], "job": "craft", "blurb": "Stone and wood into goods to sell" },
+    "tavern":    { "name": "Tavern",        "icon": "beer",        "colour": "#d87a50", "min": 6,  "needs": [["table", 1], ["barrels", 1]], "furnish": [["barrels", 1], ["table", 0, 8], ["bench", 0, 8], ["stool", 0, 12], ["brazier", 1], ["banner", 1]], "job": "serve", "social": true, "visitors": true, "blurb": "Drink, music and travellers' coins" },
+    "inn":       { "name": "Inn room",      "icon": "key-round",   "colour": "#c88ad8", "min": 2,  "needs": [["bed", 1]], "furnish": [["bed", 1], ["chest", 1], ["candles", 1], ["rug", 1]], "rent": true, "blurb": "Rented to travellers by the night" },
+    "temple":    { "name": "Shrine",        "icon": "flame-kindling", "colour": "#e0d080", "min": 3, "needs": [["altar", 1]], "furnish": [["altar", 1], ["candles", 0, 4], ["statue", 1], ["lectern", 1]], "faith": true, "blurb": "A place to pray" },
+    "barracks":  { "name": "Barracks",      "icon": "swords",      "colour": "#d05a5a", "min": 4,  "needs": [["weapon-rack", 1]], "furnish": [["weapon-rack", 1], ["armor-stand", 1], ["torch", 0, 10]], "job": "train", "blurb": "Soldiers train here" },
+    "infirmary": { "name": "Infirmary",     "icon": "heart-pulse", "colour": "#e07a90", "min": 2,  "needs": [["bed", 1]], "furnish": [["bed", 0, 4], ["candles", 1]], "job": "heal", "blurb": "The hurt get well faster" },
+    "hall":      { "name": "Great hall",    "icon": "landmark",    "colour": "#d8c8a0", "min": 9,  "needs": [], "furnish": [["statue", 1], ["brazier", 0, 12], ["banner", 0, 12], ["throne", 0, 40]], "social": true, "blurb": "Somewhere grand to gather" }
+  },
+  "quality": [[0, "Cramped"], [14, "Plain"], [28, "Decent"], [48, "Fine"], [80, "Grand"]]
+}

@@ -1,6 +1,6 @@
 # Girderfall
 
-**Status:** R1 stage 5 built 2026-12-25 (not published: the lead publishes). The driven machines are ON (bulldozer, high-reach excavator, demolition robot, ball-and-chain crane on tracks, dump truck): pick one and drive it with a chase camera (touch sticks + Work, keys, controller), hire by the second. 45 jobs in seven chapters (First Jobs 10, Docklands 6, Rail Yards 6, Stadium Quarter 6, Power Station 6, Skyline 5, Machine Yard 6 — the last all machines). Skyscrapers have a curtain wall (mirror glass, mullions that fade with distance, lit crowns) and the city stays lower round them; a sandbox-only site, Skyscraper Yard. Earlier R1 stages: cutters + Line / Whole floor, rendered job cards, the aimed wrecking ball, five chapters, 50-storey towers, quick replays.
+**Status:** R2 built 2026-12-25 (not published: the lead publishes): the Customs Shed is replaced by the **Customs House** (seven storeys of brick on a steel frame, a 30 m clock tower, a loading dock; the high-reach excavator's shears or cutters + charges), and **every job with a machine can also be won with explosives only** (22 jobs, the Machine Yard included; both ways are tested, star lines fair to both). R1 stage 5 (2026-12-25): The driven machines are ON (bulldozer, high-reach excavator, demolition robot, ball-and-chain crane on tracks, dump truck): pick one and drive it with a chase camera (touch sticks + Work, keys, controller), hire by the second. 45 jobs in seven chapters (First Jobs 10, Docklands 6, Rail Yards 6, Stadium Quarter 6, Power Station 6, Skyline 5, Machine Yard 6 — machines first, explosives as well). Skyscrapers have a curtain wall (mirror glass, mullions that fade with distance, lit crowns) and the city stays lower round them; a sandbox-only site, Skyscraper Yard. Earlier R1 stages: cutters + Line / Whole floor, rendered job cards, the aimed wrecking ball, five chapters, 50-storey towers, quick replays.
 **Play:** http://localhost:8401/prototypes/girderfall/ on this PC (LAN http://192.168.1.111:8401/prototypes/girderfall/); live at https://games.radgh.com/girderfall/ once published.
 **Next:** R1 checks on a real iPhone (the machines on touch); a pile driver and a cherry picker (not built: see Chapters and machines); then R1b in docs/PLAN.md. Checklist `agent/girderfall-checklist.md`.
 **Parked:** cloud saves and the shared account (R4), ropes that wrap round corners (R2), a physical iPhone check (every browser check was Chromium at phone size on this PC).
@@ -8,7 +8,21 @@
 A 3D demolition game with real physics. Owner request, rulings and the round plan: [docs/PLAN.md](docs/PLAN.md); research:
 [docs/BRAINSTORM.md](docs/BRAINSTORM.md); tuning history: [docs/feel-log.md](docs/feel-log.md).
 
-## Chapters and machines (R1)
+## Chapters and machines (R1, R2)
+
+- **Two ways (R2, owner 2026-12-25: "add some equipment so you can still blow them up the regular way")**: every job with a
+  machine on site carries charges / cutters / a blast too. `tests/solutions.mjs` has the machine plan (`MACHINE_SOLUTIONS`,
+  the tower crane counts on Cold Store and Boiler House) and an explosives-only plan (`BLAST_SOLUTIONS`) for each;
+  `tests/jobs.test.mjs` plays both (the explosives plan never drives; two stars either way, three by one of them);
+  `tools/tune-pars.mjs` sets the budget from the dearer plan, two stars within reach of both, three from the cheaper. The
+  job card adds a line "Two ways to do it: drive the … in, or use the charges in the kit instead".
+- **The Customs House** (`dock-shed`, the id kept so saved stars stay): a steel frame of 5 × 2 bays, seven storeys, a stone band at each floor and a cornice, brick
+  skin with windows and lit offices, a loading dock along the back, and a 30 m brick clock tower beside it with four lit dials, a stone cap and a spire (its own goal).
+  The high-reach excavator suits it (the bulldozer of the old shed could only push a one-storey shed over): shears on the
+  six quay-side columns fold it on to the quay, the breaker takes the tower's foot. Explosives: cutters on the two
+  front rows, two charges on the tower.
+- The Car Park's robot was replaced by the excavator (the robot kept getting pinned by the first deck that dropped);
+  the bridges' machine way is the shears through the middle of the span.
 
 - `data/levels.json` is written by `tools/make-levels.mjs` (chapter 1 kept as it was; chapters 2-6 as code), then
   `tools/tune-pars.mjs` sets budgets and star lines from what the test plans spend (never more than the kit costs), then
@@ -26,7 +40,7 @@ A 3D demolition game with real physics. Owner request, rulings and the round pla
   with tread; lamps, a beacon, a pool of lamplight while it works (not on Low), exhaust that turns black under load, dust.
   The chase camera sits behind and to the left (three-quarter view) and stands further back on an upright phone.
 - **Not built**: a pile driver and a cherry picker (the brief said if time allows; left off rather than shipped half-done).
-- **Machine Yard** (`mach-*`): six machines-only jobs — Timber Row (bulldozer), Bus Depot (excavator), Loading Deck
+- **Machine Yard** (`mach-*`): six machine jobs (since R2 with explosives as well) — Timber Row (bulldozer), Bus Depot (excavator), Loading Deck
   (robot), Brick Mill (ball crane), Gate Crasher (dump truck, keep the office), The Whole Fleet (three machines). It is
   the seventh chapter, after Skyline, so no chapter that was open before closes.
 - **Skyscraper glass** (`view.js` curtainMesh): tower panes (`curtain: true` from blueprint `tower`) draw with their own
@@ -97,7 +111,7 @@ Things worth knowing before changing the physics (each cost an hour):
 
 ## Tests
 
-- `node --test prototypes/girderfall/tests/*.test.mjs` — 48 checks, about 35 s: `rules.test.mjs` (blueprints, joint maths,
+- `node --test prototypes/girderfall/tests/*.test.mjs` — 133 checks since R2, about 6.5 min (every machine job is played both ways): `rules.test.mjs` (blueprints, joint maths,
   breaking up, goals / stars / kit, the save, the job data), `sim.test.mjs` (real Jolt: pushing never breaks a joint and
   hanging does; steel bends and stays bent, concrete snaps; a charge on brick and on steel; fuses; the cutter; glass; rope,
   winch and cut; the crane; the same plan gives the same collapse; knobs are read), `jobs.test.mjs` (every job stands when
@@ -106,6 +120,8 @@ Things worth knowing before changing the physics (each cost an hour):
 - `node prototypes/girderfall/tests/r0-look.mjs [--phone | --desktop] [--only flow,windows,rope,crane,shots,frames]` — a real
   browser: the first job by real touches (and by keys and a mocked controller on the desktop), every window, a rope tied,
   winched and cut, the crane, pictures of the big collapses, frame times. Pictures + `report.json` in `shots/r0/`.
+- `node prototypes/girderfall/tests/r2-look.mjs` — R2 at phone size: the Customs House card (says both ways) and site, Bus
+  Depot won by real touches with charges only (no machine driven). Pictures + `report.json` in `shots/r2/`.
 - `node prototypes/girderfall/tests/peek.mjs --job pair --do "<js>" --shots 3` — a quick look at anything.
 - `node tools/walk-screens.mjs girderfall --strict` — every screen in `tests/walk.mjs`.
 

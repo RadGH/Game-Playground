@@ -878,6 +878,24 @@
       ]
     },
     {
+      "id": "cairnhollow",
+      "group": "prototypes",
+      "title": "Cairnhollow",
+      "href": "prototypes/cairnhollow/",
+      "folder": "prototypes/cairnhollow",
+      "summary": "A fantasy settlement builder. Lead seven dwarves into a mountain valley, dig a home one level at a time and paint rooms that your people furnish. Water and lava flow into what you dig and meet as stone. Every settler has a face, a nature, likes, needs and a mood with reasons; they talk, make friends, fall in love and quarrel. Travellers rent inn rooms and drink at your tavern, newcomers arrive each season, and now and then raiders come down the road or something climbs out of the deep.",
+      "status": "prototype",
+      "statusNote": "Round 0: the dwarves",
+      "date": "2026-12-25",
+      "isNew": true,
+      "tags": [
+        "city builder",
+        "colony",
+        "3d",
+        "phone"
+      ]
+    },
+    {
       "id": "chimneylight",
       "group": "prototypes",
       "title": "Chimneylight",

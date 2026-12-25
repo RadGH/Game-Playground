@@ -794,72 +794,121 @@
    "chapter": "first"
   },
   {
-   "budget": 900,
-   "par": [600, 450],
+   "budget": 7000,
+   "par": [4350, 2450],
    "id": "dock-shed",
    "chapter": "dock",
-   "name": "Customs Shed",
-   "brief": "A long brick shed on the quay. No charges today: take the bulldozer straight through it.",
-   "look": "day",
-   "half": 34,
+   "name": "The Customs House",
+   "brief": "Seven storeys of brick on a steel frame, and its clock tower. Drive the excavator round and cut the steel with the shears, or cut it with cutters and charge the foot of the tower.",
+   "look": "golden",
+   "half": 40,
    "site": {
     "buildings": [
      {
-      "id": "shed",
-      "name": "the shed",
+      "id": "customs",
+      "name": "the customs house",
       "role": "target",
-      "strength": 0.8,
+      "strength": 1.2,
       "modules": [
        {
-        "kind": "house",
-        "at": [-8, -4.5],
-        "size": [16, 9],
-        "storeys": 1,
-        "height": 4.6,
-        "wall": "brick",
-        "floor": "wood",
-        "roof": "wood",
-        "pitch": 2.2,
-        "panel": 2.6
+        "kind": "frame",
+        "at": [-14, -5],
+        "bays": [5, 2],
+        "bay": [4.5, 5],
+        "storeys": 7,
+        "height": 3.4,
+        "skin": "brick",
+        "columnWidth": 0.45,
+        "beamDepth": 0.36,
+        "bands": true,
+        "cornice": true
+       },
+       {
+        "kind": "parts",
+        "parts": [
+         {
+          "m": "concrete",
+          "at": [-2.75, 0.5, 6.1],
+          "size": [21.5, 1, 1.9],
+          "tag": "dock"
+         },
+         {
+          "m": "concrete",
+          "at": [-14.1, 0.25, 6.1],
+          "size": [1.2, 0.5, 1.9],
+          "tag": "dock"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "clock",
+      "name": "the clock tower",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "stack",
+        "at": [11.4, 0],
+        "side": 3.8,
+        "thick": 0.6,
+        "course": 1.2,
+        "height": 30,
+        "taper": 0.02,
+        "material": "brick",
+        "clock": 0.84,
+        "cap": true
        }
       ]
      }
     ],
     "vehicles": [
      {
-      "id": "dozer",
-      "kind": "dozer",
-      "at": [-19, -2.2],
+      "id": "digger",
+      "kind": "excavator",
+      "at": [-24, -12],
       "angle": 0
      }
     ]
    },
    "goals": [
     {
-     "type": "wreck",
-     "building": "shed",
-     "allow": 0.3
+     "type": "below",
+     "building": "customs",
+     "line": 6,
+     "allow": 0.15
+    },
+    {
+     "type": "below",
+     "building": "clock",
+     "line": 8,
+     "allow": 0.15
     }
    ],
-   "tools": {},
+   "tools": {
+    "cutter": 12,
+    "charge": 4
+   },
    "camera": {
-    "yaw": 0.5,
-    "pitch": 0.3
+    "yaw": 0.55,
+    "pitch": 0.2,
+    "cardZoom": 0.95,
+    "cardPitch": 0.12
    },
    "coach": [
     {
      "when": "start",
-     "text": "Tap the bulldozer to drive it. Push it straight through the walls."
+     "text": "Tap the excavator to drive it: boom on a column, hold Work. Or place cutters instead."
     }
    ]
   },
   {
-   "budget": 600,
-   "par": [350, 250],
+   "budget": 4900,
+   "par": [3050, 250],
    "id": "dock-row",
    "chapter": "dock",
    "name": "Bonded Row",
-   "brief": "Three stores in a row, all to go. A bulldozer and a few charges.",
+   "brief": "Three stores in a row, all to go. Take the bulldozer through them, or charge the foot of every wall.",
    "look": "golden",
    "half": 36,
    "site": {
@@ -952,12 +1001,18 @@
     }
    ],
    "tools": {
-    "charge": 6
+    "charge": 21
    },
    "camera": {
     "yaw": 0.35,
     "pitch": 0.34
-   }
+   },
+   "coach": [
+    {
+     "when": "start",
+     "text": "Tap the bulldozer to drive it through the walls. Or charge the foot of the walls."
+    }
+   ]
   },
   {
    "budget": 3000,
@@ -1128,11 +1183,11 @@
   },
   {
    "budget": 5100,
-   "par": [3850, 3100],
+   "par": [3100, 400],
    "id": "dock-quay",
    "chapter": "dock",
    "name": "Clear the Quay",
-   "brief": "The stack can only fall across the quay road, and the road must be open again tonight. Fell it, then load the rubble on the truck or push it off with the bulldozer.",
+   "brief": "The stack must not touch the harbour office, and the quay road must be open again tonight. Fell it along the quay with the charges, or across the road and clear it with the truck and the bulldozer.",
    "look": "dusk",
    "half": 38,
    "site": {
@@ -1217,7 +1272,7 @@
     }
    ],
    "tools": {
-    "charge": 2
+    "charge": 4
    },
    "camera": {
     "yaw": 0.25,
@@ -1225,12 +1280,12 @@
    }
   },
   {
-   "budget": 4600,
-   "par": [3500, 2850],
+   "budget": 4400,
+   "par": [2650, 2050],
    "id": "dock-cold",
    "chapter": "dock",
    "name": "Cold Store",
-   "brief": "Four floors of concrete and brick. A tower crane with a ball, a bulldozer for what is left.",
+   "brief": "Four floors of concrete and brick. Swing the tower crane's ball at the columns, or charge a whole floor of them.",
    "look": "golden",
    "half": 38,
    "site": {
@@ -1291,7 +1346,7 @@
     }
    ],
    "tools": {
-    "charge": 3
+    "charge": 14
    },
    "camera": {
     "yaw": 0.5,
@@ -1299,12 +1354,12 @@
    }
   },
   {
-   "budget": 1200,
-   "par": [850, 650],
+   "budget": 2600,
+   "par": [1550, 650],
    "id": "yard-works",
    "chapter": "yard",
    "name": "Signal Works",
-   "brief": "Concrete and brick, three floors. The excavator reaches every column from where it stands: hold Work to hammer.",
+   "brief": "Concrete and brick, three floors. Hammer the columns with the excavator, or charge a whole floor of them.",
    "look": "day",
    "half": 34,
    "site": {
@@ -1351,7 +1406,9 @@
      "allow": 0.15
     }
    ],
-   "tools": {},
+   "tools": {
+    "charge": 12
+   },
    "camera": {
     "yaw": 0.45,
     "pitch": 0.28
@@ -1364,12 +1421,12 @@
    ]
   },
   {
-   "budget": 600,
-   "par": [350, 250],
+   "budget": 1400,
+   "par": [750, 250],
    "id": "yard-water",
    "chapter": "yard",
    "name": "Water Tower",
-   "brief": "A concrete tank on steel legs. The breaker only bends steel: change to the shears and cut two legs.",
+   "brief": "A concrete tank on steel legs. Cut the two legs on one side, with the excavator's shears or two cutters.",
    "look": "golden",
    "half": 34,
    "site": {
@@ -1422,19 +1479,21 @@
      "allow": 0.15
     }
    ],
-   "tools": {},
+   "tools": {
+    "cutter": 3
+   },
    "camera": {
     "yaw": 0.6,
     "pitch": 0.18
    }
   },
   {
-   "budget": 600,
-   "par": [600, 600],
+   "budget": 1400,
+   "par": [750, 200],
    "id": "yard-bridge",
    "chapter": "yard",
    "name": "Footbridge",
-   "brief": "A steel footbridge over the tracks, resting on two concrete piers. Take a pier away and the span comes down.",
+   "brief": "A steel footbridge over the tracks, resting on two concrete piers. Charge a pier and the span comes down, or cut the span in two with the excavator's shears.",
    "look": "day",
    "half": 36,
    "site": {
@@ -1507,12 +1566,12 @@
    }
   },
   {
-   "budget": 3900,
-   "par": [2950, 2350],
+   "budget": 8000,
+   "par": [5000, 2350],
    "id": "yard-shed",
    "chapter": "yard",
    "name": "Engine Shed",
-   "brief": "A steel frame under brick. Shears for the columns, the breaker for the walls.",
+   "brief": "A steel frame under brick. The excavator's shears for the columns and its breaker for the walls, or cutters and charges.",
    "look": "golden",
    "half": 36,
    "site": {
@@ -1553,7 +1612,8 @@
     }
    ],
    "tools": {
-    "charge": 2
+    "cutter": 12,
+    "charge": 8
    },
    "camera": {
     "yaw": 0.5,
@@ -1632,12 +1692,12 @@
    }
   },
   {
-   "budget": 1500,
-   "par": [1350, 1050],
+   "budget": 1900,
+   "par": [1050, 450],
    "id": "yard-viaduct",
    "chapter": "yard",
    "name": "The Viaduct",
-   "brief": "Two spans on three piers. Take the piers and the deck follows.",
+   "brief": "Two spans on three piers. Charge the piers and the deck follows, or cut both spans with the excavator's shears.",
    "look": "golden",
    "half": 40,
    "site": {
@@ -1732,12 +1792,12 @@
    }
   },
   {
-   "budget": 5100,
+   "budget": 5400,
    "par": [3950, 3150],
    "id": "stad-stand",
    "chapter": "stad",
    "name": "North Stand",
-   "brief": "A concrete stand in three steps. The robot is small enough to drive in underneath: break the columns from below.",
+   "brief": "A concrete stand in three steps. Drive the robot in under the tall end and break the columns from below, or charge them.",
    "look": "golden",
    "half": 38,
    "site": {
@@ -1807,7 +1867,7 @@
     }
    ],
    "tools": {
-    "charge": 10
+    "charge": 24
    },
    "camera": {
     "yaw": 0.6,
@@ -1821,12 +1881,12 @@
    ]
   },
   {
-   "budget": 2700,
-   "par": [2550, 2050],
+   "budget": 3400,
+   "par": [2050, 1650],
    "id": "stad-park",
    "chapter": "stad",
    "name": "Car Park",
-   "brief": "Four open decks of concrete. Take a whole floor of columns at once and the decks stack up like plates.",
+   "brief": "Four open decks of concrete. Charge a whole floor of columns and they stack up like plates, or hammer them one by one with the excavator.",
    "look": "day",
    "half": 38,
    "site": {
@@ -1862,9 +1922,9 @@
     ],
     "vehicles": [
      {
-      "id": "robot",
-      "kind": "robot",
-      "at": [-15, 0],
+      "id": "digger",
+      "kind": "excavator",
+      "at": [-21, 0],
       "angle": 0
      }
     ]
@@ -2017,12 +2077,12 @@
    }
   },
   {
-   "budget": 1700,
+   "budget": 1900,
    "par": [1250, 1000],
    "id": "stad-hall",
    "chapter": "stad",
    "name": "Ticket Hall",
-   "brief": "Two floors of brick. Drive the ball crane up to it: the path shows where the ball will go.",
+   "brief": "Two floors of brick. Drive the ball crane up and swing it through, or charge the walls low all round.",
    "look": "golden",
    "half": 36,
    "site": {
@@ -2065,7 +2125,7 @@
     }
    ],
    "tools": {
-    "charge": 2
+    "charge": 8
    },
    "camera": {
     "yaw": 0.5,
@@ -2174,12 +2234,12 @@
    }
   },
   {
-   "budget": 3600,
-   "par": [3350, 2700],
+   "budget": 6700,
+   "par": [4150, 2700],
    "id": "stad-arena",
    "chapter": "stad",
    "name": "The Arena",
-   "brief": "A ring of concrete sixteen blocks round. Bring the whole bowl down, any way you like.",
+   "brief": "A ring of concrete sixteen blocks round. Charges round the foot, or the robot and the ball crane: any way you like.",
    "look": "dusk",
    "half": 42,
    "site": {
@@ -2373,11 +2433,11 @@
   },
   {
    "budget": 9200,
-   "par": [7150, 5800],
+   "par": [5800, 1750],
    "id": "power-hall",
    "chapter": "power",
    "name": "Turbine Hall",
-   "brief": "A long hall of steel and glass. The excavator has the shears for it.",
+   "brief": "A long hall of steel and glass on two rows of columns. Cut one row and it folds over: the excavator's shears or a row of cutters.",
    "look": "golden",
    "half": 42,
    "site": {
@@ -2417,7 +2477,7 @@
     }
    ],
    "tools": {
-    "cutter": 4
+    "cutter": 10
    },
    "camera": {
     "yaw": 0.45,
@@ -2540,12 +2600,12 @@
    }
   },
   {
-   "budget": 3600,
-   "par": [2650, 2150],
+   "budget": 3500,
+   "par": [2150, 1750],
    "id": "power-boiler",
    "chapter": "power",
    "name": "Boiler House",
-   "brief": "Six floors of concrete, and its chimney. The crane and the bulldozer are yours.",
+   "brief": "Six floors of concrete, and its chimney. The crane and the bulldozer, or charges on a floor of columns.",
    "look": "golden",
    "half": 42,
    "site": {
@@ -2629,7 +2689,7 @@
     }
    ],
    "tools": {
-    "charge": 5
+    "charge": 14
    },
    "camera": {
     "yaw": 0.5,
@@ -2637,12 +2697,12 @@
    }
   },
   {
-   "budget": 5400,
-   "par": [4600, 3700],
+   "budget": 6000,
+   "par": [3700, 1250],
    "id": "power-off",
    "chapter": "power",
    "name": "Switch Off",
-   "brief": "The last of the station: a cooling tower, the switch house and the tall stack. Everything goes.",
+   "brief": "The last of the station: a cooling tower, the switch house and the tall stack. Everything goes: the excavator's shears or cutters for the switch house.",
    "look": "dusk",
    "half": 48,
    "site": {
@@ -3189,12 +3249,12 @@
    }
   },
   {
-   "budget": 700,
-   "par": [400, 300],
+   "budget": 6500,
+   "par": [4050, 300],
    "id": "mach-sheds",
    "chapter": "mach",
    "name": "Timber Row",
-   "brief": "Three timber sheds on the yard. Take the bulldozer through them, end to end.",
+   "brief": "Three timber sheds on the yard. Take the bulldozer through them end to end, or charge the foot of their walls.",
    "look": "day",
    "half": 36,
    "site": {
@@ -3286,19 +3346,21 @@
      "allow": 0.35
     }
    ],
-   "tools": {},
+   "tools": {
+    "charge": 24
+   },
    "camera": {
     "yaw": 0.4,
     "pitch": 0.32
    }
   },
   {
-   "budget": 2300,
-   "par": [1700, 1350],
+   "budget": 3400,
+   "par": [2050, 1350],
    "id": "mach-depot",
    "chapter": "mach",
    "name": "Bus Depot",
-   "brief": "Two floors of concrete and glass. Hammer the columns with the excavator until the roof is down.",
+   "brief": "Two floors of concrete and glass. Hammer the columns with the excavator until the roof is down, or charge a whole floor.",
    "look": "golden",
    "half": 36,
    "site": {
@@ -3345,19 +3407,21 @@
      "allow": 0.15
     }
    ],
-   "tools": {},
+   "tools": {
+    "charge": 14
+   },
    "camera": {
     "yaw": 0.5,
     "pitch": 0.26
    }
   },
   {
-   "budget": 2800,
+   "budget": 2900,
    "par": [2050, 1650],
    "id": "mach-deck",
    "chapter": "mach",
    "name": "Loading Deck",
-   "brief": "A low concrete deck on a forest of columns. Only the robot fits underneath.",
+   "brief": "A low concrete deck on a forest of columns. Only the robot fits underneath, but charges reach the columns too.",
    "look": "dusk",
    "half": 34,
    "site": {
@@ -3401,19 +3465,21 @@
      "allow": 0.35
     }
    ],
-   "tools": {},
+   "tools": {
+    "charge": 12
+   },
    "camera": {
     "yaw": 0.6,
     "pitch": 0.3
    }
   },
   {
-   "budget": 1500,
-   "par": [1000, 800],
+   "budget": 3400,
+   "par": [2050, 800],
    "id": "mach-mill",
    "chapter": "mach",
    "name": "Brick Mill",
-   "brief": "Three floors of old brick. Bring the ball crane up and swing it through, wall after wall.",
+   "brief": "Three floors of old brick. Swing the ball crane through wall after wall, or charge the walls and set off a big blast inside.",
    "look": "golden",
    "half": 38,
    "site": {
@@ -3458,19 +3524,22 @@
      "allow": 0.4
     }
    ],
-   "tools": {},
+   "tools": {
+    "charge": 12,
+    "blast": 1
+   },
    "camera": {
     "yaw": 0.5,
     "pitch": 0.24
    }
   },
   {
-   "budget": 600,
-   "par": [350, 250],
+   "budget": 2600,
+   "par": [1550, 250],
    "id": "mach-gate",
    "chapter": "mach",
    "name": "Gate Crasher",
-   "brief": "Three brick kiosks across the yard road, and the weighbridge office beside it stays. Get the truck up to speed and ram them.",
+   "brief": "Three brick kiosks across the yard road, and the weighbridge office beside it stays. Ram them with the truck, or charge them.",
    "look": "day",
    "half": 40,
    "site": {
@@ -3587,19 +3656,21 @@
      "keep": 0.9
     }
    ],
-   "tools": {},
+   "tools": {
+    "charge": 12
+   },
    "camera": {
     "yaw": 0.3,
     "pitch": 0.32
    }
   },
   {
-   "budget": 3800,
-   "par": [2900, 2350],
+   "budget": 6200,
+   "par": [3850, 2350],
    "id": "mach-fleet",
    "chapter": "mach",
    "name": "The Whole Fleet",
-   "brief": "A works, a store and a boiler house, and every machine in the yard. Pick the right one for each.",
+   "brief": "A works, a store and a boiler house, and every machine in the yard. Pick the right one for each, or charge any of them.",
    "look": "dusk",
    "half": 44,
    "site": {
@@ -3708,7 +3779,9 @@
      "allow": 0.4
     }
    ],
-   "tools": {},
+   "tools": {
+    "charge": 30
+   },
    "camera": {
     "yaw": 0.45,
     "pitch": 0.3
@@ -3725,16 +3798,16 @@
   {
    "id": "dock",
    "name": "Docklands",
-   "blurb": "Sheds, silos and a gantry on the old quay. The bulldozer and the dump truck arrive.",
+   "blurb": "A customs house, silos and a gantry on the old quay. The machines arrive: drive them in, or use the charges.",
    "art": "dock-silos",
-   "brings": "Bulldozer and dump truck"
+   "brings": "Excavator, bulldozer and dump truck"
   },
   {
    "id": "yard",
    "name": "Rail Yards",
    "blurb": "Bridges, a water tower, engine sheds. The high-reach excavator breaks and cuts from the ground.",
    "art": "yard-water",
-   "brings": "High-reach excavator"
+   "brings": "Breaker and shears"
   },
   {
    "id": "stad",
@@ -3760,7 +3833,7 @@
   {
    "id": "mach",
    "name": "Machine Yard",
-   "blurb": "Six jobs for the whole fleet: drive in, and break it all with the machines. No charges needed.",
+   "blurb": "Six jobs for the whole fleet: drive in and break it all with the machines, or blow it up the regular way.",
    "art": "mach-fleet",
    "brings": "The whole fleet"
   }

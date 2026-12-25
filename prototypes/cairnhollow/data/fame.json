@@ -1,0 +1,140 @@
+{
+ "_doc": "The fame ladder (R3c). A town keeps the best rank it has reached. Each rank opens the road to a visitor of rank: they ask for things (asks, checked while they stay) and leave a gift when every ask is met (half the fame when at least half are). asks: tavern, inn (any inn room), innFine (an inn room of Fine or better), innGrand (Grand), temple, music (a townsfolk musician plays while they stay), feast (welcomed with a feast), forge, treasure (a named treasure on show in the hall), monument, guards (three or more soldiers). who: how the story card names them before they arrive.",
+ "ranks": [
+  {
+   "id": "camp",
+   "name": "Camp",
+   "fame": 0,
+   "text": "A wagon and a hope."
+  },
+  {
+   "id": "hamlet",
+   "name": "Hamlet",
+   "fame": 20,
+   "text": "Travellers on the road know its name.",
+   "visitor": "minstrel"
+  },
+  {
+   "id": "village",
+   "name": "Village",
+   "fame": 40,
+   "text": "Scholars come to see what is dug here.",
+   "visitor": "sage"
+  },
+  {
+   "id": "town",
+   "name": "Town",
+   "fame": 70,
+   "text": "Envoys from the old capital call.",
+   "visitor": "envoy"
+  },
+  {
+   "id": "renowned",
+   "name": "Renowned town",
+   "fame": 110,
+   "text": "Heroes of the road seek it out.",
+   "visitor": "hero"
+  },
+  {
+   "id": "storied",
+   "name": "Storied city",
+   "fame": 160,
+   "text": "Even crowned heads come to see it.",
+   "visitor": "monarch"
+  }
+ ],
+ "visitors": {
+  "minstrel": {
+   "title": "{name}, the wandering minstrel",
+   "job": "bard",
+   "coins": 40,
+   "stay": 2,
+   "asks": [
+    "tavern",
+    "inn",
+    "feast"
+   ],
+   "gift": "song",
+   "fame": 6,
+   "text": "A wandering minstrel who sings in every tavern between here and the salt coast is on the road. Treat them well and they will put {town} in a song.",
+   "who": "A wandering minstrel"
+  },
+  "sage": {
+   "title": "{name} the sage",
+   "job": "scholar",
+   "coins": 60,
+   "stay": 2.5,
+   "asks": [
+    "innFine",
+    "temple",
+    "treasure"
+   ],
+   "gift": "teach",
+   "fame": 8,
+   "text": "A sage who has read every book in the old capital wants to see the work of {town}, and will teach what they know to the curious.",
+   "who": "A sage"
+  },
+  "envoy": {
+   "title": "{name}, envoy of the old capital",
+   "job": "noble",
+   "coins": 200,
+   "stay": 2,
+   "asks": [
+    "innFine",
+    "feast",
+    "music",
+    "guards"
+   ],
+   "gift": "charter",
+   "fame": 12,
+   "text": "An envoy of the old capital comes with a charter in a sealed case. If {town} impresses, the charter brings more travellers and better prices for good.",
+   "who": "An envoy of the old capital"
+  },
+  "hero": {
+   "title": "{name} the Bold",
+   "job": "watch",
+   "coins": 120,
+   "stay": 3,
+   "asks": [
+    "tavern",
+    "forge",
+    "treasure",
+    "guards"
+   ],
+   "gift": "weapon",
+   "fame": 14,
+   "text": "A hero of the road, whose deeds the minstrels sing, rides up the valley. A town worthy of a hero gets a hero's gift.",
+   "who": "A hero of the road"
+  },
+  "monarch": {
+   "title": "{name}, crowned head of the river kingdom",
+   "job": "noble",
+   "coins": 400,
+   "stay": 2,
+   "asks": [
+    "innGrand",
+    "feast",
+    "music",
+    "temple",
+    "monument"
+   ],
+   "gift": "crown",
+   "fame": 25,
+   "text": "The crowned head of the river kingdom travels with a small court. Few towns are ever visited by a crown: make it a visit to remember.",
+   "who": "The crowned head of the river kingdom"
+  }
+ },
+ "askText": {
+  "tavern": "A tavern with ale",
+  "inn": "An inn room",
+  "innFine": "A Fine inn room (or better)",
+  "innGrand": "A Grand inn room",
+  "temple": "A shrine to pray at",
+  "music": "Music in the evening, played by your people",
+  "feast": "A feast on arrival",
+  "forge": "A working forge",
+  "treasure": "A named treasure on show in the hall",
+  "monument": "A monument in the town",
+  "guards": "Three or more soldiers"
+ }
+}

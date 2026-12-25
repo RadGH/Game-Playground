@@ -6,7 +6,7 @@
 import { KIND, SEASONS, DAYS_PER_SEASON } from './consts.js';
 
 const WEIGHTY = new Set(['good', 'bad', 'fight', 'goal', 'warn', 'coin']);
-const KEEP = /married|fallen in love|died|raiders|lurkers|wolves|danger has passed|caved in|gold|gem|newcomers|joined|leaving|left|caught fire|pouring|great cavern|brewing contest|forged|signed on|feast|talked .* round|came to blows|floodgates|Goal done|have a (son|daughter)|took in|come of age|among the elders|last years with kin|remember|laid to rest|Year \d+ begins/i;
+const KEEP = /married|fallen in love|died|raiders|lurkers|wolves|danger has passed|caved in|gold|gem|newcomers|joined|leaving|left|caught fire|pouring|great cavern|brewing contest|forged|signed on|feast|talked .* round|came to blows|floodgates|Goal done|have a (son|daughter)|took in|come of age|among the elders|last years with kin|remember|laid to rest|Year \d+ begins|known as a|has arrived in|left pleased|left disappointed|made a song|taught|charter|gift for the hall|made .*!$/i;
 
 export function snapshot(S) {
   const cit = S.people.filter(p => p.kind === KIND.CITIZEN && !p.gone);

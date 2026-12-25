@@ -6,6 +6,7 @@
 import { KIND, GROUND, FL, M, W, D, BUILT, yOf, xOf, zOf, idx } from './consts.js';
 import { think } from './mind.js';
 import { log, fx, canAfford, pay, hurt } from './ai.js';
+import { welcomeRank } from './rank.js';
 
 const TXT = (S, ev) => S.data.events.events[ev];
 const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
@@ -64,6 +65,7 @@ export function raise(S, ev, ctx = {}) {
   const v = { from: '', age: ctx.age ?? '', a: ctx.a?.short || ctx.a?.name || ctx.who, b: ctx.b?.short, n: ctx.n ?? '', room: ctx.room ? `the ${S.data.rooms.kinds[ctx.room.kind].name.toLowerCase()}` : '', town: S.name, cost: costText(ctx.cost) };
   if (ev === 'leaving') v.n = ctx.want || 'to be happier';
   if (ev === 'caravan') v.from = ctx.from;
+  Object.assign(v, ctx.vars || {});
   const choices = E.choices.map(c => {
     const cost = c.id === 'lamp' ? ctx.cost2 : (c.cost ? ctx.cost : null);
     const ok = !cost || canAfford(S, cost);
@@ -101,6 +103,11 @@ export function resolve(S, cardId, choice) {
     case 'wolves':
       if (choice === 'fires') { pay(S, ctx.cost); log(S, 'Fires ring the camp; the wolves keep away.', 'good'); C.forEach(p => think(S, p, 'wolves')); }
       else S.spawnBeasts(ctx.n);
+      break;
+    case 'rank_up': break;
+    case 'rank_visitor':
+      if (choice === 'away') { S.fame = Math.max(0, S.fame - 1); log(S, 'Word went down the road that the town is not ready for great guests.', 'info'); S.nextRankVisit = S.day + 4; }
+      else { if (choice === 'feast') pay(S, ctx.cost); welcomeRank(S, ctx.key, choice === 'feast'); }
       break;
     case 'funeral':
       if (choice === 'feast') { pay(S, ctx.cost); all('good_funeral', ctx.who); log(S, `The whole town gathered to remember ${ctx.who}, with food and ale and old stories.`, 'info'); S.fame += 1; }

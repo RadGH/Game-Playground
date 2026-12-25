@@ -199,6 +199,15 @@ body:not([data-mode="play"]) #bubbles { display: none; }
 .ch-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
 .ch-tabs-body h4 { margin: 14px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--brass); }
 
+/* the fame ladder (R3c) */
+.ch-ladder { display: flex; flex-direction: column-reverse; gap: 4px; margin: 4px 0 10px; }
+.ch-rung { display: flex; gap: 10px; align-items: center; padding: 6px 10px; border-radius: 10px; background: #241c15; color: var(--dim); }
+.ch-rung.is-reached { color: var(--ink); background: #2e2418; }
+.ch-rung.is-now { background: linear-gradient(90deg, #4a3519, #2e2418); box-shadow: 0 0 0 1px #c08a3a inset; }
+.ch-rung-pip { color: #6c5a44; display: grid; place-items: center; }
+.ch-rung.is-reached .ch-rung-pip { color: #f0c25a; }
+.ch-rung-t { display: flex; flex-direction: column; } .ch-rung-t span { font-size: 13px; color: var(--dim); }
+
 /* treasures (R3b) */
 .ch-art-head { display: flex; gap: 14px; align-items: center; margin-bottom: 10px; }
 .ch-art-head h3 { font-family: var(--head); color: #f6d99a; font-size: 24px; margin: 0; }

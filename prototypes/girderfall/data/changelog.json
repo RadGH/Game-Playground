@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "id": "2026-12-24-ball",
+      "date": "2026-12-24",
+      "title": "A wrecking ball you can aim",
+      "items": [
+        "Tap where the ball should hit, and a dotted path and a ghost ball show the swing. Press Swing and the crane pulls the ball back and lets it go through that spot. Choose Soft, Firm or Hard, and use Swing again to repeat a hit.",
+        "No more wild swinging: between hits the ball hangs still under the hook. Turn, Out, In, Raise and Lower are there for fine moves.",
+        "The ball now smashes through what it breaks instead of stopping dead.",
+        "Wrecking Yard has a bigger budget to match."
+      ]
+    },
+    {
       "id": "2026-12-24-cards",
       "date": "2026-12-24",
       "title": "Real pictures of every job",

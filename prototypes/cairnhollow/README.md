@@ -3,7 +3,7 @@
 **Status:** R4 built 2026-12-25 (R0–R3 live, the open items and R4 handed over): treasures on show in 3D, water wheels, lava forges, market squares; sieges with siege engines; the Deep Hall under the mountain; a region map with second settlements. Not yet played by a person.
 **Play:** on this PC http://localhost:8401/prototypes/cairnhollow/ (dev) · http://localhost:8400/prototypes/cairnhollow/ once on stable · a phone on the LAN http://192.168.1.111:8401/prototypes/cairnhollow/ · live https://games.radgh.com/cairnhollow/ once published.
 **Next:** owner feedback from a first play; after that, ideas in docs/PLAN.md §3 (a road between sister towns you can watch, trade between them by caravan).
-**Parked:** time passing in towns you are not watching (only the town on screen moves); the region record is kept in this browser (each town's save goes to the cloud, the region map does not yet).
+**Parked:** nothing. (Done since R4: sister towns catch up while you were away, the region syncs to the cloud, the ballista checked in the browser on desktop and phone.)
 
 A fantasy settlement builder in the colony-sim style, phone first. Lead seven dwarves into a mountain valley and dig a home
 into the rock, one level at a time. Paint rooms over dug floor and your people furnish them. Water and lava flow into what

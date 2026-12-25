@@ -89,7 +89,7 @@ function watch(S, p) {
   const e = nearestEnemy(S, p, isSoldier(p) ? 16 : 7);
   if (!e) return false;
   p.needs.safety = Math.max(0, p.needs.safety - 12);
-  if (t === 'fight' || t === 'flee') return false;
+  if (t === 'fight' || t === 'flee' || t === 'man') return false;   // a soldier at a ballista stays at it
   const brave = !p.child && (isSoldier(p) || (p.kind === KIND.CITIZEN && p.stats.courage >= 8 && p.hp > p.maxHp * 0.6) || (p.kind === KIND.VISITOR && p.adventurer && p.stats.courage >= 6));
   if (brave) { if (p.kind === KIND.VISITOR) p.fights = true; done(S, p); setTask(p, { type: 'fight', target: e.id, run: true }); if (!isSoldier(p) && !p.stoodGround) { p.stoodGround = true; log(S, `${p.short} grabbed a pick and stood their ground.`, 'fight', p.cell, p.id); } return true; }
   done(S, p); flee(S, p, e.cell, 10); think(S, p, 'danger'); return true;
@@ -437,8 +437,9 @@ function ballistaTask(S, p) {
   if (dist(p.cell, it.cell) > 30) return false;
   const adj = adjacentTo(S, it.cell);
   setTask(p, { type: 'man', item: it.id, t: 900, run: true });
-  if (dist(p.cell, it.cell) <= 1.5) return true;
-  return goTo(S, p, c => c === it.cell || adj.has(c), it.cell) || (p.task = null, false);
+  // the crew stands beside it (behind it when it can), never on it
+  if (adj.has(p.cell)) return true;
+  return goTo(S, p, c => adj.has(c), it.cell) || (p.task = null, false);
 }
 
 // ------------------------------------------------------------------ children (R3a)

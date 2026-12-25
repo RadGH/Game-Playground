@@ -371,7 +371,7 @@ export const CAMP_PIECES = {
    *  pointing −z (where it shoots) with two bow arms bent back, the string, a loaded bolt and a winch at the back. 1.5 m
    *  base, 2.6 m long, 1.7 m tall. */
   ballista(r) {
-    const k = pen(), oak = '#8a6a48', dark = '#5a4430';
+    const k = pen(), oak = '#a8825a', dark = '#76583c';   // lighter oak: it reads on grass and in a dim hall
     k.box('timber', dark, 1.5, 0.22, 1.5, 0, 0.11, 0, 'ballista base');
     for (const sx of [-1, 1]) k.beam([sx * 0.62, 0.22, sx * 0.62], [0, 0.95, 0], 0.12, 0.12, 'timber', oak, 'ballista brace');
     for (const sx of [-1, 1]) k.beam([sx * 0.62, 0.22, -sx * 0.62], [0, 0.95, 0], 0.12, 0.12, 'timber', oak, 'ballista brace');

@@ -63,8 +63,8 @@ Owner items (each one is planned into a round below):
 - G21 (R2) Winter is the 4th season: grain under the sky rests, cave farms do not; −7 for a night under the sky, +3 near a fire.
 - G24 (R4) Sieges from day 18 at fame 35 (or a village), every 16 days at most; calm: smaller, no catapult. A warband that flees leaves its
   engines. The Deep Hall is on the cavern level (y 1) under the north-west of every map, carved last with its own random numbers. A
-  second settlement needs a village with ten grown townsfolk; 3–8 settlers go, 6 stay; three towns at most; time passes only in the
-  town on screen; the region record lives in the browser.
+  second settlement needs a village with ten grown townsfolk; 3–8 settlers go, 6 stay; three towns at most; a town you come back to catches up
+  (a summary, at most 24 days, gentle: no deaths on calm); the region record travels to the cloud with the saves.
 - G23 (R3) Artefacts: one carried each (a second goes on show); an unhappy leaver takes theirs away. Fame ladder: a town keeps its best
   rank; one visitor of rank at a time, every 7–13 days. Monuments: one per memory; placed only from Build → Monuments.
 - G22 (R3) A year is four seasons (24 days). A childhood takes 36 days for every people (the valley's years run quickly for the young); a

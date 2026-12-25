@@ -658,6 +658,16 @@ export function createSim(data, T) {
       }
       worksTick(S); recount(); S.dirty.items = true; S.dirty.rooms = true; return { ok: true, ...out };
     },
+    // testing / the screen walk: a ballista beside the road east of the wagon, two soldiers, a warband with a ram
+    ballistaDemo() {
+      const w = S.g.spots.wagon; let c = -1;
+      for (let k = 3; k < 12 && c < 0; k++) for (const d of [k * W, -k * W, k, -k]) { const x = w + d; if (x > 0 && x < N && standable(S.g, x, S.treeAt) && !S.itemAt.has(x) && !S.orderAt.has(x) && !(S.g.flags[x] & FL.ROAD)) { c = x; break; } }
+      if (c < 0) return { ok: false };
+      addItem('ballista', c, true);
+      for (const p of S.people.filter(q => q.kind === KIND.CITIZEN && !q.child).slice(0, 3)) { p.squad = 1; p.task = null; p.path = null; }
+      spawnSiege(S, S.siegeApi, { n: 3, engines: ['ram'] });
+      return { ok: true, cell: c };
+    },
     // testing / the screen walk: fame for the ladder, a visitor of rank now
     fame({ add = 0 }) { S.fame += add; rankTick(S); return { ok: true, rank: rankOf(S) }; },
     vip({ key = 'minstrel', feast = false } = {}) { const p = welcomeRank(S, key, feast); return { ok: !!p, id: p?.id }; },

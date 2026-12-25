@@ -152,6 +152,7 @@ body:not([data-mode="play"]) #bubbles { display: none; }
 .ch-story .choices .why { font-size: 13px; color: var(--bad); }
 
 /* screens: title, new settlement */
+.ch-acct { position: fixed; top: calc(var(--safe-t) + 10px); right: calc(var(--safe-r) + 10px); z-index: 11; }
 #screens:empty { display: none; }
 #screens { position: fixed; inset: 0; z-index: 10; overflow-y: auto; }
 .ch-title { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: calc(var(--safe-t) + 24px) 18px calc(var(--safe-b) + 24px); background: linear-gradient(180deg, rgba(14, 10, 7, .55), rgba(14, 10, 7, .1) 45%, rgba(14, 10, 7, .75)); }

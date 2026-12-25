@@ -1,6 +1,15 @@
 {
   "entries": [
     {
+      "id": "2026-12-25-r2",
+      "date": "2026-12-25",
+      "title": "Your settlements in your account",
+      "items": [
+        "Sign in (top right of the title) and your settlements follow you to any device. If two devices disagree, you see both copies side by side with when each was played, and the one you do not pick is kept: Load → Bring these saves back.",
+        "A game left open on another device asks before it saves over a newer copy."
+      ]
+    },
+    {
       "id": "2026-12-25-maps",
       "date": "2026-12-25",
       "title": "Bigger maps and new valleys",

@@ -43,3 +43,14 @@ test('a large settlement plays and its size survives a save', () => {
   run(sim2, 200);
   setMapSize(40);
 });
+
+test('cloud saves: each copy says what it holds and when the game last saved it, never "now"', async () => {
+  const { describeSaves } = await import('../js/client/cloud.js');
+  const idx = JSON.stringify([{ slot: 'a', name: 'Ironvale', when: 1000, day: 3.4, pop: 12, race: 'dwarf' }, { slot: 'b', name: 'Brookby', when: 5000, day: 0.2, pop: 7, race: 'human' }]);
+  const d = describeSaves({ index: idx });
+  assert.equal(d.playedAt, 5000);
+  assert.ok(d.lines[0].startsWith('Brookby: 7 humans, day 1') && d.lines[1].startsWith('Ironvale: 12 dwarves, day 4'));
+  assert.deepEqual(describeSaves({}), { playedAt: 0, lines: ['No saved settlements'] });
+  assert.equal(describeSaves({ index: '{broken' }).playedAt, 0);
+  assert.equal(describeSaves({ index: JSON.stringify([{ slot: 'x', name: 'New' }]) }).playedAt, 0, 'a save with no time of its own is not "newer"');
+});

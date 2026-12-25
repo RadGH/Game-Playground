@@ -50,7 +50,8 @@ export function createScreens(app) {
         <button class="ch-btn ch-small" data-t="help">${icon('book-open', 16)}How to play</button>
         <button class="ch-btn ch-small" data-t="settings">${icon('settings', 16)}Settings</button>
         <button class="ch-btn ch-small" data-t="credits">${icon('info', 16)}Credits</button>
-      </div></div>`;
+      </div></div><div class="ch-acct" data-acct></div>`;
+    try { import('../../../../shared/rgs-signin.js').then(({ accountButton }) => { const h = el.querySelector('[data-acct]'); if (h && !h.firstChild) h.append(accountButton({ game: 'cairnhollow', gameName: 'Cairnhollow' })); }).catch(() => {}); } catch { /* offline */ }
     app.news.button?.(el.querySelector('[data-t=news]'));
     app.setSpeed(1);
     el.onclick = async (e) => {
@@ -118,9 +119,12 @@ export function createScreens(app) {
   function loadWindow() {
     app.windows.open({ id: 'load', title: 'Load a settlement', size: 'narrow', render(body) {
       const list = app.saves.list();
-      body.innerHTML = list.map(s => `<div class="ch-list-row" style="cursor:default"><span class="face">${icon('castle', 22)}</span><span class="who"><b>${esc(s.name)}</b><span>${esc(describe(s).lines.join(' · '))} · played ${esc(when(s.when))}</span></span>
+      // the copy a cloud sync replaced is kept here; it can be brought back (game-standards §3)
+      const bk = app.cloud?.backup?.();
+      body.innerHTML = (bk ? `<div class="ch-list-row" style="cursor:default"><span class="face">${icon('rotate-ccw', 22)}</span><span class="who"><b>Bring these saves back</b><span>The ${bk.kind === 'account' ? 'account' : 'this device'} copy from ${esc(when(bk.at))}: ${esc((bk.lines || []).join(' · '))}</span></span><button class="ch-btn ch-small" data-restore>Bring back</button></div>` : '') + list.map(s => `<div class="ch-list-row" style="cursor:default"><span class="face">${icon('castle', 22)}</span><span class="who"><b>${esc(s.name)}</b><span>${esc(describe(s).lines.join(' · '))} · played ${esc(when(s.when))}</span></span>
         <button class="ch-btn ch-small ch-primary" data-load="${s.slot}">Play</button><button class="ch-btn ch-small ch-icon" data-del="${s.slot}" aria-label="Delete">${icon('trash-2', 16)}</button></div>`).join('') || '<p class="dim">No saved settlements.</p>';
       body.onclick = async (e) => {
+        if (e.target.closest('[data-restore]')) { if (await ask({ title: 'Bring these saves back?', text: 'The saves on this device now are kept as the new backup.', ok: 'Bring them back' })) app.cloud.restoreBackup(); return; }
         const l = e.target.closest('[data-load]'); if (l) { app.windows.closeAll(); if (await app.loadSlot(l.dataset.load)) app.play(); return; }
         const d = e.target.closest('[data-del]'); if (d) { if (await ask({ title: 'Delete this settlement?', text: 'It cannot be brought back.', ok: 'Delete', danger: true })) { app.saves.remove(d.dataset.del); app.windows.find('load')?.render(); } }
       };

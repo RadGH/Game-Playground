@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { W, D, TILE, LEVEL, F, idx, xOf, yOf, zOf } from '../sim/consts.js';
 import { WHEEL } from '../../../../housekit/js/camp-pieces.js';
+import { houseKit } from './hk.js';
 
 const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const at = c => [xOf(c) * TILE + 1, yOf(c) * LEVEL, zOf(c) * TILE + 1];
@@ -11,7 +12,7 @@ const at = c => [xOf(c) * TILE + 1, yOf(c) * LEVEL, zOf(c) * TILE + 1];
 export function createKitPieces({ scene, mirror, data, quality = 'medium' }) {
   const group = new THREE.Group(); group.name = 'kit pieces'; scene.add(group);
   let hk = null, loading = null, sig = '', built = null, rotors = [];
-  const load = () => loading ||= import('../../../../housekit/js/housekit.js').then(m => m.createHouseKit({ quality: quality === 'high' ? 'medium' : 'low' })).then(k => (hk = k)).catch(e => { console.warn('[cairnhollow] House Kit', e); return null; });
+  const load = () => loading ||= houseKit(quality).then(k => (hk = k));
   /** Which way a piece faces: a wheel's +z toward its water; others back to a wall, else by the cell. */
   function facing(it) {
     const c = it.cell, x = xOf(c), y = yOf(c), z = zOf(c);

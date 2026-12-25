@@ -7,7 +7,7 @@
 //   coast   lighthouse (look 'banded' | 'plain', h) · ship-moored (look 'furled' | 'sail', len)
 //   marsh   stilt-house (deck: floor height above the water, bed: how far the piles go down, w, d)
 //   camp    tent (look 'ridge' | 'bell' | 'pavilion', colour) · cookfire
-//   siege   trebuchet (look 'cocked' | 'loosed') · mantlet · stake-barrier (len) · shot-pile
+//   siege   trebuchet (look 'cocked' | 'loosed') · mantlet · stake-barrier (len) · shot-pile · battering-ram · ballista
 //   travel  wagon (look 'loaded' | 'empty', colour) — a settlers' wagon (2026-12-17, Crownmarch's start wagon)
 //   mill    water-wheel (the frame: stone footings, trestles, bearings, a flume over the top) · water-wheel-rotor (the
 //           wheel alone, to turn: its axle is the line y = WHEEL.axle, z = 0 along x) — 2026-12-25, Cairnhollow
@@ -342,6 +342,47 @@ export const CAMP_PIECES = {
     }
     k.box('planks', '#8a6a48', 0.7, 0.7, 0.7, 1.35, 0.35, 0.3, 'shot crate');
     k.solid(0.35, 0, 2.95, 1.95, 1.4);
+    void r;
+    return k;
+  },
+  /** A battering ram under a wheeled shed (2026-12-25, Cairnhollow's sieges): four solid wheels, a timber chassis, four
+   *  posts carrying a ridged roof of planks under wet hides, and the ram — a long trunk hung from the ridge on chains, an
+   *  iron head toward −z (the gate it is pushed at). 2.2 × 4.4 m, 2.9 m tall. */
+  'battering-ram'(r) {
+    const k = pen(), oak = '#8a6a48', dark = '#5a4430', hide = '#7a5236';
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.cyl('planks', '#6a4e34', 0.45, 0.45, 0.18, sx * 1.0, 0.45, sz * 1.2, 'ram wheel', { n: 12, r: [0, 0, r3(Math.PI / 2)] });
+    for (const sx of [-1, 1]) k.box('timber', dark, 0.22, 0.24, 3.4, sx * 0.82, 0.62, 0, 'ram chassis');
+    for (const sz of [-1.45, 0, 1.45]) k.box('timber', dark, 1.86, 0.2, 0.2, 0, 0.62, sz, 'ram chassis');
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) k.box('timber', oak, 0.18, 1.85, 0.18, sx * 0.82, 1.6, sz * 1.45, 'ram post');
+    const pitch = 0.62;
+    for (const sx of [-1, 1]) {
+      k.box('planks', '#7e6040', 1.12, 0.07, 3.5, sx * 0.48, 2.72, 0, 'ram roof', { r: [0, 0, r3(-sx * pitch)] });
+      k.box('cloth', hide, 1.16, 0.05, 3.56, sx * 0.5, 2.77, 0, 'ram hides', { r: [0, 0, r3(-sx * pitch)] });
+    }
+    k.box('timber', dark, 0.16, 0.16, 3.6, 0, 3.05, 0, 'ram ridge');
+    k.rod([0, 1.25, -2.25], [0, 1.25, 1.95], 0.21, 'timber', oak, 'ram trunk', 10);
+    k.cone('iron', IRON, 0.27, 0.5, 0, 1.25, -2.45, 'ram head', { n: 10, r: [r3(-Math.PI / 2), 0, 0] });
+    for (const zc of [-1.0, 0.9]) for (const sx of [-1, 1]) k.rod([0, 2.98, zc], [sx * 0.12, 1.42, zc], 0.025, 'iron', IRON, 'ram chain');
+    k.solid(0, -0.35, 2.2, 4.8, 3.1);
+    void r;
+    return k;
+  },
+  /** A ballista on a turntable (2026-12-25, Cairnhollow's defences): a square timber base, a post and swivel, the stock
+   *  pointing −z (where it shoots) with two bow arms bent back, the string, a loaded bolt and a winch at the back. 1.5 m
+   *  base, 2.6 m long, 1.7 m tall. */
+  ballista(r) {
+    const k = pen(), oak = '#8a6a48', dark = '#5a4430';
+    k.box('timber', dark, 1.5, 0.22, 1.5, 0, 0.11, 0, 'ballista base');
+    for (const sx of [-1, 1]) k.beam([sx * 0.62, 0.22, sx * 0.62], [0, 0.95, 0], 0.12, 0.12, 'timber', oak, 'ballista brace');
+    for (const sx of [-1, 1]) k.beam([sx * 0.62, 0.22, -sx * 0.62], [0, 0.95, 0], 0.12, 0.12, 'timber', oak, 'ballista brace');
+    k.cyl('iron', IRON, 0.16, 0.2, 0.2, 0, 1.05, 0, 'ballista swivel', { n: 10 });
+    k.box('timber', oak, 0.26, 0.2, 2.5, 0, 1.25, -0.2, 'ballista stock');
+    for (const sx of [-1, 1]) { k.beam([sx * 0.12, 1.3, -1.25], [sx * 0.95, 1.36, -0.85], 0.1, 0.12, 'timber', dark, 'ballista arm'); k.rod([sx * 0.95, 1.36, -0.85], [0, 1.37, 0.35], 0.012, 'cloth', ROPE, 'ballista string'); }
+    k.box('iron', IRON, 0.2, 0.2, 0.2, 0, 1.3, -1.32, 'ballista head');
+    k.rod([0, 1.4, 0.3], [0, 1.4, -1.55], 0.03, 'timber', '#c8b48a', 'ballista bolt', 6);
+    k.cone('iron', IRON, 0.06, 0.18, 0, 1.4, -1.62, 'ballista bolt tip', { n: 6, r: [r3(-Math.PI / 2), 0, 0] });
+    k.cyl('timber', dark, 0.12, 0.12, 0.6, 0, 1.25, 0.95, 'ballista winch', { n: 8, r: [0, 0, r3(Math.PI / 2)] });
+    k.solid(0, -0.3, 1.9, 2.9, 1.46);
     void r;
     return k;
   },

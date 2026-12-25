@@ -429,6 +429,27 @@
      "label": "Send word the town is not ready yet"
     }
    ]
+  },
+  "siege": {
+   "title": "A warband at the pass",
+   "icon": "castle",
+   "weight": 2,
+   "minDay": 18,
+   "gap": 16,
+   "text": "A goblin warband of {n} warriors{engines} has camped where the road enters the valley. Their chief demands tribute; otherwise they come at dawn.",
+   "choices": [
+    {
+     "id": "defend",
+     "label": "Shut the gates and man the walls"
+    },
+    {
+     "id": "pay",
+     "label": "Pay the tribute ({cost} coins)",
+     "cost": {
+      "coins": 1
+     }
+    }
+   ]
   }
  }
 }

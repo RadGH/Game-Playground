@@ -10,6 +10,7 @@ import { S_HELP } from './sim.js';
 import { isElder } from './life.js';
 import { maybeMasterwork, artefactOf, tell } from './artefacts.js';
 import { millBonus, hotForge } from './works.js';
+import { runEngine, manBallista } from './siege.js';
 
 export const hourOf = S => (S.day % 1) * 24;
 export const isNight = S => { const h = hourOf(S); return h >= 22 || h < 6; };
@@ -58,7 +59,7 @@ export function runPerson(S, p) {
     const next = p.path[0];
     if (!standable(S.g, next, S.treeAt)) { p.path = null; p.prog = 0; return; }   // the way changed: think again next step
     const slow = (S.g.fkind[next] === F.WATER && S.g.fluid[next] ? 1 + S.g.fluid[next] * 0.4 : 1) * (yOf(next) !== yOf(p.cell) ? 1.6 : 1) * (Math.abs(xOf(next) - xOf(p.cell)) + Math.abs(zOf(next) - zOf(p.cell)) > 1 ? 1.41 : 1);
-    const speed = S.T.walkSpeed * (p.hp < p.maxHp * 0.5 ? 0.6 : 1) * (p.task?.run ? 1.6 : 1) * (p.kind === KIND.LURKER ? 1.1 : 1);
+    const speed = S.T.walkSpeed * (p.hp < p.maxHp * 0.5 ? 0.6 : 1) * (p.task?.run ? 1.6 : 1) * (p.kind === KIND.LURKER ? 1.1 : 1) * (p.kind === KIND.ENGINE ? 0.4 : 1);
     p.prog += speed / slow;
     p.facing = Math.atan2(xOf(next) - xOf(p.cell), zOf(next) - zOf(p.cell));
     if (p.prog >= 1) { p.prog = 0; p.from = p.cell; p.cell = next; p.path.shift(); }
@@ -66,6 +67,7 @@ export function runPerson(S, p) {
     if (S.tick % 5 === p.id % 5) watch(S, p);
     return;
   }
+  if (p.kind === KIND.ENGINE) return runEngine(S, p, S.siegeApi);
   if (S.tick % 5 === p.id % 5 && watch(S, p)) return;
   if (!p.task) { decide(S, p); return; }
   perform(S, p);
@@ -105,7 +107,7 @@ export function hurt(S, p, dmg, by) {
   fx(S, 'hit', p.cell, { who: p.id });
   if (p.hp > 0) return;
   p.hp = 0;
-  if (HOSTILE.has(p.kind)) { p.gone = true; p.dead = true; fx(S, 'fall', p.cell, { who: p.id }); S.sound.push('death.humanoid'); return; }
+  if (HOSTILE.has(p.kind)) { p.gone = true; p.dead = true; fx(S, p.kind === KIND.ENGINE ? 'collapse' : 'fall', p.cell, { who: p.id }); if (p.kind === KIND.ENGINE) { log(S, `The ${p.name.toLowerCase()} is smashed${by ? ` (by ${by.short})` : ''}!`, 'good', p.cell); S.fame += 2; S.sound.push('quake.rumble'); } else S.sound.push('death.humanoid'); return; }
   // calm mode: nobody dies; normal: a person who falls with no friend near may not get up
   const alone = !S.people.some(q => q !== p && !q.gone && !HOSTILE.has(q.kind) && !q.down && near(q.cell, p.cell, 6));
   if (S.mode === 'normal' && alone && !p.child && S.rng.chance(0.35)) {
@@ -149,6 +151,7 @@ function decide(S, p) {
   // soldiers on duty in a raid
   // a soldier without gear takes a set from the stores
   if (isSoldier(p) && !p.armed && S.stock.gear > 0) { S.stock.gear--; p.armed = true; p.maxHp += 10; p.hp += 10; think(S, p, 'new_gear'); }
+  if (isSoldier(p) && S.threat && ballistaTask(S, p)) return;
   if (isSoldier(p) && S.threat) { const e = nearestEnemy(S, p, 40); if (e) { setTask(p, { type: 'fight', target: e.id, run: true }); return; } }
   if (isSoldier(p) && p.squad) { const sq = S.squads.find(s => s.id === p.squad); if (sq?.station >= 0 && S.threat && !near(p.cell, sq.station, 2)) { setTask(p, { type: 'guard', t: 80 }); if (goTo(S, p, c => near(c, sq.station, 1.5), sq.station)) return; } }
   if (p.hp < p.maxHp * 0.5) { if (sleepTask(S, p, true)) return; }
@@ -345,6 +348,7 @@ function perform(S, p) {
     }
     case 'pray': { p.needs.faith = Math.min(100, p.needs.faith + 1.2); if (--t.t > 0) return; think(S, p, 'prayed'); return done(S, p); }
     case 'idle': { if (--t.t > 0) return; return done(S, p); }
+    case 'man': { const it = S.items.get(t.item); if (!it || !it.built || !S.threat || dist(p.cell, it.cell) > 1.5) return done(S, p); p.facing = it.aim ?? p.facing; manBallista(S, p, it); if (--t.t > 0) return; return done(S, p); }
     case 'play': { p.needs.fun = Math.min(100, p.needs.fun + 0.5); p.needs.social = Math.min(100, p.needs.social + 0.15); if (--t.t > 0) return; if (S.rng.chance(0.3)) think(S, p, 'played'); return done(S, p); }
     case 'learn': {
       const m = S.people.find(q => q.id === t.who && !q.gone);
@@ -423,6 +427,19 @@ function doFight(S, p, t) {
   if (!p.path?.length || S.tick % 15 === 0) { if (!goTo(S, p, c => near(c, e.cell, 1.45), e.cell, 4000)) { done(S, p); } }
 }
 
+// ------------------------------------------------------------------ ballistas (R4a)
+/** A soldier in a fight goes to a free ballista (nearest, within 30 tiles) and shoots from it. */
+function ballistaTask(S, p) {
+  const free = [...S.items.values()].filter(it => it.built && it.kind === 'ballista' && !S.people.some(q => q !== p && !q.gone && q.task?.type === 'man' && q.task.item === it.id));
+  if (!free.length) return false;
+  const it = free.sort((a, b) => dist(p.cell, a.cell) - dist(p.cell, b.cell))[0];
+  if (dist(p.cell, it.cell) > 30) return false;
+  const adj = adjacentTo(S, it.cell);
+  setTask(p, { type: 'man', item: it.id, t: 900, run: true });
+  if (dist(p.cell, it.cell) <= 1.5) return true;
+  return goTo(S, p, c => c === it.cell || adj.has(c), it.cell) || (p.task = null, false);
+}
+
 // ------------------------------------------------------------------ children (R3a)
 /** A child eats, sleeps by their family, plays, and follows the parent they learn from. No orders, work or fighting. */
 function decideChild(S, p) {
@@ -499,7 +516,9 @@ function decideHostile(S, p) {
   const stores = S.rooms.filter(r => r.kind === 'store' && r.cells.length);
   const goal = stores.length ? roomGoal(S, S.rng.pick(stores)) : (c => near(c, S.g.spots.wagon, 2));
   if (!goTo(S, p, goal, stores.length ? stores[0].cells[0] : S.g.spots.wagon, 8000)) {
-    // nowhere to reach (gate shut, walls): go for anyone, else hang about the gate a while
+    // nowhere to reach (gate shut, walls): a siege waits by its ram for the breach; raiders go for anyone, else give up
+    const ram = p.siege && S.people.find(q => q.kind === KIND.ENGINE && !q.gone && q.engine === 'ram');
+    if (ram) { setTask(p, { type: 'idle', t: 90 }); goTo(S, p, c => near(c, ram.cell, 3), ram.cell, 6000); return; }
     const anyone = S.people.find(q => !q.gone && !HOSTILE.has(q.kind) && q.kind !== KIND.VISITOR);
     if (!anyone || !goTo(S, p, c => near(c, anyone.cell, 1.45), anyone.cell, 8000)) { setTask(p, { type: 'idle', t: 80 }); p.bored = (p.bored || 0) + 1; if (p.bored > 6) p.fleeing = true; }
   }

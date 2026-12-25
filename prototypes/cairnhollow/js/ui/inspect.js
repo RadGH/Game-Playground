@@ -111,10 +111,10 @@ export function createInspect(app) {
   const nameOf = id => M.byId.get(id)?.short || 'Someone';
 
   function foeCard(p) {
-    const names = { goblin_warrior: 'Goblin raider', goblin_guard: 'Goblin shieldbearer', goblin_shaman: 'Goblin firecaller', lizardfolk: 'Deep lurker', wolf: 'Grey wolf' };
-    let h = head(names[p.model] || p.name, p.kind === 'lurker' ? 'Climbed out of the caverns' : p.kind === 'beast' ? 'Came out of the woods, hungry' : 'Came down the road for the stores', `<div class="por">${icon('skull', 34)}</div>`) + '<div class="ch-card-body">';
+    const names = { goblin_warrior: 'Goblin raider', goblin_guard: 'Goblin shieldbearer', goblin_shaman: 'Goblin firecaller', lizardfolk: 'Deep lurker', wolf: 'Grey wolf', ram: 'Battering ram', catapult: 'Siege catapult' };
+    let h = head(names[p.model] || p.name, p.kind === 'engine' ? (p.model === 'ram' ? 'Rolls to a gate or wall and beats it down' : 'Throws stones at walls, roofs and people from afar') : p.kind === 'lurker' ? 'Climbed out of the caverns' : p.kind === 'beast' ? 'Came out of the woods, hungry' : 'Came down the road for the stores', `<div class="por">${icon('skull', 34)}</div>`) + '<div class="ch-card-body">';
     h += row('Health', `${fmt(Math.round(p.hp))} / ${fmt(p.maxHp)}`) + row('Doing', p.down || p.dead ? 'Beaten' : p.task === 'fight' ? 'Fighting' : p.task === 'leave' ? 'Running away' : 'Looking for the stores');
-    h += sec('How to beat them', '<div class="dim">Enlist people or hire an adventurer (Defend), station the squad near the way in and shut the gate. Raiders run when half of them are down.</div>');
+    h += sec('How to beat them', p.kind === 'engine' ? '<div class="dim">Soldiers can hack it apart, and a manned ballista (Build → Furniture) shoots bolts that hit it hard. Beat the warband and it leaves its engines behind.</div>' : '<div class="dim">Enlist people or hire an adventurer (Defend), station the squad near the way in and shut the gate. Raiders run when half of them are down.</div>');
     return h + `<div class="ch-actions"><button class="ch-btn ch-small" data-act="fly" data-id="${p.id}">${icon('locate-fixed', 16)}Follow</button></div></div>`;
   }
   function roomCard(r) {

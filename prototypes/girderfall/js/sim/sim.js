@@ -771,7 +771,11 @@ export function createSim(J, { materials, tools, tuning }) {
       const awake = pc.body.IsActive();
       // (a weight or a ball on its rope loses its swing to the air, and a gentle swing does not keep a job open)
       const hangs = (pc.kind === 'ball' || pc.kind === 'weight') && [...S.ropes.values()].some(r => !r.cut && (r.a.pc === pc || r.b.pc === pc));
-      if (awake) { const v = velOf(pc.body); if (len(v) > (hangs ? 2.5 : 0.35)) moving++; pc.still = 0; if (hangs && !pc.plough) bi.SetLinearVelocity(pc.bodyId, V(mul(v, 0.985))); } else pc.still += 0.25;
+      // (R3, owner 12-25: a cut mast that starts to tip slowly read as "nothing moving" and the job was judged before it
+      // fell. Moving now also means: turning (angular speed), a tall piece creeping (lower bar), or a building part off
+      // its home and still awake — leaning, not yet settled)
+      if (awake) { const v = velOf(pc.body), w = len(angOf(pc.body)), tall = Math.max(...pc.size) > 3, off = pc.kind === 'part' && pc.home && dist(posOf(pc.body), pc.home) > 0.3;
+        if (len(v) > (hangs ? 2.5 : tall ? 0.12 : 0.35) || (!hangs && w > (tall ? 0.04 : 0.12)) || (off && (len(v) > 0.03 || w > 0.01))) moving++; pc.still = 0; if (hangs && !pc.plough) bi.SetLinearVelocity(pc.bodyId, V(mul(v, 0.985))); } else pc.still += 0.25;
       if (pc.kind === 'chunk') {
         const p = posOf(pc.body);
         if (p[1] < -3 || Math.abs(p[0]) > 300 || Math.abs(p[2]) > 300) { removePiece(pc, 'gone'); continue; }
@@ -869,7 +873,9 @@ export function createSim(J, { materials, tools, tuning }) {
   return {
     load, step, poses, extras, act, stats, clear,
     drain() { const e = S.events; S.events = []; return e; },
-    get time() { return S.time; }, get why() { return why; }, get quiet() { return S.quiet; }, get moving() { return S.moving || 0; }, get lastAction() { return S.lastAction; },
+    // (quiet is never longer than the time since the last blast, cut or blow: the frame a blast fires in is not quiet,
+    // even though the count of moving things is only refreshed four times a second — R3, the masts judged on the bang)
+    get time() { return S.time; }, get why() { return why; }, get quiet() { return S.lastAction >= 0 ? Math.min(S.quiet, Math.max(0, S.time - S.lastAction)) : S.quiet; }, get moving() { return S.moving || 0; }, get lastAction() { return S.lastAction; },
     get counts() { return { ...S.counts, pieces: S.pieces.size, joints: S.joints.size, chunks: S.chunks, awake: [...S.pieces.values()].filter(p => p.body.IsActive()).length }; },
     state: S, H,
     // (tests and the page's picking use these)

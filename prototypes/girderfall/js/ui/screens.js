@@ -231,6 +231,7 @@ export function createScreens(app) {
       <ul class="gf-brief-goals">${res.goals.map(g => `<li class="${g.type}${g.met ? ' met' : ''}${g.failed || (!g.met && g.type !== 'protect') ? ' failed' : ''}">${icon(g.met ? 'check' : 'x', 18)}<span>${esc(goalText(g, names[g.building]))}</span><em>${esc(goalValueText(g, g))}</em></li>`).join('')}</ul>
       <p class="gf-brief-kit">${icon('money', 16)}<span>${money(res.spent)} spent of ${money(job.budget)}.${res.won && res.stars < 3 ? ` ${res.stars === 1 ? 'Two' : 'Three'} stars under ${money(job.par[res.stars - 1] + 1)}.` : ''}</span></p>
       <div class="gf-result-row">${res.canReplay ? `<button type="button" class="gf-mid" data-act="replay">${icon('replay', 20)}<span>Replay</span></button>` : ''}<button type="button" class="gf-mid" data-act="restart">${icon('restart', 20)}<span>${res.won ? 'Again' : 'Try again'}</span></button></div>
+      ${!res.won && !res.lost ? `<button type="button" class="gf-mid gf-wide" data-act="watch">${icon('play', 20)}<span>Wait and watch</span></button>` : ''}
       ${res.won ? `<button type="button" class="gf-big" data-act="${last ? 'jobs' : 'next'}">${icon(last ? 'jobs' : 'next', 22)}<span>${last ? 'All jobs' : 'Next job'}</span></button>` : `<button type="button" class="gf-mid gf-wide" data-act="jobs">${icon('jobs', 20)}<span>All jobs</span></button>`}`;
     el.hidden = false; card();
     if (res.won) [...el.querySelectorAll('.gf-stars i.on')].forEach((s, i) => { s.style.animationDelay = `${0.25 + i * 0.32}s`; });

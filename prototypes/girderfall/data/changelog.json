@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "id": "2026-12-25-wait-for-it",
+      "date": "2026-12-25",
+      "title": "Wait for it",
+      "items": [
+        "Fixed: a job could end with Still standing the moment your charges went off, before anything had fallen. The game now waits until the site has really gone still, and a few seconds after the last blast, cut or blow.",
+        "A mast or a wall that leans slowly after a cut now counts as moving, so the job waits for it to fall.",
+        "If the Still standing card is up and the building comes down after all, the card turns into Job done with your stars.",
+        "New on the Still standing card: Wait and watch closes it so you can see what happens next."
+      ]
+    },
+    {
       "id": "2026-12-25-two-ways",
       "date": "2026-12-25",
       "title": "Blow it up or drive it down",

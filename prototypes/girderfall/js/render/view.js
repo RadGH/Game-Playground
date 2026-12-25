@@ -11,7 +11,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { makeTextures, girderGeometry } from './textures.js';
-import { arcPoint } from '../rules/crane.js';
+import { arcPoint, slewForScreen } from '../rules/crane.js';
 import { VEHICLES } from '../rules/vehicles.js';
 import { buildVehicle } from './vehicles.js';
 import { createFx, MAT_COLOR } from './fx.js';
@@ -386,6 +386,8 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
     const cp = Math.cos(cam.pitch);
     camera.position.set(cam.target.x + Math.sin(cam.yaw) * cp * cam.dist, Math.max(0.6, cam.target.y + Math.sin(cam.pitch) * cam.dist), cam.target.z + Math.cos(cam.yaw) * cp * cam.dist);
     camera.lookAt(cam.target);
+    // the near plane moves out with the camera (R4, #330): seen from 500 m a 0.5 m near plane leaves the ground's depth too coarse
+    camera.near = Math.max(0.5, Math.min(3, cam.dist * 0.004));
     // the view sits between the HUD's top and bottom bars
     const r = reserve(), off = (r.bottom - r.top) / 2;
     camera.setViewOffset(W, H, 0, off * 0.8, W, H);
@@ -457,6 +459,8 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
     ghostBall.position.set(plan.at[0], plan.at[1], plan.at[2]); ghostBall.scale.setScalar(ball);
     dropRing.position.set(plan.at[0], 0.06, plan.at[2]); dropRing.scale.setScalar(ball * 0.6);
   };
+  /** The slew that turns crane `id` to the screen's left (dir -1) or right (1) from where the camera is now. */
+  view.craneSlew = (id, dir) => { const c = cranes.get(id); if (!c) return dir; const r = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0); return slewForScreen(dir, c.data?.angle ?? (c.def.angle || 0) * Math.PI / 180, [r.x, r.y, r.z]); };
   view.craneDef = id => { const c = cranes.get(id); return c ? { at: c.def.at, height: c.def.height, reach: c.def.reach, near: c.def.near, ball: c.def.ball } : null; };
   // a line from the first end of a rope being tied to the pointer
   const tying = ropeMesh(tex, { thick: 0.05 }); tying.mesh.visible = false; tying.mesh.castShadow = false; scene.add(tying.mesh);

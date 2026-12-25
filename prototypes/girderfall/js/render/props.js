@@ -47,6 +47,16 @@ const seedAttr = (mesh, n, r = Math.random) => { const a = new Float32Array(n * 
 
 /** The ground, the site and the city around it. Returns { group, setLook(look), dispose() }. */
 const HIDE = new THREE.Matrix4().makeScale(0, 0, 0);
+/** A flat square (side `span`, facing up) with a square hole of half-size `hole` in the middle; uv 0-1 over the whole span. */
+export function holedPlane(span, hole) {
+  const h = span / 2, pos = [], uv = [], idx = [];
+  const ring = [[-h, -h], [h, -h], [h, h], [-h, h]], inner = [[-hole, -hole], [hole, -hole], [hole, hole], [-hole, hole]];
+  for (const [x, z] of [...ring, ...inner]) { pos.push(x, 0, z); uv.push(x / span + 0.5, 0.5 - z / span); }
+  // four strips: outer i, outer i+1, inner i+1, inner i (wound so the face looks up)
+  for (let i = 0; i < 4; i++) { const a = i, b = (i + 1) % 4, c = 4 + (i + 1) % 4, d = 4 + i; idx.push(a, d, c, a, c, b); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
 export function createBackdrop(tex, { half = 34, seed = 7, tall = 0 } = {}) {
   const group = new THREE.Group(), R = rnd(seed), M = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color();
   const own = [];
@@ -55,7 +65,9 @@ export function createBackdrop(tex, { half = 34, seed = 7, tall = 0 } = {}) {
   const rep = t => { const o = {}; for (const k of ['map', 'normalMap', 'roughnessMap']) { o[k] = t[k].clone(); o[k].needsUpdate = true; } return o; };
   const BLOCK = 44, SPAN = BLOCK * 36;
   const asph = { map: tex.streets.clone(), normalMap: tex.asphalt.normalMap.clone(), roughnessMap: tex.asphalt.roughnessMap.clone() }; asph.map.repeat.set(SPAN / BLOCK, SPAN / BLOCK); asph.map.offset.set(0.5, 0.5); asph.normalMap.repeat.set(SPAN / 5, SPAN / 5); asph.roughnessMap.repeat.set(SPAN / 5, SPAN / 5); for (const k in asph) asph[k].needsUpdate = true;
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(SPAN, SPAN).rotateX(-Math.PI / 2), std(asph, { color: 0xbdbdc0 })); ground.receiveShadow = true; ground.position.y = -0.02; group.add(ground);
+  // (R4, reports #329/#330: the streets flickered through the paved site seen from high up. The asphalt now has a hole
+  // where the site is, so no two ground layers ever lie on top of each other, and it sits a little lower as well.)
+  const ground = new THREE.Mesh(holedPlane(SPAN, half), std(asph, { color: 0xbdbdc0 })); ground.receiveShadow = true; ground.position.y = -0.05; group.add(ground);
   const pave = rep(tex.paving); for (const k in pave) pave[k].repeat.set(half / 2, half / 2);
   const pad = new THREE.Mesh(new THREE.PlaneGeometry(half * 2, half * 2).rotateX(-Math.PI / 2), std(pave, { color: 0xb9b4aa })); pad.receiveShadow = true; group.add(pad);
   const boxG = new THREE.BoxGeometry(1, 1, 1);

@@ -85,3 +85,32 @@ test('sister towns spread each other\'s fame; a wagon of supplies leaves one sto
   const sv = JSON.parse(JSON.stringify(sim.save())); sim.load(sv);
   assert.equal(sim.S.region.id, 'r9'); assert.equal(sim.S.sisters, 2);
 });
+
+test('while you were away: a sister town catches up gently (at most a year, no deaths on calm, food never below nothing)', async () => {
+  const { catchUp, MAX_AWAY } = await import('../js/sim/away.js');
+  const { LIFE } = await import('../js/sim/life.js');
+  const sim = newSim({ seed: 130, mode: 'calm' }); const S = sim.S;
+  const old = S.people[0]; old.age = LIFE(S, old.race).elder + 200;   // very old: on calm, goes to kin
+  S.stock.meals = 3; S.stock.crops = 2; S.stock.drink = 1;
+  const day = S.day, n = S.people.filter(p => p.kind === 'citizen').length;
+  const r = sim.command({ type: 'catchUp', days: 400 });
+  assert.equal(r.days, MAX_AWAY, 'clamped to a year');
+  assert.ok(Math.abs(S.day - (day + MAX_AWAY)) < 1e-9);
+  assert.ok(!S.people.some(p => p.dead), 'nobody dies on calm');
+  assert.ok(S.stock.meals >= 0 && S.stock.crops >= 0 && S.stock.drink >= 0);
+  assert.ok(S.people.some(p => p.thoughts.some(t => t.id === 'lean_days')), 'a lean stretch is remembered');
+  const card = S.cards.find(c => c.ev === 'away');
+  assert.ok(card && /24 days passed here/.test(card.text) && /lean/.test(card.text));
+  assert.ok(S.chronicle.length >= 3, 'the chronicle kept its chapters');
+  assert.equal(sim.command({ type: 'catchUp', days: 0.4 }).days, 0, 'less than a day: nothing');
+  void n;
+});
+
+test('the region travels to the cloud with the saves, and the cloud copy says so', async () => {
+  const { CLOUD, describeSaves } = await import('../js/client/cloud.js');
+  assert.equal(CLOUD.prefixes.regions, 'cairnhollow.region.');
+  const regions = JSON.stringify({ 'cairnhollow.region.r1': JSON.stringify({ id: 'r1', towns: [{}, {}, {}], shipments: [{}] }) });
+  const d = describeSaves({ index: JSON.stringify([{ slot: 'a', name: 'Testhold', when: 5, pop: 9, race: 'dwarf', day: 3 }]), regions });
+  assert.ok(d.lines.includes('2 sister towns, 1 wagon on the road'), d.lines.join(' | '));
+  assert.ok(describeSaves({ index: JSON.stringify([{ slot: 'a', name: 'X', when: 5, pop: 1, race: 'elf', day: 0 }]) }).lines.length === 1, 'an old copy without regions');
+});

@@ -466,6 +466,18 @@
      "label": "Wall it up again for now"
     }
    ]
+  },
+  "away": {
+   "title": "While you were away",
+   "icon": "scroll",
+   "weight": 0,
+   "text": "{text}",
+   "choices": [
+    {
+     "id": "ok",
+     "label": "Good to be back"
+    }
+   ]
   }
  }
 }

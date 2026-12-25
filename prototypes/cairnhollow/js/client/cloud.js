@@ -3,7 +3,7 @@
 // "now"); the copy not chosen is kept as a backup the player can bring back (Load → Bring these saves back); a tab that
 // wakes after a minute away (or every few minutes) asks before it saves over a newer copy. Signed out: nothing changes.
 const fmt = n => Math.round(n || 0).toLocaleString('en-US');
-export const CLOUD = { keys: { index: 'cairnhollow.saves' }, prefixes: { saves: 'cairnhollow.save.' } };
+export const CLOUD = { keys: { index: 'cairnhollow.saves' }, prefixes: { saves: 'cairnhollow.save.', regions: 'cairnhollow.region.' } };
 const PEOPLES = { dwarf: 'dwarves', elf: 'elves', human: 'humans' };
 
 /** values = { index, saves… } as the cloud-save module carries them → { playedAt, lines } */
@@ -14,6 +14,9 @@ export function describeSaves(values) {
   const sorted = [...saves].sort((a, b) => (b.when || 0) - (a.when || 0));
   const lines = sorted.slice(0, 4).map(s => `${s.name || 'Settlement'}: ${fmt(s.pop)} ${PEOPLES[s.race] || 'people'}, day ${fmt(Math.floor(s.day || 0) + 1)}`);
   if (sorted.length > 4) lines.push(`+ ${sorted.length - 4} more`);
+  // the region: sister towns and wagons on the road (R4c)
+  let towns = 0, wagons = 0; try { for (const r of Object.values(JSON.parse(values?.regions || '{}') || {})) { const o = typeof r === 'string' ? JSON.parse(r) : r; towns += Math.max(0, (o?.towns?.length || 0) - 1); wagons += o?.shipments?.length || 0; } } catch { /* an old copy without regions */ }
+  if (towns) lines.push(`${fmt(towns)} sister ${towns === 1 ? 'town' : 'towns'}${wagons ? `, ${fmt(wagons)} ${wagons === 1 ? 'wagon' : 'wagons'} on the road` : ''}`);
   return { playedAt: sorted[0].when || 0, lines };
 }
 

@@ -105,7 +105,7 @@ export function resolve(S, cardId, choice) {
       if (choice === 'fires') { pay(S, ctx.cost); log(S, 'Fires ring the camp; the wolves keep away.', 'good'); C.forEach(p => think(S, p, 'wolves')); }
       else S.spawnBeasts(ctx.n);
       break;
-    case 'rank_up': break;
+    case 'rank_up': case 'away': break;
     case 'deep':
       if (choice === 'seal') { for (const c of ctx.breach || []) S.addOrder({ type: 'wall', cell: c, prio: 3 }); S.deepOpen = false; log(S, 'The builders will wall the hall up again. Whatever stands guard there can wait.', 'info'); }
       else { S.wakeGuardians(ctx.n); for (const p of C) if (p.squad) { p.task = null; p.path = null; } }

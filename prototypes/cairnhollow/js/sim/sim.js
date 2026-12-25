@@ -23,6 +23,7 @@ import { placeRule, worksTick, marketDay, hasMarket, power } from './works.js';
 import { spawnSiege, siegeReady, siegeSize } from './siege.js';
 import { furnishDeep, deepBreach, wakeGuardians, openVault, claimVault } from './deep.js';
 import { canFound } from './region.js';
+import { catchUp } from './away.js';
 import { newCaravan, trade as tradeGood, price as goodPrice, GOODS } from './market.js';
 
 export const VERSION = 1;
@@ -608,6 +609,8 @@ export function createSim(data, T) {
       log(S, `A wagon left for ${to} with ${Object.entries(stock).filter(([, v]) => v).map(([k, v]) => `${v} ${k}`).join(', ')}.`, 'info');
       return { ok: true };
     },
+    /** After R4c: a sister town catches up on the days that passed while you watched another (a gentle summary). */
+    catchUp({ days = 0 }) { const r = catchUp(S, days, { raise }); recount(); return { ok: true, ...r }; },
     give({ stock = {} }) { for (const [k, v] of Object.entries(stock)) if (k in S.stock) S.stock[k] += v; recount(); return { ok: true }; },
     hour({ h }) { S.day = Math.floor(S.day) + (h / 24); return { ok: true }; },
     trade({ good, qty }) { const r = tradeGood(S, good, qty | 0); if (r.ok) S.sound.push('coin'); return r; },

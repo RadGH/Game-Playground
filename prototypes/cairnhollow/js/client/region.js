@@ -6,10 +6,10 @@ import { regionSites } from '../sim/region.js';
 const KEY = id => `cairnhollow.region.${id}`;
 const safe = (f, d = null) => { try { return f(); } catch { return d; } };
 
-export function createRegions(store = globalThis.localStorage) {
+export function createRegions(store = globalThis.localStorage, onSave = null) {
   return {
     get: id => safe(() => JSON.parse(store.getItem(KEY(id)) || 'null')),
-    save: r => safe(() => { store.setItem(KEY(r.id), JSON.stringify(r)); return true; }, false),
+    save: r => { const ok = safe(() => { store.setItem(KEY(r.id), JSON.stringify(r)); return true; }, false); if (ok) onSave?.(); return ok; },
     /** The current town's region, made the first time it is asked for (this town is its home). */
     async ensure(app) {
       const M = app.mirror;

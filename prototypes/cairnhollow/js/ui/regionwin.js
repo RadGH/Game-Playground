@@ -10,8 +10,17 @@ const KIND_WORD = { valley: 'River valley', lake: 'Lake shore', volcano: 'Fire m
 const GOODS = [['wood', 'Wood'], ['stone', 'Stone'], ['meals', 'Meals'], ['drink', 'Ale'], ['crops', 'Grain'], ['coins', 'Coins']];
 
 export function createRegionWin(app) {
-  const W = app.windows, M = app.mirror, rg = createRegions();
-  let region = null, pick = null;
+  const W = app.windows, M = app.mirror, rg = createRegions(undefined, () => app.cloud?.saveSoon?.());
+  let region = null, pick = null, lastDay = null;
+  /** Days played here since the last tick go on the region's clock; this town is "seen" up to now. */
+  function tick() {
+    if (!M.region?.id || !app.slot) return;
+    const r = rg.get(M.region.id); if (!r) return;
+    const me = r.towns.find(t => t.slot === app.slot); if (!me) return;
+    if (lastDay == null) lastDay = M.day;
+    r.clock = (r.clock || 0) + Math.max(0, M.day - lastDay); lastDay = M.day;
+    me.leftAt = r.clock; rg.save(r); if (region?.id === r.id) region = r;
+  }
 
   function draw(cv, r) {
     const g = cv.getContext('2d'), w = cv.width, h = cv.height, sx = w / 100, sy = h / 64, k = w / 420;
@@ -51,6 +60,7 @@ export function createRegionWin(app) {
   }
 
   async function render(body) {
+    tick();
     region = await rg.ensure(app);
     const r = region, ours = new Map(r.towns.map(t => [t.site, t])), s = r.sites.find(x => x.id === pick) || null, t = s && ours.get(s.id);
     const here = t?.slot === app.slot, why = M.canFound;
@@ -99,13 +109,13 @@ export function createRegionWin(app) {
         go.disabled = true;
         const res = await app.host.command({ type: 'emigrate', ids: [...sel], stock: take, site: site.name });
         if (!res.ok) { app.toast(res.why, 'bad'); go.disabled = false; return; }
-        await app.saveNow();
+        await app.saveNow(); tick();
         // the new settlement: the same people and rules, its own valley
         const from = app.mirror.name;
         W.closeAll(); app.loading = true;
         await app.host.newGame({ seed: site.seed, race: M.race, mode: M.mode, name: site.name, size: site.size, kind: site.kind, founders: res.people, stock: res.stock, arts: res.arts, region: { id: region.id, site: site.id } });
         app.slot = app.saves.newSlot(site.name);
-        region.towns.push({ site: site.id, slot: app.slot, name: site.name, race: M.race, from }); rg.save(region);
+        region = rg.get(region.id) || region; region.towns.push({ site: site.id, slot: app.slot, name: site.name, race: M.race, from, leftAt: region.clock || 0 }); rg.save(region); lastDay = app.mirror.day;
         await rg.ensure(app);
         app.frameCamera(true); app.loading = false;
         await app.saveNow();
@@ -116,7 +126,7 @@ export function createRegionWin(app) {
 
   async function goTo(t) {
     W.closeAll();
-    await app.saveNow();
+    await app.saveNow(); tick();
     await app.loadSlot(t.slot);   // loadSlot brings in any wagons (arrived)
   }
   /** After a town loads: the region's sister count, and wagons that reached it. */
@@ -124,6 +134,12 @@ export function createRegionWin(app) {
     if (!M.region?.id) return;
     const r = rg.get(M.region.id); if (!r) return;
     await rg.ensure(app);
+    // days that passed in the sister towns: this one catches up (gently, at most a year)
+    const me = r.towns.find(t => t.slot === app.slot);
+    const away = me ? (r.clock || 0) - (me.leftAt ?? r.clock ?? 0) : 0;
+    lastDay = M.day;
+    if (me) { me.leftAt = r.clock || 0; rg.save(r); }
+    if (away >= 1) { await app.host.command({ type: 'catchUp', days: away }); setTimeout(() => app.story?.check?.(app.mirror.cards), 300); }
     const got = rg.deliver(r, app.slot);
     if (got) { await app.host.command({ type: 'give', stock: got }); app.toast(`A wagon from your sister town arrived: ${Object.entries(got).map(([k, v]) => `${fmt(v)} ${k}`).join(', ')}`, 'good', 6000); }
   }
@@ -141,5 +157,5 @@ export function createRegionWin(app) {
       };
     } });
   }
-  return { render, arrived };
+  return { render, arrived, tick };
 }

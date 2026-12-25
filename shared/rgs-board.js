@@ -57,7 +57,8 @@ export function createBoard({ game }) {
     const body = { player: deviceId(), name: B.name || undefined, score: run.score, hash: run.hash || undefined, version: run.version || undefined, replay: run.replay || undefined };
     try { return { ...(await account.request('POST', path(run.board), body)), sent: true }; }
     catch (e) {
-      if (e.code === 'network' || e.status === 429 || e.status >= 500 || !e.status) return { queued: true, why: e.code };
+      // (not_found = no such endpoint yet: an API older than the page; the run waits for it. no_board = no such job: dropped)
+      if (e.code === 'network' || e.code === 'not_found' || e.status === 429 || e.status >= 500 || !e.status) return { queued: true, why: e.code };
       if (e.code === 'replay_too_big' && run.replay) { run.replay = null; run.tooLong = true; return send(run); }
       if (String(e.code).startsWith('name_')) return { needName: true, reason: e.code.slice(5), message: e.message };
       return { refused: true, code: e.code, message: e.message };

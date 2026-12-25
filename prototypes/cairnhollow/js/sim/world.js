@@ -3,6 +3,7 @@
 //   walkable(g, i) · neighbours(g, i, out) · surfaceY(g, x, z)
 import { W, D, H, N, GROUND, M, F, FL, S, FMAX, idx, xOf, yOf, zOf, inside } from './consts.js';
 import { makeRng, noise2, hash } from './rng.js';
+import { planDeep } from './deepgen.js';
 
 export function blankGrid() {
   return { mat: new Uint8Array(N), fluid: new Uint8Array(N), fkind: new Uint8Array(N), fire: new Uint8Array(N), flags: new Uint8Array(N), struct: new Uint8Array(N), room: new Uint16Array(N) };
@@ -120,9 +121,10 @@ export function generateWorld(seed, { kind = 'valley' } = {}) {
     trees.push({ id: trees.length + 1, cell: i, species, h: Math.round(r.range(18, 26)), seed: r.int(1, 99999), age: 1 });
   }
   const roadW = road.filter(i => xOf(i) === 0), roadE = road.filter(i => xOf(i) === W - 1);
+  const deep = planDeep(g, seed);   // R4b: the old kings' hall under the north-west (its own random numbers: nothing above moves)
   return Object.assign(g, {
     trees, top,
-    kind, spots: { crater, roadWest: roadW[0] ?? road[0], roadEast: roadE[0] ?? road[road.length - 1], river: riverCells, riverIn: kind === 'lake' ? riverCells : riverCells.filter(i => xOf(i) === 0), riverOut: kind === 'lake' ? [] : riverCells.filter(i => xOf(i) === W - 1), magma: [...magma, ...crater], cavern, lake, road, wagon },
+    kind, spots: { deep, crater, roadWest: roadW[0] ?? road[0], roadEast: roadE[0] ?? road[road.length - 1], river: riverCells, riverIn: kind === 'lake' ? riverCells : riverCells.filter(i => xOf(i) === 0), riverOut: kind === 'lake' ? [] : riverCells.filter(i => xOf(i) === W - 1), magma: [...magma, ...crater], cavern, lake, road, wagon },
   });
 }
 
@@ -147,6 +149,7 @@ export function standable(g, i, treeAt = null) {
   if (g.fluid[i] && (g.fkind[i] === F.LAVA || g.fluid[i] >= 4)) return false;
   if (g.struct[i] === S.GATE && g.gateShut) return false;
   if (g.struct[i] === S.FLOODGATE && g.floodShut) return false;
+  if (g.struct[i] === S.VAULT && !g.vaultOpen) return false;
   if (treeAt && treeAt.has(i)) return false;
   return true;
 }

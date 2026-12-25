@@ -5,7 +5,7 @@
 // ev: an array the caller drains: { t: 'steam' | 'obsidian' | 'ignite' | 'burnt', cell }
 import { W, D, H, N, F, FMAX, FL, M, S as ST, xOf, yOf, zOf , LAYER } from './consts.js';
 // a shut floodgate holds water and lava like rock
-const blk = (g, j) => g.mat[j] !== 0 || (g.struct[j] === ST.FLOODGATE && !!g.floodShut);
+const blk = (g, j) => g.mat[j] !== 0 || (g.struct[j] === ST.FLOODGATE && !!g.floodShut) || (g.struct[j] === ST.VAULT && !g.vaultOpen);
 
 const SIDE = [1, -1, W, -W];
 

@@ -6,7 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 
 const BASE = new URL('../../../../model-library/', import.meta.url);
-const HEIGHT = { goblin_warrior: 1.15, goblin_guard: 1.25, goblin_shaman: 1.1, lizardfolk: 1.85, wolf: 0.95 };
+const HEIGHT = { goblin_warrior: 1.15, goblin_guard: 1.25, goblin_shaman: 1.1, lizardfolk: 1.85, wolf: 0.95, skeleton_warrior: 1.8, skeleton_archer: 1.8, ogre: 2.8 };
 // models that are not in the Model Library (the Fauna Kit's wolf: a fal.ai animal, allowed for creatures)
 const FILES = { wolf: new URL('../../../../avatar-3d/fal/models/final/fa-wolf.glb', import.meta.url).href };
 

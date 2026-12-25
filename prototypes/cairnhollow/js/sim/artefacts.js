@@ -70,7 +70,8 @@ export function makeArtefact(S, { maker = null, job = 'craft', kind = null, mate
 export function maybeMasterwork(S, p, job) {
   const D = A(S), sk = p.skills.crafting || 0;
   if (sk < D.chance.minSkill || p.heirloom && S.rng.chance(0.5)) return null;
-  if (!S.rng.chance(D.chance.base + (sk - D.chance.minSkill) * D.chance.perSkill)) return null;
+  const silver = job === 'smith' && (S.stock.deepsilver || 0) > 0 ? 3 : 1;   // deepsilver in the stores: the smith's best work
+  if (!S.rng.chance((D.chance.base + (sk - D.chance.minSkill) * D.chance.perSkill) * silver)) return null;
   const keeper = p.heirloom ? 0 : p.id;   // one each: a second goes on show
   const art = makeArtefact(S, { maker: p, job, skill: sk, owner: keeper });
   if (!keeper) { art.shown = true; tell(S, art, 'Put on show in the hall: its maker already carries one.'); }

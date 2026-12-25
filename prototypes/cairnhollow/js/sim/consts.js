@@ -14,7 +14,7 @@ export const xOf = i => i % W, zOf = i => Math.floor(i / W) % D, yOf = i => Math
 export const inside = (x, y, z) => x >= 0 && x < W && z >= 0 && z < D && y >= 0 && y < H;
 
 // materials (0 = open)
-export const M = { AIR: 0, SOIL: 1, SAND: 2, STONE: 3, DARK: 4, COPPER: 5, IRON: 6, SILVER: 7, GOLD: 8, GEM: 9, OBSIDIAN: 10, WALL: 11, RUBBLE: 12, TIMBER: 13, LIVEWOOD: 14, ROOF: 15 };
+export const M = { AIR: 0, SOIL: 1, SAND: 2, STONE: 3, DARK: 4, COPPER: 5, IRON: 6, SILVER: 7, GOLD: 8, GEM: 9, OBSIDIAN: 10, WALL: 11, RUBBLE: 12, TIMBER: 13, LIVEWOOD: 14, ROOF: 15, ANCIENT: 16, DEEPSILVER: 17 };
 export const MAT = [
   { id: 'air', name: 'Open air' },
   { id: 'soil', name: 'Soil', hard: 0.6, gives: null },
@@ -32,6 +32,8 @@ export const MAT = [
   { id: 'timber', name: 'Timber wall', hard: 0.7, gives: 'wood', built: true },
   { id: 'livewood', name: 'Living wood wall', hard: 0.9, gives: 'wood', built: true },
   { id: 'roof', name: 'Plank roof', hard: 0.5, gives: 'wood', built: true },
+  { id: 'ancient', name: 'Ancient dressed stone', hard: 2.4, gives: 'stone' },
+  { id: 'deepsilver', name: 'Deepsilver seam', hard: 1.7, gives: 'deepsilver' },
 ];
 export const BUILT = new Set([11, 13, 14, 15]);
 export const solid = m => m !== 0;
@@ -44,7 +46,7 @@ export const FMAX = 7;
 export const FL = { GRASS: 1, STAIRS: 2, DIG: 4, DIGSTAIR: 8, CAVERN: 16, ASH: 32, ROAD: 64, CUT: 128 };
 
 // structures on an open cell (struct array)
-export const S = { NONE: 0, DOOR: 1, GATE: 2, FLOODGATE: 3 };
+export const S = { NONE: 0, DOOR: 1, GATE: 2, FLOODGATE: 3, VAULT: 4 };
 
 // people kinds
 export const KIND = { CITIZEN: 'citizen', VISITOR: 'visitor', MERC: 'merc', RAIDER: 'raider', LURKER: 'lurker', BEAST: 'beast', ENGINE: 'engine' };
@@ -57,8 +59,8 @@ export const STAT_NAMES = { charm: 'Charm', temper: 'Temper', courage: 'Courage'
 export const SKILLS = ['mining', 'building', 'woodcutting', 'farming', 'brewing', 'cooking', 'crafting', 'serving', 'music', 'healing', 'fighting'];
 export const SKILL_NAMES = { mining: 'Mining', building: 'Building', woodcutting: 'Woodcutting', farming: 'Farming', brewing: 'Brewing', cooking: 'Cooking', crafting: 'Crafting', serving: 'Serving', music: 'Music', healing: 'Healing', fighting: 'Fighting' };
 
-export const STOCK = ['stone', 'wood', 'ore', 'gold', 'gems', 'crops', 'meals', 'drink', 'goods', 'gear', 'coins'];
-export const STOCK_NAMES = { stone: 'Stone', wood: 'Wood', ore: 'Ore', gold: 'Gold', gems: 'Gems', crops: 'Mushrooms and grain', meals: 'Meals', drink: 'Ale', goods: 'Crafted goods', gear: 'Weapons and armour', coins: 'Coins' };
+export const STOCK = ['stone', 'wood', 'ore', 'gold', 'gems', 'deepsilver', 'crops', 'meals', 'drink', 'goods', 'gear', 'coins'];
+export const STOCK_NAMES = { stone: 'Stone', wood: 'Wood', ore: 'Ore', gold: 'Gold', gems: 'Gems', deepsilver: 'Deepsilver', crops: 'Mushrooms and grain', meals: 'Meals', drink: 'Ale', goods: 'Crafted goods', gear: 'Weapons and armour', coins: 'Coins' };
 
 export const DAY_TICKS_DEFAULT = 2400;           // a day is 4 minutes at 1× (G9)
 export const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];

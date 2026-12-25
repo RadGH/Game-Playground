@@ -69,6 +69,17 @@ export function createPieces({ scene, mirror, terrain, data }) {
     ...[[-0.72, -0.55], [0.72, -0.55]].map(([x, z]) => ({ size: [0.16, 1.7, 0.16], pos: [x, 1.4, z], cell: 'dark-stone', ...S1 })),
     { size: [1.7, 0.5, 0.7], pos: [0, 2.3, -0.35], cell: 'dark-stone', ...S1 }, { size: [0.5, 1.2, 0.5], pos: [0, 3.1, -0.45], cell: 'rock', ...S1 },
   ]));
+  // the Deep Hall's vault door: a great slab in a dressed frame, a gold ring of runes on it (open: the frame, the slab fallen)
+  art.pieces.set('ch-vault', atlasBox(art, [
+    { size: [0.55, 3.0, 0.8], pos: [-0.85, 1.5, 0], cell: 'dark-stone', ...S1 }, { size: [0.55, 3.0, 0.8], pos: [0.85, 1.5, 0], cell: 'dark-stone', ...S1 }, { size: [2.3, 0.5, 0.85], pos: [0, 2.75, 0], cell: 'dark-stone', ...S1 },
+    { size: [1.2, 2.5, 0.42], pos: [0, 1.25, 0], cell: 'stone', shade: 0.9, ...S1 },
+    ...[0, 1, 2, 3, 4, 5, 6, 7].map(k => ({ size: [0.12, 0.12, 0.05], pos: [Math.sin(k / 8 * 6.283) * 0.38, 1.4 + Math.cos(k / 8 * 6.283) * 0.38, 0.23], cell: 'gold' })),
+    { size: [0.2, 0.2, 0.05], pos: [0, 1.4, 0.23], cell: 'crystal', shade: 1.3 },
+  ]));
+  art.pieces.set('ch-vault-open', atlasBox(art, [
+    { size: [0.55, 3.0, 0.8], pos: [-0.85, 1.5, 0], cell: 'dark-stone', ...S1 }, { size: [0.55, 3.0, 0.8], pos: [0.85, 1.5, 0], cell: 'dark-stone', ...S1 }, { size: [2.3, 0.5, 0.85], pos: [0, 2.75, 0], cell: 'dark-stone', ...S1 },
+    { size: [1.2, 0.42, 2.5], pos: [0.1, 0.21, 1.4], cell: 'stone', shade: 0.85, rot: 0.15, ...S1 },
+  ]));
   art.pieces.set('ch-mon-stone', atlasBox(art, [
     { size: [1.5, 0.22, 1.1], pos: [0, 0.11, 0], cell: 'stone', ...S1 }, { size: [1.2, 0.18, 0.8], pos: [0, 0.31, 0], cell: 'stone', shade: 0.95, ...S1 },
     { size: [0.86, 2.1, 0.42], pos: [0, 1.4, 0], cell: 'rock', ...S1 }, { size: [0.7, 0.3, 0.36], pos: [0, 2.5, 0], cell: 'rock', shade: 0.95, ...S1 },
@@ -140,6 +151,7 @@ export function createPieces({ scene, mirror, terrain, data }) {
       // turn the frame across the passage: its open sides are where people walk through
       const ox = (xOf(c) > 0 && !g.mat[c - 1]) || (xOf(c) < W - 1 && !g.mat[c + 1]);
       const f = ox ? Math.PI / 2 : 0;
+      if (g.struct[c] === ST.VAULT) { list.push({ id: mirror.vaultOpen ? 'ch-vault-open' : 'ch-vault', at: at(c), facing: f }); continue; }
       if (g.struct[c] === ST.FLOODGATE) { list.push({ id: 'ch-gate', at: at(c), facing: f }); if (g.floodShut) list.push({ id: 'portcullis', at: at(c), facing: f }); continue; }
       if (g.struct[c] === ST.DOOR) list.push({ id: 'ch-door', at: at(c), facing: f });
       else { list.push({ id: 'ch-gate', at: at(c), facing: f }); if (g.gateShut) list.push({ id: 'ch-bars', at: at(c), facing: f }); }

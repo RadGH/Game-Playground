@@ -450,6 +450,22 @@
      }
     }
    ]
+  },
+  "deep": {
+   "title": "The Deep Hall",
+   "icon": "landmark",
+   "weight": 0,
+   "text": "Below the mountain, the miners have broken into worked stone: a hall of pillars no one has walked in a thousand years. Cold fire still burns in its braziers. Among the tombs, old guards stand waiting, and a sealed door leads further in.",
+   "choices": [
+    {
+     "id": "squad",
+     "label": "Send the squad in first"
+    },
+    {
+     "id": "seal",
+     "label": "Wall it up again for now"
+    }
+   ]
   }
  }
 }

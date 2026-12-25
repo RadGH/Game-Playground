@@ -27,6 +27,7 @@ export function createMirror() {
     if (!M.g) return;
     Object.assign(M, { tick: m.tick, day: m.day, stock: m.stock, cap: m.cap, fame: m.fame, weather: m.weather, storm: m.storm, flood: m.flood, threat: m.threat, gateShut: m.gateShut, mode: m.mode, name: m.name, goal: m.goal, income: m.income, caravan: m.caravan, squads: m.squads, pendingRaid: m.pendingRaid, season: m.season, stats: m.stats });
     if (M.g.gateShut !== m.gateShut || M.g.floodShut !== m.floodShut) M.structDirty = true; M.g.gateShut = m.gateShut; M.g.floodShut = m.floodShut; M.floodShut = m.floodShut;
+    if (M.vaultOpen !== !!m.vaultOpen) { M.vaultOpen = !!m.vaultOpen; M.g.vaultOpen = M.vaultOpen; M.structDirty = true; }
     M.people = m.people; M.byId = new Map(m.people.map(p => [p.id, p]));
     if (m.items) { M.items = m.items; M.itemAt = new Map(m.items.map(it => [it.cell, it])); M.itemsDirty = true; }
     if (m.rooms) { M.rooms = m.rooms; M.roomsDirty = true; M.roomsVersion = (M.roomsVersion || 0) + 1; }

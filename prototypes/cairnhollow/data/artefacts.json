@@ -160,6 +160,13 @@
     "from": "gold",
     "uses": 1,
     "value": 3
+   },
+   {
+    "id": "deepsilver",
+    "word": "deepsilver",
+    "from": "deepsilver",
+    "uses": 1,
+    "value": 5
    }
   ],
   "gift": [

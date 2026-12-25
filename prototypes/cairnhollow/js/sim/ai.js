@@ -107,7 +107,8 @@ export function hurt(S, p, dmg, by) {
   fx(S, 'hit', p.cell, { who: p.id });
   if (p.hp > 0) return;
   p.hp = 0;
-  if (HOSTILE.has(p.kind)) { p.gone = true; p.dead = true; fx(S, p.kind === KIND.ENGINE ? 'collapse' : 'fall', p.cell, { who: p.id }); if (p.kind === KIND.ENGINE) { log(S, `The ${p.name.toLowerCase()} is smashed${by ? ` (by ${by.short})` : ''}!`, 'good', p.cell); S.fame += 2; S.sound.push('quake.rumble'); } else S.sound.push('death.humanoid'); return; }
+  if (HOSTILE.has(p.kind)) { p.gone = true; p.dead = true; fx(S, p.kind === KIND.ENGINE ? 'collapse' : 'fall', p.cell, { who: p.id }); if (p.warden) S.claimVault?.();
+    if (p.kind === KIND.ENGINE) { log(S, `The ${p.name.toLowerCase()} is smashed${by ? ` (by ${by.short})` : ''}!`, 'good', p.cell); S.fame += 2; S.sound.push('quake.rumble'); } else S.sound.push('death.humanoid'); return; }
   // calm mode: nobody dies; normal: a person who falls with no friend near may not get up
   const alone = !S.people.some(q => q !== p && !q.gone && !HOSTILE.has(q.kind) && !q.down && near(q.cell, p.cell, 6));
   if (S.mode === 'normal' && alone && !p.child && S.rng.chance(0.35)) {

@@ -61,6 +61,8 @@ Owner items (each one is planned into a round below):
 - G20 (R2) Map sizes 40 / 52 / 64 (large is for desktops; phones default to small). A caravan trades for one day; prices are
   each good's base × the caravan's home (cheap 0.7×, dear 1.4×), they pay 80 % and ask 125 %, fame narrows the gap by up to 15 %.
 - G21 (R2) Winter is the 4th season: grain under the sky rests, cave farms do not; −7 for a night under the sky, +3 near a fire.
+- G23 (R3) Artefacts: one carried each (a second goes on show); an unhappy leaver takes theirs away. Fame ladder: a town keeps its best
+  rank; one visitor of rank at a time, every 7–13 days. Monuments: one per memory; placed only from Build → Monuments.
 - G22 (R3) A year is four seasons (24 days). A childhood takes 36 days for every people (the valley's years run quickly for the young); a
   child shows the age it would be (a dwarf of 18 is still a child). Couples need a bedroom and food in the stores; at most two small
   children at a time. Children never fight and are never killed (raiders and beasts pass them by). Calm keeps "nobody dies": the very
@@ -136,8 +138,8 @@ a few lines, 1–3 choices with their cost shown.
 - **R2 (built 2026-12-25)** — map sizes 40 / 52 / 64 and kinds (river valley, lake shore, fire mountain); cloud saves with the
   conflict kit; the chronicle (a chapter a season); winter (snow, ice, resting grain, cold nights, bare trees via the Tree Kit's
   opt-in bareWinter); trade caravans with their own prices. Also: built-looking walls, clean floors.
-- **R3** — the town over years: children growing up, old age, heirlooms and named artefacts, legendary visitors,
-  monuments, a fame ladder that unlocks visitors of rank.
+- **R3 (built 2026-12-25)** — the town over years: children growing up, old age, heirlooms and named artefacts, legendary
+  visitors, monuments, a fame ladder that unlocks visitors of rank.
 - **R4** — the long game: sieges with siege engines, the deep below the caverns, a second settlement on the region map.
 
 ## §4 Numbers (all in data/tuning.json)

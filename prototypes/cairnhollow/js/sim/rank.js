@@ -47,7 +47,7 @@ export function rankAsks(S, p) {
   const tierAt = t => room && ['Cramped', 'Plain', 'Decent', 'Fine', 'Grand'].indexOf(room.tier) >= ['Cramped', 'Plain', 'Decent', 'Fine', 'Grand'].indexOf(t);
   const soldiers = S.people.filter(q => !q.gone && (q.squad || q.kind === KIND.MERC)).length;
   const now = { tavern: has('tavern'), inn: !!room, innFine: !!tierAt('Fine'), innGrand: !!tierAt('Grand'), temple: has('temple'), forge: has('forge'),
-    treasure: (S.artefacts || []).some(a => a.shown && !a.lost), monument: (S.monuments || []).length > 0, guards: soldiers >= 3,
+    treasure: (S.artefacts || []).some(a => a.shown && !a.lost && a.stand), monument: (S.monuments || []).some(m => m.built), guards: soldiers >= 3,
     music: !!p.met?.music, feast: !!p.met?.feast };
   for (const a of p.asks) if (now[a]) (p.met ||= {})[a] = true;
   return p.asks.map(a => ({ id: a, text: askText(S, a), met: !!p.met?.[a] }));

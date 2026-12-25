@@ -489,6 +489,41 @@
    "text": "Learned from {x} the sage",
    "mood": 6,
    "days": 6
+  },
+  "monument_raised": {
+   "text": "We raised a {x} together",
+   "mood": 8,
+   "days": 5
+  },
+  "remembered_well": {
+   "text": "{x} is remembered in stone",
+   "mood": 8,
+   "days": 10
+  },
+  "proud_monuments": {
+   "text": "Proud of the town's monuments ({x})",
+   "mood": 3,
+   "days": 0.2
+  },
+  "proud_monuments_many": {
+   "text": "A town of monuments ({x})",
+   "mood": 5,
+   "days": 0.2
+  },
+  "saw_monument": {
+   "text": "Read the monuments of {x}",
+   "mood": 4,
+   "days": 0.2
+  },
+  "monument_down": {
+   "text": "The {x} was taken down",
+   "mood": -6,
+   "days": 4
+  },
+  "saw_treasures": {
+   "text": "Admired the treasures on show ({x})",
+   "mood": 4,
+   "days": 0.2
   }
  }
 }

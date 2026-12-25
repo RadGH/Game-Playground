@@ -199,6 +199,15 @@ body:not([data-mode="play"]) #bubbles { display: none; }
 .ch-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
 .ch-tabs-body h4 { margin: 14px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--brass); }
 
+/* monuments (R3d) */
+.ch-mon-list { display: flex; flex-direction: column; gap: 6px; max-height: 40vh; overflow-y: auto; }
+.ch-list-row.is-picked, .ch-mon-kind.is-picked { box-shadow: 0 0 0 2px #e0b04a inset; background: #3a2c1a; }
+.ch-mon-kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+.ch-mon-kind { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 10px 12px; border-radius: 12px; background: #2a221a; border: 1px solid var(--line); color: var(--ink); font: inherit; cursor: pointer; min-height: 44px; }
+.ch-mon-kind span { font-size: 13px; color: var(--dim); } .ch-mon-kind span.good { color: #8fd18a; } .ch-mon-kind span.warn { color: #e0b04a; }
+.ch-inscription { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; margin: 4px 0 10px; border-radius: 10px; background: linear-gradient(180deg, #3a3128, #2a231c); border: 1px solid #5a4a38; color: #f1dfb8; }
+.ch-inscription p { margin: 0; font-family: var(--head); font-size: 17px; line-height: 1.35; font-style: italic; }
+
 /* the fame ladder (R3c) */
 .ch-ladder { display: flex; flex-direction: column-reverse; gap: 4px; margin: 4px 0 10px; }
 .ch-rung { display: flex; gap: 10px; align-items: center; padding: 6px 10px; border-radius: 10px; background: #241c15; color: var(--dim); }

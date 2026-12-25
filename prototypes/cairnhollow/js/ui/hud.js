@@ -55,6 +55,7 @@ export function createHud(app) {
     if (e.target.closest('[data-goal]')) { app.gw.goals(); return; }
     if (e.target.closest('[data-alert]')) { if (M.caravan && !M.people.some(p => (p.kind === 'raider' || p.kind === 'lurker' || p.kind === 'beast') && !p.gone) && !M.pendingRaid) app.gw.market(); else app.gw.defend(); return; }
     const ch = e.target.closest('[data-chip]'); if (ch) { ch.dataset.chip === 'people' ? app.gw.people() : app.gw.town(); return; }
+    if (e.target.closest('[data-monuments]')) { app.gw.monuments(); return; }
     const t = e.target.closest('[data-tool]'); if (t) { pickTool(t.dataset.tool); return; }
     if (e.target.closest('[data-closedrawer]')) { openDrawer(null); return; }
   });
@@ -85,7 +86,8 @@ export function createHud(app) {
       const F = app.data.furniture.items;
       const cost = c => Object.entries(c).map(([k, v]) => `${v} ${({ wood: 'wood', stone: 'stone', ore: 'ore', gold: 'gold', goods: 'goods', crops: 'crops' })[k]}`).join(', ');
       el.innerHTML = head('Build') + `<div class="ch-tools">${['wall', 'door', 'gate', 'floodgate', 'station'].map(k => tool(k, TOOLS[k].name, TOOLS[k].icon, TOOLS[k].hint)).join('')}</div>
-        <h3 style="margin-top:12px">Furniture</h3><div class="ch-tools">${Object.entries(F).map(([k, f]) => tool('place:' + k, f.name, 'sofa', cost(f.cost))).join('')}</div>`;
+        <h3 style="margin-top:12px">Monuments</h3><div class="ch-tools"><button class="ch-tool" data-monuments>${icon('landmark', 22)}<span class="t"><b>Raise a monument</b><span>Remember a founding, a battle, a wedding, someone gone</span></span></button></div>
+        <h3 style="margin-top:12px">Furniture</h3><div class="ch-tools">${Object.entries(F).filter(([, f]) => !f.monument).map(([k, f]) => tool('place:' + k, f.name, 'sofa', cost(f.cost))).join('')}</div>`;
     }
   }
   const isToolOf = (bar) => { const t = app.tools.current(); if (!t) return false; if (bar === 'rooms') return !!t.room; if (bar === 'build') return !!t.place || ['wall', 'door', 'gate', 'floodgate', 'station'].includes(t.id); if (bar === 'dig') return ['dig', 'stairs', 'cut', 'remove'].includes(t.id); return false; };

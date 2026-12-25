@@ -1,6 +1,14 @@
 {
   "entries": [
     {
+      "id": "2026-12-25-hall",
+      "date": "2026-12-25",
+      "title": "Treasures on show",
+      "items": [
+        "Treasures you put on show now stand in the town for real: build a display case (Build → Furniture) and a goblet, crown or lute turns slowly under its glass; weapons and tools hang on weapon racks, shields and helms sit on armour stands. Legendary pieces glow. Townsfolk are proud of them and travellers stop to admire them."
+      ]
+    },
+    {
       "id": "2026-12-25-r3",
       "date": "2026-12-25",
       "title": "The town over the years",
@@ -10,7 +18,8 @@
         "Each person's card shows their family: parents, partner and children. Raiders and wolves leave children alone.",
         "Skilled crafters and smiths sometimes make a masterwork with a name of its own: a goblet, a lute, a spear, a pick. It helps whoever carries it (weapons in a fight, armour, faster work, better music, a happier heart) and gathers a story. When its keeper dies or goes to kin it passes to their child, partner or best friend; an unhappy keeper who leaves takes it away. See them all under Town → Treasures, give one to anyone, or put it on show in the hall.",
         "A fame ladder: Camp, Hamlet, Village, Town, Renowned town, Storied city (Town → Stores shows it and how far the next step is). A town keeps the best name it has earned.",
-        "Each step brings a visitor of rank up the road: a wandering minstrel, a sage, an envoy of the old capital, a hero, and at the top a crowned head. A story card says what they will ask for; their card ticks each ask off while they stay. Meet them all for a gift: a song about your town, lessons for your most curious people, a charter (more travellers, better prices), a hero's sword or a crown for the hall."
+        "Each step brings a visitor of rank up the road: a wandering minstrel, a sage, an envoy of the old capital, a hero, and at the top a crowned head. A story card says what they will ask for; their card ticks each ask off while they stay. Meet them all for a gift: a song about your town, lessons for your most curious people, a charter (more travellers, better prices), a hero's sword or a crown for the hall.",
+        "Monuments: raise a memorial stone, a statue on a plinth, an obelisk or a victory cairn (Build → Monuments) to remember the founding, someone who has died, a battle won, a wedding or an honoured guest. Tap one to read its inscription. The town is proud of them, family and friends take comfort, travellers stop to read them, and fame grows when one stands."
       ]
     },
     {

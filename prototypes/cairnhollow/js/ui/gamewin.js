@@ -75,8 +75,8 @@ export function createGameWindows(app) {
           body.onclick = e => { const b = e.target.closest('[data-card]'); if (!b) return; const c = M.cards.find(x => x.id === +b.dataset.card); W.closeAll(); if (c) app.story.showCard(c); };
         } else if (t === 'treasures') {
           const arts = (M.arts || []).slice().sort((a, b) => (a.lost - b.lost) || b.made - a.made);
-          body.innerHTML = '<div class="ch-tabs-body">' + (arts.length ? arts.map(a => `<button class="ch-list-row${a.lost ? ' is-lost' : ''}" data-art="${a.id}"><span class="face ch-art-${a.type}">${icon(ART_ICON[a.type] || 'gem', 22)}</span><span class="who"><b>${esc(a.name)}</b><span>${esc(cap1(a.qualityWord))} ${esc(a.material)} ${esc(a.kind)} · ${a.lost ? 'taken away' : a.shown ? 'on show in the hall' : `kept by ${esc(a.ownerName)}`}</span></span></button>`).join('')
-            : '<p class="dim">No named things yet. A skilled crafter (a workshop) or smith (a forge) now and then makes a masterwork with a name of its own: it helps whoever carries it and is handed down when they are gone.</p>') + '</div>';
+          body.innerHTML = '<div class="ch-tabs-body">' + (arts.length ? arts.map(a => `<button class="ch-list-row${a.lost ? ' is-lost' : ''}" data-art="${a.id}"><span class="face ch-art-${a.type}">${icon(ART_ICON[a.type] || 'gem', 22)}</span><span class="who"><b>${esc(a.name)}</b><span>${esc(cap1(a.qualityWord))} ${esc(a.material)} ${esc(a.kind)} · ${a.lost ? 'taken away' : a.shown ? (a.stand ? 'on show' : 'waiting for a display case, rack or stand') : `kept by ${esc(a.ownerName)}`}</span></span></button>`).join('')
+            : '<p class="dim">No named things yet. A skilled crafter (a workshop) or smith (a forge) now and then makes a masterwork with a name of its own: it helps whoever carries it and is handed down when they are gone. Put one on show and it stands on a display case, weapon rack or armour stand (Build → Furniture), where the whole town and every traveller can admire it.</p>') + '</div>';
           body.onclick = e => { const b = e.target.closest('[data-art]'); if (b) artefact(+b.dataset.art); };
         } else {
           // the chronicle: a book, one chapter a season, written from what happened (js/sim/chronicle.js)
@@ -183,7 +183,7 @@ export function createGameWindows(app) {
       const C = M.citizens().filter(p => !p.child && p.id !== a.owner);
       body.innerHTML = `<div class="ch-art"><div class="ch-art-head"><span class="ch-art-ico ch-art-${a.type}">${icon(ART_ICON[a.type] || 'gem', 34)}</span><div><h3>${esc(a.name)}</h3><p>${esc(cap1(a.qualityWord))} ${esc(a.material)} ${esc(a.kind)} · its name means “${esc(a.gloss)}”</p></div></div>
         <div class="ch-row"><span>Made by</span><b>${esc(a.maker)}</b></div>
-        <div class="ch-row"><span>Kept by</span><b>${a.lost ? 'Taken away' : a.shown ? 'On show in the hall' : esc(a.ownerName)}</b></div>
+        <div class="ch-row"><span>Kept by</span><b>${a.lost ? 'Taken away' : a.shown ? (a.stand ? 'On show' : 'Waiting for a display case, rack or stand (Build)') : esc(a.ownerName)}</b></div>
         <div class="ch-row"><span>For its keeper</span><b>${esc(a.bonus)}</b></div>
         <div class="ch-row"><span>Worth</span><b>${fmt(a.value)} coins</b></div>
         <h4>Its story</h4><ul class="ch-page-list">${a.story.map(s => `<li><span>${esc(clockText(s.day))}</span> ${esc(s.text)}</li>`).join('')}</ul>
@@ -199,5 +199,30 @@ export function createGameWindows(app) {
     } });
   }
   const clockText = d => { const day = Math.floor(d); return `Year ${Math.floor(day / 24) + 1}, ${['spring', 'summer', 'autumn', 'winter'][Math.floor(day / 6) % 4]}`; };
-  return { people, defend, town, goals, settings, menu, market, artefact, KIND };
+  /** Raise a monument: what it remembers, then its kind, then a tile. */
+  function monuments() {
+    const st = { memory: null, kind: 'mon_stone', list: null };
+    const F = app.data.furniture.items, kinds = Object.entries(F).filter(([, f]) => f.monument);
+    const costText = c => Object.entries(c).map(([k, v]) => `${v} ${({ stone: 'stone', gold: 'gold', gems: 'gems', wood: 'wood' })[k] || k}`).join(', ');
+    const MI = { founding: 'flag', person: 'flower', victory: 'swords', wedding: 'heart', visit: 'crown', art: 'gem' };
+    W.open({ id: 'monuments', title: 'Raise a monument', size: 'wide', render(body) {
+      if (!st.list) { body.innerHTML = '<p class="dim">Gathering the town\'s memories…</p>'; app.host.memories().then(l => { st.list = l; st.memory ??= l[0]?.id || null; W.find('monuments')?.render(); }); return; }
+      const raised = (M.mons || []);
+      const pick = st.list.find(x => x.id === st.memory);
+      body.innerHTML = `<div class="ch-tabs-body">
+        <p class="dim" style="margin-top:0">A monument remembers something that happened here. The whole town is proud of it, family and friends of whoever it remembers are comforted, travellers stop to read it, and fame grows when it stands.</p>
+        <h4>What it remembers</h4>${st.list.length ? `<div class="ch-mon-list">${st.list.map(x => `<button class="ch-list-row${x.id === st.memory ? ' is-picked' : ''}" data-mem="${esc(x.id)}"><span class="face">${icon(MI[x.kind] || 'landmark', 22)}</span><span class="who"><b>${esc(x.label)}</b><span>“${esc(x.text)}”</span></span></button>`).join('')}</div>` : '<p class="dim">Everything worth remembering has a monument already.</p>'}
+        <h4>Its kind</h4><div class="ch-mon-kinds">${kinds.map(([k, f]) => { const ok = Object.entries(f.cost).every(([r, v]) => (M.stock[r] || 0) >= v); return `<button class="ch-mon-kind${k === st.kind ? ' is-picked' : ''}" data-kind="${k}"><b>${esc(f.name)}</b><span>${esc(f.blurb || '')}</span><span class="${ok ? 'good' : 'warn'}">${costText(f.cost)}${ok ? '' : ' (the builders will wait for it)'} · fame +${f.fame}</span></button>`; }).join('')}</div>
+        ${pick ? `<div class="ch-actions"><button class="ch-btn ch-primary" data-go>${icon('map-pin', 18)}Choose where it stands</button></div>` : ''}
+        ${raised.length ? `<h4>Raised and planned</h4>${raised.map(r => `<button class="ch-list-row" data-at="${r.cell}"><span class="face">${icon('landmark', 22)}</span><span class="who"><b>${esc(r.name)}${r.built ? '' : ' (being built)'}</b><span>“${esc(r.text)}”</span></span></button>`).join('')}` : ''}</div>`;
+      body.onclick = e => {
+        const mm = e.target.closest('[data-mem]'), k = e.target.closest('[data-kind]'), go = e.target.closest('[data-go]'), at = e.target.closest('[data-at]');
+        if (mm) { st.memory = mm.dataset.mem; W.find('monuments')?.render(); }
+        if (k) { st.kind = k.dataset.kind; W.find('monuments')?.render(); }
+        if (go && pick) { W.closeAll(); app.hud.close?.(); app.tools.monument(st.kind, pick.id, pick.label.replace(/^The /, 'the ')); }
+        if (at) { W.closeAll(); app.flyTo(+at.dataset.at); app.inspect.open({ kind: 'item', cell: +at.dataset.at }); }
+      };
+    } });
+  }
+  return { people, defend, town, goals, settings, menu, market, artefact, monuments, KIND };
 }

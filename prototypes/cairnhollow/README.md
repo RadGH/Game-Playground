@@ -1,9 +1,9 @@
 # Cairnhollow
 
-**Status:** R2 built 2026-12-25 (R0–R2d live; R2e — caravans + bare winter trees — waiting to be published): map sizes and valley kinds, cloud saves, the chronicle, winter, caravans; built-looking walls. Not yet played by a person.
+**Status:** R3 built 2026-12-25 (R0–R2 live; R3a–c handed over, R3d waiting): the town over the years — children, growing up, old age; named artefacts and heirlooms; the fame ladder and visitors of rank; monuments. Not yet played by a person.
 **Play:** on this PC http://localhost:8401/prototypes/cairnhollow/ (dev) · http://localhost:8400/prototypes/cairnhollow/ once on stable · a phone on the LAN http://192.168.1.111:8401/prototypes/cairnhollow/ · live https://games.radgh.com/cairnhollow/ once published.
-**Next:** R3 (docs/PLAN.md §3): the town over years — children growing up, old age, heirlooms and named artefacts, legendary visitors, monuments, a fame ladder.
-**Parked:** lava forges, water wheels and a market square (moved from R1/R2 to R3); sieges (R4).
+**Next:** R4 (docs/PLAN.md §3): the long game — sieges with siege engines, the deep below the caverns, a second settlement on the region map.
+**Parked:** lava forges, water wheels and a market square (still open from R1/R2); 3D artefacts on show in the hall (they live in Town → Treasures for now).
 
 A fantasy settlement builder in the colony-sim style, phone first. Lead seven dwarves into a mountain valley and dig a home
 into the rock, one level at a time. Paint rooms over dug floor and your people furnish them. Water and lava flow into what
@@ -56,11 +56,19 @@ See the hand-back card in the lead's report and docs/PLAN.md §0 for every Guess
 - Elves and humans (data/races.json: looks, likes, stores, start), the house goal; the raise command in js/sim/sim.js (walls by race, a door, roofs over room + walls); hipped roofs in js/render/terrain.js (height from each corner's distance to the eaves); floodgates (fluids treat a shut gate as rock); the forge (the smith job) and armed soldiers; wolves (events.js + spawnBeasts, the Fauna Kit wolf in js/render/monsters.js).
 - Tests: tests/r1.test.mjs (7). Now 41 node tests; browser check 11/11 desktop + 11/11 phone; strict walk all screens clean.
 
+## R3 (2026-12-25)
+- Life over years (js/sim/life.js): births to married couples (foundlings for two women or two men), childhood in 36 days learning a parent's trade, a year older each spring, elders, a peaceful end with a funeral card (Normal) or kin (Calm); families on person cards.
+- Named artefacts and heirlooms (js/sim/artefacts.js, data/artefacts.json): masterworks with Name Forge names, keeper bonuses, stories, inheritance; Town → Treasures, give / put on show.
+- The fame ladder and visitors of rank (js/sim/rank.js, data/fame.json): six ranks, five visitors with live-checked asks and gifts (song, lessons, charter, sword, crown).
+- Monuments (js/sim/monuments.js): memorial stone, statue on a plinth, obelisk, victory cairn — each remembers one thing (founding, someone gone, a battle, a wedding, an honoured guest, a legendary maker); Build → Monuments.
+- Tests: tests/r3.test.mjs (22). Now 70 node tests; strict walk clean with the new screens.
+
 ## R2 (2026-12-25)
 - Map sizes and kinds (js/sim/consts.js setMapSize, js/sim/world.js MAP_KINDS); cloud saves (js/client/cloud.js); the chronicle (js/sim/chronicle.js, Town → Chronicle); winter (snow / ice / snowfall in the renderers, resting grain and cold nights in js/sim/ai.js); caravans (js/sim/market.js, the Market window); Tree Kit `bareWinter` (opt-in, documented in treekit/README.md).
 - Tests: tests/r2.test.mjs (8). Now 48 node tests.
 
 ## History
+- 2026-12-25 — R3: children and old age, artefacts and heirlooms, the fame ladder and visitors of rank, monuments.
 - 2026-12-25 — R2: sizes, valley kinds, cloud saves, chronicle, winter, caravans; built walls; Tree Kit bareWinter.
 - 2026-12-25 — R1: elves and humans, raised buildings, the forge, floodgates, wolves.
 - 2026-12-25 — R0: the dwarves. Brainstorm + plan; the sim (valley generation, fluids, fire, people, needs, thoughts, talk,

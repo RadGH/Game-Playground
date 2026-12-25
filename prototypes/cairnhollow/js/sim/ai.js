@@ -110,6 +110,7 @@ export function hurt(S, p, dmg, by) {
   if (S.mode === 'normal' && alone && !p.child && S.rng.chance(0.35)) {
     p.gone = true; p.dead = true; fx(S, 'fall', p.cell, { who: p.id });
     log(S, `${p.name} has died.`, 'bad', p.cell, p.id);
+    if (p.kind === KIND.CITIZEN) (S.remembered ||= []).push({ id: p.id, name: p.name, short: p.short, race: p.race, age: Math.round(p.age), day: S.day, how: 'battle' });
     for (const q of S.people) if (q.kind === KIND.CITIZEN && q.rel[p.id]?.warmth > 10) think(S, q, 'friend_died', p.short);
     if (p.partner) { const q = S.people.find(x => x.id === p.partner); if (q) q.partner = 0; }
     return;

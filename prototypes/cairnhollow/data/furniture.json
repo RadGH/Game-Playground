@@ -1,5 +1,5 @@
 {
-  "_doc": "Furniture: what it costs, what it is worth to a room, whether it burns, the Dungeon Kit painted piece that draws it, a light it gives (radius in tiles) and a use the people know.",
+  "_doc": "display = the artefacts on show it holds (treasure: treasures and instruments; weapon: weapons and tools; armour). monument: true = raised to remember something (R3d; placed from Build → Monuments, not the furniture list), fame when it stands, extra = more pieces drawn on it. Furniture: what it costs, what it is worth to a room, whether it burns, the Dungeon Kit painted piece that draws it, a light it gives (radius in tiles) and a use the people know.",
   "items": {
     "bed":          { "name": "Bed",            "piece": "bed",          "cost": { "wood": 4 },             "value": 6,  "burns": true,  "use": "sleep" },
     "table":        { "name": "Table",          "piece": "table",        "cost": { "wood": 3 },             "value": 4,  "burns": true,  "use": "eat" },
@@ -24,9 +24,14 @@
     "torch":        { "name": "Wall torch",     "piece": "torch",        "cost": { "wood": 1 },             "value": 1,  "burns": true,  "light": 4, "color": "#ffb060" },
     "rug":          { "name": "Rug",            "piece": "rug",          "cost": { "goods": 1 },            "value": 4,  "burns": true },
     "banner":       { "name": "Banner",         "piece": "banner",       "cost": { "goods": 1 },            "value": 4,  "burns": true },
-    "weapon-rack":  { "name": "Weapon rack",    "piece": "weapon-rack",  "cost": { "wood": 3 },             "value": 3,  "burns": true,  "use": "train" },
-    "armor-stand":  { "name": "Armour stand",   "piece": "armor-stand",  "cost": { "wood": 2, "ore": 1 },   "value": 3,  "burns": true,  "use": "train" },
-    "well":         { "name": "Well",           "piece": "well",         "cost": { "stone": 6 },            "value": 5,  "burns": false }
+    "weapon-rack":  { "name": "Weapon rack",    "piece": "weapon-rack",  "cost": { "wood": 3 },             "value": 3,  "burns": true,  "use": "train", "display": "weapon" },
+    "armor-stand":  { "name": "Armour stand",   "piece": "armor-stand",  "cost": { "wood": 2, "ore": 1 },   "value": 3,  "burns": true,  "use": "train", "display": "armour" },
+    "well":         { "name": "Well",           "piece": "well",         "cost": { "stone": 6 },            "value": 5,  "burns": false },
+    "display_case": { "name": "Display case",  "piece": "ch-case",      "cost": { "wood": 3, "stone": 2 }, "value": 8, "burns": false, "display": "treasure" },
+    "mon_cairn":   { "name": "Victory cairn",       "piece": "ch-mon-cairn",   "cost": { "stone": 8 },               "value": 12, "burns": false, "monument": true, "fame": 3, "blurb": "Stacked stones with a banner, for a battle won" },
+    "mon_stone":   { "name": "Memorial stone",      "piece": "ch-mon-stone",   "cost": { "stone": 10 },              "value": 18, "burns": false, "monument": true, "fame": 4, "blurb": "A standing stone with a carved plaque" },
+    "mon_statue":  { "name": "Statue on a plinth",  "piece": "ch-mon-plinth",  "cost": { "stone": 14, "gold": 1 },    "value": 28, "burns": false, "monument": true, "fame": 7, "extra": [{ "piece": "statue", "y": 1.5, "scale": 1.0 }], "blurb": "A carved figure on a stepped plinth, gold lettering" },
+    "mon_obelisk": { "name": "Obelisk",             "piece": "ch-mon-obelisk", "cost": { "stone": 20, "gems": 1 },   "value": 36, "burns": false, "monument": true, "fame": 10, "blurb": "A tall needle of dressed stone, a gem at its tip" }
   },
   "lightSources": ["hearth", "candles", "brazier", "torch"]
 }

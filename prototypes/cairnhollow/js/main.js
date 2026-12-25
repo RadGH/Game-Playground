@@ -17,6 +17,7 @@ import { createMirror } from './client/mirror.js';
 import { createHost } from './client/host-link.js';
 import { createControls } from './client/controls.js';
 import { createSaves } from './client/saves.js';
+import { startCloud } from './client/cloud.js';
 import { createView } from './render/view.js';
 import { createTerrain } from './render/terrain.js';
 import { createFluids } from './render/fluids.js';
@@ -74,6 +75,7 @@ async function boot() {
   app.credits = createCredits({ game: 'cairnhollow', made: 'Cairnhollow by Radley Sustaire, built with Claude. People are Tabard characters, furniture and stone from the Dungeon Kit, trees from the Tree Kit, raiders from the Model Library, names from Name Forge and words from Lingo.' });
   app.reporter = createReporter({ game: 'cairnhollow', context: () => ({ build: BUILD, mode: app.mode, day: app.mirror?.day, level: app.level, speed: app.speed, people: app.mirror?.people.length, rooms: app.mirror?.rooms.length, settings, lag: app.lag?.summary?.() }) });
   app.saves = createSaves();
+  startCloud(app);
   // ---- the picture
   progress('Lighting the torches', 0.2);
   const canvas = document.getElementById('view');
@@ -155,10 +157,11 @@ app.loadSlot = async (slot) => {
   return true;
 };
 app.saveNow = async () => {
-  if (!app.slot) return;
+  if (!app.slot || app.noAutosave) return;
   const s = await app.host.save(); if (!s) return;
   const pop = mirrorPop();
-  app.saves.write(app.slot, s, { name: s.name, day: s.day, pop, race: s.race });
+  app.saves.write(app.slot, s, { name: s.name, day: s.day, pop, race: s.race, size: s.size, kind: s.kind });
+  app.cloud?.saveSoon?.();
 };
 const mirrorPop = () => app.mirror.citizens().length;
 app.play = () => {

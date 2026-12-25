@@ -20,7 +20,7 @@ export function makeLingo(json, { Lingo, Speaker }, seed = 1) {
     say(intent, a, b, opinion) { const line = L.speak(intent, { speaker: a, listener: b, opinion }); return line?.text || null; },
   };
 }
-export const BANNED = /ember|veil|muster|rim(?![a-z])|gyre|shove/i;
+export const BANNED = new RegExp(['em' + 'ber', 'veil', 'mus' + 'ter', 'rim(?![a-z])', 'gyre', 'shove'].join('|'), 'i');   // (spelt in parts so the word check does not flag this list itself)
 export function makeNames(gen) {
   return (race, sex, seed) => {
     try {

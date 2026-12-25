@@ -24,6 +24,7 @@ import { createPieces } from './render/pieces.js';
 import { createTrees } from './render/trees.js';
 import { createPeople } from './render/people.js';
 import { createFx } from './render/fx.js';
+import { createDressing } from './render/dressing.js';
 import { createTools } from './client/tools.js';
 import { createHud } from './ui/hud.js';
 import { createInspect } from './ui/inspect.js';
@@ -90,14 +91,15 @@ async function boot() {
   app.trees = createTrees({ scene: view.scene, mirror, quality: settings.quality });
   app.people = createPeople({ scene: view.scene, mirror, quality: settings.quality, renderer: view.renderer, camera: view.camera });
   app.fx = createFx({ scene: view.scene, view, mirror, data: app.data });
+  app.dressing = createDressing({ scene: view.scene, mirror, quality: settings.quality, cut: app.terrain.U.uCut });
   app.portraits = createPortraits(app);
   app.audio = createAudio(app);
   mirror.on('fx', f => app.fx.burst(f.t, f.cell, f));
   mirror.on('sound', s => app.audio.play(s));
   // ---- the play screen
   app.tools = createTools(app);
-  app.inspect = createInspect(app);
   app.hud = createHud(app);
+  app.inspect = createInspect(app);
   app.bubbles = createBubbles(app);
   app.story = createStory(app);
   app.gw = createGameWindows(app);
@@ -215,6 +217,7 @@ function frame(now) {
     app.fluids.update(dt, app.level);
     app.pieces.update(app.level); app.pieces.tick(dt);
     app.trees.update(dt, app.level, mirror.weather);
+    app.dressing.update(dt);
     app.people.update(dt, app.level, focus);
     app.fx.update(dt, app.level, focus, L.night);
     app.bubbles.update(dt);

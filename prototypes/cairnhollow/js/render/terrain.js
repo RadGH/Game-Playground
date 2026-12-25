@@ -18,7 +18,7 @@ const LOOK = {
   [M.GOLD]: ['gold', 1.4, [1.0, 0.9, 0.6]], [M.GEM]: ['crystal', 1.2, [1, 1, 1]], [M.OBSIDIAN]: ['iron', 1.4, [0.42, 0.3, 0.52]],
   [M.WALL]: ['stone', 1.8, [1, 0.97, 0.92]], [M.RUBBLE]: ['rock', 1.2, [0.8, 0.75, 0.7]],
 };
-const GRASS = ['soil', 3.2, [0.62, 0.92, 0.4]], ROAD = ['leather', 2.4, [0.9, 0.85, 0.78]], ASH = ['ash', 1.6, [0.7, 0.62, 0.6]], FLOOR = ['dark-stone', 2.2, [1.0, 0.94, 0.86]], DUG = ['wax', 2.4, [0.62, 0.58, 0.55]], CAP = ['rock', 1.6, [0.5, 0.42, 0.38]];
+const GRASS = ['soil', 3.2, [0.5, 0.84, 0.34]], ROAD = ['leather', 2.4, [0.9, 0.85, 0.78]], ASH = ['ash', 1.6, [0.7, 0.62, 0.6]], FLOOR = ['dark-stone', 2.2, [1.0, 0.94, 0.86]], DUG = ['rock', 1.8, [0.86, 0.76, 0.66]], CAP = ['ash', 1.4, [0.62, 0.55, 0.52]];
 
 function hash3(x, y, z) { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 
@@ -123,11 +123,12 @@ export async function createTerrain({ scene, mirror, quality = 'medium' }) {
       const uvTop = cs.map(v => [v[0], v[2]]);
       if (topOpen) {
         let tl = look;
-        if (above >= 0) { const fl = g.flags[above]; const under = g.top[z * W + x] > y + 1; if (fl & FL.ROAD) tl = ROAD; else if (fl & FL.ASH) tl = ASH; else if (fl & FL.GRASS) tl = GRASS; else if (under && m !== M.SOIL && m !== M.SAND) tl = g.room[above] ? FLOOR : DUG; }
+        if (above >= 0) { const fl = g.flags[above]; const under = g.top[z * W + x] > y + 1; if (fl & FL.ROAD) tl = ROAD; else if (fl & FL.ASH) tl = ASH; else if (fl & FL.GRASS) tl = GRASS; else if (m !== M.SOIL && m !== M.SAND) tl = g.room[above] ? FLOOR : under || y < GROUND ? DUG : look; }
         // corner shade: darker where the next level up is solid round the corner
         const ao = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => { let n = 0; if (solid(x + (sx > 0 ? 1 : -1), y1, z)) n++; if (solid(x, y1, z + (sz > 0 ? 1 : -1))) n++; if (solid(x + (sx > 0 ? 1 : -1), y1, z + (sz > 0 ? 1 : -1))) n++; return 1 - n * 0.14; });
         // the order of corners above is (−x−z, +x−z, +x+z, −x+z); flip winding so the top faces up
-        const jit = 0.9 + hash3(x, y, z + 11) * 0.2;
+        let jit = 0.9 + hash3(x, y, z + 11) * 0.2;
+        if (tl === GRASS) jit *= 0.86 + 0.28 * (0.5 + 0.5 * Math.sin(x * 0.37 + z * 0.21) * Math.cos(z * 0.29 - x * 0.13));
         quad(main, [cs[0], cs[3], cs[2], cs[1]], [0, 1, 0], tl, [uvTop[0], uvTop[3], uvTop[2], uvTop[1]], jit, above, [ao[0], ao[3], ao[2], ao[1]]);
       } else {
         // the section face (only drawn when this is the level being looked at): darker, so it reads as cut rock

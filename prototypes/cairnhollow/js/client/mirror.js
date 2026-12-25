@@ -28,9 +28,10 @@ export function createMirror() {
     if (M.g.gateShut !== m.gateShut) M.structDirty = true; M.g.gateShut = m.gateShut;
     M.people = m.people; M.byId = new Map(m.people.map(p => [p.id, p]));
     if (m.items) { M.items = m.items; M.itemAt = new Map(m.items.map(it => [it.cell, it])); M.itemsDirty = true; }
-    if (m.rooms) { M.rooms = m.rooms; M.roomsDirty = true; }
+    if (m.rooms) { M.rooms = m.rooms; M.roomsDirty = true; M.roomsVersion = (M.roomsVersion || 0) + 1; }
     if (m.orders) { M.orders = m.orders; M.orderAt = new Map(m.orders.map(o => [o.cell, o])); M.ordersDirty = true; }
     if (m.trees) { M.trees = m.trees; M.treeAt = new Map(m.trees.map(t => [t.cell, t])); M.treesDirty = true; }
+    if (m.cells) M.cellsVersion = (M.cellsVersion || 0) + 1;
     if (m.cells) for (const [c, mat, fl, st, rm] of m.cells) {
       if (M.g.struct[c] !== st) M.structDirty = true; M.g.mat[c] = mat; M.g.flags[c] = fl; M.g.struct[c] = st; M.g.room[c] = rm;
       const y = yOf(c); M.dirtyLevels.add(y); if (y > 0) M.dirtyLevels.add(y - 1); if (y < H - 1) M.dirtyLevels.add(y + 1);

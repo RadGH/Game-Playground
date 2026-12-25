@@ -133,7 +133,7 @@ export function createHud(app) {
     refresh,
     toolChanged() { for (const b of root.querySelectorAll('[data-bar]')) b.setAttribute('aria-pressed', String(b.dataset.bar === drawer || isToolOf(b.dataset.bar))); },
     hint(t) { const el = $('[data-hint]'); el.hidden = !t || !$('[data-confirm]').hidden; el.textContent = t || ''; },
-    confirm(c) {
+    askBar(c) {
       const el = $('[data-confirm]');
       if (!c) { el.hidden = true; $('[data-hint]').hidden = !$('[data-hint]').textContent || !app.tools.current(); return; }
       $('[data-hint]').hidden = true;

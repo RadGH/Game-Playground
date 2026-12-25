@@ -46,11 +46,11 @@ export function createTools(app) {
     return { x: xOf(c), y: yOf(c), z: zOf(c), c };
   }
   function show() {
-    if (!pending) { app.hud.confirm(null); ghost(); return; }
+    if (!pending) { app.hud.askBar(null); ghost(); return; }
     const n = pending.cells.length;
     const what = tool.room ? `${tool.name}: ${n} tiles` : tool.id === 'dig' ? `Dig ${n} tiles` : tool.id === 'cut' ? `Fell ${n} trees` : tool.id === 'wall' ? `Wall ${n} tiles` : `Remove ${n} things`;
     const sub = tool.room ? (n < tool.min ? `Needs at least ${tool.min} tiles` : 'Your people will build its furniture') : tool.id === 'wall' ? `${n} stone · you have ${M.stock.stone}` : tool.id === 'dig' ? 'Tap or drag again to change it' : '';
-    app.hud.confirm({ text: what, sub, ok: n > 0 && !(tool.room && n < tool.min), okLabel: tool.room ? 'Paint and furnish' : 'Confirm', alt: tool.room ? 'Paint only' : null,
+    app.hud.askBar({ text: what, sub, ok: n > 0 && !(tool.room && n < tool.min), okLabel: tool.room ? 'Paint and furnish' : 'Confirm', alt: tool.room ? 'Paint only' : null,
       onOk: () => commit(true), onAlt: () => commit(false), onCancel: () => { pending = null; anchor = null; show(); } });
     ghost();
   }

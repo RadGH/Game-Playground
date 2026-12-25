@@ -206,12 +206,12 @@ export function createInspect(app) {
     personAt,
     isOpen: () => !!cur,
     open(what) {
-      cur = what; detail = null; el.hidden = false; el._last = ''; el.scrollTop = 0;
+      cur = what; detail = null; el.hidden = false; document.body.classList.add('ch-inspecting'); el._last = ''; el.scrollTop = 0;
       app.sel = what.kind === 'person' || what.kind === 'foe' ? { kind: 'person', id: what.id } : { kind: 'cell', cell: what.cell };
       app.pieces.selectCell(what.kind === 'person' || what.kind === 'foe' ? null : what.kind === 'room' ? what.cell ?? -1 : what.cell);
       render(true); timer = 0;
     },
-    close() { cur = null; el.hidden = true; app.sel = null; app.follow = null; app.pieces.selectCell(null); },
+    close() { cur = null; el.hidden = true; document.body.classList.remove('ch-inspecting'); app.sel = null; app.follow = null; app.pieces.selectCell(null); },
     tick(dt) { if (!cur) return; timer += dt; if (timer > 1) { timer = 0; render(); } const pe = el.querySelector('[data-portrait]'); if (pe && !pe.querySelector('img')) { const im = app.portraits.img(+pe.dataset.portrait); if (im) pe.innerHTML = im; } },
     refresh: () => render(true),
   };

@@ -80,7 +80,7 @@ export function createPieces({ scene, mirror, terrain, data }) {
     clear(camp); camp = null;
     const w = mirror.g.spots.wagon; if (w < 0 || yOf(w) > view) return;
     const [x, y, z] = at(w);
-    const items = [{ id: 'tent', at: [x - 3, y, z - 2], facing: 0.4 }, { id: 'crates', at: [x + 2.5, y, z - 1.5], facing: 0.2 }, { id: 'barrels', at: [x + 3, y, z + 1], facing: 1.2 },
+    const items = [{ id: 'crates', at: [x - 3, y, z - 2], facing: 0.4 }, { id: 'urn', at: [x - 2.2, y, z - 0.6], facing: 0 }, { id: 'crates', at: [x + 2.5, y, z - 1.5], facing: 0.2 }, { id: 'barrels', at: [x + 3, y, z + 1], facing: 1.2 },
       { id: 'sacks', at: [x + 1.5, y, z + 2.4], facing: 2 }, { id: 'campfire', at: [x, y, z + 0.5], facing: 0 }, { id: 'chest', at: [x - 1.2, y, z + 2.6], facing: 3 }];
     camp = instancePieces(art, items, mat, () => [0.5, 0.3, 0.15]);
     camp.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });

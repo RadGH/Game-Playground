@@ -10,12 +10,12 @@ async function boot(init) {
     import('../sim/sim.js'), import('../sim/lingo-bridge.js'), import('../../../../lingo/js/lingo.js'), import('../../../../namegen/js/namegen.js'), import('../../../../shared/tune.js'),
   ]);
   const get = (u) => fetch(new URL(u, import.meta.url)).then(r => r.json());
-  const [races, rooms, furniture, thoughts, talk, events, lexicon, grammar, traits, languages, concepts, patterns] = await Promise.all([
-    '../../data/races.json', '../../data/rooms.json', '../../data/furniture.json', '../../data/thoughts.json', '../../data/talk.json', '../../data/events.json',
+  const [races, rooms, furniture, thoughts, talk, events, artefacts, lexicon, grammar, traits, languages, concepts, patterns] = await Promise.all([
+    '../../data/races.json', '../../data/rooms.json', '../../data/furniture.json', '../../data/thoughts.json', '../../data/talk.json', '../../data/events.json', '../../data/artefacts.json',
     '../../../../lingo/data/lexicon.json', '../../../../lingo/data/grammar.json', '../../../../lingo/data/traits.json',
     '../../../../namegen/data/languages.json', '../../../../namegen/data/concepts.json', '../../../../namegen/data/patterns.json',
   ].map(get));
-  const data = { races, rooms, furniture, thoughts, talk, events };
+  const data = { races, rooms, furniture, thoughts, talk, events, artefacts };
   try { data.lingo = makeLingo({ lexicon, grammar, traits }, lingoMod); } catch (err) { console.warn('lingo', err); }
   try { data.names = makeNames(new nameMod.NameGen({ languages, concepts, patterns })); } catch (err) { console.warn('names', err); }
   const T = makeTuning(init.tuning || {});

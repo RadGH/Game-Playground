@@ -1,0 +1,41 @@
+{
+ "_doc": "Named artefacts (R3b). A skilled crafter (craft room) or smith (forge) sometimes makes a masterwork with a name. kinds: what each job can make; type decides the bonus to whoever carries it (weapon: +2 to hit and damage in a fight; armour: +8 health; tool: its skill works 15% faster; instrument: +2 music and a better evening for listeners; treasure: +3 more mood). materials: by what the stores hold (gold and gems are used up when picked). chance: base + per skill point above minSkill, per finished job.",
+ "chance": { "base": 0.03, "perSkill": 0.014, "minSkill": 5 },
+ "kinds": {
+  "craft": [
+   { "kind": "goblet", "type": "treasure" },
+   { "kind": "tankard", "type": "treasure" },
+   { "kind": "brooch", "type": "treasure" },
+   { "kind": "ring", "type": "treasure" },
+   { "kind": "statuette", "type": "treasure" },
+   { "kind": "music box", "type": "treasure" },
+   { "kind": "lute", "type": "instrument" },
+   { "kind": "drum", "type": "instrument" },
+   { "kind": "horn", "type": "instrument" },
+   { "kind": "chisel", "type": "tool", "skill": "crafting" },
+   { "kind": "adze", "type": "tool", "skill": "building" },
+   { "kind": "ladle", "type": "tool", "skill": "cooking" },
+   { "kind": "brewing paddle", "type": "tool", "skill": "brewing" }
+  ],
+  "smith": [
+   { "kind": "axe", "type": "weapon" },
+   { "kind": "sword", "type": "weapon" },
+   { "kind": "warhammer", "type": "weapon" },
+   { "kind": "spear", "type": "weapon" },
+   { "kind": "shield", "type": "armour" },
+   { "kind": "helm", "type": "armour" },
+   { "kind": "pick", "type": "tool", "skill": "mining" },
+   { "kind": "woodsman's axe", "type": "tool", "skill": "woodcutting" }
+  ]
+ },
+ "materials": {
+  "craft": [ { "id": "oak", "word": "oak", "from": "wood" }, { "id": "granite", "word": "granite", "from": "stone" }, { "id": "silver-birch", "word": "birchwood", "from": "wood" }, { "id": "gold", "word": "gold", "from": "gold", "uses": 1, "value": 3 }, { "id": "gems", "word": "jewelled", "from": "gems", "uses": 1, "value": 4 } ],
+  "smith": [ { "id": "iron", "word": "iron", "from": "ore" }, { "id": "steel", "word": "steel", "from": "ore" }, { "id": "gold", "word": "gold-chased", "from": "gold", "uses": 1, "value": 3 } ]
+ },
+ "quality": [ { "id": "fine", "word": "fine", "min": 0 }, { "id": "masterwork", "word": "masterwork", "min": 7 }, { "id": "legendary", "word": "legendary", "min": 9.5 } ],
+ "gentleGloss": "blood|gore|death|kill|murder|eater|stealer|slaughter|corpse|flay|torture|hate|cruel",
+ "fallback": {
+  "words": ["Brakkor", "Thundrel", "Ostwyn", "Kelmara", "Durnhal", "Sefira", "Haldis", "Ormund", "Vessa", "Tamlin", "Gorvik", "Ilsabet"],
+  "glosses": ["the deep", "first light", "the hearth", "the long road", "stone", "the river", "song", "patience", "the mountain", "courage", "spring", "the old kings"]
+ }
+}

@@ -156,7 +156,6 @@ export function newYear(S) {
 export function passOn(S, p) {
   const C = citizens(S).filter(q => q !== p);
   const close = C.filter(q => (q.rel[p.id]?.warmth || 0) > 25 || q.partner === p.id || (p.kids || []).includes(q.id) || (q.kids || []).includes(p.id));
-  if (p.heirloom) S.passHeirloom?.(p, close);
   if (S.mode === 'normal') {
     p.gone = true; p.dead = true; p.diedOld = true; fx(S, 'fall', p.cell, { who: p.id });
     log(S, `${p.name} died peacefully in their sleep, aged ${Math.round(p.age)}.`, 'bad', p.cell, p.id);
@@ -164,10 +163,12 @@ export function passOn(S, p) {
     for (const q of C) if (!close.includes(q)) think(S, q, 'elder_passed', p.short);
     if (p.partner) { const q = S.people.find(x => x.id === p.partner); if (q) { q.partner = 0; q.married = false; q.widowed = p.id; } }
     (S.remembered ||= []).push({ id: p.id, name: p.name, short: p.short, race: p.race, age: Math.round(p.age), day: S.day, how: 'old age' });
+    S.settleArtefacts?.();
     S.raiseFuneral?.(p);
   } else {
     p.leaving = true; p.task = null; p.path = null; p.retired = true;
     const home = S.rng.pick(S.data.talk.homes);
+    S.settleArtefacts?.();
     log(S, `${p.short} has gone to spend their last years with kin in ${home}. They leave with a full pack and a long goodbye.`, 'info', p.cell, p.id);
     for (const q of close) think(S, q, 'elder_farewell', p.short);
     if (p.partner) { const q = S.people.find(x => x.id === p.partner); if (q && !isElder(S, q)) { q.partner = 0; q.married = false; } else if (q) { q.leaving = true; q.task = null; q.path = null; q.retired = true; } }

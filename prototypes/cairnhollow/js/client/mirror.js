@@ -31,6 +31,7 @@ export function createMirror() {
     if (m.items) { M.items = m.items; M.itemAt = new Map(m.items.map(it => [it.cell, it])); M.itemsDirty = true; }
     if (m.rooms) { M.rooms = m.rooms; M.roomsDirty = true; M.roomsVersion = (M.roomsVersion || 0) + 1; }
     if (m.orders) { M.orders = m.orders; M.orderAt = new Map(m.orders.map(o => [o.cell, o])); M.ordersDirty = true; }
+    if (m.arts) { M.arts = m.arts; M.artsDirty = true; }
     if (m.trees) { M.trees = m.trees; M.treeAt = new Map(m.trees.map(t => [t.cell, t])); M.treesDirty = true; }
     if (m.cells) M.cellsVersion = (M.cellsVersion || 0) + 1;
     if (m.cells) for (const [c, mat, fl, st, rm] of m.cells) {

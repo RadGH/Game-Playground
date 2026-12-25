@@ -1,8 +1,8 @@
 # Girderfall
 
-**Status:** R1 stage (a) built 2026-12-25 (not published: the lead publishes). 38 jobs in six chapters (First Jobs 10, Docklands 5, Rail Yards 6, Stadium Quarter 6, Power Station 6, Skyline 5 with towers up to 50 storeys / 175 m), a chapter picker with rendered pictures, replays at real speed with slow motion only round the big moments (Skip, 1x / 2x, tap to skip). Earlier R1 stages: cutters always cut + Line / Whole floor placing, rendered job cards, the aimed wrecking ball. The driven machines exist in code but are switched OFF (`js/rules/vehicles.js` VEHICLES_ON).
+**Status:** R1 stage 5 built 2026-12-25 (not published: the lead publishes). The driven machines are ON (bulldozer, high-reach excavator, demolition robot, ball-and-chain crane on tracks, dump truck): pick one and drive it with a chase camera (touch sticks + Work, keys, controller), hire by the second. 45 jobs in seven chapters (First Jobs 10, Docklands 6, Rail Yards 6, Stadium Quarter 6, Power Station 6, Skyline 5, Machine Yard 6 — the last all machines). Skyscrapers have a curtain wall (mirror glass, mullions that fade with distance, lit crowns) and the city stays lower round them; a sandbox-only site, Skyscraper Yard. Earlier R1 stages: cutters + Line / Whole floor, rendered job cards, the aimed wrecking ball, five chapters, 50-storey towers, quick replays.
 **Play:** http://localhost:8401/prototypes/girderfall/ on this PC (LAN http://192.168.1.111:8401/prototypes/girderfall/); live at https://games.radgh.com/girderfall/ once published.
-**Next:** R1 stage 5: the driven machines (bulldozer, high-reach excavator, robot, ball crane on tracks, dump truck): switch VEHICLES_ON on and re-run tools/make-levels.mjs, and the machine versions of 11 jobs and Clear the Quay come back. Then R1 checks. Rounds in `docs/PLAN.md`; checklist `agent/girderfall-checklist.md`.
+**Next:** R1 checks on a real iPhone (the machines on touch); a pile driver and a cherry picker (not built: see Chapters and machines); then R1b in docs/PLAN.md. Checklist `agent/girderfall-checklist.md`.
 **Parked:** cloud saves and the shared account (R4), ropes that wrap round corners (R2), a physical iPhone check (every browser check was Chromium at phone size on this PC).
 
 A 3D demolition game with real physics. Owner request, rulings and the round plan: [docs/PLAN.md](docs/PLAN.md); research:
@@ -13,10 +13,28 @@ A 3D demolition game with real physics. Owner request, rulings and the round pla
 - `data/levels.json` is written by `tools/make-levels.mjs` (chapter 1 kept as it was; chapters 2-6 as code), then
   `tools/tune-pars.mjs` sets budgets and star lines from what the test plans spend (never more than the kit costs), then
   `tools/render-cards.mjs --only <ids>` renders the card pictures (heavy-job lock).
-- **The machine switch**: `VEHICLES_ON` in `js/rules/vehicles.js` is `false` until the machines are finished. While it is
-  off, make-levels writes each job's `plain` version (no machine on site, a kit of charges / cutters instead) and leaves out
-  jobs marked `machinesOnly` (Clear the Quay); the page drops any machine it is given; `tests/rules.test.mjs` fails if a
-  job or chapter mentions one. The machine versions' test plans are kept in `tests/solutions.mjs` `MACHINE_SOLUTIONS`.
+- **The machines** (`js/rules/vehicles.js` data, `js/sim/sim.js` addVehicle / tickVehicles / strike, `js/render/vehicles.js`
+  models): each is one heavy Jolt body steered by its speed, its push limited (a wall it cannot move stops it); the
+  excavator and robot carry a head the physics moves (breaker: breaks masonry and bends steel; shears: cut steel and wood),
+  the ball crane a ball on a rope (the aimed swing), the truck a bed (Load takes the rubble in front of it). Hire per
+  second worked. `VEHICLES_ON` is the switch (on since stage 5): with it off, make-levels writes each job's `plain`
+  version and leaves out `machinesOnly` jobs. Machine plans: `tests/solutions.mjs` `MACHINE_SOLUTIONS`.
+- **Machine models**: shapes made in code and merged per material (about 10-15 draws a machine): extruded side profiles
+  (dozer hood and curved blade, counterweights, shear jaws), rounded boxes, tubes, a welded lattice boom; own fleet paint
+  (chips, scratches, streaks) with mud rising from the ground in the vertex colour; a decal with the fleet number; track
+  shoes that run round the loop (each side at its own speed when it turns); hydraulic rams that follow the boom; tyres
+  with tread; lamps, a beacon, a pool of lamplight while it works (not on Low), exhaust that turns black under load, dust.
+  The chase camera sits behind and to the left (three-quarter view) and stands further back on an upright phone.
+- **Not built**: a pile driver and a cherry picker (the brief said if time allows; left off rather than shipped half-done).
+- **Machine Yard** (`mach-*`): six machines-only jobs — Timber Row (bulldozer), Bus Depot (excavator), Loading Deck
+  (robot), Brick Mill (ball crane), Gate Crasher (dump truck, keep the office), The Whole Fleet (three machines). It is
+  the seventh chapter, after Skyline, so no chapter that was open before closes.
+- **Skyscraper glass** (`view.js` curtainMesh): tower panes (`curtain: true` from blueprint `tower`) draw with their own
+  shader — mirror glass, mullions and transoms drawn per pixel that fade to their average once thinner than a pixel and
+  out past ~70-260 m, see-through near and nearly solid far, an opaque spandrel at each floor, a few panes lit at dusk;
+  a crown (parapet, corner fins, plant room, a band of light) on towers of 16 storeys or more (`crown: false` to skip).
+  Round a tall site the backdrop city is capped at 30-90 % of the tallest tower.
+- **Sandbox-only sites**: `book.sandbox` in levels.json (make-levels `SANDBOX`), listed first in the sandbox's site list.
 - **High-rises** (`tower` module): the lowest storeys are real parts; above them the tower is rigid segments of four
   storeys that burst into their plates, columns and core when hit hard or blasted, so a 50-storey tower simulates about
   as cheaply as a small one. Sim step in node over each whole test plan: Skyline median 0.9-2.5 ms, 95th percentile

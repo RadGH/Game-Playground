@@ -50,7 +50,7 @@ async function boot() {
   const [book, tools, materials, T] = await Promise.all([get('levels.json'), get('tools.json'), get('materials.json'), loadTuning(new URL('../data/tuning.json', import.meta.url), { game: 'girderfall' })]);
   // (the machines are behind a switch until they are finished: with it off no site ever gets one)
   if (!VEHICLES_ON) book.jobs = book.jobs.filter(j => !j.machinesOnly).map(j => (j.site.vehicles ? { ...j, site: { ...j.site, vehicles: undefined } } : j));
-  app.jobs = book.jobs; app.chapters = book.chapters || [{ id: 'first', name: 'Jobs', blurb: '', art: book.jobs[0].id }]; app.chapter = null; app.tools = tools; app.tuning = T;
+  app.jobs = book.jobs; app.sandboxSites = (book.sandbox || []).map(j => (VEHICLES_ON || !j.site.vehicles ? j : { ...j, site: { ...j.site, vehicles: undefined } })); app.chapters = book.chapters || [{ id: 'first', name: 'Jobs', blurb: '', art: book.jobs[0].id }]; app.chapter = null; app.tools = tools; app.tuning = T;
   app.saves = createSaves(); app.save = app.saves.load(); app.settings = app.save.settings;
   app.persist = () => app.saves.write(app.save);
   app.nextJob = () => nextJob(app.jobs, app.save);
@@ -115,7 +115,7 @@ async function boot() {
   // ---- a job
   const siteOf = level => ({ ...level.site, watch: level.goals.filter(g => g.type === 'below').map(g => ({ building: g.building, line: g.line })) });
   app.startJob = async (id, { sandbox = false, brief = true } = {}) => {
-    const level = app.jobs.find(j => j.id === id) || app.jobs[0];
+    const level = app.jobs.find(j => j.id === id) || (sandbox && app.sandboxSites.find(j => j.id === id)) || app.jobs[0];
     if (!sandbox && !openJobs(app.jobs, app.save).has(level.id)) return false;
     stopHolds(); app.replaying = null; screens.replay(false);
     app.sandbox = sandbox ? level.id : null;
@@ -140,7 +140,7 @@ async function boot() {
     view.reset({ half: level.half || 34, look: level.look || 'golden', seed: app.jobs.indexOf(level) + 3, goals: app.sandbox ? [] : level.goals, zones: level.site.zones || [], tall: level.tall || 0 });
     view.fx.muted = quiet; view.apply(m.events); view.snapPoses(m.poses); view.setExtras(m.extras); view.markGoals(); view.fx.muted = false;
   }
-  const coach = when => { const J = app.job, c = J?.level.coach; if (!c || app.sandbox) return; const i = c.findIndex(s => s.when === when); if (i >= J.coach || when === 'start') { J.coach = i + 1; screens.coach(c[i]?.text || ''); } };
+  const coach = when => { const J = app.job, c = J?.level.coach; if (!c || app.sandbox) return; const i = c.findIndex(s => s.when === when); if (i < 0 && when === 'drive') { screens.coach(''); return; }  /* (the machine is taken: 'tap it to drive it' has done its job) */ if (i >= J.coach || when === 'start') { J.coach = i + 1; screens.coach(c[i]?.text || ''); } };
 
   // ---- what the worker reports
   function onFrame(m) {

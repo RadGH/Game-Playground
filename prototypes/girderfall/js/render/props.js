@@ -47,7 +47,7 @@ const seedAttr = (mesh, n, r = Math.random) => { const a = new Float32Array(n * 
 
 /** The ground, the site and the city around it. Returns { group, setLook(look), dispose() }. */
 const HIDE = new THREE.Matrix4().makeScale(0, 0, 0);
-export function createBackdrop(tex, { half = 34, seed = 7 } = {}) {
+export function createBackdrop(tex, { half = 34, seed = 7, tall = 0 } = {}) {
   const group = new THREE.Group(), R = rnd(seed), M = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color();
   const own = [];
   const std = (t, extra = {}) => { const p = { roughness: 1, metalness: 0, ...extra }; for (const k of ['map', 'normalMap', 'roughnessMap']) if (t[k]) p[k] = t[k]; const m = new THREE.MeshStandardMaterial(p); own.push(m); return m; };
@@ -87,11 +87,12 @@ export function createBackdrop(tex, { half = 34, seed = 7 } = {}) {
     const ring = Math.max(Math.abs(bx), Math.abs(bz)) - reach, cx = bx * BLOCK, cz = bz * BLOCK;
     if (ring > 3 && R() < 0.25 + ring * 0.05) continue;                         // gaps further out
     // one to three buildings on a block
-    const n = R() < 0.45 ? 1 : R() < 0.7 ? 2 : 3, tall = Math.min(1, ring / 6);
+    const n = R() < 0.45 ? 1 : R() < 0.7 ? 2 : 3, far = Math.min(1, ring / 6);
     for (let k = 0; k < n; k++) {
       const kind = Math.floor(R() * 4), mesh = cities[ring < 2 && kind === 2 ? 0 : kind]; if (mesh.count >= NB) continue;
       const w = n === 1 ? 24 + R() * 6 : 11 + R() * 4, d = n === 3 ? 11 + R() * 4 : 24 + R() * 6, ox = n === 1 ? 0 : (k === 0 ? -8 : k === 1 ? 8 : 0), oz = n === 3 ? (k === 2 ? 8 : -8) : 0;
-      const h = (8 + R() * 14 + tall * (20 + R() * R() * 150)) * (kind === 3 ? 0.5 : 1) * (kind === 2 ? 1.4 : 1);
+      let h = (8 + R() * 14 + far * (20 + R() * R() * 150)) * (kind === 3 ? 0.5 : 1) * (kind === 2 ? 1.4 : 1);
+      if (tall > 60) h = Math.min(h, tall * (0.3 + 0.06 * ring));          // (round a skyscraper site the city stays lower near by, so the towers on the site lead the skyline)
       put(mesh, mesh.count, cx + ox, h / 2, cz + oz, n === 3 && k === 2 ? 26 : w, h, n === 3 && k === 2 ? 11 : d);
       { const bw = (n === 3 && k === 2 ? 26 : w) / 2 + 0.6, bd = (n === 3 && k === 2 ? 11 : d) / 2 + 0.6; blocks.push({ mesh, i: mesh.count, roof: [], r0: roofs.count, min: [cx + ox - bw, 0, cz + oz - bd], max: [cx + ox + bw, h + 4, cz + oz + bd], hid: false, m: null, rm: [] }); }
       const g = 0.3 + R() * 0.3, wm = R() * 0.07; mesh.setColorAt(mesh.count++, c.setRGB(g + wm, g + wm * 0.5, g));

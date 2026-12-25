@@ -147,7 +147,7 @@ const MODULES = {
           const c = Math.max(1, Math.round(len / (mod.pane || 3.2))), pl = len / c;
           for (let i = 0; i < c; i++) {
             const along = -len / 2 + pl * (i + 0.5), at = axis === 2 ? [ox + w / 2 + along, yb + gh / 2, oz + (face < 0 ? 0.04 : d - 0.04)] : [ox + (face < 0 ? 0.04 : w - 0.04), yb + gh / 2, oz + d / 2 + along];
-            out.panes.push({ host: plate, other, at, size: axis === 2 ? [pl - 0.12, gh, 0] : [0, gh, pl - 0.12], axis, face, storey: k });
+            out.panes.push({ host: plate, other, at, size: axis === 2 ? [pl - 0.12, gh, 0] : [0, gh, pl - 0.12], axis, face, storey: k, curtain: true });
             if (i > 0) out.decor.push({ host: plate, kind: 'trim', at: axis === 2 ? [at[0] - pl / 2, at[1], at[2]] : [at[0], at[1], at[2] - pl / 2], size: axis === 2 ? [0.12, gh, 0.16] : [0.16, gh, 0.12] });
           }
         }
@@ -159,6 +159,18 @@ const MODULES = {
         if (below != null && (real || k % 2 === 0)) for (const [qx, qz] of [[0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8]]) out.dress(below, [ox + w * qx, yb, oz + d * qz], [w * 0.36, d * 0.36], k * 17 + qx * 9 + qz * 5);
       }
       below = plate;
+    }
+    // the crown of a high-rise: a parapet, corner fins that rise past the roof, a plant room, and a band of light round
+    // the top (decor riding the top floor; nothing that bears load)
+    if (mod.crown !== false && n >= 16 && below != null) {
+      const top = y0 + n * H, cx = ox + w / 2, cz = oz + d / 2, fin = Math.min(9, 2 + n * 0.14);
+      for (const [x, z, sx, sz] of [[cx, oz + 0.15, w, 0.3], [cx, oz + d - 0.15, w, 0.3], [ox + 0.15, cz, 0.3, d], [ox + w - 0.15, cz, 0.3, d]]) {
+        out.decor.push({ host: below, kind: 'shell', at: [x, top + 0.7, z], size: [sx, 1.4, sz] });
+        out.decor.push({ host: below, kind: 'light', at: [x, top + 1.46, z], size: [sx * 0.98 || 0.2, 0.1, sz * 0.98 || 0.2] });
+      }
+      for (const [x, z] of [[ox + 0.4, oz + 0.4], [ox + w - 0.4, oz + 0.4], [ox + 0.4, oz + d - 0.4], [ox + w - 0.4, oz + d - 0.4]]) out.decor.push({ host: below, kind: 'shell', at: [x, top + fin / 2, z], size: [0.8, fin, 0.8] });
+      out.decor.push({ host: below, kind: 'shell', at: [cx, top + 1.6, cz], size: [w * 0.46, 3.2, d * 0.4] });
+      out.decor.push({ host: below, kind: 'trim', at: [cx, top + 3.3, cz], size: [w * 0.5, 0.2, d * 0.44] });
     }
   },
   /** A round shell of blocks (a silo, a tank, a cooling tower): `sides` blocks a course, every other course turned half

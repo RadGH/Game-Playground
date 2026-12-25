@@ -794,12 +794,12 @@
    "chapter": "first"
   },
   {
-   "budget": 1800,
-   "par": [1700, 1700],
+   "budget": 900,
+   "par": [600, 450],
    "id": "dock-shed",
    "chapter": "dock",
    "name": "Customs Shed",
-   "brief": "A long brick shed on the quay. Its roof rests on every solid wall panel: break the foot of each one and it all comes in.",
+   "brief": "A long brick shed on the quay. No charges today: take the bulldozer straight through it.",
    "look": "day",
    "half": 34,
    "site": {
@@ -824,6 +824,14 @@
        }
       ]
      }
+    ],
+    "vehicles": [
+     {
+      "id": "dozer",
+      "kind": "dozer",
+      "at": [-19, -2.2],
+      "angle": 0
+     }
     ]
    },
    "goals": [
@@ -833,21 +841,25 @@
      "allow": 0.3
     }
    ],
-   "tools": {
-    "charge": 12
-   },
+   "tools": {},
    "camera": {
     "yaw": 0.5,
     "pitch": 0.3
-   }
+   },
+   "coach": [
+    {
+     "when": "start",
+     "text": "Tap the bulldozer to drive it. Push it straight through the walls."
+    }
+   ]
   },
   {
-   "budget": 3150,
-   "par": [3050, 3050],
+   "budget": 600,
+   "par": [350, 250],
    "id": "dock-row",
    "chapter": "dock",
    "name": "Bonded Row",
-   "brief": "Three stores in a row, all to go. Each roof rests on every solid wall panel that reaches the ground.",
+   "brief": "Three stores in a row, all to go. A bulldozer and a few charges.",
    "look": "golden",
    "half": 36,
    "site": {
@@ -912,6 +924,14 @@
        }
       ]
      }
+    ],
+    "vehicles": [
+     {
+      "id": "dozer",
+      "kind": "dozer",
+      "at": [-30, -1.6],
+      "angle": 0
+     }
     ]
    },
    "goals": [
@@ -932,7 +952,7 @@
     }
    ],
    "tools": {
-    "charge": 21
+    "charge": 6
    },
    "camera": {
     "yaw": 0.35,
@@ -1107,12 +1127,110 @@
    }
   },
   {
+   "budget": 5100,
+   "par": [3850, 3100],
+   "id": "dock-quay",
+   "chapter": "dock",
+   "name": "Clear the Quay",
+   "brief": "The stack can only fall across the quay road, and the road must be open again tonight. Fell it, then load the rubble on the truck or push it off with the bulldozer.",
+   "look": "dusk",
+   "half": 38,
+   "site": {
+    "buildings": [
+     {
+      "id": "stack",
+      "name": "the stack",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "stack",
+        "at": [0, 5],
+        "side": 2.7,
+        "thick": 0.6,
+        "course": 1.2,
+        "height": 12,
+        "taper": 0.03,
+        "material": "brick"
+       }
+      ]
+     },
+     {
+      "id": "office",
+      "name": "the harbour office",
+      "role": "protect",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [-5, 10],
+        "size": [10, 6],
+        "storeys": 2,
+        "height": 3,
+        "wall": "brick",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1.6,
+        "panel": 2.2
+       }
+      ]
+     }
+    ],
+    "zones": [
+     {
+      "id": "road",
+      "name": "the quay road",
+      "min": [-26, -9],
+      "max": [26, -1]
+     }
+    ],
+    "vehicles": [
+     {
+      "id": "truck",
+      "kind": "truck",
+      "at": [-24, -5],
+      "angle": 0
+     },
+     {
+      "id": "dozer",
+      "kind": "dozer",
+      "at": [22, -5],
+      "angle": 180
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "stack",
+     "line": 4,
+     "allow": 0.1
+    },
+    {
+     "type": "protect",
+     "building": "office",
+     "keep": 0.9
+    },
+    {
+     "type": "clear",
+     "building": "road",
+     "allow": 12
+    }
+   ],
+   "tools": {
+    "charge": 2
+   },
+   "camera": {
+    "yaw": 0.25,
+    "pitch": 0.42
+   }
+  },
+  {
    "budget": 4600,
    "par": [3500, 2850],
    "id": "dock-cold",
    "chapter": "dock",
    "name": "Cold Store",
-   "brief": "Four floors of concrete and brick, and a tower crane with a ball. Swing low, at the columns.",
+   "brief": "Four floors of concrete and brick. A tower crane with a ball, a bulldozer for what is left.",
    "look": "golden",
    "half": 38,
    "site": {
@@ -1154,6 +1272,14 @@
       "ball": 2.2,
       "mass": 9000
      }
+    ],
+    "vehicles": [
+     {
+      "id": "dozer",
+      "kind": "dozer",
+      "at": [-20, 4],
+      "angle": 0
+     }
     ]
    },
    "goals": [
@@ -1173,12 +1299,12 @@
    }
   },
   {
-   "budget": 1800,
-   "par": [1700, 1550],
+   "budget": 1200,
+   "par": [850, 650],
    "id": "yard-works",
    "chapter": "yard",
    "name": "Signal Works",
-   "brief": "Concrete and brick, three floors. Charges on one floor of columns, and the floors above come down on it.",
+   "brief": "Concrete and brick, three floors. The excavator reaches every column from where it stands: hold Work to hammer.",
    "look": "day",
    "half": 34,
    "site": {
@@ -1207,6 +1333,14 @@
        }
       ]
      }
+    ],
+    "vehicles": [
+     {
+      "id": "digger",
+      "kind": "excavator",
+      "at": [-9, 0],
+      "angle": 0
+     }
     ]
    },
    "goals": [
@@ -1217,21 +1351,25 @@
      "allow": 0.15
     }
    ],
-   "tools": {
-    "charge": 12
-   },
+   "tools": {},
    "camera": {
     "yaw": 0.45,
     "pitch": 0.28
-   }
+   },
+   "coach": [
+    {
+     "when": "start",
+     "text": "Tap the excavator to drive it. Put the end of the boom on a column and hold Work."
+    }
+   ]
   },
   {
-   "budget": 900,
-   "par": [800, 750],
+   "budget": 600,
+   "par": [350, 250],
    "id": "yard-water",
    "chapter": "yard",
    "name": "Water Tower",
-   "brief": "A concrete tank on four steel legs. Cut the two legs on one side and it tips that way.",
+   "brief": "A concrete tank on steel legs. The breaker only bends steel: change to the shears and cut two legs.",
    "look": "golden",
    "half": 34,
    "site": {
@@ -1266,6 +1404,14 @@
        }
       ]
      }
+    ],
+    "vehicles": [
+     {
+      "id": "digger",
+      "kind": "excavator",
+      "at": [-14, 0],
+      "angle": 0
+     }
     ]
    },
    "goals": [
@@ -1276,9 +1422,7 @@
      "allow": 0.15
     }
    ],
-   "tools": {
-    "cutter": 3
-   },
+   "tools": {},
    "camera": {
     "yaw": 0.6,
     "pitch": 0.18
@@ -1337,6 +1481,14 @@
        }
       ]
      }
+    ],
+    "vehicles": [
+     {
+      "id": "digger",
+      "kind": "excavator",
+      "at": [0, -14],
+      "angle": 90
+     }
     ]
    },
    "goals": [
@@ -1355,12 +1507,12 @@
    }
   },
   {
-   "budget": 4800,
-   "par": [4700, 4700],
+   "budget": 3900,
+   "par": [2950, 2350],
    "id": "yard-shed",
    "chapter": "yard",
    "name": "Engine Shed",
-   "brief": "A steel frame under brick. The brick holds it up as much as the steel: cutters for the columns, charges for the walls.",
+   "brief": "A steel frame under brick. Shears for the columns, the breaker for the walls.",
    "look": "golden",
    "half": 36,
    "site": {
@@ -1383,6 +1535,14 @@
        }
       ]
      }
+    ],
+    "vehicles": [
+     {
+      "id": "digger",
+      "kind": "excavator",
+      "at": [-14, 0],
+      "angle": 0
+     }
     ]
    },
    "goals": [
@@ -1393,8 +1553,7 @@
     }
    ],
    "tools": {
-    "cutter": 12,
-    "charge": 8
+    "charge": 2
    },
    "camera": {
     "yaw": 0.5,
@@ -1540,6 +1699,14 @@
        }
       ]
      }
+    ],
+    "vehicles": [
+     {
+      "id": "digger",
+      "kind": "excavator",
+      "at": [-6, -15],
+      "angle": 90
+     }
     ]
    },
    "goals": [
@@ -1565,12 +1732,12 @@
    }
   },
   {
-   "budget": 3600,
-   "par": [3500, 3400],
+   "budget": 5100,
+   "par": [3950, 3150],
    "id": "stad-stand",
    "chapter": "stad",
    "name": "North Stand",
-   "brief": "A concrete stand in three steps. Take the columns under the tall end and the steps fold.",
+   "brief": "A concrete stand in three steps. The robot is small enough to drive in underneath: break the columns from below.",
    "look": "golden",
    "half": 38,
    "site": {
@@ -1622,6 +1789,14 @@
        }
       ]
      }
+    ],
+    "vehicles": [
+     {
+      "id": "robot",
+      "kind": "robot",
+      "at": [-16, 4.6],
+      "angle": 0
+     }
     ]
    },
    "goals": [
@@ -1632,12 +1807,18 @@
     }
    ],
    "tools": {
-    "charge": 24
+    "charge": 10
    },
    "camera": {
     "yaw": 0.6,
     "pitch": 0.26
-   }
+   },
+   "coach": [
+    {
+     "when": "start",
+     "text": "Tap the robot to drive it. It fits under the floors: park by a column and hold Work."
+    }
+   ]
   },
   {
    "budget": 2700,
@@ -1677,6 +1858,14 @@
         "dress": false
        }
       ]
+     }
+    ],
+    "vehicles": [
+     {
+      "id": "robot",
+      "kind": "robot",
+      "at": [-15, 0],
+      "angle": 0
      }
     ]
    },
@@ -1828,12 +2017,12 @@
    }
   },
   {
-   "budget": 1200,
-   "par": [1100, 1050],
+   "budget": 1700,
+   "par": [1250, 1000],
    "id": "stad-hall",
    "chapter": "stad",
    "name": "Ticket Hall",
-   "brief": "Two floors of brick. Charges low on the walls, all round.",
+   "brief": "Two floors of brick. Drive the ball crane up to it: the path shows where the ball will go.",
    "look": "golden",
    "half": 36,
    "site": {
@@ -1858,6 +2047,14 @@
        }
       ]
      }
+    ],
+    "vehicles": [
+     {
+      "id": "ball",
+      "kind": "crawler",
+      "at": [-18, 0],
+      "angle": 0
+     }
     ]
    },
    "goals": [
@@ -1868,12 +2065,18 @@
     }
    ],
    "tools": {
-    "charge": 8
+    "charge": 2
    },
    "camera": {
     "yaw": 0.5,
     "pitch": 0.3
-   }
+   },
+   "coach": [
+    {
+     "when": "start",
+     "text": "Tap the ball crane to drive it. Stop with the end of the boom over the wall, then Swing."
+    }
+   ]
   },
   {
    "budget": 1200,
@@ -1999,6 +2202,20 @@
         "material": "concrete"
        }
       ]
+     }
+    ],
+    "vehicles": [
+     {
+      "id": "ball",
+      "kind": "crawler",
+      "at": [-26, 0],
+      "angle": 0
+     },
+     {
+      "id": "robot",
+      "kind": "robot",
+      "at": [-14, -14],
+      "angle": 45
      }
     ]
    },
@@ -2155,12 +2372,12 @@
    }
   },
   {
-   "budget": 2900,
-   "par": [2150, 1750],
+   "budget": 9200,
+   "par": [7150, 5800],
    "id": "power-hall",
    "chapter": "power",
    "name": "Turbine Hall",
-   "brief": "A long hall of steel and glass on two rows of columns. Cut one row and it folds over.",
+   "brief": "A long hall of steel and glass. The excavator has the shears for it.",
    "look": "golden",
    "half": 42,
    "site": {
@@ -2182,6 +2399,14 @@
        }
       ]
      }
+    ],
+    "vehicles": [
+     {
+      "id": "digger",
+      "kind": "excavator",
+      "at": [-18, 0],
+      "angle": 0
+     }
     ]
    },
    "goals": [
@@ -2192,7 +2417,7 @@
     }
    ],
    "tools": {
-    "cutter": 10
+    "cutter": 4
    },
    "camera": {
     "yaw": 0.45,
@@ -2320,7 +2545,7 @@
    "id": "power-boiler",
    "chapter": "power",
    "name": "Boiler House",
-   "brief": "Six floors of concrete, and its chimney. The crane and its ball, and a few charges.",
+   "brief": "Six floors of concrete, and its chimney. The crane and the bulldozer are yours.",
    "look": "golden",
    "half": 42,
    "site": {
@@ -2378,6 +2603,14 @@
       "rope": 26,
       "ball": 2.2,
       "mass": 9000
+     }
+    ],
+    "vehicles": [
+     {
+      "id": "dozer",
+      "kind": "dozer",
+      "at": [-20, 5],
+      "angle": 0
      }
     ]
    },
@@ -2468,6 +2701,14 @@
         "material": "brick"
        }
       ]
+     }
+    ],
+    "vehicles": [
+     {
+      "id": "digger",
+      "kind": "excavator",
+      "at": [6, -16],
+      "angle": 90
      }
     ]
    },
@@ -2744,7 +2985,8 @@
         "storeys": 40,
         "height": 3.4,
         "detail": 3,
-        "segment": 4
+        "segment": 4,
+        "crown": false
        },
        {
         "kind": "tower",
@@ -2945,6 +3187,532 @@
     "cardZoom": 1.02,
     "cardPitch": 0.1
    }
+  },
+  {
+   "budget": 700,
+   "par": [400, 300],
+   "id": "mach-sheds",
+   "chapter": "mach",
+   "name": "Timber Row",
+   "brief": "Three timber sheds on the yard. Take the bulldozer through them, end to end.",
+   "look": "day",
+   "half": 36,
+   "site": {
+    "buildings": [
+     {
+      "id": "a",
+      "name": "the first shed",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [-20, -4],
+        "size": [9, 8],
+        "storeys": 1,
+        "height": 3.4,
+        "wall": "wood",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1.6,
+        "panel": 2.2
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "name": "the middle shed",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [-4.5, -4],
+        "size": [9, 8],
+        "storeys": 1,
+        "height": 3.8,
+        "wall": "wood",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 2,
+        "panel": 2.2
+       }
+      ]
+     },
+     {
+      "id": "c",
+      "name": "the last shed",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [11, -4],
+        "size": [9, 8],
+        "storeys": 1,
+        "height": 3.4,
+        "wall": "wood",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1.6,
+        "panel": 2.2
+       }
+      ]
+     }
+    ],
+    "vehicles": [
+     {
+      "id": "dozer",
+      "kind": "dozer",
+      "at": [-30, 0],
+      "angle": 0
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "wreck",
+     "building": "a",
+     "allow": 0.35
+    },
+    {
+     "type": "wreck",
+     "building": "b",
+     "allow": 0.35
+    },
+    {
+     "type": "wreck",
+     "building": "c",
+     "allow": 0.35
+    }
+   ],
+   "tools": {},
+   "camera": {
+    "yaw": 0.4,
+    "pitch": 0.32
+   }
+  },
+  {
+   "budget": 2300,
+   "par": [1700, 1350],
+   "id": "mach-depot",
+   "chapter": "mach",
+   "name": "Bus Depot",
+   "brief": "Two floors of concrete and glass. Hammer the columns with the excavator until the roof is down.",
+   "look": "golden",
+   "half": 36,
+   "site": {
+    "buildings": [
+     {
+      "id": "depot",
+      "name": "the depot",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [0, -5],
+        "bays": [3, 2],
+        "bay": [5, 5],
+        "storeys": 2,
+        "height": 3.8,
+        "column": "concrete",
+        "beam": "concrete",
+        "floor": "concrete",
+        "skin": "glass",
+        "columnWidth": 0.5,
+        "beamWidth": 0.36,
+        "beamDepth": 0.42,
+        "dress": false
+       }
+      ]
+     }
+    ],
+    "vehicles": [
+     {
+      "id": "digger",
+      "kind": "excavator",
+      "at": [-10, 0],
+      "angle": 0
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "depot",
+     "line": 3,
+     "allow": 0.15
+    }
+   ],
+   "tools": {},
+   "camera": {
+    "yaw": 0.5,
+    "pitch": 0.26
+   }
+  },
+  {
+   "budget": 2800,
+   "par": [2050, 1650],
+   "id": "mach-deck",
+   "chapter": "mach",
+   "name": "Loading Deck",
+   "brief": "A low concrete deck on a forest of columns. Only the robot fits underneath.",
+   "look": "dusk",
+   "half": 34,
+   "site": {
+    "buildings": [
+     {
+      "id": "deck",
+      "name": "the deck",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-8, -2],
+        "bays": [4, 1],
+        "bay": [4, 4],
+        "storeys": 1,
+        "height": 2.8,
+        "column": "concrete",
+        "beam": "concrete",
+        "floor": "concrete",
+        "skin": null,
+        "columnWidth": 0.45,
+        "dress": false
+       }
+      ]
+     }
+    ],
+    "vehicles": [
+     {
+      "id": "robot",
+      "kind": "robot",
+      "at": [-14, 5.4],
+      "angle": 0
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "wreck",
+     "building": "deck",
+     "allow": 0.35
+    }
+   ],
+   "tools": {},
+   "camera": {
+    "yaw": 0.6,
+    "pitch": 0.3
+   }
+  },
+  {
+   "budget": 1500,
+   "par": [1000, 800],
+   "id": "mach-mill",
+   "chapter": "mach",
+   "name": "Brick Mill",
+   "brief": "Three floors of old brick. Bring the ball crane up and swing it through, wall after wall.",
+   "look": "golden",
+   "half": 38,
+   "site": {
+    "buildings": [
+     {
+      "id": "mill",
+      "name": "the mill",
+      "role": "target",
+      "strength": 1.5,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [-2, -4.5],
+        "size": [10, 9],
+        "storeys": 3,
+        "height": 3,
+        "wall": "brick",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1.6,
+        "panel": 2.2,
+        "def": {
+         "strength": 1.5
+        }
+       }
+      ]
+     }
+    ],
+    "vehicles": [
+     {
+      "id": "ball",
+      "kind": "crawler",
+      "at": [-20, 0],
+      "angle": 0
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "wreck",
+     "building": "mill",
+     "allow": 0.4
+    }
+   ],
+   "tools": {},
+   "camera": {
+    "yaw": 0.5,
+    "pitch": 0.24
+   }
+  },
+  {
+   "budget": 600,
+   "par": [350, 250],
+   "id": "mach-gate",
+   "chapter": "mach",
+   "name": "Gate Crasher",
+   "brief": "Three brick kiosks across the yard road, and the weighbridge office beside it stays. Get the truck up to speed and ram them.",
+   "look": "day",
+   "half": 40,
+   "site": {
+    "buildings": [
+     {
+      "id": "k1",
+      "name": "the first kiosk",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [-12, -2],
+        "size": [3, 4],
+        "storeys": 1,
+        "height": 2.6,
+        "wall": "brick",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1,
+        "panel": 2.2
+       }
+      ]
+     },
+     {
+      "id": "k2",
+      "name": "the second kiosk",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [0, -2],
+        "size": [3, 4],
+        "storeys": 1,
+        "height": 2.6,
+        "wall": "brick",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1,
+        "panel": 2.2
+       }
+      ]
+     },
+     {
+      "id": "k3",
+      "name": "the third kiosk",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [12, -2],
+        "size": [3, 4],
+        "storeys": 1,
+        "height": 2.6,
+        "wall": "brick",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1,
+        "panel": 2.2
+       }
+      ]
+     },
+     {
+      "id": "office",
+      "name": "the weighbridge office",
+      "role": "protect",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [-4, 8],
+        "size": [8, 5],
+        "storeys": 1,
+        "height": 3,
+        "wall": "brick",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1.6,
+        "panel": 2.2
+       }
+      ]
+     }
+    ],
+    "vehicles": [
+     {
+      "id": "truck",
+      "kind": "truck",
+      "at": [-30, 0],
+      "angle": 0
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "wreck",
+     "building": "k1",
+     "allow": 0.4
+    },
+    {
+     "type": "wreck",
+     "building": "k2",
+     "allow": 0.4
+    },
+    {
+     "type": "wreck",
+     "building": "k3",
+     "allow": 0.4
+    },
+    {
+     "type": "protect",
+     "building": "office",
+     "keep": 0.9
+    }
+   ],
+   "tools": {},
+   "camera": {
+    "yaw": 0.3,
+    "pitch": 0.32
+   }
+  },
+  {
+   "budget": 3800,
+   "par": [2900, 2350],
+   "id": "mach-fleet",
+   "chapter": "mach",
+   "name": "The Whole Fleet",
+   "brief": "A works, a store and a boiler house, and every machine in the yard. Pick the right one for each.",
+   "look": "dusk",
+   "half": 44,
+   "site": {
+    "buildings": [
+     {
+      "id": "works",
+      "name": "the works",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [8, -16],
+        "bays": [2, 2],
+        "bay": [4.5, 4],
+        "storeys": 3,
+        "height": 3.4,
+        "column": "concrete",
+        "beam": "concrete",
+        "floor": "concrete",
+        "skin": "brick",
+        "columnWidth": 0.5,
+        "beamWidth": 0.36,
+        "beamDepth": 0.4,
+        "dress": false
+       }
+      ]
+     },
+     {
+      "id": "store",
+      "name": "the store",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [-24, 8],
+        "size": [9, 8],
+        "storeys": 1,
+        "height": 3.6,
+        "wall": "brick",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1.6,
+        "panel": 2.2
+       }
+      ]
+     },
+     {
+      "id": "boiler",
+      "name": "the boiler house",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [10, 8],
+        "size": [9, 7],
+        "storeys": 2,
+        "height": 3,
+        "wall": "brick",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1.6,
+        "panel": 2.2
+       }
+      ]
+     }
+    ],
+    "vehicles": [
+     {
+      "id": "digger",
+      "kind": "excavator",
+      "at": [-6, -12],
+      "angle": 0
+     },
+     {
+      "id": "dozer",
+      "kind": "dozer",
+      "at": [-34, 12],
+      "angle": 0
+     },
+     {
+      "id": "ball",
+      "kind": "crawler",
+      "at": [-14, 2],
+      "angle": 0
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "works",
+     "line": 4,
+     "allow": 0.15
+    },
+    {
+     "type": "wreck",
+     "building": "store",
+     "allow": 0.35
+    },
+    {
+     "type": "wreck",
+     "building": "boiler",
+     "allow": 0.4
+    }
+   ],
+   "tools": {},
+   "camera": {
+    "yaw": 0.45,
+    "pitch": 0.3
+   }
   }
  ],
  "chapters": [
@@ -2957,30 +3725,30 @@
   {
    "id": "dock",
    "name": "Docklands",
-   "blurb": "Sheds, silos and a steel gantry on the old quay: round shells and long trusses.",
+   "blurb": "Sheds, silos and a gantry on the old quay. The bulldozer and the dump truck arrive.",
    "art": "dock-silos",
-   "brings": "Silos and steel trusses"
+   "brings": "Bulldozer and dump truck"
   },
   {
    "id": "yard",
    "name": "Rail Yards",
-   "blurb": "Bridges, a water tower, an engine shed and a viaduct: spans that only rest on their piers.",
+   "blurb": "Bridges, a water tower, engine sheds. The high-reach excavator breaks and cuts from the ground.",
    "art": "yard-water",
-   "brings": "Bridges on piers"
+   "brings": "High-reach excavator"
   },
   {
    "id": "stad",
    "name": "Stadium Quarter",
-   "blurb": "Stands, a car park, floodlight masts and a ring of concrete sixteen blocks round.",
+   "blurb": "Stands, a car park, floodlight masts. A robot that drives in under the floors, and a ball crane on tracks.",
    "art": "stad-stand",
-   "brings": "Lattice masts"
+   "brings": "Demolition robot and ball crane"
   },
   {
    "id": "power",
    "name": "Power Station",
-   "blurb": "Cooling towers, chimneys and the turbine hall: the big shapes.",
+   "blurb": "Cooling towers, chimneys and the turbine hall: the big shapes, and a machine on most of the sites.",
    "art": "power-cooling",
-   "brings": "Cooling towers"
+   "brings": "Every machine"
   },
   {
    "id": "sky",
@@ -2988,6 +3756,116 @@
    "blurb": "High-rises, up to fifty storeys, with neighbours close by. Cut low and stand well back.",
    "art": "sky-crown",
    "brings": "Skyscrapers"
+  },
+  {
+   "id": "mach",
+   "name": "Machine Yard",
+   "blurb": "Six jobs for the whole fleet: drive in, and break it all with the machines. No charges needed.",
+   "art": "mach-fleet",
+   "brings": "The whole fleet"
+  }
+ ],
+ "sandbox": [
+  {
+   "id": "sb-towers",
+   "name": "Skyscraper Yard",
+   "brief": "Three glass towers, forty-eight, thirty and twenty storeys, with the whole fleet parked at their feet.",
+   "look": "golden",
+   "half": 90,
+   "tall": 175,
+   "site": {
+    "buildings": [
+     {
+      "id": "big",
+      "name": "the big tower",
+      "role": "target",
+      "strength": 2,
+      "modules": [
+       {
+        "kind": "tower",
+        "at": [-26, -8],
+        "size": [16, 16],
+        "storeys": 48,
+        "height": 3.4,
+        "detail": 3,
+        "segment": 4
+       }
+      ]
+     },
+     {
+      "id": "mid",
+      "name": "the middle tower",
+      "role": "target",
+      "strength": 2,
+      "modules": [
+       {
+        "kind": "tower",
+        "at": [6, -24],
+        "size": [14, 14],
+        "storeys": 30,
+        "height": 3.4,
+        "detail": 3,
+        "segment": 4
+       }
+      ]
+     },
+     {
+      "id": "small",
+      "name": "the small tower",
+      "role": "target",
+      "strength": 2,
+      "modules": [
+       {
+        "kind": "tower",
+        "at": [8, 14],
+        "size": [12, 12],
+        "storeys": 20,
+        "height": 3.4,
+        "detail": 3,
+        "segment": 4
+       }
+      ]
+     }
+    ],
+    "vehicles": [
+     {
+      "id": "digger",
+      "kind": "excavator",
+      "at": [-12, 26],
+      "angle": -90
+     },
+     {
+      "id": "dozer",
+      "kind": "dozer",
+      "at": [-30, 26],
+      "angle": -60
+     },
+     {
+      "id": "ball",
+      "kind": "crawler",
+      "at": [30, 0],
+      "angle": 180
+     },
+     {
+      "id": "robot",
+      "kind": "robot",
+      "at": [-6, 10],
+      "angle": 180
+     },
+     {
+      "id": "truck",
+      "kind": "truck",
+      "at": [30, 30],
+      "angle": 180
+     }
+    ]
+   },
+   "goals": [],
+   "tools": {},
+   "camera": {
+    "yaw": 0.6,
+    "pitch": 0.1
+   }
   }
  ]
 }

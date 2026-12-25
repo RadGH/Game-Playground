@@ -244,3 +244,44 @@ body[data-mode="play"] .uk-toasts, body[data-mode="sandbox"] .uk-toasts { top: c
 .gf-tap.gf-go { background: var(--gf-amber); color: var(--gf-amber-ink) !important; border-color: #fff; min-width: 128px; font-size: 16px !important; }
 .gf-tap.gf-go:disabled { background: #2a313b; color: var(--gf-dim) !important; border-color: var(--gf-line); opacity: 1; }
 .gf-fine { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; flex-basis: 100%; }
+/* R1: the replay bar (speed, Skip, and how to skip by touch) */
+.gf-replay { gap: 8px; }
+.gf-replay button[data-act="replay-speed"] { min-width: 52px; padding: 0 10px; }
+.gf-replay small { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 7px; white-space: nowrap; font-size: 13px; color: #fff; text-shadow: 0 1px 4px #000; display: none; }
+body[data-device="touch"] .gf-replay small { display: block; }
+
+/* R1: chapters */
+.gf-joblist.chapters { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+.gf-chapter { display: flex; flex-direction: column; align-items: stretch; text-align: left; padding: 0; overflow: hidden; border-radius: 14px; border: 1px solid var(--gf-line); background: var(--gf-panel-solid); }
+.gf-chapter:hover:not(.locked) { border-color: var(--gf-amber); }
+.gf-chapter.locked { cursor: default !important; }
+.gf-chapter.locked .gf-pic { filter: saturate(.2) brightness(.5); }
+.gf-chapic { position: relative; flex: none; width: 100%; aspect-ratio: 16 / 7; overflow: hidden; display: block; background: #2a313b; }
+.gf-chapic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 35%, rgba(16, 19, 24, .92)); pointer-events: none; }
+.gf-chahead { position: absolute; left: 14px; right: 14px; bottom: 9px; z-index: 2; display: grid; gap: 0; }
+.gf-chahead small { color: var(--gf-amber); font: 600 13px var(--gf-head); letter-spacing: .2em; text-transform: uppercase; }
+.gf-chahead b { font: 700 30px/1.05 var(--gf-head); letter-spacing: .03em; text-transform: uppercase; color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, .7); }
+.gf-chatext { display: grid; gap: 8px; padding: 10px 14px 13px; }
+.gf-chatext em { font-style: normal; color: var(--gf-dim); font-size: 14.5px; line-height: 1.35; }
+.gf-chafoot { display: flex; align-items: center; gap: 10px; font-size: 13.5px; }
+.gf-chafoot b { font-weight: 600; white-space: nowrap; }
+.gf-chabar { flex: 1; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.gf-chabar i { display: block; height: 100%; background: var(--gf-amber); border-radius: 3px; }
+.gf-chastars { display: inline-flex; align-items: center; gap: 4px; color: var(--gf-amber); font-weight: 700; }
+.gf-brings { display: inline-flex; align-items: center; gap: 6px; justify-self: start; padding: 4px 10px; border-radius: 20px; background: rgba(255, 176, 32, .14); color: #ffd58a; font-size: 13px; font-weight: 600; }
+.gf-chatext .gf-lockline { display: inline-flex; align-items: center; gap: 6px; color: var(--gf-dim); font-size: 13.5px; }
+.gf-jobkit { display: inline-flex; gap: 6px; color: var(--gf-amber); margin-top: 2px; }
+/* R1: machines: the tag, the bar, the touch sticks */
+.gf-mark.vehicle { border-color: var(--gf-amber); min-width: 50px; height: 50px; left: -25px; top: -25px; border-radius: 25px; }
+.gf-keys { flex-basis: 100%; text-align: center; font-size: 13px; color: var(--gf-dim); }
+.gf-drive { position: absolute; left: 0; right: 0; bottom: calc(var(--gf-lowh, 150px) + 6px); z-index: 5; display: none; justify-content: space-between; align-items: flex-end; padding: 0 calc(var(--sr) + 14px) 0 calc(var(--sl) + 14px); pointer-events: none; }
+body[data-device="touch"] .gf-drive:not([hidden]) { display: flex; }
+.gf-stick { position: relative; width: 124px; height: 124px; border-radius: 50%; background: radial-gradient(circle, rgba(20, 23, 28, .5) 0 55%, rgba(20, 23, 28, .72) 100%); border: 2px solid rgba(255, 255, 255, .55); pointer-events: auto; touch-action: none; }
+.gf-stick i { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px; border-radius: 50%; background: var(--gf-amber); border: 2px solid #fff; box-shadow: 0 4px 12px rgba(0, 0, 0, .5); will-change: transform; }
+.gf-stick small { position: absolute; left: 0; right: 0; top: -22px; text-align: center; font: 600 13px var(--gf-head); letter-spacing: .14em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 4px #000; }
+.gf-drive:not(.arm) [data-stick="r"], .gf-drive:not(.arm) .gf-work { visibility: hidden; }
+.gf-work { width: 84px; height: 84px; margin: 0 6px 20px auto; border-radius: 50%; border: 2px solid #fff; background: var(--gf-red); color: #fff !important; display: grid; place-items: center; align-content: center; gap: 0; font: 700 13px var(--gf-head) !important; letter-spacing: .08em; text-transform: uppercase; pointer-events: auto; touch-action: none; box-shadow: 0 4px 0 rgba(0, 0, 0, .4); }
+.gf-work[data-held] { background: var(--gf-amber); color: var(--gf-amber-ink) !important; transform: translateY(3px); box-shadow: none; }
+body[data-driving][data-device="touch"] .gf-bar, body[data-driving][data-device="touch"] .gf-side, body[data-driving][data-device="touch"] .gf-coach { display: none; }
+/* (the replay bar sits just under the letterbox band, never behind it) */
+body.gf-replaying .gf-replay { top: calc(max(7vh, var(--st)) + 10px); }

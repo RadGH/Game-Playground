@@ -12,6 +12,8 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { makeTextures, girderGeometry } from './textures.js';
 import { arcPoint } from '../rules/crane.js';
+import { VEHICLES } from '../rules/vehicles.js';
+import { buildVehicle } from './vehicles.js';
 import { createFx, MAT_COLOR } from './fx.js';
 import { createBackdrop, metreMaterial, buildCrane, chargeMesh, ropeMesh, winchMesh, goalFrame, keepFrame } from './props.js';
 
@@ -97,16 +99,21 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
   makeGroup('girder', girderG, partMat(tex.steel, { metalness: 0.75, side: THREE.DoubleSide }, { scale: 0.83, bend: true }), 900, true);
   // glass, what stands behind it, and the office lights
   const glassMat = new THREE.MeshStandardMaterial({ map: tex.glass, transparent: true, depthWrite: false, metalness: 0.9, roughness: 0.04, envMapIntensity: 1.5, color: 0xffffff });
-  const paneMesh = new THREE.InstancedMesh(boxG, glassMat, 700); paneMesh.count = 0; paneMesh.frustumCulled = false; paneMesh.renderOrder = 10; paneMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(paneMesh);
-  const decorMesh = new THREE.InstancedMesh(boxG, new THREE.MeshStandardMaterial({ color: 0x4a4038, roughness: 0.8 }), 500); decorMesh.count = 0; decorMesh.frustumCulled = false; decorMesh.castShadow = false; decorMesh.receiveShadow = true; scene.add(decorMesh);
+  const PANES = 2600;
+  const paneMesh = new THREE.InstancedMesh(boxG, glassMat, PANES); paneMesh.count = 0; paneMesh.frustumCulled = false; paneMesh.renderOrder = 10; paneMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); scene.add(paneMesh);
+  const decorMesh = new THREE.InstancedMesh(boxG, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 }), 5200);
+  // the floors, columns and cores of a high-rise segment (the same concrete as real parts, riding the segment's body)
+  const shellMesh = new THREE.InstancedMesh(boxG.clone(), partMat(tex.concrete, { color: 0xd6d2ca }), 1600); shellMesh.geometry.setAttribute('aSeed', new THREE.InstancedBufferAttribute(new Float32Array(3200).fill(1.7), 2)); shellMesh.count = 0; shellMesh.frustumCulled = false; shellMesh.castShadow = shellMesh.receiveShadow = true; scene.add(shellMesh); decorMesh.count = 0; decorMesh.frustumCulled = false; decorMesh.castShadow = false; decorMesh.receiveShadow = true; scene.add(decorMesh);
   const lightMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
-  const lightMesh = new THREE.InstancedMesh(boxG, lightMat, 400); lightMesh.count = 0; lightMesh.frustumCulled = false; lightMesh.setColorAt(0, new THREE.Color(1, 1, 1)); scene.add(lightMesh);
+  const lightMesh = new THREE.InstancedMesh(boxG, lightMat, 1800); lightMesh.count = 0; lightMesh.frustumCulled = false; lightMesh.setColorAt(0, new THREE.Color(1, 1, 1)); scene.add(lightMesh);
   const ballMat = new THREE.MeshStandardMaterial({ map: tex.steel.map, normalMap: tex.steel.normalMap, roughnessMap: tex.steel.roughnessMap, metalness: 0.85, roughness: 1, color: 0x8a8f96 });
   const ballGeo = new THREE.SphereGeometry(0.5, 28, 18);
 
   const M4 = new THREE.Matrix4(), V = new THREE.Vector3(), S = new THREE.Vector3(), Qt = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), C = new THREE.Color(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
   let backdrop = null, frames = [], cranes = new Map(), ropes = new Map(), charges = new Map(), buildings = new Map(), decor = [], lightsOf = [];
   let animStart = 0, animDur = 1 / 60, moving = new Set(), time = 0;
+  const groundAt = new THREE.Vector3(), topAt = new THREE.Vector3();
+  const machines = new Map();                                        // the driven machines' models, by their body's piece id
 
   function writePiece(pc) {
     if (pc.mesh) { pc.mesh.position.set(pc.pos[0], pc.pos[1], pc.pos[2]); pc.mesh.quaternion.set(pc.q[0], pc.q[1], pc.q[2], pc.q[3]); return; }
@@ -119,8 +126,10 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
   function addPiece(e) {
     const pc = { id: e.id, m: e.m, size: e.size, kind: e.kind, bid: e.bid, tag: e.tag, shape: e.shape, pos: [...e.at], q: [...e.q], p0: [...e.at], q0: [...e.q], p1: [...e.at], q1: [...e.q], long: longAxis(e.size), panes: null, decor: null, home: [...e.at], soot: 1, speed: 0 };
     view.pieces.set(e.id, pc);
-    if (e.kind === 'hook') return;
+    if (e.kind === 'hook' || e.kind === 'head') return;
+    if (e.kind === 'vehicle') { const m = buildVehicle(e.tag, tex, VEHICLES[e.tag]); pc.mesh = m.group; pc.model = m; machines.set(e.id, m); scene.add(m.group); writePiece(pc); return; }
     if (e.shape === 'ball') { pc.mesh = new THREE.Mesh(ballGeo, ballMat); pc.mesh.scale.setScalar(e.size[0]); pc.mesh.castShadow = pc.mesh.receiveShadow = true; scene.add(pc.mesh); writePiece(pc); return; }
+    if (e.tag === 'segment') return;                                  // (a high-rise segment is drawn by what rides it: plates, columns, glass)
     const slender = e.m === 'steel' && (e.tag === 'column' || e.tag === 'beam') && Math.max(...e.size) > 2.2 * Math.min(...e.size);
     const G = groups[e.m === 'steel' ? (slender ? 'girder' : 'steelbox') : e.m] || groups.concrete;
     pc.group = G; pc.slot = G.free.length ? G.free.pop() : G.used++;
@@ -133,14 +142,14 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
   function removePiece(id) {
     const pc = view.pieces.get(id); if (!pc) return;
     view.pieces.delete(id); moving.delete(pc);
-    if (pc.mesh) { scene.remove(pc.mesh); return; }
+    if (pc.mesh) { scene.remove(pc.mesh); if (pc.model) { machines.delete(id); pc.model.dispose(); } return; }
     if (pc.group) { pc.group.mesh.setMatrixAt(pc.slot, ZERO); pc.group.dirty = true; pc.group.free.push(pc.slot); }
     if (pc.decor) for (const d of pc.decor) hideDecor(d, pc);
   }
   function hideDecor(d, pc) {
     if (d.gone) return; d.gone = true;
     d.mesh.setMatrixAt(d.slot, ZERO); d.mesh.instanceMatrix.needsUpdate = true;
-    if (d.kind !== 'light' && pc) { const w = worldOf(pc, d.local); fx.rubble(w, 'wood', d.size, [0, 0, 0], 3); }
+    if ((d.kind === 'desk' || d.kind === 'shelf') && pc) { const w = worldOf(pc, d.local); fx.rubble(w, 'wood', d.size, [0, 0, 0], 3); }
   }
   const worldOf = (pc, local) => { V.set(local[0], local[1], local[2]).applyQuaternion(Qt.set(pc.q[0], pc.q[1], pc.q[2], pc.q[3])); return [pc.pos[0] + V.x, pc.pos[1] + V.y, pc.pos[2] + V.z]; };
   function writePane(p) {
@@ -160,14 +169,16 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
     spawn: addPiece,
     remove: e => removePiece(e.id),
     building(e) { buildings.set(e.id, { ...e, hurt: 0 }); },
-    pane(e) { const host = view.pieces.get(e.host); if (!host || paneMesh.count >= 700) return; const p = { id: e.id, host, local: e.local, size: e.size, axis: e.axis, face: e.face, slot: paneMesh.count++, broken: false, bid: e.bid }; view.panes.set(e.id, p); (host.panes ||= []).push(p); writePane(p); },
+    pane(e) { const host = view.pieces.get(e.host); if (!host || paneMesh.count >= PANES) return; const p = { id: e.id, host, local: e.local, size: e.size, axis: e.axis, face: e.face, slot: paneMesh.count++, broken: false, bid: e.bid }; view.panes.set(e.id, p); (host.panes ||= []).push(p); writePane(p); },
     decor(e) {
       const host = view.pieces.get(e.host); if (!host) return;
-      const mesh = e.kind === 'light' ? lightMesh : decorMesh; if (mesh.count >= mesh.instanceMatrix.count) return;
+      const mesh = e.kind === 'light' ? lightMesh : e.kind === 'shell' ? shellMesh : decorMesh; if (mesh.count >= mesh.instanceMatrix.count) return;
       const d = { kind: e.kind, local: e.local, size: e.size, mesh, slot: mesh.count++, bid: e.bid, gone: false, seed: Math.random() * 100, host };
       (host.decor ||= []).push(d); decor.push(d); writeDecor(d, host);
       if (e.kind === 'light') { lightsOf.push(d); mesh.setColorAt(d.slot, C.setRGB(1, 0.86, 0.62).multiplyScalar(lookNow.interior)); mesh.instanceColor.needsUpdate = true; }
-      else { const k = 0.6 + Math.random() * 0.7; mesh.setColorAt(d.slot, C.setRGB(k, k * 0.92, k * 0.84)); if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; }
+      else if (e.kind === 'shell') { /* plain concrete */ }
+      else if (e.kind === 'trim') { mesh.setColorAt(d.slot, C.setRGB(0.045, 0.05, 0.058)); mesh.instanceColor.needsUpdate = true; }
+      else { const k = 0.6 + Math.random() * 0.7; mesh.setColorAt(d.slot, C.setRGB(k * 0.29, k * 0.92 * 0.25, k * 0.84 * 0.22)); if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; }
     },
     shatter(e) { const p = view.panes.get(e.id); if (p && !p.broken) { p.broken = true; paneMesh.setMatrixAt(p.slot, ZERO); paneMesh.instanceMatrix.needsUpdate = true; } fx.shatter(e); },
     hurt(e) { const b = buildings.get(e.bid); if (b && !b.hurt) b.hurt = time; },
@@ -185,6 +196,7 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
       }
     },
     dent(e) { const pc = view.pieces.get(e.id); if (!pc || !pc.group?.bend) { fx.sparks(e.at, 6); return; } V.set(e.dir[0], e.dir[1], e.dir[2]).applyQuaternion(Q2.copy(ALIGN[pc.long]).invert()); V.y = 0; const a = pc.group.aBow, lim = Math.min(0.6, pc.size[pc.long] * 0.09); S.set(a.getX(pc.slot) + V.x * e.amount, 0, a.getZ(pc.slot) + V.z * e.amount); if (S.length() > lim) S.setLength(lim); a.setXYZ(pc.slot, S.x, 0, S.z); a.needsUpdate = true; fx.sparks(e.at, 10, [0, 0.5, 0], 9); },
+    burst(e) { fx.dust(e.at, 'concrete', 4, e.vel, Math.max(e.size[0], e.size[2]) * 0.45); fx.dust([e.at[0], e.at[1] - e.size[1] * 0.3, e.at[2]], 'concrete', 4, e.vel, Math.max(e.size[0], e.size[2]) * 0.45); fx.rubble(e.at, 'concrete', e.size, e.vel, 14); view.shake(Math.min(0.6, 30 / (10 + camera.position.distanceTo(V.set(e.at[0], e.at[1], e.at[2]))))); },
     fracture(e) { const vol = e.size[0] * e.size[1] * e.size[2]; fx.dust(e.at, e.m, Math.min(4, 1 + vol * 0.8), e.vel, Math.max(...e.size) * 0.35); fx.rubble(e.at, e.m, e.size, e.vel, Math.min(14, 4 + Math.round(vol * 3))); },
     crumble(e) { fx.dust(e.at, e.m, e.quiet ? 0.4 : 1, e.vel, 0.4); if (!e.quiet) fx.rubble(e.at, e.m, e.size, e.vel, 5); },
     cut(e) { fx.sparks(e.at, 46, [0, 0.2, 0], 14); },
@@ -204,6 +216,11 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
     },
     ropeCut(e) { const r = ropes.get(e.id); if (r) { scene.remove(r.rope.mesh); r.rope.dispose(); if (r.winch) scene.remove(r.winch.group); ropes.delete(e.id); } if (e.why === 'snap') fx.sparks(e.a, 6); for (let i = 0; i < 4; i++) fx.puff({ at: [(e.a[0] + e.b[0]) / 2, (e.a[1] + e.b[1]) / 2, (e.a[2] + e.b[2]) / 2], vel: [Math.random() - 0.5, 0.5, Math.random() - 0.5], size: 0.5, grow: 1, life: 1, color: [0.8, 0.74, 0.6], alpha: 0.35 }); },
     ropeGone(e) { handlers.ropeCut({ id: e.id, why: 'gone', a: [0, -9, 0], b: [0, -9, 0] }); },
+    hammer(e) {
+      if (!e.miss) { if (e.m === 'steel') fx.sparks(e.at, e.did === 'cut' ? 30 : 12, [0, 0.4, 0], 9); else { fx.dust(e.at, e.m, 1.2, [0, 0, 0], 0.8); fx.rubble(e.at, e.m, [0.8, 0.8, 0.8], [0, 1, 0], 6); } view.shake(Math.min(0.25, 3 / (4 + camera.position.distanceTo(V.set(e.at[0], e.at[1], e.at[2]))))); }
+      if (e.tool !== 'ram') for (const m of machines.values()) m.strike();
+    },
+    hauled(e) { fx.dust(e.at, e.m, 0.6, [0, 2, 0], 0.5); },
     crane(e) { const c = buildCrane(tex, e); c.group.position.set(e.at[0], 0, e.at[1]); c.jib.rotation.y = -e.angle; scene.add(c.group); cranes.set(e.id, { ...c, def: e }); },
   };
   view.apply = events => { for (const e of events) handlers[e.type]?.(e); };
@@ -226,7 +243,7 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
   view.allPoses = () => { const out = new Float32Array(view.pieces.size * 8); let i = 0; for (const pc of view.pieces.values()) { out[i++] = pc.id; out[i++] = pc.p1[0]; out[i++] = pc.p1[1]; out[i++] = pc.p1[2]; out[i++] = pc.q1[0]; out[i++] = pc.q1[1]; out[i++] = pc.q1[2]; out[i++] = pc.q1[3]; } return out; };
 
   view.setExtras = ex => {
-    view.extras = ex;
+    view.extras = ex; ex.vehicles ||= [];
     const seen = new Set();
     for (const r of ex.ropes) {
       seen.add(r.id);
@@ -249,6 +266,18 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
     }
   };
 
+  view.vehicleAt = id => { const v = view.extras.vehicles.find(x => x.id === id); return v ? [v.at[0], v.at[1] + VEHICLES[v.kind].size[1] / 2 + 1.2, v.at[2]] : null; };
+  /** The camera rides behind a machine that is being driven (drag still looks round it; it swings back while it moves). */
+  let chaseOn = null;
+  view.chase = id => { if (id === chaseOn) return; chaseOn = id; const v = id && view.extras.vehicles.find(x => x.id === id); if (v) { const D = VEHICLES[v.kind]; cam.tDist = Math.max(cam.min, D.arm ? Math.min(46, 16 + v.ext * 1.1) : D.crane ? 40 : 22); cam.tPitch = D.crane ? 0.3 : 0.36; cam.tYaw = chaseYaw(v.heading); } };
+  const chaseYaw = h => { const want = Math.atan2(-Math.cos(h), -Math.sin(h)); return cam.tYaw + Math.atan2(Math.sin(want - cam.tYaw), Math.cos(want - cam.tYaw)); };
+  function chaseTick(dt) {
+    const v = chaseOn && view.extras.vehicles.find(x => x.id === chaseOn); if (!v) return;
+    const D = VEHICLES[v.kind], up = D.arm && v.head ? Math.max(0, (v.head[1] - v.at[1]) * 0.45) : D.crane ? 5 : 0.8, ahead = D.arm ? Math.min(8, v.ext * 0.3) : D.crane ? 5 : 1.5;
+    cam.tTarget.set(v.at[0] + Math.cos(v.heading) * ahead, v.at[1] + up, v.at[2] + Math.sin(v.heading) * ahead);
+    if (Math.abs(v.throttle) > 0.1 && time - lastOrbit > 1.2) { const y = chaseYaw(v.heading); cam.tYaw += (y - cam.tYaw) * Math.min(1, dt * 1.6); }
+  }
+  let lastOrbit = -9;
   view.ropeMid = id => { const R = ropes.get(id); return R ? [R.rope.mid.x, R.rope.mid.y, R.rope.mid.z] : null; };
   view.craneAt = id => { const c = cranes.get(id); return c ? [c.def.at[0], c.def.height - 1.4, c.def.at[1]] : null; };
 
@@ -270,26 +299,29 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
     for (const d of lightsOf) lightMesh.setColorAt(d.slot, C.setRGB(1, 0.86, 0.62).multiplyScalar(L.interior)); if (lightMesh.instanceColor) lightMesh.instanceColor.needsUpdate = true;
   };
   /** Clear everything of the last site and set the stage for a new one. */
-  view.reset = ({ half = 34, look = 'golden', seed = 7, goals = [], buildings: defs = [] } = {}) => {
+  view.reset = ({ half = 34, look = 'golden', seed = 7, goals = [], zones = [], tall = 0, buildings: defs = [] } = {}) => {
+    view.zones = zones; view.tall = tall; cam.max = Math.max(190, tall * 3.2, half * 3);
     for (const pc of [...view.pieces.values()]) if (pc.mesh) scene.remove(pc.mesh);
+    for (const m of machines.values()) m.dispose(); machines.clear(); chaseOn = null;
     view.pieces.clear(); view.panes.clear(); moving.clear(); decor = []; lightsOf = []; buildings = new Map();
     for (const G of Object.values(groups)) { G.used = 0; G.free.length = 0; G.mesh.count = 0; }
-    paneMesh.count = 0; decorMesh.count = 0; lightMesh.count = 0;
+    paneMesh.count = 0; decorMesh.count = 0; lightMesh.count = 0; shellMesh.count = 0;
     for (const R of ropes.values()) { scene.remove(R.rope.mesh); R.rope.dispose(); if (R.winch) scene.remove(R.winch.group); } ropes.clear();
     for (const m of charges.values()) scene.remove(m.group); charges.clear();
     for (const c of cranes.values()) { scene.remove(c.group); if (c.drag) { scene.remove(c.drag.mesh); c.drag.dispose(); } } cranes.clear(); view.swingGhost?.(null);
     for (const f of frames) { scene.remove(f.group); f.dispose(); } frames = [];
-    fx.clear(); view.preview(null); view.extras = { ropes: [], charges: [], cranes: [] };
+    fx.clear(); view.preview(null); view.extras = { ropes: [], charges: [], cranes: [], vehicles: [] };
     if (backdrop) { scene.remove(backdrop.group); backdrop.dispose(); }
     backdrop = createBackdrop(tex, { half, seed }); scene.add(backdrop.group);
     view.half = half; view.setLook(look);
-    const sc = sun.shadow.camera, r = half * 1.25; sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 1; sc.far = 400; sc.updateProjectionMatrix();
+    if (tall > 100) scene.fog.density = lookNow.density * 0.55;         // (a high-rise is seen from far off: thinner haze, so its top is not lost)
+    const sc = sun.shadow.camera, r = Math.max(half * 1.25, tall * 0.75); sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 1; sc.far = 400; sc.updateProjectionMatrix();
     sun.position.copy(sunDir).multiplyScalar(180); sun.target.position.set(0, 0, 0);
     view.goalDefs = goals;
   };
   /** Goal lines and keep-outlines, once the buildings are known. */
   view.markGoals = () => {
-    for (const g of view.goalDefs || []) { const b = buildings.get(g.building); if (!b) continue; const f = g.type === 'below' ? goalFrame(b.bounds, g.line, tex) : keepFrame(b.bounds, { wreck: g.type === 'wreck' }); f.goal = g; scene.add(f.group); frames.push(f); }
+    for (const g of view.goalDefs || []) { const z = g.type === 'clear' && (view.zones || []).find(x => x.id === g.building), b = z ? { bounds: { min: [z.min[0] + 0.8, 0, z.min[1] + 0.8], max: [z.max[0] - 0.8, 0.3, z.max[1] - 0.8] } } : buildings.get(g.building); if (!b) continue; const f = g.type === 'below' ? goalFrame(b.bounds, g.line, tex) : keepFrame(b.bounds, { wreck: g.type === 'wreck' || g.type === 'clear' }); f.goal = g; scene.add(f.group); frames.push(f); }
   };
   view.setGoalStates = states => { frames.forEach(f => { const s = states.find(x => x.building === f.goal.building && x.type === f.goal.type); if (s) f.setMet(f.goal.type === 'protect' ? !s.failed : s.met); }); };
   view.showGoals = on => { for (const f of frames) f.group.visible = on; };
@@ -298,9 +330,9 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
 
   // ---- camera: orbit, zoom, pan, shake
   const cam = view.cam = { target: new THREE.Vector3(0, 6, 0), yaw: 0.7, pitch: 0.32, dist: 60, tYaw: 0.7, tPitch: 0.32, tDist: 60, tTarget: new THREE.Vector3(0, 6, 0), trauma: 0, min: 8, max: 190, auto: 0 };
-  view.orbit = (dx, dy) => { cam.tYaw -= dx * 0.0052; cam.tPitch = Math.max(0.05, Math.min(1.42, cam.tPitch + dy * 0.0042)); };
+  view.orbit = (dx, dy) => { lastOrbit = time; cam.tYaw -= dx * 0.0052; cam.tPitch = Math.max(0.05, Math.min(1.42, cam.tPitch + dy * 0.0042)); };
   view.zoom = f => { cam.tDist = Math.max(cam.min, Math.min(cam.max, cam.tDist * f)); };
-  view.pan = (dx, dy) => { const k = cam.dist * 0.0014, s = Math.sin(cam.yaw), c = Math.cos(cam.yaw); cam.tTarget.x += (-dx * c - dy * s * 0.0) * k; cam.tTarget.z += (dx * s) * k; cam.tTarget.y = Math.max(1, Math.min(90, cam.tTarget.y + dy * k)); const lim = (view.half || 34) + 10; cam.tTarget.x = Math.max(-lim, Math.min(lim, cam.tTarget.x)); cam.tTarget.z = Math.max(-lim, Math.min(lim, cam.tTarget.z)); };
+  view.pan = (dx, dy) => { const k = cam.dist * 0.0014, s = Math.sin(cam.yaw), c = Math.cos(cam.yaw); cam.tTarget.x += (-dx * c - dy * s * 0.0) * k; cam.tTarget.z += (dx * s) * k; cam.tTarget.y = Math.max(1, Math.min(Math.max(90, (view.tall || 0) * 0.9), cam.tTarget.y + dy * k)); const lim = (view.half || 34) + 10; cam.tTarget.x = Math.max(-lim, Math.min(lim, cam.tTarget.x)); cam.tTarget.z = Math.max(-lim, Math.min(lim, cam.tTarget.z)); };
   view.frame = (b, { snap = false, yaw = null, pitch = null } = {}) => {
     const cx = (b.min[0] + b.max[0]) / 2, cz = (b.min[2] + b.max[2]) / 2, h = b.max[1], w = Math.max(b.max[0] - b.min[0], b.max[2] - b.min[2]);
     const portrait = H > W, fov = camera.fov * Math.PI / 180, hfov = 2 * Math.atan(Math.tan(fov / 2) * (W / H));
@@ -422,7 +454,7 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
       pc.q[0] = x * l; pc.q[1] = y * l; pc.q[2] = z * l; pc.q[3] = w * l;
       writePiece(pc);
       if (pc.panes) for (const p of pc.panes) writePane(p);
-      if (pc.decor) for (const dd of pc.decor) { if (dd.gone) continue; if (dd.kind !== 'light' && (pc.speed > 5 || Math.abs(pc.q[3]) < 0.94)) hideDecor(dd, pc); else writeDecor(dd, pc); }
+      if (pc.decor) for (const dd of pc.decor) { if (dd.gone) continue; if ((dd.kind === 'desk' || dd.kind === 'shelf') && (pc.speed > 5 || Math.abs(pc.q[3]) < 0.94)) hideDecor(dd, pc); else writeDecor(dd, pc); }
     }
     for (const G of Object.values(groups)) { if (G.dirty) { G.mesh.instanceMatrix.needsUpdate = true; G.dirty = false; } if (G.colorDirty) { G.mesh.instanceColor.needsUpdate = true; G.colorDirty = false; } }
     // office lights: a hurt building's lights flicker, then fail floor by floor as the floors move
@@ -440,7 +472,11 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
     if (swingPlanNow) ghostBall.material.opacity = 0.22 + 0.1 * Math.sin(time * 5);
     for (const f of frames) f.pulse(time);
     backdrop?.update(dt);
+    for (const v of view.extras.vehicles) machines.get(v.piece)?.update(v, dt, time, fx);
+    chaseTick(dt);
     placeCamera(dt);
+    // (a tall site's camera stands out among the city: blocks in the way of the site, its foot or its top step aside)
+    if (backdrop) { groundAt.set(cam.target.x, 0, cam.target.z); topAt.set(cam.target.x, Math.max(cam.target.y, view.tall || 0), cam.target.z); backdrop.clearView(camera.position, [cam.target, groundAt, topAt]); }
     view.faceRings();
     fx.update(dt, time);
     if (composer) { gradePass.uniforms.time.value = time % 100; composer.render(dt); } else renderer.render(scene, camera);

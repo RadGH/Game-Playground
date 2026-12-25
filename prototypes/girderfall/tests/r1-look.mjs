@@ -1,6 +1,8 @@
 // Girderfall round 1 in a real browser (one browser at a time: tools/browser-guard.cjs holds the lock).
 //   node prototypes/girderfall/tests/r1-look.mjs [--phone | --desktop] [--only line,floor,...] [--base http://localhost:8401]
-// Parts: line (a line of cutters dragged across the columns by real touches / the mouse), floor (a whole floor in one tap).
+// Parts: line (a line of cutters dragged across the columns by real touches / the mouse), floor (a whole floor in one tap),
+// crane (the aimed ball), chapters (the chapter picker and a new job), replay (pace, 1x / 2x, Skip, tap to skip), sky (the
+// tallest site: frame time standing and falling with the CPU 4x slower).
 // Pictures + report.json in shots/r1/.
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
@@ -135,6 +137,86 @@ for (const tag of tags) {
       await T.wait(400); s = await T.eye();
       check(Math.abs(s.cranes[0].radius - r0) > 1, `holding In runs the hook along the jib (${r0} -> ${s.cranes[0].radius} m)`);
       await T.shot('crane-after');
+    }
+    if (only.includes('chapters')) {
+      // ---- the chapter picker: six chapters with their pictures, a chapter's jobs, a new job's card
+      await page.evaluate(() => window.gameEye.app.act('title')); await T.wait(300);
+      await T.press('[data-act="jobs"][data-all]'); await T.wait(600);
+      const cards = await page.evaluate(() => [...document.querySelectorAll('.gf-chapter')].map(b => { const img = b.querySelector('img'); return { id: b.dataset.chapter, locked: b.classList.contains('locked'), pic: !!img && img.complete && img.naturalWidth > 0, name: b.querySelector('.gf-chahead b')?.textContent }; }));
+      const book = await page.evaluate(() => window.gameEye.app.chapters.map(c => c.id));
+      check(cards.length === book.length && cards.length >= 6, `the picker shows every chapter (${cards.map(c => c.name).join(', ')})`);
+      check(cards.every(c => c.pic), 'every chapter card has its rendered picture', cards.filter(c => !c.pic).map(c => c.id).join(' '));
+      await T.shot('chapters'); await T.noSideScroll('chapter picker');
+      await page.evaluate(() => document.querySelector('.gf-chapter[data-chapter="sky"]')?.scrollIntoView()); await T.wait(300); await T.shot('chapters-end');
+      await T.press('.gf-chapter[data-chapter="dock"]'); await T.wait(600);
+      const jobsIn = await page.evaluate(() => [...document.querySelectorAll('.gf-jobcard')].map(b => { const img = b.querySelector('img'); return { id: b.dataset.job, pic: !!img && img.complete && img.naturalWidth > 0 }; }));
+      const want = await page.evaluate(() => window.gameEye.app.jobs.filter(j => j.chapter === 'dock').map(j => j.id));
+      check(jobsIn.length === want.length && jobsIn.every(j => j.pic), `Docklands lists its ${want.length} jobs, each with its picture`, jobsIn.filter(j => !j.pic).map(j => j.id).join(' '));
+      check((await page.locator('[data-jobshead]').textContent()) === 'Docklands', 'the header names the chapter');
+      await T.shot('chapter-dock'); await T.noSideScroll('a chapter');
+      await T.press('[data-act="jobs-back"]'); await T.wait(400);
+      check((await page.locator('.gf-chapter').count()) === cards.length, 'Back goes to the chapters');
+      await T.press('.gf-chapter[data-chapter="dock"]'); await T.wait(400);
+      await T.press('.gf-jobcard[data-job="dock-silos"]');
+      await T.until(() => { const s = window.gameEye.state(); return s.job === 'dock-silos' && !s.loading; }, null, 30000); await T.wait(800);
+      const brief = await page.locator('[data-brief]').textContent();
+      check(/Docklands · job \d of \d/.test(brief) && /Grain Silos/.test(brief), 'the job card names its chapter and place in it', brief.slice(0, 80));
+      await T.shot('brief-new-job');
+      await T.press('[data-act="begin"]'); await T.wait(1200);
+      await T.shot('new-job-play'); await T.noSideScroll('a new job');
+    }
+    if (only.includes('replay')) {
+      // ---- the replay after a win: near real speed, 1x / 2x, Skip, tap to skip; how long it takes
+      await T.start('yard-box');
+      await T.press('[data-tool="charge"]'); await T.wait(200);
+      const p = await T.partPoint(p => p.bid === 'stack' && p.pos[1] < 3 && p.pos[0] < 0);
+      check(!!p, 'the foot of the stack is on screen');
+      if (p) {
+        await T.tapAt(p.x, p.y); await T.press('[data-act="detonate"]');
+        await T.until(() => window.gameEye.state().replaying, null, 40000);
+        const t0 = Date.now(), r = (await T.eye()).replay;
+        check(r && r.end - r.t < 23, `the replay covers ${Math.round(r.end - r.t)} s of the job`, JSON.stringify(r));
+        check(await page.locator('[data-act="replay-skip"]').isVisible() && await page.locator('[data-act="replay-speed"]').isVisible(), 'Skip and the speed button show');
+        if (phone) check(await page.locator('.gf-replay small').isVisible(), 'on a phone it says: tap anywhere to skip');
+        await T.wait(1500); await T.shot('replay');
+        await T.press('[data-act="replay-speed"]'); await T.wait(200);
+        check((await T.eye()).replay?.speed === 2 && /2x/.test(await page.locator('[data-replayspeed]').textContent()), 'the speed button switches to 2x');
+        await T.until(() => !window.gameEye.state().replaying, null, 40000);
+        const secs = (Date.now() - t0) / 1000;
+        check(secs < 16, `the whole replay took ${secs.toFixed(1)} s to watch (2x from 1.5 s on)`);
+        check(await page.locator('[data-result]').isVisible(), 'the result card follows');
+        // play it again, and skip it with a tap on the view
+        await T.press('[data-act="replay"]'); await T.until(() => window.gameEye.state().replaying, null, 5000); await T.wait(600);
+        await T.tapAt(Math.round(W / 2), Math.round(H * 0.45)); await T.wait(400);
+        check(!(await T.eye()).replaying && await page.locator('[data-result]').isVisible(), 'a tap on the view skips the replay');
+      }
+    }
+    if (only.includes('sky')) {
+      // ---- the tallest tower: frame time standing and falling (CPU 4x slower, as a phone), the whole height framed
+      await T.start('sky-fall');
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+      const frames = ms => page.evaluate(ms => new Promise(res => { const out = []; let last = performance.now(); const t0 = last; const f = now => { out.push(now - last); last = now; if (now - t0 < ms) requestAnimationFrame(f); else res(out.sort((a, b) => a - b)); }; requestAnimationFrame(f); }), ms);
+      const q = (a, p) => a[Math.min(a.length - 1, Math.floor(a.length * p))].toFixed(1);
+      let f = await frames(3000); run.skyStanding = { median: +q(f, 0.5), p90: +q(f, 0.9) };
+      check(true, `standing: median ${q(f, 0.5)} ms a frame, 90% under ${q(f, 0.9)} ms`);
+      await T.shot('sky-standing');
+      // fell all four (cutters / charges on the ground columns of one side, as tests/solutions.mjs does), then measure the fall
+      const n = await page.evaluate(async () => {
+        const A = window.gameEye.app; let k = 0;
+        for (const bid of ['grand', 'second', 'third', 'fourth']) {
+          const B = [...A.view.pieces.values()].filter(p => p.bid === bid && (p.tag === 'column' || p.tag === 'core') && p.pos[1] < 3.4), xs = B.map(p => p.pos[0]), mid = (Math.min(...xs) + Math.max(...xs)) / 2;
+          for (const p of B.filter(p => p.tag === 'core' || p.pos[0] > mid)) if (await A.link.act({ type: 'place', tool: p.m === 'steel' ? 'cutter' : 'charge', piece: p.id, at: p.pos })) k++;
+        }
+        await A.link.act({ type: 'detonate' }); return k;
+      });
+      check(n > 4, `${n} charges and cutters placed on the four towers`);
+      await T.wait(2500); await T.shot('sky-falling');
+      const jt = () => page.evaluate(() => window.gameEye.app.job.time), j0 = await jt();
+      f = await frames(4000); const simRate = (await jt() - j0) / 4; run.skyFalling = { median: +q(f, 0.5), p90: +q(f, 0.9), simRate: +simRate.toFixed(2) };
+      check(true, `falling: median ${q(f, 0.5)} ms a frame, 90% under ${q(f, 0.9)} ms; the physics ran ${simRate.toFixed(2)}x real time`);
+      await T.until(() => window.gameEye.state().stats?.grand?.above < 0.5, null, 40000).catch(() => {}); await T.wait(2000); await T.shot('sky-down');
+      const st = (await T.eye()).stats; check(st.grand.above < 0.5, `the Grand came down (${Math.round(st.grand.above * 100)}% above its line)`);
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
     }
     for (const [name, fn] of Object.entries(PARTS)) if (only.includes(name)) await fn(T);
     check(errors.length === 0, 'no console errors or browser popups', errors.slice(0, 4).join(' | '));

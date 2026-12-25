@@ -49,7 +49,8 @@ test('a charge breaks brick into chunks and shatters the window beside it; on st
   assert.equal(sim.extras().charges.length, 1); assert.equal(sim.act({ type: 'detonate' }), 1);
   run(sim, 0.3);
   const ev = sim.drain();
-  assert.equal(count(ev, 'boom'), 1); assert.ok(count(ev, 'fracture') >= 1 && sim.counts.chunks >= 2 && sim.counts.pieces > before, 'the wall is in chunks');
+  assert.equal(count(ev, 'boom'), 1); // (since R1 what lies right at the charge goes to dust, a real hole: chunks remain round it, the wall part is gone)
+  assert.ok(count(ev, 'fracture') >= 1 && !sim.state.pieces.has(wall.id) && count(ev, 'crumble') + sim.counts.chunks >= 2, 'the wall is broken up');
   assert.ok(count(ev, 'shatter') >= 1, 'a window went with it'); assert.equal(sim.extras().charges.length, 0);
   const col = sim.findPart('s', (pc, h) => pc.tag === 'column' && h[1] < 2)[0], parts = sim.counts.pieces;
   sim.act({ type: 'place', tool: 'charge', piece: col.id, at: col.home }); sim.act({ type: 'detonate' }); run(sim, 0.5);
@@ -143,7 +144,8 @@ test('the same plan gives the same collapse', async () => {
 
 test('knobs are read: weaker joints break sooner, gravity pulls harder', async () => {
   const drop = async over => { const sim = await newSim(over); sim.load({ buildings: [{ id: 's', modules: [{ kind: 'stack', side: 2.4, thick: 0.5, course: 1.2, height: 9.6 }] }], watch: [{ building: 's', line: 3 }] }); const foot = sim.findPart('s', (pc, h) => h[1] < 1.3).sort((a, b) => b.home[0] - a.home[0])[0]; sim.act({ type: 'place', tool: 'charge', piece: foot.id, at: foot.home }); sim.act({ type: 'detonate' }); run(sim, over.secs || 1.2); const o = { breaks: sim.counts.breaks, top: sim.stats().s.top }; sim.destroy(); return o; };
-  const normal = await drop({ secs: 2.5 }), heavy = await drop({ gravity: 19, secs: 2.5 }), long = await drop({ secs: 6 }), strong = await drop({ strength: 30, secs: 6 });
+  // (timed while it is still falling: since R1 the charge leaves a real hole, so after 2.5 s both are already down)
+  const normal = await drop({ secs: 1.2 }), heavy = await drop({ gravity: 19, secs: 1.2 }), long = await drop({ secs: 6 }), strong = await drop({ strength: 30, secs: 6 });
   assert.ok(strong.breaks < long.breaks, `stronger joints: ${strong.breaks} breaks against ${long.breaks}`);
   assert.ok(heavy.top < normal.top - 0.3, 'under double gravity it is further down after the same time');
   assert.ok(materials.steel.yield > 0);

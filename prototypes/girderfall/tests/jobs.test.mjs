@@ -20,7 +20,8 @@ for (const job of jobs) {
     const c = sim.counts, v = judge(job, sim.stats());
     assert.equal(c.breaks, 0, 'no joint breaks under its own weight'); assert.equal(c.fractures + c.shatters, 0, 'nothing cracks');
     assert.ok(c.bends <= 2, `no steel bends (${c.bends})`);
-    for (const [id, s] of Object.entries(sim.stats())) assert.ok(s.standing > 0.99, `${id} stands`);
+    const zones = new Set((job.site.zones || []).map(z => z.id));
+    for (const [id, s] of Object.entries(sim.stats())) if (!zones.has(id)) assert.ok(s.standing > 0.99, `${id} stands`);
     assert.equal(v.won, false, 'idling is not a win'); assert.equal(v.lost, false);
     sim.destroy();
   });
@@ -30,7 +31,7 @@ for (const job of jobs) {
     assert.equal(r.lost, false, `nothing it must keep was wrecked (${line})`);
     assert.equal(r.won, true, `the goals are met (${line})`);
     assert.ok(r.stars >= 1 && r.spent <= job.budget, `${r.stars} star(s) for $${Math.round(r.spent)} of $${job.budget}`);
-    assert.ok(r.seconds < 60, 'it comes to rest');
+    assert.ok(r.seconds < (job.site.vehicles || job.site.cranes ? 420 : 60), 'it comes to rest');
   });
 }
 

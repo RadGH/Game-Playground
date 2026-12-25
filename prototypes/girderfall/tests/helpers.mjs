@@ -15,6 +15,7 @@ export const run = (sim, seconds, each) => { const n = Math.round(seconds * 60);
 
 // ---- playing a whole job the way a player would: through the kit (money, counts) and the sim's commands
 import { judge, stars, createKit } from '../js/rules/goals.js';
+import { VEHICLES } from '../js/rules/vehicles.js';
 export const jobs = data('levels.json').jobs;
 export const siteOf = level => ({ ...level.site, watch: level.goals.filter(g => g.type === 'below').map(g => ({ building: g.building, line: g.line })) });
 
@@ -40,6 +41,40 @@ export async function playJob(level, plan, { maxSeconds = 45, over = {} } = {}) 
     crane(id, slew, seconds, hoist = 0) { sim.act({ type: 'crane', id, slew, hoist }); const c = sim.state.cranes.get(id), was = c.ran; run(sim, seconds); sim.act({ type: 'crane', id, slew: 0, hoist: 0 }); kit.charge((c.ran - was) * tools.crane.perSecond); },
     /** An aimed swing of the ball at a point (the face hit looks along `normal`); crane time is paid. Returns false when the crane refuses. */
     swing(id, at, normal = [0, 0, 0], power = 1) { const c = sim.state.cranes.get(id), was = c.ran; if (!sim.act({ type: 'craneSwing', id, at, normal, power })) return false; for (let i = 0; i < 60 * 30 && c.auto; i++) sim.step(); kit.charge((c.ran - was) * tools.crane.perSecond); return true; },
+    // ---- machines: held controls for some seconds, the way a player holds the stick; hire is paid by the second
+    vehicle: id => sim.state.vehicles.get(id),
+    vstate: id => sim.extras().vehicles.find(v => v.id === id),
+    pay(id, was) { const v = sim.state.vehicles.get(id); kit.charge((v.ran - was) * VEHICLES[v.kind].perSecond); },
+    drive(id, ctl, seconds) { const v = sim.state.vehicles.get(id), was = v.ran; sim.act({ type: 'drive', id, throttle: 0, steer: 0, boom: 0, reach: 0, work: false, ...ctl }); run(sim, seconds); sim.act({ type: 'drive', id, throttle: 0, steer: 0, boom: 0, reach: 0, work: false }); api.pay(id, was); },
+    vact(id, action, more = {}) { const v = sim.state.vehicles.get(id), was = v.ran, r = sim.act({ type: 'vact', id, action, ...more }); if (action === 'swing' && r) { for (let i = 0; i < 60 * 30 && v.crane.auto; i++) sim.step(); } api.pay(id, was); return r; },
+    /** Steer toward a point until within `near` of it (or `max` seconds). */
+    driveTo(id, [x, z], { near = 1.5, max = 30, reverse = false } = {}) {
+      const v = sim.state.vehicles.get(id), was = v.ran; let ok = false;
+      for (let i = 0; i < max * 60; i++) {
+        const p = sim.pieceAt(v.pc.id).at, dx = x - p[0], dz = z - p[2], d = Math.hypot(dx, dz); if (d < near) { ok = true; break; }
+        let da = Math.atan2(dz, dx) - (v.heading + (reverse ? Math.PI : 0)); da = Math.atan2(Math.sin(da), Math.cos(da));
+        sim.act({ type: 'drive', id, steer: Math.max(-1, Math.min(1, da * 3)), throttle: (Math.abs(da) < 0.5 ? 1 : 0.15) * (reverse ? -1 : 1) }); sim.step();
+      }
+      sim.act({ type: 'drive', id, throttle: 0, steer: 0 }); run(sim, 0.5); api.pay(id, was); return ok;
+    },
+    /** Turn on the spot to face a point. */
+    face(id, [x, z], max = 12) { const v = sim.state.vehicles.get(id), was = v.ran; for (let i = 0; i < max * 60; i++) { const p = sim.pieceAt(v.pc.id).at; let da = Math.atan2(z - p[2], x - p[0]) - v.heading; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) < 0.02) break; sim.act({ type: 'drive', id, steer: Math.max(-1, Math.min(1, da * 4)), throttle: VEHICLES[v.kind].wheels ? 0.4 : 0 }); sim.step(); } sim.act({ type: 'drive', id, throttle: 0, steer: 0 }); run(sim, 0.3); api.pay(id, was); },
+    /** Bring the head of the boom to a point (as near as the boom allows), then work the tool for `work` seconds. */
+    armTo(id, at, { work = 0, max = 12 } = {}) {
+      const v = sim.state.vehicles.get(id), was = v.ran, D = VEHICLES[v.kind];
+      // too far for the boom (or too near): drive to a good distance first
+      { const p = sim.pieceAt(v.pc.id).at, d = Math.hypot(at[0] - p[0], at[2] - p[2]), good = Math.min(D.arm.max * 0.6, Math.max(D.arm.min + D.arm.base[0] + 1.5, 8)); if (d > D.arm.max * 0.85 || d < D.arm.min + D.arm.base[0]) { const k = good / d; api.driveTo(id, [at[0] + (p[0] - at[0]) * k, at[2] + (p[2] - at[2]) * k], { near: 1.2, max: 20, reverse: d < good }); } }
+      api.face(id, [at[0], at[2]]);
+      for (let i = 0; i < max * 60; i++) {
+        const p = sim.pieceAt(v.pc.id).at, out = Math.hypot(at[0] - p[0], at[2] - p[2]) - D.arm.base[0], up = at[1] - (p[1] - D.size[1] / 2 + D.arm.base[1]);
+        const ext = Math.max(D.arm.min, Math.min(D.arm.max, Math.hypot(out, up))), elev = Math.max(D.arm.low, Math.min(D.arm.high, Math.atan2(up, out)));
+        const de = elev - v.elev, dx = ext - v.ext; if (Math.abs(de) < 0.01 && Math.abs(dx) < 0.05) break;
+        sim.act({ type: 'drive', id, boom: Math.max(-1, Math.min(1, de * 20)), reach: Math.max(-1, Math.min(1, dx * 4)) }); sim.step();
+      }
+      sim.act({ type: 'drive', id, boom: 0, reach: 0 }); run(sim, 0.4);
+      if (work) { sim.act({ type: 'drive', id, work: true }); run(sim, work); sim.act({ type: 'drive', id, work: false }); }
+      api.pay(id, was);
+    },
     wait(seconds) { run(sim, seconds); },
     verdict: () => judge(level, sim.stats()),
   };

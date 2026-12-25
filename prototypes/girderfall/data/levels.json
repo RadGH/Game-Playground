@@ -1,99 +1,2993 @@
 {
-  "_doc": "The jobs, in order. site.buildings: blueprints (js/rules/blueprint.js) with a role: target (to bring down), protect (must stay standing) or rig (scenery that is part of the job). goals: below (the share of the building still above `line` metres must be `allow` or less), wreck (the share of its parts still standing where they were built must be `allow` or less: for low buildings) and protect (the share still standing must be `keep` or more). tools: how many of each the job gives; budget: money for them (and crane time); par: [spend for two stars, spend for three]. look: day, golden or dusk. half: half the side of the paved site (m). coach: guided steps (first job).",
-  "jobs": [
+ "_doc": "The jobs, in order. site.buildings: blueprints (js/rules/blueprint.js) with a role: target (to bring down), protect (must stay standing) or rig (scenery that is part of the job). goals: below (the share of the building still above `line` metres must be `allow` or less), wreck (the share of its parts still standing where they were built must be `allow` or less: for low buildings) and protect (the share still standing must be `keep` or more). tools: how many of each the job gives; budget: money for them (and crane time); par: [spend for two stars, spend for three]. look: day, golden or dusk. half: half the side of the paved site (m). coach: guided steps (first job).",
+ "jobs": [
+  {
+   "id": "cottage",
+   "name": "Old Cottage",
+   "brief": "A brick cottage in the way of the new road. Knock it flat.",
+   "look": "day",
+   "half": 24,
+   "site": {
+    "buildings": [
+     {
+      "id": "cottage",
+      "name": "the cottage",
+      "role": "target",
+      "strength": 0.6,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [-2.7, -2.3],
+        "size": [5.4, 4.6],
+        "storeys": 1,
+        "height": 2.8,
+        "wall": "brick",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1.5,
+        "panel": 1.8
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
     {
-      "id": "cottage", "name": "Old Cottage", "brief": "A brick cottage in the way of the new road. Knock it flat.", "look": "day", "half": 24,
-      "site": { "buildings": [ { "id": "cottage", "name": "the cottage", "role": "target", "strength": 0.6, "modules": [ { "kind": "house", "at": [-2.7, -2.3], "size": [5.4, 4.6], "storeys": 1, "height": 2.8, "wall": "brick", "floor": "wood", "roof": "wood", "pitch": 1.5, "panel": 1.8 } ] } ] },
-      "goals": [ { "type": "wreck", "building": "cottage", "allow": 0.3 } ],
-      "tools": { "charge": 5 }, "budget": 750, "par": [750, 600], "camera": { "yaw": 0.6, "pitch": 0.3 },
-      "coach": [ { "when": "start", "text": "Pick the Charge below." }, { "when": "tool", "text": "Tap a wall of the cottage to stick a charge on it." }, { "when": "placed", "text": "Put one on every wall: drag to turn the view. Then press Detonate." }, { "when": "armed", "text": "Still standing? Stick the last charge on what is left." } ]
-    },
-    {
-      "id": "chimney", "name": "Brickworks Chimney", "brief": "The old kiln stack. Take out one side of its foot and it topples that way.", "look": "golden", "half": 30,
-      "site": { "buildings": [ { "id": "stack", "name": "the chimney", "role": "target", "modules": [ { "kind": "stack", "at": [0, 0], "side": 2.8, "thick": 0.6, "course": 1.2, "height": 20.4, "taper": 0.035, "material": "brick" } ] } ] },
-      "goals": [ { "type": "below", "building": "stack", "line": 5, "allow": 0.1 } ],
-      "tools": { "charge": 3 }, "budget": 450, "par": [300, 150], "camera": { "yaw": 0.9, "pitch": 0.2 }
-    },
-    {
-      "id": "office", "name": "Glass Office", "brief": "Steel frame, glass skin. Charges only bend steel: a cutter slices a column through.", "look": "golden", "half": 32,
-      "site": { "buildings": [ { "id": "office", "name": "the office", "role": "target", "modules": [ { "kind": "frame", "at": [-6, -4], "bays": [3, 2], "bay": [4, 4], "storeys": 5, "height": 3.3, "column": "steel", "beam": "steel", "floor": "concrete", "skin": "glass" } ] } ] },
-      "goals": [ { "type": "below", "building": "office", "line": 8, "allow": 0.1 } ],
-      "tools": { "cutter": 8, "charge": 3 }, "budget": 2850, "par": [2550, 2400], "camera": { "yaw": 0.75, "pitch": 0.22 }
-    },
-    {
-      "id": "depot", "name": "Wrecking Yard", "brief": "A concrete depot and a crane with an eight-tonne ball. Swing it. Crane time costs money.", "look": "day", "half": 34,
-      "site": {
-        "buildings": [ { "id": "depot", "name": "the depot", "role": "target", "strength": 0.7, "modules": [ { "kind": "frame", "at": [-4, -4], "bays": [2, 2], "bay": [4.5, 4], "storeys": 3, "height": 3.4, "column": "concrete", "beam": "concrete", "floor": "concrete", "skin": "brick", "columnWidth": 0.5, "beamWidth": 0.36, "beamDepth": 0.4, "dress": false } ] } ],
-        "cranes": [ { "id": "crane", "at": [-12, -9], "height": 21, "reach": 15, "maxReach": 21, "angle": -62, "rope": 17.5, "ball": 2.1, "mass": 8000 } ]
-      },
-      "goals": [ { "type": "below", "building": "depot", "line": 4, "allow": 0.12 } ],
-      "tools": { "charge": 2 }, "budget": 3000, "par": [1900, 1400], "camera": { "yaw": 0.5, "pitch": 0.3 }
-    },
-    {
-      "id": "stacks", "name": "Three Stacks", "brief": "Three chimneys in a row and charges for one. Make the first one do the rest.", "look": "dusk", "half": 34,
-      "site": { "buildings": [
-        { "id": "s1", "name": "the first stack", "role": "target", "modules": [ { "kind": "stack", "at": [-11, 0], "side": 2.6, "thick": 0.6, "course": 1.2, "height": 19.2, "taper": 0.03 } ] },
-        { "id": "s2", "name": "the middle stack", "role": "target", "modules": [ { "kind": "stack", "at": [0, 0], "side": 2.4, "thick": 0.55, "course": 1.2, "height": 16.8, "taper": 0.03 } ] },
-        { "id": "s3", "name": "the last stack", "role": "target", "modules": [ { "kind": "stack", "at": [10, 0], "side": 2.2, "thick": 0.5, "course": 1.2, "height": 14.4, "taper": 0.03 } ] }
-      ] },
-      "goals": [ { "type": "below", "building": "s1", "line": 6, "allow": 0.12 }, { "type": "below", "building": "s2", "line": 6, "allow": 0.12 }, { "type": "below", "building": "s3", "line": 6, "allow": 0.12 } ],
-      "tools": { "charge": 3 }, "budget": 450, "par": [300, 150], "camera": { "yaw": 0.15, "pitch": 0.22 }
-    },
-    {
-      "id": "pair", "name": "The Pair", "brief": "Two towers, cutters for one. Cut the tall one on the side it should fall to, and let it take the other with it. A rope and winch can help it choose.", "look": "golden", "half": 36,
-      "site": { "buildings": [
-        { "id": "tall", "name": "the tall tower", "role": "target", "modules": [ { "kind": "frame", "at": [-11, -4], "bays": [1, 2], "bay": [4, 4], "storeys": 10, "height": 3.2, "skin": "glass" } ] },
-        { "id": "short", "name": "the short tower", "role": "target", "modules": [ { "kind": "frame", "at": [3, -4], "bays": [2, 2], "bay": [4, 4], "storeys": 5, "height": 3.2, "skin": "glass", "floor": "concrete" } ] }
-      ] },
-      "goals": [ { "type": "below", "building": "tall", "line": 10, "allow": 0.15 }, { "type": "below", "building": "short", "line": 8, "allow": 0.2 } ],
-      "tools": { "cutter": 4, "rope": 2, "charge": 2 }, "budget": 1900, "par": [1500, 900], "camera": { "yaw": 0.2, "pitch": 0.2 }
-    },
-    {
-      "id": "neighbour", "name": "Good Neighbour", "brief": "The tower goes. The house beside it stays. A tower falls to the side its columns are cut on, so cut it on the far side, or pull it over with a rope.", "look": "day", "half": 36,
-      "site": { "buildings": [
-        { "id": "tower", "name": "the tower", "role": "target", "modules": [ { "kind": "frame", "at": [-2, -4], "bays": [1, 2], "bay": [4, 4], "storeys": 9, "height": 3.2, "skin": "glass" } ] },
-        { "id": "house", "name": "the house", "role": "protect", "strength": 1.5, "modules": [ { "kind": "house", "at": [6, -4], "size": [7, 8], "storeys": 2, "height": 2.9, "pitch": 1.8 } ] }
-      ] },
-      "goals": [ { "type": "below", "building": "tower", "line": 9, "allow": 0.12 }, { "type": "protect", "building": "house", "keep": 0.9 } ],
-      "tools": { "cutter": 4, "rope": 2, "charge": 2 }, "budget": 1900, "par": [1500, 900], "camera": { "yaw": 0.1, "pitch": 0.22 }
-    },
-    {
-      "id": "swing", "name": "The Swing", "brief": "No charges on this one. Nine tonnes of steel hang from the gantry, tied back to a mast. Tap the tie rope and cut it. One spare rope and winch, if it needs a second swing.", "look": "dusk", "half": 34,
-      "site": {
-        "buildings": [
-          { "id": "silo", "name": "the old kiln", "role": "target", "modules": [ { "kind": "stack", "at": [5, 0], "side": 2.4, "thick": 0.5, "course": 1.2, "height": 15.6, "taper": 0.02 } ] },
-          { "id": "gantry", "name": "the gantry", "role": "rig", "strength": 10, "modules": [ { "kind": "parts", "parts": [
-            { "m": "steel", "at": [0, 9, -5], "size": [0.6, 18, 0.6], "tag": "column" }, { "m": "steel", "at": [0, 9, 5], "size": [0.6, 18, 0.6], "tag": "column" },
-            { "m": "steel", "at": [0, 18.3, 0], "size": [0.6, 0.6, 10.6], "tag": "beam" },
-            { "m": "steel", "at": [-3, 4.5, -5], "size": [0.4, 9, 0.4], "tag": "column" }, { "m": "steel", "at": [-3, 4.5, 5], "size": [0.4, 9, 0.4], "tag": "column" },
-            { "m": "steel", "at": [-1.5, 9.2, -5], "size": [3.4, 0.4, 0.4], "tag": "beam" }, { "m": "steel", "at": [-1.5, 9.2, 5], "size": [3.4, 0.4, 0.4], "tag": "beam" },
-            { "m": "steel", "at": [-14.3, 6.5, 0], "size": [0.5, 13, 0.5], "tag": "column" }
-          ] } ] }
-        ],
-        "loose": [ { "id": "weight", "m": "steel", "size": [2.2, 2.2, 2.2], "at": [-9.5, 9.2, 0], "mass": 9000 } ],
-        "ropes": [ { "id": "hang", "a": { "at": [0, 18.0, 0] }, "b": { "name": "weight", "local": [0, 1.1, 0] } }, { "id": "tie", "a": { "at": [-14.05, 12, 0] }, "b": { "name": "weight", "local": [-1.1, 0, 0] } } ]
-      },
-      "goals": [ { "type": "below", "building": "silo", "line": 5, "allow": 0.15 } ],
-      "tools": { "rope": 1 }, "budget": 200, "par": [200, 0], "cuts": ["tie"], "camera": { "yaw": 0.0, "pitch": 0.2 }
-    },
-    {
-      "id": "mill","name":"Mill and Stack","brief":"A brick mill with its chimney. The glass showroom next door is not yours to touch: drop the stack the other way, on the mill.","look":"golden","half":38,
-      "site":{"buildings":[{"id":"mill","name":"the mill","role":"target","strength":1.5,"modules":[{"kind":"house","at":[-12,-4.5],"size":[11,9],"storeys":2,"height":3.1,"pitch":2.2,"panel":2.6}]},{"id":"millstack","name":"the mill chimney","role":"target","modules":[{"kind":"stack","at":[7,0],"side":2.6,"thick":0.6,"course":1.2,"height":18,"taper":0.03}]},{"id":"showroom","name":"the showroom","role":"protect","modules":[{"kind":"frame","at":[15,-4],"bays":[2,2],"bay":[4,4],"storeys":2,"height":3.4,"skin":"glass"}]}],"cranes":[{"id":"crane","at":[-14,15],"height":22,"reach":16,"angle":100,"rope":17,"ball":2.1,"mass":8000}]},
-      "goals":[{"type":"below","building":"mill","line":4.5,"allow":0.3},{"type":"below","building":"millstack","line":6,"allow":0.12},{"type":"protect","building":"showroom","keep":0.9}],
-      "tools":{"charge":6,"blast":1,"rope":1},"budget":3400,"par":[2400,1500],
-      "camera":{"yaw":0.45,"pitch":0.25}
-    },
-    {
-      "id": "tower", "name": "Meridian Tower", "brief": "Twelve storeys of steel and glass between two buildings that stay. Everything in the truck is yours.", "look": "dusk", "half": 40,
-      "site": {
-        "buildings": [
-          { "id": "meridian", "name": "Meridian Tower", "role": "target", "modules": [ { "kind": "frame", "at": [-4, -4], "bays": [2, 2], "bay": [4, 4], "storeys": 12, "height": 3.2, "skin": "glass" } ] },
-          { "id": "annex", "name": "the annex", "role": "protect", "modules": [ { "kind": "frame", "at": [-20, -4], "bays": [2, 2], "bay": [4, 4], "storeys": 3, "height": 3.3, "skin": "brick", "column": "concrete", "beam": "concrete", "columnWidth": 0.5, "beamWidth": 0.36, "beamDepth": 0.4 } ] },
-          { "id": "lodge", "name": "the lodge", "role": "protect", "strength": 1.5, "modules": [ { "kind": "house", "at": [13, -3.5], "size": [7, 7], "storeys": 2, "height": 2.9, "pitch": 1.8 } ] }
-        ]
-      },
-      "goals": [ { "type": "below", "building": "meridian", "line": 12, "allow": 0.12 }, { "type": "protect", "building": "annex", "keep": 0.9 }, { "type": "protect", "building": "lodge", "keep": 0.9 } ],
-      "tools": { "cutter": 10, "charge": 4, "blast": 1, "rope": 3 }, "budget": 4600, "par": [3600, 2700], "camera": { "yaw": 0.35, "pitch": 0.2 }
+     "type": "wreck",
+     "building": "cottage",
+     "allow": 0.3
     }
-  ]
+   ],
+   "tools": {
+    "charge": 5
+   },
+   "budget": 750,
+   "par": [750, 600],
+   "camera": {
+    "yaw": 0.6,
+    "pitch": 0.3
+   },
+   "coach": [
+    {
+     "when": "start",
+     "text": "Pick the Charge below."
+    },
+    {
+     "when": "tool",
+     "text": "Tap a wall of the cottage to stick a charge on it."
+    },
+    {
+     "when": "placed",
+     "text": "Put one on every wall: drag to turn the view. Then press Detonate."
+    },
+    {
+     "when": "armed",
+     "text": "Still standing? Stick the last charge on what is left."
+    }
+   ],
+   "chapter": "first"
+  },
+  {
+   "id": "chimney",
+   "name": "Brickworks Chimney",
+   "brief": "The old kiln stack. Take out one side of its foot and it topples that way.",
+   "look": "golden",
+   "half": 30,
+   "site": {
+    "buildings": [
+     {
+      "id": "stack",
+      "name": "the chimney",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "stack",
+        "at": [0, 0],
+        "side": 2.8,
+        "thick": 0.6,
+        "course": 1.2,
+        "height": 20.4,
+        "taper": 0.035,
+        "material": "brick"
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "stack",
+     "line": 5,
+     "allow": 0.1
+    }
+   ],
+   "tools": {
+    "charge": 3
+   },
+   "budget": 450,
+   "par": [300, 150],
+   "camera": {
+    "yaw": 0.9,
+    "pitch": 0.2
+   },
+   "chapter": "first"
+  },
+  {
+   "id": "office",
+   "name": "Glass Office",
+   "brief": "Steel frame, glass skin. Charges only bend steel: a cutter slices a column through.",
+   "look": "golden",
+   "half": 32,
+   "site": {
+    "buildings": [
+     {
+      "id": "office",
+      "name": "the office",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-6, -4],
+        "bays": [3, 2],
+        "bay": [4, 4],
+        "storeys": 5,
+        "height": 3.3,
+        "column": "steel",
+        "beam": "steel",
+        "floor": "concrete",
+        "skin": "glass"
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "office",
+     "line": 8,
+     "allow": 0.1
+    }
+   ],
+   "tools": {
+    "cutter": 8,
+    "charge": 3
+   },
+   "budget": 2850,
+   "par": [2550, 2400],
+   "camera": {
+    "yaw": 0.75,
+    "pitch": 0.22
+   },
+   "chapter": "first"
+  },
+  {
+   "id": "depot",
+   "name": "Wrecking Yard",
+   "brief": "A concrete depot and a crane with an eight-tonne ball. Swing it. Crane time costs money.",
+   "look": "day",
+   "half": 34,
+   "site": {
+    "buildings": [
+     {
+      "id": "depot",
+      "name": "the depot",
+      "role": "target",
+      "strength": 0.7,
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-4, -4],
+        "bays": [2, 2],
+        "bay": [4.5, 4],
+        "storeys": 3,
+        "height": 3.4,
+        "column": "concrete",
+        "beam": "concrete",
+        "floor": "concrete",
+        "skin": "brick",
+        "columnWidth": 0.5,
+        "beamWidth": 0.36,
+        "beamDepth": 0.4,
+        "dress": false
+       }
+      ]
+     }
+    ],
+    "cranes": [
+     {
+      "id": "crane",
+      "at": [-12, -9],
+      "height": 21,
+      "reach": 15,
+      "maxReach": 21,
+      "angle": -62,
+      "rope": 17.5,
+      "ball": 2.1,
+      "mass": 8000
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "depot",
+     "line": 4,
+     "allow": 0.12
+    }
+   ],
+   "tools": {
+    "charge": 2
+   },
+   "budget": 3000,
+   "par": [1900, 1400],
+   "camera": {
+    "yaw": 0.5,
+    "pitch": 0.3
+   },
+   "chapter": "first"
+  },
+  {
+   "id": "stacks",
+   "name": "Three Stacks",
+   "brief": "Three chimneys in a row and charges for one. Make the first one do the rest.",
+   "look": "dusk",
+   "half": 34,
+   "site": {
+    "buildings": [
+     {
+      "id": "s1",
+      "name": "the first stack",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "stack",
+        "at": [-11, 0],
+        "side": 2.6,
+        "thick": 0.6,
+        "course": 1.2,
+        "height": 19.2,
+        "taper": 0.03
+       }
+      ]
+     },
+     {
+      "id": "s2",
+      "name": "the middle stack",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "stack",
+        "at": [0, 0],
+        "side": 2.4,
+        "thick": 0.55,
+        "course": 1.2,
+        "height": 16.8,
+        "taper": 0.03
+       }
+      ]
+     },
+     {
+      "id": "s3",
+      "name": "the last stack",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "stack",
+        "at": [10, 0],
+        "side": 2.2,
+        "thick": 0.5,
+        "course": 1.2,
+        "height": 14.4,
+        "taper": 0.03
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "s1",
+     "line": 6,
+     "allow": 0.12
+    },
+    {
+     "type": "below",
+     "building": "s2",
+     "line": 6,
+     "allow": 0.12
+    },
+    {
+     "type": "below",
+     "building": "s3",
+     "line": 6,
+     "allow": 0.12
+    }
+   ],
+   "tools": {
+    "charge": 3
+   },
+   "budget": 450,
+   "par": [300, 150],
+   "camera": {
+    "yaw": 0.15,
+    "pitch": 0.22
+   },
+   "chapter": "first"
+  },
+  {
+   "id": "pair",
+   "name": "The Pair",
+   "brief": "Two towers, cutters for one. Cut the tall one on the side it should fall to, and let it take the other with it. A rope and winch can help it choose.",
+   "look": "golden",
+   "half": 36,
+   "site": {
+    "buildings": [
+     {
+      "id": "tall",
+      "name": "the tall tower",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-11, -4],
+        "bays": [1, 2],
+        "bay": [4, 4],
+        "storeys": 10,
+        "height": 3.2,
+        "skin": "glass"
+       }
+      ]
+     },
+     {
+      "id": "short",
+      "name": "the short tower",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [3, -4],
+        "bays": [2, 2],
+        "bay": [4, 4],
+        "storeys": 5,
+        "height": 3.2,
+        "skin": "glass",
+        "floor": "concrete"
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "tall",
+     "line": 10,
+     "allow": 0.15
+    },
+    {
+     "type": "below",
+     "building": "short",
+     "line": 8,
+     "allow": 0.2
+    }
+   ],
+   "tools": {
+    "cutter": 4,
+    "rope": 2,
+    "charge": 2
+   },
+   "budget": 1900,
+   "par": [1500, 900],
+   "camera": {
+    "yaw": 0.2,
+    "pitch": 0.2
+   },
+   "chapter": "first"
+  },
+  {
+   "id": "neighbour",
+   "name": "Good Neighbour",
+   "brief": "The tower goes. The house beside it stays. A tower falls to the side its columns are cut on, so cut it on the far side, or pull it over with a rope.",
+   "look": "day",
+   "half": 36,
+   "site": {
+    "buildings": [
+     {
+      "id": "tower",
+      "name": "the tower",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-2, -4],
+        "bays": [1, 2],
+        "bay": [4, 4],
+        "storeys": 9,
+        "height": 3.2,
+        "skin": "glass"
+       }
+      ]
+     },
+     {
+      "id": "house",
+      "name": "the house",
+      "role": "protect",
+      "strength": 1.5,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [6, -4],
+        "size": [7, 8],
+        "storeys": 2,
+        "height": 2.9,
+        "pitch": 1.8
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "tower",
+     "line": 9,
+     "allow": 0.12
+    },
+    {
+     "type": "protect",
+     "building": "house",
+     "keep": 0.9
+    }
+   ],
+   "tools": {
+    "cutter": 4,
+    "rope": 2,
+    "charge": 2
+   },
+   "budget": 1900,
+   "par": [1500, 900],
+   "camera": {
+    "yaw": 0.1,
+    "pitch": 0.22
+   },
+   "chapter": "first"
+  },
+  {
+   "id": "swing",
+   "name": "The Swing",
+   "brief": "No charges on this one. Nine tonnes of steel hang from the gantry, tied back to a mast. Tap the tie rope and cut it. One spare rope and winch, if it needs a second swing.",
+   "look": "dusk",
+   "half": 34,
+   "site": {
+    "buildings": [
+     {
+      "id": "silo",
+      "name": "the old kiln",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "stack",
+        "at": [5, 0],
+        "side": 2.4,
+        "thick": 0.5,
+        "course": 1.2,
+        "height": 15.6,
+        "taper": 0.02
+       }
+      ]
+     },
+     {
+      "id": "gantry",
+      "name": "the gantry",
+      "role": "rig",
+      "strength": 10,
+      "modules": [
+       {
+        "kind": "parts",
+        "parts": [
+         {
+          "m": "steel",
+          "at": [0, 9, -5],
+          "size": [0.6, 18, 0.6],
+          "tag": "column"
+         },
+         {
+          "m": "steel",
+          "at": [0, 9, 5],
+          "size": [0.6, 18, 0.6],
+          "tag": "column"
+         },
+         {
+          "m": "steel",
+          "at": [0, 18.3, 0],
+          "size": [0.6, 0.6, 10.6],
+          "tag": "beam"
+         },
+         {
+          "m": "steel",
+          "at": [-3, 4.5, -5],
+          "size": [0.4, 9, 0.4],
+          "tag": "column"
+         },
+         {
+          "m": "steel",
+          "at": [-3, 4.5, 5],
+          "size": [0.4, 9, 0.4],
+          "tag": "column"
+         },
+         {
+          "m": "steel",
+          "at": [-1.5, 9.2, -5],
+          "size": [3.4, 0.4, 0.4],
+          "tag": "beam"
+         },
+         {
+          "m": "steel",
+          "at": [-1.5, 9.2, 5],
+          "size": [3.4, 0.4, 0.4],
+          "tag": "beam"
+         },
+         {
+          "m": "steel",
+          "at": [-14.3, 6.5, 0],
+          "size": [0.5, 13, 0.5],
+          "tag": "column"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "loose": [
+     {
+      "id": "weight",
+      "m": "steel",
+      "size": [2.2, 2.2, 2.2],
+      "at": [-9.5, 9.2, 0],
+      "mass": 9000
+     }
+    ],
+    "ropes": [
+     {
+      "id": "hang",
+      "a": {
+       "at": [0, 18, 0]
+      },
+      "b": {
+       "name": "weight",
+       "local": [0, 1.1, 0]
+      }
+     },
+     {
+      "id": "tie",
+      "a": {
+       "at": [-14.05, 12, 0]
+      },
+      "b": {
+       "name": "weight",
+       "local": [-1.1, 0, 0]
+      }
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "silo",
+     "line": 5,
+     "allow": 0.15
+    }
+   ],
+   "tools": {
+    "rope": 1
+   },
+   "budget": 200,
+   "par": [200, 0],
+   "cuts": [
+    "tie"
+   ],
+   "camera": {
+    "yaw": 0,
+    "pitch": 0.2
+   },
+   "chapter": "first"
+  },
+  {
+   "id": "mill",
+   "name": "Mill and Stack",
+   "brief": "A brick mill with its chimney. The glass showroom next door is not yours to touch: drop the stack the other way, on the mill.",
+   "look": "golden",
+   "half": 38,
+   "site": {
+    "buildings": [
+     {
+      "id": "mill",
+      "name": "the mill",
+      "role": "target",
+      "strength": 1.5,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [-12, -4.5],
+        "size": [11, 9],
+        "storeys": 2,
+        "height": 3.1,
+        "pitch": 2.2,
+        "panel": 2.6
+       }
+      ]
+     },
+     {
+      "id": "millstack",
+      "name": "the mill chimney",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "stack",
+        "at": [7, 0],
+        "side": 2.6,
+        "thick": 0.6,
+        "course": 1.2,
+        "height": 18,
+        "taper": 0.03
+       }
+      ]
+     },
+     {
+      "id": "showroom",
+      "name": "the showroom",
+      "role": "protect",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [15, -4],
+        "bays": [2, 2],
+        "bay": [4, 4],
+        "storeys": 2,
+        "height": 3.4,
+        "skin": "glass"
+       }
+      ]
+     }
+    ],
+    "cranes": [
+     {
+      "id": "crane",
+      "at": [-14, 15],
+      "height": 22,
+      "reach": 16,
+      "angle": 100,
+      "rope": 17,
+      "ball": 2.1,
+      "mass": 8000
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "mill",
+     "line": 4.5,
+     "allow": 0.3
+    },
+    {
+     "type": "below",
+     "building": "millstack",
+     "line": 6,
+     "allow": 0.12
+    },
+    {
+     "type": "protect",
+     "building": "showroom",
+     "keep": 0.9
+    }
+   ],
+   "tools": {
+    "charge": 6,
+    "blast": 1,
+    "rope": 1
+   },
+   "budget": 3400,
+   "par": [2400, 1500],
+   "camera": {
+    "yaw": 0.45,
+    "pitch": 0.25
+   },
+   "chapter": "first"
+  },
+  {
+   "id": "tower",
+   "name": "Meridian Tower",
+   "brief": "Twelve storeys of steel and glass between two buildings that stay. Everything in the truck is yours.",
+   "look": "dusk",
+   "half": 40,
+   "site": {
+    "buildings": [
+     {
+      "id": "meridian",
+      "name": "Meridian Tower",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-4, -4],
+        "bays": [2, 2],
+        "bay": [4, 4],
+        "storeys": 12,
+        "height": 3.2,
+        "skin": "glass"
+       }
+      ]
+     },
+     {
+      "id": "annex",
+      "name": "the annex",
+      "role": "protect",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-20, -4],
+        "bays": [2, 2],
+        "bay": [4, 4],
+        "storeys": 3,
+        "height": 3.3,
+        "skin": "brick",
+        "column": "concrete",
+        "beam": "concrete",
+        "columnWidth": 0.5,
+        "beamWidth": 0.36,
+        "beamDepth": 0.4
+       }
+      ]
+     },
+     {
+      "id": "lodge",
+      "name": "the lodge",
+      "role": "protect",
+      "strength": 1.5,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [13, -3.5],
+        "size": [7, 7],
+        "storeys": 2,
+        "height": 2.9,
+        "pitch": 1.8
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "meridian",
+     "line": 12,
+     "allow": 0.12
+    },
+    {
+     "type": "protect",
+     "building": "annex",
+     "keep": 0.9
+    },
+    {
+     "type": "protect",
+     "building": "lodge",
+     "keep": 0.9
+    }
+   ],
+   "tools": {
+    "cutter": 10,
+    "charge": 4,
+    "blast": 1,
+    "rope": 3
+   },
+   "budget": 4600,
+   "par": [3600, 2700],
+   "camera": {
+    "yaw": 0.35,
+    "pitch": 0.2
+   },
+   "chapter": "first"
+  },
+  {
+   "budget": 1800,
+   "par": [1700, 1700],
+   "id": "dock-shed",
+   "chapter": "dock",
+   "name": "Customs Shed",
+   "brief": "A long brick shed on the quay. Its roof rests on every solid wall panel: break the foot of each one and it all comes in.",
+   "look": "day",
+   "half": 34,
+   "site": {
+    "buildings": [
+     {
+      "id": "shed",
+      "name": "the shed",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [-8, -4.5],
+        "size": [16, 9],
+        "storeys": 1,
+        "height": 4.6,
+        "wall": "brick",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 2.2,
+        "panel": 2.6
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "wreck",
+     "building": "shed",
+     "allow": 0.3
+    }
+   ],
+   "tools": {
+    "charge": 12
+   },
+   "camera": {
+    "yaw": 0.5,
+    "pitch": 0.3
+   }
+  },
+  {
+   "budget": 3150,
+   "par": [3050, 3050],
+   "id": "dock-row",
+   "chapter": "dock",
+   "name": "Bonded Row",
+   "brief": "Three stores in a row, all to go. Each roof rests on every solid wall panel that reaches the ground.",
+   "look": "golden",
+   "half": 36,
+   "site": {
+    "buildings": [
+     {
+      "id": "a",
+      "name": "the first store",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [-20, -4],
+        "size": [9, 8],
+        "storeys": 1,
+        "height": 3.6,
+        "wall": "brick",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1.6,
+        "panel": 2.2
+       }
+      ]
+     },
+     {
+      "id": "b",
+      "name": "the middle store",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [-4.5, -4],
+        "size": [9, 8],
+        "storeys": 1,
+        "height": 4.2,
+        "wall": "brick",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 2,
+        "panel": 2.2
+       }
+      ]
+     },
+     {
+      "id": "c",
+      "name": "the last store",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [11, -4],
+        "size": [9, 8],
+        "storeys": 1,
+        "height": 3.6,
+        "wall": "brick",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1.6,
+        "panel": 2.2
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "wreck",
+     "building": "a",
+     "allow": 0.35
+    },
+    {
+     "type": "wreck",
+     "building": "b",
+     "allow": 0.35
+    },
+    {
+     "type": "wreck",
+     "building": "c",
+     "allow": 0.35
+    }
+   ],
+   "tools": {
+    "charge": 21
+   },
+   "camera": {
+    "yaw": 0.35,
+    "pitch": 0.34
+   }
+  },
+  {
+   "budget": 3000,
+   "par": [2900, 2550],
+   "id": "dock-silos",
+   "chapter": "dock",
+   "name": "Grain Silos",
+   "brief": "Three concrete silos. A shell stands on what is left of its foot: take out more than half of it, on the side it should fall.",
+   "look": "golden",
+   "half": 36,
+   "site": {
+    "buildings": [
+     {
+      "id": "silo1",
+      "name": "the first silo",
+      "role": "target",
+      "strength": 0.15,
+      "tough": 0.2,
+      "modules": [
+       {
+        "kind": "ring",
+        "at": [-10, 0],
+        "sides": 8,
+        "radius": 3.1,
+        "thick": 0.5,
+        "course": 2,
+        "height": 18,
+        "material": "concrete",
+        "lid": true
+       }
+      ]
+     },
+     {
+      "id": "silo2",
+      "name": "the middle silo",
+      "role": "target",
+      "strength": 0.15,
+      "tough": 0.2,
+      "modules": [
+       {
+        "kind": "ring",
+        "at": [0, 0],
+        "sides": 8,
+        "radius": 3.1,
+        "thick": 0.5,
+        "course": 2,
+        "height": 18,
+        "material": "concrete",
+        "lid": true
+       }
+      ]
+     },
+     {
+      "id": "silo3",
+      "name": "the last silo",
+      "role": "target",
+      "strength": 0.15,
+      "tough": 0.2,
+      "modules": [
+       {
+        "kind": "ring",
+        "at": [10, 0],
+        "sides": 8,
+        "radius": 3.1,
+        "thick": 0.5,
+        "course": 2,
+        "height": 18,
+        "material": "concrete",
+        "lid": true
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "silo1",
+     "line": 6,
+     "allow": 0.15
+    },
+    {
+     "type": "below",
+     "building": "silo2",
+     "line": 6,
+     "allow": 0.15
+    },
+    {
+     "type": "below",
+     "building": "silo3",
+     "line": 6,
+     "allow": 0.15
+    }
+   ],
+   "tools": {
+    "charge": 16,
+    "blast": 1
+   },
+   "camera": {
+    "yaw": 0.55,
+    "pitch": 0.2
+   }
+  },
+  {
+   "budget": 2400,
+   "par": [2400, 2400],
+   "id": "dock-gantry",
+   "chapter": "dock",
+   "name": "The Gantry",
+   "brief": "A loading bridge between two steel towers. Eight legs, eight cutters: a line across them does it in one go.",
+   "look": "golden",
+   "half": 36,
+   "site": {
+    "buildings": [
+     {
+      "id": "gantry",
+      "name": "the gantry",
+      "role": "target",
+      "strength": 1.6,
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-13, -2],
+        "bays": [1, 1],
+        "bay": [4, 4],
+        "storeys": 5,
+        "height": 3.2,
+        "skin": null,
+        "dress": false
+       },
+       {
+        "kind": "frame",
+        "at": [9, -2],
+        "bays": [1, 1],
+        "bay": [4, 4],
+        "storeys": 5,
+        "height": 3.2,
+        "skin": null,
+        "dress": false
+       },
+       {
+        "kind": "truss",
+        "at": [-8.8, -2],
+        "length": 17.6,
+        "width": 4,
+        "depth": 3,
+        "panels": 4,
+        "base": 12.9
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "wreck",
+     "building": "gantry",
+     "allow": 0.3
+    }
+   ],
+   "tools": {
+    "cutter": 8
+   },
+   "camera": {
+    "yaw": 0.3,
+    "pitch": 0.2
+   }
+  },
+  {
+   "budget": 4600,
+   "par": [3500, 2850],
+   "id": "dock-cold",
+   "chapter": "dock",
+   "name": "Cold Store",
+   "brief": "Four floors of concrete and brick, and a tower crane with a ball. Swing low, at the columns.",
+   "look": "golden",
+   "half": 38,
+   "site": {
+    "buildings": [
+     {
+      "id": "store",
+      "name": "the cold store",
+      "role": "target",
+      "strength": 0.7,
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-5, -4],
+        "bays": [3, 2],
+        "bay": [4.5, 4],
+        "storeys": 4,
+        "height": 3.4,
+        "column": "concrete",
+        "beam": "concrete",
+        "floor": "concrete",
+        "skin": "brick",
+        "columnWidth": 0.5,
+        "beamWidth": 0.36,
+        "beamDepth": 0.4,
+        "dress": false
+       }
+      ]
+     }
+    ],
+    "cranes": [
+     {
+      "id": "crane",
+      "at": [-15, -11],
+      "height": 25,
+      "reach": 16,
+      "maxReach": 26,
+      "angle": -50,
+      "rope": 20,
+      "ball": 2.2,
+      "mass": 9000
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "store",
+     "line": 4.5,
+     "allow": 0.15
+    }
+   ],
+   "tools": {
+    "charge": 3
+   },
+   "camera": {
+    "yaw": 0.5,
+    "pitch": 0.28
+   }
+  },
+  {
+   "budget": 1800,
+   "par": [1700, 1550],
+   "id": "yard-works",
+   "chapter": "yard",
+   "name": "Signal Works",
+   "brief": "Concrete and brick, three floors. Charges on one floor of columns, and the floors above come down on it.",
+   "look": "day",
+   "half": 34,
+   "site": {
+    "buildings": [
+     {
+      "id": "works",
+      "name": "the works",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [3, -4],
+        "bays": [2, 2],
+        "bay": [4.5, 4],
+        "storeys": 3,
+        "height": 3.4,
+        "column": "concrete",
+        "beam": "concrete",
+        "floor": "concrete",
+        "skin": "brick",
+        "columnWidth": 0.5,
+        "beamWidth": 0.36,
+        "beamDepth": 0.4,
+        "dress": false
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "works",
+     "line": 4,
+     "allow": 0.15
+    }
+   ],
+   "tools": {
+    "charge": 12
+   },
+   "camera": {
+    "yaw": 0.45,
+    "pitch": 0.28
+   }
+  },
+  {
+   "budget": 900,
+   "par": [800, 750],
+   "id": "yard-water",
+   "chapter": "yard",
+   "name": "Water Tower",
+   "brief": "A concrete tank on four steel legs. Cut the two legs on one side and it tips that way.",
+   "look": "golden",
+   "half": 34,
+   "site": {
+    "buildings": [
+     {
+      "id": "tank",
+      "name": "the water tower",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-2.5, -2.5],
+        "bays": [1, 1],
+        "bay": [5, 5],
+        "storeys": 4,
+        "height": 3.5,
+        "skin": null,
+        "dress": false
+       },
+       {
+        "kind": "ring",
+        "at": [0, 0],
+        "base": 14.4,
+        "sides": 8,
+        "radius": 3.3,
+        "thick": 0.4,
+        "course": 2.5,
+        "height": 5,
+        "material": "concrete",
+        "floor": true,
+        "lid": true
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "tank",
+     "line": 7,
+     "allow": 0.15
+    }
+   ],
+   "tools": {
+    "cutter": 3
+   },
+   "camera": {
+    "yaw": 0.6,
+    "pitch": 0.18
+   }
+  },
+  {
+   "budget": 600,
+   "par": [600, 600],
+   "id": "yard-bridge",
+   "chapter": "yard",
+   "name": "Footbridge",
+   "brief": "A steel footbridge over the tracks, resting on two concrete piers. Take a pier away and the span comes down.",
+   "look": "day",
+   "half": 36,
+   "site": {
+    "buildings": [
+     {
+      "id": "bridge",
+      "name": "the footbridge",
+      "role": "target",
+      "strength": 3,
+      "rests": true,
+      "modules": [
+       {
+        "kind": "truss",
+        "at": [-12, -1.6],
+        "length": 24,
+        "width": 3.2,
+        "depth": 3,
+        "panels": 6,
+        "base": 7.2
+       }
+      ]
+     },
+     {
+      "id": "piers",
+      "name": "the piers",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "parts",
+        "parts": [
+         {
+          "m": "concrete",
+          "at": [-11.2, 3.5, 0],
+          "size": [1.6, 7, 4.4],
+          "tag": "pier"
+         },
+         {
+          "m": "concrete",
+          "at": [11.2, 3.5, 0],
+          "size": [1.6, 7, 4.4],
+          "tag": "pier"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "wreck",
+     "building": "bridge",
+     "allow": 0.35
+    }
+   ],
+   "tools": {
+    "charge": 4
+   },
+   "camera": {
+    "yaw": 0.2,
+    "pitch": 0.24
+   }
+  },
+  {
+   "budget": 4800,
+   "par": [4700, 4700],
+   "id": "yard-shed",
+   "chapter": "yard",
+   "name": "Engine Shed",
+   "brief": "A steel frame under brick. The brick holds it up as much as the steel: cutters for the columns, charges for the walls.",
+   "look": "golden",
+   "half": 36,
+   "site": {
+    "buildings": [
+     {
+      "id": "shed",
+      "name": "the engine shed",
+      "role": "target",
+      "strength": 2.4,
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-2, -4],
+        "bays": [3, 2],
+        "bay": [4, 4],
+        "storeys": 2,
+        "height": 3.4,
+        "skin": "brick",
+        "dress": false
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "wreck",
+     "building": "shed",
+     "allow": 0.3
+    }
+   ],
+   "tools": {
+    "cutter": 12,
+    "charge": 8
+   },
+   "camera": {
+    "yaw": 0.5,
+    "pitch": 0.3
+   }
+  },
+  {
+   "budget": 150,
+   "par": [150, 150],
+   "id": "yard-box",
+   "chapter": "yard",
+   "name": "Signal Box",
+   "brief": "One charge. The stack comes down; the signal box beside it stays.",
+   "look": "dusk",
+   "half": 30,
+   "site": {
+    "buildings": [
+     {
+      "id": "stack",
+      "name": "the stack",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "stack",
+        "at": [0, 0],
+        "side": 2.7,
+        "thick": 0.6,
+        "course": 1.2,
+        "height": 19.2,
+        "taper": 0.03,
+        "material": "brick"
+       }
+      ]
+     },
+     {
+      "id": "box",
+      "name": "the signal box",
+      "role": "protect",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [5.5, -2.5],
+        "size": [5, 5],
+        "storeys": 2,
+        "height": 2.6,
+        "wall": "brick",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1.6,
+        "panel": 2.2
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "stack",
+     "line": 5,
+     "allow": 0.1
+    },
+    {
+     "type": "protect",
+     "building": "box",
+     "keep": 0.9
+    }
+   ],
+   "tools": {
+    "charge": 1
+   },
+   "camera": {
+    "yaw": 0.4,
+    "pitch": 0.22
+   }
+  },
+  {
+   "budget": 1500,
+   "par": [1350, 1050],
+   "id": "yard-viaduct",
+   "chapter": "yard",
+   "name": "The Viaduct",
+   "brief": "Two spans on three piers. Take the piers and the deck follows.",
+   "look": "golden",
+   "half": 40,
+   "site": {
+    "buildings": [
+     {
+      "id": "piers",
+      "name": "the piers",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "parts",
+        "parts": [
+         {
+          "m": "concrete",
+          "at": [-15, 4.5, 0],
+          "size": [1.8, 9, 5.4],
+          "tag": "pier"
+         },
+         {
+          "m": "concrete",
+          "at": [0, 4.5, 0],
+          "size": [1.8, 9, 5.4],
+          "tag": "pier"
+         },
+         {
+          "m": "concrete",
+          "at": [15, 4.5, 0],
+          "size": [1.8, 9, 5.4],
+          "tag": "pier"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "deck",
+      "name": "the deck",
+      "role": "target",
+      "strength": 3,
+      "rests": true,
+      "modules": [
+       {
+        "kind": "truss",
+        "at": [-15.6, -2.2],
+        "length": 15.5,
+        "width": 4.4,
+        "depth": 3.2,
+        "panels": 4,
+        "base": 9.2
+       },
+       {
+        "kind": "truss",
+        "at": [0.1, -2.2],
+        "length": 15.5,
+        "width": 4.4,
+        "depth": 3.2,
+        "panels": 4,
+        "base": 9.2
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "piers",
+     "line": 5,
+     "allow": 0.35
+    },
+    {
+     "type": "wreck",
+     "building": "deck",
+     "allow": 0.3
+    }
+   ],
+   "tools": {
+    "charge": 6,
+    "blast": 1
+   },
+   "camera": {
+    "yaw": 0.25,
+    "pitch": 0.2
+   }
+  },
+  {
+   "budget": 3600,
+   "par": [3500, 3400],
+   "id": "stad-stand",
+   "chapter": "stad",
+   "name": "North Stand",
+   "brief": "A concrete stand in three steps. Take the columns under the tall end and the steps fold.",
+   "look": "golden",
+   "half": 38,
+   "site": {
+    "buildings": [
+     {
+      "id": "stand",
+      "name": "the stand",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-10, -6],
+        "bays": [4, 1],
+        "bay": [5, 4],
+        "storeys": 1,
+        "height": 3.2,
+        "column": "concrete",
+        "beam": "concrete",
+        "skin": null,
+        "columnWidth": 0.45,
+        "dress": false
+       },
+       {
+        "kind": "frame",
+        "at": [-10, -1.5999999999999996],
+        "bays": [4, 1],
+        "bay": [5, 4],
+        "storeys": 2,
+        "height": 3.2,
+        "column": "concrete",
+        "beam": "concrete",
+        "skin": null,
+        "columnWidth": 0.45,
+        "dress": false
+       },
+       {
+        "kind": "frame",
+        "at": [-10, 2.8000000000000007],
+        "bays": [4, 1],
+        "bay": [5, 4],
+        "storeys": 3,
+        "height": 3.2,
+        "column": "concrete",
+        "beam": "concrete",
+        "skin": null,
+        "columnWidth": 0.45,
+        "dress": false
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "wreck",
+     "building": "stand",
+     "allow": 0.35
+    }
+   ],
+   "tools": {
+    "charge": 24
+   },
+   "camera": {
+    "yaw": 0.6,
+    "pitch": 0.26
+   }
+  },
+  {
+   "budget": 2700,
+   "par": [2550, 2050],
+   "id": "stad-park",
+   "chapter": "stad",
+   "name": "Car Park",
+   "brief": "Four open decks of concrete. Take a whole floor of columns at once and the decks stack up like plates.",
+   "look": "day",
+   "half": 38,
+   "site": {
+    "buildings": [
+     {
+      "id": "park",
+      "name": "the car park",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-9, -6],
+        "bays": [3, 2],
+        "bay": [6, 6],
+        "storeys": 4,
+        "height": 3,
+        "column": "concrete",
+        "beam": "concrete",
+        "skin": null,
+        "open": [
+         0,
+         1,
+         2,
+         3
+        ],
+        "columnWidth": 0.5,
+        "beamWidth": 0.34,
+        "beamDepth": 0.4,
+        "dress": false
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "wreck",
+     "building": "park",
+     "allow": 0.25
+    }
+   ],
+   "tools": {
+    "charge": 14,
+    "blast": 1
+   },
+   "camera": {
+    "yaw": 0.6,
+    "pitch": 0.24
+   }
+  },
+  {
+   "budget": 2400,
+   "par": [2400, 2400],
+   "id": "stad-masts",
+   "chapter": "stad",
+   "name": "Floodlight Masts",
+   "brief": "Four lattice masts and a tight purse: two cutters each, no more.",
+   "look": "dusk",
+   "half": 38,
+   "site": {
+    "buildings": [
+     {
+      "id": "mast1",
+      "name": "mast 1",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-19.3, -1.3],
+        "bays": [1, 1],
+        "bay": [2.6, 2.6],
+        "storeys": 9,
+        "height": 3,
+        "columnWidth": 0.3,
+        "beamDepth": 0.24,
+        "beamWidth": 0.2,
+        "slab": 0.12,
+        "skin": null,
+        "dress": false
+       }
+      ]
+     },
+     {
+      "id": "mast2",
+      "name": "mast 2",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-7.3, -1.3],
+        "bays": [1, 1],
+        "bay": [2.6, 2.6],
+        "storeys": 9,
+        "height": 3,
+        "columnWidth": 0.3,
+        "beamDepth": 0.24,
+        "beamWidth": 0.2,
+        "slab": 0.12,
+        "skin": null,
+        "dress": false
+       }
+      ]
+     },
+     {
+      "id": "mast3",
+      "name": "mast 3",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [4.7, -1.3],
+        "bays": [1, 1],
+        "bay": [2.6, 2.6],
+        "storeys": 9,
+        "height": 3,
+        "columnWidth": 0.3,
+        "beamDepth": 0.24,
+        "beamWidth": 0.2,
+        "slab": 0.12,
+        "skin": null,
+        "dress": false
+       }
+      ]
+     },
+     {
+      "id": "mast4",
+      "name": "mast 4",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [16.7, -1.3],
+        "bays": [1, 1],
+        "bay": [2.6, 2.6],
+        "storeys": 9,
+        "height": 3,
+        "columnWidth": 0.3,
+        "beamDepth": 0.24,
+        "beamWidth": 0.2,
+        "slab": 0.12,
+        "skin": null,
+        "dress": false
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "mast1",
+     "line": 9,
+     "allow": 0.15
+    },
+    {
+     "type": "below",
+     "building": "mast2",
+     "line": 9,
+     "allow": 0.15
+    },
+    {
+     "type": "below",
+     "building": "mast3",
+     "line": 9,
+     "allow": 0.15
+    },
+    {
+     "type": "below",
+     "building": "mast4",
+     "line": 9,
+     "allow": 0.15
+    }
+   ],
+   "tools": {
+    "cutter": 8
+   },
+   "camera": {
+    "yaw": 0.25,
+    "pitch": 0.2
+   }
+  },
+  {
+   "budget": 1200,
+   "par": [1100, 1050],
+   "id": "stad-hall",
+   "chapter": "stad",
+   "name": "Ticket Hall",
+   "brief": "Two floors of brick. Charges low on the walls, all round.",
+   "look": "golden",
+   "half": 36,
+   "site": {
+    "buildings": [
+     {
+      "id": "hall",
+      "name": "the ticket hall",
+      "role": "target",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [-2, -3.5],
+        "size": [9, 7],
+        "storeys": 2,
+        "height": 3,
+        "wall": "brick",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1.6,
+        "panel": 2.2
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "wreck",
+     "building": "hall",
+     "allow": 0.3
+    }
+   ],
+   "tools": {
+    "charge": 8
+   },
+   "camera": {
+    "yaw": 0.5,
+    "pitch": 0.3
+   }
+  },
+  {
+   "budget": 1200,
+   "par": [950, 750],
+   "id": "stad-gap",
+   "chapter": "stad",
+   "name": "Between the Stands",
+   "brief": "The old press tower stands between two stands that stay. There is only one way for it to fall.",
+   "look": "dusk",
+   "half": 36,
+   "site": {
+    "buildings": [
+     {
+      "id": "press",
+      "name": "the press tower",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-2.2, -2.2],
+        "bays": [1, 1],
+        "bay": [4.4, 4.4],
+        "storeys": 9,
+        "height": 3.2,
+        "skin": "glass"
+       }
+      ]
+     },
+     {
+      "id": "west",
+      "name": "the west stand",
+      "role": "protect",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [-13, -5],
+        "size": [7, 10],
+        "storeys": 2,
+        "height": 3,
+        "wall": "brick",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1.6,
+        "panel": 2.2
+       }
+      ]
+     },
+     {
+      "id": "east",
+      "name": "the east stand",
+      "role": "protect",
+      "strength": 0.8,
+      "modules": [
+       {
+        "kind": "house",
+        "at": [6, -5],
+        "size": [7, 10],
+        "storeys": 2,
+        "height": 3,
+        "wall": "brick",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1.6,
+        "panel": 2.2
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "press",
+     "line": 8,
+     "allow": 0.12
+    },
+    {
+     "type": "protect",
+     "building": "west",
+     "keep": 0.88
+    },
+    {
+     "type": "protect",
+     "building": "east",
+     "keep": 0.88
+    }
+   ],
+   "tools": {
+    "cutter": 4
+   },
+   "camera": {
+    "yaw": 0.7,
+    "pitch": 0.24
+   }
+  },
+  {
+   "budget": 3600,
+   "par": [3350, 2700],
+   "id": "stad-arena",
+   "chapter": "stad",
+   "name": "The Arena",
+   "brief": "A ring of concrete sixteen blocks round. Bring the whole bowl down, any way you like.",
+   "look": "dusk",
+   "half": 42,
+   "site": {
+    "buildings": [
+     {
+      "id": "arena",
+      "name": "the arena",
+      "role": "target",
+      "strength": 0.15,
+      "tough": 0.2,
+      "modules": [
+       {
+        "kind": "ring",
+        "at": [4, 0],
+        "sides": 16,
+        "radius": 11,
+        "thick": 0.6,
+        "course": 2.4,
+        "height": 9.6,
+        "material": "concrete"
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "wreck",
+     "building": "arena",
+     "allow": 0.3
+    }
+   ],
+   "tools": {
+    "charge": 16,
+    "blast": 2
+   },
+   "camera": {
+    "yaw": 0.5,
+    "pitch": 0.34,
+    "cardZoom": 1
+   }
+  },
+  {
+   "budget": 1900,
+   "par": [1350, 1050],
+   "id": "power-cooling",
+   "chapter": "power",
+   "name": "Cooling Tower",
+   "brief": "Thirty-three metres of concrete shell, narrow at the waist. Open one side at the foot.",
+   "look": "golden",
+   "half": 44,
+   "site": {
+    "buildings": [
+     {
+      "id": "cooling",
+      "name": "the cooling tower",
+      "role": "target",
+      "strength": 0.6,
+      "tough": 0.2,
+      "modules": [
+       {
+        "kind": "ring",
+        "at": [0, 0],
+        "sides": 12,
+        "profile": [
+         [0, 10],
+         [0.7, 7.3],
+         [1, 7.9]
+        ],
+        "thick": 0.9,
+        "course": 3,
+        "height": 33,
+        "material": "concrete"
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "cooling",
+     "line": 10,
+     "allow": 0.15
+    }
+   ],
+   "tools": {
+    "charge": 8,
+    "blast": 2
+   },
+   "camera": {
+    "yaw": 0.5,
+    "pitch": 0.16
+   }
+  },
+  {
+   "budget": 2900,
+   "par": [2150, 1750],
+   "id": "power-pair",
+   "chapter": "power",
+   "name": "Steam Sisters",
+   "brief": "Two smaller towers side by side. Both go.",
+   "look": "dusk",
+   "half": 44,
+   "site": {
+    "buildings": [
+     {
+      "id": "tower1",
+      "name": "the near tower",
+      "role": "target",
+      "strength": 0.35,
+      "tough": 0.2,
+      "modules": [
+       {
+        "kind": "ring",
+        "at": [-11, 0],
+        "sides": 10,
+        "profile": [
+         [0, 7.5],
+         [0.7, 5.4],
+         [1, 5.9]
+        ],
+        "thick": 0.8,
+        "course": 3,
+        "height": 24,
+        "material": "concrete"
+       }
+      ]
+     },
+     {
+      "id": "tower2",
+      "name": "the far tower",
+      "role": "target",
+      "strength": 0.35,
+      "tough": 0.2,
+      "modules": [
+       {
+        "kind": "ring",
+        "at": [11, 0],
+        "sides": 10,
+        "profile": [
+         [0, 7.5],
+         [0.7, 5.4],
+         [1, 5.9]
+        ],
+        "thick": 0.8,
+        "course": 3,
+        "height": 24,
+        "material": "concrete"
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "tower1",
+     "line": 8,
+     "allow": 0.15
+    },
+    {
+     "type": "below",
+     "building": "tower2",
+     "line": 8,
+     "allow": 0.15
+    }
+   ],
+   "tools": {
+    "charge": 12,
+    "blast": 2
+   },
+   "camera": {
+    "yaw": 0.3,
+    "pitch": 0.18
+   }
+  },
+  {
+   "budget": 2900,
+   "par": [2150, 1750],
+   "id": "power-hall",
+   "chapter": "power",
+   "name": "Turbine Hall",
+   "brief": "A long hall of steel and glass on two rows of columns. Cut one row and it folds over.",
+   "look": "golden",
+   "half": 42,
+   "site": {
+    "buildings": [
+     {
+      "id": "hall",
+      "name": "the turbine hall",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-6, -5],
+        "bays": [4, 1],
+        "bay": [6, 10],
+        "storeys": 2,
+        "height": 5,
+        "skin": "glass",
+        "dress": false
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "wreck",
+     "building": "hall",
+     "allow": 0.3
+    }
+   ],
+   "tools": {
+    "cutter": 10
+   },
+   "camera": {
+    "yaw": 0.45,
+    "pitch": 0.26
+   }
+  },
+  {
+   "budget": 300,
+   "par": [300, 300],
+   "id": "power-four",
+   "chapter": "power",
+   "name": "Four Chimneys",
+   "brief": "Four stacks in a line and two charges. Make them count.",
+   "look": "dusk",
+   "half": 44,
+   "site": {
+    "buildings": [
+     {
+      "id": "s1",
+      "name": "the first stack",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "stack",
+        "at": [-18, 0],
+        "side": 2.7,
+        "thick": 0.6,
+        "course": 1.2,
+        "height": 21.6,
+        "taper": 0.03,
+        "material": "brick"
+       }
+      ]
+     },
+     {
+      "id": "s2",
+      "name": "the second stack",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "stack",
+        "at": [-7, 0],
+        "side": 2.7,
+        "thick": 0.6,
+        "course": 1.2,
+        "height": 21.6,
+        "taper": 0.03,
+        "material": "brick"
+       }
+      ]
+     },
+     {
+      "id": "s3",
+      "name": "the third stack",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "stack",
+        "at": [4, 0],
+        "side": 2.7,
+        "thick": 0.6,
+        "course": 1.2,
+        "height": 21.6,
+        "taper": 0.03,
+        "material": "brick"
+       }
+      ]
+     },
+     {
+      "id": "s4",
+      "name": "the last stack",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "stack",
+        "at": [15, 0],
+        "side": 2.7,
+        "thick": 0.6,
+        "course": 1.2,
+        "height": 21.6,
+        "taper": 0.03,
+        "material": "brick"
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "s1",
+     "line": 5,
+     "allow": 0.25
+    },
+    {
+     "type": "below",
+     "building": "s2",
+     "line": 5,
+     "allow": 0.25
+    },
+    {
+     "type": "below",
+     "building": "s3",
+     "line": 5,
+     "allow": 0.25
+    },
+    {
+     "type": "below",
+     "building": "s4",
+     "line": 5,
+     "allow": 0.25
+    }
+   ],
+   "tools": {
+    "charge": 2
+   },
+   "camera": {
+    "yaw": 0.2,
+    "pitch": 0.2
+   }
+  },
+  {
+   "budget": 3600,
+   "par": [2650, 2150],
+   "id": "power-boiler",
+   "chapter": "power",
+   "name": "Boiler House",
+   "brief": "Six floors of concrete, and its chimney. The crane and its ball, and a few charges.",
+   "look": "golden",
+   "half": 42,
+   "site": {
+    "buildings": [
+     {
+      "id": "boiler",
+      "name": "the boiler house",
+      "role": "target",
+      "strength": 1.1,
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-4, -4],
+        "bays": [2, 2],
+        "bay": [4.5, 4],
+        "storeys": 6,
+        "height": 3.3,
+        "column": "concrete",
+        "beam": "concrete",
+        "floor": "concrete",
+        "skin": "brick",
+        "columnWidth": 0.6,
+        "beamWidth": 0.36,
+        "beamDepth": 0.4,
+        "dress": false
+       }
+      ]
+     },
+     {
+      "id": "flue",
+      "name": "the flue",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "stack",
+        "at": [11, 0],
+        "side": 2.7,
+        "thick": 0.6,
+        "course": 1.2,
+        "height": 24,
+        "taper": 0.03,
+        "material": "brick"
+       }
+      ]
+     }
+    ],
+    "cranes": [
+     {
+      "id": "crane",
+      "at": [-14, -10],
+      "height": 32,
+      "reach": 16,
+      "maxReach": 24,
+      "angle": -50,
+      "rope": 26,
+      "ball": 2.2,
+      "mass": 9000
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "boiler",
+     "line": 5,
+     "allow": 0.15
+    },
+    {
+     "type": "below",
+     "building": "flue",
+     "line": 5,
+     "allow": 0.15
+    }
+   ],
+   "tools": {
+    "charge": 5
+   },
+   "camera": {
+    "yaw": 0.5,
+    "pitch": 0.24
+   }
+  },
+  {
+   "budget": 5400,
+   "par": [4600, 3700],
+   "id": "power-off",
+   "chapter": "power",
+   "name": "Switch Off",
+   "brief": "The last of the station: a cooling tower, the switch house and the tall stack. Everything goes.",
+   "look": "dusk",
+   "half": 48,
+   "site": {
+    "buildings": [
+     {
+      "id": "cooling",
+      "name": "the cooling tower",
+      "role": "target",
+      "strength": 0.4,
+      "tough": 0.2,
+      "modules": [
+       {
+        "kind": "ring",
+        "at": [-13, 0],
+        "sides": 10,
+        "profile": [
+         [0, 8],
+         [0.7, 5.8],
+         [1, 6.3]
+        ],
+        "thick": 0.8,
+        "course": 3,
+        "height": 27,
+        "material": "concrete"
+       }
+      ]
+     },
+     {
+      "id": "switch",
+      "name": "the switch house",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [3, -4],
+        "bays": [2, 2],
+        "bay": [4, 4],
+        "storeys": 3,
+        "skin": "glass"
+       }
+      ]
+     },
+     {
+      "id": "stack",
+      "name": "the tall stack",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "stack",
+        "at": [18, 0],
+        "side": 2.7,
+        "thick": 0.6,
+        "course": 1.2,
+        "height": 27.6,
+        "taper": 0.03,
+        "material": "brick"
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "cooling",
+     "line": 8,
+     "allow": 0.15
+    },
+    {
+     "type": "wreck",
+     "building": "switch",
+     "allow": 0.3
+    },
+    {
+     "type": "below",
+     "building": "stack",
+     "line": 6,
+     "allow": 0.15
+    }
+   ],
+   "tools": {
+    "charge": 12,
+    "cutter": 8,
+    "blast": 2
+   },
+   "camera": {
+    "yaw": 0.35,
+    "pitch": 0.2
+   }
+  },
+  {
+   "budget": 1100,
+   "par": [750, 550],
+   "id": "sky-harbour",
+   "chapter": "sky",
+   "name": "Harbour House",
+   "brief": "Twenty-four storeys of glass on four columns and a core. Cut two columns, break the core, and give it room.",
+   "look": "golden",
+   "half": 70,
+   "tall": 82,
+   "site": {
+    "buildings": [
+     {
+      "id": "harbour",
+      "name": "Harbour House",
+      "role": "target",
+      "strength": 2,
+      "modules": [
+       {
+        "kind": "tower",
+        "at": [-7, -7],
+        "size": [14, 14],
+        "storeys": 24,
+        "height": 3.4,
+        "detail": 3,
+        "segment": 4
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "harbour",
+     "line": 20,
+     "allow": 0.12
+    }
+   ],
+   "tools": {
+    "cutter": 4,
+    "charge": 4,
+    "blast": 1
+   },
+   "camera": {
+    "yaw": 0.6,
+    "pitch": 0.12,
+    "cardZoom": 1.02,
+    "cardPitch": 0.1
+   }
+  },
+  {
+   "budget": 1900,
+   "par": [1350, 1050],
+   "id": "sky-sisters",
+   "chapter": "sky",
+   "name": "The Sisters",
+   "brief": "Two thirty-storey towers, fourteen metres apart. One can bring down the other.",
+   "look": "dusk",
+   "half": 80,
+   "tall": 102,
+   "site": {
+    "buildings": [
+     {
+      "id": "north",
+      "name": "the north sister",
+      "role": "target",
+      "strength": 2,
+      "modules": [
+       {
+        "kind": "tower",
+        "at": [-20, -6],
+        "size": [12, 12],
+        "storeys": 30,
+        "height": 3.4,
+        "detail": 3,
+        "segment": 4
+       }
+      ]
+     },
+     {
+      "id": "south",
+      "name": "the south sister",
+      "role": "target",
+      "strength": 2,
+      "modules": [
+       {
+        "kind": "tower",
+        "at": [6, -6],
+        "size": [12, 12],
+        "storeys": 30,
+        "height": 3.4,
+        "detail": 3,
+        "segment": 4
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "north",
+     "line": 24,
+     "allow": 0.12
+    },
+    {
+     "type": "below",
+     "building": "south",
+     "line": 24,
+     "allow": 0.12
+    }
+   ],
+   "tools": {
+    "cutter": 6,
+    "charge": 6,
+    "blast": 1
+   },
+   "camera": {
+    "yaw": 0.3,
+    "pitch": 0.1,
+    "cardZoom": 1.02,
+    "cardPitch": 0.1
+   }
+  },
+  {
+   "budget": 1100,
+   "par": [750, 550],
+   "id": "sky-needle",
+   "chapter": "sky",
+   "name": "Needle Court",
+   "brief": "Thirty-six storeys between two blocks that stay. It has to go down the avenue.",
+   "look": "golden",
+   "half": 90,
+   "tall": 122,
+   "site": {
+    "buildings": [
+     {
+      "id": "needle",
+      "name": "the Needle",
+      "role": "target",
+      "strength": 2,
+      "modules": [
+       {
+        "kind": "tower",
+        "at": [-6, -6],
+        "size": [12, 12],
+        "storeys": 36,
+        "height": 3.4,
+        "detail": 3,
+        "segment": 4
+       }
+      ]
+     },
+     {
+      "id": "west",
+      "name": "the west block",
+      "role": "protect",
+      "strength": 2,
+      "modules": [
+       {
+        "kind": "tower",
+        "at": [-30, -7],
+        "size": [14, 14],
+        "storeys": 8,
+        "height": 3.4,
+        "detail": 8,
+        "segment": 4
+       }
+      ]
+     },
+     {
+      "id": "east",
+      "name": "the east block",
+      "role": "protect",
+      "strength": 2,
+      "modules": [
+       {
+        "kind": "tower",
+        "at": [16, -7],
+        "size": [14, 14],
+        "storeys": 8,
+        "height": 3.4,
+        "detail": 8,
+        "segment": 4
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "needle",
+     "line": 26,
+     "allow": 0.12
+    },
+    {
+     "type": "protect",
+     "building": "west",
+     "keep": 0.85
+    },
+    {
+     "type": "protect",
+     "building": "east",
+     "keep": 0.85
+    }
+   ],
+   "tools": {
+    "cutter": 4,
+    "charge": 3
+   },
+   "camera": {
+    "yaw": 0.75,
+    "pitch": 0.1,
+    "cardZoom": 1.02,
+    "cardPitch": 0.1
+   }
+  },
+  {
+   "budget": 1100,
+   "par": [750, 550],
+   "id": "sky-crown",
+   "chapter": "sky",
+   "name": "Crown Tower",
+   "brief": "Forty-eight storeys with a crown and a spire, and the old exchange in its shadow. The exchange is not your worry.",
+   "look": "dusk",
+   "half": 100,
+   "tall": 175,
+   "site": {
+    "buildings": [
+     {
+      "id": "crown",
+      "name": "Crown Tower",
+      "role": "target",
+      "strength": 2,
+      "modules": [
+       {
+        "kind": "tower",
+        "at": [-8, -8],
+        "size": [16, 16],
+        "storeys": 40,
+        "height": 3.4,
+        "detail": 3,
+        "segment": 4
+       },
+       {
+        "kind": "tower",
+        "at": [-5, -5],
+        "size": [10, 10],
+        "storeys": 8,
+        "height": 3.4,
+        "base": 136,
+        "detail": 0,
+        "segment": 4,
+        "core": [3, 3]
+       },
+       {
+        "kind": "parts",
+        "parts": [
+         {
+          "m": "steel",
+          "at": [0, 169.2, 0],
+          "size": [1.2, 12, 1.2],
+          "tag": "spire"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "id": "exchange",
+      "name": "the exchange",
+      "role": "rig",
+      "strength": 2,
+      "modules": [
+       {
+        "kind": "tower",
+        "at": [18, -8],
+        "size": [16, 16],
+        "storeys": 10,
+        "height": 3.4,
+        "detail": 2,
+        "segment": 4
+       }
+      ]
+     },
+     {
+      "id": "annex",
+      "name": "the annex",
+      "role": "rig",
+      "strength": 2,
+      "modules": [
+       {
+        "kind": "tower",
+        "at": [-36, -6],
+        "size": [12, 12],
+        "storeys": 7,
+        "height": 3.4,
+        "detail": 2,
+        "segment": 4
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "crown",
+     "line": 34,
+     "allow": 0.12
+    }
+   ],
+   "tools": {
+    "cutter": 6,
+    "charge": 6,
+    "blast": 2
+   },
+   "camera": {
+    "yaw": 0.45,
+    "pitch": 0.08,
+    "cardZoom": 1.02,
+    "cardPitch": 0.1
+   }
+  },
+  {
+   "budget": 3400,
+   "par": [2550, 2050],
+   "id": "sky-fall",
+   "chapter": "sky",
+   "name": "The Long Fall",
+   "brief": "Fifty storeys at the head of the avenue and three more down it. Start at the top of the street.",
+   "look": "dusk",
+   "half": 110,
+   "tall": 175,
+   "site": {
+    "buildings": [
+     {
+      "id": "grand",
+      "name": "the Grand",
+      "role": "target",
+      "strength": 2,
+      "modules": [
+       {
+        "kind": "tower",
+        "at": [-62, -7],
+        "size": [14, 14],
+        "storeys": 50,
+        "height": 3.4,
+        "detail": 3,
+        "segment": 4
+       }
+      ]
+     },
+     {
+      "id": "second",
+      "name": "the second tower",
+      "role": "target",
+      "strength": 2,
+      "modules": [
+       {
+        "kind": "tower",
+        "at": [-22, -6],
+        "size": [12, 12],
+        "storeys": 22,
+        "height": 3.4,
+        "detail": 3,
+        "segment": 4
+       }
+      ]
+     },
+     {
+      "id": "third",
+      "name": "the third tower",
+      "role": "target",
+      "strength": 2,
+      "modules": [
+       {
+        "kind": "tower",
+        "at": [14, -6],
+        "size": [12, 12],
+        "storeys": 15,
+        "height": 3.4,
+        "detail": 3,
+        "segment": 4
+       }
+      ]
+     },
+     {
+      "id": "fourth",
+      "name": "the last tower",
+      "role": "target",
+      "strength": 2,
+      "modules": [
+       {
+        "kind": "tower",
+        "at": [44, -6],
+        "size": [12, 12],
+        "storeys": 10,
+        "height": 3.4,
+        "detail": 2,
+        "segment": 4
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "grand",
+     "line": 34,
+     "allow": 0.12
+    },
+    {
+     "type": "below",
+     "building": "second",
+     "line": 16,
+     "allow": 0.15
+    },
+    {
+     "type": "below",
+     "building": "third",
+     "line": 12,
+     "allow": 0.15
+    },
+    {
+     "type": "below",
+     "building": "fourth",
+     "line": 8,
+     "allow": 0.2
+    }
+   ],
+   "tools": {
+    "cutter": 6,
+    "charge": 16,
+    "blast": 2
+   },
+   "camera": {
+    "yaw": 0.15,
+    "pitch": 0.1,
+    "cardZoom": 1.02,
+    "cardPitch": 0.1
+   }
+  }
+ ],
+ "chapters": [
+  {
+   "id": "first",
+   "name": "First Jobs",
+   "blurb": "Charges, cutters, ropes and a crane: the trade, one job at a time.",
+   "art": "office"
+  },
+  {
+   "id": "dock",
+   "name": "Docklands",
+   "blurb": "Sheds, silos and a steel gantry on the old quay: round shells and long trusses.",
+   "art": "dock-silos",
+   "brings": "Silos and steel trusses"
+  },
+  {
+   "id": "yard",
+   "name": "Rail Yards",
+   "blurb": "Bridges, a water tower, an engine shed and a viaduct: spans that only rest on their piers.",
+   "art": "yard-water",
+   "brings": "Bridges on piers"
+  },
+  {
+   "id": "stad",
+   "name": "Stadium Quarter",
+   "blurb": "Stands, a car park, floodlight masts and a ring of concrete sixteen blocks round.",
+   "art": "stad-stand",
+   "brings": "Lattice masts"
+  },
+  {
+   "id": "power",
+   "name": "Power Station",
+   "blurb": "Cooling towers, chimneys and the turbine hall: the big shapes.",
+   "art": "power-cooling",
+   "brings": "Cooling towers"
+  },
+  {
+   "id": "sky",
+   "name": "Skyline",
+   "blurb": "High-rises, up to fifty storeys, with neighbours close by. Cut low and stand well back.",
+   "art": "sky-crown",
+   "brings": "Skyscrapers"
+  }
+ ]
 }

@@ -139,3 +139,34 @@ test('an aimed swing breaks the wall it was aimed at; a target out of reach is r
   assert.ok(sim.stats().w.standing < 0.9);
   sim.destroy();
 });
+
+// ---- R1 stage (a): the replay is paced near real speed (owner bug #327: "The replays are very slow")
+import { replayPlan, replayRate, replayLength } from '../js/rules/replay.js';
+test('a replay runs at real speed, slows only round the first blast and the first crash, and is short', async () => {
+  // a real job, recorded the way the page records it: the events of every step
+  const job = jobs.find(j => j.id === 'tower'), frames = [];
+  const sim = await newSim(); sim.load({ ...job.site, watch: [] }); sim.drain();
+  const { SOLUTIONS } = await import('./solutions.mjs');
+  const r = await playJob(job, g => { SOLUTIONS.tower(g); });          // (to be sure the plan wins; the recording is below)
+  assert.equal(r.won, true);
+  for (const c of sim.findPart('meridian', (pc, h) => pc.tag === 'column' && h[1] < 2 && h[2] > -1).slice(0, 6)) sim.act({ type: 'place', tool: 'cutter', piece: c.id, at: sim.pieceAt(c.id).at });
+  sim.act({ type: 'detonate' });
+  for (let i = 0; i < 60 * 30; i++) { sim.step(); frames.push({ t: (i + 1) / 60, events: sim.drain() }); }
+  sim.destroy();
+  const plan = replayPlan(frames), slowmo = 0.35;
+  assert.ok(plan.slow.length >= 1 && plan.slow.length <= 2, `${plan.slow.length} slow windows`);
+  const slowTime = plan.slow.reduce((n, [a, b]) => n + b - a, 0);
+  assert.ok(slowTime < 2.5, `only ${slowTime.toFixed(1)} s of the job is slowed`);
+  assert.equal(replayRate(plan, plan.slow[0][0] + 0.1, slowmo), slowmo); assert.equal(replayRate(plan, plan.end - 0.05, slowmo), 1); assert.equal(replayRate(plan, plan.end - 0.05, slowmo, 2), 2);
+  const len = replayLength(plan, slowmo), was = (plan.end - plan.from) / slowmo;
+  assert.ok(len <= plan.end - plan.from + slowTime * (1 / slowmo - 1) + 0.1 && len < 26, `${len.toFixed(1)} s to watch`);
+  assert.ok(len < was * 0.6, `${len.toFixed(1)} s, it was ${was.toFixed(1)} s all in slow motion`);
+  assert.ok(replayLength(plan, slowmo, 2) < len * 0.55, 'twice as fast at 2x');
+});
+test('a replay never runs past its last big moment by much, nor longer than 22 s of the job', () => {
+  const frames = Array.from({ length: 60 * 80 }, (_, i) => ({ t: i / 60, events: i === 120 ? [{ type: 'boom' }] : i === 300 ? [{ type: 'impact', power: 0.9 }] : i === 60 * 50 ? [{ type: 'impact', power: 1 }] : [] }));
+  const p = replayPlan(frames);
+  assert.ok(Math.abs(p.from - 1.3) < 0.02 && p.end <= p.from + 22 + 1e-9, `from ${p.from} to ${p.end}`);
+  assert.deepEqual(p.slow.map(w => w.map(x => Math.round(x * 100) / 100)), [[1.85, 2.9], [4.75, 5.7]]);
+  const q = replayPlan(frames.slice(0, 60 * 12)); assert.ok(Math.abs(q.end - (5 + 3.5)) < 0.02, `ends 3.5 s after the crash: ${q.end}`);
+});

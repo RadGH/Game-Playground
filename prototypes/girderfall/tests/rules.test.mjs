@@ -5,9 +5,11 @@ import assert from 'node:assert/strict';
 import { expandBuilding, floating, jointStrength, jointLoad, jointFate, partMass, partBox } from '../js/rules/blueprint.js';
 import { fracturePieces, breakEnergy, cutInTwo } from '../js/rules/fracture.js';
 import { judge, stars, createKit, goalText, goalValueText, goalChipText, TOOL_ORDER } from '../js/rules/goals.js';
-import { cleanSave, blankSave, markDone, openJobs, nextJob, totalStars, SETTING_CHOICES } from '../js/save.js';
+import { cleanSave, blankSave, markDone, openJobs, chapterState, nextJob, totalStars, SETTING_CHOICES } from '../js/save.js';
 import { LOOK_NAMES } from './looks.mjs';
 import { data, materials, tools, tuning, jobs } from './helpers.mjs';
+import { VEHICLES, VEHICLES_ON } from '../js/rules/vehicles.js';
+const book = data('levels.json');
 
 const frame = (over = {}) => expandBuilding({ id: 'f', modules: [{ kind: 'frame', bays: [2, 1], bay: [4, 4], storeys: 3, height: 3.2, skin: 'glass', ...over }] });
 
@@ -125,6 +127,15 @@ test('the save round-trips every field, drops rubbish and keeps the best run', (
   assert.deepEqual(cleanSave(null), blankSave()); assert.equal(totalStars(back), 3);
   for (const [k, list] of Object.entries(SETTING_CHOICES)) assert.ok(list.includes(blankSave().settings[k]));
 });
+test('chapters open when half of the one before is done; inside a chapter jobs open one after another', () => {
+  const s = blankSave(), ch = book.chapters, of = id => jobs.filter(j => j.chapter === id);
+  assert.equal(openJobs(jobs, s).size, 1);
+  for (const j of of(ch[0].id).slice(0, 4)) markDone(s, j.id, { stars: 1, spent: 0 });
+  assert.ok(!openJobs(jobs, s).has(of(ch[1].id)[0].id), 'four of ten: chapter 2 is still shut');
+  markDone(s, of(ch[0].id)[4].id, { stars: 1, spent: 0 });
+  const open = openJobs(jobs, s); assert.ok(open.has(of(ch[1].id)[0].id), 'five of ten: chapter 2 opens'); assert.ok(!open.has(of(ch[1].id)[1].id)); assert.ok(open.has(of(ch[0].id)[5].id)); assert.ok(!open.has(of(ch[2].id)[0].id));
+  assert.deepEqual(chapterState(jobs, s, ch).map(c => c.open), [true, true, false, false, false, false]);
+});
 test('jobs open one after another', () => {
   const s = blankSave();
   assert.deepEqual([...openJobs(jobs, s)], [jobs[0].id]); assert.equal(nextJob(jobs, s).id, jobs[0].id);
@@ -138,17 +149,25 @@ test('the job data holds together', () => {
   let parts = 0;
   for (const j of jobs) {
     assert.ok(j.name && j.brief && LOOK_NAMES.includes(j.look), `${j.id}: name, brief, look`);
-    const ids = j.site.buildings.map(b => b.id);
+    const ids = j.site.buildings.map(b => b.id), zones = (j.site.zones || []).map(z => z.id);
+    assert.ok(book.chapters.some(c => c.id === j.chapter), `${j.id}: chapter ${j.chapter}`);
+    for (const v of j.site.vehicles || []) assert.ok(VEHICLES[v.kind] && Math.max(Math.abs(v.at[0]), Math.abs(v.at[1])) < j.half - 3, `${j.id}: vehicle ${v.kind}`);
     assert.ok(j.goals.length >= 1 && j.goals.some(g => g.type === 'below' || g.type === 'wreck'), `${j.id} has something to bring down`);
-    for (const g of j.goals) { assert.ok(ids.includes(g.building), `${j.id}: goal building ${g.building}`); const b = expandBuilding(j.site.buildings.find(x => x.id === g.building)); if (g.type === 'below') assert.ok(g.line > 1 && g.line < b.height * 0.65, `${j.id}: the line is well under the roof`); else if (g.type === 'wreck') assert.ok(g.allow > 0.1 && g.allow < 0.5); else assert.equal(j.site.buildings.find(x => x.id === g.building).role, 'protect'); }
-    for (const b of j.site.buildings) { const e = expandBuilding(b); assert.equal(floating(e).length, 0, `${j.id}/${b.id}: nothing floats`); parts += e.parts.length; assert.ok(Math.max(...[0, 2].flatMap(d => [Math.abs(e.bounds.max[d]), Math.abs(e.bounds.min[d])])) < j.half - 3, `${j.id}/${b.id} is inside the site`); for (const p of e.parts) assert.ok(materials[p.m], `material ${p.m}`); }
+    for (const g of j.goals) { if (g.type === 'clear') { assert.ok(zones.includes(g.building), `${j.id}: zone ${g.building}`); continue; } assert.ok(ids.includes(g.building), `${j.id}: goal building ${g.building}`); const b = expandBuilding(j.site.buildings.find(x => x.id === g.building)); if (g.type === 'below') assert.ok(g.line > 1 && g.line < b.height * 0.65, `${j.id}: the line is well under the roof`); else if (g.type === 'wreck') assert.ok(g.allow > 0.1 && g.allow < 0.5); else assert.equal(j.site.buildings.find(x => x.id === g.building).role, 'protect'); }
+    for (const b of j.site.buildings) { const e = expandBuilding(b); if (!b.rests) assert.equal(floating(e).length, 0, `${j.id}/${b.id}: nothing floats`); parts += e.parts.length; assert.ok(Math.max(...[0, 2].flatMap(d => [Math.abs(e.bounds.max[d]), Math.abs(e.bounds.min[d])])) < j.half - 3, `${j.id}/${b.id} is inside the site`); for (const p of e.parts) assert.ok(materials[p.m], `material ${p.m}`); }
     for (const id of Object.keys(j.tools)) assert.ok(TOOL_ORDER.includes(id), `${j.id}: tool ${id}`);
     const kit = Object.entries(j.tools).reduce((n, [id, c]) => n + c * tools[id].price, 0);
-    assert.ok(j.par[0] >= j.par[1] && j.par[0] <= j.budget, `${j.id}: par inside the budget`); assert.ok(j.budget <= kit + (j.site.cranes ? 3000 : 0), `${j.id}: the budget is no more than the whole kit costs`);
-    for (const c of j.coach || []) assert.ok(c.when && c.text.length < 90);
+    assert.ok(j.par[0] >= j.par[1] && j.par[0] <= j.budget, `${j.id}: par inside the budget`); assert.ok(j.budget <= kit + (j.site.cranes || j.site.vehicles ? 10000 : 0), `${j.id}: the budget is no more than the whole kit costs`);
+    for (const c of j.coach || []) assert.ok(c.when && c.text.length < 100, `${j.id}: a short coach line`);
     assert.ok(expandBuilding(j.site.buildings[0]).parts.reduce((n, p) => n + partMass(p, materials), 0) > 1000);
   }
-  assert.ok(parts < 2600, `${parts} parts in all`);
+  assert.ok(parts < 9000, `${parts} parts in all`);
+  // the machines are switched off until they are finished: no job puts one on its site, and no chapter talks about them
+  if (!VEHICLES_ON) { assert.ok(jobs.every(j => !j.site.vehicles && !j.machinesOnly && !j.plain), 'no machine on any site'); assert.ok(book.chapters.every(c => !/bulldozer|excavator|robot|truck|machine/i.test(`${c.blurb} ${c.brings || ''}`)), 'no chapter promises a machine'); for (const j of jobs) assert.ok(!/bulldozer|excavator|robot|dump truck|ball crane|drive/i.test(`${j.brief} ${(j.coach || []).map(c => c.text).join(' ')}`), `${j.id}: no machine in its words`); }
+  // chapters: every one has jobs, its picture is one of its own jobs, and R0's ten are the first
+  for (const c of book.chapters) { const mine = jobs.filter(j => j.chapter === c.id); assert.ok(c.name && c.blurb && mine.length >= 5 && mine.length <= 10, `${c.id}: ${mine.length} jobs`); assert.ok(mine.some(j => j.id === c.art), `${c.id}: its picture`); }
+  assert.ok(book.chapters.length >= 5 && jobs.length >= 35); assert.equal(jobs.filter(j => j.chapter === 'first').length, 10);
+  assert.ok(jobs.some(j => j.site.buildings.some(b => expandBuilding(b).height > 150)), 'a tower four times as tall as the old tallest');
   const kinds = new Set(jobs.flatMap(j => j.site.buildings.flatMap(b => expandBuilding(b).parts.map(p => p.m))));
   for (const m of ['steel', 'concrete', 'brick', 'wood']) assert.ok(kinds.has(m), `${m} is used`);
   assert.ok(jobs.some(j => j.site.cranes) && jobs.some(j => j.site.ropes) && jobs.some(j => j.goals.some(g => g.type === 'protect')) && jobs.some(j => j.site.buildings.filter(b => b.role === 'target').length > 1));

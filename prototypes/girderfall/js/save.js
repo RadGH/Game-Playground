@@ -33,8 +33,22 @@ export function markDone(save, id, { stars, spent, at = 0 }) {
   return save;
 }
 
-/** The jobs that can be played: the first, and every job after one that has a star. */
-export function openJobs(jobs, save) { const open = new Set(); jobs.forEach((j, i) => { if (i === 0 || save.jobs[jobs[i - 1].id]) open.add(j.id); }); return open; }
+/** The jobs that can be played. Inside a chapter: its first job, and every job after one that has a star. A chapter
+ *  opens when half the jobs of the chapter before it are done (so one hard job never shuts the rest of the game). */
+export function openJobs(jobs, save) {
+  const open = new Set(), ids = [...new Set(jobs.map(j => j.chapter || 'first'))];
+  ids.forEach((c, k) => {
+    const mine = jobs.filter(j => (j.chapter || 'first') === c), before = k ? jobs.filter(j => (j.chapter || 'first') === ids[k - 1]) : [];
+    if (k && !(open.has(before[0].id) && before.filter(j => save.jobs[j.id]).length >= Math.ceil(before.length / 2))) return;
+    mine.forEach((j, i) => { if (i === 0 || save.jobs[mine[i - 1].id]) open.add(j.id); });
+  });
+  return open;
+}
+/** Every chapter with its jobs, how many are done, its stars, and whether it is open. */
+export function chapterState(jobs, save, chapters) {
+  const open = openJobs(jobs, save);
+  return chapters.map((c, k) => { const mine = jobs.filter(j => (j.chapter || 'first') === c.id), prev = k ? jobs.filter(j => (j.chapter || 'first') === chapters[k - 1].id) : []; return { ...c, index: k, jobs: mine, done: mine.filter(j => save.jobs[j.id]).length, stars: mine.reduce((n, j) => n + (save.jobs[j.id]?.stars || 0), 0), open: mine.length > 0 && open.has(mine[0].id), need: k ? Math.max(0, Math.ceil(prev.length / 2) - prev.filter(j => save.jobs[j.id]).length) : 0 }; });
+}
 export const nextJob = (jobs, save) => jobs.find(j => !save.jobs[j.id] && openJobs(jobs, save).has(j.id)) || jobs.find(j => j.id === save.last) || jobs[0];
 export const totalStars = save => Object.values(save.jobs).reduce((n, r) => n + r.stars, 0);
 

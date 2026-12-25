@@ -2,8 +2,9 @@
 // the tags on charges / ropes / cranes), the job card before a job and the result after it. Plain DOM over the canvas.
 import { fmt } from '../../../../shared/format.js';
 import { expandBuilding } from '../rules/blueprint.js';
-import { goalText, goalValueText, goalChipText, TOOL_ORDER } from '../rules/goals.js';
-import { openJobs, totalStars } from '../save.js';
+import { goalText, goalValueText, goalChipText, TOOL_ORDER, siteNames } from '../rules/goals.js';
+import { openJobs, totalStars, chapterState } from '../save.js';
+import { VEHICLES } from '../rules/vehicles.js';
 import { icon } from './icons.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -37,12 +38,12 @@ export function createScreens(app) {
       <div class="gf-title-top"><p class="gf-kicker">Demolition, one job at a time</p><h1 class="gf-logo"><span>Girder</span><span>fall</span></h1></div>
       <nav class="gf-title-nav">
         <button type="button" class="gf-big" data-act="play">${icon('play', 24)}<span data-playlabel>Start</span></button>
-        <div class="gf-title-row"><button type="button" class="gf-mid" data-act="jobs">${icon('jobs', 20)}<span>Jobs</span><em data-stars-total></em></button><button type="button" class="gf-mid" data-act="sandbox">${icon('sandbox', 20)}<span>Sandbox</span></button></div>
+        <div class="gf-title-row"><button type="button" class="gf-mid" data-act="jobs" data-all="1">${icon('jobs', 20)}<span>Jobs</span><em data-stars-total></em></button><button type="button" class="gf-mid" data-act="sandbox">${icon('sandbox', 20)}<span>Sandbox</span></button></div>
         <div class="gf-title-small"><button type="button" data-act="settings">${icon('settings', 18)}<span>Settings</span></button><button type="button" data-act="help">${icon('help', 18)}<span>How to play</span></button><button type="button" data-act="news">${icon('news', 18)}<span>What's new</span><i class="gf-dot" data-newsdot hidden></i></button><button type="button" data-act="credits">${icon('credits', 18)}<span>Credits</span></button></div>
       </nav>
     </section>
     <section class="gf-screen gf-jobs" data-screen="jobs" hidden>
-      <header class="gf-head"><button type="button" class="gf-round" data-act="title" aria-label="Back">${icon('back')}</button><h2>Jobs</h2><span class="gf-head-stars" data-jobstars></span></header>
+      <header class="gf-head"><button type="button" class="gf-round" data-act="jobs-back" aria-label="Back">${icon('back')}</button><h2 data-jobshead>Jobs</h2><span class="gf-head-stars" data-jobstars></span></header>
       <div class="gf-joblist" data-joblist></div>
     </section>
     <section class="gf-hud" data-screen="play" hidden>
@@ -63,10 +64,11 @@ export function createScreens(app) {
         <div class="gf-modes" data-modes hidden></div>
         <footer class="gf-bar" data-bar><div class="gf-tools" data-tools></div><button type="button" class="gf-det" data-act="detonate" disabled>${icon('detonate', 24)}<span>Detonate</span><kbd data-key>Space</kbd></button></footer>
       </div>
-      <div class="gf-replay" data-replay hidden><span>Replay</span><button type="button" data-act="replay-skip">Skip</button></div>
+      <div class="gf-replay" data-replay hidden><span>Replay</span><button type="button" data-act="replay-speed" aria-label="Replay speed"><b data-replayspeed>1x</b></button><button type="button" data-act="replay-skip">Skip</button><small>Tap anywhere to skip</small></div>
       <div class="gf-card gf-brief" data-brief hidden></div>
       <div class="gf-card gf-result" data-result hidden></div>
       <div class="gf-cursor" data-cursor hidden></div>
+      <div class="gf-drive" data-drive hidden><div class="gf-stick" data-stick="l" aria-label="Drive"><i></i><small>Drive</small></div><button type="button" class="gf-work" data-work>${icon('work', 26)}<span>Work</span></button><div class="gf-stick" data-stick="r" aria-label="Boom"><i></i><small>Boom</small></div></div>
       <div class="gf-line" data-line hidden></div><div class="gf-linetag" data-linetag hidden></div>
     </section>`;
   const $ = s => ui.querySelector(s), screens = [...ui.querySelectorAll('[data-screen]')];
@@ -89,20 +91,33 @@ export function createScreens(app) {
   addEventListener('blur', holdEnd);
   S.holding = () => !!held;
   S.show = mode => { const which = mode === 'sandbox' ? 'play' : mode; for (const s of screens) s.hidden = s.dataset.screen !== which; document.body.dataset.mode = mode; };
+  const chapterOf = job => app.chapters.find(c => c.id === job.chapter) || app.chapters[0], inChapter = job => app.jobs.filter(j => j.chapter === job.chapter);
   S.titleScreen = () => {
     const n = totalStars(app.save), started = Object.keys(app.save.jobs).length > 0, next = app.nextJob();
-    $('[data-playlabel]').textContent = started ? `Job ${app.jobs.indexOf(next) + 1}: ${next.name}` : 'Start the first job';
+    $('[data-playlabel]').textContent = started ? `${chapterOf(next).name}: ${next.name}` : 'Start the first job';
     $('[data-stars-total]').innerHTML = n ? `${icon('star', 14)}${n}` : '';
   };
   S.newsDot = n => { $('[data-newsdot]').hidden = !(n > 0); };
+  /** The chapters (pictures of their sites, what each brings, stars), or the jobs of the chapter that is open. */
   S.jobs = () => {
-    const open = openJobs(app.jobs, app.save), list = $('[data-joblist]'), keep = list.scrollTop;
-    $('[data-jobstars]').innerHTML = `${icon('star', 16)} ${totalStars(app.save)} of ${app.jobs.length * 3}`;
-    list.innerHTML = app.jobs.map((j, i) => {
+    const open = openJobs(app.jobs, app.save), list = $('[data-joblist]'), chapters = chapterState(app.jobs, app.save, app.chapters), ch = chapters.find(c => c.id === app.chapter);
+    const sig = `${app.chapter || ''}`, keep = list.dataset.view === sig ? list.scrollTop : 0; list.dataset.view = sig;
+    $('[data-jobshead]').textContent = ch ? ch.name : 'Jobs'; list.classList.toggle('chapters', !ch);
+    $('[data-jobstars]').innerHTML = `${icon('star', 16)} ${ch ? `${ch.stars} of ${ch.jobs.length * 3}` : `${totalStars(app.save)} of ${app.jobs.length * 3}`}`;
+    if (!ch) {
+      list.innerHTML = chapters.map(c => `<button type="button" class="gf-chapter${c.open ? '' : ' locked'}" data-act="chapter" data-chapter="${c.id}" ${c.open ? '' : 'disabled'}>
+        <span class="gf-chapic">${jobArt(app.jobs.find(j => j.id === c.art) || c.jobs[0])}${c.open ? '' : `<i class="gf-jobveil">${icon('lock', 30)}</i>`}<span class="gf-chahead"><small>Chapter ${c.index + 1}</small><b>${esc(c.name)}</b></span></span>
+        <span class="gf-chatext"><em>${esc(c.blurb)}</em>${c.open
+    ? `<span class="gf-chafoot"><span class="gf-chabar"><i style="width:${Math.round(c.done / c.jobs.length * 100)}%"></i></span><b>${c.done} of ${c.jobs.length} jobs</b><span class="gf-chastars">${icon('star', 15)}${c.stars}</span></span>`
+    : `<span class="gf-lockline">${icon('lock', 14)} Finish ${c.need} more ${c.need === 1 ? 'job' : 'jobs'} in ${esc(chapters[c.index - 1].name)}</span>`}${c.brings ? `<span class="gf-brings">${icon('new', 14)}${esc(c.brings)}</span>` : ''}</span>
+      </button>`).join('');
+      list.scrollTop = keep; return;
+    }
+    list.innerHTML = ch.jobs.map((j, i) => {
       const done = app.save.jobs[j.id], isOpen = open.has(j.id);
       return `<button type="button" class="gf-jobcard${isOpen ? '' : ' locked'}" data-act="job" data-job="${j.id}" ${isOpen ? '' : 'disabled'}>
         <span class="gf-jobpic">${jobArt(j)}${isOpen ? '' : `<i class="gf-jobveil">${icon('lock', 26)}</i>`}</span>
-        <span class="gf-jobtext"><small>Job ${i + 1}</small><b>${esc(j.name)}</b>${isOpen ? (done ? `<span class="gf-jobdone">${starsHtml(done.stars, 16)}<em>${money(done.spent)} spent</em></span>` : `<em>${esc(j.goals.length > 1 ? `${j.goals.length} goals` : 'Not done yet')}</em>`) : `<em class="gf-lockline">${icon('lock', 14)} Finish job ${i} first</em>`}</span>
+        <span class="gf-jobtext"><small>Job ${i + 1}</small><b>${esc(j.name)}</b>${isOpen ? (done ? `<span class="gf-jobdone">${starsHtml(done.stars, 16)}<em>${money(done.spent)} spent</em></span>` : `<em>${esc(j.goals.length > 1 ? `${j.goals.length} goals` : 'Not done yet')}</em>`) : `<em class="gf-lockline">${icon('lock', 14)} Finish job ${i} first</em>`}${(j.site.vehicles || j.site.cranes) ? `<span class="gf-jobkit">${[...new Set([...(j.site.cranes ? ['crane'] : []), ...(j.site.vehicles || []).map(v => v.kind)])].map(k => icon(k, 16)).join('')}</span>` : ''}</span>
       </button>`;
     }).join('');
     list.scrollTop = keep;
@@ -117,7 +132,7 @@ export function createScreens(app) {
   };
   S.goals = verdict => {
     const job = app.job?.level; if (!job) return;
-    const names = Object.fromEntries(job.site.buildings.map(b => [b.id, b.name || b.id]));
+    const names = siteNames(job);
     const html = app.sandbox ? '<span class="gf-goal free">No goal: break things</span>' : job.goals.map((g, i) => {
       const st = verdict?.goals[i];
       return `<span class="gf-goal ${g.type}${st?.met && g.type !== 'protect' ? ' met' : ''}${st?.failed ? ' failed' : ''}">${icon(g.type === 'protect' ? 'shield' : 'line', 15)}<b>${esc(names[g.building])}</b><em>${esc(goalChipText(g, st))}</em></span>`;
@@ -160,9 +175,21 @@ export function createScreens(app) {
         + (c.dropped ? '' : `<span class="gf-fuse"><button type="button" class="gf-step" data-act="power" data-d="-1" aria-label="Softer swing" ${sel.power.id === 'soft' ? 'disabled' : ''}>${icon('minus', 18)}</button><i class="gf-power">${esc(sel.power.name)}</i><button type="button" class="gf-step" data-act="power" data-d="1" aria-label="Harder swing" ${sel.power.id === 'hard' ? 'disabled' : ''}>${icon('plus', 18)}</button></span><button type="button" class="gf-tap gf-go" data-act="swing" ${can ? '' : 'disabled'}>${icon('swing', 20)}<span>${busy ? (c.phase === 'wind' ? 'Hauling back' : 'Swinging') : sel.aim ? (c.swings ? 'Swing again' : 'Swing') : 'Tap a target'}</span></button>`)
         + `<span class="gf-fine">${hold('crane', 'left', 'Turn', 'data-slew="1"')}${hold('crane', 'right', 'Turn', 'data-slew="-1"')}${hold('crane', 'out', 'Out', 'data-trolley="1"')}${hold('crane', 'in', 'In', 'data-trolley="-1"')}${hold('crane', 'up', 'Raise', 'data-hoist="-1"')}${hold('crane', 'down', 'Lower', 'data-hoist="1"')}${c.dropped ? '' : tap('drop', 'drop', 'Drop ball')}</span>`;
     }
+    else if (sel?.kind === 'vehicle') {
+      const v = sel.data, D = sel.def, busy = !!v.phase;
+      const keys = S.dev === 'keys' || S.dev === 'mouse' ? `W A S D drive${D.arm ? ' · I K J L boom · hold Space to work' : D.crane ? ' · Space swings · up / down arrows: rope' : D.bed ? ' · Space loads' : ''} · Esc leaves` : S.dev === 'pad' ? `Left stick drives${D.arm ? ' · right stick: boom · hold A to work · X changes tool' : D.crane ? ' · A swings · d-pad: rope' : D.bed ? ' · A loads' : ''} · B leaves` : '';
+      html = `<b class="gf-ctx-name">${icon(v.kind, 18)}${esc(D.short)} <em>${money(D.perSecond)} a second</em></b>`
+        + (D.arm && D.arm.heads.length > 1 ? tap('vtool', v.headKind === 'shears' ? 'cutter' : 'work', v.headKind === 'shears' ? 'Shears' : 'Breaker', 'aria-label="Change the tool on the boom"') : '')
+        + (D.crane && !v.dropped ? `<span class="gf-fuse"><button type="button" class="gf-step" data-act="power" data-d="-1" aria-label="Softer swing" ${sel.power.id === 'soft' ? 'disabled' : ''}>${icon('minus', 18)}</button><i class="gf-power">${esc(sel.power.name)}</i><button type="button" class="gf-step" data-act="power" data-d="1" aria-label="Harder swing" ${sel.power.id === 'hard' ? 'disabled' : ''}>${icon('plus', 18)}</button></span><button type="button" class="gf-tap gf-go" data-act="vprimary" ${busy ? 'disabled' : ''}>${icon('swing', 20)}<span>${busy ? (v.phase === 'wind' ? 'Hauling back' : 'Swinging') : 'Swing'}</span></button>${hold('vhoist', 'up', 'Raise', 'data-dir="-1"')}${hold('vhoist', 'down', 'Lower', 'data-dir="1"')}` : '')
+        + (D.bed ? `<button type="button" class="gf-tap gf-go" data-act="vprimary">${icon('load', 20)}<span>Load rubble</span></button><i class="gf-power">${v.load} of ${D.bed}</i>` : '')
+        + tap('leave', 'x', 'Leave') + (keys ? `<small class="gf-keys">${keys}</small>` : '');
+    }
+    // the sticks show while a machine is driven by touch
+    const driving = sel?.kind === 'vehicle', drive = $('[data-drive]');
+    if (drive.hidden === driving || drive.dataset.kind !== (driving ? sel.data.kind : '')) { drive.hidden = !driving; drive.dataset.kind = driving ? sel.data.kind : ''; drive.classList.toggle('arm', driving && !!sel.def.arm); document.body.toggleAttribute('data-driving', driving); if (!driving) stickState.lx = stickState.ly = stickState.rx = stickState.ry = 0, stickState.work = false; app.layout?.(); }
     if (held && html) return;                                         // (never redraw the bar under a held button)
-    const sig = html.replace(/<em>[^<]*<\/em>/g, '');
-    if (el.dataset.sig === sig && html) { const a = el.querySelector('.gf-fuse em b'), b2 = el.querySelector('.gf-ctx-name em'); if (sel.kind === 'charge' && a) a.textContent = `${fmt(sel.data.delay, { decimals: 1 })} s`; if (sel.kind === 'rope' && b2) b2.textContent = `${fmt(sel.data.len, { decimals: 0 })} m${sel.data.stall ? ' · winch at full pull' : ''}`; return; }
+    const sig = html.replace(/<em>[^<]*<\/em>/g, '').replace(/<i class="gf-power">[^<]*<\/i>/g, m => (sel?.kind === 'vehicle' && sel.def.bed ? '' : m));
+    if (el.dataset.sig === sig && html) { const a = el.querySelector('.gf-fuse em b'), b2 = el.querySelector('.gf-ctx-name em'); if (sel.kind === 'charge' && a) a.textContent = `${fmt(sel.data.delay, { decimals: 1 })} s`; if (sel.kind === 'rope' && b2) b2.textContent = `${fmt(sel.data.len, { decimals: 0 })} m${sel.data.stall ? ' · winch at full pull' : ''}`; if (sel.kind === 'vehicle' && sel.def.bed) { const p = el.querySelector('.gf-power'); if (p) p.textContent = `${sel.data.load} of ${sel.def.bed}`; } return; }
     el.dataset.sig = sig; el.innerHTML = html; el.hidden = !html; app.layout?.();
   };
   /** The tags that float on charges, ropes and cranes (tap one to pick it). */
@@ -171,10 +198,11 @@ export function createScreens(app) {
     for (const c of ex.charges) want.set(`charge:${c.id}`, { kind: 'charge', id: c.id, group: c.group, at: c.at, label: c.armed ? fmt(c.left, { decimals: 1 }) : c.delay > 0 ? `${fmt(c.delay, { decimals: 1 })}s` : '', ico: c.kind, armed: c.armed });
     for (const r of ex.ropes) if (!r.crane) { const R = view.ropeMid?.(r.id); want.set(`rope:${r.id}`, { kind: 'rope', id: r.id, at: R || [(r.a[0] + r.b[0]) / 2, (r.a[1] + r.b[1]) / 2, (r.a[2] + r.b[2]) / 2], label: '', ico: 'rope' }); }
     for (const c of ex.cranes) { const k = view.craneAt?.(c.id); if (k) want.set(`crane:${c.id}`, { kind: 'crane', id: c.id, at: k, label: '', ico: 'crane' }); }
+    for (const v of ex.vehicles || []) { const k = view.vehicleAt?.(v.id); if (k && !(sel?.kind === 'vehicle' && sel.id === v.id)) want.set(`vehicle:${v.id}`, { kind: 'vehicle', id: v.id, at: k, label: '', ico: v.kind }); }
     for (const [key, el] of markEls) if (!want.has(key)) { el.remove(); markEls.delete(key); }
     for (const [key, m] of want) {
       let el = markEls.get(key);
-      if (!el) { el = document.createElement('button'); el.type = 'button'; el.className = `gf-mark ${m.kind}`; el.dataset.act = 'pick'; el.dataset.kind = m.kind; el.dataset.id = m.id; el.innerHTML = `${icon(m.ico, 18)}<span></span>`; marks.appendChild(el); markEls.set(key, el); }
+      if (!el) { el = document.createElement('button'); el.type = 'button'; el.className = `gf-mark ${m.kind}`; el.dataset.act = 'pick'; el.dataset.kind = m.kind; el.dataset.id = m.id; el.setAttribute('aria-label', m.kind === 'vehicle' ? `Drive the ${VEHICLES[m.ico].name.toLowerCase()}` : m.kind); el.innerHTML = `${icon(m.ico, m.kind === 'vehicle' ? 22 : 18)}<span></span>`; marks.appendChild(el); markEls.set(key, el); }
       const [x, y, front] = view.project(m.at), on = sel && sel.kind === m.kind && (sel.id === m.id || (m.group && sel.group === m.group));
       el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`; el.hidden = !front;
       const sp = el.lastChild; if (sp.textContent !== m.label) sp.textContent = m.label;
@@ -184,16 +212,17 @@ export function createScreens(app) {
   const hud = ui.querySelector('.gf-hud'), card = () => { hud.toggleAttribute('data-card', S.cardOpen()); app.layout?.(); };
   S.brief = job => {
     const el = $('[data-brief]'); if (!job) { el.hidden = true; card(); return; }
-    const names = Object.fromEntries(job.site.buildings.map(b => [b.id, b.name || b.id])), i = app.jobs.indexOf(job);
-    el.innerHTML = `<span class="gf-briefpic">${jobArt(job)}</span><small>Job ${i + 1} of ${app.jobs.length}</small><h2>${esc(job.name)}</h2><p>${esc(job.brief)}</p>
+    const names = siteNames(job), mine = inChapter(job), i = mine.indexOf(job), machines = [...new Set((job.site.vehicles || []).map(v => v.kind))];
+    el.innerHTML = `<span class="gf-briefpic">${jobArt(job)}</span><small>${esc(chapterOf(job).name)} · job ${i + 1} of ${mine.length}</small><h2>${esc(job.name)}</h2><p>${esc(job.brief)}</p>
       <ul class="gf-brief-goals">${job.goals.map(g => `<li class="${g.type}">${icon(g.type === 'protect' ? 'shield' : 'line', 18)}<span>${esc(goalText(g, names[g.building]))}</span></li>`).join('')}</ul>
-      <p class="gf-brief-kit">${icon('money', 16)}<span>${money(job.budget)} to spend. Two stars under ${money(job.par[0] + 1)}, three under ${money(job.par[1] + 1)}.</span></p>
+      ${machines.length ? `<p class="gf-brief-kit">${icon(machines[0], 16)}<span>On site: ${machines.map(k => `${esc(VEHICLES[k].name.toLowerCase())} (${money(VEHICLES[k].perSecond)} a second)`).join(', ')}. Tap one to drive it.</span></p>` : ''}
+      <p class="gf-brief-kit">${icon('money', 16)}<span>${money(job.budget)} to spend. ${job.par[1] >= job.budget ? 'The kit is exactly enough: finish it for three stars.' : job.par[0] >= job.budget ? `Finish it for two stars, three under ${money(job.par[1] + 1)}.` : `Two stars under ${money(job.par[0] + 1)}, three under ${money(job.par[1] + 1)}.`}</span></p>
       <button type="button" class="gf-big" data-act="begin">${icon('play', 22)}<span>Start the job</span></button>`;
     el.hidden = false; card();
   };
   S.result = res => {
     const el = $('[data-result]'); if (!res) { el.hidden = true; card(); return; }
-    const job = app.job.level, names = Object.fromEntries(job.site.buildings.map(b => [b.id, b.name || b.id])), last = app.jobs.indexOf(job) === app.jobs.length - 1;
+    const job = app.job.level, names = siteNames(job), nxt = app.jobs[app.jobs.indexOf(job) + 1], last = !nxt || !openJobs(app.jobs, app.save).has(nxt.id);
     el.innerHTML = `<small>${res.won ? 'Job done' : res.lost ? 'Job failed' : 'Still standing'}</small><h2>${esc(job.name)}</h2>
       ${res.won ? `<div class="gf-result-stars">${starsHtml(res.stars, 40)}</div>` : ''}
       <ul class="gf-brief-goals">${res.goals.map(g => `<li class="${g.type}${g.met ? ' met' : ''}${g.failed || (!g.met && g.type !== 'protect') ? ' failed' : ''}">${icon(g.met ? 'check' : 'x', 18)}<span>${esc(goalText(g, names[g.building]))}</span><em>${esc(goalValueText(g, g))}</em></li>`).join('')}</ul>
@@ -211,10 +240,24 @@ export function createScreens(app) {
     el.style.width = `${len}px`; el.style.transform = `translate(${x0}px, ${y0}px) rotate(${Math.atan2(y1 - y0, x1 - x0)}rad)`;
     tag.textContent = text; tag.style.transform = `translate(${Math.round(Math.max(70, Math.min(innerWidth - 70, x1)))}px, ${Math.round(Math.max(60, y1 - 46))}px) translate(-50%, -100%)`;
   };
+  S.replaySpeed = n => { $('[data-replayspeed]').textContent = `${n}x`; };
+  // ---- the touch sticks: left drives (up = forward), right moves the boom (up / down, out / in); Work is held
+  const stickState = { lx: 0, ly: 0, rx: 0, ry: 0, work: false };
+  for (const el of ui.querySelectorAll('[data-stick]')) {
+    const knob = el.querySelector('i'), side = el.dataset.stick; let id = null;
+    const set = (x, y) => { stickState[`${side}x`] = x; stickState[`${side}y`] = y; knob.style.transform = `translate(${Math.round(x * 34)}px, ${Math.round(-y * 34)}px)`; };
+    const move = e => { const r = el.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / (R * 0.72), y = -(e.clientY - r.top - R) / (R * 0.72); const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } set(Math.abs(x) < 0.14 ? 0 : x, Math.abs(y) < 0.14 ? 0 : y); };
+    el.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; try { el.setPointerCapture(id); } catch { /* an old browser */ } move(e); });
+    el.addEventListener('pointermove', e => { if (e.pointerId === id) move(e); });
+    const end = e => { if (e.pointerId !== id) return; id = null; set(0, 0); };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('lostpointercapture', end);
+  }
+  { const w = $('[data-work]'); const off = () => { stickState.work = false; w.removeAttribute('data-held'); }; w.addEventListener('pointerdown', e => { e.preventDefault(); stickState.work = true; w.dataset.held = '1'; try { w.setPointerCapture(e.pointerId); } catch { /* an old browser */ } }); for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) w.addEventListener(ev, off); addEventListener('blur', off); }
+  S.sticks = () => stickState;
   S.cursor = (x, y, on) => { const el = $('[data-cursor]'); el.hidden = !on; if (on) el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`; };
   S.setDevice = d => { if (S.dev === d) return; S.dev = d; document.body.dataset.device = d; ui.querySelector('[data-key]').hidden = d === 'touch' || d === 'pad'; if (app.job) S.tools(); };
   S.cardOpen = () => !$('[data-brief]').hidden || !$('[data-result]').hidden;
   /** Room the HUD takes at the top and the bottom (the camera centres the site between them). */
-  S.reserve = () => { const t = $('[data-top]'), l = $('[data-low]'), r = $('[data-result]'); return app.mode === 'play' || app.mode === 'sandbox' ? { top: t.offsetHeight + 8, bottom: (r.hidden ? l.offsetHeight : r.offsetHeight + 14) + 8 } : { top: 0, bottom: 0 }; };
+  S.reserve = () => { const t = $('[data-top]'), l = $('[data-low]'), r = $('[data-result]'); document.documentElement.style.setProperty('--gf-lowh', `${l.offsetHeight}px`); return app.mode === 'play' || app.mode === 'sandbox' ? { top: t.offsetHeight + 8, bottom: (r.hidden ? l.offsetHeight : r.offsetHeight + 14) + 8 } : { top: 0, bottom: 0 }; };
   return S;
 }

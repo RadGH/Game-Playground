@@ -1,5 +1,6 @@
 // One way to finish every job, written the way a player would do it (which parts, which tools). The node test plays
 // each of them through the real physics (tests/jobs.test.mjs): every job can be finished, none by doing nothing.
+import { VEHICLES_ON } from '../js/rules/vehicles.js';
 const low = (h, y = 2) => h[1] < y;
 
 export const SOLUTIONS = {
@@ -39,4 +40,111 @@ export const SOLUTIONS = {
   },
   // cut the columns on one face so it falls between its neighbours
   tower(g) { for (const c of g.parts('meridian', (pc, h) => pc.tag === 'column' && low(h) && h[2] > -1).slice(0, 6)) g.place('cutter', c); for (const c of g.parts('meridian', (pc, h) => pc.tag === 'column' && h[1] > 3.3 && h[1] < 5 && h[2] > 3).slice(0, 3)) g.place('cutter', c); g.detonate(); },
+
+  // ================= chapters 2 to 6 (R1) =================
+  // (plain versions: the machines are off, rules/vehicles.js VEHICLES_ON)
+  'dock-shed'(g) { wallFeet(g, 'shed', 10); g.detonate(); },
+  'dock-row'(g) { for (const b of ['a', 'b', 'c']) wallFeet(g, b, 6); g.detonate(); },
+  'yard-works'(g) { g.floor('charge', g.parts('works', (pc, h) => pc.tag === 'column' && low(h))[0]); g.detonate(); },
+  'yard-water'(g) { for (const c of g.parts('tank', (pc, h) => pc.tag === 'column' && low(h) && h[0] < 0)) g.place('cutter', c); g.detonate(); },
+  'yard-shed'(g) { g.floor('cutter', g.parts('shed', (pc, h) => pc.tag === 'column' && low(h))[0]); wallFeet(g, 'shed', 6); g.detonate(); },
+  'stad-stand'(g) { g.placeMany('charge', g.parts('stand', (pc, h) => pc.tag === 'column' && low(h) && h[2] > -1.6)); g.detonate(); },
+  'stad-hall'(g) { wallFeet(g, 'hall', 6); g.detonate(); },
+  'power-hall'(g) { g.placeMany('cutter', g.parts('hall', (pc, h) => pc.tag === 'column' && low(h, 3) && h[2] < 0)); g.detonate(); },
+  // ---- Docklands
+  'dock-silos'(g) { for (const b of ['silo1', 'silo2', 'silo3']) footCharges(g, b, 5); g.detonate(); },
+  'dock-gantry'(g) { g.placeMany('cutter', g.parts('gantry', (pc, h) => pc.tag === 'column' && low(h))); g.detonate(); },
+  'dock-cold'(g) { ballDown(g, 'crane', 'store', { swings: 16, y: 6.5 }); },
+  // ---- Rail Yards
+  'yard-bridge'(g) { for (const p of g.parts('piers', () => true)) { g.place('charge', p, [p.home[0], 1.5, p.home[2]]); g.place('charge', p, [p.home[0], 5.2, p.home[2]]); } g.detonate(); },
+  'yard-box'(g) { const foot = g.parts('stack', (pc, h) => h[1] < 1.3).sort((a, b) => a.home[0] - b.home[0]); g.place('charge', foot[0]); g.detonate(); },
+  'yard-viaduct'(g) { for (const p of g.parts('piers', () => true)) { g.place('charge', p, [p.home[0], 1.5, p.home[2]]); g.place('charge', p, [p.home[0], 6.5, p.home[2]]); } g.detonate(); },
+  // ---- Stadium Quarter
+  'stad-park'(g) { g.floor('charge', g.parts('park', (pc, h) => pc.tag === 'column' && low(h))[0]); g.detonate(); },
+  'stad-masts'(g) { for (const b of ['mast1', 'mast2', 'mast3', 'mast4']) for (const c of g.parts(b, (pc, h) => pc.tag === 'column' && low(h) && h[2] > 0)) g.place('cutter', c); g.detonate(); },
+  'stad-gap'(g) { for (const c of g.parts('press', (pc, h) => pc.tag === 'column' && low(h) && h[2] > 0)) g.place('cutter', c); g.detonate(); },
+  'stad-arena'(g) { footCharges(g, 'arena', 16); g.detonate(); },
+  // ---- Power Station
+  'power-cooling'(g) { footCharges(g, 'cooling', 6); g.detonate(); },
+  'power-pair'(g) { footCharges(g, 'tower1', 5); footCharges(g, 'tower2', 5); g.detonate(); },
+  'power-four'(g) { for (const b of ['s1', 's3']) { const foot = g.parts(b, (pc, h) => h[1] < 1.3).sort((a, b2) => b2.home[0] - a.home[0]); g.place('charge', foot[0]); } g.detonate(); },
+  'power-boiler'(g) { const foot = g.parts('flue', (pc, h) => h[1] < 1.3).sort((a, b) => b.home[0] - a.home[0]); g.place('charge', foot[0]); g.detonate(); ballDown(g, 'crane', 'boiler', { swings: 22, y: 7 }); },
+  'power-off'(g) { footCharges(g, 'cooling', 5); const foot = g.parts('stack', (pc, h) => h[1] < 1.3).sort((a, b) => b.home[0] - a.home[0]); g.place('charge', foot[0]); g.floor('cutter', g.parts('switch', (pc, h) => pc.tag === 'column' && low(h))[0]); for (const c of g.parts('switch', (pc, h) => pc.tag === 'column' && h[1] > 3.3 && h[1] < 5).slice(0, 0)) g.place('cutter', c); g.detonate(); },
+  // ---- Skyline
+  'sky-harbour'(g) { fell(g, 'harbour', 0, 1); g.detonate(); },
+  'sky-sisters'(g) { fell(g, 'north', 0, 1); fell(g, 'south', 0, -1); g.detonate(); },
+  'sky-needle'(g) { fell(g, 'needle', 2, 1); g.detonate(); },
+  'sky-crown'(g) { fell(g, 'crown', 2, 1); g.detonate(); },
+  'sky-fall'(g) { for (const b of ['grand', 'second', 'third', 'fourth']) fell(g, b, 0, 1); g.detonate(); },
 };
+
+// The machine versions of the jobs above (and the jobs only a machine can do). Played instead of the plain ones once
+// the machines are switched on (rules/vehicles.js VEHICLES_ON); kept here for that stage.
+export const MACHINE_SOLUTIONS = {
+  'dock-shed'(g) { lanes(g, 'dozer', [[-19, -2.2, 14, -2.2], [-19, 2.2, 14, 2.2], [-19, 0, 14, 0]]); },
+  'dock-row'(g) { lanes(g, 'dozer', [[-30, -1.6, 26, -1.6], [-30, 1.6, 26, 1.6], [-30, 0, 26, 0]]); for (const b of ['a', 'b', 'c']) { if (g.verdict().goals.find(x => x.building === b).met) continue; const w = g.parts(b, (pc, h) => pc.tag === 'wall' && h[1] < 2.4).filter(p => still(g, p)), mid = w.reduce((k, p) => k + p.home[0], 0) / (w.length || 1); for (const p of [w.find(p => p.home[2] < -3.5), w.find(p => p.home[2] > 3.5), w.find(p => p.home[0] > mid + 3.5), w.find(p => p.home[0] < mid - 3.5)].filter(Boolean)) if (g.kit.can('charge').ok) g.place('charge', p); } g.detonate(); },
+  'dock-quay'(g) {
+    const foot = g.parts('stack', (pc, h) => h[1] < 1.3).sort((a, b) => a.home[2] - b.home[2]); g.place('charge', foot[0]); g.detonate(); g.wait(9);
+    // the truck works along the road, loading what lies in front of it; the bulldozer pushes the rest off the far kerb
+    for (let i = 0; i < 7; i++) { if (g.verdict().goals[2].met) break; const r = rubbleIn(g, [-26, -9, 26, -1]).map(p => p[0]).sort((a, b) => a - b); if (!r.length) break; const x = r[Math.floor(r.length * [0.5, 0.2, 0.8, 0.35, 0.65, 0.1, 0.9][i])]; g.driveTo('dozer', [x, 1], { near: 1, max: 20 }); g.face('dozer', [x, -30]); g.driveTo('dozer', [x, -15], { near: 1.5, max: 14 }); g.driveTo('dozer', [x, -4], { near: 1.5, max: 10, reverse: true }); }
+    // the truck takes what is still on the road
+    for (let i = 0; i < 6 && !g.verdict().goals[2].met; i++) { const p = rubbleIn(g, [-26, -9, 26, -1])[0]; if (!p) break; const t = g.vstate('truck').at, s = Math.sign(p[0] - t[0]) || 1; g.driveTo('truck', [p[0] - 6.5 * s, p[2]], { near: 1.5, max: 14 }); g.face('truck', [p[0], p[2]]); g.vact('truck', 'load'); g.wait(0.5); }
+  },
+  'yard-works'(g) { for (const c of g.parts('works', (pc, h) => pc.tag === 'column' && h[1] < 3 && h[0] < 8)) g.armTo('digger', c.home, { work: 1 }); g.wait(3); for (const c of g.parts('works', (pc, h) => pc.tag === 'column' && h[1] < 3).filter(c => still(g, c))) g.armTo('digger', c.home, { work: 1 }); },
+  'yard-water'(g) { g.vact('digger', 'head'); for (const c of g.parts('tank', (pc, h) => pc.tag === 'column' && low(h) && h[0] < 0)) g.armTo('digger', c.home, { work: 0.5 }); },
+  'yard-shed'(g) {
+    g.vact('digger', 'head'); for (const c of g.parts('shed', (pc, h) => pc.tag === 'column' && low(h)).sort((a, b) => a.home[0] - b.home[0])) g.armTo('digger', c.home, { work: 0.5 });
+    g.vact('digger', 'head'); g.wait(2);
+    for (let i = 0; i < 30 && !g.verdict().won; i++) { const w = g.parts('shed', pc => pc.tag === 'wall').filter(p => still(g, p)).sort((a, b) => a.home[0] - b.home[0])[0]; if (!w) break; g.armTo('digger', w.home, { work: 0.6 }); }
+  },
+  'stad-stand'(g) {
+    // in under the tall end with the robot: every column of the back two rows, then charges for what still stands
+    // the robot takes the columns along the open back of the tall step, charges take the row in front of it
+    const back = g.parts('stand', (pc, h) => pc.tag === 'column' && low(h) && h[2] > 6).sort((a, b) => a.home[0] - b.home[0]);
+    for (const c of back) { if (!still(g, c)) continue; g.driveTo('robot', [c.home[0], c.home[2] + 3.4], { near: 0.8, max: 12 }); g.armTo('robot', [c.home[0], 1.1, c.home[2]], { work: 0.7, max: 6 }); }
+    g.placeMany('charge', g.parts('stand', (pc, h) => pc.tag === 'column' && low(h) && h[2] < 6 && h[2] > -3).filter(c => still(g, c)).slice(0, 10)); g.detonate();
+  },
+  'stad-hall'(g) {
+    // three lanes across the front; in each: the boom's end over the front wall, the middle, the back wall
+    for (const z of [-2.3, 2.3, 0]) { g.driveTo('ball', [-19, z], { near: 0.8, reverse: g.vstate('ball').at[0] > -18, max: 20 }); g.face('ball', [20, z]); for (const x of [-12.4, -8, -3.6]) { if (g.verdict().won) return; g.driveTo('ball', [x, z], { near: 0.5, max: 10 }); g.face('ball', [30, z]); g.vact('ball', 'swing', { power: 1 }); } }
+  },
+  'power-hall'(g) { g.vact('digger', 'head'); for (const c of g.parts('hall', (pc, h) => pc.tag === 'column' && low(h, 3)).sort((a, b) => a.home[0] - b.home[0])) g.armTo('digger', c.home, { work: 0.5 }); },
+};
+if (VEHICLES_ON) Object.assign(SOLUTIONS, MACHINE_SOLUTIONS);
+
+// ---- what a player does, as small moves
+/** Is a part still where it was built? */
+function still(g, pc) { const p = g.sim.pieceAt(pc.id); return !!p && Math.hypot(p.at[0] - pc.home[0], p.at[1] - pc.home[1], p.at[2] - pc.home[2]) < 0.5; }
+/** Drive a machine up and down lanes [x0, z0, x1, z1]: forward along each, backed out again. */
+function lanes(g, id, list) { for (const [x0, z0, x1, z1] of list) { if (g.verdict().won) return; g.driveTo(id, [x0, z0], { near: 1, reverse: true, max: 25 }); g.face(id, [x1, z1]); g.driveTo(id, [x1, z1], { near: 1.5, max: 25 }); } }
+/** Charges on the foot of the walls of a house, spread round its sides (the long sides get more). */
+function wallFeet(g, bid, n) {
+  const w = g.parts(bid, pc => pc.tag === 'wall'), foot0 = Math.min(...w.map(p => p.home[1] - p.size[1] / 2)), low = w.filter(p => p.home[1] - p.size[1] / 2 < foot0 + 0.3), tall = low.filter(p => p.size[1] > 1.2), foot = tall.length ? tall : low, b = g.sim.state.buildings.get(bid).bounds;
+  const side = p => { const d = [p.home[0] - b.min[0], b.max[0] - p.home[0], p.home[2] - b.min[2], b.max[2] - p.home[2]]; return d.indexOf(Math.min(...d)); };
+  const by = [0, 1, 2, 3].map(s => foot.filter(p => side(p) === s).sort((p, q) => p.home[0] + p.home[2] - q.home[0] - q.home[2]));
+  const k = [0, 0, 0, 0]; for (let i = 0; i < n; i++) { const s = [0, 1, 2, 3].sort((p, q) => k[p] / (by[p].length || 0.01) - k[q] / (by[q].length || 0.01))[0]; k[s]++; }
+  for (let s = 0; s < 4; s++) for (let i = 0; i < Math.min(k[s], by[s].length); i++) g.place('charge', by[s][Math.floor((i + 0.5) * by[s].length / k[s])]);
+}
+/** Charges on the foot of a round or square shell, on its +x side (it goes over that way). */
+function footCharges(g, bid, n) { const all = g.parts(bid, pc => pc.tag === 'block'), y = Math.min(...all.map(p => p.home[1])), foot = all.filter(p => p.home[1] < y + 0.1).sort((a, b) => b.home[0] - a.home[0]); for (const p of foot.slice(0, n)) g.place('charge', p); }
+/** The crane's ball, aimed at the nearest column still standing at about height y, until the building is down. */
+function ballDown(g, craneId, bid, { swings = 14, y = 5 } = {}) {
+  const crane = g.sim.state.cranes.get(craneId), goal = () => g.verdict().goals.find(x => x.building === bid);
+  for (let i = 0; i < swings && !goal().met; i++) {
+    const cols = g.parts(bid, (pc, h) => (pc.tag === 'column') && h[1] < y).filter(c => still(g, c));
+    if (!cols.length) break;
+    const b = g.sim.state.buildings.get(bid).bounds, d = c => Math.hypot(c.home[0] - crane.at[0], c.home[2] - crane.at[1]);
+    cols.sort((a, c) => d(a) - d(c));
+    const t = cols[i % Math.min(cols.length, 2)].home, n = t[0] - b.min[0] < 0.6 ? [-1, 0, 0] : t[2] - b.min[2] < 0.6 ? [0, 0, -1] : b.max[2] - t[2] < 0.6 ? [0, 0, 1] : [-1, 0, 0];
+    if (!g.swing(craneId, [t[0], Math.max(2.2, t[1]), t[2]], n, 1)) break;
+  }
+}
+/** Where rubble lies inside a box [x0, z0, x1, z1] on the ground. */
+function rubbleIn(g, [x0, z0, x1, z1]) { const out = []; for (const pc of g.sim.state.pieces.values()) { if (pc.kind !== 'chunk') continue; const p = g.sim.pieceAt(pc.id).at; if (p[0] > x0 && p[0] < x1 && p[2] > z0 && p[2] < z1 && p[1] < 6) out.push(p); } return out; }
+/** Fell a high-rise: cutters on the ground columns of one side (axis 0 = x, 2 = z; dir = which way it goes), charges on its core. */
+function fell(g, bid, axis, dir) {
+  const b = g.sim.state.buildings.get(bid).bounds, mid = (b.min[axis] + b.max[axis]) / 2;
+  for (const c of g.parts(bid, (pc, h) => pc.tag === 'column' && h[1] < 3.4 && (h[axis] - mid) * dir > 0)) g.place(c.m === 'steel' ? 'cutter' : 'charge', c);
+  const core = g.parts(bid, (pc, h) => pc.tag === 'core' && h[1] < 3.4)[0]; if (core) g.place('charge', core);
+}
+export { wallFeet, footCharges, still, low };

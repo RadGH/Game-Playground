@@ -12,6 +12,7 @@
 import { expandBuilding, partMass, jointStrength, jointLoad, jointFate } from '../rules/blueprint.js';
 import { fracturePieces, breakEnergy, cutInTwo } from '../rules/fracture.js';
 import { swingPlan } from '../rules/crane.js';
+import { VEHICLES, headAt } from '../rules/vehicles.js';
 
 const H = 1 / 60;
 const L_STATIC = 0, L_MOVING = 1, L_GHOST = 2;
@@ -47,7 +48,7 @@ export function createSim(J, { materials, tools, tuning }) {
   const jolt = new J.JoltInterface(settings); J.destroy(settings);
   const sys = jolt.GetPhysicsSystem(), bi = sys.GetBodyInterface();
   const ps = sys.GetPhysicsSettings();
-  ps.mNumVelocitySteps = 8; ps.mNumPositionSteps = 3; ps.mBaumgarte = 0.45; ps.mPointVelocitySleepThreshold = 0.06;
+  ps.mNumVelocitySteps = T.solverV ?? 8; ps.mNumPositionSteps = T.solverP ?? 3; ps.mBaumgarte = T.baumgarte ?? 0.45; ps.mPointVelocitySleepThreshold = 0.06;
   sys.SetPhysicsSettings(ps);
   const v3 = new J.Vec3(0, 0, 0), v3b = new J.Vec3(0, 0, 0), rv = new J.RVec3(0, 0, 0), rvb = new J.RVec3(0, 0, 0), jq = new J.Quat(0, 0, 0, 1);
   const V = a => { v3.Set(a[0], a[1], a[2]); return v3; }, V2 = a => { v3b.Set(a[0], a[1], a[2]); return v3b; };
@@ -59,7 +60,7 @@ export function createSim(J, { materials, tools, tuning }) {
 
   // ---- state of one site
   const S = {
-    time: 0, steps: 0, nextId: 1, pieces: new Map(), joints: new Set(), panes: new Map(), ropes: new Map(), charges: new Map(), cranes: new Map(),
+    time: 0, steps: 0, nextId: 1, pieces: new Map(), joints: new Set(), panes: new Map(), ropes: new Map(), charges: new Map(), cranes: new Map(), vehicles: new Map(),
     buildings: new Map(), statics: [], events: [], impacts: [], timers: [], watch: [], ground: null, quiet: 0, lastAction: -1, chunks: 0, armed: false,
     counts: { breaks: 0, bends: 0, shatters: 0, fractures: 0 },
   };
@@ -72,11 +73,11 @@ export function createSim(J, { materials, tools, tuning }) {
   const toWorld = (pc, local) => add(posOf(pc.body), qRot(rotOf(pc.body), local));
   const toLocal = (pc, world) => qRot(qInv(rotOf(pc.body)), sub(world, posOf(pc.body)));
 
-  function makeBody({ shape, at, q = [0, 0, 0, 1], type, layer, mass, friction = 0.6, bounce = 0.02, awake = false }) {
+  function makeBody({ shape, at, q = [0, 0, 0, 1], type, layer, mass, friction = 0.6, bounce = 0.02, awake = false, gravity = 1, damp = null }) {
     const cs = new J.BodyCreationSettings(shape, R(at), Q(q), type, layer);
     if (mass) { cs.mOverrideMassProperties = J.EOverrideMassProperties_CalculateInertia; cs.mMassPropertiesOverride.mMass = mass; }
     cs.mFriction = friction; cs.mRestitution = bounce; cs.mAllowDynamicOrKinematic = true;
-    cs.mLinearDamping = 0.04; cs.mAngularDamping = 0.08;
+    cs.mLinearDamping = damp ? damp[0] : 0.04; cs.mAngularDamping = damp ? damp[1] : 0.08; if (gravity !== 1) cs.mGravityFactor = gravity;
     const body = bi.CreateBody(cs); J.destroy(cs);
     bi.AddBody(body.GetID(), awake ? J.EActivation_Activate : J.EActivation_DontActivate);
     return body;
@@ -84,15 +85,15 @@ export function createSim(J, { materials, tools, tuning }) {
   const boxShape = size => { const h = size.map(s => Math.max(0.015, s / 2 - GAP)); const cr = Math.min(0.02, Math.min(...h) * 0.4); return new J.BoxShape(V(h), cr, null); };
 
   /** A piece: one body the page draws. kind: part (of a building) | chunk | ball | weight | hook. */
-  function addPiece({ m, size, at, q = [0, 0, 0, 1], kind = 'part', bid = null, tag = '', gen = 0, awake = false, vel = null, ang = null, shape = 'box', mass = null, origin = true, part = -1, storey = -1 }) {
+  function addPiece({ m, size, at, q = [0, 0, 0, 1], kind = 'part', bid = null, tag = '', gen = 0, awake = false, vel = null, ang = null, shape = 'box', mass = null, origin = true, part = -1, storey = -1, inner = null, gravity = 1, friction = null, damp = null }) {
     const mat = materials[m], id = S.nextId++;
     const vol = shape === 'ball' ? 4.19 * (size[0] / 2) ** 3 : size[0] * size[1] * size[2];
     const kg = mass ?? vol * mat.density;
     const sh = shape === 'ball' ? new J.SphereShape(size[0] / 2, null) : boxShape(size);
     const ghost = kind === 'hook';
-    const body = makeBody({ shape: sh, at, q, type: ghost ? J.EMotionType_Kinematic : J.EMotionType_Dynamic, layer: ghost ? L_GHOST : L_MOVING, mass: ghost ? 0 : kg, friction: mat.friction, bounce: mat.bounce, awake });
+    const body = makeBody({ shape: sh, at, q, type: ghost ? J.EMotionType_Kinematic : J.EMotionType_Dynamic, layer: ghost ? L_GHOST : L_MOVING, mass: ghost ? 0 : kg, friction: friction ?? mat.friction, bounce: mat.bounce, awake, gravity, damp });
     body.SetUserData(id);
-    const pc = { id, body, bodyId: body.GetID(), m, size: [...size], kind, bid, tag, gen, mass: kg, shape, joints: new Set(), home: origin ? [...at] : null, awakeBefore: awake, still: 0, fixed: false, part, hits: 0, storey };
+    const pc = { id, body, bodyId: body.GetID(), m, size: [...size], kind, bid, tag, gen, mass: kg, shape, joints: new Set(), home: origin ? [...at] : null, awakeBefore: awake, still: 0, fixed: false, part, hits: 0, storey, inner };
     S.pieces.set(id, pc);
     if (vel) { bi.SetLinearAndAngularVelocity(pc.bodyId, V(vel), V2(ang || [0, 0, 0])); }
     if (kind === 'chunk') S.chunks++;
@@ -204,11 +205,11 @@ export function createSim(J, { materials, tools, tuning }) {
     const gs = new J.BoxShape(V([400, 5, 400]), 0.05, null);
     S.ground = makeBody({ shape: gs, at: [0, -5, 0], type: J.EMotionType_Static, layer: L_STATIC, friction: 0.8 });
     S.ground.SetUserData(0);
-    S.watch = site.watch || [];
+    S.watch = site.watch || []; S.zones = (site.zones || []).map(z => ({ ...z, peak: 0 }));
     for (const def of site.buildings || []) {
-      const b = expandBuilding(def), B = { strength: def.strength || 1, id: b.id, name: b.name, role: b.role, parts: [], mass: 0, count: b.parts.length, hurt: 0, height: b.height, bounds: b.bounds };
+      const b = expandBuilding(def), B = { strength: def.strength || 1, tough: def.tough || 1, id: b.id, name: b.name, role: b.role, parts: [], mass: 0, count: b.parts.length, hurt: 0, height: b.height, bounds: b.bounds };
       S.buildings.set(b.id, B);
-      b.parts.forEach((p, i) => { const pc = addPiece({ m: p.m, size: p.size, at: p.at, q: qEuler(p.rot), kind: 'part', bid: b.id, tag: p.tag, part: i, storey: p.storey ?? -1 }); B.parts.push(pc); B.mass += pc.mass; });
+      b.parts.forEach((p, i) => { const pc = addPiece({ m: p.m, size: p.size, at: p.at, q: qEuler(p.rot), kind: 'part', bid: b.id, tag: p.tag, part: i, storey: p.storey ?? -1, mass: p.light ? partMass(p, materials) : null, inner: p.inner || null }); B.parts.push(pc); B.mass += pc.mass; });
       for (const j of b.joints) addJoint({ a: B.parts[j.a], b: j.b < 0 ? null : B.parts[j.b], at: j.at, area: j.area, axis: j.axis, ground: !!j.ground });
       b.panes.forEach((p, i) => {
         const host = B.parts[p.host], other = B.parts[p.other], id = S.nextId++;
@@ -221,6 +222,7 @@ export function createSim(J, { materials, tools, tuning }) {
     }
     for (const l of site.loose || []) { const pc = addPiece({ m: l.m || 'steel', size: l.size, at: l.at, kind: 'weight', tag: l.id || 'weight', mass: l.mass, shape: l.shape || 'box' }); pc.name = l.id; }
     for (const c of site.cranes || []) addCrane(c);
+    for (const v of site.vehicles || []) addVehicle(v);
     for (const r of site.ropes || []) { const rope = addRope(r.a, r.b, { slack: r.slack || 0, placed: false }); if (rope && r.id) rope.name = r.id; }
     S.events.push({ type: 'loaded', pieces: S.pieces.size, joints: S.joints.size, panes: S.panes.size });
   }
@@ -230,7 +232,7 @@ export function createSim(J, { materials, tools, tuning }) {
     for (const pc of S.pieces.values()) { bi.RemoveBody(pc.bodyId); bi.DestroyBody(pc.bodyId); }
     for (const b of S.statics) { bi.RemoveBody(b.GetID()); bi.DestroyBody(b.GetID()); } S.statics.length = 0;
     if (S.ground) { bi.RemoveBody(S.ground.GetID()); bi.DestroyBody(S.ground.GetID()); S.ground = null; }
-    S.pieces.clear(); S.joints.clear(); S.panes.clear(); S.ropes.clear(); S.charges.clear(); S.cranes.clear(); S.buildings.clear();
+    S.pieces.clear(); S.joints.clear(); S.panes.clear(); S.ropes.clear(); S.charges.clear(); S.cranes.clear(); S.vehicles.clear(); S.buildings.clear();
     S.events.length = 0; S.impacts.length = 0; S.timers.length = 0; S.time = 0; S.steps = 0; S.nextId = 1; S.quiet = 0; S.lastAction = -1; S.chunks = 0; S.armed = false;
     S.counts = { breaks: 0, bends: 0, shatters: 0, fractures: 0 };
   }
@@ -272,7 +274,8 @@ export function createSim(J, { materials, tools, tuning }) {
       for (const pc of [A, B]) {
         if (!pc || !S.pieces.has(pc.id)) continue;
         const mat = materials[pc.m];
-        if (pc.shape === 'box' && mat.tough && E > breakEnergy(pc.size, mat) * (pc.kind === 'part' && pc.joints.size ? T.jointedTough ?? 1.6 : 1)) { broke = breakPiece(pc, { at: im.at, kick: Math.min(3, im.vn * 0.25) }) || broke; }
+        if (pc.inner) { if (im.vn > (T.burstSpeed ?? 3) && mu > 12000) broke = burst(pc, im.at) || broke; continue; }
+        if (pc.shape === 'box' && mat.tough && E > breakEnergy(pc.size, mat) * (pc.kind === 'part' && pc.joints.size ? T.jointedTough ?? 1.6 : 1) * (pc.bid ? S.buildings.get(pc.bid)?.tough ?? 1 : 1)) { broke = breakPiece(pc, { at: im.at, kick: Math.min(3, im.vn * 0.25) }) || broke; }
         else if (pc.m === 'steel' && pc.shape === 'box' && I > (T.dentImpulse ?? 9000)) {
           const amt = Math.min(0.35, (I / (T.dentImpulse ?? 9000) - 1) * 0.06 + 0.04), dir = qRot(qInv(rotOf(pc.body)), pc === A ? mul(im.n, -1) : im.n);
           emit({ type: 'dent', id: pc.id, dir, amount: amt, at: im.at });
@@ -290,6 +293,8 @@ export function createSim(J, { materials, tools, tuning }) {
   /** Break a part into chunks (or to dust when it is already small). Returns true when it broke. */
   function breakPiece(pc, { at = null, kick = 1.5, force = false } = {}) {
     const mat = materials[pc.m];
+    touch(pc);                                                       // (what stood on it must wake, however far along the building it is)
+    if (pc.inner) return burst(pc, at);
     if (pc.shape !== 'box' || pc.m === 'steel') return false;
     const pieces = fracturePieces(pc.size, mat, pc.id, force ? Math.min(pc.gen, mat.gens - 1) : pc.gen);
     const p0 = posOf(pc.body), q = rotOf(pc.body), v0 = velOf(pc.body), w0 = angOf(pc.body);
@@ -314,6 +319,29 @@ export function createSim(J, { materials, tools, tuning }) {
     removePiece(pc, 'broke');
     return true;
   }
+  /** A rigid segment of a high-rise comes apart into the plates, columns and core it was drawn as (they share its mass). */
+  function burst(pc, at = null) {
+    const I = pc.inner, p0 = posOf(pc.body), q = rotOf(pc.body), v0 = velOf(pc.body), w0 = angOf(pc.body), [w, , d] = pc.size, made = [];
+    const list = [];
+    for (let s = 0; s < I.n; s++) {
+      const yb = -pc.size[1] / 2 + s * I.H, ch = I.H - I.t;
+      list.push({ m: pc.m, at: [0, yb + I.H - I.t / 2, 0], size: [w, I.t, d], tag: 'plate' });
+      for (const [x, z] of I.cols) list.push({ m: I.cm, at: [x, yb + ch / 2, z], size: [I.cw, ch, I.cw], tag: 'column' });
+      if (I.core) list.push({ m: 'concrete', at: [0, yb + ch / 2, 0], size: [I.core[0], ch, I.core[1]], tag: 'core' });
+    }
+    const total = list.reduce((k, p) => k + p.size[0] * p.size[1] * p.size[2] * materials[p.m].density, 0);
+    S.counts.fractures++;
+    emit({ type: 'burst', id: pc.id, at: p0, hit: at || p0, size: pc.size, q, vel: v0, bid: pc.bid });
+    shatterHosted(pc, at);
+    for (const [i, p] of list.entries()) {
+      const off = qRot(q, p.at), sp = (hash(pc.id, i) - 0.5) * 0.6;
+      const vel = [v0[0] + w0[1] * off[2] - w0[2] * off[1] + (hash(pc.id, i + 50) - 0.5), v0[1] + w0[2] * off[0] - w0[0] * off[2], v0[2] + w0[0] * off[1] - w0[1] * off[0] + (hash(pc.id, i + 90) - 0.5)];
+      made.push(addPiece({ m: p.m, size: p.size, at: add(p0, off), q, kind: 'chunk', bid: pc.bid, tag: p.tag, gen: 0, awake: true, vel, ang: [w0[0] + sp, w0[1], w0[2] - sp], origin: false, mass: p.size[0] * p.size[1] * p.size[2] * materials[p.m].density / total * pc.mass }));
+    }
+    moveAttachments(pc, made);
+    removePiece(pc, 'broke');
+    return true;
+  }
   /** Charges and ropes on a part that is going away move to the nearest piece that replaces it. */
   function moveAttachments(pc, made) {
     const nearest = w => made.reduce((best, m) => (dist(posOf(m.body), w) < dist(posOf(best.body), w) ? m : best), made[0]);
@@ -329,6 +357,7 @@ export function createSim(J, { materials, tools, tuning }) {
   /** Cut a part clean in two across its long side (the cutter charge). Joints stay with the half they are on. */
   function cutPiece(pc, world) {
     if (pc.shape !== 'box') return false;
+    touch(pc);
     const d = pc.size.indexOf(Math.max(...pc.size)), local = toLocal(pc, world);
     const { pieces } = cutInTwo(pc.size, local[d] / pc.size[d]);
     if (pieces.some(p => p.size[d] < 0.1)) return false;
@@ -417,8 +446,10 @@ export function createSim(J, { materials, tools, tuning }) {
     // everything near: joints let go, parts break up
     if (t.cut > 0) {
       for (const j of [...S.joints]) { if (!S.joints.has(j)) continue; const d = dist(toWorld(j.a, j.la), at); if (d > t.cut) continue; if (j.steel) yieldJoint(j, 0.4); else dropJoint(j, 'blast'); }
-      for (const p of [...S.pieces.values()]) { if (p.kind === 'hook' || p.m === 'steel' || p.shape !== 'box' || !S.pieces.has(p.id)) continue; if (dist(posOf(p.body), at) - Math.min(...p.size) * 0.5 < t.cut * 0.8) breakPiece(p, { at, kick: 3, force: true }); }
+      for (const p of [...S.pieces.values()]) { if (p.kind === 'hook' || p.m === 'steel' || p.shape !== 'box' || !S.pieces.has(p.id) || p.inner) continue; if (dist(posOf(p.body), at) - Math.min(...p.size) * 0.5 < t.cut * 0.8) breakPiece(p, { at, kick: 3, force: true }); }
     }
+    // right at the charge nothing is left but dust: a real hole, not a pile that props up what stood on it
+    if (t.cut > 0) for (const p of [...S.pieces.values()]) { if (p.kind !== 'chunk' || !S.pieces.has(p.id)) continue; if (dist(posOf(p.body), at) < t.cut * (T.blastDust ?? 0.85)) { emit({ type: 'crumble', at: posOf(p.body), m: p.m, size: p.size, vel: [0, 0, 0], quiet: true }); removePiece(p, 'dust'); } }
     // the push
     for (const p of S.pieces.values()) {
       if (p.kind === 'hook' || p.fixed) continue;
@@ -554,19 +585,20 @@ export function createSim(J, { materials, tools, tuning }) {
   function addCrane(c) {
     const ang = (c.angle || 0) * Math.PI / 180, tip = [c.at[0] + Math.cos(ang) * c.reach, c.height, c.at[1] + Math.sin(ang) * c.reach];
     const hook = addPiece({ m: 'steel', size: [0.3, 0.3, 0.3], at: tip, kind: 'hook', tag: 'hook' });
-    // the mast and its footing stand in the way of whatever falls on them
-    for (const [half, at] of [[[0.75, c.height / 2, 0.75], [c.at[0], c.height / 2, c.at[1]]], [[2.5, 0.4, 2.5], [c.at[0], 0.4, c.at[1]]]]) { const b = makeBody({ shape: new J.BoxShape(V(half), 0.05, null), at, type: J.EMotionType_Static, layer: L_STATIC, friction: 0.6 }); b.SetUserData(0); S.statics.push(b); }
+    // the mast and its footing stand in the way of whatever falls on them (a crane on tracks has its own body)
+    if (!c.base) for (const [half, at] of [[[0.75, c.height / 2, 0.75], [c.at[0], c.height / 2, c.at[1]]], [[2.5, 0.4, 2.5], [c.at[0], 0.4, c.at[1]]]]) { const b = makeBody({ shape: new J.BoxShape(V(half), 0.05, null), at, type: J.EMotionType_Static, layer: L_STATIC, friction: 0.6 }); b.SetUserData(0); S.statics.push(b); }
     const d = c.ball || 1.8, rl = c.rope || c.height - 3, ball = addPiece({ m: 'steel', size: [d, d, d], at: [tip[0], tip[1] - rl, tip[2]], kind: 'ball', tag: 'ball', shape: 'ball', mass: c.mass || 4200 });
     ball.plough = true;
-    const crane = { id: c.id || `crane${S.cranes.size + 1}`, at: c.at, height: c.height, reach: c.maxReach || c.reach, near: c.near ?? 4, ballSize: d, radius: c.reach, angle: ang, speed: 0, slew: 0, hoist: 0, trolley: 0, hook, ball, ran: 0, auto: null, tip, swings: 0 };
+    const crane = { id: c.id || `crane${S.cranes.size + 1}`, at: c.at, height: c.height, reach: c.maxReach || c.reach, near: c.near ?? 4, ballSize: d, base: c.base || null, radius: c.reach, angle: ang, speed: 0, slew: 0, hoist: 0, trolley: 0, hook, ball, ran: 0, auto: null, tip, swings: 0 };
     // (the rope holds the ball by its middle: a true pendulum, so an aimed swing goes exactly where it was aimed)
     crane.rope = addRope({ piece: hook.id, at: tip }, { piece: ball.id, at: [tip[0], tip[1] - rl, tip[2]] }, { placed: false, thick: 0.1, holds: 1e9 });
     crane.rope.min = 2.5; crane.rope.crane = crane.id;
     S.cranes.set(crane.id, crane);
+    if (c.base) return crane;
     emit({ type: 'crane', id: crane.id, at: c.at, height: c.height, reach: crane.reach, near: crane.near, ball: d, angle: ang, hook: hook.id, ballId: ball.id, rope: crane.rope.id });
     return crane;
   }
-  const craneDef = c => ({ at: c.at, height: c.height, reach: c.reach, near: c.near, ball: c.ballSize });
+  const craneDef = c => ({ at: c.at, height: c.height, reach: c.base ? c.radius + 0.5 : c.reach, near: c.base ? 0.5 : c.near, ball: c.ballSize });
   const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
   function craneSwing(c, at, normal, power) {
     if (c.rope.cut) { why = 'The ball has been dropped'; return false; }
@@ -585,6 +617,7 @@ export function createSim(J, { materials, tools, tuning }) {
   function tickCranes() {
     for (const c of S.cranes.values()) {
       const A = c.auto, was = c.tip; let working = false;
+      if (c.base) { const p = posOf(c.base.pc.body); c.at = [p[0], p[2]]; c.angle = c.base.heading; c.height = p[1] - c.base.def.size[1] / 2 + c.base.def.crane.height; c.slew = c.trolley = 0; c.speed = 0; if (A?.phase === 'wind') { A.plan.angle = c.angle; A.plan.radius = c.radius; } }
       if (A && c.rope.cut) c.auto = null;
       else if (A) {
         working = true; A.t += H; S.lastAction = S.time;
@@ -628,8 +661,105 @@ export function createSim(J, { materials, tools, tuning }) {
         const v = velOf(c.ball.body), bp = posOf(c.ball.body), hv = [(tip[0] - was[0]) / H, 0, (tip[2] - was[2]) / H], k = Math.min(1, (T.craneDamp ?? 6) * H), hold = (T.craneHold ?? 9) * H;
         bi.SetLinearVelocity(c.ball.bodyId, V([v[0] + (hv[0] - v[0]) * k + (tip[0] - bp[0]) * hold, v[1], v[2] + (hv[2] - v[2]) * k + (tip[2] - bp[2]) * hold]));
       }
-      if (working) c.ran += H;
+      if (working) { if (c.base) { c.base.ran += H; c.base.busy = true; } else c.ran += H; }
     }
+  }
+
+  // ---- machines that are driven: a heavy body steered by its speed (its push is limited, so a wall it cannot move
+  // stops it), with a boom and a tool, a ball on a rope, or a bed for rubble (rules/vehicles.js)
+  function addVehicle(def) {
+    const D = VEHICLES[def.kind]; if (!D) throw new Error(`Unknown vehicle "${def.kind}"`);
+    const heading = (def.angle || 0) * Math.PI / 180, at = [def.at[0], D.size[1] / 2 + 0.05, def.at[1]];
+    const pc = addPiece({ m: 'steel', size: D.size, at, q: qEuler([0, -heading, 0]), kind: 'vehicle', tag: def.kind, mass: D.mass, friction: 0.05, damp: [0.1, 2.5] });
+    pc.plough = true;
+    const v = { id: def.id || `${def.kind}${S.vehicles.size + 1}`, kind: def.kind, def: D, pc, heading, in: { throttle: 0, steer: 0, boom: 0, reach: 0, work: false }, ran: 0, load: 0, busy: false, head: null, headKind: D.arm?.heads[0] || '', ext: D.arm?.start[0] || 0, elev: D.arm?.start[1] || 0, strike: 0, hits: new Map(), crane: null, tick: 0, said: '' };
+    if (D.arm) { v.head = addPiece({ m: 'steel', size: [D.arm.head, D.arm.head, D.arm.head], at: headAt(D, at, heading, v.ext, v.elev), kind: 'head', tag: 'head', mass: D.mass * 0.06, gravity: 0, damp: [0.2, 6] }); v.head.plough = true; }
+    if (D.crane) v.crane = addCrane({ id: `${v.id}-ball`, base: v, at: [at[0], at[2]], angle: def.angle || 0, reach: D.crane.reach, height: D.crane.height, ball: D.crane.ball, mass: D.crane.mass, rope: D.crane.rope });
+    S.vehicles.set(v.id, v);
+    emit({ type: 'vehicle', id: v.id, kind: v.kind, piece: pc.id, head: v.head?.id || 0, crane: v.crane?.id || null, ball: v.crane?.ball.id || 0 });
+    return v;
+  }
+  const boxDist = (pc, w) => { const l = toLocal(pc, w); return Math.hypot(Math.max(0, Math.abs(l[0]) - pc.size[0] / 2), Math.max(0, Math.abs(l[1]) - pc.size[1] / 2), Math.max(0, Math.abs(l[2]) - pc.size[2] / 2)); };
+  /** Does any corner (or the middle) of piece b come within `reach` of piece a's box? */
+  const touches = (a, b, reach) => { const h = b.size; if (boxDist(a, posOf(b.body)) < reach) return true; for (let i = 0; i < 8; i++) if (boxDist(a, toWorld(b, [(i & 1 ? 0.5 : -0.5) * h[0], (i & 2 ? 0.5 : -0.5) * h[1], (i & 4 ? 0.5 : -0.5) * h[2]])) < reach) return true; return false; };
+  const machinePart = pc => pc.kind === 'hook' || pc.kind === 'vehicle' || pc.kind === 'head' || pc.kind === 'ball';
+  /** One blow of the tool on the end of the boom: the breaker breaks masonry and bends steel, the shears cut steel and wood. */
+  function strike(v) {
+    const hp = posOf(v.head.body), reach = v.def.arm.head / 2 + 0.75; let best = null, bd = reach;
+    for (const pc of S.pieces.values()) { if (machinePart(pc)) continue; const d = boxDist(pc, hp); if (d < bd) { bd = d; best = pc; } }
+    if (!best) { emit({ type: 'hammer', at: hp, tool: v.headKind, miss: true }); return false; }
+    const m = best.m, at = hp; let did = '';
+    unfix(best); touch(best);
+    if (v.headKind === 'breaker') {
+      if (m === 'steel') { const n = (v.hits.get(best.id) || 0) + 1; v.hits.set(best.id, n); for (const j of [...best.joints]) { if (n >= 4) dropJoint(j, 'tear'); else if (j.steel) yieldJoint(j, 0.45 - n * 0.1); else dropJoint(j, 'blast'); } bi.ActivateBody(best.bodyId); emit({ type: 'dent', id: best.id, dir: [0, 0, 1], amount: 0.08, at }); did = n >= 4 ? 'torn' : 'bent'; }
+      else { breakPiece(best, { at, kick: 1.4, force: true }); did = 'broke'; }
+    } else {
+      if (m === 'steel' || m === 'wood' || best.kind === 'weight') { if (!cutPiece(best, at)) { for (const j of [...best.joints]) dropJoint(j, 'blast'); bi.ActivateBody(best.bodyId); emit({ type: 'cut', id: best.id, at, m, halves: [best.id], axis: 0 }); } did = 'cut'; }
+      else if (Math.min(...best.size) <= 0.42 || best.kind === 'chunk') { breakPiece(best, { at, kick: 1, force: true }); did = 'broke'; }
+      else { emit({ type: 'hammer', at: hp, tool: v.headKind, miss: true, why: 'Too thick for the shears: use the breaker' }); v.said = 'Too thick for the shears: use the breaker'; return false; }
+    }
+    S.lastAction = S.time;
+    emit({ type: 'hammer', at, tool: v.headKind, m, did });
+    return true;
+  }
+  function tickVehicles() {
+    for (const v of S.vehicles.values()) {
+      const D = v.def, I = v.in, b = v.pc.body, auto = !!v.crane?.auto;
+      const armOn = !!(D.arm && (I.boom || I.reach)), driving = !auto && (Math.abs(I.throttle) > 0.03 || Math.abs(I.steer) > 0.03), on = driving || armOn || (I.work && !!D.arm);
+      if (on) { v.ran += H; S.lastAction = S.time; }
+      v.busy = on || auto;
+      if (!on && !auto && !b.IsActive() && !(v.head && v.head.body.IsActive())) continue;
+      const q = rotOf(b), f = qRot(q, [1, 0, 0]), fl = Math.hypot(f[0], f[2]) || 1, fx = f[0] / fl, fz = f[2] / fl;
+      v.heading = Math.atan2(fz, fx);
+      if (on || auto || b.IsActive()) {
+        const vel = velOf(b), ang = angOf(b), vf = vel[0] * fx + vel[2] * fz, lx = vel[0] - fx * vf, lz = vel[2] - fz * vf;
+        // (the speed asked for builds up gently; holding it against a load takes up to the machine's full push)
+        const want = auto ? 0 : I.throttle * (I.throttle >= 0 ? D.speed : D.reverse), pa = D.push / D.mass * H;
+        v.cmd = (v.cmd || 0) + Math.max(-D.accel * H, Math.min(D.accel * H, want - (v.cmd || 0)));
+        const nv = vf + Math.max(-pa, Math.min(pa, v.cmd - vf));
+        // (heading grows to the right of the way it faces; turning about the up axis the other way)
+        const wy = auto ? 0 : -I.steer * D.turn * (D.wheels ? Math.max(-1, Math.min(1, nv / 2.5)) : 1), ny = ang[1] + Math.max(-5 * H, Math.min(5 * H, wy - ang[1]));
+        if (on || auto) bi.ActivateBody(v.pc.bodyId);
+        bi.SetLinearAndAngularVelocity(v.pc.bodyId, V([fx * nv + lx * 0.7, vel[1], fz * nv + lz * 0.7]), V2([ang[0] * 0.92, ny, ang[2] * 0.92]));
+      }
+      if (v.head) {
+        const A = D.arm;
+        if (armOn) { v.elev = Math.max(A.low, Math.min(A.high, v.elev + I.boom * (A.speed / Math.max(v.ext, 3)) * H)); v.ext = Math.max(A.min, Math.min(A.max, v.ext + I.reach * A.speed * H)); }
+        const p = posOf(b), want = headAt(D, p, v.heading, v.ext, v.elev); want[1] = Math.max(want[1], A.head / 2 + 0.05);
+        const hp = posOf(v.head.body), to = sub(want, hp), far = len(to);
+        if (far > 0.02 || on) { bi.ActivateBody(v.head.bodyId); bi.SetLinearAndAngularVelocity(v.head.bodyId, V(mul(to, Math.min(A.speed * 2.2, far * 12) / Math.max(far, 1e-6))), V2([0, 0, 0])); }
+        else if (v.head.body.IsActive()) bi.SetLinearAndAngularVelocity(v.head.bodyId, V([0, 0, 0]), V2([0, 0, 0]));
+        if (I.work && S.time >= v.strike) { v.strike = S.time + A.rate; strike(v); }
+      }
+      // rubble that had set gives way in front of a machine, and what it leans on wakes
+      if ((on || auto) && (v.tick++ % 8) === 0) {
+        const p = posOf(b), reach = D.size[0] / 2 + 2.2, pts = [p]; if (v.head) pts.push(posOf(v.head.body));
+        const sp = len(velOf(b)), ram = !D.arm && !D.crane && (D.wheels ? sp > 3 : Math.abs(I.throttle) > 0.3), hit = [];
+        for (const pc of S.pieces.values()) { if (machinePart(pc)) continue; for (const c of pts) { const d = dist(posOf(pc.body), c); if (d < reach + Math.max(...pc.size) / 2) { if (pc.fixed) unfix(pc); else if (pc.kind === 'part' && d < reach) touch(pc); if (ram && pc.kind === 'part' && pc.joints.size && touches(v.pc, pc, D.wheels ? 0.4 : 1.3)) hit.push(pc); break; } } }
+        // the blade (or the bull bar) bites: what it is pushed into at speed breaks or bends, it does not just lean on it
+        for (const pc of hit) { if (!S.pieces.has(pc.id)) continue; if (pc.m === 'steel') { for (const j of [...pc.joints]) if (j.steel) yieldJoint(j, 0.5); else dropJoint(j, 'blast'); } else breakPiece(pc, { at: posOf(pc.body), kick: 1 + sp * 0.3, force: true }); emit({ type: 'hammer', at: posOf(v.pc.body), tool: 'ram', m: pc.m, did: 'broke' }); }
+      }
+    }
+  }
+  /** What a machine's button does: change the tool on the boom, load rubble, swing the ball. */
+  function vehicleAct(v, action, cmd) {
+    const D = v.def; why = '';
+    if (action === 'head' && D.arm) { const i = D.arm.heads.indexOf(v.headKind); v.headKind = D.arm.heads[(i + 1) % D.arm.heads.length]; emit({ type: 'headChange', id: v.id, head: v.headKind }); return v.headKind; }
+    if (action === 'load' && D.bed) {
+      if (v.load >= D.bed) { why = 'The truck is full'; return 0; }
+      const p = posOf(v.pc.body), c = [p[0] + Math.cos(v.heading) * (D.size[0] / 2 + 1.6), 1, p[2] + Math.sin(v.heading) * (D.size[0] / 2 + 1.6)]; let n = 0;
+      const near = [...S.pieces.values()].filter(pc => pc.kind === 'chunk' && Math.hypot(posOf(pc.body)[0] - c[0], posOf(pc.body)[2] - c[2]) < 4.8 && posOf(pc.body)[1] < 4 && pc.size[0] * pc.size[1] * pc.size[2] < 14);
+      for (const pc of near) { if (v.load >= D.bed) break; emit({ type: 'hauled', at: posOf(pc.body), m: pc.m, size: pc.size, to: p }); removePiece(pc, 'hauled'); v.load++; n++; }
+      if (!n) why = 'No rubble in front of the truck'; else { v.ran += 1.5; S.lastAction = S.time; }
+      return n;
+    }
+    if (action === 'swing' && v.crane) {
+      const c = v.crane; if (c.auto) return false;
+      const bp = posOf(c.ball.body), tip = c.tip;
+      return craneSwing(c, [tip[0], Math.max(bp[1], c.ballSize / 2 + 0.2), tip[2]], [-Math.cos(v.heading), 0, -Math.sin(v.heading)], cmd.power ?? 1);
+    }
+    if (action === 'hoist' && v.crane) { v.crane.hoist = Math.max(-1, Math.min(1, cmd.dir || 0)); return true; }
+    return false;
   }
 
   // ---- upkeep: settle debris, keep the count down, measure the goals
@@ -637,7 +767,7 @@ export function createSim(J, { materials, tools, tuning }) {
     let moving = 0;
     const loose = [];
     for (const pc of S.pieces.values()) {
-      if (pc.kind === 'hook' || pc.fixed) continue;
+      if (pc.kind === 'hook' || pc.kind === 'head' || pc.fixed) continue;
       const awake = pc.body.IsActive();
       // (a weight or a ball on its rope loses its swing to the air, and a gentle swing does not keep a job open)
       const hangs = (pc.kind === 'ball' || pc.kind === 'weight') && [...S.ropes.values()].some(r => !r.cut && (r.a.pc === pc || r.b.pc === pc));
@@ -665,15 +795,22 @@ export function createSim(J, { materials, tools, tuning }) {
     for (const B of S.buildings.values()) {
       const line = S.watch.find(w => w.building === B.id)?.line ?? 0;
       let standing = 0, above = 0, top = 0;
-      for (const pc of B.parts) { if (!S.pieces.has(pc.id) || !pc.home) continue; const p = posOf(pc.body); if (dist(p, pc.home) < (T.standingSlack ?? 0.6)) standing++; }
+      for (const pc of B.parts) { if (!S.pieces.has(pc.id) || !pc.home) continue; const p = posOf(pc.body); if (dist(p, pc.home) < (T.standingSlack ?? 0.6) + pc.home[1] * 0.008) standing++; }      // (a high tower settles a little under its own weight)
       for (const pc of S.pieces.values()) { if (pc.bid !== B.id) continue; const p = posOf(pc.body); if (p[1] > line) above += pc.mass; const t = p[1] + Math.min(...pc.size) / 2; if (t > top) top = t; }
       out[B.id] = { above: Math.min(1, above / B.mass), standing: standing / B.count, top, hurt: !!B.hurt };
+    }
+    // zones to be cleared: how many pieces of rubble lie in each (machines and standing parts do not count)
+    for (const z of S.zones || []) {
+      let n = 0;
+      for (const pc of S.pieces.values()) { if (machinePart(pc) || pc.kind === 'weight') continue; const p = posOf(pc.body); if (p[0] < z.min[0] || p[0] > z.max[0] || p[2] < z.min[1] || p[2] > z.max[1] || p[1] > 6) continue; if (pc.home && dist(p, pc.home) < 1) continue; if (pc.size[0] * pc.size[1] * pc.size[2] < 0.1) continue; n++; }
+      z.peak = Math.max(z.peak, n); out[z.id] = { above: 0, standing: 0, top: 0, hurt: false, count: n, peak: z.peak };
     }
     return out;
   }
 
   function step() {
     tickCharges();
+    tickVehicles();
     tickCranes();
     tickRopes();
     for (let i = S.timers.length - 1; i >= 0; i--) if (S.time >= S.timers[i].at) { const t = S.timers[i]; S.timers.splice(i, 1); t.run(); }
@@ -700,9 +837,10 @@ export function createSim(J, { materials, tools, tuning }) {
   /** Ropes, charges and cranes as the page draws them. */
   function extras() {
     return {
+      vehicles: [...S.vehicles.values()].map(v => ({ id: v.id, kind: v.kind, piece: v.pc.id, at: posOf(v.pc.body), heading: v.heading, ran: v.ran, busy: v.busy, load: v.load, head: v.head ? posOf(v.head.body) : null, headKind: v.headKind, ext: v.ext, elev: v.elev, work: v.in.work, throttle: v.in.throttle, steer: v.in.steer, crane: v.crane?.id || null, phase: v.crane?.auto?.phase || '', dropped: v.crane ? v.crane.rope.cut : false, said: v.said })),
       ropes: [...S.ropes.values()].filter(r => !r.cut).map(r => ({ id: r.id, a: endWorld(r.a), b: endWorld(r.b), len: r.len, tension: Math.round(r.tension), winch: r.winch, stall: !!r.stall, placed: r.placed, used: r.used, crane: r.crane || null })),
       charges: [...S.charges.values()].map(c => ({ id: c.id, kind: c.kind, at: c.at, delay: c.delay, armed: c.armed, group: c.group || 0, left: c.armed ? Math.max(0, c.t - S.time) : c.delay })),
-      cranes: [...S.cranes.values()].map(c => ({ id: c.id, angle: c.angle, radius: c.radius, ran: c.ran, rope: c.rope.cut ? 0 : c.rope.len, dropped: c.rope.cut, tip: c.tip, ball: S.pieces.has(c.ball.id) ? posOf(c.ball.body) : null, phase: c.auto?.phase || '', plan: c.auto ? { at: c.auto.plan.at, pivot: c.auto.plan.pivot, len: c.auto.plan.len, back: c.auto.plan.back, theta: c.auto.plan.theta } : null, swings: c.swings })),
+      cranes: [...S.cranes.values()].map(c => ({ id: c.id, base: c.base ? c.base.id : null, angle: c.angle, radius: c.radius, ran: c.ran, rope: c.rope.cut ? 0 : c.rope.len, dropped: c.rope.cut, tip: c.tip, ball: S.pieces.has(c.ball.id) ? posOf(c.ball.body) : null, phase: c.auto?.phase || '', plan: c.auto ? { at: c.auto.plan.at, pivot: c.auto.plan.pivot, len: c.auto.plan.len, back: c.auto.plan.back, theta: c.auto.plan.theta } : null, swings: c.swings })),
     };
   }
 
@@ -721,6 +859,8 @@ export function createSim(J, { materials, tools, tuning }) {
       case 'cut': { const r = S.ropes.get(cmd.id); if (!r || r.cut) return false; cutRope(r, 'cut'); return true; }
       case 'crane': { const c = S.cranes.get(cmd.id); if (!c) return false; const on = cmd.slew || cmd.hoist || cmd.trolley; if (on && c.auto) { if (c.auto.phase === 'swing') return false; endAuto(c); } if (cmd.slew != null) c.slew = Math.max(-1, Math.min(1, cmd.slew)); if (cmd.hoist != null) c.hoist = Math.max(-1, Math.min(1, cmd.hoist)); if (cmd.trolley != null) c.trolley = Math.max(-1, Math.min(1, cmd.trolley)); return true; }
       case 'craneSwing': { const c = S.cranes.get(cmd.id); if (!c) return false; why = ''; return craneSwing(c, cmd.at, cmd.normal, cmd.power); }
+      case 'drive': { const v = S.vehicles.get(cmd.id); if (!v) return false; for (const k of ['throttle', 'steer', 'boom', 'reach']) if (cmd[k] != null) v.in[k] = Math.max(-1, Math.min(1, cmd[k])); if (cmd.work != null) v.in.work = !!cmd.work; return true; }
+      case 'vact': { const v = S.vehicles.get(cmd.id); return v ? vehicleAct(v, cmd.action, cmd) : false; }
       case 'drop': { const c = S.cranes.get(cmd.id); if (!c || c.rope.cut) return false; endAuto(c); cutRope(c.rope, 'cut'); return true; }
       default: return false;
     }

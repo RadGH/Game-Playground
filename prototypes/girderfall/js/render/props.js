@@ -46,6 +46,7 @@ export function metreMaterial(mat, { scale = 0.5, bend = false, instanced = true
 const seedAttr = (mesh, n, r = Math.random) => { const a = new Float32Array(n * 2); for (let i = 0; i < a.length; i++) a[i] = r() * 7; mesh.geometry.setAttribute('aSeed', new THREE.InstancedBufferAttribute(a, 2)); };
 
 /** The ground, the site and the city around it. Returns { group, setLook(look), dispose() }. */
+const HIDE = new THREE.Matrix4().makeScale(0, 0, 0);
 export function createBackdrop(tex, { half = 34, seed = 7 } = {}) {
   const group = new THREE.Group(), R = rnd(seed), M = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3(), c = new THREE.Color();
   const own = [];
@@ -79,6 +80,7 @@ export function createBackdrop(tex, { half = 34, seed = 7 } = {}) {
   const NB = 150, cities = cityMats.map(m => { const c2 = new THREE.InstancedMesh(boxG, m, NB); c2.count = 0; c2.castShadow = false; c2.receiveShadow = false; seedAttr(c2, NB, R); group.add(c2); return c2; });
   const roofMat = new THREE.MeshStandardMaterial({ color: 0x5b5d61, roughness: 0.9 }); own.push(roofMat);
   const roofs = new THREE.InstancedMesh(boxG, roofMat, 420); roofs.count = 0; group.add(roofs);
+  const blocks = [];                                                 // (each city block's box, so one between the camera and the site can step aside)
   const taken = new Set(), reach = Math.ceil((half + 30) / BLOCK);
   for (let bx = -14; bx <= 14; bx++) for (let bz = -14; bz <= 14; bz++) {
     if (Math.max(Math.abs(bx), Math.abs(bz)) <= reach) continue;                // the site and the streets round it
@@ -91,8 +93,10 @@ export function createBackdrop(tex, { half = 34, seed = 7 } = {}) {
       const w = n === 1 ? 24 + R() * 6 : 11 + R() * 4, d = n === 3 ? 11 + R() * 4 : 24 + R() * 6, ox = n === 1 ? 0 : (k === 0 ? -8 : k === 1 ? 8 : 0), oz = n === 3 ? (k === 2 ? 8 : -8) : 0;
       const h = (8 + R() * 14 + tall * (20 + R() * R() * 150)) * (kind === 3 ? 0.5 : 1) * (kind === 2 ? 1.4 : 1);
       put(mesh, mesh.count, cx + ox, h / 2, cz + oz, n === 3 && k === 2 ? 26 : w, h, n === 3 && k === 2 ? 11 : d);
+      { const bw = (n === 3 && k === 2 ? 26 : w) / 2 + 0.6, bd = (n === 3 && k === 2 ? 11 : d) / 2 + 0.6; blocks.push({ mesh, i: mesh.count, roof: [], r0: roofs.count, min: [cx + ox - bw, 0, cz + oz - bd], max: [cx + ox + bw, h + 4, cz + oz + bd], hid: false, m: null, rm: [] }); }
       const g = 0.3 + R() * 0.3, wm = R() * 0.07; mesh.setColorAt(mesh.count++, c.setRGB(g + wm, g + wm * 0.5, g));
       if (roofs.count < 418) { put(roofs, roofs.count++, cx + ox, h + 0.25, cz + oz, (n === 3 && k === 2 ? 26 : w) + 0.6, 0.5, (n === 3 && k === 2 ? 11 : d) + 0.6); if (R() < 0.6) put(roofs, roofs.count++, cx + ox + (R() - 0.5) * 4, h + 1.6, cz + oz + (R() - 0.5) * 4, 3 + R() * 4, 2.4, 3 + R() * 4); }
+      { const b = blocks[blocks.length - 1]; for (let r = b.r0; r < roofs.count; r++) b.roof.push(r); }
     }
   }
   // lamp posts along the kerb, their lamps glow
@@ -124,6 +128,19 @@ export function createBackdrop(tex, { half = 34, seed = 7 } = {}) {
   drive(0);
   return {
     group, ground, pad, update: drive,
+    /** A tall site's camera stands far out, among the city: a block that stands between the camera and the point it looks
+     *  at (or round the camera) is hidden, and comes back once the view is clear of it. */
+    clearView(eye, ats) {
+      const o = [eye.x, eye.y, eye.z], dirty = new Set();
+      const crosses = (b, at) => { const d = [at.x - o[0], at.y - o[1], at.z - o[2]]; let t0 = 0, t1 = 1; for (let a = 0; a < 3 && t0 <= t1; a++) { if (Math.abs(d[a]) < 1e-9) { if (o[a] < b.min[a] - 2 || o[a] > b.max[a] + 2) return false; continue; } let u = (b.min[a] - 2 - o[a]) / d[a], w = (b.max[a] + 2 - o[a]) / d[a]; if (u > w) [u, w] = [w, u]; t0 = Math.max(t0, u); t1 = Math.min(t1, w); } return t0 <= t1; };
+      for (const b of blocks) {
+        const hide = ats.some(at => crosses(b, at));
+        if (hide === b.hid) continue;
+        if (!b.m) { b.m = new THREE.Matrix4(); b.mesh.getMatrixAt(b.i, b.m); b.rm = b.roof.map(r => { const m4 = new THREE.Matrix4(); roofs.getMatrixAt(r, m4); return [r, m4]; }); }
+        b.hid = hide; b.mesh.setMatrixAt(b.i, hide ? HIDE : b.m); for (const [r, m4] of b.rm) roofs.setMatrixAt(r, hide ? HIDE : m4); dirty.add(b.mesh); dirty.add(roofs);
+      }
+      for (const m of dirty) m.instanceMatrix.needsUpdate = true;
+    },
     setLook(L) { for (const m of cityMats) m.emissiveIntensity = L.cityLit; lampMat.color.setScalar(1).multiply(new THREE.Color(0xffd9a0)).multiplyScalar(L.lamps); headMat.color.set(0xfff3d0).multiplyScalar(0.6 + L.lamps * 0.5); tailMat.color.set(0xff3020).multiplyScalar(0.6 + L.lamps * 0.4); },
     dispose() { group.traverse(o => { o.geometry?.dispose?.(); }); for (const m of own) m.dispose(); for (const t of [asph, pave]) for (const k in t) t[k].dispose(); },
   };

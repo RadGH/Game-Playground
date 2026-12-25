@@ -1,0 +1,96 @@
+# Girderfall
+
+**Status:** R0 built 2026-12-24 (not published: the lead publishes). Ten jobs, a sandbox, five tools, every material, sound, replay; phone, desktop and controller. Not yet played by a person.
+**Play:** http://localhost:8401/prototypes/girderfall/ on this PC (LAN http://192.168.1.111:8401/prototypes/girderfall/); live at https://games.radgh.com/girderfall/ once published.
+**Next:** R1 (feel and fairness, from the owner's first plays): tuning by the panel, a stress view, an undo, crane aim help. Rounds in `docs/PLAN.md`.
+**Parked:** cloud saves and the shared account (R4), ropes that wrap round corners (R2), a physical iPhone check (every browser check was Chromium at phone size on this PC).
+
+A 3D demolition game with real physics. Owner request, rulings and the round plan: [docs/PLAN.md](docs/PLAN.md); research:
+[docs/BRAINSTORM.md](docs/BRAINSTORM.md); tuning history: [docs/feel-log.md](docs/feel-log.md).
+
+## What is in it
+
+- **Buildings from data** (`data/levels.json`): modules (frame, house, stack, loose parts) expand to box parts of steel,
+  concrete, brick or wood, plus glass panes and office dressing. Parts that touch are joined; a joint holds what the weaker
+  of its two materials holds, by its size (`data/materials.json`).
+- **Steel bends**: a steel joint past its yield stops holding its angle and resists with a fixed torque, weakening as it
+  bends and tearing at a limit. The girders (H-sections) are drawn curved at the bent joint, and dented where they are hit.
+- **Glass shatters**: a pane cracks from where it was hit, in spokes and rings, into shards that tumble, glint and lie on
+  the ground. Panes break when their frame racks or jolts, when a blast wave reaches them (window by window, outward), or
+  when debris flies through.
+- **Concrete, brick and wood** break into chunks when hit hard enough (up to eight a part, chunks break again), with dust
+  that rolls and lingers, rubble and splinters.
+- **Tools**: Charge, Cutter charge (slices steel), Big blast, Rope and winch (tie anything to anything or to the ground;
+  pull in, let out, cut), and the crane with an eight-tonne ball (swing, raise, lower, drop). A fuse per charge.
+- **Ten jobs**: Old Cottage (guided), Brickworks Chimney, Glass Office, Wrecking Yard (crane), Three Stacks (one charge,
+  three chimneys), The Pair (fell one tower across the other), Good Neighbour (the house must stay), The Swing (cut the
+  tie: nine tonnes of steel swing through a kiln), Mill and Stack (drop the chimney on the mill, not on the showroom),
+  Meridian Tower (twelve storeys between two buildings that stay). One to three stars by money spent.
+- **Sandbox**: any site, every tool, nothing to pay, nothing judged.
+- **The picture**: physically based materials with colour, normal and roughness maps painted in code; a real sky with a low
+  sun, soft shadows; reflections in the glass and lit offices behind it whose lights flicker and die as the building
+  fails; a city on a street grid fading into haze; fire, lit smoke, sparks, scorch marks and dust stains; ambient
+  occlusion, bloom and a film grade on Medium / High; camera shake; a slow-motion replay with the camera drifting round.
+- **Sound**: all made with Web Audio (`js/audio/engine.js`): blasts that arrive late and dull from far away, glass, steel
+  groaning and clanging, crumbling brick, cracking wood, ropes, the winch motor, the site horn, a rumble that follows how
+  much is moving.
+
+## How it is built
+
+| Folder | What |
+|---|---|
+| `js/rules/` | Pure rules, tested in node: `blueprint.js` (modules → parts, joints, panes; joint strength / load / fate), `fracture.js` (how a part breaks up, the cutter's cut), `goals.js` (goals, stars, the kit: counts and money) |
+| `js/sim/` | `sim.js`: the physics of one site on Jolt (no DOM: runs in the worker and in node). `worker.js`: the worker around it |
+| `js/simlink.js` | The page's side of the worker: load a site, ask for more time, send commands. `?main=1` runs the same sim on the page |
+| `js/render/` | `view.js` (scene, instanced parts, glass, interiors, camera, picking, post chain, quality), `fx.js` (smoke, fire, sparks, rubble, shards, decals), `props.js` (city, site, crane, charges, ropes, goal lines, the metre-mapped / bending material), `textures.js` (every texture) |
+| `js/audio/engine.js` | Every sound |
+| `js/ui/` | `screens.js` (title, jobs, HUD, job card, result), `menu.js` (☰, Settings, How to play, sandbox sites), `icons.js` |
+| `js/input.js`, `js/main.js`, `js/save.js` | Touch / mouse / keys / controller; the game around the physics; the save |
+| `data/` | `levels.json` (jobs), `materials.json`, `tools.json`, `tuning.json`, `changelog.json` |
+
+The page never simulates: the worker steps Jolt at 60 steps a second (three at most per answer, so a slow device runs the
+world slower, never the picture) and sends the poses of what moved plus what happened (spawn, remove, shatter, bend, boom…).
+The view is driven only by those messages, so the replay is the same messages again.
+
+Things worth knowing before changing the physics (each cost an hour):
+- A locked six-axis joint reports its force in **world axes, as applied to body 2**. Pull is minus the part along the
+  joint's facing; pushing is free.
+- A joint does **not wake** a sleeping body: a building is woken whole when first touched (`touch()`).
+- About 8 microseconds a joint a step when awake: keep joints few (a slab hangs on two beams; skin walls stand on the floor).
+- Wide steel frames crumple in place; only slender towers topple like trees. Jobs 6 and 7 use slender towers on purpose.
+- A goal line must be well above the rubble: for a low building use `wreck` (share of parts still standing), not `below`.
+
+## Tests
+
+- `node --test prototypes/girderfall/tests/*.test.mjs` — 48 checks, about 35 s: `rules.test.mjs` (blueprints, joint maths,
+  breaking up, goals / stars / kit, the save, the job data), `sim.test.mjs` (real Jolt: pushing never breaks a joint and
+  hanging does; steel bends and stays bent, concrete snaps; a charge on brick and on steel; fuses; the cutter; glass; rope,
+  winch and cut; the crane; the same plan gives the same collapse; knobs are read), `jobs.test.mjs` (every job stands when
+  left alone with every part awake, idling never wins, a player's plan from `tests/solutions.mjs` finishes it, felling
+  the tower on the house loses).
+- `node prototypes/girderfall/tests/r0-look.mjs [--phone | --desktop] [--only flow,windows,rope,crane,shots,frames]` — a real
+  browser: the first job by real touches (and by keys and a mocked controller on the desktop), every window, a rope tied,
+  winched and cut, the crane, pictures of the big collapses, frame times. Pictures + `report.json` in `shots/r0/`.
+- `node prototypes/girderfall/tests/peek.mjs --job pair --do "<js>" --shots 3` — a quick look at anything.
+- `node tools/walk-screens.mjs girderfall --strict` — every screen in `tests/walk.mjs`.
+
+## Round 0 hand-back (2026-12-24)
+
+- **Play:** http://localhost:8401/prototypes/girderfall/ (dev). Not on stable or live yet: the lead publishes.
+- **Checked:** node tests 48 of 48 (rules 14, physics 11, jobs 23: every job stands idle with every part awake, and a
+  player's plan wins it); game-lint clean; every module connected (17); the browser check on a phone (390 x 844, real
+  touches) and a desktop (1280 x 800: mouse, keys, a mocked controller): every check passed, zero console errors, no
+  browser popups, no sideways scroll, every HUD button on screen; the strict screen walk (21 screens, both sizes).
+- **Frame times** (Chromium on this PC with the RTX 3080 Ti, so the drawing is flattered; the 60 a second cap is on):
+  - phone size, Medium: at rest and through the collapse of the 12-storey tower (513 parts, 885 joints, 96 panes) the
+    median frame is 16.7 ms, 95% 16.8 ms, none over 34 ms; the physics takes about 8.6 ms a step in its worker.
+  - desktop size, High (ambient occlusion on): the same: median 16.7 ms, 95% 16.8 ms; physics 8 ms a step.
+  - with Chrome's processor slowed 4x the picture still holds 16.7 ms (one frame of 478 over 34 ms) — but that slowing
+    does not reach the worker. With the physics moved to the page (`?main=1`) under the same slowing, one physics step
+    of that collapse takes about 108 ms: on a processor that slow the picture would stay smooth while the world runs
+    at roughly a sixth of real speed during the biggest collapse (smaller jobs are far lighter: the cottage is 0.2 ms
+    a step). This is the main thing to watch on cheap phones (R1).
+- **Not checked:** how it sounds (the sounds were counted, not heard); how it feels in the hand; a real iPhone (Safari);
+  a real controller (a mocked one pressed the buttons).
+- **Guessed:** the list in `docs/PLAN.md` §0.
+- **Not yet played by a person.**

@@ -1,0 +1,399 @@
+// Girderfall — start-up, the frame loop and the game around the physics: jobs, tools and money, goals and stars,
+// what is picked, the replay. Rules live in js/rules (pure), the physics in js/sim (a worker), the picture in
+// js/render, sound in js/audio, screens in js/ui. Plan and the owner's rulings: docs/PLAN.md.
+import { stopPageZoom } from '../../../shared/no-zoom.js';
+import { loadTuning, tunePanel } from '../../../shared/tune.js';
+import { createWhatsNew } from '../../../shared/whats-new.js';
+import { createCredits } from '../../../shared/credits.js';
+import { ask } from '../../../shared/dialog.js';
+import { createLagMeter } from '../../../shared/lagmeter.js';
+import { createWindows, SHARED_DIALOGS } from '../../../uikit/js/windows.js';
+import { createPadNav, SHARED_LAYERS } from '../../../uikit/js/nav.js';
+import { createToasts } from '../../../uikit/js/toast.js';
+import { createReporter, openReport } from '../../../uikit/js/report.js';
+import { openLagReport } from '../../../uikit/js/lagreport.js';
+import { applyTheme } from '../../../uikit/js/theme.js';
+import { judge, stars, createKit, TOOL_ORDER } from './rules/goals.js';
+import { createSaves, markDone, blankSave, openJobs, nextJob } from './save.js';
+import { createView } from './render/view.js';
+import { createAudio } from './audio/engine.js';
+import { createSimLink } from './simlink.js';
+import { createInput } from './input.js';
+import { createScreens } from './ui/screens.js';
+import { openMenu, openSettings, openHelp, openSites } from './ui/menu.js';
+import { icon } from './ui/icons.js';
+
+const BUILD = 'r0';
+const THEME = { bg: '#14171c', shade: 'rgba(10, 12, 16, .62)', panel: '#1d2229', panel2: '#272e37', line: '#3a434f', ink: '#f2efe8', dim: '#a9b0ba', accent: '#ffb020', accentInk: '#1b1300',
+  good: '#4be08a', bad: '#ff6a55', focus: '#7fd4ff', radius: '14px', font: "'Barlow', system-ui, sans-serif", head: "'Barlow Condensed', 'Barlow', system-ui, sans-serif" };
+const REC_LIMIT = 26e6;                                               // bytes of poses a replay may hold
+const coarse = matchMedia('(pointer: coarse)').matches;
+
+const app = { mode: 'boot', build: BUILD, unread: 0, tool: '', sel: null, job: null, sandbox: null, slow: false, replaying: null, frames: [], simMs: 0, overlayAtKey: false };
+window.gameEye = { app, state: () => eyeState() };
+
+boot().catch(err => {
+  console.error(err);
+  const t = document.getElementById('boot-text');
+  if (t) t.textContent = 'Girderfall could not start on this browser.';
+});
+
+async function boot() {
+  stopPageZoom();
+  applyTheme(THEME);
+  const say = t => { const el = document.getElementById('boot-text'); if (el) el.textContent = t; };
+  const get = name => fetch(new URL(`../data/${name}`, import.meta.url)).then(r => r.json());
+  const [book, tools, materials, T] = await Promise.all([get('levels.json'), get('tools.json'), get('materials.json'), loadTuning(new URL('../data/tuning.json', import.meta.url), { game: 'girderfall' })]);
+  app.jobs = book.jobs; app.tools = tools; app.tuning = T;
+  app.saves = createSaves(); app.save = app.saves.load(); app.settings = app.save.settings;
+  app.persist = () => app.saves.write(app.save);
+  app.nextJob = () => nextJob(app.jobs, app.save);
+
+  // ---- the picture, sound, windows
+  say('Mixing concrete');
+  const canvas = document.getElementById('view');
+  let screens = null;
+  const view = app.view = createView(canvas, { reserve: () => screens?.reserve() || { top: 0, bottom: 0 }, dustScale: () => T.dust });
+  const lag = app.lag = createLagMeter(app, { renderer: view.renderer });
+  const audio = app.audio = createAudio({ volume: app.save.settings.sound });
+  const windows = app.windows = createWindows({ closeIcon: '×' });
+  const toast = app.toast = createToasts();
+  const news = createWhatsNew({ url: new URL('../data/changelog.json', import.meta.url), key: 'girderfall' });
+  const credits = createCredits({ game: 'girderfall', made: 'Girderfall by Radley Sustaire, built with Claude. Every building, texture and sound is made by code. Physics by Jolt Physics, drawn with three.js.', sounds: false });
+  const reporter = createReporter({ game: 'girderfall', context: () => ({ build: BUILD, mode: app.mode, job: app.job?.level.id || null, sandbox: app.sandbox, spent: app.job?.kit.spent ?? 0, settings: app.save.settings, quality: view.quality, simMs: Math.round(app.simMs * 10) / 10, counts: app.counts || null, lag: lag.summary() }) });
+  const overlay = () => windows.count() > 0 || !!document.querySelector(SHARED_DIALOGS);
+  addEventListener('keydown', () => { app.overlayAtKey = overlay(); }, true);
+  const uiRoot = document.getElementById('ui');
+  const syncOverlay = () => { const on = overlay(); uiRoot.toggleAttribute('inert', on); if (on) uiRoot.setAttribute('aria-hidden', 'true'); else uiRoot.removeAttribute('aria-hidden'); document.body.classList.toggle('gf-under', on); };
+  windows.onChange(syncOverlay); new MutationObserver(syncOverlay).observe(document.body, { childList: true });
+
+  // ---- the physics
+  say('Starting the physics');
+  const simConfig = () => ({ materials, tools, tuning: { ...T } });
+  const link = app.link = await createSimLink({ config: simConfig(), onFrame: m => onFrame(m), onError: text => { console.error(text); toast('The physics stopped. Start the job again.', 'bad', 6000); } });
+
+  screens = app.screens = createScreens(app);
+  app.layout = () => { document.documentElement.style.setProperty('--gf-low', `${screens.reserve().bottom}px`); view.resize(); };
+  const inJob = () => app.mode === 'play' || app.mode === 'sandbox';
+  const canPlay = () => inJob() && !overlay() && !app.replaying && !screens.cardOpen() && app.job && !app.job.loading;
+  news.onUnread(n => { app.unread = n; screens.newsDot(n); });
+
+  // ---- settings
+  const startQuality = () => (app.save.settings.quality !== 'auto' ? app.save.settings.quality : app.autoQuality || (coarse || Math.min(innerWidth, innerHeight) < 600 ? 'medium' : 'high'));
+  const applySettings = () => { const s = app.save.settings; if (view.quality !== startQuality()) view.setQuality(startQuality()); view.shakeOn = !!s.shake; view.shakeScale = T.shake; audio.setVolume(s.sound); };
+  app.setSetting = (k, v) => { app.save.settings[k] = v; if (k === 'quality') app.autoQuality = null; if (k === 'sound' && v !== 'off') audio.unlock(); applySettings(); app.persist(); };
+  applySettings();
+
+  // ---- sound for what happens (far things are quieter, duller and late)
+  const camDist = at => Math.hypot(at[0] - view.camera.position.x, at[1] - view.camera.position.y, at[2] - view.camera.position.z);
+  function sounds(events, replay = false) {
+    for (const e of events) {
+      switch (e.type) {
+        case 'boom': audio.boom(e.kind === 'blast' ? 1.7 : e.kind === 'charge' ? 0.9 : 0.5, camDist(e.at)); break;
+        case 'shatter': audio.glass(camDist(e.at), Math.min(1.4, (e.size[0] + e.size[2]) * e.size[1] / 8)); break;
+        case 'break': if (e.m === 'steel') audio.clang(0.5, camDist(e.at)); else if (e.m === 'wood') audio.crack(0.6, camDist(e.at)); else audio.crumble(0.35, e.m, camDist(e.at)); break;
+        case 'yield': case 'groan': audio.groan(e.power ?? 0.5, camDist(e.at)); break;
+        case 'fracture': if (e.m === 'wood') audio.crack(0.9, camDist(e.at)); else audio.crumble(Math.min(1, 0.4 + e.size[0] * e.size[1] * e.size[2] * 0.2), e.m, camDist(e.at)); break;
+        case 'crumble': if (!e.quiet) audio.crumble(0.3, e.m, camDist(e.at)); break;
+        case 'impact': if (e.m === 'steel' || e.m2 === 'steel') audio.clang(e.power, camDist(e.at)); else audio.thud(e.power, camDist(e.at)); break;
+        case 'dent': audio.clang(0.9, camDist(e.at)); break;
+        case 'cut': audio.clang(1, camDist(e.at)); break;
+        case 'ropeCut': if (e.why !== 'gone' && e.why !== 'lost') audio.snap(camDist(e.a)); break;
+        case 'armed': if (!replay) audio.horn(1); break;
+        default: break;
+      }
+    }
+  }
+
+  // ---- a job
+  const siteOf = level => ({ ...level.site, watch: level.goals.filter(g => g.type === 'below').map(g => ({ building: g.building, line: g.line })) });
+  app.startJob = async (id, { sandbox = false, brief = true } = {}) => {
+    const level = app.jobs.find(j => j.id === id) || app.jobs[0];
+    if (!sandbox && !openJobs(app.jobs, app.save).has(level.id)) return false;
+    stopHolds(); app.replaying = null; screens.replay(false);
+    app.sandbox = sandbox ? level.id : null;
+    const kitLevel = sandbox ? { tools: null, budget: Infinity } : level;
+    const J = app.job = { level, kit: createKit(kitLevel, tools), loading: true, result: null, wonAt: 0, lostAt: 0, acted: false, craneRan: {}, rec: null, stats: null, coach: 0, started: performance.now(), time: 0, quiet: 0 };
+    app.tool = ''; app.sel = null; app.rope = null; app.slow = false; app.counts = null;
+    app.mode = sandbox ? 'sandbox' : 'play'; screens.show(app.mode); screens.hud(level); screens.brief(null); screens.result(null);
+    view.ghost(null); view.tying(null);
+    const m = await link.load(siteOf(level), { ...T });
+    if (app.job !== J) return false;
+    buildScene(level, m);
+    J.rec = { load: m, frames: [], bytes: 0, full: false };
+    J.loading = false; J.stats = m.stats;
+    view.frame(view.siteBounds(), { snap: true, yaw: level.camera?.yaw ?? 0.6, pitch: level.camera?.pitch ?? 0.25 });
+    view.cam.auto = 0;
+    if (!sandbox) { app.save.last = level.id; app.persist(); screens.goals(judge(level, m.stats)); if (brief) screens.brief(level); else coach('start'); }
+    else { app.save.sandbox = level.id; app.persist(); }
+    screens.tools(); screens.money(); view.resize(); view.warm();
+    return true;
+  };
+  function buildScene(level, m, quiet = false) {
+    view.reset({ half: level.half || 34, look: level.look || 'golden', seed: app.jobs.indexOf(level) + 3, goals: app.sandbox ? [] : level.goals });
+    view.fx.muted = quiet; view.apply(m.events); view.snapPoses(m.poses); view.setExtras(m.extras); view.markGoals(); view.fx.muted = false;
+  }
+  const coach = when => { const J = app.job, c = J?.level.coach; if (!c || app.sandbox) return; const i = c.findIndex(s => s.when === when); if (i >= J.coach || when === 'start') { J.coach = i + 1; screens.coach(c[i]?.text || ''); } };
+
+  // ---- what the worker reports
+  function onFrame(m) {
+    const J = app.job; if (!J || J.loading || app.replaying) return;
+    app.simMs = app.simMs * 0.9 + m.ms * 0.1; J.time = m.time; J.quiet = m.quiet; J.lastAction = m.lastAction;
+    if (m.events.length) { view.apply(m.events); sounds(m.events); if (m.events.some(e => e.type === 'boom' || e.type === 'ropeCut')) J.acted = true; }
+    if (m.steps) view.setPoses(m.poses, m.steps / 60 / (app.slow ? T.slowmo : 1));
+    view.setExtras(m.extras);
+    audio.rumble(Math.min(1, (m.moving || 0) / 60));
+    record(J, m);
+    if (m.counts) app.counts = m.counts;
+    if (m.stats) { J.stats = m.stats; judgeNow(J, m); }
+    crane(J, m.extras);
+  }
+  function record(J, m) {
+    const R = J.rec; if (!R || R.full || (!m.steps && !m.events.length)) return;
+    R.frames.push({ t: m.time, poses: m.poses, events: m.events, extras: m.extras });
+    R.bytes += m.poses.byteLength + 400; if (R.bytes > REC_LIMIT) R.full = true;
+  }
+  function afterAct(r) { if (!r) return; if (r.events?.length) { view.apply(r.events); sounds(r.events); const J = app.job; if (J?.rec && !J.rec.full) J.rec.frames.push({ t: J.time, poses: new Float32Array(0), events: r.events, extras: r.extras }); } view.setExtras(r.extras); screens.tools(); }
+  const send = cmd => link.act(cmd).then(r => { afterAct(r); return r.result; });
+
+  function crane(J, ex) {
+    for (const c of ex.cranes) {
+      const was = J.craneRan[c.id] || 0; if (c.ran <= was) continue;
+      J.craneRan[c.id] = c.ran; J.acted = true;
+      if (!app.sandbox) { J.kit.charge((c.ran - was) * tools.crane.perSecond); screens.money(); if (J.kit.left() <= 0) { stopHolds(); toast('Out of money: the crane has stopped'); } }
+    }
+  }
+  /** Is anything left to try? (When not, and the goals are not met, the job is over.) */
+  function nothingLeft(J) {
+    const ex = view.extras;
+    if (ex.charges.length) return false;
+    if (TOOL_ORDER.some(id => J.level.tools?.[id] != null && J.kit.can(id).ok)) return false;
+    if (ex.cranes.some(c => !c.dropped) && J.kit.left() > 0) return false;
+    if (ex.ropes.some(r => !r.crane && (r.placed || (J.level.cuts || []).length))) return false;
+    return true;
+  }
+  function judgeNow(J, m) {
+    if (J.result || app.sandbox) return;
+    const v = judge(J.level, m.stats), now = performance.now();
+    screens.goals(v); view.setGoalStates(v.goals);
+    if (v.lost) { J.lostAt ||= now; if (now - J.lostAt > 2200) finish(J, v); return; }
+    if (v.won) { J.wonAt ||= now; if (m.quiet >= T.winAfter || now - J.wonAt > 7000) finish(J, v); return; }
+    J.wonAt = 0;
+    if (J.acted && m.quiet >= 3.5 && nothingLeft(J)) finish(J, v);
+  }
+  function finish(J, v) {
+    stopHolds();
+    const won = v.won && !v.lost, n = stars(J.level, J.kit.spent, won);
+    J.result = { won, lost: v.lost, goals: v.goals, spent: J.kit.spent, stars: n, canReplay: J.rec.frames.length > 4 };
+    if (won) { markDone(app.save, J.level.id, { stars: n, spent: J.kit.spent, at: Date.now() }); app.persist(); audio.horn(2); }
+    app.sel = null; app.tool = ''; screens.ctx(null); screens.coach(''); view.ghost(null); view.tying(null); app.rope = null;
+    if (won && app.save.settings.replay && J.result.canReplay) { J.result.auto = true; startReplay(); }
+    else showResult();
+  }
+  function showResult() { const J = app.job; if (!J?.result) return; screens.result(J.result); if (J.result.won) for (let i = 0; i < J.result.stars; i++) setTimeout(() => { if (app.job === J && !app.replaying) audio.star(i); }, 250 + i * 320); view.resize(); }
+
+  // ---- the replay: the same messages again, slowly, with the camera drifting round
+  function startReplay() {
+    const J = app.job, R = J?.rec; if (!R || R.frames.length < 2 || app.replaying) return false;
+    stopHolds();
+    const first = R.frames.find(f => f.events.some(e => e.type === 'boom' || e.type === 'ropeCut' || e.type === 'break' || e.type === 'fracture')) || R.frames[0];
+    const from = Math.max(0, first.t - 0.7);
+    buildScene(J.level, R.load, true);
+    view.fx.muted = true; let i = 0;
+    for (; i < R.frames.length && R.frames[i].t < from; i++) { const f = R.frames[i]; view.apply(f.events); if (f.poses.length) view.snapPoses(f.poses); view.setExtras(f.extras); }
+    view.fx.muted = false;
+    app.replaying = { i, t: from, last: from, end: R.frames[R.frames.length - 1].t + 1.2 };
+    view.showGoals(false); view.cam.auto = 0.11; view.frame(view.siteBounds(), {});
+    screens.replay(true); screens.result(null); screens.ctx(null);
+    return true;
+  }
+  function tickReplay(dt) {
+    const P = app.replaying, R = app.job.rec; P.t += dt * T.replaySpeed;
+    while (P.i < R.frames.length && R.frames[P.i].t <= P.t) {
+      const f = R.frames[P.i++];
+      if (f.events.length) { view.apply(f.events); sounds(f.events, true); }
+      if (f.poses.length) view.setPoses(f.poses, Math.max(1 / 60, f.t - P.last) / T.replaySpeed);
+      view.setExtras(f.extras); P.last = f.t;
+    }
+    if (P.t >= P.end) endReplay();
+  }
+  function endReplay() {
+    const P = app.replaying, R = app.job?.rec; if (!P) return;
+    view.fx.muted = true;
+    for (; P.i < R.frames.length; P.i++) { const f = R.frames[P.i]; view.apply(f.events); if (f.poses.length) view.snapPoses(f.poses); view.setExtras(f.extras); }
+    view.fx.muted = false;
+    app.replaying = null; view.cam.auto = 0; view.showGoals(true); screens.replay(false); showResult();
+  }
+
+  // ---- placing tools, picking things
+  const stopHolds = () => { audio.motor(false); for (const r of view.extras?.ropes || []) if (r.winch) link.act({ type: 'winch', id: r.id, dir: 0 }); for (const c of view.extras?.cranes || []) link.act({ type: 'crane', id: c.id, slew: 0, hoist: 0 }); app.holding = null; };
+  const selData = () => { const s = app.sel, ex = view.extras; if (!s) return null; const list = s.kind === 'charge' ? ex.charges : s.kind === 'rope' ? ex.ropes : ex.cranes, d = list.find(x => x.id === s.id); return d ? { kind: s.kind, id: s.id, data: d } : null; };
+  const pick = (kind, id) => { stopHolds(); app.sel = kind ? { kind, id } : null; screens.ctx(selData()); audio.tick(); };
+  function tap(x, y) {
+    if (!canPlay()) return;
+    audio.unlock();
+    const hit = view.pick(x, y), J = app.job;
+    if (!app.tool) { if (app.sel) pick(null); return; }
+    if (J.result) return;
+    if (!hit) { audio.deny(); return; }
+    if (app.tool === 'rope') {
+      if (!app.rope) { app.rope = hit; audio.place(); coach('ropeA'); toast(hit.piece ? 'Now tap where the other end goes' : 'Now tap what to tie it to'); return; }
+      const a = app.rope, b = hit; app.rope = null; view.tying(null);
+      if ((a.piece || 0) === (b.piece || 0) && a.piece) { audio.deny(); toast('Pick two different things'); return; }
+      const c = J.kit.take('rope'); if (!c.ok) { audio.deny(); toast(c.why); return; }
+      send({ type: 'rope', a: a.piece ? { piece: a.piece, at: a.at } : { at: a.at }, b: b.piece ? { piece: b.piece, at: b.at } : { at: b.at }, slack: 0.3 }).then(id => {
+        if (!id) { J.kit.refund('rope'); audio.deny(); toast(`A rope reaches ${tools.rope.longest} m at most`); } else { audio.place(); app.tool = ''; pick('rope', id); coach('roped'); }
+        screens.tools(); screens.money();
+      });
+      return;
+    }
+    if (!hit.piece) { audio.deny(); toast('Stick it on a part of a building'); return; }
+    const c = J.kit.take(app.tool); if (!c.ok) { audio.deny(); toast(c.why); return; }
+    const tool = app.tool;
+    send({ type: 'place', tool, piece: hit.piece, at: [hit.at[0] + hit.normal[0] * 0.08, hit.at[1] + hit.normal[1] * 0.08, hit.at[2] + hit.normal[2] * 0.08] }).then(id => {
+      if (!id) { J.kit.refund(tool); audio.deny(); } else { audio.place(); coach('placed'); }
+      if (!J.kit.can(tool).ok) app.tool = '';
+      screens.tools(); screens.money();
+    });
+  }
+  function hover(x, y) {
+    if (!canPlay() || !app.tool || app.job.result) { view.ghost(null); view.tying(null); return; }
+    const hit = view.pick(x, y);
+    view.ghost(hit, app.tool === 'rope' ? !!hit : !!hit?.piece);
+    if (app.tool === 'rope' && app.rope && hit) view.tying(app.rope.at, hit.at); else view.tying(null);
+  }
+
+  // ---- moving between screens
+  app.go = mode => {
+    stopHolds(); app.mode = mode; app.replaying = null;
+    if (mode === 'title') { screens.titleScreen(); attract(); }
+    if (mode === 'jobs') screens.jobs();
+    screens.show(mode); view.resize();
+  };
+  /** Behind the title and the job list: a site turning slowly. */
+  async function attract() {
+    const level = app.jobs.find(j => j.id === (app.save.last || 'office')) || app.jobs[2] || app.jobs[0];
+    if (app.job?.level === level && !app.job.acted && !app.job.result) { view.cam.auto = 0.06; view.showGoals(false); return; }
+    const J = app.job = { level, kit: createKit({ tools: null, budget: Infinity }, tools), loading: true, attract: true, craneRan: {}, rec: null };
+    app.sandbox = null; app.sel = null; app.tool = '';
+    const m = await link.load(siteOf(level), { ...T }); if (app.job !== J) return;
+    buildScene(level, m); view.showGoals(false); J.loading = false;
+    view.frame(view.siteBounds(), { snap: true, yaw: 0.7, pitch: 0.16 }); view.cam.tDist *= 0.9; view.cam.dist = view.cam.tDist; view.cam.auto = 0.06;
+  }
+
+  app.act = (name, data = {}) => {
+    const J = app.job, fromKey = data.from === 'key';
+    switch (name) {
+      case 'play': audio.unlock(); audio.tick(true); return app.startJob(app.nextJob().id);
+      case 'job': audio.unlock(); audio.tick(true); return app.startJob(data.job);
+      case 'begin': audio.unlock(); audio.tick(true); screens.brief(null); coach('start'); if (!app.save.helped && app.jobs.indexOf(J.level) === 0) { app.save.helped = true; app.persist(); } view.resize(); return true;
+      case 'next': { const i = app.jobs.indexOf(J.level); audio.tick(true); return app.startJob(app.jobs[Math.min(app.jobs.length - 1, i + 1)].id); }
+      case 'jobs': audio.tick(); windows.closeAll(); return app.go('jobs');
+      case 'title': audio.tick(); windows.closeAll(); return app.go('title');
+      case 'sandbox': audio.unlock(); audio.tick(true); windows.closeAll(); return app.startJob(data.site || app.save.sandbox || app.jobs[2].id, { sandbox: true });
+      case 'sites': return openSites(app);
+      case 'restart': if (!inJob() || !J) return false; audio.tick(); document.activeElement?.blur?.(); return app.startJob(J.level.id, { sandbox: !!app.sandbox, brief: false });
+      case 'menu':
+        if (fromKey && app.overlayAtKey) return false;                // Esc closed a window: that press is spent
+        if (windows.count()) { windows.closeAll(); return true; }
+        if (app.mode === 'boot' || document.querySelector(SHARED_DIALOGS)) return false;
+        if (fromKey && inJob() && (app.rope || app.tool || app.sel)) return app.act('deselect');      // Esc puts the tool down first
+        stopHolds(); document.activeElement?.blur?.(); openMenu(app); return true;
+      case 'settings': return openSettings(app);
+      case 'help': return openHelp(app);
+      case 'news': return news.open();
+      case 'credits': return credits.open();
+      case 'report': windows.find('menu')?.close(); return openReport({ reporter, open: windows.open, sendIcon: icon('bug', 18) });
+      case 'lag': windows.find('menu')?.close(); return openLagReport({ reporter, lag, open: windows.open, renderer: view.renderer, settings: { ...app.save.settings, qualityNow: view.quality }, frameCap: app.save.settings.fps, extra: { simMs: Math.round(app.simMs * 10) / 10, counts: app.counts, fx: view.counts() } });
+      case 'clear':
+        return ask({ title: 'Clear progress?', text: 'Every star is forgotten on this device. Settings stay.', ok: 'Clear', cancel: 'Keep', danger: true }).then(yes => {
+          if (!yes) return; const keep = app.save.settings; app.save = blankSave(); app.save.settings = keep; app.settings = keep; app.persist(); windows.closeAll(); toast('Progress cleared'); app.go('title');
+        });
+      default: break;
+    }
+    if (!canPlay() && !(name === 'replay' || name === 'replay-skip')) return false;
+    switch (name) {
+      case 'tool': { const id = data.tool || ''; if (id && !app.sandbox && J.level.tools?.[id] == null) return false; if (id) { const c = J.kit.can(id); if (!c.ok) { audio.deny(); toast(c.why); return false; } } app.tool = app.tool === id ? '' : id; app.rope = null; view.tying(null); view.ghost(null); if (app.tool) { pick(null); coach('tool'); } audio.tick(); screens.tools(); return true; }
+      case 'tool-step': { const have = ['', ...TOOL_ORDER.filter(id => app.sandbox || J.level.tools?.[id] != null)], i = have.indexOf(app.tool); return app.act('tool', { tool: have[(i + data.d + have.length) % have.length] || '' }) || app.act('tool', { tool: '' }); }
+      case 'deselect': app.tool = ''; app.rope = null; view.tying(null); view.ghost(null); pick(null); screens.tools(); return true;
+      case 'pick': if (app.tool) { app.tool = ''; app.rope = null; view.tying(null); view.ghost(null); screens.tools(); } pick(data.kind, Number(data.id) || data.id); return true;
+      case 'detonate': { if (J.result) return false; const n = view.extras.charges.filter(c => !c.armed).length; if (!n) { if (data.from !== 'ui') { audio.deny(); toast('Place a charge first'); } return false; } J.acted = true; app.tool = ''; view.ghost(null); send({ type: 'detonate' }); coach('armed'); return true; }
+      case 'fuse': { const s = selData(); if (s?.kind !== 'charge' || s.data.armed) return false; const d = Math.max(0, Math.min(T.maxDelay, Math.round((s.data.delay + Number(data.d)) * 2) / 2)); audio.tick(d > s.data.delay); send({ type: 'delay', id: s.id, delay: d }).then(() => screens.ctx(selData())); return true; }
+      case 'remove': { const s = selData(); if (!s) return false; if (s.kind === 'charge' && !s.data.armed) { send({ type: 'unplace', id: s.id }).then(ok => { if (ok) { J.kit.refund(s.data.kind); screens.tools(); screens.money(); } }); pick(null); return true; } if (s.kind === 'rope' && s.data.placed && !s.data.used) { send({ type: 'unrope', id: s.id }).then(ok => { if (ok) { J.kit.refund('rope'); screens.tools(); screens.money(); } }); pick(null); return true; } return false; }
+      case 'cut': { const s = selData(); if (s?.kind !== 'rope') return false; J.acted = true; send({ type: 'cut', id: s.id }); pick(null); return true; }
+      case 'winch': { const s = selData(); if (s?.kind !== 'rope') return false; const on = data.on !== false && data.on !== 'false'; send({ type: 'winch', id: s.id, dir: on ? Number(data.dir) : 0 }); audio.motor(on); if (on) J.acted = true; return true; }
+      case 'crane': { const s = selData(); if (s?.kind !== 'crane') return false; const on = data.on !== false && data.on !== 'false'; if (on && !app.sandbox && J.kit.left() <= 0) { audio.deny(); toast('No money left for crane time'); return false; } send({ type: 'crane', id: s.id, slew: data.slew != null ? (on ? Number(data.slew) : 0) : undefined, hoist: data.hoist != null ? (on ? Number(data.hoist) : 0) : undefined }); audio.motor(on); return true; }
+      case 'drop': { const s = selData(); if (s?.kind !== 'crane') return false; J.acted = true; send({ type: 'drop', id: s.id }).then(() => screens.ctx(selData())); return true; }
+      case 'slow': app.slow = !app.slow; screens.slow(app.slow); audio.tick(app.slow); return true;
+      case 'frame': view.frame(view.siteBounds(), {}); audio.tick(); return true;
+      case 'replay': return startReplay();
+      case 'replay-skip': endReplay(); return true;
+      default: return false;
+    }
+  };
+
+  const input = app.input = createInput({ canvas, view, active: () => (canPlay() || (app.replaying && !overlay())), act: (n, d) => app.act(n, d), onTap: (x, y) => { if (app.replaying) endReplay(); else tap(x, y); }, onHover: hover, onDevice: d => screens.setDevice(d), onTouch: () => audio.unlock() });
+  addEventListener('pointerdown', () => audio.unlock(), true);
+  createPadNav({ layers: `${SHARED_LAYERS}, .uk-win`, busy: () => canPlay() || !!app.replaying, back: () => { const w = windows.top(); if (w) { w.close(); return true; } if (app.mode === 'jobs') { app.go('title'); return true; } if (inJob() && screens.cardOpen() && !app.job?.result) { app.go('jobs'); return true; } return false; } });
+  tunePanel({ game: 'girderfall', tuning: T });
+  document.addEventListener('visibilitychange', () => { audio.hush(document.hidden); if (document.hidden) stopHolds(); });
+  addEventListener('resize', () => view.resize());
+
+  // ---- frames
+  let last = performance.now(), slowSince = 0, heldKeys = '';
+  const recent = [];
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const cap = overlay() ? 30 : app.save.settings.fps;
+    if (now - last < 1000 / cap - 3) { lag.skip(); return; }
+    const raw = now - last, dt = Math.min(0.05, Math.max(0.001, raw / 1000));
+    last = now;
+    lag.begin(now);
+    input.frame(dt);
+    const J = app.job;
+    if (J && !J.loading) {
+      if (app.replaying) tickReplay(dt);
+      else if (!overlay() || J.attract) link.advance(dt * (app.slow ? T.slowmo : 1));
+      // held keys steer what is picked: a crane (swing, rope) or a rope (pull in, let out)
+      const s = canPlay() ? selData() : null, ax = input.axis, sig = s ? `${s.kind}:${s.id}:${ax.x}:${ax.y}` : '';
+      if (sig !== heldKeys && !screens.holding()) {
+        heldKeys = sig;
+        if (s?.kind === 'crane') { const on = !!(ax.x || ax.y) && (app.sandbox || J.kit.left() > 0); link.act({ type: 'crane', id: s.id, slew: on ? -ax.x : 0, hoist: on ? -ax.y : 0 }); audio.motor(on); }
+        else if (s?.kind === 'rope') { link.act({ type: 'winch', id: s.id, dir: ax.x }); audio.motor(!!ax.x); if (ax.x) J.acted = true; }
+      }
+      if (inJob() && !app.replaying) { screens.marks(view.extras, view, app.sel); const sd = selData(); if (app.sel && !sd) { app.sel = null; screens.ctx(null); } else if (sd) screens.ctx(sd); }
+      screens.cursor(input.cursor.x, input.cursor.y, input.cursor.on && canPlay());
+    }
+    lag.mid();
+    view.update(dt, now);
+    lag.end();
+    // Auto quality: a run of slow frames steps the picture down once, and says so
+    if (app.save.settings.quality === 'auto' && !document.hidden && raw < 250) {
+      recent.push(raw); if (recent.length > 90) recent.shift();
+      const mid = recent.length >= 60 ? [...recent].sort((a, b) => a - b)[recent.length >> 1] : 0, limit = Math.max(24, 1000 / cap + 7);
+      if (mid > limit) slowSince ||= now; else slowSince = 0;
+      if (slowSince && now - slowSince > 2500 && view.quality !== 'low') { app.autoQuality = view.quality === 'high' ? 'medium' : 'low'; view.setQuality(app.autoQuality); recent.length = 0; slowSince = 0; toast('Picture quality lowered to keep things smooth'); }
+    }
+    app.frameMs = raw; app.frames.push(raw); if (app.frames.length > 900) app.frames.shift();
+  }
+  document.getElementById('boot')?.remove();
+  app.go('title');
+  requestAnimationFrame(frame);
+}
+
+function eyeState() {
+  const J = app.job, v = app.view, ex = v?.extras || { ropes: [], charges: [], cranes: [] };
+  const r1 = x => Math.round(x * 10) / 10;
+  return {
+    mode: app.mode, build: BUILD, job: J?.level.id || null, sandbox: app.sandbox, loading: !!J?.loading, tool: app.tool, sel: app.sel, slow: app.slow, replaying: !!app.replaying,
+    spent: J?.kit?.spent ?? 0, budget: J?.kit?.budget === Infinity ? null : J?.kit?.budget ?? null, counts: J?.kit ? { ...J.kit.counts } : null,
+    result: J?.result ? { won: J.result.won, lost: J.result.lost, stars: J.result.stars, spent: J.result.spent } : null,
+    stats: J?.stats ? Object.fromEntries(Object.entries(J.stats).map(([k, s]) => [k, { above: Math.round(s.above * 100) / 100, standing: Math.round(s.standing * 100) / 100, top: r1(s.top) }])) : null,
+    time: r1(J?.time || 0), quiet: J?.quiet || 0, acted: !!J?.acted, simMs: r1(app.simMs), sim: app.counts || null, quality: v?.quality, look: v?.look, device: app.screens?.dev, frameMs: r1(app.frameMs || 0),
+    windows: app.windows?.count() || 0, card: app.screens?.cardOpen() || false, fx: v?.counts(), draws: v?.stats.draws, tris: v?.stats.tris, sounds: { ...app.audio?.played }, audio: !!app.audio?.running,
+    charges: ex.charges.map(c => ({ id: c.id, kind: c.kind, delay: c.delay, armed: c.armed, screen: v.project(c.at).map(Math.round) })),
+    ropes: ex.ropes.map(r => ({ id: r.id, len: r1(r.len), tension: r.tension, winch: r.winch, placed: r.placed, crane: r.crane })),
+    cranes: ex.cranes.map(c => ({ id: c.id, angle: Math.round(c.angle * 100) / 100, ran: r1(c.ran), rope: r1(c.rope), dropped: c.dropped })),
+    stars: Object.fromEntries(Object.entries(app.save?.jobs || {}).map(([k, r]) => [k, r.stars])),
+  };
+}

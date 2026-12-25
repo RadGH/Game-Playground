@@ -1,0 +1,61 @@
+# Girderfall — plan
+
+## §0 The owner's request and rulings
+
+Owner (Radley), 2026-12-24, word for word: "Create a new demolition game where you demolish taller more complex buildings
+using different explosives or physical devices. Simulate glass shattering and metal bending, different material, ropes and
+winches that can be attached to make things swing and use debris to slam into other buildings. You decide the graphics etc
+2d or 3d".
+
+Rulings:
+- **3D, real physics** (lead, 2026-12-24): three.js + Jolt Physics, phone first, also good on a desktop.
+- **Visuals must be impressive** (owner through the lead, 2026-12-24, mid-round): physically based materials with textures and
+  normal maps made in code, a real sky with sun and soft shadows, ambient occlusion, tone mapping and colour grading, window
+  reflections and lit interiors behind the glass, rolling dust, glass that catches the light, sparks, fire and smoke, scorch
+  marks, lights flickering as a building fails, a detailed city with depth haze, cinematic shake, a slow-motion replay.
+  "Keep phones smooth by scaling quality, never by making the whole game plainer."
+- The lead publishes; helpers never do. No other games' assets; no fal.ai (no characters in this game).
+
+Guessed (owner did not say; overrule any in a line):
+- The name **Girderfall**. Money in dollars as the score: stars for money left over.
+- Golden-hour and dusk light on most jobs (interiors and the city glow; long shadows).
+- A fuse per charge (tap its tag) rather than a timeline. Ropes do not wrap round corners yet.
+- Glass panes are not bodies: they ride their frame and shatter by rule (racking, a jolt, a blast wave, debris flying through).
+  This keeps a 12-storey tower at 300 bodies instead of 400.
+- Sandbox opens every site from the start (it is a toy, not a reward).
+- Generated sound (Web Audio) rather than the shared recordings: asked for by the lead for this game.
+
+## Design in one page
+
+- **Buildings are data** (`data/levels.json` → `js/rules/blueprint.js`): modules (frame, house, stack, loose parts) expand to box
+  parts of one material each (steel, concrete, brick, wood) plus glass panes and office dressing. Parts that touch are joined;
+  what a joint holds comes from the weaker material and the joint's size (`data/materials.json`).
+- **Physics** (`js/sim/sim.js`, in a worker): one Jolt body per part, a locked six-axis constraint per joint. After every step
+  each awake joint's load is read; over the limit it lets go; steel past its yield bends (friction hinge) and tears when bent
+  too far. Hard knocks break concrete / brick / wood into chunks. Rubble that has settled on the ground turns static; past a
+  count the smallest chunks crumble to dust.
+- **Tools** (`data/tools.json`): Charge (breaks what it is stuck to, bends steel), Cutter charge (slices one part, even steel),
+  Big blast (wide push, glass for 26 m), Rope and winch (tie two things or a thing to the ground; pull in, let out, cut),
+  the crane with a wrecking ball (swing, raise, lower, drop; crane time costs money).
+- **Jobs**: goals "bring it below the line" (share of the building's mass above a height), "knock it down" (low buildings: share
+  of parts still standing) and "keep it standing" (a neighbour). One to three stars by money spent (`par` per job).
+- **The picture** (`js/render/`): instanced parts with code-made PBR textures, girders drawn bent, glass with reflections, lit
+  offices, a city on a street grid, sun shadows, AO + bloom + grade on Medium / High. The view is driven only by the worker's
+  messages, so the **replay is the same messages again**, slower, with the camera drifting round.
+
+## Rounds
+
+| Round | What | State |
+|---|---|---|
+| **R0** | Engine, ten jobs, sandbox, all five tools, glass / steel / masonry / wood behaviour, sound, replay, phone + desktop + controller, tests. | built 2026-12-24 |
+| **R1 — feel and fairness** | From the owner's first plays: tune strengths and prices through the tuning panel; a stress view (joints coloured by load) so a plan can be read; a "what happened" line on a failed job (which goal, by how much); undo for the last placed tool; aim help for the crane (a shadow where the ball will pass); haptics. Reports first. |
+| **R2 — more to break** | Ten more jobs across three districts (docklands warehouses, a stadium stand, a bridge, a water tower, a silo row, a car park, a cooling tower). New parts: curved walls and arches, trusses, cables as structure (suspension), reinforced concrete that hangs on its bars. New tools: thermite (slow cut), hydraulic jack (pushes), a second crane with a magnet. Ropes that wrap round corners. |
+| **R3 — the city answers** | The neighbours matter: cars, street lamps and bus shelters as breakable scenery with a damage bill; dust drifting with wind; fire in wood; a clean-up bonus for a tight pile; contracts with a client's wish ("leave the facade"). Three more times of day and weather (rain darkens concrete, fog). |
+| **R4 — make and share** | A site editor on top of the sandbox (blueprints are data already): place modules, set goals, play, share by link; a daily job from a seed with a best-spend board through the shared account; cloud saves. Photo mode in the replay (free camera, depth of field, save picture). |
+
+## Parked (written down so it is not lost)
+
+- Cloud saves and the shared account (R4): progress is on the device only.
+- Credits for the fonts are listed; no other outside work is used besides three.js and Jolt.
+- A physical iPhone check: every browser check was Chromium at phone size on this PC.
+- Wrapping ropes, chains, people on site, cars: R2 / R3.

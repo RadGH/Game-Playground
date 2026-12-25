@@ -83,7 +83,8 @@ export async function playJob(level, plan, { maxSeconds = 45, over = {} } = {}) 
   await plan(api);
   let t = 0;
   for (; t < maxSeconds; t += 0.5) { run(sim, 0.5); refunds(); const v = api.verdict(); if (v.lost || (sim.quiet >= 1.5 && t > 1)) break; }
-  const v = api.verdict(), won = v.won && !v.lost, out = { won, lost: v.lost, stars: stars(level, kit.spent, won), spent: kit.spent, verdict: v, seconds: sim.time, counts: sim.counts, stats: sim.stats(), events };
+  const v = api.verdict(), won = v.won && !v.lost, driven = [...sim.state.vehicles.values()].reduce((n, x) => n + (x.ran || 0), 0);
+  const out = { won, lost: v.lost, stars: stars(level, kit.spent, won), spent: kit.spent, verdict: v, seconds: sim.time, counts: sim.counts, stats: sim.stats(), events, driven, used: { ...kit.used } };
   sim.destroy();
   return out;
 }

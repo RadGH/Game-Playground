@@ -26,6 +26,12 @@ Changed by him the same evening (through the lead):
   line shown subtly), not flat drawn icons; the same style for the chapter picker.
 - A charge that fires must do its job; a charge that cannot do anything is not paid for.
 
+Owner, 2026-12-25, after playing R1, word for word: "Replace the job "customs shed" with a bigger building, that level is
+boring and the vehicle you get for it is not the right one for the job imo. I like destroying and blowing up the building
+but many new missions require driving a vehicle. That's ok but add some equipment so you can still blow them up the
+regular way alternatively." Done in the owner round R2 (2026-12-25): the Customs House (six storeys + clock tower, the
+high-reach excavator), and explosives in the kit of every machine job, each tested both ways.
+
 Rulings:
 - **3D, real physics** (lead, 2026-12-24): three.js + Jolt Physics, phone first, also good on a desktop.
 - **Visuals must be impressive** (owner through the lead, 2026-12-24, mid-round): physically based materials with textures and
@@ -68,6 +74,7 @@ Guessed (owner did not say; overrule any in a line):
 |---|---|---|
 | **R0** | Engine, ten jobs, sandbox, all five tools, glass / steel / masonry / wood behaviour, sound, replay, phone + desktop + controller, tests. | built 2026-12-24 |
 | **R1 — the owner's first plays** (this round, 2026-12-24 evening) | Cutters that always cut and are never paid for nothing; charges placed many at a time (a line, a whole floor) as one group; a wrecking ball that is aimed, not fought; job cards with real renders; chapters (R0's ten jobs are chapter 1) with four or more new ones and a skyscraper chapter; vehicles driven directly (excavator, bulldozer, crane, demolition robot, ball-and-chain crane, dump truck). Built 2026-12-25: five machines driven, the Machine Yard chapter (45 jobs in seven chapters), glass curtain walls on the towers. More machines for later: a pile driver, a cherry picker, a long-reach material handler with a grab, a wheel loader that scoops rubble into the truck, a mobile crusher. | built (the lead publishes) |
+| **R2 (owner round, 2026-12-25)** | The Customs House replaces the Customs Shed; every machine job can be won with explosives only too (22 jobs, two plans each, fair star lines). (Not the "more to break" round below, which is still to come.) | built (the lead publishes) |
 | **R1b — feel and fairness** | Left from the old R1: tune strengths and prices through the tuning panel; a stress view (joints coloured by load); a "what happened" line on a failed job; undo for the last placed tool; haptics. |
 | **R2 — more to break** | Ten more jobs across three districts (docklands warehouses, a stadium stand, a bridge, a water tower, a silo row, a car park, a cooling tower). New parts: curved walls and arches, trusses, cables as structure (suspension), reinforced concrete that hangs on its bars. New tools: thermite (slow cut), hydraulic jack (pushes), a second crane with a magnet. Ropes that wrap round corners. |
 | **R3 — the city answers** | The neighbours matter: cars, street lamps and bus shelters as breakable scenery with a damage bill; dust drifting with wind; fire in wood; a clean-up bonus for a tight pile; contracts with a client's wish ("leave the facade"). Three more times of day and weather (rain darkens concrete, fog). |

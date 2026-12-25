@@ -1,0 +1,55 @@
+{
+ "when": "2026-12-25T17:37:55.915Z",
+ "checks": [
+  {
+   "ok": true,
+   "what": "the card names the Customs House, first in Docklands",
+   "extra": "Docklands · job 1 of 6The Customs HouseSeven storeys of brick on a ste"
+  },
+  {
+   "ok": true,
+   "what": "the card says both ways are open",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "no sideways scroll (the job card)",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "the Customs House and its clock tower stand",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "a ground-floor column of the depot is on screen",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "one tap: a charge on every column of the floor (12)",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "won with charges: 2 stars for $1800",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "no machine was driven",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "no sideways scroll (the result card)",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "no console errors",
+   "extra": ""
+  }
+ ]
+}

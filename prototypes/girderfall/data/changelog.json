@@ -1,6 +1,19 @@
 {
   "entries": [
     {
+      "id": "2026-12-25-two-ways",
+      "date": "2026-12-25",
+      "title": "Blow it up or drive it down",
+      "items": [
+        "The Customs Shed is gone. In its place on the quay: the Customs House, seven storeys of brick on a steel frame with stone bands, a clock tower with four lit dials beside it and a loading dock along the back. Bring it in with the high-reach excavator's shears, or with cutters and charges.",
+        "Every job with a machine on site now has explosives in the kit as well. Drive the machine in, or set your charges and blow it up the regular way: either way wins.",
+        "The Machine Yard jobs work both ways too: ram, push and swing, or charge the walls and stand back.",
+        "Star lines are set so two stars are in reach either way; on most jobs one of the two ways is cheaper and earns the third.",
+        "The job card says what is on site and both ways to do it.",
+        "The Car Park now has the high-reach excavator instead of the robot, and the bridge jobs can be cut in two with its shears."
+      ]
+    },
+    {
       "id": "2026-12-25-machines",
       "date": "2026-12-25",
       "title": "Drive the machines",

@@ -164,10 +164,12 @@ test('the job data holds together', () => {
   assert.ok(parts < 9000, `${parts} parts in all`);
   // the machines are switched off until they are finished: no job puts one on its site, and no chapter talks about them
   if (!VEHICLES_ON) { assert.ok(jobs.every(j => !j.site.vehicles && !j.machinesOnly && !j.plain), 'no machine on any site'); assert.ok(book.chapters.every(c => !/bulldozer|excavator|robot|truck|machine/i.test(`${c.blurb} ${c.brings || ''}`)), 'no chapter promises a machine'); for (const j of jobs) assert.ok(!/bulldozer|excavator|robot|dump truck|ball crane|drive/i.test(`${j.brief} ${(j.coach || []).map(c => c.text).join(' ')}`), `${j.id}: no machine in its words`); }
-  // with the machines on: every kind is driven somewhere, the Machine Yard is all machines, and no machine job asks for charges it does not need
+  // with the machines on: every kind is driven somewhere, the Machine Yard is all machines, and (R2) every machine job also has explosives
   if (VEHICLES_ON) {
     const driven = new Set(jobs.flatMap(j => (j.site.vehicles || []).map(v => v.kind))); for (const k of Object.keys(VEHICLES)) assert.ok(driven.has(k), `the ${k} is on some site`);
-    const yard = jobs.filter(j => j.chapter === 'mach'); assert.equal(yard.length, 6, 'six Machine Yard jobs'); for (const j of yard) assert.ok(j.site.vehicles?.length && !Object.keys(j.tools).length, `${j.id}: machines only`);
+    const yard = jobs.filter(j => j.chapter === 'mach'); assert.equal(yard.length, 6, 'six Machine Yard jobs'); for (const j of yard) assert.ok(j.site.vehicles?.length, `${j.id}: machines on site`);
+    for (const j of jobs.filter(j => j.site.vehicles)) assert.ok(['charge', 'cutter', 'blast'].some(t => j.tools[t] > 0), `${j.id}: explosives too (the regular way)`);
+    assert.ok(!/machines only|no charges/i.test(book.chapters.map(c => c.blurb).join(' ')), 'no chapter says machines only');
     assert.ok(jobs.some(j => j.id === 'dock-quay'), 'Clear the Quay is back');
   }
   // chapters: every one has jobs, its picture is one of its own jobs, and R0's ten are the first

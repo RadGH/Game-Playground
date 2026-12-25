@@ -14,7 +14,7 @@ const BASE = arg('--base') || 'http://localhost:8401', URL0 = `${BASE}/prototype
 const tags = process.argv.includes('--phone') ? ['phone'] : process.argv.includes('--desktop') ? ['desktop'] : ['phone', 'desktop'];
 // which job shows each machine at work, and what it is aimed at
 const MACHINES = {
-  dozer: { job: 'dock-shed', id: 'dozer' },
+  dozer: { job: 'dock-row', id: 'dozer' },
   excavator: { job: 'yard-works', id: 'digger' },
   robot: { job: 'stad-stand', id: 'robot' },
   crawler: { job: 'stad-hall', id: 'ball' },

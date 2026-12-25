@@ -6,9 +6,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { jobs, playJob, newSim, run, siteOf, tools, data } from './helpers.mjs';
 import { judge } from '../js/rules/goals.js';
-import { SOLUTIONS } from './solutions.mjs';
+import { SOLUTIONS, BLAST_SOLUTIONS } from './solutions.mjs';
+import { VEHICLES_ON } from '../js/rules/vehicles.js';
 
 test('every job has a plan', () => { for (const j of jobs) assert.equal(typeof SOLUTIONS[j.id], 'function', j.id); });
+// R2 (owner): every job with a machine can also be won "the regular way", with explosives only
+const twoWays = j => VEHICLES_ON && !!j.site.vehicles;
+test('every job with a machine has an explosives-only plan and the kit for it', () => {
+  for (const j of jobs.filter(twoWays)) { assert.equal(typeof BLAST_SOLUTIONS[j.id], 'function', j.id); assert.ok(['charge', 'cutter', 'blast'].some(t => j.tools[t] > 0), `${j.id}: explosives in the kit`); }
+});
 
 for (const job of jobs) {
   test(`${job.name}: stands when left alone, and doing nothing does not win`, async () => {
@@ -32,6 +38,15 @@ for (const job of jobs) {
     assert.equal(r.won, true, `the goals are met (${line})`);
     assert.ok(r.stars >= 1 && r.spent <= job.budget, `${r.stars} star(s) for $${Math.round(r.spent)} of $${job.budget}`);
     assert.ok(r.seconds < (job.site.vehicles || job.site.cranes ? 420 : 60), 'it comes to rest');
+    if (twoWays(job)) {
+      // the machine plan really uses a machine (or the site's tower crane), and the explosives plan never drives
+      assert.ok(r.driven > 0 || job.site.cranes, 'the machine plan drives a machine');
+      const b = await playJob(job, BLAST_SOLUTIONS[job.id]), line2 = Object.entries(b.stats).map(([k, s]) => `${k}: ${Math.round(s.above * 100)}% above, ${Math.round(s.standing * 100)}% standing`).join('; ');
+      assert.equal(b.lost, false, `explosives only: nothing it must keep was wrecked (${line2})`); assert.equal(b.won, true, `explosives only: the goals are met (${line2})`);
+      assert.equal(b.driven, 0, 'explosives only: no machine driven'); assert.ok(b.stars >= 1 && b.spent <= job.budget, `explosives only: ${b.stars} star(s) for ${Math.round(b.spent)} of ${job.budget}`);
+      assert.ok(Math.max(r.stars, b.stars) === 3, `three stars by one of the two ways (machines ${r.stars}, explosives ${b.stars})`);
+      assert.ok(Math.min(r.stars, b.stars) >= 2, `two stars either way (machines ${r.stars}, explosives ${b.stars})`);
+    }
   });
 }
 

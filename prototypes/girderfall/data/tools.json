@@ -1,0 +1,8 @@
+{
+  "_doc": "The tools. price: what one costs from the level's budget. cut: within this many metres parts are broken up and joints let go. blast: how far the push reaches (m). push: the strength of the push at the middle (N s per m2 of part facing it). glass: how far windows shatter (m). Rope: pull = the most the winch can pull (N), holds = the pull at which the rope snaps (N), reel = winch speed (m/s). Crane: perSecond = what a second of crane work costs.",
+  "charge": { "name": "Charge", "short": "Charge", "price": 150, "says": "Breaks the part it is stuck to. Bends steel.", "cut": 2.2, "blast": 6, "push": 3600, "glass": 9, "fire": 1 },
+  "cutter": { "name": "Cutter charge", "short": "Cutter", "price": 300, "says": "Slices one part clean through, even steel.", "cut": 0, "blast": 2, "push": 500, "glass": 4, "fire": 0.5 },
+  "blast":  { "name": "Big blast", "short": "Blast", "price": 600, "says": "A wide blast wave. Throws walls and shatters glass.", "cut": 2.8, "blast": 11, "push": 9000, "glass": 26, "fire": 2 },
+  "rope":   { "name": "Rope and winch", "short": "Rope", "price": 200, "says": "Tie two things together, then pull it in or cut it.", "pull": 600000, "holds": 2500000, "reel": 1.8, "longest": 70 },
+  "crane":  { "name": "Crane", "short": "Crane", "price": 0, "perSecond": 25, "says": "Swing the ball. Crane time costs money." }
+}

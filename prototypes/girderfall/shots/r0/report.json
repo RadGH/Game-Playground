@@ -1,0 +1,152 @@
+{
+  "when": "2026-12-25T00:42:47.650Z",
+  "runs": {
+    "phone": {
+      "when": "2026-12-25T00:42:47.650Z",
+      "checks": 29,
+      "frames": {
+        "plain": {
+          "rest": {
+            "n": 179,
+            "median": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "worst": 16.8,
+            "over34": 0,
+            "simMs": 0.2,
+            "quality": "medium"
+          },
+          "collapse": {
+            "n": 478,
+            "median": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "worst": 16.8,
+            "over34": 0,
+            "simMs": 8.6,
+            "quality": "medium"
+          }
+        },
+        "cpu4x": {
+          "rest": {
+            "n": 179,
+            "median": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "worst": 16.8,
+            "over34": 0,
+            "simMs": 0.2,
+            "quality": "medium"
+          },
+          "collapse": {
+            "n": 474,
+            "median": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "worst": 66.6,
+            "over34": 1,
+            "simMs": 10.1,
+            "quality": "medium"
+          }
+        },
+        "cpu4x-physics-on-page": {
+          "rest": {
+            "n": 179,
+            "median": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "worst": 16.8,
+            "over34": 0,
+            "simMs": 0.6,
+            "quality": "medium"
+          },
+          "collapse": {
+            "n": 58,
+            "median": 133.3,
+            "p95": 150.1,
+            "p99": 233.4,
+            "worst": 233.4,
+            "over34": 58,
+            "simMs": 108.8,
+            "quality": "medium"
+          }
+        }
+      },
+      "errors": []
+    },
+    "desktop": {
+      "when": "2026-12-25T00:30:45.936Z",
+      "checks": 55,
+      "frames": {
+        "plain": {
+          "rest": {
+            "n": 178,
+            "median": 16.7,
+            "p95": 16.7,
+            "p99": 16.8,
+            "worst": 16.8,
+            "over34": 0,
+            "simMs": 0.2,
+            "quality": "high"
+          },
+          "collapse": {
+            "n": 478,
+            "median": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "worst": 16.8,
+            "over34": 0,
+            "simMs": 8,
+            "quality": "high"
+          }
+        },
+        "cpu4x": {
+          "rest": {
+            "n": 179,
+            "median": 16.7,
+            "p95": 16.7,
+            "p99": 16.8,
+            "worst": 16.8,
+            "over34": 0,
+            "simMs": 0.2,
+            "quality": "high"
+          },
+          "collapse": {
+            "n": 477,
+            "median": 16.7,
+            "p95": 16.8,
+            "p99": 16.8,
+            "worst": 33.4,
+            "over34": 0,
+            "simMs": 8.3,
+            "quality": "high"
+          }
+        },
+        "cpu4x-physics-on-page": {
+          "rest": {
+            "n": 179,
+            "median": 16.7,
+            "p95": 16.7,
+            "p99": 16.8,
+            "worst": 16.8,
+            "over34": 0,
+            "simMs": 0.6,
+            "quality": "high"
+          },
+          "collapse": {
+            "n": 57,
+            "median": 133.4,
+            "p95": 150,
+            "p99": 166.6,
+            "worst": 166.6,
+            "over34": 57,
+            "simMs": 108.4,
+            "quality": "high"
+          }
+        }
+      },
+      "errors": []
+    }
+  },
+  "failed": 0
+}

@@ -860,6 +860,24 @@
       ]
     },
     {
+      "id": "girderfall",
+      "group": "prototypes",
+      "title": "Girderfall",
+      "href": "prototypes/girderfall/",
+      "folder": "prototypes/girderfall",
+      "summary": "A 3D demolition game with real physics. Bring down houses, chimneys, glass offices and a twelve-storey tower with charges, cutter charges, a big blast, a wrecking ball, ropes and winches. Glass shatters where it is hit, steel bends and tears, concrete and brick break into rubble that wrecks whatever it lands on. Ten jobs with stars for money left over, a sandbox, and a slow-motion replay of every collapse.",
+      "status": "prototype",
+      "statusNote": "Round 0: ten jobs and a sandbox",
+      "date": "2026-12-24",
+      "isNew": true,
+      "tags": [
+        "physics",
+        "demolition",
+        "3d",
+        "phone"
+      ]
+    },
+    {
       "id": "chimneylight",
       "group": "prototypes",
       "title": "Chimneylight",

@@ -1,0 +1,99 @@
+{
+  "_doc": "The jobs, in order. site.buildings: blueprints (js/rules/blueprint.js) with a role: target (to bring down), protect (must stay standing) or rig (scenery that is part of the job). goals: below (the share of the building still above `line` metres must be `allow` or less), wreck (the share of its parts still standing where they were built must be `allow` or less: for low buildings) and protect (the share still standing must be `keep` or more). tools: how many of each the job gives; budget: money for them (and crane time); par: [spend for two stars, spend for three]. look: day, golden or dusk. half: half the side of the paved site (m). coach: guided steps (first job).",
+  "jobs": [
+    {
+      "id": "cottage", "name": "Old Cottage", "brief": "A brick cottage in the way of the new road. Knock it flat.", "look": "day", "half": 24,
+      "site": { "buildings": [ { "id": "cottage", "name": "the cottage", "role": "target", "strength": 0.6, "modules": [ { "kind": "house", "at": [-2.7, -2.3], "size": [5.4, 4.6], "storeys": 1, "height": 2.8, "wall": "brick", "floor": "wood", "roof": "wood", "pitch": 1.5, "panel": 1.8 } ] } ] },
+      "goals": [ { "type": "wreck", "building": "cottage", "allow": 0.3 } ],
+      "tools": { "charge": 5 }, "budget": 750, "par": [750, 600], "camera": { "yaw": 0.6, "pitch": 0.3 },
+      "coach": [ { "when": "start", "text": "Pick the Charge below." }, { "when": "tool", "text": "Tap a wall of the cottage to stick a charge on it." }, { "when": "placed", "text": "Put one on every wall: drag to turn the view. Then press Detonate." }, { "when": "armed", "text": "Still standing? Stick the last charge on what is left." } ]
+    },
+    {
+      "id": "chimney", "name": "Brickworks Chimney", "brief": "The old kiln stack. Take out one side of its foot and it topples that way.", "look": "golden", "half": 30,
+      "site": { "buildings": [ { "id": "stack", "name": "the chimney", "role": "target", "modules": [ { "kind": "stack", "at": [0, 0], "side": 2.8, "thick": 0.6, "course": 1.2, "height": 20.4, "taper": 0.035, "material": "brick" } ] } ] },
+      "goals": [ { "type": "below", "building": "stack", "line": 5, "allow": 0.1 } ],
+      "tools": { "charge": 3 }, "budget": 450, "par": [300, 150], "camera": { "yaw": 0.9, "pitch": 0.2 }
+    },
+    {
+      "id": "office", "name": "Glass Office", "brief": "Steel frame, glass skin. Charges only bend steel: a cutter slices a column through.", "look": "golden", "half": 32,
+      "site": { "buildings": [ { "id": "office", "name": "the office", "role": "target", "modules": [ { "kind": "frame", "at": [-6, -4], "bays": [3, 2], "bay": [4, 4], "storeys": 5, "height": 3.3, "column": "steel", "beam": "steel", "floor": "concrete", "skin": "glass" } ] } ] },
+      "goals": [ { "type": "below", "building": "office", "line": 8, "allow": 0.1 } ],
+      "tools": { "cutter": 8, "charge": 3 }, "budget": 2850, "par": [2550, 2400], "camera": { "yaw": 0.75, "pitch": 0.22 }
+    },
+    {
+      "id": "depot", "name": "Wrecking Yard", "brief": "A concrete depot and a crane with an eight-tonne ball. Swing it. Crane time costs money.", "look": "day", "half": 34,
+      "site": {
+        "buildings": [ { "id": "depot", "name": "the depot", "role": "target", "strength": 0.7, "modules": [ { "kind": "frame", "at": [-4, -4], "bays": [2, 2], "bay": [4.5, 4], "storeys": 3, "height": 3.4, "column": "concrete", "beam": "concrete", "floor": "concrete", "skin": "brick", "columnWidth": 0.5, "beamWidth": 0.36, "beamDepth": 0.4, "dress": false } ] } ],
+        "cranes": [ { "id": "crane", "at": [-12, -9], "height": 21, "reach": 15, "angle": -62, "rope": 17.5, "ball": 2.1, "mass": 8000 } ]
+      },
+      "goals": [ { "type": "below", "building": "depot", "line": 4, "allow": 0.12 } ],
+      "tools": { "charge": 2 }, "budget": 2400, "par": [1600, 1100], "camera": { "yaw": 0.5, "pitch": 0.3 }
+    },
+    {
+      "id": "stacks", "name": "Three Stacks", "brief": "Three chimneys in a row and charges for one. Make the first one do the rest.", "look": "dusk", "half": 34,
+      "site": { "buildings": [
+        { "id": "s1", "name": "the first stack", "role": "target", "modules": [ { "kind": "stack", "at": [-11, 0], "side": 2.6, "thick": 0.6, "course": 1.2, "height": 19.2, "taper": 0.03 } ] },
+        { "id": "s2", "name": "the middle stack", "role": "target", "modules": [ { "kind": "stack", "at": [0, 0], "side": 2.4, "thick": 0.55, "course": 1.2, "height": 16.8, "taper": 0.03 } ] },
+        { "id": "s3", "name": "the last stack", "role": "target", "modules": [ { "kind": "stack", "at": [10, 0], "side": 2.2, "thick": 0.5, "course": 1.2, "height": 14.4, "taper": 0.03 } ] }
+      ] },
+      "goals": [ { "type": "below", "building": "s1", "line": 6, "allow": 0.12 }, { "type": "below", "building": "s2", "line": 6, "allow": 0.12 }, { "type": "below", "building": "s3", "line": 6, "allow": 0.12 } ],
+      "tools": { "charge": 3 }, "budget": 450, "par": [300, 150], "camera": { "yaw": 0.15, "pitch": 0.22 }
+    },
+    {
+      "id": "pair", "name": "The Pair", "brief": "Two towers, cutters for one. Cut the tall one on the side it should fall to, and let it take the other with it. A rope and winch can help it choose.", "look": "golden", "half": 36,
+      "site": { "buildings": [
+        { "id": "tall", "name": "the tall tower", "role": "target", "modules": [ { "kind": "frame", "at": [-11, -4], "bays": [1, 2], "bay": [4, 4], "storeys": 10, "height": 3.2, "skin": "glass" } ] },
+        { "id": "short", "name": "the short tower", "role": "target", "modules": [ { "kind": "frame", "at": [3, -4], "bays": [2, 2], "bay": [4, 4], "storeys": 5, "height": 3.2, "skin": "glass", "floor": "concrete" } ] }
+      ] },
+      "goals": [ { "type": "below", "building": "tall", "line": 10, "allow": 0.15 }, { "type": "below", "building": "short", "line": 8, "allow": 0.2 } ],
+      "tools": { "cutter": 4, "rope": 2, "charge": 2 }, "budget": 1900, "par": [1500, 900], "camera": { "yaw": 0.2, "pitch": 0.2 }
+    },
+    {
+      "id": "neighbour", "name": "Good Neighbour", "brief": "The tower goes. The house beside it stays. A tower falls to the side its columns are cut on, so cut it on the far side, or pull it over with a rope.", "look": "day", "half": 36,
+      "site": { "buildings": [
+        { "id": "tower", "name": "the tower", "role": "target", "modules": [ { "kind": "frame", "at": [-2, -4], "bays": [1, 2], "bay": [4, 4], "storeys": 9, "height": 3.2, "skin": "glass" } ] },
+        { "id": "house", "name": "the house", "role": "protect", "strength": 1.5, "modules": [ { "kind": "house", "at": [6, -4], "size": [7, 8], "storeys": 2, "height": 2.9, "pitch": 1.8 } ] }
+      ] },
+      "goals": [ { "type": "below", "building": "tower", "line": 9, "allow": 0.12 }, { "type": "protect", "building": "house", "keep": 0.9 } ],
+      "tools": { "cutter": 4, "rope": 2, "charge": 2 }, "budget": 1900, "par": [1500, 900], "camera": { "yaw": 0.1, "pitch": 0.22 }
+    },
+    {
+      "id": "swing", "name": "The Swing", "brief": "No charges on this one. Nine tonnes of steel hang from the gantry, tied back to a mast. Tap the tie rope and cut it. One spare rope and winch, if it needs a second swing.", "look": "dusk", "half": 34,
+      "site": {
+        "buildings": [
+          { "id": "silo", "name": "the old kiln", "role": "target", "modules": [ { "kind": "stack", "at": [5, 0], "side": 2.4, "thick": 0.5, "course": 1.2, "height": 15.6, "taper": 0.02 } ] },
+          { "id": "gantry", "name": "the gantry", "role": "rig", "strength": 10, "modules": [ { "kind": "parts", "parts": [
+            { "m": "steel", "at": [0, 9, -5], "size": [0.6, 18, 0.6], "tag": "column" }, { "m": "steel", "at": [0, 9, 5], "size": [0.6, 18, 0.6], "tag": "column" },
+            { "m": "steel", "at": [0, 18.3, 0], "size": [0.6, 0.6, 10.6], "tag": "beam" },
+            { "m": "steel", "at": [-3, 4.5, -5], "size": [0.4, 9, 0.4], "tag": "column" }, { "m": "steel", "at": [-3, 4.5, 5], "size": [0.4, 9, 0.4], "tag": "column" },
+            { "m": "steel", "at": [-1.5, 9.2, -5], "size": [3.4, 0.4, 0.4], "tag": "beam" }, { "m": "steel", "at": [-1.5, 9.2, 5], "size": [3.4, 0.4, 0.4], "tag": "beam" },
+            { "m": "steel", "at": [-14.3, 6.5, 0], "size": [0.5, 13, 0.5], "tag": "column" }
+          ] } ] }
+        ],
+        "loose": [ { "id": "weight", "m": "steel", "size": [2.2, 2.2, 2.2], "at": [-9.5, 9.2, 0], "mass": 9000 } ],
+        "ropes": [ { "id": "hang", "a": { "at": [0, 18.0, 0] }, "b": { "name": "weight", "local": [0, 1.1, 0] } }, { "id": "tie", "a": { "at": [-14.05, 12, 0] }, "b": { "name": "weight", "local": [-1.1, 0, 0] } } ]
+      },
+      "goals": [ { "type": "below", "building": "silo", "line": 5, "allow": 0.15 } ],
+      "tools": { "rope": 1 }, "budget": 200, "par": [200, 0], "cuts": ["tie"], "camera": { "yaw": 0.0, "pitch": 0.2 }
+    },
+    {
+      "id": "mill","name":"Mill and Stack","brief":"A brick mill with its chimney. The glass showroom next door is not yours to touch: drop the stack the other way, on the mill.","look":"golden","half":38,
+      "site":{"buildings":[{"id":"mill","name":"the mill","role":"target","strength":1.5,"modules":[{"kind":"house","at":[-12,-4.5],"size":[11,9],"storeys":2,"height":3.1,"pitch":2.2,"panel":2.6}]},{"id":"millstack","name":"the mill chimney","role":"target","modules":[{"kind":"stack","at":[7,0],"side":2.6,"thick":0.6,"course":1.2,"height":18,"taper":0.03}]},{"id":"showroom","name":"the showroom","role":"protect","modules":[{"kind":"frame","at":[15,-4],"bays":[2,2],"bay":[4,4],"storeys":2,"height":3.4,"skin":"glass"}]}],"cranes":[{"id":"crane","at":[-14,15],"height":22,"reach":16,"angle":100,"rope":17,"ball":2.1,"mass":8000}]},
+      "goals":[{"type":"below","building":"mill","line":4.5,"allow":0.3},{"type":"below","building":"millstack","line":6,"allow":0.12},{"type":"protect","building":"showroom","keep":0.9}],
+      "tools":{"charge":6,"blast":1,"rope":1},"budget":3400,"par":[2400,1500],
+      "camera":{"yaw":0.45,"pitch":0.25}
+    },
+    {
+      "id": "tower", "name": "Meridian Tower", "brief": "Twelve storeys of steel and glass between two buildings that stay. Everything in the truck is yours.", "look": "dusk", "half": 40,
+      "site": {
+        "buildings": [
+          { "id": "meridian", "name": "Meridian Tower", "role": "target", "modules": [ { "kind": "frame", "at": [-4, -4], "bays": [2, 2], "bay": [4, 4], "storeys": 12, "height": 3.2, "skin": "glass" } ] },
+          { "id": "annex", "name": "the annex", "role": "protect", "modules": [ { "kind": "frame", "at": [-20, -4], "bays": [2, 2], "bay": [4, 4], "storeys": 3, "height": 3.3, "skin": "brick", "column": "concrete", "beam": "concrete", "columnWidth": 0.5, "beamWidth": 0.36, "beamDepth": 0.4 } ] },
+          { "id": "lodge", "name": "the lodge", "role": "protect", "strength": 1.5, "modules": [ { "kind": "house", "at": [13, -3.5], "size": [7, 7], "storeys": 2, "height": 2.9, "pitch": 1.8 } ] }
+        ]
+      },
+      "goals": [ { "type": "below", "building": "meridian", "line": 12, "allow": 0.12 }, { "type": "protect", "building": "annex", "keep": 0.9 }, { "type": "protect", "building": "lodge", "keep": 0.9 } ],
+      "tools": { "cutter": 10, "charge": 4, "blast": 1, "rope": 3 }, "budget": 4600, "par": [3600, 2700], "camera": { "yaw": 0.35, "pitch": 0.2 }
+    }
+  ]
+}

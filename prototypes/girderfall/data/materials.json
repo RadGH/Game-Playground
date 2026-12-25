@@ -1,0 +1,8 @@
+{
+  "_doc": "What every part is made of. density: kg per cubic metre of its box (steel sections are mostly air, so their box is light). joint: how much a joint of one square metre holds before it lets go: pull (N), slide (N), twist (N m per m2 of joint times its width). yield: the share of the twist limit at which steel starts to bend for good; snap: the bend (radians) at which a bent steel joint tears. tough: energy (J per cubic metre, plus half a cubic metre) a hit needs to break the part itself. piece: the size (m) of the chunks it breaks into; gens: how many times a chunk may break again.",
+  "steel":    { "name": "Steel",    "density": 1300, "friction": 0.45, "bounce": 0.05, "joint": { "pull": 2.0e7, "slide": 2.0e7, "twist": 1.5e7 }, "yield": 0.5, "snap": 0.7, "tough": 0, "piece": 0, "gens": 0, "sound": "metal" },
+  "concrete": { "name": "Concrete", "density": 2300, "friction": 0.7,  "bounce": 0.02, "joint": { "pull": 2.5e6, "slide": 4.0e6, "twist": 4.0e6 }, "yield": 0, "snap": 0, "tough": 26000, "piece": 1.4, "gens": 2, "sound": "stone" },
+  "brick":    { "name": "Brick",    "density": 1800, "friction": 0.75, "bounce": 0.02, "joint": { "pull": 0.3e6, "slide": 1.2e6, "twist": 0.5e6 }, "yield": 0, "snap": 0, "tough": 11000, "piece": 0.7, "gens": 2, "sound": "brick" },
+  "wood":     { "name": "Wood",     "density": 650,  "friction": 0.6,  "bounce": 0.05, "joint": { "pull": 3.0e6, "slide": 3.0e6, "twist": 2.5e6 }, "yield": 0, "snap": 0, "tough": 9000,  "piece": 1.6, "gens": 1, "sound": "wood" },
+  "glass":    { "name": "Glass",    "density": 2500, "friction": 0.4,  "bounce": 0.05, "joint": { "pull": 1.0e5, "slide": 1.0e5, "twist": 1.0e5 }, "yield": 0, "snap": 0, "tough": 300, "piece": 0, "gens": 0, "sound": "glass" }
+}

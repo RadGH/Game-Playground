@@ -24,10 +24,10 @@
       "id": "depot", "name": "Wrecking Yard", "brief": "A concrete depot and a crane with an eight-tonne ball. Swing it. Crane time costs money.", "look": "day", "half": 34,
       "site": {
         "buildings": [ { "id": "depot", "name": "the depot", "role": "target", "strength": 0.7, "modules": [ { "kind": "frame", "at": [-4, -4], "bays": [2, 2], "bay": [4.5, 4], "storeys": 3, "height": 3.4, "column": "concrete", "beam": "concrete", "floor": "concrete", "skin": "brick", "columnWidth": 0.5, "beamWidth": 0.36, "beamDepth": 0.4, "dress": false } ] } ],
-        "cranes": [ { "id": "crane", "at": [-12, -9], "height": 21, "reach": 15, "angle": -62, "rope": 17.5, "ball": 2.1, "mass": 8000 } ]
+        "cranes": [ { "id": "crane", "at": [-12, -9], "height": 21, "reach": 15, "maxReach": 21, "angle": -62, "rope": 17.5, "ball": 2.1, "mass": 8000 } ]
       },
       "goals": [ { "type": "below", "building": "depot", "line": 4, "allow": 0.12 } ],
-      "tools": { "charge": 2 }, "budget": 2400, "par": [1600, 1100], "camera": { "yaw": 0.5, "pitch": 0.3 }
+      "tools": { "charge": 2 }, "budget": 3000, "par": [1900, 1400], "camera": { "yaw": 0.5, "pitch": 0.3 }
     },
     {
       "id": "stacks", "name": "Three Stacks", "brief": "Three chimneys in a row and charges for one. Make the first one do the rest.", "look": "dusk", "half": 34,

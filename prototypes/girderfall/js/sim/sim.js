@@ -11,6 +11,7 @@
 // winch; a crane is a moving hook point with a ball on a rope.
 import { expandBuilding, partMass, jointStrength, jointLoad, jointFate } from '../rules/blueprint.js';
 import { fracturePieces, breakEnergy, cutInTwo } from '../rules/fracture.js';
+import { swingPlan } from '../rules/crane.js';
 
 const H = 1 / 60;
 const L_STATIC = 0, L_MOVING = 1, L_GHOST = 2;
@@ -248,15 +249,19 @@ export function createSim(J, { materials, tools, tuning }) {
     const man = J.wrapPointer(pm, J.ContactManifold), n = man.mWorldSpaceNormal, vn = Math.abs(dx * n.GetX() + dy * n.GetY() + dz * n.GetZ());
     if (vn < (T.hitSpeed ?? 2.2)) return;
     const pt = man.GetWorldSpaceContactPointOn1(0);
-    S.impacts.push({ a: b1.GetUserData(), b: b2.GetUserData(), vn, at: [pt.GetX(), pt.GetY(), pt.GetZ()], n: [n.GetX(), n.GetY(), n.GetZ()] });
+    S.impacts.push({ a: b1.GetUserData(), b: b2.GetUserData(), va: [ax, ay, az], vb: [vb.GetX(), vb.GetY(), vb.GetZ()], vn, at: [pt.GetX(), pt.GetY(), pt.GetZ()], n: [n.GetX(), n.GetY(), n.GetZ()] });
   };
   sys.SetContactListener(listener);
 
+  /** Rubble that had set is loose again (a ball or a machine ploughs through a pile; it sets again when it lies still). */
+  function unfix(pc) { if (!pc.fixed || !S.pieces.has(pc.id)) return; pc.fixed = false; pc.still = 0; bi.SetMotionType(pc.bodyId, J.EMotionType_Dynamic, J.EActivation_Activate); bi.SetObjectLayer(pc.bodyId, L_MOVING); }
   function handleImpacts() {
     let sounds = 0;
     for (const im of S.impacts) {
       const A = S.pieces.get(im.a), B = S.pieces.get(im.b);
       if (!A && !B) continue;
+      // something heavy and fast into set rubble: the pile gives
+      if (A && B && (A.fixed !== B.fixed)) { const fx = A.fixed ? A : B, o = A.fixed ? B : A; if (o.mass * im.vn > 12000) { for (const p of S.pieces.values()) if (p.fixed && dist(posOf(p.body), im.at) < 2.5) unfix(p); } }
       // (a part still built into its building has the building behind it: it is hit as if much heavier)
       const built = p => (p.joints.size ? p.mass * (T.builtMass ?? 8) : p.mass);
       const ma = A && !A.fixed ? built(A) : Infinity, mb = B && !B.fixed ? built(B) : Infinity;
@@ -273,6 +278,8 @@ export function createSim(J, { materials, tools, tuning }) {
           emit({ type: 'dent', id: pc.id, dir, amount: amt, at: im.at });
         }
       }
+      // a wrecking ball goes through what it breaks: the solver had stopped it against the whole building, so it gets most of its speed back
+      if (broke) for (const [pc, v] of [[A, im.va], [B, im.vb]]) if (pc && pc.plough && S.pieces.has(pc.id)) { const now = velOf(pc.body), keep = T.ploughKeep ?? 0.8; if (len(now) < len(v) * keep) bi.SetLinearVelocity(pc.bodyId, V(mul(v, keep))); }
       if (I > (T.soundImpulse ?? 1500) && sounds < 6) { sounds++; emit({ type: 'impact', at: im.at, m: (A || B).m, m2: (B || A).m, power: Math.min(1, I / 60000), speed: im.vn, broke }); }
       const hitRole = pc => { const b = pc && pc.bid && S.buildings.get(pc.bid); if (b) touch(pc); };
       if (I > 4000) { hitRole(A); hitRole(B); }
@@ -541,33 +548,87 @@ export function createSim(J, { materials, tools, tuning }) {
     }
   }
 
-  // ---- cranes
+  // ---- cranes: a hook on a trolley (turn, in / out, rope up / down) with a ball on its rope. The ball is steady: its
+  // sway against the hook dies quickly, so turning the crane never whips it about. A hit is aimed (rules/crane.js): the
+  // hook goes above the target, a drag line hauls the ball back along the arc and lets go.
   function addCrane(c) {
     const ang = (c.angle || 0) * Math.PI / 180, tip = [c.at[0] + Math.cos(ang) * c.reach, c.height, c.at[1] + Math.sin(ang) * c.reach];
     const hook = addPiece({ m: 'steel', size: [0.3, 0.3, 0.3], at: tip, kind: 'hook', tag: 'hook' });
     // the mast and its footing stand in the way of whatever falls on them
     for (const [half, at] of [[[0.75, c.height / 2, 0.75], [c.at[0], c.height / 2, c.at[1]]], [[2.5, 0.4, 2.5], [c.at[0], 0.4, c.at[1]]]]) { const b = makeBody({ shape: new J.BoxShape(V(half), 0.05, null), at, type: J.EMotionType_Static, layer: L_STATIC, friction: 0.6 }); b.SetUserData(0); S.statics.push(b); }
-    const rl = c.rope || c.height - 3, ball = addPiece({ m: 'steel', size: [c.ball || 1.8, c.ball || 1.8, c.ball || 1.8], at: [tip[0], tip[1] - rl, tip[2]], kind: 'ball', tag: 'ball', shape: 'ball', mass: c.mass || 4200 });
-    const crane = { id: c.id || `crane${S.cranes.size + 1}`, at: c.at, height: c.height, reach: c.reach, angle: ang, speed: 0, slew: 0, hoist: 0, hook, ball, ran: 0 };
-    crane.rope = addRope({ piece: hook.id, at: tip }, { piece: ball.id, at: [tip[0], tip[1] - rl + (c.ball || 1.8) / 2, tip[2]] }, { placed: false, thick: 0.1, holds: 1e9 });
+    const d = c.ball || 1.8, rl = c.rope || c.height - 3, ball = addPiece({ m: 'steel', size: [d, d, d], at: [tip[0], tip[1] - rl, tip[2]], kind: 'ball', tag: 'ball', shape: 'ball', mass: c.mass || 4200 });
+    ball.plough = true;
+    const crane = { id: c.id || `crane${S.cranes.size + 1}`, at: c.at, height: c.height, reach: c.maxReach || c.reach, near: c.near ?? 4, ballSize: d, radius: c.reach, angle: ang, speed: 0, slew: 0, hoist: 0, trolley: 0, hook, ball, ran: 0, auto: null, tip, swings: 0 };
+    // (the rope holds the ball by its middle: a true pendulum, so an aimed swing goes exactly where it was aimed)
+    crane.rope = addRope({ piece: hook.id, at: tip }, { piece: ball.id, at: [tip[0], tip[1] - rl, tip[2]] }, { placed: false, thick: 0.1, holds: 1e9 });
     crane.rope.min = 2.5; crane.rope.crane = crane.id;
     S.cranes.set(crane.id, crane);
-    emit({ type: 'crane', id: crane.id, at: c.at, height: c.height, reach: c.reach, angle: ang, hook: hook.id, ball: ball.id, rope: crane.rope.id });
+    emit({ type: 'crane', id: crane.id, at: c.at, height: c.height, reach: crane.reach, near: crane.near, ball: d, angle: ang, hook: hook.id, ballId: ball.id, rope: crane.rope.id });
     return crane;
+  }
+  const craneDef = c => ({ at: c.at, height: c.height, reach: c.reach, near: c.near, ball: c.ballSize });
+  const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  function craneSwing(c, at, normal, power) {
+    if (c.rope.cut) { why = 'The ball has been dropped'; return false; }
+    const plan = swingPlan(craneDef(c), at, normal || [0, 0, 0], power ?? 1, T.gravity ?? 9.81);
+    if (!plan.ok) { why = plan.why; return false; }
+    c.auto = { plan, phase: 'wind', t: 0 }; c.slew = c.hoist = c.trolley = 0; c.swings++;
+    c.rope.len = 500; c.rope.c.SetDistance(0, 500);               // (the drag line has the ball until it is let go)
+    S.lastAction = S.time; emit({ type: 'craneWind', id: c.id, at: plan.at });
+    return true;
+  }
+  function endAuto(c) {
+    if (!c.auto) return;
+    if (c.auto.phase === 'wind' && !c.rope.cut) { c.rope.len = dist(endWorld(c.rope.a), endWorld(c.rope.b)); c.rope.c.SetDistance(0, c.rope.len); }
+    c.auto = null;
   }
   function tickCranes() {
     for (const c of S.cranes.values()) {
-      const want = c.slew * (T.craneSlew ?? 0.7), acc = (T.craneAccel ?? 1.4) * H;
-      c.speed += Math.max(-acc, Math.min(acc, want - c.speed));
-      if (Math.abs(c.speed) < 1e-4 && !c.hoist) continue;
-      c.angle += c.speed * H;
-      const tip = [c.at[0] + Math.cos(c.angle) * c.reach, c.height, c.at[1] + Math.sin(c.angle) * c.reach];
-      bi.MoveKinematic(c.hook.bodyId, R(tip), Q([0, 0, 0, 1]), H);
-      if (!c.rope.cut) {
-        if (c.hoist) { c.rope.len = Math.max(c.rope.min, Math.min(c.height - 1.2, c.rope.len + c.hoist * (T.craneHoist ?? 2.2) * H)); c.rope.c.SetDistance(0, c.rope.len); }
-        bi.ActivateBody(c.ball.bodyId);
+      const A = c.auto, was = c.tip; let working = false;
+      if (A && c.rope.cut) c.auto = null;
+      else if (A) {
+        working = true; A.t += H; S.lastAction = S.time;
+        const p = A.plan;
+        if (A.phase === 'wind') {
+          const da = wrap(p.angle - c.angle), dr = p.radius - c.radius, sl = (T.craneSlew ?? 0.7) * 1.3 * H, tr = (T.craneTrolley ?? 4) * H;
+          c.angle += Math.max(-sl, Math.min(sl, da)); c.radius += Math.max(-tr, Math.min(tr, dr)); c.speed = 0;
+          // the drag line: the ball is hauled to where it will be let go
+          const bp = posOf(c.ball.body), to = sub(p.wind, bp), far = len(to), v = mul(to, Math.min(T.craneHaul ?? 9, far * 2.5) / Math.max(far, 1e-6));
+          bi.ActivateBody(c.ball.bodyId); bi.SetLinearAndAngularVelocity(c.ball.bodyId, V(v), V2([0, 0, 0]));
+          if ((Math.abs(da) < 0.004 && Math.abs(dr) < 0.03 && far < 0.2) || A.t > 14) {
+            bi.SetLinearAndAngularVelocity(c.ball.bodyId, V([0, 0, 0]), V2([0, 0, 0]));
+            A.phase = 'swing'; A.t = 0; A.release = true;
+          }
+        } else if (A.phase === 'swing') {
+          // free as a pendulum until it has been through the bottom and is coming back, or has stopped against something
+          const v = velOf(c.ball.body), along = -(v[0] * p.back[0] + v[2] * p.back[1]);
+          if (A.t > p.period * 0.62 || (A.t > p.period * 0.2 && along < 0.3)) { A.phase = 'settle'; A.t = 0; emit({ type: 'craneSwung', id: c.id }); }
+        } else { const bp = posOf(c.ball.body), v = velOf(c.ball.body); if (A.t > 4 || (A.t > 0.5 && Math.hypot(bp[0] - c.tip[0], bp[2] - c.tip[2]) < 0.4 && Math.hypot(v[0], v[2]) < 0.5)) c.auto = null; }
+      } else {
+        const want = c.slew * (T.craneSlew ?? 0.7), acc = (T.craneAccel ?? 1.4) * H;
+        c.speed += Math.max(-acc, Math.min(acc, want - c.speed));
+        c.angle += c.speed * H;
+        if (c.trolley) c.radius = Math.max(c.near, Math.min(c.reach, c.radius + c.trolley * (T.craneTrolley ?? 4) * 0.6 * H));
+        if (c.hoist && !c.rope.cut) { c.rope.len = Math.max(c.rope.min, Math.min(c.height - 1.2, c.rope.len + c.hoist * (T.craneHoist ?? 2.2) * H)); c.rope.c.SetDistance(0, c.rope.len); }
+        working = !!(c.slew || c.hoist || c.trolley);
+        if (working) S.lastAction = S.time;
       }
-      if (c.slew || c.hoist) { c.ran += H; S.lastAction = S.time; }
+      const tip = c.tip = [c.at[0] + Math.cos(c.angle) * c.radius, c.height, c.at[1] + Math.sin(c.angle) * c.radius];
+      const moved = dist(tip, was) > 1e-6;
+      // (once more after it stops: a kinematic body keeps the speed of its last move)
+      if (moved || c.wasMoving) bi.MoveKinematic(c.hook.bodyId, R(tip), Q([0, 0, 0, 1]), H);
+      c.wasMoving = moved;
+      if (c.auto?.release) {                                         // let go: the rope is exactly as long as it hangs now
+        c.auto.release = false; c.rope.len = dist(endWorld(c.rope.a), endWorld(c.rope.b)); c.rope.c.SetDistance(0, c.rope.len); emit({ type: 'craneLoose', id: c.id });
+      }
+      if (!c.rope.cut && (moved || working)) bi.ActivateBody(c.ball.bodyId);
+      // steady: outside a swing the ball's sway against the hook dies away
+      if (!c.rope.cut && c.auto?.phase !== 'swing' && c.auto?.phase !== 'wind' && c.ball.body.IsActive()) {
+        // (it is held under the hook as if by a stiff tag line, and what sway is left dies: turning never whips it about)
+        const v = velOf(c.ball.body), bp = posOf(c.ball.body), hv = [(tip[0] - was[0]) / H, 0, (tip[2] - was[2]) / H], k = Math.min(1, (T.craneDamp ?? 6) * H), hold = (T.craneHold ?? 9) * H;
+        bi.SetLinearVelocity(c.ball.bodyId, V([v[0] + (hv[0] - v[0]) * k + (tip[0] - bp[0]) * hold, v[1], v[2] + (hv[2] - v[2]) * k + (tip[2] - bp[2]) * hold]));
+      }
+      if (working) c.ran += H;
     }
   }
 
@@ -580,7 +641,7 @@ export function createSim(J, { materials, tools, tuning }) {
       const awake = pc.body.IsActive();
       // (a weight or a ball on its rope loses its swing to the air, and a gentle swing does not keep a job open)
       const hangs = (pc.kind === 'ball' || pc.kind === 'weight') && [...S.ropes.values()].some(r => !r.cut && (r.a.pc === pc || r.b.pc === pc));
-      if (awake) { const v = velOf(pc.body); if (len(v) > (hangs ? 2.5 : 0.35)) moving++; pc.still = 0; if (hangs) bi.SetLinearVelocity(pc.bodyId, V(mul(v, 0.985))); } else pc.still += 0.25;
+      if (awake) { const v = velOf(pc.body); if (len(v) > (hangs ? 2.5 : 0.35)) moving++; pc.still = 0; if (hangs && !pc.plough) bi.SetLinearVelocity(pc.bodyId, V(mul(v, 0.985))); } else pc.still += 0.25;
       if (pc.kind === 'chunk') {
         const p = posOf(pc.body);
         if (p[1] < -3 || Math.abs(p[0]) > 300 || Math.abs(p[2]) > 300) { removePiece(pc, 'gone'); continue; }
@@ -641,7 +702,7 @@ export function createSim(J, { materials, tools, tuning }) {
     return {
       ropes: [...S.ropes.values()].filter(r => !r.cut).map(r => ({ id: r.id, a: endWorld(r.a), b: endWorld(r.b), len: r.len, tension: Math.round(r.tension), winch: r.winch, stall: !!r.stall, placed: r.placed, used: r.used, crane: r.crane || null })),
       charges: [...S.charges.values()].map(c => ({ id: c.id, kind: c.kind, at: c.at, delay: c.delay, armed: c.armed, group: c.group || 0, left: c.armed ? Math.max(0, c.t - S.time) : c.delay })),
-      cranes: [...S.cranes.values()].map(c => ({ id: c.id, angle: c.angle, ran: c.ran, rope: c.rope.cut ? 0 : c.rope.len, dropped: c.rope.cut })),
+      cranes: [...S.cranes.values()].map(c => ({ id: c.id, angle: c.angle, radius: c.radius, ran: c.ran, rope: c.rope.cut ? 0 : c.rope.len, dropped: c.rope.cut, tip: c.tip, ball: S.pieces.has(c.ball.id) ? posOf(c.ball.body) : null, phase: c.auto?.phase || '', plan: c.auto ? { at: c.auto.plan.at, pivot: c.auto.plan.pivot, len: c.auto.plan.len, back: c.auto.plan.back, theta: c.auto.plan.theta } : null, swings: c.swings })),
     };
   }
 
@@ -658,8 +719,9 @@ export function createSim(J, { materials, tools, tuning }) {
       case 'unrope': { const r = S.ropes.get(cmd.id); if (!r || r.cut || r.used || !r.placed) return false; r.cut = true; sys.RemoveConstraint(r.c); S.ropes.delete(r.id); emit({ type: 'ropeGone', id: r.id }); return true; }
       case 'winch': { const r = S.ropes.get(cmd.id); if (!r || r.cut) return false; r.winch = Math.sign(cmd.dir || 0); if (!r.winch) r.stall = false; return true; }
       case 'cut': { const r = S.ropes.get(cmd.id); if (!r || r.cut) return false; cutRope(r, 'cut'); return true; }
-      case 'crane': { const c = S.cranes.get(cmd.id); if (!c) return false; if (cmd.slew != null) c.slew = Math.max(-1, Math.min(1, cmd.slew)); if (cmd.hoist != null) c.hoist = Math.max(-1, Math.min(1, cmd.hoist)); return true; }
-      case 'drop': { const c = S.cranes.get(cmd.id); if (!c || c.rope.cut) return false; cutRope(c.rope, 'cut'); return true; }
+      case 'crane': { const c = S.cranes.get(cmd.id); if (!c) return false; const on = cmd.slew || cmd.hoist || cmd.trolley; if (on && c.auto) { if (c.auto.phase === 'swing') return false; endAuto(c); } if (cmd.slew != null) c.slew = Math.max(-1, Math.min(1, cmd.slew)); if (cmd.hoist != null) c.hoist = Math.max(-1, Math.min(1, cmd.hoist)); if (cmd.trolley != null) c.trolley = Math.max(-1, Math.min(1, cmd.trolley)); return true; }
+      case 'craneSwing': { const c = S.cranes.get(cmd.id); if (!c) return false; why = ''; return craneSwing(c, cmd.at, cmd.normal, cmd.power); }
+      case 'drop': { const c = S.cranes.get(cmd.id); if (!c || c.rope.cut) return false; endAuto(c); cutRope(c.rope, 'cut'); return true; }
       default: return false;
     }
   }

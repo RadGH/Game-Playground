@@ -238,3 +238,9 @@ body[data-mode="play"] .uk-toasts, body[data-mode="sandbox"] .uk-toasts { top: c
 .gf-line { position: absolute; left: 0; top: -2px; height: 4px; z-index: 5; transform-origin: 0 50%; border-radius: 2px; background: repeating-linear-gradient(90deg, var(--gf-amber) 0 10px, rgba(255, 255, 255, .9) 10px 16px); box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 0 12px rgba(255, 176, 32, .7); pointer-events: none !important; }
 .gf-linetag { position: absolute; left: 0; top: 0; z-index: 6; padding: 6px 11px; border-radius: 9px; background: var(--gf-amber); color: var(--gf-amber-ink); font-weight: 700; font-size: 14px; white-space: nowrap; box-shadow: 0 4px 14px rgba(0, 0, 0, .5); pointer-events: none !important; }
 .gf-line[hidden], .gf-linetag[hidden] { display: none; }
+
+/* R1: the crane's bar: power, the Swing button, then the fine control */
+.gf-power { min-width: 54px; text-align: center; font: 700 16px var(--gf-head); font-style: normal; letter-spacing: .06em; text-transform: uppercase; color: var(--gf-amber); }
+.gf-tap.gf-go { background: var(--gf-amber); color: var(--gf-amber-ink) !important; border-color: #fff; min-width: 128px; font-size: 16px !important; }
+.gf-tap.gf-go:disabled { background: #2a313b; color: var(--gf-dim) !important; border-color: var(--gf-line); opacity: 1; }
+.gf-fine { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; flex-basis: 100%; }

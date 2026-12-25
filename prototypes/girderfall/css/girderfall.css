@@ -223,3 +223,14 @@ body[data-mode="play"] .uk-toasts, body[data-mode="sandbox"] .uk-toasts { top: c
 .gf-mark::after { content: ''; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid currentColor; opacity: 0; animation: gf-ping 2.2s ease-out infinite; pointer-events: none; }
 @keyframes gf-ping { 0% { transform: scale(1); opacity: .7; } 70%, 100% { transform: scale(1.55); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .gf-mark::after { animation: none; } }
+
+/* R1: how many at a time (one, a line, a whole floor) and the line being dragged */
+.gf-modes { display: grid; justify-items: center; gap: 4px; max-width: 100%; }
+.gf-modes[hidden] { display: none; }
+.gf-modes-row { display: inline-flex; gap: 0; padding: 3px; border-radius: 12px; background: var(--gf-panel); border: 1px solid var(--gf-line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.gf-mode { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 13px; border-radius: 9px; border: 0; background: none; font-weight: 600; font-size: 14px !important; color: var(--gf-dim) !important; }
+.gf-mode.on { background: var(--gf-amber); color: var(--gf-amber-ink) !important; }
+.gf-modes small { font-size: 13px; color: var(--gf-ink); text-shadow: 0 1px 3px rgba(0, 0, 0, .9); text-align: center; }
+.gf-line { position: absolute; left: 0; top: -2px; height: 4px; z-index: 5; transform-origin: 0 50%; border-radius: 2px; background: repeating-linear-gradient(90deg, var(--gf-amber) 0 10px, rgba(255, 255, 255, .9) 10px 16px); box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 0 12px rgba(255, 176, 32, .7); pointer-events: none !important; }
+.gf-linetag { position: absolute; left: 0; top: 0; z-index: 6; padding: 6px 11px; border-radius: 9px; background: var(--gf-amber); color: var(--gf-amber-ink); font-weight: 700; font-size: 14px; white-space: nowrap; box-shadow: 0 4px 14px rgba(0, 0, 0, .5); pointer-events: none !important; }
+.gf-line[hidden], .gf-linetag[hidden] { display: none; }

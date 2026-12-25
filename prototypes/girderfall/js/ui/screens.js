@@ -57,12 +57,14 @@ export function createScreens(app) {
       <div class="gf-low" data-low>
         <p class="gf-coach" data-coach hidden></p>
         <div class="gf-ctx" data-ctx hidden></div>
+        <div class="gf-modes" data-modes hidden></div>
         <footer class="gf-bar" data-bar><div class="gf-tools" data-tools></div><button type="button" class="gf-det" data-act="detonate" disabled>${icon('detonate', 24)}<span>Detonate</span><kbd data-key>Space</kbd></button></footer>
       </div>
       <div class="gf-replay" data-replay hidden><span>Replay</span><button type="button" data-act="replay-skip">Skip</button></div>
       <div class="gf-card gf-brief" data-brief hidden></div>
       <div class="gf-card gf-result" data-result hidden></div>
       <div class="gf-cursor" data-cursor hidden></div>
+      <div class="gf-line" data-line hidden></div><div class="gf-linetag" data-linetag hidden></div>
     </section>`;
   const $ = s => ui.querySelector(s), screens = [...ui.querySelectorAll('[data-screen]')];
   const marks = $('[data-marks]'), markEls = new Map(), pics = new Map();
@@ -130,6 +132,11 @@ export function createScreens(app) {
       const t = app.tools[id], can = job.kit.can(id), n = job.kit.counts[id];
       return `<button type="button" class="gf-tool${app.tool === id ? ' on' : ''}${can.ok ? '' : ' out'}" data-act="tool" data-tool="${id}" aria-pressed="${app.tool === id}">${icon(id, 22)}<b>${esc(t.short)}</b><small>${app.sandbox ? 'Free' : `${money(t.price)}${n != null ? ` ×${n}` : ''}`}</small>${S.dev === 'keys' ? `<kbd>${KEYS[id]}</kbd>` : ''}</button>`;
     }).join('');
+    // how many at a time: one, a line dragged across, or every one like it on a floor
+    const modes = $('[data-modes]'), many = (app.tool === 'charge' || app.tool === 'cutter') && !job.result && !app.sel, noun = app.tool === 'cutter' ? 'column' : 'part';
+    const MODES = [['one', 'One', `Tap a ${noun}`], ['line', 'Line', `Drag across the ${noun}s`], ['floor', 'Whole floor', `Tap one ${noun}: every one like it on that floor`]];
+    const mh = many ? `<div class="gf-modes-row" role="group" aria-label="How many at a time">${MODES.map(([id, label]) => `<button type="button" class="gf-mode${app.multi === id ? ' on' : ''}" data-act="multi" data-mode="${id}" aria-pressed="${app.multi === id}">${icon(id, 18)}<span>${label}</span></button>`).join('')}</div><small>${MODES.find(m => m[0] === app.multi)[2]}${S.dev === 'keys' ? ' (G changes this)' : ''}</small>` : '';
+    if (modes.dataset.sig !== mh) { modes.dataset.sig = mh; modes.innerHTML = mh; modes.hidden = !mh; app.layout?.(); }
     const det = ui.querySelector('[data-act="detonate"]'), n = (app.view.extras?.charges || []).filter(c => !c.armed).length;
     det.disabled = !n; det.querySelector('span').textContent = n ? `Detonate ${n}` : 'Detonate';
   };
@@ -140,7 +147,7 @@ export function createScreens(app) {
     const el = $('[data-ctx]'); let html = '';
     const hold = (act, ico, label, extra = '') => `<button type="button" class="gf-hold" data-hold data-act="${act}" ${extra}>${icon(ico, 20)}<span>${label}</span></button>`;
     const tap = (act, ico, label, extra = '') => `<button type="button" class="gf-tap" data-act="${act}" ${extra}>${icon(ico, 20)}<span>${label}</span></button>`;
-    if (sel?.kind === 'charge') { const c = sel.data, t = app.tools[c.kind]; html = `<b class="gf-ctx-name">${icon(c.kind, 18)}${esc(t.short)}</b><span class="gf-fuse"><button type="button" class="gf-step" data-act="fuse" data-d="-0.5" aria-label="Shorter fuse" ${c.armed ? 'disabled' : ''}>${icon('minus', 18)}</button><em>Fuse <b>${fmt(c.delay, { decimals: 1 })} s</b></em><button type="button" class="gf-step" data-act="fuse" data-d="0.5" aria-label="Longer fuse" ${c.armed ? 'disabled' : ''}>${icon('plus', 18)}</button></span>${tap('remove', 'trash', 'Take off', c.armed ? 'disabled' : '')}`; }
+    if (sel?.kind === 'charge') { const c = sel.data, t = app.tools[c.kind]; html = `<b class="gf-ctx-name">${icon(c.kind, 18)}${esc(t.short)}${sel.count > 1 ? ` ×${sel.count}` : ''}</b><span class="gf-fuse"><button type="button" class="gf-step" data-act="fuse" data-d="-0.5" aria-label="Shorter fuse" ${c.armed ? 'disabled' : ''}>${icon('minus', 18)}</button><em>Fuse <b>${fmt(c.delay, { decimals: 1 })} s</b></em><button type="button" class="gf-step" data-act="fuse" data-d="0.5" aria-label="Longer fuse" ${c.armed ? 'disabled' : ''}>${icon('plus', 18)}</button></span>${tap('remove', 'trash', sel.count > 1 ? `Take all ${sel.count} off` : 'Take off', c.armed ? 'disabled' : '')}`; }
     else if (sel?.kind === 'rope') { const r = sel.data; html = `<b class="gf-ctx-name">${icon('rope', 18)}Rope <em>${fmt(r.len, { decimals: 0 })} m${r.stall ? ' · winch at full pull' : ''}</em></b>${hold('winch', 'pull', 'Pull in', 'data-dir="-1"')}${hold('winch', 'slack', 'Let out', 'data-dir="1"')}${tap('cut', 'cut', 'Cut')}${r.placed && !r.used ? tap('remove', 'trash', 'Take off') : ''}`; }
     else if (sel?.kind === 'crane') { const c = sel.data; html = `<b class="gf-ctx-name">${icon('crane', 18)}Crane <em>${money(app.tools.crane.perSecond)} a second</em></b>${hold('crane', 'left', 'Swing', 'data-slew="1"')}${hold('crane', 'right', 'Swing', 'data-slew="-1"')}${hold('crane', 'up', 'Raise', 'data-hoist="-1"')}${hold('crane', 'down', 'Lower', 'data-hoist="1"')}${c.dropped ? '' : tap('drop', 'drop', 'Drop ball')}`; }
     if (held && html) return;                                         // (never redraw the bar under a held button)
@@ -151,14 +158,14 @@ export function createScreens(app) {
   /** The tags that float on charges, ropes and cranes (tap one to pick it). */
   S.marks = (ex, view, sel) => {
     const want = new Map();
-    for (const c of ex.charges) want.set(`charge:${c.id}`, { kind: 'charge', id: c.id, at: c.at, label: c.armed ? fmt(c.left, { decimals: 1 }) : c.delay > 0 ? `${fmt(c.delay, { decimals: 1 })}s` : '', ico: c.kind, armed: c.armed });
+    for (const c of ex.charges) want.set(`charge:${c.id}`, { kind: 'charge', id: c.id, group: c.group, at: c.at, label: c.armed ? fmt(c.left, { decimals: 1 }) : c.delay > 0 ? `${fmt(c.delay, { decimals: 1 })}s` : '', ico: c.kind, armed: c.armed });
     for (const r of ex.ropes) if (!r.crane) { const R = view.ropeMid?.(r.id); want.set(`rope:${r.id}`, { kind: 'rope', id: r.id, at: R || [(r.a[0] + r.b[0]) / 2, (r.a[1] + r.b[1]) / 2, (r.a[2] + r.b[2]) / 2], label: '', ico: 'rope' }); }
     for (const c of ex.cranes) { const k = view.craneAt?.(c.id); if (k) want.set(`crane:${c.id}`, { kind: 'crane', id: c.id, at: k, label: '', ico: 'crane' }); }
     for (const [key, el] of markEls) if (!want.has(key)) { el.remove(); markEls.delete(key); }
     for (const [key, m] of want) {
       let el = markEls.get(key);
       if (!el) { el = document.createElement('button'); el.type = 'button'; el.className = `gf-mark ${m.kind}`; el.dataset.act = 'pick'; el.dataset.kind = m.kind; el.dataset.id = m.id; el.innerHTML = `${icon(m.ico, 18)}<span></span>`; marks.appendChild(el); markEls.set(key, el); }
-      const [x, y, front] = view.project(m.at), on = sel && sel.kind === m.kind && sel.id === m.id;
+      const [x, y, front] = view.project(m.at), on = sel && sel.kind === m.kind && (sel.id === m.id || (m.group && sel.group === m.group));
       el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`; el.hidden = !front;
       const sp = el.lastChild; if (sp.textContent !== m.label) sp.textContent = m.label;
       el.classList.toggle('on', !!on); el.classList.toggle('armed', !!m.armed);
@@ -187,6 +194,13 @@ export function createScreens(app) {
     if (res.won) [...el.querySelectorAll('.gf-stars i.on')].forEach((s, i) => { s.style.animationDelay = `${0.25 + i * 0.32}s`; });
   };
   S.replay = on => { $('[data-replay]').hidden = !on; $('[data-result]').hidden = on || !app.job?.result; document.body.classList.toggle('gf-replaying', !!on); card(); };
+  /** The line being dragged across the columns, with what it would place and cost. */
+  S.line = (l, text = '') => {
+    const el = $('[data-line]'), tag = $('[data-linetag]'); el.hidden = tag.hidden = !l; if (!l) return;
+    const [x0, y0, x1, y1] = l, len = Math.hypot(x1 - x0, y1 - y0);
+    el.style.width = `${len}px`; el.style.transform = `translate(${x0}px, ${y0}px) rotate(${Math.atan2(y1 - y0, x1 - x0)}rad)`;
+    tag.textContent = text; tag.style.transform = `translate(${Math.round(Math.max(70, Math.min(innerWidth - 70, x1)))}px, ${Math.round(Math.max(60, y1 - 46))}px) translate(-50%, -100%)`;
+  };
   S.cursor = (x, y, on) => { const el = $('[data-cursor]'); el.hidden = !on; if (on) el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`; };
   S.setDevice = d => { if (S.dev === d) return; S.dev = d; document.body.dataset.device = d; ui.querySelector('[data-key]').hidden = d === 'touch' || d === 'pad'; if (app.job) S.tools(); };
   S.cardOpen = () => !$('[data-brief]').hidden || !$('[data-result]').hidden;

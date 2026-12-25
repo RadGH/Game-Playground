@@ -7,6 +7,25 @@ using different explosives or physical devices. Simulate glass shattering and me
 winches that can be attached to make things swing and use debris to slam into other buildings. You decide the graphics etc
 2d or 3d".
 
+Owner, 2026-12-24 evening, after playing R0, word for word: "Girderfall is cool. Add more levels. Make it easier to cut
+multiple at once. When I did it, it only cut some of them but not all and wasted charges. Is it possible to add third person
+mode to run around as a little dude and use things like jack hammers in the walls. The wrecking ball is very hard to control
+and swings wildly. Add several more chapters just for more content. The begging was a cool proof of concept. What other
+vehicles can we add". Then: "I really want to see sky scrapers like 4x as tall".
+
+Changed by him the same evening (through the lead):
+- **No third-person worker**: no little dude, no jackhammer. Dropped.
+- **Vehicles are the focus**: driven directly as tools (pick one, steer it with the phone stick and buttons, keys or a
+  controller, a chase camera on it). High-reach excavator (breaker and shears), bulldozer, the crane, a small demolition
+  robot, a tracked ball-and-chain crane, a dump truck that pushes and hauls rubble, a pile driver or cherry picker if there
+  is time. Real physics against the building, hire by time, rich models (lights, exhaust, dust). Each chapter brings one.
+- **Level mix**: mostly plain, satisfying destruction ("bring it all down"), now and then a puzzle or challenge job (keep
+  the neighbour, drop it into a gap, a tight budget, one tool). More levels is the main ask: four or more new chapters
+  plus a skyscraper chapter (45-50 storeys, neighbours close by, the camera frames the whole height, a sandbox site).
+- **Job card pictures** must be real renders of the site from the game's own renderer (sky, city, golden light, the goal
+  line shown subtly), not flat drawn icons; the same style for the chapter picker.
+- A charge that fires must do its job; a charge that cannot do anything is not paid for.
+
 Rulings:
 - **3D, real physics** (lead, 2026-12-24): three.js + Jolt Physics, phone first, also good on a desktop.
 - **Visuals must be impressive** (owner through the lead, 2026-12-24, mid-round): physically based materials with textures and
@@ -48,7 +67,8 @@ Guessed (owner did not say; overrule any in a line):
 | Round | What | State |
 |---|---|---|
 | **R0** | Engine, ten jobs, sandbox, all five tools, glass / steel / masonry / wood behaviour, sound, replay, phone + desktop + controller, tests. | built 2026-12-24 |
-| **R1 — feel and fairness** | From the owner's first plays: tune strengths and prices through the tuning panel; a stress view (joints coloured by load) so a plan can be read; a "what happened" line on a failed job (which goal, by how much); undo for the last placed tool; aim help for the crane (a shadow where the ball will pass); haptics. Reports first. |
+| **R1 — the owner's first plays** (this round, 2026-12-24 evening) | Cutters that always cut and are never paid for nothing; charges placed many at a time (a line, a whole floor) as one group; a wrecking ball that is aimed, not fought; job cards with real renders; chapters (R0's ten jobs are chapter 1) with four or more new ones and a skyscraper chapter; vehicles driven directly (excavator, bulldozer, crane, demolition robot, ball-and-chain crane, dump truck). | in progress |
+| **R1b — feel and fairness** | Left from the old R1: tune strengths and prices through the tuning panel; a stress view (joints coloured by load); a "what happened" line on a failed job; undo for the last placed tool; haptics. |
 | **R2 — more to break** | Ten more jobs across three districts (docklands warehouses, a stadium stand, a bridge, a water tower, a silo row, a car park, a cooling tower). New parts: curved walls and arches, trusses, cables as structure (suspension), reinforced concrete that hangs on its bars. New tools: thermite (slow cut), hydraulic jack (pushes), a second crane with a magnet. Ropes that wrap round corners. |
 | **R3 — the city answers** | The neighbours matter: cars, street lamps and bus shelters as breakable scenery with a damage bill; dust drifting with wind; fire in wood; a clean-up bonus for a tight pile; contracts with a client's wish ("leave the facade"). Three more times of day and weather (rain darkens concrete, fog). |
 | **R4 — make and share** | A site editor on top of the sandbox (blueprints are data already): place modules, set goals, play, share by link; a daily job from a seed with a best-spend board through the shared account; cloud saves. Photo mode in the replay (free camera, depth of field, save picture). |

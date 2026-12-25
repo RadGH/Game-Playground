@@ -83,7 +83,7 @@ export function createSim(J, { materials, tools, tuning }) {
   const boxShape = size => { const h = size.map(s => Math.max(0.015, s / 2 - GAP)); const cr = Math.min(0.02, Math.min(...h) * 0.4); return new J.BoxShape(V(h), cr, null); };
 
   /** A piece: one body the page draws. kind: part (of a building) | chunk | ball | weight | hook. */
-  function addPiece({ m, size, at, q = [0, 0, 0, 1], kind = 'part', bid = null, tag = '', gen = 0, awake = false, vel = null, ang = null, shape = 'box', mass = null, origin = true, part = -1 }) {
+  function addPiece({ m, size, at, q = [0, 0, 0, 1], kind = 'part', bid = null, tag = '', gen = 0, awake = false, vel = null, ang = null, shape = 'box', mass = null, origin = true, part = -1, storey = -1 }) {
     const mat = materials[m], id = S.nextId++;
     const vol = shape === 'ball' ? 4.19 * (size[0] / 2) ** 3 : size[0] * size[1] * size[2];
     const kg = mass ?? vol * mat.density;
@@ -91,7 +91,7 @@ export function createSim(J, { materials, tools, tuning }) {
     const ghost = kind === 'hook';
     const body = makeBody({ shape: sh, at, q, type: ghost ? J.EMotionType_Kinematic : J.EMotionType_Dynamic, layer: ghost ? L_GHOST : L_MOVING, mass: ghost ? 0 : kg, friction: mat.friction, bounce: mat.bounce, awake });
     body.SetUserData(id);
-    const pc = { id, body, bodyId: body.GetID(), m, size: [...size], kind, bid, tag, gen, mass: kg, shape, joints: new Set(), home: origin ? [...at] : null, awakeBefore: awake, still: 0, fixed: false, part, hits: 0 };
+    const pc = { id, body, bodyId: body.GetID(), m, size: [...size], kind, bid, tag, gen, mass: kg, shape, joints: new Set(), home: origin ? [...at] : null, awakeBefore: awake, still: 0, fixed: false, part, hits: 0, storey };
     S.pieces.set(id, pc);
     if (vel) { bi.SetLinearAndAngularVelocity(pc.bodyId, V(vel), V2(ang || [0, 0, 0])); }
     if (kind === 'chunk') S.chunks++;
@@ -207,7 +207,7 @@ export function createSim(J, { materials, tools, tuning }) {
     for (const def of site.buildings || []) {
       const b = expandBuilding(def), B = { strength: def.strength || 1, id: b.id, name: b.name, role: b.role, parts: [], mass: 0, count: b.parts.length, hurt: 0, height: b.height, bounds: b.bounds };
       S.buildings.set(b.id, B);
-      b.parts.forEach((p, i) => { const pc = addPiece({ m: p.m, size: p.size, at: p.at, q: qEuler(p.rot), kind: 'part', bid: b.id, tag: p.tag, part: i }); B.parts.push(pc); B.mass += pc.mass; });
+      b.parts.forEach((p, i) => { const pc = addPiece({ m: p.m, size: p.size, at: p.at, q: qEuler(p.rot), kind: 'part', bid: b.id, tag: p.tag, part: i, storey: p.storey ?? -1 }); B.parts.push(pc); B.mass += pc.mass; });
       for (const j of b.joints) addJoint({ a: B.parts[j.a], b: j.b < 0 ? null : B.parts[j.b], at: j.at, area: j.area, axis: j.axis, ground: !!j.ground });
       b.panes.forEach((p, i) => {
         const host = B.parts[p.host], other = B.parts[p.other], id = S.nextId++;
@@ -331,7 +331,7 @@ export function createSim(J, { materials, tools, tuning }) {
     const B = pc.bid && S.buildings.get(pc.bid);
     // the cut is slanted: the two halves slide apart sideways
     const side = [0, 0, 0]; side[(d + 1) % 3] = hash(pc.id, 7) < 0.5 ? 1 : -1; const kickDir = qRot(q, side);
-    const halves = pieces.map((pz, i) => addPiece({ m: pc.m, size: pz.size, at: add(p0, qRot(q, pz.at)), q, kind: pc.kind, bid: pc.bid, tag: pc.tag, gen: pc.gen, awake, vel: add(v0, mul(kickDir, (i ? 1 : -1) * (T.cutKick ?? 2.5))), origin: false, part: i === 0 ? pc.part : -1 }));
+    const halves = pieces.map((pz, i) => addPiece({ m: pc.m, size: pz.size, at: add(p0, qRot(q, pz.at)), q, kind: pc.kind, bid: pc.bid, tag: pc.tag, gen: pc.gen, awake, vel: add(v0, mul(kickDir, (i ? 1 : -1) * (T.cutKick ?? 2.5))), origin: false, part: i === 0 ? pc.part : -1, storey: pc.storey }));
     halves.forEach((h, i) => { h.home = pc.home ? add(pc.home, qRot(q, pieces[i].at)) : null; });
     if (B) { const k = B.parts.indexOf(pc); if (k >= 0) B.parts[k] = halves[0]; }
     const cutAt = pieces[0].at[d] + pieces[0].size[d] / 2;
@@ -399,7 +399,11 @@ export function createSim(J, { materials, tools, tuning }) {
     emit({ type: 'boom', kind, at, cut: t.cut, blast: t.blast, fire: t.fire, onSteel: pc?.m === 'steel' });
     // the part it is stuck to
     if (pc && S.pieces.has(pc.id)) {
-      if (kind === 'cutter') { if (pc.m === 'steel' || pc.kind === 'weight' || !breakPiece(pc, { at, kick: 1.2, force: true })) cutPiece(pc, at); }
+      if (kind === 'cutter') {
+        // a cutter always does its job: masonry breaks up, steel is sliced, and a part too short to slice is cut loose
+        const done = (pc.m !== 'steel' && pc.kind !== 'weight' && breakPiece(pc, { at, kick: 1.2, force: true })) || cutPiece(pc, at);
+        if (!done && S.pieces.has(pc.id)) { for (const j of [...pc.joints]) dropJoint(j, 'blast'); bi.ActivateBody(pc.bodyId); emit({ type: 'cut', id: pc.id, at, m: pc.m, halves: [pc.id], axis: 0 }); }
+      }
       else if (pc.m === 'steel') { for (const j of [...pc.joints]) if (dist(toWorld(j.a, j.la), at) < Math.max(t.cut, 1.2) * 1.6) { if (j.steel) yieldJoint(j, 0.35); else dropJoint(j, 'blast'); } }
       else breakPiece(pc, { at, kick: 2.5, force: true });
     }
@@ -428,15 +432,36 @@ export function createSim(J, { materials, tools, tuning }) {
   function wakeAll() { /* joints carry no load while asleep: a blast wakes what it touched through its impulses */ }
 
   // ---- tools the player places
-  function place(tool, pieceId, world) {
-    const pc = S.pieces.get(pieceId);
-    if (!pc || pc.kind === 'hook') return null;
-    const id = S.nextId++, c = { id, kind: tool, pc, local: toLocal(pc, world), delay: 0, armed: false, at: world };
+  // A charge that fires must do its job, and one that cannot is never paid for: it is refused when placed (with the
+  // reason), and handed back (an 'unplaced' event with refund) when the part it was stuck to is gone before it fires.
+  let why = '';
+  const nearPiece = (w, reach) => { let best = null, bd = reach; for (const pc of S.pieces.values()) { if (pc.kind === 'hook') continue; const l = toLocal(pc, w), d = Math.hypot(Math.max(0, Math.abs(l[0]) - pc.size[0] / 2), Math.max(0, Math.abs(l[1]) - pc.size[1] / 2), Math.max(0, Math.abs(l[2]) - pc.size[2] / 2)); if (d < bd) { bd = d; best = pc; } } return best; };
+  function place(tool, pieceId, world, group = 0) {
+    const pc = S.pieces.get(pieceId); why = '';
+    if (!pc || pc.kind === 'hook') { why = 'Stick it on a part of a building'; return null; }
+    if (tool === 'cutter') {
+      if (pc.shape !== 'box') { why = 'A cutter cannot slice the ball'; return null; }
+      for (const c of S.charges.values()) if (c.pc === pc && c.kind === 'cutter' && !c.armed) { why = 'That part already has a cutter'; return null; }
+    }
+    const id = S.nextId++, c = { id, kind: tool, pc, local: toLocal(pc, world), delay: 0, armed: false, at: world, group };
     S.charges.set(id, c);
-    emit({ type: 'placed', id, kind: tool, piece: pc.id, local: c.local });
+    emit({ type: 'placed', id, kind: tool, piece: pc.id, local: c.local, group });
     return c;
   }
-  function unplace(id) { const c = S.charges.get(id); if (!c || c.armed) return false; S.charges.delete(id); emit({ type: 'unplaced', id }); return true; }
+  /** Several at once, as one group with one fuse. Returns the id of each (0 = refused, see sim.why). */
+  function placeMany(tool, spots) {
+    const group = S.nextId++, ids = []; let said = '';
+    for (const s of spots) { const c = place(tool, s.piece, s.at, group); ids.push(c ? c.id : 0); if (!c && !said) said = why; }
+    why = said; return ids;
+  }
+  /** Every part like this one on its floor (same building, same storey, same kind of part): where a tool would go on each. */
+  function floorSpots(pieceId) {
+    const pc = S.pieces.get(pieceId); if (!pc || pc.kind !== 'part' || !pc.bid) return [];
+    const B = S.buildings.get(pc.bid), y = posOf(pc.body)[1];
+    return B.parts.filter(p => S.pieces.has(p.id) && p.tag === pc.tag && (pc.storey >= 0 ? p.storey === pc.storey : Math.abs(posOf(p.body)[1] - y) < 0.5)).map(p => { const at = posOf(p.body); return { piece: p.id, at, tag: p.tag, size: p.size }; });
+  }
+  const group = c => (c.group ? [...S.charges.values()].filter(x => x.group === c.group) : [c]);
+  function unplace(id) { const c = S.charges.get(id); if (!c || c.armed) return false; const all = group(c).filter(x => !x.armed); for (const x of all) { S.charges.delete(x.id); emit({ type: 'unplaced', id: x.id }); } return all.map(x => x.kind); }
   function detonate() {
     let n = 0;
     for (const c of S.charges.values()) if (!c.armed) { c.armed = true; c.t = S.time + c.delay; n++; }
@@ -446,6 +471,12 @@ export function createSim(J, { materials, tools, tuning }) {
   function tickCharges() {
     for (const c of [...S.charges.values()]) {
       if (S.pieces.has(c.pc.id)) c.at = toWorld(c.pc, c.local);
+      else {
+        // the part it was stuck to is gone (crumbled, cleared): it moves to what is left there, or it is handed back
+        const n = nearPiece(c.at, 0.7);
+        if (n) { c.pc = n; c.local = toLocal(n, c.at); }
+        else if (c.kind === 'cutter' || !c.armed) { S.charges.delete(c.id); emit({ type: 'unplaced', id: c.id, refund: c.kind, at: c.at }); continue; }
+      }
       if (c.armed && S.time >= c.t) { S.charges.delete(c.id); emit({ type: 'unplaced', id: c.id, fired: true }); explode(c.kind, c.at, S.pieces.has(c.pc.id) ? c.pc : null); }
     }
   }
@@ -609,7 +640,7 @@ export function createSim(J, { materials, tools, tuning }) {
   function extras() {
     return {
       ropes: [...S.ropes.values()].filter(r => !r.cut).map(r => ({ id: r.id, a: endWorld(r.a), b: endWorld(r.b), len: r.len, tension: Math.round(r.tension), winch: r.winch, stall: !!r.stall, placed: r.placed, used: r.used, crane: r.crane || null })),
-      charges: [...S.charges.values()].map(c => ({ id: c.id, kind: c.kind, at: c.at, delay: c.delay, armed: c.armed, left: c.armed ? Math.max(0, c.t - S.time) : c.delay })),
+      charges: [...S.charges.values()].map(c => ({ id: c.id, kind: c.kind, at: c.at, delay: c.delay, armed: c.armed, group: c.group || 0, left: c.armed ? Math.max(0, c.t - S.time) : c.delay })),
       cranes: [...S.cranes.values()].map(c => ({ id: c.id, angle: c.angle, ran: c.ran, rope: c.rope.cut ? 0 : c.rope.len, dropped: c.rope.cut })),
     };
   }
@@ -618,8 +649,10 @@ export function createSim(J, { materials, tools, tuning }) {
   function act(cmd) {
     switch (cmd.type) {
       case 'place': { const c = place(cmd.tool, cmd.piece, cmd.at); return c ? c.id : 0; }
+      case 'placeMany': return placeMany(cmd.tool, cmd.spots);
+      case 'floorSpots': return floorSpots(cmd.piece);
       case 'unplace': return unplace(cmd.id);
-      case 'delay': { const c = S.charges.get(cmd.id); if (!c || c.armed) return false; c.delay = Math.max(0, Math.min(T.maxDelay ?? 6, cmd.delay)); return true; }
+      case 'delay': { const c = S.charges.get(cmd.id); if (!c || c.armed) return false; const d = Math.max(0, Math.min(T.maxDelay ?? 6, cmd.delay)); for (const x of group(c)) if (!x.armed) x.delay = d; return true; }
       case 'detonate': return detonate();
       case 'rope': { const r = addRope(cmd.a, cmd.b, { slack: cmd.slack || 0 }); return r ? r.id : 0; }
       case 'unrope': { const r = S.ropes.get(cmd.id); if (!r || r.cut || r.used || !r.placed) return false; r.cut = true; sys.RemoveConstraint(r.c); S.ropes.delete(r.id); emit({ type: 'ropeGone', id: r.id }); return true; }
@@ -634,7 +667,7 @@ export function createSim(J, { materials, tools, tuning }) {
   return {
     load, step, poses, extras, act, stats, clear,
     drain() { const e = S.events; S.events = []; return e; },
-    get time() { return S.time; }, get quiet() { return S.quiet; }, get moving() { return S.moving || 0; }, get lastAction() { return S.lastAction; },
+    get time() { return S.time; }, get why() { return why; }, get quiet() { return S.quiet; }, get moving() { return S.moving || 0; }, get lastAction() { return S.lastAction; },
     get counts() { return { ...S.counts, pieces: S.pieces.size, joints: S.joints.size, chunks: S.chunks, awake: [...S.pieces.values()].filter(p => p.body.IsActive()).length }; },
     state: S, H,
     // (tests and the page's picking use these)

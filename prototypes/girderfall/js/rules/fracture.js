@@ -26,9 +26,13 @@ export function fracturePieces(size, mat, seed = 1, gen = 0) {
 /** Energy (J) a hit needs to break a part of this size. */
 export const breakEnergy = (size, mat) => (mat.tough ? mat.tough * (0.5 + size[0] * size[1] * size[2]) : Infinity);
 
-/** The two halves of a part cut across its long side at `where` (-0.5..0.5 along it). */
+/** The two halves of a part cut across its long side at `where` (-0.5..0.5 along it). The cut is moved toward the middle
+ *  as far as it must be for both halves to keep some length (a cutter stuck near a column's foot still cuts it), and the
+ *  gap closes up on a short part. */
 export function cutInTwo(size, where = 0) {
-  const d = size.indexOf(Math.max(...size)), L = size[d], w = Math.max(-0.35, Math.min(0.35, where)) * L, gap = Math.min(2.2, L * 0.6);
+  const d = size.indexOf(Math.max(...size)), L = size[d], least = Math.min(0.3, L * 0.12);
+  const gap = Math.max(0, Math.min(2.2, L * 0.6, L - 2 * least)), room = Math.max(0, L / 2 - gap / 2 - least);
+  const w = Math.max(-room, Math.min(room, where * L));
   const a = [...size], b = [...size], ca = [0, 0, 0], cb = [0, 0, 0];
   a[d] = L / 2 + w - gap / 2; b[d] = L / 2 - w - gap / 2;
   ca[d] = -L / 2 + a[d] / 2; cb[d] = L / 2 - b[d] / 2;

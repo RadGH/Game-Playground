@@ -29,7 +29,8 @@ const THEME = { bg: '#14171c', shade: 'rgba(10, 12, 16, .62)', panel: '#1d2229',
 const REC_LIMIT = 26e6;                                               // bytes of poses a replay may hold
 const coarse = matchMedia('(pointer: coarse)').matches;
 
-const app = { mode: 'boot', build: BUILD, unread: 0, tool: '', sel: null, job: null, sandbox: null, slow: false, replaying: null, frames: [], simMs: 0, overlayAtKey: false };
+const MULTI = ['one', 'line', 'floor'], MANY = new Set(['charge', 'cutter']);     // tools that can be placed several at a time
+const app = { mode: 'boot', build: BUILD, unread: 0, multi: 'one', tool: '', sel: null, job: null, sandbox: null, slow: false, replaying: null, frames: [], simMs: 0, overlayAtKey: false };
 window.gameEye = { app, state: () => eyeState() };
 
 boot().catch(err => {
@@ -139,7 +140,7 @@ async function boot() {
   function onFrame(m) {
     const J = app.job; if (!J || J.loading || app.replaying) return;
     app.simMs = app.simMs * 0.9 + m.ms * 0.1; J.time = m.time; J.quiet = m.quiet; J.lastAction = m.lastAction;
-    if (m.events.length) { view.apply(m.events); sounds(m.events); if (m.events.some(e => e.type === 'boom' || e.type === 'ropeCut')) J.acted = true; }
+    if (m.events.length) { view.apply(m.events); sounds(m.events); refunds(m.events); if (m.events.some(e => e.type === 'boom' || e.type === 'ropeCut')) J.acted = true; }
     if (m.steps) view.setPoses(m.poses, m.steps / 60 / (app.slow ? T.slowmo : 1));
     view.setExtras(m.extras);
     audio.rumble(Math.min(1, (m.moving || 0) / 60));
@@ -153,8 +154,14 @@ async function boot() {
     R.frames.push({ t: m.time, poses: m.poses, events: m.events, extras: m.extras });
     R.bytes += m.poses.byteLength + 400; if (R.bytes > REC_LIMIT) R.full = true;
   }
-  function afterAct(r) { if (!r) return; if (r.events?.length) { view.apply(r.events); sounds(r.events); const J = app.job; if (J?.rec && !J.rec.full) J.rec.frames.push({ t: J.time, poses: new Float32Array(0), events: r.events, extras: r.extras }); } view.setExtras(r.extras); screens.tools(); }
-  const send = cmd => link.act(cmd).then(r => { afterAct(r); return r.result; });
+  /** A charge whose part was gone before it could fire is handed back: nothing is paid for that did nothing. */
+  function refunds(events) {
+    const J = app.job; let n = 0, kind = '';
+    for (const e of events) if (e.type === 'unplaced' && e.refund && J?.kit.refund(e.refund)) { n++; kind = e.refund; }
+    if (n) { toast(n > 1 ? `${n} charges lost their part before they fired: money back` : `A ${tools[kind].short.toLowerCase()} lost its part before it fired: money back`, 'good'); screens.tools(); screens.money(); }
+  }
+  function afterAct(r) { if (!r) return; if (r.events?.length) { view.apply(r.events); sounds(r.events); refunds(r.events); const J = app.job; if (J?.rec && !J.rec.full) J.rec.frames.push({ t: J.time, poses: new Float32Array(0), events: r.events, extras: r.extras }); } view.setExtras(r.extras); screens.tools(); }
+  const send = cmd => link.act(cmd).then(r => { afterAct(r); app.why = r.why || ''; return r.result; });
 
   function crane(J, ex) {
     for (const c of ex.cranes) {
@@ -227,8 +234,16 @@ async function boot() {
 
   // ---- placing tools, picking things
   const stopHolds = () => { audio.motor(false); for (const r of view.extras?.ropes || []) if (r.winch) link.act({ type: 'winch', id: r.id, dir: 0 }); for (const c of view.extras?.cranes || []) link.act({ type: 'crane', id: c.id, slew: 0, hoist: 0 }); app.holding = null; };
-  const selData = () => { const s = app.sel, ex = view.extras; if (!s) return null; const list = s.kind === 'charge' ? ex.charges : s.kind === 'rope' ? ex.ropes : ex.cranes, d = list.find(x => x.id === s.id); return d ? { kind: s.kind, id: s.id, data: d } : null; };
-  const pick = (kind, id) => { stopHolds(); app.sel = kind ? { kind, id } : null; screens.ctx(selData()); audio.tick(); };
+  const selData = () => {
+    const s = app.sel, ex = view.extras; if (!s) return null;
+    const list = s.kind === 'charge' ? ex.charges : s.kind === 'rope' ? ex.ropes : ex.cranes; let d = list.find(x => x.id === s.id);
+    // (a group of charges stays picked while any of it is left)
+    if (!d && s.kind === 'charge' && s.group) { d = list.find(x => x.group === s.group); if (d) s.id = d.id; }
+    if (!d) return null;
+    if (s.kind === 'charge') s.group = d.group;
+    return { kind: s.kind, id: s.id, data: d, count: s.kind === 'charge' && d.group ? list.filter(x => x.group === d.group).length : 1 };
+  };
+  const pick = (kind, id) => { stopHolds(); app.sel = kind ? { kind, id } : null; screens.ctx(selData()); screens.tools(); audio.tick(); };
   function tap(x, y) {
     if (!canPlay()) return;
     audio.unlock();
@@ -248,13 +263,62 @@ async function boot() {
       return;
     }
     if (!hit.piece) { audio.deny(); toast('Stick it on a part of a building'); return; }
+    if (app.sel) { app.sel = null; screens.ctx(null); }
+    if (MANY.has(app.tool) && app.multi === 'floor' && hit.kind === 'part') { link.act({ type: 'floorSpots', piece: hit.piece }).then(r => placeGroup(app.tool, r.result?.length ? r.result : [{ piece: hit.piece, at: hit.at }])); return; }
     const c = J.kit.take(app.tool); if (!c.ok) { audio.deny(); toast(c.why); return; }
     const tool = app.tool;
     send({ type: 'place', tool, piece: hit.piece, at: [hit.at[0] + hit.normal[0] * 0.08, hit.at[1] + hit.normal[1] * 0.08, hit.at[2] + hit.normal[2] * 0.08] }).then(id => {
-      if (!id) { J.kit.refund(tool); audio.deny(); } else { audio.place(); coach('placed'); }
+      if (!id) { J.kit.refund(tool); audio.deny(); toast(app.why || 'It will not stick there'); } else { audio.place(); coach('placed'); }
       if (!J.kit.can(tool).ok) app.tool = '';
       screens.tools(); screens.money();
     });
+  }
+  /** Several at once (a line across columns, a whole floor): one group, one fuse. Each is paid for only if it stuck. */
+  async function placeGroup(tool, spots) {
+    const J = app.job, take = [];
+    for (const s of spots) { if (!J.kit.take(tool).ok) break; take.push({ piece: s.piece, at: s.at }); }
+    if (!take.length) { audio.deny(); toast(J.kit.can(tool).why || 'Nothing there to stick it on'); return 0; }
+    const r = await link.act(take.length === 1 ? { type: 'place', tool, piece: take[0].piece, at: take[0].at } : { type: 'placeMany', tool, spots: take });
+    const ids = take.length === 1 ? [r.result] : r.result; let ok = 0, first = 0;
+    for (const id of ids) { if (id) { ok++; first ||= id; } else J.kit.refund(tool); }
+    afterAct(r);
+    const name = tools[tool].short.toLowerCase();
+    if (!ok) { audio.deny(); toast(r.why || 'Nothing there to stick it on'); }
+    else {
+      audio.place(); coach('placed');
+      if (take.length < spots.length) toast(`${ok} of ${spots.length} placed: ${J.kit.can(tool).why.toLowerCase() || 'that is all there is'}`);
+      else if (ok < ids.length) toast(`${ok} placed. ${r.why}`);
+      else if (ok > 1) toast(`${ok} ${name}s placed as one group: one fuse, one tap to take them off`, 'good');
+      pick('charge', first);
+    }
+    if (!J.kit.can(tool).ok) app.tool = '';
+    screens.tools(); screens.money();
+    return ok;
+  }
+  app.placeGroup = placeGroup;
+  /** What a line drawn across the screen would take: every column it goes through (also the ones behind), else the parts in front. */
+  function lineSpots(x0, y0, x1, y1) {
+    const n = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 6)), front = new Map(), cols = new Map(), tool = app.tool;
+    for (let i = 0; i <= n; i++) {
+      const all = []; view.pick(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, all); if (!all.length) continue;
+      all.sort((a, b) => a.t - b.t);
+      if (!front.has(all[0].piece)) front.set(all[0].piece, all[0]);
+      if (tool === 'cutter') for (const h of all) if (h.tag === 'column' && !cols.has(h.piece)) cols.set(h.piece, h);
+    }
+    let spots = [...(cols.size ? cols : front).values()];
+    // charges break what is round them: one every two metres is plenty
+    if (tool !== 'cutter') { const keep = []; for (const s of spots) if (!keep.some(k => Math.hypot(k.at[0] - s.at[0], k.at[1] - s.at[1], k.at[2] - s.at[2]) < 2)) keep.push(s); spots = keep; }
+    return spots.slice(0, 60);
+  }
+  const lineOk = () => canPlay() && MANY.has(app.tool) && app.multi === 'line' && !app.job.result;
+  function lineStart(x, y) { if (!lineOk()) return false; const hit = view.pick(x, y); return !!hit?.piece && hit.kind === 'part'; }
+  function onLine(x0, y0, x1, y1, done) {
+    if (x0 == null || !lineOk()) { view.preview(null); screens.line(null); return; }
+    const spots = lineSpots(x0, y0, x1, y1), J = app.job, t = tools[app.tool];
+    if (done) { view.preview(null); screens.line(null); if (spots.length) placeGroup(app.tool, spots); else { audio.deny(); toast('The line crossed nothing to stick it on'); } return; }
+    const can = app.sandbox ? spots.length : Math.min(spots.length, J.kit.counts[app.tool] ?? Infinity, Math.floor(J.kit.left() / t.price));
+    view.preview(spots.map((s, i) => ({ ...s, ok: i < can }))); view.ghost(null);
+    screens.line([x0, y0, x1, y1], spots.length ? `${spots.length} ${spots.length === 1 ? t.short.toLowerCase() : `${t.short.toLowerCase()}s`}${app.sandbox ? '' : ` · $${Math.round(Math.min(can, spots.length) * t.price).toLocaleString('en-US')}`}${can < spots.length ? ` · only ${can} left` : ''}` : 'Nothing here');
   }
   function hover(x, y) {
     if (!canPlay() || !app.tool || app.job.result) { view.ghost(null); view.tying(null); return; }
@@ -315,11 +379,13 @@ async function boot() {
     switch (name) {
       case 'tool': { const id = data.tool || ''; if (id && !app.sandbox && J.level.tools?.[id] == null) return false; if (id) { const c = J.kit.can(id); if (!c.ok) { audio.deny(); toast(c.why); return false; } } app.tool = app.tool === id ? '' : id; app.rope = null; view.tying(null); view.ghost(null); if (app.tool) { pick(null); coach('tool'); } audio.tick(); screens.tools(); return true; }
       case 'tool-step': { const have = ['', ...TOOL_ORDER.filter(id => app.sandbox || J.level.tools?.[id] != null)], i = have.indexOf(app.tool); return app.act('tool', { tool: have[(i + data.d + have.length) % have.length] || '' }) || app.act('tool', { tool: '' }); }
+      case 'multi': { if (!MULTI.includes(data.mode)) return false; app.multi = data.mode; audio.tick(); screens.tools(); return true; }
+      case 'multi-step': return MANY.has(app.tool) ? app.act('multi', { mode: MULTI[(MULTI.indexOf(app.multi) + 1) % MULTI.length] }) : false;
       case 'deselect': app.tool = ''; app.rope = null; view.tying(null); view.ghost(null); pick(null); screens.tools(); return true;
       case 'pick': if (app.tool) { app.tool = ''; app.rope = null; view.tying(null); view.ghost(null); screens.tools(); } pick(data.kind, Number(data.id) || data.id); return true;
       case 'detonate': { if (J.result) return false; const n = view.extras.charges.filter(c => !c.armed).length; if (!n) { if (data.from !== 'ui') { audio.deny(); toast('Place a charge first'); } return false; } J.acted = true; app.tool = ''; view.ghost(null); send({ type: 'detonate' }); coach('armed'); return true; }
       case 'fuse': { const s = selData(); if (s?.kind !== 'charge' || s.data.armed) return false; const d = Math.max(0, Math.min(T.maxDelay, Math.round((s.data.delay + Number(data.d)) * 2) / 2)); audio.tick(d > s.data.delay); send({ type: 'delay', id: s.id, delay: d }).then(() => screens.ctx(selData())); return true; }
-      case 'remove': { const s = selData(); if (!s) return false; if (s.kind === 'charge' && !s.data.armed) { send({ type: 'unplace', id: s.id }).then(ok => { if (ok) { J.kit.refund(s.data.kind); screens.tools(); screens.money(); } }); pick(null); return true; } if (s.kind === 'rope' && s.data.placed && !s.data.used) { send({ type: 'unrope', id: s.id }).then(ok => { if (ok) { J.kit.refund('rope'); screens.tools(); screens.money(); } }); pick(null); return true; } return false; }
+      case 'remove': { const s = selData(); if (!s) return false; if (s.kind === 'charge' && !s.data.armed) { send({ type: 'unplace', id: s.id }).then(kinds => { if (kinds) { for (const k of kinds) J.kit.refund(k); screens.tools(); screens.money(); } }); pick(null); return true; } if (s.kind === 'rope' && s.data.placed && !s.data.used) { send({ type: 'unrope', id: s.id }).then(ok => { if (ok) { J.kit.refund('rope'); screens.tools(); screens.money(); } }); pick(null); return true; } return false; }
       case 'cut': { const s = selData(); if (s?.kind !== 'rope') return false; J.acted = true; send({ type: 'cut', id: s.id }); pick(null); return true; }
       case 'winch': { const s = selData(); if (s?.kind !== 'rope') return false; const on = data.on !== false && data.on !== 'false'; send({ type: 'winch', id: s.id, dir: on ? Number(data.dir) : 0 }); audio.motor(on); if (on) J.acted = true; return true; }
       case 'crane': { const s = selData(); if (s?.kind !== 'crane') return false; const on = data.on !== false && data.on !== 'false'; if (on && !app.sandbox && J.kit.left() <= 0) { audio.deny(); toast('No money left for crane time'); return false; } send({ type: 'crane', id: s.id, slew: data.slew != null ? (on ? Number(data.slew) : 0) : undefined, hoist: data.hoist != null ? (on ? Number(data.hoist) : 0) : undefined }); audio.motor(on); return true; }
@@ -332,7 +398,7 @@ async function boot() {
     }
   };
 
-  const input = app.input = createInput({ canvas, view, active: () => (canPlay() || (app.replaying && !overlay())), act: (n, d) => app.act(n, d), onTap: (x, y) => { if (app.replaying) endReplay(); else tap(x, y); }, onHover: hover, onDevice: d => screens.setDevice(d), onTouch: () => audio.unlock() });
+  const input = app.input = createInput({ canvas, view, active: () => (canPlay() || (app.replaying && !overlay())), act: (n, d) => app.act(n, d), onTap: (x, y) => { if (app.replaying) endReplay(); else tap(x, y); }, onHover: hover, lineStart, onLine, onDevice: d => screens.setDevice(d), onTouch: () => audio.unlock() });
   addEventListener('pointerdown', () => audio.unlock(), true);
   createPadNav({ layers: `${SHARED_LAYERS}, .uk-win`, busy: () => canPlay() || !!app.replaying, back: () => { const w = windows.top(); if (w) { w.close(); return true; } if (app.mode === 'jobs') { app.go('title'); return true; } if (inJob() && screens.cardOpen() && !app.job?.result) { app.go('jobs'); return true; } return false; } });
   tunePanel({ game: 'girderfall', tuning: T });
@@ -385,13 +451,13 @@ function eyeState() {
   const J = app.job, v = app.view, ex = v?.extras || { ropes: [], charges: [], cranes: [] };
   const r1 = x => Math.round(x * 10) / 10;
   return {
-    mode: app.mode, build: BUILD, job: J?.level.id || null, sandbox: app.sandbox, loading: !!J?.loading, tool: app.tool, sel: app.sel, slow: app.slow, replaying: !!app.replaying,
+    mode: app.mode, build: BUILD, job: J?.level.id || null, sandbox: app.sandbox, loading: !!J?.loading, tool: app.tool, multi: app.multi, sel: app.sel, slow: app.slow, replaying: !!app.replaying,
     spent: J?.kit?.spent ?? 0, budget: J?.kit?.budget === Infinity ? null : J?.kit?.budget ?? null, counts: J?.kit ? { ...J.kit.counts } : null,
     result: J?.result ? { won: J.result.won, lost: J.result.lost, stars: J.result.stars, spent: J.result.spent } : null,
     stats: J?.stats ? Object.fromEntries(Object.entries(J.stats).map(([k, s]) => [k, { above: Math.round(s.above * 100) / 100, standing: Math.round(s.standing * 100) / 100, top: r1(s.top) }])) : null,
     time: r1(J?.time || 0), quiet: J?.quiet || 0, acted: !!J?.acted, simMs: r1(app.simMs), sim: app.counts || null, quality: v?.quality, look: v?.look, device: app.screens?.dev, frameMs: r1(app.frameMs || 0),
     windows: app.windows?.count() || 0, card: app.screens?.cardOpen() || false, fx: v?.counts(), draws: v?.stats.draws, tris: v?.stats.tris, sounds: { ...app.audio?.played }, audio: !!app.audio?.running,
-    charges: ex.charges.map(c => ({ id: c.id, kind: c.kind, delay: c.delay, armed: c.armed, screen: v.project(c.at).map(Math.round) })),
+    charges: ex.charges.map(c => ({ id: c.id, kind: c.kind, delay: c.delay, armed: c.armed, group: c.group, screen: v.project(c.at).map(Math.round) })),
     ropes: ex.ropes.map(r => ({ id: r.id, len: r1(r.len), tension: r.tension, winch: r.winch, placed: r.placed, crane: r.crane })),
     cranes: ex.cranes.map(c => ({ id: c.id, angle: Math.round(c.angle * 100) / 100, ran: r1(c.ran), rope: r1(c.rope), dropped: c.dropped })),
     stars: Object.fromEntries(Object.entries(app.save?.jobs || {}).map(([k, r]) => [k, r.stars])),

@@ -63,7 +63,7 @@ test('a fuse delays a charge; a charge can be taken off before it is lit, not af
   const sim = await newSim(); sim.load(site([{ m: 'brick', at: [0, 1, 0], size: [2, 2, 0.4] }, { m: 'brick', at: [6, 1, 0], size: [2, 2, 0.4] }])); sim.drain();
   const [a, b] = [...sim.state.pieces.values()];
   const c1 = sim.act({ type: 'place', tool: 'charge', piece: a.id, at: a.home }), c2 = sim.act({ type: 'place', tool: 'charge', piece: b.id, at: b.home }), c3 = sim.act({ type: 'place', tool: 'charge', piece: b.id, at: b.home });
-  assert.equal(sim.act({ type: 'unplace', id: c3 }), true); assert.equal(sim.act({ type: 'delay', id: c2, delay: 1.5 }), true);
+  assert.deepEqual(sim.act({ type: 'unplace', id: c3 }), ['charge']); assert.equal(sim.act({ type: 'delay', id: c2, delay: 1.5 }), true);
   sim.act({ type: 'detonate' }); assert.equal(sim.act({ type: 'unplace', id: c2 }), false, 'a lit charge stays');
   run(sim, 0.5); assert.equal(count(sim.drain(), 'boom'), 1, 'the first went at once'); assert.equal(sim.extras().charges.length, 1); assert.ok(c1 > 0);
   run(sim, 1.3); assert.equal(count(sim.drain(), 'boom'), 1, 'the second after its fuse');

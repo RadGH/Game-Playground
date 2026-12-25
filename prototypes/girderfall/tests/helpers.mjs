@@ -27,6 +27,10 @@ export async function playJob(level, plan, { maxSeconds = 45, over = {} } = {}) 
     parts: (bid, test) => sim.findPart(bid, test),
     /** Stick a tool on a part (at its middle, or at `at`). */
     place(tool, pc, at = null) { const c = kit.take(tool); if (!c.ok) throw new Error(`${level.id}: cannot place ${tool}: ${c.why}`); const p = sim.pieceAt(pc.id); const id = sim.act({ type: 'place', tool, piece: pc.id, at: at || p.at }); if (!id) throw new Error(`${level.id}: ${tool} did not stick`); return id; },
+    /** Several at once as one group (a line across columns): each is paid for only if it stuck. */
+    placeMany(tool, pcs) { const take = []; for (const pc of pcs) { if (!kit.take(tool).ok) break; take.push({ piece: pc.id ?? pc.piece, at: pc.at || sim.pieceAt(pc.id).at }); } const ids = sim.act({ type: 'placeMany', tool, spots: take }); for (const id of ids) if (!id) kit.refund(tool); return ids.filter(Boolean); },
+    /** Every part like this one on its floor. */
+    floor(tool, pc) { return api.placeMany(tool, sim.act({ type: 'floorSpots', piece: pc.id })); },
     delay(id, s) { sim.act({ type: 'delay', id, delay: s }); },
     detonate() { return sim.act({ type: 'detonate' }); },
     rope(a, b) { const c = kit.take('rope'); if (!c.ok) throw new Error(`${level.id}: no rope: ${c.why}`); const id = sim.act({ type: 'rope', a, b, slack: 0.3 }); if (!id) throw new Error(`${level.id}: the rope did not tie`); return id; },
@@ -37,10 +41,12 @@ export async function playJob(level, plan, { maxSeconds = 45, over = {} } = {}) 
     wait(seconds) { run(sim, seconds); },
     verdict: () => judge(level, sim.stats()),
   };
+  const events = [], refunds = () => { for (const e of sim.drain()) { events.push(e); if (e.type === 'unplaced' && e.refund) kit.refund(e.refund); } };
+  api.events = events; api.refunds = refunds;
   await plan(api);
   let t = 0;
-  for (; t < maxSeconds; t += 0.5) { run(sim, 0.5); const v = api.verdict(); if (v.lost || (sim.quiet >= 1.5 && t > 1)) break; }
-  const v = api.verdict(), won = v.won && !v.lost, out = { won, lost: v.lost, stars: stars(level, kit.spent, won), spent: kit.spent, verdict: v, seconds: sim.time, counts: sim.counts, stats: sim.stats() };
+  for (; t < maxSeconds; t += 0.5) { run(sim, 0.5); refunds(); const v = api.verdict(); if (v.lost || (sim.quiet >= 1.5 && t > 1)) break; }
+  const v = api.verdict(), won = v.won && !v.lost, out = { won, lost: v.lost, stars: stars(level, kit.spent, won), spent: kit.spent, verdict: v, seconds: sim.time, counts: sim.counts, stats: sim.stats(), events };
   sim.destroy();
   return out;
 }

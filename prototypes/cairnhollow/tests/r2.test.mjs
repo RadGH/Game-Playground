@@ -72,3 +72,21 @@ test('the chronicle closes a chapter each season, written from what happened', a
   const sv = JSON.parse(JSON.stringify(sim.save())); const sim2 = createSim(loadData(), tuning()); sim2.load(sv);
   assert.deepEqual(sim2.S.chronicle, S.chronicle);
 });
+
+test('winter: grain under the sky sleeps, a night under the sky is cold, a fire keeps the hall warm', async () => {
+  const { isWinter } = await import('../js/sim/ai.js');
+  const sim = createSim(loadData(), tuning()); sim.newGame({ seed: 21, race: 'human' });
+  const S = sim.S;
+  sim.command({ type: 'skipTo', day: 18.5 });
+  assert.ok(isWinter(S));
+  // a grain farm on the open valley floor gets no farmers in winter
+  const w = S.g.spots.wagon, cells = [];
+  for (let dz = 2; dz < 4; dz++) for (let dx = 2; dx < 5; dx++) cells.push(w + dx + dz * W);
+  const r = sim.command({ type: 'room', kind: 'farm', cells: cells.filter(c => !S.g.mat[c]) }); assert.ok(r.ok, r.why);
+  run(sim, 600);
+  assert.ok(!S.people.some(p => p.task?.job === 'farm'), 'nobody tends grain in the snow');
+  // sleeping out under the sky in winter is a cold night
+  const p = S.people[0]; p.task = { type: 'sleep', bed: 0 }; p.path = null; p.needs.rest = 10;
+  for (let i = 0; i < 3; i++) sim.step();
+  assert.ok(p.thoughts.some(t => t.id === 'cold_night'));
+});

@@ -61,9 +61,9 @@ export function createDressing({ scene, mirror, quality = 'medium', cut }) {
       if (g.room[c] || g.top[z * W + x] > y || g.fluid[c] || g.struct[c] || (mirror.itemAt && mirror.itemAt.has(c)) || g.mat[c - W * D] >= 11) continue;
       const bx = x * TILE, bz = z * TILE, by = y * LEVEL;
       if (fl & FL.GRASS && !(fl & FL.ROAD)) {
-        const n = trees.has(c) ? 1 : per;
+        const n = mirror.season === 'Winter' ? 0 : trees.has(c) ? 1 : per;
         for (let k = 0; k < n; k++) { const r1 = hash(x, z, k * 3 + 1), r2 = hash(z, x, k * 7 + 2); tufts.push([bx + 0.2 + r1 * 1.6, by, bz + 0.2 + r2 * 1.6, 0.7 + hash(x, k, z) * 0.7, hash(k, x, z) * 6.28]); }
-        if (hash(x, z, 99) < 0.22) { const k = Math.floor(hash(z, x, 5) * 4); flowers.push([bx + 0.4 + hash(x, 1, z) * 1.2, by, bz + 0.4 + hash(z, 2, x) * 1.2, k]); flowers.push([bx + 0.4 + hash(x, 3, z) * 1.2, by, bz + 0.4 + hash(z, 4, x) * 1.2, k]); }
+        if (mirror.season !== 'Winter' && hash(x, z, 99) < 0.22) { const k = Math.floor(hash(z, x, 5) * 4); flowers.push([bx + 0.4 + hash(x, 1, z) * 1.2, by, bz + 0.4 + hash(z, 2, x) * 1.2, k]); flowers.push([bx + 0.4 + hash(x, 3, z) * 1.2, by, bz + 0.4 + hash(z, 4, x) * 1.2, k]); }
         if (hash(x, z, 51) < 0.05) rocks.push([bx + 1, by, bz + 1, 0.5 + hash(x, z, 52) * 0.9]);
       } else if (!(fl & FL.ROAD) && !(fl & FL.ASH) && g.mat[c - W * D] !== M.SOIL && y >= 6 && hash(x, z, 61) < 0.18) rocks.push([bx + 0.4 + hash(x, 7, z) * 1.2, by, bz + 0.4 + hash(z, 7, x) * 1.2, 0.35 + hash(x, z, 62) * 0.6]);
       if (fl & FL.CAVERN && hash(x, z, y + 80) < 0.45) for (let k = 0; k < 2; k++) fungi.push([bx + 0.3 + hash(x, k, y) * 1.4, by, bz + 0.3 + hash(z, k, y) * 1.4, 0.6 + hash(y, x, k) * 1.4]);
@@ -85,7 +85,7 @@ export function createDressing({ scene, mirror, quality = 'medium', cut }) {
       wait -= dt;
       if (!mirror.g) return;
       // rebuild after the ground changes (a dig, fire, a new room), at most once a second
-      const s = (mirror.cellsVersion || 0) + (mirror.roomsVersion || 0) * 7 + (mirror.items?.length || 0) * 13 + (mirror.trees?.length || 0) * 31;
+      const s = (mirror.season === 'Winter' ? 1e6 : 0) + (mirror.cellsVersion || 0) + (mirror.roomsVersion || 0) * 7 + (mirror.items?.length || 0) * 13 + (mirror.trees?.length || 0) * 31;
       if (s !== sig && wait <= 0) { sig = s; wait = 1; build(); }
     },
   };

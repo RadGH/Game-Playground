@@ -52,5 +52,6 @@ test('every story card reads well: no unfilled slots in its words or choices', a
   for (const ev of Object.keys(S.data.events.events)) {
     const card = raise(S, ev, { a, b, n: 3, room: { kind: 'hall', cells: [0] }, cost: { coins: 10 }, cost2: { coins: 60 }, want: 'a bedroom' });
     assert.ok(!/[{}]/.test(card.text + card.choices.map(c => c.label).join('')), `${ev}: ${card.text}`);
+    for (const c of card.choices) assert.ok(!/\b(\w+) \1\b/.test(c.label), `${ev}: a doubled word in "${c.label}"`);
   }
 });

@@ -54,7 +54,7 @@
     },
     {
      "id": "wall",
-     "label": "Wall up the breach ({cost} stone)",
+     "label": "Wall up the breach ({cost})",
      "cost": {
       "stone": "wall"
      }
@@ -89,7 +89,7 @@
     },
     {
      "id": "dyke",
-     "label": "Raise a dyke along the bank ({cost} stone)",
+     "label": "Raise a dyke along the bank ({cost})",
      "cost": {
       "stone": "dyke"
      }
@@ -106,7 +106,7 @@
    "choices": [
     {
      "id": "shore",
-     "label": "Shore it up ({cost} wood)",
+     "label": "Shore it up ({cost})",
      "cost": {
       "wood": "shore"
      }
@@ -245,7 +245,7 @@
    "choices": [
     {
      "id": "toast",
-     "label": "Raise a toast ({cost} ale)",
+     "label": "Raise a toast ({cost})",
      "cost": {
       "drink": 4
      }
@@ -266,7 +266,7 @@
    "choices": [
     {
      "id": "hold",
-     "label": "Hold the contest ({cost} ale)",
+     "label": "Hold the contest ({cost})",
      "cost": {
       "drink": 6
      }
@@ -308,7 +308,7 @@
    "choices": [
     {
      "id": "hire",
-     "label": "Ask them to stay ({cost} coins)",
+     "label": "Ask them to stay ({cost})",
      "cost": {
       "coins": 25
      }

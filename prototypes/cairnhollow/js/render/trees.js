@@ -5,13 +5,13 @@ import { TILE, LEVEL, GROUND, xOf, yOf, zOf } from '../sim/consts.js';
 
 export function createTrees({ scene, mirror, quality = 'medium' }) {
   const wind = createWind({ strength: 0.28, gust: 0.45 });
-  let forest = null, building = false, again = false, shown = true, weather = 'clear';
+  let forest = null, building = false, again = false, shown = true, weather = 'clear', season = 'summer';
   async function build() {
     if (building) { again = true; return; }
     building = true;
     try {
       const list = mirror.trees.map(t => ({ id: t.species, x: xOf(t.cell) * TILE + 1, z: zOf(t.cell) * TILE + 1, h: Math.max(4, t.h * Math.min(1, t.age ?? 1)), rot: (t.seed % 628) / 100, seed: t.seed }));
-      const next = list.length ? await makeForest(list, { quality: quality === 'high' ? 'medium' : 'low', wind }) : null;
+      const next = list.length ? await makeForest(list, { quality: quality === 'high' ? 'medium' : 'low', wind, season }) : null;
       if (next) {
         // each tree stands on its own ground (the forest is laid flat at y 0)
         next.group.position.y = 0;
@@ -39,6 +39,8 @@ export function createTrees({ scene, mirror, quality = 'medium' }) {
   return {
     wind,
     update(dt, view, w) {
+      const s = String(mirror.season || 'Spring').toLowerCase();
+      if (s !== season) { season = s; wind.setSnow?.(s === 'winter' ? 1 : 0); mirror.treesDirty = true; }
       if (mirror.treesDirty) { mirror.treesDirty = false; build(); }
       if (w !== weather) { weather = w; wind.setFromWeather?.({ kind: w === 'storm' ? 'storm' : 'clear' }); }
       wind.update(dt);

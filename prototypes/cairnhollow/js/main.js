@@ -215,7 +215,7 @@ function frame(now) {
   view.place();
   const focus = [r.tx, r.ty, r.tz];
   if (mirror.ready) {
-    const L = view.lighting(dt, mirror.day, mirror.weather);
+    const L = view.lighting(dt, mirror.day, mirror.weather, mirror.season);
     // below ground the sun is a soft fill: the torches carry the room
     if (app.level < GROUND) { view.sun.intensity *= 0.55; view.hemi.intensity *= 0.8; }
     app.terrain.U.uBake.value = 1 + L.night * 0.6;

@@ -85,12 +85,13 @@ export function createView({ canvas, settings }) {
   ];
   const tmp = [new THREE.Color(), new THREE.Color(), new THREE.Color()];
   let night = 0;
-  function lighting(dt, day, weather = 'clear') {
+  function lighting(dt, day, weather = 'clear', season = '') {
     const h = ((day % 1) + 1) % 1 * 24;
     let k = 0; while (k < keys.length - 2 && keys[k + 1][0] <= h) k++;
     const a = keys[k], b = keys[k + 1], f = (h - a[0]) / (b[0] - a[0]);
     tmp[0].copy(a[1]).lerp(b[1], f); tmp[1].copy(a[2]).lerp(b[2], f); tmp[2].copy(a[3]).lerp(b[3], f);
     let lum = a[4] + (b[4] - a[4]) * f;
+    if (season === 'Winter') { tmp[0].lerp(C('#9fb4cc'), 0.35); tmp[1].lerp(C('#e8eef4'), 0.4); tmp[2].lerp(C('#eef4ff'), 0.4); }
     if (weather === 'storm') { const grey = new THREE.Color('#5a6470'); tmp[0].lerp(grey, 0.7); tmp[1].lerp(grey, 0.6); lum *= 0.65; }
     skyU.uTop.value.copy(tmp[0]); skyU.uHorizon.value.copy(tmp[1]); skyU.uGlow.value.copy(tmp[2]).multiplyScalar(lum > 0.5 ? 1 : 0.4);
     scene.fog.color.copy(tmp[1]).lerp(tmp[0], 0.25);

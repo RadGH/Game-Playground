@@ -268,7 +268,7 @@ export function createSim(data, T) {
     if (S.storm > 0) { S.storm = Math.max(0, S.storm - 1 / T.dayTicks); if (!S.storm) S.weather = 'clear'; }
     if (S.tick % T.waterEvery === 0) { keepSources(g, g.spots, S.flood > 0 ? Math.min(1, S.flood * 3) * S.floodPower : 0); stepFluid(g, F.WATER, S.rng, ev, T); S.fluidDirty = true; }
     if (S.tick % T.lavaEvery === 0) { stepFluid(g, F.LAVA, S.rng, ev, T); S.fluidDirty = true; }
-    if (S.tick % T.fireEvery === 0) { stepFire(g, S.rng, ev, { burns, burnOut, raining: c => S.storm > 0 && yOf(c) >= GROUND && g.top[zOf(c) * W + xOf(c)] < yOf(c) }, T); }
+    if (S.tick % T.fireEvery === 0) { stepFire(g, S.rng, ev, { burns, burnOut, winter: S.season % 4 === 3, raining: c => S.storm > 0 && yOf(c) >= GROUND && g.top[zOf(c) * W + xOf(c)] < yOf(c) }, T); }
     for (const e of ev) {
       if (e.t === 'obsidian') { S.dirty.cells.add(e.cell); fx(S, 'steam', e.cell); }
       else if (e.t === 'steam') { fx(S, 'steam', e.cell); if (S.rng.chance(0.2)) S.sound.push('steam.hiss'); }
@@ -357,6 +357,7 @@ export function createSim(data, T) {
       closeChapter(S, S.season);
       S.season = season;
       log(S, `${SEASONS[season % 4]} has come to ${S.name}.`, 'info');
+      if (season % 4 === 3) log(S, 'Snow covers the valley. Grain under the sky sleeps until spring; a hearth keeps the halls warm.', 'warn');
       for (const p of S.people) if (p.kind === KIND.MERC && !p.gone) {
         if (S.stock.coins >= S.T.mercWage) { S.stock.coins -= S.T.mercWage; think(S, p, 'hired_pay'); }
         else { think(S, p, 'unpaid'); p.loyalty = (p.loyalty ?? 3) - 1; if (p.loyalty <= 0 || p.stats.greed >= 7) { p.leaving = true; p.task = null; log(S, `${p.short} left: their wage was not paid.`, 'bad', p.cell, p.id); } }
@@ -517,6 +518,7 @@ export function createSim(data, T) {
     // testing / the screen walk / the card picture: add to the stores, jump to an hour
     give({ stock = {} }) { for (const [k, v] of Object.entries(stock)) if (k in S.stock) S.stock[k] += v; recount(); return { ok: true }; },
     hour({ h }) { S.day = Math.floor(S.day) + (h / 24); return { ok: true }; },
+    skipTo({ day }) { S.day = day; S.season = Math.floor(day / DAYS_PER_SEASON); return { ok: true }; },
     // testing / the screen walk: start a story now
     story({ ev }) { const map = { raiders: () => raise(S, 'raiders', { n: 3, cost: { coins: 30 } }), lurkers: () => raise(S, 'lurkers', { n: 2, breach: [], cost: { stone: 3 } }) }; const c = map[ev] ? map[ev]() : raise(S, ev, ev === 'migrants' ? { n: 3 } : null); return { ok: !!c }; },
   };

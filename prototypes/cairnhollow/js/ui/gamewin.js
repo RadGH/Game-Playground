@@ -28,7 +28,9 @@ export function createGameWindows(app) {
           + (list.length ? list.map(p => personRow(p, `${what(p)} · ${moodWord(p.mood ?? 50)}${p.adventurer ? ' · adventurer: can be hired' : ''}${p.kind === 'merc' ? ' · sellsword' : ''}`)).join('') : `<p class="dim">${t === 'visitors' ? 'No travellers right now. Open a tavern and they will come in from the road.' : t === 'squad' ? 'No soldiers yet. Enlist someone brave, or hire an adventurer from the tavern.' : 'Nobody lives here.'}</p>`);
       } });
     goPerson(W.find('people').body);
-    W.find('people').follow?.(app, 'people', () => JSON.stringify(M.people.map(p => [p.id, p.task, p.mood, p.squad])));
+    // keep it current while open (only when what it shows has changed: lessons rule 12)
+    let sig = '';
+    const t = setInterval(() => { const w = W.find('people'); if (!w) { clearInterval(t); return; } const s = JSON.stringify(M.people.map(p => [p.id, p.task, p.job, Math.round((p.mood || 0) / 5), p.squad])); if (s !== sig) { if (sig) w.render(); sig = s; } }, 2000);
   }
 
   function defend() {
@@ -43,7 +45,7 @@ export function createGameWindows(app) {
         <div class="ch-actions"><button class="ch-btn ch-small" data-gates>${icon(M.gateShut ? 'lock-open' : 'lock', 16)}${M.gateShut ? 'Open the gates' : 'Shut the gates'}</button>
           <button class="ch-btn ch-small" data-station>${icon('flag', 16)}${st >= 0 ? 'Move the squad’s post' : 'Choose where the squad waits'}</button></div>
         <h4>${esc(M.squads[0]?.name || 'The Watch')} · ${fmt(squad.length)}</h4>${squad.map(p => personRow(p, `${p.kind === 'merc' ? 'Sellsword' : 'Enlisted'} · ${what(p)} · health ${fmt(p.hp)}/${fmt(p.maxHp)}`)).join('') || '<p class="dim">Nobody yet.</p>'}
-        <h4>Adventurers at the tavern (hire for ${fmt(app.T.mercWage)} coins a season)</h4>${advs.map(p => personRow(p, `Fighting ${fmt(Math.floor(p.adventurer ? 6 : 0))}+ · ${p.coins != null ? '' : ''}tap to see them and hire`)).join('') || '<p class="dim">None in town just now.</p>'}
+        <h4>Adventurers at the tavern (hire for ${fmt(app.T.mercWage)} coins a season)</h4>${advs.map(p => personRow(p, `Adventurer from the road · tap to see them and hire`)).join('') || '<p class="dim">None in town just now.</p>'}
         <h4>Enlist a citizen</h4><p class="dim" style="margin:0 0 6px">Brave people join gladly; the timid are unhappy about it. Their old work waits for them.</p>${cands.map(p => personRow(p, `${what(p)} · tap to see their courage and enlist`)).join('')}
         ${foes.length ? `<h4>Enemies</h4>${foes.map(p => personRow(p, `${p.name} · health ${fmt(p.hp)}/${fmt(p.maxHp)}`)).join('')}` : ''}`;
       for (const p of [...squad, ...advs, ...cands]) app.portraits.want(p.id);

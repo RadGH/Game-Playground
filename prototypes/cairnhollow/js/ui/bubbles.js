@@ -11,7 +11,7 @@ export function createBubbles(app) {
     talk(t) {
       if (!app.settings.bubbles || app.mode !== 'play' || live.length >= 3) return;
       const a = app.mirror.byId.get(t.a); if (!a || (Math.floor(a.cell / 1600) > app.level)) return;
-      const el = document.createElement('div'); el.style.opacity = 0; el.className = 'ch-bubble' + (t.topic === 'romance' && t.good ? ' love' : !t.good ? ' bad' : '');
+      const el = document.createElement('div'); el.style.opacity = 0; el.style.visibility = 'hidden'; el.className = 'ch-bubble' + (t.topic === 'romance' && t.good ? ' love' : !t.good ? ' bad' : '');
       layer.append(el);
       live.push({ talk: t, i: -1, t: 0, el });
     },
@@ -22,14 +22,14 @@ export function createBubbles(app) {
         b.t -= dt;
         if (b.t <= 0) { b.i++; b.t = LINE; if (b.i >= b.talk.lines.length) { b.el.remove(); live.splice(k, 1); continue; } const l = b.talk.lines[b.i], p = app.mirror.byId.get(l.who); b.el.innerHTML = `<b>${esc(p?.short || '')}:</b> ${esc(l.text)}`; b.who = l.who; }
         const pos = app.people.posOf(b.who);
-        if (!pos) { b.el.style.opacity = 0; continue; }
+        if (!pos) { b.el.style.opacity = 0; b.el.style.visibility = 'hidden'; continue; }
         const p = app.mirror.byId.get(b.who);
         v.set(pos[0], pos[1] + (p?.look?.scale?.[0] || 1) * 1.95, pos[2]).project(cam);
         let x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H;
-        const off = v.z > 1 || x < -50 || x > W + 50 || y < 0 || y > H;
+        const off = v.z > 1 || x < 100 || x > W - 100 || y < 150 || y > H - 120;
         for (const q of placed) if (Math.abs(q[0] - x) < 170 && Math.abs(q[1] - y) < 44) y = q[1] - 46;
         placed.push([x, y]);
-        b.el.style.left = `${x}px`; b.el.style.top = `${y}px`; b.el.style.opacity = off || app.windows.count() ? 0 : 1;
+        b.el.style.left = `${x}px`; b.el.style.top = `${y}px`; const hide = off || app.windows.count() > 0 || app.inspect.isOpen() && W < 760; b.el.style.opacity = hide ? 0 : 1; b.el.style.visibility = hide ? 'hidden' : 'visible';
       }
     },
   };

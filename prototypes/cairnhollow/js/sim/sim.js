@@ -469,6 +469,9 @@ export function createSim(data, T) {
     choose({ card, choice }) { return { ok: resolve(S, card, choice) }; },
     mode({ mode }) { S.mode = mode === 'normal' ? 'normal' : 'calm'; return { ok: true }; },
     rename({ name }) { S.name = String(name || '').slice(0, 28) || S.name; return { ok: true }; },
+    // testing / the screen walk / the card picture: add to the stores, jump to an hour
+    give({ stock = {} }) { for (const [k, v] of Object.entries(stock)) if (k in S.stock) S.stock[k] += v; recount(); return { ok: true }; },
+    hour({ h }) { S.day = Math.floor(S.day) + (h / 24); return { ok: true }; },
     // testing / the screen walk: start a story now
     story({ ev }) { const map = { raiders: () => raise(S, 'raiders', { n: 3, cost: { coins: 30 } }), lurkers: () => raise(S, 'lurkers', { n: 2, breach: [], cost: { stone: 3 } }) }; const c = map[ev] ? map[ev]() : raise(S, ev, ev === 'migrants' ? { n: 3 } : null); return { ok: !!c }; },
   };

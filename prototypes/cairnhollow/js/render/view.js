@@ -98,9 +98,10 @@ export function createView({ canvas, settings }) {
     sun.position.set(MAPW / 2 + sx * 90, GROUND * LEVEL + (dayUp ? sy : 0.5) * 110, MAPD / 2 - 40);
     skyU.uSun.value.set(sx, Math.sin(ang), -0.3);
     sun.color.copy(dayUp ? tmp[2] : C('#8a9ad8'));
-    sun.intensity = dayUp ? 2.3 * lum : 0.45;
-    hemi.intensity = 0.55 + 0.6 * lum;
-    hemi.color.copy(tmp[0]).lerp(C('#ffffff'), 0.55);
+    sun.intensity = dayUp ? 2.3 * Math.max(0.45, lum) : 0.85;
+    hemi.intensity = 0.95 + 0.4 * lum;
+    renderer.toneMappingExposure = 1.25 + (1 - Math.min(1, lum)) * 0.35;
+    hemi.color.copy(tmp[0]).lerp(C(lum < 0.5 ? '#aab8e8' : '#ffffff'), lum < 0.5 ? 0.7 : 0.55);
     night = 1 - Math.min(1, lum);
     return { night, lum, hour: h };
   }

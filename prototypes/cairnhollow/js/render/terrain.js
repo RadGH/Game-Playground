@@ -19,7 +19,7 @@ const LOOK = {
   [M.WALL]: ['stone', 1.8, [1, 0.97, 0.92]], [M.RUBBLE]: ['rock', 1.2, [0.8, 0.75, 0.7]],
   [M.TIMBER]: ['timber', 1.6, [1.05, 0.95, 0.85]], [M.LIVEWOOD]: ['wood', 1.4, [1.15, 1.3, 0.95]], [M.ROOF]: ['wood', 1.2, [1.1, 0.88, 0.72]],
 };
-const GRASS = ['soil', 3.2, [0.5, 0.84, 0.34]], ROAD = ['leather', 2.4, [0.9, 0.85, 0.78]], ASH = ['ash', 1.6, [0.7, 0.62, 0.6]], FLOOR = ['dark-stone', 2.2, [1.0, 0.94, 0.86]], DUG = ['rock', 1.8, [0.86, 0.76, 0.66]], CAP = ['rock', 2.0, [0.86, 0.76, 0.66]];
+const GRASS = ['soil', 3.2, [0.5, 0.84, 0.34]], ROAD = ['leather', 2.4, [0.9, 0.85, 0.78]], ASH = ['ash', 1.6, [0.7, 0.62, 0.6]], FLOOR = ['dark-stone', 2.2, [1.0, 0.94, 0.86]], DUG = ['rock', 1.8, [0.86, 0.76, 0.66]], CAP = ['rock', 2.0, [0.86, 0.76, 0.66]], PLANKS = ['wood', 1.6, [1.05, 0.92, 0.8]];
 
 function hash3(x, y, z) { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 
@@ -133,6 +133,7 @@ export async function createTerrain({ scene, mirror, quality = 'medium' }) {
         let tl = look;
         if (roof) tl = roofLook;
         else if (above >= 0 && !natural) tl = look;
+        else if (above >= 0 && g.room[above] && g.top[z * W + x] > y + 1 && (m === M.SOIL || m === M.SAND)) tl = PLANKS;
         else if (above >= 0) { const fl = g.flags[above]; const under = g.top[z * W + x] > y + 1; if (fl & FL.ROAD) tl = ROAD; else if (fl & FL.ASH) tl = ASH; else if (fl & FL.GRASS) tl = GRASS; else if (m !== M.SOIL && m !== M.SAND) tl = g.room[above] ? FLOOR : under || y < GROUND ? DUG : look; }
         // corner shade: darker where the next level up is solid round the corner
         const ao = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sz]) => { let n = 0; if (solid(x + (sx > 0 ? 1 : -1), y1, z)) n++; if (solid(x, y1, z + (sz > 0 ? 1 : -1))) n++; if (solid(x + (sx > 0 ? 1 : -1), y1, z + (sz > 0 ? 1 : -1))) n++; return 1 - n * 0.14; });

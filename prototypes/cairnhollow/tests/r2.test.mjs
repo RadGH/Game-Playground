@@ -54,3 +54,21 @@ test('cloud saves: each copy says what it holds and when the game last saved it,
   assert.equal(describeSaves({ index: '{broken' }).playedAt, 0);
   assert.equal(describeSaves({ index: JSON.stringify([{ slot: 'x', name: 'New' }]) }).playedAt, 0, 'a save with no time of its own is not "newer"');
 });
+
+test('the chronicle closes a chapter each season, written from what happened', async () => {
+  const { raise, resolve } = await import('../js/sim/events.js');
+  const sim = createSim(loadData(), tuning({ dayTicks: 300 })); sim.newGame({ seed: 12 });
+  const S = sim.S;
+  const a = S.people[0], b = S.people[1]; a.partner = b.id; b.partner = a.id;
+  const card = raise(S, 'wedding', { a, b, cost: { meals: 8, drink: 8 } }); resolve(S, card.id, 'small');
+  for (let i = 0; i < 7 * 300; i++) { sim.step(); for (const c of S.cards.slice()) resolve(S, c.id, c.choices.find(x => x.ok).id); }
+  assert.ok(S.chronicle.length >= 1, 'a season has closed');
+  const ch = S.chronicle[0];
+  assert.equal(ch.name, 'Spring, year 1');
+  assert.ok(ch.weddings === 1 && /There was a wedding\./.test(ch.text), ch.text);
+  assert.ok(ch.events.some(e => /married/.test(e.text)));
+  assert.ok(new RegExp(`${['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][ch.to.pop] || ch.to.pop} souls`).test(ch.text), 'the opening line agrees with the numbers');
+  const book = sim.chronicle(); assert.ok(book[book.length - 1].open);
+  const sv = JSON.parse(JSON.stringify(sim.save())); const sim2 = createSim(loadData(), tuning()); sim2.load(sv);
+  assert.deepEqual(sim2.S.chronicle, S.chronicle);
+});

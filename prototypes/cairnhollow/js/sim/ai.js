@@ -14,7 +14,11 @@ export const isEvening = S => { const h = hourOf(S); return h >= 17 && h < 23; }
 const dist = (a, b) => Math.hypot(xOf(a) - xOf(b), zOf(a) - zOf(b)) + Math.abs(yOf(a) - yOf(b)) * 2;
 const near = (a, b, r) => dist(a, b) <= r;
 
-export function log(S, text, kind = 'info', cell = -1, who = 0) { S.log.push({ day: S.day, text, kind, cell, who }); if (S.log.length > 160) S.log.shift(); S.newLog.push(S.log[S.log.length - 1]); }
+export function log(S, text, kind = 'info', cell = -1, who = 0) {
+  S.log.push({ day: S.day, text, kind, cell, who }); if (S.log.length > 160) S.log.shift(); S.newLog.push(S.log[S.log.length - 1]);
+  // the season's weighty lines, for the chronicle (js/sim/chronicle.js)
+  if (kind !== 'info' && kind !== 'visitor') { (S.logAll ||= []).push({ n: S.logCount = (S.logCount || 0) + 1, day: S.day, text, kind }); if (S.logAll.length > 300) S.logAll.shift(); }
+}
 export function fx(S, t, cell, extra = {}) { S.fx.push({ t, cell, ...extra }); }
 
 // ------------------------------------------------------------------ getting there

@@ -1,6 +1,15 @@
 {
   "entries": [
     {
+      "id": "2026-12-25-fixes",
+      "date": "2026-12-25",
+      "title": "Steadier skyline, a crane that turns the right way",
+      "items": [
+        "Fixed: on the Skyline sites the street lines flickered through the paved ground round the towers.",
+        "Fixed: the crane's left and right were swapped on some sites. Left now swings the jib to the left as you see it, wherever the camera is."
+      ]
+    },
+    {
       "id": "2026-12-25-north-stand",
       "date": "2026-12-25",
       "title": "A real North Stand, and machines that turn",

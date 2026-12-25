@@ -26,3 +26,11 @@ export function swingPlan(c, target, normal = [0, 0, 0], power = 1, g = 9.81) {
 }
 /** A point of the swing: a = +theta at the pull-back, 0 at the target, -theta at the far end. */
 export const arcPoint = (p, a) => [p.pivot[0] + p.back[0] * p.len * Math.sin(a), p.pivot[1] - p.len * Math.cos(a), p.pivot[2] + p.back[1] * p.len * Math.sin(a)];
+
+/** Which way to turn a crane so its jib tip moves the way the player pressed AS SEEN ON SCREEN (R4, report #329: "Crane
+ *  is inverted. Left arrow rotates to the right"). `dir` -1 = left, 1 = right on screen; `angle` the jib's angle (rad,
+ *  tip at [cos, sin] x radius in x / z); `right` the camera's right vector [x, y, z]. Returns the slew to send. */
+export function slewForScreen(dir, angle, right) {
+  const along = -Math.sin(angle) * right[0] + Math.cos(angle) * right[2];   // how far a positive slew moves the tip to the right
+  return dir * (along < 0 ? -1 : 1);
+}

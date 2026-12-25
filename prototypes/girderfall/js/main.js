@@ -433,7 +433,7 @@ async function boot() {
       case 'remove': { const s = selData(); if (!s) return false; if (s.kind === 'charge' && !s.data.armed) { send({ type: 'unplace', id: s.id }).then(kinds => { if (kinds) { for (const k of kinds) J.kit.refund(k); screens.tools(); screens.money(); } }); pick(null); return true; } if (s.kind === 'rope' && s.data.placed && !s.data.used) { send({ type: 'unrope', id: s.id }).then(ok => { if (ok) { J.kit.refund('rope'); screens.tools(); screens.money(); } }); pick(null); return true; } return false; }
       case 'cut': { const s = selData(); if (s?.kind !== 'rope') return false; J.acted = true; send({ type: 'cut', id: s.id }); pick(null); return true; }
       case 'winch': { const s = selData(); if (s?.kind !== 'rope') return false; const on = data.on !== false && data.on !== 'false'; send({ type: 'winch', id: s.id, dir: on ? Number(data.dir) : 0 }); audio.motor(on); if (on) J.acted = true; return true; }
-      case 'crane': { const s = selData(); if (s?.kind !== 'crane') return false; const on = data.on !== false && data.on !== 'false'; if (on && !app.sandbox && J.kit.left() <= 0) { audio.deny(); toast('No money left for crane time'); return false; } const ax = k => (data[k] != null ? (on ? Number(data[k]) : 0) : undefined); send({ type: 'crane', id: s.id, slew: ax('slew'), hoist: ax('hoist'), trolley: ax('trolley') }); audio.motor(on); return true; }
+      case 'crane': { const s = selData(); if (s?.kind !== 'crane') return false; const on = data.on !== false && data.on !== 'false'; if (on && !app.sandbox && J.kit.left() <= 0) { audio.deny(); toast('No money left for crane time'); return false; } const ax = k => (data[k] != null ? (on ? Number(data[k]) : 0) : undefined), sl = ax('slew'); send({ type: 'crane', id: s.id, slew: sl ? view.craneSlew(s.id, sl) : sl, hoist: ax('hoist'), trolley: ax('trolley') }); audio.motor(on); return true; }
       case 'power': { if (app.sel?.kind === 'vehicle') { app.power = Math.max(0, Math.min(POWERS.length - 1, app.power + Number(data.d))); audio.tick(Number(data.d) > 0); screens.ctx(selData()); return true; } app.power = Math.max(0, Math.min(POWERS.length - 1, app.power + Number(data.d))); audio.tick(Number(data.d) > 0); if (app.aim && app.sel?.kind === 'crane') aimAt(app.aim, true); screens.ctx(selData()); return true; }
       case 'swing': {
         const s = selData(); if (s?.kind !== 'crane' || J.result) return false;
@@ -490,7 +490,7 @@ async function boot() {
       if (sig !== heldKeys && !screens.holding()) {
         heldKeys = sig;
         if (s?.kind === 'vehicle') { /* driven below */ }
-        else if (s?.kind === 'crane') { const on = !!(ax.x || ax.y || ax.lift) && (app.sandbox || J.kit.left() > 0); link.act({ type: 'crane', id: s.id, slew: on ? -ax.x : 0, trolley: on ? ax.y : 0, hoist: on ? -ax.lift : 0 }); audio.motor(on); }
+        else if (s?.kind === 'crane') { const on = !!(ax.x || ax.y || ax.lift) && (app.sandbox || J.kit.left() > 0); if (!ax.x) app.slewDir = 0; else if (!app.slewDir) app.slewDir = view.craneSlew(s.id, 1); link.act({ type: 'crane', id: s.id, slew: on ? ax.x * app.slewDir : 0, trolley: on ? ax.y : 0, hoist: on ? -ax.lift : 0 }); audio.motor(on); }
         else if (s?.kind === 'rope') { link.act({ type: 'winch', id: s.id, dir: ax.x }); audio.motor(!!ax.x); if (ax.x) J.acted = true; }
       }
       // a machine that is picked is driven: the stick (or W A S D, or the left stick of a controller) moves it, the second stick its boom

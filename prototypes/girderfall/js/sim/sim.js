@@ -679,6 +679,10 @@ export function createSim(J, { materials, tools, tuning }) {
     emit({ type: 'vehicle', id: v.id, kind: v.kind, piece: pc.id, head: v.head?.id || 0, crane: v.crane?.id || null, ball: v.crane?.ball.id || 0 });
     return v;
   }
+  // (how fast a machine's turn rate builds: full turn in about a third of a second; and the most its tracks can twist it
+  // against drag, from its push at the end of the tracks over its turning inertia: push x half length / (mass x k^2))
+  const turnAccel = D => D.turnAccel ?? D.turn * 3;
+  const turnPush = D => D.turnPush ?? (D.push * D.size[0] / 2) / (D.mass * (D.size[0] ** 2 + D.size[2] ** 2) / 12);
   const boxDist = (pc, w) => { const l = toLocal(pc, w); return Math.hypot(Math.max(0, Math.abs(l[0]) - pc.size[0] / 2), Math.max(0, Math.abs(l[1]) - pc.size[1] / 2), Math.max(0, Math.abs(l[2]) - pc.size[2] / 2)); };
   /** Does any corner (or the middle) of piece b come within `reach` of piece a's box? */
   const touches = (a, b, reach) => { const h = b.size; if (boxDist(a, posOf(b.body)) < reach) return true; for (let i = 0; i < 8; i++) if (boxDist(a, toWorld(b, [(i & 1 ? 0.5 : -0.5) * h[0], (i & 2 ? 0.5 : -0.5) * h[1], (i & 4 ? 0.5 : -0.5) * h[2]])) < reach) return true; return false; };
@@ -718,7 +722,16 @@ export function createSim(J, { materials, tools, tuning }) {
         v.cmd = (v.cmd || 0) + Math.max(-D.accel * H, Math.min(D.accel * H, want - (v.cmd || 0)));
         const nv = vf + Math.max(-pa, Math.min(pa, v.cmd - vf));
         // (heading grows to the right of the way it faces; turning about the up axis the other way)
-        const wy = auto ? 0 : -I.steer * D.turn * (D.wheels ? Math.max(-1, Math.min(1, nv / 2.5)) : 1), ny = ang[1] + Math.max(-5 * H, Math.min(5 * H, wy - ang[1]));
+        // Tracks turn on the spot (one runs forward, the other back): the turn rate asked for builds up at the machine's
+        // turnAccel and is then HELD against the drag of the ground and the rubble, up to the torque its tracks have
+        // (turnPush, rad/s2, from its push: a wall it cannot turn against still stops it). The old rule only nudged the
+        // spin by 5 rad/s2 a step, which the ground's drag ate: the robot turned at 7 degrees a second (R3).
+        // Wheels (the truck) only turn while rolling.
+        const wy = auto ? 0 : -I.steer * D.turn * (D.wheels ? Math.max(-1, Math.min(1, nv / 2.5)) : 1);
+        v.yaw = (v.yaw || 0) + Math.max(-turnAccel(D) * H, Math.min(turnAccel(D) * H, wy - (v.yaw || 0)));
+        // (what the ground's drag takes off each step is won back by a small trim, never more than half the rate again)
+        v.trim = Math.abs(v.yaw) < 1e-3 ? 0 : Math.max(-0.5 * Math.abs(v.yaw), Math.min(0.5 * Math.abs(v.yaw), (v.trim || 0) + (v.yaw - ang[1]) * 0.12));
+        const grip = turnPush(D) * H, ny = ang[1] + Math.max(-grip, Math.min(grip, v.yaw + v.trim - ang[1]));
         if (on || auto) bi.ActivateBody(v.pc.bodyId);
         bi.SetLinearAndAngularVelocity(v.pc.bodyId, V([fx * nv + lx * 0.7, vel[1], fz * nv + lz * 0.7]), V2([ang[0] * 0.92, ny, ang[2] * 0.92]));
       }

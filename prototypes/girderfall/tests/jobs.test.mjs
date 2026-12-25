@@ -11,7 +11,8 @@ import { VEHICLES_ON } from '../js/rules/vehicles.js';
 
 test('every job has a plan', () => { for (const j of jobs) assert.equal(typeof SOLUTIONS[j.id], 'function', j.id); });
 // R2 (owner): every job with a machine can also be won "the regular way", with explosives only
-const twoWays = j => VEHICLES_ON && !!j.site.vehicles;
+// (R3: a site whose machine is its tower crane, Cold Store and Boiler House, counts too: both ways are played)
+const twoWays = j => VEHICLES_ON && (!!j.site.vehicles || (!!j.site.cranes && !!BLAST_SOLUTIONS[j.id]));
 test('every job with a machine has an explosives-only plan and the kit for it', () => {
   for (const j of jobs.filter(twoWays)) { assert.equal(typeof BLAST_SOLUTIONS[j.id], 'function', j.id); assert.ok(['charge', 'cutter', 'blast'].some(t => j.tools[t] > 0), `${j.id}: explosives in the kit`); }
 });

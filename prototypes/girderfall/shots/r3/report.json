@@ -1,0 +1,102 @@
+{
+ "when": "2026-12-25T19:40:43.361Z",
+ "checks": [
+  {
+   "ok": true,
+   "what": "the card names the high-reach excavator and both ways",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "no robot on the card",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "one machine on site: the excavator",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "its marker shows",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "picked by a tap",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "the sticks show",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "stick right: it turns right (clockwise from above) at a clear rate",
+   "extra": "0.70 rad/s (asked 0.70)"
+  },
+  {
+   "ok": true,
+   "what": "on the spot",
+   "extra": "0 m"
+  },
+  {
+   "ok": true,
+   "what": "the camera swings round with the turn",
+   "extra": "camera -1.32 rad for a 1.37 rad turn"
+  },
+  {
+   "ok": true,
+   "what": "the camera settles behind it",
+   "extra": "0.00 rad off"
+  },
+  {
+   "ok": true,
+   "what": "stick left: it turns back the other way",
+   "extra": "-0.70 rad/s"
+  },
+  {
+   "ok": true,
+   "what": "the shears are on the column",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "the shears cut the tall column in two",
+   "extra": "364 -> 368 pieces, stand 100% standing"
+  },
+  {
+   "ok": true,
+   "what": "no sideways scroll",
+   "extra": ""
+  },
+  {
+   "ok": true,
+   "what": "no page errors",
+   "extra": ""
+  }
+ ],
+ "right": {
+  "rate": 0.702,
+  "camTurn": -1.317,
+  "moved": 0,
+  "lagAfter": 0.23
+ },
+ "left": {
+  "rate": -0.701
+ },
+ "afterCut": {
+  "standing": 1,
+  "spent": 319.3333333333428,
+  "pieces": [
+   364,
+   368
+  ]
+ },
+ "frames": {
+  "median": 16.7,
+  "p90": 16.7
+ },
+ "errors": []
+}

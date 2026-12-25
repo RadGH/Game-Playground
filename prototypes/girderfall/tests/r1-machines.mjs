@@ -16,7 +16,7 @@ const tags = process.argv.includes('--phone') ? ['phone'] : process.argv.include
 const MACHINES = {
   dozer: { job: 'dock-row', id: 'dozer' },
   excavator: { job: 'yard-works', id: 'digger' },
-  robot: { job: 'stad-stand', id: 'robot' },
+  robot: { job: 'mach-deck', id: 'robot' },
   crawler: { job: 'stad-hall', id: 'ball' },
   truck: { job: 'dock-quay', id: 'truck' },
 };
@@ -82,7 +82,7 @@ for (const tag of tags) {
     const nearestPart = (id, test) => page.evaluate(([id, src]) => { const A = window.gameEye.app, v = A.view.extras.vehicles.find(x => x.id === id), f = new Function('p', `return (${src})(p)`); let best = null, bd = 1e9; for (const p of A.view.pieces.values()) { if (!f(p)) continue; const d = Math.hypot(p.pos[0] - v.at[0], p.pos[2] - v.at[2]); if (d < bd) { bd = d; best = p.pos.slice(); } } return best; }, [id, test.toString()]);
     const face = (id, at, ms = 5000) => page.evaluate(async ([id, at, ms]) => {
       const A = window.gameEye.app, t0 = performance.now();
-      while (performance.now() - t0 < ms) { const v = A.view.extras.vehicles.find(x => x.id === id); let da = Math.atan2(at[2] - v.at[2], at[0] - v.at[0]) - v.heading; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) < 0.04) break; A.link.act({ type: 'drive', id, steer: Math.max(-1, Math.min(1, -da * 3)), throttle: 0 }); await new Promise(r => setTimeout(r, 50)); }
+      while (performance.now() - t0 < ms) { const v = A.view.extras.vehicles.find(x => x.id === id); let da = Math.atan2(at[2] - v.at[2], at[0] - v.at[0]) - v.heading; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) < 0.04) break; A.link.act({ type: 'drive', id, steer: Math.max(-1, Math.min(1, da * 3)), throttle: 0 }); await new Promise(r => setTimeout(r, 50)); }
       A.link.act({ type: 'drive', id, steer: 0, throttle: 0 });
     }, [id, at, ms]);
 

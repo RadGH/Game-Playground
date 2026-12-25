@@ -54,3 +54,41 @@ test('a cut mast that leans slowly counts as moving until it settles', async () 
   assert.ok(r.early && r.early.t > lastMoving + QUIET_FOR - 0.3, 'judged only after it settled');
   sim.destroy();
 });
+
+// ---- turning (owner on North Stand: "the vehicle can't really turn"). The old rule nudged the spin by 5 rad/s2 a step
+// and the ground's drag ate it: the robot turned at 0.12 rad/s on the flat (7 degrees a second, asked 1.7) and not at
+// all in rubble. Tracks now hold the turn rate asked for, on the spot, with their own torque.
+import { run } from './helpers.mjs';
+import { VEHICLES, VEHICLE_ORDER } from '../js/rules/vehicles.js';
+const unwrap = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+// light rubble: concrete lumps (0.5-0.8 m) strewn round the machine, touching its sides and ends
+const rubble = D => { const out = []; let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, L = D.size[0] / 2, W = D.size[2] / 2;
+  for (let i = 0; i < 28; i++) { const a = r() * Math.PI * 2, k = 1 + r() * 0.6, e = 0.5 + r() * 0.3; out.push({ m: 'concrete', size: [e, e * 0.7, e * 0.9], at: [Math.cos(a) * (L + 0.5) * k, e * 0.4, Math.sin(a) * (W + 0.5) * k], mass: e * e * e * 0.63 * 2300 }); }
+  return out; };
+async function turnRate(kind, { steer = 1, throttle = 0, withRubble = false } = {}) {
+  const D = VEHICLES[kind], sim = await newSim(); sim.load({ buildings: [], loose: withRubble ? rubble(D) : [], vehicles: [{ id: 'v', kind, at: [0, 0], angle: 0 }] }); sim.drain(); run(sim, 1.5);
+  const v = sim.state.vehicles.get('v'), p0 = sim.pieceAt(v.pc.id).at; let h = v.heading, tot = 0; const per = [];
+  sim.act({ type: 'drive', id: 'v', steer, throttle }); run(sim, 0.5); h = v.heading;
+  for (let s = 0; s < 4; s++) { let part = 0; run(sim, 0.75, () => { const d = unwrap(h, v.heading); part += d; h = v.heading; }); per.push(part / 0.75); tot += part; }
+  const p1 = sim.pieceAt(v.pc.id).at; sim.destroy();
+  return { rate: tot / 3, per, moved: Math.hypot(p1[0] - p0[0], p1[2] - p0[2]) };
+}
+for (const kind of VEHICLE_ORDER.filter(k => !VEHICLES[k].wheels)) {
+  test(`${VEHICLES[kind].name}: turns on the spot at a steady rate, on the flat and in light rubble`, async () => {
+    const D = VEHICLES[kind];
+    for (const withRubble of [false, true]) {
+      const r = await turnRate(kind, { withRubble }), where = withRubble ? 'in rubble' : 'on the flat';
+      assert.ok(Math.abs(r.rate) > D.turn * 0.9, `${where}: ${Math.abs(r.rate).toFixed(2)} rad/s (asked ${D.turn})`);
+      assert.ok(Math.max(...r.per.map(Math.abs)) - Math.min(...r.per.map(Math.abs)) < D.turn * (withRubble ? 0.25 : 0.12), `${where}: steady (${r.per.map(x => x.toFixed(2)).join(', ')})`);
+      assert.ok(r.moved < 0.6, `${where}: on the spot (moved ${r.moved.toFixed(2)} m)`);
+    }
+    const half = await turnRate(kind, { steer: 0.5 });
+    assert.ok(Math.abs(half.rate) > D.turn * 0.42 && Math.abs(half.rate) < D.turn * 0.58, `half stick, half the rate (${Math.abs(half.rate).toFixed(2)})`);
+    const right = await turnRate(kind, { steer: 1 }), left = await turnRate(kind, { steer: -1 });
+    assert.ok(Math.sign(right.rate) === -Math.sign(left.rate), 'left and right turn opposite ways');
+  });
+}
+test('the dump truck (wheels) only turns while it rolls', async () => {
+  assert.ok(Math.abs((await turnRate('truck')).rate) < 0.02, 'no turn standing still');
+  assert.ok(Math.abs((await turnRate('truck', { throttle: 1 })).rate) > VEHICLES.truck.turn * 0.7, 'turns while rolling');
+});

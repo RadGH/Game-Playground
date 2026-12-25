@@ -1,6 +1,6 @@
 # Girderfall
 
-**Status:** R2 built 2026-12-25 (not published: the lead publishes): the Customs Shed is replaced by the **Customs House** (seven storeys of brick on a steel frame, a 30 m clock tower, a loading dock; the high-reach excavator's shears or cutters + charges), and **every job with a machine can also be won with explosives only** (22 jobs, the Machine Yard included; both ways are tested, star lines fair to both). R1 stage 5 (2026-12-25): The driven machines are ON (bulldozer, high-reach excavator, demolition robot, ball-and-chain crane on tracks, dump truck): pick one and drive it with a chase camera (touch sticks + Work, keys, controller), hire by the second. 45 jobs in seven chapters (First Jobs 10, Docklands 6, Rail Yards 6, Stadium Quarter 6, Power Station 6, Skyline 5, Machine Yard 6 — machines first, explosives as well). Skyscrapers have a curtain wall (mirror glass, mullions that fade with distance, lit crowns) and the city stays lower round them; a sandbox-only site, Skyscraper Yard. Earlier R1 stages: cutters + Line / Whole floor, rendered job cards, the aimed wrecking ball, five chapters, 50-storey towers, quick replays.
+**Status:** R3 built 2026-12-25 (not published: the lead publishes): the tracked machines **turn on the spot** at their full rate, on the flat and in rubble (the robot turned at 7 degrees a second before), and the chase camera swings round with a turn; **North Stand** is a big raked stand (seven rows of seats on steel frames, a cantilever roof, two floodlight pylons) for the high-reach excavator's shears or cutters; every machine job audited for the right machine (Gate Crasher gets the bulldozer, the Arena loses the robot, Cold Store and Boiler House lose an idle bulldozer); a job is never judged "Still standing" on the bang or while something is still leaning (Wait and watch on that card). R2: the Customs Shed is replaced by the **Customs House** (seven storeys of brick on a steel frame, a 30 m clock tower, a loading dock; the high-reach excavator's shears or cutters + charges), and **every job with a machine can also be won with explosives only** (22 jobs, the Machine Yard included; both ways are tested, star lines fair to both). R1 stage 5 (2026-12-25): The driven machines are ON (bulldozer, high-reach excavator, demolition robot, ball-and-chain crane on tracks, dump truck): pick one and drive it with a chase camera (touch sticks + Work, keys, controller), hire by the second. 45 jobs in seven chapters (First Jobs 10, Docklands 6, Rail Yards 6, Stadium Quarter 6, Power Station 6, Skyline 5, Machine Yard 6 — machines first, explosives as well). Skyscrapers have a curtain wall (mirror glass, mullions that fade with distance, lit crowns) and the city stays lower round them; a sandbox-only site, Skyscraper Yard. Earlier R1 stages: cutters + Line / Whole floor, rendered job cards, the aimed wrecking ball, five chapters, 50-storey towers, quick replays.
 **Play:** http://localhost:8401/prototypes/girderfall/ on this PC (LAN http://192.168.1.111:8401/prototypes/girderfall/); live at https://games.radgh.com/girderfall/ once published.
 **Next:** R1 checks on a real iPhone (the machines on touch); a pile driver and a cherry picker (not built: see Chapters and machines); then R1b in docs/PLAN.md. Checklist `agent/girderfall-checklist.md`.
 **Parked:** cloud saves and the shared account (R4), ropes that wrap round corners (R2), a physical iPhone check (every browser check was Chromium at phone size on this PC).
@@ -8,7 +8,32 @@
 A 3D demolition game with real physics. Owner request, rulings and the round plan: [docs/PLAN.md](docs/PLAN.md); research:
 [docs/BRAINSTORM.md](docs/BRAINSTORM.md); tuning history: [docs/feel-log.md](docs/feel-log.md).
 
-## Chapters and machines (R1, R2)
+## Chapters and machines (R1, R2, R3)
+
+- **Turning (R3, owner 12-25: "the vehicle can't really turn")**: a tracked machine's turn rate builds up at `turnAccel`
+  (default: full turn in a third of a second) and is then held against the drag of the ground and rubble with the torque
+  of its tracks (`turnPush` = push x half length / turning inertia; a small trim wins back what the drag takes each step).
+  Before, the sim only nudged the spin by 5 rad/s2 a step and the drag ate most of it: turn on the spot, measured in node
+  (rad/s, asked → before → after): robot 1.7 → 0.12 (0 in light rubble) → 1.70 (1.66 in rubble); bulldozer 0.95 → 0.89
+  → 0.95; excavator 0.7 → 0.64 → 0.70; ball crane 0.6 → 0.55 → 0.60. The dump truck (wheels) turns only while rolling.
+  The chase camera now follows the heading while the machine turns on the spot too, not only while it drives.
+  `tests/r3.test.mjs` checks every tracked machine on the flat and in light rubble.
+- **North Stand (R3)** (`stad-stand`, id kept): eight steel frames 4 m apart, each a stepped raker (one segment per row
+  of terracing) on a short column and the tall column; seven rows of precast terrace units with blue and white seats
+  (they rest on the rakers, not on each other); a cantilever roof of one-piece girders on two rows of 14 m columns,
+  purlins and sheeting, its lip 6.5 m out over the front rows; two lattice floodlight pylons with lit lamp heads (their
+  own goals). Machine: the high-reach excavator from behind (shears on the lower lengths of the tall columns and the
+  pylon legs; the roof folds forward and takes the upper tier, which hangs between the short and the tall column).
+  Explosives: 20 cutters on the same columns and legs. The goal: no more than 45 % of the stand still standing.
+- **Machine audit (R3)**: every machine job matched to its building (bulldozers push low sheds and rubble; the dump truck
+  clears rubble; the robot works small, low, inside jobs; the high-reach excavator takes tall frames; the ball crane
+  masonry and heavy walls). Changed: Gate Crasher (dump truck → bulldozer), the Arena (the robot removed; the ball crane
+  stays), Cold Store and Boiler House (the bulldozer that stood by unused removed; their tower crane is the machine way,
+  and both ways are tested and shown on the card). The table is in `agent/girderfall-checklist.md` (R3).
+- **Judging (R3, owner on Floodlight Masts: "Before it even collapsed I got a game over screen")**: the sim's `quiet`
+  is never longer than the time since the last blast, cut or blow; leaning, turning or creeping parts count as moving; a
+  job is over unwon only after 6 s of quiet and 8 s since the last action; the Still standing card keeps judging for 20 s
+  (Job done if the goals are met after all) and offers Wait and watch.
 
 - **Two ways (R2, owner 2026-12-25: "add some equipment so you can still blow them up the regular way")**: every job with a
   machine on site carries charges / cutters / a blast too. `tests/solutions.mjs` has the machine plan (`MACHINE_SOLUTIONS`,
@@ -41,7 +66,7 @@ A 3D demolition game with real physics. Owner request, rulings and the round pla
   The chase camera sits behind and to the left (three-quarter view) and stands further back on an upright phone.
 - **Not built**: a pile driver and a cherry picker (the brief said if time allows; left off rather than shipped half-done).
 - **Machine Yard** (`mach-*`): six machine jobs (since R2 with explosives as well) — Timber Row (bulldozer), Bus Depot (excavator), Loading Deck
-  (robot), Brick Mill (ball crane), Gate Crasher (dump truck, keep the office), The Whole Fleet (three machines). It is
+  (robot), Brick Mill (ball crane), Gate Crasher (bulldozer since R3, keep the office), The Whole Fleet (three machines). It is
   the seventh chapter, after Skyline, so no chapter that was open before closes.
 - **Skyscraper glass** (`view.js` curtainMesh): tower panes (`curtain: true` from blueprint `tower`) draw with their own
   shader — mirror glass, mullions and transoms drawn per pixel that fade to their average once thinner than a pixel and
@@ -111,7 +136,7 @@ Things worth knowing before changing the physics (each cost an hour):
 
 ## Tests
 
-- `node --test prototypes/girderfall/tests/*.test.mjs` — 133 checks since R2, about 6.5 min (every machine job is played both ways): `rules.test.mjs` (blueprints, joint maths,
+- `node --test prototypes/girderfall/tests/*.test.mjs` — 140 checks since R3 (tests/r3.test.mjs: judging waits for a fall, every tracked machine turns on the spot), about 8 min (every machine job is played both ways): `rules.test.mjs` (blueprints, joint maths,
   breaking up, goals / stars / kit, the save, the job data), `sim.test.mjs` (real Jolt: pushing never breaks a joint and
   hanging does; steel bends and stays bent, concrete snaps; a charge on brick and on steel; fuses; the cutter; glass; rope,
   winch and cut; the crane; the same plan gives the same collapse; knobs are read), `jobs.test.mjs` (every job stands when
@@ -120,6 +145,7 @@ Things worth knowing before changing the physics (each cost an hour):
 - `node prototypes/girderfall/tests/r0-look.mjs [--phone | --desktop] [--only flow,windows,rope,crane,shots,frames]` — a real
   browser: the first job by real touches (and by keys and a mocked controller on the desktop), every window, a rope tied,
   winched and cut, the crane, pictures of the big collapses, frame times. Pictures + `report.json` in `shots/r0/`.
+- `node prototypes/girderfall/tests/r3-look.mjs` — R3 at phone size by real touches: North Stand's card, the excavator picked, turned on the spot both ways with the left stick (rate, on the spot, the camera swinging round), driven round the back, the shears on a tall column. Pictures + `report.json` in `shots/r3/`.
 - `node prototypes/girderfall/tests/r2-look.mjs` — R2 at phone size: the Customs House card (says both ways) and site, Bus
   Depot won by real touches with charges only (no machine driven). Pictures + `report.json` in `shots/r2/`.
 - `node prototypes/girderfall/tests/peek.mjs --job pair --do "<js>" --shots 3` — a quick look at anything.

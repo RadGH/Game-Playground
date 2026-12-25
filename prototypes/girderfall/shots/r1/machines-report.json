@@ -67,71 +67,73 @@
    "errors": []
   },
   "phone": {
-   "when": "2026-12-25T13:48:03.733Z",
+   "when": "2026-12-25T19:44:42.237Z",
    "dozer": {
-    "moved": 25.9,
+    "moved": 21.3,
     "spent": 75,
     "frames": {
      "median": 16.7,
      "p90": 16.7
     },
-    "draws": 80,
-    "tris": 50431,
+    "draws": 86,
+    "tris": 59411,
     "standing": [
-     0.7
+     0.3,
+     0.88,
+     1
     ]
    },
    "excavator": {
     "moved": 2.7,
-    "spent": 166,
+    "spent": 167,
     "frames": {
      "median": 16.7,
      "p90": 16.7
     },
     "draws": 114,
-    "tris": 61083,
+    "tris": 58931,
     "standing": [
-     0.47
+     0.6
     ]
    },
    "robot": {
     "moved": 3.4,
-    "spent": 57,
+    "spent": 34,
     "frames": {
      "median": 16.7,
      "p90": 16.7
     },
-    "draws": 99,
-    "tris": 39329,
+    "draws": 95,
+    "tris": 36453,
     "standing": [
-     0.99
+     0.93
     ]
    },
    "crawler": {
-    "moved": 5.6,
-    "spent": 134,
+    "moved": 5.7,
+    "spent": 115,
     "frames": {
      "median": 16.7,
      "p90": 16.7
     },
     "draws": 84,
-    "tris": 59077,
+    "tris": 56819,
     "standing": [
-     0.91
+     0.9
     ]
    },
    "truck": {
-    "moved": 24.6,
+    "moved": 24.9,
     "spent": 30,
     "frames": {
      "median": 16.7,
      "p90": 16.7
     },
     "draws": 119,
-    "tris": 51235
+    "tris": 51231
    },
    "errors": []
   }
  },
- "when": "2026-12-25T13:52:06.865Z"
+ "when": "2026-12-25T19:44:42.236Z"
 }

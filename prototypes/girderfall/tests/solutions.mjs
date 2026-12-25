@@ -88,12 +88,12 @@ export const MACHINE_SOLUTIONS = {
     g.vact('digger', 'head'); g.wait(2);
     for (let i = 0; i < 30 && !g.verdict().won; i++) { const w = g.parts('shed', pc => pc.tag === 'wall').filter(p => still(g, p)).sort((a, b) => a.home[0] - b.home[0])[0]; if (!w) break; g.armTo('digger', w.home, { work: 0.6 }); }
   },
+  // R3, the big stand: round the back with the excavator, the shears low on the west pylon's two legs on the stand's side
+  // (it falls on to the roof), the tall columns west to east (back row, then the front row between them): the roof folds
+  // forward on to the terraces and the upper tier goes with it; last the east pylon
   'stad-stand'(g) {
-    // in under the tall end with the robot: every column of the back two rows, then charges for what still stands
-    // the robot takes the columns along the open back of the tall step, charges take the row in front of it
-    const back = g.parts('stand', (pc, h) => pc.tag === 'column' && low(h) && h[2] > 6).sort((a, b) => a.home[0] - b.home[0]);
-    for (const c of back) { if (!still(g, c)) continue; g.driveTo('robot', [c.home[0], c.home[2] + 3.4], { near: 0.8, max: 12 }); g.armTo('robot', [c.home[0], 1.1, c.home[2]], { work: 0.7, max: 6 }); }
-    g.placeMany('charge', g.parts('stand', (pc, h) => pc.tag === 'column' && low(h) && h[2] < 6 && h[2] > -3).filter(c => still(g, c)).slice(0, 10)); g.detonate();
+    const cut = list => { for (const c of list) if (still(g, c)) g.armTo('digger', [c.home[0], 2.2, c.home[2]], { work: 0.5 }); };
+    g.vact('digger', 'head'); cut(pylonLegs(g, 'west')); cut(standColumns(g, 8.6)); cut(standColumns(g, 5.6)); cut(pylonLegs(g, 'east'));
   },
   'stad-hall'(g) {
     // three lanes across the front; in each: the boom's end over the front wall, the middle, the back wall
@@ -108,9 +108,8 @@ export const MACHINE_SOLUTIONS = {
     }
   },
   'mach-mill'(g) { ballLanes(g, 'ball', [-3, 3, 0, -1.5, 1.5], -2, 4); },
-  'mach-gate'(g) {
-    for (let k = 0; k < 3 && !g.verdict().won; k++) { g.driveTo('truck', [-34, 0], { near: 1.5, reverse: true, max: 20 }); g.face('truck', [30, 0]); g.driveTo('truck', [30, 0], { near: 2, max: 20 }); }
-  },
+  // R3: the bulldozer (low brick kiosks are bulldozer work; the dump truck is for rubble) along the road, three lanes
+  'mach-gate'(g) { lanes(g, 'dozer', [[-30, 0, 26, 0], [-30, -1.2, 26, -1.2], [-30, 1.2, 26, 1.2]]); },
   'mach-fleet'(g) {
     // the ball crane first (its lanes run past where the bulldozer leaves the store's rubble), then the excavator, then the bulldozer
     ballLanes(g, 'ball', [10, 13, 11.5, 9, 14, 11.5, 10], 10, 4, () => g.verdict().goals[2].met);
@@ -142,7 +141,8 @@ export const BLAST_SOLUTIONS = {
   'yard-works'(g) { g.floor('charge', g.parts('works', (pc, h) => pc.tag === 'column' && low(h))[0]); g.detonate(); },
   'yard-water'(g) { for (const c of g.parts('tank', (pc, h) => pc.tag === 'column' && low(h) && h[0] < 0)) g.place('cutter', c); g.detonate(); },
   'yard-shed'(g) { g.floor('cutter', g.parts('shed', (pc, h) => pc.tag === 'column' && low(h))[0]); wallFeet(g, 'shed', 6); g.detonate(); },
-  'stad-stand'(g) { g.placeMany('charge', g.parts('stand', (pc, h) => pc.tag === 'column' && low(h) && h[2] > -1.6)); g.detonate(); },
+  // R3: cutters on the lower lengths of both rows of tall columns, and on each pylon's two legs on the stand's side
+  'stad-stand'(g) { for (const z of [8.6, 5.6]) g.placeMany('cutter', standColumns(g, z)); for (const b of ['west', 'east']) g.placeMany('cutter', pylonLegs(g, b)); g.detonate(); },
   'stad-hall'(g) { wallFeet(g, 'hall', 6); g.detonate(); },
   'power-hall'(g) { g.placeMany('cutter', g.parts('hall', (pc, h) => pc.tag === 'column' && low(h, 3) && h[2] < 0)); g.detonate(); },
   // ---- R2: the jobs that had no charges at all, and the ones whose kit was a crane
@@ -194,6 +194,9 @@ function ballDown(g, craneId, bid, { swings = 14, y = 5 } = {}) {
     if (!g.swing(craneId, [t[0], Math.max(2.2, t[1]), t[2]], n, 1)) break;
   }
 }
+/** North Stand (R3): the lower lengths of one row of tall columns, west to east; a pylon's two legs on the stand's side. */
+function standColumns(g, z) { return g.parts('stand', (pc, h) => pc.tag === 'column' && h[1] < 7 && Math.abs(h[2] - z) < 0.3).sort((a, b) => a.home[0] - b.home[0]); }
+function pylonLegs(g, bid) { return g.parts(bid, (pc, h) => pc.tag === 'column' && low(h) && h[2] < 9); }
 /** Where rubble lies inside a box [x0, z0, x1, z1] on the ground. */
 function rubbleIn(g, [x0, z0, x1, z1]) { const out = []; for (const pc of g.sim.state.pieces.values()) { if (pc.kind !== 'chunk') continue; const p = g.sim.pieceAt(pc.id).at; if (p[0] > x0 && p[0] < x1 && p[2] > z0 && p[2] < z1 && p[1] < 6) out.push(p); } return out; }
 /** The shears on every steel part of a truss span within 2.3 m of each x (not the cross beams). */

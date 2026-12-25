@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "id": "2026-12-25-north-stand",
+      "date": "2026-12-25",
+      "title": "A real North Stand, and machines that turn",
+      "items": [
+        "The tracked machines now turn on the spot properly: the bulldozer, the excavator, the robot and the ball crane spin round at a steady rate when you push the stick sideways, even in rubble. The robot used to barely turn at all.",
+        "The camera now swings round behind the machine while it turns on the spot, instead of jumping round when you drive off.",
+        "North Stand is rebuilt as a big stadium stand: seven rows of blue seats on steel frames, a cantilever roof reaching out over the front rows, and two floodlight pylons with their lamps lit. Bring it down with the high-reach excavator’s shears from behind, or with cutters.",
+        "Better machines for the job: Gate Crasher now gives you the bulldozer to push the kiosks over, the Arena keeps just the ball crane, and Cold Store and Boiler House no longer park a bulldozer there that could not do anything. Their tower crane is the machine, and their job cards say so."
+      ]
+    },
+    {
       "id": "2026-12-25-wait-for-it",
       "date": "2026-12-25",
       "title": "Wait for it",

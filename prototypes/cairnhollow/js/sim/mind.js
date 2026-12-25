@@ -27,6 +27,7 @@ export function moodOf(S, p) {
   let m = 50;
   for (const n of NEEDS) {
     if (p.kind !== KIND.CITIZEN && (n === 'room' || n === 'faith')) continue;
+    if (p.child && (n === 'room' || n === 'faith' || n === 'drink')) continue;
     const v = Math.round(((p.needs[n] - 50) / 50) * 6 * (w[n] ?? 1));
     if (v) parts.push([NEED_NAMES[n], v]);
     m += v;
@@ -41,11 +42,11 @@ export function moodOf(S, p) {
 export function decayNeeds(S, p, days) {
   const T = S.T;
   const d = (n, k) => { p.needs[n] = Math.max(0, Math.min(100, p.needs[n] - k * days)); };
-  d('food', T.foodDecay); d('drink', T.drinkDecay * (p.race === 'dwarf' ? 1 : 0.8));
+  d('food', T.foodDecay * (p.child ? 0.8 : 1)); if (!p.child) d('drink', T.drinkDecay * (p.race === 'dwarf' ? 1 : 0.8)); else p.needs.drink = Math.max(p.needs.drink, p.needs.food);
   if (p.task?.type !== 'sleep') d('rest', T.restDecay);
   d('fun', T.funDecay * (p.traits.includes('jolly') ? 1.2 : 1));
   d('social', T.socialDecay * (p.stats.charm >= 7 ? 1.3 : p.stats.charm <= 3 ? 0.7 : 1));
-  d('faith', T.faithDecay * (p.stats.faith / 5));
+  if (!p.child) d('faith', T.faithDecay * (p.stats.faith / 5));
   // safety comes back by itself when nothing threatens
   p.needs.safety = Math.min(100, p.needs.safety + 40 * days);
 }
@@ -54,6 +55,14 @@ export function decayNeeds(S, p, days) {
 export function wants(S, p) {
   const out = [];
   const has = k => S.rooms.some(r => r.kind === k && r.works);
+  if (p.child) {
+    const fam = (p.parents || []).some(id => S.people.some(q => q.id === id && !q.gone && q.bed && S.rooms.find(r => r.id === S.items.get(q.bed)?.room)?.kind === 'bedroom'));
+    if (!fam) out.push({ id: 'family_room', text: 'A family bedroom to sleep in' });
+    if (p.needs.food < 40 && S.stock.meals + S.stock.crops < 3) out.push({ id: 'food', text: 'Food in the stores' });
+    if (!S.rooms.some(r => r.works && S.data.rooms.kinds[r.kind]?.social && r.kind !== 'tavern')) out.push({ id: 'play', text: 'A hall or dining hall to play in' });
+    if (p.needs.safety < 40) out.push({ id: 'safety', text: 'To feel safe' });
+    return out;
+  }
   if (p.kind === KIND.CITIZEN) {
     if (!p.bed) out.push({ id: 'bed', text: S.rooms.some(r => r.kind === 'bedroom') ? 'A bed of their own' : 'A bedroom' });
     else { const it = S.items.get(p.bed), room = it && S.rooms.find(r => r.id === it.room); if (room && room.kind !== 'bedroom') out.push({ id: 'own', text: 'A bedroom of their own' }); else if (room && room.quality < 28) out.push({ id: 'better', text: 'A nicer bedroom (more furniture, light)' }); }

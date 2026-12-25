@@ -26,7 +26,9 @@ export function createPeople({ scene, mirror, quality = 'medium', renderer, came
   const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
 
   /** Clothes by what they do: soldiers in guard gear, visitors by who they are, the rest by their best skill. */
-  function jobOf(p) { if (p.squad || p.kind === 'merc') return p.armed ? 'watch' : 'guard'; if (p.noble) return 'noble'; if (p.kind === 'visitor') return p.adventurer ? 'hunter' : (p.seedJob ||= ['trader', 'courier', 'merchant', 'shepherd', 'bard'][p.id % 5]); return p.jobLook || 'villager'; }
+  // a body is rebuilt when the clothes or the face change (grown up, grown old)
+  const sigOf = p => jobOf(p) + '|' + (p.lookV || 0);
+  function jobOf(p) { if (p.child) return 'villager'; if (p.squad || p.kind === 'merc') return p.armed ? 'watch' : 'guard'; if (p.noble) return 'noble'; if (p.kind === 'visitor') return p.adventurer ? 'hunter' : (p.seedJob ||= ['trader', 'courier', 'merchant', 'shepherd', 'bard'][p.id % 5]); return p.jobLook || 'villager'; }
   async function build(e, p) {
     building++;
     try {
@@ -38,7 +40,7 @@ export function createPeople({ scene, mirror, quality = 'medium', renderer, came
       body.group.scale.set(w, h, w);
       body.group.traverse(o => { if (o.isMesh) { o.castShadow = quality !== 'low'; o.receiveShadow = true; } });
       if (e.dropped) { body.dispose?.(); return; }
-      e.body = body; e.sig = jobOf(p); e.clip = null;
+      e.body = body; e.sig = sigOf(p); e.clip = null;
       e.root.add(body.group);
     } catch (err) { console.warn('[cairnhollow] a body failed', err?.message || err); e.failed = true; }
     finally { building--; }
@@ -64,6 +66,8 @@ export function createPeople({ scene, mirror, quality = 'medium', renderer, came
       case 'fun': return (p.id + Math.floor(mirror.day * 24)) % 3 === 0 ? 'dance' : 'sitTalk';
       case 'pray': return 'pray';
       case 'idle': return p.talking ? 'talk' : 'idle';
+      case 'play': return (p.id + Math.floor(mirror.day * 48)) % 3 === 0 ? 'dance' : 'idle';
+      case 'learn': return (p.id + Math.floor(mirror.day * 24)) % 2 ? 'crouch' : 'idle';
       default: return 'idle';
     }
   }
@@ -100,7 +104,7 @@ export function createPeople({ scene, mirror, quality = 'medium', renderer, came
       for (const e of humans) if (!e.want && e.body && !e.keep) { /* keep built bodies unless far over budget */ if ([...P.values()].filter(x => x.body).length > budget + 6) drop(e), e.dropped = false; }
       if (!building) { const n = ranked.find(e => e.want && !e.body && !e.failed); if (n) { if (kit === null) loadKit(); n.dropped = false; build(n, n.p); } }
       // a body changes clothes when the job does (enlisted, hired)
-      for (const e of humans) if (e.body && e.sig !== jobOf(e.p) && !building) { drop(e); e.dropped = false; }
+      for (const e of humans) if (e.body && e.sig !== sigOf(e.p) && !building) { drop(e); e.dropped = false; }
       // place, pose
       const poses = [], ppl = [];
       for (const e of humans) {
@@ -110,6 +114,7 @@ export function createPeople({ scene, mirror, quality = 'medium', renderer, came
         e.root.visible = !e.hidden;
         if (e.body) {
           e.body.group.visible = !e.hidden;
+          { const [sh, sw] = p.look?.scale || [1, 1]; e.body.group.scale.set(sw, sh, sw); }   // children grow day by day
           if (sleeping) { e.body.group.rotation.set(-Math.PI / 2, 0, 0); e.body.group.position.set(0, 0.62, -0.75); } else { e.body.group.rotation.set(0, 0, 0); e.body.group.position.set(0, 0, 0); }
           const c = sleeping ? 'idle' : clipFor(p, e.moving);
           if (c !== e.clip) { try { e.body.play(CLIP[c] || CLIP.idle, 0.25); } catch { e.body.play('Idle_Loop', 0.25); } e.clip = c; }

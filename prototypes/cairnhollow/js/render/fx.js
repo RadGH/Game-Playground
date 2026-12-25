@@ -60,10 +60,12 @@ export function createFx({ scene, view, mirror, data }) {
     burst(kind, cell, extra = {}) {
       if (cell < 0 || yOf(cell) > hidden) return;
       const [x, y, z] = c3(cell);
-      const n = { dug: 14, dig: 4, chop: 5, build: 3, built: 10, steam: 6, collapse: 30, fall: 8, hit: 5, scuffle: 6, fell: 18, train: 2, work: 2 }[kind] || 0;
+      const n = { dug: 14, dig: 4, chop: 5, build: 3, built: 10, steam: 6, collapse: 30, fall: 8, hit: 5, scuffle: 6, fell: 18, train: 2, work: 2, joy: 22 }[kind] || 0;
       for (let i = 0; i < n; i++) {
         if (kind === 'steam') L.puff.add({ x: x + (R() - 0.5) * 1.5, y: y + 0.6, z: z + (R() - 0.5) * 1.5, vx: (R() - 0.5) * 0.6, vy: 1.5 + R(), vz: (R() - 0.5) * 0.6, life: 0, max: 1.8 + R(), r: 0.95, g: 0.97, b: 1, a: 0.55, s: 1.4, grow: 2.2, drag: 0.8 });
         else if (kind === 'hit' || kind === 'scuffle') L.flame.add({ x: x + (R() - 0.5) * 0.6, y: y + 1.1, z: z + (R() - 0.5) * 0.6, vx: (R() - 0.5) * 4, vy: R() * 3, vz: (R() - 0.5) * 4, life: 0, max: 0.3, r: 1, g: 0.85, b: 0.5, a: 1, s: 0.25, drag: 2 });
+        // joy: warm motes rising in a ring (a birth, a coming of age, a gift, a monument raised)
+        else if (kind === 'joy') { const a = (i / 22) * 6.283, rr = 0.5 + R() * 0.6; L.flame.add({ x: x + Math.cos(a) * rr, y: y + 0.4 + R() * 0.8, z: z + Math.sin(a) * rr, vx: Math.cos(a) * 0.25, vy: 0.9 + R() * 0.7, vz: Math.sin(a) * 0.25, life: 0, max: 1.4 + R() * 0.8, r: 1, g: 0.82 + R() * 0.12, b: 0.45 + R() * 0.25, a: 0.95, s: 0.22 + R() * 0.12, drag: 0.6 }); }
         else if (kind === 'built') L.flame.add({ x: x + (R() - 0.5) * 1.6, y: y + R() * 1.5, z: z + (R() - 0.5) * 1.6, vx: 0, vy: 0.8, vz: 0, life: 0, max: 0.9, r: 1, g: 0.9, b: 0.5, a: 0.9, s: 0.25 });
         else {
           const col = kind === 'chop' || kind === 'fell' ? [0.75, 0.55, 0.32] : kind === 'dug' || kind === 'dig' || kind === 'collapse' ? [0.62, 0.56, 0.5] : [0.8, 0.75, 0.68];

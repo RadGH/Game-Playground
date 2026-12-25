@@ -373,6 +373,26 @@
      "label": "Wave them on"
     }
    ]
+  },
+  "funeral": {
+   "title": "A long life ends",
+   "icon": "flower",
+   "weight": 0,
+   "text": "{a} died in their sleep, aged {age}. The town remembers them: their work, their stories, the way they laughed. How shall they be laid to rest?",
+   "choices": [
+    {
+     "id": "feast",
+     "label": "A wake with food and ale ({cost})",
+     "cost": {
+      "meals": 6,
+      "drink": 6
+     }
+    },
+    {
+     "id": "quiet",
+     "label": "A quiet farewell"
+    }
+   ]
   }
  }
 }

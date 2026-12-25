@@ -61,6 +61,10 @@ Owner items (each one is planned into a round below):
 - G20 (R2) Map sizes 40 / 52 / 64 (large is for desktops; phones default to small). A caravan trades for one day; prices are
   each good's base × the caravan's home (cheap 0.7×, dear 1.4×), they pay 80 % and ask 125 %, fame narrows the gap by up to 15 %.
 - G21 (R2) Winter is the 4th season: grain under the sky rests, cave farms do not; −7 for a night under the sky, +3 near a fire.
+- G22 (R3) A year is four seasons (24 days). A childhood takes 36 days for every people (the valley's years run quickly for the young); a
+  child shows the age it would be (a dwarf of 18 is still a child). Couples need a bedroom and food in the stores; at most two small
+  children at a time. Children never fight and are never killed (raiders and beasts pass them by). Calm keeps "nobody dies": the very
+  old leave for kin instead.
 - G19 (R1) Wolves are the Fauna Kit's fal.ai wolf (a creature: allowed); 2-4 of them, they flee at half; a ring of fires (8 wood) keeps them off.
 
 ## §1 The game in one paragraph

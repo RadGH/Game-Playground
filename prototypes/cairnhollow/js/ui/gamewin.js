@@ -14,8 +14,9 @@ export function createGameWindows(app) {
   const M = app.mirror, W = app.windows;
   const personRow = (p, sub) => `<button class="ch-list-row" data-person="${p.id}"><span class="face">${app.portraits.img(p.id) || icon('user', 22)}</span><span class="who"><b>${esc(p.name)}</b><span>${esc(sub)}</span></span>${p.mood != null ? `<i class="ch-moodpip" style="background:${moodColour(p.mood)}" data-tip="Mood ${fmt(p.mood)}"></i>` : ''}</button>`;
   const goPerson = (body) => { body.addEventListener('click', e => { const b = e.target.closest('[data-person]'); if (!b) return; const id = +b.dataset.person; W.closeAll(); const p = M.byId.get(id); app.inspect.open({ kind: p && (p.kind === 'raider' || p.kind === 'lurker') ? 'foe' : 'person', id }); if (p) app.flyTo(p.cell); }); };
-  const TASK = { order: 'Working', eat: 'Eating', drink: 'Drinking', sleep: 'Sleeping', work: 'At work', fun: 'Relaxing', pray: 'Praying', idle: 'Taking a break', flee: 'Running from danger', fight: 'Fighting', guard: 'On guard', visit: 'At the tavern', leave: 'Leaving', raid: 'Raiding', '': 'Walking' };
-  const what = p => p.down ? 'Down, hurt' : (p.job && p.task === 'work' ? ({ farm: 'Farming', brew: 'Brewing', cook: 'Cooking', craft: 'Crafting', serve: 'Serving drinks', music: 'Playing music', heal: 'Minding the sick', train: 'Training' })[p.job] : TASK[p.task] || 'Busy');
+  const TASK = { play: 'Playing', learn: 'Learning a trade', order: 'Working', eat: 'Eating', drink: 'Drinking', sleep: 'Sleeping', work: 'At work', fun: 'Relaxing', pray: 'Praying', idle: 'Taking a break', flee: 'Running from danger', fight: 'Fighting', guard: 'On guard', visit: 'At the tavern', leave: 'Leaving', raid: 'Raiding', '': 'Walking' };
+  const what = p => (p.child ? 'Child · ' : p.elder ? 'Elder · ' : '') + whatNow(p);
+  const whatNow = p => p.down ? 'Down, hurt' : (p.job && p.task === 'work' ? ({ farm: 'Farming', brew: 'Brewing', cook: 'Cooking', craft: 'Crafting', serve: 'Serving drinks', music: 'Playing music', heal: 'Minding the sick', train: 'Training' })[p.job] : TASK[p.task] || 'Busy');
 
   function people(tab = 'citizens') {
     W.open({ id: 'people', title: 'People', size: 'wide', tab, tabs: [{ id: 'citizens', label: 'Citizens' }, { id: 'visitors', label: 'Visitors' }, { id: 'squad', label: 'Soldiers' }],
@@ -38,7 +39,7 @@ export function createGameWindows(app) {
       const foes = M.people.filter(p => (p.kind === 'raider' || p.kind === 'lurker' || p.kind === 'beast') && !p.gone);
       const squad = M.people.filter(p => !p.gone && (p.squad || p.kind === 'merc'));
       const advs = M.visitors().filter(p => p.adventurer);
-      const cands = M.citizens().filter(p => !p.squad).sort((a, b) => b.id - a.id);
+      const cands = M.citizens().filter(p => !p.squad && !p.child).sort((a, b) => b.id - a.id);
       const st = M.squads[0]?.station ?? -1;
       body.innerHTML = `
         <div class="ch-row"><span>Danger</span><b class="${foes.length || M.pendingRaid ? 'bad' : 'good'}">${foes.length ? `${fmt(foes.length)} enemies in the valley` : M.pendingRaid ? 'Raiders come at first light' : 'All quiet'}</b></div>

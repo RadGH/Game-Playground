@@ -95,7 +95,7 @@ export function createHud(app) {
     if (!M.ready) return;
     const c = clock(M.day);
     $('[data-name]').textContent = M.name;
-    $('[data-cal]').innerHTML = `${c.season}, day ${c.dayOfSeason} · ${c.text}${M.weather === 'storm' ? ' · Storm' : ''}`;
+    $('[data-cal]').innerHTML = `${c.year > 1 ? `Year ${c.year}, ` : ''}${c.season}, day ${c.dayOfSeason} · ${c.text}${M.weather === 'storm' ? ' · Storm' : ''}`;
     for (const b of root.querySelectorAll('[data-s]')) b.setAttribute('aria-pressed', String(+b.dataset.s === app.speed));
     const cit = M.citizens(), pop = cit.length, mood = pop ? Math.round(cit.reduce((a, p) => a + (p.mood || 50), 0) / pop) : 0, st = M.stock;
     const food = (st.meals || 0) + (st.crops || 0);

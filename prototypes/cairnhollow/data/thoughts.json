@@ -353,6 +353,72 @@
    "text": "Slept warm by a fire in winter",
    "mood": 3,
    "days": 1
+  },
+  "new_child": {
+   "text": "A new baby: {x}!",
+   "mood": 14,
+   "days": 8
+  },
+  "baby_born": {
+   "text": "A baby was born in town ({x})",
+   "mood": 3,
+   "days": 3
+  },
+  "slept_by_parents": {
+   "text": "Slept safe near their family",
+   "mood": 4,
+   "days": 1
+  },
+  "played": {
+   "text": "Played all afternoon",
+   "mood": 5,
+   "days": 1
+  },
+  "came_of_age": {
+   "text": "Grown up at last",
+   "mood": 10,
+   "days": 6
+  },
+  "child_grown": {
+   "text": "{x} has grown up",
+   "mood": 8,
+   "days": 5
+  },
+  "grown_old": {
+   "text": "Feeling their years",
+   "mood": -2,
+   "days": 6
+  },
+  "elder_stories": {
+   "text": "Heard old {x}'s stories",
+   "mood": 4,
+   "days": 2,
+   "stack": 2
+  },
+  "mourning": {
+   "text": "Mourning {x}",
+   "mood": -14,
+   "days": 8
+  },
+  "elder_passed": {
+   "text": "Old {x} is gone",
+   "mood": -3,
+   "days": 4
+  },
+  "elder_farewell": {
+   "text": "Said goodbye to {x}",
+   "mood": -5,
+   "days": 4
+  },
+  "good_funeral": {
+   "text": "A fine wake for {x}",
+   "mood": 6,
+   "days": 4
+  },
+  "quiet_farewell": {
+   "text": "Laid {x} to rest",
+   "mood": 1,
+   "days": 2
   }
  }
 }

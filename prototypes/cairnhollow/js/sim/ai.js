@@ -7,6 +7,7 @@ import { findPath } from './path.js';
 import { think } from './mind.js';
 import { roomQuality } from './rooms.js';
 import { S_HELP } from './sim.js';
+import { isElder } from './life.js';
 
 export const hourOf = S => (S.day % 1) * 24;
 export const isNight = S => { const h = hourOf(S); return h >= 22 || h < 6; };
@@ -71,7 +72,7 @@ export function runPerson(S, p) {
 // ------------------------------------------------------------------ danger: fight or flee (courage decides)
 function enemiesOf(S, p) {
   const hostile = HOSTILE.has(p.kind);
-  return S.people.filter(q => !q.gone && !q.down && q.cell >= 0 && (hostile ? (!HOSTILE.has(q.kind) && (q.kind !== KIND.VISITOR || q.fights)) : HOSTILE.has(q.kind)));
+  return S.people.filter(q => !q.gone && !q.down && q.cell >= 0 && (hostile ? (!HOSTILE.has(q.kind) && !q.child && (q.kind !== KIND.VISITOR || q.fights)) : HOSTILE.has(q.kind)));
 }
 function nearestEnemy(S, p, r) { let best = null, bd = r; for (const q of enemiesOf(S, p)) { const d = dist(p.cell, q.cell); if (d < bd) { bd = d; best = q; } } return best; }
 const isSoldier = p => p.squad > 0 || p.kind === KIND.MERC;
@@ -85,7 +86,7 @@ function watch(S, p) {
   if (!e) return false;
   p.needs.safety = Math.max(0, p.needs.safety - 12);
   if (t === 'fight' || t === 'flee') return false;
-  const brave = isSoldier(p) || (p.kind === KIND.CITIZEN && p.stats.courage >= 8 && p.hp > p.maxHp * 0.6) || (p.kind === KIND.VISITOR && p.adventurer && p.stats.courage >= 6);
+  const brave = !p.child && (isSoldier(p) || (p.kind === KIND.CITIZEN && p.stats.courage >= 8 && p.hp > p.maxHp * 0.6) || (p.kind === KIND.VISITOR && p.adventurer && p.stats.courage >= 6));
   if (brave) { if (p.kind === KIND.VISITOR) p.fights = true; done(S, p); setTask(p, { type: 'fight', target: e.id, run: true }); if (!isSoldier(p) && !p.stoodGround) { p.stoodGround = true; log(S, `${p.short} grabbed a pick and stood their ground.`, 'fight', p.cell, p.id); } return true; }
   done(S, p); flee(S, p, e.cell, 10); think(S, p, 'danger'); return true;
 }
@@ -105,7 +106,7 @@ export function hurt(S, p, dmg, by) {
   if (HOSTILE.has(p.kind)) { p.gone = true; p.dead = true; fx(S, 'fall', p.cell, { who: p.id }); S.sound.push('death.humanoid'); return; }
   // calm mode: nobody dies; normal: a person who falls with no friend near may not get up
   const alone = !S.people.some(q => q !== p && !q.gone && !HOSTILE.has(q.kind) && !q.down && near(q.cell, p.cell, 6));
-  if (S.mode === 'normal' && alone && S.rng.chance(0.35)) {
+  if (S.mode === 'normal' && alone && !p.child && S.rng.chance(0.35)) {
     p.gone = true; p.dead = true; fx(S, 'fall', p.cell, { who: p.id });
     log(S, `${p.name} has died.`, 'bad', p.cell, p.id);
     for (const q of S.people) if (q.kind === KIND.CITIZEN && q.rel[p.id]?.warmth > 10) think(S, q, 'friend_died', p.short);
@@ -139,6 +140,7 @@ function decide(S, p) {
   if (HOSTILE.has(p.kind)) return decideHostile(S, p);
   if (p.kind === KIND.VISITOR) return decideVisitor(S, p);
   if (p.leaving) { setTask(p, { type: 'leave' }); if (!goTo(S, p, c => c === S.g.spots.roadEast || c === S.g.spots.roadWest)) p.gone = true; return; }
+  if (p.child) return decideChild(S, p);
   const N = p.needs, st = S.stock;
   // soldiers on duty in a raid
   // a soldier without gear takes a set from the stores
@@ -339,6 +341,13 @@ function perform(S, p) {
     }
     case 'pray': { p.needs.faith = Math.min(100, p.needs.faith + 1.2); if (--t.t > 0) return; think(S, p, 'prayed'); return done(S, p); }
     case 'idle': { if (--t.t > 0) return; return done(S, p); }
+    case 'play': { p.needs.fun = Math.min(100, p.needs.fun + 0.5); p.needs.social = Math.min(100, p.needs.social + 0.15); if (--t.t > 0) return; if (S.rng.chance(0.3)) think(S, p, 'played'); return done(S, p); }
+    case 'learn': {
+      const m = S.people.find(q => q.id === t.who && !q.gone);
+      if (m && !p.path?.length && !near(p.cell, m.cell, 2.5) && S.tick % 25 === p.id % 25) goTo(S, p, c => near(c, m.cell, 2), m.cell, 2500);
+      if (m && near(p.cell, m.cell, 3)) { p.facing = Math.atan2(xOf(m.cell) - xOf(p.cell), zOf(m.cell) - zOf(p.cell)) || p.facing; p.needs.social = Math.min(100, p.needs.social + 0.1); }
+      if (--t.t > 0) return; return done(S, p);
+    }
     case 'flee': { if (--t.t > 0) return; return done(S, p); }
     case 'guard': { if (--t.t > 0) return; return done(S, p); }
     case 'fight': return doFight(S, p, t);
@@ -350,6 +359,8 @@ function perform(S, p) {
 }
 
 function sleptThought(S, p, t) {
+  // a child sleeps in their family's room (no bed of their own needed)
+  if (p.child) { const room = S.rooms.find(r => r.cells.includes(p.cell)); if (room?.kind === 'bedroom') think(S, p, 'slept_by_parents'); return; }
   const it = S.items.get(t.bed);
   if (p.cell >= 0 && yOf(p.cell) > S.g.top[zOf(p.cell) * W + xOf(p.cell)]) think(S, p, isWinter(S) ? 'cold_night' : 'under_sky');
   else if (isWinter(S) && S.lights.some(l => yOf(l.cell) === yOf(p.cell) && Math.abs(xOf(l.cell) - xOf(p.cell)) + Math.abs(zOf(l.cell) - zOf(p.cell)) <= 5)) think(S, p, 'warm_hearth');
@@ -367,7 +378,7 @@ function doOrder(S, p, t) {
   if (!o) return done(S, p);
   const sk = p.skills[skillFor[o.type]] || 0;
   const need = o.type === 'cut' ? S.T.chopTime : (o.type === 'dig' || o.type === 'stairs') ? S.T.digTime * (MAT[S.g.mat[o.type === 'stairs' ? o.cell - LAYER : o.cell]]?.hard || 1) : S.T.buildTime;
-  o.progress = (o.progress || 0) + (0.6 + sk * 0.08) / need;
+  o.progress = (o.progress || 0) + (0.6 + sk * 0.08) * (isElder(S, p) ? 0.8 : 1) / need;
   p.lastJob = o.type === 'cut' ? 'cut' : (o.type === 'dig' || o.type === 'stairs') ? 'dig' : 'build';
   p.facing = Math.atan2(xOf(o.cell) - xOf(p.cell), zOf(o.cell) - zOf(p.cell)) || p.facing;
   if (S.tick % 14 === p.id % 14) fx(S, o.type === 'cut' ? 'chop' : (o.type === 'dig' || o.type === 'stairs') ? 'dig' : 'build', o.cell, { who: p.id });
@@ -387,7 +398,7 @@ function doWork(S, p, t) {
   if (t.job === 'train') { if (S.tick % 30 === 0) fx(S, 'train', p.cell, { who: p.id }); if (--t.t > 0) return; p.skills.fighting = Math.min(10, p.skills.fighting + 0.12); p.needs.fun = Math.min(100, p.needs.fun + 6); return done(S, p); }
   if (t.job === 'heal') { if (--t.t > 0) return; return done(S, p); }
   if (--t.t > 0) { if (S.tick % 30 === p.id % 30) fx(S, 'work', p.cell, { who: p.id, job: t.job }); return; }
-  const sk = p.skills[JOBS[t.job]] || 0, bonus = 0.7 + sk * 0.06;
+  const sk = p.skills[JOBS[t.job]] || 0, bonus = (0.7 + sk * 0.06) * (isElder(S, p) ? 0.85 : 1);
   if (t.job === 'farm') { room.grow = (room.grow || 0) + T.farmYield * room.cells.length * (T.workTime / T.dayTicks) * 3 * bonus; const n = Math.floor(room.grow); if (n) { st.crops = Math.min(S.cap.crops, st.crops + n); room.grow -= n; } }
   if (t.job === 'brew' && st.crops >= 2) { st.crops -= 2; st.drink = Math.min(S.cap.drink, st.drink + Math.round(T.brewYield * bonus)); }
   if (t.job === 'cook' && st.crops >= 1) { st.crops -= 1; st.meals = Math.min(S.cap.meals, st.meals + Math.round(T.cookYield * bonus)); }
@@ -403,6 +414,33 @@ function doFight(S, p, t) {
   const d = dist(p.cell, e.cell);
   if (d <= 1.5) { p.path = null; strike(S, p, e); return; }
   if (!p.path?.length || S.tick % 15 === 0) { if (!goTo(S, p, c => near(c, e.cell, 1.45), e.cell, 4000)) { done(S, p); } }
+}
+
+// ------------------------------------------------------------------ children (R3a)
+/** A child eats, sleeps by their family, plays, and follows the parent they learn from. No orders, work or fighting. */
+function decideChild(S, p) {
+  const N = p.needs, st = S.stock;
+  if (N.food < 35 && st.meals + st.crops >= 1 && eatTask(S, p)) return;
+  if (N.rest < 25 || (isNight(S) && N.rest < 85)) return childSleep(S, p);
+  if (N.fun < 55 || S.rng.chance(0.35)) return playTask(S, p);
+  const m = S.people.find(q => q.id === p.mentor && !q.gone && q.cell >= 0 && !q.down);
+  if (m && !S.threat) { setTask(p, { type: 'learn', t: 90 + S.rng.int(0, 60), who: m.id }); if (goTo(S, p, c => near(c, m.cell, 2), m.cell, 2500)) return; p.path = null; return; }
+  playTask(S, p);
+}
+function childSleep(S, p) {
+  setTask(p, { type: 'sleep', bed: 0 });
+  // their family's bedroom (a parent's bed), else the dormitory or hall
+  const par = (p.parents || []).map(id => S.people.find(q => q.id === id && !q.gone && q.bed)).find(Boolean);
+  const room = par && S.rooms.find(r => r.id === S.items.get(par.bed)?.room) || nearestRoom(S, p, 'dormitory') || nearestRoom(S, p, 'hall');
+  if (room) goTo(S, p, roomGoal(S, room), room.cells[0]);
+}
+function playTask(S, p) {
+  setTask(p, { type: 'play', t: 90 + S.rng.int(0, 80) });
+  const social = S.rooms.filter(r => r.works && S.data.rooms.kinds[r.kind]?.social && r.kind !== 'tavern');
+  if (social.length && S.rng.chance(0.45)) { const r = S.rng.pick(social); if (goTo(S, p, roomGoal(S, r), r.cells[0], 3000)) return; }
+  // run about near home (outside when it is day and nothing threatens)
+  const x = xOf(p.cell), y = yOf(p.cell), z = zOf(p.cell), tx = x + S.rng.int(-5, 5), tz = z + S.rng.int(-5, 5);
+  if (tx >= 0 && tz >= 0 && tx < W && tz < D) goTo(S, p, c => c === idx(tx, y, tz), idx(tx, y, tz), 400);
 }
 
 // ------------------------------------------------------------------ visitors (PLAN §2.5)

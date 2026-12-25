@@ -61,7 +61,7 @@ export function raise(S, ev, ctx = {}) {
   if (!ctx) return null;
   const E = TXT(S, ev);
   S.lastStory[ev] = S.day;
-  const v = { from: '', a: ctx.a?.short || ctx.a?.name, b: ctx.b?.short, n: ctx.n ?? '', room: ctx.room ? `the ${S.data.rooms.kinds[ctx.room.kind].name.toLowerCase()}` : '', town: S.name, cost: costText(ctx.cost) };
+  const v = { from: '', age: ctx.age ?? '', a: ctx.a?.short || ctx.a?.name || ctx.who, b: ctx.b?.short, n: ctx.n ?? '', room: ctx.room ? `the ${S.data.rooms.kinds[ctx.room.kind].name.toLowerCase()}` : '', town: S.name, cost: costText(ctx.cost) };
   if (ev === 'leaving') v.n = ctx.want || 'to be happier';
   if (ev === 'caravan') v.from = ctx.from;
   const choices = E.choices.map(c => {
@@ -101,6 +101,10 @@ export function resolve(S, cardId, choice) {
     case 'wolves':
       if (choice === 'fires') { pay(S, ctx.cost); log(S, 'Fires ring the camp; the wolves keep away.', 'good'); C.forEach(p => think(S, p, 'wolves')); }
       else S.spawnBeasts(ctx.n);
+      break;
+    case 'funeral':
+      if (choice === 'feast') { pay(S, ctx.cost); all('good_funeral', ctx.who); log(S, `The whole town gathered to remember ${ctx.who}, with food and ale and old stories.`, 'info'); S.fame += 1; }
+      else { all('quiet_farewell', ctx.who); log(S, `${ctx.who} was laid to rest quietly.`, 'info'); }
       break;
     case 'caravan': if (choice === 'market') { S.caravan = S.makeCaravan(); log(S, `A caravan from ${S.caravan.from} has set up at the market for a day.`, 'coin', S.g.spots.wagon); S.sound.push('coin'); } break;
     case 'storm': S.storm = 0.45; all('storm'); S.weather = 'storm'; break;

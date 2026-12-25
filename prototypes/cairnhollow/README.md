@@ -61,7 +61,7 @@ See the hand-back card in the lead's report and docs/PLAN.md §0 for every Guess
 - Named artefacts and heirlooms (js/sim/artefacts.js, data/artefacts.json): masterworks with Name Forge names, keeper bonuses, stories, inheritance; Town → Treasures, give / put on show.
 - The fame ladder and visitors of rank (js/sim/rank.js, data/fame.json): six ranks, five visitors with live-checked asks and gifts (song, lessons, charter, sword, crown).
 - Monuments (js/sim/monuments.js): memorial stone, statue on a plinth, obelisk, victory cairn — each remembers one thing (founding, someone gone, a battle, a wedding, an honoured guest, a legendary maker); Build → Monuments.
-- Tests: tests/r3.test.mjs (22). Now 75 node tests; strict walk clean with the new screens.
+- Tests: tests/r3.test.mjs (22). Now 70 node tests; strict walk clean with the new screens.
 
 ## R2 (2026-12-25)
 - Map sizes and kinds (js/sim/consts.js setMapSize, js/sim/world.js MAP_KINDS); cloud saves (js/client/cloud.js); the chronicle (js/sim/chronicle.js, Town → Chronicle); winter (snow / ice / snowfall in the renderers, resting grain and cold nights in js/sim/ai.js); caravans (js/sim/market.js, the Market window); Tree Kit `bareWinter` (opt-in, documented in treekit/README.md).

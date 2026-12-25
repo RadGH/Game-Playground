@@ -199,6 +199,14 @@ body:not([data-mode="play"]) #bubbles { display: none; }
 .ch-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; }
 .ch-tabs-body h4 { margin: 14px 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--brass); }
 
+/* the region (R4c) */
+.ch-region-map { width: 100%; height: auto; border-radius: 12px; border: 1px solid #8a6a48; box-shadow: 0 2px 10px rgba(0,0,0,.35) inset; cursor: pointer; display: block; }
+.ch-region-card { background: #2a221a; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 6px 0 10px; }
+.ch-region-card h3 { font-family: var(--head); color: #f6d99a; margin: 0 0 6px; display: flex; gap: 8px; align-items: center; }
+.ch-found-people { display: flex; flex-wrap: wrap; gap: 6px; }
+.ch-goods-row .ch-btn { min-width: 40px; }
+.ch-goods-n { display: inline-block; min-width: 42px; text-align: center; }
+
 /* monuments (R3d) */
 .ch-mon-list { display: flex; flex-direction: column; gap: 6px; max-height: 40vh; overflow-y: auto; }
 .ch-list-row.is-picked, .ch-mon-kind.is-picked { box-shadow: 0 0 0 2px #e0b04a inset; background: #3a2c1a; }

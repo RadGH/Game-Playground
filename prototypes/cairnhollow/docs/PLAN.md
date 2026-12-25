@@ -61,6 +61,10 @@ Owner items (each one is planned into a round below):
 - G20 (R2) Map sizes 40 / 52 / 64 (large is for desktops; phones default to small). A caravan trades for one day; prices are
   each good's base × the caravan's home (cheap 0.7×, dear 1.4×), they pay 80 % and ask 125 %, fame narrows the gap by up to 15 %.
 - G21 (R2) Winter is the 4th season: grain under the sky rests, cave farms do not; −7 for a night under the sky, +3 near a fire.
+- G24 (R4) Sieges from day 18 at fame 35 (or a village), every 16 days at most; calm: smaller, no catapult. A warband that flees leaves its
+  engines. The Deep Hall is on the cavern level (y 1) under the north-west of every map, carved last with its own random numbers. A
+  second settlement needs a village with ten grown townsfolk; 3–8 settlers go, 6 stay; three towns at most; time passes only in the
+  town on screen; the region record lives in the browser.
 - G23 (R3) Artefacts: one carried each (a second goes on show); an unhappy leaver takes theirs away. Fame ladder: a town keeps its best
   rank; one visitor of rank at a time, every 7–13 days. Monuments: one per memory; placed only from Build → Monuments.
 - G22 (R3) A year is four seasons (24 days). A childhood takes 36 days for every people (the valley's years run quickly for the young); a
@@ -140,7 +144,8 @@ a few lines, 1–3 choices with their cost shown.
   opt-in bareWinter); trade caravans with their own prices. Also: built-looking walls, clean floors.
 - **R3 (built 2026-12-25)** — the town over years: children growing up, old age, heirlooms and named artefacts, legendary
   visitors, monuments, a fame ladder that unlocks visitors of rank.
-- **R4** — the long game: sieges with siege engines, the deep below the caverns, a second settlement on the region map.
+- **R4 (built 2026-12-25)** — the long game: sieges with siege engines, the deep below the caverns (the Deep Hall), a second settlement on
+  the region map. Before it, the R1/R2 leftovers: water wheels, lava forges, a market square; treasures drawn on their stands.
 
 ## §4 Numbers (all in data/tuning.json)
 Speeds, need decay per day, thought strengths, room quality weights, prices, visitor rates, migrant wave size,

@@ -549,6 +549,16 @@
    "text": "The old kings' vault is ours!",
    "mood": 12,
    "days": 8
+  },
+  "pioneer": {
+   "text": "A pioneer of a new settlement",
+   "mood": 8,
+   "days": 8
+  },
+  "friend_emigrated": {
+   "text": "{x} has gone to found a new town",
+   "mood": -3,
+   "days": 4
   }
  }
 }

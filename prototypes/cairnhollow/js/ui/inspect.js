@@ -66,33 +66,39 @@ export function createInspect(app) {
     const lite = M.byId.get(p.id) || {};
     const por = `<div class="por" data-portrait="${p.id}">${app.portraits.img(p.id) || icon('user', 34)}</div>`;
     const kind = KIND_NAME[p.kind] + (p.adventurer ? ', adventurer' : '') + (p.noble ? ', noble' : '') + (p.squad && p.kind === KIND.CITIZEN ? ', soldier' : '');
-    const sub = `${RACE[p.race]} · ${p.sex === 'female' ? 'woman' : 'man'} · ${fmt(p.age)} years · ${esc(kind)}`;
+    const sub = `${RACE[p.race]} · ${p.child ? (p.sex === 'female' ? 'girl' : 'boy') : p.sex === 'female' ? 'woman' : 'man'} · ${esc(p.ageText || `${fmt(p.age)} years`)} · ${esc(kind)}`;
     let h = head(p.name, sub, por) + '<div class="ch-card-body">';
     h += `<div class="ch-row"><span>${icon('footprints', 16)} Now</span><span><b>${esc(p.task)}</b></span></div>`;
     h += `<div class="ch-row"><span>Mood</span><span style="color:${moodColour(p.mood)}"><b>${fmt(p.mood)}</b> ${moodWord(p.mood)}</span></div><div class="ch-mood"><i style="width:${p.mood}%;background:${moodColour(p.mood)}"></i></div>`;
     h += row('Health', `${fmt(Math.round(p.hp))} / ${fmt(p.maxHp)}${lite.down ? ' <span class="bad">(down)</span>' : ''}`);
     if (p.kind === KIND.VISITOR) h += row('Coins in purse', fmt(p.coins)) + row('From', esc(p.origin || 'the road')) + (p.rentRoom ? row('Room', 'Renting an inn room') : '');
+    if (p.child && p.family?.learns) h += row('Learning', `${SKILL_NAMES[p.family.learns] || p.family.learns} (${fmt(Math.floor(p.skills[p.family.learns] || 0))}), from watching a parent`);
+    if (p.elder) h += row('Elder', 'Works a little slower; their stories cheer the young');
     if (p.armed) h += row('Gear', 'Forged weapons and armour (+2 to hit, +2 damage, 2 less taken, +10 health)');
     if (p.kind === KIND.MERC) h += row('Wage', `${fmt(app.T.mercWage)} coins a season`) + row('Loyalty', `${fmt(p.loyalty ?? 3)} of 3`);
     // wants first: what they ask for (the owner's "requirements")
     if (p.wants?.length) h += sec('Wants', p.wants.map(w => `<div class="ch-th"><span>${icon('circle-alert', 15)} ${esc(w.text)}</span></div>`).join(''));
     h += sec('Why they feel this way', (p.moodParts || []).slice().sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).map(([t, v]) => `<div class="ch-th"><span>${esc(t)}</span>${signed(v)}</div>`).join('') || '<div class="dim">Nothing much</div>');
-    h += sec('Needs', `<div class="ch-needs">${NEEDS.filter(n => p.kind === KIND.CITIZEN || (n !== 'room' && n !== 'faith')).map(n => { const v = Math.round(p.needs[n]); return `<div class="ch-need">${NEED_NAMES[n]} <b>${fmt(v)}</b><div class="b"><i style="width:${v}%;background:${moodColour(v)}"></i></div></div>`; }).join('')}</div>`);
+    h += sec('Needs', `<div class="ch-needs">${NEEDS.filter(n => (p.kind === KIND.CITIZEN || (n !== 'room' && n !== 'faith')) && !(p.child && (n === 'room' || n === 'faith' || n === 'drink'))).map(n => { const v = Math.round(p.needs[n]); return `<div class="ch-need">${NEED_NAMES[n]} <b>${fmt(v)}</b><div class="b"><i style="width:${v}%;background:${moodColour(v)}"></i></div></div>`; }).join('')}</div>`);
     if (p.kind !== KIND.RAIDER) {
       h += sec('Nature', (p.traits || []).map(t => `<span class="ch-tag">${esc(TRAIT[t] || t)}</span>`).join('') + `<div class="ch-stats" style="margin-top:6px">${STATS.map(s => `<div class="ch-stat" data-tip="${esc(STAT_TIP[s])}"><b>${fmt(p.stats[s])}</b>${STAT_NAMES[s]}</div>`).join('')}</div>`);
       h += sec('Likes', `${row('Food', esc(p.likes.food))}${row('Drink', esc(p.likes.drink))}${row('Stone or metal', esc(p.likes.material))}${row('Pastime', esc(p.likes.pastime))}${row('Dislikes', esc(p.dislike))}`);
       const sk = SKILLS.map(s => [s, p.skills[s]]).sort((a, b) => b[1] - a[1]).slice(0, 6);
       h += sec('Best at', `<div class="ch-grid2">${sk.map(([s, v]) => `<div class="ch-row"><span>${SKILL_NAMES[s]}</span><b>${fmt(Math.floor(v))}</b></div>`).join('')}</div>`);
-      if (p.kind === KIND.CITIZEN) {
+      if (p.kind === KIND.CITIZEN && !p.child) {
         const pins = [['', 'Whatever suits them'], ['mining', 'Mining first'], ['building', 'Building first'], ['farming', 'Farming first'], ['brewing', 'Brewing first'], ['cooking', 'Cooking first'], ['crafting', 'Crafting first'], ['music', 'Music first'], ['serving', 'Serving first'], ['woodcutting', 'Felling first']];
         h += sec('Work', `<div class="ch-actions" style="margin-top:0">${pins.map(([k, t]) => `<button class="ch-btn ch-small${(p.pin || '') === k ? ' ch-primary' : ''}" data-act="pin" data-id="${p.id}" data-skill="${k}">${t}</button>`).join('')}</div>`);
+      }
+      const F = p.family; if (F && (F.parents.length || F.kids.length || F.widowed)) {
+        const fr = (q, rel) => q.id ? `<button class="ch-list-row" data-act="person" data-id="${q.id}"><span class="who"><b>${esc(q.name)}</b><span>${rel}${q.child ? ` · ${fmt(q.age)}, a child` : q.age ? ` · ${fmt(q.age)}` : ''}</span></span></button>` : `<div class="ch-row"><span>${esc(q.name)}</span><span class="dim">${rel}, remembered</span></div>`;
+        h += sec('Family', F.parents.map(q => fr(q, 'Parent')).join('') + (F.widowed ? fr(F.widowed, 'Late partner') : '') + F.kids.map(q => fr(q, 'Child')).join(''));
       }
       if (p.rels?.length) h += sec('People they know', p.rels.map(r => `<button class="ch-list-row" data-act="person" data-id="${r.id}"><span class="who"><b>${esc(r.name)}</b><span>${r.married ? 'Married' : r.partner ? 'In love' : relWord(r.warmth)}</span></span>${signed(r.warmth)}</button>`).join(''));
       if (p.talks?.length) h += sec('Lately they said', p.talks.map(t => `<div class="ch-talk">${t.lines.map(l => `<p><b>${esc(nameOf(l.who))}:</b> ${esc(l.text)}</p>`).join('')}</div>`).join(''));
     }
     h += '<div class="ch-actions">';
     h += `<button class="ch-btn ch-small" data-act="fly" data-id="${p.id}">${icon('locate-fixed', 16)}Follow</button>`;
-    if (p.kind === KIND.CITIZEN) h += `<button class="ch-btn ch-small${p.squad ? '' : ' ch-primary'}" data-act="enlist" data-id="${p.id}">${icon('shield', 16)}${p.squad ? 'Leave the squad' : 'Enlist'}</button>`;
+    if (p.kind === KIND.CITIZEN && !p.child) h += `<button class="ch-btn ch-small${p.squad ? '' : ' ch-primary'}" data-act="enlist" data-id="${p.id}">${icon('shield', 16)}${p.squad ? 'Leave the squad' : 'Enlist'}</button>`;
     if (p.kind === KIND.VISITOR && p.adventurer) h += `<button class="ch-btn ch-small ch-primary" data-act="hire" data-id="${p.id}">${icon('hand-coins', 16)}Hire (${fmt(app.T.mercWage + (p.asked ? 15 : 0))} coins)</button>`;
     if (p.kind === KIND.MERC) h += `<button class="ch-btn ch-small" data-act="dismiss" data-id="${p.id}">Let them go</button>`;
     if (p.bedRoom) h += `<button class="ch-btn ch-small" data-act="room" data-id="${p.bedRoom.id}">${icon('bed', 16)}Their room</button>`;

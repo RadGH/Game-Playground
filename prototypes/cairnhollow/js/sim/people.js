@@ -35,7 +35,7 @@ export function makePerson(data, { seed, race = 'dwarf', kind = KIND.CITIZEN, id
   const R = data.races.races[race] || data.races.races.dwarf;
   const r = makeRng(hash(seed, 'person'));
   sex ||= r.chance(0.5) ? 'male' : 'female';
-  const age = adult ? (race === 'dwarf' ? r.int(28, 140) : race === 'elf' ? r.int(60, 400) : r.int(18, 62)) : r.int(6, 14);
+  const age = adult ? (race === 'dwarf' ? r.int(32, 138) : race === 'elf' ? r.int(64, 400) : r.int(18, 54)) : r.int(6, 14);
   const nm = names ? names(race, sex, seed) : null;
   const name = nm || fallbackName(race, sex, seed);
   // the social stats: 1-10, a bell curve with tails

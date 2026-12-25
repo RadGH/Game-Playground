@@ -15,6 +15,7 @@ import { roomQuality, roomLacks, furnishPlan, canFarm, roomItems } from './rooms
 import { talk } from './social.js';
 import { storyteller, raise, resolve } from './events.js';
 import { openChapter, closeChapter, writeChapter, snapshot } from './chronicle.js';
+import { lifeDay, lifeSeason, newYear, ageText, isElder, DAYS_PER_YEAR, makeChild, childScale, LIFE } from './life.js';
 import { newCaravan, trade as tradeGood, price as goodPrice, GOODS } from './market.js';
 
 export const VERSION = 1;
@@ -70,6 +71,7 @@ export function createSim(data, T) {
   /** Wire the helpers the other sim files call through S. */
   function prime() {
     S.makeCaravan = () => newCaravan(S, S.rng);
+    S.raiseFuneral = p => { if (!S.cards.some(c => c.ev === 'funeral')) raise(S, 'funeral', { who: p.short, name: p.name, age: Math.round(p.age), cost: { meals: 6, drink: 6 } }); };
     Object.assign(S, { finishOrder, addOrder, setMat, removeItem, spawnVisitor, addVisitor, makeNewcomer, addCitizen, spawnLurkers, spawnBeasts, giveItem });
     recount();
   }
@@ -333,6 +335,7 @@ export function createSim(data, T) {
       const rec = { id: ++S.stats.talks, day: S.day, a: a.id, b: b.id, topic: t.topic, good: t.good, lines: t.lines, warmth: t.effect.warmth };
       S.talks.push(rec); if (S.talks.length > 60) S.talks.shift(); S.newTalks.push(rec);
       a.talk.unshift(rec.id); b.talk.unshift(rec.id); a.talk.length = Math.min(a.talk.length, 8); b.talk.length = Math.min(b.talk.length, 8);
+      if (t.good) for (const [o, y] of [[a, b], [b, a]]) if (isElder(S, o) && !isElder(S, y) && y.kind === KIND.CITIZEN) think(S, y, 'elder_stories', o.short);
       if (t.effect.love) log(S, `${a.short} and ${b.short} have fallen in love.`, 'good', a.cell, a.id);
       if (t.effect.quarrel) log(S, `${a.short} and ${b.short} quarrelled.`, 'bad', a.cell, a.id);
       if (t.effect.fight) { fx(S, 'scuffle', a.cell); log(S, `${a.short} and ${b.short} came to blows!`, 'bad', a.cell, a.id); }
@@ -354,12 +357,16 @@ export function createSim(data, T) {
         if (p.unhappy >= S.T.leaveDays && !p.leaving && !S.cards.some(c => c.ev === 'leaving' && c.people.includes(p.id))) { const w = wants(S, p)[0]; raise(S, 'leaving', { a: p, want: w ? w.text.toLowerCase() : 'to be happier' }); p.unhappy = 0; }
       }
     }
+    // children grow
+    for (const c of lifeDay(S)) fx(S, 'joy', c.cell, { who: c.id });
     // seasons: migrants, wages
     const season = Math.floor(d / DAYS_PER_SEASON);
     if (season !== S.season) {
       closeChapter(S, S.season);
       S.season = season;
       log(S, `${SEASONS[season % 4]} has come to ${S.name}.`, 'info');
+      if (season % 4 === 0) newYear(S);
+      lifeSeason(S);
       if (season % 4 === 3) log(S, 'Snow covers the valley. Grain under the sky sleeps until spring; a hearth keeps the halls warm.', 'warn');
       for (const p of S.people) if (p.kind === KIND.MERC && !p.gone) {
         if (S.stock.coins >= S.T.mercWage) { S.stock.coins -= S.T.mercWage; think(S, p, 'hired_pay'); }
@@ -494,6 +501,7 @@ export function createSim(data, T) {
     },
     enlist({ id }) {
       const p = S.people.find(x => x.id === id && x.kind === KIND.CITIZEN); if (!p) return { ok: false };
+      if (p.child && !p.squad) return { ok: false, why: 'Children do not fight' };
       if (p.squad) { p.squad = 0; p.task = null; return { ok: true, off: true }; }
       p.squad = 1; p.task = null; p.path = null;
       think(S, p, p.stats.courage >= 4 ? 'drafted_proud' : 'drafted_sad');
@@ -524,6 +532,8 @@ export function createSim(data, T) {
     trade({ good, qty }) { const r = tradeGood(S, good, qty | 0); if (r.ok) S.sound.push('coin'); return r; },
     caravan() { S.caravan = newCaravan(S, S.rng); log(S, `A caravan from ${S.caravan.from} has set up at the market.`, 'coin', S.g.spots.wagon); return { ok: true }; },
     skipTo({ day }) { S.day = day; S.season = Math.floor(day / DAYS_PER_SEASON); return { ok: true }; },
+    // testing / the screen walk: a family (the first woman and man marry and have a child, grown to the given share)
+    kid({ grow = 0.3 } = {}) { const C = S.people.filter(p => p.kind === KIND.CITIZEN && !p.gone && !p.child); const a = C.find(p => p.sex === 'female'), b = C.find(p => p.sex === 'male' && p !== a) || C.find(p => p !== a); if (!a || !b) return { ok: false }; a.partner = b.id; b.partner = a.id; a.married = b.married = true; const c = makeChild(S, a, b); c.grow = grow; c.age = grow * LIFE(S, c.race).adult; c.look.scale = childScale(S, c); return { ok: true, id: c.id }; },
     // testing / the screen walk: start a story now
     story({ ev }) { const map = { raiders: () => raise(S, 'raiders', { n: 3, cost: { coins: 30 } }), lurkers: () => raise(S, 'lurkers', { n: 2, breach: [], cost: { stone: 3 } }) }; const c = map[ev] ? map[ev]() : raise(S, ev, ev === 'migrants' ? { n: 3 } : null); return { ok: !!c }; },
   };
@@ -542,19 +552,25 @@ export function createSim(data, T) {
       case 'work': return ({ farm: 'Tending the farm', brew: 'Brewing ale', cook: 'Cooking', craft: 'Crafting goods', serve: 'Serving drinks', music: 'Playing music', heal: 'Minding the sick', train: 'Training' })[t.job] + (R(t.room) ? ` in the ${RN(R(t.room))}` : '');
       case 'fun': return R(t.room) ? `Relaxing in the ${RN(R(t.room))}` : 'Relaxing';
       case 'pray': return 'Praying'; case 'idle': return 'Taking a break'; case 'flee': return 'Running from danger'; case 'fight': return 'Fighting'; case 'guard': return 'On guard';
+      case 'play': return 'Playing'; case 'learn': { const m = S.people.find(q => q.id === t.who); return m ? `Watching ${m.short} work` : 'Watching the grown-ups'; }
       case 'visit': return 'Looking for a seat'; case 'raid': return 'Raiding the stores'; case 'leave': return 'Leaving';
       default: return 'Busy';
     }
   };
   sim.taskText = p => taskText(p);
-  const lite = p => ({ id: p.id, kind: p.kind, cell: p.cell, next: p.path?.length ? p.path[0] : -1, prog: Math.round(p.prog * 100) / 100, task: p.task?.type || '', job: p.task?.job || '', down: p.down > 0, gone: !!p.gone, dead: !!p.dead, hp: Math.round(p.hp), maxHp: p.maxHp, facing: Math.round(p.facing * 100) / 100, swing: p.swing || 0, squad: p.squad, armed: !!p.armed, mood: p.mood, model: p.model || null, look: p.look, race: p.race, jobLook: p.job, name: p.name, short: p.short, sex: p.sex, adventurer: !!p.adventurer, noble: !!p.noble, held: !!p.held, sleeping: p.task?.type === 'sleep' && !p.path?.length });
+  const lite = p => ({ id: p.id, kind: p.kind, cell: p.cell, next: p.path?.length ? p.path[0] : -1, prog: Math.round(p.prog * 100) / 100, task: p.task?.type || '', job: p.task?.job || '', down: p.down > 0, gone: !!p.gone, dead: !!p.dead, hp: Math.round(p.hp), maxHp: p.maxHp, facing: Math.round(p.facing * 100) / 100, swing: p.swing || 0, squad: p.squad, armed: !!p.armed, mood: p.mood, model: p.model || null, look: p.look, race: p.race, jobLook: p.job, name: p.name, short: p.short, sex: p.sex, adventurer: !!p.adventurer, noble: !!p.noble, held: !!p.held, sleeping: p.task?.type === 'sleep' && !p.path?.length, child: !!p.child, elder: !p.child && isElder(S, p), lookV: p.lookV || 0, age: Math.round(p.age) });
+  /** Parents, partner, children (and the departed) of a person, for their card. */
+  function familyOf(p) {
+    const who = id => { const q = S.people.find(x => x.id === id); if (q && !q.gone) return { id: q.id, name: q.short, age: Math.round(q.age), child: !!q.child }; const r = (S.remembered || []).find(x => x.id === id); return r ? { id: 0, name: r.short, gone: true } : null; };
+    return { parents: (p.parents || []).map(who).filter(Boolean), kids: (p.kids || []).map(who).filter(Boolean), widowed: p.widowed ? who(p.widowed) : null, learns: p.child ? p.learns || '' : '' };
+  }
   sim.person = (id) => {
     const p = S.people.find(x => x.id === id); if (!p) return null;
     const m = moodOf(S, p);
     const rels = Object.entries(p.rel).map(([k, r]) => { const q = S.people.find(x => x.id === +k); return q && !q.gone ? { id: q.id, name: q.short, warmth: Math.round(r.warmth), partner: p.partner === q.id, married: p.partner === q.id && p.married } : null; }).filter(Boolean).sort((a, b) => Math.abs(b.warmth) - Math.abs(a.warmth)).slice(0, 8);
     const talks = p.talk.map(id => S.talks.find(t => t.id === id)).filter(Boolean).slice(0, 4);
     const bedRoom = p.bed && S.rooms.find(r => r.id === S.items.get(p.bed)?.room);
-    return { ...JSON.parse(JSON.stringify({ ...p, path: null, task: null, rel: null })), task: taskText(p), mood: m.mood, moodParts: m.parts, wants: wants(S, p), rels, talks, bedRoom: bedRoom ? { id: bedRoom.id, kind: bedRoom.kind, tier: bedRoom.tier } : null, rentRoom: p.rent || 0 };
+    return { ...JSON.parse(JSON.stringify({ ...p, path: null, task: null, rel: null })), task: taskText(p), mood: m.mood, moodParts: m.parts, wants: wants(S, p), rels, talks, bedRoom: bedRoom ? { id: bedRoom.id, kind: bedRoom.kind, tier: bedRoom.tier } : null, rentRoom: p.rent || 0, ageText: ageText(S, p), elder: isElder(S, p), family: familyOf(p) };
   };
   sim.full = () => ({ t: 'full', S: {
     seed: S.seed, race: S.race, mode: S.mode, name: S.name, tick: S.tick, day: S.day, size: S.size, kind: S.kind,
@@ -562,7 +578,7 @@ export function createSim(data, T) {
   }, ...frameBody(true) });
   function frameBody(all) {
     const out = { tick: S.tick, day: S.day, stock: { ...S.stock }, cap: S.cap, fame: Math.round(S.fame), weather: S.weather, storm: S.storm, flood: S.flood, threat: S.threat, gateShut: !!S.g.gateShut, floodShut: !!S.g.floodShut, mode: S.mode, caravan: S.caravan ? { ...S.caravan, prices: Object.fromEntries(Object.keys(GOODS).map(k => [k, [goodPrice(S, S.caravan, k, 'sell'), goodPrice(S, S.caravan, k, 'buy')]])) } : null, name: S.name,
-      people: S.people.map(lite), cards: S.cards, goal: sim.goal(), income: { ...S.income }, squads: S.squads, pendingRaid: !!S.pendingRaid, season: SEASONS[S.season % 4], stats: S.stats };
+      people: S.people.map(lite), cards: S.cards, goal: sim.goal(), income: { ...S.income }, squads: S.squads, pendingRaid: !!S.pendingRaid, season: SEASONS[S.season % 4], year: Math.floor(S.day / DAYS_PER_YEAR) + 1, stats: S.stats };
     if (all || S.dirty.items) { out.items = [...S.items.values()].map(it => ({ ...it })); S.dirty.items = false; }
     if (all || S.dirty.rooms) { out.rooms = S.rooms.map(r => ({ id: r.id, kind: r.kind, cells: r.cells, works: r.works, quality: r.quality, tier: r.tier, lacks: r.lacks, level: r.level, shored: !!r.shored })); S.dirty.rooms = false; }
     if (all || S.dirty.orders) { out.orders = S.orders.map(o => ({ id: o.id, type: o.type, cell: o.cell, kind: o.kind, taker: o.taker, progress: Math.round(o.progress * 100) / 100, stuck: (o.unreachable || 0) > 2, wait: !!o.wait })); S.dirty.orders = false; }
@@ -588,7 +604,7 @@ export function createSim(data, T) {
     trees: S.g.trees, people: S.people.filter(p => !p.gone).map(p => ({ ...p, path: null, task: null })),
     items: [...S.items.values()], rooms: S.rooms, orders: S.orders.map(o => ({ ...o, taker: 0 })),
     stock: S.stock, income: S.income, fame: S.fame, flood: S.flood, floodPower: S.floodPower, storm: S.storm, weather: S.weather, threat: S.threat, pendingRaid: S.pendingRaid, pendingLurkers: S.pendingLurkers,
-    caravan: S.caravan || null, chronicle: S.chronicle || [], chapterStart: S.chapterStart, logAll: S.logAll || [], logCount: S.logCount || 0, squads: S.squads, log: S.log.slice(-80), cards: S.cards, cardCtx: [...S.cardCtx].map(([k, c]) => [k, { ...c, a: c.a?.id, b: c.b?.id, room: c.room?.id, aHeld: c.a?.held ? { ...c.a } : null }]), nextCard: S.nextCard,
+    remembered: S.remembered || [], caravan: S.caravan || null, chronicle: S.chronicle || [], chapterStart: S.chapterStart, logAll: S.logAll || [], logCount: S.logCount || 0, squads: S.squads, log: S.log.slice(-80), cards: S.cards, cardCtx: [...S.cardCtx].map(([k, c]) => [k, { ...c, a: c.a?.id, b: c.b?.id, room: c.room?.id, aHeld: c.a?.held ? { ...c.a } : null }]), nextCard: S.nextCard,
     talks: S.talks.slice(-30), lastStory: S.lastStory, nextStory: S.nextStory, nextVisitor: S.nextVisitor, cavernOpen: S.cavernOpen, goldFound: S.goldFound,
     dug: S.dug, goals: S.goals, season: S.season, nextId: S.nextId, nextItem: S.nextItem, nextRoom: S.nextRoom, nextOrder: S.nextOrder, stats: S.stats,
   });
@@ -603,7 +619,7 @@ export function createSim(data, T) {
     S = base(sv.seed, sv.race, sv.mode, sv.name, g);
     S.rng.state = sv.rng;
     Object.assign(S, { tick: sv.tick, day: sv.day, stock: sv.stock, income: sv.income || S.income, fame: sv.fame, flood: sv.flood, floodPower: sv.floodPower ?? 1, storm: sv.storm, weather: sv.weather, threat: sv.threat, pendingRaid: sv.pendingRaid, pendingLurkers: sv.pendingLurkers,
-      caravan: sv.caravan || null, chronicle: sv.chronicle || [], chapterStart: sv.chapterStart, logAll: sv.logAll || [], logCount: sv.logCount || 0, squads: sv.squads, log: sv.log, talks: sv.talks || [], lastStory: sv.lastStory, nextStory: sv.nextStory, nextVisitor: sv.nextVisitor, cavernOpen: sv.cavernOpen, goldFound: sv.goldFound,
+      remembered: sv.remembered || [], caravan: sv.caravan || null, chronicle: sv.chronicle || [], chapterStart: sv.chapterStart, logAll: sv.logAll || [], logCount: sv.logCount || 0, squads: sv.squads, log: sv.log, talks: sv.talks || [], lastStory: sv.lastStory, nextStory: sv.nextStory, nextVisitor: sv.nextVisitor, cavernOpen: sv.cavernOpen, goldFound: sv.goldFound,
       dug: sv.dug, goals: sv.goals, season: sv.season, nextId: sv.nextId, nextItem: sv.nextItem, nextRoom: sv.nextRoom, nextOrder: sv.nextOrder, stats: sv.stats || S.stats, nextCard: sv.nextCard || 0 });
     S.people = sv.people.map(p => ({ ...p, path: null, task: null }));
     for (const it of sv.items) { S.items.set(it.id, it); S.itemAt.set(it.cell, it.id); }

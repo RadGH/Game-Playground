@@ -1,5 +1,5 @@
 {
- "_doc": "The three peoples. ready: false = shown on the pick screen as coming in the next update (PLAN R1). body: Tabard body scale (height, width). names: the Name Forge race. likes: what people of this race may love (food, drink, material, pastime). needWeight: how much each need counts toward mood.",
+ "_doc": "The three peoples. ready: false = shown on the pick screen as coming in the next update (PLAN R1). body: Tabard body scale (height, width). names: the Name Forge race. likes: what people of this race may love (food, drink, material, pastime). needWeight: how much each need counts toward mood. life: adult (age of coming of age), elder (age they count as elders), span (years past elder an old life usually runs), fertile [from, to] (a mother's ages), births (how often couples have children, 1 = usual).",
  "races": {
   "dwarf": {
    "name": "Dwarves",
@@ -114,7 +114,17 @@
     "safety": 1
    },
    "start": 7,
-   "stock": {}
+   "stock": {},
+   "life": {
+    "adult": 30,
+    "elder": 150,
+    "span": 45,
+    "fertile": [
+     30,
+     140
+    ],
+    "births": 0.8
+   }
   },
   "elf": {
    "name": "Elves",
@@ -218,6 +228,16 @@
     "stone": 4,
     "crops": 40,
     "drink": 20
+   },
+   "life": {
+    "adult": 60,
+    "elder": 430,
+    "span": 120,
+    "fertile": [
+     60,
+     400
+    ],
+    "births": 0.45
    }
   },
   "human": {
@@ -330,6 +350,16 @@
     "wood": 50,
     "stone": 6,
     "coins": 90
+   },
+   "life": {
+    "adult": 16,
+    "elder": 58,
+    "span": 22,
+    "fertile": [
+     18,
+     46
+    ],
+    "births": 1.1
    }
   }
  }

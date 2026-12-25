@@ -82,6 +82,8 @@ export function createPieces({ scene, mirror, terrain, data }) {
     const [x, y, z] = at(w);
     const items = [{ id: 'crates', at: [x - 3, y, z - 2], facing: 0.4 }, { id: 'urn', at: [x - 2.2, y, z - 0.6], facing: 0 }, { id: 'crates', at: [x + 2.5, y, z - 1.5], facing: 0.2 }, { id: 'barrels', at: [x + 3, y, z + 1], facing: 1.2 },
       { id: 'sacks', at: [x + 1.5, y, z + 2.4], facing: 2 }, { id: 'campfire', at: [x, y, z + 0.5], facing: 0 }, { id: 'chest', at: [x - 1.2, y, z + 2.6], facing: 3 }];
+    // a caravan in town: its cart, crates and sacks beside the camp
+    if (mirror.caravan) items.push({ id: 'minecart', at: [x + 5, y, z + 2], facing: 1.4, scale: 1.4 }, { id: 'crates', at: [x + 6.5, y, z + 0.4], facing: 0.3 }, { id: 'sacks', at: [x + 6.8, y, z + 3.4], facing: 2 }, { id: 'barrels', at: [x + 4.2, y, z + 4.2], facing: 0.8 }, { id: 'banner', at: [x + 7.2, y, z + 1.8], facing: -1.4 });
     camp = instancePieces(art, items, mat, () => [0.5, 0.3, 0.15]);
     camp.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     group.add(camp);
@@ -175,12 +177,13 @@ export function createPieces({ scene, mirror, terrain, data }) {
   const selLines = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(TILE * 1.03, LEVEL * 1.01, TILE * 1.03)), new THREE.LineBasicMaterial({ color: 0xffe08a }));
   selLines.visible = false; selLines.renderOrder = 6; group.add(selLines); void selBox;
 
-  let lastView = -1, t = 0;
+  let lastView = -1, t = 0, hadCaravan = false;
   return {
     group,
     update(view, force = false) {
       if (!mirror.g) return;
       const vch = view !== lastView; lastView = view;
+      const cvNow = !!mirror.caravan; if (cvNow !== hadCaravan) { hadCaravan = cvNow; buildCamp(view); }
       if (force || vch || mirror.itemsDirty) { buildFurniture(view); buildCamp(view); mirror.itemsDirty = false; }
       if (force || vch || mirror.roomsDirty) { buildRooms(view); buildCrops(view); mirror.roomsDirty = false; }
       if (force || vch || mirror.ordersDirty) { buildMarks(view); mirror.ordersDirty = false; }

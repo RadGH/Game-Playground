@@ -90,3 +90,24 @@ test('winter: grain under the sky sleeps, a night under the sky is cold, a fire 
   for (let i = 0; i < 3; i++) sim.step();
   assert.ok(p.thoughts.some(t => t.id === 'cold_night'));
 });
+
+test('caravans: a market for a day, prices from where they come from, every trade checked', async () => {
+  const { raise, resolve } = await import('../js/sim/events.js');
+  const { price } = await import('../js/sim/market.js');
+  const sim = createSim(loadData(), tuning()); sim.newGame({ seed: 30 });
+  const S = sim.S;
+  const card = raise(S, 'caravan', { from: 'the iron hills' });
+  assert.ok(/the iron hills/.test(card.text), card.text);
+  resolve(S, card.id, 'market');
+  assert.ok(S.caravan);
+  const cv = S.caravan;
+  for (const k of Object.keys(cv.mult)) assert.ok(price(S, cv, k, 'buy') >= price(S, cv, k, 'sell'), `${k}: never buy cheaper than they pay`);
+  S.stock.coins = 100; S.stock.wood = 10;
+  const sell = sim.command({ type: 'trade', good: 'wood', qty: -5 }); assert.ok(sell.ok && S.stock.wood === 5 && S.stock.coins === 100 + sell.coins);
+  assert.equal(sim.command({ type: 'trade', good: 'wood', qty: -50 }).ok, false, 'cannot sell what the stores do not hold');
+  S.stock.coins = 0; assert.equal(sim.command({ type: 'trade', good: 'ore', qty: 1 }).ok, false, 'cannot buy without coins');
+  S.stock.coins = 500; const buy = sim.command({ type: 'trade', good: 'meals', qty: 2 }); assert.ok(buy.ok && buy.coins < 0);
+  S.day = cv.until + 0.01; sim.step();
+  assert.equal(S.caravan, null, 'it moves on after a day');
+  assert.equal(sim.command({ type: 'trade', good: 'meals', qty: 1 }).ok, false);
+});

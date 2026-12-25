@@ -953,7 +953,9 @@ export function buildStoryTree(name, opts = {}) {
   const cards = opts.cards || (opts.tufts ? (typeof document !== 'undefined' ? cardAtlas() : CARD_CELLS_ONLY) : null);
   coreCell = cards ? cards.cell('single', 7) : CORE_CELL;
   const dead = state === 'dead', bare = dead || state === 'bare' || SL.bare;
-  const leafy = dead || state === 'bare' ? 0 : SL.leafiness;
+  // opts.bareWinter (opt-in, 2026-12-25 for Cairnhollow): a deciduous tree that keeps a few dead leaves in winter (oak,
+  // beech: their own "winter" leafiness) drops them all, so snow lies on bare twigs instead of on brown clumps
+  const leafy = dead || state === 'bare' || (opts.bareWinter && season === 'winter' && SL.bare) ? 0 : SL.leafiness;
   let tufts = null;
   if (DEADWOOD.includes(state)) {
     if (state === 'stump' || state === 'stump_broken') drawStump(bark, plan, L, state === 'stump_broken');

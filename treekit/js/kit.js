@@ -120,9 +120,9 @@ export async function makeTreeLOD(id, { distances = [0, 60, 150], ...o } = {}) {
   return lod;
 }
 
-export async function makeForest(list, { quality = 'medium', wind = null, shadows = true, cell = 0, vary = 1, looks, species = null, season = 'summer' } = {}) {
+export async function makeForest(list, { quality = 'medium', wind = null, shadows = true, cell = 0, vary = 1, looks, species = null, season = 'summer', bareWinter = false } = {}) {
   for (const t of list) if (!species?.[t.id] && !SPECIES[t.id]) throw new Error(`treekit: no tree "${t.id}" (speciesList() lists them)`);
   const q = Q(quality);
   const list2 = list.map(t => (t.h ? t : { ...t, h: (SPECIES[t.id]?.size?.height ?? 10) * stateHeight(t.state || 'mature') }));
-  return plantTrees(list2, { lod: q.lod, cheap: q.cheap, looks: looks ?? q.looks, wind, shadows, cell, vary, species, season });
+  return plantTrees(list2, { lod: q.lod, cheap: q.cheap, looks: looks ?? q.looks, wind, shadows, cell, vary, species, season, bareWinter });
 }

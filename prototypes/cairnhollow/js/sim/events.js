@@ -35,6 +35,7 @@ function prepare(S, ev, ctx = {}) {
     case 'plague': { const v = S.people.find(p => p.kind === KIND.VISITOR && !p.gone && !p.leaving && !p.noble); return v ? { a: v } : null; }
     case 'noble': return S.rooms.some(rm => rm.kind === 'tavern' && rm.works) ? { a: S.spawnVisitor({ noble: true, hold: true }), cost: { meals: 6, drink: 6 } } : null;
     case 'trader': return { cost: { coins: 30 }, cost2: { coins: 60 } };
+    case 'caravan': return S.caravan ? null : { from: S.rng.pick(['the river towns', 'the iron hills', 'the salt coast', 'the high pass', 'the southern farms', 'the old capital']) };
     case 'contest': { const br = C.filter(p => p.skills.brewing >= 3); if (br.length < 2 || S.stock.drink < 6) return null; const [a, b] = r.shuffle(br); return { a, b, cost: { drink: 6 } }; }
     case 'lost': return { a: S.makeNewcomer({ hold: true }), cost: { meals: 2 } };
     case 'bard': return { a: S.makeNewcomer({ hold: true, bard: true }), cost: { coins: 25 } };
@@ -60,8 +61,9 @@ export function raise(S, ev, ctx = {}) {
   if (!ctx) return null;
   const E = TXT(S, ev);
   S.lastStory[ev] = S.day;
-  const v = { a: ctx.a?.short || ctx.a?.name, b: ctx.b?.short, n: ctx.n ?? '', room: ctx.room ? `the ${S.data.rooms.kinds[ctx.room.kind].name.toLowerCase()}` : '', town: S.name, cost: costText(ctx.cost) };
+  const v = { from: '', a: ctx.a?.short || ctx.a?.name, b: ctx.b?.short, n: ctx.n ?? '', room: ctx.room ? `the ${S.data.rooms.kinds[ctx.room.kind].name.toLowerCase()}` : '', town: S.name, cost: costText(ctx.cost) };
   if (ev === 'leaving') v.n = ctx.want || 'to be happier';
+  if (ev === 'caravan') v.from = ctx.from;
   const choices = E.choices.map(c => {
     const cost = c.id === 'lamp' ? ctx.cost2 : (c.cost ? ctx.cost : null);
     const ok = !cost || canAfford(S, cost);
@@ -100,6 +102,7 @@ export function resolve(S, cardId, choice) {
       if (choice === 'fires') { pay(S, ctx.cost); log(S, 'Fires ring the camp; the wolves keep away.', 'good'); C.forEach(p => think(S, p, 'wolves')); }
       else S.spawnBeasts(ctx.n);
       break;
+    case 'caravan': if (choice === 'market') { S.caravan = S.makeCaravan(); log(S, `A caravan from ${S.caravan.from} has set up at the market for a day.`, 'coin', S.g.spots.wagon); S.sound.push('coin'); } break;
     case 'storm': S.storm = 0.45; all('storm'); S.weather = 'storm'; break;
     case 'flood': S.flood = choice === 'dyke' ? 0.3 : 0.6; S.floodPower = choice === 'dyke' ? 0.45 : 1; if (choice === 'dyke') pay(S, ctx.cost); break;
     case 'cave_in':

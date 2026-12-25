@@ -145,5 +145,21 @@ export function createGameWindows(app) {
       };
     } });
   }
-  return { people, defend, town, goals, settings, menu, KIND };
+  function market() {
+    W.open({ id: 'market', title: 'The market', sub: M.caravan ? `A caravan from ${M.caravan.from}` : '', size: 'wide', render(body) {
+      const cv = M.caravan;
+      if (!cv) { body.innerHTML = '<p class="dim">No caravan is in town. They come along the road now and then.</p>'; return; }
+      const names = { wood: 'Wood', stone: 'Stone', ore: 'Ore', crops: 'Mushrooms and grain', meals: 'Meals', drink: 'Ale', goods: 'Crafted goods', gems: 'Gems', gold: 'Gold', gear: 'Weapons and armour' };
+      const left = Math.max(0, Math.round((cv.until - M.day) * 24));
+      body.innerHTML = `<div class="ch-row"><span>Your coins</span><b>${fmt(M.stock.coins)}</b></div><div class="ch-row"><span>The caravan's purse</span><b>${fmt(cv.coins)} coins</b></div><div class="ch-row"><span>They leave in</span><b>${fmt(left)} hours</b></div>
+        <div class="ch-market"><div class="ch-mk-head"><span>Goods</span><span>You have</span><span>They pay</span><span></span><span>They ask</span><span>They have</span><span></span></div>
+        ${Object.keys(names).map(k => { const [sell, buy] = cv.prices[k]; const have = M.stock[k] || 0, theirs = cv.stock[k] || 0; const cheap = cv.mult[k] < 0.8, dear = cv.mult[k] > 1.2;
+          return `<div class="ch-mk-row"><span><b>${names[k]}</b>${cheap ? ' <small class="good">cheap here</small>' : dear ? ' <small class="warn">wanted here</small>' : ''}</span><span>${fmt(have)}</span><span>${fmt(sell)}</span>
+            <span><button class="ch-btn ch-small" data-tr="${k}" data-q="-1" ${have < 1 ? 'disabled' : ''}>Sell 1</button><button class="ch-btn ch-small" data-tr="${k}" data-q="-5" ${have < 5 ? 'disabled' : ''}>5</button></span>
+            <span>${fmt(buy)}</span><span>${fmt(theirs)}</span>
+            <span><button class="ch-btn ch-small" data-tr="${k}" data-q="1" ${theirs < 1 || M.stock.coins < buy ? 'disabled' : ''}>Buy 1</button><button class="ch-btn ch-small" data-tr="${k}" data-q="5" ${theirs < 5 || M.stock.coins < buy * 5 ? 'disabled' : ''}>5</button></span></div>`; }).join('')}</div>`;
+      body.onclick = async e => { const b = e.target.closest('[data-tr]'); if (!b || b.disabled) return; const r = await app.host.command({ type: 'trade', good: b.dataset.tr, qty: +b.dataset.q }); if (!r.ok) app.toast(r.why, 'bad'); setTimeout(() => W.find('market')?.render(), 120); };
+    } });
+  }
+  return { people, defend, town, goals, settings, menu, market, KIND };
 }

@@ -107,3 +107,12 @@ test('every clump its own shade (leaves.vary), and every tree in a wood its own 
   for (let i = 0; i < 50; i++) for (const v of treeTint(i * 7.3, i * -3.1)) assert.ok(v > 0.75 && v < 1.3, `shade ${v}`);
   assert.deepEqual(treeTint(5, 5, 0), [1, 1, 1]);
 });
+
+test('bareWinter (opt-in): an oak drops its last dead leaves in winter; without it the kit keeps them; summer is untouched', () => {
+  const leaves = o => (o.foliage ? o.foliage.getAttribute('position').count : 0) + (o.tufts ? o.tufts.getAttribute('position').count : 0);
+  const keep = buildStoryTree('oak', { seed: 3, season: 'winter' }), bare = buildStoryTree('oak', { seed: 3, season: 'winter', bareWinter: true });
+  assert.ok(leaves(keep) > 0, 'by default an oak keeps a few dead leaves');
+  assert.equal(leaves(bare), 0, 'bareWinter: none');
+  assert.equal(leaves(buildStoryTree('oak', { seed: 3, season: 'summer', bareWinter: true })), leaves(buildStoryTree('oak', { seed: 3, season: 'summer' })), 'summer unchanged');
+  assert.equal(leaves(buildStoryTree('spruce', { seed: 3, season: 'winter', bareWinter: true })), leaves(buildStoryTree('spruce', { seed: 3, season: 'winter' })), 'evergreens keep their needles');
+});

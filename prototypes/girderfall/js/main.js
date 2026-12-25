@@ -197,19 +197,31 @@ async function boot() {
     if (ex.ropes.some(r => !r.crane && (r.placed || (J.level.cuts || []).length))) return false;
     return true;
   }
+  // A job is over unwon only when the site has been quiet a while AND some seconds have passed since the last blast, cut or
+  // blow (R3, owner 12-25: "Before it even collapsed I got a game over screen"); and if the card is up and the goals are
+  // met after all, it turns into Job done (the world keeps running behind it).
+  const QUIET_FOR = 6, AFTER_ACTION = 8, KEEP_JUDGING = 20;
   function judgeNow(J, m) {
-    if (J.result || app.sandbox) return;
+    if (app.sandbox) return;
+    if (J.result) {
+      if (J.result.won || J.result.lost || m.time - J.result.at > KEEP_JUDGING) return;
+      const late = judge(J.level, m.stats);
+      if (late.won && !late.lost) { J.result = null; finish(J, late); }
+      return;
+    }
     const v = judge(J.level, m.stats), now = performance.now();
     screens.goals(v); view.setGoalStates(v.goals);
     if (v.lost) { J.lostAt ||= now; if (now - J.lostAt > 2200) finish(J, v); return; }
     if (v.won) { J.wonAt ||= now; if (m.quiet >= T.winAfter || now - J.wonAt > 7000) finish(J, v); return; }
     J.wonAt = 0;
-    if (J.acted && m.quiet >= 3.5 && nothingLeft(J)) finish(J, v);
+    if (J.acted && m.quiet >= QUIET_FOR && m.time - (m.lastAction ?? -99) >= AFTER_ACTION && m.time >= (J.watchUntil || 0) && nothingLeft(J)) finish(J, v);
   }
+  /** "Wait and watch" on the Still standing card: close it and keep judging (not again for a while). */
+  function watchOn() { const J = app.job; if (!J?.result || J.result.won || J.result.lost) return false; J.watchUntil = J.time + 12; J.result = null; screens.result(null); view.resize(); return true; }
   function finish(J, v) {
     stopHolds();
     const won = v.won && !v.lost, n = stars(J.level, J.kit.spent, won);
-    J.result = { won, lost: v.lost, goals: v.goals, spent: J.kit.spent, stars: n, canReplay: J.rec.frames.length > 4 };
+    J.result = { won, lost: v.lost, goals: v.goals, spent: J.kit.spent, stars: n, canReplay: J.rec.frames.length > 4, at: J.time };
     if (won) { markDone(app.save, J.level.id, { stars: n, spent: J.kit.spent, at: Date.now() }); app.persist(); audio.horn(2); }
     app.sel = null; app.tool = ''; screens.ctx(null); screens.coach(''); view.ghost(null); view.tying(null); app.rope = null;
     if (won && app.save.settings.replay && J.result.canReplay) { J.result.auto = true; startReplay(); }
@@ -388,6 +400,7 @@ async function boot() {
       case 'title': audio.tick(); windows.closeAll(); return app.go('title');
       case 'sandbox': audio.unlock(); audio.tick(true); windows.closeAll(); return app.startJob(data.site || app.save.sandbox || app.jobs[2].id, { sandbox: true });
       case 'sites': return openSites(app);
+      case 'watch': audio.tick(); return watchOn();
       case 'restart': if (!inJob() || !J) return false; audio.tick(); document.activeElement?.blur?.(); return app.startJob(J.level.id, { sandbox: !!app.sandbox, brief: false });
       case 'menu':
         if (fromKey && app.overlayAtKey) return false;                // Esc closed a window: that press is spent

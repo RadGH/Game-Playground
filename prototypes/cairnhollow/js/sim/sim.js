@@ -4,7 +4,7 @@
 //   sim.step()                            one sim step (10 a game second at 1×)
 //   sim.command(cmd) → { ok, why? }       the player's orders (see COMMANDS below)
 //   sim.full() → the whole state for a page mirror · sim.frame() → what changed since the last frame
-import { BUILT, W, D, H, N, GROUND, M, MAT, F, FL, S as ST, KIND, HOSTILE, NEEDS, STOCK, SEASONS, DAYS_PER_SEASON, idx, xOf, yOf, zOf, levelName } from './consts.js';
+import { BUILT, W, D, H, N, GROUND, M, MAT, F, FL, S as ST, KIND, HOSTILE, NEEDS, STOCK, SEASONS, DAYS_PER_SEASON, idx, xOf, yOf, zOf, levelName , LAYER, setMapSize } from './consts.js';
 import { makeRng, hash } from './rng.js';
 import { generateWorld, standable, around6, surfaceY } from './world.js';
 import { stepFluid, stepFire, keepSources } from './fluid.js';
@@ -15,7 +15,6 @@ import { roomQuality, roomLacks, furnishPlan, canFarm, roomItems } from './rooms
 import { talk } from './social.js';
 import { storyteller, raise, resolve } from './events.js';
 
-const LAYER = W * D;
 export const VERSION = 1;
 
 export const S_HELP = { wallCost: m => (m === 11 ? { stone: 1 } : m === 14 ? {} : { wood: 1 }) };
@@ -24,8 +23,9 @@ export function createSim(data, T) {
   const sim = { get S() { return S; } };
 
   // ------------------------------------------------------------ a new settlement
-  sim.newGame = ({ seed = 1, race = 'dwarf', mode = 'calm', name = 'Cairnhollow' } = {}) => {
-    const g = generateWorld(seed);
+  sim.newGame = ({ seed = 1, race = 'dwarf', mode = 'calm', name = 'Cairnhollow', size = 40, kind = 'valley' } = {}) => {
+    setMapSize(size);
+    const g = generateWorld(seed, { kind });
     S = base(seed, race, mode, name, g);
     const R = data.races.races[race];
     const wagon = g.spots.wagon;
@@ -45,7 +45,7 @@ export function createSim(data, T) {
   function base(seed, race, mode, name, g) {
     const treeAt = new Map(); for (const t of g.trees) treeAt.set(t.cell, t);
     return {
-      v: VERSION, seed, race, mode, name, data, T, g, rng: makeRng(hash(seed, 'sim')),
+      v: VERSION, seed, race, mode, name, data, T, g, size: W, kind: g.kind || 'valley', rng: makeRng(hash(seed, 'sim')),
       treeAt, tick: 0, day: 0.3, people: [], nextId: 0,
       items: new Map(), itemAt: new Map(), nextItem: 0,
       rooms: [], nextRoom: 0, orders: [], orderById: new Map(), orderAt: new Map(), nextOrder: 0,
@@ -547,7 +547,7 @@ export function createSim(data, T) {
     return { ...JSON.parse(JSON.stringify({ ...p, path: null, task: null, rel: null })), task: taskText(p), mood: m.mood, moodParts: m.parts, wants: wants(S, p), rels, talks, bedRoom: bedRoom ? { id: bedRoom.id, kind: bedRoom.kind, tier: bedRoom.tier } : null, rentRoom: p.rent || 0 };
   };
   sim.full = () => ({ t: 'full', S: {
-    seed: S.seed, race: S.race, mode: S.mode, name: S.name, tick: S.tick, day: S.day,
+    seed: S.seed, race: S.race, mode: S.mode, name: S.name, tick: S.tick, day: S.day, size: S.size, kind: S.kind,
     g: { mat: S.g.mat.slice(), fluid: S.g.fluid.slice(), fkind: S.g.fkind.slice(), fire: S.g.fire.slice(), flags: S.g.flags.slice(), struct: S.g.struct.slice(), room: S.g.room.slice(), top: Array.from(S.g.top), spots: { wagon: S.g.spots.wagon, roadWest: S.g.spots.roadWest, roadEast: S.g.spots.roadEast }, gateShut: !!S.g.gateShut, floodShut: !!S.g.floodShut },
   }, ...frameBody(true) });
   function frameBody(all) {
@@ -573,7 +573,7 @@ export function createSim(data, T) {
   const unb64 = (s, T) => { const bin = typeof atob === 'function' ? atob(s) : Buffer.from(s, 'base64').toString('binary'); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return T === Uint16Array ? new Uint16Array(u8.buffer) : u8; };
   sim.save = () => ({
     format: 'cairnhollow-save', v: VERSION, savedAt: Date.now(),
-    seed: S.seed, race: S.race, mode: S.mode, name: S.name, tick: S.tick, day: S.day, rng: S.rng.state,
+    seed: S.seed, race: S.race, mode: S.mode, name: S.name, tick: S.tick, day: S.day, rng: S.rng.state, size: S.size, kind: S.kind,
     grid: { mat: b64(S.g.mat), fluid: b64(S.g.fluid), fkind: b64(S.g.fkind), fire: b64(S.g.fire), flags: b64(S.g.flags), struct: b64(S.g.struct), room: b64(new Uint8Array(S.g.room.buffer)), gateShut: !!S.g.gateShut, floodShut: !!S.g.floodShut },
     trees: S.g.trees, people: S.people.filter(p => !p.gone).map(p => ({ ...p, path: null, task: null })),
     items: [...S.items.values()], rooms: S.rooms, orders: S.orders.map(o => ({ ...o, taker: 0 })),
@@ -584,7 +584,8 @@ export function createSim(data, T) {
   });
   sim.load = (sv) => {
     if (!sv || sv.format !== 'cairnhollow-save') throw new Error('Not a Cairnhollow save');
-    const g = generateWorld(sv.seed);
+    setMapSize(sv.size || 40);
+    const g = generateWorld(sv.seed, { kind: sv.kind || 'valley' });
     for (const k of ['mat', 'fluid', 'fkind', 'fire', 'flags', 'struct']) g[k] = unb64(sv.grid[k]);
     g.room = unb64(sv.grid.room, Uint16Array); g.gateShut = sv.grid.gateShut; g.floodShut = !!sv.grid.floodShut;
     g.trees = sv.trees;

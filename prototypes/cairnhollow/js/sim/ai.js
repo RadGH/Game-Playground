@@ -1,14 +1,13 @@
 // Cairnhollow — what people decide and do (pure, PLAN §2.3–2.6). Orders, not steering: the player marks work and
 // paints rooms; everyone picks what to do from their needs, their skills, the danger near them and their stats.
 //   runPerson(S, p)   one sim step for one person (move along the path, work on the task, or decide a new one)
-import { W, D, H, KIND, HOSTILE, FL, F, M, MAT, xOf, yOf, zOf, idx } from './consts.js';
+import { W, D, H, KIND, HOSTILE, FL, F, M, MAT, xOf, yOf, zOf, idx , LAYER } from './consts.js';
 import { standable, CARD } from './world.js';
 import { findPath } from './path.js';
 import { think } from './mind.js';
 import { roomQuality } from './rooms.js';
 import { S_HELP } from './sim.js';
 
-const LAYER = W * D;
 export const hourOf = S => (S.day % 1) * 24;
 export const isNight = S => { const h = hourOf(S); return h >= 22 || h < 6; };
 export const isEvening = S => { const h = hourOf(S); return h >= 17 && h < 23; };

@@ -4,9 +4,8 @@
 //   const fl = createFluids({ scene, mirror, cut })   cut = the ground's uCut uniform (hidden above the level viewed)
 //   fl.update(dt, view, force)
 import * as THREE from 'three';
-import { W, D, H, TILE, LEVEL, F, FMAX, idx } from '../sim/consts.js';
+import { W, D, H, TILE, LEVEL, F, FMAX, idx , LAYER } from '../sim/consts.js';
 
-const LAYER = W * D;
 const NOISE = `
 float hsh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnz(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hsh(i), hsh(i + vec2(1,0)), f.x), mix(hsh(i + vec2(0,1)), hsh(i + vec2(1,1)), f.x), f.y); }
@@ -43,8 +42,8 @@ export function createFluids({ scene, mirror, cut }) {
         vec2 q = vW.xz * 0.55 + vec2(uTime * 0.05, uTime * 0.03);
         float crust = fbm(q * 1.6 + fbm(q + uTime * 0.08) * 1.5);
         float hot = smoothstep(0.42, 0.7, crust);
-        vec3 rock = vec3(0.16, 0.06, 0.08), glow = vec3(1.0, 0.42, 0.06), core = vec3(1.0, 0.86, 0.35);
-        diffuseColor.rgb = mix(glow * 1.25, rock, hot) + core * pow(1.0 - hot, 4.0) * (0.6 + 0.4 * sin(uTime * 2.0 + crust * 9.0));`);
+        vec3 rock = vec3(0.16, 0.06, 0.08), glow = vec3(0.95, 0.3, 0.04), core = vec3(1.0, 0.7, 0.25);
+        diffuseColor.rgb = mix(glow * 0.95, rock, hot) + core * pow(1.0 - hot, 8.0) * (0.2 + 0.15 * sin(uTime * 2.0 + crust * 9.0));`);
   };
   lava.customProgramCacheKey = () => 'cairnhollow-lava-v1';
   const meshes = { [F.WATER]: null, [F.LAVA]: null };

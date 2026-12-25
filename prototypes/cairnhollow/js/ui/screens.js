@@ -3,8 +3,8 @@
 import * as THREE from 'three';
 import { fmt } from '../../../../shared/format.js';
 import { ask } from '../../../../shared/dialog.js';
-import { W, D, H, M, F, FL, GROUND, idx } from '../sim/consts.js';
-import { generateWorld } from '../sim/world.js';
+import { W, D, H, M, F, FL, GROUND, idx, setMapSize, SIZES } from '../sim/consts.js';
+import { generateWorld, MAP_KINDS } from '../sim/world.js';
 import { makePerson } from '../sim/people.js';
 import { describe } from '../client/saves.js';
 import { icon } from './icons.js';
@@ -69,7 +69,7 @@ export function createScreens(app) {
 
   function newSettlement() {
     app.mode = 'new'; document.body.dataset.mode = 'new';
-    const st = { race: 'dwarf', seed: Math.floor(Math.random() * 99999) + 1, mode: 'calm', name: NAMES[Math.floor(Math.random() * NAMES.length)] };
+    const st = { race: 'dwarf', seed: Math.floor(Math.random() * 99999) + 1, mode: 'calm', size: 'small', kind: 'valley', name: NAMES[Math.floor(Math.random() * NAMES.length)] };
     const R = app.data.races.races;
     el.innerHTML = `<div class="ch-new"><div class="ch-new-in">
       <h2>${icon('sparkles', 26)}A new settlement</h2>
@@ -78,7 +78,10 @@ export function createScreens(app) {
         ${r.ready ? '' : '<span class="soon">Coming in the next update</span>'}<div class="pic" data-pic="${k}"></div>
         <div class="t"><b>${esc(r.name)}</b><span>${esc(r.pitch)}</span><span class="dim">Home: ${esc(r.home)}</span></div></button>`).join('')}</div>
       <div class="ch-new-grid">
-        <div><h3>The valley</h3><canvas class="ch-map" width="400" height="400" data-map></canvas>
+        <div><h3>The valley</h3>
+          <div class="ch-seg" style="margin-bottom:8px">${Object.entries(MAP_KINDS).map(([k, v]) => `<button data-kind="${k}" aria-pressed="${k === 'valley'}"><b>${esc(v.name)}</b><span>${esc(v.blurb)}</span></button>`).join('')}</div>
+          <div class="ch-seg" style="margin-bottom:8px">${[['small', 'Small', '40 × 40, easy on phones'], ['medium', 'Medium', '52 × 52'], ['large', 'Large', '64 × 64, room for a city']].map(([k, n, b]) => `<button data-size="${k}" aria-pressed="${k === 'small'}"><b>${n}</b><span>${b}</span></button>`).join('')}</div>
+          <canvas class="ch-map" width="400" height="400" data-map></canvas>
           <div class="ch-actions"><button class="ch-btn ch-small" data-reroll>${icon('rotate-cw', 16)}Another valley</button><span class="ch-pill" data-seed></span></div></div>
         <div>
           <h3>Name</h3><div class="ch-field"><div style="display:flex;gap:6px"><input class="ch-input" data-setname maxlength="24" value="${esc(st.name)}" style="flex:1" aria-label="Settlement name"><button class="ch-btn ch-icon" data-renm aria-label="Another name">${icon('dices', 20)}</button></div></div>
@@ -90,11 +93,14 @@ export function createScreens(app) {
         </div>
       </div></div></div>
       <div class="ch-new-foot"><button class="ch-btn" data-back>${icon('chevron-left', 18)}Back</button><button class="ch-btn ch-primary" data-start>${icon('play', 18)}Found the settlement</button></div>`;
-    const draw = () => { paintMap(el.querySelector('[data-map]'), generateWorld(st.seed)); el.querySelector('[data-seed]').textContent = `Valley ${fmt(st.seed, { group: false })}`; };
+    // the preview is made at the chosen size, then the page goes back to the size of the valley behind the menu
+    const draw = () => { const was = W; setMapSize(SIZES[st.size]); const g = generateWorld(st.seed, { kind: st.kind }); paintMap(el.querySelector('[data-map]'), g); setMapSize(was); el.querySelector('[data-seed]').textContent = `Valley ${fmt(st.seed, { group: false })}`; };
     requestAnimationFrame(draw);
     for (const k of Object.keys(R)) raceArt(k).then(url => { const p = el.querySelector(`[data-pic="${k}"]`); if (p && url) p.innerHTML = `<img src="${url}" alt="">`; });
     el.onclick = async (e) => {
       const r = e.target.closest('[data-race]'); if (r && !r.disabled) { st.race = r.dataset.race; el.querySelectorAll('[data-race]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.race === st.race))); return; }
+      const kd = e.target.closest('[data-kind]'); if (kd) { st.kind = kd.dataset.kind; el.querySelectorAll('[data-kind]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.kind === st.kind))); draw(); return; }
+      const sz = e.target.closest('[data-size]'); if (sz) { st.size = sz.dataset.size; el.querySelectorAll('[data-size]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.size === st.size))); draw(); return; }
       const m = e.target.closest("[data-diff]"); if (m) { st.mode = m.dataset.diff; el.querySelectorAll("[data-diff]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.diff === st.mode))); return; }
       if (e.target.closest('[data-reroll]')) { st.seed = Math.floor(Math.random() * 99999) + 1; draw(); return; }
       if (e.target.closest('[data-renm]')) { el.querySelector('[data-setname]').value = NAMES[Math.floor(Math.random() * NAMES.length)]; return; }
@@ -102,7 +108,7 @@ export function createScreens(app) {
       if (e.target.closest('[data-start]')) {
         const name = el.querySelector('[data-setname]').value.trim() || 'Cairnhollow';
         el.innerHTML = '';
-        await app.newValley({ seed: st.seed, race: st.race, mode: st.mode, name });
+        await app.newValley({ seed: st.seed, race: st.race, mode: st.mode, name, size: SIZES[st.size], kind: st.kind });
         app.play();
         app.toast(`Welcome to ${name}. Tap the goal at the top for a hand.`, 'good', 6000);
       }
@@ -130,7 +136,9 @@ export function paintMap(cv, g) {
   for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) {
     const h = g.top[z * W + x], c = idx(x, Math.min(H - 1, h + 1), z), top = g.mat[idx(x, Math.max(0, h), z)];
     let col = [92, 132, 70];
-    if (g.fkind[idx(x, h, z)] === F.WATER || g.fkind[idx(x, GROUND - 1, z)] === F.WATER && h < GROUND - 1) col = [58, 120, 168];
+    if (g.fkind[idx(x, h + 1 < H ? h + 1 : h, z)] === F.LAVA || (h === 0 && g.fkind[idx(x, 1, z)] === F.LAVA)) col = [230, 96, 30];
+    else if (g.fkind[idx(x, h, z)] === F.WATER || g.fkind[idx(x, GROUND - 1, z)] === F.WATER && h < GROUND - 1) col = [58, 120, 168];
+    else if (g.flags[c] & FL.ASH) col = [96, 84, 80];
     else if (top === M.STONE || top === M.DARK) col = [128, 124, 120];
     else if (top === M.SAND) col = [196, 178, 128];
     if (g.flags[c] & FL.ROAD) col = [168, 140, 100];

@@ -5,11 +5,10 @@
 //   const ter = await createTerrain({ scene, mirror, quality })
 //   ter.setLevel(L) · ter.update() (rebuild dirty levels) · ter.rebake() (lights changed) · ter.material (shared uniforms)
 import * as THREE from 'three';
-import { W, D, H, N, TILE, LEVEL, GROUND, M, FL, F, idx, xOf, yOf, zOf } from '../sim/consts.js';
+import { W, D, H, N, TILE, LEVEL, GROUND, M, FL, F, idx, xOf, yOf, zOf , LAYER } from '../sim/consts.js';
 import { rampDir, CARD } from '../sim/world.js';
 import { loadDungeonArt } from '../../../../dungeonkit/js/art.js';
 
-const LAYER = W * D;
 // material → atlas cell, metres a repeat, tint (sRGB-ish multipliers)
 const LOOK = {
   [M.SOIL]: ['soil', 2.6, [0.9, 0.7, 0.52]], [M.SAND]: ['soil', 1.8, [1.0, 0.92, 0.75]],
@@ -54,10 +53,11 @@ export async function createTerrain({ scene, mirror, quality = 'medium' }) {
   const group = new THREE.Group(); group.name = 'ground'; scene.add(group);
   const levels = [];      // y → { main, cap, air: Int32Array (per vertex: the open cell lighting it) }
   let view = H - 1;
-  const light = new Float32Array(N * 3);     // baked light per open cell
+  let light = new Float32Array(N * 3);     // baked light per open cell (re-made when the map size changes)
 
   // ---------------------------------------------------------- light: BFS from each source through open cells on its level
   function computeLight() {
+    if (light.length !== N * 3) light = new Float32Array(N * 3);
     light.fill(0);
     const g = mirror.g;
     const src = [];
@@ -79,6 +79,7 @@ export async function createTerrain({ scene, mirror, quality = 'medium' }) {
       }
     }
     for (let i = 0; i < light.length; i++) light[i] = Math.min(1.6, light[i]);
+    void 0;
   }
 
   // ---------------------------------------------------------- building one level
@@ -295,7 +296,7 @@ export async function createTerrain({ scene, mirror, quality = 'medium' }) {
       if (!mirror.g) return;
       let relit = false;
       if (mirror.itemsDirty || mirror.lavaMoved || force) { computeLight(); relit = true; mirror.lavaMoved = false; }
-      if (force) for (let y = 0; y < H; y++) mirror.dirtyLevels.add(y);
+      if (force) { for (let y = 0; y < H; y++) mirror.dirtyLevels.add(y); for (const L of levels) if (L) for (const k of ["main", "cap"]) { group.remove(L[k]); L[k].geometry.dispose(); } levels.length = 0; }
       const list = [...mirror.dirtyLevels]; mirror.dirtyLevels.clear();
       for (const y of list) buildLevel(y);
       if (relit) for (let y = 0; y < H; y++) if (!list.includes(y)) rebakeLevel(y);

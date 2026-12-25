@@ -10,7 +10,7 @@ export function createBubbles(app) {
   return {
     talk(t) {
       if (!app.settings.bubbles || app.mode !== 'play' || live.length >= 3) return;
-      const a = app.mirror.byId.get(t.a); if (!a || (Math.floor(a.cell / 1600) > app.level)) return;
+      const a = app.mirror.byId.get(t.a); if (!a || (Math.floor(a.cell / (app.mirror.W * app.mirror.D)) > app.level)) return;
       const el = document.createElement('div'); el.style.opacity = 0; el.style.visibility = 'hidden'; el.className = 'ch-bubble' + (t.topic === 'romance' && t.good ? ' love' : !t.good ? ' bad' : '');
       layer.append(el);
       live.push({ talk: t, i: -1, t: 0, el });

@@ -34,6 +34,14 @@ export function createKitPieces({ scene, mirror, data, quality = 'medium' }) {
       // a wheel stands over the bank's edge: one footing on the bank, the wheel turning in the water lane
       const px = x + dx * 1.6, pz = z + dz * 1.6;
       for (const kind of Fu[it.kind].kit) {
+        // a ballista turns on its turntable toward what it shoots at (its bolt end, −z, toward the aim)
+        if (kind === 'ballista' && it.built) {
+          const town = hk.build({ seed: it.id, props: [{ kind, at: [0, 0], facing: 0, y: 0 }] });
+          const pivot = new THREE.Group(); pivot.position.set(x, y, z); pivot.rotation.y = (it.aim ?? f) + Math.PI; pivot.add(town.group);
+          town.group.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+          group.add(pivot); rotors.push({ pivot, town, item: it.id, aimer: true });
+          continue;
+        }
         if (kind === 'water-wheel-rotor') {
           if (!it.built) continue;
           const town = hk.build({ seed: it.id, props: [{ kind, at: [0, 0], facing: 0, y: -WHEEL.axle }] });
@@ -57,7 +65,11 @@ export function createKitPieces({ scene, mirror, data, quality = 'medium' }) {
     update(dt, view) {
       const s = view + '|' + (hk ? 1 : 0) + '|' + (mirror.items || []).filter(it => data.furniture.items[it.kind]?.kit).map(it => `${it.id}:${it.built ? 1 : 0}`).join(',');
       if (s !== sig) { sig = s; build(view); }
-      for (const r of rotors) { const it = mirror.items.find(x => x.id === r.item); if (it?.turning) r.spin.rotation.x -= dt * 0.9; }
+      for (const r of rotors) {
+        const it = mirror.items.find(x => x.id === r.item); if (!it) continue;
+        if (r.aimer) { if (it.aim != null) { const want = it.aim + Math.PI; let d = want - r.pivot.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); r.pivot.rotation.y += d * (1 - Math.exp(-dt * 4)); } continue; }
+        if (it.turning) r.spin.rotation.x -= dt * 0.9;
+      }
     },
   };
 }

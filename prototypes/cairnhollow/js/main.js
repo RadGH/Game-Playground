@@ -170,6 +170,7 @@ app.saveNow = async () => {
   const s = await app.host.save(); if (!s) return;
   const pop = mirrorPop();
   app.saves.write(app.slot, s, { name: s.name, day: s.day, pop, race: s.race, size: s.size, kind: s.kind });
+  app.regionWin?.tick();
   app.cloud?.saveSoon?.();
 };
 const mirrorPop = () => app.mirror.citizens().length;

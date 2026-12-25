@@ -559,6 +559,16 @@
    "text": "{x} has gone to found a new town",
    "mood": -3,
    "days": 4
+  },
+  "lean_days": {
+   "text": "Lean days while the stores ran short",
+   "mood": -4,
+   "days": 3
+  },
+  "quiet_days": {
+   "text": "A quiet stretch, well rested",
+   "mood": 3,
+   "days": 2
   }
  }
 }

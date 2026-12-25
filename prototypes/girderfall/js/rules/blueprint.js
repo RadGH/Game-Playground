@@ -10,7 +10,7 @@
 const EPS = 0.03;
 // pairs that touch but are not joined: floor slabs side by side, beams crossing, a slab's corner on a column (the column runs on
 // through), and a skin wall against the frame beside and above it (it stands on the floor below)
-const SKIP = new Set(['slab|slab', 'beam|beam', 'column|slab', 'slab|column', 'wall|column', 'column|wall', 'beam|wall', 'wall|beam']);
+const SKIP = new Set(['slab|slab', 'beam|beam', 'column|slab', 'slab|column', 'wall|column', 'column|wall', 'beam|wall', 'wall|beam', 'deck|deck', 'brace|brace', 'brace|deck', 'deck|brace', 'post|deck', 'deck|post', 'plate|plate']);
 
 function rotAabb(size, rot) {
   if (!rot) return size.map(s => s / 2);
@@ -108,6 +108,88 @@ const MODULES = {
       for (const [x, z, sx, sz] of row) out.part({ m, at: [ox + x, y, oz + z], size: [sx, ch, sz], tag: 'block', storey: k, keep: 3 });
     }
   },
+  /** A high-rise: a floor plate a storey on a few big columns and a concrete core (few, big parts, so fifty storeys stay
+   *  light to simulate), glass all round in panes of about three metres with dark trim between them, lit offices.
+   *  size [w, d]; bays [nx, nz] (columns on that grid, edge only when `perimeter`); core [w, d] (0 = none); base (m).
+   *  detail: how many storeys from the bottom are real parts; above them the tower is rigid segments of `segment`
+   *  storeys each (one body, drawn floor by floor like the rest) that burst into their plates and columns when they
+   *  are hit hard or blasted: that is how a 48-storey tower stays as cheap to simulate as a 12-storey one. */
+  tower(mod, out) {
+    const [ox, oz] = mod.at || [0, 0], [w, d] = mod.size, n = mod.storeys, H = mod.height || 3.4, t = mod.plate || 0.3, y0 = mod.base || 0;
+    const detail = mod.detail ?? n, seg = mod.segment || 4;
+    const [nx, nz] = mod.bays || [1, 1], cw = mod.columnWidth || 0.9, cm = mod.column || 'concrete', pm = mod.floor || 'concrete', skin = mod.skin === undefined ? 'glass' : mod.skin;
+    const core = mod.core === undefined ? [w * 0.3, d * 0.3] : mod.core, inset = cw / 2 + 0.05, light = mod.light || 1;
+    const px = i => ox + inset + (w - 2 * inset) * i / nx, pz = j => oz + inset + (d - 2 * inset) * j / nz;
+    const grid = []; for (let i = 0; i <= nx; i++) for (let j = 0; j <= nz; j++) if (!(mod.perimeter !== false && i > 0 && i < nx && j > 0 && j < nz)) grid.push([px(i), pz(j)]);
+    let below = null, segNow = -1;
+    for (let k = 0; k < n; k++) {
+      const yb = y0 + k * H, ch = H - t, cols = [], real = k < detail;
+      let plate;
+      if (real) {
+        for (const [x, z] of grid) cols.push(out.part({ m: cm, at: [x, yb + ch / 2, z], size: [cw, ch, cw], tag: 'column', storey: k, keep: 4 }));
+        if (core) out.part({ m: mod.coreMaterial || 'concrete', at: [ox + w / 2, yb + ch / 2, oz + d / 2], size: [core[0], ch, core[1]], tag: 'core', storey: k, keep: 4 });
+        plate = out.part({ m: pm, at: [ox + w / 2, yb + H - t / 2, oz + d / 2], size: [w, t, d], tag: 'plate', storey: k, keep: 40, light, tie: mod.tie ?? 30 });
+      } else {
+        if ((k - detail) % seg === 0) {
+          const c = Math.min(seg, n - k);
+          segNow = out.part({ m: pm, at: [ox + w / 2, yb + c * H / 2, oz + d / 2], size: [w, c * H, d], tag: 'segment', storey: k, keep: 4, light: (mod.segLight ?? 0.1) * light, tie: mod.tie ?? 30,
+            inner: { n: c, H, t, cw, cm, core: core || null, cols: grid.map(([x, z]) => [x - ox - w / 2, z - oz - d / 2]) } });
+        }
+        plate = segNow; cols.push(segNow);
+        // drawn floor by floor: columns, the core and the plate ride the segment
+        for (const [x, z] of grid) out.decor.push({ host: plate, kind: 'shell', at: [x, yb + ch / 2, z], size: [cw, ch, cw] });
+        if (core) out.decor.push({ host: plate, kind: 'shell', at: [ox + w / 2, yb + ch / 2, oz + d / 2], size: [core[0], ch, core[1]] });
+        out.decor.push({ host: plate, kind: 'shell', at: [ox + w / 2, yb + H - t / 2, oz + d / 2], size: [w, t, d] });
+      }
+      if (skin === 'glass' && !(mod.open || []).includes(k)) {
+        const other = cols[0], gh = ch - 0.1;
+        for (const [axis, len, face, fx] of [[2, w, -1, 0], [2, w, 1, 0], [0, d, -1, 0], [0, d, 1, 0]]) {
+          const c = Math.max(1, Math.round(len / (mod.pane || 3.2))), pl = len / c;
+          for (let i = 0; i < c; i++) {
+            const along = -len / 2 + pl * (i + 0.5), at = axis === 2 ? [ox + w / 2 + along, yb + gh / 2, oz + (face < 0 ? 0.04 : d - 0.04)] : [ox + (face < 0 ? 0.04 : w - 0.04), yb + gh / 2, oz + d / 2 + along];
+            out.panes.push({ host: plate, other, at, size: axis === 2 ? [pl - 0.12, gh, 0] : [0, gh, pl - 0.12], axis, face, storey: k });
+            if (i > 0) out.decor.push({ host: plate, kind: 'trim', at: axis === 2 ? [at[0] - pl / 2, at[1], at[2]] : [at[0], at[1], at[2] - pl / 2], size: axis === 2 ? [0.12, gh, 0.16] : [0.16, gh, 0.12] });
+          }
+        }
+      }
+      // offices: lights under the plate above, desks on the plate below
+      if (mod.dress !== false) {
+        const lx = Math.max(2, Math.round(w / 5)), lz = Math.max(1, Math.round(d / 7));
+        for (let i = 0; i < lx; i++) for (let j = 0; j < lz; j++) out.decor.push({ host: plate, kind: 'light', at: [ox + w * (i + 0.5) / lx, yb + ch - 0.04, oz + d * (j + 0.5) / lz], size: [w / lx * 0.6, 0.05, 0.3] });
+        if (below != null && (real || k % 2 === 0)) for (const [qx, qz] of [[0.2, 0.2], [0.8, 0.2], [0.2, 0.8], [0.8, 0.8]]) out.dress(below, [ox + w * qx, yb, oz + d * qz], [w * 0.36, d * 0.36], k * 17 + qx * 9 + qz * 5);
+      }
+      below = plate;
+    }
+  },
+  /** A round shell of blocks (a silo, a tank, a cooling tower): `sides` blocks a course, every other course turned half
+   *  a block so they lap. radius, or profile [[share of the height, radius], ...] for a waist. */
+  ring(mod, out) {
+    const [ox, oz] = mod.at || [0, 0], n = mod.sides || 8, t = mod.thick || 0.5, ch = mod.course || 2, c = Math.max(1, Math.round(mod.height / ch)), m = mod.material || 'concrete', y0 = mod.base || 0;
+    const rAt = s => { const p = mod.profile; if (!p) return mod.radius; for (let i = 1; i < p.length; i++) if (s <= p[i][0]) { const a = p[i - 1], b = p[i]; return a[1] + (b[1] - a[1]) * (s - a[0]) / (b[0] - a[0] || 1); } return p[p.length - 1][1]; };
+    for (let k = 0; k < c; k++) {
+      // (a block is as long as its inner face: neighbours never overlap)
+      const r = rAt((k + 0.5) / c), len = 2 * (r - t / 2) * Math.tan(Math.PI / n) - 0.03, turn = (k % 2) * Math.PI / n;
+      for (let i = 0; i < n; i++) { const a = turn + i * 2 * Math.PI / n; out.part({ m, at: [ox + Math.cos(a) * r, y0 + ch * (k + 0.5), oz + Math.sin(a) * r], size: [t, ch, len], rot: [0, -a, 0], tag: 'block', storey: k, keep: 6 }); }
+    }
+    if (mod.lid) out.part({ m: mod.lid === true ? m : mod.lid, at: [ox, y0 + c * ch + 0.15, oz], size: [rAt(1) * 1.9, 0.3, rAt(1) * 1.9], tag: 'roof', storey: c, keep: 8 });
+    if (mod.floor) out.part({ m: mod.floor === true ? m : mod.floor, at: [ox, y0 - 0.2, oz], size: [rAt(0) * 2.1, 0.4, rAt(0) * 2.1], tag: 'deck', storey: 0, keep: 12 });
+  },
+  /** A steel truss span along x (a bridge, a gantry, a long roof): two trusses with a deck of slabs between their lower
+   *  chords. from [x, z], length, width, depth (of the truss), panels, base (height of the lower chord). */
+  truss(mod, out) {
+    const [ox, oz] = mod.at || [0, 0], L = mod.length, w = mod.width || 6, D = mod.depth || 4, n = mod.panels || Math.max(2, Math.round(L / 5)), y0 = mod.base || 0, s = mod.section || 0.34, pl = L / n;
+    for (const z of [oz, oz + w]) {
+      for (let i = 0; i < n; i++) {
+        out.part({ m: 'steel', at: [ox + pl * (i + 0.5), y0, z], size: [pl - 0.04, s, s], tag: 'beam', storey: 0, keep: 8 });
+        if (i > 0 && i < n - 1) out.part({ m: 'steel', at: [ox + pl * (i + 0.5), y0 + D, z], size: [pl - 0.04, s, s], tag: 'beam', storey: 1, keep: 8 });
+        const up = i === 0 ? 1 : i === n - 1 ? -1 : (i % 2 ? 1 : -1), dl = Math.hypot(pl, D) - 0.3;
+        out.part({ m: 'steel', at: [ox + pl * (i + 0.5), y0 + D / 2, z], size: [dl, s * 0.8, s * 0.8], rot: [0, 0, up * Math.atan2(D, pl)], tag: 'brace', storey: 0, keep: 8 });
+      }
+      for (let i = 1; i < n; i++) out.part({ m: 'steel', at: [ox + pl * i, y0 + D / 2, z], size: [s * 0.8, D - s, s * 0.8], tag: 'post', storey: 0, keep: 8 });
+    }
+    for (let i = 0; i <= n; i++) out.part({ m: 'steel', at: [ox + pl * i, y0, oz + w / 2], size: [s, s, w - s], tag: 'cross', storey: 0, keep: 8 });
+    if (mod.deck !== false) for (let i = 0; i < n; i++) out.part({ m: mod.deck || 'wood', at: [ox + pl * (i + 0.5), y0 + s / 2 + 0.13, oz + w / 2], size: [pl - 0.03, 0.26, w - s - 0.04], tag: 'deck', storey: 0, keep: 4 });
+  },
   /** Loose parts, as listed. */
   parts(mod, out) { for (const p of mod.parts) out.part({ tag: 'part', storey: 0, ...p, at: [p.at[0] + (mod.at?.[0] || 0), p.at[1], p.at[2] + (mod.at?.[1] || 0)] }); },
 };
@@ -155,7 +237,10 @@ export function expandBuilding(def) {
     const axis = ov[0] <= ov[1] && ov[0] <= ov[2] ? 0 : ov[1] <= ov[2] ? 1 : 2;
     const o = ov.map(v => Math.max(v, 0)), area = o[(axis + 1) % 3] * o[(axis + 2) % 3];
     if (area < 0.012 || ov[axis] > 0.45) continue;                 // an edge or a corner only / boxes that sit inside each other
-    found.push({ a, b, area: Math.max(area, 0.09), axis, at: [0, 1, 2].map(d => (Math.max(A.min[d], B.min[d]) + Math.min(A.max[d], B.max[d])) / 2) });
+    // (a turned part's bounding box is bigger than the part: its joints are no bigger than its own cross-section)
+    const turned = p => { if (!p.rot) return Infinity; const s = [...p.size].sort((x, y) => x - y); return s[0] * s[1] * (p.tag === 'block' ? 0.6 : 1); };
+    const tie = Math.min(parts[a].tie || Infinity, parts[b].tie || Infinity, turned(parts[a]), turned(parts[b]));          // (big plates and segments hold by their columns, not by their whole face)
+    found.push({ a, b, area: Math.min(Math.max(area, 0.09), tie), axis, at: [0, 1, 2].map(d => (Math.max(A.min[d], B.min[d]) + Math.min(A.max[d], B.max[d])) / 2) });
   }
   found.sort((p, q) => q.area - p.area);
   const count = parts.map(() => 0);
@@ -183,8 +268,8 @@ export function floating(b) {
   return b.parts.map((_, i) => i).filter(i => !seen.has(i));
 }
 
-/** Mass (kg) of a part of this material. */
-export const partMass = (p, materials) => p.size[0] * p.size[1] * p.size[2] * materials[p.m].density;
+/** Mass (kg) of a part of this material (`light`: a share of it, for big hollow plates). */
+export const partMass = (p, materials) => p.size[0] * p.size[1] * p.size[2] * materials[p.m].density * (p.light || 1);
 
 /** What a joint between two materials holds: the weaker of the two, scaled by its area. */
 export function jointStrength(ma, mb, area, materials, scale = 1) {

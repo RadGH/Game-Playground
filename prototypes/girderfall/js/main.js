@@ -15,6 +15,8 @@ import { openLagReport } from '../../../uikit/js/lagreport.js';
 import { applyTheme } from '../../../uikit/js/theme.js';
 import { judge, stars, createKit, TOOL_ORDER } from './rules/goals.js';
 import { swingPlan, POWERS } from './rules/crane.js';
+import { replayPlan, replayRate } from './rules/replay.js';
+import { VEHICLES, VEHICLES_ON } from './rules/vehicles.js';
 import { createSaves, markDone, blankSave, openJobs, nextJob } from './save.js';
 import { createView } from './render/view.js';
 import { createAudio } from './audio/engine.js';
@@ -46,7 +48,9 @@ async function boot() {
   const say = t => { const el = document.getElementById('boot-text'); if (el) el.textContent = t; };
   const get = name => fetch(new URL(`../data/${name}`, import.meta.url)).then(r => r.json());
   const [book, tools, materials, T] = await Promise.all([get('levels.json'), get('tools.json'), get('materials.json'), loadTuning(new URL('../data/tuning.json', import.meta.url), { game: 'girderfall' })]);
-  app.jobs = book.jobs; app.tools = tools; app.tuning = T;
+  // (the machines are behind a switch until they are finished: with it off no site ever gets one)
+  if (!VEHICLES_ON) book.jobs = book.jobs.filter(j => !j.machinesOnly).map(j => (j.site.vehicles ? { ...j, site: { ...j.site, vehicles: undefined } } : j));
+  app.jobs = book.jobs; app.chapters = book.chapters || [{ id: 'first', name: 'Jobs', blurb: '', art: book.jobs[0].id }]; app.chapter = null; app.tools = tools; app.tuning = T;
   app.saves = createSaves(); app.save = app.saves.load(); app.settings = app.save.settings;
   app.persist = () => app.saves.write(app.save);
   app.nextJob = () => nextJob(app.jobs, app.save);
@@ -95,6 +99,7 @@ async function boot() {
         case 'shatter': audio.glass(camDist(e.at), Math.min(1.4, (e.size[0] + e.size[2]) * e.size[1] / 8)); break;
         case 'break': if (e.m === 'steel') audio.clang(0.5, camDist(e.at)); else if (e.m === 'wood') audio.crack(0.6, camDist(e.at)); else audio.crumble(0.35, e.m, camDist(e.at)); break;
         case 'yield': case 'groan': audio.groan(e.power ?? 0.5, camDist(e.at)); break;
+        case 'burst': audio.crumble(1, 'concrete', camDist(e.at)); audio.thud(1, camDist(e.at)); break;
         case 'fracture': if (e.m === 'wood') audio.crack(0.9, camDist(e.at)); else audio.crumble(Math.min(1, 0.4 + e.size[0] * e.size[1] * e.size[2] * 0.2), e.m, camDist(e.at)); break;
         case 'crumble': if (!e.quiet) audio.crumble(0.3, e.m, camDist(e.at)); break;
         case 'impact': if (e.m === 'steel' || e.m2 === 'steel') audio.clang(e.power, camDist(e.at)); else audio.thud(e.power, camDist(e.at)); break;
@@ -115,7 +120,7 @@ async function boot() {
     stopHolds(); app.replaying = null; screens.replay(false);
     app.sandbox = sandbox ? level.id : null;
     const kitLevel = sandbox ? { tools: null, budget: Infinity } : level;
-    const J = app.job = { level, kit: createKit(kitLevel, tools), loading: true, result: null, wonAt: 0, lostAt: 0, acted: false, craneRan: {}, rec: null, stats: null, coach: 0, started: performance.now(), time: 0, quiet: 0 };
+    const J = app.job = { level, kit: createKit(kitLevel, tools), loading: true, result: null, wonAt: 0, lostAt: 0, acted: false, craneRan: {}, vehicleRan: {}, said: '', rec: null, stats: null, coach: 0, started: performance.now(), time: 0, quiet: 0 };
     app.tool = ''; app.sel = null; app.rope = null; app.slow = false; app.counts = null;
     app.mode = sandbox ? 'sandbox' : 'play'; screens.show(app.mode); screens.hud(level); screens.brief(null); screens.result(null);
     view.ghost(null); view.tying(null);
@@ -132,7 +137,7 @@ async function boot() {
     return true;
   };
   function buildScene(level, m, quiet = false) {
-    view.reset({ half: level.half || 34, look: level.look || 'golden', seed: app.jobs.indexOf(level) + 3, goals: app.sandbox ? [] : level.goals });
+    view.reset({ half: level.half || 34, look: level.look || 'golden', seed: app.jobs.indexOf(level) + 3, goals: app.sandbox ? [] : level.goals, zones: level.site.zones || [], tall: level.tall || 0 });
     view.fx.muted = quiet; view.apply(m.events); view.snapPoses(m.poses); view.setExtras(m.extras); view.markGoals(); view.fx.muted = false;
   }
   const coach = when => { const J = app.job, c = J?.level.coach; if (!c || app.sandbox) return; const i = c.findIndex(s => s.when === when); if (i >= J.coach || when === 'start') { J.coach = i + 1; screens.coach(c[i]?.text || ''); } };
@@ -148,7 +153,7 @@ async function boot() {
     record(J, m);
     if (m.counts) app.counts = m.counts;
     if (m.stats) { J.stats = m.stats; judgeNow(J, m); }
-    crane(J, m.extras);
+    crane(J, m.extras); hire(J, m.extras);
     if (app.craneBusy && !m.extras.cranes.some(c => c.phase)) audio.motor(false);
     app.craneBusy = m.extras.cranes.some(c => c.phase);
   }
@@ -166,6 +171,15 @@ async function boot() {
   function afterAct(r) { if (!r) return; if (r.events?.length) { view.apply(r.events); sounds(r.events); refunds(r.events); const J = app.job; if (J?.rec && !J.rec.full) J.rec.frames.push({ t: J.time, poses: new Float32Array(0), events: r.events, extras: r.extras }); } view.setExtras(r.extras); screens.tools(); }
   const send = cmd => link.act(cmd).then(r => { afterAct(r); app.why = r.why || ''; return r.result; });
 
+  /** Machines are hired by the second they work. */
+  function hire(J, ex) {
+    for (const v of ex.vehicles || []) {
+      const was = J.vehicleRan[v.id] || 0; if (v.ran <= was) continue;
+      J.vehicleRan[v.id] = v.ran; J.acted = true;
+      if (!app.sandbox) { J.kit.charge((v.ran - was) * VEHICLES[v.kind].perSecond); screens.money(); if (J.kit.left() <= 0) { stopHolds(); toast('Out of money: the machines have stopped'); } }
+      if (v.said && v.said !== J.said) { J.said = v.said; toast(v.said); }
+    }
+  }
   function crane(J, ex) {
     for (const c of ex.cranes) {
       const was = J.craneRan[c.id] || 0; if (c.ran <= was) continue;
@@ -179,6 +193,7 @@ async function boot() {
     if (ex.charges.length) return false;
     if (TOOL_ORDER.some(id => J.level.tools?.[id] != null && J.kit.can(id).ok)) return false;
     if (ex.cranes.some(c => !c.dropped) && J.kit.left() > 0) return false;
+    if (ex.vehicles?.length && J.kit.left() > 0) return false;
     if (ex.ropes.some(r => !r.crane && (r.placed || (J.level.cuts || []).length))) return false;
     return true;
   }
@@ -202,27 +217,28 @@ async function boot() {
   }
   function showResult() { const J = app.job; if (!J?.result) return; screens.result(J.result); if (J.result.won) for (let i = 0; i < J.result.stars; i++) setTimeout(() => { if (app.job === J && !app.replaying) audio.star(i); }, 250 + i * 320); view.resize(); }
 
-  // ---- the replay: the same messages again, slowly, with the camera drifting round
+  // ---- the replay: the same messages again at real speed (slow motion only round the big moments, rules/replay.js), the camera drifting round
   function startReplay() {
     const J = app.job, R = J?.rec; if (!R || R.frames.length < 2 || app.replaying) return false;
     stopHolds();
-    const first = R.frames.find(f => f.events.some(e => e.type === 'boom' || e.type === 'ropeCut' || e.type === 'break' || e.type === 'fracture')) || R.frames[0];
-    const from = Math.max(0, first.t - 0.7);
+    // real speed, slowed only round the big moments (the first blast or cut, the first hard crash after it), and no longer than it needs to be
+    const plan = replayPlan(R.frames), from = plan.from;
     buildScene(J.level, R.load, true);
     view.fx.muted = true; let i = 0;
     for (; i < R.frames.length && R.frames[i].t < from; i++) { const f = R.frames[i]; view.apply(f.events); if (f.poses.length) view.snapPoses(f.poses); view.setExtras(f.extras); }
     view.fx.muted = false;
-    app.replaying = { i, t: from, last: from, end: R.frames[R.frames.length - 1].t + 1.2 };
+    app.replaying = { i, t: from, last: from, end: plan.end, slow: plan.slow, plan, speed: app.replaySpeed || 1 };
+    screens.replaySpeed(app.replaying.speed);
     view.showGoals(false); view.cam.auto = 0.11; view.frame(view.siteBounds(), {});
     screens.replay(true); screens.result(null); screens.ctx(null);
     return true;
   }
   function tickReplay(dt) {
-    const P = app.replaying, R = app.job.rec; P.t += dt * T.replaySpeed;
+    const P = app.replaying, R = app.job.rec, rate = replayRate(P.plan, P.t, T.replaySpeed, P.speed); P.t += dt * rate;
     while (P.i < R.frames.length && R.frames[P.i].t <= P.t) {
       const f = R.frames[P.i++];
       if (f.events.length) { view.apply(f.events); sounds(f.events, true); }
-      if (f.poses.length) view.setPoses(f.poses, Math.max(1 / 60, f.t - P.last) / T.replaySpeed);
+      if (f.poses.length) view.setPoses(f.poses, Math.max(1 / 60, f.t - P.last) / rate);
       view.setExtras(f.extras); P.last = f.t;
     }
     if (P.t >= P.end) endReplay();
@@ -236,21 +252,23 @@ async function boot() {
   }
 
   // ---- placing tools, picking things
-  const stopHolds = () => { audio.motor(false); for (const r of view.extras?.ropes || []) if (r.winch) link.act({ type: 'winch', id: r.id, dir: 0 }); for (const c of view.extras?.cranes || []) link.act({ type: 'crane', id: c.id, slew: 0, hoist: 0 }); app.holding = null; };
+  const stopHolds = () => { audio.motor(false); app.ctl = ''; for (const v of view.extras?.vehicles || []) if (v.busy || v.throttle || v.steer || v.work) link.act({ type: 'drive', id: v.id, throttle: 0, steer: 0, boom: 0, reach: 0, work: false }); for (const r of view.extras?.ropes || []) if (r.winch) link.act({ type: 'winch', id: r.id, dir: 0 }); for (const c of view.extras?.cranes || []) link.act({ type: 'crane', id: c.id, slew: 0, hoist: 0 }); app.holding = null; };
   const selData = () => {
     const s = app.sel, ex = view.extras; if (!s) return null;
-    const list = s.kind === 'charge' ? ex.charges : s.kind === 'rope' ? ex.ropes : ex.cranes; let d = list.find(x => x.id === s.id);
+    const list = s.kind === 'charge' ? ex.charges : s.kind === 'rope' ? ex.ropes : s.kind === 'vehicle' ? ex.vehicles : ex.cranes; let d = list.find(x => x.id === s.id);
     // (a group of charges stays picked while any of it is left)
     if (!d && s.kind === 'charge' && s.group) { d = list.find(x => x.group === s.group); if (d) s.id = d.id; }
     if (!d) return null;
     if (s.kind === 'charge') s.group = d.group;
-    return { kind: s.kind, id: s.id, data: d, count: s.kind === 'charge' && d.group ? list.filter(x => x.group === d.group).length : 1, aim: s.kind === 'crane' && app.aim?.id === s.id ? app.aim : null, power: POWERS[app.power] };
+    return { kind: s.kind, id: s.id, data: d, count: s.kind === 'charge' && d.group ? list.filter(x => x.group === d.group).length : 1, aim: s.kind === 'crane' && app.aim?.id === s.id ? app.aim : null, power: POWERS[app.power], def: s.kind === 'vehicle' ? VEHICLES[d.kind] : null };
   };
-  const pick = (kind, id) => { stopHolds(); if (app.aim && !(kind === 'crane' && app.aim.id === id)) { app.aim = null; view.swingGhost(null); } app.sel = kind ? { kind, id } : null; if (kind === 'crane' && !app.aim) toast('Tap where the ball should hit, then press Swing'); screens.ctx(selData()); screens.tools(); audio.tick(); };
+  const pick = (kind, id) => { stopHolds(); if (app.aim && !(kind === 'crane' && app.aim.id === id)) { app.aim = null; view.swingGhost(null); } app.sel = kind ? { kind, id } : null; if (kind === 'crane' && !app.aim) toast('Tap where the ball should hit, then press Swing'); view.chase(kind === 'vehicle' ? id : null); if (kind !== 'vehicle' && app.wasDriving) { app.wasDriving = false; view.frame(view.siteBounds(), {}); } if (kind === 'vehicle') { app.wasDriving = true; coach('drive'); } screens.ctx(selData()); screens.tools(); audio.tick(); };
   function tap(x, y) {
     if (!canPlay()) return;
     audio.unlock();
     const hit = view.pick(x, y), J = app.job;
+    if (!app.tool && hit?.kind === 'vehicle' && !J.result) { const v = view.extras.vehicles.find(x => x.piece === hit.piece); if (v) { pick('vehicle', v.id); return; } }
+    if (!app.tool && app.sel?.kind === 'vehicle') return;             // (a stray tap never drops the machine you are driving: Leave does)
     if (!app.tool && app.sel?.kind === 'crane' && hit && !J.result) { aimAt(hit); return; }
     if (!app.tool) { if (app.sel) pick(null); return; }
     if (J.result) return;
@@ -363,8 +381,10 @@ async function boot() {
       case 'play': audio.unlock(); audio.tick(true); return app.startJob(app.nextJob().id);
       case 'job': audio.unlock(); audio.tick(true); return app.startJob(data.job);
       case 'begin': audio.unlock(); audio.tick(true); screens.brief(null); coach('start'); if (!app.save.helped && app.jobs.indexOf(J.level) === 0) { app.save.helped = true; app.persist(); } view.resize(); return true;
-      case 'next': { const i = app.jobs.indexOf(J.level); audio.tick(true); return app.startJob(app.jobs[Math.min(app.jobs.length - 1, i + 1)].id); }
-      case 'jobs': audio.tick(); windows.closeAll(); return app.go('jobs');
+      case 'next': { const nx = app.jobs[app.jobs.indexOf(J.level) + 1]; audio.tick(true); if (!nx || !openJobs(app.jobs, app.save).has(nx.id)) return app.act('jobs'); return app.startJob(nx.id); }
+      case 'jobs': audio.tick(); windows.closeAll(); app.chapter = data.all ? null : (inJob() && J && !J.attract ? J.level.chapter : app.save.last ? app.jobs.find(j => j.id === app.save.last)?.chapter ?? null : null); return app.go('jobs');
+      case 'chapter': audio.tick(true); app.chapter = data.chapter; screens.jobs(); return true;
+      case 'jobs-back': audio.tick(); if (app.chapter != null && app.chapters.length > 1) { app.chapter = null; screens.jobs(); return true; } return app.go('title');
       case 'title': audio.tick(); windows.closeAll(); return app.go('title');
       case 'sandbox': audio.unlock(); audio.tick(true); windows.closeAll(); return app.startJob(data.site || app.save.sandbox || app.jobs[2].id, { sandbox: true });
       case 'sites': return openSites(app);
@@ -387,7 +407,7 @@ async function boot() {
         });
       default: break;
     }
-    if (!canPlay() && !(name === 'replay' || name === 'replay-skip')) return false;
+    if (!canPlay() && !(name === 'replay' || name === 'replay-skip' || name === 'replay-speed')) return false;
     switch (name) {
       case 'tool': { const id = data.tool || ''; if (id && !app.sandbox && J.level.tools?.[id] == null) return false; if (id) { const c = J.kit.can(id); if (!c.ok) { audio.deny(); toast(c.why); return false; } } app.tool = app.tool === id ? '' : id; app.rope = null; view.tying(null); view.ghost(null); if (app.tool) { pick(null); coach('tool'); } audio.tick(); screens.tools(); return true; }
       case 'tool-step': { const have = ['', ...TOOL_ORDER.filter(id => app.sandbox || J.level.tools?.[id] != null)], i = have.indexOf(app.tool); return app.act('tool', { tool: have[(i + data.d + have.length) % have.length] || '' }) || app.act('tool', { tool: '' }); }
@@ -395,13 +415,13 @@ async function boot() {
       case 'multi-step': return MANY.has(app.tool) ? app.act('multi', { mode: MULTI[(MULTI.indexOf(app.multi) + 1) % MULTI.length] }) : false;
       case 'deselect': app.tool = ''; app.rope = null; view.tying(null); view.ghost(null); pick(null); screens.tools(); return true;
       case 'pick': if (app.tool) { app.tool = ''; app.rope = null; view.tying(null); view.ghost(null); screens.tools(); } pick(data.kind, Number(data.id) || data.id); return true;
-      case 'detonate': { if (J.result) return false; if (data.from !== 'ui' && app.sel?.kind === 'crane' && app.aim) return app.act('swing'); const n = view.extras.charges.filter(c => !c.armed).length; if (!n) { if (data.from !== 'ui') { audio.deny(); toast('Place a charge first'); } return false; } J.acted = true; app.tool = ''; view.ghost(null); send({ type: 'detonate' }); coach('armed'); return true; }
+      case 'detonate': { if (J.result) return false; if (data.from !== 'ui' && app.sel?.kind === 'crane' && app.aim) return app.act('swing'); if (data.from !== 'ui' && app.sel?.kind === 'vehicle') return app.act('vprimary'); const n = view.extras.charges.filter(c => !c.armed).length; if (!n) { if (data.from !== 'ui') { audio.deny(); toast('Place a charge first'); } return false; } J.acted = true; app.tool = ''; view.ghost(null); send({ type: 'detonate' }); coach('armed'); return true; }
       case 'fuse': { const s = selData(); if (s?.kind !== 'charge' || s.data.armed) return false; const d = Math.max(0, Math.min(T.maxDelay, Math.round((s.data.delay + Number(data.d)) * 2) / 2)); audio.tick(d > s.data.delay); send({ type: 'delay', id: s.id, delay: d }).then(() => screens.ctx(selData())); return true; }
       case 'remove': { const s = selData(); if (!s) return false; if (s.kind === 'charge' && !s.data.armed) { send({ type: 'unplace', id: s.id }).then(kinds => { if (kinds) { for (const k of kinds) J.kit.refund(k); screens.tools(); screens.money(); } }); pick(null); return true; } if (s.kind === 'rope' && s.data.placed && !s.data.used) { send({ type: 'unrope', id: s.id }).then(ok => { if (ok) { J.kit.refund('rope'); screens.tools(); screens.money(); } }); pick(null); return true; } return false; }
       case 'cut': { const s = selData(); if (s?.kind !== 'rope') return false; J.acted = true; send({ type: 'cut', id: s.id }); pick(null); return true; }
       case 'winch': { const s = selData(); if (s?.kind !== 'rope') return false; const on = data.on !== false && data.on !== 'false'; send({ type: 'winch', id: s.id, dir: on ? Number(data.dir) : 0 }); audio.motor(on); if (on) J.acted = true; return true; }
       case 'crane': { const s = selData(); if (s?.kind !== 'crane') return false; const on = data.on !== false && data.on !== 'false'; if (on && !app.sandbox && J.kit.left() <= 0) { audio.deny(); toast('No money left for crane time'); return false; } const ax = k => (data[k] != null ? (on ? Number(data[k]) : 0) : undefined); send({ type: 'crane', id: s.id, slew: ax('slew'), hoist: ax('hoist'), trolley: ax('trolley') }); audio.motor(on); return true; }
-      case 'power': { app.power = Math.max(0, Math.min(POWERS.length - 1, app.power + Number(data.d))); audio.tick(Number(data.d) > 0); if (app.aim && app.sel?.kind === 'crane') aimAt(app.aim, true); screens.ctx(selData()); return true; }
+      case 'power': { if (app.sel?.kind === 'vehicle') { app.power = Math.max(0, Math.min(POWERS.length - 1, app.power + Number(data.d))); audio.tick(Number(data.d) > 0); screens.ctx(selData()); return true; } app.power = Math.max(0, Math.min(POWERS.length - 1, app.power + Number(data.d))); audio.tick(Number(data.d) > 0); if (app.aim && app.sel?.kind === 'crane') aimAt(app.aim, true); screens.ctx(selData()); return true; }
       case 'swing': {
         const s = selData(); if (s?.kind !== 'crane' || J.result) return false;
         if (!app.aim) { audio.deny(); toast('Tap where the ball should hit first'); return false; }
@@ -410,18 +430,29 @@ async function boot() {
         J.acted = true; send({ type: 'craneSwing', id: s.id, at: app.aim.at, normal: app.aim.normal, power: POWERS[app.power].power }).then(ok => { if (!ok) { audio.deny(); toast(app.why || 'The crane cannot do that'); } else audio.motor(true); });
         return true;
       }
+      case 'leave': pick(null); view.frame(view.siteBounds(), {}); return true;
+      case 'vtool': { const s = selData(); if (s?.kind !== 'vehicle' || !s.def.arm || s.def.arm.heads.length < 2) return false; send({ type: 'vact', id: s.id, action: 'head' }).then(h => { if (h) toast(h === 'shears' ? 'Shears: they cut steel and wood' : 'Breaker: it breaks concrete and brick, and bends steel'); }); audio.tick(true); return true; }
+      case 'vprimary': {
+        const s = selData(); if (s?.kind !== 'vehicle' || J.result) return false;
+        if (!app.sandbox && J.kit.left() <= 0) { audio.deny(); toast('No money left to hire it'); return false; }
+        if (s.def.crane) { if (s.data.phase) return false; J.acted = true; send({ type: 'vact', id: s.id, action: 'swing', power: POWERS[app.power].power }).then(ok => { if (!ok) { audio.deny(); toast(app.why || 'It cannot swing from here'); } else audio.motor(true); }); return true; }
+        if (s.def.bed) { send({ type: 'vact', id: s.id, action: 'load' }).then(n => { if (!n) { audio.deny(); toast(app.why || 'No rubble in front of the truck'); } else { audio.place(); toast(`${n} ${n === 1 ? 'piece' : 'pieces'} loaded`, 'good'); } }); return true; }
+        return false;
+      }
+      case 'vhoist': { const s = selData(); if (s?.kind !== 'vehicle' || !s.def.crane) return false; const on = data.on !== false && data.on !== 'false'; send({ type: 'vact', id: s.id, action: 'hoist', dir: on ? Number(data.dir) : 0 }); audio.motor(on); return true; }
       case 'drop': { const s = selData(); if (s?.kind !== 'crane') return false; J.acted = true; send({ type: 'drop', id: s.id }).then(() => screens.ctx(selData())); return true; }
       case 'slow': app.slow = !app.slow; screens.slow(app.slow); audio.tick(app.slow); return true;
       case 'frame': view.frame(view.siteBounds(), {}); audio.tick(); return true;
       case 'replay': return startReplay();
       case 'replay-skip': endReplay(); return true;
+      case 'replay-speed': app.replaySpeed = (app.replaySpeed || 1) === 1 ? 2 : 1; if (app.replaying) app.replaying.speed = app.replaySpeed; screens.replaySpeed(app.replaySpeed); audio.tick(); return true;
       default: return false;
     }
   };
 
-  const input = app.input = createInput({ canvas, view, active: () => (canPlay() || (app.replaying && !overlay())), act: (n, d) => app.act(n, d), onTap: (x, y) => { if (app.replaying) endReplay(); else tap(x, y); }, onHover: hover, lineStart, onLine, onDevice: d => screens.setDevice(d), onTouch: () => audio.unlock() });
+  const input = app.input = createInput({ canvas, view, active: () => (canPlay() || (app.replaying && !overlay())), act: (n, d) => app.act(n, d), onTap: (x, y) => { if (app.replaying) endReplay(); else tap(x, y); }, onHover: hover, lineStart, onLine, driving: () => canPlay() && app.sel?.kind === 'vehicle', onDevice: d => screens.setDevice(d), onTouch: () => audio.unlock() });
   addEventListener('pointerdown', () => audio.unlock(), true);
-  createPadNav({ layers: `${SHARED_LAYERS}, .uk-win`, busy: () => canPlay() || !!app.replaying, back: () => { const w = windows.top(); if (w) { w.close(); return true; } if (app.mode === 'jobs') { app.go('title'); return true; } if (inJob() && screens.cardOpen() && !app.job?.result) { app.go('jobs'); return true; } return false; } });
+  createPadNav({ layers: `${SHARED_LAYERS}, .uk-win`, busy: () => canPlay() || !!app.replaying, back: () => { const w = windows.top(); if (w) { w.close(); return true; } if (app.mode === 'jobs') { app.act('jobs-back'); return true; } if (inJob() && screens.cardOpen() && !app.job?.result) { app.go('jobs'); return true; } return false; } });
   tunePanel({ game: 'girderfall', tuning: T });
   document.addEventListener('visibilitychange', () => { audio.hush(document.hidden); if (document.hidden) stopHolds(); });
   addEventListener('resize', () => view.resize());
@@ -445,9 +476,18 @@ async function boot() {
       const s = canPlay() ? selData() : null, ax = input.axis, sig = s ? `${s.kind}:${s.id}:${ax.x}:${ax.y}:${ax.lift}` : '';
       if (sig !== heldKeys && !screens.holding()) {
         heldKeys = sig;
-        if (s?.kind === 'crane') { const on = !!(ax.x || ax.y || ax.lift) && (app.sandbox || J.kit.left() > 0); link.act({ type: 'crane', id: s.id, slew: on ? -ax.x : 0, trolley: on ? ax.y : 0, hoist: on ? -ax.lift : 0 }); audio.motor(on); }
+        if (s?.kind === 'vehicle') { /* driven below */ }
+        else if (s?.kind === 'crane') { const on = !!(ax.x || ax.y || ax.lift) && (app.sandbox || J.kit.left() > 0); link.act({ type: 'crane', id: s.id, slew: on ? -ax.x : 0, trolley: on ? ax.y : 0, hoist: on ? -ax.lift : 0 }); audio.motor(on); }
         else if (s?.kind === 'rope') { link.act({ type: 'winch', id: s.id, dir: ax.x }); audio.motor(!!ax.x); if (ax.x) J.acted = true; }
       }
+      // a machine that is picked is driven: the stick (or W A S D, or the left stick of a controller) moves it, the second stick its boom
+      const drv = canPlay() && !J.result ? selData() : null;
+      if (drv?.kind === 'vehicle') {
+        const st = screens.sticks(), q = v => Math.round(Math.max(-1, Math.min(1, v)) * 10) / 10, broke = !app.sandbox && J.kit.left() <= 0;
+        const c = broke ? { throttle: 0, steer: 0, boom: 0, reach: 0, work: false } : { throttle: q(ax.y + st.ly), steer: q(ax.x + st.lx), boom: q(ax.boom + ax.lift + st.ry), reach: q(ax.reach + st.rx), work: !!(ax.work || st.work) };
+        const sig = `${drv.id}:${c.throttle}:${c.steer}:${c.boom}:${c.reach}:${c.work}`;
+        if (sig !== app.ctl) { app.ctl = sig; link.act({ type: 'drive', id: drv.id, ...c }); audio.motor(!!(c.throttle || c.steer || c.boom || c.reach || c.work)); }
+      } else if (app.ctl) { app.ctl = ''; }
       if (inJob() && !app.replaying) { screens.marks(view.extras, view, app.sel); const sd = selData(); if (app.sel && !sd) { app.sel = null; screens.ctx(null); } else if (sd) screens.ctx(sd); }
       screens.cursor(input.cursor.x, input.cursor.y, input.cursor.on && canPlay());
     }
@@ -470,9 +510,9 @@ async function boot() {
 
 function eyeState() {
   const J = app.job, v = app.view, ex = v?.extras || { ropes: [], charges: [], cranes: [] };
-  const r1 = x => Math.round(x * 10) / 10;
+  const r1 = x => Math.round(x * 10) / 10, v_screen = x => { const p = v?.vehicleAt?.(x.id); return p ? v.project(p).map(Math.round) : null; };
   return {
-    mode: app.mode, build: BUILD, job: J?.level.id || null, sandbox: app.sandbox, loading: !!J?.loading, tool: app.tool, multi: app.multi, sel: app.sel, slow: app.slow, replaying: !!app.replaying,
+    mode: app.mode, build: BUILD, job: J?.level.id || null, sandbox: app.sandbox, loading: !!J?.loading, tool: app.tool, multi: app.multi, sel: app.sel, slow: app.slow, replaying: !!app.replaying, replay: app.replaying ? { t: r1(app.replaying.t), end: r1(app.replaying.end), speed: app.replaying.speed, slow: app.replaying.slow.map(s => s.map(r1)) } : null,
     spent: J?.kit?.spent ?? 0, budget: J?.kit?.budget === Infinity ? null : J?.kit?.budget ?? null, counts: J?.kit ? { ...J.kit.counts } : null,
     result: J?.result ? { won: J.result.won, lost: J.result.lost, stars: J.result.stars, spent: J.result.spent } : null,
     stats: J?.stats ? Object.fromEntries(Object.entries(J.stats).map(([k, s]) => [k, { above: Math.round(s.above * 100) / 100, standing: Math.round(s.standing * 100) / 100, top: r1(s.top) }])) : null,
@@ -481,6 +521,7 @@ function eyeState() {
     charges: ex.charges.map(c => ({ id: c.id, kind: c.kind, delay: c.delay, armed: c.armed, group: c.group, screen: v.project(c.at).map(Math.round) })),
     ropes: ex.ropes.map(r => ({ id: r.id, len: r1(r.len), tension: r.tension, winch: r.winch, placed: r.placed, crane: r.crane })),
     aim: app.aim ? { at: app.aim.at.map(r1), speed: r1(app.aim.plan.speed) } : null, power: POWERS[app.power].id,
+    vehicles: (ex.vehicles || []).map(v => ({ id: v.id, kind: v.kind, at: v.at.map(r1), heading: Math.round(v.heading * 100) / 100, ran: r1(v.ran), busy: v.busy, load: v.load, head: v.head?.map(r1) || null, headKind: v.headKind, ext: r1(v.ext), elev: Math.round(v.elev * 100) / 100, phase: v.phase, screen: v_screen(v) })),
     cranes: ex.cranes.map(c => ({ id: c.id, phase: c.phase, swings: c.swings, ball: c.ball?.map(r1), radius: r1(c.radius || 0), angle: Math.round(c.angle * 100) / 100, ran: r1(c.ran), rope: r1(c.rope), dropped: c.dropped })),
     stars: Object.fromEntries(Object.entries(app.save?.jobs || {}).map(([k, r]) => [k, r.stars])),
   };

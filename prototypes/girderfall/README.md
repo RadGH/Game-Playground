@@ -1,12 +1,29 @@
 # Girderfall
 
-**Status:** R0 built 2026-12-24 (not published: the lead publishes). Ten jobs, a sandbox, five tools, every material, sound, replay; phone, desktop and controller. Not yet played by a person.
+**Status:** R1 stage (a) built 2026-12-25 (not published: the lead publishes). 38 jobs in six chapters (First Jobs 10, Docklands 5, Rail Yards 6, Stadium Quarter 6, Power Station 6, Skyline 5 with towers up to 50 storeys / 175 m), a chapter picker with rendered pictures, replays at real speed with slow motion only round the big moments (Skip, 1x / 2x, tap to skip). Earlier R1 stages: cutters always cut + Line / Whole floor placing, rendered job cards, the aimed wrecking ball. The driven machines exist in code but are switched OFF (`js/rules/vehicles.js` VEHICLES_ON).
 **Play:** http://localhost:8401/prototypes/girderfall/ on this PC (LAN http://192.168.1.111:8401/prototypes/girderfall/); live at https://games.radgh.com/girderfall/ once published.
-**Next:** R1 (feel and fairness, from the owner's first plays): tuning by the panel, a stress view, an undo, crane aim help. Rounds in `docs/PLAN.md`.
+**Next:** R1 stage 5: the driven machines (bulldozer, high-reach excavator, robot, ball crane on tracks, dump truck): switch VEHICLES_ON on and re-run tools/make-levels.mjs, and the machine versions of 11 jobs and Clear the Quay come back. Then R1 checks. Rounds in `docs/PLAN.md`; checklist `agent/girderfall-checklist.md`.
 **Parked:** cloud saves and the shared account (R4), ropes that wrap round corners (R2), a physical iPhone check (every browser check was Chromium at phone size on this PC).
 
 A 3D demolition game with real physics. Owner request, rulings and the round plan: [docs/PLAN.md](docs/PLAN.md); research:
 [docs/BRAINSTORM.md](docs/BRAINSTORM.md); tuning history: [docs/feel-log.md](docs/feel-log.md).
+
+## Chapters and machines (R1)
+
+- `data/levels.json` is written by `tools/make-levels.mjs` (chapter 1 kept as it was; chapters 2-6 as code), then
+  `tools/tune-pars.mjs` sets budgets and star lines from what the test plans spend (never more than the kit costs), then
+  `tools/render-cards.mjs --only <ids>` renders the card pictures (heavy-job lock).
+- **The machine switch**: `VEHICLES_ON` in `js/rules/vehicles.js` is `false` until the machines are finished. While it is
+  off, make-levels writes each job's `plain` version (no machine on site, a kit of charges / cutters instead) and leaves out
+  jobs marked `machinesOnly` (Clear the Quay); the page drops any machine it is given; `tests/rules.test.mjs` fails if a
+  job or chapter mentions one. The machine versions' test plans are kept in `tests/solutions.mjs` `MACHINE_SOLUTIONS`.
+- **High-rises** (`tower` module): the lowest storeys are real parts; above them the tower is rigid segments of four
+  storeys that burst into their plates, columns and core when hit hard or blasted, so a 50-storey tower simulates about
+  as cheaply as a small one. Sim step in node over each whole test plan: Skyline median 0.9-2.5 ms, 95th percentile
+  4.7-6.9 ms, worst 16 ms; the live 12-storey Meridian is 7.4 / 9.3 / 12.7 ms.
+- **Replay pacing** (`js/rules/replay.js`): starts 0.7 s before the first break, real speed, 0.35x for about a second round
+  the first blast / cut / dropped load and the first hard crash after it, ends 3.5 s after the last big moment, at most
+  22 s of the job. 1x / 2x button, Skip, a tap on the view skips (the bar says so on a phone).
 
 ## What is in it
 

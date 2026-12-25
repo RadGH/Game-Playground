@@ -8,11 +8,13 @@ export const KEYS = {
   Minus: ['fuse', { d: -0.5 }], Equal: ['fuse', { d: 0.5 }], NumpadSubtract: ['fuse', { d: -0.5 }], NumpadAdd: ['fuse', { d: 0.5 }],
 };
 // held keys: [what, value] — they steer what is picked (a crane or a rope), else the camera
-const HELD = { KeyA: ['x', -1], KeyD: ['x', 1], ArrowLeft: ['x', -1], ArrowRight: ['x', 1], KeyW: ['y', 1], KeyS: ['y', -1], ArrowUp: ['lift', 1], ArrowDown: ['lift', -1], KeyQ: ['turn', -1], KeyE: ['turn', 1], KeyZ: ['zoom', -1], KeyV: ['zoom', 1] };
+const HELD = { KeyA: ['x', -1], KeyD: ['x', 1], ArrowLeft: ['x', -1], ArrowRight: ['x', 1], KeyW: ['y', 1], KeyS: ['y', -1], ArrowUp: ['lift', 1], ArrowDown: ['lift', -1], KeyQ: ['turn', -1], KeyE: ['turn', 1], KeyZ: ['zoom', -1], KeyV: ['zoom', 1],
+  // a machine's boom: I K raise and lower it, J L pull it in and reach out; Space (held, while driving) works its tool
+  KeyI: ['boom', 1], KeyK: ['boom', -1], KeyL: ['reach', 1], KeyJ: ['reach', -1], Space: ['work', 1] };
 
-export function createInput({ canvas, view, active, act, onTap, onHover, onDevice, onTouch, lineStart = null, onLine = null }) {
+export function createInput({ canvas, view, active, act, onTap, onHover, onDevice, onTouch, lineStart = null, onLine = null, driving = () => false }) {
   const pts = new Map(); let line = false, pinch = 0, mid = null, moved = 0, downAt = 0, downPos = null, button = 0, device = 'mouse';
-  const held = new Set(), input = { device, axis: { x: 0, y: 0, lift: 0, turn: 0, zoom: 0 }, cursor: { x: innerWidth / 2, y: innerHeight / 2, on: false }, padWas: {} };
+  const held = new Set(), input = { device, axis: { x: 0, y: 0, lift: 0, turn: 0, zoom: 0, boom: 0, reach: 0, work: 0 }, cursor: { x: innerWidth / 2, y: innerHeight / 2, on: false }, padWas: {} };
   const setDevice = d => { if (d !== device) { device = input.device = d; onDevice(d); } if (d !== 'pad') input.cursor.on = false; };
 
   canvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -52,7 +54,8 @@ export function createInput({ canvas, view, active, act, onTap, onHover, onDevic
 
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
-    if (e.code in HELD && active()) { held.add(e.code); setDevice('keys'); e.preventDefault(); return; }
+    if (e.code === 'Space' && !driving()) { /* Space is Detonate unless a machine is being driven */ }
+    else if (e.code in HELD && active()) { if (e.code === 'Space' && !e.repeat) act('vprimary', { from: 'key' }); held.add(e.code); setDevice('keys'); e.preventDefault(); return; }
     const k = KEYS[e.code]; if (!k || e.repeat) return;
     if (e.code !== 'Escape' && !active()) return;
     if (e.code === 'Tab' || e.code === 'Space') e.preventDefault();
@@ -65,14 +68,20 @@ export function createInput({ canvas, view, active, act, onTap, onHover, onDevic
   const dead = v => (Math.abs(v) < 0.18 ? 0 : (v - Math.sign(v) * 0.18) / 0.82);
   /** Once a frame: held keys and the controller. */
   input.frame = dt => {
-    const ax = input.axis; ax.x = ax.y = ax.lift = ax.turn = ax.zoom = 0;
+    const ax = input.axis; ax.x = ax.y = ax.lift = ax.turn = ax.zoom = ax.boom = ax.reach = ax.work = 0;
     for (const c of held) { const h = HELD[c]; ax[h[0]] += h[1]; }
     const p = pad();
     if (p && active()) {
       const b = i => !!p.buttons[i]?.pressed, was = input.padWas, edge = i => { const on = b(i), e = on && !was[i]; was[i] = on; return e; };
       const lx = dead(p.axes[0] || 0), ly = dead(p.axes[1] || 0), rx = dead(p.axes[2] || 0), ry = dead(p.axes[3] || 0);
       if (lx || ly || rx || ry || p.buttons.some(x => x.pressed)) setDevice('pad');
-      if (device === 'pad') {
+      if (device === 'pad' && driving()) {
+        // driving: the left stick moves the machine, the right one its boom, A (or the right trigger) works the tool
+        input.cursor.on = false; ax.x += lx; ax.y += -ly; ax.reach += rx; ax.boom += -ry; if (b(0) || (p.buttons[7]?.value || 0) > 0.3) ax.work = 1;
+        if (edge(0)) act('vprimary', { from: 'pad' }); if (edge(2)) act('vtool', { from: 'pad' }); if (edge(1)) act('leave', { from: 'pad' }); if (edge(3)) act('slow', { from: 'pad' }); if (edge(9)) act('menu', { from: 'pad' });
+        const tz = (b(5) ? 1 : 0) - (b(4) ? 1 : 0); if (tz) view.orbit(tz * 420 * dt, 0);
+        ax.lift += (b(12) ? 1 : 0) - (b(13) ? 1 : 0);
+      } else if (device === 'pad') {
         const c = input.cursor; c.on = true; c.x = Math.max(4, Math.min(innerWidth - 4, c.x + lx * 620 * dt)); c.y = Math.max(4, Math.min(innerHeight - 4, c.y + ly * 620 * dt));
         if (lx || ly) onHover(c.x, c.y);
         if (rx || ry) view.orbit(rx * 520 * dt, ry * 380 * dt);

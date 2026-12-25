@@ -1,0 +1,151 @@
+// Girderfall — the jobs of chapters 2 to 6, written as code and merged into data/levels.json (which stays the file the
+// game reads; chapter 1's ten jobs are kept as they are). Run it after changing a site here, then tools/tune-pars.mjs
+// (budgets and star lines from what the test plans spend) and tools/render-cards.mjs (the pictures).
+//   node prototypes/girderfall/tools/make-levels.mjs
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { VEHICLES_ON } from '../js/rules/vehicles.js';
+const FILE = join(dirname(fileURLToPath(import.meta.url)), '..', 'data', 'levels.json');
+const book = JSON.parse(readFileSync(FILE, 'utf8'));
+const old = Object.fromEntries(book.jobs.map(j => [j.id, j]));
+
+const CHAPTERS = [
+  { id: 'first', name: 'First Jobs', blurb: 'Charges, cutters, ropes and a crane: the trade, one job at a time.', art: 'office' },
+  { id: 'dock', name: 'Docklands', blurb: 'Sheds, silos and a gantry on the old quay. The bulldozer and the dump truck arrive.', art: 'dock-silos', brings: 'Bulldozer and dump truck', plain: { blurb: 'Sheds, silos and a steel gantry on the old quay: round shells and long trusses.', brings: 'Silos and steel trusses' } },
+  { id: 'yard', name: 'Rail Yards', blurb: 'Bridges, a water tower, engine sheds. The high-reach excavator breaks and cuts from the ground.', art: 'yard-water', brings: 'High-reach excavator', plain: { blurb: 'Bridges, a water tower, an engine shed and a viaduct: spans that only rest on their piers.', brings: 'Bridges on piers' } },
+  { id: 'stad', name: 'Stadium Quarter', blurb: 'Stands, a car park, floodlight masts. A robot that drives in under the floors, and a ball crane on tracks.', art: 'stad-stand', brings: 'Demolition robot and ball crane', plain: { blurb: 'Stands, a car park, floodlight masts and a ring of concrete sixteen blocks round.', brings: 'Lattice masts' } },
+  { id: 'power', name: 'Power Station', blurb: 'Cooling towers, chimneys and the turbine hall: the big shapes.', art: 'power-cooling', brings: 'Every machine', plain: { brings: 'Cooling towers' } },
+  { id: 'sky', name: 'Skyline', blurb: 'High-rises, up to fifty storeys, with neighbours close by. Cut low and stand well back.', art: 'sky-crown', brings: 'Skyscrapers' },
+];
+const brickHouse = (id, name, at, size, more = {}) => ({ id, name, role: 'target', strength: 0.8, ...more.def, modules: [{ kind: 'house', at, size, storeys: 1, height: 3, wall: 'brick', floor: 'wood', roof: 'wood', pitch: 1.6, panel: 2.2, ...more }] });
+const stack = (id, name, at, height, more = {}) => ({ id, name, role: 'target', ...more.def, modules: [{ kind: 'stack', at, side: 2.7, thick: 0.6, course: 1.2, height, taper: 0.03, material: 'brick', ...more }] });
+const tower = (id, name, at, size, storeys, more = {}) => ({ id, name, role: more.role || 'target', strength: 2, modules: [{ kind: 'tower', at, size, storeys, height: 3.4, detail: 3, segment: 4, ...more.mod }, ...(more.top || [])] });
+const below = (building, line, allow = 0.12) => ({ type: 'below', building, line, allow });
+const wreck = (building, allow = 0.3) => ({ type: 'wreck', building, allow });
+const keep = (building, k = 0.85) => ({ type: 'protect', building, keep: k });
+
+const JOBS = [
+  // ---------------------------------------------------------------- Docklands: the bulldozer, the dump truck
+  { id: 'dock-shed', plain: { brief: 'A long brick shed on the quay. Its roof rests on every solid wall panel: break the foot of each one and it all comes in.', tools: { charge: 12 }, coach: undefined }, chapter: 'dock', name: 'Customs Shed', brief: 'A long brick shed on the quay. No charges today: take the bulldozer straight through it.', look: 'day', half: 34,
+    site: { buildings: [brickHouse('shed', 'the shed', [-8, -4.5], [16, 9], { height: 4.6, pitch: 2.2, panel: 2.6 })], vehicles: [{ id: 'dozer', kind: 'dozer', at: [-19, -2.2], angle: 0 }] },
+    goals: [wreck('shed', 0.3)], tools: {}, camera: { yaw: 0.5, pitch: 0.3 },
+    coach: [{ when: 'start', text: 'Tap the bulldozer to drive it. Push it straight through the walls.' }] },
+  { id: 'dock-row', plain: { brief: 'Three stores in a row, all to go. Each roof rests on every solid wall panel that reaches the ground.', tools: { charge: 21 } }, chapter: 'dock', name: 'Bonded Row', brief: 'Three stores in a row, all to go. A bulldozer and a few charges.', look: 'golden', half: 36,
+    site: { buildings: [brickHouse('a', 'the first store', [-20, -4], [9, 8], { height: 3.6 }), brickHouse('b', 'the middle store', [-4.5, -4], [9, 8], { height: 4.2, pitch: 2 }), brickHouse('c', 'the last store', [11, -4], [9, 8], { height: 3.6 })], vehicles: [{ id: 'dozer', kind: 'dozer', at: [-30, -1.6], angle: 0 }] },
+    goals: [wreck('a', 0.35), wreck('b', 0.35), wreck('c', 0.35)], tools: { charge: 6 }, camera: { yaw: 0.35, pitch: 0.34 } },
+  { id: 'dock-silos', chapter: 'dock', name: 'Grain Silos', brief: 'Three concrete silos. A shell stands on what is left of its foot: take out more than half of it, on the side it should fall.', look: 'golden', half: 36,
+    site: { buildings: [-10, 0, 10].map((x, i) => ({ id: `silo${i + 1}`, name: ['the first silo', 'the middle silo', 'the last silo'][i], role: 'target', strength: 0.15, tough: 0.2, modules: [{ kind: 'ring', at: [x, 0], sides: 8, radius: 3.1, thick: 0.5, course: 2, height: 18, material: 'concrete', lid: true }] })) },
+    goals: [below('silo1', 6, 0.15), below('silo2', 6, 0.15), below('silo3', 6, 0.15)], tools: { charge: 16, blast: 1 }, camera: { yaw: 0.55, pitch: 0.2 } },
+  { id: 'dock-gantry', chapter: 'dock', name: 'The Gantry', brief: 'A loading bridge between two steel towers. Eight legs, eight cutters: a line across them does it in one go.', look: 'golden', half: 36,
+    site: { buildings: [{ id: 'gantry', name: 'the gantry', role: 'target', strength: 1.6, modules: [
+      { kind: 'frame', at: [-13, -2], bays: [1, 1], bay: [4, 4], storeys: 5, height: 3.2, skin: null, dress: false }, { kind: 'frame', at: [9, -2], bays: [1, 1], bay: [4, 4], storeys: 5, height: 3.2, skin: null, dress: false },
+      { kind: 'truss', at: [-8.8, -2], length: 17.6, width: 4, depth: 3, panels: 4, base: 12.9 }] }] },
+    goals: [wreck('gantry', 0.3)], tools: { cutter: 8 }, camera: { yaw: 0.3, pitch: 0.2 } },
+  { id: 'dock-quay', machinesOnly: true, chapter: 'dock', name: 'Clear the Quay', brief: 'The stack can only fall across the quay road, and the road must be open again tonight. Fell it, then load the rubble on the truck or push it off with the bulldozer.', look: 'dusk', half: 38,
+    site: { buildings: [stack('stack', 'the stack', [0, 5], 12), { ...brickHouse('office', 'the harbour office', [-5, 10], [10, 6], { storeys: 2 }), role: 'protect' }],
+      zones: [{ id: 'road', name: 'the quay road', min: [-26, -9], max: [26, -1] }],
+      vehicles: [{ id: 'truck', kind: 'truck', at: [-24, -5], angle: 0 }, { id: 'dozer', kind: 'dozer', at: [22, -5], angle: 180 }] },
+    goals: [below('stack', 4, 0.1), keep('office', 0.9), { type: 'clear', building: 'road', allow: 12 }], tools: { charge: 2 }, camera: { yaw: 0.25, pitch: 0.42 } },
+  { id: 'dock-cold', plain: { brief: 'Four floors of concrete and brick, and a tower crane with a ball. Swing low, at the columns.' }, chapter: 'dock', name: 'Cold Store', brief: 'Four floors of concrete and brick. A tower crane with a ball, a bulldozer for what is left.', look: 'golden', half: 38,
+    site: { buildings: [{ id: 'store', name: 'the cold store', role: 'target', strength: 0.7, modules: [{ kind: 'frame', at: [-5, -4], bays: [3, 2], bay: [4.5, 4], storeys: 4, height: 3.4, column: 'concrete', beam: 'concrete', floor: 'concrete', skin: 'brick', columnWidth: 0.5, beamWidth: 0.36, beamDepth: 0.4, dress: false }] }],
+      cranes: [{ id: 'crane', at: [-15, -11], height: 25, reach: 16, maxReach: 26, angle: -50, rope: 20, ball: 2.2, mass: 9000 }], vehicles: [{ id: 'dozer', kind: 'dozer', at: [-20, 4], angle: 0 }] },
+    goals: [below('store', 4.5, 0.15)], tools: { charge: 3 }, camera: { yaw: 0.5, pitch: 0.28 } },
+
+  // ---------------------------------------------------------------- Rail Yards: the high-reach excavator
+  { id: 'yard-works', plain: { brief: 'Concrete and brick, three floors. Charges on one floor of columns, and the floors above come down on it.', tools: { charge: 12 }, coach: undefined }, chapter: 'yard', name: 'Signal Works', brief: 'Concrete and brick, three floors. The excavator reaches every column from where it stands: hold Work to hammer.', look: 'day', half: 34,
+    site: { buildings: [{ id: 'works', name: 'the works', role: 'target', strength: 0.8, modules: [{ kind: 'frame', at: [3, -4], bays: [2, 2], bay: [4.5, 4], storeys: 3, height: 3.4, column: 'concrete', beam: 'concrete', floor: 'concrete', skin: 'brick', columnWidth: 0.5, beamWidth: 0.36, beamDepth: 0.4, dress: false }] }], vehicles: [{ id: 'digger', kind: 'excavator', at: [-9, 0], angle: 0 }] },
+    goals: [below('works', 4, 0.15)], tools: {}, camera: { yaw: 0.45, pitch: 0.28 },
+    coach: [{ when: 'start', text: 'Tap the excavator to drive it. Put the end of the boom on a column and hold Work.' }] },
+  { id: 'yard-water', plain: { brief: 'A concrete tank on four steel legs. Cut the two legs on one side and it tips that way.', tools: { cutter: 3 } }, chapter: 'yard', name: 'Water Tower', brief: 'A concrete tank on steel legs. The breaker only bends steel: change to the shears and cut two legs.', look: 'golden', half: 34,
+    site: { buildings: [{ id: 'tank', name: 'the water tower', role: 'target', modules: [{ kind: 'frame', at: [-2.5, -2.5], bays: [1, 1], bay: [5, 5], storeys: 4, height: 3.5, skin: null, dress: false }, { kind: 'ring', at: [0, 0], base: 14.4, sides: 8, radius: 3.3, thick: 0.4, course: 2.5, height: 5, material: 'concrete', floor: true, lid: true }] }], vehicles: [{ id: 'digger', kind: 'excavator', at: [-14, 0], angle: 0 }] },
+    goals: [below('tank', 7, 0.15)], tools: {}, camera: { yaw: 0.6, pitch: 0.18 } },
+  { id: 'yard-bridge', chapter: 'yard', name: 'Footbridge', brief: 'A steel footbridge over the tracks, resting on two concrete piers. Take a pier away and the span comes down.', look: 'day', half: 36,
+    site: { buildings: [{ id: 'bridge', name: 'the footbridge', role: 'target', strength: 3, rests: true, modules: [{ kind: 'truss', at: [-12, -1.6], length: 24, width: 3.2, depth: 3, panels: 6, base: 7.2 }] },
+      { id: 'piers', name: 'the piers', role: 'target', modules: [{ kind: 'parts', parts: [{ m: 'concrete', at: [-11.2, 3.5, 0], size: [1.6, 7, 4.4], tag: 'pier' }, { m: 'concrete', at: [11.2, 3.5, 0], size: [1.6, 7, 4.4], tag: 'pier' }] }] }], vehicles: [{ id: 'digger', kind: 'excavator', at: [0, -14], angle: 90 }] },
+    goals: [wreck('bridge', 0.35)], tools: { charge: 4 }, camera: { yaw: 0.2, pitch: 0.24 } },
+  { id: 'yard-shed', plain: { brief: 'A steel frame under brick. The brick holds it up as much as the steel: cutters for the columns, charges for the walls.', tools: { cutter: 12, charge: 8 } }, chapter: 'yard', name: 'Engine Shed', brief: 'A steel frame under brick. Shears for the columns, the breaker for the walls.', look: 'golden', half: 36,
+    site: { buildings: [{ id: 'shed', name: 'the engine shed', role: 'target', strength: 2.4, modules: [{ kind: 'frame', at: [-2, -4], bays: [3, 2], bay: [4, 4], storeys: 2, height: 3.4, skin: 'brick', dress: false }] }], vehicles: [{ id: 'digger', kind: 'excavator', at: [-14, 0], angle: 0 }] },
+    goals: [wreck('shed', 0.3)], tools: { charge: 2 }, camera: { yaw: 0.5, pitch: 0.3 } },
+  { id: 'yard-box', chapter: 'yard', name: 'Signal Box', brief: 'One charge. The stack comes down; the signal box beside it stays.', look: 'dusk', half: 30,
+    site: { buildings: [stack('stack', 'the stack', [0, 0], 19.2), { ...brickHouse('box', 'the signal box', [5.5, -2.5], [5, 5], { storeys: 2, height: 2.6 }), role: 'protect' }] },
+    goals: [below('stack', 5, 0.1), keep('box', 0.9)], tools: { charge: 1 }, camera: { yaw: 0.4, pitch: 0.22 } },
+  { id: 'yard-viaduct', chapter: 'yard', name: 'The Viaduct', brief: 'Two spans on three piers. Take the piers and the deck follows.', look: 'golden', half: 40,
+    site: { buildings: [{ id: 'piers', name: 'the piers', role: 'target', modules: [{ kind: 'parts', parts: [-15, 0, 15].map(x => ({ m: 'concrete', at: [x, 4.5, 0], size: [1.8, 9, 5.4], tag: 'pier' })) }] },
+      { id: 'deck', name: 'the deck', role: 'target', strength: 3, rests: true, modules: [{ kind: 'truss', at: [-15.6, -2.2], length: 15.5, width: 4.4, depth: 3.2, panels: 4, base: 9.2 }, { kind: 'truss', at: [0.1, -2.2], length: 15.5, width: 4.4, depth: 3.2, panels: 4, base: 9.2 }] }], vehicles: [{ id: 'digger', kind: 'excavator', at: [-6, -15], angle: 90 }] },
+    goals: [below('piers', 5, 0.35), wreck('deck', 0.3)], tools: { charge: 6, blast: 1 }, camera: { yaw: 0.25, pitch: 0.2 } },
+
+  // ---------------------------------------------------------------- Stadium Quarter: the robot, the ball crane on tracks
+  { id: 'stad-stand', plain: { brief: 'A concrete stand in three steps. Take the columns under the tall end and the steps fold.', tools: { charge: 24 }, coach: undefined }, chapter: 'stad', name: 'North Stand', brief: 'A concrete stand in three steps. The robot is small enough to drive in underneath: break the columns from below.', look: 'golden', half: 38,
+    site: { buildings: [{ id: 'stand', name: 'the stand', role: 'target', strength: 0.8, modules: [1, 2, 3].map((n, i) => ({ kind: 'frame', at: [-10, -6 + i * 4.4], bays: [4, 1], bay: [5, 4], storeys: n, height: 3.2, column: 'concrete', beam: 'concrete', skin: null, columnWidth: 0.45, dress: false })) }], vehicles: [{ id: 'robot', kind: 'robot', at: [-16, 4.6], angle: 0 }] },
+    goals: [wreck('stand', 0.35)], tools: { charge: 10 }, camera: { yaw: 0.6, pitch: 0.26 },
+    coach: [{ when: 'start', text: 'Tap the robot to drive it. It fits under the floors: park by a column and hold Work.' }] },
+  { id: 'stad-park', chapter: 'stad', name: 'Car Park', brief: 'Four open decks of concrete. Take a whole floor of columns at once and the decks stack up like plates.', look: 'day', half: 38,
+    site: { buildings: [{ id: 'park', name: 'the car park', role: 'target', modules: [{ kind: 'frame', at: [-9, -6], bays: [3, 2], bay: [6, 6], storeys: 4, height: 3, column: 'concrete', beam: 'concrete', skin: null, open: [0, 1, 2, 3], columnWidth: 0.5, beamWidth: 0.34, beamDepth: 0.4, dress: false }] }], vehicles: [{ id: 'robot', kind: 'robot', at: [-15, 0], angle: 0 }] },
+    goals: [wreck('park', 0.25)], tools: { charge: 14, blast: 1 }, camera: { yaw: 0.6, pitch: 0.24 } },
+  { id: 'stad-masts', chapter: 'stad', name: 'Floodlight Masts', brief: 'Four lattice masts and a tight purse: two cutters each, no more.', look: 'dusk', half: 38,
+    site: { buildings: [-18, -6, 6, 18].map((x, i) => ({ id: `mast${i + 1}`, name: `mast ${i + 1}`, role: 'target', modules: [{ kind: 'frame', at: [x - 1.3, -1.3], bays: [1, 1], bay: [2.6, 2.6], storeys: 9, height: 3, columnWidth: 0.3, beamDepth: 0.24, beamWidth: 0.2, slab: 0.12, skin: null, dress: false }] })) },
+    goals: [1, 2, 3, 4].map(i => below(`mast${i}`, 9, 0.15)), tools: { cutter: 8 }, camera: { yaw: 0.25, pitch: 0.2 } },
+  { id: 'stad-hall', plain: { brief: 'Two floors of brick. Charges low on the walls, all round.', tools: { charge: 8 }, coach: undefined }, chapter: 'stad', name: 'Ticket Hall', brief: 'Two floors of brick. Drive the ball crane up to it: the path shows where the ball will go.', look: 'golden', half: 36,
+    site: { buildings: [brickHouse('hall', 'the ticket hall', [-2, -3.5], [9, 7], { storeys: 2 })], vehicles: [{ id: 'ball', kind: 'crawler', at: [-18, 0], angle: 0 }] },
+    goals: [wreck('hall', 0.3)], tools: { charge: 2 }, camera: { yaw: 0.5, pitch: 0.3 },
+    coach: [{ when: 'start', text: 'Tap the ball crane to drive it. Stop with the end of the boom over the wall, then Swing.' }] },
+  { id: 'stad-gap', chapter: 'stad', name: 'Between the Stands', brief: 'The old press tower stands between two stands that stay. There is only one way for it to fall.', look: 'dusk', half: 36,
+    site: { buildings: [{ id: 'press', name: 'the press tower', role: 'target', modules: [{ kind: 'frame', at: [-2.2, -2.2], bays: [1, 1], bay: [4.4, 4.4], storeys: 9, height: 3.2, skin: 'glass' }] },
+      { ...brickHouse('west', 'the west stand', [-13, -5], [7, 10], { storeys: 2 }), role: 'protect' }, { ...brickHouse('east', 'the east stand', [6, -5], [7, 10], { storeys: 2 }), role: 'protect' }] },
+    goals: [below('press', 8, 0.12), keep('west', 0.88), keep('east', 0.88)], tools: { cutter: 4 }, camera: { yaw: 0.7, pitch: 0.24 } },
+  { id: 'stad-arena', chapter: 'stad', name: 'The Arena', brief: 'A ring of concrete sixteen blocks round. Bring the whole bowl down, any way you like.', look: 'dusk', half: 42,
+    site: { buildings: [{ id: 'arena', name: 'the arena', role: 'target', strength: 0.15, tough: 0.2, modules: [{ kind: 'ring', at: [4, 0], sides: 16, radius: 11, thick: 0.6, course: 2.4, height: 9.6, material: 'concrete' }] }], vehicles: [{ id: 'ball', kind: 'crawler', at: [-26, 0], angle: 0 }, { id: 'robot', kind: 'robot', at: [-14, -14], angle: 45 }] },
+    goals: [wreck('arena', 0.3)], tools: { charge: 16, blast: 2 }, camera: { yaw: 0.5, pitch: 0.34 , cardZoom: 1 } },
+
+  // ---------------------------------------------------------------- Power Station: the big shapes, every machine
+  { id: 'power-cooling', chapter: 'power', name: 'Cooling Tower', brief: 'Thirty-three metres of concrete shell, narrow at the waist. Open one side at the foot.', look: 'golden', half: 44,
+    site: { buildings: [{ id: 'cooling', name: 'the cooling tower', role: 'target', strength: 0.6, tough: 0.2, modules: [{ kind: 'ring', at: [0, 0], sides: 12, profile: [[0, 10], [0.7, 7.3], [1, 7.9]], thick: 0.9, course: 3, height: 33, material: 'concrete' }] }] },
+    goals: [below('cooling', 10, 0.15)], tools: { charge: 8, blast: 2 }, camera: { yaw: 0.5, pitch: 0.16 } },
+  { id: 'power-pair', chapter: 'power', name: 'Steam Sisters', brief: 'Two smaller towers side by side. Both go.', look: 'dusk', half: 44,
+    site: { buildings: [-11, 11].map((x, i) => ({ id: `tower${i + 1}`, name: i ? 'the far tower' : 'the near tower', role: 'target', strength: 0.35, tough: 0.2, modules: [{ kind: 'ring', at: [x, 0], sides: 10, profile: [[0, 7.5], [0.7, 5.4], [1, 5.9]], thick: 0.8, course: 3, height: 24, material: 'concrete' }] })) },
+    goals: [below('tower1', 8, 0.15), below('tower2', 8, 0.15)], tools: { charge: 12, blast: 2 }, camera: { yaw: 0.3, pitch: 0.18 } },
+  { id: 'power-hall', plain: { brief: 'A long hall of steel and glass on two rows of columns. Cut one row and it folds over.', tools: { cutter: 10 } }, chapter: 'power', name: 'Turbine Hall', brief: 'A long hall of steel and glass. The excavator has the shears for it.', look: 'golden', half: 42,
+    site: { buildings: [{ id: 'hall', name: 'the turbine hall', role: 'target', modules: [{ kind: 'frame', at: [-6, -5], bays: [4, 1], bay: [6, 10], storeys: 2, height: 5, skin: 'glass', dress: false }] }], vehicles: [{ id: 'digger', kind: 'excavator', at: [-18, 0], angle: 0 }] },
+    goals: [wreck('hall', 0.3)], tools: { cutter: 4 }, camera: { yaw: 0.45, pitch: 0.26 } },
+  { id: 'power-four', chapter: 'power', name: 'Four Chimneys', brief: 'Four stacks in a line and two charges. Make them count.', look: 'dusk', half: 44,
+    site: { buildings: [-18, -7, 4, 15].map((x, i) => stack(`s${i + 1}`, ['the first stack', 'the second stack', 'the third stack', 'the last stack'][i], [x, 0], 21.6)) },
+    goals: [1, 2, 3, 4].map(i => below(`s${i}`, 5, 0.25)), tools: { charge: 2 }, camera: { yaw: 0.2, pitch: 0.2 } },
+  { id: 'power-boiler', plain: { brief: 'Six floors of concrete, and its chimney. The crane and its ball, and a few charges.' }, chapter: 'power', name: 'Boiler House', brief: 'Six floors of concrete, and its chimney. The crane and the bulldozer are yours.', look: 'golden', half: 42,
+    site: { buildings: [{ id: 'boiler', name: 'the boiler house', role: 'target', strength: 1.1, modules: [{ kind: 'frame', at: [-4, -4], bays: [2, 2], bay: [4.5, 4], storeys: 6, height: 3.3, column: 'concrete', beam: 'concrete', floor: 'concrete', skin: 'brick', columnWidth: 0.6, beamWidth: 0.36, beamDepth: 0.4, dress: false }] }, stack('flue', 'the flue', [11, 0], 24)],
+      cranes: [{ id: 'crane', at: [-14, -10], height: 32, reach: 16, maxReach: 24, angle: -50, rope: 26, ball: 2.2, mass: 9000 }], vehicles: [{ id: 'dozer', kind: 'dozer', at: [-20, 5], angle: 0 }] },
+    goals: [below('boiler', 5, 0.15), below('flue', 5, 0.15)], tools: { charge: 5 }, camera: { yaw: 0.5, pitch: 0.24 } },
+  { id: 'power-off', chapter: 'power', name: 'Switch Off', brief: 'The last of the station: a cooling tower, the switch house and the tall stack. Everything goes.', look: 'dusk', half: 48,
+    site: { buildings: [{ id: 'cooling', name: 'the cooling tower', role: 'target', strength: 0.4, tough: 0.2, modules: [{ kind: 'ring', at: [-13, 0], sides: 10, profile: [[0, 8], [0.7, 5.8], [1, 6.3]], thick: 0.8, course: 3, height: 27, material: 'concrete' }] },
+      { id: 'switch', name: 'the switch house', role: 'target', modules: [{ kind: 'frame', at: [3, -4], bays: [2, 2], bay: [4, 4], storeys: 3, skin: 'glass' }] }, stack('stack', 'the tall stack', [18, 0], 27.6)], vehicles: [{ id: 'digger', kind: 'excavator', at: [6, -16], angle: 90 }] },
+    goals: [below('cooling', 8, 0.15), wreck('switch', 0.3), below('stack', 6, 0.15)], tools: { charge: 12, cutter: 8, blast: 2 }, camera: { yaw: 0.35, pitch: 0.2 } },
+
+  // ---------------------------------------------------------------- Skyline: high-rises
+  { id: 'sky-harbour', chapter: 'sky', name: 'Harbour House', brief: 'Twenty-four storeys of glass on four columns and a core. Cut two columns, break the core, and give it room.', look: 'golden', half: 70, tall: 82,
+    site: { buildings: [tower('harbour', 'Harbour House', [-7, -7], [14, 14], 24)] },
+    goals: [below('harbour', 20, 0.12)], tools: { cutter: 4, charge: 4, blast: 1 }, camera: { yaw: 0.6, pitch: 0.12 , cardZoom: 1.02, cardPitch: 0.1 } },
+  { id: 'sky-sisters', chapter: 'sky', name: 'The Sisters', brief: 'Two thirty-storey towers, fourteen metres apart. One can bring down the other.', look: 'dusk', half: 80, tall: 102,
+    site: { buildings: [tower('north', 'the north sister', [-20, -6], [12, 12], 30), tower('south', 'the south sister', [6, -6], [12, 12], 30)] },
+    goals: [below('north', 24, 0.12), below('south', 24, 0.12)], tools: { cutter: 6, charge: 6, blast: 1 }, camera: { yaw: 0.3, pitch: 0.1 , cardZoom: 1.02, cardPitch: 0.1 } },
+  { id: 'sky-needle', chapter: 'sky', name: 'Needle Court', brief: 'Thirty-six storeys between two blocks that stay. It has to go down the avenue.', look: 'golden', half: 90, tall: 122,
+    site: { buildings: [tower('needle', 'the Needle', [-6, -6], [12, 12], 36), tower('west', 'the west block', [-30, -7], [14, 14], 8, { role: 'protect', mod: { detail: 8 } }), tower('east', 'the east block', [16, -7], [14, 14], 8, { role: 'protect', mod: { detail: 8 } })] },
+    goals: [below('needle', 26, 0.12), keep('west', 0.85), keep('east', 0.85)], tools: { cutter: 4, charge: 3 }, camera: { yaw: 0.75, pitch: 0.1 , cardZoom: 1.02, cardPitch: 0.1 } },
+  { id: 'sky-crown', chapter: 'sky', name: 'Crown Tower', brief: 'Forty-eight storeys with a crown and a spire, and the old exchange in its shadow. The exchange is not your worry.', look: 'dusk', half: 100, tall: 175,
+    site: { buildings: [tower('crown', 'Crown Tower', [-8, -8], [16, 16], 40, { top: [{ kind: 'tower', at: [-5, -5], size: [10, 10], storeys: 8, height: 3.4, base: 136, detail: 0, segment: 4, core: [3, 3] }, { kind: 'parts', parts: [{ m: 'steel', at: [0, 169.2, 0], size: [1.2, 12, 1.2], tag: 'spire' }] }] }),
+      tower('exchange', 'the exchange', [18, -8], [16, 16], 10, { role: 'rig', mod: { detail: 2 } }), tower('annex', 'the annex', [-36, -6], [12, 12], 7, { role: 'rig', mod: { detail: 2 } })] },
+    goals: [below('crown', 34, 0.12)], tools: { cutter: 6, charge: 6, blast: 2 }, camera: { yaw: 0.45, pitch: 0.08 , cardZoom: 1.02, cardPitch: 0.1 } },
+  { id: 'sky-fall', chapter: 'sky', name: 'The Long Fall', brief: 'Fifty storeys at the head of the avenue and three more down it. Start at the top of the street.', look: 'dusk', half: 110, tall: 175,
+    site: { buildings: [tower('grand', 'the Grand', [-62, -7], [14, 14], 50), tower('second', 'the second tower', [-22, -6], [12, 12], 22), tower('third', 'the third tower', [14, -6], [12, 12], 15), tower('fourth', 'the last tower', [44, -6], [12, 12], 10, { mod: { detail: 2 } })] },
+    goals: [below('grand', 34, 0.12), below('second', 16, 0.15), below('third', 12, 0.15), below('fourth', 8, 0.2)], tools: { cutter: 6, charge: 16, blast: 2 }, camera: { yaw: 0.15, pitch: 0.1 , cardZoom: 1.02, cardPitch: 0.1 } },
+];
+
+// while the machines are off (rules/vehicles.js VEHICLES_ON): no machine on any site, a job's plain version, and the
+// jobs that only work with a machine left out; with them on, the machine versions as written
+const strip = ({ plain, machinesOnly, ...j }) => (VEHICLES_ON ? j : { ...j, ...(plain || {}), ...(j.site ? { site: Object.fromEntries(Object.entries(j.site).filter(([k]) => k !== 'vehicles')) } : {}) });
+const live = list => list.filter(j => VEHICLES_ON || !j.machinesOnly).map(strip);
+const first = book.jobs.filter(j => !j.chapter || j.chapter === 'first').map(j => ({ ...j, chapter: 'first' }));
+// (budgets and star lines already tuned are kept: tools/tune-pars.mjs sets them)
+const jobs = [...first, ...live(JOBS).map(j => ({ budget: old[j.id]?.budget ?? 20000, par: old[j.id]?.par ?? [20000, 20000], ...j }))];
+book.chapters = live(CHAPTERS); book.jobs = jobs;
+writeFileSync(FILE, JSON.stringify(book, null, 1).replace(/\[\n\s+(-?[\d.]+),\n\s+(-?[\d.]+)\n\s+\]/g, '[$1, $2]').replace(/\[\n\s+(-?[\d.]+),\n\s+(-?[\d.]+),\n\s+(-?[\d.]+)\n\s+\]/g, '[$1, $2, $3]'));
+console.log(`${jobs.length} jobs in ${CHAPTERS.length} chapters`);

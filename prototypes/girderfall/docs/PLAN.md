@@ -32,6 +32,13 @@ but many new missions require driving a vehicle. That's ok but add some equipmen
 regular way alternatively." Done in the owner round R2 (2026-12-25): the Customs House (six storeys + clock tower, the
 high-reach excavator), and explosives in the kit of every machine job, each tested both ways.
 
+Owner, 2026-12-25, after playing R2, word for word: "Stadium quarter > north stand, the vehicle can't really turn and that
+vehicle again seems like a poor choice for the building to demolish". And on Floodlight Masts: "Before it even collapsed I
+got a game over screen. Even though afterwards the buildings fell completely. Why did it end?" Done in R3 (2026-12-25):
+judging waits for the site to really go still (and a card that turns into Job done, Wait and watch); tracked machines turn
+on the spot at their full rate (the robot turned at 7 degrees a second); North Stand rebuilt as a big raked stand with a
+cantilever roof and floodlight pylons for the high-reach excavator; every machine job audited for the right machine.
+
 Rulings:
 - **3D, real physics** (lead, 2026-12-24): three.js + Jolt Physics, phone first, also good on a desktop.
 - **Visuals must be impressive** (owner through the lead, 2026-12-24, mid-round): physically based materials with textures and
@@ -75,6 +82,7 @@ Guessed (owner did not say; overrule any in a line):
 | **R0** | Engine, ten jobs, sandbox, all five tools, glass / steel / masonry / wood behaviour, sound, replay, phone + desktop + controller, tests. | built 2026-12-24 |
 | **R1 — the owner's first plays** (this round, 2026-12-24 evening) | Cutters that always cut and are never paid for nothing; charges placed many at a time (a line, a whole floor) as one group; a wrecking ball that is aimed, not fought; job cards with real renders; chapters (R0's ten jobs are chapter 1) with four or more new ones and a skyscraper chapter; vehicles driven directly (excavator, bulldozer, crane, demolition robot, ball-and-chain crane, dump truck). Built 2026-12-25: five machines driven, the Machine Yard chapter (45 jobs in seven chapters), glass curtain walls on the towers. More machines for later: a pile driver, a cherry picker, a long-reach material handler with a grab, a wheel loader that scoops rubble into the truck, a mobile crusher. | built (the lead publishes) |
 | **R2 (owner round, 2026-12-25)** | The Customs House replaces the Customs Shed; every machine job can be won with explosives only too (22 jobs, two plans each, fair star lines). (Not the "more to break" round below, which is still to come.) | built (the lead publishes) |
+| **R3 (owner round, 2026-12-25)** | Never judged on the bang (masts); machines turn on the spot; North Stand rebuilt for the high-reach excavator; the machine audit (Gate Crasher → bulldozer, idle machines removed). (Not "the city answers" below, still to come.) | built (the lead publishes) |
 | **R1b — feel and fairness** | Left from the old R1: tune strengths and prices through the tuning panel; a stress view (joints coloured by load); a "what happened" line on a failed job; undo for the last placed tool; haptics. |
 | **R2 — more to break** | Ten more jobs across three districts (docklands warehouses, a stadium stand, a bridge, a water tower, a silo row, a car park, a cooling tower). New parts: curved walls and arches, trusses, cables as structure (suspension), reinforced concrete that hangs on its bars. New tools: thermite (slow cut), hydraulic jack (pushes), a second crane with a magnet. Ropes that wrap round corners. |
 | **R3 — the city answers** | The neighbours matter: cars, street lamps and bus shelters as breakable scenery with a damage bill; dust drifting with wind; fire in wood; a clean-up bonus for a tight pile; contracts with a client's wish ("leave the facade"). Three more times of day and weather (rain darkens concrete, fog). |

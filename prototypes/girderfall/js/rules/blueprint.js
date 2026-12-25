@@ -10,7 +10,7 @@
 const EPS = 0.03;
 // pairs that touch but are not joined: floor slabs side by side, beams crossing, a slab's corner on a column (the column runs on
 // through), and a skin wall against the frame beside and above it (it stands on the floor below)
-const SKIP = new Set(['slab|slab', 'beam|beam', 'column|slab', 'slab|column', 'wall|column', 'column|wall', 'beam|wall', 'wall|beam', 'deck|deck', 'brace|brace', 'brace|deck', 'deck|brace', 'post|deck', 'deck|post', 'plate|plate']);
+const SKIP = new Set(['slab|slab', 'beam|beam', 'column|slab', 'slab|column', 'wall|column', 'column|wall', 'beam|wall', 'wall|beam', 'deck|deck', 'brace|brace', 'brace|deck', 'deck|brace', 'post|deck', 'deck|post', 'plate|plate', 'terrace|terrace']);          // (R3: precast terrace units rest on their rakers, not on each other)
 
 function rotAabb(size, rot) {
   if (!rot) return size.map(s => s / 2);
@@ -233,7 +233,11 @@ const MODULES = {
     if (mod.deck !== false) for (let i = 0; i < n; i++) out.part({ m: mod.deck || 'wood', at: [ox + pl * (i + 0.5), y0 + s / 2 + 0.13, oz + w / 2], size: [pl - 0.03, 0.26, w - s - 0.04], tag: 'deck', storey: 0, keep: 4 });
   },
   /** Loose parts, as listed. */
-  parts(mod, out) { for (const p of mod.parts) out.part({ tag: 'part', storey: 0, ...p, at: [p.at[0] + (mod.at?.[0] || 0), p.at[1], p.at[2] + (mod.at?.[1] || 0)] }); },
+  // (a part may carry decor riding on it: seats on a terrace unit, lamps on a floodlight head — R3)
+  parts(mod, out) {
+    const ox = mod.at?.[0] || 0, oz = mod.at?.[1] || 0;
+    for (const { decor, ...p } of mod.parts) { const host = out.part({ tag: 'part', storey: 0, ...p, at: [p.at[0] + ox, p.at[1], p.at[2] + oz] }); for (const d of decor || []) out.decor.push({ host, kind: d.kind, at: [d.at[0] + ox, d.at[1], d.at[2] + oz], size: d.size }); }
+  },
 };
 
 export function expandBuilding(def) {

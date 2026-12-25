@@ -198,11 +198,14 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
     pane(e) { const host = view.pieces.get(e.host), mesh = e.curtain ? curtainMesh : paneMesh; if (!host || mesh.count >= mesh.instanceMatrix.count) return; const p = { id: e.id, host, local: e.local, size: e.size, axis: e.axis, face: e.face, mesh, slot: mesh.count++, broken: false, bid: e.bid }; if (e.curtain) { const w = e.axis === 2 ? e.size[0] : e.size[2], h = (e.id * 2654435761 >>> 0) / 4294967296; curtainG.attributes.aCols.setX(p.slot, Math.max(1, Math.round(w / 1.6))); curtainG.attributes.aLit.setX(p.slot, h < 0.07 ? 0.45 + h * 7 : 0); curtainG.attributes.aCols.needsUpdate = curtainG.attributes.aLit.needsUpdate = true; } view.panes.set(e.id, p); (host.panes ||= []).push(p); writePane(p); },
     decor(e) {
       const host = view.pieces.get(e.host); if (!host) return;
-      const mesh = e.kind === 'light' ? lightMesh : e.kind === 'shell' ? shellMesh : decorMesh; if (mesh.count >= mesh.instanceMatrix.count) return;
+      const mesh = e.kind === 'light' || e.kind === 'lamp' ? lightMesh : e.kind === 'shell' ? shellMesh : decorMesh; if (mesh.count >= mesh.instanceMatrix.count) return;
       const d = { kind: e.kind, local: e.local, size: e.size, mesh, slot: mesh.count++, bid: e.bid, gone: false, seed: Math.random() * 100, host };
       (host.decor ||= []).push(d); decor.push(d); writeDecor(d, host);
       if (e.kind === 'light') { lightsOf.push(d); mesh.setColorAt(d.slot, C.setRGB(1, 0.86, 0.62).multiplyScalar(lookNow.interior)); mesh.instanceColor.needsUpdate = true; }
       else if (e.kind === 'shell') { /* plain concrete */ }
+      // (R3: stadium seats in the club's blue with white rows, and floodlight lamps that blaze and fail with the pylon)
+      else if (e.kind === 'seat' || e.kind === 'seatAlt') { const k = 0.85 + Math.random() * 0.25; mesh.setColorAt(d.slot, e.kind === 'seat' ? C.setRGB(0.05 * k, 0.16 * k, 0.52 * k) : C.setRGB(0.82 * k, 0.83 * k, 0.86 * k)); mesh.instanceColor.needsUpdate = true; }
+      else if (e.kind === 'lamp') { d.base = [1, 0.97, 0.88]; d.bright = 2.4; lightsOf.push(d); mesh.setColorAt(d.slot, C.setRGB(1, 0.97, 0.88).multiplyScalar(2.4)); mesh.instanceColor.needsUpdate = true; }
       else if (e.kind === 'trim') { mesh.setColorAt(d.slot, C.setRGB(0.045, 0.05, 0.058)); mesh.instanceColor.needsUpdate = true; }
       else { const k = 0.6 + Math.random() * 0.7; mesh.setColorAt(d.slot, C.setRGB(k * 0.29, k * 0.92 * 0.25, k * 0.84 * 0.22)); if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; }
     },
@@ -304,9 +307,13 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
     const v = chaseOn && view.extras.vehicles.find(x => x.id === chaseOn); if (!v) return;
     const D = VEHICLES[v.kind], up = D.arm && v.head ? Math.max(0, (v.head[1] - v.at[1]) * 0.45) : D.crane ? 5 : 0.8, ahead = D.arm ? Math.min(8, v.ext * 0.3) : D.crane ? 5 : 1.5;
     cam.tTarget.set(v.at[0] + Math.cos(v.heading) * ahead, v.at[1] + up, v.at[2] + Math.sin(v.heading) * ahead);
-    if (Math.abs(v.throttle) > 0.1 && time - lastOrbit > 1.2) { const y = chaseYaw(v.heading); cam.tYaw += (y - cam.tYaw) * Math.min(1, dt * 1.6); }
+    // (it swings round behind the machine while it drives AND while it turns on the spot — R3: before, a turn on the spot
+    // left the camera where it was, then it lurched round on the first push forward; a steady pull keeps a turn smooth)
+    // (and for a moment after the stick is let go, so it comes to rest behind the machine instead of where the turn left it)
+    if (Math.abs(v.throttle) > 0.1 || Math.abs(v.steer) > 0.1) chaseDrove = time;
+    if (time - chaseDrove < 1.6 && time - lastOrbit > 1.2) { const y = chaseYaw(v.heading); cam.tYaw += (y - cam.tYaw) * (1 - Math.exp(-dt * 3.2)); }
   }
-  let lastOrbit = -9;
+  let lastOrbit = -9, chaseDrove = -9;
   view.ropeMid = id => { const R = ropes.get(id); return R ? [R.rope.mid.x, R.rope.mid.y, R.rope.mid.z] : null; };
   view.craneAt = id => { const c = cranes.get(id); return c ? [c.def.at[0], c.def.height - 1.4, c.def.at[1]] : null; };
 
@@ -325,7 +332,7 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
     scene.fog.color.setHex(L.fog); scene.fog.density = L.density; renderer.toneMappingExposure = L.exposure;
     fx.setLook({ sun: new THREE.Color(L.sun), sky: new THREE.Color(L.sky), fog: scene.fog.color, density: L.density });
     backdrop?.setLook(L);
-    for (const d of lightsOf) lightMesh.setColorAt(d.slot, C.setRGB(1, 0.86, 0.62).multiplyScalar(L.interior)); if (lightMesh.instanceColor) lightMesh.instanceColor.needsUpdate = true;
+    for (const d of lightsOf) lightMesh.setColorAt(d.slot, C.setRGB(...(d.base || [1, 0.86, 0.62])).multiplyScalar(d.bright ?? L.interior)); if (lightMesh.instanceColor) lightMesh.instanceColor.needsUpdate = true;
     curtainMat.userData.night.value = L.cityLit * 0.6;
   };
   /** Clear everything of the last site and set the stage for a new one. */
@@ -493,7 +500,7 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
       if (dl.gone) continue; const b = buildings.get(dl.bid); if (!b || !b.hurt) continue;
       const age = time - b.hurt, h = dl.host, moved = Math.hypot(h.pos[0] - h.home[0], h.pos[1] - h.home[1], h.pos[2] - h.home[2]);
       let k = 1; if (moved > 0.35) k = 0; else { const f = Math.sin(time * 37 + dl.seed * 7) * Math.sin(time * 13.3 + dl.seed); k = age < 0.25 ? 0.15 : f > 0.25 - Math.min(0.5, age * 0.12) ? 1 : 0.12; }
-      if (k !== dl.k) { dl.k = k; lightMesh.setColorAt(dl.slot, C.setRGB(1, 0.86, 0.62).multiplyScalar(lookNow.interior * k)); lit = true; }
+      if (k !== dl.k) { dl.k = k; lightMesh.setColorAt(dl.slot, C.setRGB(...(dl.base || [1, 0.86, 0.62])).multiplyScalar((dl.bright ?? lookNow.interior) * k)); lit = true; }
     }
     if (lit) lightMesh.instanceColor.needsUpdate = true;
     // charges blink; a lit fuse blinks fast

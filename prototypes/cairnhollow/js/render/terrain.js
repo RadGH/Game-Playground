@@ -18,7 +18,7 @@ const LOOK = {
   [M.GOLD]: ['gold', 1.4, [1.0, 0.9, 0.6]], [M.GEM]: ['crystal', 1.2, [1, 1, 1]], [M.OBSIDIAN]: ['iron', 1.4, [0.42, 0.3, 0.52]],
   [M.WALL]: ['stone', 1.8, [1, 0.97, 0.92]], [M.RUBBLE]: ['rock', 1.2, [0.8, 0.75, 0.7]],
 };
-const GRASS = ['soil', 3.2, [0.5, 0.84, 0.34]], ROAD = ['leather', 2.4, [0.9, 0.85, 0.78]], ASH = ['ash', 1.6, [0.7, 0.62, 0.6]], FLOOR = ['dark-stone', 2.2, [1.0, 0.94, 0.86]], DUG = ['rock', 1.8, [0.86, 0.76, 0.66]], CAP = ['ash', 1.4, [0.62, 0.55, 0.52]];
+const GRASS = ['soil', 3.2, [0.5, 0.84, 0.34]], ROAD = ['leather', 2.4, [0.9, 0.85, 0.78]], ASH = ['ash', 1.6, [0.7, 0.62, 0.6]], FLOOR = ['dark-stone', 2.2, [1.0, 0.94, 0.86]], DUG = ['rock', 1.8, [0.86, 0.76, 0.66]], CAP = ['rock', 2.0, [0.86, 0.76, 0.66]];
 
 function hash3(x, y, z) { let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 
@@ -133,7 +133,7 @@ export async function createTerrain({ scene, mirror, quality = 'medium' }) {
       } else {
         // the section face (only drawn when this is the level being looked at): darker, so it reads as cut rock
         const plain = m === M.STONE || m === M.DARK || m === M.SOIL || m === M.SAND || m === M.WALL;
-        quad(cap, [cs[0], cs[3], cs[2], cs[1]], [0, 1, 0], plain ? CAP : look, [uvTop[0], uvTop[3], uvTop[2], uvTop[1]], plain ? 1 : 1.4, -1);
+        quad(cap, [cs[0], cs[3], cs[2], cs[1]], [0, 1, 0], plain ? CAP : look, [uvTop[0], uvTop[3], uvTop[2], uvTop[1]], plain ? 1.55 : 1.7, -1);
       }
       // sides toward open cells (and the map's outer edge: the diorama's cut showing the layers)
       for (let k = 0; k < 4; k++) {

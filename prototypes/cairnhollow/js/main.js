@@ -42,7 +42,7 @@ export const THEME = { bg: '#17130f', shade: 'rgba(12, 9, 6, .6)', panel: '#221c
 const SETTINGS_KEY = 'cairnhollow.settings';
 const coarse = matchMedia('(pointer: coarse)').matches, phone = coarse && Math.min(innerWidth, innerHeight) < 600;
 const settings = Object.assign({ quality: phone ? 'low' : 'medium', sound: 0.8, music: 0.5, bubbles: true, cap: 60, autopause: true, names: true }, (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch { return {}; } })());
-const app = { build: BUILD, mode: 'boot', settings, speed: 1, level: H - 1, sel: null, loading: true };
+const app = { THREE, build: BUILD, mode: 'boot', settings, speed: 1, level: H - 1, sel: null, loading: true };
 app.saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* private mode */ } };
 window.gameEye = { app, state: () => ({ mode: app.mode, loading: app.loading, day: app.mirror?.day, speed: app.speed, level: app.level, people: app.mirror?.citizens().length, visitors: app.mirror?.visitors().length, cards: app.mirror?.cards.length || 0, tool: app.tools?.current()?.id || '', sel: app.sel, windows: app.windows?.count() || 0, goal: app.mirror?.goal || null }) };
 
@@ -67,6 +67,9 @@ async function boot() {
   const waiting = [];
   app.toast = (t, k = 'info', ms) => { if (app.windows.count()) { if (waiting.length < 3 && !waiting.some(w => w[0] === t)) waiting.push([t, k, ms]); return; } toasts(t, k, ms); };
   app.windows.onChange(n => { if (!n) for (const w of waiting.splice(0)) toasts(...w); document.body.classList.toggle('ch-win-open', n > 0); });
+  // while a window or shared dialog is up, everything under it is out of reach (keys, the controller, screen readers)
+  const syncOverlay = () => { const on = app.windows.count() > 0 || !!document.querySelector(SHARED_DIALOGS); for (const id of ['ui', 'screens', 'bubbles']) { const el = document.getElementById(id); el.toggleAttribute('inert', on); if (on) el.setAttribute('aria-hidden', 'true'); else el.removeAttribute('aria-hidden'); } };
+  app.windows.onChange(syncOverlay); new MutationObserver(syncOverlay).observe(document.body, { childList: true });
   app.news = createWhatsNew({ url: new URL('../data/changelog.json', import.meta.url), key: 'cairnhollow', title: "What's new" });
   app.credits = createCredits({ game: 'cairnhollow', made: 'Cairnhollow by Radley Sustaire, built with Claude. People are Tabard characters, furniture and stone from the Dungeon Kit, trees from the Tree Kit, raiders from the Model Library, names from Name Forge and words from Lingo.' });
   app.reporter = createReporter({ game: 'cairnhollow', context: () => ({ build: BUILD, mode: app.mode, day: app.mirror?.day, level: app.level, speed: app.speed, people: app.mirror?.people.length, rooms: app.mirror?.rooms.length, settings, lag: app.lag?.summary?.() }) });

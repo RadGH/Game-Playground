@@ -81,10 +81,10 @@ export function createScreens(app) {
         <div><h3>The valley</h3><canvas class="ch-map" width="400" height="400" data-map></canvas>
           <div class="ch-actions"><button class="ch-btn ch-small" data-reroll>${icon('rotate-cw', 16)}Another valley</button><span class="ch-pill" data-seed></span></div></div>
         <div>
-          <h3>Name</h3><div class="ch-field"><div style="display:flex;gap:6px"><input class="ch-input" data-name maxlength="24" value="${esc(st.name)}" style="flex:1" aria-label="Settlement name"><button class="ch-btn ch-icon" data-renm aria-label="Another name">${icon('dices', 20)}</button></div></div>
-          <h3>How hard</h3><div class="ch-seg" data-modes>
-            <button data-mode="calm" aria-pressed="true"><b>Calm</b><span>Nobody dies. Raids are rare and small; you are warned a day ahead.</span></button>
-            <button data-mode="normal" aria-pressed="false"><b>Normal</b><span>Bigger raids, and someone who falls alone may not get up.</span></button></div>
+          <h3>Name</h3><div class="ch-field"><div style="display:flex;gap:6px"><input class="ch-input" data-setname maxlength="24" value="${esc(st.name)}" style="flex:1" aria-label="Settlement name"><button class="ch-btn ch-icon" data-renm aria-label="Another name">${icon('dices', 20)}</button></div></div>
+          <h3>How hard</h3><div class="ch-seg" data-diffs>
+            <button data-diff="calm" aria-pressed="true"><b>Calm</b><span>Nobody dies. Raids are rare and small; you are warned a day ahead.</span></button>
+            <button data-diff="normal" aria-pressed="false"><b>Normal</b><span>Bigger raids, and someone who falls alone may not get up.</span></button></div>
           <h3>What you start with</h3>
           <p class="dim" style="margin:0">Seven settlers and a wagon: food and ale for a few days, wood for the first beds, a little coin. The mountain to the north is yours to dig. Travellers walk the road by the river.</p>
         </div>
@@ -95,12 +95,12 @@ export function createScreens(app) {
     for (const k of Object.keys(R)) raceArt(k).then(url => { const p = el.querySelector(`[data-pic="${k}"]`); if (p && url) p.innerHTML = `<img src="${url}" alt="">`; });
     el.onclick = async (e) => {
       const r = e.target.closest('[data-race]'); if (r && !r.disabled) { st.race = r.dataset.race; el.querySelectorAll('[data-race]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.race === st.race))); return; }
-      const m = e.target.closest('[data-mode]'); if (m) { st.mode = m.dataset.mode; el.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === st.mode))); return; }
+      const m = e.target.closest("[data-diff]"); if (m) { st.mode = m.dataset.diff; el.querySelectorAll("[data-diff]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.diff === st.mode))); return; }
       if (e.target.closest('[data-reroll]')) { st.seed = Math.floor(Math.random() * 99999) + 1; draw(); return; }
-      if (e.target.closest('[data-renm]')) { el.querySelector('[data-name]').value = NAMES[Math.floor(Math.random() * NAMES.length)]; return; }
+      if (e.target.closest('[data-renm]')) { el.querySelector('[data-setname]').value = NAMES[Math.floor(Math.random() * NAMES.length)]; return; }
       if (e.target.closest('[data-back]')) { app.mode = 'title'; document.body.dataset.mode = 'title'; title(); return; }
       if (e.target.closest('[data-start]')) {
-        const name = el.querySelector('[data-name]').value.trim() || 'Cairnhollow';
+        const name = el.querySelector('[data-setname]').value.trim() || 'Cairnhollow';
         el.innerHTML = '';
         await app.newValley({ seed: st.seed, race: st.race, mode: st.mode, name });
         app.play();

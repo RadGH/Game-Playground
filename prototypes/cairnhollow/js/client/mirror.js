@@ -1,6 +1,6 @@
 // The page's copy of the sim: grids, people, rooms, items, orders, stock, cards. The renderer reads its dirty marks;
 // the UI listens for 'frame', 'log', 'talk', 'fx', 'sound', 'cards'.
-import { W, D, H, N, yOf } from '../sim/consts.js';
+import { W, D, H, N, yOf, setMapSize } from '../sim/consts.js';
 
 export function createMirror() {
   const M = {
@@ -13,6 +13,7 @@ export function createMirror() {
   const emit = (k, v) => { for (const f of subs[k] || []) try { f(v); } catch (e) { console.error(e); } };
   M.applyFull = (m) => {
     const S = m.S;
+    setMapSize(S.size || 40);
     M.g = { ...S.g, top: Int8Array.from(S.g.top) };
     Object.assign(M, { seed: S.seed, race: S.race, mode: S.mode, name: S.name });
     for (let y = 0; y < H; y++) M.dirtyLevels.add(y);
@@ -50,6 +51,6 @@ export function createMirror() {
   };
   M.citizens = () => M.people.filter(p => p.kind === 'citizen' && !p.gone);
   M.visitors = () => M.people.filter(p => p.kind === 'visitor' && !p.gone && !p.held);
-  M.N = N; M.W = W; M.D = D;
+  Object.defineProperties(M, { N: { get: () => N }, W: { get: () => W }, D: { get: () => D } });
   return M;
 }

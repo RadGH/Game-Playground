@@ -12,7 +12,7 @@ import { createReporter } from '../../../uikit/js/report.js';
 import { createPadNav, SHARED_LAYERS } from '../../../uikit/js/nav.js';
 import { applyTheme } from '../../../uikit/js/theme.js';
 import { trackTextureFilter } from '../../../shared/texfilter.js';
-import { H, TILE, LEVEL, GROUND, xOf, yOf, zOf } from './sim/consts.js';
+import { H, W, TILE, LEVEL, GROUND, xOf, yOf, zOf } from './sim/consts.js';
 import { createMirror } from './client/mirror.js';
 import { createHost } from './client/host-link.js';
 import { createControls } from './client/controls.js';
@@ -117,7 +117,7 @@ async function boot() {
     usingPad: () => { document.body.dataset.device = 'pad'; }, moved: () => { app.follow = null; },
   } });
   createPadNav({ layers: `${SHARED_LAYERS}, .uk-shade`, busy: () => app.mode === 'play' && !overlay(), back: () => app.windows.back() });
-  mirror.on('full', () => { app.terrain.update(true); app.fluids.update(0, app.level, true); app.pieces.update(app.level, true); });
+  mirror.on('full', () => { app.view.fitSize(); app.terrain.update(true); app.fluids.update(0, app.level, true); app.pieces.update(app.level, true); });
   mirror.on('cards', cards => app.story.check(cards));
   mirror.on('log', l => app.hud.onLog(l));
   mirror.on('talk', t => app.bubbles.talk(t));
@@ -138,9 +138,9 @@ app.overlay = overlay;
 const titleSeed = () => (Math.floor(Date.now() / 86400000) * 7919) % 100000 + 11;
 
 // ---------------------------------------------------------------- game flow
-app.newValley = async ({ seed, race = 'dwarf', mode = 'calm', name = 'Cairnhollow', title = false }) => {
+app.newValley = async ({ seed, race = 'dwarf', mode = 'calm', name = 'Cairnhollow', title = false, size = 40, kind = 'valley' }) => {
   app.loading = true;
-  await app.host.newGame({ seed, race, mode, name });
+  await app.host.newGame({ seed, race, mode, name, size, kind });
   app.slot = title ? null : app.saves.newSlot(name);
   app.frameCamera(true);
   app.loading = false;
@@ -188,7 +188,7 @@ app.flyTo = (cell, pos = null) => {
   const lvl = Math.floor(p[1] / LEVEL + 0.01);
   if (lvl < app.level && app.level !== H - 1 || (app.level === H - 1 && lvl < GROUND && !openToSky(cell))) app.setLevel(lvl);
 };
-const openToSky = c => c >= 0 && app.mirror.g && yOf(c) > app.mirror.g.top[zOf(c) * 40 + xOf(c)];
+const openToSky = c => c >= 0 && app.mirror.g && yOf(c) > app.mirror.g.top[zOf(c) * W + xOf(c)];
 app.follow = null;
 
 // ---------------------------------------------------------------- the frame

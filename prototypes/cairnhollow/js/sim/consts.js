@@ -1,6 +1,10 @@
 // Cairnhollow — the grid and its codes (pure; runs in the worker, the page and node tests).
 // Cells: x across (west → east), z down the screen (north → south), y up. idx = (y * D + z) * W + x.
-export const W = 40, D = 40, H = 10, N = W * D * H;
+// the map size is chosen per settlement (R2: 40, 52 or 64 tiles a side); every module reads these live bindings
+export let W = 40, D = 40, N = 40 * 40 * 10, LAYER = 40 * 40;
+export const H = 10;
+export const SIZES = { small: 40, medium: 52, large: 64 };
+export function setMapSize(w, d = w) { W = w; D = d; LAYER = W * D; N = LAYER * H; }
 export const TILE = 2, LEVEL = 3;                 // metres
 export const GROUND = 5;                          // the valley floor: open air at y = 5 over solid y ≤ 4
 export const TICKS = 10;                          // sim steps per game second at 1×

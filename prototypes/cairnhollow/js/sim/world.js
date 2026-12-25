@@ -8,22 +8,33 @@ export function blankGrid() {
   return { mat: new Uint8Array(N), fluid: new Uint8Array(N), fkind: new Uint8Array(N), fire: new Uint8Array(N), flags: new Uint8Array(N), struct: new Uint8Array(N), room: new Uint16Array(N) };
 }
 
-/** The valley: a mountain to the north, the river and the road along the south, caverns, a lake and magma below. */
-export function generateWorld(seed) {
+/** Map kinds (R2): a river valley, a lake shore, a volcano. Every kind keeps the mountain to the north and the road. */
+export const MAP_KINDS = {
+  valley: { name: 'River valley', blurb: 'A river along the south, woods to the east and west.' },
+  lake: { name: 'Lake shore', blurb: 'A wide lake fills the south of the valley; fish and fogs.' },
+  volcano: { name: 'Fire mountain', blurb: 'A smoking peak in the east with lava near the top. Warm stone, rich seams.' },
+};
+/** The valley: a mountain to the north, the river and the road along the south, caverns, a lake and magma below.
+ *  Sizes scale every feature (W / D are the live map size, consts.setMapSize). */
+export function generateWorld(seed, { kind = 'valley' } = {}) {
+  const sx = W / 40, sz = D / 40;
   const g = blankGrid(), r = makeRng(hash(seed, 'world'));
   const n1 = noise2(hash(seed, 'hill')), n2 = noise2(hash(seed, 'seam')), n3 = noise2(hash(seed, 'wood')), n4 = noise2(hash(seed, 'ore2'));
   const top = new Int8Array(W * D);       // highest solid y per column
   const river = new Uint8Array(W * D);
   // the river's line: wanders between z 33 and 36
-  const riverZ = x => Math.round(34.5 + 1.4 * Math.sin(x * 0.21 + (seed % 7)) + (n1(x * 0.3, 50) - 0.5) * 1.5);
+  const riverZ = x => Math.round(34.5 * sz + 1.4 * Math.sin(x * 0.21 + (seed % 7)) + (n1(x * 0.3, 50) - 0.5) * 1.5);
+  const lakeZ = x => Math.round(D * 0.74 + 1.6 * Math.sin(x * 0.17 + (seed % 5)) + (n1(x * 0.25, 80) - 0.5) * 2.4);
+  const cone = (x, z) => Math.hypot((x - W * 0.74) / (7.5 * sx), (z - D * 0.3) / (7.5 * sz));
   for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) {
     // the mountain: its foot wanders between z 13 and 18
-    const foot = 15.5 + (n1(x * 0.12, 3) - 0.5) * 6;
+    const foot = 15.5 * sz + (n1(x * 0.12, 3) - 0.5) * 6;
     let h = GROUND - 1;
     if (z < foot) { const up = (foot - z) / 2.6 + (n1(x * 0.2, z * 0.2) - 0.5) * 1.8; h = GROUND - 1 + Math.max(0, Math.min(4, Math.floor(up + 0.5))); }
     else if (z < foot + 3 && n1(x * 0.4, z * 0.4) > 0.72) h = GROUND;        // a few knolls at the mountain's foot
-    const rz = riverZ(x);
-    if (Math.abs(z - rz) <= 1) { h = GROUND - 2; river[z * W + x] = 1; }
+    if (kind === 'volcano') { const d = cone(x, z); if (d < 1) h = Math.max(h, GROUND - 1 + Math.min(4, Math.round((1 - d) * 5.5))); }
+    if (kind === 'lake') { if (z >= lakeZ(x)) { h = GROUND - 2 - (z > lakeZ(x) + 2 ? 1 : 0); river[z * W + x] = 1; } }
+    else { const rz = riverZ(x); if (Math.abs(z - rz) <= 1) { h = GROUND - 2; river[z * W + x] = 1; } }
     top[z * W + x] = h;
   }
   for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) {
@@ -47,37 +58,48 @@ export function generateWorld(seed) {
   }
   // the river: water at y = GROUND-1 over the sand
   const riverCells = [];
-  for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) if (river[z * W + x]) { const i = idx(x, GROUND - 1, z); g.fluid[i] = FMAX; g.fkind[i] = F.WATER; riverCells.push(i); }
+  for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) if (river[z * W + x]) for (let y = top[z * W + x] + 1; y <= GROUND - 1; y++) { const i = idx(x, y, z); g.fluid[i] = FMAX; g.fkind[i] = F.WATER; if (y === GROUND - 1) riverCells.push(i); }
   // the lake below the west of the mountain (an aquifer pocket at y 3)
   const lake = [];
-  for (let z = 5; z <= 13; z++) for (let x = 3; x <= 13; x++) {
-    const d = Math.hypot((x - 8) / 5.2, (z - 9) / 4.2) + (n2(x * 0.5, z * 0.5) - 0.5) * 0.4;
+  for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) {
+    const d = Math.hypot((x - 8 * sx) / (5.2 * sx), (z - 9 * sz) / (4.2 * sz)) + (n2(x * 0.5, z * 0.5) - 0.5) * 0.4;
     if (d < 1) { const i = idx(x, 3, z); g.mat[i] = M.AIR; g.fluid[i] = FMAX; g.fkind[i] = F.WATER; lake.push(i); }
   }
   // the caverns (y 1-2) under the east of the mountain, glowing fungus, gems in the walls
   const cavern = [];
-  for (let z = 4; z <= 21; z++) for (let x = 22; x <= 37; x++) {
-    const d = Math.hypot((x - 29.5) / 7.5, (z - 12.5) / 8) + (n1(x * 0.35, z * 0.35 + 9) - 0.5) * 0.5;
+  for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) {
+    const d = Math.hypot((x - (kind === 'volcano' ? 22 : 29.5) * sx) / ((kind === 'volcano' ? 5.5 : 7.5) * sx), (z - 12.5 * sz) / (8 * sz)) + (n1(x * 0.35, z * 0.35 + 9) - 0.5) * 0.5;
     if (d < 1) for (let y = 1; y <= (d < 0.6 ? 2 : 1); y++) { const i = idx(x, y, z); g.mat[i] = M.AIR; g.flags[i] |= FL.CAVERN; cavern.push(i); }
   }
   for (const i of cavern) for (const j of around6(i)) if (j >= 0 && g.mat[j] && g.mat[j] !== M.DARK && r.chance(0.08)) g.mat[j] = M.GEM;
   // the magma sea: the bottom level under the south-east
   const magma = [];
-  for (let z = 24; z < D; z++) for (let x = 26; x < W; x++) {
-    const d = Math.hypot((x - 36) / 10, (z - 34) / 10) + (n2(x * 0.3 + 40, z * 0.3) - 0.5) * 0.4;
+  for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) {
+    const d = Math.hypot((x - 36 * sx) / (10 * sx), (z - 34 * sz) / (10 * sz)) + (n2(x * 0.3 + 40, z * 0.3) - 0.5) * 0.4;
     if (d < 1) { const i = idx(x, 0, z); g.mat[i] = M.AIR; g.fluid[i] = FMAX; g.fkind[i] = F.LAVA; magma.push(i); }
   }
+  // the fire mountain: a crater of lava at its top, fed from below by a pipe to the magma sea; ash on its slopes
+  const crater = [];
+  if (kind === 'volcano') {
+    const cx = Math.round(W * 0.74), cz = Math.round(D * 0.3);
+    const inC = (x, z) => Math.abs(x - cx) + Math.abs(z - cz) <= 3;
+    // the lava stands one level below the lowest point of the rim, so it never spills down the slopes
+    let rim = 99; for (let z = cz - 4; z <= cz + 4; z++) for (let x = cx - 4; x <= cx + 4; x++) if (!inC(x, z) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => inC(x + a, z + b))) rim = Math.min(rim, top[z * W + x]);
+    const lavaTop = Math.max(GROUND, rim - 1);
+    for (let z = cz - 3; z <= cz + 3; z++) for (let x = cx - 3; x <= cx + 3; x++) if (inC(x, z)) { const h = top[z * W + x]; for (let y = 1; y <= h; y++) { const i = idx(x, y, z); g.mat[i] = M.AIR; if (y <= lavaTop) { g.fluid[i] = FMAX; g.fkind[i] = F.LAVA; crater.push(i); } } top[z * W + x] = 0; g.mat[idx(x, 0, z)] = M.DARK; }
+    for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) { const d = cone(x, z); if (d < 1.3) for (let y = 1; y <= top[z * W + x]; y++) { const i = idx(x, y, z); if (g.mat[i] === M.STONE && (n4(x * 0.4 + y, z * 0.4) > 0.55)) g.mat[i] = d < 0.6 ? M.OBSIDIAN : M.DARK; if (g.mat[i] === M.STONE && y < GROUND && n2(x * 0.3 - y, z * 0.3) > 0.78) g.mat[i] = M.GOLD; } }
+  }
   // grass on every open cell sitting on soil at the surface
-  for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) { const h = top[z * W + x]; if (h + 1 < H && (g.mat[idx(x, h, z)] === M.SOIL || (h >= GROUND && n3(x * 0.3 + 9, z * 0.3) > 0.3))) g.flags[idx(x, h + 1, z)] |= FL.GRASS; }
+  for (let z = 0; z < D; z++) for (let x = 0; x < W; x++) { const h = top[z * W + x]; if (h > 0 && h + 1 < H && !g.fluid[idx(x, h + 1, z)] && (g.mat[idx(x, h, z)] === M.SOIL || (h >= GROUND && n3(x * 0.3 + 9, z * 0.3) > 0.3))) g.flags[idx(x, h + 1, z)] |= (kind === 'volcano' && cone(x, z) < 0.85 ? FL.ASH : FL.GRASS); }
   // the road: along the valley north of the river
   const road = [];
   for (let x = 0; x < W; x++) {
-    const rz = riverZ(x) - 4;
+    const rz = (kind === 'lake' ? lakeZ(x) : riverZ(x)) - 4;
     for (const z of [rz, rz + 1]) if (z > 0 && z < D && top[z * W + x] === GROUND - 1) { const i = idx(x, GROUND, z); g.flags[i] |= FL.ROAD; g.flags[i] &= ~FL.GRASS; road.push(i); }
   }
   // the wagon: on the valley floor at the mountain's foot, mid map
   let wagon = -1;
-  for (let z = 14; z < 30 && wagon < 0; z++) { const x = 20; if (top[z * W + x] === GROUND - 1 && !river[z * W + x]) { const i = idx(x, GROUND, z + 2); wagon = i; } }
+  for (let z = Math.round(14 * sz); z < Math.round(30 * sz) && wagon < 0; z++) { const x = Math.round(W / 2); const flat = k => top[k * W + x] === GROUND - 1 && !river[k * W + x]; if (flat(z) && flat(z + 1) && flat(z + 2) && flat(z + 3)) wagon = idx(x, GROUND, z + 2); }
   // trees: woods in the west and east of the valley and on the hill tops, never on the road, river or by the wagon
   const trees = [];
   const wx = xOf(wagon), wz = zOf(wagon);
@@ -87,7 +109,8 @@ export function generateWorld(seed) {
     const i = idx(x, y, z);
     if (!(g.flags[i] & FL.GRASS) || g.flags[i] & FL.ROAD) continue;
     if (Math.hypot(x - wx, z - wz) < 9) continue;
-    const edge = x < 6 || x > 33 || z > 36 || z < 3;
+    const edge = x < 6 * sx || x > W - 7 * sx || z > D - 4 || z < 3;
+    if (kind === 'volcano' && cone(x, z) < 1.5) continue;
     const woods = n3(x * 0.16, z * 0.16) + (edge ? 0.3 : -0.25);
     if (woods < 0.62 || !r.chance(edge ? 0.5 : 0.25)) continue;
     let near = false; for (const t of taken) { const tx = t % W, tz = Math.floor(t / W); if (Math.abs(tx - x) < 3 && Math.abs(tz - z) < 3) { near = true; break; } }
@@ -99,7 +122,7 @@ export function generateWorld(seed) {
   const roadW = road.filter(i => xOf(i) === 0), roadE = road.filter(i => xOf(i) === W - 1);
   return Object.assign(g, {
     trees, top,
-    spots: { wagon, roadWest: roadW[0] ?? road[0], roadEast: roadE[0] ?? road[road.length - 1], river: riverCells, riverIn: riverCells.filter(i => xOf(i) === 0), riverOut: riverCells.filter(i => xOf(i) === W - 1), magma, cavern, lake, road },
+    kind, spots: { crater, roadWest: roadW[0] ?? road[0], roadEast: roadE[0] ?? road[road.length - 1], river: riverCells, riverIn: kind === 'lake' ? riverCells : riverCells.filter(i => xOf(i) === 0), riverOut: kind === 'lake' ? [] : riverCells.filter(i => xOf(i) === W - 1), magma: [...magma, ...crater], cavern, lake, road, wagon },
   });
 }
 

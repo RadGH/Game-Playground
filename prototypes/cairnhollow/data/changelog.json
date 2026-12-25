@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "id": "2026-12-25-maps",
+      "date": "2026-12-25",
+      "title": "Bigger maps and new valleys",
+      "items": [
+        "Choose a map size when you start: Small, Medium or Large.",
+        "Three kinds of valley: River valley, Lake shore with a wide lake to the south, and Fire mountain with a lava crater and richer ore seams.",
+        "Houses look built now: stone footings, posts and beams, windows with shutters, clean plank floors. Elves' walls are living wood.",
+        "Lava glows deep orange under a dark crust."
+      ]
+    },
+    {
       "id": "2026-12-25-peoples",
       "date": "2026-12-25",
       "title": "Elves and humans",

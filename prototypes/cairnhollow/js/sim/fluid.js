@@ -3,11 +3,10 @@
 //   keepSources(g, spots, flood)    the river refilled at the west edge (higher in a flood), drained at the east; magma refilled
 //   stepFire(g, rng, ev, hooks, T)  fire burns a few seconds, spreads a little to touching things that burn, water puts it out
 // ev: an array the caller drains: { t: 'steam' | 'obsidian' | 'ignite' | 'burnt', cell }
-import { W, D, H, N, F, FMAX, FL, M, S as ST, xOf, yOf, zOf } from './consts.js';
+import { W, D, H, N, F, FMAX, FL, M, S as ST, xOf, yOf, zOf , LAYER } from './consts.js';
 // a shut floodgate holds water and lava like rock
 const blk = (g, j) => g.mat[j] !== 0 || (g.struct[j] === ST.FLOODGATE && !!g.floodShut);
 
-const LAYER = W * D;
 const SIDE = [1, -1, W, -W];
 
 /** Lava and water meet: the lava cools into obsidian (or is gone if it was a trickle), the water boils away as steam. */

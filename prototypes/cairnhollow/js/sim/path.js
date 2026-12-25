@@ -10,11 +10,13 @@ class Heap {
   pop() { const a = this.a, p = this.p, top = a[0], lv = a.pop(), lp = p.pop(); if (a.length) { let i = 0; const n = a.length; for (;;) { let l = 2 * i + 1, r = l + 1, m = i; let mp = lp; if (l < n && p[l] < mp) { m = l; mp = p[l]; } if (r < n && p[r] < mp) m = r; if (m === i) break; a[i] = a[m]; p[i] = p[m]; i = m; } a[i] = lv; p[i] = lp; } return top; }
   get size() { return this.a.length; }
 }
-const gScore = new Float32Array(N), came = new Int32Array(N), seen = new Uint32Array(N);
+let gScore = new Float32Array(N), came = new Int32Array(N), seen = new Uint32Array(N);
+const fit = () => { if (gScore.length !== N) { gScore = new Float32Array(N); came = new Int32Array(N); seen = new Uint32Array(N); stamp = 1; } };
 let stamp = 1;
 
-export function findPath(g, from, isGoal, { treeAt = null, maxNodes = 6000, to = -1 } = {}) {
+export function findPath(g, from, isGoal, { treeAt = null, maxNodes = 6000 * (N / 16000), to = -1 } = {}) {
   if (from < 0) return null;
+  fit();
   if (isGoal(from)) return [];
   stamp++; if (stamp > 4e9) { seen.fill(0); stamp = 1; }
   const h = to >= 0 ? (i => { const dx = Math.abs(xOf(i) - xOf(to)), dz = Math.abs(zOf(i) - zOf(to)), dy = Math.abs(yOf(i) - yOf(to)); return Math.max(dx, dz) + 0.41 * Math.min(dx, dz) + dy * 1.5; }) : () => 0;

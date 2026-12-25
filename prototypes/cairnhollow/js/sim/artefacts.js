@@ -58,7 +58,7 @@ export function makeArtefact(S, { maker = null, job = 'craft', kind = null, mate
     maker: maker ? maker.name : from || 'an unknown hand', makerId: maker?.id || 0, race, made: S.day,
     owner: owner ?? maker?.id ?? 0, shown: false, story: [], lost: false,
   };
-  art.title = `${art.name}, ${/^[aeiou]/i.test(art.qualityWord) ? 'an' : 'a'} ${art.qualityWord} ${art.material} ${art.kind}`;
+  art.called = `${art.name}, ${/^[aeiou]/i.test(art.qualityWord) ? 'an' : 'a'} ${art.qualityWord} ${art.material} ${art.kind}`;
   (S.artefacts ||= []).push(art);
   tell(S, art, maker ? `Made by ${maker.short} in ${S.name}. Its name means “${nm.gloss}”.` : `Brought by ${from}. Its name means “${nm.gloss}”.`);
   const o = live(S, art.owner); if (o) { o.heirloom = art.id; applyBonus(S, o, art, true); }
@@ -77,7 +77,7 @@ export function maybeMasterwork(S, p, job) {
   think(S, p, 'made_masterwork', art.name);
   for (const q of S.people) if (q !== p && q.kind === KIND.CITIZEN && !q.gone && !q.child) think(S, q, 'saw_masterwork', art.name);
   S.fame += art.quality === 'legendary' ? 6 : art.quality === 'masterwork' ? 3 : 1;
-  log(S, `${p.short} made ${art.title}!`, 'good', p.cell, p.id);
+  log(S, `${p.short} made ${art.called}!`, 'good', p.cell, p.id);
   fx(S, 'joy', p.cell, { who: p.id }); S.sound.push('crowd.cheer');
   return art;
 }
@@ -165,6 +165,6 @@ export function showArtefact(S, art) {
 /** For the page: everything the Treasures list and a card show. */
 export function artLite(S, a) {
   const o = S.people.find(q => q.id === a.owner);
-  return { id: a.id, name: a.name, title: a.title, gloss: a.gloss, kind: a.kind, type: a.type, material: a.material, quality: a.quality, qualityWord: a.qualityWord, value: a.value,
+  return { id: a.id, name: a.name, called: a.called, gloss: a.gloss, kind: a.kind, type: a.type, material: a.material, quality: a.quality, qualityWord: a.qualityWord, value: a.value,
     maker: a.maker, makerId: a.makerId, owner: o && !o.gone ? o.id : 0, ownerName: o && !o.gone ? o.short : '', shown: a.shown, lost: a.lost, bonus: bonusText(a), story: a.story, made: a.made };
 }

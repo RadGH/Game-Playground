@@ -183,7 +183,7 @@ test('a skilled crafter sometimes makes a named masterwork; the unskilled never 
   const a = S.artefacts[0];
   assert.equal(artefactOf(S, p), a, 'the maker carries the first');
   assert.ok(S.artefacts.slice(1).every(x => x.shown), 'more go on show in the hall (one each)');
-  assert.ok(a.name && a.gloss && a.title.startsWith(a.name) && a.story[0].text.includes(p.short));
+  assert.ok(a.name && a.gloss && a.called.startsWith(a.name) && a.story[0].text.includes(p.short));
   assert.ok(p.thoughts.some(t => t.id === 'made_masterwork'));
 });
 

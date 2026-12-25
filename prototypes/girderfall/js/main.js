@@ -140,7 +140,7 @@ async function boot() {
     view.reset({ half: level.half || 34, look: level.look || 'golden', seed: app.jobs.indexOf(level) + 3, goals: app.sandbox ? [] : level.goals, zones: level.site.zones || [], tall: level.tall || 0 });
     view.fx.muted = quiet; view.apply(m.events); view.snapPoses(m.poses); view.setExtras(m.extras); view.markGoals(); view.fx.muted = false;
   }
-  const coach = when => { const J = app.job, c = J?.level.coach; if (!c || app.sandbox) return; const i = c.findIndex(s => s.when === when); if (i >= J.coach || when === 'start') { J.coach = i + 1; screens.coach(c[i]?.text || ''); } };
+  const coach = when => { const J = app.job, c = J?.level.coach; if (!c || app.sandbox) return; const i = c.findIndex(s => s.when === when); if (i < 0 && when === 'drive') { screens.coach(''); return; }  /* (the machine is taken: 'tap it to drive it' has done its job) */ if (i >= J.coach || when === 'start') { J.coach = i + 1; screens.coach(c[i]?.text || ''); } };
 
   // ---- what the worker reports
   function onFrame(m) {

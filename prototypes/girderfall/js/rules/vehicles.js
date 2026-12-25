@@ -1,8 +1,8 @@
 // Girderfall — the machines that are driven on a site. Pure data (the sim moves them, the page draws and prices them).
-// VEHICLES_ON: the switch for the whole machine stage. Off until the machines are finished (R1 stage 5): while it is off,
-// tools/make-levels.mjs writes each job's plain version (no machines on site; jobs that only work with a machine are
-// left out of data/levels.json) and the page never shows a machine. The sim and its node tests still know them.
-export const VEHICLES_ON = false;
+// VEHICLES_ON: the switch for the whole machine stage (on since R1 stage 5, 2026-12-25). With it off, tools/make-levels.mjs
+// writes each job's plain version (no machines on site; jobs that only work with a machine are left out) and the page
+// never shows a machine.
+export const VEHICLES_ON = true;
 // size [length, height, width] of the body that collides (m); mass (kg); speed forward / reverse (m/s); turn (rad/s);
 // accel (m/s2: how quickly it picks up speed); push (N: the most it shoves with, so a wall it cannot move stops it); perSecond: hire while it is working.
 // arm: a boom with a tool on its end. base [ahead, up] of the boom's foot on the body, min / max reach (m), the lowest and

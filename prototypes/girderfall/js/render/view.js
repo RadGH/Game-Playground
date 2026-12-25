@@ -127,7 +127,7 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
     const pc = { id: e.id, m: e.m, size: e.size, kind: e.kind, bid: e.bid, tag: e.tag, shape: e.shape, pos: [...e.at], q: [...e.q], p0: [...e.at], q0: [...e.q], p1: [...e.at], q1: [...e.q], long: longAxis(e.size), panes: null, decor: null, home: [...e.at], soot: 1, speed: 0 };
     view.pieces.set(e.id, pc);
     if (e.kind === 'hook' || e.kind === 'head') return;
-    if (e.kind === 'vehicle') { const m = buildVehicle(e.tag, tex, VEHICLES[e.tag]); pc.mesh = m.group; pc.model = m; machines.set(e.id, m); scene.add(m.group); writePiece(pc); return; }
+    if (e.kind === 'vehicle') { const m = buildVehicle(e.tag, tex, VEHICLES[e.tag], { low: () => view.quality === 'low' }); pc.mesh = m.group; pc.model = m; machines.set(e.id, m); scene.add(m.group); writePiece(pc); return; }
     if (e.shape === 'ball') { pc.mesh = new THREE.Mesh(ballGeo, ballMat); pc.mesh.scale.setScalar(e.size[0]); pc.mesh.castShadow = pc.mesh.receiveShadow = true; scene.add(pc.mesh); writePiece(pc); return; }
     if (e.tag === 'segment') return;                                  // (a high-rise segment is drawn by what rides it: plates, columns, glass)
     const slender = e.m === 'steel' && (e.tag === 'column' || e.tag === 'beam') && Math.max(...e.size) > 2.2 * Math.min(...e.size);
@@ -269,8 +269,11 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
   view.vehicleAt = id => { const v = view.extras.vehicles.find(x => x.id === id); return v ? [v.at[0], v.at[1] + VEHICLES[v.kind].size[1] / 2 + 1.2, v.at[2]] : null; };
   /** The camera rides behind a machine that is being driven (drag still looks round it; it swings back while it moves). */
   let chaseOn = null;
-  view.chase = id => { if (id === chaseOn) return; chaseOn = id; const v = id && view.extras.vehicles.find(x => x.id === id); if (v) { const D = VEHICLES[v.kind]; cam.tDist = Math.max(cam.min, D.arm ? Math.min(46, 16 + v.ext * 1.1) : D.crane ? 40 : 22); cam.tPitch = D.crane ? 0.3 : 0.36; cam.tYaw = chaseYaw(v.heading); } };
-  const chaseYaw = h => { const want = Math.atan2(-Math.cos(h), -Math.sin(h)); return cam.tYaw + Math.atan2(Math.sin(want - cam.tYaw), Math.cos(want - cam.tYaw)); };
+  view.chase = id => { if (id === chaseOn) return; chaseOn = id; const v = id && view.extras.vehicles.find(x => x.id === id); if (v) { const D = VEHICLES[v.kind]; const narrow = Math.min(1.7, Math.max(1, Math.pow(camera.aspect, -0.55)));                // (a phone held upright sees less from side to side: stand further back)
+    cam.tDist = Math.max(cam.min, narrow * (D.arm ? Math.min(40, (D.size[0] < 3 ? 9 : 15) + v.ext * 1.05) : D.crane ? 34 : D.bed ? 19 : 16)); cam.tPitch = D.crane ? 0.26 : 0.3; cam.tYaw = chaseYaw(v.heading); } };
+  // (from behind and a little to the left: a three-quarter view shows the machine's side, its boom and where it is going)
+  const CHASE_SIDE = 0.6;
+  const chaseYaw = h => { const want = Math.atan2(-Math.cos(h), -Math.sin(h)) + CHASE_SIDE; return cam.tYaw + Math.atan2(Math.sin(want - cam.tYaw), Math.cos(want - cam.tYaw)); };
   function chaseTick(dt) {
     const v = chaseOn && view.extras.vehicles.find(x => x.id === chaseOn); if (!v) return;
     const D = VEHICLES[v.kind], up = D.arm && v.head ? Math.max(0, (v.head[1] - v.at[1]) * 0.45) : D.crane ? 5 : 0.8, ahead = D.arm ? Math.min(8, v.ext * 0.3) : D.crane ? 5 : 1.5;
@@ -326,7 +329,7 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
   view.setGoalStates = states => { frames.forEach(f => { const s = states.find(x => x.building === f.goal.building && x.type === f.goal.type); if (s) f.setMet(f.goal.type === 'protect' ? !s.failed : s.met); }); };
   view.showGoals = on => { for (const f of frames) f.group.visible = on; };
   view.buildingBounds = id => buildings.get(id)?.bounds || null;
-  view.siteBounds = () => { const min = [Infinity, 0, Infinity], max = [-Infinity, 1, -Infinity]; for (const b of buildings.values()) for (let d = 0; d < 3; d++) { min[d] = Math.min(min[d], b.bounds.min[d]); max[d] = Math.max(max[d], b.bounds.max[d]); } for (const c of cranes.values()) { max[1] = Math.max(max[1], c.def.height + 3); min[0] = Math.min(min[0], c.def.at[0] - 2); max[0] = Math.max(max[0], c.def.at[0] + 2); min[2] = Math.min(min[2], c.def.at[1] - 2); max[2] = Math.max(max[2], c.def.at[1] + 2); } return isFinite(min[0]) ? { min, max } : { min: [-10, 0, -10], max: [10, 10, 10] }; };
+  view.siteBounds = () => { const min = [Infinity, 0, Infinity], max = [-Infinity, 1, -Infinity]; for (const b of buildings.values()) for (let d = 0; d < 3; d++) { min[d] = Math.min(min[d], b.bounds.min[d]); max[d] = Math.max(max[d], b.bounds.max[d]); } for (const c of cranes.values()) { max[1] = Math.max(max[1], c.def.height + 3); min[0] = Math.min(min[0], c.def.at[0] - 2); max[0] = Math.max(max[0], c.def.at[0] + 2); min[2] = Math.min(min[2], c.def.at[1] - 2); max[2] = Math.max(max[2], c.def.at[1] + 2); } for (const v of view.extras?.vehicles || []) { const r = VEHICLES[v.kind].size[0] / 2 + 1; min[0] = Math.min(min[0], v.at[0] - r); max[0] = Math.max(max[0], v.at[0] + r); min[2] = Math.min(min[2], v.at[2] - r); max[2] = Math.max(max[2], v.at[2] + r); } return isFinite(min[0]) ? { min, max } : { min: [-10, 0, -10], max: [10, 10, 10] }; };
 
   // ---- camera: orbit, zoom, pan, shake
   const cam = view.cam = { target: new THREE.Vector3(0, 6, 0), yaw: 0.7, pitch: 0.32, dist: 60, tYaw: 0.7, tPitch: 0.32, tDist: 60, tTarget: new THREE.Vector3(0, 6, 0), trauma: 0, min: 8, max: 190, auto: 0 };

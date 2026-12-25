@@ -1,0 +1,137 @@
+{
+ "runs": {
+  "desktop": {
+   "when": "2026-12-25T13:52:06.866Z",
+   "dozer": {
+    "moved": 23.1,
+    "spent": 71,
+    "frames": {
+     "median": 16.7,
+     "p90": 16.7
+    },
+    "draws": 152,
+    "tris": 102831,
+    "standing": [
+     0.67
+    ]
+   },
+   "excavator": {
+    "moved": 2,
+    "spent": 154,
+    "frames": {
+     "median": 16.7,
+     "p90": 16.7
+    },
+    "draws": 215,
+    "tris": 112551,
+    "standing": [
+     0.79
+    ]
+   },
+   "robot": {
+    "moved": 2.8,
+    "spent": 58,
+    "frames": {
+     "median": 16.7,
+     "p90": 16.7
+    },
+    "draws": 186,
+    "tris": 78847,
+    "standing": [
+     0.99
+    ]
+   },
+   "crawler": {
+    "moved": 5.4,
+    "spent": 135,
+    "frames": {
+     "median": 16.7,
+     "p90": 16.7
+    },
+    "draws": 154,
+    "tris": 116989,
+    "standing": [
+     0.88
+    ]
+   },
+   "truck": {
+    "moved": 23.2,
+    "spent": 27,
+    "frames": {
+     "median": 16.7,
+     "p90": 16.7
+    },
+    "draws": 245,
+    "tris": 104745
+   },
+   "errors": []
+  },
+  "phone": {
+   "when": "2026-12-25T13:48:03.733Z",
+   "dozer": {
+    "moved": 25.9,
+    "spent": 75,
+    "frames": {
+     "median": 16.7,
+     "p90": 16.7
+    },
+    "draws": 80,
+    "tris": 50431,
+    "standing": [
+     0.7
+    ]
+   },
+   "excavator": {
+    "moved": 2.7,
+    "spent": 166,
+    "frames": {
+     "median": 16.7,
+     "p90": 16.7
+    },
+    "draws": 114,
+    "tris": 61083,
+    "standing": [
+     0.47
+    ]
+   },
+   "robot": {
+    "moved": 3.4,
+    "spent": 57,
+    "frames": {
+     "median": 16.7,
+     "p90": 16.7
+    },
+    "draws": 99,
+    "tris": 39329,
+    "standing": [
+     0.99
+    ]
+   },
+   "crawler": {
+    "moved": 5.6,
+    "spent": 134,
+    "frames": {
+     "median": 16.7,
+     "p90": 16.7
+    },
+    "draws": 84,
+    "tris": 59077,
+    "standing": [
+     0.91
+    ]
+   },
+   "truck": {
+    "moved": 24.6,
+    "spent": 30,
+    "frames": {
+     "median": 16.7,
+     "p90": 16.7
+    },
+    "draws": 119,
+    "tris": 51235
+   },
+   "errors": []
+  }
+ },
+ "when": "2026-12-25T13:52:06.865Z"
+}

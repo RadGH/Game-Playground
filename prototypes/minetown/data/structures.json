@@ -1,0 +1,42 @@
+{
+  "_note": "Everything the player places. 'layer': wall = shares a tile with other things (ladder, prop, lamp, line, pipe); main = one per tile. 'need': the town project that unlocks it (absent: from the start). 'cost': coins + yard goods. Removing gives the goods back and half the coins.",
+  "cats": [
+    { "key": "way", "name": "Ways" },
+    { "key": "haul", "name": "Haulage" },
+    { "key": "power", "name": "Power and water" },
+    { "key": "machine", "name": "Machines" }
+  ],
+  "list": [
+    { "key": "ladder", "name": "Ladder", "cat": "way", "layer": "wall", "flag": 1, "line": true, "cost": { "coins": 2 }, "text": "Climb up and down." },
+    { "key": "prop", "name": "Timber prop", "cat": "way", "layer": "wall", "flag": 8, "cost": { "coins": 4 }, "text": "Holds up the soft roof above it." },
+    { "key": "torch", "name": "Torch", "cat": "way", "layer": "lamp", "lamp": 1, "light": 5, "flame": true, "cost": { "coins": 3 }, "text": "Lights {light} tiles round it. A naked flame: it sets gas off." },
+    { "key": "plank", "name": "Plank floor", "cat": "way", "layer": "main", "id": 2, "line": true, "need": "carpenter", "cost": { "coins": 4 }, "text": "A floor to walk on. Lumps rest on it. Press down to drop through." },
+    { "key": "lantern", "name": "Lantern", "cat": "way", "layer": "lamp", "lamp": 2, "light": 6, "need": "steamworks", "cost": { "coins": 12 }, "text": "Lights {light} tiles. Closed glass: safe in gas." },
+    { "key": "elamp", "name": "Electric lamp", "cat": "way", "layer": "lamp", "lamp": 3, "light": 9, "power": 0.1, "need": "powerstation", "cost": { "coins": 16, "wire": 1 }, "text": "Lights {light} tiles while it has power. Safe in gas." },
+
+    { "key": "chute", "name": "Chute", "cat": "haul", "layer": "main", "id": 4, "dir": true, "line": true, "need": "carpenter", "cost": { "coins": 6 }, "text": "Lumps slide down and one tile sideways. Gentle on quartz." },
+    { "key": "winch", "name": "Winch", "cat": "haul", "layer": "main", "id": 6, "dir": true, "hoist": { "len": 14, "speed": 1.7, "cap": 6 }, "need": "winchmaker", "cost": { "coins": 50, "stone": 6 }, "text": "A bucket in the shaft under it: fills at the bottom, tips out beside the winch. Reaches {len} tiles down, carries {cap}." },
+    { "key": "hoist", "name": "Steam hoist", "cat": "haul", "layer": "main", "id": 20, "dir": true, "hoist": { "len": 46, "speed": 4.2, "cap": 14, "ride": true }, "power": 4, "need": "hoistworks", "cost": { "coins": 260, "ironbar": 10, "copperbar": 4 }, "text": "A cage on a steam winder. Reaches {len} tiles, carries {cap}, and you can ride it." },
+    { "key": "lift", "name": "Electric lift", "cat": "haul", "layer": "main", "id": 21, "dir": true, "hoist": { "len": 112, "speed": 8, "cap": 24, "ride": true }, "power": 6, "need": "blastfurnace", "cost": { "coins": 800, "steel": 16, "parts": 8, "wire": 16 }, "text": "A fast lift. Reaches {len} tiles, carries {cap}, and you can ride it." },
+    { "key": "belt", "name": "Conveyor belt", "cat": "haul", "layer": "main", "id": 3, "dir": true, "line": true, "power": 0.25, "need": "steamworks", "cost": { "coins": 12 }, "text": "Carries lumps sideways and drops them off its end." },
+    { "key": "hopper", "name": "Hopper", "cat": "haul", "layer": "main", "id": 5, "store": 30, "need": "steamworks", "cost": { "coins": 40, "ironbar": 2 }, "text": "Holds up to {store} lumps and lets them out underneath." },
+    { "key": "rail", "name": "Rail", "cat": "haul", "layer": "main", "id": 7, "line": true, "need": "railyard", "cost": { "coins": 5 }, "text": "Track for a cart. Lay it level, with a tip stop at one end." },
+    { "key": "tip", "name": "Tip stop", "cat": "haul", "layer": "main", "id": 8, "dir": true, "need": "railyard", "cost": { "coins": 30, "ironbar": 2 }, "text": "The end of the line: the cart tips its load over the edge here." },
+    { "key": "cart", "name": "Cart", "cat": "haul", "layer": "cart", "cap": 10, "speed": 3.2, "need": "railyard", "cost": { "coins": 70, "ironbar": 4 }, "text": "Runs by itself: fills at the far end of the rail, tips at the tip stop. Carries {cap}." },
+    { "key": "beltlift", "name": "Belt lift", "cat": "haul", "layer": "main", "id": 9, "dir": true, "line": true, "power": 0.4, "need": "powerstation", "cost": { "coins": 28 }, "text": "A belt that climbs straight up and pushes lumps out sideways at the top." },
+    { "key": "sorter", "name": "Sorter", "cat": "haul", "layer": "main", "id": 10, "dir": true, "power": 0.5, "need": "powerstation", "cost": { "coins": 110, "parts": 2, "wire": 4 }, "text": "A belt that drops one chosen material through and carries the rest on." },
+    { "key": "tube", "name": "Tube", "cat": "haul", "layer": "main", "id": 19, "power": 6, "need": "deepworks", "cost": { "coins": 700, "glass": 10, "steel": 10 }, "text": "Shoots lumps straight up to the yard, 3 a second." },
+
+    { "key": "engine", "name": "Steam engine", "cat": "power", "layer": "main", "id": 11, "gen": 8, "burn": 30, "flame": true, "need": "steamworks", "cost": { "coins": 140, "copperbar": 8, "brick": 10 }, "text": "Makes {gen} power from 1 coal every {burn} seconds. On the surface it takes coal from the yard; underground the coal must reach it. Its fire sets gas off." },
+    { "key": "wire", "name": "Drive line", "cat": "power", "layer": "wall", "flag": 2, "line": true, "need": "steamworks", "cost": { "coins": 3 }, "text": "Carries power between machines." },
+    { "key": "pump", "name": "Pump", "cat": "power", "layer": "main", "id": 13, "power": 2, "need": "pumphouse", "cost": { "coins": 110, "copperbar": 4 }, "text": "Lifts water out of its tile and the ones beside it, along a pipe." },
+    { "key": "pipe", "name": "Pipe", "cat": "power", "layer": "wall", "flag": 4, "line": true, "need": "pumphouse", "cost": { "coins": 4 }, "text": "Carries pumped water. Run it up to the surface to fill the town's tank." },
+    { "key": "generator", "name": "Generator", "cat": "power", "layer": "main", "id": 12, "gen": 30, "burn": 30, "need": "powerstation", "cost": { "coins": 550, "parts": 8, "wire": 16 }, "text": "Makes {gen} power from 1 coal every {burn} seconds. No open fire." },
+
+    { "key": "fan", "name": "Fan", "cat": "machine", "layer": "main", "id": 14, "power": 2, "reach": 6, "need": "powderstore", "cost": { "coins": 80, "ironbar": 3 }, "text": "Clears gas within {reach} tiles." },
+    { "key": "charge", "name": "Blasting charge", "cat": "machine", "layer": "main", "id": 22, "fuse": 3, "need": "powderstore", "cost": { "coins": 22, "coal": 2 }, "text": "Breaks the rock round it (3 by 3) after {fuse} seconds. Stand clear." },
+    { "key": "rig", "name": "Drill rig", "cat": "machine", "layer": "main", "id": 16, "dir": true, "power": 6, "depth": 18, "need": "powerstation", "cost": { "coins": 450, "ironbar": 12, "parts": 6 }, "text": "Bores a shaft {depth} tiles straight down and throws out what it cuts beside it. Stops if it meets water or gas." },
+    { "key": "cooler", "name": "Cooler", "cat": "machine", "layer": "main", "id": 18, "power": 6, "reach": 8, "need": "deepworks", "cost": { "coins": 380, "steel": 6, "glass": 4 }, "text": "Keeps the rock cool within {reach} tiles." },
+    { "key": "borer", "name": "Tunneller", "cat": "machine", "layer": "main", "id": 17, "dir": true, "power": 8, "need": "deepworks", "cost": { "coins": 1400, "steel": 20, "parts": 12 }, "text": "Drives a tunnel by itself and trails its own drive line. Stops at water, gas, lava or a drop." }
+  ]
+}

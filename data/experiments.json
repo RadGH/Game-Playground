@@ -896,6 +896,23 @@
       ]
     },
     {
+      "id": "towercity",
+      "group": "prototypes",
+      "title": "Tower City",
+      "href": "prototypes/towercity/",
+      "folder": "prototypes/towercity",
+      "summary": "Build a city in the sky and keep it standing. Pieces swing on a crane hook as the tower sways in the wind; drop each one just right. Homes, offices, shops and gardens upgrade each other and merge into bigger parts, a stress view shows which joints are close to breaking, and anything that falls counts as damage. Six levels with different ground, a Daily challenge with the same pieces for everyone, and leaderboards by height, people, score and least damage.",
+      "status": "prototype",
+      "statusNote": "Round 0",
+      "date": "2026-12-26",
+      "isNew": true,
+      "tags": [
+        "physics",
+        "city builder",
+        "phone"
+      ]
+    },
+    {
       "id": "chimneylight",
       "group": "prototypes",
       "title": "Chimneylight",

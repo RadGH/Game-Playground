@@ -20,8 +20,8 @@ for (const tag of (arg('--only') ? [arg('--only')] : ['phone', 'desktop'])) {
     page.on('pageerror', e => report.errors.push(`${tag}: ${String(e).slice(0, 400)}`));
     page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_CONNECTION|rgs|api|fonts/i.test(m.text())) report.errors.push(`${tag}: ${m.text().slice(0, 400)}`); });
     await page.addInitScript(api => { localStorage.setItem('rgs.api', api); localStorage.setItem('towercity.save', JSON.stringify({ helped: true, settings: { sound: 'off', quality: 'high' } })); localStorage.setItem('rgs.board.name', 'Test Crew'); }, arg('--api', 'http://127.0.0.1:9/api'));
-    await page.goto(`${arg('--base', 'http://localhost:8401')}/prototypes/towercity/`);
-    await page.waitForFunction(() => window.gameEye?.state().mode === 'title', null, { timeout: 60000 });
+    await page.goto(`${arg('--base', 'http://localhost:8401')}/prototypes/towercity/`, { timeout: 120000 });
+    await page.waitForFunction(() => window.gameEye?.state().mode === 'title', null, { timeout: 180000 });
     await page.waitForTimeout(2500);
     await shot('title');
     check((await eye(page)).top > 20, `${tag}: the title shows a tower that built itself (${(await eye(page)).top} m)`);

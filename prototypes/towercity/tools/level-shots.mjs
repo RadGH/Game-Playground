@@ -14,13 +14,13 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.on('pageerror', e => console.log('page error', String(e).slice(0, 200)));
   await page.addInitScript(() => { localStorage.setItem('rgs.api', 'http://127.0.0.1:9/api'); localStorage.setItem('towercity.save', JSON.stringify({ helped: true, settings: { sound: 'off', quality: 'high' } })); });
-  await page.goto(`${arg('--base', 'http://localhost:8401')}/prototypes/towercity/`);
-  await page.waitForFunction(() => window.gameEye?.state().mode === 'title', null, { timeout: 60000 });
+  await page.goto(`${arg('--base', 'http://localhost:8401')}/prototypes/towercity/`, { timeout: 120000 });
+  await page.waitForFunction(() => window.gameEye?.state().mode === 'title', null, { timeout: 180000 });
   const levels = await page.evaluate(() => window.gameEye.app.book.levels.map(l => l.id));
   const grab = async (w, h) => {
     await page.evaluate(() => { document.getElementById('ui').style.visibility = 'hidden'; document.querySelector('.uk-toasts')?.remove(); });
     await page.waitForTimeout(1500);
-    const png = (await page.screenshot({ type: 'png' })).toString('base64');
+    const png = (await page.screenshot({ type: 'png', timeout: 180000 })).toString('base64');
     const data = await page.evaluate(async ([png, w, h]) => { const img = new Image(); img.src = `data:image/png;base64,${png}`; await img.decode(); const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h); return c.toDataURL('image/webp', 0.82); }, [png, w, h]);
     await page.evaluate(() => { document.getElementById('ui').style.visibility = ''; });
     return Buffer.from(data.split(',')[1], 'base64');

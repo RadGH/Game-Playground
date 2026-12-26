@@ -2,6 +2,7 @@
 // centre of mass at the origin). Solid kinds are boxes wearing their painted fronts; open kinds (garden floors, water
 // tanks, trusses, outriggers, the damper) are slabs, columns and what stands between them, so you can see what they are.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const DEPTH = 14, BASE_DEPTH = 18;
 
@@ -37,14 +38,35 @@ export function pieceMaterials(T) {
 
 const FACE = (front, side = front, top, bottom) => [side, side, top, bottom, front, front];
 
+/** A box's six faces regrouped by material: faces wearing the same material become one group (one draw, not six). */
+function regroup(geo, mats) {
+  const idx = geo.index.array, uniq = [...new Set(mats)], out = [], groups = [];
+  for (const m of uniq) { const start = out.length; geo.groups.forEach((g, i) => { if (mats[i] === m) for (let k = g.start; k < g.start + g.count; k++) out.push(idx[k]); }); groups.push({ start, count: out.length - start, materialIndex: groups.length }); }
+  geo.setIndex(out); geo.clearGroups(); for (const g of groups) geo.addGroup(g.start, g.count, g.materialIndex);
+  return { geo, mats: uniq };
+}
+/** Every part of a piece that wears one material merged into one mesh (a garden floor was 20 draws, now 4). */
+function compact(group) {
+  const buckets = new Map();
+  for (const m of [...group.children]) { if (Array.isArray(m.material) || !m.isMesh) continue; m.updateMatrix(); const b = buckets.get(m.material) || []; b.push(m); buckets.set(m.material, b); }
+  for (const [mat, list] of buckets) {
+    if (list.length < 2) continue;
+    const geos = list.map(m => { let g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); g.applyMatrix4(m.matrix); for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k); return g; });
+    const merged = mergeGeometries(geos, false); if (!merged) continue;
+    for (const m of list) group.remove(m);
+    const mesh = new THREE.Mesh(merged, mat); mesh.castShadow = mesh.receiveShadow = true; group.add(mesh);
+  }
+  return group;
+}
+
 /** Build the model of a piece. info: { kind, base?, boxes (sim boxes), w, h, variant (0..), upgrades: Set } */
 export function buildPiece(info, M) {
-  const group = new THREE.Group(), k = info.kind, v = info.variant || 0, add = (geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; group.add(m); return m; };
-  const box = (q, mats, d = DEPTH) => add(cellBox(q.hx * 2 - 0.04, q.hy * 2 - 0.02, d), mats, q.ox, q.oy, 0);
+  const group = new THREE.Group(), k = info.kind, v = info.variant || 0, add = (geo, mat, x = 0, y = 0, z = 0) => { if (Array.isArray(mat)) { const r = regroup(geo, mat); geo = r.geo; mat = r.mats; } const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; group.add(m); return m; };
+  const box = (q, mats, d = DEPTH) => { const r = regroup(cellBox(q.hx * 2 - 0.04, q.hy * 2 - 0.02, d), mats); return add(r.geo, r.mats, q.ox, q.oy, 0); };
   if (info.base) {
     const mat = k.endsWith('ruin') ? M.stone : k.endsWith('pier') ? M.deck : M.concreteDark;
     for (const q of info.boxes) box(q, FACE(mat, mat, k.endsWith('pier') ? M.deck : M.roof, M.concreteDark), BASE_DEPTH);
-    return group;
+    return compact(group);
   }
   const slabTop = 0.35, slabBot = 0.45;
   const openStorey = (q, inner) => {
@@ -93,7 +115,7 @@ export function buildPiece(info, M) {
     const side = k === 'office' || k === 'cantilever' || k === 'stepped' ? front : k === 'shop' ? M.home[(v + 2) % 4] : front;
     for (const q of info.boxes) box(q, FACE(front, side, M.roof, M.concrete));
   }
-  return group;
+  return compact(group);
 }
 
 /** A sign board with words on it (merged parts get one): a canvas picture on a thin box. */

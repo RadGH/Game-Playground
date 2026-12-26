@@ -36,7 +36,7 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
     objs: new Map(), carts: [], items: [], cells: new Map(), creaks: new Map(),
     wact: new Set(), gact: new Set(), lact: new Set(),
     netOf: new Uint16Array(N), nets: [null], powerDirty: true, hoistFeet: new Set(),
-    miner: null, town: null, stats: { dug: 0, delivered: 0, deepest: 0, falls: 0, blasts: 0, played: 0 }, ev: [],
+    seenNew: [], miner: null, town: null, stats: { dug: 0, delivered: 0, deepest: 0, falls: 0, blasts: 0, played: 0 }, ev: [],
   };
   const K = { S, D, T, W, H, N, G };
   const ev = K.ev = (type, o) => { if (S.ev.length < 400) S.ev.push(o ? Object.assign({ type }, o) : { type }); };
@@ -176,7 +176,7 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
       for (let d = 0; d <= r; d += 0.5) {
         const x = Math.floor(cx + 0.5 + dx * d), y = Math.floor(cy + 0.5 + dy * d);
         if (x < 0 || y < 0 || x >= W || y >= H) break;
-        const c = y * W + x; if (!seen[c]) { seen[c] = 1; S.seenDirty = true; }
+        const c = y * W + x; if (!seen[c]) { seen[c] = 1; if (S.seenNew.length < 6000) S.seenNew.push(c); }
         if (tile[c] !== 0) { solid += 0.5; if (solid >= 1.5) break; }
       }
     }

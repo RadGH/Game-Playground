@@ -1,0 +1,18 @@
+{
+  "game": "Mine Town",
+  "entries": [
+    {
+      "id": "r0",
+      "date": "2026-12-26",
+      "title": "The claim is open",
+      "items": [
+        "A new game: dig down from the yard, carry lumps of ore up to the depot, and build a town with what you bring up.",
+        "Every lump is a real thing. It falls, lies in heaps, slides down chutes, rides belts and carts, and goes up in a bucket. Building a line that carries it for you is the game.",
+        "Four eras: the Camp (hand tools), the Steam Years (engines, belts, rails, pumps), the Electric Town (lifts, sorters, drill rigs) and the Deep Works (tunnellers, tubes, coolers).",
+        "26 buildings to put up on the surface, from the carpenter's shed to the Beacon. Windows light at night.",
+        "Nothing kills the miner. Soft roofs fall in without props, water floods, gas goes off at a flame and the deep is hot: each one shows itself first.",
+        "Tap any tile to see what it is. The mine saves by itself, and you can save it to a file from the menu."
+      ]
+    }
+  ]
+}

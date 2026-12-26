@@ -5,12 +5,17 @@ import { expandBuilding } from '../rules/blueprint.js';
 import { goalText, goalValueText, goalChipText, TOOL_ORDER, siteNames } from '../rules/goals.js';
 import { openJobs, totalStars, chapterState } from '../save.js';
 import { VEHICLES } from '../rules/vehicles.js';
+import { clock } from '../rules/score.js';
 // R2: the words for the explosives in a kit, on the job card of a machine job ("or use the charges in the kit instead")
 const TOOL_WORD = { charge: 'charges', cutter: 'cutters', blast: 'big blast' };
 import { icon } from './icons.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const money = n => `$${fmt(Math.round(n), { decimals: 0 })}`;
+// (R5: short money for chips: $950, $4.1k, $12k)
+const kmoney = n => (n < 1000 ? `$${Math.round(n)}` : n < 10000 ? `$${(Math.round(n / 100) / 10).toString()}k` : `$${Math.round(n / 1000)}k`);
+const pts = n => fmt(Math.round(n), { decimals: 0 });
+const MEASURE_WORD = { score: 'score', money: 'money', time: 'time' };
 const MAT_FILL = { steel: '#5d7890', concrete: '#a9a59c', brick: '#a8553c', wood: '#a37a48', glass: '#8fd0e0' };
 const KEYS = { charge: '1', cutter: '2', blast: '3', rope: '4' };
 
@@ -103,16 +108,23 @@ export function createScreens(app) {
   /** The chapters (pictures of their sites, what each brings, stars), or the jobs of the chapter that is open. */
   S.jobs = () => {
     const open = openJobs(app.jobs, app.save), list = $('[data-joblist]'), chapters = chapterState(app.jobs, app.save, app.chapters), ch = chapters.find(c => c.id === app.chapter);
-    const sig = `${app.chapter || ''}`, keep = list.dataset.view === sig ? list.scrollTop : 0; list.dataset.view = sig;
+    const sig = `${app.chapter || ''}|${app.actShown || ''}`, keep = list.dataset.view === sig ? list.scrollTop : 0; list.dataset.view = sig;
     $('[data-jobshead]').textContent = ch ? ch.name : 'Jobs'; list.classList.toggle('chapters', !ch);
     { const pick = ch ? (ch.jobs.find(j => open.has(j.id) && !app.save.jobs[j.id]) || ch.jobs[0]) : (app.jobs.find(j => j.id === app.save.last) || app.jobs[0]); $('[data-boardjob]').dataset.job = pick.id; }
-    $('[data-jobstars]').innerHTML = `${icon('star', 16)} ${ch ? `${ch.stars} of ${ch.jobs.length * 3}` : `${totalStars(app.save)} of ${app.jobs.length * 3}`}`;
+    // R5: the chapters in two acts — a switch at the top (phone first), the act's own banner, its chapters numbered from 1
+    const acts = [...new Set(chapters.map(c => c.act))], act = ch ? ch.act : acts.includes(app.actShown) ? app.actShown : (chapters.find(c => c.id === (app.jobs.find(j => j.id === app.save.last)?.chapter))?.act || 1);
+    app.actShown = act;
+    const actJobs = app.jobs.filter(j => (j.act || 1) === act), actStars = actJobs.reduce((n, j) => n + (app.save.jobs[j.id]?.stars || 0), 0);
+    $('[data-jobstars]').innerHTML = `${icon('star', 16)} ${ch ? `${ch.stars} of ${ch.jobs.length * 3}` : acts.length > 1 ? `${actStars} of ${actJobs.length * 3}` : `${totalStars(app.save)} of ${app.jobs.length * 3}`}`;
     if (!ch) {
-      list.innerHTML = chapters.map(c => `<button type="button" class="gf-chapter${c.open ? '' : ' locked'}" data-act="chapter" data-chapter="${c.id}" ${c.open ? '' : 'disabled'}>
-        <span class="gf-chapic">${jobArt(app.jobs.find(j => j.id === c.art) || c.jobs[0])}${c.open ? '' : `<i class="gf-jobveil">${icon('lock', 30)}</i>`}<span class="gf-chahead"><small>Chapter ${c.index + 1}</small><b>${esc(c.name)}</b></span></span>
+      const ACTS = app.acts || {}, A = ACTS[act] || {}, shown = chapters.filter(c => c.act === act), actOpen = shown.some(c => c.open);
+      list.innerHTML = (acts.length > 1 ? `<div class="gf-acts" role="group" aria-label="Act">${acts.map(a => `<button type="button" class="gf-act" data-act="act" data-n="${a}" aria-pressed="${a === act}"><small>Act ${a}</small><b>${esc(ACTS[a]?.name || '')}</b></button>`).join('')}</div>
+        <div class="gf-actbanner${actOpen ? '' : ' locked'}"><small>Act ${act} · ${actJobs.filter(j => app.save.jobs[j.id]).length} of ${actJobs.length} jobs done</small><b>${esc(A.name || `Act ${act}`)}</b><em>${esc(A.blurb || '')}</em>${actOpen ? '' : `<span class="gf-lockline">${icon('lock', 14)} Opens after ${shown[0]?.need ?? 0} more ${shown[0]?.need === 1 ? 'job' : 'jobs'} in Act ${act - 1}</span>`}</div>` : '')
+        + shown.map(c => `<button type="button" class="gf-chapter${c.open ? '' : ' locked'}" data-act="chapter" data-chapter="${c.id}" ${c.open ? '' : 'disabled'}>
+        <span class="gf-chapic">${jobArt(app.jobs.find(j => j.id === c.art) || c.jobs[0])}${c.open ? '' : `<i class="gf-jobveil">${icon('lock', 30)}</i>`}<span class="gf-chahead"><small>Chapter ${c.number}</small><b>${esc(c.name)}</b></span></span>
         <span class="gf-chatext"><em>${esc(c.blurb)}</em>${c.open
     ? `<span class="gf-chafoot"><span class="gf-chabar"><i style="width:${Math.round(c.done / c.jobs.length * 100)}%"></i></span><b>${c.done} of ${c.jobs.length} jobs</b><span class="gf-chastars">${icon('star', 15)}${c.stars}</span></span>`
-    : `<span class="gf-lockline">${icon('lock', 14)} Finish ${c.need} more ${c.need === 1 ? 'job' : 'jobs'} in ${esc(chapters[c.index - 1].name)}</span>`}${c.brings ? `<span class="gf-brings">${icon('new', 14)}${esc(c.brings)}</span>` : ''}</span>
+    : `<span class="gf-lockline">${icon('lock', 14)} Finish ${c.need} more ${c.need === 1 ? 'job' : 'jobs'} in ${esc(c.needIn)}</span>`}${c.brings ? `<span class="gf-brings">${icon('new', 14)}${esc(c.brings)}</span>` : ''}</span>
       </button>`).join('');
       list.scrollTop = keep; return;
     }
@@ -128,7 +140,7 @@ export function createScreens(app) {
 
   // ---- the HUD
   S.hud = job => {
-    $('[data-jobname]').textContent = app.sandbox ? `Sandbox: ${job.name}` : app.job?.watch ? `${job.name}: ${app.job.watch.name}'s run` : job.name;
+    $('[data-jobname]').textContent = app.sandbox ? `Sandbox: ${job.name}` : job.name;
     $('[data-result]').hidden = true; $('[data-replay]').hidden = true; $('[data-coach]').hidden = true;
     for (const el of markEls.values()) el.remove(); markEls.clear();
     S.goals(null); S.tools(); S.money(); S.ctx(null); S.slow(false); app.layout?.();
@@ -136,7 +148,7 @@ export function createScreens(app) {
   S.goals = verdict => {
     const job = app.job?.level; if (!job) return;
     const names = siteNames(job);
-    const html = app.sandbox ? '<span class="gf-goal free">No goal: break things</span>' : app.job.watch ? '<span class="gf-goal free">Leaderboard replay</span>' : job.goals.map((g, i) => {
+    const html = app.sandbox ? '<span class="gf-goal free">No goal: break things</span>' : job.goals.map((g, i) => {
       const st = verdict?.goals[i];
       return `<span class="gf-goal ${g.type}${st?.met && g.type !== 'protect' ? ' met' : ''}${st?.failed ? ' failed' : ''}">${icon(g.type === 'protect' ? 'shield' : 'line', 15)}<b>${esc(names[g.building])}</b><em>${esc(goalChipText(g, st))}</em></span>`;
     }).join('');
@@ -144,7 +156,7 @@ export function createScreens(app) {
   };
   S.money = () => {
     const kit = app.job?.kit, el = $('[data-money]'); if (!kit) return;
-    const w = app.job.watch, html = app.sandbox ? '' : w ? `<small>Spent</small><b>${money(w.detail?.spent ?? w.score.b)}</b><em>of ${money(kit.budget)}</em>` : `<small>Spent</small><b>${money(kit.spent)}</b><em>of ${money(kit.budget)}</em>`;
+    const html = app.sandbox ? '' : `<small>Spent</small><b>${money(kit.spent)}</b><em>of ${money(kit.budget)}</em>`;
     if (el.dataset.sig !== html) { el.dataset.sig = html; el.innerHTML = html; el.hidden = !html; }
   };
   S.tools = () => {
@@ -176,16 +188,16 @@ export function createScreens(app) {
       const c = sel.data, busy = !!c.phase, can = !!sel.aim && !busy && !c.dropped;
       html = `<b class="gf-ctx-name">${icon('crane', 18)}Crane <em>${money(app.tools.crane.perSecond)} a second</em></b>`
         + (c.dropped ? '' : `<span class="gf-fuse"><button type="button" class="gf-step" data-act="power" data-d="-1" aria-label="Softer swing" ${sel.power.id === 'soft' ? 'disabled' : ''}>${icon('minus', 18)}</button><i class="gf-power">${esc(sel.power.name)}</i><button type="button" class="gf-step" data-act="power" data-d="1" aria-label="Harder swing" ${sel.power.id === 'hard' ? 'disabled' : ''}>${icon('plus', 18)}</button></span><button type="button" class="gf-tap gf-go" data-act="swing" ${can ? '' : 'disabled'}>${icon('swing', 20)}<span>${busy ? (c.phase === 'wind' ? 'Hauling back' : 'Swinging') : sel.aim ? (c.swings ? 'Swing again' : 'Swing') : 'Tap a target'}</span></button>`)
-        + `<span class="gf-fine">${hold('crane', 'left', 'Turn', 'data-slew="-1" aria-label="Turn the jib left"')}${hold('crane', 'right', 'Turn', 'data-slew="1" aria-label="Turn the jib right"')}${hold('crane', 'out', 'Out', 'data-trolley="1"')}${hold('crane', 'in', 'In', 'data-trolley="-1"')}${hold('crane', 'up', 'Raise', 'data-hoist="-1"')}${hold('crane', 'down', 'Lower', 'data-hoist="1"')}${c.dropped ? '' : tap('drop', 'drop', 'Drop ball')}</span>`;
+        + `<span class="gf-fine">${hold('crane', 'left', 'Turn', 'data-slew="-1" aria-label="Turn the jib left"')}${hold('crane', 'right', 'Turn', 'data-slew="1" aria-label="Turn the jib right"')}${hold('crane', 'out', 'Out', 'data-trolley="1"')}${hold('crane', 'in', 'In', 'data-trolley="-1"')}${hold('crane', 'up', 'Raise', 'data-hoist="-1"')}${hold('crane', 'down', 'Lower', 'data-hoist="1"')}${c.dropped ? '' : tap('drop', 'drop', 'Drop ball')}</span>` + tap('view', 'eye', sel.viewName || 'View', `aria-label="Camera view: ${esc(sel.viewName || 'Free')}. Change it"`);
     }
     else if (sel?.kind === 'vehicle') {
       const v = sel.data, D = sel.def, busy = !!v.phase;
-      const keys = S.dev === 'keys' || S.dev === 'mouse' ? `W A S D drive${D.arm ? ' · I K J L boom · hold Space to work' : D.crane ? ' · Space swings · up / down arrows: rope' : D.bed ? ' · Space loads' : ''} · Esc leaves` : S.dev === 'pad' ? `Left stick drives${D.arm ? ' · right stick: boom · hold A to work · X changes tool' : D.crane ? ' · A swings · d-pad: rope' : D.bed ? ' · A loads' : ''} · B leaves` : '';
+      const keys = S.dev === 'keys' || S.dev === 'mouse' ? `W A S D drive${D.arm ? ' · I K J L boom · hold Space to work' : D.crane ? ' · Space swings · up / down arrows: rope' : D.bed ? ' · Space loads' : ''} · V view · Esc leaves` : S.dev === 'pad' ? `Left stick drives${D.arm ? ' · right stick: boom · hold A to work · X changes tool' : D.crane ? ' · A swings · d-pad: rope' : D.bed ? ' · A loads' : ''} · right stick click: view · right stick click: view · B leaves` : '';
       html = `<b class="gf-ctx-name">${icon(v.kind, 18)}${esc(D.short)} <em>${money(D.perSecond)} a second</em></b>`
         + (D.arm && D.arm.heads.length > 1 ? tap('vtool', v.headKind === 'shears' ? 'cutter' : 'work', v.headKind === 'shears' ? 'Shears' : 'Breaker', 'aria-label="Change the tool on the boom"') : '')
         + (D.crane && !v.dropped ? `<span class="gf-fuse"><button type="button" class="gf-step" data-act="power" data-d="-1" aria-label="Softer swing" ${sel.power.id === 'soft' ? 'disabled' : ''}>${icon('minus', 18)}</button><i class="gf-power">${esc(sel.power.name)}</i><button type="button" class="gf-step" data-act="power" data-d="1" aria-label="Harder swing" ${sel.power.id === 'hard' ? 'disabled' : ''}>${icon('plus', 18)}</button></span><button type="button" class="gf-tap gf-go" data-act="vprimary" ${busy ? 'disabled' : ''}>${icon('swing', 20)}<span>${busy ? (v.phase === 'wind' ? 'Hauling back' : 'Swinging') : 'Swing'}</span></button>${hold('vhoist', 'up', 'Raise', 'data-dir="-1"')}${hold('vhoist', 'down', 'Lower', 'data-dir="1"')}` : '')
         + (D.bed ? `<button type="button" class="gf-tap gf-go" data-act="vprimary">${icon('load', 20)}<span>Load rubble</span></button><i class="gf-power">${v.load} of ${D.bed}</i>` : '')
-        + tap('leave', 'x', 'Leave') + (keys ? `<small class="gf-keys">${keys}</small>` : '');
+        + tap('view', 'eye', sel.viewName || 'View', `aria-label="Camera view: ${esc(sel.viewName || 'Chase')}. Change it"`) + tap('leave', 'x', 'Leave') + (keys ? `<small class="gf-keys">${keys}</small>` : '');
     }
     // the sticks show while a machine is driven by touch
     const driving = sel?.kind === 'vehicle', drive = $('[data-drive]');
@@ -213,40 +225,67 @@ export function createScreens(app) {
     }
   };
   const hud = ui.querySelector('.gf-hud'), card = () => { hud.toggleAttribute('data-card', S.cardOpen()); app.layout?.(); };
+  // R5 (owner 12-25: "add a back button ... compact the screen and add a see details button"): the card fits a phone with
+  // no scrolling — picture, title, a one-line brief, chips (goals, machine, budget, star lines, par time, your best),
+  // Start and the board; See details opens the full text in place (each goal, machine prices, two ways, exact money)
   S.brief = job => {
-    const el = $('[data-brief]'); if (!job) { el.hidden = true; card(); return; }
+    const el = $('[data-brief]'); if (!job) { el.hidden = true; el.classList.remove('open'); card(); return; }
     const names = siteNames(job), mine = inChapter(job), i = mine.indexOf(job), machines = [...new Set((job.site.vehicles || []).map(v => v.kind))], blastKit = ['charge', 'cutter', 'blast'].filter(t => job.tools?.[t] > 0);
-    el.innerHTML = `<span class="gf-briefpic">${jobArt(job)}</span><small>${esc(chapterOf(job).name)} · job ${i + 1} of ${mine.length}</small><h2>${esc(job.name)}</h2><p>${esc(job.brief)}</p>
-      <ul class="gf-brief-goals">${job.goals.map(g => `<li class="${g.type}">${icon(g.type === 'protect' ? 'shield' : 'line', 18)}<span>${esc(goalText(g, names[g.building]))}</span></li>`).join('')}</ul>
-      ${machines.length ? `<p class="gf-brief-kit">${icon(machines[0], 16)}<span>On site: ${machines.map(k => `${esc(VEHICLES[k].name.toLowerCase())} (${money(VEHICLES[k].perSecond)} a second)`).join(', ')}. Tap one to drive it.</span></p>` : ''}
-      ${machines.length && blastKit.length ? `<p class="gf-brief-kit gf-brief-ways">${icon(blastKit[0], 16)}<span>Two ways to do it: drive the ${machines.length > 1 ? 'machines' : esc(VEHICLES[machines[0]].short.toLowerCase())} in, or use the ${blastKit.map(t => esc(TOOL_WORD[t])).join(' and ')} in the kit instead.</span></p>` : ''}
-      ${!machines.length && job.site.cranes?.length && blastKit.length && job.chapter !== 'first' ? `<p class="gf-brief-kit gf-brief-ways">${icon(blastKit[0], 16)}<span>Two ways to do it: swing the tower crane’s ball, or use the ${blastKit.map(t => esc(TOOL_WORD[t])).join(' and ')} in the kit instead.</span></p>` : ''}
-      <p class="gf-brief-kit">${icon('money', 16)}<span>${money(job.budget)} to spend. ${job.par[1] >= job.budget ? 'The kit is exactly enough: finish it for three stars.' : job.par[0] >= job.budget ? `Finish it for two stars, three under ${money(job.par[1] + 1)}.` : `Two stars under ${money(job.par[0] + 1)}, three under ${money(job.par[1] + 1)}.`}</span></p>
+    const best = app.save.runs?.[job.id], first = job.brief.split(/(?<=\.)\s/)[0];
+    const chip = (ic, txt, cls = '') => `<li class="gf-chip${cls}">${icon(ic, 15)}<span>${txt}</span></li>`;
+    const lines = job.par[1] >= job.budget ? '★★★ with the kit' : job.par[0] >= job.budget ? `★★★ ${kmoney(job.par[1])}` : `★★ ${kmoney(job.par[0])} · ★★★ ${kmoney(job.par[1])}`;
+    el.classList.remove('open');
+    el.innerHTML = `<button type="button" class="gf-round gf-brief-back" data-act="jobs" aria-label="Back to the jobs">${icon('back', 20)}</button>
+      <span class="gf-briefpic">${jobArt(job)}</span><small>${esc(chapterOf(job).name)} · job ${i + 1} of ${mine.length}</small><h2>${esc(job.name)}</h2><p class="gf-brief-one">${esc(first)}</p>
+      <ul class="gf-chips">${chip('line', `${job.goals.length} ${job.goals.length === 1 ? 'goal' : 'goals'}`)}${machines.length ? chip(machines[0], esc(machines.map(k => VEHICLES[k].short).join(', '))) : job.site.cranes?.length ? chip('crane', 'Tower crane') : ''}${chip('money', kmoney(job.budget))}${chip('star', lines)}${job.parTime ? chip('timer', `par ${clock(job.parTime)}`) : ''}${best?.score ? chip('trophy', `best ${pts(best.score.points)}`, ' gf-chip-best') : ''}</ul>
+      <button type="button" class="gf-mini gf-brief-toggle" data-act="details" aria-expanded="false">${icon('info', 15)}<span>See details</span></button>
+      <div class="gf-brief-more">
+        <p>${esc(job.brief)}</p>
+        <ul class="gf-brief-goals">${job.goals.map(g => `<li class="${g.type}">${icon(g.type === 'protect' ? 'shield' : 'line', 18)}<span>${esc(goalText(g, names[g.building]))}</span></li>`).join('')}</ul>
+        ${machines.length ? `<p class="gf-brief-kit">${icon(machines[0], 16)}<span>On site: ${machines.map(k => `${esc(VEHICLES[k].name.toLowerCase())} (${money(VEHICLES[k].perSecond)} a second)`).join(', ')}. Tap one to drive it.</span></p>` : ''}
+        ${machines.length && blastKit.length ? `<p class="gf-brief-kit gf-brief-ways">${icon(blastKit[0], 16)}<span>Two ways to do it: drive the ${machines.length > 1 ? 'machines' : esc(VEHICLES[machines[0]].short.toLowerCase())} in, or use the ${blastKit.map(t => esc(TOOL_WORD[t])).join(' and ')} in the kit instead.</span></p>` : ''}
+        ${!machines.length && job.site.cranes?.length && blastKit.length && job.chapter !== 'first' ? `<p class="gf-brief-kit gf-brief-ways">${icon(blastKit[0], 16)}<span>Two ways to do it: swing the tower crane’s ball, or use the ${blastKit.map(t => esc(TOOL_WORD[t])).join(' and ')} in the kit instead.</span></p>` : ''}
+        <p class="gf-brief-kit">${icon('money', 16)}<span>${money(job.budget)} to spend. ${job.par[1] >= job.budget ? 'The kit is exactly enough: finish it for three stars.' : job.par[0] >= job.budget ? `Finish it for two stars, three for ${money(job.par[1])} or less.` : `Two stars for ${money(job.par[0])} or less, three for ${money(job.par[1])} or less.`}</span></p>
+        ${job.parTime ? `<p class="gf-brief-kit">${icon('timer', 16)}<span>Par time ${clock(job.parTime)}: the job's clock runs from Start until the last piece settles (it stops while a menu is open). Quicker scores more.</span></p>` : ''}
+        ${best ? `<p class="gf-brief-kit gf-brief-best">${icon('trophy', 16)}<span>Your best here: ${best.score ? `${pts(best.score.points)} points` : ''}${best.money ? `, ${money(best.money.spent)} spent` : ''}${best.time?.time ? `, ${clock(best.time.time)}` : ''}.</span></p>` : ''}
+      </div>
       <div class="gf-brief-end"><button type="button" class="gf-big" data-act="begin">${icon('play', 22)}<span>Start the job</span></button><button type="button" class="gf-mid gf-boardbtn" data-act="board" data-job="${job.id}" aria-label="Leaderboard for ${esc(job.name)}">${icon('trophy', 22)}<span>Leaderboard</span></button></div>`;
     el.hidden = false; card();
   };
+  S.briefOpen = () => !$('[data-brief]').hidden;
+  // R5 (game-standards §16.4): Settings → Graphics → Show frame time: the median and slow (95th percentile) frame of the
+  // last two seconds or so, draw calls and triangles, small, in a corner
+  let ft = null;
+  S.frameTime = on => { if (on && !ft) { ft = document.createElement('div'); ft.className = 'gf-frametime'; ft.setAttribute('aria-hidden', 'true'); document.body.appendChild(ft); } if (ft) ft.hidden = !on; };
+  S.frameTimeShow = n => { if (!ft || ft.hidden) return; const r = v => (v == null ? '–' : v < 10 ? v.toFixed(1) : Math.round(v)); ft.textContent = `${r(n.median)} ms · slow ${r(n.slow)} · ${n.draws ?? '–'} draws · ${n.tris != null ? (n.tris / 1000).toFixed(0) + 'k' : '–'} tris`; };
   S.result = res => {
     const el = $('[data-result]'); if (!res) { el.hidden = true; card(); return; }
-    if (res.watch) {                                                // a run from the leaderboard, watched
-      const e = res.watch, job = app.job.level;
-      el.innerHTML = `<small>Leaderboard replay</small><h2>${esc(job.name)}</h2>
-        <p class="gf-watchwho">${e.rank ? `<b>#${e.rank}</b>` : ''}<span>${esc(e.name)}</span>${e.verified ? `<i class="gf-bver" aria-label="Verified account">${icon('verified', 18)}</i>` : ''}</p>
-        <div class="gf-result-stars">${starsHtml(res.stars, 34)}</div>
-        <p class="gf-brief-kit">${icon('money', 16)}<span>${money(res.spent)} spent of ${money(job.budget)}.</span></p>
-        <div class="gf-result-row"><button type="button" class="gf-mid" data-act="replay">${icon('replay', 20)}<span>Watch again</span></button><button type="button" class="gf-mid" data-act="board" data-job="${job.id}">${icon('trophy', 20)}<span>Leaderboard</span></button></div>
-        ${openJobs(app.jobs, app.save).has(job.id) ? `<button type="button" class="gf-big" data-act="play-job" data-job="${job.id}">${icon('play', 22)}<span>Play this job</span></button>` : `<button type="button" class="gf-mid gf-wide" data-act="jobs">${icon('jobs', 20)}<span>All jobs</span></button>`}`;
-      el.hidden = false; card(); return;
-    }
     const job = app.job.level, names = siteNames(job), nxt = app.jobs[app.jobs.indexOf(job) + 1], last = !nxt || !openJobs(app.jobs, app.save).has(nxt.id);
+    const sc = res.score, bestNow = res.best || [];
     el.innerHTML = `<small>${res.won ? 'Job done' : res.lost ? 'Job failed' : 'Still standing'}</small><h2>${esc(job.name)}</h2>
       ${res.won ? `<div class="gf-result-stars">${starsHtml(res.stars, 40)}</div>` : ''}
-      <ul class="gf-brief-goals">${res.goals.map(g => `<li class="${g.type}${g.met ? ' met' : ''}${g.failed || (!g.met && g.type !== 'protect') ? ' failed' : ''}">${icon(g.met ? 'check' : 'x', 18)}<span>${esc(goalText(g, names[g.building]))}</span><em>${esc(goalValueText(g, g))}</em></li>`).join('')}</ul>
-      <p class="gf-brief-kit">${icon('money', 16)}<span>${money(res.spent)} spent of ${money(job.budget)}.${res.won && res.stars < 3 ? ` ${res.stars === 1 ? 'Two' : 'Three'} stars under ${money(job.par[res.stars - 1] + 1)}.` : ''}</span></p>
+      ${sc ? `<div class="gf-score"><div class="gf-score-top"><span><small>Score</small><b>${pts(sc.total)}</b>${bestNow.includes('score') ? '<em class="gf-newbest">New best</em>' : ''}</span><span><small>Money</small><b>${money(res.run.spent)}</b>${bestNow.includes('money') ? '<em class="gf-newbest">New best</em>' : ''}</span><span><small>Time</small><b>${clock(res.time)}</b>${bestNow.includes('time') ? '<em class="gf-newbest">New best</em>' : ''}</span></div>
+        <ul class="gf-score-parts">${sc.parts.map(p => `<li class="${p.points ? 'got' : 'missed'}${p.clean ? ' clean' : ''}"><span>${esc(p.label)}${p.note ? ` <i>${esc(p.note)}</i>` : ''}</span><b>${p.points ? `+${pts(p.points)}` : '0'}</b></li>`).join('')}</ul>
+        <p class="gf-score-board" data-resultboard>${icon('trophy', 15)}<span>Sending to the leaderboard…</span></p></div>` : ''}
+      <ul class="gf-brief-goals${sc ? ' gf-goals-small' : ''}">${res.goals.map(g => `<li class="${g.type}${g.met ? ' met' : ''}${g.failed || (!g.met && g.type !== 'protect') ? ' failed' : ''}">${icon(g.met ? 'check' : 'x', 18)}<span>${esc(goalText(g, names[g.building]))}</span><em>${esc(goalValueText(g, g))}</em></li>`).join('')}</ul>
+      ${sc ? '' : `<p class="gf-brief-kit">${icon('money', 16)}<span>${money(res.spent)} spent of ${money(job.budget)}.</span></p>`}
+      ${res.won && res.stars < 3 ? `<p class="gf-brief-kit">${icon('star', 16)}<span>${res.stars === 1 ? 'Two' : 'Three'} stars for ${money(job.par[res.stars - 1])} or less.</span></p>` : ''}
       <div class="gf-result-row">${res.canReplay ? `<button type="button" class="gf-mid" data-act="replay">${icon('replay', 20)}<span>Replay</span></button>` : ''}<button type="button" class="gf-mid" data-act="restart">${icon('restart', 20)}<span>${res.won ? 'Again' : 'Try again'}</span></button>${app.sandbox ? '' : `<button type="button" class="gf-mid" data-act="board" data-job="${job.id}" aria-label="Leaderboard">${icon('trophy', 20)}<span>Board</span></button>`}</div>
       ${!res.won && !res.lost ? `<button type="button" class="gf-mid gf-wide" data-act="watch">${icon('play', 20)}<span>Wait and watch</span></button>` : ''}
       ${res.won ? `<button type="button" class="gf-big" data-act="${last ? 'jobs' : 'next'}">${icon(last ? 'jobs' : 'next', 22)}<span>${last ? 'All jobs' : 'Next job'}</span></button>` : `<button type="button" class="gf-mid gf-wide" data-act="jobs">${icon('jobs', 20)}<span>All jobs</span></button>`}`;
     el.hidden = false; card();
+    if (res.board) S.resultBoard(res);
+    else if (sc && !bestNow.length) { const b = el.querySelector('[data-resultboard] span'); if (b) b.textContent = 'Not a new best on this device: the leaderboard keeps your best run.'; }
     if (res.won) [...el.querySelectorAll('.gf-stars i.on')].forEach((s, i) => { s.style.animationDelay = `${0.25 + i * 0.32}s`; });
+  };
+  /** The leaderboard's answer on the result card: rank of how many on each measure, and who to beat next. */
+  S.resultBoard = res => {
+    const el = $('[data-result] [data-resultboard]'), B = res.board; if (!el || !B) return;
+    if (B.queued) { el.innerHTML = `${icon('trophy', 15)}<span>No connection: the run goes on the leaderboard later.</span>`; return; }
+    const r = B.ranks || {}, of = B.of || {}, best = (res.best || []).filter(m => r[m]), up = B.above?.score;
+    const ord = n => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`;
+    const head = best.length ? `New best: ${best.map(m => `${ord(r[m])} of ${of[m]} for ${MEASURE_WORD[m]}`).join(', ')}` : r.score ? `Your best is ${ord(r.score)} of ${of.score} for score` : 'On the leaderboard';
+    el.innerHTML = `${icon('trophy', 15)}<span><b>${esc(head)}.</b>${up ? ((n) => ` Beat ${esc(up.name)} by ${pts(n)} ${n === 1 ? 'point' : 'points'} to move up.`)(up.score.a - (app.save.runs?.[app.job.level.id]?.score?.points ?? res.points ?? 0) + 1) : r.score === 1 ? ' You are top of this job.' : ''}</span>`;
   };
   S.replay = on => { $('[data-replay]').hidden = !on; $('[data-result]').hidden = on || !app.job?.result; document.body.classList.toggle('gf-replaying', !!on); card(); };
   /** The line being dragged across the columns, with what it would place and cost. */

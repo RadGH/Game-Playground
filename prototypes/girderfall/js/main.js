@@ -17,7 +17,7 @@ import { judge, stars, createKit, TOOL_ORDER } from './rules/goals.js';
 import { swingPlan, POWERS } from './rules/crane.js';
 import { replayPlan, replayCursor } from './rules/replay.js';
 import { VEHICLES, VEHICLES_ON } from './rules/vehicles.js';
-import { createSaves, markDone, blankSave, openJobs, nextJob } from './save.js';
+import { createSaves, markDone, blankSave, openJobs, nextJob, recordRun } from './save.js';
 import { createView } from './render/view.js';
 import { createAudio } from './audio/engine.js';
 import { createSimLink } from './simlink.js';
@@ -27,9 +27,15 @@ import { openMenu, openSettings, openHelp, openSites } from './ui/menu.js';
 import { icon } from './ui/icons.js';
 import { openBoard, askName } from './ui/board.js';
 import { createBoard } from '../../../shared/rgs-board.js';
-import { packReplay, unpackReplay, levelHash } from './rules/replaycodec.js';
+import { scoreRun, offSite, levelHash } from './rules/score.js';
 
-const BUILD = 'r4';
+const BUILD = 'r5';
+// R5 item 7 (owner 12-25: "add alternate views to vehicles like the crane so you can orient with the crane arm or ball"):
+// the views of each machine and of the tower crane, in the order the View button (V, the right stick's click) steps them
+export const VIEWS = { arm: ['chase', 'arm', 'tool', 'cab'], crane: ['chase', 'arm', 'tool', 'cab'], plain: ['chase', 'cab', 'high'], tower: ['site', 'jib', 'hook'] };
+export const VIEW_NAMES = { chase: 'Chase', arm: 'Along the arm', tool: 'On the tool', cab: 'Cab', high: 'From above', site: 'Free', jib: 'Along the jib', hook: 'On the ball' };
+const viewsOf = s => (s?.kind === 'crane' ? VIEWS.tower : s?.kind === 'vehicle' ? (s.def?.arm ? VIEWS.arm : s.def?.crane ? VIEWS.crane : VIEWS.plain) : null);
+const viewKey = s => (s.kind === 'crane' ? 'crane' : s.data?.kind || s.def?.kind || 'vehicle');
 const THEME = { bg: '#14171c', shade: 'rgba(10, 12, 16, .62)', panel: '#1d2229', panel2: '#272e37', line: '#3a434f', ink: '#f2efe8', dim: '#a9b0ba', accent: '#ffb020', accentInk: '#1b1300',
   good: '#4be08a', bad: '#ff6a55', focus: '#7fd4ff', radius: '14px', font: "'Barlow', system-ui, sans-serif", head: "'Barlow Condensed', 'Barlow', system-ui, sans-serif" };
 const REC_LIMIT = 30e6;                                               // bytes of poses kept at the full rate; past it frames are merged (never dropped)
@@ -53,7 +59,7 @@ async function boot() {
   const [book, tools, materials, T] = await Promise.all([get('levels.json'), get('tools.json'), get('materials.json'), loadTuning(new URL('../data/tuning.json', import.meta.url), { game: 'girderfall' })]);
   // (the machines are behind a switch until they are finished: with it off no site ever gets one)
   if (!VEHICLES_ON) book.jobs = book.jobs.filter(j => !j.machinesOnly).map(j => (j.site.vehicles ? { ...j, site: { ...j.site, vehicles: undefined } } : j));
-  app.jobs = book.jobs; app.sandboxSites = (book.sandbox || []).map(j => (VEHICLES_ON || !j.site.vehicles ? j : { ...j, site: { ...j.site, vehicles: undefined } })); app.chapters = book.chapters || [{ id: 'first', name: 'Jobs', blurb: '', art: book.jobs[0].id }]; app.chapter = null; app.tools = tools; app.tuning = T;
+  app.jobs = book.jobs; app.sandboxSites = (book.sandbox || []).map(j => (VEHICLES_ON || !j.site.vehicles ? j : { ...j, site: { ...j.site, vehicles: undefined } })); app.chapters = book.chapters || [{ id: 'first', name: 'Jobs', blurb: '', art: book.jobs[0].id }]; app.acts = book.acts || {}; app.chapter = null; app.tools = tools; app.tuning = T;
   app.saves = createSaves(); app.save = app.saves.load(); app.settings = app.save.settings;
   app.board = createBoard({ game: 'girderfall' });                   // R4: the online leaderboard (shared/rgs-board.js)
   app.persist = () => app.saves.write(app.save);
@@ -85,12 +91,16 @@ async function boot() {
   screens = app.screens = createScreens(app);
   app.layout = () => { document.documentElement.style.setProperty('--gf-low', `${screens.reserve().bottom}px`); view.resize(); };
   const inJob = () => app.mode === 'play' || app.mode === 'sandbox';
-  const canPlay = () => inJob() && !overlay() && !app.replaying && !screens.cardOpen() && app.job && !app.job.loading && !app.job.watch;
+  const canPlay = () => inJob() && !overlay() && !app.replaying && !screens.cardOpen() && app.job && !app.job.loading;
   news.onUnread(n => { app.unread = n; screens.newsDot(n); });
 
   // ---- settings
-  const startQuality = () => (app.save.settings.quality !== 'auto' ? app.save.settings.quality : app.autoQuality || (coarse || Math.min(innerWidth, innerHeight) < 600 ? 'medium' : 'high'));
-  const applySettings = () => { const s = app.save.settings; if (view.quality !== startQuality()) view.setQuality(startQuality()); view.shakeOn = !!s.shake; view.shakeScale = T.shake; audio.setVolume(s.sound); };
+  const autoQuality = () => app.autoQuality || (coarse || Math.min(innerWidth, innerHeight) < 600 ? 'medium' : 'high');
+  const startQuality = () => { const q = app.save.settings.quality; return q === 'auto' ? autoQuality() : q === 'custom' ? app.save.settings.gfx.base || autoQuality() : q; };
+  // (R5: Custom = the preset in gfx.base with the Graphics menu's switches on top; any other choice is the plain preset)
+  app.graphicsNow = () => (app.save.settings.quality === 'custom' ? { ...app.save.settings.gfx, base: startQuality() } : { base: startQuality() });
+  let gfxSig = '';
+  const applySettings = () => { const s = app.save.settings, g = app.graphicsNow(), sig = JSON.stringify(g); if (sig !== gfxSig) { gfxSig = sig; view.setGraphics(g); } screens.frameTime?.(!!s.frameTime); view.shakeOn = !!s.shake; view.shakeScale = T.shake; audio.setVolume(s.sound); };
   app.setSetting = (k, v) => { app.save.settings[k] = v; if (k === 'quality') app.autoQuality = null; if (k === 'sound' && v !== 'off') audio.unlock(); applySettings(); app.persist(); };
   applySettings();
 
@@ -124,7 +134,7 @@ async function boot() {
     stopHolds(); app.replaying = null; screens.replay(false);
     app.sandbox = sandbox ? level.id : null;
     const kitLevel = sandbox ? { tools: null, budget: Infinity } : level;
-    const J = app.job = { level, kit: createKit(kitLevel, tools), loading: true, result: null, wonAt: 0, lostAt: 0, acted: false, craneRan: {}, vehicleRan: {}, said: '', rec: null, stats: null, coach: 0, started: performance.now(), time: 0, quiet: 0 };
+    const J = app.job = { level, kit: createKit(kitLevel, tools), loading: true, result: null, wonAt: 0, lostAt: 0, acted: false, craneRan: {}, vehicleRan: {}, said: '', rec: null, stats: null, coach: 0, started: performance.now(), time: 0, quiet: 0, goes: 0 };
     app.tool = ''; app.sel = null; app.rope = null; app.slow = false; app.counts = null;
     app.mode = sandbox ? 'sandbox' : 'play'; screens.show(app.mode); screens.hud(level); screens.brief(null); screens.result(null);
     view.ghost(null); view.tying(null);
@@ -148,7 +158,7 @@ async function boot() {
 
   // ---- what the worker reports
   function onFrame(m) {
-    const J = app.job; if (!J || J.loading || app.replaying || J.watch) return;
+    const J = app.job; if (!J || J.loading || app.replaying) return;
     app.simMs = app.simMs * 0.9 + m.ms * 0.1; J.time = m.time; J.quiet = m.quiet; J.lastAction = m.lastAction;
     if (m.events.length) { view.apply(m.events); sounds(m.events); refunds(m.events); if (m.events.some(e => e.type === 'boom' || e.type === 'ropeCut')) J.acted = true; }
     if (m.steps) view.setPoses(m.poses, m.steps / 60 / (app.slow ? T.slowmo : 1));
@@ -239,56 +249,43 @@ async function boot() {
     stopHolds();
     const won = v.won && !v.lost, n = stars(J.level, J.kit.spent, won);
     J.result = { won, lost: v.lost, goals: v.goals, spent: J.kit.spent, stars: n, canReplay: J.rec.frames.length > 4, at: J.time };
-    if (won) { markDone(app.save, J.level.id, { stars: n, spent: J.kit.spent, at: Date.now() }); app.persist(); audio.horn(2); }
+    if (won) {
+      // R5: points (rules/score.js). Time = the job's own clock (it stops while a card or menu is open); money in whole
+      // dollars rounded up, time in tenths: the numbers the leaderboard checks
+      const L = J.level, stats = J.stats || {}, others = L.site.buildings.filter(b => (b.role || 'target') !== 'target').every(b => !stats[b.id]?.hurt && (stats[b.id]?.standing ?? 1) >= 0.99);
+      const pieces = [...view.pieces.values()].filter(pc => pc.bid && pc.kind !== 'vehicle').map(pc => ({ at: pc.pos, home: pc.kind === 'part' ? pc.home : null, size: pc.size }));
+      const run = { stars: n, spent: Math.ceil(J.kit.spent - 1e-6), time: Math.round(J.time * 10) / 10, others, off: offSite(pieces, L.half || 34), explosives: (J.kit.used.charge || 0) + (J.kit.used.cutter || 0) + (J.kit.used.blast || 0), goes: J.goes };
+      const sc = scoreRun(L, run);
+      J.result.run = run; J.result.score = sc; J.result.points = sc.total; J.result.time = run.time;
+      J.result.best = recordRun(app.save, L.id, { at: Date.now(), stars: n, spent: run.spent, points: sc.total, time: run.time });
+      markDone(app.save, L.id, { stars: n, spent: J.kit.spent, at: Date.now() }); app.persist(); audio.horn(2);
+    }
     app.sel = null; app.tool = ''; screens.ctx(null); screens.coach(''); view.ghost(null); view.tying(null); app.rope = null;
     if (won && app.save.settings.replay && J.result.canReplay) { J.result.auto = true; startReplay(); }
     else showResult();
   }
-  function showResult() { const J = app.job; if (!J?.result) return; screens.result(J.result); if (J.result.won && !J.watch && !J.submitted) { J.submitted = true; setTimeout(() => submitRun(J), 400); } if (J.result.won) for (let i = 0; i < J.result.stars; i++) setTimeout(() => { if (app.job === J && !app.replaying) audio.star(i); }, 250 + i * 320); view.resize(); }
+  function showResult() { const J = app.job; if (!J?.result) return; screens.result(J.result); if (J.result.won && !J.submitted) { J.submitted = true; setTimeout(() => submitRun(J), 400); } if (J.result.won) for (let i = 0; i < J.result.stars; i++) setTimeout(() => { if (app.job === J && !app.replaying) audio.star(i); }, 250 + i * 320); view.resize(); }
 
-  // ---- the online leaderboard (R4): a won job sends its score and its replay (packed: rules/replaycodec.js) when it
-  // beats what this device last sent for that job; offline it is kept and sent later (shared/rgs-board.js)
-  const SENT_KEY = 'girderfall.board.sent';
-  const sentRuns = () => { try { return JSON.parse(localStorage.getItem(SENT_KEY) || '{}') || {}; } catch { return {}; } };
-  const markSent = (id, r) => { const all = sentRuns(); all[id] = r; try { localStorage.setItem(SENT_KEY, JSON.stringify(all)); } catch { /* full or blocked storage */ } };
+  // ---- the online leaderboard (R4, scores R5): a won job sends its stars, money, points and time when it is a new best on
+  // this device on any of the three (the server keeps each player's best of each); offline it is kept and sent later
+  // (shared/rgs-board.js). No replays go up (owner 12-25: "That could be a massive sink hole for the server").
   async function submitRun(J, again = false) {
-    const res = J.result, id = J.level.id, spent = Math.ceil(res.spent - 1e-6), old = sentRuns()[id];   // (whole dollars, rounded up: the same stars)
-    if (!again && old && (old.stars > res.stars || (old.stars === res.stars && old.spent <= spent))) return;
-    let packed = J.packed;
-    if (!packed) { try { flushRec(J.rec); packed = J.packed = await packReplay({ frames: J.rec.frames }, replayPlan(J.rec.frames), { job: id, hash: levelHash(J.level), version: BUILD }); } catch (e) { console.warn('replay not packed', e); packed = { ok: false }; } }
-    const r = await app.board.submit(id, { score: { stars: res.stars, spent }, hash: levelHash(J.level), version: BUILD, replay: packed.ok ? packed.bytes : null });
+    const res = J.result, id = J.level.id; if (!res.run) return;
+    if (!again && !(res.best || []).length) return;
+    const r = await app.board.submit(id, { score: { stars: res.stars, spent: res.run.spent, points: res.points, time: res.time }, hash: levelHash(J.level), version: BUILD });
     if (r.needName) {
       const name = await askName(app, { now: app.board.name, why: r.reason === 'none' ? 'Your run can go on the online leaderboard. Pick the name it shows (3 to 20 letters or numbers, kept on this device).' : r.message });
       if (name) return submitRun(J, true);
       toast('Kept on this device: it goes on the leaderboard once you pick a name'); return;
     }
     if (r.sent || r.ok) {
-      markSent(id, { stars: res.stars, spent });
-      toast(r.improved ? `On the leaderboard: #${r.rank} on ${J.level.name}` : `Leaderboard: your best on ${J.level.name} is still #${r.rank}`, 'good');
-      if (!packed.ok || r.tooLong) toast('That run was too long to keep as a replay; the score is on the board');
-    } else if (r.queued) toast('No connection: your run is kept and goes on the leaderboard later');
+      res.board = { ranks: r.ranks || {}, of: r.of || {}, improved: r.improved || {}, above: r.above || {} };
+      if (app.job === J && J.result === res && !app.replaying) screens.resultBoard(res);
+    } else if (r.queued) { res.board = { queued: true }; if (app.job === J && J.result === res) screens.resultBoard(res); }
     else if (r.refused) toast(r.message || 'The leaderboard did not take that run');
     if (app.windows.find('board')) openBoard(app, id);
   }
   app.openBoard = id => openBoard(app, id || app.job?.level?.id || app.save.last || app.jobs[0].id);
-  /** Watch a run from the board: the job's site built fresh, the downloaded replay played over it. */
-  app.watchRun = async (level, entry) => {
-    if (entry.hash && entry.hash !== levelHash(level)) { toast('This job has changed since that run: its replay no longer fits'); return false; }
-    let rep;
-    try { rep = await unpackReplay(await app.board.replay(level.id, entry.id)); } catch (e) { toast(e.code === 'network' ? "Couldn't reach the leaderboard. Check your connection." : e.message || 'That replay could not be loaded'); return false; }
-    if (rep.meta.job !== level.id) { toast('That replay is for another job'); return false; }
-    stopHolds(); windows.closeAll(); app.replaying = null; screens.replay(false);
-    const J = app.job = { level, watch: entry, kit: createKit(level, tools), loading: true, result: null, wonAt: 0, lostAt: 0, acted: false, craneRan: {}, vehicleRan: {}, said: '', rec: null, coach: 0, time: 0, quiet: 0 };
-    app.sandbox = null; app.tool = ''; app.sel = null; app.rope = null; app.slow = false;
-    app.mode = 'play'; screens.show('play'); screens.hud(level); screens.brief(null); screens.result(null);
-    const m = await link.load(siteOf(level), { ...T }); if (app.job !== J) return false;
-    buildScene(level, m);
-    J.rec = { load: m, frames: rep.frames, plan: rep.plan }; J.loading = false;
-    J.result = { watch: entry, won: true, stars: entry.detail?.stars ?? entry.score.a, spent: entry.detail?.spent ?? entry.score.b, goals: judge(level, m.stats).goals, canReplay: true, at: 0 };
-    view.frame(view.siteBounds(), { snap: true, yaw: level.camera?.yaw ?? 0.6, pitch: level.camera?.pitch ?? 0.25 });
-    screens.money(); view.resize();
-    return startReplay();
-  };
 
   // ---- the replay: the same messages again at real speed (slow motion only round the big moments, rules/replay.js), the camera drifting round
   function startReplay() {
@@ -336,9 +333,9 @@ async function boot() {
     if (!d && s.kind === 'charge' && s.group) { d = list.find(x => x.group === s.group); if (d) s.id = d.id; }
     if (!d) return null;
     if (s.kind === 'charge') s.group = d.group;
-    return { kind: s.kind, id: s.id, data: d, count: s.kind === 'charge' && d.group ? list.filter(x => x.group === d.group).length : 1, aim: s.kind === 'crane' && app.aim?.id === s.id ? app.aim : null, power: POWERS[app.power], def: s.kind === 'vehicle' ? VEHICLES[d.kind] : null };
+    return { kind: s.kind, id: s.id, data: d, count: s.kind === 'charge' && d.group ? list.filter(x => x.group === d.group).length : 1, aim: s.kind === 'crane' && app.aim?.id === s.id ? app.aim : null, power: POWERS[app.power], def: s.kind === 'vehicle' ? VEHICLES[d.kind] : null, view: s.view || null, viewName: VIEW_NAMES[s.view] || null };
   };
-  const pick = (kind, id) => { stopHolds(); if (app.aim && !(kind === 'crane' && app.aim.id === id)) { app.aim = null; view.swingGhost(null); } app.sel = kind ? { kind, id } : null; if (kind === 'crane' && !app.aim) toast('Tap where the ball should hit, then press Swing'); view.chase(kind === 'vehicle' ? id : null); if (kind !== 'vehicle' && app.wasDriving) { app.wasDriving = false; view.frame(view.siteBounds(), {}); } if (kind === 'vehicle') { app.wasDriving = true; coach('drive'); } screens.ctx(selData()); screens.tools(); audio.tick(); };
+  const pick = (kind, id) => { stopHolds(); if (app.aim && !(kind === 'crane' && app.aim.id === id)) { app.aim = null; view.swingGhost(null); } app.sel = kind ? { kind, id } : null; if (kind === 'crane' && !app.aim) toast('Tap where the ball should hit, then press Swing'); view.chase(kind === 'vehicle' ? id : null); { const sd = selData(), list = viewsOf(sd), mode = list ? (list.includes(app.save.views?.[viewKey(sd)]) ? app.save.views[viewKey(sd)] : list[0]) : null; view.camView(list ? { kind, id, mode } : null); if (sd) app.sel.view = mode; } if (kind !== 'vehicle' && app.wasDriving) { app.wasDriving = false; view.frame(view.siteBounds(), {}); } if (kind === 'vehicle') { app.wasDriving = true; coach('drive'); } screens.ctx(selData()); screens.tools(); audio.tick(); };
   function tap(x, y) {
     if (!canPlay()) return;
     audio.unlock();
@@ -460,12 +457,15 @@ async function boot() {
       case 'next': { const nx = app.jobs[app.jobs.indexOf(J.level) + 1]; audio.tick(true); if (!nx || !openJobs(app.jobs, app.save).has(nx.id)) return app.act('jobs'); return app.startJob(nx.id); }
       case 'jobs': audio.tick(); windows.closeAll(); app.chapter = data.all ? null : (inJob() && J && !J.attract ? J.level.chapter : app.save.last ? app.jobs.find(j => j.id === app.save.last)?.chapter ?? null : null); return app.go('jobs');
       case 'chapter': audio.tick(true); app.chapter = data.chapter; screens.jobs(); return true;
+      case 'act': audio.tick(); app.actShown = Number(data.n) || 1; screens.jobs(); return true;
       case 'jobs-back': audio.tick(); if (app.chapter != null && app.chapters.length > 1) { app.chapter = null; screens.jobs(); return true; } return app.go('title');
       case 'title': audio.tick(); windows.closeAll(); return app.go('title');
       case 'sandbox': audio.unlock(); audio.tick(true); windows.closeAll(); return app.startJob(data.site || app.save.sandbox || app.jobs[2].id, { sandbox: true });
       case 'sites': return openSites(app);
       case 'board': audio.tick(); windows.find('menu')?.close(); return app.openBoard(data.job);
       case 'watch': audio.tick(); return watchOn();
+      case 'view': { const sd = selData(), list = viewsOf(sd); if (!list) return false; const now = app.sel.view || list[0], next = list[(list.indexOf(now) + 1) % list.length]; app.sel.view = next; (app.save.views ||= {})[viewKey(sd)] = next; app.persist(); view.camView({ kind: sd.kind, id: sd.id, mode: next }); audio.tick(); toast(`View: ${VIEW_NAMES[next]}`); screens.ctx(selData()); return true; }
+      case 'details': { audio.tick(); const el = document.querySelector('[data-brief]'); const on = el.classList.toggle('open'); el.querySelector('[data-act="details"]')?.setAttribute('aria-expanded', on); el.querySelector('[data-act="details"] span').textContent = on ? 'Less' : 'See details'; if (on) el.querySelector('.gf-brief-more')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return true; }
       case 'play-job': audio.tick(true); return app.startJob(data.job || J?.level.id);
       case 'restart': if (!inJob() || !J) return false; audio.tick(); document.activeElement?.blur?.(); return app.startJob(J.level.id, { sandbox: !!app.sandbox, brief: false });
       case 'menu':
@@ -473,6 +473,7 @@ async function boot() {
         if (windows.count()) { windows.closeAll(); return true; }
         if (app.mode === 'boot' || document.querySelector(SHARED_DIALOGS)) return false;
         if (fromKey && inJob() && (app.rope || app.tool || app.sel)) return app.act('deselect');      // Esc puts the tool down first
+        if (fromKey && inJob() && J && !J.result && screens.briefOpen()) return app.act('jobs');       // R5: Esc on the job card goes back to the Jobs list
         stopHolds(); document.activeElement?.blur?.(); openMenu(app); return true;
       case 'settings': return openSettings(app);
       case 'help': return openHelp(app);
@@ -494,7 +495,7 @@ async function boot() {
       case 'multi-step': return MANY.has(app.tool) ? app.act('multi', { mode: MULTI[(MULTI.indexOf(app.multi) + 1) % MULTI.length] }) : false;
       case 'deselect': app.tool = ''; app.rope = null; view.tying(null); view.ghost(null); pick(null); screens.tools(); return true;
       case 'pick': if (app.tool) { app.tool = ''; app.rope = null; view.tying(null); view.ghost(null); screens.tools(); } pick(data.kind, Number(data.id) || data.id); return true;
-      case 'detonate': { if (J.result) return false; if (data.from !== 'ui' && app.sel?.kind === 'crane' && app.aim) return app.act('swing'); if (data.from !== 'ui' && app.sel?.kind === 'vehicle') return app.act('vprimary'); const n = view.extras.charges.filter(c => !c.armed).length; if (!n) { if (data.from !== 'ui') { audio.deny(); toast('Place a charge first'); } return false; } J.acted = true; app.tool = ''; view.ghost(null); send({ type: 'detonate' }); coach('armed'); return true; }
+      case 'detonate': { if (J.result) return false; if (data.from !== 'ui' && app.sel?.kind === 'crane' && app.aim) return app.act('swing'); if (data.from !== 'ui' && app.sel?.kind === 'vehicle') return app.act('vprimary'); const n = view.extras.charges.filter(c => !c.armed).length; if (!n) { if (data.from !== 'ui') { audio.deny(); toast('Place a charge first'); } return false; } J.acted = true; J.goes++; app.tool = ''; view.ghost(null); send({ type: 'detonate' }); coach('armed'); return true; }
       case 'fuse': { const s = selData(); if (s?.kind !== 'charge' || s.data.armed) return false; const d = Math.max(0, Math.min(T.maxDelay, Math.round((s.data.delay + Number(data.d)) * 2) / 2)); audio.tick(d > s.data.delay); send({ type: 'delay', id: s.id, delay: d }).then(() => screens.ctx(selData())); return true; }
       case 'remove': { const s = selData(); if (!s) return false; if (s.kind === 'charge' && !s.data.armed) { send({ type: 'unplace', id: s.id }).then(kinds => { if (kinds) { for (const k of kinds) J.kit.refund(k); screens.tools(); screens.money(); } }); pick(null); return true; } if (s.kind === 'rope' && s.data.placed && !s.data.used) { send({ type: 'unrope', id: s.id }).then(ok => { if (ok) { J.kit.refund('rope'); screens.tools(); screens.money(); } }); pick(null); return true; } return false; }
       case 'cut': { const s = selData(); if (s?.kind !== 'rope') return false; J.acted = true; send({ type: 'cut', id: s.id }); pick(null); return true; }
@@ -531,7 +532,7 @@ async function boot() {
 
   const input = app.input = createInput({ canvas, view, active: () => (canPlay() || (app.replaying && !overlay())), act: (n, d) => app.act(n, d), onTap: (x, y) => { if (app.replaying) endReplay(); else tap(x, y); }, onHover: hover, lineStart, onLine, driving: () => canPlay() && app.sel?.kind === 'vehicle', onDevice: d => screens.setDevice(d), onTouch: () => audio.unlock() });
   addEventListener('pointerdown', () => audio.unlock(), true);
-  createPadNav({ layers: `${SHARED_LAYERS}, .uk-win`, busy: () => canPlay() || !!app.replaying, back: () => { const w = windows.top(); if (w) { w.close(); return true; } if (app.mode === 'jobs') { app.act('jobs-back'); return true; } if (inJob() && screens.cardOpen() && !app.job?.result) { app.go('jobs'); return true; } return false; } });
+  createPadNav({ layers: `${SHARED_LAYERS}, .uk-win`, busy: () => canPlay() || !!app.replaying, back: () => { const w = windows.top(); if (w) { w.close(); return true; } if (app.mode === 'jobs') { app.act('jobs-back'); return true; } if (inJob() && screens.cardOpen() && !app.job?.result) { app.act('jobs'); return true; } return false; } });
   tunePanel({ game: 'girderfall', tuning: T });
   document.addEventListener('visibilitychange', () => { audio.hush(document.hidden); if (document.hidden) stopHolds(); });
   addEventListener('resize', () => view.resize());
@@ -550,7 +551,7 @@ async function boot() {
     const J = app.job;
     if (J && !J.loading) {
       if (app.replaying) tickReplay(dt);
-      else if ((!overlay() || J.attract) && !J.watch) link.advance(dt * (app.slow ? T.slowmo : 1));
+      else if (!overlay() || J.attract) link.advance(dt * (app.slow ? T.slowmo : 1));
       // held keys steer what is picked: a crane (swing, rope) or a rope (pull in, let out)
       const s = canPlay() ? selData() : null, ax = input.axis, sig = s ? `${s.kind}:${s.id}:${ax.x}:${ax.y}:${ax.lift}` : '';
       if (sig !== heldKeys && !screens.holding()) {
@@ -578,9 +579,10 @@ async function boot() {
       recent.push(raw); if (recent.length > 90) recent.shift();
       const mid = recent.length >= 60 ? [...recent].sort((a, b) => a - b)[recent.length >> 1] : 0, limit = Math.max(24, 1000 / cap + 7);
       if (mid > limit) slowSince ||= now; else slowSince = 0;
-      if (slowSince && now - slowSince > 2500 && view.quality !== 'low') { app.autoQuality = view.quality === 'high' ? 'medium' : 'low'; view.setQuality(app.autoQuality); recent.length = 0; slowSince = 0; toast('Picture quality lowered to keep things smooth'); }
+      if (slowSince && now - slowSince > 2500 && view.quality !== 'low') { app.autoQuality = view.quality === 'high' ? 'medium' : 'low'; applySettings(); recent.length = 0; slowSince = 0; toast('Picture quality lowered to keep things smooth'); }
     }
     app.frameMs = raw; app.frames.push(raw); if (app.frames.length > 900) app.frames.shift();
+    if (app.save.settings.frameTime && now - (app.ftAt || 0) > 500) { app.ftAt = now; const f = app.frames.slice(-120).sort((a, b) => a - b); screens.frameTimeShow?.({ median: f[f.length >> 1], slow: f[Math.floor(f.length * 0.95)], draws: view.stats.draws, tris: view.stats.tris }); }
   }
   document.getElementById('boot')?.remove();
   app.go('title');

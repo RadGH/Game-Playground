@@ -47,6 +47,17 @@ screenshot is Crown Tower from above) and #329 (Boiler House: "Crane is inverted
 Done in R4 (2026-12-25): both bugs (committed alone first), replays that show exactly the run, the online leaderboard with
 verified names, Verified only and Watch (README "Online leaderboard and replays").
 
+Owner, 2026-12-25, after R4, word for word: "Generate more levels for Girderfall. Consider the current content Act 1 and
+implement an act 2". During the round, also word for word: "most all the glass breaks instantly. To be realistic it
+should travel in a wave"; "Can you also add alternate views to vehicles like the crane so you can orient with the crane
+arm or ball"; "In the debris of skyscrapers these flat rectangular pieces seem to be the toughest thing in the game and
+don't break ... Can they be made a little more destructible"; "Let's just remove the replay system from the leaderboards.
+I didn't consider the size. That could be a massive sink hole for the server. Add a scoring system and show time taken
+because money isn't the only thing to compare. Allow toggle local or global scores, rank by score, budget, or time; and
+any other features you think make sense"; on the job card: "add a back button to go back to the menu selection screen.
+Maybe compact the screen and add a see details button"; and game-standards §16 (the hard look, real sizes, night light,
+a Graphics menu). Done in R5 (README "Act 2 and the R5 owner round").
+
 Rulings:
 - **3D, real physics** (lead, 2026-12-24): three.js + Jolt Physics, phone first, also good on a desktop.
 - **Visuals must be impressive** (owner through the lead, 2026-12-24, mid-round): physically based materials with textures and
@@ -91,6 +102,7 @@ Guessed (owner did not say; overrule any in a line):
 | **R1 — the owner's first plays** (this round, 2026-12-24 evening) | Cutters that always cut and are never paid for nothing; charges placed many at a time (a line, a whole floor) as one group; a wrecking ball that is aimed, not fought; job cards with real renders; chapters (R0's ten jobs are chapter 1) with four or more new ones and a skyscraper chapter; vehicles driven directly (excavator, bulldozer, crane, demolition robot, ball-and-chain crane, dump truck). Built 2026-12-25: five machines driven, the Machine Yard chapter (45 jobs in seven chapters), glass curtain walls on the towers. More machines for later: a pile driver, a cherry picker, a long-reach material handler with a grab, a wheel loader that scoops rubble into the truck, a mobile crusher. | built (the lead publishes) |
 | **R2 (owner round, 2026-12-25)** | The Customs House replaces the Customs Shed; every machine job can be won with explosives only too (22 jobs, two plans each, fair star lines). (Not the "more to break" round below, which is still to come.) | built (the lead publishes) |
 | **R3 (owner round, 2026-12-25)** | Never judged on the bang (masts); machines turn on the spot; North Stand rebuilt for the high-reach excavator; the machine audit (Gate Crasher → bulldozer, idle machines removed). (Not "the city answers" below, still to come.) | built (the lead publishes) |
+| **R5 (owner round, 2026-12-25)** | Act 2 "New Ground": 36 jobs in six chapters (Old Town, Shipyard, Flyovers, Quarry and Mine, Downtown, Night Strip), Act 1 / Act 2 on the Jobs list; points and time, the leaderboard by Score / Money / Time with totals and This device, no board replays (rgs-api migration 008); camera views for every machine and the tower crane; a compact job card; a Graphics menu; glass that breaks in a wave; floor plates that break up. No new machine (a winch tractor is the next candidate). | built (the lead publishes) |
 | **R1b — feel and fairness** | Left from the old R1: tune strengths and prices through the tuning panel; a stress view (joints coloured by load); a "what happened" line on a failed job; undo for the last placed tool; haptics. |
 | **R2 — more to break** | Ten more jobs across three districts (docklands warehouses, a stadium stand, a bridge, a water tower, a silo row, a car park, a cooling tower). New parts: curved walls and arches, trusses, cables as structure (suspension), reinforced concrete that hangs on its bars. New tools: thermite (slow cut), hydraulic jack (pushes), a second crane with a magnet. Ropes that wrap round corners. |
 | **R3 — the city answers** | The neighbours matter: cars, street lamps and bus shelters as breakable scenery with a damage bill; dust drifting with wind; fire in wood; a clean-up bonus for a tight pile; contracts with a client's wish ("leave the facade"). Three more times of day and weather (rain darkens concrete, fog). |

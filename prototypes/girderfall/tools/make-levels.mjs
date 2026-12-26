@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VEHICLES_ON } from '../js/rules/vehicles.js';
+import { ACTS, CHAPTERS2, JOBS2 } from './act2.mjs';            // R5: Act 2 (tools/act2.mjs)
 const FILE = join(dirname(fileURLToPath(import.meta.url)), '..', 'data', 'levels.json');
 const book = JSON.parse(readFileSync(FILE, 'utf8'));
 const old = Object.fromEntries(book.jobs.map(j => [j.id, j]));
@@ -218,7 +219,10 @@ const strip = ({ plain, machinesOnly, ...j }) => (VEHICLES_ON ? j : { ...j, ...(
 const live = list => list.filter(j => VEHICLES_ON || !j.machinesOnly).map(strip);
 const first = book.jobs.filter(j => !j.chapter || j.chapter === 'first').map(j => ({ ...j, chapter: 'first' }));
 // (budgets and star lines already tuned are kept: tools/tune-pars.mjs sets them)
-const jobs = [...first, ...live(JOBS).map(j => ({ budget: old[j.id]?.budget ?? 20000, par: old[j.id]?.par ?? [20000, 20000], ...j }))];
+// (a job's tuned numbers are kept: budget and star lines from tools/tune-pars.mjs, par time, floor and the few-explosives
+// line from tools/tune-times.mjs)
+const tuned = j => ({ budget: old[j.id]?.budget ?? 20000, par: old[j.id]?.par ?? [20000, 20000], ...j, ...Object.fromEntries(['parTime', 'timeFloor', 'fewTools'].filter(k => old[j.id]?.[k] != null).map(k => [k, old[j.id][k]])) });
+const jobs = [...first, ...live(JOBS).map(tuned), ...JOBS2.map(tuned)];
 // sites only the sandbox offers (no goal, no money): free to try anything on
 const SANDBOX = [
   { id: 'sb-towers', name: 'Skyscraper Yard', brief: 'Three glass towers, forty-eight, thirty and twenty storeys, with the whole fleet parked at their feet.', look: 'golden', half: 90, tall: 175,
@@ -226,6 +230,6 @@ const SANDBOX = [
       vehicles: VEHICLES_ON ? [{ id: 'digger', kind: 'excavator', at: [-12, 26], angle: -90 }, { id: 'dozer', kind: 'dozer', at: [-30, 26], angle: -60 }, { id: 'ball', kind: 'crawler', at: [30, 0], angle: 180 }, { id: 'robot', kind: 'robot', at: [-6, 10], angle: 180 }, { id: 'truck', kind: 'truck', at: [30, 30], angle: 180 }] : undefined },
     goals: [], tools: {}, camera: { yaw: 0.6, pitch: 0.1 } },
 ];
-book.chapters = live(CHAPTERS); book.jobs = jobs; book.sandbox = SANDBOX;
+book.acts = ACTS; book.chapters = [...live(CHAPTERS), ...CHAPTERS2]; book.jobs = jobs; book.sandbox = SANDBOX;
 writeFileSync(FILE, JSON.stringify(book, null, 1).replace(/\[\n\s+(-?[\d.]+),\n\s+(-?[\d.]+)\n\s+\]/g, '[$1, $2]').replace(/\[\n\s+(-?[\d.]+),\n\s+(-?[\d.]+),\n\s+(-?[\d.]+)\n\s+\]/g, '[$1, $2, $3]'));
-console.log(`${jobs.length} jobs in ${CHAPTERS.length} chapters`);
+console.log(`${jobs.length} jobs in ${CHAPTERS.length + CHAPTERS2.length} chapters`);

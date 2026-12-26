@@ -23,8 +23,15 @@ export function fracturePieces(size, mat, seed = 1, gen = 0) {
   return out;
 }
 
-/** Energy (J) a hit needs to break a part of this size. */
-export const breakEnergy = (size, mat) => (mat.tough ? mat.tough * (0.5 + size[0] * size[1] * size[2]) : Infinity);
+/** Energy (J) a hit needs to break a part of this size. By its volume — except a thin, wide slab (thinner than
+ *  1/30 of its middle side: a high-rise floor plate; a house's roof boards are not), which breaks by bending: thickness squared times its long side.
+ *  (R5, the owner on The Long Fall: "these flat rectangular pieces seem to be the toughest thing in the game" — a 14 m
+ *  floor plate needed 1.5 MJ, more than its own fall from 40 m gave it.) */
+export const breakEnergy = (size, mat) => {
+  if (!mat.tough) return Infinity;
+  const s = [...size].sort((a, b) => a - b), vol = s[0] * s[1] * s[2];
+  return mat.tough * (0.5 + (s[0] < s[1] * 0.035 ? Math.min(vol, s[0] * s[0] * s[2] * (mat.slab ?? 6)) : vol));
+};
 
 /** The two halves of a part cut across its long side at `where` (-0.5..0.5 along it). The cut is moved toward the middle
  *  as far as it must be for both halves to keep some length (a cutter stuck near a column's foot still cuts it), and the

@@ -32,11 +32,16 @@ export function makeQueue(level, book, seed) {
   return { pieces, situations };
 }
 
+/** Leaderboard ids carry the rules' round: R1 widened every level, so its runs go on fresh boards ("r1-plain-sunny42",
+ *  "r1-daily-20261227"); the server takes only this round's ids. */
+export const BOARD_ROUND = 'r1';
+export const boardId = (...parts) => `${BOARD_ROUND}-${parts.join('-')}`;
+
 /** Today's challenge in UTC: { date: 'YYYYMMDD', level (id), seed } — the same for everyone on that day. */
 export function dailyOf(book, now = new Date()) {
   const d = `${now.getUTCFullYear()}${String(now.getUTCMonth() + 1).padStart(2, '0')}${String(now.getUTCDate()).padStart(2, '0')}`;
   const s = seedOf(`daily-${d}`), level = book.levels[s % book.levels.length].id;
-  return { date: d, level, seed: s, key: `daily-${d}` };
+  return { date: d, level, seed: s, key: boardId('daily', d) };
 }
 /** A typed seed -> the words kept (lower case letters and numbers, up to 12) and its number. */
 export function cleanSeed(text) {

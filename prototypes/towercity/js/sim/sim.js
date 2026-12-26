@@ -2,12 +2,14 @@
 // give the same tower, bit for bit, on every device (fmath.js says how). Nothing here touches the page.
 //
 //   const sim = createSim({ level, book, data, tuning, seed });
-//   sim.act('drop' | 'turn' | 'finish');   // applied before the next step, and written to sim.log as [tick, code]
+//   sim.act('drop' | 'turn' | 'finish' | 'left' | 'right' | 'stop');   // applied before the next step, written to sim.log as [tick, code]
 //   const events = sim.step();               // one 1/60 s step -> what happened (for the picture and the sound)
 //   sim.state … sim.hash() … sim.result (when the run is over)
 //   replay(opts, log) -> the sim at the end (tests, and a later check of a leaderboard run)
 //
-// The parts: the crane (a swinging hook over the tower, the piece hanging under it); loose things (rigid.js: a dropped
+// The parts: the crane (a trolley the player drives along the jib, a hook that swings under it like a pendulum —
+// pushed by the trolley's starts and stops and by the wind, kept swinging at the level's own width — and the piece
+// hanging under it); loose things (rigid.js: a dropped
 // piece in the air or sliding, chunks that broke off); the tower (frame.js: every set piece a block, every joint
 // springs, a sway that rides the wind); and the city (rules/city.js: neighbours, upgrades, merges).
 import { sincos, rng, noise1, bitsHash, clamp, PI } from './fmath.js';
@@ -18,7 +20,8 @@ import { updateMerges, cityValue, neighbours } from '../rules/city.js';
 import { scoreRun } from '../rules/score.js';
 
 export const DT = 1 / 60, HZ = 60;
-export const CODES = { drop: 'd', turn: 't', finish: 'f' };
+export const CODES = { drop: 'd', turn: 't', finish: 'f', left: 'l', right: 'r', stop: 's' };
+const STEER = { left: -1, right: 1, stop: 0 };
 const TWO_PI = 2 * PI, SC = [0, 0];
 const MAX_TICKS = 60 * 60 * 30;                                   // (30 minutes: a run that long is stopped)
 
@@ -52,6 +55,35 @@ export function groundBoxes(level) {
   });
 }
 
+/** How much of a piece's side the wind reaches (0.25 .. 1): a piece standing right behind another one on the same
+ *  storey is in its lee, so a tower three pieces wide catches the wind of one face per storey, not three. (Without
+ *  this a wide tower would catch more wind the wider it got, and width would never pay.) The quarter that is left is
+ *  the pull on the lee side and the drag along the roof. */
+export function windExposure(set, dir = 1) {
+  const up = dir >= 0 ? -1 : 1, faces = [];
+  for (const p of set) for (const q of p.boxes) { const x = p.rest.x + q.ox, y = p.rest.y + q.oy; faces.push({ p, x0: x - q.hx, x1: x + q.hx, y0: y - q.hy, y1: y + q.hy }); }
+  const out = new Map();
+  for (const p of set) {
+    let shut = 0, tall = 0;
+    for (const a of faces) {
+      if (a.p !== p) continue;
+      tall += a.y1 - a.y0;
+      const face = up < 0 ? a.x0 : a.x1;                              // (the side the wind comes from)
+      const cover = [];
+      for (const b of faces) {
+        if (b.p === p) continue;
+        const back = up < 0 ? b.x1 : b.x0, d = (face - back) * -up;     // (how far upwind of the face the other box ends)
+        if (d < -0.5 || d > 1.2) continue;
+        const lo = Math.max(a.y0, b.y0), hi = Math.min(a.y1, b.y1); if (hi > lo) cover.push([lo, hi]);
+      }
+      cover.sort((m, n) => m[0] - n[0]);
+      let reach = -Infinity; for (const [lo, hi] of cover) { const from = Math.max(lo, reach); if (hi > from) { shut += hi - from; reach = hi; } }
+    }
+    out.set(p.id, tall > 0 ? clamp(1 - shut / tall, 0.25, 1) : 1);
+  }
+  return out;
+}
+
 export function createSim({ level, book, data, tuning: T, seed = 1 }) {
   const cell = data.cell, g = T.gravity;
   const W = createWorld({ gravity: g, iterations: 12 });
@@ -60,7 +92,10 @@ export function createSim({ level, book, data, tuning: T, seed = 1 }) {
   const S = {
     tick: 0, seed, level: level.id, pieces: new Map(), bonds: [], nextPiece: 1, nextBond: 1, merges: [],
     queueAt: 0, queue: queue.pieces, situations: queue.situations,
-    crane: { phase: 'lower', t: 0, piece: null, x: level.crane.x, y: 0, hookY: 0, turns: 0, lowered: 0, wait: 0, vx: 0, vy: 0 },
+    crane: { phase: 'lower', t: 0, piece: null, x: level.crane.x, y: 0, hookY: 0, turns: 0, lowered: 0, wait: 0, vx: 0, vy: 0,
+      // the trolley (tx, its speed tv, where the player steers it: -1 left, 0 stop, 1 right) and the swing under it (sx the
+      // hook's offset from the trolley, sv its speed); it starts at the end of a swing over the middle of the plot
+      tx: level.crane.x, tv: 0, steer: 0, sx: level.crane.swing * T.swingScale, sv: 0 },
     L: 0, Ld: 0, omega: 1, zeta: T.damping, wind: { G: 1, W: 0, v: level.wind.v10, top: 0 },
     damage: 0, lostCells: 0, brokenJoints: 0, dropped: 0, landed: 0, heightMax: 0, top: 0,
     over: null, endAt: 0, finishing: false, toppleAt: 0,
@@ -176,7 +211,8 @@ export function createSim({ level, book, data, tuning: T, seed = 1 }) {
     frame = buildFrame(fnodes, fb);
     if (!frame.ok) { frame = null; return; }
     const N = nodes.length, Fg = new Float64Array(3 * N), Fw = new Float64Array(3 * N);
-    for (let i = 0; i < N; i++) { Fg[3 * i + 1] = -nodes[i].mass * g; Fw[3 * i] = windUnit(nodes[i]); }
+    const exp = windExposure(nodes, level.wind.dir);
+    for (let i = 0; i < N; i++) { Fg[3 * i + 1] = -nodes[i].mass * g; Fw[3 * i] = windUnit(nodes[i]) * exp.get(nodes[i].id); }
     ug = frame.solve(Fg); uw = frame.solve(Fw);
     fg = act.map((_, i) => bondForces(frame, fnodes, fb, i, ug)); fw = act.map((_, i) => bondForces(frame, fnodes, fb, i, uw));
     solveSettle(fnodes, fb);
@@ -310,12 +346,30 @@ export function createSim({ level, book, data, tuning: T, seed = 1 }) {
     }
     return top;
   }
-  function hookX(t) {
-    const C = level.crane, sit = sitNow(), sd = sit ? book.situations[sit.kind] : null, sp = T.swingSpeed;
-    let x = C.x + C.sweep * sincos(TWO_PI * t / C.sweepPeriod + 0.7, SC)[0];
-    x += C.swing * T.swingScale * (sd?.swing ?? 1) * sincos(TWO_PI * t * sp / C.swingPeriod, SC)[0];
+  /** The trolley and the swing, one step. The trolley speeds up toward where it is steered (and stops at the ends of the
+   *  jib's reach); the hook is a pendulum under it: a start or a stop of the trolley swings it the other way, the wind
+   *  leans it, and a gentle push keeps it swinging at the level's own width (wider in a crane fault) so a hook never
+   *  stops dead and never swings wilder and wilder from one piece to the next. Only + - * / and sqrt: exact everywhere. */
+  function moveCrane(t) {
+    const C = S.crane, LC = level.crane, sit = sitNow(), sd = sit ? book.situations[sit.kind] : null;
+    const [lo, hi] = LC.reach || [LC.x - 10, LC.x + 10], vmax = T.trolleySpeed, acc = T.trolleyAccel;
+    // the trolley: toward its steering speed, never past an end (it brakes in time)
+    let want = C.steer * vmax;
+    const brake = C.tv * C.tv / (2 * acc);
+    if ((C.tv > 0 && C.tx + brake >= hi) || (C.tv < 0 && C.tx - brake <= lo)) want = 0;
+    if ((C.steer > 0 && C.tx >= hi) || (C.steer < 0 && C.tx <= lo)) want = 0;
+    const dv = clamp(want - C.tv, -acc * DT, acc * DT), a = dv / DT;
+    C.tv += dv; C.tx += C.tv * DT;
+    if (C.tx < lo) { C.tx = lo; C.tv = 0; } else if (C.tx > hi) { C.tx = hi; C.tv = 0; }
+    // the swing
+    const w = TWO_PI * T.swingSpeed / LC.swingPeriod, w2 = w * w, A = LC.swing * T.swingScale * (sd?.swing ?? 1);
+    const lean = 0.35 * T.windPiece * S.wind.W;                       // (the wind leans the hanging piece a little)
+    const off = C.sx - lean, amp = Math.sqrt(off * off + C.sv * C.sv / w2);
+    const pump = A > 0 && amp > 1e-6 ? T.swingKeep * w * (A - amp) / A : -T.swingKeep * w;
+    const sa = -w2 * off + 2 * pump * C.sv - a;
+    C.sv += sa * DT; C.sx += C.sv * DT;
+    let x = C.tx + C.sx;
     if (sd?.jerk) x += sd.jerk * noise1(seed ^ 0xfa17, t / 0.55);
-    x += 0.35 * T.windPiece * S.wind.W;                               // (the wind pushes the hanging piece a little)
     return x;
   }
   function nextPiece(events) {
@@ -329,16 +383,18 @@ export function createSim({ level, book, data, tuning: T, seed = 1 }) {
   }
   function craneStep(t, events) {
     const C = S.crane, p = C.piece ? S.pieces.get(C.piece) : null;
+    C.hxPrev = C.hx ?? C.tx + C.sx; C.hx = moveCrane(t);
+    if (!p) C.x = C.hx;
     if (C.phase === 'wait') {
       if (!W.bodies.some(b => b.kind === FREE && b.dropped && !b.done)) { C.wait += DT; if (C.wait >= T.nextAfter) { C.wait = 0; nextPiece(events); } }
       return;
     }
     if (C.phase === 'none' || !p) return;
-    const span = level.crane.sweep + level.crane.swing * T.swingScale + 10, top = topOf(level.crane.x - span, level.crane.x + span);
+    const reach = level.crane.reach || [level.crane.x - 10, level.crane.x + 10], top = topOf(reach[0] - 6, reach[1] + 6);
     const target = top + T.clearance + p.h + T.rope;                    // hook height: the piece's bottom clearance above the top
     if (!C.hookY) C.hookY = target + 12;
     C.hookY += clamp(target - C.hookY, -9 * DT, 8 * DT);
-    const x = hookX(t), xPrev = hookX(t - DT), lower = C.phase === 'lower' ? Math.max(0, 1 - C.lowered / 0.8) : 0;
+    const x = C.hx, xPrev = C.hxPrev, lower = C.phase === 'lower' ? Math.max(0, 1 - C.lowered / 0.8) : 0;
     const y = C.hookY - T.rope - (p.h - p.shape.cy) + lower * lower * 10;
     C.vx = (x - xPrev) / DT; C.vy = C.phase === 'lower' ? -20 * lower / 0.8 : (y - C.y) / DT;
     C.x = x; C.y = y; p.pose.x = x; p.pose.y = y; p.pose.a = 0;
@@ -440,6 +496,7 @@ export function createSim({ level, book, data, tuning: T, seed = 1 }) {
     for (const a of pending.splice(0)) {
       if (a === 'drop') dropNow(events);
       else if (a === 'turn') turnNow(events);
+      else if (a in STEER) S.crane.steer = STEER[a];
       else if (a === 'finish' && !S.finishing) { S.finishing = true; const C = S.crane; if (C.piece && C.phase !== 'wait') { const p = S.pieces.get(C.piece); p.state = 'unused'; C.piece = null; } C.phase = 'none'; events.push({ type: 'finish' }); }
     }
     if (S.tick === 0) nextPiece(events);
@@ -512,7 +569,7 @@ export function createSim({ level, book, data, tuning: T, seed = 1 }) {
   sim.cityPieces = cityPieces;
   sim.bonds = () => act;
   sim.loose = () => W.bodies.filter(b => b.kind === FREE && !b.done);
-  sim.hook = () => { const C = S.crane; return C.piece ? { piece: S.pieces.get(C.piece), x: C.x, y: C.y, hookY: C.hookY, phase: C.phase, t: C.t, left: Math.max(0, T.autoDrop - C.t) } : { piece: null, x: C.x, hookY: C.hookY, phase: C.phase }; };
+  sim.hook = () => { const C = S.crane, tr = { tx: C.tx, tv: C.tv, steer: C.steer, reach: level.crane.reach }; return C.piece ? { piece: S.pieces.get(C.piece), x: C.x, y: C.y, hookY: C.hookY, phase: C.phase, t: C.t, left: Math.max(0, T.autoDrop - C.t), ...tr } : { piece: null, x: C.x, hookY: C.hookY, phase: C.phase, ...tr }; };
   sim.upcoming = (n = 3) => S.queue.slice(S.queueAt + (S.crane.piece ? 1 : 0), S.queueAt + (S.crane.piece ? 1 : 0) + n);
   sim.situation = () => { const s = sitNow(); return s ? { ...s, ...book.situations[s.kind], left: s.at + s.n - S.queueAt } : null; };
   sim.city = () => cityValue(cityPieces(), data, S.merges);
@@ -528,7 +585,7 @@ export function createSim({ level, book, data, tuning: T, seed = 1 }) {
     return { tilt: top.pose.a * 180 / PI, balance: (mx - mid) / half, com: mx, lo, hi };
   };
   sim.hash = () => {
-    const v = [S.tick, S.L, S.Ld, S.damage, S.queueAt, S.bonds.length, S.bonds.filter(b => b.broken).length];
+    const v = [S.tick, S.L, S.Ld, S.damage, S.queueAt, S.bonds.length, S.bonds.filter(b => b.broken).length, S.crane.tx, S.crane.tv, S.crane.sx, S.crane.sv];
     for (const p of S.pieces.values()) v.push(p.id, p.pose.x, p.pose.y, p.pose.a, p.state === 'set' ? 1 : p.state === 'lost' ? 2 : 3);
     for (const b of W.bodies) if (b.kind === FREE) v.push(b.x, b.y, b.a, b.vx, b.vy, b.w);
     return bitsHash(v);

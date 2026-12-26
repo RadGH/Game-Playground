@@ -105,12 +105,14 @@ export function openHelp(app) {
     id: 'help', title: 'How to play', size: 'wide', cls: 'll-help',
     render(body) {
       body.innerHTML = `<ul class="ll-helplist">
-        ${line('drop', 'Drop', touch ? 'Tap the picture (or Drop) to let go of the piece. It falls straight down, carrying a little of the swing.' : pad ? 'Press A to let go of the piece.' : 'Press Space (or click the picture) to let go of the piece.')}
+        ${line('crane', 'Move the crane', `${touch ? 'Drag sideways on the picture and the trolley follows your finger, or hold the arrows at the sides.' : pad ? 'The left stick or the d-pad drives the trolley along the crane arm.' : 'Hold A or D (or the arrow keys) to drive the trolley along the crane arm, or drag sideways with the mouse.'} It reaches the whole plot every time. The hook swings under it: a quick start or stop swings it harder, and it settles back after a few swings. The faint line under the trolley marks the middle of the swing.`)}
+        ${line('drop', 'Drop', touch ? 'Tap the picture (or Drop) to let go of the piece. It falls straight down, carrying a little of the swing: let go at the end of a swing for a precise drop.' : pad ? 'Press A to let go of the piece. Let go at the end of a swing for a precise drop.' : 'Press Space (or click the picture) to let go of the piece. Let go at the end of a swing for a precise drop.')}
+        ${line('levels', 'Build wide, then tall', 'A wide base stands up to the wind far better: pieces behind others on the same storey are sheltered from it, and the tower gets stiffer with every column. A tower one or two pieces wide sways and tips long before the pieces run out.')}
         ${line('turn', 'Turn', `${touch ? 'Turn' : pad ? 'X' : 'Q'} turns the piece on the hook a quarter turn.`)}
         ${line('tilt', 'Keep it level', 'A piece that has just landed slides on a slope. Watch the tilt and the balance: past the edge of the footing the tower tips.')}
         ${line('wind', 'Wind', 'It grows with height and comes in gusts. The tower sways; dampers calm it, cores and trusses stiffen it.')}
         ${line('stress', 'Stress', `${touch ? 'Stress' : pad ? 'Y' : 'X'} shows how hard every joint works. ${touch ? 'Tap' : 'Click'} a part for its numbers.`)}
-        ${line('up', 'Look down', touch ? 'Drag the picture down to look at the lower floors; Back to the top returns.' : pad ? 'The right stick looks down; RB comes back.' : 'Scroll, or the arrow keys, to look down; T comes back.')}
+        ${line('up', 'Look round', touch ? 'Drag up or down to look at the lower floors; Back to the top returns. Pinch to zoom in or out.' : pad ? 'The right stick looks down; RB comes back.' : 'Scroll, or the Up and Down keys, to look down; T comes back. Ctrl + scroll (or + and -) zooms.')}
         ${line('flag', 'Finish', 'Score the tower when you like (☰ → Finish). A tower that comes down scores what is left standing.')}
       </ul>
       <h3 class="ll-h3">Neighbours</h3>

@@ -91,6 +91,9 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }) } =
   const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1, 6), ropeMat); crane.add(rope);
   const block = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.3, 0.8), new THREE.MeshStandardMaterial({ map: T.steelGrey.map, color: 0xe8b020, roughness: 0.5, metalness: 0.4 })); block.castShadow = true; crane.add(block);
   const slings = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1, 5), ropeMat); crane.add(m); return m; });
+  // the plumb line: a faint line straight down from the trolley to the top of the tower — where the swing is centred
+  const plumbMat = new THREE.MeshBasicMaterial({ color: 0xfff0c8, transparent: true, opacity: 0.22, depthWrite: false }), plumb = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 1), plumbMat); plumb.renderOrder = 14; crane.add(plumb);
+  const JIB = 70; let jibAt = 28, jibLen = JIB;
   const between = (m, a, b) => { const d = new THREE.Vector3().subVectors(b, a), L = d.length(); m.position.copy(a).addScaledVector(d, 0.5); m.scale.set(1, L, 1); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); };
 
   // ---- effects: dust puffs, flying chips, splashes, wind streaks (pooled; nothing compiled mid-game)
@@ -148,8 +151,12 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }) } =
     for (const m of M.lit) m.emissiveIntensity = look.glow;
     for (const m of world.lit) m.emissiveIntensity = m.userData.lamp ? look.glow * 2.4 : look.glow * 0.9;
     for (const [id, o] of view.meshes) { scene.remove(o.g); } view.meshes.clear(); signs.forEach(s => scene.remove(s.g)); signs.clear();
-    crane.position.set((lv.crane?.x || 0) - 40, 0, -10);
-    view.follow = { y: 20, x: lv.crane?.x || 0, off: 0, user: false };
+    // the mast stands left of the plot; the jib reaches past its far end (the trolley runs the whole plot)
+    const reach = lv.crane?.reach || [(lv.crane?.x || 0) - 12, (lv.crane?.x || 0) + 12];
+    crane.position.set(reach[0] - 14, 0, -10);
+    const j0 = -12, j1 = reach[1] - crane.position.x + 8; jibLen = j1 - j0; jibAt = (j0 + j1) / 2;
+    jib.scale.x = jibLen / JIB; jibMat.map.repeat.set(jibLen / 2.33, 1); counter.position.x = -10;
+    view.follow = { y: 20, x: lv.crane?.x || 0, off: 0, user: false, w: 36 }; view.zoom = 1;
     for (const c of world.clouds) c.visible = view.gfx.clouds !== false;
     view.resize();
   };
@@ -218,12 +225,29 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }) } =
     renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); camera.aspect = W / Math.max(1, H);
     camera.updateProjectionMatrix(); composer?.setSize(W * dpr, H * dpr);
     // the play area between the bars: wide enough for the swing, tall enough to see the top and the hook
-    const playH = Math.max(1, H - r.top - r.bottom) / H, need = Math.max(38 / camera.aspect, 62);
-    viewH = need / Math.max(0.55, playH); view.playOffset = (r.bottom - r.top) / 2 / H;
+    const playH = Math.max(1, H - r.top - r.bottom) / H; playFrac = Math.max(0.55, playH);
+    viewH = Math.max((view.follow?.w || 36) / camera.aspect, 62) / playFrac * (view.zoom || 1); view.playOffset = (r.bottom - r.top) / 2 / H;
   };
+  let playFrac = 1;
+  /** The span to keep in view [x0, x1]: what stands, the trolley's reach round where it is now, never less than 36 m. */
+  function sceneSpan(sim) {
+    const h = sim.hook(), sw = level?.crane?.swing || 3, tx = h.tx ?? h.x ?? 0, pw = h.piece ? h.piece.w / 2 : 2;
+    let x0 = tx - sw - pw, x1 = tx + sw + pw;
+    for (const p of sim.state.pieces.values()) { if (p.state !== 'set' || p.base) continue; for (const q of p.boxes) { const x = p.pose.x + q.ox; if (x - q.hx < x0) x0 = x - q.hx; if (x + q.hx > x1) x1 = x + q.hx; } }
+    const r = level?.crane?.reach; if (r) { x0 = Math.max(x0, r[0] - 8); x1 = Math.min(x1, r[1] + 8); }
+    const mid = (x0 + x1) / 2; if (x1 - x0 < 26) { x0 = mid - 13; x1 = mid + 13; }
+    return [x0, x1];
+  }
+  /** The player's zoom: 1 = the framing above; pinch / Ctrl + wheel / + - change it (0.55 close .. 1.8 far). */
+  view.zoom = 1;
+  view.zoomBy = k => { view.zoom = Math.min(1.8, Math.max(0.55, view.zoom * k)); };
+  view.zoomNow = () => view.zoom;
+  /** A screen x -> the world x at the crane's depth, on the line through the middle of the view (a sideways drag). */
+  const zPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), hitV = new THREE.Vector3();
+  view.worldX = (sx, sy = H / 2) => { ndc.set((sx / W) * 2 - 1, -(sy / H) * 2 + 1); ray.setFromCamera(ndc, camera); return ray.ray.intersectPlane(zPlane, hitV) ? hitV.x : 0; };
 
   // ---- picking (the stress overlay's inspect)
-  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+  const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();   // (worldX above uses these too: only once the page runs, after this line)
   view.pick = (x, y) => {
     ndc.set((x / W) * 2 - 1, -(y / H) * 2 + 1); ray.setFromCamera(ndc, camera);
     const list = [...view.meshes.values()].filter(o => o.state === 'set').map(o => o.g); const hit = ray.intersectObjects(list, true)[0];
@@ -248,16 +272,24 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }) } =
     // crane
     const h = sim.hook(), hx = h.x ?? 0, hy = h.hookY || (S.top + 20);
     const jy = hy + 4; mast.position.set(0, jy / 2, 0); mast.scale.y = jy / 200; mastMat.map.repeat.set(1, jy / 2.2);
-    jib.position.set(28, jy + 1.1, 0); cab.position.set(2.6, jy - 1.4, 0); counter.position.set(-10, jy + 0.2, 0);
-    const tx = hx - crane.position.x, tz = -crane.position.z; trolley.position.set(tx, jy, tz);
-    const blockY = hy - crane.position.y; block.position.set(tx, blockY + 0.6, tz);
-    between(rope, new THREE.Vector3(tx, jy - 0.3, tz), new THREE.Vector3(tx, blockY + 1.2, tz));
+    jib.position.set(jibAt, jy + 1.1, 0); cab.position.set(2.6, jy - 1.4, 0); counter.position.set(-10, jy + 0.2, 0);
+    // the trolley where the player has driven it, the hook block where the swing has carried it (the rope leans)
+    const tz = -crane.position.z, trx = (h.tx ?? hx) - crane.position.x, tx = hx - crane.position.x; trolley.position.set(trx, jy, tz);
+    const blockY = hy - crane.position.y; block.position.set(tx, blockY + 0.6, tz); block.rotation.z = Math.atan2(tx - trx, jy - blockY) * 0.6;
+    between(rope, new THREE.Vector3(trx, jy - 0.3, tz), new THREE.Vector3(tx, blockY + 1.2, tz));
+    const pTop = Math.max(0, S.top) - crane.position.y, pLen = Math.max(0.1, blockY - 1 - pTop);
+    plumb.visible = sim.hook().phase !== 'none' && view.plumbOn !== false; plumb.position.set(trx, pTop + pLen / 2, DEPTH / 2 + 0.5 + tz); plumb.scale.y = pLen;
     const hp = h.piece ? view.meshes.get(h.piece.id) : null;
     slings.forEach((s, i) => { s.visible = !!hp; if (!hp) return; const p = h.piece, top = hp.g.position.y + p.h - p.shape.cy - crane.position.y; between(s, new THREE.Vector3(tx, blockY, tz), new THREE.Vector3(hp.g.position.x - crane.position.x + (i % 2 ? 1 : -1) * Math.min(3, p.w / 2 - 0.5), top, (i < 2 ? -1 : 1) * 5 + tz)); });
     if (!hp) block.position.y = blockY + 0.6;
     // camera
-    const F = view.follow, top = Math.max(6, S.top), focus = Math.max(viewH * 0.24 - (level?.lostBelow ? 10 : 0), top + viewH * 0.1) + F.off;   // (the top a little above the middle; the ground may show below)
-    F.y += (focus - F.y) * Math.min(1, dt * (F.user ? 10 : 2.5)); F.x += ((level?.crane?.x || 0) - F.x) * Math.min(1, dt * 2);
+    // how wide to look: the tower as built and where the trolley can swing the hook (at least 36 m, at most the plot and
+    // a margin): the view zooms out as the tower widens, and the player's own zoom (pinch, Ctrl + wheel) on top
+    const F = view.follow, ext = sceneSpan(sim), wantW = (ext[1] - ext[0]) + 10, wantX = (ext[0] + ext[1]) / 2;
+    F.w += (wantW - F.w) * Math.min(1, dt * 1.5); F.x += (wantX - F.x) * Math.min(1, dt * 1.2);
+    viewH = Math.max(F.w / camera.aspect, 62) / playFrac * view.zoom;
+    const top = Math.max(6, S.top), focus = Math.max(viewH * 0.24 - (level?.lostBelow ? 10 : 0), top + viewH * 0.1) + F.off;   // (the top a little above the middle; the ground may show below)
+    F.y += (focus - F.y) * Math.min(1, dt * (F.user ? 10 : 2.5));
     const dist = viewH / 2 / Math.tan(camera.fov * Math.PI / 360), yaw = 0.17, pitch = 0.05, sh = shake > 0 && view.shakeOn !== false ? shake * 0.6 : 0;
     const cy = F.y - viewH * (view.playOffset || 0);
     camera.position.set(F.x + Math.sin(yaw) * dist + (Math.random() - 0.5) * sh, cy + Math.sin(pitch) * dist + (Math.random() - 0.5) * sh, Math.cos(yaw) * dist);

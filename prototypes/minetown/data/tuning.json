@@ -1,0 +1,18 @@
+{
+  "_note": "Mine Town's feel numbers (shared/tune.js: the ` key opens the panel). Read through the live object every time they are used.",
+  "walkSpeed": { "value": 3.4, "min": 1.5, "max": 7, "step": 0.1, "label": "Walk speed", "group": "Miner", "unit": "tiles/s" },
+  "climbSpeed": { "value": 2.8, "min": 1, "max": 6, "step": 0.1, "label": "Climb speed", "group": "Miner", "unit": "tiles/s" },
+  "gravity": { "value": 32, "min": 10, "max": 60, "step": 1, "label": "Gravity", "group": "Miner", "unit": "tiles/s²" },
+  "digBase": { "value": 0.5, "min": 0.15, "max": 1.5, "step": 0.05, "label": "Dig time, softest rock", "group": "Digging", "unit": "s", "note": "Times hardness to the power 1.35, over the pick's power." },
+  "oreHard": { "value": 1.25, "min": 1, "max": 2, "step": 0.05, "label": "Ore is this much slower", "group": "Digging", "unit": "x" },
+  "pickupRate": { "value": 8, "min": 2, "max": 20, "step": 1, "label": "Lumps picked up", "group": "Miner", "unit": "/s" },
+  "fallSpeed": { "value": 9, "min": 3, "max": 20, "step": 1, "label": "Lumps fall at", "group": "Lumps", "unit": "tiles/s" },
+  "beltSpeed": { "value": 2, "min": 0.5, "max": 6, "step": 0.1, "label": "Belt speed", "group": "Lumps", "unit": "tiles/s" },
+  "chuteSpeed": { "value": 5, "min": 1, "max": 10, "step": 0.5, "label": "Chute speed", "group": "Lumps", "unit": "tiles/s" },
+  "pileCap": { "value": 8, "min": 3, "max": 16, "step": 1, "label": "Lumps a tile holds", "group": "Lumps", "unit": "" },
+  "priceMult": { "value": 1, "min": 0.5, "max": 3, "step": 0.05, "label": "Selling prices", "group": "Town", "unit": "x" },
+  "costMult": { "value": 1, "min": 0.3, "max": 3, "step": 0.05, "label": "Coin costs", "group": "Town", "unit": "x" },
+  "creakScale": { "value": 1, "min": 0.3, "max": 3, "step": 0.1, "label": "Warning time before a fall", "group": "Hazards", "unit": "x" },
+  "heatFrom": { "value": 150, "min": 100, "max": 220, "step": 5, "label": "Heat starts at row", "group": "Hazards", "unit": "" },
+  "dayLength": { "value": 420, "min": 60, "max": 1200, "step": 30, "label": "A day lasts", "group": "World", "unit": "s" }
+}

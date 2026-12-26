@@ -4,6 +4,7 @@ import { fmt } from '../../../../shared/format.js';
 import { icon } from './icons.js';
 import { HINTS } from '../input.js';
 import { shapeOf } from '../sim/sim.js';
+import { freeKey } from '../save.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const n0 = v => fmt(Math.round(v || 0), { decimals: 0 });
@@ -41,6 +42,8 @@ export function createScreens(app) {
       </div>
       <div class="ll-sit" data-sit hidden></div>
       <div class="ll-float" data-float></div>
+      <button type="button" class="ll-steer ll-steer-l" data-steer="-1" aria-label="Move the crane left (hold)">${icon('back', 28)}<kbd data-key="left"></kbd></button>
+      <button type="button" class="ll-steer ll-steer-r" data-steer="1" aria-label="Move the crane right (hold)">${icon('next', 28)}<kbd data-key="right"></kbd></button>
       <button type="button" class="ll-pill ll-backup" data-act="top" hidden>${icon('up', 18)}<span>Back to the top</span><kbd data-key="top"></kbd></button>
       <div class="ll-legend" data-legend hidden></div>
       <footer class="ll-bottom">
@@ -60,6 +63,13 @@ export function createScreens(app) {
     const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
     app.act(b.dataset.act, { ...b.dataset, from: 'ui' });
   });
+  // the trolley arrows: held, not clicked (a press drives the crane until the finger lifts)
+  for (const b of root.querySelectorAll('[data-steer]')) {
+    const dir = Number(b.dataset.steer), off = e => { if (b.dataset.on) { delete b.dataset.on; app.steerBtn(0); } e?.preventDefault?.(); };
+    b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { /* old browser */ } b.dataset.on = '1'; app.steerBtn(dir); });
+    b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  }
   const S = { dev: 'mouse', last: {} };
 
   S.show = mode => {
@@ -102,7 +112,7 @@ export function createScreens(app) {
   // ---- levels
   S.levels = () => {
     const card = lv => {
-      const best = app.save.best[`free-${lv.id}`]?.height, shot = `art/levels/${lv.id}.webp`;
+      const best = app.save.best[freeKey(lv.id)]?.height, shot = `art/levels/${lv.id}.webp`;
       return `<article class="ll-lcard" data-act="free" data-level="${lv.id}" aria-label="Play ${esc(lv.name)}">
         <div class="ll-lshot" style="background-image:url('${shot}')"></div>
         <div class="ll-lbody"><h3>${esc(lv.name)}</h3><p>${esc(lv.blurb)}</p>

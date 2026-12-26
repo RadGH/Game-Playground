@@ -17,8 +17,8 @@ import { createReporter, openReport } from '../../../uikit/js/report.js';
 import { openLagReport } from '../../../uikit/js/lagreport.js';
 import { applyTheme } from '../../../uikit/js/theme.js';
 import { createSim, DT } from './sim/sim.js';
-import { createBuilder } from './rules/autobuild.js';
-import { dailyOf, cleanSeed } from './sim/queue.js';
+import { createBuilder, steerTo } from './rules/autobuild.js';
+import { dailyOf, cleanSeed, boardId } from './sim/queue.js';
 import { createView } from './render/view.js';
 import { createScreens, pieceIcon } from './ui/screens.js';
 import { openMenu, openSettings, openHelp } from './ui/menu.js';
@@ -28,7 +28,7 @@ import { createInput } from './input.js';
 import { createAudio } from './audio/audio.js';
 import { createSaves, recordRun } from './save.js';
 
-const BUILD = 'r0';
+const BUILD = 'r1';
 const THEME = { bg: '#121722', shade: 'rgba(8, 11, 18, .62)', panel: '#1b2230', panel2: '#252e3f', line: '#38445a', ink: '#f3efe6', dim: '#a8b1c2', accent: '#ffb547', accentInk: '#1d1200',
   good: '#59d98a', bad: '#ff6a55', focus: '#8fd3ff', radius: '14px', font: "'Barlow', system-ui, sans-serif", head: "'Barlow Condensed', 'Barlow', system-ui, sans-serif" };
 const coarse = matchMedia('(pointer: coarse)').matches;
@@ -85,16 +85,16 @@ async function boot() {
   app.startRun = ({ level, seed = null, seedKey = null, mode = 'free', board = null, key = null } = {}) => {
     const lv = levelOf(level);
     if (mode === 'daily') { seed ??= app.daily.seed; board ??= app.daily.key; }
-    else if (mode === 'seed') { const c = cleanSeed(seedKey); if (!c) return false; seed = c.seed; seedKey = c.key; board = `${lv.id}-${c.key}`; app.save.last = { level: lv.id, seed: c.key }; }
+    else if (mode === 'seed') { const c = cleanSeed(seedKey); if (!c) return false; seed = c.seed; seedKey = c.key; board = boardId(lv.id, c.key); app.save.last = { level: lv.id, seed: c.key }; }
     else { seed ??= (Math.random() * 4294967296) >>> 0; app.save.last = { level: lv.id }; }
     const tuning = { ...T };
     app.run = { level: lv, seed, seedKey, mode, board, tuning, at: Date.now(), tuned: app.tuned(), title: mode === 'daily' ? `Daily challenge · ${lv.name}` : mode === 'seed' ? `${lv.name} · seed “${seedKey}”` : `${lv.name} · free play` };
     app.sim = createSim({ level: lv, book, data, tuning, seed });
     app.city = app.sim.city(); app.sim.upg = new Map();
-    app.overlay = false; screens.stressBtn(false); screens.part(null); screens.result(null);
+    app.overlay = false; screens.stressBtn(false); screens.part(null); screens.result(null); app.steer = { keys: 0, pad: 0, btn: 0, aim: null };
     view.overlay = false; view.setLevel(lv); view.snapTop();
     app.mode = 'play'; screens.show('play'); view.resize(); app.persist(); acc = 0;
-    if (!app.save.helped) { app.save.helped = true; app.persist(); setTimeout(() => toast(screens.dev === 'touch' ? 'Tap to drop the piece when it is over the slab' : screens.dev === 'pad' ? 'Press A to drop the piece when it is over the slab' : 'Press Space to drop the piece when it is over the slab', 'good', 4200), 900); }
+    if (!app.save.helped) { app.save.helped = true; app.persist(); setTimeout(() => toast(screens.dev === 'touch' ? 'Drag sideways to move the crane, tap to drop the piece' : screens.dev === 'pad' ? 'Left stick moves the crane, A drops the piece' : 'A and D move the crane, Space drops the piece', 'good', 4600), 900); }
     return true;
   };
   function refreshCity() {
@@ -180,7 +180,7 @@ async function boot() {
       case 'title': audio.tick(); windows.closeAll(); return app.go('title');
       case 'free': audio.tick(); return app.startRun({ level: d.level, mode: 'free' });
       case 'seed': return askText({ title: 'Play a seed', text: 'Letters and numbers, up to 12. The same level and seed give everyone the same pieces, storms and wind: share it to race a friend.', value: app.save.last.seed || '', placeholder: 'e.g. sunny42', maxLength: 24 }).then(t => { const c = cleanSeed(t); if (c) app.startRun({ level: d.level, seedKey: c.key, mode: 'seed' }); else if (t) toast('A seed needs at least one letter or number'); });
-      case 'board': audio.tick(); windows.find('menu')?.close(); return openBoard(app, d.board || (d.level ? `${d.level}-${app.save.last.level === d.level && app.save.last.seed ? app.save.last.seed : 'open'}` : app.run?.board || app.daily.key));
+      case 'board': audio.tick(); windows.find('menu')?.close(); return openBoard(app, d.board || (d.level ? boardId(d.level, app.save.last.level === d.level && app.save.last.seed ? app.save.last.seed : 'open') : app.run?.board || app.daily.key));
       case 'again': { const R = app.run; if (!R) return false; audio.tick(); return app.startRun({ level: R.level.id, seed: R.mode === 'free' ? null : R.seed, seedKey: R.seedKey, mode: R.mode, board: R.board }); }
       case 'restart': return app.act('again');
       case 'help': return openHelp(app);
@@ -204,6 +204,16 @@ async function boot() {
       default: return false;
     }
   };
+  // ---- the trolley: held keys, the pad, the on-screen arrows (a direction) or a sideways drag (a place to go)
+  app.steer = { keys: 0, pad: 0, btn: 0, aim: null };
+  app.steerBtn = dir => { app.steer.btn = dir; if (dir) audio.unlock(); };
+  /** Before each step of a run: turn what the player holds into the crane's left / right / stop (written to the log). */
+  function steerStep(S) {
+    const st = app.steer, dir = st.btn || st.keys || st.pad;
+    if (dir) { if (S.state.crane.steer !== dir) S.act(dir < 0 ? 'left' : 'right'); return; }
+    if (st.aim != null) { steerTo(S, T, st.aim); return; }
+    if (S.state.crane.steer !== 0) S.act('stop');
+  }
   function tap(x, y) {
     if (!canPlay()) return;
     if (app.overlay) { const id = view.pick(x, y); app.part = id; showPart(); return; }
@@ -217,7 +227,8 @@ async function boot() {
     screens.part({ name: p.base ? data.base[p.kind.slice(5)]?.name || 'Foundation' : k.name, sub: p.base ? 'Where the tower stands' : k.blurb, icon: p.base ? '' : pieceIcon(data, p.kind, p.turns, 12), mass: p.mass, worst: joints[0]?.ratio || 0, joints: joints.slice(0, 4),
       tension: T.jointTension * (p.strength || 1), pop: v?.pop || 0, jobs: v?.jobs || 0, beauty: v?.beauty || 0, base: { pop: k?.pop || 0, jobs: k?.jobs || 0 }, upgrades: v?.upgrades || [], merge: v?.merge?.name || null });
   }
-  const input = app.input = createInput({ canvas, active: () => (inRun() && !overlay()), act: (n, d) => app.act(n, d), onTap: tap, onLook: (dy) => { const k = view.camera ? 0.12 : 0.1; view.scrollBy(dy * k); }, onDevice: d => screens.setDevice(d) });
+  const input = app.input = createInput({ canvas, active: () => (inRun() && !overlay()), act: (n, d) => app.act(n, d), onTap: tap, onLook: (dy) => { const k = view.camera ? 0.12 : 0.1; view.scrollBy(dy * k * view.zoomNow()); }, onDevice: d => screens.setDevice(d),
+    onSteer: (src, dir) => { app.steer[src] = dir; }, onAim: x => { app.steer.aim = x == null ? null : view.worldX(x); }, onZoom: k => view.zoomBy(k) });
   screens.setDevice(coarse ? 'touch' : 'mouse');
   addEventListener('pointerdown', () => audio.unlock(), true);
   createPadNav({ layers: `${SHARED_LAYERS}, .uk-win`, busy: () => canPlay(), back: () => { const w = windows.top(); if (w) { w.close(); return true; } if (app.mode === 'levels') { app.act('title'); return true; } return false; } });
@@ -240,7 +251,7 @@ async function boot() {
       const running = !document.hidden && (app.run ? !overlay() && !S.result || (S.result && !screens.cardOpen()) : true);
       if (running && !S.result) {
         acc += dt; let n = 0;
-        while (acc >= DT && n < 6) { view.capture(); onEvents(S.step()); acc -= DT; n++; }
+        while (acc >= DT && n < 6) { if (canPlay()) steerStep(S); view.capture(); onEvents(S.step()); acc -= DT; n++; }
         if (n === 6) acc = 0;
         view.sync(S);
       } else if (!app.run && S) { acc += dt; while (acc >= DT) { view.capture(); S.step(); acc -= DT; } view.sync(S); }
@@ -272,7 +283,8 @@ function eyeState() {
   const h = S.hook(), b = S.balance();
   return {
     mode: app.mode, build: BUILD, run: app.run ? { level: app.run.level.id, mode: app.run.mode, board: app.run.board, seed: app.run.seed } : null,
-    tick: S.state.tick, top: r1(S.state.top), damage: S.state.damage, placed: S.cityPieces().length, queueAt: S.state.queueAt, hook: { phase: h.phase, x: r1(h.x || 0), kind: h.piece?.kind || null },
+    tick: S.state.tick, top: r1(S.state.top), damage: S.state.damage, placed: S.cityPieces().length, queueAt: S.state.queueAt, hook: { phase: h.phase, x: r1(h.x || 0), tx: r1(h.tx || 0), kind: h.piece?.kind || null },
+    width: (() => { const ps = S.cityPieces(); return ps.length ? r1(Math.max(...ps.map(p => p.pose.x + p.w / 2)) - Math.min(...ps.map(p => p.pose.x - p.w / 2))) : 0; })(), zoom: app.view?.zoomNow(),
     wind: r1(S.state.wind.top), tilt: r1(b.tilt), balance: Math.round(b.balance * 100) / 100, overlay: app.overlay, result: S.result ? { points: S.result.points, height: S.result.height, reason: S.result.reason } : null,
     city: app.city ? { pop: app.city.pop, jobs: app.city.jobs, beauty: app.city.beauty, merges: app.city.merges } : null, windows: app.windows?.count() || 0, quality: app.view?.quality, draws: app.view?.stats.draws, log: S.log.length,
   };

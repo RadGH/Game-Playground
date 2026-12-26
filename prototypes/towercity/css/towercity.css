@@ -113,7 +113,7 @@ body.ll-nohints kbd, body[data-device="touch"] kbd { display: none; }
 .ll-fl.good { color: #a8f0c0; }
 .ll-fl.bad { color: #ffb3a8; }
 .ll-ft { position: absolute; left: 8px; top: calc(122px + var(--ll-safe-t)); padding: 3px 8px; border-radius: 8px; background: rgba(0, 0, 0, .55); font: 12px ui-monospace, monospace; }
-.ll-part { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(118px + var(--ll-safe-b)); width: min(460px, calc(100% - 20px)); max-height: 46vh; overflow-y: auto; box-sizing: border-box; padding: 12px 14px; border-radius: 16px; background: rgba(22, 28, 42, .95); border: 1px solid var(--ll-line); box-shadow: 0 12px 30px rgba(0, 0, 0, .4); }
+.ll-part { position: absolute; left: 50%; transform: translateX(-50%); top: calc(122px + var(--ll-safe-t)); width: min(460px, calc(100% - 20px)); max-height: 38vh; overflow-y: auto; box-sizing: border-box; padding: 10px 12px; border-radius: 16px; background: rgba(22, 28, 42, .95); border: 1px solid var(--ll-line); box-shadow: 0 12px 30px rgba(0, 0, 0, .4); }
 .ll-part header { display: flex; align-items: center; gap: 10px; }
 .ll-part header > div:nth-child(2) { flex: 1; min-width: 0; }
 .ll-part h3 { margin: 0; font: 700 20px 'Barlow Condensed', sans-serif; }

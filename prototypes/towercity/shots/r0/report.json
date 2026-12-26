@@ -1,0 +1,49 @@
+{
+ "checks": [
+  {
+   "ok": true,
+   "what": "desktop: the title shows a tower that built itself (48.1 m)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: six level cards"
+  },
+  {
+   "ok": true,
+   "what": "desktop: Space dropped the piece"
+  },
+  {
+   "ok": true,
+   "what": "desktop: built up (7 pieces standing, 15.8 m)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: a tap on a part in the stress view opens its card"
+  },
+  {
+   "ok": true,
+   "what": "desktop: looking down shows Back to the top"
+  },
+  {
+   "ok": true,
+   "what": "desktop: the run ended with a result (41.3 m, 1043 points, done)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: the result card fits the screen"
+  },
+  {
+   "ok": true,
+   "what": "desktop: the run went on the leaderboard (Leaderboard: #1 of 1 by height · #1 by points · a new best)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: no sideways scroll"
+  },
+  {
+   "ok": true,
+   "what": "no page errors (0)"
+  }
+ ],
+ "errors": []
+}

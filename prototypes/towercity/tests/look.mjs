@@ -16,11 +16,12 @@ for (const tag of (arg('--only') ? [arg('--only')] : ['phone', 'desktop'])) {
   const phone = tag === 'phone', browser = await chromium.launch();
   try {
     const ctx = await browser.newContext({ viewport: phone ? { width: 390, height: 844 } : { width: 1366, height: 800 }, isMobile: phone, hasTouch: phone, deviceScaleFactor: phone ? 2 : 1 });
+    ctx.setDefaultTimeout(150000);                                      // (screenshots on a busy machine can take a while)
     const page = await ctx.newPage(), shot = n => page.screenshot({ path: join(OUT, `${tag}-${n}.jpg`), type: 'jpeg', quality: 82 });
     page.on('pageerror', e => report.errors.push(`${tag}: ${String(e).slice(0, 400)}`));
     page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_CONNECTION|rgs|api|fonts/i.test(m.text())) report.errors.push(`${tag}: ${m.text().slice(0, 400)}`); });
     await page.addInitScript(api => { localStorage.setItem('rgs.api', api); localStorage.setItem('towercity.save', JSON.stringify({ helped: true, settings: { sound: 'off', quality: 'high' } })); localStorage.setItem('rgs.board.name', 'Test Crew'); }, arg('--api', 'http://127.0.0.1:9/api'));
-    await page.goto(`${arg('--base', 'http://localhost:8401')}/prototypes/towercity/`, { timeout: 120000 });
+    await page.goto(`${arg('--base', 'http://localhost:8401')}/prototypes/towercity/`, { timeout: 120000, waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.gameEye?.state().mode === 'title', null, { timeout: 180000 });
     await page.waitForTimeout(2500);
     await shot('title');
@@ -29,7 +30,7 @@ for (const tag of (arg('--only') ? [arg('--only')] : ['phone', 'desktop'])) {
     check(await page.evaluate(() => document.querySelectorAll('.ll-lcard').length === 6), `${tag}: six level cards`);
     // (a manual drop first, on a run of its own; then a run the builder plays: the Flat Plain on free seed 38 stands tall)
     await page.evaluate(() => window.gameEye.app.startRun({ level: 'plain', mode: 'free', seed: 5 }));
-    await page.waitForFunction(() => window.gameEye.state().hook.phase === 'ready', null, { timeout: 20000 });
+    await page.waitForFunction(() => window.gameEye.state().hook.phase === 'ready', null, { timeout: 120000 });
     if (phone) await page.tap('#view', { position: { x: 195, y: 420 } }); else await page.keyboard.press('Space');
     await page.waitForTimeout(1500);
     check((await eye(page)).log >= 1, `${tag}: ${phone ? 'a tap' : 'Space'} dropped the piece`);
@@ -59,11 +60,11 @@ for (const tag of (arg('--only') ? [arg('--only')] : ['phone', 'desktop'])) {
     await page.evaluate(() => window.gameEye.app.windows.closeAll());
     // to the end
     await page.evaluate(() => { const A = window.gameEye.app; A.advance(500); if (!A.sim.result) { A.sim.act('finish'); A.advance(12); } });
-    await page.waitForFunction(() => !document.querySelector('[data-result]').hidden, null, { timeout: 30000 }); await page.waitForTimeout(1500);
+    await page.waitForFunction(() => !document.querySelector('[data-result]').hidden, null, { timeout: 120000 }); await page.waitForTimeout(1500);
     await shot('result');
     s = await eye(page); check(!!s.result, `${tag}: the run ended with a result (${s.result?.height} m, ${s.result?.points} points, ${s.result?.reason})`);
     const fits = await page.evaluate(() => { const c = document.querySelector('.ll-rcard').getBoundingClientRect(); return c.height <= innerHeight; }); check(fits, `${tag}: the result card fits the screen`);
-    if (arg('--seed', null)) { await page.waitForFunction(() => /#\d/.test(document.querySelector('[data-rboard]')?.textContent || ''), null, { timeout: 15000 }).catch(() => {}); const line = await page.evaluate(() => document.querySelector('[data-rboard]')?.textContent || ''); check(/#\d/.test(line), `${tag}: the run went on the leaderboard (${line.trim().slice(0, 80)})`); await shot('result-board'); }
+    if (arg('--seed', null)) { await page.waitForFunction(() => /#\d/.test(document.querySelector('[data-rboard]')?.textContent || ''), null, { timeout: 60000 }).catch(() => {}); const line = await page.evaluate(() => document.querySelector('[data-rboard]')?.textContent || ''); check(/#\d/.test(line), `${tag}: the run went on the leaderboard (${line.trim().slice(0, 80)})`); await shot('result-board'); }
     await page.evaluate(() => window.gameEye.app.act('board', { board: window.gameEye.app.run?.board || window.gameEye.app.daily.key })); await page.waitForTimeout(2000); await shot('board');
     await page.evaluate(() => window.gameEye.app.windows.closeAll());
     await page.evaluate(() => window.gameEye.app.act('help')); await page.waitForTimeout(400); await shot('help');

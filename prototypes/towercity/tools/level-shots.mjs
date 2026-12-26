@@ -14,7 +14,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   page.on('pageerror', e => console.log('page error', String(e).slice(0, 200)));
   await page.addInitScript(() => { localStorage.setItem('rgs.api', 'http://127.0.0.1:9/api'); localStorage.setItem('towercity.save', JSON.stringify({ helped: true, settings: { sound: 'off', quality: 'high' } })); });
-  await page.goto(`${arg('--base', 'http://localhost:8401')}/prototypes/towercity/`, { timeout: 120000 });
+  await page.goto(`${arg('--base', 'http://localhost:8401')}/prototypes/towercity/`, { timeout: 120000, waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.gameEye?.state().mode === 'title', null, { timeout: 180000 });
   const levels = await page.evaluate(() => window.gameEye.app.book.levels.map(l => l.id));
   const grab = async (w, h) => {

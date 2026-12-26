@@ -72,3 +72,31 @@ test('the leaderboard server scores the same way (rads-game-server girderfallBas
     assert.equal(sc.total - clean, srv.base, `${job.id}: stars + money + speed agree`); assert.equal(srv.clean, cleanMax(book.scoring));
   }
 });
+
+// ---- item 13, bug #331 ("some of the decorations storage crates are floating"): nothing stands on air
+import { containerSpots, rnd } from '../js/rules/yard.js';
+import { expandBuilding } from '../js/rules/blueprint.js';
+test('#331: every storage container stands on the ground or squarely on another, round every site of both acts', () => {
+  const book = data('levels.json');
+  for (const [i, job] of [...book.jobs, ...(book.sandbox || [])].entries()) for (const seed of [i + 3, 7]) {
+    const list = containerSpots(job.half || 34, rnd(seed));
+    for (const c of list) {
+      const bottom = c.at[1] - c.size[1] / 2;
+      if (c.on < 0) assert.ok(Math.abs(bottom) < 0.01, `${job.id}: a container's foot at ${bottom.toFixed(2)} m`);
+      else { const u = list[c.on]; assert.ok(Math.abs(bottom - (u.at[1] + u.size[1] / 2)) < 0.01 && Math.hypot(c.at[0] - u.at[0], c.at[2] - u.at[2]) < 0.3, `${job.id}: a top container sits on the one under it`); }
+    }
+  }
+});
+test('#331: furniture (desks, shelves) stands on the floor it belongs to in every building of both acts', () => {
+  const book = data('levels.json');
+  for (const job of [...book.jobs, ...(book.sandbox || [])]) for (const def of job.site.buildings) {
+    const b = expandBuilding(def);
+    for (const d of b.decor) {
+      if (d.kind !== 'desk' && d.kind !== 'shelf') continue;
+      const h = b.parts[d.host], top = h.at[1] + h.size[1] / 2, foot = d.at[1] - d.size[1] / 2;
+      // (a high-rise segment carries the floors of its storeys: the foot is on one of them)
+      const off = h.inner ? Math.abs(((foot - (h.at[1] - h.size[1] / 2) + 0.015) % h.inner.H) - 0.015) : Math.abs(foot - top);
+      assert.ok(off < 0.03 && foot <= top + 0.03, `${job.id} ${def.id}: a ${d.kind} ${(foot - top).toFixed(2)} m off its floor`);
+    }
+  }
+});

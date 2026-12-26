@@ -59,7 +59,7 @@ async function boot() {
   const [book, tools, materials, T] = await Promise.all([get('levels.json'), get('tools.json'), get('materials.json'), loadTuning(new URL('../data/tuning.json', import.meta.url), { game: 'girderfall' })]);
   // (the machines are behind a switch until they are finished: with it off no site ever gets one)
   if (!VEHICLES_ON) book.jobs = book.jobs.filter(j => !j.machinesOnly).map(j => (j.site.vehicles ? { ...j, site: { ...j.site, vehicles: undefined } } : j));
-  app.jobs = book.jobs; app.sandboxSites = (book.sandbox || []).map(j => (VEHICLES_ON || !j.site.vehicles ? j : { ...j, site: { ...j.site, vehicles: undefined } })); app.chapters = book.chapters || [{ id: 'first', name: 'Jobs', blurb: '', art: book.jobs[0].id }]; app.chapter = null; app.tools = tools; app.tuning = T;
+  app.jobs = book.jobs; app.sandboxSites = (book.sandbox || []).map(j => (VEHICLES_ON || !j.site.vehicles ? j : { ...j, site: { ...j.site, vehicles: undefined } })); app.chapters = book.chapters || [{ id: 'first', name: 'Jobs', blurb: '', art: book.jobs[0].id }]; app.acts = book.acts || {}; app.chapter = null; app.tools = tools; app.tuning = T;
   app.saves = createSaves(); app.save = app.saves.load(); app.settings = app.save.settings;
   app.board = createBoard({ game: 'girderfall' });                   // R4: the online leaderboard (shared/rgs-board.js)
   app.persist = () => app.saves.write(app.save);
@@ -95,8 +95,12 @@ async function boot() {
   news.onUnread(n => { app.unread = n; screens.newsDot(n); });
 
   // ---- settings
-  const startQuality = () => (app.save.settings.quality !== 'auto' ? app.save.settings.quality : app.autoQuality || (coarse || Math.min(innerWidth, innerHeight) < 600 ? 'medium' : 'high'));
-  const applySettings = () => { const s = app.save.settings; if (view.quality !== startQuality()) view.setQuality(startQuality()); view.shakeOn = !!s.shake; view.shakeScale = T.shake; audio.setVolume(s.sound); };
+  const autoQuality = () => app.autoQuality || (coarse || Math.min(innerWidth, innerHeight) < 600 ? 'medium' : 'high');
+  const startQuality = () => { const q = app.save.settings.quality; return q === 'auto' ? autoQuality() : q === 'custom' ? app.save.settings.gfx.base || autoQuality() : q; };
+  // (R5: Custom = the preset in gfx.base with the Graphics menu's switches on top; any other choice is the plain preset)
+  app.graphicsNow = () => (app.save.settings.quality === 'custom' ? { ...app.save.settings.gfx, base: startQuality() } : { base: startQuality() });
+  let gfxSig = '';
+  const applySettings = () => { const s = app.save.settings, g = app.graphicsNow(), sig = JSON.stringify(g); if (sig !== gfxSig) { gfxSig = sig; view.setGraphics(g); } screens.frameTime?.(!!s.frameTime); view.shakeOn = !!s.shake; view.shakeScale = T.shake; audio.setVolume(s.sound); };
   app.setSetting = (k, v) => { app.save.settings[k] = v; if (k === 'quality') app.autoQuality = null; if (k === 'sound' && v !== 'off') audio.unlock(); applySettings(); app.persist(); };
   applySettings();
 
@@ -453,6 +457,7 @@ async function boot() {
       case 'next': { const nx = app.jobs[app.jobs.indexOf(J.level) + 1]; audio.tick(true); if (!nx || !openJobs(app.jobs, app.save).has(nx.id)) return app.act('jobs'); return app.startJob(nx.id); }
       case 'jobs': audio.tick(); windows.closeAll(); app.chapter = data.all ? null : (inJob() && J && !J.attract ? J.level.chapter : app.save.last ? app.jobs.find(j => j.id === app.save.last)?.chapter ?? null : null); return app.go('jobs');
       case 'chapter': audio.tick(true); app.chapter = data.chapter; screens.jobs(); return true;
+      case 'act': audio.tick(); app.actShown = Number(data.n) || 1; screens.jobs(); return true;
       case 'jobs-back': audio.tick(); if (app.chapter != null && app.chapters.length > 1) { app.chapter = null; screens.jobs(); return true; } return app.go('title');
       case 'title': audio.tick(); windows.closeAll(); return app.go('title');
       case 'sandbox': audio.unlock(); audio.tick(true); windows.closeAll(); return app.startJob(data.site || app.save.sandbox || app.jobs[2].id, { sandbox: true });
@@ -574,9 +579,10 @@ async function boot() {
       recent.push(raw); if (recent.length > 90) recent.shift();
       const mid = recent.length >= 60 ? [...recent].sort((a, b) => a - b)[recent.length >> 1] : 0, limit = Math.max(24, 1000 / cap + 7);
       if (mid > limit) slowSince ||= now; else slowSince = 0;
-      if (slowSince && now - slowSince > 2500 && view.quality !== 'low') { app.autoQuality = view.quality === 'high' ? 'medium' : 'low'; view.setQuality(app.autoQuality); recent.length = 0; slowSince = 0; toast('Picture quality lowered to keep things smooth'); }
+      if (slowSince && now - slowSince > 2500 && view.quality !== 'low') { app.autoQuality = view.quality === 'high' ? 'medium' : 'low'; applySettings(); recent.length = 0; slowSince = 0; toast('Picture quality lowered to keep things smooth'); }
     }
     app.frameMs = raw; app.frames.push(raw); if (app.frames.length > 900) app.frames.shift();
+    if (app.save.settings.frameTime && now - (app.ftAt || 0) > 500) { app.ftAt = now; const f = app.frames.slice(-120).sort((a, b) => a - b); screens.frameTimeShow?.({ median: f[f.length >> 1], slow: f[Math.floor(f.length * 0.95)], draws: view.stats.draws, tris: view.stats.tris }); }
   }
   document.getElementById('boot')?.remove();
   app.go('title');

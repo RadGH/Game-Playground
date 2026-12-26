@@ -1,0 +1,95 @@
+{
+ "job": "sky-harbour",
+ "viewport": "390x844 @3x",
+ "note": "Chromium on the dev PC (RTX 3080 Ti), processor slowed 4x, frames uncapped: compare rows, not absolute numbers",
+ "rows": [
+  {
+   "case": "all on (High)",
+   "median": 12.8,
+   "slow": 25.6,
+   "runs": "12.9/20.8 12.6/30.5",
+   "draws": 111,
+   "tris": 172157
+  },
+  {
+   "case": "shadows off",
+   "median": 10.8,
+   "slow": 16.3,
+   "runs": "10.9/17.0 10.8/15.6",
+   "draws": 97,
+   "tris": 119895
+  },
+  {
+   "case": "contact shade off",
+   "median": 10.1,
+   "slow": 16,
+   "runs": "10.0/15.2 10.1/16.8",
+   "draws": 62,
+   "tris": 89060
+  },
+  {
+   "case": "glow off",
+   "median": 12.5,
+   "slow": 23.8,
+   "runs": "12.6/23.9 12.4/23.6",
+   "draws": 98,
+   "tris": 173146
+  },
+  {
+   "case": "colour grade off",
+   "median": 12.6,
+   "slow": 19.6,
+   "runs": "12.8/21.9 12.3/17.2",
+   "draws": 110,
+   "tris": 172962
+  },
+  {
+   "case": "smooth edges off",
+   "median": 12.2,
+   "slow": 24.9,
+   "runs": "12.4/32.6 12.0/17.3",
+   "draws": 111,
+   "tris": 174167
+  },
+  {
+   "case": "debris few",
+   "median": 12.4,
+   "slow": 17.1,
+   "runs": "12.4/18.5 12.5/15.6",
+   "draws": 111,
+   "tris": 113363
+  },
+  {
+   "case": "dust off",
+   "median": 12.4,
+   "slow": 22.5,
+   "runs": "12.3/22.9 12.5/22.0",
+   "draws": 111,
+   "tris": 173153
+  },
+  {
+   "case": "glass shards off",
+   "median": 12.4,
+   "slow": 18,
+   "runs": "12.6/19.9 12.2/16.0",
+   "draws": 111,
+   "tris": 159495
+  },
+  {
+   "case": "draw distance near",
+   "median": 12.6,
+   "slow": 22.5,
+   "runs": "12.7/22.9 12.5/22.0",
+   "draws": 111,
+   "tris": 174571
+  },
+  {
+   "case": "render scale 75%",
+   "median": 12.5,
+   "slow": 18.6,
+   "runs": "12.6/21.1 12.4/16.2",
+   "draws": 111,
+   "tris": 173585
+  }
+ ]
+}

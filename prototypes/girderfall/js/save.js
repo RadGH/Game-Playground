@@ -3,8 +3,10 @@
 import { makeStore } from '../../../shared/store.js';
 
 export const SAVE_VERSION = 1;
-export const SETTING_CHOICES = { sound: ['off', 'soft', 'full'], quality: ['auto', 'low', 'medium', 'high'], fps: [30, 60] };
-export const defaultSettings = () => ({ sound: 'full', quality: 'auto', fps: 60, shake: true, replay: true });
+export const SETTING_CHOICES = { sound: ['off', 'soft', 'full'], quality: ['auto', 'low', 'medium', 'high', 'custom'], fps: [30, 60] };
+// R5 (game-standards §16.4): the Graphics menu's switches, on top of the preset in gfx.base when the quality is Custom
+export const GFX_CHOICES = { base: ['low', 'medium', 'high'], shadows: ['off', 'sharp', 'soft'], ao: [false, true], glow: [false, true], grade: [false, true], aa: [false, true], particles: ['few', 'normal', 'many'], dust: [false, true], shards: [false, true], distance: ['near', 'far'], scale: [0.5, 0.75, 1] };
+export const defaultSettings = () => ({ sound: 'full', quality: 'auto', fps: 60, shake: true, replay: true, gfx: {}, frameTime: false });
 export const blankSave = () => ({ v: SAVE_VERSION, jobs: {}, runs: {}, views: {}, last: null, sandbox: null, helped: false, settings: defaultSettings() });
 
 // ---- R5: this device's own runs per job (the board's "This device"): the best on each measure and the last few
@@ -50,7 +52,8 @@ export function cleanSave(raw) {
   out.helped = !!raw.helped;
   const s = raw.settings || {};
   for (const [k, list] of Object.entries(SETTING_CHOICES)) if (list.includes(s[k])) out.settings[k] = s[k];
-  for (const k of ['shake', 'replay']) if (typeof s[k] === 'boolean') out.settings[k] = s[k];
+  for (const k of ['shake', 'replay', 'frameTime']) if (typeof s[k] === 'boolean') out.settings[k] = s[k];
+  if (s.gfx && typeof s.gfx === 'object') for (const [k, list] of Object.entries(GFX_CHOICES)) if (list.includes(s.gfx[k])) out.settings.gfx[k] = s.gfx[k];
   return out;
 }
 
@@ -63,20 +66,30 @@ export function markDone(save, id, { stars, spent, at = 0 }) {
 }
 
 /** The jobs that can be played. Inside a chapter: its first job, and every job after one that has a star. A chapter
- *  opens when half the jobs of the chapter before it are done (so one hard job never shuts the rest of the game). */
+ *  opens when half the jobs of the chapter before it are done (so one hard job never shuts the rest of the game).
+ *  R5: the first chapter of a new act (job.act: 2) opens once ACT_OPENS jobs of the acts before it are done. */
+export const ACT_OPENS = 10;
+const actOf = j => j.act || 1;
 export function openJobs(jobs, save) {
   const open = new Set(), ids = [...new Set(jobs.map(j => j.chapter || 'first'))];
   ids.forEach((c, k) => {
     const mine = jobs.filter(j => (j.chapter || 'first') === c), before = k ? jobs.filter(j => (j.chapter || 'first') === ids[k - 1]) : [];
-    if (k && !(open.has(before[0].id) && before.filter(j => save.jobs[j.id]).length >= Math.ceil(before.length / 2))) return;
+    if (k && actOf(mine[0]) !== actOf(before[0])) { if (jobs.filter(j => actOf(j) < actOf(mine[0]) && save.jobs[j.id]).length < ACT_OPENS) return; }
+    else if (k && !(open.has(before[0].id) && before.filter(j => save.jobs[j.id]).length >= Math.ceil(before.length / 2))) return;
     mine.forEach((j, i) => { if (i === 0 || save.jobs[mine[i - 1].id]) open.add(j.id); });
   });
   return open;
 }
-/** Every chapter with its jobs, how many are done, its stars, and whether it is open. */
+/** Every chapter with its jobs, how many are done, its stars, and whether it is open (need: jobs still to finish before
+ *  it opens; needIn: where — the chapter before, or the act before for the first chapter of an act). */
 export function chapterState(jobs, save, chapters) {
   const open = openJobs(jobs, save);
-  return chapters.map((c, k) => { const mine = jobs.filter(j => (j.chapter || 'first') === c.id), prev = k ? jobs.filter(j => (j.chapter || 'first') === chapters[k - 1].id) : []; return { ...c, index: k, jobs: mine, done: mine.filter(j => save.jobs[j.id]).length, stars: mine.reduce((n, j) => n + (save.jobs[j.id]?.stars || 0), 0), open: mine.length > 0 && open.has(mine[0].id), need: k ? Math.max(0, Math.ceil(prev.length / 2) - prev.filter(j => save.jobs[j.id]).length) : 0 }; });
+  return chapters.map((c, k) => {
+    const mine = jobs.filter(j => (j.chapter || 'first') === c.id), prev = k ? jobs.filter(j => (j.chapter || 'first') === chapters[k - 1].id) : [];
+    const act = c.act || 1, first = k && (chapters[k - 1].act || 1) !== act, inAct = chapters.filter(x => (x.act || 1) === act);
+    const need = !k ? 0 : first ? Math.max(0, ACT_OPENS - jobs.filter(j => actOf(j) < act && save.jobs[j.id]).length) : Math.max(0, Math.ceil(prev.length / 2) - prev.filter(j => save.jobs[j.id]).length);
+    return { ...c, act, number: inAct.indexOf(c) + 1, index: k, jobs: mine, done: mine.filter(j => save.jobs[j.id]).length, stars: mine.reduce((n, j) => n + (save.jobs[j.id]?.stars || 0), 0), open: mine.length > 0 && open.has(mine[0].id), need, needIn: first ? `Act ${act - 1}` : k ? chapters[k - 1].name : '' };
+  });
 }
 export const nextJob = (jobs, save) => jobs.find(j => !save.jobs[j.id] && openJobs(jobs, save).has(j.id)) || jobs.find(j => j.id === save.last) || jobs[0];
 export const totalStars = save => Object.values(save.jobs).reduce((n, r) => n + r.stars, 0);

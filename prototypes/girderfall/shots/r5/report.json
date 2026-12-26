@@ -2,6 +2,14 @@
  "checks": [
   {
    "ok": true,
+   "what": "phone: Act 2 shows its own six chapters from Chapter 1 under its banner (Old Town, Shipyard, Flyovers, Quarry and Mine, Downtown, Night Strip)"
+  },
+  {
+   "ok": true,
+   "what": "phone: Act 1 still shows its seven chapters"
+  },
+  {
+   "ok": true,
    "what": "phone: the job card fits without scrolling (435 px of 844), 5 chips, a Back button"
   },
   {
@@ -18,7 +26,7 @@
   },
   {
    "ok": true,
-   "what": "phone: the result card shows the points (5900), time 7.3 s and the breakdown"
+   "what": "phone: the result card shows the points (5900), time 8.4 s and the breakdown"
   },
   {
    "ok": true,
@@ -35,6 +43,50 @@
   {
    "ok": true,
    "what": "phone: no sideways scroll"
+  },
+  {
+   "ok": true,
+   "what": "desktop: Act 2 shows its own six chapters from Chapter 1 under its banner (Old Town, Shipyard, Flyovers, Quarry and Mine, Downtown, Night Strip)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: Act 1 still shows its seven chapters"
+  },
+  {
+   "ok": true,
+   "what": "desktop: the job card fits without scrolling (485 px of 800), 5 chips, a Back button"
+  },
+  {
+   "ok": true,
+   "what": "desktop: See details opens the full text in place"
+  },
+  {
+   "ok": true,
+   "what": "desktop: Back goes to the Jobs list at the chapter ({\"mode\":\"jobs\",\"chapter\":\"mach\"})"
+  },
+  {
+   "ok": true,
+   "what": "desktop: Esc on the card goes back too"
+  },
+  {
+   "ok": true,
+   "what": "desktop: the result card shows the points (5900), time 8 s and the breakdown"
+  },
+  {
+   "ok": true,
+   "what": "desktop: This device shows your best on each measure"
+  },
+  {
+   "ok": true,
+   "what": "desktop: Global offers Score / Money / Time"
+  },
+  {
+   "ok": true,
+   "what": "desktop: totals for Act 1, Act 2 and every job"
+  },
+  {
+   "ok": true,
+   "what": "desktop: no sideways scroll"
   },
   {
    "ok": true,

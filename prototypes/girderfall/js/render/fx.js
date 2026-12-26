@@ -108,7 +108,9 @@ export function createFx({ scene, camera, tex, sunDir, quality = 'medium', dustS
     sh.age[i] = 0; sh.life[i] = rand(5, 9); sh.rest[i] = 0;
   }
   /** Shatter a pane: cracks run out from where it was hit to its edges, ringed twice or three times. */
+  fx.shards = true;                                                    // (R5 Graphics menu: Glass shards off = panes vanish in a puff)
   fx.shatter = ({ at, q, size, axis, face = 1, hit = null, vel = [0, 0, 0], push = null }) => {
+    if (!fx.shards) { fx.dust(at, 'glass', 0.5, vel, Math.max(size[0], size[2]) * 0.4); return; }
     const w = axis === 2 ? size[0] : size[2], h = size[1], hw = w / 2, hh = h / 2;
     tmpQ.set(q[0], q[1], q[2], q[3]);
     const ex = new THREE.Vector3(axis === 2 ? 1 : 0, 0, axis === 2 ? 0 : 1).applyQuaternion(tmpQ), ey = new THREE.Vector3(0, 1, 0).applyQuaternion(tmpQ), en = new THREE.Vector3(axis === 2 ? 0 : 1, 0, axis === 2 ? 1 : 0).applyQuaternion(tmpQ).multiplyScalar(face);
@@ -175,7 +177,7 @@ export function createFx({ scene, camera, tex, sunDir, quality = 'medium', dustS
   fx.rubble = (at, m, size, vel = [0, 0, 0], n = 8) => { for (let i = 0; i < n; i++) fx.bit([at[0] + rs(size[0] / 2), at[1] + rs(size[1] / 2), at[2] + rs(size[2] / 2)], [vel[0] + rs(3), vel[1] + rand(-1, 3), vel[2] + rs(3)], m); };
   fx.sparks = (at, n = 10, dir = [0, 1, 0], speed = 8) => { for (let i = 0; i < n; i++) fx.spark(at, [dir[0] * speed * rand(0.3, 1) + rs(speed * 0.5), dir[1] * speed * rand(0.3, 1) + rand(0, speed * 0.4), dir[2] * speed * rand(0.3, 1) + rs(speed * 0.5)]); };
 
-  fx.setQuality = q => { caps = CAPS[q] || CAPS.medium; sm.n = Math.min(sm.n, caps.smoke); sp.n = Math.min(sp.n, caps.sparks); bt.n = Math.min(bt.n, caps.bits); sh.n = Math.min(sh.n, caps.tris); sh.next = 0; };
+  fx.setQuality = q => { caps = CAPS[q] || CAPS.medium; fx.tier = q; sm.n = Math.min(sm.n, caps.smoke); sp.n = Math.min(sp.n, caps.sparks); bt.n = Math.min(bt.n, caps.bits); sh.n = Math.min(sh.n, caps.tris); sh.next = 0; };
   fx.clear = () => { sm.n = sp.n = bt.n = sh.n = 0; sh.next = 0; scorchD.next = stainD.next = 0; scorchD.mesh.count = stainD.mesh.count = 0; emitters.length = 0; for (const r of rings) r.t = 9; for (const l of lights) { l.t = 9; l.l.intensity = 0; } };
   fx.setLook = ({ sun, sky, fog, density }) => { sMat.uniforms.sunCol.value.copy(sun); sMat.uniforms.skyCol.value.copy(sky); sMat.uniforms.fogColor.value.copy(fog); sMat.uniforms.fogDensity.value = density; };
 

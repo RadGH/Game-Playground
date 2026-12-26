@@ -108,16 +108,23 @@ export function createScreens(app) {
   /** The chapters (pictures of their sites, what each brings, stars), or the jobs of the chapter that is open. */
   S.jobs = () => {
     const open = openJobs(app.jobs, app.save), list = $('[data-joblist]'), chapters = chapterState(app.jobs, app.save, app.chapters), ch = chapters.find(c => c.id === app.chapter);
-    const sig = `${app.chapter || ''}`, keep = list.dataset.view === sig ? list.scrollTop : 0; list.dataset.view = sig;
+    const sig = `${app.chapter || ''}|${app.actShown || ''}`, keep = list.dataset.view === sig ? list.scrollTop : 0; list.dataset.view = sig;
     $('[data-jobshead]').textContent = ch ? ch.name : 'Jobs'; list.classList.toggle('chapters', !ch);
     { const pick = ch ? (ch.jobs.find(j => open.has(j.id) && !app.save.jobs[j.id]) || ch.jobs[0]) : (app.jobs.find(j => j.id === app.save.last) || app.jobs[0]); $('[data-boardjob]').dataset.job = pick.id; }
-    $('[data-jobstars]').innerHTML = `${icon('star', 16)} ${ch ? `${ch.stars} of ${ch.jobs.length * 3}` : `${totalStars(app.save)} of ${app.jobs.length * 3}`}`;
+    // R5: the chapters in two acts — a switch at the top (phone first), the act's own banner, its chapters numbered from 1
+    const acts = [...new Set(chapters.map(c => c.act))], act = ch ? ch.act : acts.includes(app.actShown) ? app.actShown : (chapters.find(c => c.id === (app.jobs.find(j => j.id === app.save.last)?.chapter))?.act || 1);
+    app.actShown = act;
+    const actJobs = app.jobs.filter(j => (j.act || 1) === act), actStars = actJobs.reduce((n, j) => n + (app.save.jobs[j.id]?.stars || 0), 0);
+    $('[data-jobstars]').innerHTML = `${icon('star', 16)} ${ch ? `${ch.stars} of ${ch.jobs.length * 3}` : acts.length > 1 ? `${actStars} of ${actJobs.length * 3}` : `${totalStars(app.save)} of ${app.jobs.length * 3}`}`;
     if (!ch) {
-      list.innerHTML = chapters.map(c => `<button type="button" class="gf-chapter${c.open ? '' : ' locked'}" data-act="chapter" data-chapter="${c.id}" ${c.open ? '' : 'disabled'}>
-        <span class="gf-chapic">${jobArt(app.jobs.find(j => j.id === c.art) || c.jobs[0])}${c.open ? '' : `<i class="gf-jobveil">${icon('lock', 30)}</i>`}<span class="gf-chahead"><small>Chapter ${c.index + 1}</small><b>${esc(c.name)}</b></span></span>
+      const ACTS = app.acts || {}, A = ACTS[act] || {}, shown = chapters.filter(c => c.act === act), actOpen = shown.some(c => c.open);
+      list.innerHTML = (acts.length > 1 ? `<div class="gf-acts" role="group" aria-label="Act">${acts.map(a => `<button type="button" class="gf-act" data-act="act" data-n="${a}" aria-pressed="${a === act}"><small>Act ${a}</small><b>${esc(ACTS[a]?.name || '')}</b></button>`).join('')}</div>
+        <div class="gf-actbanner${actOpen ? '' : ' locked'}"><small>Act ${act} · ${actJobs.filter(j => app.save.jobs[j.id]).length} of ${actJobs.length} jobs done</small><b>${esc(A.name || `Act ${act}`)}</b><em>${esc(A.blurb || '')}</em>${actOpen ? '' : `<span class="gf-lockline">${icon('lock', 14)} Opens after ${shown[0]?.need ?? 0} more ${shown[0]?.need === 1 ? 'job' : 'jobs'} in Act ${act - 1}</span>`}</div>` : '')
+        + shown.map(c => `<button type="button" class="gf-chapter${c.open ? '' : ' locked'}" data-act="chapter" data-chapter="${c.id}" ${c.open ? '' : 'disabled'}>
+        <span class="gf-chapic">${jobArt(app.jobs.find(j => j.id === c.art) || c.jobs[0])}${c.open ? '' : `<i class="gf-jobveil">${icon('lock', 30)}</i>`}<span class="gf-chahead"><small>Chapter ${c.number}</small><b>${esc(c.name)}</b></span></span>
         <span class="gf-chatext"><em>${esc(c.blurb)}</em>${c.open
     ? `<span class="gf-chafoot"><span class="gf-chabar"><i style="width:${Math.round(c.done / c.jobs.length * 100)}%"></i></span><b>${c.done} of ${c.jobs.length} jobs</b><span class="gf-chastars">${icon('star', 15)}${c.stars}</span></span>`
-    : `<span class="gf-lockline">${icon('lock', 14)} Finish ${c.need} more ${c.need === 1 ? 'job' : 'jobs'} in ${esc(chapters[c.index - 1].name)}</span>`}${c.brings ? `<span class="gf-brings">${icon('new', 14)}${esc(c.brings)}</span>` : ''}</span>
+    : `<span class="gf-lockline">${icon('lock', 14)} Finish ${c.need} more ${c.need === 1 ? 'job' : 'jobs'} in ${esc(c.needIn)}</span>`}${c.brings ? `<span class="gf-brings">${icon('new', 14)}${esc(c.brings)}</span>` : ''}</span>
       </button>`).join('');
       list.scrollTop = keep; return;
     }
@@ -246,6 +253,11 @@ export function createScreens(app) {
     el.hidden = false; card();
   };
   S.briefOpen = () => !$('[data-brief]').hidden;
+  // R5 (game-standards §16.4): Settings → Graphics → Show frame time: the median and slow (95th percentile) frame of the
+  // last two seconds or so, draw calls and triangles, small, in a corner
+  let ft = null;
+  S.frameTime = on => { if (on && !ft) { ft = document.createElement('div'); ft.className = 'gf-frametime'; ft.setAttribute('aria-hidden', 'true'); document.body.appendChild(ft); } if (ft) ft.hidden = !on; };
+  S.frameTimeShow = n => { if (!ft || ft.hidden) return; const r = v => (v == null ? '–' : v < 10 ? v.toFixed(1) : Math.round(v)); ft.textContent = `${r(n.median)} ms · slow ${r(n.slow)} · ${n.draws ?? '–'} draws · ${n.tris != null ? (n.tris / 1000).toFixed(0) + 'k' : '–'} tris`; };
   S.result = res => {
     const el = $('[data-result]'); if (!res) { el.hidden = true; card(); return; }
     const job = app.job.level, names = siteNames(job), nxt = app.jobs[app.jobs.indexOf(job) + 1], last = !nxt || !openJobs(app.jobs, app.save).has(nxt.id);

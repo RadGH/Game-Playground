@@ -1,6 +1,7 @@
 // One way to finish every job, written the way a player would do it (which parts, which tools). The node test plays
 // each of them through the real physics (tests/jobs.test.mjs): every job can be finished, none by doing nothing.
 import { VEHICLES_ON } from '../js/rules/vehicles.js';
+import { ACT2_PLAIN, ACT2_MACHINE, ACT2_BLAST } from './solutions-act2.mjs';      // R5: Act 2's plans
 const low = (h, y = 2) => h[1] < y;
 
 export const SOLUTIONS = {
@@ -161,6 +162,7 @@ export const BLAST_SOLUTIONS = {
   'mach-gate'(g) { for (const b of ['k1', 'k2', 'k3']) wallFeet(g, b, 3); g.detonate(); },
   'mach-fleet'(g) { g.floor('charge', g.parts('works', (pc, h) => pc.tag === 'column' && low(h))[0]); wallFeet(g, 'store', 6); wallFeet(g, 'boiler', 8); g.detonate(); },
 };
+Object.assign(SOLUTIONS, ACT2_PLAIN); Object.assign(MACHINE_SOLUTIONS, ACT2_MACHINE); Object.assign(BLAST_SOLUTIONS, ACT2_BLAST);
 if (VEHICLES_ON) Object.assign(SOLUTIONS, MACHINE_SOLUTIONS); else Object.assign(SOLUTIONS, BLAST_SOLUTIONS);
 
 // ---- what a player does, as small moves
@@ -209,4 +211,4 @@ function fell(g, bid, axis, dir) {
   for (const c of g.parts(bid, (pc, h) => pc.tag === 'column' && h[1] < 3.4 && (h[axis] - mid) * dir > 0)) g.place(c.m === 'steel' ? 'cutter' : 'charge', c);
   const core = g.parts(bid, (pc, h) => pc.tag === 'core' && h[1] < 3.4)[0]; if (core) g.place('charge', core);
 }
-export { wallFeet, footCharges, still, low, ballLanes };
+export { wallFeet, footCharges, still, low, ballLanes, lanes, towerFoot, fell, shearSpan };

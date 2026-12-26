@@ -2,7 +2,7 @@
 // barriers, containers), cranes, charges, ropes with their winches, and the goal lines.
 import * as THREE from 'three';
 
-const rnd = seed => { let s = seed >>> 0 || 1; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; };
+import { rnd, containerSpots } from '../rules/yard.js';
 
 /** Box-projected texture coordinates in metres for instanced (or plain) boxes scaled by their matrix; optional girder bending. */
 export function metreMaterial(mat, { scale = 0.5, bend = false, instanced = true } = {}) {
@@ -83,10 +83,12 @@ export function createBackdrop(tex, { half = 34, seed = 7, tall = 0 } = {}) {
   }
   kerb.count = k1; seedAttr(kerb, n1, R); group.add(kerb);
   const steel = metreMaterial(std({ normalMap: tex.steel.normalMap, roughnessMap: tex.concrete.roughnessMap }, { metalness: 0.35, roughness: 0.7 }));
-  const cont = new THREE.InstancedMesh(boxG, steel, 14); cont.castShadow = cont.receiveShadow = true; let k2 = 0;
+  // (#331: a top container always stands on a bottom one: rules/yard.js)
+  const spots = containerSpots(half, R, 6), cont = new THREE.InstancedMesh(boxG, steel, 24); cont.castShadow = cont.receiveShadow = true; let k2 = 0;
   const hues = [0x9c3b2e, 0x2e5f8c, 0x3d7a4e, 0xc48a2c, 0x7a7f86, 0x8a4a2a];
-  for (let i = 0; i < 12; i++) { const side = i % 4, off = half + 5 + R() * 4, along = (R() - 0.5) * half * 1.5, x = side === 0 ? along : side === 1 ? -along : side === 2 ? off : -off, z = side === 0 ? -off : side === 1 ? off : along, ry = side < 2 ? 0 : Math.PI / 2; const top = R() < 0.3; put(cont, k2, x, 1.3 + (top ? 2.6 : 0), z, 6.1, 2.6, 2.44, ry + (R() - 0.5) * 0.1); cont.setColorAt(k2++, c.setHex(hues[Math.floor(R() * hues.length)])); }
-  cont.count = k2; seedAttr(cont, 14, R); group.add(cont);
+  for (const o of spots) { put(cont, k2, o.at[0], o.at[1], o.at[2], o.size[0], o.size[1], o.size[2], o.ry); cont.setColorAt(k2++, c.setHex(hues[o.hue])); }
+  cont.count = k2; seedAttr(cont, 24, rnd(seed * 7 + 3)); group.add(cont);
+  for (let i = 0; i < 28; i++) R();                                    // (the draws the old container seeds took: the city after them is unchanged)
   // ---- the city: blocks on the street grid, four kinds of front, hazier with distance
   const cityMats = tex.fronts.map((f, i) => { const m = metreMaterial(new THREE.MeshStandardMaterial({ map: f.map, emissiveMap: f.lit, emissive: 0xffffff, emissiveIntensity: 0.5, roughness: i === 2 ? 0.25 : 0.8, metalness: i === 2 ? 0.6 : 0.05 }), { scale: 1 / [26, 28, 30, 22][i] }); own.push(m); return m; });
   const NB = 150, cities = cityMats.map(m => { const c2 = new THREE.InstancedMesh(boxG, m, NB); c2.count = 0; c2.castShadow = false; c2.receiveShadow = false; seedAttr(c2, NB, R); group.add(c2); return c2; });

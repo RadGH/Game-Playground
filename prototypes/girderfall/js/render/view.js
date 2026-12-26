@@ -20,8 +20,11 @@ import { createBackdrop, metreMaterial, buildCrane, chargeMesh, ropeMesh, winchM
 export const LOOKS = {
   golden: { elev: 14, azim: 352, turbidity: 5.5, rayleigh: 2.4, sun: 0xffc794, sunPower: 5.5, sky: 0x9fb6d8, bounce: 0x6a5846, hemi: 0.8, fog: 0xd9b79c, density: 0.0026, exposure: 0.8, cityLit: 1.1, lamps: 1.6, interior: 2.6, env: 0.9 },
   day: { elev: 40, azim: 335, turbidity: 3, rayleigh: 1.1, sun: 0xfff2e0, sunPower: 4.2, sky: 0xa9c8f0, bounce: 0x6e6a60, hemi: 0.9, fog: 0xc9d8e8, density: 0.0019, exposure: 0.8, cityLit: 0.15, lamps: 0.3, interior: 1.2, env: 1 },
+  // R5 (Act 2's Night Strip): moonlight for the shadows, the sky's own sun below the horizon, the city and signs lit
+  night: { elev: 30, skyElev: 1.2, azim: 150, turbidity: 3, rayleigh: 3, sun: 0xaec4ff, sunPower: 3.2, sky: 0x4660a0, bounce: 0x3a3248, hemi: 1.4, fog: 0x283252, density: 0.0019, exposure: 1.1, cityLit: 1.5, lamps: 4, interior: 3.4, env: 0.8, back: 0.22 },
   dusk: { elev: 5.5, azim: 12, turbidity: 7, rayleigh: 3, sun: 0xff9a66, sunPower: 5, sky: 0x7f92c4, bounce: 0x4a3e52, hemi: 1.1, fog: 0xa88a98, density: 0.0026, exposure: 1.05, cityLit: 2.2, lamps: 3, interior: 4, env: 1.3, back: 1.1 },
 };
+const NEON = { neonR: [1, 0.16, 0.3], neonB: [0.2, 0.55, 1], neonG: [0.25, 1, 0.5], neonY: [1, 0.78, 0.2], neonP: [0.85, 0.3, 1] };
 const QUALITY = {
   low: { ratio: 1, phoneRatio: 1.25, shadow: 1024, post: false, ao: false, bloom: false, msaa: 0 },
   medium: { ratio: 1, phoneRatio: 1.6, shadow: 1536, post: true, ao: false, bloom: true, msaa: 2 },
@@ -43,7 +46,8 @@ const GradeShader = {
 const ALIGN = [new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), -Math.PI / 2), new THREE.Quaternion(), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2)];
 const longAxis = size => (size[0] >= size[1] && size[0] >= size[2] ? 0 : size[1] >= size[2] ? 1 : 2);
 
-export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), dustScale = () => 1 } = {}) {
+export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), dustScale: dust0 = () => 1 } = {}) {
+  const dustScale = () => (view?.dustOn === false ? 0 : dust0());
   const coarse = matchMedia('(pointer: coarse)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', preserveDrawingBuffer: false });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;          // (never PCFSoft: lessons rule 95)
@@ -76,7 +80,7 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
     if (Q.ao) { aoPass = new GTAOPass(scene, camera, W * ratio, H * ratio); aoPass.updateGtaoMaterial({ radius: 1.6, distanceExponent: 1.4, thickness: 1.2, scale: 1.15, samples: 12 }); aoPass.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 12 }); aoPass.blendIntensity = 0.9; composer.addPass(aoPass); }
     if (Q.bloom) { bloomPass = new UnrealBloomPass(new THREE.Vector2(W * ratio / 2, H * ratio / 2), 0.32, 0.55, 1.05); composer.addPass(bloomPass); }
     composer.addPass(new OutputPass());
-    gradePass = new ShaderPass(GradeShader); composer.addPass(gradePass);
+    if (Q.grade !== false) { gradePass = new ShaderPass(GradeShader); composer.addPass(gradePass); }
   }
 
   // ---- materials + instanced groups of parts
@@ -198,14 +202,20 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
     pane(e) { const host = view.pieces.get(e.host), mesh = e.curtain ? curtainMesh : paneMesh; if (!host || mesh.count >= mesh.instanceMatrix.count) return; const p = { id: e.id, host, local: e.local, size: e.size, axis: e.axis, face: e.face, mesh, slot: mesh.count++, broken: false, bid: e.bid }; if (e.curtain) { const w = e.axis === 2 ? e.size[0] : e.size[2], h = (e.id * 2654435761 >>> 0) / 4294967296; curtainG.attributes.aCols.setX(p.slot, Math.max(1, Math.round(w / 1.6))); curtainG.attributes.aLit.setX(p.slot, h < 0.07 ? 0.45 + h * 7 : 0); curtainG.attributes.aCols.needsUpdate = curtainG.attributes.aLit.needsUpdate = true; } view.panes.set(e.id, p); (host.panes ||= []).push(p); writePane(p); },
     decor(e) {
       const host = view.pieces.get(e.host); if (!host) return;
-      const mesh = e.kind === 'light' || e.kind === 'lamp' ? lightMesh : e.kind === 'shell' ? shellMesh : decorMesh; if (mesh.count >= mesh.instanceMatrix.count) return;
+      const mesh = e.kind === 'light' || e.kind === 'lamp' || NEON[e.kind] ? lightMesh : e.kind === 'shell' ? shellMesh : decorMesh; if (mesh.count >= mesh.instanceMatrix.count) return;
       const d = { kind: e.kind, local: e.local, size: e.size, mesh, slot: mesh.count++, bid: e.bid, gone: false, seed: Math.random() * 100, host };
       (host.decor ||= []).push(d); decor.push(d); writeDecor(d, host);
       if (e.kind === 'light') { lightsOf.push(d); mesh.setColorAt(d.slot, C.setRGB(1, 0.86, 0.62).multiplyScalar(lookNow.interior)); mesh.instanceColor.needsUpdate = true; }
       else if (e.kind === 'shell') { /* plain concrete */ }
       // (R3: stadium seats in the club's blue with white rows, and floodlight lamps that blaze and fail with the pylon)
       else if (e.kind === 'seat' || e.kind === 'seatAlt') { const k = 0.85 + Math.random() * 0.25; mesh.setColorAt(d.slot, e.kind === 'seat' ? C.setRGB(0.05 * k, 0.16 * k, 0.52 * k) : C.setRGB(0.82 * k, 0.83 * k, 0.86 * k)); mesh.instanceColor.needsUpdate = true; }
+      // (R5: neon on the Night Strip's signs: a colour of its own, bright enough to bloom)
+      else if (NEON[e.kind]) { d.base = NEON[e.kind]; d.bright = 3.2; lightsOf.push(d); mesh.setColorAt(d.slot, C.setRGB(...d.base).multiplyScalar(3.2)); mesh.instanceColor.needsUpdate = true; }
       else if (e.kind === 'lamp') { d.base = [1, 0.97, 0.88]; d.bright = 2.4; lightsOf.push(d); mesh.setColorAt(d.slot, C.setRGB(1, 0.97, 0.88).multiplyScalar(2.4)); mesh.instanceColor.needsUpdate = true; }
+      // (R5: chimneys of the Old Town's terraces: brick, a pot on top)
+      else if (e.kind === 'brick') { const k = 0.8 + Math.random() * 0.35; mesh.setColorAt(d.slot, C.setRGB(0.5 * k, 0.21 * k, 0.15 * k)); mesh.instanceColor.needsUpdate = true; }
+      else if (e.kind === 'door') { const k = 0.8 + Math.random() * 0.4; mesh.setColorAt(d.slot, C.setRGB(0.16 * k, 0.09 * k, 0.06 * k)); mesh.instanceColor.needsUpdate = true; }
+      else if (e.kind === 'pot') { mesh.setColorAt(d.slot, C.setRGB(0.62, 0.3, 0.18)); mesh.instanceColor.needsUpdate = true; }
       else if (e.kind === 'trim') { mesh.setColorAt(d.slot, C.setRGB(0.045, 0.05, 0.058)); mesh.instanceColor.needsUpdate = true; }
       else { const k = 0.6 + Math.random() * 0.7; mesh.setColorAt(d.slot, C.setRGB(k * 0.29, k * 0.92 * 0.25, k * 0.84 * 0.22)); if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; }
     },
@@ -398,15 +408,15 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
   let lookNow = LOOKS.golden;
   view.setLook = name => {
     const L = lookNow = LOOKS[name] || LOOKS.golden; view.look = name in LOOKS ? name : 'golden';
-    const el = L.elev * Math.PI / 180, az = L.azim * Math.PI / 180;
+    const el = L.elev * Math.PI / 180, az = L.azim * Math.PI / 180, se = (L.skyElev ?? L.elev) * Math.PI / 180;
     sunDir.set(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az)).normalize();
-    const u = sky.material.uniforms; u.turbidity.value = L.turbidity; u.rayleigh.value = L.rayleigh; u.mieCoefficient.value = 0.006; u.mieDirectionalG.value = 0.82; u.sunPosition.value.copy(sunDir);
+    const u = sky.material.uniforms; u.turbidity.value = L.turbidity; u.rayleigh.value = L.rayleigh; u.mieCoefficient.value = 0.006; u.mieDirectionalG.value = 0.82; u.sunPosition.value.set(Math.cos(se) * Math.cos(az), Math.sin(se), Math.cos(se) * Math.sin(az)).normalize();
     const tm = renderer.toneMapping, ex = renderer.toneMappingExposure; renderer.toneMapping = THREE.NoToneMapping;
     cubeCam.update(renderer, skyScene); renderer.toneMapping = tm; renderer.toneMappingExposure = ex;
     envRT?.dispose(); envRT = pmrem.fromCubemap(cubeRT.texture);
     scene.background = cubeRT.texture; scene.environment = envRT.texture; scene.environmentIntensity = L.env * 0.3; scene.backgroundIntensity = L.back ?? 0.2;
     sun.color.setHex(L.sun); sun.intensity = L.sunPower; hemi.color.setHex(L.sky); hemi.groundColor.setHex(L.bounce); hemi.intensity = L.hemi;
-    scene.fog.color.setHex(L.fog); scene.fog.density = L.density; renderer.toneMappingExposure = L.exposure;
+    scene.fog.color.setHex(L.fog); scene.fog.density = L.density * ((view.farLimit ?? 1) < 1 ? 1.7 : 1); renderer.toneMappingExposure = L.exposure;
     fx.setLook({ sun: new THREE.Color(L.sun), sky: new THREE.Color(L.sky), fog: scene.fog.color, density: L.density });
     backdrop?.setLook(L);
     for (const d of lightsOf) lightMesh.setColorAt(d.slot, C.setRGB(...(d.base || [1, 0.86, 0.62])).multiplyScalar(d.bright ?? L.interior)); if (lightMesh.instanceColor) lightMesh.instanceColor.needsUpdate = true;
@@ -547,17 +557,29 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
   // ---- size, quality
   view.resize = () => {
     const w = Math.max(1, canvas.clientWidth || innerWidth), h = Math.max(1, canvas.clientHeight || innerHeight);
-    const dpr = Math.min(devicePixelRatio || 1, coarse ? Q.phoneRatio : Math.max(1, Q.ratio));
+    const dpr = Math.min(devicePixelRatio || 1, coarse ? Q.phoneRatio : Math.max(1, Q.ratio)) * (Q.scale ?? 1);
     if (w === W && h === H && dpr === ratio) return;
     W = w; H = h; ratio = dpr;
     renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
     if (composer) { composer.setSize(W * ratio, H * ratio); aoPass?.setSize(W * ratio, H * ratio); bloomPass?.setSize(W * ratio / 2, H * ratio / 2); }
   };
-  view.setQuality = q => {
-    if (!QUALITY[q]) q = 'medium';
-    view.quality = q; Q = QUALITY[q];
-    sun.shadow.mapSize.set(Q.shadow, Q.shadow); sun.shadow.map?.dispose(); sun.shadow.map = null;
-    fx.setQuality(q); W = 0; view.resize(); buildPost();
+  view.setQuality = q => view.setGraphics({ base: q });
+  /** R5 (owner 12-25, game-standards §16.4): a preset (low / medium / high) with one switch per costly feature on top.
+   *  g = { base, shadows: off | sharp | soft, ao, glow, grade, aa (bools), particles: few | normal | many, dust, shards
+   *  (bools), distance: near | far, scale (0.5-1, of the preset's pixel ratio) }. A missing switch keeps the preset's. */
+  view.setGraphics = (g = {}) => {
+    const base = QUALITY[g.base] ? g.base : 'medium', P = QUALITY[base];
+    view.quality = base; view.graphics = { ...g, base };
+    const shadows = g.shadows ?? (base === 'high' ? 'soft' : 'sharp'), ao = g.ao ?? P.ao, glow = g.glow ?? P.bloom, grade = g.grade ?? P.post, aa = g.aa ?? P.msaa > 0;
+    Q = { ...P, ao, bloom: glow, grade, post: ao || glow || grade || aa, msaa: aa ? (P.msaa || 2) : 0, scale: g.scale ?? 1,
+      shadow: shadows === 'soft' ? 2048 : shadows === 'sharp' ? Math.min(P.shadow, 1536) : 0 };
+    renderer.shadowMap.enabled = !!Q.shadow; sun.castShadow = !!Q.shadow;
+    if (Q.shadow) { sun.shadow.mapSize.set(Q.shadow, Q.shadow); sun.shadow.radius = shadows === 'soft' ? 2.5 : 1; } sun.shadow.map?.dispose(); sun.shadow.map = null;
+    scene.traverse(o => { if (o.material) for (const mm of [].concat(o.material)) mm.needsUpdate = true; });      // (shadow on / off changes the shaders)
+    fx.setQuality({ few: 'low', normal: 'medium', many: 'high' }[g.particles] || base); fx.shards = g.shards ?? true; view.dustOn = g.dust ?? true;
+    view.farLimit = g.distance === 'near' ? 0.45 : 1; camera.far = 2400 * view.farLimit; camera.updateProjectionMatrix();
+    if (scene.fog) scene.fog.density = (lookNow?.density ?? 0.0026) * (view.farLimit < 1 ? 1.7 : 1);
+    W = 0; view.resize(); buildPost();
   };
   /** Compile every shader before the first frame of play (no hitch at the first blast). */
   view.warm = () => { try { renderer.compile(scene, camera); } catch { /* a lost context: the first frame compiles instead */ } };
@@ -598,7 +620,7 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
     if (backdrop) { groundAt.set(cam.target.x, 0, cam.target.z); topAt.set(cam.target.x, Math.max(cam.target.y, view.tall || 0), cam.target.z); backdrop.clearView(camera.position, [cam.target, groundAt, topAt]); }
     view.faceRings();
     fx.update(dt, time);
-    if (composer) { gradePass.uniforms.time.value = time % 100; composer.render(dt); } else renderer.render(scene, camera);
+    if (composer) { if (gradePass) gradePass.uniforms.time.value = time % 100; composer.render(dt); } else renderer.render(scene, camera);
     view.stats.draws = renderer.info.render.calls; view.stats.tris = renderer.info.render.triangles; renderer.info.reset();
   };
   /** A picture of the scene now (for the result card and bug reports). */

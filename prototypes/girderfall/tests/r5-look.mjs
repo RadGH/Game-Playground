@@ -22,6 +22,22 @@ for (const tag of (arg('--only') ? [arg('--only')] : ['phone', 'desktop'])) {
     await page.goto(`${arg('--base', 'http://localhost:8401')}/prototypes/girderfall/`);
     await page.waitForFunction(() => window.gameEye?.state().mode === 'title' && !window.gameEye.state().loading, null, { timeout: 45000 });
     await page.evaluate(() => { const A = window.gameEye.app; A.saves.write = () => {}; A.save.settings.replay = false; A.board.setName('Test Crew'); for (const j of A.jobs) A.save.jobs[j.id] ||= { stars: 1, spent: 0, at: 1, tries: 1 }; });
+    // ---- the Jobs list in two acts: the switch, Act 2's banner and its six chapters (item 1)
+    await page.evaluate(() => { window.gameEye.app.act('jobs', { all: true }); }); await page.waitForTimeout(600);
+    await page.click('.gf-acts [data-n="2"]'); await page.waitForTimeout(700);
+    const acts = await page.evaluate(() => ({ chapters: [...document.querySelectorAll('.gf-chapter')].map(c => c.querySelector('.gf-chahead b')?.textContent), first: document.querySelector('.gf-chapter small')?.textContent, banner: document.querySelector('.gf-actbanner b')?.textContent, sticky: getComputedStyle(document.querySelector('.gf-acts')).position }));
+    check(acts.chapters.length === 6 && acts.first === 'Chapter 1' && /New Ground/i.test(acts.banner), `${tag}: Act 2 shows its own six chapters from Chapter 1 under its banner (${acts.chapters.join(', ')})`);
+    await page.screenshot({ path: join(OUT, `${tag}-jobs-act2.jpg`), type: 'jpeg', quality: 80 });
+    await page.click('.gf-chapter[data-chapter="night"]'); await page.waitForTimeout(700);
+    await page.screenshot({ path: join(OUT, `${tag}-jobs-night.jpg`), type: 'jpeg', quality: 80 });
+    await page.click('.gf-acts [data-n="1"]').catch(() => {}); await page.evaluate(() => window.gameEye.app.act('jobs', { all: true })); await page.waitForTimeout(400);
+    await page.click('.gf-acts [data-n="1"]'); await page.waitForTimeout(500);
+    check(await page.evaluate(() => document.querySelectorAll('.gf-chapter').length === 7), `${tag}: Act 1 still shows its seven chapters`);
+    await page.screenshot({ path: join(OUT, `${tag}-jobs-act1.jpg`), type: 'jpeg', quality: 80 });
+    // an Act 2 card: Goliath
+    await page.evaluate(() => window.gameEye.app.act('job', { job: 'ship-goliath' }));
+    await page.waitForFunction(() => !window.gameEye.state().loading && !document.querySelector('[data-brief]').hidden, null, { timeout: 60000 }); await page.waitForTimeout(900);
+    await page.screenshot({ path: join(OUT, `${tag}-card-act2.jpg`), type: 'jpeg', quality: 80 });
     // ---- the job card
     await page.evaluate(() => window.gameEye.app.act('job', { job: 'mach-sheds' }));
     await page.waitForFunction(() => !window.gameEye.state().loading && !document.querySelector('[data-brief]').hidden, null, { timeout: 60000 });

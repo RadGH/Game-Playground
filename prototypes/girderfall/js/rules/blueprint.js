@@ -67,6 +67,7 @@ const MODULES = {
   },
   /** A house of wall panels: four walls a storey high in panels, a floor per storey, a pitched or flat roof. */
   house(mod, out) {
+    out.doorDone = false;
     const [ox, oz] = mod.at || [0, 0], [w, d] = mod.size, n = mod.storeys || 1, H = mod.height || 2.8, t = mod.thick || 0.3;
     const wm = mod.wall || 'brick', fm = mod.floor || 'wood', rm = mod.roof || 'wood', y0 = mod.base || 0, pw = mod.panel || 2.2;
     const run = (len) => { const c = Math.max(1, Math.round(len / pw)); return { c, l: len / c }; };
@@ -77,7 +78,9 @@ const MODULES = {
       for (let s = 0; s < 2; s++) for (let i = 0; i < X.c; i++) {
         const z = oz + (s ? d - t / 2 : t / 2), x = ox + (s ? t : 0) + X.l * (i + 0.5);
         const win = mod.windows !== false && X.c >= 2 && i % 2 === (s ? 0 : 1);
-        MODULES.wallPanel(out, { m: wm, at: [x, yb, z], len: X.l, h: H - fl, t, axis: 0, win, face: s ? 1 : -1, storey: k });
+        const host = MODULES.wallPanel(out, { m: wm, at: [x, yb, z], len: X.l, h: H - fl, t, axis: 0, win, face: s ? 1 : -1, storey: k });
+        // (R5, real sizes: a front door, 0.95 x 2.05 m, in the first solid panel of the ground floor, with a step)
+        if (k === 0 && s === 0 && host != null && mod.door !== false && !out.doorDone && X.l >= 1.2 && H >= 2.4) { out.doorDone = true; out.decor.push({ host, kind: 'door', at: [x, yb + 1.05, z - t / 2 - 0.03], size: [0.95, 2.05, 0.06] }, { host, kind: 'trim', at: [x, yb + 2.14, z - t / 2 - 0.05], size: [1.15, 0.12, 0.1] }, { host, kind: 'shell', at: [x, yb + 0.09, z - t / 2 - 0.25], size: [1.4, 0.18, 0.5] }); }
       }
       for (let s = 0; s < 2; s++) for (let i = 0; i < Z.c; i++) {
         const x = ox + (s ? t / 2 : w - t / 2), z = oz + (s ? t : 0) + Z.l * (i + 0.5);
@@ -91,10 +94,11 @@ const MODULES = {
     const top = y0 + n * H;
     if (mod.pitch !== 0) {
       const rise = mod.pitch || 1.6, half = d / 2 + 0.35, len = Math.hypot(half, rise), ang = Math.atan2(rise, half), th = 0.14;
-      const rc = Math.max(1, Math.round(w / 2.6)), rl = (w + 0.5) / rc;
+      // (gable: how far the roof runs on past the end walls; a terrace's houses have none, so their roofs meet — R5)
+      const gb = mod.gable ?? 0.25, rc = Math.max(1, Math.round(w / 2.6)), rl = (w + 2 * gb) / rc;
       for (let s = -1; s <= 1; s += 2) for (let i = 0; i < rc; i++) {
         const cz = oz + d / 2 + s * (half / 2 - 0.02), cy = top + rise / 2 + th * 0.6;
-        out.part({ m: rm, at: [ox - 0.25 + rl * (i + 0.5), cy, cz], size: [rl, th, len], rot: [s * ang, 0, 0], tag: 'roof', storey: n, keep: 3 });
+        out.part({ m: rm, at: [ox - gb + rl * (i + 0.5), cy, cz], size: [rl, th, len], rot: [s * ang, 0, 0], tag: 'roof', storey: n, keep: 3 });
       }
     }
   },

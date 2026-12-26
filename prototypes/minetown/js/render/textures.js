@@ -1,7 +1,7 @@
 // Mine Town textures: every rock, ore, lump and edge is painted here in code at start-up (no picture files).
-// Each rock is one seamless picture four tiles square, so strata and cracks run on across tiles instead of repeating
+// Each rock is one seamless picture six tiles square, so strata and cracks run on across tiles instead of repeating
 // every tile. Open ground shows the same rock as a darker back wall with pick marks.
-export const TEX = 48, PT = 4, P = TEX * PT;
+export const TEX = 48, PT = 6, P = TEX * PT;
 
 const rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 const css = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
@@ -30,25 +30,25 @@ function paintRock(r, seed) {
   const grain = (x, y, k) => 1 + (hsh(x, y, seed) - 0.5) * k;
   if (st === 'soil') {
     pixels(ctx, (x, y) => { const n = pfbm(x / P * 8, y / P * 8, 8, seed) * 1.5 - 0.25, g = grain(x, y, 0.16); const c = tone3(d, b, l, clamp01(n)); return [c[0] * g, c[1] * g, c[2] * g]; });
-    wrap(ctx, () => { const Q = rng(seed + 1); for (let i = 0; i < 46; i++) { const x = Q() * P, y = Q() * P, s = 1.5 + Q() * 4; blob(ctx, x + 0.8, y + 0.9, s, s * 0.75, Q() * 3, css(d, 0.6), Q); blob(ctx, x, y, s, s * 0.75, Q() * 3, css(mix(l, [150, 140, 125], 0.5), 0.9), Q); }
-      ctx.strokeStyle = css(mix(d, [20, 12, 6], 0.5), 0.5); ctx.lineWidth = 1.2; for (let i = 0; i < 14; i++) crack(ctx, Q() * P, Q() * P, 14 + Q() * 22, Q() * 6.3, Q, 1.1, 3); });
+    wrap(ctx, () => { const Q = rng(seed + 1); for (let i = 0; i < 100; i++) { const x = Q() * P, y = Q() * P, s = 1.5 + Q() * 4; blob(ctx, x + 0.8, y + 0.9, s, s * 0.75, Q() * 3, css(d, 0.6), Q); blob(ctx, x, y, s, s * 0.75, Q() * 3, css(mix(l, [150, 140, 125], 0.5), 0.9), Q); }
+      ctx.strokeStyle = css(mix(d, [20, 12, 6], 0.5), 0.5); ctx.lineWidth = 1.2; for (let i = 0; i < 30; i++) crack(ctx, Q() * P, Q() * P, 14 + Q() * 22, Q() * 6.3, Q, 1.1, 3); });
   } else if (st === 'clay') {
     pixels(ctx, (x, y) => { const n = pfbm(x / P * 3, y / P * 7, 7, seed, 3) * 1.4 - 0.2 + (pn(x / P * 2, y / P * 40, 40, seed + 3) - 0.5) * 0.25, g = grain(x, y, 0.07); const c = tone3(d, b, l, clamp01(n)); return [c[0] * g, c[1] * g, c[2] * g]; });
     wrap(ctx, () => { const Q = rng(seed + 1); ctx.strokeStyle = css(d, 0.55); ctx.lineWidth = 1; for (let i = 0; i < 10; i++) crack(ctx, Q() * P, Q() * P, 20 + Q() * 30, Q() * 6.3, Q, 0.9, 4); for (let i = 0; i < 10; i++) blob(ctx, Q() * P, Q() * P, 5 + Q() * 9, 2 + Q() * 3, 0, css(l, 0.18), Q); });
   } else if (st === 'gravel' || st === 'rubble') {
     pixels(ctx, (x, y) => { const g = grain(x, y, 0.2); const c = mix(d, [18, 16, 14], 0.55); return [c[0] * g, c[1] * g, c[2] * g]; });
-    wrap(ctx, () => { const Q = rng(seed + 1), n = st === 'gravel' ? 330 : 90; const list = []; for (let i = 0; i < n; i++) list.push([Q() * P, Q() * P, st === 'gravel' ? 2.5 + Q() * 5.5 : 6 + Q() * 12, Q(), Q() * 3.2]); list.sort((p, q) => p[2] - q[2]);
+    wrap(ctx, () => { const Q = rng(seed + 1), n = st === 'gravel' ? 740 : 200; const list = []; for (let i = 0; i < n; i++) list.push([Q() * P, Q() * P, st === 'gravel' ? 2.5 + Q() * 5.5 : 6 + Q() * 12, Q(), Q() * 3.2]); list.sort((p, q) => p[2] - q[2]);
       for (const [x, y, s, t, rot] of list) { const col = tone3(d, b, l, t); blob(ctx, x + 1, y + 1.2, s, s * 0.8, rot, 'rgba(10,8,6,0.55)', Q, st === 'gravel' ? 8 : 5, st === 'gravel' ? 0.2 : 0.5); blob(ctx, x, y, s, s * 0.8, rot, css(col), Q, st === 'gravel' ? 8 : 5, st === 'gravel' ? 0.2 : 0.5); blob(ctx, x - s * 0.25, y - s * 0.25, s * 0.45, s * 0.3, rot, css(mix(col, [255, 250, 235], 0.25), 0.7), Q, 6, 0.3); } });
   } else if (st === 'strata' || st === 'shale') {
-    const bh = st === 'shale' ? 4 : 13, per = P / bh;
+    const bh = st === 'shale' ? 4 : 12, per = P / bh;
     pixels(ctx, (x, y) => { const yy = y + (pn(x / P * 5, y / P * 5, 5, seed + 2) - 0.5) * (st === 'shale' ? 5 : 16), band = ((Math.floor(yy / bh) % per) + per) % per, t = hsh(band, 7, seed), edge = (yy / bh) % 1;
       let n = t * 0.7 + pfbm(x / P * 10, y / P * 10, 10, seed, 3) * 0.45 - 0.08; if (edge < (st === 'shale' ? 0.3 : 0.1) && edge >= 0) n -= 0.28; const g = grain(x, y, st === 'shale' ? 0.1 : 0.13); const c = tone3(d, b, l, clamp01(n)); return [c[0] * g, c[1] * g, c[2] * g]; });
-    wrap(ctx, () => { const Q = rng(seed + 1); ctx.strokeStyle = css(mix(d, [10, 10, 12], 0.4), 0.55); ctx.lineWidth = 1.1; for (let i = 0; i < 9; i++) crack(ctx, Q() * P, Q() * P, 10 + Q() * 26, Math.PI / 2 + (Q() - 0.5) * 0.7, Q, 0.5, 4);
-      if (st === 'strata') { ctx.strokeStyle = css(l, 0.5); ctx.lineWidth = 1; for (let i = 0; i < 7; i++) { const x = Q() * P, y = Q() * P, s = 2.5 + Q() * 3; ctx.beginPath(); ctx.arc(x, y, s, Q() * 6, Q() * 6 + 4.2); ctx.stroke(); ctx.beginPath(); ctx.arc(x, y, s * 0.5, 0, 6.3); ctx.stroke(); } }
-      else { ctx.strokeStyle = css(l, 0.35); for (let i = 0; i < 40; i++) { const x = Q() * P, y = Q() * P; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 4 + Q() * 9, y + (Q() - 0.5)); ctx.stroke(); } } });
+    wrap(ctx, () => { const Q = rng(seed + 1); ctx.strokeStyle = css(mix(d, [10, 10, 12], 0.4), 0.55); ctx.lineWidth = 1.1; for (let i = 0; i < 20; i++) crack(ctx, Q() * P, Q() * P, 10 + Q() * 26, Math.PI / 2 + (Q() - 0.5) * 0.7, Q, 0.5, 4);
+      if (st === 'strata') { ctx.strokeStyle = css(l, 0.5); ctx.lineWidth = 1; for (let i = 0; i < 12; i++) { const x = Q() * P, y = Q() * P, s = 2.5 + Q() * 3; ctx.beginPath(); ctx.arc(x, y, s, Q() * 6, Q() * 6 + 4.2); ctx.stroke(); ctx.beginPath(); ctx.arc(x, y, s * 0.5, 0, 6.3); ctx.stroke(); } }
+      else { ctx.strokeStyle = css(l, 0.35); for (let i = 0; i < 90; i++) { const x = Q() * P, y = Q() * P; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 4 + Q() * 9, y + (Q() - 0.5)); ctx.stroke(); } } });
   } else if (st === 'granite') {
     pixels(ctx, (x, y) => { const n = pfbm(x / P * 6, y / P * 6, 6, seed) * 1.2 - 0.1, g = grain(x, y, 0.12); const c = tone3(d, b, l, clamp01(n)); return [c[0] * g, c[1] * g, c[2] * g]; });
-    wrap(ctx, () => { const Q = rng(seed + 1); const cols = [[212, 168, 160], [232, 228, 220], [36, 30, 34], [150, 130, 132]]; for (let i = 0; i < 620; i++) { const c = cols[(Q() * 4) | 0]; blob(ctx, Q() * P, Q() * P, 1 + Q() * 3, 0.8 + Q() * 2.2, Q() * 3, css(c, 0.45 + Q() * 0.4), Q, 5, 0.5); }
+    wrap(ctx, () => { const Q = rng(seed + 1); const cols = [[212, 168, 160], [232, 228, 220], [36, 30, 34], [150, 130, 132]]; for (let i = 0; i < 1400; i++) { const c = cols[(Q() * 4) | 0]; blob(ctx, Q() * P, Q() * P, 1 + Q() * 3, 0.8 + Q() * 2.2, Q() * 3, css(c, 0.45 + Q() * 0.4), Q, 5, 0.5); }
       ctx.strokeStyle = css(d, 0.5); ctx.lineWidth = 1; for (let i = 0; i < 5; i++) crack(ctx, Q() * P, Q() * P, 30 + Q() * 50, Q() * 6.3, Q, 0.4, 6); });
   } else if (st === 'basalt' || st === 'bedrock') {
     pixels(ctx, (x, y) => { const n = pfbm(x / P * 7, y / P * 7, 7, seed) * 1.3 - 0.15, g = grain(x, y, 0.1); const c = tone3(d, b, l, clamp01(n)); return [c[0] * g, c[1] * g, c[2] * g]; });
@@ -58,12 +58,12 @@ function paintRock(r, seed) {
       for (let i = 0; i < 60; i++) { ctx.fillStyle = 'rgba(6,7,10,0.6)'; ctx.beginPath(); ctx.arc(Q() * P, Q() * P, 0.6 + Q() * 1.3, 0, 6.3); ctx.fill(); } });
   } else if (st === 'hot') {
     pixels(ctx, (x, y) => { const n = pfbm(x / P * 7, y / P * 7, 7, seed) * 1.3 - 0.15, g = grain(x, y, 0.12); const c = tone3(d, b, l, clamp01(n)); return [c[0] * g, c[1] * g, c[2] * g]; });
-    wrap(ctx, () => { const Q = rng(seed + 1); for (let pass = 0; pass < 2; pass++) { const Z = rng(seed + 5); ctx.strokeStyle = pass ? 'rgba(255,214,120,0.9)' : 'rgba(255,96,28,0.5)'; ctx.lineWidth = pass ? 0.9 : 3.2; for (let i = 0; i < 13; i++) crack(ctx, Z() * P, Z() * P, 26 + Z() * 46, Z() * 6.3, Z, 0.9, 5); }
+    wrap(ctx, () => { const Q = rng(seed + 1); for (let pass = 0; pass < 2; pass++) { const Z = rng(seed + 5); ctx.strokeStyle = pass ? 'rgba(255,214,120,0.9)' : 'rgba(255,96,28,0.5)'; ctx.lineWidth = pass ? 0.9 : 3.2; for (let i = 0; i < 26; i++) crack(ctx, Z() * P, Z() * P, 26 + Z() * 46, Z() * 6.3, Z, 0.9, 5); }
       for (let i = 0; i < 30; i++) { ctx.fillStyle = 'rgba(20,8,8,0.5)'; ctx.beginPath(); ctx.arc(Q() * P, Q() * P, 1 + Q() * 2.5, 0, 6.3); ctx.fill(); } });
   } else if (st === 'crystal' || st === 'obsidian') {
     pixels(ctx, (x, y) => { const n = pfbm(x / P * 6, y / P * 6, 6, seed) * 1.3 - 0.15, g = grain(x, y, 0.08); const c = tone3(d, b, l, clamp01(n)); return [c[0] * g, c[1] * g, c[2] * g]; });
     wrap(ctx, () => { const Q = rng(seed + 1);
-      if (st === 'crystal') { for (let i = 0; i < 70; i++) { const x = Q() * P, y = Q() * P, s = 6 + Q() * 16, a = Q() * 6.3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * s, y + Math.sin(a) * s); ctx.lineTo(x + Math.cos(a + 1.1 + Q()) * s * 0.8, y + Math.sin(a + 1.1 + Q()) * s * 0.8); ctx.closePath(); ctx.fillStyle = Q() < 0.5 ? css(l, 0.1 + Q() * 0.22) : 'rgba(10,8,30,0.28)'; ctx.fill(); ctx.strokeStyle = css(mix(l, [220, 210, 255], 0.5), 0.3); ctx.lineWidth = 0.8; ctx.stroke(); }
+      if (st === 'crystal') { for (let i = 0; i < 150; i++) { const x = Q() * P, y = Q() * P, s = 6 + Q() * 16, a = Q() * 6.3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * s, y + Math.sin(a) * s); ctx.lineTo(x + Math.cos(a + 1.1 + Q()) * s * 0.8, y + Math.sin(a + 1.1 + Q()) * s * 0.8); ctx.closePath(); ctx.fillStyle = Q() < 0.5 ? css(l, 0.1 + Q() * 0.22) : 'rgba(10,8,30,0.28)'; ctx.fill(); ctx.strokeStyle = css(mix(l, [220, 210, 255], 0.5), 0.3); ctx.lineWidth = 0.8; ctx.stroke(); }
         for (let i = 0; i < 26; i++) { const x = Q() * P, y = Q() * P, s = 1 + Q() * 2; ctx.fillStyle = 'rgba(235,225,255,0.85)'; ctx.fillRect(x - s, y - 0.4, s * 2, 0.8); ctx.fillRect(x - 0.4, y - s, 0.8, s * 2); } }
       else { ctx.lineWidth = 1.2; for (let i = 0; i < 34; i++) { ctx.strokeStyle = css(l, 0.15 + Q() * 0.35); const x = Q() * P, y = Q() * P, s = 5 + Q() * 18; ctx.beginPath(); ctx.arc(x, y, s, Q() * 6.3, Q() * 6.3 + 0.6 + Q()); ctx.stroke(); } for (let i = 0; i < 16; i++) { ctx.fillStyle = 'rgba(220,214,255,0.7)'; ctx.fillRect(Q() * P, Q() * P, 2 + Q() * 3, 0.9); } } });
   } else if (st === 'dark') {                                // ground nobody has seen yet
@@ -77,9 +77,7 @@ function paintRock(r, seed) {
   bx.strokeStyle = 'rgba(0,0,0,0.22)'; bx.lineWidth = 1; const Q = rng(seed + 9);
   for (let oy = -P; oy <= P; oy += P) for (let ox = -P; ox <= P; ox += P) { const Z = rng(seed + 9); for (let i = 0; i < 90; i++) { const x = Z() * P + ox, y = Z() * P + oy, s = 3 + Z() * 5; bx.beginPath(); bx.moveTo(x, y); bx.lineTo(x + s * 0.6, y + s); bx.stroke(); } }
   void Q;
-  // ground nobody has seen yet: the same rock again, far darker (the layers of the earth still read; nothing else does)
-  const far = mk(P, P), fx = far.getContext('2d'); fx.drawImage(cv, 0, 0); fx.fillStyle = 'rgba(8,9,16,0.6)'; fx.fillRect(0, 0, P, P);
-  return { front: cv, back, far, base: b, dark: d, light: l };
+  return { front: cv, back, base: b, dark: d, light: l };
 }
 
 // ---- ore: four little pictures each, laid over the rock
@@ -135,7 +133,6 @@ export function makeTextures(D) {
   const rocks = []; for (const r of D.rocks) if (r) rocks[r.id] = paintRock(r, 1000 + r.id * 77);
   const ores = []; for (const g of D.goods) if (g.ore) ores[g.id] = [0, 1, 2, 3].map(v => paintOre(g, v));
   const lumps = D.goods.map(g => [0, 1, 2].map(v => paintGood(g, 24, v)));
-  const unknown = paintRock({ id: 99, style: 'dark', col: ['#171a22', '#101218', '#1f232e'] }, 4242).front;
-  return { rocks, ores, lumps, unknown, TEX, P };
+  return { rocks, ores, lumps, TEX, P };
 }
 export { css, rgb, mix };

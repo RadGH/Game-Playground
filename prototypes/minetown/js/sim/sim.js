@@ -243,6 +243,8 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
       if (boxHits(nx, m.y)) { hitX = true; m.x = m.vx > 0 ? Math.floor(nx + HW) - HW - 0.001 : Math.floor(nx - HW) + 1 + HW + 0.001; if (boxHits(m.x, m.y)) m.x = bx + 0.5; }
       else m.x = Math.max(HW, Math.min(W - HW, nx));
     }
+    // on a ladder, pushing into an opening beside it: line up with the opening (a one-tile heading only takes him at its own height)
+    if (hitX && mx && (onLad || ladBelow) && !my) { const t = cellAt(bx + mx, by); if (t >= 0 && !solidM(t)) { const dy = by + 1 - m.y; if (dy) m.y += Math.sign(dy) * Math.min(Math.abs(dy), T.climbSpeed * slow * dt); } }
     // up and down
     let ground = false;
     if (m.vy > 0) {
@@ -279,6 +281,8 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
     if (!dazed && !stepped) {
       if (my > 0 && (ground || onLad)) { const c = cellAt(bx, Math.floor(m.y + 0.02)); if (c >= 0 && tile[c] !== 0) { tgt = c; dir = 2; } }
       if (tgt < 0 && my < 0) { const c = cellAt(bx, by - 1); if (c >= 0 && tile[c] !== 0) { tgt = c; dir = 3; } }
+      // up and sideways together cuts a step: the tile above first, then the one above and beside, and he climbs onto it
+      if (tgt < 0 && my < 0 && mx && !onLad) { const c = cellAt(bx + mx, by - 1), side = cellAt(bx + mx, by); if (c >= 0 && tile[c] !== 0 && side >= 0 && tile[side] !== 0) { tgt = c; dir = 3; m.face = mx; } }
       if (tgt < 0 && mx && hitX) { const c = cellAt(bx + mx, by); if (c >= 0 && tile[c] !== 0) { tgt = c; dir = mx; } }
       if (tgt < 0 && m.digAt >= 0) {
         const tx = m.digAt % W, ty = (m.digAt / W) | 0;

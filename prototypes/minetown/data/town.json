@@ -6,7 +6,7 @@
     { "n": 3, "name": "The Electric Town", "text": "Machines dig. You plan power, lifts and sorting." },
     { "n": 4, "name": "The Deep Works", "text": "Heat, long hauls and machines that tunnel by themselves." }
   ],
-  "start": { "coins": 40, "built": ["hut", "trader"] },
+  "start": { "coins": 60, "built": ["hut", "trader"] },
   "projects": [
     { "key": "hut", "name": "Miner's hut", "side": "L", "w": 3, "look": { "style": "timber", "floors": 1, "roof": "gable", "chimney": 1 }, "cost": {}, "text": "Home." },
     { "key": "trader", "name": "Trader's stall", "side": "R", "w": 3, "look": { "style": "stall" }, "cost": {}, "text": "Orders and selling." },
@@ -36,14 +36,14 @@
     { "key": "beacon", "name": "The Beacon", "side": "R", "w": 4, "look": { "style": "beacon" }, "cost": { "heartstone": 10, "gem": 16, "steel": 60, "glass": 40, "coins": 5000 }, "end": true, "gives": "A light on the hill that the whole valley can see. The town is finished." }
   ],
   "recipes": [
-    { "key": "brick", "at": "kiln", "in": { "clay": 2, "coal": 1 }, "out": { "brick": 3 }, "secs": 6 },
+    { "key": "brick", "at": "kiln", "in": { "clay": 2, "coal": 1 }, "out": { "brick": 4 }, "secs": 6 },
     { "key": "copperbar", "at": "smelter", "in": { "copper": 2, "coal": 1 }, "out": { "copperbar": 1 }, "secs": 8 },
     { "key": "ironbar", "at": "smelter", "in": { "iron": 2, "coal": 1 }, "out": { "ironbar": 1 }, "secs": 10 },
     { "key": "silverbar", "at": "smelter", "in": { "silver": 2, "coal": 1 }, "out": { "silverbar": 1 }, "secs": 10 },
     { "key": "goldbar", "at": "smelter", "in": { "gold": 2, "coal": 1 }, "out": { "goldbar": 1 }, "secs": 12 },
     { "key": "wire", "at": "workshop", "in": { "copperbar": 1 }, "out": { "wire": 2 }, "secs": 6 },
     { "key": "parts", "at": "workshop", "in": { "ironbar": 1, "copperbar": 1 }, "out": { "parts": 1 }, "secs": 10 },
-    { "key": "steel", "at": "blastfurnace", "in": { "ironbar": 2, "coal": 2 }, "out": { "steel": 1 }, "secs": 12 },
+    { "key": "steel", "at": "blastfurnace", "in": { "ironbar": 1, "coal": 2 }, "out": { "steel": 1 }, "secs": 12 },
     { "key": "glass", "at": "glassworks", "in": { "quartz": 1, "coal": 1 }, "out": { "glass": 2 }, "secs": 10 },
     { "key": "gem", "at": "gemcutter", "in": { "ruby": 1 }, "out": { "gem": 1 }, "secs": 14 }
   ],

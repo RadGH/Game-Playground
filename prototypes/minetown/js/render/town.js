@@ -248,11 +248,11 @@ export function createSurface(D) {
           else a = d.night > 0.3 && ((i * 7 + key.length * 3) % 5) !== 0 ? Math.min(0.85, (d.night - 0.3) * 1.6) : 0;
           if (a <= 0.02) return;
           ctx.fillStyle = `rgba(${col},${a})`; ctx.fillRect(x0 + x * S, gy - (y + hh) * S, ww * S, hh * S);
-          if (a > 0.3) { const cx = x0 + (x + ww / 2) * S, cy = gy - (y + hh / 2) * S, r = S * (kind === 'beacon' ? 7 : 1.3); const gg = ctx.createRadialGradient(cx, cy, 0, cx, cy, r); gg.addColorStop(0, `rgba(${col},${a * 0.35})`); gg.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = gg; ctx.fillRect(cx - r, cy - r, r * 2, r * 2); }
+          if (a > 0.3) { const cx = x0 + (x + ww / 2) * S, cy = gy - (y + hh / 2) * S, r = S * (kind === 'beacon' ? 7 : 1.3); const gg = ctx.createRadialGradient(cx, cy, 0, cx, cy, r); gg.addColorStop(0, `rgba(${col},${a * 0.2})`); gg.addColorStop(1, `rgba(${col},0)`); ctx.fillStyle = gg; ctx.fillRect(cx - r, cy - r, r * 2, r * 2); }
         });
         if (key === 'beacon' && state.ended) { const cx = x0 + pl.w / 2 * S, cy = gy - 11.4 * S, a = time * 0.5; ctx.fillStyle = 'rgba(255,224,150,0.13)'; for (const s of [1, -1]) { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * s * S * 40, cy + Math.sin(a) * s * S * 9 - S * 3); ctx.lineTo(cx + Math.cos(a) * s * S * 40, cy + Math.sin(a) * s * S * 9 + S * 3); ctx.fill(); } }
       }
-      if (state.built.streetlamps && d.night > 0.35) for (let x = 2; x < W - 2; x += 4) { if (x >= YARD.x0 - 1 && x <= YARD.x1 + 1) continue; const sx = X(x + 0.5), cy = gy - S * 3.36; if (sx < -S * 3 || sx > vw + S * 3) continue; const gg = ctx.createRadialGradient(sx, cy, 0, sx, cy, S * 1.6); gg.addColorStop(0, 'rgba(255,230,160,0.55)'); gg.addColorStop(1, 'rgba(255,230,160,0)'); ctx.fillStyle = gg; ctx.fillRect(sx - S * 1.6, cy - S * 1.6, S * 3.2, S * 3.2); }
+      if (state.built.streetlamps && d.night > 0.35) for (let x = 2; x < W - 2; x += 4) { if (x >= YARD.x0 - 1 && x <= YARD.x1 + 1) continue; const sx = X(x + 0.5), cy = gy - S * 3.36; if (sx < -S * 3 || sx > vw + S * 3) continue; const gg = ctx.createRadialGradient(sx, cy, 0, sx, cy, S * 1.2); gg.addColorStop(0, 'rgba(255,230,160,0.5)'); gg.addColorStop(0.25, 'rgba(255,220,150,0.16)'); gg.addColorStop(1, 'rgba(255,220,150,0)'); ctx.fillStyle = gg; ctx.fillRect(sx - S * 1.2, cy - S * 1.2, S * 2.4, S * 2.4); }
       ctx.restore();
     },
     /** Chimneys that smoke now: -> [x, y, strength] in tiles (the works that are busy, homes in the evening). */

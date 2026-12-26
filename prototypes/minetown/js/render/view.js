@@ -61,24 +61,17 @@ export function createView(canvas, { D, reserve = () => ({ top: 0, bottom: 0 }) 
       else { c2.drawImage(Tx.rocks[tile[c]].front, sx, sy, TEX, TEX, px, py, TEX, TEX); if (ore[c]) c2.drawImage(Tx.ores[ore[c] - 1][(hsh(x, y) * 4) | 0], px, py); }
     }
     if (!V.gfx.detail) return;
+    const shown = n => (seen[n] ? tile[n] : rock0[n]);          // what the picture shows at a tile: the real thing once seen, plain rock before
+    const lips = (rk, x, y, s, px, py, n, shade) => { for (let i = 0; i < n; i++) { const t = (i + hsh(x * 11 + i, y * 3 + s)) / n, r = 2.5 + hsh(x * 5 + i, y * 9 + s) * 5; let bx, by; if (s === 0) { bx = px + t * TEX; by = py; } else if (s === 2) { bx = px + t * TEX; by = py + TEX; } else if (s === 1) { bx = px + TEX; by = py + t * TEX; } else { bx = px; by = py + t * TEX; }
+      c2.fillStyle = css(mix(hsh(x + i * 7, y + s) < 0.5 ? rk.base : mix(rk.base, rk.dark, 0.6), [0, 0, 0], shade)); c2.beginPath(); c2.ellipse(bx, by, s % 2 ? r * 0.8 : r * 1.45, s % 2 ? r * 1.45 : r * 0.8, 0, 0, 6.3); c2.fill(); } };
     for (let y = Math.max(G, y0); y < y0 + CH && y < H; y++) for (let x = x0; x < x0 + CH && x < W; x++) {
-      const c = y * W + x; const px = (x - x0) * TEX, py = (y - y0) * TEX, open = tile[c] === 0 && seen[c] === 1;
-      if (!open) {                                                        // where two kinds of rock meet: a ragged seam, not a ruled line
-        for (let s = 0; s < 4; s++) { const n = nb[s]; if (n < G * W || !tile[n] || tile[n] === tile[c] || tile[n] > tile[c]) continue; const rk = Tx.rocks[tile[n]];
-          for (let i = 0; i < 5; i++) { const t = (i + hsh(x * 11 + i, y * 3 + s)) / 5, r = 2.5 + hsh(x * 5 + i, y * 9 + s) * 5; let bx, by; if (s === 0) { bx = px + t * TEX; by = py; } else if (s === 2) { bx = px + t * TEX; by = py + TEX; } else if (s === 1) { bx = px + TEX; by = py + t * TEX; } else { bx = px; by = py + t * TEX; }
-            c2.fillStyle = css(hsh(x + i * 7, y + s) < 0.5 ? rk.base : mix(rk.base, rk.dark, 0.6)); c2.beginPath(); c2.ellipse(bx, by, s % 2 ? r * 0.8 : r * 1.5, s % 2 ? r * 1.5 : r * 0.8, 0, 0, 6.3); c2.fill(); } }
-      }
+      const c = y * W + x, px = (x - x0) * TEX, py = (y - y0) * TEX, me = shown(c), open = me === 0;
       const nb = [y > 0 ? c - W : -1, x < W - 1 ? c + 1 : -1, y < H - 1 ? c + W : -1, x > 0 ? c - 1 : -1];
-      if (!seen[c]) continue;
       for (let s = 0; s < 4; s++) {
-        const n = nb[s]; if (n < 0) continue; const nOpen = tile[n] === 0 && n >= G * W || n < G * W;
-        if (!open && nOpen) { c2.drawImage(edge[s], px, py); if (s === 0) { c2.fillStyle = 'rgba(255,245,220,0.2)'; c2.fillRect(px, py, TEX, 2); } }
-        else if (open && !nOpen && seen[n]) {
-          c2.drawImage(ao[s], px, py);
-          const rk = Tx.rocks[tile[n]]; if (!rk) continue;                // a ragged lip of the neighbour's rock, so walls are not ruled lines
-          for (let i = 0; i < 4; i++) { const t = (i + hsh(x * 7 + i, y * 5 + s)) / 4, r = 3 + hsh(x + i * 3, y + s * 11) * 4.5, col = hsh(x + i, y * 3 + s) < 0.5 ? rk.base : rk.dark; let bx, by; if (s === 0) { bx = px + t * TEX; by = py; } else if (s === 2) { bx = px + t * TEX; by = py + TEX; } else if (s === 1) { bx = px + TEX; by = py + t * TEX; } else { bx = px; by = py + t * TEX; }
-            c2.fillStyle = css(mix(col, [0, 0, 0], s === 0 ? 0.35 : 0.12)); c2.beginPath(); c2.ellipse(bx, by, s % 2 ? r * 0.75 : r * 1.4, s % 2 ? r * 1.4 : r * 0.75, 0, 0, 6.3); c2.fill(); }
-        }
+        const n = nb[s]; if (n < 0) continue; const o = n < G * W ? 0 : shown(n);
+        if (!open && o && o !== me && o < me) lips(Tx.rocks[o], x, y, s, px, py, 5, 0);          // two kinds of rock meet: a ragged seam, not a ruled line
+        else if (!open && !o) { c2.drawImage(edge[s], px, py); if (s === 0) { c2.fillStyle = 'rgba(255,245,220,0.2)'; c2.fillRect(px, py, TEX, 2); } }
+        else if (open && o) { c2.drawImage(ao[s], px, py); lips(Tx.rocks[o], x, y, s, px, py, 4, s === 0 ? 0.35 : 0.12); }   // a ragged lip of the wall's rock round every opening
       }
     }
   }
@@ -118,7 +111,7 @@ export function createView(canvas, { D, reserve = () => ({ top: 0, bottom: 0 }) 
     for (let y = 0; y < h; y++) { const wy = y + y0, d = wy - G; for (let x = 0; x < w; x++) { const j = y * w + x, wx = x + x0, c = wy * W + wx; let r, g, b;
       if (wx < 0 || wx >= W || wy < 0 || wy >= H) { r = g = b = 0.3; }
       else if (wy < G) { r = sun[0]; g = sun[1]; b = sun[2]; }
-      else { const a = Math.max(0.1, 0.27 - d / 232 * 0.17), top = d === 0 ? 0.92 : d === 1 ? 0.5 : d === 2 ? 0.24 : d === 3 ? 0.1 : 0; r = a * 0.85 + sun[0] * top; g = a * 0.92 + sun[1] * top; b = a * 1.25 + sun[2] * top; }
+      else { const a = Math.max(0.15, 0.28 - d / 232 * 0.14), hotk = d > Tn.heatFrom ? Math.min(1, (d - Tn.heatFrom) / 50) : 0, top = d === 0 ? 0.92 : d === 1 ? 0.5 : d === 2 ? 0.24 : d === 3 ? 0.1 : 0; r = a * 0.85 + sun[0] * top + hotk * 0.1; g = a * 0.92 + sun[1] * top + hotk * 0.02; b = a * 1.25 + sun[2] * top - hotk * 0.04; }
       lr[j] = r; lg[j] = g; lb[j] = b; } }
     lights.length = 0;
     // daylight down open shafts

@@ -17,7 +17,7 @@ export function drawLadder(ctx) { R(ctx, 0.27, 0, 0.07, 1, C.woodD); R(ctx, 0.66
 export function drawProp(ctx) { R(ctx, 0.03, 0.1, 0.13, 0.9, C.woodD); R(ctx, 0.05, 0.1, 0.05, 0.9, C.wood); R(ctx, 0.84, 0.1, 0.13, 0.9, C.woodD); R(ctx, 0.86, 0.1, 0.05, 0.9, C.wood); R(ctx, 0, 0, 1, 0.13, C.woodD); R(ctx, 0, 0.015, 1, 0.05, C.woodL); poly(ctx, [0.16, 0.13, 0.34, 0.13, 0.16, 0.32], C.wood); poly(ctx, [0.84, 0.13, 0.66, 0.13, 0.84, 0.32], C.wood); }
 export function drawLamp(ctx, kind, t, on = true) {
   if (kind === 1) { R(ctx, 0.47, 0.5, 0.06, 0.3, C.woodD); R(ctx, 0.42, 0.44, 0.16, 0.08, C.ironD); const f = 0.9 + Math.sin(t * 13) * 0.1 + Math.sin(t * 31) * 0.06; ctx.fillStyle = '#ff8a1e'; ctx.beginPath(); ctx.moveTo(0.5, 0.46); ctx.quadraticCurveTo(0.39, 0.38, 0.5, 0.46 - 0.3 * f); ctx.quadraticCurveTo(0.61, 0.38, 0.5, 0.46); ctx.fill(); ctx.fillStyle = '#ffe9a0'; ctx.beginPath(); ctx.moveTo(0.5, 0.45); ctx.quadraticCurveTo(0.45, 0.39, 0.5, 0.45 - 0.16 * f); ctx.quadraticCurveTo(0.55, 0.39, 0.5, 0.45); ctx.fill(); }
-  else if (kind === 2) { line(ctx, 0.5, 0.12, 0.5, 0.3, 0.03, C.ironD); RR(ctx, 0.38, 0.3, 0.24, 0.36, 0.04, C.brass); RR(ctx, 0.41, 0.35, 0.18, 0.26, 0.03, '#ffe6a0'); R(ctx, 0.36, 0.28, 0.28, 0.05, C.ironD); R(ctx, 0.36, 0.64, 0.28, 0.05, C.ironD); R(ctx, 0.49, 0.35, 0.02, 0.26, C.brass); circ(ctx, 0.5, 0.48, 0.04, '#fff7d0'); }
+  else if (kind === 2) { line(ctx, 0.5, 0.06, 0.5, 0.2, 0.025, C.ironD); ctx.strokeStyle = C.ironD; ctx.lineWidth = 0.025; ctx.beginPath(); ctx.arc(0.5, 0.27, 0.09, Math.PI, 0); ctx.stroke(); poly(ctx, [0.36, 0.34, 0.64, 0.34, 0.58, 0.26, 0.42, 0.26], C.brass); RR(ctx, 0.39, 0.34, 0.22, 0.3, 0.03, '#f6c860'); RR(ctx, 0.42, 0.37, 0.16, 0.24, 0.03, '#ffe9a8'); circ(ctx, 0.5, 0.5, 0.045, '#fffbe0'); for (const x of [0.39, 0.5, 0.6]) R(ctx, x - 0.008, 0.34, 0.016, 0.3, C.ironD); R(ctx, 0.35, 0.63, 0.3, 0.055, C.brass); R(ctx, 0.4, 0.685, 0.2, 0.03, C.ironD); }
   else { line(ctx, 0.5, 0, 0.5, 0.26, 0.03, '#22252b'); RR(ctx, 0.4, 0.24, 0.2, 0.1, 0.03, C.ironD); circ(ctx, 0.5, 0.42, 0.11, on ? '#f4fbff' : '#56606c'); if (on) circ(ctx, 0.5, 0.42, 0.06, '#ffffff'); ctx.strokeStyle = C.ironD; ctx.lineWidth = 0.02; ctx.beginPath(); ctx.arc(0.5, 0.42, 0.13, 0, Math.PI); ctx.stroke(); }
 }
 /** A drive line / cable: arms from a boss toward each joined side (l, r, u, d). */
@@ -25,7 +25,7 @@ export function drawWire(ctx, nb, electric, t) {
   const cx = 0.3, cy = 0.2, col = electric ? '#1d1f25' : C.ironD, hi = electric ? C.copper : C.ironL, w = electric ? 0.05 : 0.07;
   const arm = (x, y) => { line(ctx, cx, cy, x, y, w, col); line(ctx, cx, cy, x, y, w * 0.3, hi); };
   if (nb.l) arm(0, cy); if (nb.r) arm(1, cy); if (nb.u) arm(cx, 0); if (nb.d) arm(cx, 1);
-  if (electric) { circ(ctx, cx, cy, 0.06, '#e9e4d2'); circ(ctx, cx, cy, 0.03, C.ironD); } else wheel(ctx, cx, cy, 0.09, t * 3, C.ironD, C.brass, 2);
+  if (electric) { circ(ctx, cx, cy, 0.05, '#cfc8b4'); circ(ctx, cx, cy, 0.025, C.ironD); } else { circ(ctx, cx, cy, 0.075, C.ironD); ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 4); R(ctx, -0.06, -0.015, 0.12, 0.03, C.brass); R(ctx, -0.015, -0.06, 0.03, 0.12, C.brass); ctx.restore(); }
 }
 export function drawPipe(ctx, nb) {
   const cx = 0.76, cy = 0.68, w = 0.11; const arm = (x, y) => { line(ctx, cx, cy, x, y, w, '#2f5f5a'); line(ctx, cx, cy, x, y, w * 0.35, '#7fc0b4'); };

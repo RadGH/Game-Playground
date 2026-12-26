@@ -295,6 +295,15 @@ test('build rules say why not', () => {
   sim.S.town.coins = 0; assert.match(sim.K.canPlace('ladder', at(61, 40)).why, /coins/);
 });
 
+test('never stuck in a pit: up and sideways together cuts steps, and a ladder way lines up with a side heading', () => {
+  const sim = newSim(); const m = sim.S.miner; room(sim, 60, 44, 60, 44); for (let y = 30; y <= 46; y++) for (let x = 56; x <= 70; x++) if (!(x === 60 && y === 44)) { sim.S.tile[at(x, y)] = ROCK.LIMESTONE; sim.S.ore[at(x, y)] = 0; sim.S.fluid[at(x, y)] = 0; sim.S.gas[at(x, y)] = 0; }
+  put(sim, 60, 44); sim.S.town.coins = 0;
+  run(sim, 30, 1, -1); assert.ok(m.y <= 40, `climbed out by cutting steps: at ${m.x.toFixed(1)}, ${m.y.toFixed(1)}`);
+  const s2 = newSim(); room(s2, 60, 40, 60, 44); rich(s2); for (let y = 40; y <= 44; y++) place(s2, 'ladder', 60, y);
+  put(s2, 60, 44); run(s2, 0.55, 0, -1); const y0 = s2.S.miner.y; assert.ok(y0 % 1 > 0.1 && y0 % 1 < 0.9, 'hanging between two tiles');
+  run(s2, 5, 1, 0); assert.ok(s2.S.miner.x > 61.5, `dug in from the ladder: ${s2.S.miner.x.toFixed(2)}`);
+});
+
 test('the same seed and the same play give the same mine; a save loads back exactly', () => {
   const play = sim => { run(sim, 3, 0, 1); run(sim, 3, 1, 0); run(sim, 2, -1, 0); sim.act('drop'); run(sim, 1); return sim; };
   const a = play(newSim({ seed: 5 })), b = play(newSim({ seed: 5 }));

@@ -22,7 +22,7 @@
       "base": [{ "x0": -12, "x1": 12, "y0": 0, "y1": 1.4, "kind": "plinth" }],
       "crane": { "x": 0, "sweep": 2.5, "sweepPeriod": 13, "swing": 5.2, "swingPeriod": 2.7 },
       "wind": { "v10": 6.5, "gust": 0.35, "gustPeriod": 4.5, "dir": 1 },
-      "pieces": 40, "situationEvery": [6, 9], "situations": ["storm", "calm", "fault", "heavy", "ledge"],
+      "pieces": 40, "situationEvery": [6, 9], "situations": ["storm", "calm", "fault", "heavy"],
       "street": { "y": 0, "front": true }
     },
     {
@@ -31,7 +31,7 @@
       "base": [{ "x0": -12, "x1": 0, "y0": -3.5, "y1": 0.6, "kind": "plinth" }, { "x0": 0, "x1": 12, "y0": -1.8, "y1": 2.4, "kind": "plinth" }],
       "crane": { "x": 0, "sweep": 2.5, "sweepPeriod": 12, "swing": 5.4, "swingPeriod": 2.6 },
       "wind": { "v10": 7.5, "gust": 0.38, "gustPeriod": 4.2, "dir": -1 },
-      "pieces": 40, "situationEvery": [6, 9], "situations": ["storm", "calm", "fault", "heavy", "ledge"]
+      "pieces": 40, "situationEvery": [6, 9], "situations": ["storm", "calm", "fault", "heavy"]
     },
     {
       "id": "riverbank", "name": "Soft Riverbank", "blurb": "Silt beside the river. The ground gives under weight and keeps settling: an off-centre tower starts to lean.", "look": "day",
@@ -40,7 +40,7 @@
       "base": [{ "x0": -13, "x1": 11, "y0": 0, "y1": 1.4, "kind": "plinth" }],
       "crane": { "x": -1, "sweep": 2.5, "sweepPeriod": 13, "swing": 5.2, "swingPeriod": 2.7 },
       "wind": { "v10": 6, "gust": 0.33, "gustPeriod": 4.8, "dir": 1 },
-      "pieces": 40, "situationEvery": [6, 9], "situations": ["storm", "calm", "fault", "heavy", "ledge"]
+      "pieces": 40, "situationEvery": [6, 9], "situations": ["storm", "calm", "fault", "heavy"]
     },
     {
       "id": "ledges", "name": "Twin Ledges", "blurb": "Two rock ledges with a 12 m gap between them. Bridge it first; anything that falls in is gone.", "look": "golden",
@@ -50,7 +50,7 @@
       "crane": { "x": 0, "sweep": 2, "sweepPeriod": 12, "swing": 5, "swingPeriod": 2.7 },
       "wind": { "v10": 8.5, "gust": 0.4, "gustPeriod": 4, "dir": 1 },
       "first": ["outrigger", "truss"],
-      "pieces": 40, "situationEvery": [6, 9], "situations": ["storm", "calm", "fault", "heavy", "ledge"]
+      "pieces": 40, "situationEvery": [6, 9], "situations": ["storm", "calm", "fault", "heavy"]
     },
     {
       "id": "pier", "name": "Island Pier", "blurb": "A 16 m pier deck out in the bay. Little room, sea wind, and the water takes whatever misses.", "look": "day",
@@ -59,7 +59,7 @@
       "base": [{ "x0": -8, "x1": 8, "y0": 0, "y1": 1.2, "kind": "pier" }],
       "crane": { "x": 0, "sweep": 2, "sweepPeriod": 11, "swing": 4.6, "swingPeriod": 2.5 },
       "wind": { "v10": 8, "gust": 0.4, "gustPeriod": 3.6, "dir": -1 },
-      "pieces": 40, "situationEvery": [6, 9], "situations": ["storm", "calm", "fault", "heavy", "ledge"]
+      "pieces": 40, "situationEvery": [6, 9], "situations": ["storm", "calm", "fault", "heavy"]
     },
     {
       "id": "ruins", "name": "Old Foundations", "blurb": "Stumps of an older building, all different heights, and not as strong as new concrete.", "look": "dusk",
@@ -67,7 +67,7 @@
       "base": [{ "x0": -14, "x1": -8, "y0": 0, "y1": 2.2, "kind": "ruin" }, { "x0": -7, "x1": -1, "y0": 0, "y1": 0.9, "kind": "ruin" }, { "x0": 0, "x1": 6, "y0": 0, "y1": 3.2, "kind": "ruin" }, { "x0": 7, "x1": 14, "y0": 0, "y1": 1.6, "kind": "ruin" }],
       "crane": { "x": 0, "sweep": 2.5, "sweepPeriod": 13, "swing": 5.2, "swingPeriod": 2.7 },
       "wind": { "v10": 7, "gust": 0.36, "gustPeriod": 4.4, "dir": 1 },
-      "pieces": 40, "situationEvery": [6, 9], "situations": ["storm", "calm", "fault", "heavy", "ledge"]
+      "pieces": 40, "situationEvery": [6, 9], "situations": ["storm", "calm", "fault", "heavy"]
     }
   ]
 }

@@ -9,7 +9,7 @@ import { scoreRun, SCORING } from '../js/rules/score.js';
 import { makeQueue, dailyOf, cleanSeed } from '../js/sim/queue.js';
 import { createSim, shapeOf } from '../js/sim/sim.js';
 import { cleanSave, blankSave, recordRun, betterOn } from '../js/save.js';
-import { pickSpot } from '../js/rules/autobuild.js';
+import { steerTo, pickSpot } from '../js/rules/autobuild.js';
 
 const { book, data, tuning } = loadData();
 const W = data.cell.w, H = data.cell.h;
@@ -63,9 +63,9 @@ test('merges: 3 homes in a row become an Apartment block; a 2 x 2 of offices a H
   assert.equal(updateMerges([at('home', 0, 0), at('home', 2, 0)], data, []).length, 0);
 });
 
-test('points: height x 25 + people x 2 + jobs x 2 + beauty x 15 + merges x 200 - damage, never below 0', () => {
+test('points: height x 40 + people x 2 + jobs x 2 + beauty x 15 + merges x 200 - damage, never below 0', () => {
   const r = scoreRun({ height: 80.4, pop: 200, jobs: 150, beauty: 30, merges: 2, damage: 175 }, SCORING);
-  assert.equal(r.total, Math.round(80.4 * 25) + 400 + 300 + 450 + 400 - 175);
+  assert.equal(r.total, Math.round(80.4 * 40) + 400 + 300 + 450 + 400 - 175);
   assert.equal(scoreRun({ height: 0, pop: 0, jobs: 0, beauty: 0, merges: 0, damage: 900 }).total, 0);
   assert.deepEqual(book.scoring, { ...SCORING, ...book.scoring }, 'the data and the code agree on the weights');
 });
@@ -82,7 +82,7 @@ test('seeds and the daily challenge: typed seeds are cleaned; one day is the sam
   assert.deepEqual(cleanSeed('  Sunny 42! '), { key: 'sunny42', seed: cleanSeed('sunny42').seed });
   assert.equal(cleanSeed('!!!'), null);
   const d1 = dailyOf(book, new Date('2026-12-26T01:00:00Z')), d2 = dailyOf(book, new Date('2026-12-26T23:00:00Z')), d3 = dailyOf(book, new Date('2026-12-27T01:00:00Z'));
-  assert.deepEqual(d1, d2); assert.notEqual(d1.seed, d3.seed); assert.equal(d1.key, 'daily-20261226');
+  assert.deepEqual(d1, d2); assert.notEqual(d1.seed, d3.seed); assert.equal(d1.key, 'r1-daily-20261226', 'R1 boards carry the round');
   assert.ok(book.levels.some(l => l.id === d1.level));
 });
 
@@ -101,8 +101,8 @@ test('every level: its ground and foundation stand by themselves, and a piece dr
   for (const level of book.levels) {
     const sim = createSim({ level, book, data, tuning, seed: 3 });
     let set = false;
-    for (let i = 0; i < 60 * 25 && !set; i++) {
-      const h = sim.hook(); if (h.piece && h.phase === 'ready' && !sim.log.length && Math.abs(h.x - pickSpot(sim, h.piece)) < 0.5) sim.act('drop');
+    for (let i = 0; i < 60 * 40 && !set; i++) {
+      const h = sim.hook(); if (h.piece && !sim.log.some(([, c]) => c === 'd')) { const spot = pickSpot(sim, h.piece), there = steerTo(sim, tuning, spot); if (there && h.phase === 'ready' && Math.abs(h.x - spot) < 0.5) sim.act('drop'); }
       for (const e of sim.step()) { if (e.type === 'set') set = true; assert.notEqual(e.type, 'toppled', `${level.id}: nothing comes down by itself`); }
     }
     assert.ok(set, `${level.id}: the first piece set`);

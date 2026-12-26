@@ -6,7 +6,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Worker } from 'node:worker_threads';
 import { loadData, playRun } from '../tools/bot.mjs';
-import { createSim, replay, shapeOf, DT } from '../js/sim/sim.js';
+import { createSim, replay, shapeOf, DT, CODES, windExposure } from '../js/sim/sim.js';
+import { steerTo } from '../js/rules/autobuild.js';
 import { buildFrame, bondForces } from '../js/sim/frame.js';
 import { sincos, rng, bitsHash } from '../js/sim/fmath.js';
 import { collideBoxes } from '../js/sim/rigid.js';
@@ -84,9 +85,10 @@ test('wind that is too much for a joint breaks it, and what it held comes off', 
 test('determinism: the same seed and drop log give the same tower, every bit, twice and in a worker', async () => {
   // a real run by the bot, its log kept
   const { log, sim } = playRun({ levelId: 'plain', seed: 11, maxSeconds: 160 });
-  assert.ok(log.length >= 6, `the bot dropped (${log.length})`);
+  assert.ok(log.filter(([, c]) => c === 'd').length >= 6, `the bot dropped (${log.length})`);
+  assert.ok(log.some(([, c]) => c === 'l') && log.some(([, c]) => c === 'r') && log.some(([, c]) => c === 's'), 'the trolley was driven, and that is in the log');
   const until = sim.state.tick;
-  const run = () => { const s = createSim(opts('plain', 11)), by = new Map(); for (const [t, c] of log) by.set(t, [...(by.get(t) || []), c]); const names = { d: 'drop', t: 'turn', f: 'finish' }; while (s.state.tick < until && !s.result) { for (const c of by.get(s.state.tick) || []) s.act(names[c]); s.step(); } return s.hash(); };
+  const run = () => { const s = createSim(opts('plain', 11)), by = new Map(); for (const [t, c] of log) by.set(t, [...(by.get(t) || []), c]); const names = Object.fromEntries(Object.entries(CODES).map(([k, v]) => [v, k])); while (s.state.tick < until && !s.result) { for (const c of by.get(s.state.tick) || []) s.act(names[c]); s.step(); } return s.hash(); };
   const h0 = sim.hash(), h1 = run(), h2 = run();
   assert.equal(h1, h0, 'replaying the log gives the bot\'s tower'); assert.equal(h2, h1, 'twice');
   const inWorker = await new Promise((resolve, reject) => {
@@ -107,4 +109,54 @@ test('a whole run ends with a result whose points add up', () => {
   assert.equal(result.points, Math.max(0, sum));
   assert.ok(result.height >= 0 && result.pop >= 0 && result.damage >= 0);
   assert.ok(result.dropped <= book.levels[0].pieces);
+});
+
+test('the crane: the trolley reaches both ends of the plot for every piece, and the swing never builds up from piece to piece', () => {
+  for (const id of ['plain', 'pier', 'block']) {
+    const level = book.levels.find(l => l.id === id), [lo, hi] = level.crane.reach, sim = createSim(opts(id, 4));
+    const A = level.crane.swing * tuning.swingScale;
+    let reachedLo = 0, reachedHi = 0, peak = 0;
+    // six pieces: run to one end, back to the other, drop; check the hook's swing each time it has settled
+    for (let k = 0; k < 6; k++) {
+      const goal = k % 2 ? hi : lo;
+      for (let i = 0; i < 60 * 20 && !sim.result; i++) {
+        const h = sim.hook(), there = steerTo(sim, tuning, goal, { dead: 0.05 });
+        if (there) { if (goal === lo) reachedLo++; else reachedHi++; break; }
+        sim.step();
+      }
+      // let the swing settle three seconds, then measure its width over one swing
+      for (let i = 0; i < 180; i++) sim.step();
+      let mn = Infinity, mx = -Infinity; for (let i = 0; i < Math.round(level.crane.swingPeriod * 60); i++) { sim.step(); const h = sim.hook(); mn = Math.min(mn, h.x - h.tx); mx = Math.max(mx, h.x - h.tx); }
+      peak = Math.max(peak, (mx - mn) / 2);
+      const h = sim.hook(); if (h.piece && h.phase === 'ready') sim.act('drop');
+      for (let i = 0; i < 60 * 4; i++) sim.step();
+    }
+    assert.equal(reachedLo, 3, `${id}: the trolley got to the left end every time`); assert.equal(reachedHi, 3, `${id}: and to the right end`);
+    assert.ok(Math.abs(sim.hook().tx - hi) < 0.3, `${id}: it stops at the end (${sim.hook().tx})`);
+    assert.ok(peak < A * 1.6, `${id}: three seconds after a stop the swing is back near its own width (${peak.toFixed(2)} m vs ${A} m)`);
+  }
+});
+
+test('wind: a piece in the lee of another on the same storey is sheltered, so a wide tower does not catch more wind per storey', () => {
+  const piece = (id, x, y, w = 8, h = 3.6) => ({ id, rest: { x, y }, boxes: [{ hx: w / 2, hy: h / 2, ox: 0, oy: 0 }] });
+  // three homes in a row with the wind from the left: the first takes it all, the two behind a quarter each
+  const row = [piece(1, -8, 3.2), piece(2, 0.2, 3.2), piece(3, 8.4, 3.2)], e = windExposure(row, 1);
+  assert.deepEqual([e.get(1), e.get(2), e.get(3)], [1, 0.25, 0.25]);
+  // from the right it is the other way round
+  const r = windExposure(row, -1); assert.deepEqual([r.get(1), r.get(2), r.get(3)], [0.25, 0.25, 1]);
+  // a gap wider than a lane is no shelter; half a storey of overlap is half the shelter
+  assert.equal(windExposure([piece(1, -8, 3.2), piece(2, 4, 3.2)], 1).get(2), 1);
+  assert.equal(windExposure([piece(1, -8, 3.2), piece(2, 0, 5)], 1).get(2), 0.5);
+  // so a storey three wide catches 1.5 pieces' worth of wind, not 3
+  assert.equal([...e.values()].reduce((a, b) => a + b, 0), 1.5);
+});
+
+test('width pays: on the same seeds the builder keeping to a 40 m footprint stands where a 16 m one tips', () => {
+  let narrow = 0, wide = 0, hn = 0, hw = 0;
+  for (const seed of [1, 2]) {
+    const n = playRun({ levelId: 'plain', seed, skill: 0.8, width: 16 }).result, w = playRun({ levelId: 'plain', seed, skill: 0.8, width: 40 }).result;
+    narrow += n.reason === 'toppled' ? 1 : 0; wide += w.reason === 'toppled' ? 1 : 0; hn += n.height; hw += w.height;
+  }
+  assert.ok(wide < narrow || (wide === narrow && hw > hn), `toppled: 40 m ${wide} vs 16 m ${narrow}; height ${hw.toFixed(1)} vs ${hn.toFixed(1)}`);
+  assert.ok(hw / 2 > 35, `the wide towers stand tall (${(hw / 2).toFixed(1)} m on average)`);
 });

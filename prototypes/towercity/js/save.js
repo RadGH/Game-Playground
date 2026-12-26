@@ -23,10 +23,12 @@ export function betterOn(m, a, b) {
   if (m === 'score') return a.points > b.points || (a.points === b.points && a.damage < b.damage);
   return a.damage < b.damage || (a.damage === b.damage && a.height > b.height);
 }
+/** Free play's own bests, per level (the R1 levels are wider than R0's: a fresh key, so old bests don't mix in). */
+export const freeKey = level => `r1-free-${level}`;
 /** Record a run: per board (or per level for free play) the best on each measure. -> measures it is a new best on. */
 export function recordRun(save, run) {
   run = cleanRun(run); if (!run) return [];
-  const key = run.board || `free-${run.level}`, b = save.best[key] ||= {}, out = [];
+  const key = run.board || freeKey(run.level), b = save.best[key] ||= {}, out = [];
   for (const m of MEASURES) if (betterOn(m, run, b[m])) { b[m] = run; out.push(m); }
   save.recent = [run, ...save.recent].slice(0, RECENT);
   return out;

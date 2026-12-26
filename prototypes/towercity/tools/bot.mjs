@@ -15,9 +15,9 @@ export const loadData = () => ({
 });
 
 /** Play one run -> { sim, result, log }. The builder (js/rules/autobuild.js) picks a flat spot and drops over it. */
-export function playRun({ levelId = 'plain', seed = 1, skill = 0.9, maxSeconds = 1500, tuning = null, onStep = null } = {}) {
+export function playRun({ levelId = 'plain', seed = 1, skill = 0.9, width = 40, maxSeconds = 1500, tuning = null, onStep = null } = {}) {
   const { book, data, tuning: T } = loadData(), level = book.levels.find(l => l.id === levelId), TT = { ...T, ...(tuning || {}) };
-  const sim = createSim({ level, book, data, tuning: TT, seed }), build = createBuilder({ skill });
+  const sim = createSim({ level, book, data, tuning: TT, seed }), build = createBuilder({ skill, width });
   while (!sim.result && sim.state.tick < maxSeconds * 60) { build(sim, TT); const ev = sim.step(); onStep?.(sim, ev); }
   return { sim, result: sim.result, log: sim.log };
 }

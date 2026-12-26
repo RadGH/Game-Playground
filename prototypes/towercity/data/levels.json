@@ -5,6 +5,7 @@
     "earth": { "name": "Firm earth", "kn": 120000, "tension": 140, "crush": 14000, "shear": 900, "creep": 0 },
     "rock": { "name": "Rock", "kn": 300000, "tension": 400, "crush": 40000, "shear": 2000, "creep": 0 },
     "soft": { "name": "Soft river silt", "kn": 26000, "tension": 60, "crush": 6000, "shear": 500, "creep": 0.0000045 },
+    "footing": { "name": "Old deep footings", "kn": 200000, "tension": 700, "crush": 30000, "shear": 1600, "creep": 0 },
     "piles": { "name": "Pier piles", "kn": 160000, "tension": 220, "crush": 16000, "shear": 1000, "creep": 0 }
   },
   "weights": { "home": 16, "smallhome": 7, "office": 13, "shop": 7, "garden": 6, "tank": 3, "power": 3, "truss": 4, "outrigger": 2, "damper": 2, "core": 4, "lhome": 3, "cantilever": 2, "stepped": 3 },
@@ -90,8 +91,8 @@
       "name": "Old Foundations",
       "blurb": "Six stumps of an older building across 48 m, all different heights, and not as strong as new concrete.",
       "look": "dusk",
-      "ground": [{ "x0": -400, "x1": 400, "y0": -30, "y1": 0, "kind": "earth" }],
-      "base": [{ "x0": -24, "x1": -17, "y0": 0, "y1": 2.2, "kind": "ruin" }, { "x0": -16, "x1": -9, "y0": 0, "y1": 0.9, "kind": "ruin" }, { "x0": -8, "x1": -1, "y0": 0, "y1": 3.2, "kind": "ruin" }, { "x0": 0, "x1": 6, "y0": 0, "y1": 1.6, "kind": "ruin" }, { "x0": 7, "x1": 14, "y0": 0, "y1": 2.6, "kind": "ruin" }, { "x0": 15, "x1": 24, "y0": 0, "y1": 1.2, "kind": "ruin" }],
+      "ground": [{ "x0": -400, "x1": 400, "y0": -30, "y1": 0, "kind": "footing" }],
+      "base": [{ "x0": -24, "x1": -17.5, "y0": 0, "y1": 2.2, "kind": "ruin" }, { "x0": -17, "x1": -9.5, "y0": 0, "y1": 0.9, "kind": "ruin" }, { "x0": -9, "x1": -1.5, "y0": 0, "y1": 3.2, "kind": "ruin" }, { "x0": -1, "x1": 5.5, "y0": 0, "y1": 1.6, "kind": "ruin" }, { "x0": 6, "x1": 13.5, "y0": 0, "y1": 2.6, "kind": "ruin" }, { "x0": 14, "x1": 24, "y0": 0, "y1": 1.2, "kind": "ruin" }],
       "crane": { "x": 0, "reach": [-26, 26], "swing": 3.2, "swingPeriod": 2.7 },
       "wind": { "v10": 7, "gust": 0.36, "gustPeriod": 4.4, "dir": 1 },
       "pieces": 60,

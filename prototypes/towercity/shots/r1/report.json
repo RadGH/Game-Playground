@@ -1,0 +1,125 @@
+{
+ "checks": [
+  {
+   "ok": true,
+   "what": "phone: the title shows a tower that built itself (37.3 m)"
+  },
+  {
+   "ok": true,
+   "what": "phone: a card for every level (7)"
+  },
+  {
+   "ok": true,
+   "what": "phone: a tap dropped the piece"
+  },
+  {
+   "ok": true,
+   "what": "phone: a sideways drag drove the trolley right (0 -> 16.1 m)"
+  },
+  {
+   "ok": true,
+   "what": "phone: holding the left arrow drove it back (16.1 -> 12.5 m)"
+  },
+  {
+   "ok": true,
+   "what": "phone: built up (10 pieces standing, 12.2 m)"
+  },
+  {
+   "ok": true,
+   "what": "phone: a tap on a part in the stress view opens its card"
+  },
+  {
+   "ok": true,
+   "what": "phone: the tower is wide (42.9 m across, 22 pieces, 26.5 m)"
+  },
+  {
+   "ok": true,
+   "what": "phone: looking down shows Back to the top"
+  },
+  {
+   "ok": true,
+   "what": "phone: the run ended with a result (44.5 m, 2608 points, done)"
+  },
+  {
+   "ok": true,
+   "what": "phone: the result card fits the screen"
+  },
+  {
+   "ok": true,
+   "what": "phone: no sideways scroll"
+  },
+  {
+   "ok": true,
+   "what": "desktop: the title shows a tower that built itself (37.3 m)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: a card for every level (7)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: Space dropped the piece"
+  },
+  {
+   "ok": true,
+   "what": "desktop: holding D drove the trolley right (0 -> 9 m)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: holding the left arrow drove it back (9 -> 1.8 m)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: built up (10 pieces standing, 12.2 m)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: a tap on a part in the stress view opens its card"
+  },
+  {
+   "ok": true,
+   "what": "desktop: the tower is wide (44.5 m across, 21 pieces, 22.9 m)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: looking down shows Back to the top"
+  },
+  {
+   "ok": true,
+   "what": "desktop: the run ended with a result (51.7 m, 3159 points, done)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: the result card fits the screen"
+  },
+  {
+   "ok": true,
+   "what": "desktop: no sideways scroll"
+  },
+  {
+   "ok": true,
+   "what": "no page errors (0)"
+  }
+ ],
+ "errors": [],
+ "frame": {
+  "phone": {
+   "median": 16.699999999982538,
+   "p95": 16.70000000001164,
+   "n": 300,
+   "draws": 528,
+   "placed": 22,
+   "width": 42.9,
+   "top": 26.5
+  },
+  "desktop": {
+   "median": 16.699999999982538,
+   "p95": 16.79999999998836,
+   "n": 300,
+   "draws": 542,
+   "placed": 21,
+   "width": 44.5,
+   "top": 22.9
+  }
+ }
+}

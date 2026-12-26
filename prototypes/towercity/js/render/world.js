@@ -48,7 +48,7 @@ export function buildWorld(level, T, { quality = {} } = {}) {
   const gb = groundBoxes(level), DZ = 260;
   for (const b of gb) {
     const m = add(new THREE.BoxGeometry(b.hx * 2, b.hy * 2, DZ), soil, b.x, b.y, -DZ / 2 + 40); m.rotation.z = b.a;
-    if (b.kind === 'earth' || b.kind === 'soft') { const top = add(new THREE.BoxGeometry(b.hx * 2, 0.3, DZ), b.kind === 'soft' ? soil : grass, 0, 0, 0); top.position.set(b.x - Math.sin(b.a) * (b.hy - 0.14), b.y + Math.cos(b.a) * (b.hy - 0.14), -DZ / 2 + 40); top.rotation.z = b.a; }
+    if (b.kind === 'earth' || b.kind === 'soft' || b.kind === 'footing') { const top = add(new THREE.BoxGeometry(b.hx * 2, 0.3, DZ), b.kind === 'soft' ? soil : grass, 0, 0, 0); top.position.set(b.x - Math.sin(b.a) * (b.hy - 0.14), b.y + Math.cos(b.a) * (b.hy - 0.14), -DZ / 2 + 40); top.rotation.z = b.a; }
   }
   // ---- water
   let water = null;

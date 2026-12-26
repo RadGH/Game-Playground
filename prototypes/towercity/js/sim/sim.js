@@ -95,7 +95,7 @@ export function createSim({ level, book, data, tuning: T, seed = 1 }) {
   const cityPieces = () => structure().filter(p => !p.base);
 
   // the base pieces, joined to the ground under them
-  for (const b of level.base || []) { const p = newPiece(null, { base: b }); p.body = makeBody(`k${p.id}`, KIN, boxesOf(p), { x: p.rest.x, y: p.rest.y }); W.add(p.body); }
+  for (const b of level.base || []) { const p = newPiece(null, { base: b }); p.body = makeBody(`k${p.id}`, KIN, boxesOf(p), { x: p.rest.x, y: p.rest.y, friction: 0.7 }); W.add(p.body); }
   // (a base piece sunk into the ground — the hillside's stepped slab — gets a joint along its whole bottom)
   for (const p of structure()) {
     const found = findBonds(p, { ground: true, pieces: false }), len = found.reduce((s, b) => s + b.len, 0);
@@ -201,6 +201,7 @@ export function createSim({ level, book, data, tuning: T, seed = 1 }) {
     // (a ground joint's own sinking is part of its stretch: when the whole footing sinks evenly nothing is strained)
     fs = us ? act.map((b, i) => { const f = bondForces(frame, fnodes, fb, i, us), s = b.a ? 0 : settle.get(b.id) || 0; if (s) { const k = b.kn * frame.gauss[i].len / 2 * s; f.n1 += k; f.n2 += k; } return f; }) : [];
   }
+  const POSE_RATE = 2.5, SPIN_RATE = 0.6;   // m/s and rad/s: the fastest a standing piece moves to a new bend
   /** Where a set piece is now: rest + gravity + settling + the sway (L times the wind's bend). */
   function placeStructure(dt) {
     const N = nodes.length;
@@ -208,8 +209,16 @@ export function createSim({ level, book, data, tuning: T, seed = 1 }) {
       const p = nodes[i], o = 3 * i;
       let dx = ug[o] + S.L * uw[o], dy = ug[o + 1] + S.L * uw[o + 1], da = ug[o + 2] + S.L * uw[o + 2];
       if (us) { dx += us[o]; dy += us[o + 1]; da += us[o + 2]; }
-      const x = p.rest.x + dx, y = p.rest.y + dy, a = p.rest.a + da, b = p.body;
-      if (dt) { b.vx = (x - b.x) / dt; b.vy = (y - b.y) / dt; b.w = (a - b.a) / dt; }
+      let x = p.rest.x + dx, y = p.rest.y + dy, a = p.rest.a + da;
+      const b = p.body;
+      if (dt) {
+        // (after a joint breaks the frame is solved again and the new bend can be far from the old one: the piece glides
+        //  there at a sway's pace instead of jumping in one step, which would hit anything touching it like a bat)
+        const mx = POSE_RATE * dt, ma = SPIN_RATE * dt, ex = x - b.x, ey = y - b.y, d = Math.hypot(ex, ey);
+        if (d > mx) { x = b.x + ex * mx / d; y = b.y + ey * mx / d; }
+        if (a - b.a > ma) a = b.a + ma; else if (a - b.a < -ma) a = b.a - ma;
+        b.vx = (x - b.x) / dt; b.vy = (y - b.y) / dt; b.w = (a - b.a) / dt;
+      }
       b.x = x; b.y = y; setAngle(b, a); p.pose.x = x; p.pose.y = y; p.pose.a = a;
     }
   }
@@ -371,7 +380,7 @@ export function createSim({ level, book, data, tuning: T, seed = 1 }) {
     // pose each piece as a kinematic body to find its joints
     const ps = body.pieces.map(id => S.pieces.get(id)), made = [];
     const was = ps.map(p => p.state), inChunk = id => body.pieces.includes(id);
-    for (const p of ps) { p.body = makeBody(`k${p.id}`, KIN, boxesOf(p), { x: p.pose.x, y: p.pose.y, a: p.pose.a }); p.state = 'set'; }
+    for (const p of ps) { p.body = makeBody(`k${p.id}`, KIN, boxesOf(p), { x: p.pose.x, y: p.pose.y, a: p.pose.a, friction: 0.7 }); p.state = 'set'; }
     // joints to the tower (never to bare ground: a piece joins pieces) and, for a chunk, its own joints found afresh
     let toTower = 0;
     for (const p of ps) {

@@ -4,10 +4,12 @@
     {
       "id": "r0b",
       "date": "2026-12-26",
-      "title": "Level cards fixed and no more red band",
+      "title": "Level cards, no red band, calmer collapses and grippier pieces",
       "items": [
         "On iPhone the level cards were squashed, so you could only go back. They show in full now, and you can tap anywhere on a card to play it.",
-        "The red No-build ledge is gone. On narrow levels it covered the tower and left nowhere to build. Gust storms, lulls, crane faults and heavy deliveries still turn up."
+        "The red No-build ledge is gone. On narrow levels it covered the tower and left nowhere to build. Gust storms, lulls, crane faults and heavy deliveries still turn up.",
+        "A tower that starts to break no longer throws pieces into the air. When a joint gave way, the pieces still standing jumped to their new lean in one instant and batted anything touching them upward. Now they lean over smoothly, and the tower folds and falls instead of exploding.",
+        "Pieces grip like concrete now. A piece that lands on a flat spot stops there instead of sliding off the edge; only a real slope or a jolt from the tower moves it."
       ]
     },
     {

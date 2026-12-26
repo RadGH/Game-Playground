@@ -103,7 +103,7 @@ export function createScreens(app) {
   S.levels = () => {
     const card = lv => {
       const best = app.save.best[`free-${lv.id}`]?.height, shot = `art/levels/${lv.id}.webp`;
-      return `<article class="ll-lcard" data-level="${lv.id}">
+      return `<article class="ll-lcard" data-act="free" data-level="${lv.id}" aria-label="Play ${esc(lv.name)}">
         <div class="ll-lshot" style="background-image:url('${shot}')"></div>
         <div class="ll-lbody"><h3>${esc(lv.name)}</h3><p>${esc(lv.blurb)}</p>
           <div class="ll-lmeta"><span>${icon('wind', 14)} ${n0(lv.wind.v10 * 3.6)} km/h at 10 m</span><span>${icon('crane', 14)} ${lv.pieces} pieces</span>${best ? `<span>${icon('height', 14)} best ${m1(best)}</span>` : ''}</div>

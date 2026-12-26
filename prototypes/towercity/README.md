@@ -15,7 +15,7 @@ A game from the owner's request of 2026-12-26 (word for word in `agent/towercity
 - **Wind** grows with height (with the square root of the height, as pressure) and comes in gusts. The tower sways (one bending mode shaped like the wind's bend, its speed from the tower's stiffness and mass); **dampers** add damping (more the higher they sit), **cores** and **trusses** are three times as stiff and strong.
 - Every joint is checked every step: bending against the weight that holds it down plus the mortar's pull, crushing, and shear (friction helps). The worst one past its limit **breaks** (one a step, so a crack runs). What no longer joins the ground comes off as a loose chunk; a chunk that settles on the tower again sets **cracked** (65 % as strong, three times at most). Losing the foundation, or half the tower at once, is **toppled**: the run ends a few seconds later.
 - **Damage**: 25 a storey cell lost (twice for a heavy delivery), 5 a joint broken.
-- **Situations** every 6-9 pieces (seeded): Gust storm (4 pieces), A lull (3), Crane fault (2), Heavy delivery (a concrete plinth), No-build ledge (a red band where nothing joins, 3 pieces).
+- **Situations** every 6-9 pieces (seeded): Gust storm (4 pieces), A lull (3), Crane fault (2), Heavy delivery (a concrete plinth). (The No-build ledge was dropped 12-26: on the narrow levels it left nowhere to build.)
 - A run is 40 pieces on every level. **Finish** (☰) stops the crane early; either way the tower then stands 5 s in the wind before it is measured.
 
 ## Pieces (data/pieces.json)

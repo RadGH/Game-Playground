@@ -2,6 +2,15 @@
   "game": "Tower City",
   "entries": [
     {
+      "id": "r0b",
+      "date": "2026-12-26",
+      "title": "Level cards fixed and no more red band",
+      "items": [
+        "On iPhone the level cards were squashed, so you could only go back. They show in full now, and you can tap anywhere on a card to play it.",
+        "The red No-build ledge is gone. On narrow levels it covered the tower and left nowhere to build. Gust storms, lulls, crane faults and heavy deliveries still turn up."
+      ]
+    },
+    {
       "id": "r0",
       "date": "2026-12-26",
       "title": "Tower City opens",

@@ -1,12 +1,13 @@
 // Tower City leaderboards (shared/rgs-board.js; the server's rule in rads-game-server api/src/boards.js "towercity").
-// One board per level and seed ("plain-sunny42") and one per day's challenge ("daily-20261226"). Ranked by Height (the
+// One board per level and seed ("r1-plain-sunny42") and one per day's challenge ("r1-daily-20261226"); the "r1-" is the
+// rules' round (queue.js BOARD_ROUND): R1 widened the levels, so its runs start fresh boards. Ranked by Height (the
 // headline: the tallest tower standing at the end), People, Score or Least damage; Everyone or Verified only (signed-in
 // players carry the mark); Global or This device. Free play (a random seed) has no board: its runs are on This device.
 import { fmt } from '../../../../shared/format.js';
 import { openSignIn } from '../../../../shared/rgs-signin.js';
 import { askText } from '../../../../shared/dialog.js';
 import { icon } from './icons.js';
-import { cleanSeed } from '../sim/queue.js';
+import { cleanSeed, boardId, BOARD_ROUND } from '../sim/queue.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const n0 = v => fmt(Math.round(v || 0), { decimals: 0 }), m1 = v => `${fmt(v || 0, { decimals: 1 })} m`;
@@ -14,8 +15,10 @@ const day = iso => { const d = new Date(iso); return Number.isFinite(d.getTime()
 export const BY = [['height', 'Height'], ['pop', 'People'], ['score', 'Score'], ['damage', 'Least damage']];
 const RANKED = { height: 'Ranked by the height standing at the end, then the least damage.', pop: 'Ranked by people living in the tower, then the least damage.', score: 'Ranked by points (height, people, jobs, beauty, merges, minus damage).', damage: 'Ranked by the least damage, then the tallest.' };
 
-/** "daily-20261226" -> { kind: 'daily', date }, "plain-sunny42" -> { kind: 'seed', level, key } */
+/** "r1-daily-20261226" -> { kind: 'daily', date }, "r1-plain-sunny42" -> { kind: 'seed', level, key } (another round's
+ *  id -> null) */
 export function parseBoard(id) {
+  const p = `${BOARD_ROUND}-`; if (typeof id !== 'string' || !id.startsWith(p)) return null; id = id.slice(p.length);
   const d = /^daily-(\d{8})$/.exec(id); if (d) return { kind: 'daily', date: d[1] };
   const m = /^([a-z]+)-([a-z0-9]{1,12})$/.exec(id); return m ? { kind: 'seed', level: m[1], key: m[2] } : null;
 }
@@ -76,10 +79,10 @@ export function openBoard(app, boardId) {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     const set = (k, v) => { pref[k] = v; st.data = null; app.audio?.tick(); load(); };
     const B = parseBoard(id) || { kind: 'daily', date: app.daily.date };
-    if (b.dataset.kind) { id = b.dataset.kind === 'daily' ? app.daily.key : `${app.save.last.level || 'plain'}-${app.save.last.seed || 'open'}`; st.data = null; load(); return; }
-    if (b.dataset.step) { const n = Number(b.dataset.step); if (B.kind === 'daily') id = `daily-${shiftDay(B.date, n)}`; else { const i = app.book.levels.findIndex(l => l.id === B.level), nx = app.book.levels[Math.max(0, Math.min(app.book.levels.length - 1, i + n))]; id = `${nx.id}-${B.key}`; } st.data = null; app.audio?.tick(); load(); return; }
-    if (b.hasAttribute('data-seed')) { const t = await askText({ title: 'Which seed?', text: 'Letters and numbers, up to 12. Everyone on the same level and seed gets the same pieces and wind.', value: B.key, placeholder: 'e.g. sunny42', maxLength: 24 }); const c = cleanSeed(t); if (c) { id = `${B.level}-${c.key}`; st.data = null; load(); } return; }
-    if (b.hasAttribute('data-play')) { app.windows.closeAll(); if (B.kind === 'daily') { if (B.date === app.daily.date) app.act('daily'); else app.startRun({ level: app.dailyLevel(B.date), seed: app.dailySeed(B.date), mode: 'daily', key: `daily-${B.date}`, board: `daily-${B.date}` }); } else app.startRun({ level: B.level, seedKey: B.key, mode: 'seed' }); return; }
+    if (b.dataset.kind) { id = b.dataset.kind === 'daily' ? app.daily.key : boardId(app.save.last.level || 'plain', app.save.last.seed || 'open'); st.data = null; load(); return; }
+    if (b.dataset.step) { const n = Number(b.dataset.step); if (B.kind === 'daily') id = boardId('daily', shiftDay(B.date, n)); else { const i = app.book.levels.findIndex(l => l.id === B.level), nx = app.book.levels[Math.max(0, Math.min(app.book.levels.length - 1, i + n))]; id = boardId(nx.id, B.key); } st.data = null; app.audio?.tick(); load(); return; }
+    if (b.hasAttribute('data-seed')) { const t = await askText({ title: 'Which seed?', text: 'Letters and numbers, up to 12. Everyone on the same level and seed gets the same pieces and wind.', value: B.key, placeholder: 'e.g. sunny42', maxLength: 24 }); const c = cleanSeed(t); if (c) { id = boardId(B.level, c.key); st.data = null; load(); } return; }
+    if (b.hasAttribute('data-play')) { app.windows.closeAll(); if (B.kind === 'daily') { if (B.date === app.daily.date) app.act('daily'); else app.startRun({ level: app.dailyLevel(B.date), seed: app.dailySeed(B.date), mode: 'daily', key: boardId('daily', B.date), board: boardId('daily', B.date) }); } else app.startRun({ level: B.level, seedKey: B.key, mode: 'seed' }); return; }
     if (b.dataset.where) return set('where', b.dataset.where);
     if (b.dataset.by) return set('by', b.dataset.by);
     if (b.dataset.verified != null) return set('verified', b.dataset.verified === '1');

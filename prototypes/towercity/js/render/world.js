@@ -39,6 +39,8 @@ export function buildWorld(level, T, { quality = {} } = {}) {
   const group = new THREE.Group(), own = [], R = rnd(level.id.length * 97 + 13), lit = [];
   const keep = m => { own.push(m); return m; };
   const add = (geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.receiveShadow = true; group.add(m); return m; };
+  // the plot: the foundation's whole width (the plaza in front of it and the open ground round it follow it)
+  const bx = (level.base || []).flatMap(b => [b.x0, b.x1]), plot = bx.length ? [Math.min(...bx), Math.max(...bx)] : [-12, 12], plotMid = (plot[0] + plot[1]) / 2, plotHalf = (plot[1] - plot[0]) / 2;
   const look = { plain: 'earth', hill: 'earth', riverbank: 'mud', ledges: 'rock', pier: 'rock', ruins: 'earth' }[level.id] || 'earth';
   const soil = keep(worldUV(stdOf(T[look], { color: look === 'rock' ? 0xb8b2a8 : 0xffffff }), 12));
   const grass = keep(worldUV(stdOf(T.grass), 6, 6, { top: 6 }));
@@ -88,7 +90,7 @@ export function buildWorld(level, T, { quality = {} } = {}) {
     const NH = Math.round(140 * far), houses = new THREE.InstancedMesh(boxG, houseMat, NH), roofs = new THREE.InstancedMesh(roofG, roofMat, NH); let n = 0;
     for (let i = 0; i < NH * 3 && n < NH; i++) {
       const z = -70 - R() * 330, x = (R() - 0.5) * (700 + Math.abs(z) * 1.6);
-      if (Math.abs(x - (level.crane?.x || 0)) < 46 && z > -150) continue;            // (round the site stays open)
+      if (Math.abs(x - plotMid) < plotHalf + 30 && z > -150) continue;            // (round the site stays open)
       if (level.water?.some(w => x > w.x0 - 10 && x < w.x1 + 10)) continue;
       const h = 6 + Math.floor(R() * 4) * 3, w = 9 + R() * 10, d = 9 + R() * 8, ry = (R() - 0.5) * 0.25, gy = level.id === 'hill' ? Math.tan(8 * Math.PI / 180) * x : 0;
       q.setFromAxisAngle(v.set(0, 1, 0), ry);
@@ -104,7 +106,7 @@ export function buildWorld(level, T, { quality = {} } = {}) {
     const asph = keep(worldUV(stdOf(T.asphalt), 7.2, 7.2, { top: 7.2 })), pave = keep(worldUV(stdOf(T.paving), 4, 4, { top: 4 }));
     add(new THREE.BoxGeometry(400, 0.2, 7.2), asph, 0, 0.05, 25);
     add(new THREE.BoxGeometry(400, 0.3, 3), pave, 0, 0.1, 20); add(new THREE.BoxGeometry(400, 0.3, 3), pave, 0, 0.1, 30);
-    add(new THREE.BoxGeometry(60, 0.24, 9), pave, level.crane?.x || 0, 0.08, 13.5);          // the plaza in front of the slab
+    add(new THREE.BoxGeometry(plotHalf * 2 + 36, 0.24, 9), pave, plotMid, 0.08, 13.5);          // the plaza in front of the slab
     const post = keep(new THREE.MeshStandardMaterial({ map: T.steelGrey.map, normalMap: T.steelGrey.normalMap, color: 0x3b4148, metalness: 0.6, roughness: 0.5 }));
     const lamp = keep(new THREE.MeshStandardMaterial({ color: 0xfff1d6, emissive: 0xffd9a0, emissiveIntensity: 0, roughness: 0.4 })); lit.push(lamp); lamp.userData.lamp = true;
     for (let x = -120; x <= 120; x += 24) { const p = add(new THREE.CylinderGeometry(0.1, 0.14, 8, 8), post, x, 4, 20.6); p.castShadow = true; const a = add(new THREE.BoxGeometry(1.4, 0.1, 0.12), post, x + 0.6, 8, 20.6); a.castShadow = true; add(new THREE.BoxGeometry(0.8, 0.16, 0.36), lamp, x + 1.1, 7.9, 20.6); }
@@ -120,7 +122,7 @@ export function buildWorld(level, T, { quality = {} } = {}) {
     group.userData.cars = cars;
     // big street trees (18-27 m: lessons rule 74), a few leaf clumps each
     const bark = keep(new THREE.MeshStandardMaterial({ map: T.bark.map, normalMap: T.bark.normalMap, roughness: 1 })), leaf = keep(new THREE.MeshStandardMaterial({ map: T.leaves, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.9 }));
-    for (const x of [-64, -44, 40, 62, 90, -92]) {
+    for (const x of [-30, -10, 10, 30, 52].map(d => plotMid + Math.sign(d || 1) * (plotHalf + 14 + Math.abs(d)))) {
       const h = 18 + R() * 8, tr = add(new THREE.CylinderGeometry(0.35, 0.75, h * 0.62, 10), bark, x, h * 0.31, 32.5); tr.castShadow = true;
       for (let c = 0; c < 6; c++) { const r = 3.4 + R() * 2.6, m = add(new THREE.IcosahedronGeometry(r, 1), leaf, x + (R() - 0.5) * 7, h * 0.62 + (R() - 0.2) * 5, 32.5 + (R() - 0.5) * 6); m.castShadow = true; }
     }
@@ -129,12 +131,12 @@ export function buildWorld(level, T, { quality = {} } = {}) {
     for (let i = 0; i < 26; i++) {
       const g = new THREE.Group(), tint = new THREE.Color().setHSL(R(), 0.45, 0.45), body = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 1.05, 3, 8), pMat.clone()); body.material.color = tint; own.push(body.material);
       body.position.y = 0.75; const head = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), pMat); head.position.y = 1.62; for (const m of [body, head]) { m.castShadow = true; g.add(m); }
-      const onPlaza = i < 10; g.position.set(onPlaza ? (level.crane?.x || 0) + (R() - 0.5) * 50 : -120 + R() * 240, 0.25, onPlaza ? 10 + R() * 6 : (R() < 0.5 ? 20 : 30)); g.userData = { v: (R() < 0.5 ? -1 : 1) * (0.9 + R() * 0.6), plaza: onPlaza };
+      const onPlaza = i < 10; g.position.set(onPlaza ? plotMid + (R() - 0.5) * (plotHalf * 2 + 26) : -120 + R() * 240, 0.25, onPlaza ? 10 + R() * 6 : (R() < 0.5 ? 20 : 30)); g.userData = { v: (R() < 0.5 ? -1 : 1) * (0.9 + R() * 0.6), plaza: onPlaza };
       people.push(g); group.add(g);
     }
   }
   // ---- the pier's piles and deck edge, rocks under the ledges
-  if (level.id === 'ledges') for (let i = 0; i < 40; i++) { const r = 2 + R() * 6, m = add(new THREE.DodecahedronGeometry(r, 0), soil, (R() < 0.5 ? -1 : 1) * (8 + R() * 60), -1 + R() * 2, -10 - R() * 80); m.castShadow = true; }
+  if (level.id === 'ledges') for (let i = 0; i < 40; i++) { const r = 2 + R() * 6, m = add(new THREE.DodecahedronGeometry(r, 0), soil, (R() < 0.5 ? -1 : 1) * (10 + R() * 70), -1 + R() * 2, -10 - R() * 80); m.castShadow = true; }
   // ---- clouds: soft puffs from low haze to high, drifting with the wind
   const clouds = [], nC = quality.clouds === false ? 0 : 60;
   for (let i = 0; i < nC; i++) {
@@ -152,7 +154,7 @@ export function buildWorld(level, T, { quality = {} } = {}) {
     update(dt, t, wind) {
       for (const c of clouds) { c.position.x += c.userData.drift * (0.8 + Math.abs(wind) * 0.5) * Math.sign(wind || 1) * dt * 4; if (c.position.x > 1600) c.position.x -= 3200; if (c.position.x < -1600) c.position.x += 3200; }
       for (const c of group.userData.cars || []) { if (!c.userData.v) continue; c.position.x += c.userData.v * dt; if (c.position.x > 200) c.position.x -= 400; if (c.position.x < -200) c.position.x += 400; }
-      for (const p of people) { p.position.x += p.userData.v * dt; const lim = p.userData.plaza ? 26 : 130, cx = p.userData.plaza ? 0 : 0; if (Math.abs(p.position.x - cx) > lim) p.userData.v *= -1; p.rotation.y = p.userData.v > 0 ? Math.PI / 2 : -Math.PI / 2; p.children[0].position.y = 0.75 + Math.abs(Math.sin(t * 6 + p.id)) * 0.04; }
+      for (const p of people) { p.position.x += p.userData.v * dt; const lim = p.userData.plaza ? plotHalf + 14 : 130, cx = p.userData.plaza ? plotMid : 0; if (Math.abs(p.position.x - cx) > lim) p.userData.v *= -1; p.rotation.y = p.userData.v > 0 ? Math.PI / 2 : -Math.PI / 2; p.children[0].position.y = 0.75 + Math.abs(Math.sin(t * 6 + p.id)) * 0.04; }
       if (water) { T.waterNormal.offset.x = t * 0.004 * Math.sign(wind || 1); T.waterNormal.offset.y = t * 0.002; }
     },
     dispose() { group.traverse(o => o.geometry?.dispose?.()); for (const m of own) m.dispose(); },

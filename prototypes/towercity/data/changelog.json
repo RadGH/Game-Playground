@@ -2,6 +2,23 @@
   "game": "Tower City",
   "entries": [
     {
+      "id": "r1",
+      "date": "2026-12-26",
+      "title": "Wide plots, a crane you drive, taller towers",
+      "items": [
+        "Every level is about twice as wide: the plain has a 48 m slab, the hillside steps up three times, the ledges are 16 m apart with 16 m ledges, the pier deck is 40 m on five piles, and the old foundations have six stumps.",
+        "A new level, City Block: a 64 m lot with 80 pieces, the widest place to build a whole town inside one tower.",
+        "You drive the crane now. Drag sideways (or hold the arrows at the sides, A and D, or the left stick) and the trolley runs along the arm; it reaches the whole plot for every piece. The hook still swings under it, and a quick start or stop swings it harder, so timing the drop is still the skill. No more waiting for the crane to drift back your way.",
+        "A faint line under the trolley shows the middle of the swing.",
+        "Wide towers stand up to the wind: a piece sheltered behind another on the same storey catches far less of it. A tower one or two pieces wide still sways and tips.",
+        "Runs have 60 pieces (80 on City Block), so a wide tower can still go tall.",
+        "The camera zooms out as your tower widens. Pinch, or Ctrl and scroll, to zoom yourself.",
+        "The outrigger is a 20 m steel girder now, long enough to bridge the wider gap.",
+        "Height is worth 40 points a metre (it was 25): the tallest tower still leads.",
+        "The leaderboards start fresh: runs on the old narrow levels could not be compared with runs on the new ones."
+      ]
+    },
+    {
       "id": "r0b",
       "date": "2026-12-26",
       "title": "Level cards, no red band, calmer collapses and grippier pieces",

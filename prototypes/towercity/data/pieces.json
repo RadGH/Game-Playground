@@ -1,0 +1,43 @@
+{
+  "_doc": "Tower City pieces. A piece is cells on a 4 m x 3.6 m grid (one storey, floor to floor; game-standards 16.2), [column, row] from its bottom left. mass in tonnes per cell, strength and stiff multiply the joints it makes (the weaker side counts), pop / jobs / beauty are what it adds to the city before upgrades. The physics reads mass, strength, stiff and friction; js/rules/city.js reads the rest. The leaderboard server reads this file for its limits.",
+  "cell": { "w": 4, "h": 3.6, "depth": 14 },
+  "kinds": {
+    "home":      { "name": "Homes",            "use": "home",   "cells": [[0, 0], [1, 0]],                 "mass": 55,  "strength": 1,   "stiff": 1,   "pop": 14, "jobs": 0,  "beauty": 0, "blurb": "Flats for 14 people." },
+    "smallhome": { "name": "Small homes",      "use": "home",   "cells": [[0, 0]],                         "mass": 55,  "strength": 1,   "stiff": 1,   "pop": 6,  "jobs": 0,  "beauty": 0, "blurb": "Two flats, 6 people." },
+    "office":    { "name": "Offices",          "use": "office", "cells": [[0, 0], [1, 0]],                 "mass": 60,  "strength": 1.1, "stiff": 1.1, "pop": 0,  "jobs": 24, "beauty": 0, "blurb": "A floor of desks, 24 jobs." },
+    "shop":      { "name": "Shops",            "use": "shop",   "cells": [[0, 0], [1, 0]],                 "mass": 50,  "strength": 1,   "stiff": 1,   "pop": 0,  "jobs": 8,  "beauty": 1, "blurb": "Two shops: 8 jobs, and the homes beside them like it." },
+    "garden":    { "name": "Garden floor",     "use": "garden", "cells": [[0, 0], [1, 0]],                 "mass": 45,  "strength": 0.8, "stiff": 0.8, "pop": 0,  "jobs": 0,  "beauty": 4, "blurb": "Trees and lawns open to the sky. Homes beside it become Garden homes." },
+    "tank":      { "name": "Water tank",       "use": "water",  "cells": [[0, 0]],                         "mass": 120, "strength": 1.4, "stiff": 1.2, "pop": 0,  "jobs": 1,  "beauty": 0, "blurb": "Heavy. Gives water to up to 6 homes or offices within 2 storeys.", "serves": 6 },
+    "power":     { "name": "Power floor",      "use": "power",  "cells": [[0, 0]],                         "mass": 70,  "strength": 1.2, "stiff": 1.1, "pop": 0,  "jobs": 2,  "beauty": 0, "blurb": "Batteries and a substation. Powers up to 6 homes or offices within 2 storeys; homes right beside it find it noisy.", "serves": 6 },
+    "truss":     { "name": "Steel truss",      "use": "frame",  "cells": [[0, 0], [1, 0], [2, 0]],         "mass": 30,  "strength": 3,   "stiff": 3,   "pop": 0,  "jobs": 0,  "beauty": 0, "blurb": "Light and very strong: ties the floors under it together." },
+    "outrigger": { "name": "Outrigger",        "use": "frame",  "cells": [[0, 0], [1, 0], [2, 0], [3, 0]], "mass": 34,  "strength": 3,   "stiff": 3.2, "pop": 0,  "jobs": 0,  "beauty": 0, "blurb": "A 16 m steel arm. Bridges a gap or braces a wide floor." },
+    "damper":    { "name": "Tuned mass damper", "use": "damper", "cells": [[0, 0]],                        "mass": 160, "strength": 1.5, "stiff": 1.2, "pop": 0,  "jobs": 0,  "beauty": 0, "blurb": "A swinging weight that soaks up the sway. Works best high up.", "damping": 0.05 },
+    "core":      { "name": "Lift core",        "use": "core",   "cells": [[0, 0], [0, 1]],                 "mass": 90,  "strength": 2.5, "stiff": 2.6, "pop": 0,  "jobs": 1,  "beauty": 0, "blurb": "Concrete shaft, two storeys. Very stiff; homes and offices beside it get Lift access." },
+    "plinth":    { "name": "Concrete plinth",  "use": "base",   "cells": [[0, 0], [1, 0], [2, 0]],         "mass": 150, "strength": 2.5, "stiff": 2.5, "pop": 0,  "jobs": 0,  "beauty": 0, "blurb": "A heavy delivery. Strong, but every tonne up high leans on what is below." },
+    "lhome":     { "name": "Corner homes",     "use": "home",   "cells": [[0, 0], [0, 1], [1, 1]],         "mass": 55,  "strength": 1,   "stiff": 1,   "pop": 20, "jobs": 0,  "beauty": 1, "blurb": "Awkward: an L with a room hanging out over nothing.", "awkward": true },
+    "cantilever":{ "name": "Sky lobby",        "use": "office", "cells": [[1, 0], [0, 1], [1, 1], [2, 1]], "mass": 50,  "strength": 1.2, "stiff": 1.1, "pop": 0,  "jobs": 18, "beauty": 3, "blurb": "Awkward: a wide floor on a narrow stem.", "awkward": true },
+    "stepped":   { "name": "Stepped offices",  "use": "office", "cells": [[0, 0], [1, 0], [1, 1], [2, 1]], "mass": 58,  "strength": 1.1, "stiff": 1.1, "pop": 0,  "jobs": 30, "beauty": 0, "blurb": "Awkward: two floors, the upper one stepped out sideways.", "awkward": true }
+  },
+  "upgrades": {
+    "garden":  { "name": "Garden homes",    "who": ["home"],           "near": ["garden"], "pop": 1.5,  "beauty": 1, "text": "beside a garden floor" },
+    "shops":   { "name": "Shops downstairs", "who": ["home"],          "near": ["shop"],   "pop": 1.15, "beauty": 1, "text": "beside shops" },
+    "lift":    { "name": "Lift access",     "who": ["home", "office"], "near": ["core"],   "pop": 1.25, "jobs": 1.25, "text": "beside a lift core" },
+    "busy":    { "name": "Busy street",     "who": ["shop"],           "near": ["office"], "jobs": 1.3, "text": "beside offices" },
+    "noisy":   { "name": "Noisy neighbour", "who": ["home"],           "near": ["power"],  "pop": 0.8,  "beauty": -1, "text": "right beside a power floor" },
+    "water":   { "name": "Water on tap",    "who": ["home", "office"], "service": "water", "pop": 1.15, "jobs": 1.15, "text": "a water tank within 2 storeys" },
+    "power":   { "name": "Powered",         "who": ["home", "office"], "service": "power", "pop": 1.15, "jobs": 1.15, "text": "a power floor within 2 storeys" }
+  },
+  "merges": {
+    "apartments": { "name": "Apartment block", "of": "home",   "pattern": "row3",    "pop": 1.6, "beauty": 2, "strength": 3, "text": "3 homes side by side on one storey" },
+    "hq":         { "name": "Headquarters",    "of": "office", "pattern": "square2", "jobs": 1.8, "beauty": 2, "strength": 3, "text": "4 offices in a 2 by 2 block" },
+    "arcade":     { "name": "Shopping arcade", "of": "shop",   "pattern": "row3",    "jobs": 1.5, "beauty": 5, "strength": 3, "text": "3 shops side by side on one storey" },
+    "skygarden":  { "name": "Sky garden",      "of": "garden", "pattern": "column2", "beauty": 6, "strength": 2, "text": "2 garden floors, one on the other" }
+  },
+  "service": { "dx": 14, "dy": 8 },
+  "base": {
+    "plinth": { "name": "Foundation slab", "mass": 400, "strength": 3, "stiff": 3 },
+    "ruin":   { "name": "Old foundation",  "mass": 300, "strength": 1.3, "stiff": 1.6 },
+    "pier":   { "name": "Pier deck",       "mass": 380, "strength": 2.6, "stiff": 2.6 },
+    "pad":    { "name": "Rock pad",        "mass": 400, "strength": 3, "stiff": 3 }
+  }
+}

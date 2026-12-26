@@ -1,0 +1,73 @@
+{
+  "_doc": "Tower City levels: the starting ground, the foundation you build on, the crane and the wind. Ground boxes: { x0, x1, y0, y1 } (or cx, cy, w, h, deg for a slope), kind names the anchor in 'grounds' (how stiff it is and what a joint to it holds). base: the pieces fused at the start. water: below y between x0 and x1 is lost. pieces: how many the crane brings. weights: the odds of each piece kind in the queue. The leaderboard server reads this file (maxPieces, scoring, the ids).",
+  "scoring": { "height": 25, "pop": 2, "jobs": 2, "beauty": 15, "merge": 200, "lostCell": 25, "brokenJoint": 5, "heavyLost": 2 },
+  "grounds": {
+    "earth": { "name": "Firm earth",      "kn": 120000, "tension": 140, "crush": 14000, "shear": 900, "creep": 0 },
+    "rock":  { "name": "Rock",            "kn": 300000, "tension": 400, "crush": 40000, "shear": 2000, "creep": 0 },
+    "soft":  { "name": "Soft river silt", "kn": 26000,  "tension": 60,  "crush": 6000,  "shear": 500, "creep": 0.0000045 },
+    "piles": { "name": "Pier piles",      "kn": 160000, "tension": 220, "crush": 16000, "shear": 1000, "creep": 0 }
+  },
+  "weights": { "home": 16, "smallhome": 7, "office": 13, "shop": 7, "garden": 6, "tank": 3, "power": 3, "truss": 4, "outrigger": 2, "damper": 2, "core": 4, "lhome": 3, "cantilever": 2, "stepped": 3 },
+  "situations": {
+    "storm": { "name": "Gust storm",      "text": "Strong, quick gusts for the next {n} pieces.", "pieces": 4, "wind": 1.3, "gust": 1.8, "gustPeriod": 1.6 },
+    "calm":  { "name": "A lull",          "text": "The wind drops for the next {n} pieces. Build out while you can.", "pieces": 3, "wind": 0.15, "gust": 0.3 },
+    "fault": { "name": "Crane fault",     "text": "The trolley jerks about for the next {n} pieces.", "pieces": 2, "swing": 1.5, "jerk": 2.2 },
+    "heavy": { "name": "Heavy delivery",  "text": "A concrete plinth is on the hook. Place it: losing it counts double.", "pieces": 1 },
+    "ledge": { "name": "No-build ledge",  "text": "Nothing joins inside the red band for the next {n} pieces.", "pieces": 3, "width": 8 }
+  },
+  "levels": [
+    {
+      "id": "plain", "name": "Flat Plain", "blurb": "Firm, level ground and a wide slab. The place to learn the swing.", "look": "golden",
+      "ground": [{ "x0": -400, "x1": 400, "y0": -30, "y1": 0, "kind": "earth" }],
+      "base": [{ "x0": -12, "x1": 12, "y0": 0, "y1": 1.4, "kind": "plinth" }],
+      "crane": { "x": 0, "sweep": 2.5, "sweepPeriod": 13, "swing": 5.2, "swingPeriod": 2.7 },
+      "wind": { "v10": 6.5, "gust": 0.35, "gustPeriod": 4.5, "dir": 1 },
+      "pieces": 40, "situationEvery": [6, 9], "situations": ["storm", "calm", "fault", "heavy", "ledge"],
+      "street": { "y": 0, "front": true }
+    },
+    {
+      "id": "hill", "name": "Hillside", "blurb": "The slope rises to the right; the slab is stepped half a storey. Level it out before you go up.", "look": "golden",
+      "ground": [{ "top": [0, 0], "w": 900, "h": 60, "deg": 8, "kind": "earth" }],
+      "base": [{ "x0": -12, "x1": 0, "y0": -3.5, "y1": 0.6, "kind": "plinth" }, { "x0": 0, "x1": 12, "y0": -1.8, "y1": 2.4, "kind": "plinth" }],
+      "crane": { "x": 0, "sweep": 2.5, "sweepPeriod": 12, "swing": 5.4, "swingPeriod": 2.6 },
+      "wind": { "v10": 7.5, "gust": 0.38, "gustPeriod": 4.2, "dir": -1 },
+      "pieces": 40, "situationEvery": [6, 9], "situations": ["storm", "calm", "fault", "heavy", "ledge"]
+    },
+    {
+      "id": "riverbank", "name": "Soft Riverbank", "blurb": "Silt beside the river. The ground gives under weight and keeps settling: an off-centre tower starts to lean.", "look": "day",
+      "ground": [{ "x0": -400, "x1": 18, "y0": -30, "y1": 0, "kind": "soft" }, { "x0": 18, "x1": 400, "y0": -30, "y1": -7, "kind": "soft" }],
+      "water": [{ "x0": 18, "x1": 400, "y": -1.2 }],
+      "base": [{ "x0": -13, "x1": 11, "y0": 0, "y1": 1.4, "kind": "plinth" }],
+      "crane": { "x": -1, "sweep": 2.5, "sweepPeriod": 13, "swing": 5.2, "swingPeriod": 2.7 },
+      "wind": { "v10": 6, "gust": 0.33, "gustPeriod": 4.8, "dir": 1 },
+      "pieces": 40, "situationEvery": [6, 9], "situations": ["storm", "calm", "fault", "heavy", "ledge"]
+    },
+    {
+      "id": "ledges", "name": "Twin Ledges", "blurb": "Two rock ledges with a 12 m gap between them. Bridge it first; anything that falls in is gone.", "look": "golden",
+      "ground": [{ "x0": -400, "x1": -6, "y0": -60, "y1": 0, "kind": "rock" }, { "x0": 6, "x1": 400, "y0": -60, "y1": 0, "kind": "rock" }, { "x0": -6, "x1": 6, "y0": -70, "y1": -60, "kind": "rock" }],
+      "base": [{ "x0": -14, "x1": -6, "y0": 0, "y1": 1.2, "kind": "pad" }, { "x0": 6, "x1": 14, "y0": 0, "y1": 1.2, "kind": "pad" }],
+      "lostBelow": -40,
+      "crane": { "x": 0, "sweep": 2, "sweepPeriod": 12, "swing": 5, "swingPeriod": 2.7 },
+      "wind": { "v10": 8.5, "gust": 0.4, "gustPeriod": 4, "dir": 1 },
+      "first": ["outrigger", "truss"],
+      "pieces": 40, "situationEvery": [6, 9], "situations": ["storm", "calm", "fault", "heavy", "ledge"]
+    },
+    {
+      "id": "pier", "name": "Island Pier", "blurb": "A 16 m pier deck out in the bay. Little room, sea wind, and the water takes whatever misses.", "look": "day",
+      "ground": [{ "x0": -400, "x1": 400, "y0": -60, "y1": -14, "kind": "piles" }, { "x0": -7, "x1": -5, "y0": -14, "y1": 0, "kind": "piles" }, { "x0": 5, "x1": 7, "y0": -14, "y1": 0, "kind": "piles" }, { "x0": -1, "x1": 1, "y0": -14, "y1": 0, "kind": "piles" }],
+      "water": [{ "x0": -400, "x1": 400, "y": -0.8 }],
+      "base": [{ "x0": -8, "x1": 8, "y0": 0, "y1": 1.2, "kind": "pier" }],
+      "crane": { "x": 0, "sweep": 2, "sweepPeriod": 11, "swing": 4.6, "swingPeriod": 2.5 },
+      "wind": { "v10": 8, "gust": 0.4, "gustPeriod": 3.6, "dir": -1 },
+      "pieces": 40, "situationEvery": [6, 9], "situations": ["storm", "calm", "fault", "heavy", "ledge"]
+    },
+    {
+      "id": "ruins", "name": "Old Foundations", "blurb": "Stumps of an older building, all different heights, and not as strong as new concrete.", "look": "dusk",
+      "ground": [{ "x0": -400, "x1": 400, "y0": -30, "y1": 0, "kind": "earth" }],
+      "base": [{ "x0": -14, "x1": -8, "y0": 0, "y1": 2.2, "kind": "ruin" }, { "x0": -7, "x1": -1, "y0": 0, "y1": 0.9, "kind": "ruin" }, { "x0": 0, "x1": 6, "y0": 0, "y1": 3.2, "kind": "ruin" }, { "x0": 7, "x1": 14, "y0": 0, "y1": 1.6, "kind": "ruin" }],
+      "crane": { "x": 0, "sweep": 2.5, "sweepPeriod": 13, "swing": 5.2, "swingPeriod": 2.7 },
+      "wind": { "v10": 7, "gust": 0.36, "gustPeriod": 4.4, "dir": 1 },
+      "pieces": 40, "situationEvery": [6, 9], "situations": ["storm", "calm", "fault", "heavy", "ledge"]
+    }
+  ]
+}

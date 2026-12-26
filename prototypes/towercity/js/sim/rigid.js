@@ -103,7 +103,7 @@ export function collideBoxes(A, B, out) {
 // ---------- the world of loose bodies
 /** opts: { gravity, iterations, bias, slop } */
 export function createWorld(opts = {}) {
-  const W = { bodies: [], gravity: opts.gravity ?? 9.81, iterations: opts.iterations ?? 12, bias: opts.bias ?? 0.2, slop: opts.slop ?? 0.01, arbiters: new Map(), nextId: 1, contactsWith: null };
+  const W = { bodies: [], gravity: opts.gravity ?? 9.81, iterations: opts.iterations ?? 12, bias: opts.bias ?? 0.2, slop: opts.slop ?? 0.01, maxBias: opts.maxBias ?? 1.2, maxSpeed: opts.maxSpeed ?? 30, maxSpin: opts.maxSpin ?? 6, arbiters: new Map(), nextId: 1, contactsWith: null };
   W.add = b => { W.bodies.push(b); return b; };
   W.remove = b => { const i = W.bodies.indexOf(b); if (i >= 0) W.bodies.splice(i, 1); for (const k of [...W.arbiters.keys()]) { const a = W.arbiters.get(k); if (a.b1 === b || a.b2 === b) W.arbiters.delete(k); } };
   return W;
@@ -155,7 +155,8 @@ export function stepWorld(W, dt, { forceOn = null } = {}) {
       c.mn = 1 / (b1.invM + b2.invM + b1.invI * (r1x * r1x + r1y * r1y - rn1 * rn1) + b2.invI * (r2x * r2x + r2y * r2y - rn2 * rn2));
       const tx = c.ny, ty = -c.nx, rt1 = r1x * tx + r1y * ty, rt2 = r2x * tx + r2y * ty;
       c.mt = 1 / (b1.invM + b2.invM + b1.invI * (r1x * r1x + r1y * r1y - rt1 * rt1) + b2.invI * (r2x * r2x + r2y * r2y - rt2 * rt2));
-      c.bias = -W.bias * inv * Math.min(0, c.sep + W.slop);
+      // (pushing out of an overlap is capped: a deep overlap is undone over several steps, never by a launch)
+      c.bias = Math.min(W.maxBias, -W.bias * inv * Math.min(0, c.sep + W.slop));
       c.r1x = r1x; c.r1y = r1y; c.r2x = r2x; c.r2y = r2y;
       const px = c.pn * c.nx + c.pt * tx, py = c.pn * c.ny + c.pt * ty;
       b1.vx -= b1.invM * px; b1.vy -= b1.invM * py; b1.w -= b1.invI * (r1x * py - r1y * px);
@@ -194,6 +195,9 @@ export function stepWorld(W, dt, { forceOn = null } = {}) {
   // positions
   for (const b of bodies) {
     if (b.kind !== FREE) continue;
+    // (a safety net: nothing on a building site flies faster than a falling storey, or spins like a propeller)
+    const sp = Math.hypot(b.vx, b.vy); if (sp > W.maxSpeed) { b.vx *= W.maxSpeed / sp; b.vy *= W.maxSpeed / sp; }
+    if (b.w > W.maxSpin) b.w = W.maxSpin; else if (b.w < -W.maxSpin) b.w = -W.maxSpin;
     b.x += dt * b.vx; b.y += dt * b.vy; setAngle(b, b.a + dt * b.w); b.age++;
   }
   return fresh;

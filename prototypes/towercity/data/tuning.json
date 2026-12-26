@@ -1,7 +1,7 @@
 {
   "_doc": "Every number that sets Tower City's feel. Read through loadTuning (js/main.js) and handed to the simulation at the start of a run (a change counts from the next run). A run played with any number changed from this file stays on this device: the leaderboard only takes runs on these values. Panel: the ` key or ?tune. Changes go through tools/apply-tune.mjs towercity and docs/feel-log.md.",
   "gravity":     { "value": 9.81,  "min": 4,     "max": 20,    "step": 0.01,  "label": "Gravity", "group": "World", "unit": "m/s2", "note": "" },
-  "wetFriction": { "value": 0.16,  "min": 0.05,  "max": 0.9,   "step": 0.01,  "label": "Fresh piece friction", "group": "Pieces", "unit": "", "note": "How easily a piece that has not set yet slides on what it landed on. Low = slopes are dangerous." },
+  "wetFriction": { "value": 0.6,   "min": 0.05,  "max": 0.9,   "step": 0.01,  "label": "Fresh piece friction", "group": "Pieces", "unit": "", "note": "How easily a piece that has not set yet slides on what it landed on. Concrete on concrete is about 0.6: a piece stops on a flat spot and slides only on a real slope (over about 30 degrees) or when the tower jolts it." },
   "chunkFriction": { "value": 0.55, "min": 0.1,  "max": 1,     "step": 0.05,  "label": "Broken chunk friction", "group": "Pieces", "unit": "", "note": "" },
   "settleTime":  { "value": 0.45,  "min": 0.1,   "max": 2,     "step": 0.05,  "label": "Still time before a piece sets", "group": "Pieces", "unit": "s", "note": "A piece that keeps still this long while touching the tower joins it." },
   "loseTime":    { "value": 2.5,   "min": 0.5,   "max": 8,     "step": 0.5,   "label": "A piece that cannot join is lost after", "group": "Pieces", "unit": "s", "note": "" },

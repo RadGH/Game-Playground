@@ -1,0 +1,19 @@
+{
+  "game": "Tower City",
+  "entries": [
+    {
+      "id": "r0",
+      "date": "2026-12-26",
+      "title": "Tower City opens",
+      "items": [
+        "Build a skyscraper city from pieces swinging on a crane hook: tap, Space or A to drop.",
+        "Wind grows with height and comes in gusts; the tower sways, a sloped top lets pieces slide, and a tower that tips is gone.",
+        "Homes, offices, shops, garden floors, water tanks, power floors, lift cores, trusses, outriggers, a mass damper, heavy plinths and some awkward shapes.",
+        "Good neighbours upgrade pieces, and patterns merge into bigger parts: 3 homes in a row make an Apartment block, a 2 by 2 of offices a Headquarters.",
+        "A stress view shows how hard every joint works; tap a part for its numbers.",
+        "Six levels: Flat Plain, Hillside, Soft Riverbank, Twin Ledges, Island Pier and Old Foundations.",
+        "A Daily challenge and shared seeds: the same pieces, storms and wind for everyone, with leaderboards by height, people, score and least damage."
+      ]
+    }
+  ]
+}

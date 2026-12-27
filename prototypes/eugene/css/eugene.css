@@ -1,0 +1,107 @@
+[hidden] { display: none !important; }
+/* Eugene Drive — the page, the HUD, the title card and the game's windows (the UI Kit draws the window frames). */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #10151b; color: #eef3f7; font-family: 'Barlow', system-ui, sans-serif; }
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#ui { position: fixed; inset: 0; pointer-events: none; }
+#ui > * { pointer-events: auto; }
+kbd { font: 600 11px 'Barlow', sans-serif; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); border-radius: 5px; padding: 1px 5px; margin-right: 6px; }
+
+.eu-boot { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #1f2c36, #0c1116); z-index: 50; text-align: center; }
+.eu-boot h1 { font: 700 44px 'Barlow Condensed', sans-serif; letter-spacing: .02em; margin: 0 0 10px; }
+.eu-boot p { color: #a6b4c2; margin: 4px; }
+.eu-boot-credit { font-size: 12px; opacity: .7; margin-top: 18px !important; }
+
+/* the top bar */
+.eu-top { position: absolute; left: 0; right: 0; top: 0; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left)); pointer-events: none; }
+.eu-top > * { pointer-events: auto; }
+.eu-btn { min-width: 48px; min-height: 48px; border-radius: 14px; border: 1px solid rgba(255,255,255,.16); background: rgba(16,22,28,.72); color: #eef3f7; font: 600 15px 'Barlow', sans-serif; display: inline-flex; align-items: center; justify-content: center; gap: 4px; padding: 0 12px; position: relative; backdrop-filter: blur(6px); cursor: pointer; }
+.eu-btn:hover { background: rgba(30,40,50,.85); }
+.eu-burger, .eu-burger::before, .eu-burger::after { display: block; width: 20px; height: 2px; background: currentColor; border-radius: 2px; position: relative; }
+.eu-burger::before, .eu-burger::after { content: ''; position: absolute; left: 0; }
+.eu-burger::before { top: -6px; } .eu-burger::after { top: 6px; }
+.eu-dot { position: absolute; top: 7px; right: 7px; width: 9px; height: 9px; border-radius: 50%; background: #ff8a5c; box-shadow: 0 0 0 2px #10151b; }
+.eu-where { pointer-events: none !important; text-align: center; padding: 6px 14px; border-radius: 14px; background: rgba(16,22,28,.6); backdrop-filter: blur(6px); max-width: 52vw; }
+.eu-where b { display: block; font: 700 18px 'Barlow Condensed', sans-serif; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eu-where span { display: block; font-size: 13px; color: #b8c6d2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eu-where b:empty { display: none; }
+.eu-perf { position: absolute; left: calc(10px + env(safe-area-inset-left)); top: calc(66px + env(safe-area-inset-top)); font: 500 12px/1.35 'Barlow', sans-serif; background: rgba(10,14,18,.72); padding: 6px 9px; border-radius: 10px; pointer-events: none !important; }
+.eu-travel { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); background: rgba(10,14,18,.82); padding: 14px 22px; border-radius: 16px; font: 600 18px 'Barlow', sans-serif; pointer-events: none !important; }
+.eu-travel span::after { content: ' …'; }
+.eu-drive { position: absolute; inset: 0; pointer-events: none !important; }
+.eu-drive > * { pointer-events: auto; }
+body[data-mode="title"] .eu-drive, body[data-mode="title"] .uk-touch { display: none; }
+
+/* a free camera for pictures: no HUD over them */
+body.eu-photo .eu-drive, body.eu-photo .uk-toasts { display: none; }
+/* toasts sit under the place pill, never on it */
+.uk-toasts { top: calc(78px + env(safe-area-inset-top)) !important; }
+
+/* the title card */
+.eu-title { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: flex-start; padding: 24px calc(24px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left)); background: linear-gradient(90deg, rgba(8,12,16,.72), rgba(8,12,16,.15) 60%, transparent); pointer-events: none; }
+.eu-title-card { pointer-events: auto; max-width: 430px; }
+.eu-kicker { margin: 0; color: #8fd8bd; font: 600 14px 'Barlow', sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.eu-title h1 { margin: 2px 0 6px; font: 700 64px/0.95 'Barlow Condensed', sans-serif; letter-spacing: .01em; text-shadow: 0 2px 18px rgba(0,0,0,.45); }
+.eu-sub { margin: 0 0 18px; font-size: 17px; line-height: 1.4; color: #dbe5ec; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+.eu-title-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.eu-title-btns button { min-height: 48px; border-radius: 14px; border: 1px solid rgba(255,255,255,.18); background: rgba(22,30,38,.82); color: #eef3f7; font: 600 16px 'Barlow', sans-serif; cursor: pointer; position: relative; }
+.eu-title-btns button:hover { background: rgba(36,48,60,.92); }
+.eu-title-btns .eu-primary { grid-column: 1 / -1; min-height: 56px; font-size: 20px; }
+.eu-primary { background: #5fc1a0 !important; color: #06231a !important; border-color: transparent !important; font-weight: 700 !important; }
+.eu-credit { margin: 14px 0 0; font-size: 12px; color: #a6b4c2; }
+@media (max-width: 600px) { .eu-title { align-items: flex-end; background: linear-gradient(0deg, rgba(8,12,16,.85), rgba(8,12,16,.2) 70%, transparent); } .eu-title h1 { font-size: 48px; } .eu-sub { font-size: 15px; } }
+
+/* touch: the walking stick and buttons sit above the Drive Kit layout */
+.eu-touch .uk-tbtns { bottom: calc(18px + env(safe-area-inset-bottom)); }
+
+/* windows */
+.eu-win .eu-mrows { display: grid; gap: 8px; }
+.eu-mrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 50px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--uk-line, #364352); background: var(--uk-panel2, #252e39); color: inherit; font: 600 16px 'Barlow', sans-serif; text-align: left; cursor: pointer; position: relative; }
+.eu-mrow:hover { border-color: #5fc1a0; }
+.eu-mrow em { font-style: normal; font-weight: 500; font-size: 13px; color: var(--uk-dim, #a6b4c2); }
+.eu-mrow .eu-dot { position: static; }
+.eu-mpair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.eu-set { margin: 0 0 16px; }
+.eu-set h3 { margin: 0 0 6px; font: 700 15px 'Barlow', sans-serif; }
+.eu-dim { color: var(--uk-dim, #a6b4c2); font-size: 14px; margin: 6px 0 0; line-height: 1.4; }
+.eu-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.eu-seg button { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--uk-line, #364352); background: var(--uk-panel2, #252e39); color: inherit; font: 600 14px 'Barlow', sans-serif; cursor: pointer; }
+.eu-seg button[aria-pressed="true"] { background: #5fc1a0; color: #06231a; border-color: transparent; }
+.eu-wide { margin-top: 8px; min-height: 46px; width: 100%; border-radius: 12px; border: 1px solid var(--uk-line, #364352); background: var(--uk-panel2, #252e39); color: inherit; font: 600 15px 'Barlow', sans-serif; cursor: pointer; }
+.eu-help { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 12px; }
+.eu-help li { display: grid; gap: 3px; }
+.eu-help b { font-size: 16px; }
+.eu-help span { color: #d2dbe3; line-height: 1.45; }
+
+/* the map */
+.uk-win.eu-mapwin { width: min(1400px, 100%); height: min(92vh, 1000px); }
+.eu-mapwin .uk-win-body { padding: 0; overflow: hidden; display: flex; }
+.eu-map { position: relative; flex: 1; min-height: 60vh; }
+.eu-map canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; border-radius: 0 0 12px 12px; }
+.eu-map-zoom { position: absolute; right: 12px; top: 12px; display: grid; gap: 6px; }
+.eu-map-zoom button { min-width: 48px; min-height: 48px; border-radius: 12px; border: 1px solid rgba(255,255,255,.2); background: rgba(16,22,28,.85); color: #fff; font: 700 20px 'Barlow', sans-serif; cursor: pointer; }
+.eu-map-zoom button[data-me] { font-size: 14px; }
+.eu-map-card { position: absolute; left: 12px; bottom: 12px; max-width: min(360px, calc(100% - 24px)); background: rgba(16,22,28,.92); border: 1px solid rgba(255,255,255,.14); border-radius: 14px; padding: 12px 14px; display: grid; gap: 4px; }
+.eu-map-card b { font-size: 17px; } .eu-map-card span { color: #b8c6d2; font-size: 14px; }
+.eu-map-go { display: flex; gap: 8px; margin-top: 6px; }
+.eu-map-go button, .eu-rm-go button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--uk-line, #364352); background: var(--uk-panel2, #252e39); color: inherit; font: 600 14px 'Barlow', sans-serif; cursor: pointer; }
+.eu-map-credit { position: absolute; right: 10px; bottom: 6px; margin: 0; font-size: 11px; color: #e8eef2; text-shadow: 0 1px 3px #000; pointer-events: none; }
+
+/* the roadmap */
+.eu-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.eu-chips button { min-height: 40px; padding: 0 12px; border-radius: 20px; border: 1px solid var(--uk-line, #364352); background: var(--uk-panel2, #252e39); color: inherit; font: 600 14px 'Barlow', sans-serif; cursor: pointer; }
+.eu-chips button em { font-style: normal; opacity: .75; margin-left: 4px; }
+.eu-chips button[aria-pressed="true"] { background: #5fc1a0; color: #06231a; border-color: transparent; }
+.eu-rm-cat h3 { margin: 18px 0 8px; font: 700 18px 'Barlow Condensed', sans-serif; letter-spacing: .02em; }
+.eu-rm-cat h3 em { font-style: normal; color: var(--uk-dim, #a6b4c2); font-size: 15px; }
+.eu-rm { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.eu-rm-item { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 12px; background: var(--uk-panel2, #252e39); border: 1px solid var(--uk-line, #364352); }
+.eu-rm-item.is-fixed { opacity: .75; }
+.eu-rm-text { display: grid; gap: 3px; min-width: 0; }
+.eu-rm-text b { font-size: 16px; } .eu-rm-text span { line-height: 1.4; color: #d2dbe3; font-size: 14px; } .eu-rm-text small { color: var(--uk-dim, #a6b4c2); font-size: 12px; }
+.eu-rm-go { display: grid; gap: 6px; flex: none; }
+@media (max-width: 600px) { .eu-rm-item { flex-direction: column; align-items: stretch; } .eu-rm-go { grid-template-columns: 1fr 1fr; } }
+.eu-goals { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+.eu-goal { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; background: var(--uk-panel2, #252e39); }
+.eu-goal div { display: grid; gap: 3px; flex: 1; } .eu-goal span { color: #d2dbe3; font-size: 14px; line-height: 1.4; } .eu-goal em { font-style: normal; color: var(--uk-dim); font-size: 13px; }
+.eu-tag { flex: none; font: 700 12px 'Barlow', sans-serif; padding: 4px 8px; border-radius: 8px; background: #36424f; min-width: 78px; text-align: center; }
+.eu-goal.is-done .eu-tag { background: #2f6b4e; } .eu-goal.is-progress .eu-tag { background: #7a6324; }

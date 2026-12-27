@@ -39,7 +39,9 @@ const FAMILY = {
   roof: { ground: 'concrete', upper: 'concrete', door: 'concrete', storey: 4.5, bay: 6, tints: ['#cfcac0'] },
 };
 const PITCHED = new Set(['house', 'shed', 'farm', 'church', 'garage']);
+// pitched roofs: asphalt shingles (greys, browns, a few weathered reds); flat roofs: light membranes and gravel
 const ROOF_TINTS = ['#5a5550', '#6b5d52', '#4a4f55', '#7a6a5a', '#5c6156', '#3f4246', '#8a5a48'];
+const FLAT_TINTS = ['#d8d6d0', '#c8c5bd', '#b3b0a8', '#e6e4de', '#9f9c94', '#c2bdb2'];
 
 function rng(seed) { let s = (seed >>> 0) || 1; return () => (s = Math.imul(s ^ (s >>> 15), 2246822507) + 0x9e3779b9 | 0, ((s >>> 0) % 1e9) / 1e9); }
 const hex = h => { const n = parseInt(h.slice(1), 16); return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255].map(v => Math.pow(v, 2.2)); };
@@ -133,7 +135,8 @@ export function buildFootprints(list, { groundAt = () => 0, seed = 1 } = {}) {
         quad(A, D, C, B); walls++;     // outward (three.js fronts are counter-clockwise seen from outside)
       }
     }
-    const roofTint = hex(ROOF_TINTS[Math.floor(r() * ROOF_TINTS.length)]);
+    const flat = !pitch && b.use !== 'house';
+    const roofTint = hex((flat ? FLAT_TINTS : ROOF_TINTS)[Math.floor(r() * (flat ? FLAT_TINTS : ROOF_TINTS).length)]);
     if (pitch) {
       // a gable (long houses) or hip roof on the footprint's rectangle, eaves 0.45 m out
       const o = 0.45, hl = ob.L / 2 + o, hw = ob.W / 2 + o, rise = (ob.W / 2) * pitch, hip = b.use === 'house' && r() < 0.45 ? Math.min(hl * 0.6, ob.W / 2) : 0;

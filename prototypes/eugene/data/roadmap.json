@@ -1,0 +1,1975 @@
+{
+  "format": "eugene-roadmap/1",
+  "about": "The one list of what Eugene Drive still has to do: the goals and iterations, and every place that is not drawn the way the real one is. Entries the bake finds itself are marked by: \"bake\" (tools/bake.mjs refreshes them on every bake and keeps a status someone set); entries found by looking are by: \"look\". Status: open, fixed (fixedIn: the iteration), wontfix (note: why).",
+  "categories": [
+    {
+      "id": "interchange",
+      "label": "Simplified interchanges"
+    },
+    {
+      "id": "road-type",
+      "label": "Wrong type of road"
+    },
+    {
+      "id": "details",
+      "label": "Missing details"
+    },
+    {
+      "id": "landmark",
+      "label": "Landmarks to render later"
+    },
+    {
+      "id": "other",
+      "label": "Other"
+    }
+  ],
+  "goals": [
+    {
+      "id": "g-spawn",
+      "title": "Start near 5th & Pearl, next to the car",
+      "status": "progress",
+      "iteration": "E1",
+      "text": "You start on the sidewalk of Pearl Street just south of 5th Avenue with a car parked at the kerb."
+    },
+    {
+      "id": "g-drive",
+      "title": "Drive around a loose Eugene from real map data",
+      "status": "progress",
+      "iteration": "E1",
+      "text": "Real road layout, names, kinds, lanes and bridges from OpenStreetMap, built by the Road Kit; the car is the Drive Kit on real physics."
+    },
+    {
+      "id": "g-walk",
+      "title": "Get out of the car and walk",
+      "status": "progress",
+      "iteration": "E2",
+      "text": "A Tabard traveller walks the sidewalks, bridges and parks; get back in at the door."
+    },
+    {
+      "id": "g-river",
+      "title": "Explore the river",
+      "status": "planned",
+      "iteration": "E2",
+      "text": "The Willamette, its banks, the riverbank paths and the bridges over it."
+    },
+    {
+      "id": "g-beltline",
+      "title": "Beltline",
+      "status": "planned",
+      "iteration": "E3",
+      "text": "The whole Beltline loop with its interchanges, out to West 11th."
+    },
+    {
+      "id": "g-veneta",
+      "title": "Out to and including Veneta",
+      "status": "planned",
+      "iteration": "E3",
+      "text": "West 11th and OR-126 through the farmland to Veneta's main street."
+    },
+    {
+      "id": "g-kits",
+      "title": "Built with our own kits",
+      "status": "progress",
+      "iteration": "E1",
+      "text": "Road Kit, Drive Kit, Tabard, Tree Kit, Water Kit, Transit Kit; the kits improved where they fell short."
+    },
+    {
+      "id": "e1",
+      "title": "E1: map data and a first drivable town",
+      "status": "progress",
+      "iteration": "E1",
+      "text": "The bake, Road Kit from map ways, the ground and the river, the spawn, streaming squares."
+    },
+    {
+      "id": "e2",
+      "title": "E2: on foot; downtown and the river",
+      "status": "planned",
+      "iteration": "E2",
+      "text": "Walking, buildings on footprints, parks, riverbank paths, bridges over the Willamette."
+    },
+    {
+      "id": "e3",
+      "title": "E3: Beltline, I-5, OR-126 west to Veneta",
+      "status": "planned",
+      "iteration": "E3",
+      "text": "Freeways and interchanges from the data, exit signs, farmland and forest, Veneta."
+    },
+    {
+      "id": "e4",
+      "title": "E4: traffic, life and look",
+      "status": "planned",
+      "iteration": "E4",
+      "text": "Road Kit traffic near you, trains, day and night, the map, a hard look pass at a dozen real spots."
+    },
+    {
+      "id": "e5",
+      "title": "E5+: tuning passes",
+      "status": "planned",
+      "iteration": "E5",
+      "text": "Drive the route, compare with the real layout, fix what reads wrong; phone check and frame time."
+    },
+    {
+      "id": "g-roadmap",
+      "title": "This roadmap, in the game",
+      "status": "progress",
+      "iteration": "E1",
+      "text": "Every simplification and missing piece listed with a Go there, kept up to date every iteration."
+    }
+  ],
+  "places": [
+    {
+      "id": "lm-skinner-butte",
+      "name": "Skinner Butte",
+      "category": "landmark",
+      "latlon": [
+        44.059,
+        -123.0931
+      ],
+      "at": {
+        "x": -272.8,
+        "z": -521
+      },
+      "what": "The hill north of downtown with its big \"O\" and the columns: the ground is the real height, but the rock columns, the lookout and its paths are not drawn.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "look"
+    },
+    {
+      "id": "lm-autzen",
+      "name": "Autzen Stadium",
+      "category": "landmark",
+      "latlon": [
+        44.0583,
+        -123.0686
+      ],
+      "at": {
+        "x": 1687.3,
+        "z": -443.1
+      },
+      "what": "Drawn from its mapped outline as a generic building; the real bowl, its stands and lights are not modelled.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "look"
+    },
+    {
+      "id": "lm-hayward",
+      "name": "Hayward Field",
+      "category": "landmark",
+      "latlon": [
+        44.0425,
+        -123.0703
+      ],
+      "at": {
+        "x": 1551.3,
+        "z": 1315.8
+      },
+      "what": "The track stadium stands as a plain building outline; its curved roof and the track are not modelled.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "look"
+    },
+    {
+      "id": "lm-ferry-st-bridge",
+      "name": "Ferry Street Bridge",
+      "category": "landmark",
+      "latlon": [
+        44.0573,
+        -123.08
+      ],
+      "at": {
+        "x": 775.2,
+        "z": -331.7
+      },
+      "what": "The bridge deck comes from the map with a Road Kit girder bridge under it; its real look (arches, lamps) is not copied.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "look"
+    },
+    {
+      "id": "lm-vrc",
+      "name": "Valley River Center",
+      "category": "landmark",
+      "latlon": [
+        44.0703,
+        -123.1069
+      ],
+      "at": {
+        "x": -1376.9,
+        "z": -1778.9
+      },
+      "what": "The mall is its mapped outlines as plain shop buildings with car parks; no entrances, signs or the food court glass.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "look"
+    },
+    {
+      "id": "lm-fern-ridge",
+      "name": "Fern Ridge Reservoir",
+      "category": "landmark",
+      "latlon": [
+        44.095,
+        -123.3
+      ],
+      "at": {
+        "x": -16825.5,
+        "z": -4528.5
+      },
+      "what": "The lake near Veneta sits on the edge of the map area; only what the map data covers is drawn.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "look"
+    },
+    {
+      "id": "lm-market",
+      "name": "5th Street Public Market",
+      "category": "landmark",
+      "latlon": [
+        44.0538,
+        -123.0868
+      ],
+      "at": {
+        "x": 231.2,
+        "z": 57.9
+      },
+      "what": "A generic shop building on its outline beside the start; its courtyard and brick front are not modelled.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "look"
+    },
+    {
+      "id": "lm-hult",
+      "name": "Hult Center",
+      "category": "landmark",
+      "latlon": [
+        44.0506,
+        -123.0927
+      ],
+      "at": {
+        "x": -240.8,
+        "z": 414.1
+      },
+      "what": "A generic civic building on its outline.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "look"
+    },
+    {
+      "id": "lm-depot",
+      "name": "Eugene Depot (the train station)",
+      "category": "landmark",
+      "latlon": [
+        44.0553,
+        -123.0935
+      ],
+      "at": {
+        "x": -304.8,
+        "z": -109.1
+      },
+      "what": "The station stands as a generic building; platforms and trains come later (Transit Kit, E4).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "look"
+    },
+    {
+      "id": "lm-alton-baker",
+      "name": "Alton Baker Park and the canoe canal",
+      "category": "landmark",
+      "latlon": [
+        44.0565,
+        -123.0745
+      ],
+      "at": {
+        "x": 1215.2,
+        "z": -242.7
+      },
+      "what": "Park ground and paths from the map; the canoe canal is drawn only where the map has it as water.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "look"
+    },
+    {
+      "id": "lm-uo",
+      "name": "University of Oregon",
+      "category": "landmark",
+      "latlon": [
+        44.0448,
+        -123.0726
+      ],
+      "at": {
+        "x": 1367.3,
+        "z": 1059.8
+      },
+      "what": "Campus buildings on their outlines as generic school buildings; no landmark buildings modelled.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "look"
+    },
+    {
+      "id": "det-autzen-footbridge",
+      "name": "Autzen footbridge",
+      "category": "details",
+      "latlon": [
+        44.0568,
+        -123.0752
+      ],
+      "at": {
+        "x": 1159.2,
+        "z": -276.1
+      },
+      "what": "A path bridge over the river: check that its deck and span read right from the riverbank paths.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "look"
+    },
+    {
+      "id": "bake-exit-5909-5919",
+      "name": "Exit 188",
+      "category": "interchange",
+      "at": {
+        "x": 5908.7,
+        "z": 5919.2
+      },
+      "latlon": [
+        44.00115,
+        -123.01583
+      ],
+      "what": "Built from the map's own ramp shapes (2 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-exit-2004-3657",
+      "name": "Freeway exit",
+      "category": "interchange",
+      "at": {
+        "x": 2003.8,
+        "z": 3657.3
+      },
+      "latlon": [
+        44.02147,
+        -123.06464
+      ],
+      "what": "Built from the map's own ramp shapes (4 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-exit--967-209",
+      "name": "Freeway exit",
+      "category": "interchange",
+      "at": {
+        "x": -966.8,
+        "z": 209
+      },
+      "latlon": [
+        44.05244,
+        -123.10177
+      ],
+      "what": "Built from the map's own ramp shapes (15 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-exit-198-291",
+      "name": "Freeway exit",
+      "category": "interchange",
+      "at": {
+        "x": 198.2,
+        "z": 291.4
+      },
+      "latlon": [
+        44.0517,
+        -123.08721
+      ],
+      "what": "Built from the map's own ramp shapes (16 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-exit-2905-1192",
+      "name": "Exit 192",
+      "category": "interchange",
+      "at": {
+        "x": 2904.7,
+        "z": 1191.8
+      },
+      "latlon": [
+        44.04361,
+        -123.05338
+      ],
+      "what": "Built from the map's own ramp shapes (9 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-exit-3660-4398",
+      "name": "Freeway exit",
+      "category": "interchange",
+      "at": {
+        "x": 3659.8,
+        "z": 4397.8
+      },
+      "latlon": [
+        44.01481,
+        -123.04394
+      ],
+      "what": "Built from the map's own ramp shapes (6 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-exit-4882-3232",
+      "name": "Exit 189",
+      "category": "interchange",
+      "at": {
+        "x": 4882.2,
+        "z": 3231.5
+      },
+      "latlon": [
+        44.02529,
+        -123.02866
+      ],
+      "what": "Built from the map's own ramp shapes (2 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-exit-5430-4905",
+      "name": "Exit 189",
+      "category": "interchange",
+      "at": {
+        "x": 5429.7,
+        "z": 4904.6
+      },
+      "latlon": [
+        44.01026,
+        -123.02182
+      ],
+      "what": "Built from the map's own ramp shapes (2 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-exit-3572-2062",
+      "name": "Exit 191",
+      "category": "interchange",
+      "at": {
+        "x": 3571.6,
+        "z": 2061.5
+      },
+      "latlon": [
+        44.0358,
+        -123.04505
+      ],
+      "what": "Built from the map's own ramp shapes (7 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-exit--6652--2875",
+      "name": "Exit 5",
+      "category": "interchange",
+      "at": {
+        "x": -6651.9,
+        "z": -2875.1
+      },
+      "latlon": [
+        44.08015,
+        -123.17284
+      ],
+      "what": "Built from the map's own ramp shapes (7 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-exit--6536--3889",
+      "name": "Exit 5 / 6",
+      "category": "interchange",
+      "at": {
+        "x": -6536.2,
+        "z": -3889
+      },
+      "latlon": [
+        44.08926,
+        -123.17139
+      ],
+      "what": "Built from the map's own ramp shapes (12 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-exit--5437--4855",
+      "name": "Exit 7A / 7 / 7B",
+      "category": "interchange",
+      "at": {
+        "x": -5437.1,
+        "z": -4855.5
+      },
+      "latlon": [
+        44.09794,
+        -123.15765
+      ],
+      "what": "Built from the map's own ramp shapes (17 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-exit--1193--2187",
+      "name": "Freeway exit",
+      "category": "interchange",
+      "at": {
+        "x": -1192.8,
+        "z": -2186.8
+      },
+      "latlon": [
+        44.07396,
+        -123.1046
+      ],
+      "what": "Built from the map's own ramp shapes (12 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-exit--1065--3154",
+      "name": "Freeway exit",
+      "category": "interchange",
+      "at": {
+        "x": -1065.4,
+        "z": -3154.5
+      },
+      "latlon": [
+        44.08266,
+        -123.10301
+      ],
+      "what": "Built from the map's own ramp shapes (12 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-exit--3493--4795",
+      "name": "Exit 8",
+      "category": "interchange",
+      "at": {
+        "x": -3493.5,
+        "z": -4795.1
+      },
+      "latlon": [
+        44.0974,
+        -123.13336
+      ],
+      "what": "Built from the map's own ramp shapes (5 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-exit--1714--4773",
+      "name": "Exit 9 / 10",
+      "category": "interchange",
+      "at": {
+        "x": -1714.1,
+        "z": -4773.2
+      },
+      "latlon": [
+        44.0972,
+        -123.11112
+      ],
+      "what": "Built from the map's own ramp shapes (9 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-exit--38--845",
+      "name": "Exit 2 / 1",
+      "category": "interchange",
+      "at": {
+        "x": -38.4,
+        "z": -845
+      },
+      "latlon": [
+        44.06191,
+        -123.09017
+      ],
+      "what": "Built from the map's own ramp shapes (22 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-exit-1160--961",
+      "name": "Exit 2",
+      "category": "interchange",
+      "at": {
+        "x": 1159.6,
+        "z": -961.1
+      },
+      "latlon": [
+        44.06295,
+        -123.0752
+      ],
+      "what": "Built from the map's own ramp shapes (24 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-exit-2596--949",
+      "name": "Exit 4A / 4B / 194A / 194B",
+      "category": "interchange",
+      "at": {
+        "x": 2595.6,
+        "z": -949.4
+      },
+      "latlon": [
+        44.06285,
+        -123.05725
+      ],
+      "what": "Built from the map's own ramp shapes (14 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-exit--776--4108",
+      "name": "Exit 10",
+      "category": "interchange",
+      "at": {
+        "x": -776.2,
+        "z": -4108.5
+      },
+      "latlon": [
+        44.09123,
+        -123.09939
+      ],
+      "what": "Built from the map's own ramp shapes (32 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-exit-1137--3730",
+      "name": "Exit 12",
+      "category": "interchange",
+      "at": {
+        "x": 1136.5,
+        "z": -3730.2
+      },
+      "latlon": [
+        44.08783,
+        -123.07548
+      ],
+      "what": "Built from the map's own ramp shapes (4 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-exit-2076--3687",
+      "name": "Exit 12 / 13",
+      "category": "interchange",
+      "at": {
+        "x": 2076,
+        "z": -3686.7
+      },
+      "latlon": [
+        44.08744,
+        -123.06374
+      ],
+      "what": "Built from the map's own ramp shapes (6 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-exit-3035--3300",
+      "name": "Exit 195A / 195A-B / 13 B / 195B / 13 A",
+      "category": "interchange",
+      "at": {
+        "x": 3034.9,
+        "z": -3300.1
+      },
+      "latlon": [
+        44.08397,
+        -123.05176
+      ],
+      "what": "Built from the map's own ramp shapes (33 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-exit-3811--988",
+      "name": "Exit 4B / 5",
+      "category": "interchange",
+      "at": {
+        "x": 3811.1,
+        "z": -988.3
+      },
+      "latlon": [
+        44.0632,
+        -123.04205
+      ],
+      "what": "Built from the map's own ramp shapes (18 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-exit-5530--753",
+      "name": "Exit 5",
+      "category": "interchange",
+      "at": {
+        "x": 5530,
+        "z": -753.5
+      },
+      "latlon": [
+        44.06109,
+        -123.02057
+      ],
+      "what": "Built from the map's own ramp shapes (19 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-lanes-garfield-street",
+      "name": "Garfield Street",
+      "category": "road-type",
+      "at": {
+        "x": -2672.9,
+        "z": 793.2
+      },
+      "latlon": [
+        44.04719,
+        -123.1231
+      ],
+      "what": "The map gives no lane count on 4 parts of Garfield Street (a secondary road): drawn as a collector with parking with the usual lanes.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-lanes-franklin-boulevard-east",
+      "name": "Franklin Boulevard East",
+      "category": "road-type",
+      "at": {
+        "x": 5713.8,
+        "z": 5273.4
+      },
+      "latlon": [
+        44.00695,
+        -123.01827
+      ],
+      "what": "The map gives no lane count on 3 parts of Franklin Boulevard East (a secondary road): drawn as a rural highway with the usual lanes.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-lanes-west-amazon-drive",
+      "name": "West Amazon Drive",
+      "category": "road-type",
+      "at": {
+        "x": 759,
+        "z": 4002.4
+      },
+      "latlon": [
+        44.01837,
+        -123.0802
+      ],
+      "what": "The map gives no lane count on 5 parts of West Amazon Drive (a secondary road): drawn as a collector with parking with the usual lanes.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-lanes-east-23rd-avenue",
+      "name": "East 23rd Avenue",
+      "category": "road-type",
+      "at": {
+        "x": 486.9,
+        "z": 2184
+      },
+      "latlon": [
+        44.0347,
+        -123.0836
+      ],
+      "what": "The map gives no lane count on 3 parts of East 23rd Avenue (a primary road): drawn as a one-way street with the usual lanes.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-lanes-patterson-street",
+      "name": "Patterson Street",
+      "category": "road-type",
+      "at": {
+        "x": 481,
+        "z": 1651.8
+      },
+      "latlon": [
+        44.03948,
+        -123.08368
+      ],
+      "what": "The map gives no lane count on 5 parts of Patterson Street (a primary road): drawn as a one-way street with the usual lanes.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-lanes-franklin-boulevard",
+      "name": "Franklin Boulevard",
+      "category": "road-type",
+      "at": {
+        "x": 5179.6,
+        "z": 3941.3
+      },
+      "latlon": [
+        44.01891,
+        -123.02495
+      ],
+      "what": "The map gives no lane count on 12 parts of Franklin Boulevard (a primary road): drawn as a avenue (4 lanes + turn lane) with the usual lanes.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-lanes-clear-lake-road",
+      "name": "Clear Lake Road",
+      "category": "road-type",
+      "at": {
+        "x": -7589,
+        "z": -5386.1
+      },
+      "latlon": [
+        44.1027,
+        -123.18455
+      ],
+      "what": "The map gives no lane count on 3 parts of Clear Lake Road (a secondary road): drawn as a rural highway with the usual lanes.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-lanes-northwest-expressway",
+      "name": "Northwest Expressway",
+      "category": "road-type",
+      "at": {
+        "x": -5257.8,
+        "z": -4759.9
+      },
+      "latlon": [
+        44.09708,
+        -123.15541
+      ],
+      "what": "The map gives no lane count on 8 parts of Northwest Expressway (a secondary road): drawn as a rural highway with the usual lanes.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-lanes-centennial-boulevard",
+      "name": "Centennial Boulevard",
+      "category": "road-type",
+      "at": {
+        "x": 5073.2,
+        "z": -319.7
+      },
+      "latlon": [
+        44.05719,
+        -123.02628
+      ],
+      "what": "The map gives no lane count on 5 parts of Centennial Boulevard (a secondary road): drawn as a collector with parking with the usual lanes.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-lanes-pioneer-parkway-west",
+      "name": "Pioneer Parkway West",
+      "category": "road-type",
+      "at": {
+        "x": 5208,
+        "z": -371
+      },
+      "latlon": [
+        44.05765,
+        -123.02459
+      ],
+      "what": "The map gives no lane count on 3 parts of Pioneer Parkway West (a primary road): drawn as a one-way street with the usual lanes.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-lanes-q-street",
+      "name": "Q Street",
+      "category": "road-type",
+      "at": {
+        "x": 5082.1,
+        "z": -863.1
+      },
+      "latlon": [
+        44.06207,
+        -123.02617
+      ],
+      "what": "The map gives no lane count on 6 parts of Q Street (a primary road): drawn as a avenue (4 lanes + turn lane) with the usual lanes.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-lanes-hayden-bridge-way",
+      "name": "Hayden Bridge Way",
+      "category": "road-type",
+      "at": {
+        "x": 4697.3,
+        "z": -1838.8
+      },
+      "latlon": [
+        44.07084,
+        -123.03098
+      ],
+      "what": "The map gives no lane count on 4 parts of Hayden Bridge Way (a secondary road): drawn as a divided road, one side with the usual lanes.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-lanes-5th-street",
+      "name": "5th Street",
+      "category": "road-type",
+      "at": {
+        "x": 5622.9,
+        "z": -415.2
+      },
+      "latlon": [
+        44.05805,
+        -123.01941
+      ],
+      "what": "The map gives no lane count on 4 parts of 5th Street (a secondary road): drawn as a collector with parking with the usual lanes.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-lanes-gateway-street",
+      "name": "Gateway Street",
+      "category": "road-type",
+      "at": {
+        "x": 3841.1,
+        "z": -3286.8
+      },
+      "latlon": [
+        44.08385,
+        -123.04168
+      ],
+      "what": "The map gives no lane count on 3 parts of Gateway Street (a secondary road): drawn as a divided road, one side with the usual lanes.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-161072358",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": -1711.1,
+        "z": 2729.5
+      },
+      "latlon": [
+        44.0298,
+        -123.11108
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-161072366",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": -1505.6,
+        "z": 2819.5
+      },
+      "latlon": [
+        44.02899,
+        -123.10851
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-161072368",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": -1504.4,
+        "z": 2719.3
+      },
+      "latlon": [
+        44.02989,
+        -123.10849
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-161072363",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": -1512.2,
+        "z": 2541.3
+      },
+      "latlon": [
+        44.03149,
+        -123.10859
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-161072361",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": -1710.5,
+        "z": 1833.7
+      },
+      "latlon": [
+        44.03785,
+        -123.11107
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-161072353",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": -591.4,
+        "z": 1219.2
+      },
+      "latlon": [
+        44.04337,
+        -123.09708
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-161072354",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": -817.8,
+        "z": 1219.5
+      },
+      "latlon": [
+        44.04337,
+        -123.09991
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-161072357",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": -478.3,
+        "z": 1219.8
+      },
+      "latlon": [
+        44.04336,
+        -123.09567
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-1147226286",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": 363.9,
+        "z": 1473.2
+      },
+      "latlon": [
+        44.04109,
+        -123.08514
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-1147226289",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": 241.8,
+        "z": 1473.6
+      },
+      "latlon": [
+        44.04108,
+        -123.08667
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-1165235301",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": 235.8,
+        "z": 1353
+      },
+      "latlon": [
+        44.04217,
+        -123.08674
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-1165235305",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": 363.4,
+        "z": 1352
+      },
+      "latlon": [
+        44.04217,
+        -123.08515
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-611635768",
+      "name": "Franklin Boulevard",
+      "category": "interchange",
+      "at": {
+        "x": 4674.7,
+        "z": 1128.3
+      },
+      "latlon": [
+        44.04418,
+        -123.03126
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-1146859702",
+      "name": "Franklin Boulevard",
+      "category": "interchange",
+      "at": {
+        "x": 4648.8,
+        "z": 1128
+      },
+      "latlon": [
+        44.04419,
+        -123.03158
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-1146859703",
+      "name": "Franklin Boulevard",
+      "category": "interchange",
+      "at": {
+        "x": 4639.9,
+        "z": 1119.7
+      },
+      "latlon": [
+        44.04426,
+        -123.03169
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-1146859704",
+      "name": "Franklin Boulevard",
+      "category": "interchange",
+      "at": {
+        "x": 4644.8,
+        "z": 1093.5
+      },
+      "latlon": [
+        44.0445,
+        -123.03163
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-1146859705",
+      "name": "Franklin Boulevard",
+      "category": "interchange",
+      "at": {
+        "x": 4659,
+        "z": 1089.6
+      },
+      "latlon": [
+        44.04453,
+        -123.03145
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-1146859706",
+      "name": "Franklin Boulevard",
+      "category": "interchange",
+      "at": {
+        "x": 4675.4,
+        "z": 1095.4
+      },
+      "latlon": [
+        44.04448,
+        -123.03125
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-611635776",
+      "name": "Franklin Boulevard",
+      "category": "interchange",
+      "at": {
+        "x": 4766.5,
+        "z": 1133.4
+      },
+      "latlon": [
+        44.04414,
+        -123.03011
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-1146859714",
+      "name": "Franklin Boulevard",
+      "category": "interchange",
+      "at": {
+        "x": 4766.3,
+        "z": 1072.7
+      },
+      "latlon": [
+        44.04468,
+        -123.03011
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-1146859715",
+      "name": "Franklin Boulevard",
+      "category": "interchange",
+      "at": {
+        "x": 4728.1,
+        "z": 1133.2
+      },
+      "latlon": [
+        44.04414,
+        -123.03059
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-1146859716",
+      "name": "Franklin Boulevard",
+      "category": "interchange",
+      "at": {
+        "x": 4730.4,
+        "z": 1077.5
+      },
+      "latlon": [
+        44.04464,
+        -123.03056
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-1181065026",
+      "name": "Franklin Boulevard",
+      "category": "interchange",
+      "at": {
+        "x": 4737.6,
+        "z": 1072.6
+      },
+      "latlon": [
+        44.04469,
+        -123.03047
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-81460025",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": -9488.7,
+        "z": -3374.4
+      },
+      "latlon": [
+        44.08463,
+        -123.20829
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-80675947",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": -7894.5,
+        "z": -1040.4
+      },
+      "latlon": [
+        44.06367,
+        -123.18837
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-202380170",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": -1820.8,
+        "z": -2506.3
+      },
+      "latlon": [
+        44.07683,
+        -123.11245
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-202380185",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": -1797.3,
+        "z": -3112
+      },
+      "latlon": [
+        44.08228,
+        -123.11216
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-202380163",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": -1435.1,
+        "z": -3712
+      },
+      "latlon": [
+        44.08767,
+        -123.10763
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-202380171",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": -1408.1,
+        "z": -3757.5
+      },
+      "latlon": [
+        44.08807,
+        -123.10729
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-202380167",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": -1051.4,
+        "z": -4109.4
+      },
+      "latlon": [
+        44.09124,
+        -123.10283
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-231947273",
+      "name": "South Garden Way",
+      "category": "interchange",
+      "at": {
+        "x": 3016.8,
+        "z": -726.9
+      },
+      "latlon": [
+        44.06085,
+        -123.05198
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-445271420",
+      "name": "South Garden Way",
+      "category": "interchange",
+      "at": {
+        "x": 3003.8,
+        "z": -740.1
+      },
+      "latlon": [
+        44.06097,
+        -123.05214
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-357517043",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": 3841,
+        "z": -1715.6
+      },
+      "latlon": [
+        44.06973,
+        -123.04168
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-5493041",
+      "name": "Hayden Bridge Way",
+      "category": "interchange",
+      "at": {
+        "x": 4840.7,
+        "z": -1831.8
+      },
+      "latlon": [
+        44.07078,
+        -123.02918
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-627860561",
+      "name": "Pioneer Parkway East",
+      "category": "interchange",
+      "at": {
+        "x": 4880.9,
+        "z": -1826.3
+      },
+      "latlon": [
+        44.07073,
+        -123.02868
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-627860562",
+      "name": "Hayden Bridge Way",
+      "category": "interchange",
+      "at": {
+        "x": 4869.5,
+        "z": -1873.9
+      },
+      "latlon": [
+        44.07115,
+        -123.02882
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-627860563",
+      "name": "Martin Luther King Jr. Parkway",
+      "category": "interchange",
+      "at": {
+        "x": 4840.6,
+        "z": -1866.4
+      },
+      "latlon": [
+        44.07109,
+        -123.02918
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-685129036",
+      "name": "Pioneer Parkway East",
+      "category": "interchange",
+      "at": {
+        "x": 4884.9,
+        "z": -1861.7
+      },
+      "latlon": [
+        44.07104,
+        -123.02863
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-1022851907",
+      "name": "Hayden Bridge Way",
+      "category": "interchange",
+      "at": {
+        "x": 4842,
+        "z": -1830.5
+      },
+      "latlon": [
+        44.07076,
+        -123.02917
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-1154711003",
+      "name": "Martin Luther King Jr. Parkway",
+      "category": "interchange",
+      "at": {
+        "x": 4841.9,
+        "z": -1867.9
+      },
+      "latlon": [
+        44.0711,
+        -123.02917
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-1181065025",
+      "name": "Hayden Bridge Way",
+      "category": "interchange",
+      "at": {
+        "x": 4870.5,
+        "z": -1873.6
+      },
+      "latlon": [
+        44.07115,
+        -123.02881
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-89914356",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": 4344.2,
+        "z": -3645.3
+      },
+      "latlon": [
+        44.08707,
+        -123.03539
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-89914367",
+      "name": "Game Farm Road",
+      "category": "interchange",
+      "at": {
+        "x": 4353.3,
+        "z": -3523
+      },
+      "latlon": [
+        44.08597,
+        -123.03528
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-217203331",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": 4379.4,
+        "z": -3802.7
+      },
+      "latlon": [
+        44.08848,
+        -123.03495
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-447590626",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": 4359.4,
+        "z": -3789.3
+      },
+      "latlon": [
+        44.08836,
+        -123.0352
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-1181065019",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": 4382.7,
+        "z": -3789.3
+      },
+      "latlon": [
+        44.08836,
+        -123.03491
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-1181065023",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": 4383.4,
+        "z": -3793.1
+      },
+      "latlon": [
+        44.08839,
+        -123.0349
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-ring-1181065024",
+      "name": "Roundabout",
+      "category": "interchange",
+      "at": {
+        "x": 4362,
+        "z": -3802
+      },
+      "latlon": [
+        44.08847,
+        -123.03517
+      ],
+      "what": "A roundabout in the map: drawn as a ring of one-way road with plain junctions, not as Road Kit's own roundabout (island, splitters, yield on entry).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-tunnel-34870797",
+      "name": "Franklin Boulevard (tunnel in the map)",
+      "category": "details",
+      "at": {
+        "x": 4884.4,
+        "z": 3148.1
+      },
+      "latlon": [
+        44.02604,
+        -123.02864
+      ],
+      "what": "Mapped as a tunnel: drawn as a road lowered under what passes over it; no tunnel tube or portal yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-clear-482--451",
+      "name": "Coburg Road over North Bank Path",
+      "category": "details",
+      "at": {
+        "x": 481.7,
+        "z": -451.1
+      },
+      "latlon": [
+        44.05837,
+        -123.08367
+      ],
+      "what": "The deck could not be lifted to full clearance here (4.7 m short): the two roads are too close to their own junctions to climb at their grade.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-clear-478--456",
+      "name": "A bridge over North Bank Path",
+      "category": "details",
+      "at": {
+        "x": 478.1,
+        "z": -455.6
+      },
+      "latlon": [
+        44.05841,
+        -123.08371
+      ],
+      "what": "The deck could not be lifted to full clearance here (4.7 m short): the two roads are too close to their own junctions to climb at their grade.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-clear-487--445",
+      "name": "Coburg Road over North Bank Path",
+      "category": "details",
+      "at": {
+        "x": 486.6,
+        "z": -445.1
+      },
+      "latlon": [
+        44.05832,
+        -123.08361
+      ],
+      "what": "The deck could not be lifted to full clearance here (4.7 m short): the two roads are too close to their own junctions to climb at their grade.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-clear-491--440",
+      "name": "A bridge over North Bank Path",
+      "category": "details",
+      "at": {
+        "x": 490.5,
+        "z": -440.3
+      },
+      "latlon": [
+        44.05827,
+        -123.08356
+      ],
+      "what": "The deck could not be lifted to full clearance here (4.7 m short): the two roads are too close to their own junctions to climb at their grade.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-clear-3338--2619",
+      "name": "I-5 Path over a road",
+      "category": "details",
+      "at": {
+        "x": 3338.4,
+        "z": -2618.8
+      },
+      "latlon": [
+        44.07784,
+        -123.04796
+      ],
+      "what": "The deck could not be lifted to full clearance here (3.1 m short): the two roads are too close to their own junctions to climb at their grade.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-clear-3341--2620",
+      "name": "I-5 Path over I-5 Path",
+      "category": "details",
+      "at": {
+        "x": 3341.4,
+        "z": -2620.5
+      },
+      "latlon": [
+        44.07786,
+        -123.04792
+      ],
+      "what": "The deck could not be lifted to full clearance here (2.5 m short): the two roads are too close to their own junctions to climb at their grade.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-clear-3342--2625",
+      "name": "A bridge over I-5 Path",
+      "category": "details",
+      "at": {
+        "x": 3341.5,
+        "z": -2625.1
+      },
+      "latlon": [
+        44.0779,
+        -123.04792
+      ],
+      "what": "The deck could not be lifted to full clearance here (3.1 m short): the two roads are too close to their own junctions to climb at their grade.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-clear-542--317",
+      "name": "Peter DeFazio Bridge over North Bank Path",
+      "category": "details",
+      "at": {
+        "x": 542.2,
+        "z": -317.1
+      },
+      "latlon": [
+        44.05717,
+        -123.08291
+      ],
+      "what": "The deck could not be lifted to full clearance here (3.1 m short): the two roads are too close to their own junctions to climb at their grade.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    },
+    {
+      "id": "bake-clear-558--319",
+      "name": "A bridge over a road",
+      "category": "details",
+      "at": {
+        "x": 557.9,
+        "z": -319.2
+      },
+      "latlon": [
+        44.05719,
+        -123.08272
+      ],
+      "what": "The deck could not be lifted to full clearance here (4.7 m short): the two roads are too close to their own junctions to climb at their grade.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "bake"
+    }
+  ],
+  "baked": "2026-12-27"
+}

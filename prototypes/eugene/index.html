@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10151b">
+<meta name="description" content="Eugene Drive: a loose, drivable Eugene, Oregon, built from real map data. Start at 5th and Pearl next to the car, drive the river, Beltline and the highway out to Veneta, or get out and walk.">
+<title>Eugene Drive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="../../shared/dialog.css">
+<link rel="stylesheet" href="../../shared/whats-new.css">
+<link rel="stylesheet" href="../../shared/credits.css">
+<link rel="stylesheet" href="../../uikit/css/uikit.css">
+<link rel="stylesheet" href="../../drivekit/css/drivekit.css" data-drivekit="1">
+<link rel="stylesheet" href="css/eugene.css">
+<script type="importmap">{ "imports": { "three": "../../vendor/three/three.module.js", "three/addons/": "../../vendor/three/addons/" } }</script>
+<script type="module" src="../../shared/touch-guard.js"></script><!-- iPhone: no text selection, callout or page zoom in play -->
+</head>
+<body data-mode="boot">
+<canvas id="view" aria-label="The streets of Eugene"></canvas>
+<div id="ui"></div>
+<div id="boot" class="eu-boot"><div><h1>Eugene Drive</h1><p id="boot-text">Opening the map</p><p class="eu-boot-credit">Map data © OpenStreetMap contributors</p></div></div>
+<noscript>Eugene Drive needs JavaScript.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

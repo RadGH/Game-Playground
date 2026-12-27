@@ -1,0 +1,16 @@
+{
+  "game": "Eugene Drive",
+  "entries": [
+    {
+      "id": "e1",
+      "date": "2026-12-27",
+      "title": "Eugene, from the map",
+      "items": [
+        "A new game: a loose Eugene, Oregon you can drive around. The streets, their names, kinds, lanes and bridges come from OpenStreetMap; the ground from real elevation data.",
+        "You start on Pearl Street just south of 5th Avenue, next to a parked car. Walk up to it and get in, or explore on foot.",
+        "The streets build around you as you go, with junctions, signals, signs, street lights and trees; the far hills and highways show out to the horizon.",
+        "The Roadmap (☰ menu and the title screen) lists what is still drawn simpler than the real thing, by kind, with a Go there for each."
+      ]
+    }
+  ]
+}

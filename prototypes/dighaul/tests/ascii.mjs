@@ -1,0 +1,3 @@
+// A picture of the lump grid in text, for debugging a test: '#' solid, '/' slope, digits lump kinds, '.' open.
+import { SUB, SW, F } from '../js/sim/defs.js';
+export function ascii(sim, x0, y0, x1, y1) { const S = sim.S, rows = []; for (let sy = y0 * SUB; sy < (y1 + 1) * SUB; sy++) { let s = ''; for (let sx = x0 * SUB; sx < (x1 + 1) * SUB; sx++) { const i = sy * SW + sx, f = S.flag[i]; s += S.lk[i] ? String.fromCharCode(96 + S.lk[i]) : f === F.solid ? '#' : f === F.slip ? '/' : f === F.intake ? 'I' : f === F.mouth ? 'v' : f === F.boot ? '_' : f >= F.chuteR ? ':' : '.'; if (sx % SUB === SUB - 1) s += ' '; } rows.push(s); if (sy % SUB === SUB - 1) rows.push(''); } return rows.join('\n'); }

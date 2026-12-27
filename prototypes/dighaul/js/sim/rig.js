@@ -1,8 +1,8 @@
 // Dig and Haul: the rig. Every piece the player builds, how each moves lumps, and the signal they all need.
 //   Belt      lumps on it ride one lump-place every `beltspeed` ticks; what will not fit piles up and spills.
 //   Lift      a run of lift tiles in one column: the bottom tile (the boot) is open, buckets scoop from it, ride up and
-//             tip into the tile beside the top. At most `liftlen` tall: a taller stack runs as lifts joined end to end,
-//             each one tipping straight up into the bottom of the next (owner report #334: it used to tip out sideways).
+//             tip into the tile beside the top. Any height: a whole column of lift tiles is one lift (owner 12-27: no height
+//             limit, no Taller lifts upgrade; report #334 found 6-tall lifts tipping out halfway up a stack).
 //   Chute     a slope lumps slide down. Hopper: swallows, stores, lets out at a rate. Deck: a thin floor.
 //   Sorter    a belt whose trapdoor drops the ticked kinds. Splitter: drops every second lump.
 //   Tube      a closed pipe, one lump a tile, any of four ways; its open end sucks from the tile behind.
@@ -63,7 +63,7 @@ export function createRig(X) {
   // ---------------------------------------------------------------- lists rebuilt when the rig changes
   function spill(c, kinds) { const b = subBase(c); for (const k of kinds) { let done = false; for (let n = 0; n < 9 && !done; n++) done = X.spawn(b + ((n / 3) | 0) * SW + (n % 3), k); if (!done) for (const d of [-3, 3, -3 * SW]) { if (done) break; for (let n = 0; n < 9 && !done; n++) { const j = b + d + ((n / 3) | 0) * SW + (n % 3); if (j >= 0) done = X.spawn(j, k); } } if (!done) S.stats.lost++; } }
   function rebuildLifts(saved = null) {
-    const old = new Map(S.lifts.map(l => [`${l.boot}:${l.len}`, l])), max = K.val('liftlen'), next = [];
+    const old = new Map(S.lifts.map(l => [`${l.boot}:${l.len}`, l])), max = H, next = [];
     for (const o of S.objs.values()) if (o.id === P.lift) o.boot = false;
     for (let x = 1; x < W - 1; x++) for (let y = H - 1; y >= 0; y--) {
       const c = y * W + x; if (S.piece[c] !== P.lift) continue;
@@ -72,7 +72,6 @@ export function createRig(X) {
       if (had) { old.delete(key); next.push(had); } else { const sv = saved?.find(l => l.boot === c && l.len === len); next.push({ boot: c, len, ph: sv ? sv.ph : 0, b: sv ? sv.b.map(a => [...a]) : Array.from({ length: len }, () => []), state: 'run' }); }
       y -= len - 1;
     }
-    for (const l of next) l.up = S.piece[l.boot - l.len * W] === P.lift;   // (joined: another lift stands on its top)
     S.lifts = next;
     for (const o of S.objs.values()) if (o.id === P.lift) refresh(o.c);
     for (const l of old.values()) l.b.forEach((kinds, k) => spill(l.boot - Math.min(k, l.len - 1) * W, kinds));   // (a lift that is gone drops what it carried)
@@ -102,9 +101,7 @@ export function createRig(X) {
       if (y < 1) return no('Too high.');
     }
     if (S.hq.credits < cost) return no(`Needs ${cost} credits. Lumps that reach HQ pay for it.`);
-    let note = '';
-    if (key === 'lift') { let n = 1; for (let q = c - W; q >= 0 && S.piece[q] === P.lift; q -= W) n++; for (let q = c + W; q < N && S.piece[q] === P.lift; q += W) n++; if (n > K.val('liftlen')) note = `A lift is at most ${K.val('liftlen')} tall: this stack runs as two lifts joined end to end, and the lower one passes everything straight up.`; }
-    return { ok: true, why: '', cost, note };
+    return { ok: true, why: '', cost, note: '' };
   }
   function place(key, c, dir = 1) {
     const r = canPlace(key, c, dir); if (!r.ok) return false;
@@ -182,9 +179,7 @@ export function createRig(X) {
     for (const l of S.lifts) {
       if (!S.sig[l.boot]) { l.state = 'nosignal'; continue; }
       if (l.ph >= 1) {
-        const top = l.b[l.len - 1], d = S.objs.get(l.boot).dir || 1, tc = l.up ? l.boot - l.len * W : l.boot - (l.len - 1) * W + d, ob = subBase(tc);
-        // joined: into the open bottom tile of the lift above (its buckets scoop from there); else out of the side at the top
-        const spots = l.up ? [2 * SW + 1, 2 * SW, 2 * SW + 2, SW + 1, SW, SW + 2, 1, 0, 2] : (d > 0 ? [0, 1, 2] : [2, 1, 0]);
+        const top = l.b[l.len - 1], d = S.objs.get(l.boot).dir || 1, tc = l.boot - (l.len - 1) * W + d, ob = subBase(tc), spots = d > 0 ? [0, 1, 2] : [2, 1, 0];
         while (top.length) { let ok = false; for (let n = 0; n < spots.length && !ok; n++) ok = X.spawn(ob + spots[n], top[top.length - 1]); if (!ok) break; top.pop(); }
         if (top.length) { l.state = 'blocked'; continue; }
         l.b.pop(); l.b.unshift(scoop(l)); l.ph -= 1; emit('tip', { c: tc });
@@ -230,7 +225,7 @@ export function createRig(X) {
     if (o.id === P.relay) return o.on ? { state: 'ok', text: 'Carrying the signal.' } : { state: 'bad', text: 'Out of the signal: it carries nothing.' };
     if (o.id === P.lift) { const l = S.lifts.find(q => q.boot <= c + (q.len - 1) * W && q.boot >= c && (q.boot - c) % W === 0); if (!l) return null; const n = l.b.reduce((a, q) => a + q.length, 0);
       if (!S.sig[l.boot]) return { state: 'bad', text: 'No signal at its bottom tile: it has stopped.' };
-      return l.state === 'blocked' ? { state: 'bad', text: l.up ? 'Waiting: the lift above it is full.' : 'Stopped: nothing can leave its top. Clear the tile it tips into.', lift: l } : { state: 'ok', text: `${l.len} tall, ${n} in its buckets${l.up ? ', passing them up to the lift above' : ''}.`, lift: l }; }
+      return l.state === 'blocked' ? { state: 'bad', text: 'Stopped: nothing can leave its top. Clear the tile it tips into.', lift: l } : { state: 'ok', text: `${l.len} tall, ${n} in its buckets.`, lift: l }; }
     if (o.id === P.hopper) return { state: o.store.length >= K.val('hoppers') ? 'bad' : 'ok', text: `${o.store.length} of ${K.val('hoppers')} held.` };
     if (BELTISH(o.id) && S.hot[c] && !K.val('steel')) return { state: 'bad', text: `Beside hot rock: it burns out in ${Math.max(1, Math.round(T.burnTime - o.wear))} s.` };
     return { state: 'ok', text: '' };

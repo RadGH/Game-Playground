@@ -31,7 +31,7 @@ export function createHq(X) {
     upgrade(key) {
       if (!D.line[key] || !K.canUpgrade(key).ok) return false;
       const e = K.next(key); pay(e.credits, e.mats); S.hq.up[key] = lv(key) + 1; S.stats.spent += e.credits || 0;
-      if (key === 'aerial' || key === 'relay') X.refreshSignal(); else if (key === 'liftlen') X.rebuildLifts(); else if (key === 'hoppers') X.refreshHoppers(); else if (key === 'thrust') S.m.fuel = val('thrust');
+      if (key === 'aerial' || key === 'relay') X.refreshSignal(); else if (key === 'hoppers') X.refreshHoppers(); else if (key === 'thrust') S.m.fuel = val('thrust');
       else if (key === 'breaker' || key === 'cutter') emit('newhead', { head: HEADS.indexOf(key) });
       emit('upgraded', { key, lv: lv(key) }); return true;
     },

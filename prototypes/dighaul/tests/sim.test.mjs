@@ -90,12 +90,12 @@ test('a bucket lift scoops from its open bottom tile, climbs, and tips into the 
   assert.equal(lumpsIn(sim, 3, 41, 8, 44), 0);
 });
 
-test('a lift is only so tall: a taller stack runs as lifts joined end to end that pass lumps straight up (#334), and its rate is its buckets', () => {
-  const sim = lab(); const max = sim.K.val('liftlen');
+test('a lift has no height limit: a twelve-tall column is one lift that carries lumps to its top (#334), and its rate is its buckets', () => {
+  const sim = lab();
   for (let y = 44; y >= 33; y--) sim.act('place', 'lift', cell(8, y), 1);
   fill(sim, 9, 34, 16, 44, 'stone');
-  assert.equal(sim.S.lifts.length, 2); assert.equal(sim.S.lifts[0].len, max); assert.equal(sim.S.lifts[0].up, true); assert.equal(sim.S.lifts[1].up, false);
-  assert.match(sim.rig.canPlace('lift', cell(8, 32)).note, /two lifts joined/, 'placing past the limit says what will happen');
+  assert.equal(sim.S.lifts.length, 1); assert.equal(sim.S.lifts[0].len, 12);
+  assert.equal(sim.rig.canPlace('lift', cell(8, 32)).note, '', 'no warning about height');
   for (let n = 0; n < 3; n++) drop(sim, 8, 44, 'copper', n, 2);
   run(sim, 20);
   assert.equal(lumpsIn(sim, 9, 33, 16, 33), 3, 'all three rode the whole stack and tipped out at the very top');
@@ -111,7 +111,7 @@ test('a lift is only so tall: a taller stack runs as lifts joined end to end tha
 });
 
 test('a transfer: one lift tips into the open bottom tile of the next, in the column beside it, and so on up', () => {
-  const sim = lab(); const max = sim.K.val('liftlen');
+  const sim = lab(); const max = 6;
   for (let k = 0; k < max; k++) sim.act('place', 'lift', cell(8, 44 - k), 1);                 // 44 .. 39, tips right at 39
   for (let k = 0; k < max; k++) sim.act('place', 'lift', cell(9, 44 - max + 1 - k), 1);       // 39 .. 34, tips right at 34
   fill(sim, 10, 35, 16, 44, 'stone');

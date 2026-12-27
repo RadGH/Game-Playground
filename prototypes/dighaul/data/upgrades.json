@@ -38,8 +38,6 @@
       "levels": [{ "tier": 2, "credits": 300, "mats": { "copper": 20 }, "v": 3 }, { "tier": 3, "credits": 1800, "mats": { "iron": 40 }, "v": 4.5 }, { "tier": 4, "credits": 7000, "mats": { "gold": 20 }, "v": 6 }] },
     { "key": "buckets", "branch": "rig", "name": "Bigger buckets", "base": 1, "text": "A lift bucket holds {v} lumps.",
       "levels": [{ "tier": 2, "credits": 400, "mats": { "iron": 20 }, "v": 2 }, { "tier": 4, "credits": 2500, "mats": { "silver": 25 }, "v": 3 }] },
-    { "key": "liftlen", "branch": "rig", "name": "Taller lifts", "base": 6, "text": "One lift can be {v} tiles tall.",
-      "levels": [{ "tier": 2, "credits": 350, "mats": { "copper": 25 }, "v": 9 }, { "tier": 3, "credits": 2000, "mats": { "iron": 50 }, "v": 13 }, { "tier": 5, "credits": 8000, "mats": { "gold": 30 }, "v": 18 }] },
     { "key": "heavy", "branch": "rig", "name": "Heavy buckets", "base": 0, "text": "Lifts carry heavy lumps: lodestone and starglass.",
       "levels": [{ "tier": 4, "credits": 1500, "mats": { "iron": 60 }, "v": 1 }] },
     { "key": "steel", "branch": "rig", "name": "Steel belts", "base": 0, "text": "Belts, sorters and splitters no longer burn out beside hot rock.",

@@ -4,7 +4,7 @@
     { "key": "belt", "id": 1, "name": "Belt", "cat": "haul", "layer": "main", "cost": 5, "dir": "h", "run": true, "powered": true,
       "text": "Carries lumps {speed} tiles a second. Drag to lay a run; the way you drag is the way it runs." },
     { "key": "lift", "id": 2, "name": "Bucket lift", "cat": "haul", "layer": "main", "cost": 12, "dir": "h", "run": true, "powered": true,
-      "text": "Stack up to {len} in a column. Lumps go in at the open bottom tile; the top tips them into the tile beside it. {cap} to a bucket, {speed} tiles a second." },
+      "text": "Stack them as tall as you like in one column. Lumps go in at the open bottom tile; the top tips them into the tile beside it. {cap} to a bucket, {speed} tiles a second." },
     { "key": "chute", "id": 3, "name": "Chute", "cat": "haul", "layer": "main", "cost": 4, "dir": "h", "run": true,
       "text": "A slope. Lumps slide down and sideways. Needs no signal." },
     { "key": "hopper", "id": 4, "name": "Hopper", "cat": "haul", "layer": "main", "cost": 18, "dir": "none",

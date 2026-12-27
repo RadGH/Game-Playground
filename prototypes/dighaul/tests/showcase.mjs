@@ -16,7 +16,7 @@ const errors = [];
 function stage(name) {
   const A = window.gameEye.app, sim = A.sim, S = sim.S, D = sim.D, W = 44, G = 8;
   const c = (x, y) => y * W + x, R = k => D.rockId[k], L = k => D.lumpId[k];
-  Object.assign(S.hq.up, { breaker: 1, cutter: 1, sorter: 1, splitter: 1, tube: 1, heavy: 1, thrust: 2, plough: 1, charges: 1, lamp: 1, scanner: 2, aerial: 2, relay: 2, liftlen: 0 }); S.hq.credits = 99999; S.sig.fill(1);
+  Object.assign(S.hq.up, { breaker: 1, cutter: 1, sorter: 1, splitter: 1, tube: 1, heavy: 1, thrust: 2, plough: 1, charges: 1, lamp: 1, scanner: 2, aerial: 2, relay: 2 }); S.hq.credits = 99999; S.sig.fill(1);
   const carve = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { S.tile[c(x, y)] = 0; S.ore[c(x, y)] = 0; sim.rig.refresh(c(x, y)); } };
   const fill = (x0, y0, x1, y1, rock, ore, n = 4) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { S.tile[c(x, y)] = R(rock); S.base[c(x, y)] = R(rock); S.ore[c(x, y)] = ore ? L(ore) : 0; S.rich[c(x, y)] = ore ? n : 0; sim.rig.refresh(c(x, y)); } };
   const put = (key, x, y, dir = 1) => { const ok = sim.act('place', key, c(x, y), dir); S.sig.fill(1); return ok; };

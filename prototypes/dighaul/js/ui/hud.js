@@ -14,7 +14,7 @@ const credits = n => `${fmt(n)} ${n === 1 ? 'credit' : 'credits'}`;
 /** A piece's sentence with its live numbers. */
 export function pieceText(app, def) {
   const K = app.sim.K, T = app.tuning;
-  const vals = { speed: def.key === 'tube' ? fmt(T.tubeSpeed, { decimals: 1 }) : def.key === 'lift' ? fmt(K.val('liftspeed'), { decimals: 1 }) : fmt(10 / K.val('beltspeed'), { decimals: 1 }), len: K.val('liftlen'), cap: K.val('buckets'), store: K.val('hoppers'), range: fmt(K.val('relay'), { decimals: 1 }), light: fmt(T.lightLamp, { decimals: 1 }) };
+  const vals = { speed: def.key === 'tube' ? fmt(T.tubeSpeed, { decimals: 1 }) : def.key === 'lift' ? fmt(K.val('liftspeed'), { decimals: 1 }) : fmt(10 / K.val('beltspeed'), { decimals: 1 }), cap: K.val('buckets'), store: K.val('hoppers'), range: fmt(K.val('relay'), { decimals: 1 }), light: fmt(T.lightLamp, { decimals: 1 }) };
   return def.text.replace(/\{(\w+)\}/g, (_, k) => vals[k] ?? '');
 }
 

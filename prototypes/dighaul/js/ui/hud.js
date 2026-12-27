@@ -145,6 +145,7 @@ export function createHud(app) {
     if (B.tool === 'remove') text = g && g.name ? `Take down the ${g.name.toLowerCase()}: ${credits(g.back)} back` : 'Take down: tap a piece. Half its price comes back.';
     else if (!def) text = 'Pick a piece, then tap a tile. Drag to lay a run.';
     else if (g && g.c >= 0 && !g.ok) { text = g.why; bad = true; }
+    else if (g && g.c >= 0 && g.note) text = g.note;
     else text = `${def.name}: ${credits(def.cost)}${def.run ? ' a tile. Drag to lay a run.' : '.'}`;
     el.ghost.hidden = false; el.ghost.textContent = text; el.ghost.classList.toggle('bad', bad);
   };

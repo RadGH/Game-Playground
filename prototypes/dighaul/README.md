@@ -1,8 +1,8 @@
 # Dig and Haul
 
-**Status:** R0 (2026-12-26), built by a Fable helper, **not published and not yet played by a person**. A complete first version: drive the machine, drill, and build the rig that brings the lumps home, through five layers and six HQ stages. 28 node tests pass; the browser look passes on desktop, phone and WebKit (iPhone 13) with the first line built by real clicks, drags and taps; the strict screen walk and game-lint are clean.
+**Status:** R0 (2026-12-26), built by a Fable helper, **not published and not yet played by a person**. A complete first version: drive the machine, drill, and build the rig that brings the lumps home, through five layers and six HQ stages. 29 node tests pass; the browser look passes on desktop, phone and WebKit (iPhone 13) with the first line built by real clicks, drags and taps; the strict screen walk and game-lint are clean.
 **Play:** http://localhost:8401/prototypes/dighaul/ on this PC (dev). LAN: http://192.168.1.111:8401/prototypes/dighaul/. Not live yet (the lead publishes).
-**Next:** a person plays the first hour and says where it drags; then balance of the deep layers from real play (only the first line has been played, by a bot); frame time on a physical iPhone.
+**Next:** a person plays the first hour and says where it drags; then balance of the deep layers from real play (a bot has played only the first two levels); frame time on a physical iPhone.
 **Parked:** underground streams that carry lumps away; a second machine or helpers; more than one save; cloud saves; a leaderboard (none built: fastest Crown station or fewest lumps lost would suit); a melody (there is a mood drone per layer, no tunes).
 
 Plan and the reasons for every hauling rule: [docs/PLAN.md](docs/PLAN.md). Checklist and the research: `D:\playground\agent\dighaul-checklist.md`.
@@ -42,7 +42,7 @@ You drive a digging machine down from HQ. Running into rock drills it. Ore tiles
 
 ## Tests
 
-- `node --test "prototypes/dighaul/tests/*.test.mjs"`: 28. The ground from a seed; digging; no bag; heaps and spills; each piece delivering (belt, lift, transfer between lifts, chute, hopper, sorter, splitter, tube); a belt's capacity and its spill; a lift's height limit, rate and stall; the signal (machine stopped, building refused, relays, a line going dark); price and half back; gravel, clay, hot rock, heat, heavy lumps; plough; hop, rails, thrusters; charges; drill heads; every upgrade read by the game; save round trip; a bot that drills the first seam and builds a line that brings it home.
+- `node --test "prototypes/dighaul/tests/*.test.mjs"`: 29. The ground from a seed; digging; no bag; heaps and spills; each piece delivering (belt, lift, transfer between lifts, chute, hopper, sorter, splitter, tube); a belt's capacity and its spill; a lift's height limit, rate and stall; the signal (machine stopped, building refused, relays, a line going dark); price and half back; gravel, clay, hot rock, heat, heavy lumps; plough; hop, rails, thrusters; charges; drill heads; every upgrade read by the game; save round trip; a bot that drills the first seam and builds a line that brings it home, then goes a level deeper with a transfer between two lifts (two seeds).
 - `node prototypes/dighaul/tests/look.mjs [--only desktop|phone|webkit]`: the real page: title, a new claim, driving with the real key / touch stick, the first line built with a real drag and taps, lumps riding home, a refused place saying why, a piece's card, every HQ tab (rows not squashed, no sideways scroll), buying an upgrade and an HQ stage with the real buttons, map, menu, Settings, Graphics, How to play, a controller, save and reload. Pictures in `shots/r0/`.
 - `node prototypes/dighaul/tests/showcase.mjs`: staged scenes of every layer and the last HQ stage for the look pass (`shots/r0/scene-*.jpg`).
 - `node prototypes/dighaul/tests/perf.mjs [--engine webkit]`: what each Graphics switch costs, each case twice, the frame cap off.
@@ -51,7 +51,7 @@ You drive a digging machine down from HQ. Running into rock drills it. Ore tiles
 
 ## Round 0 hand-back
 
-- **Checked:** 28 node tests; look on desktop 1366 × 800, phone 390 × 844 and WebKit iPhone 13 (30, 28 and 28 checks, 0 page errors); strict walk 18 screens × 2, clean; game-lint clean; every module reached. Frame time with a GPU canvas (Chromium, phone size at 3× pixels, processor slowed 4×): 3.7 ms usual, 5.1 ms slow at High.
+- **Checked:** 29 node tests; look on desktop 1366 × 800, phone 390 × 844 and WebKit iPhone 13 (30, 28 and 28 checks, 0 page errors); strict walk 18 screens × 2, clean; game-lint clean; every module reached. Frame time with a GPU canvas (Chromium, phone size at 3× pixels, processor slowed 4×): 3.7 ms usual, 5.1 ms slow at High.
 - **Not checked:** a physical iPhone (Playwright's WebKit on this PC draws the canvas without the graphics card: 70 ms a frame at High, 40 at Low, which says nothing about a real phone); sound by ear; a controller in the hand (only a mocked one); the deep layers in real play.
 - **Still to do / rough:** see "Rough" below.
 - **Guessed (overrule any in one line):** soil and clay vanish, hard rock drops rubble; pieces cost credits only, upgrades cost credits and stock; half back on removal; the machine moves a tile at a time and can pass through rig pieces; it cannot be hurt; building is instant, anywhere in the signal; on a phone the machine does not drive while Build is open; the winch home costs 20 credits (free without signal); one save per device; no day and night; no leaderboard.
@@ -59,7 +59,7 @@ You drive a digging machine down from HQ. Running into rock drills it. Ore tiles
 ## Rough
 
 - Balance past the first seam is from arithmetic, not play: prices, ore amounts and the later HQ stages may be too slow or too fast.
-- Only the first line is played by a bot. There is no bot for a deep line with relays and transfers (the rules are each tested alone).
+- A bot plays the first line and one level below it (a lift transfer). Nothing plays a deep line with relays through the later layers (those rules are each tested alone).
 - Hot rock and unseen rock show as square tiles; the seen / unseen edge is blocky.
 - Pieces can hang in mid-air (they bolt to the back wall); a deck or chute with nothing under it looks odd.
 - The tube draws straight from behind to ahead: a tube fed from the side shows no bend where a belt drops into it.

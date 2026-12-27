@@ -147,7 +147,7 @@ async function boot() {
     const B = app.build; app.cursor = c;
     if (!B.on || !B.tool || c < 0) { view.ghost = null; hud.tip(); return; }
     if (B.tool === 'remove') { const S = app.sim.S, o = S.objs.get(c), def = o ? app.D.mainById[o.id] : S.back[c] && !S.tile[c] ? app.D.piece[S.back[c] & 2 ? 'lamp' : 'rail'] : null; view.ghost = { c, remove: true, ok: !!def, name: def?.name, back: def && !(o && o.burnt) ? Math.floor(def.cost * app.sim.K.val('salvage')) : 0 }; }
-    else { const r = app.sim.rig.canPlace(B.tool, c, dirFor(B.tool)); view.ghost = { key: B.tool, c, dir: dirFor(B.tool), ok: r.ok, why: r.why }; }
+    else { const r = app.sim.rig.canPlace(B.tool, c, dirFor(B.tool)); view.ghost = { key: B.tool, c, dir: dirFor(B.tool), ok: r.ok, why: r.why, note: r.note }; }
     hud.tip();
   };
   app.buildAt = (c, how) => {

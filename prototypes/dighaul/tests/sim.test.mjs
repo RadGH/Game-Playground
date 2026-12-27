@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { newSim, run, cell, rich, carve, fill, drop, lumpsIn, put, W, G } from './helpers.mjs';
 import { H, SUB, SW, HQ, P, BACK, F } from '../js/sim/defs.js';
-import { firstLine } from '../tools/bot.mjs';
+import { firstLine, secondLevel } from '../tools/bot.mjs';
 
 /** A stone box with an open room inside (x 3..16, y 30..44), everything unlocked and in signal. */
 function lab(o = {}) { const sim = newSim(o); rich(sim); fill(sim, 2, 29, 17, 46, 'stone'); carve(sim, 3, 30, 16, 44); put(sim, 3, 44); return sim; }
@@ -95,6 +95,7 @@ test('a lift is only so tall: a taller stack is cut into lifts that need a trans
   for (let y = 44; y >= 33; y--) sim.act('place', 'lift', cell(8, y), 1);
   fill(sim, 9, 44 - max + 2, 16, 44, 'stone');
   assert.equal(sim.S.lifts.length, 2); assert.equal(sim.S.lifts[0].len, max);
+  assert.match(sim.rig.canPlace('lift', cell(8, 32)).note, /two lifts/, 'placing past the limit says what will happen');
   for (let n = 0; n < 3; n++) drop(sim, 8, 44, 'copper', n, 2);
   run(sim, 15);
   assert.equal(lumpsIn(sim, 9, 44 - max + 1, 16, 44 - max + 1), 3, 'the lower lift tipped out at its own top, not into the one above');
@@ -352,4 +353,15 @@ test('a bot digs the first seam and builds a line that brings it home', () => {
   assert.ok(S.hq.credits > sim.T.startCredits, 'the line paid for itself');
   assert.ok(S.hq.stock.copper >= 10);
   assert.equal(H > 100, true);
+});
+
+test('the bot goes a level deeper: a transfer between two lifts, and everything it drills over the belt comes home', () => {
+  for (const seed of [3, 11]) {
+    const sim = newSim({ seed }); const S = sim.S; firstLine(sim);
+    const before = S.stats.delivered, made = secondLevel(sim);
+    assert.equal(S.lifts.length, 2, 'two lifts');
+    assert.ok(made >= 4, `seed ${seed}: the bot drilled ${made} lumps on the lower level`);
+    assert.ok(S.stats.delivered - before >= made - 2, `seed ${seed}: ${S.stats.delivered - before} of ${made} came home (${S.lumps} still lying)`);
+    assert.ok(S.lifts.every(l => l.state === 'run'));
+  }
 });

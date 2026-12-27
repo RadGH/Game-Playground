@@ -100,7 +100,9 @@ export function createRig(X) {
       if (y < 1) return no('Too high.');
     }
     if (S.hq.credits < cost) return no(`Needs ${cost} credits. Lumps that reach HQ pay for it.`);
-    return { ok: true, why: '', cost };
+    let note = '';
+    if (key === 'lift') { let n = 1; for (let q = c - W; q >= 0 && S.piece[q] === P.lift; q -= W) n++; for (let q = c + W; q < N && S.piece[q] === P.lift; q += W) n++; if (n > K.val('liftlen')) note = `A lift is at most ${K.val('liftlen')} tall: this stack becomes two lifts. Stand the next lift in the column beside this one's top.`; }
+    return { ok: true, why: '', cost, note };
   }
   function place(key, c, dir = 1) {
     const r = canPlace(key, c, dir); if (!r.ok) return false;

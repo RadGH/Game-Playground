@@ -6,6 +6,11 @@ part draws every track kind, bridges with piers and trusses, tunnel portals, six
 all textured in code. Sandbox experiment, not published.
 **Play:** `http://localhost:8401/transitkit/` (dev). Drag to lay track, `?demo=0` starts empty, `?kind=maglev` picks a kind,
 `?run=0` starts with the trains paused.
+**R4 (2026-12-27, for the Road Kit round): a signalled network, Factorio style** — blocks between signals, rail and
+chain signals, trains that reserve their way block by block, schedules (go to A, wait until full / empty / a time, go to
+B), freight trains of mixed wagons (a new **hopper** wagon), wyes, crossovers, diamonds, a passing siding, run-round
+reversal at dead-end stations; `network.html` shows it with the signals and a block overlay. Added files only (plus the
+hopper model): Railbloom's lines and runner are unchanged and its 69 tests pass. Level crossings with the Road Kit.
 **Next:** Railbloom R2 wires it in (its sim worker owns the graph; the page draws `trackMesh` per edge, or per chunk);
 level crossings and diamonds where two tracks cross; trains that keep their distance across lines sharing track.
 **Parked:** signals drawn on the track; a raised span over shipping rivers (PLAN §4 mentions it); catenary masts; roads
@@ -152,6 +157,52 @@ materials are made once per `THREE` and shared; `warmMaterials(THREE)` lists the
 | `createTrainLayer(THREE, parent).update(runner.poses())` | Every car of every line through one InstancedMesh per kind × model (13 draws for the demo's 7 lines). |
 | `rideHeight(kind)`, `applyPose(obj, pose)`, `material(THREE, name)`, `canvasTexture(…)` | Helpers. |
 
+## A signalled network (R4, `js/blocks.js`)
+
+```js
+import { createRailNet, createRailOps } from '../../transitkit/js/blocks.js';
+const R = createRailNet(graph);                       // any createTrackGraph() graph, unchanged
+R.addSignal({ edge, dir: +1 | -1, s, kind: 'rail' | 'chain' });   // on the right of the track running dir along the edge
+R.autoSignal({ spacing: 14 });                        // the textbook way: chain into junctions, rail out of them and every 14 tiles
+R.blocks() · R.blockAt(edge, dir, s) · R.diamonds()
+const ops = createRailOps(R);
+ops.addTrain({ name, consist: ['loco', 'hopper', 'tanker', 'boxcar', 'container'], maxKmh,
+               schedule: [{ station, wait: { full: true } }, { station, wait: { empty: true } }, { station, wait: { time: 20 } }],
+               at: { station } | { x, z } });
+ops.step(dt); ops.poses()   // the same pose shape as createRunner: createTrainLayer draws them
+ops.trains() · ops.signalState() · ops.blockState() · ops.check() → { collisions, stuck, trips }
+```
+
+- **Tracks and blocks:** each edge carries two one-way tracks (right-hand running, as everywhere in the kit). Signals cut
+  a track into pieces; pieces joined through a switch (a train may go from one to the other without reversing) are one
+  block — a junction block; tracks crossing at grade (a **diamond**: two lines crossing within 3 m of height) share one
+  block; a **crossover** joins both tracks of a line.
+- **Reservations:** a train may pass a **rail signal** when the block after it is free, and reserves it; a **chain
+  signal** only when it can reserve on through the next signal as well (so no train ever stops inside a junction or a
+  diamond). Blocks are freed as the tail leaves them. A train held at a red signal for 8 s looks for another way (a
+  passing siding, the other side of a wye) with reserved blocks counted as slow.
+- **Stations and schedules:** trains stop centred on the platform, load until full (1.5 units a second), unload until
+  empty or wait a time, then go on. A dead-end station: the train runs round onto the other track (only when that
+  track's blocks are free).
+- **Demo** (`js/rail-demo.js`, `network.html`): an oval main line, two yards, a passing siding, a branch to a mine with a
+  wye, an industrial line crossing the oval twice at grade, 102 signals, five freight trains (coal, mixed, an express,
+  a stone shuttle on the industrial line, a tank train). Signals are drawn as masts with a lens (chain signals carry a
+  blue band, `js/signal-meshes.js`); the **block overlay** colours every block: its own pale colour when free, amber
+  when reserved, red while a train is in it.
+- **R6 look round (2026-12-27):** the network page stands on rolling farmland (gentle swells, the track bed pressed in
+  with `shapeGround`) with Tree Kit woodlots kept two tiles off the track. Signals at full size: a 5.5 m galvanised
+  mast with a ladder and a concrete foot, a round black target 0.9 m across, a hooded lens and a glow (points of a fixed
+  size on screen, so they read from the overview); `ops.signalState()` now also gives **yellow** (the block past the
+  signal is free but every signal out of it is red). The block overlay is twice as wide and raised clear of the rails.
+  Freight cars (`trains.js` `freightDetail`, only `kind: 'freight'`): three-piece trucks with wheels on the rails,
+  couplers and draft gear, end ladders, a brake wheel; hoppers with outside ribs, discharge bays and the load heaped in
+  the top; tank cars with a walkway, dome and end platforms; boxcars with posts, door tracks and a plug door; a six-axle
+  road diesel (two three-axle trucks, fuel tank, walkway handrails, radiator fans, exhaust stack, headlight and ditch
+  lights). Railbloom's freight trains get the same detail; its tests (69) pass.
+- **Level crossings:** the Road Kit lays a line through its demo (`roadkit/js/rail.js`): the rail heads pressed to the
+  road's height, crossing panels, signal masts with flashers and gates, advance warning signs; road traffic stops while
+  a train is near.
+
 ## Kinds (`data/kinds.json`)
 
 | Kind | km/h | min radius | max grade | car × n | platform | track / bridge / tunnel ₡ per tile |
@@ -186,7 +237,7 @@ high-speed line through the ridge, a hyperloop on pylons — seven lines running
 
 ## Tests
 
-- `node --test "transitkit/tests/*.test.mjs"` — **27 tests**: Dubins joins and arc + straight over 3,000 random cases
+- `node --test "transitkit/tests/*.test.mjs"` — **33 tests** (R4: blocks cut by signals, switches and diamonds joining blocks, a chain signal reserving on, an hour of five freight trains with no two in a block and nobody stuck, safety with no signals at all; and the 27 before): Dubins joins and arc + straight over 3,000 random cases
   (no kink > 0.5°, radius never below the minimum, exact end pose), too sharp says why, split / reverse keep the curve,
   **the kink and radius checks proven to fail** on a deliberate kink; bridges over the river and lake start and end on
   dry land at track height (**proven to fail** on a bridge cut short), the deck clears the water, the ridge gets
@@ -217,5 +268,8 @@ high-speed line through the ridge, a hyperloop on pylons — seven lines running
 | `js/demo-terrain.js`, `js/demo-layout.js`, `js/view.js`, `js/page.js` | The review page |
 
 ## History
+
+- **2026-12-27 R6** — look round: freight detail, full-size signals with yellow, rolling ground + woodlots on the network page.
+- **2026-12-27 R4** — `blocks.js` (blocks, rail / chain signals, reservations, schedules, run-round, passing), `rail-demo.js`, `signal-meshes.js`, `network.html`, the hopper wagon; tests `tests/blocks.test.mjs` (5).
 
 - **2026-12-22** — First version, for Railbloom R2 (Claude helper): everything above.

@@ -1,0 +1,73 @@
+/* Road Kit — a town planner's table: the town fills the page, a readout top-left, the tool dock along the bottom.
+   Asphalt-dark panels, one amber accent (the colour of a centre line), road-kind colours on the chips. */
+.rk [hidden] { display: none !important; }
+.rk { --panel: rgba(22, 23, 26, .9); --panel2: #26282c; --line: #3b3e44; --ink: #eeece6; --dim: #a9a59a; --accent: #f2b03c; --ok: #7fd08a; --warn: #ffb44a; background: #121315; overflow: hidden; }
+.rk-main { position: relative; height: calc(100vh - var(--th-height, 56px)); height: calc(100dvh - var(--th-height, 56px)); }
+.rk-stage { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.rk-stage canvas { display: block; touch-action: none; }
+.rk-loading { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; color: var(--dim); background: #121315; font-size: 15px; transition: opacity .3s; }
+.rk-loading.gone { opacity: 0; pointer-events: none; }
+
+.rk-readout { position: absolute; left: 12px; top: 10px; z-index: 3; max-width: min(480px, calc(100% - 80px)); padding: 8px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; color: var(--ink); pointer-events: none; }
+.rk-readout-title { font-weight: 650; font-size: 14px; }
+.rk-readout-line { font-size: 13px; color: var(--dim); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.rk-readout-line b { color: var(--ink); font-weight: 600; }
+.rk-readout-why { font-size: 13px; color: var(--warn); margin-top: 3px; }
+.rk-readout.ok { border-color: rgba(127, 208, 138, .6); }
+.rk-readout.bad { border-color: rgba(255, 180, 74, .8); }
+
+.rk-cam { position: absolute; right: 10px; top: 10px; z-index: 3; display: grid; grid-template-columns: 44px; gap: 6px; }
+.rk-cam button { width: 44px; height: 44px; padding: 0; font-size: 20px; line-height: 1; background: var(--panel); border-color: var(--line); color: var(--ink); border-radius: 10px; }
+
+.rk-perf { position: absolute; right: 62px; top: 10px; z-index: 3; padding: 5px 9px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; color: var(--ink); font: 12px/1.35 ui-monospace, Consolas, monospace; pointer-events: none; white-space: pre; }
+
+.rk-dock { position: absolute; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 4; width: min(860px, calc(100% - 16px)); display: flex; flex-direction: column; gap: 6px; }
+.rk-row { display: flex; gap: 6px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 6px; overflow-x: auto; scrollbar-width: none; }
+.rk-row::-webkit-scrollbar { display: none; }
+.rk-row button { flex: 0 0 auto; min-height: 44px; min-width: 44px; border-radius: 9px; background: var(--panel2); border-color: var(--line); color: var(--ink); font-weight: 600; padding: 4px 12px; }
+.rk-tools button b { display: inline-block; font-size: 10px; color: var(--dim); margin-right: 5px; font-weight: 500; }
+.rk-row button[aria-pressed="true"] { background: rgba(242, 176, 60, .22); border-color: var(--accent); }
+.rk-sep { flex: 1 1 4px; min-width: 4px; }
+.rk-kinds button { display: inline-flex; align-items: center; gap: 7px; font-weight: 550; }
+.rk-kinds button i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; box-shadow: 0 0 0 1px rgba(0,0,0,.4); }
+.rk-kinds button small { color: var(--dim); font-weight: 500; font-size: 11px; }
+.rk-kinds .rk-lanes { display: inline-flex; align-items: center; gap: 4px; padding-left: 4px; color: var(--dim); font-size: 12px; white-space: nowrap; }
+.rk-kinds .rk-lanes button { min-width: 36px; padding: 2px 8px; }
+
+.rk-hint { position: absolute; left: 14px; bottom: 4px; margin: 0; font-size: 12px; color: rgba(238, 236, 230, .75); pointer-events: none; text-shadow: 0 1px 2px #000; }
+.rk-view-tools { display: flex; gap: 6px; align-items: center; }
+.rk-view-tools button { min-height: 36px; border-radius: 8px; }
+.rk-time { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--dim); }
+.rk-time input { width: 110px; }
+
+.rk-drive { position: absolute; inset: auto 0 0 0; height: 0; z-index: 5; }
+.rk-stick { position: absolute; left: 22px; bottom: 150px; width: 120px; height: 120px; border-radius: 50%; background: rgba(20, 20, 22, .45); border: 2px solid rgba(255,255,255,.25); touch-action: none; }
+.rk-stick i { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: rgba(242, 176, 60, .85); }
+.rk-stick i:first-child { display: none; }
+.rk-speedo { position: absolute; right: 18px; bottom: 160px; padding: 6px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); color: var(--ink); font: 600 18px/1 ui-monospace, Consolas, monospace; }
+
+/* Graphics sheet (its body is filled by page.js inside a UI Kit window) */
+.rk-gfx { display: grid; gap: 10px; min-width: min(420px, 86vw); }
+.rk-gfx label { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; font-size: 14px; }
+.rk-gfx label small { grid-column: 1 / -1; color: var(--dim, #a9a59a); font-size: 12px; }
+.rk-gfx select, .rk-gfx input[type=checkbox] { min-height: 32px; }
+
+@media (hover: none) and (pointer: coarse) { .rk-hint { display: none; } }
+@media (max-width: 640px) {
+  .rk-readout { left: 8px; top: 8px; padding: 6px 10px; max-width: calc(100% - 70px); }
+  .rk-readout-title { font-size: 13px; }
+  .rk-readout-line, .rk-readout-why { font-size: 12px; }
+  .rk-cam { right: 8px; top: 8px; gap: 5px; }
+  .rk-perf { right: 58px; top: 8px; font-size: 11px; }
+  .rk-dock { bottom: max(6px, env(safe-area-inset-bottom)); gap: 5px; }
+  .rk-row { padding: 5px; gap: 5px; }
+  .rk-row button { padding: 4px 9px; font-size: 13px; }
+  .rk-tools button b { display: none; }
+  .rk-kinds button small { display: none; }
+  .rk-hint { display: none; }
+  .rk-stick { bottom: 140px; left: 14px; }
+  .rk-speedo { bottom: 150px; right: 12px; }
+}
+.rk-link { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line, #3b3e44); color: var(--ink, #eeece6); text-decoration: none; font-weight: 600; font-size: 13px; }
+.rk-view-tools button[aria-pressed="true"] { background: rgba(242, 176, 60, .22); border-color: var(--accent); }
+@media (max-width: 640px) { .rk-tools.rk-driving button[data-tool], .rk-tools.rk-driving .rk-sep { display: none; } }

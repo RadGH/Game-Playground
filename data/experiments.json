@@ -363,6 +363,26 @@
       ]
     },
     {
+      "id": "roadkit",
+      "group": "world",
+      "title": "Road Kit",
+      "href": "roadkit/",
+      "folder": "roadkit",
+      "summary": "Roads for city builders and street-level games: drag to lay alleys, dirt and gravel roads, streets, collectors with parking, avenues with a turn lane, tree-lined boulevards, one-way streets, rural highways, divided highways and freeways, all with wide US lanes. No grid: roads curve and bend freely and join at any angle; every junction is built from what meets there (rounded curbs, sidewalks, crosswalks, stop bars, turn arrows, median noses) and controlled by stop signs, all-way stops, traffic signals on mast arms or a roundabout. Roads follow the ground at their grade, cross rivers and valleys on bridges and pass over each other. Street lights, signs, hydrants, trees, bus stops and guard rail placed along them; asphalt with patches and wear, all painted in code. Top-down and drive-it-yourself cameras.",
+      "status": "prototype",
+      "statusNote": "new kit",
+      "date": "2026-12-27",
+      "isNew": true,
+      "tags": [
+        "3d",
+        "roads",
+        "traffic",
+        "transport",
+        "bridges",
+        "review"
+      ]
+    },
+    {
       "id": "transitkit",
       "group": "world",
       "title": "Transit Kit",

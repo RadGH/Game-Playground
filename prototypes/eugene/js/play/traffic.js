@@ -13,9 +13,9 @@ export function createTrafficNear({ THREE, scene, chunks, view, density = 1 }) {
   const layer = createVehicleLayer(THREE, scene, { max: 420 });
   const T = { on: true, worker: null, busy: false, frame: null, centre: null, gen: 0, nodes: [], building: false, cycle: 0 };
   function rebuild(x, z) {
-    T.gen++; T.frame = null; T.busy = false;
+    // (the cars drawn stay until the new area's first frame: no empty streets while it builds)
+    T.gen++; T.busy = false;
     if (T.worker) { T.worker.terminate(); T.worker = null; }
-    layer.update(new Float32Array(0), 0);
     // the roads of the built squares round (x, z), cut to the area (cars come and go at its edges)
     const ways = [], signals = [], stops = [], allStops = [];
     for (const sq of chunks.loaded.values()) {
@@ -25,7 +25,7 @@ export function createTrafficNear({ THREE, scene, chunks, view, density = 1 }) {
       signals.push(...sq.chunk.signals); stops.push(...sq.chunk.stops); allStops.push(...sq.chunk.allStops);
     }
     const near = clipWays(ways, x - AREA, z - AREA, x + AREA, z + AREA).map(w => ({ pts: w.pts, ys: w.ys, kind: w.kind, lanes: w.lanes, name: w.name, route: w.route, bridge: w.bridge, tunnel: w.tunnel }));
-    T.centre = [x, z];
+    T.centre = [x, z]; T.age = 0; T.squares = countNear(x, z);
     if (!near.length || !T.on) return;
     const gen = T.gen;
     const w = new Worker(new URL('../world/traffic-worker.js', import.meta.url), { type: 'module' });
@@ -34,7 +34,7 @@ export function createTrafficNear({ THREE, scene, chunks, view, density = 1 }) {
       const m = e.data;
       if (m.type === 'ready') { T.busy = false; T.nodes = m.nodes; T.vehicles = m.vehicles; matchSignals(); return; }
       if (m.type === 'frame') { if (T.frame?.poses?.buffer?.byteLength) { /* the old buffer went back with give */ } T.frame = m; T.busy = false; return; }
-      if (m.type === 'error') console.warn('traffic', m.message);
+      if (m.type === 'error') console.error('traffic', m.message);
     };
     w.onerror = err => { console.warn('traffic worker', err.message); w.terminate(); if (T.worker === w) T.worker = null; };
     const target = Math.round(Math.min(320, near.reduce((a, r) => a + r.pts.length, 0) * 0.35) * density);
@@ -86,12 +86,19 @@ export function createTrafficNear({ THREE, scene, chunks, view, density = 1 }) {
       });
     }
   }
+  /** Built squares within the traffic area (a rebuild once more of them have arrived). */
+  function countNear(x, z) { let n = 0; for (const sq of chunks.loaded.values()) if (sq.state === 'ready' && sq.x0 <= x + AREA && sq.x0 + 512 >= x - AREA && sq.z0 <= z + AREA && sq.z0 + 512 >= z - AREA) n++; return n; }
   let lastKeys = '';
   return {
     layer,
     update(dt, x, z) {
       T.cycle += dt;
-      if (T.on && (!T.centre || Math.hypot(x - T.centre[0], z - T.centre[1]) > MOVE) && chunks.isReady(x, z, 500)) rebuild(x, z);
+      T.age = (T.age || 0) + dt;
+      const moved = !T.centre || Math.hypot(x - T.centre[0], z - T.centre[1]) > MOVE;
+      // early on, more squares arriving round the area are worth a rebuild (cars appear on their roads)
+      const grown = T.centre && T.age > 6 && (T.regrow || 0) < 3 && countNear(T.centre[0], T.centre[1]) > T.squares;
+      if (grown) T.regrow = (T.regrow || 0) + 1; else if (moved) T.regrow = 0;
+      if (T.on && (moved ? chunks.isReady(x, z, 260) : grown)) rebuild(moved ? x : T.centre[0], moved ? z : T.centre[1]);
       const keys = chunks.loadedKeys().join('|'); if (keys !== lastKeys && T.nodes.length) { lastKeys = keys; matchSignals(); }
       if (T.worker && !T.busy && T.on) { T.busy = true; T.worker.postMessage({ type: 'step', dt: Math.min(0.25, dt) }); }
       const f = T.frame;

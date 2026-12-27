@@ -21,6 +21,8 @@ self.onmessage = e => {
       const geos = new Map(net.nodes().map(n => [n.id, junctionGeometry(net, n.id)]));
       const G = buildLaneGraph(net, geos);
       sim = createTraffic(net, G, { seed: m.seed || 7, target: m.target ?? null, peds: false });
+      // cars come in at the area's edges: a minute and a half run ahead fills the streets before the first frame
+      for (let k = 0; k < 360; k++) sim.step(0.25);
       sigNodes = [...sim.ctl.keys()].map(id => ({ id, n: net.node(id), legs: net.legs(id) }));
       self.postMessage({ type: 'ready', nodes: sigNodes.map(s => ({ id: s.id, x: s.n.x, z: s.n.z, legs: s.legs.map(l => l.h) })), vehicles: sim.TARGET, links: G.links.length });
     } catch (err) { self.postMessage({ type: 'error', message: String(err?.stack || err) }); }

@@ -21,6 +21,9 @@ A 3D demolition game with real physics. Owner request, rulings and the round pla
   the camera. Audit: the 25 jobs (Act 1 + 2) whose briefs say middle / first / last / either side / between / beside /
   next door / west / east name only goal buildings, so the labels (from the buildings' own names) match the words. No
   level data changed.
+- **R6b (lead review):** with more than 3 goal buildings only the next target and the keep-safe ones float a label (at most
+  3); the open goal list shows them all; a row in the list (or a tap on the building) lights that building for 5 s; labels
+  keep off the machine and side buttons.
 - **#333 Market Square:** "so many objectives they cover the screen". On a phone (narrower than 700 px or shorter than
   560 px) a job with 3+ goals shows one line, "0 of 8 down › Church's tower" (+ shield and how many to keep), and the
   full list opens under the bar on a tap.

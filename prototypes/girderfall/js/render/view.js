@@ -466,6 +466,8 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
     if ((view.goalDefs || []).length && !edge) { edge = siteEdge(view.half || 34); scene.add(edge.group); }
   };
   view.siteEdgeOn = () => !!edge?.group.visible;
+  let hiGoal = '';
+  view.hiGoal = id => { hiGoal = id || ''; };
   /** Where each goal's label floats (R6): over the middle of its building's top, or a zone's middle; null if unknown. */
   view.tagAnchor = id => { const z = (view.zones || []).find(x => x.id === id); if (z) return [(z.min[0] + z.max[0]) / 2, 2.2, (z.min[1] + z.max[1]) / 2]; const b = buildings.get(id); if (!b) return null; const B = b.bounds; return [(B.min[0] + B.max[0]) / 2, B.max[1] + 1.2, (B.min[2] + B.max[2]) / 2]; };
   view.setGoalStates = states => { frames.forEach(f => { const s = states.find(x => x.building === f.goal.building && x.type === f.goal.type); if (s) f.setMet(f.goal.type === 'protect' ? !s.failed : s.met); }); };
@@ -632,7 +634,7 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
     for (const m of charges.values()) { const c = m.data, rate = c?.armed ? 14 : 2.2; m.led.visible = Math.sin(time * rate * Math.PI) > 0; }
     for (const c of cranes.values()) c.beacon.visible = Math.sin(time * 3) > 0.2;
     if (swingPlanNow) ghostBall.material.opacity = 0.22 + 0.1 * Math.sin(time * 5);
-    for (const f of frames) f.pulse(time);
+    for (const f of frames) f.pulse(f.goal.building === hiGoal ? time * 3.2 : time);   // (a lit goal blinks fast)
     edge?.face(camera);
     backdrop?.update(dt);
     for (const v of view.extras.vehicles) machines.get(v.piece)?.update(v, dt, time, fx);

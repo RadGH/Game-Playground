@@ -34,7 +34,7 @@ for (const S of SIZES) {
     await page.goto(`${BASE}/prototypes/girderfall/`);
     await page.waitForFunction(() => window.gameEye?.state().mode === 'title' && !window.gameEye.state().loading, null, { timeout: 60000 });
     await page.evaluate(() => { const A = window.gameEye.app; A.saves.write = () => {}; for (const j of A.jobs) A.save.jobs[j.id] ||= { stars: 1, spent: 0, at: 1, tries: 1 }; });
-    const jobs = S.tag === 'owner' || S.tag === 'iphone13' ? JOBS : JOBS.slice(0, 2);
+    const jobs = S.tag === 'owner' || S.tag === 'iphone13' || S.tag === 'phone' ? JOBS : JOBS.slice(0, 2);
     for (const id of jobs) {
       await page.evaluate(id => window.gameEye.app.startJob(id, { brief: false }), id);
       await page.waitForFunction(() => !window.gameEye.state().loading, null, { timeout: 90000 }); await page.waitForTimeout(2200);
@@ -43,24 +43,36 @@ for (const S of SIZES) {
       const m = await page.evaluate(() => {
         const top = document.querySelector('[data-top]').getBoundingClientRect(), H = innerHeight;
         const tags = [...document.querySelectorAll('.gf-tag:not([hidden])')].map(e => { const r = e.getBoundingClientRect(); return { text: e.textContent.trim(), r: [r.left, r.top, r.right, r.bottom] }; });
+        const btns = [...document.querySelectorAll('.gf-mark:not([hidden]), [data-side] button')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; });
         const strip = document.querySelector('[data-goalstrip]'); const sv = strip && !strip.hidden ? strip.textContent.trim() : '';
-        return { topH: Math.round(top.bottom), H, tags, strip: sv, goals: window.gameEye.app.job.level.goals.length, edge: !!window.gameEye.app.view.siteEdgeOn?.() };
+        return { topH: Math.round(top.bottom), H, tags, btns, strip: sv, goals: window.gameEye.app.job.level.goals.length, edge: !!window.gameEye.app.view.siteEdgeOn?.() };
       });
       const share = m.topH / m.H;
       check(share <= (S.tag === 'desk' ? 0.2 : S.tag === 'land' ? 0.36 : 0.26), `${S.tag} ${id}: the top bar takes ${Math.round(share * 100)}% of the height (${m.topH}px of ${m.H}; ${m.goals} goals${m.strip ? `; strip "${m.strip}"` : ''})`);
       const want = new Set((await page.evaluate(() => window.gameEye.app.job.level.goals.map(g => g.building))));
-      check(m.tags.length >= Math.min(want.size, 2), `${S.tag} ${id}: ${m.tags.length} labels on the buildings (${m.tags.map(t => t.text).join(' | ')})`);
+      check(m.tags.length >= 1 && m.tags.length <= Math.min(3, want.size), `${S.tag} ${id}: ${m.tags.length} labels on the buildings, at most 3 (${m.tags.map(t => t.text).join(' | ')})`);
+      const under = m.tags.filter(t => m.btns.some(b => t.r[0] < b[2] && b[0] < t.r[2] && t.r[1] < b[3] && b[1] < t.r[3]));
+      check(!under.length, `${S.tag} ${id}: no label under a machine or side button (${under.map(t => t.text).join(' | ')})`);
       let overlap = 0; for (let i = 0; i < m.tags.length; i++) for (let j = i + 1; j < m.tags.length; j++) { const a = m.tags[i].r, b = m.tags[j].r; if (a[0] < b[2] - 1 && b[0] < a[2] - 1 && a[1] < b[3] - 1 && b[1] < a[3] - 1) overlap++; }
       check(overlap === 0, `${S.tag} ${id}: no two labels overlap (${overlap})`);
       check(m.edge, `${S.tag} ${id}: the site edge is drawn`);
       // the full list opens from the strip and closes again
       if (m.strip) {
         await page.click('[data-goalstrip]'); await page.waitForTimeout(400);
-        const open = await page.evaluate(() => { const l = document.querySelector('[data-goallist]'); return l && !l.hidden ? l.querySelectorAll('li').length : 0; });
+        const open = await page.evaluate(() => { const l = document.querySelector('[data-goallist]'); return l && !l.hidden ? l.querySelectorAll('.gf-goal').length : 0; });
         check(open === m.goals, `${S.tag} ${id}: tapping the strip lists all ${m.goals} goals (${open})`);
+        const all = await page.evaluate(() => document.querySelectorAll('.gf-tag:not([hidden])').length);
+        // (on a short screen the open list covers part of the site: a label with no room near its building is hidden, never misplaced)
+        check(all >= Math.ceil(want.size * 0.6), `${S.tag} ${id}: with the list open the goal buildings are labelled where there is room (${all} of ${want.size})`);
         await page.screenshot({ path: join(OUT, `${shot}-list.jpg`), type: 'jpeg', quality: 74 });
-        await page.click('[data-goalstrip]'); await page.waitForTimeout(300);
-        check(await page.evaluate(() => document.querySelector('[data-goallist]').hidden), `${S.tag} ${id}: tapping again closes it`);
+        // a row in the list lights its building
+        const last = await page.evaluate(() => { const b = [...document.querySelectorAll('[data-goallist] .gf-goal')].pop(); b.click(); return b.dataset.building; });
+        await page.waitForTimeout(300);
+        const hi = await page.evaluate(() => [...document.querySelectorAll('.gf-tag.hi')].map(e => e.querySelector('b').textContent));
+        check(hi.length === 1 && await page.evaluate(() => document.querySelector('[data-goallist]').hidden), `${S.tag} ${id}: tapping a row closes the list and lights that building's label (${last} -> ${hi})`);
+        await page.screenshot({ path: join(OUT, `${shot}-lit.jpg`), type: 'jpeg', quality: 74 });
+        await page.click('[data-goalstrip]'); await page.waitForTimeout(300); await page.click('[data-goalstrip]'); await page.waitForTimeout(300);
+        check(await page.evaluate(() => document.querySelector('[data-goallist]').hidden), `${S.tag} ${id}: tapping the strip again closes it`);
       }
       // the bug report's picture
       if (id === 'old-party') {

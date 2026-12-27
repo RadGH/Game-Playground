@@ -347,6 +347,7 @@ async function boot() {
     if (!app.tool && hit?.kind === 'vehicle' && !J.result) { const v = view.extras.vehicles.find(x => x.piece === hit.piece); if (v) { pick('vehicle', v.id); return; } }
     if (!app.tool && app.sel?.kind === 'vehicle') return;             // (a stray tap never drops the machine you are driving: Leave does)
     if (!app.tool && app.sel?.kind === 'crane' && hit && !J.result) { aimAt(hit); return; }
+    if (!app.tool && !app.sel && hit?.piece) { const b = view.pieces.get(hit.piece)?.bid; if (b) screens.focusTag(b); }   // (R6b: a tap on a goal building shows its label)
     if (!app.tool) { if (app.sel) pick(null); return; }
     if (J.result) return;
     if (!hit) { audio.deny(); return; }
@@ -469,6 +470,7 @@ async function boot() {
       case 'board': audio.tick(); windows.find('menu')?.close(); return app.openBoard(data.job);
       case 'watch': audio.tick(); return watchOn();
       case 'goals': audio.tick(); screens.goalList(); return true;
+      case 'goalfocus': audio.tick(); screens.goalList(false); screens.focusTag(data.building); return true;   // (the list closes so the lit building is seen)
       case 'view': { const sd = selData(), list = viewsOf(sd); if (!list) return false; const now = app.sel.view || list[0], next = list[(list.indexOf(now) + 1) % list.length]; app.sel.view = next; (app.save.views ||= {})[viewKey(sd)] = next; app.persist(); view.camView({ kind: sd.kind, id: sd.id, mode: next }); audio.tick(); toast(`View: ${VIEW_NAMES[next]}`); screens.ctx(selData()); return true; }
       case 'details': { audio.tick(); const el = document.querySelector('[data-brief]'); const on = el.classList.toggle('open'); el.querySelector('[data-act="details"]')?.setAttribute('aria-expanded', on); el.querySelector('[data-act="details"] span').textContent = on ? 'Less' : 'See details'; if (on) el.querySelector('.gf-brief-more')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return true; }
       case 'play-job': audio.tick(true); return app.startJob(data.job || J?.level.id);
@@ -573,8 +575,8 @@ async function boot() {
         const sig = `${drv.id}:${c.throttle}:${c.steer}:${c.boom}:${c.reach}:${c.work}`;
         if (sig !== app.ctl) { app.ctl = sig; link.act({ type: 'drive', id: drv.id, ...c }); audio.motor(!!(c.throttle || c.steer || c.boom || c.reach || c.work)); }
       } else if (app.ctl) { app.ctl = ''; }
-      if (inJob()) screens.tags(view, J.verdict, J.goes > 0 || J.moved || view.cam.dist < 24);
       if (inJob() && !app.replaying) { screens.marks(view.extras, view, app.sel); const sd = selData(); if (app.sel && !sd) { app.sel = null; screens.ctx(null); } else if (sd) screens.ctx(sd); }
+      if (inJob()) screens.tags(view, J.verdict, J.goes > 0 || J.moved || view.cam.dist < 24);   // (after the marks: labels keep off their buttons)
       screens.cursor(input.cursor.x, input.cursor.y, input.cursor.on && canPlay());
     }
     lag.mid();

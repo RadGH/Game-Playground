@@ -8,7 +8,11 @@
   },
   {
    "ok": true,
-   "what": "owner old-party: 3 labels on the buildings (Middle housebring down | West housekeep safe | East housekeep safe)"
+   "what": "owner old-party: 3 labels on the buildings, at most 3 (Middle housebring down | West housekeep safe | East housekeep safe)"
+  },
+  {
+   "ok": true,
+   "what": "owner old-party: no label under a machine or side button ()"
   },
   {
    "ok": true,
@@ -24,11 +28,19 @@
   },
   {
    "ok": true,
-   "what": "owner old-party: tapping again closes it"
+   "what": "owner old-party: with the list open the goal buildings are labelled where there is room (3 of 3)"
   },
   {
    "ok": true,
-   "what": "owner: the bug report's picture shows the scene ({\"url\":true,\"bytes\":83931,\"w\":643,\"h\":860,\"max\":235.66666666666666,\"mean\":76.67737268518509})"
+   "what": "owner old-party: tapping a row closes the list and lights that building's label (east -> East house)"
+  },
+  {
+   "ok": true,
+   "what": "owner old-party: tapping the strip again closes it"
+  },
+  {
+   "ok": true,
+   "what": "owner: the bug report's picture shows the scene ({\"url\":true,\"bytes\":83519,\"w\":643,\"h\":860,\"max\":236,\"mean\":76.65957754629623})"
   },
   {
    "ok": true,
@@ -40,7 +52,11 @@
   },
   {
    "ok": true,
-   "what": "owner old-square: 8 labels on the buildings (Church's tower | Church's nave | Market hall | First north house | Second north house | Third north house | First south house | Second south house)"
+   "what": "owner old-square: 1 labels on the buildings, at most 3 (Church's towerbring below 6 m)"
+  },
+  {
+   "ok": true,
+   "what": "owner old-square: no label under a machine or side button ()"
   },
   {
    "ok": true,
@@ -56,7 +72,15 @@
   },
   {
    "ok": true,
-   "what": "owner old-square: tapping again closes it"
+   "what": "owner old-square: with the list open the goal buildings are labelled where there is room (6 of 8)"
+  },
+  {
+   "ok": true,
+   "what": "owner old-square: tapping a row closes the list and lights that building's label (s2 -> Second south house)"
+  },
+  {
+   "ok": true,
+   "what": "owner old-square: tapping the strip again closes it"
   },
   {
    "ok": true,
@@ -64,7 +88,11 @@
   },
   {
    "ok": true,
-   "what": "owner mine-domino: 5 labels on the buildings (Trestle 1 | Trestle 2 | Trestle 3 | Trestle 4 | Trestle 5)"
+   "what": "owner mine-domino: 1 labels on the buildings, at most 3 (Trestle 1bring below 5 m)"
+  },
+  {
+   "ok": true,
+   "what": "owner mine-domino: no label under a machine or side button ()"
   },
   {
    "ok": true,
@@ -80,7 +108,15 @@
   },
   {
    "ok": true,
-   "what": "owner mine-domino: tapping again closes it"
+   "what": "owner mine-domino: with the list open the goal buildings are labelled where there is room (5 of 5)"
+  },
+  {
+   "ok": true,
+   "what": "owner mine-domino: tapping a row closes the list and lights that building's label (t5 -> Trestle 5)"
+  },
+  {
+   "ok": true,
+   "what": "owner mine-domino: tapping the strip again closes it"
   },
   {
    "ok": true,
@@ -88,7 +124,11 @@
   },
   {
    "ok": true,
-   "what": "owner tower: 3 labels on the buildings (Meridian Towerbring below 12 m | Annexkeep safe | Lodgekeep safe)"
+   "what": "owner tower: 3 labels on the buildings, at most 3 (Meridian Towerbring below 12 m | Annexkeep safe | Lodgekeep safe)"
+  },
+  {
+   "ok": true,
+   "what": "owner tower: no label under a machine or side button ()"
   },
   {
    "ok": true,
@@ -104,7 +144,15 @@
   },
   {
    "ok": true,
-   "what": "owner tower: tapping again closes it"
+   "what": "owner tower: with the list open the goal buildings are labelled where there is room (3 of 3)"
+  },
+  {
+   "ok": true,
+   "what": "owner tower: tapping a row closes the list and lights that building's label (lodge -> Lodge)"
+  },
+  {
+   "ok": true,
+   "what": "owner tower: tapping the strip again closes it"
   },
   {
    "ok": true,
@@ -116,7 +164,11 @@
   },
   {
    "ok": true,
-   "what": "phone old-party: 3 labels on the buildings (Middle housebring down | West housekeep safe | East housekeep safe)"
+   "what": "phone old-party: 3 labels on the buildings, at most 3 (Middle housebring down | West housekeep safe | East housekeep safe)"
+  },
+  {
+   "ok": true,
+   "what": "phone old-party: no label under a machine or side button ()"
   },
   {
    "ok": true,
@@ -132,11 +184,19 @@
   },
   {
    "ok": true,
-   "what": "phone old-party: tapping again closes it"
+   "what": "phone old-party: with the list open the goal buildings are labelled where there is room (3 of 3)"
   },
   {
    "ok": true,
-   "what": "phone: the bug report's picture shows the scene ({\"url\":true,\"bytes\":77199,\"w\":508,\"h\":1100,\"max\":232.33333333333334,\"mean\":80.6511863425923})"
+   "what": "phone old-party: tapping a row closes the list and lights that building's label (east -> East house)"
+  },
+  {
+   "ok": true,
+   "what": "phone old-party: tapping the strip again closes it"
+  },
+  {
+   "ok": true,
+   "what": "phone: the bug report's picture shows the scene ({\"url\":true,\"bytes\":76959,\"w\":508,\"h\":1100,\"max\":233,\"mean\":80.53906249999973})"
   },
   {
    "ok": true,
@@ -148,7 +208,11 @@
   },
   {
    "ok": true,
-   "what": "phone old-square: 8 labels on the buildings (Church's tower | Church's nave | Market hall | First north house | Second north house | Third north house | First south house | Second south house)"
+   "what": "phone old-square: 1 labels on the buildings, at most 3 (Church's towerbring below 6 m)"
+  },
+  {
+   "ok": true,
+   "what": "phone old-square: no label under a machine or side button ()"
   },
   {
    "ok": true,
@@ -164,7 +228,87 @@
   },
   {
    "ok": true,
-   "what": "phone old-square: tapping again closes it"
+   "what": "phone old-square: with the list open the goal buildings are labelled where there is room (8 of 8)"
+  },
+  {
+   "ok": true,
+   "what": "phone old-square: tapping a row closes the list and lights that building's label (s2 -> Second south house)"
+  },
+  {
+   "ok": true,
+   "what": "phone old-square: tapping the strip again closes it"
+  },
+  {
+   "ok": true,
+   "what": "phone mine-domino: the top bar takes 10% of the height (86px of 844; 5 goals; strip \"0 of 5 downTrestle 1\")"
+  },
+  {
+   "ok": true,
+   "what": "phone mine-domino: 1 labels on the buildings, at most 3 (Trestle 1bring below 5 m)"
+  },
+  {
+   "ok": true,
+   "what": "phone mine-domino: no label under a machine or side button ()"
+  },
+  {
+   "ok": true,
+   "what": "phone mine-domino: no two labels overlap (0)"
+  },
+  {
+   "ok": true,
+   "what": "phone mine-domino: the site edge is drawn"
+  },
+  {
+   "ok": true,
+   "what": "phone mine-domino: tapping the strip lists all 5 goals (5)"
+  },
+  {
+   "ok": true,
+   "what": "phone mine-domino: with the list open the goal buildings are labelled where there is room (5 of 5)"
+  },
+  {
+   "ok": true,
+   "what": "phone mine-domino: tapping a row closes the list and lights that building's label (t5 -> Trestle 5)"
+  },
+  {
+   "ok": true,
+   "what": "phone mine-domino: tapping the strip again closes it"
+  },
+  {
+   "ok": true,
+   "what": "phone tower: the top bar takes 10% of the height (86px of 844; 3 goals; strip \"0 of 1 downMeridian Tower2\")"
+  },
+  {
+   "ok": true,
+   "what": "phone tower: 3 labels on the buildings, at most 3 (Meridian Towerbring below 12 m | Annexkeep safe | Lodgekeep safe)"
+  },
+  {
+   "ok": true,
+   "what": "phone tower: no label under a machine or side button ()"
+  },
+  {
+   "ok": true,
+   "what": "phone tower: no two labels overlap (0)"
+  },
+  {
+   "ok": true,
+   "what": "phone tower: the site edge is drawn"
+  },
+  {
+   "ok": true,
+   "what": "phone tower: tapping the strip lists all 3 goals (3)"
+  },
+  {
+   "ok": true,
+   "what": "phone tower: with the list open the goal buildings are labelled where there is room (3 of 3)"
+  },
+  {
+   "ok": true,
+   "what": "phone tower: tapping a row closes the list and lights that building's label (lodge -> Lodge)"
+  },
+  {
+   "ok": true,
+   "what": "phone tower: tapping the strip again closes it"
   },
   {
    "ok": true,
@@ -172,7 +316,11 @@
   },
   {
    "ok": true,
-   "what": "land old-party: 3 labels on the buildings (Middle housebring down | West housekeep safe | East housekeep safe)"
+   "what": "land old-party: 3 labels on the buildings, at most 3 (Middle housebring down | West housekeep safe | East housekeep safe)"
+  },
+  {
+   "ok": true,
+   "what": "land old-party: no label under a machine or side button ()"
   },
   {
    "ok": true,
@@ -188,11 +336,19 @@
   },
   {
    "ok": true,
-   "what": "land old-party: tapping again closes it"
+   "what": "land old-party: with the list open the goal buildings are labelled where there is room (3 of 3)"
   },
   {
    "ok": true,
-   "what": "land: the bug report's picture shows the scene ({\"url\":true,\"bytes\":103719,\"w\":1100,\"h\":508,\"max\":204.33333333333334,\"mean\":75.99377893518492})"
+   "what": "land old-party: tapping a row closes the list and lights that building's label (east -> East house)"
+  },
+  {
+   "ok": true,
+   "what": "land old-party: tapping the strip again closes it"
+  },
+  {
+   "ok": true,
+   "what": "land: the bug report's picture shows the scene ({\"url\":true,\"bytes\":102971,\"w\":1100,\"h\":508,\"max\":205.33333333333334,\"mean\":75.77777777777763})"
   },
   {
    "ok": true,
@@ -204,7 +360,11 @@
   },
   {
    "ok": true,
-   "what": "land old-square: 8 labels on the buildings (Church's tower | Church's nave | Market hall | First north house | Second north house | Third north house | First south house | Second south house)"
+   "what": "land old-square: 1 labels on the buildings, at most 3 (Church's towerbring below 6 m)"
+  },
+  {
+   "ok": true,
+   "what": "land old-square: no label under a machine or side button ()"
   },
   {
    "ok": true,
@@ -220,7 +380,15 @@
   },
   {
    "ok": true,
-   "what": "land old-square: tapping again closes it"
+   "what": "land old-square: with the list open the goal buildings are labelled where there is room (6 of 8)"
+  },
+  {
+   "ok": true,
+   "what": "land old-square: tapping a row closes the list and lights that building's label (s2 -> Second south house)"
+  },
+  {
+   "ok": true,
+   "what": "land old-square: tapping the strip again closes it"
   },
   {
    "ok": true,
@@ -228,7 +396,11 @@
   },
   {
    "ok": true,
-   "what": "desk old-party: 3 labels on the buildings (Middle housebring down | West housekeep safe | East housekeep safe)"
+   "what": "desk old-party: 3 labels on the buildings, at most 3 (Middle housebring down | West housekeep safe | East housekeep safe)"
+  },
+  {
+   "ok": true,
+   "what": "desk old-party: no label under a machine or side button ()"
   },
   {
    "ok": true,
@@ -240,7 +412,7 @@
   },
   {
    "ok": true,
-   "what": "desk: the bug report's picture shows the scene ({\"url\":true,\"bytes\":126275,\"w\":1100,\"h\":693,\"max\":230,\"mean\":75.64221643518506})"
+   "what": "desk: the bug report's picture shows the scene ({\"url\":true,\"bytes\":125723,\"w\":1100,\"h\":693,\"max\":229.33333333333334,\"mean\":75.04079861111114})"
   },
   {
    "ok": true,
@@ -252,7 +424,11 @@
   },
   {
    "ok": true,
-   "what": "desk old-square: 8 labels on the buildings (Church's tower | Church's nave | Market hall | First north house | Second north house | Third north house | First south house | Second south house)"
+   "what": "desk old-square: 1 labels on the buildings, at most 3 (Church's towerbring below 6 m)"
+  },
+  {
+   "ok": true,
+   "what": "desk old-square: no label under a machine or side button ()"
   },
   {
    "ok": true,
@@ -268,7 +444,11 @@
   },
   {
    "ok": true,
-   "what": "iphone13 old-party: 3 labels on the buildings (Middle housebring down | West housekeep safe | East housekeep safe)"
+   "what": "iphone13 old-party: 3 labels on the buildings, at most 3 (Middle housebring down | West housekeep safe | East housekeep safe)"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 old-party: no label under a machine or side button ()"
   },
   {
    "ok": true,
@@ -284,11 +464,19 @@
   },
   {
    "ok": true,
-   "what": "iphone13 old-party: tapping again closes it"
+   "what": "iphone13 old-party: with the list open the goal buildings are labelled where there is room (3 of 3)"
   },
   {
    "ok": true,
-   "what": "iphone13: the bug report's picture shows the scene ({\"url\":true,\"bytes\":99711,\"w\":624,\"h\":1062,\"max\":246.66666666666666,\"mean\":81.20775462962833})"
+   "what": "iphone13 old-party: tapping a row closes the list and lights that building's label (east -> East house)"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 old-party: tapping the strip again closes it"
+  },
+  {
+   "ok": true,
+   "what": "iphone13: the bug report's picture shows the scene ({\"url\":true,\"bytes\":100667,\"w\":624,\"h\":1062,\"max\":247,\"mean\":81.15379050925796})"
   },
   {
    "ok": true,
@@ -300,7 +488,11 @@
   },
   {
    "ok": true,
-   "what": "iphone13 old-square: 8 labels on the buildings (Church's tower | Church's nave | Market hall | First north house | Second north house | Third north house | First south house | Second south house)"
+   "what": "iphone13 old-square: 1 labels on the buildings, at most 3 (Church's towerbring below 6 m)"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 old-square: no label under a machine or side button ()"
   },
   {
    "ok": true,
@@ -316,7 +508,15 @@
   },
   {
    "ok": true,
-   "what": "iphone13 old-square: tapping again closes it"
+   "what": "iphone13 old-square: with the list open the goal buildings are labelled where there is room (8 of 8)"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 old-square: tapping a row closes the list and lights that building's label (s2 -> Second south house)"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 old-square: tapping the strip again closes it"
   },
   {
    "ok": true,
@@ -324,7 +524,11 @@
   },
   {
    "ok": true,
-   "what": "iphone13 mine-domino: 5 labels on the buildings (Trestle 1 | Trestle 2 | Trestle 3 | Trestle 4 | Trestle 5)"
+   "what": "iphone13 mine-domino: 1 labels on the buildings, at most 3 (Trestle 1bring below 5 m)"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 mine-domino: no label under a machine or side button ()"
   },
   {
    "ok": true,
@@ -340,7 +544,15 @@
   },
   {
    "ok": true,
-   "what": "iphone13 mine-domino: tapping again closes it"
+   "what": "iphone13 mine-domino: with the list open the goal buildings are labelled where there is room (5 of 5)"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 mine-domino: tapping a row closes the list and lights that building's label (t5 -> Trestle 5)"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 mine-domino: tapping the strip again closes it"
   },
   {
    "ok": true,
@@ -348,7 +560,11 @@
   },
   {
    "ok": true,
-   "what": "iphone13 tower: 3 labels on the buildings (Meridian Towerbring below 12 m | Annexkeep safe | Lodgekeep safe)"
+   "what": "iphone13 tower: 3 labels on the buildings, at most 3 (Meridian Towerbring below 12 m | Annexkeep safe | Lodgekeep safe)"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 tower: no label under a machine or side button ()"
   },
   {
    "ok": true,
@@ -364,7 +580,15 @@
   },
   {
    "ok": true,
-   "what": "iphone13 tower: tapping again closes it"
+   "what": "iphone13 tower: with the list open the goal buildings are labelled where there is room (3 of 3)"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 tower: tapping a row closes the list and lights that building's label (lodge -> Lodge)"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 tower: tapping the strip again closes it"
   }
  ]
 }

@@ -152,7 +152,12 @@ export function solveHeights(lines, { groundAt, waterAt = () => false, densify =
     const L0 = Float64Array.from(lo), H0 = Float64Array.from(hi);
     for (const c of crossings) {
       if (c.up.line.tunnel || (c.dn.line.tunnel && !c.up.line.bridge)) { const need = at(c.upSeg, c.upT) - c.clear; for (const v of c.dnSeg) H0[v] = Math.min(H0[v], need); }
-      else { const need = at(c.dnSeg, c.dnT) + c.clear; for (const v of c.upSeg) L0[v] = Math.max(L0[v], need); }
+      else {
+        // the road below at its own ground-fitted height (unless it is itself raised: a ramp under a flyover): measuring
+        // it after the lift spread to it through a junction made a loop of paths climb 6 m a round (2026-12-27)
+        const below = level(c.dn) > 0 ? at(c.dnSeg, c.dnT) : base[c.dnSeg[0]] + (base[c.dnSeg[1]] - base[c.dnSeg[0]]) * c.dnT;
+        const need = below + c.clear; for (const v of c.upSeg) L0[v] = Math.max(L0[v], need);
+      }
     }
     // max-plus spread of the lower bounds (cones at the grade), min-plus of the upper ones
     const up = Float64Array.from(base, (b, v) => Math.max(b, L0[v]));

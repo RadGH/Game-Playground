@@ -6,32 +6,40 @@
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { toLocal } from '../tools/area.mjs';
 
 const arg = k => (process.argv.find(a => a.startsWith(`--${k}=`)) || '').slice(k.length + 3);
 const tag = arg('tag') || 'look', only = arg('only').split(',').filter(Boolean), phone = arg('phone') !== '0', desk = arg('desktop') !== '0';
 const out = fileURLToPath(new URL(`../shots/${tag}/`, import.meta.url)); mkdirSync(out, { recursive: true });
 const BASE = process.env.EU_URL || 'http://localhost:8401/prototypes/eugene/';
 const want = n => !only.length || only.includes(n);
-const L = (lat, lon) => { const [x, z] = toLocal(lat, lon); return { x, z }; };
-/** A spot: look at (lat, lon) from a bearing (degrees, 0 = from the south looking north), distance and height. */
-const aerial = (lat, lon, from, dist, height, aim = 0) => { const t = L(lat, lon), a = from * Math.PI / 180; return { tx: t.x, tz: t.z, ty: aim, x: t.x - Math.sin(a) * dist, z: t.z + Math.cos(a) * dist, y: height }; };
-// the spots (real places; compare each picture with the real one)
+/** The same from local metres (x east, z south). */
+const aerialXZ = (x, z, from, dist, height, aim = 0) => { const a = from * Math.PI / 180; return { tx: x, tz: z, ty: aim, x: x - Math.sin(a) * dist, z: z + Math.cos(a) * dist, y: height }; };
+// the spots (real places, found in the baked data; compare each picture with the real one)
 const SPOTS = [
   { name: 'spawn', how: 'start' },
-  { name: 'pearl-street', how: 'photo', cam: aerial(44.0538, -123.0897, 160, 55, 7, 2) },
-  { name: 'downtown', how: 'photo', cam: aerial(44.0505, -123.0925, 200, 420, 140) },
-  { name: 'skinner-butte', how: 'photo', cam: aerial(44.0590, -123.0931, 160, 650, 160) },
-  { name: 'ferry-st-bridge', how: 'photo', cam: aerial(44.0573, -123.0800, 250, 180, 30) },
-  { name: 'river-paths', how: 'photo', cam: aerial(44.0560, -123.0770, 120, 120, 14) },
-  { name: 'valley-river', how: 'photo', cam: aerial(44.0703, -123.1069, 200, 520, 160) },
-  { name: 'beltline-delta', how: 'photo', cam: aerial(44.0850, -123.0985, 220, 520, 200) },
-  { name: 'i5-interchange', how: 'photo', cam: aerial(44.0408, -123.0340, 210, 520, 200) },
-  { name: 'west-11th', how: 'photo', cam: aerial(44.0490, -123.1620, 270, 140, 18) },
-  { name: 'drive-west', how: 'photo', cam: aerial(44.0560, -123.2400, 270, 380, 60) },
-  { name: 'veneta', how: 'photo', cam: aerial(44.0487, -123.3507, 180, 380, 110) },
+  { name: 'pearl-street', how: 'photo', cam: aerialXZ(0, 60, 160, 55, 7, 2) },
+  { name: 'downtown', how: 'photo', cam: aerialXZ(-230, 420, 200, 420, 140) },
+  { name: 'skinner-butte', how: 'photo', cam: aerialXZ(-365, -430, 160, 650, 160) },
+  { name: 'ferry-st-bridge', how: 'photo', cam: aerialXZ(301, -78, 300, 170, 26) },
+  { name: 'ferry-top', how: 'photo', cam: { tx: 301, tz: -78, ty: 0, x: 301, z: -68, y: 420 } },
+  { name: 'defazio-bridge', how: 'photo', cam: aerialXZ(547, -320, 60, 120, 12) },
+  { name: 'river-paths', how: 'photo', cam: aerialXZ(900, -120, 120, 120, 12) },
+  { name: 'valley-river', how: 'photo', cam: aerialXZ(-1386, -1611, 200, 520, 160) },
+  { name: 'beltline-delta', how: 'photo', cam: aerialXZ(-900, -4250, 200, 600, 220) },
+  { name: 'i5-beltline', how: 'photo', cam: aerialXZ(3440, -2950, 230, 620, 240) },
+  { name: 'i5-river', how: 'photo', cam: aerialXZ(3186, 1161, 280, 260, 40) },
+  { name: 'west-11th', how: 'photo', cam: aerialXZ(-4864, 699, 270, 120, 14) },
+  { name: 'drive-west', how: 'photo', cam: aerialXZ(-9800, 650, 270, 420, 70) },
+  { name: 'veneta', how: 'photo', cam: aerialXZ(-20947, 606, 180, 420, 120) },
+  { name: 'i5-gantry', how: 'photo', cam: aerialXZ(3330, -2500, 0, 260, 9, 5) },
+  { name: 'traffic', how: 'photo', cam: aerialXZ(-150, 300, 140, 90, 8, 1), wait: 9000 },
+  { name: 'map', how: 'ui', act: 'map', sel: '.eu-map canvas' },
+  { name: 'roadmap', how: 'ui', act: 'roadmap', sel: '.eu-rm-item' },
+  { name: 'graphics', how: 'ui', act: 'graphics', sel: '.eu-seg' },
   { name: 'on-foot', how: 'foot' },
   { name: 'in-car', how: 'car' },
+  { name: 'get-out', how: 'out' },
+  { name: 'bridge-walk', how: 'walkto', at: [547, -320] },
   { name: 'night', how: 'night' },
 ];
 const report = { tag, errors: [], shots: [], stats: {} };
@@ -64,9 +72,14 @@ async function run(dev, vp, mobile) {
         await page.evaluate(c => { const A = window.gameEye.app; A.act('play'); A.setPhoto(c); }, s.cam);
         await page.waitForTimeout(500);
         await settle(page, s.cam.tx, s.cam.tz, 400);
-        await page.waitForTimeout(2500);         // trees and finished squares
+        await page.waitForTimeout(s.wait || 2500);         // trees and finished squares (traffic: cars to arrive)
         await shot(page, s.name, dev);
         await page.evaluate(() => window.gameEye.app.setPhoto(null));
+      } else if (s.how === 'ui') {
+        await page.evaluate(a => { const A = window.gameEye.app; A.setPhoto(null); A.act(a); }, s.act);
+        await page.waitForSelector(s.sel, { timeout: 30000 }); await page.waitForTimeout(1200);
+        await shot(page, s.name, dev);
+        await page.keyboard.press('Escape'); await page.waitForTimeout(400);
       } else if (s.how === 'foot') {
         await page.evaluate(() => { const A = window.gameEye.app; A.setPhoto(null); A.act('home'); });
         await page.waitForFunction(() => !window.gameEye.state().travel, null, { timeout: 60000 });
@@ -79,6 +92,17 @@ async function run(dev, vp, mobile) {
         await page.keyboard.down('KeyW'); await page.waitForTimeout(3000); await page.keyboard.up('KeyW');
         await page.waitForTimeout(800);
         st.drive = await page.evaluate(() => window.gameEye.state());
+        await shot(page, s.name, dev);
+      } else if (s.how === 'out') {
+        await page.keyboard.down('Space'); await page.waitForTimeout(3500); await page.keyboard.up('Space');
+        await page.keyboard.press('KeyE'); await page.waitForTimeout(1500);
+        st.out = await page.evaluate(() => window.gameEye.state());
+        await shot(page, s.name, dev);
+      } else if (s.how === 'walkto') {
+        await page.evaluate(([x, z]) => { const A = window.gameEye.app; A.setPhoto(null); A.goTo(x, z, 'a spot', { foot: true }); }, s.at);
+        await page.waitForFunction(() => !window.gameEye.state().travel, null, { timeout: 90000 });
+        await page.keyboard.down('KeyW'); await page.waitForTimeout(1800); await page.keyboard.up('KeyW');
+        await page.waitForTimeout(1500);
         await shot(page, s.name, dev);
       } else if (s.how === 'night') {
         await page.evaluate(() => { const A = window.gameEye.app; A.settings.set('time', 0.95); A.setPhoto(null); });

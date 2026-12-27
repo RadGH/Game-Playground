@@ -41,7 +41,10 @@ export function footprintMaterial(THREE, { size = 2048 } = {}) {
         vec4 sampledDiffuseColor = textureGrad(map, fpUV, fpDx, fpDy);
         diffuseColor *= sampledDiffuseColor;
         vec3 fpLit = textureGrad(uLit, fpUV, fpDx, fpDy).rgb;
-        float fpOn = step(0.42, fpHash(floor(vTile) + vCellA * 17.0 + floor(vec2(vTile.x * 0.0, 0.0))));`)
+        // which bays are lit: a hash of the bay, the storey and the cell, all whole numbers (a varying that is constant still
+        // wobbles in its last bits between pixels; through sin() that became a pixel-by-pixel noise)
+        vec2 fpBay = floor(vTile + 0.0001) + floor(vCellA * 4.0 + 0.5) * vec2(7.0, 13.0) + floor(vColor.rg * 31.0 + 0.5) * vec2(3.0, 5.0);
+        float fpOn = step(0.42, fract(sin(mod(fpBay.x * 12.9898 + fpBay.y * 78.233, 6.2831853)) * 43758.5453));`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += fpLit * fpOn * uNight * 1.6;');
   };
   m.customProgramCacheKey = () => 'roadkit-footprints-1';

@@ -223,7 +223,7 @@ async function boot() {
     const x = road ? road.x : T.x, z = road ? road.z : T.z, h = road ? road.heading : 0;
     if (T.foot || !car.seated) {
       // on foot: beside the road (on its sidewalk where it has one)
-      const off = road?.sec?.walk?.length ? road.sec.walk[road.sec.walk.length - 1][0] + 1 : road ? road.sec.half + 1.5 : 0;
+      const off = road?.kind === 'path' ? 0 : road?.sec?.walk?.length ? road.sec.walk[road.sec.walk.length - 1][0] + 1 : road ? road.sec.half + 1.5 : 0;
       const wx = x - Math.sin(h) * off, wz = z + Math.cos(h) * off, wy = chunks.surfaceAt(wx, wz, null).y;
       if (car.seated) car.session.exit(true);
       walker.place([wx, wy + 0.2, wz], [Math.cos(h), Math.sin(h)]); walker.lookAt(Math.atan2(-Math.cos(h), -Math.sin(h)));

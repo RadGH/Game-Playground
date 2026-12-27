@@ -138,13 +138,21 @@ for (let pass = 0; pass < 2; pass++) for (let jj = 0; jj < WH; jj++) for (let ii
 }
 const level = new Float32Array(WW * WH).fill(NaN);
 for (let j = 0; j < WH; j++) for (let i = 0; i < WW; i++) if (wet[j * WW + i]) level[j * WW + i] = groundAt(WX0 + (i + 0.5) * WSTEP, WZ0 + (j + 0.5) * WSTEP);
-for (let pass = 0; pass < 2; pass++) {
-  const src = Float32Array.from(level), R = pass ? 2 : 3;
-  for (let j = 0; j < WH; j++) for (let i = 0; i < WW; i++) {
-    if (!wet[j * WW + i]) continue;
-    let m = Infinity, s = 0, n = 0;
-    for (let b = -R; b <= R; b++) for (let a = -R; a <= R; a++) { const v = src[(j + b) * WW + i + a]; if (Number.isFinite(v)) { m = Math.min(m, v); s += v; n++; } }
-    level[j * WW + i] = pass ? s / n : m;
+// the elevation data over a river is not always flattened to the surface (banks, bars and islands inside the mapped
+// water read high): the lowest reading within 56 m along the water (a min over wet cells, rows then columns), then a
+// soft average along the water so neighbouring points agree (rivers fall ~1 m a km here)
+{
+  const R = 7, tmp = new Float32Array(WW * WH).fill(NaN);
+  for (let j = 0; j < WH; j++) for (let i = 0; i < WW; i++) { if (!wet[j * WW + i]) continue; let m = Infinity; for (let a = Math.max(0, i - R); a <= Math.min(WW - 1, i + R); a++) { const v = level[j * WW + a]; if (v < m) m = v; } tmp[j * WW + i] = m; }
+  for (let j = 0; j < WH; j++) for (let i = 0; i < WW; i++) { if (!wet[j * WW + i]) continue; let m = Infinity; for (let b = Math.max(0, j - R); b <= Math.min(WH - 1, j + R); b++) { const v = tmp[b * WW + i]; if (v < m) m = v; } level[j * WW + i] = m; }
+  for (let pass = 0; pass < 2; pass++) {
+    const src = Float32Array.from(level), A = 3;
+    for (let j = 0; j < WH; j++) for (let i = 0; i < WW; i++) {
+      if (!wet[j * WW + i]) continue;
+      let s = 0, n = 0;
+      for (let b = -A; b <= A; b++) for (let a = -A; a <= A; a++) { const v = src[(j + b) * WW + i + a]; if (Number.isFinite(v)) { s += v; n++; } }
+      level[j * WW + i] = s / n;
+    }
   }
 }
 const waterAt = (x, z) => { const i = Math.floor((x - WX0) / WSTEP), j = Math.floor((z - WZ0) / WSTEP); if (i < 0 || j < 0 || i >= WW || j >= WH) return false; const k = j * WW + i; return wet[k] ? level[k] : false; };
@@ -421,7 +429,7 @@ for (const b of bldList) {
   const use = useOf(b), { levels, height } = heightOf(b, use);
   useCount[use] = (useCount[use] || 0) + 1;
   const [i, j] = chunkOf(b.cx, b.cz);
-  const nm = b.tags.name ? nameOf(b.tags.name) : -1;
+  const nm = -1;            // building names are not shown (generic kit buildings, not copies of the real ones)
   chunkAt(i, j).bld.push([USE_ID[use], Math.round(height * 10), levels, nm, ...encodeLine(b.ring, 2, sqX0(i), sqX0(j))]);
 }
 report.counts.uses = useCount;

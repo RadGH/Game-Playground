@@ -1818,69 +1818,18 @@
       "by": "bake"
     },
     {
-      "id": "bake-clear-482--451",
-      "name": "Coburg Road over North Bank Path",
+      "id": "bake-clear-209-244",
+      "name": "Coburg Road over a road",
       "category": "details",
       "at": {
-        "x": 481.7,
-        "z": -451.1
+        "x": 209,
+        "z": 243.6
       },
       "latlon": [
-        44.05837,
-        -123.08367
+        44.05213,
+        -123.08708
       ],
-      "what": "The deck could not be lifted to full clearance here (4.7 m short): the two roads are too close to their own junctions to climb at their grade.",
-      "status": "open",
-      "found": "2026-12-27",
-      "by": "bake"
-    },
-    {
-      "id": "bake-clear-478--456",
-      "name": "A bridge over North Bank Path",
-      "category": "details",
-      "at": {
-        "x": 478.1,
-        "z": -455.6
-      },
-      "latlon": [
-        44.05841,
-        -123.08371
-      ],
-      "what": "The deck could not be lifted to full clearance here (4.7 m short): the two roads are too close to their own junctions to climb at their grade.",
-      "status": "open",
-      "found": "2026-12-27",
-      "by": "bake"
-    },
-    {
-      "id": "bake-clear-487--445",
-      "name": "Coburg Road over North Bank Path",
-      "category": "details",
-      "at": {
-        "x": 486.6,
-        "z": -445.1
-      },
-      "latlon": [
-        44.05832,
-        -123.08361
-      ],
-      "what": "The deck could not be lifted to full clearance here (4.7 m short): the two roads are too close to their own junctions to climb at their grade.",
-      "status": "open",
-      "found": "2026-12-27",
-      "by": "bake"
-    },
-    {
-      "id": "bake-clear-491--440",
-      "name": "A bridge over North Bank Path",
-      "category": "details",
-      "at": {
-        "x": 490.5,
-        "z": -440.3
-      },
-      "latlon": [
-        44.05827,
-        -123.08356
-      ],
-      "what": "The deck could not be lifted to full clearance here (4.7 m short): the two roads are too close to their own junctions to climb at their grade.",
+      "what": "The deck could not be lifted to full clearance here (1.3 m short): the two roads are too close to their own junctions to climb at their grade.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -1897,7 +1846,7 @@
         44.07784,
         -123.04796
       ],
-      "what": "The deck could not be lifted to full clearance here (3.1 m short): the two roads are too close to their own junctions to climb at their grade.",
+      "what": "The deck could not be lifted to full clearance here (4.6 m short): the two roads are too close to their own junctions to climb at their grade.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -1914,7 +1863,7 @@
         44.07786,
         -123.04792
       ],
-      "what": "The deck could not be lifted to full clearance here (2.5 m short): the two roads are too close to their own junctions to climb at their grade.",
+      "what": "The deck could not be lifted to full clearance here (3.6 m short): the two roads are too close to their own junctions to climb at their grade.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -1948,7 +1897,7 @@
         44.05717,
         -123.08291
       ],
-      "what": "The deck could not be lifted to full clearance here (3.1 m short): the two roads are too close to their own junctions to climb at their grade.",
+      "what": "The deck could not be lifted to full clearance here (1.5 m short): the two roads are too close to their own junctions to climb at their grade.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"

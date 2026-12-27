@@ -12,7 +12,7 @@ const PAINT = {
   suv: ['#f0f0ec', '#f0f0ec', '#a9adb1', '#6f747a', '#1a1b1d', '#2c4568', '#7b1c1c', '#5e4b38', '#435a4b', '#c8c2b0', '#4c5258', '#dedcd6'],
   pickup: ['#f2f2ee', '#f2f2ee', '#a0a5aa', '#5f646a', '#1a1b1d', '#8b2420', '#284066', '#5b6a45', '#9a856a', '#b9b3a4'],
   van: ['#f4f4f0', '#f4f4f0', '#f4f4f0', '#c6c8ca', '#2b3e5c', '#d8d1bc'],
-  bus: ['#f2c21a'],
+  bus: ['#f2c21a', '#eef0f2', '#f2c21a'],
   box: ['#f6f6f2', '#f6f6f2', '#e9e6dc', '#c0c3c6'],
   semi: ['#f4f4f0', '#a12720', '#1f3e74', '#2a2b2d', '#e4e2d8', '#3e6a44', '#c9ccd0'],
   police: ['#f4f4f2'],

@@ -65,9 +65,9 @@ function solid(THREE, geo, col, x = 0, y = 0, z = 0, ry = 0, rx = 0, rz = 0) {
 const TYRE = '#1b1b1c', RIM = '#b9bec2', TRIM = '#16171a', CHROME = '#d6dadd', PLATE = '#e9e6d6';
 /** Body profiles: [x as a share of the length (−0.5 rear … 0.5 front), bottom, top, half-width share at the belt, at the top]. */
 const PROFILE = {
-  car: { belt: 0.92, sections: [[-0.5, 0.36, 0.78, 0.96, 0.9], [-0.47, 0.32, 0.92, 1, 0.97], [-0.36, 0.32, 0.96, 1, 0.97], [-0.26, 0.32, 1.0, 1, 0.92], [-0.14, 0.32, 1.42, 1, 0.8], [0.06, 0.32, 1.44, 1, 0.8], [0.22, 0.32, 1.02, 1, 0.92], [0.4, 0.32, 0.9, 1, 0.97], [0.48, 0.34, 0.82, 0.97, 0.9], [0.5, 0.4, 0.72, 0.92, 0.85]], glass: [-0.255, 0.21], roof: [-0.15, 0.07, 1.43, 0.8] },
+  car: { belt: 0.92, sections: [[-0.5, 0.36, 0.78, 0.96, 0.9], [-0.47, 0.32, 0.92, 1, 0.97], [-0.36, 0.32, 0.96, 1, 0.97], [-0.26, 0.32, 1.0, 1, 0.92], [-0.14, 0.32, 1.42, 1, 0.8], [0.06, 0.32, 1.44, 1, 0.8], [0.22, 0.32, 1.02, 1, 0.92], [0.4, 0.32, 0.9, 1, 0.97], [0.48, 0.34, 0.82, 0.97, 0.9], [0.5, 0.4, 0.72, 0.92, 0.85]], glass: [-0.255, 0.21], roof: [-0.15, 0.07, 1.46, 0.8] },
   police: null,
-  suv: { belt: 1.12, sections: [[-0.5, 0.45, 1.05, 0.96, 0.92], [-0.48, 0.42, 1.25, 1, 0.95], [-0.42, 0.42, 1.68, 1, 0.86], [0.1, 0.42, 1.74, 1, 0.86], [0.24, 0.42, 1.2, 1, 0.95], [0.42, 0.42, 1.12, 1, 0.97], [0.5, 0.45, 0.98, 0.95, 0.9]], glass: [-0.47, 0.235], roof: [-0.43, 0.11, 1.74, 0.86] },
+  suv: { belt: 1.12, sections: [[-0.5, 0.45, 1.05, 0.96, 0.92], [-0.48, 0.42, 1.25, 1, 0.95], [-0.42, 0.42, 1.68, 1, 0.86], [0.1, 0.42, 1.74, 1, 0.86], [0.24, 0.42, 1.2, 1, 0.95], [0.42, 0.42, 1.12, 1, 0.97], [0.5, 0.45, 0.98, 0.95, 0.9]], glass: [-0.47, 0.235], roof: [-0.43, 0.11, 1.77, 0.86] },
   van: { belt: 1.15, sections: [[-0.5, 0.42, 2.12, 1, 0.94], [0.26, 0.42, 2.14, 1, 0.94], [0.36, 0.42, 1.25, 1, 0.97], [0.5, 0.45, 1.05, 0.96, 0.92]], glass: [0.255, 0.36] },
 };
 PROFILE.police = PROFILE.car;
@@ -100,7 +100,7 @@ export function vehicleParts(THREE, type) {
     paint.push(loft(THREE, rings, (x, y) => police && (y < 0.78 || x > L * 0.3 || x < -L * 0.36) && y < 1.3 ? [0.06, 0.06, 0.07] : [1, 1, 1]));
     // glass: the same loft a hair bigger, only between the belt and the roof edge, only along the greenhouse
     const [g0, g1] = prof.glass;
-    const gl = prof.sections.filter(s => s[0] >= g0 - 0.02 && s[0] <= g1 + 0.02).map(([fx, yb, yt, wbS, wtS]) => ring(fx * L, hw * wbS * 0.985 + 0.012, hw * wtS + 0.012, prof.belt, yt - 0.05, 0.14));
+    const gl = prof.sections.filter(s => s[0] >= g0 - 0.02 && s[0] <= g1 + 0.02).map(([fx, yb, yt, wbS, wtS]) => ring(fx * L, hw * wbS * 0.985 + 0.012, hw * wtS + 0.012, prof.belt, yt + 0.012, 0.16));
     // clip the glass's first and last ring to the slope's real start / end
     if (gl.length >= 2) glass.push(loft(THREE, gl, () => [1, 1, 1], false));
     if (prof.roof) roofPanel(prof.roof);
@@ -115,8 +115,9 @@ export function vehicleParts(THREE, type) {
       detail.push(solid(THREE, new THREE.BoxGeometry(0.16, 0.1, 0.14), TRIM, L * (type === 'van' ? 0.27 : 0.14), prof.belt + 0.05, s * (hw + 0.07)));
       box(detail, L * 0.7, 0.04, 0.02, TRIM, -L * 0.02, 0.5, s * (hw + 0.005));
       // headlamps and tail lamps as shapes
-      lamp(L / 2 - 0.01, type === 'van' || type === 'suv' ? 0.92 : 0.7, s * hw * 0.68, 0.36, 0.13, 0.06, '#e8eef2');
-      lamp(-L / 2 + 0.01, type === 'van' || type === 'suv' ? 1.0 : 0.82, s * hw * 0.72, 0.3, 0.14, 0.06, '#8a1410');
+      lamp(L / 2 + 0.005, type === 'van' || type === 'suv' ? 0.85 : 0.62, s * hw * 0.68, 0.38, 0.13, 0.08, '#e8eef2');
+      lamp(-L / 2 - 0.005, type === 'van' || type === 'suv' ? 0.95 : 0.66, s * hw * 0.7, 0.34, 0.15, 0.08, '#9a1612');
+      lamp(-L / 2 - 0.006, type === 'van' || type === 'suv' ? 0.95 : 0.66, s * hw * 0.42, 0.12, 0.15, 0.07, '#e6e6e6');   // reversing lamp
     }
     const r = type === 'suv' ? 0.38 : type === 'van' ? 0.36 : 0.33;
     wheel(L * 0.32, r, 0.23); wheel(-L * 0.3, r, 0.23);
@@ -125,7 +126,7 @@ export function vehicleParts(THREE, type) {
     // a crew cab with a hood in front, an open bed behind
     const rings = [[-0.06, 0.42, 1.12, 1, 0.97], [0.0, 0.42, 1.88, 1, 0.86], [0.2, 0.42, 1.9, 1, 0.86], [0.3, 0.42, 1.2, 1, 0.97], [0.47, 0.42, 1.14, 1, 0.97], [0.5, 0.45, 1.0, 0.96, 0.92]].map(([fx, yb, yt, a, b]) => ring(fx * L, hw * a, hw * b, yb, yt, 0.14));
     paint.push(loft(THREE, rings));
-    roofPanel([0.0, 0.2, 1.89, 0.86]);
+    roofPanel([0.0, 0.2, 1.92, 0.86]);
     glass.push(loft(THREE, [[0.005, 1.14, 1.84, 0.99, 0.87], [0.19, 1.14, 1.86, 0.99, 0.87], [0.28, 1.14, 1.24, 0.99, 0.96]].map(([fx, yb, yt, a, b]) => ring(fx * L, hw * a + 0.012, hw * b + 0.012, yb, yt, 0.12)), () => [1, 1, 1], false));
     // the bed: floor, sides, tailgate
     box(paint, L * 0.44, 0.08, W, '#ffffff', -L * 0.28, 0.92);

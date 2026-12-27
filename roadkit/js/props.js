@@ -342,6 +342,15 @@ export function buildProps(THREE, items, { atlas, quality = 'high', leafColor = 
   const O = new THREE.Object3D();
   lensUnits.forEach((u, i) => { O.position.set(u.x, u.y, u.z); O.rotation.set(0, yawOf(u.h), 0); O.updateMatrix(); lensMesh.setMatrixAt(i, O.matrix); lensMesh.setColorAt(i, new THREE.Color(0.05, 0.05, 0.05)); });
   if (lensUnits.length) { lensMesh.instanceMatrix.needsUpdate = true; lensMesh.instanceColor.needsUpdate = true; group.add(lensMesh); draws++; }
+  // a soft glow round each lit lens (camera-facing points, a fixed size on screen) so a signal reads from the overview
+  // and at night; dark when the lens is off
+  const haloPos = new Float32Array(lensUnits.length * 3), haloCol = new Float32Array(lensUnits.length * 3);
+  lensUnits.forEach((u, i) => haloPos.set([u.x + Math.cos(u.h) * 0.08, u.y, u.z + Math.sin(u.h) * 0.08], i * 3));
+  const haloGeo = new THREE.BufferGeometry(); haloGeo.setAttribute('position', new THREE.BufferAttribute(haloPos, 3)); haloGeo.setAttribute('color', new THREE.BufferAttribute(haloCol, 3));
+  const haloTex = texture(THREE, 'roadkit-halo', 64, 64, (ctx, w, h) => { const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.3, 'rgba(255,255,255,0.45)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); }, { repeat: false });
+  const halos = new THREE.Points(haloGeo, new THREE.PointsMaterial({ map: haloTex, size: 1.4, sizeAttenuation: true, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+  halos.name = 'signal-halos'; halos.frustumCulled = false; halos.renderOrder = 4;
+  if (lensUnits.length) { group.add(halos); draws++; }
   // walk heads: a hand and a walking figure face each, lit by the sim
   const pedMeshes = ['hand', 'walk'].map(k => {
     const f = atlas.face(k), g = new THREE.PlaneGeometry(0.28, 0.28), uv = g.attributes.uv;
@@ -379,8 +388,9 @@ export function buildProps(THREE, items, { atlas, quality = 'high', leafColor = 
       tmp.copy(on ? COLORS[u.color] : OFF[u.color]);
       if (on) tmp.multiplyScalar(1.4 + night * 1.8);
       lensMesh.setColorAt(i, tmp);
+      if (on) { tmp.multiplyScalar(0.25 + night * 0.25); haloCol.set([tmp.r, tmp.g, tmp.b], i * 3); } else haloCol.fill(0, i * 3, i * 3 + 3);
     });
-    if (lensUnits.length) lensMesh.instanceColor.needsUpdate = true;
+    if (lensUnits.length) { lensMesh.instanceColor.needsUpdate = true; haloGeo.attributes.color.needsUpdate = true; }
     if (fnPed) peds.forEach((p, i) => {
       const s = fnPed(p.item);
       pedMeshes[0].setColorAt(i, tmp.set(s === 'hand' ? 0xff7a1a : 0x141414).multiplyScalar(s === 'hand' ? 1.2 + night : 1));
@@ -401,6 +411,7 @@ export function buildProps(THREE, items, { atlas, quality = 'high', leafColor = 
   // crossing flashers (two per mast, alternating) and gate arms that swing down
   const flashMesh = new THREE.InstancedMesh(new THREE.CircleGeometry(0.15, 14), new THREE.MeshBasicMaterial({ toneMapped: false }), Math.max(1, xFlash.length));
   flashMesh.count = xFlash.length; flashMesh.name = 'crossing-flashers';
+  O.scale.set(1, 1, 1);   // (the light pools above leave O scaled 26 × 26: that drew every flasher as a 7 m pink plank — R6 fix)
   xFlash.forEach((u, i) => { O.position.set(u.x, u.y, u.z); O.rotation.set(0, yawOf(u.h), 0); O.updateMatrix(); flashMesh.setMatrixAt(i, O.matrix); flashMesh.setColorAt(i, new THREE.Color(0.15, 0.02, 0.02)); });
   if (xFlash.length) { group.add(flashMesh); draws++; }
   // gate arms: aluminium tapering from the pivot, 45° red and white reflective stripes about 0.6 m wide, three red

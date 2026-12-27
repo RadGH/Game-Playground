@@ -50,7 +50,7 @@ export function roadMaterial(THREE, name) {
     case 'paint': m = std({ map: T('paintmask2', 64, 256, paintPaintMask, { aniso: 16 }), roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); break;
     case 'decal': m = std({ map: T('decals', 1024, 1024, paintDecals, { repeat: false }), transparent: true, depthWrite: false, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -3 }); break;
     case 'rumble': m = std({ map: T('rumble', 32, 64, (x, w, h) => { x.fillStyle = '#4a4a4c'; x.fillRect(0, 0, w, h); x.fillStyle = '#1f1f21'; x.fillRect(0, 0, w, h * 0.45); x.fillStyle = 'rgba(255,255,255,0.08)'; x.fillRect(0, h * 0.45, w, 2); }), polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -3 }); break;
-    case 'tunnel': m = std({ map: T('tunnel', 256, 256, paintTiles), roughness: 0.45 }); break;
+    case 'tunnel': m = std({ map: T('tunnel2', 256, 256, paintTiles), roughness: 0.45 }); break;
     case 'lamp': m = std({ color: 0xfff1d0, emissive: 0xffe2b0, emissiveIntensity: 1.6, roughness: 0.4 }); break;
     case 'wall': m = std({ map: T('soundwall', 256, 256, paintSoundWall), roughness: 0.9 }); break;
     default: throw new Error('no road material ' + name);

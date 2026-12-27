@@ -59,7 +59,7 @@ export function paintConcretePanel(ctx, w, h, { base = '#8f8b83', seed = 21 } = 
   const r = rng(seed + 1), ph = h / 4;
   for (let k = 0; k < 4; k++) {
     const y0 = k * ph;
-    ctx.fillStyle = `rgba(${r() < 0.5 ? '0,0,0' : '255,250,240'},${0.03 + r() * 0.07})`; ctx.fillRect(0, y0, w, ph);
+    ctx.fillStyle = `rgba(${r() < 0.5 ? '0,0,0' : '255,250,240'},${0.015 + r() * 0.035})`; ctx.fillRect(0, y0, w, ph);
     // broom finish across the lane
     for (let y = y0; y < y0 + ph; y += 2 + r() * 2) { ctx.fillStyle = `rgba(0,0,0,${0.04 + r() * 0.05})`; ctx.fillRect(0, y, w, 1); }
     // a stain, a patch or a crack now and then
@@ -253,7 +253,7 @@ export function paintBark(ctx, w, h) {
 
 /** Tunnel wall tiles (1.2 m repeat): cream glazed tiles, grout, road grime low down. */
 export function paintTiles(ctx, w, h) {
-  grain(ctx, w, h, '#d8d2c2', { n: w * h / 8, spread: 14, size: 1.2, seed: 801, alpha: 0.3 });
+  grain(ctx, w, h, '#b9b3a4', { n: w * h / 8, spread: 14, size: 1.2, seed: 801, alpha: 0.3 });
   const n = 8, cw = w / n;
   for (let i = 0; i <= n; i++) { ctx.fillStyle = 'rgba(60,55,45,0.45)'; ctx.fillRect(i * cw - 1, 0, 2, h); ctx.fillRect(0, i * (h / n) - 1, w, 2); }
   const r = rng(802);

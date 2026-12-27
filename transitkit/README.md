@@ -189,6 +189,16 @@ ops.trains() · ops.signalState() · ops.blockState() · ops.check() → { colli
   a stone shuttle on the industrial line, a tank train). Signals are drawn as masts with a lens (chain signals carry a
   blue band, `js/signal-meshes.js`); the **block overlay** colours every block: its own pale colour when free, amber
   when reserved, red while a train is in it.
+- **R6 look round (2026-12-27):** the network page stands on rolling farmland (gentle swells, the track bed pressed in
+  with `shapeGround`) with Tree Kit woodlots kept two tiles off the track. Signals at full size: a 5.5 m galvanised
+  mast with a ladder and a concrete foot, a round black target 0.9 m across, a hooded lens and a glow (points of a fixed
+  size on screen, so they read from the overview); `ops.signalState()` now also gives **yellow** (the block past the
+  signal is free but every signal out of it is red). The block overlay is twice as wide and raised clear of the rails.
+  Freight cars (`trains.js` `freightDetail`, only `kind: 'freight'`): three-piece trucks with wheels on the rails,
+  couplers and draft gear, end ladders, a brake wheel; hoppers with outside ribs, discharge bays and the load heaped in
+  the top; tank cars with a walkway, dome and end platforms; boxcars with posts, door tracks and a plug door; a six-axle
+  road diesel (two three-axle trucks, fuel tank, walkway handrails, radiator fans, exhaust stack, headlight and ditch
+  lights). Railbloom's freight trains get the same detail; its tests (69) pass.
 - **Level crossings:** the Road Kit lays a line through its demo (`roadkit/js/rail.js`): the rail heads pressed to the
   road's height, crossing panels, signal masts with flashers and gates, advance warning signs; road traffic stops while
   a train is near.
@@ -259,6 +269,7 @@ high-speed line through the ridge, a hyperloop on pylons — seven lines running
 
 ## History
 
+- **2026-12-27 R6** — look round: freight detail, full-size signals with yellow, rolling ground + woodlots on the network page.
 - **2026-12-27 R4** — `blocks.js` (blocks, rail / chain signals, reservations, schedules, run-round, passing), `rail-demo.js`, `signal-meshes.js`, `network.html`, the hopper wagon; tests `tests/blocks.test.mjs` (5).
 
 - **2026-12-22** — First version, for Railbloom R2 (Claude helper): everything above.

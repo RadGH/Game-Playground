@@ -76,7 +76,7 @@ uniform vec4 pA[${MAXP}]; uniform vec4 pB[${MAXP}]; uniform int pN;`).replace('v
   };
   groundMat.customProgramCacheKey = () => 'roadkit-ground-portals';
   const ground = new THREE.Mesh(geo, groundMat);
-  ground.receiveShadow = true; ground.name = 'ground';
+  ground.receiveShadow = true; ground.castShadow = true; ground.name = 'ground';   // hills shade the tunnels under them (R6)
   scene.add(ground);
   const tmp = new THREE.Color();
   const C = { grass: new THREE.Color('#6d8b45'), lush: new THREE.Color('#5a7d3c'), dry: new THREE.Color('#a49a62'), rock: new THREE.Color('#8b8478'), sand: new THREE.Color('#c9b88a'), bank: new THREE.Color('#6b6248'), earth: new THREE.Color('#8b7558'), mow: new THREE.Color('#7f9b52') };
@@ -167,7 +167,7 @@ uniform vec4 pA[${MAXP}]; uniform vec4 pB[${MAXP}]; uniform int pN;`).replace('v
       const back = chase.dist, h = chase.h + chase.look;
       const tx = chase.x - Math.cos(h) * back, tz = chase.z - Math.sin(h) * back;
       const ty = chase.y + chase.eye + Math.sin(chase.pitch) * back;
-      const gy = Math.max(chase.y + 1.2, drawnAt(tx, tz) + 1.2);
+      const gT = drawnAt(tx, tz), gy = gT > chase.y + 4 ? chase.y + 1.2 : Math.max(chase.y + 1.2, gT + 1.2);   // under a hill = in a tunnel: stay low
       if (!chase.cam) chase.cam = new THREE.Vector3(tx, Math.max(ty, gy), tz);
       chase.cam.lerp(new THREE.Vector3(tx, Math.max(ty, gy), tz), 0.18);
       camera.position.copy(chase.cam);

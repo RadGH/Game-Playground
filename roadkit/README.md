@@ -16,7 +16,13 @@ country at grade: crossing panels, signal masts with flashing lights and gates, 
 train passes (the signalled rail network itself is in the Transit Kit: `../transitkit/network.html`). R5: drive a car
 (Drive Kit's arcade car, on the road surface) or walk the sidewalks from a third-person camera; top-down with zoom and
 tilt to straight down; day / dusk / night, wet roads; the Graphics menu with a frame-time readout; a look pass at real
-sizes (it found bridge abutments and pier caps floating in the sky — a height given twice — now fixed). Sandbox experiment, not published.
+sizes (it found bridge abutments and pier caps floating in the sky — a height given twice — now fixed). R6 (look round
+before the owner's first look): shaped vehicle bodies with glass, wheels in arches, trim and lamps, believable US
+colours; green guide signs with shields, arrows, EXIT tabs and EXIT ONLY panels, lit at night; tunnel portals cut into
+the hill (headwall with name plate, wing walls, the ground kept off the opening); street-name sign backs no longer
+fly across the map; striped gate arms across their own lanes; Tree Kit street trees; suburban houses, main-street
+shops and strip malls with parking lots; darker weathered freeway concrete; full-size signals with glows; brighter
+nights (headlights, lamp pools, lit signs). Sandbox experiment, not published.
 **Play:** `http://localhost:8401/roadkit/` (dev). `?demo=0` starts empty, `?kind=avenue` picks a kind, `?cam=overhead`
 or `?cam=chase`, `?at=900,800` looks at a spot, `?time=0.9` (0..1, 0.5 = noon), `?scene=interchanges` (the gallery: one of each
 interchange on open ground; `&ic=stack` starts at one).
@@ -177,6 +183,25 @@ Transit Kit's track, stations and trains scaled ×16.
 | `createSignAtlas(THREE)` | Every sign face painted in code on one growing atlas (stop, all-way, yield, speed, one-way, no left, do not enter, school, bus, route markers, interstate-style shields with invented numbers, street-name blades, guide signs, crossbucks…). |
 | `roadMaterial(THREE, name)` | Shared materials: asphalt (grain, cracks, tar snakes; wheel paths darker by vertex colour), concrete panels, sidewalk slabs, curb, grass, gravel, dirt, deck, barrier, paint (worn), decals (patches, cuts, manholes, drains, oil stains). |
 
+## The look round (R6)
+
+| Point | What changed | Where |
+|---|---|---|
+| Vehicles | Lofted bodies (hood, raked windscreen, roof, boot; SUV, van, pickup bed, bus, box truck, semi cab + trailer), separate dark reflective glass, wheels with tyres, rims and hubs under black arch lips, bumpers, grille, plate, mirrors, lamps as shapes, police light bar. Paint weighted like a US car park (white, silver, grey, black, then blue, red, a few others). Three instanced meshes per kind (paint, detail, glass) sharing one matrix buffer; a small sky cube for reflections. | `js/carbody.js`, `js/vehicles.js` |
+| Guide signs | Their own 4096 × 2048 picture so dozens fit readable: route shield + direction word, destination lines, lane arrows, EXIT ONLY band with its arrow, aluminium tray, stiffeners and a light bar; signs glow a little at night (retroreflective), guide signs more (lit). | `js/signs.js` `drawGuide`, `js/props.js` `signFace` |
+| Tunnels | Headwall with the arched opening cut through it, a raised band, coping, pilasters, stepped wing walls, a bronze name plate; the ground keeps the tube covered (`shape.js` portals + "over" points) and is not drawn inside an opening (a discard volume in the ground shader, `view.js`); the hill casts shadows into the tube; the chase camera stays low under a hill. | `js/structures.js`, `js/shape.js`, `js/view.js`, `js/furniture.js` |
+| Floating rectangles | The street-name signs on signal arms cloned their back AFTER `place()` had moved the front, so each back was turned about the world origin and flung up to 45 m high off the map. Cloned first now; a scan of every mesh vertex above the ground / road finds none. | `js/props.js` |
+| Crossing gates | The light pools left the shared scratch object scaled 26 × 26, so every crossing flasher drew as a 7 m pink plank: reset. Gate arms: tapered, 45° red / white stripes 0.6 m, three lamps (tip steady, two flashing), counterweight, a mechanism cabinet on the approach side; flashers face both ways and alternate. | `js/props.js` |
+| Trees | Street and median trees are Tree Kit trees (maple, oak, beech, birch), planted async through `makeForest`; code trees only if the Tree Kit fails to load. | `js/page.js` |
+| Buildings | `town.js` rewritten: suburban houses (lap siding in nine colours, shuttered windows, porch, attached garage + driveway, shingled gables, chimney), main-street buildings (storefront bays, lettered sign band, striped awning, brick or stucco upper floors, cornice, rooftop unit), strip malls behind parking lots with painted stalls. One atlas painted in code + a lit-window twin. | `js/town.js`, `js/paint.js` `paintTownAtlas` |
+| Concrete | Panel texture four panels tall (no 5 m repeat), darker base, stains, patches, cracks, dark sealed joints, polished wheel paths, a drip line; lane paint less worn, 16× anisotropic. | `js/paint.js`, `js/meshes.js`, `js/build.js` |
+| Rail page | See the Transit Kit README (R6): rolling ground with Tree Kit woodlots, full-size signals with ladders, hooded lenses and glows (red / yellow / green), trucks + couplers + detail on every freight car, a six-axle road diesel, a wider block overlay. | `../transitkit/` |
+| Night | Brighter, wider lamp pools; headlight beams and tail lights brighter; lit sign faces; signal glows. | `js/props.js`, `js/vehicles.js` |
+| Signals | 12-inch lenses with 26 cm visors, backplates with a 6 cm retroreflective yellow border, glows round lit lenses. | `js/props.js` |
+| Poles | Thin round things (poles, masts, posts) cast shadows but no longer receive them: a 12 cm shadow texel shaded them black all over. | `js/props.js` |
+
+Pictures: `shots/r6-before-*.jpg` (earlier rounds' shots of the same things) and `shots/r6-after-*.jpg`.
+
 ## Review page
 
 `index.html` + `js/page.js` + `js/view.js` (renderer, sky and time of day, the demo ground pressed to the roads, water,
@@ -243,6 +268,7 @@ valley) with `js/demo.js` (the town laid road by road through `net.addRoad`) and
 
 ## History
 
+- **2026-12-27 R6** — the look round (table above).
 - **2026-12-27 R5** — drive (arcade car) and walk cameras, wet roads, the Graphics menu's settings object for tests, the look pass (floating abutments / pier caps fixed, car and tree shapes, phone driving layout).
 - **2026-12-27 R4** — level crossings with the Transit Kit's new signalled network.
 - **2026-12-27 R3** — the lane graph, IDM + MOBIL traffic, signals, stops, roundabouts, routing, vehicles, pedestrians, congestion overlay, the worker.

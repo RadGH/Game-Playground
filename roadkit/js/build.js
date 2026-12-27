@@ -234,14 +234,14 @@ export function buildEdge(B, net, e, ends = {}) {
     ribbon(B.get(key), fr, offs, {
       dy: dyBand, dyOf: swaleDy, uv: key === 'panel' ? 'road' : key === 'walk' ? 'road' : key === 'curb' ? 'road' : 'world',
       us: key === 'panel' ? b.w : key === 'walk' ? 1.5 : key === 'curb' ? 1 : key === 'dirt' ? 8 : key === 'grass' || key === 'gravel' ? 6 : 12,
-      vs: key === 'panel' ? 5 : key === 'walk' ? 1.5 : key === 'curb' ? 2 : key === 'dirt' ? 8 : key === 'grass' || key === 'gravel' ? 6 : 12,
+      vs: key === 'panel' ? 20 : key === 'walk' ? 1.5 : key === 'curb' ? 2 : key === 'dirt' ? 8 : key === 'grass' || key === 'gravel' ? 6 : 12,
       u0: b.o0, colOf,
     });
     // median nose: the road fills the gap between the junction and the median's end
     if (medianish(b)) {
       const fill = top ? 'asphaltTop' : (K.surface === 'concrete' ? 'panel' : 'asphalt');
       for (const [a, z] of [[s0, Math.max(s0, nA)], [Math.min(s1, e.length - nB), s1]]) {
-        if (z - a > 0.2) ribbon(B.get(fill), rowsOf(e, a, z).map(s => frame(e, s)), [b.o0, b.o1], { us: fill === 'panel' ? b.w : 12, vs: fill === 'panel' ? 5 : 12, uv: fill === 'panel' ? 'road' : 'world', u0: b.o0 });
+        if (z - a > 0.2) ribbon(B.get(fill), rowsOf(e, a, z).map(s => frame(e, s)), [b.o0, b.o1], { us: fill === 'panel' ? b.w : 12, vs: fill === 'panel' ? 20 : 12, uv: fill === 'panel' ? 'road' : 'world', u0: b.o0 });
       }
       if (b.type === 'median' && b.surface !== 'swale') {
         for (const s of [Math.max(s0, nA), Math.min(s1, e.length - nB)]) {

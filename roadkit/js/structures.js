@@ -214,21 +214,51 @@ export function buildTunnel(B, net, e, span, { portals = [true, true] } = {}) {
     const f = frame(e, s), f2 = frame(e, s + 3.6);
     for (const o of [mid - 2.4, mid + 2.4]) { beam(S, pt(f, o, H + rise - 1.1), pt(f2, o, H + rise - 1.1), 1.1, 1.1); beam(S, pt(f, o, H + rise - 0.4), pt(f, o, H + rise + 0.3), 0.1, 0.1); }
   }
-  // portals: a concrete face with a lintel and wing walls, the hill behind
+  // portals: a concrete headwall with the arched opening cut through it, a raised band round the opening, a coping
+  // along the top, pilasters at the ends and wing walls that step down along the cutting's slopes. The ground keeps
+  // the hill over the tube (shape.js) and is not drawn inside the opening (view.js), so the road runs into the tube.
+  const W = D, WW = B.get('wall');
   [span.s0, span.s1].forEach((s, i) => {
     if (!portals[i]) return;
-    const f = frame(e, s), dir = i === 0 ? -1 : 1, fo = frame(e, s + dir * 0.8);
-    const top = H + rise + 2.6;
-    beam(D, pt(f, L - 1.4, top - 1.1), pt(f, R + 1.4, top - 1.1), 1.2, 2.2, { uvs: 4 });             // lintel
-    for (const o of [L - 0.9, R + 0.9]) beam(D, pt(f, o, -1), pt(f, o, top), 1.4, 1.6, { uvs: 4 });   // pillars
-    beam(D, pt(fo, L - 2.2, top + 0.15), pt(fo, R + 2.2, top + 0.15), 1.6, 0.5, { uvs: 4 });          // coping standing proud
-    // wing walls angled back into the hill
-    for (const [o, side] of [[L - 1.4, -1], [R + 1.4, 1]]) {
-      const ff = frame(e, s + dir * 10);
-      beam(D, pt(f, o, top * 0.5), pt(ff, o + side * 6, top * 0.25), 0.7, top * 0.9, { uvs: 4 });
+    const dir = i === 0 ? -1 : 1;                         // −1: outside is toward smaller s
+    const f = frame(e, s), top = H + rise + 2.4, ext = 6.5, thick = 1.0;
+    // the face: a ring of quads from the opening's outline out to a rectangle, front and back, and its edges
+    const outer = [[L - ext, -1.2], [L - ext, top]];
+    for (let k = 1; k < 8; k++) outer.push([L + w * k / 8, top]);
+    outer.push([R + ext, top], [R + ext, -1.2]);
+    const inner = prof.map(([o, y], k) => [o, k === 0 || k === prof.length - 1 ? -1.2 : y]);
+    for (const [ds, flip] of [[dir * -0.15, false], [dir * thick, true]]) {
+      const ff = frame(e, s + ds);
+      const base = W.p.length / 3;
+      for (let k = 0; k < inner.length; k++) { const p = pt(ff, inner[k][0], inner[k][1]), q = pt(ff, outer[k][0], outer[k][1]); vtx(W, ...p, inner[k][0] / 3, inner[k][1] / 3); vtx(W, ...q, outer[k][0] / 3, outer[k][1] / 3); }
+      for (let k = 0; k + 1 < inner.length; k++) {
+        const a0 = base + k * 2, a1 = a0 + 2;
+        void flip; W.i.push(a0, a0 + 1, a1 + 1, a0, a1 + 1, a1, a0, a1 + 1, a0 + 1, a0, a1, a1 + 1);   // both sides
+      }
     }
-    // the face above the mouth up into the hillside (so the opening reads as a hole in rock)
-    beam(D, pt(f, L - 1.4, top + 2.5), pt(f, R + 1.4, top + 2.5), 0.9, 5, { uvs: 4 });
+    // the reveal: the opening's edge through the wall's thickness (faces toward the road)
+    { const f0 = frame(e, s + dir * -0.15), f1 = frame(e, s + dir * thick); const base = W.p.length / 3;
+      for (let k = 0; k < inner.length; k++) { vtx(W, ...pt(f0, inner[k][0], inner[k][1]), k / 3, 0); vtx(W, ...pt(f1, inner[k][0], inner[k][1]), k / 3, 0.4); }
+      for (let k = 0; k + 1 < inner.length; k++) { const a0 = base + k * 2; W.i.push(a0, a0 + 2, a0 + 3, a0, a0 + 3, a0 + 1, a0, a0 + 3, a0 + 2, a0, a0 + 1, a0 + 3); } }
+    // a raised band round the arch, a coping along the top, pilasters at the ends
+    const fb = frame(e, s + dir * -0.35);
+    for (let k = 1; k + 2 < prof.length; k++) { const [o0, y0] = prof[k], [o1, y1] = prof[k + 1], n0 = k === 1 ? 0 : 0.5, n1 = k + 2 === prof.length - 1 ? 0 : 0.5; beam(D, pt(fb, o0 - (k === 1 ? 0.55 : 0), y0 + n0), pt(fb, o1 + (k + 2 === prof.length - 1 ? 0.55 : 0), y1 + n1), 0.45, 1.0, { uvs: 4 }); }
+    for (const o of [L - 0.55, R + 0.55]) beam(D, pt(fb, o, -0.5), pt(fb, o, H + 0.2), 0.45, 1.0, { uvs: 4 });
+    const fc = frame(e, s + dir * (thick / 2 - 0.3));
+    beam(D, pt(fc, L - ext - 0.3, top + 0.25), pt(fc, R + ext + 0.3, top + 0.25), thick + 0.9, 0.5, { uvs: 4 });
+    for (const o of [L - ext + 0.4, R + ext - 0.4]) beam(D, pt(fb, o, -1.2), pt(fb, o, top), 0.5, 0.9, { uvs: 4 });
+    // wing walls: from the headwall's ends out along the cutting, stepping down with its slopes
+    for (const side of [-1, 1]) {
+      const o0 = side < 0 ? L - ext : R + ext;
+      for (let k = 0; k < 4; k++) {
+        const s0 = s + dir * (-0.3 - k * 4.2), s1 = s + dir * (-0.3 - (k + 1) * 4.2);
+        const fa = frame(e, s0), fz = frame(e, s1), oa = o0 + side * k * 1.6, oz = o0 + side * (k + 1) * 1.6, ht = top * (1 - k * 0.24);
+        beam(WW, pt(fa, oa, ht / 2 - 1.2), pt(fz, oz, ht / 2 - 1.2), 0.7, ht + 2.4, { uvs: 4 });
+        beam(D, pt(fa, oa, ht + 0.05), pt(fz, oz, ht + 0.05), 0.95, 0.3, { uvs: 4 });
+      }
+    }
+    // the tube's lining starts dark grey and the first metres are washed with light (the threshold lights)
+    for (const o of [L + 0.6, R - 0.6]) for (let k = 0; k < 6; k++) { const ff = frame(e, s - dir * (3 + k * 3)); beam(Lp, pt(ff, o, H - 0.4), pt(frame(e, s - dir * (4.4 + k * 3)), o, H - 0.4), 0.25, 0.22); }
   });
 }
 

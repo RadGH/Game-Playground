@@ -4,16 +4,18 @@
 //   const V = createVehicleLayer(THREE, scene)    V.update(poses, count, { night, time })   V.peds(list)
 import { mergeGeometries } from '../../vendor/three/addons/utils/BufferGeometryUtils.js';
 import { VEHICLE_TYPES, VEHICLES } from './traffic.js';
+import { vehicleParts, carMaterials } from './carbody.js';
 
 const PAINT = {
-  car: ['#e8e8e4', '#b9bcbf', '#1d1f22', '#5d6268', '#23344f', '#8e1f1f', '#c9b79a', '#2f4a3a'],
-  suv: ['#f0f0ec', '#a7abae', '#141517', '#46494d', '#2c3e5c', '#6b1d1d', '#5c4a36', '#384d40'],
-  pickup: ['#eeeeea', '#9ea3a7', '#18191b', '#7a2420', '#2b3b54', '#4d5a3a', '#8c7a5b', '#3e4246'],
-  van: ['#f2f2ee', '#c4c6c8', '#2a3c58', '#d9d2bc'],
-  bus: ['#e9ebe6', '#2d5f8a'],
-  box: ['#f2f2ee', '#d8d4c6', '#c94f2a'],
-  semi: ['#b71f1f', '#e8e8e2', '#1f3e6e', '#2a2a2c'],
-  police: ['#f4f4f0'],
+  // weighted like a US car park: white, silver, grey and black lead, then blue and red, a few browns / greens / tans
+  car: ['#ecece8', '#ecece8', '#b8bcc0', '#b8bcc0', '#7d8288', '#5c6167', '#1f2124', '#2b4a78', '#1f3550', '#9c1f1f', '#6e1a22', '#c9bfa8', '#3f5a48', '#d8d3c4', '#8a8f94', '#e2e2de'],
+  suv: ['#f0f0ec', '#f0f0ec', '#a9adb1', '#6f747a', '#1a1b1d', '#2c4568', '#7b1c1c', '#5e4b38', '#435a4b', '#c8c2b0', '#4c5258', '#dedcd6'],
+  pickup: ['#f2f2ee', '#f2f2ee', '#a0a5aa', '#5f646a', '#1a1b1d', '#8b2420', '#284066', '#5b6a45', '#9a856a', '#b9b3a4'],
+  van: ['#f4f4f0', '#f4f4f0', '#f4f4f0', '#c6c8ca', '#2b3e5c', '#d8d1bc'],
+  bus: ['#f2c21a'],
+  box: ['#f6f6f2', '#f6f6f2', '#e9e6dc', '#c0c3c6'],
+  semi: ['#f4f4f0', '#a12720', '#1f3e74', '#2a2b2d', '#e4e2d8', '#3e6a44', '#c9ccd0'],
+  police: ['#f4f4f2'],
 };
 
 function part(THREE, geo, col, x = 0, y = 0, z = 0) { const g = geo.toNonIndexed(); g.translate(x, y, z); const n = g.attributes.position.count, c = new Float32Array(n * 3), cc = new THREE.Color(col); for (let i = 0; i < n; i++) { c[i * 3] = cc.r; c[i * 3 + 1] = cc.g; c[i * 3 + 2] = cc.b; } g.setAttribute('color', new THREE.BufferAttribute(c, 3)); g.deleteAttribute('uv'); return g; }
@@ -78,11 +80,14 @@ export function createVehicleLayer(THREE, scene, { max = 600 } = {}) {
   scene.add(group);
   const meshes = {}, counts = {};
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.35 });
+  const CM = carMaterials(THREE), extra = {};
   for (const t of VEHICLE_TYPES) {
-    const m = new THREE.InstancedMesh(vehicleGeometry(THREE, t), mat, max);
+    const P = vehicleParts(THREE, t);
+    const m = new THREE.InstancedMesh(P.paint, CM.paint, max);
     m.count = 0; m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; m.name = 'veh-' + t;
     m.setColorAt(0, new THREE.Color(1, 1, 1));
     group.add(m); meshes[t] = m;
+    extra[t] = [[P.detail, CM.detail, true], [P.glass, CM.glass, false]].map(([geo, mt, sh]) => { const x = new THREE.InstancedMesh(geo, mt, max); x.count = 0; x.castShadow = sh; x.receiveShadow = true; x.frustumCulled = false; x.instanceMatrix = m.instanceMatrix; group.add(x); return x; });
   }
   // lamps: four per vehicle (rear left / right, front left / right)
   const lampGeo = new THREE.PlaneGeometry(1, 1);
@@ -125,20 +130,20 @@ export function createVehicleLayer(THREE, scene, { max = 600 } = {}) {
       for (const s of [-1, 1]) {
         const ind = turn !== 0 && Math.sign(turn) === s && blink;
         C.setRGB(0.35, 0.03, 0.02);
-        if (night > 0.3) C.setRGB(0.9, 0.08, 0.05);
+        if (night > 0.3) C.setRGB(1.6, 0.1, 0.06);
         if (brake) C.setRGB(2.4, 0.15, 0.08);
         if (ind) C.setRGB(2.2, 1.1, 0.05);
-        put(-P.len / 2 - 0.03, rearY, s * (P.w / 2 - 0.25), 0.34, 0.16, C, -1);
+        put(-P.len / 2 - 0.03, rearY, s * (P.w / 2 - 0.25), 0.38, 0.18, C, -1);
         C.setRGB(0.55, 0.55, 0.5);
-        if (night > 0.3) C.setRGB(2.6, 2.5, 2.2);
+        if (night > 0.3) C.setRGB(4, 3.8, 3.3);
         if (ind) C.setRGB(2.2, 1.1, 0.05);
         put(P.len / 2 + 0.03, frontY, s * (P.w / 2 - 0.3), 0.3, 0.14, C, 1);
       }
-      if (night > 0.3 && pi < max) { O.position.set(x + ch * (P.len / 2 + 9), y + 0.08, z + sh * (P.len / 2 + 9)); O.rotation.set(0, -h, 0); O.scale.set(16, 1, 7); O.updateMatrix(); pools.setMatrixAt(pi++, O.matrix); }
+      if (night > 0.3 && pi < max) { O.position.set(x + ch * (P.len / 2 + 9), y + 0.08, z + sh * (P.len / 2 + 9)); O.rotation.set(0, -h, 0); O.scale.set(20, 1, 8); O.updateMatrix(); pools.setMatrixAt(pi++, O.matrix); }
     }
-    for (const t of VEHICLE_TYPES) { const m = meshes[t]; m.count = counts[t]; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+    for (const t of VEHICLE_TYPES) { const m = meshes[t]; m.count = counts[t]; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; for (const x of extra[t]) x.count = counts[t]; }
     lamps.count = li; lamps.instanceMatrix.needsUpdate = true; if (lamps.instanceColor) lamps.instanceColor.needsUpdate = true;
-    pools.count = pi; pools.instanceMatrix.needsUpdate = true; pools.material.opacity = 0.45 * night;
+    pools.count = pi; pools.instanceMatrix.needsUpdate = true; pools.material.opacity = 0.7 * night;
   }
   function setPeds(list, time = 0) {
     const n = Math.min(300, list.length);

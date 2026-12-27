@@ -3,6 +3,8 @@
 //   const S = shapeGround(net, { geos })     S.heightAt(x, z, h)  ground height h moved to sit just under the roads
 //                                            (flat under a road and its sidewalks, cuttings and embankments blending out
 //                                            at 1 : 1.8; untouched under bridges and over tunnels)
+//                                            S.portals → [{ x, z, y, h, dir, L, R, top }] tunnel mouths (dir +1: the tube runs on
+//                                            along h; L / R the opening's offsets, top its height over the road)
 //   const Q = surfaceQuery(net, groundAt)    Q.at(x, z) → { y, on: 'road'|'walk'|'ground', edge?, s?, o? }  (the top surface)
 //                                            Q.near(x, z, r) → edges whose samples are within r
 const SURF = new Set(['ground', 'cut', 'fill']);
@@ -24,6 +26,29 @@ export function shapeGround(net, { geos = null, bed = 0.12, slope = 0.55, pad = 
       const p = e.pts[i];
       add({ x: p.x, z: p.z, y: e.ys[i] - bed, half, hx: Math.cos(p.heading), hz: Math.sin(p.heading), seg: 1.1 });
     }
+  }
+  // tunnels: the hill is kept over the tube (a road's cutting must not dig a trench over it), and each portal is listed
+  // so the drawn ground can leave the mouth open (view.js discards ground inside the opening)
+  const over = [], portals = [];
+  for (const e of net.edges()) {
+    const tun = (e.spans || []).filter(sp => sp.kind === 'tunnel');
+    if (!tun.length) continue;
+    const L = e.sec.left - 0.6, R = e.sec.right + 0.6, w = R - L, top = 5.6 + Math.min(3.2, w * 0.18) + 2.4;
+    for (let i = 0; i < e.pts.length; i++) {
+      if (e.kinds[i] !== 'tunnel') continue;
+      const p = e.pts[i], prev = e.pts[Math.max(0, i - 1)], next = e.pts[Math.min(e.pts.length - 1, i + 1)];
+      over.push({ x: p.x, z: p.z, y: e.ys[i] + top, half: e.sec.half + pad, hx: Math.cos(p.heading), hz: Math.sin(p.heading), seg: Math.max(0.6, Math.hypot(next.x - prev.x, next.z - prev.z) / 4 + 0.05) });
+    }
+    for (const sp of tun) for (const [s0, dir] of [[sp.s0, 1], [sp.s1, -1]]) {
+      if (s0 < 0.5 || s0 > e.length - 0.5) continue;
+      const q = net.pointAt(e, s0);
+      portals.push({ x: q.x, z: q.z, y: q.y, h: q.heading, dir, L, R, top });
+    }
+  }
+  const overCells = new Map();
+  for (const p of over) {
+    const reach = p.half + p.seg + maxRise / slope;
+    for (let i = Math.floor((p.x - reach) / CELL); i <= Math.floor((p.x + reach) / CELL); i++) for (let j = Math.floor((p.z - reach) / CELL); j <= Math.floor((p.z + reach) / CELL); j++) { const k = key(i, j); let l = overCells.get(k); if (!l) overCells.set(k, l = []); l.push(p); }
   }
   for (const n of net.nodes()) {
     if (n.legs < 2) continue;
@@ -52,9 +77,17 @@ export function shapeGround(net, { geos = null, bed = 0.12, slope = 0.55, pad = 
     idx.sort((a, b) => near[b] - near[a]);
     let out = h;
     for (const k of idx) { const w = near[k + 1], y = near[k + 2]; out = Math.min(y + w, Math.max(y - w, out)); }
+    // over a tunnel: never lower than the tube's top (falling away at the cutting's slope beside it)
+    const ol = overCells.get(key(Math.floor(x / CELL), Math.floor(z / CELL)));
+    if (ol) for (const p of ol) {
+      const ox = x - p.x, oz = z - p.z, al = ox * p.hx + oz * p.hz;
+      if (Math.abs(al) > p.seg) continue;
+      const d = Math.abs(ox * -p.hz + oz * p.hx), lift = p.y - Math.max(0, d - p.half) * slope;
+      if (lift > out) out = lift;
+    }
     return out;
   }
-  return { heightAt, touches: (x0, z0, x1, z1) => { for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j++) if (cells.has(key(i, j))) return true; return false; } };
+  return { heightAt, portals, touches: (x0, z0, x1, z1) => { for (let i = Math.floor(x0 / CELL); i <= Math.floor(x1 / CELL); i++) for (let j = Math.floor(z0 / CELL); j <= Math.floor(z1 / CELL); j++) if (cells.has(key(i, j))) return true; return false; } };
 }
 
 /** The top surface at a point: a road deck / junction, a sidewalk, or the ground. */

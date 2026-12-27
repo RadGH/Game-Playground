@@ -28,7 +28,9 @@ import { planRoad, sampleRoad } from './curve.js';
 import { buildTown } from './town.js';
 import { buildLaneGraph } from './lanes.js';
 import { createTraffic } from './traffic.js';
-import { createVehicleLayer, vehicleGeometry, walkerGeometry } from './vehicles.js';
+import { createVehicleLayer, walkerGeometry } from './vehicles.js';
+import { vehicleGroup } from './carbody.js';
+import { makeForest } from '../../treekit/js/kit.js';
 import { createCar } from '../../drivekit/js/arcade.js';
 
 const $ = id => document.getElementById(id);
@@ -66,17 +68,36 @@ const atlas = createSignAtlas(THREE);
 const layer = createRoadLayer(THREE, net);
 scene.add(layer.group);
 let props = null, town = null, surface = null;
+// ---------------------------------------------------------------- street trees (Tree Kit): the kinds a US city plants
+let streetTrees = null, treeTicket = 0, treeKitFailed = false;
+const STREET_TREES = ['maple', 'oak', 'beech', 'maple', 'birch', 'oak'];
+async function plantStreetTrees(items) {
+  const my = ++treeTicket;
+  const list = items.filter(it => it.type === 'tree').map(it => ({
+    id: it.kind === 'median' ? (it.seed % 2 ? 'oak' : 'maple') : STREET_TREES[it.seed % STREET_TREES.length],
+    x: it.x, z: it.z, y: it.y - 0.15, rot: it.h, h: (it.kind === 'median' ? 12.5 : 10.5) * (it.size || 1),
+  }));
+  const drop = () => { if (streetTrees) { scene.remove(streetTrees.group); streetTrees.dispose(); streetTrees = null; } };
+  if (!list.length) { drop(); return; }
+  try {
+    const f = await makeForest(list, { quality: settings.preset === 'low' ? 'low' : 'medium', shadows: settings.shadows !== 'off', cell: 160, vary: 0.6 });
+    if (my !== treeTicket) { f.dispose(); return; }
+    drop(); streetTrees = f; f.group.name = 'street-trees'; scene.add(f.group);
+  } catch (err) { console.warn('Tree Kit trees failed; drawing code trees', err); treeKitFailed = true; refresh({ ground: false }); }
+}
 const lag = createLagMeter(null, { renderer });
 
 const state = { icType: 'diamond', tool: 'lay', kind: KIND_ORDER.includes(params.get('kind')) ? params.get('kind') : 'street', lanes: {}, drag: null, cam: 'top', time: 0.42, signalsT: 0 };
 
 function refresh({ ground = true } = {}) {
   const r = layer.sync();
-  if (ground) { const rs = railShaper(), road = shapeGround(net, { geos: layer.geos }); view.setShaper(rs ? { heightAt: (x, z, h) => rs.heightAt(x / TILE, z / TILE, road.heightAt(x, z, h) / TILE) * TILE } : road); }
+  if (ground) { const rs = railShaper(), road = shapeGround(net, { geos: layer.geos }); view.setShaper(rs ? { heightAt: (x, z, h) => rs.heightAt(x / TILE, z / TILE, road.heightAt(x, z, h) / TILE) * TILE, portals: road.portals } : road); }
   surface = surfaceQuery(net, view.drawnAt, { geos: layer.geos });
   if (props) { scene.remove(props.group); props.group.traverse(o => o.geometry?.dispose()); }
   const items = placeFurniture(net, layer.geos, { seed: 3, school: ['Fenwick Road'], ends: layer.ends, crossings: rail.crossings });
-  props = buildProps(THREE, items.filter(it => settings.trees || it.type !== 'tree'), { atlas, quality: settings.preset === 'low' ? 'low' : 'high' });
+  // street trees come from the Tree Kit (planted async); the code trees only if it ever fails to load
+  props = buildProps(THREE, items.filter(it => it.type !== 'tree' || (settings.trees && treeKitFailed)), { atlas, quality: settings.preset === 'low' ? 'low' : 'high' });
+  plantStreetTrees(settings.trees && !treeKitFailed ? items : []);
   props.group.visible = settings.props;
   scene.add(props.group);
   props.setNight(view.env.night);
@@ -508,9 +529,7 @@ const carWorld = {
   bounds: [5, 5, T.size - 5, T.size - 5],
 };
 function makeCarMesh() {
-  const g = new THREE.Group();
-  const m = new THREE.Mesh(vehicleGeometry(THREE, 'car'), new THREE.MeshStandardMaterial({ vertexColors: true, color: 0x9b2a2a, roughness: 0.3, metalness: 0.45 }));
-  m.rotation.y = 0; m.castShadow = true; g.add(m); g.name = 'player-car';
+  const g = vehicleGroup(THREE, 'car', '#8e1c1c'); g.name = 'player-car';
   return g;
 }
 function placeCarOnRoad() {
@@ -741,4 +760,5 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+window.__rk.trees = () => streetTrees?.stats || null;
 window.__rk.ready = true;

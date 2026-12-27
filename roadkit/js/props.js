@@ -42,8 +42,14 @@ export function buildProps(THREE, items, { atlas, quality = 'high', leafColor = 
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) ? f.u1 : f.u0, uv.getY(i) ? f.v1 : f.v0);
     const back = front.clone();
     back.rotateY(Math.PI); back.translate(0, 0, -0.012);
-    add('sign', place(front, x, y, z, yawOf(h)));
+    add(f.big ? 'signBig' : 'sign', place(front, x, y, z, yawOf(h)));
     add('signBack', place(back, x, y, z, yawOf(h)));
+    if (f.big) {
+      // a real guide panel: an aluminium tray behind the face, horizontal stiffeners on the back, and a light bar below
+      add('pole', place(box(w + 0.04, hh + 0.04, 0.08), x - Math.cos(h) * 0.05, y, z - Math.sin(h) * 0.05, yawOf(h)), '#b8bcbe');
+      for (const dy of [-0.32, 0.32]) add('pole', place(box(w * 0.98, 0.12, 0.1), x - Math.cos(h) * 0.14, y + dy * hh, z - Math.sin(h) * 0.14, yawOf(h)), '#9ea3a5');
+      for (const dx of [-0.3, 0, 0.3]) { const lx = Math.cos(h + Math.PI / 2) * dx * w, lz = Math.sin(h + Math.PI / 2) * dx * w; add('mast', place(box(0.08, 0.08, 0.5), x + lx + Math.cos(h) * 0.25, y - hh / 2 - 0.1, z + lz + Math.sin(h) * 0.25, yawOf(h)), '#7d8285'); add('lampless', place(box(0.5, 0.1, 0.22), x + lx + Math.cos(h) * 0.5, y - hh / 2 - 0.16, z + lz + Math.sin(h) * 0.5, yawOf(h)), '#cfd2d2'); }
+    }
     return { w, h: hh };
   };
   const lenses = [], peds = [], lamps = [];
@@ -96,6 +102,7 @@ export function buildProps(THREE, items, { atlas, quality = 'high', leafColor = 
         add('lampless', place(box(0.075, 0.18, 0.012), it.x + Math.cos(it.h) * 0.02, it.y + 1.0, it.z + Math.sin(it.h) * 0.02, yawOf(it.h)), '#e4a22a');
         break;
       }
+      case 'plate': signFace(it.key, it.x, it.y, it.z, it.h, it.scale || 1); break;
       case 'sign': {
         const key = it.face === 'oneway' ? 'oneway:' + onewayArrow(it) : it.value != null ? it.face + ':' + it.value : it.face;
         const size = SIGN_SIZE[key.split(':')[0]] || [0.76, 0.76];
@@ -139,20 +146,21 @@ export function buildProps(THREE, items, { atlas, quality = 'high', leafColor = 
           const off = Math.min(L - f.w / 2 - 0.4, L * 0.38);
           const g = new THREE.PlaneGeometry(f.w * 0.7, f.h * 0.7), uv = g.attributes.uv;
           for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) ? f.u1 : f.u0, uv.getY(i) ? f.v1 : f.v0);
+          const gb = g.clone().rotateY(Math.PI);   // cloned BEFORE place() moves g (a clone after it was flung across the map: R6 fix)
           add('sign', place(g, it.x + ax * off + Math.cos(it.h) * 0.12, it.y + armY + 0.45, it.z + az * off + Math.sin(it.h) * 0.12, yawOf(it.h)));
-          add('signBack', place(g.clone().rotateY(Math.PI), it.x + ax * off + Math.cos(it.h) * 0.11, it.y + armY + 0.45, it.z + az * off + Math.sin(it.h) * 0.11, yawOf(it.h)));
+          add('signBack', place(gb, it.x + ax * off + Math.cos(it.h) * 0.11, it.y + armY + 0.45, it.z + az * off + Math.sin(it.h) * 0.11, yawOf(it.h)));
         }
         it.heads.forEach((hd, k) => {
           const hy = it.y + armY - 0.62;
           // housing (yellow), backplate (black with a yellow retroreflective edge), visors, three lenses
           add('painted', place(box(0.36, 1.08, 0.3), hd.x, hy, hd.z, yawOf(it.h)), '#d7aa1c');
-          add('painted', place(box(0.62, 1.32, 0.02), hd.x - Math.cos(it.h) * 0.16, hy, hd.z - Math.sin(it.h) * 0.16, yawOf(it.h)), '#121212');
-          add('painted', place(box(0.66, 1.36, 0.01), hd.x - Math.cos(it.h) * 0.172, hy, hd.z - Math.sin(it.h) * 0.172, yawOf(it.h)), '#e1b625');
+          add('painted', place(box(0.58, 1.3, 0.02), hd.x - Math.cos(it.h) * 0.155, hy, hd.z - Math.sin(it.h) * 0.155, yawOf(it.h)), '#121212');
+          add('lampless', place(box(0.7, 1.42, 0.012), hd.x - Math.cos(it.h) * 0.168, hy, hd.z - Math.sin(it.h) * 0.168, yawOf(it.h)), '#f0c419');   // 3-inch retroreflective border
           add('mast', place(cyl(0.03, 0.03, 0.5, 6), hd.x, it.y + armY - 0.0, hd.z));
           for (let j = 0; j < 3; j++) {
             const ly = hy + 0.34 - j * 0.34, fx = Math.cos(it.h) * 0.16, fz = Math.sin(it.h) * 0.16;
-            const visor = new THREE.CylinderGeometry(0.15, 0.15, 0.2, 12, 1, true, -Math.PI / 2, Math.PI);
-            add('painted', place(visor, hd.x + fx * 1.55, ly + 0.02, hd.z + fz * 1.55, yawOf(it.h), Math.PI / 2), '#1d1d1d');
+            const visor = new THREE.CylinderGeometry(0.17, 0.17, 0.26, 14, 1, true, -Math.PI / 2, Math.PI);
+            add('painted', place(visor, hd.x + fx * 1.75, ly + 0.02, hd.z + fz * 1.75, yawOf(it.h), Math.PI / 2), '#1d1d1d');
             lensUnits.push({ item: it, head: k, color: ['red', 'yellow', 'green'][j], left: !!hd.left, x: hd.x + fx * 1.02, y: ly, z: hd.z + fz * 1.02, h: it.h });
           }
         });
@@ -269,11 +277,18 @@ export function buildProps(THREE, items, { atlas, quality = 'high', leafColor = 
           const visor = new THREE.CylinderGeometry(0.2, 0.2, 0.22, 12, 1, true, -Math.PI / 2, Math.PI);
           add('painted', place(visor, lx + fx * 1.7, it.y + 2.77, lz + fz * 1.7, yawOf(it.h), Math.PI / 2), '#141414');
           xFlash.push({ id: it.crossing, side: sd, x: lx + fx * 0.6, y: it.y + 2.75, z: lz + fz * 0.6, h: it.h });
+          // the same pair facing the other way (traffic leaving the tracks sees them too)
+          add('painted', place(new THREE.CylinderGeometry(0.24, 0.24, 0.05, 16), lx - fx * 1.0, it.y + 2.75, lz - fz * 1.0, yawOf(it.h), Math.PI / 2), '#141414');
+          xFlash.push({ id: it.crossing, side: -sd, x: lx - fx * 1.6, y: it.y + 2.75, z: lz - fz * 1.6, h: it.h + Math.PI });
         }
         add('painted', place(new THREE.SphereGeometry(0.16, 10, 6), it.x, it.y + H + 0.1, it.z), '#2a2a2a');
         if (it.gate) {
-          add('painted', place(box(0.5, 0.9, 0.35), it.x - rx * 0.1, it.y + 1.1, it.z - rz * 0.1, yawOf(it.h)), '#3a3d40');
-          xGates.push({ id: it.crossing, x: it.x - fx * 2, y: it.y + 1.2, z: it.z - fz * 2, h: it.h, len: it.gate, dir: it.armDir });
+          // the gate mechanism stands on the approach side of the mast; the arm pivots from its road-facing side
+          const gx = it.x + fx * 9, gz = it.z + fz * 9;
+          add('painted', place(box(0.42, 1.25, 0.42), gx, it.y + 0.62, gz, yawOf(it.h)), '#30343a');
+          add('painted', place(box(0.5, 0.06, 0.5), gx, it.y + 1.28, gz, yawOf(it.h)), '#24272b');
+          add('painted', place(box(0.7, 0.35, 0.7), gx, it.y + 0.18, gz, yawOf(it.h)), '#8d9192');
+          xGates.push({ id: it.crossing, x: gx + it.armDir.x * 0.3, y: it.y + 1.05, z: gz + it.armDir.z * 0.3, h: it.h, len: it.gate, dir: it.armDir });
         }
         break;
       }
@@ -314,11 +329,13 @@ export function buildProps(THREE, items, { atlas, quality = 'high', leafColor = 
     if (!geo) continue;
     geo.computeBoundingSphere();
     const m = new THREE.Mesh(geo, mats[key] || mats.pole);
-    m.name = 'props-' + key; m.castShadow = key !== 'glass' && key !== 'wire'; m.receiveShadow = true;
+    m.name = 'props-' + key; m.castShadow = key !== 'glass' && key !== 'wire';
+    // thin round things (poles, masts, posts) shade themselves all over with a 12 cm shadow texel: they cast, not receive
+    m.receiveShadow = !['pole', 'mast', 'steelPost', 'wood', 'painted', 'bark'].includes(key);
     group.add(m); draws++; tris += geo.attributes.position.count / 3;
   }
   // signal lenses: one instanced disc per lens; colour set by the sim (dark when off)
-  const lensGeo = new THREE.CircleGeometry(0.12, 14);
+  const lensGeo = new THREE.CircleGeometry(0.15, 18);   // a 12-inch lens
   const lensMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
   const lensMesh = new THREE.InstancedMesh(lensGeo, lensMat, Math.max(1, lensUnits.length));
   lensMesh.count = lensUnits.length; lensMesh.name = 'signal-lenses';
@@ -343,12 +360,12 @@ export function buildProps(THREE, items, { atlas, quality = 'high', leafColor = 
   lamps.forEach((l, i) => { O.position.set(l.x, l.y, l.z); O.rotation.set(0, 0, 0); O.scale.set(l.kind === 'mast' ? 1.4 : 1.2, 1, l.kind === 'mast' ? 1.4 : 2.0); O.rotation.y = yawOf(l.h); O.updateMatrix(); lampMesh.setMatrixAt(i, O.matrix); });
   O.scale.set(1, 1, 1);
   if (lamps.length) { group.add(lampMesh); draws++; }
-  const poolTex = texture(THREE, 'roadkit-pool', 128, 128, (ctx, w, h) => { const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(255,214,150,0.95)'); g.addColorStop(0.35, 'rgba(255,190,120,0.45)'); g.addColorStop(1, 'rgba(255,170,90,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); }, { repeat: false });
+  const poolTex = texture(THREE, 'roadkit-pool2', 128, 128, (ctx, w, h) => { const g = ctx.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(255,232,190,1)'); g.addColorStop(0.3, 'rgba(255,214,160,0.7)'); g.addColorStop(0.65, 'rgba(255,190,130,0.22)'); g.addColorStop(1, 'rgba(255,170,90,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); }, { repeat: false });
   const poolGeo = new THREE.PlaneGeometry(1, 1); poolGeo.rotateX(-Math.PI / 2);
   const poolMat = new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
   const pools = new THREE.InstancedMesh(poolGeo, poolMat, Math.max(1, lamps.length));
   pools.count = lamps.length; pools.name = 'light-pools'; pools.renderOrder = 3; pools.visible = false;
-  lamps.forEach((l, i) => { const sz = l.kind === 'mast' ? 30 : 17; O.position.set(l.x, l.groundY ?? (l.y - 8.9), l.z); O.rotation.set(0, 0, 0); O.scale.set(sz, 1, sz); O.updateMatrix(); pools.setMatrixAt(i, O.matrix); });
+  lamps.forEach((l, i) => { const sz = l.kind === 'mast' ? 46 : 26; O.position.set(l.x, l.groundY ?? (l.y - 8.9), l.z); O.rotation.set(0, 0, 0); O.scale.set(sz, 1, sz); O.updateMatrix(); pools.setMatrixAt(i, O.matrix); });
   if (lamps.length) group.add(pools);
 
   const COLORS = { red: new THREE.Color(1.0, 0.12, 0.08), yellow: new THREE.Color(1.0, 0.72, 0.1), green: new THREE.Color(0.15, 1.0, 0.55), off: new THREE.Color(0.06, 0.06, 0.06) };
@@ -374,9 +391,11 @@ export function buildProps(THREE, items, { atlas, quality = 'high', leafColor = 
   function setNight(f) {
     night = f;
     lampMat.color.setRGB(0.35 + f * 1.9, 0.34 + f * 1.55, 0.32 + f * 1.0);
-    poolMat.opacity = f * (poolMat.userData.wet ? 0.95 : 0.55);
+    poolMat.opacity = f * (poolMat.userData.wet ? 1.0 : 0.8);
     pools.visible = f > 0.02;
     mats.lampless.emissiveIntensity = f * 0.6;
+    // signs read at night: retroreflective faces catch headlights, guide signs have their own lights
+    mats.sign.emissiveIntensity = f * 0.22; mats.signBig.emissiveIntensity = f * 0.45;
     mats.glass.opacity = 0.35;
   }
   // crossing flashers (two per mast, alternating) and gate arms that swing down
@@ -384,19 +403,41 @@ export function buildProps(THREE, items, { atlas, quality = 'high', leafColor = 
   flashMesh.count = xFlash.length; flashMesh.name = 'crossing-flashers';
   xFlash.forEach((u, i) => { O.position.set(u.x, u.y, u.z); O.rotation.set(0, yawOf(u.h), 0); O.updateMatrix(); flashMesh.setMatrixAt(i, O.matrix); flashMesh.setColorAt(i, new THREE.Color(0.15, 0.02, 0.02)); });
   if (xFlash.length) { group.add(flashMesh); draws++; }
-  const armTex = texture(THREE, 'roadkit-gatearm', 256, 16, (ctx, w, h) => { for (let k = 0; k < 16; k++) { ctx.fillStyle = k % 2 ? '#f2f2ee' : '#c4231c'; ctx.fillRect(k * w / 16, 0, w / 16, h); } }, { repeat: false });
-  const armMat = new THREE.MeshStandardMaterial({ map: armTex, roughness: 0.5 });
+  // gate arms: aluminium tapering from the pivot, 45° red and white reflective stripes about 0.6 m wide, three red
+  // lamps along the top (the tip one steady, two flashing), a counterweight on the short side
+  const armTex = texture(THREE, 'roadkit-gatearm2', 128, 32, (ctx, w, h) => {
+    ctx.fillStyle = '#f4f4ef'; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = '#c8211a';
+    for (let k = -1; k < 2; k++) { ctx.beginPath(); ctx.moveTo(k * w + 0, h); ctx.lineTo(k * w + w * 0.5, h); ctx.lineTo(k * w + w * 0.5 + h, 0); ctx.lineTo(k * w + h, 0); ctx.closePath(); ctx.fill(); }
+  }, { aniso: 16 });
+  const armMat = new THREE.MeshStandardMaterial({ map: armTex, roughness: 0.4, metalness: 0.1 });
+  const armLampMat = new THREE.MeshBasicMaterial({ color: 0x3a0806, toneMapped: false });
+  const weightMat = new THREE.MeshStandardMaterial({ color: 0x2b2e33, roughness: 0.6, metalness: 0.3 });
   const gateMeshes = xGates.map(gt => {
     const pivot = new THREE.Group(); pivot.position.set(gt.x, gt.y, gt.z); pivot.rotation.y = Math.atan2(-gt.dir.z, gt.dir.x);   // the arm reaches across the lanes
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(gt.len, 0.12, 0.08), armMat); arm.position.x = gt.len / 2; arm.castShadow = true;
-    pivot.add(arm); group.add(pivot); return { ...gt, pivot };
+    const g = new THREE.BoxGeometry(gt.len, 0.14, 0.1, 8, 1, 1);
+    const pos = g.attributes.position, uv = g.attributes.uv;
+    for (let i = 0; i < pos.count; i++) { const t = pos.getX(i) / gt.len + 0.5; pos.setY(i, pos.getY(i) * (1.15 - t * 0.55)); }
+    for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * gt.len / 1.2);
+    g.computeVertexNormals();
+    const arm = new THREE.Mesh(g, armMat); arm.position.x = gt.len / 2 + 0.15; arm.castShadow = true;
+    pivot.add(arm);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.3, 12).rotateX(Math.PI / 2), weightMat); pivot.add(hub);
+    const cw = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.08, 0.06), weightMat); cw.position.x = -0.55; pivot.add(cw);
+    const wt = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.32, 0.22), weightMat); wt.position.x = -0.95; pivot.add(wt);
+    const lamps = [0.35, 0.65, 0.97].map(t => { const l = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 6), t > 0.9 ? armLampMat : armLampMat); l.position.set(0.15 + gt.len * t, 0.1 * (1.15 - t * 0.55) + 0.05, 0); pivot.add(l); return l; });
+    group.add(pivot); return { ...gt, pivot, lamps };
   });
+  const armLampOn = armLampMat.clone(); armLampOn.color.setRGB(2.4, 0.15, 0.08);
   function setCrossings(states, time = 0) {
     const C1 = new THREE.Color(2.6, 0.2, 0.12), C0 = new THREE.Color(0.14, 0.02, 0.02);
     const tick = Math.floor(time * 1.8) % 2;
     xFlash.forEach((u, i) => { const st = states[u.id]; flashMesh.setColorAt(i, st?.on && ((u.side > 0) === (tick === 0)) ? C1 : C0); });
     if (xFlash.length) flashMesh.instanceColor.needsUpdate = true;
-    for (const g of gateMeshes) { const d = states[g.id]?.gate ?? 0; g.pivot.rotation.z = (1 - d) * 1.45; }
+    for (const g of gateMeshes) {
+      const st = states[g.id], d = st?.gate ?? 0; g.pivot.rotation.z = (1 - d) * 1.45;
+      g.lamps.forEach((l, k) => { l.material = st?.on && (k === 2 || (k % 2) === tick) ? armLampOn : armLampMat; });
+    }
   }
   setNight(0);
   return { setCrossings, group, setSignals, setNight, lensUnits, peds, lamps, pools, stats: { draws, tris: Math.round(tris) } };
@@ -457,13 +498,13 @@ export function propMaterials(THREE, atlas) {
   if (matCache.has(atlas)) return matCache.get(atlas);
   const std = o => new THREE.MeshStandardMaterial({ roughness: 0.7, metalness: 0, vertexColors: true, ...o });
   const galvTex = texture(THREE, 'galvpole', 64, 256, (ctx, w, h) => paintSteelPlate(ctx, w, h, { base: '#9ea3a5', seed: 7 }));
-  const mastTex = texture(THREE, 'mastpole', 64, 256, (ctx, w, h) => paintSteelPlate(ctx, w, h, { base: '#4a5052', seed: 8 }));
+  const mastTex = texture(THREE, 'mastpole2', 64, 256, (ctx, w, h) => paintSteelPlate(ctx, w, h, { base: '#b4b8b9', seed: 8 }));
   const back = std({ map: atlas.texture, alphaTest: 0.5, roughness: 0.6, metalness: 0.4 });
-  back.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb = vec3(0.42, 0.44, 0.45);'); };
+  back.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb = vec3(0.6, 0.62, 0.63);'); };
   back.customProgramCacheKey = () => 'roadkit-signback';
   const m = {
-    pole: std({ map: galvTex, roughness: 0.45, metalness: 0.6 }),
-    mast: std({ map: mastTex, roughness: 0.55, metalness: 0.4 }),
+    pole: std({ map: galvTex, roughness: 0.5, metalness: 0.2 }),
+    mast: std({ map: mastTex, roughness: 0.55, metalness: 0.15 }),
     painted: std({ roughness: 0.55 }),
     steelPost: std({ map: galvTex, roughness: 0.5, metalness: 0.5 }),
     galv: roadMaterial(THREE, 'galv'),
@@ -471,7 +512,8 @@ export function propMaterials(THREE, atlas) {
     wood: std({ map: texture(THREE, 'bark', 64, 128, paintBark), roughness: 0.95 }),
     bark: std({ map: texture(THREE, 'bark', 64, 128, paintBark), roughness: 0.95 }),
     leaves: std({ map: texture(THREE, 'leaves', 256, 256, paintLeaves), roughness: 0.9 }),
-    sign: std({ map: atlas.texture, alphaTest: 0.5, roughness: 0.5, side: THREE.FrontSide }),
+    sign: std({ map: atlas.texture, alphaTest: 0.5, roughness: 0.5, side: THREE.FrontSide, emissive: 0xffffff, emissiveMap: atlas.texture, emissiveIntensity: 0 }),
+    signBig: std({ map: atlas.bigTexture, alphaTest: 0.5, roughness: 0.5, side: THREE.FrontSide, emissive: 0xffffff, emissiveMap: atlas.bigTexture, emissiveIntensity: 0 }),
     signBack: back,
     glass: new THREE.MeshStandardMaterial({ color: 0xb8d0dc, transparent: true, opacity: 0.35, roughness: 0.1, metalness: 0.2, depthWrite: false }),
     wire: std({ color: 0x777777, metalness: 0.6, roughness: 0.5 }),

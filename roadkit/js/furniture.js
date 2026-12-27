@@ -32,6 +32,16 @@ export function placeFurniture(net, geos, { seed = 1, school = [], ends = null, 
   const rand = rng(seed * 7919 + 13);
   const push = it => { out.push(it); return it; };
   const trimsOf = e => ends?.get(e.id) || { tA: 0, tB: 0 };
+  // ------------------------------------------------------------------ tunnel name plates over each portal
+  for (const e of net.edges()) {
+    for (const sp of (e.spans || []).filter(x => x.kind === 'tunnel')) for (const [s, dir] of [[sp.s0, -1], [sp.s1, 1]]) {
+      if (s < 0.5 || s > e.length - 0.5) continue;
+      const f = frame(e, s), w = e.sec.right - e.sec.left + 1.2, crown = 5.6 + Math.min(3.2, w * 0.18), mid = (e.sec.left + e.sec.right) / 2;
+      const out = dir < 0 ? f.h + Math.PI : f.h, ox = Math.cos(out) * 0.62, oz = Math.sin(out) * 0.62;
+      const name = (e.name || 'Hill').replace(/ (Freeway|Highway|Road|Street|Avenue|Boulevard)$/i, '') + ' Tunnel';
+      push({ type: 'plate', key: 'tunnel:' + name, x: f.x + f.Rx * mid + ox, y: f.y + crown + 1.45, z: f.z + f.Rz * mid + oz, h: out, scale: 1 });
+    }
+  }
   // ------------------------------------------------------------------ along each road
   for (const e of net.edges()) {
     const sec = e.sec, K = sec.K, E = trimsOf(e);
@@ -333,8 +343,8 @@ function highwayFurniture(net, out, { seed = 1, baseMile = 112 } = {}) {
           out.push({
             type: 'gantry', x: hp.x, y: hp.y, z: hp.z, h: h + Math.PI, a, b, at: key,
             signs: [
-              { key: 'guide:' + JSON.stringify({ lines: [dest.split(' / ')[0], dest.split(' / ')[1] || ''].filter(Boolean), arrow: key === 'gore' ? 'up-right' : 'down', arrows: [0.5] }), o: exitLaneO + 0.4, tab: 'exittab:EXIT ' + exitNo, only: key === 'advance' },
-              ...(route ? [{ key: 'guide:' + JSON.stringify({ lines: [route.replace('I-', 'I-') + ' ' + directionWord(h), 'Thru traffic'], arrow: 'down', arrows: [0.3, 0.7] }), o: throughO }] : []),
+              { key: 'guide:' + JSON.stringify({ lines: [dest.split(' / ')[0], dest.split(' / ')[1] || ''].filter(Boolean), arrow: key === 'gore' ? 'up-right' : 'down', arrows: [0.5], only: key === 'advance' }), o: exitLaneO + 0.4, tab: 'exittab:EXIT ' + exitNo },
+              ...(route ? [{ key: 'guide:' + JSON.stringify({ shield: route, dir: directionWord(h), lines: [throughName(fwName, h)], arrow: 'down', arrows: [0.3, 0.7] }), o: throughO }] : []),
             ],
           });
         }
@@ -380,6 +390,12 @@ function highwayFurniture(net, out, { seed = 1, baseMile = 112 } = {}) {
       flush();
     }
   }
+}
+/** The far city a through sign points at (invented names, picked by direction so both carriageways differ). */
+function throughName(name, h) {
+  const CITIES = ['Ashford', 'Millbrook', 'Cedar Falls', 'Brookhaven', 'Granton', 'Pell City', 'Halvern', 'Westgate'];
+  let k = 0; for (const c of name) k = (k * 31 + c.charCodeAt(0)) >>> 0;
+  return CITIES[(k + (Math.cos(h) + Math.sin(h) > 0 ? 0 : 3)) % CITIES.length];
 }
 function directionWord(h) {
   const a = ((h % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);

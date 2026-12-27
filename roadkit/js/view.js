@@ -55,7 +55,27 @@ export function createView(el, T, { antialias = true, pixelRatio = 2 } = {}) {
   const col = new Float32Array(n * n * 3);
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
   const fieldTex = texture(THREE, 'roadkit-field', 512, 512, paintField);
-  const ground = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: fieldTex, vertexColors: true, roughness: 1 }));
+  const groundMat = new THREE.MeshStandardMaterial({ map: fieldTex, vertexColors: true, roughness: 1 });
+  // tunnel mouths: the ground is not drawn inside an opening (a height grid can't have a hole, so the slope it makes
+  // between the cutting and the hill is cut away there; the portal's headwall covers the rest)
+  const MAXP = 24, portalU = { pA: { value: Array.from({ length: MAXP }, () => new THREE.Vector4()) }, pB: { value: Array.from({ length: MAXP }, () => new THREE.Vector4()) }, pN: { value: 0 } };
+  groundMat.onBeforeCompile = sh => {
+    Object.assign(sh.uniforms, portalU);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRkWorld;').replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvRkWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vRkWorld;
+uniform vec4 pA[${MAXP}]; uniform vec4 pB[${MAXP}]; uniform int pN;`).replace('void main() {', `void main() {
+  for (int i = 0; i < ${MAXP}; i++) {
+    if (i >= pN) break;
+    vec2 d = vRkWorld.xz - pA[i].xy;
+    float al = (d.x * pA[i].z + d.y * pA[i].w) * pB[i].w;
+    float off = -d.x * pA[i].w + d.y * pA[i].z;
+    float yr = vRkWorld.y - pB[i].z;
+    if (al > -12.0 && al < 16.0 && off > pB[i].x + 0.1 && off < pB[i].y - 0.1 && yr > -0.05 && yr < 9.2) discard;
+  }`);
+  };
+  groundMat.customProgramCacheKey = () => 'roadkit-ground-portals';
+  const ground = new THREE.Mesh(geo, groundMat);
   ground.receiveShadow = true; ground.name = 'ground';
   scene.add(ground);
   const tmp = new THREE.Color();
@@ -222,6 +242,11 @@ export function createView(el, T, { antialias = true, pixelRatio = 2 } = {}) {
   return {
     THREE, renderer, scene, camera, sun, hemi, ground, water, rig, chase, env, sky,
     placeCamera, panBy, zoomBy, turnBy, tiltBy, frame, pick, project, render, setTime,
-    setShaper(s) { shaper = s; refreshGround(); }, drawnAt,
+    setShaper(s) {
+      shaper = s; refreshGround();
+      const P = (s && s.portals) || [];
+      portalU.pN.value = Math.min(MAXP, P.length);
+      P.slice(0, MAXP).forEach((p, i) => { portalU.pA.value[i].set(p.x, p.z, Math.cos(p.h), Math.sin(p.h)); portalU.pB.value[i].set(p.L, p.R, p.y, p.dir); });
+    }, drawnAt,
   };
 }

@@ -37,7 +37,7 @@ export function roadMaterial(THREE, name) {
   switch (name) {
     case 'asphalt': m = std({ map: T('asphalt', 1024, 1024, paintAsphalt), roughness: 0.88 }); break;
     case 'asphaltTop': m = std({ map: T('asphalt', 1024, 1024, paintAsphalt), roughness: 0.88, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); break;
-    case 'panel': m = std({ map: T('panel', 256, 512, paintConcretePanel), roughness: 0.85 }); break;
+    case 'panel': m = std({ map: T('panel4', 256, 2048, paintConcretePanel, { aniso: 16 }), roughness: 0.85 }); break;
     case 'walk': m = std({ map: T('walk', 256, 256, paintSidewalk), roughness: 0.9 }); break;
     case 'curb': m = std({ map: T('curb', 256, 128, paintCurb), roughness: 0.85 }); break;
     case 'grass': m = std({ map: T('grass', 512, 512, paintGrass), roughness: 1 }); break;
@@ -47,7 +47,7 @@ export function roadMaterial(THREE, name) {
     case 'barrier': m = std({ map: T('barrier', 256, 256, (x, w, h) => paintDeck(x, w, h, { base: '#bdb9b0', seed: 83 })), roughness: 0.8 }); break;
     case 'steel': m = std({ map: T('steel', 256, 256, paintSteelPlate), roughness: 0.55, metalness: 0.45 }); break;
     case 'galv': m = std({ map: T('galv', 256, 64, paintGalv), roughness: 0.4, metalness: 0.6 }); break;
-    case 'paint': m = std({ map: T('paintmask', 64, 256, paintPaintMask), roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); break;
+    case 'paint': m = std({ map: T('paintmask2', 64, 256, paintPaintMask, { aniso: 16 }), roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); break;
     case 'decal': m = std({ map: T('decals', 1024, 1024, paintDecals, { repeat: false }), transparent: true, depthWrite: false, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -3 }); break;
     case 'rumble': m = std({ map: T('rumble', 32, 64, (x, w, h) => { x.fillStyle = '#4a4a4c'; x.fillRect(0, 0, w, h); x.fillStyle = '#1f1f21'; x.fillRect(0, 0, w, h * 0.45); x.fillStyle = 'rgba(255,255,255,0.08)'; x.fillRect(0, h * 0.45, w, 2); }), polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -3 }); break;
     case 'tunnel': m = std({ map: T('tunnel', 256, 256, paintTiles), roughness: 0.45 }); break;
@@ -60,7 +60,7 @@ export function roadMaterial(THREE, name) {
   return m;
 }
 export function warmRoadMaterials(THREE) { return MATERIALS.map(n => roadMaterial(THREE, n)); }
-const CASTS = new Set(['deck', 'barrier', 'curb', 'steel', 'galv', 'wall']);
+const CASTS = new Set(['deck', 'barrier', 'curb', 'steel', 'galv', 'wall', 'tunnel']);
 
 /** Plain arrays → one BufferGeometry per material. */
 export function partsToGroup(THREE, parts, { name = 'roads' } = {}) {

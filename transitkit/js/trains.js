@@ -68,6 +68,81 @@ function swatchBox(THREE, sw, w, h, d, x, y, z, rz = 0) {
   return g;
 }
 
+/** A cylinder with every uv on one swatch; axis 'z' (across the track: wheels, drums), 'x' (along) or 'y'. */
+function swatchCyl(THREE, sw, r, len, x, y, z, axis = 'z', seg = 12) {
+  const g = new THREE.CylinderGeometry(r, r, len, seg);
+  const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, SW[sw][0], SW[sw][1]);
+  if (axis === 'z') g.rotateX(Math.PI / 2); else if (axis === 'x') g.rotateZ(Math.PI / 2);
+  g.translate(x, y, z);
+  return g;
+}
+/** Freight running gear and detail (R6): three-piece trucks with wheels on the rails, couplers and draft gear at both
+ *  ends, end ladders and brake wheels; per model: hopper ribs, bays and the load heaped in the top; tank car walkway,
+ *  dome and end platforms; boxcar ribs, door tracks and a plug door; a road diesel's trucks, fuel tank, walkway
+ *  handrails, radiator fans, exhaust stack and lights. Units are tiles (1 = 16 m); built along +x. */
+function freightDetail(THREE, car, L, ride, parts) {
+  const hl = L / 2, M = 1 / 16, wr = 0.46 * M, wy = ride + wr - 0.004, gz = 0.72 * M;     // wheel radius, axle height, half gauge
+  const truck = (x, axles, pitch) => {
+    for (let a = 0; a < axles; a++) {
+      const ax = x + (a - (axles - 1) / 2) * pitch;
+      for (const z of [-gz, gz]) { parts.push(swatchCyl(THREE, 'dark', wr, 0.1 * M, ax, wy, z, 'z', 14)); parts.push(swatchCyl(THREE, 'metal', wr * 0.55, 0.12 * M, ax, wy, z * 1.02, 'z', 10)); }
+      parts.push(swatchCyl(THREE, 'dark', 0.08 * M, gz * 2.3, ax, wy, 0, 'z', 6));          // the axle
+    }
+    for (const z of [-1, 1]) parts.push(swatchBox(THREE, 'dark', pitch * (axles - 1) + 0.9 * M, 0.42 * M, 0.12 * M, x, wy + 0.05 * M, z * (gz + 0.16 * M)));   // side frames
+    parts.push(swatchBox(THREE, 'dark', 0.5 * M, 0.3 * M, gz * 2.6, x, wy + 0.2 * M, 0));      // the bolster
+  };
+  const coupler = sx => {
+    parts.push(swatchBox(THREE, 'metal', 0.9 * M, 0.22 * M, 0.26 * M, sx * (hl + 0.25 * M), ride + 0.9 * M, 0));
+    parts.push(swatchBox(THREE, 'dark', 0.22 * M, 0.34 * M, 0.36 * M, sx * (hl + 0.65 * M), ride + 0.9 * M, 0));
+    parts.push(swatchBox(THREE, 'dark', 0.6 * M, 0.5 * M, 0.5 * M, sx * (hl - 0.2 * M), ride + 0.9 * M, 0));    // draft gear pocket
+  };
+  if (car === 'loco') {
+    // a six-axle road diesel: two three-axle trucks, a fuel tank slung between them, walkway handrails, fans, stack
+    for (const sx of [-1, 1]) truck(sx * L * 0.33, 3, 2.0 * M);
+    parts.push(swatchBox(THREE, 'dark', L * 0.34, 1.1 * M, 2.4 * M, 0, ride + 1.05 * M, 0));
+    parts.push(swatchCyl(THREE, 'dark', 0.55 * M, L * 0.34, 0, ride + 0.95 * M, 0, 'x', 12));
+    for (const z of [-1, 1]) {
+      parts.push(swatchBox(THREE, 'metal', L * 0.94, 0.05 * M, 0.05 * M, 0, ride + 2.25 * M, z * 1.55 * M));                      // handrail
+      for (let k = 0; k <= 10; k++) parts.push(swatchBox(THREE, 'metal', 0.05 * M, 1.0 * M, 0.05 * M, -L * 0.47 + k * L * 0.094, ride + 1.75 * M, z * 1.55 * M));
+    }
+    for (let k = 0; k < 3; k++) parts.push(swatchCyl(THREE, 'dark', 0.55 * M, 0.08 * M, -hl + 1.6 * M + k * 1.3 * M, ride + 3.25 * M, 0, 'y', 14));   // radiator fans
+    parts.push(swatchBox(THREE, 'dark', 0.5 * M, 0.35 * M, 0.35 * M, -hl * 0.15, ride + 3.3 * M, 0));                          // exhaust stack
+    parts.push(swatchBox(THREE, 'glass', 0.05 * M, 0.3 * M, 0.5 * M, hl + 0.01, ride + 3.5 * M, 0));                            // headlight
+    for (const z of [-1, 1]) parts.push(swatchBox(THREE, 'glass', 0.08 * M, 0.2 * M, 0.2 * M, hl + 0.02, ride + 1.3 * M, z * 1.1 * M));   // ditch lights
+    for (const sx of [-1, 1]) coupler(sx);
+    return;
+  }
+  for (const sx of [-1, 1]) { truck(sx * L * 0.36, 2, 1.75 * M); coupler(sx); }
+  // end ladders (the right-hand corners) and a brake wheel at the B end
+  for (const sx of [-1, 1]) for (let k = 0; k < 4; k++) parts.push(swatchBox(THREE, 'metal', 0.05 * M, 0.05 * M, 0.5 * M, sx * (hl + 0.04 * M), ride + 1.4 * M + k * 0.45 * M, sx * 1.1 * M));
+  parts.push(swatchCyl(THREE, 'dark', 0.28 * M, 0.04 * M, -hl - 0.08 * M, ride + 3.3 * M, -0.6 * M, 'x', 12));
+  if (car === 'hopper') {
+    // outside ribs, three discharge bays under the body, the load heaped above the sides
+    for (let k = 0; k <= 8; k++) for (const z of [-1, 1]) parts.push(swatchBox(THREE, 'dark', 0.12 * M, 2.1 * M, 0.08 * M, -hl + 0.6 * M + k * (L - 1.2 * M) / 8, ride + 2.25 * M, z * 1.47 * M));
+    for (let k = -1; k <= 1; k++) { const g = new THREE.ConeGeometry(0.9 * M, 0.9 * M, 4, 1); g.rotateY(Math.PI / 4); g.rotateX(Math.PI); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, SW.dark[0], SW.dark[1]); g.scale(1.6, 1, 1.5); g.translate(k * L * 0.22, ride + 1.0 * M, 0); parts.push(g); }
+    const load = new THREE.SphereGeometry(1, 16, 6, 0, Math.PI * 2, 0, Math.PI / 2);
+    const lp = load.attributes.position; for (let i = 0; i < lp.count; i++) { const x = lp.getX(i), z = lp.getZ(i); lp.setY(i, lp.getY(i) * (0.8 + 0.25 * Math.sin(x * 9 + z * 7))); }
+    const uv = load.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, SW.dark[0], SW.dark[1]);
+    load.scale(hl - 0.5 * M, 0.55 * M, 1.38 * M); load.translate(0, ride + 3.15 * M, 0); load.computeVertexNormals(); parts.push(load);
+  } else if (car === 'tanker') {
+    // a walkway along the top, the dome and its hatch, end platforms with railings, a centre sill under the barrel
+    parts.push(swatchBox(THREE, 'metal', L * 0.5, 0.05 * M, 0.6 * M, 0, ride + 3.42 * M, 0));
+    parts.push(swatchCyl(THREE, 'metal', 0.42 * M, 0.45 * M, 0, ride + 3.55 * M, 0, 'y', 14));
+    for (const sx of [-1, 1]) { parts.push(swatchBox(THREE, 'dark', 1.0 * M, 0.08 * M, 2.9 * M, sx * (hl - 0.45 * M), ride + 1.25 * M, 0)); for (const z of [-1, 1]) parts.push(swatchBox(THREE, 'metal', 0.05 * M, 0.9 * M, 0.05 * M, sx * (hl - 0.1 * M), ride + 1.7 * M, z * 1.35 * M)); }
+    parts.push(swatchBox(THREE, 'dark', L * 0.9, 0.35 * M, 0.5 * M, 0, ride + 1.05 * M, 0));
+  } else if (car === 'boxcar') {
+    // vertical ribs (posts) down each side, the door tracks, a plug door standing a little proud
+    for (let k = 0; k <= 12; k++) { const x = -hl + 0.35 * M + k * (L - 0.7 * M) / 12; if (Math.abs(x) < 1.6 * M) continue; for (const z of [-1, 1]) parts.push(swatchBox(THREE, 'dark', 0.1 * M, 3.0 * M, 0.06 * M, x, ride + 2.4 * M, z * 1.53 * M)); }
+    for (const z of [-1, 1]) {
+      for (const y of [0.95, 3.95]) parts.push(swatchBox(THREE, 'metal', 3.6 * M, 0.08 * M, 0.08 * M, 0, ride + y * M, z * 1.56 * M));
+      parts.push(swatchBox(THREE, 'dark', 3.0 * M, 2.95 * M, 0.06 * M, 0, ride + 2.45 * M, z * 1.545 * M));
+      for (const x of [-0.9, 0.9]) parts.push(swatchBox(THREE, 'metal', 0.06 * M, 2.9 * M, 0.05 * M, x * M, ride + 2.45 * M, z * 1.58 * M));
+    }
+  } else if (car === 'container') {
+    for (const sx of [-1, 1]) for (const z of [-1, 1]) parts.push(swatchBox(THREE, 'metal', 0.2 * M, 0.2 * M, 0.2 * M, sx * (L * 0.43 - 0.1 * M), ride + 1.25 * M, z * 1.2 * M));
+  }
+}
+
 // ------------------------------------------------------------------------------------------------ shapes per model
 function sectionsFor(kind, car, L, ride) {
   const hl = L / 2, K = kindOf(kind), look = K.look;
@@ -201,12 +276,15 @@ export function carAsset(THREE, kind, car = 'mid', livery = null) {
   const shapeCar = car === 'tail' ? 'head' : car;
   const parts = loft(THREE, sectionsFor(kind, shapeCar, L, ride), L);
   const hl = L / 2, look = K.look;
-  // running gear
-  if (look !== 'beam' && look !== 'tube') {
+  // running gear (freight: real trucks, couplers and detail — R6, Road Kit look round)
+  const freightCar = kind === 'freight' && ['loco', 'boxcar', 'hopper', 'tanker', 'container'].includes(shapeCar);
+  if (freightCar) freightDetail(THREE, shapeCar, L, ride, parts);
+  else if (look !== 'beam' && look !== 'tube') {
     for (const sx of [-0.34, 0.34]) parts.push(swatchBox(THREE, 'dark', Math.min(0.17, L * 0.18), 0.045, 0.14, sx * L, ride + 0.028, 0));
     if (shapeCar !== 'tanker') parts.push(swatchBox(THREE, 'dark', L * 0.9, 0.025, 0.17, 0, ride + 0.048, 0));
   }
-  if (shapeCar === 'tanker' || shapeCar === 'container') parts.push(swatchBox(THREE, 'dark', L * 0.96, 0.03, 0.18, 0, ride + 0.06, 0));
+  if (!freightCar && (shapeCar === 'tanker' || shapeCar === 'container')) parts.push(swatchBox(THREE, 'dark', L * 0.96, 0.03, 0.18, 0, ride + 0.06, 0));
+  if (freightCar && shapeCar !== 'loco') parts.push(swatchBox(THREE, 'dark', L * 0.98, 0.022, 0.19, 0, ride + 0.07, 0));     // the underframe / centre sill
   if (shapeCar === 'loco') parts.push(swatchBox(THREE, 'metal', L * 0.96, 0.012, 0.2, 0, ride + 0.062, 0));
   // roof gear: air-con boxes and a pantograph where the kind takes power from a wire
   const roofY = ride + (look === 'paved' ? 0.215 : look === 'beam' ? 0.205 : 0.25);

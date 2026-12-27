@@ -8,19 +8,43 @@ import { createView } from './view.js';
 import { trackMesh, stationModel } from './meshes.js';
 import { createTrainLayer } from './trains.js';
 import { createSignalLayer } from './signal-meshes.js';
+import { shapeGround } from './profile.js';
+import { makeForest } from '../../treekit/js/kit.js';
 
 stopPageZoom();
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const size = 112, res = 4, n = size * res + 1;
-const H = new Float32Array(n * n).fill(0.96), W = new Float32Array(n * n).fill(NaN);
-const T = { size, res, n, H, W, heightAt: () => 0.96, waterAt: () => false, lake: { level: -5 }, river: [] };
+// rolling farmland (R6: the old page stood on a flat green plane): a few soft swells, the track's own bed pressed in
+const swell = (x, z) => 0.96 + 0.22 * Math.sin(x * 0.07 + 0.6) * Math.cos(z * 0.055 - 0.3) + 0.12 * Math.sin(x * 0.17 + z * 0.11) + 0.05 * Math.sin(x * 0.41 - z * 0.37);
+const H = new Float32Array(n * n), W = new Float32Array(n * n).fill(NaN);
+for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) H[j * n + i] = swell(i / res, j / res);
+const T = { size, res, n, H, W, heightAt: swell, waterAt: () => false, lake: { level: -5 }, river: [] };
 const view = createView($('stage'), T);
 const graph = createTrackGraph();
 const D = buildRailDemo(graph);
+view.setShaper(shapeGround(graph.edges().map(e => ({ samples: e.pts, ys: e.ys, kinds: e.kinds }))));
 for (const e of graph.edges()) view.scene.add(trackMesh(THREE, { samples: e.pts, ys: e.ys, kinds: e.kinds, kind: 'regional', groundAt: T.heightAt, waterAt: T.waterAt }));
 for (const st of graph.stations()) { const m = stationModel(THREE, 'regional', st.length); m.position.set(st.x, st.y, st.z); m.rotation.set(0, -st.heading, 0); view.scene.add(m); }
 const trains = createTrainLayer(THREE, view.scene);
+// woodlots and hedgerow trees (Tree Kit), never within two tiles of a track or a station
+(async () => {
+  const pts = []; for (const e of graph.edges()) for (const p of e.pts) pts.push(p);
+  for (const st of graph.stations()) pts.push(st);
+  const clear = (x, z) => pts.every(p => (p.x - x) ** 2 + (p.z - z) ** 2 > 4.4);
+  let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const SPECIES = ['oak', 'maple', 'birch', 'oak', 'pine', 'spruce', 'beech'], list = [];
+  for (let c = 0; c < 60; c++) {
+    const cx = 4 + rnd() * (size - 8), cz = 4 + rnd() * (size - 8), r = 2 + rnd() * 5, k = 10 + Math.floor(rnd() * 24);
+    for (let i = 0; i < k; i++) {
+      const a = rnd() * 6.283, d = Math.sqrt(rnd()) * r, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
+      if (x < 1 || z < 1 || x > size - 1 || z > size - 1 || !clear(x, z)) continue;
+      list.push({ id: SPECIES[(c + (rnd() < 0.3 ? 1 : 0)) % SPECIES.length], x: x * 16, z: z * 16, y: view.drawnAt(x, z) * 16, rot: rnd() * 6.28, h: 11 + rnd() * 9 });
+    }
+  }
+  try { const f = await makeForest(list, { quality: 'low', shadows: true, cell: 400, vary: 0.8 }); f.group.scale.setScalar(1 / 16); f.group.name = 'woodlots'; view.scene.add(f.group); window.__tkn.trees = list.length; }
+  catch (err) { console.warn('Tree Kit trees failed', err); }
+})();
 const sig = createSignalLayer(THREE, view.scene, D.R);
 const state = { run: true, speed: 1, blocks: params.get('blocks') !== '0' };
 view.frame(56, 58, 95);

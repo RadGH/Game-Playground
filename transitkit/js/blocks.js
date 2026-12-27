@@ -359,11 +359,15 @@ export function createRailOps(R, { trains = [], kind = 'freight', speedScale = 1
     const q = graph.pointAt(p.edge, p.s), h = p.dir > 0 ? q.heading : q.heading + Math.PI;
     return { x: q.x - Math.sin(h) * TRACK_OFFSET, z: q.z + Math.cos(h) * TRACK_OFFSET, y: q.y, hidden: q.kind === 'tunnel' };
   }
+  /** red: the block past the signal is taken · yellow: it is free but every way out of it is red · green otherwise */
   function signalState() {
-    const out = new Map();
-    for (const g of R.signals()) {
-      const b = blockPast(g), by = res.get(b);
-      out.set(g.id, by ? 'red' : 'green');
+    const out = new Map(), list = R.signals(), exits = new Map();
+    for (const g of list) { const b = R.blockAt(g.edge, g.dir, g.s - g.dir * 0.02); if (b == null) continue; if (!exits.has(b)) exits.set(b, []); exits.get(b).push(g); }
+    for (const g of list) out.set(g.id, res.get(blockPast(g)) ? 'red' : 'green');
+    for (const g of list) {
+      if (out.get(g.id) !== 'green') continue;
+      const ex = exits.get(blockPast(g));
+      if (ex && ex.length && ex.every(x => out.get(x.id) === 'red')) out.set(g.id, 'yellow');
     }
     return out;
   }

@@ -52,18 +52,29 @@ export function paintAsphalt(ctx, w, h, { base = '#47484a', seed = 11 } = {}) {
 }
 
 /** Freeway concrete: one lane wide (3.7 m, u 0..1) × 5 m long (v 0..1), joints on the edges, broom texture across. */
-export function paintConcretePanel(ctx, w, h, { base = '#a9a59b', seed = 21 } = {}) {
-  grain(ctx, w, h, base, { n: w * h / 8, spread: 24, size: 1.4, seed, alpha: 0.45 });
-  const r = rng(seed + 1);
-  // broom finish: fine lines across the lane
-  for (let y = 0; y < h; y += 2 + r() * 2) { ctx.fillStyle = `rgba(0,0,0,${0.04 + r() * 0.05})`; ctx.fillRect(0, y, w, 1); }
-  blotches(ctx, w, h, { n: 10, seed: seed + 3, dark: 0.1, light: 0.06, rmin: 0.1, rmax: 0.3 });
-  // tyre polish along the wheel paths (lane-relative: 0.26 and 0.74 across)
-  for (const c of [0.26, 0.74]) { const g = ctx.createLinearGradient(w * (c - 0.12), 0, w * (c + 0.12), 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, 'rgba(30,28,25,0.18)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(w * (c - 0.12), 0, w * 0.24, h); }
-  // joints (sealed, dark) and a corner crack now and then
-  ctx.fillStyle = 'rgba(25,24,22,0.8)'; ctx.fillRect(0, 0, w, 3); ctx.fillRect(0, 0, 3, h);
-  ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(0, 3, w, 1); ctx.fillRect(3, 0, 1, h);
-  wander(ctx, w, h, r, { x: w * 0.8, y: h * 0.1, len: 18, step: w / 60, width: 1, color: 'rgba(20,20,20,0.5)', turn: 0.6 });
+export function paintConcretePanel(ctx, w, h, { base = '#8f8b83', seed = 21 } = {}) {
+  // FOUR panels down the picture (v: 4 × 5 m), each its own shade, so the freeway does not repeat every slab (R6:
+  // darker, weathered — the old one was pale and flat)
+  grain(ctx, w, h, base, { n: w * h / 7, spread: 26, size: 1.4, seed, alpha: 0.5 });
+  const r = rng(seed + 1), ph = h / 4;
+  for (let k = 0; k < 4; k++) {
+    const y0 = k * ph;
+    ctx.fillStyle = `rgba(${r() < 0.5 ? '0,0,0' : '255,250,240'},${0.03 + r() * 0.07})`; ctx.fillRect(0, y0, w, ph);
+    // broom finish across the lane
+    for (let y = y0; y < y0 + ph; y += 2 + r() * 2) { ctx.fillStyle = `rgba(0,0,0,${0.04 + r() * 0.05})`; ctx.fillRect(0, y, w, 1); }
+    // a stain, a patch or a crack now and then
+    if (r() < 0.5) { ctx.fillStyle = `rgba(20,18,15,${0.08 + r() * 0.1})`; ctx.beginPath(); ctx.ellipse(w * (0.3 + r() * 0.4), y0 + ph * (0.2 + r() * 0.6), w * (0.05 + r() * 0.1), ph * (0.05 + r() * 0.12), r(), 0, 7); ctx.fill(); }
+    if (r() < 0.35) { ctx.fillStyle = 'rgba(40,38,35,0.35)'; ctx.fillRect(w * (0.1 + r() * 0.5), y0 + ph * (0.3 + r() * 0.4), w * (0.15 + r() * 0.2), ph * (0.06 + r() * 0.1)); }
+    wander(ctx, w, h, r, { x: w * (0.2 + r() * 0.6), y: y0 + ph * 0.1, len: 10 + r() * 14, step: w / 60, width: 1, color: 'rgba(20,20,20,0.5)', turn: 0.6 });
+    // joints: sealed, dark, the panel's edge a little lighter
+    ctx.fillStyle = 'rgba(22,21,19,0.9)'; ctx.fillRect(0, y0, w, 3);
+    ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.fillRect(0, y0 + 3, w, 1);
+  }
+  blotches(ctx, w, h, { n: 16, seed: seed + 3, dark: 0.12, light: 0.05, rmin: 0.1, rmax: 0.3 });
+  // tyre wear: the wheel paths darker and polished (0.26 and 0.74 across the lane), a drip line in the middle
+  for (const c of [0.26, 0.74]) { const g = ctx.createLinearGradient(w * (c - 0.13), 0, w * (c + 0.13), 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, 'rgba(25,23,20,0.32)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(w * (c - 0.13), 0, w * 0.26, h); }
+  { const g = ctx.createLinearGradient(w * 0.42, 0, w * 0.58, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, 'rgba(15,14,12,0.22)'); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(w * 0.42, 0, w * 0.16, h); }
+  ctx.fillStyle = 'rgba(22,21,19,0.9)'; ctx.fillRect(0, 0, 3, h);   // the longitudinal joint
 }
 
 /** Sidewalk: one 1.5 m slab (u, v 0..1) with tooled joints, brushed. */
@@ -137,8 +148,8 @@ export function paintGalv(ctx, w, h) {
 export function paintPaintMask(ctx, w, h) {
   ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
   const r = rng(101);
-  for (let i = 0; i < w * h / 10; i++) { const a = r(); ctx.fillStyle = `rgba(70,70,70,${a * a * 0.9})`; ctx.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2); }
-  for (let i = 0; i < 14; i++) { ctx.fillStyle = `rgba(90,90,90,${0.2 + r() * 0.4})`; ctx.beginPath(); ctx.ellipse(r() * w, r() * h, 2 + r() * w * 0.3, 3 + r() * 14, 0, 0, 7); ctx.fill(); }
+  for (let i = 0; i < w * h / 14; i++) { const a = r(); ctx.fillStyle = `rgba(70,70,70,${a * a * 0.45})`; ctx.fillRect(r() * w, r() * h, 1 + r() * 2, 1 + r() * 2); }
+  for (let i = 0; i < 6; i++) { ctx.fillStyle = `rgba(90,90,90,${0.1 + r() * 0.2})`; ctx.beginPath(); ctx.ellipse(r() * w, r() * h, 2 + r() * w * 0.2, 3 + r() * 10, 0, 0, 7); ctx.fill(); }
   // tyre wear across the middle of a lane line
   const g = ctx.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(0,0,0,0.0)'); g.addColorStop(0.5, 'rgba(0,0,0,0.08)'); g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
@@ -256,4 +267,68 @@ export function paintSoundWall(ctx, w, h) {
   ctx.fillStyle = 'rgba(30,28,25,0.6)'; ctx.fillRect(0, 0, 3, h);
   ctx.fillStyle = 'rgba(60,55,45,0.25)'; ctx.fillRect(0, h * 0.9, w, h * 0.1);
   blotches(ctx, w, h, { n: 10, seed: 812, dark: 0.12, light: 0.05 });
+}
+
+/**
+ * The US town atlas (R6): a 4 × 4 grid of cells, each one repeatable piece of a building, painted in code.
+ *   row 0: lap siding · brick · stucco · asphalt shingles          (2 × 2 m each, tinted by vertex colour)
+ *   row 1: house window with shutters · front door · garage door · storefront bay
+ *   row 2: awning stripes · sign band A · sign band B · sign band C
+ *   row 3: sign band D · upper-floor window · parking stalls · concrete
+ * `night` paints the emissive twin: lit glass where the day picture has glass, black elsewhere.
+ */
+export const TOWN_SIGNS = ['HARDWARE', 'DINER', 'PHARMACY', 'BAKERY', 'BOOKS', 'GROCERY', 'LAUNDRY', 'BARBER'];
+export function paintTownAtlas(ctx, W, H, { night = false } = {}) {
+  const C = W / 4, r = rng(777);
+  const cell = (i, j, f) => { ctx.save(); ctx.translate(i * C, j * C); ctx.beginPath(); ctx.rect(0, 0, C, C); ctx.clip(); f(C); ctx.restore(); };
+  const glassGrad = (x, y, w, h) => { const g = ctx.createLinearGradient(x, y, x + w * 0.3, y + h); g.addColorStop(0, '#9fb4c2'); g.addColorStop(0.35, '#4b6070'); g.addColorStop(1, '#1f2a33'); return g; };
+  const litGrad = (x, y, w, h) => { const g = ctx.createLinearGradient(x, y, x, y + h); g.addColorStop(0, '#ffd99a'); g.addColorStop(1, '#e09a4a'); return g; };
+  const sign = (word, bg, fg) => C2 => {
+    if (night) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, C2, C2); ctx.fillStyle = fg; ctx.font = `700 ${C2 * 0.36}px "Arial Narrow", Arial, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(word, C2 / 2, C2 / 2 + 4, C2 * 0.92); return; }
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, C2, C2);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.fillRect(0, 0, C2, C2 * 0.12);
+    ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(0, C2 * 0.88, C2, C2 * 0.12);
+    ctx.fillStyle = fg; ctx.font = `700 ${C2 * 0.36}px "Arial Narrow", Arial, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(word, C2 / 2, C2 / 2 + 4, C2 * 0.92);
+  };
+  if (night) { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); }
+  // ---------------------------------------------------------------- row 0: wall and roof materials
+  if (!night) {
+    cell(0, 0, c => { grain(ctx, c, c, '#eeeeea', { n: c * c / 6, spread: 10, size: 1.2, seed: 11, alpha: 0.3 }); for (let y = 0; y < c; y += c / 12) { ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.fillRect(0, y + c / 12 - 3, c, 3); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(0, y, c, 1.5); } });
+    cell(1, 0, c => { grain(ctx, c, c, '#a95f44', { n: c * c / 5, spread: 24, size: 1.4, seed: 12, alpha: 0.4 }); const bh = c / 26, bw = c / 8; for (let y = 0, k = 0; y < c; y += bh, k++) { for (let x = (k % 2) * bw / 2 - bw; x < c; x += bw) { ctx.fillStyle = `rgba(${r() < 0.5 ? '0,0,0' : '255,220,200'},${r() * 0.12})`; ctx.fillRect(x + 1, y + 1, bw - 2, bh - 2); ctx.fillStyle = 'rgba(220,210,195,0.55)'; ctx.fillRect(x, y, 1.5, bh); } ctx.fillStyle = 'rgba(220,210,195,0.6)'; ctx.fillRect(0, y, c, 1.5); } });
+    cell(2, 0, c => { grain(ctx, c, c, '#e4dccb', { n: c * c / 3, spread: 18, size: 1.6, seed: 13, alpha: 0.35 }); blotches(ctx, c, c, { n: 6, seed: 14, dark: 0.06, light: 0.04 }); });
+    cell(3, 0, c => { grain(ctx, c, c, '#5c5650', { n: c * c / 3, spread: 30, size: 1.5, seed: 15, alpha: 0.45 }); for (let y = 0, k = 0; y < c; y += c / 10, k++) { ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillRect(0, y + c / 10 - 2.5, c, 2.5); for (let x = (k % 2) * c / 12; x < c; x += c / 6) ctx.fillRect(x, y, 1.5, c / 10); } blotches(ctx, c, c, { n: 6, seed: 16, dark: 0.12, light: 0.05 }); });
+  }
+  // ---------------------------------------------------------------- row 1: windows and doors
+  cell(0, 1, c => {   // a double-hung window with shutters, on siding
+    if (!night) { ctx.fillStyle = '#eeeeea'; ctx.fillRect(0, 0, c, c); for (let y = 0; y < c; y += c / 12) { ctx.fillStyle = 'rgba(0,0,0,0.14)'; ctx.fillRect(0, y + c / 12 - 3, c, 3); } }
+    const x = c * 0.27, y = c * 0.12, w = c * 0.46, h = c * 0.76;
+    if (!night) { ctx.fillStyle = '#2f3e36'; ctx.fillRect(c * 0.06, y, c * 0.18, h); ctx.fillRect(c * 0.76, y, c * 0.18, h); for (const sx of [0.06, 0.76]) for (let k = 0; k < 9; k++) { ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(c * sx + 4, y + 8 + k * h / 9, c * 0.18 - 8, 2); } ctx.fillStyle = '#f7f6f2'; ctx.fillRect(x - 7, y - 7, w + 14, h + 16); }
+    ctx.fillStyle = night ? litGrad(x, y, w, h) : glassGrad(x, y, w, h); ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = night ? '#000' : '#f7f6f2'; ctx.fillRect(x, y + h / 2 - 3, w, 6); for (const k of [1, 2]) { ctx.fillRect(x + w * k / 3 - 1.5, y, 3, h); } ctx.fillRect(x, y + h / 4, w, 2); ctx.fillRect(x, y + h * 3 / 4, w, 2);
+  });
+  cell(1, 1, c => {   // a panelled front door with a frame and a glass transom
+    if (!night) { ctx.fillStyle = '#f7f6f2'; ctx.fillRect(0, 0, c, c); ctx.fillStyle = '#7a2a22'; ctx.fillRect(c * 0.14, c * 0.2, c * 0.72, c * 0.8); ctx.fillStyle = 'rgba(0,0,0,0.25)'; for (const [px, py] of [[0.22, 0.28], [0.54, 0.28], [0.22, 0.62], [0.54, 0.62]]) ctx.fillRect(c * px, c * py, c * 0.24, c * 0.28); ctx.fillStyle = '#d8b450'; ctx.beginPath(); ctx.arc(c * 0.76, c * 0.62, c * 0.025, 0, 7); ctx.fill(); }
+    ctx.fillStyle = night ? litGrad(0, 0, c, c * 0.14) : glassGrad(c * 0.14, c * 0.04, c * 0.72, c * 0.12); ctx.fillRect(c * 0.14, c * 0.04, c * 0.72, c * 0.12);
+  });
+  if (!night) cell(2, 1, c => {   // a sectional garage door: four rows of raised panels
+    ctx.fillStyle = '#f2f1ec'; ctx.fillRect(0, 0, c, c);
+    for (let k = 0; k < 4; k++) { const y = k * c / 4; ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(0, y + c / 4 - 3, c, 3); for (let m = 0; m < 4; m++) { ctx.fillStyle = 'rgba(0,0,0,0.08)'; ctx.fillRect(m * c / 4 + 8, y + 10, c / 4 - 16, c / 4 - 22); ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fillRect(m * c / 4 + 8, y + 10, c / 4 - 16, 2); } }
+  });
+  cell(3, 1, c => {   // a storefront bay: kick plate, big glass, mullions, transom
+    if (!night) { ctx.fillStyle = '#2b2d30'; ctx.fillRect(0, 0, c, c); ctx.fillStyle = '#4a4d52'; ctx.fillRect(0, c * 0.84, c, c * 0.16); }
+    ctx.fillStyle = night ? litGrad(0, 0, c, c) : glassGrad(c * 0.05, c * 0.06, c * 0.9, c * 0.76); ctx.fillRect(c * 0.05, c * 0.25, c * 0.9, c * 0.58); ctx.fillRect(c * 0.05, c * 0.06, c * 0.9, c * 0.15);
+    if (!night) { ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.beginPath(); ctx.moveTo(c * 0.1, c * 0.8); ctx.lineTo(c * 0.4, c * 0.25); ctx.lineTo(c * 0.55, c * 0.25); ctx.lineTo(c * 0.25, c * 0.8); ctx.fill(); ctx.fillStyle = 'rgba(30,30,30,0.45)'; for (let k = 0; k < 5; k++) ctx.fillRect(c * (0.12 + k * 0.16), c * 0.62, c * 0.1, c * 0.2); }
+    ctx.fillStyle = night ? '#000' : '#3a3d42'; ctx.fillRect(c * 0.49, c * 0.06, c * 0.03, c * 0.78); ctx.fillRect(c * 0.05, c * 0.21, c * 0.9, c * 0.04);
+  });
+  // ---------------------------------------------------------------- row 2 + 3: awnings, signs, upper windows, lots
+  if (!night) cell(0, 2, c => { for (let k = 0; k < 8; k++) { ctx.fillStyle = k % 2 ? '#f1ece0' : '#2f6b4f'; ctx.fillRect(k * c / 8, 0, c / 8, c); } ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(0, c * 0.85, c, c * 0.15); });
+  const SIGNC = [['#1d3b5c', '#f2e6c8'], ['#7a1f1f', '#f4efe2'], ['#20412f', '#f0e2b4'], ['#2b2b2b', '#f2c94c']];
+  [[1, 2], [2, 2], [3, 2], [0, 3]].forEach(([i, j], k) => cell(i, j, sign(TOWN_SIGNS[k], SIGNC[k][0], SIGNC[k][1])));
+  cell(1, 3, c => {   // an upper-floor window on brick / stucco (wall shows the tint)
+    if (!night) { grain(ctx, c, c, '#a95f44', { n: c * c / 6, spread: 20, size: 1.3, seed: 17, alpha: 0.35 }); ctx.fillStyle = '#e8e2d6'; ctx.fillRect(c * 0.22, c * 0.14, c * 0.56, c * 0.7); ctx.fillRect(c * 0.18, c * 0.84, c * 0.64, c * 0.05); }
+    ctx.fillStyle = night ? litGrad(0, 0, c, c) : glassGrad(c * 0.26, c * 0.18, c * 0.48, c * 0.62); ctx.fillRect(c * 0.26, c * 0.18, c * 0.48, c * 0.62);
+    ctx.fillStyle = night ? '#000' : '#e8e2d6'; ctx.fillRect(c * 0.26, c * 0.47, c * 0.48, c * 0.03);
+  });
+  if (!night) cell(2, 3, c => { grain(ctx, c, c, '#3d3d3b', { n: c * c / 3, spread: 22, size: 1.4, seed: 18, alpha: 0.45 }); ctx.fillStyle = '#e9e7df'; ctx.fillRect(0, 0, 4, c); ctx.fillRect(c / 2 - 2, 0, 4, c); for (let k = 0; k < 6; k++) { ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(c * (0.25 + (k % 2) * 0.5), c * (0.3 + r() * 0.4), c * 0.08, c * 0.15, 0, 0, 7); ctx.fill(); } });
+  if (!night) cell(3, 3, c => { grain(ctx, c, c, '#c4c0b6', { n: c * c / 3, spread: 16, size: 1.3, seed: 19, alpha: 0.35 }); ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(0, c / 2, c, 2); ctx.fillRect(c / 2, 0, 2, c); blotches(ctx, c, c, { n: 5, seed: 20, dark: 0.08, light: 0.04 }); });
 }

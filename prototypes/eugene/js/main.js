@@ -23,6 +23,7 @@ import { createFar } from './render/far.js';
 import { createWalker } from './play/walker.js';
 import { createCar } from './play/car.js';
 import { createTrafficNear } from './play/traffic.js';
+import { createTrains } from './play/trains.js';
 import { createSettings } from './ui/settings.js';
 import { openMenu, openGraphics, openSettings, openHelp } from './ui/menu.js';
 import { openMap } from './ui/map.js';
@@ -65,6 +66,7 @@ async function boot() {
   const chunks = app.chunks = createChunks({ THREE, scene, world, heights, land, base, quality: q, atlas, wind, onBuilt: sq => { app.car?.refreshSquare(sq.x0, sq.z0, sq.x0 + 512, sq.z0 + 512); lag.note('square ' + sq.i + ',' + sq.j + ' built ' + JSON.stringify(sq.stats.ms) + ' main ' + sq.stats.mainMs + ' ms'); } });
   const far = app.far = createFar({ THREE, scene, world, heights, land });
   const traffic = app.traffic = createTrafficNear({ THREE, scene, chunks, view });
+  const trains = app.trains = createTrains({ THREE, scene, world });
 
   // ---------------------------------------------------------------- windows, toasts, menus
   const windows = app.windows = createWindows({ closeIcon: '×' });
@@ -102,7 +104,7 @@ async function boot() {
     view.setDrawDistance(g.far);
     renderer.setPixelRatio(Math.min(2, g.scale * (devicePixelRatio || 1)));
     chunks.setGraphics({ radius: g.near, trees: g.trees, props: g.props, buildings: g.buildings, shadows: g.shadows !== 'off' });
-    traffic.setOn(g.traffic !== false);
+    traffic.setOn(g.traffic !== false); trains.setOn(g.traffic !== false);
     hud.frameTime(S.values.frameTime);
   }
   S.onChange(k => { if (k === 'gfx' || k === 'preset' || k === 'frameTime') applyGraphics(); }); applyGraphics();
@@ -198,6 +200,7 @@ async function boot() {
     if (app.photo) { const P = app.photo, gy = chunks.groundAt(P.tx, P.tz); camera.position.set(P.x, (P.y ?? 0) + (P.rel === false ? 0 : gy), P.z); camera.lookAt(P.tx, (P.ty ?? 0) + (P.rel === false ? 0 : gy), P.tz); }
     far.setLoaded(chunks.loadedKeys());
     traffic.update(dt, p[0], p[2]);
+    trains.update(dt, p[0], p[2]);
     view.focus(p[0], p[1], p[2]);
     wind.update(dt);
     tickWater(t, { sky: view.scene.fog.color });
@@ -267,6 +270,6 @@ async function boot() {
   }
   function eyeState() {
     const p = playerPos();
-    return { mode: app.mode, build: BUILD, seated: !!car.seated, at: p.map(v => +v.toFixed(2)), speed: car.seated ? +(Math.abs(car.seated.state.forward) * 3.6).toFixed(1) : +walker.speed.toFixed(2), chunks: chunks.stats(), traffic: traffic.stats(), place: placeName(app, p[0], p[2]), time: view.env.t, frames: app.frames, travel: !!app.travel };
+    return { mode: app.mode, build: BUILD, seated: !!car.seated, at: p.map(v => +v.toFixed(2)), speed: car.seated ? +(Math.abs(car.seated.state.forward) * 3.6).toFixed(1) : +walker.speed.toFixed(2), chunks: chunks.stats(), traffic: traffic.stats(), trains: trains.stats(), place: placeName(app, p[0], p[2]), time: view.env.t, frames: app.frames, travel: !!app.travel };
   }
 }

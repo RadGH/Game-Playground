@@ -64,7 +64,7 @@ const GFX = [
   ['trees', 'Trees', ONOFF, 'Street, park and woodland trees.'],
   ['buildings', 'Buildings', ONOFF, 'Every building on its mapped outline.'],
   ['props', 'Street furniture', ONOFF, 'Street lights, signs, signals, hydrants, guard rail.'],
-  ['traffic', 'Traffic', ONOFF, 'Cars and trucks on the roads round you, stopping at the signals.'],
+  ['traffic', 'Traffic and trains', ONOFF, 'Cars and trucks on the roads round you, stopping at the signals, and freight trains on the main lines.'],
   ['scale', 'Render scale', { 0.5: '50%', 0.75: '75%', 1: '100%' }, 'Fewer pixels drawn: softer, quicker on a phone.'],
 ];
 export function openGraphics(app) {

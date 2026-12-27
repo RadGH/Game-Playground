@@ -33,6 +33,7 @@ const SPOTS = [
   { name: 'veneta', how: 'photo', cam: aerialXZ(-20947, 606, 180, 420, 120) },
   { name: 'i5-gantry', how: 'photo', cam: aerialXZ(3330, -2500, 0, 260, 9, 5) },
   { name: 'traffic', how: 'photo', cam: aerialXZ(-150, 300, 140, 90, 8, 1), wait: 9000 },
+  { name: 'train', how: 'train' },
   { name: 'map', how: 'ui', act: 'map', sel: '.eu-map canvas' },
   { name: 'roadmap', how: 'ui', act: 'roadmap', sel: '.eu-rm-item' },
   { name: 'graphics', how: 'ui', act: 'graphics', sel: '.eu-seg' },
@@ -73,6 +74,14 @@ async function run(dev, vp, mobile) {
         await page.waitForTimeout(500);
         await settle(page, s.cam.tx, s.cam.tz, 400);
         await page.waitForTimeout(s.wait || 2500);         // trees and finished squares (traffic: cars to arrive)
+        await shot(page, s.name, dev);
+        await page.evaluate(() => window.gameEye.app.setPhoto(null));
+      } else if (s.how === 'train') {
+        // above and beside the main line's train, looking at its locomotive (framed again just before the picture)
+        const frame = () => page.evaluate(() => { const A = window.gameEye.app, T = A.trains.trains[1] || A.trains.trains[0]; let k = T.run.s.findIndex(v => v > T.d); const p = T.run.pts[Math.max(0, k)]; const c = { tx: p[0], tz: p[1], ty: 2, x: p[0] + 34, z: p[1] + 30, y: 22 }; A.act('play'); A.setPhoto(c); return c; });
+        const cam = await frame();
+        await settle(page, cam.tx, cam.tz, 300); await page.waitForTimeout(3000);
+        await frame(); await page.waitForTimeout(600);
         await shot(page, s.name, dev);
         await page.evaluate(() => window.gameEye.app.setPhoto(null));
       } else if (s.how === 'ui') {

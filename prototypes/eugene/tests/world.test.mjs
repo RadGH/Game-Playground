@@ -14,6 +14,7 @@ import { surfaceQuery } from '../../../roadkit/js/shape.js';
 import { junctionGeometry } from '../../../roadkit/js/junction.js';
 import { KINDS } from '../../../roadkit/js/kinds.js';
 import { toLocal } from '../tools/area.mjs';
+import { joinRuns, along } from '../js/world/rail.js';
 
 const W = loadWorld();
 
@@ -155,4 +156,15 @@ test('place names: the street under you and the part of town', () => {
   const p = placeName({ chunks: C, world: W.world }, sp.x, sp.z + 20);
   assert.equal(p.street, 'Pearl Street');
   assert.ok(p.area && p.area.length > 2);
+});
+
+test('rail: the mapped main lines join into long runs (the line west through Veneta, the main line through town)', () => {
+  const runs = joinRuns(W.world.rail.map(([, p]) => decodeLine(p, 3)));
+  assert.ok(runs.length >= 2, 'runs ' + runs.length);
+  assert.ok(runs[0].length > 15000, 'longest ' + runs[0].length);
+  const veneta = toLocal(44.0487, -123.3507);
+  assert.ok(runs.some(r => r.pts.some(p => Math.hypot(p[0] - veneta[0], p[1] - veneta[1]) < 3000)), 'a run reaches Veneta');
+  // along: continuous, on the line
+  const r = runs[0];
+  for (let d = 0; d < r.length; d += 500) { const a = along(r, d), b = along(r, d + 4); assert.ok(Math.hypot(a.x - b.x, a.z - b.z) <= 4.01); assert.ok(Number.isFinite(a.y)); }
 });

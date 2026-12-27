@@ -166,9 +166,12 @@ function spansOf(kinds) {
 /**
  * A whole track: bed, rails / beams / tubes, bridges with piers (and a steel truss over long water spans), portals at
  * every tunnel mouth, nothing inside tunnels. One mesh per material, merged over the whole track.
- * opts: { samples, ys, kinds, kind, quality: 'low' | 'medium' | 'high', groundAt(x, z) (for piers), waterAt (for trusses) }
+ * opts: { samples, ys, kinds, kind, quality: 'low' | 'medium' | 'high', groundAt(x, z) (for piers), waterAt (for trusses),
+ *         single (2026-12-27, map data: every mapped way is ONE track — one pair of rails on a narrower bed and deck) }
  */
-export function trackMesh(THREE, { samples, ys, kinds, kind = 'regional', quality = 'high', groundAt = () => 0, waterAt = () => false } = {}) {
+export function trackMesh(THREE, { samples, ys, kinds, kind = 'regional', quality = 'high', groundAt = () => 0, waterAt = () => false, single = false } = {}) {
+  const W = single ? 0.55 : 1, TRACKS = single ? [0] : [-TRACK_OFFSET, TRACK_OFFSET];
+  const wide = prof => (W === 1 ? prof : prof.map(q => [q[0] * W, ...q.slice(1)]));
   const K = kindOf(kind), look = K.look;
   const pts = samples.map((p, i) => ({ x: p.x, z: p.z, y: ys[i], h: p.heading, s: p.s }));
   const n = pts.length;
@@ -188,8 +191,8 @@ export function trackMesh(THREE, { samples, ys, kinds, kind = 'regional', qualit
   for (const r of runs) {
     const P = slice(r.i0 - (r.i0 > 0 ? 1 : 0), r.i1 + (r.i1 < n - 1 ? 1 : 0));
     if (look === 'rails' || (look === 'metro')) {
-      add('ballast', sweep(THREE, P, [[-0.345, -0.075, 0], [-0.34, -0.07, 0.0], [-0.24, 0.02, 0.147], [0.24, 0.02, 0.853], [0.34, -0.07, 1], [0.345, -0.075, 1]], { vLen: 0.5 }));
-      for (const c of [-TRACK_OFFSET, TRACK_OFFSET]) for (const rr of [-0.045, 0.045]) add('rail', sweep(THREE, P, [[-0.008, 0.015, 0], [-0.008, 0.035, 0.3], [0.008, 0.035, 0.6], [0.008, 0.015, 1]], { lat: c + rr, vLen: 1 }));
+      add('ballast', sweep(THREE, P, wide([[-0.345, -0.075, 0], [-0.34, -0.07, 0.0], [-0.24, 0.02, 0.147], [0.24, 0.02, 0.853], [0.34, -0.07, 1], [0.345, -0.075, 1]]), { vLen: 0.5 }));
+      for (const c of TRACKS) for (const rr of [-0.045, 0.045]) add('rail', sweep(THREE, P, [[-0.008, 0.015, 0], [-0.008, 0.035, 0.3], [0.008, 0.035, 0.6], [0.008, 0.015, 1]], { lat: c + rr, vLen: 1 }));
     } else if (look === 'paved') {
       add('paving', sweep(THREE, P, [[-0.32, -0.05, 0], [-0.3, 0.012, 0.0], [0.3, 0.012, 1], [0.32, -0.05, 1]], { vLen: 0.6 }));
       for (const c of [-TRACK_OFFSET, TRACK_OFFSET]) for (const rr of [-0.045, 0.045]) add('rail', sweep(THREE, P, [[-0.006, 0.01, 0], [-0.006, 0.016, 0.3], [0.006, 0.016, 0.6], [0.006, 0.01, 1]], { lat: c + rr, vLen: 1 }));
@@ -229,7 +232,7 @@ export function trackMesh(THREE, { samples, ys, kinds, kind = 'regional', qualit
       const P = slice(sp.i0 - (sp.i0 > 0 ? 1 : 0), sp.i1 + (sp.i1 < n - 1 ? 1 : 0));
       const dTop = look === 'paved' ? -0.045 : -0.065;
       // deck slab with parapets (a closed profile: parapet tops stand 0.07 proud of the ballast)
-      add('concrete', sweep(THREE, P, outline([[-0.39, dTop - 0.08], [-0.39, 0.07], [-0.34, 0.07], [-0.34, dTop], [0.34, dTop], [0.34, 0.07], [0.39, 0.07], [0.39, dTop - 0.08]], true), { vLen: 2 }));
+      add('concrete', sweep(THREE, P, outline(wide([[-0.39, dTop - 0.08], [-0.39, 0.07], [-0.34, 0.07], [-0.34, dTop], [0.34, dTop], [0.34, 0.07], [0.39, 0.07], [0.39, dTop - 0.08]]), true), { vLen: 2 }));
       // the water stretches inside this bridge decide the truss spans
       const wet = [];
       for (let i = sp.i0; i <= sp.i1; i++) { const w = waterAt(pts[i].x, pts[i].z) !== false; if (w) { if (wet.length && wet[wet.length - 1].i1 === i - 1) wet[wet.length - 1].i1 = i; else wet.push({ i0: i, i1: i }); } }

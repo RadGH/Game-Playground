@@ -22,6 +22,7 @@ import { footprintMesh, setFootprintNight } from '../../../../roadkit/js/footpri
 import { orientedBox } from '../../../../roadkit/js/footprints.js';
 import { makeForest } from '../../../../treekit/js/kit.js';
 import { waterMaterial, waterAttributes, waterStyle, gridWater } from '../../../../waterkit/js/kit.js';
+import { trackMesh } from '../../../../transitkit/js/meshes.js';
 
 const TREE_SPECIES = [['maple', 'oak', 'maple', 'oak', 'beech'], ['fir', 'fir', 'cedar', 'fir'], ['birch', 'poplar']];
 const STREET_TREES = ['maple', 'oak', 'beech', 'maple', 'birch', 'oak'];
@@ -100,6 +101,23 @@ export function createChunks({ THREE, scene, world, heights, land, base, quality
     const m = new THREE.Mesh(geo, waterMat); m.name = 'water'; m.receiveShadow = true; m.renderOrder = 3;
     return m;
   }
+  /** The rail lines in a square: Transit Kit track (single track per mapped way), its units are 16 m tiles. */
+  function railMeshes(chunk, sq) {
+    if (!chunk.rail?.length) return null;
+    const T = 16, grp = new THREE.Group(); grp.name = 'rail'; grp.scale.setScalar(T);
+    for (const r of chunk.rail) {
+      // samples every ~4 m along the mapped line (tiles), heading and distance from the polyline
+      const S = [], Y = [], K = [];
+      for (let i = 0; i + 1 < r.pts.length; i++) {
+        const [ax, az] = r.pts[i], [bx, bz] = r.pts[i + 1], L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(L / 4)), h = Math.atan2(bz - az, bx - ax);
+        for (let k = 0; k < n || (i + 2 === r.pts.length && k === n); k++) { const f = k / n; S.push({ x: (ax + (bx - ax) * f) / T, z: (az + (bz - az) * f) / T, heading: h, s: 0 }); Y.push((r.ys[i] + (r.ys[i + 1] - r.ys[i]) * f + 0.35) / T); K.push(r.bridge ? 'bridge' : r.tunnel ? 'tunnel' : 'ground'); }
+      }
+      for (let k = 1; k < S.length; k++) S[k].s = S[k - 1].s + Math.hypot(S[k].x - S[k - 1].x, S[k].z - S[k - 1].z);
+      if (S.length < 2) continue;
+      try { grp.add(trackMesh(THREE, { samples: S, ys: Y, kinds: K, kind: 'regional', single: true, quality: quality === 'low' ? 'low' : 'medium', groundAt: (x, z) => groundIn(sq.ground, x * T, z * T) / T, waterAt: (x, z) => (waterAt(x * T, z * T) != null ? 0 : false) })); } catch (err) { console.warn('rail', err); }
+    }
+    return grp.children.length ? grp : null;
+  }
   function solidsOf(chunk) {
     // buildings as oriented boxes (cars bump them; the walker stays out of the footprints)
     return chunk.buildings.filter(b => b.use !== 'roof').map(b => { const ob = orientedBox(b.ring); if (!ob) return null; return { x: ob.cx, z: ob.cz, w: ob.W, d: ob.L, yaw: Math.atan2(ob.ux, ob.uz), y0: -1e4, y1: 1e4, ring: b.ring, fill: ob.fill }; }).filter(Boolean);
@@ -117,6 +135,7 @@ export function createChunks({ THREE, scene, world, heights, land, base, quality
     g.add(rg);
     if (m.buildings.i.length) { const bm = footprintMesh(THREE, m.buildings); bm.castShadow = G.shadows; bm.visible = G.buildings; g.add(bm); sq.buildingsMesh = bm; }
     const wm = waterMesh(sq); if (wm) g.add(wm);
+    const rails = railMeshes(chunk, sq); if (rails) g.add(rails);
     // the main thread's own copy of the network (same data → the same ids as the worker's furniture)
     const N = chunkNetwork(chunk, { groundAt: (x, z) => groundIn(sq.ground, x, z) });
     sq.net = N.net;

@@ -1,0 +1,18 @@
+{
+  "game": "Dig and Haul",
+  "entries": [
+    {
+      "id": "r0",
+      "date": "2026-12-26",
+      "title": "The claim is open",
+      "items": [
+        "A new game. You drive a digging machine: run into rock and it drills it out. Digging is the easy part.",
+        "There is no bag. Ore drops as lumps that fall, heap and spill, and a lump is only worth something when it reaches HQ on the surface.",
+        "Build the rig that gets it there: belts, bucket lifts, chutes, hoppers and decks, then sorters, splitters and tubes. Lifts are only so tall and carry only so much, so a long line home takes planning.",
+        "A signal from HQ limits how far you can go. Relays carry it deeper.",
+        "Five layers, each with its own trouble: loose gravel, clay that swallows lumps, hot rock that burns belts, and great hollows.",
+        "25 upgrades for the machine, the rig and the signal, and an HQ that grows through six stages."
+      ]
+    }
+  ]
+}

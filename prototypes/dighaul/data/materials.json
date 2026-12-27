@@ -1,0 +1,284 @@
+{
+  "_note": "Rock (what the ground is made of), lumps (what falls out and rides the rig) and the layers by depth. Rows are tiles below the surface; a tile is about 3 m. cls: which drill head suits it (soft = Auger, stone = Breaker, hard = Cutter). rubble: lumps of rubble a drilled tile drops. Layer ores: f = size of the ore bodies (smaller = bigger bodies), t = how rare (higher = rarer); the first match wins, so rarer ores are listed first.",
+  "rocks": [
+    {
+      "key": "soil",
+      "name": "Soil",
+      "cls": "soft",
+      "hard": 1,
+      "rubble": 0,
+      "col": ["#7a5536", "#8d6541", "#644329"]
+    },
+    {
+      "key": "stone",
+      "name": "Stone",
+      "cls": "stone",
+      "hard": 2.2,
+      "rubble": 2,
+      "col": ["#8b8478", "#a09988", "#6c665c"]
+    },
+    {
+      "key": "gravel",
+      "name": "Loose gravel",
+      "cls": "soft",
+      "hard": 0.8,
+      "rubble": 4,
+      "flows": true,
+      "col": ["#a39a86", "#c0b8a2", "#7d7564"]
+    },
+    {
+      "key": "shale",
+      "name": "Shale",
+      "cls": "stone",
+      "hard": 2.6,
+      "rubble": 2,
+      "col": ["#55616d", "#66747f", "#414b55"]
+    },
+    {
+      "key": "clay",
+      "name": "Wet clay",
+      "cls": "soft",
+      "hard": 1.5,
+      "rubble": 0,
+      "mud": true,
+      "col": ["#6f7046", "#84854f", "#575836"]
+    },
+    {
+      "key": "bluestone",
+      "name": "Bluestone",
+      "cls": "stone",
+      "hard": 3.1,
+      "rubble": 2,
+      "col": ["#4d6377", "#5f778c", "#3a4c5c"]
+    },
+    {
+      "key": "basalt",
+      "name": "Basalt",
+      "cls": "hard",
+      "hard": 3.2,
+      "rubble": 3,
+      "col": ["#4b4753", "#615c6b", "#34313b"]
+    },
+    {
+      "key": "hotrock",
+      "name": "Hot rock",
+      "cls": "hard",
+      "hard": 3.8,
+      "rubble": 3,
+      "hot": true,
+      "col": ["#472620", "#6e3220", "#2c1815"]
+    },
+    {
+      "key": "crystal",
+      "name": "Crystal rock",
+      "cls": "hard",
+      "hard": 3,
+      "rubble": 2,
+      "col": ["#2f5560", "#3f7480", "#223e47"]
+    },
+    {
+      "key": "bedrock",
+      "name": "Bedrock",
+      "cls": "none",
+      "hard": 0,
+      "rubble": 0,
+      "fixed": true,
+      "col": ["#1f1d22", "#2b2830", "#141316"]
+    },
+    {
+      "key": "foundation",
+      "name": "HQ foundation",
+      "cls": "none",
+      "hard": 0,
+      "rubble": 0,
+      "fixed": true,
+      "col": ["#5d6168", "#72777f", "#474a50"]
+    },
+    {
+      "key": "hqwall",
+      "name": "HQ",
+      "cls": "none",
+      "hard": 0,
+      "rubble": 0,
+      "fixed": true,
+      "col": ["#5d6168", "#72777f", "#474a50"]
+    }
+  ],
+  "lumps": [
+    {
+      "key": "rubble",
+      "name": "Rubble",
+      "value": 1,
+      "col": ["#8f887b", "#b3ab9b", "#5f5a50"],
+      "shape": "rock"
+    },
+    {
+      "key": "coal",
+      "name": "Coal",
+      "value": 4,
+      "col": ["#2a2a30", "#4d4d58", "#121216"],
+      "shape": "rock"
+    },
+    {
+      "key": "copper",
+      "name": "Copper",
+      "value": 7,
+      "col": ["#c8703a", "#f0a060", "#8a4520"],
+      "shape": "nugget"
+    },
+    {
+      "key": "iron",
+      "name": "Iron",
+      "value": 12,
+      "col": ["#9c6b5f", "#c9988a", "#62403a"],
+      "shape": "rock"
+    },
+    {
+      "key": "quartz",
+      "name": "Quartz",
+      "value": 16,
+      "col": ["#dfe7ee", "#ffffff", "#9aa9b8"],
+      "shape": "gem"
+    },
+    {
+      "key": "silver",
+      "name": "Silver",
+      "value": 26,
+      "col": ["#b9c4cf", "#eef4fa", "#75808c"],
+      "shape": "nugget"
+    },
+    {
+      "key": "gold",
+      "name": "Gold",
+      "value": 45,
+      "col": ["#e8b430", "#ffe27a", "#a17512"],
+      "shape": "nugget"
+    },
+    {
+      "key": "lodestone",
+      "name": "Lodestone",
+      "value": 60,
+      "heavy": true,
+      "col": ["#4a4f8c", "#7c84d6", "#2a2d57"],
+      "shape": "rock"
+    },
+    {
+      "key": "ruby",
+      "name": "Ruby",
+      "value": 80,
+      "col": ["#d8304a", "#ff8094", "#8a1428"],
+      "shape": "gem"
+    },
+    {
+      "key": "starglass",
+      "name": "Starglass",
+      "value": 150,
+      "heavy": true,
+      "col": ["#58e0d0", "#d8fff8", "#1f8f88"],
+      "shape": "gem",
+      "glow": true
+    }
+  ],
+  "layers": [
+    {
+      "key": "loam",
+      "name": "The Loam",
+      "from": 0,
+      "rock": "soil",
+      "patch": [
+        { "k": "stone", "f": 0.19, "t": 0.705 }
+      ],
+      "ores": [
+        { "k": "copper", "f": 0.21, "t": 0.775 },
+        { "k": "coal", "f": 0.17, "t": 0.78 }
+      ],
+      "problem": "The first line home: belts, a lift, a relay.",
+      "tint": "#ffe2b8",
+      "dark": 0.5
+    },
+    {
+      "key": "gravel",
+      "name": "The Gravel Beds",
+      "from": 22,
+      "rock": "shale",
+      "patch": [
+        { "k": "gravel", "f": 0.16, "t": 0.74 },
+        { "k": "stone", "f": 0.2, "t": 0.79 }
+      ],
+      "ores": [
+        { "k": "quartz", "f": 0.23, "t": 0.86 },
+        { "k": "iron", "f": 0.18, "t": 0.805 },
+        { "k": "copper", "f": 0.2, "t": 0.86 },
+        { "k": "coal", "f": 0.22, "t": 0.9 }
+      ],
+      "problem": "Loose gravel falls when you dig under it and buries a line in rubble.",
+      "tint": "#cfe0f2",
+      "dark": 0.4
+    },
+    {
+      "key": "clay",
+      "name": "The Wet Clay",
+      "from": 48,
+      "rock": "clay",
+      "patch": [
+        { "k": "bluestone", "f": 0.17, "t": 0.69 }
+      ],
+      "ores": [
+        { "k": "silver", "f": 0.21, "t": 0.83 },
+        { "k": "quartz", "f": 0.2, "t": 0.86 },
+        { "k": "iron", "f": 0.17, "t": 0.805 }
+      ],
+      "caves": {
+        "f": 0.13,
+        "t": 0.86
+      },
+      "problem": "Lumps left lying on clay sink into it and are lost.",
+      "tint": "#d4e8c0",
+      "dark": 0.33
+    },
+    {
+      "key": "hot",
+      "name": "The Hot Rock",
+      "from": 76,
+      "rock": "basalt",
+      "patch": [
+        { "k": "hotrock", "f": 0.15, "t": 0.74 }
+      ],
+      "ores": [
+        { "k": "ruby", "f": 0.26, "t": 0.89 },
+        { "k": "lodestone", "f": 0.2, "t": 0.845 },
+        { "k": "gold", "f": 0.19, "t": 0.83 },
+        { "k": "silver", "f": 0.2, "t": 0.875 }
+      ],
+      "problem": "Belts burn out beside hot rock, and the machine overheats.",
+      "tint": "#ffc9a0",
+      "dark": 0.34
+    },
+    {
+      "key": "hollows",
+      "name": "The Hollows",
+      "from": 104,
+      "rock": "crystal",
+      "patch": [],
+      "ores": [
+        { "k": "ruby", "f": 0.24, "t": 0.83 },
+        { "k": "lodestone", "f": 0.19, "t": 0.815 },
+        { "k": "gold", "f": 0.2, "t": 0.815 }
+      ],
+      "caves": {
+        "f": 0.075,
+        "t": 0.66
+      },
+      "problem": "Great open caves: ore falls into pits far below.",
+      "tint": "#b8f0f0",
+      "dark": 0.24
+    }
+  ],
+  "vault": {
+    "from": 124,
+    "ore": "starglass",
+    "f": 0.17,
+    "t": 0.68
+  },
+  "bedrock": 136
+}

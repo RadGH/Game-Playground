@@ -1,0 +1,27 @@
+{
+  "_note": "Rig pieces. id is what the save stores. layer: main (one a tile) or back (bolted to the back wall, shares a tile with a main piece). dir: h = points left or right, v4 = any of four ways, none. need: the upgrade that unlocks it. Texts are filled with live numbers by the game ({n} etc.).",
+  "pieces": [
+    { "key": "belt", "id": 1, "name": "Belt", "cat": "haul", "layer": "main", "cost": 5, "dir": "h", "run": true, "powered": true,
+      "text": "Carries lumps {speed} tiles a second. Drag to lay a run; the way you drag is the way it runs." },
+    { "key": "lift", "id": 2, "name": "Bucket lift", "cat": "haul", "layer": "main", "cost": 12, "dir": "h", "run": true, "powered": true,
+      "text": "Stack up to {len} in a column. Lumps go in at the open bottom tile; the top tips them into the tile beside it. {cap} to a bucket, {speed} tiles a second." },
+    { "key": "chute", "id": 3, "name": "Chute", "cat": "haul", "layer": "main", "cost": 4, "dir": "h", "run": true,
+      "text": "A slope. Lumps slide down and sideways. Needs no signal." },
+    { "key": "hopper", "id": 4, "name": "Hopper", "cat": "haul", "layer": "main", "cost": 18, "dir": "none",
+      "text": "Catches what falls in, holds {store}, and lets lumps out of the bottom at the rate you set." },
+    { "key": "deck", "id": 5, "name": "Deck", "cat": "way", "layer": "main", "cost": 2, "dir": "none", "run": true,
+      "text": "A floor for the machine and for lumps. Bridges holes and keeps lumps off wet clay." },
+    { "key": "relay", "id": 6, "name": "Relay", "cat": "way", "layer": "main", "cost": 40, "dir": "none",
+      "text": "Carries the signal {range} tiles further. It must stand inside the signal itself." },
+    { "key": "sorter", "id": 7, "name": "Sorter", "cat": "haul", "layer": "main", "cost": 30, "dir": "h", "powered": true, "need": "sorter",
+      "text": "A belt with a trapdoor. The kinds you tick drop through it; the rest ride on." },
+    { "key": "splitter", "id": 8, "name": "Splitter", "cat": "haul", "layer": "main", "cost": 30, "dir": "h", "powered": true, "need": "splitter",
+      "text": "A belt that drops every second lump through it: two lines from one." },
+    { "key": "tube", "id": 9, "name": "Tube", "cat": "haul", "layer": "main", "cost": 24, "dir": "v4", "run": true, "powered": true, "need": "tube",
+      "text": "A closed pipe: {speed} tiles a second any way, up as well, one lump to a tile. Its open end sucks lumps from the tile behind it." },
+    { "key": "rail", "id": 1, "name": "Climbing rail", "cat": "way", "layer": "back", "cost": 2, "dir": "none", "run": true,
+      "text": "The machine climbs it. Lumps fall past it." },
+    { "key": "lamp", "id": 2, "name": "Lamp", "cat": "way", "layer": "back", "cost": 3, "dir": "none",
+      "text": "Lights {light} tiles round it." }
+  ]
+}

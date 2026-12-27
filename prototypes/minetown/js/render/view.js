@@ -262,6 +262,8 @@ export function createView(canvas, { D, reserve = () => ({ top: 0, bottom: 0 }) 
     }
     // the miner
     ctx.save(); ctx.translate(X(mx), Y(my)); ctx.scale(Z * (m.face || 1), Z); SP.drawMiner(ctx, m, look()); ctx.restore();
+    // dust in the lamplight: the air of a mine is never quite still
+    if (my > G + 1 && V.gfx.particles !== 'few' && Math.random() < 0.35) { const dx = mx + (Math.random() - 0.5) * 6, dy = my - 0.5 + (Math.random() - 0.5) * 3.4, dc = Math.floor(dy) * W + Math.floor(dx); if (dc >= 0 && dc < N && !tile[dc] && seen[dc]) puff(dx, dy, 1, { col: 'rgba(255,226,170,0.55)', kind: 'dust', g: -0.04, speed: 0.18, life: 3.2, size: 0.028, r: 0, glow: true }); }
     if (m.hot && Math.random() < 0.3) puff(mx, my - 0.9, 1, { col: 'rgba(255,255,255,0.5)', kind: 'dust', g: -1.5, speed: 0.4, life: 0.8, size: 0.08 });
     // chimney smoke on the surface
     if (gy > -Z * 8 && V.gfx.life && V.gfx.particles !== 'few') for (const [sx, sy, s] of surface.smokers(V.town)) { if (sx < x0 - 2 || sx > x1 + 2) continue; if (Math.random() < 0.18 * s) puff(sx, sy, 1, { col: `rgba(${day.night > 0.5 ? '70,74,90' : '150,150,150'},0.42)`, kind: 'dust', g: -1.4, speed: 0.35, life: 3.2, size: 0.3 * s, r: 0.1, dir: -1.3, spread: 0.6 }); }

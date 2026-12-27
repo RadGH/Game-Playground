@@ -98,7 +98,7 @@ export function openHelp(app) {
       body.innerHTML = `<ul class="mt-helplist">
         ${line('depth', 'Dig', touch ? 'Push the stick into rock: down, sideways or up. Tap a tile beside the miner to dig just that one.' : pad ? 'Push the left stick into rock: down, sideways or up.' : 'Hold A, D, S or W (or the arrows) into rock. Click a tile beside the miner to dig just that one.')}
         ${line('bag', 'Carry', `Walk over lumps to pick them up. ${touch ? 'Drop' : pad ? 'X' : 'Space'} empties the bag where you stand. Walk into the depot in the yard to hand everything in.`)}
-        ${line('turn', 'Get about', 'He walks, steps up one tile and climbs ladders. He cannot jump: dig stairs, lay ladders, or ride a hoist.')}
+        ${line('turn', 'Get about', `He walks, steps up one tile and climbs ladders. He cannot jump. Lay ladders, ride a hoist, or cut steps: ${touch || pad ? 'push the stick up and sideways together' : 'hold W and A or D together'} and he digs a stair and climbs it.`)}
         ${line('build', 'Build', touch ? 'Build opens the pieces. Tap or drag where a piece goes; two fingers move and zoom the picture.' : pad ? 'Y opens the pieces: LB and RB pick one, the right stick moves the cursor, A places, X removes.' : 'B opens the pieces. Click or drag where one goes; R turns it, X removes, right-click removes too.')}
         ${line('info', 'Look', touch ? 'Tap any tile to see what it is: the rock, how long it takes to dig, how a machine is doing.' : 'Click any tile to see what it is: the rock, how long it takes to dig, how a machine is doing.')}
         ${line('town', 'The town', 'Orders pay best. Projects put up buildings that unlock new pieces, works and outfitting. Four of them open the next era.')}

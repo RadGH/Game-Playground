@@ -24,7 +24,7 @@ export default {
   strict: true,
   budgetSec: 600,
   ignoreErrors: [/api\/(report|inbox)/, /Failed to load resource/, /games\.radgh\.com/, /fonts\.g/],
-  ready: async page => { await page.evaluate(() => { localStorage.clear(); localStorage.setItem('rgs.api', 'http://127.0.0.1:9/api'); localStorage.setItem('minetown.settings', JSON.stringify({ sound: 'off', told: { creak: 1, cavein: 1, knock: 1, bagfull: 1, wreck: 1 } })); }); await page.reload(); await mode(page, 'title'); await page.waitForTimeout(1500); },
+  ready: async page => { await page.evaluate(() => { localStorage.clear(); localStorage.setItem('rgs.api', 'http://127.0.0.1:9/api'); localStorage.setItem('minetown.settings', JSON.stringify({ sound: 'off', told: { creak: 1, cavein: 1, knock: 1, bagfull: 1, wreck: 1, ladders: 1 } })); }); await page.reload(); await mode(page, 'title'); await page.waitForTimeout(1500); },
   screens: [
     { name: 'title', live: true, input: async page => { await page.locator('.mt-title [data-act="settings"]').click(); await page.waitForTimeout(400); }, close: esc },
     { name: 'settings', open: async page => { await esc(page); await act(page, 'settings'); await page.waitForSelector('.mt-seg'); }, input: ['click:[data-set="shake"][data-v="false"]', 'wait:300'], area: '.uk-win', close: async page => { await page.evaluate(() => window.gameEye.app.setSetting('shake', true)); await esc(page); } },

@@ -23,14 +23,14 @@ function stage() {
   open(sx - 2, G, sx - 2, 36); for (let y = G; y <= 36; y++) put('ladder', sx - 2, y);   // the ladder way
   open(58, 36, 84, 37); open(58, 35, 66, 35);                            // the main level, two high
   for (let x = 71; x <= 79; x++) put('belt', x, 37, -1);                  // a belt bringing lumps to the shaft foot
-  put('hopper', 80, 36); put('sorter', 75, 37, -1);
+  put('hopper', 80, 36); sim.act('remove', at(75, 37)); put('sorter', 75, 37, -1); put('belt', 80, 37, -1);
   open(80, 30, 84, 35); for (let i = 0; i < 4; i++) put('chute', 84 - i, 31 + i, -1);     // a stope with a chute down to the hopper
   open(75, 38, 75, 38); open(72, 39, 78, 39); put('engine', 75, 39); for (const x of [74, 76]) put('wire', x, 39); put('wire', 75, 38);   // an engine fed by the sorter
-  for (let x = 59; x <= 65; x++) put('rail', x, 37); put('tip', 66, 37, 1); put('cart', 60, 37); open(67, 37, 69, 37);
+  for (let x = 60; x <= 65; x++) put('rail', x, 37); put('tip', 66, 37, 1); put('cart', 61, 37); open(67, 37, 69, 37);
   for (const x of [60, 64, 74, 78, 82]) put('lantern', x, 36); put('torch', 82, 31); for (const x of [61, 66]) put('prop', x, 35);
-  open(58, 38, 59, 39); for (const c of [at(58, 39), at(59, 39), at(58, 38)]) { S.fluid[c] = 8; S.ftype[c] = 1; S.wact.add(c); } put('pump', 60, 37); for (let y = 30; y <= 36; y++) { open(57, y, 57, y); put('pipe', 57, y); } put('pipe', 58, 36); put('pipe', 59, 36); put('pipe', 60, 36); put('wire', 61, 36); put('wire', 62, 36); put('fan', 68, 35); open(68, 35, 68, 35);
+  open(58, 38, 59, 39); for (const c of [at(58, 39), at(59, 39), at(58, 38)]) { S.fluid[c] = 8; S.ftype[c] = 1; S.wact.add(c); } sim.act('remove', at(59, 37)); put('pump', 59, 37); for (let y = 30; y <= 36; y++) { open(57, y, 57, y); put('pipe', 57, y); } put('pipe', 58, 36); put('pipe', 59, 36); put('pipe', 60, 36); put('wire', 61, 36); put('wire', 62, 36); put('fan', 68, 35); open(68, 35, 68, 35);
   for (let x = 62; x <= 69; x++) put('wire', x, 36);
-  lump('copper', 83, 30, 6); lump('coal', 82, 30, 5); lump('iron', 81, 30, 5); lump('coal', 75, 39, 2); lump('iron', 59, 37, 5); lump('stone', 62, 36, 3); lump('copper', 72, 36, 3);
+  lump('copper', 83, 30, 6); lump('coal', 82, 30, 5); lump('iron', 81, 30, 5); lump('coal', 75, 39, 2); lump('iron', 60, 37, 5); lump('stone', 62, 36, 3); lump('copper', 72, 36, 3);
   S.stats.dug = 400; S.stats.delivered = 300; t.filled = 9; S.miner.x = 73.5; S.miner.y = 37; S.miner.bag = [D.good.copper.id, D.good.coal.id, D.good.coal.id]; S.miner.bagW = 3;
   // ---- scene B: the hot deep (rows 190-200)
   const by = 16 + 176; fill(50, by - 6, 92, by + 8, 9); for (let x = 50; x <= 92; x++) for (let y = by + 5; y <= by + 8; y++) S.tile[at(x, y)] = S.rock0[at(x, y)] = 10;
@@ -49,7 +49,7 @@ for (const tag of (arg('--only') ? [arg('--only')] : ['desktop', 'phone'])) {
     const page = await ctx.newPage(), shot = n => page.screenshot({ path: join(OUT, `${tag}-${n}.jpg`), type: 'jpeg', quality: 86 });
     page.on('pageerror', e => errors.push(`${tag}: ${String(e.stack || e).slice(0, 600)}`));
     page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_CONNECTION|rgs|api|fonts/i.test(m.text())) errors.push(`${tag}: ${m.text().slice(0, 400)}`); });
-    await page.addInitScript(() => { localStorage.setItem('rgs.api', 'http://127.0.0.1:9/api'); localStorage.removeItem('minetown.game'); localStorage.setItem('minetown.settings', JSON.stringify({ sound: 'off', quality: 'high', told: { creak: 1, cavein: 1, knock: 1, wreck: 1, bagfull: 1, gasblast: 1, shatter: 1 } })); });
+    await page.addInitScript(() => { localStorage.setItem('rgs.api', 'http://127.0.0.1:9/api'); localStorage.removeItem('minetown.game'); localStorage.setItem('minetown.settings', JSON.stringify({ sound: 'off', quality: 'high', told: { creak: 1, cavein: 1, knock: 1, wreck: 1, bagfull: 1, gasblast: 1, shatter: 1, ladders: 1 } })); });
     await page.goto(`${arg('--base', 'http://localhost:8401')}/prototypes/minetown/`, { timeout: 120000, waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.gameEye?.state().mode === 'title', null, { timeout: 180000 });
     await page.evaluate(() => window.gameEye.app.act('newgame')); await page.waitForFunction(() => window.gameEye.state().mode === 'play');

@@ -110,6 +110,7 @@ async function boot() {
     for (const e of evs) switch (e.type) {
       case 'toohard': { const r = D.rocks[e.rock], need = D.upgrade.pick.levels.find(l => l.hard >= r.hard - 1); toast(`${r.name} is too hard for the ${K.lvl('pick').name.toLowerCase()}.${need ? ` The ${need.name.toLowerCase()} cuts it (Town, Outfitter).` : ''}`, 'bad', 4200); break; }
       case 'slowrock': toast(`${D.rocks[e.rock].name}: slow going with the ${K.lvl('pick').name.toLowerCase()}. A better pick cuts it properly.`, '', 4200); break;
+      case 'dug': if (e.by === 'miner' && app.sim.S.stats.deepest >= 2) once('ladders', `To get back up: lay ladders (${dev === 'touch' ? 'Build' : dev === 'pad' ? 'Y' : 'B'}), or ${dev === 'keys' || dev === 'mouse' ? 'hold W and A or D together' : 'push the stick up and sideways'} to cut steps.`, '', 8000); break;
       case 'bagfull': once('bagfull', 'The bag is full. Climb out and walk into the depot in the yard.', '', 5200); break;
       case 'creak': once('creak', `The roof is creaking. Put a timber prop under it (${dev === 'touch' ? 'Build' : dev === 'pad' ? 'Y' : 'B'}, then Ways).`, 'bad', 7000); break;
       case 'cavein': once('cavein', 'A fall of rock. Props stop the next one.', 'bad', 5000); break;

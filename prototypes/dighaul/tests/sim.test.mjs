@@ -90,15 +90,16 @@ test('a bucket lift scoops from its open bottom tile, climbs, and tips into the 
   assert.equal(lumpsIn(sim, 3, 41, 8, 44), 0);
 });
 
-test('a lift is only so tall: a taller stack is cut into lifts that need a transfer, and its rate is its buckets', () => {
+test('a lift is only so tall: a taller stack runs as lifts joined end to end that pass lumps straight up (#334), and its rate is its buckets', () => {
   const sim = lab(); const max = sim.K.val('liftlen');
   for (let y = 44; y >= 33; y--) sim.act('place', 'lift', cell(8, y), 1);
-  fill(sim, 9, 44 - max + 2, 16, 44, 'stone');
-  assert.equal(sim.S.lifts.length, 2); assert.equal(sim.S.lifts[0].len, max);
-  assert.match(sim.rig.canPlace('lift', cell(8, 32)).note, /two lifts/, 'placing past the limit says what will happen');
+  fill(sim, 9, 34, 16, 44, 'stone');
+  assert.equal(sim.S.lifts.length, 2); assert.equal(sim.S.lifts[0].len, max); assert.equal(sim.S.lifts[0].up, true); assert.equal(sim.S.lifts[1].up, false);
+  assert.match(sim.rig.canPlace('lift', cell(8, 32)).note, /two lifts joined/, 'placing past the limit says what will happen');
   for (let n = 0; n < 3; n++) drop(sim, 8, 44, 'copper', n, 2);
-  run(sim, 15);
-  assert.equal(lumpsIn(sim, 9, 44 - max + 1, 16, 44 - max + 1), 3, 'the lower lift tipped out at its own top, not into the one above');
+  run(sim, 20);
+  assert.equal(lumpsIn(sim, 9, 33, 16, 33), 3, 'all three rode the whole stack and tipped out at the very top');
+  assert.equal(lumpsIn(sim, 0, 34, 16, 44) - lumpsIn(sim, 8, 34, 8, 44), 0, 'none dropped out at the join');
   // rate: lumps a second = bucket size x speed
   const s2 = lab(); for (let y = 44; y >= 41; y--) s2.act('place', 'lift', cell(8, y), 1); fill(s2, 9, 42, 13, 44, 'stone');
   for (let x = 4; x <= 7; x++) s2.act('place', 'belt', cell(x, 44), 1); for (let x = 9; x <= 13; x++) s2.act('place', 'belt', cell(x, 41), 1);   // (a belt takes them away from the top)

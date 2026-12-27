@@ -186,7 +186,7 @@ export function createView(canvas, { D, reserve = () => ({ top: 0, bottom: 0 }) 
       if (beltish(id)) { const dead = !S.sig[c]; draw.belt(ctx, x, y, { dir: ob.dir, phase: dead || ob.burnt ? 0 : beltPhase, endL: !beltish(S.piece[c - 1]), endR: !beltish(S.piece[c + 1]), burnt: ob.burnt, dead }); if (id !== P.belt) draw.sorterBox(ctx, x, y, ob); if (S.hot[c] && !steel && !ob.burnt && Math.sin(t * 9 + x) > 0.3) { ctx.fillStyle = 'rgba(255,120,30,.8)'; ctx.fillRect(x + 0.1, y + 0.66, 0.8, 0.03); } }
       else if (id === P.deck) draw.deck(ctx, x, y);
       else if (id === P.chute) draw.chute(ctx, x, y, ob);
-      else if (id === P.lift) draw.liftFrame(ctx, x, y, { boot: ob.boot, head: S.piece[c - W] !== P.lift || S.objs.get(c - W)?.boot, dir: liftDir(c) });
+      else if (id === P.lift) draw.liftFrame(ctx, x, y, { boot: ob.boot, head: S.piece[c - W] !== P.lift, dir: liftDir(c) });
       else if (id === P.relay) draw.relay(ctx, x, y, ob);
     });
     // lumps
@@ -203,7 +203,7 @@ export function createView(canvas, { D, reserve = () => ({ top: 0, bottom: 0 }) 
     // pieces drawn over the lumps: hoppers, tubes, lift buckets
     sees(x0, y0, x1, y1, (x, y, c) => { const id = S.piece[c]; if (id === P.hopper) { const ob = S.objs.get(c); draw.hopper(ctx, x, y, { fill: ob.store.length / K.val('hoppers'), rate: ob.rate, col: ob.store.length ? D.lumps[ob.store[0]].col[0] : null }); }
       else if (id === P.tube) { const ob = S.objs.get(c), ins = []; [[1, 0], [0, 1], [-1, 0], [0, -1]].forEach(([dx, dy], side) => { const nb = S.objs.get(c + dy * W + dx); if (nb && nb.id === P.tube && (nb.dir + 2) % 4 === side) ins.push(side); }); draw.tube(ctx, x, y, { dir: ob.dir, k: ob.k, p: ob.p, ins, open: !ins.length }, lumpU); } });
-    for (const l of S.lifts) { const lx = l.boot % W, ly = (l.boot / W) | 0; if (lx < x0 - 1 || lx > x1 + 1 || ly - l.len > y1 || ly < y0) continue; draw.liftRun(ctx, lx, ly, l.len, l.state === 'run' ? Math.min(1, l.ph + alpha * K.val('liftspeed') / 30) : l.ph, S.objs.get(l.boot).dir || 1, l.b, lumpU, l.state, t); }
+    for (const l of S.lifts) { const lx = l.boot % W, ly = (l.boot / W) | 0; if (lx < x0 - 1 || lx > x1 + 1 || ly - l.len > y1 || ly < y0) continue; draw.liftRun(ctx, lx, ly, l.len, l.state === 'run' ? Math.min(1, l.ph + alpha * K.val('liftspeed') / 30) : l.ph, l.up ? 0 : S.objs.get(l.boot).dir || 1, l.b, lumpU, l.state, t); }
     for (const chg of S.charges) { const x = chg.c % W, y = (chg.c / W) | 0, left = (chg.at - S.tick) / 30; ctx.fillStyle = '#b3261e'; ctx.strokeStyle = draw.OUT; ctx.lineWidth = 0.035; ctx.beginPath(); ctx.rect(x + 0.36, y + 0.62, 0.28, 0.36); ctx.fill(); ctx.stroke(); ctx.fillStyle = Math.sin(t * (6 + (3 - left) * 6)) > 0 ? '#ffe27a' : '#4a1a14'; ctx.beginPath(); ctx.arc(x + 0.5, y + 0.58, 0.06, 0, 6.3); ctx.fill(); }
     draw.machine(ctx, mx, my, { t, dx: m.dx, ddx: m.ddx, ddy: m.ddy, drilling: m.drilling, vert: false, head: m.head, tread, thrust: m.thrust, heat: m.heat, stun: m.stun > 0, plough: K.val('plough') > 0 });
     // particles

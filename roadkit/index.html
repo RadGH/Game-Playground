@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Road Kit — streets, junctions, highways and traffic</title>
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="css/roadkit.css">
+<link rel="stylesheet" href="../shared/tool-header.css">
+<link rel="stylesheet" href="../uikit/css/uikit.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+<script type="module" src="../shared/touch-guard.js"></script>
+</head>
+<body class="rk">
+<!-- Road Kit review page (js/page.js). ?demo=0 starts empty · ?kind=avenue picks a kind · ?cam=top|overhead|chase · ?at=x,z
+     window.__rk = { ready, net, view, lay(from, to, kind, via), stats(), setCam(mode), setTime(t), settings } -->
+<script type="module">
+import { toolHeader } from '../shared/tool-header.js';
+toolHeader({
+  id: 'roadkit', news: 'data/changelog.json', title: 'Road Kit', accent: '#f2b03c', hint: '#hint',
+  sub: 'Wide US-style roads laid freely: junctions, signals and signs from what meets, bridges and tunnels from the ground.',
+  tools: ['#rk-view-tools'],
+  help: {
+    about: 'Lay roads by dragging: they leave smoothly from a road end, join another road anywhere (a T or a crossroads is built from what meets: corners, curbs, crosswalks, stop bars, arrows), and pass over or under a road they cross when the heights or the road kinds say so. Over water and low ground a road becomes a bridge, through a hill a tunnel. Stop signs, all-way stops and traffic signals are chosen by the roads that meet; tap a junction with the Junction tool to change it. Bend bends a road by its middle. Drive takes the wheel for a look from the street.',
+    keys: [['Drag (Lay tool)', 'lay a road'], ['Drag a road (Bend tool)', 'bend it'], ['Right-drag or Space + drag', 'move the map'], ['Wheel', 'zoom'], ['Q / E', 'turn'], ['R / F', 'tilt'], ['W A S D', 'move the map, or drive'], ['1–6', 'pick a tool'], ['C', 'camera: top / overhead / drive'], ['Esc', 'cancel']],
+    touch: [['Drag (Lay tool)', 'lay a road'], ['Drag (Look tool)', 'move the map'], ['Two fingers', 'move, pinch to zoom, twist to turn'], ['Tap a junction (Junction tool)', 'change its control']],
+  },
+});
+</script>
+
+<main class="rk-main">
+  <section class="rk-stage" id="stage" aria-label="Map: lay and shape roads">
+    <div class="rk-loading" id="loading">Laying out the town…</div>
+
+    <div class="rk-readout" id="readout" aria-live="polite">
+      <div class="rk-readout-title" id="ro-title">Road Kit</div>
+      <div class="rk-readout-line" id="ro-line"></div>
+      <div class="rk-readout-why" id="ro-why" hidden></div>
+    </div>
+
+    <div class="rk-cam" aria-label="View">
+      <button type="button" data-cam="in" aria-label="Zoom in">+</button>
+      <button type="button" data-cam="out" aria-label="Zoom out">−</button>
+      <button type="button" data-cam="left" aria-label="Turn left">⟲</button>
+      <button type="button" data-cam="right" aria-label="Turn right">⟳</button>
+    </div>
+
+    <div class="rk-perf" id="perf" hidden></div>
+    <div class="rk-drive" id="drive-ui" hidden>
+      <div class="rk-stick" id="stick" aria-label="Steer and drive"><i></i><i data-knob></i></div>
+      <div class="rk-speedo" id="speedo">0 mph</div>
+    </div>
+
+    <div class="rk-dock" id="dock">
+      <div class="rk-row rk-tools" role="toolbar" aria-label="Tools">
+        <button type="button" data-tool="look" aria-pressed="false"><b>1</b>Look</button>
+        <button type="button" data-tool="lay" aria-pressed="true"><b>2</b>Lay</button>
+        <button type="button" data-tool="bend" aria-pressed="false"><b>3</b>Bend</button>
+        <button type="button" data-tool="junction" aria-pressed="false"><b>4</b>Junction</button>
+        <button type="button" data-tool="remove" aria-pressed="false"><b>5</b>Remove</button>
+        <span class="rk-sep"></span>
+        <button type="button" id="cam-top" data-camsel="top" aria-pressed="true">Top</button>
+        <button type="button" id="cam-over" data-camsel="overhead" aria-pressed="false">Overhead</button>
+        <button type="button" id="cam-drive" data-camsel="chase" aria-pressed="false">Drive</button>
+      </div>
+      <div class="rk-row rk-kinds" id="kinds" role="radiogroup" aria-label="Kind of road"></div>
+    </div>
+    <p class="rk-hint" id="hint">Drag on the ground to lay a road. Start on a road end to continue it, on a road to branch off.</p>
+  </section>
+
+  <div id="rk-view-tools" class="rk-view-tools">
+    <label class="rk-time"><span>Time</span><input type="range" id="time" min="0" max="100" value="42" aria-label="Time of day"></label>
+    <button type="button" id="graphics">Graphics</button>
+    <button type="button" id="reset-demo">Start over</button>
+  </div>
+</main>
+
+<script type="module" src="js/page.js"></script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+{
+  "format": "roadkit-kinds/1",
+  "notes": "Metres. Bands run from the road's LEFT edge to its RIGHT edge as seen by a driver going along it (right = +lateral, (-sin h, cos h)). ['lanes', w, dir] repeats once per lane (the kind's 'lanes', or a road's own). dir +1 = along the road, -1 = against it, 0 = both (centre turn lane). US lane widths 3.6-3.7 m (owner: wide roads, never narrow).",
+  "order": ["alley", "dirt", "gravel", "street", "collector", "avenue", "boulevard", "oneway", "rural", "expressway", "freeway", "ramp"],
+  "kinds": {
+    "alley": {
+      "label": "Alley", "rank": 0, "mph": 15, "surface": "concrete", "markings": "none", "color": "#a39e93",
+      "minRadius": 8, "designRadius": 14, "maxGrade": 0.12, "corner": 4, "lights": 0, "furniture": [],
+      "bands": [["gutter", 0.45], ["lane", 2.8, -1], ["lane", 2.8, 1], ["gutter", 0.45]]
+    },
+    "dirt": {
+      "label": "Dirt road", "rank": 0, "mph": 25, "surface": "dirt", "markings": "none", "color": "#9b7a52",
+      "minRadius": 14, "designRadius": 30, "maxGrade": 0.12, "corner": 7, "lights": 0, "furniture": ["mailbox", "fencepost"],
+      "bands": [["apron", 0.9, 0, "grass"], ["lane", 3.4, -1], ["lane", 3.4, 1], ["apron", 0.9, 0, "grass"]]
+    },
+    "gravel": {
+      "label": "Gravel road", "rank": 0, "mph": 35, "surface": "gravel", "markings": "none", "color": "#b5ad9c",
+      "minRadius": 18, "designRadius": 40, "maxGrade": 0.1, "corner": 8, "lights": 0, "furniture": ["mailbox", "delineator"],
+      "bands": [["apron", 0.8, 0, "grass"], ["lane", 3.6, -1], ["lane", 3.6, 1], ["apron", 0.8, 0, "grass"]]
+    },
+    "street": {
+      "label": "Two-lane street", "rank": 1, "mph": 25, "surface": "asphalt", "markings": "urban", "color": "#d9d2c3",
+      "minRadius": 14, "designRadius": 40, "maxGrade": 0.08, "corner": 6, "lights": 38, "sidewalk": true,
+      "furniture": ["hydrant", "mailbox", "drain", "manhole", "streettree"],
+      "bands": [["sidewalk", 2.0], ["verge", 1.5], ["curb", 0.15], ["gutter", 0.45], ["parking", 2.2, -1], ["lane", 3.6, -1],
+                ["lane", 3.6, 1], ["parking", 2.2, 1], ["gutter", 0.45], ["curb", 0.15], ["verge", 1.5], ["sidewalk", 2.0]]
+    },
+    "collector": {
+      "label": "Collector with parking", "rank": 2, "mph": 30, "surface": "asphalt", "markings": "urban", "color": "#f0c36a",
+      "minRadius": 25, "designRadius": 60, "maxGrade": 0.07, "corner": 7.5, "lights": 34, "sidewalk": true,
+      "furniture": ["hydrant", "drain", "manhole", "busstop", "streettree"],
+      "bands": [["sidewalk", 2.4], ["verge", 1.2], ["curb", 0.15], ["gutter", 0.45], ["parking", 2.5, -1], ["lane", 3.6, -1],
+                ["turn", 3.6, 0], ["lane", 3.6, 1], ["parking", 2.5, 1], ["gutter", 0.45], ["curb", 0.15], ["verge", 1.2], ["sidewalk", 2.4]]
+    },
+    "avenue": {
+      "label": "Avenue (4 lanes + turn lane)", "rank": 3, "mph": 35, "surface": "asphalt", "markings": "urban", "color": "#f29a52",
+      "minRadius": 40, "designRadius": 90, "maxGrade": 0.06, "corner": 9, "lights": 32, "sidewalk": true, "lanes": 2,
+      "furniture": ["hydrant", "drain", "manhole", "busstop"],
+      "bands": [["sidewalk", 3.0], ["curb", 0.15], ["gutter", 0.45], ["lanes", 3.6, -1], ["turn", 3.6, 0], ["lanes", 3.6, 1],
+                ["gutter", 0.45], ["curb", 0.15], ["sidewalk", 3.0]]
+    },
+    "boulevard": {
+      "label": "Boulevard (median, trees)", "rank": 3, "mph": 35, "surface": "asphalt", "markings": "urban", "color": "#7fc46b",
+      "minRadius": 45, "designRadius": 100, "maxGrade": 0.06, "corner": 9, "lights": 32, "sidewalk": true, "lanes": 2, "divided": true,
+      "furniture": ["hydrant", "drain", "manhole", "streettree", "mediantree", "busstop"],
+      "bands": [["sidewalk", 2.4], ["verge", 1.8], ["curb", 0.15], ["gutter", 0.45], ["parking", 2.5, -1], ["lanes", 3.6, -1],
+                ["curb", 0.15], ["median", 5.4], ["curb", 0.15],
+                ["lanes", 3.6, 1], ["parking", 2.5, 1], ["gutter", 0.45], ["curb", 0.15], ["verge", 1.8], ["sidewalk", 2.4]]
+    },
+    "oneway": {
+      "label": "One-way street", "rank": 2, "mph": 30, "surface": "asphalt", "markings": "urban", "color": "#7ab8f0",
+      "minRadius": 25, "designRadius": 60, "maxGrade": 0.07, "corner": 7, "lights": 34, "sidewalk": true, "lanes": 3, "oneway": true,
+      "furniture": ["hydrant", "drain", "manhole", "streettree"],
+      "bands": [["sidewalk", 2.4], ["verge", 1.2], ["curb", 0.15], ["gutter", 0.45], ["parking", 2.4, 1], ["lanes", 3.6, 1],
+                ["parking", 2.4, 1], ["gutter", 0.45], ["curb", 0.15], ["verge", 1.2], ["sidewalk", 2.4]]
+    },
+    "rural": {
+      "label": "Rural highway", "rank": 2, "mph": 55, "surface": "asphalt", "markings": "rural", "color": "#c9d77a",
+      "minRadius": 120, "designRadius": 260, "maxGrade": 0.06, "corner": 15, "lights": 0, "rumble": true,
+      "furniture": ["delineator", "mailbox", "guardrail"],
+      "bands": [["apron", 1.2, 0, "gravel"], ["shoulder", 2.4, -1], ["lane", 3.6, -1], ["lane", 3.6, 1], ["shoulder", 2.4, 1], ["apron", 1.2, 0, "gravel"]]
+    },
+    "expressway": {
+      "label": "Divided highway (grass median)", "rank": 4, "mph": 60, "surface": "asphalt", "markings": "highway", "color": "#5fa8a0",
+      "minRadius": 200, "designRadius": 420, "maxGrade": 0.05, "corner": 18, "lights": 0, "lanes": 2, "divided": true, "rumble": true,
+      "furniture": ["guardrail", "delineator", "milemarker"],
+      "bands": [["apron", 1.2, 0, "grass"], ["shoulder", 3.0, -1], ["lanes", 3.7, -1], ["shoulder", 1.2, -1],
+                ["median", 11.0, 0, "swale"], ["shoulder", 1.2, 1], ["lanes", 3.7, 1], ["shoulder", 3.0, 1], ["apron", 1.2, 0, "grass"]]
+    },
+    "freeway": {
+      "label": "Freeway (barrier median)", "rank": 5, "mph": 65, "surface": "concrete", "markings": "highway", "color": "#6aa6e0",
+      "minRadius": 260, "designRadius": 600, "maxGrade": 0.04, "corner": 20, "lights": 60, "lanes": 3, "divided": true, "rumble": true,
+      "atGrade": false, "lanesMin": 2, "lanesMax": 4,
+      "furniture": ["guardrail", "milemarker", "highmast"],
+      "bands": [["apron", 1.0, 0, "gravel"], ["shoulder", 3.0, -1], ["lanes", 3.7, -1], ["shoulder", 3.0, -1], ["barrier", 0.8],
+                ["shoulder", 3.0, 1], ["lanes", 3.7, 1], ["shoulder", 3.0, 1], ["apron", 1.0, 0, "gravel"]]
+    },
+    "ramp": {
+      "label": "Ramp", "rank": 4, "mph": 40, "surface": "asphalt", "markings": "highway", "color": "#9fc0e8",
+      "minRadius": 45, "designRadius": 90, "maxGrade": 0.06, "corner": 15, "lights": 0, "lanes": 1, "oneway": true,
+      "lanesMin": 1, "lanesMax": 2, "furniture": ["guardrail", "delineator"],
+      "bands": [["apron", 0.8, 0, "gravel"], ["shoulder", 1.2, 1], ["lanes", 3.7, 1], ["shoulder", 2.4, 1], ["apron", 0.8, 0, "gravel"]]
+    }
+  },
+  "controls": {
+    "notes": "How a junction is controlled, chosen by the two highest ranks that meet (changeable per junction).",
+    "rules": [
+      { "maxRank": 1, "legs": 3, "control": "yield-minor" },
+      { "maxRank": 1, "control": "allstop" },
+      { "secondRank": 0, "control": "stop-minor" },
+      { "secondRank": 1, "control": "stop-minor" },
+      { "control": "signal" }
+    ]
+  }
+}

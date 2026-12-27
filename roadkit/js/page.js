@@ -1,0 +1,533 @@
+// Road Kit review page: a demo town on rolling ground. Lay roads by dragging (junctions, crossings, bridges and tunnels
+// decided for you), bend a road by its middle, change a junction's control, remove roads; a top-down camera (tilt to
+// straight down) and a drive-it-yourself chase camera. Phone first.
+import * as THREE from 'three';
+import { currentHeader } from '../../shared/tool-header.js';
+import { stopPageZoom } from '../../shared/no-zoom.js';
+import { createLagMeter } from '../../shared/lagmeter.js';
+import { createWindows, CLASSES } from '../../uikit/js/windows.js';
+import { createStick } from '../../uikit/js/touch.js';
+import { createRoadNetwork } from './network.js';
+import { KIND_ORDER, kindOf, section, roundMph, speedOf } from './kinds.js';
+import { CONTROLS, CONTROL_LABEL } from './control.js';
+import { makeDemoTerrain } from './demo-terrain.js';
+import { buildDemo } from './demo.js';
+import { createView } from './view.js';
+import { createRoadLayer } from './meshes.js';
+import { shapeGround, surfaceQuery } from './shape.js';
+import { placeFurniture } from './furniture.js';
+import { buildProps } from './props.js';
+import { createSignAtlas } from './signs.js';
+import { planRoad, sampleRoad } from './curve.js';
+import { buildTown } from './town.js';
+
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const head = () => currentHeader();
+const toast = t => head()?.toast ? head().toast(t) : console.log(t);
+stopPageZoom();
+
+// ------------------------------------------------------------------------------------------ graphics settings
+const GFX_KEY = 'roadkit.graphics';
+const PRESETS = {
+  low: { shadows: 'off', aa: false, pixelRatio: 1, trees: true, props: true, decals: false, town: true, drawDist: 1400, glow: true },
+  medium: { shadows: 'sharp', aa: true, pixelRatio: 1.5, trees: true, props: true, decals: true, town: true, drawDist: 2400, glow: true },
+  high: { shadows: 'soft', aa: true, pixelRatio: 2, trees: true, props: true, decals: true, town: true, drawDist: 3200, glow: true },
+};
+const settings = (() => {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(GFX_KEY) || 'null'); } catch { /* blocked storage */ }
+  const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
+  const preset = saved?.preset || (phone ? 'low' : 'high');
+  return { preset, ...PRESETS[preset === 'custom' ? 'high' : preset], frameTime: false, ...(saved || {}) };
+})();
+const saveSettings = () => { try { localStorage.setItem(GFX_KEY, JSON.stringify(settings)); } catch { /* blocked storage */ } };
+
+// ------------------------------------------------------------------------------------------ world
+const T = makeDemoTerrain({ seed: 5, size: 1600 });
+const stage = $('stage');
+const view = createView(stage, T, { antialias: settings.aa, pixelRatio: settings.pixelRatio });
+const { scene, renderer, camera } = view;
+let net = createRoadNetwork(null, { groundAt: T.heightAt, waterAt: T.waterAt });
+const atlas = createSignAtlas(THREE);
+const layer = createRoadLayer(THREE, net);
+scene.add(layer.group);
+let props = null, town = null, surface = null;
+const lag = createLagMeter(null, { renderer });
+
+const state = { tool: 'lay', kind: KIND_ORDER.includes(params.get('kind')) ? params.get('kind') : 'street', lanes: {}, drag: null, cam: 'top', time: 0.42, signalsT: 0 };
+
+function refresh({ ground = true } = {}) {
+  const r = layer.sync();
+  if (ground) { view.setShaper(shapeGround(net, { geos: layer.geos })); }
+  surface = surfaceQuery(net, view.drawnAt, { geos: layer.geos });
+  if (props) { scene.remove(props.group); props.group.traverse(o => o.geometry?.dispose()); }
+  const items = placeFurniture(net, layer.geos, { seed: 3, school: ['Fenwick Road'], ends: layer.ends });
+  props = buildProps(THREE, items.filter(it => settings.trees || it.type !== 'tree'), { atlas, quality: settings.preset === 'low' ? 'low' : 'high' });
+  props.group.visible = settings.props;
+  scene.add(props.group);
+  props.setNight(view.env.night);
+  applyShadows();
+  return r;
+}
+function rebuildTown() {
+  if (town) { scene.remove(town.group); town.group.traverse(o => o.geometry?.dispose()); town = null; }
+  if (!settings.town) return;
+  town = buildTown(THREE, net, { groundAt: view.drawnAt, seed: 9, centre: { x: T.size * 0.56, z: T.size * 0.5 }, radius: 520 });
+  scene.add(town.group);
+  town.setNight(view.env.night);
+}
+
+// ------------------------------------------------------------------------------------------ ghost (a road being laid)
+const ghostMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 });
+const ghost = new THREE.Mesh(new THREE.BufferGeometry(), ghostMat);
+ghost.renderOrder = 5; ghost.visible = false; ghost.frustumCulled = false;
+scene.add(ghost);
+const GHOST_COL = { ok: new THREE.Color('#7fd08a'), bridge: new THREE.Color('#5ab0ff'), tunnel: new THREE.Color('#c58cff'), bad: new THREE.Color('#ffb44a'), cross: new THREE.Color('#ffffff') };
+function drawGhost(samples, ys, kinds, width, ok) {
+  if (!samples || samples.length < 2) { ghost.visible = false; return; }
+  const pos = [], col = [], idx = [];
+  const half = width / 2;
+  samples.forEach((p, i) => {
+    const rx = -Math.sin(p.heading), rz = Math.cos(p.heading), y = (ys ? ys[i] : view.drawnAt(p.x, p.z)) + 0.35;
+    const c = !ok ? GHOST_COL.bad : kinds?.[i] === 'bridge' ? GHOST_COL.bridge : kinds?.[i] === 'tunnel' ? GHOST_COL.tunnel : GHOST_COL.ok;
+    pos.push(p.x - rx * half, y, p.z - rz * half, p.x + rx * half, y, p.z + rz * half);
+    col.push(c.r, c.g, c.b, c.r, c.g, c.b);
+    if (i) { const a = (i - 1) * 2; idx.push(a, a + 1, a + 3, a, a + 3, a + 2); }
+  });
+  ghost.geometry.dispose();
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  ghost.geometry = g; ghost.visible = true;
+}
+
+// ------------------------------------------------------------------------------------------ readout
+function readout(title, line = '', why = null, cls = '') {
+  $('ro-title').textContent = title;
+  $('ro-line').innerHTML = line;
+  $('ro-why').hidden = !why; $('ro-why').textContent = why || '';
+  $('readout').className = 'rk-readout ' + cls;
+}
+const m = v => Math.round(v) + ' m';
+function describePreview(p) {
+  if (!p.samples) return readout(kindOf(state.kind).label, '', p.why, 'bad');
+  const L = p.samples[p.samples.length - 1].s;
+  const sp = { bridge: 0, tunnel: 0 };
+  for (let i = 1; i < p.samples.length; i++) { const k = p.profile.kind[i]; if (k in sp) sp[k] += p.samples[i].s - p.samples[i - 1].s; }
+  const j = p.crossings.filter(c => c.how === 'junction').length, ov = p.crossings.filter(c => c.how !== 'junction').length;
+  const bits = [`<b>${m(L)}</b>`, sp.bridge > 1 ? `bridge <b>${m(sp.bridge)}</b>` : '', sp.tunnel > 1 ? `tunnel <b>${m(sp.tunnel)}</b>` : '', j ? `${j} junction${j > 1 ? 's' : ''}` : '', ov ? `${ov} overpass${ov > 1 ? 'es' : ''}` : '', `${roundMph(speedOf(state.kind))} mph`, `${section(state.kind, state.lanes[state.kind]).width.toFixed(1)} m wide`];
+  readout(kindOf(state.kind).label, bits.filter(Boolean).join(' · '), p.ok ? null : p.why, p.ok ? 'ok' : 'bad');
+}
+function idleReadout() {
+  const e = net.edges(), n = net.nodes();
+  const km = e.reduce((a, x) => a + x.length, 0) / 1000;
+  const sig = n.filter(x => x.control === 'signal').length, stops = n.filter(x => x.control === 'allstop' || x.control === 'stop-minor').length, ra = n.filter(x => x.type === 'roundabout').length;
+  readout('Road Kit', `<b>${km.toFixed(1)} km</b> of road · ${n.filter(x => x.type === 'junction').length} junctions · ${sig} signals · ${stops} stop-sign · ${ra} roundabout${ra === 1 ? '' : 's'}`);
+}
+
+// ------------------------------------------------------------------------------------------ tools
+function setTool(t) {
+  state.tool = t;
+  for (const b of document.querySelectorAll('[data-tool]')) b.setAttribute('aria-pressed', String(b.dataset.tool === t));
+  $('kinds').hidden = t !== 'lay';
+  const hints = { look: 'Drag to move the map. Tap a road or junction to read it.', lay: 'Drag on the ground to lay a road. Start on a road end to continue it, on a road to branch off.', bend: 'Drag the middle of a road to bend it.', junction: 'Tap a junction to change how it is controlled.', remove: 'Tap a road to remove it.' };
+  $('hint').textContent = hints[t];
+  ghost.visible = false;
+}
+function buildKindChips() {
+  const box = $('kinds'); box.innerHTML = '';
+  for (const k of KIND_ORDER) {
+    const K = kindOf(k), b = document.createElement('button');
+    b.type = 'button'; b.dataset.kind = k; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(k === state.kind)); b.setAttribute('aria-pressed', String(k === state.kind));
+    b.innerHTML = `<i style="background:${K.color}"></i>${K.label.replace(/ \(.*\)/, '')}<small>${roundMph(speedOf(k))} mph</small>`;
+    b.onclick = () => { state.kind = k; buildKindChips(); };
+    box.append(b);
+  }
+  const K = kindOf(state.kind);
+  if (K.lanesMax && K.lanesMax > (K.lanesMin || 1)) {
+    const span = document.createElement('span'); span.className = 'rk-lanes';
+    const n = state.lanes[state.kind] ?? K.lanes;
+    span.innerHTML = `<button type="button" aria-label="Fewer lanes">−</button><span>${n} lane${n > 1 ? 's' : ''} each way</span><button type="button" aria-label="More lanes">+</button>`;
+    const [minus, , plus] = span.children;
+    minus.onclick = () => { state.lanes[state.kind] = Math.max(K.lanesMin, n - 1); buildKindChips(); };
+    plus.onclick = () => { state.lanes[state.kind] = Math.min(K.lanesMax, n + 1); buildKindChips(); };
+    box.append(span);
+  }
+}
+
+// ------------------------------------------------------------------------------------------ pointer handling
+const pointers = new Map();
+let gesture = null;
+const pickAt = (x, y) => view.pick(x, y, (px, pz) => surface ? surface.at(px, pz).y : view.drawnAt(px, pz));
+stage.addEventListener('contextmenu', e => e.preventDefault());
+stage.addEventListener('pointerdown', e => {
+  if (e.target !== renderer.domElement) return;
+  renderer.domElement.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, button: e.button });
+  if (pointers.size === 2) { cancelDrag(); gesture = twoFinger(); return; }
+  if (state.cam === 'chase') return;
+  const panning = e.button === 2 || e.button === 1 || keys.has('Space') || state.tool === 'look';
+  const p = pickAt(e.clientX, e.clientY);
+  if (panning || !p) { state.drag = { kind: 'pan', moved: 0, start: p }; return; }
+  if (state.tool === 'lay') state.drag = { kind: 'lay', from: { x: p.x, z: p.z }, to: null };
+  else if (state.tool === 'bend') {
+    const near = net.nearest(p.x, p.z, 14);
+    if (near && !near.node) { const e2 = net.edge(near.edge); state.drag = { kind: 'bend', edge: e2.id, a: net.rawNode(e2.a), b: net.rawNode(e2.b), via: null }; }
+    else state.drag = { kind: 'pan', moved: 0 };
+  } else state.drag = { kind: 'tap', at: p, moved: 0 };
+});
+stage.addEventListener('pointermove', e => {
+  const pt = pointers.get(e.pointerId);
+  if (!pt) { hover(e); return; }
+  const dx = e.clientX - pt.x, dy = e.clientY - pt.y;
+  pt.x = e.clientX; pt.y = e.clientY;
+  if (gesture) { gesture.move(); return; }
+  const d = state.drag;
+  if (!d) return;
+  if (d.kind === 'pan') { d.moved += Math.abs(dx) + Math.abs(dy); view.panBy(dx, dy); return; }
+  if (d.kind === 'tap') { d.moved += Math.abs(dx) + Math.abs(dy); if (d.moved > 8) { state.drag = { kind: 'pan', moved: d.moved }; } return; }
+  const p = pickAt(e.clientX, e.clientY);
+  if (!p) return;
+  if (d.kind === 'lay') { d.to = { x: p.x, z: p.z }; schedulePreview(); }
+  if (d.kind === 'bend') { d.via = { x: p.x, z: p.z }; schedulePreview(); }
+});
+const endPointer = e => {
+  if (!pointers.has(e.pointerId)) return;
+  pointers.delete(e.pointerId);
+  if (gesture) { if (pointers.size < 2) gesture = null; return; }
+  const d = state.drag; state.drag = null;
+  if (!d) return;
+  if (d.kind === 'lay' && d.to) commitLay(d);
+  else if (d.kind === 'bend' && d.via) commitBend(d);
+  else if (d.kind === 'tap' && d.moved <= 8) tap(d.at);
+  else if (d.kind === 'pan' && d.moved <= 8 && state.tool === 'look' && d.start) tap(d.start);
+  ghost.visible = false;
+};
+stage.addEventListener('pointerup', endPointer);
+stage.addEventListener('pointercancel', endPointer);
+function cancelDrag() { state.drag = null; ghost.visible = false; idleReadout(); }
+function twoFinger() {
+  const [a, b] = [...pointers.values()];
+  let last = { d: Math.hypot(a.x - b.x, a.y - b.y), ang: Math.atan2(b.y - a.y, b.x - a.x), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 };
+  return {
+    move() {
+      const [p, q] = [...pointers.values()];
+      if (!p || !q) return;
+      const d = Math.hypot(p.x - q.x, p.y - q.y), ang = Math.atan2(q.y - p.y, q.x - p.x), cx = (p.x + q.x) / 2, cy = (p.y + q.y) / 2;
+      view.panBy(cx - last.cx, cy - last.cy);
+      if (last.d > 10 && d > 10) view.zoomBy(last.d / d);
+      view.turnBy(-(ang - last.ang));
+      last = { d, ang, cx, cy };
+    },
+  };
+}
+stage.addEventListener('wheel', e => { e.preventDefault(); if (state.cam !== 'chase') view.zoomBy(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
+
+let previewPending = false;
+function schedulePreview() {
+  if (previewPending) return;
+  previewPending = true;
+  requestAnimationFrame(() => {
+    previewPending = false;
+    const d = state.drag;
+    if (!d) return;
+    if (d.kind === 'lay' && d.to) {
+      const p = net.preview({ from: d.from, to: d.to, kind: state.kind, lanes: state.lanes[state.kind] });
+      d.preview = p;
+      drawGhost(p.samples, p.profile?.y, p.profile?.kind, section(state.kind, state.lanes[state.kind]).width, p.ok);
+      describePreview(p);
+    }
+    if (d.kind === 'bend' && d.via) {
+      const e = net.edge(d.edge);
+      if (!e) return;
+      const pl = planRoad({ from: { x: d.a.x, z: d.a.z }, to: { x: d.b.x, z: d.b.z }, via: d.via, kind: e.kind });
+      const smp = pl.pieces.length ? sampleRoad(pl.pieces, 2) : null;
+      drawGhost(smp, null, null, e.sec.width, pl.ok);
+      readout('Bend ' + (e.name || kindOf(e.kind).label), smp ? `<b>${m(pl.length)}</b> (was ${m(e.length)})` : '', pl.ok ? null : pl.why, pl.ok ? 'ok' : 'bad');
+    }
+  });
+}
+let nameSeq = 0;
+const NEW_NAMES = ['Aspen', 'Bramble', 'Cedar Hollow', 'Dunmore', 'Elmira', 'Foxglove', 'Greer', 'Holloway', 'Ivy Bend', 'Juniper', 'Kettle', 'Lindell', 'Marlowe', 'Northgate', 'Oakridge', 'Pembroke', 'Quarry', 'Redfern', 'Sumner', 'Thistle', 'Upton', 'Verbena', 'Whitlow', 'Yarrow'];
+function newName(kind) {
+  const base = NEW_NAMES[nameSeq++ % NEW_NAMES.length];
+  const suffix = { alley: 'Alley', dirt: 'Lane', gravel: 'Road', street: 'Street', collector: 'Road', avenue: 'Avenue', boulevard: 'Boulevard', oneway: 'Street', rural: 'Road', expressway: 'Parkway', freeway: 'Freeway', ramp: 'Ramp' }[kind] || 'Street';
+  return base + ' ' + suffix;
+}
+function commitLay(d) {
+  const p = d.preview || net.preview({ from: d.from, to: d.to, kind: state.kind });
+  if (!p.ok) { toast(p.why || 'Can’t lay that road'); idleReadout(); return; }
+  const res = net.addRoad({ from: d.from, to: d.to, kind: state.kind, lanes: state.lanes[state.kind], name: newName(state.kind) });
+  if (!res.ok) { toast(res.why); return; }
+  refresh(); rebuildTown(); idleReadout();
+}
+function commitBend(d) {
+  const e = net.edge(d.edge);
+  if (!e) return;
+  const snapshot = net.toJSON();
+  const spec = { kind: e.kind, lanes: e.lanes, name: e.name, route: e.route };
+  net.removeEdge(e.id);
+  const res = net.addRoad({ from: { x: d.a.x, z: d.a.z }, to: { x: d.b.x, z: d.b.z }, via: d.via, ...spec });
+  if (!res.ok) { restore(snapshot); toast(res.why || 'Can’t bend it that far'); return; }
+  refresh(); rebuildTown(); idleReadout();
+}
+function restore(json) {
+  const fresh = createRoadNetwork(json, { groundAt: T.heightAt, waterAt: T.waterAt });
+  swapNet(fresh);
+}
+function swapNet(fresh) {
+  scene.remove(layer.group);
+  net = fresh;
+  const L = createRoadLayer(THREE, net);
+  Object.assign(layer, L);
+  scene.add(layer.group);
+  window.__rk.net = net;
+  refresh(); rebuildTown();
+}
+function tap(p) {
+  if (state.tool === 'remove') {
+    const near = net.nearest(p.x, p.z, 12);
+    if (!near) return;
+    const e = net.edge(near.edge);
+    net.removeEdge(near.edge);
+    toast('Removed ' + (e.name || kindOf(e.kind).label));
+    refresh(); rebuildTown(); idleReadout();
+    return;
+  }
+  const node = nearestJunction(p);
+  if (state.tool === 'junction') {
+    if (!node) { toast('Tap a junction'); return; }
+    if (node.type === 'roundabout') { toast('A roundabout: traffic yields on entry'); return; }
+    const i = CONTROLS.indexOf(node.control);
+    const next = CONTROLS[(i + 1) % CONTROLS.length];
+    net.setControl(node.id, next);
+    refresh({ ground: false });
+    toast(CONTROL_LABEL[next]);
+    describeNode(net.node(node.id));
+    return;
+  }
+  if (node) { describeNode(node); return; }
+  const near = net.nearest(p.x, p.z, 14);
+  if (near) {
+    const e = net.edge(near.edge), K = kindOf(e.kind);
+    const sp = e.spans.filter(s => s.kind === 'bridge' || s.kind === 'tunnel').map(s => `${s.kind} ${m(s.s1 - s.s0)}`);
+    readout(e.name || K.label, [`${K.label}`, `<b>${m(e.length)}</b>`, `${e.sec.width.toFixed(1)} m wide`, `${roundMph(speedOf(e.kind))} mph`, ...sp].join(' · '));
+  }
+}
+function nearestJunction(p) {
+  let best = null, bd = Infinity;
+  for (const n of net.nodes()) {
+    if (n.legs < 3 && n.type !== 'roundabout') continue;
+    const d = Math.hypot(n.x - p.x, n.z - p.z), lim = n.type === 'roundabout' ? n.r + 10 : 24;
+    if (d < lim && d < bd) { bd = d; best = n; }
+  }
+  return best;
+}
+function describeNode(n) {
+  const names = [...new Set(net.legs(n.id).map(l => net.edge(l.edge).name).filter(Boolean))];
+  readout(names.join(' & ') || 'Junction', `${n.legs} legs · <b>${CONTROL_LABEL[n.control] || n.control}</b>`);
+}
+function hover(e) {
+  if (state.tool !== 'lay' || state.cam === 'chase' || pointers.size) return;
+}
+
+// ------------------------------------------------------------------------------------------ keys + chase car
+const keys = new Set();
+addEventListener('keydown', e => {
+  if (e.target.closest?.('input, select, textarea')) return;
+  keys.add(e.code);
+  const tools = { Digit1: 'look', Digit2: 'lay', Digit3: 'bend', Digit4: 'junction', Digit5: 'remove' };
+  if (tools[e.code] && state.cam !== 'chase') setTool(tools[e.code]);
+  if (e.code === 'Escape') cancelDrag();
+  if (e.code === 'KeyC') setCam(state.cam === 'top' ? 'overhead' : state.cam === 'overhead' ? 'chase' : 'top');
+  if (state.cam !== 'chase') {
+    if (e.code === 'KeyQ') view.turnBy(-0.12); if (e.code === 'KeyE') view.turnBy(0.12);
+    if (e.code === 'KeyR') view.tiltBy(0.08); if (e.code === 'KeyF') view.tiltBy(-0.08);
+  }
+});
+addEventListener('keyup', e => keys.delete(e.code));
+addEventListener('blur', () => keys.clear());
+const car = { x: 0, z: 0, y: 0, h: 0, v: 0, steer: 0, pitch: 0, mesh: null };
+const stickIn = { x: 0, y: 0 };
+createStick($('stick'), { radius: 50, dead: 0.12, onMove: (x, y) => { stickIn.x = x; stickIn.y = y; } });
+function makeCarMesh() {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.75, 1.85), new THREE.MeshStandardMaterial({ color: 0x9b2a2a, roughness: 0.35, metalness: 0.4 }));
+  body.position.y = 0.6; g.add(body);
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.6, 1.7), new THREE.MeshStandardMaterial({ color: 0x1c2328, roughness: 0.15, metalness: 0.6 }));
+  cab.position.set(-0.3, 1.25, 0); g.add(cab);
+  for (const [x, z] of [[1.45, 0.82], [1.45, -0.82], [-1.45, 0.82], [-1.45, -0.82]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.26, 14), new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.9 })); w.rotation.x = Math.PI / 2; w.position.set(x, 0.36, z); g.add(w); }
+  g.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
+  g.name = 'camera-car';
+  return g;
+}
+function placeCarOnRoad() {
+  // the middle of the town's spine, in the right-hand lane
+  const e = net.edges().find(x => x.kind === 'boulevard') || net.edges()[0];
+  if (!e) return;
+  const s = e.length * 0.3, p = net.pointAt(e, s);
+  const lane = e.sec.lanes.find(l => l.dir > 0) || e.sec.lanes[0];
+  car.x = p.x - Math.sin(p.heading) * lane.o; car.z = p.z + Math.cos(p.heading) * lane.o; car.h = p.heading; car.v = 0;
+}
+function stepCar(dt) {
+  const thr = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) + -stickIn.y;
+  const st = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + stickIn.x;
+  const top = 31;      // ~70 mph
+  car.v += (thr > 0 ? thr * 4.2 : thr * 9) * dt;
+  if (Math.abs(thr) < 0.05) car.v *= Math.pow(0.6, dt);
+  car.v = Math.max(-8, Math.min(top, car.v));
+  car.steer += (Math.max(-1, Math.min(1, st)) * 0.55 - car.steer) * Math.min(1, dt * 6);
+  car.h += car.v / 2.8 * Math.tan(car.steer) * dt * (1 / (1 + Math.abs(car.v) / 25));
+  car.x += Math.cos(car.h) * car.v * dt; car.z += Math.sin(car.h) * car.v * dt;
+  car.x = Math.max(5, Math.min(T.size - 5, car.x)); car.z = Math.max(5, Math.min(T.size - 5, car.z));
+  const at = (x, z) => surface ? surface.at(x, z).y : view.drawnAt(x, z);
+  const fy = at(car.x + Math.cos(car.h) * 1.4, car.z + Math.sin(car.h) * 1.4), by = at(car.x - Math.cos(car.h) * 1.4, car.z - Math.sin(car.h) * 1.4);
+  car.y = (fy + by) / 2; car.pitch = Math.atan2(fy - by, 2.8);
+  car.mesh.position.set(car.x, car.y, car.z);
+  car.mesh.rotation.set(0, -car.h, car.pitch, 'YZX');
+  Object.assign(view.chase, { x: car.x, y: car.y, z: car.z, h: car.h });
+  $('speedo').textContent = Math.round(Math.abs(car.v) / 0.44704) + ' mph';
+}
+function setCam(mode) {
+  state.cam = mode;
+  for (const b of document.querySelectorAll('[data-camsel]')) b.setAttribute('aria-pressed', String(b.dataset.camsel === mode));
+  $('drive-ui').hidden = mode !== 'chase';
+  $('kinds').hidden = mode === 'chase' || state.tool !== 'lay';
+  document.querySelector('.rk-tools').classList.toggle('rk-driving', mode === 'chase');
+  if (mode === 'chase') {
+    if (!car.mesh) { car.mesh = makeCarMesh(); scene.add(car.mesh); }
+    if (!car.placed) { placeCarOnRoad(); car.placed = true; }
+    car.mesh.visible = true; view.chase.cam = null; view.rig.mode = 'chase';
+    readout('Driving', 'W / S or the stick: drive and brake · A / D: steer · C: change camera');
+  } else {
+    if (car.mesh) car.mesh.visible = false;
+    view.rig.mode = 'top';
+    if (mode === 'overhead') { view.rig.tilt = 89.5 * Math.PI / 180; }
+    else if (view.rig.tilt > 80 * Math.PI / 180) view.rig.tilt = 52 * Math.PI / 180;
+    view.placeCamera(); idleReadout();
+  }
+}
+
+// ------------------------------------------------------------------------------------------ signals (a fixed cycle until the traffic sim drives them)
+function signalState(it, head, left) {
+  const t = state.signalsT + (hashId(it.node) % 30);
+  const cyc = 52, k = t % cyc;
+  // two phases: legs at even index (and their opposite) vs the rest — by heading axis
+  const n = net.node(it.node); if (!n) return 'off';
+  const legs = net.legs(it.node);
+  const axis = Math.abs(Math.cos(legs[it.leg]?.h - legs[0]?.h)) > 0.7 ? 0 : 1;
+  const start = axis * 26, rel = (k - start + cyc) % cyc;
+  return rel < 20 ? 'green' : rel < 23.5 ? 'yellow' : 'red';
+}
+function pedState(it) {
+  const s = signalState({ node: it.node, leg: (it.leg + 1) % Math.max(1, net.legs(it.node).length) }, 0);
+  return s === 'green' ? 'walk' : 'hand';
+}
+const hashId = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); };
+
+// ------------------------------------------------------------------------------------------ graphics menu
+function applyShadows() {
+  renderer.shadowMap.enabled = settings.shadows !== 'off';
+  view.sun.castShadow = settings.shadows !== 'off';
+  view.sun.shadow.mapSize.set(settings.shadows === 'soft' ? 4096 : 2048, settings.shadows === 'soft' ? 4096 : 2048);
+  view.sun.shadow.radius = settings.shadows === 'soft' ? 3 : 1;
+  if (view.sun.shadow.map) { view.sun.shadow.map.dispose(); view.sun.shadow.map = null; }
+  scene.fog.far = settings.drawDist; camera.far = settings.drawDist + 400;
+  if (props) props.group.visible = settings.props;
+  if (props) props.pools.material.visible = settings.glow;
+  $('perf').hidden = !settings.frameTime;
+  layer.group.traverse(o => { if (o.isMesh && o.name === 'decal') o.visible = settings.decals; });
+}
+const W = createWindows({ classes: CLASSES.uk });
+function openGraphics() {
+  W.open({
+    id: 'graphics', title: 'Graphics', sub: 'Saved on this device',
+    render(body) {
+      const row = (id, label, note, input) => `<label for="g-${id}"><span>${label}</span>${input}<small>${note}</small></label>`;
+      const sel = (id, opts, v) => `<select id="g-${id}">${opts.map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+      const chk = (id, v) => `<input type="checkbox" id="g-${id}"${v ? ' checked' : ''}>`;
+      body.innerHTML = `<div class="rk-gfx">
+        ${row('preset', 'Quality', 'Low suits phones; every look stays complete.', sel('preset', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['custom', 'Custom']], settings.preset))}
+        ${row('shadows', 'Shadows', 'Sun shadows from poles, trees, bridges and buildings.', sel('shadows', [['off', 'Off'], ['sharp', 'Sharp'], ['soft', 'Soft']], settings.shadows))}
+        ${row('decals', 'Road wear', 'Patches, cracks, manholes, drains and oil stains.', chk('decals', settings.decals))}
+        ${row('trees', 'Street trees', 'Trees on verges and medians.', chk('trees', settings.trees))}
+        ${row('props', 'Street furniture', 'Lights, signs, signals, hydrants, guard rail.', chk('props', settings.props))}
+        ${row('town', 'Buildings', 'The houses and shops along the streets.', chk('town', settings.town))}
+        ${row('glow', 'Light pools', 'Street lights’ glow on the road at night.', chk('glow', settings.glow))}
+        ${row('drawDist', 'Draw distance', 'How far the town is drawn before the haze.', sel('drawDist', [['1400', 'Near'], ['2400', 'Middle'], ['3200', 'Far']], String(settings.drawDist)))}
+        ${row('aa', 'Smooth edges', 'Anti-aliasing (takes effect after a reload).', chk('aa', settings.aa))}
+        ${row('pixelRatio', 'Render scale', 'Sharper on high-density screens, slower.', sel('pixelRatio', [['1', '1×'], ['1.5', '1.5×'], ['2', '2×']], String(settings.pixelRatio)))}
+        ${row('frameTime', 'Show frame time', 'Median and slow frame, draw calls and triangles.', chk('frameTime', settings.frameTime))}
+      </div>`;
+      body.querySelectorAll('select, input').forEach(el => el.addEventListener('change', () => {
+        const id = el.id.slice(2);
+        const v = el.type === 'checkbox' ? el.checked : el.value;
+        if (id === 'preset') { if (v !== 'custom') Object.assign(settings, PRESETS[v]); settings.preset = v; }
+        else { settings[id] = id === 'drawDist' ? Number(v) : id === 'pixelRatio' ? Number(v) : v; settings.preset = 'custom'; }
+        saveSettings(); applySettings(id); W.find('graphics')?.render();
+      }));
+    },
+  });
+}
+function applySettings(changed) {
+  renderer.setPixelRatio(Math.min(settings.pixelRatio, window.devicePixelRatio || 1));
+  if (changed === 'trees' || changed === 'preset') refresh({ ground: false });
+  if (changed === 'town' || changed === 'preset') rebuildTown();
+  applyShadows();
+}
+window.__rkSettings = settings;
+
+// ------------------------------------------------------------------------------------------ boot
+document.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => setTool(b.dataset.tool));
+document.querySelectorAll('[data-camsel]').forEach(b => b.onclick = () => setCam(b.dataset.camsel));
+document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => { const a = b.dataset.cam; if (a === 'in') view.zoomBy(0.75); if (a === 'out') view.zoomBy(1.33); if (a === 'left') view.turnBy(-0.25); if (a === 'right') view.turnBy(0.25); });
+$('time').oninput = e => setTime(e.target.value / 100);
+$('graphics').onclick = openGraphics;
+$('reset-demo').onclick = () => { swapNet(createRoadNetwork(null, { groundAt: T.heightAt, waterAt: T.waterAt })); buildDemo(net, T); refresh(); rebuildTown(); idleReadout(); };
+head()?.addMenu?.({ label: 'Graphics', run: openGraphics });
+function setTime(t) {
+  state.time = t; view.setTime(t); $('time').value = Math.round(t * 100);
+  props?.setNight(view.env.night); town?.setNight(view.env.night);
+}
+
+window.__rk = { ready: false, net, view, settings, stats, setCam, setTime, refresh, openGraphics, frame: (x, z, d, tilt) => view.frame(x, z, d, tilt), lay: (from, to, kind = 'street', via = null) => { const r = net.addRoad({ from, to, kind, via }); refresh(); return r; } };
+function stats() {
+  const info = renderer.info.render;
+  return { draws: info.calls, tris: info.triangles, layer: layer.stats(), props: props?.stats, edges: net.edges().length, nodes: net.nodes().length, lag: lag.summary().frameMs };
+}
+
+buildKindChips(); setTool(params.get('tool') || 'lay');
+if (params.get('demo') !== '0') { const r = buildDemo(net, T); if (r.failed.length) console.warn('demo roads not laid', r.failed); }
+refresh(); rebuildTown();
+const at = (params.get('at') || '').split(',').map(Number);
+if (at.length === 2 && at.every(Number.isFinite)) view.frame(at[0], at[1], 160);
+setTime(params.has('time') ? Number(params.get('time')) : 0.42);
+setCam(['top', 'overhead', 'chase'].includes(params.get('cam')) ? params.get('cam') : 'top');
+idleReadout();
+$('loading').classList.add('gone');
+
+let last = performance.now(), perfT = 0;
+function loop(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  lag.begin(now);
+  state.signalsT += dt;
+  if (state.cam === 'chase') { stepCar(dt); view.placeCamera(); }
+  else if (!state.drag) {
+    const k = 260 * dt * view.rig.dist / 400;
+    if (keys.has('KeyW')) view.panBy(0, k); if (keys.has('KeyS')) view.panBy(0, -k);
+    if (keys.has('KeyA')) view.panBy(k, 0); if (keys.has('KeyD')) view.panBy(-k, 0);
+  }
+  props?.setSignals(signalState, pedState);
+  lag.mid();
+  view.render();
+  lag.end();
+  if (settings.frameTime && (perfT += dt) > 0.5) {
+    perfT = 0; const s = lag.summary().frameMs, inf = renderer.info.render;
+    $('perf').textContent = `frame ${s.median ?? '–'} ms · slow ${s.p95 ?? '–'} ms\n${inf.calls} draws · ${Math.round(inf.triangles / 1000)}k tris`;
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+window.__rk.ready = true;

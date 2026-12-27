@@ -1,0 +1,61 @@
+// Road Kit — pictures to LOOK at (not a gate): the town from above and from the street, close-ups of junctions,
+// bridges, signs and signals, desktop (1366×860) and phone (390×844), frame stats, 0 console errors expected.
+//   node roadkit/tests/look.mjs [--only=a,b] [--tag=r1]   → roadkit/shots/<tag>-*.png + report-<tag>.json
+// Uses the dev server (8401) and the GPU; takes the machine-wide heavy-job lock through the Playwright hook.
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+import { mkdirSync, writeFileSync } from 'node:fs';
+
+const out = fileURLToPath(new URL('../shots/', import.meta.url)); mkdirSync(out, { recursive: true });
+const BASE = process.env.RK_URL || 'http://localhost:8401/roadkit/';
+const arg = k => (process.argv.find(a => a.startsWith(`--${k}=`)) || '').slice(k.length + 3);
+const only = arg('only').split(',').filter(Boolean), tag = arg('tag') || 'look';
+const want = n => !only.length || only.some(o => n.startsWith(o));
+const report = { errors: [], shots: [], stats: {} };
+const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const open = async (vp, query = '', extra = {}) => {
+  const page = await browser.newPage({ viewport: vp, ...extra });
+  page.on('pageerror', e => report.errors.push('pageerror: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error') report.errors.push(m.text()); });
+  await page.goto(BASE + query);
+  await page.waitForFunction(() => window.__rk?.ready, null, { timeout: 120000 });
+  await page.waitForTimeout(1200);
+  return page;
+};
+const shot = async (page, name) => { await page.waitForTimeout(350); await page.screenshot({ path: out + `${tag}-${name}.png` }); report.shots.push(name); console.log(name); };
+const cam = (page, x, z, dist, yaw, tilt) => page.evaluate(([x, z, d, y, t]) => { const r = window.__rk.view.rig; r.mode = 'top'; r.x = x; r.z = z; r.dist = d; if (y != null) r.yaw = y; if (t != null) r.tilt = t; window.__rk.view.placeCamera(); }, [x, z, dist, yaw, tilt]);
+const extraSteps = (await import('./look-steps.mjs').catch(() => ({ steps: [] }))).steps || [];
+try {
+  const d = await open({ width: 1366, height: 860 });
+  const nodes = await d.evaluate(() => window.__rk.net.nodes().map(n => ({ id: n.id, x: n.x, z: n.z, type: n.type, control: n.control, legs: n.legs })));
+  const find = c => nodes.find(c);
+  if (want('overview')) { await cam(d, 900, 800, 900, -Math.PI / 2, 0.85); await shot(d, 'desktop-overview'); }
+  if (want('town')) { await cam(d, 900, 790, 260, -2.2, 0.62); await shot(d, 'desktop-town'); }
+  if (want('signal')) { const n = find(n => n.control === 'signal' && n.legs === 4) || find(n => n.control === 'signal'); if (n) { await cam(d, n.x, n.z, 70, -2.0, 0.5); await shot(d, 'signal-junction'); await cam(d, n.x, n.z, 120, -Math.PI / 2, 1.5607); await shot(d, 'signal-overhead'); } }
+  if (want('stop')) { const n = find(n => n.control === 'allstop') || find(n => n.control === 'stop-minor'); if (n) { await cam(d, n.x, n.z, 55, -0.7, 0.55); await shot(d, 'stop-junction'); } }
+  if (want('roundabout')) { const n = find(n => n.type === 'roundabout'); if (n) { await cam(d, n.x, n.z, 110, -1.2, 0.75); await shot(d, 'roundabout'); } }
+  if (want('bridge')) {
+    const b = await d.evaluate(() => { for (const e of window.__rk.net.edges()) { const sp = e.spans.find(s => s.kind === 'bridge' && s.s1 - s.s0 > 30); if (sp) { const p = window.__rk.net.pointAt(e, (sp.s0 + sp.s1) / 2); return { x: p.x, z: p.z, h: p.heading, name: e.name }; } } return null; });
+    if (b) { await cam(d, b.x, b.z, 90, b.h + 1.2, 0.35); await shot(d, 'bridge'); }
+  }
+  if (want('street')) { await d.evaluate(() => { window.__rk.setCam('chase'); }); await d.waitForTimeout(800); await shot(d, 'street-chase'); await d.evaluate(() => window.__rk.setCam('top')); }
+  for (const st of extraSteps) if (want(st.name)) { await st.run(d, { cam, shot, nodes, report }); }
+  if (want('night')) { await d.evaluate(() => window.__rk.setTime(0.93)); const n = find(n => n.control === 'signal'); if (n) { await cam(d, n.x, n.z, 120, -2.0, 0.6); await shot(d, 'night-junction'); } await d.evaluate(() => window.__rk.setTime(0.42)); }
+  report.stats.desktop = await d.evaluate(() => window.__rk.stats());
+  await d.close();
+  if (want('phone')) {
+    const p = await open({ width: 390, height: 844 }, '', { isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
+    await shot(p, 'phone-start');
+    const n = (await p.evaluate(() => window.__rk.net.nodes().find(n => n.control === 'signal')));
+    if (n) { await cam(p, n.x, n.z, 90, -2.0, 0.55); await shot(p, 'phone-junction'); }
+    await p.evaluate(() => window.__rk.setCam('chase')); await p.waitForTimeout(800); await shot(p, 'phone-chase');
+    report.stats.phone = await p.evaluate(() => window.__rk.stats());
+    report.sideScroll = await p.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    await p.close();
+  }
+} finally {
+  await browser.close();
+  writeFileSync(out + `report-${tag}.json`, JSON.stringify(report, null, 1));
+  console.log('errors:', report.errors.length, report.errors.slice(0, 8));
+  console.log(JSON.stringify(report.stats));
+}

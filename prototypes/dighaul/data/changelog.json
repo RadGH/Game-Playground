@@ -2,6 +2,15 @@
   "game": "Dig and Haul",
   "entries": [
     {
+      "id": "r0c",
+      "date": "2026-12-27",
+      "title": "Tall lifts work in one piece",
+      "items": [
+        "Stack bucket lifts higher than one lift can reach and they now join end to end: the lower lift passes its lumps straight up into the next one instead of tipping them out halfway.",
+        "A joined lift says so on its card, and waits rather than spills when the lift above it is full."
+      ]
+    },
+    {
       "id": "r0",
       "date": "2026-12-26",
       "title": "The claim is open",

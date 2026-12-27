@@ -108,7 +108,7 @@ export function openHelp(app) {
       <h3 class="dh-h3">Getting it home</h3>
       <ul class="dh-rules">
         <li><b>Belts</b><span>${fmt(10 / K.val('beltspeed'), { decimals: 1 })} tiles a second, one lump per third of a tile. Feed one faster than that and lumps pile up and spill off it.</span></li>
-        <li><b>Lifts</b><span>${K.val('buckets')} to a bucket, ${fmt(K.val('liftspeed'), { decimals: 1 })} tiles a second, at most ${K.val('liftlen')} tiles tall. A taller stack becomes separate lifts: tip one into the open bottom tile of the next, in the column beside it. A lift stops while the tile it tips into is full.</span></li>
+        <li><b>Lifts</b><span>${K.val('buckets')} to a bucket, ${fmt(K.val('liftspeed'), { decimals: 1 })} tiles a second, at most ${K.val('liftlen')} tiles tall. Stack them higher and they join end to end: each passes its lumps straight up into the next. A lift stops while the tile it tips into is full.</span></li>
         <li><b>Gravity is free</b><span>Lumps fall, and roll off each other. Dig so the ore drops onto your line, and use chutes to bring spills back to it.</span></li>
         <li><b>The signal</b><span>The machine cannot leave it and nothing runs outside it. A relay carries it ${fmt(K.val('relay'), { decimals: 1 })} tiles further, if it stands inside the signal itself.</span></li>
         <li><b>Taking down</b><span>A piece gives back ${fmt(K.val('salvage') * 100)}% of its price.</span></li>

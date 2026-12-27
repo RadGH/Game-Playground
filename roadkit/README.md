@@ -7,11 +7,15 @@ pass over and under each other; bridges by span (steel girders, concrete box gir
 suspension bridges); tunnels with portals, lit tubes and jet fans; ramps on flow nodes with added lanes and tapers,
 gores with chevrons; six interchanges built in one action (diamond, single-point, partial cloverleaf, full cloverleaf
 with collector roads, trumpet, four-level stack); gantries with green guide signs, exit numbers, EXIT ONLY panels, gore
-signs, route shields, mile markers, sound walls. Sandbox experiment, not published.
+signs, route shields, mile markers, sound walls. R3: real traffic — a lane graph (every lane, every turn, merges,
+lane drops, roundabout rings, conflicts), car following (IDM), lane changes (MOBIL), actuated signals with protected
+and permitted lefts and walk phases, all-way stops in arrival order, stop signs and yields, right on red, routing by
+travel time that follows congestion; eight vehicle kinds with brake lights, indicators and headlights; pedestrians on
+the walk signal; a congestion overlay; it runs in a Web Worker. Sandbox experiment, not published.
 **Play:** `http://localhost:8401/roadkit/` (dev). `?demo=0` starts empty, `?kind=avenue` picks a kind, `?cam=overhead`
 or `?cam=chase`, `?at=900,800` looks at a spot, `?time=0.9` (0..1, 0.5 = noon), `?scene=interchanges` (the gallery: one of each
 interchange on open ground; `&ic=stack` starts at one).
-**Next:** R3 traffic, R4 the rail network in the
+**Next:** R4 the rail network in the
 Transit Kit, R5 the look pass and phones — see `D:\playground\agent\roadkit-checklist.md`.
 **Parked:** nothing yet.
 
@@ -116,6 +120,39 @@ net.nodes() / net.edges() / net.legs(nodeId) / net.nearest(x, z, maxDist) / net.
   interstate-style shield with its direction after each entrance (invented numbers only); reference markers every
   0.2 mile; sound walls where a freeway at grade passes within 220 m of town streets; high-mast lights.
 
+## Traffic (R3)
+
+```js
+import { buildLaneGraph } from '../../roadkit/js/lanes.js';
+import { createTraffic } from '../../roadkit/js/traffic.js';
+const G = buildLaneGraph(net, geos);                 // geos: Map(node → junctionGeometry), e.g. layer.geos
+const sim = createTraffic(net, G, { seed, target }); // target: how many vehicles (default ≈ one per 110 m of lane)
+sim.step(dt); sim.poses() → { data: Float32Array (12 a vehicle), count }; sim.signal(node, leg, left); sim.walk(node, leg)
+sim.peds(); sim.stats(); sim.overlay(); sim.check()
+```
+
+- **Lane graph** (`js/lanes.js`): a link per lane of every road (from where the junction ends, to its stop bar), a
+  connector (a smooth curve) for every movement through a junction — right turns from the kerb lane into the kerb
+  lane, lefts from the median lane, straight lanes from the kerb outward; a lane left over (the middle lane at a T) shares
+  its neighbour's turns; no lefts where a sign forbids them. Joins, tapers and flow nodes continue lanes by position (a
+  ramp's lane IS the added lane); a lane with nothing ahead is a **lane drop**. Roundabouts: one circulating lane
+  (island on the left), entries merge into it, exits leave it. Conflicts: every pair of connectors that cross, or merge
+  into one lane, with the distance to the crossing point on each.
+- **Driving** (`js/traffic.js`): the Intelligent Driver Model; MOBIL lane changes with a must-change toward the lane
+  the route needs (harder near the end, harder still at a lane drop); a driver who misses a turn re-plans from where the
+  lane leads. A vehicle enters a junction only when its movement is allowed, nobody is on a crossing path short of the
+  crossing point, and the far lane has room (don't block the box). Signals: two groups by axis, a protected left phase
+  that only runs when someone waits for it, permitted lefts yield to oncoming traffic, gap-out after 7 s, 32 s at most,
+  3.5 s yellow, 1.5 s all red, walk on the parallel green, right on red after a full stop. All-way stops in arrival
+  order; stop signs yield to the main road; roundabout entries yield to the ring. Routing: quickest by time, the times
+  measured from the traffic every 5 s. Sources and sinks: the map's road ends.
+- **Drawn** (`js/vehicles.js`): car, SUV, pickup, van, bus, box truck, semi, police car, made in code, one instanced mesh
+  each with its paint as the instance colour; brake lights, blinking indicators, headlights (and their pools on the road
+  at night) as instanced lamps; pedestrians crossing at signalled crosswalks. **Congestion** (header): every lane
+  coloured from green (at the limit) to red (stopped); tap a road for its vehicles, queue and speed.
+- **Worker** (`js/traffic-worker.js`): the page sends the network's JSON; the worker builds the lanes and answers each
+  step with poses, the signal lights, walk signals and pedestrians (the page runs it itself if workers fail).
+
 ## The three.js part
 
 | Call | What |
@@ -139,6 +176,11 @@ valley) with `js/demo.js` (the town laid road by road through `net.addRoad`) and
 - `window.__rk` for scripts: `net`, `view`, `lay(from, to, kind, via)`, `setCam(mode)`, `setTime(t)`, `stats()`.
 
 ## Tests
+
+- R3 (`traffic.test.mjs`): every lane leads on; every turn at a signal junction; the ring closed; **20 minutes of the
+  demo town**: arrivals every 5 minutes, no overlaps, nobody through a red light or past a stop sign without stopping,
+  at most a few vehicles held 3 minutes, crossing signal groups never green together; protected lefts and walk
+  signals run; the interchange gallery flows (merges, weaves, loops; someone on a ramp).
 
 - `node --test "roadkit/tests/*.test.mjs"` — R2 (`highways.test.mjs`): every interchange kind builds in the gallery; no
   level junction on a freeway; **at least 5 m under a 1.2 m deck at every crossing** (the clearance check found two
@@ -176,5 +218,6 @@ valley) with `js/demo.js` (the town laid road by road through `net.addRoad`) and
 
 ## History
 
+- **2026-12-27 R3** — the lane graph, IDM + MOBIL traffic, signals, stops, roundabouts, routing, vehicles, pedestrians, congestion overlay, the worker.
 - **2026-12-27 R2** — overpasses / underpasses, bridges by span, tunnels, ramps with added lanes and gores, six interchange generators, highway signs and sound walls, the interchange gallery.
 - **2026-12-27 R1** — the network, junctions, controls, profiles, furniture, the look and the review page (Claude helper).

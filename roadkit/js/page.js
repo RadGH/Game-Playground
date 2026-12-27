@@ -21,6 +21,9 @@ import { buildProps } from './props.js';
 import { createSignAtlas } from './signs.js';
 import { planRoad, sampleRoad } from './curve.js';
 import { buildTown } from './town.js';
+import { buildLaneGraph } from './lanes.js';
+import { createTraffic } from './traffic.js';
+import { createVehicleLayer } from './vehicles.js';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -71,7 +74,84 @@ function refresh({ ground = true } = {}) {
   scene.add(props.group);
   props.setNight(view.env.night);
   applyShadows();
+  restartTraffic();
   return r;
+}
+
+// ------------------------------------------------------------------------------------------ traffic (a worker; the page if workers fail)
+const vehiclesLayer = createVehicleLayer(THREE, scene);
+const traffic = { worker: null, busy: false, frame: null, local: null, on: params.get('traffic') !== '0', overlay: false, overlayData: null, graph: null, gen: 0 };
+function restartTraffic() {
+  traffic.gen++;
+  traffic.frame = null; traffic.busy = false;
+  if (traffic.worker) { traffic.worker.terminate(); traffic.worker = null; }
+  traffic.local = null;
+  traffic.graph = buildLaneGraph(net, layer.geos);
+  buildOverlayMesh();
+  if (!traffic.on) { vehiclesLayer.update(new Float32Array(0), 0); vehiclesLayer.peds([]); return; }
+  const json = net.toJSON();
+  try {
+    const w = new Worker(new URL('./traffic-worker.js', import.meta.url), { type: 'module' });
+    const gen = traffic.gen;
+    w.onmessage = e => { if (gen !== traffic.gen) return; const m = e.data; if (m.type === 'boot') { w.postMessage({ type: 'init', net: json, seed: 7 }); return; } if (m.type === 'ready') { traffic.busy = false; return; } if (m.type === 'frame') { traffic.frame = m; traffic.busy = false; if (m.overlay) traffic.overlayData = m.overlay; if (m.stats) traffic.stats = m.stats; } };
+    w.onerror = () => { w.terminate(); traffic.worker = null; startLocal(); };
+    traffic.worker = w; traffic.busy = true;          // until the worker has loaded and built the lanes
+  } catch { startLocal(); }
+}
+function startLocal() { traffic.local = createTraffic(net, traffic.graph, { seed: 7 }); }
+let ovT = 0;
+function stepTraffic(dt) {
+  if (!traffic.on) return;
+  ovT += dt;
+  const wantOv = (traffic.overlay || traffic.overlayWanted) && ovT > 1, wantStats = ovT > 1;
+  if (wantOv || wantStats) ovT = 0;
+  if (traffic.local) {
+    const L = traffic.local; L.step(dt);
+    const p = L.poses();
+    const signals = {}; for (const id of L.ctl.keys()) { const n = net.legs(id).length, row = []; for (let i = 0; i < n; i++) row.push(L.signal(id, i), L.signal(id, i, true), L.walk(id, i)); signals[id] = row; }
+    traffic.frame = { poses: p.data, count: p.count, signals, peds: L.peds() };
+    if (wantOv) traffic.overlayData = L.overlay();
+    if (wantStats) traffic.stats = L.stats();
+  } else if (traffic.worker && !traffic.busy) {
+    traffic.busy = true;
+    traffic.worker.postMessage({ type: 'step', dt: Math.min(0.25, dt), overlay: wantOv, stats: wantStats });
+  }
+  const f = traffic.frame;
+  if (f) { vehiclesLayer.update(f.poses, f.count, { night: view.env.night, time: performance.now() / 1000 }); vehiclesLayer.peds(f.peds || [], performance.now() / 1000); }
+}
+// congestion overlay: a strip over every lane, green at the limit, through amber to red when stopped
+let overlayMesh = null;
+function buildOverlayMesh() {
+  if (overlayMesh) { scene.remove(overlayMesh); overlayMesh.geometry.dispose(); overlayMesh = null; }
+  const G = traffic.graph, pos = [], col = [], idx = [], ranges = new Map();
+  for (const l of G.links) {
+    if (l.kind !== 'lane') continue;
+    const n = l.cum.length, base = pos.length / 3;
+    for (let i = 0; i < n; i++) {
+      const x = l.pts[i * 3], y = l.pts[i * 3 + 1] + 0.25, z = l.pts[i * 3 + 2];
+      const j = Math.min(n - 1, i + 1), k = Math.max(0, i - 1), dx = l.pts[j * 3] - l.pts[k * 3], dz = l.pts[j * 3 + 2] - l.pts[k * 3 + 2], L = Math.hypot(dx, dz) || 1;
+      pos.push(x + dz / L * 0.9, y, z - dx / L * 0.9, x - dz / L * 0.9, y, z + dx / L * 0.9);
+      col.push(0.3, 0.3, 0.3, 0.3, 0.3, 0.3);
+      if (i) { const a = base + (i - 1) * 2; idx.push(a, a + 1, a + 3, a, a + 3, a + 2, a, a + 3, a + 1, a, a + 2, a + 3); }
+    }
+    ranges.set(l.id, [base, n * 2]);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx);
+  overlayMesh = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -16 }));
+  overlayMesh.renderOrder = 6; overlayMesh.visible = traffic.overlay; overlayMesh.userData.ranges = ranges; overlayMesh.frustumCulled = false;
+  scene.add(overlayMesh);
+}
+function paintOverlay() {
+  if (!overlayMesh || !traffic.overlayData) return;
+  const c = overlayMesh.geometry.attributes.color, R = overlayMesh.userData.ranges;
+  for (const o of traffic.overlayData) {
+    const r = R.get(o.link); if (!r) continue;
+    let red = 0.35, gr = 0.4, b = 0.45;                         // no traffic: grey
+    if (o.speed != null) { const f = Math.max(0, Math.min(1, o.speed / o.limit)); red = f < 0.5 ? 1 : 1 - (f - 0.5) * 2 * 0.85; gr = f < 0.5 ? 0.15 + f * 1.5 : 0.9; b = 0.1; }
+    for (let i = 0; i < r[1]; i++) c.setXYZ(r[0] + i, red, gr, b);
+  }
+  c.needsUpdate = true;
 }
 function rebuildTown() {
   if (town) { scene.remove(town.group); town.group.traverse(o => o.geometry?.dispose()); town = null; }
@@ -127,7 +207,8 @@ function idleReadout() {
   const e = net.edges(), n = net.nodes();
   const km = e.reduce((a, x) => a + x.length, 0) / 1000;
   const sig = n.filter(x => x.control === 'signal').length, stops = n.filter(x => x.control === 'allstop' || x.control === 'stop-minor').length, ra = n.filter(x => x.type === 'roundabout').length;
-  readout('Road Kit', `<b>${km.toFixed(1)} km</b> of road · ${n.filter(x => x.type === 'junction').length} junctions · ${sig} signals · ${stops} stop-sign · ${ra} roundabout${ra === 1 ? '' : 's'}`);
+  const ts = traffic.stats ? ` · ${traffic.stats.vehicles} vehicles, ${Math.round(traffic.stats.meanSpeed / 0.44704)} mph on average` : '';
+  readout('Road Kit', `<b>${km.toFixed(1)} km</b> of road · ${n.filter(x => x.type === 'junction').length} junctions · ${sig} signals · ${stops} stop-sign · ${ra} roundabout${ra === 1 ? '' : 's'}${ts}`);
 }
 
 // ------------------------------------------------------------------------------------------ tools
@@ -324,7 +405,11 @@ function tap(p) {
   if (near) {
     const e = net.edge(near.edge), K = kindOf(e.kind);
     const sp = e.spans.filter(s => s.kind === 'bridge' || s.kind === 'tunnel').map(s => `${s.kind} ${m(s.s1 - s.s0)}`);
-    readout(e.name || K.label, [`${K.label}`, `<b>${m(e.length)}</b>`, `${e.sec.width.toFixed(1)} m wide`, `${roundMph(speedOf(e.kind))} mph`, ...sp].join(' · '));
+    const ov = (traffic.overlayData || []).filter(o => o.edge === e.id);
+    const cars = ov.reduce((q, o) => q + o.count, 0), queued = ov.reduce((q, o) => q + o.queue, 0), sp2 = ov.filter(o => o.speed != null);
+    const tr = traffic.on ? [`${cars} vehicles`, queued ? `${queued} queued` : '', sp2.length ? `${Math.round(sp2.reduce((q, o) => q + o.speed, 0) / sp2.length / 0.44704)} mph moving` : ''] : [];
+    if (traffic.on && !traffic.overlay) ovT = 2, traffic.overlayWanted = true;
+    readout(e.name || K.label, [`${K.label}`, `<b>${m(e.length)}</b>`, `${e.sec.width.toFixed(1)} m wide`, `${roundMph(speedOf(e.kind))} mph`, ...sp, ...tr].filter(Boolean).join(' · '));
   }
 }
 function nearestJunction(p) {
@@ -423,6 +508,8 @@ function setCam(mode) {
 
 // ------------------------------------------------------------------------------------------ signals (a fixed cycle until the traffic sim drives them)
 function signalState(it, head, left) {
+  const row = traffic.frame?.signals?.[it.node];
+  if (row && row[it.leg * 3]) { const s = row[it.leg * 3 + (left ? 1 : 0)]; return s === 'off' ? 'red' : s; }
   const t = state.signalsT + (hashId(it.node) % 30);
   const cyc = 52, k = t % cyc;
   // two phases: legs at even index (and their opposite) vs the rest — by heading axis
@@ -433,6 +520,8 @@ function signalState(it, head, left) {
   return rel < 20 ? 'green' : rel < 23.5 ? 'yellow' : 'red';
 }
 function pedState(it) {
+  const row = traffic.frame?.signals?.[it.node];
+  if (row && row[it.leg * 3 + 2]) return row[it.leg * 3 + 2];
   const s = signalState({ node: it.node, leg: (it.leg + 1) % Math.max(1, net.legs(it.node).length) }, 0);
   return s === 'green' ? 'walk' : 'hand';
 }
@@ -496,6 +585,9 @@ document.querySelectorAll('[data-camsel]').forEach(b => b.onclick = () => setCam
 document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => { const a = b.dataset.cam; if (a === 'in') view.zoomBy(0.75); if (a === 'out') view.zoomBy(1.33); if (a === 'left') view.turnBy(-0.25); if (a === 'right') view.turnBy(0.25); });
 $('time').oninput = e => setTime(e.target.value / 100);
 $('graphics').onclick = openGraphics;
+$('traffic-btn').onclick = () => { traffic.on = !traffic.on; $('traffic-btn').setAttribute('aria-pressed', String(traffic.on)); restartTraffic(); };
+$('overlay-btn').onclick = () => { traffic.overlay = !traffic.overlay; $('overlay-btn').setAttribute('aria-pressed', String(traffic.overlay)); if (overlayMesh) overlayMesh.visible = traffic.overlay; ovT = 2; };
+$('traffic-btn').setAttribute('aria-pressed', String(traffic.on));
 $('reset-demo').onclick = () => { swapNet(createRoadNetwork(null, { groundAt: T.heightAt, waterAt: T.waterAt })); buildDemo(net, T, demoRoads()); refresh(); rebuildTown(); idleReadout(); };
 head()?.addMenu?.({ label: 'Graphics', run: openGraphics });
 function setTime(t) {
@@ -503,7 +595,7 @@ function setTime(t) {
   props?.setNight(view.env.night); town?.setNight(view.env.night);
 }
 
-window.__rk = { ready: false, gallery: GALLERY_MODE, spots: GALLERY.spots, buildInterchange: (type, at) => { const r = buildInterchange(net, { type, at }); refresh(); return r; }, net, view, settings, stats, setCam, setTime, refresh, openGraphics, frame: (x, z, d, tilt) => view.frame(x, z, d, tilt), lay: (from, to, kind = 'street', via = null) => { const r = net.addRoad({ from, to, kind, via }); refresh(); return r; } };
+window.__rk = { ready: false, traffic, setOverlay: on => { traffic.overlay = on; if (overlayMesh) overlayMesh.visible = on; ovT = 2; }, gallery: GALLERY_MODE, spots: GALLERY.spots, buildInterchange: (type, at) => { const r = buildInterchange(net, { type, at }); refresh(); return r; }, net, view, settings, stats, setCam, setTime, refresh, openGraphics, frame: (x, z, d, tilt) => view.frame(x, z, d, tilt), lay: (from, to, kind = 'street', via = null) => { const r = net.addRoad({ from, to, kind, via }); refresh(); return r; } };
 function stats() {
   const info = renderer.info.render;
   return { draws: info.calls, tris: info.triangles, layer: layer.stats(), props: props?.stats, edges: net.edges().length, nodes: net.nodes().length, lag: lag.summary().frameMs };
@@ -542,6 +634,8 @@ function loop(now) {
     if (keys.has('KeyW')) view.panBy(0, k); if (keys.has('KeyS')) view.panBy(0, -k);
     if (keys.has('KeyA')) view.panBy(k, 0); if (keys.has('KeyD')) view.panBy(-k, 0);
   }
+  stepTraffic(dt);
+  if (traffic.overlay) paintOverlay();
   props?.setSignals(signalState, pedState);
   lag.mid();
   view.render();

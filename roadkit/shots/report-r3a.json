@@ -1,0 +1,53 @@
+{
+ "errors": [],
+ "shots": [
+  "street-chase",
+  "traffic-signal",
+  "traffic-roundabout",
+  "traffic-freeway",
+  "traffic-overlay",
+  "night-junction"
+ ],
+ "stats": {
+  "traffic": {
+   "lastRed": null,
+   "time": 11.749599999999987,
+   "vehicles": 136,
+   "target": 176,
+   "spawned": 138,
+   "arrived": 2,
+   "meanSpeed": 7.875789736761988,
+   "stopped": 27,
+   "queues": {
+    "n7": 7,
+    "n16": 13,
+    "n19": 2,
+    "n21": 6,
+    "n44": 5
+   },
+   "redRuns": 0,
+   "gridlock": 0
+  },
+  "desktop": {
+   "draws": 144,
+   "tris": 1254797,
+   "layer": {
+    "draws": 158,
+    "tris": 91912,
+    "chunks": 27
+   },
+   "props": {
+    "draws": 18,
+    "tris": 364884
+   },
+   "edges": 50,
+   "nodes": 45,
+   "lag": {
+    "median": 17,
+    "p95": 17,
+    "p99": 18,
+    "worst": 76
+   }
+  }
+ }
+}

@@ -62,6 +62,18 @@ try {
     const g = await d.evaluate(() => { const n = window.__rk.net.nodes().find(n => n.type === 'flow'); return n && { x: n.x, z: n.z }; });
     if (g) { await cam(d, g.x, g.z, 90, -0.3, 0.3); await shot(d, 'hw-gore'); }
   }
+  if (want('traffic')) {
+    await d.waitForTimeout(6000);
+    const n = (await d.evaluate(() => window.__rk.net.nodes().filter(n => n.control === 'signal' && n.legs === 4)))[0];
+    if (n) { await cam(d, n.x, n.z, 75, -2.0, 0.45); await shot(d, 'traffic-signal'); }
+    const ra = await d.evaluate(() => window.__rk.net.nodes().find(n => n.type === 'roundabout'));
+    if (ra) { await cam(d, ra.x, ra.z, 80, -1.0, 0.6); await shot(d, 'traffic-roundabout'); }
+    await cam(d, 878, 270, 300, -2.4, 0.5); await shot(d, 'traffic-freeway');
+    await d.evaluate(() => window.__rk.setOverlay(true)); await d.waitForTimeout(2500);
+    await cam(d, 900, 760, 650, -Math.PI / 2, 1.1); await shot(d, 'traffic-overlay');
+    await d.evaluate(() => window.__rk.setOverlay(false));
+    report.stats.traffic = await d.evaluate(() => window.__rk.traffic.stats);
+  }
   if (want('night')) { await d.evaluate(() => window.__rk.setTime(0.93)); const n = find(n => n.control === 'signal'); if (n) { await cam(d, n.x, n.z, 120, -2.0, 0.6); await shot(d, 'night-junction'); } await d.evaluate(() => window.__rk.setTime(0.42)); }
   report.stats.desktop = await d.evaluate(() => window.__rk.stats());
   await d.close();

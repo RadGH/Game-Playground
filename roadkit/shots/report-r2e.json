@@ -1,0 +1,35 @@
+{
+ "errors": [],
+ "shots": [
+  "desktop-overview",
+  "hw-diamond",
+  "hw-diamond-low",
+  "hw-portal",
+  "hw-valley-bridge",
+  "hw-river-bridge",
+  "hw-gore"
+ ],
+ "stats": {
+  "desktop": {
+   "draws": 128,
+   "tris": 1115367,
+   "layer": {
+    "draws": 158,
+    "tris": 92056,
+    "chunks": 27
+   },
+   "props": {
+    "draws": 18,
+    "tris": 364884
+   },
+   "edges": 50,
+   "nodes": 45,
+   "lag": {
+    "median": 17,
+    "p95": 17,
+    "p99": 31,
+    "worst": 129
+   }
+  }
+ }
+}

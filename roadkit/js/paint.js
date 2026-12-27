@@ -239,3 +239,21 @@ export function paintBark(ctx, w, h) {
   const r = rng(702);
   for (let i = 0; i < 40; i++) { ctx.fillStyle = 'rgba(20,14,10,0.5)'; const x = r() * w; ctx.fillRect(x, 0, 1.5 + r() * 2, h); }
 }
+
+/** Tunnel wall tiles (1.2 m repeat): cream glazed tiles, grout, road grime low down. */
+export function paintTiles(ctx, w, h) {
+  grain(ctx, w, h, '#d8d2c2', { n: w * h / 8, spread: 14, size: 1.2, seed: 801, alpha: 0.3 });
+  const n = 8, cw = w / n;
+  for (let i = 0; i <= n; i++) { ctx.fillStyle = 'rgba(60,55,45,0.45)'; ctx.fillRect(i * cw - 1, 0, 2, h); ctx.fillRect(0, i * (h / n) - 1, w, 2); }
+  const r = rng(802);
+  for (let i = 0; i < 18; i++) { ctx.fillStyle = `rgba(70,60,45,${0.05 + r() * 0.12})`; ctx.fillRect(Math.floor(r() * n) * cw, Math.floor(r() * n) * (h / n), cw, h / n); }
+  const g = ctx.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(40,35,30,0.35)'); g.addColorStop(0.25, 'rgba(0,0,0,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+}
+/** Sound wall: tall precast panels with a fluted face (u across 4 m, v up 4.5 m). */
+export function paintSoundWall(ctx, w, h) {
+  grain(ctx, w, h, '#a59d8c', { n: w * h / 6, spread: 22, size: 1.4, seed: 811, alpha: 0.4 });
+  for (let x = 0; x < w; x += w / 16) { ctx.fillStyle = 'rgba(0,0,0,0.13)'; ctx.fillRect(x, 0, w / 48, h); ctx.fillStyle = 'rgba(255,255,255,0.08)'; ctx.fillRect(x + w / 48, 0, w / 64, h); }
+  ctx.fillStyle = 'rgba(30,28,25,0.6)'; ctx.fillRect(0, 0, 3, h);
+  ctx.fillStyle = 'rgba(60,55,45,0.25)'; ctx.fillRect(0, h * 0.9, w, h * 0.1);
+  blotches(ctx, w, h, { n: 10, seed: 812, dark: 0.12, light: 0.05 });
+}

@@ -58,12 +58,14 @@ toolHeader({
         <button type="button" data-tool="bend" aria-pressed="false"><b>3</b>Bend</button>
         <button type="button" data-tool="junction" aria-pressed="false"><b>4</b>Junction</button>
         <button type="button" data-tool="remove" aria-pressed="false"><b>5</b>Remove</button>
+        <button type="button" data-tool="interchange" aria-pressed="false"><b>6</b>Interchange</button>
         <span class="rk-sep"></span>
         <button type="button" id="cam-top" data-camsel="top" aria-pressed="true">Top</button>
         <button type="button" id="cam-over" data-camsel="overhead" aria-pressed="false">Overhead</button>
         <button type="button" id="cam-drive" data-camsel="chase" aria-pressed="false">Drive</button>
       </div>
       <div class="rk-row rk-kinds" id="kinds" role="radiogroup" aria-label="Kind of road"></div>
+      <div class="rk-row rk-kinds" id="ic-row" aria-label="Kind of interchange" hidden></div>
     </div>
     <p class="rk-hint" id="hint">Drag on the ground to lay a road. Start on a road end to continue it, on a road to branch off.</p>
   </section>
@@ -71,6 +73,7 @@ toolHeader({
   <div id="rk-view-tools" class="rk-view-tools">
     <label class="rk-time"><span>Time</span><input type="range" id="time" min="0" max="100" value="42" aria-label="Time of day"></label>
     <button type="button" id="graphics">Graphics</button>
+    <a class="rk-link" id="scene-link" href="?scene=interchanges">Interchanges</a>
     <button type="button" id="reset-demo">Start over</button>
   </div>
 </main>

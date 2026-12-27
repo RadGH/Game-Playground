@@ -46,7 +46,7 @@ export function createRoadNetwork(json = null, { groundAt = () => 0, waterAt = (
     const sec = section(kind, lanes);
     const pad = sec.half;
     return {
-      id, a, b, kind, lanes: sec.lanesEach, pieces, pts, ys: Float32Array.from(ys), kinds: kinds.slice(), length: pts[pts.length - 1].s,
+      id, a, b, kind, lanes: lanes ?? sec.lanesEach, pieces, pts, ys: Float32Array.from(ys), kinds: kinds.slice(), length: pts[pts.length - 1].s,
       box: [x0 - pad, z0 - pad, x1 + pad, z1 + pad], name, sec, offA, offB, route, layer: layer ?? (kind === 'ramp' ? 1 : 0),
       spans: spansOf(kinds, pts.map(p => p.s)),
     };
@@ -82,7 +82,11 @@ export function createRoadNetwork(json = null, { groundAt = () => 0, waterAt = (
     if (n.type === 'roundabout' || n.type === 'flow') return n.type;
     const L = legs(n.id);
     if (L.length <= 1) return 'end';
-    if (L.length === 2 && axisDiff(L[0].h, L[1].h) < 12 * Math.PI / 180 && Math.cos(L[0].h - L[1].h) < 0) return L[0].kind === L[1].kind && L[0].sec.lanesEach === L[1].sec.lanesEach ? 'join' : 'taper';
+    if (L.length === 2 && axisDiff(L[0].h, L[1].h) < 12 * Math.PI / 180 && Math.cos(L[0].h - L[1].h) < 0) {
+      if (L[0].kind !== L[1].kind) return 'transition';
+      // the same road with a lane more one way (an added or dropped lane): the extra lane tapers in or out
+      return JSON.stringify(L[0].sec.lanesPair) === JSON.stringify(L[1].sec.lanesPair) || JSON.stringify(L[0].sec.lanesPair) === JSON.stringify(L[1].sec.lanesPair.slice().reverse()) && L[0].end !== L[1].end ? 'join' : 'taper';
+    }
     return 'junction';
   }
   function nodeView(n) {
@@ -125,6 +129,13 @@ export function createRoadNetwork(json = null, { groundAt = () => 0, waterAt = (
   // ------------------------------------------------------------------ resolving the two ends of a new road
   function resolveEnd(p, which, kind, other = null) {
     const half = section(kind).half;
+    // an explicit attachment (interchange ramps): this node, this pose, this sideways offset from the node
+    if (p.node && nodes.has(p.node)) {
+      const n = nodes.get(p.node);
+      return { how: 'node', node: n.id, x: p.x ?? n.x, z: p.z ?? n.z, y: n.y, ...(p.heading != null ? { heading: p.heading } : {}), off: p.off || 0, attach: true };
+    }
+    const withHeading = out => (p.heading != null ? { ...out, heading: p.heading } : out);
+    if (p.free) return withHeading({ how: 'new', x: p.x, z: p.z });
     const n = nearNode(p.x, p.z, SNAP + 2);
     if (n) {
       const L = legs(n.id);
@@ -142,16 +153,17 @@ export function createRoadNetwork(json = null, { groundAt = () => 0, waterAt = (
         out.heading = which === 'start' ? away : wrapPi(away + Math.PI);
         out.continues = L[0].edge;
       }
+      if (p.heading != null) out.heading = p.heading;
       return out;
     }
-    const near = nearest(p.x, p.z, Math.max(4, half * 0.8 + 3));
+    const near = nearest(p.x, p.z, Math.max(4, half * 0.8 + 3), p.onto ? (e => e.name === p.onto) : null);
     if (near && !near.node) {
       const e = edges.get(near.edge);
-      if (e.kinds && SURFACE.has(near.span || 'ground') && kindOf(e.kind).atGrade !== false && kindOf(kind).atGrade !== false)
-        return { how: 'split', edge: near.edge, s: near.s, x: near.x, z: near.z, y: near.y, along: near.heading };
+      if (p.split || (e.kinds && SURFACE.has(near.span || 'ground') && kindOf(e.kind).atGrade !== false && kindOf(kind).atGrade !== false))
+        return withHeading({ how: 'split', edge: near.edge, s: near.s, x: near.x, z: near.z, y: near.y, along: near.heading });
       if (kindOf(e.kind).atGrade === false || kindOf(kind).atGrade === false) return { how: 'new', x: p.x, z: p.z, refused: 'a ' + kindOf(e.kind === 'freeway' ? e.kind : kind).label.toLowerCase() + ' has no level junctions: use an interchange' };
     }
-    return { how: 'new', x: p.x, z: p.z };
+    return withHeading({ how: 'new', x: p.x, z: p.z });
   }
 
   // ------------------------------------------------------------------ crossings of a new centre line with the network
@@ -185,7 +197,7 @@ export function createRoadNetwork(json = null, { groundAt = () => 0, waterAt = (
     if (A.how === 'split' && B.how === 'split' && A.edge === B.edge && Math.abs(A.s - B.s) < 30) return { ok: false, why: 'too short' };
     const fromP = { x: A.x, z: A.z, ...(A.heading != null ? { heading: A.heading } : {}) };
     const toP = { x: B.x, z: B.z, ...(B.heading != null ? { heading: B.heading } : {}) };
-    let pl = planRoad({ from: fromP, to: toP, via, kind });
+    let pl = spec.pieces ? { ok: true, pieces: spec.pieces, length: spec.pieces.reduce((a, q) => a + pieceLength(q), 0) } : planRoad({ from: fromP, to: toP, via, kind, radius: spec.radius || null });
     // a leg into a roundabout may arrive at any angle: the ring takes it
     if (!pl.ok && (A.ring || B.ring)) pl = planRoad({ from: A.ring ? { x: A.x, z: A.z } : fromP, to: B.ring ? { x: B.x, z: B.z } : toP, via, kind });
     if (!pl.pieces.length) return { ok: false, why: pl.why || 'too short', A, B };
@@ -196,7 +208,11 @@ export function createRoadNetwork(json = null, { groundAt = () => 0, waterAt = (
     const nearEnds = (e, se, s) => {
       if (s < 12 || s > L - 12) return true;
       for (const R of [A, B]) {
-        if (R.how === 'node' && (e.a === R.node || e.b === R.node) && (e.a === R.node ? se < 25 : se > e.length - 25)) return true;
+        // roads leaving the same node split apart there: a crossing near it is part of the split, not a crossing
+        // ramps leaving the same node split apart there: crossing each other near it is part of the split; a road
+        // crossing the very road it left (a flyover) is a real crossing
+        const near = (R.attach || nodes.get(R.node)?.type === 'flow') && e.kind === 'ramp' ? 90 : 25;
+        if (R.how === 'node' && (e.a === R.node || e.b === R.node) && (e.a === R.node ? se < near : se > e.length - near) && (R === A ? s < near : s > L - near)) return true;
         if (R.how === 'split' && R.edge === e.id && Math.abs(se - R.s) < 20) return true;
       }
       return false;
@@ -213,6 +229,7 @@ export function createRoadNetwork(json = null, { groundAt = () => 0, waterAt = (
         const yn = profile ? alongArr(pts, profile.y, c.s) : groundAt(c.x, c.z);
         const atGradeOk = K.atGrade !== false && kindOf(e.kind).atGrade !== false && SURFACE.has(pointAt(e, c.se).span) && c.angle >= MIN_LEG_ANGLE;
         let how = cross;
+        if (how === 'separate') how = yn >= ye - 1 ? 'over' : 'under';
         if (how === 'auto') how = atGradeOk && Math.abs(yn - ye) < 3.5 ? 'junction' : (yn >= ye - 1 ? 'over' : 'under');
         if (how === 'junction' && !atGradeOk) how = 'over';
         c.how = how; c.ye = ye; c.reach = reach;
@@ -225,7 +242,7 @@ export function createRoadNetwork(json = null, { groundAt = () => 0, waterAt = (
     // angles at the ends
     for (const R of [A, B]) {
       const h = R === A ? pts[0].heading : wrapPi(pts[pts.length - 1].heading + Math.PI);
-      if (R.how === 'node' && !R.ring) for (const lg of legs(R.node)) if (axisDiff(lg.h, h) < MIN_LEG_ANGLE && Math.cos(lg.h - h) > 0) refused.push('meets another road at too shallow an angle (25° at least)');
+      if (R.how === 'node' && !R.ring && !R.attach) for (const lg of legs(R.node)) if (axisDiff(lg.h, h) < MIN_LEG_ANGLE && Math.cos(lg.h - h) > 0) refused.push('meets another road at too shallow an angle (25° at least)');
       if (R.how === 'split' && axisDiffFull(R.along, h) < MIN_LEG_ANGLE) refused.push('meets the road at too shallow an angle (25° at least)');
     }
     for (const c of crossings) if (c.how === 'junction' && c.angle < MIN_LEG_ANGLE) refused.push('crosses a road at too shallow an angle');
@@ -256,7 +273,7 @@ export function createRoadNetwork(json = null, { groundAt = () => 0, waterAt = (
   // ------------------------------------------------------------------ laying a road
   function addRoad(spec) {
     const p = plan(spec);
-    if (!p.ok) return { ok: false, why: p.why };
+    if (!p.ok) return { ok: false, why: p.why, crossings: (p.crossings || []).map(c => ({ edge: c.edge, name: edges.get(c.edge)?.name, how: c.how, s: Math.round(c.s), ye: c.ye })), length: p.samples ? Math.round(p.samples[p.samples.length - 1].s) : 0, ends: (p.ends || []).map(e => ({ how: e.how, y: e.y })) };
     const [A, B] = p.ends;
     const made = { edges: [], nodes: [] };
     // nodes at both ends
@@ -290,10 +307,10 @@ export function createRoadNetwork(json = null, { groundAt = () => 0, waterAt = (
       if (st.node === nb) pieces = rest;
       else { const [a, b] = splitPieces(rest, st.s - s0); pieces = a; rest = b; s0 = st.s; }
       if (!pieces.length) continue;
-      pieces = snapEnds(pieces, nodes.get(from), nodes.get(st.node), A.ring && from === na, B.ring && st.node === nb);
+      pieces = snapEnds(pieces, nodes.get(from), nodes.get(st.node), A.ring && from === na, B.ring && st.node === nb, A.attach && from === na, B.attach && st.node === nb);
       const id = 'e' + next.edge++;
       const name = spec.name || '';
-      edges.set(id, makeEdge(id, from, st.node, { kind: p.kind, lanes: p.lanes, pieces, name, route: spec.route || null }));
+      edges.set(id, makeEdge(id, from, st.node, { kind: p.kind, lanes: spec.lanes ?? null, pieces, name, route: spec.route || null, offA: from === na ? (A.off || 0) : 0, offB: st.node === nb ? (B.off || 0) : 0, layer: spec.layer ?? null }));
       made.edges.push(id);
       from = st.node;
     }
@@ -306,7 +323,7 @@ export function createRoadNetwork(json = null, { groundAt = () => 0, waterAt = (
     return { ok: true, ...made };
   }
   /** Ends exactly on their nodes (a few cm at most; lines move their end, arcs shift whole). */
-  function snapEnds(pieces, na, nb, ringA, ringB) {
+  function snapEnds(pieces, na, nb, ringA, ringB, keepA = false, keepB = false) {
     pieces = pieces.map(q => ({ ...q }));
     const fix = (first, nd) => {
       const k = first ? 0 : pieces.length - 1, q = pieces[k];
@@ -316,8 +333,8 @@ export function createRoadNetwork(json = null, { groundAt = () => 0, waterAt = (
       if (q.type === 'line') pieces[k] = first ? { ...q, x0: nd.x, z0: nd.z } : { ...q, x1: nd.x, z1: nd.z };
       else pieces[k] = { ...q, cx: q.cx + dx, cz: q.cz + dz };
     };
-    if (!ringA) fix(true, na);
-    if (!ringB) fix(false, nb);
+    if (!ringA && !keepA) fix(true, na);
+    if (!ringB && !keepB) fix(false, nb);
     // a roundabout leg runs on straight into the centre (its last metres are hidden under the ring)
     if (ringA) { const q = piecePoint(pieces[0], 0); pieces.unshift({ type: 'line', x0: na.x, z0: na.z, x1: q.x, z1: q.z }); }
     if (ringB) { const last = pieces[pieces.length - 1], q = piecePoint(last, pieceLength(last)); pieces.push({ type: 'line', x0: q.x, z0: q.z, x1: nb.x, z1: nb.z }); }
@@ -342,7 +359,7 @@ export function createRoadNetwork(json = null, { groundAt = () => 0, waterAt = (
   /** Two halves of one road meeting straight at a node: one edge again. */
   function heal(nid, L) {
     const [p, q] = L;
-    if (p.kind !== q.kind || p.e.lanes !== q.e.lanes || Math.cos(p.h - q.h) > -Math.cos(8 * Math.PI / 180)) return;
+    if (p.kind !== q.kind || JSON.stringify(p.e.lanes) !== JSON.stringify(q.e.lanes) || Math.cos(p.h - q.h) > -Math.cos(8 * Math.PI / 180)) return;
     const ep = p.e, eq = q.e;
     // order: ep runs INTO the node, eq runs OUT of it
     const inPieces = p.end === 'b' ? ep.pieces : reversePieces(ep.pieces);

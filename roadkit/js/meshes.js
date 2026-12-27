@@ -9,7 +9,7 @@
 //   roadMaterial(THREE, name)  → the shared material; warmRoadMaterials(THREE) → all of them (compile at load)
 import { createParts, buildEdge, buildJunction, endsFor } from './build.js';
 import { junctionGeometry } from './junction.js';
-import { makeCanvas, paintAsphalt, paintConcretePanel, paintSidewalk, paintCurb, paintGrass, paintGravel, paintDirt, paintDeck, paintSteelPlate, paintPaintMask, paintDecals, paintGalv } from './paint.js';
+import { makeCanvas, paintAsphalt, paintConcretePanel, paintSidewalk, paintCurb, paintGrass, paintGravel, paintDirt, paintDeck, paintSteelPlate, paintPaintMask, paintDecals, paintGalv, paintTiles, paintSoundWall } from './paint.js';
 
 const caches = new WeakMap();
 function cache(THREE) { if (!caches.has(THREE)) caches.set(THREE, { tex: new Map(), mat: new Map() }); return caches.get(THREE); }
@@ -27,7 +27,7 @@ export function texture(THREE, key, w, h, paint, { repeat = true, aniso = 8, srg
   return t;
 }
 
-export const MATERIALS = ['asphalt', 'asphaltTop', 'panel', 'walk', 'curb', 'grass', 'gravel', 'dirt', 'deck', 'barrier', 'paint', 'decal', 'rumble', 'steel', 'galv'];
+export const MATERIALS = ['asphalt', 'asphaltTop', 'panel', 'walk', 'curb', 'grass', 'gravel', 'dirt', 'deck', 'barrier', 'paint', 'decal', 'rumble', 'steel', 'galv', 'tunnel', 'lamp', 'wall'];
 export function roadMaterial(THREE, name) {
   const c = cache(THREE);
   if (c.mat.has(name)) return c.mat.get(name);
@@ -50,6 +50,9 @@ export function roadMaterial(THREE, name) {
     case 'paint': m = std({ map: T('paintmask', 64, 256, paintPaintMask), roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }); break;
     case 'decal': m = std({ map: T('decals', 1024, 1024, paintDecals, { repeat: false }), transparent: true, depthWrite: false, roughness: 0.75, polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -3 }); break;
     case 'rumble': m = std({ map: T('rumble', 32, 64, (x, w, h) => { x.fillStyle = '#4a4a4c'; x.fillRect(0, 0, w, h); x.fillStyle = '#1f1f21'; x.fillRect(0, 0, w, h * 0.45); x.fillStyle = 'rgba(255,255,255,0.08)'; x.fillRect(0, h * 0.45, w, 2); }), polygonOffset: true, polygonOffsetFactor: -1.5, polygonOffsetUnits: -3 }); break;
+    case 'tunnel': m = std({ map: T('tunnel', 256, 256, paintTiles), roughness: 0.45 }); break;
+    case 'lamp': m = std({ color: 0xfff1d0, emissive: 0xffe2b0, emissiveIntensity: 1.6, roughness: 0.4 }); break;
+    case 'wall': m = std({ map: T('soundwall', 256, 256, paintSoundWall), roughness: 0.9 }); break;
     default: throw new Error('no road material ' + name);
   }
   m.name = 'roadkit-' + name;
@@ -57,7 +60,7 @@ export function roadMaterial(THREE, name) {
   return m;
 }
 export function warmRoadMaterials(THREE) { return MATERIALS.map(n => roadMaterial(THREE, n)); }
-const CASTS = new Set(['deck', 'barrier', 'curb', 'steel', 'galv']);
+const CASTS = new Set(['deck', 'barrier', 'curb', 'steel', 'galv', 'wall']);
 
 /** Plain arrays → one BufferGeometry per material. */
 export function partsToGroup(THREE, parts, { name = 'roads' } = {}) {

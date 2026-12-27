@@ -22,7 +22,7 @@ const open = async (vp, query = '', extra = {}) => {
   await page.waitForTimeout(1200);
   return page;
 };
-const shot = async (page, name) => { await page.waitForTimeout(350); await page.screenshot({ path: out + `${tag}-${name}.png` }); report.shots.push(name); console.log(name); };
+const shot = async (page, name) => { await page.waitForTimeout(350); await page.screenshot({ path: out + `${tag}-${name}.jpg`, type: 'jpeg', quality: 82 }); report.shots.push(name); console.log(name); };
 const cam = (page, x, z, dist, yaw, tilt) => page.evaluate(([x, z, d, y, t]) => { const r = window.__rk.view.rig; r.mode = 'top'; r.x = x; r.z = z; r.dist = d; if (y != null) r.yaw = y; if (t != null) r.tilt = t; window.__rk.view.placeCamera(); }, [x, z, dist, yaw, tilt]);
 const extraSteps = (await import('./look-steps.mjs').catch(() => ({ steps: [] }))).steps || [];
 try {
@@ -40,9 +40,41 @@ try {
   }
   if (want('street')) { await d.evaluate(() => { window.__rk.setCam('chase'); }); await d.waitForTimeout(800); await shot(d, 'street-chase'); await d.evaluate(() => window.__rk.setCam('top')); }
   for (const st of extraSteps) if (want(st.name)) { await st.run(d, { cam, shot, nodes, report }); }
+  if (want('hw')) {
+    // the town's freeway: the diamond, a gantry, the tunnel portal, the bridges
+    const spots = await d.evaluate(() => {
+      const net = window.__rk.net, out = {};
+      for (const e of net.edges()) {
+        for (const sp of e.spans) {
+          const mid = net.pointAt(e, (sp.s0 + sp.s1) / 2), a = net.pointAt(e, sp.s0);
+          if (sp.kind === 'tunnel' && !out.portal && sp.s0 > 1) out.portal = { x: a.x, z: a.z, h: a.heading };
+          if (sp.kind === 'bridge' && sp.s1 - sp.s0 > 100 && !out.bigBridge) out.bigBridge = { x: mid.x, z: mid.z, h: mid.heading, len: sp.s1 - sp.s0 };
+          if (sp.kind === 'bridge' && e.kind === 'freeway' && sp.s1 - sp.s0 < 80 && !out.fwBridge) out.fwBridge = { x: mid.x, z: mid.z, h: mid.heading };
+        }
+      }
+      return out;
+    });
+    await cam(d, 878, 270, 700, -Math.PI / 2, 1.0); await shot(d, 'hw-diamond');
+    await cam(d, 878, 270, 260, -2.4, 0.5); await shot(d, 'hw-diamond-low');
+    if (spots.portal) { await cam(d, spots.portal.x - Math.cos(spots.portal.h) * 30, spots.portal.z - Math.sin(spots.portal.h) * 30, 70, spots.portal.h, 0.25); await shot(d, 'hw-portal'); }
+    if (spots.bigBridge) { await cam(d, spots.bigBridge.x, spots.bigBridge.z, spots.bigBridge.len * 1.4, spots.bigBridge.h + 1.4, 0.3); await shot(d, 'hw-valley-bridge'); }
+    if (spots.fwBridge) { await cam(d, spots.fwBridge.x, spots.fwBridge.z, 120, spots.fwBridge.h + 1.2, 0.35); await shot(d, 'hw-river-bridge'); }
+    const g = await d.evaluate(() => { const n = window.__rk.net.nodes().find(n => n.type === 'flow'); return n && { x: n.x, z: n.z }; });
+    if (g) { await cam(d, g.x, g.z, 90, -0.3, 0.3); await shot(d, 'hw-gore'); }
+  }
   if (want('night')) { await d.evaluate(() => window.__rk.setTime(0.93)); const n = find(n => n.control === 'signal'); if (n) { await cam(d, n.x, n.z, 120, -2.0, 0.6); await shot(d, 'night-junction'); } await d.evaluate(() => window.__rk.setTime(0.42)); }
   report.stats.desktop = await d.evaluate(() => window.__rk.stats());
   await d.close();
+  if (want('gallery')) {
+    const p = await open({ width: 1366, height: 860 }, '?scene=interchanges');
+    const spots = await p.evaluate(() => window.__rk.spots);
+    for (const [k, at] of Object.entries(spots)) {
+      await cam(p, at[0], at[1], k === 'stack' || k === 'cloverleaf' ? 1500 : 1000, -Math.PI / 2, 1.1); await shot(p, 'ic-' + k);
+      await cam(p, at[0], at[1], k === 'stack' ? 600 : 380, -2.3, 0.55); await shot(p, 'ic-' + k + '-low');
+    }
+    report.stats.gallery = await p.evaluate(() => window.__rk.stats());
+    await p.close();
+  }
   if (want('phone')) {
     const p = await open({ width: 390, height: 844 }, '', { isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
     await shot(p, 'phone-start');

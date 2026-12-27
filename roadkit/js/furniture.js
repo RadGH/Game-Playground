@@ -11,7 +11,19 @@ import { frame } from './build.js';
 import { legPoint } from './junction.js';
 import { kindOf, roundMph, speedOf } from './kinds.js';
 import { rng } from './paint.js';
-import { wrapPi } from './curve.js';
+import { wrapPi, nearestOn } from './curve.js';
+
+/** Is a point on some road's driving surface (between its carriageway edges)? */
+export function inCarriageway(net, x, z, pad = 0.3) {
+  for (const e of net.edges()) {
+    if (x < e.box[0] || x > e.box[2] || z < e.box[1] || z > e.box[3]) continue;
+    const n = nearestOn(e.pts, x, z);
+    if (!n || n.s <= 0.5 || n.s >= e.length - 0.5) continue;
+    const o = n.side * n.dist;
+    if (o > e.sec.edgeL - pad && o < e.sec.edgeR + pad) return true;
+  }
+  return false;
+}
 
 const R2 = (f, o) => ({ x: f.x + f.Rx * o, z: f.z + f.Rz * o });
 
@@ -204,7 +216,10 @@ export function placeFurniture(net, geos, { seed = 1, school = [], ends = null }
       }
     }
   }
-  return out;
+  highwayFurniture(net, out, { seed });
+  // nothing that stands may stand on another road's carriageway (a ramp running beside a freeway, a road ending nearby)
+  const STAND = new Set(['streetlight', 'highmast', 'hydrant', 'tree', 'blades', 'mailbox', 'delineator', 'busstop', 'sign']);
+  return out.filter(it => !STAND.has(it.type) || !inCarriageway(net, it.x, it.z));
 }
 /** Distance from the centre along a direction to the junction's outline. */
 function farEdge(g, N, u) {
@@ -224,4 +239,153 @@ function crossName(net, g, i) {
   let best = null, bd = -1;
   g.legs.forEach((o, k) => { if (k === i) return; const d = Math.abs(Math.sin(o.h - lg.h)); if (d > bd) { bd = d; best = net.edge(o.edge)?.name; } });
   return best;
+}
+
+// ------------------------------------------------------------------------------------------ highways
+const FREEWAY = new Set(['freeway', 'expressway']);
+/**
+ * Gantries with green guide signs before every exit (the exit number, where it goes, EXIT ONLY over the lane that
+ * leaves), a gore sign where it leaves, a route shield after every entrance, reference markers every 0.2 mile, sound
+ * walls where a freeway passes the town.
+ */
+function highwayFurniture(net, out, { seed = 1, baseMile = 112 } = {}) {
+  const fw = net.edges().filter(e => FREEWAY.has(e.kind));
+  if (!fw.length) return;
+  // a chainage along each named freeway: its overall direction, from its first point
+  const byName = new Map();
+  for (const e of fw) { const k = e.name || e.kind; if (!byName.has(k)) byName.set(k, []); byName.get(k).push(e); }
+  const chain = new Map();
+  for (const [k, list] of byName) {
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const e of list) for (const p of [e.pts[0], e.pts[e.pts.length - 1]]) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z); }
+    const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz) || 1;
+    const ref = Math.abs(dx) >= Math.abs(dz) ? { x: x0, z: (z0 + z1) / 2 } : { x: (x0 + x1) / 2, z: z0 };
+    chain.set(k, { ux: Math.abs(dx) >= Math.abs(dz) ? 1 : 0, uz: Math.abs(dx) >= Math.abs(dz) ? 0 : 1, ref, L, base: baseMile + (k.length % 7) * 11 });
+  }
+  const milesAt = (name, x, z) => { const c = chain.get(name); return c ? c.base + ((x - c.ref.x) * c.ux + (z - c.ref.z) * c.uz) / 1609.34 : 0; };
+  const routeOf = name => (name || '').match(/I-\d+/)?.[0] || null;
+  // reference markers every 0.2 mile on the right of each carriageway
+  for (const e of fw) {
+    const c = chain.get(e.name || e.kind); if (!c) continue;
+    for (const dir of [1, -1]) {
+      let last = null;
+      for (let s = 6; s < e.length - 6; s += 4) {
+        const p = net.pointAt(e, s), m = milesAt(e.name || e.kind, p.x, p.z), tenth = Math.floor(m * 5);
+        if (last !== null && tenth !== last && p.span !== 'tunnel') {
+          const o = dir > 0 ? e.sec.right + 0.5 : e.sec.left - 0.5;
+          out.push({ type: 'sign', face: 'mile', value: (tenth / 5).toFixed(1), x: p.x - Math.sin(p.heading) * o, y: p.y, z: p.z + Math.cos(p.heading) * o, h: dir > 0 ? p.heading + Math.PI : p.heading, mount: 0.9 });
+        }
+        last = tenth;
+      }
+    }
+  }
+  // exits and entrances at flow nodes
+  const used = new Set();
+  for (const n of net.nodes()) {
+    if (n.type !== 'flow') continue;
+    const legs = net.legs(n.id), main = legs.filter(l => FREEWAY.has(l.kind)), ramps = legs.filter(l => l.kind === 'ramp');
+    if (main.length < 2 || !ramps.length) continue;
+    const fwName = net.edge(main[0].edge).name || 'freeway';
+    for (const r of ramps) {
+      const re = net.edge(r.edge), exit = r.end === 'a';
+      const h = exit ? re.pts[0].heading : re.pts[re.pts.length - 1].heading;
+      const ux = Math.cos(h), uz = Math.sin(h), rx = -uz, rz = ux;
+      const exitNo = Math.max(1, Math.round(milesAt(fwName, n.x, n.z)));
+      const dest = rampDestination(net, re, exit) || 'Local traffic';
+      if (exit && !used.has(n.id)) {
+        used.add(n.id);
+        // the gantry 240 m before the exit, across this carriageway; a second one at the gore
+        for (const [back0, key] of [[240, 'advance'], [40, 'gore']]) {
+          // not inside a tunnel or a deep cutting: slide toward the exit until the sky is overhead
+          let hit = null;
+          for (let back = back0; back >= 25; back -= 15) {
+            const h1 = net.nearest(n.x - ux * back, n.z - uz * back, 30, e => FREEWAY.has(e.kind));
+            if (!h1) continue;
+            const q = net.pointAt(h1.edge, h1.s);
+            if (q.span === 'tunnel' || net.groundAt(q.x, q.z) - q.y > 5) continue;
+            hit = h1; break;
+          }
+          if (!hit) continue;
+          const fe = net.edge(hit.edge), hp = net.pointAt(fe, hit.s);
+          const along = Math.cos(hp.heading - h) > 0 ? 1 : -1;
+          // this carriageway's span: from the median edge out past the shoulder (in the travel direction's frame)
+          const lanes = fe.sec.bands.filter(b => b.type === 'lane' && b.dir === along).map(b => along > 0 ? [b.o0, b.o1] : [-b.o1, -b.o0]);
+          if (!lanes.length) continue;
+          const inner = Math.min(...lanes.map(l => l[0])), outer = Math.max(...lanes.map(l => l[1]));
+          const px = (o) => ({ x: hp.x - Math.sin(h) * o * 1 + 0, z: hp.z + Math.cos(h) * o });
+          const a = px(inner - 2.6), b = px(outer + 4.2);
+          const exitLaneO = outer - 1.85, throughO = (inner + outer - 3.7) / 2;
+          const route = routeOf(fwName);
+          out.push({
+            type: 'gantry', x: hp.x, y: hp.y, z: hp.z, h: h + Math.PI, a, b, at: key,
+            signs: [
+              { key: 'guide:' + JSON.stringify({ lines: [dest.split(' / ')[0], dest.split(' / ')[1] || ''].filter(Boolean), arrow: key === 'gore' ? 'up-right' : 'down', arrows: [0.5] }), o: exitLaneO + 0.4, tab: 'exittab:EXIT ' + exitNo, only: key === 'advance' },
+              ...(route ? [{ key: 'guide:' + JSON.stringify({ lines: [route.replace('I-', 'I-') + ' ' + directionWord(h), 'Thru traffic'], arrow: 'down', arrows: [0.3, 0.7] }), o: throughO }] : []),
+            ],
+          });
+        }
+        // the gore sign: EXIT n with an arrow up and to the right
+        // in the gore: to the left of the ramp where it has pulled 6 m clear of the main road
+        for (let s = 40; s < Math.min(240, re.length - 10); s += 5) {
+          const q = net.pointAt(re, s), o = Math.min(...re.sec.lanes.map(l => l.o - l.w / 2)) - 2.4;
+          const gx = q.x - Math.sin(q.heading) * o, gz = q.z + Math.cos(q.heading) * o;
+          const main = net.nearest(gx, gz, 60, e => FREEWAY.has(e.kind));
+          if (main && main.dist > net.edge(main.edge).sec.right + 1.5) { out.push({ type: 'sign', face: 'exitgore', value: String(exitNo), x: gx, y: q.y, z: gz, h: q.heading + Math.PI, mount: 2.0 }); break; }
+        }
+      }
+      if (!exit) {
+        // a route shield after the entrance, on the right
+        const route = routeOf(fwName);
+        if (!route) continue;
+        const ax = n.x + ux * 260, az = n.z + uz * 260;
+        const hit = net.nearest(ax, az, 30, e => FREEWAY.has(e.kind));
+        if (!hit) continue;
+        const fe = net.edge(hit.edge), hp = net.pointAt(fe, hit.s), along = Math.cos(hp.heading - h) > 0 ? 1 : -1;
+        const o = along > 0 ? fe.sec.right + 1.2 : fe.sec.left - 1.2;
+        out.push({ type: 'sign', face: 'shield', value: route, plaque2: directionWord(h), x: hp.x - Math.sin(hp.heading) * o, y: hp.y, z: hp.z + Math.cos(hp.heading) * o, h: h + Math.PI, mount: 2.1 });
+      }
+    }
+  }
+  // sound walls where the freeway passes within 220 m of town streets, away from ramps and bridges
+  const town = net.edges().filter(e => e.sec.sidewalk);
+  for (const e of fw) {
+    if (Array.isArray(e.lanes)) continue;
+    for (const side of [1, -1]) {
+      let run = [];
+      const flush = () => { if (run.length > 12) out.push({ type: 'soundwall', pts: run }); run = []; };
+      for (let s = 30; s < e.length - 30; s += 4) {
+        const p = net.pointAt(e, s);
+        const o = side > 0 ? e.sec.right + 3.2 : e.sec.left - 3.2;
+        const x = p.x - Math.sin(p.heading) * o, z = p.z + Math.cos(p.heading) * o;
+        const near = town.some(t => Math.abs(t.box[0] - x) < 900 && t.pts.some((q, i) => i % 6 === 0 && Math.hypot(q.x - x, q.z - z) < 220));
+        const ramp = net.nearest(x, z, 26, q => q.kind === 'ramp');
+        const g = net.groundAt(x, z);
+        if (near && !ramp && p.span !== 'bridge' && p.span !== 'tunnel' && Math.abs(p.y - g) < 2.2) run.push({ x, y: Math.min(p.y, g) - 0.3, z, h: p.heading });
+        else flush();
+      }
+      flush();
+    }
+  }
+}
+function directionWord(h) {
+  const a = ((h % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  // +x east, +z south (the town map has north up at −z)
+  if (a < Math.PI / 4 || a >= 7 * Math.PI / 4) return 'EAST';
+  if (a < 3 * Math.PI / 4) return 'SOUTH';
+  if (a < 5 * Math.PI / 4) return 'WEST';
+  return 'NORTH';
+}
+/** Where an exit ramp leads: the names of the roads at its far end. */
+function rampDestination(net, re, exit) {
+  const far = exit ? re.b : re.a, seen = new Set([re.id]);
+  let node = far;
+  for (let k = 0; k < 6; k++) {
+    const names = net.legs(node).map(l => net.edge(l.edge)).filter(e => !seen.has(e.id) && e.kind !== 'ramp' && e.name).map(e => e.name.replace(/ Avenue$/, ' Ave').replace(/ Boulevard$/, ' Blvd').replace(/ Street$/, ' St').replace(/ Road$/, ' Rd'));
+    if (names.length) return [...new Set(names)].slice(0, 2).join(' / ');
+    const next = net.legs(node).map(l => net.edge(l.edge)).find(e => !seen.has(e.id));
+    if (!next) break;
+    seen.add(next.id);
+    node = next.a === node ? next.b : next.a;
+  }
+  return null;
 }

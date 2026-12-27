@@ -187,6 +187,8 @@ function draw(ctx, type, arg, w, h) {
       if (spec.arrow === 'up-right') { ctx.save(); ctx.translate(w * 0.88, h * 0.7); ctx.rotate(Math.PI / 4); ctx.fillStyle = WHITE; poly(ctx, [[-h * 0.04, h * 0.12], [h * 0.04, h * 0.12], [h * 0.04, -h * 0.02], [h * 0.1, -h * 0.02], [0, -h * 0.14], [-h * 0.1, -h * 0.02], [-h * 0.04, -h * 0.02]]); ctx.fill(); ctx.restore(); }
       break;
     }
+    case 'exitgore': rounded(ctx, 0, 0, w, h, 12); ctx.fillStyle = GREEN; ctx.fill(); ctx.strokeStyle = WHITE; ctx.lineWidth = 6; rounded(ctx, 7, 7, w - 14, h - 14, 9); ctx.stroke(); text(ctx, 'EXIT', w / 2, h * 0.24, h * 0.2, WHITE, { weight: 600 }); text(ctx, arg, w / 2, h * 0.5, h * 0.26, WHITE, { weight: 600 }); ctx.save(); ctx.translate(w / 2, h * 0.8); ctx.rotate(Math.PI / 4); ctx.fillStyle = WHITE; poly(ctx, [[-w * 0.05, h * 0.1], [w * 0.05, h * 0.1], [w * 0.05, -h * 0.02], [w * 0.11, -h * 0.02], [0, -h * 0.12], [-w * 0.11, -h * 0.02], [-w * 0.05, -h * 0.02]]); ctx.fill(); ctx.restore(); break;
+    case 'dir': rounded(ctx, 0, 0, w, h, 6); ctx.fillStyle = WHITE; ctx.fill(); ctx.strokeStyle = BLACK; ctx.lineWidth = 4; rounded(ctx, 4, 4, w - 8, h - 8, 4); ctx.stroke(); text(ctx, arg, w / 2, h / 2 + 2, h * 0.6, BLACK, { condense: 0.85 }); break;
     case 'exittab': rounded(ctx, 0, 0, w, h, 10); ctx.fillStyle = GREEN; ctx.fill(); ctx.strokeStyle = WHITE; ctx.lineWidth = 5; rounded(ctx, 6, 6, w - 12, h - 12, 8); ctx.stroke(); text(ctx, arg, w / 2, h / 2 + 2, h * 0.55, WHITE, { weight: 600 }); break;
     case 'mile': rounded(ctx, 0, 0, w, h, 6); ctx.fillStyle = GREEN; ctx.fill(); ctx.strokeStyle = WHITE; ctx.lineWidth = 4; rounded(ctx, 4, 4, w - 8, h - 8, 4); ctx.stroke(); text(ctx, 'MILE', w / 2, h * 0.25, h * 0.16, WHITE); text(ctx, arg, w / 2, h * 0.62, h * 0.38, WHITE); break;
     case 'signback': default:
@@ -194,4 +196,4 @@ function draw(ctx, type, arg, w, h) {
       for (let i = 0; i < 60; i++) { ctx.fillStyle = `rgba(0,0,0,${Math.random() * 0.08})`; ctx.fillRect(Math.random() * w, Math.random() * h, 3, 3); }
   }
 }
-SIGN_SIZE.guide = [4.8, 2.4]; SIGN_SIZE.exittab = [1.2, 0.4]; SIGN_SIZE.mile = [0.3, 0.6];
+SIGN_SIZE.guide = [4.8, 2.4]; SIGN_SIZE.exittab = [1.6, 0.5]; SIGN_SIZE.mile = [0.3, 0.6]; SIGN_SIZE.exitgore = [1.2, 1.6]; SIGN_SIZE.dir = [0.91, 0.3];

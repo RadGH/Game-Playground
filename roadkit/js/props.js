@@ -96,13 +96,14 @@ export function buildProps(THREE, items, { atlas, quality = 'high', leafColor = 
         break;
       }
       case 'sign': {
-        const key = it.face === 'speed' ? 'speed:' + it.value : it.face === 'route' ? 'route:' + it.value : it.face === 'oneway' ? 'oneway:' + onewayArrow(it) : it.face;
+        const key = it.face === 'oneway' ? 'oneway:' + onewayArrow(it) : it.value != null ? it.face + ':' + it.value : it.face;
         const size = SIGN_SIZE[key.split(':')[0]] || [0.76, 0.76];
         const bottom = it.mount ?? 2.15, top = bottom + size[1] + (it.plaque ? 0.2 : 0);
         add('pole', place(box(0.05, top + 0.05, 0.05), it.x, it.y + (top + 0.05) / 2, it.z, yawOf(it.h)));
         const fx = Math.cos(it.h) * 0.04, fz = Math.sin(it.h) * 0.04;
         signFace(key, it.x + fx, it.y + bottom + size[1] / 2 + (it.plaque ? 0.2 : 0), it.z + fz, it.h);
         if (it.plaque) signFace(it.plaque, it.x + fx, it.y + bottom + 0.08, it.z + fz, it.h);
+        if (it.plaque2) { const d = signFace('dir:' + it.plaque2, it.x + fx, it.y + top + 0.2, it.z + fz, it.h); add('pole', place(box(0.05, d.h + 0.2, 0.05), it.x, it.y + top + 0.2, it.z, yawOf(it.h))); }
         break;
       }
       case 'blades': {
@@ -214,6 +215,36 @@ export function buildProps(THREE, items, { atlas, quality = 'high', leafColor = 
         }
         // a few branches into the crown
         for (let k = 0; k < 4; k++) { const a = it.h + k * 1.57 + r(); add('bark', place(cyl(0.05 * s, 0.1 * s, H * 0.3, 5), it.x + Math.cos(a) * 0.6 * s, it.y + H * 0.58, it.z + Math.sin(a) * 0.6 * s, a, 0.6)); }
+        break;
+      }
+      case 'gantry': {
+        // two steel posts and a box truss across the carriageway, guide signs hung on its face
+        const H = 7.9, ht = it.h - Math.PI, Rx = -Math.sin(ht), Rz = Math.cos(ht);
+        const gy = (p) => it.groundAt ? it.groundAt(p.x, p.z) : it.y;
+        for (const p of [it.a, it.b]) {
+          const y0 = Math.min(it.y, gy(p)) - 0.5;
+          add('mast', place(cyl(0.28, 0.32, H - y0 + it.y, 10), p.x, (y0 + it.y + H) / 2, p.z), '#9aa0a3');
+          add('mast', place(box(1.1, 0.5, 1.1), p.x, y0 + 0.25, p.z), '#8a8f90');
+        }
+        const L = Math.hypot(it.b.x - it.a.x, it.b.z - it.a.z), ang = Math.atan2(it.b.z - it.a.z, it.b.x - it.a.x);
+        const mx = (it.a.x + it.b.x) / 2, mz = (it.a.z + it.b.z) / 2, fx = Math.cos(ht) * 0.6, fz = Math.sin(ht) * 0.6;
+        for (const [dy, d] of [[H - 0.2, 0.6], [H - 1.4, 0.6]]) for (const side of [-1, 1]) add('mast', place(cyl(0.08, 0.08, L, 6), mx + fx * side, it.y + dy, mz + fz * side, yawOf(ang), Math.PI / 2), '#a8adb0');
+        const nV = Math.max(4, Math.round(L / 2));
+        for (let k = 0; k <= nV; k++) { const t = k / nV - 0.5; for (const side of [-1, 1]) add('mast', place(cyl(0.04, 0.04, 1.2, 4), mx + Math.cos(ang) * L * t + fx * side, it.y + H - 0.8, mz + Math.sin(ang) * L * t + fz * side), '#a8adb0'); }
+        add('mast', place(box(L, 0.08, 0.9), mx - fx * 1.4, it.y + H - 1.5, mz - fz * 1.4, yawOf(ang + Math.PI / 2)), '#7d8285');   // the catwalk
+        for (const sg of it.signs) {
+          const f = atlas.face(sg.key), cx = it.x + Rx * sg.o, cz = it.z + Rz * sg.o, front = { x: Math.cos(it.h) * 0.75, z: Math.sin(it.h) * 0.75 };
+          const cy = it.y + 5.7 + f.h / 2;
+          signFace(sg.key, cx + front.x, cy, cz + front.z, it.h);
+          if (sg.tab) { const t = atlas.face(sg.tab); signFace(sg.tab, cx + front.x + Rx * -(f.w / 2 - t.w / 2), cy + f.h / 2 + t.h / 2 - 0.02, cz + front.z + Rz * -(f.w / 2 - t.w / 2), it.h); }
+          if (sg.only) { const t = atlas.face('exitpanel:EXIT ONLY'); signFace('exitpanel:EXIT ONLY', cx + front.x + 0.01, cy - f.h / 2 + t.h / 2 + 0.05, cz + front.z + 0.01, it.h); }
+        }
+        break;
+      }
+      case 'soundwall': {
+        const g = wallAlong(THREE, it.pts, 4.6);
+        if (g) add('wall', g);
+        for (let k = 0; k < it.pts.length; k += 1) { const p = it.pts[k]; if (k % 1 === 0) add('mast', place(box(0.35, 4.9, 0.35), p.x, p.y + 2.3, p.z, yawOf(p.h)), '#7d7a72'); }
         break;
       }
       case 'word': break;   // painted words are decals (meshes.js)
@@ -344,15 +375,30 @@ function ribbonAlong(THREE, pts, out, y0, y1, side = 1) {
     const x = p.x - nx * 0.12, z = p.z - nz * 0.12;
     pos.push(x, p.y + y0, z, x, p.y + y1, z); uv.push(acc / 4, 0, acc / 4, 1);
   }
-  for (let k = 0; k + 1 < pts.length; k++) { const a = k * 2; idx.push(a, a + 1, a + 3, a, a + 3, a + 2, a, a + 3, a + 1, a, a + 2, a + 3); }
+  twoSided(pos, uv, idx, pts.length);
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
   return g;
 }
+/** Quads between vertex pairs, front faces and (on a copy of the vertices) back faces. */
+function twoSided(pos, uv, idx, n) {
+  const base = pos.length / 3;
+  for (let k = 0; k < n * 2; k++) { pos.push(pos[k * 3], pos[k * 3 + 1], pos[k * 3 + 2]); if (uv.length) uv.push(uv[k * 2], uv[k * 2 + 1]); }
+  for (let k = 0; k + 1 < n; k++) { const a = k * 2, b = base + k * 2; idx.push(a, a + 1, a + 3, a, a + 3, a + 2, b, b + 3, b + 1, b, b + 2, b + 3); }
+}
+function wallAlong(THREE, pts, H) {
+  if (pts.length < 2) return null;
+  const pos = [], uv = [], idx = [];
+  let acc = 0;
+  for (let k = 0; k < pts.length; k++) { const p = pts[k]; if (k) acc += Math.hypot(p.x - pts[k - 1].x, p.z - pts[k - 1].z); pos.push(p.x, p.y, p.z, p.x, p.y + H, p.z); uv.push(acc / 4, 0, acc / 4, 1); }
+  twoSided(pos, uv, idx, pts.length);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
 function wireAlong(THREE, pts, hy) {
-  const pos = [], idx = [];
+  const pos = [], idx = [], uv = [];
   for (let k = 0; k < pts.length; k++) { const p = pts[k]; pos.push(p.x, p.y + hy, p.z, p.x, p.y + hy + 0.02, p.z); }
-  for (let k = 0; k + 1 < pts.length; k++) { const a = k * 2; idx.push(a, a + 1, a + 3, a, a + 3, a + 2, a, a + 3, a + 1, a, a + 2, a + 3); }
+  twoSided(pos, uv, idx, pts.length);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   return g;
 }
@@ -372,6 +418,7 @@ export function propMaterials(THREE, atlas) {
     painted: std({ roughness: 0.55 }),
     steelPost: std({ map: galvTex, roughness: 0.5, metalness: 0.5 }),
     galv: roadMaterial(THREE, 'galv'),
+    wall: roadMaterial(THREE, 'wall'),
     wood: std({ map: texture(THREE, 'bark', 64, 128, paintBark), roughness: 0.95 }),
     bark: std({ map: texture(THREE, 'bark', 64, 128, paintBark), roughness: 0.95 }),
     leaves: std({ map: texture(THREE, 'leaves', 256, 256, paintLeaves), roughness: 0.9 }),

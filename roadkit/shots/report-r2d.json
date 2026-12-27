@@ -1,0 +1,67 @@
+{
+ "errors": [],
+ "shots": [
+  "hw-diamond",
+  "hw-diamond-low",
+  "hw-portal",
+  "hw-valley-bridge",
+  "hw-river-bridge",
+  "hw-gore",
+  "ic-diamond",
+  "ic-diamond-low",
+  "ic-spui",
+  "ic-spui-low",
+  "ic-parclo",
+  "ic-parclo-low",
+  "ic-cloverleaf",
+  "ic-cloverleaf-low",
+  "ic-trumpet",
+  "ic-trumpet-low",
+  "ic-stack",
+  "ic-stack-low"
+ ],
+ "stats": {
+  "desktop": {
+   "draws": 132,
+   "tris": 816572,
+   "layer": {
+    "draws": 165,
+    "tris": 92223,
+    "chunks": 28
+   },
+   "props": {
+    "draws": 18,
+    "tris": 363652
+   },
+   "edges": 50,
+   "nodes": 45,
+   "lag": {
+    "median": 17,
+    "p95": 17,
+    "p99": 33,
+    "worst": 117
+   }
+  },
+  "gallery": {
+   "draws": 254,
+   "tris": 1531746,
+   "layer": {
+    "draws": 490,
+    "tris": 392220,
+    "chunks": 91
+   },
+   "props": {
+    "draws": 15,
+    "tris": 222848
+   },
+   "edges": 139,
+   "nodes": 113,
+   "lag": {
+    "median": 17,
+    "p95": 18,
+    "p99": 19,
+    "worst": 46
+   }
+  }
+ }
+}

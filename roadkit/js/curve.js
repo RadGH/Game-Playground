@@ -21,16 +21,22 @@ export function planRoad({ from, to, via = null, kind = 'street', radius = null 
   if (!from || !to) return { ok: false, pieces: [], length: 0, why: 'missing a point' };
   const d = Math.hypot(to.x - from.x, to.z - from.z);
   if (d < 4) return { ok: false, pieces: [], length: 0, why: 'too short' };
+  const vias = (Array.isArray(via) ? via : via ? [via] : []).filter(Boolean);
   const tryPlan = rr => {
-    if (via && Math.hypot(via.x - from.x, via.z - from.z) > 2 && Math.hypot(to.x - via.x, to.z - via.z) > 2) {
-      const a = planTrack({ from, to: { x: via.x, z: via.z }, radius: rr });
+    // chain: from → each via (no heading there; the curve leaves it the way it arrived) → to
+    let cur = from, pieces = [], ok = true, why = null;
+    for (const v of vias) {
+      if (Math.hypot(v.x - cur.x, v.z - cur.z) < 2) continue;
+      const a = planTrack({ from: cur, to: v.heading != null ? { x: v.x, z: v.z, heading: v.heading } : { x: v.x, z: v.z }, radius: rr });
       if (!a.pieces.length) return a;
+      pieces.push(...a.pieces); ok = ok && a.ok; why = why || a.why;
       const end = piecePoint(a.pieces[a.pieces.length - 1], pieceLength(a.pieces[a.pieces.length - 1]));
-      const b = planTrack({ from: { x: end.x, z: end.z, heading: end.heading }, to, radius: rr });
-      const pieces = [...a.pieces, ...b.pieces];
-      return { ok: a.ok && b.ok, pieces, length: pieces.reduce((s, p) => s + pieceLength(p), 0), why: a.why || b.why };
+      cur = { x: end.x, z: end.z, heading: end.heading };
     }
-    return planTrack({ from, to, radius: rr });
+    if (Math.hypot(to.x - cur.x, to.z - cur.z) < 2 && pieces.length) return { ok, pieces, length: pieces.reduce((q, p) => q + pieceLength(p), 0), why };
+    const b = planTrack({ from: cur, to, radius: rr });
+    pieces.push(...b.pieces);
+    return { ok: ok && b.ok, pieces, length: pieces.reduce((q, p) => q + pieceLength(p), 0), why: why || b.why };
   };
   // the design radius first; if the points don't allow it, the tightest the kind allows
   let p = tryPlan(r);

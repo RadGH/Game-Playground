@@ -13,6 +13,7 @@ import { RAISED } from './kinds.js';
 import { DECAL } from './paint.js';
 import { CROSSWALK, legPoint } from './junction.js';
 import { rng } from './paint.js';
+import { bridgePlan, buildBridge, buildTunnel, buildJunctionDeck } from './structures.js';
 
 export const WHITE = [0.93, 0.93, 0.9], YELLOW = [0.92, 0.7, 0.18];
 export const PAINT_LIFT = 0.012, DECAL_LIFT = 0.007;
@@ -58,11 +59,30 @@ export function rowsOf(e, s0, s1, maxGap = 12) {
   out.push(s1);
   return out;
 }
-export function frame(e, s) {
+export function frame(e, s, E = e._ends) {
   const p = along(e.pts, s), y = alongArr(e.pts, e.ys, s);
-  return { x: p.x, z: p.z, y, h: p.heading, Rx: -Math.sin(p.heading), Rz: Math.cos(p.heading), s, span: e.kinds[Math.max(0, Math.min(e.kinds.length - 1, Math.round(s / 2)))] };
+  const f = { x: p.x, z: p.z, y, h: p.heading, Rx: -Math.sin(p.heading), Rz: Math.cos(p.heading), s, span: e.kinds[Math.max(0, Math.min(e.kinds.length - 1, Math.round(s / 2)))] };
+  if (E && (E.sqA || E.sqB)) f.sq = squeezeAt(e, s, E);
+  return f;
 }
-const at = (f, o, dy = 0) => [f.x + f.Rx * o, f.y + dy, f.z + f.Rz * o];
+/** Lateral squeeze near a lane add / drop: the extra lane grows from nothing over the taper, everything outside it moves. */
+function squeezeAt(e, s, E) {
+  const parts = [];
+  for (const [sq, t] of [[E.sqA, s], [E.sqB, e.length - s]]) {
+    if (!sq || t >= sq.len) continue;
+    const x = Math.max(0, t / sq.len), f = x * x * (3 - 2 * x);
+    parts.push([sq, f]);
+  }
+  if (!parts.length) return null;
+  return o => {
+    for (const [sq, f] of parts) {
+      if (sq.r && o > sq.r.b) o = o < sq.r.b + sq.r.W ? sq.r.b + (o - sq.r.b) * f : o - sq.r.W * (1 - f);
+      if (sq.l && o < sq.l.b) o = o > sq.l.b - sq.l.W ? sq.l.b - (sq.l.b - o) * f : o + sq.l.W * (1 - f);
+    }
+    return o;
+  };
+}
+const at = (f, o, dy = 0) => { if (f.sq) o = f.sq(o); return [f.x + f.Rx * o, f.y + dy, f.z + f.Rz * o]; };
 
 /** A ribbon between lateral offsets, with optional extra lateral cuts and a colour per cut. uv: 'world' | 'road'. */
 function ribbon(P, frames, offs, { dy = 0, dyOf = null, uv = 'world', us = 12, vs = 12, u0 = 0, cols = null, colOf = null } = {}) {
@@ -129,7 +149,21 @@ export function endsFor(net, geos) {
   for (const e of net.edges()) out.set(e.id, { tA: 0, tB: 0, pA: 0, pB: 0, nA: 0, nB: 0, jA: false, jB: false });
   for (const g of geos.values()) {
     if (!g) continue;
-    const junction = g.type === 'junction' || g.type === 'roundabout' || g.type === 'taper';
+    const junction = g.type === 'junction' || g.type === 'roundabout' || g.type === 'transition';
+    if (g.type === 'taper' && g.legs.length === 2) {
+      // the road with a lane more on a side tapers it in over 90 m (an added lane before an exit, a dropped one after an entrance)
+      for (const [L, M] of [[g.legs[0], g.legs[1]], [g.legs[1], g.legs[0]]]) {
+        const e = net.edge(L.edge), m = net.edge(M.edge), E = out.get(L.edge);
+        const mp = M.end !== L.end ? m.sec.lanesPair : m.sec.lanesPair.slice().reverse();
+        const [nb, nf] = e.sec.lanesPair, sq = { len: 90 };
+        const fwd = e.sec.bands.filter(b => b.type === 'lane' && b.dir > 0).sort((a, b) => a.o0 - b.o0);
+        const back = e.sec.bands.filter(b => b.type === 'lane' && b.dir < 0).sort((a, b) => b.o1 - a.o1);
+        if (nf > mp[1] && mp[1] > 0) sq.r = { b: fwd[mp[1] - 1].o1, W: fwd.slice(mp[1]).reduce((a, b) => a + b.w, 0) };
+        if (nb > mp[0] && mp[0] > 0) sq.l = { b: back[mp[0] - 1].o0, W: back.slice(mp[0]).reduce((a, b) => a + b.w, 0) };
+        if (sq.r || sq.l) { if (L.end === 'a') E.sqA = sq; else E.sqB = sq; }
+      }
+    }
+    if (g.type === 'flow') for (const lg of g.legs) { const E = out.get(lg.edge); if (E) { if (lg.end === 'a') E.flowA = true; else E.flowB = true; } }
     for (const lg of g.legs) {
       const E = out.get(lg.edge); if (!E) continue;
       const trim = junction ? lg.trim : 0;
@@ -147,6 +181,7 @@ export function buildEdge(B, net, e, ends = {}) {
   const { tA = 0, tB = 0, pA = tA, pB = tB, nA = tA, nB = tB } = ends;
   const s0 = Math.min(tA, e.length / 2 - 0.1), s1 = Math.max(e.length - tB, e.length / 2 + 0.1);
   if (s1 - s0 < 0.2) return;
+  e._ends = ends;
   const sec = e.sec, K = sec.K, rand = rng(hashStr(e.id) + 7);
   const top = e.layer > 0;
   const rows = rowsOf(e, s0, s1);
@@ -242,13 +277,21 @@ export function buildEdge(B, net, e, ends = {}) {
   }
   // outer edges: skirts into the ground on surface stretches; parapets on bridges
   addEdgesAndStructures(B, e, frames, s0, s1);
+  // bridges (piers, girders, trusses, arches, towers) and tunnels (tube, lights, fans, portals)
+  for (const sp of e.spans) {
+    const a = Math.max(s0, sp.s0), b = Math.min(s1, sp.s1);
+    if (b - a < 8) continue;
+    if (sp.kind === 'bridge' && net.groundAt) buildBridge(B, net, e, { s0: a, s1: b }, bridgePlan(e, { s0: a, s1: b }, net));
+    if (sp.kind === 'tunnel') buildTunnel(B, net, e, { s0: a, s1: b }, { portals: [a > s0 + 1 || sp.s0 > 0.5, b < s1 - 1 || sp.s1 < e.length - 0.5] });
+  }
   // the jersey barrier on a barrier median
   for (const b of sec.bands.filter(x => x.type === 'barrier')) {
     if (!medFrames) continue;
     extrude(B.get('barrier'), medFrames, jersey(b.mid, 1.0), { us: 1, vs: 4 });
   }
   // markings
-  buildMarkings(B, e, Math.max(s0, pA), Math.min(s1, e.length - pB), rand);
+  const gore = (ends.flowA || ends.flowB) ? buildGore(B, e, ends) : null;
+  buildMarkings(B, e, Math.max(s0, pA), Math.min(s1, e.length - pB), rand, gore);
   // decals: patches, cracks, manholes, drains
   buildDecals(B, e, s0, s1, rand, ends);
 }
@@ -259,7 +302,7 @@ export function jersey(o, side = 1) {
 }
 
 function addEdgesAndStructures(B, e, frames, s0, s1) {
-  const sec = e.sec, half = sec.half;
+  const sec = e.sec;
   // split the frames into runs by span kind
   const runs = [];
   let prev = null;
@@ -273,7 +316,7 @@ function addEdgesAndStructures(B, e, frames, s0, s1) {
   const edgeDy = o => { const b = sec.bands.find(x => o >= x.o0 - 1e-6 && o <= x.o1 + 1e-6); return b && b.raised ? RAISED : (b && b.type === 'apron' ? -0.04 : 0); };
   for (const r of runs) {
     if (r.frames.length < 2) continue;
-    const L = -half, R = half;
+    const L = sec.left, R = sec.right;
     if (r.kind === 'surface') {
       const kl = sec.bands[0], kr = sec.bands[sec.bands.length - 1];
       const keyL = kl.type === 'sidewalk' ? 'walk' : kl.type === 'apron' ? (kl.surface === 'grass' ? 'grass' : 'gravel') : 'curb';
@@ -336,7 +379,44 @@ export function markingsPlan(e) {
   return out;
 }
 
-function buildMarkings(B, e, sA, sB, rand) {
+/**
+ * Where a ramp leaves or joins at a flow node: the gore — a wide white line along the ramp's inner lane edge until the
+ * two roads are 7.5 m apart, and chevrons in the widening wedge between it and the main road's edge line.
+ * → { a: length of the gore at the start, b: at the end } (the ramp's own left edge line starts past it).
+ */
+function buildGore(B, e, ends) {
+  const lanes = e.sec.bands.filter(b => b.type === 'lane');
+  if (!lanes.length) return null;
+  const oL = Math.min(...lanes.map(b => b.o0));
+  const out = { a: 0, b: 0 };
+  for (const [flow, atStart] of [[ends.flowA, true], [ends.flowB, false]]) {
+    if (!flow) continue;
+    const s0 = atStart ? 0 : e.length, f0 = frame(e, s0);
+    const P0 = at(f0, oL), dir = { x: Math.cos(f0.h), z: Math.sin(f0.h) };
+    const gapAt = s => { const q = at(frame(e, s), oL); return Math.abs(dir.x * (q[2] - P0[2]) - dir.z * (q[0] - P0[0])); };
+    let L = 0;
+    for (let t = 2; t < Math.min(240, e.length * 0.6); t += 2) { L = t; if (gapAt(atStart ? t : e.length - t) >= 7.5) break; }
+    if (atStart) out.a = L; else out.b = L;
+    const sA = atStart ? 0 : e.length - L, sB = atStart ? L : e.length;
+    lineAt(B, e, sA, sB, oL + 0.1, 0.2, WHITE);
+    // chevrons: stripes across the wedge, every 6 m where it is wider than a metre
+    const P = B.get('paint');
+    for (let t = 6; t < L; t += 6) {
+      const s = atStart ? t : e.length - t, gap = gapAt(s);
+      if (gap < 1.2) continue;
+      const f = frame(e, s), a1 = at(f, oL - 0.15, PAINT_LIFT), a2 = at(f, oL - gap + 0.3, PAINT_LIFT);
+      const back = atStart ? -1 : 1, dx = Math.cos(f.h) * back * Math.min(2.5, gap * 0.6), dz = Math.sin(f.h) * back * Math.min(2.5, gap * 0.6);
+      const w = 0.45, nx = Math.cos(f.h) * w / 2, nz = Math.sin(f.h) * w / 2;
+      const q = [[a1[0] - nx, a1[1], a1[2] - nz], [a1[0] + nx, a1[1], a1[2] + nz], [a2[0] + dx + nx, a2[1], a2[2] + dz + nz], [a2[0] + dx - nx, a2[1], a2[2] + dz - nz]];
+      const base = P.p.length / 3;
+      q.forEach(v => vtx(P, v[0], v[1], v[2], 0.5, 0.5, WHITE));
+      quadUp(P, base, base + 1, base + 2, base + 3);
+    }
+  }
+  return out;
+}
+
+function buildMarkings(B, e, sA, sB, rand, gore = null) {
   if (sB - sA < 1) return;
   const W = WHITE, Y = YELLOW;
   const phase = hashStr(e.id) % 12;
@@ -363,7 +443,7 @@ function buildMarkings(B, e, sA, sB, rand) {
         break;
       }
       case 'edge-white': lineAt(B, e, sA, sB, m.o, 0.15, W); break;
-      case 'edge-yellow': lineAt(B, e, sA, sB, m.o, 0.12, Y); break;
+      case 'edge-yellow': lineAt(B, e, sA + (gore && m.o < 0 ? gore.a : 0), sB - (gore && m.o < 0 ? gore.b : 0), m.o, 0.12, Y); break;
       case 'parking': {
         lineAt(B, e, sA, sB, m.o, 0.1, W);
         // stall ticks every 6.7 m (22 ft) into the parking lane
@@ -479,6 +559,7 @@ export function buildJunction(B, net, g) {
   // roundabout: the central island (raised, grass, a truck apron of concrete), splitter islands
   if (g.island) island(B, g);
   for (const sp of g.splitters) splitter(B, sp);
+  if (net.groundAt) buildJunctionDeck(B, g, net.groundAt);
 }
 function buildEndCap(B, net, g) { /* a road end: nothing extra (the road simply stops) */ }
 

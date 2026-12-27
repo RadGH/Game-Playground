@@ -26,7 +26,7 @@ export function makeDemoTerrain({ seed = 5, size = 1600, res = 4 } = {}) {
     const x = size * 0.31 + Math.sin(t * 6.1 + seed) * 55 + Math.sin(t * 13 + 1) * 14 - t * (size * 0.31 - lake.x) * 0.9;
     river.push({ x, z, level: 11 - (11 - lake.level) * t, w: 22 + t * 14 });
   }
-  const ridge = { x: size * 0.8, z: size * 0.22 };
+  const ridge = { x: size * 0.93, z: size * 0.22 };
   const n = Math.round(size / res) + 1;
   const H = new Float32Array(n * n), W = new Float32Array(n * n).fill(NaN);
   const riverAt = (x, z) => {
@@ -81,4 +81,17 @@ export function makeDemoTerrain({ seed = 5, size = 1600, res = 4 } = {}) {
     return Number.isNaN(w) ? false : w;
   };
   return { size, res, n, H, W, heightAt, waterAt, river, lake, ridge, seed };
+}
+
+/** Gentle open ground for the interchange gallery (a little roll so the ramps have something to follow). */
+export function makeGentleTerrain({ seed = 2, size = 6400, res = 10 } = {}) {
+  const n = Math.round(size / res) + 1;
+  const H = new Float32Array(n * n), W = new Float32Array(n * n).fill(NaN);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = i * res, z = j * res; H[j * n + i] = 20 + 3 * fbm(x / 900, z / 900, seed) + 1.2 * fbm(x / 200, z / 200, seed + 4); }
+  const sample = (x, z) => {
+    const fx = Math.max(0, Math.min(n - 1.001, x / res)), fz = Math.max(0, Math.min(n - 1.001, z / res));
+    const i = Math.floor(fx), j = Math.floor(fz), u = fx - i, v = fz - j;
+    return H[j * n + i] * (1 - u) * (1 - v) + H[j * n + i + 1] * u * (1 - v) + H[(j + 1) * n + i] * (1 - u) * v + H[(j + 1) * n + i + 1] * u * v;
+  };
+  return { size, res, n, H, W, heightAt: sample, waterAt: () => false, river: [], lake: null, seed, gentle: true };
 }

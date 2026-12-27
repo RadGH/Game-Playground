@@ -1,12 +1,17 @@
 # Road Kit (`roadkit/`) — streets, junctions, highways and traffic
 
-**Status:** new kit, 2026-12-27. R1 done: twelve road kinds with wide US lanes, free-placed curves with a bend handle,
+**Status:** new kit, 2026-12-27. R1: twelve road kinds with wide US lanes, free-placed curves with a bend handle,
 junctions built from whatever meets (any angle, 3-6 legs, roundabouts), stop signs / all-way stops / signals chosen
-automatically, grade-fitted profiles with bridges, tunnels and overpasses, street furniture and signs, a demo town with
-top-down and drive cameras. Sandbox experiment, not published.
+automatically, grade-fitted profiles, street furniture and signs, a demo town with top-down and drive cameras. R2: roads
+pass over and under each other; bridges by span (steel girders, concrete box girders, steel trusses, concrete arches,
+suspension bridges); tunnels with portals, lit tubes and jet fans; ramps on flow nodes with added lanes and tapers,
+gores with chevrons; six interchanges built in one action (diamond, single-point, partial cloverleaf, full cloverleaf
+with collector roads, trumpet, four-level stack); gantries with green guide signs, exit numbers, EXIT ONLY panels, gore
+signs, route shields, mile markers, sound walls. Sandbox experiment, not published.
 **Play:** `http://localhost:8401/roadkit/` (dev). `?demo=0` starts empty, `?kind=avenue` picks a kind, `?cam=overhead`
-or `?cam=chase`, `?at=900,800` looks at a spot, `?time=0.9` (0..1, 0.5 = noon).
-**Next:** R2 grade separation and highways (interchanges, ramps, gantries), R3 traffic, R4 the rail network in the
+or `?cam=chase`, `?at=900,800` looks at a spot, `?time=0.9` (0..1, 0.5 = noon), `?scene=interchanges` (the gallery: one of each
+interchange on open ground; `&ic=stack` starts at one).
+**Next:** R3 traffic, R4 the rail network in the
 Transit Kit, R5 the look pass and phones — see `D:\playground\agent\roadkit-checklist.md`.
 **Parked:** nothing yet.
 
@@ -82,6 +87,35 @@ net.nodes() / net.edges() / net.legs(nodeId) / net.nearest(x, z, maxDist) / net.
   `surfaceQuery(net, groundAt).at(x, z)` → the top surface (deck, sidewalk or ground) for walkers and cars.
 - **Geometry** (`js/build.js`): plain arrays per material, so tests can measure what is drawn.
 
+## Grade separation and highways (R2)
+
+- **Crossings:** `cross: 'auto'` makes a level junction only when both roads may have one and their heights are within
+  3.5 m; otherwise the new road goes **over** (deck 7.2 m over the other road's surface: 5 m clearance + deck) or **under**.
+  `'separate'` always passes over or under; `'over'` / `'under'` force it. The heights spread out at the kind's
+  grade in cones, rounded into a vertical curve; a pinned end that can't reach says so ("start further away").
+- **Ramps and flow nodes** (`js/interchange.js`): `attachRamp(net, { near, side, mode: 'exit' | 'entrance', aux })`
+  splits a road with a **flow** node, gives that carriageway an **added lane** for `aux` metres before an exit / after an
+  entrance (`lanes: [against, along]`; the cross-section keeps its centre divider at 0 so the shared lanes line up) and
+  returns the pose of the added lane's centre. The ramp is laid from that pose (`from: { node, x, z, heading, off }`) and
+  its lane continues the added lane exactly. Where the added lane ends, a **taper** node narrows it out over 90 m. Gores:
+  a wide white line and chevrons in the wedge until the roads are 7.5 m apart.
+- **Interchanges** (`buildInterchange(net, { type, at, size })`): **diamond** (two signalled terminals), **SPUI** (one
+  signalled junction on the bridge deck, ramps sweeping in diagonally), **partial cloverleaf** (diamond exits, 180° loop
+  entrances), **full cloverleaf** (collector-distributor roads beside the freeway, four 270° loops, four outer ramps), **trumpet**
+  (a road ending near the freeway: two direct ramps, a flyover, a loop passing under its own approach), **four-level
+  stack** (four right-turn ramps at ground level, four left-turn flyovers rounding the corner over the middle, each over
+  the ones before: 14, 21, 28, 35 m). Every ramp passes over or under what it crosses.
+- **Bridges** (`js/structures.js`, `bridgePlan` → `buildBridge`): by span — under 70 m steel girders; over water up to
+  260 m a steel through-truss; a deep valley 110-300 m a concrete arch with spandrel columns; 300 m and more over water
+  or a deep valley a suspension bridge (towers, main cables, hangers); otherwise a concrete box girder on tall piers. Ramps
+  and flyovers: girders or box girders on piers. Changeable per road (`edge.bridge`). Abutments where a bridge meets the
+  ground. **Tunnels:** a tiled tube with an arched ceiling, light strips, jet fans in pairs every 110 m, portals (pillars,
+  lintel, coping, wing walls). A junction high over the ground gets a deck and piers (a SPUI).
+- **Highway signs** (`placeFurniture`): two gantries before each exit (outside tunnels and deep cuts) with the exit's
+  guide sign (where it goes, EXIT n tab, EXIT ONLY panel, arrows) and the through route's; an EXIT n gore sign; an
+  interstate-style shield with its direction after each entrance (invented numbers only); reference markers every
+  0.2 mile; sound walls where a freeway at grade passes within 220 m of town streets; high-mast lights.
+
 ## The three.js part
 
 | Call | What |
@@ -105,6 +139,13 @@ valley) with `js/demo.js` (the town laid road by road through `net.addRoad`) and
 - `window.__rk` for scripts: `net`, `view`, `lay(from, to, kind, via)`, `setCam(mode)`, `setTime(t)`, `stats()`.
 
 ## Tests
+
+- `node --test "roadkit/tests/*.test.mjs"` — R2 (`highways.test.mjs`): every interchange kind builds in the gallery; no
+  level junction on a freeway; **at least 5 m under a 1.2 m deck at every crossing** (the clearance check found two
+  cloverleaf ramps meeting at a loop's split point, now fixed); grades kept on every ramp and flyover; the stack's four
+  levels, the cloverleaf's loops (270° each) and collector roads; every ramp lane continues an added lane; tapers; bridge
+  kinds by span; gantries before every exit and never in a tunnel, gore signs, shields, mile markers; the town freeway's
+  tunnel tube, lights and bridges.
 
 - `node --test "roadkit/tests/*.test.mjs"` — R1: kinds (US lane widths, alley and dirt widths, bands add up), curves
   (300 random plans: no kink, no gap, through the bend handle, continuing an end), the network (T at 60°, a crossroads,
@@ -135,4 +176,5 @@ valley) with `js/demo.js` (the town laid road by road through `net.addRoad`) and
 
 ## History
 
+- **2026-12-27 R2** — overpasses / underpasses, bridges by span, tunnels, ramps with added lanes and gores, six interchange generators, highway signs and sound walls, the interchange gallery.
 - **2026-12-27 R1** — the network, junctions, controls, profiles, furniture, the look and the review page (Claude helper).

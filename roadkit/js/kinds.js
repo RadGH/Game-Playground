@@ -23,20 +23,32 @@ const ROAD_LEVEL = new Set(['lane', 'turn', 'parking', 'shoulder', 'gutter', 'ba
 const RAISED_TYPES = new Set(['sidewalk', 'verge', 'curb', 'median']);
 
 const cacheS = new Map();
-/** The cross-section of a kind with `lanes` lanes each way (or the kind's default). */
+/**
+ * The cross-section of a kind with `lanes` lanes each way (or the kind's default). `lanes` may be [against, along]
+ * for a road with more lanes one way (an added lane before an exit, after an entrance): a two-way road then keeps its
+ * centre divider at offset 0, so the shared lanes line up with the road it continues.
+ */
 export function section(kindId, lanes = null) {
   const K = kindOf(kindId);
-  const n = Math.max(K.lanesMin || 1, Math.min(K.lanesMax || 8, lanes ?? K.lanes ?? 1));
-  const key = kindId + '|' + n;
+  const clamp = v => Math.max(K.lanesMin || 1, Math.min((K.lanesMax || 8) + 1, v));
+  const pair = Array.isArray(lanes) ? [clamp(lanes[0]), clamp(lanes[1])] : [clamp(lanes ?? K.lanes ?? 1), clamp(lanes ?? K.lanes ?? 1)];
+  const n = pair[1];
+  const key = kindId + '|' + pair.join('/');
   if (cacheS.has(key)) return cacheS.get(key);
   const raw = [];
   for (const b of K.bands) {
     const [type, w, dir = 0, surface = null] = b;
-    if (type === 'lanes') for (let i = 0; i < n; i++) raw.push({ type: 'lane', w, dir, surface });
+    if (type === 'lanes') for (let i = 0; i < (dir < 0 ? pair[0] : pair[1]); i++) raw.push({ type: 'lane', w, dir, surface });
     else raw.push({ type, w, dir, surface });
   }
   const width = raw.reduce((a, b) => a + b.w, 0);
-  let o = -width / 2;
+  // anchor: the middle of the centre divider (between the last lane one way and the first lane the other way) at 0;
+  // one-way roads stay centred
+  let anchor = width / 2;
+  { let acc = 0, lastBack = -1, firstFwd = -1; const ends = [];
+    raw.forEach((b, i) => { ends.push([acc, acc + b.w]); acc += b.w; if (b.type === 'lane' && b.dir < 0) lastBack = i; if (b.type === 'lane' && b.dir > 0 && firstFwd < 0) firstFwd = i; });
+    if (lastBack >= 0 && firstFwd > lastBack) anchor = (ends[lastBack][1] + ends[firstFwd][0]) / 2; }
+  let o = -anchor;
   const bands = raw.map((b, i) => {
     const out = { ...b, i, o0: o, o1: o + b.w, mid: o + b.w / 2, raised: RAISED_TYPES.has(b.type) && !(b.type === 'median' && b.surface === 'swale') };
     if (!out.surface) out.surface = ['lane', 'turn', 'parking', 'shoulder'].includes(b.type) ? K.surface : b.type === 'gutter' ? 'concrete' : b.type === 'apron' ? 'gravel' : b.type;
@@ -70,9 +82,9 @@ export function section(kindId, lanes = null) {
     else if (prev && ROAD_LEVEL.has(prev.type)) curbs.push({ o: b.o0, side: -1, back: b.o1 });
   });
   // the edge of the carriageway (curb face / pavement edge) on each side
-  const pav0 = paved.length ? paved[0][0] : -width / 2, pav1 = paved.length ? paved[paved.length - 1][1] : width / 2;
+  const pav0 = paved.length ? paved[0][0] : -anchor, pav1 = paved.length ? paved[paved.length - 1][1] : width - anchor;
   const s = {
-    kind: kindId, K, lanesEach: n, width, half: width / 2, bands, lanes: lanesOut, paved, curbs,
+    kind: kindId, K, lanesEach: n, lanesPair: pair, width, half: Math.max(anchor, width - anchor), left: -anchor, right: width - anchor, bands, lanes: lanesOut, paved, curbs,
     edgeL: pav0, edgeR: pav1,                     // carriageway edges (curb faces or pavement edges)
     sidewalk: !!K.sidewalk, oneway: !!K.oneway, divided: !!K.divided,
     walk: runs(b => b.type === 'sidewalk'),

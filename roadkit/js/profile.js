@@ -64,13 +64,16 @@ export function roadProfile(samples, { groundAt, waterAt = () => false, kind = '
       while (b + 1 < n && s[b + 1] <= s[i] + R) b++;
       out[i] = Math.min(coneHi[i], Math.max(coneLo[i], (pre[b + 1] - pre[a]) / (b - a + 1)));
     }
-    if (startY != null) out[0] = startY;
-    if (endY != null) out[n - 1] = endY;
+    // pinned ends hold, and the grade is kept from them (after the rounding)
+    if (startY != null) { out[0] = startY; for (let i = 1; i < n; i++) { const d = G * (s[i] - s[i - 1]); out[i] = Math.min(out[i - 1] + d, Math.max(out[i - 1] - d, out[i])); } }
+    if (endY != null) { out[n - 1] = endY; for (let i = n - 2; i >= 0; i--) { const d = G * (s[i + 1] - s[i]); out[i] = Math.min(out[i + 1] + d, Math.max(out[i + 1] - d, out[i])); } }
     for (let i = 0; i < n; i++) y[i] = out[i];
-    // can the pinned ends reach? (grade between neighbours)
+    // can it still clear what it must? (a pinned end too close to the road it passes over or under)
+    let short = 0;
+    for (let i = 0; i < n; i++) { if (lo[i] > -Infinity) short = Math.max(short, lo[i] - y[i]); if (hi[i] < Infinity) short = Math.max(short, y[i] - hi[i]); }
     let worst = 0;
-    for (let i = 1; i < n; i++) worst = Math.max(worst, Math.abs(y[i] - y[i - 1]) / Math.max(1e-6, s[i] - s[i - 1]));
-    if (worst > G * 1.35) { ok = false; why = 'too steep to pass over (or under) the road there: start further away'; }
+    for (let i = 1; i < n; i++) if (s[i] - s[i - 1] > 0.5) worst = Math.max(worst, Math.abs(y[i] - y[i - 1]) / (s[i] - s[i - 1]));
+    if (short > 0.4 || worst > G * 1.06) { ok = false; why = 'too steep to pass over (or under) the road there: start further away'; }
     kinds = classify(y, ground, water, s);
   }
   return { y, ground, water, kind: kinds, spans: spansOf(kinds, s), ok, ...(ok ? {} : { why }) };

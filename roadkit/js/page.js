@@ -10,8 +10,9 @@ import { createStick } from '../../uikit/js/touch.js';
 import { createRoadNetwork } from './network.js';
 import { KIND_ORDER, kindOf, section, roundMph, speedOf } from './kinds.js';
 import { CONTROLS, CONTROL_LABEL } from './control.js';
-import { makeDemoTerrain } from './demo-terrain.js';
-import { buildDemo } from './demo.js';
+import { makeDemoTerrain, makeGentleTerrain } from './demo-terrain.js';
+import { buildDemo, GALLERY } from './demo.js';
+import { buildInterchange, INTERCHANGES, INTERCHANGE_LABEL } from './interchange.js';
 import { createView } from './view.js';
 import { createRoadLayer } from './meshes.js';
 import { shapeGround, surfaceQuery } from './shape.js';
@@ -44,7 +45,9 @@ const settings = (() => {
 const saveSettings = () => { try { localStorage.setItem(GFX_KEY, JSON.stringify(settings)); } catch { /* blocked storage */ } };
 
 // ------------------------------------------------------------------------------------------ world
-const T = makeDemoTerrain({ seed: 5, size: 1600 });
+const GALLERY_MODE = params.get('scene') === 'interchanges';
+const T = GALLERY_MODE ? makeGentleTerrain() : makeDemoTerrain({ seed: 5, size: 1600 });
+const demoRoads = () => GALLERY_MODE ? { roads: GALLERY.roads } : {};
 const stage = $('stage');
 const view = createView(stage, T, { antialias: settings.aa, pixelRatio: settings.pixelRatio });
 const { scene, renderer, camera } = view;
@@ -55,7 +58,7 @@ scene.add(layer.group);
 let props = null, town = null, surface = null;
 const lag = createLagMeter(null, { renderer });
 
-const state = { tool: 'lay', kind: KIND_ORDER.includes(params.get('kind')) ? params.get('kind') : 'street', lanes: {}, drag: null, cam: 'top', time: 0.42, signalsT: 0 };
+const state = { icType: 'diamond', tool: 'lay', kind: KIND_ORDER.includes(params.get('kind')) ? params.get('kind') : 'street', lanes: {}, drag: null, cam: 'top', time: 0.42, signalsT: 0 };
 
 function refresh({ ground = true } = {}) {
   const r = layer.sync();
@@ -72,7 +75,7 @@ function refresh({ ground = true } = {}) {
 }
 function rebuildTown() {
   if (town) { scene.remove(town.group); town.group.traverse(o => o.geometry?.dispose()); town = null; }
-  if (!settings.town) return;
+  if (!settings.town || GALLERY_MODE) return;
   town = buildTown(THREE, net, { groundAt: view.drawnAt, seed: 9, centre: { x: T.size * 0.56, z: T.size * 0.5 }, radius: 520 });
   scene.add(town.group);
   town.setNight(view.env.night);
@@ -132,7 +135,8 @@ function setTool(t) {
   state.tool = t;
   for (const b of document.querySelectorAll('[data-tool]')) b.setAttribute('aria-pressed', String(b.dataset.tool === t));
   $('kinds').hidden = t !== 'lay';
-  const hints = { look: 'Drag to move the map. Tap a road or junction to read it.', lay: 'Drag on the ground to lay a road. Start on a road end to continue it, on a road to branch off.', bend: 'Drag the middle of a road to bend it.', junction: 'Tap a junction to change how it is controlled.', remove: 'Tap a road to remove it.' };
+  $('ic-row').hidden = t !== 'interchange';
+  const hints = { look: 'Drag to move the map. Tap a road or junction to read it.', lay: 'Drag on the ground to lay a road. Start on a road end to continue it, on a road to branch off.', bend: 'Drag the middle of a road to bend it.', junction: 'Tap a junction to change how it is controlled.', remove: 'Tap a road to remove it.', interchange: 'Pick a kind, then tap where a road crosses (or ends near) a freeway.' };
   $('hint').textContent = hints[t];
   ghost.visible = false;
 }
@@ -287,6 +291,13 @@ function swapNet(fresh) {
   refresh(); rebuildTown();
 }
 function tap(p) {
+  if (state.tool === 'interchange') {
+    const res = buildInterchange(net, { type: state.icType, at: { x: p.x, z: p.z } });
+    if (!res.ok && !res.ramps.length) { toast(res.why); return; }
+    toast(INTERCHANGE_LABEL[state.icType] + (res.ok ? ' built' : ' built with gaps: ' + res.why));
+    refresh(); rebuildTown(); idleReadout();
+    return;
+  }
   if (state.tool === 'remove') {
     const near = net.nearest(p.x, p.z, 12);
     if (!near) return;
@@ -338,7 +349,7 @@ const keys = new Set();
 addEventListener('keydown', e => {
   if (e.target.closest?.('input, select, textarea')) return;
   keys.add(e.code);
-  const tools = { Digit1: 'look', Digit2: 'lay', Digit3: 'bend', Digit4: 'junction', Digit5: 'remove' };
+  const tools = { Digit1: 'look', Digit2: 'lay', Digit3: 'bend', Digit4: 'junction', Digit5: 'remove', Digit6: 'interchange' };
   if (tools[e.code] && state.cam !== 'chase') setTool(tools[e.code]);
   if (e.code === 'Escape') cancelDrag();
   if (e.code === 'KeyC') setCam(state.cam === 'top' ? 'overhead' : state.cam === 'overhead' ? 'chase' : 'top');
@@ -485,21 +496,33 @@ document.querySelectorAll('[data-camsel]').forEach(b => b.onclick = () => setCam
 document.querySelectorAll('[data-cam]').forEach(b => b.onclick = () => { const a = b.dataset.cam; if (a === 'in') view.zoomBy(0.75); if (a === 'out') view.zoomBy(1.33); if (a === 'left') view.turnBy(-0.25); if (a === 'right') view.turnBy(0.25); });
 $('time').oninput = e => setTime(e.target.value / 100);
 $('graphics').onclick = openGraphics;
-$('reset-demo').onclick = () => { swapNet(createRoadNetwork(null, { groundAt: T.heightAt, waterAt: T.waterAt })); buildDemo(net, T); refresh(); rebuildTown(); idleReadout(); };
+$('reset-demo').onclick = () => { swapNet(createRoadNetwork(null, { groundAt: T.heightAt, waterAt: T.waterAt })); buildDemo(net, T, demoRoads()); refresh(); rebuildTown(); idleReadout(); };
 head()?.addMenu?.({ label: 'Graphics', run: openGraphics });
 function setTime(t) {
   state.time = t; view.setTime(t); $('time').value = Math.round(t * 100);
   props?.setNight(view.env.night); town?.setNight(view.env.night);
 }
 
-window.__rk = { ready: false, net, view, settings, stats, setCam, setTime, refresh, openGraphics, frame: (x, z, d, tilt) => view.frame(x, z, d, tilt), lay: (from, to, kind = 'street', via = null) => { const r = net.addRoad({ from, to, kind, via }); refresh(); return r; } };
+window.__rk = { ready: false, gallery: GALLERY_MODE, spots: GALLERY.spots, buildInterchange: (type, at) => { const r = buildInterchange(net, { type, at }); refresh(); return r; }, net, view, settings, stats, setCam, setTime, refresh, openGraphics, frame: (x, z, d, tilt) => view.frame(x, z, d, tilt), lay: (from, to, kind = 'street', via = null) => { const r = net.addRoad({ from, to, kind, via }); refresh(); return r; } };
 function stats() {
   const info = renderer.info.render;
   return { draws: info.calls, tris: info.triangles, layer: layer.stats(), props: props?.stats, edges: net.edges().length, nodes: net.nodes().length, lag: lag.summary().frameMs };
 }
 
 buildKindChips(); setTool(params.get('tool') || 'lay');
-if (params.get('demo') !== '0') { const r = buildDemo(net, T); if (r.failed.length) console.warn('demo roads not laid', r.failed); }
+if (params.get('demo') !== '0') { const r = buildDemo(net, T, demoRoads()); if (r.failed.length) console.warn('demo roads not laid', r.failed); }
+function buildIcRow() {
+  const box = $('ic-row'); box.innerHTML = '';
+  for (const k of INTERCHANGES) {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-pressed', String(k === state.icType));
+    b.textContent = INTERCHANGE_LABEL[k];
+    b.onclick = () => { state.icType = k; buildIcRow(); if (GALLERY_MODE) { const at = GALLERY.spots[k]; view.frame(at[0], at[1], k === 'stack' || k === 'cloverleaf' ? 1300 : 900, 0.95); } };
+    box.append(b);
+  }
+}
+buildIcRow();
+$('scene-link').href = GALLERY_MODE ? './' : '?scene=interchanges'; $('scene-link').textContent = GALLERY_MODE ? 'Town' : 'Interchanges';
+if (GALLERY_MODE) { const at = GALLERY.spots[params.get('ic') || 'diamond'] || GALLERY.spots.diamond; view.frame(at[0], at[1], 900, 0.95); if (!params.get('tool')) setTool('interchange'); }
 refresh(); rebuildTown();
 const at = (params.get('at') || '').split(',').map(Number);
 if (at.length === 2 && at.every(Number.isFinite)) view.frame(at[0], at[1], 160);

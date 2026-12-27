@@ -60,7 +60,7 @@ export function junctionGeometry(net, nodeId) {
   legs.forEach((lg, i) => { lg.rule = approachRule(control, raw, i); });
 
   if (type === 'roundabout') return roundabout(net, out, node);
-  if (type === 'flow' || type === 'join' || legs.length < 2) return out;
+  if (type === 'flow' || type === 'join' || type === 'taper' || legs.length < 2) return out;
 
   // ---------------------------------------------------------------- corners
   const n = legs.length;

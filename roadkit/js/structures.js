@@ -80,7 +80,8 @@ export function buildBridge(B, net, e, span, plan) {
     const { f, g } = bed(s);
     if (f.y - g > 7 || g - f.y > 3) continue;            // the bridge carries on into the next road piece: no abutment here
     const top = f.y - 0.3, bot = Math.min(g, f.y - 1.5) - 2;
-    beam(D, pt(f, L - 0.6, top - (top - bot) / 2 - 0.0), pt(f, R + 0.6, top - (top - bot) / 2), 1.6, top - bot, { uvs: 4 });
+    const midY = (top + bot) / 2 - f.y;                   // pt() takes heights relative to the road
+    beam(D, pt(f, L - 0.6, midY), pt(f, R + 0.6, midY), 1.6, top - bot, { uvs: 4 });
     for (const o of [L - 0.4, R + 0.4]) { const ff = frame(e, s + (s === span.s0 ? -6 : 6)); beam(D, pt(f, o, -0.6), [pt(ff, o, -0.6)[0], Math.min(ff.y - 1, groundAt(ff.x, ff.z)) + 0.0, pt(ff, o)[2]], 0.6, 2.4); }
   }
   // the deck's girders / box under the slab
@@ -100,7 +101,7 @@ export function buildBridge(B, net, e, span, plan) {
   for (const s of plan.piers) {
     const { f, g } = bed(s);
     const capY = f.y + under - (plan.type === 'box' ? 2.2 : 1.2);
-    beam(D, pt(f, L + 0.5, capY - 0.6), pt(f, R - 0.5, capY - 0.6), 1.6, 1.2, { uvs: 4 });
+    beam(D, pt(f, L + 0.5, capY - 0.6 - f.y), pt(f, R - 0.5, capY - 0.6 - f.y), 1.6, 1.2, { uvs: 4 });
     const cols = w > 20 ? [L + w * 0.2, mid, R - w * 0.2] : [L + w * 0.3, R - w * 0.3];
     for (const o of plan.type === 'box' ? [mid] : cols) {
       const top = pt(f, o, capY - f.y - 1.2), foot = [top[0], g - 1.5, top[2]];

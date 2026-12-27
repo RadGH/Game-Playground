@@ -1,6 +1,6 @@
 # Road Kit (`roadkit/`) — streets, junctions, highways and traffic
 
-**Status:** new kit, 2026-12-27. R1: twelve road kinds with wide US lanes, free-placed curves with a bend handle,
+**Status:** new kit, 2026-12-27, all five rounds done (R1-R5). R1: twelve road kinds with wide US lanes, free-placed curves with a bend handle,
 junctions built from whatever meets (any angle, 3-6 legs, roundabouts), stop signs / all-way stops / signals chosen
 automatically, grade-fitted profiles, street furniture and signs, a demo town with top-down and drive cameras. R2: roads
 pass over and under each other; bridges by span (steel girders, concrete box girders, steel trusses, concrete arches,
@@ -13,13 +13,15 @@ and permitted lefts and walk phases, all-way stops in arrival order, stop signs 
 travel time that follows congestion; eight vehicle kinds with brake lights, indicators and headlights; pedestrians on
 the walk signal; a congestion overlay; it runs in a Web Worker. R4: a Transit Kit freight line crosses the demo
 country at grade: crossing panels, signal masts with flashing lights and gates, advance warning signs; cars wait while a
-train passes (the signalled rail network itself is in the Transit Kit: `../transitkit/network.html`). Sandbox experiment, not published.
+train passes (the signalled rail network itself is in the Transit Kit: `../transitkit/network.html`). R5: drive a car
+(Drive Kit's arcade car, on the road surface) or walk the sidewalks from a third-person camera; top-down with zoom and
+tilt to straight down; day / dusk / night, wet roads; the Graphics menu with a frame-time readout; a look pass at real
+sizes (it found bridge abutments and pier caps floating in the sky — a height given twice — now fixed). Sandbox experiment, not published.
 **Play:** `http://localhost:8401/roadkit/` (dev). `?demo=0` starts empty, `?kind=avenue` picks a kind, `?cam=overhead`
 or `?cam=chase`, `?at=900,800` looks at a spot, `?time=0.9` (0..1, 0.5 = noon), `?scene=interchanges` (the gallery: one of each
 interchange on open ground; `&ic=stack` starts at one).
-**Next:** R4 the rail network in the
-Transit Kit, R5 the look pass and phones — see `D:\playground\agent\roadkit-checklist.md`.
-**Parked:** nothing yet.
+**Next:** a real-phone frame check (the phone pictures are a phone-sized desktop browser); lanes for turn bays; reflections on wet roads (today: darker, shinier asphalt and brighter lamp pools); a game wiring it in (Railbloom's road layer, a street-level game).
+**Parked:** parking manoeuvres and on-street parked cars, cyclists, a deliberately badly signalled rail junction to show a deadlock (the rule tested is that a well signalled one never deadlocks).
 
 The owner (2026-12-27): *"Create a new Roads kit for use in games like cities skylines or grand theft auto:
 Intersections, crosswalks, on ramps, highways, alleys, dirt roads, overpasses, bridges, tunnels, complex exchanges like
@@ -183,12 +185,18 @@ valley) with `js/demo.js` (the town laid road by road through `net.addRoad`) and
 
 - **Lay** (drag), **Bend** (drag a road's middle), **Junction** (tap: signal → all-way stop → stops on the side road →
   none), **Remove** (tap), **Look**. Kinds along the bottom, lanes − / + for avenues, boulevards, one-ways, freeways, ramps.
-- Cameras: **Top** (drag / pinch / twist, wheel, Q E R F, W A S D), **Overhead** (straight down), **Drive** (W A S D or
-  the stick). Header: time of day, **Graphics** (quality preset, shadows, road wear, trees, furniture, buildings, light
-  pools, draw distance, anti-aliasing, render scale, frame-time readout), Start over.
+- Cameras: **Top** (drag / pinch / twist, wheel, Q E R F, W A S D), **Overhead** (straight down), **Drive** (Drive Kit's
+  arcade car in metres on the road surface: W A S D or the stick, Shift for a burst), **Walk** (a person on the
+  sidewalks: W S walk, A D turn, Shift runs; can't step up more than 0.6 m or into water). C cycles them. Header: time of day, **Graphics** (quality preset, shadows, road wear, trees, furniture, buildings, light
+  pools, wet roads, draw distance, anti-aliasing, render scale, frame-time readout: median + slow frame, draw calls,
+  triangles), Traffic on / off, Congestion, Interchanges (the gallery), Start over.
 - `window.__rk` for scripts: `net`, `view`, `lay(from, to, kind, via)`, `setCam(mode)`, `setTime(t)`, `stats()`.
 
 ## Tests
+
+- R5 look (`tests/look.mjs --only=views,perf`): a person by a house, a car and a street tree; driving; dusk; a wet night;
+  the switch-by-switch frame table of §16.4 (on this PC every case runs at the 60 fps cap, 16.9 ms, so no switch shows a
+  cost here; measure on a phone).
 
 - R4: the freight line crosses two roads at grade with its rails at road height; lanes get their stop points; trains
   come by for 30 s+ and no car crosses with the lights on (`traffic.test.mjs`); the signalled network's own tests are
@@ -235,6 +243,7 @@ valley) with `js/demo.js` (the town laid road by road through `net.addRoad`) and
 
 ## History
 
+- **2026-12-27 R5** — drive (arcade car) and walk cameras, wet roads, the Graphics menu's settings object for tests, the look pass (floating abutments / pier caps fixed, car and tree shapes, phone driving layout).
 - **2026-12-27 R4** — level crossings with the Transit Kit's new signalled network.
 - **2026-12-27 R3** — the lane graph, IDM + MOBIL traffic, signals, stops, roundabouts, routing, vehicles, pedestrians, congestion overlay, the worker.
 - **2026-12-27 R2** — overpasses / underpasses, bridges by span, tunnels, ramps with added lanes and gores, six interchange generators, highway signs and sound walls, the interchange gallery.

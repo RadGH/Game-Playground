@@ -1,0 +1,94 @@
+{
+ "errors": [],
+ "shots": [
+  "views-walk",
+  "views-drive",
+  "views-dusk",
+  "views-wet-night",
+  "phone-start",
+  "phone-junction",
+  "phone-chase"
+ ],
+ "stats": {
+  "desktop": {
+   "draws": 187,
+   "tris": 1358021,
+   "layer": {
+    "draws": 158,
+    "tris": 91912,
+    "chunks": 27
+   },
+   "props": {
+    "draws": 19,
+    "tris": 366316
+   },
+   "edges": 50,
+   "nodes": 45,
+   "lag": {
+    "median": 17,
+    "p95": 17,
+    "p99": 18,
+    "worst": 665
+   }
+  },
+  "phone": {
+   "draws": 84,
+   "tris": 690209,
+   "layer": {
+    "draws": 158,
+    "tris": 91912,
+    "chunks": 27
+   },
+   "props": {
+    "draws": 19,
+    "tris": 244396
+   },
+   "edges": 50,
+   "nodes": 45,
+   "lag": {
+    "median": 17,
+    "p95": 18,
+    "p99": 19,
+    "worst": 24
+   }
+  }
+ },
+ "perf": [
+  [
+   "all on",
+   16.9,
+   16.9
+  ],
+  [
+   "shadows off",
+   16.9,
+   16.9
+  ],
+  [
+   "decals off",
+   16.9,
+   16.9
+  ],
+  [
+   "trees off",
+   16.9,
+   16.9
+  ],
+  [
+   "props off",
+   16.9,
+   16.9
+  ],
+  [
+   "town off",
+   16.9,
+   16.9
+  ],
+  [
+   "glow off",
+   16.9,
+   16.9
+  ]
+ ],
+ "sideScroll": false
+}

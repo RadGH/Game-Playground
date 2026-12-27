@@ -28,14 +28,17 @@ function cabin(THREE, len, w, h, rakeF, rakeB) {
 export function vehicleGeometry(THREE, type) {
   const P = VEHICLES[type], L = P.len, W = P.w;
   const parts = [], B = (l, h, w, col, x, y, z = 0) => parts.push(part(THREE, new THREE.BoxGeometry(l, h, w), col, x, y, z));
-  const BODY = '#ffffff', GLASS = '#1a232b', DARK = '#202224', TRIM = '#8d9195', TYRE = '#151515';
+  const BODY = '#ffffff', GLASS = '#26333d', DARK = '#202224', TRIM = '#8d9195', TYRE = '#151515';
   const wheel = (x, z, r = 0.34, wd = 0.24) => { const g = new THREE.CylinderGeometry(r, r, wd, 14); g.rotateX(Math.PI / 2); parts.push(part(THREE, g, TYRE, x, r, z)); const h = new THREE.CylinderGeometry(r * 0.55, r * 0.55, wd + 0.02, 10); h.rotateX(Math.PI / 2); parts.push(part(THREE, h, '#9a9ea2', x, r, z)); };
   const wheels = (xs, r, wd) => { for (const x of xs) for (const s of [-1, 1]) wheel(x, s * (W / 2 - wd / 2 - 0.02), r, wd); };
   if (type === 'car' || type === 'police' || type === 'suv') {
-    const suv = type === 'suv', bh = suv ? 0.85 : 0.68, by = suv ? 0.42 : 0.33;
+    const suv = type === 'suv', bh = suv ? 0.62 : 0.46, by = suv ? 0.42 : 0.33;
+    // lower body, then a shoulder that slopes down to the hood and the trunk, then the glasshouse and its roof
     B(L, bh, W, BODY, 0, by + bh / 2);
-    parts.push(part(THREE, cabin(THREE, L * (suv ? 0.62 : 0.5), W * 0.9, suv ? 0.72 : 0.58, suv ? 0.25 : 0.45, suv ? 0.08 : 0.35), GLASS, suv ? -0.2 : -0.25, by + bh + (suv ? 0.36 : 0.29)));
-    parts.push(part(THREE, cabin(THREE, L * (suv ? 0.6 : 0.48), W * 0.92, 0.06, 0.4, 0.3), BODY, suv ? -0.2 : -0.25, by + bh + (suv ? 0.74 : 0.6)));
+    parts.push(part(THREE, cabin(THREE, L * 0.99, W * 0.99, 0.24, suv ? 0.35 : 0.55, suv ? 0.12 : 0.4), BODY, 0, by + bh + 0.12));
+    const gh = suv ? 0.66 : 0.52, gl = L * (suv ? 0.6 : 0.47), gx = suv ? -0.25 : -0.3;
+    parts.push(part(THREE, cabin(THREE, gl, W * 0.88, gh, suv ? 0.3 : 0.5, suv ? 0.08 : 0.38), GLASS, gx, by + bh + 0.24 + gh / 2));
+    parts.push(part(THREE, cabin(THREE, gl - (suv ? 0.42 : 0.9), W * 0.9, 0.07, 0.05, 0.05), BODY, gx + (suv ? -0.11 : -0.06), by + bh + 0.24 + gh + 0.03));
     B(0.12, 0.26, W * 0.96, TRIM, L / 2 - 0.02, by + 0.16); B(0.12, 0.26, W * 0.96, TRIM, -L / 2 + 0.02, by + 0.16);
     wheels([L * 0.32, -L * 0.3], suv ? 0.38 : 0.33, 0.24);
     if (type === 'police') { B(0.35, 0.12, W * 0.7, '#202020', -0.2, by + bh + 0.72); B(0.3, 0.1, W * 0.32, '#d21f1f', -0.2, by + bh + 0.82, -W * 0.18); B(0.3, 0.1, W * 0.32, '#1f4fd2', -0.2, by + bh + 0.82, W * 0.18); B(L * 0.42, bh * 0.55, W + 0.01, '#151515', 0.1, by + bh * 0.45); }
@@ -148,4 +151,14 @@ export function createVehicleLayer(THREE, scene, { max = 600 } = {}) {
     peds.count = n; peds.instanceMatrix.needsUpdate = true; if (peds.instanceColor) peds.instanceColor.needsUpdate = true;
   }
   return { group, update, peds: setPeds, meshes };
+}
+
+/** A person (1.8 m) for walking the sidewalks: legs, coat, head, arms. */
+export function walkerGeometry(THREE) {
+  return mergeGeometries([
+    part(THREE, new THREE.CylinderGeometry(0.09, 0.08, 0.86, 8), '#2e3440', -0.1, 0.43, 0), part(THREE, new THREE.CylinderGeometry(0.09, 0.08, 0.86, 8), '#2e3440', 0.1, 0.43, 0),
+    part(THREE, new THREE.CylinderGeometry(0.2, 0.17, 0.66, 10), '#8c3b2f', 0, 1.2, 0),
+    part(THREE, new THREE.CylinderGeometry(0.055, 0.05, 0.62, 6), '#8c3b2f', -0.26, 1.18, 0), part(THREE, new THREE.CylinderGeometry(0.055, 0.05, 0.62, 6), '#8c3b2f', 0.26, 1.18, 0),
+    part(THREE, new THREE.SphereGeometry(0.12, 12, 10), '#c9987a', 0, 1.67, 0), part(THREE, new THREE.SphereGeometry(0.125, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), '#3b2a20', 0, 1.7, 0),
+  ], false);
 }

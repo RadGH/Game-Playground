@@ -19,7 +19,7 @@ import { shapeGround as shapeRail } from '../../transitkit/js/profile.js';
 import { crossingActive, railStopsFor, TILE } from './rail.js';
 import { buildInterchange, INTERCHANGES, INTERCHANGE_LABEL } from './interchange.js';
 import { createView } from './view.js';
-import { createRoadLayer } from './meshes.js';
+import { createRoadLayer, roadMaterial } from './meshes.js';
 import { shapeGround, surfaceQuery } from './shape.js';
 import { placeFurniture } from './furniture.js';
 import { buildProps } from './props.js';
@@ -28,7 +28,8 @@ import { planRoad, sampleRoad } from './curve.js';
 import { buildTown } from './town.js';
 import { buildLaneGraph } from './lanes.js';
 import { createTraffic } from './traffic.js';
-import { createVehicleLayer } from './vehicles.js';
+import { createVehicleLayer, vehicleGeometry, walkerGeometry } from './vehicles.js';
+import { createCar } from '../../drivekit/js/arcade.js';
 
 const $ = id => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -43,12 +44,13 @@ const PRESETS = {
   medium: { shadows: 'sharp', aa: true, pixelRatio: 1.5, trees: true, props: true, decals: true, town: true, drawDist: 2400, glow: true },
   high: { shadows: 'soft', aa: true, pixelRatio: 2, trees: true, props: true, decals: true, town: true, drawDist: 3200, glow: true },
 };
+const settingsDefaults = { wet: false };
 const settings = (() => {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem(GFX_KEY) || 'null'); } catch { /* blocked storage */ }
   const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600;
   const preset = saved?.preset || (phone ? 'low' : 'high');
-  return { preset, ...PRESETS[preset === 'custom' ? 'high' : preset], frameTime: false, ...(saved || {}) };
+  return { preset, ...settingsDefaults, ...PRESETS[preset === 'custom' ? 'high' : preset], frameTime: false, ...(saved || {}) };
 })();
 const saveSettings = () => { try { localStorage.setItem(GFX_KEY, JSON.stringify(settings)); } catch { /* blocked storage */ } };
 
@@ -485,68 +487,97 @@ addEventListener('keydown', e => {
   const tools = { Digit1: 'look', Digit2: 'lay', Digit3: 'bend', Digit4: 'junction', Digit5: 'remove', Digit6: 'interchange' };
   if (tools[e.code] && state.cam !== 'chase') setTool(tools[e.code]);
   if (e.code === 'Escape') cancelDrag();
-  if (e.code === 'KeyC') setCam(state.cam === 'top' ? 'overhead' : state.cam === 'overhead' ? 'chase' : 'top');
-  if (state.cam !== 'chase') {
+  if (e.code === 'KeyC') setCam(state.cam === 'top' ? 'overhead' : state.cam === 'overhead' ? 'chase' : state.cam === 'chase' ? 'walk' : 'top');
+  if (state.cam !== 'chase' && state.cam !== 'walk') {
     if (e.code === 'KeyQ') view.turnBy(-0.12); if (e.code === 'KeyE') view.turnBy(0.12);
     if (e.code === 'KeyR') view.tiltBy(0.08); if (e.code === 'KeyF') view.tiltBy(-0.08);
   }
 });
 addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
-const car = { x: 0, z: 0, y: 0, h: 0, v: 0, steer: 0, pitch: 0, mesh: null };
+// the player's car: Drive Kit's arcade car (no physics engine) in metres, on the road surface; and a walker
+const car = { mesh: null, ac: null, h: 0, pitch: 0, placed: false };
+const walker = { x: 0, z: 0, y: 0, h: 0, mesh: null, placed: false, phase: 0 };
 const stickIn = { x: 0, y: 0 };
 createStick($('stick'), { radius: 50, dead: 0.12, onMove: (x, y) => { stickIn.x = x; stickIn.y = y; } });
+const carWorld = {
+  groundAt: (x, z) => surface ? surface.at(x, z).y : view.drawnAt(x, z),
+  roadAt: (x, z) => { const q = surface?.at(x, z); return q && q.on === 'road' ? 1 : 0; },
+  roughAt: (x, z) => { const q = surface?.at(x, z); return q && q.on === 'ground' ? 0.35 : 0; },
+  waterAt: (x, z) => typeof T.waterAt(x, z) === 'number' && !(surface?.at(x, z).on === 'road'),
+  bounds: [5, 5, T.size - 5, T.size - 5],
+};
 function makeCarMesh() {
   const g = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.75, 1.85), new THREE.MeshStandardMaterial({ color: 0x9b2a2a, roughness: 0.35, metalness: 0.4 }));
-  body.position.y = 0.6; g.add(body);
-  const cab = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.6, 1.7), new THREE.MeshStandardMaterial({ color: 0x1c2328, roughness: 0.15, metalness: 0.6 }));
-  cab.position.set(-0.3, 1.25, 0); g.add(cab);
-  for (const [x, z] of [[1.45, 0.82], [1.45, -0.82], [-1.45, 0.82], [-1.45, -0.82]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.26, 14), new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.9 })); w.rotation.x = Math.PI / 2; w.position.set(x, 0.36, z); g.add(w); }
-  g.traverse(o => { if (o.isMesh) { o.castShadow = true; } });
-  g.name = 'camera-car';
+  const m = new THREE.Mesh(vehicleGeometry(THREE, 'car'), new THREE.MeshStandardMaterial({ vertexColors: true, color: 0x9b2a2a, roughness: 0.3, metalness: 0.45 }));
+  m.rotation.y = 0; m.castShadow = true; g.add(m); g.name = 'player-car';
   return g;
 }
 function placeCarOnRoad() {
-  // the middle of the town's spine, in the right-hand lane
   const e = net.edges().find(x => x.kind === 'boulevard') || net.edges()[0];
   if (!e) return;
-  const s = e.length * 0.3, p = net.pointAt(e, s);
-  const lane = e.sec.lanes.find(l => l.dir > 0) || e.sec.lanes[0];
-  car.x = p.x - Math.sin(p.heading) * lane.o; car.z = p.z + Math.cos(p.heading) * lane.o; car.h = p.heading; car.v = 0;
+  const p = net.pointAt(e, e.length * 0.3), lane = e.sec.lanes.find(l => l.dir > 0) || e.sec.lanes[0];
+  const x = p.x - Math.sin(p.heading) * lane.o, z = p.z + Math.cos(p.heading) * lane.o;
+  car.ac = createCar({ x, z, yaw: Math.PI / 2 - p.heading, length: 4.6, width: 1.85, step: 0.8, maxSpeed: 31, offroadSpeed: 13, reverseSpeed: 8, accel: 4.5, brake: 9, coast: 1.0, turnRate: 1.9, turnFull: 6, grip: 9, offroadGrip: 4.5, driftGrip: 2.2, boost: 1.25, boostAccel: 2, maxMove: 0.8 });
 }
+let carAcc = 0;
 function stepCar(dt) {
-  const thr = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) + -stickIn.y;
+  const thr = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - stickIn.y;
   const st = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + stickIn.x;
-  const top = 31;      // ~70 mph
-  car.v += (thr > 0 ? thr * 4.2 : thr * 9) * dt;
-  if (Math.abs(thr) < 0.05) car.v *= Math.pow(0.6, dt);
-  car.v = Math.max(-8, Math.min(top, car.v));
-  car.steer += (Math.max(-1, Math.min(1, st)) * 0.55 - car.steer) * Math.min(1, dt * 6);
-  car.h += car.v / 2.8 * Math.tan(car.steer) * dt * (1 / (1 + Math.abs(car.v) / 25));
-  car.x += Math.cos(car.h) * car.v * dt; car.z += Math.sin(car.h) * car.v * dt;
-  car.x = Math.max(5, Math.min(T.size - 5, car.x)); car.z = Math.max(5, Math.min(T.size - 5, car.z));
-  const at = (x, z) => surface ? surface.at(x, z).y : view.drawnAt(x, z);
-  const fy = at(car.x + Math.cos(car.h) * 1.4, car.z + Math.sin(car.h) * 1.4), by = at(car.x - Math.cos(car.h) * 1.4, car.z - Math.sin(car.h) * 1.4);
-  car.y = (fy + by) / 2; car.pitch = Math.atan2(fy - by, 2.8);
-  car.mesh.position.set(car.x, car.y, car.z);
-  car.mesh.rotation.set(0, -car.h, car.pitch, 'YZX');
-  Object.assign(view.chase, { x: car.x, y: car.y, z: car.z, h: car.h });
-  $('speedo').textContent = Math.round(Math.abs(car.v) / 0.44704) + ' mph';
+  carAcc += dt;
+  while (carAcc >= 1 / 60) { car.ac.step(1 / 60, { throttle: Math.max(-1, Math.min(1, thr)), steer: Math.max(-1, Math.min(1, st)), boost: keys.has('ShiftLeft') }, carWorld); carAcc -= 1 / 60; }
+  const c = car.ac, h = Math.PI / 2 - c.yaw;
+  const at = (x, z) => carWorld.groundAt(x, z);
+  const fy = at(c.x + Math.cos(h) * 1.4, c.z + Math.sin(h) * 1.4), by = at(c.x - Math.cos(h) * 1.4, c.z - Math.sin(h) * 1.4);
+  const y = (fy + by) / 2;
+  car.pitch += (Math.atan2(fy - by, 2.8) - car.pitch) * Math.min(1, dt * 8);
+  car.mesh.position.set(c.x, y, c.z);
+  car.mesh.rotation.set(0, -h, car.pitch, 'YZX');
+  Object.assign(view.chase, { x: c.x, y, z: c.z, h, dist: 11, eye: 2.6, pitch: 0.28 });
+  $('speedo').textContent = Math.round(Math.abs(c.speed) / 0.44704) + ' mph';
+}
+function placeWalker() {
+  // on a sidewalk of the main street, facing along it
+  const e = net.edges().find(x => x.sec.sidewalk && x.kind === 'street') || net.edges()[0];
+  const wb = e.sec.bands.find(b => b.type === 'sidewalk' && b.mid > 0) || e.sec.bands[0];
+  const p = net.pointAt(e, e.length * 0.4);
+  walker.x = p.x - Math.sin(p.heading) * wb.mid; walker.z = p.z + Math.cos(p.heading) * wb.mid; walker.h = p.heading;
+}
+function stepWalker(dt) {
+  const fw = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0) - stickIn.y;
+  const tr = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0) + stickIn.x;
+  walker.h += tr * 2.2 * dt;
+  const sp = (keys.has('ShiftLeft') ? 4.2 : 1.5) * Math.max(-0.6, Math.min(1, fw));
+  const nx = walker.x + Math.cos(walker.h) * sp * dt, nz = walker.z + Math.sin(walker.h) * sp * dt;
+  const here = surface ? surface.at(walker.x, walker.z) : { y: view.drawnAt(walker.x, walker.z) }, there = surface ? surface.at(nx, nz) : { y: view.drawnAt(nx, nz) };
+  if (Math.abs(there.y - here.y) < 0.6 && typeof T.waterAt(nx, nz) !== 'number') { walker.x = nx; walker.z = nz; }
+  walker.y = surface ? surface.at(walker.x, walker.z).y : view.drawnAt(walker.x, walker.z);
+  walker.phase += Math.abs(sp) * dt * 2.2;
+  walker.mesh.position.set(walker.x, walker.y + Math.abs(Math.sin(walker.phase)) * 0.05, walker.z);
+  walker.mesh.rotation.set(0, -walker.h + Math.PI / 2, 0);
+  Object.assign(view.chase, { x: walker.x, y: walker.y, z: walker.z, h: walker.h, dist: 4.2, eye: 1.4, pitch: 0.22 });
+  $('speedo').textContent = (Math.abs(sp) * 3.6).toFixed(1) + ' km/h';
 }
 function setCam(mode) {
   state.cam = mode;
   for (const b of document.querySelectorAll('[data-camsel]')) b.setAttribute('aria-pressed', String(b.dataset.camsel === mode));
-  $('drive-ui').hidden = mode !== 'chase';
-  $('kinds').hidden = mode === 'chase' || state.tool !== 'lay';
-  document.querySelector('.rk-tools').classList.toggle('rk-driving', mode === 'chase');
+  const third = mode === 'chase' || mode === 'walk';
+  $('drive-ui').hidden = !third;
+  $('kinds').hidden = third || state.tool !== 'lay';
+  document.querySelector('.rk-tools').classList.toggle('rk-driving', third);
+  if (car.mesh) car.mesh.visible = mode === 'chase' || car.placed;
+  if (walker.mesh) walker.mesh.visible = mode === 'walk';
   if (mode === 'chase') {
     if (!car.mesh) { car.mesh = makeCarMesh(); scene.add(car.mesh); }
     if (!car.placed) { placeCarOnRoad(); car.placed = true; }
     car.mesh.visible = true; view.chase.cam = null; view.rig.mode = 'chase';
-    readout('Driving', 'W / S or the stick: drive and brake · A / D: steer · C: change camera');
+    readout('Driving', 'W / S or the stick: drive and brake · A / D: steer · Shift: a burst of speed · C: change camera');
+  } else if (mode === 'walk') {
+    if (!walker.mesh) { walker.mesh = new THREE.Mesh(walkerGeometry(THREE), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 })); walker.mesh.castShadow = true; scene.add(walker.mesh); }
+    if (!walker.placed) { placeWalker(); walker.placed = true; }
+    walker.mesh.visible = true; view.chase.cam = null; view.rig.mode = 'chase';
+    readout('Walking', 'W / S or the stick: walk · A / D: turn · Shift: run · C: change camera');
   } else {
-    if (car.mesh) car.mesh.visible = false;
     view.rig.mode = 'top';
     if (mode === 'overhead') { view.rig.tilt = 89.5 * Math.PI / 180; }
     else if (view.rig.tilt > 80 * Math.PI / 180) view.rig.tilt = 52 * Math.PI / 180;
@@ -603,6 +634,7 @@ function openGraphics() {
         ${row('trees', 'Street trees', 'Trees on verges and medians.', chk('trees', settings.trees))}
         ${row('props', 'Street furniture', 'Lights, signs, signals, hydrants, guard rail.', chk('props', settings.props))}
         ${row('town', 'Buildings', 'The houses and shops along the streets.', chk('town', settings.town))}
+        ${row('wet', 'Wet roads', 'After rain: dark, shiny asphalt and concrete that catch the lights.', chk('wet', settings.wet))}
         ${row('glow', 'Light pools', 'Street lights’ glow on the road at night.', chk('glow', settings.glow))}
         ${row('drawDist', 'Draw distance', 'How far the town is drawn before the haze.', sel('drawDist', [['1400', 'Near'], ['2400', 'Middle'], ['3200', 'Far']], String(settings.drawDist)))}
         ${row('aa', 'Smooth edges', 'Anti-aliasing (takes effect after a reload).', chk('aa', settings.aa))}
@@ -619,7 +651,18 @@ function openGraphics() {
     },
   });
 }
+function applyWet() {
+  for (const [n, rough, dark] of [['asphalt', 0.3, 0.62], ['asphaltTop', 0.3, 0.62], ['panel', 0.32, 0.7], ['paint', 0.25, 0.85], ['walk', 0.45, 0.78], ['curb', 0.4, 0.8], ['rumble', 0.3, 0.7]]) {
+    const m = roadMaterial(THREE, n);
+    if (!m.userData.dry) m.userData.dry = { r: m.roughness, mt: m.metalness, c: m.color.clone() };
+    const d = m.userData.dry;
+    m.roughness = settings.wet ? rough : d.r; m.metalness = settings.wet ? 0.18 : d.mt; m.color.copy(d.c).multiplyScalar(settings.wet ? dark : 1);
+  }
+  // wet asphalt catches the lamps: brighter, longer pools at night
+  if (props?.pools) { props.pools.material.userData.wet = settings.wet; props.setNight(view.env.night); }
+}
 function applySettings(changed) {
+  applyWet();
   renderer.setPixelRatio(Math.min(settings.pixelRatio, window.devicePixelRatio || 1));
   if (changed === 'trees' || changed === 'preset') refresh({ ground: false });
   if (changed === 'town' || changed === 'preset') rebuildTown();
@@ -643,7 +686,7 @@ function setTime(t) {
   props?.setNight(view.env.night); town?.setNight(view.env.night);
 }
 
-window.__rk = { ready: false, rail, traffic, setOverlay: on => { traffic.overlay = on; if (overlayMesh) overlayMesh.visible = on; ovT = 2; }, gallery: GALLERY_MODE, spots: GALLERY.spots, buildInterchange: (type, at) => { const r = buildInterchange(net, { type, at }); refresh(); return r; }, net, view, settings, stats, setCam, setTime, refresh, openGraphics, frame: (x, z, d, tilt) => view.frame(x, z, d, tilt), lay: (from, to, kind = 'street', via = null) => { const r = net.addRoad({ from, to, kind, via }); refresh(); return r; } };
+window.__rk = { ready: false, applySettings: id => { saveSettings(); applySettings(id); }, frameMs: () => lag.summary().frameMs, setWet: on => { settings.wet = on; applyWet(); }, rail, traffic, setOverlay: on => { traffic.overlay = on; if (overlayMesh) overlayMesh.visible = on; ovT = 2; }, gallery: GALLERY_MODE, spots: GALLERY.spots, buildInterchange: (type, at) => { const r = buildInterchange(net, { type, at }); refresh(); return r; }, net, view, settings, stats, setCam, setTime, refresh, openGraphics, frame: (x, z, d, tilt) => view.frame(x, z, d, tilt), lay: (from, to, kind = 'street', via = null) => { const r = net.addRoad({ from, to, kind, via }); refresh(); return r; } };
 function stats() {
   const info = renderer.info.render;
   return { draws: info.calls, tris: info.triangles, layer: layer.stats(), props: props?.stats, edges: net.edges().length, nodes: net.nodes().length, lag: lag.summary().frameMs };
@@ -667,7 +710,8 @@ refresh(); rebuildTown();
 const at = (params.get('at') || '').split(',').map(Number);
 if (at.length === 2 && at.every(Number.isFinite)) view.frame(at[0], at[1], 160);
 setTime(params.has('time') ? Number(params.get('time')) : 0.42);
-setCam(['top', 'overhead', 'chase'].includes(params.get('cam')) ? params.get('cam') : 'top');
+applyWet();
+setCam(['top', 'overhead', 'chase', 'walk'].includes(params.get('cam')) ? params.get('cam') : 'top');
 idleReadout();
 $('loading').classList.add('gone');
 
@@ -677,6 +721,7 @@ function loop(now) {
   lag.begin(now);
   state.signalsT += dt;
   if (state.cam === 'chase') { stepCar(dt); view.placeCamera(); }
+  else if (state.cam === 'walk') { stepWalker(dt); view.placeCamera(); }
   else if (!state.drag) {
     const k = 260 * dt * view.rig.dist / 400;
     if (keys.has('KeyW')) view.panBy(0, k); if (keys.has('KeyS')) view.panBy(0, -k);

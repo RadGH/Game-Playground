@@ -81,6 +81,33 @@ try {
     await d.waitForFunction(id => window.__rk.rail.state[id]?.gate > 0.9, c.id, { timeout: 240000 }).catch(() => {});
     await cam(d, c.x, c.z, 45, c.h + 2.5, 0.3); await shot(d, 'xing-train');
   }
+  if (want('views')) {
+    // a person beside a house, a parked car and a street tree (game-standards §16.2 scale check), driving, dusk, a wet night
+    await d.evaluate(() => window.__rk.setCam('walk')); await d.waitForTimeout(600);
+    await d.keyboard.down('KeyW'); await d.waitForTimeout(2500); await d.keyboard.up('KeyW'); await d.waitForTimeout(500);
+    await shot(d, 'views-walk');
+    await d.evaluate(() => window.__rk.setCam('chase')); await d.waitForTimeout(500);
+    await d.keyboard.down('KeyW'); await d.waitForTimeout(4000); await d.keyboard.up('KeyW');
+    await shot(d, 'views-drive');
+    await d.evaluate(() => window.__rk.setCam('top'));
+    await d.evaluate(() => window.__rk.setTime(0.745)); await cam(d, 900, 780, 260, -2.2, 0.42); await shot(d, 'views-dusk');
+    await d.evaluate(() => { window.__rk.setTime(0.95); window.__rk.setWet(true); }); await cam(d, 872, 780, 90, -2.0, 0.35); await shot(d, 'views-wet-night');
+    await d.evaluate(() => { window.__rk.setTime(0.42); window.__rk.setWet(false); });
+  }
+  if (want('perf')) {
+    // game-standards §16.4: same place, same camera, one switch off at a time, measured twice
+    await cam(d, 900, 790, 300, -2.2, 0.55);
+    const measure = async () => { await d.waitForTimeout(3500); return d.evaluate(() => { const t0 = performance.now(); return new Promise(res => { let n = 0; const ts = []; let last = performance.now(); const f = () => { const now = performance.now(); ts.push(now - last); last = now; if (++n < 120) requestAnimationFrame(f); else { ts.sort((a, b) => a - b); res(+ts[60].toFixed(1)); } }; requestAnimationFrame(f); void t0; }); }); };
+    const rows = [];
+    rows.push(['all on', await measure(), await measure()]);
+    for (const [k, off] of [['shadows', 'off'], ['decals', false], ['trees', false], ['props', false], ['town', false], ['glow', false]]) {
+      const was = await d.evaluate(k => window.__rkSettings[k], k);
+      await d.evaluate(([k, v]) => { window.__rkSettings[k] = v; window.__rk.applySettings(k); }, [k, off]);
+      rows.push([k + ' off', await measure(), await measure()]);
+      await d.evaluate(([k, v]) => { window.__rkSettings[k] = v; window.__rk.applySettings(k); }, [k, was]);
+    }
+    report.perf = rows; console.log(JSON.stringify(rows));
+  }
   if (want('night')) { await d.evaluate(() => window.__rk.setTime(0.93)); const n = find(n => n.control === 'signal'); if (n) { await cam(d, n.x, n.z, 120, -2.0, 0.6); await shot(d, 'night-junction'); } await d.evaluate(() => window.__rk.setTime(0.42)); }
   report.stats.desktop = await d.evaluate(() => window.__rk.stats());
   await d.close();

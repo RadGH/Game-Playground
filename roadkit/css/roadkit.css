@@ -70,3 +70,4 @@
 }
 .rk-link { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--line, #3b3e44); color: var(--ink, #eeece6); text-decoration: none; font-weight: 600; font-size: 13px; }
 .rk-view-tools button[aria-pressed="true"] { background: rgba(242, 176, 60, .22); border-color: var(--accent); }
+@media (max-width: 640px) { .rk-tools.rk-driving button[data-tool], .rk-tools.rk-driving .rk-sep { display: none; } }

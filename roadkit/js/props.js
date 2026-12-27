@@ -202,7 +202,7 @@ export function buildProps(THREE, items, { atlas, quality = 'high', leafColor = 
       case 'tree': {
         const s = it.size || 1, H = (it.kind === 'median' ? 13 : 12) * s;
         const tr = new THREE.CylinderGeometry(0.16 * s, 0.26 * s, H * 0.55, 8, 2);
-        add('bark', place(tr, it.x, it.y + H * 0.275, it.z));
+        add('bark', place(tr, it.x, it.y + H * 0.275, it.z), '#b9ab98');
         // a round crown of overlapping clumps (leaves painted on alpha), denser and darker inside
         const r = mulberry(it.seed || 1);
         const n = quality === 'low' ? 7 : 13;
@@ -210,12 +210,12 @@ export function buildProps(THREE, items, { atlas, quality = 'high', leafColor = 
           const a = r() * Math.PI * 2, d = (k === 0 ? 0 : 1.0 + r() * 2.4) * s, y = H * (0.6 + r() * 0.3) - d * 0.25;
           const rad = (1.5 + r() * 1.1) * s;
           const g = new THREE.IcosahedronGeometry(rad, 1);
-          jitter(g, r, rad * 0.18);
+          jitter(g, r, 0.12);
           const sh = 0.75 + r() * 0.3;
           add('leaves', place(g, it.x + Math.cos(a) * d, it.y + y, it.z + Math.sin(a) * d, r() * 6), new THREE.Color(0.85 * sh, 1.0 * sh, 0.8 * sh));
         }
         // a few branches into the crown
-        for (let k = 0; k < 4; k++) { const a = it.h + k * 1.57 + r(); add('bark', place(cyl(0.05 * s, 0.1 * s, H * 0.3, 5), it.x + Math.cos(a) * 0.6 * s, it.y + H * 0.58, it.z + Math.sin(a) * 0.6 * s, a, 0.6)); }
+        for (let k = 0; k < 4; k++) { const a = it.h + k * 1.57 + r(); add('bark', place(cyl(0.05 * s, 0.1 * s, H * 0.3, 5), it.x + Math.cos(a) * 0.6 * s, it.y + H * 0.58, it.z + Math.sin(a) * 0.6 * s, a, 0.6), '#b9ab98'); }
         break;
       }
       case 'gantry': {
@@ -374,7 +374,7 @@ export function buildProps(THREE, items, { atlas, quality = 'high', leafColor = 
   function setNight(f) {
     night = f;
     lampMat.color.setRGB(0.35 + f * 1.9, 0.34 + f * 1.55, 0.32 + f * 1.0);
-    poolMat.opacity = f * 0.55;
+    poolMat.opacity = f * (poolMat.userData.wet ? 0.95 : 0.55);
     pools.visible = f > 0.02;
     mats.lampless.emissiveIntensity = f * 0.6;
     mats.glass.opacity = 0.35;

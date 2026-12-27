@@ -36,7 +36,7 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
     objs: new Map(), carts: [], items: [], cells: new Map(), creaks: new Map(),
     wact: new Set(), gact: new Set(), lact: new Set(),
     netOf: new Uint16Array(N), nets: [null], powerDirty: true, hoistFeet: new Set(),
-    miner: null, town: null, stats: { dug: 0, delivered: 0, deepest: 0, falls: 0, blasts: 0, played: 0 }, ev: [],
+    seenNew: [], miner: null, town: null, stats: { dug: 0, delivered: 0, deepest: 0, falls: 0, blasts: 0, played: 0 }, ev: [],
   };
   const K = { S, D, T, W, H, N, G };
   const ev = K.ev = (type, o) => { if (S.ev.length < 400) S.ev.push(o ? Object.assign({ type }, o) : { type }); };
@@ -58,6 +58,7 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
     Object.assign(S, genWorld(D, S.seed));
     for (let x = YARD.depot0; x <= YARD.depot1; x++) { S.struct[(G - 1) * W + x] = ST.DEPOT; S.struct[(G - 2) * W + x] = ST.DEPOT; }
     for (let c = 0; c < (G + 2) * W; c++) S.seen[c] = 1;
+    for (let y = G + 2; y <= G + 4; y++) for (let x = YARD.x0 - 10; x <= YARD.x1 + 10; x++) S.seen[y * W + x] = 1;      // the first few metres under the yard are known ground: the first coal and clay show from the surface
     S.miner = blankMiner();
   }
   const { tile, ore, rock0, fluid, ftype, gas, struct, sdir, back, seen } = S;
@@ -176,8 +177,8 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
       for (let d = 0; d <= r; d += 0.5) {
         const x = Math.floor(cx + 0.5 + dx * d), y = Math.floor(cy + 0.5 + dy * d);
         if (x < 0 || y < 0 || x >= W || y >= H) break;
-        const c = y * W + x; if (!seen[c]) { seen[c] = 1; S.seenDirty = true; }
-        if (tile[c] !== 0) { solid += 0.5; if (solid >= 1.5) break; }
+        const c = y * W + x; if (!seen[c]) { seen[c] = 1; if (S.seenNew.length < 6000) S.seenNew.push(c); }
+        if (tile[c] !== 0) { solid += 0.5; if (solid >= 2.5) break; }                     // (the lamp shows two or three tiles into the rock: ore glints in the wall before you reach it)
       }
     }
   };
@@ -243,6 +244,8 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
       if (boxHits(nx, m.y)) { hitX = true; m.x = m.vx > 0 ? Math.floor(nx + HW) - HW - 0.001 : Math.floor(nx - HW) + 1 + HW + 0.001; if (boxHits(m.x, m.y)) m.x = bx + 0.5; }
       else m.x = Math.max(HW, Math.min(W - HW, nx));
     }
+    // on a ladder, pushing into an opening beside it: line up with the opening (a one-tile heading only takes him at its own height)
+    if (hitX && mx && (onLad || ladBelow) && !my) { const t = cellAt(bx + mx, by); if (t >= 0 && !solidM(t)) { const dy = by + 1 - m.y; if (dy) m.y += Math.sign(dy) * Math.min(Math.abs(dy), T.climbSpeed * slow * dt); } }
     // up and down
     let ground = false;
     if (m.vy > 0) {
@@ -279,6 +282,8 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
     if (!dazed && !stepped) {
       if (my > 0 && (ground || onLad)) { const c = cellAt(bx, Math.floor(m.y + 0.02)); if (c >= 0 && tile[c] !== 0) { tgt = c; dir = 2; } }
       if (tgt < 0 && my < 0) { const c = cellAt(bx, by - 1); if (c >= 0 && tile[c] !== 0) { tgt = c; dir = 3; } }
+      // up and sideways together cuts a step: the tile above first, then the one above and beside, and he climbs onto it
+      if (tgt < 0 && my < 0 && mx && !onLad) { const c = cellAt(bx + mx, by - 1), side = cellAt(bx + mx, by); if (c >= 0 && tile[c] !== 0 && side >= 0 && tile[side] !== 0) { tgt = c; dir = 3; m.face = mx; } }
       if (tgt < 0 && mx && hitX) { const c = cellAt(bx + mx, by); if (c >= 0 && tile[c] !== 0) { tgt = c; dir = mx; } }
       if (tgt < 0 && m.digAt >= 0) {
         const tx = m.digAt % W, ty = (m.digAt / W) | 0;
@@ -290,6 +295,7 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
     if (tgt >= 0) {
       const time = K.digTime(tgt);
       if (!m.dig || m.dig.c !== tgt) m.dig = { c: tgt, p: 0 };
+      m.digIdle = 0;
       m.digDir = dir;
       if (dir === 2 || dir === 3) m.x += (bx + 0.5 - m.x) * Math.min(1, dt * 6);
       if (time === Infinity) { if (m.hardNote !== tgt) { m.hardNote = tgt; ev('toohard', { c: tgt, rock: tile[tgt] }); } m.dig = null; }
@@ -299,7 +305,7 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
         m.swingT += dt; if (m.swingT >= 0.3) { m.swingT = 0; ev('chip', { c: tgt, rock: tile[tgt], ore: ore[tgt] }); }
         if (m.dig.p >= 1) { K.digCell(tgt); m.dig = null; if (m.digAt === tgt) m.digAt = -1; K.reveal(bx, by, K.lvl('lamp').light); }
       }
-    } else { m.dig = null; m.swingT = 0.2; }
+    } else { m.swingT = 0.2; if (m.dig) { m.digIdle = (m.digIdle || 0) + dt; if (m.digIdle > 1.5) m.dig = null; } }   // (a half-dug tile keeps its cracks for a moment: short taps add up)
 
     // the bag: pick up loose lumps, hand everything to the depot
     if (cNow >= 0) {
@@ -349,13 +355,13 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
 
   // ---- one step
   function step() {
-    S.ev = []; S.tick++; S.time += DT; S.stats.played += DT;
+    S.tick++; S.time += DT; S.stats.played += DT;                 // (what the buttons did since the last step is reported with this step)
     stepMiner(DT);
     K.stepMachines(DT);
     stepItems(DT);
     K.stepHazards(DT);
     K.stepTown(DT);
-    return S.ev;
+    const out = S.ev; S.ev = []; return out;
   }
 
   function serialize() {

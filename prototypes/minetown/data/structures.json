@@ -7,14 +7,14 @@
     { "key": "machine", "name": "Machines" }
   ],
   "list": [
-    { "key": "ladder", "name": "Ladder", "cat": "way", "layer": "wall", "flag": 1, "line": true, "cost": { "coins": 2 }, "text": "Climb up and down." },
-    { "key": "prop", "name": "Timber prop", "cat": "way", "layer": "wall", "flag": 8, "cost": { "coins": 4 }, "text": "Holds up the soft roof above it." },
-    { "key": "torch", "name": "Torch", "cat": "way", "layer": "lamp", "lamp": 1, "light": 5, "flame": true, "cost": { "coins": 3 }, "text": "Lights {light} tiles round it. A naked flame: it sets gas off." },
-    { "key": "plank", "name": "Plank floor", "cat": "way", "layer": "main", "id": 2, "line": true, "need": "carpenter", "cost": { "coins": 4 }, "text": "A floor to walk on. Lumps rest on it. Press down to drop through." },
+    { "key": "ladder", "name": "Ladder", "cat": "way", "layer": "wall", "flag": 1, "line": true, "cost": { "coins": 1 }, "text": "Climb up and down." },
+    { "key": "prop", "name": "Timber prop", "cat": "way", "layer": "wall", "flag": 8, "cost": { "coins": 2 }, "text": "Holds up the soft roof above it." },
+    { "key": "torch", "name": "Torch", "cat": "way", "layer": "lamp", "lamp": 1, "light": 5, "flame": true, "cost": { "coins": 2 }, "text": "Lights {light} tiles round it. A naked flame: it sets gas off." },
+    { "key": "plank", "name": "Plank floor", "cat": "way", "layer": "main", "id": 2, "line": true, "need": "carpenter", "cost": { "coins": 2 }, "text": "A floor to walk on. Lumps rest on it. Press down to drop through." },
     { "key": "lantern", "name": "Lantern", "cat": "way", "layer": "lamp", "lamp": 2, "light": 6, "need": "steamworks", "cost": { "coins": 12 }, "text": "Lights {light} tiles. Closed glass: safe in gas." },
     { "key": "elamp", "name": "Electric lamp", "cat": "way", "layer": "lamp", "lamp": 3, "light": 9, "power": 0.1, "need": "powerstation", "cost": { "coins": 16, "wire": 1 }, "text": "Lights {light} tiles while it has power. Safe in gas." },
 
-    { "key": "chute", "name": "Chute", "cat": "haul", "layer": "main", "id": 4, "dir": true, "line": true, "need": "carpenter", "cost": { "coins": 6 }, "text": "Lumps slide down and one tile sideways. Gentle on quartz." },
+    { "key": "chute", "name": "Chute", "cat": "haul", "layer": "main", "id": 4, "dir": true, "line": true, "need": "carpenter", "cost": { "coins": 4 }, "text": "Lumps slide down and one tile sideways. Gentle on quartz." },
     { "key": "winch", "name": "Winch", "cat": "haul", "layer": "main", "id": 6, "dir": true, "hoist": { "len": 14, "speed": 1.7, "cap": 6 }, "need": "winchmaker", "cost": { "coins": 50, "stone": 6 }, "text": "A bucket in the shaft under it: fills at the bottom, tips out beside the winch. Reaches {len} tiles down, carries {cap}." },
     { "key": "hoist", "name": "Steam hoist", "cat": "haul", "layer": "main", "id": 20, "dir": true, "hoist": { "len": 46, "speed": 4.2, "cap": 14, "ride": true }, "power": 4, "need": "hoistworks", "cost": { "coins": 260, "ironbar": 10, "copperbar": 4 }, "text": "A cage on a steam winder. Reaches {len} tiles, carries {cap}, and you can ride it." },
     { "key": "lift", "name": "Electric lift", "cat": "haul", "layer": "main", "id": 21, "dir": true, "hoist": { "len": 112, "speed": 8, "cap": 24, "ride": true }, "power": 6, "need": "blastfurnace", "cost": { "coins": 800, "steel": 16, "parts": 8, "wire": 16 }, "text": "A fast lift. Reaches {len} tiles, carries {cap}, and you can ride it." },

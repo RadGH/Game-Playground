@@ -45,9 +45,9 @@ menu, upgrades are only bigger numbers, and hazards are health bars.
 
 ## 2. The world
 
-- Side view. One tile is 2 m. The world is 96 tiles wide (192 m) and 232 tiles deep (464 m) under 16 rows of sky.
+- Side view. One tile is 2 m. The world is 144 tiles wide (288 m, so every project has its own plot on the surface) and 232 tiles deep (464 m) under 16 rows of sky.
 - The miner is 1.8 m tall and fits a one-tile tunnel. He walks, steps up one tile, climbs ladders, wades and swims.
-  He cannot jump: getting back up is something you build (stairs you dig, ladders, a lift).
+  He cannot jump: getting back up is something you build (ladders, a lift) or cut (up and sideways together digs a step and climbs it, so he is never stuck in a pit).
 - Zones (depth in m): Topsoil and clay 0-36 · Limestone 36-124 · Granite 124-220 · Basalt 220-300 ·
   Hot rock 300-390 · Crystal deep 390-456 · bedrock.
 - Rock: soil, clay, gravel, sandstone, shale, limestone, granite, basalt, hot rock, crystal rock, obsidian, rubble.
@@ -131,6 +131,10 @@ Being caught in a fall or a blast knocks the miner down for a moment and spills 
 5. Upgrades, unlocks, the four eras, goals.
 6. Hazards: cave-ins, gas, heat, lava.
 7. Menus (☰, Settings, Graphics, How to play, What's new, Credits, reports), polish, the look pass, tests, shots.
+
+## 7b. What R0 built (2026-12-26)
+
+All seven stages. Differences from the plan above: the claim is 144 tiles wide; processing underground is the sorter and the hopper only (the crusher and washer became the Pump house rule: water in the tank makes every works a quarter quicker); the tunneller trails its own drive line; a lamp shows two or three tiles into the rock.
 
 ## 8. Guessed (the owner can overrule any of these)
 

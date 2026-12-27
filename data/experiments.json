@@ -913,6 +913,24 @@
       ]
     },
     {
+      "id": "minetown",
+      "group": "prototypes",
+      "title": "Mine Town",
+      "href": "prototypes/minetown/",
+      "folder": "prototypes/minetown",
+      "summary": "Dig down, bring it up, build a town. Every lump of ore is a real thing that has to travel from the face to the yard: carried by hand, then by bucket, chute, belt, cart and lift. Four eras, from a camp with a pick to a lit town over a deep mine with drill rigs and tunnellers. Soft roofs, water, gas and heat to plan round; nothing kills the miner. No fighting: digging and haulage.",
+      "status": "prototype",
+      "statusNote": "Round 0",
+      "date": "2026-12-26",
+      "isNew": true,
+      "tags": [
+        "digging",
+        "logistics",
+        "builder",
+        "phone"
+      ]
+    },
+    {
       "id": "chimneylight",
       "group": "prototypes",
       "title": "Chimneylight",

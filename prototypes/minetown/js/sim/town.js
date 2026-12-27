@@ -13,7 +13,9 @@ export function installTown(K) {
     const stock = {}; for (const g of D.goods) stock[g.key] = 0;
     S.town = { coins: TD.start.coins, stock, built: {}, orders: [], wait: [], off: {}, job: {}, rot: {}, upg: {}, auto: {}, known: {}, filled: 0, earned: 0, nextOrder: 1, ended: false, waterPart: 0, sold: 0 };
     for (const k of TD.start.built) S.town.built[k] = 1;
-    for (let i = 0; i < TD.orders.slots; i++) { S.town.orders[i] = makeOrder(i); S.town.wait[i] = 0; }
+    // the first three orders are small and for what lies just under the yard, so the first sale comes quickly
+    const first = [['clay', 4], ['coal', 4], ['copper', 4]];
+    for (let i = 0; i < TD.orders.slots; i++) { const f = first[i]; S.town.orders[i] = f ? { id: S.town.nextOrder++, good: f[0], n: f[1], reward: Math.round(f[1] * D.good[f[0]].price * TD.orders.bonus * T.priceMult) } : makeOrder(i); S.town.wait[i] = 0; }
   };
   const t = () => S.town;
   K.era = () => { let e = 1; for (const p of TD.projects) if (p.era && t().built[p.key]) e = Math.max(e, p.era); return e; };

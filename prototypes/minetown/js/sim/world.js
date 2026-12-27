@@ -20,13 +20,13 @@ export function genWorld(D, seed) {
       const near = Math.abs(x - MID);
       if (x === 0 || x === W - 1) r = ROCK.BEDROCK;
       else if (key === 'topsoil') {
-        if (d >= 2 && fbm(x / 7, d / 4, s + 11) > 0.6) r = ROCK.CLAY;
+        if (d >= 2 && fbm(x / 7, d / 4, s + 11) > 0.565) r = ROCK.CLAY;
         if (d >= 4 && fbm(x / 14, d / 2.2, s + 12) > 0.57) r = ROCK.SANDSTONE;
         if (d >= 4 && vnoise(x / 5, d / 1.6, s + 13) > 0.82 && !(near < 9 && d < 9)) r = ROCK.GRAVEL;
       } else if (key === 'limestone') {
         if (fbm(x / 18, d / 2.5, s + 21) > 0.62) r = ROCK.SANDSTONE;
         if (fbm(x / 9, d / 3.5, s + 22) > 0.67) r = ROCK.SHALE;
-        if (d < 42 && fbm(x / 6, d / 4, s + 24) > 0.7) r = ROCK.CLAY;
+        if (d < 46 && fbm(x / 6, d / 4, s + 24) > 0.665) r = ROCK.CLAY;
         if (vnoise(x / 4, d / 2, s + 23) > 0.87) r = ROCK.GRAVEL;
       } else if (key === 'granite') {
         if (fbm(x / 10, d / 4, s + 31) > 0.71) r = ROCK.SHALE;

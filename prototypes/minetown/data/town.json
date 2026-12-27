@@ -6,12 +6,12 @@
     { "n": 3, "name": "The Electric Town", "text": "Machines dig. You plan power, lifts and sorting." },
     { "n": 4, "name": "The Deep Works", "text": "Heat, long hauls and machines that tunnel by themselves." }
   ],
-  "start": { "coins": 40, "built": ["hut", "trader"] },
+  "start": { "coins": 60, "built": ["hut", "trader"] },
   "projects": [
     { "key": "hut", "name": "Miner's hut", "side": "L", "w": 3, "look": { "style": "timber", "floors": 1, "roof": "gable", "chimney": 1 }, "cost": {}, "text": "Home." },
     { "key": "trader", "name": "Trader's stall", "side": "R", "w": 3, "look": { "style": "stall" }, "cost": {}, "text": "Orders and selling." },
     { "key": "carpenter", "name": "Carpenter's shed", "side": "L", "w": 4, "look": { "style": "timber", "floors": 1, "roof": "shed", "yard": "logs" }, "cost": { "stone": 8, "coins": 20 }, "gives": "Plank floors and chutes. A bigger bag and better boots at the outfitter." },
-    { "key": "winchmaker", "name": "Winch maker", "side": "R", "w": 3, "look": { "style": "timber", "floors": 1, "roof": "gable", "yard": "wheel" }, "cost": { "stone": 12, "coal": 6, "coins": 40 }, "gives": "The winch: a bucket that lifts lumps up a shaft." },
+    { "key": "winchmaker", "name": "Winch maker", "side": "R", "w": 3, "look": { "style": "timber", "floors": 1, "roof": "gable", "yard": "wheel" }, "cost": { "stone": 12, "coal": 6, "coins": 40 }, "gives": "The winch: a bucket that lifts lumps up a shaft. Put it over a shaft next to the depot and it tips straight in." },
     { "key": "kiln", "name": "Brick kiln", "side": "R", "w": 3, "look": { "style": "kiln" }, "cost": { "stone": 16, "clay": 8, "coins": 50 }, "gives": "Bricks from clay and coal." },
     { "key": "cottages", "name": "Cottages", "side": "L", "w": 6, "look": { "style": "brick", "floors": 1, "roof": "gable", "row": 3, "chimney": 1 }, "cost": { "brick": 24, "coins": 60 }, "town": 1, "gives": "Families move in: orders grow by a quarter. A canary at the outfitter." },
     { "key": "smelter", "name": "Smelter", "side": "R", "w": 4, "look": { "style": "works", "floors": 1, "stack": 1, "glow": 1 }, "cost": { "brick": 30, "stone": 16, "coal": 10, "coins": 120 }, "gives": "Copper and iron bars. A tempered pick that cuts granite." },
@@ -31,19 +31,19 @@
     { "key": "station", "name": "Railway station", "side": "L", "w": 7, "look": { "style": "station" }, "cost": { "steel": 40, "parts": 30, "brick": 80, "coins": 1500 }, "town": 1, "gives": "Trains call: everything sells for a tenth more." },
     { "key": "clocktower", "name": "Clock tower", "side": "R", "w": 3, "look": { "style": "tower", "clock": 1 }, "cost": { "goldbar": 12, "steel": 20, "glass": 12, "coins": 1200 }, "town": 1, "gives": "The town keeps time: orders grow by a quarter." },
     { "key": "deepworks", "name": "Deep works institute", "side": "R", "w": 5, "look": { "style": "stone", "floors": 3, "roof": "dome", "columns": 1 }, "cost": { "steel": 40, "glass": 24, "silverbar": 24, "parts": 30, "coins": 2500 }, "era": 4, "gives": "The Deep Works: coolers, tunnellers, tubes, the cooling vest and the arc lamp." },
-    { "key": "gemcutter", "name": "Gem cutter", "side": "L", "w": 3, "look": { "style": "brick", "floors": 2, "roof": "gable", "sign": "gem" }, "cost": { "ruby": 6, "steel": 20, "glass": 10, "coins": 1500 }, "gives": "Cut gems from rubies. The diamond bit and the ice suit." },
+    { "key": "gemcutter", "name": "Gem cutter", "side": "R", "w": 3, "look": { "style": "brick", "floors": 2, "roof": "gable", "sign": "gem" }, "cost": { "ruby": 6, "steel": 20, "glass": 10, "coins": 1500 }, "gives": "Cut gems from rubies. The diamond bit and the ice suit." },
     { "key": "greathall", "name": "Great hall", "side": "L", "w": 7, "look": { "style": "hall" }, "cost": { "gem": 10, "goldbar": 30, "steel": 40, "coins": 3000 }, "town": 1, "gives": "Orders pay a quarter more." },
     { "key": "beacon", "name": "The Beacon", "side": "R", "w": 4, "look": { "style": "beacon" }, "cost": { "heartstone": 10, "gem": 16, "steel": 60, "glass": 40, "coins": 5000 }, "end": true, "gives": "A light on the hill that the whole valley can see. The town is finished." }
   ],
   "recipes": [
-    { "key": "brick", "at": "kiln", "in": { "clay": 2, "coal": 1 }, "out": { "brick": 3 }, "secs": 6 },
+    { "key": "brick", "at": "kiln", "in": { "clay": 2, "coal": 1 }, "out": { "brick": 4 }, "secs": 6 },
     { "key": "copperbar", "at": "smelter", "in": { "copper": 2, "coal": 1 }, "out": { "copperbar": 1 }, "secs": 8 },
     { "key": "ironbar", "at": "smelter", "in": { "iron": 2, "coal": 1 }, "out": { "ironbar": 1 }, "secs": 10 },
     { "key": "silverbar", "at": "smelter", "in": { "silver": 2, "coal": 1 }, "out": { "silverbar": 1 }, "secs": 10 },
     { "key": "goldbar", "at": "smelter", "in": { "gold": 2, "coal": 1 }, "out": { "goldbar": 1 }, "secs": 12 },
     { "key": "wire", "at": "workshop", "in": { "copperbar": 1 }, "out": { "wire": 2 }, "secs": 6 },
     { "key": "parts", "at": "workshop", "in": { "ironbar": 1, "copperbar": 1 }, "out": { "parts": 1 }, "secs": 10 },
-    { "key": "steel", "at": "blastfurnace", "in": { "ironbar": 2, "coal": 2 }, "out": { "steel": 1 }, "secs": 12 },
+    { "key": "steel", "at": "blastfurnace", "in": { "ironbar": 1, "coal": 2 }, "out": { "steel": 1 }, "secs": 12 },
     { "key": "glass", "at": "glassworks", "in": { "quartz": 1, "coal": 1 }, "out": { "glass": 2 }, "secs": 10 },
     { "key": "gem", "at": "gemcutter", "in": { "ruby": 1 }, "out": { "gem": 1 }, "secs": 14 }
   ],

@@ -10,6 +10,9 @@
 //   R.payload('It froze', { kind: 'bug', shot })   → the JSON that is posted (pure apart from the game's context)
 //   await R.send(rep)                              → true when everything waiting went
 //   R.screenshot()                                 → a JPEG data URL of the biggest canvas (≤ 400 kB) or null
+//   await R.shoot()                                → the same, tried again on the next frames while the canvas reads blank
+//   createReporter({ …, capture: () => dataUrl })  → the game draws its own picture (best for WebGL: render, then read
+//                                                    in the same task; a canvas read later is cleared to black)
 //   openReport({ reporter: R, open: windows.open, prefix: 'ow', sendIcon })   the window (kit windows API)
 
 export const MAX_SHOT = 400000;
@@ -17,11 +20,24 @@ export const MAX_TEXT = 4000;
 const memoryStore = () => { const m = new Map(); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; };
 const browserStore = () => { try { return globalThis.localStorage || memoryStore(); } catch { return memoryStore(); } };
 
-/** The picture of the game: the biggest visible canvas as a JPEG, shrunk until it fits. */
+/** True when a canvas reads back as nothing: a WebGL canvas without preserveDrawingBuffer, read outside the frame that
+ *  drew it, comes back all black (Girderfall #332 / #333, 2026-12-26: every report picture was black). */
+export function looksBlank(c, doc = globalThis.document) {
+  try {
+    const t = doc.createElement('canvas'); t.width = t.height = 16; const g = t.getContext('2d'); g.drawImage(c, 0, 0, 16, 16);
+    const d = g.getImageData(0, 0, 16, 16).data;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 8 && d[i] + d[i + 1] + d[i + 2] > 24) return false;
+    return true;
+  } catch { return false; }                                            // (can't tell: let the picture through)
+}
+
+/** The picture of the game: the biggest visible canvas as a JPEG, shrunk until it fits. A canvas that reads blank is
+ *  skipped (null when nothing else is there: R.shoot() tries again on the next frames). */
 export function screenshot({ max = MAX_SHOT, doc = globalThis.document } = {}) {
   if (!doc) return null;
   const cvs = [...doc.querySelectorAll('canvas')].filter(c => c.width > 50 && c.getBoundingClientRect().width > 50).sort((a, b) => b.width * b.height - a.width * a.height);
   for (const c of cvs) {
+    if (looksBlank(c, doc)) continue;
     try { let s = c.toDataURL('image/jpeg', 0.5); if (s.length > max) s = c.toDataURL('image/jpeg', 0.3); if (s.length <= max) return s; } catch { /* tainted or lost */ }
   }
   return null;
@@ -42,7 +58,7 @@ export function deviceContext() {
  * @param {number} [o.timeoutMs=8000] · [o.keep=10] reports kept waiting · [o.fetch] · [o.storage] · [o.base] (tests)
  */
 export function createReporter({ game, page = game, routes = [`/api/report/${game}`, `/api/inbox/${game}-report`], key = `${game}.reports`, context = () => ({}),
-  timeoutMs = 8000, keep = 10, fetch: fetchFn = null, storage = null, base = null, flushOnStart = true } = {}) {
+  timeoutMs = 8000, keep = 10, fetch: fetchFn = null, storage = null, base = null, flushOnStart = true, capture = null } = {}) {
   const store = () => storage || browserStore();
   const doFetch = (...a) => (fetchFn || globalThis.fetch)(...a);
   const origin = () => base || globalThis.location?.origin || 'http://localhost';
@@ -61,7 +77,15 @@ export function createReporter({ game, page = game, routes = [`/api/report/${gam
     /** Keep it on the device, then try to send it and anything older still waiting. True when all went.
      *  Sends never overlap (two at once would post the waiting reports twice): a send waits for the one before. */
     send(rep) { const run = busy.then(() => sendNow(rep)); busy = run.catch(() => false); return run; },
-    screenshot: () => screenshot(),
+    /** The game's own picture (`capture`) when it gives one, else the biggest canvas that is not blank. */
+    screenshot() {
+      if (capture) { try { const s = capture(); if (typeof s === 'string' && s.startsWith('data:image') && s.length <= MAX_SHOT) return s; } catch { /* fall back to the canvas */ } }
+      return screenshot();
+    },
+    /** As screenshot(), but a blank read is tried again on the next few frames (after the game has drawn one). */
+    async shoot(tries = 4) {
+      for (let i = 0; ; i++) { const s = R.screenshot(); if (s || i >= tries) return s; await nextFrame(); }
+    },
   };
   let busy = Promise.resolve(true);
   async function sendNow(rep) {
@@ -125,10 +149,14 @@ export function reportOutcome(ok, { text = {}, closeAfter = 3000, why = '' } = {
  * The report window on the kit's windows (or any `open` with the same options). The picture is taken as the box
  * opens, so it is of the game, not of this box. Classes take the game's prefix: <p>-rep, <p>-input, <p>-dim, <p>-btn…
  */
+const nextFrame = () => new Promise(r => { const raf = globalThis.requestAnimationFrame; if (raf) raf(() => r()); else setTimeout(r, 16); });
+
 export function openReport({ reporter, open, prefix = 'uk', sendIcon = '', text = {}, kind = 'bug', extra = () => ({}), size = 'narrow', closeAfter = 3000 } = {}) {
   const T = { ...REPORT_TEXT, ...text }, p = prefix;
-  const shot = reporter.screenshot();
-  return open({
+  let shot = reporter.screenshot(), win = null;
+  // (nothing yet: a WebGL canvas read between frames is blank; the next frames are tried, then the note is updated)
+  if (!shot && reporter.shoot) reporter.shoot().then(s => { if (!s) return; shot = s; const n = win?.body?.querySelector(`.${p}-rep-note`); if (n) n.textContent = T.withShot; }).catch(() => {});
+  return win = open({
     id: 'report', title: T.title, size, cls: `${p}-rep`,
     render(body) {
       body.innerHTML = `<label class="${p}-rep-label" for="${p}-rep-text">${esc(T.label)}</label>

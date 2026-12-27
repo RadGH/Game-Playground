@@ -1,0 +1,370 @@
+{
+ "failed": 0,
+ "errors": [],
+ "report": [
+  {
+   "ok": true,
+   "what": "owner old-party: the top bar takes 16% of the height (86px of 538; 3 goals; strip \"0 of 1 downMiddle house2\")"
+  },
+  {
+   "ok": true,
+   "what": "owner old-party: 3 labels on the buildings (Middle housebring down | West housekeep safe | East housekeep safe)"
+  },
+  {
+   "ok": true,
+   "what": "owner old-party: no two labels overlap (0)"
+  },
+  {
+   "ok": true,
+   "what": "owner old-party: the site edge is drawn"
+  },
+  {
+   "ok": true,
+   "what": "owner old-party: tapping the strip lists all 3 goals (3)"
+  },
+  {
+   "ok": true,
+   "what": "owner old-party: tapping again closes it"
+  },
+  {
+   "ok": true,
+   "what": "owner: the bug report's picture shows the scene ({\"url\":true,\"bytes\":83931,\"w\":643,\"h\":860,\"max\":235.66666666666666,\"mean\":76.67737268518509})"
+  },
+  {
+   "ok": true,
+   "what": "owner: the report picture fits 400 kB"
+  },
+  {
+   "ok": true,
+   "what": "owner old-square: the top bar takes 16% of the height (86px of 538; 8 goals; strip \"0 of 8 downChurch's tower\")"
+  },
+  {
+   "ok": true,
+   "what": "owner old-square: 8 labels on the buildings (Church's tower | Church's nave | Market hall | First north house | Second north house | Third north house | First south house | Second south house)"
+  },
+  {
+   "ok": true,
+   "what": "owner old-square: no two labels overlap (0)"
+  },
+  {
+   "ok": true,
+   "what": "owner old-square: the site edge is drawn"
+  },
+  {
+   "ok": true,
+   "what": "owner old-square: tapping the strip lists all 8 goals (8)"
+  },
+  {
+   "ok": true,
+   "what": "owner old-square: tapping again closes it"
+  },
+  {
+   "ok": true,
+   "what": "owner mine-domino: the top bar takes 16% of the height (86px of 538; 5 goals; strip \"0 of 5 downTrestle 1\")"
+  },
+  {
+   "ok": true,
+   "what": "owner mine-domino: 5 labels on the buildings (Trestle 1 | Trestle 2 | Trestle 3 | Trestle 4 | Trestle 5)"
+  },
+  {
+   "ok": true,
+   "what": "owner mine-domino: no two labels overlap (0)"
+  },
+  {
+   "ok": true,
+   "what": "owner mine-domino: the site edge is drawn"
+  },
+  {
+   "ok": true,
+   "what": "owner mine-domino: tapping the strip lists all 5 goals (5)"
+  },
+  {
+   "ok": true,
+   "what": "owner mine-domino: tapping again closes it"
+  },
+  {
+   "ok": true,
+   "what": "owner tower: the top bar takes 16% of the height (86px of 538; 3 goals; strip \"0 of 1 downMeridian Tower2\")"
+  },
+  {
+   "ok": true,
+   "what": "owner tower: 3 labels on the buildings (Meridian Towerbring below 12 m | Annexkeep safe | Lodgekeep safe)"
+  },
+  {
+   "ok": true,
+   "what": "owner tower: no two labels overlap (0)"
+  },
+  {
+   "ok": true,
+   "what": "owner tower: the site edge is drawn"
+  },
+  {
+   "ok": true,
+   "what": "owner tower: tapping the strip lists all 3 goals (3)"
+  },
+  {
+   "ok": true,
+   "what": "owner tower: tapping again closes it"
+  },
+  {
+   "ok": true,
+   "what": "owner old-party: labels go quiet after the first bang (true,true,true)"
+  },
+  {
+   "ok": true,
+   "what": "phone old-party: the top bar takes 10% of the height (86px of 844; 3 goals; strip \"0 of 1 downMiddle house2\")"
+  },
+  {
+   "ok": true,
+   "what": "phone old-party: 3 labels on the buildings (Middle housebring down | West housekeep safe | East housekeep safe)"
+  },
+  {
+   "ok": true,
+   "what": "phone old-party: no two labels overlap (0)"
+  },
+  {
+   "ok": true,
+   "what": "phone old-party: the site edge is drawn"
+  },
+  {
+   "ok": true,
+   "what": "phone old-party: tapping the strip lists all 3 goals (3)"
+  },
+  {
+   "ok": true,
+   "what": "phone old-party: tapping again closes it"
+  },
+  {
+   "ok": true,
+   "what": "phone: the bug report's picture shows the scene ({\"url\":true,\"bytes\":77199,\"w\":508,\"h\":1100,\"max\":232.33333333333334,\"mean\":80.6511863425923})"
+  },
+  {
+   "ok": true,
+   "what": "phone: the report picture fits 400 kB"
+  },
+  {
+   "ok": true,
+   "what": "phone old-square: the top bar takes 10% of the height (86px of 844; 8 goals; strip \"0 of 8 downChurch's tower\")"
+  },
+  {
+   "ok": true,
+   "what": "phone old-square: 8 labels on the buildings (Church's tower | Church's nave | Market hall | First north house | Second north house | Third north house | First south house | Second south house)"
+  },
+  {
+   "ok": true,
+   "what": "phone old-square: no two labels overlap (0)"
+  },
+  {
+   "ok": true,
+   "what": "phone old-square: the site edge is drawn"
+  },
+  {
+   "ok": true,
+   "what": "phone old-square: tapping the strip lists all 8 goals (8)"
+  },
+  {
+   "ok": true,
+   "what": "phone old-square: tapping again closes it"
+  },
+  {
+   "ok": true,
+   "what": "land old-party: the top bar takes 23% of the height (89px of 390; 3 goals; strip \"0 of 1 downMiddle house2\")"
+  },
+  {
+   "ok": true,
+   "what": "land old-party: 3 labels on the buildings (Middle housebring down | West housekeep safe | East housekeep safe)"
+  },
+  {
+   "ok": true,
+   "what": "land old-party: no two labels overlap (0)"
+  },
+  {
+   "ok": true,
+   "what": "land old-party: the site edge is drawn"
+  },
+  {
+   "ok": true,
+   "what": "land old-party: tapping the strip lists all 3 goals (3)"
+  },
+  {
+   "ok": true,
+   "what": "land old-party: tapping again closes it"
+  },
+  {
+   "ok": true,
+   "what": "land: the bug report's picture shows the scene ({\"url\":true,\"bytes\":103719,\"w\":1100,\"h\":508,\"max\":204.33333333333334,\"mean\":75.99377893518492})"
+  },
+  {
+   "ok": true,
+   "what": "land: the report picture fits 400 kB"
+  },
+  {
+   "ok": true,
+   "what": "land old-square: the top bar takes 23% of the height (89px of 390; 8 goals; strip \"0 of 8 downChurch's tower\")"
+  },
+  {
+   "ok": true,
+   "what": "land old-square: 8 labels on the buildings (Church's tower | Church's nave | Market hall | First north house | Second north house | Third north house | First south house | Second south house)"
+  },
+  {
+   "ok": true,
+   "what": "land old-square: no two labels overlap (0)"
+  },
+  {
+   "ok": true,
+   "what": "land old-square: the site edge is drawn"
+  },
+  {
+   "ok": true,
+   "what": "land old-square: tapping the strip lists all 8 goals (8)"
+  },
+  {
+   "ok": true,
+   "what": "land old-square: tapping again closes it"
+  },
+  {
+   "ok": true,
+   "what": "desk old-party: the top bar takes 10% of the height (83px of 860; 3 goals)"
+  },
+  {
+   "ok": true,
+   "what": "desk old-party: 3 labels on the buildings (Middle housebring down | West housekeep safe | East housekeep safe)"
+  },
+  {
+   "ok": true,
+   "what": "desk old-party: no two labels overlap (0)"
+  },
+  {
+   "ok": true,
+   "what": "desk old-party: the site edge is drawn"
+  },
+  {
+   "ok": true,
+   "what": "desk: the bug report's picture shows the scene ({\"url\":true,\"bytes\":126275,\"w\":1100,\"h\":693,\"max\":230,\"mean\":75.64221643518506})"
+  },
+  {
+   "ok": true,
+   "what": "desk: the report picture fits 400 kB"
+  },
+  {
+   "ok": true,
+   "what": "desk old-square: the top bar takes 12% of the height (105px of 860; 8 goals)"
+  },
+  {
+   "ok": true,
+   "what": "desk old-square: 8 labels on the buildings (Church's tower | Church's nave | Market hall | First north house | Second north house | Third north house | First south house | Second south house)"
+  },
+  {
+   "ok": true,
+   "what": "desk old-square: no two labels overlap (0)"
+  },
+  {
+   "ok": true,
+   "what": "desk old-square: the site edge is drawn"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 old-party: the top bar takes 13% of the height (86px of 664; 3 goals; strip \"0 of 1 downMiddle house2\")"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 old-party: 3 labels on the buildings (Middle housebring down | West housekeep safe | East housekeep safe)"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 old-party: no two labels overlap (0)"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 old-party: the site edge is drawn"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 old-party: tapping the strip lists all 3 goals (3)"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 old-party: tapping again closes it"
+  },
+  {
+   "ok": true,
+   "what": "iphone13: the bug report's picture shows the scene ({\"url\":true,\"bytes\":99711,\"w\":624,\"h\":1062,\"max\":246.66666666666666,\"mean\":81.20775462962833})"
+  },
+  {
+   "ok": true,
+   "what": "iphone13: the report picture fits 400 kB"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 old-square: the top bar takes 13% of the height (86px of 664; 8 goals; strip \"0 of 8 downChurch's tower\")"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 old-square: 8 labels on the buildings (Church's tower | Church's nave | Market hall | First north house | Second north house | Third north house | First south house | Second south house)"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 old-square: no two labels overlap (0)"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 old-square: the site edge is drawn"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 old-square: tapping the strip lists all 8 goals (8)"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 old-square: tapping again closes it"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 mine-domino: the top bar takes 13% of the height (86px of 664; 5 goals; strip \"0 of 5 downTrestle 1\")"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 mine-domino: 5 labels on the buildings (Trestle 1 | Trestle 2 | Trestle 3 | Trestle 4 | Trestle 5)"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 mine-domino: no two labels overlap (0)"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 mine-domino: the site edge is drawn"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 mine-domino: tapping the strip lists all 5 goals (5)"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 mine-domino: tapping again closes it"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 tower: the top bar takes 13% of the height (86px of 664; 3 goals; strip \"0 of 1 downMeridian Tower2\")"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 tower: 3 labels on the buildings (Meridian Towerbring below 12 m | Annexkeep safe | Lodgekeep safe)"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 tower: no two labels overlap (0)"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 tower: the site edge is drawn"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 tower: tapping the strip lists all 3 goals (3)"
+  },
+  {
+   "ok": true,
+   "what": "iphone13 tower: tapping again closes it"
+  }
+ ]
+}

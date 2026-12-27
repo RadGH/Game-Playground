@@ -56,9 +56,11 @@ export function createScreens(app) {
     <section class="gf-hud" data-screen="play" hidden>
       <header class="gf-top" data-top>
         <button type="button" class="gf-round" data-act="menu" aria-label="Menu">${icon('menu')}</button>
-        <div class="gf-job"><b data-jobname></b><div class="gf-goals" data-goals></div></div>
+        <div class="gf-job"><b data-jobname></b><div class="gf-goals" data-goals></div><button type="button" class="gf-goalstrip" data-goalstrip data-act="goals" aria-expanded="false" hidden></button></div>
         <div class="gf-money" data-money></div>
+        <ul class="gf-goallist" data-goallist hidden></ul>
       </header>
+      <div class="gf-tags" data-tags aria-hidden="true"></div>
       <div class="gf-marks" data-marks></div>
       <div class="gf-side" data-side>
         <button type="button" class="gf-round" data-act="slow" aria-label="Slow motion" aria-pressed="false">${icon('slow')}</button>
@@ -143,16 +145,75 @@ export function createScreens(app) {
     $('[data-jobname]').textContent = app.sandbox ? `Sandbox: ${job.name}` : job.name;
     $('[data-result]').hidden = true; $('[data-replay]').hidden = true; $('[data-coach]').hidden = true;
     for (const el of markEls.values()) el.remove(); markEls.clear();
+    for (const el of tagEls.values()) el.remove(); tagEls.clear(); topLimit = 0;
+    S.goalList(false);
     S.goals(null); S.tools(); S.money(); S.ctx(null); S.slow(false); app.layout?.();
   };
+  // R6 (owner #333, old-square on a 402×538 phone: "so many objectives they cover the screen"): on a phone (narrow, or
+  // short in landscape) a job with three goals or more shows ONE line — "2 of 7 down · next: …" and how many it keeps
+  // safe — and a tap opens the full list under the bar (over the view only while it is open; tap again to close).
+  const nameOf = n => { const t = String(n || '').replace(/^the\s+/i, ''); return t.charAt(0).toUpperCase() + t.slice(1); };
+  const compactGoals = job => !app.sandbox && job.goals.length >= 3 && (innerWidth < 700 || innerHeight < 560);
+  let lastVerdict = null, listOpen = false;
   S.goals = verdict => {
     const job = app.job?.level; if (!job) return;
-    const names = siteNames(job);
-    const html = app.sandbox ? '<span class="gf-goal free">No goal: break things</span>' : job.goals.map((g, i) => {
-      const st = verdict?.goals[i];
-      return `<span class="gf-goal ${g.type}${st?.met && g.type !== 'protect' ? ' met' : ''}${st?.failed ? ' failed' : ''}">${icon(g.type === 'protect' ? 'shield' : 'line', 15)}<b>${esc(names[g.building])}</b><em>${esc(goalChipText(g, st))}</em></span>`;
-    }).join('');
-    const el = $('[data-goals]'); if (el.dataset.sig !== html) { el.dataset.sig = html; el.innerHTML = html; }
+    if (verdict !== undefined) lastVerdict = verdict; verdict = lastVerdict;
+    const names = siteNames(job), compact = compactGoals(job);
+    const chip = (g, i, tag = 'span') => { const st = verdict?.goals[i]; return `<${tag} class="gf-goal ${g.type}${st?.met && g.type !== 'protect' ? ' met' : ''}${st?.failed ? ' failed' : ''}">${icon(g.type === 'protect' ? 'shield' : st?.met ? 'check' : 'line', 15)}<b>${esc(names[g.building])}</b><em>${esc(goalChipText(g, st))}</em></${tag}>`; };
+    const html = app.sandbox ? '<span class="gf-goal free">No goal: break things</span>' : compact ? '' : job.goals.map((g, i) => chip(g, i)).join('');
+    const el = $('[data-goals]'); if (el.dataset.sig !== html) { el.dataset.sig = html; el.innerHTML = html; } el.hidden = !html;
+    const strip = $('[data-goalstrip]'), list = $('[data-goallist]');
+    if (!compact) { strip.hidden = true; if (!list.hidden) S.goalList(false); return; }
+    const idx = job.goals.map((g, i) => i), targets = idx.filter(i => job.goals[i].type !== 'protect'), keeps = idx.filter(i => job.goals[i].type === 'protect');
+    const done = targets.filter(i => verdict?.goals[i]?.met).length, next = targets.find(i => !verdict?.goals[i]?.met), hurt = keeps.some(i => verdict?.goals[i]?.failed);
+    const nextName = next == null ? '' : nameOf(names[job.goals[next].building]), nextTxt = next == null ? 'all down' : `next: ${nextName}`;
+    const sh = `<b>${done} of ${targets.length} down</b>${next == null ? '' : `<span>${icon('next', 13)}${esc(nextName)}</span>`}${keeps.length ? `<i class="gf-strip-keep${hurt ? ' failed' : ''}">${icon('shield', 14)}${hurt ? '!' : keeps.length}</i>` : ''}<i class="gf-strip-more">${icon(listOpen ? 'up' : 'down', 15)}</i>`;
+    if (strip.dataset.sig !== sh) { strip.dataset.sig = sh; strip.innerHTML = sh; strip.setAttribute('aria-label', `Goals: ${done} of ${targets.length} down, ${nextTxt}${keeps.length ? `, keep ${keeps.length} safe${hurt ? ' (one is hurt)' : ''}` : ''}. ${listOpen ? 'Close the list' : 'Show all goals'}`); }
+    strip.hidden = false;
+    if (listOpen) { const lh = job.goals.map((g, i) => chip(g, i, 'li')).join(''); if (list.dataset.sig !== lh) { list.dataset.sig = lh; list.innerHTML = lh; } }
+  };
+  S.goalList = on => { listOpen = on == null ? !listOpen : !!on; const list = $('[data-goallist]'), strip = $('[data-goalstrip]'); list.hidden = !listOpen; strip.setAttribute('aria-expanded', listOpen); strip.dataset.sig = ''; list.dataset.sig = ''; if (app.job) S.goals(); return listOpen; };
+  addEventListener('resize', () => { if (app.job) { S.goals(); app.layout?.(); } });
+
+  // R6 (owner #332, old-party: "not clear which building is the middle building or where boundaries are"): every goal's
+  // building carries a label in the job's own words over its top — "Middle house · bring down", "West house · keep
+  // safe" — amber for what goes, green for what stays. Labels never cover each other (a later one steps up, a stem points
+  // down to its building), never take a tap, and go quiet (name only, faint) once something has come down or the camera
+  // is close; a target that is down loses its label.
+  const tags = $('[data-tags]'), tagEls = new Map(); let tagTick = 0, topLimit = 0;
+  const verbOf = g => (g.type === 'protect' ? 'keep safe' : g.type === 'below' ? `bring below ${fmt(g.line, { decimals: 0 })} m` : g.type === 'clear' ? 'clear the rubble' : 'bring down');
+  S.tags = (view, verdict, quiet) => {
+    const job = app.job?.level, want = new Map();
+    if (job && !app.sandbox && !app.replaying) {
+      const names = siteNames(job), mixed = job.goals.some(g => g.type === 'protect') || new Set(job.goals.map(g => g.building)).size <= 3;
+      // (a job that only takes things down, with many of them — Market Square's eight — names them without the verb:
+      // the strip and the frames already say it, and eight two-part labels fill the sky)
+      job.goals.forEach((g, i) => { if (want.has(g.building)) return; const st = verdict?.goals[i]; if (st?.met && g.type !== 'protect') return; const at = view.tagAnchor(g.building); if (at) want.set(g.building, { g, at, name: nameOf(names[g.building]), verb: st?.failed ? 'wrecked' : mixed ? verbOf(g) : '', failed: !!st?.failed }); });
+    }
+    for (const [k, el] of tagEls) if (!want.has(k)) { el.remove(); tagEls.delete(k); }
+    const placed = [], items = [];
+    for (const [k, t] of want) {
+      let el = tagEls.get(k);
+      if (!el) { el = document.createElement('div'); el.className = `gf-tag ${t.g.type === 'protect' ? 'keep' : 'target'}`; el.innerHTML = `${icon(t.g.type === 'protect' ? 'shield' : 'line', 14)}<b></b><span></span>`; tags.appendChild(el); tagEls.set(k, el); }
+      const b = el.querySelector('b'), sp = el.querySelector('span'); if (b.textContent !== t.name) b.textContent = t.name; if (sp.textContent !== t.verb) { sp.textContent = t.verb; el._w = 0; }
+      el.classList.toggle('failed', t.failed); if (el.classList.contains('quiet') !== !!quiet) { el.classList.toggle('quiet', !!quiet); el._w = 0; }
+      const [x, y, front] = view.project(t.at); el.hidden = !front; if (!front) continue;
+      if (!el._w) { el._w = el.offsetWidth; el._h = el.offsetHeight; }
+      items.push({ el, x, y });
+    }
+    // (a label stays under the top bar and inside the screen's sides: a tall building's top off the screen gets its label
+    // pinned under the bar; when stepping up would go under the bar, it steps down instead)
+    if (!(tagTick++ % 30) || !topLimit) topLimit = $('[data-top]').getBoundingClientRect().bottom + 4;
+    items.sort((a, b) => b.y - a.y);                                   // (the lowest on screen keeps its place; others step up)
+    const hits = (x0, x1, t, b) => placed.find(p => x0 < p[2] + 3 && p[0] < x1 + 3 && t < p[3] + 3 && p[1] < b + 3);
+    for (const it of items) {
+      const w = it.el._w, h = it.el._h, x = Math.max(w / 2 + 6, Math.min(innerWidth - w / 2 - 6, it.x)), x0 = x - w / 2, x1 = x + w / 2;
+      let bot = Math.max(it.y - 4, topLimit + h);
+      for (let n = 0; n < 8; n++) { const hit = hits(x0, x1, bot - h, bot); if (!hit) break; bot = hit[1] - 4; }
+      if (bot - h < topLimit) { bot = Math.max(it.y - 4, topLimit + h); for (let n = 0; n < 8; n++) { const hit = hits(x0, x1, bot - h, bot); if (!hit) break; bot = hit[3] + 4 + h; } }
+      placed.push([x0, bot - h, x1, bot]);
+      it.el.style.transform = `translate(${Math.round(x0)}px, ${Math.round(bot - h)}px)`; it.el.style.setProperty('--stem', `${Math.max(0, Math.round(it.y - bot))}px`);
+    }
   };
   S.money = () => {
     const kit = app.job?.kit, el = $('[data-money]'); if (!kit) return;

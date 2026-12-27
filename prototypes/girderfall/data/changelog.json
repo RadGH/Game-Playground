@@ -1,6 +1,18 @@
 {
   "entries": [
     {
+      "id": "2026-12-26-marks",
+      "date": "2026-12-26",
+      "title": "Clearer jobs: labels on the buildings, the site edge, a tidy goal list",
+      "items": [
+        "Every building a job talks about now has a label over it in the job's own words: \"Middle house · bring down\", \"West house · keep safe\". Amber means it goes, green means it stays. The labels fade back once things start falling, and a building that is down loses its label.",
+        "Houses that share a wall now have their outlines meet at the shared wall, so you can see exactly where one ends and the next begins.",
+        "The edge of the site is painted on the ground in yellow and black tape with SITE EDGE beside it. Rubble that lands beyond it does not count as tidy.",
+        "On a phone, a job with many goals shows one short line (how many are down, the next one and how many to keep safe). Tap it to see the full list, tap again to close it. The goals no longer cover the view.",
+        "Bug reports now carry a real picture of the game. Before, the picture came out black."
+      ]
+    },
+    {
       "id": "2026-12-26-act2",
       "date": "2026-12-26",
       "title": "Act 2: New Ground — 36 new jobs, points and times, camera views",

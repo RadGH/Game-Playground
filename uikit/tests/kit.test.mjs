@@ -307,3 +307,23 @@ test('report window: a failed send stays open with Close + Try again; a sent one
   assert.equal(on.msg.dataset.state, 'sent'); assert.ok(on.f.querySelector('[data-done]') && !on.f.querySelector('[data-retry]'));
   on.f.querySelector('[data-done]').onclick(); assert.equal(on.closed(), 1, 'Close closes at once');
 });
+
+// Girderfall #332/#333 (2026-12-26): report pictures arrived all black — a WebGL canvas read between frames is cleared.
+// A game can draw its own picture (capture), a blank canvas is skipped, and shoot() tries the next frames.
+test('report picture: the game\'s capture first, a blank canvas skipped, retried on the next frames', async () => {
+  const { looksBlank, screenshot } = await import('../js/report.js');
+  const pic = 'data:image/jpeg;base64,' + 'A'.repeat(200);
+  assert.equal(createReporter({ game: 'tw', storage: memStore(), capture: () => pic }).screenshot(), pic, 'the capture is used');
+  const noDoc = createReporter({ game: 'tw', storage: memStore(), capture: () => 'not a picture' });
+  assert.equal(noDoc.screenshot(), null, 'a bad capture falls back to the canvas (none here)');
+  assert.equal(createReporter({ game: 'tw', storage: memStore(), capture: () => 'data:image/jpeg;base64,' + 'A'.repeat(MAX_SHOT) }).screenshot(), null, 'an oversized capture is left out');
+  // a fake document: one canvas whose pixels are black (cleared) or lit
+  const fakeDoc = lit => { const big = { width: 400, height: 300, getBoundingClientRect: () => ({ width: 400 }), toDataURL: () => pic };
+    return { querySelectorAll: () => [big], createElement: () => ({ getContext: () => ({ drawImage() {}, getImageData: () => ({ data: new Uint8ClampedArray(16 * 16 * 4).map((_, i) => (i % 4 === 3 ? 255 : lit ? 90 : 0)) }) }) }), big }; };
+  const dark = fakeDoc(false), lit = fakeDoc(true);
+  assert.equal(looksBlank(dark.big, dark), true); assert.equal(looksBlank(lit.big, lit), false);
+  assert.equal(screenshot({ doc: dark }), null, 'an all-black canvas is not sent as the picture');
+  assert.equal(screenshot({ doc: lit }), pic);
+  let n = 0; const R = createReporter({ game: 'tw', storage: memStore() }); R.screenshot = () => (++n >= 3 ? pic : null);
+  assert.equal(await R.shoot(), pic, 'shoot() tries again on the next frames'); assert.equal(n, 3);
+});

@@ -72,7 +72,7 @@ function stage(name) {
     drop(13, y - 4, 'starglass', 6); drop(15, y - 4, 'starglass', 5); drop(19, y - 4, 'starglass', 4); drop(22, y - 3, 'starglass', 2); drop(16, y + 3, 'ruby', 5); drop(14, y + 3, 'gold', 6); drop(20, y + 3, 'starglass', 4);
     at(16, y - 5, 2, 1); S.m.fuel = 5; A.advance(1.2); A.sim.setInput(0, -1); A.advance(0.25);
   } else if (name === 'hq') {
-    S.hq.level = 6; for (let x = 15; x <= 20; x++) put('belt', x, G - 1, 1); drop(15, G - 2, 'gold', 5); drop(17, G - 2, 'starglass', 4); drop(19, G - 2, 'ruby', 3); at(13, G - 1, 2, 1); A.advance(1.5);
+    S.hq.level = 6; for (let x = 15; x <= 20; x++) put('belt', x, G - 1, 1); drop(15, G - 2, 'gold', 5); drop(17, G - 2, 'starglass', 4); drop(19, G - 2, 'ruby', 3); at(22, G - 3, 2, -1); A.advance(1.5);   // (the machine is parked up on the cabin roof so the picture frames HQ)
   }
   S.sig.fill(1); A.view.setSim(sim); A.view.follow(); A.hud.sig = '';
 }

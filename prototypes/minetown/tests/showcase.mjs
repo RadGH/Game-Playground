@@ -57,6 +57,10 @@ for (const tag of (arg('--only') ? [arg('--only')] : ['desktop', 'phone'])) {
     const look = async (x, y, zoom, name, wait = 900) => { await page.evaluate(([x, y, z]) => { const v = window.gameEye.app.view; v.cam.free = true; v.cam.x = x; v.cam.y = y; v.cam.zoom = z; }, [x, y, zoom]); await page.waitForTimeout(wait); await shot(name); };
     await look(phone ? 74 : 71, phone ? 35 : 33, phone ? 40 : 44, 'show-steam-line', 2500);
     await look(phone ? 63 : 64, 36, phone ? 44 : 60, 'show-rail-pump');
+    // every kind of piece answers a tap with its card (and none of them throws)
+    const cards = await page.evaluate(() => { const A = window.gameEye.app, S = A.sim.S, out = []; const seenKinds = new Set(); for (let c = 0; c < S.struct.length; c++) { const k = S.struct[c] || (S.back[c] ? 100 + S.back[c] : 0); if (!k || seenKinds.has(k)) continue; seenKinds.add(k); A.hud.inspect(c); out.push(document.querySelector('[data-card] b')?.textContent || '?'); } const k = S.carts[0]; if (k) { A.hud.inspect(k.y * 144 + Math.floor(k.x)); out.push(document.querySelector('[data-card] b')?.textContent); } A.hud.inspect(70 + 144 * 15); return out; });
+    console.log(tag, 'cards:', cards.join(', ')); await page.waitForTimeout(300); await shot('show-card-hoist'); await page.evaluate(() => window.gameEye.app.hud.inspect(-1));
+    const ms = await page.evaluate(() => { const f = [...window.gameEye.app.frames].slice(-240).sort((a, b) => a - b); return [f[f.length >> 1], f[Math.floor(f.length * 0.95)]].map(v => Math.round(v * 10) / 10); }); console.log(tag, 'frame ms (usual, slow) in the steam line:', ms.join(', '));
     await look(phone ? 68 : 71, 192, phone ? 40 : 50, 'show-deep', 2000);
     await look(phone ? 86 : 84, 192, phone ? 44 : 56, 'show-lava');
     await look(phone ? 72 : 72, 12, phone ? 30 : 34, 'show-town-day', 1500);

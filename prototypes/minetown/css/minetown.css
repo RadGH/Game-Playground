@@ -118,6 +118,11 @@ body[data-device="touch"] .mt-recentre { bottom: calc(170px + var(--mt-safe-b) +
 .mt-list { display: flex; flex-direction: column; gap: 8px; }
 .mt-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--mt-solid2); border: 1px solid var(--mt-line); flex: none; }
 .mt-row-pic { flex: none; width: 40px; height: 40px; }
+.mt-row { flex-wrap: wrap; }
+.mt-row-two { flex-direction: row; }
+.mt-auto { flex: 1 0 100%; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13.5px; color: var(--mt-dim); }
+.mt-seg4 { flex: 1 1 260px; display: grid; grid-template-columns: repeat(4, 1fr); }
+.mt-seg4 button { padding: 0 4px; font-size: 13.5px; }
 .mt-row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .mt-row-main b { font: 700 18px 'Barlow Condensed', sans-serif; letter-spacing: .01em; display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .mt-row-main span { font-size: 13.5px; color: var(--mt-dim); }

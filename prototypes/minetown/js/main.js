@@ -139,16 +139,18 @@ async function boot() {
     const B = app.build; app.cursor = c;
     if (!B.on || !B.tool || c < 0) { view.ghost = null; hud.tip(); return; }
     if (B.tool === 'remove') view.ghost = { key: null, c, dir: 1, ok: false, why: '' };
-    else { const r = app.sim.K.canPlace(B.tool, c); view.ghost = { key: B.tool, c, dir: B.dir, ok: r.ok, why: r.why }; }
+    else { const r = app.sim.K.canPlace(B.tool, c); view.ghost = { key: B.tool, c, dir: tipDir(B.tool, c), ok: r.ok, why: r.why }; }
     hud.tip();
   };
+  /** A hoist beside the depot tips toward it without being told. */
+  const tipDir = (key, c) => { const S = app.sim.S; if (!app.D.struct[key]?.hoist) return app.build.dir; return S.struct[c + 1] === 30 ? 1 : S.struct[c - 1] === 30 ? -1 : app.build.dir; };
   let whyAt = 0;
   app.buildAt = (c, how) => {
     const B = app.build; if (c < 0 || !B.tool) return false;
     if (B.tool === 'remove') return app.removeAt(c, how === 'drag');
     const r = app.sim.K.canPlace(B.tool, c);
     if (!r.ok) { if (how !== 'drag' && r.why && performance.now() - whyAt > 900) { whyAt = performance.now(); toast(r.why, 'bad', 2600); } app.hover(c); return false; }
-    app.sim.act('place', B.tool, c, B.dir); app.hover(c); return true;
+    app.sim.act('place', B.tool, c, tipDir(B.tool, c)); app.hover(c); return true;
   };
   app.removeAt = (c, quiet = false) => { const name = app.sim.act('remove', c); if (name && !quiet) view.float(`${name} removed`, (c % W) + 0.5, ((c / W) | 0) + 0.2, '#f3ead8'); if (hud.cardCell === c) hud.inspect(-1); return !!name; };
   app.tapCell = c => {

@@ -278,6 +278,22 @@ test('a tunneller drives a tunnel, trails its drive line and leaves the lumps be
   assert.equal(silver, 2, 'the silver lies in the tunnel');
 });
 
+test('a whole line: stope, chute, hopper, cart, tip, belt, hoist, depot. Every lump arrives by itself', () => {
+  const sim = newSim(); const S = sim.S; rich(sim);
+  const sx = YARD.depot0 - 1, y = G + 12;                                       // the shaft beside the depot, the level 24 m down
+  for (let yy = G; yy <= G + 16; yy++) for (let x = 44; x <= 72; x++) { const c = at(x, yy); if (yy > G) { S.tile[c] = ROCK.LIMESTONE; S.rock0[c] = ROCK.LIMESTONE; } S.ore[c] = 0; S.fluid[c] = 0; S.ftype[c] = 0; S.gas[c] = 0; }
+  const open = (x0, y0, x1, y1) => { for (let yy = y0; yy <= y1; yy++) for (let x = x0; x <= x1; x++) { S.tile[at(x, yy)] = 0; S.seen[at(x, yy)] = 1; } };
+  open(sx, G, sx, y); place(sim, 'engine', sx - 1, G - 1); place(sim, 'hoist', sx, G - 1, 1); for (let yy = G; yy <= y; yy++) place(sim, 'wire', sx, yy);
+  open(sx - 8, y, sx - 1, y); for (let x = sx - 8; x <= sx - 1; x++) place(sim, 'belt', x, y, 1);          // a belt to the shaft foot
+  open(sx - 20, y - 2, sx - 8, y - 1);                                              // the rail level, two tiles above the belt's start
+  S.tile[at(sx - 8, y - 1)] = 0; for (let x = sx - 19; x <= sx - 10; x++) place(sim, 'rail', x, y - 1); place(sim, 'tip', sx - 9, y - 1, 1); place(sim, 'cart', sx - 15, y - 1);
+  place(sim, 'hopper', sx - 19, y - 2); open(sx - 22, y - 6, sx - 19, y - 3); for (let i = 0; i < 3; i++) place(sim, 'chute', sx - 22 + i, y - 5 + i, 1);   // the stope above, a chute into the hopper
+  const d0 = S.stats.delivered; for (let i = 0; i < 18; i++) sim.K.spawn(gid(sim, i % 2 ? 'iron' : 'copper'), at(sx - 22, y - 6));
+  run(sim, 120);
+  assert.equal(S.stats.delivered - d0, 18, 'all 18 lumps reached the yard without being touched');
+  assert.equal(S.items.length, 0, 'nothing is left lying in the mine');
+});
+
 test('removing a structure gives its goods and half its coins back, and what it held drops out', () => {
   const sim = newSim(); room(sim, 60, 40, 62, 41); rich(sim); const t = sim.S.town;
   const c0 = t.coins, i0 = t.stock.ironbar; place(sim, 'hopper', 61, 40); sim.K.spawn(gid(sim, 'stone'), at(61, 40));

@@ -10,7 +10,7 @@
   },
   {
    "ok": true,
-   "what": "desktop: workings dug (22 tiles), 6 in the bag"
+   "what": "desktop: workings dug (26 tiles), 6 in the bag"
   },
   {
    "ok": true,
@@ -19,6 +19,10 @@
   {
    "ok": true,
    "what": "desktop: a click placed a ladder"
+  },
+  {
+   "ok": true,
+   "what": "desktop: a tap on rock opens its card"
   },
   {
    "ok": true,
@@ -58,11 +62,35 @@
   },
   {
    "ok": true,
-   "what": "desktop: the saved mine came back (22 tiles dug)"
+   "what": "desktop: the saved mine came back (26 tiles dug)"
   },
   {
    "ok": true,
    "what": "desktop: no sideways scroll"
+  },
+  {
+   "ok": true,
+   "what": "loop: dug down to 20 and along to x 75.81: 6 lumps in the bag (12 tiles dug)"
+  },
+  {
+   "ok": true,
+   "what": "loop: Esc twice leaves Build"
+  },
+  {
+   "ok": true,
+   "what": "loop: climbed the ladders to the surface (y 16)"
+  },
+  {
+   "ok": true,
+   "what": "loop: walked into the depot: 6 lumps delivered"
+  },
+  {
+   "ok": true,
+   "what": "loop: an order delivered with a click (56 to 86 coins)"
+  },
+  {
+   "ok": true,
+   "what": "loop: the goal moves on to the Carpenter's shed (carpenter)"
   },
   {
    "ok": true,

@@ -68,7 +68,7 @@ async function boot() {
   windows.onChange(syncOverlay); new MutationObserver(syncOverlay).observe(document.body, { childList: true });
 
   // ---- the mine: the saved one, or a fresh one behind the title
-  const startSim = save => { const sim = app.sim = createSim({ data, tuning: T, seed: (Math.random() * 4294967296) >>> 0, save }); view.setSim(sim); app.build.on = false; app.build.tool = null; view.ghost = null; app.dirty = false; return sim; };
+  const startSim = (save, seed = null) => { const sim = app.sim = createSim({ data, tuning: T, seed: seed ?? (Math.random() * 4294967296) >>> 0, save }); view.setSim(sim); app.build.on = false; app.build.tool = null; view.ghost = null; app.dirty = false; return sim; };
   startSim(app.saves.game());
   hud = app.hud = createHud(app);
   const input = app.input = createInput({ canvas, app });
@@ -189,7 +189,7 @@ async function boot() {
       case 'lag': return openLagReport({ reporter, lag, open: windows.open, renderer: null, settings: { ...app.settings, qualityNow: view.quality, canvas: `${canvas.width}x${canvas.height}`, zoom: Math.round(view.cam.zoom) }, frameCap: app.settings.fps, extra: () => ({ draws: view.draws, particles: view.parts.length, lumps: app.sim.S.items.length }) });
       case 'continue': audio.tick(); app.go('play'); return true;
       case 'newgame': {
-        const fresh = () => { app.saves.clearGame(); startSim(null); app.go('play'); saveGame(); };
+        const fresh = () => { app.saves.clearGame(); startSim(null, d.seed ?? null); app.go('play'); saveGame(); };   // (d.seed: a test asks for a known world)
         if (!app.saves.game()) { audio.tick(); fresh(); return true; }
         return ask({ title: 'Start a new mine?', text: 'The mine you have now is replaced. Save it to a file first (☰, Save to a file) if you want to keep it.', ok: 'Start again', cancel: 'Keep my mine', danger: true }).then(y => { if (y) fresh(); });
       }

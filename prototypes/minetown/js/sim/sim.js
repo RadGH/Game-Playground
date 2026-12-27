@@ -295,6 +295,7 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
     if (tgt >= 0) {
       const time = K.digTime(tgt);
       if (!m.dig || m.dig.c !== tgt) m.dig = { c: tgt, p: 0 };
+      m.digIdle = 0;
       m.digDir = dir;
       if (dir === 2 || dir === 3) m.x += (bx + 0.5 - m.x) * Math.min(1, dt * 6);
       if (time === Infinity) { if (m.hardNote !== tgt) { m.hardNote = tgt; ev('toohard', { c: tgt, rock: tile[tgt] }); } m.dig = null; }
@@ -304,7 +305,7 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
         m.swingT += dt; if (m.swingT >= 0.3) { m.swingT = 0; ev('chip', { c: tgt, rock: tile[tgt], ore: ore[tgt] }); }
         if (m.dig.p >= 1) { K.digCell(tgt); m.dig = null; if (m.digAt === tgt) m.digAt = -1; K.reveal(bx, by, K.lvl('lamp').light); }
       }
-    } else { m.dig = null; m.swingT = 0.2; }
+    } else { m.swingT = 0.2; if (m.dig) { m.digIdle = (m.digIdle || 0) + dt; if (m.digIdle > 1.5) m.dig = null; } }   // (a half-dug tile keeps its cracks for a moment: short taps add up)
 
     // the bag: pick up loose lumps, hand everything to the depot
     if (cNow >= 0) {

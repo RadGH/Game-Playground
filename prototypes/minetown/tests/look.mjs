@@ -12,6 +12,7 @@ const report = { checks: [], errors: [] }; let failed = 0;
 const check = (ok, what) => { report.checks.push({ ok: !!ok, what }); if (!ok) failed++; console.log(ok ? 'ok  ' : 'FAIL', what); };
 const eye = page => page.evaluate(() => window.gameEye.state());
 const quick = process.argv.includes('--quick');
+const shot2 = (page, n) => page.screenshot({ path: join(OUT, `desktop-${n}.jpg`), type: 'jpeg', quality: 84 });
 for (const tag of (arg('--only') ? [arg('--only')] : ['phone', 'desktop'])) {
   const phone = tag !== 'desktop', wk = tag === 'webkit', browser = await (wk ? webkit : chromium).launch();
   try {
@@ -86,6 +87,32 @@ for (const tag of (arg('--only') ? [arg('--only')] : ['phone', 'desktop'])) {
       await page.click('[data-act="continue"]'); await page.waitForTimeout(800); check((await eye(page)).dug === dug, `${tag}: the saved mine came back (${dug} tiles dug)`);
     }
     check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), `${tag}: no sideways scroll`);
+  } finally { await browser.close(); }
+}
+// the first loop a new player walks, with keys and the mouse only: dig to the coal, ladders, climb out, the depot, an order
+if (!quick && !arg('--only') || arg('--only') === 'desktop' && !quick) {
+  const browser = await chromium.launch();
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1366, height: 800 } }); ctx.setDefaultTimeout(120000);
+    const page = await ctx.newPage(), hold = async (k, ms) => { await page.keyboard.down(k); await page.waitForTimeout(ms); await page.keyboard.up(k); await page.waitForTimeout(120); };
+    page.on('pageerror', e => report.errors.push(`loop: ${String(e.stack || e).slice(0, 500)}`));
+    await page.addInitScript(() => { localStorage.setItem('rgs.api', 'http://127.0.0.1:9/api'); localStorage.removeItem('minetown.game'); localStorage.setItem('minetown.settings', JSON.stringify({ sound: 'off', quality: 'medium' })); });
+    await page.goto(`${arg('--base', 'http://localhost:8401')}/prototypes/minetown/`, { waitUntil: 'domcontentloaded' });
+    await page.waitForFunction(() => window.gameEye?.state().mode === 'title'); await page.evaluate(() => window.gameEye.app.act('newgame', { seed: 7 })); await page.waitForTimeout(700);
+    for (let i = 0; i < 12 && (await eye(page)).miner.y < 20; i++) await hold('KeyS', 450);   // down four tiles, to the coal that shows from the surface
+    const y1 = (await eye(page)).miner.y; await hold('KeyD', 6500);       // along the coal that shows from the surface
+    let s = await eye(page); check(s.miner.bag >= 4, `loop: dug down to ${y1} and along to x ${s.miner.x}: ${s.miner.bag} lumps in the bag (${s.dug} tiles dug)`);
+    for (let i = 0; i < 60 && (await eye(page)).miner.x > 68.95; i++) await hold('KeyA', 110);   // back to the foot of the shaft
+    await page.keyboard.press('KeyB'); await page.waitForTimeout(300); await page.click('[data-tool="ladder"]'); await page.waitForTimeout(200);
+    for (let y = 16; y <= 19; y++) { const p = await page.evaluate(yy => window.gameEye.app.view.project(68.5, yy + 0.5), y); await page.mouse.click(p[0], p[1]); await page.waitForTimeout(120); }
+    await shot2(page, 'loop-ladders'); await page.keyboard.press('Escape'); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+    check((await eye(page)).build === null, 'loop: Esc twice leaves Build');
+    await hold('KeyW', 2600); s = await eye(page); check(s.miner.y <= 16.01, `loop: climbed the ladders to the surface (y ${s.miner.y})`);
+    await hold('KeyD', 1600); s = await eye(page); check(s.delivered >= 4 && s.miner.bag === 0, `loop: walked into the depot: ${s.delivered} lumps delivered`);
+    await page.keyboard.press('KeyT'); await page.waitForSelector('.mt-town .mt-row'); await page.waitForTimeout(400);
+    const c0 = s.coins; await page.locator('.mt-town .mt-go:not([disabled])').first().click().catch(() => {}); await page.waitForTimeout(500); s = await eye(page);
+    check(s.coins > c0, `loop: an order delivered with a click (${c0} to ${s.coins} coins)`); await shot2(page, 'loop-order');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(400); check((await eye(page)).goal === 'carpenter', `loop: the goal moves on to the Carpenter's shed (${(await eye(page)).goal})`);
   } finally { await browser.close(); }
 }
 check(report.errors.length === 0, `no page errors (${report.errors.length})${report.errors.length ? `: ${report.errors.slice(0, 4).join(' | ')}` : ''}`);

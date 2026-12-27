@@ -111,7 +111,8 @@ export function openMap(app) {
     render(body) {
       const S = app.sim.S, m = S.miner, scale = Math.max(2, Math.min(5, Math.floor((Math.min(innerWidth, 900) - 40) / W)));
       body.innerHTML = `<div class="mt-map"><canvas width="${W * scale}" height="${H * scale}" style="width:${W * scale}px;height:${H * scale}px"></canvas></div>
-        <div class="mt-legend">${[['#f0c45a', 'Built'], ['#3c8cdc', 'Water'], ['#ff6e1e', 'Lava'], ['#aac83c', 'Gas'], ['#14161c', 'Not seen'], ['#ffffff', 'You']].map(([c, n]) => `<span><i style="background:${c}"></i>${n}</span>`).join('')}<span>Deepest: ${fmt(S.stats.deepest * 2)} m</span></div>`;
+        <div class="mt-legend">${[['#f0c45a', 'Built'], ['#3c8cdc', 'Water'], ['#ff6e1e', 'Lava'], ['#aac83c', 'Gas'], ['#14161c', 'Not seen'], ['#ffffff', 'You']].map(([c, n]) => `<span><i style="background:${c}"></i>${n}</span>`).join('')}<span>Deepest: ${fmt(S.stats.deepest * 2)} m</span></div>
+        <p class="mt-note">So far: ${fmt(S.stats.dug)} tiles dug, ${fmt(S.stats.delivered)} lumps brought to the depot, ${fmt(S.stats.falls)} falls of rock, ${fmt(Math.floor(S.stats.played / 60))} minutes played.</p>`;
       const cv = body.querySelector('canvas'), c2 = cv.getContext('2d'); c2.imageSmoothingEnabled = false; c2.drawImage(app.view.mapImage(), 0, 0, W * scale, H * scale);
       c2.font = '600 11px Barlow, system-ui, sans-serif'; c2.textBaseline = 'middle';
       for (let d = 50; d < depthM(H); d += 50) { const y = (G + d / 2) * scale; c2.fillStyle = 'rgba(255,255,255,0.25)'; c2.fillRect(0, y, W * scale, 1); c2.fillStyle = 'rgba(255,255,255,0.8)'; c2.fillText(`${d} m`, 4, y - 7); }

@@ -2,95 +2,67 @@
  "checks": [
   {
    "ok": true,
-   "what": "desktop: the title offers a new mine"
+   "what": "webkit: the title offers a new mine"
   },
   {
    "ok": true,
-   "what": "desktop: S held dug down (4 tiles, 8 m)"
+   "what": "webkit: the stick held down dug down (4 tiles, 8 m)"
   },
   {
    "ok": true,
-   "what": "desktop: workings dug (26 tiles), 6 in the bag"
+   "what": "webkit: workings dug (24 tiles), 1 in the bag"
   },
   {
    "ok": true,
-   "what": "desktop: Build opens the tray with its pieces"
+   "what": "webkit: Build opens the tray with its pieces"
   },
   {
    "ok": true,
-   "what": "desktop: a click placed a ladder"
+   "what": "webkit: a tap placed a ladder"
   },
   {
    "ok": true,
-   "what": "desktop: a tap on rock opens its card"
+   "what": "webkit: a tap on rock opens its card"
   },
   {
    "ok": true,
-   "what": "desktop: Town, orders: 3 rows, none squashed, no sideways scroll"
+   "what": "webkit: Town, orders: 3 rows, none squashed, no sideways scroll"
   },
   {
    "ok": true,
-   "what": "desktop: Town, projects: 2 rows, none squashed, no sideways scroll"
+   "what": "webkit: Town, projects: 2 rows, none squashed, no sideways scroll"
   },
   {
    "ok": true,
-   "what": "desktop: Town, works: 1 rows, none squashed, no sideways scroll"
+   "what": "webkit: Town, works: 1 rows, none squashed, no sideways scroll"
   },
   {
    "ok": true,
-   "what": "desktop: Town, outfit: 14 rows, none squashed, no sideways scroll"
+   "what": "webkit: Town, outfit: 14 rows, none squashed, no sideways scroll"
   },
   {
    "ok": true,
-   "what": "desktop: Town, yard: 7 rows, none squashed, no sideways scroll"
+   "what": "webkit: Town, yard: 7 rows, none squashed, no sideways scroll"
   },
   {
    "ok": true,
-   "what": "desktop: the menu has every row"
+   "what": "webkit: the menu has every row"
   },
   {
    "ok": true,
-   "what": "desktop: the Steam works opens the Steam Years with a banner"
+   "what": "webkit: the Steam works opens the Steam Years with a banner"
   },
   {
    "ok": true,
-   "what": "desktop: a controller walks the miner (68.5 to 70.88), Y opens Build, B closes it"
+   "what": "webkit: after a reload the title offers Carry on"
   },
   {
    "ok": true,
-   "what": "desktop: after a reload the title offers Carry on"
+   "what": "webkit: the saved mine came back (24 tiles dug)"
   },
   {
    "ok": true,
-   "what": "desktop: the saved mine came back (26 tiles dug)"
-  },
-  {
-   "ok": true,
-   "what": "desktop: no sideways scroll"
-  },
-  {
-   "ok": true,
-   "what": "loop: dug down to 20 and along to x 75.81: 6 lumps in the bag (12 tiles dug)"
-  },
-  {
-   "ok": true,
-   "what": "loop: Esc twice leaves Build"
-  },
-  {
-   "ok": true,
-   "what": "loop: climbed the ladders to the surface (y 16)"
-  },
-  {
-   "ok": true,
-   "what": "loop: walked into the depot: 6 lumps delivered"
-  },
-  {
-   "ok": true,
-   "what": "loop: an order delivered with a click (56 to 86 coins)"
-  },
-  {
-   "ok": true,
-   "what": "loop: the goal moves on to the Carpenter's shed (carpenter)"
+   "what": "webkit: no sideways scroll"
   },
   {
    "ok": true,

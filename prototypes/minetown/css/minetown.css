@@ -71,7 +71,8 @@ body[data-device="touch"] .mt-stick { display: block; }
 .mt-stick-knob { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px 0 0 -29px; border-radius: 50%; background: rgba(255, 236, 200, .5); border: 2px solid rgba(255, 255, 255, .5); box-sizing: border-box; }
 .mt-acts { position: absolute; right: calc(12px + var(--mt-safe-r)); bottom: calc(16px + var(--mt-safe-b) + var(--mt-tray)); display: grid; grid-template-columns: repeat(2, auto); gap: 10px; justify-items: end; }
 .mt-act { position: relative; min-width: 72px; min-height: 64px; padding: 6px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border-radius: 18px; border: 1px solid var(--mt-line); background: var(--mt-panel); backdrop-filter: blur(6px); font: 600 14px 'Barlow', sans-serif !important; }
-.mt-act kbd { position: absolute; top: 4px; right: 5px; font-size: 11px; }
+.mt-act kbd { position: absolute; top: 4px; right: 5px; font-size: 12px; }
+.mt-act-build kbd { background: rgba(29, 18, 0, .82); color: #ffe2ad; }
 .mt-act .mt-dot { position: absolute; top: 6px; left: 8px; }
 .mt-act-build { background: var(--mt-accent); color: #1d1200 !important; border-color: var(--mt-accent); }
 .mt-act-use { border-color: var(--mt-good); color: var(--mt-good) !important; }

@@ -113,7 +113,7 @@ export function drawMiner(ctx, m, look) {
   const t = m.animT, a = m.anim; const sk = '#e2ab7e', coat = look.coat || '#2f6f8f', coatD = '#214f66', leg = '#4b4037', boot = '#2a221d', helm = look.helm || '#e8b43a';
   let bob = 0, la = 0, lb = 0, armF = 0.5, armB = -0.4, lean = 0, pick = -0.9, sit = 0;
   if (a === 'walk') { const s = Math.sin(t * 13); la = s * 0.6; lb = -s * 0.6; bob = Math.abs(Math.cos(t * 13)) * 0.02; armB = s * 0.5; armF = 0.5 - s * 0.25; }
-  else if (a === 'idle' || a === 'ride') { bob = Math.sin(t * 2.4) * 0.006; armF = 0.35; armB = -0.15; }
+  else if (a === 'idle' || a === 'ride') { bob = Math.sin(t * 2.4) * 0.012; armF = 0.35 + Math.sin(t * 2.4) * 0.05; armB = -0.15; }
   else if (a === 'dig') { const s = (t * 3.3) % 1, sw = s < 0.55 ? s / 0.55 : 1 - (s - 0.55) / 0.45; const d = m.digDir; lean = d === 2 ? 0.25 : d === 3 ? -0.2 : 0.12; const from = d === 3 ? -2.9 : d === 2 ? -1.2 : -2.2, to = d === 3 ? -1.9 : d === 2 ? 0.95 : -0.15; armF = from + (to - from) * sw * sw; pick = armF - 0.5; armB = armF * 0.5; la = 0.25; lb = -0.3; }
   else if (a === 'climb') { const s = Math.sin(t * 9); la = s * 0.5 + 0.2; lb = -s * 0.5 + 0.2; armF = -2.6 + s * 0.4; armB = -2.6 - s * 0.4; pick = 9; }
   else if (a === 'fall') { la = 0.5; lb = -0.4; armF = -2.4; armB = -2.7; lean = 0.1; }

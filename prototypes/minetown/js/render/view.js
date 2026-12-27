@@ -277,7 +277,7 @@ export function createView(canvas, { D, reserve = () => ({ top: 0, bottom: 0 }) 
     if (V.gfx.glow) {
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       for (const L of lights) { if (!L[4]) continue; const r = L[2] * Z * 0.55, cx = X(L[0] + 0.5), cy = Y(L[1] + 0.45); ctx.globalAlpha = L[4] === 'warm' ? 0.5 : 0.4; ctx.drawImage(GLOW[L[4]], cx - r, cy - r, r * 2, r * 2); }
-      if (my > G - 0.5) { const r = Z * 1.5; ctx.globalAlpha = 0.5; ctx.drawImage((S.town.upg.lamp || 0) >= 2 ? GLOW.white : GLOW.warm, X(mx + 0.13 * m.face) - r, Y(my - 0.85) - r, r * 2, r * 2); }
+      if (my > G - 0.5) { const li = S.town.upg.lamp || 0, r = Z * (1.5 + (li ? 0 : Math.sin(t * 9) * 0.06)); ctx.globalAlpha = li ? 0.5 : 0.44 + Math.sin(t * 11) * 0.07 + Math.sin(t * 23) * 0.05; ctx.drawImage((S.town.upg.lamp || 0) >= 2 ? GLOW.white : GLOW.warm, X(mx + 0.13 * m.face) - r, Y(my - 0.85) - r, r * 2, r * 2); }
       ctx.restore(); ctx.globalAlpha = 1;
     }
     if (gy > 0) surface.glow(ctx, env);

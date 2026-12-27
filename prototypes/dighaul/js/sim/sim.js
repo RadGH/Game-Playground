@@ -16,7 +16,7 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
   if (save) seed = save.seed;
   const gen = generate(seed, D), NS = SW * SH;
   const S = {
-    v: 1, seed, tick: 0, tile: gen.tile, ore: gen.ore, rich: gen.rich, hot: gen.hot,
+    v: 1, seed, tick: 0, base: gen.tile.slice(), tile: gen.tile, ore: gen.ore, rich: gen.rich, hot: gen.hot,
     back: new Uint8Array(N), seen: new Uint8Array(N), sig: new Uint8Array(N), piece: new Uint8Array(N),
     flag: new Uint8Array(NS), lk: new Uint8Array(NS), lv: new Uint8Array(NS), ldx: new Int8Array(NS), ldy: new Int8Array(NS), lmt: new Uint8Array(NS), ldur: new Uint8Array(NS), lrest: new Uint16Array(NS), lst: new Uint8Array(NS),
     objs: new Map(), lifts: [], beltsR: [], beltsL: [], tubes: [], hoppers: [], relays: [], lumps: 0, beltTick: 0,

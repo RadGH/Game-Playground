@@ -108,6 +108,17 @@ test('a lift is only so tall: a taller stack is cut into lifts that need a trans
   assert.ok((lumpsIn(s2, 9, 30, 16, 44) - a2) / 8 > rate * 1.4, 'bigger buckets carry more');
 });
 
+test('a transfer: one lift tips into the open bottom tile of the next, in the column beside it, and so on up', () => {
+  const sim = lab(); const max = sim.K.val('liftlen');
+  for (let k = 0; k < max; k++) sim.act('place', 'lift', cell(8, 44 - k), 1);                 // 44 .. 39, tips right at 39
+  for (let k = 0; k < max; k++) sim.act('place', 'lift', cell(9, 44 - max + 1 - k), 1);       // 39 .. 34, tips right at 34
+  fill(sim, 10, 35, 16, 44, 'stone');
+  assert.equal(sim.S.lifts.length, 2);
+  const p = pour(sim, 7, 43, 6, 'copper', 20); sim.act('place', 'belt', cell(7, 44), 1); run(sim, 30, 0, 0, () => { p(); });
+  assert.equal(lumpsIn(sim, 10, 34, 16, 34), 6, 'six lumps went up both lifts: eleven tiles (the second lift hangs in the open shaft and loses none)');
+  assert.equal(sim.S.lifts.every(l => l.state === 'run'), true);
+});
+
 test('a lift stops while its top is blocked, and says so; it runs again when the way is clear', () => {
   const sim = lab(); for (let y = 44; y >= 41; y--) sim.act('place', 'lift', cell(8, y), 1);
   fill(sim, 9, 41, 16, 44, 'stone');

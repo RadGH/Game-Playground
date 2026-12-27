@@ -10,7 +10,8 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #11131a; col
 button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 .dh-ico { flex: none; }
-kbd { font: 600 11px 'Barlow', sans-serif; padding: 1px 5px; border-radius: 5px; background: rgba(255, 255, 255, .14); color: var(--dh-ink); }
+kbd { font: 600 12px 'Barlow', sans-serif; padding: 1px 5px; border-radius: 5px; background: rgba(255, 255, 255, .14); color: var(--dh-ink); }
+.dh-act-main kbd, .dh-done kbd { background: #1d1400; color: #ffe9b8; }
 body.dh-nohints kbd, body[data-device="touch"] kbd { display: none; }
 .dh-dim { color: var(--dh-dim); } .dh-bad { color: var(--dh-bad); } .dh-good { color: var(--dh-good); }
 .dh-dot { width: 9px; height: 9px; border-radius: 50%; background: #ff6a4a; display: inline-block; }
@@ -52,6 +53,7 @@ body.dh-nohints kbd, body[data-device="touch"] kbd { display: none; }
 .dh-chip { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 11px; border-radius: 18px; border: 1px solid var(--dh-line); background: rgba(20, 23, 32, .86); font-size: 13px; }
 .dh-heat i { display: block; width: 74px; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .14); overflow: hidden; }
 .dh-heat u { display: block; height: 100%; background: linear-gradient(90deg, #ffb04a, #ff5a2a); }
+.dh-fuel i { display: block; width: 74px; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .14); overflow: hidden; } .dh-fuel u { display: block; height: 100%; background: var(--dh-sig); }
 .dh-heat.over { border-color: var(--dh-bad); color: var(--dh-bad); }
 button.dh-nosig { min-height: 44px; border-color: var(--dh-sig); color: var(--dh-sig); }
 .dh-ft { position: absolute; left: calc(8px + var(--dh-safe-l)); bottom: calc(6px + var(--dh-safe-b)); padding: 3px 8px; border-radius: 8px; background: rgba(0, 0, 0, .6); font: 12px/1.3 ui-monospace, monospace; color: #cfe; z-index: 3; }

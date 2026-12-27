@@ -27,7 +27,7 @@ export function createView(canvas, { D, reserve = () => ({ top: 0, bottom: 0 }) 
     const res = V.gfx.res; tex = []; texBack = []; texDim = [];
     for (const r of D.rocks) { if (!r) continue; const t = rockTexture(r, res); tex[r.id] = t;
       const shade = (a, col) => { const c = mk(t.width, t.height), q = c.getContext('2d'); q.drawImage(t, 0, 0); q.fillStyle = col; q.globalAlpha = a; q.fillRect(0, 0, c.width, c.height); return c; };
-      texBack[r.id] = shade(0.54, '#0e111c'); texDim[r.id] = shade(0.36, '#10121c'); }
+      texBack[r.id] = shade(0.54, '#0e111c'); texDim[r.id] = shade(0.28, '#10121c'); }
     sprites = D.lumps.map(l => (l ? [0, 1, 2, 3].map(v => lumpSprite(l, v, 48)) : null));
     chunks.clear();
   }
@@ -243,7 +243,7 @@ export function createView(canvas, { D, reserve = () => ({ top: 0, bottom: 0 }) 
         sees(x0, Math.max(G, y0), x1, y1, (x, y, c) => {
           if (S.back[c] & BACK.lamp) halo(x + 0.5, y + 0.33, 0.55, 'rgba(255,225,150,.75)');
           const id = S.piece[c]; if (id === P.relay && S.objs.get(c).on) halo(x + 0.5, y + 0.17, 0.3 + Math.sin(t * 4 + x) * 0.06, 'rgba(120,235,255,.8)');
-          const tl = S.tile[c]; if (tl === D.rockId.hotrock) halo(x + 0.5, y + 0.5, 0.75, 'rgba(255,90,20,.22)');
+          const tl = S.tile[c]; if (tl === D.rockId.hotrock) halo(x + 0.5, y + 0.5, 0.8, 'rgba(255,90,20,.13)');
           else if (tl && S.seen[c] && S.ore[c] && D.lumps[S.ore[c]].glow) halo(x + 0.5, y + 0.5, 0.6, 'rgba(120,255,240,.35)');
         });
         ctx.globalCompositeOperation = 'source-over';

@@ -63,6 +63,7 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
         if (!lk[i] || lst[i] === stamp) continue;
         if (ldur[i] && ((t - lmt[i]) & 255) >= ldur[i]) ldur[i] = 0;
         if (sy === SH - 1) continue;
+        if (flag[i] === F.boot && sy % SUB === SUB - 1) continue;      // (a lift's bottom tile is a tray: nothing falls out of it)
         const b = i + SW, fb = flag[b];
         if (fb !== F.solid && fb !== F.slip && !lk[b]) { moveLump(i, b, 0, 1); continue; }
         const fi = flag[i], chute = fi === F.chuteR ? 1 : fi === F.chuteL ? -1 : 0;

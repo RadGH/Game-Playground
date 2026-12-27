@@ -50,6 +50,7 @@ export function createHud(app) {
     <div class="dh-row2" data-row2>
       <button type="button" class="dh-goal" data-act="goal">${icon('target', 18)}<div><b data-goal></b><span data-goalsub></span></div></button>
       <div class="dh-chip dh-heat" data-heat hidden>${icon('heat', 16)}<i><u data-heatbar></u></i><span data-heattext>Heat</span></div>
+      <div class="dh-chip dh-fuel" data-fuel hidden>${icon('up', 16)}<i><u data-fuelbar></u></i><span>Thrust</span></div>
       <button type="button" class="dh-chip dh-nosig" data-act="recall" data-nosig hidden>${icon('signal', 16)}<span>No signal. Winch the machine home</span></button>
     </div>
     <div class="dh-ft" data-ft hidden></div>
@@ -75,7 +76,7 @@ export function createHud(app) {
   </div>`;
   const $ = s => root.querySelector(s);
   const el = { title: $('[data-screen="title"]'), hud: $('[data-screen="play"]'), top: $('[data-top]'), row2: $('[data-row2]'), credits: $('[data-credits]'), depth: $('[data-depth]'), layer: $('[data-layer]'), goal: $('[data-goal]'), goalsub: $('[data-goalsub]'), goalbtn: $('.dh-goal'),
-    heat: $('[data-heat]'), heatbar: $('[data-heatbar]'), heattext: $('[data-heattext]'), nosig: $('[data-nosig]'), ft: $('[data-ft]'), ghost: $('[data-ghosttip]'), stick: $('[data-stick]'), acts: $('[data-acts]'), head: $('[data-act="head"]'), headpic: $('[data-headpic]'), headname: $('[data-headname]'), charge: $('[data-act="charge"]'), hqdot: $('[data-hqdot]'),
+    heat: $('[data-heat]'), heatbar: $('[data-heatbar]'), heattext: $('[data-heattext]'), nosig: $('[data-nosig]'), fuel: $('[data-fuel]'), fuelbar: $('[data-fuelbar]'), ft: $('[data-ft]'), ghost: $('[data-ghosttip]'), stick: $('[data-stick]'), acts: $('[data-acts]'), head: $('[data-act="head"]'), headpic: $('[data-headpic]'), headname: $('[data-headname]'), charge: $('[data-act="charge"]'), hqdot: $('[data-hqdot]'),
     recentre: $('.dh-recentre'), tray: $('[data-tray]'), items: $('[data-items]'), fliplabel: $('[data-fliplabel]'), flipbtn: $('[data-flipbtn]'), removebtn: $('[data-removebtn]'), handbtn: $('[data-handbtn]'), card: $('[data-card]'), save: $('[data-save]'), cont: $('[data-act="continue"]'), newsdot: $('[data-newsdot]'), menudot: $('[data-menudot]') };
   const H = { dev: 'mouse', sig: '', traySig: '', cardSig: '', cardCell: -1, pic, lumpPic, headPic };
 
@@ -108,12 +109,13 @@ export function createHud(app) {
   /** Each frame: the numbers at the top, the goal, the warnings. Written only when they change. */
   H.update = () => {
     const sim = app.sim, S = sim.S, K = sim.K, m = S.m, g = nextGoal(sim, H.dev), li = sim.D.layerAt(Math.max(G, m.y)), heads = [0, 1, 2].filter(h => K.headOwned(h)).length;
-    const lost = m.y >= G && !S.sig[m.y * W + m.x], sig = [S.hq.credits, m.y, g.key, g.text, g.sub, Math.round(m.heat / 4), m.over, lost, m.head, heads, K.val('autohead'), K.val('charges'), S.tick < m.chargeAt, app.build.on, app.view.cam.free, K.canHq().ok].join('|');
+    const lost = m.y >= G && !S.sig[m.y * W + m.x], sig = [S.hq.credits, m.y, g.key, g.text, g.sub, Math.round(m.heat / 4), Math.round(m.fuel * 4), m.over, lost, m.head, heads, K.val('autohead'), K.val('charges'), S.tick < m.chargeAt, app.build.on, app.view.cam.free, K.canHq().ok].join('|');
     if (sig === H.sig) return; H.sig = sig;
     el.credits.textContent = fmt(S.hq.credits); el.depth.textContent = m.y < G ? 'Surface' : `${fmt(depthM(m.y))} m`; el.layer.textContent = m.y < G ? '' : sim.D.layers[li].name; el.layer.hidden = m.y < G;
     el.goal.textContent = g.text; el.goalsub.textContent = g.sub; el.goalbtn.classList.toggle('ready', !!g.ready); el.goalbtn.hidden = app.build.on;
     el.heat.hidden = !(m.heat > 2); el.heatbar.style.width = `${Math.round(m.heat)}%`; el.heat.classList.toggle('over', m.over); el.heattext.textContent = m.over ? 'Too hot to drill' : 'Heat';
     el.nosig.hidden = !lost;
+    const fmax = K.val('thrust'); el.fuel.hidden = !(fmax > 2 && m.fuel < fmax - 0.05); el.fuelbar.style.width = `${Math.round(m.fuel / fmax * 100)}%`;
     el.head.hidden = heads < 2 || app.build.on; el.headname.textContent = HEAD_NAME[HEADS[m.head]]; el.headpic.src = headPic(m.head); el.head.classList.toggle('auto', K.val('autohead') > 0);
     el.charge.hidden = !(K.val('charges') > 0) || app.build.on; el.charge.classList.toggle('wait', S.tick < m.chargeAt);
     el.hqdot.hidden = !K.canHq().ok;

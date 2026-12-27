@@ -57,7 +57,7 @@
       "cls": "hard",
       "hard": 3.2,
       "rubble": 3,
-      "col": ["#34313a", "#45414c", "#25232a"]
+      "col": ["#4b4753", "#615c6b", "#34313b"]
     },
     {
       "key": "hotrock",
@@ -66,7 +66,7 @@
       "hard": 3.8,
       "rubble": 3,
       "hot": true,
-      "col": ["#6a2f1e", "#a8421d", "#45201a"]
+      "col": ["#472620", "#6e3220", "#2c1815"]
     },
     {
       "key": "crystal",
@@ -252,7 +252,7 @@
       ],
       "problem": "Belts burn out beside hot rock, and the machine overheats.",
       "tint": "#ffc9a0",
-      "dark": 0.27
+      "dark": 0.34
     },
     {
       "key": "hollows",

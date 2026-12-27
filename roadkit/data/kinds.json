@@ -1,7 +1,7 @@
 {
   "format": "roadkit-kinds/1",
   "notes": "Metres. Bands run from the road's LEFT edge to its RIGHT edge as seen by a driver going along it (right = +lateral, (-sin h, cos h)). ['lanes', w, dir] repeats once per lane (the kind's 'lanes', or a road's own). dir +1 = along the road, -1 = against it, 0 = both (centre turn lane). US lane widths 3.6-3.7 m (owner: wide roads, never narrow).",
-  "order": ["alley", "dirt", "gravel", "street", "collector", "avenue", "boulevard", "oneway", "rural", "expressway", "freeway", "ramp"],
+  "order": ["alley", "dirt", "gravel", "street", "collector", "avenue", "boulevard", "oneway", "rural", "expressway", "freeway", "ramp", "motorway1", "carriage", "highway4", "path"],
   "kinds": {
     "alley": {
       "label": "Alley", "rank": 0, "mph": 15, "surface": "concrete", "markings": "none", "color": "#a39e93",
@@ -80,6 +80,22 @@
       "minRadius": 45, "designRadius": 90, "maxGrade": 0.06, "corner": 15, "lights": 0, "lanes": 1, "oneway": true,
       "lanesMin": 1, "lanesMax": 2, "furniture": ["guardrail", "delineator"],
       "bands": [["apron", 0.8, 0, "gravel"], ["shoulder", 1.2, 1], ["lanes", 3.7, 1], ["shoulder", 2.4, 1], ["apron", 0.8, 0, "gravel"]]
+    },
+    "motorway1": {
+      "label": "Freeway carriageway (one way)", "rank": 5, "mph": 65, "surface": "concrete", "markings": "highway", "color": "#5a96d6", "minRadius": 200, "designRadius": 600, "maxGrade": 0.05, "corner": 20, "lights": 60, "lanes": 2, "oneway": true, "rumble": true, "atGrade": false, "lanesMin": 1, "lanesMax": 6, "furniture": ["guardrail", "milemarker"], "notes": "One carriageway of a freeway mapped as two one-way roads (map data): inside shoulder, lanes, outside shoulder.",
+      "bands": [["apron", 0.8, 0, "gravel"], ["shoulder", 1.8, 1], ["lanes", 3.7, 1], ["shoulder", 3, 1], ["apron", 1, 0, "gravel"]]
+    },
+    "carriage": {
+      "label": "Divided road, one side", "rank": 3, "mph": 40, "surface": "asphalt", "markings": "urban", "color": "#e98a46", "minRadius": 40, "designRadius": 90, "maxGrade": 0.06, "corner": 9, "lights": 36, "lanes": 2, "oneway": true, "sidewalk": true, "lanesMin": 1, "lanesMax": 4, "furniture": ["hydrant", "drain", "manhole", "busstop"], "notes": "One side of a divided arterial mapped as two one-way roads: a curb and a strip of median on the left, the sidewalk on the right.",
+      "bands": [["median", 1.2], ["curb", 0.15], ["gutter", 0.3], ["lanes", 3.6, 1], ["gutter", 0.45], ["curb", 0.15], ["verge", 1.2], ["sidewalk", 2.4]]
+    },
+    "highway4": {
+      "label": "Four-lane highway", "rank": 3, "mph": 50, "surface": "asphalt", "markings": "rural", "color": "#d8c35a", "minRadius": 120, "designRadius": 300, "maxGrade": 0.06, "corner": 14, "lights": 0, "lanes": 2, "rumble": true, "lanesMin": 1, "lanesMax": 3, "furniture": ["delineator", "guardrail"], "notes": "An undivided highway with two lanes each way, a centre turn lane and shoulders, no sidewalks.",
+      "bands": [["apron", 1, 0, "gravel"], ["shoulder", 2.4, -1], ["lanes", 3.6, -1], ["turn", 3.6, 0], ["lanes", 3.6, 1], ["shoulder", 2.4, 1], ["apron", 1, 0, "gravel"]]
+    },
+    "path": {
+      "label": "Paved path", "rank": -1, "mph": 12, "surface": "asphalt", "markings": "none", "color": "#b9c79a", "minRadius": 4, "designRadius": 10, "maxGrade": 0.12, "corner": 3, "lights": 0, "furniture": [], "notes": "A paved path for walking and cycling (riverbank paths, park paths): no curb, grass edges.",
+      "bands": [["apron", 0.4, 0, "grass"], ["lane", 1.6, -1], ["lane", 1.6, 1], ["apron", 0.4, 0, "grass"]]
     }
   },
   "controls": {

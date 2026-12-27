@@ -32,8 +32,10 @@ test('kinds: wide US lanes, alleys 6-7 m, dirt roads 7 m+, every band adds up', 
     assert.ok(Math.abs(s.bands[0].o0 + s.width / 2) < 1e-9 && Math.abs(s.bands[s.bands.length - 1].o1 - s.width / 2) < 1e-9, k + ' centred');
     const lanes = s.bands.filter(b => b.type === 'lane');
     assert.ok(lanes.length >= 1, k + ' has lanes');
-    if (!['alley', 'dirt', 'gravel'].includes(k)) for (const l of lanes) assert.ok(l.w >= 3.6 && l.w <= 3.7, `${k}: lane ${l.w} m is a US lane width`);
+    if (!['alley', 'dirt', 'gravel', 'path'].includes(k))   // a path's two halves are walking / cycling room, not traffic lanes
+      for (const l of lanes) assert.ok(l.w >= 3.6 && l.w <= 3.7, `${k}: lane ${l.w} m is a US lane width`);
   }
+  const path = section('path'); assert.ok(path.width >= 3 && path.width <= 5, 'a paved path 3-5 m');
   const alley = section('alley').width; assert.ok(alley >= 6 && alley <= 7, 'alley ' + alley);
   assert.ok(section('dirt').width >= 7, 'dirt road ' + section('dirt').width);
   for (const n of [2, 3, 4]) assert.equal(section('freeway', n).lanes.filter(l => l.dir > 0).length, n, 'freeway lanes each way ' + n);

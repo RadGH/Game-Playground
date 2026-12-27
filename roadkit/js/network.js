@@ -26,7 +26,11 @@ const r4 = v => Math.round(v * 1e4) / 1e4;
 const SURFACE = new Set(['ground', 'cut', 'fill']);
 
 export function createRoadNetwork(json = null, { groundAt = () => 0, waterAt = () => false } = {}) {
-  const nodes = new Map(), edges = new Map();
+  // the legs at each node are indexed once per change of the edges (a network built from map data has thousands of
+  // edges: legs() scanning all of them for every node was the slow part of sync)
+  let legIndex = null;
+  class EdgeMap extends Map { set(k, v) { legIndex = null; return super.set(k, v); } delete(k) { legIndex = null; return super.delete(k); } }
+  const nodes = new Map(), edges = new EdgeMap();
   let next = { node: 1, edge: 1 };
   const net = { version: 0, groundAt, waterAt };
 
@@ -69,8 +73,9 @@ export function createRoadNetwork(json = null, { groundAt = () => 0, waterAt = (
   }
   /** Every road end at a node, outward heading first. */
   function legs(nodeId) {
+    if (!legIndex) { legIndex = new Map(); for (const e of edges.values()) for (const id of e.a === e.b ? [e.a] : [e.a, e.b]) { let l = legIndex.get(id); if (!l) legIndex.set(id, l = []); l.push(e); } }
     const out = [];
-    for (const e of edges.values()) {
+    for (const e of legIndex.get(nodeId) || []) {
       if (e.a === nodeId) out.push({ edge: e.id, end: 'a', h: e.pts[0].heading, kind: e.kind, sec: e.sec, off: e.offA, e });
       if (e.b === nodeId) out.push({ edge: e.id, end: 'b', h: wrapPi(e.pts[e.pts.length - 1].heading + Math.PI), kind: e.kind, sec: e.sec, off: e.offB, e });
     }

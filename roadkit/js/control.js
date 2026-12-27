@@ -14,6 +14,7 @@ const rank = lg => kindOf(lg.kind).rank;
 export function autoControl(legs, type = 'junction') {
   if (type === 'roundabout') return 'roundabout';
   if (legs.length < 3) return 'none';
+  if (legs.some(l => rank(l) < 0)) return 'none';             // paths (rank −1) meet without signs or signals
   // the through road (the best-ranked straight pair) against the best of the rest
   const major = majorLegs(legs);
   const top = Math.min(...[...major].map(i => rank(legs[i])));

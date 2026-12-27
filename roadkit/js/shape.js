@@ -6,6 +6,8 @@
 //                                            S.portals → [{ x, z, y, h, dir, L, R, top }] tunnel mouths (dir +1: the tube runs on
 //                                            along h; L / R the opening's offsets, top its height over the road)
 //   const Q = surfaceQuery(net, groundAt)    Q.at(x, z) → { y, on: 'road'|'walk'|'ground', edge?, s?, o? }  (the top surface)
+//                                            Q.at(x, z, nearY) → the surface nearest a walker / car at height nearY (under an
+//                                            overpass you stay on the road below; on the deck you stay on the deck)
 //                                            Q.near(x, z, r) → edges whose samples are within r
 const SURF = new Set(['ground', 'cut', 'fill']);
 const CELL = 16;
@@ -101,7 +103,7 @@ export function surfaceQuery(net, groundAt, { geos = null } = {}) {
       grid.get(k).push([e, i]);
     }
   }
-  function at(x, z) {
+  function at(x, z, nearY = null) {
     const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL);
     let best = null;
     for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {
@@ -115,12 +117,15 @@ export function surfaceQuery(net, groundAt, { geos = null } = {}) {
         if (d > e.sec.half + 0.3) continue;
         const y = e.ys[i] + (e.ys[i + 1] - e.ys[i]) * t;
         // prefer the highest deck under the point (an overpass over a road)
-        if (!best || y > best.y + 1 || (Math.abs(y - best.y) <= 1 && d < best.d)) {
+        const better = !best ? true : nearY != null ? (Math.abs(y - nearY) + 0.05 * d < Math.abs(best.y - nearY) + 0.05 * best.d) : (y > best.y + 1 || (Math.abs(y - best.y) <= 1 && d < best.d));
+        if (better) {
           const L = Math.sqrt(L2) || 1, o = (-(vz) * (x - px) + vx * (z - pz)) / L;
           best = { y, d, edge: e, s: a.s + (b.s - a.s) * t, o, span: e.kinds[i] };
         }
       }
     }
+    // under a bridge with nothing but ground below: the ground, not the deck overhead
+    if (best && nearY != null && best.span === 'bridge') { const g = groundAt(x, z); if (Math.abs(g - nearY) + 0.5 < Math.abs(best.y - nearY)) best = null; }
     // nodes (junction pads)
     if (best) {
       const band = best.edge.sec.bands.find(b => best.o >= b.o0 && best.o <= b.o1);

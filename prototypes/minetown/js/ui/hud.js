@@ -95,10 +95,10 @@ export function createHud(app) {
   const stick = createStick(el.stick, { radius: e => Math.max(34, e.clientWidth * 0.36), dead: [0.3, 0.3], onMove: (x, y) => { app.input.stick.x = Math.abs(x) > 0.3 ? Math.sign(x) : 0; app.input.stick.y = Math.abs(y) > 0.42 ? Math.sign(y) : 0; if (x || y) { app.input.setDevice('touch'); app.view.follow(); } } });
   freshTouchReset(el.hud, () => stick.reset());
 
-  H.show = mode => { el.title.hidden = mode !== 'title'; el.hud.hidden = mode !== 'play'; document.body.dataset.mode = mode; if (mode === 'title') H.title(); };
+  H.show = mode => { el.title.hidden = mode !== 'title'; el.hud.hidden = mode !== 'play'; document.body.dataset.mode = mode; if (mode === 'title') H.titleScreen(); };
   H.setDevice = d => { H.dev = d; document.body.dataset.device = d; const hints = HINTS[d === 'mouse' ? 'keys' : d] || {}; root.querySelectorAll('[data-hint]').forEach(k => { const t = hints[k.dataset.hint] || ''; k.textContent = t; k.hidden = !t; }); H.traySig = ''; };
   H.newsDot = n => { const d = $('[data-newsdot]'); if (d) d.hidden = !n; };
-  H.title = () => {
+  H.titleScreen = () => {
     const g = app.saves.game(), cont = $('[data-act="continue"]'), box = $('[data-save]');
     cont.hidden = !g; box.hidden = !g;
     if (g) { const built = Object.keys(g.town.built || {}).length, secs = Math.round(g.stats?.played || 0), era = app.D.town.eras[Math.max(0, app.D.town.projects.reduce((e, p) => (p.era && g.town.built[p.key] ? Math.max(e, p.era) : e), 1) - 1)];

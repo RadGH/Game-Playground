@@ -931,6 +931,24 @@
       ]
     },
     {
+      "id": "dighaul",
+      "group": "prototypes",
+      "title": "Dig and Haul",
+      "href": "prototypes/dighaul/",
+      "folder": "prototypes/dighaul",
+      "summary": "Drive a digging machine and build the rig that gets the ore home. Digging is easy: run into rock and it drills out. There is no bag: ore drops as lumps that fall, heap and spill, and they only count when they reach HQ. Belts, bucket lifts that are only so tall, chutes, hoppers, sorters, splitters and tubes; a signal you extend with relays; five layers with their own hauling trouble (gravel, wet clay, hot rock, great hollows). Big tiles, a cut-away look. No fighting.",
+      "status": "prototype",
+      "statusNote": "Round 0",
+      "date": "2026-12-26",
+      "isNew": true,
+      "tags": [
+        "digging",
+        "logistics",
+        "physics",
+        "phone"
+      ]
+    },
+    {
       "id": "chimneylight",
       "group": "prototypes",
       "title": "Chimneylight",

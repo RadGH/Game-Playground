@@ -45,7 +45,7 @@ export function createInput({ canvas, app }) {
     if (!play() || e.type !== 'pointerup') return;
     const c = app.view.cellAt(e.clientX, e.clientY), tap = p.moved <= 10;
     if (p.button === 2) { if (tap && app.build.on) app.removeAt(c); return; }
-    if (painting()) { if (stroke && !stroke.n && tap) app.buildAt(c, 'tap'); if (e.pointerType === 'touch') app.hover(-1); return; }
+    if (painting()) { if (stroke && !stroke.n && tap) app.buildAt(c, 'tap'); if (e.pointerType === 'touch' && performance.now() - (app.refused || 0) > 300) app.hover(-1); return; }
     if (tap) app.tapCell(c);
   };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('lostpointercapture', up);

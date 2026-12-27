@@ -58,14 +58,15 @@ for (const tag of (arg('--only') ? [arg('--only')] : ['desktop', 'phone', 'webki
     await page.waitForTimeout(300);
     check(await page.evaluate(r => [16, 17, 18].every(x => { const o = window.gameEye.app.sim.S.objs.get(r * 44 + x); return o && o.id === 1 && o.dir === 1; }), row), `${tag}: a ${wk ? 'row of taps' : 'drag'} laid a belt run to the right`);
     await shot('04-build-belt');
+    if (phone) { await page.evaluate(() => { const v = window.gameEye.app.view; v.pan(-2.6 * v.cam.zoom, 2 * v.cam.zoom); }); await page.waitForTimeout(300); }   // (a player drags the picture across with Move or two fingers)
     await page.click('[data-tool="lift"]'); await page.waitForTimeout(250);
     for (let y = row; y >= G - 1; y--) await tap(19, y);
     await page.click('[data-tool="belt"]'); await page.waitForTimeout(200); await tap(20, G - 1);
     await page.click('[data-tool="rail"]'); await page.waitForTimeout(200); for (let y = row; y >= G - 1; y--) await tap(19, y);
     s = await eye(page); check(s.lifts === 1 && s.pieces >= 9, `${tag}: taps placed a lift up the shaft and a belt to the intake (${s.pieces} pieces)`);
     // a refused place says why
-    await page.click('[data-tool="belt"]'); await tap(12, row);
-    check(await page.evaluate(() => /rock|drill/i.test(document.querySelector('[data-ghosttip]').textContent + (document.querySelector('.uk-toast')?.textContent || ''))), `${tag}: a place in rock is refused with the reason`);
+    await page.click('[data-tool="belt"]'); await tap(17, row + 1);
+    check(await page.evaluate(() => /rock|drill/i.test(document.querySelector('[data-ghosttip]').textContent)), `${tag}: a place in rock is refused with the reason`);
     await shot('05-build-line');
     await page.click('.dh-done'); await page.waitForTimeout(600);
     await page.evaluate(() => window.gameEye.app.advance(4)); await page.waitForTimeout(900); await shot('06-riding');

@@ -150,12 +150,11 @@ async function boot() {
     else { const r = app.sim.rig.canPlace(B.tool, c, dirFor(B.tool)); view.ghost = { key: B.tool, c, dir: dirFor(B.tool), ok: r.ok, why: r.why }; }
     hud.tip();
   };
-  let whyAt = 0;
   app.buildAt = (c, how) => {
     const B = app.build; if (c < 0 || !B.tool) return false;
     if (B.tool === 'remove') return app.removeAt(c, how === 'drag');
     const r = app.sim.rig.canPlace(B.tool, c, dirFor(B.tool));
-    if (!r.ok) { if (how !== 'drag' && r.why && performance.now() - whyAt > 900) { whyAt = performance.now(); toast(r.why, 'bad', 2800); } app.hover(c); return false; }
+    if (!r.ok) { app.hover(c); app.refused = performance.now(); if (how !== 'drag') audio.play('ui.error', { gain: 0.35 }); return false; }   // (the line over the picture says why)
     app.sim.act('place', B.tool, c, dirFor(B.tool)); if (how !== 'drag') app.hover(c); return true;
   };
   /** A drag from one tile to the next lays a run. A belt, chute or tube takes the way of the drag; a lift goes up. */

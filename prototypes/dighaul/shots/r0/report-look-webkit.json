@@ -1,0 +1,117 @@
+{
+ "checks": [
+  {
+   "ok": true,
+   "what": "webkit: the title offers a new claim"
+  },
+  {
+   "ok": true,
+   "what": "webkit: big tiles: 7.5 across, 12.8 down"
+  },
+  {
+   "ok": true,
+   "what": "webkit: driving down drilled 3 tiles (9 m)"
+  },
+  {
+   "ok": true,
+   "what": "webkit: the seam is drilled: 13 lumps lie on the floor, none count yet"
+  },
+  {
+   "ok": true,
+   "what": "webkit: no bag anywhere on screen or in the machine"
+  },
+  {
+   "ok": true,
+   "what": "webkit: Build opens the tray with its pieces"
+  },
+  {
+   "ok": true,
+   "what": "webkit: a row of taps laid a belt run to the right"
+  },
+  {
+   "ok": true,
+   "what": "webkit: taps placed a lift up the shaft and a belt to the intake (9 pieces)"
+  },
+  {
+   "ok": true,
+   "what": "webkit: a place in rock is refused with the reason"
+  },
+  {
+   "ok": true,
+   "what": "webkit: the line brought 13 lumps home (201 credits)"
+  },
+  {
+   "ok": true,
+   "what": "webkit: a tap on the lift opens its card"
+  },
+  {
+   "ok": true,
+   "what": "webkit: HQ machine: 11 rows, none squashed (smallest 89 px), no sideways scroll"
+  },
+  {
+   "ok": true,
+   "what": "webkit: HQ rig: 11 rows, none squashed (smallest 91 px), no sideways scroll"
+  },
+  {
+   "ok": true,
+   "what": "webkit: HQ range: 3 rows, none squashed (smallest 111 px), no sideways scroll"
+  },
+  {
+   "ok": true,
+   "what": "webkit: HQ stock: 10 rows, none squashed (smallest 64 px), no sideways scroll"
+  },
+  {
+   "ok": true,
+   "what": "webkit: Buy bought the drill motor"
+  },
+  {
+   "ok": true,
+   "what": "webkit: Build raised HQ to its second stage"
+  },
+  {
+   "ok": true,
+   "what": "webkit: map fits the width"
+  },
+  {
+   "ok": true,
+   "what": "webkit: menu fits the width"
+  },
+  {
+   "ok": true,
+   "what": "webkit: settings fits the width"
+  },
+  {
+   "ok": true,
+   "what": "webkit: graphics fits the width"
+  },
+  {
+   "ok": true,
+   "what": "webkit: a Graphics switch turns the glow off and the preset to Custom"
+  },
+  {
+   "ok": true,
+   "what": "webkit: the frame-time readout shows"
+  },
+  {
+   "ok": true,
+   "what": "webkit: help fits the width"
+  },
+  {
+   "ok": true,
+   "what": "webkit: after a reload the title offers Carry on, with the claim's numbers"
+  },
+  {
+   "ok": true,
+   "what": "webkit: the same claim came back (13 home, 9 pieces, stage 2)"
+  },
+  {
+   "ok": true,
+   "what": "no errors on the page (0)"
+  }
+ ],
+ "errors": [],
+ "webkit-frame": {
+  "mid": 72,
+  "p95": 96
+ }
+}

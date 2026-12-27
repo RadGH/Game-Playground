@@ -27,7 +27,7 @@ export function createView(canvas, { D, reserve = () => ({ top: 0, bottom: 0 }) 
     const res = V.gfx.res; tex = []; texBack = []; texDim = [];
     for (const r of D.rocks) { if (!r) continue; const t = rockTexture(r, res); tex[r.id] = t;
       const shade = (a, col) => { const c = mk(t.width, t.height), q = c.getContext('2d'); q.drawImage(t, 0, 0); q.fillStyle = col; q.globalAlpha = a; q.fillRect(0, 0, c.width, c.height); return c; };
-      texBack[r.id] = shade(0.66, '#0b0d16'); texDim[r.id] = shade(0.42, '#10121c'); }
+      texBack[r.id] = shade(0.54, '#0e111c'); texDim[r.id] = shade(0.36, '#10121c'); }
     sprites = D.lumps.map(l => (l ? [0, 1, 2, 3].map(v => lumpSprite(l, v, 48)) : null));
     chunks.clear();
   }
@@ -57,7 +57,7 @@ export function createView(canvas, { D, reserve = () => ({ top: 0, bottom: 0 }) 
       const path = () => { q.beginPath(); q.moveTo(dx + rNW, dy); q.lineTo(dx + res - rNE, dy); if (rNE) q.arcTo(dx + res, dy, dx + res, dy + rNE, rNE); else q.lineTo(dx + res, dy); q.lineTo(dx + res, dy + res - rSE); if (rSE) q.arcTo(dx + res, dy + res, dx + res - rSE, dy + res, rSE); else q.lineTo(dx + res, dy + res); q.lineTo(dx + rSW, dy + res); if (rSW) q.arcTo(dx, dy + res, dx, dy + res - rSW, rSW); else q.lineTo(dx, dy + res); q.lineTo(dx, dy + rNW); if (rNW) q.arcTo(dx, dy, dx + rNW, dy, rNW); else q.lineTo(dx, dy); q.closePath(); };
       q.save(); if (round) { path(); q.clip(); }
       q.drawImage(seen ? tex[t] : texDim[t], sxT, syT, res, res, dx, dy, res, res);
-      const tint = hash2(x, y, 5); q.fillStyle = tint < 0.5 ? `rgba(0,0,0,${(0.5 - tint) * 0.16})` : `rgba(255,255,255,${(tint - 0.5) * 0.1})`; q.fillRect(dx, dy, res, res);
+      const tint = hash2(x, y, 5); q.fillStyle = tint < 0.5 ? `rgba(0,0,0,${(0.5 - tint) * 0.08})` : `rgba(255,255,255,${(tint - 0.5) * 0.05})`; q.fillRect(dx, dy, res, res);
       if (seen && S.ore[cell]) drawOre(q, D.lumps[S.ore[cell]], S.rich[cell], dx, dy, res, cell * 31 + 7);
       // the cut faces: a dark crust on every open side, a lit lip on floors
       const edge = (x0, y0, x1, y1, rx, ry, rw, rh, a) => { const g = q.createLinearGradient(dx + x0 * res, dy + y0 * res, dx + x1 * res, dy + y1 * res); g.addColorStop(0, `rgba(0,0,0,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = g; q.fillRect(dx + rx * res, dy + ry * res, rw * res, rh * res); };
@@ -77,7 +77,7 @@ export function createView(canvas, { D, reserve = () => ({ top: 0, bottom: 0 }) 
     }
     if (V.gfx.detail && cy * CH + CH > G) {   // bands of strata across the whole cut, drawn only where there is ground
       q.save(); q.globalCompositeOperation = 'source-atop'; q.lineWidth = 2.5 * u;
-      for (let band = Math.floor((cy * CH - 1) / 1.7); band * 1.7 < cy * CH + CH + 1; band++) { const by = band * 1.7 + 0.4; if (by < G + 0.6) continue; q.strokeStyle = band % 3 ? 'rgba(0,0,0,.13)' : 'rgba(255,255,255,.07)'; q.beginPath(); for (let k = 0; k <= CH * 4; k++) { const wx = cx * CH + k / 4, wy = by + Math.sin(wx * 0.37 + band * 1.3) * 0.32 + Math.sin(wx * 0.11 + band) * 0.5; q.lineTo(k / 4 * res, (wy - cy * CH) * res); } q.stroke(); }
+      for (let band = Math.floor((cy * CH - 1) / 1.7); band * 1.7 < cy * CH + CH + 1; band++) { const by = band * 1.7 + 0.4; if (by < G + 0.6) continue; q.strokeStyle = band % 3 ? 'rgba(0,0,0,.2)' : 'rgba(255,255,255,.1)'; q.beginPath(); for (let k = 0; k <= CH * 4; k++) { const wx = cx * CH + k / 4, wy = by + Math.sin(wx * 0.37 + band * 1.3) * 0.32 + Math.sin(wx * 0.11 + band) * 0.5; q.lineTo(k / 4 * res, (wy - cy * CH) * res); } q.stroke(); }
       q.restore();
     }
     return c;

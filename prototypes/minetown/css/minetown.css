@@ -106,7 +106,7 @@ body[data-device="touch"] .mt-recentre { bottom: calc(170px + var(--mt-safe-b) +
 .mt-tip span { color: var(--mt-ink); opacity: .92; }
 .mt-tip .mt-bad { color: var(--mt-bad); opacity: 1; font-weight: 600; }
 
-.mt-banner { position: fixed; left: 50%; top: 24%; transform: translate(-50%, -50%); z-index: 40; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 28px; border-radius: 18px; background: rgba(28, 22, 17, .92); border: 1px solid var(--mt-accent); text-align: center; max-width: min(520px, 88vw); pointer-events: none; animation: mt-in .5s ease-out; transition: opacity .7s; }
+.mt-banner { position: fixed; left: 50%; top: 42%; transform: translate(-50%, -50%); z-index: 40; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 28px; border-radius: 18px; background: rgba(28, 22, 17, .92); border: 1px solid var(--mt-accent); text-align: center; max-width: min(520px, 88vw); pointer-events: none; animation: mt-in .5s ease-out; transition: opacity .7s; }
 .mt-banner.out { opacity: 0; }
 .mt-banner b { font: 700 34px 'Barlow Condensed', sans-serif; color: var(--mt-accent); letter-spacing: .03em; }
 .mt-banner span { font-size: 15px; }

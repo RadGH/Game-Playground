@@ -1,0 +1,73 @@
+{
+ "checks": [
+  {
+   "ok": true,
+   "what": "desktop: the title offers a new mine"
+  },
+  {
+   "ok": true,
+   "what": "desktop: S held dug down (4 tiles, 8 m)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: workings dug (22 tiles), 6 in the bag"
+  },
+  {
+   "ok": true,
+   "what": "desktop: Build opens the tray with its pieces"
+  },
+  {
+   "ok": true,
+   "what": "desktop: a click placed a ladder"
+  },
+  {
+   "ok": true,
+   "what": "desktop: Town, orders: 3 rows, none squashed, no sideways scroll"
+  },
+  {
+   "ok": true,
+   "what": "desktop: Town, projects: 2 rows, none squashed, no sideways scroll"
+  },
+  {
+   "ok": true,
+   "what": "desktop: Town, works: 1 rows, none squashed, no sideways scroll"
+  },
+  {
+   "ok": true,
+   "what": "desktop: Town, outfit: 14 rows, none squashed, no sideways scroll"
+  },
+  {
+   "ok": true,
+   "what": "desktop: Town, yard: 7 rows, none squashed, no sideways scroll"
+  },
+  {
+   "ok": true,
+   "what": "desktop: the menu has every row"
+  },
+  {
+   "ok": true,
+   "what": "desktop: the Steam works opens the Steam Years with a banner"
+  },
+  {
+   "ok": true,
+   "what": "desktop: a controller walks the miner (68.5 to 70.88), Y opens Build, B closes it"
+  },
+  {
+   "ok": true,
+   "what": "desktop: after a reload the title offers Carry on"
+  },
+  {
+   "ok": true,
+   "what": "desktop: the saved mine came back (22 tiles dug)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: no sideways scroll"
+  },
+  {
+   "ok": true,
+   "what": "no page errors (0)"
+  }
+ ],
+ "errors": []
+}

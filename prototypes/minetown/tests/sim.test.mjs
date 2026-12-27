@@ -330,3 +330,11 @@ test('the same seed and the same play give the same mine; a save loads back exac
   assert.equal(c.S.miner.x, a.S.miner.x); assert.equal(c.S.stats.dug, a.S.stats.dug);
   void N; void REST;
 });
+
+test('what a button did between two steps is reported with the next step (so it is seen, heard and saved)', () => {
+  const sim = newSim(); room(sim, 60, 40, 62, 40); rich(sim);
+  sim.act('place', 'ladder', at(61, 40)); sim.act('upgrade', 'bag'); sim.K.stockAdd('stone', 5); sim.act('sell', 'stone', 5);
+  const types = sim.step().map(e => e.type);
+  for (const t of ['placed', 'upgraded', 'coins']) assert.ok(types.includes(t), `${t} came out with the step`);
+  assert.ok(!sim.step().some(e => e.type === 'placed'), 'and only once');
+});

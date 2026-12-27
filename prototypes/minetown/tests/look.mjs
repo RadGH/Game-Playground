@@ -68,6 +68,17 @@ for (const tag of (arg('--only') ? [arg('--only')] : ['phone', 'desktop'])) {
       await page.evaluate(() => { window.gameEye.app.windows.closeAll(); window.gameEye.app.act('graphics'); }); await page.waitForTimeout(400); await shot('graphics');
       await page.evaluate(() => { window.gameEye.app.windows.closeAll(); window.gameEye.app.act('help'); }); await page.waitForTimeout(500); await shot('help');
       await page.evaluate(() => window.gameEye.app.windows.closeAll());
+      // an era gate: the banner shows once no window is open
+      await page.evaluate(() => { const A = window.gameEye.app, t = A.sim.S.town; for (const k of ['brick', 'copperbar', 'stone', 'coal']) A.sim.K.stockAdd(k, 80); t.coins += 900; A.sim.act('project', 'smelter'); A.sim.act('project', 'steamworks'); });
+      await page.waitForSelector('.mt-banner', { timeout: 8000 }).catch(() => {}); check(await page.evaluate(() => /Steam Years/.test(document.querySelector('.mt-banner')?.textContent || '') && window.gameEye.state().era === 2), `${tag}: the Steam works opens the Steam Years with a banner`); await shot('era-banner');
+      if (!phone) {   // a controller: the left stick walks, Y opens Build, B closes it
+        await page.evaluate(() => { const pad = { index: 0, axes: [1, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }; window.__pad = pad; navigator.getGamepads = () => [pad]; const A = window.gameEye.app, S = A.sim.S; S.miner.x = 68.5; S.miner.y = 16; S.miner.vy = 0; });
+        const x0 = (await eye(page)).miner.x; await page.waitForTimeout(700); const x1 = (await eye(page)).miner.x;
+        await page.evaluate(() => { window.__pad.axes[0] = 0; window.__pad.buttons[3] = { pressed: true, value: 1 }; }); await page.waitForTimeout(300); const b1 = (await eye(page)).build;
+        await page.evaluate(() => { window.__pad.buttons[3] = { pressed: false, value: 0 }; window.__pad.buttons[1] = { pressed: true, value: 1 }; }); await page.waitForTimeout(300); const b2 = (await eye(page)).build;
+        await page.evaluate(() => { navigator.getGamepads = () => []; });
+        check(x1 > x0 + 0.8 && b1 === 'on' && b2 === null, `${tag}: a controller walks the miner (${x0} to ${x1}), Y opens Build, B closes it`);
+      }
       // it saved, and the save loads
       await page.evaluate(() => window.gameEye.app.saveGame()); const dug = (await eye(page)).dug;
       await page.reload({ waitUntil: 'domcontentloaded' }); await page.waitForFunction(() => window.gameEye?.state().mode === 'title', null, { timeout: 180000 }); await page.waitForTimeout(800); await shot('title-save');

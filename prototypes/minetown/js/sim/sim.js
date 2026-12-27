@@ -353,13 +353,13 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
 
   // ---- one step
   function step() {
-    S.ev = []; S.tick++; S.time += DT; S.stats.played += DT;
+    S.tick++; S.time += DT; S.stats.played += DT;                 // (what the buttons did since the last step is reported with this step)
     stepMiner(DT);
     K.stepMachines(DT);
     stepItems(DT);
     K.stepHazards(DT);
     K.stepTown(DT);
-    return S.ev;
+    const out = S.ev; S.ev = []; return out;
   }
 
   function serialize() {

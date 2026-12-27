@@ -241,8 +241,11 @@ export function winchMesh(tex) {
 }
 
 /** The line a building has to come below: a glowing frame at that height on four thin posts. */
-export function goalFrame(bounds, line, tex) {
-  const g = new THREE.Group(), m = 1.2, x0 = bounds.min[0] - m, x1 = bounds.max[0] + m, z0 = bounds.min[2] - m, z1 = bounds.max[2] + m;
+// (R6, owner #332: "not clear which building is the middle building or where boundaries are": a side shared with a
+// neighbour — a party wall — gets its line just inside the wall instead of out in the street, so two houses' frames
+// never cross; `margins` = [x-, x+, z-, z+] in metres)
+export function goalFrame(bounds, line, tex, margins = [1.2, 1.2, 1.2, 1.2]) {
+  const g = new THREE.Group(), x0 = bounds.min[0] - margins[0], x1 = bounds.max[0] + margins[1], z0 = bounds.min[2] - margins[2], z1 = bounds.max[2] + margins[3];
   const mat = new THREE.MeshBasicMaterial({ color: 0xffb020, transparent: true, opacity: 0.9, toneMapped: false }), thin = new THREE.MeshBasicMaterial({ color: 0xffb020, transparent: true, opacity: 0.28 });
   const curtain = new THREE.MeshBasicMaterial({ color: 0xffb020, transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false });
   const bar = (x, y, z, sx, sy, sz, mm = mat) => { const b = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mm); b.position.set(x, y, z); g.add(b); };
@@ -252,11 +255,60 @@ export function goalFrame(bounds, line, tex) {
   const top = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, z1 - z0).rotateX(-Math.PI / 2), curtain); top.position.set((x0 + x1) / 2, line, (z0 + z1) / 2); top.renderOrder = 15; g.add(top);
   return { group: g, pulse(t) { mat.opacity = 0.62 + 0.38 * Math.sin(t * 2.4) ** 2; curtain.opacity = 0.04 + 0.07 * Math.sin(t * 2.4) ** 2; }, setMet(on) { const c = on ? 0x4be08a : 0xffb020; mat.color.setHex(c); thin.color.setHex(c); curtain.color.setHex(c); }, dispose() { g.traverse(o => o.geometry?.dispose()); mat.dispose(); thin.dispose(); curtain.dispose(); } };
 }
-/** A building to keep: a green outline on the ground round it. */
-export function keepFrame(bounds, { wreck = false } = {}) {
-  const g = new THREE.Group(), m = 0.8, x0 = bounds.min[0] - m, x1 = bounds.max[0] + m, z0 = bounds.min[2] - m, z1 = bounds.max[2] + m;
+/** A building to keep (green) or to bring down (amber): a wide line on the ground round it and, for a building
+ *  (`height` > 0), thin posts at its corners up to its top with a rim there, so which block is which reads from any side
+ *  (R6). `margins` as goalFrame's. */
+export function keepFrame(bounds, { wreck = false, margins = [0.8, 0.8, 0.8, 0.8], height = 0 } = {}) {
+  const g = new THREE.Group(), x0 = bounds.min[0] - margins[0], x1 = bounds.max[0] + margins[1], z0 = bounds.min[2] - margins[2], z1 = bounds.max[2] + margins[3];
   const mat = new THREE.MeshBasicMaterial({ color: wreck ? 0xffb020 : 0x4be08a, transparent: true, opacity: 0.85, toneMapped: false });
-  const bar = (x, z, sx, sz) => { const b = new THREE.Mesh(new THREE.BoxGeometry(sx, 0.06, sz), mat); b.position.set(x, 0.05, z); g.add(b); };
-  bar((x0 + x1) / 2, z0, x1 - x0, 0.14); bar((x0 + x1) / 2, z1, x1 - x0, 0.14); bar(x0, (z0 + z1) / 2, 0.14, z1 - z0); bar(x1, (z0 + z1) / 2, 0.14, z1 - z0);
-  return { group: g, pulse(t) { mat.opacity = 0.55 + 0.45 * Math.sin(t * 2.4) ** 2; }, setMet(ok) { mat.color.setHex(ok ? 0x4be08a : wreck ? 0xffb020 : 0xff5a4a); }, dispose() { g.traverse(o => o.geometry?.dispose()); mat.dispose(); } };
+  const thin = new THREE.MeshBasicMaterial({ color: wreck ? 0xffb020 : 0x4be08a, transparent: true, opacity: 0.45, toneMapped: false, depthWrite: false });
+  const box = (x, y, z, sx, sy, sz, mm) => { const b = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mm); b.position.set(x, y, z); g.add(b); };
+  const w = 0.32;                                                     // (wide enough to read on a phone from across the site)
+  box((x0 + x1) / 2, 0.05, z0, x1 - x0 + w, 0.06, w, mat); box((x0 + x1) / 2, 0.05, z1, x1 - x0 + w, 0.06, w, mat); box(x0, 0.05, (z0 + z1) / 2, w, 0.06, z1 - z0, mat); box(x1, 0.05, (z0 + z1) / 2, w, 0.06, z1 - z0, mat);
+  if (height > 0.5) {
+    const top = height + 0.15, t = 0.08;
+    for (const [x, z] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1]]) box(x, top / 2, z, t, top, t, thin);
+    box((x0 + x1) / 2, top, z0, x1 - x0, t, t, thin); box((x0 + x1) / 2, top, z1, x1 - x0, t, t, thin); box(x0, top, (z0 + z1) / 2, t, t, z1 - z0, thin); box(x1, top, (z0 + z1) / 2, t, t, z1 - z0, thin);
+  }
+  const base = wreck ? 0xffb020 : 0x4be08a;
+  return { group: g, pulse(tm) { const k = Math.sin(tm * 2.4) ** 2; mat.opacity = 0.55 + 0.45 * k; thin.opacity = 0.3 + 0.25 * k; }, setMet(ok) { const c = ok ? 0x4be08a : wreck ? base : 0xff5a4a; mat.color.setHex(c); thin.color.setHex(c); }, dispose() { g.traverse(o => o.geometry?.dispose()); mat.dispose(); thin.dispose(); } };
+}
+
+/** The site's edge (R6, owner #332): yellow and black tape painted on the ground just inside the kerb, and SITE EDGE
+ *  painted beside it on every side. Rubble beyond it is off the site (the clean-up bonus, rules/score.js offSite).
+ *  The words turn each frame (`face(camera)`) so they read the right way up from where the camera is, and fade on the
+ *  sides that run toward the camera (they could not be read there). Unlit paint (toneMapped off) so it reads at night. */
+export function siteEdge(half) {
+  const g = new THREE.Group(), e = half - 0.7;
+  const tc = document.createElement('canvas'); tc.width = 128; tc.height = 32; const tx = tc.getContext('2d');
+  tx.fillStyle = '#16181b'; tx.fillRect(0, 0, 128, 32); tx.fillStyle = '#ffc21a';
+  for (let i = -2; i < 8; i++) { tx.beginPath(); tx.moveTo(i * 32, 32); tx.lineTo(i * 32 + 16, 32); tx.lineTo(i * 32 + 32, 0); tx.lineTo(i * 32 + 16, 0); tx.closePath(); tx.fill(); }
+  const tape = new THREE.CanvasTexture(tc); tape.wrapS = THREE.RepeatWrapping; tape.colorSpace = THREE.SRGBColorSpace; tape.anisotropy = 4;
+  const len = e * 2 + 0.5, wide = 0.55; tape.repeat.set(len / (wide * 4), 1);
+  const tapeMat = new THREE.MeshBasicMaterial({ map: tape, toneMapped: false, color: 0xd8d8d8, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false });
+  const plane = new THREE.PlaneGeometry(len, wide).rotateX(-Math.PI / 2);
+  for (const [x, z, r] of [[0, -e, 0], [0, e, 0], [-e, 0, Math.PI / 2], [e, 0, Math.PI / 2]]) { const m = new THREE.Mesh(plane, tapeMat); m.position.set(x, 0.035, z); m.rotation.y = r; m.renderOrder = 2; g.add(m); }
+  const wc = document.createElement('canvas'); wc.width = 512; wc.height = 128; const wx = wc.getContext('2d');
+  wx.font = '700 92px "Barlow Condensed", "Arial Narrow", sans-serif'; wx.textAlign = 'center'; wx.textBaseline = 'middle'; wx.fillStyle = '#ffd24a'; wx.fillText('SITE EDGE', 256, 68);
+  const words = new THREE.CanvasTexture(wc); words.colorSpace = THREE.SRGBColorSpace; words.anisotropy = 4;
+  const wordMat = [];
+  const sides = [[0, -1], [0, 1], [-1, 0], [1, 0]].map(([nx, nz]) => {
+    const mat = new THREE.MeshBasicMaterial({ map: words, transparent: true, toneMapped: false, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }); wordMat.push(mat);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(9, 2.25).rotateX(-Math.PI / 2), mat); m.renderOrder = 3;
+    const d = e - 2.2; m.position.set(nx * d, 0.04, nz * d); g.add(m);
+    return { m, mat, nx, nz };
+  });
+  return {
+    group: g,
+    face(camera) {
+      for (const S of sides) {
+        const dx = S.m.position.x - camera.position.x, dz = S.m.position.z - camera.position.z, l = Math.hypot(dx, dz) || 1;
+        const along = S.nx === 0 ? Math.abs(dx / l) : Math.abs(dz / l);     // looking along this side's line: the words are edge-on
+        S.mat.opacity = Math.max(0, Math.min(0.9, (1 - along) * 1.6 - 0.2));
+        // (letters' tops point away from the camera, the words run along the side)
+        if (S.nx === 0) S.m.rotation.y = dz > 0 ? Math.PI : 0; else S.m.rotation.y = dx > 0 ? -Math.PI / 2 : Math.PI / 2;
+      }
+    },
+    dispose() { plane.dispose(); tape.dispose(); tapeMat.dispose(); words.dispose(); for (const m of wordMat) m.dispose(); for (const S of sides) S.m.geometry.dispose(); },
+  };
 }

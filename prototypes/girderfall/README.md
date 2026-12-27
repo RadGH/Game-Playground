@@ -1,12 +1,36 @@
 # Girderfall
 
-**Status:** R5 built 2026-12-25 (not published: the lead publishes; the API part needs migration 008 deployed with it): **Act 2, "New Ground"** — 36 new jobs in six chapters (Old Town, Shipyard, Flyovers, Quarry and Mine, Downtown, Night Strip), 12 of them puzzles or challenges, each chapter ending in a finale and the last in a five-building strip at night; the Jobs list has an Act 1 / Act 2 switch (Act 2 opens after 10 Act 1 jobs). **Points and time** on every won job (stars, money left, speed against a par time, clean-up bonuses), a new leaderboard ranked by Score / Money / Time with This device and act totals, no board replays. **Camera views** for every machine and the tower crane (along the arm or jib, on the tool, cab, from above). A compact **job card** with Back and See details. **Graphics** settings (a preset and one switch per costly feature, a frame time readout). High-rise glass now breaks in a **wave**, and floor plates **break up** when a tower lands. Before: R4 (online leaderboards, replays that match), R3 (machines turn on the spot, North Stand), R2 (Customs House, explosives on every machine job), R1 (machines, chapters, skyscrapers).
+**Status:** R6 fixes built 2026-12-26 (owner #332, #333; not published): labels over every goal building in the job's words, outlines that meet at shared walls, the site edge painted on the ground, a one-line goal strip on phones (tap for the list), and bug report pictures that show the game (they were black). R5 built 2026-12-25 (not published: the lead publishes; the API part needs migration 008 deployed with it): **Act 2, "New Ground"** — 36 new jobs in six chapters (Old Town, Shipyard, Flyovers, Quarry and Mine, Downtown, Night Strip), 12 of them puzzles or challenges, each chapter ending in a finale and the last in a five-building strip at night; the Jobs list has an Act 1 / Act 2 switch (Act 2 opens after 10 Act 1 jobs). **Points and time** on every won job (stars, money left, speed against a par time, clean-up bonuses), a new leaderboard ranked by Score / Money / Time with This device and act totals, no board replays. **Camera views** for every machine and the tower crane (along the arm or jib, on the tool, cab, from above). A compact **job card** with Back and See details. **Graphics** settings (a preset and one switch per costly feature, a frame time readout). High-rise glass now breaks in a **wave**, and floor plates **break up** when a tower lands. Before: R4 (online leaderboards, replays that match), R3 (machines turn on the spot, North Stand), R2 (Customs House, explosives on every machine job), R1 (machines, chapters, skyscrapers).
 **Play:** http://localhost:8401/prototypes/girderfall/ on this PC (LAN http://192.168.1.111:8401/prototypes/girderfall/); live at https://games.radgh.com/girderfall/ once published.
 **Next:** deploy rgs-api migration 008 with this publish (`tools/deploy.sh update api`; the old board rows are converted, replays dropped); a real iPhone look at Act 2 and the Graphics switches; a new machine (a winch tractor that pulls walls and stacks over the way you want: Old Town and the Quarry suit it — see R5 below for why it is not in this round); the pile driver and cherry picker are still not built; then R1b in docs/PLAN.md. Checklist `agent/girderfall-checklist.md`.
 **Parked:** cloud saves (the shared account is used for the leaderboard only), ropes that wrap round corners (R2), a physical iPhone check (every browser check was Chromium at phone size on this PC), a real controller on the leaderboard (the window is plain buttons the UI Kit pad navigation walks; not pressed by a real pad).
 
 A 3D demolition game with real physics. Owner request, rulings and the round plan: [docs/PLAN.md](docs/PLAN.md); research:
 [docs/BRAINSTORM.md](docs/BRAINSTORM.md); tuning history: [docs/feel-log.md](docs/feel-log.md).
+
+## R6: owner bug reports #332, #333 (2026-12-26)
+
+- **#332 Party Wall:** "not clear which building is the middle building or where boundaries are". Every goal building has a
+  floating label in the job's words (`js/ui/screens.js S.tags`): "Middle house · bring down", "West house · keep safe"; amber
+  goes, green stays; name only on jobs with many targets and no keep-safe (Market Square). Labels never overlap (a later
+  one steps up, with a stem to its building), stay under the top bar, never take a tap, go quiet after the first bang /
+  once something falls / with the camera close, and a target that is down loses its label. Frames
+  (`render/props.js keepFrame / goalFrame`) got corner posts and a top rim; a side that touches another building is drawn
+  just inside the shared wall (`view.js sideMargins`), so neighbours' frames meet there. The site edge
+  (`props.js siteEdge`): yellow and black tape just inside the kerb and SITE EDGE painted beside it, turned to read from
+  the camera. Audit: the 25 jobs (Act 1 + 2) whose briefs say middle / first / last / either side / between / beside /
+  next door / west / east name only goal buildings, so the labels (from the buildings' own names) match the words. No
+  level data changed.
+- **R6b (lead review):** with more than 3 goal buildings only the next target and the keep-safe ones float a label (at most
+  3); the open goal list shows them all; a row in the list (or a tap on the building) lights that building for 5 s; labels
+  keep off the machine and side buttons.
+- **#333 Market Square:** "so many objectives they cover the screen". On a phone (narrower than 700 px or shorter than
+  560 px) a job with 3+ goals shows one line, "0 of 8 down › Church's tower" (+ shield and how many to keep), and the
+  full list opens under the bar on a tap.
+- **Black report pictures:** the WebGL canvas was read after the browser had cleared it. Girderfall's reporter now
+  captures with `view.shot()` (render a frame and copy it at once, ≤ 1100 px JPEG); the UI Kit's report
+  (`uikit/js/report.js`) takes a `capture`, skips a canvas that reads blank and tries the next frames.
+- Checks: `tests/r6-look.mjs` (402×538, 390×844, 844×390, desktop, WebKit iPhone 13; pictures in `shots/r6/`).
 
 ## Act 2 and the R5 owner round (2026-12-25)
 

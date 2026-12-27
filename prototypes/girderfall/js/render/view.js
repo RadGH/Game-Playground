@@ -15,7 +15,7 @@ import { arcPoint, slewForScreen } from '../rules/crane.js';
 import { VEHICLES } from '../rules/vehicles.js';
 import { buildVehicle } from './vehicles.js';
 import { createFx, MAT_COLOR } from './fx.js';
-import { createBackdrop, metreMaterial, buildCrane, chargeMesh, ropeMesh, winchMesh, goalFrame, keepFrame } from './props.js';
+import { createBackdrop, metreMaterial, buildCrane, chargeMesh, ropeMesh, winchMesh, goalFrame, keepFrame, siteEdge } from './props.js';
 
 export const LOOKS = {
   golden: { elev: 14, azim: 352, turbidity: 5.5, rayleigh: 2.4, sun: 0xffc794, sunPower: 5.5, sky: 0x9fb6d8, bounce: 0x6a5846, hemi: 0.8, fog: 0xd9b79c, density: 0.0026, exposure: 0.8, cityLit: 1.1, lamps: 1.6, interior: 2.6, env: 0.9 },
@@ -140,7 +140,7 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
   const ballGeo = new THREE.SphereGeometry(0.5, 28, 18);
 
   const M4 = new THREE.Matrix4(), V = new THREE.Vector3(), S = new THREE.Vector3(), Qt = new THREE.Quaternion(), Q2 = new THREE.Quaternion(), C = new THREE.Color(), ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
-  let backdrop = null, frames = [], cranes = new Map(), ropes = new Map(), charges = new Map(), buildings = new Map(), decor = [], lightsOf = [];
+  let backdrop = null, edge = null, frames = [], cranes = new Map(), ropes = new Map(), charges = new Map(), buildings = new Map(), decor = [], lightsOf = [];
   let animStart = 0, animDur = 1 / 60, moving = new Set(), time = 0;
   const groundAt = new THREE.Vector3(), topAt = new THREE.Vector3();
   const machines = new Map();                                        // the driven machines' models, by their body's piece id
@@ -434,6 +434,7 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
     for (const m of charges.values()) scene.remove(m.group); charges.clear();
     for (const c of cranes.values()) { scene.remove(c.group); if (c.drag) { scene.remove(c.drag.mesh); c.drag.dispose(); } } cranes.clear(); view.swingGhost?.(null);
     for (const f of frames) { scene.remove(f.group); f.dispose(); } frames = [];
+    if (edge) { scene.remove(edge.group); edge.dispose(); edge = null; }
     fx.clear(); view.preview(null); view.extras = { ropes: [], charges: [], cranes: [], vehicles: [] };
     if (backdrop) { scene.remove(backdrop.group); backdrop.dispose(); }
     backdrop = createBackdrop(tex, { half, seed, tall }); scene.add(backdrop.group);
@@ -444,11 +445,33 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
     view.goalDefs = goals;
   };
   /** Goal lines and keep-outlines, once the buildings are known. */
-  view.markGoals = () => {
-    for (const g of view.goalDefs || []) { const z = g.type === 'clear' && (view.zones || []).find(x => x.id === g.building), b = z ? { bounds: { min: [z.min[0] + 0.8, 0, z.min[1] + 0.8], max: [z.max[0] - 0.8, 0.3, z.max[1] - 0.8] } } : buildings.get(g.building); if (!b) continue; const f = g.type === 'below' ? goalFrame(b.bounds, g.line, tex) : keepFrame(b.bounds, { wreck: g.type === 'wreck' || g.type === 'clear' }); f.goal = g; scene.add(f.group); frames.push(f); }
+  // R6 (owner #332): a side of a building that touches another building (a party wall, a church's tower on its nave) has
+  // its line just inside the wall, so two neighbours' frames meet at the wall instead of crossing in the street
+  const sideMargins = (id, b, out) => {
+    const m = [out, out, out, out], A = b.bounds;
+    for (const [oid, o] of buildings) {
+      if (oid === id) continue; const B = o.bounds, near = 0.9;
+      const overZ = A.min[2] < B.max[2] - 0.5 && B.min[2] < A.max[2] - 0.5, overX = A.min[0] < B.max[0] - 0.5 && B.min[0] < A.max[0] - 0.5;
+      if (overZ && Math.abs(A.min[0] - B.max[0]) < near) m[0] = -0.35; if (overZ && Math.abs(A.max[0] - B.min[0]) < near) m[1] = -0.35;
+      if (overX && Math.abs(A.min[2] - B.max[2]) < near) m[2] = -0.35; if (overX && Math.abs(A.max[2] - B.min[2]) < near) m[3] = -0.35;
+    }
+    return m;
   };
+  view.markGoals = () => {
+    for (const g of view.goalDefs || []) {
+      const z = g.type === 'clear' && (view.zones || []).find(x => x.id === g.building), b = z ? { bounds: { min: [z.min[0] + 0.8, 0, z.min[1] + 0.8], max: [z.max[0] - 0.8, 0.3, z.max[1] - 0.8] } } : buildings.get(g.building); if (!b) continue;
+      const f = g.type === 'below' ? goalFrame(b.bounds, g.line, tex, z ? undefined : sideMargins(g.building, b, 1.2)) : keepFrame(b.bounds, { wreck: g.type === 'wreck' || g.type === 'clear', margins: z ? undefined : sideMargins(g.building, b, 0.8), height: z ? 0 : b.bounds.max[1] });
+      f.goal = g; scene.add(f.group); frames.push(f);
+    }
+    if ((view.goalDefs || []).length && !edge) { edge = siteEdge(view.half || 34); scene.add(edge.group); }
+  };
+  view.siteEdgeOn = () => !!edge?.group.visible;
+  let hiGoal = '';
+  view.hiGoal = id => { hiGoal = id || ''; };
+  /** Where each goal's label floats (R6): over the middle of its building's top, or a zone's middle; null if unknown. */
+  view.tagAnchor = id => { const z = (view.zones || []).find(x => x.id === id); if (z) return [(z.min[0] + z.max[0]) / 2, 2.2, (z.min[1] + z.max[1]) / 2]; const b = buildings.get(id); if (!b) return null; const B = b.bounds; return [(B.min[0] + B.max[0]) / 2, B.max[1] + 1.2, (B.min[2] + B.max[2]) / 2]; };
   view.setGoalStates = states => { frames.forEach(f => { const s = states.find(x => x.building === f.goal.building && x.type === f.goal.type); if (s) f.setMet(f.goal.type === 'protect' ? !s.failed : s.met); }); };
-  view.showGoals = on => { for (const f of frames) f.group.visible = on; };
+  view.showGoals = on => { for (const f of frames) f.group.visible = on; if (edge) edge.group.visible = on; };
   view.buildingBounds = id => buildings.get(id)?.bounds || null;
   view.siteBounds = () => { const min = [Infinity, 0, Infinity], max = [-Infinity, 1, -Infinity]; for (const b of buildings.values()) for (let d = 0; d < 3; d++) { min[d] = Math.min(min[d], b.bounds.min[d]); max[d] = Math.max(max[d], b.bounds.max[d]); } for (const c of cranes.values()) { max[1] = Math.max(max[1], c.def.height + 3); min[0] = Math.min(min[0], c.def.at[0] - 2); max[0] = Math.max(max[0], c.def.at[0] + 2); min[2] = Math.min(min[2], c.def.at[1] - 2); max[2] = Math.max(max[2], c.def.at[1] + 2); } for (const v of view.extras?.vehicles || []) { const r = VEHICLES[v.kind].size[0] / 2 + 1; min[0] = Math.min(min[0], v.at[0] - r); max[0] = Math.max(max[0], v.at[0] + r); min[2] = Math.min(min[2], v.at[2] - r); max[2] = Math.max(max[2], v.at[2] + r); } return isFinite(min[0]) ? { min, max } : { min: [-10, 0, -10], max: [10, 10, 10] }; };
 
@@ -611,7 +634,8 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
     for (const m of charges.values()) { const c = m.data, rate = c?.armed ? 14 : 2.2; m.led.visible = Math.sin(time * rate * Math.PI) > 0; }
     for (const c of cranes.values()) c.beacon.visible = Math.sin(time * 3) > 0.2;
     if (swingPlanNow) ghostBall.material.opacity = 0.22 + 0.1 * Math.sin(time * 5);
-    for (const f of frames) f.pulse(time);
+    for (const f of frames) f.pulse(f.goal.building === hiGoal ? time * 3.2 : time);   // (a lit goal blinks fast)
+    edge?.face(camera);
     backdrop?.update(dt);
     for (const v of view.extras.vehicles) machines.get(v.piece)?.update(v, dt, time, fx);
     chaseTick(dt);
@@ -625,6 +649,14 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
   };
   /** A picture of the scene now (for the result card and bug reports). */
   view.still = (type = 'image/jpeg', q = 0.85) => { view.update(0); return canvas.toDataURL(type, q); };
+  /** The bug report's picture (R6: the reports arrived all black — the canvas was read after the browser cleared it):
+   *  draw a frame and copy it in the same moment, at most `side` pixels on the long side, as a JPEG. */
+  view.shot = (side = 1100, q = 0.62) => {
+    view.update(0);
+    const k = Math.min(1, side / Math.max(canvas.width, canvas.height)), c = document.createElement('canvas');
+    c.width = Math.round(canvas.width * k); c.height = Math.round(canvas.height * k); c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', q);
+  };
   view.counts = () => ({ pieces: view.pieces.size, moving: moving.size, panes: [...view.panes.values()].filter(p => !p.broken).length, ...fx.counts });
   view.setQuality('medium');
   view.reset({});

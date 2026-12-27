@@ -29,7 +29,7 @@ import { openBoard, askName } from './ui/board.js';
 import { createBoard } from '../../../shared/rgs-board.js';
 import { scoreRun, offSite, levelHash } from './rules/score.js';
 
-const BUILD = 'r5';
+const BUILD = 'r6';
 // R5 item 7 (owner 12-25: "add alternate views to vehicles like the crane so you can orient with the crane arm or ball"):
 // the views of each machine and of the tower crane, in the order the View button (V, the right stick's click) steps them
 export const VIEWS = { arm: ['chase', 'arm', 'tool', 'cab'], crane: ['chase', 'arm', 'tool', 'cab'], plain: ['chase', 'cab', 'high'], tower: ['site', 'jib', 'hook'] };
@@ -76,7 +76,10 @@ async function boot() {
   const toast = app.toast = createToasts();
   const news = createWhatsNew({ url: new URL('../data/changelog.json', import.meta.url), key: 'girderfall' });
   const credits = createCredits({ game: 'girderfall', made: 'Girderfall by Radley Sustaire, built with Claude. Every building, texture and sound is made by code. Physics by Jolt Physics, drawn with three.js.', sounds: false });
-  const reporter = createReporter({ game: 'girderfall', context: () => ({ build: BUILD, mode: app.mode, job: app.job?.level.id || null, sandbox: app.sandbox, spent: app.job?.kit.spent ?? 0, settings: app.save.settings, quality: view.quality, simMs: Math.round(app.simMs * 10) / 10, counts: app.counts || null, lag: lag.summary() }) });
+  const reporter = createReporter({ game: 'girderfall', context: () => ({ build: BUILD, mode: app.mode, job: app.job?.level.id || null, sandbox: app.sandbox, spent: app.job?.kit.spent ?? 0, settings: app.save.settings, quality: view.quality, simMs: Math.round(app.simMs * 10) / 10, counts: app.counts || null, lag: lag.summary() }),
+    // R6: the picture is drawn and copied in one go (reading the canvas later gave all-black pictures)
+    capture: () => view.shot() });
+  app.reporter = reporter;
   const overlay = () => windows.count() > 0 || !!document.querySelector(SHARED_DIALOGS);
   addEventListener('keydown', () => { app.overlayAtKey = overlay(); }, true);
   const uiRoot = document.getElementById('ui');
@@ -237,6 +240,7 @@ async function boot() {
       return;
     }
     const v = judge(J.level, m.stats), now = performance.now();
+    J.verdict = v; J.moved ||= Object.values(m.stats || {}).some(s => s.standing != null && s.standing < 0.97);   // (something has come down: the labels go quiet)
     screens.goals(v); view.setGoalStates(v.goals);
     if (v.lost) { J.lostAt ||= now; if (now - J.lostAt > 2200) finish(J, v); return; }
     if (v.won) { J.wonAt ||= now; if (m.quiet >= T.winAfter || now - J.wonAt > 7000) finish(J, v); return; }
@@ -343,6 +347,7 @@ async function boot() {
     if (!app.tool && hit?.kind === 'vehicle' && !J.result) { const v = view.extras.vehicles.find(x => x.piece === hit.piece); if (v) { pick('vehicle', v.id); return; } }
     if (!app.tool && app.sel?.kind === 'vehicle') return;             // (a stray tap never drops the machine you are driving: Leave does)
     if (!app.tool && app.sel?.kind === 'crane' && hit && !J.result) { aimAt(hit); return; }
+    if (!app.tool && !app.sel && hit?.piece) { const b = view.pieces.get(hit.piece)?.bid; if (b) screens.focusTag(b); }   // (R6b: a tap on a goal building shows its label)
     if (!app.tool) { if (app.sel) pick(null); return; }
     if (J.result) return;
     if (!hit) { audio.deny(); return; }
@@ -464,6 +469,8 @@ async function boot() {
       case 'sites': return openSites(app);
       case 'board': audio.tick(); windows.find('menu')?.close(); return app.openBoard(data.job);
       case 'watch': audio.tick(); return watchOn();
+      case 'goals': audio.tick(); screens.goalList(); return true;
+      case 'goalfocus': audio.tick(); screens.goalList(false); screens.focusTag(data.building); return true;   // (the list closes so the lit building is seen)
       case 'view': { const sd = selData(), list = viewsOf(sd); if (!list) return false; const now = app.sel.view || list[0], next = list[(list.indexOf(now) + 1) % list.length]; app.sel.view = next; (app.save.views ||= {})[viewKey(sd)] = next; app.persist(); view.camView({ kind: sd.kind, id: sd.id, mode: next }); audio.tick(); toast(`View: ${VIEW_NAMES[next]}`); screens.ctx(selData()); return true; }
       case 'details': { audio.tick(); const el = document.querySelector('[data-brief]'); const on = el.classList.toggle('open'); el.querySelector('[data-act="details"]')?.setAttribute('aria-expanded', on); el.querySelector('[data-act="details"] span').textContent = on ? 'Less' : 'See details'; if (on) el.querySelector('.gf-brief-more')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return true; }
       case 'play-job': audio.tick(true); return app.startJob(data.job || J?.level.id);
@@ -569,6 +576,7 @@ async function boot() {
         if (sig !== app.ctl) { app.ctl = sig; link.act({ type: 'drive', id: drv.id, ...c }); audio.motor(!!(c.throttle || c.steer || c.boom || c.reach || c.work)); }
       } else if (app.ctl) { app.ctl = ''; }
       if (inJob() && !app.replaying) { screens.marks(view.extras, view, app.sel); const sd = selData(); if (app.sel && !sd) { app.sel = null; screens.ctx(null); } else if (sd) screens.ctx(sd); }
+      if (inJob()) screens.tags(view, J.verdict, J.goes > 0 || J.moved || view.cam.dist < 24);   // (after the marks: labels keep off their buttons)
       screens.cursor(input.cursor.x, input.cursor.y, input.cursor.on && canPlay());
     }
     lag.mid();

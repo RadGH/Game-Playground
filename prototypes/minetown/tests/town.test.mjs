@@ -8,7 +8,7 @@ import { newSim, run, rich, data, ROOT } from './helpers.mjs';
 import { W, G, YARD, ROCK, buildDefs } from '../js/sim/defs.js';
 import { genWorld, oreCensus } from '../js/sim/world.js';
 import { layoutPlots } from '../js/render/town.js';
-import { nextGoal } from '../js/ui/goals.js';
+import { nextGoal, whereFrom } from '../js/ui/goals.js';
 import { upgradeText } from '../js/ui/townui.js';
 import { cleanSettings, defaultSettings, exportText, importText, looksLikeGame, createSaves } from '../js/save.js';
 import { hasLongDecimal } from '../../../shared/format.js';
@@ -54,6 +54,7 @@ test('every plot fits on the surface and none overlap; the world holds enough or
 
 test('orders pay better than the plain price; selling, passing and auto-sell work', () => {
   const sim = newSim(), t = sim.S.town, o = t.orders[0];
+  assert.ok(t.orders.every(q => q.n <= 6), 'the first orders are small');
   assert.equal(sim.act('order', 0), false, 'nothing to deliver yet');
   sim.K.stockAdd(o.good, o.n + 5); const c0 = t.coins;
   assert.ok(sim.act('order', 0)); assert.equal(t.coins, c0 + o.reward); assert.ok(o.reward > o.n * sim.K.price(o.good), 'an order beats the plain price');
@@ -112,7 +113,8 @@ test('the goal line: first steps, then always the next project; it says what is 
   const sim = newSim(), t = sim.S.town;
   assert.equal(nextGoal(sim).key, 'dig'); sim.S.stats.dug = 5; assert.equal(nextGoal(sim).key, 'carry');
   sim.S.stats.delivered = 9; assert.equal(nextGoal(sim).key, 'order'); t.filled = 1;
-  let g = nextGoal(sim); assert.equal(g.key, 'carpenter'); assert.match(g.sub, /8 stone/);
+  let g = nextGoal(sim); assert.equal(g.key, 'carpenter'); assert.match(g.sub, /8 stone/); assert.match(g.sub, /breaks out of sandstone/, 'it says where stone comes from');
+  for (const good of sim.D.goods) if (!good.tank) assert.ok(whereFrom(sim.D, good.key).length > 10 || good.key === 'obsidian', `${good.key} has a source line`);
   sim.K.stockAdd('stone', 8); g = nextGoal(sim); assert.match(g.sub, /build it/i);
   rich(sim); assert.equal(nextGoal(sim).key, 'done');
 });
@@ -138,10 +140,10 @@ test('saves: settings are cleaned, a mine exports and imports whole, junk is ref
 test('a plain bot plays the first projects through the real controls, with no fall of rock', () => {
   let ok = 0;
   for (const seed of [2, 3, 4]) {
-    const res = runBot(newSim({ seed }), { until: 'kiln', maxSecs: 20 * 60 });
+    const res = runBot(newSim({ seed }), { until: 'winchmaker', maxSecs: 14 * 60 });
     assert.ok(res.built.carpenter <= 6 * 60, `seed ${seed}: the Carpenter's shed by 6 minutes (${res.built.carpenter} s)`);
-    assert.equal(res.falls, 0, `seed ${seed}: the props held`);
-    if (res.built.kiln) ok++;
+    assert.equal(res.falls, 0, `seed ${seed}: the props held`); assert.ok(!res.stuck, `seed ${seed}: never stuck`);
+    if (res.built.winchmaker) ok++;
   }
-  assert.ok(ok >= 2, `the Brick kiln inside 20 minutes on at least two of three seeds (${ok})`);
+  assert.ok(ok >= 2, `the Winch maker inside 14 minutes on at least two of three seeds (${ok})`);
 });

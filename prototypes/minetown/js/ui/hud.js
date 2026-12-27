@@ -188,6 +188,7 @@ export function createHud(app) {
       else if (time === Infinity) { const need = D.upgrade.pick.levels.find(l => l.hard >= r.hard - 1); lines.push(`Too hard for the ${p.name.toLowerCase()}. ${need ? `The ${need.name.toLowerCase()} cuts it.` : ''}`); }
       else lines.push(`${fmt(time, { decimals: 1 })} s to dig with the ${p.name.toLowerCase()}${r.hard > p.hard ? ' (slow going: a better pick cuts it properly)' : ''}`);
       if (g) lines.push(`Gives ${fmt(g.ore.lumps)} ${g.ore.lumps > 1 ? 'lumps' : 'lump'}, ${fmt(K.price(g.key))} coins each${g.weight > 1 ? `; each takes ${fmt(g.weight)} bag places` : ''}${g.fragile ? '; shatters if it falls 4 tiles' : ''}`);
+      if (r.drop && !g) lines.push(`Breaks into ${D.good[r.drop.good].name.toLowerCase()} ${r.drop.chance >= 1 ? 'every time' : `about ${fmt(Math.round(r.drop.chance * 100))}% of the time`}.`);
       if (r.span != null) lines.push(r.span === 0 ? 'Loose: it falls as soon as it is undercut.' : `Soft: as a roof it spans ${fmt(r.span)} tiles, then it needs a prop.`);
       for (const n of [c - 1, c + 1, c - W, c + W]) if (n >= 0 && n < N && !tile[n]) { if (fluid[n]) { lines.push(ftype[n] === WATER ? 'Damp: there is water behind it.' : 'Glowing: there is lava behind it.'); break; } if (gas[n] >= 2) { lines.push('Stained: there is gas behind it.'); break; } }
     }

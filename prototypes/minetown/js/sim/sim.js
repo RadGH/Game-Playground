@@ -58,6 +58,7 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
     Object.assign(S, genWorld(D, S.seed));
     for (let x = YARD.depot0; x <= YARD.depot1; x++) { S.struct[(G - 1) * W + x] = ST.DEPOT; S.struct[(G - 2) * W + x] = ST.DEPOT; }
     for (let c = 0; c < (G + 2) * W; c++) S.seen[c] = 1;
+    for (let y = G + 2; y <= G + 4; y++) for (let x = YARD.x0 - 10; x <= YARD.x1 + 10; x++) S.seen[y * W + x] = 1;      // the first few metres under the yard are known ground: the first coal and clay show from the surface
     S.miner = blankMiner();
   }
   const { tile, ore, rock0, fluid, ftype, gas, struct, sdir, back, seen } = S;
@@ -177,7 +178,7 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
         const x = Math.floor(cx + 0.5 + dx * d), y = Math.floor(cy + 0.5 + dy * d);
         if (x < 0 || y < 0 || x >= W || y >= H) break;
         const c = y * W + x; if (!seen[c]) { seen[c] = 1; if (S.seenNew.length < 6000) S.seenNew.push(c); }
-        if (tile[c] !== 0) { solid += 0.5; if (solid >= 1.5) break; }
+        if (tile[c] !== 0) { solid += 0.5; if (solid >= 2.5) break; }                     // (the lamp shows two or three tiles into the rock: ore glints in the wall before you reach it)
       }
     }
   };

@@ -130,6 +130,14 @@ async function boot() {
       default: break;
     }
   }
+  /** The first time each hazard is a few tiles away, say what the stain on the rock means (nothing bites unannounced). */
+  function nearHazards() {
+    const S = app.sim.S, mc = app.sim.minerCell(), mx = mc % W, my = (mc / W) | 0; let gas = false, water = false, lava = false;
+    for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const x = mx + dx, y = my + dy; if (x < 0 || y < G || x >= W || y >= H) continue; const c = y * W + x; if (S.gas[c] >= 2) gas = true; if (S.fluid[c] >= 4) { if (S.ftype[c] === 1) water = true; else lava = true; } }
+    if (gas) once('gasnear', app.sim.K.lvl('lamp').flame ? 'Stained rock: gas behind it. A flame sets it off, and your candle is one. Go round it, or come back with the safety lamp.' : 'Stained rock: gas behind it. Torches and steam engines would set it off.', 'bad', 9000);
+    if (water) once('waternear', 'Damp, dripping rock: water behind it. Break through and it runs down into your workings.', '', 8000);
+    if (lava) once('lavanear', 'Glowing rock: lava behind it. Keep clear, or bring water to it.', 'bad', 8000);
+  }
   /** Play on at full speed (tests): the events reach the picture and the HUD as in play. */
   app.advance = (seconds, mx = 0, my = 0) => { const S = app.sim; S.setInput(mx, my); for (let i = 0; i < seconds * 30; i++) { view.capture(); onEvents(S.step()); } S.setInput(0, 0); };
 
@@ -246,7 +254,7 @@ async function boot() {
       while (acc >= DT && n < 5) { view.capture(); onEvents(S.step()); acc -= DT; n++; }
       if (n === 5) acc = 0;
       hud.update();
-      if (now - uiAt > 200) { uiAt = now; hud.tray(); hud.card(); const w = windows.find('town'); if (w) { const s = townSig(app); if (s !== w.data.sig) { if (w.data.sig != null) w.render(); w.data.sig = s; } } showBanner(); flushToasts(); const m = S.S.miner; audio.bed(Math.floor(m.y) - G, dayOf(S.S.time, T.dayLength).night, true); }
+      if (now - uiAt > 200) { uiAt = now; hud.tray(); hud.card(); const w = windows.find('town'); if (w) { const s = townSig(app); if (s !== w.data.sig) { if (w.data.sig != null) w.render(); w.data.sig = s; } } showBanner(); flushToasts(); nearHazards(); const m = S.S.miner; audio.bed(Math.floor(m.y) - G, dayOf(S.S.time, T.dayLength).night, true); }
       if (now - saveAt > 20000) { saveAt = now; if (app.dirty || S.S.tick % 3 === 0) saveGame(); }
     } else if (now - uiAt > 500) { uiAt = now; audio.bed(0, 0, false); }
     lag.mid();

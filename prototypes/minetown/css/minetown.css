@@ -200,6 +200,8 @@ body.mt-under #view { filter: none; }
   .mt-act { min-width: 68px; min-height: 60px; }
 }
 @media (max-height: 520px) {
+  body[data-device="touch"] .mt-tray { left: calc(142px + var(--mt-safe-l)); right: calc(144px + var(--mt-safe-r)); transform: none; width: auto; min-width: 0; }
+  .mt-tip { min-height: 0; }
   .mt-title { align-items: center; }
   .mt-title-card h1 { font-size: 40px; }
   .mt-item { min-height: 84px; }

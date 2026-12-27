@@ -11,7 +11,7 @@ import { nextGoal } from './goals.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /** "50 coins, 6 stone" from a cost row, through the sim's own cost rule. */
-export function costText(app, cost) { const c = app.sim.K.costOf(cost); const parts = []; for (const [k, v] of Object.entries(c)) parts.push(k === 'coins' ? `${fmt(v)} coins` : `${fmt(v)} ${app.D.good[k].name.toLowerCase()}`); return parts.join(', ') || 'Free'; }
+export function costText(app, cost) { const c = app.sim.K.costOf(cost); const parts = []; for (const [k, v] of Object.entries(c)) parts.push(k === 'coins' ? `${fmt(v)} ${v === 1 ? 'coin' : 'coins'}` : `${fmt(v)} ${app.D.good[k].name.toLowerCase()}`); return parts.join(', ') || 'Free'; }
 /** A structure's sentence with its numbers filled in from its data row. */
 export function structText(app, def) {
   const K = app.sim.K, h = def.hoist; let t = def.text;

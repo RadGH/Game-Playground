@@ -49,7 +49,7 @@ for (const tag of (arg('--only') ? [arg('--only')] : ['desktop', 'phone'])) {
     const page = await ctx.newPage(), shot = n => page.screenshot({ path: join(OUT, `${tag}-${n}.jpg`), type: 'jpeg', quality: 86 });
     page.on('pageerror', e => errors.push(`${tag}: ${String(e.stack || e).slice(0, 600)}`));
     page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_CONNECTION|rgs|api|fonts/i.test(m.text())) errors.push(`${tag}: ${m.text().slice(0, 400)}`); });
-    await page.addInitScript(() => { localStorage.setItem('rgs.api', 'http://127.0.0.1:9/api'); localStorage.removeItem('minetown.game'); localStorage.setItem('minetown.settings', JSON.stringify({ sound: 'off', quality: 'high', told: { creak: 1, cavein: 1, knock: 1, wreck: 1, bagfull: 1, gasblast: 1, shatter: 1, ladders: 1 } })); });
+    await page.addInitScript(() => { localStorage.setItem('rgs.api', 'http://127.0.0.1:9/api'); localStorage.removeItem('minetown.game'); localStorage.setItem('minetown.settings', JSON.stringify({ sound: 'off', quality: 'high', told: { creak: 1, cavein: 1, knock: 1, wreck: 1, bagfull: 1, gasblast: 1, shatter: 1, ladders: 1, gasnear: 1, waternear: 1, lavanear: 1 } })); });
     await page.goto(`${arg('--base', 'http://localhost:8401')}/prototypes/minetown/`, { timeout: 120000, waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => window.gameEye?.state().mode === 'title', null, { timeout: 180000 });
     await page.evaluate(() => window.gameEye.app.act('newgame')); await page.waitForFunction(() => window.gameEye.state().mode === 'play');

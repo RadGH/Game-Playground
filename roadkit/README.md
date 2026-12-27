@@ -11,7 +11,9 @@ signs, route shields, mile markers, sound walls. R3: real traffic — a lane gra
 lane drops, roundabout rings, conflicts), car following (IDM), lane changes (MOBIL), actuated signals with protected
 and permitted lefts and walk phases, all-way stops in arrival order, stop signs and yields, right on red, routing by
 travel time that follows congestion; eight vehicle kinds with brake lights, indicators and headlights; pedestrians on
-the walk signal; a congestion overlay; it runs in a Web Worker. Sandbox experiment, not published.
+the walk signal; a congestion overlay; it runs in a Web Worker. R4: a Transit Kit freight line crosses the demo
+country at grade: crossing panels, signal masts with flashing lights and gates, advance warning signs; cars wait while a
+train passes (the signalled rail network itself is in the Transit Kit: `../transitkit/network.html`). Sandbox experiment, not published.
 **Play:** `http://localhost:8401/roadkit/` (dev). `?demo=0` starts empty, `?kind=avenue` picks a kind, `?cam=overhead`
 or `?cam=chase`, `?at=900,800` looks at a spot, `?time=0.9` (0..1, 0.5 = noon), `?scene=interchanges` (the gallery: one of each
 interchange on open ground; `&ic=stack` starts at one).
@@ -153,6 +155,17 @@ sim.peds(); sim.stats(); sim.overlay(); sim.check()
 - **Worker** (`js/traffic-worker.js`): the page sends the network's JSON; the worker builds the lanes and answers each
   step with poses, the signal lights, walk signals and pedestrians (the page runs it itself if workers fail).
 
+## Level crossings (R4, `js/rail.js`)
+
+`layRailLine(graph, net, T, { from, to })` lays a Transit Kit track (metres in, tiles inside) and finds every road it
+crosses at grade; the rail is pinned 0.48 m under each road (the rail heads flush) and kept at its grade between.
+`crossingActive(crossing, poses)`: a train within 1.4 tiles, or heading for it and under 25 s away. `railStopsFor(G,
+crossings)` gives each lane its stop point (6.5 m before the rails); `createTraffic(…, { railStops })` + `sim.setRail(on)`
+hold cars there while the lights are on (`sim.railRuns()` counts anyone crossing anyway: 0). Furniture: a mast per
+approach (crossbuck, two alternating red flashers, a bell, a striped gate on paved roads, lowered 4 s after the lights
+come on), the round RXR advance sign 110 m before. The page runs the trains (`buildDemoRail` in `js/demo.js`) and draws
+Transit Kit's track, stations and trains scaled ×16.
+
 ## The three.js part
 
 | Call | What |
@@ -176,6 +189,10 @@ valley) with `js/demo.js` (the town laid road by road through `net.addRoad`) and
 - `window.__rk` for scripts: `net`, `view`, `lay(from, to, kind, via)`, `setCam(mode)`, `setTime(t)`, `stats()`.
 
 ## Tests
+
+- R4: the freight line crosses two roads at grade with its rails at road height; lanes get their stop points; trains
+  come by for 30 s+ and no car crosses with the lights on (`traffic.test.mjs`); the signalled network's own tests are
+  in the Transit Kit.
 
 - R3 (`traffic.test.mjs`): every lane leads on; every turn at a signal junction; the ring closed; **20 minutes of the
   demo town**: arrivals every 5 minutes, no overlaps, nobody through a red light or past a stop sign without stopping,
@@ -218,6 +235,7 @@ valley) with `js/demo.js` (the town laid road by road through `net.addRoad`) and
 
 ## History
 
+- **2026-12-27 R4** — level crossings with the Transit Kit's new signalled network.
 - **2026-12-27 R3** — the lane graph, IDM + MOBIL traffic, signals, stops, roundabouts, routing, vehicles, pedestrians, congestion overlay, the worker.
 - **2026-12-27 R2** — overpasses / underpasses, bridges by span, tunnels, ramps with added lanes and gores, six interchange generators, highway signs and sound walls, the interchange gallery.
 - **2026-12-27 R1** — the network, junctions, controls, profiles, furniture, the look and the review page (Claude helper).

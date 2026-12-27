@@ -33,11 +33,14 @@ const STEP = 0.1, YELLOW = 3.5, ALL_RED = 1.5, MIN_GREEN = 7, MAX_GREEN = 32, LE
 
 function rng(seed) { let s = (seed >>> 0) || 1; return () => (s = Math.imul(s ^ (s >>> 15), 2246822507) + 0x9e3779b9 | 0, ((s >>> 0) % 1e9) / 1e9); }
 
-export function createTraffic(net, G, { seed = 7, target = null, peds = true } = {}) {
+export function createTraffic(net, G, { seed = 7, target = null, peds = true, railStops = null } = {}) {
+  // railway level crossings: lane link → [{ s, id }]; which are active (lights on) is set from outside each step
+  const rail = railStops instanceof Map ? railStops : new Map(railStops || []);
+  let railOn = {};
   const rand = rng(seed);
   const L = G.links;
   const vehicles = [];
-  let nextId = 1, time = 0, spawned = 0, arrived = 0, redRuns = 0, lastRed = null, stopRuns = 0, entries = 0;
+  let railRuns = 0, nextId = 1, time = 0, spawned = 0, arrived = 0, redRuns = 0, lastRed = null, stopRuns = 0, entries = 0;
   const lanesTotal = L.filter(l => l.kind === 'lane').reduce((a, l) => a + l.length, 0);
   const TARGET = target ?? Math.max(20, Math.min(420, Math.round(lanesTotal / 110)));
   // ------------------------------------------------------------------ routing graph: (edge, dir) → reachable (edge, dir)
@@ -221,10 +224,19 @@ export function createTraffic(net, G, { seed = 7, target = null, peds = true } =
     return P.a * (free - (gap > 0.1 ? (sStar / gap) ** 2 : 100));
   }
   /** The nearest thing ahead: { gap, dv, stop: true when it is a stop line }. Looks up to 160 m along the planned path. */
+  /** A level crossing with its lights on, ahead on this link: the gap to its stop point (6.5 m before the rails). */
+  function railGap(link, s, base, P) {
+    const list = rail.get(link); if (!list) return Infinity;
+    let g = Infinity;
+    for (const r of list) { const stopAt = r.s - 6.5; if (railOn[r.id] && stopAt > s - 0.3) g = Math.min(g, base + stopAt - s + P.s0); }
+    return g;
+  }
   function ahead(v, link = v.link, s = v.s, plan = true) {
     let gap = Infinity, dv = 0, stopLine = null;
     const arr = onLink[link] || [];
-    for (const o of arr) if (o !== v && o.s > s) { return { gap: o.s - o.P.len - s, dv: v.v - o.v, who: o }; }
+    const rg = railGap(link, s, 0, v.P);
+    for (const o of arr) if (o !== v && o.s > s) { const g0 = o.s - o.P.len - s; return g0 <= rg ? { gap: g0, dv: v.v - o.v, who: o } : { gap: rg, dv: v.v, stop: true, rail: true }; }
+    if (rg < Infinity) return { gap: rg, dv: v.v, stop: true, rail: true };
     let dist = L[link].length - s, cur = link, guard = 0;
     // the end of this link: a junction entry check, a lane drop, or a lane that doesn't lead on
     while (dist < 160 && guard++ < 6) {
@@ -233,8 +245,10 @@ export function createTraffic(net, G, { seed = 7, target = null, peds = true } =
       const block = l.kind === 'lane' ? mustStop(v, cur, nx, dist) : null;
       if (block) { stopLine = { gap: dist - 1.0 + v.P.s0, dv: v.v }; break; }
       if (nx == null) { if (v.path[v.pi + (cur === v.link ? 1 : 2)]) stopLine = { gap: dist - 1.0 + v.P.s0, dv: v.v }; break; }
+      const rg2 = railGap(nx, 0, dist, v.P);
       const o = (onLink[nx] || [])[0];
-      if (o) { gap = dist + o.s - o.P.len; dv = v.v - o.v; return { gap, dv, who: o }; }
+      if (o && dist + o.s - o.P.len <= rg2) { gap = dist + o.s - o.P.len; dv = v.v - o.v; return { gap, dv, who: o }; }
+      if (rg2 < Infinity) return { gap: rg2, dv: v.v, stop: true, rail: true };
       // vehicles on other connectors merging into the same place: keep clear of the nearest
       dist += L[nx].length; cur = nx;
     }
@@ -398,6 +412,7 @@ export function createTraffic(net, G, { seed = 7, target = null, peds = true } =
       const a = ahead(v);
       if (a.gap < Infinity) ds = Math.min(ds, Math.max(0, a.gap - 0.4 + (a.stop ? 1.0 : 0)));
       if (ds < v.v * dt - 1e-6 && v.v > 0) v.v = ds / dt;
+      { const list = rail.get(v.link); if (list) for (const r of list) if (railOn[r.id] && v.s < r.s - 6.5 - 0.5 && v.s + ds >= r.s - 2) railRuns++; }
       v.s += ds;
       if (v.lc) { v.lc.t += dt; if (v.lc.t >= v.lc.dur) v.lc = null; }
       // onto the next link
@@ -525,6 +540,8 @@ export function createTraffic(net, G, { seed = 7, target = null, peds = true } =
         return { reason, id: v.id, kind: l.kind, link: v.link, edge: l.edge, node: l.node ?? l.to, toEnd: +(l.length - v.s).toFixed(1), stop: !!a.stop, leader: a.who?.id ?? null, nextNull: nx == null, rule: l.end?.rule, nk: nx != null ? L[nx].kind : null, move: nx != null ? L[nx].move : null, drops: !!l.dropsAt, want: v.path[v.pi + 1] || null };
       });
     },
+    setRail: on => { railOn = on || {}; },
+    railRuns: () => railRuns,
     vehicles: () => vehicles, time: () => time, TARGET, ctl, step_: step, kindOf,
   };
 }

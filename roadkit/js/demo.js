@@ -65,3 +65,24 @@ export const GALLERY = {
   ],
   spots: { diamond: [805, 1100], spui: [2305, 1100], parclo: [3795, 1100], cloverleaf: [5405, 1100], trumpet: [1505, 4250], stack: [4410, 4300] },
 };
+
+// ------------------------------------------------------------------ the freight line (Transit Kit) and its level crossings
+import { layRailLine } from './rail.js';
+import { createRailNet, createRailOps } from '../../transitkit/js/blocks.js';
+export const DEMO_RAIL = { from: { x: 820, z: 1590 }, to: { x: 1590, z: 900 } };
+/** Lay the freight line across the south-east farmland (crossing Route 41 and Mill Lane at grade), sign it, run two trains. */
+export function buildDemoRail(net, T, graph, { trains = true } = {}) {
+  const L = layRailLine(graph, net, T, DEMO_RAIL);
+  if (!L.ok) return { ok: false, why: L.why, crossings: [] };
+  const e = graph.edge(L.edge);
+  const a = graph.addStation({ edge: L.edge, s: 8, length: 9, name: 'Granger Siding', kind: 'freight' }).id;
+  const b = graph.addStation({ edge: L.edge, s: e.length - 8, length: 9, name: 'East Elevator', kind: 'freight' }).id;
+  const R = createRailNet(graph);
+  R.autoSignal({ spacing: 18 });
+  const ops = createRailOps(R);
+  if (trains) {
+    ops.addTrain({ name: 'Grain', consist: ['loco', 'hopper', 'hopper', 'hopper', 'hopper', 'hopper', 'hopper'], schedule: [{ station: a, wait: { full: true } }, { station: b, wait: { empty: true } }], at: { station: a } });
+    ops.addTrain({ name: 'Mixed freight', consist: ['loco', 'boxcar', 'tanker', 'container', 'container', 'boxcar'], schedule: [{ station: b, wait: { time: 25 } }, { station: a, wait: { time: 25 } }], at: { station: b } });
+  }
+  return { ok: true, crossings: L.crossings, R, ops, edge: L.edge, stations: [a, b] };
+}

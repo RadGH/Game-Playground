@@ -1,0 +1,101 @@
+{
+ "errors": [],
+ "shots": [
+  "rails-overview",
+  "rails-junction",
+  "rails-diamond",
+  "rails-train"
+ ],
+ "stats": {
+  "desktop": {
+   "draws": 180,
+   "tris": 1245972,
+   "layer": {
+    "draws": 158,
+    "tris": 91912,
+    "chunks": 27
+   },
+   "props": {
+    "draws": 18,
+    "tris": 364884
+   },
+   "edges": 50,
+   "nodes": 45,
+   "lag": {
+    "median": 17,
+    "p95": 18,
+    "p99": 88,
+    "worst": 88
+   }
+  },
+  "rails": {
+   "firstHit": null,
+   "collisions": 0,
+   "stuck": 0,
+   "trips": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "trains": [
+    {
+     "id": "T1",
+     "name": "Coal 1",
+     "state": "run",
+     "station": null,
+     "next": "s2",
+     "kmh": 100,
+     "cargo": 50,
+     "cap": 50,
+     "waited": 0
+    },
+    {
+     "id": "T2",
+     "name": "Mixed 7",
+     "state": "run",
+     "station": null,
+     "next": "s2",
+     "kmh": 60.428634000000116,
+     "cargo": 0,
+     "cap": 50,
+     "waited": 0
+    },
+    {
+     "id": "T3",
+     "name": "Express parcels",
+     "state": "run",
+     "station": null,
+     "next": "s1",
+     "kmh": 33.653277102070774,
+     "cargo": 0,
+     "cap": 20,
+     "waited": 0
+    },
+    {
+     "id": "T4",
+     "name": "Stone shuttle",
+     "state": "run",
+     "station": null,
+     "next": "s5",
+     "kmh": 18.458142429288984,
+     "cargo": 30,
+     "cap": 30,
+     "waited": 0
+    },
+    {
+     "id": "T5",
+     "name": "Tank train",
+     "state": "run",
+     "station": null,
+     "next": "s3",
+     "kmh": 39.289813111903634,
+     "cargo": 40,
+     "cap": 40,
+     "waited": 0
+    }
+   ]
+  }
+ }
+}

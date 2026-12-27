@@ -89,6 +89,7 @@ function sectionsFor(kind, car, L, ride) {
   }
   if (car === 'container') return box(0.078, ride + 0.07, ride + 0.225, 0.006, 0.004).map(s => ({ ...s, x: s.x * 0.86 }));
   if (car === 'boxcar') return box(0.094, ride + 0.05, ride + 0.25, 0.015);
+  if (car === 'hopper') return box(0.09, ride + 0.07, ride + 0.2, 0.008).map((q, i, arr) => ({ ...q, yb: q.yb + (i === 0 || i === arr.length - 1 ? 0.03 : 0) }));   // an open hopper (R4)
   if (car === 'loco') {
     // long hood behind, cab at the front, a short nose
     return [
@@ -128,7 +129,7 @@ function paintCar(ctx, W, H, kind, car, livery) {
   const band = (v0, v1, fill, u0 = 0, u1 = 1) => {
     for (const [a, b] of [[v0, v1], [1 - v1, 1 - v0]]) { ctx.fillStyle = fill; ctx.fillRect(u0 * W, toY(b * WRAP, H), (u1 - u0) * W, (b - a) * WRAP * H); }
   };
-  const freightBody = { boxcar: '#8a4a2e', tanker: '#2f3338', container: ['#2c6e8f', '#b8562f', '#3e7d46', '#c9a23a'][(kind.length + car.length) % 4] }[car];
+  const freightBody = { hopper: '#4b4038', boxcar: '#8a4a2e', tanker: '#2f3338', container: ['#2c6e8f', '#b8562f', '#3e7d46', '#c9a23a'][(kind.length + car.length) % 4] }[car];
   // body
   speckle(ctx, W, H, freightBody || liv.body, { n: 2200, spread: 10, size: 1.4, seed: 5 + car.length });
   band(0.36, 0.64, liv.roof);
@@ -137,6 +138,9 @@ function paintCar(ctx, W, H, kind, car, livery) {
     ctx.fillStyle = 'rgba(0,0,0,0.22)'; for (let u = 0; u < 1; u += 1 / 40) ctx.fillRect(u * W, toY(WRAP, H), 2, WRAP * H);              // corrugation
     if (car === 'boxcar') band(0.04, 0.3, 'rgba(0,0,0,0.25)', 0.38, 0.62);                                                                   // sliding door
     ctx.fillStyle = 'rgba(255,255,255,0.75)'; band(0.2, 0.23, 'rgba(255,255,255,0.65)', 0.1, 0.3);
+  } else if (car === 'hopper') {
+    ctx.fillStyle = 'rgba(0,0,0,0.3)'; for (let u = 0.06; u < 1; u += 1 / 9) ctx.fillRect(u * W, toY(WRAP * 0.36, H), 4, WRAP * 0.32 * H);   // ribs
+    band(0.36, 0.64, '#1d1b1a');                                                                                                           // the load (coal / stone) showing on top
   } else if (car === 'tanker') {
     band(0.47, 0.53, '#5b6066', 0.45, 0.55);                                                                                               // filler dome
     band(0.12, 0.16, liv.stripe, 0.08, 0.92);
@@ -174,7 +178,7 @@ function paintCar(ctx, W, H, kind, car, livery) {
   face(FRONT, (w, h) => {
     ctx.fillStyle = freightBody || liv.body; ctx.fillRect(0, 0, w, h);
     if (bullet) { ctx.fillStyle = liv.stripe; ctx.fillRect(0, h * 0.2, w, h * 0.12); }
-    else if (!['boxcar', 'tanker', 'container'].includes(car)) {
+    else if (!['boxcar', 'tanker', 'container', 'hopper'].includes(car)) {
       ctx.fillStyle = liv.window; ctx.fillRect(w * 0.12, h * 0.1, w * 0.76, h * 0.4);
       ctx.fillStyle = 'rgba(255,255,255,0.2)'; ctx.fillRect(w * 0.12, h * 0.1, w * 0.76, h * 0.06);
       ctx.fillStyle = liv.stripe; ctx.fillRect(0, h * 0.62, w, h * 0.1);

@@ -91,3 +91,36 @@ test('the interchange gallery: traffic flows through merges, weaves and loops', 
   // vehicles really use the ramps
   assert.ok(sim.vehicles().some(v => G.links[v.link].kind === 'lane' && net.edge(G.links[v.link].edge)?.kind === 'ramp'), 'someone on a ramp');
 });
+
+test('level crossings: the freight line crosses two roads at grade; traffic waits while the lights are on, never on the rails', async () => {
+  const { createTrackGraph } = await import('../../transitkit/js/graph.js');
+  const { buildDemoRail } = await import('../js/demo.js');
+  const { crossingActive, railStopsFor } = await import('../js/rail.js');
+  const T = makeDemoTerrain();
+  const net = createRoadNetwork(null, { groundAt: T.heightAt, waterAt: T.waterAt });
+  buildDemo(net, T);
+  const graph = createTrackGraph();
+  const r = buildDemoRail(net, T, graph);
+  assert.ok(r.ok, r.why);
+  assert.ok(r.crossings.length >= 2, 'crossings ' + r.crossings.length);
+  // the rail heads sit at the road's height where they cross
+  for (const c of r.crossings) { const e = graph.edge(r.edge); const s = c.sRail; const y = graph.pointAt(e.id, s).y * 16; assert.ok(Math.abs(y + 0.48 - c.y) < 0.15, 'rail at road height ' + (y - c.y).toFixed(2)); }
+  const geos = new Map(net.nodes().map(n => [n.id, junctionGeometry(net, n.id)]));
+  const G = buildLaneGraph(net, geos);
+  const stops = railStopsFor(G, r.crossings);
+  assert.ok(stops.size >= 3, 'lanes meeting the crossings: ' + stops.size);
+  const sim = createTraffic(net, G, { seed: 4, railStops: stops });
+  let onSeconds = 0, heldSeen = 0;
+  for (let k = 0; k < 1200; k++) {
+    r.ops.step(0.5);
+    const poses = r.ops.poses(), on = {};
+    for (const c of r.crossings) on[c.id] = crossingActive(c, poses);
+    if (Object.values(on).some(Boolean)) onSeconds += 0.5;
+    sim.setRail(on);
+    sim.step(0.5);
+    if (Object.values(on).some(Boolean)) heldSeen = Math.max(heldSeen, sim.vehicles().filter(v => v.v < 0.3 && stops.has(v.link)).length);
+  }
+  assert.ok(onSeconds > 30, 'trains came by: lights on for ' + onSeconds + ' s');
+  assert.equal(sim.railRuns(), 0, 'a car crossed the rails with the lights on');
+  assert.ok(r.ops.check().collisions === 0);
+});

@@ -11,7 +11,12 @@ import { createRoadNetwork } from './network.js';
 import { KIND_ORDER, kindOf, section, roundMph, speedOf } from './kinds.js';
 import { CONTROLS, CONTROL_LABEL } from './control.js';
 import { makeDemoTerrain, makeGentleTerrain } from './demo-terrain.js';
-import { buildDemo, GALLERY } from './demo.js';
+import { buildDemo, GALLERY, buildDemoRail } from './demo.js';
+import { createTrackGraph } from '../../transitkit/js/graph.js';
+import { trackMesh, stationModel } from '../../transitkit/js/meshes.js';
+import { createTrainLayer } from '../../transitkit/js/trains.js';
+import { shapeGround as shapeRail } from '../../transitkit/js/profile.js';
+import { crossingActive, railStopsFor, TILE } from './rail.js';
 import { buildInterchange, INTERCHANGES, INTERCHANGE_LABEL } from './interchange.js';
 import { createView } from './view.js';
 import { createRoadLayer } from './meshes.js';
@@ -65,10 +70,10 @@ const state = { icType: 'diamond', tool: 'lay', kind: KIND_ORDER.includes(params
 
 function refresh({ ground = true } = {}) {
   const r = layer.sync();
-  if (ground) { view.setShaper(shapeGround(net, { geos: layer.geos })); }
+  if (ground) { const rs = railShaper(), road = shapeGround(net, { geos: layer.geos }); view.setShaper(rs ? { heightAt: (x, z, h) => rs.heightAt(x / TILE, z / TILE, road.heightAt(x, z, h) / TILE) * TILE } : road); }
   surface = surfaceQuery(net, view.drawnAt, { geos: layer.geos });
   if (props) { scene.remove(props.group); props.group.traverse(o => o.geometry?.dispose()); }
-  const items = placeFurniture(net, layer.geos, { seed: 3, school: ['Fenwick Road'], ends: layer.ends });
+  const items = placeFurniture(net, layer.geos, { seed: 3, school: ['Fenwick Road'], ends: layer.ends, crossings: rail.crossings });
   props = buildProps(THREE, items.filter(it => settings.trees || it.type !== 'tree'), { atlas, quality: settings.preset === 'low' ? 'low' : 'high' });
   props.group.visible = settings.props;
   scene.add(props.group);
@@ -90,15 +95,16 @@ function restartTraffic() {
   buildOverlayMesh();
   if (!traffic.on) { vehiclesLayer.update(new Float32Array(0), 0); vehiclesLayer.peds([]); return; }
   const json = net.toJSON();
+  const railStops = [...railStopsFor(traffic.graph, rail.crossings).entries()];
   try {
     const w = new Worker(new URL('./traffic-worker.js', import.meta.url), { type: 'module' });
     const gen = traffic.gen;
-    w.onmessage = e => { if (gen !== traffic.gen) return; const m = e.data; if (m.type === 'boot') { w.postMessage({ type: 'init', net: json, seed: 7 }); return; } if (m.type === 'ready') { traffic.busy = false; return; } if (m.type === 'frame') { traffic.frame = m; traffic.busy = false; if (m.overlay) traffic.overlayData = m.overlay; if (m.stats) traffic.stats = m.stats; } };
+    w.onmessage = e => { if (gen !== traffic.gen) return; const m = e.data; if (m.type === 'boot') { w.postMessage({ type: 'init', net: json, seed: 7, railStops }); return; } if (m.type === 'ready') { traffic.busy = false; return; } if (m.type === 'frame') { traffic.frame = m; traffic.busy = false; if (m.overlay) traffic.overlayData = m.overlay; if (m.stats) traffic.stats = m.stats; } };
     w.onerror = () => { w.terminate(); traffic.worker = null; startLocal(); };
     traffic.worker = w; traffic.busy = true;          // until the worker has loaded and built the lanes
   } catch { startLocal(); }
 }
-function startLocal() { traffic.local = createTraffic(net, traffic.graph, { seed: 7 }); }
+function startLocal() { traffic.local = createTraffic(net, traffic.graph, { seed: 7, railStops: railStopsFor(traffic.graph, rail.crossings) }); }
 let ovT = 0;
 function stepTraffic(dt) {
   if (!traffic.on) return;
@@ -106,7 +112,7 @@ function stepTraffic(dt) {
   const wantOv = (traffic.overlay || traffic.overlayWanted) && ovT > 1, wantStats = ovT > 1;
   if (wantOv || wantStats) ovT = 0;
   if (traffic.local) {
-    const L = traffic.local; L.step(dt);
+    const L = traffic.local; L.setRail(railOnMap()); L.step(dt);
     const p = L.poses();
     const signals = {}; for (const id of L.ctl.keys()) { const n = net.legs(id).length, row = []; for (let i = 0; i < n; i++) row.push(L.signal(id, i), L.signal(id, i, true), L.walk(id, i)); signals[id] = row; }
     traffic.frame = { poses: p.data, count: p.count, signals, peds: L.peds() };
@@ -114,7 +120,7 @@ function stepTraffic(dt) {
     if (wantStats) traffic.stats = L.stats();
   } else if (traffic.worker && !traffic.busy) {
     traffic.busy = true;
-    traffic.worker.postMessage({ type: 'step', dt: Math.min(0.25, dt), overlay: wantOv, stats: wantStats });
+    traffic.worker.postMessage({ type: 'step', dt: Math.min(0.25, dt), overlay: wantOv, stats: wantStats, rail: railOnMap() });
   }
   const f = traffic.frame;
   if (f) { vehiclesLayer.update(f.poses, f.count, { night: view.env.night, time: performance.now() / 1000 }); vehiclesLayer.peds(f.peds || [], performance.now() / 1000); }
@@ -160,6 +166,48 @@ function rebuildTown() {
   scene.add(town.group);
   town.setNight(view.env.night);
 }
+
+// ------------------------------------------------------------------------------------------ the freight line (Transit Kit)
+const rail = { graph: null, R: null, ops: null, crossings: [], group: new THREE.Group(), trains: null, state: {}, panel: null };
+rail.group.name = 'railway'; rail.group.scale.setScalar(TILE); scene.add(rail.group);
+function setupRail() {
+  rail.group.clear(); rail.crossings = []; rail.ops = null;
+  if (GALLERY_MODE || params.get('rail') === '0') return;
+  rail.graph = createTrackGraph();
+  const r = buildDemoRail(net, T, rail.graph);
+  if (!r.ok) { console.warn('rail line', r.why); return; }
+  Object.assign(rail, { R: r.R, ops: r.ops, crossings: r.crossings });
+  const gT = (x, z) => T.heightAt(x * TILE, z * TILE) / TILE;
+  for (const e of rail.graph.edges()) rail.group.add(trackMesh(THREE, { samples: e.pts, ys: e.ys, kinds: e.kinds, kind: 'regional', groundAt: gT, waterAt: () => false }));
+  for (const st of rail.graph.stations()) { const m = stationModel(THREE, 'regional', st.length); m.position.set(st.x, st.y, st.z); m.rotation.set(0, -st.heading, 0); rail.group.add(m); }
+  rail.trains = createTrainLayer(THREE, rail.group);
+  // a rubber crossing panel over the road at each crossing, with the rails showing through it
+  const mat = new THREE.MeshStandardMaterial({ color: 0x2b2b2d, roughness: 0.95, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+  for (const c of rail.crossings) {
+    const e = net.edge(c.road), p = net.pointAt(e, c.sRoad);
+    const g = new THREE.PlaneGeometry(e.sec.edgeR - e.sec.edgeL, 7.2 / Math.max(0.5, Math.sin(c.angle))); g.rotateX(-Math.PI / 2);
+    const m = new THREE.Mesh(g, mat); m.position.set(p.x, p.y + 0.03, p.z); m.rotation.y = -p.heading - Math.PI / 2; m.receiveShadow = true;
+    m.scale.setScalar(1 / TILE); m.position.divideScalar(TILE); rail.group.add(m);
+  }
+}
+function railShaper() { return rail.graph ? shapeRail(rail.graph.edges().map(e => ({ samples: e.pts, ys: e.ys, kinds: e.kinds })), { halfWidth: 0.42 }) : null; }
+function railOnMap() { const o = {}; for (const c of rail.crossings) o[c.id] = !!rail.state[c.id]?.on; return o; }
+function stepRail(dt) {
+  if (!rail.ops) return;
+  rail.ops.step(dt);
+  const poses = rail.ops.poses();
+  rail.trains.update(poses);
+  for (const c of rail.crossings) {
+    const s = rail.state[c.id] || (rail.state[c.id] = { on: false, t: 0, gate: 0 });
+    const on = crossingActive(c, poses);
+    if (on) s.t += dt; else s.t = Math.max(0, s.t - dt);
+    s.on = on || s.gate > 0.02;
+    // lights first, gates come down after 4 s, go up when the train has gone
+    s.gate = on && s.t > 4 ? Math.min(1, s.gate + dt / 6) : !on ? Math.max(0, s.gate - dt / 7) : s.gate;
+  }
+  props?.setCrossings?.(rail.state, performance.now() / 1000);
+}
+// (setupRail runs at boot, once the demo roads are laid)
 
 // ------------------------------------------------------------------------------------------ ghost (a road being laid)
 const ghostMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 });
@@ -588,21 +636,21 @@ $('graphics').onclick = openGraphics;
 $('traffic-btn').onclick = () => { traffic.on = !traffic.on; $('traffic-btn').setAttribute('aria-pressed', String(traffic.on)); restartTraffic(); };
 $('overlay-btn').onclick = () => { traffic.overlay = !traffic.overlay; $('overlay-btn').setAttribute('aria-pressed', String(traffic.overlay)); if (overlayMesh) overlayMesh.visible = traffic.overlay; ovT = 2; };
 $('traffic-btn').setAttribute('aria-pressed', String(traffic.on));
-$('reset-demo').onclick = () => { swapNet(createRoadNetwork(null, { groundAt: T.heightAt, waterAt: T.waterAt })); buildDemo(net, T, demoRoads()); refresh(); rebuildTown(); idleReadout(); };
+$('reset-demo').onclick = () => { swapNet(createRoadNetwork(null, { groundAt: T.heightAt, waterAt: T.waterAt })); buildDemo(net, T, demoRoads()); setupRail(); refresh(); rebuildTown(); idleReadout(); };
 head()?.addMenu?.({ label: 'Graphics', run: openGraphics });
 function setTime(t) {
   state.time = t; view.setTime(t); $('time').value = Math.round(t * 100);
   props?.setNight(view.env.night); town?.setNight(view.env.night);
 }
 
-window.__rk = { ready: false, traffic, setOverlay: on => { traffic.overlay = on; if (overlayMesh) overlayMesh.visible = on; ovT = 2; }, gallery: GALLERY_MODE, spots: GALLERY.spots, buildInterchange: (type, at) => { const r = buildInterchange(net, { type, at }); refresh(); return r; }, net, view, settings, stats, setCam, setTime, refresh, openGraphics, frame: (x, z, d, tilt) => view.frame(x, z, d, tilt), lay: (from, to, kind = 'street', via = null) => { const r = net.addRoad({ from, to, kind, via }); refresh(); return r; } };
+window.__rk = { ready: false, rail, traffic, setOverlay: on => { traffic.overlay = on; if (overlayMesh) overlayMesh.visible = on; ovT = 2; }, gallery: GALLERY_MODE, spots: GALLERY.spots, buildInterchange: (type, at) => { const r = buildInterchange(net, { type, at }); refresh(); return r; }, net, view, settings, stats, setCam, setTime, refresh, openGraphics, frame: (x, z, d, tilt) => view.frame(x, z, d, tilt), lay: (from, to, kind = 'street', via = null) => { const r = net.addRoad({ from, to, kind, via }); refresh(); return r; } };
 function stats() {
   const info = renderer.info.render;
   return { draws: info.calls, tris: info.triangles, layer: layer.stats(), props: props?.stats, edges: net.edges().length, nodes: net.nodes().length, lag: lag.summary().frameMs };
 }
 
 buildKindChips(); setTool(params.get('tool') || 'lay');
-if (params.get('demo') !== '0') { const r = buildDemo(net, T, demoRoads()); if (r.failed.length) console.warn('demo roads not laid', r.failed); }
+if (params.get('demo') !== '0') { const r = buildDemo(net, T, demoRoads()); if (r.failed.length) console.warn('demo roads not laid', r.failed); setupRail(); }
 function buildIcRow() {
   const box = $('ic-row'); box.innerHTML = '';
   for (const k of INTERCHANGES) {
@@ -634,6 +682,7 @@ function loop(now) {
     if (keys.has('KeyW')) view.panBy(0, k); if (keys.has('KeyS')) view.panBy(0, -k);
     if (keys.has('KeyA')) view.panBy(k, 0); if (keys.has('KeyD')) view.panBy(-k, 0);
   }
+  stepRail(dt);
   stepTraffic(dt);
   if (traffic.overlay) paintOverlay();
   props?.setSignals(signalState, pedState);

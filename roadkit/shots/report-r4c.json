@@ -1,0 +1,30 @@
+{
+ "errors": [],
+ "shots": [
+  "xing-idle",
+  "xing-train"
+ ],
+ "stats": {
+  "desktop": {
+   "draws": 226,
+   "tris": 1376214,
+   "layer": {
+    "draws": 158,
+    "tris": 91912,
+    "chunks": 27
+   },
+   "props": {
+    "draws": 19,
+    "tris": 366316
+   },
+   "edges": 50,
+   "nodes": 45,
+   "lag": {
+    "median": 17,
+    "p95": 17,
+    "p99": 18,
+    "worst": 85
+   }
+  }
+ }
+}

@@ -14,13 +14,14 @@ self.onmessage = e => {
     net = createRoadNetwork(m.net, { groundAt: () => 0 });
     const geos = new Map(net.nodes().map(n => [n.id, junctionGeometry(net, n.id)]));
     const G = buildLaneGraph(net, geos);
-    sim = createTraffic(net, G, { seed: m.seed || 7, target: m.target ?? null });
+    sim = createTraffic(net, G, { seed: m.seed || 7, target: m.target ?? null, railStops: m.railStops || null });
     sigNodes = [...sim.ctl.keys()].map(id => ({ id, legs: net.legs(id).length }));
     self.postMessage({ type: 'ready', target: sim.TARGET, links: G.links.length });
     return;
   }
   if (!sim) return;
   if (m.type === 'step') {
+    if (m.rail) sim.setRail(m.rail);
     sim.step(Math.min(0.25, m.dt));
     const p = sim.poses(buf); buf = null;
     // signals: per signalled node, per leg: through light, left light, walk

@@ -74,6 +74,13 @@ try {
     await d.evaluate(() => window.__rk.setOverlay(false));
     report.stats.traffic = await d.evaluate(() => window.__rk.traffic.stats);
   }
+  if (want('xing')) {
+    // a level crossing: wait for a train to come, look from the road
+    const c = await d.evaluate(() => { const c = window.__rk.rail.crossings[0]; const e = window.__rk.net.edge(c.road); const p = window.__rk.net.pointAt(e, c.sRoad); return { x: c.x, z: c.z, h: p.heading, id: c.id }; });
+    await cam(d, c.x, c.z, 60, c.h + 2.4, 0.38); await shot(d, 'xing-idle');
+    await d.waitForFunction(id => window.__rk.rail.state[id]?.gate > 0.9, c.id, { timeout: 240000 }).catch(() => {});
+    await cam(d, c.x, c.z, 45, c.h + 2.5, 0.3); await shot(d, 'xing-train');
+  }
   if (want('night')) { await d.evaluate(() => window.__rk.setTime(0.93)); const n = find(n => n.control === 'signal'); if (n) { await cam(d, n.x, n.z, 120, -2.0, 0.6); await shot(d, 'night-junction'); } await d.evaluate(() => window.__rk.setTime(0.42)); }
   report.stats.desktop = await d.evaluate(() => window.__rk.stats());
   await d.close();
@@ -85,6 +92,24 @@ try {
       await cam(p, at[0], at[1], k === 'stack' ? 600 : 380, -2.3, 0.55); await shot(p, 'ic-' + k + '-low');
     }
     report.stats.gallery = await p.evaluate(() => window.__rk.stats());
+    await p.close();
+  }
+  if (want('rails')) {
+    // Transit Kit's signalled freight network (R4)
+    const p = await browser.newPage({ viewport: { width: 1366, height: 860 } });
+    p.on('pageerror', e => report.errors.push('rails pageerror: ' + e.message));
+    p.on('console', m => { if (m.type() === 'error') report.errors.push('rails: ' + m.text()); });
+    await p.goto(BASE.replace('roadkit/', 'transitkit/network.html'));
+    await p.waitForFunction(() => window.__tkn?.ready, null, { timeout: 120000 });
+    await p.click('#speed'); await p.click('#speed'); await p.waitForTimeout(7000); await p.click('#speed');
+    await shot(p, 'rails-overview');
+    const tc = (x, z, d, y, t) => p.evaluate(([x, z, d, y, t]) => { const r = window.__tkn.view.rig; r.x = x; r.z = z; r.dist = d; r.yaw = y; r.tilt = t; window.__tkn.view.placeCamera(); }, [x, z, d, y, t]);
+    await tc(40, 54, 16, -2.2, 0.5); await shot(p, 'rails-junction');
+    await tc(56, 54, 12, -0.8, 0.45); await shot(p, 'rails-diamond');
+    // a train on the move, seen from beside the line
+    const tr = await p.evaluate(() => { const ps = window.__tkn.ops.poses(); const t = window.__tkn.ops.T.find(t => t.state === 'run' && t.v > 0.2) || window.__tkn.ops.T[0]; const q = ps.find(x => x.line === t.id && x.car === 2) || ps[0]; return { x: q.x, z: q.z, h: q.heading }; });
+    await tc(tr.x, tr.z, 3.2, tr.h + 1.3, 0.3); await shot(p, 'rails-train');
+    report.stats.rails = await p.evaluate(() => window.__tkn.stats());
     await p.close();
   }
   if (want('phone')) {

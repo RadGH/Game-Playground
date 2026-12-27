@@ -48,6 +48,7 @@ export function buildProps(THREE, items, { atlas, quality = 'high', leafColor = 
   };
   const lenses = [], peds = [], lamps = [];
   const lensUnits = [];   // { item, head, color, pos, quat }
+  const xFlash = [], xGates = [];   // level crossings: flashing lights and gate arms (lit / lowered by the trains)
   // -------------------------------------------------------------------------------------------- items
   for (const it of items) {
     switch (it.type) {
@@ -247,6 +248,35 @@ export function buildProps(THREE, items, { atlas, quality = 'high', leafColor = 
         for (let k = 0; k < it.pts.length; k += 1) { const p = it.pts[k]; if (k % 1 === 0) add('mast', place(box(0.35, 4.9, 0.35), p.x, p.y + 2.3, p.z, yawOf(p.h)), '#7d7a72'); }
         break;
       }
+      case 'xing': {
+        // a crossing signal: white mast, crossbuck, two red flashers on a cross arm, a bell, and (paved roads) a gate
+        const H = 4.4, fx = Math.cos(it.h) * 0.06, fz = Math.sin(it.h) * 0.06;
+        add('painted', place(cyl(0.1, 0.12, H, 10), it.x, it.y + H / 2, it.z), '#eeeeea');
+        add('painted', place(box(0.6, 0.5, 0.6), it.x, it.y + 0.25, it.z), '#8d9192');
+        for (const [rot, word] of [[0.785, 'xbuck:RAILROAD'], [-0.785, 'xbuck:CROSSING']]) {
+          const f = atlas.face(word), g = new THREE.PlaneGeometry(f.w, f.h), uv = g.attributes.uv;
+          for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) ? f.u1 : f.u0, uv.getY(i) ? f.v1 : f.v0);
+          g.rotateZ(rot); const bk = g.clone(); bk.rotateY(Math.PI); bk.translate(0, 0, -0.01);
+          add('sign', place(g, it.x + fx * 2, it.y + H - 0.45, it.z + fz * 2, yawOf(it.h)));
+          add('signBack', place(bk, it.x + fx * 2, it.y + H - 0.45, it.z + fz * 2, yawOf(it.h)));
+        }
+        if (it.tracks) signFace('tracks:' + it.tracks + ' TRACKS', it.x + fx * 2, it.y + H - 1.25, it.z + fz * 2, it.h);
+        const rx = -Math.sin(it.h), rz = Math.cos(it.h);
+        add('painted', place(box(1.5, 0.12, 0.12), it.x + fx, it.y + 2.75, it.z + fz, yawOf(it.h)), '#1b1b1b');
+        for (const sd of [-1, 1]) {
+          const lx = it.x + rx * sd * 0.6 + fx * 2.5, lz = it.z + rz * sd * 0.6 + fz * 2.5;
+          add('painted', place(new THREE.CylinderGeometry(0.24, 0.24, 0.05, 16), lx, it.y + 2.75, lz, yawOf(it.h), Math.PI / 2), '#141414');
+          const visor = new THREE.CylinderGeometry(0.2, 0.2, 0.22, 12, 1, true, -Math.PI / 2, Math.PI);
+          add('painted', place(visor, lx + fx * 1.7, it.y + 2.77, lz + fz * 1.7, yawOf(it.h), Math.PI / 2), '#141414');
+          xFlash.push({ id: it.crossing, side: sd, x: lx + fx * 0.6, y: it.y + 2.75, z: lz + fz * 0.6, h: it.h });
+        }
+        add('painted', place(new THREE.SphereGeometry(0.16, 10, 6), it.x, it.y + H + 0.1, it.z), '#2a2a2a');
+        if (it.gate) {
+          add('painted', place(box(0.5, 0.9, 0.35), it.x - rx * 0.1, it.y + 1.1, it.z - rz * 0.1, yawOf(it.h)), '#3a3d40');
+          xGates.push({ id: it.crossing, x: it.x - fx * 2, y: it.y + 1.2, z: it.z - fz * 2, h: it.h, len: it.gate, dir: it.armDir });
+        }
+        break;
+      }
       case 'word': break;   // painted words are decals (meshes.js)
     }
   }
@@ -349,8 +379,27 @@ export function buildProps(THREE, items, { atlas, quality = 'high', leafColor = 
     mats.lampless.emissiveIntensity = f * 0.6;
     mats.glass.opacity = 0.35;
   }
+  // crossing flashers (two per mast, alternating) and gate arms that swing down
+  const flashMesh = new THREE.InstancedMesh(new THREE.CircleGeometry(0.15, 14), new THREE.MeshBasicMaterial({ toneMapped: false }), Math.max(1, xFlash.length));
+  flashMesh.count = xFlash.length; flashMesh.name = 'crossing-flashers';
+  xFlash.forEach((u, i) => { O.position.set(u.x, u.y, u.z); O.rotation.set(0, yawOf(u.h), 0); O.updateMatrix(); flashMesh.setMatrixAt(i, O.matrix); flashMesh.setColorAt(i, new THREE.Color(0.15, 0.02, 0.02)); });
+  if (xFlash.length) { group.add(flashMesh); draws++; }
+  const armTex = texture(THREE, 'roadkit-gatearm', 256, 16, (ctx, w, h) => { for (let k = 0; k < 16; k++) { ctx.fillStyle = k % 2 ? '#f2f2ee' : '#c4231c'; ctx.fillRect(k * w / 16, 0, w / 16, h); } }, { repeat: false });
+  const armMat = new THREE.MeshStandardMaterial({ map: armTex, roughness: 0.5 });
+  const gateMeshes = xGates.map(gt => {
+    const pivot = new THREE.Group(); pivot.position.set(gt.x, gt.y, gt.z); pivot.rotation.y = Math.atan2(-gt.dir.z, gt.dir.x);   // the arm reaches across the lanes
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(gt.len, 0.12, 0.08), armMat); arm.position.x = gt.len / 2; arm.castShadow = true;
+    pivot.add(arm); group.add(pivot); return { ...gt, pivot };
+  });
+  function setCrossings(states, time = 0) {
+    const C1 = new THREE.Color(2.6, 0.2, 0.12), C0 = new THREE.Color(0.14, 0.02, 0.02);
+    const tick = Math.floor(time * 1.8) % 2;
+    xFlash.forEach((u, i) => { const st = states[u.id]; flashMesh.setColorAt(i, st?.on && ((u.side > 0) === (tick === 0)) ? C1 : C0); });
+    if (xFlash.length) flashMesh.instanceColor.needsUpdate = true;
+    for (const g of gateMeshes) { const d = states[g.id]?.gate ?? 0; g.pivot.rotation.z = (1 - d) * 1.45; }
+  }
   setNight(0);
-  return { group, setSignals, setNight, lensUnits, peds, lamps, pools, stats: { draws, tris: Math.round(tris) } };
+  return { setCrossings, group, setSignals, setNight, lensUnits, peds, lamps, pools, stats: { draws, tris: Math.round(tris) } };
 }
 function onewayArrow(it) {
   // the sign faces h; looking at it, its right is (−sin(h+π)… ) → the arrow points right when 'along' is to the viewer's right

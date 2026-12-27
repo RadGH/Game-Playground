@@ -27,7 +27,7 @@ export function inCarriageway(net, x, z, pad = 0.3) {
 
 const R2 = (f, o) => ({ x: f.x + f.Rx * o, z: f.z + f.Rz * o });
 
-export function placeFurniture(net, geos, { seed = 1, school = [], ends = null } = {}) {
+export function placeFurniture(net, geos, { seed = 1, school = [], ends = null, crossings = [] } = {}) {
   const out = [];
   const rand = rng(seed * 7919 + 13);
   const push = it => { out.push(it); return it; };
@@ -217,6 +217,20 @@ export function placeFurniture(net, geos, { seed = 1, school = [], ends = null }
     }
   }
   highwayFurniture(net, out, { seed });
+  // railway level crossings: a signal mast on the right of each approach (gates on paved roads), the round advance
+  // warning sign 100 m before
+  for (const c of crossings) {
+    const e = net.edge(c.road); if (!e) continue;
+    for (const dir of [1, -1]) {
+      if (!e.sec.lanes.some(l => l.dir === dir)) continue;
+      const s = c.sRoad - dir * 7.5, f = frame(e, s), side = dir;
+      const o = side > 0 ? e.sec.edgeR + 1.4 : e.sec.edgeL - 1.4;
+      const lanesW = e.sec.lanes.filter(l => l.dir === dir).reduce((a, l) => a + l.w, 0);
+      out.push({ type: 'xing', crossing: c.id, armDir: { x: -f.Rx * side, z: -f.Rz * side }, x: f.x + f.Rx * o, y: f.y, z: f.z + f.Rz * o, h: dir > 0 ? wrapPi(f.h + Math.PI) : f.h, gate: kindOf(e.kind).rank >= 1 && e.sec.K.surface !== 'dirt' ? lanesW + 0.6 : 0, tracks: 2 });
+      const sa = c.sRoad - dir * 110;
+      if (sa > 5 && sa < e.length - 5) { const fa = frame(e, sa), oa = side > 0 ? e.sec.edgeR + 1.2 : e.sec.edgeL - 1.2; out.push({ type: 'sign', face: 'rxr', x: fa.x + fa.Rx * oa, y: fa.y, z: fa.z + fa.Rz * oa, h: dir > 0 ? wrapPi(fa.h + Math.PI) : fa.h }); }
+    }
+  }
   // nothing that stands may stand on another road's carriageway (a ramp running beside a freeway, a road ending nearby)
   const STAND = new Set(['streetlight', 'highmast', 'hydrant', 'tree', 'blades', 'mailbox', 'delineator', 'busstop', 'sign']);
   return out.filter(it => !STAND.has(it.type) || !inCarriageway(net, it.x, it.z));

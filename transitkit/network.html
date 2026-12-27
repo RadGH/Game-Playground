@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Transit Kit — signalled freight network</title>
+<link rel="stylesheet" href="../shared/style.css">
+<link rel="stylesheet" href="css/transitkit.css">
+<link rel="stylesheet" href="../shared/tool-header.css">
+<script type="importmap">{ "imports": { "three": "../vendor/three/three.module.js", "three/addons/": "../vendor/three/addons/" } }</script>
+<script type="module" src="../shared/touch-guard.js"></script>
+</head>
+<body class="tk">
+<!-- Transit Kit's signalled network (js/network-page.js): blocks, rail and chain signals, reservations, freight
+     schedules. ?blocks=0 hides the block colours. window.__tkn = { ready, graph, R, ops, view, stats() } -->
+<script type="module">
+import { toolHeader } from '../shared/tool-header.js';
+toolHeader({
+  id: 'transitkit', news: 'data/changelog.json', title: 'Transit Kit · Signals', accent: '#5ab0ff', hint: '#hint',
+  sub: 'Freight trains on a signalled network: blocks, rail and chain signals, every train reserving its way.',
+  tools: ['#tkn-tools'],
+  menu: [{ label: 'Track and lines', href: './' }],
+  help: {
+    about: 'Signals cut the track into blocks; only one train may be in a block. A rail signal turns green when the block after it is free; a chain signal (blue band) only when the train can go on through the next signal too, so no train ever stops inside a junction or a crossing and blocks it. Coloured strips show the blocks: their own colour when free, amber when a train has reserved one, red while a train is in it. Each train runs its schedule: go to a station, wait until full, empty or for a time, go on.',
+    keys: [['Right-drag or Space + drag', 'move the map'], ['Wheel', 'zoom'], ['Q / E', 'turn'], ['R / F', 'tilt'], ['B', 'blocks on / off']],
+    touch: [['Drag', 'move the map'], ['Two fingers', 'zoom and turn']],
+  },
+});
+</script>
+<main class="tk-main">
+  <section class="tk-stage" id="stage" aria-label="The signalled network">
+    <div class="tk-loading" id="loading">Signalling the line…</div>
+    <div class="tk-readout" id="readout"><div class="tk-readout-title">Signalled freight network</div><div class="tk-readout-line" id="ro-line"></div></div>
+    <div class="tk-dock"><div class="tk-lines" id="train-list" aria-live="polite"></div></div>
+    <p class="tk-hint" id="hint">Drag to move the map. Blue-banded signals are chain signals.</p>
+  </section>
+  <div id="tkn-tools" class="tk-view-tools">
+    <button type="button" id="blocks" aria-pressed="true">Blocks</button>
+    <button type="button" id="run" aria-pressed="true">Pause</button>
+    <button type="button" id="speed">×1</button>
+  </div>
+</main>
+<script type="module" src="js/network-page.js"></script>
+</body>
+</html>

@@ -65,13 +65,16 @@ export function createShadows({ THREE, renderer, scene, sky, look, realm, qualit
     light.updateMatrixWorld(); light.target.updateMatrixWorld();
   };
   const fw = new THREE.Vector3(), cN = new THREE.Vector3(), cF = new THREE.Vector3(), lastF = new THREE.Vector3(1e9, 0, 0), lastSun = new THREE.Vector3();
-  let sinceFar = 1e9, lastGv = -1, ground = null, frameN = 0, groundCasts = true;
+  let sinceFar = 1e9, lastGv = -1, ground = null, frameN = 0, groundCasts = true, groundN = -1;
   // (Far Wilds C3, 2026-12-28, phone frame: the ground's ~20 pieces were drawn into the near map every time it was drawn,
   // ~1.9 ms of a phone's frame, CPU 4× slower). On Low the near map holds people, trees and buildings only; the hills'
   // own shadows come from the far map (the ground shader takes the darker of the two near you).
   function castGround(on) {
-    if ((on && groundCasts) || !ground?.group) return;      // (off: checked every frame — new pieces are made casting)
-    groundCasts = on;
+    if (!ground?.group) return;
+    // (off: walked again only when the ground's pieces changed — new pieces are made casting)
+    const n = ground.group.children.length + (ground.stats?.built || 0) * 7919;
+    if (on === groundCasts && (on || n === groundN)) return;
+    groundCasts = on; groundN = n;
     for (const m of ground.group.children) if (m.isMesh) m.castShadow = on;
   }
   return {

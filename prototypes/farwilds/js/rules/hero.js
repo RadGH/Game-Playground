@@ -29,10 +29,13 @@ export function spellNodeOf(rules, cls, spell) {
   return classDef(rules, cls)?.nodes.find(n => n.kind === 'spell' && n.spell === spell && !n.rank) || null;
 }
 
+/** A class's blurb as Far Wilds shows it: Oathwild's notes about its own unlock rules left out ("(Opens after …)"). */
+export const cleanBlurb = b => String(b || '').replace(/\s*\((Opens|Unlocks)[^)]*\)/gi, '').trim();
+
 export function heroClasses(rules, D) {
   return classIds(rules).filter(c => D.loadouts.classes[c]).map(c => {
     const d = classDef(rules, c);
-    return { id: c, name: d.name, role: d.role, blurb: d.blurb, tier: d.tier || 'base', primary: d.primary || [], loadout: loadoutOf(D, c) };
+    return { id: c, name: d.name, role: d.role, blurb: cleanBlurb(d.blurb), tier: d.tier || 'base', primary: d.primary || [], loadout: loadoutOf(D, c) };
   });
 }
 

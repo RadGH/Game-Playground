@@ -22,6 +22,8 @@ export const PLAY_KEYS = [
   { group: 'Fight', id: 'skill', name: 'Skill (tap: quick, hold: aim the big one)', keys: ['Mouse2', 'KeyK'], pad: [3] },
   { group: 'Fight', id: 'dodge', name: 'Dodge', keys: ['Space', 'KeyL'], pad: [0] },
   { group: 'Fight', id: 'ult', name: 'Ultimate', keys: ['KeyR'], pad: [5, 7] },
+  { group: 'Fight', id: 'use', name: 'Use (talk, the board, a waystone)', keys: ['KeyF'], pad: [1] },
+  { group: 'Windows', id: 'achievements', name: 'Achievements', keys: ['KeyH'], pad: [] },
   { group: 'Windows', id: 'bag', name: 'Bag and gear', keys: ['KeyI', 'KeyB'], pad: [8] },
   { group: 'Windows', id: 'map', name: 'Map', keys: ['KeyM'], pad: [10] },
   { group: 'Windows', id: 'menu', name: 'Menu', keys: ['Escape'], pad: [9] },
@@ -42,6 +44,7 @@ export function createControls({ host, T, B, onAct = () => {} }) {
   el.innerHTML = `
     <div class="fw-stick" aria-label="Move"><i class="fw-stick-ring"></i><i class="fw-stick-knob" data-knob></i></div>
     <div class="fw-btns">
+      <button type="button" class="fw-use" data-use hidden aria-label="Use">${icon('talk', 22)}<span data-uselabel>Use</span></button>
       <button type="button" class="fw-tb fw-tb-ult" data-a="ult" hidden aria-label="Ultimate">${icon('ult', 30)}<span>Ultimate</span></button>
       <button type="button" class="fw-tb fw-tb-skill" data-skill aria-label="Skill">${icon('skill', 28)}<span>Skill</span><i class="fw-cd" data-cd="tap"></i></button>
       <button type="button" class="fw-tb fw-tb-attack" data-a="attack" aria-label="Attack">${icon('attack', 34)}<span>Attack</span><i class="fw-combo" data-combo></i></button>
@@ -50,6 +53,9 @@ export function createControls({ host, T, B, onAct = () => {} }) {
   host.append(el);
   const knobRadius = e => Math.max(36, e.clientWidth * 0.36);
   const stick = createStick(el.querySelector('.fw-stick'), { radius: knobRadius, dead: [0.16, 0.16], onMove: (x, y) => { state.move = { x, y: -y }; if (x || y) state.device = 'touch'; } });
+  // Use (talk, the board, a waystone): a plain tap, shown only when something is in reach
+  const useBtn = el.querySelector('[data-use]');
+  useBtn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); state.device = 'touch'; onAct('use', 'press'); });
   const btns = bindButtons(el.querySelector('.fw-btns'), { onDown: id => { state.device = 'touch'; down(id); }, onUp: id => up(id) });
   // Skill: its own finger — a drag away from the button aims (screen px from where it was pressed)
   const sk = el.querySelector('[data-skill]');
@@ -86,7 +92,7 @@ export function createControls({ host, T, B, onAct = () => {} }) {
     state.device = 'keys';
     keys.add(a);
     if (FIGHT.has(a)) { if (!document.querySelector('.uk-win')) { e.preventDefault(); down(a); } }
-    else if (['bag', 'map', 'menu'].includes(a)) { e.preventDefault(); onAct(a, 'press'); }
+    else if (['bag', 'map', 'menu', 'use', 'achievements'].includes(a)) { if (a === 'use' && document.querySelector('.uk-win')) return; e.preventDefault(); onAct(a, 'press'); }
   });
   addEventListener('keyup', e => { const a = actionOf(e.code); if (!a) return; keys.delete(a); if (FIGHT.has(a)) up(a); });
   addEventListener('blur', () => { keys.clear(); for (const n of [...held]) up(n); });
@@ -118,7 +124,7 @@ export function createControls({ host, T, B, onAct = () => {} }) {
     for (const [id, x] of Object.entries(bindings)) {
       for (const i of x.pad) {
         const was = padWas.has(i), is = nowDown.has(i);
-        if (is && !was) { if (FIGHT.has(id)) { if (!winOpen) down(id); } else if (['bag', 'map', 'menu'].includes(id)) onAct(id, 'press'); }
+        if (is && !was) { if (FIGHT.has(id)) { if (!winOpen) down(id); } else if (['bag', 'map', 'menu', 'achievements'].includes(id) || (id === 'use' && !winOpen)) onAct(id, 'press'); }
         if (!is && was && FIGHT.has(id)) up(id);
       }
     }
@@ -137,6 +143,8 @@ export function createControls({ host, T, B, onAct = () => {} }) {
     takeLook() { const l = state.look; state.look = [0, 0]; if (keys.has('camLeft')) l[0] -= 9; if (keys.has('camRight')) l[0] += 9; return l; },
     takeZoom() { const z = state.zoom || 1; state.zoom = 1; return z; },
     showTouch(on) { el.hidden = !on; if (!on) { stick.reset(); btns.reset(); } },
+    /** What Use would do here (a label), or null: the touch button shows / hides; keys + pad read it from the hint. */
+    setUse(label) { state.use = label; const on = !!label; if (useBtn.hidden === on) useBtn.hidden = !on; if (on) { const sp = useBtn.querySelector('[data-uselabel]'); if (sp.textContent !== label) sp.textContent = label; } },
     setUlt(on) { const b = el.querySelector('[data-a=ult]'); if (b.hidden === on) b.hidden = !on; },
     releaseAll() { for (const n of [...held]) up(n); keys.clear(); },
     pollPad,

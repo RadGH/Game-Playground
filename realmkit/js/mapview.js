@@ -344,7 +344,7 @@ export function createMaps({ realm, pool, host, coarse = false, quality = 'mediu
       ctx.beginPath(); ctx.arc(cxp, czp, r, 0, Math.PI * 2); ctx.stroke();
       ctx.lineWidth = 1.6; ctx.strokeStyle = 'rgba(92, 58, 40, 0.9)'; ctx.stroke();
       ctx.setLineDash([]);
-      const t = `${z.id.charAt(0).toUpperCase() + z.id.slice(1)} · ${(z.to / 1000).toFixed(1)} km`;
+      const t = `${z.label || z.id.charAt(0).toUpperCase() + z.id.slice(1)} · ${(z.to / 1000).toFixed(1)} km`;   // (a zone may carry its own `label`: Far Wilds names its rings)
       ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(246, 239, 220, 0.9)'; ctx.strokeText(t, cxp, czp - r - 4);
       ctx.fillStyle = '#5c3a28'; ctx.fillText(t, cxp, czp - r - 4);
     }

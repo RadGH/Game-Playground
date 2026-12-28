@@ -1,0 +1,265 @@
+// Far Wilds — the towns, waystones and set pieces in play (F1): who stands where, what Use does near them, and the
+// moments they give.
+//   * every town of the realm (Hearthstead + the outer towns Realm Kit placed and flattened): its House Kit plan made
+//     once behind the loading screen (housekit settlement.js planSettlement, the same seed Realm Kit draws it with), the
+//     posts on its anchors (js/rules/towns.js: three trainers, smith, innkeeper, bounty keeper) as Oathwild actors
+//     (Tabard people dressed by their job), and townsfolk going about their day (Schedule Kit) in the town you are in;
+//   * waystones (js/rules/waystones.js): a standing stone with a crystal that lights when you touch it;
+//   * the young dragon at its roost (data/wilds.json) and each taken bounty's named elite, woken when you come near;
+//   * the Use button: what is in reach (talk, the board, rest, sell, the waystone) and what it opens (townwin.js);
+//   * the map: towns, waystones (Travel from a lit one), bounty spots and the dragon as Realm Kit map layers.
+//
+//   const TS = await createTownSystem(app, { W, P })   TS.update(dt)   TS.use()   TS.place()   TS.travel(id)   TS.state()
+import * as THREE from 'three';
+import { planSettlement } from '../../../../housekit/js/settlement.js';
+import { HK_PRESETS } from '../../../../realmkit/js/network.js';
+import { createTown, townFromSettlement, makeRoster, createTownLife } from '../../../../shared/schedule.js';
+import SCHEDULE from '../../../../shared/schedule-data.js';
+import { townPosts, townAt, placeOf, toWorld } from '../rules/towns.js';
+import { waystonesOf, dragonRoost, lightNear, nearestStone, travelRefusal } from '../rules/waystones.js';
+import { boardJobs, boardOf } from '../rules/bounties.js';
+import { distanceOf, ringAt } from '../rules/bands.js';
+
+const townSeed = (seed, t) => ((seed * 7919 + Number(String(t.id).replace(/\D/g, '')) * 104729) % 99991) + 1;   // = realmkit townbuild.js townSeed
+const STYLES_URL = new URL('../../../../housekit/data/styles.json', import.meta.url);
+const NEAR_TOWN = 320, FOLK_NEAR = 260;
+
+/** A waystone, built once and shared: a stepped plinth, a leaning standing stone, small stones round it and a crystal on
+ *  top that glows when lit. Painted low-poly (flat shading, the land's own stone colours). */
+function stoneKit() {
+  const stoneM = new THREE.MeshStandardMaterial({ color: '#9a9284', roughness: 0.92, flatShading: true });
+  const darkM = new THREE.MeshStandardMaterial({ color: '#6f6a60', roughness: 0.95, flatShading: true });
+  const runeM = new THREE.MeshStandardMaterial({ color: '#3a4650', roughness: 0.6, flatShading: true, emissive: new THREE.Color('#1a2a34'), emissiveIntensity: 0.4 });
+  const litM = new THREE.MeshStandardMaterial({ color: '#bff4ff', roughness: 0.3, flatShading: true, emissive: new THREE.Color('#62d8ff'), emissiveIntensity: 2.4 });
+  const G = {
+    plinth: new THREE.CylinderGeometry(1.5, 1.8, 0.45, 7),
+    step: new THREE.CylinderGeometry(1.05, 1.25, 0.3, 7),
+    pillar: new THREE.CylinderGeometry(0.32, 0.55, 2.9, 5),
+    pebble: new THREE.DodecahedronGeometry(0.32, 0),
+    crystal: new THREE.OctahedronGeometry(0.42, 0),
+    band: new THREE.TorusGeometry(0.47, 0.07, 4, 7),
+  };
+  function make() {
+    const g = new THREE.Group(); g.name = 'waystone';
+    const add = (geo, m, y, o = {}) => { const s = new THREE.Mesh(geo, m); s.position.set(o.x || 0, y, o.z || 0); if (o.r) s.rotation.set(o.r[0], o.r[1], o.r[2]); if (o.s) s.scale.setScalar(o.s); s.castShadow = !!o.cast; g.add(s); return s; };
+    add(G.plinth, darkM, 0.2); add(G.step, stoneM, 0.55, { r: [0, 0.4, 0] });
+    add(G.pillar, stoneM, 2.1, { r: [0.05, 0.3, -0.04], cast: true });
+    add(G.band, runeM, 1.55, { r: [Math.PI / 2, 0, 0.05] });
+    for (let k = 0; k < 4; k++) add(G.pebble, darkM, 0.18, { x: Math.cos(k * 1.7) * 2.1, z: Math.sin(k * 1.7) * 2.1, s: 0.7 + 0.25 * (k % 2), r: [k, k * 2, 0] });
+    const crystal = add(G.crystal, runeM, 3.95, { s: 1 });
+    crystal.scale.set(0.8, 1.35, 0.8);
+    g.userData.crystal = crystal;
+    return g;
+  }
+  return { make, litM, runeM, all: [stoneM, darkM, runeM, litM] };
+}
+
+export async function createTownSystem(app, { W, P }) {
+  const { rules, D, T } = app;
+  const realm = W.realm, seed = app.seed, char = P.char, fw = char.fw;
+  const start = P.start;
+  const ground = (x, z) => W.ground(x, z), water = (x, z) => W.water(x, z);
+  const names = new Map((realm.features || []).filter(f => f.kind === 'town').map(f => [f.id, f.name]));
+  // the towns that have people (farmsteads are just farms)
+  const towns = (realm.net?.towns || []).filter(t => t.preset !== 'farmstead').map(t => ({ ...t, name: t.start ? (t.name || 'Hearthstead') : (names.get(t.id) || t.name || 'A town') }))
+    .sort((a, b) => (b.start ? 1 : 0) - (a.start ? 1 : 0) || distanceOf(a.x, a.z, start) - distanceOf(b.x, b.z, start));
+  const STYLES = await fetch(STYLES_URL).then(r => r.json());
+  const plans = new Map(), posts = [];
+  for (const t of towns) {
+    let plan = null;
+    try { plan = planSettlement(t.preset, STYLES, HK_PRESETS, { seed: townSeed(realm.seed ?? seed, t), quality: 'low', groundAt: () => t.level, tier: t.tier ?? null }); } catch (e) { console.warn('[farwilds] town plan', t.id, e?.message || e); }
+    plans.set(t.id, plan);
+    for (const p of townPosts(D, t, plan)) posts.push({ ...p, town: t.id });
+  }
+  const stones = waystonesOf(D, seed, { towns, start, ground, water });
+  const roost = dragonRoost(D, T, seed, { start, ground, water, towns });
+  fw.lit ||= [];
+  const home = towns.find(t => t.start);
+  if (home && !fw.lit.includes(`ws-${home.id}`)) fw.lit.push(`ws-${home.id}`);
+  fw.visited ||= [];
+  const monsterName = id => rules.data.monsters.monsters[id]?.name || id;
+  const jobsOf = t => boardJobs(D, T, seed, t, boardOf(fw, t.id).round, { start, monsterName });
+
+  // ------------------------------------------------------------------ waystones on the ground
+  const kit = stoneKit();
+  const stoneGroup = new THREE.Group(); stoneGroup.name = 'far wilds waystones';
+  W.ov.scene.add(stoneGroup);
+  const stoneMesh = new Map();
+  for (const s of stones) {
+    const g = kit.make(); g.position.set(s.x, ground(s.x, s.z) - 0.05, s.z); g.visible = false;
+    stoneGroup.add(g); stoneMesh.set(s.id, g);
+  }
+  function paintStone(id) { const g = stoneMesh.get(id); if (g) g.userData.crystal.material = fw.lit.includes(id) ? kit.litM : kit.runeM; }
+  stones.forEach(s => paintStone(s.id));
+
+  // ------------------------------------------------------------------ the posts' people
+  const npcOf = p => ({ id: p.id.replace(':', '-'), name: p.name, villager: false, body: { kind: 'tabard', ...(p.body || { job: 'clerk', sex: 'female', age: 'middle' }) } });
+  const shown = new Map();                 // post id → actor
+  function showPosts(x, z) {
+    for (const p of posts) {
+      const d = Math.hypot(p.x - x, p.z - z), a = shown.get(p.id);
+      if (d < NEAR_TOWN && !a) { const act = P.actors.npc(npcOf(p)); if (act) { shown.set(p.id, act); act.place(p.x, ground(p.x, p.z), p.z, p.facing); } }
+      else if (d > NEAR_TOWN + 80 && a) { P.actors.drop(`npc:${npcOf(p).id}`); shown.delete(p.id); }
+      else if (a) { a.place(p.x, ground(p.x, p.z), p.z, p.facing); P.actors.moveClip(a, 0); }
+    }
+  }
+
+  // ------------------------------------------------------------------ townsfolk (Schedule Kit) in the town you are near
+  let folk = null;      // { town, life, actors: Map }
+  const clock0 = 9 * 60;
+  let clockT = 0;
+  function folkFor(t) {
+    const plan = plans.get(t.id); if (!plan) return null;
+    try {
+      const town = createTown(townFromSettlement(plan));
+      const n = D.towns.townsfolk.count[W.quality] ?? 4;
+      const roster = makeRoster(town, SCHEDULE, { seed: townSeed(seed, t), count: Math.max(n * 3, 12) })
+        .filter(p => p.role !== 'worker' || !SCHEDULE.jobs?.find?.(j => j.id === p.job)?.inside).slice(0, n);
+      const life = createTownLife({ town, data: SCHEDULE, roster, rate: D.towns.townsfolk.rate, near: 40, slices: 4, seed: townSeed(seed, t) });
+      return { town: t, life, shown: new Map() };
+    } catch (e) { console.warn('[farwilds] townsfolk', e?.message || e); return null; }
+  }
+  function dropFolk() { if (!folk) return; for (const id of folk.shown.keys()) P.actors.drop(`npc:${id}`); folk.life.dispose?.(); folk = null; }
+  function updateFolk(dt, x, z) {
+    const t = towns.find(o => Math.hypot(o.x - x, o.z - z) < FOLK_NEAR);
+    if (!t) { dropFolk(); return; }
+    if (!folk || folk.town.id !== t.id) { dropFolk(); folk = folkFor(t); if (!folk) return; }
+    clockT += dt;
+    const m = clock0 + clockT * D.towns.townsfolk.rate, day = Math.floor(m / 1440), minute = m % 1440;
+    const c = Math.cos(t.yaw || 0), s = Math.sin(t.yaw || 0), dx = x - t.x, dz = z - t.z;
+    const local = [dx * c - dz * s, dx * s + dz * c];
+    folk.life.update(Math.min(dt, 0.1), { day, minute, focus: local, hero: { x: local[0], z: local[1], r: 0.45 } });
+    for (const p of folk.life.people) {
+      const id = `folk-${t.id}-${p.npc.id}`;
+      let a = folk.shown.get(id);
+      if (p.inside) { if (a) { P.actors.drop(`npc:${id}`); folk.shown.delete(id); } continue; }
+      if (!a) { a = P.actors.npc({ id, name: p.npc.label || 'Townsfolk', villager: true, body: { kind: 'tabard', job: p.npc.job || 'vagabond', sex: (p.npc.seed >>> 3) % 2 ? 'female' : 'male', age: p.npc.role === 'elder' ? 'old' : 'middle' } }); if (!a) continue; folk.shown.set(id, a); }
+      const [wx, wz] = toWorld(t, p.x, p.z);
+      // heading: Schedule Kit looks along (sin h, cos h) in the town's frame → the world
+      const hx = Math.sin(p.heading), hz = Math.cos(p.heading);
+      a.place(wx, ground(wx, wz), wz, Math.atan2(hx * c + hz * s, -hx * s + hz * c));
+      P.actors.moveClip(a, p.moving ? (p.speedNow || 1.3) : 0);
+    }
+  }
+
+  // ------------------------------------------------------------------ the dragon and the bounties' elites
+  const special = new Map();               // key → { unit id, respawnAt }
+  function wakeSpecials(x, z) {
+    const now = Date.now();
+    const want = [];
+    const G = D.wilds.dragon;
+    want.push({ key: 'dragon', monster: G.monster, name: G.name, at: [roost.x, roost.z], level: roost.level, hp: G.hp, dmg: G.dmg, xp: G.xp, scale: G.scale, kind: 'dragon' });
+    for (const t of towns) {
+      const B = fw.boards?.[t.id]; if (!B) continue;
+      for (const j of jobsOf(t)) if (j.kind === 'elite' && B.taken[j.id] && !B.taken[j.id].done) want.push({ key: j.id, monster: j.monster, name: j.name, at: j.at, level: j.level, hp: D.wilds.elite.hp, dmg: D.wilds.elite.dmg, xp: D.wilds.elite.xp, kind: 'elite', job: j.id, town: t.id });
+    }
+    for (const w of want) {
+      const s = special.get(w.key);
+      const d = Math.hypot(w.at[0] - x, w.at[1] - z);
+      if (s?.id && P.world.units.has(s.id)) { if (d > T.despawnRadius * 1.5 && !P.world.units.get(s.id).threat?.size) { P.world.units.delete(s.id); s.id = null; } continue; }
+      if (d > T.spawnRadius || (s?.respawnAt && now < s.respawnAt)) continue;
+      const id = P.spawnSpecial(w);
+      if (id) special.set(w.key, { id, spec: w, respawnAt: 0 });
+    }
+  }
+  /** A unit died: was it one of ours? → the spec (and it comes back after the packs' respawn wait). */
+  function specialDown(unitId) {
+    for (const [k, s] of special) if (s.id === unitId) { s.id = null; s.respawnAt = Date.now() + T.respawnSeconds * 1000; return s.spec; }
+    return null;
+  }
+
+  // ------------------------------------------------------------------ what is in reach, and the Use button
+  let reach = null, litSaid = 0;
+  const near = (p, x, z) => Math.hypot(p.x - x, p.z - z);
+  function findReach(x, z) {
+    let best = null, bd = D.towns.useMetres;
+    for (const p of posts) { const d = near(p, x, z); if (d < bd) { bd = d; best = { kind: p.kind, post: p, label: p.kind === 'trainer' ? `Talk: ${p.name}` : p.kind === 'board' ? 'Bounty board' : p.kind === 'inn' ? 'Rest at the inn' : p.kind === 'smith' ? 'Sell to the smith' : p.name }; } }
+    const n = nearestStone(stones, x, z);
+    if (n && n.d < D.wilds.waystones.useMetres && (!best || n.d < bd)) best = { kind: 'waystone', stone: n.stone, label: fw.lit.includes(n.stone.id) ? 'Waystone' : 'Light the waystone' };
+    return best;
+  }
+
+  function update(dt) {
+    const h = P.hero, x = h.x, z = h.z;
+    showPosts(x, z);
+    updateFolk(dt, x, z);
+    // waystones: shown near, lit by a touch
+    for (const s of stones) { const g = stoneMesh.get(s.id); const d = near(s, x, z); g.visible = d < 900; if (g.visible) { g.userData.crystal.rotation.y += dt * (fw.lit.includes(s.id) ? 1.2 : 0.2); g.userData.crystal.position.y = 3.95 + (fw.lit.includes(s.id) ? Math.sin(performance.now() / 600) * 0.08 : 0); } }
+    const lit = lightNear(stones, fw.lit, x, z, D.wilds.waystones.lightMetres);
+    if (lit) { paintStone(lit.id); app.onWaystoneLit?.(lit, fw.lit.length); litSaid = performance.now(); refreshMap(); }
+    // a town visited (achievements)
+    const t = townAt(towns, x, z, 0);
+    if (t && !fw.visited.includes(t.id)) { fw.visited.push(t.id); app.onTownVisited?.(t, fw.visited.length); }
+    if (t && t.id !== app.lastTown) { app.lastTown = t.id; app.onTownEntered?.(t); }
+    if (!t && app.lastTown) app.lastTown = null;
+    if ((wakeT -= dt) <= 0) { wakeT = 0.5; wakeSpecials(x, z); }
+    reach = P.S.dead ? null : findReach(x, z);
+    app.controls.setUse(reach ? reach.label : null);
+  }
+  let wakeT = 0;
+
+  // ------------------------------------------------------------------ the map: layers of our own
+  const maps = W.view.maps;
+  function refreshMap() { try { maps?.layers?.refresh?.(); } catch { /* the map is optional */ } }
+  function jobPins() {
+    const out = [];
+    for (const t of towns) {
+      const B = fw.boards?.[t.id]; if (!B) continue;
+      for (const j of jobsOf(t)) if (j.at && B.taken[j.id] && !B.taken[j.id].done) out.push({ id: j.id, x: j.at[0], z: j.at[1], label: j.kind === 'elite' ? j.name : 'Camp', sub: `Level ${j.level}`, card: { title: j.title, lines: [j.text, `From the board in ${t.name}.`] } });
+    }
+    return out;
+  }
+  if (maps?.layers?.add) {
+    try {
+      maps.layers.add({ id: 'fw-towns', label: 'Towns', colour: '#e2b25a', shape: 'hex', group: 'Far Wilds', order: 1, always: true, mini: true, edge: true,
+        items: () => towns.map(t => ({ id: t.id, x: t.x, z: t.z, label: t.name, sub: t.start ? 'Home' : `${ringAt(D, distanceOf(t.x, t.z, start)).name}`, card: { title: t.name, lines: ['Three trainers (Combat, Magic, Faith), a smith, an inn and a bounty board.', fw.visited.includes(t.id) ? 'You have been here.' : 'Not visited yet.'] } })) });
+      maps.layers.add({ id: 'fw-waystones', label: 'Waystones', colour: '#62d8ff', shape: 'diamond', group: 'Far Wilds', order: 2, labelMpp: 7, mini: true,
+        items: () => stones.map(s => { const on = fw.lit.includes(s.id); return { id: s.id, x: s.x, z: s.z, label: s.name, sub: on ? 'Lit' : 'Not lit', card: { title: s.name, lines: [on ? 'Lit: you can travel here from any lit waystone.' : 'Not lit yet: touch it once to light it.'], actions: on ? [{ id: 'travel', label: 'Travel here', primary: true }] : [] } }; }),
+        onAction: (act, item) => { if (act === 'travel') travel(item.id); } });
+      maps.layers.add({ id: 'fw-bounties', label: 'Bounties', colour: '#ff9a5a', shape: 'flag', group: 'Far Wilds', order: 3, always: true, mini: true, items: jobPins });
+      maps.layers.add({ id: 'fw-dragon', label: 'Dragon', colour: '#ff5a4a', shape: 'star', group: 'Far Wilds', order: 4, always: true,
+        items: () => [{ id: 'dragon', x: roost.x, z: roost.z, label: 'Dragon roost', sub: `Level ${roost.level}`, card: { title: D.wilds.dragon.name, lines: [`A young dragon, level ${roost.level}. Slay it to open the Dragon Knight class.`] } }] });
+    } catch (e) { console.warn('[farwilds] map layers', e?.message || e); }
+  }
+
+  function travel(id) {
+    const h = P.hero;
+    const why = P.S.dead ? 'Not now.' : inFight() ? 'Not while you are fighting.' : travelRefusal(stones, fw.lit, [h.x, h.z], id, D.wilds.waystones.useMetres);
+    if (why) { app.toast(why, 'bad', 2600); return false; }
+    const s = stones.find(o => o.id === id);
+    app.closeMap?.();
+    P.travelTo(s.x + 2.5, s.z + 2.5);
+    app.toast(`You step out at ${s.name}.`, '', 2200);
+    app.cue('blink');
+    app.save?.();
+    return true;
+  }
+  const inFight = () => [...P.world.units.values()].some(u => u.kind === 'monster' && u.alive && u.threat?.has?.('hero'));
+
+  /** Use: whatever is in reach. */
+  function use() {
+    if (!reach) return false;
+    const r = reach;
+    if (r.kind === 'waystone') { if (!fw.lit.includes(r.stone.id)) { fw.lit.push(r.stone.id); paintStone(r.stone.id); app.onWaystoneLit?.(r.stone, fw.lit.length); refreshMap(); } app.openWaystone?.(r.stone); return true; }
+    const t = towns.find(o => o.id === r.post.town);
+    app.openPost?.(r.post, t);
+    return true;
+  }
+
+  return {
+    towns, posts, stones, roost, plans, update, use, travel, specialDown, refreshMap, jobsOf,
+    get reach() { return reach; },
+    place() { const h = P.hero; return placeOf({ towns, stones, lit: fw.lit }, h.x, h.z, D.wilds.waystones.useMetres); },
+    townOf: id => towns.find(t => t.id === id) || null,
+    homeTown() { return towns.find(t => t.id === fw.home) || home || null; },
+    /** Where a fallen hero gets back up: the inn of the town they last rested in, else Hearthstead's. */
+    respawnPoint() {
+      const t = towns.find(o => o.id === fw.home) || home;
+      const inn = t && posts.find(p => p.town === t.id && p.kind === 'inn');
+      return inn ? [inn.x - Math.sin(inn.facing) * 2.5, inn.z - Math.cos(inn.facing) * 2.5] : null;
+    },
+    async warm() { const g = new THREE.Group(); kit.all.forEach((m, i) => { const s = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), m); s.position.set(i * 2, 0, 0); g.add(s); }); g.position.set(P.hero.x, -50, P.hero.z); W.ov.scene.add(g); try { await W.ov.warm(g, { hidden: true }); } catch { /* a warm-up only */ } g.removeFromParent(); },
+    state() { return { towns: towns.map(t => ({ id: t.id, name: t.name, x: Math.round(t.x), z: Math.round(t.z), preset: t.preset, start: !!t.start })), stones: stones.length, lit: fw.lit.length, reach: reach?.label || null, folk: folk ? folk.life.people.length : 0, roost, specials: [...special.entries()].filter(([, s]) => s.id).map(([k]) => k) }; },
+    dispose() { dropFolk(); for (const id of shown.keys()) P.actors.drop(`npc:${id.replace(':', '-')}`); stoneGroup.removeFromParent(); },
+  };
+}

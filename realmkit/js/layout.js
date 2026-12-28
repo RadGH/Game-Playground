@@ -178,7 +178,7 @@ export function layoutRealm(brief0, seed, F = null) {
   return {
     brief, seed, size: S, step, cols, rings,
     seeds: seeds.map(({ id, i, j, x, z, inside, temp, moist, sea, prov, alt, must, nb, massH, table, coast }) => ({ id, i, j, x, z, inside, temp: +temp.toFixed(3), moist: +moist.toFixed(3), sea, wall: false, prov, alt: Math.round(alt), must: !!must, nb, mass: Math.round(massH), table: +table.toFixed(2), coast, ...(Z ? { zone: Z.zone[id], near: Math.round(Z.minD[id]) } : {}) })),
-    ...(Z ? { zones: { center: Z.center, list: brief.zones.map(z => ({ id: z.id, from: Z.from[z.id], to: z.to ?? null })) } } : {}),
+    ...(Z ? { zones: { center: Z.center, list: brief.zones.map(z => ({ id: z.id, from: Z.from[z.id], to: z.to ?? null, ...(z.label ? { label: String(z.label) } : {}) })) } } : {}),
     pairs, ranges: F.ranges.map(({ id, a, b, peak, half, passes }) => ({ id, a, b, peak: Math.round(peak), half: Math.round(half), passes: passes.map(p => ({ x: +p.x.toFixed(1), z: +p.z.toFixed(1), r: Math.round(p.r), depth: +p.depth.toFixed(3) })) })),
     volcanoes: F.volcanoes, uses,
     world: { preset: F.preset, wind: +F.wind.toFixed(3), cold: +F.cold.toFixed(3), temp: +F.temp0.toFixed(3), wet: +F.wet0.toFixed(3), sea: F.P.sea, plates: F.plates.length },

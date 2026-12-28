@@ -30,7 +30,8 @@ export function openMenu(app) {
     id: 'menu', title: 'Menu', size: 'narrow', cls: 'fw-menu',
     render(body) {
       body.innerHTML = `<div class="fw-rows">
-        ${inPlay ? row('resume', 'play', 'Back to the wilds') + row('bag', 'bag', 'Bag and gear') + row('map', 'map', 'Map') : ''}
+        ${inPlay ? row('resume', 'play', 'Back to the wilds') + row('bag', 'bag', 'Bag and gear') + row('loadout', 'skill', 'Your spells') + row('map', 'map', 'Map') : ''}
+        ${row('achievements', 'trophy', 'Achievements')}
         ${row('help', 'skill', 'How to play')}
         ${row('settings', 'gear', 'Settings')}
         ${row('news', 'news', "What's new", `<i class="fw-dot" ${app.unread() > 0 ? '' : 'hidden'}></i>`)}
@@ -41,7 +42,7 @@ export function openMenu(app) {
       body.onclick = e => {
         const b = e.target.closest('[data-act]'); if (!b) return;
         const act = b.dataset.act;
-        if (['resume', 'title', 'bag', 'map'].includes(act)) app.windows.find('menu')?.close();
+        if (['resume', 'title', 'bag', 'map', 'loadout', 'achievements'].includes(act)) app.windows.find('menu')?.close();
         if (act !== 'resume') app.act(act, { from: 'menu' });
       };
     },
@@ -123,6 +124,9 @@ export function openHelp(app) {
         ${line('ult', 'Ultimate', `Fills as you fight. When it is full its button shows${touch ? '' : pad ? ' (RB)' : ' (R)'}${L ? `: ${esc(name(L.ult))}` : ''}.`)}
         ${line('skull', 'Danger', 'The further from Hearthstead, the stronger the monsters. Their level is over their heads.')}
         ${line('bag', 'Loot', 'Walk over gold and gear to pick it up. Open the bag to wear it.')}
+        ${line('talk', 'Towns', `Every town has a Combat, a Magic and a Faith trainer (change class, learn talents), a smith who buys what you carry, an inn and a bounty board. ${touch ? 'The Use button' : pad ? 'B' : 'F'} talks to whoever is in reach.`)}
+        ${line('stone', 'Waystones', 'Touch a waystone to light it. From any lit stone you can travel to another, and change which spells sit on your buttons.')}
+        ${line('trophy', 'Achievements', 'Earned on this device for every hero. Some open things: slay a dragon and the Dragon Knight class opens.')}
       </ul>`;
     },
   });

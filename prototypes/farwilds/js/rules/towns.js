@@ -18,6 +18,20 @@ export function worldFacing(t, f) {
   return Math.atan2(lx * c + lz * s, -lx * s + lz * c);
 }
 
+/** The nearest point of the town's streets to (lx, lz) (its own frame), or null. */
+function nearestStreet(plan, lx, lz) {
+  let best = null, bd = Infinity;
+  for (const st of plan?.layout?.roads?.streets || []) {
+    const P = st.pts || [];
+    for (let i = 0; i + 1 < P.length; i++) {
+      const [ax, az] = P[i], [bx, bz] = P[i + 1], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz || 1;
+      const k = Math.max(0, Math.min(1, ((lx - ax) * dx + (lz - az) * dz) / L2)), px = ax + dx * k, pz = az + dz * k, d = Math.hypot(px - lx, pz - lz);
+      if (d < bd) { bd = d; best = [px, pz]; }
+    }
+  }
+  return best;
+}
+
 function findAnchor(plan, want, used) {
   const A = plan.anchors || [];
   for (const w of want) {
@@ -39,15 +53,20 @@ export function townPosts(D, t, plan) {
     let lx, lz, f;
     if (a) {
       used.add(a.id);
-      // a door: a step out in front of it (an anchor faces out of the building)
-      const out1 = a.type === 'door' || a.type === 'home' ? 1.6 : 0.6;
-      lx = a.at[0] - Math.sin(a.facing || 0) * out1; lz = a.at[1] - Math.cos(a.facing || 0) * out1; f = a.facing || 0;
+      // at a door: a step out toward the street (anchors' own facings are not reliable enough to step along)
+      lx = a.at[0]; lz = a.at[1]; f = 0;
+      const st0 = (a.type === 'door' || a.type === 'home') && nearestStreet(plan, lx, lz);
+      if (st0) { const d = Math.hypot(st0[0] - lx, st0[1] - lz); if (d > 2) { lx += (st0[0] - lx) / d * 1.8; lz += (st0[1] - lz) / d * 1.8; } }
     } else {
       // no anchor of its kinds: round the board (or the town's middle) a few steps apart
       const k = out.length, b = square || [0, 0];
       lx = b[0] + Math.cos(k * 1.3) * 4; lz = b[1] + Math.sin(k * 1.3) * 4; f = k * 1.3 + Math.PI;
     }
     if (post.kind === 'board') square = [lx, lz];
+    // people face the street (the open side, where a hero comes from): an anchor's own facing often looks at its building
+    const st = nearestStreet(plan, lx, lz);
+    const toward = st && Math.hypot(st[0] - lx, st[1] - lz) > 0.8 ? st : [0, 0];
+    if (Math.hypot(toward[0] - lx, toward[1] - lz) > 0.5) f = Math.atan2(-(toward[0] - lx), -(toward[1] - lz));
     const [x, z] = toWorld(t, lx, lz);
     out.push({ id: `${t.id}:${post.id}`, post: post.id, kind: post.kind, group: post.group || null, name: post.name, body: post.body || null,
       x: Math.round(x * 100) / 100, z: Math.round(z * 100) / 100, facing: worldFacing(t, f), anchor: a?.id || null });

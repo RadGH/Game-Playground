@@ -34,6 +34,12 @@ import { createBag } from './bag.js';
 import { createControls, PLAY_KEYS } from './controls.js';
 import { openMenu, openSettings, openGraphics, openHelp, GFX_DEFAULTS } from './menu.js';
 import { icon } from './icons.js';
+import { createTownSystem } from './town.js';
+import { openTrainer, openLoadout, openBoard, openSmith, openInn, openWaystone, openAchievements } from './townwin.js';
+import { cleanProfile, bump, reach, checkAchievements, classLock, finishQuest } from '../rules/achieve.js';
+import { boardOf, killed, cleared, eliteDown, progress } from '../rules/bounties.js';
+import { knownClasses, trainerKinds } from '../rules/trainers.js';
+import { ringAt, distanceOf } from '../rules/bands.js';
 
 stopPageZoom();
 const url = p => new URL(p, import.meta.url);
@@ -67,6 +73,7 @@ const coarse = matchMedia('(pointer: coarse)').matches;
 const phone = coarse || Math.min(innerWidth, innerHeight) < 700;
 const quality = params.get('q') || (settings.quality !== 'auto' ? settings.quality : phone ? 'low' : 'medium');
 const loadSave = () => unpackSave(store.get(SAVE_KEY, null));
+const PROFILE_KEY = 'farwilds.profile';
 
 // ------------------------------------------------------------------ the shared pieces
 const windows = createWindows({ closeIcon: '×' });
@@ -82,6 +89,7 @@ function wakeSound() {
 addEventListener('pointerdown', wakeSound, { passive: true }); addEventListener('keydown', wakeSound);
 
 const app = {
+  profile: cleanProfile(store.get(PROFILE_KEY, null)),
   rules, D, T, art, settings, windows, phone, quality, B, mode: 'boot', play: null, world: null, char: null, seed: 1, paused: false, lag: null,
   toast(text, kind = '', ms) { toasts(text, kind, ms); },
   sfx(id, o) { if (settings.sound) sfx?.cue?.(id, o); },
@@ -129,6 +137,7 @@ app.save = () => {
   const prev = loadSave();
   const secs = (prev?.seconds || 0) + (performance.now() - (app.sessionStart || performance.now())) / 1000;
   app.sessionStart = performance.now();
+  store.set(PROFILE_KEY, app.profile);
   store.set(SAVE_KEY, packSave({ char: c, seed: app.seed, at: [P.hero.x, P.hero.z], cleared: P.S.cleared, playedAt: Date.now(), seconds: secs }));
   lastSave = performance.now();
 };
@@ -180,6 +189,7 @@ function create() {
   const groups = classGroups(rules, D);
   const draw = () => {
     const c = groups.flatMap(g => g.classes).find(x => x.id === pick.cls), L = loadoutOf(D, pick.cls);
+    const lock = classLock(D, app.profile, pick.cls);
     const slot = (what, id) => `<li>${spellIcon(id, 40) || ''}<div><small>${what}</small><b>${esc(spellName(id))}</b></div></li>`;
     screens.innerHTML = `<section class="fw-screen fw-create">
       <header class="fw-create-head"><button type="button" class="fw-btn fw-small" data-act="back">${icon('back', 18)} Back</button><h2>A new hero</h2></header>
@@ -188,17 +198,18 @@ function create() {
         <aside class="fw-class-card">
           <h3>${esc(c.name)} <small>${esc(c.role)}</small></h3>
           <p>${esc(c.blurb || '')}</p>
+          ${lock ? `<article class="fw-lockcard">${icon('lock', 30)}<div><h4>Locked</h4><p>To open it: ${lock.needs.map(n => `<b>${esc(n.about.replace(/\.$/, ''))}</b> (achievement “${esc(n.name)}”)`).join(' or ')}.</p>${lock.hint ? `<p class="fw-dim">${esc(lock.hint)}</p>` : ''}</div></article>` : ''}
           <ul class="fw-loadout">${slot('Third hit', L.finisher)}${slot('Skill, tap', L.tap)}${slot('Skill, hold', L.hold)}${slot('Ultimate', L.ult)}</ul>
           <p class="fw-dim">Dodge: ${esc(D.loadouts.styles[L.dodge.style]?.name || 'Roll')}</p>
         </aside>
-        <div class="fw-classes">${groups.map(g => `<section><h4>${esc(g.name)}</h4><div class="fw-class-grid">${g.classes.map(k => `<button type="button" class="fw-class${k.id === pick.cls ? ' fw-sel' : ''}" data-cls="${k.id}" aria-pressed="${k.id === pick.cls}">${spellIcon(loadoutOf(D, k.id).tap, 28) || ''}<b>${esc(k.name)}</b></button>`).join('')}</div></section>`).join('')}</div>
+        <div class="fw-classes">${groups.map(g => `<section><h4>${esc(g.name)}</h4><div class="fw-class-grid">${g.classes.map(k => `<button type="button" class="fw-class${k.id === pick.cls ? ' fw-sel' : ''}${classLock(D, app.profile, k.id) ? ' fw-locked' : ''}" data-cls="${k.id}" aria-pressed="${k.id === pick.cls}">${classLock(D, app.profile, k.id) ? icon('lock', 26) : spellIcon(loadoutOf(D, k.id).tap, 28) || ''}<b>${esc(k.name)}</b></button>`).join('')}</div></section>`).join('')}</div>
         <div class="fw-who">
           <label class="fw-field"><span>Name</span><input type="text" maxlength="18" value="${esc(pick.name)}" data-f="name" autocomplete="off"></label>
           <div class="fw-row"><button type="button" class="fw-btn fw-small${pick.sex === 'male' ? ' fw-on' : ''}" data-sex="male">Man</button><button type="button" class="fw-btn fw-small${pick.sex === 'female' ? ' fw-on' : ''}" data-sex="female">Woman</button><button type="button" class="fw-btn fw-small" data-act="face">Another face</button></div>
           <label class="fw-field"><span>World</span><span class="fw-seed"><input type="text" inputmode="numeric" maxlength="6" value="${pick.seed}" data-f="seed" autocomplete="off"><button type="button" class="fw-btn fw-small" data-act="dice" aria-label="Another world">${icon('dice', 18)}</button></span></label>
         </div>
       </div>
-      <footer class="fw-create-foot"><button type="button" class="fw-btn fw-main fw-big" data-act="go">Into the wilds</button></footer></section>`;
+      <footer class="fw-create-foot"><button type="button" class="fw-btn fw-main fw-big" data-act="go" ${lock ? 'disabled' : ''}>${lock ? `${esc(c.name)} is locked: pick another class` : 'Into the wilds'}</button></footer></section>`;
     attachPreview();
   };
   draw();
@@ -230,7 +241,7 @@ screens.addEventListener('click', async e => {
   else if (act === 'back') { pv.renderer?.dispose(); pv.renderer = null; title(); }
   else if (act === 'face') { pick.face++; pick.name = NAMES[pick.sex][pick.face % 8]; create.redraw(); }
   else if (act === 'dice') { pick.seed = 1 + Math.floor(Math.random() * 99998); create.redraw(); }
-  else if (act === 'go') { const c = previewChar(); c.name = (pick.name || 'Wanderer').trim() || 'Wanderer'; pv.renderer?.dispose(); pv.renderer = null; enter(c, { seed: pick.seed, at: null, cleared: {}, seconds: 0, fresh: true }); }
+  else if (act === 'go') { if (classLock(D, app.profile, pick.cls)) { app.toast('That class is locked. Pick another.', 'bad', 2400); return; } const c = previewChar(); c.name = (pick.name || 'Wanderer').trim() || 'Wanderer'; pv.renderer?.dispose(); pv.renderer = null; enter(c, { seed: pick.seed, at: null, cleared: {}, seconds: 0, fresh: true }); }
   else app.act(act);
 });
 
@@ -259,6 +270,10 @@ async function enter(char, s) {
     const P = await startPlay(app, { W, char, at: s.at, cleared: s.cleared || {}, progress: say });
     app.play = P;
     applyGfx();
+    say('Waking the towns', 0.8);
+    app.town = await createTownSystem(app, { W, P });
+    const homeT = app.town.homeTown(); if (homeT) app.homeName = homeT.name;
+    await app.town.warm();
     await P.prepare(say);
     app.sessionStart = performance.now();
     screens.innerHTML = '';
@@ -266,7 +281,7 @@ async function enter(char, s) {
     app.hud.show(true);
     app.controls.showTouch(coarse || app.controls.state.device === 'touch');
     P.begin();
-    if (s.fresh) { app.save(); app.toast(`${W.town ? `${app.homeName} is safe. ` : ''}Walk out: the further you go, the stronger they get.`, '', 5200); }
+    if (s.fresh) { app.save(); app.toast(`${W.town ? `${app.homeName} is safe: its trainers, smith and inn are here. ` : ''}Walk out: the further you go, the stronger they get.`, '', 5600); }
     else app.save();
   } catch (err) {
     console.error('[farwilds] world', err);
@@ -275,11 +290,81 @@ async function enter(char, s) {
 }
 app.goTitle = () => { app.save(); location.reload(); };
 
+// ------------------------------------------------------------------ F1: towns, achievements, bounties, unlocks
+app.townList = () => app.town?.towns || null;
+app.respawnPoint = () => app.town?.respawnPoint() || null;
+app.closeMap = () => toggleMap(false);
+const achCtx = () => ({ allTowns: app.town?.towns.length || 6 });
+const className = c => rules.data.classes.classes[c]?.name || c;
+/** Anything earned since the last look: its banner, and what it opens. */
+function checkAch() {
+  for (const a of checkAchievements(D, app.profile, achCtx())) {
+    const opens = Object.entries(D.unlocks.classes).filter(([c, u]) => u.by.some(b => b.achievement === a.id)).map(([c]) => c);
+    const unlockText = opens.length ? `${opens.map(className).join(', ')} is open now: train it at the ${trainerKinds(D).find(k => k.classes.includes(opens[0]))?.name || ''} trainer.` : '';
+    app.hud.achievement({ ...a, unlockText });
+  }
+  store.set(PROFILE_KEY, app.profile);
+}
+const allBoards = () => (app.town?.towns || []).filter(t => app.char?.fw.boards?.[t.id]).map(t => ({ t, B: boardOf(app.char.fw, t.id), jobs: app.town.jobsOf(t) }));
+app.onKill = ({ def, id, unit }) => {
+  bump(app.profile, 'kills');
+  const spec = app.town?.specialDown(id) || (unit?.fwSpecial ? { kind: unit.fwSpecial, job: unit.fwKey } : null);
+  if (spec?.kind === 'dragon') { bump(app.profile, D.wilds.dragon.stat || 'dragons'); app.toast(`${D.wilds.dragon.name.split(',')[0]} falls!`, 'good', 3600); }
+  for (const { B, jobs } of allBoards()) {
+    if (spec?.kind === 'elite' && eliteDown(B, jobs, spec.job).length) { bump(app.profile, 'elites'); app.toast('Bounty done: hand it in at the board.', 'good', 3000); }
+    for (const jid of killed(B, jobs, def, app.play.world.rng, D.bounties.kinds.collect.dropChance)) { const j = jobs.find(x => x.id === jid), pr = progress(j, B); app.toast(pr.done ? `${j.title}: done. Hand it in.` : `${j.trophy[0].toUpperCase() + j.trophy.slice(1)}: ${pr.n} of ${pr.need}`, pr.done ? 'good' : '', 1800); }
+  }
+  app.town?.refreshMap();
+  checkAch();
+};
+app.onPackCleared = id => {
+  bump(app.profile, 'packs');
+  for (const { B, jobs } of allBoards()) if (cleared(B, jobs, id).length) app.toast('Camp cleared. Hand the bounty in at the board.', 'good', 3000);
+  app.town?.refreshMap();
+  checkAch();
+};
+app.onWaystoneLit = (stone, n) => { reach(app.profile, 'waystones', n); app.toast(`${stone.name} is lit. Travel here from any lit waystone.`, 'good', 3400); app.cue('levelup'); checkAch(); app.save(); };
+app.onTownVisited = (t, n) => { reach(app.profile, 'towns', n); checkAch(); };
+app.onTownEntered = t => { if (!t.start || app.char.fw.visited.length > 1) app.toast(`${t.name}: trainers, a smith, an inn and a bounty board.`, '', 3200); };
+app.onBounty = () => { bump(app.profile, 'bounties'); finishQuest(app.profile, 'first_bounty_board'); checkAch(); };
+app.onTalent = () => { bump(app.profile, 'talents'); checkAch(); };
+app.classChanged = () => { app.play?.classChanged(); reach(app.profile, 'classes', knownClasses(app.char).length); checkAch(); app.bag?.refresh?.(); app.save(); };
+app.openPost = (post, town) => {
+  if (post.kind === 'trainer') openTrainer(app, post, town);
+  else if (post.kind === 'board') openBoard(app, town);
+  else if (post.kind === 'smith') openSmith(app, town);
+  else if (post.kind === 'inn') openInn(app, town);
+};
+app.openWaystone = stone => openWaystone(app, stone);
+let f1T = 0;
+/** Every half second in play: the best-so-far stats, the bounty tracker, names over the town's people. */
+function f1Tick(dt) {
+  const P = app.play, TS = app.town; if (!P || !TS) return;
+  if ((f1T -= dt) <= 0) {
+    f1T = 0.5;
+    const before = JSON.stringify(app.profile.stats);
+    reach(app.profile, 'level', app.char.level);
+    reach(app.profile, 'ring', ringAt(D, distanceOf(P.hero.x, P.hero.z, P.start)).index);
+    reach(app.profile, 'classes', knownClasses(app.char).length);
+    if (JSON.stringify(app.profile.stats) !== before) checkAch();
+    const list = [];
+    for (const { t, B, jobs } of allBoards()) for (const j of jobs) { const pr = progress(j, B); if (pr.taken && !pr.handed) list.push({ title: j.title, text: pr.done ? `Hand it in at ${t.name}` : pr.text, done: pr.done }); }
+    app.hud.track(list);
+  }
+  const h = P.hero, tags = [];
+  for (const p of TS.posts) { const d = Math.hypot(p.x - h.x, p.z - h.z); if (d < 26) tags.push({ id: p.id, x: p.x, y: W0().ground(p.x, p.z) + 2.15, z: p.z, name: p.name, near: d < D.towns.useMetres }); }
+  app.hud.npcPlates(tags);
+}
+const W0 = () => app.world;
+
 /** The menu rows, the HUD's corner buttons and keys that open windows. */
 app.act = (act) => {
   if (act === 'menu') { if (windows.find('menu')) windows.find('menu').close(); else openMenu(app); }
   else if (act === 'bag') { if (app.mode !== 'play') return; if (app.bag.isOpen()) windows.find('bag')?.close(); else app.bag.open(); }
   else if (act === 'map') toggleMap();
+  else if (act === 'use') { if (app.mode === 'play' && !windows.count()) app.town?.use(); }
+  else if (act === 'achievements') { if (windows.find('achievements')) windows.find('achievements').close(); else openAchievements(app); }
+  else if (act === 'loadout') { if (app.mode === 'play') openLoadout(app); }
   else if (act === 'settings') openSettings(app);
   else if (act === 'graphics') openGraphics(app);
   else if (act === 'help') openHelp(app);
@@ -311,7 +396,7 @@ function frame(now) {
     document.body.classList.toggle('fw-winopen', windows.count() > 0);
     app.lag?.begin(now);
     if (mapOpen) { app.world.view.renderer.info.reset(); app.world.view.frame(fdt, app.world.IDLE, { mapOpen: true }); }
-    else { app.play.frame(fdt); }
+    else { app.play.frame(fdt); app.town?.update(fdt); f1Tick(fdt); }
     app.lag?.mid();
     app.hud.update(fdt, app.play);
     app.lag?.end();

@@ -27,6 +27,9 @@ export function createHud(app) {
       <div class="fw-ult-row"><span>Ultimate</span><div class="fw-bar fw-ultbar"><i data-ultf></i></div></div>
       <div class="fw-where" data-where></div>
     </div>
+    <div class="fw-track" data-track hidden></div>
+    <div class="fw-npcs" data-npcs></div>
+    <div class="fw-achieve" data-ach hidden></div>
     <div class="fw-corner">
       <button type="button" class="fw-cbtn" data-act="bag" aria-label="Bag and gear">${icon('bag', 24)}<em data-bagn></em></button>
       <button type="button" class="fw-cbtn" data-act="menu" aria-label="Menu">${icon('menu', 24)}<i class="fw-dot" data-newsdot hidden></i></button>
@@ -38,7 +41,8 @@ export function createHud(app) {
     <div class="fw-deadcard" data-dead hidden><h2>You fell</h2><p>Back on your feet in Hearthstead in a moment.</p></div>
     <div class="fw-ftime" data-ftime hidden></div>`;
   const $ = s => root.querySelector(s);
-  const nums = [], plates = new Map();
+  const nums = [], plates = new Map(), npcTags = new Map(), achQ = [];
+  let achT = 0, trackKey = '';
   let project = null;
   root.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) app.act(b.dataset.act); });
 
@@ -85,6 +89,7 @@ export function createHud(app) {
       n.el.style.transform = `translate(${Math.round(p.x + n.dx)}px, ${Math.round(p.y)}px) translate(-50%, -50%) scale(${n.t < 0.12 ? 1.3 : 1})`;
     }
     if (momentT > 0 && (momentT -= dt) <= 0) $('[data-moment]').hidden = true;
+    if (achT > 0 && (achT -= dt) <= 0) { $('[data-ach]').hidden = true; if (achQ.length) showAch(achQ.shift()); }
     if (ringT > 0 && (ringT -= dt) <= 0) $('[data-ringcard]').hidden = true;
     if (flashT > 0 && (flashT -= dt) <= 0) root.classList.remove('fw-hurt');
     const ft = $('[data-ftime]');
@@ -120,8 +125,34 @@ export function createHud(app) {
     for (const [id, el] of plates) if (!seen.has(id)) { el.remove(); plates.delete(id); }
   }
 
+  /** An achievement earned: a banner at the top (one at a time, the rest wait their turn). */
+  function showAch(a) { const el = $('[data-ach]'); el.innerHTML = `${icon('trophy', 34)}<div><small>Achievement</small><b>${esc(a.name)}</b><span>${esc(a.about)}${a.unlockText ? ` <em>${esc(a.unlockText)}</em>` : ''}</span></div>`; el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; achT = achQ.length ? 2.2 : a.unlockText ? 5 : 3.6; app.cue('levelup'); }
+  /** The taken bounties, short, under the frame: [{ title, text, done }]. */
+  function track(list) {
+    const key = list.map(j => j.title + j.text).join('|');
+    if (key === trackKey) return; trackKey = key;
+    const el = $('[data-track]'); el.hidden = !list.length;
+    el.innerHTML = list.slice(0, 3).map(j => `<p class="${j.done ? 'fw-tdone' : ''}">${icon(j.done ? 'trophy' : 'board', 15)}<span><b>${esc(j.title)}</b> ${esc(j.text)}</span></p>`).join('');
+  }
+  /** Names over the town's people near you (trainers, the smith…): [{ id, x, y, z, name }]. */
+  function npcPlates(list) {
+    const seen = new Set();
+    for (const n of list) {
+      if (!project) break;
+      const p = project(n.x, n.y, n.z); if (!p.on) continue;
+      seen.add(n.id);
+      let el = npcTags.get(n.id);
+      if (!el) { el = document.createElement('div'); el.className = 'fw-npctag'; $('[data-npcs]').append(el); npcTags.set(n.id, el); }
+      if (el.textContent !== n.name) el.textContent = n.name;
+      el.classList.toggle('fw-npc-near', !!n.near);
+      el.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, -100%)`;
+    }
+    for (const [id, el] of npcTags) if (!seen.has(id)) { el.remove(); npcTags.delete(id); }
+  }
+
   return {
-    root, number, update, plates: drawPlates,
+    root, number, update, plates: drawPlates, track, npcPlates,
+    achievement(a) { if (achT > 0) achQ.push(a); else showAch(a); },
     show(on) { root.hidden = !on; },
     levelCard(n) { moment(`<small>Level up</small><b>${fmt(n)}</b><span>Health and mana full. Stronger spells.</span>`, 'fw-m-level', 2.6); },
     ringCard(ring, [lo, hi]) { const r = $('[data-ringcard]'); r.innerHTML = `<b>${esc(ring.name)}</b><span>${esc(ring.about)} Monsters here: level ${fmt(lo)}–${fmt(hi)}.</span>`; r.hidden = false; ringT = 4; },

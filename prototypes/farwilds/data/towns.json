@@ -3,7 +3,7 @@
   "posts": [
     {
       "id": "board",
-      "name": "Bounty board",
+      "name": "Bounty keeper",
       "kind": "board",
       "anchor": [
         "type:notice",
@@ -11,7 +11,12 @@
         "id:market-cross",
         "type:water",
         "id:parade"
-      ]
+      ],
+      "body": {
+        "job": "clerk",
+        "sex": "female",
+        "age": "middle"
+      }
     },
     {
       "id": "combat",

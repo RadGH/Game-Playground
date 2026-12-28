@@ -23,3 +23,13 @@ test('over every class and levels 1-50: one foe is a near-sure win, three are cl
   assert.ok(share(1) >= 0.85, `1v1 won ${Math.round(share(1) * 100)}%`);
   assert.ok(share(3) < share(1) || hp(3) < hp(1) - 10, 'three are harder than one');
 });
+
+test('F1: the four late casters hold their own past level 10 (Far Wilds spell power + class power)', () => {
+  // F0's known issue: Chronomancer, Starcaller, Oracle and Stormcaller lost to one monster of their level at 10-50
+  for (const cls of ['chronomancer', 'starcaller', 'oracle', 'stormcaller']) {
+    for (const level of [10, 25, 50]) {
+      const won = [1, 2, 3].filter(seed => fight(rules, D, cls, level, 1, { seed }).won).length;
+      assert.ok(won >= 2, `${cls} level ${level}: won ${won} of 3 against one monster`);
+    }
+  }
+});

@@ -1,0 +1,127 @@
+{
+ "results": [
+  {
+   "name": "Dragon Knight shows its lock card in the creator",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "world 4242 has Hearthstead",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "outer towns placed (villages, outposts, a market town)",
+   "ok": true,
+   "detail": "Hearthstead (farming-village), Rae (farming-village), Fort Grarforge (frontier-outpost), Clovermere (farming-village), Fort Brookdale (frontier-outpost), Vien (market-town)"
+  },
+  {
+   "name": "waystones: one per town + two per outer ring",
+   "ok": true,
+   "detail": "14"
+  },
+  {
+   "name": "the Use button shows near a trainer",
+   "ok": true,
+   "detail": "Talk: Magic trainer"
+  },
+  {
+   "name": "names over the town's people",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the Magic trainer teaches only Magic classes",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a talent learned spends a point",
+   "ok": true,
+   "detail": "9 → 8"
+  },
+  {
+   "name": "the loadout moves one of the class's spells to Skill, tap",
+   "ok": true,
+   "detail": "fireball → ice_spikes"
+  },
+  {
+   "name": "became a warrior and kept the level",
+   "ok": true,
+   "detail": "{\"cls\":\"warrior\",\"level\":6}"
+  },
+  {
+   "name": "three jobs on the board, all taken",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the bounty tracker on the HUD",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a waystone lights at a touch",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the map shows the towns, waystones and the dragon",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "travel to Hearthstead's stone",
+   "ok": true,
+   "detail": "4 m"
+  },
+  {
+   "name": "the young dragon is at its roost",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Dragonslayer earned and Dragon Knight open",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the achievements list",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the grass parts round the monsters near you",
+   "ok": true,
+   "detail": "2 bodies"
+  },
+  {
+   "name": "no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0 console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "numbers": {
+  "loadSeconds": 24.9,
+  "towns": [
+   "Hearthstead (farming-village)",
+   "Rae (farming-village)",
+   "Fort Grarforge (frontier-outpost)",
+   "Clovermere (farming-village)",
+   "Fort Brookdale (frontier-outpost)",
+   "Vien (market-town)"
+  ],
+  "grassPushes": 2,
+  "townFrameMs": {
+   "median": 29.7,
+   "p95": 35.6,
+   "worst": 72.4
+  }
+ },
+ "errors": []
+}

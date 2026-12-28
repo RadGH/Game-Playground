@@ -1,0 +1,129 @@
+// Far Wilds — the windows behind ☰: the menu, Settings (sound, camera shake, Graphics, Controls), Graphics (game-standards
+// §16.4: a preset and a switch per costly feature, the frame rate limit, render scale and the frame time readout, saved
+// on this device), Controls (the UI Kit's key table, rebindable) and How to play. Report a bug and Send a lag report are
+// the UI Kit's own windows; What's new and Credits the shared ones.
+import { icon } from './icons.js';
+import { esc } from '../../../../uikit/js/windows.js';
+import { bindingTableHtml, wireBindingTable } from '../../../../uikit/js/rebind.js';
+
+export const QUALITY_NAMES = { auto: 'Auto', low: 'Low', medium: 'Medium', high: 'High' };
+const QUALITY_NOTES = {
+  low: 'No sun shadows, sharper edges off, lighter grass and clouds. Easiest on a phone.',
+  medium: 'Sun shadows from trees and hills, smooth edges, fuller grass and clouds.',
+  high: 'The sharpest picture and the finest clouds. For a computer.',
+};
+export const GFX = [
+  ['scale', 'Render scale', { 0.5: '50%', 0.75: '75%', 1: '100%' }, 'Fewer pixels drawn: a softer picture, much faster on a phone.'],
+  ['weather', 'Rain and snow', { false: 'Off', true: 'On' }, 'Weather that moves across the land. Off keeps the sky clear.'],
+  ['monsters', 'Monsters awake at once', { 10: '10', 18: '18', 26: '26' }, 'How many monsters move and fight near you at a time.'],
+  ['fps', 'Frame rate limit', { 30: '30', 60: '60', 0: 'No limit' }, 'Fewer frames a second keeps a phone cooler.'],
+  ['frameTime', 'Show frame time', { false: 'Off', true: 'On' }, 'A small readout in the corner: the usual and the slow frame in milliseconds, draw calls and triangles.'],
+];
+export const GFX_DEFAULTS = { scale: 1, weather: true, monsters: 18, fps: 60, frameTime: false };
+
+const row = (act, ico, label, extra = '') => `<button type="button" class="fw-row" data-act="${act}">${icon(ico, 20)}<span>${esc(label)}</span>${extra}</button>`;
+const seg = (attr, values, names, cur) => `<div class="fw-seg" role="group">${values.map(v => `<button type="button" ${attr}="${v}" aria-pressed="${String(cur) === String(v)}">${names[v]}</button>`).join('')}</div>`;
+
+export function openMenu(app) {
+  const inPlay = app.mode === 'play';
+  return app.windows.open({
+    id: 'menu', title: 'Menu', size: 'narrow', cls: 'fw-menu',
+    render(body) {
+      body.innerHTML = `<div class="fw-rows">
+        ${inPlay ? row('resume', 'play', 'Back to the wilds') + row('bag', 'bag', 'Bag and gear') + row('map', 'map', 'Map') : ''}
+        ${row('help', 'skill', 'How to play')}
+        ${row('settings', 'gear', 'Settings')}
+        ${row('news', 'news', "What's new", `<i class="fw-dot" ${app.unread() > 0 ? '' : 'hidden'}></i>`)}
+        ${row('credits', 'credits', 'Credits')}
+        <div class="fw-row-pair">${row('report', 'bug', 'Report a bug')}${row('lag', 'gauge', 'Send a lag report')}</div>
+        ${inPlay ? row('title', 'home', 'Save and go to the title') : ''}
+      </div>`;
+      body.onclick = e => {
+        const b = e.target.closest('[data-act]'); if (!b) return;
+        const act = b.dataset.act;
+        if (['resume', 'title', 'bag', 'map'].includes(act)) app.windows.find('menu')?.close();
+        if (act !== 'resume') app.act(act, { from: 'menu' });
+      };
+    },
+  });
+}
+
+export function openSettings(app) {
+  const s = app.settings;
+  return app.windows.open({
+    id: 'settings', title: 'Settings', size: 'narrow', cls: 'fw-settings',
+    render(body) {
+      const q = app.quality;
+      body.innerHTML = `
+        <section class="fw-set"><h3>Sound</h3>${seg('data-sound', [true, false], { true: 'On', false: 'Off' }, s.sound)}</section>
+        <section class="fw-set"><h3>Camera shake</h3>${seg('data-shake', [true, false], { true: 'On', false: 'Off' }, s.shake)}</section>
+        <section class="fw-set"><h3>Graphics</h3><p class="fw-dim">${QUALITY_NAMES[s.quality]}${s.quality === 'auto' ? ` (${QUALITY_NAMES[q]} on this device)` : ''}. ${QUALITY_NOTES[q] || ''}</p><button type="button" class="uk-btn" data-open="graphics">Graphics settings</button></section>
+        <section class="fw-set"><h3>Controls</h3><p class="fw-dim">Keys, mouse and controller buttons.</p><button type="button" class="uk-btn" data-open="controls">Controls</button></section>`;
+      body.onclick = e => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.open === 'graphics') { openGraphics(app); return; }
+        if (b.dataset.open === 'controls') { openControls(app); return; }
+        if (b.dataset.sound) app.setSetting('sound', b.dataset.sound === 'true');
+        if (b.dataset.shake) app.setSetting('shake', b.dataset.shake === 'true');
+        app.windows.find('settings')?.render();
+      };
+    },
+  });
+}
+
+export function openGraphics(app) {
+  return app.windows.open({
+    id: 'graphics', title: 'Graphics', size: 'narrow', cls: 'fw-settings',
+    render(body) {
+      const s = app.settings, g = { ...GFX_DEFAULTS, ...s.gfx };
+      const q = app.quality;
+      body.innerHTML = `
+        <section class="fw-set"><h3>Preset</h3>${seg('data-preset', ['auto', 'low', 'medium', 'high'], QUALITY_NAMES, s.quality)}
+          <p class="fw-dim">${s.quality === 'auto' ? `Auto picks for this device: ${QUALITY_NAMES[q]}. ` : ''}${QUALITY_NOTES[s.quality === 'auto' ? q : s.quality]}${app.mode === 'play' ? ' A new preset reloads the world (your hero is saved first).' : ''}</p></section>
+        ${GFX.map(([k, label, names, note]) => `<section class="fw-set"><h3>${label}</h3>${seg(`data-g="${k}" data-v`, Object.keys(names), names, g[k])}<p class="fw-dim">${note}</p></section>`).join('')}`;
+      body.onclick = e => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.preset) { app.setSetting('quality', b.dataset.preset); return; }
+        if (b.dataset.g) {
+          const k = b.dataset.g, raw = b.dataset.v;
+          const v = raw === 'true' ? true : raw === 'false' ? false : Number(raw);
+          app.setSetting('gfx', { ...GFX_DEFAULTS, ...app.settings.gfx, [k]: v });
+          app.windows.find('graphics')?.render();
+        }
+      };
+    },
+  });
+}
+
+export function openControls(app) {
+  const B = app.B;
+  return app.windows.open({
+    id: 'controls', title: 'Controls', size: 'narrow', cls: 'fw-settings fw-controls',
+    render(body) {
+      const b = app.controls.bindings;
+      body.innerHTML = `<p class="fw-dim">On a phone: the stick on the left, Attack, Skill and Dodge on the right; drag anywhere else to turn the camera. With a mouse: drag with the middle button to turn the camera.</p>
+        ${bindingTableHtml({ B, bindings: b, prefix: 'uk' })}`;
+      wireBindingTable(body, { B, bindings: b, onChange: () => { B.save(b); app.controls.reload(); app.windows.find('controls')?.render(); } });
+    },
+  });
+}
+
+export function openHelp(app) {
+  const d = app.controls.state.device, touch = d === 'touch', pad = d === 'pad';
+  const line = (ico, head, text) => `<li>${icon(ico, 24)}<div><b>${head}</b><span>${text}</span></div></li>`;
+  const L = app.char ? app.play?.loadout : null;
+  const name = id => (id && app.rules.spells[id]?.base?.name) || '';
+  return app.windows.open({
+    id: 'help', title: 'How to play', size: 'narrow', cls: 'fw-help',
+    render(body) {
+      body.innerHTML = `<ul class="fw-helplist">
+        ${line('attack', 'Attack', `${touch ? 'Tap' : pad ? 'Press X' : 'Click (or J)'} to swing. The third swing in a row is your finisher${L ? ` (${esc(name(L.finisher))})` : ''}. Hold it for a heavy blow.`)}
+        ${line('skill', 'Skill', `${touch ? 'Tap' : pad ? 'Press Y' : 'Right-click (or K)'} for ${L ? esc(name(L.tap)) : 'your quick spell'} at the nearest foe. Hold to aim ${L ? esc(name(L.hold)) : 'your big spell'}${touch ? ' (drag off the button)' : pad ? ' with the right stick' : ' at the cursor'}, let go to cast.`)}
+        ${line('dodge', 'Dodge', `${touch ? 'Tap Dodge' : pad ? 'Press A' : 'Space'}: a quick move nothing can hit, in your class's own style.`)}
+        ${line('ult', 'Ultimate', `Fills as you fight. When it is full its button shows${touch ? '' : pad ? ' (RB)' : ' (R)'}${L ? `: ${esc(name(L.ult))}` : ''}.`)}
+        ${line('skull', 'Danger', 'The further from Hearthstead, the stronger the monsters. Their level is over their heads.')}
+        ${line('bag', 'Loot', 'Walk over gold and gear to pick it up. Open the bag to wear it.')}
+      </ul>`;
+    },
+  });
+}

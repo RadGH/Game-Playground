@@ -1,0 +1,347 @@
+// Far Wilds — the page: boots the rules (Oathwild's engine + Far Wilds' data), the screens (title → a new hero → the
+// wilds), the windows (☰, Settings, Graphics, Controls, bag, What's new, Credits, Report a bug, lag report), every input
+// (touch, keys + mouse, controller), the save on this device and the frame loop. One world per page: going to the title
+// saves and reloads the page (the realm, its workers and its renderer are made once).
+import * as THREE from 'three';
+import { stopPageZoom } from '../../../../shared/no-zoom.js';
+import { loadTuning, tunePanel } from '../../../../shared/tune.js';
+import { createWhatsNew } from '../../../../shared/whats-new.js';
+import { createCredits } from '../../../../shared/credits.js';
+import { ask } from '../../../../shared/dialog.js';
+import { fmt } from '../../../../shared/format.js';
+import { createLagMeter } from '../../../../shared/lagmeter.js';
+import { createWindows, esc } from '../../../../uikit/js/windows.js';
+import { createPadNav, SHARED_LAYERS } from '../../../../uikit/js/nav.js';
+import { createToasts } from '../../../../uikit/js/toast.js';
+import { createBindings } from '../../../../uikit/js/bindings.js';
+import { createReporter, openReport } from '../../../../uikit/js/report.js';
+import { openLagReport } from '../../../../uikit/js/lagreport.js';
+import { applyTheme } from '../../../../uikit/js/theme.js';
+import { loadIconKit, spellIcon } from '../../../oathwild/js/client/ui/icons.js';
+import { npcLook } from '../../../oathwild/js/client/render/actors.js';
+import { tabardItems } from '../../../oathwild/js/game/gear.js';
+import { makeRng } from '../../../oathwild/js/rules/farhold.js';
+import { xpToReach } from '../../../oathwild/js/rules/levels.js';
+import { createTabard } from '../../../../avatar-3d/tabard/js/tabard.js';
+import { bootFarWilds } from '../rules/boot.js';
+import { createHero, classGroups, loadoutOf, gainXp } from '../rules/hero.js';
+import { packSave, unpackSave } from '../rules/save.js';
+import { STAGES as RK_STAGES } from '../../../../realmkit/js/view.js';
+import { createWorld } from './world.js';
+import { startPlay } from './play.js';
+import { createHud } from './hud.js';
+import { createBag } from './bag.js';
+import { createControls, PLAY_KEYS } from './controls.js';
+import { openMenu, openSettings, openGraphics, openHelp, GFX_DEFAULTS } from './menu.js';
+import { icon } from './icons.js';
+
+stopPageZoom();
+const url = p => new URL(p, import.meta.url);
+const params = new URLSearchParams(location.search);
+applyTheme({ bg: '#0f1514', shade: 'rgba(6, 10, 9, .66)', panel: '#18211f', panel2: '#22302c', line: '#3d4f48', ink: '#eef0e4', dim: '#aab7a8', accent: '#e2b25a', accentInk: '#1d1405', good: '#93d98a', bad: '#ef8069', focus: '#ffd98a', radius: '14px', font: "'Alegreya Sans', system-ui, sans-serif", head: "'Cinzel', Georgia, serif" });
+
+const screens = document.getElementById('screens');
+const canvas = document.getElementById('view');
+const loadCard = (title, text = 'Loading', p = 0.05) => {
+  screens.innerHTML = `<section class="fw-screen fw-loading"><div class="fw-load-card"><h1 class="fw-logo">Far Wilds</h1>${title ? `<p class="fw-load-title">${esc(title)}</p>` : ''}<p data-say>${esc(text)}</p><div class="fw-loadbar"><i data-fill style="width:${Math.round(p * 100)}%"></i></div></div></section>`;
+};
+const say = (text, p) => { const s = screens.querySelector('[data-say]'), f = screens.querySelector('[data-fill]'); if (s && text) s.textContent = text; if (f && p != null) f.style.width = `${Math.round(Math.max(0, Math.min(1, p)) * 100)}%`; };
+loadCard('', 'Reading the rules', 0.1);
+
+const [T, art, critters] = await Promise.all([
+  loadTuning(url('../../data/tuning.json'), { game: 'farwilds' }),
+  fetch(url('../../../oathwild/data/art.json')).then(r => r.json()),
+  fetch(url('../../../oathwild/data/critters.json')).then(r => r.json()).catch(() => ({ critters: {} })),
+]);
+const { rules, D } = await bootFarWilds({ seed: 7, T });
+art.critters = critters.critters;
+loadIconKit(rules);
+tunePanel({ game: 'farwilds', tuning: T });
+
+// ------------------------------------------------------------------ settings and the save (this device)
+const SETTINGS_KEY = 'farwilds.settings', SAVE_KEY = 'farwilds.save';
+const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } } };
+const settings = { sound: true, shake: true, quality: 'auto', volume: 0.8, ...store.get(SETTINGS_KEY, {}) };
+settings.gfx = { ...GFX_DEFAULTS, ...(settings.gfx || {}) };
+const coarse = matchMedia('(pointer: coarse)').matches;
+const phone = coarse || Math.min(innerWidth, innerHeight) < 700;
+const quality = params.get('q') || (settings.quality !== 'auto' ? settings.quality : phone ? 'low' : 'medium');
+const loadSave = () => unpackSave(store.get(SAVE_KEY, null));
+
+// ------------------------------------------------------------------ the shared pieces
+const windows = createWindows({ closeIcon: '×' });
+const toasts = createToasts();
+const news = createWhatsNew({ url: url('../../data/changelog.json'), key: 'farwilds', title: "What's new" });
+const credits = createCredits({ game: 'farwilds', made: 'Far Wilds by Radley Sustaire, built with Claude. Classes, spells, talents, monsters and items from Oathwild; the land from the Realm Kit, Biome Kit, Tree Kit and Water Kit; spell looks from the Spell Kit; people from Tabard.' });
+const B = createBindings({ game: 'farwilds', actions: PLAY_KEYS });
+let sfx = null, sfxLoading = null;
+function wakeSound() {
+  if (!settings.sound || sfx || sfxLoading) { sfx?.wake?.(); return; }
+  sfxLoading = import('../../../../sfx/js/sfx.js').then(m => m.Sfx.create({ volume: settings.volume })).then(s => { sfx = s; }).catch(() => {});
+}
+addEventListener('pointerdown', wakeSound, { passive: true }); addEventListener('keydown', wakeSound);
+
+const app = {
+  rules, D, T, art, settings, windows, phone, quality, B, mode: 'boot', play: null, world: null, char: null, seed: 1, paused: false, lag: null,
+  toast(text, kind = '', ms) { toasts(text, kind, ms); },
+  sfx(id, o) { if (settings.sound) sfx?.cue?.(id, o); },
+  cue(id, o) { if (settings.sound) sfx?.cue?.(id, o); },
+  unread: () => news.unread,
+  setSetting(k, v) {
+    settings[k] = v; store.set(SETTINGS_KEY, settings);
+    if (k === 'sound' && !v) sfx?.stopLoops?.();
+    if (k === 'sound' && v) wakeSound();
+    if (k === 'gfx') applyGfx();
+    if (k === 'quality') {
+      if (app.mode === 'play') { app.save(); sessionStorage.setItem('farwilds.go', 'continue'); location.reload(); }
+      else windows.find('graphics')?.render();
+    }
+  },
+};
+app.controls = createControls({ host: document.getElementById('app'), T, B, onAct: (n, ph, x) => { if (ph === 'press') app.act(n); else app.play?.act(n, ph, x); } });
+app.controls.showTouch(false);
+app.hud = createHud(app);
+app.hud.show(false);
+app.bag = createBag(app);
+news.onUnread(n => app.hud.newsDot(n > 0));
+const reporter = createReporter({ game: 'farwilds', context: () => ({ mode: app.mode, play: app.play?.state() || null, quality, device: app.controls.state.device, settings }) });
+app.report = () => openReport({ reporter, open: o => windows.open(o) });
+app.lagReport = () => openLagReport({ reporter, lag: app.lag, open: o => windows.open(o), renderer: app.world?.view.renderer || null, settings: () => ({ quality, ...settings }),
+  text: { none: 'The lag recorder starts when you enter the wilds. Play for a minute, then open this again.' } });
+
+/** Graphics switches that apply at once (game-standards §16.4); the preset applies when the world is made. */
+let basePixel = null;
+function applyGfx() {
+  const W = app.world; if (!W) return;
+  const g = { ...GFX_DEFAULTS, ...settings.gfx };
+  const r = W.view.renderer;
+  basePixel ??= r.getPixelRatio();
+  r.setPixelRatio(basePixel * (Number(g.scale) || 1));
+  r.setSize(innerWidth, innerHeight, false);
+  W.view.weather.setMode(g.weather ? 'live' : 'clear');
+  T.maxMonsters = Number(g.monsters) || 18;
+}
+
+// ------------------------------------------------------------------ the save
+let lastSave = 0;
+app.save = () => {
+  const P = app.play, c = app.char; if (!c || !P) return;
+  const prev = loadSave();
+  const secs = (prev?.seconds || 0) + (performance.now() - (app.sessionStart || performance.now())) / 1000;
+  app.sessionStart = performance.now();
+  store.set(SAVE_KEY, packSave({ char: c, seed: app.seed, at: [P.hero.x, P.hero.z], cleared: P.S.cleared, playedAt: Date.now(), seconds: secs }));
+  lastSave = performance.now();
+};
+addEventListener('pagehide', () => app.save());
+document.addEventListener('visibilitychange', () => { if (document.hidden) app.save(); });
+
+// ------------------------------------------------------------------ screens
+function setMode(m) { app.mode = m; document.body.dataset.mode = m; }
+function title() {
+  setMode('title');
+  const s = loadSave();
+  screens.innerHTML = `<section class="fw-screen fw-title">
+    <div class="fw-title-card">
+      <h1 class="fw-logo">Far Wilds</h1>
+      <p class="fw-tag">An endless land. The further you walk, the stronger it gets.</p>
+      <div class="fw-title-buttons">
+        ${s ? `<button type="button" class="fw-btn fw-main fw-big" data-act="continue">Continue <small>${esc(s.char.name)} · level ${fmt(s.char.level)} ${esc(rules.data.classes.classes[s.char.fw.cls]?.name || '')}</small></button>` : ''}
+        <button type="button" class="fw-btn ${s ? '' : 'fw-main '}fw-big" data-act="new">New hero</button>
+      </div>
+      <div class="fw-title-small"><span data-slot="news"></span><button type="button" class="fw-btn fw-small" data-act="credits">Credits</button><button type="button" class="fw-btn fw-small" data-act="menu">${icon('menu', 18)} Menu</button></div>
+    </div></section>`;
+  screens.querySelector('[data-slot=news]').append(news.button({ label: "What's new", className: 'fw-btn fw-small' }));
+  screens.querySelector('.fw-title-buttons .fw-btn')?.focus({ preventScroll: true });
+}
+
+// the hero creator: a class from the three groups, a name, a body, a face, the world — and the real 3D hero beside it
+const pick = { cls: 'warrior', sex: 'male', face: 1, name: '', seed: 1 + Math.floor(Math.random() * 99998) };
+const NAMES = { male: ['Aldric', 'Bram', 'Corin', 'Dunstan', 'Edric', 'Fenwick', 'Garran', 'Hollis'], female: ['Ada', 'Brenna', 'Cerys', 'Della', 'Elowen', 'Fira', 'Greta', 'Hale'] };
+const pv = { renderer: null, scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(28, 1, 0.1, 50), body: null, building: 0, yaw: 0.35 };
+pv.scene.add(new THREE.HemisphereLight('#dfe9ff', '#3a3326', 2.3));
+{ const k = new THREE.DirectionalLight('#ffe2c0', 2.7); k.position.set(2, 4, 3); pv.scene.add(k); const r = new THREE.DirectionalLight('#9fc8ff', 1.3); r.position.set(-3, 2, -2); pv.scene.add(r); }
+{ const g = new THREE.Mesh(new THREE.CircleGeometry(1.2, 40), new THREE.MeshStandardMaterial({ color: '#34442f', roughness: 0.95 })); g.rotation.x = -Math.PI / 2; pv.scene.add(g); }
+function previewChar() {
+  const look = npcLook({ id: `hero-${pick.face}`, body: { sex: pick.sex } });
+  return createHero(rules, D, { cls: pick.cls, name: pick.name || 'Wanderer', look }, makeRng(pick.face));
+}
+async function buildPreview() {
+  const my = ++pv.building;
+  const c = previewChar();
+  const t = await createTabard({ body: pick.sex, items: tabardItems(rules, c), look: c.look, clip: 'idle', clothDetail: 'high' });
+  if (my !== pv.building) { t.dispose?.(); return; }
+  if (pv.body) { pv.scene.remove(pv.body.group); pv.body.dispose?.(); }
+  pv.body = t; pv.scene.add(t.group);
+}
+const spellName = id => rules.spells[id]?.base?.name || id;
+function create() {
+  setMode('create');
+  if (!pick.name) pick.name = NAMES[pick.sex][pick.face % 8];
+  const groups = classGroups(rules, D);
+  const draw = () => {
+    const c = groups.flatMap(g => g.classes).find(x => x.id === pick.cls), L = loadoutOf(D, pick.cls);
+    const slot = (what, id) => `<li>${spellIcon(id, 40) || ''}<div><small>${what}</small><b>${esc(spellName(id))}</b></div></li>`;
+    screens.innerHTML = `<section class="fw-screen fw-create">
+      <header class="fw-create-head"><button type="button" class="fw-btn fw-small" data-act="back">${icon('back', 18)} Back</button><h2>A new hero</h2></header>
+      <div class="fw-create-body">
+        <div class="fw-stage"><canvas data-preview></canvas></div>
+        <aside class="fw-class-card">
+          <h3>${esc(c.name)} <small>${esc(c.role)}</small></h3>
+          <p>${esc(c.blurb || '')}</p>
+          <ul class="fw-loadout">${slot('Third hit', L.finisher)}${slot('Skill, tap', L.tap)}${slot('Skill, hold', L.hold)}${slot('Ultimate', L.ult)}</ul>
+          <p class="fw-dim">Dodge: ${esc(D.loadouts.styles[L.dodge.style]?.name || 'Roll')}</p>
+        </aside>
+        <div class="fw-classes">${groups.map(g => `<section><h4>${esc(g.name)}</h4><div class="fw-class-grid">${g.classes.map(k => `<button type="button" class="fw-class${k.id === pick.cls ? ' fw-sel' : ''}" data-cls="${k.id}" aria-pressed="${k.id === pick.cls}">${spellIcon(loadoutOf(D, k.id).tap, 28) || ''}<b>${esc(k.name)}</b></button>`).join('')}</div></section>`).join('')}</div>
+        <div class="fw-who">
+          <label class="fw-field"><span>Name</span><input type="text" maxlength="18" value="${esc(pick.name)}" data-f="name" autocomplete="off"></label>
+          <div class="fw-row"><button type="button" class="fw-btn fw-small${pick.sex === 'male' ? ' fw-on' : ''}" data-sex="male">Man</button><button type="button" class="fw-btn fw-small${pick.sex === 'female' ? ' fw-on' : ''}" data-sex="female">Woman</button><button type="button" class="fw-btn fw-small" data-act="face">Another face</button></div>
+          <label class="fw-field"><span>World</span><span class="fw-seed"><input type="text" inputmode="numeric" maxlength="6" value="${pick.seed}" data-f="seed" autocomplete="off"><button type="button" class="fw-btn fw-small" data-act="dice" aria-label="Another world">${icon('dice', 18)}</button></span></label>
+        </div>
+      </div>
+      <footer class="fw-create-foot"><button type="button" class="fw-btn fw-main fw-big" data-act="go">Into the wilds</button></footer></section>`;
+    attachPreview();
+  };
+  draw();
+  buildPreview();
+  create.redraw = () => { draw(); buildPreview(); };
+}
+function attachPreview() {
+  const cv = screens.querySelector('[data-preview]'); if (!cv) return;
+  pv.renderer?.dispose();
+  pv.renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+  pv.renderer.outputColorSpace = THREE.SRGBColorSpace; pv.renderer.toneMapping = THREE.AgXToneMapping;
+  pv.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  let drag = null;
+  cv.addEventListener('pointerdown', e => { drag = e.clientX; cv.setPointerCapture?.(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (drag == null) return; pv.yaw += (e.clientX - drag) * 0.012; drag = e.clientX; });
+  cv.addEventListener('pointerup', () => { drag = null; });
+}
+screens.addEventListener('input', e => {
+  if (e.target.dataset.f === 'name') pick.name = e.target.value.slice(0, 18);
+  if (e.target.dataset.f === 'seed') { const n = parseInt(e.target.value.replace(/\D/g, ''), 10); if (n > 0) pick.seed = n; }
+});
+screens.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.cls) { pick.cls = b.dataset.cls; app.cue('ui.click'); create.redraw(); return; }
+  if (b.dataset.sex) { pick.sex = b.dataset.sex; pick.name = NAMES[pick.sex][pick.face % 8]; create.redraw(); return; }
+  const act = b.dataset.act; if (!act) return;
+  if (act === 'continue') { const s = loadSave(); if (s) enter(s.char, s); }
+  else if (act === 'new') { if (loadSave() && !(await ask({ title: 'A new hero', text: `${loadSave().char.name} will be replaced. This device keeps one hero for now.`, ok: 'Start again', danger: true }))) return; create(); }
+  else if (act === 'back') { pv.renderer?.dispose(); pv.renderer = null; title(); }
+  else if (act === 'face') { pick.face++; pick.name = NAMES[pick.sex][pick.face % 8]; create.redraw(); }
+  else if (act === 'dice') { pick.seed = 1 + Math.floor(Math.random() * 99998); create.redraw(); }
+  else if (act === 'go') { const c = previewChar(); c.name = (pick.name || 'Wanderer').trim() || 'Wanderer'; pv.renderer?.dispose(); pv.renderer = null; enter(c, { seed: pick.seed, at: null, cleared: {}, seconds: 0, fresh: true }); }
+  else app.act(act);
+});
+
+// ------------------------------------------------------------------ into the wilds
+let mapOpen = false;
+function toggleMap(on = !mapOpen) {
+  const W = app.world; if (!W || app.mode !== 'play') return;
+  mapOpen = on;
+  if (on) { windows.closeAll?.(); W.view.maps.full.open({ x: app.play.hero.x, z: app.play.hero.z }); app.controls.showTouch(false); }
+  else { if (W.view.maps.full.isOpen) W.view.maps.full.close(); app.controls.showTouch(coarse || app.controls.state.device === 'touch'); }
+}
+async function enter(char, s) {
+  setMode('loading');
+  app.char = char; app.seed = s.seed;
+  loadCard(`${char.name}, ${rules.data.classes.classes[char.fw.cls]?.name || ''}`, 'Shaping the land', 0.05);
+  const STAGE_P = { fields: 0.12, layout: 0.18, uplift: 0.26, erosion: 0.36, water: 0.44, carve: 0.5, features: 0.54, networks: 0.6, ground: 0.68, traveller: 0.7 };
+  try {
+    const W = await createWorld({ canvas, seed: s.seed, D, quality, onStage: k => say(RK_STAGES[k], STAGE_P[k]),
+      onMapGo: go => { if (go === 'map') toggleMap(true); }, onMapClose: () => toggleMap(false) });
+    app.world = W;
+    app.homeName = W.town ? (W.town.name || 'Hearthstead') : 'the start';
+    const at = s.at || W.start;
+    W.placeAt(at[0], at[1]);
+    await W.view.ready;
+    app.lag = createLagMeter({ ...app, play: { me: () => (app.play ? { x: app.play.hero.x, z: app.play.hero.z } : null) } }, { renderer: W.view.renderer });
+    const P = await startPlay(app, { W, char, at: s.at, cleared: s.cleared || {}, progress: say });
+    app.play = P;
+    applyGfx();
+    await P.prepare(say);
+    app.sessionStart = performance.now();
+    screens.innerHTML = '';
+    setMode('play');
+    app.hud.show(true);
+    app.controls.showTouch(coarse || app.controls.state.device === 'touch');
+    P.begin();
+    if (s.fresh) { app.save(); app.toast(`${W.town ? `${app.homeName} is safe. ` : ''}Walk out: the further you go, the stronger they get.`, '', 5200); }
+    else app.save();
+  } catch (err) {
+    console.error('[farwilds] world', err);
+    screens.innerHTML = `<section class="fw-screen fw-title"><div class="fw-title-card"><h1 class="fw-logo">Far Wilds</h1><p>The land could not be made on this device (${esc(err.message || 'an error')}).</p><button type="button" class="fw-btn fw-main" data-act="reload">Try again</button></div></section>`;
+  }
+}
+app.goTitle = () => { app.save(); location.reload(); };
+
+/** The menu rows, the HUD's corner buttons and keys that open windows. */
+app.act = (act) => {
+  if (act === 'menu') { if (windows.find('menu')) windows.find('menu').close(); else openMenu(app); }
+  else if (act === 'bag') { if (app.mode !== 'play') return; if (app.bag.isOpen()) windows.find('bag')?.close(); else app.bag.open(); }
+  else if (act === 'map') toggleMap();
+  else if (act === 'settings') openSettings(app);
+  else if (act === 'graphics') openGraphics(app);
+  else if (act === 'help') openHelp(app);
+  else if (act === 'news') news.open();
+  else if (act === 'credits') credits.open();
+  else if (act === 'report') app.report();
+  else if (act === 'lag') app.lagReport();
+  else if (act === 'title') app.goTitle();
+  else if (act === 'reload') location.reload();
+};
+
+// the controller in menus (UI Kit): in play with no window open the pad is the game's
+createPadNav({ layers: `${SHARED_LAYERS}, .uk-shade`, root: () => screens.querySelector('.fw-screen') || document.getElementById('hud'), keys: true,
+  busy: () => app.mode === 'play' && !windows.count() && !mapOpen && !document.querySelector('.gdlg, .wn-modal, .cr-modal'),
+  back: () => windows.back?.() });
+
+// ------------------------------------------------------------------ the frame loop (with the frame rate limit)
+let last = performance.now(), held = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(0.1, (now - last) / 1000);
+  const fps = Number(settings.gfx?.fps ?? 60);
+  if (fps > 0 && app.mode === 'play') { held += dt; if (held < 1 / fps - 0.004) { app.lag?.skip?.(); last = now; return; } }
+  const fdt = app.mode === 'play' && fps > 0 ? Math.min(0.1, held || dt) : dt;
+  held = 0; last = now;
+  app.controls.pollPad();
+  if (app.mode === 'play' && app.play) {
+    app.paused = windows.count() > 0 || mapOpen;
+    document.body.classList.toggle('fw-winopen', windows.count() > 0);
+    app.lag?.begin(now);
+    if (mapOpen) { app.world.view.frame(fdt, app.world.IDLE, { mapOpen: true }); }
+    else { app.play.frame(fdt); }
+    app.lag?.mid();
+    app.hud.update(fdt, app.play);
+    app.lag?.end();
+    if (performance.now() - lastSave > 20000) app.save();
+  } else if (app.mode === 'create' && pv.renderer && pv.body) {
+    const cv = pv.renderer.domElement, w = cv.clientWidth, h = cv.clientHeight;
+    if (w && h) {
+      if (cv.width !== Math.round(w * pv.renderer.getPixelRatio())) pv.renderer.setSize(w, h, false);
+      pv.body.update(dt); pv.body.group.rotation.y = pv.yaw;
+      pv.camera.aspect = w / h; pv.camera.position.set(0, 1.2, 5.4); pv.camera.lookAt(0, 0.95, 0); pv.camera.updateProjectionMatrix();
+      pv.renderer.render(pv.scene, pv.camera);
+    }
+  }
+}
+requestAnimationFrame(frame);
+
+// ------------------------------------------------------------------ for tests and Claude's game eye
+window.farwilds = app;
+window.gameEye = {
+  state: () => ({ mode: app.mode, screen: app.mode, device: app.controls.state.device, quality, settled: !!app.world?.view.settled, windows: [...document.querySelectorAll('.uk-win')].map(w => w.getAttribute('aria-label')), play: app.play?.state() || null }),
+  app,
+  /** Tests: a hero at a level, straight into the wilds. */
+  quick(cls = 'warrior', { seed = 4242, level = 1 } = {}) {
+    pick.cls = cls; pick.seed = seed; const c = previewChar(); c.name = 'Tester';
+    if (level > 1) gainXp(rules, c, xpToReach(rules, level) - c.xp);
+    return enter(c, { seed, at: null, cleared: {}, seconds: 0, fresh: true });
+  },
+};
+
+const go = sessionStorage.getItem('farwilds.go'); sessionStorage.removeItem('farwilds.go');
+if (params.get('go') === 'play' || params.get('cls')) window.gameEye.quick(params.get('cls') || 'warrior', { seed: Number(params.get('seed')) || 4242, level: Number(params.get('lvl')) || 1 });
+else if (go === 'continue' && loadSave()) { const s = loadSave(); enter(s.char, s); }
+else title();

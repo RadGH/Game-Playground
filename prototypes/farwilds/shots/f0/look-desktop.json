@@ -1,0 +1,103 @@
+{
+ "results": [
+  {
+   "name": "title shows",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "27 classes in three groups",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "in play, alive, level 1",
+   "ok": true,
+   "detail": "{\"level\":1,\"xp\":0,\"hp\":103,\"maxHp\":103,\"mp\":22,\"at\":[6176,6048],\"distance\":0,\"ring\":\"greenfold\",\"monsters\":0,\"killed\":0,\"dead\":false,\"ult\":0,\"combo\":0,\"drops\":0,\"bag\":0,\"packs\":0,\"started\":true}"
+  },
+  {
+   "name": "the hero walks",
+   "ok": true,
+   "detail": "12.0 m"
+  },
+  {
+   "name": "up is away from the camera (screen up)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a pack near the start",
+   "ok": true,
+   "detail": "{\"x\":6391.718093836214,\"z\":6129.117714375723,\"id\":\"p91_87\"}"
+  },
+  {
+   "name": "the pack wakes",
+   "ok": true,
+   "detail": "3 monsters"
+  },
+  {
+   "name": "monster levels over their heads",
+   "ok": true,
+   "detail": "1 plates"
+  },
+  {
+   "name": "monsters fall to the three buttons",
+   "ok": true,
+   "detail": "3 killed, hero standing at level 1"
+  },
+  {
+   "name": "the Skill can be held and aimed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Dodge moves the hero",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the bag opens with the worn slots and a card",
+   "ok": true,
+   "detail": "1 pieces in the bag"
+  },
+  {
+   "name": "no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ],
+ "numbers": {
+  "loadSeconds": 27.8,
+  "fight": {
+   "killed": 3,
+   "level": 1,
+   "xp": 53,
+   "ult": 1,
+   "drops": 2,
+   "bag": 0,
+   "finisherSeen": true
+  },
+  "afterLoot": {
+   "bag": 1,
+   "drops": 1
+  },
+  "frames": {
+   "median": 16.7,
+   "p95": 16.8,
+   "lag": {
+    "median": 17,
+    "p95": 19,
+    "p99": 29,
+    "worst": 238
+   },
+   "calls": 2,
+   "cpu": "normal"
+  }
+ },
+ "errors": []
+}

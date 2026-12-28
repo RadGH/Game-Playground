@@ -25,7 +25,7 @@
     "boatCell": 420, "boatGap": 650, "boatDepth": 1.4, "shoreReach": 7
   },
   "artifacts": [
-    { "id": "feather", "ring": "greenfold", "name": "Feather of the First Wind", "colour": "#bfe9ff", "shape": "feather", "adds": { "glideSink": -0.35 }, "about": "Your glider falls more slowly: it carries you further." },
+    { "id": "feather", "ring": "greenfold", "name": "Feather of the First Wind", "colour": "#bfe9ff", "shape": "feather", "adds": { "glideSink": -0.4 }, "about": "Your glider falls more slowly: it carries you further." },
     { "id": "otterskin", "ring": "deepwood", "name": "Otter-Skin Charm", "colour": "#7ad6c0", "shape": "charm", "adds": { "swimSpeed": 0.25, "breath": 12 }, "about": "You swim faster and longer." },
     { "id": "saddle", "ring": "redbreaks", "name": "Red Leather Saddle", "colour": "#ff9a5a", "shape": "saddle", "adds": { "rideSpeed": 0.2 }, "about": "Every mount runs faster under you." },
     { "id": "spikes", "ring": "highcold", "name": "Iron Climbing Spikes", "colour": "#d8e4ff", "shape": "spikes", "adds": { "climbStamina": 3, "climbSpeed": 0.4 }, "about": "You climb faster and longer." },

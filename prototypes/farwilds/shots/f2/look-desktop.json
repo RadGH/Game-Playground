@@ -1,0 +1,186 @@
+{
+  "when": "2026-12-28T09:12:47.235Z",
+  "seed": "4242",
+  "results": [
+    {
+      "name": "town camera never inside a building or stall (every post, 8 turns)",
+      "ok": true,
+      "detail": "0 of 48"
+    },
+    {
+      "name": "talking frames the trainer (on screen, near the middle)",
+      "ok": true,
+      "detail": "{\"on\":true,\"x\":683,\"y\":289,\"w\":1366,\"h\":860}"
+    },
+    {
+      "name": "the loadout says what it did in its own line, no toast over the rows",
+      "ok": true,
+      "detail": "{\"said\":\"✓ Multi Shot is on Skill, tap now.\",\"toasts\":0}"
+    },
+    {
+      "name": "the map opens centred on you (or as near as the realm allows) with no blank side",
+      "ok": true,
+      "detail": "{\"centreOff\":0,\"mpp\":6,\"blankLeft\":0,\"blankRight\":0,\"zoom\":{\"x\":1302,\"y\":70,\"w\":52,\"h\":98},\"W\":1366,\"H\":860}"
+    },
+    {
+      "name": "the zoom buttons sit off the middle of the map",
+      "ok": true,
+      "detail": "{\"x\":1302,\"y\":70,\"w\":52,\"h\":98}"
+    },
+    {
+      "name": "a drop found near home",
+      "ok": true,
+      "detail": "{\"x\":5990.225096748712,\"z\":5311.510677681859,\"dx\":1,\"dz\":0}"
+    },
+    {
+      "name": "Dodge toward a drop says Jump and jumps",
+      "ok": true,
+      "detail": "{\"word\":\"Jump\",\"mode\":\"air\"}"
+    },
+    {
+      "name": "Dodge in the air opens the glider",
+      "ok": true,
+      "detail": "glide"
+    },
+    {
+      "name": "the glide carries you and trains Gliding",
+      "ok": true,
+      "detail": "{\"glide\":43,\"climb\":0,\"swim\":0,\"sail\":0,\"ride\":0}"
+    },
+    {
+      "name": "rising air lifts the glider",
+      "ok": true,
+      "detail": "{\"from\":503.2,\"to\":511.4,\"mode\":\"ground\"}"
+    },
+    {
+      "name": "a wall found to climb",
+      "ok": true,
+      "detail": "{\"x\":6046.215394670175,\"z\":5330.2526281545815,\"dx\":6.123233995736766e-17,\"dz\":1,\"h\":12.222517929067976}"
+    },
+    {
+      "name": "Dodge at a wall climbs it (the button said Climb), Climbing trained",
+      "ok": true,
+      "detail": "{\"word\":\"Climb\",\"mode\":\"climb\",\"climb\":6,\"y\":521.4}"
+    },
+    {
+      "name": "the stamina bar shows over the head while climbing",
+      "ok": true,
+      "detail": "true"
+    },
+    {
+      "name": "boats wait on the shores of this world",
+      "ok": true,
+      "detail": "{\"id\":\"boat-8-9\",\"x\":3652,\"z\":4040}"
+    },
+    {
+      "name": "in deep water you swim and the breath bar runs down",
+      "ok": true,
+      "detail": "{\"mode\":\"ground\",\"ride\":null,\"y\":558.2,\"ground\":558.2,\"breath\":22.5,\"stamina\":null,\"skills\":{\"glide\":66,\"climb\":6,\"swim\":9,\"sail\":0,\"ride\":0},\"artifacts\":[],\"food\":{},\"pets\":[],\"active\":null,\"pet\":null,\"wild\":[],\"boats\":7,\"drafts\":14,\"dodge\":\"Dodge\"}"
+    },
+    {
+      "name": "Use at the shore gets into the boat",
+      "ok": true,
+      "detail": "{\"lab\":\"Take the boat\",\"mode\":\"sail\"}"
+    },
+    {
+      "name": "the stick sails the boat, Sailing trained",
+      "ok": true,
+      "detail": "{\"glide\":66,\"climb\":6,\"swim\":9,\"sail\":26,\"ride\":0}"
+    },
+    {
+      "name": "a wild horse lives in The Greenfold",
+      "ok": true,
+      "detail": "{\"id\":\"wild-21-20\",\"kind\":\"horse\",\"name\":\"Wild horse\",\"food\":\"apple\",\"monster\":\"wild_horse\",\"art\":\"horse\",\"size\":1,\"x\":6366.390867233276,\"z\":6104.187979870475,\"ring\":\"greenfold\"}"
+    },
+    {
+      "name": "walking over an apple picks it up",
+      "ok": true,
+      "detail": "{\"apple\":1}"
+    },
+    {
+      "name": "Use with its favourite food tames it (Feed: apple)",
+      "ok": true,
+      "detail": "{\"lab\":\"Feed: apple\",\"pets\":[\"horse\"],\"pet\":\"c17\"}"
+    },
+    {
+      "name": "the tamed horse follows you",
+      "ok": true,
+      "detail": "{\"x\":6357.233560109406,\"z\":6104.000547690743,\"d\":2.34203995464481}"
+    },
+    {
+      "name": "Use beside it rides it, faster than walking",
+      "ok": true,
+      "detail": "{\"label\":\"Ride: Horse\",\"ride\":\"horse\",\"speed\":11.1}"
+    },
+    {
+      "name": "Use again gets off",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "an artifact on high ground: Use takes it for good",
+      "ok": true,
+      "detail": "{\"label\":\"Take: Feather of the First Wind\",\"have\":[\"feather\"]}"
+    },
+    {
+      "name": "☰ skills window opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "☰ artifacts window opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "☰ companions window opens",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "the Skills screen shows each skill and what the artifact adds",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no sideways scroll",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "0 console errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "numbers": {
+    "loadSeconds": 34.6,
+    "world": {
+      "boats": 7,
+      "drafts": 10
+    },
+    "frames": {
+      "wilds": {
+        "median": 16.7,
+        "p95": 18.5,
+        "uncapped": {
+          "median": 8.2,
+          "p95": 8.7,
+          "calls": 611
+        },
+        "cpu": "normal"
+      },
+      "gliding": {
+        "median": 16.6,
+        "p95": 19.1,
+        "uncapped": {
+          "median": 9.2,
+          "p95": 10.6,
+          "calls": 614
+        },
+        "cpu": "normal"
+      }
+    }
+  },
+  "errors": []
+}

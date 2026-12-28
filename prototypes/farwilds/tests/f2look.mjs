@@ -269,8 +269,9 @@ try {
 
   // ---------------------------------------------------------------- the Greenfold's artifact
   const art = await ev(() => { const a = window.gameEye.app.play.travel.arts.find(o => o.ring === 'greenfold'); return { x: a.x, z: a.z, name: a.name }; });
-  await standAt(art.x - 40, art.z - 40, 1, 1); await wait(2500);
+  await standAt(art.x - 60, art.z, 1, 0); await ev(() => { window.gameEye.app.play.cam.state.pitch = 0.1; }); await wait(2500);
   await shot('artifact-beam');
+  await ev(() => { window.gameEye.app.play.cam.state.pitch = window.gameEye.app.T.camPitch; });
   await ev(([x, z]) => window.gameEye.app.play.teleport(x - 2, z), [art.x, art.z]); await wait(1200);
   const al = await useLabel();
   await press('[data-use]'); await wait(1200);

@@ -18,7 +18,7 @@
   {
    "name": "the hero walks",
    "ok": true,
-   "detail": "14.8 m"
+   "detail": "14.5 m"
   },
   {
    "name": "up is away from the camera (screen up)",
@@ -43,7 +43,7 @@
   {
    "name": "monsters fall to the three buttons",
    "ok": true,
-   "detail": "2 killed, hero fell at level 1"
+   "detail": "1 killed, hero fell at level 1"
   },
   {
    "name": "the Skill can be held and aimed",
@@ -73,7 +73,7 @@
   {
    "name": "the bag opens with the worn slots and a card",
    "ok": true,
-   "detail": "1 pieces in the bag"
+   "detail": "0 pieces in the bag"
   },
   {
    "name": "no sideways scroll",
@@ -87,18 +87,18 @@
   }
  ],
  "numbers": {
-  "loadSeconds": 22.3,
+  "loadSeconds": 34.3,
   "fight": {
-   "killed": 2,
+   "killed": 1,
    "level": 1,
-   "xp": 33,
-   "ult": 0.62,
-   "drops": 1,
-   "bag": 1,
+   "xp": 13,
+   "ult": 0.39,
+   "drops": 0,
+   "bag": 0,
    "finisherSeen": true
   },
   "afterLoot": {
-   "bag": 1,
+   "bag": 0,
    "drops": 0
   },
   "frames": {
@@ -106,16 +106,16 @@
    "p95": 50,
    "lag": {
     "median": 17,
-    "p95": 27,
-    "p99": 44,
-    "worst": 718
+    "p95": 34,
+    "p99": 56,
+    "worst": 727
    },
-   "calls": 188,
+   "calls": 218,
    "uncapped": {
-    "median": 24.5,
-    "p95": 30.5,
-    "calls": 188,
-    "triangles": 622776
+    "median": 30.3,
+    "p95": 31.7,
+    "calls": 218,
+    "triangles": 583937
    },
    "cpu": "4x slower"
   }

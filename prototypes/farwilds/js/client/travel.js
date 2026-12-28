@@ -414,13 +414,18 @@ export function createTravel(ctx) {
     coloured(new THREE.CylinderGeometry(0.75, 0.95, 0.9, 8), '#9a9284', M4(0, 0.95, 0)),
     coloured(new THREE.CylinderGeometry(0.85, 0.75, 0.18, 8), '#b9b0a0', M4(0, 1.45, 0)),
   ]);
+  // a beam of light over every artifact not yet taken, seen from far off (no fog on it: you see it across a ring)
+  const beamTex = (() => { const c = document.createElement('canvas'); c.width = 4; c.height = 128; const x = c.getContext('2d'); const gr = x.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.55, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,.95)'); x.fillStyle = gr; x.fillRect(0, 0, 4, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+  const beamGeo = new THREE.CylinderGeometry(0.55, 0.9, 90, 10, 1, true); beamGeo.translate(0, 45, 0);
   for (const a of arts) {
     const g = new THREE.Group(); g.position.set(a.x, ground(a.x, a.z) - 0.1, a.z);
     const p = new THREE.Mesh(plinthGeo, woodM); p.castShadow = true; g.add(p);
     const mat = new THREE.MeshStandardMaterial({ color: a.colour, emissive: new THREE.Color(a.colour), emissiveIntensity: 1.6, roughness: 0.35, flatShading: true });
     const relic = new THREE.Mesh(relicGeo(a.shape), mat); relic.position.y = 2.4; relic.scale.setScalar(1.5); g.add(relic);
     const glow = makeGlow('legendary', 1.6); glow.position.y = 1.55; g.add(glow);
-    g.userData = { relic, glow };
+    const beam = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ map: beamTex, color: a.colour, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, side: THREE.DoubleSide }));
+    beam.position.y = 1.5; beam.renderOrder = 3; g.add(beam);
+    g.userData = { relic, glow, beam };
     g.visible = false;
     root.add(g); a.mesh = g;
   }
@@ -431,7 +436,7 @@ export function createTravel(ctx) {
       a.mesh.visible = d < 1800;
       if (!a.mesh.visible) continue;
       const taken = artTaken(a.id);
-      a.mesh.userData.relic.visible = !taken; a.mesh.userData.glow.visible = !taken;
+      a.mesh.userData.relic.visible = !taken; a.mesh.userData.glow.visible = !taken; a.mesh.userData.beam.visible = !taken;
       if (!taken) { a.mesh.userData.relic.rotation.y += dt * 0.9; a.mesh.userData.relic.position.y = 2.4 + Math.sin(performance.now() / 700) * 0.15; }
       if (d < 320 && !t.seen.includes(a.id)) { t.seen.push(a.id); refreshMap(); if (!taken) app.toast(`Something glows on the high ground nearby: an artifact. Climb or glide to it.`, '', 3600); }
     }
@@ -628,7 +633,7 @@ export function createTravel(ctx) {
     if (!a?.body) return;
     const b = a.body, m = st.mode;
     let want = null;
-    if (m === 'air') want = 'Jump_Loop';
+    if (m === 'air') want = st.ride ? null : 'Jump_Loop';        // (a rider keeps the saddle pose through a jump)
     else if (m === 'glide') want = 'Jump_Loop';
     else if (m === 'climb') want = 'Swim_Fwd_Loop';
     else if (m === 'sail') want = 'Sitting_Idle_Loop';

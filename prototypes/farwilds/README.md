@@ -61,12 +61,15 @@ limit, show frame time (median and slow frame, draw calls, triangles).
 - The land is a 12 km Realm Kit realm (about 6 km from the start each way): the levels keep rising to its edge, but the land itself does not go on past it yet. A truly endless land (more realms joined round the first) is not built.
 - Realm Kit draws the rings on the map round the realm's middle; levels count from Hearthstead (up to ~700 m away from it).
 - A Hearthstead put on hilly ground (Realm Kit `start.always`) is flattened like any town: its blend ring can be steep.
+- F2: climbing is drawn with the animation library's swim crawl stood up against the face (it has no climbing clip); the glider pilot hangs in the jump pose.
+- F2: boats move by simple rules (speed, turning, stop at shallows), not Drive Kit's Jolt physics; the skill is still called Sailing on a rowboat.
+- F2: the camera boom tests town boxes and trunks only (rocks and cliffs can still come between the camera and the hero on a steep hillside).
 - Townsfolk use Tabard's walk / idle only (no sitting or working clips yet); people at the posts stand all day.
 - A class's pets (summons) are spawned by Oathwild's rules at the hero's level, which past 10 follow Oathwild's own curve, not Far Wilds' flatter one (not checked in F1).
 
 ## History
 
-- **F2 (2026-12-28)** — getting around: jump, glide + updrafts, climb, swim breath, boats, taming by favourite food, companions, mounts with skills, artifacts, travel skills; the lead's F1 fixes (town camera boom + talk framing, phone map fitted, loadout confirmation in the window).
+- **F2 (2026-12-28)** — getting around: jump, glide + updrafts, climb, swim breath, boats, taming by favourite food, companions, mounts with skills, artifacts, travel skills; the lead's F1 fixes (town camera boom + talk framing, phone map fitted, loadout confirmation in the window). Frame (phone 390 × 844, CPU 4× slower, uncapped median / p95): on foot in the wilds 24.7 / 27.7 ms (F1 24.5), gliding 30.6 / 33.8 ms (more land streams in from up high). Desktop: 8.2 / 9.2 ms.
 
 - **F1 (2026-12-28)** — a hero saved before F1 wakes in Hearthstead with a note (the land gained towns and roads); towns + three trainers, class switch keeping the level, talents, Your spells, waystones + travel, achievements + the locked Dragon Knight + the young dragon, bounty boards, smith and inn, townsfolk; F0 fixes: late casters (spell power past level 10 + class power, tuned with tools/sim-fights.mjs: 1v1 win share 80 % → 98 % over the casters tried), packs of two up to level 4, grass parted round monsters, Hearthstead on every seed.
 - **F0 (2026-12-28)** — the foundations, listed above.

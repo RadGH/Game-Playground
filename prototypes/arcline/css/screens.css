@@ -1,6 +1,7 @@
 /* Arcline — the screens around the city view: Title, New world, World map, and the game's sheets.
    Dark sci-fi glass, neon accents: cyan #3ff0ff, magenta #ff4fd8, amber #ffb02e. 44px tap targets, safe areas. */
-@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Exo+2:wght@400;500;600;700&display=swap');
+@import url('../../../shared/fonts/exo-2.css');
+@import url('../../../shared/fonts/orbitron.css');
 
 :root {
   --ac-cyan: #3ff0ff; --ac-mag: #ff4fd8; --ac-amber: #ffb02e;

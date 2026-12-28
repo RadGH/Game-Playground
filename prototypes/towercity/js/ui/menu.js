@@ -85,7 +85,9 @@ export function openSettings(app) {
         <section class="ll-set"><h3>Sound</h3>${seg('sound', SETTING_CHOICES.sound)}</section>
         <section class="ll-set"><h3>Graphics</h3><p class="uk-dim">${NAMES.quality[s.quality]}${s.quality === 'auto' ? `: ${NAMES.quality[q]} on this device` : ''}. ${s.quality === 'custom' ? 'Your own switches.' : QUALITY_NOTES[q] || ''}</p><button type="button" class="uk-btn" data-gfx>${icon('settings', 18)} Graphics settings</button></section>
         <section class="ll-set"><h3>Camera shake</h3>${seg('shake', [false, true])}<p class="uk-dim">When a heavy piece lands, a joint breaks or the tower comes down.</p></section>
-        <section class="ll-set"><h3>Button hints</h3>${seg('hints', [false, true])}<p class="uk-dim">The key or controller button on each button.</p></section>`;
+        <section class="ll-set"><h3>Button hints</h3>${seg('hints', [false, true])}<p class="uk-dim">The key or controller button on each button.</p></section>
+        <section class="ll-set" data-lbset></section>`;
+      app.lbui?.mountSettings(body.querySelector('[data-lbset]'));        // the leaderboard: join / leave, name, remove my scores (Leaderboard Kit)
       body.onclick = e => {
         if (e.target.closest('[data-gfx]')) { openGraphics(app); return; }
         const b = e.target.closest('[data-set]'); if (!b) return;

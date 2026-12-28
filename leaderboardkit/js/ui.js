@@ -25,9 +25,9 @@ export function loadKitCss(doc = globalThis.document) {
   const l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../css/leaderboard.css', import.meta.url).href; l.dataset.lbCss = '1'; doc.head.append(l);
 }
 
-export function attachUi(lb, { windows, icon: gameIcon = null, toast = null, signIn = null, place = 'bottom-right', tick = null, host = null, promptDelay = 900 } = {}) {
+export function attachUi(lb, { windows, icon: gameIcon = null, hasIcon = null, toast = null, signIn = null, place = 'bottom-right', tick = null, host = null, promptDelay = 900 } = {}) {
   loadKitCss();
-  const icon = iconWith(gameIcon);
+  const icon = iconWith(gameIcon, hasIcon);
   const say = (text, kind) => { if (toast) toast(text, kind); };
   let promptEl = null;
 

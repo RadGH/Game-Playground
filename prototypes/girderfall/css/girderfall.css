@@ -291,6 +291,12 @@ body.gf-replaying .gf-replay { top: calc(max(7vh, var(--st)) + 10px); }
 .gf-brief-end { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 .gf-brief-end .gf-boardbtn { min-height: 58px; padding: 0 14px; }
 @media (max-width: 420px) { .gf-brief-end .gf-boardbtn span { display: none; } }
+/* the leaderboard (Leaderboard Kit, 2026-12-28) in Girderfall's colours */
+:root { --lb-accent: var(--gf-amber); --lb-accent-ink: var(--gf-amber-ink); --lb-head: var(--gf-head); }
+.gf-board .lb-pick b { text-transform: uppercase; letter-spacing: .05em; }
+.gf-board .gf-lbpts { font-weight: 700; color: #ffe2a6; }
+.gf-board .lb-head .gf-lbpts { color: var(--uk-dim); font-weight: 600; }
+.gf-board .lb-sub .gf-bstars { margin-right: 2px; }
 .gf-board .uk-win-body { display: grid; gap: 12px; align-content: start; }
 .gf-bjob { display: flex; align-items: center; gap: 10px; }
 .gf-bjob > div { flex: 1; min-width: 0; text-align: center; }

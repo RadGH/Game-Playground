@@ -1,0 +1,131 @@
+{
+ "at": "2026-12-28T04:11:31.977Z",
+ "results": [
+  {
+   "game": "girderfall",
+   "device": "desktop",
+   "name": "fonts are served from this site",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "game": "girderfall",
+   "device": "desktop",
+   "name": "a new player has not joined",
+   "ok": true,
+   "detail": "unset"
+  },
+  {
+   "game": "girderfall",
+   "device": "desktop",
+   "name": "a run before joining is held on the device",
+   "ok": true,
+   "detail": "{\"held\":true,\"ask\":true}"
+  },
+  {
+   "game": "girderfall",
+   "device": "desktop",
+   "name": "the prompt sits in a corner",
+   "ok": true,
+   "detail": "{\"x\":1014,\"y\":12,\"width\":340,\"height\":127.4375}"
+  },
+  {
+   "game": "girderfall",
+   "device": "desktop",
+   "name": "Join sends the kept run",
+   "ok": true,
+   "detail": "{\"player\":\"d:T6RXwcYLwInwDpf6l9RTwJGz\",\"name\":\"Look Tester\",\"score\":{\"stars\":3,\"spent\":2500,\"points\":6100,\"time\":44.2},\""
+  },
+  {
+   "game": "girderfall",
+   "device": "desktop",
+   "name": "the board opens on the kit with your row",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "game": "girderfall",
+   "device": "desktop",
+   "name": "no sideways scroll on the board",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "game": "girderfall",
+   "device": "desktop",
+   "name": "Settings has the leaderboard part, switched on",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "game": "girderfall",
+   "device": "desktop",
+   "name": "no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "game": "girderfall",
+   "device": "phone",
+   "name": "fonts are served from this site",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "game": "girderfall",
+   "device": "phone",
+   "name": "a new player has not joined",
+   "ok": true,
+   "detail": "unset"
+  },
+  {
+   "game": "girderfall",
+   "device": "phone",
+   "name": "a run before joining is held on the device",
+   "ok": true,
+   "detail": "{\"held\":true,\"ask\":true}"
+  },
+  {
+   "game": "girderfall",
+   "device": "phone",
+   "name": "the prompt sits in a corner",
+   "ok": true,
+   "detail": "{\"x\":10,\"y\":12,\"width\":370,\"height\":127.4375}"
+  },
+  {
+   "game": "girderfall",
+   "device": "phone",
+   "name": "Join sends the kept run",
+   "ok": true,
+   "detail": "{\"player\":\"d:ih8_7jlYD7-IyEuPpMaFKgUn\",\"name\":\"Look Tester\",\"score\":{\"stars\":3,\"spent\":2500,\"points\":6100,\"time\":44.2},\""
+  },
+  {
+   "game": "girderfall",
+   "device": "phone",
+   "name": "the board opens on the kit with your row",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "game": "girderfall",
+   "device": "phone",
+   "name": "no sideways scroll on the board",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "game": "girderfall",
+   "device": "phone",
+   "name": "Settings has the leaderboard part, switched on",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "game": "girderfall",
+   "device": "phone",
+   "name": "no console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

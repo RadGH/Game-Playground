@@ -7,7 +7,8 @@ import { createWhatsNew } from '../../../shared/whats-new.js';
 import { createCredits } from '../../../shared/credits.js';
 import { askText, ask } from '../../../shared/dialog.js';
 import { createLagMeter } from '../../../shared/lagmeter.js';
-import { createBoard } from '../../../shared/rgs-board.js';
+import { createLeaderboard } from '../../../leaderboardkit/js/kit.js';
+import { attachUi } from '../../../leaderboardkit/js/ui.js';
 import { account } from '../../../shared/rgs-account.js';
 import { openSignIn } from '../../../shared/rgs-signin.js';
 import { createWindows, SHARED_DIALOGS } from '../../../uikit/js/windows.js';
@@ -22,8 +23,8 @@ import { dailyOf, cleanSeed, boardId } from './sim/queue.js';
 import { createView } from './render/view.js';
 import { createScreens, pieceIcon } from './ui/screens.js';
 import { openMenu, openSettings, openHelp } from './ui/menu.js';
-import { openBoard, askName } from './ui/board.js';
-import { icon } from './ui/icons.js';
+import { openBoard, wasOnBoard } from './ui/board.js';
+import { icon, ICONS } from './ui/icons.js';
 import { createInput } from './input.js';
 import { createAudio } from './audio/audio.js';
 import { createSaves, recordRun } from './save.js';
@@ -50,7 +51,10 @@ async function boot() {
   app.daily = dailyOf(book); app.dayName = new Date(Date.UTC(+app.daily.date.slice(0, 4), +app.daily.date.slice(4, 6) - 1, +app.daily.date.slice(6, 8))).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric', timeZone: 'UTC' });
   app.dailyLevel = date => dailyOf(book, new Date(Date.UTC(+date.slice(0, 4), +date.slice(4, 6) - 1, +date.slice(6, 8), 12))).level;
   app.dailySeed = date => dailyOf(book, new Date(Date.UTC(+date.slice(0, 4), +date.slice(4, 6) - 1, +date.slice(6, 8), 12))).seed;
-  app.board = createBoard({ game: 'towercity' });
+  // the online boards on the Leaderboard Kit (12-28): nothing goes up until the player joins; players who were on the
+  // boards before count as joined
+  app.lb = createLeaderboard({ game: 'towercity', gameName: 'Tower City', legacy: o => wasOnBoard(app, o), better: (a, b) => (a.points ?? 0) > (b.points ?? 0) });
+  app.board = app.lb.board;
   account.user().then(u => { app.user = u; if (app.mode === 'title') app.screens.titleScreen(); }).catch(() => {});
 
   say('Pouring the slab');
@@ -61,6 +65,7 @@ async function boot() {
   const audio = app.audio = createAudio(app);
   const windows = app.windows = createWindows({ closeIcon: '×' });
   const toast = app.toast = createToasts();
+  app.lbui = attachUi(app.lb, { windows, icon, hasIcon: ICONS, toast, host: document.getElementById('ui'), place: 'top-right', tick: () => audio.tick() });
   const news = createWhatsNew({ url: new URL('../data/changelog.json', import.meta.url), key: 'towercity' });
   const credits = createCredits({ game: 'towercity', made: 'Tower City by Radley Sustaire, built with Claude. The physics, every texture and the city are made in code; drawn with three.js; sound from the Sound Lab.' });
   const reporter = createReporter({ game: 'towercity', context: () => ({ build: BUILD, mode: app.mode, run: app.run ? { level: app.run.level.id, mode: app.run.mode, board: app.run.board, tick: app.sim?.state.tick } : null, settings: app.save.settings, quality: view.quality, lag: lag.summary() }) });
@@ -131,12 +136,9 @@ async function boot() {
   }
   async function submitRun(R, res, again = false) {
     const score = { height: res.height, pop: res.pop, jobs: res.jobs, beauty: res.beauty, merges: res.merges, damage: res.damage, points: res.points, placed: res.placed, dropped: res.dropped, lostCells: res.lostCells, brokenJoints: res.brokenJoints, ticks: res.ticks, reason: res.reason, log: app.sim.log.map(([t, c]) => `${t}${c}`).join(',') };
-    const r = await app.board.submit(R.board, { score, hash: null, version: BUILD });
-    if (r.needName) {
-      const name = await askName(app, { now: app.board.name, why: r.reason === 'none' ? 'Your run can go on the online leaderboard. Pick the name it shows (3 to 20 letters or numbers, kept on this device).' : r.message });
-      if (name) return submitRun(R, res, true);
-      toast('Kept on this device: it goes on the leaderboard once you pick a name'); return;
-    }
+    const r = await app.lb.submit(R.board, { score, hash: null, version: BUILD });
+    if (r.held) { if (app.run === R) screens.resultBoard({ held: true }); return; }
+    if (r.kept || r.needName) { toast('Kept on this device: it goes on the leaderboard once you pick a name'); return; }
     if (r.sent || r.ok) { if (app.run === R) screens.resultBoard({ ranks: r.ranks || {}, of: r.of || {}, improved: r.improved || {} }); }
     else if (r.queued) { if (app.run === R) screens.resultBoard({ queued: true }); }
     else if (r.refused) toast(r.message || 'The leaderboard did not take that run', 'bad');
@@ -189,7 +191,7 @@ async function boot() {
       case 'credits': return credits.open();
       case 'report': windows.find('menu')?.close(); return openReport({ reporter, open: windows.open, sendIcon: icon('bug', 18) });
       case 'lag': windows.find('menu')?.close(); return openLagReport({ reporter, lag, open: windows.open, renderer: view.renderer, settings: { ...app.save.settings, qualityNow: view.quality }, frameCap: app.save.settings.fps });
-      case 'account': windows.find('menu')?.close(); return openSignIn({ game: 'towercity', gameName: 'Tower City' }).then(u => { if (u) { app.user = u; app.board.flush(); } if (app.mode === 'title') screens.titleScreen(); });
+      case 'account': windows.find('menu')?.close(); return openSignIn({ game: 'towercity', gameName: 'Tower City' }).then(u => { if (u) { app.user = u; app.lb.signedIn(); } if (app.mode === 'title') screens.titleScreen(); });
       case 'part-close': screens.part(null); app.part = null; return true;
       case 'top': view.snapTop(); audio.tick(); return true;
       default: break;

@@ -67,16 +67,16 @@ for (const tag of (arg('--only') ? [arg('--only')] : ['phone', 'desktop'])) {
     check(res.won && res.points > 0 && res.time > 0 && res.parts === 7 && res.shown, `${tag}: the result card shows the points (${res.points}), time ${res.time} s and the breakdown`);
     await shot('result');
     // ---- the board: This device, then Global (no API here: it says so), totals
-    await page.evaluate(() => { window.gameEye.app.boardPrefs = { where: 'device', by: 'score', verified: false, view: 'job', total: 'total-act1' }; window.gameEye.app.openBoard('cottage'); });
+    await page.evaluate(() => { window.gameEye.app.boardPrefs = { where: 'device', by: 'score', verified: false, lastJob: 'cottage', total: 'total-act1' }; window.gameEye.app.openBoard('cottage'); });
     await page.waitForTimeout(800);
     check(await page.evaluate(() => !!document.querySelector('.gf-board .gf-bdev')), `${tag}: This device shows your best on each measure`);
     await shot('board-device');
-    await page.click('.gf-board [data-where="global"]'); await page.waitForTimeout(1500);
-    check(await page.evaluate(() => !!document.querySelector('.gf-board [data-by="time"]')), `${tag}: Global offers Score / Money / Time`);
-    await page.click('.gf-board [data-by="time"]'); await page.waitForTimeout(1200); await shot('board-global');
-    await page.click('.gf-board [data-view="total"]'); await page.waitForTimeout(1200);
-    check(await page.evaluate(() => !!document.querySelector('.gf-board [data-total="total-all"]')), `${tag}: totals for Act 1, Act 2 and every job`);
-    await page.click('.gf-board [data-where="device"]'); await page.waitForTimeout(500); await shot('board-totals');
+    await page.click('.gf-board [data-lb-where="global"]'); await page.waitForTimeout(1500);
+    check(await page.evaluate(() => !!document.querySelector('.gf-board [data-lb-by="time"]')), `${tag}: Global offers Score / Money / Time`);
+    await page.click('.gf-board [data-lb-by="time"]'); await page.waitForTimeout(1200); await shot('board-global');
+    await page.click('.gf-board [data-lb-group="total"]'); await page.waitForTimeout(1200);
+    check(await page.evaluate(() => /Act 1/.test(document.querySelector('.gf-board .lb-pick b')?.textContent || '')), `${tag}: totals for Act 1, Act 2 and every job`);
+    await page.click('.gf-board [data-lb-where="device"]'); await page.waitForTimeout(500); await shot('board-totals');
     const sideways = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
     check(!sideways, `${tag}: no sideways scroll`);
   } finally { await browser.close(); }

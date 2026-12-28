@@ -150,4 +150,5 @@ test('board columns: rank, name, the game\'s columns, the date; a phone leaves o
   const cols = [{ width: '70px' }, { width: '54px', narrow: true }];
   assert.equal(gridColumns(cols), '40px minmax(0, 1fr) 70px 54px 64px');
   assert.equal(gridColumns(cols, { narrow: true }), '40px minmax(0, 1fr) 70px');
+  assert.equal(gridColumns([{ width: '70px', sub: true }, { width: '60px' }], { narrow: true }), '40px minmax(0, 1fr) 60px', 'a sub column moves under the name');
 });

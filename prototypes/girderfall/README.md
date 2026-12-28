@@ -5,6 +5,10 @@
 **Next:** deploy rgs-api migration 008 with this publish (`tools/deploy.sh update api`; the old board rows are converted, replays dropped); a real iPhone look at Act 2 and the Graphics switches; a new machine (a winch tractor that pulls walls and stacks over the way you want: Old Town and the Quarry suit it — see R5 below for why it is not in this round); the pile driver and cherry picker are still not built; then R1b in docs/PLAN.md. Checklist `agent/girderfall-checklist.md`.
 **Parked:** cloud saves (the shared account is used for the leaderboard only), ropes that wrap round corners (R2), a physical iPhone check (every browser check was Chromium at phone size on this PC), a real controller on the leaderboard (the window is plain buttons the UI Kit pad navigation walks; not pressed by a real pad).
 
+## Leaderboard Kit (2026-12-28, helper B of Dig and Haul R1)
+
+The board screen, joining and Settings come from `leaderboardkit/` now (owner 12-28: "an out of the way popup asks if you want to enroll in leaderboard with an accept button to opt in"). Nothing is sent until the player joins (the corner prompt after a finished run, Join on the board, or Settings); runs wait on the device and go up on joining. Players who were on the boards before (a finished job on this device and a name or an account) count as joined. `js/ui/board.js` is now the game's part of the kit's screen (switcher, measures, columns, This device; `wasOnBoard` for players from before); Settings has the kit's part (`[data-lbset]`). Fonts are served from `shared/fonts/barlow.css` instead of Google Fonts. Needs rads-game-server `POST /api/boards/forget` (3c9fea4) deployed for Remove my scores. Checked: `node leaderboardkit/tests/games-look.mjs --only girderfall` (desktop + phone, 9 checks each).
+
 A 3D demolition game with real physics. Owner request, rulings and the round plan: [docs/PLAN.md](docs/PLAN.md); research:
 [docs/BRAINSTORM.md](docs/BRAINSTORM.md); tuning history: [docs/feel-log.md](docs/feel-log.md).
 

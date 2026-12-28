@@ -209,7 +209,8 @@ export function createScreens(app) {
       </div></div>`;
     setTimeout(() => el.querySelector('[data-act="again"]')?.focus({ preventScroll: true }), 1200);
   };
-  const boardLine = b => (b.queued ? `<p>${icon('globe', 16)} Kept on this device: it goes on the leaderboard when it can be reached.</p>`
+  const boardLine = b => (b.held ? `<p>${icon('globe', 16)} Kept on this device. Join the leaderboard (on the board or in Settings) to put it up.</p>`
+    : b.queued ? `<p>${icon('globe', 16)} Kept on this device: it goes on the leaderboard when it can be reached.</p>`
     : `<p>${icon('globe', 16)} Leaderboard: <b>#${n0(b.ranks?.height ?? 0)}</b> of ${n0(b.of?.height ?? 0)} by height · <b>#${n0(b.ranks?.score ?? 0)}</b> by points${b.improved?.height || b.improved?.score ? ' · a new best' : ''}</p>`);
   S.resultBoard = b => { const el = $('[data-rboard]'); if (el) el.innerHTML = boardLine(b); };
   S.frameTime = on => { $('[data-ft]').hidden = !on; };

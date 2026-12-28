@@ -1,0 +1,131 @@
+{
+ "at": "2026-12-28T04:11:55.869Z",
+ "results": [
+  {
+   "game": "towercity",
+   "device": "desktop",
+   "name": "fonts are served from this site",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "game": "towercity",
+   "device": "desktop",
+   "name": "a new player has not joined",
+   "ok": true,
+   "detail": "unset"
+  },
+  {
+   "game": "towercity",
+   "device": "desktop",
+   "name": "a run before joining is held on the device",
+   "ok": true,
+   "detail": "{\"held\":true,\"ask\":true}"
+  },
+  {
+   "game": "towercity",
+   "device": "desktop",
+   "name": "the prompt sits in a corner",
+   "ok": true,
+   "detail": "{\"x\":1014,\"y\":12,\"width\":340,\"height\":127.4375}"
+  },
+  {
+   "game": "towercity",
+   "device": "desktop",
+   "name": "Join sends the kept run",
+   "ok": true,
+   "detail": "{\"player\":\"d:BlWKO2aX0vNhr0q8Uo-N0PKx\",\"name\":\"Look Tester\",\"score\":{\"height\":44.1,\"pop\":260,\"jobs\":40,\"beauty\":8,\"merge"
+  },
+  {
+   "game": "towercity",
+   "device": "desktop",
+   "name": "the board opens on the kit with your row",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "game": "towercity",
+   "device": "desktop",
+   "name": "no sideways scroll on the board",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "game": "towercity",
+   "device": "desktop",
+   "name": "Settings has the leaderboard part, switched on",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "game": "towercity",
+   "device": "desktop",
+   "name": "no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "game": "towercity",
+   "device": "phone",
+   "name": "fonts are served from this site",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "game": "towercity",
+   "device": "phone",
+   "name": "a new player has not joined",
+   "ok": true,
+   "detail": "unset"
+  },
+  {
+   "game": "towercity",
+   "device": "phone",
+   "name": "a run before joining is held on the device",
+   "ok": true,
+   "detail": "{\"held\":true,\"ask\":true}"
+  },
+  {
+   "game": "towercity",
+   "device": "phone",
+   "name": "the prompt sits in a corner",
+   "ok": true,
+   "detail": "{\"x\":10,\"y\":12,\"width\":370,\"height\":127.4375}"
+  },
+  {
+   "game": "towercity",
+   "device": "phone",
+   "name": "Join sends the kept run",
+   "ok": true,
+   "detail": "{\"player\":\"d:509tg7pfsErHf6SKhfq6_38k\",\"name\":\"Look Tester\",\"score\":{\"height\":44.1,\"pop\":260,\"jobs\":40,\"beauty\":8,\"merge"
+  },
+  {
+   "game": "towercity",
+   "device": "phone",
+   "name": "the board opens on the kit with your row",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "game": "towercity",
+   "device": "phone",
+   "name": "no sideways scroll on the board",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "game": "towercity",
+   "device": "phone",
+   "name": "Settings has the leaderboard part, switched on",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "game": "towercity",
+   "device": "phone",
+   "name": "no console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

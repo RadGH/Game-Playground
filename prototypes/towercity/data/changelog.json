@@ -2,6 +2,18 @@
   "game": "Tower City",
   "entries": [
     {
+      "id": "2026-12-28-leaderboard-choice",
+      "date": "2026-12-28",
+      "title": "The leaderboard is your choice now",
+      "items": [
+        "Your runs only go on the online leaderboard if you join. After your first finished run a small card in the corner asks once: Join or Not now. Until you join, your runs stay on your device, and they all go up the moment you do.",
+        "If you were already on the leaderboard, nothing changes: you stay on it.",
+        "Settings has a Leaderboard part: switch it on or off, change your name, sign in, or Remove my scores to take every run of yours off the boards.",
+        "Privacy & data says in plain words what is shared and what stays on your device. The game's lettering now comes from this site instead of Google.",
+        "The leaderboard screen has a fresh look, with the extra numbers tucked under each name on a phone."
+      ]
+    },
+    {
       "id": "r1",
       "date": "2026-12-26",
       "title": "Wide plots, a crane you drive, taller towers",

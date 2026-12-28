@@ -10,7 +10,9 @@
 //     id: 'crown',                                         // the board to open on
 //     nav: { label: id => ({ small, big }), step: (id, n) => id | null, groups: [[group, label]], groupOf: id => group, enter: (group, id) => id },
 //     measures: id => [{ id: 'time', label: 'Time', ranked: 'Ranked by …', beat: (up, me) => html }],   // [] = no choice (a sum board)
-//     columns: id => [{ label: 'Time', cell: e => html, width: '70px', narrow: true }],                // narrow: hidden on a phone
+//     columns: id => [{ label: 'Time', cell: e => html, width: '70px', narrow: true, sub: true }],     // narrow: hidden on a phone;
+//                                                          // sub: on a phone, shown small under the name instead
+//                                                          // (sub: 'people' adds that word after the number there)
 //     device: id => html,                                  // This device: the game's own runs
 //     empty: (id, { verified }) => text, note: (id, by) => text,
 //     actions: id => [{ id: 'play', label: 'Play it', icon: 'next', primary: true }], onAction: (action, id, ctl) => {},
@@ -24,7 +26,7 @@ const asList = (v, id) => (typeof v === 'function' ? v(id) : v) || [];
 
 /** The grid columns for a row: rank, name, the game's columns, date. `narrow` = the phone's (narrow columns left out). */
 export function gridColumns(cols, { narrow = false, date = true } = {}) {
-  return ['40px', 'minmax(0, 1fr)', ...cols.filter(c => !(narrow && c.narrow)).map(c => c.width || '64px'), ...(date && !narrow ? ['64px'] : [])].join(' ');
+  return ['40px', 'minmax(0, 1fr)', ...cols.filter(c => !(narrow && (c.narrow || c.sub))).map(c => c.width || '64px'), ...(date && !narrow ? ['64px'] : [])].join(' ');
 }
 
 export function openBoardScreen(lb, ui, o) {
@@ -48,9 +50,9 @@ export function openBoardScreen(lb, ui, o) {
   const cols = () => asList(o.columns, id);
   const rowHtml = e => `<li class="lb-row${e.mine ? ' mine' : ''}${e.rank && e.rank <= 3 ? ` top${e.rank}` : ''}">
       <b class="lb-rank">${e.rank || '–'}</b>
-      <span class="lb-name"><b>${esc(e.name)}</b>${e.verified ? `<i class="lb-ver" aria-label="Verified account">${icon('verified', 15)}</i>` : ''}${e.mine ? '<small>You</small>' : ''}</span>
-      ${cols().map(c => `<span class="lb-cell${c.narrow ? ' lb-wide-only' : ''}${c.cls ? ` ${c.cls}` : ''}">${c.cell(e)}</span>`).join('')}<span class="lb-cell lb-date lb-wide-only">${esc(day(e.at))}</span></li>`;
-  const head = () => `<li class="lb-row lb-head" aria-hidden="true"><b class="lb-rank">#</b><span class="lb-name">Name</span>${cols().map(c => `<span class="lb-cell${c.narrow ? ' lb-wide-only' : ''}${c.cls ? ` ${c.cls}` : ''}">${esc(c.label)}</span>`).join('')}<span class="lb-cell lb-date lb-wide-only">Date</span></li>`;
+      <span class="lb-name"><span class="lb-nm"><b>${esc(e.name)}</b>${e.verified ? `<i class="lb-ver" aria-label="Verified account">${icon('verified', 15)}</i>` : ''}${e.mine ? '<small>You</small>' : ''}</span>${cols().some(c => c.sub) ? `<span class="lb-sub">${cols().filter(c => c.sub).map(c => `<span>${c.cell(e)}${typeof c.sub === 'string' ? `&nbsp;${esc(c.sub)}` : ''}</span>`).join('')}</span>` : ''}</span>
+      ${cols().map(c => `<span class="lb-cell${c.narrow || c.sub ? ' lb-wide-only' : ''}${c.cls ? ` ${c.cls}` : ''}">${c.cell(e)}</span>`).join('')}<span class="lb-cell lb-date lb-wide-only">${esc(day(e.at))}</span></li>`;
+  const head = () => `<li class="lb-row lb-head" aria-hidden="true"><b class="lb-rank">#</b><span class="lb-name">Name</span>${cols().map(c => `<span class="lb-cell${c.narrow || c.sub ? ' lb-wide-only' : ''}${c.cls ? ` ${c.cls}` : ''}">${esc(c.label)}</span>`).join('')}<span class="lb-cell lb-date lb-wide-only">Date</span></li>`;
 
   const you = () => {
     const u = st.user, name = lb.name;

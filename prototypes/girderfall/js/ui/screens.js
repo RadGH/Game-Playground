@@ -363,6 +363,7 @@ export function createScreens(app) {
   S.resultBoard = res => {
     const el = $('[data-result] [data-resultboard]'), B = res.board; if (!el || !B) return;
     if (B.queued) { el.innerHTML = `${icon('trophy', 15)}<span>No connection: the run goes on the leaderboard later.</span>`; return; }
+    if (B.held) { el.innerHTML = `${icon('trophy', 15)}<span>Kept on this device. Join the leaderboard (on the board or in Settings) to put it up.</span>`; return; }
     const r = B.ranks || {}, of = B.of || {}, best = (res.best || []).filter(m => r[m]), up = B.above?.score;
     const ord = n => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`;
     const head = best.length ? `New best: ${best.map(m => `${ord(r[m])} of ${of[m]} for ${MEASURE_WORD[m]}`).join(', ')}` : r.score ? `Your best is ${ord(r.score)} of ${of.score} for score` : 'On the leaderboard';

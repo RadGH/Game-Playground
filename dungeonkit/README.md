@@ -153,6 +153,8 @@ Files: `js/freewalk.js` (walker, camera, use), `js/walkinput.js` (keys, mouse, t
 
 ## History
 
+- **2026-12-28 (Far Wilds C1)** — Far Wilds remakes three kit themes as data for its outer rings (the Salt Tomb from the Hoarfrost Barrow, the Fire Deep from Ashfang's Lair, the Gloom Hollows from the Glowroot Caverns): the brief's style colours merged, every monster id swapped for recolour variants, names changed (prototypes/farwilds/data/dungeons.json `themes`, `js/rules/dungeons.js` briefOf); every one passes the kit's checks. The kit is unchanged.
+
 - **2026-12-28 (Far Wilds F3)** — Far Wilds builds its dungeons per ring from four themes (Sunken Keep, Glowroot Caverns, Ashfang's Lair, Hoarfrost Barrow), the way Oathwild's Glowroot does: `buildDungeon` + `validateDungeon` (a failing seed is passed over), Oathwild's `buildKitDungeon` walk grid, `buildDungeonScene(plan, { roof: true })` drawn in the game's own scene with a light pool, the movers for levers / keys / bars / hidden walls, traps from `plan.hazards`, chests from `plan.loot` (prototypes/farwilds/js/client/dungeon.js). The kit is unchanged.
 
 - **2026-12-17 (Wyrmroad R6b)** — `loadPieceFile(url)` in `js/art.js` (more painted pieces on the kit's atlas from another tool) and `dk_props.py` importable (its build behind `if __name__ == '__main__'`): Wyrmroad builds its dorsal plates and bells with the kit's parts, cells and baked shading. The kit's own pieces are unchanged (`qa-props` 65/65).

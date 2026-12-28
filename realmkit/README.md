@@ -1603,7 +1603,17 @@ p99 target (≤ 25 ms) is met only just; not measured on the owner's PC — a ne
 | `tests/s3c.test.mjs`, `tools/s3c-shots.mjs` | S3c checks; the shots and the frame cost |
 | `js/townbuild.js`, `js/towns3d.js` | the towns and bridges laid out in the workers (House Kit) and drawn (near pieces a few ms a frame, far blocks) |
 
+
+### Far Wilds C1 (2026-12-28): more fantasy lands, zones that stand alone, three weather kinds
+
+- **Two more zone-only fantasy provinces** (`data/provinces.json`, `zoneOnly` + `fantasy`, so no realm without zones changes): **Salt Barrens** (`salt_flat` 60 % + `petrified_forest` 40 %, gentle rolling relief, almost no rain, desert washes; holds salt, stone, sand) and **Gloamwood** (`blighted_wood` 50 %, `gloom_hills` 35 %, `haunted_marsh` 15 % with fens in the hollows; hills; holds wood, iron, water). Ground colours for the biomes only they wear (`data/biomes.json` groundLook: petrified forest, bone fields, blighted wood, gloom hills — channel by channel, so the violet and the bleached stone show).
+- **`alone` zones** (`js/layout.js` zoneSetup): a zone with `alone: true` wears only its own `provinces` and `only` — the `only` fantasy lands of the zones before it no longer reach into it. Briefs without it are unchanged (`tests/h0.test.mjs`).
+- **Weather kinds** `saltwind` (pale glare haze, hard wind), `ashfall` (low dark sky, grey air, no rain) and `gloom` (violet murk) in `KIND_WEATHER` (`js/weather.js`), with their own air colour like dust / blizzard / strange; the game draws its own particles.
+- A game realm over 12 km gets none of the small-realm defaults: Far Wilds (20 km) gives `regionSize`, `preset`, `townGap`, `gateRoads` in its brief. Node, one thread, 20 km at a 1024² grid: made in ~9 s (seed 1).
+
 ## History
+
+- **2026-12-28 (Far Wilds C1)** — Salt Barrens + Gloamwood provinces, `alone` zones, saltwind / ashfall / gloom weather kinds (see "Far Wilds C1" above).
 
 - **2026-12-28 (Far Wilds F3)** — three more picked weather kinds for games (`js/weather.js` KIND_WEATHER `dust`, `blizzard`, `strange`), each with an optional air colour (`tint`, `tintK`: js/sky.js lays it over the haze and a little of the sky light, eased like the rest of the weather); a ground **hand light** (`look.setHandLight(x, y, z, radius, colour, k)`, `js/groundmat.js`: a lantern a game's hero carries lights the ground round them; radius 0 = off, one branch); `view.look` exposed. Nothing changes for a game that does not use them (`tests/w5.test.mjs` 6/6).
 

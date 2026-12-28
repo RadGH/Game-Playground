@@ -78,6 +78,8 @@ shade (a multiply tint only darkens an orange body towards brown). It started as
 * Tests: `node --test model-library/tests/recolour.test.js` (maths, no new black, every base exists, Deepmark rows
   equal, the hook on stand-in meshes, Deepmark's door).
 
+* **Far Wilds C1 (2026-12-28)**: 21 variants for the three rings past the Far Wilds — salt (`salt-skeleton`, `salt-archer`, `salt-golem`, `bone-lion`, `salt-ghoul`, `salt-drake`, boss `salt-tyrant`), ash (`ash-wolf`, `magma-golem`, `fire-drake`, `ash-ogre`, `fire-cultist`, `cinder-troll`, boss `ash-lord`), gloom (`gloom-wolf`, `gloom-knight`, `blight-hag`, `blight-thornling`, `gloom-troll`, `blight-bear`, boss `gloom-lord`); every base an Oathwild monster.
+
 To add a variant: one row in `data/recolours.json`, look at it in the Recolours tab, run the test.
 
 ## Rebuild / add a model

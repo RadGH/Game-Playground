@@ -341,6 +341,8 @@ building* (`&fview=lineup`).
 
 `hearth-village` (data/settlements.json, 180 × 140 m, tiers 1-5, `defaultTier` 5): the farming village's streets and lots — the ones its tests already prove — dressed as an old-world village with no fuel station, garage or clinic, growing in five tiers with the same `opens` / `sites` rules as the Landing (any game: `planSettlement('hearth-village', S, PRESETS, { tier, sites: true })`, Realm Kit `towns.setTier` / `setStage`).
 
+(2026-12-28, Far Wilds C1) Tier 5 no longer leaves the mage tower and the chapel alone on the grass behind the shops: each stands at the end of its own lane off the main street (`tower-lane` x 40, `chapel-lane` x -41.5, 5 m wide, `opens: 5`), with a house beside it (`home-10`, `home-11`, built with them) and lamps down the lanes; `tests/frontier.test.mjs` checks the tier adds all four and nothing stands on a road.
+
 | Tier | What stands up |
 |---|---|
 | 1 Hamlet | town hall (notice board, bench), the inn (porch, hitching rail), provisioner, seed shop, smithy (anvil, quench trough on a flagstone yard), three homes, the square with its well |

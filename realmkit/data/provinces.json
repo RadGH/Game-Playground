@@ -1044,7 +1044,7 @@
    "weight": 1,
    "zoneOnly": true,
    "fantasy": true,
-   "about": "Blinding white salt pans, bleached bone fields and forests of trees turned to stone, flat to the horizon.",
+   "about": "Blinding white salt pans and forests of trees turned to stone, bones bleaching between them, flat to the horizon.",
    "climate": {
     "temp": [
      0.4,
@@ -1078,15 +1078,11 @@
      "cover": [
       [
        "salt_flat",
-       0.5
-      ],
-      [
-       "bone_fields",
-       0.25
+       0.6
       ],
       [
        "petrified_forest",
-       0.25
+       0.4
       ]
      ]
     },

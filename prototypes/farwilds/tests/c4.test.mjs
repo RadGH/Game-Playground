@@ -193,3 +193,14 @@ test('owner report: talent points to spend are never below 0 (the loadout\'s giv
   // the screen never shows a negative number either
   assert.match(src('../js/client/townwin.js'), /left = Math\.max\(0, pointsLeft\(rules, char, cur\)\)/);
 });
+
+test('lake water: a temperate meadow lake is a clear lake, not a tropical lagoon; the body less washed out under the strong sun', async () => {
+  const { realmBrief } = await import('../js/rules/bands.js');
+  assert.equal(realmBrief(D).lakeStyles?.dry, 'clear_lake');
+  assert.match(src('../../../realmkit/js/water.js'), /LS\.dry \|\| 'tropical_lagoon'/);
+  const w3 = src('../../../realmkit/js/water3d.js');
+  assert.match(w3, /I\.deep = vDp \* uWsBody/); assert.match(w3, /setBody\(k\)/);
+  assert.ok(D.sky.water.body > 0.3 && D.sky.water.body < 1, 'darker than the style, never black');
+  assert.match(src('../js/client/sky.js'), /W\.view\.water\?\.setBody\?\.\(D\.sky\.water\.body\)/);
+  assert.match(src('../../../realmkit/js/view.js'), /shadows, water,/);
+});

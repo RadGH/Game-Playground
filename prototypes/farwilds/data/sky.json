@@ -2,7 +2,15 @@
  "_doc": "Far Wilds F3: day and night, and the weather of each ring. js/rules/sky.js is the ONE reader. `day`: a whole day lasts `minutes` real minutes; a new hero starts at `startHour`; night runs from `nightFrom` to `nightTo` (hours), with dusk and dawn `fade` hours long. `night`: what the dark brings — monsters `levels` higher, `hp` / `dmg` times stronger, `lootRolls` extra loot rolls a kill, `xp` times more XP, and how far monsters notice you (`sight`; your lantern is what they see). `weather`: a ring's weather changes every `slotHours` game hours, picked by weight from its `rings` list (seeded: the same world has the same weather at the same hour). Each kind: `label` (the HUD), `realm` (the Realm Kit kind that draws its sky, clouds, rain and snow), `fx` (the game's own particles: dust, strange motes, blizzard spindrift — each has its own Graphics switch), `sight` (how far monsters notice you, × their own range: they see less in fog, dust and snow), `brings` (monsters that come out in it: Oathwild monster ids or Model Library recolour variants, with a weight) and `share` (how often a pack in that weather is one of them). C2 (owner 2026-12-28: \"It would be much simpler if we have it always day time for now\"): `dayNight` false = always day — the clock still runs (weather, the blight, season hunts) but the sun stays at `dayHour` (C3: 15.5, a mid-afternoon sun for longer shadows); no night darkness, lantern, town lights, night monsters or night loot. true brings day and night back as F3 made them.",
  "dayNight": false,
  "dayHour": 15.5,
- "light": { "sky": 0.62, "sun": 1.25, "_doc": "C3: the sky fill and the sun × these (Realm Kit sky.setBalance): less fill, more sun = shadows that read on a phone; the afternoon sun (dayHour 15.5, about 38° up) throws longer shadows than the late morning (10.5)" },
+ "water": {
+  "body": 0.7,
+  "_doc": "C4 (lead: lake water a flat turquoise): the cause was the lakes' style — the Greenfold's meadows are dry enough that the Realm Kit made them tropical lagoons (fixed in the realm brief: bands.js lakeStyles, dry → clear lake); and under C3's stronger sun the water body (colour × (sky + sun)) read washed out, so it is a little darker here (Realm Kit water.setBody; 1 = the Water Kit style's). The sky in it, the sun's glitter and the shore foam are unchanged."
+ },
+ "light": {
+  "sky": 0.62,
+  "sun": 1.25,
+  "_doc": "C3: the sky fill and the sun × these (Realm Kit sky.setBalance): less fill, more sun = shadows that read on a phone; the afternoon sun (dayHour 15.5, about 38° up) throws longer shadows than the late morning (10.5)"
+ },
  "day": {
   "minutes": 24,
   "startHour": 9,

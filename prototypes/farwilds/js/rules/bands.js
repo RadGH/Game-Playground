@@ -47,6 +47,9 @@ export function realmBrief(D) {
     // C1: a ring with `alone` wears only its own lands (the Far Wilds' crystal fields and glowroot do not reach past it)
     zones: D.bands.rings.map(r => ({ id: r.id, label: r.name, ...(r.to != null ? { to: r.to } : {}), provinces: [...r.provinces], ...(r.only ? { only: [...r.only] } : {}), ...(r.alone ? { alone: true } : {}) })),
     calm: { r: [900, 2400] },
+    // C4 (lead: lakes a flat turquoise): the Greenfold's meadows are dry enough that the Realm Kit made their lakes tropical
+    // lagoons; here a lake in dry country is a clear lake (blue-green, deep blue in the middle), in wet country a lowland one
+    lakeStyles: { dry: 'clear_lake' },
     // F1: `always` — Hearthstead stands on EVERY seed (a hilly middle is flattened for it: Realm Kit network.js)
     // F5: Hearthstead is the House Kit's hearth village, a hamlet (tier 1) that grows to tier 5 from the hero's projects
     // (js/rules/homestead.js; the town is planned again at its tier once the realm is made: js/client/homestead.js)

@@ -34,6 +34,8 @@ export function createSky({ app, W }) {
   const baseExposure = renderer.toneMappingExposure || 1;
   // C3 (owner: "no shadows, looks placeholder"): less sky fill and a little more sun, so shadows read (data/sky.json light)
   if (D.sky.light) W.view.sky?.setBalance?.(D.sky.light);
+  // C4 (lead: lakes a flat pale turquoise): the water's own colour brought down to match that stronger sun (data/sky.json water)
+  if (D.sky.water?.body) W.view.water?.setBody?.(D.sky.water.body);
   let g = { lantern: true, townLights: true, dust: true, spindrift: true, motes: true, weather: true };
   let inside = false, dark = 0, ringId = null, weather = null, slot = -1, said = '', forced = null, blightOn = false;
 

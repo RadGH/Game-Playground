@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "id": "2026-12-28-three-new-lands",
+      "date": "2026-12-28",
+      "title": "Three new lands past the Far Wilds, and a leaderboard",
+      "items": [
+        "The world is bigger: past the Far Wilds lie three new lands, each harder than the last. The Salt Barrens are white salt pans and forests turned to stone; the Ashen Reach is black ash and smoking cones; the Gloamwood is a violet, blighted wood where the light never fully comes up.",
+        "Each new land has its own monsters (salt skeletons and bone lions, fire drakes and magma golems, gloom knights and blight hags), its own weather (salt wind, ashfall, gloom), a dragon, three dungeons of its own, two gear sets and new materials to gather.",
+        "Each new land also has its own trouble. Thirst builds out on the salt by day, the ash burns your feet, and dread creeps up in the Gloamwood. A bar under your frame shows it. Water, nightfall, a town or a lit waystone ease it, and each land hides an artifact that halves it. Crafted travel gear helps too.",
+        "Crafting now has a skill for each station (Smithing, Leatherwork, Woodwork, Brewing, Jewelling). The more you make, the better your odds of rare and legendary pieces, and brewers get more draughts from each brew.",
+        "The other towns can grow too: ask at their inn about Town works. The Deepwood villages build new streets and houses, and the forts and the market town open new workshops.",
+        "Hearthstead's mage tower and chapel now stand at the end of their own lanes with houses beside them, instead of alone on the grass.",
+        "Trees you cut down stay down, even after you close the game.",
+        "Leaderboards: farthest from home, toughest monster beaten, bounties done and dragons slain. Nothing is shared unless you choose to join. A small card asks once; you can also join, leave or remove your scores in Settings.",
+        "Because the world grew, a hero from before wakes up in Hearthstead. Your gear, levels and lit waystones are kept."
+      ]
+    },
+    {
       "id": "2026-12-28-gather-craft-grow",
       "date": "2026-12-28",
       "title": "Gather, craft, and grow your home town",

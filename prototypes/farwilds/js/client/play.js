@@ -159,7 +159,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
   function spawnMember(m, spot, p, sky) {
     const u = spawnScaled(world, T, m.monster, m.level, spot, { camp: p.id, home: p.home, ...(m.elite ? { rank: D.elites.rank || 'champion' } : {}) });
     if (!u) return null;
-    if (m.name) u.name = m.name;
+    if (m.name) { u.name = m.name; u.baseName = m.name; }      // (C1: an elite of a named variant keeps the variant's name)
     if (m.recolour) u.fwRecolour = m.recolour;
     if (m.elite) makeElite(world, D, u, m.elite);
     if (p.night) { const NB = nightBoost(D, true); u.maxHp = u.hp = Math.round(u.maxHp * NB.hp); u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * NB.dmg))); u.fwNight = true; }

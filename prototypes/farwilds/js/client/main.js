@@ -299,6 +299,9 @@ async function enter(char, s) {
   app.char = char; app.seed = s.seed;
   loadCard(`${char.name}, ${rules.data.classes.classes[char.fw.cls]?.name || ''}`, 'Shaping the land', 0.05);
   const STAGE_P = { fields: 0.12, layout: 0.18, uplift: 0.26, erosion: 0.36, water: 0.44, carve: 0.5, features: 0.54, networks: 0.6, ground: 0.68, traveller: 0.7 };
+  // C1: how long each loading step took (app.loadTimes, ms from the card: the 20 km realm's cost is measured with it)
+  const lt0 = performance.now(), mark = k => { (app.loadTimes ||= {})[k] = Math.round(performance.now() - lt0); };
+  app.loadTimes = {};
   try {
     let landNote = null;
     if (char.fw.land !== LAND_V) {
@@ -308,7 +311,7 @@ async function enter(char, s) {
     }
     const W = await createWorld({ canvas, seed: s.seed, D, quality, treeEdits: char.fw.felled || null, onStage: k => say(RK_STAGES[k], STAGE_P[k]),
       onMapGo: go => { if (go === 'map') toggleMap(true); }, onMapClose: () => toggleMap(false) });
-    app.world = W;
+    app.world = W; mark('realm');
     app.realmKids = [...W.view.scene.children];        // F3: what a dungeon hides while you are inside (the realm's own drawing)
     app.homeName = W.town ? (W.town.name || 'Hearthstead') : 'the start';
     // a hero saved before F1 (no waystones lit yet) wakes in Hearthstead: the world gained towns and roads since, so the
@@ -317,27 +320,27 @@ async function enter(char, s) {
     if (landNote) app.toastLater = landNote;
     const at = s.at || W.start;
     W.placeAt(at[0], at[1]);
-    await W.view.ready;
+    await W.view.ready; mark('ground');
     app.lag = createLagMeter({ ...app, play: { me: () => (app.play ? { x: app.play.hero.x, z: app.play.hero.z } : null) } }, { renderer: W.view.renderer });
     applyCrafted(rules, D, char);
     const P = await startPlay(app, { W, char, at: s.at, cleared: s.cleared || {}, progress: say });
-    app.play = P;
+    app.play = P; mark('play');
     applyGfx();
     say('Waking the towns', 0.8);
     app.town = await createTownSystem(app, { W, P });
     const homeT = app.town.homeTown(); if (homeT) app.homeName = homeT.name;
-    await app.town.warm();
+    await app.town.warm(); mark('towns');
     // F5: Hearthstead at its tier and its building sites; gathering on the land (its nodes made behind this card)
     app.homestead = createHomestead({ app, P, W, TS: app.town });
     app.hazard = createHazard({ app });       // C1: the outer rings' trouble (thirst, heat, dread)
-    P.gather = createGathering({ app, P, W });
+    P.gather = createGathering({ app, P, W }); mark('home+gather');
     say('Turning the sky', 0.86);
     app.sky = createSky({ app, W });
     applyGfx();
-    await app.sky.prepare();
+    await app.sky.prepare(); mark('sky');
     app.dungeons = await createDungeons({ app, P, W });
-    await app.dungeons.warm();
-    await P.prepare(say);
+    await app.dungeons.warm(); mark('dungeons');
+    await P.prepare(say); mark('prepare');
     app.sessionStart = performance.now(); app.playedBase = s.seconds || 0;
     screens.innerHTML = '';
     setMode('play');

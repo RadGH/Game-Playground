@@ -7,7 +7,7 @@
 //   hazardState(fw)                          → fw.hazard { v: 0..1 per kind, full: { kind: true } }
 //   stepHazard(D, fw, dt, ctx)               → { kind, v, full, became, eased, rate } one step
 //        ctx = { ring, water, night, shade, waystone, glide, dungeon }  (true = that eases it here)
-//   hazardEffects(D, fw)                     → { hurt, element, slow, kinds }  what the full meters do now
+//   hazardEffects(D, fw)                     → { hurt, element, slow, noRegen, kinds }  what the full meters do now
 //   wardCount(D, fw)                         → how many kinds of trouble the hero carries a ward for (the ring artifacts)
 import { artifactAdds } from './travel.js';
 
@@ -53,12 +53,13 @@ export function stepHazard(D, fw, dt, ctx = {}) {
 }
 
 export function hazardEffects(D, fw) {
-  const st = hazardState(fw), out = { hurt: 0, element: null, slow: 0, kinds: [] };
+  const st = hazardState(fw), out = { hurt: 0, element: null, slow: 0, noRegen: false, kinds: [] };
   for (const id of Object.keys(st.full)) {
     const F = H(D)?.kinds?.[id]?.full; if (!F) continue;
     out.kinds.push(id);
     if (F.hurt) { out.hurt += F.hurt; out.element ||= F.element || null; }
     if (F.slow) out.slow = Math.max(out.slow, F.slow);
+    if (F.noRegen) out.noRegen = true;
   }
   return out;
 }

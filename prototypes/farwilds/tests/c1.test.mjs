@@ -141,7 +141,7 @@ test('the rings\' troubles: a meter fills out there, eases where it should, ward
   // 150 s of salt glare by day fills it; the full effects
   let r; for (let t = 0; t < 160; t++) r = HZ.stepHazard(D, fw, 1, { ring: 'saltbarrens' });
   assert.ok(r.full && r.v >= 1, 'full');
-  const E = HZ.hazardEffects(D, fw); assert.ok(E.hurt > 0 && E.slow > 0);
+  const E = HZ.hazardEffects(D, fw); assert.ok(E.hurt > 0 && E.slow > 0 && E.noRegen, 'hurts, slows, no health back on its own');
   // night eases it; it stays full until it falls under the release line
   r = HZ.stepHazard(D, fw, 2, { ring: 'saltbarrens', night: true }); assert.ok(r.eased && r.full);
   for (let t = 0; t < 12; t++) r = HZ.stepHazard(D, fw, 1, { ring: 'saltbarrens', night: true });

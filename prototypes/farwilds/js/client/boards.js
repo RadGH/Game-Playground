@@ -37,10 +37,12 @@ export function createBoards(app) {
     windows: app.windows, icon: (n, s) => icon(n, s), hasIcon, toast: (t, k) => app.toast(t, k, 3200), host: document.getElementById('hud') || document.body, place: 'top-right',
     tick: () => app.cue?.('ui.click'),
     // never over a window or the map, never in a fight; under the corner buttons and the minimap
-    canShow: () => { if (app.mode !== 'play' || app.windows.count() > 0 || app.mapOpen?.() || inFight()) return false; document.documentElement.style.setProperty('--lb-prompt-top', `${innerWidth < 700 ? 196 : 210}px`); return true; },
+    canShow: () => { if (app.mode !== 'play' || app.windows.count() > 0 || app.mapOpen?.() || inFight() || !earned()) return false; document.documentElement.style.setProperty('--lb-prompt-top', `${innerWidth < 700 ? 196 : 210}px`); return true; },
     hint: () => (app.controls?.state?.device === 'pad' ? 'Controller: join any time from ☰ → Settings.' : ''),
   });
   const sentAt = {};
+  /** the card waits for a run worth showing: out of the Greenfold, a bounty or a dragon */
+  const earned = () => { const f = fw(); return (f?.bestRing || 0) >= 1 || (f?.deeds?.bounties || 0) >= 1 || (f?.deeds?.dragons || 0) >= 1; };
   /** a hostile monster within 25 m: no card now */
   function inFight() { const P = app.play; if (!P) return false; for (const u of P.world.units.values()) if (u.kind === 'monster' && u.alive !== false && Math.hypot(u.x - P.hero.x, u.z - P.hero.z) < 25) return true; return false; }
   /** The hero's bests (kept with the hero) and this device's best on each board (any hero). */

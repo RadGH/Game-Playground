@@ -360,7 +360,14 @@ export function createTravel(ctx) {
   }
 
   // ---------------------------------------------------------------- boats
-  const spots = boatSpots(D, app.seed, { size: W.realm.size, ground, water });
+  // C1: the realm's water grid as a quick first look (water with dry ground within ~44 m), so the scan stays quick on 20 km
+  let wet = null;
+  try { const WL = W.realm.waterLevel?.(); if (WL?.length) { const N = Math.round(Math.sqrt(WL.length)), cell = W.realm.size / N; const R = Math.max(1, Math.ceil(44 / cell)); wet = (x, z) => { const i = Math.floor(x / cell), j = Math.floor(z / cell); let w = false, d = false; for (let dj = -R; dj <= R; dj++) for (let di = -R; di <= R; di++) { const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= N || b >= N) continue; const v = WL[b * N + a]; if (v === v) w = true; else d = true; if (w && d) return true; } return false; }; } } catch { wet = null; }
+  // (kept on the device per world: same world, same boats, so a later visit skips the scan)
+  const BK = `farwilds.boats.c1.${app.seed}.${W.realm.size}`;
+  let spots = null;
+  try { spots = JSON.parse(localStorage.getItem(BK) || 'null'); } catch { spots = null; }
+  if (!Array.isArray(spots)) { spots = boatSpots(D, app.seed, { size: W.realm.size, ground, water, wet }); try { localStorage.setItem(BK, JSON.stringify(spots)); } catch { /* storage full or blocked */ } }
   const boats = spots.map(s => { const left = t.boats[s.id]; return { ...s, x: left ? left[0] : s.x, z: left ? left[1] : s.z, yaw: left ? left[2] : s.yaw, mesh: null }; });
   const boatY = (x, z) => (water(x, z) ?? ground(x, z)) - 0.2;          // the rowboat's keel 0.2 m under the surface
   function enterBoat(b) {

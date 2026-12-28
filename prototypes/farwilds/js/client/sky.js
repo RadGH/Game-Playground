@@ -20,7 +20,7 @@ const FX = {
   strange: { n: 700, box: 60, size: 0.28, colA: '#b98aff', colB: '#62f0d8', wind: 0.6, rise: 0.35, opacity: 0.9, add: true },
   // C1: salt blown off the pans, ash drifting down, violet motes in the gloom
   salt: { n: 2600, box: 40, size: 0.45, colA: '#fffaf0', colB: '#e2d8c0', wind: 12, rise: 0.4, opacity: 0.55, add: false },
-  ash: { n: 2400, box: 36, size: 0.32, colA: '#3a3432', colB: '#7a6e6a', wind: 1.6, rise: -1.1, opacity: 0.8, add: false },
+  ash: { n: 2800, box: 36, size: 0.16, colA: '#4a4240', colB: '#8a7e7a', wind: 1.6, rise: -1.1, opacity: 0.7, add: false },
   gloom: { n: 900, box: 50, size: 0.3, colA: '#a07ae8', colB: '#5a3a9a', wind: 0.4, rise: 0.2, opacity: 0.8, add: true },
 };
 const GFX_OF = { dust: 'dust', blizzard: 'spindrift', strange: 'motes', salt: 'dust', ash: 'dust', gloom: 'motes' };

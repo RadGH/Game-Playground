@@ -36,6 +36,8 @@ export function createHazard({ app }) {
     if (r.became) { app.toast(D.hazards.kinds[r.kind].fullSay, 'bad', 4200); app.cue?.('hurt'); }
     // a full meter's effects (even after you leave its ring, until it falls back)
     const E = hazardEffects(D, fw);
+    // (no health back on its own while full: Oathwild's sim gives none in a fight, so the hero counts as in one)
+    if (E.noRegen && !app.paused) h.lastFight = P.world.t;
     if (E.hurt > 0 && !app.paused) {
       h.hp = Math.max(1, h.hp - h.maxHp * E.hurt * dt);
       if (performance.now() - hurtSay > 1200) { hurtSay = performance.now(); app.hud?.number?.(h.x, W.ground(h.x, h.z) + 2.4, h.z, D.hazards.kinds[E.kinds[0]]?.name || '', 'hurt'); }

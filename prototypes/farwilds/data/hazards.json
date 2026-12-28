@@ -1,5 +1,5 @@
 {
-  "_doc": "Far Wilds C1: each outer ring's own travel trouble (js/rules/hazards.js is the one reader; data/bands.json ring `challenge` names it). A meter fills while you are out in the ring (`fill` seconds from empty to full with no ward; × (1 - ward), the ward capped at `wardCap`) and empties `empty` seconds from full while something eases it (`eases`: water — standing or swimming in it; night; shade — under a roof in a town; waystone — within its light; glide — in the air; dungeon — underground). Once full, `full` applies until it falls under `release`: `hurt` = a share of your health each second (`element` names it), `slow` = slower on foot. Wards: the travel numbers `ward` names (the ring's artifact and crafted travel gear).",
+  "_doc": "Far Wilds C1: each outer ring's own travel trouble (js/rules/hazards.js is the one reader; data/bands.json ring `challenge` names it). A meter fills while you are out in the ring (`fill` seconds from empty to full with no ward; × (1 - ward), the ward capped at `wardCap`) and empties `empty` seconds from full while something eases it (`eases`: water — standing or swimming in it; night; shade — under a roof in a town; waystone — within its light; glide — in the air; dungeon — underground). Once full, `full` applies until it falls under `release`: `hurt` = a share of your health each second (`element` names it), `slow` = slower on foot, `noRegen` = no health back on its own (as in a fight; healing spells and draughts still heal). Wards: the travel numbers `ward` names (the ring's artifact and crafted travel gear).",
   "wardCap": 0.85,
   "release": 0.6,
   "kinds": {
@@ -19,7 +19,8 @@
       ],
       "full": {
         "hurt": 0.015,
-        "slow": 0.15
+        "slow": 0.15,
+        "noRegen": true
       },
       "enter": "The salt glare beats down: thirst builds out here by day. Water, a waystone or nightfall ease it.",
       "fullSay": "Parched! You lose health and slow down until you find water or shade."
@@ -40,7 +41,8 @@
       ],
       "full": {
         "hurt": 0.025,
-        "element": "fire"
+        "element": "fire",
+        "noRegen": true
       },
       "enter": "The ground burns underfoot: heat builds while you walk the ash. Water, the air or a waystone cool you.",
       "fullSay": "Burning! The ground scorches you until you cool off."
@@ -60,7 +62,8 @@
       "full": {
         "hurt": 0.012,
         "element": "shadow",
-        "slow": 0.12
+        "slow": 0.12,
+        "noRegen": true
       },
       "enter": "The light never comes up here: dread builds in the dark woods. A lit waystone drives it off.",
       "fullSay": "Dread takes hold: it drains you and slows your feet until you reach a waystone."

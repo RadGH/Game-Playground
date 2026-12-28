@@ -13,27 +13,27 @@
   {
    "name": "the phone fight frame (CPU 4× slower) is near 35 ms",
    "ok": true,
-   "detail": "{\"median\":29,\"p95\":40.1,\"uncapped\":{\"median\":24.7,\"p95\":28.4,\"calls\":309},\"cpu\":\"4x slower\"}"
+   "detail": "{\"median\":28.1,\"p95\":37.6,\"uncapped\":{\"median\":22.8,\"p95\":25.4,\"calls\":234},\"cpu\":\"4x slower\"}"
   },
   {
    "name": "nodes stand on the land near you",
    "ok": true,
-   "detail": "{\"id\":\"n134_119\",\"kind\":\"crystal\",\"tier\":0,\"x\":6178.35,\"z\":5509.5,\"look\":{\"prop\":\"crystal_cluster\",\"size\":1.4477800930850209,\"tone\":\"#e8f2ff\",\"variant\":1,\"rot\":2.540880920197815},\"y\":464.13779998156645}"
+   "detail": "{\"id\":\"n232_221\",\"kind\":\"ore\",\"tier\":0,\"x\":10678.41,\"z\":10193.21,\"look\":{\"prop\":\"iron_node_impure\",\"size\":1.9317568909842522,\"tone\":\"#d08a5a\",\"variant\":2,\"rot\":3.586500202585012},\"y\":681.8086205702133}"
   },
   {
    "name": "a node in reach: its name over it and the Attack button says what it does",
    "ok": true,
-   "detail": "{\"g\":{\"nodes\":11,\"kinds\":{\"herb\":8,\"crystal\":2,\"ore\":1},\"bodies\":0,\"target\":{\"type\":\"node\",\"kind\":\"crystal\",\"tier\":0,\"id\":\"n134_119\"},\"word\":\"Cut\",\"mats\":{}},\"word\":\"Cut\",\"tag\":[\"Clear quartz\"]}"
+   "detail": "{\"g\":{\"nodes\":7,\"kinds\":{\"crystal\":2,\"ore\":2,\"herb\":3},\"bodies\":0,\"target\":{\"type\":\"node\",\"kind\":\"ore\",\"tier\":0,\"id\":\"n232_221\"},\"word\":\"Mine\",\"mats\":{}},\"word\":\"Mine\",\"tag\":[\"Copper ore\"]}"
   },
   {
    "name": "blows on the node give its material and skill",
    "ok": true,
-   "detail": "{\"mats\":{\"crystal0\":2},\"xp\":{\"gemcutting\":16},\"gone\":true}"
+   "detail": "{\"mats\":{\"ore0\":1},\"xp\":{\"mining\":12},\"gone\":true}"
   },
   {
    "name": "a tree near you to fell",
    "ok": true,
-   "detail": "{\"id\":\"birch@61856_55096\",\"x\":6185.5908203125,\"z\":5509.60595703125,\"h\":11.201497077941895}"
+   "detail": "{\"id\":\"birch@106775_101947\",\"x\":10677.5458984375,\"z\":10194.650390625,\"h\":18.493898391723633}"
   },
   {
    "name": "a tree felled by Attack gives wood (Tree Kit felling)",
@@ -53,7 +53,7 @@
   {
    "name": "the forge makes a sword of the chosen tier into the bag (never plain)",
    "ok": true,
-   "detail": "{\"n\":1,\"name\":\"Glacial Masterwork Sword\",\"rarity\":\"magic\",\"ilvl\":14,\"crafted\":{\"tier\":1,\"by\":\"you\"}}"
+   "detail": "{\"n\":1,\"name\":\"Chilling Masterwork Sword of the Lamprey\",\"rarity\":\"magic\",\"ilvl\":14,\"crafted\":{\"tier\":1,\"by\":\"you\",\"skill\":1}}"
   },
   {
    "name": "the apothecary waits for Hearthstead to build one",
@@ -63,7 +63,7 @@
   {
    "name": "a steward stands in Hearthstead",
    "ok": true,
-   "detail": "{\"id\":\"town0:steward\",\"post\":\"steward\",\"kind\":\"steward\",\"station\":null,\"name\":\"Steward\",\"body\":{\"job\":\"clerk\",\"sex\":\"male\",\"age\":\"old\"},\"x\":5850.93,\"z\":5571.31,\"facing\":2.79,\"anchor\":\"town-hall.hall-bench\",\"town\":\"town0\"}"
+   "detail": "{\"id\":\"town0:steward\",\"post\":\"steward\",\"kind\":\"steward\",\"station\":null,\"name\":\"Steward\",\"body\":{\"job\":\"clerk\",\"sex\":\"male\",\"age\":\"old\"},\"x\":10412.25,\"z\":10241.51,\"facing\":-3,\"anchor\":\"town-hall.hall-bench\",\"town\":\"town0\"}"
   },
   {
    "name": "Use near the steward talks to them",
@@ -123,12 +123,12 @@
   {
    "name": "its card names the set and the 2 / 4 piece bonuses",
    "ok": true,
-   "detail": "Bag and gear\n×\nWorn\nMain hand\nOff hand\nHead\nChest\nHands\nLegs\nFeet\nNeck\nRing\nRing\nBag\n2 / 36 · 96,897 gold\nHearthguard Hauberk\n\nSet · item level 14\n\nArmour\n55\nWeight\n12 kg\nDurability\n100 / 100\nItem level\n14 (Tier 4)\n+119% enhanced armour\n+7 Constitution\n+25 maximum health\nHearthguard set (Hearthguard"
+   "detail": "Bag and gear\n×\nWorn\nMain hand\nOff hand\nHead\nChest\nHands\nLegs\nFeet\nNeck\nRing\nRing\nBag\n2 / 36 · 96,897 gold\nHearthguard Hauberk\n\nSet · item level 14\n\nArmour\n52\nWeight\n12 kg\nDurability\n100 / 100\nItem level\n14 (Tier 4)\n+107% enhanced armour\n+7 Constitution\n+25 maximum health\nHearthguard set (Hearthguard"
   },
   {
    "name": "☰ Collection: every land's sets",
    "ok": true,
-   "detail": "Collection: sets of the lands\n×\n\n1 of 40 pieces found. Each land has two sets of its own; elites, bosses, dragons and dungeon chests drop them more often.\n\nThe Greenfold 1\nThe Deepwood 0\nThe Red Break"
+   "detail": "Collection: sets of the lands\n×\n\n1 of 64 pieces found. Each land has two sets of its own; elites, bosses, dragons and dungeon chests drop them more often.\n\nThe Greenfold 1\nThe Deepwood 0\nThe Red Break"
   },
   {
    "name": "a shaped spell on Skill tap, drawn by the Spell Kit from its parts",
@@ -154,22 +154,22 @@
  "numbers": {
   "frames": {
    "wilds, no fight (F5)": {
-    "median": 18.9,
-    "p95": 20.7,
+    "median": 19,
+    "p95": 21.5,
     "uncapped": {
-     "median": 17.1,
-     "p95": 18.6,
-     "calls": 200
+     "median": 16.4,
+     "p95": 18.3,
+     "calls": 171
     },
     "cpu": "4x slower"
    },
    "fight (F5)": {
-    "median": 29,
-    "p95": 40.1,
+    "median": 28.1,
+    "p95": 37.6,
     "uncapped": {
-     "median": 24.7,
-     "p95": 28.4,
-     "calls": 309
+     "median": 22.8,
+     "p95": 25.4,
+     "calls": 234
     },
     "cpu": "4x slower"
    }

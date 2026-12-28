@@ -1,0 +1,247 @@
+{
+  "results": [
+    {
+      "name": "the first run is kept on the device and the corner card asks once (not a window)",
+      "ok": true,
+      "detail": "{\"card\":true,\"answer\":\"unset\"}"
+    },
+    {
+      "name": "the board screen: four boards, This device, Join",
+      "ok": true,
+      "detail": "Leaderboard\n×\nHow far\nDeeds\nHow far from Hearthstead a hero has stood\nFarthest from home\nGlobal\nThis device\nEveryone\n0\nVerified only\n0\nYou are not on the leaderboard. One run is kept on this device until you join. Nothing is shared before t"
+    },
+    {
+      "name": "Settings has the leaderboard part (join, Remove my scores, Privacy & data)",
+      "ok": true,
+      "detail": "RBOARD\nOn the leaderboard\nOff. Your runs stay on this device. One run is waiting to go up if you join.\nOff\nPublic name\nNone yet: you pick one when you join\nSign in\nYour scores\nTake every run of yours off this game's leaderboard.\nRemove my scores\nPrivacy & data"
+    },
+    {
+      "name": "The Far Wilds: you stand in it (the HUD says so) on its own land",
+      "ok": true,
+      "detail": "{\"where\":\"The Far Wilds · monsters level 60–62\",\"prov\":\"crystal-fields\",\"d\":6000}"
+    },
+    {
+      "name": "The Salt Barrens: you stand in it (the HUD says so) on its own land",
+      "ok": true,
+      "detail": "{\"where\":\"The Salt Barrens · monsters level 73–75\",\"prov\":\"salt-barrens\",\"d\":7200}"
+    },
+    {
+      "name": "The Salt Barrens: its own monsters wake round you",
+      "ok": true,
+      "detail": "{\"names\":[\"Salt Skeleton\",\"Salt Archer\",\"Salt Golem\"]}"
+    },
+    {
+      "name": "The Salt Barrens: its weather (saltwind) drawn with its own particles",
+      "ok": true,
+      "detail": "{\"hour\":11.36,\"dark\":0,\"night\":false,\"weather\":\"saltwind\",\"realm\":\"saltwind\",\"fx\":\"salt\",\"lantern\":true,\"inside\":false,\"townLights\":0,\"windows\":32}"
+    },
+    {
+      "name": "The Salt Barrens: its trouble (Thirst) fills a meter under the frame and hurts when full",
+      "ok": true,
+      "detail": "{\"text\":\"Thirst 100%\",\"full\":true,\"hp\":[99974,96949]}"
+    },
+    {
+      "name": "The Ashen Reach: you stand in it (the HUD says so) on its own land",
+      "ok": true,
+      "detail": "{\"where\":\"The Ashen Reach · monsters level 86–88\",\"prov\":\"volcanic\",\"d\":8400}"
+    },
+    {
+      "name": "The Ashen Reach: its own monsters wake round you",
+      "ok": true,
+      "detail": "{\"names\":[\"Ash Ogre\",\"Fire Cultist\",\"Ash Wolf\"]}"
+    },
+    {
+      "name": "The Ashen Reach: its weather (ashfall) drawn with its own particles",
+      "ok": true,
+      "detail": "{\"hour\":11.35,\"dark\":0,\"night\":false,\"weather\":\"ashfall\",\"realm\":\"ashfall\",\"fx\":\"ash\",\"lantern\":true,\"inside\":false,\"townLights\":0,\"windows\":32}"
+    },
+    {
+      "name": "The Ashen Reach: its trouble (Heat) fills a meter under the frame and hurts when full",
+      "ok": true,
+      "detail": "{\"text\":\"Heat 100%\",\"full\":true,\"hp\":[99957,94916]}"
+    },
+    {
+      "name": "The Gloamwood: you stand in it (the HUD says so) on its own land",
+      "ok": true,
+      "detail": "{\"where\":\"The Gloamwood · monsters level 99–101\",\"prov\":\"gloamwood\",\"d\":9700}"
+    },
+    {
+      "name": "The Gloamwood: its own monsters wake round you",
+      "ok": true,
+      "detail": "{\"names\":[\"Gloom Wolf\",\"Blight Thornling\",\"Blight Hag\",\"Fiery Frozen Thorns Gloom Wolf\"]}"
+    },
+    {
+      "name": "The Gloamwood: its weather (gloom) drawn with its own particles",
+      "ok": true,
+      "detail": "{\"hour\":11.35,\"dark\":0,\"night\":false,\"weather\":\"gloom\",\"realm\":\"gloom\",\"fx\":\"gloom\",\"lantern\":true,\"inside\":false,\"townLights\":0,\"windows\":32}"
+    },
+    {
+      "name": "The Gloamwood: its trouble (Dread) fills a meter under the frame and hurts when full",
+      "ok": true,
+      "detail": "{\"text\":\"Dread 100%\",\"full\":true,\"hp\":[99959,97539]}"
+    },
+    {
+      "name": "a Salt Tomb stands in the Salt Barrens",
+      "ok": true,
+      "detail": "{\"id\":\"dg-saltbarrens-0\",\"name\":\"The Salt Tomb\",\"ring\":\"saltbarrens\",\"entrance\":\"barrow\",\"theme\":\"salt-tomb\",\"x\":16757.9,\"z\":12665.5,\"facing\":-1.9396266875767496,\"level\":70}"
+    },
+    {
+      "name": "inside the Salt Tomb: its own salt monsters",
+      "ok": true,
+      "detail": "{\"names\":[\"Salt Skeleton\",\"Salt Archer\",\"Salt Ghoul\"],\"enter\":6.3}"
+    },
+    {
+      "name": "the forge shows its crafting skill",
+      "ok": true,
+      "detail": "Smithing 20 better odds of rare and legendary pieces · +1 item level"
+    },
+    {
+      "name": "making a sword raises Smithing; the piece carries the skill it was made at",
+      "ok": true,
+      "detail": "{\"xp\":2624,\"bag\":[{\"n\":\"Sundering Champion Sword of the Lamprey\",\"r\":\"legendary\",\"ilvl\":41,\"skill\":20}]}"
+    },
+    {
+      "name": "Materials lists the five crafting skills",
+      "ok": true,
+      "detail": "Materials and gathering\n×\nGathering\nWoodcutting\n1\nChop: 4 blows a node · +1% a piece more\nMining\n1\nMine: 5 blows a node · +1% a piece more\nHerbalism\n1\nPick: 2 b"
+    },
+    {
+      "name": "a Deepwood village to help",
+      "ok": true,
+      "detail": "{\"id\":\"town4\",\"name\":\"Copperbury\",\"x\":8224,\"z\":10528,\"preset\":\"hearth-village\",\"start\":false}"
+    },
+    {
+      "name": "an outer town's inn has Town works",
+      "ok": true,
+      "detail": "Copperbury: the inn\n×\n\nA warm fire, a hot meal and a bed.\n\nYou get back on your feet in Hearthstead now. Rest here to make this your home.\n\nRest by the fire \nTown works: help Copperbury grow \nYour spe"
+    },
+    {
+      "name": "Town works lists the next tier's projects (cheaper than at home) and Work here",
+      "ok": true,
+      "detail": "Copperbury: town works\n×\n\nThe innkeeper keeps the town's plans. Copperbury is a craft village; help it grow and its workshops are yours to use.\n\n3\nCraft village\n4\nMarket village\n5\nTown\nProjects\n1,000,000 gold\nStable and "
+    },
+    {
+      "name": "funded: the builders start",
+      "ok": true,
+      "detail": "{\"claimed\":true,\"tier\":3,\"projects\":{\"town4:stable\":{\"paid\":{\"wood\":13,\"hide\":6,\"herb\":5},\"gold\":288,\"startedAt\":1798467342444},\"town4:cottages-3\":{\"paid\":{\"wood\":12,\"ore\":4},\"gold\":84,\"startedAt\":1798467343292}},\"blessUntil\":0}"
+    },
+    {
+      "name": "the village rises a tier (its new buildings drawn)",
+      "ok": true,
+      "detail": "{\"tier\":4}"
+    },
+    {
+      "name": "Hearthstead at tier 5 (the tower and the chapel on their own lanes, a house each)",
+      "ok": true,
+      "detail": "{\"tier\":5}"
+    },
+    {
+      "name": "a tree felled",
+      "ok": true,
+      "detail": "{\"id\":\"birch@106628_102092\",\"x\":10662.84375,\"z\":10209.173828125}"
+    },
+    {
+      "name": "the felled tree is saved and still felled when the page is opened again",
+      "ok": true,
+      "detail": "{\"saved\":1,\"after\":{\"size\":1,\"has\":true}}"
+    },
+    {
+      "name": "no sideways scroll",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "0 console errors",
+      "ok": true,
+      "detail": "[]"
+    }
+  ],
+  "errors": [],
+  "numbers": {
+    "loadSeconds": 56,
+    "dungeonEnterSeconds": 6.3,
+    "reloadSeconds": 36.6,
+    "frames": {
+      "greenfold wilds": {
+        "median": 16.7,
+        "p95": 20.1,
+        "uncapped": {
+          "median": 6.4,
+          "p95": 7.3,
+          "calls": 549
+        },
+        "cpu": "normal"
+      },
+      "greenfold fight": {
+        "median": 16.8,
+        "p95": 18.8,
+        "uncapped": {
+          "median": 8,
+          "p95": 11,
+          "calls": 648
+        },
+        "cpu": "normal"
+      },
+      "saltbarrens wilds": {
+        "median": 16.7,
+        "p95": 19.1,
+        "uncapped": {
+          "median": 6.3,
+          "p95": 8,
+          "calls": 442
+        },
+        "cpu": "normal"
+      },
+      "saltbarrens fight": {
+        "median": 16.6,
+        "p95": 20.1,
+        "uncapped": {
+          "median": 8.2,
+          "p95": 10.2,
+          "calls": 535
+        },
+        "cpu": "normal"
+      },
+      "ashen wilds": {
+        "median": 16.7,
+        "p95": 19,
+        "uncapped": {
+          "median": 6.4,
+          "p95": 7.5,
+          "calls": 497
+        },
+        "cpu": "normal"
+      },
+      "ashen fight": {
+        "median": 16.7,
+        "p95": 19.1,
+        "uncapped": {
+          "median": 7.7,
+          "p95": 9.6,
+          "calls": 584
+        },
+        "cpu": "normal"
+      },
+      "gloamwood wilds": {
+        "median": 16.7,
+        "p95": 18.7,
+        "uncapped": {
+          "median": 6.8,
+          "p95": 7.6,
+          "calls": 548
+        },
+        "cpu": "normal"
+      },
+      "gloamwood fight": {
+        "median": 16.7,
+        "p95": 18.5,
+        "uncapped": {
+          "median": 8.2,
+          "p95": 8.9,
+          "calls": 637
+        },
+        "cpu": "normal"
+      }
+    }
+  }
+}

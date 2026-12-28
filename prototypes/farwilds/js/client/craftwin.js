@@ -71,7 +71,7 @@ export function openMaterials(app) {
         <small>${esc(s.verb)}: ${fmt(s.hits)} blow${s.hits === 1 ? '' : 's'} a node · +${fmt(s.bonus)}% a piece more${s.up ? ` · ${fmt(Math.round(s.up * 100))}% a piece of the next tier` : ''}</small></div></li>`).join('');
       const crafts = craftSkillRows(D, fw).map(s => `<li class="fw-gskill">${icon(D.crafting.stations[s.station].icon, 24)}<div><b>${esc(s.name)} <span class="fw-lv">${fmt(s.level)}</span></b>
         <div class="fw-bar fw-sbar"><i style="width:${s.need ? Math.round(s.into / s.need * 100) : 100}%"></i></div>
-        <small>${esc(s.stationName)}: ${esc(skillWords(app, s.level))}</small></div></li>`).join('');
+        <small>${esc(s.stationName)}: ${esc(skillWords(app, s.level, s.station))}</small></div></li>`).join('');
       const table = KINDS.map(k => {
         const cells = Array.from({ length: TIERS }, (_, t) => mats[matId(k, t)] ? chip(app, k, t) : '').filter(Boolean).join('');
         return `<li><h4>${icon(KIND_ICON[k], 18)} ${esc(D.gather.kinds[k].name)} <span class="fw-dim">${fmt(countOf(fw, k))}</span></h4><div class="fw-matrow">${cells || `<span class="fw-dim">None yet: ${esc(k === 'wood' ? 'Attack a tree.' : k === 'hide' ? 'Attack a beaten beast.' : 'Attack a node on the land.')}</span>`}</div></li>`;
@@ -132,7 +132,7 @@ export function openStation(app, station, town) {
       if (st.made) card = `${madeCard(app, st.made)}${card}`;
       body.innerHTML = `<div class="fw-station">
         <p class="fw-say">${esc(S.about)}</p>
-        ${(() => { const k = craftSkill(D, fw, station); return `<p class="fw-skillline">${icon(S.icon, 16)} <b>${esc(k.name)} ${fmt(k.level)}</b> <span class="fw-dim">${esc(skillWords(app, k.level))}</span></p>`; })()}
+        ${(() => { const k = craftSkill(D, fw, station); return `<p class="fw-skillline">${icon(S.icon, 16)} <b>${esc(k.name)} ${fmt(k.level)}</b> <span class="fw-dim">${esc(skillWords(app, k.level, station))}</span></p>`; })()}
         <section><h3 class="fw-h">Materials <span class="fw-dim">${fmt(char.gold || 0)} gold</span></h3><div class="fw-seg fw-tiers">${tiers}</div></section>
         ${groups.length > 1 ? `<div class="fw-seg fw-groups">${groups.map(g => `<button type="button" aria-pressed="${g.group === G.group}" data-group="${g.group}">${esc(g.name)}</button>`).join('')}</div>` : ''}
         <div class="fw-craftgrid"><div class="fw-recipes">${list}</div><section class="fw-pick" data-pick>${card}</section></div></div>`;
@@ -216,10 +216,11 @@ export function openSteward(app, town) {
 }
 
 /** C1: what a crafting skill level gives, in a few words. */
-function skillWords(app, level) {
+function skillWords(app, level, station) {
   const B = skillBonus(app.D, level);
   if (level <= 1) return 'Make things to get better at it.';
-  return ['better odds of rare and legendary pieces', B.ilvl ? `+${fmt(B.ilvl)} item level${B.ilvl === 1 ? '' : 's'}` : '', B.brew ? `${fmt(B.brew)} more a brew` : ''].filter(Boolean).join(' · ');
+  if (station === 'alchemy') return B.brew ? `${fmt(B.brew)} more draught${B.brew === 1 ? '' : 's'} a brew` : 'A little better each level: more a brew from level 16.';
+  return ['better odds of rare and legendary pieces', B.ilvl ? `+${fmt(B.ilvl)} item level${B.ilvl === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
 }
 
 // ------------------------------------------------------------------ C1: an outer town's works

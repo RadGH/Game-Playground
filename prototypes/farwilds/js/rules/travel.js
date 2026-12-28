@@ -311,13 +311,17 @@ export function liftAt(D, drafts, x, y, z) {
 // ------------------------------------------------------------------ boats
 const deepAt = (ground, water, x, z, need) => { const w = water(x, z); return w !== null && w !== undefined && w - ground(x, z) >= need; };
 /** Where small boats wait: on the shore of open water (deep for 14 m out), one a square at most, `boatGap` apart. */
-export function boatSpots(D, seed, { size, ground, water }) {
+// C1: `wet(x, z)` (optional) — a quick look at the realm's own water grid: is this water with dry ground within ~40 m (a
+// shore a boat could wait by)? A candidate it turns down is passed over before the exact (slow) tests: on the 20 km realm
+// the full scan took ~27 s in Node without it (open water walked 40 m in 8 directions for every sample).
+export function boatSpots(D, seed, { size, ground, water, wet = null }) {
   const M = D.travel.move, C = M.boatCell, out = [];
   const n = Math.ceil(size / C);
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
     for (let s = 0; s < 10; s++) {
       const x = (i + hash01(seed, i, j, 600 + s)) * C, z = (j + hash01(seed, i, j, 620 + s)) * C;
       if (x < 40 || z < 40 || x > size - 40 || z > size - 40) continue;
+      if (wet && !wet(x, z)) continue;
       if (!deepAt(ground, water, x, z, M.boatDepth + 0.4)) continue;
       // walk toward land in 8 directions: the first dry gentle ground within 40 m is the shore
       let found = null;

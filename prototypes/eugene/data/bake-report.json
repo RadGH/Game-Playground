@@ -11,12 +11,14 @@
   },
   "duplicateBuildings": 0,
   "buildingsInsideOthers": 38,
+  "fieldsFromBlank": 143810,
   "uses": {
-   "house": 68532,
-   "apartments": 5577,
+   "house": 68465,
+   "apartments": 5486,
+   "farm": 217,
    "shed": 2870,
    "school": 393,
-   "industrial": 1195,
+   "industrial": 1190,
    "garage": 1024,
    "roof": 237,
    "shop": 1216,
@@ -25,7 +27,6 @@
    "stadium": 21,
    "civic": 9,
    "hotel": 15,
-   "farm": 54,
    "hospital": 3
   },
   "findings": {
@@ -1103,7 +1104,7 @@
    "rail": 0,
    "water": false,
    "signals": 0,
-   "kb": 0.7
+   "kb": 0.8
   },
   "-38_9": {
    "roads": 1,
@@ -5335,7 +5336,7 @@
    "rail": 0,
    "water": false,
    "signals": 0,
-   "kb": 1.6
+   "kb": 1.7
   },
   "11_11": {
    "roads": 18,
@@ -14167,7 +14168,7 @@
   "map.json": 712327,
   "height16.bin": 3092232,
   "land16.bin": 1546116,
-  "chunks": 8044378,
+  "chunks": 8044541,
   "totalMB": 13.08
  }
 }

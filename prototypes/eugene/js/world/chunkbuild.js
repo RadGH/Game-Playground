@@ -161,7 +161,7 @@ function scatterTrees(chunk, net, gAt, landAt, quality) {
   const rand = rng(chunk.i * 92821 + chunk.j * 68917 + 3);
   const out = [];
   const cap = quality === 'low' ? 500 : quality === 'medium' ? 1100 : 1800;
-  const DENSITY = { [LAND_ID.forest]: 1 / 110, [LAND_ID.park]: 1 / 520, [LAND_ID.campus]: 1 / 700, [LAND_ID.residential]: 1 / 650, [LAND_ID.cemetery]: 1 / 500, [LAND_ID.golf]: 1 / 900, [LAND_ID.scrub]: 1 / 400, [LAND_ID.wetland]: 1 / 500, [LAND_ID.grass]: 1 / 2600, [LAND_ID.meadow]: 1 / 3500, [LAND_ID.commercial]: 1 / 4000 };
+  const DENSITY = { [LAND_ID.forest]: 1 / 110, [LAND_ID.park]: 1 / 520, [LAND_ID.campus]: 1 / 700, [LAND_ID.residential]: 1 / 950, [LAND_ID.cemetery]: 1 / 500, [LAND_ID.golf]: 1 / 900, [LAND_ID.scrub]: 1 / 400, [LAND_ID.wetland]: 1 / 500, [LAND_ID.grass]: 1 / 2600, [LAND_ID.meadow]: 1 / 6000, [LAND_ID.farmland]: 1 / 40000, [LAND_ID.commercial]: 1 / 4000 };
   // 16 m cells: a count by density, then spots inside the cell
   for (let cz = 0; cz < CHUNK; cz += 16) for (let cx = 0; cx < CHUNK; cx += 16) {
     const x = chunk.x0 + cx + 8, z = chunk.z0 + cz + 8, L = landAt(x, z), d = DENSITY[L];

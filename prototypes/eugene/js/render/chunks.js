@@ -34,6 +34,7 @@ export function createChunks({ THREE, scene, world, heights, land, base, quality
   const pending = new Map();           // id → key
   const queue = [];                    // finished worker answers waiting for their meshes
   const G = { radius: quality === 'low' ? 800 : quality === 'medium' ? 1050 : 1300, trees: true, props: true, buildings: true, treeQuality: quality === 'low' ? 'low' : 'medium', shadows: true };
+  let finishing = false;
   let night = 0, nextId = 1, focus = [0, 0], inFlight = 0, workerReady = false;
   const group = new THREE.Group(); group.name = 'chunks'; scene.add(group);
 
@@ -136,6 +137,8 @@ export function createChunks({ THREE, scene, world, heights, land, base, quality
     if (m.buildings.i.length) { const bm = footprintMesh(THREE, m.buildings); bm.castShadow = G.shadows; bm.visible = G.buildings; g.add(bm); sq.buildingsMesh = bm; }
     const wm = waterMesh(sq); if (wm) g.add(wm);
     const rails = railMeshes(chunk, sq); if (rails) g.add(rails);
+    // the rest on later frames (a square used to be one long stop: lag p99 170 ms while driving)
+    await nextFrame(); if (loaded.get(key) !== sq) return;
     // the main thread's own copy of the network (same data → the same ids as the worker's furniture)
     const N = chunkNetwork(chunk, { groundAt: (x, z) => groundIn(sq.ground, x, z) });
     sq.net = N.net;
@@ -143,6 +146,7 @@ export function createChunks({ THREE, scene, world, heights, land, base, quality
     sq.surface = surfaceQuery(sq.net, (x, z) => groundIn(sq.ground, x, z), { geos: sq.geos });
     sq.solids = solidsOf(chunk);
     sq.items = m.items;
+    await nextFrame(); if (loaded.get(key) !== sq) return;
     const furniture = m.items.filter(it => it.type !== 'tree');
     if (furniture.length) {
       sq.props = buildProps(THREE, furniture, { atlas, quality: quality === 'low' ? 'low' : 'high' });
@@ -155,6 +159,7 @@ export function createChunks({ THREE, scene, world, heights, land, base, quality
     // trees (Tree Kit, instanced, async)
     if (G.trees) plantTrees(sq, m.trees, m.items);
   }
+  const nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
   async function plantTrees(sq, list, items) {
     const trees = [];
     const r = (k) => (Math.sin(k * 12.9898) * 43758.5453) % 1;
@@ -189,7 +194,7 @@ export function createChunks({ THREE, scene, world, heights, land, base, quality
     // drop squares well past the radius
     for (const k of drops(x, z, R, loaded.keys())) drop(k);
     // finish one waiting square a frame (its meshes are made here, on the page's thread)
-    if (queue.length) { queue.sort((a, b) => dist2(a) - dist2(b)); finish(queue.shift()); }
+    if (queue.length && !finishing) { queue.sort((a, b) => dist2(a) - dist2(b)); finishing = true; finish(queue.shift()).catch(err => console.warn('square', err)).finally(() => { finishing = false; }); }
   }
   const dist2 = m => { const cx = sqX0(m.i) + CHUNK / 2 - focus[0], cz = sqX0(m.j) + CHUNK / 2 - focus[1]; return cx * cx + cz * cz; };
 

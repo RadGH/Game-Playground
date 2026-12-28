@@ -231,6 +231,9 @@ function urbanAt(x, z) {
   return n >= 14 || L === LAND_ID.residential || L === LAND_ID.commercial || L === LAND_ID.industrial || L === LAND_ID.campus;
 }
 log('buildings', bldList.length);
+// open country the map leaves blank (most of the valley between Eugene and Veneta is fields): farmland, so the fields
+// read as fields (their colour, the wild ground cover, no park trees)
+{ let n = 0; for (let j = 0; j < HH; j++) for (let i = 0; i < HW; i++) { const k = j * HW + i; if (land[k] !== 0) continue; const x = HX0 + i * HSTEP, z = HZ0 + j * HSTEP; if (!urbanAt(x, z)) { land[k] = LAND_ID.farmland; n++; } } report.counts.fieldsFromBlank = n; }
 
 // ------------------------------------------------------------------------------------------- roads
 const roadWays = roadsRaw.filter(e => e.type === 'way' && e.geometry?.length >= 2 && e.tags?.highway);

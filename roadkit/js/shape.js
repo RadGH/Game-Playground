@@ -57,6 +57,9 @@ export function shapeGround(net, { geos = null, bed = 0.12, slope = 0.55, pad = 
     const g = geos?.get(n.id);
     let r = 8;
     if (g) for (const lg of g.legs) if (lg.mouthL) r = Math.max(r, Math.hypot(lg.mouthL.x - n.x, lg.mouthL.z - n.z) + 3, Math.hypot(lg.mouthR.x - n.x, lg.mouthR.z - n.z) + 3);
+    // the junction's own road surface reaches its curb returns: the bed covers the whole outline (a wide avenue's corner
+    // used to leave the ground poking up through the pad, 2026-12-27 map roads)
+    if (g?.outline?.length) for (const p of g.outline) r = Math.max(r, Math.hypot(p.x - n.x, p.z - n.z) + 1.5);
     if (n.type === 'roundabout') r = Math.max(r, (n.r || 18) + 6);
     add({ x: n.x, z: n.z, y: n.y - bed, half: r, hx: 1, hz: 0, seg: 0, round: true });
   }

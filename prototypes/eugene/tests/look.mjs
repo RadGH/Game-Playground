@@ -31,7 +31,7 @@ const SPOTS = [
   { name: 'west-11th', how: 'photo', cam: aerialXZ(-4864, 699, 270, 120, 14) },
   { name: 'drive-west', how: 'photo', cam: aerialXZ(-9800, 650, 270, 420, 70) },
   { name: 'veneta', how: 'photo', cam: aerialXZ(-20947, 606, 180, 420, 120) },
-  { name: 'i5-gantry', how: 'photo', cam: aerialXZ(3330, -2500, 0, 260, 9, 5) },
+  { name: 'i5-gantry', how: 'gantry', near: [3255, -1200] },
   { name: 'traffic', how: 'photo', cam: aerialXZ(-150, 300, 140, 90, 8, 1), wait: 9000 },
   { name: 'train', how: 'train' },
   { name: 'map', how: 'ui', act: 'map', sel: '.eu-map canvas' },
@@ -42,6 +42,7 @@ const SPOTS = [
   { name: 'get-out', how: 'out' },
   { name: 'bridge-walk', how: 'walkto', at: [547, -320] },
   { name: 'night', how: 'night' },
+  { name: 'perf', how: 'perf' },
 ];
 const report = { tag, errors: [], shots: [], stats: {} };
 const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
@@ -75,6 +76,13 @@ async function run(dev, vp, mobile) {
         await settle(page, s.cam.tx, s.cam.tz, 400);
         await page.waitForTimeout(s.wait || 2500);         // trees and finished squares (traffic: cars to arrive)
         await shot(page, s.name, dev);
+        await page.evaluate(() => window.gameEye.app.setPhoto(null));
+      } else if (s.how === 'gantry') {
+        // a Road Kit gantry over the freeway near the spot: from the carriageway 70 m before it
+        await page.evaluate(([x, z]) => { const A = window.gameEye.app; A.act('play'); A.setPhoto({ tx: x, tz: z, ty: 0, x: x + 1, z: z + 1, y: 200 }); }, s.near);
+        await settle(page, s.near[0], s.near[1], 600); await page.waitForTimeout(1500);
+        const cam = await page.evaluate(([x, z]) => { const A = window.gameEye.app; let best = null; for (const sq of A.chunks.loaded.values()) for (const it of sq.items || []) if (it.type === 'gantry') { const d = Math.hypot(it.x - x, it.z - z); if (!best || d < best.d) best = { ...it, d }; } if (!best) return null; const h = best.h + Math.PI; return { tx: best.x + Math.cos(h) * 30, tz: best.z + Math.sin(h) * 30, ty: 6, rel: true, x: best.x - Math.cos(h) * 70, z: best.z - Math.sin(h) * 70, y: 10 }; }, s.near);
+        if (cam) { await page.evaluate(c => window.gameEye.app.setPhoto(c), cam); await page.waitForTimeout(1500); await shot(page, s.name, dev); } else report.errors.push('no gantry near ' + s.near);
         await page.evaluate(() => window.gameEye.app.setPhoto(null));
       } else if (s.how === 'train') {
         // above and beside the main line's train, looking at its locomotive (framed again just before the picture)
@@ -112,6 +120,19 @@ async function run(dev, vp, mobile) {
         await page.waitForFunction(() => !window.gameEye.state().travel, null, { timeout: 90000 });
         await page.keyboard.down('KeyW'); await page.waitForTimeout(1800); await page.keyboard.up('KeyW');
         await page.waitForTimeout(1500);
+        await shot(page, s.name, dev);
+      } else if (s.how === 'perf') {
+        // frame time while driving down 5th Avenue from the start for 25 s (phone: the CPU 4× slower, as a phone stand-in)
+        const cdp = dev === 'phone' ? await page.context().newCDPSession(page) : null;
+        await page.evaluate(() => { const A = window.gameEye.app; A.setPhoto(null); A.act('home'); });
+        await page.waitForFunction(() => !window.gameEye.state().travel, null, { timeout: 90000 }); await page.waitForTimeout(3000);
+        await page.evaluate(() => { const A = window.gameEye.app; if (!A.car.seated) A.car.session.enter(A.car.vehicles[0], 0); });
+        if (cdp) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+        await page.evaluate(() => { const F = window.__frames = []; let last = performance.now(); const tick = now => { F.push(now - last); last = now; if (F.length < 100000) requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+        await page.keyboard.down('KeyW'); await page.waitForTimeout(25000); await page.keyboard.up('KeyW');
+        st.perf = await page.evaluate(() => { const F = window.__frames.slice(5).sort((a, b) => a - b), q = p => +F[Math.min(F.length - 1, Math.floor(F.length * p))].toFixed(1); window.__frames.length = 100000; return { frames: F.length, median: q(0.5), p95: q(0.95), p99: q(0.99), worst: q(1), state: window.gameEye.state() }; });
+        console.log(dev, 'perf', JSON.stringify({ ...st.perf, state: undefined }));
+        if (cdp) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
         await shot(page, s.name, dev);
       } else if (s.how === 'night') {
         await page.evaluate(() => { const A = window.gameEye.app; A.settings.set('time', 0.95); A.setPhoto(null); });

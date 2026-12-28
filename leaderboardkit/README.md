@@ -156,5 +156,6 @@ This is a plain-language summary, not legal advice.
 
 ## History
 
+- **2026-12-28 (Far Wilds C3)** — on a phone (≤ 560 px) the join card stays a compact card in its own corner (at most 250 px / two thirds of the width, smaller words, "What's shared" on its own line under the two buttons) instead of spanning the screen over the play view.
 - **2026-12-28 (Claude, helper B of Dig and Haul R1)** — built; `POST /api/boards/forget`; the privacy page; Dig and Haul
   boards; Tower City and Girderfall moved onto it.

@@ -1,0 +1,233 @@
+{
+ "at": "2026-12-28T03:55:13.995Z",
+ "results": [
+  {
+   "device": "desktop",
+   "name": "opens: never asked, nothing waiting",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "device": "desktop",
+   "name": "a run before joining is kept on the device, not sent",
+   "ok": true,
+   "detail": "{\"rows\":0,\"waiting\":1}"
+  },
+  {
+   "device": "desktop",
+   "name": "the prompt sits in a corner, away from the middle",
+   "ok": true,
+   "detail": "{\"x\":1014,\"y\":718.5625,\"width\":340,\"height\":129.4375}"
+  },
+  {
+   "device": "desktop",
+   "name": "the prompt is not a window: the page still works behind it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "device": "desktop",
+   "name": "the d-pad reaches the prompt",
+   "ok": true,
+   "detail": "What's shared"
+  },
+  {
+   "device": "desktop",
+   "name": "Privacy & data opens with the Settings part inside",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "device": "desktop",
+   "name": "a rude name is refused in plain words",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "device": "desktop",
+   "name": "Join sends the kept run under the picked name",
+   "ok": true,
+   "detail": "{\"joined\":true,\"rows\":2,\"waiting\":0}"
+  },
+  {
+   "device": "desktop",
+   "name": "the board: the crowd, your row highlighted, verified marks",
+   "ok": true,
+   "detail": "{\"rows\":22,\"mine\":1,\"up\":true,\"ver\":3}"
+  },
+  {
+   "device": "desktop",
+   "name": "no sideways scroll with the board open",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "device": "desktop",
+   "name": "rank by Fewest lost",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "device": "desktop",
+   "name": "Verified only shows only verified rows",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "device": "desktop",
+   "name": "the arrows switch board",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "device": "desktop",
+   "name": "the d-pad stays inside the open board",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "device": "desktop",
+   "name": "B closes the board",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "device": "desktop",
+   "name": "the switch leaves the leaderboard",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "device": "desktop",
+   "name": "Remove my scores takes every run of yours off",
+   "ok": true,
+   "detail": "left 0"
+  },
+  {
+   "device": "desktop",
+   "name": "no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "device": "desktop",
+   "name": "no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "device": "phone",
+   "name": "opens: never asked, nothing waiting",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "device": "phone",
+   "name": "a run before joining is kept on the device, not sent",
+   "ok": true,
+   "detail": "{\"rows\":0,\"waiting\":1}"
+  },
+  {
+   "device": "phone",
+   "name": "the prompt sits in a corner, away from the middle",
+   "ok": true,
+   "detail": "{\"x\":10,\"y\":702.5625,\"width\":370,\"height\":129.4375}"
+  },
+  {
+   "device": "phone",
+   "name": "the prompt is not a window: the page still works behind it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "device": "phone",
+   "name": "the d-pad reaches the prompt",
+   "ok": true,
+   "detail": "What's shared"
+  },
+  {
+   "device": "phone",
+   "name": "Privacy & data opens with the Settings part inside",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "device": "phone",
+   "name": "a rude name is refused in plain words",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "device": "phone",
+   "name": "Join sends the kept run under the picked name",
+   "ok": true,
+   "detail": "{\"joined\":true,\"rows\":2,\"waiting\":0}"
+  },
+  {
+   "device": "phone",
+   "name": "the board: the crowd, your row highlighted, verified marks",
+   "ok": true,
+   "detail": "{\"rows\":22,\"mine\":1,\"up\":false,\"ver\":3}"
+  },
+  {
+   "device": "phone",
+   "name": "no sideways scroll with the board open",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "device": "phone",
+   "name": "rank by Fewest lost",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "device": "phone",
+   "name": "Verified only shows only verified rows",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "device": "phone",
+   "name": "the arrows switch board",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "device": "phone",
+   "name": "the d-pad stays inside the open board",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "device": "phone",
+   "name": "B closes the board",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "device": "phone",
+   "name": "the switch leaves the leaderboard",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "device": "phone",
+   "name": "Remove my scores takes every run of yours off",
+   "ok": true,
+   "detail": "left 0"
+  },
+  {
+   "device": "phone",
+   "name": "no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "device": "phone",
+   "name": "no console errors",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

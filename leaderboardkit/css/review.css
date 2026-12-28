@@ -1,0 +1,24 @@
+/* The Leaderboard Kit review page (not part of the kit). */
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--uk-bg); color: var(--uk-ink); font: 15px/1.45 var(--uk-font); min-height: 100vh; overflow-x: hidden; }
+.rv-main { max-width: 980px; margin: 0 auto; padding: 18px 16px calc(120px + var(--uk-safe-b, 0px)); display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 16px; }
+.rv-lede { grid-column: 1 / -1; margin: 0; color: var(--uk-dim); }
+.rv-card { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border-radius: var(--uk-radius); background: var(--uk-panel); border: 1px solid var(--uk-line); min-width: 0; }
+.rv-wide { grid-column: 1 / -1; }
+.rv-card h2 { margin: 0; font: 700 18px var(--uk-head); }
+.rv-card p { margin: 0; }
+.rv-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rv-pick { display: inline-flex; align-items: center; gap: 8px; color: var(--uk-dim); }
+.rv-pick select { min-height: 44px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--uk-line); background: var(--uk-bg); color: var(--uk-ink); font: 14px var(--uk-font); }
+.rv-out { color: var(--uk-dim); min-height: 1.4em; }
+.rv-state { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 0; }
+.rv-state dt { color: var(--uk-dim); }
+.rv-state dd { margin: 0; font-weight: 600; }
+.uk-btn[aria-pressed="true"] { border-color: var(--uk-bad); color: var(--uk-bad); }
+/* the practice board's own cells */
+.rv-dev { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.rv-dev li { display: grid; gap: 2px; padding: 10px 12px; border-radius: 11px; background: var(--uk-panel2); }
+.rv-dev small { color: var(--uk-dim); }
+.rv-dev b { font: 600 22px var(--uk-head); }
+.rv-dev em { font-style: normal; color: var(--uk-dim); font-size: 13px; }

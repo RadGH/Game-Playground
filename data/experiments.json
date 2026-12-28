@@ -636,6 +636,26 @@
       "statusNote": "new kit"
     },
     {
+      "id": "leaderboardkit",
+      "group": "systems",
+      "title": "Leaderboard Kit",
+      "href": "leaderboardkit/",
+      "folder": "leaderboardkit",
+      "summary": "One online leaderboard any game drops in, built on the shared boards: a designed board screen (switch boards, Global or This device, rank by each measure, Everyone or Verified only, your own row and how far to move up, sign in), joining by choice (a small card in a corner asks once with Join and Not now; until then nothing is sent and runs wait on the device), a Settings part (join or leave, your public name, Remove my scores) and Privacy & data in plain words. Controller, keys and touch. Review page with a practice board that never leaves the page. Dig and Haul, Tower City and Girderfall use it.",
+      "status": "done",
+      "date": "2026-12-28",
+      "isNew": true,
+      "tags": [
+        "ui",
+        "leaderboard",
+        "privacy",
+        "accounts",
+        "controller",
+        "review"
+      ],
+      "statusNote": "new kit"
+    },
+    {
       "id": "crowdkit",
       "group": "systems",
       "title": "Crowd Kit",

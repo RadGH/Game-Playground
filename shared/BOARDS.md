@@ -23,6 +23,15 @@ The server is rgs-api `/api/boards/*` (rads-game-server `api/src/boards.js`, mig
   `rgs.board.<game>.pending` (one per board, the better one, at most 8) and sent by `flush()` — at start, when the
   browser comes back online, and after a name is picked or the player signs in.
 
+## Joining by choice: use the Leaderboard Kit (2026-12-28)
+
+New games use `leaderboardkit/` (README there) on top of this file: nothing is sent until the player **joins** (a
+corner prompt asks once; Join is also on the board and in Settings), runs wait on the device until then, a Settings part
+(join / leave, name, **Remove my scores**) and Privacy & data. For it this file gained options, all optional:
+`hold()` (while true a run is kept: `{ held: true }`), `api` (a stand-in server), `better(a, b)` (which waiting run to
+keep), `maxPending`, `autoFlush`, `keyPrefix`; and `forget({ everywhere })` → `POST /api/boards/forget` (this
+device's entries and, signed in, the account's; one game or all), `clearPending()`.
+
 ## Use
 
 ```js

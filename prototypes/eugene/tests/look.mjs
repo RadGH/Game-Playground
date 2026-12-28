@@ -80,7 +80,7 @@ async function run(dev, vp, mobile) {
       } else if (s.how === 'gantry') {
         // a Road Kit gantry over the freeway near the spot: from the carriageway 70 m before it
         await page.evaluate(([x, z]) => { const A = window.gameEye.app; A.act('play'); A.setPhoto({ tx: x, tz: z, ty: 0, x: x + 1, z: z + 1, y: 200 }); }, s.near);
-        await settle(page, s.near[0], s.near[1], 600); await page.waitForTimeout(1500);
+        await settle(page, s.near[0], s.near[1], 400); await page.waitForTimeout(1500);
         const cam = await page.evaluate(([x, z]) => { const A = window.gameEye.app; let best = null; for (const sq of A.chunks.loaded.values()) for (const it of sq.items || []) if (it.type === 'gantry') { const d = Math.hypot(it.x - x, it.z - z); if (!best || d < best.d) best = { ...it, d }; } if (!best) return null; const h = best.h + Math.PI; return { tx: best.x + Math.cos(h) * 30, tz: best.z + Math.sin(h) * 30, ty: 6, rel: true, x: best.x - Math.cos(h) * 70, z: best.z - Math.sin(h) * 70, y: 10 }; }, s.near);
         if (cam) { await page.evaluate(c => window.gameEye.app.setPhoto(c), cam); await page.waitForTimeout(1500); await shot(page, s.name, dev); } else report.errors.push('no gantry near ' + s.near);
         await page.evaluate(() => window.gameEye.app.setPhoto(null));

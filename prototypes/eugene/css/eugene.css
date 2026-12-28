@@ -4,7 +4,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #10151b; col
 #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 #ui { position: fixed; inset: 0; pointer-events: none; }
 #ui > * { pointer-events: auto; }
-kbd { font: 600 11px 'Barlow', sans-serif; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); border-radius: 5px; padding: 1px 5px; margin-right: 6px; }
+kbd { font: 600 12px 'Barlow', sans-serif; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); border-radius: 5px; padding: 1px 5px; margin-right: 6px; }
 
 .eu-boot { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(circle at 50% 40%, #1f2c36, #0c1116); z-index: 50; text-align: center; }
 .eu-boot h1 { font: 700 44px 'Barlow Condensed', sans-serif; letter-spacing: .02em; margin: 0 0 10px; }
@@ -32,7 +32,11 @@ kbd { font: 600 11px 'Barlow', sans-serif; background: rgba(255,255,255,.14); bo
 body[data-mode="title"] .eu-drive, body[data-mode="title"] .uk-touch { display: none; }
 
 /* phones while driving: the seat chips give way to the road (Next seat stays on the touch buttons) */
-@media (max-width: 600px) { body.eu-seated .dk-seats { display: none; } body.eu-seated .dk-dash { transform: scale(0.86); transform-origin: top right; } }
+@media (max-width: 600px) { body.eu-seated .dk-seats, body.eu-seated .dk-state { display: none; } }
+/* Drive Kit's dash and prompt text at a readable size (12 px at least) */
+.dk-hud kbd, .dk-hud small, .dk-hud .dk-state small { font-size: 12px !important; }
+/* a window open: the HUD and the title card step back (nothing under a window's text or close button) */
+body.eu-under .eu-top, body.eu-under .eu-title, body.eu-under .eu-drive, body.eu-under .uk-touch { visibility: hidden; }
 /* a free camera for pictures: no HUD over them */
 body.eu-photo .eu-drive, body.eu-photo .uk-toasts { display: none; }
 /* toasts sit under the place pill, never on it */
@@ -41,8 +45,8 @@ body.eu-photo .eu-drive, body.eu-photo .uk-toasts { display: none; }
 /* the title card */
 .eu-title { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: flex-start; padding: 24px calc(24px + env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left)); background: linear-gradient(90deg, rgba(8,12,16,.72), rgba(8,12,16,.15) 60%, transparent); pointer-events: none; }
 .eu-title-card { pointer-events: auto; max-width: 430px; }
-.eu-kicker { margin: 0; color: #8fd8bd; font: 600 14px 'Barlow', sans-serif; letter-spacing: .14em; text-transform: uppercase; }
-.eu-title h1 { margin: 2px 0 6px; font: 700 64px/0.95 'Barlow Condensed', sans-serif; letter-spacing: .01em; text-shadow: 0 2px 18px rgba(0,0,0,.45); }
+.eu-kicker { margin: 0 0 8px; color: #8fd8bd; font: 600 14px 'Barlow', sans-serif; letter-spacing: .14em; text-transform: uppercase; }
+.eu-title h1 { margin: 0 0 8px; font: 700 64px/1.05 'Barlow Condensed', sans-serif; letter-spacing: .01em; text-shadow: 0 2px 18px rgba(0,0,0,.45); }
 .eu-sub { margin: 0 0 18px; font-size: 17px; line-height: 1.4; color: #dbe5ec; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
 .eu-title-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .eu-title-btns button { min-height: 48px; border-radius: 14px; border: 1px solid rgba(255,255,255,.18); background: rgba(22,30,38,.82); color: #eef3f7; font: 600 16px 'Barlow', sans-serif; cursor: pointer; position: relative; }
@@ -86,7 +90,7 @@ body.eu-photo .eu-drive, body.eu-photo .uk-toasts { display: none; }
 .eu-map-card b { font-size: 17px; } .eu-map-card span { color: #b8c6d2; font-size: 14px; }
 .eu-map-go { display: flex; gap: 8px; margin-top: 6px; }
 .eu-map-go button, .eu-rm-go button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--uk-line, #364352); background: var(--uk-panel2, #252e39); color: inherit; font: 600 14px 'Barlow', sans-serif; cursor: pointer; }
-.eu-map-credit { position: absolute; right: 10px; bottom: 6px; margin: 0; font-size: 11px; color: #e8eef2; text-shadow: 0 1px 3px #000; pointer-events: none; }
+.eu-map-credit { position: absolute; right: 10px; bottom: 6px; margin: 0; font-size: 12px; color: #e8eef2; text-shadow: 0 1px 3px #000; pointer-events: none; }
 
 /* the roadmap */
 .eu-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }

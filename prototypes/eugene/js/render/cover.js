@@ -49,7 +49,8 @@ export function createCover({ THREE, scene, chunks, wind = null, quality = 'medi
   const rows = coverRows(MIX.map((m, i) => ({ mix: GC.mixes[m], tone: [1, 1, 1], dens: DENS[i] })));
   const cover = createGroundCover({ quality, wind, rows, site, name: 'ground cover', scale: 0.9 });
   scene.add(cover.group);
-  let centre = null, on = true, pending = false;
+  let centre = null, on = true, lastNear = 0, lastAt = 0;
+  const readyNear = (x, z) => { let n = 0; for (const sq of chunks.loaded.values()) if (sq.state === 'ready' && sq.x0 < x + SPAN / 2 + 20 && sq.x0 + 512 > x - SPAN / 2 - 20 && sq.z0 < z + SPAN / 2 + 20 && sq.z0 + 512 > z - SPAN / 2 - 20) n++; return n; };
 
   function rebuild(cx, cz) {
     const t0 = performance.now();
@@ -88,7 +89,9 @@ export function createCover({ THREE, scene, chunks, wind = null, quality = 'medi
     get stats() { return cover.stats; },
     update(camera, x, z) {
       if (!on) return;
-      if ((!centre || Math.hypot(x - centre[0], z - centre[1]) > 40) && chunks.isReady(x, z, 200)) rebuild(x, z);
+      // again when a square near you finishes after the last map (its roads clear the grass off them)
+      const near = readyNear(x, z);
+      if (((!centre || Math.hypot(x - centre[0], z - centre[1]) > 40) && chunks.isReady(x, z, 200)) || (centre && near > lastNear && performance.now() - lastAt > 1000)) { rebuild(x, z); lastNear = near; lastAt = performance.now(); }
       cover.update(camera.position, camera);
     },
     setOn(v) { on = v; cover.group.visible = v; },

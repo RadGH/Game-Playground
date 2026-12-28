@@ -79,6 +79,8 @@ async function boot() {
   app.credits = createCredits({ game: 'eugene', made: 'Eugene Drive by Radley Sustaire, built with Claude. Roads, junctions, signals, signs, bridges and buildings are made by the playground\'s Road Kit from the map data; the car by the Drive Kit; the traveller by Tabard; trees by the Tree Kit; the river by the Water Kit. Map data © OpenStreetMap contributors (ODbL).' });
   app.reporter = createReporter({ game: 'eugene', context: () => ({ build: BUILD, state: eyeState(), settings: S.values, lag: lag.summary() }) });
   app.overlay = () => windows.count() > 0 || !!document.querySelector(SHARED_DIALOGS);
+  const syncUnder = () => document.body.classList.toggle('eu-under', app.overlay());
+  windows.onChange(syncUnder); new MutationObserver(syncUnder).observe(document.body, { childList: true });
   createPadNav({ root: () => document.getElementById('ui'), busy: () => app.mode === 'play' && !app.overlay(), back: () => windows.back() });
 
   // ---------------------------------------------------------------- the player: on foot and the car

@@ -2,7 +2,6 @@
 // simpler than the real one, grouped (simplified interchanges, wrong type of road, missing details, landmarks to render
 // later, other) with counts, open / fixed chips and a Go there for each. Data: data/roadmap.json (the bake adds its own
 // findings; looks add theirs).
-import { fmt } from '../../../../shared/format.js';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const GOAL = { done: 'Done', progress: 'In progress', planned: 'Planned' };
 const STATUS = { open: 'Open', fixed: 'Fixed', wontfix: "Won't fix" };
@@ -28,7 +27,7 @@ export function openRoadmap(app) {
         ${byCat.filter(c => c.items.length).map(c => `<section class="eu-rm-cat"><h3>${esc(c.label)} <em>${c.items.length}</em></h3><ul class="eu-rm">${c.items.map(p => `
           <li class="eu-rm-item is-${p.status}">
             <div class="eu-rm-text"><b>${esc(p.name)}</b><span>${esc(p.what)}</span>
-              <small>${STATUS[p.status] || p.status}${p.fixedIn ? ' in ' + esc(p.fixedIn) : ''}${p.note ? ' · ' + esc(p.note) : ''} · found ${esc(p.found)} by ${p.by === 'bake' ? 'the map check' : 'looking'}${p.latlon ? ` · ${fmt(p.latlon[0], { decimals: 4, group: false })}, ${fmt(p.latlon[1], { decimals: 4, group: false })}` : ''}</small></div>
+              <small>${STATUS[p.status] || p.status}${p.fixedIn ? ' in ' + esc(p.fixedIn) : ''}${p.note ? ' · ' + esc(p.note) : ''} · found ${esc(p.found)} by ${p.by === 'bake' ? 'the map check' : 'looking'}</small></div>
             <div class="eu-rm-go"><button type="button" class="eu-primary" data-go="${esc(p.id)}">Go there</button><button type="button" data-foot="${esc(p.id)}">On foot</button></div>
           </li>`).join('')}</ul></section>`).join('') || '<p class="eu-dim">Nothing here.</p>'}`;
       body.onclick = e => {

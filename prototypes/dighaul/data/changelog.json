@@ -2,6 +2,15 @@
   "game": "Dig and Haul",
   "entries": [
     {
+      "id": "2026-12-28-join-card-seen",
+      "date": "2026-12-28",
+      "title": "The leaderboard question, asked properly",
+      "items": [
+        "The small \"Join the leaderboard?\" card now shows on the title screen too, so you see it on a new phone or browser even if you are already signed in, without having to beat a best first.",
+        "It only counts as seen once it has really been on screen for a few seconds: if a window covered it or a game started before you could read it, it comes back next time. It never shows over a window."
+      ]
+    },
+    {
       "id": "r1-leaderboards",
       "date": "2026-12-28",
       "title": "Leaderboards: race to each HQ stage",

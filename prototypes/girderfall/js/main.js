@@ -79,6 +79,8 @@ async function boot() {
   const windows = app.windows = createWindows({ closeIcon: '×' });
   const toast = app.toast = createToasts();
   app.lbui = attachUi(app.lb, { windows, icon, hasIcon, toast, host: document.getElementById('ui'), place: 'top-right', tick: () => audio.tick() });
+  // (2026-12-28, owner: a signed-in player on a new browser never saw the join card) offered on the title / job list too
+  app.lbui.offer({ calm: () => (app.mode === 'title' || app.mode === 'jobs') && !app.replaying });
   const news = createWhatsNew({ url: new URL('../data/changelog.json', import.meta.url), key: 'girderfall' });
   const credits = createCredits({ game: 'girderfall', made: 'Girderfall by Radley Sustaire, built with Claude. Every building, texture and sound is made by code. Physics by Jolt Physics, drawn with three.js.', sounds: false });
   const reporter = createReporter({ game: 'girderfall', context: () => ({ build: BUILD, mode: app.mode, job: app.job?.level.id || null, sandbox: app.sandbox, spent: app.job?.kit.spent ?? 0, settings: app.save.settings, quality: view.quality, simMs: Math.round(app.simMs * 10) / 10, counts: app.counts || null, lag: lag.summary() }),

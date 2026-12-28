@@ -152,3 +152,86 @@ test('board columns: rank, name, the game\'s columns, the date; a phone leaves o
   assert.equal(gridColumns(cols, { narrow: true }), '40px minmax(0, 1fr) 70px');
   assert.equal(gridColumns([{ width: '70px', sub: true }, { width: '60px' }], { narrow: true }), '40px minmax(0, 1fr) 60px', 'a sub column moves under the name');
 });
+
+// ---------------------------------------------------------------- the join card is counted as asked only once SEEN
+// (2026-12-28, owner: signed in to Girderfall in a new browser, never saw the card, never joined. Causes: the card was
+// marked asked before it was on screen — a run starting took it away, or a window covered it — and it was offered only
+// on a held best run.) A tiny stand-in page: elements, a shade for open windows, a hit test, timers run by hand.
+function fakePage() {
+  let now = 0; const timers = [];
+  const page = { shade: false, cover: false };
+  const mk = tag => {
+    const el = { tagName: tag, children: [], parentNode: null, dataset: {}, attrs: {}, listeners: {}, _cls: new Set(),
+      classList: { add: c => el._cls.add(c), remove: c => el._cls.delete(c), contains: c => el._cls.has(c) },
+      set className(v) { el._cls = new Set(String(v).split(/\s+/).filter(Boolean)); }, get className() { return [...el._cls].join(' '); },
+      set innerHTML(v) { el._html = v; }, get innerHTML() { return el._html || ''; },
+      setAttribute(k, v) { el.attrs[k] = v; }, addEventListener(t, f) { el.listeners[t] = f; },
+      append(c) { c.parentNode = el; el.children.push(c); }, remove() { if (el.parentNode) { el.parentNode.children = el.parentNode.children.filter(x => x !== el); el.parentNode = null; } },
+      get isConnected() { let o = el; while (o.parentNode) o = o.parentNode; return o === body; },
+      contains: o => o === el, querySelector: () => null, querySelectorAll: () => [],
+      getBoundingClientRect: () => ({ left: 100, top: 100, width: 240, height: 120, right: 340, bottom: 220 }),
+    };
+    return el;
+  };
+  const body = mk('body');
+  globalThis.document = { body, createElement: mk, querySelector: sel => (page.shade && /uk-shade|uk-win/.test(sel) ? {} : null),
+    elementFromPoint: () => (page.cover ? body : body.children.find(c => c.tagName === 'aside') || body), head: { append() {} } };
+  globalThis.requestAnimationFrame = f => { f(); return 0; };
+  globalThis.setTimeout = (f, ms = 0) => { timers.push({ at: now + ms, f, every: 0 }); return timers.length; };
+  globalThis.setInterval = (f, ms) => { const t = { at: now + ms, f, every: ms }; timers.push(t); return t; };
+  globalThis.clearInterval = t => { if (t) t.dead = true; };
+  page.run = ms => { const end = now + ms; for (;;) { timers.sort((a, b) => a.at - b.at); const t = timers.find(x => !x.dead && x.at <= end); if (!t) break; now = t.at; if (t.every) t.at += t.every; else t.dead = true; t.f(); } now = end; };
+  page.card = () => body.children.find(c => c.tagName === 'aside') || null;
+  return page;
+}
+const realTimers = { setTimeout: globalThis.setTimeout, setInterval: globalThis.setInterval, clearInterval: globalThis.clearInterval };
+const restore = () => { Object.assign(globalThis, realTimers); delete globalThis.document; delete globalThis.requestAnimationFrame; };
+const { attachUi, SEEN_MS } = await import('../js/ui.js');
+const uiFor = (lb, o = {}) => attachUi(lb, { windows: { count: () => 0, open: () => null, find: () => null }, promptDelay: 900, ...o });
+
+test('join card: taken away before it was really seen, it is not counted as asked (it asks again)', async () => {
+  const { lb } = make(); const P = fakePage();
+  try {
+    const ui = uiFor(lb);
+    ui.ask(); P.run(900 + 1000);
+    assert.ok(P.card(), 'on screen'); assert.equal(lb.shouldAsk(), true, 'one second is not seen');
+    ui.hidePrompt(); P.run(400);
+    assert.equal(lb.shouldAsk(), true, 'hidden early: still to ask');
+    ui.ask(); P.run(900 + SEEN_MS + 300);
+    assert.equal(lb.shouldAsk(), false, 'seen for the full time: asked');
+  } finally { restore(); }
+});
+
+test('join card: covered by a window it is not counted; it waits while a window is open before it shows', async () => {
+  const { lb } = make(); const P = fakePage();
+  try {
+    const ui = uiFor(lb);
+    P.shade = true; ui.ask(); P.run(5000);
+    assert.equal(P.card(), null, 'never shown over an open window');
+    P.shade = false; P.run(900);
+    assert.ok(P.card(), 'shown once the window closed');
+    P.shade = true; P.run(SEEN_MS * 2);
+    assert.equal(lb.shouldAsk(), true, 'a window over it: not seen');
+    P.shade = false; P.cover = true; P.run(SEEN_MS * 2);
+    assert.equal(lb.shouldAsk(), true, 'something else drawn over it: not seen');
+    P.cover = false; P.run(SEEN_MS + 300);
+    assert.equal(lb.shouldAsk(), false, 'uncovered long enough: asked');
+  } finally { restore(); }
+});
+
+test('join card: a signed-in player on a fresh device is offered it on start, at a calm moment, without a best run', async () => {
+  const { api, lb } = make(); const P = fakePage();
+  try {
+    api.signIn('CraneQueen');
+    const ui = uiFor(lb);
+    let calm = false;
+    const offered = ui.offer({ calm: () => calm, delay: 2000 });
+    await lb.ready; await Promise.resolve();
+    P.run(6000); assert.equal(P.card(), null, 'not while the game is busy');
+    calm = true; P.run(1200);
+    await offered;
+    P.run(900); assert.ok(P.card(), 'offered at the first calm moment');
+    P.run(SEEN_MS + 300); assert.equal(lb.shouldAsk(), false);
+    assert.equal(lb.joined, false, 'offering never joins anyone');
+  } finally { restore(); }
+});

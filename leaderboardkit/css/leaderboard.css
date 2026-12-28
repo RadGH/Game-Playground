@@ -106,6 +106,8 @@
   .lb-prompt-btns .lb-mini { min-height: 40px; padding: 0 11px; font-size: 13.5px; flex: 1; }
   .lb-prompt-btns .lb-link { order: 3; flex-basis: 100%; min-height: 38px; text-align: left; font-size: 12.5px; }
 }
+/* inline (Far Wilds C4): the host places it (a column of corner cards); the card fills the host's width */
+.lb-prompt.lb-at-inline { position: relative; inset: auto; width: 100%; z-index: auto; }
 @media (prefers-reduced-motion: reduce) { .lb-prompt { transition: none; } }
 
 /* ---- the name window */

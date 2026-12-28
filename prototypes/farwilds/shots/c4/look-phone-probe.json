@@ -1,0 +1,43 @@
+{
+ "when": "2026-12-28T20:33:00.109Z",
+ "base": "http://localhost:8401",
+ "seed": "4242",
+ "results": [
+  {
+   "name": "maps: the arrow points where the hero faces (north up, east right) and turns clockwise on a right turn",
+   "ok": true,
+   "detail": "[[\"north\",0],[\"east\",90],[\"south\",180],[\"west\",270]]"
+  },
+  {
+   "name": "no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0 console errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "numbers": {
+  "mapHeadings": [
+   [
+    "north",
+    0
+   ],
+   [
+    "east",
+    90
+   ],
+   [
+    "south",
+    180
+   ],
+   [
+    "west",
+    270
+   ]
+  ]
+ },
+ "errors": []
+}

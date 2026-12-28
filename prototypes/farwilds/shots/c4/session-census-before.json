@@ -1,0 +1,321 @@
+{
+ "tag": "census-before",
+ "when": "2026-12-28T18:52:50.714Z",
+ "dungeons": 4,
+ "steps": [
+  {
+   "label": "start",
+   "median": 19.1,
+   "p90": 22.8,
+   "calls": 189,
+   "objects": 1868,
+   "visible": 1111,
+   "lights": 5,
+   "programs": 141,
+   "geometries": 779,
+   "textures": 60,
+   "sceneKids": 97,
+   "top": {
+    "clouds": 1,
+    "sky": 2,
+    "sun": 1,
+    "Object3D": 2,
+    "far": 6,
+    "water": 1,
+    "ground": 2,
+    "still": 1,
+    "towns": 1,
+    "tk-rain": 1,
+    "tk-snow": 1,
+    "trees": 1,
+    "spellkit": 1,
+    "Sprite": 65,
+    "knife-fan": 2,
+    "actor": 1,
+    "fw": 2,
+    "contact": 1,
+    "corruption": 1,
+    "blight": 1,
+    "Points": 1,
+    "entrance": 2
+   },
+   "plates": 0,
+   "units": 1,
+   "actors": null,
+   "heapMB": 75.6,
+   "domNodes": 1025,
+   "listeners": 295,
+   "minutes": 0.2
+  },
+  {
+   "label": "half",
+   "median": 22.9,
+   "p90": 27.8,
+   "calls": 207,
+   "objects": 1977,
+   "visible": 1217,
+   "lights": 5,
+   "programs": 226,
+   "geometries": 1084,
+   "textures": 167,
+   "sceneKids": 101,
+   "top": {
+    "clouds": 1,
+    "sky": 2,
+    "sun": 1,
+    "Object3D": 2,
+    "far": 6,
+    "water": 1,
+    "ground": 2,
+    "still": 1,
+    "towns": 1,
+    "tk-rain": 1,
+    "tk-snow": 1,
+    "trees": 1,
+    "spellkit": 1,
+    "Sprite": 65,
+    "knife-fan": 2,
+    "actor": 1,
+    "fw": 2,
+    "contact": 1,
+    "corruption": 1,
+    "blight": 1,
+    "Points": 1,
+    "entrance": 6
+   },
+   "plates": 0,
+   "units": 1,
+   "actors": null,
+   "heapMB": 93.7,
+   "domNodes": 1072,
+   "listeners": 313,
+   "minutes": 1.6
+  },
+  {
+   "label": "end",
+   "median": 26.6,
+   "p90": 30.2,
+   "calls": 206,
+   "objects": 2050,
+   "visible": 1289,
+   "lights": 5,
+   "programs": 240,
+   "geometries": 1211,
+   "textures": 243,
+   "sceneKids": 102,
+   "top": {
+    "clouds": 1,
+    "sky": 2,
+    "sun": 1,
+    "Object3D": 2,
+    "far": 6,
+    "water": 1,
+    "ground": 2,
+    "still": 1,
+    "towns": 1,
+    "tk-rain": 1,
+    "tk-snow": 1,
+    "trees": 1,
+    "spellkit": 1,
+    "Sprite": 65,
+    "knife-fan": 2,
+    "actor": 1,
+    "fw": 2,
+    "contact": 1,
+    "corruption": 1,
+    "blight": 1,
+    "Points": 1,
+    "entrance": 7
+   },
+   "plates": 0,
+   "units": 1,
+   "actors": null,
+   "heapMB": 99.1,
+   "domNodes": 1081,
+   "listeners": 325,
+   "minutes": 3
+  }
+ ],
+ "errors": [],
+ "verdict": {
+  "frame": {
+   "start": 19.1,
+   "end": 26.6,
+   "ok": false
+  },
+  "geometries": {
+   "start": 779,
+   "end": 1211
+  },
+  "textures": {
+   "start": 60,
+   "end": 243
+  },
+  "programs": {
+   "start": 141,
+   "end": 240
+  },
+  "objects": {
+   "start": 1868,
+   "end": 2050
+  },
+  "lights": {
+   "start": 5,
+   "end": 5
+  },
+  "heapMB": {
+   "start": 75.6,
+   "end": 99.1
+  },
+  "domNodes": {
+   "start": 1025,
+   "end": 1081
+  },
+  "listeners": {
+   "start": 295,
+   "end": 325
+  }
+ },
+ "grew": {
+  "geo": [
+   [
+    122,
+    "vendor/three/addons/loaders/GLTFLoader.js:4863:14 < async Promise.all (index 0) < async Promise.all (index 0)"
+   ],
+   [
+    117,
+    "new CapsuleGeometry (vendor/three/three.core.js:30211:8) < standin (prototypes/oathwild/js/client/render/actors.js:85:31) < makeActor (prototypes/oathwild/js/client/render/actors.js:232:54)"
+   ],
+   [
+    117,
+    "new SphereGeometry (vendor/three/three.core.js:36962:8) < standin (prototypes/oathwild/js/client/render/actors.js:86:31) < makeActor (prototypes/oathwild/js/client/render/actors.js:232:54)"
+   ],
+   [
+    43,
+    "new PolyhedronGeometry (vendor/three/three.core.js:30826:8) < new IcosahedronGeometry (vendor/three/three.core.js:35983:3) < rockCore (highdef-3d/js/kit/rocks.js:539:11)"
+   ],
+   [
+    41,
+    "Buf.geometry (treekit/js/build.js:86:7) < Module.buildStoryTree (treekit/js/build.js:987:23) < shapeOf (realmkit/js/trees3d.js:173:20)"
+   ],
+   [
+    35,
+    "meshFor (realmkit/js/detail3d.js:154:62) < rebuild (realmkit/js/detail3d.js:211:59) < Object.update (realmkit/js/detail3d.js:298:121)"
+   ],
+   [
+    34,
+    "MeshBuilder.build (highdef-3d/js/kit/rocks.js:241:7) < propGeometry (biomekit/js/props/index.js:37:18) < buildProps (biomekit/js/build.js:290:15)"
+   ],
+   [
+    20,
+    "buildTufts (treekit/js/tufts.js:246:7) < Module.buildStoryTree (treekit/js/build.js:971:89) < shapeOf (realmkit/js/trees3d.js:173:20)"
+   ],
+   [
+    17,
+    "BufferGeometry.copy (vendor/three/three.core.js:19754:9) < BufferGeometry.clone (vendor/three/three.core.js:19708:33) < new Instances (faunakit/js/draw.js:97:35)"
+   ],
+   [
+    11,
+    "buildTufts (treekit/js/tufts.js:246:7) < Module.buildStoryTree (treekit/js/build.js:974:15) < shapeOf (realmkit/js/trees3d.js:173:20)"
+   ],
+   [
+    11,
+    "BufferGeometry.copy (vendor/three/three.core.js:19754:9) < BufferGeometry.clone (vendor/three/three.core.js:19708:33) < Object.instancePieces (dungeonkit/js/art.js:125:36)"
+   ],
+   [
+    11,
+    "new PolyhedronGeometry (vendor/three/three.core.js:30826:8) < IcosahedronGeometry (vendor/three/three.core.js:35983:3) < rockCore (highdef-3d/js/kit/rocks.js:539:11)"
+   ],
+   [
+    9,
+    "MeshBuilder.build (highdef-3d/js/kit/rocks.js:241:7) < buildGroundDetail (highdef-3d/js/kit/rocks.js:1406:22) < propGeometry (biomekit/js/props/index.js:31:49)"
+   ],
+   [
+    8,
+    "MeshBuilder.build (highdef-3d/js/kit/rocks.js:241:7) < propGeometry (biomekit/js/props/index.js:37:18) < meshFor (realmkit/js/detail3d.js:151:89)"
+   ],
+   [
+    7,
+    "toGeometry (biomekit/js/smallprops.js:189:5) < forageGeometry (biomekit/js/forage.js:156:19) < rebuild (prototypes/farwilds/js/client/gather.js:59:30)"
+   ],
+   [
+    5,
+    "new CylinderGeometry (vendor/three/three.core.js:30462:8) < entranceMesh (prototypes/farwilds/js/client/dungeon.js:83:33) < showEntrances (prototypes/farwilds/js/client/dungeon.js:93:60)"
+   ],
+   [
+    5,
+    "MeshBuilder.build (highdef-3d/js/kit/rocks.js:241:7) < buildProp (highdef-3d/js/kit/rocks.js:1264:22) < propGeometry (biomekit/js/props/index.js:30:47)"
+   ],
+   [
+    3,
+    "Buf.geometry (treekit/js/build.js:86:7) < Module.buildStoryTree (treekit/js/build.js:987:65) < shapeOf (realmkit/js/trees3d.js:173:20)"
+   ],
+   [
+    3,
+    "BufferGeometry.copy (vendor/three/three.core.js:19754:9) < BufferGeometry.clone (vendor/three/three.core.js:19708:33) < napeFlare (avatar-3d/tabard/js/hat-nape.js:35:17)"
+   ],
+   [
+    3,
+    "MeshBuilder.build (highdef-3d/js/kit/rocks.js:241:7) < buildRock (highdef-3d/js/kit/rocks.js:748:22) < propGeometry (biomekit/js/props/index.js:29:41)"
+   ],
+   [
+    3,
+    "BufferGeometry.copy (vendor/three/three.core.js:19754:9) < BufferGeometry.clone (vendor/three/three.core.js:19708:33) < drapeHem (avatar-3d/tabard/js/hat-nape.js:142:18)"
+   ],
+   [
+    3,
+    "new TubeGeometry (vendor/three/three.core.js:37502:8) < bow (prototypes/grimring/js/render/weapons.js:83:16) < Object.makeWeapon (prototypes/grimring/js/render/weapons.js:111:13)"
+   ],
+   [
+    3,
+    "new CylinderGeometry (vendor/three/three.core.js:30462:8) < bow (prototypes/grimring/js/render/weapons.js:84:23) < Object.makeWeapon (prototypes/grimring/js/render/weapons.js:111:13)"
+   ],
+   [
+    3,
+    "new CylinderGeometry (vendor/three/three.core.js:30462:8) < bow (prototypes/grimring/js/render/weapons.js:85:39) < Object.makeWeapon (prototypes/grimring/js/render/weapons.js:111:13)"
+   ],
+   [
+    2,
+    "new CylinderGeometry (vendor/three/three.core.js:30462:8) < entranceMesh (prototypes/farwilds/js/client/dungeon.js:75:35) < showEntrances (prototypes/farwilds/js/client/dungeon.js:93:60)"
+   ],
+   [
+    1,
+    "new BoxGeometry (vendor/three/three.core.js:29896:8) < entranceMesh (prototypes/farwilds/js/client/dungeon.js:77:35) < showEntrances (prototypes/farwilds/js/client/dungeon.js:93:60)"
+   ],
+   [
+    1,
+    "new PlaneGeometry (vendor/three/three.core.js:36403:8) < entranceMesh (prototypes/farwilds/js/client/dungeon.js:78:35) < showEntrances (prototypes/farwilds/js/client/dungeon.js:93:60)"
+   ],
+   [
+    1,
+    "geometryFrom (faunakit/js/material.js:153:5) < critterGeometry (faunakit/js/draw.js:27:77) < Module.makeCritterOne (faunakit/js/draw.js:299:30)"
+   ],
+   [
+    1,
+    "geometryFrom (faunakit/js/material.js:153:5) < birdGeometry (faunakit/js/draw.js:22:74) < Module.makeBird (faunakit/js/draw.js:177:30)"
+   ]
+  ],
+  "tex": [
+   [
+    44,
+    "Skeleton.computeBoneTexture (vendor/three/three.core.js:25196:27) < draw (realmkit/js/view.js:202:14)"
+   ],
+   [
+    43,
+    "Skeleton.computeBoneTexture (vendor/three/three.core.js:25196:27)"
+   ],
+   [
+    39,
+    "onLoad (vendor/three/addons/loaders/GLTFLoader.js:3390:27) < vendor/three/three.core.js:50480:18"
+   ],
+   [
+    31,
+    "Skeleton.computeBoneTexture (vendor/three/three.core.js:25196:27) < Object.render (prototypes/farwilds/js/client/dungeon.js:480:7)"
+   ],
+   [
+    2,
+    "new CanvasTexture (vendor/three/three.core.js:29517:20) < paintTexture (faunakit/js/paint.js:84:15) < faunaMaterial (faunakit/js/material.js:112:49)"
+   ]
+  ]
+ }
+}

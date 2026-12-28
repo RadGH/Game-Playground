@@ -1,0 +1,604 @@
+{
+ "tag": "census-fix2",
+ "when": "2026-12-28T19:10:49.515Z",
+ "dungeons": 3,
+ "steps": [
+  {
+   "label": "start",
+   "median": 19.7,
+   "p90": 38.9,
+   "calls": 189,
+   "objects": 1868,
+   "visible": 1111,
+   "lights": 5,
+   "programs": 140,
+   "geometries": 783,
+   "textures": 59,
+   "sceneKids": 97,
+   "top": {
+    "clouds": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 1
+    },
+    "sky": {
+     "n": 2,
+     "objects": 2,
+     "drawn": 1
+    },
+    "sun": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "Object3D": {
+     "n": 2,
+     "objects": 2,
+     "drawn": 0
+    },
+    "far": {
+     "n": 6,
+     "objects": 129,
+     "drawn": 12
+    },
+    "water": {
+     "n": 1,
+     "objects": 40,
+     "drawn": 39
+    },
+    "ground": {
+     "n": 2,
+     "objects": 932,
+     "drawn": 701
+    },
+    "still": {
+     "n": 1,
+     "objects": 142,
+     "drawn": 84
+    },
+    "towns": {
+     "n": 1,
+     "objects": 30,
+     "drawn": 24
+    },
+    "tk-rain": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "tk-snow": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "trees": {
+     "n": 1,
+     "objects": 26,
+     "drawn": 24
+    },
+    "spellkit": {
+     "n": 1,
+     "objects": 374,
+     "drawn": 0
+    },
+    "Sprite": {
+     "n": 65,
+     "objects": 65,
+     "drawn": 1
+    },
+    "knife-fan": {
+     "n": 2,
+     "objects": 2,
+     "drawn": 2
+    },
+    "actor": {
+     "n": 1,
+     "objects": 90,
+     "drawn": 11
+    },
+    "fw": {
+     "n": 2,
+     "objects": 2,
+     "drawn": 0
+    },
+    "contact": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 1
+    },
+    "corruption": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "blight": {
+     "n": 1,
+     "objects": 4,
+     "drawn": 0
+    },
+    "Points": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "entrance": {
+     "n": 2,
+     "objects": 20,
+     "drawn": 8
+    }
+   },
+   "plates": 0,
+   "units": 1,
+   "actors": null,
+   "heapMB": 75.2,
+   "domNodes": 1062,
+   "listeners": 297,
+   "minutes": 0.2
+  },
+  {
+   "label": "half",
+   "median": 19.4,
+   "p90": 22.7,
+   "calls": 190,
+   "objects": 1915,
+   "visible": 1127,
+   "lights": 5,
+   "programs": 220,
+   "geometries": 1025,
+   "textures": 106,
+   "sceneKids": 97,
+   "top": {
+    "clouds": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 1
+    },
+    "sky": {
+     "n": 2,
+     "objects": 2,
+     "drawn": 1
+    },
+    "sun": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "Object3D": {
+     "n": 2,
+     "objects": 2,
+     "drawn": 0
+    },
+    "far": {
+     "n": 6,
+     "objects": 154,
+     "drawn": 12
+    },
+    "water": {
+     "n": 1,
+     "objects": 40,
+     "drawn": 39
+    },
+    "ground": {
+     "n": 2,
+     "objects": 934,
+     "drawn": 701
+    },
+    "still": {
+     "n": 1,
+     "objects": 142,
+     "drawn": 84
+    },
+    "towns": {
+     "n": 1,
+     "objects": 30,
+     "drawn": 24
+    },
+    "tk-rain": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "tk-snow": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "trees": {
+     "n": 1,
+     "objects": 46,
+     "drawn": 24
+    },
+    "spellkit": {
+     "n": 1,
+     "objects": 374,
+     "drawn": 0
+    },
+    "Sprite": {
+     "n": 65,
+     "objects": 65,
+     "drawn": 1
+    },
+    "knife-fan": {
+     "n": 2,
+     "objects": 2,
+     "drawn": 2
+    },
+    "actor": {
+     "n": 1,
+     "objects": 90,
+     "drawn": 11
+    },
+    "fw": {
+     "n": 2,
+     "objects": 2,
+     "drawn": 1
+    },
+    "contact": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 1
+    },
+    "corruption": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "blight": {
+     "n": 1,
+     "objects": 4,
+     "drawn": 0
+    },
+    "Points": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "entrance": {
+     "n": 2,
+     "objects": 20,
+     "drawn": 8
+    }
+   },
+   "plates": 0,
+   "units": 1,
+   "actors": null,
+   "heapMB": 88.1,
+   "domNodes": 1092,
+   "listeners": 301,
+   "minutes": 1
+  },
+  {
+   "label": "end",
+   "median": 19.9,
+   "p90": 21.9,
+   "calls": 195,
+   "objects": 1995,
+   "visible": 1138,
+   "lights": 5,
+   "programs": 231,
+   "geometries": 1139,
+   "textures": 143,
+   "sceneKids": 96,
+   "top": {
+    "clouds": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 1
+    },
+    "sky": {
+     "n": 2,
+     "objects": 2,
+     "drawn": 1
+    },
+    "sun": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "Object3D": {
+     "n": 2,
+     "objects": 2,
+     "drawn": 0
+    },
+    "far": {
+     "n": 6,
+     "objects": 186,
+     "drawn": 12
+    },
+    "water": {
+     "n": 1,
+     "objects": 40,
+     "drawn": 39
+    },
+    "ground": {
+     "n": 2,
+     "objects": 951,
+     "drawn": 701
+    },
+    "still": {
+     "n": 1,
+     "objects": 142,
+     "drawn": 84
+    },
+    "towns": {
+     "n": 1,
+     "objects": 30,
+     "drawn": 24
+    },
+    "tk-rain": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "tk-snow": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "trees": {
+     "n": 1,
+     "objects": 87,
+     "drawn": 24
+    },
+    "spellkit": {
+     "n": 1,
+     "objects": 374,
+     "drawn": 0
+    },
+    "Sprite": {
+     "n": 65,
+     "objects": 65,
+     "drawn": 1
+    },
+    "knife-fan": {
+     "n": 2,
+     "objects": 2,
+     "drawn": 2
+    },
+    "actor": {
+     "n": 1,
+     "objects": 90,
+     "drawn": 11
+    },
+    "fw": {
+     "n": 2,
+     "objects": 2,
+     "drawn": 1
+    },
+    "contact": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 1
+    },
+    "corruption": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "blight": {
+     "n": 1,
+     "objects": 4,
+     "drawn": 0
+    },
+    "Points": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "entrance": {
+     "n": 1,
+     "objects": 10,
+     "drawn": 8
+    }
+   },
+   "plates": 0,
+   "units": 1,
+   "actors": null,
+   "heapMB": 96.1,
+   "domNodes": 1120,
+   "listeners": 327,
+   "minutes": 2.5
+  }
+ ],
+ "errors": [],
+ "verdict": {
+  "frame": {
+   "start": 19.7,
+   "end": 19.9,
+   "ok": true
+  },
+  "geometries": {
+   "start": 783,
+   "end": 1139
+  },
+  "textures": {
+   "start": 59,
+   "end": 143
+  },
+  "programs": {
+   "start": 140,
+   "end": 231
+  },
+  "objects": {
+   "start": 1868,
+   "end": 1995
+  },
+  "lights": {
+   "start": 5,
+   "end": 5
+  },
+  "heapMB": {
+   "start": 75.2,
+   "end": 96.1
+  },
+  "domNodes": {
+   "start": 1062,
+   "end": 1120
+  },
+  "listeners": {
+   "start": 297,
+   "end": 327
+  }
+ },
+ "topGrew": [
+  [
+   "far",
+   {
+    "n": 6,
+    "objects": 129,
+    "drawn": 12
+   },
+   {
+    "n": 6,
+    "objects": 186,
+    "drawn": 12
+   }
+  ],
+  [
+   "ground",
+   {
+    "n": 2,
+    "objects": 932,
+    "drawn": 701
+   },
+   {
+    "n": 2,
+    "objects": 951,
+    "drawn": 701
+   }
+  ],
+  [
+   "trees",
+   {
+    "n": 1,
+    "objects": 26,
+    "drawn": 24
+   },
+   {
+    "n": 1,
+    "objects": 87,
+    "drawn": 24
+   }
+  ],
+  [
+   "fw",
+   {
+    "n": 2,
+    "objects": 2,
+    "drawn": 0
+   },
+   {
+    "n": 2,
+    "objects": 2,
+    "drawn": 1
+   }
+  ],
+  [
+   "entrance",
+   {
+    "n": 2,
+    "objects": 20,
+    "drawn": 8
+   },
+   {
+    "n": 1,
+    "objects": 10,
+    "drawn": 8
+   }
+  ]
+ ],
+ "grew": {
+  "geo": [
+   [
+    122,
+    "vendor/three/addons/loaders/GLTFLoader.js:4863:14 < async Promise.all (index 0) < async Promise.all (index 0)"
+   ],
+   [
+    39,
+    "new PolyhedronGeometry (vendor/three/three.core.js:30826:8) < new IcosahedronGeometry (vendor/three/three.core.js:35983:3) < rockCore (highdef-3d/js/kit/rocks.js:539:11)"
+   ],
+   [
+    34,
+    "MeshBuilder.build (highdef-3d/js/kit/rocks.js:241:7) < propGeometry (biomekit/js/props/index.js:37:18) < buildProps (biomekit/js/build.js:290:15)"
+   ],
+   [
+    30,
+    "Buf.geometry (treekit/js/build.js:86:7) < Module.buildStoryTree (treekit/js/build.js:987:23) < shapeOf (realmkit/js/trees3d.js:173:20)"
+   ],
+   [
+    19,
+    "meshFor (realmkit/js/detail3d.js:154:62) < rebuild (realmkit/js/detail3d.js:211:59) < Object.update (realmkit/js/detail3d.js:300:121)"
+   ],
+   [
+    14,
+    "buildTufts (treekit/js/tufts.js:246:7) < Module.buildStoryTree (treekit/js/build.js:971:89) < shapeOf (realmkit/js/trees3d.js:173:20)"
+   ],
+   [
+    11,
+    "new PolyhedronGeometry (vendor/three/three.core.js:30826:8) < IcosahedronGeometry (vendor/three/three.core.js:35983:3) < rockCore (highdef-3d/js/kit/rocks.js:539:11)"
+   ],
+   [
+    9,
+    "buildTufts (treekit/js/tufts.js:246:7) < Module.buildStoryTree (treekit/js/build.js:974:15) < shapeOf (realmkit/js/trees3d.js:173:20)"
+   ],
+   [
+    7,
+    "MeshBuilder.build (highdef-3d/js/kit/rocks.js:241:7) < buildGroundDetail (highdef-3d/js/kit/rocks.js:1406:22) < propGeometry (biomekit/js/props/index.js:31:49)"
+   ],
+   [
+    5,
+    "toGeometry (biomekit/js/smallprops.js:189:5) < forageGeometry (biomekit/js/forage.js:156:19) < rebuild (prototypes/farwilds/js/client/gather.js:59:30)"
+   ],
+   [
+    4,
+    "MeshBuilder.build (highdef-3d/js/kit/rocks.js:241:7) < buildProp (highdef-3d/js/kit/rocks.js:1264:22) < propGeometry (biomekit/js/props/index.js:30:47)"
+   ],
+   [
+    3,
+    "Buf.geometry (treekit/js/build.js:86:7) < Module.buildStoryTree (treekit/js/build.js:987:65) < shapeOf (realmkit/js/trees3d.js:173:20)"
+   ],
+   [
+    3,
+    "BufferGeometry.copy (vendor/three/three.core.js:19754:9) < BufferGeometry.clone (vendor/three/three.core.js:19708:33) < napeFlare (avatar-3d/tabard/js/hat-nape.js:35:17)"
+   ],
+   [
+    3,
+    "MeshBuilder.build (highdef-3d/js/kit/rocks.js:241:7) < buildRock (highdef-3d/js/kit/rocks.js:748:22) < propGeometry (biomekit/js/props/index.js:29:41)"
+   ],
+   [
+    3,
+    "BufferGeometry.copy (vendor/three/three.core.js:19754:9) < BufferGeometry.clone (vendor/three/three.core.js:19708:33) < drapeHem (avatar-3d/tabard/js/hat-nape.js:142:18)"
+   ],
+   [
+    2,
+    "MeshBuilder.build (highdef-3d/js/kit/rocks.js:241:7) < propGeometry (biomekit/js/props/index.js:37:18) < meshFor (realmkit/js/detail3d.js:151:89)"
+   ],
+   [
+    1,
+    "geometryFrom (faunakit/js/material.js:153:5) < critterGeometry (faunakit/js/draw.js:27:77) < Module.makeCritterOne (faunakit/js/draw.js:299:30)"
+   ],
+   [
+    1,
+    "geometryFrom (faunakit/js/material.js:153:5) < birdGeometry (faunakit/js/draw.js:22:74) < Module.makeBird (faunakit/js/draw.js:177:30)"
+   ]
+  ],
+  "tex": [
+   [
+    39,
+    "onLoad (vendor/three/addons/loaders/GLTFLoader.js:3390:27) < vendor/three/three.core.js:50480:18"
+   ],
+   [
+    15,
+    "Skeleton.computeBoneTexture (vendor/three/three.core.js:25196:27)"
+   ],
+   [
+    7,
+    "Skeleton.computeBoneTexture (vendor/three/three.core.js:25196:27) < draw (realmkit/js/view.js:202:14)"
+   ],
+   [
+    2,
+    "new CanvasTexture (vendor/three/three.core.js:29517:20) < paintTexture (faunakit/js/paint.js:84:15) < faunaMaterial (faunakit/js/material.js:112:49)"
+   ]
+  ]
+ }
+}

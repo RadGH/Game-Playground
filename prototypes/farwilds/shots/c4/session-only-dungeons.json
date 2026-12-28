@@ -1,0 +1,484 @@
+{
+ "tag": "only-dungeons",
+ "when": "2026-12-28T19:03:07.677Z",
+ "dungeons": 3,
+ "steps": [
+  {
+   "label": "start",
+   "median": 18.1,
+   "p90": 20.9,
+   "calls": 189,
+   "objects": 1868,
+   "visible": 1111,
+   "lights": 5,
+   "programs": 141,
+   "geometries": 782,
+   "textures": 64,
+   "sceneKids": 97,
+   "top": {
+    "clouds": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 1
+    },
+    "sky": {
+     "n": 2,
+     "objects": 2,
+     "drawn": 1
+    },
+    "sun": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "Object3D": {
+     "n": 2,
+     "objects": 2,
+     "drawn": 0
+    },
+    "far": {
+     "n": 6,
+     "objects": 129,
+     "drawn": 12
+    },
+    "water": {
+     "n": 1,
+     "objects": 40,
+     "drawn": 39
+    },
+    "ground": {
+     "n": 2,
+     "objects": 932,
+     "drawn": 701
+    },
+    "still": {
+     "n": 1,
+     "objects": 142,
+     "drawn": 84
+    },
+    "towns": {
+     "n": 1,
+     "objects": 30,
+     "drawn": 24
+    },
+    "tk-rain": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "tk-snow": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "trees": {
+     "n": 1,
+     "objects": 26,
+     "drawn": 24
+    },
+    "spellkit": {
+     "n": 1,
+     "objects": 374,
+     "drawn": 0
+    },
+    "Sprite": {
+     "n": 65,
+     "objects": 65,
+     "drawn": 1
+    },
+    "knife-fan": {
+     "n": 2,
+     "objects": 2,
+     "drawn": 2
+    },
+    "actor": {
+     "n": 1,
+     "objects": 90,
+     "drawn": 11
+    },
+    "fw": {
+     "n": 2,
+     "objects": 2,
+     "drawn": 0
+    },
+    "contact": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 1
+    },
+    "corruption": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "blight": {
+     "n": 1,
+     "objects": 4,
+     "drawn": 0
+    },
+    "Points": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "entrance": {
+     "n": 2,
+     "objects": 20,
+     "drawn": 8
+    }
+   },
+   "plates": 0,
+   "units": 1,
+   "actors": null,
+   "heapMB": 75,
+   "domNodes": 1028,
+   "listeners": 293,
+   "minutes": 0.1
+  },
+  {
+   "label": "half",
+   "median": 18.7,
+   "p90": 21,
+   "calls": 189,
+   "objects": 1890,
+   "visible": 1133,
+   "lights": 5,
+   "programs": 217,
+   "geometries": 992,
+   "textures": 115,
+   "sceneKids": 97,
+   "top": {
+    "clouds": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 1
+    },
+    "sky": {
+     "n": 2,
+     "objects": 2,
+     "drawn": 1
+    },
+    "sun": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "Object3D": {
+     "n": 2,
+     "objects": 2,
+     "drawn": 0
+    },
+    "far": {
+     "n": 6,
+     "objects": 129,
+     "drawn": 12
+    },
+    "water": {
+     "n": 1,
+     "objects": 40,
+     "drawn": 39
+    },
+    "ground": {
+     "n": 2,
+     "objects": 934,
+     "drawn": 703
+    },
+    "still": {
+     "n": 1,
+     "objects": 142,
+     "drawn": 84
+    },
+    "towns": {
+     "n": 1,
+     "objects": 30,
+     "drawn": 24
+    },
+    "tk-rain": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "tk-snow": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "trees": {
+     "n": 1,
+     "objects": 46,
+     "drawn": 44
+    },
+    "spellkit": {
+     "n": 1,
+     "objects": 374,
+     "drawn": 0
+    },
+    "Sprite": {
+     "n": 65,
+     "objects": 65,
+     "drawn": 1
+    },
+    "knife-fan": {
+     "n": 2,
+     "objects": 2,
+     "drawn": 2
+    },
+    "actor": {
+     "n": 1,
+     "objects": 90,
+     "drawn": 11
+    },
+    "fw": {
+     "n": 2,
+     "objects": 2,
+     "drawn": 0
+    },
+    "contact": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 1
+    },
+    "corruption": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "blight": {
+     "n": 1,
+     "objects": 4,
+     "drawn": 0
+    },
+    "Points": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "entrance": {
+     "n": 2,
+     "objects": 20,
+     "drawn": 8
+    }
+   },
+   "plates": 0,
+   "units": 1,
+   "actors": null,
+   "heapMB": 83.3,
+   "domNodes": 1045,
+   "listeners": 293,
+   "minutes": 0.6
+  },
+  {
+   "label": "end",
+   "median": 19.2,
+   "p90": 21.2,
+   "calls": 189,
+   "objects": 1914,
+   "visible": 1154,
+   "lights": 5,
+   "programs": 223,
+   "geometries": 1062,
+   "textures": 140,
+   "sceneKids": 100,
+   "top": {
+    "clouds": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 1
+    },
+    "sky": {
+     "n": 2,
+     "objects": 2,
+     "drawn": 1
+    },
+    "sun": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "Object3D": {
+     "n": 2,
+     "objects": 2,
+     "drawn": 0
+    },
+    "far": {
+     "n": 6,
+     "objects": 129,
+     "drawn": 12
+    },
+    "water": {
+     "n": 1,
+     "objects": 40,
+     "drawn": 39
+    },
+    "ground": {
+     "n": 2,
+     "objects": 934,
+     "drawn": 703
+    },
+    "still": {
+     "n": 1,
+     "objects": 142,
+     "drawn": 84
+    },
+    "towns": {
+     "n": 1,
+     "objects": 30,
+     "drawn": 24
+    },
+    "tk-rain": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "tk-snow": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "trees": {
+     "n": 1,
+     "objects": 48,
+     "drawn": 46
+    },
+    "spellkit": {
+     "n": 1,
+     "objects": 374,
+     "drawn": 0
+    },
+    "Sprite": {
+     "n": 65,
+     "objects": 65,
+     "drawn": 1
+    },
+    "knife-fan": {
+     "n": 2,
+     "objects": 2,
+     "drawn": 2
+    },
+    "actor": {
+     "n": 1,
+     "objects": 90,
+     "drawn": 11
+    },
+    "fw": {
+     "n": 2,
+     "objects": 2,
+     "drawn": 0
+    },
+    "contact": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 1
+    },
+    "corruption": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "blight": {
+     "n": 1,
+     "objects": 4,
+     "drawn": 0
+    },
+    "Points": {
+     "n": 1,
+     "objects": 1,
+     "drawn": 0
+    },
+    "entrance": {
+     "n": 5,
+     "objects": 42,
+     "drawn": 8
+    }
+   },
+   "plates": 0,
+   "units": 1,
+   "actors": null,
+   "heapMB": 86,
+   "domNodes": 1045,
+   "listeners": 293,
+   "minutes": 1.2
+  }
+ ],
+ "errors": [],
+ "verdict": {
+  "frame": {
+   "start": 18.1,
+   "end": 19.2,
+   "ok": true
+  },
+  "geometries": {
+   "start": 782,
+   "end": 1062
+  },
+  "textures": {
+   "start": 64,
+   "end": 140
+  },
+  "programs": {
+   "start": 141,
+   "end": 223
+  },
+  "objects": {
+   "start": 1868,
+   "end": 1914
+  },
+  "lights": {
+   "start": 5,
+   "end": 5
+  },
+  "heapMB": {
+   "start": 75,
+   "end": 86
+  },
+  "domNodes": {
+   "start": 1028,
+   "end": 1045
+  },
+  "listeners": {
+   "start": 293,
+   "end": 293
+  }
+ },
+ "topGrew": [
+  [
+   "ground",
+   {
+    "n": 2,
+    "objects": 932,
+    "drawn": 701
+   },
+   {
+    "n": 2,
+    "objects": 934,
+    "drawn": 703
+   }
+  ],
+  [
+   "trees",
+   {
+    "n": 1,
+    "objects": 26,
+    "drawn": 24
+   },
+   {
+    "n": 1,
+    "objects": 48,
+    "drawn": 46
+   }
+  ],
+  [
+   "entrance",
+   {
+    "n": 2,
+    "objects": 20,
+    "drawn": 8
+   },
+   {
+    "n": 5,
+    "objects": 42,
+    "drawn": 8
+   }
+  ]
+ ]
+}

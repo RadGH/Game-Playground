@@ -1,0 +1,467 @@
+{
+ "tag": "profile-before",
+ "when": "2026-12-28T18:59:42.228Z",
+ "dungeons": 3,
+ "steps": [
+  {
+   "label": "start",
+   "median": 19.2,
+   "p90": 21.5,
+   "calls": 189,
+   "objects": 1868,
+   "visible": 1111,
+   "lights": 5,
+   "programs": 141,
+   "geometries": 783,
+   "textures": 62,
+   "sceneKids": 97,
+   "top": {
+    "clouds": 1,
+    "sky": 2,
+    "sun": 1,
+    "Object3D": 2,
+    "far": 6,
+    "water": 1,
+    "ground": 2,
+    "still": 1,
+    "towns": 1,
+    "tk-rain": 1,
+    "tk-snow": 1,
+    "trees": 1,
+    "spellkit": 1,
+    "Sprite": 65,
+    "knife-fan": 2,
+    "actor": 1,
+    "fw": 2,
+    "contact": 1,
+    "corruption": 1,
+    "blight": 1,
+    "Points": 1,
+    "entrance": 2
+   },
+   "plates": 0,
+   "units": 1,
+   "actors": null,
+   "profile": {
+    "updateMatrixWorld vendor/three/three.core.js:13067": 7.13,
+    "kids realmkit/js/lod.js:35": 5.03,
+    "multiplyMatrices vendor/three/three.core.js:10570": 4.97,
+    "projectObject vendor/three/three.module.js:17897": 4.21,
+    "WebGLRenderer.renderBufferDirect vendor/three/three.module.js:17233": 3.8,
+    "traverseVisible vendor/three/three.core.js:12994": 3.27,
+    "update realmkit/js/terrain3d.js:125": 3.16,
+    "update vendor/three/three.module.js:4612": 3.16,
+    "boxDist realmkit/js/lod.js:23": 3.1,
+    "setProgram vendor/three/three.module.js:18407": 2.92,
+    "intersectsObject vendor/three/three.core.js:25925": 2.75,
+    "bindVertexArray :0": 1.87,
+    "(garbage collector) :0": 1.81,
+    "renderObject vendor/three/three.module.js:9569": 1.4,
+    "renderObject vendor/three/three.module.js:18192": 1.35,
+    "needsUpdate vendor/three/three.module.js:1759": 1.35,
+    "getProgram vendor/three/three.module.js:18224": 1.29,
+    "setup vendor/three/three.module.js:1623": 1.29,
+    "update realmkit/js/weather3d.js:102": 1.23,
+    "select realmkit/js/lod.js:36": 1.17,
+    "(anon) realmkit/js/warm.js:58": 1.17,
+    "update vendor/three/three.module.js:4192": 1.11,
+    "setValueV3f vendor/three/three.module.js:5159": 1.11,
+    "upload vendor/three/three.module.js:6123": 1.05,
+    "uniformMatrix4fv :0": 1.05,
+    "flatten vendor/three/three.module.js:5029": 1.05,
+    "setValue vendor/three/three.module.js:5972": 1.05,
+    "update vendor/three/three.module.js:242": 0.88,
+    "bindTexture vendor/three/three.module.js:10573": 0.88,
+    "getBindingState vendor/three/three.module.js:1680": 0.88,
+    "(program) :0": 0.82,
+    "getParameters vendor/three/three.module.js:7357": 0.76,
+    "copyArray vendor/three/three.module.js:5078": 0.76,
+    "arraysEqual vendor/three/three.module.js:5064": 0.76,
+    "setValueM4 vendor/three/three.module.js:5284": 0.7,
+    "writeDyn avatar-3d/tabard/js/hair.js:1438": 0.64,
+    "colliders realmkit/js/trees3d.js:569": 0.64,
+    "draw realmkit/js/view.js:189": 0.58,
+    "setValue vendor/three/three.module.js:6107": 0.58,
+    "frame prototypes/farwilds/js/client/play.js:646": 0.58,
+    "WebGLRenderer.render vendor/three/three.module.js:17674": 0.58,
+    "renderObjects vendor/three/three.module.js:18165": 0.58,
+    "visit realmkit/js/lod.js:51": 0.58,
+    "refreshMaterialUniforms vendor/three/three.module.js:15043": 0.53,
+    "setValueV1f vendor/three/three.module.js:5118": 0.53,
+    "setValueV4f vendor/three/three.module.js:5199": 0.47,
+    "drawElements :0": 0.47,
+    "sort vendor/three/three.module.js:8213": 0.47,
+    "update realmkit/js/detail3d.js:265": 0.47,
+    "bindTexture :0": 0.41,
+    "(anon) :1": 0.41,
+    "(anon) realmkit/js/terrain3d.js:129": 0.41,
+    "setMaterial vendor/three/three.module.js:10409": 0.41,
+    "guard realmkit/js/warm.js:57": 0.35,
+    "refreshFogUniforms vendor/three/three.module.js:15026": 0.35,
+    "painterSortStable vendor/three/three.module.js:8048": 0.35,
+    "refreshUniformsCommon vendor/three/three.module.js:15139": 0.35,
+    "update realmkit/js/trees3d.js:486": 0.35,
+    "setValueT1 vendor/three/three.module.js:5514": 0.29,
+    "renderInstances vendor/three/three.module.js:4339": 0.29
+   },
+   "heapMB": 74.7,
+   "domNodes": 1028,
+   "listeners": 293,
+   "minutes": 0.2
+  },
+  {
+   "label": "half",
+   "median": 21.2,
+   "p90": 23.9,
+   "calls": 190,
+   "objects": 1921,
+   "visible": 1164,
+   "lights": 5,
+   "programs": 220,
+   "geometries": 1033,
+   "textures": 132,
+   "sceneKids": 98,
+   "top": {
+    "clouds": 1,
+    "sky": 2,
+    "sun": 1,
+    "Object3D": 2,
+    "far": 6,
+    "water": 1,
+    "ground": 2,
+    "still": 1,
+    "towns": 1,
+    "tk-rain": 1,
+    "tk-snow": 1,
+    "trees": 1,
+    "spellkit": 1,
+    "Sprite": 65,
+    "knife-fan": 2,
+    "actor": 1,
+    "fw": 2,
+    "contact": 1,
+    "corruption": 1,
+    "blight": 1,
+    "Points": 1,
+    "entrance": 3
+   },
+   "plates": 0,
+   "units": 1,
+   "actors": null,
+   "profile": {
+    "updateMatrixWorld vendor/three/three.core.js:13067": 6.63,
+    "multiplyMatrices vendor/three/three.core.js:10570": 5.04,
+    "projectObject vendor/three/three.module.js:17897": 5.04,
+    "kids realmkit/js/lod.js:35": 4.87,
+    "WebGLRenderer.renderBufferDirect vendor/three/three.module.js:17233": 4.33,
+    "update vendor/three/three.module.js:4612": 3.89,
+    "boxDist realmkit/js/lod.js:23": 3.4,
+    "setProgram vendor/three/three.module.js:18407": 3.4,
+    "intersectsObject vendor/three/three.core.js:25925": 3.18,
+    "update realmkit/js/terrain3d.js:125": 3.07,
+    "traverseVisible vendor/three/three.core.js:12994": 2.79,
+    "bindVertexArray :0": 2.46,
+    "(anon) realmkit/js/warm.js:58": 2.41,
+    "needsUpdate vendor/three/three.module.js:1759": 2.19,
+    "upload vendor/three/three.module.js:6123": 1.97,
+    "setValue vendor/three/three.module.js:5972": 1.7,
+    "renderObject vendor/three/three.module.js:9569": 1.53,
+    "getBindingState vendor/three/three.module.js:1680": 1.42,
+    "visit realmkit/js/lod.js:51": 1.42,
+    "(garbage collector) :0": 1.37,
+    "arraysEqual vendor/three/three.module.js:5064": 1.31,
+    "flatten vendor/three/three.module.js:5029": 1.31,
+    "update realmkit/js/weather3d.js:102": 1.15,
+    "colliders realmkit/js/trees3d.js:569": 1.1,
+    "renderObjects vendor/three/three.module.js:18165": 1.1,
+    "(program) :0": 1.04,
+    "getParameters vendor/three/three.module.js:7357": 1.04,
+    "uniformMatrix4fv :0": 0.82,
+    "setup vendor/three/three.module.js:1623": 0.71,
+    "update vendor/three/three.module.js:242": 0.66,
+    "renderObject vendor/three/three.module.js:18192": 0.66,
+    "setValueV3f vendor/three/three.module.js:5159": 0.66,
+    "setValue vendor/three/three.module.js:6107": 0.66,
+    "update avatar-3d/tabard/js/tabard.js:1465": 0.6,
+    "writeDyn avatar-3d/tabard/js/hair.js:1438": 0.6,
+    "getProgram vendor/three/three.module.js:18224": 0.55,
+    "(anon) realmkit/js/terrain3d.js:129": 0.55,
+    "update realmkit/js/detail3d.js:265": 0.55,
+    "setValueV1f vendor/three/three.module.js:5118": 0.55,
+    "applyMatrix4 vendor/three/three.core.js:18218": 0.49,
+    "WebGLRenderer.render vendor/three/three.module.js:17674": 0.49,
+    "refreshUniformsCommon vendor/three/three.module.js:15139": 0.49,
+    "drawElements :0": 0.44,
+    "setValueM4 vendor/three/three.module.js:5284": 0.44,
+    "sort vendor/three/three.module.js:8213": 0.44,
+    "texSubImage2D :0": 0.38,
+    "disable vendor/three/three.module.js:10127": 0.38,
+    "bufferSubData :0": 0.38,
+    "copyArray vendor/three/three.module.js:5078": 0.38,
+    "painterSortStable vendor/three/three.module.js:8048": 0.33,
+    "refreshMaterialUniforms vendor/three/three.module.js:15043": 0.33,
+    "bindTexture :0": 0.33,
+    "(anon) :1": 0.33,
+    "convert vendor/three/three.core.js:6722": 0.33,
+    "draw realmkit/js/view.js:189": 0.27,
+    "useProgram :0": 0.27,
+    "uniform4fv :0": 0.27,
+    "wedgeIn biomekit/js/groundcover.js:284": 0.27,
+    "update prototypes/farwilds/js/client/hud.js:84": 0.27,
+    "copy vendor/three/three.core.js:8343": 0.27
+   },
+   "heapMB": 88.1,
+   "domNodes": 1058,
+   "listeners": 295,
+   "minutes": 1
+  },
+  {
+   "label": "end",
+   "median": 25.6,
+   "p90": 28.9,
+   "calls": 207,
+   "objects": 2017,
+   "visible": 1257,
+   "lights": 5,
+   "programs": 231,
+   "geometries": 1154,
+   "textures": 197,
+   "sceneKids": 101,
+   "top": {
+    "clouds": 1,
+    "sky": 2,
+    "sun": 1,
+    "Object3D": 2,
+    "far": 6,
+    "water": 1,
+    "ground": 2,
+    "still": 1,
+    "towns": 1,
+    "tk-rain": 1,
+    "tk-snow": 1,
+    "trees": 1,
+    "spellkit": 1,
+    "Sprite": 65,
+    "knife-fan": 2,
+    "actor": 1,
+    "fw": 2,
+    "contact": 1,
+    "corruption": 1,
+    "blight": 1,
+    "Points": 1,
+    "entrance": 6
+   },
+   "plates": 0,
+   "units": 1,
+   "actors": null,
+   "profile": {
+    "updateMatrixWorld vendor/three/three.core.js:13067": 7.86,
+    "projectObject vendor/three/three.module.js:17897": 6.46,
+    "WebGLRenderer.renderBufferDirect vendor/three/three.module.js:17233": 6.11,
+    "kids realmkit/js/lod.js:35": 5.02,
+    "multiplyMatrices vendor/three/three.core.js:10570": 4.06,
+    "setProgram vendor/three/three.module.js:18407": 3.71,
+    "intersectsObject vendor/three/three.core.js:25925": 3.4,
+    "update vendor/three/three.module.js:4612": 3.36,
+    "update realmkit/js/terrain3d.js:125": 3.01,
+    "traverseVisible vendor/three/three.core.js:12994": 3.01,
+    "bindVertexArray :0": 2.97,
+    "needsUpdate vendor/three/three.module.js:1759": 2.92,
+    "boxDist realmkit/js/lod.js:23": 2.58,
+    "renderObject vendor/three/three.module.js:9569": 2.18,
+    "getBindingState vendor/three/three.module.js:1680": 1.88,
+    "(anon) realmkit/js/warm.js:58": 1.75,
+    "(garbage collector) :0": 1.66,
+    "renderObjects vendor/three/three.module.js:18165": 1.31,
+    "upload vendor/three/three.module.js:6123": 1.27,
+    "update vendor/three/three.module.js:242": 1.22,
+    "uniformMatrix4fv :0": 1.13,
+    "renderObject vendor/three/three.module.js:18192": 1.09,
+    "visit realmkit/js/lod.js:51": 1,
+    "getParameters vendor/three/three.module.js:7357": 0.96,
+    "(program) :0": 0.83,
+    "sort vendor/three/three.module.js:8213": 0.79,
+    "bindTexture :0": 0.79,
+    "setValue vendor/three/three.module.js:6107": 0.65,
+    "flatten vendor/three/three.module.js:5029": 0.65,
+    "getProgram vendor/three/three.module.js:18224": 0.65,
+    "arraysEqual vendor/three/three.module.js:5064": 0.57,
+    "colliders realmkit/js/trees3d.js:569": 0.57,
+    "setValueV1f vendor/three/three.module.js:5118": 0.57,
+    "writeDyn avatar-3d/tabard/js/hair.js:1438": 0.52,
+    "setValue vendor/three/three.module.js:5972": 0.52,
+    "update avatar-3d/tabard/js/tabard.js:1465": 0.52,
+    "update vendor/three/three.module.js:4192": 0.48,
+    "drawElements :0": 0.48,
+    "setValueV3f vendor/three/three.module.js:5159": 0.48,
+    "update realmkit/js/weather3d.js:102": 0.44,
+    "refreshMaterialUniforms vendor/three/three.module.js:15043": 0.44,
+    "setValueM4 vendor/three/three.module.js:5284": 0.44,
+    "update realmkit/js/detail3d.js:265": 0.44,
+    "setup vendor/three/three.module.js:1623": 0.44,
+    "applyMatrix4 vendor/three/three.core.js:18218": 0.39,
+    "update prototypes/farwilds/js/client/hud.js:84": 0.39,
+    "disable vendor/three/three.module.js:10127": 0.35,
+    "copyArray vendor/three/three.module.js:5078": 0.35,
+    "createVertexArrayObject vendor/three/three.module.js:1662": 0.35,
+    "frame prototypes/farwilds/js/client/play.js:646": 0.35,
+    "draw realmkit/js/view.js:189": 0.35,
+    "wedgeIn biomekit/js/groundcover.js:284": 0.35,
+    "refreshUniformsCommon vendor/three/three.module.js:15139": 0.35,
+    "markUniformsLightsNeedsUpdate vendor/three/three.module.js:18874": 0.31,
+    "WebGLRenderer.render vendor/three/three.module.js:17674": 0.31,
+    "hasEventListener vendor/three/three.core.js:2231": 0.31,
+    "(anon) :1": 0.31,
+    "same realmkit/js/warm.js:37": 0.26,
+    "renderScene vendor/three/three.module.js:18015": 0.26,
+    "setValueT1 vendor/three/three.module.js:5514": 0.26
+   },
+   "heapMB": 94.7,
+   "domNodes": 1078,
+   "listeners": 313,
+   "minutes": 2.5
+  }
+ ],
+ "errors": [],
+ "verdict": {
+  "frame": {
+   "start": 19.2,
+   "end": 25.6,
+   "ok": false
+  },
+  "geometries": {
+   "start": 783,
+   "end": 1154
+  },
+  "textures": {
+   "start": 62,
+   "end": 197
+  },
+  "programs": {
+   "start": 141,
+   "end": 231
+  },
+  "objects": {
+   "start": 1868,
+   "end": 2017
+  },
+  "lights": {
+   "start": 5,
+   "end": 5
+  },
+  "heapMB": {
+   "start": 74.7,
+   "end": 94.7
+  },
+  "domNodes": {
+   "start": 1028,
+   "end": 1078
+  },
+  "listeners": {
+   "start": 293,
+   "end": 313
+  }
+ },
+ "profileGrew": [
+  [
+   0.85,
+   "projectObject vendor/three/three.module.js:17897"
+  ],
+  [
+   0.83,
+   "WebGLRenderer.renderBufferDirect vendor/three/three.module.js:17233"
+  ],
+  [
+   0.64,
+   "updateMatrixWorld vendor/three/three.core.js:13067"
+  ],
+  [
+   0.49,
+   "needsUpdate vendor/three/three.module.js:1759"
+  ],
+  [
+   0.4,
+   "bindVertexArray :0"
+  ],
+  [
+   0.39,
+   "setProgram vendor/three/three.module.js:18407"
+  ],
+  [
+   0.34,
+   "intersectsObject vendor/three/three.core.js:25925"
+  ],
+  [
+   0.32,
+   "kids realmkit/js/lod.js:35"
+  ],
+  [
+   0.31,
+   "getBindingState vendor/three/three.module.js:1680"
+  ],
+  [
+   0.29,
+   "renderObject vendor/three/three.module.js:9569"
+  ],
+  [
+   0.25,
+   "update vendor/three/three.module.js:4612"
+  ],
+  [
+   0.22,
+   "(anon) realmkit/js/warm.js:58"
+  ],
+  [
+   0.22,
+   "renderObjects vendor/three/three.module.js:18165"
+  ],
+  [
+   0.16,
+   "update realmkit/js/terrain3d.js:125"
+  ],
+  [
+   0.14,
+   "traverseVisible vendor/three/three.core.js:12994"
+  ],
+  [
+   0.14,
+   "update vendor/three/three.module.js:242"
+  ],
+  [
+   0.14,
+   "visit realmkit/js/lod.js:51"
+  ],
+  [
+   0.13,
+   "update avatar-3d/tabard/js/tabard.js:1465"
+  ],
+  [
+   0.12,
+   "upload vendor/three/three.module.js:6123"
+  ],
+  [
+   0.12,
+   "bindTexture :0"
+  ],
+  [
+   0.11,
+   "sort vendor/three/three.module.js:8213"
+  ],
+  [
+   0.1,
+   "getParameters vendor/three/three.module.js:7357"
+  ],
+  [
+   0.1,
+   "applyMatrix4 vendor/three/three.core.js:18218"
+  ],
+  [
+   0.1,
+   "update prototypes/farwilds/js/client/hud.js:84"
+  ],
+  [
+   0.09,
+   "multiplyMatrices vendor/three/three.core.js:10570"
+  ]
+ ]
+}

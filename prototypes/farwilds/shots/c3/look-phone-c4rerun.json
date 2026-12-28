@@ -1,0 +1,230 @@
+{
+ "when": "2026-12-28T21:29:55.241Z",
+ "seed": "4242",
+ "results": [
+  {
+   "name": "phone frame targets (wilds ≤ 22, fight ≤ 32, front ≤ 35 ms median)",
+   "ok": true,
+   "detail": "{\"greenfold wilds\":19.4,\"greenfold fight\":30.2,\"front wilds\":24.4,\"front fight\":34.5}"
+  },
+  {
+   "name": "the achievement card is a compact corner card (not over the middle)",
+   "ok": true,
+   "detail": "{\"l\":164,\"t\":186,\"w\":218,\"h\":62,\"vw\":390,\"vh\":844}"
+  },
+  {
+   "name": "the leaderboard join card is a compact corner card",
+   "ok": true,
+   "detail": "{\"l\":164,\"t\":192,\"w\":218,\"h\":174,\"vw\":390,\"vh\":844}"
+  },
+  {
+   "name": "trees inside a front are blighted (a tree zone set)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thornmere Lodge: inside, its beasts awake",
+   "ok": true,
+   "detail": "{\"name\":\"Thornmere Lodge\",\"units\":[\"Splitting Brown Bear\",\"Crag Boar\",\"Thornmere Wolf\",\"Shrine Cultist\",\"Shrine Cultist\",\"Thornmere Wolf\"]}"
+  },
+  {
+   "name": "no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0 console errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "numbers": {
+  "loadSeconds": 33.9,
+  "gfx": {
+   "shadows": {
+    "on": true,
+    "near": 90,
+    "far": 3000,
+    "size": 1024,
+    "farUpdates": 12
+   },
+   "cover": {
+    "slots": 24240,
+    "draws": 8,
+    "triangles": 145440,
+    "layers": [
+     {
+      "radius": 19,
+      "spacing": 0.5
+     },
+     {
+      "radius": 50,
+      "spacing": 0.85
+     },
+     {
+      "radius": 85,
+      "spacing": 1.7
+     }
+    ]
+   }
+  },
+  "heroBox": {
+   "feet": [
+    195,
+    521
+   ],
+   "head": [
+    195,
+    401
+   ],
+   "px": 120
+  },
+  "frames": {
+   "greenfold wilds": {
+    "median": 19.4,
+    "p95": 22.9,
+    "uncapped": {
+     "median": 17.4,
+     "p95": 20,
+     "calls": 184,
+     "tris": 680370,
+     "shadow": {
+      "on": true,
+      "near": 90,
+      "far": 3000,
+      "size": 1024,
+      "farUpdates": 41
+     }
+    },
+    "cpu": "4x slower"
+   },
+   "greenfold fight": {
+    "median": 30.2,
+    "p95": 42,
+    "uncapped": {
+     "median": 24.2,
+     "p95": 28.1,
+     "calls": 251,
+     "tris": 716036,
+     "shadow": {
+      "on": true,
+      "near": 90,
+      "far": 3000,
+      "size": 1024,
+      "farUpdates": 41
+     }
+    },
+    "cpu": "4x slower"
+   },
+   "front wilds": {
+    "median": 24.4,
+    "p95": 35.8,
+    "uncapped": {
+     "median": 21.4,
+     "p95": 23.8,
+     "calls": 260,
+     "tris": 626083,
+     "shadow": {
+      "on": true,
+      "near": 90,
+      "far": 3000,
+      "size": 1024,
+      "farUpdates": 60
+     }
+    },
+    "cpu": "4x slower"
+   },
+   "front fight": {
+    "median": 34.5,
+    "p95": 45.8,
+    "uncapped": {
+     "median": 28.7,
+     "p95": 33,
+     "calls": 339,
+     "tris": 677901,
+     "shadow": {
+      "on": true,
+      "near": 90,
+      "far": 3000,
+      "size": 1024,
+      "farUpdates": 62
+     }
+    },
+    "cpu": "4x slower"
+   },
+   "dungeon salt-tomb": {
+    "median": 19.1,
+    "p95": 22.1,
+    "uncapped": {
+     "median": 15.3,
+     "p95": 17.9,
+     "calls": 135,
+     "tris": 276205,
+     "shadow": {
+      "on": true,
+      "near": 90,
+      "far": 3000,
+      "size": 1024,
+      "farUpdates": 110
+     }
+    },
+    "cpu": "4x slower"
+   },
+   "dungeon sunken-keep": {
+    "median": 19.9,
+    "p95": 22,
+    "uncapped": {
+     "median": 16.4,
+     "p95": 18.3,
+     "calls": 154,
+     "tris": 110107,
+     "shadow": {
+      "on": true,
+      "near": 90,
+      "far": 3000,
+      "size": 1024,
+      "farUpdates": 126
+     }
+    },
+    "cpu": "4x slower"
+   },
+   "dungeon thornmere-lodge": {
+    "median": 18.6,
+    "p95": 20.2,
+    "uncapped": {
+     "median": 15.5,
+     "p95": 17.7,
+     "calls": 123,
+     "tris": 180191,
+     "shadow": {
+      "on": true,
+      "near": 90,
+      "far": 3000,
+      "size": 1024,
+      "farUpdates": 142
+     }
+    },
+    "cpu": "4x slower"
+   }
+  },
+  "achCard": {
+   "l": 164,
+   "t": 186,
+   "w": 218,
+   "h": 62,
+   "vw": 390,
+   "vh": 844
+  },
+  "joinCard": {
+   "l": 164,
+   "t": 192,
+   "w": 218,
+   "h": 174,
+   "vw": 390,
+   "vh": 844
+  },
+  "frontTrees": null,
+  "tombFloor": null
+ },
+ "errors": []
+}

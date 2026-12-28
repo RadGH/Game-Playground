@@ -1,0 +1,46 @@
+{
+ "when": "2026-12-28T21:18:28.862Z",
+ "base": "http://localhost:8401",
+ "seed": "4242",
+ "results": [
+  {
+   "name": "floating words: none on top of another over the same body in a pack fight",
+   "ok": true,
+   "detail": "{\"clash\":[],\"live\":6,\"most\":3}"
+  },
+  {
+   "name": "floating words: repeats merge (\"Dodged ×5\") and a body shows at most 3 on a phone / 5 on a computer",
+   "ok": true,
+   "detail": "{\"merged\":12,\"capped\":5,\"hero\":[\"Dodged ×6\",\"10\",\"11\"]}"
+  },
+  {
+   "name": "no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0 console errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "numbers": {
+  "words": {
+   "worst": {
+    "clash": [],
+    "live": 6,
+    "most": 3
+   },
+   "burst": {
+    "merged": 12,
+    "capped": 5,
+    "hero": [
+     "Dodged ×6",
+     "10",
+     "11"
+    ]
+   }
+  }
+ },
+ "errors": []
+}

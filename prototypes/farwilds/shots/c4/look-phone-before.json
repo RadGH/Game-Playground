@@ -1,0 +1,31 @@
+{
+ "when": "2026-12-28T21:21:59.301Z",
+ "base": "http://localhost:8400",
+ "seed": "4242",
+ "results": [
+  {
+   "name": "a lake shore was found and shown",
+   "ok": true,
+   "detail": "[8943,9367,-1,-1]"
+  },
+  {
+   "name": "Thornmere Lodge and the Sunken Keep built and shown",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0 console errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "numbers": {
+  "water": null
+ },
+ "errors": []
+}

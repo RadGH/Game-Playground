@@ -42,6 +42,9 @@ export function createFronts({ app, P, W }) {
     if (!force && key === lastZones) return;
     lastZones = key;
     W.view.look?.setZones?.(app.dungeons?.inside ? [] : list);
+    // C3: the trees inside a front blighted too (grey-violet; Realm Kit trees.setZones)
+    const TT = L.trees;
+    if (TT) W.view.trees?.setZones?.(app.dungeons?.inside ? [] : fl.slice(0, 4).map(({ f, r }) => ({ x: f.x, z: f.z, r, edge: TT.edge, colour: TT.colour, share: TT.share })));
   }
 
   // ------------------------------------------------------------------ blighted growth round you inside a front
@@ -49,7 +52,9 @@ export function createFronts({ app, P, W }) {
     if (propsBusy) return; propsBusy = true;
     try {
       REF ||= await fetch(PROPS_URL).then(r => r.json()).then(j => Object.fromEntries(Object.entries(j.kinds).map(([k, v]) => [k, v.ref || 1]))).catch(() => ({}));
-      const items = [], R = 110, cell = W.quality === 'low' ? 11 : 8;      // (a phone: about half the growth)
+      const low = W.quality === 'low';
+      // (a phone: about half the growth, and C3: one look of each piece — a third of the draws; the props cast no sun shadow)
+      const items = [], R = 110, cell = low ? 11 : 8;
       for (let gz = Math.floor((cz - R) / cell); gz <= Math.floor((cz + R) / cell); gz++) for (let gx = Math.floor((cx - R) / cell); gx <= Math.floor((cx + R) / cell); gx++) {
         const u = hash01(app.seed, gx, gz, 777);
         let acc = 0, pick = null;
@@ -60,11 +65,11 @@ export function createFronts({ app, P, W }) {
         if (Math.hypot(x - F.front.x, z - F.front.z) < 14) continue;         // the heart's own ground stays clear
         const w = W.water(x, z), g = W.ground(x, z); if (w !== null && w > g - 0.2) continue;
         const size = pick.size[0] + (pick.size[1] - pick.size[0]) * hash01(app.seed, gx, gz, 780);
-        items.push({ kind: pick.kind, look: Math.floor(hash01(app.seed, gx, gz, 781) * 3), x, y: g - 0.1, z, rot: hash01(app.seed, gx, gz, 782) * 6.283, scale: size / (REF[pick.kind] || 1), tone: pick.tone || '#ffffff' });
+        items.push({ kind: pick.kind, look: low ? 0 : Math.floor(hash01(app.seed, gx, gz, 781) * 3), x, y: g - 0.1, z, rot: hash01(app.seed, gx, gz, 782) * 6.283, scale: size / (REF[pick.kind] || 1), tone: pick.tone || '#ffffff' });
       }
       group.traverse(o => o.userData?.props?.dispose?.());
       group.clear();
-      if (items.length) { const pr = buildProps(items, { quality: W.quality === 'low' ? 'low' : 'medium' }); pr.group.userData.props = pr; group.add(pr.group); }
+      if (items.length) { const pr = buildProps(items, { quality: low ? 'low' : 'medium' }); if (low) pr.group.traverse(o => { if (o.isMesh) o.castShadow = false; }); pr.group.userData.props = pr; group.add(pr.group); }
       propsAt = [cx, cz];
     } catch (e) { console.warn('[farwilds] blight props', e?.message || e); }
     propsBusy = false;

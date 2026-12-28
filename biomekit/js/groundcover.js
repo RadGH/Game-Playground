@@ -153,6 +153,11 @@ export function createGroundCover({ quality = 'medium', foliage = 1, wind = null
     uGcCam: { value: new THREE.Vector3() }, uGcScale: { value: scale }, uGcPush: { value: new THREE.Vector4(0, 0, 1.1, 0) },
     // (2026-12-28, Far Wilds F1) more bodies that part the grass: up to GC_PUSHES of { x, z, radius, strength } (strength 0 = none)
     uGcPushes: { value: Array.from({ length: GC_PUSHES }, () => new THREE.Vector4(0, 0, 1, 0)) },
+    // (2026-12-28, Far Wilds C3: "the hero is half buried in grass, the shadows hidden") a third-person camera's own
+    // ground: uGcNearCam = (from m, to m, height ×, share kept) — plants between the camera and `to` m from it are shorter
+    // and fewer (none of it at `from`, all of it at `to`); uGcNearHero = (x, z, radius, height ×) — the plants round a
+    // body stay low out to radius, growing back over a second radius. w / height × 1 = off (the default look).
+    uGcNearCam: { value: new THREE.Vector4(0, 1, 1, 1) }, uGcNearHero: { value: new THREE.Vector4(0, 0, 1, 1) },
     ...(site.uniforms || {}),
   };
   const windU = wind?.uniforms || { uWind: { value: new THREE.Vector4(1, 0, 0, 0) }, uWindWave: { value: new THREE.Vector4(70, 11, 0, 1) }, uTreeSnow: { value: new THREE.Vector4(0, 0, 0, 0) } };
@@ -166,7 +171,7 @@ export function createGroundCover({ quality = 'medium', foliage = 1, wind = null
         attribute vec3 aSlot;
         uniform vec4 uGcLayer[3]; uniform vec4 uGcFade[3]; uniform vec4 uGcRow[${MAX_ROWS}];
         uniform vec4 uGcRect[${NS}]; uniform vec4 uGcSize[${NS}]; uniform vec3 uGcTintS[${NS}];
-        uniform sampler2D tGcTable; uniform vec3 uGcCam; uniform vec4 uGcPush; uniform vec4 uGcPushes[${GC_PUSHES}]; uniform float uGcScale;
+        uniform sampler2D tGcTable; uniform vec3 uGcCam; uniform vec4 uGcPush; uniform vec4 uGcPushes[${GC_PUSHES}]; uniform float uGcScale; uniform vec4 uGcNearCam; uniform vec4 uGcNearHero;
         varying vec2 vGcUv; varying vec3 vGcTint; varying float vGcH;
         ${WIND_GLSL}
         ${GC_NOISE_GLSL}
@@ -193,6 +198,11 @@ export function createGroundCover({ quality = 'medium', foliage = 1, wind = null
         float shrink = 1.0 - ft * ft * (3.0 - 2.0 * ft);                // fade = shrink into the ground, no pop
         float grow = 1.0 + FF.z * clamp(dist / FF.y, 0.0, 1.0);
         float h = uGcScale * mix(S.x, S.y, r2.y) * shrink * grow * show * (0.7 + 0.3 * sqrt(dens)) * (1.0 - 0.85 * uTreeSnow.x) * (1.0 - 0.1 * uTreeSnow.y);
+        // (C3) the camera's own ground: shorter and fewer plants under a third-person camera; low round the hero
+        float nc = smoothstep(uGcNearCam.x, uGcNearCam.y, length(xz - cameraPosition.xz));   // (the real camera, not the cover's middle)
+        h *= mix(uGcNearCam.z, 1.0, nc) * step(r2.w, mix(uGcNearCam.w, 1.0, nc));
+        float nh = smoothstep(uGcNearHero.z, uGcNearHero.z * 2.2, length(xz - uGcNearHero.xy));
+        h *= mix(uGcNearHero.w, 1.0, nh);
         vec3 transformed = vec3(0.0, -1e5, 0.0);                      // an empty slot: one point far below, no work
         vGcUv = vec2(0.0); vGcH = 0.0; vGcTint = vec3(0.0);
         if (h > 0.004) {
@@ -305,6 +315,13 @@ export function createGroundCover({ quality = 'medium', foliage = 1, wind = null
     },
     /** Bodies that part the grass besides the player: [[x, z, radius, strength], …] (up to GC_PUSHES; strength 1 parts it,
      *  up to ~2.8 presses it nearly flat). An empty list = none (the default look). */
+    /** (C3) A third-person camera's ground (see uGcNearCam / uGcNearHero above): cam { from, to, scale, keep } — plants
+     *  near the camera shorter (× scale) and fewer (keep share) out to `to` m; hero { x, z, r, scale } — low round a body.
+     *  null = off. Uniforms only: nothing recompiles. */
+    setNear(cam = null, hero = null) {
+      if (cam) uniforms.uGcNearCam.value.set(cam.from ?? 0, cam.to ?? 10, cam.scale ?? 0.5, cam.keep ?? 1); else uniforms.uGcNearCam.value.set(0, 1, 1, 1);
+      if (hero) uniforms.uGcNearHero.value.set(hero.x, hero.z, hero.r ?? 1.5, hero.scale ?? 0.5); else uniforms.uGcNearHero.value.w = 1;
+    },
     setPushes(list = []) {
       const U = uniforms.uGcPushes.value;
       for (let q = 0; q < GC_PUSHES; q++) { const p = list[q]; if (p) U[q].set(p[0], p[1], p[2] || 1, p[3] ?? 1); else U[q].w = 0; }

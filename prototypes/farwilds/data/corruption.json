@@ -66,6 +66,7 @@
     "edge": 45,
     "wander": 70,
     "crack": 30,
+    "trees": { "colour": "#a184bd", "share": 0.82, "edge": 35, "_doc": "C3 (lead: trees in fronts stayed green): the near trees inside a front take this tint (Realm Kit trees.setZones): leaves and bark go grey-violet, fading in over `edge` m at the rim" },
     "weather": "blight",
     "motes": "gloom",
     "props": [

@@ -1,6 +1,21 @@
 {
   "entries": [
     {
+      "id": "2026-12-28-shadows-and-speed",
+      "date": "2026-12-28",
+      "title": "Shadows you can see, a smoother phone, and a hunting lodge",
+      "items": [
+        "Shadows now show on a phone: the sun sits lower in the afternoon sky so people, monsters, trees and houses throw longer, darker shadows, and every monster casts one now too.",
+        "Your hero is no longer half buried in tall grass: the grass is trampled flat under you (and under monsters and companions), stays low around you, and is shorter between you and the camera.",
+        "Smoother on phones: fights and the blighted lands run noticeably faster.",
+        "Achievements pop up as a small gold card in the top-right corner, with your messages under it, instead of a wide box over the middle of the screen. The leaderboard's join card is a small corner card on phones too.",
+        "Trees inside the blight turn grey-violet and sickly.",
+        "The Salt Tomb's floors are pale salt stone and its halls are lighter; every dungeon is a little brighter inside.",
+        "The Ashen Reach's ground is ash grey with glowing cracks, not a flat black.",
+        "New dungeon: Thornmere Lodge, an old hunting lodge gone wild, in the Greenfold and the Far Wilds: wolves in the trophy hall, a charging boar and a great bear in the kennels, and the huntmaster's shade in the crypts below."
+      ]
+    },
+    {
       "id": "2026-12-28-blight-and-seasons",
       "date": "2026-12-28",
       "title": "The blight spreads, seasons begin, and new monsters",

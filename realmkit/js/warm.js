@@ -21,7 +21,12 @@ import { warmShaders } from '../../shared/shader-warm.js';
 import { note } from './lagnote.js';
 
 const kindOf = o => (o.isInstancedMesh || o.geometry?.isInstancedBufferGeometry ? 'i' : 'm') + (o.isSkinnedMesh ? 's' : '') + (o.isPoints ? 'p' : '') + (o.isLine ? 'l' : '') + (o.geometry?.morphAttributes?.position ? 'M' : '') + (o.instanceColor ? 'c' : '') + (o.receiveShadow ? 'r' : '');
-const keysOf = o => (Array.isArray(o.material) ? o.material : [o.material]).filter(Boolean).map(m => m.uuid + ':' + m.version + ':' + kindOf(o));
+// (Far Wilds C3, 2026-12-28) three.js draws a transparent two-sided material in two passes and sets needsUpdate on it
+// for each (WebGLRenderer renderObject / compile prepareMaterial): its version climbs by 4 every frame. Keyed by version,
+// every such mesh in view (the knife fan, rift light, blight growth…) was warmed again every frame — two renderer.compile
+// calls, each walking the whole scene for its lights (~3-5 ms a frame on a phone). Their version is left out of the key.
+const twoPass = m => m.transparent === true && m.side === 2 && m.forceSinglePass === false;
+const keysOf = o => (Array.isArray(o.material) ? o.material : [o.material]).filter(Boolean).map(m => m.uuid + ':' + (twoPass(m) ? '2p' : m.version) + ':' + kindOf(o));
 
 export function createShaderWarm({ renderer, scene, camera }) {
   const built = new Set(), held = new Map(), kept = new Set();
@@ -29,7 +34,7 @@ export function createShaderWarm({ renderer, scene, camera }) {
   // A mesh checked once is remembered with its material, the material's version and the flags in its key: unchanged,
   // it is skipped with a few comparisons.
   const okSeen = new WeakMap();
-  const same = (o, c) => c.m === o.material && c.v === o.material.version && c.r === o.receiveShadow && c.ic === !!o.instanceColor;
+  const same = (o, c) => c.m === o.material && (c.v === o.material.version || twoPass(o.material)) && c.r === o.receiveShadow && c.ic === !!o.instanceColor;
   const mark = o => { if (!Array.isArray(o.material)) okSeen.set(o, { m: o.material, v: o.material.version, r: o.receiveShadow, ic: !!o.instanceColor }); };
   const noop = () => {};
   /** keep each program o's materials use alive (see above) */

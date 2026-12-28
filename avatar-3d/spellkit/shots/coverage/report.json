@@ -1,0 +1,112 @@
+[
+ {
+  "name": "desktop: every spell listed",
+  "ok": true,
+  "detail": 221
+ },
+ {
+  "name": "desktop: every delivery has spells",
+  "ok": true,
+  "detail": [
+   "Cone",
+   "Melee arc",
+   "Nova",
+   "Leap",
+   "Ground strike",
+   "Buff aura",
+   "Dash",
+   "Beam",
+   "Rain",
+   "Summon",
+   "Chain",
+   "Bolt",
+   "Ground zone",
+   "Exploding ball"
+  ]
+ },
+ {
+  "name": "desktop: each delivery played (one spell each)",
+  "ok": true,
+  "detail": {
+   "ready": true,
+   "shown": 221,
+   "played": 14,
+   "last": {
+    "id": "fireball",
+    "visual": "parts:lob.fire.small.burst.mighty.v0"
+   },
+   "particles": 401,
+   "errors": []
+  }
+ },
+ {
+  "name": "desktop: the close-look filter lists the flagged spells",
+  "ok": true,
+  "detail": 46
+ },
+ {
+  "name": "desktop: no sideways scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "desktop: 0 console errors",
+  "ok": true,
+  "detail": []
+ },
+ {
+  "name": "phone: every spell listed",
+  "ok": true,
+  "detail": 221
+ },
+ {
+  "name": "phone: every delivery has spells",
+  "ok": true,
+  "detail": [
+   "Cone",
+   "Melee arc",
+   "Nova",
+   "Leap",
+   "Ground strike",
+   "Buff aura",
+   "Dash",
+   "Beam",
+   "Rain",
+   "Summon",
+   "Chain",
+   "Bolt",
+   "Ground zone",
+   "Exploding ball"
+  ]
+ },
+ {
+  "name": "phone: each delivery played (one spell each)",
+  "ok": true,
+  "detail": {
+   "ready": true,
+   "shown": 221,
+   "played": 14,
+   "last": {
+    "id": "fireball",
+    "visual": "parts:lob.fire.small.burst.mighty.v0"
+   },
+   "particles": 620,
+   "errors": []
+  }
+ },
+ {
+  "name": "phone: the close-look filter lists the flagged spells",
+  "ok": true,
+  "detail": 46
+ },
+ {
+  "name": "phone: no sideways scroll",
+  "ok": true,
+  "detail": ""
+ },
+ {
+  "name": "phone: 0 console errors",
+  "ok": true,
+  "detail": []
+ }
+]

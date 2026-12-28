@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spell Coverage · Spell Lab</title>
+<link rel="stylesheet" href="../../../shared/style.css">
+<link rel="stylesheet" href="../../../shared/tool-header.css">
+<link rel="stylesheet" href="coverage.css">
+<script type="importmap">{ "imports": { "three": "../../../vendor/three/three.module.js", "three/addons/": "../../../vendor/three/addons/" } }</script>
+</head>
+<body class="cv">
+<!-- Spell Coverage (F4, 2026-12-28): every Oathwild spell (the ones Far Wilds uses too) with the look the Spell Kit builds
+     from its parts (js/spellparts.js), a playable preview, the talents that change it, and the spells that look too much
+     alike. Data: ../data/parts-catalogue.json (tools/parts-catalogue.mjs). window.__coverage = { ready, play(id), state() }. -->
+<script type="module">
+import { toolHeader } from '../../../shared/tool-header.js';
+toolHeader({
+  id: 'spellkit-coverage', news: { url: '../data/changelog.json', key: 'spellkit' }, title: 'Spell Coverage', accent: '#e9b45e',
+  sub: 'Every spell with the look the Spell Kit builds from its parts: delivery, element, size and what it does where it lands.',
+  tabs: [{ label: 'Spell Lab', href: '../' }, { label: 'Recipe Range', href: '../range/' }, { label: 'Coverage', href: './', current: true }],
+  help: { keys: [['Click a spell', 'play its look'], ['Space', 'play it again']], touch: [['Tap a spell', 'play its look']] },
+});
+</script>
+<main class="cv-main">
+  <section class="cv-stage-wrap">
+    <div id="stage" class="cv-stage" aria-label="Preview of the chosen spell"></div>
+    <div id="loading" class="cv-loading">Loading the spell textures…</div>
+    <div class="cv-now" id="now" hidden><b id="now-name"></b><span id="now-parts"></span><button type="button" class="cv-again" id="again">Play again</button></div>
+  </section>
+  <aside class="cv-side">
+    <section class="cv-card cv-sum" id="sum" aria-live="polite"></section>
+    <section class="cv-card">
+      <label class="cv-search"><span>Find a spell</span><input id="q" type="search" placeholder="Name, class or part" autocomplete="off"></label>
+      <div class="cv-filters" id="f-delivery" role="group" aria-label="Delivery"></div>
+      <div class="cv-filters" id="f-element" role="group" aria-label="Element"></div>
+      <div class="cv-filters" role="group" aria-label="Show">
+        <button type="button" class="cv-chip" data-only="fw" aria-pressed="false">On Far Wilds buttons</button>
+        <button type="button" class="cv-chip" data-only="close" aria-pressed="false">Close looks</button>
+        <button type="button" class="cv-chip" data-only="talent" aria-pressed="false">Changed by talents</button>
+      </div>
+    </section>
+    <section class="cv-list" id="list" aria-label="Spells"></section>
+  </aside>
+</main>
+<script type="module" src="coverage.js"></script>
+</body>
+</html>

@@ -9,7 +9,8 @@ const AREA_KINDS = new Set(['city', 'town', 'village', 'suburb', 'neighbourhood'
 
 export function placeName(app, x, z) {
   const W = app.chunks, world = app.world;
-  const road = W.nearestRoad(x, z, 40, () => true);
+  // a named road first (crossing stubs and service lanes in the map often have no name), then anything
+  const road = W.nearestRoad(x, z, 30, e => !!e.name) || W.nearestRoad(x, z, 40, () => true);
   let area = null, bd = Infinity;
   for (const p of world.places) {
     if (!p.name || !AREA_KINDS.has(p.kind)) continue;

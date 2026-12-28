@@ -31,6 +31,8 @@ kbd { font: 600 11px 'Barlow', sans-serif; background: rgba(255,255,255,.14); bo
 .eu-drive > * { pointer-events: auto; }
 body[data-mode="title"] .eu-drive, body[data-mode="title"] .uk-touch { display: none; }
 
+/* phones while driving: the seat chips give way to the road (Next seat stays on the touch buttons) */
+@media (max-width: 600px) { body.eu-seated .dk-seats { display: none; } body.eu-seated .dk-dash { transform: scale(0.86); transform-origin: top right; } }
 /* a free camera for pictures: no HUD over them */
 body.eu-photo .eu-drive, body.eu-photo .uk-toasts { display: none; }
 /* toasts sit under the place pill, never on it */

@@ -20,6 +20,7 @@ import { tickWater } from '../../../waterkit/js/kit.js';
 import { createView } from './render/view.js';
 import { createChunks } from './render/chunks.js';
 import { createFar } from './render/far.js';
+import { createCover } from './render/cover.js';
 import { createWalker } from './play/walker.js';
 import { createCar } from './play/car.js';
 import { createTrafficNear } from './play/traffic.js';
@@ -67,6 +68,7 @@ async function boot() {
   const far = app.far = createFar({ THREE, scene, world, heights, land });
   const traffic = app.traffic = createTrafficNear({ THREE, scene, chunks, view });
   const trains = app.trains = createTrains({ THREE, scene, world });
+  const cover = app.cover = createCover({ THREE, scene, chunks, wind, quality: q === 'high' ? 'high' : q === 'low' ? 'low' : 'medium' });
 
   // ---------------------------------------------------------------- windows, toasts, menus
   const windows = app.windows = createWindows({ closeIcon: '×' });
@@ -104,7 +106,7 @@ async function boot() {
     view.setDrawDistance(g.far);
     renderer.setPixelRatio(Math.min(2, g.scale * (devicePixelRatio || 1)));
     chunks.setGraphics({ radius: g.near, trees: g.trees, props: g.props, buildings: g.buildings, shadows: g.shadows !== 'off' });
-    traffic.setOn(g.traffic !== false); trains.setOn(g.traffic !== false);
+    traffic.setOn(g.traffic !== false); trains.setOn(g.traffic !== false); cover.setOn(g.grass !== false);
     hud.frameTime(S.values.frameTime);
   }
   S.onChange(k => { if (k === 'gfx' || k === 'preset' || k === 'frameTime') applyGraphics(); }); applyGraphics();
@@ -201,6 +203,7 @@ async function boot() {
     far.setLoaded(chunks.loadedKeys());
     traffic.update(dt, p[0], p[2]);
     trains.update(dt, p[0], p[2]);
+    cover.update(camera, p[0], p[2]);
     view.focus(p[0], p[1], p[2]);
     wind.update(dt);
     tickWater(t, { sky: view.scene.fog.color });

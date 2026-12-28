@@ -322,6 +322,164 @@
       "by": "look"
     },
     {
+      "id": "look-defazio-abutments",
+      "name": "Peter DeFazio Bridge, north end",
+      "category": "details",
+      "latlon": [
+        44.05787,
+        -123.08319
+      ],
+      "at": {
+        "x": 520,
+        "z": -395
+      },
+      "what": "Where several paths meet at the bridge end, Road Kit bridge abutment blocks stand loose round the path junction and the junction pad is a wide asphalt fan.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "look"
+    },
+    {
+      "id": "look-w11-junction-hole",
+      "name": "West 11th Avenue junction",
+      "category": "details",
+      "latlon": [
+        44.04804,
+        -123.15049
+      ],
+      "at": {
+        "x": -4864,
+        "z": 699
+      },
+      "what": "One wide junction on West 11th shows a grass patch inside its road surface (the junction outline misses a corner where many lanes meet).",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "look"
+    },
+    {
+      "id": "look-traffic-ghost",
+      "name": "Traffic and your car",
+      "category": "other",
+      "latlon": [
+        44.05396,
+        -123.08969
+      ],
+      "at": {
+        "x": 0,
+        "z": 40
+      },
+      "what": "The traffic cars do not see your car: they drive through it, and it through them.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "look"
+    },
+    {
+      "id": "look-trains-signals",
+      "name": "Trains on the main lines",
+      "category": "details",
+      "latlon": [
+        44.05858,
+        -123.11046
+      ],
+      "at": {
+        "x": -1662,
+        "z": -474
+      },
+      "what": "Freight trains run back and forth on the joined main lines with no signals, stations or passenger trains; level crossings show gates and lights but the lights do not flash for the trains yet.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "look"
+    },
+    {
+      "id": "look-level-crossings",
+      "name": "Level crossings",
+      "category": "details",
+      "latlon": [
+        44.04888,
+        -123.35152
+      ],
+      "at": {
+        "x": -20947,
+        "z": 606
+      },
+      "what": "Level crossings were bare track across the road.",
+      "status": "fixed",
+      "found": "2026-12-27",
+      "by": "look",
+      "fixedIn": "E4"
+    },
+    {
+      "id": "look-night-windows",
+      "name": "Lit windows at night",
+      "category": "other",
+      "latlon": [
+        44.05432,
+        -123.08969
+      ],
+      "at": {
+        "x": 0,
+        "z": 0
+      },
+      "what": "Lit windows flickered pixel by pixel at night.",
+      "status": "fixed",
+      "found": "2026-12-27",
+      "by": "look",
+      "fixedIn": "E2"
+    },
+    {
+      "id": "look-river-levels",
+      "name": "Willamette water levels",
+      "category": "other",
+      "latlon": [
+        44.05719,
+        -123.08285
+      ],
+      "at": {
+        "x": 547,
+        "z": -320
+      },
+      "what": "Parts of the river stood as raised slabs with walls (the elevation data reads banks and bars inside the mapped water).",
+      "status": "fixed",
+      "found": "2026-12-27",
+      "by": "look",
+      "fixedIn": "E2"
+    },
+    {
+      "id": "look-path-lift",
+      "name": "Paths near the Autzen footbridge",
+      "category": "other",
+      "latlon": [
+        44.05719,
+        -123.08285
+      ],
+      "at": {
+        "x": 547,
+        "z": -320
+      },
+      "what": "Path loops near the bridge were lifted 20-30 m into the air (an overpass lift that fed back on itself).",
+      "status": "fixed",
+      "found": "2026-12-27",
+      "by": "look",
+      "fixedIn": "E2"
+    },
+    {
+      "id": "look-roofs-dark",
+      "name": "Flat roofs",
+      "category": "other",
+      "latlon": [
+        44.05055,
+        -123.09256
+      ],
+      "at": {
+        "x": -230,
+        "z": 420
+      },
+      "what": "Every flat roof was dark brown shingle; now light membranes and gravel.",
+      "status": "fixed",
+      "found": "2026-12-27",
+      "by": "look",
+      "fixedIn": "E2"
+    },
+    {
       "id": "bake-exit-5909-5919",
       "name": "Exit 188",
       "category": "interchange",
@@ -333,7 +491,7 @@
         44.00115,
         -123.01583
       ],
-      "what": "Built from the map's own ramp shapes (2 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "what": "Built from the map's own ramp shapes (2 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -350,7 +508,7 @@
         44.02147,
         -123.06464
       ],
-      "what": "Built from the map's own ramp shapes (4 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "what": "Built from the map's own ramp shapes (4 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -367,7 +525,7 @@
         44.05244,
         -123.10177
       ],
-      "what": "Built from the map's own ramp shapes (15 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "what": "Built from the map's own ramp shapes (15 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -384,7 +542,7 @@
         44.0517,
         -123.08721
       ],
-      "what": "Built from the map's own ramp shapes (16 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "what": "Built from the map's own ramp shapes (16 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -401,7 +559,7 @@
         44.04361,
         -123.05338
       ],
-      "what": "Built from the map's own ramp shapes (9 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "what": "Built from the map's own ramp shapes (9 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -418,7 +576,7 @@
         44.01481,
         -123.04394
       ],
-      "what": "Built from the map's own ramp shapes (6 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "what": "Built from the map's own ramp shapes (6 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -435,7 +593,7 @@
         44.02529,
         -123.02866
       ],
-      "what": "Built from the map's own ramp shapes (2 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "what": "Built from the map's own ramp shapes (2 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -452,7 +610,7 @@
         44.01026,
         -123.02182
       ],
-      "what": "Built from the map's own ramp shapes (2 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "what": "Built from the map's own ramp shapes (2 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -469,7 +627,7 @@
         44.0358,
         -123.04505
       ],
-      "what": "Built from the map's own ramp shapes (7 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "what": "Built from the map's own ramp shapes (7 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -486,7 +644,7 @@
         44.08015,
         -123.17284
       ],
-      "what": "Built from the map's own ramp shapes (7 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "what": "Built from the map's own ramp shapes (7 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -503,7 +661,7 @@
         44.08926,
         -123.17139
       ],
-      "what": "Built from the map's own ramp shapes (12 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "what": "Built from the map's own ramp shapes (12 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -520,7 +678,7 @@
         44.09794,
         -123.15765
       ],
-      "what": "Built from the map's own ramp shapes (17 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "what": "Built from the map's own ramp shapes (17 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -537,7 +695,7 @@
         44.07396,
         -123.1046
       ],
-      "what": "Built from the map's own ramp shapes (12 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "what": "Built from the map's own ramp shapes (12 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -554,7 +712,7 @@
         44.08266,
         -123.10301
       ],
-      "what": "Built from the map's own ramp shapes (12 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "what": "Built from the map's own ramp shapes (12 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -571,7 +729,7 @@
         44.0974,
         -123.13336
       ],
-      "what": "Built from the map's own ramp shapes (5 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "what": "Built from the map's own ramp shapes (5 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -588,7 +746,7 @@
         44.0972,
         -123.11112
       ],
-      "what": "Built from the map's own ramp shapes (9 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "what": "Built from the map's own ramp shapes (9 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -605,7 +763,7 @@
         44.06191,
         -123.09017
       ],
-      "what": "Built from the map's own ramp shapes (22 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "what": "Built from the map's own ramp shapes (22 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -622,7 +780,7 @@
         44.06295,
         -123.0752
       ],
-      "what": "Built from the map's own ramp shapes (24 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "what": "Built from the map's own ramp shapes (24 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -639,7 +797,7 @@
         44.06285,
         -123.05725
       ],
-      "what": "Built from the map's own ramp shapes (14 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "what": "Built from the map's own ramp shapes (14 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -656,7 +814,7 @@
         44.09123,
         -123.09939
       ],
-      "what": "Built from the map's own ramp shapes (32 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "what": "Built from the map's own ramp shapes (32 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -673,7 +831,7 @@
         44.08783,
         -123.07548
       ],
-      "what": "Built from the map's own ramp shapes (4 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "what": "Built from the map's own ramp shapes (4 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -690,7 +848,7 @@
         44.08744,
         -123.06374
       ],
-      "what": "Built from the map's own ramp shapes (6 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "what": "Built from the map's own ramp shapes (6 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -707,7 +865,7 @@
         44.08397,
         -123.05176
       ],
-      "what": "Built from the map's own ramp shapes (33 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "what": "Built from the map's own ramp shapes (33 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -724,7 +882,7 @@
         44.0632,
         -123.04205
       ],
-      "what": "Built from the map's own ramp shapes (18 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "what": "Built from the map's own ramp shapes (18 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -741,7 +899,7 @@
         44.06109,
         -123.02057
       ],
-      "what": "Built from the map's own ramp shapes (19 ramp ways within 800 m). The ramps peel off and join at their mapped points; Road Kit's added lanes, gore chevrons and exit gantries are not placed on map ramps yet.",
+      "what": "Built from the map's own ramp shapes (19 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -1920,5 +2078,5 @@
       "by": "bake"
     }
   ],
-  "baked": "2026-12-27"
+  "baked": "2026-12-28"
 }

@@ -62,6 +62,7 @@ const GFX = [
   ['near', 'Detail distance', { 750: '750 m', 1000: '1 km', 1300: '1.3 km' }, 'How far round you the streets are built in full: roads, junctions, signs, buildings and trees.'],
   ['far', 'View distance', { 4500: '4.5 km', 6500: '6.5 km', 9000: '9 km' }, 'How far the ground and the big roads show before the haze.'],
   ['trees', 'Trees', ONOFF, 'Street, park and woodland trees.'],
+  ['grass', 'Grass and flowers', ONOFF, 'Grass, wildflowers, ferns and reeds growing round you on lawns, parks, fields and woods.'],
   ['buildings', 'Buildings', ONOFF, 'Every building on its mapped outline.'],
   ['props', 'Street furniture', ONOFF, 'Street lights, signs, signals, hydrants, guard rail.'],
   ['traffic', 'Traffic and trains', ONOFF, 'Cars and trucks on the roads round you, stopping at the signals, and freight trains on the main lines.'],

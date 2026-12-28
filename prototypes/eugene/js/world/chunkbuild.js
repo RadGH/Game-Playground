@@ -87,6 +87,30 @@ export function groundIn(G, x, z) {
   return (H[j * n + i] * (1 - tx) + H[j * n + i + 1] * tx) * (1 - tz) + (H[(j + 1) * n + i] * (1 - tx) + H[(j + 1) * n + i + 1] * tx) * tz;
 }
 
+/** Where a mapped rail line crosses a road at grade: Road Kit's level-crossing masts, gates and advance signs go there. */
+export function railCrossings(net, rails) {
+  const out = [];
+  for (const r of rails) {
+    if (r.bridge || r.tunnel) continue;
+    for (let i = 0; i + 1 < r.pts.length; i++) {
+      const [ax, az] = r.pts[i], [bx, bz] = r.pts[i + 1];
+      for (const e of net.edges()) {
+        if (e.kind === 'path' || e.kinds.some(k => k === 'bridge')) continue;
+        if (Math.max(ax, bx) < e.box[0] || Math.min(ax, bx) > e.box[2] || Math.max(az, bz) < e.box[1] || Math.min(az, bz) > e.box[3]) continue;
+        for (let k = 0; k + 1 < e.pts.length; k++) {
+          const p = e.pts[k], q = e.pts[k + 1], rx = bx - ax, rz = bz - az, sx = q.x - p.x, sz = q.z - p.z, den = rx * sz - rz * sx;
+          if (Math.abs(den) < 1e-9) continue;
+          const t = ((p.x - ax) * sz - (p.z - az) * sx) / den, u = ((p.x - ax) * rz - (p.z - az) * rx) / den;
+          if (t < 0 || t > 1 || u < 0 || u > 1) continue;
+          const sRoad = p.s + (q.s - p.s) * u;
+          if (sRoad < 12 || sRoad > e.length - 12 || out.some(c => c.road === e.id && Math.abs(c.sRoad - sRoad) < 20)) continue;
+          out.push({ id: 'X' + e.id + '_' + Math.round(sRoad), road: e.id, sRoad, x: ax + rx * t, z: az + rz * t });
+        }
+      }
+    }
+  }
+  return out;
+}
 /** The real exits and where the through lanes go, for Road Kit's gantries and shields. */
 export function highwaySigns(exits) {
   return {
@@ -117,7 +141,7 @@ export function buildChunk(chunk, neighbours, { groundAt, landAt, quality = 'hig
   const ground = chunkGround(chunk, shape, { groundAt });
   const gAt = (x, z) => groundIn(ground, x, z);
   const t2 = Date.now();
-  const items = placeFurniture(net, geos, { seed: chunk.i * 7349 + chunk.j * 31 + 5, ends, highway: highwaySigns(exits) });
+  const items = placeFurniture(net, geos, { seed: chunk.i * 7349 + chunk.j * 31 + 5, ends, highway: highwaySigns(exits), crossings: railCrossings(net, chunk.rail || []) });
   const buildings = buildFootprints(chunk.buildings, { groundAt: gAt, seed: chunk.i * 131 + chunk.j });
   const t3 = Date.now();
   const trees = landAt ? scatterTrees(chunk, net, gAt, landAt, quality) : [];

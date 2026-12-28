@@ -506,7 +506,7 @@
     },
     {
       "id": "starfall",
-      "name": "Starfall",
+      "name": "Stone From the Sky",
       "about": "Take the glowing stone from a fallen star.",
       "group": "events",
       "test": {

@@ -64,7 +64,7 @@ test('Deepmark\'s mirrored rows stay equal to Deepmark\'s own data (and every De
     assert.ok(row?.recolour, `${id}: Deepmark row ${key}`);
     const { _doc, ...spec } = row.recolour;
     assert.deepEqual(v.recolour, spec, `${id}: same colours as Deepmark's ${key}`);
-    if (row.of) assert.equal(v.monster, row.of, `${id}: same base`);
+    if (row.of && !deepmark[row.of]) assert.equal(v.monster, row.of, `${id}: same base`); // an `of` naming another Deepmark row (D13 crowned bosses): that row's body
     mirrored.add(key);
   }
   for (const [k, row] of Object.entries(deepmark)) if (row?.recolour) assert.ok(mirrored.has(k), `Deepmark's ${k} is in the shared table`);

@@ -15,7 +15,7 @@ import { drySpot } from './waystones.js';
 import { matId } from './gather.js';
 
 const EV = D => D.events?.kinds || {};
-const KIND_SALT = { starfall: 4401, wanderer: 4402 };
+const KIND_SALT = { starfall: 4401, wanderer: 4402, merchant: 4403 };
 export const dayOf = clock => Math.floor((clock || 0) / 1440);
 
 /** The ring's own monsters (its roster's ids, most common first). */
@@ -24,7 +24,7 @@ export function eventRoster(D, ring) {
   return [...(R.roster || [])].sort((a, b) => (b.weight || 1) - (a.weight || 1)).map(m => m.monster);
 }
 
-export function eventsOn(D, T, seed, day, { start, ground, water, towns = [] }) {
+export function eventsOn(D, T, seed, day, { start, ground, water, towns = [], roads = [] }) {
   const out = [], rings = D.bands.rings;
   const avoid = (x, z) => towns.some(t => Math.hypot(x - t.x, z - t.z) < (t.R || 90) + 60);
   for (const [kind, K] of Object.entries(EV(D))) {
@@ -35,16 +35,40 @@ export function eventsOn(D, T, seed, day, { start, ground, water, towns = [] }) 
       const from = i === 0 ? Math.max((T.safeRadius || 220) + 260, 480) : rings[i - 1].to, to = ring.to ?? from + 900;
       const a = hash01(seed, day, i, salt + 1) * Math.PI * 2, r = from + 100 + (to - from - 200) * hash01(seed, day, i, salt + 2);
       const x0 = start[0] + Math.cos(a) * r, z0 = start[1] + Math.sin(a) * r;
-      const [x, z] = drySpot(x0, z0, { ground, water, avoid, tries: 60, step: 9 });
+      // C5: the travelling merchant stands by a road of its ring (the road point nearest its seeded spot), facing along it
+      const onRoad = K.road ? roadSpot(roads, x0, z0, from + 40, to - 40, start, avoid, water, ground) : null;
+      if (K.road && !onRoad) return;
+      const [x, z] = onRoad ? [onRoad.x, onRoad.z] : drySpot(x0, z0, { ground, water, avoid, tries: 60, step: 9 });
       if (avoid(x, z)) return;
       const level = levelAt(T, distanceOf(x, z, start)) + (K.levelUp || 0);
       const names = K.names || [K.name];
       const ev = { id: `ev-${kind}-${day}-${i}`, kind, ring: ring.id, ringName: ring.name, x: Math.round(x * 10) / 10, z: Math.round(z * 10) / 10, level, name: names[Math.floor(hash01(seed, day, i, salt + 3) * names.length)], line: K.line || '', colour: K.colour || '#ffffff', day };
       if (kind === 'wanderer') ev.route = routeOf(K, seed, day, i, [x, z], { ground, water, avoid });
+      if (onRoad) ev.facing = onRoad.facing;
       out.push(ev);
     });
   }
   return out;
+}
+
+/** C5: the point of a road (Realm Kit net.roads: pts = x, z, y, flag per point) nearest (x0, z0) inside the ring's band
+ *  [lo, hi] from the start, dry, away from towns; pulled 5.5 m to the road's side → { x, z, facing } (facing along it). */
+export function roadSpot(roads, x0, z0, lo, hi, start, avoid = () => false, water = () => null, ground = () => 0) {
+  let best = null, bd = Infinity;
+  for (const r of roads || []) {
+    const p = r.pts || [], hw = (r.width || 5) / 2;
+    for (let i = 0; i + 4 < p.length; i += 8) {
+      const x = p[i], z = p[i + 1], d0 = Math.hypot(x - start[0], z - start[1]);
+      if (d0 < lo || d0 > hi || p[i + 3] === 1) continue;
+      const d = Math.hypot(x - x0, z - z0); if (d >= bd) continue;
+      const dx = p[i + 4] - x, dz = p[i + 5] - z, L = Math.hypot(dx, dz) || 1;
+      const sx = x - dz / L * (hw + 3.5), sz = z + dx / L * (hw + 3.5);
+      if (avoid(sx, sz)) continue;
+      const w = water(sx, sz); if (w !== null && w > ground(sx, sz) - 0.3) continue;
+      bd = d; best = { x: Math.round(sx * 10) / 10, z: Math.round(sz * 10) / 10, facing: Math.atan2(dx / L, dz / L) };
+    }
+  }
+  return best;
 }
 
 /** A champion's walk: `legs` dry spots each ~`metres` from the one before, out and back again (seeded). */

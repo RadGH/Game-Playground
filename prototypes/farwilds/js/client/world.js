@@ -50,6 +50,8 @@ export async function createWorld({ canvas, seed, D, quality = null, shadows = n
    * village's buildings too, a cliff stops it (more than 0.6 m up at a slope over 1.6; F2: `maxSlope` for the hero), deep water: a hero swims, a
    * monster stays out. Returns where it may stand.
    */
+  // C5: more solid boxes from the game (the merchant's wagon): fns (x, z) → [{ x, z, w, d, yaw, y0, y1 }]
+  const extraBoxes = [];
   function settle(prev, next, { r = 0.4, monster = false, maxSlope = null } = {}) {
     let nx = next.x, nz = next.z;
     const S = realm.size;
@@ -63,7 +65,7 @@ export async function createWorld({ canvas, seed, D, quality = null, shadows = n
       if (d < need && d > 1e-4) { nx = tx + dx / d * need; nz = tz + dz / d * need; }
     }
     const gy0 = ground(prev.x, prev.z);
-    for (const b of view.towns.colliders(nx, nz, 2)) {
+    for (const b of extraBoxes.length ? [...view.towns.colliders(nx, nz, 2), ...extraBoxes.flatMap(fn => fn(nx, nz))] : view.towns.colliders(nx, nz, 2)) {
       if (b.under || b.y1 < gy0 + STEP_UP || b.y0 > gy0 + 1.7) continue;
       if (b.r) { const dx = nx - b.x, dz = nz - b.z, d = Math.hypot(dx, dz), need = b.r + r; if (d < need && d > 1e-4) { nx = b.x + dx / d * need; nz = b.z + dz / d * need; } continue; }
       const c = Math.cos(b.yaw), s = Math.sin(b.yaw), dx = nx - b.x, dz = nz - b.z;
@@ -98,5 +100,5 @@ export async function createWorld({ canvas, seed, D, quality = null, shadows = n
   /** The walker stands where the hero is (the corner map's "you" and the ground's streaming follow it). */
   function follow(x, z, yaw) { const W = view.ctl.walker; W.x = x; W.z = z; W.y = ground(x, z); W.yaw = yaw; }
 
-  return { view, realm, ov, start, town, ground, water, standY, settle, placeAt, frame, follow, IDLE, coarse: view.coarse, quality: view.quality };
+  return { view, realm, ov, start, town, ground, water, standY, settle, placeAt, frame, follow, IDLE, coarse: view.coarse, quality: view.quality, addBoxes: fn => extraBoxes.push(fn) };
 }

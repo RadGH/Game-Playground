@@ -21,6 +21,7 @@ import { waystonesOf, dragonRoost, lightNear, nearestStone, travelRefusal } from
 import { dragonsOf } from '../rules/bosses.js';
 import { boardJobs, boardOf } from '../rules/bounties.js';
 import { distanceOf, ringAt } from '../rules/bands.js';
+import { personName, folkPlate, folkLine, plateOf } from '../rules/talk.js';
 
 const townSeed = (seed, t) => ((seed * 7919 + Number(String(t.id).replace(/\D/g, '')) * 104729) % 99991) + 1;   // = realmkit townbuild.js townSeed
 const STYLES_URL = new URL('../../../../housekit/data/styles.json', import.meta.url);
@@ -78,7 +79,7 @@ export async function createTownSystem(app, { W, P }) {
   const plans = new Map(), posts = [];
   for (const t of towns) {
     let plan = null;
-    try { plan = planSettlement(t.preset, STYLES, HK_PRESETS, { seed: townSeed(realm.seed ?? seed, t), quality: 'low', groundAt: () => t.level, tier: tierOf(t) }); } catch (e) { console.warn('[farwilds] town plan', t.id, e?.message || e); }
+    try { plan = planSettlement(t.preset, STYLES, HK_PRESETS, { seed: townSeed(realm.seed ?? seed, t), quality: 'low', groundAt: () => t.level, tier: tierOf(t), ...(t.look ? { culture: t.look } : {}) }); } catch (e) { console.warn('[farwilds] town plan', t.id, e?.message || e); }
     plans.set(t.id, plan);
     for (const p of townPosts(D, t, plan)) posts.push({ ...p, town: t.id });
   }
@@ -119,8 +120,8 @@ export async function createTownSystem(app, { W, P }) {
 
   // ------------------------------------------------------------------ townsfolk (Schedule Kit) in the town you are near
   let folk = null;      // { town, life, actors: Map }
-  const clock0 = 9 * 60;
-  let clockT = 0;
+  const DAY_SPAN = [8 * 60, 18 * 60];
+  let clockT = 60 / D.towns.townsfolk.rate;      // (starts at 09:00)
   function folkFor(t) {
     const plan = plans.get(t.id); if (!plan) return null;
     try {
@@ -130,7 +131,7 @@ export async function createTownSystem(app, { W, P }) {
       const roster = makeRoster(town, SCHEDULE, { seed: townSeed(seed, t), count: Math.max(n * 3, 12) })
         .filter(p => p.role !== 'worker' || !SCHEDULE.jobs?.find?.(j => j.id === p.job)?.inside).slice(0, n);
       const life = createTownLife({ town, data: SCHEDULE, roster, rate: D.towns.townsfolk.rate, near: 40, slices: 4, seed: townSeed(seed, t) });
-      return { town: t, life, shown: new Map() };
+      return { town: t, life, shown: new Map(), list: [] };
     } catch (e) { console.warn('[farwilds] townsfolk', e?.message || e); return null; }
   }
   function dropFolk() { if (!folk) return; for (const id of folk.shown.keys()) P.actors.drop(`npc:${id}`); folk.life.dispose?.(); folk = null; }
@@ -139,10 +140,13 @@ export async function createTownSystem(app, { W, P }) {
     if (!t) { dropFolk(); return; }
     if (!folk || folk.town.id !== t.id) { dropFolk(); folk = folkFor(t); if (!folk) return; }
     clockT += dt;
-    const m = clock0 + clockT * D.towns.townsfolk.rate, day = Math.floor(m / 1440), minute = m % 1440;
+    // C5 (always day for now): the townsfolk's clock runs through the day shifts only (08:00-18:00), then the next day
+    // starts at 08:00 again — work, errands, chats and walks, never the evening when everyone goes home
+    const run = clockT * D.towns.townsfolk.rate, span = DAY_SPAN[1] - DAY_SPAN[0], day = Math.floor(run / span), minute = DAY_SPAN[0] + (run % span);
     const c = Math.cos(t.yaw || 0), s = Math.sin(t.yaw || 0), dx = x - t.x, dz = z - t.z;
     const local = [dx * c - dz * s, dx * s + dz * c];
     folk.life.update(Math.min(dt, 0.1), { day, minute, focus: local, hero: { x: local[0], z: local[1], r: 0.45 } });
+    folk.list.length = 0;
     for (const p of folk.life.people) {
       const id = `folk-${t.id}-${p.npc.id}`;
       let a = folk.shown.get(id);
@@ -152,6 +156,10 @@ export async function createTownSystem(app, { W, P }) {
       // heading: Schedule Kit looks along (sin h, cos h) in the town's frame → the world
       const hx = Math.sin(p.heading), hz = Math.cos(p.heading);
       a.place(wx, ground(wx, wz), wz, Math.atan2(hx * c + hz * s, -hx * s + hz * c));
+      // C5: who they are (a first name, what they do) for their plate and Use
+      const sex = (p.npc.seed >>> 3) % 2 ? 'female' : 'male';
+      const fp = folkPlate(D, p.npc.job, String(p.npc.label || '').replace(/\s*\(.*\)\s*$/, ''));
+      folk.list.push({ id, x: wx, z: wz, y: ground(wx, wz), name: personName(D, seed, t.id, p.npc.id, sex), title: fp.title, icon: fp.icon, act: p.act || p.activity || 'any', moving: !!p.moving, town: t });
       P.actors.moveClip(a, p.moving ? (p.speedNow || 1.3) : 0);
     }
   }
@@ -186,7 +194,7 @@ export async function createTownSystem(app, { W, P }) {
   const near = (p, x, z) => Math.hypot(p.x - x, p.z - z);
   function findReach(x, z) {
     let best = null, bd = D.towns.useMetres;
-    for (const p of posts) { const d = near(p, x, z); if (d < bd) { bd = d; best = { kind: p.kind, post: p, label: p.kind === 'trainer' ? `Talk: ${p.name}` : p.kind === 'board' ? 'Bounty board' : p.kind === 'inn' ? 'Rest at the inn' : p.kind === 'smith' ? 'The smith: forge, sell' : `Talk: ${p.name}` }; } }
+    for (const p of posts) { const d = near(p, x, z); if (d < bd) { bd = d; best = { kind: p.kind, post: p, label: p.kind === 'trainer' ? `Talk: ${p.name}` : p.kind === 'board' ? 'Bounty board' : p.kind === 'inn' ? 'Rest at the inn' : p.kind === 'smith' ? 'The smith: forge, sell' : p.kind === 'store' ? 'The general store' : `Talk: ${p.name}` }; } }
     const n = nearestStone(stones, x, z);
     if (n && n.d < D.wilds.waystones.useMetres && (!best || n.d < bd)) { best = { kind: 'waystone', stone: n.stone, label: fw.lit.includes(n.stone.id) ? 'Waystone' : 'Light the waystone' }; bd = n.d; }
     // F2: feeding, riding, boats, artifacts (js/client/travel.js); riding or sailing, its own word wins
@@ -195,12 +203,21 @@ export async function createTownSystem(app, { W, P }) {
     // F3: a dungeon's way in (js/client/dungeon.js)
     const dr = app.dungeons?.reach(x, z);
     if (dr && (!best || dr.d < bd)) { best = dr; bd = dr.d; }
+    // C5: a townsperson close by: a word with them (the corner feed)
+    if (folk) for (const f of folk.list) { const d = Math.hypot(f.x - x, f.z - z); if (d < D.talk.talkMetres && (!best || d < bd - 0.4)) { best = { kind: 'folk', folk: f, d, label: `Talk: ${f.name}`, run: () => talkFolk(f) }; bd = d; } }
     // C4: a fallen star's stone (js/client/events.js)
     const er = app.events?.reach(x, z);
     if (er && (!best || er.d < bd)) best = er;
     return best;
   }
 
+  let talkK = 0;
+  function talkFolk(f) {
+    const ring = ringAt(D, distanceOf(f.x, f.z, start));
+    app.say?.(f.name, f.title, folkLine(D, f.act, talkK++ + f.id.length, { town: f.town.name, ring: ring.name.replace(/^The /, 'the ') }), f.icon);
+    const a = folk?.shown.get(f.id); if (a && app.play) app.play.cam.frameTalk?.({ x: f.x, z: f.z }, app.play.hero, 4);
+    return true;
+  }
   function update(dt) {
     const h = P.hero, x = h.x, z = h.z;
     slowT -= dt;
@@ -274,10 +291,14 @@ export async function createTownSystem(app, { W, P }) {
   return {
     towns, posts, stones, roost, dragons, plans, update, use, travel, specialDown, refreshMap, jobsOf, STYLES,
     /** F5: Hearthstead planned again at its new tier (the townsfolk come back with their new homes) */
-    replan(t) { try { plans.set(t.id, planSettlement(t.preset, STYLES, HK_PRESETS, { seed: townSeed(realm.seed ?? seed, t), quality: 'low', groundAt: () => t.level, tier: tierOf(t) })); } catch (e) { console.warn('[farwilds] town plan', t.id, e?.message || e); } dropFolk(); },
+    replan(t) { try { plans.set(t.id, planSettlement(t.preset, STYLES, HK_PRESETS, { seed: townSeed(realm.seed ?? seed, t), quality: 'low', groundAt: () => t.level, tier: tierOf(t), ...(t.look ? { culture: t.look } : {}) })); } catch (e) { console.warn('[farwilds] town plan', t.id, e?.message || e); } dropFolk(); },
     refreshFolk() { dropFolk(); },
     seedOf: t => townSeed(realm.seed ?? seed, t),
     get reach() { return reach; },
+    /** C5: the townsfolk in the town you are in (world spots, names, what they do) */
+    folkNear(x, z, r) { return folk ? folk.list.filter(f => Math.hypot(f.x - x, f.z - z) < r) : []; },
+    talkFolk,
+    plateOf: p => plateOf(D, seed, p, towns.find(t => t.id === p.town)),
     place() { const h = P.hero; return placeOf({ towns, stones, lit: fw.lit }, h.x, h.z, D.wilds.waystones.useMetres); },
     townOf: id => towns.find(t => t.id === id) || null,
     /** C1: a lit waystone within r m (its light eases the outer rings' troubles) · the town you stand in */

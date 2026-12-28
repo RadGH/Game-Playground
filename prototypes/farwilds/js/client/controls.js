@@ -73,7 +73,7 @@ export function createControls({ host, T, B, onAct = () => {} }) {
   // a drag on open ground turns the camera (any pointer not on a control)
   const looks = new Map();
   host.addEventListener('pointerdown', e => {
-    if (e.target.closest('.fw-touch .fw-stick, .fw-touch button, #hud button, .uk-win, .rk-mini, .rk-fullmap')) return;
+    if (e.target.closest('.fw-touch .fw-stick, .fw-touch button, #hud button, .fw-npc-tap, .uk-win, .rk-mini, .rk-fullmap')) return;
     if (e.pointerType === 'mouse' && e.button !== 1 && !(e.button === 0 && e.altKey)) return;   // the mouse: middle drag (or Alt + left) turns it
     looks.set(e.pointerId, [e.clientX, e.clientY]);
   });

@@ -162,7 +162,9 @@ export function outerView(D, fw, town) {
   }
   const D2 = { ...D, homestead: { ...H(D), buildSeconds: O(D).buildSeconds ?? H(D).buildSeconds, projects, tiers } };
   const ofw = { homestead: outerRecord(fw, town), get gather() { return (fw.gather ||= {}); } };
-  return { D2, ofw, kind, grows: !!K.grow, top: Math.max(...tiers.map(t => t.tier)) };
+  // C5: a kind whose works name House Kit lots (the stockade fort, the guild town: presets with tiers) grows on the map
+  // too — its next tier staked out as building sites, each work built up through the stages
+  return { D2, ofw, kind, grows: !!K.grow || K.works?.some(w => w.lots?.length) === true, top: Math.max(...tiers.map(t => t.tier)) };
 }
 /** The stations an outer town's finished projects opened there. */
 export function outerStations(D, fw, town, now = Date.now()) {

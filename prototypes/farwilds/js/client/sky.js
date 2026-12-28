@@ -36,6 +36,9 @@ export function createSky({ app, W }) {
   if (D.sky.light) W.view.sky?.setBalance?.(D.sky.light);
   // C4 (lead: lakes a flat pale turquoise): the water's own colour brought down to match that stronger sun (data/sky.json water)
   if (D.sky.water?.body) W.view.water?.setBody?.(D.sky.water.body);
+  // C5: the lake shore (a steady foam line, less see-through shallows, wet sand / mud above the waterline)
+  if (D.sky.water?.shore) W.view.water?.setShore?.(D.sky.water.shore);
+  if (D.sky.water?.shoreWet) W.view.look?.setShoreWet?.(D.sky.water.shoreWet);
   let g = { lantern: true, townLights: true, dust: true, spindrift: true, motes: true, weather: true };
   let inside = false, dark = 0, ringId = null, weather = null, slot = -1, said = '', forced = null, blightOn = false;
 

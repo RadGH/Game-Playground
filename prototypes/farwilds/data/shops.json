@@ -1,0 +1,18 @@
+{
+  "_doc": "Far Wilds C5: what the general store and the travelling merchant sell (js/rules/shop.js is the one reader). Store: draughts (data/crafting.json potions) of tiers 0 up to the town's ring index (capped at `draughtTiers`), `draughtPrice` x (tier + 1)^2 gold each, at most 20 of a kind on the belt; every animal food (data/travel.json foods) at `foodPrice` gold. Merchant: each day it stands on a road in some rings (data/events.json `merchant`), with `gear` pieces of Oathwild gear made at the ground's level (rare or better: `rarity` weights, quality `quality`), priced `gearPrice` x item level x the rarity's `rarityMul`; `mats` rare materials (a tier above the ring's) at `matPrice` x (tier + 1)^2; one `special` travel draught bundle. Stock is seeded by the world number + day + ring (the same wagon sells the same things on every device). A bought piece is gone for the day (kept with the hero: fw.shop).",
+  "draughtTiers": 2,
+  "draughtPrice": 6,
+  "foodPrice": 4,
+  "storeKinds": ["healing", "mana", "swiftness"],
+  "belt": 20,
+  "merchant": {
+    "gear": 6,
+    "rarity": { "rare": 70, "legendary": 8 },
+    "quality": { "normal": 40, "high": 45, "elite": 15 },
+    "rarityMul": { "rare": 6, "legendary": 18 },
+    "gearPrice": 1.0,
+    "mats": 2,
+    "matPrice": 14,
+    "draughts": { "kind": "swiftness", "tierUp": 1, "n": 5, "price": 1.5 }
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "_doc": "Far Wilds F1: who works in every town and where they stand. Each town (Hearthstead and the towns of bands.json `towns`) has the same posts: the three trainers (Combat, Magic, Faith: data/loadouts.json groups), the smith (buys what you carry at Oathwild's sell price, js/game/gear.js sellPrice), the innkeeper (rest, and you get back on your feet here), the bounty board and a waystone. `anchor` = the House Kit anchor kinds the post prefers, in order (housekit data/settlements.json: `id:` a word in the anchor's id, `type:` an anchor type, `role:` the door of a lot with that role); the first free one wins, else a spot round the square. `body` = the Tabard look hint Oathwild's actors read (job = a Tabard trades job). js/rules/towns.js is the one reader.",
+  "_doc": "Far Wilds F1: who works in every town and where they stand. Each town (Hearthstead and the towns of bands.json `towns`) has the same posts: the three trainers (Combat, Magic, Faith: data/loadouts.json groups), the smith (buys what you carry at Oathwild's sell price, js/game/gear.js sellPrice), the innkeeper (rest, and you get back on your feet here), the bounty board and a waystone. `anchor` = the House Kit anchor kinds the post prefers, in order (housekit data/settlements.json: `id:` a word in the anchor's id, `type:` an anchor type, `role:` the door of a lot with that role); the first free one wins, else a spot round the square. `body` = the Tabard look hint Oathwild's actors read (job = a Tabard trades job). js/rules/towns.js is the one reader. C5: anchor words may also be `lot:` (the door of a lot whose id holds the word) and `kind:` (the door of a lot whose building is that House Kit landmark); the shopkeeper (kind store) sells draughts and animal food (data/shops.json).",
   "posts": [
     {
       "id": "board",
@@ -24,6 +24,8 @@
       "kind": "trainer",
       "group": "combat",
       "anchor": [
+        "lot:combat-hall",
+        "kind:drillyard",
         "id:parade",
         "type:chat",
         "id:hall-steps",
@@ -42,6 +44,7 @@
       "kind": "trainer",
       "group": "magic",
       "anchor": [
+        "lot:mage-tower",
         "id:hall-steps",
         "type:chat",
         "type:sit",
@@ -60,6 +63,9 @@
       "kind": "trainer",
       "group": "faith",
       "anchor": [
+        "lot:chapel",
+        "lot:shrine",
+        "kind:chapel",
         "id:square-corner",
         "type:sit",
         "type:chat",
@@ -99,6 +105,23 @@
       ],
       "body": {
         "job": "innkeeper",
+        "sex": "female",
+        "age": "middle"
+      }
+    },
+    {
+      "id": "store",
+      "name": "Shopkeeper",
+      "kind": "store",
+      "anchor": [
+        "lot:store",
+        "lot:general-store",
+        "role:shop",
+        "type:stall",
+        "type:door"
+      ],
+      "body": {
+        "job": "merchant",
         "sex": "female",
         "age": "middle"
       }

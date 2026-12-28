@@ -53,7 +53,7 @@ export function createHud(app) {
   const nums = [], plates = new Map(), npcTags = new Map(), achQ = [], plateStats = { moved: 0, stacked: 0, faded: 0 };
   let achT = 0, trackKey = '';
   let project = null;
-  root.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) app.act(b.dataset.act); });
+  root.addEventListener('click', e => { const t = e.target.closest('.fw-npc-tap'); if (t) { app.act('use'); return; } const b = e.target.closest('[data-act]'); if (b) app.act(b.dataset.act); });
 
   // C4 (lead's C3 note: "Dodged", damage numbers and "Finisher!" piled on each other): every floating word belongs to
   // whoever it is over (who; else the spot, 2 m squares) and is drawn in that body's stack (update: newest at the bottom,
@@ -266,9 +266,18 @@ export function createHud(app) {
       const p = project(n.x, n.y, n.z); if (!p.on) continue;
       seen.add(n.id);
       let el = npcTags.get(n.id);
-      if (!el) { el = document.createElement('div'); el.className = 'fw-npctag'; $('[data-npcs]').append(el); npcTags.set(n.id, el); }
-      if (el.textContent !== n.name) el.textContent = n.name;
+      if (!el) { el = document.createElement('div'); el.className = 'fw-npctag'; el.dataset.npc = n.id; $('[data-npcs]').append(el); npcTags.set(n.id, el); }
+      // C5: a person's plate — a role icon, their name, what they do (a post's in its role colour); gathering spots and
+      // animals keep the plain one-word plate
+      const key = `${n.name}|${n.title || ''}|${n.icon || ''}`;
+      if (el.dataset.key !== key) {
+        el.dataset.key = key;
+        if (n.title) { el.innerHTML = `<i class="fw-npc-ico">${icon(n.icon || 'talk', n.folk ? 13 : 15)}</i><span><b>${esc(n.name)}</b><small>${esc(n.title)}</small></span>`; el.classList.add('fw-npc-person'); el.classList.toggle('fw-npc-folk', !!n.folk); if (n.colour) el.style.setProperty('--rc', n.colour); }
+        else { el.textContent = n.name; el.classList.remove('fw-npc-person', 'fw-npc-folk'); }
+      }
       el.classList.toggle('fw-npc-near', !!n.near);
+      // the near person's plate is a button (tap = talk / trade, as Use)
+      el.classList.toggle('fw-npc-tap', !!(n.near && n.title));
       el.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, -100%)`;
     }
     for (const [id, el] of npcTags) if (!seen.has(id)) { el.remove(); npcTags.delete(id); }

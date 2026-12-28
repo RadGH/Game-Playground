@@ -1,6 +1,9 @@
 // Far Wilds C4 — rare world events in play (the rules: js/rules/events.js, data/events.json).
 //   * A fallen star: a scorched crater with glowing shards and a pale beam seen from afar; the ring's own monsters guard
 //     it (the first an elite). Beat them and Use takes the star's cache (loot rolls at its level, crystals a tier up).
+//   * C5 — a travelling merchant: a covered trader's wagon (House Kit `merchant-wagon`, built once on the realm's own House
+//     Kit material and moved to the nearest merchant of the day) beside a road of a ring, its trader standing at the
+//     counter; Use (or a tap on the plate) opens the wagon's shop (js/client/shopwin.js: today's goods, each sold once).
 //   * A wandering champion: one named monster of the ring, much stronger, walking a long seeded route all day; it fights
 //     where it is met and drops a cache of its own.
 // Both last one game day (24 real minutes), are on the map (World events), and say so in the corner feed when one is in
@@ -12,6 +15,8 @@ import * as THREE from 'three';
 import { dayOf, eventsOn, guardsOf, championOf, eventLoot, eventKind, routeAt } from '../rules/events.js';
 import { addMats, matOf } from '../rules/gather.js';
 import { bump } from '../rules/achieve.js';
+import { openMerchant } from './shopwin.js';
+import { line as talkLine, personName } from '../rules/talk.js';
 
 /** 'The Greenfold' → 'the Greenfold' inside a sentence */
 const inRing = e => String(e.ringName || 'the wilds').replace(/^The /, 'the ');
@@ -45,7 +50,36 @@ export function createEvents({ app, P, W }) {
   let craterOf = null;
 
   // ------------------------------------------------------------------ today's events
-  function ctx() { return { start: P.start, ground: W.ground, water: W.water, towns: app.town?.towns || [] }; }
+  function ctx() { return { start: P.start, ground: W.ground, water: W.water, towns: app.town?.towns || [], roads: W.realm?.net?.roads || [] }; }
+
+  // ------------------------------------------------------------------ C5: the merchant's wagon (made once, moved)
+  let wagon = null, wagonOf = null, wagonBoxes = [], trader = null;
+  function makeWagon() {
+    const hk = W.view.towns?.kit?.(); if (!hk) return null;
+    try {
+      const b = hk.build({ seed: 5, props: [{ kind: 'merchant-wagon', at: [0, 0], facing: 0, colour: '#8a4fb0' }] }, { shadows: true });
+      const g = new THREE.Group(); g.name = 'far wilds merchant wagon'; g.add(b.group); g.visible = false; scene.add(g);
+      g.userData.boxes = b.boxes || [];
+      return g;
+    } catch (e) { console.warn('[farwilds] merchant wagon', e?.message || e); return null; }
+  }
+  W.addBoxes?.(() => wagonBoxes);
+  const merchantOf = e => ({ id: `npc-${e.id}`, name: personName(D, app.seed, e.id, 'merchant', 'male') });
+  function placeWagon(e) {
+    if (!wagon) wagon = makeWagon(); if (!wagon) return;
+    if (trader) { P.actors.drop(`npc:${trader.id}`); trader = null; }
+    wagonOf = e; wagonBoxes = [];
+    if (!e) { wagon.visible = false; return; }
+    const y = W.ground(e.x, e.z), f = e.facing || 0;
+    wagon.position.set(e.x, y, e.z); wagon.rotation.y = f; wagon.visible = true;
+    // its colliders in the world (the piece's boxes turned by the wagon's facing)
+    const c = Math.cos(f), s = Math.sin(f);
+    wagonBoxes = (wagon.userData.boxes || []).map(b => ({ ...b, x: e.x + b.at[0] * c + b.at[1] * s, z: e.z - b.at[0] * s + b.at[1] * c, yaw: (b.yaw || 0) + f, y0: y + (b.y0 ?? 0), y1: y + (b.y1 ?? 2.5) }));
+    // the trader stands at the counter side (the wagon's right, a step out)
+    const m = merchantOf(e), tx = e.x + c * 2.6, tz = e.z - s * 2.6;
+    const a = P.actors.npc({ id: m.id, name: m.name, villager: false, body: { kind: 'tabard', job: 'merchant', sex: 'male', age: 'middle' } });
+    if (a) { a.place(tx, W.ground(tx, tz), tz, f + Math.PI / 2); P.actors.moveClip(a, 0); trader = { id: m.id, x: tx, z: tz, name: m.name, ev: e }; }
+  }
   function roll() {
     day = dayOf(fw.clock);
     list = eventsOn(D, T, app.seed, day, ctx());
@@ -63,6 +97,7 @@ export function createEvents({ app, P, W }) {
       const d = Math.hypot(e.x - P.hero.x, e.z - P.hero.z);
       if (d > 2600) continue;
       said.add(e.id);
+      if (e.kind === 'merchant') { app.toast(`A travelling merchant has stopped by a road ${km(d)} to the ${dirOf(e.x, e.z)}: ${e.name}. It is on the map.`, 'good', 5200, 'event'); continue; }
       app.toast(e.kind === 'starfall' ? `A star has fallen ${km(d)} to the ${dirOf(e.x, e.z)}: ${e.name}. It is on the map.` : `${e.name}, a wandering champion, walks ${inRing(e)} today. It is on the map.`, 'good', 5200, 'event');
     }
   }
@@ -71,7 +106,7 @@ export function createEvents({ app, P, W }) {
   function refreshMap() { try { W.view.maps?.layers?.refresh?.(); } catch { /* the map is optional */ } }
   try {
     W.view.maps?.layers?.add({ id: 'fw-events', label: 'World events', colour: '#9fd4ff', shape: 'star', group: 'Far Wilds', order: 8, always: true, mini: true,
-      items: () => list.filter(e => !fw.events[e.id]).map(e => {
+      items: () => list.filter(e => !fw.events[e.id] || e.kind === 'merchant').map(e => {
         const at = e.kind === 'wanderer' ? champAt(e) : [e.x, e.z];
         return { id: e.id, x: at[0], z: at[1], label: e.name, sub: `Level ${e.level}`, colour: e.colour, card: { title: e.name, lines: [`${eventKind(D, e.kind)?.name || 'An event'} in ${inRing(e)}, level ${e.level}. Today only.`, e.line] } };
       }) });
@@ -138,6 +173,7 @@ export function createEvents({ app, P, W }) {
   }
   function reach(x, z) {
     let best = null;
+    if (trader && wagonOf) { const d = Math.hypot(trader.x - x, trader.z - z); if (d < 4.2) best = { kind: 'merchant', d, label: `Trade: ${wagonOf.name}`, run: () => { app.play?.cam.frameTalk?.(trader, P.hero, 5); openMerchant(app, wagonOf); app.say?.(trader.name, 'Travelling merchant', talkLine(D, 'merchant', 'talk', Math.floor(performance.now() / 9000))); } }; }
     for (const e of list) {
       if (e.kind !== 'starfall' || fw.events[e.id]) continue;
       const d = Math.hypot(e.x - x, e.z - z); if (d > 6) continue;
@@ -158,7 +194,8 @@ export function createEvents({ app, P, W }) {
   let slowT = 0, t = 0;
   function frame(dt) {
     t += dt;
-    if (app.dungeons?.inside) { crater.visible = false; return; }
+    if (app.dungeons?.inside) { crater.visible = false; if (wagon) wagon.visible = false; return; }
+    if (wagon && wagonOf && !wagon.visible) wagon.visible = true;
     if ((slowT -= dt) <= 0) {
       slowT = 1;
       if (dayOf(fw.clock) !== day) roll();
@@ -168,6 +205,11 @@ export function createEvents({ app, P, W }) {
       for (const e of list) { if (e.kind !== 'starfall' || fw.events[e.id]) continue; const d = Math.hypot(e.x - P.hero.x, e.z - P.hero.z); if (d < nd) { nd = d; near = e; } }
       if (near !== craterOf) { craterOf = near; if (near) crater.position.set(near.x, W.ground(near.x, near.z) - 0.25, near.z); }
       crater.visible = !!near;
+      // C5: the wagon at the nearest merchant of the day within 900 m
+      let mer = null, md = 900;
+      for (const e of list) { if (e.kind !== 'merchant') continue; const d = Math.hypot(e.x - P.hero.x, e.z - P.hero.z); if (d < md) { md = d; mer = e; } }
+      if (mer !== wagonOf) placeWagon(mer);
+      if (trader && Math.hypot(trader.x - P.hero.x, trader.z - P.hero.z) < (D.talk?.greetMetres || 7) + 3 && !said.has('greet-' + mer?.id)) { said.add('greet-' + mer.id); app.say?.(trader.name, 'Travelling merchant', talkLine(D, 'merchant', 'greet', day)); }
       beam.visible = !!near && nd > 40;
     }
     if (crater.visible) {
@@ -178,6 +220,8 @@ export function createEvents({ app, P, W }) {
   }
   return {
     frame, reach, onKill, list: () => list, roll,
+    /** C5: the merchant's trader (for its name plate), or null */
+    trader: () => trader,
     /** the crater burns the grass flat round it (play.js lays it into the ground cover's push points) */
     pushes: (x, z) => (crater.visible && craterOf ? [[craterOf.x, craterOf.z, 7.5, 2.8, Math.hypot(craterOf.x - x, craterOf.z - z) + 4]] : []),
     state: () => ({ day, events: list.map(e => ({ id: e.id, kind: e.kind, ring: e.ring, name: e.name, level: e.level, x: Math.round(e.x), z: Math.round(e.z), done: fw.events[e.id] || null, live: !!live.get(e.id)?.spawned || !!live.get(e.id)?.champion })), crater: craterOf?.id || null }),

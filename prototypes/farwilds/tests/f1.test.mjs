@@ -217,7 +217,7 @@ test('the brief asks for Hearthstead on every seed and for the outer towns by ri
   const b = realmBrief(D);
   assert.equal(b.start.always, true);
   const tb = townsBrief(D);
-  for (const t of D.bands.towns) { assert.equal(tb[t.kind].count, t.count); assert.ok(D.bands.rings.some(r => r.id === t.ring)); }
+  for (const t of D.bands.towns) { const key = t.slot ? `${t.kind}#${t.slot}` : t.kind; assert.equal(tb[key].count, t.count); assert.equal(tb[key].zone, t.ring); assert.ok(D.bands.rings.some(r => r.id === t.ring)); }   // (C5: more slots of a kind as 'kind#slot')
   assert.equal(START.length, 2);
 });
 

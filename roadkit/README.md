@@ -202,6 +202,22 @@ Transit Kit's track, stations and trains scaled ×16.
 
 Pictures: `shots/r6-before-*.jpg` (earlier rounds' shots of the same things) and `shots/r6-after-*.jpg`.
 
+## Roads from map data and buildings on footprints (R7, 2026-12-27, for Eugene Drive)
+
+A game built on a real place (`prototypes/eugene/`, OpenStreetMap ways) lays its roads through the kit without
+re-planning their shape:
+
+| Call | What |
+|---|---|
+| `kindFromTags(tags, { urban, divided })` (`js/osm.js`) | a way's kit kind and lanes: `motorway` one-way → **motorway1** (new: one freeway carriageway), links → ramp, a one-way primary beside its twin → **carriage** (new: one side of a divided road), else oneway; two-way primaries → avenue / collector in town, **highway4** (new) / rural outside; residential → street; service → alley; tracks → gravel / dirt; foot and cycle ways → **path** (new: a 4 m paved path, rank −1, no signs); `lanes`, `lanes:forward/backward`, `oneway=-1`, bridge / tunnel / layer read |
+| `solveHeights(lines, { groundAt, waterAt, report })` | one height solve for every road and rail line of an area: fitted to the ground and smoothed along the network (shared vertices share a height), a line drawn over another (higher layer, or a bridge over road / rail) lifted to clear it (7.2 m over roads, 7.5 m over rail) with the lift spread along everything joined to it at each kind's grade (embankments, ramps), bridge decks at least the straight line between their ends and 5 m over water, tunnels lowered instead; `report` gets every crossing and its clearance |
+| `importWays(net, ways)` | polylines with heights → edges + nodes: junctions where ways share a vertex, every bend rounded into a tangent arc (`smoothPolyline`), span kinds from the tags and the ground, a shallow Y of one-way roads (a ramp leaving a freeway) as a **flow** node |
+| `controlsFromMap(net, { signals, stops, allStops })` | the map's own signals and stop signs on the junctions (a busy junction with no signal in the data gets stops on the side road, never an invented signal) |
+| `placeFurniture(…, { highway: { exitAt, through, routeOf } })` | real exit numbers and destinations on the gantries and gore signs, real places on the through signs, the route on the shields |
+| `buildFootprints(list, { groundAt })` (`js/footprints.js`) | US buildings on real outlines: one quad per wall and band (ground floor / upper floors) repeating one bay × one storey of the facade atlas (`paint.js paintFacadeAtlas`: siding, brick, stucco, curtain wall, storefront, ribbon windows, metal, roll-up doors, doors, shingles, flat roof, balconies, stone), gable or hip roofs on near-rectangular houses, sheds, barns and churches, flat roofs with a parapet elsewhere, foundations down to the lowest ground; `footprints3d.js` `footprintMaterial` (one program, lit windows at night with some bays dark) |
+
+Also: `legs()` uses an index rebuilt only when the edges change (a map area has thousands of edges); `surfaceQuery(…).at(x, z, nearY)` picks the level nearest a walker or car where roads cross (under an overpass you stay below); a taper between one-way roads with different lane counts no longer reads lanes that do not exist. Tests: `tests/osm.test.mjs` (6).
+
 ## Review page
 
 `index.html` + `js/page.js` + `js/view.js` (renderer, sky and time of day, the demo ground pressed to the roads, water,
@@ -267,6 +283,8 @@ valley) with `js/demo.js` (the town laid road by road through `net.addRoad`) and
 | `js/view.js`, `js/page.js`, `js/town.js`, `js/demo.js`, `js/demo-terrain.js` | The review page |
 
 ## History
+
+- **2026-12-27 R7** — roads from map data (`js/osm.js`), four kinds, buildings on footprints, the leg index, nearY surfaces, real exits on gantries (Eugene Drive).
 
 - **2026-12-27 R6** — the look round (table above).
 - **2026-12-27 R5** — drive (arcade car) and walk cameras, wet roads, the Graphics menu's settings object for tests, the look pass (floating abutments / pier caps fixed, car and tree shapes, phone driving layout).

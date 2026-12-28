@@ -6,6 +6,8 @@
 //                                            S.portals → [{ x, z, y, h, dir, L, R, top }] tunnel mouths (dir +1: the tube runs on
 //                                            along h; L / R the opening's offsets, top its height over the road)
 //   const Q = surfaceQuery(net, groundAt)    Q.at(x, z) → { y, on: 'road'|'walk'|'ground', edge?, s?, o? }  (the top surface)
+//                                            Q.at(x, z, nearY) → the surface nearest a walker / car at height nearY (under an
+//                                            overpass you stay on the road below; on the deck you stay on the deck)
 //                                            Q.near(x, z, r) → edges whose samples are within r
 const SURF = new Set(['ground', 'cut', 'fill']);
 const CELL = 16;
@@ -55,6 +57,9 @@ export function shapeGround(net, { geos = null, bed = 0.12, slope = 0.55, pad = 
     const g = geos?.get(n.id);
     let r = 8;
     if (g) for (const lg of g.legs) if (lg.mouthL) r = Math.max(r, Math.hypot(lg.mouthL.x - n.x, lg.mouthL.z - n.z) + 3, Math.hypot(lg.mouthR.x - n.x, lg.mouthR.z - n.z) + 3);
+    // the junction's own road surface reaches its curb returns: the bed covers the whole outline (a wide avenue's corner
+    // used to leave the ground poking up through the pad, 2026-12-27 map roads)
+    if (g?.outline?.length) for (const p of g.outline) r = Math.max(r, Math.hypot(p.x - n.x, p.z - n.z) + 1.5);
     if (n.type === 'roundabout') r = Math.max(r, (n.r || 18) + 6);
     add({ x: n.x, z: n.z, y: n.y - bed, half: r, hx: 1, hz: 0, seg: 0, round: true });
   }
@@ -101,7 +106,7 @@ export function surfaceQuery(net, groundAt, { geos = null } = {}) {
       grid.get(k).push([e, i]);
     }
   }
-  function at(x, z) {
+  function at(x, z, nearY = null) {
     const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL);
     let best = null;
     for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {
@@ -115,12 +120,15 @@ export function surfaceQuery(net, groundAt, { geos = null } = {}) {
         if (d > e.sec.half + 0.3) continue;
         const y = e.ys[i] + (e.ys[i + 1] - e.ys[i]) * t;
         // prefer the highest deck under the point (an overpass over a road)
-        if (!best || y > best.y + 1 || (Math.abs(y - best.y) <= 1 && d < best.d)) {
+        const better = !best ? true : nearY != null ? (Math.abs(y - nearY) + 0.05 * d < Math.abs(best.y - nearY) + 0.05 * best.d) : (y > best.y + 1 || (Math.abs(y - best.y) <= 1 && d < best.d));
+        if (better) {
           const L = Math.sqrt(L2) || 1, o = (-(vz) * (x - px) + vx * (z - pz)) / L;
           best = { y, d, edge: e, s: a.s + (b.s - a.s) * t, o, span: e.kinds[i] };
         }
       }
     }
+    // under a bridge with nothing but ground below: the ground, not the deck overhead
+    if (best && nearY != null && best.span === 'bridge') { const g = groundAt(x, z); if (Math.abs(g - nearY) + 0.5 < Math.abs(best.y - nearY)) best = null; }
     // nodes (junction pads)
     if (best) {
       const band = best.edge.sec.bands.find(b => best.o >= b.o0 && best.o <= b.o1);

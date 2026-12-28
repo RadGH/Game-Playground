@@ -1,0 +1,18 @@
+{
+  "game": "Eugene Drive",
+  "entries": [
+    {
+      "id": "e1",
+      "date": "2026-12-27",
+      "title": "Eugene, from the map",
+      "items": [
+        "A new game: a loose Eugene, Oregon you can drive around. The streets, their names, kinds, lanes, bridges and freeway exits come from OpenStreetMap; the ground from real elevation data; the buildings stand on their real outlines.",
+        "You start on Pearl Street just south of 5th Avenue, next to a parked car. Walk up to it and get in, or explore on foot: sidewalks, parks, riverbank paths and the footbridges over the Willamette.",
+        "Drive the river, Beltline, I-5 and West 11th out to Veneta. Junctions have their real signals; the exit gantries show the real exit numbers and where they go.",
+        "Traffic fills the streets round you and stops at the signals; freight trains run on the main lines.",
+        "Grass, wildflowers and trees on lawns, parks, fields and woods; morning to night (N), with lit windows and street lights after dark.",
+        "The Map (M) shows the whole area: tap a spot to go there. The Roadmap (☰ menu and the title screen) lists what is still drawn simpler than the real thing, by kind, with a Go there for each."
+      ]
+    }
+  ]
+}

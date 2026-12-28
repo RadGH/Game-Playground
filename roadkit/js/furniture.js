@@ -27,7 +27,7 @@ export function inCarriageway(net, x, z, pad = 0.3) {
 
 const R2 = (f, o) => ({ x: f.x + f.Rx * o, z: f.z + f.Rz * o });
 
-export function placeFurniture(net, geos, { seed = 1, school = [], ends = null, crossings = [] } = {}) {
+export function placeFurniture(net, geos, { seed = 1, school = [], ends = null, crossings = [], highway = {} } = {}) {
   const out = [];
   const rand = rng(seed * 7919 + 13);
   const push = it => { out.push(it); return it; };
@@ -226,7 +226,7 @@ export function placeFurniture(net, geos, { seed = 1, school = [], ends = null, 
       }
     }
   }
-  highwayFurniture(net, out, { seed });
+  highwayFurniture(net, out, { seed, ...highway });
   // railway level crossings: a signal mast on the right of each approach (gates on paved roads), the round advance
   // warning sign 100 m before
   for (const c of crossings) {
@@ -266,13 +266,15 @@ function crossName(net, g, i) {
 }
 
 // ------------------------------------------------------------------------------------------ highways
-const FREEWAY = new Set(['freeway', 'expressway']);
+const FREEWAY = new Set(['freeway', 'expressway', 'motorway1']);
 /**
  * Gantries with green guide signs before every exit (the exit number, where it goes, EXIT ONLY over the lane that
  * leaves), a gore sign where it leaves, a route shield after every entrance, reference markers every 0.2 mile, sound
  * walls where a freeway passes the town.
  */
-function highwayFurniture(net, out, { seed = 1, baseMile = 112 } = {}) {
+// highway (a real place, map data): exitAt(x, z) → { ref, name } the real exit at a ramp's split (its number and where it
+// goes); through(name, h, route) → the place a through sign points at that way; routeOf(edge) → the route on its shield
+function highwayFurniture(net, out, { seed = 1, baseMile = 112, exitAt = null, through = null, routeOf: routeOfEdge = null } = {}) {
   const fw = net.edges().filter(e => FREEWAY.has(e.kind));
   if (!fw.length) return;
   // a chainage along each named freeway: its overall direction, from its first point
@@ -287,11 +289,11 @@ function highwayFurniture(net, out, { seed = 1, baseMile = 112 } = {}) {
     chain.set(k, { ux: Math.abs(dx) >= Math.abs(dz) ? 1 : 0, uz: Math.abs(dx) >= Math.abs(dz) ? 0 : 1, ref, L, base: baseMile + (k.length % 7) * 11 });
   }
   const milesAt = (name, x, z) => { const c = chain.get(name); return c ? c.base + ((x - c.ref.x) * c.ux + (z - c.ref.z) * c.uz) / 1609.34 : 0; };
-  const routeOf = name => (name || '').match(/I-\d+/)?.[0] || null;
+  const routeOf = name => { if (routeOfEdge) { const e = fw.find(q => (q.name || q.kind) === name); const r = e && routeOfEdge(e); if (r !== undefined) return r; } return (name || '').match(/I-\d+/)?.[0] || null; };
   // reference markers every 0.2 mile on the right of each carriageway
   for (const e of fw) {
     const c = chain.get(e.name || e.kind); if (!c) continue;
-    for (const dir of [1, -1]) {
+    for (const dir of e.sec.oneway ? [1] : [1, -1]) {
       let last = null;
       for (let s = 6; s < e.length - 6; s += 4) {
         const p = net.pointAt(e, s), m = milesAt(e.name || e.kind, p.x, p.z), tenth = Math.floor(m * 5);
@@ -314,8 +316,9 @@ function highwayFurniture(net, out, { seed = 1, baseMile = 112 } = {}) {
       const re = net.edge(r.edge), exit = r.end === 'a';
       const h = exit ? re.pts[0].heading : re.pts[re.pts.length - 1].heading;
       const ux = Math.cos(h), uz = Math.sin(h), rx = -uz, rz = ux;
-      const exitNo = Math.max(1, Math.round(milesAt(fwName, n.x, n.z)));
-      const dest = rampDestination(net, re, exit) || 'Local traffic';
+      const real = exitAt ? exitAt(n.x, n.z) : null;
+      const exitNo = real?.ref || Math.max(1, Math.round(milesAt(fwName, n.x, n.z)));
+      const dest = real?.name || rampDestination(net, re, exit) || 'Local traffic';
       if (exit && !used.has(n.id)) {
         used.add(n.id);
         // the gantry 240 m before the exit, across this carriageway; a second one at the gore
@@ -344,7 +347,7 @@ function highwayFurniture(net, out, { seed = 1, baseMile = 112 } = {}) {
             type: 'gantry', x: hp.x, y: hp.y, z: hp.z, h: h + Math.PI, a, b, at: key,
             signs: [
               { key: 'guide:' + JSON.stringify({ lines: [dest.split(' / ')[0], dest.split(' / ')[1] || ''].filter(Boolean), arrow: key === 'gore' ? 'up-right' : 'down', arrows: [0.5], only: key === 'advance' }), o: exitLaneO + 0.4, tab: 'exittab:EXIT ' + exitNo },
-              ...(route ? [{ key: 'guide:' + JSON.stringify({ shield: route, dir: directionWord(h), lines: [throughName(fwName, h)], arrow: 'down', arrows: [0.3, 0.7] }), o: throughO }] : []),
+              ...(route ? [{ key: 'guide:' + JSON.stringify({ shield: route, dir: directionWord(h), lines: [(through && through(fwName, h, route)) || throughName(fwName, h)], arrow: 'down', arrows: [0.3, 0.7] }), o: throughO }] : []),
             ],
           });
         }

@@ -951,6 +951,24 @@
       ]
     },
     {
+      "id": "eugene",
+      "group": "prototypes",
+      "title": "Eugene Drive",
+      "href": "prototypes/eugene/",
+      "folder": "prototypes/eugene",
+      "summary": "A loose, drivable Eugene, Oregon from real map data (OpenStreetMap roads, rail, water, parks and building outlines; real ground height), built with the kits: Road Kit roads, junctions, signals, signs, bridges and buildings on their footprints, a Drive Kit car on real physics, a Tabard traveller on foot, Tree Kit trees, the Water Kit river. Start at 5th and Pearl next to the car; drive the river, Beltline and the highway out to Veneta. A Roadmap screen lists what is still drawn simpler than the real thing.",
+      "status": "prototype",
+      "statusNote": "E1",
+      "date": "2026-12-27",
+      "isNew": true,
+      "tags": [
+        "driving",
+        "open world",
+        "map data",
+        "phone"
+      ]
+    },
+    {
       "id": "dighaul",
       "group": "prototypes",
       "title": "Dig and Haul",

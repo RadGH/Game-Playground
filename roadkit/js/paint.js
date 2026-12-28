@@ -332,3 +332,59 @@ export function paintTownAtlas(ctx, W, H, { night = false } = {}) {
   if (!night) cell(2, 3, c => { grain(ctx, c, c, '#3d3d3b', { n: c * c / 3, spread: 22, size: 1.4, seed: 18, alpha: 0.45 }); ctx.fillStyle = '#e9e7df'; ctx.fillRect(0, 0, 4, c); ctx.fillRect(c / 2 - 2, 0, 4, c); for (let k = 0; k < 6; k++) { ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.beginPath(); ctx.ellipse(c * (0.25 + (k % 2) * 0.5), c * (0.3 + r() * 0.4), c * 0.08, c * 0.15, 0, 0, 7); ctx.fill(); } });
   if (!night) cell(3, 3, c => { grain(ctx, c, c, '#c4c0b6', { n: c * c / 3, spread: 16, size: 1.3, seed: 19, alpha: 0.35 }); ctx.fillStyle = 'rgba(0,0,0,0.18)'; ctx.fillRect(0, c / 2, c, 2); ctx.fillRect(c / 2, 0, 2, c); blotches(ctx, c, c, { n: 5, seed: 20, dark: 0.08, light: 0.04 }); });
 }
+
+// ------------------------------------------------------------------------------------------- facades (footprints.js)
+/** The facade atlas for buildings on real footprints: 4 × 4 cells, each ONE bay × ONE storey that the shader repeats
+ *  (footprints.js FACADE gives the order). Walls are painted near white where the building's own tint colours them
+ *  (siding, stucco, concrete), in their own colour where the material has one (brick, glass, metal, shingles).
+ *  night: the lit-window twin (black, warm glass) for the emissive map. */
+export function paintFacadeAtlas(ctx, W, H, { night = false } = {}) {
+  const C = W / 4, r = rng(4242);
+  const cell = (k, f) => { const i = k % 4, j = Math.floor(k / 4); ctx.save(); ctx.translate(i * C, j * C); ctx.beginPath(); ctx.rect(0, 0, C, C); ctx.clip(); f(C); ctx.restore(); };
+  const glass = (x, y, w, h, tone = 0) => {
+    if (night) { const g = ctx.createLinearGradient(x, y, x, y + h); g.addColorStop(0, '#ffe2a8'); g.addColorStop(1, '#e8a659'); ctx.fillStyle = g; ctx.fillRect(x, y, w, h); return; }
+    const g = ctx.createLinearGradient(x, y, x + w * 0.4, y + h); g.addColorStop(0, tone ? '#a9bfcc' : '#8ea4b2'); g.addColorStop(0.45, '#4d6272'); g.addColorStop(1, '#26323c'); ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.beginPath(); ctx.moveTo(x + w * 0.1, y + h); ctx.lineTo(x + w * 0.55, y); ctx.lineTo(x + w * 0.75, y); ctx.lineTo(x + w * 0.3, y + h); ctx.fill();
+  };
+  const dark = () => { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, C, C); };
+  const siding = c => { grain(ctx, c, c, '#f1f0ea', { n: c * c / 6, spread: 8, size: 1.2, seed: 11, alpha: 0.25 }); for (let y = 0; y < c; y += c / 14) { ctx.fillStyle = 'rgba(0,0,0,0.13)'; ctx.fillRect(0, y + c / 14 - 2, c, 2); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(0, y, c, 1); } };
+  const brick = c => { grain(ctx, c, c, '#a3573f', { n: c * c / 5, spread: 26, size: 1.3, seed: 12, alpha: 0.4 }); const bh = c / 30, bw = c / 9; for (let y = 0, k = 0; y < c; y += bh, k++) { for (let x = (k % 2) * bw / 2 - bw; x < c; x += bw) { ctx.fillStyle = `rgba(${r() < 0.5 ? '0,0,0' : '255,215,190'},${r() * 0.14})`; ctx.fillRect(x + 1, y + 1, bw - 2, bh - 2); ctx.fillStyle = 'rgba(214,204,188,0.5)'; ctx.fillRect(x, y, 1.2, bh); } ctx.fillStyle = 'rgba(214,204,188,0.55)'; ctx.fillRect(0, y, c, 1.2); } };
+  const stucco = c => { grain(ctx, c, c, '#ece6da', { n: c * c / 3, spread: 16, size: 1.5, seed: 13, alpha: 0.3 }); blotches(ctx, c, c, { n: 5, seed: 14, dark: 0.05, light: 0.04 }); };
+  const concrete = c => { grain(ctx, c, c, '#e2e0da', { n: c * c / 3, spread: 18, size: 1.4, seed: 15, alpha: 0.32 }); blotches(ctx, c, c, { n: 6, seed: 16, dark: 0.07, light: 0.04 }); ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(0, c - 3, c, 3); ctx.fillRect(c - 2, 0, 2, c); };
+  // a double-hung window with trim (houses), centred in the bay
+  const hung = (c, trim = '#fbfaf6', shutters = true) => {
+    const x = c * 0.3, y = c * 0.2, w = c * 0.4, h = c * 0.5;
+    if (!night) { if (shutters) { ctx.fillStyle = '#34443b'; ctx.fillRect(x - c * 0.13, y, c * 0.11, h); ctx.fillRect(x + w + c * 0.02, y, c * 0.11, h); } ctx.fillStyle = trim; ctx.fillRect(x - 6, y - 6, w + 12, h + 14); }
+    glass(x, y, w, h); ctx.fillStyle = night ? '#000' : trim; ctx.fillRect(x, y + h / 2 - 3, w, 6); ctx.fillRect(x + w / 2 - 2, y, 4, h);
+  };
+  const door = (c, col = '#7a2a22') => { if (!night) { ctx.fillStyle = '#f8f6f0'; ctx.fillRect(c * 0.3, c * 0.24, c * 0.4, c * 0.76); ctx.fillStyle = col; ctx.fillRect(c * 0.35, c * 0.3, c * 0.3, c * 0.7); ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(c * 0.39, c * 0.36, c * 0.09, c * 0.22); ctx.fillRect(c * 0.52, c * 0.36, c * 0.09, c * 0.22); ctx.fillStyle = '#d8b450'; ctx.beginPath(); ctx.arc(c * 0.6, c * 0.66, c * 0.018, 0, 7); ctx.fill(); } glass(c * 0.37, c * 0.31, c * 0.26, c * 0.05); };
+  // 0 siding + window
+  cell(0, c => { if (night) dark(); else siding(c); hung(c); });
+  // 1 brick + tall window with a stone sill and lintel
+  cell(1, c => { if (night) dark(); else brick(c); const x = c * 0.28, y = c * 0.16, w = c * 0.44, h = c * 0.58; if (!night) { ctx.fillStyle = '#d9d2c4'; ctx.fillRect(x - 8, y - 12, w + 16, 10); ctx.fillRect(x - 6, y + h, w + 12, 9); ctx.fillStyle = '#efece5'; ctx.fillRect(x - 3, y - 3, w + 6, h + 6); } glass(x, y, w, h, 1); ctx.fillStyle = night ? '#000' : '#efece5'; ctx.fillRect(x, y + h * 0.5 - 2, w, 4); ctx.fillRect(x + w / 2 - 2, y, 4, h); });
+  // 2 stucco + a slider window
+  cell(2, c => { if (night) dark(); else stucco(c); const x = c * 0.18, y = c * 0.26, w = c * 0.64, h = c * 0.4; if (!night) { ctx.fillStyle = '#cfc8bb'; ctx.fillRect(x - 5, y - 5, w + 10, h + 10); } glass(x, y, w, h); ctx.fillStyle = night ? '#000' : '#cfc8bb'; ctx.fillRect(x + w / 2 - 2, y, 4, h); });
+  // 3 a curtain-wall storey: glass between mullions, a spandrel band
+  cell(3, c => { if (night) dark(); else { ctx.fillStyle = '#56636c'; ctx.fillRect(0, 0, c, c); } glass(0, c * 0.08, c, c * 0.72, 1); if (!night) { ctx.fillStyle = '#3b444b'; ctx.fillRect(0, c * 0.8, c, c * 0.2); ctx.fillStyle = '#8d979d'; ctx.fillRect(0, c * 0.8, c, 3); ctx.fillRect(c / 2 - 3, 0, 6, c); ctx.fillRect(0, 0, 6, c); } else { ctx.fillStyle = '#000'; ctx.fillRect(0, c * 0.8, c, c * 0.2); ctx.fillRect(c / 2 - 3, 0, 6, c); } });
+  // 4 a storefront: kick plate, big glass, transom, a sign band at the top
+  cell(4, c => { if (night) dark(); else { ctx.fillStyle = '#3a3c40'; ctx.fillRect(0, 0, c, c); } glass(c * 0.05, c * 0.34, c * 0.9, c * 0.52); glass(c * 0.05, c * 0.2, c * 0.9, c * 0.1); if (!night) { ctx.fillStyle = '#55595f'; ctx.fillRect(0, c * 0.88, c, c * 0.12); ctx.fillStyle = '#2b2d31'; ctx.fillRect(c * 0.49, c * 0.2, c * 0.025, c * 0.68); } const hue = Math.floor(r() * 360); ctx.fillStyle = night ? `hsl(${hue},70%,55%)` : `hsl(${hue},35%,32%)`; ctx.fillRect(0, 0, c, c * 0.16); if (!night) { ctx.fillStyle = 'rgba(255,255,255,0.15)'; ctx.fillRect(0, c * 0.14, c, 3); } });
+  // 5 concrete with a ribbon window
+  cell(5, c => { if (night) dark(); else concrete(c); glass(0, c * 0.3, c, c * 0.38, 1); if (!night) { ctx.fillStyle = '#c9c6be'; ctx.fillRect(c * 0.48, c * 0.3, c * 0.04, c * 0.38); ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(0, c * 0.68, c, 4); } else { ctx.fillStyle = '#000'; ctx.fillRect(c * 0.48, c * 0.3, c * 0.04, c * 0.38); } });
+  // 6 corrugated metal (industrial / barns)
+  cell(6, c => { if (night) { dark(); return; } ctx.fillStyle = '#e8e8e4'; ctx.fillRect(0, 0, c, c); for (let x = 0; x < c; x += c / 24) { const g = ctx.createLinearGradient(x, 0, x + c / 24, 0); g.addColorStop(0, 'rgba(0,0,0,0.16)'); g.addColorStop(0.5, 'rgba(255,255,255,0.18)'); g.addColorStop(1, 'rgba(0,0,0,0.16)'); ctx.fillStyle = g; ctx.fillRect(x, 0, c / 24, c); } blotches(ctx, c, c, { n: 5, seed: 17, dark: 0.08, light: 0.03 }); ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(0, c - 4, c, 4); });
+  // 7 a roll-up door in metal siding
+  cell(7, c => { if (night) { dark(); ctx.fillStyle = '#ffcf80'; ctx.fillRect(c * 0.44, c * 0.08, c * 0.12, c * 0.04); return; } ctx.fillStyle = '#e8e8e4'; ctx.fillRect(0, 0, c, c); for (let x = 0; x < c; x += c / 24) { ctx.fillStyle = 'rgba(0,0,0,0.1)'; ctx.fillRect(x, 0, 2, c); } ctx.fillStyle = '#9aa0a4'; ctx.fillRect(c * 0.14, c * 0.25, c * 0.72, c * 0.75); for (let y = c * 0.25; y < c; y += c / 22) { ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(c * 0.14, y, c * 0.72, 2); } ctx.fillStyle = '#e0b030'; ctx.fillRect(c * 0.12, c * 0.25, c * 0.02, c * 0.75); ctx.fillRect(c * 0.86, c * 0.25, c * 0.02, c * 0.75); });
+  // 8 siding + front door; 9 brick + door; 10 stucco + door
+  cell(8, c => { if (night) dark(); else siding(c); door(c, ['#7a2a22', '#2e4a5e', '#3d5a3a', '#1f2328'][Math.floor(r() * 4)]); });
+  cell(9, c => { if (night) dark(); else brick(c); door(c, '#2a2f33'); });
+  cell(10, c => { if (night) dark(); else stucco(c); door(c, '#6b4a2e'); });
+  // 11 plain concrete
+  cell(11, c => { if (night) dark(); else concrete(c); });
+  // 12 roof shingles; 13 flat roof membrane with seams and gravel
+  cell(12, c => { if (night) { dark(); return; } grain(ctx, c, c, '#8a8580', { n: c * c / 2.5, spread: 34, size: 1.5, seed: 18, alpha: 0.5 }); for (let y = 0, k = 0; y < c; y += c / 12, k++) { ctx.fillStyle = 'rgba(0,0,0,0.32)'; ctx.fillRect(0, y + c / 12 - 3, c, 3); for (let x = (k % 2) * c / 16; x < c; x += c / 8) ctx.fillRect(x, y, 2, c / 12); } });
+  cell(13, c => { if (night) { dark(); return; } grain(ctx, c, c, '#a9a8a2', { n: c * c / 2, spread: 30, size: 1.6, seed: 19, alpha: 0.45 }); blotches(ctx, c, c, { n: 8, seed: 20, dark: 0.1, light: 0.05 }); ctx.fillStyle = 'rgba(0,0,0,0.12)'; for (let x = 0; x < c; x += c / 4) ctx.fillRect(x, 0, 2, c); });
+  // 14 an apartment bay: a slider door behind a balcony rail
+  cell(14, c => { if (night) dark(); else stucco(c); glass(c * 0.2, c * 0.18, c * 0.6, c * 0.62); if (!night) { ctx.fillStyle = '#4a4d50'; ctx.fillRect(c * 0.08, c * 0.6, c * 0.84, c * 0.04); for (let x = c * 0.1; x < c * 0.92; x += c / 22) ctx.fillRect(x, c * 0.6, 3, c * 0.3); ctx.fillRect(c * 0.08, c * 0.88, c * 0.84, c * 0.04); ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(c * 0.06, c * 0.92, c * 0.88, c * 0.08); } });
+  // 15 stone with a tall arched window (churches, civic halls)
+  cell(15, c => { if (!night) { grain(ctx, c, c, '#d8d0c0', { n: c * c / 3, spread: 22, size: 1.5, seed: 21, alpha: 0.35 }); for (let y = 0, k = 0; y < c; y += c / 10, k++) { ctx.fillStyle = 'rgba(0,0,0,0.14)'; ctx.fillRect(0, y, c, 2); for (let x = (k % 2) * c / 8; x < c; x += c / 4) ctx.fillRect(x, y, 2, c / 10); } } else dark(); const x = c * 0.34, w = c * 0.32, y = c * 0.14, h = c * 0.66; ctx.save(); ctx.beginPath(); ctx.moveTo(x, y + h); ctx.lineTo(x, y + w / 2); ctx.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 0); ctx.lineTo(x + w, y + h); ctx.closePath(); ctx.clip(); if (night) { ctx.fillStyle = '#ffd890'; ctx.fillRect(x, y, w, h); } else { glass(x, y, w, h); ctx.fillStyle = 'rgba(120,60,120,0.25)'; ctx.fillRect(x, y, w, h); } ctx.restore(); });
+}

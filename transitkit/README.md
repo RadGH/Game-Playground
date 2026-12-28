@@ -267,6 +267,10 @@ high-speed line through the ridge, a hyperloop on pylons — seven lines running
 | `js/paint.js`, `js/meshes.js`, `js/trains.js` | Textures, track / bridge / portal / station meshes, train models + instanced layer |
 | `js/demo-terrain.js`, `js/demo-layout.js`, `js/view.js`, `js/page.js` | The review page |
 
+## Single track (2026-12-27, for Eugene Drive)
+
+`trackMesh(THREE, { …, single: true })` draws ONE pair of rails on a bed and bridge deck 0.55 × as wide: map data (OpenStreetMap) has a way per track, so a double-track main line is two ways side by side. Defaults unchanged (Railbloom: two tracks per edge).
+
 ## History
 
 - **2026-12-27 R6** — look round: freight detail, full-size signals with yellow, rolling ground + woodlots on the network page.

@@ -155,11 +155,12 @@ export function endsFor(net, geos) {
       for (const [L, M] of [[g.legs[0], g.legs[1]], [g.legs[1], g.legs[0]]]) {
         const e = net.edge(L.edge), m = net.edge(M.edge), E = out.get(L.edge);
         const mp = M.end !== L.end ? m.sec.lanesPair : m.sec.lanesPair.slice().reverse();
+        // (a one-way road has no lanes against it: its pair's first number is not lanes, 2026-12-27 map roads)
         const [nb, nf] = e.sec.lanesPair, sq = { len: 90 };
         const fwd = e.sec.bands.filter(b => b.type === 'lane' && b.dir > 0).sort((a, b) => a.o0 - b.o0);
         const back = e.sec.bands.filter(b => b.type === 'lane' && b.dir < 0).sort((a, b) => b.o1 - a.o1);
-        if (nf > mp[1] && mp[1] > 0) sq.r = { b: fwd[mp[1] - 1].o1, W: fwd.slice(mp[1]).reduce((a, b) => a + b.w, 0) };
-        if (nb > mp[0] && mp[0] > 0) sq.l = { b: back[mp[0] - 1].o0, W: back.slice(mp[0]).reduce((a, b) => a + b.w, 0) };
+        if (nf > mp[1] && mp[1] > 0 && fwd[mp[1] - 1]) sq.r = { b: fwd[mp[1] - 1].o1, W: fwd.slice(mp[1]).reduce((a, b) => a + b.w, 0) };
+        if (nb > mp[0] && mp[0] > 0 && back[mp[0] - 1]) sq.l = { b: back[mp[0] - 1].o0, W: back.slice(mp[0]).reduce((a, b) => a + b.w, 0) };
         if (sq.r || sq.l) { if (L.end === 'a') E.sqA = sq; else E.sqB = sq; }
       }
     }

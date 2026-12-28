@@ -20,7 +20,7 @@ const KIND_OF_LAND = (() => {
   return m;
 })();
 
-export function createCover({ THREE, scene, chunks, wind = null, quality = 'medium' }) {
+export function createCover({ THREE, scene, chunks, wind = null, quality = 'medium', lag = null }) {
   const N = quality === 'low' ? 160 : 256, STEP = quality === 'low' ? 1.25 : 1, SPAN = N * STEP;
   const hData = new Float32Array((N + 1) * (N + 1)), sData = new Uint8Array((N + 1) * (N + 1) * 4);
   const hTex = new THREE.DataTexture(hData, N + 1, N + 1, THREE.RedFormat, THREE.FloatType);
@@ -52,6 +52,7 @@ export function createCover({ THREE, scene, chunks, wind = null, quality = 'medi
   let centre = null, on = true, pending = false;
 
   function rebuild(cx, cz) {
+    const t0 = performance.now();
     const x0 = Math.round((cx - SPAN / 2) / STEP) * STEP, z0 = Math.round((cz - SPAN / 2) / STEP) * STEP;
     const n = N + 1;
     // what grows: by land class, then cleared off roads, paths, rail, buildings and water
@@ -80,6 +81,7 @@ export function createCover({ THREE, scene, chunks, wind = null, quality = 'medi
     uGrid.value.set(x0, z0, STEP, N);
     hTex.needsUpdate = true; sTex.needsUpdate = true;
     centre = [cx, cz];
+    lag?.note?.('grass map ' + Math.round(performance.now() - t0) + ' ms');
   }
   return {
     group: cover.group,

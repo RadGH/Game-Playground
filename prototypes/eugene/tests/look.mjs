@@ -132,6 +132,8 @@ async function run(dev, vp, mobile) {
         await page.keyboard.down('KeyW'); await page.waitForTimeout(25000); await page.keyboard.up('KeyW');
         st.perf = await page.evaluate(() => { const F = window.__frames.slice(5).sort((a, b) => a - b), q = p => +F[Math.min(F.length - 1, Math.floor(F.length * p))].toFixed(1); window.__frames.length = 100000; return { frames: F.length, median: q(0.5), p95: q(0.95), p99: q(0.99), worst: q(1), state: window.gameEye.state() }; });
         console.log(dev, 'perf', JSON.stringify({ ...st.perf, state: undefined }));
+        st.stalls = await page.evaluate(() => window.gameEye.app.lag.stalls().slice(-14).map(s => ({ ms: Math.round(s.ms ?? 0), update: Math.round(s.update ?? 0), programs: s.newPrograms?.length || 0, up: (s.geometries || 0) + '/' + (s.textures || 0), notes: (s.notes || []).join(' | ').slice(0, 240) })));
+        for (const s of st.stalls) console.log('  stall', JSON.stringify(s));
         if (cdp) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
         await shot(page, s.name, dev);
       } else if (s.how === 'night') {

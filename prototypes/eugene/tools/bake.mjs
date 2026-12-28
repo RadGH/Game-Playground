@@ -326,6 +326,15 @@ for (const e of nodesRaw) {
   if (t.highway === 'motorway_junction') exits.push({ x: +p[0].toFixed(1), z: +p[1].toFixed(1), ref: t.ref || '', name: t.name || t['exit_to'] || '' });
   if (t.place || t.natural === 'peak' || t.amenity || t.leisure || t.shop) places.push({ name: t.name || '', kind: t.place || (t.natural === 'peak' ? 'peak' : t.amenity || t.leisure || t.shop), x: +p[0].toFixed(1), z: +p[1].toFixed(1), ele: t.ele ? +t.ele : undefined });
 }
+// an exit's signed destinations: the destination tag of the ramp that leaves the freeway there (two lines at most)
+for (const ex of exits) {
+  if (ex.name) continue;
+  for (const r of roadWays) {
+    if (r.tags.highway !== 'motorway_link' || !r.tags.destination) continue;
+    const [x0, z0] = toLocal(r.geometry[0].lat, r.geometry[0].lon);
+    if (Math.hypot(x0 - ex.x, z0 - ex.z) < 4) { ex.name = r.tags.destination.split(';').slice(0, 2).map(s => s.trim()).join(' / '); break; }
+  }
+}
 // named parks and campuses as places too (for the map and Go there)
 for (const e of landRaw) {
   const t = e.tags || {}; if (!t.name || !(t.leisure === 'park' || t.leisure === 'golf_course' || t.amenity === 'university' || t.leisure === 'stadium' || t.landuse === 'retail' && /center|mall/i.test(t.name))) continue;
@@ -501,11 +510,11 @@ const today = report.made;
 // interchanges: exits clustered, ramps counted from the map
 const linkEnds = allRoads.filter(r => r.kind === 'ramp');
 const clusters = [];
-for (const ex of exits) { let c = clusters.find(c => Math.hypot(c.x - ex.x, c.z - ex.z) < 900); if (!c) clusters.push(c = { x: ex.x, z: ex.z, refs: [], names: [] }); if (ex.ref) c.refs.push(ex.ref); if (ex.name) c.names.push(ex.name); }
+for (const ex of exits) { let c = clusters.find(c => Math.hypot(c.x - ex.x, c.z - ex.z) < 900); if (!c) clusters.push(c = { x: ex.x, z: ex.z, refs: [], names: [] }); if (ex.ref) c.refs.push(ex.ref); if (ex.name && !c.names.includes(ex.name)) c.names.push(ex.name); }
 for (const c of clusters) {
   const ramps = linkEnds.filter(r => r.pts.some(p => Math.hypot(p[0] - c.x, p[1] - c.z) < 800)).length;
   const label = c.refs.length ? `Exit ${[...new Set(c.refs)].join(' / ')}` : 'Freeway exit';
-  findings.push({ id: `bake-exit-${Math.round(c.x)}-${Math.round(c.z)}`, name: label + (c.names[0] ? ` (${c.names[0]})` : ''), category: 'interchange', at: { x: c.x, z: c.z }, latlon: ll(c.x, c.z), what: `Built from the map's own ramp shapes (${ramps} ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.`, status: 'open', found: today, by: 'bake' });
+  findings.push({ id: `bake-exit-${Math.round(c.x)}-${Math.round(c.z)}`, name: label + (c.names[0] ? ` (${c.names[0]})` : ''), category: 'interchange', at: { x: c.x, z: c.z }, latlon: ll(c.x, c.z), what: `Built from the map's own ramp shapes (${ramps} ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations${c.names[0] ? '' : ' (none mapped here: the gantry names the roads the ramp reaches)'}. Still simpler than the real one: no added lane before the exit or after the entrance.`, status: 'open', found: today, by: 'bake' });
 }
 for (const [name, g] of lanesGuessed) if (g.n >= 3) findings.push({ id: `bake-lanes-${name.replace(/\W+/g, '-').toLowerCase()}`, name, category: 'road-type', at: { x: +g.at[0].toFixed(1), z: +g.at[1].toFixed(1) }, latlon: ll(g.at[0], g.at[1]), what: `The map gives no lane count on ${g.n} parts of ${name} (a ${g.hw} road): drawn as a ${section(g.kind).K.label.toLowerCase()} with the usual lanes.`, status: 'open', found: today, by: 'bake' });
 const ringRoads = roads.filter(r => r.roundabout);

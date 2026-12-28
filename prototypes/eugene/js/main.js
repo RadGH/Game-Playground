@@ -68,7 +68,7 @@ async function boot() {
   const far = app.far = createFar({ THREE, scene, world, heights, land });
   const traffic = app.traffic = createTrafficNear({ THREE, scene, chunks, view });
   const trains = app.trains = createTrains({ THREE, scene, world });
-  const cover = app.cover = createCover({ THREE, scene, chunks, wind, quality: q === 'high' ? 'high' : q === 'low' ? 'low' : 'medium' });
+  const cover = app.cover = createCover({ THREE, scene, chunks, wind, lag, quality: q === 'high' ? 'high' : q === 'low' ? 'low' : 'medium' });
 
   // ---------------------------------------------------------------- windows, toasts, menus
   const windows = app.windows = createWindows({ closeIcon: '×' });

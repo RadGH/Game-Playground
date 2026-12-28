@@ -130,10 +130,15 @@ export function createChunks({ THREE, scene, world, heights, land, base, quality
     const chunk = m.chunk; chunk.x0 = sqX0(m.i); chunk.z0 = sqX0(m.j);
     sq.chunk = chunk; sq.ground = m.ground; sq.ground.x0 = chunk.x0; sq.ground.z0 = chunk.z0;
     const g = new THREE.Group(); g.name = 'square ' + key;
+    // the square is shown at once and grows a piece a frame: each piece's buffers reach the graphics card on their own
+    // frame (one square's ~50 buffers in a single frame was a 100-170 ms stop while driving)
+    sq.group = g; group.add(g);
     g.add(groundMesh(m.ground, m.colors));
+    await nextFrame(); if (loaded.get(key) !== sq) return;
     const roads = new Map(m.roads.map(([k, p, u, c, i]) => [k, { p, u, c, i }]));
     const rg = partsToGroup(THREE, roads, { name: 'roads ' + key });
     g.add(rg);
+    await nextFrame(); if (loaded.get(key) !== sq) return;
     if (m.buildings.i.length) { const bm = footprintMesh(THREE, m.buildings); bm.castShadow = G.shadows; bm.visible = G.buildings; g.add(bm); sq.buildingsMesh = bm; }
     const wm = waterMesh(sq); if (wm) g.add(wm);
     const rails = railMeshes(chunk, sq); if (rails) g.add(rails);
@@ -153,7 +158,6 @@ export function createChunks({ THREE, scene, world, heights, land, base, quality
       sq.props.setNight(night); sq.props.group.visible = G.props;
       g.add(sq.props.group);
     }
-    sq.group = g; group.add(g);
     sq.state = 'ready'; sq.stats = { ...m.stats, mainMs: Math.round(performance.now() - t0) };
     onBuilt(sq);
     // trees (Tree Kit, instanced, async)

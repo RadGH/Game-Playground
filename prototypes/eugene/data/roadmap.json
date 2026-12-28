@@ -27,91 +27,91 @@
     {
       "id": "g-spawn",
       "title": "Start near 5th & Pearl, next to the car",
-      "status": "progress",
+      "status": "done",
       "iteration": "E1",
       "text": "You start on the sidewalk of Pearl Street just south of 5th Avenue with a car parked at the kerb."
     },
     {
       "id": "g-drive",
       "title": "Drive around a loose Eugene from real map data",
-      "status": "progress",
+      "status": "done",
       "iteration": "E1",
       "text": "Real road layout, names, kinds, lanes and bridges from OpenStreetMap, built by the Road Kit; the car is the Drive Kit on real physics."
     },
     {
       "id": "g-walk",
       "title": "Get out of the car and walk",
-      "status": "progress",
+      "status": "done",
       "iteration": "E2",
       "text": "A Tabard traveller walks the sidewalks, bridges and parks; get back in at the door."
     },
     {
       "id": "g-river",
       "title": "Explore the river",
-      "status": "planned",
+      "status": "done",
       "iteration": "E2",
       "text": "The Willamette, its banks, the riverbank paths and the bridges over it."
     },
     {
       "id": "g-beltline",
       "title": "Beltline",
-      "status": "planned",
+      "status": "done",
       "iteration": "E3",
       "text": "The whole Beltline loop with its interchanges, out to West 11th."
     },
     {
       "id": "g-veneta",
       "title": "Out to and including Veneta",
-      "status": "planned",
+      "status": "done",
       "iteration": "E3",
       "text": "West 11th and OR-126 through the farmland to Veneta's main street."
     },
     {
       "id": "g-kits",
       "title": "Built with our own kits",
-      "status": "progress",
+      "status": "done",
       "iteration": "E1",
       "text": "Road Kit, Drive Kit, Tabard, Tree Kit, Water Kit, Transit Kit; the kits improved where they fell short."
     },
     {
       "id": "e1",
       "title": "E1: map data and a first drivable town",
-      "status": "progress",
+      "status": "done",
       "iteration": "E1",
       "text": "The bake, Road Kit from map ways, the ground and the river, the spawn, streaming squares."
     },
     {
       "id": "e2",
       "title": "E2: on foot; downtown and the river",
-      "status": "planned",
+      "status": "done",
       "iteration": "E2",
       "text": "Walking, buildings on footprints, parks, riverbank paths, bridges over the Willamette."
     },
     {
       "id": "e3",
       "title": "E3: Beltline, I-5, OR-126 west to Veneta",
-      "status": "planned",
+      "status": "done",
       "iteration": "E3",
       "text": "Freeways and interchanges from the data, exit signs, farmland and forest, Veneta."
     },
     {
       "id": "e4",
       "title": "E4: traffic, life and look",
-      "status": "planned",
+      "status": "done",
       "iteration": "E4",
       "text": "Road Kit traffic near you, trains, day and night, the map, a hard look pass at a dozen real spots."
     },
     {
       "id": "e5",
       "title": "E5+: tuning passes",
-      "status": "planned",
+      "status": "progress",
       "iteration": "E5",
       "text": "Drive the route, compare with the real layout, fix what reads wrong; phone check and frame time."
     },
     {
       "id": "g-roadmap",
       "title": "This roadmap, in the game",
-      "status": "progress",
+      "status": "done",
       "iteration": "E1",
       "text": "Every simplification and missing piece listed with a Go there, kept up to date every iteration."
     }
@@ -481,7 +481,7 @@
     },
     {
       "id": "bake-exit-5909-5919",
-      "name": "Exit 188",
+      "name": "Exit 188 (Oakridge / Klamath Falls)",
       "category": "interchange",
       "at": {
         "x": 5908.7,
@@ -491,7 +491,7 @@
         44.00115,
         -123.01583
       ],
-      "what": "Built from the map's own ramp shapes (2 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
+      "what": "Built from the map's own ramp shapes (2 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations. Still simpler than the real one: no added lane before the exit or after the entrance.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -508,14 +508,14 @@
         44.02147,
         -123.06464
       ],
-      "what": "Built from the map's own ramp shapes (4 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
+      "what": "Built from the map's own ramp shapes (4 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations (none mapped here: the gantry names the roads the ramp reaches). Still simpler than the real one: no added lane before the exit or after the entrance.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
     },
     {
       "id": "bake-exit--967-209",
-      "name": "Freeway exit",
+      "name": "Freeway exit (Downtown)",
       "category": "interchange",
       "at": {
         "x": -966.8,
@@ -525,7 +525,7 @@
         44.05244,
         -123.10177
       ],
-      "what": "Built from the map's own ramp shapes (15 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
+      "what": "Built from the map's own ramp shapes (15 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations. Still simpler than the real one: no added lane before the exit or after the entrance.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -542,14 +542,14 @@
         44.0517,
         -123.08721
       ],
-      "what": "Built from the map's own ramp shapes (16 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
+      "what": "Built from the map's own ramp shapes (16 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations (none mapped here: the gantry names the roads the ramp reaches). Still simpler than the real one: no added lane before the exit or after the entrance.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
     },
     {
       "id": "bake-exit-2905-1192",
-      "name": "Exit 192",
+      "name": "Exit 192 (University of Oregon / Downtown Eugene)",
       "category": "interchange",
       "at": {
         "x": 2904.7,
@@ -559,7 +559,7 @@
         44.04361,
         -123.05338
       ],
-      "what": "Built from the map's own ramp shapes (9 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
+      "what": "Built from the map's own ramp shapes (9 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations. Still simpler than the real one: no added lane before the exit or after the entrance.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -576,14 +576,14 @@
         44.01481,
         -123.04394
       ],
-      "what": "Built from the map's own ramp shapes (6 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
+      "what": "Built from the map's own ramp shapes (6 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations (none mapped here: the gantry names the roads the ramp reaches). Still simpler than the real one: no added lane before the exit or after the entrance.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
     },
     {
       "id": "bake-exit-4882-3232",
-      "name": "Exit 189",
+      "name": "Exit 189 (South Eugene)",
       "category": "interchange",
       "at": {
         "x": 4882.2,
@@ -593,14 +593,14 @@
         44.02529,
         -123.02866
       ],
-      "what": "Built from the map's own ramp shapes (2 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
+      "what": "Built from the map's own ramp shapes (2 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations. Still simpler than the real one: no added lane before the exit or after the entrance.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
     },
     {
       "id": "bake-exit-5430-4905",
-      "name": "Exit 189",
+      "name": "Exit 189 (South Eugene)",
       "category": "interchange",
       "at": {
         "x": 5429.7,
@@ -610,14 +610,14 @@
         44.01026,
         -123.02182
       ],
-      "what": "Built from the map's own ramp shapes (2 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
+      "what": "Built from the map's own ramp shapes (2 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations. Still simpler than the real one: no added lane before the exit or after the entrance.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
     },
     {
       "id": "bake-exit-3572-2062",
-      "name": "Exit 191",
+      "name": "Exit 191 (Downtown Springfield)",
       "category": "interchange",
       "at": {
         "x": 3571.6,
@@ -627,7 +627,7 @@
         44.0358,
         -123.04505
       ],
-      "what": "Built from the map's own ramp shapes (7 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
+      "what": "Built from the map's own ramp shapes (7 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations. Still simpler than the real one: no added lane before the exit or after the entrance.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -644,14 +644,14 @@
         44.08015,
         -123.17284
       ],
-      "what": "Built from the map's own ramp shapes (7 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
+      "what": "Built from the map's own ramp shapes (7 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations (none mapped here: the gantry names the roads the ramp reaches). Still simpler than the real one: no added lane before the exit or after the entrance.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
     },
     {
       "id": "bake-exit--6536--3889",
-      "name": "Exit 5 / 6",
+      "name": "Exit 5 / 6 (Eugene Airport / Junction City)",
       "category": "interchange",
       "at": {
         "x": -6536.2,
@@ -661,7 +661,7 @@
         44.08926,
         -123.17139
       ],
-      "what": "Built from the map's own ramp shapes (12 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
+      "what": "Built from the map's own ramp shapes (12 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations. Still simpler than the real one: no added lane before the exit or after the entrance.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -678,14 +678,14 @@
         44.09794,
         -123.15765
       ],
-      "what": "Built from the map's own ramp shapes (17 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
+      "what": "Built from the map's own ramp shapes (17 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations (none mapped here: the gantry names the roads the ramp reaches). Still simpler than the real one: no added lane before the exit or after the entrance.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
     },
     {
       "id": "bake-exit--1193--2187",
-      "name": "Freeway exit",
+      "name": "Freeway exit (Valley River Center)",
       "category": "interchange",
       "at": {
         "x": -1192.8,
@@ -695,14 +695,14 @@
         44.07396,
         -123.1046
       ],
-      "what": "Built from the map's own ramp shapes (12 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
+      "what": "Built from the map's own ramp shapes (12 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations. Still simpler than the real one: no added lane before the exit or after the entrance.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
     },
     {
       "id": "bake-exit--1065--3154",
-      "name": "Freeway exit",
+      "name": "Freeway exit (Delta Highway Northbound / Green Acres Road)",
       "category": "interchange",
       "at": {
         "x": -1065.4,
@@ -712,14 +712,14 @@
         44.08266,
         -123.10301
       ],
-      "what": "Built from the map's own ramp shapes (12 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
+      "what": "Built from the map's own ramp shapes (12 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations. Still simpler than the real one: no added lane before the exit or after the entrance.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
     },
     {
       "id": "bake-exit--3493--4795",
-      "name": "Exit 8",
+      "name": "Exit 8 (Santa Clara)",
       "category": "interchange",
       "at": {
         "x": -3493.5,
@@ -729,14 +729,14 @@
         44.0974,
         -123.13336
       ],
-      "what": "Built from the map's own ramp shapes (5 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
+      "what": "Built from the map's own ramp shapes (5 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations. Still simpler than the real one: no added lane before the exit or after the entrance.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
     },
     {
       "id": "bake-exit--1714--4773",
-      "name": "Exit 9 / 10",
+      "name": "Exit 9 / 10 (Valley River Center / Delta Highway)",
       "category": "interchange",
       "at": {
         "x": -1714.1,
@@ -746,14 +746,14 @@
         44.0972,
         -123.11112
       ],
-      "what": "Built from the map's own ramp shapes (9 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
+      "what": "Built from the map's own ramp shapes (9 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations. Still simpler than the real one: no added lane before the exit or after the entrance.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
     },
     {
       "id": "bake-exit--38--845",
-      "name": "Exit 2 / 1",
+      "name": "Exit 2 / 1 (Autzen Stadium)",
       "category": "interchange",
       "at": {
         "x": -38.4,
@@ -763,14 +763,14 @@
         44.06191,
         -123.09017
       ],
-      "what": "Built from the map's own ramp shapes (22 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
+      "what": "Built from the map's own ramp shapes (22 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations. Still simpler than the real one: no added lane before the exit or after the entrance.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
     },
     {
       "id": "bake-exit-1160--961",
-      "name": "Exit 2",
+      "name": "Exit 2 (Autzen Stadium / Coburg Road)",
       "category": "interchange",
       "at": {
         "x": 1159.6,
@@ -780,14 +780,14 @@
         44.06295,
         -123.0752
       ],
-      "what": "Built from the map's own ramp shapes (24 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
+      "what": "Built from the map's own ramp shapes (24 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations. Still simpler than the real one: no added lane before the exit or after the entrance.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
     },
     {
       "id": "bake-exit-2596--949",
-      "name": "Exit 4A / 4B / 194A / 194B",
+      "name": "Exit 4A / 4B / 194A / 194B (Roseburg)",
       "category": "interchange",
       "at": {
         "x": 2595.6,
@@ -797,14 +797,14 @@
         44.06285,
         -123.05725
       ],
-      "what": "Built from the map's own ramp shapes (14 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
+      "what": "Built from the map's own ramp shapes (14 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations. Still simpler than the real one: no added lane before the exit or after the entrance.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
     },
     {
       "id": "bake-exit--776--4108",
-      "name": "Exit 10",
+      "name": "Exit 10 (Valley River Center / Downtown)",
       "category": "interchange",
       "at": {
         "x": -776.2,
@@ -814,7 +814,7 @@
         44.09123,
         -123.09939
       ],
-      "what": "Built from the map's own ramp shapes (32 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
+      "what": "Built from the map's own ramp shapes (32 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations. Still simpler than the real one: no added lane before the exit or after the entrance.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -831,14 +831,14 @@
         44.08783,
         -123.07548
       ],
-      "what": "Built from the map's own ramp shapes (4 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
+      "what": "Built from the map's own ramp shapes (4 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations (none mapped here: the gantry names the roads the ramp reaches). Still simpler than the real one: no added lane before the exit or after the entrance.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
     },
     {
       "id": "bake-exit-2076--3687",
-      "name": "Exit 12 / 13",
+      "name": "Exit 12 / 13 (Roseburg / Portland)",
       "category": "interchange",
       "at": {
         "x": 2076,
@@ -848,14 +848,14 @@
         44.08744,
         -123.06374
       ],
-      "what": "Built from the map's own ramp shapes (6 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
+      "what": "Built from the map's own ramp shapes (6 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations. Still simpler than the real one: no added lane before the exit or after the entrance.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
     },
     {
       "id": "bake-exit-3035--3300",
-      "name": "Exit 195A / 195A-B / 13 B / 195B / 13 A",
+      "name": "Exit 195A / 195A-B / 13 B / 195B / 13 A (Roseburg)",
       "category": "interchange",
       "at": {
         "x": 3034.9,
@@ -865,14 +865,14 @@
         44.08397,
         -123.05176
       ],
-      "what": "Built from the map's own ramp shapes (33 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
+      "what": "Built from the map's own ramp shapes (33 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations. Still simpler than the real one: no added lane before the exit or after the entrance.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
     },
     {
       "id": "bake-exit-3811--988",
-      "name": "Exit 4B / 5",
+      "name": "Exit 4B / 5 (Portland)",
       "category": "interchange",
       "at": {
         "x": 3811.1,
@@ -882,14 +882,14 @@
         44.0632,
         -123.04205
       ],
-      "what": "Built from the map's own ramp shapes (18 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
+      "what": "Built from the map's own ramp shapes (18 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations. Still simpler than the real one: no added lane before the exit or after the entrance.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
     },
     {
       "id": "bake-exit-5530--753",
-      "name": "Exit 5",
+      "name": "Exit 5 (Springfield City Center)",
       "category": "interchange",
       "at": {
         "x": 5530,
@@ -899,7 +899,7 @@
         44.06109,
         -123.02057
       ],
-      "what": "Built from the map's own ramp shapes (19 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries naming the real exit number. Still simpler than the real one: no added lane before the exit or after the entrance, and the gantry text names the roads the ramp reaches rather than the signed destinations.",
+      "what": "Built from the map's own ramp shapes (19 ramp ways within 800 m): the ramps peel off and join at their mapped points, with Road Kit gantries showing the real exit number and, where the map has them, the signed destinations. Still simpler than the real one: no added lane before the exit or after the entrance.",
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
@@ -2076,6 +2076,23 @@
       "status": "open",
       "found": "2026-12-27",
       "by": "bake"
+    },
+    {
+      "id": "look-drive-stalls",
+      "name": "Short stops while driving fast",
+      "category": "other",
+      "latlon": [
+        44.0543,
+        -123.0897
+      ],
+      "at": {
+        "x": 0,
+        "z": 40
+      },
+      "what": "New squares appear as you drive; their buildings, signs and trees reach the graphics card a piece per frame now (worst frame 280 → 130 ms on a desktop, phone stand-in median 33 → 17 ms), but a stop of a tenth of a second can still show when several squares arrive at once.",
+      "status": "open",
+      "found": "2026-12-27",
+      "by": "look"
     }
   ],
   "baked": "2026-12-28"

@@ -379,7 +379,7 @@ export async function createDungeons({ app, P, W }) {
     B.opened.add(L.id);
     const C = chestOf(D, L.tier);
     const lv = Math.max(1, B.site.level + (L.tier || 0));
-    P.rollInto({ x: L.at[0], z: L.at[2] }, { level: lv, table: TABLE[L.tier] || 'chest_common', family: null, monster: null, name: word(L) }, C.rolls, C.better, C.gold);
+    P.rollInto({ x: L.at[0], z: L.at[2] }, { level: lv, table: TABLE[L.tier] || 'chest_common', family: null, monster: null, name: word(L) }, C.rolls, C.better, C.gold, { kind: 'chest', tier: L.tier || 0, ring: B.site.ring });
     P.fx.impact([L.at[0], P.heightAt(L.at[0], L.at[2]) + 0.8, L.at[2]], null, 'holy', 0.8 + 0.2 * (L.tier || 0));
     showOpened(B, L);
     app.sfx(`pickup.${L.tier >= 3 ? 'unique' : L.tier >= 2 ? 'rare' : 'magic'}`);

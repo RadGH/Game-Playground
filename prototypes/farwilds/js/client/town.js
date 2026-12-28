@@ -73,10 +73,12 @@ export async function createTownSystem(app, { W, P }) {
   const towns = (realm.net?.towns || []).filter(t => t.preset !== 'farmstead').map(t => ({ ...t, name: t.start ? (t.name || 'Hearthstead') : (names.get(t.id) || t.name || 'A town') }))
     .sort((a, b) => (b.start ? 1 : 0) - (a.start ? 1 : 0) || distanceOf(a.x, a.z, start) - distanceOf(b.x, b.z, start));
   const STYLES = await fetch(STYLES_URL).then(r => r.json());
+  // F5: Hearthstead is planned at the tier the hero's projects have raised it to (js/client/homestead.js)
+  const tierOf = t => (t.start ? (fw.homestead?.tier || t.tier || 1) : t.tier ?? null);
   const plans = new Map(), posts = [];
   for (const t of towns) {
     let plan = null;
-    try { plan = planSettlement(t.preset, STYLES, HK_PRESETS, { seed: townSeed(realm.seed ?? seed, t), quality: 'low', groundAt: () => t.level, tier: t.tier ?? null }); } catch (e) { console.warn('[farwilds] town plan', t.id, e?.message || e); }
+    try { plan = planSettlement(t.preset, STYLES, HK_PRESETS, { seed: townSeed(realm.seed ?? seed, t), quality: 'low', groundAt: () => t.level, tier: tierOf(t) }); } catch (e) { console.warn('[farwilds] town plan', t.id, e?.message || e); }
     plans.set(t.id, plan);
     for (const p of townPosts(D, t, plan)) posts.push({ ...p, town: t.id });
   }
@@ -123,7 +125,8 @@ export async function createTownSystem(app, { W, P }) {
     const plan = plans.get(t.id); if (!plan) return null;
     try {
       const town = createTown(townFromSettlement(plan));
-      const n = D.towns.townsfolk.count[W.quality] ?? 4;
+      // F5: the home town gains townsfolk as its cottages are built
+      const n = (D.towns.townsfolk.count[W.quality] ?? 4) + (t.start ? (app.homeFolk?.() || 0) : 0);
       const roster = makeRoster(town, SCHEDULE, { seed: townSeed(seed, t), count: Math.max(n * 3, 12) })
         .filter(p => p.role !== 'worker' || !SCHEDULE.jobs?.find?.(j => j.id === p.job)?.inside).slice(0, n);
       const life = createTownLife({ town, data: SCHEDULE, roster, rate: D.towns.townsfolk.rate, near: 40, slices: 4, seed: townSeed(seed, t) });
@@ -183,7 +186,7 @@ export async function createTownSystem(app, { W, P }) {
   const near = (p, x, z) => Math.hypot(p.x - x, p.z - z);
   function findReach(x, z) {
     let best = null, bd = D.towns.useMetres;
-    for (const p of posts) { const d = near(p, x, z); if (d < bd) { bd = d; best = { kind: p.kind, post: p, label: p.kind === 'trainer' ? `Talk: ${p.name}` : p.kind === 'board' ? 'Bounty board' : p.kind === 'inn' ? 'Rest at the inn' : p.kind === 'smith' ? 'Sell to the smith' : p.name }; } }
+    for (const p of posts) { const d = near(p, x, z); if (d < bd) { bd = d; best = { kind: p.kind, post: p, label: p.kind === 'trainer' ? `Talk: ${p.name}` : p.kind === 'board' ? 'Bounty board' : p.kind === 'inn' ? 'Rest at the inn' : p.kind === 'smith' ? 'The smith: forge, sell' : `Talk: ${p.name}` }; } }
     const n = nearestStone(stones, x, z);
     if (n && n.d < D.wilds.waystones.useMetres && (!best || n.d < bd)) { best = { kind: 'waystone', stone: n.stone, label: fw.lit.includes(n.stone.id) ? 'Waystone' : 'Light the waystone' }; bd = n.d; }
     // F2: feeding, riding, boats, artifacts (js/client/travel.js); riding or sailing, its own word wins
@@ -266,7 +269,11 @@ export async function createTownSystem(app, { W, P }) {
   }
 
   return {
-    towns, posts, stones, roost, dragons, plans, update, use, travel, specialDown, refreshMap, jobsOf,
+    towns, posts, stones, roost, dragons, plans, update, use, travel, specialDown, refreshMap, jobsOf, STYLES,
+    /** F5: Hearthstead planned again at its new tier (the townsfolk come back with their new homes) */
+    replan(t) { try { plans.set(t.id, planSettlement(t.preset, STYLES, HK_PRESETS, { seed: townSeed(realm.seed ?? seed, t), quality: 'low', groundAt: () => t.level, tier: tierOf(t) })); } catch (e) { console.warn('[farwilds] town plan', t.id, e?.message || e); } dropFolk(); },
+    refreshFolk() { dropFolk(); },
+    seedOf: t => townSeed(realm.seed ?? seed, t),
     get reach() { return reach; },
     place() { const h = P.hero; return placeOf({ towns, stones, lit: fw.lit }, h.x, h.z, D.wilds.waystones.useMetres); },
     townOf: id => towns.find(t => t.id === id) || null,

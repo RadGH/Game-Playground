@@ -38,7 +38,7 @@ test('all 27 of Oathwild\'s classes have a loadout, every one open to pick', () 
 test('every loadout spell is the class\'s own Oathwild spell, and distinct where the class has four or more', () => {
   for (const cls of classIds(rules)) {
     const L = loadoutOf(D, cls);
-    const own = new Set(classDef(rules, cls).nodes.filter(n => n.kind === 'spell').map(n => n.spell));
+    const own = new Set(classDef(rules, cls).nodes.filter(n => n.kind === 'spell' && !n.fwHidden).map(n => n.spell));
     for (const s of SLOTS) { assert.ok(L[s], `${cls} ${s}`); assert.ok(own.has(L[s]), `${cls} ${s} = ${L[s]} is not a ${cls} spell`); }
     if (L.dodge.look) assert.ok(own.has(L.dodge.look), `${cls} dodge look ${L.dodge.look}`);
     assert.ok(rawLoadouts.styles[L.dodge.style], `${cls} dodge style ${L.dodge.style}`);

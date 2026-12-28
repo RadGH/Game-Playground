@@ -1,0 +1,41 @@
+{
+  "_doc": "Far Wilds F5: the home town that grows (js/rules/homestead.js is the one reader). Hearthstead is the House Kit's hearth village (housekit data/settlements.json `hearth-village`, five tiers). The hero claims it at the steward (a post by the town hall); from then on its projects can be funded: each project is building sites on the next tier's lots (`lots`, House Kit site ids). Fund it with materials (`cost`: counts of a kind, any tier at or above `minTier`) and gold, a bit at a time if you like; once it is paid the builders put it up stage by stage (stakes, foundation, frame and scaffold, walls, roof: House Kit stages 1-5) over `buildSeconds` real seconds (it keeps going while you are away). When every project of a tier stands, the town rises to that tier: the next tier's sites are staked out. A finished project opens what it lists: a station (data/crafting.json stations), a person who works there (`post`: kind, name, Tabard body), new townsfolk (`folk`) and a line for the What it gave list.",
+  "town": "hearth-village",
+  "buildSeconds": 90,
+  "steward": { "name": "Steward", "body": { "job": "clerk", "sex": "male", "age": "old" }, "anchor": ["id:hall-bench", "type:sit", "id:hall-steps"], "say": "Hearthstead was a waystation once. Bring timber, ore and hides, and I will have it built into a proper town." },
+  "tiers": [
+    { "tier": 1, "name": "Hamlet", "about": "A town hall, an inn, a provisioner, a smithy and three homes round the well." },
+    { "tier": 2, "name": "Village", "about": "An apothecary and new homes." },
+    { "tier": 3, "name": "Craft village", "about": "A tannery, a workshop, the orchard lane." },
+    { "tier": 4, "name": "Market village", "about": "A stable, market tables and bunting on the square." },
+    { "tier": 5, "name": "Town", "about": "The mage tower and the chapel; lamps round the square." }
+  ],
+  "projects": [
+    { "id": "apothecary", "tier": 2, "name": "Apothecary", "lots": ["clinic"], "cost": { "herb": 12, "wood": 10, "ore": 4 }, "minTier": 0, "gold": 120,
+      "opens": { "station": "alchemy", "post": { "id": "herbalist", "name": "Apothecary", "kind": "station", "station": "alchemy", "body": { "job": "herbalist", "sex": "female", "age": "old" } } },
+      "gives": "The apothecary: brew healing, mana and swiftness draughts." },
+    { "id": "cottages-1", "tier": 2, "name": "Settlers' cottages", "lots": ["home-4", "home-5"], "cost": { "wood": 16, "ore": 2 }, "minTier": 0, "gold": 60,
+      "opens": { "folk": 2 }, "gives": "Two families move in." },
+    { "id": "tannery", "tier": 3, "name": "Tannery", "lots": ["tannery"], "cost": { "hide": 14, "wood": 12, "herb": 6 }, "minTier": 0, "gold": 240,
+      "opens": { "station": "leather", "post": { "id": "tanner", "name": "Tanner", "kind": "station", "station": "leather", "body": { "job": "hunter", "sex": "male", "age": "middle" } } },
+      "gives": "The tannery: leather and cloth armour, bucklers, quivers." },
+    { "id": "workshop", "tier": 3, "name": "Workshop", "lots": ["workshop"], "cost": { "wood": 24, "ore": 8 }, "minTier": 0, "gold": 240,
+      "opens": { "station": "bench", "post": { "id": "carpenter", "name": "Carpenter", "kind": "station", "station": "bench", "body": { "job": "carpenter", "sex": "female", "age": "middle" } } },
+      "gives": "The workshop: bows, staves, wands, orbs, tomes and travel gear." },
+    { "id": "cottages-2", "tier": 3, "name": "Orchard cottages", "lots": ["home-6", "home-7"], "cost": { "wood": 18, "ore": 4 }, "minTier": 0, "gold": 90,
+      "opens": { "folk": 2 }, "gives": "The orchard lane, two families more." },
+    { "id": "stable", "tier": 4, "name": "Stable and market", "lots": ["stable"], "cost": { "wood": 22, "hide": 10, "herb": 8 }, "minTier": 1, "gold": 480,
+      "opens": { "post": { "id": "trader", "name": "Trader", "kind": "trader", "body": { "job": "merchant", "sex": "male", "age": "middle" } } },
+      "gives": "The stable, market tables, and a trader who buys and sells materials." },
+    { "id": "cottages-3", "tier": 4, "name": "Stable-lane cottages", "lots": ["home-8", "home-9"], "cost": { "wood": 20, "ore": 6 }, "minTier": 1, "gold": 140,
+      "opens": { "folk": 2 }, "gives": "Two families more." },
+    { "id": "mage-tower", "tier": 5, "name": "Mage tower", "lots": ["mage-tower"], "cost": { "ore": 20, "crystal": 16, "wood": 12 }, "minTier": 2, "gold": 900,
+      "opens": { "station": "jewel", "spellcraft": "tower", "post": { "id": "spellwright", "name": "Spellwright", "kind": "station", "station": "jewel", "body": { "job": "mage", "sex": "male", "age": "old" } } },
+      "gives": "The jeweller's table (rings and amulets), and every size of spell at the Spellwright's desk." },
+    { "id": "chapel", "tier": 5, "name": "Chapel", "lots": ["chapel"], "cost": { "ore": 16, "wood": 16, "crystal": 6 }, "minTier": 2, "gold": 700,
+      "opens": { "blessing": true, "post": { "id": "chaplain", "name": "Chaplain", "kind": "chapel", "body": { "job": "priest", "sex": "female", "age": "old" } } },
+      "gives": "The chapel: a blessing before you set out (more experience for half an hour)." }
+  ],
+  "blessing": { "xp": 0.15, "seconds": 1800 },
+  "trader": { "_doc": "The trader (tier 4): buys materials at `buy` gold a piece × (tier + 1), sells the first two tiers' at `sell` × (tier + 1)².", "buy": 2, "sell": 9, "sells": [0, 1] }
+}

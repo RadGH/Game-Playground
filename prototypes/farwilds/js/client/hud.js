@@ -12,6 +12,7 @@ import { xpToReach } from '../../../oathwild/js/rules/levels.js';
 import { icon } from './icons.js';
 import { rarityOf } from './drops.js';
 import { ringAt, distanceOf, levelSpread } from '../rules/bands.js';
+import { beltState, beltBest, beltCount } from '../rules/craft.js';
 
 const NUM_LIFE = 0.95;
 export const gapClass = gap => (gap <= -5 ? 'grey' : gap <= -2 ? 'easy' : gap <= 1 ? 'even' : gap <= 3 ? 'hard' : 'deadly');
@@ -36,6 +37,7 @@ export function createHud(app) {
       <button type="button" class="fw-cbtn" data-act="bag" aria-label="Bag and gear">${icon('bag', 24)}<em data-bagn></em></button>
       <button type="button" class="fw-cbtn" data-act="menu" aria-label="Menu">${icon('menu', 24)}<i class="fw-dot" data-newsdot hidden></i></button>
     </div>
+    <button type="button" class="fw-belt" data-act="potion" data-belt hidden aria-label="Drink">${icon('flask', 24)}<b data-beltn></b><small data-beltk></small></button>
     <div class="fw-plates" data-plates></div>
     <div class="fw-nums" data-nums></div>
     <div class="fw-moment" data-moment hidden></div>
@@ -55,34 +57,61 @@ export function createHud(app) {
     n.el.className = `fw-num fw-num-${kind}`; n.el.textContent = text; n.el.hidden = false;
     if (nums.filter(q => q.live).length > 24) { const old = nums.find(q => q.live && q !== n); if (old) { old.live = false; old.el.hidden = true; } }
   }
-  let momentT = 0, ringT = 0, flashT = 0, skyT = 0, bossKey = '';
+  let momentT = 0, ringT = 0, flashT = 0, skyT = 0, bossKey = '', frameKey = '', beltT = 0, beltKey = '', whereT = 0, tapKey = null, tapT = 0, tapTot = 1, cdLast = '', comboLast = '';
   function moment(html, cls, secs = 2.2) { if (!$('[data-dead]').hidden) return; const m = $('[data-moment]'); m.className = `fw-moment ${cls}`; m.innerHTML = html; m.hidden = false; momentT = secs; }
 
   function update(dt, P) {
     const c = app.char, h = P?.hero; if (!c || !h) return;
-    $('[data-name]').textContent = c.name;
-    $('[data-lv]').textContent = `Level ${fmt(c.level)}`;
-    $('[data-hpf]').style.width = `${Math.max(0, Math.min(100, h.hp / h.maxHp * 100))}%`;
-    $('[data-hpt]').textContent = `${fmtHp(h.hp)} / ${fmtHp(h.maxHp)}`;
-    $('[data-mpf]').style.width = `${h.maxMp ? Math.max(0, Math.min(100, h.mp / h.maxMp * 100)) : 0}%`;
-    $('[data-mpt]').textContent = `${fmtHp(h.mp)} / ${fmtHp(h.maxMp)}`;
-    const lo = xpToReach(app.rules, c.level), hi = xpToReach(app.rules, c.level + 1);
-    $('[data-xpf]').style.width = `${hi > lo ? Math.max(0, Math.min(100, (c.xp - lo) / (hi - lo) * 100)) : 100}%`;
+    // F5 (phone frame): the frame's text and bars are written only when what they show changes (formatting a number with
+    // thousands every frame was 2 % of a phone fight)
+    const key = `${c.name}|${c.level}|${Math.round(h.hp)}|${Math.round(h.maxHp)}|${Math.round(h.mp)}|${Math.round(h.maxMp)}|${c.xp}|${Math.round(P.charge.value * 100)}`;
     const ult = P.charge.value;
-    $('[data-ultf]').style.width = `${Math.round(ult * 100)}%`;
-    $('[data-frame]').classList.toggle('fw-ult-full', ult >= 1);
+    if (key !== frameKey) {
+      frameKey = key;
+      $('[data-name]').textContent = c.name;
+      $('[data-lv]').textContent = `Level ${fmt(c.level)}`;
+      $('[data-hpf]').style.width = `${Math.max(0, Math.min(100, h.hp / h.maxHp * 100))}%`;
+      $('[data-hpt]').textContent = `${fmtHp(h.hp)} / ${fmtHp(h.maxHp)}`;
+      $('[data-mpf]').style.width = `${h.maxMp ? Math.max(0, Math.min(100, h.mp / h.maxMp * 100)) : 0}%`;
+      $('[data-mpt]').textContent = `${fmtHp(h.mp)} / ${fmtHp(h.maxMp)}`;
+      const lo = xpToReach(app.rules, c.level), hi = xpToReach(app.rules, c.level + 1);
+      $('[data-xpf]').style.width = `${hi > lo ? Math.max(0, Math.min(100, (c.xp - lo) / (hi - lo) * 100)) : 100}%`;
+      $('[data-ultf]').style.width = `${Math.round(ult * 100)}%`;
+      $('[data-frame]').classList.toggle('fw-ult-full', ult >= 1);
+    }
     app.controls.setUlt(ult >= 1);
-    const d = distanceOf(h.x, h.z, P.start), ring = ringAt(app.D, d), [a, b] = levelSpread(app.T, d);
-    const inside = app.dungeons?.inside;
-    const where = inside ? `${inside.name} · monsters level ${fmt(inside.level)}+` : `${ring.name} · monsters level ${fmt(a)}–${fmt(b)}`;
+    // (the ring line is worked out four times a second, not every frame)
+    if ((whereT -= dt) <= 0) {
+      whereT = 0.25;
+      const d = distanceOf(h.x, h.z, P.start), ring = ringAt(app.D, d), [a, b] = levelSpread(app.T, d);
+      const inside = app.dungeons?.inside;
+      const where = inside ? `${inside.name} · monsters level ${fmt(inside.level)}+` : `${ring.name} · monsters level ${fmt(a)}–${fmt(b)}`;
+      if ($('[data-where]').textContent !== where) $('[data-where]').textContent = where;
+      const bn = (c.bag || []).length, bt = bn ? fmt(bn) : ''; if ($('[data-bagn]').textContent !== bt) $('[data-bagn]').textContent = bt;
+    }
+    // F5: the belt's flask by the frame (shown while you carry draughts): its kind's count, coloured by it
+    if ((beltT -= dt) <= 0 && c.fw) {
+      beltT = 0.3;
+      const B = beltState(c.fw), n = beltCount(c.fw, B.pick), best = beltBest(app.D, c.fw, B.pick), any = Object.values(B.potions).some(v => v > 0);
+      const el = $('[data-belt]'), key = `${any}|${B.pick}|${n}|${best?.tier ?? ''}|${Date.now() / 1000 < B.next ? 1 : 0}`;
+      if (key !== beltKey) {
+        beltKey = key; el.hidden = !any;
+        $('[data-beltn]').textContent = fmt(n) || '0';
+        $('[data-beltk]').textContent = app.D.crafting.potions[B.pick]?.name.split(' ')[0] || '';
+        el.style.setProperty('--c', app.D.crafting.potions[B.pick]?.colour || '#ef6a5a');
+        el.classList.toggle('fw-wait', Date.now() / 1000 < B.next); el.classList.toggle('fw-empty', !n);
+      }
+    }
     // F3: the time, the weather and what the night means
     if ((skyT -= dt) <= 0 && app.sky) { skyT = 0.5; const L = app.sky.line(), el = $('[data-sky]'); if (el.textContent !== L.text) el.textContent = L.text; el.classList.toggle('fw-night', L.night); el.dataset.weather = L.weather || ''; }
-    if ($('[data-where]').textContent !== where) $('[data-where]').textContent = where;
-    const bn = (c.bag || []).length; $('[data-bagn]').textContent = bn ? fmt(bn) : '';
-    // the Skill button's wait (its quick spell) and the combo pips on Attack
-    const tap = P.loadout.tap, cd = P.S.cooldowns[tap] || 0, row = P.rowOf(tap, 'hero'), tot = row?.cooldown || 1;
-    const sw = app.controls.el.querySelector('[data-cd=tap]'); if (sw) sw.style.setProperty('--cd', cd > 0 ? `${Math.round(cd / tot * 360)}deg` : '0deg');
-    const cp = app.controls.el.querySelector('[data-combo]'); if (cp) cp.dataset.n = String(P.state().combo);
+    // the Skill button's wait (its quick spell) and the combo pips on Attack (the spell's full wait is read once per spell:
+    // a cast row every frame was a phone cost)
+    const tap = P.loadout.tap, cd = P.S.cooldowns[tap] || 0;
+    if (tapKey !== tap || (tapT -= dt) <= 0) { tapKey = tap; tapT = 2; tapTot = P.rowOf(tap, 'hero')?.cooldown || 1; }
+    const cdv = cd > 0 ? `${Math.round(cd / tapTot * 360)}deg` : '0deg';
+    if (cdv !== cdLast) { cdLast = cdv; const sw = app.controls.el.querySelector('[data-cd=tap]'); if (sw) sw.style.setProperty('--cd', cdv); }
+    const combo = String(P.combo ?? P.state().combo);
+    if (combo !== comboLast) { comboLast = combo; const cp = app.controls.el.querySelector('[data-combo]'); if (cp) cp.dataset.n = combo; }
     // numbers rise and fade over their spot in the world
     for (const n of nums) {
       if (!n.live) continue;
@@ -127,6 +156,11 @@ export function createHud(app) {
     if (hero) {
       const near = [...S.units.values()].filter(u => u.hostile && !u.downed && !S.dying.has(u.id) && Math.hypot(u.x - hero.x, u.z - hero.z) < 38)
         .sort((a, b) => Math.hypot(a.x - hero.x, a.z - hero.z) - Math.hypot(b.x - hero.x, b.z - hero.z)).slice(0, 8);
+      // F5 (lead's F4 note: plates still crowd in a pack on a phone): only your target, a boss or an elite and the nearest
+      // few (3 on a phone, 5 on a computer) carry their whole plate; the rest shrink to a small level chip over a thin
+      // bar (no name), and plates farther than 22 m are drawn smaller
+      const fullN = app.phone ? 3 : 5;
+      let rank = 0;
       for (const u of near) {
         const A = actors.get(u.id), h = (A?.height || 1.8) * (A?.baseScale || 1);
         const p = pr(u.x, u.y + h + 0.45, u.z); if (!p.on) continue;
@@ -134,18 +168,29 @@ export function createHud(app) {
         let el = plates.get(u.id);
         if (!el) {
           el = document.createElement('div'); el.className = 'fw-plate'; el.innerHTML = '<b></b><span class="fw-plv"></span><div class="fw-pbar"><i></i></div><div class="fw-pchips"></div>'; $('[data-plates]').append(el); plates.set(u.id, el);
+          el._b = el.querySelector('b'); el._lv = el.querySelector('.fw-plv'); el._i = el.querySelector('.fw-pbar i');
           // F3: an elite's properties as coloured chips under its name (the same colours as its aura)
           const fp = u.info.fp || [];
           el.classList.toggle('fw-elite', fp.length > 0); el.classList.toggle('fw-pboss', !!u.info.boss);
           el.querySelector('.fw-pchips').innerHTML = fp.map(id => { const p = app.D.elites.props[id]; return p ? `<i style="--c:${p.colour}">${esc(p.name)}</i>` : ''; }).join('');
         }
-        const gap = (u.lv || 1) - (app.char.level || 1);
-        el.dataset.gap = gapClass(gap);
-        el.querySelector('b').textContent = u.info.n;
-        el.querySelector('.fw-plv').textContent = `Lv ${fmt(u.lv || 1)}`;
-        el.querySelector('i').style.width = `${Math.max(0, Math.min(100, u.hp / Math.max(1, u.mh) * 100))}%`;
+        const dist = Math.hypot(u.x - hero.x, u.z - hero.z);
+        const special = u.id === S.target || u.info.boss || (u.info.fp || []).length > 0;
+        const mini = !special && rank >= fullN;
+        if (!special) rank++;
+        const far = !special && dist > 22;
+        if (el._mini !== mini) { el._mini = mini; el.classList.toggle('fw-pmini', mini); }
+        if (el._far !== far) { el._far = far; el.classList.toggle('fw-pfar', far); }
+        el.classList.toggle('fw-ptarget', u.id === S.target);
+        const gap = gapClass((u.lv || 1) - (app.char.level || 1));
+        if (el.dataset.gap !== gap) el.dataset.gap = gap;
+        if (el._n !== u.info.n) { el._n = u.info.n; el._b.textContent = u.info.n; }
+        if (el._lvn !== u.lv) { el._lvn = u.lv; el._lv.textContent = `Lv ${fmt(u.lv || 1)}`; }
+        const hpw = `${Math.round(Math.max(0, Math.min(100, u.hp / Math.max(1, u.mh) * 100)))}%`;
+        if (el._hpw !== hpw) { el._hpw = hpw; el._i.style.width = hpw; }
         // where it goes: under the HUD, above nearer plates it would cover
-        const w = el._w || (el._w = el.offsetWidth || 90), hh = el._h || (el._h = el.offsetHeight || 34);
+        const mk = (mini ? 'm' : 'f') + (far ? 'r' : 'n'); if (el._wk !== mk) { el._wk = mk; el._w = el.offsetWidth || 90; el._h = el.offsetHeight || 34; }
+        const w = el._w, hh = el._h;
         let x = p.x, y = p.y, pile = 0, moved = false;
         const box = () => ({ l: x - w / 2, r: x + w / 2, t: y - hh, b: y });
         for (let pass = 0; pass < 4; pass++) {
@@ -157,7 +202,7 @@ export function createHud(app) {
         const hidden = hudRects.some(r => overlap(box(), r));
         const b = box(); placed.push(b);
         if (moved) plateStats.moved++; if (pile) plateStats.stacked++;
-        const faded = hidden || pile >= 3;
+        const faded = hidden || pile >= (mini ? 2 : 3);
         if (faded) plateStats.faded++;
         el.classList.toggle('fw-pfade', faded);
         el.style.zIndex = String(100 - placed.length);
@@ -194,6 +239,7 @@ export function createHud(app) {
   }
 
   return {
+    beltChanged() { beltKey = ''; beltT = 0; },
     root, number, update, plates: drawPlates, track, npcPlates, plateStats: () => ({ ...plateStats, hud: hudRects.length }), hudRects: () => hudRects,
     /** F3: the boss bar at the top (null hides it): its name, health, the phase notches and the phase's name. */
     bossBar(b) {

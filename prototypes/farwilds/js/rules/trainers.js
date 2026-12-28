@@ -22,6 +22,7 @@
 //   setLoadoutSlot(rules, D, char, slot, spell, place) → { ok, why }
 //   loadoutPlaceRefusal(place)                  → null when the loadout may change here (town / waystone)
 import { classDef, nodeKey, nodeOf, buyNode, nodeRefusal, grantFree, nodeMaxRank, nodeName, pointsLeft, castRow } from '../../../oathwild/js/rules/classes.js';
+import { applyCrafted } from './spellcraft.js';
 import { finishCaster } from '../../../oathwild/js/rules/casters.js';
 import { canWear } from '../../../oathwild/js/rules/proficiency.js';
 import { slotFor } from '../../../oathwild/js/game/gear.js';
@@ -66,6 +67,7 @@ export function switchClass(rules, D, char, cls, { locked = null, rng = Math.ran
   fw.cls = cls;
   fw.ult = 0;
   grantFree(rules, char, cls);
+  if (D.spellcraft) applyCrafted(rules, D, char);      // F5: crafted spells go with you into every class
   learnLoadout(rules, D, char);
   char.bar = [...new Set(SLOTS.map(s => effectiveLoadout(rules, D, char)[s]))];
   // gear the new class cannot use goes to the bag
@@ -93,7 +95,8 @@ const KIND_ORDER = { spell: 0, passive: 1, mod: 2, prof: 3 };
 export function talentRows(rules, char, cls) {
   const def = classDef(rules, cls); if (!def) return [];
   const mine = cls === char.fw.cls;
-  return def.nodes.filter(n => !(n.kind === 'spell' && n.rank > 1) || mine).map(n => {
+  // (F5: the crafted-spell slots' hidden nodes are never shown: js/rules/spellcraft.js)
+  return def.nodes.filter(n => !n.fwHidden && (!(n.kind === 'spell' && n.rank > 1) || mine)).map(n => {
     const have = mine ? (char.nodes?.[nodeKey(cls, n.id)] || 0) : 0, max = nodeMaxRank(rules, n);
     const why = mine && have < max ? nodeRefusal(rules, char, cls, n.id) : null;
     return { id: n.id, kind: n.kind, name: nodeName(rules, n), level: n.level, have, max, cost: n.cost || 1, free: !!n.free, spell: n.spell || null,
@@ -112,6 +115,7 @@ export function forgetTalents(rules, D, char) {
   const before = pointsLeft(rules, char, char.fw.cls);
   char.nodes = {};
   grantFree(rules, char, char.fw.cls);
+  if (D.spellcraft) applyCrafted(rules, D, char);
   learnLoadout(rules, D, char);
   const keep = char.fw.loadouts?.[char.fw.cls];
   if (keep) for (const s of SLOTS) if (keep[s] && !castRow(rules, char, keep[s])) delete keep[s];

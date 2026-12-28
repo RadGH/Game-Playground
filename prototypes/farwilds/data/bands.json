@@ -76,7 +76,7 @@
     }
   ],
   "towns": [
-    { "_doc": "F1: the towns past Hearthstead. kind = a House Kit settlement preset, ring = the ring it stands in (Realm Kit picks the spot by fit). Every town has an inn, a smith, the three trainers and a bounty board (data/towns.json).", "kind": "farming-village", "count": 2, "ring": "deepwood" },
+    { "_doc": "F1: the towns past Hearthstead. kind = a House Kit settlement preset, ring = the ring it stands in (Realm Kit picks the spot by fit). Every town has an inn, a smith, the three trainers and a bounty board (data/towns.json).", "kind": "farming-village", "count": 2, "ring": "deepwood", "preset": "hearth-village", "tier": 3, "_preset": "F5: the Deepwood villages are House Kit hearth villages at tier 3 (an old-world village with a tannery and a workshop; the farming village had a fuel station)" },
     { "kind": "frontier-outpost", "count": 2, "ring": "redbreaks" },
     { "kind": "market-town", "count": 1, "ring": "highcold" }
   ]

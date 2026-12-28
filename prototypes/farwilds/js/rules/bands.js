@@ -42,7 +42,9 @@ export function realmBrief(D) {
     zones: D.bands.rings.map(r => ({ id: r.id, label: r.name, ...(r.to != null ? { to: r.to } : {}), provinces: [...r.provinces], ...(r.only ? { only: [...r.only] } : {}) })),
     calm: { r: [900, 2400] },
     // F1: `always` — Hearthstead stands on EVERY seed (a hilly middle is flattened for it: Realm Kit network.js)
-    start: { within: 700, preset: 'farming-village', name: 'Hearthstead', always: true },
+    // F5: Hearthstead is the House Kit's hearth village, a hamlet (tier 1) that grows to tier 5 from the hero's projects
+    // (js/rules/homestead.js; the town is planned again at its tier once the realm is made: js/client/homestead.js)
+    start: { within: 700, preset: 'hearth-village', tier: 1, name: 'Hearthstead', always: true },
     towns: townsBrief(D),
   };
 }
@@ -51,6 +53,8 @@ export function realmBrief(D) {
  *  flattens the ground for it. Kinds not listed: none. */
 export function townsBrief(D) {
   const out = { 'market-town': 0, 'farming-village': 0, 'frontier-outpost': 0, farmstead: 0 };
-  for (const t of D.bands.towns || []) out[t.kind] = { count: t.count, zone: t.ring };
+  // F5: a kind may stand in another House Kit preset at a tier (the Deepwood's farming villages are hearth villages at
+  // tier 3: an old-world village, no fuel station)
+  for (const t of D.bands.towns || []) out[t.kind] = { count: t.count, zone: t.ring, ...(t.preset ? { preset: t.preset } : {}), ...(t.tier ? { tier: t.tier } : {}) };
   return out;
 }

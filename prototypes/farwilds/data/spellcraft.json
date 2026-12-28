@@ -1,0 +1,42 @@
+{
+  "_doc": "Far Wilds F5: spellcrafting (js/rules/spellcraft.js is the one reader). A spell is built from the Spell Kit's parts — how it gets there (delivery), its element, its size, what it does where it lands (effect) and a flourish (look only) — into a real Oathwild spell row, so the sim casts it and the Spell Kit draws it from those same parts (avatar-3d/spellkit/js/spellparts.js: the look follows the row). Each delivery starts from one of Oathwild's own spells (`from`: its row's shape, range, timings) and is then given the element, the size (`sizeField`: which of its numbers is its size) and the effect. The numbers stay fair through one budget: `mult` (damage), `mp` (mana) and `cooldown` (wait) are the delivery's own × the size's × the effect's; bigger spells hit wider for less each and cost more. A crafted spell grows with your level like any spell (Far Wilds' spell power). Three slots; a slot's spell is yours in every class and goes on Skill tap or Skill hold. Made at any town's trainer for `gold` × (1 + level / 10); the large and huge sizes need Hearthstead's mage tower (data/homestead.json).",
+  "slots": 3,
+  "gold": 60,
+  "minLevel": 3,
+  "deliveries": {
+    "bolt": { "name": "Bolt", "about": "A fast shot at one foe.", "from": "star_dart", "sizes": ["small"], "sizeField": null, "mult": 1.15, "mp": 5, "cooldown": 2.5 },
+    "lob": { "name": "Burst", "about": "A ball that bursts where it lands.", "from": "fireball", "sizeField": "explode.radius", "mult": 1.5, "mp": 8, "cooldown": 3.5 },
+    "chain": { "name": "Chain", "about": "Leaps from foe to foe.", "from": "chain_lightning", "sizes": ["small", "medium", "large"], "sizeField": "range", "sizeBase": 22, "mult": 0.65, "mp": 7, "cooldown": 3 },
+    "cone": { "name": "Wave", "about": "A wide sweep in front of you.", "from": "flame_wave", "sizes": ["small", "medium", "large", "huge"], "sizeField": "reach", "mult": 1.8, "mp": 10, "cooldown": 8 },
+    "nova": { "name": "Nova", "about": "A ring out from you.", "from": "bone_nova", "sizeField": "radius", "mult": 1.6, "mp": 11, "cooldown": 10 },
+    "strike": { "name": "Strike", "about": "One blow on a spot you choose.", "from": "ball_lightning", "sizeField": "radius", "mult": 2.2, "mp": 10, "cooldown": 9 },
+    "zone": { "name": "Pool", "about": "Lasting ground that hurts whoever stands in it.", "from": "lava_pool", "sizeField": "radius", "mult": 1.3, "mp": 14, "cooldown": 14 },
+    "rain": { "name": "Storm", "about": "Pieces falling from the sky over an area.", "from": "ice_storm", "sizeField": "radius", "mult": 0.62, "mp": 22, "cooldown": 26 }
+  },
+  "sizeBase": { "explode.radius": 4, "reach": 10, "radius": 6 },
+  "sizes": {
+    "tiny": { "name": "Tiny", "k": 0.55, "mult": 1.18, "mp": 0.75, "cooldown": 0.8 },
+    "small": { "name": "Small", "k": 0.75, "mult": 1.08, "mp": 0.88, "cooldown": 0.92 },
+    "medium": { "name": "Medium", "k": 1, "mult": 1, "mp": 1, "cooldown": 1 },
+    "large": { "name": "Large", "k": 1.35, "mult": 0.9, "mp": 1.3, "cooldown": 1.2, "tower": true },
+    "huge": { "name": "Huge", "k": 1.7, "mult": 0.82, "mp": 1.6, "cooldown": 1.45, "tower": true }
+  },
+  "elements": {
+    "fire": { "name": "Fire", "word": "Flame" }, "ice": { "name": "Frost", "word": "Frost" }, "lightning": { "name": "Lightning", "word": "Storm" },
+    "holy": { "name": "Holy", "word": "Sun" }, "shadow": { "name": "Shadow", "word": "Shade" }, "nature": { "name": "Nature", "word": "Thorn" },
+    "arcane": { "name": "Arcane", "word": "Star" }, "poison": { "name": "Poison", "word": "Venom" }, "physical": { "name": "Force", "word": "Stone" }
+  },
+  "effects": {
+    "burst": { "name": "Blast", "about": "A harder push.", "mult": 1, "mp": 1, "cooldown": 1, "knock": { "push": 3.5 } },
+    "shatter": { "name": "Chill", "about": "Foes it hits move slower for 3 seconds.", "mult": 0.9, "mp": 1.08, "cooldown": 1, "applies": [{ "id": "chill", "over": { "seconds": 3 } }] },
+    "zap": { "name": "Shock", "about": "Foes it hits are shocked for 3 seconds.", "mult": 0.9, "mp": 1.05, "cooldown": 1, "applies": [{ "id": "shock", "over": { "seconds": 3 } }] },
+    "splash": { "name": "Venom", "about": "Poisons for 5 seconds.", "mult": 0.85, "mp": 1, "cooldown": 1, "applies": [{ "id": "poison", "over": { "seconds": 5 } }] },
+    "cut": { "name": "Bleed", "about": "Makes foes bleed for 5 seconds.", "mult": 0.88, "mp": 1, "cooldown": 1, "applies": [{ "id": "bleed", "over": { "seconds": 5 } }] },
+    "drain": { "name": "Drain", "about": "Gives you back a fifth of the damage as health.", "mult": 0.82, "mp": 1.15, "cooldown": 1, "leech": 0.2 },
+    "quake": { "name": "Knock down", "about": "Throws foes down for a moment.", "mult": 0.88, "mp": 1.05, "cooldown": 1.15, "knock": { "push": 4, "down": 1 } },
+    "curse": { "name": "Weaken", "about": "Foes it hits deal less damage for 5 seconds.", "mult": 0.85, "mp": 1.05, "cooldown": 1, "applies": [{ "id": "weaken", "over": { "seconds": 5 } }] }
+  },
+  "flourishes": ["Plain", "Sparks", "Rings", "Trails", "Glow", "Shards", "Swirl", "Crown"],
+  "deliveryWords": { "bolt": "Dart", "lob": "Burst", "chain": "Chain", "cone": "Wave", "nova": "Nova", "strike": "Strike", "zone": "Pool", "rain": "Storm" },
+  "sizeWords": { "tiny": "Little", "small": "", "medium": "", "large": "Great", "huge": "Mighty" }
+}

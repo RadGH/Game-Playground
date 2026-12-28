@@ -36,6 +36,8 @@ import { nightBoost } from '../rules/sky.js';
 import * as THREE from 'three';
 import { installParts, loadPartsLib, PARTS_VARIANTS_URL } from '../../../../avatar-3d/spellkit/js/spellparts.js';
 import { createImpacts } from './impact.js';
+import { setDrop } from '../rules/sets.js';
+import { blessed } from '../rules/homestead.js';
 
 const STEP = 0.05;
 const HERO = 'hero';
@@ -74,10 +76,12 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
   // F4: every spell's look is built from its parts (Spell Kit js/spellparts.js) — read from the row you really cast (your
   // talents and gear change it, so the look changes with them); ?looks=old keeps Oathwild's own mapping (before / after)
   let parts = null;
+  const VARS = {};          // F5: the Spell Kit look variants by spell id (Oathwild's own + a shaped spell's flourish)
   if (fx.kit && new URLSearchParams(location.search).get('looks') !== 'old') {
     try {
       const [lib, vars] = await Promise.all([loadPartsLib(), fetch(PARTS_VARIANTS_URL).then(r => (r.ok ? r.json() : null)).catch(() => null)]);
-      parts = installParts(fx.kit, { lib, variants: vars?.variants || {}, ultimate: id => id === L.ult, lite: W.quality === 'low',
+      Object.assign(VARS, vars?.variants || {}, app.craftedVariants?.() || {});
+      parts = installParts(fx.kit, { lib, variants: VARS, ultimate: id => id === L.ult, lite: W.quality === 'low',
         rowFor: id => { if (!rules.spells[id]) return null; try { return castRow(rules, char, id) || spellRow(rules, id, { rank: 1 }); } catch { return null; } } });
     } catch (err) { console.info('[farwilds] spell parts not used:', err.message); }
   }
@@ -282,7 +286,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
         const u = S.units.get(e.who);
         if (u && u.hostile) { app.onKill?.({ def: u.info.def, id: e.who, unit: u.u || null, level: u.lv }); }
         // F3: what this one earns on top (an elite's properties, the night) — read when its corpse's loot comes (same spot)
-        if (u?.u && (u.u.fwProps || u.u.fwNight || u.u.fwBoss)) S.bonusAt.set(`${Math.round(e.at[0] * 10)},${Math.round(e.at[1] * 10)}`, { props: u.u.fwProps || [], night: !!u.u.fwNight, boss: !!u.u.fwBoss });
+        if (u?.u && (u.u.fwProps || u.u.fwNight || u.u.fwBoss)) S.bonusAt.set(`${Math.round(e.at[0] * 10)},${Math.round(e.at[1] * 10)}`, { props: u.u.fwProps || [], night: !!u.u.fwNight, boss: !!u.u.fwBoss, dragon: u.u.fwSpecial === 'dragon' });
         if (u?.u?.fwNight) S.nightXp.add(e.who);
         if (u?.u?.fwProps) EF.death(u.u, v => adoptOne(v, u.u.fwPack));
         if (u && u.hostile) { u.hp = 0; sfx(/rat|bat|troll|wolf|bear|boar|lion|bristle|drake/.test(u.info.def || '') ? 'death.beast' : 'death.humanoid'); S.killed++; charge.kill(); }
@@ -293,7 +297,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       case 'loot': lootFrom(e); break;
       case 'downed': if (e.who === HERO) { TR?.reset(); actors.get(HERO)?.act('death'); S.dead = { at: performance.now() / 1000 }; app.hud.dead(true); sfx('death.humanoid'); } break;
       case 'respawned': if (e.who === HERO) { actors.get(HERO)?.revive(); S.dead = null; app.hud.dead(false); sfx('revive'); } break;
-      case 'xp': if (e.who === HERO) { if (e.from && S.nightXp?.has(e.from)) { const k = nightBoost(D, true).xp - 1, add = Math.round((e.amount || 0) * k); if (add > 0) { char.xp = (char.xp || 0) + add; e.amount += add; } S.nightXp.delete(e.from); } const r = gainXp(rules, char, 0); if (e.amount) app.hud.xp(e.amount); for (const lv of r.levels) levelGained(lv); } break;
+      case 'xp': if (e.who === HERO) { if (e.from && S.nightXp?.has(e.from)) { const k = nightBoost(D, true).xp - 1, add = Math.round((e.amount || 0) * k); if (add > 0) { char.xp = (char.xp || 0) + add; e.amount += add; } S.nightXp.delete(e.from); } const bk = D.homestead ? blessed(D, char.fw) : 0; if (bk > 0 && e.amount > 0) { const add = Math.round(e.amount * bk); char.xp = (char.xp || 0) + add; e.amount += add; } const r = gainXp(rules, char, 0); if (e.amount) app.hud.xp(e.amount); for (const lv of r.levels) levelGained(lv); } break;
       case 'dodge': actors.get(e.who)?.roll(e.seconds || 0.3); if (e.who === HERO) dodgeLook(e); break;
       case 'knock': IM.knock(e); actors.get(e.who)?.knock(e, 0); look.knock(e); break;
       case 'leap': actors.get(e.who)?.leap({ air: e.air, len: Math.hypot(e.to[0] - e.from[0], e.to[1] - e.from[1]), delay: 0 }); look.leap(e); break;
@@ -327,12 +331,19 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     const EL = bonus?.props?.length ? eliteLoot(D, bonus.props) : { rolls: 0, upgrade: 0, goldK: 1 };
     const extra = EL.rolls + (bonus?.night ? nightBoost(D, true).lootRolls : 0) + (bonus?.boss ? 2 : 0);
     const rolls = 1 + Math.floor(extra) + (world.rng() < extra % 1 ? 1 : 0);
-    rollInto(p, { level: c.level, table: c.table, family: c.family, monster: c.monster, name: c.name }, rolls, EL.upgrade + (bonus?.boss ? 0.5 : 0), EL.goldK);
+    rollInto(p, { level: c.level, table: c.table, family: c.family, monster: c.monster, name: c.name }, rolls, EL.upgrade + (bonus?.boss ? 0.5 : 0), EL.goldK,
+      { kind: bonus?.dragon ? 'dragon' : bonus?.boss ? (G ? 'dungeonBoss' : 'boss') : bonus?.props?.length ? 'elite' : 'normal' });
   }
   /** n loot rolls at a spot (F3: shared by corpses, elites, the night and dungeon chests); `better` = the chance a plain
    *  piece is rolled again; gold × goldK. */
-  function rollInto(p, o, n = 1, better = 0, goldK = 1) {
+  function rollInto(p, o, n = 1, better = 0, goldK = 1, set = { kind: 'normal' }) {
     let gold = 0;
+    // F5: a piece of one of this ring's biome sets, by the kind of kill (or the chest's tier); in a dungeon, its ring
+    if (set && D.sets) {
+      const ring = set.ring || (G && app.dungeons?.inside?.site?.ring) || ringAt(D, distanceOf(p.x, p.z, start)).id;
+      const piece = setDrop(rules, D, { ring, kind: set.kind || 'normal', tier: set.tier || 0, level: o.level, rng: world.rng });
+      if (piece) { drops.add({ item: piece }, { x: p.x + (world.rng() - 0.5) * 1.2, z: p.z + (world.rng() - 0.5) * 1.2 }); app.onSetDrop?.(piece); }
+    }
     for (let k = 0; k < n; k++) {
       const r = rollLoot(rules, char, { ...o, rng: world.rng });
       gold += r.gold;
@@ -441,6 +452,9 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     }
     const t = now();
     if (name === 'attack') {
+      // F5: Attack on a node, a tree or a beaten beast gathers it (js/client/gather.js) when no foe is near
+      if (phase === 'down' && !G && GA?.tryGather()) { IN.gathered = true; return; }
+      if (phase === 'up' && IN.gathered) { IN.gathered = false; atk.cancel(); return; }
       if (phase === 'down') { atk.down(t); return; }
       const what = atk.up(t);
       if (what === 'finisher') {
@@ -575,7 +589,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       if (!b || (b.x === u.x && b.z === u.z)) continue;
       const me = u.kind === 'player';
       if (me && TR?.holdsMove()) continue;                             // in the air, on a wall, in a boat: travel.js moves it
-      if (me && TR) { const k = TR.speedK(); if (k !== 1) { u.x = b.x + (u.x - b.x) * k; u.z = b.z + (u.z - b.z) * k; } }
+      if (me && TR) { const k = TR.speedK() * (world.t < (S.swift?.until || 0) ? 1 + S.swift.k : 1); if (k !== 1) { u.x = b.x + (u.x - b.x) * k; u.z = b.z + (u.z - b.z) * k; } }
       if (G) { const s = G.settle(b, { x: u.x, z: u.z }, { body: me ? 0.4 : Math.min(0.9, (u.size || 1) * 0.45) }); u.x = s.x; u.z = s.z; if (me) u.swimming = false; continue; }
       const s = W.settle(b, { x: u.x, z: u.z }, { r: me ? 0.4 : Math.min(1.2, (u.size || 1) * 0.5), monster: !me, maxSlope: me && TR ? TR.maxSlope() : null });
       u.x = s.x; u.z = s.z;
@@ -594,7 +608,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     // loot underfoot: gold and gear are picked up by walking over them
     const got = drops.collect(hero.x, hero.z, T.pickupMetres, it => (char.bag || []).length < T.bagSize);
     if (got.gold > 0) { char.gold = (char.gold || 0) + got.gold; app.hud.gold(got.gold); sfx('pickup.normal'); }
-    for (const it of got.items) { (char.bag ||= []).push(it); app.hud.picked(it); sfx(`pickup.${it.setId ? 'set' : it.isUnique ? 'unique' : it.rarity || 'normal'}`); app.onBag?.(); }
+    for (const it of got.items) { (char.bag ||= []).push(it); app.hud.picked(it); app.onPickup?.(it); sfx(`pickup.${it.setId ? 'set' : it.isUnique ? 'unique' : it.rarity || 'normal'}`); app.onBag?.(); }
     if (got.full && performance.now() - (S.fullT || 0) > 6000) { S.fullT = performance.now(); app.toast('Your bag is full. Open it and drop something.', 'bad', 3000); }
     S.cooldowns = Object.fromEntries(Object.entries(hero.cooldowns || {}).map(([k, v]) => [k, Math.max(0, v - world.t)]));
     char.fw.ult = charge.value;
@@ -640,6 +654,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     updateAim();
     if (!G) pushGrass();
     EF.frame(dt); BF.frame(dt);
+    if (!G) GA?.frame?.(dt);
     const me = S.units.get(HERO);
     if (me) {
       const look2 = app.controls.takeLook();
@@ -679,6 +694,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       const A = actors.get(u.id), r = Math.max(2, (A?.height || 1.8) * (A?.baseScale || 1) * 1.3);
       pushes.push([u.x, u.z, r, 2.8, d]);
     }
+    for (const q of GA?.pushes?.(me.x, me.z) || []) pushes.push(q);       // F5: gathering nodes stand clear of the grass
     pushes.sort((a, b) => a[4] - b[4]);
     cover.setPushes(pushes.slice(0, 8));
   }
@@ -759,6 +775,9 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     prevX: () => S.units.get(HERO)?.ox ?? hero.x, prevZ: () => S.units.get(HERO)?.oz ?? hero.z,
     teleported: () => { const s = S.units.get(HERO); if (s) { s.ox = s.sx = s.x = hero.x; s.oz = s.sz = s.z = hero.z; } } });
 
+  // ------------------------------------------------------------------ F5: gathering (nodes, trees, skinning: js/client/gather.js)
+  let GA = null;
+
   // ------------------------------------------------------------------ behind the loading screen: bodies, effects, shaders
   async function prepare(say = () => {}) {
     const tick = () => new Promise(r => requestAnimationFrame(() => r()));
@@ -775,6 +794,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     await drops.warm(ov);
     await EF.prepare();
     await IM.warm(ov);
+    await GA?.prepare?.();
     if (fx.kit?.root) { try { await ov.warm(fx.kit.root, { hidden: true }); } catch { /* a warm-up only */ } }
     try { await ov.warm(); } catch { /* a warm-up only */ }
     const me = S.units.get(HERO);
@@ -787,9 +807,15 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     S, world, hero, char, charge, cam, get travel() { return TR; }, actors, fx, look, drops, start, frame, act, prepare, gearChanged, rowOf,
     begin() { S.started = true; acc = 0; hero.safeUntil = world.t + 3; },
     get loadout() { return L; },
+    /** F5: the combo count for the HUD (state() builds a whole report: too much for every frame) */
+    get combo() { return atk.count; },
+    /** F5: a shaped spell's flourish (its Spell Kit look variant); the looks are made again */
+    setVariants(map) { Object.assign(VARS, map); parts?.refresh(); },
     spawnSpecial, travelTo, classChanged,
     // F3
-    elites: EF, bosses: BF, impacts: IM, get parts() { return parts; }, setPlace, adopt, adoptOne, spotNear, rollInto, spawnMember, heightAt, STEP, get place() { return G; },
+    elites: EF, bosses: BF, impacts: IM,
+    /** F5: the gathering system (js/client/gather.js sets it) and the swiftness draught */
+    get gather() { return GA; }, set gather(g) { GA = g; }, swift(k, seconds) { S.swift = { k, until: world.t + seconds }; }, get parts() { return parts; }, setPlace, adopt, adoptOne, spotNear, rollInto, spawnMember, heightAt, STEP, get place() { return G; },
     /** XP from outside a fight (a bounty): every level it earns is taken at once, with its moment. */
     giveXp(n) { n = Math.max(0, Math.round(n)); char.xp = (char.xp || 0) + n; const r = gainXp(rules, char, 0); if (n) app.hud.xp(n); for (const lv of r.levels) levelGained(lv); },
     state() {

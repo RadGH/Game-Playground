@@ -1,5 +1,5 @@
 {
- "when": "2026-12-28T18:16:56.868Z",
+ "when": "2026-12-28T21:22:53.958Z",
  "results": [
   {
    "name": "creator class cards: tap an option, the scroll holds",
@@ -59,27 +59,6 @@
      {
       "cls": "uk-win-body",
       "top": 60,
-      "left": 0
-     }
-    ]
-   }
-  },
-  {
-   "name": "trainer: pick a talent: tap an option, the scroll holds",
-   "ok": true,
-   "detail": {
-    "tapped": "<button type=\"button\" class=\"fw-node fw-n-open\" data-node=\"sharp_knives\" aria-la",
-    "before": [
-     {
-      "cls": "uk-win-body",
-      "top": 708,
-      "left": 0
-     }
-    ],
-    "now": [
-     {
-      "cls": "uk-win-body",
-      "top": 708,
       "left": 0
      }
     ]

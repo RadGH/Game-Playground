@@ -145,13 +145,17 @@ export function createHud(app) {
       g.sort((a, b) => a.t - b.t);
       let low = g[0]; for (const n of g) if (n.y < low.y) low = n;
       const p = project(g[0].x, low.y + 0.2, g[0].z);
-      let off = 0;
-      g.forEach(n => {
+      // centres a half-row apart each way (each row as tall as its own word, a crit is bigger than a tick — measured once
+      // when it is made; a word that has just popped counts at its popped size)
+      let off = 0, prevHalf = 0;
+      g.forEach((n, i) => {
         if (!p.on) { n.el.style.opacity = '0'; return; }
         n.el.style.opacity = String(1 - Math.max(0, n.t - 0.6) / 0.35);
-        // (each row as tall as its own word: a crit is bigger than a tick — measured once when it is made)
-        const y = p.y - off - Math.min(n.t * 18, ROW * 0.45); off += n.h || ROW;
-        n.el.style.transform = `translate(${Math.round(p.x + n.dx)}px, ${Math.round(y)}px) translate(-50%, -50%) scale(${n.t < 0.12 ? 1.25 : 1})`;
+        const sc = n.t < 0.12 ? 1.2 : 1, half = (n.h || ROW) * sc / 2;
+        if (i) off += prevHalf + half;
+        prevHalf = half;
+        const y = p.y - off - Math.min(n.t * 18, ROW * 0.45);
+        n.el.style.transform = `translate(${Math.round(p.x + n.dx)}px, ${Math.round(y)}px) translate(-50%, -50%) scale(${sc})`;
       });
     }
     if (momentT > 0 && (momentT -= dt) <= 0) $('[data-moment]').hidden = true;

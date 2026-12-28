@@ -113,7 +113,7 @@ try {
     await ev(() => { const A = window.gameEye.app, me = A.play.S.units.get('hero'); for (let i = 0; i < 6; i++) A.hud.number(me.x, me.y + 1.6, me.z, String(10 + i), 'hurt', 'hero'); for (let i = 0; i < 5; i++) A.hud.number(me.x, me.y + 1.6, me.z, 'Dodged', 'miss', 'hero'); return true; });
     // (read after the 0.12 s pop each new word makes)
     await wait(300);
-    const burst = await ev(() => window.gameEye.app.hud.numStats());
+    const burst = await ev(() => window.gameEye.app.hud.numStats?.() || { boxes: [], merged: 0, capped: 0 });   // (the live C3 build has no stats)
     await shot('words-burst');
     await ev(() => { clearInterval(window.__c4); clearInterval(window.__c4b); });
     const heroRows = burst.boxes.filter(b => b.who === 'hero');

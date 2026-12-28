@@ -29,6 +29,12 @@ export default {
     { name: 'settings', open: async page => { await page.evaluate(() => window.gameEye.app.act('settings')); await page.waitForSelector('.fw-settings'); }, input: ['click:[data-shake=false]', 'wait:200'], close: esc },
     { name: 'graphics', open: async page => { await page.evaluate(() => window.gameEye.app.act('graphics')); await page.waitForSelector('[data-g=frameTime]'); }, input: ['click:[data-g=frameTime][data-v=true]', 'wait:300'], close: esc },
     { name: 'help', open: async page => { await page.evaluate(() => window.gameEye.app.act('help')); await page.waitForSelector('.fw-helplist'); }, close: esc },
+    // F5: gathering, crafting, the home town, sets, spellcrafting
+    { name: 'materials', open: async page => { await page.evaluate(() => window.gameEye.app.act('materials')); await page.waitForSelector('.fw-mats'); }, input: ['click:[data-pick=mana]', 'wait:200'], close: esc },
+    { name: 'forge', open: async page => { await page.evaluate(() => window.gameEye.app.openStation('forge', window.gameEye.app.homestead.home)); await page.waitForSelector('.fw-station'); }, input: ['click:[data-recipe=sword]', 'wait:300'], area: '.uk-win', close: esc },
+    { name: 'steward', open: async page => { await page.evaluate(() => { const A = window.gameEye.app; A.openPost(A.town.posts.find(p => p.kind === 'steward'), A.homestead.home); }); await page.waitForSelector('.fw-steward'); }, close: esc },
+    { name: 'collection', open: async page => { await page.evaluate(() => window.gameEye.app.act('collection')); await page.waitForSelector('.fw-coll'); }, input: ['click:[data-ring=deepwood]', 'wait:200'], close: esc },
+    { name: 'spellcraft', open: async page => { await page.evaluate(() => window.gameEye.app.openSpellcraft(window.gameEye.app.homestead.home)); await page.waitForSelector('.fw-spellcraft'); }, input: ['click:[data-delivery=nova]', 'wait:200'], close: esc },
     { name: 'report', open: async page => { await page.evaluate(() => window.gameEye.app.act('report')); await page.waitForSelector('.uk-rep-text'); }, close: esc },
   ],
 };

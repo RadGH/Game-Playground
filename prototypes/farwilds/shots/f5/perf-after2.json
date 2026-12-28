@@ -1,0 +1,41 @@
+{
+ "phone": true,
+ "runs": [
+  {
+   "frames": {
+    "median": 33.1,
+    "p95": 89.6
+   },
+   "uncapped": {
+    "median": 24.6,
+    "p95": 28,
+    "calls": 268,
+    "triangles": 719666
+   },
+   "during": {
+    "particles": 53,
+    "monsters": 4,
+    "plates": 4
+   }
+  },
+  {
+   "frames": {
+    "median": 29,
+    "p95": 36.2
+   },
+   "uncapped": {
+    "median": 25.5,
+    "p95": 28.6,
+    "calls": 288,
+    "triangles": 741220
+   },
+   "during": {
+    "particles": 1891,
+    "monsters": 4,
+    "plates": 1
+   }
+  }
+ ],
+ "profile": null,
+ "errors": []
+}

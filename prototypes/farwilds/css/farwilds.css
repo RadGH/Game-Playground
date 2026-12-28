@@ -117,6 +117,8 @@ body.fw-winopen .rk-mini { display: none; }
 .fw-num-mine { color: #fff3c4; } .fw-num-crit { color: #ffd24a; font-size: 30px; } .fw-num-hurt { color: #ff7a66; } .fw-num-other { color: #d8d8d8; font-size: 18px; }
 .fw-num-heal { color: #8fe08a; } .fw-num-tick { color: #e3c28a; font-size: 17px; } .fw-num-miss, .fw-num-block { color: #c8d4e8; font-size: 17px; }
 .fw-num-xp { color: #f3d79a; font-size: 17px; } .fw-num-gold { color: #ffd24a; font-size: 17px; }
+/* F5: anything hidden in the HUD stays hidden (the moment, the ring card… had display: grid over their hidden attribute: "Finisher!" stayed on screen) */
+#hud [hidden] { display: none !important; }
 .fw-moment { position: absolute; left: 50%; top: 34%; transform: translateX(-50%); text-align: center; display: grid; gap: 2px; pointer-events: none; animation: fw-pop .35s ease-out; }
 .fw-moment small { font: 700 16px 'Cinzel', serif; color: #f3d79a; letter-spacing: .1em; text-transform: uppercase; }
 .fw-moment b { font: 700 64px/1 'Cinzel', serif; color: #fff3c4; text-shadow: 0 0 24px rgba(255,210,120,.9), 0 3px 0 #5a3a10; }
@@ -454,3 +456,4 @@ body.fw-winopen .uk-toasts { top: auto !important; bottom: calc(10px + var(--saf
   .fw-sslots { grid-template-columns: 1fr; }
   .fw-tiers button { min-width: 0; flex: 1 1 30%; }
 }
+.uk-win .uk-btn[disabled] { opacity: .45; filter: grayscale(.7); cursor: default; }

@@ -1,0 +1,179 @@
+{
+ "results": [
+  {
+   "name": "plates in a pack: only the nearest few whole, the rest small chips",
+   "ok": true,
+   "detail": "{\"all\":7,\"whole\":3,\"mini\":4}"
+  },
+  {
+   "name": "the Ultimate leaves a ring of cracks and three small burns (no black smear)",
+   "ok": true,
+   "detail": "{\"marks\":10,\"ringOnly\":4}"
+  },
+  {
+   "name": "the phone fight frame (CPU 4× slower) is near 35 ms",
+   "ok": true,
+   "detail": "{\"median\":29,\"p95\":40.1,\"uncapped\":{\"median\":24.7,\"p95\":28.4,\"calls\":309},\"cpu\":\"4x slower\"}"
+  },
+  {
+   "name": "nodes stand on the land near you",
+   "ok": true,
+   "detail": "{\"id\":\"n134_119\",\"kind\":\"crystal\",\"tier\":0,\"x\":6178.35,\"z\":5509.5,\"look\":{\"prop\":\"crystal_cluster\",\"size\":1.4477800930850209,\"tone\":\"#e8f2ff\",\"variant\":1,\"rot\":2.540880920197815},\"y\":464.13779998156645}"
+  },
+  {
+   "name": "a node in reach: its name over it and the Attack button says what it does",
+   "ok": true,
+   "detail": "{\"g\":{\"nodes\":11,\"kinds\":{\"herb\":8,\"crystal\":2,\"ore\":1},\"bodies\":0,\"target\":{\"type\":\"node\",\"kind\":\"crystal\",\"tier\":0,\"id\":\"n134_119\"},\"word\":\"Cut\",\"mats\":{}},\"word\":\"Cut\",\"tag\":[\"Clear quartz\"]}"
+  },
+  {
+   "name": "blows on the node give its material and skill",
+   "ok": true,
+   "detail": "{\"mats\":{\"crystal0\":2},\"xp\":{\"gemcutting\":16},\"gone\":true}"
+  },
+  {
+   "name": "a tree near you to fell",
+   "ok": true,
+   "detail": "{\"id\":\"birch@61856_55096\",\"x\":6185.5908203125,\"z\":5509.60595703125,\"h\":11.201497077941895}"
+  },
+  {
+   "name": "a tree felled by Attack gives wood (Tree Kit felling)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a beaten beast is skinned for hide",
+   "ok": true,
+   "detail": "{\"bodies\":1,\"h0\":0,\"h1\":1}"
+  },
+  {
+   "name": "☰ Materials: the five skills and what you carry",
+   "ok": true,
+   "detail": "Materials and gathering\n×\nGathering\nWoodcutting\n1\nChop: 4 blows a node · +1% a piece more\nMining\n1\nMine: 5 blows a node · +1% a piece more\nHerbalism\n1\nPick: 2 blows a node · +1% a piece more\nGem cutti"
+  },
+  {
+   "name": "the forge makes a sword of the chosen tier into the bag (never plain)",
+   "ok": true,
+   "detail": "{\"n\":1,\"name\":\"Glacial Masterwork Sword\",\"rarity\":\"magic\",\"ilvl\":14,\"crafted\":{\"tier\":1,\"by\":\"you\"}}"
+  },
+  {
+   "name": "the apothecary waits for Hearthstead to build one",
+   "ok": true,
+   "detail": "You need a apothecary for that (hearthstead's apothecary)."
+  },
+  {
+   "name": "a steward stands in Hearthstead",
+   "ok": true,
+   "detail": "{\"id\":\"town0:steward\",\"post\":\"steward\",\"kind\":\"steward\",\"station\":null,\"name\":\"Steward\",\"body\":{\"job\":\"clerk\",\"sex\":\"male\",\"age\":\"old\"},\"x\":5850.93,\"z\":5571.31,\"facing\":2.79,\"anchor\":\"town-hall.hall-bench\",\"town\":\"town0\"}"
+  },
+  {
+   "name": "Use near the steward talks to them",
+   "ok": true,
+   "detail": "Talk: Steward"
+  },
+  {
+   "name": "claimed: the next tier's lots are staked out as building sites",
+   "ok": true,
+   "detail": "{\"claimed\":true,\"tier\":1,\"sites\":{\"clinic\":0,\"home-4\":0,\"home-5\":0},\"next\":[\"apothecary\",\"cottages-1\"],\"opened\":{\"stations\":[],\"posts\":[],\"folk\":0,\"blessing\":false,\"spellcraft\":null,\"projects\":[]},\"posts\":[\"steward\"],\"realmSites\":[\"clinic\",\"home-4\",\"home-5\"]}"
+  },
+  {
+   "name": "funded: the builders start (stage 1, stakes)",
+   "ok": true,
+   "detail": "{\"clinic\":1,\"home-4\":1,\"home-5\":1}"
+  },
+  {
+   "name": "the apothecary's site at the frame and scaffold stage",
+   "ok": true,
+   "detail": "3"
+  },
+  {
+   "name": "both projects built: Hearthstead is a village (tier 2), the apothecary works there",
+   "ok": true,
+   "detail": "{\"s\":{\"claimed\":true,\"tier\":2,\"sites\":{\"tannery\":0,\"workshop\":0,\"home-6\":0,\"home-7\":0},\"next\":[\"tannery\",\"workshop\",\"cottages-2\"],\"opened\":{\"stations\":[\"alchemy\"],\"posts\":[{\"id\":\"herbalist\",\"name\":\"Apothecary\",\"kind\":\"station\",\"station\":\"alchemy\",\"body\":{\"job\":\"herbalist\",\"sex\":\"female\",\"age\":\"old\"},\"project\":\"apothecary\",\"lot\":\"clinic\"}],\"folk\":2,\"blessing\":false,\"spellcraft\":null,\"projects\":[\"apothecary\",\"cottages-1\"]},\"posts\":[\"steward\",\"herbalist\"],\"realmSites\":[\"tannery\",\"workshop\",\"home-6\",\"home-7\"]},\"posts\":[\"board\",\"combat\",\"magic\",\"faith\",\"smith\",\"inn\",\"steward\",\"herbalist\"]}"
+  },
+  {
+   "name": "draughts on the belt: the flask by the frame shows them",
+   "ok": true,
+   "detail": "{\"shown\":true,\"n\":\"4\"}"
+  },
+  {
+   "name": "the flask drinks a draught: health back",
+   "ok": true,
+   "detail": "{\"hp0\":30000,\"hp1\":64800.39199999998}"
+  },
+  {
+   "name": "Hearthstead grows to a town (tier 5): tannery, workshop, stable, tower, chapel and their people",
+   "ok": true,
+   "detail": "{\"s\":{\"claimed\":true,\"tier\":5,\"sites\":{},\"next\":[],\"opened\":{\"stations\":[\"alchemy\",\"leather\",\"bench\",\"jewel\"],\"posts\":[{\"id\":\"herbalist\",\"name\":\"Apothecary\",\"kind\":\"station\",\"station\":\"alchemy\",\"body\":{\"job\":\"herbalist\",\"sex\":\"female\",\"age\":\"old\"},\"project\":\"apothecary\",\"lot\":\"clinic\"},{\"id\":\"tanner\",\"name\":\"Tanner\",\"kind\":\"station\",\"station\":\"leather\",\"body\":{\"job\":\"hunter\",\"sex\":\"male\",\"age\":\"middle\"},\"project\":\"tannery\",\"lot\":\"tannery\"},{\"id\":\"carpenter\",\"name\":\"Carpenter\",\"kind\":\"station\",\"station\":\"bench\",\"body\":{\"job\":\"carpenter\",\"sex\":\"female\",\"age\":\"middle\"},\"project\":\"workshop\",\"lot\":\"workshop\"},{\"id\":\"trader\",\"name\":\"Trader\",\"kind\":\"trader\",\"body\":{\"job\":\"merchant\",\"sex\":\"male\",\"age\":\"middle\"},\"project\":\"stable\",\"lot\":\"stable\"},{\"id\":\"spellwright\",\"name\":\"Spellwright\",\"kind\":\"station\",\"station\":\"jewel\",\"body\":{\"job\":\"mage\",\"sex\":\"male\",\"age\":\"old\"},\"project\":\"mage-tower\",\"lot\":\"mage-tower\"},{\"id\":\"chaplain\",\"name\":\"Chaplain\",\"kind\":\"chapel\",\"body\":{\"job\":\"priest\",\"sex\":\"female\",\"age\":\"old\"},\"project\":\"chapel\",\"lot\":\"chapel\"}],\"folk\":6,\"blessing\":true,\"spellcraft\":\"tower\",\"projects\":[\"apothecary\",\"cottages-1\",\"tannery\",\"workshop\",\"cottages-2\",\"stable\",\"cottages-3\",\"mage-tower\",\"chapel\"]},\"posts\":[\"steward\",\"herbalist\",\"tanner\",\"carpenter\",\"trader\",\"spellwright\",\"chaplain\"],\"realmSites\":[]},\"posts\":[\"board\",\"combat\",\"magic\",\"faith\",\"smith\",\"inn\",\"steward\",\"herbalist\",\"tanner\",\"carpenter\",\"trader\",\"spellwright\",\"chaplain\"]}"
+  },
+  {
+   "name": "the chapel blesses",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the workshop makes travel gear (glider silk)",
+   "ok": true,
+   "detail": "2"
+  },
+  {
+   "name": "a set piece picked up counts for the Collection",
+   "ok": true,
+   "detail": "{\"p\":\"Hearthguard Hauberk\",\"bag\":true,\"found\":[\"hearthguard_chest\"]}"
+  },
+  {
+   "name": "its card names the set and the 2 / 4 piece bonuses",
+   "ok": true,
+   "detail": "Bag and gear\n×\nWorn\nMain hand\nOff hand\nHead\nChest\nHands\nLegs\nFeet\nNeck\nRing\nRing\nBag\n2 / 36 · 96,897 gold\nHearthguard Hauberk\n\nSet · item level 14\n\nArmour\n55\nWeight\n12 kg\nDurability\n100 / 100\nItem level\n14 (Tier 4)\n+119% enhanced armour\n+7 Constitution\n+25 maximum health\nHearthguard set (Hearthguard"
+  },
+  {
+   "name": "☰ Collection: every land's sets",
+   "ok": true,
+   "detail": "Collection: sets of the lands\n×\n\n1 of 40 pieces found. Each land has two sets of its own; elites, bosses, dragons and dungeon chests drop them more often.\n\nThe Greenfold 1\nThe Deepwood 0\nThe Red Break"
+  },
+  {
+   "name": "a shaped spell on Skill tap, drawn by the Spell Kit from its parts",
+   "ok": true,
+   "detail": "{\"tap\":\"fwcraft_1\",\"look\":\"parts:nova.lightning.medium.zap.mighty.v5:lite\",\"name\":\"Storm Nova\"}"
+  },
+  {
+   "name": "the shaped spell is cast in a fight (its wait starts)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0 console errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "numbers": {
+  "frames": {
+   "wilds, no fight (F5)": {
+    "median": 18.9,
+    "p95": 20.7,
+    "uncapped": {
+     "median": 17.1,
+     "p95": 18.6,
+     "calls": 200
+    },
+    "cpu": "4x slower"
+   },
+   "fight (F5)": {
+    "median": 29,
+    "p95": 40.1,
+    "uncapped": {
+     "median": 24.7,
+     "p95": 28.4,
+     "calls": 309
+    },
+    "cpu": "4x slower"
+   }
+  }
+ },
+ "errors": []
+}

@@ -79,6 +79,12 @@ export function createHomestead({ app, P, W, TS }) {
     /** stations a town offers: its smith's forge everywhere; Hearthstead's finished projects there */
     stations(town) { return [...new Set(['forge', ...(town?.start ? opened(D, fw).stations : [])])]; },
     towerOpen: () => opened(D, fw).spellcraft === 'tower',
+    /** a lot of the whole village in the world: its middle and the way its door looks (for cameras and tests) */
+    lotAt(id) {
+      const l = full?.lots.find(x => x.id === id); if (!l || !home) return null;
+      const [x, z] = toWorld(home, l.at[0], l.at[1]), [dx, dz] = toWorld(home, l.at[0] - Math.sin(l.facing), l.at[1] - Math.cos(l.facing));
+      return { x, z, door: [dx - x, dz - z] };
+    },
     blessingOpen: () => opened(D, fw).blessing,
     state() { const h = homeState(fw); return { claimed: h.claimed, tier: h.tier, sites: home ? siteStages(D, fw) : {}, next: projectsOf(D, h.tier + 1).map(p => p.id), opened: opened(D, fw), posts: [...shown.posts], realmSites: home ? (W.view.towns.sites?.(home.id) || []) : [] }; },
   };

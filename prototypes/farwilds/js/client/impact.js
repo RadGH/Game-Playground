@@ -321,11 +321,13 @@ function paintAtlas(THREE) {
   const burn = (r, licks, glow) => {
     const c = S / 2;
     // the scorched patch: warm browns, ragged at the edge (overlapping blots), never pure black
-    for (let k = 0; k < 26; k++) { const a = rnd() * 6.28, d = rnd() * S * r * 0.55; blot(c + Math.cos(a) * d, c + Math.sin(a) * d, S * (0.12 + rnd() * 0.14), `rgba(${52 + rnd() * 20 | 0},${34 + rnd() * 12 | 0},${22 + rnd() * 8 | 0},0.5)`, 'rgba(40,26,16,0)'); }
+    for (let k = 0; k < 26; k++) { const a = rnd() * 6.28, d = rnd() * S * r * 0.55; blot(c + Math.cos(a) * d, c + Math.sin(a) * d, S * (0.12 + rnd() * 0.14), `rgba(${70 + rnd() * 24 | 0},${46 + rnd() * 14 | 0},${30 + rnd() * 10 | 0},0.4)`, 'rgba(60,38,24,0)'); }
+    // pale ash in the middle (a burn is grey ash ringed with black char, not a black disc)
+    blot(c, c, S * r * 0.5, 'rgba(132,122,112,0.42)', 'rgba(120,110,100,0)');
     // flame licks: thin dark tongues out from the edge
     for (let k = 0; k < licks; k++) { const a = k / licks * 6.28 + rnd() * 0.6, L = S * (r * 0.75 + rnd() * r * 0.35); x.save(); x.translate(c, c); x.rotate(a); const g = x.createLinearGradient(S * r * 0.3, 0, L, 0); g.addColorStop(0, 'rgba(36,22,14,0.55)'); g.addColorStop(1, 'rgba(36,22,14,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(S * r * 0.3, -S * 0.045); x.quadraticCurveTo(L * 0.8, -S * 0.02, L, 0); x.quadraticCurveTo(L * 0.8, S * 0.02, S * r * 0.3, S * 0.045); x.fill(); x.restore(); }
     // the charred rim: a darker ring just inside the edge
-    const g = x.createRadialGradient(c, c, S * r * 0.45, c, c, S * r * 0.95); g.addColorStop(0, 'rgba(28,18,12,0)'); g.addColorStop(0.55, 'rgba(26,16,10,0.55)'); g.addColorStop(1, 'rgba(26,16,10,0)'); x.fillStyle = g; x.fillRect(0, 0, S, S);
+    const g = x.createRadialGradient(c, c, S * r * 0.45, c, c, S * r * 0.95); g.addColorStop(0, 'rgba(28,18,12,0)'); g.addColorStop(0.6, 'rgba(30,18,12,0.62)'); g.addColorStop(1, 'rgba(26,16,10,0)'); x.fillStyle = g; x.fillRect(0, 0, S, S);
     // grain: ash flecks and small burnt specks
     for (let k = 0; k < 140; k++) { const a = rnd() * 6.28, d = Math.sqrt(rnd()) * S * r * 0.9; x.fillStyle = rnd() < 0.5 ? `rgba(150,140,128,${0.18 + rnd() * 0.25})` : `rgba(20,12,8,${0.25 + rnd() * 0.3})`; x.fillRect(c + Math.cos(a) * d, c + Math.sin(a) * d, 1 + rnd() * 2, 1 + rnd() * 2); }
     // hot cracks in the middle (orange: the shader makes them glow while fresh, then cool)

@@ -8,16 +8,16 @@ import { bindingTableHtml, wireBindingTable } from '../../../../uikit/js/rebind.
 
 export const QUALITY_NAMES = { auto: 'Auto', low: 'Low', medium: 'Medium', high: 'High' };
 const QUALITY_NOTES = {
-  low: 'No sun shadows, sharper edges off, lighter grass and clouds. Easiest on a phone.',
+  low: 'No sun shadows, no edge smoothing, lighter grass and clouds. Easiest on a phone.',
   medium: 'Sun shadows from trees and hills, smooth edges, fuller grass and clouds.',
   high: 'The sharpest picture and the finest clouds. For a computer.',
 };
 export const GFX = [
-  ['scale', 'Render scale', { 0.5: '50%', 0.75: '75%', 1: '100%' }, 'Fewer pixels drawn: a softer picture, much faster on a phone.'],
-  ['weather', 'Rain and snow', { false: 'Off', true: 'On' }, 'Weather that moves across the land. Off keeps the sky clear.'],
-  ['monsters', 'Monsters awake at once', { 10: '10', 18: '18', 26: '26' }, 'How many monsters move and fight near you at a time.'],
-  ['fps', 'Frame rate limit', { 30: '30', 60: '60', 0: 'No limit' }, 'Fewer frames a second keeps a phone cooler.'],
-  ['frameTime', 'Show frame time', { false: 'Off', true: 'On' }, 'A small readout in the corner: the usual and the slow frame in milliseconds, draw calls and triangles.'],
+  ['scale', 'Render scale', [[0.5, '50%'], [0.75, '75%'], [1, '100%']], 'Fewer pixels drawn: a softer picture, much faster on a phone.'],
+  ['weather', 'Rain and snow', [[false, 'Off'], [true, 'On']], 'Weather that moves across the land. Off keeps the sky clear.'],
+  ['monsters', 'Monsters awake at once', [[10, '10'], [18, '18'], [26, '26']], 'How many monsters move and fight near you at a time.'],
+  ['fps', 'Frame rate limit', [[30, '30'], [60, '60'], [0, 'No limit']], 'Fewer frames a second keeps a phone cooler.'],
+  ['frameTime', 'Show frame time', [[false, 'Off'], [true, 'On']], 'A small readout in the corner: the usual and the slow frame in milliseconds, draw calls and triangles.'],
 ];
 export const GFX_DEFAULTS = { scale: 1, weather: true, monsters: 18, fps: 60, frameTime: false };
 
@@ -80,7 +80,7 @@ export function openGraphics(app) {
       body.innerHTML = `
         <section class="fw-set"><h3>Preset</h3>${seg('data-preset', ['auto', 'low', 'medium', 'high'], QUALITY_NAMES, s.quality)}
           <p class="fw-dim">${s.quality === 'auto' ? `Auto picks for this device: ${QUALITY_NAMES[q]}. ` : ''}${QUALITY_NOTES[s.quality === 'auto' ? q : s.quality]}${app.mode === 'play' ? ' A new preset reloads the world (your hero is saved first).' : ''}</p></section>
-        ${GFX.map(([k, label, names, note]) => `<section class="fw-set"><h3>${label}</h3>${seg(`data-g="${k}" data-v`, Object.keys(names), names, g[k])}<p class="fw-dim">${note}</p></section>`).join('')}`;
+        ${GFX.map(([k, label, names, note]) => `<section class="fw-set"><h3>${label}</h3>${seg(`data-g="${k}" data-v`, names.map(n => n[0]), Object.fromEntries(names.map(n => [String(n[0]), n[1]])), g[k])}<p class="fw-dim">${note}</p></section>`).join('')}`;
       body.onclick = e => {
         const b = e.target.closest('button'); if (!b) return;
         if (b.dataset.preset) { app.setSetting('quality', b.dataset.preset); return; }

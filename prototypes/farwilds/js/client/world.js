@@ -75,7 +75,10 @@ export async function createWorld({ canvas, seed, D, quality = null, onStage = (
   }
 
   function placeAt(x, z) { view.placeWalker([x, ground(x, z), z]); }
+  // every draw of a frame counted (the realm draws its clouds and sky in passes of their own after the scene)
+  renderer.info.autoReset = false;
   function frame(dt) {
+    renderer.info.reset();
     view.frame(dt, IDLE, { riding: true });
   }
   /** The walker stands where the hero is (the corner map's "you" and the ground's streaming follow it). */

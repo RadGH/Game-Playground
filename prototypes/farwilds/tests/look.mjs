@@ -129,6 +129,17 @@ try {
     await shot('loot');
   }
 
+  // ---------------------------------------------------------------- the Ultimate: hidden until charged, then one press casts it
+  for (let k = 0; k < 20 && (await S()).play.dead; k++) await wait(500);
+  await page.evaluate(() => window.gameEye.app.play.charge.set(0.5)); await wait(300);
+  check('the Ultimate button is hidden until charged', await page.locator('[data-a=ult]').isHidden());
+  await page.evaluate(() => window.gameEye.app.play.charge.set(1)); await wait(400);
+  if (phone) check('the Ultimate button shows when charged', await page.locator('[data-a=ult]').isVisible());
+  await press('[data-a=ult]', 80); await wait(1200);
+  await shot('ultimate');
+  st = await S();
+  check('the Ultimate casts and empties its charge', st.play.ult === 0, `charge ${st.play.ult}`);
+
   // ---------------------------------------------------------------- the bag, a full item card, wearing something
   await page.evaluate(() => { const c = window.gameEye.app.char; if (!(c.bag || []).length) { /* nothing dropped: a test piece from the hero's own loot roll */ } });
   if (phone) await press('#hud [data-act=bag]'); else await page.click('#hud [data-act=bag]');
@@ -157,8 +168,17 @@ try {
     const s = window.gameEye.app.lag?.summary();
     return { median: Math.round(q(0.5) * 10) / 10, p95: Math.round(q(0.95) * 10) / 10, lag: s?.frameMs || null, calls: window.gameEye.app.world.view.renderer.info.render.calls };
   });
+  // the frame's own cost with no frame cap and no screen sync (lessons 117): 90 frames drawn back to back, each waited
+  // to the end on the graphics card (gl.finish), the sim stepping as in play
+  const cost = await page.evaluate(() => {
+    const app = window.gameEye.app, gl = app.world.view.renderer.getContext(), xs = [];
+    for (let i = 0; i < 90; i++) { const t = performance.now(); app.play.frame(1 / 60); app.hud.update(1 / 60, app.play); gl.finish(); xs.push(performance.now() - t); }
+    xs.sort((a, b) => a - b); const q = p => Math.round(xs[Math.floor(xs.length * p)] * 10) / 10;
+    const ri = app.world.view.renderer.info.render;
+    return { median: q(0.5), p95: q(0.95), calls: ri.calls, triangles: ri.triangles };
+  });
   if (cdp) await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-  numbers.frames = { ...ft, cpu: phone ? '4x slower' : 'normal' };
+  numbers.frames = { ...ft, uncapped: cost, cpu: phone ? '4x slower' : 'normal' };
   log('frames', JSON.stringify(numbers.frames));
   await shot('frametime');
   // nothing wider than the screen

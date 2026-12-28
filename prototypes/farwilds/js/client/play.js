@@ -387,7 +387,12 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       stopAim();
       queueCast(spell, p);
     } else if (name === 'dodge') {
-      if (phase === 'down') IN.dodge = true;
+      if (phase !== 'down') return;
+      // the owner's later moves (F2): Dodge in the air opens the glider, Dodge against a wall climbs it. F0 has no jump
+      // and no climbing yet: against a cliff the dodge is an ordinary dodge, said once.
+      const ctx = dodgeContext();
+      if (ctx === 'wall' && !S.wallSaid) { S.wallSaid = true; app.toast('Climbing comes in a later update.', '', 2600); }
+      IN.dodge = true;
     } else if (name === 'ult') {
       if (phase !== 'down' || !charge.full) return;
       const row = castRow(rules, char, L.ult); if (!row) return;
@@ -403,6 +408,8 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       sfx('kill.elite');
     }
   }
+  /** Where a dodge happens: 'air' (never in F0: no jump yet), 'wall' (pressed against a cliff just now) or 'ground'. */
+  function dodgeContext() { return world.t - (S.wallAt ?? -9) < 0.4 ? 'wall' : 'ground'; }
   function stopAim() { if (IN.aimH) { IN.aimH.stop(); IN.aimH = null; } }
   /** While Skill is held long enough: the big spell's true shape on the ground where it would go. */
   function updateAim() {
@@ -456,7 +463,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       if (!b || (b.x === u.x && b.z === u.z)) continue;
       const s = W.settle(b, { x: u.x, z: u.z }, { r: u.kind === 'player' ? 0.4 : Math.min(1.2, (u.size || 1) * 0.5), monster: u.kind !== 'player' });
       u.x = s.x; u.z = s.z;
-      if (u.kind === 'player') u.swimming = !!s.swim;
+      if (u.kind === 'player') { u.swimming = !!s.swim; if (s.blocked) S.wallAt = world.t; }
     }
     stepFlee();
     syncUnits(false, false);

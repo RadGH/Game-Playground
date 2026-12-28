@@ -50,7 +50,7 @@ export function createHud(app) {
     if (nums.filter(q => q.live).length > 24) { const old = nums.find(q => q.live && q !== n); if (old) { old.live = false; old.el.hidden = true; } }
   }
   let momentT = 0, ringT = 0, flashT = 0;
-  function moment(html, cls, secs = 2.2) { const m = $('[data-moment]'); m.className = `fw-moment ${cls}`; m.innerHTML = html; m.hidden = false; momentT = secs; }
+  function moment(html, cls, secs = 2.2) { if (!$('[data-dead]').hidden) return; const m = $('[data-moment]'); m.className = `fw-moment ${cls}`; m.innerHTML = html; m.hidden = false; momentT = secs; }
 
   function update(dt, P) {
     const c = app.char, h = P?.hero; if (!c || !h) return;

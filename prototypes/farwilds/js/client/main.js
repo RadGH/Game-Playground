@@ -310,7 +310,7 @@ function frame(now) {
     app.paused = windows.count() > 0 || mapOpen;
     document.body.classList.toggle('fw-winopen', windows.count() > 0);
     app.lag?.begin(now);
-    if (mapOpen) { app.world.view.frame(fdt, app.world.IDLE, { mapOpen: true }); }
+    if (mapOpen) { app.world.view.renderer.info.reset(); app.world.view.frame(fdt, app.world.IDLE, { mapOpen: true }); }
     else { app.play.frame(fdt); }
     app.lag?.mid();
     app.hud.update(fdt, app.play);

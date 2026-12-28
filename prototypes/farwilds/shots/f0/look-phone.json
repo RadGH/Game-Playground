@@ -56,6 +56,21 @@
    "detail": ""
   },
   {
+   "name": "the Ultimate button is hidden until charged",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the Ultimate button shows when charged",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the Ultimate casts and empties its charge",
+   "ok": true,
+   "detail": "charge 0"
+  },
+  {
    "name": "the bag opens with the worn slots and a card",
    "ok": true,
    "detail": "0 pieces in the bag"
@@ -72,12 +87,12 @@
   }
  ],
  "numbers": {
-  "loadSeconds": 22.5,
+  "loadSeconds": 22.2,
   "fight": {
    "killed": 1,
    "level": 1,
    "xp": 13,
-   "ult": 0.53,
+   "ult": 0.44,
    "drops": 0,
    "bag": 0,
    "finisherSeen": true
@@ -92,10 +107,16 @@
    "lag": {
     "median": 17,
     "p95": 22,
-    "p99": 28,
-    "worst": 266
+    "p99": 33,
+    "worst": 251
    },
-   "calls": 2,
+   "calls": 168,
+   "uncapped": {
+    "median": 19.3,
+    "p95": 20.3,
+    "calls": 168,
+    "triangles": 694212
+   },
    "cpu": "4x slower"
   }
  },

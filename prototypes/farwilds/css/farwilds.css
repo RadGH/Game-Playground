@@ -57,7 +57,8 @@ body:not([data-mode="play"]) #view { visibility: hidden; }
 .fw-loadout b { font-size: 15px; }
 .fw-classes { grid-area: classes; display: grid; gap: 10px; }
 .fw-classes h4 { margin: 4px 2px 6px; font: 700 15px 'Cinzel', serif; color: var(--fw-gold); letter-spacing: .05em; }
-.fw-class-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.fw-class-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+.fw-class b { min-width: 0; overflow-wrap: anywhere; line-height: 1.1; }
 .fw-class { display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 6px 8px; border-radius: 12px; background: #1d2a26; border: 1px solid #33463f; color: var(--fw-ink); font: 600 15px 'Alegreya Sans', sans-serif; cursor: pointer; text-align: left; }
 .fw-class.fw-sel { border-color: var(--fw-gold); background: #3a3520; box-shadow: 0 0 0 2px rgba(226,178,90,.35) inset; }
 .fw-who { grid-area: who; display: grid; gap: 10px; background: var(--fw-panel-solid); border: 1px solid #2f413a; border-radius: 16px; padding: 12px; }
@@ -114,7 +115,7 @@ body.fw-winopen .rk-mini { display: none; }
 .fw-moment span { font-size: 16px; color: #fff; text-shadow: 0 1px 3px #000; }
 .fw-moment.fw-m-small b { font-size: 30px; } .fw-moment.fw-m-ult b { font-size: 40px; color: #f0dcff; text-shadow: 0 0 24px #c98cff; }
 @keyframes fw-pop { from { transform: translateX(-50%) scale(.6); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
-.fw-ringcard { position: absolute; left: 50%; top: calc(150px + var(--safe-t)); transform: translateX(-50%); width: min(84vw, 420px); text-align: center; background: var(--fw-panel); border: 1px solid var(--fw-line); border-radius: 14px; padding: 10px 14px; animation: fw-pop .35s ease-out; }
+.fw-ringcard { position: absolute; left: 50%; top: calc(270px + var(--safe-t)); transform: translateX(-50%); width: min(84vw, 420px); text-align: center; background: var(--fw-panel); border: 1px solid var(--fw-line); border-radius: 14px; padding: 10px 14px; animation: fw-pop .35s ease-out; }
 .fw-ringcard b { display: block; font: 700 20px 'Cinzel', serif; color: #f4e2b4; } .fw-ringcard span { font-size: 15px; color: #d6dccb; }
 .fw-deadcard { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); text-align: center; background: rgba(30, 8, 6, .8); border: 1px solid #7a2a20; border-radius: 16px; padding: 16px 24px; }
 .fw-deadcard h2 { margin: 0; font: 700 30px 'Cinzel', serif; color: #ffb3a4; } .fw-deadcard p { margin: 6px 0 0; font-size: 16px; }
@@ -168,7 +169,8 @@ body.fw-winopen .fw-touch { display: none; }
 .fw-worn { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
 .fw-slot, .fw-cell { position: relative; aspect-ratio: 1; min-height: 52px; border-radius: 10px; background: #121a17; border: 1px solid #2f413a; display: grid; place-items: center; padding: 2px; cursor: pointer; color: var(--fw-ink); overflow: hidden; }
 .fw-slot small { position: absolute; bottom: 1px; left: 0; right: 0; text-align: center; font-size: 12px; color: var(--fw-dim); background: rgba(0,0,0,.45); }
-.fw-slot .ow-ik, .fw-cell .ow-ik { width: 86% !important; height: 86% !important; }
+.fw-cell .ow-ik { width: 86% !important; height: 86% !important; }
+.fw-slot { place-items: start center; padding-top: 4px; } .fw-slot .ow-ik { width: 68% !important; height: 68% !important; }
 .fw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 6px; }
 .fw-cell.fw-empty { cursor: default; background: #0f1513; border-style: dashed; }
 .fw-sel { border-color: var(--fw-gold) !important; box-shadow: 0 0 0 2px rgba(226,178,90,.5) inset; }
@@ -192,3 +194,7 @@ body.fw-winopen .fw-touch { display: none; }
 .fw-why { flex-basis: 100%; margin: 4px 0 0; font-size: 14px; color: #ffb0a0; }
 .fw-bag-hint { margin: 0; font-size: 15px; }
 .fw-noicon { font: 700 18px 'Cinzel'; color: var(--fw-dim); }
+
+/* toasts in play: under the hero's frame and the corner map, never over the frame, Bag or ☰ (lessons 14, 15) */
+body[data-mode="play"] .uk-toasts { top: calc(190px + var(--safe-t)); bottom: auto; }
+@media (min-width: 700px) { body[data-mode="play"] .uk-toasts { top: calc(150px + var(--safe-t)); } }

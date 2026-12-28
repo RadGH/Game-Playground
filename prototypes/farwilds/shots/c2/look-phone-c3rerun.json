@@ -1,0 +1,357 @@
+{
+ "when": "2026-12-28T18:25:17.114Z",
+ "seed": "4242",
+ "results": [
+  {
+   "name": "The Salt Barrens: up close on its own ground",
+   "ok": true,
+   "detail": "{\"where\":\"The Salt Barrens · monsters level 73–75\",\"prov\":\"salt-barrens\",\"biome\":\"salt_stone_forest\",\"detail\":{\"tiles\":86,\"items\":2204,\"drawn\":239,\"meshes\":15,\"cover\":{\"slots\":24240,\"draws\":8,\"triangles\":145440,\"layers\":[{\"radius\":19,\"spacing\":0.5},{\"radius\":50,\"spacing\":0.85},{\"radius\":85,\"spacing\":1.7}]},\"worstMs\":17.5,\"tileMs\":10.609515924854609,\"counts\":{\"rocks\":1161,\"props\":903,\"fit\":140},\"pending\":0,\"rebuildMs\":0.19999980926513672}}"
+  },
+  {
+   "name": "The Ashen Reach: up close on its own ground",
+   "ok": true,
+   "detail": "{\"where\":\"The Ashen Reach · monsters level 86–88\",\"prov\":\"volcanic\",\"biome\":\"volcanic_ashlands\",\"detail\":{\"tiles\":170,\"items\":4591,\"drawn\":289,\"meshes\":11,\"cover\":{\"slots\":24240,\"draws\":8,\"triangles\":145440,\"layers\":[{\"radius\":19,\"spacing\":0.5},{\"radius\":50,\"spacing\":0.85},{\"radius\":85,\"spacing\":1.7}]},\"worstMs\":17.5,\"tileMs\":10.71263348781922,\"counts\":{\"rocks\":2926,\"props\":1385,\"fit\":280},\"pending\":0,\"rebuildMs\":0.19999980926513672}}"
+  },
+  {
+   "name": "The Gloamwood: up close on its own ground",
+   "ok": true,
+   "detail": "{\"where\":\"The Gloamwood · monsters level 99–101\",\"prov\":\"gloamwood\",\"biome\":\"gloam_hills\",\"detail\":{\"tiles\":248,\"items\":6416,\"drawn\":165,\"meshes\":14,\"cover\":{\"slots\":24240,\"draws\":8,\"triangles\":145440,\"layers\":[{\"radius\":19,\"spacing\":0.5},{\"radius\":50,\"spacing\":0.85},{\"radius\":85,\"spacing\":1.7}]},\"worstMs\":17.5,\"tileMs\":10.037738837914098,\"counts\":{\"rocks\":3588,\"props\":2463,\"fit\":365},\"pending\":0,\"rebuildMs\":0.19999980926513672}}"
+  },
+  {
+   "name": "every ring past the Greenfold has a front, creeping with the clock",
+   "ok": true,
+   "detail": "{\"id\":\"front-deepwood\",\"ring\":\"deepwood\",\"name\":\"Deepwood Blight\",\"x\":8898,\"z\":12007,\"from\":1400,\"to\":2800,\"start\":150,\"grow\":30,\"max\":420,\"r\":236.7}"
+  },
+  {
+   "name": "inside a front: the HUD says so, the blight haze is up, blighted growth round you",
+   "ok": true,
+   "detail": "{\"here\":{\"id\":\"front-deepwood\",\"ring\":\"deepwood\",\"edge\":117},\"realm\":\"blight\",\"line\":\"Clear · Deepwood Blight: monsters +3 levels\",\"props\":5}"
+  },
+  {
+   "name": "inside a front: the packs are blighted (stronger, violet)",
+   "ok": true,
+   "detail": "{\"blighted\":[\"Blighted Thornling\",\"Blighted Thornling\",\"Blighted Shrine Cultist\",\"Blighted Shrine Cultist\",\"Blighted Shrine Cultist\"]}"
+  },
+  {
+   "name": "the Blight Heart stands at the front's middle",
+   "ok": true,
+   "detail": "{\"id\":\"m35\",\"name\":\"Blight Heart of Deepwood\",\"level\":27}"
+  },
+  {
+   "name": "the heart's fight: its bar, and its pulse marked round it",
+   "ok": true,
+   "detail": "{\"b\":{\"id\":\"m35\",\"kind\":\"blightHeart\",\"phase\":1,\"name\":\"The Heart beats\",\"aloft\":false,\"seen\":true,\"over\":false,\"adds\":0,\"lanes\":0,\"lanesMade\":0,\"pods\":0,\"pulses\":1,\"waves\":0,\"marks\":0},\"bar\":\"Blight Heart of Deepwood\"}"
+  },
+  {
+   "name": "the heart destroyed: the front shrinks back and holds still",
+   "ok": true,
+   "detail": "{\"r\":[237.5,75],\"hearts\":1}"
+  },
+  {
+   "name": "a rift: its waves beaten, it closes and the front draws back",
+   "ok": true,
+   "detail": "{\"r\":[269.5,200],\"rifts\":1,\"rift\":null}"
+  },
+  {
+   "name": "at least six new monster kinds in the rings, five ways of fighting",
+   "ok": true,
+   "detail": "[\"crag-boar:charger\",\"cinder-boar:charger\",\"frost-bat:flier\",\"gloom-bat:flier\",\"salt-mole:burrower\",\"root-stalker:burrower\",\"salt-mite:swarmer\",\"cinder-caller:caster\",\"hollow-seer:caster\"]"
+  },
+  {
+   "name": "Crag Boar fights as a charger",
+   "ok": true,
+   "detail": "{\"units\":[{\"id\":\"m66\",\"kind\":\"charger\",\"st\":\"wind\"}],\"counts\":{\"charges\":1,\"chargeHits\":0,\"burrows\":0,\"bursts\":0,\"swoops\":0,\"blinks\":0,\"pools\":0}}"
+  },
+  {
+   "name": "Frost Bat fights as a flier",
+   "ok": true,
+   "detail": "{\"units\":[{\"id\":\"m71\",\"kind\":\"flier\",\"st\":\"up\"},{\"id\":\"m72\",\"kind\":\"flier\",\"st\":\"up\"},{\"id\":\"m73\",\"kind\":\"flier\",\"st\":\"swoop\"}],\"counts\":{\"charges\":1,\"chargeHits\":1,\"burrows\":0,\"bursts\":0,\"swoops\":1,\"blinks\":0,\"pools\":0}}"
+  },
+  {
+   "name": "Gloom Bat fights as a flier",
+   "ok": true,
+   "detail": "{\"units\":[{\"id\":\"m74\",\"kind\":\"flier\",\"st\":\"up\"},{\"id\":\"m75\",\"kind\":\"flier\",\"st\":\"up\"},{\"id\":\"m76\",\"kind\":\"flier\",\"st\":\"swoop\"}],\"counts\":{\"charges\":1,\"chargeHits\":1,\"burrows\":0,\"bursts\":0,\"swoops\":4,\"blinks\":0,\"pools\":0}}"
+  },
+  {
+   "name": "Salt Mole fights as a burrower",
+   "ok": true,
+   "detail": "{\"units\":[{\"id\":\"m77\",\"kind\":\"burrower\",\"st\":\"top\"}],\"counts\":{\"charges\":1,\"chargeHits\":1,\"burrows\":1,\"bursts\":1,\"swoops\":6,\"blinks\":0,\"pools\":0}}"
+  },
+  {
+   "name": "Salt Mite fights as a swarmer",
+   "ok": true,
+   "detail": "{\"units\":[{\"id\":\"m78\",\"kind\":\"swarmer\",\"st\":\"idle\"},{\"id\":\"m79\",\"kind\":\"swarmer\",\"st\":\"idle\"},{\"id\":\"m80\",\"kind\":\"swarmer\",\"st\":\"idle\"},{\"id\":\"m81\",\"kind\":\"swarmer\",\"st\":\"idle\"}],\"counts\":{\"charges\":1,\"chargeHits\":1,\"burrows\":1,\"bursts\":1,\"swoops\":6,\"blinks\":0,\"pools\":0}}"
+  },
+  {
+   "name": "Cinder Caller fights as a caster",
+   "ok": true,
+   "detail": "{\"units\":[{\"id\":\"m84\",\"kind\":\"caster\",\"st\":\"idle\"}],\"counts\":{\"charges\":1,\"chargeHits\":1,\"burrows\":1,\"bursts\":1,\"swoops\":6,\"blinks\":0,\"pools\":1}}"
+  },
+  {
+   "name": "Hollow Seer fights as a caster",
+   "ok": true,
+   "detail": "{\"units\":[{\"id\":\"m87\",\"kind\":\"caster\",\"st\":\"idle\"}],\"counts\":{\"charges\":1,\"chargeHits\":1,\"burrows\":1,\"bursts\":1,\"swoops\":6,\"blinks\":0,\"pools\":2}}"
+  },
+  {
+   "name": "a blight-warren entrance stands in the wilds",
+   "ok": true,
+   "detail": "{\"id\":\"dg-deepwood-x0\",\"ring\":\"deepwood\",\"name\":\"The Blight Warren\"}"
+  },
+  {
+   "name": "blight-warren: its boss fights its own way (pods shield it)",
+   "ok": true,
+   "detail": "{\"id\":\"m101\",\"kind\":\"rotMother\",\"phase\":1,\"name\":\"The Rot Mother\",\"aloft\":false,\"seen\":true,\"over\":false,\"adds\":0,\"lanes\":0,\"lanesMade\":0,\"pods\":3,\"pulses\":0,\"waves\":0,\"marks\":0}"
+  },
+  {
+   "name": "the Rot Mother cannot be hurt while her pods stand",
+   "ok": true,
+   "detail": "{\"hp0\":1000019281,\"hp1\":1000019281,\"alive\":true,\"bar\":\"The Rot Mother\\nThe Rot Mother · shielded (3 pods)\"}"
+  },
+  {
+   "name": "her pods down: the shield falls",
+   "ok": true,
+   "detail": "{\"id\":\"m101\",\"kind\":\"rotMother\",\"phase\":1,\"name\":\"The Rot Mother\",\"aloft\":false,\"seen\":true,\"over\":false,\"adds\":0,\"lanes\":0,\"lanesMade\":0,\"pods\":0,\"pulses\":0,\"waves\":0,\"marks\":0}"
+  },
+  {
+   "name": "a drowned-vault entrance stands in the wilds",
+   "ok": true,
+   "detail": "{\"id\":\"dg-highcold-x0\",\"ring\":\"highcold\",\"name\":\"The Drowned Vault\"}"
+  },
+  {
+   "name": "drowned-vault: its boss fights its own way (waves run out from it)",
+   "ok": true,
+   "detail": "{\"id\":\"m139\",\"kind\":\"drownedWarden\",\"phase\":1,\"name\":\"The tide comes in\",\"aloft\":false,\"seen\":true,\"over\":false,\"adds\":0,\"lanes\":0,\"lanesMade\":0,\"pods\":0,\"pulses\":0,\"waves\":3,\"marks\":0}"
+  },
+  {
+   "name": "a salt-tomb entrance stands in the wilds",
+   "ok": true,
+   "detail": "{\"id\":\"dg-saltbarrens-0\",\"ring\":\"saltbarrens\",\"name\":\"The Salt Tomb\"}"
+  },
+  {
+   "name": "the month's season runs (its theme, numbers, world number)",
+   "ok": true,
+   "detail": "{\"id\":\"2026-12\",\"n\":1,\"theme\":\"midwinter\",\"points\":108,\"claimed\":[],\"daysLeft\":4,\"world\":3297,\"hunts\":7,\"mods\":{\"xp\":1.1,\"corruption\":1.25}}"
+  },
+  {
+   "name": "☰ → Season: plain words, what it changes, its hunt, the reward track with Claim",
+   "ok": true,
+   "detail": "Season\n×\nSeason 1 · 2026-12 · ends in 4 days\nMidwinter\n\nMidwinter: the cold sets in and the blight grows bold.\n\n238\nseason points\nWhat it changes\n+10 % experience from monsters\nThe blight creeps +25 % faster\nIts monsters and hunt\nPacks of Rime Wolf roam every land past the Greenfold this month.\nWint"
+  },
+  {
+   "name": "a reward claimed (marked Claimed, given)",
+   "ok": true,
+   "detail": "[0]"
+  },
+  {
+   "name": "the season's hunts: one in every ring past the Greenfold, on the map",
+   "ok": true,
+   "detail": "[{\"name\":\"Winterfang of Deepwood\",\"at\":[8707,10442],\"level\":19},{\"name\":\"Winterfang of Red Breaks\",\"at\":[8916,12945],\"level\":34},{\"name\":\"Winterfang of High Cold\",\"at\":[6065,8033],\"level\":52}]"
+  },
+  {
+   "name": "a hunt stands where the map shows it",
+   "ok": true,
+   "detail": "Winterfang of Red Breaks"
+  },
+  {
+   "name": "phone frame near C1 (wilds ~20 ms, fight ~30 ms median; shadows on Low now)",
+   "ok": false,
+   "detail": "{\"greenfold wilds\":{\"median\":30.9,\"p95\":34.5,\"uncapped\":{\"median\":27.7,\"p95\":30.4,\"calls\":201},\"cpu\":\"4x slower\"},\"greenfold fight\":{\"median\":43.8,\"p95\":60.5,\"uncapped\":{\"median\":37.6,\"p95\":47.1,\"calls\":344},\"cpu\":\"4x slower\"},\"front wilds\":{\"median\":33.5,\"p95\":37.3,\"uncapped\":{\"median\":29.7,\"p95\":33.1,\"calls\":289},\"cpu\":\"4x slower\"},\"front fight\":{\"median\":45.1,\"p95\":54.1,\"uncapped\":{\"median\":39.2,\"p95\":44.8,\"calls\":436},\"cpu\":\"4x slower\"},\"saltbarrens wilds\":{\"median\":29.5,\"p95\":32.7,\"uncapped\":{\"median\":26,\"p95\":29.1,\"calls\":171},\"cpu\":\"4x slower\"},\"saltbarrens fight\":{\"median\":40.1,\"p95\":49.6,\"uncapped\":{\"median\":34.8,\"p95\":40,\"calls\":209},\"cpu\":\"4x slower\"},\"ashen wilds\":{\"median\":31.3,\"p95\":40.2,\"uncapped\":{\"median\":28.6,\"p95\":37.9,\"calls\":184},\"cpu\":\"4x slower\"},\"ashen fight\":{\"median\":52.3,\"p95\":107.9,\"uncapped\":{\"median\":45.8,\"p95\":57.8,\"calls\":268},\"cpu\":\"4x slower\"},\"gloamwood wilds\":{\"median\":34,\"p95\":45.1,\"uncapped\":{\"median\":31.7,\"p95\":36.9,\"calls\":202},\"cpu\":\"4x slower\"},\"gloamwood fight\":{\"median\":51.3,\"p95\":89.3,\"uncapped\":{\"median\":43.2,\"p95\":53.2,\"calls\":321},\"cpu\":\"4x slower\"}}"
+  },
+  {
+   "name": "no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0 console errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "numbers": {
+  "loadSeconds": 38.7,
+  "front": {
+   "start": 150,
+   "grown": 236.7,
+   "after": {
+    "here": null,
+    "fronts": [
+     {
+      "id": "front-deepwood",
+      "ring": "deepwood",
+      "x": 8898,
+      "z": 12007,
+      "r": 238.3,
+      "quiet": 0
+     },
+     {
+      "id": "front-redbreaks",
+      "ring": "redbreaks",
+      "x": 13039,
+      "z": 7750,
+      "r": 200,
+      "quiet": 0
+     },
+     {
+      "id": "front-highcold",
+      "ring": "highcold",
+      "x": 11378,
+      "z": 14824,
+      "r": 270.1,
+      "quiet": 0
+     },
+     {
+      "id": "front-farwilds",
+      "ring": "farwilds",
+      "x": 14194,
+      "z": 5429,
+      "r": 301.9,
+      "quiet": 0
+     },
+     {
+      "id": "front-saltbarrens",
+      "ring": "saltbarrens",
+      "x": 16177,
+      "z": 14646,
+      "r": 317.7,
+      "quiet": 0
+     },
+     {
+      "id": "front-ashen",
+      "ring": "ashen",
+      "x": 18762,
+      "z": 8688,
+      "r": 317.7,
+      "quiet": 0
+     },
+     {
+      "id": "front-gloamwood",
+      "ring": "gloamwood",
+      "x": 19758,
+      "z": 12461,
+      "r": 375.4,
+      "quiet": 0
+     }
+    ],
+    "rift": null,
+    "props": 0,
+    "hearts": 1,
+    "rifts": 1,
+    "riftsOpened": 2,
+    "day": 2.35
+   }
+  },
+  "behave": {
+   "charges": 1,
+   "chargeHits": 1,
+   "burrows": 1,
+   "bursts": 1,
+   "swoops": 6,
+   "blinks": 0,
+   "pools": 2
+  },
+  "frames": {
+   "greenfold wilds": {
+    "median": 30.9,
+    "p95": 34.5,
+    "uncapped": {
+     "median": 27.7,
+     "p95": 30.4,
+     "calls": 201
+    },
+    "cpu": "4x slower"
+   },
+   "greenfold fight": {
+    "median": 43.8,
+    "p95": 60.5,
+    "uncapped": {
+     "median": 37.6,
+     "p95": 47.1,
+     "calls": 344
+    },
+    "cpu": "4x slower"
+   },
+   "front wilds": {
+    "median": 33.5,
+    "p95": 37.3,
+    "uncapped": {
+     "median": 29.7,
+     "p95": 33.1,
+     "calls": 289
+    },
+    "cpu": "4x slower"
+   },
+   "front fight": {
+    "median": 45.1,
+    "p95": 54.1,
+    "uncapped": {
+     "median": 39.2,
+     "p95": 44.8,
+     "calls": 436
+    },
+    "cpu": "4x slower"
+   },
+   "saltbarrens wilds": {
+    "median": 29.5,
+    "p95": 32.7,
+    "uncapped": {
+     "median": 26,
+     "p95": 29.1,
+     "calls": 171
+    },
+    "cpu": "4x slower"
+   },
+   "saltbarrens fight": {
+    "median": 40.1,
+    "p95": 49.6,
+    "uncapped": {
+     "median": 34.8,
+     "p95": 40,
+     "calls": 209
+    },
+    "cpu": "4x slower"
+   },
+   "ashen wilds": {
+    "median": 31.3,
+    "p95": 40.2,
+    "uncapped": {
+     "median": 28.6,
+     "p95": 37.9,
+     "calls": 184
+    },
+    "cpu": "4x slower"
+   },
+   "ashen fight": {
+    "median": 52.3,
+    "p95": 107.9,
+    "uncapped": {
+     "median": 45.8,
+     "p95": 57.8,
+     "calls": 268
+    },
+    "cpu": "4x slower"
+   },
+   "gloamwood wilds": {
+    "median": 34,
+    "p95": 45.1,
+    "uncapped": {
+     "median": 31.7,
+     "p95": 36.9,
+     "calls": 202
+    },
+    "cpu": "4x slower"
+   },
+   "gloamwood fight": {
+    "median": 51.3,
+    "p95": 89.3,
+    "uncapped": {
+     "median": 43.2,
+     "p95": 53.2,
+     "calls": 321
+    },
+    "cpu": "4x slower"
+   }
+  }
+ },
+ "errors": []
+}

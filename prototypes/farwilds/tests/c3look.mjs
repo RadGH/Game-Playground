@@ -188,7 +188,7 @@ try {
   // ---------------------------------------------------------------- the Salt Tomb inside
   if (want('tomb') || want('look')) {
     await clearMonsters();
-    for (const theme of want('tomb') ? ['salt-tomb', ...(want('look') ? ['sunken-keep'] : [])] : ['sunken-keep']) {
+    for (const theme of [...(want('tomb') ? ['salt-tomb'] : []), ...(want('look') ? ['sunken-keep', 'thornmere-lodge'] : [])]) {
       const site = await ev(t => window.gameEye.app.dungeons.sites.find(s => s.theme === t) || (t === 'sunken-keep' ? window.gameEye.app.dungeons.sites[0] : null), theme);
       if (!site) { check(`a ${theme} entrance`, false); continue; }
       await standAt(site.x + Math.sin(site.facing) * 9, site.z + Math.cos(site.facing) * 9, -Math.sin(site.facing), -Math.cos(site.facing));
@@ -197,6 +197,7 @@ try {
       await page.waitForFunction(() => window.gameEye.app.dungeons.inside && !window.gameEye.app.busyOn, null, { timeout: 120000 });
       await wait(3500);
       await shot(`dungeon-${site.theme}-inside`);
+      if (site.theme === 'thornmere-lodge') { const D0 = await ev(() => ({ inside: window.gameEye.app.dungeons.state().inside, units: [...window.gameEye.app.play.world.units.values()].filter(u => u.side === 'monsters').map(u => u.name) })); check('Thornmere Lodge: inside, its beasts awake', !!D0.inside && D0.units.length > 0, { name: D0.inside?.name, units: D0.units.slice(0, 6) }); }
       if (site.theme === 'salt-tomb') numbers.tombFloor = await ev(() => window.gameEye.app.dungeons.state?.().floor ?? null);
       if (want('frames') && phone) await frames(`dungeon ${site.theme}`);
       await ev(() => window.gameEye.app.dungeons.leave()); await wait(3000);

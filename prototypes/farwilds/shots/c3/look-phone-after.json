@@ -1,0 +1,53 @@
+{
+ "when": "2026-12-28T18:15:37.615Z",
+ "seed": "4242",
+ "results": [
+  {
+   "name": "Thornmere Lodge: inside, its beasts awake",
+   "ok": true,
+   "detail": "{\"name\":\"Thornmere Lodge\",\"units\":[\"Splitting Brown Bear\",\"Crag Boar\",\"Thornmere Wolf\",\"Shrine Cultist\",\"Shrine Cultist\",\"Thornmere Wolf\"]}"
+  },
+  {
+   "name": "no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0 console errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "numbers": {
+  "loadSeconds": 36.4,
+  "gfx": {
+   "shadows": {
+    "on": true,
+    "near": 90,
+    "far": 3000,
+    "size": 1024,
+    "farUpdates": 12
+   },
+   "cover": {
+    "slots": 24240,
+    "draws": 8,
+    "triangles": 145440,
+    "layers": [
+     {
+      "radius": 19,
+      "spacing": 0.5
+     },
+     {
+      "radius": 50,
+      "spacing": 0.85
+     },
+     {
+      "radius": 85,
+      "spacing": 1.7
+     }
+    ]
+   }
+  }
+ },
+ "errors": []
+}

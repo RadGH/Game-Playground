@@ -523,8 +523,8 @@
         }
       ],
       "ground": {
-        "colour": "#2e2a2b",
-        "share": 0.82,
+        "colour": "#5c5553", "_c3": "C3 hard look: #2e2a2b at 0.82 read as a flat black void on a phone (no grain, no shadows): a lighter ash grey and less of it, so the ground keeps its own texture",
+        "share": 0.66,
         "glow": "#ff6a1e",
         "glowK": 1.35,
         "edge": 160,

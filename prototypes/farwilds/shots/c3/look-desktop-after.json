@@ -1,0 +1,171 @@
+{
+ "when": "2026-12-28T18:11:31.662Z",
+ "seed": "4242",
+ "results": [
+  {
+   "name": "the achievement card is a compact corner card (not over the middle)",
+   "ok": true,
+   "detail": "{\"l\":1038,\"t\":186,\"w\":320,\"h\":64,\"vw\":1366,\"vh\":860}"
+  },
+  {
+   "name": "the leaderboard join card is a compact corner card",
+   "ok": true,
+   "detail": "{\"l\":1014,\"t\":210,\"w\":340,\"h\":130,\"vw\":1366,\"vh\":860}"
+  },
+  {
+   "name": "trees inside a front are blighted (a tree zone set)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Thornmere Lodge: inside, its beasts awake",
+   "ok": true,
+   "detail": "{\"name\":\"Thornmere Lodge\",\"units\":[\"Splitting Brown Bear\",\"Crag Boar\",\"Thornmere Wolf\",\"Shrine Cultist\",\"Shrine Cultist\",\"Thornmere Wolf\"]}"
+  },
+  {
+   "name": "no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0 console errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "numbers": {
+  "loadSeconds": 38.7,
+  "gfx": {
+   "shadows": {
+    "on": true,
+    "near": 200,
+    "far": 6000,
+    "size": 2048,
+    "farUpdates": 21
+   },
+   "cover": {
+    "slots": 49800,
+    "draws": 8,
+    "triangles": 298800,
+    "layers": [
+     {
+      "radius": 24,
+      "spacing": 0.36
+     },
+     {
+      "radius": 64,
+      "spacing": 0.8
+     },
+     {
+      "radius": 115,
+      "spacing": 1.7
+     }
+    ]
+   }
+  },
+  "heroBox": {
+   "feet": [
+    683,
+    542
+   ],
+   "head": [
+    683,
+    406
+   ],
+   "px": 136
+  },
+  "frames": {
+   "greenfold wilds": {
+    "median": 16.8,
+    "p95": 17.6,
+    "uncapped": {
+     "median": 5.1,
+     "p95": 7.4,
+     "calls": 454,
+     "tris": 2956163,
+     "shadow": {
+      "on": true,
+      "near": 200,
+      "far": 6000,
+      "size": 2048,
+      "farUpdates": 52
+     }
+    },
+    "cpu": "normal"
+   },
+   "greenfold fight": {
+    "median": 16.7,
+    "p95": 18.2,
+    "uncapped": {
+     "median": 6.4,
+     "p95": 7.3,
+     "calls": 539,
+     "tris": 2999266,
+     "shadow": {
+      "on": true,
+      "near": 200,
+      "far": 6000,
+      "size": 2048,
+      "farUpdates": 52
+     }
+    },
+    "cpu": "normal"
+   },
+   "front wilds": {
+    "median": 16.5,
+    "p95": 20.9,
+    "uncapped": {
+     "median": 6.6,
+     "p95": 9,
+     "calls": 605,
+     "tris": 3189091,
+     "shadow": {
+      "on": true,
+      "near": 200,
+      "far": 6000,
+      "size": 2048,
+      "farUpdates": 72
+     }
+    },
+    "cpu": "normal"
+   },
+   "front fight": {
+    "median": 16.6,
+    "p95": 20.4,
+    "uncapped": {
+     "median": 7.9,
+     "p95": 9.6,
+     "calls": 690,
+     "tris": 3240139,
+     "shadow": {
+      "on": true,
+      "near": 200,
+      "far": 6000,
+      "size": 2048,
+      "farUpdates": 72
+     }
+    },
+    "cpu": "normal"
+   }
+  },
+  "achCard": {
+   "l": 1038,
+   "t": 186,
+   "w": 320,
+   "h": 64,
+   "vw": 1366,
+   "vh": 860
+  },
+  "joinCard": {
+   "l": 1014,
+   "t": 210,
+   "w": 340,
+   "h": 130,
+   "vw": 1366,
+   "vh": 860
+  },
+  "frontTrees": null,
+  "tombFloor": null
+ },
+ "errors": []
+}

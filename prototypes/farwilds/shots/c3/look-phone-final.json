@@ -1,0 +1,127 @@
+{
+ "when": "2026-12-28T18:46:00.878Z",
+ "seed": "4242",
+ "results": [
+  {
+   "name": "phone frame targets (wilds ≤ 22, fight ≤ 32, front ≤ 35 ms median)",
+   "ok": true,
+   "detail": "{\"greenfold wilds\":20,\"greenfold fight\":31.4,\"front wilds\":24.2,\"front fight\":34.1}"
+  },
+  {
+   "name": "no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0 console errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "numbers": {
+  "loadSeconds": 34.2,
+  "gfx": {
+   "shadows": {
+    "on": true,
+    "near": 90,
+    "far": 3000,
+    "size": 1024,
+    "farUpdates": 13
+   },
+   "cover": {
+    "slots": 24240,
+    "draws": 8,
+    "triangles": 145440,
+    "layers": [
+     {
+      "radius": 19,
+      "spacing": 0.5
+     },
+     {
+      "radius": 50,
+      "spacing": 0.85
+     },
+     {
+      "radius": 85,
+      "spacing": 1.7
+     }
+    ]
+   }
+  },
+  "frames": {
+   "greenfold wilds": {
+    "median": 20,
+    "p95": 22.7,
+    "uncapped": {
+     "median": 16.9,
+     "p95": 19.5,
+     "calls": 184,
+     "tris": 680370,
+     "shadow": {
+      "on": true,
+      "near": 90,
+      "far": 3000,
+      "size": 1024,
+      "farUpdates": 20
+     }
+    },
+    "cpu": "4x slower"
+   },
+   "greenfold fight": {
+    "median": 31.4,
+    "p95": 45.2,
+    "uncapped": {
+     "median": 25.3,
+     "p95": 31.2,
+     "calls": 258,
+     "tris": 723514,
+     "shadow": {
+      "on": true,
+      "near": 90,
+      "far": 3000,
+      "size": 1024,
+      "farUpdates": 20
+     }
+    },
+    "cpu": "4x slower"
+   },
+   "front wilds": {
+    "median": 24.2,
+    "p95": 34.4,
+    "uncapped": {
+     "median": 21.5,
+     "p95": 25.1,
+     "calls": 260,
+     "tris": 626083,
+     "shadow": {
+      "on": true,
+      "near": 90,
+      "far": 3000,
+      "size": 1024,
+      "farUpdates": 38
+     }
+    },
+    "cpu": "4x slower"
+   },
+   "front fight": {
+    "median": 34.1,
+    "p95": 45.8,
+    "uncapped": {
+     "median": 29.4,
+     "p95": 35.2,
+     "calls": 351,
+     "tris": 688963,
+     "shadow": {
+      "on": true,
+      "near": 90,
+      "far": 3000,
+      "size": 1024,
+      "farUpdates": 46
+     }
+    },
+    "cpu": "4x slower"
+   }
+  }
+ },
+ "errors": []
+}

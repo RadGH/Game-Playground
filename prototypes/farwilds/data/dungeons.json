@@ -4,7 +4,14 @@
   "greenfold": {
    "count": 2,
    "entrance": "keep",
-   "theme": "sunken-keep"
+   "theme": "sunken-keep",
+   "extra": [
+    {
+     "count": 1,
+     "entrance": "keep",
+     "theme": "thornmere-lodge"
+    }
+   ]
   },
   "deepwood": {
    "count": 3,
@@ -38,7 +45,14 @@
   "farwilds": {
    "count": 3,
    "entrance": "keep",
-   "theme": "sunken-keep"
+   "theme": "sunken-keep",
+   "extra": [
+    {
+     "count": 1,
+     "entrance": "keep",
+     "theme": "thornmere-lodge"
+    }
+   ]
   },
   "saltbarrens": {
    "count": 3,
@@ -80,6 +94,11 @@
    "The Sunken Tower",
    "Hollowmere Keep",
    "The Last Watch"
+  ],
+  "thornmere-lodge": [
+   "Thornmere Lodge",
+   "The Antler Hall",
+   "Bristle Lodge"
   ],
   "glowroot-caverns": [
    "The Glowroot Caverns",
@@ -417,6 +436,41 @@
     "The Drowned Deep": "The Pod Deeps",
     "Old Rootjaw": "The Rot Mother",
     "Gritch the Digger": "Mother's Tender"
+   }
+  },
+  "thornmere-lodge": {
+   "base": "sunken-keep",
+   "line": "An old hunting lodge gone wild: wolves in the trophy hall, a charging boar in the kennels, and the huntmaster's shade in the crypts below.",
+   "_c3": "C3 content: a third keep-like dungeon for the Greenfold and the Far Wilds (one extra entrance each), made from the Sunken Keep like the Drowned Vault: timber halls, beasts in place of the keep's bandits, the old crypts kept",
+   "style": {
+    "wall": "timber",
+    "floor": "dark-stone",
+    "trim": "wood",
+    "column": "timber",
+    "wallTint": "#9c9484",
+    "floorTint": "#d0c8b8",
+    "fog": "#100c08",
+    "fill": "#c8c4b8",
+    "fillK": 1.7,
+    "bake": 1.4
+   },
+   "swap": {
+    "road_thug": "thornmere_wolf",
+    "cutpurse": "vale_wolf",
+    "orc_grunt": "crag-boar",
+    "bandit_chief": "brown_bear",
+    "hill_ogre": "brown_bear",
+    "shrine_cultist": "shrine_cultist",
+    "drowned_lord": "wraith_knight"
+   },
+   "rename": {
+    "The Sunken Keep": "Thornmere Lodge",
+    "The Gatehouse": "The Trophy Hall",
+    "The Flooded Cellars": "The Kennels",
+    "The Founders' Crypts": "The Hunters' Crypts",
+    "The Drowned Lord": "The Huntmaster's Shade",
+    "Mag the Hammer": "Old Bristleback",
+    "Warden Ossel": "Kennelmaster Brack"
    }
   },
   "drowned-vault": {

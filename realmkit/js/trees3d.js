@@ -64,6 +64,21 @@ float rkDrawn(vec4 dh, float d) {
  *  the picture where it is below — complementary, so in the overlap band every pixel shows exactly one of them. */
 export const DITHER_GLSL = /* glsl */`
 float rkDither() { return fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453); }`;
+// (C3) the tree zones: the tint and its share at this tree's own spot (its instance origin), passed to the fragment
+const ZONE_PARS = /* glsl */`uniform vec4 uTzA[4]; uniform vec4 uTzB[4]; uniform float uTzN; varying vec4 vRkZone;`;
+const ZONE_VERTEX = /* glsl */`
+  vRkZone = vec4(0.0);
+#ifdef USE_INSTANCING
+  {
+    vec2 tzO = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xz;
+    for (int i = 0; i < 4; i++) {
+      if (float(i) >= uTzN) break;
+      float k = (1.0 - smoothstep(uTzA[i].w - uTzA[i].z, uTzA[i].w, length(tzO - uTzA[i].xy))) * uTzB[i].w;
+      if (k > vRkZone.w) vRkZone = vec4(uTzB[i].rgb, k);
+    }
+  }
+#endif
+`;
 const NEAR_PROJECT = /* glsl */`vec4 mvPosition = vec4( transformed, 1.0 );
 #ifdef USE_INSTANCING
   vec4 rkO = modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
@@ -96,7 +111,10 @@ export async function createTrees({ THREE, scene, renderer, realm, pool, quality
   const R = RING[quality] || RING.medium;
   // the near trees fade out and the pictures fade in over the same band (F0 → F1)
   const F0 = R.near * 0.68, F1 = R.near * 0.95, NEAR_TILE = R.near + TILE * 0.75;
-  const shared = { uRkLv: { value: Array.from({ length: 6 }, () => new THREE.Vector4(-1, 1e9, 2e9, 0)) }, uRkFade: { value: new THREE.Vector2(F0, F1) } };
+  const shared = { uRkLv: { value: Array.from({ length: 6 }, () => new THREE.Vector4(-1, 1e9, 2e9, 0)) }, uRkFade: { value: new THREE.Vector2(F0, F1) },
+    // (Far Wilds C3, 2026-12-28: "trees inside a corruption front stay green") tree zones (trees.setZones): up to 4 discs
+    // where the near trees take a tint — A = (x, z, edge m, radius), B = (colour, share)
+    uTzA: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, uTzB: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) }, uTzN: { value: 0 } };
   function setLevels() {
     if (!ground?.levels) return;
     const L = ground.levels(), v = shared.uRkLv.value;
@@ -111,9 +129,10 @@ export async function createTrees({ THREE, scene, renderer, realm, pool, quality
     mat.onBeforeCompile = (sh, r) => {
       if (prev) prev.call(mat, sh, r);
       Object.assign(sh.uniforms, shared);
-      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + DRAWN_GLSL + '\nvarying float vRkNear;\n#ifdef USE_INSTANCING\nattribute vec4 aDrawn;\n#endif')
-        .replace('#include <project_vertex>', NEAR_PROJECT);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vRkNear;\n' + DITHER_GLSL)
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + DRAWN_GLSL + '\nvarying float vRkNear;\n' + ZONE_PARS + '\n#ifdef USE_INSTANCING\nattribute vec4 aDrawn;\n#endif')
+        .replace('#include <project_vertex>', NEAR_PROJECT + ZONE_VERTEX);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vRkNear;\nvarying vec4 vRkZone;\n' + DITHER_GLSL)
+        .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))) * vRkZone.rgb * 1.8, vRkZone.w);')
         .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  if (rkDither() < vRkNear) discard;');
     };
     const k0 = mat.customProgramCacheKey?.bind(mat);
@@ -789,7 +808,14 @@ void main() {
     stats.stumps = stumps;
   }
   return {
-    group, update, stats, colliders, edits, fx, felling, find, near, perchesNear, get settled() { return inflight === 0 && !bakeQueue.length && !baking; },
+    group, update, stats, colliders, edits, fx, felling, find, near, perchesNear,
+    /** (C3) Tree zones: up to 4 discs where the near trees take a tint — [{ x, z, r (radius), edge (m of fade at the rim),
+     *  colour '#rrggbb', share 0..1 }] (a corruption front's blighted trees). Uniforms only: nothing recompiles. */
+    setZones(list = []) {
+      const n = Math.min(4, list.length), A = shared.uTzA.value, B = shared.uTzB.value, c = new THREE.Color();
+      shared.uTzN.value = n;
+      for (let i = 0; i < n; i++) { const z = list[i]; A[i].set(z.x, z.z, z.edge ?? 25, z.r); c.set(z.colour || '#808080'); B[i].set(c.r, c.g, c.b, z.share ?? 1); }
+    }, get settled() { return inflight === 0 && !bakeQueue.length && !baking; },
     /** #319: the shader warm-up's stand-ins out (after the loading screen's warm-up). */
     dropWarm() { warmGroup.removeFromParent(); },
     /** H4: the ground changed in [x0, z0, x1, z1] (a player edit): the tiles there planted again. */

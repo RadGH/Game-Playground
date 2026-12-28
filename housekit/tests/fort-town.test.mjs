@@ -177,7 +177,7 @@ test('the culture option changes looks, not lots or anchors; a lot keeps its pic
   for (const id of plain) assert.ok(['plaster', 'stone'].includes(P.layout.houses.find(h => h.house.id === id).house.style), id);
   // a landmark keeps its style unless the culture names one for its kind (saltpan: the drill yard in stone)
   assert.equal(P.layout.houses.find(h => h.house.id === 'combat-hall').house.style, 'stone');
-  assert.equal(P.layout.houses.find(h => h.house.id === 'inn').house.style, S.landmarks.inn.style);
+  assert.equal(P.layout.houses.find(h => h.house.id === 'inn').house.style, S.cultures.saltpan.landmarkStyles?.inn ?? S.landmarks.inn.style);   // (Far Wilds C5 lead: the inn takes each ring culture's own walls)
   // a tier never changes another lot's looks
   const look = (Q, id) => JSON.stringify(Q.layout.houses.find(h => h.house.id === id).look);
   const t1 = planSettlement('guild-town', S, PRESETS, { seed: 4, tier: 1, culture: 'gloam' }), t3 = planSettlement('guild-town', S, PRESETS, { seed: 4, tier: 3, culture: 'gloam' });

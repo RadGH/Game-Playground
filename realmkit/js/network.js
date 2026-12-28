@@ -78,8 +78,8 @@ for (const [id, P] of Object.entries(HK_PRESETS.presets)) {
   PRESET_INFO[id] = { id, bounds: P.bounds, R: Math.round(R), culture: P.culture, label: P.label, gates };
 }
 export { PRESET_INFO };
-const POP = { 'market-town': 900, 'farming-village': 260, 'hearth-village': 220, 'frontier-outpost': 80, farmstead: 9, 'frontier-town': 300, 'frontier-camp': 60 };
-const ABOUT = { 'market-town': 'a market town', 'farming-village': 'a farming village', 'hearth-village': 'a village that grows', 'frontier-outpost': 'a frontier outpost', farmstead: 'a farmstead', 'frontier-town': 'a frontier town', 'frontier-camp': 'a frontier camp' };
+const POP = { 'guild-town': 700, 'stockade-fort': 120, 'market-town': 900, 'farming-village': 260, 'hearth-village': 220, 'frontier-outpost': 80, farmstead: 9, 'frontier-town': 300, 'frontier-camp': 60 };
+const ABOUT = { 'guild-town': 'a market town that grows', 'stockade-fort': 'a fort that grows', 'market-town': 'a market town', 'farming-village': 'a farming village', 'hearth-village': 'a village that grows', 'frontier-outpost': 'a frontier outpost', farmstead: 'a farmstead', 'frontier-town': 'a frontier town', 'frontier-camp': 'a frontier camp' };
 
 /** A town's local point (the House Kit preset's frame, x east / z south before the turn) → world. */
 export function townToWorld(t, lx, lz) { const c = Math.cos(t.yaw), s = Math.sin(t.yaw); return [t.x + lx * c + lz * s, t.z - lx * s + lz * c]; }
@@ -284,15 +284,26 @@ export function planNetworks(realm, { onStage = null } = {}) {
   // stand in, the province it wants to be near
   const SHORT = { market: 'market-town', village: 'farming-village', outpost: 'frontier-outpost', farmstead: 'farmstead' };
   const SPEC = {};
-  if (TB) for (const [k0, v] of Object.entries(TB)) { const k = SHORT[k0] || k0; if (!(k in COUNTS)) continue; const o = typeof v === 'number' ? { count: v } : { ...v }; COUNTS[k] = Math.max(0, Math.round(o.count ?? COUNTS[k])); SPEC[k] = o; }
+  // C5 (Far Wilds): more slots of a kind, each with its own zone / preset / culture: a key 'kind#tag' (e.g.
+  // 'frontier-outpost#salt') is placed like its kind after the four usual kinds, in the brief's order; a spec's
+  // `culture` is the town's own House Kit culture (record `look`; js/townbuild.js plans it with it), `bare: true` lets a
+  // desert / ash / salt zone's bare ground take a town (the usual kinds refuse ground more than 40 % bare)
+  const EXTRA = [];
+  if (TB) for (const [k0, v] of Object.entries(TB)) {
+    const [base, tag] = k0.split('#'), k = SHORT[base] || base;
+    if (!(k in COUNTS)) continue;
+    const o = typeof v === 'number' ? { count: v } : { ...v };
+    if (tag) { EXTRA.push({ key: k0, kind: k, count: Math.max(0, Math.round(o.count ?? 1)), spec: o }); continue; }
+    COUNTS[k] = Math.max(0, Math.round(o.count ?? COUNTS[k])); SPEC[k] = o;
+  }
   const L0 = realm.L;
   const provDist = (id, x, z) => { let b = Infinity; for (const sd of L0.seeds) if (sd.prov === id) b = Math.min(b, Math.hypot(sd.x - x, sd.z - z) - 0.5 * L0.step); return Math.max(0, b); };
   const MAXR = { 'market-town': 13, 'farming-village': 11, 'frontier-outpost': 16, farmstead: 8, 'frontier-town': 11 };
   const groundOf = (x, z) => { realm.surfaceAt(x, z, shape.macroAt(x, z), 0, so); const w = so.w; return { sand: w[3], bare: w[5] + w[6] + w[7], grass: w[0] + 0.6 * w[1] + 0.4 * w[4], biome: so.biome, trees: so.trees }; };
   const nearest = (arr, x, z) => arr.reduce((b, p) => Math.min(b, Math.hypot(p.x - x, p.z - z)), Infinity);
-  function score(kind, c) {
+  function score(kind, c, spec = SPEC[kind]) {
     const k = c.k, dw = Math.min(dRiver[k], dStill[k]) * C, gr = groundOf(c.x, c.z);
-    if (gr.bare > 0.4) return -1e9;
+    if (gr.bare > 0.4 && !spec?.bare) return -1e9;
     const hPen = c.h / 700;
     if (kind === 'market-town') {
       let s = (nearest(harbours, c.x, c.z) < 2500 ? 7 : 0) + (dBig[k] * C < 1600 ? 4 : 0) + (dStill[k] * C < 1500 ? 2 : 0) + (dw < 1000 ? 1.5 : 0);
@@ -303,8 +314,8 @@ export function planNetworks(realm, { onStage = null } = {}) {
       let s = (dw < 1300 ? 3 : dw < 2600 ? 1 : 0) + 2 * gr.grass - 4 * gr.sand * (oa < 1600 ? 0.2 : 1) + (oa < 1600 ? 3 : 0);
       return s - hPen;
     }
-    if (kind === 'frontier-outpost' && (SPEC[kind]?.zone || SPEC[kind]?.near)) {
-      const dp = nearest(passes, c.x, c.z), near = SPEC[kind].near;
+    if (kind === 'frontier-outpost' && (spec?.zone || spec?.near)) {
+      const dp = nearest(passes, c.x, c.z), near = spec.near;
       return 4 + (dp < 3200 ? 2 - dp / 1600 : 0) - (near ? provDist(near, c.x, c.z) / 500 : 0) - gr.sand - hPen;
     }
     if (kind === 'frontier-outpost') {
@@ -356,21 +367,22 @@ export function planNetworks(realm, { onStage = null } = {}) {
       towns.push({ id: 'town' + towns.length, preset: kind, x: r1(c.x), z: r1(c.z), yaw: 0, level: r2(fit.level), R: P.R, B: NET.blend, culture: P.culture, pop: POP[kind], node: c.k, about: 'the start town', start: true, ...(st0.name ? { name: String(st0.name) } : {}), ...(st0.tier ? { tier: st0.tier } : {}) });
     }
   }
-  for (const kind of ['market-town', 'frontier-outpost', 'farming-village', 'farmstead']) {
+  const SLOTS = [...['market-town', 'frontier-outpost', 'farming-village', 'farmstead'].map(kind => ({ key: kind, kind, count: COUNTS[kind], spec: SPEC[kind] })), ...EXTRA];
+  for (const { key, kind, count, spec } of SLOTS) {
     // H10: a kind's spec may name another House Kit preset to stand in its slot (Farhaul: the outpost is the frontier camp)
     // and the tier it is planned at; the slot's kind stays on the record (t.kind) for names and labels
-    const pid = SPEC[kind]?.preset && PRESET_INFO[SPEC[kind].preset] ? SPEC[kind].preset : kind, tier0 = SPEC[kind]?.tier ?? null;
-    const P = PRESET_INFO[pid], zoneWant = SPEC[kind]?.zone;
-    const scored = cand.filter(c => !zoneWant || zoneAt(L0, c.x, c.z)?.id === zoneWant).map(c => ({ c, s: score(kind, c) + 0.3 * R() })).filter(o => o.s > -1e8).sort((a, b) => b.s - a.s);
-    let placed = 0; const st = siteStats[kind] = { want: COUNTS[kind], cand: scored.length, close: 0, unfit: 0 };
+    const pid = spec?.preset && PRESET_INFO[spec.preset] ? spec.preset : kind, tier0 = spec?.tier ?? null;
+    const P = PRESET_INFO[pid], zoneWant = spec?.zone;
+    const scored = cand.filter(c => !zoneWant || zoneAt(L0, c.x, c.z)?.id === zoneWant).map(c => ({ c, s: score(kind, c, spec) + 0.3 * R() })).filter(o => o.s > -1e8).sort((a, b) => b.s - a.s);
+    let placed = 0; const st = siteStats[key] = { want: count, cand: scored.length, close: 0, unfit: 0 };
     // (H0: a brief with its own counts lets a kind's plateau take rougher ground, step by step, before giving up)
     for (const mult of TB ? [1, 1.5, 2, 3] : [1]) for (const { c } of scored) {
-      if (placed >= COUNTS[kind]) break;
+      if (placed >= count) break;
       if (tooClose(c.x, c.z, kind)) { if (mult === 1) st.close++; continue; }
       const fit = siteFit(c.x, c.z, P.R, MAXR[kind] * mult);
       if (!fit) { if (mult === 1) st.unfit++; continue; }
       if (mult > 1) st.mult = mult;
-      towns.push({ id: 'town' + towns.length, preset: pid, x: r1(c.x), z: r1(c.z), yaw: 0, level: r2(fit.level), R: P.R, B: NET.blend, culture: P.culture, pop: POP[pid] ?? POP[kind], node: c.k, about: ABOUT[pid] ?? ABOUT[kind], ...(pid !== kind ? { kind } : {}), ...(tier0 ? { tier: tier0 } : {}) });
+      towns.push({ id: 'town' + towns.length, preset: pid, x: r1(c.x), z: r1(c.z), yaw: 0, level: r2(fit.level), R: P.R, B: NET.blend, culture: P.culture, pop: POP[pid] ?? POP[kind], node: c.k, about: ABOUT[pid] ?? ABOUT[kind], ...(pid !== kind ? { kind } : {}), ...(tier0 ? { tier: tier0 } : {}), ...(spec?.culture ? { culture: spec.culture, look: spec.culture } : {}), ...(key !== kind ? { slot: key } : {}) });
       placed++;
     }
   }

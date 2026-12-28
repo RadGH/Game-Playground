@@ -19,6 +19,9 @@
 //                     ${WATER_SURFACE_GLSL}
 //                     #define WS_RAIN 1 (optional, Realm Kit W5 2026-12-10): rain rings where drops land — declare nothing
 //                     else; the chunk adds uniform float uWsRain (0 dry … 1 a downpour), the caller sets it
+//                     #define WS_SHORE 1 (optional, Far Wilds C5 2026-12-28): the chunk adds uniform vec4 uWsShore =
+//                     (a steady shore line's strength 0..1, its width m, the shallows' least opacity 0..1, depth colour
+//                     sooner: 0 = as the style, 1 = deep colour twice as soon); all 0 = exactly the look without it
 //   then  WsOut o = wsSurface(WsIn(...));  (see the struct below)
 // Pure strings + a picture made in code: no three.js at import except through rippleNormals (shader.js).
 export { rippleNormals } from './shader.js';
@@ -29,6 +32,9 @@ export const rippleVariance = () => 0.055;
 
 export const WATER_SURFACE_GLSL = /* glsl */`
 // ---- Water Kit surface (waterkit/js/surface-glsl.js)
+#ifdef WS_SHORE
+uniform vec4 uWsShore;
+#endif
 struct WsIn {
   vec3 rel;        // the point from the camera (m): small numbers near the camera (exact maths far from the origin)
   vec2 uv;         // world xz (m) (texture coordinates; their screen slopes come from rel, which stays exact)
@@ -129,7 +135,11 @@ WsOut wsSurface(WsIn I) {
   vec3 n = normalize(vec3(-sl.x, 1.0, -sl.y));
   float rough2 = 0.0016 + uWsVar * amp * amp * 0.1 * (lost * 0.4 + lostA * 0.6) + 0.004 * lost;   // slope variance
   // ---- the body of the water: depth colour (clarity), lit by the sky and the sun
+#ifdef WS_SHORE
+  float deepK = 1.0 - exp(-d * 1.6 * (1.0 + uWsShore.w) / max(0.1, I.info.x));
+#else
   float deepK = 1.0 - exp(-d * 1.6 / max(0.1, I.info.x));
+#endif
   vec3 body = mix(I.shallow, I.deep, deepK);
   float sunUp = max(I.sunDir.y, 0.0);
   vec3 lit = body * (I.skyCol * 1.05 + I.sunCol * (0.3 + 0.6 * sunUp) * mix(0.5, 1.0, I.shade));
@@ -157,6 +167,10 @@ WsOut wsSurface(WsIn I) {
   float nn = nA * 0.6 + nB * 0.4;
   float shore = 1.0 - smoothstep(0.0, 0.2 + I.swell * 0.5 + 0.25 * I.info.w, d);
   float foam = shore * smoothstep(0.45, 0.75, nn) * I.info.w * (1.0 - 0.7 * lost);
+#ifdef WS_SHORE
+  // a steady line of foam along the waterline (broken a little by the noise, never gone), on every quality
+  foam = max(foam, smoothstep(max(uWsShore.y, 0.01), uWsShore.y * 0.3, d) * (0.6 + 0.4 * smoothstep(0.3, 0.7, nn)) * uWsShore.x * (1.0 - 0.45 * lost));
+#endif
   if (I.swell > 0.05) {
     float surf = smoothstep(0.7, 0.95, sin(d * 2.2 - uWsTime * 1.4 + nn * 2.5) * 0.5 + 0.5) * (1.0 - smoothstep(0.0, 0.6 + I.swell * 1.2, d)) * (1.0 - lost);
     foam = max(foam, surf * smoothstep(0.3, 0.6, nn) * I.info.w);
@@ -185,6 +199,9 @@ WsOut wsSurface(WsIn I) {
   float a = mix(0.42, 0.95, I.info.y);
   a = mix(a, 1.0, deepK);
   a = max(a, F);
+#ifdef WS_SHORE
+  a = max(a, uWsShore.z);
+#endif
   a *= smoothstep(0.0, 0.12 + 0.2 * (1.0 - I.info.y), I.depth);
   o.alpha = max(a, foam * smoothstep(0.0, 0.03, I.depth));
   o.col = col; o.n = n; o.foam = foam;

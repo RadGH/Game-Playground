@@ -246,5 +246,5 @@ export function createTowns({ THREE, scene, realm, pool, quality = 'medium', loo
     return out;
   }
   const ready = Promise.all([hkReady, buildMid()]);
-  return { group, update, colliders, stats, ready, setTier, setStage, /** a town's building sites: [{ lot, label, house, opens }] once its pieces are up */ sites: id => [...(T.find(o => o.t.id === id)?.siteHouses.keys() || [])], /** the stand-ins' house list (for the map), now or when built */ shapes(cb) { onShapes = cb; if (allShapes) cb(allShapes); }, get hk() { return hk; }, towns: T, bridges: B };
+  return { group, update, colliders, stats, ready, setTier, setStage, /** C5 (Far Wilds): the House Kit the towns are drawn with (one material, one atlas): a game builds loose pieces on it */ kit: () => hk, /** a town's building sites: [{ lot, label, house, opens }] once its pieces are up */ sites: id => [...(T.find(o => o.t.id === id)?.siteHouses.keys() || [])], /** the stand-ins' house list (for the map), now or when built */ shapes(cb) { onShapes = cb; if (allShapes) cb(allShapes); }, get hk() { return hk; }, towns: T, bridges: B };
 }

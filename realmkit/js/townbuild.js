@@ -30,7 +30,8 @@ function planOf(realm, id, quality = 'medium', tier = null, sites = false) {
   if (plans.has(key)) return plans.get(key);
   const t = realm.net.towns.find(o => o.id === id);
   if (!t) throw new Error('realmkit: no town ' + id);
-  const P = planSettlement(t.preset, STYLES, HK_PRESETS, { seed: townSeed(realm, t), quality, groundAt: () => t.level, tier: tier ?? t.tier ?? null, sites: !!sites });
+  // C5 (Far Wilds): a town placed with its own culture (brief.towns spec `culture` → record `look`) is planned in it
+  const P = planSettlement(t.preset, STYLES, HK_PRESETS, { seed: townSeed(realm, t), quality, groundAt: () => t.level, tier: tier ?? t.tier ?? null, sites: !!sites, ...(t.look ? { culture: t.look } : {}) });
   // batches: whole houses (a house's parts stay together: they share its frame), then the world pieces in runs
   const batches = []; let cur = [], n = 0;
   const flush = () => { if (cur.length) batches.push(cur); cur = []; n = 0; };

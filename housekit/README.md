@@ -424,7 +424,7 @@ culture })`): the culture replaces the preset's for that plan — streets, marke
 plasters, shutters, decorations and stone. A plan **restyles its lots** when `culture` is given, or when the preset says
 `cultureStyles: true` (both new presets): a lot whose building names no `style`, `kind` or `frontier` picks its style from
 the culture's `styles` weights (seeded by the lot's own seed, so a tier never changes another lot's looks); a landmark
-keeps its own style unless the culture's new `landmarkStyles: { kind: style }` names one; a lot with its own `style`
+keeps its own style unless the culture's new `landmarkStyles: { kind: style }` names one; the five ring cultures put the inn in their own walls (redrock and saltpan plaster, highland, ashen and gloam stone-and-timber in their own colours; ashen's drill yard in stone — the Far Wilds C5 lead's look pass: a black-ash fort had the stock timber-and-white inn); a lot with its own `style`
 keeps it. Lots, roads and anchors are the same with any culture (tested). With no `culture` option the older presets (no
 `cultureStyles`) plan byte for byte as before — the test plans every one of them with commit e83214154's code and data
 and with today's.

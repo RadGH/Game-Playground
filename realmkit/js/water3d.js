@@ -507,10 +507,11 @@ export function createWater({ THREE, scene, realm, quality = 'medium', look }) {
     // sun (lit body = colour × (sky + sun)) washed its lakes out to a flat pale turquoise; it can bring the body down and
     // keep the sky in it, the sun's glitter and the foam as they are
     uWsBody: { value: 1 },
+    uWsShore: { value: new THREE.Vector4(0, 0.3, 0, 0) },        // C5 (Far Wilds): setShore — all 0 = the style's own look
     // S7: the sun's shadow maps (js/shadows.js fills them when shadows are on: Medium / High)
     uShadowNear: U.uShadowNear, uShadowFar: U.uShadowFar, uShadowMatN: U.uShadowMatN, uShadowMatF: U.uShadowMatF, uShadowInfo: U.uShadowInfo,
   };
-  const defines = { ...(low ? { WS_LOW: 1, WS_RAIN: 1 } : { WS_RAIN: 1 }), ...(look.shadows ? { SUN_SHADOWS: 1 } : {}) };
+  const defines = { ...(low ? { WS_LOW: 1, WS_RAIN: 1 } : { WS_RAIN: 1 }), WS_SHORE: 1, ...(look.shadows ? { SUN_SHADOWS: 1 } : {}) };
   // still water: a style table (js/waterlook.js order)
   const styles = STILL_STYLES.map(id => waterStyle(id));
   const material = new THREE.ShaderMaterial({
@@ -622,6 +623,9 @@ export function createWater({ THREE, scene, realm, quality = 'medium', look }) {
     /** W5: how hard it rains here (0..1): rings on the water near the camera. */
     setRain(v) { shared.uWsRain.value = v; },
     /** (Far Wilds C4) the water body's brightness (0.3..1.5, 1 = the style's colours); the sky, glitter and foam stay. */
+    /** (Far Wilds C5) the shore: { line 0..1 (a steady foam line at the waterline), width m, floor 0..1 (the shallows'
+     *  least opacity: less of a light bed showing through), depth 0..1 (the deep colour sooner) } — all 0 = as before */
+    setShore({ line = 0, width = 0.3, floor = 0, depth = 0 } = {}) { shared.uWsShore.value.set(Math.max(0, Math.min(1, line)), Math.max(0.02, width), Math.max(0, Math.min(0.95, floor)), Math.max(0, Math.min(2, depth))); },
     setBody(k) { shared.uWsBody.value = Math.max(0.3, Math.min(1.5, Number(k) || 1)); },
     stats() { return { ribbons: pieces.length, ribbonVerts, falls: fl.length, buildMs, build: this.lastBuild }; },
   };

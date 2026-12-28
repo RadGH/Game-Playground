@@ -337,6 +337,20 @@ building* (`&fview=lineup`).
 
 **Cost and frame time** (`shots/h9/report.json`, measured on this PC — RTX 3080 Ti — not a real phone): the tier-5 Landing is 32 buildings, 5,534 parts, **146k triangles in 35 draw calls** for the whole view (the town in 48 m chunks; one material); a full turn round it on a phone-sized page (390 × 844 at 2x, Low): render call 0.1 ms median / 0.2 ms at the 95th, frames 16.9 ms median / 17.2 ms (the 60 fps cap) — desktop the same. In the Realm Kit (8 km realm, Low, phone-sized, the tier-5 Landing in view with everything else the realm draws): frames 16.5 ms median / 26.4 ms at the 95th, 163 draws. A real phone is still to be measured (H21 plans the base + town test). Sites add the scaffold: a tier-3 town with its 11 tier-4 sites is 121k triangles (57k parts drawn) against 107k for the finished tier 4.
 
+## The hearth village: an old-world village that grows (2026-12-28, for Far Wilds F5)
+
+`hearth-village` (data/settlements.json, 180 × 140 m, tiers 1-5, `defaultTier` 5): the farming village's streets and lots — the ones its tests already prove — dressed as an old-world village with no fuel station, garage or clinic, growing in five tiers with the same `opens` / `sites` rules as the Landing (any game: `planSettlement('hearth-village', S, PRESETS, { tier, sites: true })`, Realm Kit `towns.setTier` / `setStage`).
+
+| Tier | What stands up |
+|---|---|
+| 1 Hamlet | town hall (notice board, bench), the inn (porch, hitching rail), provisioner, seed shop, smithy (anvil, quench trough on a flagstone yard), three homes, the square with its well |
+| 2 Village | apothecary (plaster, the alchemist's sign), two homes |
+| 3 Craft village | tannery (hide racks, gravel yard), carpenter's workshop (timber pile, work bench, a gravel timber yard where the forecourt was), the orchard lane, two homes |
+| 4 Market village | stable (east of the farm road), two homes, market tables and bunting on the square |
+| 5 Town | the tower and the chapel north of the main street (flagstone steps), lamps round the square |
+
+Checks: `tests/frontier.test.mjs` (every tier × 3 seeds: every settlement check, nothing on a road, no overlaps, the next tier's scaffolds clear, each tier keeps the last and adds its list; the hamlet has a notice board, an anvil and an inn), `tests/settlement.test.mjs` (seeds 1-3). Far Wilds' Hearthstead grows through it; the Deepwood villages stand at tier 3.
+
 ## Settlement presets (2026-12-01)
 
 Codex backlog: *"House Kit settlement presets: add reusable market-town and frontier-outpost data with activity anchors

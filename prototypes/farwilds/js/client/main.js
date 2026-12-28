@@ -43,6 +43,14 @@ import { cleanProfile, bump, reach, checkAchievements, classLock, finishQuest } 
 import { boardOf, killed, cleared, eliteDown, progress } from '../rules/bounties.js';
 import { knownClasses, trainerKinds } from '../rules/trainers.js';
 import { ringAt, distanceOf } from '../rules/bands.js';
+// F5: gathering, crafting, the home town, sets, spellcrafting
+import { createGathering } from './gather.js';
+import { createHomestead } from './homestead.js';
+import { openMaterials, openStation, openSteward, openTrader, openChapel, openCollection, openSpellcraft } from './craftwin.js';
+import { applyCrafted, craftedState, SLOT_IDS, variantOf } from '../rules/spellcraft.js';
+import { drink } from '../rules/craft.js';
+import { noteFound } from '../rules/sets.js';
+import { homeState } from '../rules/homestead.js';
 
 stopPageZoom();
 const url = p => new URL(p, import.meta.url);
@@ -291,6 +299,7 @@ async function enter(char, s) {
     W.placeAt(at[0], at[1]);
     await W.view.ready;
     app.lag = createLagMeter({ ...app, play: { me: () => (app.play ? { x: app.play.hero.x, z: app.play.hero.z } : null) } }, { renderer: W.view.renderer });
+    applyCrafted(rules, D, char);
     const P = await startPlay(app, { W, char, at: s.at, cleared: s.cleared || {}, progress: say });
     app.play = P;
     applyGfx();
@@ -298,6 +307,9 @@ async function enter(char, s) {
     app.town = await createTownSystem(app, { W, P });
     const homeT = app.town.homeTown(); if (homeT) app.homeName = homeT.name;
     await app.town.warm();
+    // F5: Hearthstead at its tier and its building sites; gathering on the land (its nodes made behind this card)
+    app.homestead = createHomestead({ app, P, W, TS: app.town });
+    P.gather = createGathering({ app, P, W });
     say('Turning the sky', 0.86);
     app.sky = createSky({ app, W });
     applyGfx();
@@ -348,6 +360,7 @@ const allBoards = () => (app.town?.towns || []).filter(t => app.char?.fw.boards?
 app.onKill = ({ def, id, unit }) => {
   bump(app.profile, 'kills');
   app.play?.travel?.onKill(unit, unit ? { x: unit.x, z: unit.z } : null);
+  app.play?.gather?.onKill(unit);
   const spec = app.town?.specialDown(id) || (unit?.fwSpecial ? { kind: unit.fwSpecial, job: unit.fwKey } : null);
   if (spec?.kind === 'dragon') { bump(app.profile, D.wilds.dragon.stat || 'dragons'); if (spec.key !== 'dragon') bump(app.profile, 'oldDragons'); app.toast(`${(spec.name || D.wilds.dragon.name).split(',')[0]} falls!`, 'good', 3600); }
   // F3: elites, the night
@@ -382,6 +395,42 @@ app.openPost = (post, town) => {
   else if (post.kind === 'board') openBoard(app, town);
   else if (post.kind === 'smith') openSmith(app, town);
   else if (post.kind === 'inn') openInn(app, town);
+  // F5: Hearthstead's steward, its workers' stations, the trader, the chapel
+  else if (post.kind === 'steward') openSteward(app, town);
+  else if (post.kind === 'station') openStation(app, post.station, town);
+  else if (post.kind === 'trader') openTrader(app, town);
+  else if (post.kind === 'chapel') openChapel(app, town);
+};
+app.openStation = (station, town) => openStation(app, station, town);
+app.openSpellcraft = town => openSpellcraft(app, town);
+app.craftedVariants = () => { const list = craftedState(app.char?.fw || {}).list, ids = SLOT_IDS(D), out = {}; ids.forEach((id, k) => { if (list[k]) out[id] = variantOf(D, list[k]); }); return out; };
+app.onGathered = () => { bump(app.profile, 'gathered'); checkAch(); };
+app.onCrafted = () => { bump(app.profile, 'crafted'); checkAch(); };
+app.onProjectDone = () => { bump(app.profile, 'projects'); checkAch(); app.save(); };
+app.onTownRose = tier => { reach(app.profile, 'hometier', tier); checkAch(); app.save(); };
+app.onClaimed = () => { reach(app.profile, 'hometier', homeState(app.char.fw).tier); checkAch(); };
+app.onSpellShaped = () => { bump(app.profile, 'spells'); app.play?.setVariants(app.craftedVariants()); app.play?.classChanged(); checkAch(); };
+app.onSetDrop = it => { app.toast(`A set piece: ${it.name} (${it.setName}).`, 'good', 3000); };
+app.onPickup = it => { if (noteFound(app.char.fw, it)) { bump(app.profile, 'setPieces'); checkAch(); } };
+/** F5: the belt's draught (the flask by the frame, 1, the pad's up) */
+app.drink = () => {
+  const P = app.play; if (!P || app.mode !== 'play' || P.S.dead) return;
+  const r = drink(D, app.char.fw, P.hero, null, Date.now() / 1000);
+  if (!r.ok) { app.toast(r.why, 'bad', 1600); return; }
+  const h = P.hero, y = P.heightAt(h.x, h.z) + 2;
+  if (r.healed) app.hud.number(h.x, y, h.z, `+${fmt(r.healed)}`, 'heal');
+  if (r.speed) { P.swift(r.speed, r.seconds); app.hud.number(h.x, y, h.z, 'Swift!', 'heal'); }
+  app.sfx('heal'); app.hud.beltChanged?.(); P.fx.impact([h.x, y - 0.8, h.z], null, r.potion.heals === 'mp' ? 'arcane' : 'nature', 0.9);
+};
+/** F5: a shaped spell shown 6 m ahead (Show me in the spellcraft window) */
+app.showSpell = id => {
+  const P = app.play; if (!P) return;
+  const h = P.hero, x = h.x + Math.sin(h.facing) * 6, z = h.z + Math.cos(h.facing) * 6, y = P.heightAt(x, z), row = P.rowOf(id, 'hero');
+  if (!row) return;
+  const R = row.radius || row.explode?.radius || row.reach || 3;
+  if (['ground', 'around'].includes(row.shape)) P.fx.ground([x, y, z], id, row.element, R, 2.5);
+  P.fx.impact([x, y + 1, z], id, row.element, 1.4);
+  app.sfx(`spell.${row.element === 'ice' ? 'ice' : row.element || 'physical'}.impact`);
 };
 app.openWaystone = stone => openWaystone(app, stone);
 let f1T = 0;
@@ -402,6 +451,7 @@ function f1Tick(dt) {
   const h = P.hero, tags = [];
   for (const p of TS.posts) { const d = Math.hypot(p.x - h.x, p.z - h.z); if (d < 26) tags.push({ id: p.id, x: p.x, y: W0().ground(p.x, p.z) + 2.15, z: p.z, name: p.name, near: d < D.towns.useMetres }); }
   for (const g of P.travel?.tags?.(h.x, h.z) || []) tags.push(g);
+  for (const g of P.gather?.tags?.(h.x, h.z) || []) tags.push(g);
   app.hud.npcPlates(tags);
 }
 const W0 = () => app.world;
@@ -417,6 +467,9 @@ app.act = (act) => {
   else if (act === 'skills') { if (app.mode === 'play') openSkills(app); }
   else if (act === 'artifacts') { if (app.mode === 'play') openArtifacts(app); }
   else if (act === 'companions') { if (app.mode === 'play') openCompanions(app); }
+  else if (act === 'materials') { if (app.mode === 'play') openMaterials(app); }
+  else if (act === 'collection') { if (app.mode === 'play') openCollection(app); }
+  else if (act === 'potion') { if (app.mode === 'play' && !windows.count()) app.drink(); }
   else if (act === 'settings') openSettings(app);
   else if (act === 'graphics') openGraphics(app);
   else if (act === 'help') openHelp(app);
@@ -450,7 +503,7 @@ function frame(now) {
     if (mapOpen) { app.world.view.renderer.info.reset(); app.world.view.frame(fdt, app.world.IDLE, { mapOpen: true }); }
     else if (!app.busyOn) {
       app.play.frame(fdt);
-      if (!app.dungeons?.inside) { app.town?.update(fdt); f1Tick(fdt); app.dungeons?.frame(fdt); }
+      if (!app.dungeons?.inside) { app.town?.update(fdt); f1Tick(fdt); app.dungeons?.frame(fdt); app.homestead?.frame(fdt); }
     }
     if (app.sky && !mapOpen) app.sky.frame(fdt, app.play.hero, app.paused);
     app.lag?.mid();

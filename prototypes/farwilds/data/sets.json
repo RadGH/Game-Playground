@@ -1,0 +1,87 @@
+{
+  "_doc": "Far Wilds F5: loot sets per biome (js/rules/sets.js is the one reader). Two named sets a ring, four pieces each, a bonus at 2 and at 4 pieces worn. They are laid into Oathwild's own set rules in memory (rules.data.uniques sets + setItems: the item card, the bonuses on the hero's sheet and the set powers are Oathwild's), but a Far Wilds piece is made at the level it drops at (its fixed affixes grow with the level: `affixGrowth` a level past 1), so a set keeps its worth however far out you are. A piece drops only in its own ring: `drops` gives the chance per kill by kind; a dungeon's chests and boss use the ring of the dungeon. The Collection (☰) lists every set, the pieces you have found and what the bonuses give. Bonus `mods` use Oathwild's sheet words; `power` is one of Oathwild's set powers.",
+  "affixGrowth": 0.06,
+  "drops": { "normal": 0.006, "elite": 0.07, "boss": 0.3, "dungeonBoss": 0.35, "chestPerTier": 0.035, "dragon": 0.5 },
+  "rings": {
+    "greenfold": [
+      { "id": "hearthguard", "name": "Hearthguard", "about": "Mail of the old village watch.",
+        "bonuses": { "2": { "mods": { "armorPct": 10, "maxHpPct": 5 } }, "4": { "mods": { "maxHpPct": 10 }, "power": { "kind": "lastStand", "below": 0.3, "share": 0.25, "cooldown": 60 } } },
+        "pieces": [
+          { "id": "hearthguard_helm", "name": "Hearthguard Coif", "base": "medium_helm", "affixes": [["con", 3], ["armor", 6]] },
+          { "id": "hearthguard_chest", "name": "Hearthguard Hauberk", "base": "medium_chest", "affixes": [["con", 4], ["hp", 14]] },
+          { "id": "hearthguard_legs", "name": "Hearthguard Chausses", "base": "medium_legs", "affixes": [["str", 3], ["armor", 6]] },
+          { "id": "hearthguard_boots", "name": "Hearthguard Sabatons", "base": "medium_boots", "affixes": [["con", 2], ["hp", 8]] } ] },
+      { "id": "meadowcall", "name": "Meadowcall", "about": "Robes that smell of cut grass and rain.",
+        "bonuses": { "2": { "mods": { "healPct": 12, "mpRegen": 1 } }, "4": { "mods": { "spellPct": 10 }, "power": { "kind": "healShield", "share": 0.3 } } },
+        "pieces": [
+          { "id": "meadowcall_hood", "name": "Meadowcall Hood", "base": "cloth_helm", "affixes": [["int", 3], ["mp", 8]] },
+          { "id": "meadowcall_robe", "name": "Meadowcall Robe", "base": "cloth_chest", "affixes": [["int", 4], ["hp", 10]] },
+          { "id": "meadowcall_leggings", "name": "Meadowcall Leggings", "base": "cloth_legs", "affixes": [["int", 3], ["castSpeed", 3]] },
+          { "id": "meadowcall_ring", "name": "Meadowcall Band", "base": "ring", "affixes": [["int", 2], ["manaOnHit", 2]] } ] }
+    ],
+    "deepwood": [
+      { "id": "thornwarden", "name": "Thornwarden", "about": "Bark-stained leather of the forest wardens.",
+        "bonuses": { "2": { "mods": { "naturePct": 12, "dodge": 3 } }, "4": { "mods": { "thorns": 6 }, "power": { "kind": "thornBurst", "chance": 20, "share": 0.5, "radius": 4 } } },
+        "pieces": [
+          { "id": "thornwarden_hood", "name": "Thornwarden Hood", "base": "light_helm", "affixes": [["dex", 3], ["dodge", 2]] },
+          { "id": "thornwarden_jerkin", "name": "Thornwarden Jerkin", "base": "light_chest", "affixes": [["dex", 4], ["armor", 7]] },
+          { "id": "thornwarden_breeches", "name": "Thornwarden Breeches", "base": "light_legs", "affixes": [["dex", 3], ["hp", 10]] },
+          { "id": "thornwarden_boots", "name": "Thornwarden Boots", "base": "light_boots", "affixes": [["dex", 2], ["dodge", 2]] } ] },
+      { "id": "mossbound", "name": "Mossbound", "about": "Wraps of moss and spider silk from the deep groves.",
+        "bonuses": { "2": { "mods": { "poisonPct": 15, "naturePct": 8 } }, "4": { "mods": { "spellPct": 8 }, "power": { "kind": "poisonSpread", "radius": 5 } } },
+        "pieces": [
+          { "id": "mossbound_cowl", "name": "Mossbound Cowl", "base": "cloth_helm", "affixes": [["int", 3], ["mp", 8]] },
+          { "id": "mossbound_wrap", "name": "Mossbound Wrap", "base": "cloth_chest", "affixes": [["int", 4], ["magicResist", 4]] },
+          { "id": "mossbound_skirts", "name": "Mossbound Skirts", "base": "cloth_legs", "affixes": [["int", 3], ["hp", 10]] },
+          { "id": "mossbound_amulet", "name": "Mossbound Amulet", "base": "necklace", "affixes": [["int", 2], ["castSpeed", 3]] } ] }
+    ],
+    "redbreaks": [
+      { "id": "cinderhide", "name": "Cinderhide", "about": "Leather tanned over the hot vents of the canyons.",
+        "bonuses": { "2": { "mods": { "firePct": 12, "critChance": 3 } }, "4": { "mods": { "firePct": 8 }, "power": { "kind": "killBurst", "share": 0.3, "radius": 4, "element": "fire" } } },
+        "pieces": [
+          { "id": "cinderhide_gloves", "name": "Cinderhide Gloves", "base": "light_gauntlets", "affixes": [["dex", 3], ["str", 2]] },
+          { "id": "cinderhide_vest", "name": "Cinderhide Vest", "base": "light_chest", "affixes": [["dex", 4], ["armor", 7]] },
+          { "id": "cinderhide_boots", "name": "Cinderhide Boots", "base": "light_boots", "affixes": [["dex", 3], ["dodge", 2]] },
+          { "id": "cinderhide_ring", "name": "Cinderhide Ring", "base": "ring", "affixes": [["str", 2], ["dex", 2]] } ] },
+      { "id": "dunestrider", "name": "Dunestrider", "about": "Light mail for long marches over hot sand.",
+        "bonuses": { "2": { "mods": { "movePct": 8, "maxStaminaPct": 10 } }, "4": { "mods": { "hastePct": 10 }, "power": { "kind": "frenzy", "haste": 6, "seconds": 6, "stacks": 4 } } },
+        "pieces": [
+          { "id": "dunestrider_helm", "name": "Dunestrider Helm", "base": "medium_helm", "affixes": [["str", 3], ["armor", 6]] },
+          { "id": "dunestrider_mail", "name": "Dunestrider Mail", "base": "medium_chest", "affixes": [["str", 4], ["hp", 14]] },
+          { "id": "dunestrider_gauntlets", "name": "Dunestrider Gauntlets", "base": "medium_gauntlets", "affixes": [["str", 3], ["dex", 2]] },
+          { "id": "dunestrider_boots", "name": "Dunestrider Boots", "base": "medium_boots", "affixes": [["con", 2], ["dodge", 2]] } ] }
+    ],
+    "highcold": [
+      { "id": "rimeplate", "name": "Rimeplate", "about": "Plate forged in snow and never quite warm.",
+        "bonuses": { "2": { "mods": { "armorPct": 15, "icePct": 10 } }, "4": { "mods": { "maxHpPct": 8 }, "power": { "kind": "critNova", "share": 0.4, "radius": 4, "slow": 0.3, "seconds": 3 } } },
+        "pieces": [
+          { "id": "rimeplate_helm", "name": "Rimeplate Greathelm", "base": "heavy_helm", "affixes": [["con", 3], ["armor", 9]] },
+          { "id": "rimeplate_chest", "name": "Rimeplate Cuirass", "base": "heavy_chest", "affixes": [["con", 4], ["hp", 16]] },
+          { "id": "rimeplate_legs", "name": "Rimeplate Greaves", "base": "heavy_legs", "affixes": [["str", 3], ["armor", 8]] },
+          { "id": "rimeplate_gauntlets", "name": "Rimeplate Gauntlets", "base": "heavy_gauntlets", "affixes": [["str", 3], ["con", 2]] } ] },
+      { "id": "frostweave", "name": "Frostweave", "about": "Robes woven from the hair of snow goats.",
+        "bonuses": { "2": { "mods": { "icePct": 15, "maxMpPct": 8 } }, "4": { "mods": { "cooldownPct": 8 }, "power": { "kind": "spellEcho", "chance": 15, "share": 0.5, "delay": 0.4 } } },
+        "pieces": [
+          { "id": "frostweave_hood", "name": "Frostweave Hood", "base": "cloth_helm", "affixes": [["int", 3], ["mp", 9]] },
+          { "id": "frostweave_robe", "name": "Frostweave Robe", "base": "cloth_chest", "affixes": [["int", 4], ["magicResist", 5]] },
+          { "id": "frostweave_leggings", "name": "Frostweave Leggings", "base": "cloth_legs", "affixes": [["int", 3], ["castSpeed", 3]] },
+          { "id": "frostweave_amulet", "name": "Frostweave Amulet", "base": "necklace", "affixes": [["int", 3], ["mp", 6]] } ] }
+    ],
+    "farwilds": [
+      { "id": "starborn", "name": "Starborn", "about": "Cloth that holds a little of the night sky.",
+        "bonuses": { "2": { "mods": { "arcanePct": 15, "maxMpPct": 10 } }, "4": { "mods": { "spellPct": 10 }, "power": { "kind": "killCooldown", "seconds": 1 } } },
+        "pieces": [
+          { "id": "starborn_circlet", "name": "Starborn Circlet", "base": "cloth_helm", "affixes": [["int", 4], ["mp", 10]] },
+          { "id": "starborn_robe", "name": "Starborn Robe", "base": "cloth_chest", "affixes": [["int", 5], ["hp", 12]] },
+          { "id": "starborn_ring", "name": "Starborn Ring", "base": "ring", "affixes": [["int", 3], ["castSpeed", 3]] },
+          { "id": "starborn_amulet", "name": "Starborn Amulet", "base": "necklace", "affixes": [["int", 3], ["manaOnHit", 3]] } ] },
+      { "id": "glasswing", "name": "Glasswing", "about": "Leather scaled with shards from the crystal fields.",
+        "bonuses": { "2": { "mods": { "critChance": 6 } }, "4": { "mods": { "critDamage": 25 }, "power": { "kind": "chainEvery", "every": 4, "on": "weapon", "targets": 2, "range": 6, "share": 0.6, "element": "lightning" } } },
+        "pieces": [
+          { "id": "glasswing_hood", "name": "Glasswing Hood", "base": "light_helm", "affixes": [["dex", 4], ["dodge", 2]] },
+          { "id": "glasswing_jerkin", "name": "Glasswing Jerkin", "base": "light_chest", "affixes": [["dex", 5], ["armor", 8]] },
+          { "id": "glasswing_gloves", "name": "Glasswing Gloves", "base": "light_gauntlets", "affixes": [["dex", 3], ["str", 3]] },
+          { "id": "glasswing_boots", "name": "Glasswing Boots", "base": "light_boots", "affixes": [["dex", 3], ["dodge", 3]] } ] }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 {
   "_doc": "Far Wilds F1 achievements: kept for this device (every hero you make adds to them), so an unlock earned once stays open. `test` = what earns it: { stat, n } a count in the profile's stats reaches n (js/rules/achieve.js STATS lists them); `group` orders the list screen; `secret` hides the text until earned. `unlocks` is only a note for the list (the rule lives in data/unlocks.json). js/rules/achieve.js is the one reader.",
-  "groups": {"fight": "Fighting", "explore": "Exploring", "towns": "Towns", "growth": "Growing", "travel": "Getting around", "deep": "Dungeons and dark"},
+  "groups": {"fight": "Fighting", "explore": "Exploring", "towns": "Towns", "growth": "Growing", "travel": "Getting around", "deep": "Dungeons and dark", "craft": "Gathering and crafting"},
   "list": [
     {"id": "first_win", "name": "First Blood", "about": "Beat your first monster.", "group": "fight", "test": {"stat": "kills", "n": 1}},
     {"id": "hunter", "name": "Hunter", "about": "Beat 50 monsters.", "group": "fight", "test": {"stat": "kills", "n": 50}},
@@ -33,6 +33,13 @@
     {"id": "treasure", "name": "Treasure Seeker", "about": "Open 20 chests in dungeons.", "group": "deep", "test": {"stat": "chests", "n": 20}},
     {"id": "elite_slayer", "name": "Elite Slayer", "about": "Beat 10 elites with named properties.", "group": "deep", "test": {"stat": "eliteKills", "n": 10}},
     {"id": "night_hunter", "name": "Night Hunter", "about": "Beat 25 monsters at night.", "group": "deep", "test": {"stat": "nightKills", "n": 25}},
-    {"id": "old_dragon", "name": "Wyrmbane", "about": "Slay one of the older dragons far out in the wilds.", "group": "deep", "test": {"stat": "oldDragons", "n": 1}}
+    {"id": "old_dragon", "name": "Wyrmbane", "about": "Slay one of the older dragons far out in the wilds.", "group": "deep", "test": {"stat": "oldDragons", "n": 1}},
+    {"id": "gatherer", "name": "Gatherer", "about": "Gather 25 times: nodes, trees and beasts.", "group": "craft", "test": {"stat": "gathered", "n": 25}},
+    {"id": "first_make", "name": "Made by Hand", "about": "Make something at a crafting station.", "group": "craft", "test": {"stat": "crafted", "n": 1}},
+    {"id": "artisan", "name": "Artisan", "about": "Make 25 things.", "group": "craft", "test": {"stat": "crafted", "n": 25}},
+    {"id": "builder", "name": "Builder", "about": "Finish a project in Hearthstead.", "group": "craft", "test": {"stat": "projects", "n": 1}},
+    {"id": "townmaker", "name": "Townmaker", "about": "Raise Hearthstead to a town.", "group": "craft", "test": {"stat": "hometier", "n": 5}},
+    {"id": "collector", "name": "Collector", "about": "Find 8 different set pieces.", "group": "craft", "test": {"stat": "setPieces", "n": 8}},
+    {"id": "spellwright", "name": "Spellwright", "about": "Shape a spell of your own.", "group": "craft", "test": {"stat": "spells", "n": 1}}
   ]
 }

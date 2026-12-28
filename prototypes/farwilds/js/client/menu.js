@@ -40,7 +40,7 @@ export function openMenu(app) {
     id: 'menu', title: 'Menu', size: 'narrow', cls: 'fw-menu',
     render(body) {
       body.innerHTML = `<div class="fw-rows">
-        ${inPlay ? row('resume', 'play', 'Back to the wilds') + row('bag', 'bag', 'Bag and gear') + row('loadout', 'skill', 'Your spells') + row('map', 'map', 'Map') + `<div class="fw-row-pair">${row('skills', 'glide', 'Travel skills')}${row('artifacts', 'relic', 'Artifacts')}</div>` + row('companions', 'paw', 'Companions') : ''}
+        ${inPlay ? row('resume', 'play', 'Back to the wilds') + row('bag', 'bag', 'Bag and gear') + row('loadout', 'skill', 'Your spells') + row('map', 'map', 'Map') + `<div class="fw-row-pair">${row('skills', 'glide', 'Travel skills')}${row('artifacts', 'relic', 'Artifacts')}</div>` + row('companions', 'paw', 'Companions') + `<div class="fw-row-pair">${row('materials', 'herb', 'Materials')}${row('collection', 'set', 'Collection')}</div>` : ''}
         ${row('achievements', 'trophy', 'Achievements')}
         ${row('help', 'skill', 'How to play')}
         ${row('settings', 'gear', 'Settings')}
@@ -52,7 +52,7 @@ export function openMenu(app) {
       body.onclick = e => {
         const b = e.target.closest('[data-act]'); if (!b) return;
         const act = b.dataset.act;
-        if (['resume', 'title', 'bag', 'map', 'loadout', 'achievements', 'skills', 'artifacts', 'companions'].includes(act)) app.windows.find('menu')?.close();
+        if (['resume', 'title', 'bag', 'map', 'loadout', 'achievements', 'skills', 'artifacts', 'companions', 'materials', 'collection'].includes(act)) app.windows.find('menu')?.close();
         if (act !== 'resume') app.act(act, { from: 'menu' });
       };
     },

@@ -19,6 +19,7 @@
 //   boatSpots(D, seed, { size, ground, water })                 where small boats wait (shores of lakes and the sea)
 //   shoreNear(D, x, z, { ground, water })                       dry gentle ground within reach of a boat → [x, z] | null
 import { ringAt, distanceOf } from './bands.js';
+import { travelGearAdds } from './craft.js';
 import { hash01 } from './packs.js';
 import { drySpot } from './waystones.js';
 
@@ -68,6 +69,8 @@ function giveAt(g, L) {
 export function artifactAdds(D, fw) {
   const out = {};
   for (const id of travelState(fw).artifacts) { const a = D.travel.artifacts.find(x => x.id === id); if (a) for (const [k, v] of Object.entries(a.adds)) out[k] = (out[k] || 0) + v; }
+  // F5: crafted travel gear (glider silk, climbing claws, fins, riding tack) adds on top, like the artifacts
+  if (D.crafting) for (const [k, v] of Object.entries(travelGearAdds(D, fw))) out[k] = (out[k] || 0) + v;
   return out;
 }
 export function travelStats(D, fw) {
@@ -89,6 +92,7 @@ export function skillRows(D, fw) {
     const gives = Object.entries(S.gives).map(([k, g]) => {
       const now = giveAt(g, lv.level), next = lv.level < S.max ? giveAt(g, lv.level + 1) : null;
       const arts = t.artifacts.map(aid => D.travel.artifacts.find(a => a.id === aid)).filter(a => a && a.adds[k]).map(a => ({ id: a.id, name: a.name, add: a.adds[k] }));
+      for (const [gid, tier] of Object.entries(fw.craft?.travel || {})) { const g = D.crafting?.travel?.[gid]; if (g?.adds[k]) arts.push({ id: gid, name: `${D.crafting.tierWords[tier]} ${g.name.toLowerCase()}`, add: g.adds[k] * (tier + 1) }); }
       return { key: k, label: g.label, unit: g.unit, lower: !!g.lower, now, next, art: add[k] || 0, total: now + (add[k] || 0), arts };
     });
     return { id, name: S.name, about: S.about, per: S.per, icon: S.icon, level: lv.level, max: S.max, into: lv.into, need: lv.need, xp: t.xp[id], gives };

@@ -78,10 +78,14 @@ export function createCamera(camera, { T, phone = false, groundAt, shake = null,
     st.held = seconds; st.talk = seconds;
     place({ x: hero.x, y: hero.y ?? groundAt(hero.x, hero.z), z: hero.z }, 0, true);
   }
+  // F5 (phone frame): the page's size is read on resize, not on every projection (reading innerWidth after the HUD moved
+  // its plates made the browser lay the page out again, several times a frame)
+  let vw = innerWidth, vh = innerHeight;
+  addEventListener('resize', () => { vw = innerWidth; vh = innerHeight; });
   function project(x, y, z) {
     v.set(x, y, z).project(camera);
     const on = v.z < 1 && v.z > -1 && Math.abs(v.x) < 1.15 && Math.abs(v.y) < 1.15;
-    return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, on };
+    return { x: (v.x + 1) / 2 * vw, y: (1 - v.y) / 2 * vh, on };
   }
   /** F3: fn(target, yaw, pitch, want) → metres the boom may reach (a dungeon), or null for the open land again. */
   function setBoom(fn) { st.boomFn = fn || null; st.boom = null; }

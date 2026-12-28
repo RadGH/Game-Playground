@@ -23,6 +23,7 @@ export const PLAY_KEYS = [
   { group: 'Fight', id: 'dodge', name: 'Dodge (in the air: glide; at a wall: climb; toward a drop: jump)', keys: ['Space', 'KeyL'], pad: [0] },
   { group: 'Fight', id: 'ult', name: 'Ultimate', keys: ['KeyR'], pad: [5, 7] },
   { group: 'Fight', id: 'use', name: 'Use (talk, the board, a waystone, feed, ride, sail)', keys: ['KeyF'], pad: [1] },
+  { group: 'Fight', id: 'potion', name: 'Drink from the belt', keys: ['Digit1'], pad: [12] },
   { group: 'Windows', id: 'achievements', name: 'Achievements', keys: ['KeyH'], pad: [] },
   { group: 'Windows', id: 'bag', name: 'Bag and gear', keys: ['KeyI', 'KeyB'], pad: [8] },
   { group: 'Windows', id: 'map', name: 'Map', keys: ['KeyM'], pad: [10] },
@@ -47,7 +48,7 @@ export function createControls({ host, T, B, onAct = () => {} }) {
       <button type="button" class="fw-use" data-use hidden aria-label="Use">${icon('talk', 22)}<span data-uselabel>Use</span></button>
       <button type="button" class="fw-tb fw-tb-ult" data-a="ult" hidden aria-label="Ultimate">${icon('ult', 30)}<span>Ultimate</span></button>
       <button type="button" class="fw-tb fw-tb-skill" data-skill aria-label="Skill">${icon('skill', 28)}<span>Skill</span><i class="fw-cd" data-cd="tap"></i></button>
-      <button type="button" class="fw-tb fw-tb-attack" data-a="attack" aria-label="Attack">${icon('attack', 34)}<span>Attack</span><i class="fw-combo" data-combo></i></button>
+      <button type="button" class="fw-tb fw-tb-attack" data-a="attack" aria-label="Attack">${icon('attack', 34)}<span data-attacklabel>Attack</span><i class="fw-combo" data-combo></i></button>
       <button type="button" class="fw-tb fw-tb-dodge" data-a="dodge" aria-label="Dodge">${icon('dodge', 26)}<span data-dodgelabel>Dodge</span></button>
     </div>`;
   host.append(el);
@@ -92,7 +93,7 @@ export function createControls({ host, T, B, onAct = () => {} }) {
     state.device = 'keys';
     keys.add(a);
     if (FIGHT.has(a)) { if (!document.querySelector('.uk-win')) { e.preventDefault(); down(a); } }
-    else if (['bag', 'map', 'menu', 'use', 'achievements'].includes(a)) { if (a === 'use' && document.querySelector('.uk-win')) return; e.preventDefault(); onAct(a, 'press'); }
+    else if (['bag', 'map', 'menu', 'use', 'achievements', 'potion'].includes(a)) { if (a === 'use' && document.querySelector('.uk-win')) return; e.preventDefault(); onAct(a, 'press'); }
   });
   addEventListener('keyup', e => { const a = actionOf(e.code); if (!a) return; keys.delete(a); if (FIGHT.has(a)) up(a); });
   addEventListener('blur', () => { keys.clear(); for (const n of [...held]) up(n); });
@@ -124,7 +125,7 @@ export function createControls({ host, T, B, onAct = () => {} }) {
     for (const [id, x] of Object.entries(bindings)) {
       for (const i of x.pad) {
         const was = padWas.has(i), is = nowDown.has(i);
-        if (is && !was) { if (FIGHT.has(id)) { if (!winOpen) down(id); } else if (['bag', 'map', 'menu', 'achievements'].includes(id) || (id === 'use' && !winOpen)) onAct(id, 'press'); }
+        if (is && !was) { if (FIGHT.has(id)) { if (!winOpen) down(id); } else if (['bag', 'map', 'menu', 'achievements'].includes(id) || ((id === 'use' || id === 'potion') && !winOpen)) onAct(id, 'press'); }
         if (!is && was && FIGHT.has(id)) up(id);
       }
     }
@@ -147,6 +148,8 @@ export function createControls({ host, T, B, onAct = () => {} }) {
     setUse(label) { state.use = label; const on = !!label; if (useBtn.hidden === on) useBtn.hidden = !on; if (on) { const sp = useBtn.querySelector('[data-uselabel]'); if (sp.textContent !== label) sp.textContent = label; } },
     /** F2: what Dodge does here (Climb, Jump, Glide, Fold, Let go, Leap) — the touch button's word; keys + pad read the hint. */
     setDodge(label) { state.dodgeWord = label; const sp = el.querySelector('[data-dodgelabel]'); if (sp && sp.textContent !== label) { sp.textContent = label; el.querySelector('[data-a=dodge]').classList.toggle('fw-ctx', label !== 'Dodge'); el.querySelector('[data-a=dodge]').setAttribute('aria-label', label); } },
+    /** F5: what Attack does here when there is nothing to fight (Mine, Chop, Pick, Cut, Skin), or null for Attack. */
+    setAttack(label) { const sp = el.querySelector('[data-attacklabel]'), b = el.querySelector('[data-a=attack]'); const w = label || 'Attack'; if (sp && sp.textContent !== w) { sp.textContent = w; b.classList.toggle('fw-ctx', !!label); b.setAttribute('aria-label', w); } },
     setUlt(on) { const b = el.querySelector('[data-a=ult]'); if (b.hidden === on) b.hidden = !on; },
     releaseAll() { for (const n of [...held]) up(n); keys.clear(); },
     pollPad,

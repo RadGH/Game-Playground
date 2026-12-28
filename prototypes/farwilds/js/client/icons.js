@@ -37,6 +37,21 @@ const P = {
   ride: '<path d="M4 18v-5l3-4h7l3-3 3 1-2 3v3l-1 5M7 13h9M9 9 9 5"/>',
   relic: '<path d="M12 2 18 9l-6 13L6 9z"/><path d="M6 9h12M12 2v20"/>',
   paw: '<circle cx="7" cy="9" r="1.8"/><circle cx="12" cy="6.5" r="1.8"/><circle cx="17" cy="9" r="1.8"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5-2 3-4 3-4 0-4-3z"/>',
+  // F5: materials, stations, the home town
+  log: '<path d="M4 9h13a3 3 0 0 1 0 6H4a3 3 0 0 1 0-6z"/><circle cx="17" cy="12" r="1.2"/><path d="M7 9v6M11 9v6"/>',
+  ore: '<path d="M4 17 7 8l6-3 6 5-2 8-8 1z"/><path d="M9 10l3 2-1 3M14 9l2 3"/>',
+  herb: '<path d="M12 21v-9M12 12c-4 0-6-3-6-7 4 0 6 3 6 7zM12 14c3 0 5-2 5-5-3 0-5 2-5 5z"/>',
+  crystal: '<path d="M8 21l-3-8 3-9 4 5 4-5 3 9-3 8z"/><path d="M12 9v12M5 13h14"/>',
+  hide: '<path d="M6 4c2 1 4 1 6 0 2 1 4 1 6 0l-1 5 2 4-3 1v6c-2-1-4-1-4 0-0-1-2-1-4 0v-6l-3-1 2-4z"/>',
+  hammer: '<path d="M14 4l6 6-3 3-6-6zM12 9 4 17l3 3 8-8"/>',
+  needle: '<path d="M5 19 19 5M16 5h3v3"/><path d="M8 13c-3 1-4 4-2 6 2 1 5 0 6-3"/>',
+  saw: '<path d="M3 16 16 3l2 2L5 18z"/><path d="M6 13l1 2M9 10l1 2M12 7l1 2M16 3l5 5-2 2"/>',
+  flask: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/><path d="M7 15h10"/>',
+  set: '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/><path d="M9 12l2 2 4-4"/>',
+  project: '<path d="M3 21h18M5 21V10l7-6 7 6v11"/><path d="M9 21v-6h6v6M3 10h3M18 10h3"/>',
+  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/><circle cx="12" cy="12" r="2.5"/>',
+  check: '<path d="M5 12l5 5 9-10"/>',
+  bless: '<path d="M12 3v18M7 8h10"/><circle cx="12" cy="8" r="6" stroke-dasharray="2 3"/>',
   skull: '<path d="M5 11a7 7 0 0 1 14 0v4h-2v4H7v-4H5z"/><circle cx="9.5" cy="11.5" r="1.5"/><circle cx="14.5" cy="11.5" r="1.5"/>',
 };
 export function icon(id, size = 22) {

@@ -1,6 +1,24 @@
 {
   "entries": [
     {
+      "id": "2026-12-28-gather-craft-grow",
+      "date": "2026-12-28",
+      "title": "Gather, craft, and grow your home town",
+      "items": [
+        "Gather with the Attack button when nothing is fighting you: ore veins, crystals and herbs grow on the land, any tree can be chopped down, and beasts you beat can be skinned. The button says what it will do (Mine, Cut, Pick, Chop, Skin).",
+        "Farther lands give better materials. Each kind has its own gathering skill that grows as you use it: fewer blows a node, more pieces, and now and then a piece of the next kind up.",
+        "Make things: weapons, armour and shields at any smith's forge; draughts, leather and cloth, bows and staves, rings and amulets and travel gear at Hearthstead once it has the workshops. Better materials make stronger gear, and made gear is never plain.",
+        "Draughts go on your belt: a flask by your frame (1 on the keyboard, up on a controller) gives back health or mana, or makes you run faster for a while.",
+        "Hearthstead is yours to grow: talk to the steward by the town hall, then bring timber, ore, herbs, hides and crystals for its projects. Builders put each one up stage by stage, from stakes to roof. The hamlet becomes a village, then a craft village, a market village and a town, with an apothecary, a tannery, a workshop, a stable and a trader, a mage tower and a chapel, and new families moving in.",
+        "Every land now has two sets of its own. Wearing two or four pieces of a set gives you its bonuses; elites, bosses, dragons and dungeon chests drop them more often. Menu → Collection shows every set and the pieces you have found.",
+        "Shape your own spells at any trainer: pick how it travels, its element, its size, what it does where it lands and a flourish, then put it on Skill tap or Skill hold. It grows with your level in every class. The mage tower opens the large and huge sizes.",
+        "Big fights run smoother on phones.",
+        "The Ultimate leaves a ring of cracks and a few small burns that glow and cool, not one big black patch. In a crowd, only your target and the nearest few monsters show their whole name; the others show a small level tag.",
+        "\"Finisher!\" and other big words no longer stay stuck on the screen.",
+        "Menu → Materials shows your gathering skills, what you carry, and which draught is on your belt."
+      ]
+    },
+    {
       "id": "2026-12-28-spells-and-hits",
       "date": "2026-12-28",
       "title": "Spells with their own looks, and hits you can feel",

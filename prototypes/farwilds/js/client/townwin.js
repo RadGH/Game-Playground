@@ -65,7 +65,7 @@ export function openTrainer(app, post, town) {
         const pick = st.node && R.find(r => r.id === st.node);
         const card = pick ? nodeCard(app, cur, pick) : '<p class="fw-dim">Pick a talent to see what it does.</p>';
         main = `<div class="fw-talhead"><b>${fmt(left)}</b> talent point${left === 1 ? '' : 's'} to spend <span class="fw-dim">· ${fmt(rules.data.classes.rules.pointsPerLevel)} a level</span>
-            <span class="fw-talbtns"><button type="button" class="uk-btn" data-do="loadout">${icon('skill', 18)} Your spells</button><button type="button" class="uk-btn uk-ghost" data-do="forget">Forget talents</button></span></div>
+            <span class="fw-talbtns"><button type="button" class="uk-btn" data-do="loadout">${icon('skill', 18)} Your spells</button><button type="button" class="uk-btn" data-do="shape">${icon('spark', 18)} Shape a spell</button><button type="button" class="uk-btn uk-ghost" data-do="forget">Forget talents</button></span></div>
           <section class="fw-talpick" data-pick>${card}</section>
           <div class="fw-tree">${[...byLv].map(([lv, list]) => `<section><h5>Level ${fmt(lv)}</h5><div class="fw-nodes">${list.map(r => `<button type="button" class="fw-node fw-n-${r.state}${st.node === r.id ? ' fw-sel' : ''}" data-node="${esc(r.id)}" aria-label="${esc(r.name)}">${r.spell ? spellIcon(r.spell, 30) || '' : `<i class="fw-nk fw-nk-${r.kind}">${esc(KIND_NAME[r.kind]?.[0] || '?')}</i>`}<span><b>${esc(r.name)}</b><small>${esc(KIND_NAME[r.kind] || r.kind)}${r.max > 1 ? ` · ${fmt(r.have)}/${fmt(r.max)}` : r.have ? ' · learned' : ''}</small></span></button>`).join('')}</div></section>`).join('')}</div>`;
       }
@@ -80,6 +80,7 @@ export function openTrainer(app, post, town) {
         if (b.dataset.cls) { st.cls = b.dataset.cls; st.node = null; app.cue('ui.click'); win?.render(); return; }
         if (b.dataset.node) { st.node = b.dataset.node; win?.render(); requestAnimationFrame(() => body.querySelector('[data-pick]')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })); return; }
         const act = b.dataset.do;
+        if (act === 'shape') { app.openSpellcraft?.(town); return; }
         if (act === 'become') {
           if (!(await ask({ title: `Become a ${def.name}?`, text: `You stay level ${fmt(char.level)}. Your buttons become the ${def.name}'s spells. You can come back to ${classDef(rules, cur).name} at the ${trainerKinds(D).find(k => k.classes.includes(cur))?.name || ''} trainer in any town.`, ok: `Become a ${def.name}` }))) return;
           const r = switchClass(rules, D, char, st.cls, { locked: classLock(D, app.profile, st.cls) ? 'Locked.' : null });
@@ -216,11 +217,13 @@ export function openSmith(app, town) {
       const char = app.char, bag = char.bag || [];
       const common = bag.filter(it => (it.rarity || 'normal') === 'normal');
       body.innerHTML = `<div class="fw-smith"><p class="fw-say">${esc(app.D.towns.smith.say)}</p>
+        <button type="button" class="uk-btn fw-main fw-wide" data-forge>${icon('hammer', 18)} The forge: make weapons, armour and shields</button>
         <p class="fw-h">You carry ${fmt(bag.length)} piece${bag.length === 1 ? '' : 's'} <span class="fw-dim">${fmt(char.gold || 0)} gold</span></p>
         ${common.length ? `<button type="button" class="uk-btn fw-wide" data-common>Sell all ${fmt(common.length)} common piece${common.length === 1 ? '' : 's'} (${fmt(common.reduce((s, it) => s + sellPrice(rules, char, it), 0))} gold)</button>` : ''}
         <ul class="fw-sell">${bag.map(it => `<li class="fw-r-${rarityOf(it)}">${itemIcon(it, 44) || ''}<div><b>${esc(it.name)}</b><small>${esc(it.ilvl ? `item level ${fmt(it.ilvl)}` : '')}</small></div><button type="button" class="uk-btn" data-sell="${esc(it.id)}">${icon('coin', 16)} ${fmt(sellPrice(rules, char, it))}</button></li>`).join('') || '<li class="fw-dim">Your bag is empty.</li>'}</ul></div>`;
       body.onclick = e => {
         const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.forge != null) { app.windows.find('smith')?.close(); app.openStation?.('forge', town); return; }
         const sell = list => { let g = 0; for (const it of list) { g += sellPrice(rules, char, it); } char.bag = (char.bag || []).filter(x => !list.includes(x)); char.gold = (char.gold || 0) + g; app.cue('pickup.normal'); app.toast(`Sold for ${fmt(g)} gold.`, 'good', 1800); };
         if (b.dataset.common != null) sell(common);
         else if (b.dataset.sell) { const it = bag.find(x => x.id === b.dataset.sell); if (it) sell([it]); }

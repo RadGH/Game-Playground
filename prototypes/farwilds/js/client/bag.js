@@ -75,7 +75,7 @@ export function createBag(app) {
   function changed() { app.play?.gearChanged(); app.save?.(); }
   let win = null;
   return {
-    open() { if (app.windows.find('bag')) return; sel = null; win = app.windows.open({ id: 'bag', title: 'Bag and gear', size: 'wide', cls: 'fw-bagwin', render, onClose: () => { win = null; } }); return win; },
+    open(pick = null) { if (app.windows.find('bag')) return; sel = pick ? { from: 'bag', id: pick } : null; win = app.windows.open({ id: 'bag', title: 'Bag and gear', size: 'wide', cls: 'fw-bagwin', render, onClose: () => { win = null; } }); return win; },
     isOpen: () => !!app.windows.find('bag'),
     refresh() { win?.render(); },
   };

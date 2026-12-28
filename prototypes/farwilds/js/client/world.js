@@ -24,7 +24,17 @@ export async function createWorld({ canvas, seed, D, quality = null, onStage = (
   const town = realm.startTown?.();
   const start = town ? [town.x, town.z] : [START[0], START[1]];
   const ground = (x, z) => realm.groundAt(x, z);
-  const water = (x, z) => realm.waterAt(x, z);
+  // F5 (phone fight frame): realm.waterAt works the water out from the land's shape on every call (a quarter of a phone
+  // fight's frame went into it: every body's height, every move check, every mark); it is asked on a 0.5 m grid and kept
+  // (the shore moves by at most 0.35 m; the ground itself is already kept on its 2 m lattice by the Realm Kit)
+  const WQ = 2, wkept = new Map();
+  const water = (x, z) => {
+    const i = Math.round(x * WQ), j = Math.round(z * WQ), k = i * 65536 + j;
+    let v = wkept.get(k);
+    if (v === undefined) { if (wkept.size > 250000) wkept.clear(); v = realm.waterAt(i / WQ, j / WQ); v = v === null ? NaN : v; wkept.set(k, v); }
+    return v !== v ? null : v;
+  };
+  realm.edits?.onChange?.(() => wkept.clear());
 
   /** Oathwild's render modules ask the view for these (render/actors.js, fx.js, spell-look.js). */
   const ov = {

@@ -80,7 +80,7 @@ export function createImpacts({ app, P, THREE, scene, heightAt }) {
     if (on('marks') && e.spell && row && (row.shape === 'ground' || row.explode || row.shape === 'around' || row.radius)) {
       // one mark per spell per spot a moment (a storm's many ticks leave one, not fifty)
       const key = `${e.spell}|${Math.round(t.x / 3)}|${Math.round(t.z / 3)}`;
-      if (!markedAt.has(key) || performance.now() - markedAt.get(key) > 4000) { markedAt.set(key, performance.now()); mark(t.x, t.z, MARK_OF[el] || 'cracks', Math.min(3.2, 1 + (row.radius || row.explode?.radius || 2) * 0.35)); }
+      if (!markedAt.has(key) || performance.now() - markedAt.get(key) > 4000) { markedAt.set(key, performance.now()); mark(t.x, t.z, MARK_OF[el] || 'cracks', Math.min(2.2, 0.8 + (row.radius || row.explode?.radius || 2) * 0.22)); }
     }
     if (e.crit && on('marks') && el === 'physical' && (t.fwBleeds ?? true)) mark(t.x, t.z, 'blood', 0.9);
     if (e.crit || big) pause(e.crit ? 0.07 : 0.045);
@@ -197,17 +197,21 @@ export function createImpacts({ app, P, THREE, scene, heightAt }) {
   const NM = low ? 28 : 48, LIFE = 26, FADE = 9;
   const atlas = paintAtlas(THREE);
   const mkGeo = new THREE.PlaneGeometry(1, 1, 1, 1); mkGeo.rotateX(-Math.PI / 2);
-  const aMark = new THREE.InstancedBufferAttribute(new Float32Array(NM * 2), 2);   // tile, alpha
+  const aMark = new THREE.InstancedBufferAttribute(new Float32Array(NM * 3), 3);   // tile, alpha, heat (F5: a fresh burn glows, then cools)
   mkGeo.setAttribute('aMark', aMark);
   const mkMat = new THREE.ShaderMaterial({
     // (this three.js does not define USE_LOGDEPTHBUF for a ShaderMaterial by itself: the realm's log depth is asked for here,
     // and js/client/logdepth.js writes it — without it the marks sat behind the ground)
     defines: app.world?.view?.renderer?.capabilities?.logarithmicDepthBuffer ? { USE_LOGDEPTHBUF: '' } : {},
     uniforms: { map: { value: atlas } }, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
-    vertexShader: `attribute vec2 aMark; varying vec2 vUv; varying float vA; varying float vTile;
-      void main() { vUv = uv; vA = aMark.y; vTile = aMark.x; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform sampler2D map; varying vec2 vUv; varying float vA; varying float vTile;
-      void main() { vec2 cell = vec2(mod(vTile, 4.0), 3.0 - floor(vTile / 4.0)); vec4 c = texture2D(map, (vUv + cell) / 4.0); if (c.a * vA < 0.01) discard; gl_FragColor = vec4(c.rgb, c.a * vA); }`,
+    vertexShader: `attribute vec3 aMark; varying vec2 vUv; varying float vA; varying float vTile; varying float vHeat;
+      void main() { vUv = uv; vA = aMark.y; vTile = aMark.x; vHeat = aMark.z; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }`,
+    fragmentShader: `uniform sampler2D map; varying vec2 vUv; varying float vA; varying float vTile; varying float vHeat;
+      void main() { vec2 cell = vec2(mod(vTile, 4.0), 3.0 - floor(vTile / 4.0)); vec4 c = texture2D(map, (vUv + cell) / 4.0); if (c.a * vA < 0.01) discard;
+        // the painted orange of a burn (red well over blue) glows while the mark is fresh and cools to a dull brown
+        float hot = smoothstep(0.08, 0.35, c.r - c.b) * step(0.25, c.r) * step(0.0, vHeat), h = max(vHeat, 0.0);
+        vec3 col = mix(c.rgb, c.rgb * vec3(0.55, 0.42, 0.36), hot * (1.0 - h)) + c.rgb * hot * h * 1.6;
+        gl_FragColor = vec4(col, c.a * vA); }`,
   });
   const mkMesh = new THREE.InstancedMesh(mkGeo, mkMat, NM);
   mkMesh.name = 'fw marks'; mkMesh.frustumCulled = false; mkMesh.renderOrder = 2;
@@ -228,8 +232,9 @@ export function createImpacts({ app, P, THREE, scene, heightAt }) {
     const y = Math.max(heightAt(x, z), (hx0 + hx1 + hz0 + hz1) / 4) + 0.12;
     Vp.set(x, y, z); Vs.set(size * 2, 1, size * 2);
     M.compose(Vp, Q, Vs); mkMesh.setMatrixAt(i, M); mkMesh.instanceMatrix.needsUpdate = true;
-    aMark.setXY(i, tile, alpha); aMark.needsUpdate = true;
-    marks[i] = { live: true, life: LIFE, tile, alpha };
+    const heat = kind === 'scorch' || kind === 'char' ? 1 : -1;   // (-1: not a burn, the shader leaves its colours alone)
+    aMark.setXYZ(i, tile, alpha, heat); aMark.needsUpdate = true;
+    marks[i] = { live: true, life: LIFE, tile, alpha, heat };
   }
   function stepMarks(dt) {
     mkLive = 0; let ch = false;
@@ -239,6 +244,7 @@ export function createImpacts({ app, P, THREE, scene, heightAt }) {
       if (m.life <= 0 || !on('marks')) { m.live = false; aMark.setY(i, 0); M.makeScale(0, 0, 0); mkMesh.setMatrixAt(i, M); mkMesh.instanceMatrix.needsUpdate = true; ch = true; continue; }
       mkLive++;
       if (m.life < FADE) { aMark.setY(i, (m.alpha ?? 0.9) * m.life / FADE); ch = true; }
+      if (m.heat > 0) { m.heat = Math.max(0, m.heat - dt / 6); aMark.setZ(i, m.heat); ch = true; }
     }
     if (ch) aMark.needsUpdate = true;
     mkMesh.visible = mkLive > 0;
@@ -255,7 +261,9 @@ export function createImpacts({ app, P, THREE, scene, heightAt }) {
       const k = weightK(u);
       knockUnit(world, { x: at[0], z: at[1], id: 'hero' }, u, { push: ultimatePush(R, d), down: k >= 1 ? 0.6 : 0.2 });
     }
-    if (on('marks')) { mark(at[0], at[1], 'cracks', Math.min(3.2, R * 0.4), 0.6); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; mark(at[0] + Math.cos(a) * R * 0.6, at[1] + Math.sin(a) * R * 0.6, MARK_OF[row?.element] || 'scorch', 1.3); } }
+    // F5 (lead's F4 note: the Ultimate left one huge flat black smear): a ring of cracks where it lands and three small
+    // burns of its element round it, each turned at random, none overlapping the next
+    if (on('marks')) { mark(at[0], at[1], 'cracks', Math.min(2.4, R * 0.3), 0.7); const a0 = Math.random() * 6.28; for (let i = 0; i < 3; i++) { const a = a0 + i / 3 * Math.PI * 2; mark(at[0] + Math.cos(a) * R * 0.55, at[1] + Math.sin(a) * R * 0.55, MARK_OF[row?.element] || 'scorch', 0.8 + Math.random() * 0.3, 0.8); } }
     if (on('debris')) { const y = heightAt(at[0], at[1]) + 0.3; for (let i = 0; i < 4; i++) chunks(at[0], y, at[1], low ? 5 : 9, i % 2 ? 'stone' : (CHUNK_OF_EL[row?.element] || 'stone'), [0, 0], 1.6); }
     pause(0.12);
     if (on('hitStop')) { slow = 0.45; slowK = 0.35; }
@@ -309,9 +317,28 @@ function paintAtlas(THREE) {
   const cell = (i, draw) => { x.save(); x.translate((i % 4) * S, Math.floor(i / 4) * S); x.beginPath(); x.rect(0, 0, S, S); x.clip(); draw(); x.restore(); };
   const blot = (cx, cy, r, inner, outer) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, inner); g.addColorStop(1, outer); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill(); };
   const splats = (n, col, rmax) => { for (let k = 0; k < n; k++) { const a = rnd() * 7, d = rnd() * S * 0.36; blot(S / 2 + Math.cos(a) * d, S / 2 + Math.sin(a) * d, 4 + rnd() * rmax, col, 'rgba(0,0,0,0)'); } };
+  /** A burn mark: r = its radius (share of the cell), licks = flame tongues at the edge, glow = how much hot crack */
+  const burn = (r, licks, glow) => {
+    const c = S / 2;
+    // the scorched patch: warm browns, ragged at the edge (overlapping blots), never pure black
+    for (let k = 0; k < 26; k++) { const a = rnd() * 6.28, d = rnd() * S * r * 0.55; blot(c + Math.cos(a) * d, c + Math.sin(a) * d, S * (0.12 + rnd() * 0.14), `rgba(${70 + rnd() * 24 | 0},${46 + rnd() * 14 | 0},${30 + rnd() * 10 | 0},0.4)`, 'rgba(60,38,24,0)'); }
+    // pale ash in the middle (a burn is grey ash ringed with black char, not a black disc)
+    blot(c, c, S * r * 0.5, 'rgba(132,122,112,0.42)', 'rgba(120,110,100,0)');
+    // flame licks: thin dark tongues out from the edge
+    for (let k = 0; k < licks; k++) { const a = k / licks * 6.28 + rnd() * 0.6, L = S * (r * 0.75 + rnd() * r * 0.35); x.save(); x.translate(c, c); x.rotate(a); const g = x.createLinearGradient(S * r * 0.3, 0, L, 0); g.addColorStop(0, 'rgba(36,22,14,0.55)'); g.addColorStop(1, 'rgba(36,22,14,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(S * r * 0.3, -S * 0.045); x.quadraticCurveTo(L * 0.8, -S * 0.02, L, 0); x.quadraticCurveTo(L * 0.8, S * 0.02, S * r * 0.3, S * 0.045); x.fill(); x.restore(); }
+    // the charred rim: a darker ring just inside the edge
+    const g = x.createRadialGradient(c, c, S * r * 0.45, c, c, S * r * 0.95); g.addColorStop(0, 'rgba(28,18,12,0)'); g.addColorStop(0.6, 'rgba(30,18,12,0.62)'); g.addColorStop(1, 'rgba(26,16,10,0)'); x.fillStyle = g; x.fillRect(0, 0, S, S);
+    // grain: ash flecks and small burnt specks
+    for (let k = 0; k < 140; k++) { const a = rnd() * 6.28, d = Math.sqrt(rnd()) * S * r * 0.9; x.fillStyle = rnd() < 0.5 ? `rgba(150,140,128,${0.18 + rnd() * 0.25})` : `rgba(20,12,8,${0.25 + rnd() * 0.3})`; x.fillRect(c + Math.cos(a) * d, c + Math.sin(a) * d, 1 + rnd() * 2, 1 + rnd() * 2); }
+    // hot cracks in the middle (orange: the shader makes them glow while fresh, then cool)
+    x.lineCap = 'round';
+    for (let k = 0; k < 5; k++) { let px = c, py = c, a = k / 5 * 6.28 + rnd() * 0.7; x.strokeStyle = `rgba(255,${120 + rnd() * 50 | 0},40,${glow})`; x.lineWidth = 1.6 + rnd() * 1.4; x.beginPath(); x.moveTo(px, py); for (let st = 0; st < 4; st++) { a += (rnd() - 0.5) * 1.1; px += Math.cos(a) * S * r * 0.16; py += Math.sin(a) * S * r * 0.16; x.lineTo(px, py); } x.stroke(); }
+    blot(c, c, S * r * 0.22, `rgba(255,140,50,${glow * 0.45})`, 'rgba(255,120,40,0)');
+  };
   const cracks = (col, w, n) => { x.strokeStyle = col; x.lineCap = 'round'; for (let k = 0; k < n; k++) { let px = S / 2, py = S / 2, a = k / n * 6.28 + rnd() * 0.5; x.lineWidth = w; x.beginPath(); x.moveTo(px, py); for (let s = 0; s < 6; s++) { a += (rnd() - 0.5) * 0.9; px += Math.cos(a) * S * 0.07; py += Math.sin(a) * S * 0.07; x.lineTo(px, py); } x.stroke(); } };
-  // 0 scorch
-  cell(0, () => { blot(S / 2, S / 2, S * 0.48, 'rgba(14,8,6,0.95)', 'rgba(20,12,8,0)'); splats(14, 'rgba(30,18,10,0.6)', 14); blot(S / 2, S / 2, S * 0.16, 'rgba(90,30,8,0.5)', 'rgba(60,20,6,0)'); });
+  // 0 scorch (F5: a burn, not a black disc — scorched brown ground broken up by grain, a darker charred rim with ragged
+  // flame licks, ash flecks, and glowing orange cracks in the middle that the shader cools as the mark ages)
+  cell(0, () => burn(0.44, 7, 0.55));
   // 1 frost
   cell(1, () => { blot(S / 2, S / 2, S * 0.47, 'rgba(220,244,255,0.75)', 'rgba(180,220,255,0)'); x.strokeStyle = 'rgba(255,255,255,0.8)'; x.lineWidth = 2; for (let k = 0; k < 12; k++) { const a = k / 12 * 6.28; x.beginPath(); x.moveTo(S / 2, S / 2); x.lineTo(S / 2 + Math.cos(a) * S * 0.42, S / 2 + Math.sin(a) * S * 0.42); x.stroke(); } splats(10, 'rgba(255,255,255,0.5)', 6); });
   // 2 blood (dark, small)
@@ -326,8 +353,8 @@ function paintAtlas(THREE) {
   cell(6, () => { blot(S / 2, S / 2, S * 0.48, 'rgba(24,10,40,0.85)', 'rgba(24,10,40,0)'); splats(8, 'rgba(70,30,110,0.5)', 12); });
   // 7 claw (three rakes)
   cell(7, () => { x.strokeStyle = 'rgba(40,10,10,0.85)'; x.lineCap = 'round'; for (let k = -1; k <= 1; k++) { x.lineWidth = 6; x.beginPath(); x.moveTo(S * 0.2, S * 0.5 + k * 18 - 20); x.quadraticCurveTo(S * 0.5, S * 0.5 + k * 18, S * 0.82, S * 0.5 + k * 18 + 22); x.stroke(); } });
-  // 8 char (burnt + glowing cinders)
-  cell(8, () => { blot(S / 2, S / 2, S * 0.45, 'rgba(12,6,4,0.9)', 'rgba(12,6,4,0)'); splats(10, 'rgba(255,110,30,0.7)', 3); });
+  // 8 char (a smaller, hotter burn)
+  cell(8, () => burn(0.36, 5, 0.85));
   // 9 arcane (rune ring)
   cell(9, () => { x.strokeStyle = 'rgba(180,120,255,0.75)'; x.lineWidth = 3; x.beginPath(); x.arc(S / 2, S / 2, S * 0.38, 0, 7); x.stroke(); x.lineWidth = 2; x.beginPath(); x.arc(S / 2, S / 2, S * 0.28, 0, 7); x.stroke(); for (let k = 0; k < 8; k++) { const a = k / 8 * 6.28; x.beginPath(); x.moveTo(S / 2 + Math.cos(a) * S * 0.28, S / 2 + Math.sin(a) * S * 0.28); x.lineTo(S / 2 + Math.cos(a + 0.4) * S * 0.38, S / 2 + Math.sin(a + 0.4) * S * 0.38); x.stroke(); } });
   // 10 nature (flattened leaves)

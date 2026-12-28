@@ -22,6 +22,7 @@ export function openMenu(app) {
         ${play ? row('resume', 'play', 'Back to the claim') : ''}
         ${play ? row('hq', 'hq', 'HQ and upgrades') + row('map', 'map', 'The map') : ''}
         ${play ? row('recall', 'winch', 'Winch the machine home', `<em>${lost ? 'free' : `${fmt(Math.min(app.tuning.recallCost, S.hq.credits))} credits`}</em>`) : ''}
+        ${row('board', 'trophy', 'Leaderboards')}
         ${row('help', 'help', 'How to play')}
         ${row('settings', 'settings', 'Settings')}
         ${row('news', 'news', "What's new", `<i class="dh-dot" ${app.unread ? '' : 'hidden'}></i>`)}
@@ -78,7 +79,9 @@ export function openSettings(app) {
         <section class="dh-set"><h3>Mood drone</h3>${seg('music', [false, true], NAMES.onoff)}<p class="dh-dim">A low chord under the game that changes with the layer.</p></section>
         <section class="dh-set"><h3>Graphics</h3><p class="dh-dim">${NAMES.quality[s.quality]}${s.quality === 'auto' ? `: ${NAMES.quality[q]} on this device` : ''}. ${s.quality === 'custom' ? 'Your own switches.' : QUALITY_NOTES[q] || ''}</p><button type="button" class="dh-wide-btn" data-gfx>${icon('settings', 18)}<span>Graphics settings</span></button></section>
         <section class="dh-set"><h3>Screen shake</h3>${seg('shake', [false, true], NAMES.onoff)}<p class="dh-dim">When gravel falls, a charge goes off or the machine lands hard.</p></section>
-        <section class="dh-set"><h3>Button hints</h3>${seg('hints', [false, true], NAMES.onoff)}<p class="dh-dim">The key or controller button on each button.</p></section>`;
+        <section class="dh-set"><h3>Button hints</h3>${seg('hints', [false, true], NAMES.onoff)}<p class="dh-dim">The key or controller button on each button.</p></section>
+        <section class="dh-set" data-lbset></section>`;
+      app.lbui?.mountSettings(body.querySelector('[data-lbset]'));        // the leaderboard: join / leave, name, remove my scores (Leaderboard Kit)
       body.onclick = e => {
         if (e.target.closest('[data-gfx]')) { openGraphics(app); return; }
         const b = e.target.closest('[data-set]'); if (!b) return;

@@ -1,6 +1,7 @@
 /* Leaderboard Kit — the board screen, the corner prompt, the name window, the Settings part, Privacy & data.
    Drawn from the UI Kit's variables (--uk-*), so each game's theme carries over; a game may also set
-   --lb-accent / --lb-accent-ink (defaults: its --uk-accent), --lb-head (its heading font) and --lb-verified. */
+   --lb-accent / --lb-accent-ink (defaults: its --uk-accent), --lb-head (its heading font) and --lb-verified; the prompt
+   keeps --lb-prompt-top / --lb-prompt-bottom from the screen edge (a game sets them below its top bar). */
 :root { --lb-accent: var(--uk-accent, #e2aa4c); --lb-accent-ink: var(--uk-accent-ink, #1b1408); --lb-head: var(--uk-head, var(--uk-font, system-ui, sans-serif)); --lb-verified: #5fc8ff; }
 
 /* ---- shared bits */
@@ -72,16 +73,17 @@
   box-shadow: 0 10px 30px rgba(0, 0, 0, .45); font: 14px/1.35 var(--uk-font, system-ui); opacity: 0; transform: translateY(14px); transition: opacity .22s, transform .22s; }
 .lb-prompt.lb-in { opacity: 1; transform: none; }
 .lb-prompt.lb-out { opacity: 0; transform: translateY(14px); pointer-events: none !important; }
-.lb-at-bottom-right { right: calc(12px + env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom)); }
-.lb-at-bottom-left { left: calc(12px + env(safe-area-inset-left)); bottom: calc(12px + env(safe-area-inset-bottom)); }
-.lb-at-top-right { right: calc(12px + env(safe-area-inset-right)); top: calc(12px + env(safe-area-inset-top)); }
-.lb-at-top-left { left: calc(12px + env(safe-area-inset-left)); top: calc(12px + env(safe-area-inset-top)); }
+.lb-at-bottom-right { right: calc(12px + env(safe-area-inset-right)); bottom: calc(var(--lb-prompt-bottom, 12px) + env(safe-area-inset-bottom)); }
+.lb-at-bottom-left { left: calc(12px + env(safe-area-inset-left)); bottom: calc(var(--lb-prompt-bottom, 12px) + env(safe-area-inset-bottom)); }
+.lb-at-top-right { right: calc(12px + env(safe-area-inset-right)); top: calc(var(--lb-prompt-top, 12px) + env(safe-area-inset-top)); }
+.lb-at-top-left { left: calc(12px + env(safe-area-inset-left)); top: calc(var(--lb-prompt-top, 12px) + env(safe-area-inset-top)); }
 .lb-at-top-right.lb-prompt, .lb-at-top-left.lb-prompt { transform: translateY(-14px); }
 .lb-at-top-right.lb-in, .lb-at-top-left.lb-in { transform: none; }
 .lb-prompt-top { display: flex; gap: 10px; align-items: flex-start; }
 .lb-prompt-top > svg { color: var(--lb-accent); margin-top: 1px; }
 .lb-prompt-top b { display: block; font: 600 16px var(--lb-head); }
 .lb-prompt-top span { display: block; color: var(--uk-dim, #a6adbb); font-size: 13.5px; }
+.lb-prompt-hint { margin: 6px 0 0 32px; color: var(--uk-dim, #a6adbb); font-size: 12.5px; }
 .lb-prompt-btns { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
 .lb-prompt-btns > span { flex: 1; }
 .lb-prompt-btns .lb-mini { min-height: 42px; }

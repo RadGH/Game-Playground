@@ -18,8 +18,12 @@ const FX = {
   dust: { n: 3200, box: 40, size: 0.8, colA: '#a8703e', colB: '#6e4a2a', wind: 11, rise: 0.5, opacity: 0.62, add: false },
   blizzard: { n: 4000, box: 34, size: 0.2, colA: '#ffffff', colB: '#dce8f8', wind: 14, rise: -3.2, opacity: 0.85, add: false },
   strange: { n: 700, box: 60, size: 0.28, colA: '#b98aff', colB: '#62f0d8', wind: 0.6, rise: 0.35, opacity: 0.9, add: true },
+  // C1: salt blown off the pans, ash drifting down, violet motes in the gloom
+  salt: { n: 2600, box: 40, size: 0.45, colA: '#fffaf0', colB: '#e2d8c0', wind: 12, rise: 0.4, opacity: 0.55, add: false },
+  ash: { n: 2400, box: 36, size: 0.32, colA: '#3a3432', colB: '#7a6e6a', wind: 1.6, rise: -1.1, opacity: 0.8, add: false },
+  gloom: { n: 900, box: 50, size: 0.3, colA: '#a07ae8', colB: '#5a3a9a', wind: 0.4, rise: 0.2, opacity: 0.8, add: true },
 };
-const GFX_OF = { dust: 'dust', blizzard: 'spindrift', strange: 'motes' };
+const GFX_OF = { dust: 'dust', blizzard: 'spindrift', strange: 'motes', salt: 'dust', ash: 'dust', gloom: 'motes' };
 
 export function createSky({ app, W }) {
   const { D } = app;
@@ -128,7 +132,7 @@ export function createSky({ app, W }) {
   }
 
   // ------------------------------------------------------------------ every frame
-  let tAcc = 0, slowT = 0;
+  let tAcc = 0, slowT = 0, lightK = 1;
   function frame(dt, hero, paused) {
     if (!paused) fw.clock += dt;
     const hour = hourOf(D, fw.clock);
@@ -137,14 +141,18 @@ export function createSky({ app, W }) {
     // the realm's sky follows the clock (its own clock runs at the same pace; a jump after a dungeon is set at once)
     wx.setClock(paused ? 0 : 86400 / (D.sky.day.minutes * 60));
     if (Math.abs(((wx.hours - hour + 36) % 24) - 12) > 0.1) wx.setTime(hour);
-    renderer.toneMappingExposure = baseExposure * (1 - 0.5 * dark);
+    // C1: a ring whose light never comes up all the way (the Gloamwood): a lower exposure and the lantern lit by day
+    const RL = D.sky.ringLight?.[ringId] || null;
+    lightK += ((RL?.light ?? 1) - lightK) * Math.min(1, dt * 0.6);
+    const lampK = Math.max(dark, RL ? (RL.lantern || 0) * (1 - lightK) / Math.max(0.01, 1 - RL.light) : 0);
+    renderer.toneMappingExposure = baseExposure * (1 - 0.5 * dark) * lightK;
     // the lantern: just above and in front of the hero's shoulder
     const hy = W.ground(hero.x, hero.z);
-    if (lantern) { lantern.position.set(hero.x + Math.sin(hero.facing || 0) * 0.4, hy + 2.1, hero.z + Math.cos(hero.facing || 0) * 0.4); lantern.intensity = 3.2 * dark; }
+    if (lantern) { lantern.position.set(hero.x + Math.sin(hero.facing || 0) * 0.4, hy + 2.1, hero.z + Math.cos(hero.facing || 0) * 0.4); lantern.intensity = 3.2 * lampK; }
     // the ground round you, lit by the lantern (the Realm Kit ground's hand light: cheap, always on at night)
-    W.view.look?.setHandLight?.(hero.x, hy + 2.1, hero.z, 15, dark > 0.02 ? '#ffc070' : null, 2.4 * dark);
+    W.view.look?.setHandLight?.(hero.x, hy + 2.1, hero.z, 15, lampK > 0.02 ? '#ffc070' : null, 2.4 * lampK);
     glow.position.set(hero.x + Math.sin(hero.facing || 0) * 0.45, hy + 1.6, hero.z + Math.cos(hero.facing || 0) * 0.45);
-    glow.material.opacity = 0.85 * dark;
+    glow.material.opacity = 0.85 * lampK;
     // towns: the near ones' lights, warm at night
     if ((slowT -= dt) <= 0) {
       slowT = 1;
@@ -182,7 +190,7 @@ export function createSky({ app, W }) {
 
   function weatherWords(w, ring) {
     const where = ring.name;
-    const k = { rain: `Rain sets in over ${where}.`, storm: `A thunderstorm breaks over ${where}.`, fog: `Fog rolls into ${where}.`, dust: `A dust storm sweeps across ${where}: monsters see less far.`, snow: `Snow falls on ${where}.`, blizzard: `A blizzard howls across ${where}: you can barely see.`, strange: `A strange light rises over ${where}.`, clear: `The sky clears over ${where}.`, cloudy: `Clouds gather over ${where}.` }[w.id] || `${w.label} over ${where}.`;
+    const k = { rain: `Rain sets in over ${where}.`, storm: `A thunderstorm breaks over ${where}.`, fog: `Fog rolls into ${where}.`, dust: `A dust storm sweeps across ${where}: monsters see less far.`, snow: `Snow falls on ${where}.`, blizzard: `A blizzard howls across ${where}: you can barely see.`, strange: `A strange light rises over ${where}.`, saltwind: `A salt wind blows across ${where}: monsters see less far.`, ashfall: `Ash falls over ${where}: monsters see less far.`, gloom: `The gloom thickens over ${where}: you can barely see.`, clear: `The sky clears over ${where}.`, cloudy: `Clouds gather over ${where}.` }[w.id] || `${w.label} over ${where}.`;
     return w.brings.length ? `${k} Other things come out in it.` : k;
   }
 

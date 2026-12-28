@@ -74,7 +74,7 @@ export async function createTownSystem(app, { W, P }) {
     .sort((a, b) => (b.start ? 1 : 0) - (a.start ? 1 : 0) || distanceOf(a.x, a.z, start) - distanceOf(b.x, b.z, start));
   const STYLES = await fetch(STYLES_URL).then(r => r.json());
   // F5: Hearthstead is planned at the tier the hero's projects have raised it to (js/client/homestead.js)
-  const tierOf = t => (t.start ? (fw.homestead?.tier || t.tier || 1) : t.tier ?? null);
+  const tierOf = t => (t.start ? (fw.homestead?.tier || t.tier || 1) : fw.outer?.[t.id]?.tier ?? t.tier ?? null);   // C1: outer towns grow too
   const plans = new Map(), posts = [];
   for (const t of towns) {
     let plan = null;
@@ -277,6 +277,9 @@ export async function createTownSystem(app, { W, P }) {
     get reach() { return reach; },
     place() { const h = P.hero; return placeOf({ towns, stones, lit: fw.lit }, h.x, h.z, D.wilds.waystones.useMetres); },
     townOf: id => towns.find(t => t.id === id) || null,
+    /** C1: a lit waystone within r m (its light eases the outer rings' troubles) · the town you stand in */
+    litStoneNear: (x, z, r) => stones.some(s => fw.lit.includes(s.id) && Math.hypot(s.x - x, s.z - z) < r),
+    townHere: (x, z) => townAt(towns, x, z, 0),
     homeTown() { return towns.find(t => t.id === fw.home) || home || null; },
     /** Where a fallen hero gets back up: the inn of the town they last rested in, else Hearthstead's. */
     respawnPoint() {

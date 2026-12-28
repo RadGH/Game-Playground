@@ -6,6 +6,7 @@
 //                                  chosen recipe's card (item level, rarity chances, what it needs), Make it
 //   openSteward(app, town)         Hearthstead's steward: claim the town, its tier, the next tier's projects (cost, what
 //                                  you carry toward it, Fund, the build's stage and time), what each opens
+//   openTownWorks(app, town)       C1: an outer town's works (at its innkeeper): its projects, the stations they opened
 //   openTrader(app, town)          sell materials, buy the first two tiers (Hearthstead tier 4)
 //   openChapel(app, town)          the blessing
 //   openCollection(app)            ☰ Collection: every biome set by ring, its pieces found, its 2 / 4 piece bonuses
@@ -20,8 +21,8 @@ import { powerLine } from '../../../oathwild/js/rules/uniques.js';
 import { canWear } from '../../../oathwild/js/rules/proficiency.js';
 import { slotFor } from '../../../oathwild/js/game/gear.js';
 import { KINDS, TIERS, matId, matOf, skillRows, gatherState, countOf } from '../rules/gather.js';
-import { recipesAt, recipeOf, craftRefusal, craft, craftLevel, goldFor, rarityWeights, beltState, potionOf, potionId, craftState, tierBands } from '../rules/craft.js';
-import { homeState, claim, projectsOf, projectRow, fund, fundRefusal, tierInfo, topTier, opened, bless, blessed } from '../rules/homestead.js';
+import { recipesAt, recipeOf, craftRefusal, craft, craftLevel, goldFor, rarityWeights, beltState, potionOf, potionId, craftState, tierBands, craftSkill, craftSkillRows, skillBonus } from '../rules/craft.js';
+import { homeState, claim, projectsOf, projectRow, fund, fundRefusal, tierInfo, topTier, opened, bless, blessed, outerView } from '../rules/homestead.js';
 import { collectionRows } from '../rules/sets.js';
 import { choices, cleanRecipe, numbersOf, craftSpell, craftRefusal as spellRefusal, goldOf, craftedState, SLOT_IDS, autoName } from '../rules/spellcraft.js';
 import { setLoadoutSlot, effectiveLoadout } from '../rules/trainers.js';
@@ -68,6 +69,9 @@ export function openMaterials(app) {
       const skills = skillRows(D, fw).map(s => `<li class="fw-gskill">${icon(s.icon, 24)}<div><b>${esc(s.name)} <span class="fw-lv">${fmt(s.level)}</span></b>
         <div class="fw-bar fw-sbar"><i style="width:${s.need ? Math.round(s.into / s.need * 100) : 100}%"></i></div>
         <small>${esc(s.verb)}: ${fmt(s.hits)} blow${s.hits === 1 ? '' : 's'} a node · +${fmt(s.bonus)}% a piece more${s.up ? ` · ${fmt(Math.round(s.up * 100))}% a piece of the next tier` : ''}</small></div></li>`).join('');
+      const crafts = craftSkillRows(D, fw).map(s => `<li class="fw-gskill">${icon(D.crafting.stations[s.station].icon, 24)}<div><b>${esc(s.name)} <span class="fw-lv">${fmt(s.level)}</span></b>
+        <div class="fw-bar fw-sbar"><i style="width:${s.need ? Math.round(s.into / s.need * 100) : 100}%"></i></div>
+        <small>${esc(s.stationName)}: ${esc(skillWords(app, s.level))}</small></div></li>`).join('');
       const table = KINDS.map(k => {
         const cells = Array.from({ length: TIERS }, (_, t) => mats[matId(k, t)] ? chip(app, k, t) : '').filter(Boolean).join('');
         return `<li><h4>${icon(KIND_ICON[k], 18)} ${esc(D.gather.kinds[k].name)} <span class="fw-dim">${fmt(countOf(fw, k))}</span></h4><div class="fw-matrow">${cells || `<span class="fw-dim">None yet: ${esc(k === 'wood' ? 'Attack a tree.' : k === 'hide' ? 'Attack a beaten beast.' : 'Attack a node on the land.')}</span>`}</div></li>`;
@@ -75,6 +79,7 @@ export function openMaterials(app) {
       const belt = ['healing', 'mana', 'swiftness'].map(k => { const n = Object.entries(B.potions).filter(([id]) => id.startsWith(k)).reduce((s, [, v]) => s + v, 0); return `<button type="button" aria-pressed="${B.pick === k}" data-pick="${k}">${icon('flask', 16)} ${esc(D.crafting.potions[k].name)} <b>${fmt(n)}</b></button>`; }).join('');
       body.innerHTML = `<div class="fw-mats">
         <section><h3 class="fw-h">Gathering</h3><ul class="fw-gskills">${skills}</ul></section>
+        <section><h3 class="fw-h">Crafting</h3><ul class="fw-gskills">${crafts}</ul><p class="fw-dim">Each thing you make raises its station's skill: better chances of rare and legendary pieces, higher quality, a few item levels more.</p></section>
         <section><h3 class="fw-h">On your belt</h3><div class="fw-seg fw-beltpick">${belt}</div><p class="fw-dim">The flask by your frame drinks it (1 on the keyboard, up on a controller).</p></section>
         <section><h3 class="fw-h">You carry</h3><ul class="fw-matlist">${table}</ul></section></div>`;
       body.onclick = e => { const b = e.target.closest('[data-pick]'); if (!b) return; B.pick = b.dataset.pick; app.hud.beltChanged?.(); app.windows.find('materials')?.render(); };
@@ -108,7 +113,7 @@ export function openStation(app, station, town) {
         const why = craftRefusal(rules, D, char, r.id, st.tier, stations), gold = goldFor(D, st.tier);
         let what = '';
         if (r.base) {
-          const lv = craftLevel(D, D.T, st.tier, char.level), w = rarityWeights(D, st.tier), tot = Object.values(w).reduce((s, v) => s + v, 0);
+          const sk0 = craftSkill(D, fw, station), lv = Math.min(tierBands(D, D.T)[st.tier][1], craftLevel(D, D.T, st.tier, char.level) + skillBonus(D, sk0.level).ilvl), w = rarityWeights(D, st.tier, sk0.level), tot = Object.values(w).reduce((s, v) => s + v, 0);
           const s = sampleOf(app, r.base); let wearNote = '';
           try { const ok = s.it && canWear(rules, char, s.it, { slot: slotFor(s.it, char) }).ok; wearNote = ok ? 'Your class can wear it.' : 'Your class cannot wear this kind.'; } catch { wearNote = ''; }
           what = `<ul class="fw-rows"><li><span>Item level</span><b>${fmt(lv)}</b></li><li><span>Rarity</span><b>${Object.entries(w).map(([k, v]) => `${RARITY_NAME[k]} ${pct(v / tot)}`).join(' · ')}</b></li></ul><p class="fw-dim">${esc(wearNote)} ${esc(tierName(app, st.tier))} materials make item levels ${esc(levelBand(app, st.tier))}.</p>`;
@@ -118,7 +123,7 @@ export function openStation(app, station, town) {
           what = `<p>${esc(fx)}</p><p class="fw-dim">Makes ${fmt(r.makes || 1)}. You carry ${fmt(beltState(fw).potions[p.id] || 0)} of the ${fmt(D.crafting.potions.max)} the belt holds.</p>`;
         } else if (r.travel) {
           const T = D.crafting.travel[r.travel], have = craftState(fw).travel[r.travel];
-          what = `<p>${esc(T.about)} ${Object.entries(T.adds).map(([k, v]) => `${esc(TRAVEL_WORD[k] || k)} ${v > 0 ? '+' : ''}${fmt(v * (st.tier + 1), { decimals: 2 })}`).join(', ')}.</p><p class="fw-dim">${have != null ? `You have ${esc(tierName(app, have).toLowerCase())} ${esc(T.name.toLowerCase())} now.` : 'Kept for good: it works for every class.'}</p>`;
+          what = `<p>${esc(T.about)} ${Object.entries(T.adds).map(([k, v]) => /Ward$/.test(k) ? `${esc(TRAVEL_WORD[k] || k)} ${pct(Math.min(0.85, v * (st.tier + 1)))}` : `${esc(TRAVEL_WORD[k] || k)} ${v > 0 ? '+' : ''}${fmt(v * (st.tier + 1), { decimals: 2 })}`).join(', ')}.</p><p class="fw-dim">${have != null ? `You have ${esc(tierName(app, have).toLowerCase())} ${esc(T.name.toLowerCase())} now.` : 'Kept for good: it works for every class.'}</p>`;
         }
         card = `<article class="fw-card fw-craftcard"><header>${recipePic(app, r, 52)}<div><h3>${esc(tierName(app, st.tier))} ${esc(recipeTitle(app, r).toLowerCase())}</h3><p>${esc(S.name)} · ${esc(ringName(app, st.tier))} materials</p></div></header>
           ${what}<div class="fw-costs fw-costs-big">${Object.entries(r.cost).map(([k, n]) => chip(app, k, st.tier, n)).join('')}<span class="fw-mat fw-gold${(char.gold || 0) < gold ? ' fw-short' : ''}">${icon('coin', 16)}<b>${fmt(gold)}</b><small>gold</small></span></div>
@@ -127,6 +132,7 @@ export function openStation(app, station, town) {
       if (st.made) card = `${madeCard(app, st.made)}${card}`;
       body.innerHTML = `<div class="fw-station">
         <p class="fw-say">${esc(S.about)}</p>
+        ${(() => { const k = craftSkill(D, fw, station); return `<p class="fw-skillline">${icon(S.icon, 16)} <b>${esc(k.name)} ${fmt(k.level)}</b> <span class="fw-dim">${esc(skillWords(app, k.level))}</span></p>`; })()}
         <section><h3 class="fw-h">Materials <span class="fw-dim">${fmt(char.gold || 0)} gold</span></h3><div class="fw-seg fw-tiers">${tiers}</div></section>
         ${groups.length > 1 ? `<div class="fw-seg fw-groups">${groups.map(g => `<button type="button" aria-pressed="${g.group === G.group}" data-group="${g.group}">${esc(g.name)}</button>`).join('')}</div>` : ''}
         <div class="fw-craftgrid"><div class="fw-recipes">${list}</div><section class="fw-pick" data-pick>${card}</section></div></div>`;
@@ -139,6 +145,7 @@ export function openStation(app, station, town) {
           const res = craft(rules, D, D.T, char, st.recipe, st.tier, app.play.world.rng, stations);
           if (!res.ok) { app.toast(res.why, 'bad', 2600); return; }
           st.made = res; app.cue('equip'); app.onCrafted?.(res);
+          if (res.skill?.up) app.toast(`${res.skill.name} ${res.skill.level}: better pieces from now on.`, 'good', 2600);
           if (res.travel) app.play?.travel?.refreshStats?.();
           app.save?.();
         } else if (b.dataset.bagopen != null) { app.windows.find('station')?.close(); app.bag.open(b.dataset.bagopen); return; }
@@ -147,7 +154,7 @@ export function openStation(app, station, town) {
     },
   });
 }
-const TRAVEL_WORD = { glideSink: 'Fall while gliding (m/s)', climbStamina: 'Climbing stamina (s)', swimSpeed: 'Swimming speed', breath: 'Breath (s)', rideSpeed: 'Riding speed' };
+const TRAVEL_WORD = { glideSink: 'Fall while gliding (m/s)', climbStamina: 'Climbing stamina (s)', swimSpeed: 'Swimming speed', breath: 'Breath (s)', rideSpeed: 'Riding speed', glareWard: 'Thirst builds slower by', heatWard: 'Heat builds slower by', gloomWard: 'Dread builds slower by' };
 function levelBand(app, t) { const [lo, hi] = tierBands(app.D, app.D.T)[t]; return Number.isFinite(hi) ? `${fmt(lo)} to ${fmt(hi)}` : `${fmt(lo)} and up`; }
 function madeCard(app, res) {
   if (res.item) {
@@ -204,6 +211,55 @@ export function openSteward(app, town) {
         app.windows.find('steward')?.render();
       };
       clearTimeout(app._stewardT); app._stewardT = setTimeout(() => { if (app.windows.find('steward')) app.windows.find('steward').render(); }, 2000);
+    },
+  });
+}
+
+/** C1: what a crafting skill level gives, in a few words. */
+function skillWords(app, level) {
+  const B = skillBonus(app.D, level);
+  if (level <= 1) return 'Make things to get better at it.';
+  return ['better odds of rare and legendary pieces', B.ilvl ? `+${fmt(B.ilvl)} item level${B.ilvl === 1 ? '' : 's'}` : '', B.brew ? `${fmt(B.brew)} more a brew` : ''].filter(Boolean).join(' · ');
+}
+
+// ------------------------------------------------------------------ C1: an outer town's works
+export function openTownWorks(app, town) {
+  return app.windows.open({
+    id: 'works', title: `${town.name}: town works`, size: 'wide', cls: 'fw-stewardwin',
+    render(body) {
+      const { D } = app, char = app.char, fw = char.fw, now = Date.now();
+      const v = outerView(D, fw, town);
+      if (!v) { body.innerHTML = '<p class="fw-dim">This town has nothing to build.</p>'; return; }
+      const h = v.ofw.homestead, D2 = v.D2, T = tierInfo(D2, h.tier);
+      const steps = D2.homestead.tiers.filter(t => t.tier >= (town.tier || 1)).map(t => `<li class="${t.tier <= h.tier ? 'fw-on' : ''}${t.tier === h.tier + 1 ? ' fw-next' : ''}"><b>${fmt(t.tier)}</b><span>${esc(t.name)}</span></li>`).join('');
+      const STAGES = ['Not started', 'Staked out', 'Foundation', 'Frame and scaffold', 'Walls', 'Finished'];
+      const list = h.tier >= v.top ? '' : projectsOf(D2, h.tier + 1).map(p => {
+        const r = projectRow(D2, v.ofw, p, now), why = r.done || r.building ? null : fundRefusal(D2, v.ofw, char, p.id);
+        const costs = Object.entries(p.cost).map(([k, n]) => { const paid = r.paid[k] || 0, carry = countOf(fw, k, r.minTier); return `<span class="fw-mat fw-mat-${k}${paid >= n ? ' fw-paid' : carry + paid < n ? ' fw-short' : ''}">${icon(KIND_ICON[k], 16)}<b>${fmt(paid)} / ${fmt(n)}</b><small>${esc(D.gather.kinds[k].name.toLowerCase())}${r.minTier ? `, ${esc(tierName(app, r.minTier).toLowerCase())}+` : ''} · you carry ${fmt(carry)}</small></span>`; }).join('');
+        const state = r.done ? `<p class="fw-ok">${icon('check', 16)} Finished</p>` : r.building ? `<div class="fw-build"><div class="fw-bar fw-sbar"><i style="width:${Math.round(r.stage / 5 * 100)}%"></i></div><small>${esc(STAGES[r.stage])} · ready in ${fmt(r.secondsLeft)} s</small></div>` : `<div class="fw-bar fw-sbar"><i style="width:${Math.round(r.share * 100)}%"></i></div>`;
+        return `<li class="fw-project${r.done ? ' fw-done' : ''}"><header>${icon('project', 26)}<div><b>${esc(p.name)}</b><small>${esc(p.gives)}</small></div></header>
+          ${r.done || r.building ? '' : `<div class="fw-costs">${costs}<span class="fw-mat fw-gold${r.gold > (char.gold || 0) ? ' fw-short' : ''}">${icon('coin', 16)}<b>${fmt(r.goldAll - r.gold)} / ${fmt(r.goldAll)}</b><small>gold</small></span></div>`}
+          ${state}${r.done || r.building ? '' : `<button type="button" class="uk-btn${why ? '' : ' fw-main'}" data-fund="${esc(p.id)}" ${why ? 'disabled' : ''}>${icon('project', 16)} Give what I carry</button>${why ? `<p class="fw-why">${esc(why)}</p>` : ''}`}</li>`;
+      }).join('');
+      const st = (app.homestead?.stations(town) || ['forge']);
+      body.innerHTML = `<div class="fw-steward"><p class="fw-say">${h.tier >= v.top ? `${esc(town.name)} has all it needs, thanks to you.` : `The innkeeper keeps the town's plans. ${esc(town.name)} is a ${esc(T.name.toLowerCase())}; help it grow and its workshops are yours to use.`}</p>
+        <ol class="fw-tiersteps">${steps}</ol>
+        ${list ? `<section><h3 class="fw-h">Projects <span class="fw-dim">${fmt(char.gold || 0)} gold</span></h3><ul class="fw-projects">${list}</ul><p class="fw-dim">Materials of any tier at or above the one shown count. Paid in full, the builders take about a minute.</p></section>` : ''}
+        <section><h3 class="fw-h">Work here</h3><div class="fw-seg fw-groups">${st.map(k => `<button type="button" data-station="${k}">${icon(D.crafting.stations[k].icon, 16)} ${esc(D.crafting.stations[k].name)}</button>`).join('')}</div></section></div>`;
+      body.onclick = e => {
+        const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.station) { app.windows.find('works')?.close(); app.openStation?.(b.dataset.station, town); return; }
+        if (b.dataset.fund) {
+          const r = fund(D2, v.ofw, char, b.dataset.fund, Date.now());
+          if (!r.ok) { app.toast(r.why, 'bad', 2600); return; }
+          const parts = Object.entries(r.paid).map(([k, n]) => `${fmt(n)} ${D.gather.kinds[k].name.toLowerCase()}`);
+          if (r.gold) parts.push(`${fmt(r.gold)} gold`);
+          app.toast(r.started ? 'Paid in full: the builders start now.' : `You gave ${parts.join(', ')}.`, 'good', 2600);
+          app.cue(r.started ? 'levelup' : 'pickup.normal'); app.homestead?.refreshOuter?.(); app.save?.();
+        }
+        app.windows.find('works')?.render();
+      };
+      clearTimeout(app._worksT); app._worksT = setTimeout(() => { if (app.windows.find('works')) app.windows.find('works').render(); }, 2000);
     },
   });
 }

@@ -122,7 +122,7 @@ test('dungeons: entrances spread through the rings, themed by ring, at the groun
   assert.deepEqual(sitesOf(D, T, 11, { start, ground, water, towns }), S, 'same world, same entrances');
   const want = Object.values(D.dungeons.rings).reduce((s, r) => s + r.count, 0);
   assert.equal(S.length, want, 'every entrance placed');
-  const theme = { greenfold: 'sunken-keep', deepwood: 'glowroot-caverns', redbreaks: 'ashfang-lair', highcold: 'hoarfrost-barrow', farwilds: 'sunken-keep' };
+  const theme = { greenfold: 'sunken-keep', deepwood: 'glowroot-caverns', redbreaks: 'ashfang-lair', highcold: 'hoarfrost-barrow', farwilds: 'sunken-keep', saltbarrens: 'salt-tomb', ashen: 'fire-deep', gloamwood: 'gloom-hollows' };
   for (const s of S) {
     assert.equal(s.theme, theme[s.ring], `${s.id} theme`);
     const d = Math.hypot(s.x - start[0], s.z - start[1]);

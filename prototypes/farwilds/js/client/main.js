@@ -28,6 +28,9 @@ import { createHero, classGroups, loadoutOf, gainXp } from '../rules/hero.js';
 import { packSave, unpackSave } from '../rules/save.js';
 import { STAGES as RK_STAGES } from '../../../../realmkit/js/view.js';
 import { createWorld } from './world.js';
+import { createHazard } from './hazard.js';
+import { wardCount } from '../rules/hazards.js';
+import { createBoards } from './boards.js';
 import { startPlay } from './play.js';
 import { createHud } from './hud.js';
 import { createBag } from './bag.js';
@@ -123,6 +126,10 @@ app.hud = createHud(app);
 app.hud.show(false);
 app.bag = createBag(app);
 news.onUnread(n => app.hud.newsDot(n > 0));
+// C1: the bounty-board leaderboard (Leaderboard Kit: nothing goes up until the player joins)
+app.playedSeconds = () => (app.playedBase || 0) + (performance.now() - (app.sessionStart || performance.now())) / 1000;
+app.mapOpen = () => mapOpen;
+queueMicrotask(() => { try { app.boards = createBoards(app); } catch (e) { console.warn('[farwilds] leaderboard', e?.message || e); } });
 const reporter = createReporter({ game: 'farwilds', context: () => ({ mode: app.mode, play: app.play?.state() || null, quality, device: app.controls.state.device, settings }) });
 app.report = () => openReport({ reporter, open: o => windows.open(o) });
 app.lagReport = () => openLagReport({ reporter, lag: app.lag, open: o => windows.open(o), renderer: app.world?.view.renderer || null, settings: () => ({ quality, ...settings }),
@@ -145,14 +152,20 @@ function applyGfx() {
 
 // ------------------------------------------------------------------ the save
 let lastSave = 0;
+const FELLED_KEEP = 800;
+// C1: the land grew (a 20 km realm with three rings past the Far Wilds): a hero saved on the older land wakes in Hearthstead
+const LAND_V = 'c1-20km';
 app.save = () => {
   const P = app.play, c = app.char; if (!c || !P) return;
   const prev = loadSave();
   const secs = (prev?.seconds || 0) + (performance.now() - (app.sessionStart || performance.now())) / 1000;
-  app.sessionStart = performance.now();
+  app.sessionStart = performance.now(); app.playedBase = secs;
   store.set(PROFILE_KEY, app.profile);
+  app.boards?.flush();
   // (F3: inside a dungeon you are saved at its door: a page opened again wakes you outside it)
   const at = app.dungeons?.returnAt?.() || [P.hero.x, P.hero.z];
+  // C1: the trees you felled are kept (the newest FELLED_KEEP; older ones grow back)
+  try { const j = app.world?.view?.edits?.toJSON?.(); if (j) { if (j.trees.length > FELLED_KEEP) j.trees = j.trees.sort((a, b) => (b[6] || 0) - (a[6] || 0)).slice(0, FELLED_KEEP); c.fw.felled = j; } } catch { /* the kit's list only */ }
   store.set(SAVE_KEY, packSave({ char: c, seed: app.seed, at, cleared: P.S.cleared, playedAt: Date.now(), seconds: secs }));
   lastSave = performance.now();
 };
@@ -287,7 +300,13 @@ async function enter(char, s) {
   loadCard(`${char.name}, ${rules.data.classes.classes[char.fw.cls]?.name || ''}`, 'Shaping the land', 0.05);
   const STAGE_P = { fields: 0.12, layout: 0.18, uplift: 0.26, erosion: 0.36, water: 0.44, carve: 0.5, features: 0.54, networks: 0.6, ground: 0.68, traveller: 0.7 };
   try {
-    const W = await createWorld({ canvas, seed: s.seed, D, quality, onStage: k => say(RK_STAGES[k], STAGE_P[k]),
+    let landNote = null;
+    if (char.fw.land !== LAND_V) {
+      if (s.at && char.fw.lit) landNote = 'The land has grown: three new lands lie past the Far Wilds, and the old roads have moved. You wake in Hearthstead.';
+      if (char.fw.land || char.fw.lit) { s.at = null; char.fw.felled = null; if (char.fw.travel) char.fw.travel.boats = {}; }
+      char.fw.land = LAND_V;
+    }
+    const W = await createWorld({ canvas, seed: s.seed, D, quality, treeEdits: char.fw.felled || null, onStage: k => say(RK_STAGES[k], STAGE_P[k]),
       onMapGo: go => { if (go === 'map') toggleMap(true); }, onMapClose: () => toggleMap(false) });
     app.world = W;
     app.realmKids = [...W.view.scene.children];        // F3: what a dungeon hides while you are inside (the realm's own drawing)
@@ -295,6 +314,7 @@ async function enter(char, s) {
     // a hero saved before F1 (no waystones lit yet) wakes in Hearthstead: the world gained towns and roads since, so the
     // old spot may now be under a house or a road cutting
     if (s.at && !char.fw.lit) { s.at = null; app.toastLater = "The land has changed: new towns stand in the wilds. You wake in Hearthstead."; }
+    if (landNote) app.toastLater = landNote;
     const at = s.at || W.start;
     W.placeAt(at[0], at[1]);
     await W.view.ready;
@@ -309,6 +329,7 @@ async function enter(char, s) {
     await app.town.warm();
     // F5: Hearthstead at its tier and its building sites; gathering on the land (its nodes made behind this card)
     app.homestead = createHomestead({ app, P, W, TS: app.town });
+    app.hazard = createHazard({ app });       // C1: the outer rings' trouble (thirst, heat, dread)
     P.gather = createGathering({ app, P, W });
     say('Turning the sky', 0.86);
     app.sky = createSky({ app, W });
@@ -317,7 +338,7 @@ async function enter(char, s) {
     app.dungeons = await createDungeons({ app, P, W });
     await app.dungeons.warm();
     await P.prepare(say);
-    app.sessionStart = performance.now();
+    app.sessionStart = performance.now(); app.playedBase = s.seconds || 0;
     screens.innerHTML = '';
     setMode('play');
     app.hud.show(true);
@@ -357,12 +378,14 @@ function checkAch() {
   store.set(PROFILE_KEY, app.profile);
 }
 const allBoards = () => (app.town?.towns || []).filter(t => app.char?.fw.boards?.[t.id]).map(t => ({ t, B: boardOf(app.char.fw, t.id), jobs: app.town.jobsOf(t) }));
-app.onKill = ({ def, id, unit }) => {
+app.onKill = ({ def, id, unit, level }) => {
   bump(app.profile, 'kills');
+  const deeds = (app.char.fw.deeds ||= { bounties: 0, dragons: 0 });
+  if (level > 0) app.boards?.note('monster-level', level);
   app.play?.travel?.onKill(unit, unit ? { x: unit.x, z: unit.z } : null);
   app.play?.gather?.onKill(unit);
   const spec = app.town?.specialDown(id) || (unit?.fwSpecial ? { kind: unit.fwSpecial, job: unit.fwKey } : null);
-  if (spec?.kind === 'dragon') { bump(app.profile, D.wilds.dragon.stat || 'dragons'); if (spec.key !== 'dragon') bump(app.profile, 'oldDragons'); app.toast(`${(spec.name || D.wilds.dragon.name).split(',')[0]} falls!`, 'good', 3600); }
+  if (spec?.kind === 'dragon') { deeds.dragons++; app.boards?.note('dragons', deeds.dragons, true); bump(app.profile, D.wilds.dragon.stat || 'dragons'); if (spec.key !== 'dragon') bump(app.profile, 'oldDragons'); app.toast(`${(spec.name || D.wilds.dragon.name).split(',')[0]} falls!`, 'good', 3600); }
   // F3: elites, the night
   if (unit?.fwProps) bump(app.profile, 'eliteKills');
   if (unit?.fwNight) bump(app.profile, 'nightKills');
@@ -383,10 +406,10 @@ app.onPackCleared = id => {
 app.onWaystoneLit = (stone, n) => { reach(app.profile, 'waystones', n); app.toast(`${stone.name} is lit. Travel here from any lit waystone.`, 'good', 3400); app.cue('levelup'); checkAch(); app.save(); };
 app.onTownVisited = (t, n) => { reach(app.profile, 'towns', n); checkAch(); };
 app.onTownEntered = t => { if (!t.start || app.char.fw.visited.length > 1) app.toast(`${t.name}: trainers, a smith, an inn and a bounty board.`, '', 3200); };
-app.onBounty = () => { bump(app.profile, 'bounties'); finishQuest(app.profile, 'first_bounty_board'); checkAch(); };
+app.onBounty = () => { const deeds = (app.char.fw.deeds ||= { bounties: 0, dragons: 0 }); deeds.bounties++; app.boards?.note('bounties', deeds.bounties, true); bump(app.profile, 'bounties'); finishQuest(app.profile, 'first_bounty_board'); checkAch(); };
 app.bumpStat = (k, n) => bump(app.profile, k, n);
 app.onTamed = () => { bump(app.profile, 'tamed'); checkAch(); };
-app.onArtifact = n => { reach(app.profile, 'artifacts', n); checkAch(); };
+app.onArtifact = n => { reach(app.profile, 'artifacts', n); reach(app.profile, 'wards', wardCount(D, app.char.fw)); checkAch(); };
 app.onTalent = () => { bump(app.profile, 'talents'); checkAch(); };
 app.classChanged = () => { app.play?.classChanged(); reach(app.profile, 'classes', knownClasses(app.char).length); checkAch(); app.bag?.refresh?.(); app.save(); };
 app.openPost = (post, town) => {
@@ -405,7 +428,8 @@ app.openStation = (station, town) => openStation(app, station, town);
 app.openSpellcraft = town => openSpellcraft(app, town);
 app.craftedVariants = () => { const list = craftedState(app.char?.fw || {}).list, ids = SLOT_IDS(D), out = {}; ids.forEach((id, k) => { if (list[k]) out[id] = variantOf(D, list[k]); }); return out; };
 app.onGathered = () => { bump(app.profile, 'gathered'); checkAch(); };
-app.onCrafted = () => { bump(app.profile, 'crafted'); checkAch(); };
+app.onCrafted = res => { bump(app.profile, 'crafted'); if (res?.skill) reach(app.profile, 'craftSkill', res.skill.level); reach(app.profile, 'wards', wardCount(D, app.char.fw)); checkAch(); };
+app.onOuterProjectDone = () => { bump(app.profile, 'outerProjects'); checkAch(); app.save(); };
 app.onProjectDone = () => { bump(app.profile, 'projects'); checkAch(); app.save(); };
 app.onTownRose = tier => { reach(app.profile, 'hometier', tier); checkAch(); app.save(); };
 app.onClaimed = () => { reach(app.profile, 'hometier', homeState(app.char.fw).tier); checkAch(); };
@@ -441,7 +465,9 @@ function f1Tick(dt) {
     f1T = 0.5;
     const before = JSON.stringify(app.profile.stats);
     reach(app.profile, 'level', app.char.level);
-    reach(app.profile, 'ring', ringAt(D, distanceOf(P.hero.x, P.hero.z, P.start)).index);
+    const dHome = distanceOf(P.hero.x, P.hero.z, P.start), ringI = ringAt(D, dHome).index;
+    reach(app.profile, 'ring', ringI);
+    if (!app.dungeons?.inside) { app.char.fw.bestRing = Math.max(app.char.fw.bestRing || 0, ringI); if (dHome > (app.char.fw.boards?.farthest?.value || 0) + 25) app.boards?.note('farthest', dHome); }
     reach(app.profile, 'classes', knownClasses(app.char).length);
     if (JSON.stringify(app.profile.stats) !== before) checkAch();
     const list = [];
@@ -462,6 +488,7 @@ app.act = (act) => {
   else if (act === 'bag') { if (app.mode !== 'play') return; if (app.bag.isOpen()) windows.find('bag')?.close(); else app.bag.open(); }
   else if (act === 'map') toggleMap();
   else if (act === 'use') { if (app.mode === 'play' && !windows.count() && !app.busyOn) { if (app.dungeons?.inside) app.dungeons.use(); else app.town?.use(); } }
+  else if (act === 'leaderboard') { app.boards?.open(); }
   else if (act === 'achievements') { if (windows.find('achievements')) windows.find('achievements').close(); else openAchievements(app); }
   else if (act === 'loadout') { if (app.mode === 'play') openLoadout(app); }
   else if (act === 'skills') { if (app.mode === 'play') openSkills(app); }
@@ -504,6 +531,7 @@ function frame(now) {
     else if (!app.busyOn) {
       app.play.frame(fdt);
       if (!app.dungeons?.inside) { app.town?.update(fdt); f1Tick(fdt); app.dungeons?.frame(fdt); app.homestead?.frame(fdt); }
+      app.hazard?.frame(fdt);
     }
     if (app.sky && !mapOpen) app.sky.frame(fdt, app.play.hero, app.paused);
     app.lag?.mid();

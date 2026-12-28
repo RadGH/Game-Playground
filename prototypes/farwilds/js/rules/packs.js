@@ -57,6 +57,9 @@ export function packAt(D, T, seed, i, j, start, sky = null) {
   const members = kinds.map((e, k) => {
     const a = k * 2.399 + hash01(seed, i, j, 10 + k) * 0.6, r = k === 0 ? 0 : 2.2 + (k % 3) * 0.9;
     const lv = Math.max(1, L + (hash01(seed, i, j, 20 + k) < 0.25 ? 1 : hash01(seed, i, j, 30 + k) < 0.2 ? -1 : 0));
+    // C1: a ring's roster may name a Model Library recolour variant (its base monster's rules, its own name and colours)
+    const V = !e.wName && D.recolours?.[e.monster]?.monster ? D.recolours[e.monster] : null;
+    if (V) return { monster: V.monster, level: lv, at: [hx + Math.cos(a) * r, hz + Math.sin(a) * r], flees: !!e.flees, name: V.name, recolour: V.recolour || null, kind: e.monster };
     return { monster: e.monster, level: lv, at: [hx + Math.cos(a) * r, hz + Math.sin(a) * r], flees: !!e.flees, ...(e.wName ? { name: e.wName, recolour: e.recolour } : {}) };
   });
   // F3: the lead may come out as an elite with named properties (js/rules/elites.js; more often at night)

@@ -88,7 +88,8 @@ function rawLevels() { return JSON.parse(readFileSync(new URL('../../oathwild/da
 test('rings by distance; the level keeps rising past the last ring', () => {
   assert.equal(ringAt(D, 0).id, 'greenfold');
   assert.equal(ringAt(D, 2000).id, 'deepwood');
-  assert.equal(ringAt(D, 99999).id, 'farwilds');
+  assert.equal(ringAt(D, 6000).id, 'farwilds');
+  assert.equal(ringAt(D, 99999).id, D.bands.rings.at(-1).id);
   assert.equal(levelAt(T, 0), 1);
   assert.equal(levelAt(T, T.safeRadius), 1);
   assert.ok(levelAt(T, 3000) > levelAt(T, 1000));
@@ -97,7 +98,10 @@ test('rings by distance; the level keeps rising past the last ring', () => {
   assert.ok(levelAt({ ...T, metresPerLevel: T.metresPerLevel / 2 }, 2000) > levelAt(T, 2000));
   const b = realmBrief(D);
   assert.equal(b.zones.length, D.bands.rings.length);
-  assert.ok(b.zones.at(-1).only.includes('crystal-fields'));
+  assert.ok(b.zones.find(z => z.id === 'farwilds').only.includes('crystal-fields'));
+  // C1: the rings past the Far Wilds wear only their own lands
+  for (const id of ['saltbarrens', 'ashen', 'gloamwood']) assert.ok(b.zones.find(z => z.id === id).alone, id);
+  assert.ok(b.size >= 20000, 'the realm holds the new rings');
   assert.equal(b.start.name, 'Hearthstead');
 });
 
@@ -112,13 +116,14 @@ test('packs: same seed, same packs; none on the safe ground; the ring picks the 
   for (const p of a) {
     const ring = ringAt(D, distanceOf(p.home[0], p.home[1], start));
     for (const m of p.members) {
-      assert.ok(ring.roster.some(e => e.monster === m.monster), `${m.monster} lives in ${ring.id}`);
+      assert.ok(ring.roster.some(e => e.monster === m.monster || D.recolours[e.monster]?.monster === m.monster), `${m.monster} lives in ${ring.id}`);
       assert.ok(Math.abs(m.level - p.level) <= 1);
       assert.ok(rules.data.monsters.monsters[m.monster], `${m.monster} is an Oathwild monster`);
     }
   }
   // every roster monster is one of Oathwild's
-  for (const r of D.bands.rings) for (const e of r.roster) assert.ok(rules.data.monsters.monsters[e.monster], e.monster);
+  // (C1: or a Model Library recolour variant of one)
+  for (const r of D.bands.rings) for (const e of r.roster) assert.ok(rules.data.monsters.monsters[e.monster] || rules.data.monsters.monsters[D.recolours[e.monster]?.monster], e.monster);
   assert.ok(hash01(1, 2, 3) >= 0 && hash01(1, 2, 3) < 1);
 });
 

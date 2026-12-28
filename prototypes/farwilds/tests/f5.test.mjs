@@ -73,8 +73,9 @@ test('gathering: skills level by use (fewer blows, more pieces), yields, the sat
 
 test('crafting: every recipe at every tier, gear by Oathwild\'s item rules at the tier\'s levels, never plain; draughts and travel gear', () => {
   const bands = CR.tierBands(D, D.T);
-  assert.equal(bands.length, 5); assert.equal(bands[0][0], 1); assert.equal(bands[4][1], Infinity);
-  for (let i = 1; i < 5; i++) assert.equal(bands[i][0], bands[i - 1][1] + 1, 'the bands follow on');
+  const NB = D.bands.rings.length;     // C1: a tier per ring (8)
+  assert.equal(bands.length, NB); assert.equal(bands[0][0], 1); assert.equal(bands[NB - 1][1], Infinity);
+  for (let i = 1; i < NB; i++) assert.equal(bands[i][0], bands[i - 1][1] + 1, 'the bands follow on');
   const all = Object.keys(D.crafting.stations), rng = makeRng(11);
   let gear = 0;
   for (const tier of [0, 2, 4]) for (const r of D.crafting.recipes) {

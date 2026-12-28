@@ -62,7 +62,7 @@ test('artifacts: one per ring, on high dry ground, the same for the same world, 
     assert.ok(water(a.x, a.z) === null || water(a.x, a.z) < ground(a.x, a.z), `${a.id} on dry ground`);
     assert.equal(ringAt(D, distanceOf(a.x, a.z, START)).id, a.ring, `${a.id} in its ring`);
   }
-  const keys = new Set(Object.values(D.travel.skills).flatMap(s => Object.keys(s.gives)));
+  const keys = new Set([...Object.values(D.travel.skills).flatMap(s => Object.keys(s.gives)), ...Object.values(D.hazards.kinds).map(k => k.ward)]);   // C1: the outer rings' wards
   for (const a of D.travel.artifacts) for (const k of Object.keys(a.adds)) assert.ok(keys.has(k), `${a.id} adds ${k}`);
   const fw = hero().fw, before = travelStats(D, fw);
   assert.ok(takeArtifact(D, fw, 'feather').ok);

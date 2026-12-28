@@ -2,14 +2,17 @@
 // Danger comes from the distance to the start, never from a ring: a monster's level is 1 + (distance past the safe
 // ground) / metresPerLevel, with no cap, so the last ring keeps getting harder the further you go.
 //
-//   REALM_SIZE, START                       the realm (12 km square) and the start (its middle)
+//   REALM_SIZE, START                       the realm (20 km square since C1) and the start (its middle)
 //   realmBrief(D)                           Realm Kit's brief: the rings become its zones (which lands grow where)
 //   ringAt(D, d) / ringAtXZ(D, x, z)        the ring at a distance / a point → { id, name, about, from, to, index, … }
 //   distanceOf(x, z)                        metres from the start
 //   levelAt(T, d)                           the monster level at a distance (whole, ≥ 1)
 //   levelSpread(T, d)                       → [lo, hi] the levels a pack here may have (shown on the map / HUD)
 
-export const REALM_SIZE = 12288;
+// C1 (2026-12-28): 20 km (was 12 km) so the three rings past the Far Wilds fit inside it — about 10 km from the start
+// to each edge, 14 km to the corners. A realm over 12 km gets none of the Realm Kit's small-realm defaults, so
+// realmBrief gives them itself (~1 km lands, mostly land, town gaps, gate roads).
+export const REALM_SIZE = 20480;
 export const START = Object.freeze([REALM_SIZE / 2, REALM_SIZE / 2]);
 
 /** Metres from the start (the start village's middle once the realm is made; the realm's middle before that). */
@@ -39,7 +42,10 @@ export function levelSpread(T, d) { const L = levelAt(T, d); return [Math.max(1,
 export function realmBrief(D) {
   return {
     size: REALM_SIZE,
-    zones: D.bands.rings.map(r => ({ id: r.id, label: r.name, ...(r.to != null ? { to: r.to } : {}), provinces: [...r.provinces], ...(r.only ? { only: [...r.only] } : {}) })),
+    // the Realm Kit's small-realm defaults, given here (a realm over 12 km does not get them by itself)
+    regionSize: 1000, preset: 'inland', townGap: 1400, gateRoads: true,
+    // C1: a ring with `alone` wears only its own lands (the Far Wilds' crystal fields and glowroot do not reach past it)
+    zones: D.bands.rings.map(r => ({ id: r.id, label: r.name, ...(r.to != null ? { to: r.to } : {}), provinces: [...r.provinces], ...(r.only ? { only: [...r.only] } : {}), ...(r.alone ? { alone: true } : {}) })),
     calm: { r: [900, 2400] },
     // F1: `always` — Hearthstead stands on EVERY seed (a hilly middle is flattened for it: Realm Kit network.js)
     // F5: Hearthstead is the House Kit's hearth village, a hamlet (tier 1) that grows to tier 5 from the hero's projects

@@ -54,6 +54,7 @@ const P = {
   bless: '<path d="M12 3v18M7 8h10"/><circle cx="12" cy="8" r="6" stroke-dasharray="2 3"/>',
   skull: '<path d="M5 11a7 7 0 0 1 14 0v4h-2v4H7v-4H5z"/><circle cx="9.5" cy="11.5" r="1.5"/><circle cx="14.5" cy="11.5" r="1.5"/>',
 };
+export const hasIcon = id => Object.hasOwn(P, id);
 export function icon(id, size = 22) {
   return `<svg class="fw-ico" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[id] || P.skill}</svg>`;
 }

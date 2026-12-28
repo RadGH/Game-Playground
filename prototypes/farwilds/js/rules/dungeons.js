@@ -10,6 +10,9 @@
 //   trapOf(D, kind)                                       → { share, element, status?, rearm, delay }
 //   inTrap(hz, x, z, pad)                                 → is (x, z) inside a trap's footprint (turned by its facing)?
 //   dungeonLevelText(site)                                → "Level 14"
+//   briefOf(D, kit, theme)                                → the theme's brief: a kit theme, or (C1) one made from a kit theme
+//                                                            (data/dungeons.json themes: base + style + swap + rename)
+//   themeLine(D, theme)                                   → the map card's line
 import { ringAt, distanceOf, levelAt } from './bands.js';
 import { hash01 } from './packs.js';
 import { drySpot } from './waystones.js';
@@ -53,7 +56,7 @@ const siteSeed = (seed, site) => { let h = (seed * 2654435761) >>> 0; for (const
 
 /** The site's dungeon: its theme laid out and dressed by the Dungeon Kit; a seed that fails a kit check is passed over. */
 export function buildFor(D, kit, site, seed) {
-  const brief = kit.briefs[site.theme];
+  const brief = briefOf(D, kit, site.theme);
   if (!brief) throw new Error(`far wilds: no dungeon theme ${site.theme}`);
   const s0 = siteSeed(seed, site);
   let last = null, lastErr = null;
@@ -90,3 +93,20 @@ export function inTrap(hz, x, z, pad = 0.3) {
 }
 
 export const dungeonLevelText = site => `Level ${site.level}`;
+
+/** C1: the brief of a theme. A Dungeon Kit theme as it is, or one made from a kit theme: its colours changed, every
+ *  monster id swapped, its names changed (data/dungeons.json `themes`). Same theme, same brief (kept on the kit). */
+export function briefOf(D, kit, theme) {
+  if (kit.briefs[theme]) return kit.briefs[theme];
+  const V = DG(D).themes?.[theme];
+  if (!V || !kit.briefs[V.base]) return null;
+  const sw = V.swap || {}, rn = V.rename || {};
+  const fix = v => (typeof v === 'string' ? (Object.hasOwn(sw, v) ? sw[v] : Object.hasOwn(rn, v) ? rn[v] : v) : Array.isArray(v) ? v.map(fix) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'style' || k === '_doc' ? x : fix(x)])) : v);
+  const b = fix(structuredClone(kit.briefs[V.base]));
+  b.id = theme;
+  b.style = { ...(kit.briefs[V.base].style || {}), ...(V.style || {}) };
+  kit.briefs[theme] = b;
+  return b;
+}
+const LINES = { 'sunken-keep': 'A keep sunk into the ground: halls, cellars and crypts.', 'glowroot-caverns': 'Caves of glowing fungus and goblin digs.', 'ashfang-lair': 'A burnt valley and the lair of fire beasts.', 'hoarfrost-barrow': 'A chieftain\'s mound over ice caves.' };
+export const themeLine = (D, theme) => DG(D).themes?.[theme]?.line || LINES[theme] || '';

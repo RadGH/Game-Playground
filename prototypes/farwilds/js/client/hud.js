@@ -28,6 +28,7 @@ export function createHud(app) {
       <div class="fw-ult-row"><span>Ultimate</span><div class="fw-bar fw-ultbar"><i data-ultf></i></div></div>
       <div class="fw-where" data-where></div>
       <div class="fw-sky" data-sky></div>
+      <div class="fw-hz" data-hz hidden><span data-hzl></span><div class="fw-bar fw-hzbar"><i data-hzf></i></div></div>
     </div>
     <div class="fw-bossbar" data-boss hidden><b data-bossname></b><div class="fw-bbar"><i data-bossfill></i><span data-bossnotches></span></div><small data-bossphase></small></div>
     <div class="fw-track" data-track hidden></div>

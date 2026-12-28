@@ -13,7 +13,10 @@
 //   craftRefusal(rules, D, char, id, tier, stations) → why not, or null
 //   craft(rules, D, T, char, id, tier, rng, stations)  → { ok, item? | potion? | travel?, why? }
 //   goldFor(D, tier)                        → gold a recipe costs at a tier
-//   craftState(fw)                          → fw.craft { travel: { glider: tier }, made: n }
+//   craftState(fw)                          → fw.craft { travel: { glider: tier }, made: n, xp: { forge: n } }
+//   craftSkill(D, fw, station)              → { level, into, need, name } C1: the station's crafting skill
+//   gainCraft(D, fw, station, tier)         → { level, up }  after one thing made
+//   craftSkillRows(D, fw)                   → every station's skill (the Materials window)
 //   beltState(fw) / potionId / potionOf / drink(D, fw, hero, id, now) / beltBest(D, fw, kind)
 //   travelGearAdds(D, fw)                   → { glideSink: …, … } what crafted travel gear adds
 import { rollOwnAffixes } from '../../../oathwild/js/rules/item-affixes.js';
@@ -45,7 +48,30 @@ export function recipesAt(D, station) {
 /** stations a place offers: every town's smith is a forge; Hearthstead's finished projects open the rest there. */
 export function stationsOf(D, { smith = false, open = [] } = {}) { return [...new Set([...(smith ? ['forge'] : []), ...open])]; }
 
-export function craftState(fw) { const c = (fw.craft ||= {}); c.travel ||= {}; c.made ||= 0; return c; }
+export function craftState(fw) { const c = (fw.craft ||= {}); c.travel ||= {}; c.made ||= 0; c.xp ||= {}; return c; }
+
+// ------------------------------------------------------------------ C1: a crafting skill per station
+const SK = D => C(D).skill || { cap: 50, need: 30, xp: 12, xpTier: 6, rarePerLevel: 0, legendaryPerLevel: 0, qualityPerLevel: 0, ilvlPerLevels: 999, extraBrewEvery: 999, names: {} };
+/** XP needed in all to stand at level n (level 1 = 0). */
+const xpFor = (D, n) => Math.round(SK(D).need * Math.pow(Math.max(0, n - 1), 1.5));
+export function craftSkill(D, fw, station) {
+  const S = SK(D), xp = craftState(fw).xp[station] || 0;
+  let L = 1; while (L < S.cap && xp >= xpFor(D, L + 1)) L++;
+  const lo = xpFor(D, L), hi = L < S.cap ? xpFor(D, L + 1) : lo;
+  return { station, name: S.names?.[station] || station, level: L, into: xp - lo, need: hi - lo, xp, max: S.cap };
+}
+export function gainCraft(D, fw, station, tier) {
+  const before = craftSkill(D, fw, station).level, S = SK(D);
+  craftState(fw).xp[station] = (craftState(fw).xp[station] || 0) + S.xp + S.xpTier * Math.max(0, tier | 0);
+  const after = craftSkill(D, fw, station).level;
+  return { level: after, up: after > before };
+}
+export const craftSkillRows = (D, fw) => Object.keys(C(D).stations).map(st => ({ ...craftSkill(D, fw, st), station: st, stationName: C(D).stations[st].name }));
+/** What a skill level does to a piece: rarity and quality weights moved up, a few item levels inside the tier's band. */
+export function skillBonus(D, level) {
+  const S = SK(D), L = Math.max(0, (level || 1) - 1);
+  return { rare: S.rarePerLevel * L, legendary: S.legendaryPerLevel * L, quality: S.qualityPerLevel * L, ilvl: Math.floor(L / Math.max(1, S.ilvlPerLevels)), brew: Math.floor(L / Math.max(1, S.extraBrewEvery)) };
+}
 export function beltState(fw) { const b = (fw.belt ||= {}); b.potions ||= {}; b.pick ||= 'healing'; b.next ||= 0; return b; }
 export const potionId = (kind, tier) => `${kind}${tier}`;
 export function potionOf(D, id) {
@@ -78,21 +104,27 @@ export function craftRefusal(rules, D, char, id, tier, stations = []) {
 }
 
 function pickW(w, rng) { const e = Object.entries(w), tot = e.reduce((s, [, v]) => s + v, 0); let x = rng() * tot; for (const [k, v] of e) { x -= v; if (x <= 0) return k; } return e[e.length - 1][0]; }
-export function rarityWeights(D, tier) {
-  const w = { ...C(D).rarity };
+export function rarityWeights(D, tier, skill = 1) {
+  const w = { ...C(D).rarity }, B = skillBonus(D, skill);
   for (const [k, v] of Object.entries(C(D).rarityPerTier)) w[k] = (w[k] || 0) + v * tier;
+  w.rare = (w.rare || 0) + B.rare; w.legendary = (w.legendary || 0) + B.legendary;
+  return w;
+}
+export function qualityWeights(D, skill = 1) {
+  const w = { ...C(D).quality }, B = skillBonus(D, skill);
+  if ('high' in w) w.high += B.quality; if ('elite' in w) w.elite += B.quality;
   return w;
 }
 
 /** Make a piece of gear from an Oathwild base at an item level (crafted: magic or better). */
-export function makeGear(rules, D, base, ilvl, tier, rng) {
-  const rarity = pickW(rarityWeights(D, tier), rng), quality = pickW(C(D).quality, rng);
+export function makeGear(rules, D, base, ilvl, tier, rng, skill = 1) {
+  const rarity = pickW(rarityWeights(D, tier, skill), rng), quality = pickW(qualityWeights(D, skill), rng);
   let it = rules.rpg.loot.generate(base, rarity, quality, { rng, ilvl, level: ilvl });
   if (!it) return null;
   it.id = `c${Math.floor(rng() * 1e9).toString(36)}`;
   rollOwnAffixes(rules, it, rarity, rng);
   try { it = finishCaster(rules, it) || it; } catch { /* not a caster */ }
-  it.crafted = { tier, by: 'you' };
+  it.crafted = { tier, by: 'you', skill };
   return it;
 }
 
@@ -100,16 +132,19 @@ export function craft(rules, D, T, char, id, tier, rng, stations = []) {
   const why = craftRefusal(rules, D, char, id, tier, stations);
   if (why) return { ok: false, why };
   const r = recipeOf(D, id), fw = char.fw;
+  const sk = craftSkill(D, fw, r.station).level, B = skillBonus(D, sk);
   let out = null;
   if (r.base) {
-    const it = makeGear(rules, D, r.base, craftLevel(D, T, tier, char.level), tier, rng);
+    const [, hi] = tierBands(D, T)[Math.max(0, Math.min(TIERS - 1, tier))];
+    const it = makeGear(rules, D, r.base, Math.min(hi, craftLevel(D, T, tier, char.level) + B.ilvl), tier, rng, sk);
     if (!it) return { ok: false, why: 'The work went wrong: nothing was used up.' };
     (char.bag ||= []).push(it);
     out = { item: it };
   } else if (r.potion) {
     const b = beltState(fw), pid = potionId(r.potion, tier);
-    b.potions[pid] = Math.min(C(D).potions.max, (b.potions[pid] || 0) + (r.makes || 1));
-    out = { potion: potionOf(D, pid), made: r.makes || 1 };
+    const n = (r.makes || 1) + B.brew;
+    b.potions[pid] = Math.min(C(D).potions.max, (b.potions[pid] || 0) + n);
+    out = { potion: potionOf(D, pid), made: n };
   } else if (r.travel) {
     craftState(fw).travel[r.travel] = tier;
     out = { travel: { id: r.travel, tier, ...C(D).travel[r.travel] } };
@@ -117,7 +152,8 @@ export function craft(rules, D, T, char, id, tier, rng, stations = []) {
   takeCost(fw, r.cost, tier);
   char.gold = (char.gold || 0) - goldFor(D, tier);
   craftState(fw).made++;
-  return { ok: true, ...out };
+  const g = gainCraft(D, fw, r.station, tier);
+  return { ok: true, ...out, skill: { station: r.station, name: SK(D).names?.[r.station] || r.station, ...g } };
 }
 
 /** What crafted travel gear adds to the travel numbers (tier 0 = ×1 … tier 4 = ×5). */

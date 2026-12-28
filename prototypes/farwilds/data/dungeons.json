@@ -1,38 +1,322 @@
 {
-  "_doc": "Far Wilds F3: Dungeon Kit dungeons in the rings. js/rules/dungeons.js is the ONE reader. `rings`: how many entrances each ring holds (`count`), what they look like on the land (`entrance`: cave = a cave mouth in a rock face, barrow = a stone door in a grassy mound, keep = a ruined keep's gate) and the Dungeon Kit theme inside (dungeonkit/data/themes/<theme>.json, laid out and dressed by the kit, checked by its validator; a seed that fails a check is passed over). Entrances stand on dry, gentle ground at seeded spots in the ring, at least `apart` m from each other and `fromTowns` m from any town. A dungeon's level is the level of the ground over it (the distance rule); its floors and its boss keep the theme's own steps above that (a deeper floor is a little harder, the boss the strongest). `names`: a name per entrance, by theme, in order. `chests`: what a container of each tier holds (`rolls` loot rolls at the dungeon's level, `better` the chance a plain piece is rolled again, `gold` ×). `traps`: what each trap kind does when it goes off (a share of a blow at the dungeon's level, its element, how long before it is armed again; `status` = an Oathwild status it lays on you). `useMetres`: how close you must stand to open, pull or search.",
-  "rings": {
-    "greenfold": { "count": 2, "entrance": "keep", "theme": "sunken-keep" },
-    "deepwood": { "count": 3, "entrance": "cave", "theme": "glowroot-caverns" },
-    "redbreaks": { "count": 3, "entrance": "cave", "theme": "ashfang-lair" },
-    "highcold": { "count": 2, "entrance": "barrow", "theme": "hoarfrost-barrow" },
-    "farwilds": { "count": 3, "entrance": "keep", "theme": "sunken-keep" }
+ "_doc": "Far Wilds F3: Dungeon Kit dungeons in the rings. js/rules/dungeons.js is the ONE reader. `rings`: how many entrances each ring holds (`count`), what they look like on the land (`entrance`: cave = a cave mouth in a rock face, barrow = a stone door in a grassy mound, keep = a ruined keep's gate) and the Dungeon Kit theme inside (dungeonkit/data/themes/<theme>.json, laid out and dressed by the kit, checked by its validator; a seed that fails a check is passed over). Entrances stand on dry, gentle ground at seeded spots in the ring, at least `apart` m from each other and `fromTowns` m from any town. A dungeon's level is the level of the ground over it (the distance rule); its floors and its boss keep the theme's own steps above that (a deeper floor is a little harder, the boss the strongest). `names`: a name per entrance, by theme, in order. `chests`: what a container of each tier holds (`rolls` loot rolls at the dungeon's level, `better` the chance a plain piece is rolled again, `gold` ×). `traps`: what each trap kind does when it goes off (a share of a blow at the dungeon's level, its element, how long before it is armed again; `status` = an Oathwild status it lays on you). `useMetres`: how close you must stand to open, pull or search.",
+ "rings": {
+  "greenfold": {
+   "count": 2,
+   "entrance": "keep",
+   "theme": "sunken-keep"
   },
-  "apart": 450,
-  "fromTowns": 260,
-  "names": {
-    "sunken-keep": ["Mossgate Keep", "The Drowned Hold", "Greywater Keep", "The Sunken Tower", "Hollowmere Keep", "The Last Watch"],
-    "glowroot-caverns": ["The Glowroot Caverns", "Lanternmoss Hollow", "The Deep Rootways", "Mushroom Deeps"],
-    "ashfang-lair": ["Cinder Den", "The Scorched Maw", "Redfang Hollow", "The Burnt Lair"],
-    "hoarfrost-barrow": ["The Hoarfrost Barrow", "The Cold Cairn", "Rimehold Mound"]
+  "deepwood": {
+   "count": 3,
+   "entrance": "cave",
+   "theme": "glowroot-caverns"
   },
-  "entranceNames": { "cave": "Cave mouth", "barrow": "Barrow door", "keep": "Ruined keep" },
-  "chests": [
-    { "tier": 0, "rolls": 1, "better": 0, "gold": 1 },
-    { "tier": 1, "rolls": 2, "better": 0.3, "gold": 1.5 },
-    { "tier": 2, "rolls": 3, "better": 0.55, "gold": 2.5 },
-    { "tier": 3, "rolls": 5, "better": 0.8, "gold": 4 }
+  "redbreaks": {
+   "count": 3,
+   "entrance": "cave",
+   "theme": "ashfang-lair"
+  },
+  "highcold": {
+   "count": 2,
+   "entrance": "barrow",
+   "theme": "hoarfrost-barrow"
+  },
+  "farwilds": {
+   "count": 3,
+   "entrance": "keep",
+   "theme": "sunken-keep"
+  },
+  "saltbarrens": {
+   "count": 3,
+   "entrance": "barrow",
+   "theme": "salt-tomb"
+  },
+  "ashen": {
+   "count": 3,
+   "entrance": "cave",
+   "theme": "fire-deep"
+  },
+  "gloamwood": {
+   "count": 3,
+   "entrance": "cave",
+   "theme": "gloom-hollows"
+  }
+ },
+ "apart": 450,
+ "fromTowns": 260,
+ "names": {
+  "sunken-keep": [
+   "Mossgate Keep",
+   "The Drowned Hold",
+   "Greywater Keep",
+   "The Sunken Tower",
+   "Hollowmere Keep",
+   "The Last Watch"
   ],
-  "traps": {
-    "rockfall": { "share": 2, "element": "physical", "rearm": 6, "delay": 0.7 },
-    "gas-vent": { "share": 0.9, "element": "poison", "status": "poison", "rearm": 5, "delay": 0.5 },
-    "tripwire": { "share": 1.2, "element": "physical", "rearm": 5, "delay": 0.3 },
-    "snare": { "share": 0.5, "element": "physical", "status": "root", "rearm": 6, "delay": 0.2 },
-    "spike-plate": { "share": 1.5, "element": "physical", "status": "bleed", "rearm": 4, "delay": 0.4 },
-    "pressure-plate": { "share": 1.5, "element": "physical", "rearm": 4, "delay": 0.4 },
-    "dart-wall": { "share": 1, "element": "poison", "status": "poison", "rearm": 4, "delay": 0.4 },
-    "fire-jet": { "share": 1.6, "element": "fire", "rearm": 4, "delay": 0.6 },
-    "blade": { "share": 1.7, "element": "physical", "status": "bleed", "rearm": 4, "delay": 0.4 }
+  "glowroot-caverns": [
+   "The Glowroot Caverns",
+   "Lanternmoss Hollow",
+   "The Deep Rootways",
+   "Mushroom Deeps"
+  ],
+  "ashfang-lair": [
+   "Cinder Den",
+   "The Scorched Maw",
+   "Redfang Hollow",
+   "The Burnt Lair"
+  ],
+  "hoarfrost-barrow": [
+   "The Hoarfrost Barrow",
+   "The Cold Cairn",
+   "Rimehold Mound"
+  ],
+  "salt-tomb": [
+   "The Salt Tomb",
+   "Bleached Mound",
+   "The White Barrow"
+  ],
+  "fire-deep": [
+   "The Fire Deep",
+   "The Ash Throat",
+   "Cinderfall Cave"
+  ],
+  "gloom-hollows": [
+   "The Gloom Hollows",
+   "Duskroot Cave",
+   "The Violet Deep"
+  ]
+ },
+ "entranceNames": {
+  "cave": "Cave mouth",
+  "barrow": "Barrow door",
+  "keep": "Ruined keep"
+ },
+ "chests": [
+  {
+   "tier": 0,
+   "rolls": 1,
+   "better": 0,
+   "gold": 1
   },
-  "useMetres": 3,
-  "buildTries": 6
+  {
+   "tier": 1,
+   "rolls": 2,
+   "better": 0.3,
+   "gold": 1.5
+  },
+  {
+   "tier": 2,
+   "rolls": 3,
+   "better": 0.55,
+   "gold": 2.5
+  },
+  {
+   "tier": 3,
+   "rolls": 5,
+   "better": 0.8,
+   "gold": 4
+  }
+ ],
+ "traps": {
+  "rockfall": {
+   "share": 2,
+   "element": "physical",
+   "rearm": 6,
+   "delay": 0.7
+  },
+  "gas-vent": {
+   "share": 0.9,
+   "element": "poison",
+   "status": "poison",
+   "rearm": 5,
+   "delay": 0.5
+  },
+  "tripwire": {
+   "share": 1.2,
+   "element": "physical",
+   "rearm": 5,
+   "delay": 0.3
+  },
+  "snare": {
+   "share": 0.5,
+   "element": "physical",
+   "status": "root",
+   "rearm": 6,
+   "delay": 0.2
+  },
+  "spike-plate": {
+   "share": 1.5,
+   "element": "physical",
+   "status": "bleed",
+   "rearm": 4,
+   "delay": 0.4
+  },
+  "pressure-plate": {
+   "share": 1.5,
+   "element": "physical",
+   "rearm": 4,
+   "delay": 0.4
+  },
+  "dart-wall": {
+   "share": 1,
+   "element": "poison",
+   "status": "poison",
+   "rearm": 4,
+   "delay": 0.4
+  },
+  "fire-jet": {
+   "share": 1.6,
+   "element": "fire",
+   "rearm": 4,
+   "delay": 0.6
+  },
+  "blade": {
+   "share": 1.7,
+   "element": "physical",
+   "status": "bleed",
+   "rearm": 4,
+   "delay": 0.4
+  }
+ },
+ "useMetres": 3,
+ "buildTries": 6,
+ "themes": {
+  "_doc": "C1: dungeon themes made from one of the Dungeon Kit's own (`base`): the same layout rules and rooms, with its colours changed (`style` merged over the base's), every monster id swapped by `swap` (Oathwild ids or Model Library recolour variants; rosters, named leads, the boss), names changed by `rename`, and `line` for the map card. js/rules/dungeons.js briefOf() is the one place that makes them.",
+  "salt-tomb": {
+   "base": "hoarfrost-barrow",
+   "line": "A salt-crusted tomb mound over caves of white crystal.",
+   "style": {
+    "wallTint": "#d8d1c0",
+    "floorTint": "#c9c1ae",
+    "fog": "#15130f",
+    "fill": "#c4b694",
+    "rockTone": "#d8d0bf",
+    "caveWallTint": "#dcd4c2",
+    "caveFloorTint": "#c6bea9",
+    "glow": {
+     "crystal": [
+      [
+       "#5a5040",
+       "#fff6e0",
+       "#ffe9b8"
+      ],
+      [
+       "#4a463c",
+       "#f6f0e2",
+       "#fff0c8"
+      ],
+      [
+       "#5a4a3a",
+       "#ffe8d0",
+       "#ffdcb0"
+      ]
+     ]
+    }
+   },
+   "swap": {
+    "skeleton_warrior": "salt-skeleton",
+    "skeleton_archer": "salt-archer",
+    "barrow_ghoul": "salt-ghoul",
+    "crypt_zombie": "salt-golem",
+    "frost-goblin": "bone-lion",
+    "zombie": "salt-ghoul",
+    "rime-spirit": "salt-golem",
+    "rime-troll": "salt-golem",
+    "rime-wolf": "bone-lion",
+    "rime-king": "salt-tyrant"
+   },
+   "rename": {
+    "Hoarfrost Barrow": "The Salt Tomb",
+    "The Mound Halls": "The Bleached Halls",
+    "The Frozen Deep": "The Salt Deep",
+    "Kalgrim of the Cold Cairn": "Ossan the Salt Tyrant",
+    "The Barrow Warden": "The Salt Warden",
+    "Skirl the Gravepicker": "Old Bonepicker"
+   }
+  },
+  "fire-deep": {
+   "base": "ashfang-lair",
+   "line": "A valley of black ash and a cave of fire under a smoking cone.",
+   "style": {
+    "wallTint": "#5e5250",
+    "floorTint": "#6a5a52",
+    "fog": "#1a0805",
+    "fill": "#a8502e",
+    "outdoorTint": "#5a504a",
+    "outdoorFloor": "soil"
+   },
+   "swap": {
+    "shrine_cultist": "fire-cultist",
+    "choir_speaker": "fire-cultist",
+    "bandit_crossbow": "fire-cultist",
+    "hill_ogre": "ash-ogre",
+    "drake_whelp": "fire-drake",
+    "earth_elemental": "magma-golem",
+    "rook_varrow": "cinder-troll",
+    "ashfang": "ash-lord"
+   },
+   "rename": {
+    "Ashfang's Lair": "The Fire Deep",
+    "Cinder Valley": "The Ash Valley",
+    "The Smoking Maw": "The Burning Throat",
+    "The Cinder Crown": "The Fire Crown",
+    "Ashfang the Cinder Wyrm": "Brann the Ash Lord",
+    "Broodmother Seethe": "Broodmother Scald"
+   }
+  },
+  "gloom-hollows": {
+   "base": "glowroot-caverns",
+   "line": "Violet caves under the blighted wood, lit by pale fungus.",
+   "style": {
+    "wallTint": "#6e6478",
+    "floorTint": "#625a6c",
+    "fog": "#0c0712",
+    "fill": "#6a4a9a",
+    "glow": {
+     "fungus": [
+      [
+       "#1e1230",
+       "#b89ae8",
+       "#c58aff"
+      ],
+      [
+       "#241638",
+       "#d0b0ff",
+       "#e0a8ff"
+      ]
+     ],
+     "glowcap": [
+      [
+       "#1a1030",
+       "#c8a8ff",
+       "#e2b4ff"
+      ]
+     ],
+     "crystal": [
+      [
+       "#20123a",
+       "#c8a0ff",
+       "#b48aff"
+      ]
+     ]
+    }
+   },
+   "swap": {
+    "goblin_warrior": "blight-thornling",
+    "goblin_sneak": "gloom-wolf",
+    "goblin_shaman": "blight-hag",
+    "earth_elemental": "gloom-troll",
+    "goblin_warchief": "gloom-knight",
+    "bridge_troll": "gloom-troll",
+    "deep_troll": "gloom-lord"
+   },
+   "rename": {
+    "Glowroot Caverns": "The Gloom Hollows",
+    "The Upper Galleries": "The Violet Galleries",
+    "The Drowned Deep": "The Dark Water",
+    "Old Rootjaw": "The Gloom Lord",
+    "Gritch the Digger": "Morra the Blighted"
+   }
+  }
+ }
 }

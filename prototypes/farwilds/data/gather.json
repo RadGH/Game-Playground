@@ -1,5 +1,5 @@
 {
-  "_doc": "Far Wilds F5: gathering. Five kinds of material, each with one gathering skill that levels by use (js/rules/gather.js is the one reader). A material's tier is the ring it was gathered in (0 The Greenfold … 4 The Far Wilds and past it): `tiers[i]` names it there. Nodes stand on the land, seeded per `cell` metres square from the world number (same world, same nodes): `rings[i]` gives the chance a square holds one and the weights of the kinds that grow there. Wood is cut from the land's own trees (Tree Kit) — any tree you stand next to; hides come from beasts you beat (Attack on the body while it lies there). `hits` = blows a node takes at skill 1 (fewer as the skill rises: one fewer every `hitsPerSkill` levels, never under 1), `yield` = pieces a node gives ([low, high]; + a chance of one more of `bonusPerLevel` a skill level), `regrow` = seconds before a node (or a cut tree) is back. `look` says how a node is drawn: Biome Kit props (`prop`, tinted by tier: `tones`) or Biome Kit forage pieces (`forage` per ring). XP for a skill: `xp` a node, `xpTier` more a tier above the first; the skill table: level n needs `skillXp` × n^1.5 in all.",
+  "_doc": "Far Wilds F5: gathering. Five kinds of material, each with one gathering skill that levels by use (js/rules/gather.js is the one reader). A material's tier is the ring it was gathered in (0 The Greenfold … 4 The Far Wilds … 7 The Gloamwood and past it): `tiers[i]` names it there. Nodes stand on the land, seeded per `cell` metres square from the world number (same world, same nodes): `rings[i]` gives the chance a square holds one and the weights of the kinds that grow there. Wood is cut from the land's own trees (Tree Kit) — any tree you stand next to; hides come from beasts you beat (Attack on the body while it lies there). `hits` = blows a node takes at skill 1 (fewer as the skill rises: one fewer every `hitsPerSkill` levels, never under 1), `yield` = pieces a node gives ([low, high]; + a chance of one more of `bonusPerLevel` a skill level), `regrow` = seconds before a node (or a cut tree) is back. `look` says how a node is drawn: Biome Kit props (`prop`, tinted by tier: `tones`) or Biome Kit forage pieces (`forage` per ring). XP for a skill: `xp` a node, `xpTier` more a tier above the first; the skill table: level n needs `skillXp` × n^1.5 in all.",
   "cell": 46,
   "reach": 2.6,
   "skillCap": 50,
@@ -11,46 +11,353 @@
   "foeNear": 9,
   "kinds": {
     "wood": {
-      "name": "Wood", "skill": "woodcutting", "skillName": "Woodcutting", "verb": "Chop", "icon": "log",
-      "hits": 4, "yield": [2, 3], "xp": 10, "xpTier": 6, "fromTrees": true,
-      "tiers": ["Pine logs", "Oak logs", "Ironbark logs", "Frostfir logs", "Glimmerwood logs"],
-      "one": ["Pine log", "Oak log", "Ironbark log", "Frostfir log", "Glimmerwood log"]
+      "name": "Wood",
+      "skill": "woodcutting",
+      "skillName": "Woodcutting",
+      "verb": "Chop",
+      "icon": "log",
+      "hits": 4,
+      "yield": [
+        2,
+        3
+      ],
+      "xp": 10,
+      "xpTier": 6,
+      "fromTrees": true,
+      "tiers": [
+        "Pine logs",
+        "Oak logs",
+        "Ironbark logs",
+        "Frostfir logs",
+        "Glimmerwood logs",
+        "Saltwood logs",
+        "Charwood logs",
+        "Gloomwood logs"
+      ],
+      "one": [
+        "Pine log",
+        "Oak log",
+        "Ironbark log",
+        "Frostfir log",
+        "Glimmerwood log",
+        "Saltwood log",
+        "Charwood log",
+        "Gloomwood log"
+      ]
     },
     "ore": {
-      "name": "Ore", "skill": "mining", "skillName": "Mining", "verb": "Mine", "icon": "ore",
-      "hits": 5, "yield": [1, 3], "xp": 12, "xpTier": 7,
-      "look": { "prop": ["iron_node_impure", "ore_vein"], "size": [1.5, 2.1], "tones": ["#d08a5a", "#9aa2aa", "#c0584a", "#cfe4f2", "#b48aff"] },
-      "tiers": ["Copper ore", "Iron ore", "Redsteel ore", "Frostsilver ore", "Starmetal ore"],
-      "one": ["Copper ore", "Iron ore", "Redsteel ore", "Frostsilver ore", "Starmetal ore"]
+      "name": "Ore",
+      "skill": "mining",
+      "skillName": "Mining",
+      "verb": "Mine",
+      "icon": "ore",
+      "hits": 5,
+      "yield": [
+        1,
+        3
+      ],
+      "xp": 12,
+      "xpTier": 7,
+      "look": {
+        "prop": [
+          "iron_node_impure",
+          "ore_vein"
+        ],
+        "size": [
+          1.5,
+          2.1
+        ],
+        "tones": [
+          "#d08a5a",
+          "#9aa2aa",
+          "#c0584a",
+          "#cfe4f2",
+          "#b48aff",
+          "#efe8da",
+          "#ff6a2a",
+          "#8a6ad0"
+        ]
+      },
+      "tiers": [
+        "Copper ore",
+        "Iron ore",
+        "Redsteel ore",
+        "Frostsilver ore",
+        "Starmetal ore",
+        "Saltsilver ore",
+        "Cinderite ore",
+        "Duskiron ore"
+      ],
+      "one": [
+        "Copper ore",
+        "Iron ore",
+        "Redsteel ore",
+        "Frostsilver ore",
+        "Starmetal ore",
+        "Saltsilver ore",
+        "Cinderite ore",
+        "Duskiron ore"
+      ]
     },
     "herb": {
-      "name": "Herbs", "skill": "herbalism", "skillName": "Herbalism", "verb": "Pick", "icon": "herb",
-      "hits": 2, "yield": [2, 4], "xp": 8, "xpTier": 5,
-      "look": { "forage": [["wild_thyme", "chamomile", "nettles"], ["fiddleheads", "chanterelles", "water_mint"], ["wild_rosemary", "rosehips", "poppy"], ["alpine_flowers", "snowdrops", "juniper"], ["elderflower", "cloudberries", "marsh_marigold"]], "scale": 2.2 },
-      "tiers": ["Meadowleaf", "Shadecap", "Dustbloom", "Snowbell", "Glimmerroot"],
-      "one": ["Meadowleaf", "Shadecap", "Dustbloom", "Snowbell", "Glimmerroot"]
+      "name": "Herbs",
+      "skill": "herbalism",
+      "skillName": "Herbalism",
+      "verb": "Pick",
+      "icon": "herb",
+      "hits": 2,
+      "yield": [
+        2,
+        4
+      ],
+      "xp": 8,
+      "xpTier": 5,
+      "look": {
+        "forage": [
+          [
+            "wild_thyme",
+            "chamomile",
+            "nettles"
+          ],
+          [
+            "fiddleheads",
+            "chanterelles",
+            "water_mint"
+          ],
+          [
+            "wild_rosemary",
+            "rosehips",
+            "poppy"
+          ],
+          [
+            "alpine_flowers",
+            "snowdrops",
+            "juniper"
+          ],
+          [
+            "elderflower",
+            "cloudberries",
+            "marsh_marigold"
+          ],
+          [
+            "juniper",
+            "rosehips",
+            "winter_roots"
+          ],
+          [
+            "hill_mushrooms",
+            "sloes",
+            "pine_cones"
+          ],
+          [
+            "winter_mushrooms",
+            "bilberries",
+            "holly"
+          ]
+        ],
+        "scale": 2.2
+      },
+      "tiers": [
+        "Meadowleaf",
+        "Shadecap",
+        "Dustbloom",
+        "Snowbell",
+        "Glimmerroot",
+        "Saltcress",
+        "Fireroot",
+        "Gloomcap"
+      ],
+      "one": [
+        "Meadowleaf",
+        "Shadecap",
+        "Dustbloom",
+        "Snowbell",
+        "Glimmerroot",
+        "Saltcress",
+        "Fireroot",
+        "Gloomcap"
+      ]
     },
     "crystal": {
-      "name": "Crystals", "skill": "gemcutting", "skillName": "Gem cutting", "verb": "Cut", "icon": "crystal",
-      "hits": 6, "yield": [1, 2], "xp": 16, "xpTier": 9,
-      "look": { "prop": ["crystal_cluster", "lumite_cluster"], "size": [1.1, 1.6], "tones": ["#e8f2ff", "#9be8b8", "#ff9a6a", "#9ad8ff", "#e29aff"] },
-      "tiers": ["Clear quartz", "Moss agate", "Fire opal", "Rime crystal", "Star crystal"],
-      "one": ["Clear quartz", "Moss agate", "Fire opal", "Rime crystal", "Star crystal"]
+      "name": "Crystals",
+      "skill": "gemcutting",
+      "skillName": "Gem cutting",
+      "verb": "Cut",
+      "icon": "crystal",
+      "hits": 6,
+      "yield": [
+        1,
+        2
+      ],
+      "xp": 16,
+      "xpTier": 9,
+      "look": {
+        "prop": [
+          "crystal_cluster",
+          "lumite_cluster"
+        ],
+        "size": [
+          1.1,
+          1.6
+        ],
+        "tones": [
+          "#e8f2ff",
+          "#9be8b8",
+          "#ff9a6a",
+          "#9ad8ff",
+          "#e29aff",
+          "#fff8ec",
+          "#ff4a2a",
+          "#9a5aff"
+        ]
+      },
+      "tiers": [
+        "Clear quartz",
+        "Moss agate",
+        "Fire opal",
+        "Rime crystal",
+        "Star crystal",
+        "Salt crystal",
+        "Fire garnet",
+        "Dusk amethyst"
+      ],
+      "one": [
+        "Clear quartz",
+        "Moss agate",
+        "Fire opal",
+        "Rime crystal",
+        "Star crystal",
+        "Salt crystal",
+        "Fire garnet",
+        "Dusk amethyst"
+      ]
     },
     "hide": {
-      "name": "Hides", "skill": "skinning", "skillName": "Skinning", "verb": "Skin", "icon": "hide",
-      "hits": 2, "yield": [1, 2], "xp": 9, "xpTier": 5, "fromBeasts": true, "bodySeconds": 22,
-      "tiers": ["Soft hide", "Thick hide", "Scaled hide", "Shaggy pelt", "Glass-scale hide"],
-      "one": ["Soft hide", "Thick hide", "Scaled hide", "Shaggy pelt", "Glass-scale hide"]
+      "name": "Hides",
+      "skill": "skinning",
+      "skillName": "Skinning",
+      "verb": "Skin",
+      "icon": "hide",
+      "hits": 2,
+      "yield": [
+        1,
+        2
+      ],
+      "xp": 9,
+      "xpTier": 5,
+      "fromBeasts": true,
+      "bodySeconds": 22,
+      "tiers": [
+        "Soft hide",
+        "Thick hide",
+        "Scaled hide",
+        "Shaggy pelt",
+        "Glass-scale hide",
+        "Bone-lion hide",
+        "Ash-scaled hide",
+        "Gloom pelt"
+      ],
+      "one": [
+        "Soft hide",
+        "Thick hide",
+        "Scaled hide",
+        "Shaggy pelt",
+        "Glass-scale hide",
+        "Bone-lion hide",
+        "Ash-scaled hide",
+        "Gloom pelt"
+      ]
     }
   },
-  "beasts": ["beast", "wolf", "bear", "boar", "lion", "hound", "hyena", "rat", "stag", "deer", "drake", "bristle", "spider", "bat", "cat", "elk", "troll", "dragon", "wyrm", "lizard", "crawler", "scorpion"],
+  "beasts": [
+    "beast",
+    "wolf",
+    "bear",
+    "boar",
+    "lion",
+    "hound",
+    "hyena",
+    "rat",
+    "stag",
+    "deer",
+    "drake",
+    "bristle",
+    "spider",
+    "bat",
+    "cat",
+    "elk",
+    "troll",
+    "dragon",
+    "wyrm",
+    "lizard",
+    "crawler",
+    "scorpion"
+  ],
   "rings": [
-    { "chance": 0.55, "weights": { "ore": 3, "herb": 5, "crystal": 1 } },
-    { "chance": 0.6, "weights": { "ore": 3, "herb": 5, "crystal": 1.5 } },
-    { "chance": 0.6, "weights": { "ore": 5, "herb": 2, "crystal": 2 } },
-    { "chance": 0.55, "weights": { "ore": 4, "herb": 2, "crystal": 3 } },
-    { "chance": 0.6, "weights": { "ore": 3, "herb": 3, "crystal": 5 } }
+    {
+      "chance": 0.55,
+      "weights": {
+        "ore": 3,
+        "herb": 5,
+        "crystal": 1
+      }
+    },
+    {
+      "chance": 0.6,
+      "weights": {
+        "ore": 3,
+        "herb": 5,
+        "crystal": 1.5
+      }
+    },
+    {
+      "chance": 0.6,
+      "weights": {
+        "ore": 5,
+        "herb": 2,
+        "crystal": 2
+      }
+    },
+    {
+      "chance": 0.55,
+      "weights": {
+        "ore": 4,
+        "herb": 2,
+        "crystal": 3
+      }
+    },
+    {
+      "chance": 0.6,
+      "weights": {
+        "ore": 3,
+        "herb": 3,
+        "crystal": 5
+      }
+    },
+    {
+      "chance": 0.5,
+      "weights": {
+        "ore": 3,
+        "herb": 2,
+        "crystal": 4
+      }
+    },
+    {
+      "chance": 0.6,
+      "weights": {
+        "ore": 6,
+        "herb": 1,
+        "crystal": 3
+      }
+    },
+    {
+      "chance": 0.6,
+      "weights": {
+        "ore": 3,
+        "herb": 5,
+        "crystal": 3
+      }
+    }
   ],
   "skillPerks": "Each skill level: one hit fewer every 6 levels, +1.2 % a chance of one more piece; at level 10 / 25 / 40 a node also gives a piece of the next tier up (5 % / 10 % / 15 %)."
 }

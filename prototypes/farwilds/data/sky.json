@@ -1,26 +1,354 @@
 {
-  "_doc": "Far Wilds F3: day and night, and the weather of each ring. js/rules/sky.js is the ONE reader. `day`: a whole day lasts `minutes` real minutes; a new hero starts at `startHour`; night runs from `nightFrom` to `nightTo` (hours), with dusk and dawn `fade` hours long. `night`: what the dark brings — monsters `levels` higher, `hp` / `dmg` times stronger, `lootRolls` extra loot rolls a kill, `xp` times more XP, and how far monsters notice you (`sight`; your lantern is what they see). `weather`: a ring's weather changes every `slotHours` game hours, picked by weight from its `rings` list (seeded: the same world has the same weather at the same hour). Each kind: `label` (the HUD), `realm` (the Realm Kit kind that draws its sky, clouds, rain and snow), `fx` (the game's own particles: dust, strange motes, blizzard spindrift — each has its own Graphics switch), `sight` (how far monsters notice you, × their own range: they see less in fog, dust and snow), `brings` (monsters that come out in it: Oathwild monster ids or Model Library recolour variants, with a weight) and `share` (how often a pack in that weather is one of them).",
-  "day": { "minutes": 24, "startHour": 9, "nightFrom": 20.5, "nightTo": 5.5, "fade": 1 },
-  "night": { "levels": 2, "hp": 1.15, "dmg": 1.1, "lootRolls": 0.6, "xp": 1.25, "sight": 0.8 },
-  "weather": {
-    "slotHours": 4,
-    "rings": {
-      "greenfold": [["clear", 5], ["cloudy", 2], ["rain", 3]],
-      "deepwood": [["rain", 4], ["fog", 2], ["clear", 2], ["storm", 1], ["cloudy", 1]],
-      "redbreaks": [["clear", 4], ["dust", 5], ["cloudy", 1]],
-      "highcold": [["snow", 4], ["blizzard", 3], ["cloudy", 2], ["clear", 1]],
-      "farwilds": [["strange", 6], ["clear", 2], ["fog", 2]]
-    },
-    "kinds": {
-      "clear": { "label": "Clear", "realm": "clear", "fx": null, "sight": 1, "brings": [], "share": 0 },
-      "cloudy": { "label": "Cloudy", "realm": "cloudy", "fx": null, "sight": 1, "brings": [], "share": 0 },
-      "rain": { "label": "Rain", "realm": "rain", "fx": null, "sight": 0.85, "brings": [["water_elemental", 2], ["drowned_brute", 1]], "share": 0.3 },
-      "storm": { "label": "Thunderstorm", "realm": "storm", "fx": null, "sight": 0.75, "brings": [["water_elemental", 2], ["drowned_brute", 2], ["marsh_hag", 1]], "share": 0.4 },
-      "fog": { "label": "Fog", "realm": "fog", "fx": null, "sight": 0.6, "brings": [["wraith_knight", 1], ["hollowborn", 2]], "share": 0.35 },
-      "dust": { "label": "Dust storm", "realm": "dust", "fx": "dust", "sight": 0.55, "brings": [["dust-lion", 2], ["dust-golem", 1]], "share": 0.4 },
-      "snow": { "label": "Snow", "realm": "snow", "fx": null, "sight": 0.8, "brings": [["rime-wolf", 2], ["snow-bear", 1]], "share": 0.3 },
-      "blizzard": { "label": "Blizzard", "realm": "blizzard", "fx": "blizzard", "sight": 0.5, "brings": [["rime-wolf", 2], ["rime-spirit", 2], ["rime-troll", 1]], "share": 0.45 },
-      "strange": { "label": "Strange light", "realm": "strange", "fx": "strange", "sight": 1, "brings": [["glass-golem", 2], ["glass-drake", 2], ["star-cultist", 1]], "share": 0.4 }
-    }
+ "_doc": "Far Wilds F3: day and night, and the weather of each ring. js/rules/sky.js is the ONE reader. `day`: a whole day lasts `minutes` real minutes; a new hero starts at `startHour`; night runs from `nightFrom` to `nightTo` (hours), with dusk and dawn `fade` hours long. `night`: what the dark brings — monsters `levels` higher, `hp` / `dmg` times stronger, `lootRolls` extra loot rolls a kill, `xp` times more XP, and how far monsters notice you (`sight`; your lantern is what they see). `weather`: a ring's weather changes every `slotHours` game hours, picked by weight from its `rings` list (seeded: the same world has the same weather at the same hour). Each kind: `label` (the HUD), `realm` (the Realm Kit kind that draws its sky, clouds, rain and snow), `fx` (the game's own particles: dust, strange motes, blizzard spindrift — each has its own Graphics switch), `sight` (how far monsters notice you, × their own range: they see less in fog, dust and snow), `brings` (monsters that come out in it: Oathwild monster ids or Model Library recolour variants, with a weight) and `share` (how often a pack in that weather is one of them).",
+ "day": {
+  "minutes": 24,
+  "startHour": 9,
+  "nightFrom": 20.5,
+  "nightTo": 5.5,
+  "fade": 1
+ },
+ "night": {
+  "levels": 2,
+  "hp": 1.15,
+  "dmg": 1.1,
+  "lootRolls": 0.6,
+  "xp": 1.25,
+  "sight": 0.8
+ },
+ "weather": {
+  "slotHours": 4,
+  "rings": {
+   "greenfold": [
+    [
+     "clear",
+     5
+    ],
+    [
+     "cloudy",
+     2
+    ],
+    [
+     "rain",
+     3
+    ]
+   ],
+   "deepwood": [
+    [
+     "rain",
+     4
+    ],
+    [
+     "fog",
+     2
+    ],
+    [
+     "clear",
+     2
+    ],
+    [
+     "storm",
+     1
+    ],
+    [
+     "cloudy",
+     1
+    ]
+   ],
+   "redbreaks": [
+    [
+     "clear",
+     4
+    ],
+    [
+     "dust",
+     5
+    ],
+    [
+     "cloudy",
+     1
+    ]
+   ],
+   "highcold": [
+    [
+     "snow",
+     4
+    ],
+    [
+     "blizzard",
+     3
+    ],
+    [
+     "cloudy",
+     2
+    ],
+    [
+     "clear",
+     1
+    ]
+   ],
+   "farwilds": [
+    [
+     "strange",
+     6
+    ],
+    [
+     "clear",
+     2
+    ],
+    [
+     "fog",
+     2
+    ]
+   ],
+   "saltbarrens": [
+    [
+     "clear",
+     6
+    ],
+    [
+     "saltwind",
+     4
+    ],
+    [
+     "cloudy",
+     1
+    ]
+   ],
+   "ashen": [
+    [
+     "ashfall",
+     5
+    ],
+    [
+     "clear",
+     2
+    ],
+    [
+     "storm",
+     1
+    ]
+   ],
+   "gloamwood": [
+    [
+     "gloom",
+     6
+    ],
+    [
+     "fog",
+     2
+    ],
+    [
+     "rain",
+     1
+    ]
+   ]
+  },
+  "kinds": {
+   "clear": {
+    "label": "Clear",
+    "realm": "clear",
+    "fx": null,
+    "sight": 1,
+    "brings": [],
+    "share": 0
+   },
+   "cloudy": {
+    "label": "Cloudy",
+    "realm": "cloudy",
+    "fx": null,
+    "sight": 1,
+    "brings": [],
+    "share": 0
+   },
+   "rain": {
+    "label": "Rain",
+    "realm": "rain",
+    "fx": null,
+    "sight": 0.85,
+    "brings": [
+     [
+      "water_elemental",
+      2
+     ],
+     [
+      "drowned_brute",
+      1
+     ]
+    ],
+    "share": 0.3
+   },
+   "storm": {
+    "label": "Thunderstorm",
+    "realm": "storm",
+    "fx": null,
+    "sight": 0.75,
+    "brings": [
+     [
+      "water_elemental",
+      2
+     ],
+     [
+      "drowned_brute",
+      2
+     ],
+     [
+      "marsh_hag",
+      1
+     ]
+    ],
+    "share": 0.4
+   },
+   "fog": {
+    "label": "Fog",
+    "realm": "fog",
+    "fx": null,
+    "sight": 0.6,
+    "brings": [
+     [
+      "wraith_knight",
+      1
+     ],
+     [
+      "hollowborn",
+      2
+     ]
+    ],
+    "share": 0.35
+   },
+   "dust": {
+    "label": "Dust storm",
+    "realm": "dust",
+    "fx": "dust",
+    "sight": 0.55,
+    "brings": [
+     [
+      "dust-lion",
+      2
+     ],
+     [
+      "dust-golem",
+      1
+     ]
+    ],
+    "share": 0.4
+   },
+   "snow": {
+    "label": "Snow",
+    "realm": "snow",
+    "fx": null,
+    "sight": 0.8,
+    "brings": [
+     [
+      "rime-wolf",
+      2
+     ],
+     [
+      "snow-bear",
+      1
+     ]
+    ],
+    "share": 0.3
+   },
+   "blizzard": {
+    "label": "Blizzard",
+    "realm": "blizzard",
+    "fx": "blizzard",
+    "sight": 0.5,
+    "brings": [
+     [
+      "rime-wolf",
+      2
+     ],
+     [
+      "rime-spirit",
+      2
+     ],
+     [
+      "rime-troll",
+      1
+     ]
+    ],
+    "share": 0.45
+   },
+   "strange": {
+    "label": "Strange light",
+    "realm": "strange",
+    "fx": "strange",
+    "sight": 1,
+    "brings": [
+     [
+      "glass-golem",
+      2
+     ],
+     [
+      "glass-drake",
+      2
+     ],
+     [
+      "star-cultist",
+      1
+     ]
+    ],
+    "share": 0.4
+   },
+   "saltwind": {
+    "label": "Salt wind",
+    "realm": "saltwind",
+    "fx": "salt",
+    "sight": 0.6,
+    "brings": [
+     [
+      "salt-golem",
+      1
+     ],
+     [
+      "bone-lion",
+      2
+     ]
+    ],
+    "share": 0.35
+   },
+   "ashfall": {
+    "label": "Ashfall",
+    "realm": "ashfall",
+    "fx": "ash",
+    "sight": 0.65,
+    "brings": [
+     [
+      "magma-golem",
+      1
+     ],
+     [
+      "fire-drake",
+      2
+     ]
+    ],
+    "share": 0.35
+   },
+   "gloom": {
+    "label": "Gloom",
+    "realm": "gloom",
+    "fx": "gloom",
+    "sight": 0.55,
+    "brings": [
+     [
+      "gloom-knight",
+      2
+     ],
+     [
+      "blight-hag",
+      1
+     ]
+    ],
+    "share": 0.4
+   }
   }
+ },
+ "ringLight": {
+  "_doc": "C1: a ring whose light never comes up all the way: the exposure × `light`, and the lantern burns at least at `lantern` (0..1 of its night strength).",
+  "gloamwood": {
+   "light": 0.62,
+   "lantern": 0.45
+  }
+ }
 }

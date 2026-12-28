@@ -1,33 +1,213 @@
 {
-  "_doc": "Far Wilds F3: boss fights. js/rules/bosses.js is the ONE reader. `kinds`: Far Wilds' own marked blows, laid into Oathwild's specials table IN MEMORY at boot (data/specials.json is never written): each has its warning shape on the ground (Oathwild's sim draws it, fills it and lands it where the shape was) and a way out. `fights`: a designed fight — `phases` in order, each from a share of the boss's health (`from`), with the marked blows it uses (`specials`, every `every` s), speed / damage steps, the words over its bar (`say`, {name} = the boss's own name), `adds` ([monster, count] called round it when the phase starts, at the boss's level + `addLevel`), and for a dragon's air phase `perch`: it rises off the ground (`rise` m) onto the highest dry ground `ringMin`-`ringMax` m from where the fight started, cannot be reached up there, and breathes fire down `lanes` (every `every` s, `count` lanes at once aimed at you and beside you, `length` × `width` m, the mark fills for `windup` s then burns for `share` of its blow) until `seconds` pass or its adds are all down; then it lands and the next phase starts. `dragons`: the world's dragons beyond the young one (data/wilds.json dragon): each a monster (Oathwild's dragon body) with its own name, `distance` from Hearthstead (its level comes from the ground like every monster's), `hp` / `dmg` / `xp` multipliers, `scale` (its size) and `recolour` (a Model Library recolour, or a variant id). Every dragon fights the `dragon` fight; slaying any one counts for Dragonslayer. `dungeonBoss`: the fight every dungeon's end boss fights (its own marked blows kept; adds from its floor's roster).",
-  "kinds": {
-    "fire_breath": { "name": "Fire breath", "shape": "cone", "reach": 11, "angle": 55, "windup": 1.3, "damage": 2.6, "element": "fire", "_how": "A long narrow cone of fire in front of it: roll sideways out of it." },
-    "tail_sweep": { "name": "Tail sweep", "shape": "circle", "range": 0, "radius": 5.5, "windup": 1.1, "damage": 2, "_how": "Everything round it: step away out of the circle." },
-    "wing_buffet": { "name": "Wing buffet", "shape": "cone", "reach": 7, "angle": 150, "windup": 0.9, "damage": 1.5, "_how": "A wide short cone: back off or roll behind it." }
+ "_doc": "Far Wilds F3: boss fights. js/rules/bosses.js is the ONE reader. `kinds`: Far Wilds' own marked blows, laid into Oathwild's specials table IN MEMORY at boot (data/specials.json is never written): each has its warning shape on the ground (Oathwild's sim draws it, fills it and lands it where the shape was) and a way out. `fights`: a designed fight — `phases` in order, each from a share of the boss's health (`from`), with the marked blows it uses (`specials`, every `every` s), speed / damage steps, the words over its bar (`say`, {name} = the boss's own name), `adds` ([monster, count] called round it when the phase starts, at the boss's level + `addLevel`), and for a dragon's air phase `perch`: it rises off the ground (`rise` m) onto the highest dry ground `ringMin`-`ringMax` m from where the fight started, cannot be reached up there, and breathes fire down `lanes` (every `every` s, `count` lanes at once aimed at you and beside you, `length` × `width` m, the mark fills for `windup` s then burns for `share` of its blow) until `seconds` pass or its adds are all down; then it lands and the next phase starts. `dragons`: the world's dragons beyond the young one (data/wilds.json dragon): each a monster (Oathwild's dragon body) with its own name, `distance` from Hearthstead (its level comes from the ground like every monster's), `hp` / `dmg` / `xp` multipliers, `scale` (its size) and `recolour` (a Model Library recolour, or a variant id). Every dragon fights the `dragon` fight; slaying any one counts for Dragonslayer. `dungeonBoss`: the fight every dungeon's end boss fights (its own marked blows kept; adds from its floor's roster).",
+ "kinds": {
+  "fire_breath": {
+   "name": "Fire breath",
+   "shape": "cone",
+   "reach": 11,
+   "angle": 55,
+   "windup": 1.3,
+   "damage": 2.6,
+   "element": "fire",
+   "_how": "A long narrow cone of fire in front of it: roll sideways out of it."
   },
-  "fights": {
-    "dragon": {
-      "pause": 1.4, "addLevel": -3,
-      "phases": [
-        { "from": 1, "name": "On the ground", "specials": ["fire_breath", "tail_sweep", "wing_buffet"], "every": 4.5, "say": "{name} rears up, smoke pouring from its jaws." },
-        { "from": 0.7, "name": "In the air", "specials": [], "every": 99, "say": "{name} takes to the air! Watch the ground for its fire.",
-          "perch": { "rise": 9, "ringMin": 14, "ringMax": 26, "seconds": 22, "lanes": { "every": 2.8, "count": [1, 2], "length": 34, "width": 4.5, "windup": 1.6, "share": 2.4 } },
-          "adds": [["drake_whelp", 3]] },
-        { "from": 0.35, "name": "Enraged", "specials": ["fire_breath", "tail_sweep", "wing_buffet"], "every": 3.2, "speed": 1.25, "dmg": 1.2, "say": "{name} crashes down in a rage!", "adds": [["drake_whelp", 2]] }
-      ]
+  "tail_sweep": {
+   "name": "Tail sweep",
+   "shape": "circle",
+   "range": 0,
+   "radius": 5.5,
+   "windup": 1.1,
+   "damage": 2,
+   "_how": "Everything round it: step away out of the circle."
+  },
+  "wing_buffet": {
+   "name": "Wing buffet",
+   "shape": "cone",
+   "reach": 7,
+   "angle": 150,
+   "windup": 0.9,
+   "damage": 1.5,
+   "_how": "A wide short cone: back off or roll behind it."
+  }
+ },
+ "fights": {
+  "dragon": {
+   "pause": 1.4,
+   "addLevel": -3,
+   "phases": [
+    {
+     "from": 1,
+     "name": "On the ground",
+     "specials": [
+      "fire_breath",
+      "tail_sweep",
+      "wing_buffet"
+     ],
+     "every": 4.5,
+     "say": "{name} rears up, smoke pouring from its jaws."
     },
-    "dungeonBoss": {
-      "pause": 1.4, "addLevel": -1,
-      "phases": [
-        { "from": 1, "name": "The fight", "say": "{name} rises to meet you." },
-        { "from": 0.6, "name": "Calls for help", "say": "{name} calls for help!", "addsFromRoster": 2 },
-        { "from": 0.3, "name": "Last stand", "say": "{name} fights on in a fury.", "speed": 1.2, "dmg": 1.15 }
+    {
+     "from": 0.7,
+     "name": "In the air",
+     "specials": [],
+     "every": 99,
+     "say": "{name} takes to the air! Watch the ground for its fire.",
+     "perch": {
+      "rise": 9,
+      "ringMin": 14,
+      "ringMax": 26,
+      "seconds": 22,
+      "lanes": {
+       "every": 2.8,
+       "count": [
+        1,
+        2
+       ],
+       "length": 34,
+       "width": 4.5,
+       "windup": 1.6,
+       "share": 2.4
+      }
+     },
+     "adds": [
+      [
+       "drake_whelp",
+       3
       ]
+     ]
+    },
+    {
+     "from": 0.35,
+     "name": "Enraged",
+     "specials": [
+      "fire_breath",
+      "tail_sweep",
+      "wing_buffet"
+     ],
+     "every": 3.2,
+     "speed": 1.25,
+     "dmg": 1.2,
+     "say": "{name} crashes down in a rage!",
+     "adds": [
+      [
+       "drake_whelp",
+       2
+      ]
+     ]
     }
+   ]
   },
-  "dragons": [
-    { "key": "cinderjaw", "name": "Cinderjaw, an old dragon", "monster": "ashfang", "distance": 4300, "hp": 4.5, "dmg": 1.25, "xp": 9, "scale": 0.95, "recolour": null },
-    { "key": "frostmaw", "name": "Frostmaw, a great white dragon", "monster": "ashfang", "distance": 5100, "hp": 6, "dmg": 1.35, "xp": 12, "scale": 1.15, "recolour": { "hue": "#cfe8ff", "mix": 0.85, "sat": 0.45, "val": 1.15 } },
-    { "key": "morrowmaw", "name": "Morrowmaw, an elder dragon", "monster": "ashfang", "distance": 5800, "hp": 8, "dmg": 1.5, "xp": 16, "scale": 1.35, "recolour": "dusk-wyrm" }
-  ]
+  "dungeonBoss": {
+   "pause": 1.4,
+   "addLevel": -1,
+   "phases": [
+    {
+     "from": 1,
+     "name": "The fight",
+     "say": "{name} rises to meet you."
+    },
+    {
+     "from": 0.6,
+     "name": "Calls for help",
+     "say": "{name} calls for help!",
+     "addsFromRoster": 2
+    },
+    {
+     "from": 0.3,
+     "name": "Last stand",
+     "say": "{name} fights on in a fury.",
+     "speed": 1.2,
+     "dmg": 1.15
+    }
+   ]
+  }
+ },
+ "dragons": [
+  {
+   "key": "cinderjaw",
+   "name": "Cinderjaw, an old dragon",
+   "monster": "ashfang",
+   "distance": 4300,
+   "hp": 4.5,
+   "dmg": 1.25,
+   "xp": 9,
+   "scale": 0.95,
+   "recolour": null
+  },
+  {
+   "key": "frostmaw",
+   "name": "Frostmaw, a great white dragon",
+   "monster": "ashfang",
+   "distance": 5100,
+   "hp": 6,
+   "dmg": 1.35,
+   "xp": 12,
+   "scale": 1.15,
+   "recolour": {
+    "hue": "#cfe8ff",
+    "mix": 0.85,
+    "sat": 0.45,
+    "val": 1.15
+   }
+  },
+  {
+   "key": "morrowmaw",
+   "name": "Morrowmaw, an elder dragon",
+   "monster": "ashfang",
+   "distance": 5800,
+   "hp": 8,
+   "dmg": 1.5,
+   "xp": 16,
+   "scale": 1.35,
+   "recolour": "dusk-wyrm"
+  },
+  {
+   "key": "saltwing",
+   "name": "Saltwing, a pale dragon",
+   "monster": "ashfang",
+   "distance": 7200,
+   "hp": 7.5,
+   "dmg": 1.45,
+   "xp": 15,
+   "scale": 1.4,
+   "recolour": {
+    "hue": "#efe6cc",
+    "mix": 0.85,
+    "sat": 0.35,
+    "val": 1.35
+   }
+  },
+  {
+   "key": "ashcrown",
+   "name": "Ashcrown, a fire dragon",
+   "monster": "ashfang",
+   "distance": 8400,
+   "hp": 9,
+   "dmg": 1.55,
+   "xp": 18,
+   "scale": 1.45,
+   "recolour": {
+    "hue": "#c8301c",
+    "mix": 0.9,
+    "sat": 1,
+    "val": 0.95
+   }
+  },
+  {
+   "key": "gloomwing",
+   "name": "Gloomwing, the dusk dragon",
+   "monster": "ashfang",
+   "distance": 9600,
+   "hp": 11,
+   "dmg": 1.65,
+   "xp": 22,
+   "scale": 1.55,
+   "recolour": {
+    "hue": "#6a3ab8",
+    "mix": 0.9,
+    "sat": 0.95,
+    "lift": 0.1
+   }
+  }
+ ]
 }

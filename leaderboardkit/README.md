@@ -62,8 +62,14 @@ lb.joined · lb.state ('unset' | 'joined' | 'declined' | 'left') · await lb.joi
 the boards before the kit), `better(a, b)` (which kept run to keep per board while waiting), `maxPending` (40),
 `api` (a stand-in server, the review page's `createFakeApi`), `keyPrefix` (keep the device's keys apart: the review page).
 `attachUi` options: `windows` (UI Kit `createWindows`), `icon(name, size)` (the game's; the kit draws any it lacks),
-`toast(text, kind)`, `signIn()` (default `openSignIn`), `host` (where the prompt goes — the pad navigator's root),
-`place` (`bottom-right` · `bottom-left` · `top-right` · `top-left`), `tick()` (a click sound), `promptDelay` (ms).
+`hasIcon` (the game's icon names, when its `icon()` draws a stand-in for unknown ones), `toast(text, kind)`, `signIn()`
+(default `openSignIn`), `host` (where the prompt goes — the pad navigator's root; it needs `pointer-events`, the kit sets
+it), `place` (`bottom-right` · `bottom-left` · `top-right` · `top-left`), `tick()` (a click sound), `promptDelay` (ms),
+`canShow()` (the prompt waits until true: no window or banner up; a game may set `--lb-prompt-top` there to sit under its
+top bar), `hint()` (a small line on the prompt, e.g. for a controller in play: "join any time from ☰ → Settings").
+
+Board columns: `{ label, cell(e), width, cls, narrow }` — `narrow` hides it on a phone; `sub: true` (or a word such as
+`'people'`) moves it under the name on a phone, small, so a phone row stays one line wide.
 
 Looks: `css/leaderboard.css` (loaded by `attachUi`) draws from the UI Kit variables (`--uk-*`), so the game's theme
 carries over; `--lb-accent`, `--lb-accent-ink`, `--lb-head`, `--lb-verified` override.
@@ -107,11 +113,11 @@ What the games store and send, checked in the code:
 tracking. What the rules do want — and what this kit adds — is consent before a name and score go public (joining),
 a plain privacy page (games.radgh.com/privacy/), and a way to delete (Remove my scores; accounts by request).
 
-**One real gap found:** about 38 game pages load their lettering from **Google Fonts** (`fonts.googleapis.com`), which
-hands each visitor's address to Google. That is not a cookie and needs no banner, but it is a third-party request a
-privacy-minded visitor would object to (a German court fined a site for it in 2022). The fix is to serve the font files
-from our own site (`shared/fonts/`); Dig and Haul, Tower City and Girderfall were moved over with this kit. The rest
-are listed in the privacy page's note and should be moved when each game is next worked on.
+**One real gap found:** 39 game pages loaded their lettering from **Google Fonts** (`fonts.googleapis.com`), which hands
+each visitor's address to Google. That is not a cookie and needs no banner, but it is a third-party request a
+privacy-minded visitor would object to (a German court fined a site for it in 2022). Fixed the same day: the fonts are
+served from `shared/fonts/` (`tools/self-host-fonts.mjs`, 17 families, OFL); every game page was switched except
+Larkfield (on hold), which the tool converts in one run when the hold lifts.
 
 This is a plain-language summary, not legal advice.
 
@@ -142,6 +148,10 @@ This is a plain-language summary, not legal advice.
   shared, the name window (rude name refused), Join sends, the board (crowd, your row, verified marks, rank by, Verified
   only, arrows, This device), the d-pad inside the board and B closes it, the Settings switch, Remove my scores, no
   sideways scroll, 0 console errors. Pictures in `leaderboardkit/shots/`.
+- `node leaderboardkit/tests/games-look.mjs [--only girderfall|towercity|dighaul]` — the kit inside each game, desktop +
+  phone, the board API stubbed in the browser (9 checks each: fonts from this site, not joined at first, a run held, the
+  prompt in its corner, Join sends it, the board with your row, no sideways scroll, Settings part on, 0 errors). Pictures
+  in `leaderboardkit/shots/games/`.
 - API: `cd rads-game-server/api && node --test tests/boards.test.js` (embedded Postgres: `shared/BOARDS.md`).
 
 ## History

@@ -1714,3 +1714,9 @@ p99 target (≤ 25 ms) is met only just; not measured on the owner's PC — a ne
   rivers lifted onto 500 m walls, water sheets on dry land, bad lake polygons on phones, washed-out colours.
 
 - **Tools overhaul T2 (2026-12-15)** — the shared tool header's Share puts the realm, the camera's place, height and heading and the view in the address (read back on load); Picture, What's new (`data/changelog.json`); Report a bug and the lag report stay this page's own (slug `realmkit`).
+
+## C2 for Far Wilds (2026-12-28)
+
+- **Ground zones** (`look.setZones([{ x, z, r0, r1, colour, share, glow, glowK, edge, wander, crack }])`, up to 4): rings or discs of land recoloured with glowing cracks drawn by their own light (seen from far off); the ground cover thins out inside (`js/groundmat.js`, `js/detail3d.js`). Far Wilds: the Ashen Reach, corruption fronts.
+- **Own biomes** for the Salt Barrens (`salt_pan`, `salt_stone_forest`, `salt_dunes`) and the Gloamwood (`gloam_wood`, `gloam_hills`, `gloam_marsh`); `coverTone` (a multiplier on a ground-cover mix; gloom grey-violet); weather kind `blight`.
+- **Shadow levels**: `createRealmView({ shadows: "off" | "low" | "medium" | "high" })` (`SHADOW_LEVELS` in `js/shadows.js`; Low = 1024 map over ±90 m, near map every other frame). No level = as before. `view.sky`, `view.shadows` are returned.

@@ -688,3 +688,7 @@ Now `cutFace(…, { edge })` takes the bark tube's own end ring: the face's rim 
 shrinks that outline inward, wound to face out whichever way the tube runs (stumps, both log ends, the broken end of a
 fallen tree). `tests/cut-faces.test.mjs` welds every species' log (all detail levels) and stump (two seeds) and fails
 on any open edge at the bark wall near the cut — it fails 2/2 on the old code.
+
+## C2 for Far Wilds (2026-12-28)
+
+New species: `stone_tree` (a pale petrified trunk), `blight_oak` (violet leaves, glowing fungus spots), `blight_snag`, `gloom_willow` (pale lavender), `blight_shrub`; new leaf pictures `blight` and `gloom`. Tests 75/75.

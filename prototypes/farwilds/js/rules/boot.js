@@ -9,7 +9,7 @@
 import { bootRules } from '../../../oathwild/js/rules/boot.js';
 import { makeTuning } from '../../../../shared/tune.js';
 
-export const FW_FILES = { bands: '../../data/bands.json', loadouts: '../../data/loadouts.json', tuning: '../../data/tuning.json' };
+export const FW_FILES = { bands: '../../data/bands.json', loadouts: '../../data/loadouts.json', tuning: '../../data/tuning.json', towns: '../../data/towns.json', achievements: '../../data/achievements.json', unlocks: '../../data/unlocks.json', bounties: '../../data/bounties.json', wilds: '../../data/wilds.json' };
 /** How many levels the table holds: far past anything a hero reaches (the XP numbers stay finite and readable). */
 export const LEVEL_ROWS = 400;
 
@@ -45,11 +45,34 @@ export function wrapRules(rules, D) {
   const base = rules.data.levels.xpToReach.slice(0, 10);
   rules.data.levels = { ...rules.data.levels, cap: LEVEL_ROWS, xpToReach: levelTable(base, T.xpStepGrowth ?? 1.07) };
   rules.farwilds = D;
+  // F1: Far Wilds' own spell power on every cast row (Oathwild's castRow hook; Oathwild sets none): its spells stop
+  // growing past class level 10, the monsters here never do — see spellPower
+  rules.rankLayer = (char, spellId, row) => spellPower(D, char, row);
   return rules;
+}
+
+/**
+ * Far Wilds' spell power (F1, tuned with tools/sim-fights.mjs): a spell's damage (`mult`) and its summons (`petPower`)
+ * grow by `spellGrow` a level past `statLevel` (where the monsters start growing too), times the class's own `power`
+ * (data/loadouts.json: the late classes Oathwild made as second classes are weaker on their own). Heals stay as they are
+ * (they are shares of the hero's own health, which already grows). Returns a new row; Oathwild's data is untouched.
+ */
+export function spellPower(D, char, row) {
+  const T = D.T, lv = char?.level || 1;
+  const k = Math.pow(T.spellGrow ?? 1, Math.max(0, Math.min(400, lv - (T.statLevel ?? 10))));
+  const cls = row.cls || char?.fw?.cls, own = (cls && D.loadouts.classes[cls]?.power) || 1;
+  const low = lv <= (T.lowLevel ?? 3) ? (T.lowSpellPower ?? 1) : 1;
+  const f = k * own * low;
+  if (f === 1) return row;
+  const out = { ...row };
+  if (out.mult) out.mult *= f;
+  if (out.petPower || out.summon || out.pet) out.petPower = (out.petPower || 1) * f;
+  out.fwPower = Math.round(f * 1000) / 1000;
+  return out;
 }
 
 export async function bootFarWilds({ seed = 7, T = null } = {}) {
   const [rules, data] = await Promise.all([bootRules({ seed }), loadFarWildsData()]);
-  const D = { bands: data.bands, loadouts: data.loadouts, T: T || makeTuning(data.tuning, { game: 'farwilds' }) };
+  const D = { bands: data.bands, loadouts: data.loadouts, towns: data.towns, achievements: data.achievements, unlocks: data.unlocks, bounties: data.bounties, wilds: data.wilds, T: T || makeTuning(data.tuning, { game: 'farwilds' }) };
   return { rules: wrapRules(rules, D), D };
 }

@@ -1,6 +1,23 @@
 {
   "entries": [
     {
+      "id": "2026-12-28-towns-and-trainers",
+      "date": "2026-12-28",
+      "title": "Towns, trainers and waystones",
+      "items": [
+        "Hearthstead now stands on every world. More towns wait further out: two villages in The Deepwood, two forts in The Red Breaks and a market town in The High Cold, with townsfolk going about their day.",
+        "Every town has three trainers: Combat, Magic and Faith. Talk to one to see its classes, their spells and talents, learn talents with the points each level gives, or become another class. You keep your level, and each class keeps its talents for when you come back.",
+        "Your spells: in a town or at a waystone, choose which of your class's spells sit on the third hit, the Skill tap, the Skill hold and the Ultimate.",
+        "Waystones: touch one to light it. Standing at a lit stone you can travel to any other lit one, from the stone or from the map. The map shows the rings, towns, waystones, your bounties and the dragon's roost.",
+        "Bounty boards: three jobs in every town. Clear a camp, bring back pelts and other trophies, or hunt down a named elite. Hand them in for gold, experience and gear. Your jobs show under your health.",
+        "Achievements, kept on this device for every hero you make. Some open things: Dragon Knight is locked until you slay your first dragon. A young dragon roosts in The Red Breaks.",
+        "The smith buys what you carry, and the inn fills your health and mana. Rest at an inn and you get back on your feet there.",
+        "Monsters are easier to spot: the tall grass parts round them.",
+        "Chronomancer, Starcaller, Oracle and Stormcaller hit harder as you level, and spells in general keep up with the monsters past level 10. Near Hearthstead packs are never more than two.",
+        "A Use button appears when someone or something is in reach (F on a keyboard, B on a controller)."
+      ]
+    },
+    {
       "id": "2026-12-28-first-steps",
       "date": "2026-12-28",
       "title": "The first steps into the wilds",

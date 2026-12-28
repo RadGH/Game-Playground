@@ -74,5 +74,10 @@
         { "monster": "hill_ogre", "weight": 2, "pack": [1, 2] }
       ]
     }
+  ],
+  "towns": [
+    { "_doc": "F1: the towns past Hearthstead. kind = a House Kit settlement preset, ring = the ring it stands in (Realm Kit picks the spot by fit). Every town has an inn, a smith, the three trainers and a bounty board (data/towns.json).", "kind": "farming-village", "count": 2, "ring": "deepwood" },
+    { "kind": "frontier-outpost", "count": 2, "ring": "redbreaks" },
+    { "kind": "market-town", "count": 1, "ring": "highcold" }
   ]
 }

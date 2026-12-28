@@ -39,9 +39,18 @@ export function levelSpread(T, d) { const L = levelAt(T, d); return [Math.max(1,
 export function realmBrief(D) {
   return {
     size: REALM_SIZE,
-    zones: D.bands.rings.map(r => ({ id: r.id, ...(r.to != null ? { to: r.to } : {}), provinces: [...r.provinces], ...(r.only ? { only: [...r.only] } : {}) })),
+    zones: D.bands.rings.map(r => ({ id: r.id, label: r.name, ...(r.to != null ? { to: r.to } : {}), provinces: [...r.provinces], ...(r.only ? { only: [...r.only] } : {}) })),
     calm: { r: [900, 2400] },
-    start: { within: 700, preset: 'farming-village', name: 'Hearthstead' },
-    towns: { 'market-town': 0, 'farming-village': 0, 'frontier-outpost': 0, farmstead: 0 },
+    // F1: `always` — Hearthstead stands on EVERY seed (a hilly middle is flattened for it: Realm Kit network.js)
+    start: { within: 700, preset: 'farming-village', name: 'Hearthstead', always: true },
+    towns: townsBrief(D),
   };
+}
+
+/** The towns of the outer rings (data/bands.json towns): Realm Kit places each kind inside its ring by fit and
+ *  flattens the ground for it. Kinds not listed: none. */
+export function townsBrief(D) {
+  const out = { 'market-town': 0, 'farming-village': 0, 'frontier-outpost': 0, farmstead: 0 };
+  for (const t of D.bands.towns || []) out[t.kind] = { count: t.count, zone: t.ring };
+  return out;
 }

@@ -1,0 +1,6 @@
+{
+  "_doc": "Far Wilds F1: set pieces in the wilds. `dragon`: one young dragon on every seed until F3 brings the dragon bosses — Oathwild's monster `monster`, its own name, at `distance` metres from Hearthstead (its level comes from the distance like every monster's), `hp` / `dmg` / `xp` multiplied on top, and `stat` it adds to the profile (achievement Dragonslayer). `waystones`: one in every town (by its gate) plus `perRing` in the wilds of each ring after the first, at seeded angles; `lightMetres` = how close lights one; `useMetres` = how close you must stand to travel or change your loadout. `elite`: what a bounty's named elite is made of. js/rules/waystones.js and js/rules/bounties.js read it.",
+  "dragon": { "monster": "ashfang", "name": "Scorchwing, a young dragon", "distance": 3000, "hp": 3.2, "dmg": 1.15, "xp": 6, "scale": 0.7, "stat": "dragons" },
+  "waystones": { "perRing": 2, "lightMetres": 4, "useMetres": 6, "name": "Waystone" },
+  "elite": { "hp": 3.5, "dmg": 1.3, "xp": 4, "levelUp": 2 }
+}

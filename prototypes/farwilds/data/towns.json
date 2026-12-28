@@ -1,0 +1,128 @@
+{
+  "_doc": "Far Wilds F1: who works in every town and where they stand. Each town (Hearthstead and the towns of bands.json `towns`) has the same posts: the three trainers (Combat, Magic, Faith: data/loadouts.json groups), the smith (buys what you carry at Oathwild's sell price, js/game/gear.js sellPrice), the innkeeper (rest, and you get back on your feet here), the bounty board and a waystone. `anchor` = the House Kit anchor kinds the post prefers, in order (housekit data/settlements.json: `id:` a word in the anchor's id, `type:` an anchor type, `role:` the door of a lot with that role); the first free one wins, else a spot round the square. `body` = the Tabard look hint Oathwild's actors read (job = a Tabard trades job). js/rules/towns.js is the one reader.",
+  "posts": [
+    {
+      "id": "board",
+      "name": "Bounty keeper",
+      "kind": "board",
+      "anchor": [
+        "type:notice",
+        "id:well",
+        "id:market-cross",
+        "type:water",
+        "id:parade"
+      ],
+      "body": {
+        "job": "clerk",
+        "sex": "female",
+        "age": "middle"
+      }
+    },
+    {
+      "id": "combat",
+      "name": "Combat trainer",
+      "kind": "trainer",
+      "group": "combat",
+      "anchor": [
+        "id:parade",
+        "type:chat",
+        "id:hall-steps",
+        "type:sit",
+        "type:stall"
+      ],
+      "body": {
+        "job": "guard",
+        "sex": "male",
+        "age": "middle"
+      }
+    },
+    {
+      "id": "magic",
+      "name": "Magic trainer",
+      "kind": "trainer",
+      "group": "magic",
+      "anchor": [
+        "id:hall-steps",
+        "type:chat",
+        "type:sit",
+        "type:stall",
+        "role:civic"
+      ],
+      "body": {
+        "job": "mage",
+        "sex": "female",
+        "age": "old"
+      }
+    },
+    {
+      "id": "faith",
+      "name": "Faith trainer",
+      "kind": "trainer",
+      "group": "faith",
+      "anchor": [
+        "id:square-corner",
+        "type:sit",
+        "type:chat",
+        "type:stall",
+        "role:service"
+      ],
+      "body": {
+        "job": "priest",
+        "sex": "male",
+        "age": "old"
+      }
+    },
+    {
+      "id": "smith",
+      "name": "Smith",
+      "kind": "smith",
+      "anchor": [
+        "id:anvil",
+        "id:forge",
+        "role:trade"
+      ],
+      "body": {
+        "job": "blacksmith",
+        "sex": "male",
+        "age": "middle"
+      }
+    },
+    {
+      "id": "inn",
+      "name": "Innkeeper",
+      "kind": "inn",
+      "anchor": [
+        "role:inn",
+        "id:saloon",
+        "role:home",
+        "type:door"
+      ],
+      "body": {
+        "job": "innkeeper",
+        "sex": "female",
+        "age": "middle"
+      }
+    }
+  ],
+  "trainerSay": {
+    "combat": "Steel, arrows and quick feet. Pick a way of fighting and I will drill you in it.",
+    "magic": "Fire, frost, storm and stranger things. Choose your art and I will open its book.",
+    "faith": "Light, the old green and the spirits. Choose a calling and I will show you its gifts."
+  },
+  "townsfolk": {
+    "count": {
+      "low": 4,
+      "medium": 6,
+      "high": 8
+    },
+    "rate": 0.8,
+    "_rate": "game minutes per real second (a day in 30 minutes)"
+  },
+  "inn": {
+    "rest": "You rest by the fire. Health and mana full; you will get back on your feet here."
+  },
+  "smith": {
+    "say": "I buy what you carry. Pick a piece to see what I pay."
+  },
+  "useMetres": 3.2
+}

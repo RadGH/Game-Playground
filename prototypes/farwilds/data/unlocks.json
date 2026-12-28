@@ -1,0 +1,13 @@
+{
+  "_doc": "Far Wilds F1: what keeps a class locked. Every class not listed is open. `by` = ways to open it, ANY one is enough: { achievement: id } (data/achievements.json) or { quest: id } (a quest the hero finished; profile.quests). `hint` = where to look, shown on the lock card. js/rules/unlocks.js is the one reader.",
+  "classes": {
+    "dragon_knight": {
+      "by": [{ "achievement": "first_dragon" }],
+      "hint": "A young dragon roosts in The Red Breaks. It is marked on your map."
+    }
+  },
+  "quests": {
+    "_doc": "Quests that can open things (none in F1 opens a class; the rule and its test are ready for F3's quests).",
+    "first_bounty_board": { "name": "Help a town", "about": "Hand in a bounty at any board." }
+  }
+}

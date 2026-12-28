@@ -42,6 +42,8 @@ import { GC, GC_ATLAS, SPECIES, coverOf, coverTiers, speciesTable, layerShare, c
 
 export { coverOf, coverTiers, coverColor, SPECIES };
 const NS = SPECIES.length, MAX_ROWS = 16, SECTORS = 8;
+/** How many extra bodies (besides the player) may part the grass at once (cover.setPushes). */
+export const GC_PUSHES = 8;
 
 // ---------------------------------------------------------------- shared GLSL (plants and ground use the SAME patches)
 export const GC_NOISE_GLSL = /* glsl */`
@@ -149,6 +151,8 @@ export function createGroundCover({ quality = 'medium', foliage = 1, wind = null
     tGcAtlas: { value: coverAtlas(quality) }, tGcTable: { value: tTable },
     uGcLayer: { value: uLayer }, uGcFade: { value: uFade }, uGcRow: { value: rowU }, uGcRect: { value: rect }, uGcSize: { value: size }, uGcTintS: { value: stint },
     uGcCam: { value: new THREE.Vector3() }, uGcScale: { value: scale }, uGcPush: { value: new THREE.Vector4(0, 0, 1.1, 0) },
+    // (2026-12-28, Far Wilds F1) more bodies that part the grass: up to GC_PUSHES of { x, z, radius, strength } (strength 0 = none)
+    uGcPushes: { value: Array.from({ length: GC_PUSHES }, () => new THREE.Vector4(0, 0, 1, 0)) },
     ...(site.uniforms || {}),
   };
   const windU = wind?.uniforms || { uWind: { value: new THREE.Vector4(1, 0, 0, 0) }, uWindWave: { value: new THREE.Vector4(70, 11, 0, 1) }, uTreeSnow: { value: new THREE.Vector4(0, 0, 0, 0) } };
@@ -162,7 +166,7 @@ export function createGroundCover({ quality = 'medium', foliage = 1, wind = null
         attribute vec3 aSlot;
         uniform vec4 uGcLayer[3]; uniform vec4 uGcFade[3]; uniform vec4 uGcRow[${MAX_ROWS}];
         uniform vec4 uGcRect[${NS}]; uniform vec4 uGcSize[${NS}]; uniform vec3 uGcTintS[${NS}];
-        uniform sampler2D tGcTable; uniform vec3 uGcCam; uniform vec4 uGcPush; uniform float uGcScale;
+        uniform sampler2D tGcTable; uniform vec3 uGcCam; uniform vec4 uGcPush; uniform vec4 uGcPushes[${GC_PUSHES}]; uniform float uGcScale;
         varying vec2 vGcUv; varying vec3 vGcTint; varying float vGcH;
         ${WIND_GLSL}
         ${GC_NOISE_GLSL}
@@ -202,6 +206,13 @@ export function createGroundCover({ quality = 'medium', foliage = 1, wind = null
         float pu = (1.0 - smoothstep(0.0, uGcPush.z, pd)) * uGcPush.w;
         transformed.xz += (aw / max(pd, 1e-3)) * pu * position.y * h * 0.7;
         transformed.y -= pu * position.y * h * 0.3;
+        for (int q = 0; q < ${GC_PUSHES}; q++) {                       // other bodies (monsters): pressed down more, so they show
+          vec4 P = uGcPushes[q]; if (P.w <= 0.0) continue;
+          vec2 bw = xz - P.xy; float bd = length(bw);
+          float bu = (1.0 - smoothstep(P.z * 0.55, P.z, bd)) * min(P.w, 1.0);
+          transformed.xz += (bw / max(bd, 1e-3)) * bu * position.y * h * 0.6;
+          transformed.y -= bu * position.y * h * min(0.85, 0.3 * P.w);
+        }
         transformed += vec3(xz.x, gcHeight(xz) - 0.03 - 0.05 * h, xz.y);
         vGcUv = mix(RC.xy, RC.zw, uv);
         vGcH = position.y;
@@ -291,6 +302,12 @@ export function createGroundCover({ quality = 'medium', foliage = 1, wind = null
         drawn = 0;
         for (const m of meshes) { m.visible = wedgeIn(m, cam); if (m.visible) drawn++; }
       }
+    },
+    /** Bodies that part the grass besides the player: [[x, z, radius, strength], …] (up to GC_PUSHES; strength 1 parts it,
+     *  up to ~2.8 presses it nearly flat). An empty list = none (the default look). */
+    setPushes(list = []) {
+      const U = uniforms.uGcPushes.value;
+      for (let q = 0; q < GC_PUSHES; q++) { const p = list[q]; if (p) U[q].set(p[0], p[1], p[2] || 1, p[3] ?? 1); else U[q].w = 0; }
     },
     warm(renderer, camera, scene) { return warmShaders(renderer, group, { camera, scene, into: ['screen'], shadows: false, timeout: 4000 }); },
     dispose() { for (const m of meshes) m.geometry.dispose(); base.dispose(); mat.dispose(); tTable.dispose(); site.dispose?.(); group.removeFromParent(); },

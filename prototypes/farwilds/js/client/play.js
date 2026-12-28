@@ -20,7 +20,8 @@ import { createSwings } from '../../../oathwild/js/client/render/swings.js';
 import { packsNear } from '../rules/packs.js';
 import { spawnScaled } from '../rules/scale.js';
 import { rollLoot } from '../rules/loot.js';
-import { gainXp, loadoutOf } from '../rules/hero.js';
+import { gainXp } from '../rules/hero.js';
+import { effectiveLoadout } from '../rules/trainers.js';
 import { ringAt, distanceOf, levelSpread } from '../rules/bands.js';
 import { createAttack, createSkill, createCharge } from '../rules/combo.js';
 import { createCamera } from './camera.js';
@@ -48,7 +49,7 @@ function marksOnTop(kit) {
 
 export async function startPlay(app, { W, char, at = null, cleared = {}, progress = () => {} }) {
   const { rules, D, T } = app;
-  const L = loadoutOf(D, char.fw.cls);
+  let L = effectiveLoadout(rules, D, char);
   const heightAt = (x, z) => W.standY(x, z);
   const ov = W.ov;
 
@@ -111,7 +112,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
 
   // ------------------------------------------------------------------ packs: wake near the hero, sleep far away
   const town = W.town;
-  const nearTown = (x, z) => town && Math.hypot(x - town.x, z - town.z) < (town.R || 60) + 30;
+  const nearTown = (x, z) => (app.townList?.() || (town ? [town] : [])).some(t => Math.hypot(x - t.x, z - t.z) < (t.R || 60) + 40);
   /** A pack member's spot on open, dry, walkable ground near where the plan put it (or null). */
   function spotFor(x, z) {
     for (let k = 0; k < 6; k++) {
@@ -134,6 +135,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       if (awake + p.members.length > T.maxMonsters) break;
       // never in sight-line distance of where the hero arrives or stands up again (lessons 39)
       if (Math.hypot(p.home[0] - start[0], p.home[1] - start[1]) < T.safeRadius) continue;
+      if (nearTown(p.home[0], p.home[1])) continue;
       const units = new Set();
       for (const m of p.members) {
         const spot = spotFor(m.at[0], m.at[1]); if (!spot) continue;
@@ -158,7 +160,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
   function packLost(uid) {
     for (const [id, P] of S.packs) {
       if (!P.units.delete(uid)) continue;
-      if (!P.units.size) { S.packs.delete(id); S.cleared[id] = Date.now(); app.onCleared?.(S.cleared); }
+      if (!P.units.size) { S.packs.delete(id); S.cleared[id] = Date.now(); app.onCleared?.(S.cleared); app.onPackCleared?.(id); }
       return;
     }
   }
@@ -232,6 +234,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       case 'death': {
         S.dying.add(e.who); endTell(e.who);
         const u = S.units.get(e.who);
+        if (u && u.hostile) { app.onKill?.({ def: u.info.def, id: e.who, unit: u.u || null, level: u.lv }); }
         if (u && u.hostile) { u.hp = 0; sfx(/rat|bat|troll|wolf|bear|boar|lion|bristle|drake/.test(u.info.def || '') ? 'death.beast' : 'death.humanoid'); S.killed++; charge.kill(); }
         if (S.target === e.who) S.target = null;
         packLost(e.who);
@@ -499,7 +502,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       acc += dt; let n = 0;
       while (acc >= STEP && n < 4) { acc -= STEP; stepOnce(); n++; }
       if (acc > STEP) acc = 0;
-      if (S.dead && now() - S.dead.at > T.respawnWait && !S.respawning) { S.respawning = true; setTimeout(() => { respawnPlayer(world, HERO, [start[0], start[1]]); hero.x = start[0]; hero.z = start[1]; S.respawning = false; S.dead = null; app.hud.dead(false); actors.get(HERO)?.revive(); app.toast(`Back on your feet in ${app.homeName || 'the start'}.`, '', 2600); syncUnits(true); }, 400); }
+      if (S.dead && now() - S.dead.at > T.respawnWait && !S.respawning) { S.respawning = true; setTimeout(() => { const rp = app.respawnPoint?.() || start; respawnPlayer(world, HERO, [rp[0], rp[1]]); hero.x = rp[0]; hero.z = rp[1]; S.respawning = false; S.dead = null; app.hud.dead(false); actors.get(HERO)?.revive(); app.toast(`Back on your feet in ${app.homeName || 'the start'}.`, '', 2600); syncUnits(true); }, 400); }
     }
     const k = app.paused ? 1 : acc / STEP;
     const nowS = now();
@@ -523,6 +526,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     }
     updateMarks();
     updateAim();
+    pushGrass();
     const me = S.units.get(HERO);
     if (me) {
       const look2 = app.controls.takeLook();
@@ -540,6 +544,53 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     drops.update(dt, me, cam.project);
     app.hud.plates(S, { project: cam.project, actors, hero: me });
     W.frame(dt);
+  }
+
+  /**
+   * F1 (owner's F0 note: monsters were hard to see in tall grass): the grass parts round the awake monsters near you and
+   * is pressed down under them (Biome Kit ground cover setPushes: up to 8 bodies, nearest first; the hero's own push is
+   * the realm's). Uniforms only: nothing recompiles.
+   */
+  const pushes = [];
+  function pushGrass() {
+    const cover = W.view.detail?.cover; if (!cover?.setPushes) return;
+    const me = S.units.get(HERO); if (!me) return;
+    pushes.length = 0;
+    for (const u of S.units.values()) {
+      if (!u.hostile || u.downed) continue;
+      const d = Math.hypot(u.x - me.x, u.z - me.z); if (d > 60) continue;
+      const A = actors.get(u.id), r = Math.max(2, (A?.height || 1.8) * (A?.baseScale || 1) * 1.3);
+      pushes.push([u.x, u.z, r, 2.8, d]);
+    }
+    pushes.sort((a, b) => a[4] - b[4]);
+    cover.setPushes(pushes.slice(0, 8));
+  }
+
+  /** F1: the dragon and the bounties' named elites — an Oathwild monster at its level, grown by the spec's numbers. */
+  function spawnSpecial(w) {
+    const u = spawnScaled(world, T, w.monster, w.level, [w.at[0], w.at[1]], { home: [w.at[0], w.at[1]] });
+    if (!u) return null;
+    u.maxHp = u.hp = Math.max(1, Math.round(u.maxHp * (w.hp || 1)));
+    u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * (w.dmg || 1))));
+    if (u.xp) u.xp = Math.round(u.xp * (w.xp || 1));
+    u.name = w.name; u.rank = 'elite'; u.fwSpecial = w.kind; u.fwKey = w.key; u.facing = Math.random() * 6.28;
+    return u.id;
+  }
+  /** F1: fast travel — the hero (and the camera, the streaming ground) stands somewhere else at once. */
+  function travelTo(x, z) {
+    for (const [id, Pk] of S.packs) { for (const uid of Pk.units) world.units.delete(uid); S.packs.delete(id); }
+    hero.x = x; hero.z = z; hero.threat?.clear?.();
+    for (const s of S.units.values()) if (s.id === HERO) { s.ox = s.sx = s.x = x; s.oz = s.sz = s.z = z; }
+    W.placeAt(x, z); W.follow(x, z, 0);
+    cam.snap({ x, y: heightAt(x, z), z }, null);
+    syncUnits(true); wakeT = 0;
+  }
+  /** F1: the class or its loadout changed at a trainer / a waystone. */
+  function classChanged() {
+    L = effectiveLoadout(rules, D, char);
+    charge.set(char.fw.ult || 0);
+    gearChanged();
+    refreshPlayer(world, HERO, { full: true });
   }
 
   // ------------------------------------------------------------------ behind the loading screen: bodies, effects, shaders
@@ -567,7 +618,10 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
   return {
     S, world, hero, char, charge, cam, actors, fx, look, drops, start, frame, act, prepare, gearChanged, rowOf,
     begin() { S.started = true; acc = 0; hero.safeUntil = world.t + 3; },
-    loadout: L,
+    get loadout() { return L; },
+    spawnSpecial, travelTo, classChanged,
+    /** XP from outside a fight (a bounty): every level it earns is taken at once, with its moment. */
+    giveXp(n) { n = Math.max(0, Math.round(n)); char.xp = (char.xp || 0) + n; const r = gainXp(rules, char, 0); if (n) app.hud.xp(n); for (const lv of r.levels) levelGained(lv); },
     state() {
       const d = distanceOf(hero.x, hero.z, start);
       return {

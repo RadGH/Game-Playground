@@ -13,6 +13,8 @@
   "growHp": { "value": 1.05, "min": 1, "max": 1.3, "step": 0.005, "label": "Monster health a level past that", "group": "Monsters", "unit": "×" },
   "growDmg": { "value": 1.035, "min": 1, "max": 1.3, "step": 0.005, "label": "Monster damage a level past that", "group": "Monsters", "unit": "×" },
   "growXp": { "value": 1.07, "min": 1, "max": 1.3, "step": 0.005, "label": "Monster XP a level past that", "group": "Monsters", "unit": "×" },
+  "spellGrow": { "value": 1.05, "min": 1, "max": 1.15, "step": 0.005, "label": "Spell damage a level past that", "group": "Monsters", "unit": "×", "note": "F1: Oathwild spells stop growing at class level 10; here they keep up with the monsters (js/rules/boot.js spellPower)." },
+  "smallPacksUntil": { "value": 4, "min": 1, "max": 15, "step": 1, "label": "Packs of at most two up to level", "group": "World", "note": "F1: near the start a pack is one or two monsters (a level-1 caster against three was too hard)." },
   "xpStepGrowth": { "value": 1.07, "min": 1, "max": 1.3, "step": 0.005, "label": "Each level past 10 needs this much more", "group": "Levels", "unit": "×" },
   "comboWindow": { "value": 1.3, "min": 0.4, "max": 3, "step": 0.1, "label": "Combo keeps going for", "group": "Controls", "unit": "s" },
   "holdSeconds": { "value": 0.32, "min": 0.15, "max": 0.8, "step": 0.01, "label": "A press longer than this is a hold", "group": "Controls", "unit": "s" },

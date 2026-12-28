@@ -43,6 +43,8 @@ export function packAt(D, T, seed, i, j, start) {
   if (withRow && hash01(seed, i, j, 6) < 0.6) kinds.push(withRow);
   const ownWith = lead.with && ring.roster.find(e => e.monster === lead.with);
   if (ownWith) kinds.unshift(ownWith);
+  // F1: near the start a pack is never more than two (owner's F0 note: three were too hard for a level-1 caster)
+  if (L <= (T.smallPacksUntil ?? 0) && kinds.length > 2) kinds.length = 2;
   const members = kinds.map((e, k) => {
     const a = k * 2.399 + hash01(seed, i, j, 10 + k) * 0.6, r = k === 0 ? 0 : 2.2 + (k % 3) * 0.9;
     const lv = Math.max(1, L + (hash01(seed, i, j, 20 + k) < 0.25 ? 1 : hash01(seed, i, j, 30 + k) < 0.2 ? -1 : 0));

@@ -557,7 +557,7 @@ const hud = $('hud');
 let hudT = 0;
 // T3: the shared stage — sky dome from the biome's sky + fog, soft environment light, Reset view, stats pill, Quality
 const toolStage = adoptStage({ THREE, renderer, scene, camera, controls, el: hud.parentElement, stats: hud });
-lightingMenu(lit, { id: 'biomekit', ao: { radius: 1.2, intensity: 0.8, thickness: 1 },
+lightingMenu(lit, { id: 'biomekit', aoDefault: toolStage.quality === 'high' && !matchMedia('(pointer: coarse)').matches, ao: { radius: 1.2, intensity: 0.8, thickness: 1 },
   mist: on => lit.fog(on ? { density: 0.0012, falloff: 1 / 6, base: 0, max: 0.3 } : null) });
 renderer.setAnimationLoop(() => {
   const dt = Math.min(0.05, clock.getDelta());

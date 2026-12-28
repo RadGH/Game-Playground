@@ -716,7 +716,7 @@ function resize() { const w = stage.clientWidth, h = stage.clientHeight; rendere
 new ResizeObserver(resize).observe(stage); resize();
 // T3: the shared stage — sky dome from the weather's sky + fog, soft environment light, Reset view, stats pill, Quality
 const toolStage = adoptStage({ THREE, renderer, scene, camera, controls, el: hud.parentElement, stats: hud });
-lightingMenu(lit, { id: 'treekit', ao: { radius: 1.2, intensity: 0.8, thickness: 1 },
+lightingMenu(lit, { id: 'treekit', aoDefault: toolStage.quality === 'high' && !matchMedia('(pointer: coarse)').matches, ao: { radius: 1.2, intensity: 0.8, thickness: 1 },
   mist: on => lit.fog(on ? { density: 0.0012, falloff: 1 / 5, base: 0, max: 0.3 } : null) });
 renderer.setAnimationLoop(now => {
   const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;

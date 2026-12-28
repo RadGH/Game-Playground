@@ -87,7 +87,7 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), new THREE.Shad
 sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
 // T3: the shared stage (its own sky kept: the water reflects it) — soft environment light, Reset view, stats pill,
 // Picture quality and Full screen in ☰
-lightingMenu(lit, { id: 'waterkit', ao: { radius: 1.5, intensity: 0.85, thickness: 1.2 },
+lightingMenu(lit, { id: 'waterkit', aoDefault: state.quality === 'high' && !phone(), ao: { radius: 1.5, intensity: 0.85, thickness: 1.2 },
   mist: on => lit.fog(on ? { density: 0.0025, falloff: 1 / 5, base: 0.5, max: 0.55 } : null) });
 const toolStage = adoptStage({ THREE, renderer, scene, camera, controls, el: stage, sky: false, env: 0.3, stats: $('readout') });
 

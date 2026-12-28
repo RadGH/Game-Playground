@@ -26,7 +26,7 @@ export function createView(el, T) {
   Object.assign(sun.shadow.camera, { left: -90, right: 90, top: 90, bottom: -90, near: 1, far: 300 });
   scene.add(sun, sun.target);
   // the shared lighting (2026-12-27): AgX + look, the bias from the shadow texel, GTAO and low mist in ☰
-  const lit = createLighting({ THREE, renderer, scene, camera, quality: (window.devicePixelRatio || 1) >= 1.5 ? 'high' : 'medium' });
+  const lit = createLighting({ THREE, renderer, scene, camera, quality: matchMedia('(pointer: coarse)').matches ? 'medium' : 'high' });
   lit.tone({ exposure: 1.05 });
   lit.fitShadow(sun);
   scene.fog.color.copy(lit.unTone(sky));          // the far haze meets the sky colour as it shows (the background is not tone mapped)

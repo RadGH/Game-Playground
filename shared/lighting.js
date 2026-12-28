@@ -229,7 +229,10 @@ export function createLighting({ THREE, renderer, scene, camera, quality = 'medi
       dispose() { sceneRT.dispose(); pass.dispose(); mat.dispose(); } };
     return ao;
   }
-  async function setAO(on, { radius = 2, intensity = 1, thickness = 1, scale = 1, falloff = 1 } = {}) {
+  let aoParams = {};
+  async function setAO(on, o = null) {
+    if (o) aoParams = o;                               // (no settings: the page's last ones)
+    const { radius = 2, intensity = 1, thickness = 1, scale = 1, falloff = 1 } = aoParams;
     aoOn = !!on; stats.ao = aoOn;
     if (!aoOn) return;
     if (!ao) await makeAO();
@@ -252,18 +255,21 @@ export function createLighting({ THREE, renderer, scene, camera, quality = 'medi
 
   // a page's own sky dome (tool-stage.js) reads this to show its colours as painted under the tone curve
   renderer.sharedLighting = { unTone, uniforms: lightingUniforms };
-  return { tone, fog, unTone, fitShadow, cascades, update, setAO, render, resize, stats, defaults, get csm() { return csm; }, get aoOn() { return aoOn; } };
+  const api = { tone, fog, unTone, fitShadow, cascades, update, setAO, render, resize, stats, defaults, get csm() { return csm; }, get aoOn() { return aoOn; } };
+  globalThis.__lighting = api;        // (tests and frame-time probes: the page's lighting)
+  return api;
 }
 
 /**
  * The ☰ rows for a kit page without its own Graphics menu (tool header): Ambient shade (GTAO) and Low mist, kept on
  * this device per page. ao = GTAO settings for this page's scale; mist = (on) => the page's fog on / off, or null.
- * Returns { ao, mist } as chosen (defaults: AO on desktop High, off on phones; mist on).
+ * Returns { ao, mist } as chosen (defaults: AO on desktop High, off on phones — aoDefault for a page's own quality
+ * setting, e.g. tool-stage's Picture quality; mist on).
  */
-export async function lightingMenu(lit, { id, ao = {}, mist = null, head = null } = {}) {
+export async function lightingMenu(lit, { id, ao = {}, mist = null, head = null, aoDefault = lit.defaults.ao } = {}) {
   const key = 'lighting.' + id;
   let saved = {}; try { saved = JSON.parse(globalThis.localStorage?.getItem(key) || '{}') || {}; } catch { /* blocked storage */ }
-  const state = { ao: saved.ao ?? lit.defaults.ao, mist: saved.mist ?? true };
+  const state = { ao: saved.ao ?? aoDefault, mist: saved.mist ?? true };
   const save = () => { try { globalThis.localStorage?.setItem(key, JSON.stringify(state)); } catch { /* blocked storage */ } };
   await lit.setAO(state.ao, ao); mist?.(state.mist);
   if (!head) { try { head = (await import('./tool-header.js')).currentHeader(); } catch { head = null; } }

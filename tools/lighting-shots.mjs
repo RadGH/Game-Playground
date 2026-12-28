@@ -64,10 +64,17 @@ const TIMING = () => {
   HTMLCanvasElement.prototype.getContext = function (t, ...a) { const c = og.call(this, t, ...a); if (c && /webgl/.test(t) && !ctxs.includes(c)) ctxs.push(c); return c; };
   const raf = window.requestAnimationFrame.bind(window);
   const ft = window.__ft = { on: false, frames: new Map() };
+  // GPU time too (EXT_disjoint_timer_query_webgl2 on the biggest WebGL2 canvas): gl.finish() does not always wait
+  ft.gpu = []; const pending = [];
+  const main = () => ctxs.filter(c => c.getExtension && c instanceof WebGL2RenderingContext).sort((a, b) => b.drawingBufferWidth * b.drawingBufferHeight - a.drawingBufferWidth * a.drawingBufferHeight)[0];
   window.requestAnimationFrame = cb => raf(ts => {
     if (!ft.on) return cb(ts);
+    const gl = main(), ext = gl?.getExtension('EXT_disjoint_timer_query_webgl2');
+    let q = null; if (ext && !ft.qBusy) { q = gl.createQuery(); gl.beginQuery(ext.TIME_ELAPSED_EXT, q); ft.qBusy = true; }
     const t0 = performance.now(); cb(ts); for (const c of ctxs) c.finish();
+    if (q) { gl.endQuery(ext.TIME_ELAPSED_EXT); ft.qBusy = false; pending.push([gl, ext, q]); }
     ft.frames.set(ts, (ft.frames.get(ts) || 0) + performance.now() - t0);
+    for (let i = pending.length - 1; i >= 0; i--) { const [g, e, qq] = pending[i]; if (g.getQueryParameter(qq, g.QUERY_RESULT_AVAILABLE)) { if (!g.getParameter(e.GPU_DISJOINT_EXT)) ft.gpu.push(g.getQueryParameter(qq, g.QUERY_RESULT) / 1e6); g.deleteQuery(qq); pending.splice(i, 1); } }
   });
 };
 const stat = arr => { const s = [...arr].sort((a, b) => a - b); const q = p => s.length ? +s[Math.min(s.length - 1, Math.floor(p * s.length))].toFixed(2) : null; return { frames: s.length, median: q(0.5), p90: q(0.9), mean: s.length ? +(s.reduce((a, b) => a + b, 0) / s.length).toFixed(2) : null }; };
@@ -92,10 +99,14 @@ for (const K of KITS) {
       for (const [i, v] of K.views.entries()) {
         await page.evaluate(v.run); await page.waitForTimeout(1500);
         if ((i === 0 || K.measureAll || K.id === 'eugene') && K.measure !== false) {
-          await page.evaluate(() => { window.__ft.frames.clear(); window.__ft.on = true; });
+          await page.evaluate(() => { window.__ft.frames.clear(); window.__ft.gpu.length = 0; window.__ft.on = true; });
           await page.waitForTimeout(4000);
-          const ms = await page.evaluate(() => { window.__ft.on = false; return [...window.__ft.frames.values()]; });
-          report.frame[`${v.name}-${dev}`] = stat(ms);
+          const [ms, gpu, aoOff] = await page.evaluate(async () => { window.__ft.on = false; const r = [[...window.__ft.frames.values()], [...window.__ft.gpu]];
+            // the GPU cost of the ambient shade: the same view with it off for 2 s (then back as it was)
+            const L = window.__lighting; let off = null;
+            if (L?.aoOn) { await L.setAO(false); window.__ft.gpu.length = 0; window.__ft.on = true; await new Promise(res => setTimeout(res, 2000)); window.__ft.on = false; off = [...window.__ft.gpu]; await L.setAO(true); }
+            return [...r, off]; });
+          report.frame[`${v.name}-${dev}`] = { ...stat(ms), gpu: stat(gpu), gpuAoOff: aoOff ? stat(aoOff) : null, lighting: await page.evaluate(() => window.__lighting?.stats || null) };
         }
         const name = `${tag}-${v.name}-${dev}.jpg`;
         await page.screenshot({ path: out + name, type: 'jpeg', quality: 84 });

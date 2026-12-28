@@ -30,6 +30,13 @@ const P = {
   coin: '<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/>',
   bed: '<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5M7 11a1.5 1.5 0 1 0 0-.01"/>',
   board: '<path d="M4 4h16v12H4zM8 16v5M16 16v5M7 8h6M7 11h10"/>',
+  glide: '<path d="M2 9 12 4l10 5-10 2z"/><path d="M12 11v4M9 18l3-3 3 3"/>',
+  climb: '<path d="M5 21 10 9l4 5 5-11"/><circle cx="15" cy="5" r="1.6"/><path d="M8 14h3"/>',
+  swim: '<path d="M2 16c2 2 4 2 6 0s4-2 6 0 4 2 6 0M2 20c2 2 4 2 6 0s4-2 6 0 4 2 6 0"/><circle cx="15" cy="7" r="1.8"/><path d="M5 12l5-3 4 3"/>',
+  boat: '<path d="M3 15h18l-3 5H6zM12 3v12M12 4l6 9h-6"/>',
+  ride: '<path d="M4 18v-5l3-4h7l3-3 3 1-2 3v3l-1 5M7 13h9M9 9 9 5"/>',
+  relic: '<path d="M12 2 18 9l-6 13L6 9z"/><path d="M6 9h12M12 2v20"/>',
+  paw: '<circle cx="7" cy="9" r="1.8"/><circle cx="12" cy="6.5" r="1.8"/><circle cx="17" cy="9" r="1.8"/><path d="M8 17c0-3 2-5 4-5s4 2 4 5-2 3-4 3-4 0-4-3z"/>',
   skull: '<path d="M5 11a7 7 0 0 1 14 0v4h-2v4H7v-4H5z"/><circle cx="9.5" cy="11.5" r="1.5"/><circle cx="14.5" cy="11.5" r="1.5"/>',
 };
 export function icon(id, size = 22) {

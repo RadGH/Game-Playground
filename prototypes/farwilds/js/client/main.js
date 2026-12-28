@@ -35,6 +35,7 @@ import { createControls, PLAY_KEYS } from './controls.js';
 import { openMenu, openSettings, openGraphics, openHelp, GFX_DEFAULTS } from './menu.js';
 import { icon } from './icons.js';
 import { createTownSystem } from './town.js';
+import { openSkills, openArtifacts, openCompanions } from './travelwin.js';
 import { openTrainer, openLoadout, openBoard, openSmith, openInn, openWaystone, openAchievements } from './townwin.js';
 import { cleanProfile, bump, reach, checkAchievements, classLock, finishQuest } from '../rules/achieve.js';
 import { boardOf, killed, cleared, eliteDown, progress } from '../rules/bounties.js';
@@ -247,10 +248,22 @@ screens.addEventListener('click', async e => {
 
 // ------------------------------------------------------------------ into the wilds
 let mapOpen = false;
+/**
+ * F2 (lead's F1 review: on a phone the map sat off-centre, the land in one corner and blank sea round it): the map opens
+ * centred on you at a zoom where the screen's short side shows about 5 km (the rings round you), the centre held so the
+ * realm's edge never leaves a blank band on a side the land could fill.
+ */
+function mapView(W, h) {
+  const S = W.realm.size, w = innerWidth, hh = innerHeight;
+  const mpp = Math.min(S / Math.max(w, hh) * 1.02, 5200 / Math.min(w, hh));
+  const hx = w * mpp / 2, hz = hh * mpp / 2;
+  const fit = (v, half) => (half * 2 >= S ? S / 2 : Math.max(half, Math.min(S - half, v)));
+  return { x: fit(h.x, hx), z: fit(h.z, hz), mpp };
+}
 function toggleMap(on = !mapOpen) {
   const W = app.world; if (!W || app.mode !== 'play') return;
   mapOpen = on;
-  if (on) { windows.closeAll?.(); W.view.maps.full.open({ x: app.play.hero.x, z: app.play.hero.z }); app.controls.showTouch(false); }
+  if (on) { windows.closeAll?.(); W.view.maps.full.open(mapView(W, app.play.hero)); app.controls.showTouch(false); }
   else { if (W.view.maps.full.isOpen) W.view.maps.full.close(); app.controls.showTouch(coarse || app.controls.state.device === 'touch'); }
 }
 async function enter(char, s) {
@@ -311,6 +324,7 @@ function checkAch() {
 const allBoards = () => (app.town?.towns || []).filter(t => app.char?.fw.boards?.[t.id]).map(t => ({ t, B: boardOf(app.char.fw, t.id), jobs: app.town.jobsOf(t) }));
 app.onKill = ({ def, id, unit }) => {
   bump(app.profile, 'kills');
+  app.play?.travel?.onKill(unit, unit ? { x: unit.x, z: unit.z } : null);
   const spec = app.town?.specialDown(id) || (unit?.fwSpecial ? { kind: unit.fwSpecial, job: unit.fwKey } : null);
   if (spec?.kind === 'dragon') { bump(app.profile, D.wilds.dragon.stat || 'dragons'); app.toast(`${D.wilds.dragon.name.split(',')[0]} falls!`, 'good', 3600); }
   for (const { B, jobs } of allBoards()) {
@@ -330,9 +344,13 @@ app.onWaystoneLit = (stone, n) => { reach(app.profile, 'waystones', n); app.toas
 app.onTownVisited = (t, n) => { reach(app.profile, 'towns', n); checkAch(); };
 app.onTownEntered = t => { if (!t.start || app.char.fw.visited.length > 1) app.toast(`${t.name}: trainers, a smith, an inn and a bounty board.`, '', 3200); };
 app.onBounty = () => { bump(app.profile, 'bounties'); finishQuest(app.profile, 'first_bounty_board'); checkAch(); };
+app.bumpStat = (k, n) => bump(app.profile, k, n);
+app.onTamed = () => { bump(app.profile, 'tamed'); checkAch(); };
+app.onArtifact = n => { reach(app.profile, 'artifacts', n); checkAch(); };
 app.onTalent = () => { bump(app.profile, 'talents'); checkAch(); };
 app.classChanged = () => { app.play?.classChanged(); reach(app.profile, 'classes', knownClasses(app.char).length); checkAch(); app.bag?.refresh?.(); app.save(); };
 app.openPost = (post, town) => {
+  if (app.play) app.play.cam.frameTalk(post, app.play.hero, 5);
   if (post.kind === 'trainer') openTrainer(app, post, town);
   else if (post.kind === 'board') openBoard(app, town);
   else if (post.kind === 'smith') openSmith(app, town);
@@ -356,6 +374,7 @@ function f1Tick(dt) {
   }
   const h = P.hero, tags = [];
   for (const p of TS.posts) { const d = Math.hypot(p.x - h.x, p.z - h.z); if (d < 26) tags.push({ id: p.id, x: p.x, y: W0().ground(p.x, p.z) + 2.15, z: p.z, name: p.name, near: d < D.towns.useMetres }); }
+  for (const g of P.travel?.tags?.(h.x, h.z) || []) tags.push(g);
   app.hud.npcPlates(tags);
 }
 const W0 = () => app.world;
@@ -368,6 +387,9 @@ app.act = (act) => {
   else if (act === 'use') { if (app.mode === 'play' && !windows.count()) app.town?.use(); }
   else if (act === 'achievements') { if (windows.find('achievements')) windows.find('achievements').close(); else openAchievements(app); }
   else if (act === 'loadout') { if (app.mode === 'play') openLoadout(app); }
+  else if (act === 'skills') { if (app.mode === 'play') openSkills(app); }
+  else if (act === 'artifacts') { if (app.mode === 'play') openArtifacts(app); }
+  else if (act === 'companions') { if (app.mode === 'play') openCompanions(app); }
   else if (act === 'settings') openSettings(app);
   else if (act === 'graphics') openGraphics(app);
   else if (act === 'help') openHelp(app);

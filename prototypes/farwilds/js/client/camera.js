@@ -1,17 +1,25 @@
 // Far Wilds — the third-person camera, made for a thumb: it sits behind and above the hero, swings slowly behind a
 // running hero (so a phone player rarely has to turn it), and turns by a drag on open ground, the right stick or Q / E.
-// It never goes under the ground. W / the stick's up is always "away from the camera" (screen up).
+// It never goes under the ground, and (F2, lead's F1 review: in town it sat inside a market stall and the trainer was
+// hidden behind the canopy) never inside a building, a stall or a trunk: the boom is swept back from the hero's
+// shoulders against the town's collider boxes and the trees' trunks, comes in at once in front of the first one and
+// eases back out when the view clears (Oathwild's cameraBoom idea on open ground). Talking to someone frames them.
+// W / the stick's up is always "away from the camera" (screen up).
 //
-//   const cam = createCamera(camera, { T, phone, groundAt })
-//   cam.update(dt, hero {x, y, z}, { moving: {x, z} | null })   cam.turn(dx, dy)   cam.zoom(k)   cam.snap(hero)
+//   const cam = createCamera(camera, { T, phone, groundAt, solidsNear })
+//   cam.update(dt, hero {x, y, z}, { moving: {x, z} | null, far })   cam.turn(dx, dy)   cam.zoom(k)   cam.snap(hero)
+//   cam.frameTalk(who {x, z}, hero)   the camera behind the hero, looking at who (held for a moment)
 //   cam.dirs() → { fwd: {x, z}, right: {x, z} }   cam.project(x, y, z) → { x, y, on }   cam.state
+//   boomClear (js/client/boom.js, pure: tests) → metres the boom may reach
 import * as THREE from 'three';
 
-export function createCamera(camera, { T, phone = false, groundAt, shake = null }) {
-  const st = { yaw: 0, pitch: T.camPitch, dist: phone ? T.camDistancePhone : T.camDistance, zoomK: 1, held: 0 };
+import { boomClear } from './boom.js';
+export { boomClear };
+
+export function createCamera(camera, { T, phone = false, groundAt, shake = null, solidsNear = null }) {
+  const st = { yaw: 0, pitch: T.camPitch, dist: phone ? T.camDistancePhone : T.camDistance, zoomK: 1, held: 0, boom: null, talk: 0, far: 1 };
   const target = new THREE.Vector3();
   const v = new THREE.Vector3();
-  let first = true;
 
   function dirs() {
     // the camera looks along -(sin yaw, cos yaw): forward on the ground is that
@@ -22,21 +30,35 @@ export function createCamera(camera, { T, phone = false, groundAt, shake = null 
     st.yaw -= dx * T.lookSpeed;
     st.pitch = Math.max(0.08, Math.min(1.25, st.pitch + dy * T.lookSpeed * 0.7));
     st.held = 1.6;                                   // a hand on the camera: no swinging behind for a moment
+    st.talk = 0;
   }
   function zoom(k) { st.zoomK = Math.max(0.55, Math.min(1.8, st.zoomK * k)); }
-  function place(hero) {
-    const d = st.dist * st.zoomK, cp = Math.cos(st.pitch), sp = Math.sin(st.pitch);
+  function place(hero, dt = 0, snap = false) {
+    const talkK = st.talk > 0 ? 0.62 : 1;
+    const want = st.dist * st.zoomK * talkK * st.far, cp = Math.cos(st.pitch), sp = Math.sin(st.pitch);
     target.set(hero.x, hero.y + 1.5, hero.z);
-    let cx = hero.x + Math.sin(st.yaw) * cp * d, cz = hero.z + Math.cos(st.yaw) * cp * d, cy = target.y + sp * d;
+    const dir = { x: Math.sin(st.yaw) * cp, y: sp, z: Math.cos(st.yaw) * cp };
+    let d = want;
+    if (solidsNear) {
+      const mid = want / 2, near = solidsNear(target.x + dir.x * mid, target.z + dir.z * mid, mid + 2);
+      const clear = boomClear(near.boxes, near.trunks, target, dir, want, groundAt);
+      // in at once in front of what is in the way, back out slowly as the view clears (never pops)
+      if (st.boom == null || snap) st.boom = clear;
+      else if (clear < st.boom) st.boom = clear;
+      else st.boom += (clear - st.boom) * Math.min(1, dt * 2.2);
+      d = Math.min(want, st.boom);
+    }
+    let cx = target.x + dir.x * d, cz = target.z + dir.z * d, cy = target.y + dir.y * d;
     const g = groundAt(cx, cz) + 0.8;
     if (cy < g) cy = g;
     camera.position.set(cx, cy, cz);
     if (shake) camera.position.add(shake);
     camera.lookAt(target);
   }
-  function update(dt, hero, { moving = null } = {}) {
-    if (first) { first = false; }
+  function update(dt, hero, { moving = null, far = 1 } = {}) {
     st.held = Math.max(0, st.held - dt);
+    st.talk = Math.max(0, st.talk - dt);
+    st.far += (far - st.far) * Math.min(1, dt * 1.5);
     // swing behind a running hero, gently (none while the player holds the camera, none when running at the camera)
     if (moving && st.held <= 0 && T.camFollow > 0) {
       const want = Math.atan2(-moving.x, -moving.z);
@@ -44,13 +66,19 @@ export function createCamera(camera, { T, phone = false, groundAt, shake = null 
       if (Math.abs(d) < 2.4) st.yaw += d * Math.min(1, dt * T.camFollow * 0.35);
     }
     st.dist = phone ? T.camDistancePhone : T.camDistance;
-    place(hero);
+    place(hero, dt);
   }
-  function snap(hero, yaw = null) { if (yaw != null) st.yaw = yaw; place(hero); }
+  function snap(hero, yaw = null) { if (yaw != null) st.yaw = yaw; place(hero, 0, true); }
+  /** Talking to someone: the camera goes behind the hero, looking at them, closer in (held while the talk lasts). */
+  function frameTalk(who, hero, seconds = 6) {
+    st.yaw = Math.atan2(hero.x - who.x, hero.z - who.z);
+    st.held = seconds; st.talk = seconds;
+    place({ x: hero.x, y: hero.y ?? groundAt(hero.x, hero.z), z: hero.z }, 0, true);
+  }
   function project(x, y, z) {
     v.set(x, y, z).project(camera);
     const on = v.z < 1 && v.z > -1 && Math.abs(v.x) < 1.15 && Math.abs(v.y) < 1.15;
     return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, on };
   }
-  return { update, turn, zoom, snap, dirs, project, state: st };
+  return { update, turn, zoom, snap, frameTalk, dirs, project, state: st };
 }

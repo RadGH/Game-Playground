@@ -154,6 +154,8 @@ export function createHud(app) {
     root, number, update, plates: drawPlates, track, npcPlates,
     achievement(a) { if (achT > 0) achQ.push(a); else showAch(a); },
     show(on) { root.hidden = !on; },
+    /** F2: an artifact taken. */
+    artifact(a) { moment(`<small>Artifact found</small><b>${esc(a.name)}</b><span>${esc(a.about)}</span>`, 'fw-m-level', 3.4); },
     levelCard(n) { moment(`<small>Level up</small><b>${fmt(n)}</b><span>Health and mana full. Stronger spells.</span>`, 'fw-m-level', 2.6); },
     ringCard(ring, [lo, hi]) { const r = $('[data-ringcard]'); r.innerHTML = `<b>${esc(ring.name)}</b><span>${esc(ring.about)} Monsters here: level ${fmt(lo)}–${fmt(hi)}.</span>`; r.hidden = false; ringT = 4; },
     dead(on) { const d = $('[data-dead]'); d.querySelector('p').textContent = `Back on your feet in ${app.homeName || 'the start'} in a moment.`; d.hidden = !on; if (on) { $('[data-moment]').hidden = true; momentT = 0; } },

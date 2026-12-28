@@ -30,7 +30,7 @@ export function openMenu(app) {
     id: 'menu', title: 'Menu', size: 'narrow', cls: 'fw-menu',
     render(body) {
       body.innerHTML = `<div class="fw-rows">
-        ${inPlay ? row('resume', 'play', 'Back to the wilds') + row('bag', 'bag', 'Bag and gear') + row('loadout', 'skill', 'Your spells') + row('map', 'map', 'Map') : ''}
+        ${inPlay ? row('resume', 'play', 'Back to the wilds') + row('bag', 'bag', 'Bag and gear') + row('loadout', 'skill', 'Your spells') + row('map', 'map', 'Map') + `<div class="fw-row-pair">${row('skills', 'glide', 'Travel skills')}${row('artifacts', 'relic', 'Artifacts')}</div>` + row('companions', 'paw', 'Companions') : ''}
         ${row('achievements', 'trophy', 'Achievements')}
         ${row('help', 'skill', 'How to play')}
         ${row('settings', 'gear', 'Settings')}
@@ -42,7 +42,7 @@ export function openMenu(app) {
       body.onclick = e => {
         const b = e.target.closest('[data-act]'); if (!b) return;
         const act = b.dataset.act;
-        if (['resume', 'title', 'bag', 'map', 'loadout', 'achievements'].includes(act)) app.windows.find('menu')?.close();
+        if (['resume', 'title', 'bag', 'map', 'loadout', 'achievements', 'skills', 'artifacts', 'companions'].includes(act)) app.windows.find('menu')?.close();
         if (act !== 'resume') app.act(act, { from: 'menu' });
       };
     },
@@ -126,6 +126,11 @@ export function openHelp(app) {
         ${line('bag', 'Loot', 'Walk over gold and gear to pick it up. Open the bag to wear it.')}
         ${line('talk', 'Towns', `Every town has a Combat, a Magic and a Faith trainer (change class, learn talents), a smith who buys what you carry, an inn and a bounty board. ${touch ? 'The Use button' : pad ? 'B' : 'F'} talks to whoever is in reach.`)}
         ${line('stone', 'Waystones', 'Touch a waystone to light it. From any lit stone you can travel to another, and change which spells sit on your buttons.')}
+        ${line('glide', 'Jump and glide', `Run off a ledge and you fall; ${touch ? 'Dodge' : pad ? 'A' : 'Space'} while running toward a drop jumps out over it. In the air the same button opens your glider: steer with the ${touch ? 'stick' : pad ? 'left stick' : 'keys'}, and rising air at the foot of cliffs lifts you. Press it again to fold the glider.`)}
+        ${line('climb', 'Climb', 'Dodge against a cliff or a wall climbs it. Push into the wall to go up, away from it to let go. Your stamina shows over your head.')}
+        ${line('swim', 'Swim and sail', 'Deep water takes your breath: get to the shore before it runs out. Rowing boats wait on lake and sea shores: Use gets in and goes ashore.')}
+        ${line('paw', 'Animals', 'Every wild animal has a favourite food that grows near it or drops from monsters. Carry some, walk up and Use to feed it: it is yours. Mounts are ridden with Use, each with its own skill.')}
+        ${line('relic', 'Artifacts and skills', 'Gliding, climbing, swimming, sailing and riding get better as you use them (☰ Travel skills). An artifact on high ground in every ring adds to them for good.')}
         ${line('trophy', 'Achievements', 'Earned on this device for every hero. Some open things: slay a dragon and the Dragon Knight class opens.')}
       </ul>`;
     },

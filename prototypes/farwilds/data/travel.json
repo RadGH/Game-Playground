@@ -1,0 +1,53 @@
+{
+  "_doc": "Far Wilds F2 — getting around (owner: movement skills are progression). js/rules/travel.js is the ONE reader. skills: each travel skill levels by use (`per` = what one point of practice is: metres glided / climbed / swum / sailed / ridden), `first` points to level 2, each next level `grow` x more, up to `max`; `at1` + `per` x (level - 1) for each number it gives (`limit` holds it). artifacts: one per ring, on the highest ground near a seeded spot in it; `adds` = the same numbers as the skills. animals: the ones you can tame by their favourite food, which ring they live in, their Oathwild monster (what they are in a fight), the body their art draws, and as a mount its own skill. foods: gathered (`node`: drawn on the ground near the animals) or dropped (`drop`: by which monsters, how often).",
+  "skills": {
+    "glide": { "name": "Gliding", "per": "metres glided", "first": 120, "grow": 1.2, "max": 30, "icon": "glide",
+      "gives": { "glideSink": { "at1": 2.6, "per": -0.06, "limit": 1.1, "label": "Fall while gliding", "unit": "m/s", "lower": true }, "glideSpeed": { "at1": 10, "per": 0.3, "label": "Gliding speed", "unit": "m/s" } },
+      "about": "Dodge in the air opens your glider. Gliding further makes you fall slower and fly faster." },
+    "climb": { "name": "Climbing", "per": "metres climbed", "first": 20, "grow": 1.2, "max": 30, "icon": "climb",
+      "gives": { "climbStamina": { "at1": 5, "per": 0.8, "label": "Climbing stamina", "unit": "s" }, "climbSpeed": { "at1": 2, "per": 0.06, "label": "Climbing speed", "unit": "m/s" } },
+      "about": "Dodge against a cliff or a wall climbs it, while your stamina lasts. Climbing more gives you more stamina." },
+    "swim": { "name": "Swimming", "per": "metres swum", "first": 80, "grow": 1.2, "max": 30, "icon": "swim",
+      "gives": { "swimSpeed": { "at1": 1, "per": 0.05, "label": "Swimming speed", "unit": "×" }, "breath": { "at1": 25, "per": 3, "label": "Breath", "unit": "s" } },
+      "about": "Deep water takes your breath. Swimming more makes you faster and lets you swim longer before you tire." },
+    "sail": { "name": "Sailing", "per": "metres sailed", "first": 300, "grow": 1.2, "max": 30, "icon": "boat",
+      "gives": { "sailSpeed": { "at1": 8, "per": 0.4, "label": "Sailing speed", "unit": "m/s" } },
+      "about": "Rowing boats wait on the shores of lakes and the sea. The more you take one out, the faster you go." },
+    "ride": { "name": "Riding", "per": "metres ridden", "first": 400, "grow": 1.2, "max": 30, "icon": "ride",
+      "gives": { "rideSpeed": { "at1": 1.6, "per": 0.035, "label": "Mount speed", "unit": "×" } },
+      "about": "Tame a horse, an elk, a big cat or a dune runner and ride it. Riding more makes every mount faster." }
+  },
+  "move": {
+    "gravity": 20, "jumpUp": 6.5, "jumpAhead": 7.5, "ledgeDrop": 1.4, "dropAhead": 4.5, "dropNeed": 1.8, "airControl": 4,
+    "glideTurn": 1.7, "glideMinHeight": 1.2, "fallHurtSpeed": 15, "fallHurtShare": 0.07,
+    "heroMaxSlope": 1.15, "climbDrain": 1, "hangDrain": 0.45, "climbRefill": 2.5, "breathRefill": 6, "drownShare": 0.05,
+    "updraftCell": 90, "updraftChance": 0.55, "updraftRadius": 14, "updraftLift": 5.5, "updraftTop": 70, "cliffDrop": 9,
+    "boatCell": 420, "boatGap": 650, "boatDepth": 1.4, "shoreReach": 7
+  },
+  "artifacts": [
+    { "id": "feather", "ring": "greenfold", "name": "Feather of the First Wind", "colour": "#bfe9ff", "shape": "feather", "adds": { "glideSink": -0.35 }, "about": "Your glider falls more slowly: it carries you further." },
+    { "id": "otterskin", "ring": "deepwood", "name": "Otter-Skin Charm", "colour": "#7ad6c0", "shape": "charm", "adds": { "swimSpeed": 0.25, "breath": 12 }, "about": "You swim faster and longer." },
+    { "id": "saddle", "ring": "redbreaks", "name": "Red Leather Saddle", "colour": "#ff9a5a", "shape": "saddle", "adds": { "rideSpeed": 0.2 }, "about": "Every mount runs faster under you." },
+    { "id": "spikes", "ring": "highcold", "name": "Iron Climbing Spikes", "colour": "#d8e4ff", "shape": "spikes", "adds": { "climbStamina": 3, "climbSpeed": 0.4 }, "about": "You climb faster and longer." },
+    { "id": "compass", "ring": "farwilds", "name": "Windcatcher Compass", "colour": "#ffd76a", "shape": "compass", "adds": { "sailSpeed": 3, "glideSpeed": 2 }, "about": "Your boat and your glider both go faster." }
+  ],
+  "artifactSearch": { "samples": 36, "radius": 160 },
+  "animals": [
+    { "id": "horse", "name": "Wild horse", "ring": "greenfold", "monster": "wild_horse", "art": "horse", "food": "apple", "groups": 5, "mount": { "height": 1.75, "speed": 1.12, "skill": "fast", "skillText": "The fastest on open ground." } },
+    { "id": "wolf", "name": "Grey wolf", "ring": "deepwood", "monster": "vale_wolf", "art": "wolf", "food": "meat", "groups": 5, "pet": { "hp": 1, "dmg": 0.7 } },
+    { "id": "bear", "name": "Brown bear", "ring": "deepwood", "monster": "brown_bear", "art": "brown-bear", "food": "honey", "groups": 4, "pet": { "hp": 1.3, "dmg": 0.6 } },
+    { "id": "lizard", "name": "Dune runner", "ring": "redbreaks", "monster": "drake_whelp", "art": "drake-whelp", "food": "cactus", "groups": 5, "size": 1.35, "mount": { "height": 1.55, "speed": 1, "skill": "climb", "skillText": "Runs up slopes too steep to walk." } },
+    { "id": "cat", "name": "Mountain cat", "ring": "redbreaks", "monster": "mountain_lion", "art": "mountain-lion", "food": "bone", "groups": 4, "mount": { "height": 1.35, "speed": 1.04, "skill": "leap", "skillText": "Dodge leaps far: over gaps and down ledges without a scratch." } },
+    { "id": "elk", "name": "Snow elk", "ring": "highcold", "monster": "red_deer", "art": "stag", "food": "lichen", "groups": 5, "size": 1.2, "mount": { "height": 2.05, "speed": 1, "skill": "snow", "skillText": "Crosses the snowy High Cold half again as fast.", "snowRings": ["highcold"], "snowSpeed": 1.5 } }
+  ],
+  "animalCell": 300, "animalWander": 14, "animalShy": 9, "feedMetres": 4.5, "petRest": 60,
+  "foods": {
+    "apple": { "name": "Apple", "plural": "apples", "colour": "#e0483a", "node": { "per": 3, "near": [10, 30] } },
+    "honey": { "name": "Honeycomb", "plural": "honeycombs", "colour": "#f2b43a", "node": { "per": 3, "near": [12, 32] } },
+    "cactus": { "name": "Cactus fruit", "plural": "cactus fruits", "colour": "#e0558a", "node": { "per": 3, "near": [10, 30] } },
+    "lichen": { "name": "Frost lichen", "plural": "frost lichens", "colour": "#bfe8d6", "node": { "per": 3, "near": [10, 30] } },
+    "meat": { "name": "Raw meat", "plural": "pieces of raw meat", "colour": "#c0463c", "drop": { "family": ["beast"], "chance": 0.4 } },
+    "bone": { "name": "Marrowbone", "plural": "marrowbones", "colour": "#efe4c8", "drop": { "fromRing": 2, "chance": 0.3 } }
+  },
+  "foodRegrow": 180, "foodMax": 9
+}

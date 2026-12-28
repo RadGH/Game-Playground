@@ -183,7 +183,10 @@ export async function createTownSystem(app, { W, P }) {
     let best = null, bd = D.towns.useMetres;
     for (const p of posts) { const d = near(p, x, z); if (d < bd) { bd = d; best = { kind: p.kind, post: p, label: p.kind === 'trainer' ? `Talk: ${p.name}` : p.kind === 'board' ? 'Bounty board' : p.kind === 'inn' ? 'Rest at the inn' : p.kind === 'smith' ? 'Sell to the smith' : p.name }; } }
     const n = nearestStone(stones, x, z);
-    if (n && n.d < D.wilds.waystones.useMetres && (!best || n.d < bd)) best = { kind: 'waystone', stone: n.stone, label: fw.lit.includes(n.stone.id) ? 'Waystone' : 'Light the waystone' };
+    if (n && n.d < D.wilds.waystones.useMetres && (!best || n.d < bd)) { best = { kind: 'waystone', stone: n.stone, label: fw.lit.includes(n.stone.id) ? 'Waystone' : 'Light the waystone' }; bd = n.d; }
+    // F2: feeding, riding, boats, artifacts (js/client/travel.js); riding or sailing, its own word wins
+    const tr = P.travel?.reach(x, z, Math.max(bd, 4.5));
+    if (tr && (tr.d <= 0 || !best || tr.d < bd)) best = tr;
     return best;
   }
 
@@ -250,6 +253,7 @@ export async function createTownSystem(app, { W, P }) {
   function use() {
     if (!reach) return false;
     const r = reach;
+    if (r.run) { r.run(); return true; }
     if (r.kind === 'waystone') { if (!fw.lit.includes(r.stone.id)) { fw.lit.push(r.stone.id); paintStone(r.stone.id); app.onWaystoneLit?.(r.stone, fw.lit.length); refreshMap(); } app.openWaystone?.(r.stone); return true; }
     const t = towns.find(o => o.id === r.post.town);
     app.openPost?.(r.post, t);

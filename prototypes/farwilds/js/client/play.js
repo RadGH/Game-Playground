@@ -26,6 +26,7 @@ import { ringAt, distanceOf, levelSpread } from '../rules/bands.js';
 import { createAttack, createSkill, createCharge } from '../rules/combo.js';
 import { createCamera } from './camera.js';
 import { createDrops } from './drops.js';
+import { createTravel } from './travel.js';
 
 const STEP = 0.05;
 const HERO = 'hero';
@@ -81,7 +82,8 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
   if (swings) actors.swingHook = swings.hook;
   const look = createSpellLook({ fx, actors, moves, heightAt, rowOf, unitOf, handsOf, meId: () => HERO, shakeOn: () => app.settings.shake !== false, swings,
     unitsNear: (p, r) => [...S.units].filter(([, u]) => u.hostile && Math.hypot(u.x - p.x, u.z - p.z) < r).map(([id]) => id) });
-  const cam = createCamera(W.view.camera, { T, phone: app.phone, groundAt: (x, z) => Math.max(W.ground(x, z), W.water(x, z) ?? -1e9), shake: ov.shakeOffset });
+  const cam = createCamera(W.view.camera, { T, phone: app.phone, groundAt: (x, z) => Math.max(W.ground(x, z), W.water(x, z) ?? -1e9), shake: ov.shakeOffset,
+    solidsNear: (x, z, r) => ({ boxes: W.view.towns.colliders(x, z, r), trunks: W.view.trees.colliders(x, z, r) }) });
 
   const gearLook = c => { const o = {}; for (const [s, it] of Object.entries(c.gear || {})) if (it) o[s] = { b: it.baseKey, s: it.subtype || null, r: it.rarity || null, two: !!it.twoHanded, c: it.weaponCategory || null, sh: !!it.isShield }; return o; };
   function infoOf(u) {
@@ -241,7 +243,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
         break;
       }
       case 'loot': lootFrom(e); break;
-      case 'downed': if (e.who === HERO) { actors.get(HERO)?.act('death'); S.dead = { at: performance.now() / 1000 }; app.hud.dead(true); sfx('death.humanoid'); } break;
+      case 'downed': if (e.who === HERO) { TR?.reset(); actors.get(HERO)?.act('death'); S.dead = { at: performance.now() / 1000 }; app.hud.dead(true); sfx('death.humanoid'); } break;
       case 'respawned': if (e.who === HERO) { actors.get(HERO)?.revive(); S.dead = null; app.hud.dead(false); sfx('revive'); } break;
       case 'xp': if (e.who === HERO) { const r = gainXp(rules, char, 0); if (e.amount) app.hud.xp(e.amount); for (const lv of r.levels) levelGained(lv); } break;
       case 'dodge': actors.get(e.who)?.roll(e.seconds || 0.3); if (e.who === HERO) dodgeLook(e); break;
@@ -313,6 +315,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
   }
 
   // ------------------------------------------------------------------ the buttons → the sim's input
+  let TR = null;
   const IN = { attackUntil: -1, power: false, casts: [], dodge: false, swungAt: hero.swingAt, aiming: null, aimH: null };
   const now = () => performance.now() / 1000;
   /** The nearest living foe within r metres, preferring ones ahead (dir) — what a phone's tap is aimed at. */
@@ -365,6 +368,11 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
   /** One of the buttons, from any device. */
   function act(name, phase, extra = {}) {
     if (!S.started || S.dead) { if (phase === 'up') { atk.cancel(); sk.cancel(); stopAim(); } return; }
+    // F2: no fighting in the air, on a wall or in a boat; a fight button gets you off a mount first
+    if (name !== 'dodge' && TR) {
+      if (TR.holdsMove()) { if (phase === 'up') { atk.cancel(); sk.cancel(); stopAim(); app.controls.state.skillHeld = false; } return; }
+      if (phase === 'down') TR.fightPressed();
+    }
     const t = now();
     if (name === 'attack') {
       if (phase === 'down') { atk.down(t); return; }
@@ -391,10 +399,9 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       queueCast(spell, p);
     } else if (name === 'dodge') {
       if (phase !== 'down') return;
-      // the owner's later moves (F2): Dodge in the air opens the glider, Dodge against a wall climbs it. F0 has no jump
-      // and no climbing yet: against a cliff the dodge is an ordinary dodge, said once.
-      const ctx = dodgeContext();
-      if (ctx === 'wall' && !S.wallSaid) { S.wallSaid = true; app.toast('Climbing comes in a later update.', '', 2600); }
+      // F2: Dodge in its context (js/client/travel.js): a jump toward a drop, the glider in the air, a climb at a wall,
+      // a leap on a mountain cat; otherwise the class's own dodge
+      if (TR?.dodge(moveDir())) return;
       IN.dodge = true;
     } else if (name === 'ult') {
       if (phase !== 'down' || !charge.full) return;
@@ -414,8 +421,6 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       sfx('kill.elite');
     }
   }
-  /** Where a dodge happens: 'air' (never in F0: no jump yet), 'wall' (pressed against a cliff just now) or 'ground'. */
-  function dodgeContext() { return world.t - (S.wallAt ?? -9) < 0.4 ? 'wall' : 'ground'; }
   function stopAim() { if (IN.aimH) { IN.aimH.stop(); IN.aimH = null; } }
   /** While Skill is held long enough: the big spell's true shape on the ground where it would go. */
   function updateAim() {
@@ -452,6 +457,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       inp.cast = { spell: c.spell, at: c.at, held: false };
     }
     if (IN.dodge) { inp.dodge = true; IN.dodge = false; }
+    if (TR?.holdsMove()) { delete inp.move; delete inp.dodge; }
     return inp;
   }
 
@@ -474,10 +480,14 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     for (const u of world.units.values()) {
       const b = before.get(u.id);
       if (!b || (b.x === u.x && b.z === u.z)) continue;
-      const s = W.settle(b, { x: u.x, z: u.z }, { r: u.kind === 'player' ? 0.4 : Math.min(1.2, (u.size || 1) * 0.5), monster: u.kind !== 'player' });
+      const me = u.kind === 'player';
+      if (me && TR?.holdsMove()) continue;                             // in the air, on a wall, in a boat: travel.js moves it
+      if (me && TR) { const k = TR.speedK(); if (k !== 1) { u.x = b.x + (u.x - b.x) * k; u.z = b.z + (u.z - b.z) * k; } }
+      const s = W.settle(b, { x: u.x, z: u.z }, { r: me ? 0.4 : Math.min(1.2, (u.size || 1) * 0.5), monster: !me, maxSlope: me && TR ? TR.maxSlope() : null });
       u.x = s.x; u.z = s.z;
-      if (u.kind === 'player') { u.swimming = !!s.swim; if (s.blocked) S.wallAt = world.t; }
+      if (me) { u.swimming = !!s.swim; if (s.blocked) S.wallAt = world.t; TR?.afterGround(b, s); }
     }
+    TR?.step(STEP);
     stepFlee();
     syncUnits(false, false);
     for (const e of events) { try { onEvent(e); } catch (err) { console.warn('[farwilds] event', e.t, err); } }
@@ -508,12 +518,14 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     const nowS = now();
     for (const u of S.units.values()) {
       u.x = u.ox + (u.sx - u.ox) * k; u.z = u.oz + (u.sz - u.oz) * k; u.y = heightAt(u.x, u.z);
+      if (u.id === HERO && TR) { const ty = TR.drawY(k); if (ty != null) u.y = ty; }
       const sp = Math.hypot(u.sx - u.ox, u.sz - u.oz) / STEP; u.speed += (sp - u.speed) * Math.min(1, dt * 10);
       const a = actors.get(u.id); if (!a) continue;
       let face = u.u?.facing ?? u.facing;
       if (u.id === HERO) {
         const fighting = nowS - (u.swungAt || -9) < 0.8 || hero.casting || hero.channel || nowS - (S.castAt || -9) < 0.8;
-        if (!fighting && u.speed > 0.6) face = Math.atan2(u.sx - u.ox, u.sz - u.oz);
+        if (TR?.holdsMove()) face = hero.facing;
+        else if (!fighting && u.speed > 0.6) face = Math.atan2(u.sx - u.ox, u.sz - u.oz);
         else if (fighting) face = hero.facing;
         else face = u.drawFacing ?? face;
         a.swimming = !!hero.swimming;
@@ -522,7 +534,8 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       a.place(u.x, u.y, u.z, u.drawFacing);
       a.channeling = !!u.fl;
       if (u.downed && !a.dead) a.act('death'); else if (!u.downed && a.dead && !S.dying.has(u.id) && u.id === HERO) a.revive();
-      actors.moveClip(a, u.speed);
+      if (u.id === HERO && TR?.holdsMove()) TR.pose(a, dt);
+      else { actors.moveClip(a, u.speed); if (u.id === HERO) TR?.pose(a, dt); }
     }
     updateMarks();
     updateAim();
@@ -533,7 +546,8 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       if (look2[0] || look2[1]) cam.turn(look2[0], look2[1]);
       const z = app.controls.takeZoom(); if (z !== 1) cam.zoom(z);
       const mv = moveDir();
-      cam.update(dt, { x: me.x, y: me.y, z: me.z }, { moving: mv && me.speed > 2 ? mv : null });
+      const gl = TR?.mode === 'glide' || TR?.mode === 'air', sailing = TR?.mode === 'sail';
+      cam.update(dt, { x: me.x, y: me.y, z: me.z }, { moving: sailing || gl ? (TR.mode === 'glide' || sailing ? { x: Math.sin(hero.facing), z: Math.cos(hero.facing) } : null) : mv && me.speed > 2 ? mv : null, far: gl ? 1.35 : sailing ? 1.2 : TR?.riding ? 1.12 : 1 });
       W.follow(me.x, me.z, -(me.drawFacing || 0));
     }
     if ((S.budgetT = (S.budgetT || 0) - dt) <= 0) { S.budgetT = 0.25; if (me) actors.budget(me.x, me.z); }
@@ -542,6 +556,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     if (fx.kit) { fx.kit.shakeOn = app.settings.shake !== false; if (fx.kit.shakeOffset) ov.shakeOffset.copy(fx.kit.shakeOffset); }
     fx.update(wdt);
     drops.update(dt, me, cam.project);
+    TR?.frame(dt, k, cam.project);
     app.hud.plates(S, { project: cam.project, actors, hero: me });
     W.frame(dt);
   }
@@ -578,6 +593,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
   }
   /** F1: fast travel — the hero (and the camera, the streaming ground) stands somewhere else at once. */
   function travelTo(x, z) {
+    TR?.reset();
     for (const [id, Pk] of S.packs) { for (const uid of Pk.units) world.units.delete(uid); S.packs.delete(id); }
     hero.x = x; hero.z = z; hero.threat?.clear?.();
     for (const s of S.units.values()) if (s.id === HERO) { s.ox = s.sx = s.x = x; s.oz = s.sz = s.z = z; }
@@ -592,6 +608,11 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     gearChanged();
     refreshPlayer(world, HERO, { full: true });
   }
+
+  // ------------------------------------------------------------------ F2: getting around (js/client/travel.js)
+  TR = createTravel({ app, W, world, hero, actors, fx, cam, S, HERO, heightAt, moveDir, STEP, loadout: () => L, nearTown,
+    prevX: () => S.units.get(HERO)?.ox ?? hero.x, prevZ: () => S.units.get(HERO)?.oz ?? hero.z,
+    teleported: () => { const s = S.units.get(HERO); if (s) { s.ox = s.sx = s.x = hero.x; s.oz = s.sz = s.z = hero.z; } } });
 
   // ------------------------------------------------------------------ behind the loading screen: bodies, effects, shaders
   async function prepare(say = () => {}) {
@@ -616,7 +637,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
   }
 
   return {
-    S, world, hero, char, charge, cam, actors, fx, look, drops, start, frame, act, prepare, gearChanged, rowOf,
+    S, world, hero, char, charge, cam, get travel() { return TR; }, actors, fx, look, drops, start, frame, act, prepare, gearChanged, rowOf,
     begin() { S.started = true; acc = 0; hero.safeUntil = world.t + 3; },
     get loadout() { return L; },
     spawnSpecial, travelTo, classChanged,

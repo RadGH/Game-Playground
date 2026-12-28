@@ -113,7 +113,7 @@ function nodeCard(app, cls, r) {
 // ------------------------------------------------------------------ the loadout
 export function openLoadout(app) {
   const { rules, D } = app;
-  const st = { slot: null };
+  const st = { slot: null, said: null };
   return app.windows.open({
     id: 'loadout', title: 'Your spells', size: 'narrow', cls: 'fw-loadwin',
     render(body) {
@@ -128,7 +128,7 @@ export function openLoadout(app) {
           ${d.lines?.length ? `<p>${esc(plainTerms(d.lines[0]))}</p>` : ''}</li>`;
       }).join('') : '';
       body.innerHTML = `<div class="fw-loadout2">
-        <p class="${why ? 'fw-why' : 'fw-dim'}">${why ? esc(why) : `${esc(classDef(rules, char.fw.cls).name)}: pick a button, then the spell for it. Trainers teach more spells.`}</p>
+        <p class="${why ? 'fw-why' : st.said ? 'fw-said' : 'fw-dim'}" role="status">${why ? esc(why) : st.said ? `✓ ${esc(st.said)}` : `${esc(classDef(rules, char.fw.cls).name)}: pick a button, then the spell for it. Trainers teach more spells.`}</p>
         <div class="fw-lslots">${SLOTS.map(slot).join('')}</div>
         ${st.slot ? `<h4 class="fw-h">${SLOT_NAME[st.slot]}: your ${fmt(choices.length)} spells</h4><ul class="fw-choices" data-list>${list}</ul>` : ''}</div>`;
       body.onclick = e => {
@@ -138,8 +138,13 @@ export function openLoadout(app) {
           const r = setLoadoutSlot(rules, D, char, st.slot, b.dataset.put, app.town?.place() || null);
           if (!r.ok) { app.toast(r.why, 'bad', 2400); return; }
           app.classChanged(); app.cue('equip');
-          app.toast(`${spellName(app, b.dataset.put)} is on ${SLOT_NAME[st.slot]} now.`, 'good', 2000);
+          // F2 (lead's F1 review: the toast covered the rows being chosen): said in the window's own top line, and the
+          // button just set shows it; the list stays where it was
+          st.said = `${spellName(app, b.dataset.put)} is on ${SLOT_NAME[st.slot]} now.`;
+          const sc = body.closest('.uk-win-body') || body.parentElement, top = sc?.scrollTop || 0;
           app.windows.find('loadout')?.render();
+          if (sc) sc.scrollTop = top;
+          body.querySelector(`[data-slot="${st.slot}"]`)?.classList.add('fw-justset');
         }
       };
     },

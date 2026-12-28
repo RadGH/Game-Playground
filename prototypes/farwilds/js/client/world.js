@@ -35,10 +35,10 @@ export async function createWorld({ canvas, seed, D, quality = null, onStage = (
 
   /**
    * One body's move against the world as it is drawn (Realm Kit's own walker rules): trunks and rocks push it out, the
-   * village's buildings too, a cliff stops it (more than 0.6 m up at a slope over 1.6), deep water: a hero swims, a
+   * village's buildings too, a cliff stops it (more than 0.6 m up at a slope over 1.6; F2: `maxSlope` for the hero), deep water: a hero swims, a
    * monster stays out. Returns where it may stand.
    */
-  function settle(prev, next, { r = 0.4, monster = false } = {}) {
+  function settle(prev, next, { r = 0.4, monster = false, maxSlope = null } = {}) {
     let nx = next.x, nz = next.z;
     const S = realm.size;
     nx = Math.max(4, Math.min(S - 4, nx)); nz = Math.max(4, Math.min(S - 4, nz));
@@ -63,6 +63,8 @@ export async function createWorld({ canvas, seed, D, quality = null, onStage = (
     }
     const gy = ground(nx, nz), run = Math.hypot(nx - prev.x, nz - prev.z), rise = gy - gy0;
     if (rise > STEP_UP && run > 0 && rise / run > 1.6) return { x: prev.x, z: prev.z, swim: false, blocked: true };
+    // F2: the hero on foot stops at a steeper face than this (a wall to climb); on a dune runner, much steeper
+    if (maxSlope != null && run > 0 && rise > 0.08 && rise / run > maxSlope) return { x: prev.x, z: prev.z, swim: false, blocked: true };
     const wy = water(nx, nz), depth = wy !== null ? wy - gy : 0;
     if (monster && depth > 0.9) return { x: prev.x, z: prev.z, swim: false, blocked: true };
     return { x: nx, z: nz, swim: depth > 1.3, depth: Math.max(0, depth) };

@@ -14,7 +14,7 @@
 //   classLock(D, P, cls)                        → null (open) | { cls, hint, needs: [{ kind, id, name, done }] }
 //   lockText(lock)                              → "Slay your first dragon (Dragonslayer)."
 export const PROFILE_VERSION = 1;
-export const STATS = { kills: 'count', packs: 'count', elites: 'count', dragons: 'count', bounties: 'count', talents: 'count', ring: 'best', level: 'best', classes: 'best', waystones: 'best', towns: 'best' };
+export const STATS = { kills: 'count', packs: 'count', elites: 'count', dragons: 'count', bounties: 'count', talents: 'count', ring: 'best', level: 'best', classes: 'best', waystones: 'best', towns: 'best', tamed: 'count', artifacts: 'best', glided: 'count', rode: 'count' };
 
 export function createProfile() {
   return { v: PROFILE_VERSION, earned: {}, stats: Object.fromEntries(Object.keys(STATS).map(k => [k, 0])), quests: {} };

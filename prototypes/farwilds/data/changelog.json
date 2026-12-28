@@ -1,6 +1,25 @@
 {
   "entries": [
     {
+      "id": "2026-12-28-getting-around",
+      "date": "2026-12-28",
+      "title": "Gliders, climbing, boats and animal friends",
+      "items": [
+        "Jump and glide: run off a ledge and you fall; Dodge while running toward a drop jumps out over it. In the air, Dodge opens your glider: steer with the stick and look for rising air at the foot of cliffs to climb higher. Dodge again folds it.",
+        "Climb: Dodge against a cliff or a steep wall and you climb it. Push into the wall to go up, pull away to let go. A bar over your head shows your stamina; run out and you fall, so open the glider.",
+        "Swim further: deep water takes your breath, shown over your head. Get to the shore before it runs out.",
+        "Boats: rowing boats wait on the shores of lakes and the sea. Use gets you in, the stick steers, and Use takes you ashore where the land is dry.",
+        "Animal friends: wild horses, grey wolves, brown bears, dune runners, mountain cats and snow elk live out in the rings. Each has a favourite food that grows near it or drops from monsters. Carry some, walk up and Use to feed it, and it follows you and fights beside you.",
+        "Ride: horses, elk, mountain cats and dune runners can be ridden with Use. The horse is fastest on open ground, the elk crosses the snowy High Cold quickly, the mountain cat leaps far with Dodge, and the dune runner runs up slopes too steep to walk.",
+        "Travel skills: gliding, climbing, swimming, sailing and riding all get better the more you use them. See them in ☰ Travel skills.",
+        "Artifacts: one rests on high ground in every ring, under a beam of light you can see from far off. Each one makes a travel skill better for good. ☰ Artifacts shows what you have found.",
+        "The Dodge button now says what it will do: Climb, Jump, Glide, Fold, Let go or Leap.",
+        "In town the camera no longer ends up inside market stalls and houses, and talking to someone turns the camera toward them.",
+        "On a phone the map opens centred on you and fills the screen, with the zoom buttons out of the way at the bottom.",
+        "Choosing your spells: the confirmation now shows at the top of the window instead of covering the list."
+      ]
+    },
+    {
       "id": "2026-12-28-towns-and-trainers",
       "date": "2026-12-28",
       "title": "Towns, trainers and waystones",

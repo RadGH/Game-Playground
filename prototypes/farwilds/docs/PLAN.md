@@ -85,3 +85,14 @@ distance. Each class plays from four of its own spells plus the dodge; the rest 
   level's XP, one magic / rare piece; the board refreshes when all three are handed in.
 - **Balance (tools/sim-fights.mjs):** spells grow ×1.05 a level past 10 (Oathwild's stop at class level 10); class power
   Chronomancer 1.9, Starcaller 1.8, Oracle 1.35, Stormcaller 1.3, Warlock 1.15; packs of at most two up to level 4.
+
+## F2 decisions Claude made (the owner can overrule any in one line)
+
+- **Jump with no button:** automatic off any ledge over 1.4 m (a fall, carried by your run), and Dodge jumps when running toward a drop (1.8 m lower 4.5 m on). No jump on flat ground (the three buttons stay three).
+- **Glider:** a hang-glider look, painted in the class's dodge colour; level 1 falls 2.6 m/s at 10 m/s (≈ 190 m from 50 m up), level 30 about 1.1 m/s at 19 m/s. No fighting while gliding. Updrafts at the foot of cliffs 9 m+ high, 14 m wide columns, up to 70 m over the top.
+- **Climbing:** any face steeper than the hero walks (slope 1.15 ≈ 49°, also the new walking limit on foot); stamina 5 s at level 1 (+0.8 s a level); hanging still drains half as fast. The look is the swim crawl stood up against the face (no climbing clip in the animation library).
+- **Swimming:** breath 25 s at level 1 (+3 s a level); out of breath you lose 5 % health a second (never below 1).
+- **Boats:** the Vehicle Kit rowboat (Drive Kit's boat) on lake and sea shores, moved by simple rules (no Jolt: it would load a physics engine for one boat); the skill is still called Sailing (the lead's word); 8 m/s at level 1 (+0.4 a level).
+- **Animals:** horse (Greenfold, apples), grey wolf and brown bear (Deepwood; raw meat dropped by beasts, honeycomb), dune runner and mountain cat (Red Breaks; cactus fruit, marrowbones dropped past the Deepwood), snow elk (High Cold; frost lichen). One companion with you at a time; a fallen one rests a minute. Mounts fight weakly as companions (40 % damage).
+- **Mount skills:** horse 12 % faster than the rest; elk ×1.5 in the High Cold; cat: Dodge leaps 15 m with no fall damage; dune runner: walks slopes up to 4 : 1. Riding ×1.6 walking speed at level 1 (+3.5 % a level). Any fight button gets you off.
+- **Artifacts:** one a ring on the highest dry ground near a seeded spot (worth climbing or gliding to): Feather (glider falls slower), Otter-Skin Charm (swim), Red Leather Saddle (mounts), Iron Climbing Spikes (climb), Windcatcher Compass (sail + glide speed).

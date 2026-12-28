@@ -5,11 +5,11 @@
 //   * a level table with no real ceiling: Oathwild's XP for levels 1-10, then each level needs `xpStepGrowth` × more
 // Pure apart from reading files (fetch in a browser, fs under Node), like Oathwild's js/rules/boot.js.
 //
-//   const { rules, D } = await bootFarWilds({ seed, T })     D = { bands, loadouts, T }
+//   const { rules, D } = await bootFarWilds({ seed, T })     D = { bands, loadouts, towns, …, travel, T }
 import { bootRules } from '../../../oathwild/js/rules/boot.js';
 import { makeTuning } from '../../../../shared/tune.js';
 
-export const FW_FILES = { bands: '../../data/bands.json', loadouts: '../../data/loadouts.json', tuning: '../../data/tuning.json', towns: '../../data/towns.json', achievements: '../../data/achievements.json', unlocks: '../../data/unlocks.json', bounties: '../../data/bounties.json', wilds: '../../data/wilds.json' };
+export const FW_FILES = { bands: '../../data/bands.json', loadouts: '../../data/loadouts.json', tuning: '../../data/tuning.json', towns: '../../data/towns.json', achievements: '../../data/achievements.json', unlocks: '../../data/unlocks.json', bounties: '../../data/bounties.json', wilds: '../../data/wilds.json', travel: '../../data/travel.json' };
 /** How many levels the table holds: far past anything a hero reaches (the XP numbers stay finite and readable). */
 export const LEVEL_ROWS = 400;
 
@@ -73,6 +73,6 @@ export function spellPower(D, char, row) {
 
 export async function bootFarWilds({ seed = 7, T = null } = {}) {
   const [rules, data] = await Promise.all([bootRules({ seed }), loadFarWildsData()]);
-  const D = { bands: data.bands, loadouts: data.loadouts, towns: data.towns, achievements: data.achievements, unlocks: data.unlocks, bounties: data.bounties, wilds: data.wilds, T: T || makeTuning(data.tuning, { game: 'farwilds' }) };
+  const D = { bands: data.bands, loadouts: data.loadouts, towns: data.towns, achievements: data.achievements, unlocks: data.unlocks, bounties: data.bounties, wilds: data.wilds, travel: data.travel, T: T || makeTuning(data.tuning, { game: 'farwilds' }) };
   return { rules: wrapRules(rules, D), D };
 }

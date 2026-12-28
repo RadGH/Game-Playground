@@ -20,9 +20,9 @@ export const PLAY_KEYS = [
   { group: 'Move', id: 'camRight', name: 'Turn the camera right', keys: ['KeyE'], pad: [15] },
   { group: 'Fight', id: 'attack', name: 'Attack (tap: combo, hold: heavy)', keys: ['Mouse0', 'KeyJ'], pad: [2] },
   { group: 'Fight', id: 'skill', name: 'Skill (tap: quick, hold: aim the big one)', keys: ['Mouse2', 'KeyK'], pad: [3] },
-  { group: 'Fight', id: 'dodge', name: 'Dodge', keys: ['Space', 'KeyL'], pad: [0] },
+  { group: 'Fight', id: 'dodge', name: 'Dodge (in the air: glide; at a wall: climb; toward a drop: jump)', keys: ['Space', 'KeyL'], pad: [0] },
   { group: 'Fight', id: 'ult', name: 'Ultimate', keys: ['KeyR'], pad: [5, 7] },
-  { group: 'Fight', id: 'use', name: 'Use (talk, the board, a waystone)', keys: ['KeyF'], pad: [1] },
+  { group: 'Fight', id: 'use', name: 'Use (talk, the board, a waystone, feed, ride, sail)', keys: ['KeyF'], pad: [1] },
   { group: 'Windows', id: 'achievements', name: 'Achievements', keys: ['KeyH'], pad: [] },
   { group: 'Windows', id: 'bag', name: 'Bag and gear', keys: ['KeyI', 'KeyB'], pad: [8] },
   { group: 'Windows', id: 'map', name: 'Map', keys: ['KeyM'], pad: [10] },
@@ -48,7 +48,7 @@ export function createControls({ host, T, B, onAct = () => {} }) {
       <button type="button" class="fw-tb fw-tb-ult" data-a="ult" hidden aria-label="Ultimate">${icon('ult', 30)}<span>Ultimate</span></button>
       <button type="button" class="fw-tb fw-tb-skill" data-skill aria-label="Skill">${icon('skill', 28)}<span>Skill</span><i class="fw-cd" data-cd="tap"></i></button>
       <button type="button" class="fw-tb fw-tb-attack" data-a="attack" aria-label="Attack">${icon('attack', 34)}<span>Attack</span><i class="fw-combo" data-combo></i></button>
-      <button type="button" class="fw-tb fw-tb-dodge" data-a="dodge" aria-label="Dodge">${icon('dodge', 26)}<span>Dodge</span></button>
+      <button type="button" class="fw-tb fw-tb-dodge" data-a="dodge" aria-label="Dodge">${icon('dodge', 26)}<span data-dodgelabel>Dodge</span></button>
     </div>`;
   host.append(el);
   const knobRadius = e => Math.max(36, e.clientWidth * 0.36);
@@ -145,6 +145,8 @@ export function createControls({ host, T, B, onAct = () => {} }) {
     showTouch(on) { el.hidden = !on; if (!on) { stick.reset(); btns.reset(); } },
     /** What Use would do here (a label), or null: the touch button shows / hides; keys + pad read it from the hint. */
     setUse(label) { state.use = label; const on = !!label; if (useBtn.hidden === on) useBtn.hidden = !on; if (on) { const sp = useBtn.querySelector('[data-uselabel]'); if (sp.textContent !== label) sp.textContent = label; } },
+    /** F2: what Dodge does here (Climb, Jump, Glide, Fold, Let go, Leap) — the touch button's word; keys + pad read the hint. */
+    setDodge(label) { state.dodgeWord = label; const sp = el.querySelector('[data-dodgelabel]'); if (sp && sp.textContent !== label) { sp.textContent = label; el.querySelector('[data-a=dodge]').classList.toggle('fw-ctx', label !== 'Dodge'); el.querySelector('[data-a=dodge]').setAttribute('aria-label', label); } },
     setUlt(on) { const b = el.querySelector('[data-a=ult]'); if (b.hidden === on) b.hidden = !on; },
     releaseAll() { for (const n of [...held]) up(n); keys.clear(); },
     pollPad,

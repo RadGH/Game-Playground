@@ -58,5 +58,5 @@ limit, show frame time (median and slow frame, draw calls, triangles).
 
 ## History
 
-- **F1 (2026-12-28)** — towns + three trainers, class switch keeping the level, talents, Your spells, waystones + travel, achievements + the locked Dragon Knight + the young dragon, bounty boards, smith and inn, townsfolk; F0 fixes: late casters (spell power past level 10 + class power, tuned with tools/sim-fights.mjs: 1v1 win share 80 % → 98 % over the casters tried), packs of two up to level 4, grass parted round monsters, Hearthstead on every seed.
+- **F1 (2026-12-28)** — a hero saved before F1 wakes in Hearthstead with a note (the land gained towns and roads); towns + three trainers, class switch keeping the level, talents, Your spells, waystones + travel, achievements + the locked Dragon Knight + the young dragon, bounty boards, smith and inn, townsfolk; F0 fixes: late casters (spell power past level 10 + class power, tuned with tools/sim-fights.mjs: 1v1 win share 80 % → 98 % over the casters tried), packs of two up to level 4, grass parted round monsters, Hearthstead on every seed.
 - **F0 (2026-12-28)** — the foundations, listed above.

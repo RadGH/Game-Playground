@@ -263,6 +263,9 @@ async function enter(char, s) {
       onMapGo: go => { if (go === 'map') toggleMap(true); }, onMapClose: () => toggleMap(false) });
     app.world = W;
     app.homeName = W.town ? (W.town.name || 'Hearthstead') : 'the start';
+    // a hero saved before F1 (no waystones lit yet) wakes in Hearthstead: the world gained towns and roads since, so the
+    // old spot may now be under a house or a road cutting
+    if (s.at && !char.fw.lit) { s.at = null; app.toastLater = "The land has changed: new towns stand in the wilds. You wake in Hearthstead."; }
     const at = s.at || W.start;
     W.placeAt(at[0], at[1]);
     await W.view.ready;
@@ -282,7 +285,7 @@ async function enter(char, s) {
     app.controls.showTouch(coarse || app.controls.state.device === 'touch');
     P.begin();
     if (s.fresh) { app.save(); app.toast(`${W.town ? `${app.homeName} is safe: its trainers, smith and inn are here. ` : ''}Walk out: the further you go, the stronger they get.`, '', 5600); }
-    else app.save();
+    else { app.save(); if (app.toastLater) { app.toast(app.toastLater, "", 5200); app.toastLater = null; } }
   } catch (err) {
     console.error('[farwilds] world', err);
     screens.innerHTML = `<section class="fw-screen fw-title"><div class="fw-title-card"><h1 class="fw-logo">Far Wilds</h1><p>The land could not be made on this device (${esc(err.message || 'an error')}).</p><button type="button" class="fw-btn fw-main" data-act="reload">Try again</button></div></section>`;

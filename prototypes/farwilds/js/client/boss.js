@@ -193,7 +193,7 @@ export function createBossFights({ app, P, ground, water = null }) {
 
   function step() {
     for (const f of fights.values()) {
-      if (f.over) continue;
+      if (f.over) { if (P.world.t - (f.overAt ??= P.world.t) > 30) fights.delete(f.id); continue; }   // (C4: a fight over is forgotten after a while)
       const u = P.world.units.get(f.id);
       if (!u || !u.alive || u.hp <= 0) { f.over = true; for (const L of f.lanes) L.h?.stop(); f.lanes = []; endMarks(f); if (shownId === f.id) { shownId = null; app.hud.bossBar(null); } continue; }
       if (!f.seen) {

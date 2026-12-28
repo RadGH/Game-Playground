@@ -64,3 +64,13 @@ export function townsBrief(D) {
   for (const t of D.bands.towns || []) out[t.kind] = { count: t.count, zone: t.ring, ...(t.preset ? { preset: t.preset } : {}), ...(t.tier ? { tier: t.tier } : {}) };
   return out;
 }
+
+/**
+ * C4 (owner report: "I turned right and the map's arrow turned left"): the realm's walker yaw for a Far Wilds facing.
+ * Far Wilds faces along (sin f, cos f) — f = 0 is south (+z); the Realm Kit walker along (-sin y, -cos y) — y = 0 is
+ * north (-z) — so y = f + π. The game passed -f, which mirrored the arrow north-south: right turns showed as left.
+ *   walkerYaw(f)  → the yaw for the Realm Kit walker (W.follow)
+ *   mapHeading(f) → the arrow on the maps (Realm Kit you().yaw = -walker yaw: 0 = north, clockwise, 0..2π)
+ */
+export const walkerYaw = facing => (facing || 0) + Math.PI;
+export const mapHeading = facing => { const a = -walkerYaw(facing) % (Math.PI * 2); return a < 0 ? a + Math.PI * 2 : a; };

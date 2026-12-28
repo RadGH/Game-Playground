@@ -62,7 +62,7 @@ export function openTrainer(app, post, town) {
         main = `<div class="fw-become"><p>${known.includes(st.cls) ? `You have been a ${esc(def.name)} before: its talents wait for you.` : `Your level (${fmt(char.level)}) carries over. Your ${esc(classDef(rules, cur).name)} talents are kept for when you come back.`}</p>
           <button type="button" class="uk-btn fw-main fw-wide" data-do="become">Become a ${esc(def.name)}</button></div>`;
       } else {
-        const R = talentRows(rules, char, cur), left = pointsLeft(rules, char, cur);
+        const R = talentRows(rules, char, cur), left = Math.max(0, pointsLeft(rules, char, cur));   // (C4: a points counter is never shown below 0)
         const byLv = new Map(); for (const r of R) { if (!byLv.has(r.level)) byLv.set(r.level, []); byLv.get(r.level).push(r); }
         const pick = st.node && R.find(r => r.id === st.node);
         const card = pick ? nodeCard(app, cur, pick) : '<p class="fw-dim">Pick a talent to see what it does.</p>';

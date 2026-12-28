@@ -36,10 +36,10 @@ export function createBoards(app) {
   const fw = () => app.char?.fw;
   const lb = createLeaderboard({ game: 'farwilds', gameName: 'Far Wilds', legacy: () => false, better: betterRun });
   const ui = attachUi(lb, {
-    windows: app.windows, icon: (n, s) => icon(n, s), hasIcon, toast: (t, k) => app.toast(t, k, 3200), host: document.getElementById('hud') || document.body, place: 'top-right',
+    windows: app.windows, icon: (n, s) => icon(n, s), hasIcon, toast: (t, k) => app.toast(t, k, 3200), host: app.feed?.querySelector('[data-feed-lb]') || document.getElementById('hud') || document.body, place: app.feed ? 'inline' : 'top-right',
     tick: () => app.cue?.('ui.click'),
     // never over a window or the map, never in a fight; under the corner buttons and the minimap
-    canShow: () => { if (app.mode !== 'play' || app.windows.count() > 0 || app.mapOpen?.() || inFight() || !earned()) return false; document.documentElement.style.setProperty('--lb-prompt-top', `${innerWidth < 700 ? 196 : 210}px`); return true; },
+    canShow: () => !(app.mode !== 'play' || app.windows.count() > 0 || app.mapOpen?.() || inFight() || !earned()),
     hint: () => (app.controls?.state?.device === 'pad' ? 'Controller: join any time from ☰ → Settings.' : ''),
   });
   const sentAt = {};

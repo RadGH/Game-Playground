@@ -276,6 +276,8 @@ export function createImpacts({ app, P, THREE, scene, heightAt }) {
   function frame(dt) {
     stepTumbles(dt); stepChunks(dt); stepMarks(dt);
     if (markedAt.size > 200) markedAt.clear();
+    // (C4: a blow on a body that never fell — it walked off or slept — was remembered for good)
+    if (lastBlow.size > 120) { const old = performance.now() - 10000; for (const [k, b] of lastBlow) if (b.at < old) lastBlow.delete(k); }
     // the view widens for a moment on an Ultimate (a projection change only)
     const c = cam();
     if (c && (kick > 0 || (fov0 != null && c.fov !== fov0))) {

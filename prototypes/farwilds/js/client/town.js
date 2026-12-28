@@ -194,7 +194,10 @@ export async function createTownSystem(app, { W, P }) {
     if (tr && (tr.d <= 0 || !best || tr.d < bd)) { best = tr; bd = tr.d; }
     // F3: a dungeon's way in (js/client/dungeon.js)
     const dr = app.dungeons?.reach(x, z);
-    if (dr && (!best || dr.d < bd)) best = dr;
+    if (dr && (!best || dr.d < bd)) { best = dr; bd = dr.d; }
+    // C4: a fallen star's stone (js/client/events.js)
+    const er = app.events?.reach(x, z);
+    if (er && (!best || er.d < bd)) best = er;
     return best;
   }
 

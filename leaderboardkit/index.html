@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Leaderboard Kit — boards, joining, privacy</title>
+  <link rel="stylesheet" href="../uikit/css/uikit.css">
+  <link rel="stylesheet" href="css/leaderboard.css">
+  <link rel="stylesheet" href="css/review.css">
+  <link rel="stylesheet" href="../shared/tool-header.css">
+  <script type="module" src="../shared/touch-guard.js"></script>
+</head>
+<body>
+  <script type="module">
+    import { toolHeader } from '../shared/tool-header.js';
+    toolHeader({
+      id: 'leaderboardkit', news: 'data/changelog.json', pad: false, title: 'Leaderboard Kit', accent: '#e8a54b', sticky: true,
+      sub: 'One leaderboard every game drops in: a designed board screen, joining by choice (a small corner prompt), Settings, Privacy & data, Remove my scores.',
+      help: {
+        keys: [['Tab / arrows', 'move through the controls'], ['Enter', 'press'], ['Esc', 'close the top window']],
+        touch: [['Tap', 'press']],
+        pad: [['D-pad', 'move the highlight'], ['A', 'press'], ['B', 'back / close']],
+      },
+    });
+  </script>
+  <main id="ui" class="rv-main">
+    <p class="rv-lede">A practice game on a practice leaderboard: everything here stays in this page (nothing is sent, the real name every game uses is not touched). Finish a run to see the corner prompt; open the board, Settings or Privacy & data. Works with a mouse, a phone, the keyboard or a controller.</p>
+
+    <section class="rv-card">
+      <h2>Practice game</h2>
+      <p class="uk-dim">Five stages; each run has a time and the lumps lost on the way. The board ranks by time or by fewest lumps lost.</p>
+      <div class="rv-row">
+        <label class="rv-pick">Stage <select id="rv-stage" aria-label="Stage"></select></label>
+        <button type="button" class="uk-btn uk-primary" id="rv-run">Finish a run</button>
+      </div>
+      <p class="rv-out" id="rv-out" aria-live="polite"></p>
+      <div class="rv-row">
+        <button type="button" class="uk-btn" id="rv-board">Leaderboard</button>
+        <button type="button" class="uk-btn" id="rv-settings">Settings</button>
+        <button type="button" class="uk-btn" id="rv-privacy">Privacy &amp; data</button>
+      </div>
+    </section>
+
+    <section class="rv-card">
+      <h2>This device</h2>
+      <dl class="rv-state" id="rv-state"></dl>
+      <div class="rv-row">
+        <button type="button" class="uk-btn" id="rv-signin">Pretend to sign in</button>
+        <button type="button" class="uk-btn" id="rv-offline" aria-pressed="false">Go offline</button>
+        <button type="button" class="uk-btn" id="rv-ask">Show the prompt again</button>
+        <button type="button" class="uk-btn uk-ghost" id="rv-reset">Start over</button>
+      </div>
+      <label class="rv-pick">Prompt corner <select id="rv-place" aria-label="Prompt corner"><option value="bottom-right">Bottom right</option><option value="bottom-left">Bottom left</option><option value="top-right">Top right</option><option value="top-left">Top left</option></select></label>
+    </section>
+
+    <section class="rv-card rv-wide">
+      <h2>Settings part</h2>
+      <p class="uk-dim">What a game puts in its own Settings window (<code>ui.mountSettings(el)</code>).</p>
+      <div id="rv-set"></div>
+    </section>
+  </main>
+  <script type="module" src="js/review.js"></script>
+</body>
+</html>

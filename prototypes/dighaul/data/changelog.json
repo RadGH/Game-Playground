@@ -2,6 +2,21 @@
   "game": "Dig and Haul",
   "entries": [
     {
+      "id": "r1",
+      "date": "2026-12-28",
+      "title": "Build while you drive",
+      "items": [
+        "The build bar no longer stops the machine. With it open, the stick (and the keys and a controller) still drive and drill, while a tap on the picture places the piece you picked. The stick and the head button sit just above the bar.",
+        "Lay as I drive: pick a piece, switch it on in the bar, and it goes down along the way you drive. Ladders as you go up or down a shaft, belts and chutes as you drive sideways, platforms under the machine as you cross a gap.",
+        "Taking a piece down now gives back its whole price, so move your line as often as you like. The Careful salvage upgrade is gone, since nothing is lost any more.",
+        "Dragging across belts that run the other way turns every one of them to the way the bar shows, for free. A drag that starts on an empty tile still runs the way you drag.",
+        "Climbing rail is now Ladder, and it sits right after the bucket lift in the bar. The deck is now the Platform.",
+        "A platform is a floor across the top of its tile, level with the ground, so it makes a flush crossing over a shaft. Drive over it; press down on it to drop through. Platforms you had already built have moved down a tile to stay the same floor.",
+        "Every piece in the bar has an info button: what it does, its numbers, and how it joins up with the rest of your line.",
+        "A belt, chute or tube that ends against the side of a bucket lift now feeds it at that height. A yellow lip on the lift shows where it takes them in."
+      ]
+    },
+    {
       "id": "r0c",
       "date": "2026-12-27",
       "title": "Lifts as tall as you like",

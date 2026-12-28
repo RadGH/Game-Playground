@@ -1,13 +1,15 @@
 // Dig and Haul: the rig. Every piece the player builds, how each moves lumps, and the signal they all need.
 //   Belt      lumps on it ride one lump-place every `beltspeed` ticks; what will not fit piles up and spills.
 //   Lift      a run of lift tiles in one column: the bottom tile (the boot) is open, buckets scoop from it, ride up and
-//             tip into the tile beside the top. Any height: a whole column of lift tiles is one lift (owner 12-27: no height
+//             tip into the tile beside the top. A belt, chute or tube that ends against its side puts lumps straight into
+//             the bucket passing that height (report #342: belts against a lift partway up only piled up). Any height: a whole column of lift tiles is one lift (owner 12-27: no height
 //             limit, no Taller lifts upgrade; report #334 found 6-tall lifts tipping out halfway up a stack).
-//   Chute     a slope lumps slide down. Hopper: swallows, stores, lets out at a rate. Deck: a thin floor.
+//   Chute     a slope lumps slide down. Hopper: swallows, stores, lets out at a rate. Deck (shown as Platform): a thin
+//             floor across the TOP of its tile, flush with the ground beside it (report #340), for the machine and lumps.
 //   Sorter    a belt whose trapdoor drops the ticked kinds. Splitter: drops every second lump.
 //   Tube      a closed pipe, one lump a tile, any of four ways; its open end sucks from the tile behind.
 //   Relay     carries the signal. Rail and lamp sit on the back wall.
-// Pieces cost credits; taking one down gives back `salvage` of the price. Nothing runs outside the signal.
+// Pieces cost credits; taking one down gives the whole price back (owner report #336). Nothing runs outside the signal.
 import { W, H, G, N, SUB, SW, HQ, P, BACK, F, DIR4 } from './defs.js';
 
 const BELTISH = id => id === P.belt || id === P.sorter || id === P.splitter;
@@ -30,7 +32,8 @@ export function createRig(X) {
     const set = (q, r, v) => { flag[b + r * SW + q] = v; };
     fill(t ? F.solid : isIntake(c) ? F.intake : F.open);
     if (!t && o) {
-      if (BELTISH(o.id) || o.id === P.deck) { set(0, 2, F.solid); set(1, 2, F.solid); set(2, 2, F.solid); }
+      if (BELTISH(o.id)) { set(0, 2, F.solid); set(1, 2, F.solid); set(2, 2, F.solid); }
+      else if (o.id === P.deck) { set(0, 0, F.solid); set(1, 0, F.solid); set(2, 0, F.solid); }
       else if (o.id === P.chute) { const R = o.dir > 0; fill(R ? F.chuteR : F.chuteL); set(R ? 0 : 2, 1, F.slip); set(R ? 0 : 2, 2, F.solid); set(1, 2, F.slip); }
       else if (o.id === P.hopper) {
         fill(F.solid);
@@ -62,6 +65,19 @@ export function createRig(X) {
 
   // ---------------------------------------------------------------- lists rebuilt when the rig changes
   function spill(c, kinds) { const b = subBase(c); for (const k of kinds) { let done = false; for (let n = 0; n < 9 && !done; n++) done = X.spawn(b + ((n / 3) | 0) * SW + (n % 3), k); if (!done) for (const d of [-3, 3, -3 * SW]) { if (done) break; for (let n = 0; n < 9 && !done; n++) { const j = b + d + ((n / 3) | 0) * SW + (n % 3); if (j >= 0) done = X.spawn(j, k); } } if (!done) S.stats.lost++; } }
+  /** Which lift a lift tile belongs to (rebuilt with the lifts). */
+  const liftAt = new Map();
+  /** A belt, chute or tube ends against a lift tile: the bucket passing that height takes the lump if it has room.
+   *  The bottom tile is open (lumps fall in the usual way) and the top tile tips out, so neither is fed from the side. */
+  function feedSide(c, kind) {
+    const l = liftAt.get(c); if (!l || !S.sig[l.boot]) return false;
+    const lvl = ((l.boot - c) / W) | 0; if (lvl <= 0 || lvl >= l.len - 1) return false;
+    if (D.lumps[kind].heavy && !(K.val('heavy') > 0)) { note('tooheavy', { c: l.boot }); return false; }
+    const b = l.b[lvl]; if (!b || b.length >= K.val('buckets')) return false;
+    b.push(kind); emit('feed', { c }); return true;
+  }
+  /** feedSide for a lump place (the sim's chutes use it). */
+  const feedAt = (j, kind) => { const c = (((j / SW) | 0) / SUB | 0) * W + (((j % SW) / SUB) | 0); return S.piece[c] === P.lift && feedSide(c, kind); };
   function rebuildLifts(saved = null) {
     const old = new Map(S.lifts.map(l => [`${l.boot}:${l.len}`, l])), max = H, next = [];
     for (const o of S.objs.values()) if (o.id === P.lift) o.boot = false;
@@ -72,7 +88,8 @@ export function createRig(X) {
       if (had) { old.delete(key); next.push(had); } else { const sv = saved?.find(l => l.boot === c && l.len === len); next.push({ boot: c, len, ph: sv ? sv.ph : 0, b: sv ? sv.b.map(a => [...a]) : Array.from({ length: len }, () => []), state: 'run' }); }
       y -= len - 1;
     }
-    S.lifts = next;
+    S.lifts = next; liftAt.clear();
+    for (const l of next) for (let k = 0; k < l.len; k++) liftAt.set(l.boot - k * W, l);
     for (const o of S.objs.values()) if (o.id === P.lift) refresh(o.c);
     for (const l of old.values()) l.b.forEach((kinds, k) => spill(l.boot - Math.min(k, l.len - 1) * W, kinds));   // (a lift that is gone drops what it carried)
   }
@@ -130,7 +147,7 @@ export function createRig(X) {
       if (o.id === P.relay) signal();
     } else if (S.back[c]) { const key = S.back[c] & BACK.lamp ? 'lamp' : 'rail'; def = D.piece[key]; S.back[c] &= ~BACK[key]; }
     if (!def) return false;
-    const back = pay && !(o && o.burnt) ? Math.floor(def.cost * K.val('salvage')) : 0; S.hq.credits += back;
+    const back = pay && !(o && o.burnt) ? def.cost : 0; S.hq.credits += back;
     emit(pay ? 'removed' : 'wreck', { c, key: def.key, back }); return def.name;
   }
   const wreck = c => { let any = false; while (S.objs.has(c) || S.back[c]) { remove(c, { pay: false }); any = true; } return any; };
@@ -156,6 +173,7 @@ export function createRig(X) {
         continue;
       }
       if (X.free(i + d)) X.moveLump(i, i + d, d, 0, per);
+      else if (q === (d > 0 ? 2 : 0) && S.piece[o.c + d] === P.lift && feedSide(o.c + d, k)) X.dropLump(i);
     }
     void steel;
   }
@@ -206,7 +224,7 @@ export function createRig(X) {
         o.p = Math.min(1, o.p + v); if (o.p < 1) continue;
         const no = S.objs.get(nc);
         if (no && no.id === P.tube) { if (!no.k && (no.dir + 2) % 4 !== o.dir) { no.k = o.k; no.p = 0; no.moved = S.tick; o.k = 0; o.p = 0; } }
-        else if (nc >= 0 && nc < N) { const [q, r] = TUBE_OUT[o.dir]; if (X.spawn(subBase(nc) + r * SW + q, o.k)) { o.k = 0; o.p = 0; } }
+        else if (nc >= 0 && nc < N) { const [q, r] = TUBE_OUT[o.dir]; if (X.spawn(subBase(nc) + r * SW + q, o.k) || (S.piece[nc] === P.lift && feedSide(nc, o.k))) { o.k = 0; o.p = 0; } }
       } else if (S.tick % 3 === 0) {
         const bc = o.c - dy * W - dx; if (bc < 0 || bc >= N || S.tile[bc]) continue;
         const bo = S.objs.get(bc); if (bo && (bo.id === P.tube || bo.id === P.lift || bo.id === P.hopper)) continue;
@@ -233,5 +251,5 @@ export function createRig(X) {
 
   X.stamp = () => (S.tick & 127) + 1;
   X.refreshSignal = signal; X.rebuildLifts = rebuildLifts; X.refreshHoppers = () => { for (const o of S.hoppers) refresh(o.c); };
-  return { refresh, hopperTake, signal, rebuild, canPlace, place, remove, wreck, flip, setHopper, setSorter, step, status };
+  return { refresh, hopperTake, feedSide, feedAt, signal, rebuild, canPlace, place, remove, wreck, flip, setHopper, setSorter, step, status };
 }

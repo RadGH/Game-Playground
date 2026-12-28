@@ -25,12 +25,13 @@ import { icon } from './ui/icons.js';
 import { createInput } from './input.js';
 import { createAudio } from './audio/audio.js';
 import { createSaves, exportText, importText, describeGame } from './save.js';
+import { strokeDir, startsOnSame } from './ui/stroke.js';
 
-const BUILD = 'r0';
+const BUILD = 'r1';
 const THEME = { bg: '#11131a', shade: 'rgba(8, 9, 14, .68)', panel: '#1f2430', panel2: '#2a303d', line: '#3d4658', ink: '#f1f4f8', dim: '#a9b3c2', accent: '#f2b233', accentInk: '#1d1400',
   good: '#7de69a', bad: '#ff7a62', focus: '#8fd3ff', radius: '14px', font: "'Barlow', system-ui, sans-serif", head: "'Barlow Condensed', 'Barlow', system-ui, sans-serif" };
 const coarse = matchMedia('(pointer: coarse)').matches;
-const app = { mode: 'boot', build: { on: false, tool: null, dir: 1, dir4: 3, hand: false }, cursor: -1, unread: 0, sim: null, frames: [], banners: [], stroke: null };
+const app = { mode: 'boot', build: { on: false, tool: null, dir: 1, dir4: 3, hand: false, lay: false }, laySig: '', cursor: -1, unread: 0, sim: null, frames: [], banners: [], stroke: null };
 window.gameEye = { app, state: () => eyeState() };
 
 boot().catch(err => { console.error(err); const t = document.getElementById('boot-text'); if (t) t.textContent = 'Dig and Haul could not start on this browser.'; });
@@ -68,7 +69,7 @@ async function boot() {
   windows.onChange(syncOverlay); new MutationObserver(syncOverlay).observe(document.body, { childList: true });
 
   // ---- the claim: the saved one, or a fresh one behind the title
-  const startSim = (save, seed = null) => { const sim = app.sim = createSim({ data, tuning: T, seed: seed ?? (Math.random() * 4294967296) >>> 0, save }); view.setSim(sim); app.build.on = false; app.build.tool = null; view.ghost = null; app.dirty = false; return sim; };
+  const startSim = (save, seed = null) => { const sim = app.sim = createSim({ data, tuning: T, seed: seed ?? (Math.random() * 4294967296) >>> 0, save }); view.setSim(sim); app.build.on = false; app.build.tool = null; view.ghost = null; app.dirty = false; app.laySig = ''; return sim; };
   startSim(app.saves.game());
   hud = app.hud = createHud(app);
   const input = app.input = createInput({ canvas, app });
@@ -113,14 +114,15 @@ async function boot() {
       case 'needcutter': toast(`${D.rocks[e.rock].name}: only the Cutter head cuts it.${e.have ? ' Swap heads.' : ' It is an upgrade at HQ.'}`, 'bad', 4200); break;
       case 'slowhead': once('slowhead', `Slow going: ${D.rocks[e.rock].name.toLowerCase()} wants the ${HEAD_NAME[HEADS[e.want]]} head${K.headOwned(e.want) ? `. Swap heads (${dev === 'touch' ? 'the head button' : dev === 'pad' ? 'X' : 'Q'}).` : ', an upgrade at HQ.'}`, '', 7000); break;
       case 'nosignal': toast('No signal past here. Build a relay to go on.', 'bad', 3200); break;
-      case 'noclimb': once('noclimb', 'It cannot climb bare rock. Lay climbing rails, or hop: up, then sideways, takes it up one step.', '', 7000); break;
+      case 'noclimb': once('noclimb', 'It cannot climb bare rock. Put up ladders, or hop: up, then sideways, takes it up one step.', '', 7000); break;
+      case 'laypoor': toast(`Out of credits: ${D.piece[e.key].name.toLowerCase()} not laid (${fmt(e.cost)} credits a tile).`, 'bad', 2600); break;
       case 'stranded': toast('The machine has lost the signal. Winch it home from the button under the top bar.', 'bad', 6000); break;
       case 'bedrock': once('bedrock', 'Bedrock. Nothing drills it.', '', 3000); break;
       case 'toohot': toast('Too hot to drill. Back away from the hot rock until the machine cools.', 'bad', 4000); break;
       case 'overheat': once('overheat', 'Overheated. The drill stops and the machine crawls until it cools. Cooling is an upgrade.', 'bad', 7000); break;
       case 'gravelfall': once('gravel', 'Loose gravel falls when the tile under it is opened, and comes down as rubble. Tap a tile to see what it is before you dig under it.', 'bad', 9000); break;
-      case 'sunk': once('sunk', 'A lump sank into the wet clay and is lost. Put a deck, belt or chute down before the ore drops.', 'bad', 9000); break;
-      case 'burning': once('burning', 'That belt is beside hot rock and will burn out. Chutes, decks and tubes do not burn.', 'bad', 8000); break;
+      case 'sunk': once('sunk', 'A lump sank into the wet clay and is lost. Dig the clay floor out and lay platforms, or a belt or chute, before the ore drops.', 'bad', 9000); break;
+      case 'burning': once('burning', 'That belt is beside hot rock and will burn out. Chutes, platforms and tubes do not burn.', 'bad', 8000); break;
       case 'burnt': toast('A belt has burnt out beside hot rock.', 'bad', 4000); break;
       case 'tooheavy': once('tooheavy', 'That lump is too heavy for the lift. Heavy buckets are an upgrade; tubes carry anything.', 'bad', 8000); break;
       case 'newlump': { const L = D.lumps[e.k]; if (L.key !== 'rubble') toast(`First ${L.name.toLowerCase()} home: ${fmt(K.price(e.k))} credits a lump.`, 'good', 3600); break; }
@@ -139,14 +141,17 @@ async function boot() {
     layerSeen = li; const L = app.D.layers[li]; if (li > 0 && !app.settings.told[`layer${li}`]) { app.settings.told[`layer${li}`] = 1; app.persist(); banner(L.name, L.problem); }
   }
   /** Play on at full speed (tests): the events reach the picture and the HUD as in play. */
-  app.advance = (seconds, ix = 0, iy = 0) => { const sim = app.sim; sim.setInput(ix, iy); for (let i = 0; i < seconds * 30; i++) onEvents(sim.step()); sim.setInput(0, 0); };
+  app.advance = (seconds, ix = 0, iy = 0) => { const sim = app.sim; syncLay(); sim.setInput(ix, iy); for (let i = 0; i < seconds * 30; i++) onEvents(sim.step()); sim.setInput(0, 0); };
 
   // ---- building
   const dirFor = key => (app.D.piece[key]?.dir === 'v4' ? app.build.dir4 : app.build.dir);
+  /** Lay as I drive (report #337): the sim lays the picked piece along the machine's path while the bar is open. */
+  app.canLay = () => { const B = app.build, def = app.D.piece[B.tool]; return !!(B.on && def && def.run && app.sim.K.unlocked(B.tool)); };
+  function syncLay() { const B = app.build, want = B.lay && app.canLay() ? `${B.tool}:${dirFor(B.tool)}` : ''; if (want === app.laySig) return; app.laySig = want; app.sim.act('lay', want ? B.tool : null, dirFor(B.tool)); }
   app.hover = c => {
     const B = app.build; app.cursor = c;
     if (!B.on || !B.tool || c < 0) { view.ghost = null; hud.tip(); return; }
-    if (B.tool === 'remove') { const S = app.sim.S, o = S.objs.get(c), def = o ? app.D.mainById[o.id] : S.back[c] && !S.tile[c] ? app.D.piece[S.back[c] & 2 ? 'lamp' : 'rail'] : null; view.ghost = { c, remove: true, ok: !!def, name: def?.name, back: def && !(o && o.burnt) ? Math.floor(def.cost * app.sim.K.val('salvage')) : 0 }; }
+    if (B.tool === 'remove') { const S = app.sim.S, o = S.objs.get(c), def = o ? app.D.mainById[o.id] : S.back[c] && !S.tile[c] ? app.D.piece[S.back[c] & 2 ? 'lamp' : 'rail'] : null; view.ghost = { c, remove: true, ok: !!def, name: def?.name, back: def && !(o && o.burnt) ? def.cost : 0 }; }
     else { const r = app.sim.rig.canPlace(B.tool, c, dirFor(B.tool)); view.ghost = { key: B.tool, c, dir: dirFor(B.tool), ok: r.ok, why: r.why, note: r.note }; }
     hud.tip();
   };
@@ -157,14 +162,14 @@ async function boot() {
     if (!r.ok) { app.hover(c); app.refused = performance.now(); if (how !== 'drag') audio.play('ui.error', { gain: 0.35 }); return false; }   // (the line over the picture says why)
     app.sim.act('place', B.tool, c, dirFor(B.tool)); if (how !== 'drag') app.hover(c); return true;
   };
-  /** A drag from one tile to the next lays a run. A belt, chute or tube takes the way of the drag; a lift goes up. */
+  /** A drag from one tile to the next lays a run (js/ui/stroke.js says which way: report #338). */
   app.strokeTo = (from, to) => {
     const B = app.build, def = app.D.piece[B.tool], st = app.stroke; if (!st) return;
     if (B.tool === 'remove') { if (!st.n) app.removeAt(from, true); st.n++; app.removeAt(to, true); return; }
     if (!def || !def.run) return;
-    const dx = (to % W) - (from % W), dy = ((to / W) | 0) - ((from / W) | 0);
-    if (def.dir === 'h' && def.key !== 'lift' && dx) { B.dir = Math.sign(dx); hud.traySig = ''; }
-    if (def.dir === 'v4' && (dx || dy)) { B.dir4 = Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 0 : 2) : (dy > 0 ? 1 : 3); hud.traySig = ''; }
+    if (st.keep == null) st.keep = startsOnSame(app.sim, B.tool, st.first >= 0 ? st.first : from);
+    const nd = strokeDir(def, from, to, { dir: B.dir, dir4: B.dir4, keep: st.keep });
+    if (nd.dir !== B.dir || nd.dir4 !== B.dir4) { B.dir = nd.dir; B.dir4 = nd.dir4; hud.traySig = ''; }
     if (!st.n) app.buildAt(from, 'drag');
     st.n++; app.buildAt(to, 'drag'); app.hover(to);
   };
@@ -179,7 +184,7 @@ async function boot() {
   app.act = (name, d = {}) => {
     audio.unlock();
     switch (name) {
-      case 'back': if (app.overlay()) return false; if (hud.cardCell >= 0) { hud.inspect(-1); return true; } if (app.build.on) { if (app.build.tool) { app.build.tool = null; view.ghost = null; hud.traySig = ''; hud.tray(); } else setBuild(false); return true; } return app.act('menu', d);
+      case 'back': if (app.overlay()) return false; if (hud.cardCell >= 0 || hud.infoKey) { hud.inspect(-1); return true; } if (app.build.on) { if (app.build.tool) { app.build.tool = null; view.ghost = null; hud.traySig = ''; hud.tray(); } else setBuild(false); return true; } return app.act('menu', d);
       case 'menu': if (d.from === 'key' && app.overlay()) return false; if (windows.count()) { windows.closeAll(); return true; } if (document.querySelector(SHARED_DIALOGS)) return false; audio.tick(); openMenu(app); return true;
       case 'help': return openHelp(app);
       case 'settings': return openSettings(app);
@@ -208,6 +213,8 @@ async function boot() {
       case 'hqup': { const ok = app.sim.act('hqup'); if (!ok) audio.play('ui.error', { gain: 0.4 }); return ok; }
       case 'recall': { const S = app.sim.S, lost = !S.sig[S.m.y * W + S.m.x]; const go = () => { app.sim.act('recall'); view.follow(); }; if (lost || d.sure) { go(); return true; } return ask({ title: 'Winch the machine home?', text: `It comes straight back to HQ for ${fmt(Math.min(T.recallCost, S.hq.credits))} credits.`, ok: 'Winch it home', cancel: 'Stay here' }).then(y => { if (y) go(); }); }
       case 'inspectClose': hud.inspect(-1); return true;
+      case 'info': { const key = d.key || app.build.tool; if (!app.D.piece[key]) return false; audio.tick(); hud.info(hud.infoKey === key && d.from !== 'button' ? null : key); return true; }
+      case 'infoPick': { const key = hud.infoKey; hud.inspect(-1); return key ? app.act('tool', { key, pick: true }) : false; }
       case 'removeAt': return app.removeAt(d.c);
       case 'flipAt': { const ok = app.sim.act('flip', d.c); hud.cardSig = ''; return ok; }
       case 'hopper': { const ok = app.sim.act('hopper', d.c, Number(d.v)); hud.cardSig = ''; hud.card(); return ok; }
@@ -223,10 +230,11 @@ async function boot() {
       case 'zoomin': view.zoomBy(1.2); app.zoomed(); return true;
       case 'zoomout': view.zoomBy(1 / 1.2); app.zoomed(); return true;
       case 'build': audio.tick(); setBuild(!B.on); return true;
-      case 'tool': { if (!B.on) setBuild(true); const def = app.D.piece[d.key]; if (!def) return false; if (!app.sim.K.unlocked(d.key)) { toast(`${def.name}: buy it at HQ (${app.D.line[def.need].branch === 'rig' ? 'Rig' : 'Machine'} upgrades).`, '', 3600); return false; } B.tool = B.tool === d.key ? null : d.key; B.hand = false; hud.inspect(-1); if (app.cursor >= 0 && hud.dev !== 'touch') app.hover(app.cursor); else { view.ghost = null; hud.tip(); } hud.traySig = ''; hud.tray(); return true; }
+      case 'tool': { if (!B.on) setBuild(true); const def = app.D.piece[d.key]; if (!def) return false; if (!app.sim.K.unlocked(d.key)) { toast(`${def.name}: buy it at HQ (${app.D.line[def.need].branch === 'rig' ? 'Rig' : 'Machine'} upgrades).`, '', 3600); return false; } B.tool = B.tool === d.key && !d.pick ? null : d.key; B.hand = false; hud.inspect(-1); if (app.cursor >= 0 && hud.dev !== 'touch') app.hover(app.cursor); else { view.ghost = null; hud.tip(); } hud.traySig = ''; hud.tray(); return true; }
       case 'flip': { if (!B.on) return false; const def = app.D.piece[B.tool]; if (def && def.dir === 'v4') B.dir4 = (B.dir4 + 1) % 4; else B.dir = -B.dir; if (app.cursor >= 0) app.hover(app.cursor); hud.traySig = ''; hud.tray(); return true; }
       case 'removeTool': { if (!B.on) setBuild(true); B.tool = B.tool === 'remove' ? null : 'remove'; B.hand = false; view.ghost = null; hud.traySig = ''; hud.tray(); return true; }
       case 'hand': B.hand = !B.hand; hud.traySig = ''; hud.tray(); return true;
+      case 'lay': { if (!B.on) return false; if (!app.canLay()) { toast(B.tool ? `${app.D.piece[B.tool]?.name || 'That'} is placed one at a time.` : 'Pick a piece first, then Lay as I drive puts it down along the way you drive.', '', 3000); return false; } B.lay = !B.lay; audio.tick(); hud.traySig = ''; hud.tray(); syncLay(); return true; }
       case 'padA': return B.on ? app.buildAt(app.cursor >= 0 ? app.cursor : app.sim.S.m.y * W + app.sim.S.m.x, 'tap') : app.act('hq');
       case 'padX': return B.on ? app.removeAt(app.cursor) : app.act('head');
       case 'padLB': case 'padRB': { if (!B.on) return app.act(name === 'padRB' ? 'zoomin' : 'zoomout'); const all = app.D.pieces.filter(p => app.sim.K.unlocked(p.key)), i = all.findIndex(p => p.key === B.tool), nx = all[(i + (name === 'padRB' ? 1 : all.length - 1) + (i < 0 && name === 'padLB' ? 1 : 0)) % all.length]; B.tool = nx.key; app.hover(app.cursor >= 0 ? app.cursor : app.sim.S.m.y * W + app.sim.S.m.x); hud.traySig = ''; hud.tray(); return true; }
@@ -258,7 +266,7 @@ async function boot() {
     const sim = app.sim;
     input.frame(dt);
     if (app.mode === 'play' && !document.hidden) {
-      sim.setInput(input.mx, input.my);
+      syncLay(); sim.setInput(input.mx, input.my);
       if (input.mx || input.my) view.follow();
       acc += dt; let n = 0;
       while (acc >= DT && n < 5) { onEvents(sim.step()); acc -= DT; n++; }
@@ -289,6 +297,6 @@ async function boot() {
 function eyeState() {
   const sim = app.sim; if (!sim) return { mode: app.mode };
   const S = sim.S, m = S.m;
-  return { mode: app.mode, build: app.build.on ? app.build.tool || 'on' : null, tick: S.tick, machine: { x: m.x, y: m.y, mode: m.mode, head: m.head, heat: Math.round(m.heat), fuel: Math.round(m.fuel * 10) / 10 }, depth: depthM(m.y), credits: S.hq.credits, hq: S.hq.level,
+  return { mode: app.mode, build: app.build.on ? app.build.tool || 'on' : null, lay: app.laySig || null, dir: app.build.dir, tick: S.tick, machine: { x: m.x, y: m.y, mode: m.mode, head: m.head, heat: Math.round(m.heat), fuel: Math.round(m.fuel * 10) / 10 }, depth: depthM(m.y), credits: S.hq.credits, hq: S.hq.level,
     dug: S.stats.dug, delivered: S.stats.delivered, lost: S.stats.lost, deepest: S.stats.deepest * 3, lumps: S.lumps, pieces: S.objs.size, lifts: S.lifts.length, goal: nextGoal(sim).key, zoom: Math.round(app.view.cam.zoom), cam: [Math.round(app.view.cam.x * 10) / 10, Math.round(app.view.cam.y * 10) / 10] };
 }

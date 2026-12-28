@@ -99,24 +99,24 @@ export function openHelp(app) {
     render(body) {
       body.innerHTML = `<ul class="dh-helplist">
         ${line('drill', 'Dig', touch ? 'Push the stick into rock and the machine drills it. It moves a tile at a time.' : pad ? 'Push the left stick into rock and the machine drills it. It moves a tile at a time.' : 'Hold W, A, S or D (or the arrows) into rock and the machine drills it. It moves a tile at a time.')}
-        ${line('up', 'Climb', `Up needs a climbing rail in the tile, or the thrusters. The machine can always hop one tile and hang for a moment: push up, then sideways, to climb a step.`)}
+        ${line('up', 'Climb', `Up needs a ladder in the tile, or the thrusters. The machine can always hop one tile and hang for a moment: push up, then sideways, to climb a step.`)}
         ${line('coin', 'Lumps', 'Ore drops as lumps. The machine cannot pick them up: there is no bag. A lump pays only when it reaches a yellow intake at HQ.')}
-        ${line('build', 'Build', touch ? 'Build opens the pieces. Tap a tile to place one; drag to lay a run. Belts run the way you drag. Two fingers, or Move, pan and zoom.' : pad ? 'Y opens the pieces: LB and RB pick one, the right stick moves the cursor, A places, X takes down.' : 'B opens the pieces. Click to place, drag to lay a run; belts run the way you drag. R turns a piece, X takes down, right-click takes down too.')}
+        ${line('build', 'Build', touch ? 'Build opens the pieces, and the stick still drives. Tap a tile to place one; drag to lay a run (belts run the way you drag; a drag that starts on a belt turns every belt it crosses to the bar\'s way, free). Lay as I drive puts the picked piece down along the way you drive. The info button on each piece tells you all about it. Two fingers, or Move, pan and zoom.' : pad ? 'Y opens the pieces, and the left stick still drives: LB and RB pick one, the right stick moves the cursor, A places, X takes down, L3 lays the piece as you drive, R3 tells you all about it.' : 'B opens the pieces, and the keys still drive. Click to place, drag to lay a run (belts run the way you drag; a drag that starts on a belt turns every belt it crosses to the bar\'s way, free). L lays the piece as you drive, I tells you all about it. R turns a piece, X takes down, right-click takes down too.')}
         ${line('target', 'Look', `${touch ? 'Tap' : 'Click'} any tile or piece: what it is, how long it takes to drill, why a piece has stopped, its switches.`)}
         ${line('hq', 'HQ', 'Lumps pay credits and go into stock. Credits buy pieces; upgrades take credits and stock. Building HQ up opens the next tier.')}
       </ul>
       <h3 class="dh-h3">Getting it home</h3>
       <ul class="dh-rules">
         <li><b>Belts</b><span>${fmt(10 / K.val('beltspeed'), { decimals: 1 })} tiles a second, one lump per third of a tile. Feed one faster than that and lumps pile up and spill off it.</span></li>
-        <li><b>Lifts</b><span>${K.val('buckets')} to a bucket, ${fmt(K.val('liftspeed'), { decimals: 1 })} tiles a second, as tall as you stack them. A lift stops while the tile it tips into is full.</span></li>
+        <li><b>Lifts</b><span>${K.val('buckets')} to a bucket, ${fmt(K.val('liftspeed'), { decimals: 1 })} tiles a second, as tall as you stack them. Lumps go in at the open bottom, or from a belt, chute or tube ending against its side at any height. A lift stops while the tile it tips into is full.</span></li>
         <li><b>Gravity is free</b><span>Lumps fall, and roll off each other. Dig so the ore drops onto your line, and use chutes to bring spills back to it.</span></li>
         <li><b>The signal</b><span>The machine cannot leave it and nothing runs outside it. A relay carries it ${fmt(K.val('relay'), { decimals: 1 })} tiles further, if it stands inside the signal itself.</span></li>
-        <li><b>Taking down</b><span>A piece gives back ${fmt(K.val('salvage') * 100)}% of its price.</span></li>
+        <li><b>Taking down</b><span>A piece gives back its whole price, so move your line as often as you like.</span></li>
         <li><b>Rubble</b><span>Hard rock drops rubble, worth ${fmt(K.price(D.lumpId.rubble))}. It takes up the same room on a line as ore.</span></li>
       </ul>
       <h3 class="dh-h3">The layers</h3>
       <ul class="dh-rules">${D.layers.map(L => `<li><b>${esc(L.name)}, from ${fmt((L.from + 1) * 3)} m</b><span>${esc(L.problem)}</span></li>`).join('')}
-        <li><b>Answers</b><span>Gravel falls as ${T.gravelLumps} rubble a tile: dig beside it, or sort the rubble out. Clay swallows a lying lump in ${fmt(T.mudTime)} s: put decks, belts and chutes down first. Belts within 2 tiles of hot rock burn out in ${fmt(T.burnTime)} s: use chutes, decks and tubes there, or steel belts. Heavy lumps need heavy buckets.</span></li>
+        <li><b>Answers</b><span>Gravel falls as ${T.gravelLumps} rubble a tile: dig beside it, or sort the rubble out. Clay swallows a lying lump in ${fmt(T.mudTime)} s: put belts and chutes down first, or dig the clay floor out and lay platforms. Belts within 2 tiles of hot rock burn out in ${fmt(T.burnTime)} s: use chutes, platforms and tubes there, or steel belts. Heavy lumps need heavy buckets.</span></li>
       </ul>
       <h3 class="dh-h3">Pieces</h3>
       <ul class="dh-pieces">${D.pieces.map(p => `<li><img src="${app.hud.pic(p.key)}" alt="" width="44" height="44"><div><b>${esc(p.name)}</b><span>${esc(pieceText(app, p))} ${fmt(p.cost)} credits.${p.need ? ' An upgrade at HQ.' : ''}</span></div></li>`).join('')}</ul>`;

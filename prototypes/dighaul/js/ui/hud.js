@@ -66,6 +66,7 @@ export function createHud(app) {
     <div class="dh-tray" data-tray hidden>
       <div class="dh-items" data-items></div>
       <div class="dh-tools">
+        <button type="button" data-act="lay" data-laybtn aria-pressed="false">${icon('trail', 18)}<span>Lay as I drive</span><kbd data-hint="lay"></kbd></button>
         <button type="button" data-act="flip" data-flipbtn>${icon('flip', 18)}<span data-fliplabel>Runs right</span><kbd data-hint="flip"></kbd></button>
         <button type="button" data-act="removeTool" data-removebtn>${icon('remove', 18)}<span>Take down</span><kbd data-hint="removeTool"></kbd></button>
         <button type="button" data-act="hand" data-handbtn>${icon('hand', 18)}<span>Move</span></button>
@@ -77,12 +78,13 @@ export function createHud(app) {
   const $ = s => root.querySelector(s);
   const el = { title: $('[data-screen="title"]'), hud: $('[data-screen="play"]'), top: $('[data-top]'), row2: $('[data-row2]'), credits: $('[data-credits]'), depth: $('[data-depth]'), layer: $('[data-layer]'), goal: $('[data-goal]'), goalsub: $('[data-goalsub]'), goalbtn: $('.dh-goal'),
     heat: $('[data-heat]'), heatbar: $('[data-heatbar]'), heattext: $('[data-heattext]'), nosig: $('[data-nosig]'), fuel: $('[data-fuel]'), fuelbar: $('[data-fuelbar]'), ft: $('[data-ft]'), ghost: $('[data-ghosttip]'), stick: $('[data-stick]'), acts: $('[data-acts]'), head: $('[data-act="head"]'), headpic: $('[data-headpic]'), headname: $('[data-headname]'), charge: $('[data-act="charge"]'), hqdot: $('[data-hqdot]'),
-    recentre: $('.dh-recentre'), tray: $('[data-tray]'), items: $('[data-items]'), fliplabel: $('[data-fliplabel]'), flipbtn: $('[data-flipbtn]'), removebtn: $('[data-removebtn]'), handbtn: $('[data-handbtn]'), card: $('[data-card]'), save: $('[data-save]'), cont: $('[data-act="continue"]'), newsdot: $('[data-newsdot]'), menudot: $('[data-menudot]') };
-  const H = { dev: 'mouse', sig: '', traySig: '', cardSig: '', cardCell: -1, pic, lumpPic, headPic };
+    recentre: $('.dh-recentre'), tray: $('[data-tray]'), items: $('[data-items]'), fliplabel: $('[data-fliplabel]'), flipbtn: $('[data-flipbtn]'), removebtn: $('[data-removebtn]'), laybtn: $('[data-laybtn]'), handbtn: $('[data-handbtn]'), card: $('[data-card]'), save: $('[data-save]'), cont: $('[data-act="continue"]'), newsdot: $('[data-newsdot]'), menudot: $('[data-menudot]') };
+  const H = { dev: 'mouse', sig: '', traySig: '', cardSig: '', cardCell: -1, infoKey: null, pic, lumpPic, headPic };
 
   // every button goes through app.act; buttons act on release (click), never on the finger going down (lessons rule 86)
   root.addEventListener('click', e => {
-    const b = e.target.closest('[data-act], [data-tool], [data-card-act]'); if (!b || b.disabled) return;
+    const b = e.target.closest('[data-act], [data-tool], [data-card-act], [data-info]'); if (!b || b.disabled) return;
+    if (b.dataset.info) { app.act('info', { key: b.dataset.info, from: 'button' }); return; }
     if (b.dataset.tool) { app.act('tool', { key: b.dataset.tool }); return; }
     if (b.dataset.cardAct) { app.act(b.dataset.cardAct, { c: H.cardCell, v: b.dataset.v }); return; }
     app.act(b.dataset.act, { from: 'button' });
@@ -103,23 +105,28 @@ export function createHud(app) {
     H.sig = ''; H.traySig = '';
   };
   H.reserve = () => { if (app.mode !== 'play') return { top: 0, bottom: 0 }; return { top: el.row2.getBoundingClientRect().bottom || 0, bottom: !el.tray.hidden ? el.tray.offsetHeight : H.dev === 'touch' ? 120 : 0 }; };
+  /** The tray's height, for what sits just above it (the stick and the Head / Charge buttons stay while building). */
+  const trayH = () => { const h = el.tray.hidden ? 0 : el.tray.offsetHeight; if (h !== H.trayH) { H.trayH = h; root.style.setProperty('--dh-tray-h', `${h}px`); } };
   H.frameTime = on => { el.ft.hidden = !on; };
   H.setFrameText = t => { el.ft.textContent = t; };
 
   /** Each frame: the numbers at the top, the goal, the warnings. Written only when they change. */
   H.update = () => {
     const sim = app.sim, S = sim.S, K = sim.K, m = S.m, g = nextGoal(sim, H.dev), li = sim.D.layerAt(Math.max(G, m.y)), heads = [0, 1, 2].filter(h => K.headOwned(h)).length;
-    const lost = m.y >= G && !S.sig[m.y * W + m.x], sig = [S.hq.credits, m.y, g.key, g.text, g.sub, Math.round(m.heat / 4), Math.round(m.fuel * 4), m.over, lost, m.head, heads, K.val('autohead'), K.val('charges'), S.tick < m.chargeAt, app.build.on, app.view.cam.free, K.canHq().ok].join('|');
+    const lost = m.y >= G && !S.sig[m.y * W + m.x], cardOpen = !el.card.hidden, sig = [cardOpen, S.hq.credits, m.y, g.key, g.text, g.sub, Math.round(m.heat / 4), Math.round(m.fuel * 4), m.over, lost, m.head, heads, K.val('autohead'), K.val('charges'), S.tick < m.chargeAt, app.build.on, app.view.cam.free, K.canHq().ok].join('|');
     if (sig === H.sig) return; H.sig = sig;
     el.credits.textContent = fmt(S.hq.credits); el.depth.textContent = m.y < G ? 'Surface' : `${fmt(depthM(m.y))} m`; el.layer.textContent = m.y < G ? '' : sim.D.layers[li].name; el.layer.hidden = m.y < G;
     el.goal.textContent = g.text; el.goalsub.textContent = g.sub; el.goalbtn.classList.toggle('ready', !!g.ready); el.goalbtn.hidden = app.build.on;
     el.heat.hidden = !(m.heat > 2); el.heatbar.style.width = `${Math.round(m.heat)}%`; el.heat.classList.toggle('over', m.over); el.heattext.textContent = m.over ? 'Too hot to drill' : 'Heat';
     el.nosig.hidden = !lost;
     const fmax = K.val('thrust'); el.fuel.hidden = !(fmax > 2 && m.fuel < fmax - 0.05); el.fuelbar.style.width = `${Math.round(m.fuel / fmax * 100)}%`;
-    el.head.hidden = heads < 2 || app.build.on; el.headname.textContent = HEAD_NAME[HEADS[m.head]]; el.headpic.src = headPic(m.head); el.head.classList.toggle('auto', K.val('autohead') > 0);
-    el.charge.hidden = !(K.val('charges') > 0) || app.build.on; el.charge.classList.toggle('wait', S.tick < m.chargeAt);
+    el.head.hidden = heads < 2; el.headname.textContent = HEAD_NAME[HEADS[m.head]]; el.headpic.src = headPic(m.head); el.head.classList.toggle('auto', K.val('autohead') > 0);
+    el.charge.hidden = !(K.val('charges') > 0); el.charge.classList.toggle('wait', S.tick < m.chargeAt);
     el.hqdot.hidden = !K.canHq().ok;
-    el.acts.hidden = app.build.on; el.stick.hidden = app.build.on || H.dev !== 'touch';
+    // building and driving are one mode (report #337): the stick and the Head / Charge buttons stay over the build bar;
+    // only HQ and Build make way for it. A card over the bar hides the stick until it is closed.
+    el.hud.classList.toggle('building', app.build.on); el.acts.hidden = app.build.on && el.head.hidden && el.charge.hidden;
+    el.stick.hidden = H.dev !== 'touch' || (app.build.on && cardOpen); trayH();
     el.recentre.hidden = !app.view.cam.free || app.build.on;
   };
 
@@ -127,13 +134,15 @@ export function createHud(app) {
   H.tray = () => {
     const B = app.build, sim = app.sim, K = sim.K, D = sim.D;
     el.tray.hidden = !B.on; if (!B.on) { el.ghost.hidden = true; H.traySig = ''; return; }
-    const sig = [B.tool, B.dir, B.dir4, B.hand, sim.S.hq.credits, D.pieces.map(p => K.unlocked(p.key) ? 1 : 0).join(''), H.dev].join('|');
+    const sig = [B.tool, B.dir, B.dir4, B.hand, B.lay, app.canLay(), sim.S.hq.credits, D.pieces.map(p => K.unlocked(p.key) ? 1 : 0).join(''), H.dev].join('|');
     if (sig === H.traySig) return; H.traySig = sig;
     const left = el.items.scrollLeft;
-    el.items.innerHTML = D.pieces.map((p, i) => { const open = K.unlocked(p.key), poor = sim.S.hq.credits < p.cost; return `<button type="button" class="dh-item${B.tool === p.key ? ' on' : ''}${open ? '' : ' locked'}${poor && open ? ' poor' : ''}" data-tool="${p.key}" aria-pressed="${B.tool === p.key}"><img src="${pic(p.key)}" alt="" width="46" height="46"><b>${esc(p.name)}</b><span>${open ? `${icon('coin', 12)}${fmt(p.cost)}` : `${icon('lock', 12)}HQ`}</span>${H.dev === 'keys' || H.dev === 'mouse' ? `<kbd>${i + 1 <= 9 ? i + 1 : ''}</kbd>` : ''}</button>`; }).join('');
+    // each piece with an info button beside it (report #341): the button opens the piece's card, it never picks it
+    el.items.innerHTML = D.pieces.map((p, i) => { const open = K.unlocked(p.key), poor = sim.S.hq.credits < p.cost; return `<div class="dh-itemwrap"><button type="button" class="dh-item${B.tool === p.key ? ' on' : ''}${open ? '' : ' locked'}${poor && open ? ' poor' : ''}" data-tool="${p.key}" aria-pressed="${B.tool === p.key}"><img src="${pic(p.key)}" alt="" width="46" height="46"><b>${esc(p.name)}</b><span>${open ? `${icon('coin', 12)}${fmt(p.cost)}` : `${icon('lock', 12)}HQ`}</span>${H.dev === 'keys' || H.dev === 'mouse' ? `<kbd>${i + 1 <= 9 ? i + 1 : ''}</kbd>` : ''}</button><button type="button" class="dh-info" data-info="${p.key}" aria-label="About the ${esc(p.name.toLowerCase())}" aria-pressed="${H.infoKey === p.key}">${icon('info', 18)}</button></div>`; }).join('');
     el.items.scrollLeft = left;
     const def = D.piece[B.tool]; el.flipbtn.hidden = !def || def.dir === 'none';
     el.fliplabel.textContent = !def ? '' : def.dir === 'v4' ? `Goes ${['right', 'down', 'left', 'up'][B.dir4]}` : def.key === 'lift' ? `Tips ${B.dir > 0 ? 'right' : 'left'}` : def.key === 'chute' ? `Slopes ${B.dir > 0 ? 'right' : 'left'}` : `Runs ${B.dir > 0 ? 'right' : 'left'}`;
+    el.laybtn.hidden = !app.canLay(); el.laybtn.setAttribute('aria-pressed', String(!!B.lay && app.canLay()));
     el.removebtn.setAttribute('aria-pressed', String(B.tool === 'remove')); el.handbtn.setAttribute('aria-pressed', String(!!B.hand)); el.handbtn.hidden = H.dev !== 'touch';
     H.tip();
   };
@@ -142,17 +151,38 @@ export function createHud(app) {
     const B = app.build, g = app.view.ghost, def = app.sim.D.piece[B.tool];
     if (!B.on) { el.ghost.hidden = true; return; }
     let text = '', bad = false;
-    if (B.tool === 'remove') text = g && g.name ? `Take down the ${g.name.toLowerCase()}: ${credits(g.back)} back` : 'Take down: tap a piece. Half its price comes back.';
+    if (B.tool === 'remove') text = g && g.name ? `Take down the ${g.name.toLowerCase()}: ${credits(g.back)} back` : 'Take down: tap a piece. Its whole price comes back.';
     else if (!def) text = 'Pick a piece, then tap a tile. Drag to lay a run.';
     else if (g && g.c >= 0 && !g.ok) { text = g.why; bad = true; }
     else if (g && g.c >= 0 && g.note) text = g.note;
+    else if (B.lay && app.canLay()) text = `Laying ${def.name.toLowerCase()} as you drive${def.under ? ', under the machine' : def.lay === 'v' ? ', up and down' : def.lay === 'h' ? ', sideways' : ''}: ${credits(def.cost)} a tile.`;
     else text = `${def.name}: ${credits(def.cost)}${def.run ? ' a tile. Drag to lay a run.' : '.'}`;
     el.ghost.hidden = false; el.ghost.textContent = text; el.ghost.classList.toggle('bad', bad);
   };
 
   /** The card for a tapped tile: what it is, how it is doing, its switches. */
-  H.inspect = c => { H.cardCell = c; H.cardSig = ''; H.card(); };
+  H.inspect = c => { const had = H.infoKey; H.cardCell = c; H.infoKey = null; H.cardSig = ''; if (had) H.traySig = ''; H.card(); };
+  /** The card for a piece in the bar (report #341): what it does, its numbers, how it joins up. key null closes it. */
+  H.info = key => { H.cardCell = -1; H.infoKey = key; H.cardSig = ''; H.traySig = ''; H.tray(); H.card(); H.sig = ''; };
+  function infoHtml(key) {
+    const sim = app.sim, D = sim.D, K = sim.K, T = app.tuning, def = D.piece[key], open = K.unlocked(key);
+    const stats = [['Price', `${credits(def.cost)}${def.run ? ' a tile' : ''}`], ['Taken down', `${credits(def.cost)} back, the whole price`]];
+    if (key === 'belt' || key === 'sorter' || key === 'splitter') { stats.push(['Speed', `${fmt(10 / K.val('beltspeed'), { decimals: 1 })} tiles a second`], ['Carries', `up to ${fmt(30 / K.val('beltspeed'), { decimals: 1 })} lumps a second`], ['Hot rock', K.val('steel') ? 'Steel belts: does not burn' : `burns out in ${fmt(T.burnTime)} s within 2 tiles`]); }
+    if (key === 'lift') stats.push(['Climbs', `${fmt(K.val('liftspeed'), { decimals: 1 })} tiles a second`], ['Bucket', `${K.val('buckets')} ${K.val('buckets') === 1 ? 'lump' : 'lumps'}`], ['Carries', `${fmt(K.val('buckets') * K.val('liftspeed'), { decimals: 1 })} lumps a second`], ['Height', 'any: stack it in one column'], ['Heavy lumps', K.val('heavy') ? 'yes' : 'no, until Heavy buckets']);
+    if (key === 'tube') stats.push(['Speed', `${fmt(T.tubeSpeed, { decimals: 1 })} tiles a second, any way`], ['Holds', '1 lump a tile']);
+    if (key === 'hopper') stats.push(['Holds', `${K.val('hoppers')} lumps`], ['Lets out', `slow: 1 every ${fmt(T.hopperSlow / 30, { decimals: 1 })} s, fast: 1 every ${fmt(T.hopperFast / 30, { decimals: 1 })} s`]);
+    if (key === 'relay') stats.push(['Reach', `${fmt(K.val('relay'), { decimals: 1 })} tiles`]);
+    if (key === 'lamp') stats.push(['Light', `${fmt(T.lightLamp, { decimals: 1 })} tiles`]);
+    stats.push(['Signal', def.powered ? 'needs it to run' : 'runs without it']);
+    if (def.run) stats.push(['Lay as I drive', def.under ? 'under the machine, as it drives sideways' : def.lay === 'v' ? 'as the machine goes up or down' : def.lay === 'h' ? 'as the machine drives sideways' : 'any way the machine moves']);
+    const rows = stats.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join('');
+    const pick = open ? `<button type="button" class="dh-pick" data-act="infoPick">${icon('build', 18)}<span>${app.build.tool === key ? 'Picked' : `Pick the ${esc(def.name.toLowerCase())}`}</span></button>` : `<p class="dh-bad">${icon('lock', 14)} Comes with an upgrade at HQ.</p>`;
+    return `<div class="dh-card-head"><img src="${pic(key)}" alt="" width="40" height="40"><b>${esc(def.name)}</b><button type="button" class="dh-card-x" data-act="inspectClose" aria-label="Close">${icon('close', 18)}</button></div>
+      <div class="dh-card-body dh-info-body"><p>${esc(pieceText(app, def))}</p><dl class="dh-stats">${rows}</dl><h3>How it joins up</h3><p class="dh-dim">${esc(def.joins || '')}</p></div><div class="dh-card-btns">${pick}</div>`;
+  }
   H.card = () => {
+    if (H.infoKey) { const html = infoHtml(H.infoKey); if (html !== H.cardSig) { H.cardSig = html; el.card.innerHTML = html; } el.card.hidden = false; el.card.classList.add('dh-card-info'); return; }
+    el.card.classList.remove('dh-card-info');
     const c = H.cardCell, sim = app.sim; if (c < 0 || app.build.on && app.build.tool) { if (!el.card.hidden) { el.card.hidden = true; H.cardCell = -1; } return; }
     const S = sim.S, D = sim.D, K = sim.K, T = app.tuning, o = S.objs.get(c), t = S.tile[c], x = c % W, y = (c / W) | 0;
     let head = '', img = '', body = '', btns = '';
@@ -163,10 +193,10 @@ export function createHud(app) {
       if (o.id === P.hopper) btns += `<div class="dh-seg" role="group" aria-label="Lets lumps out">${['Hold', 'Slow', 'Fast'].map((n, i) => `<button type="button" data-card-act="hopper" data-v="${i}" aria-pressed="${o.rate === i}">${n}</button>`).join('')}</div>`;
       if (o.id === P.sorter) { const kinds = D.lumps.filter(l => l && (l.key === 'rubble' || S.hq.got[l.key] || o.drop[l.key])); body += row('Drops through the trapdoor:', 'dh-dim'); btns += `<div class="dh-kinds">${kinds.map(l => `<button type="button" data-card-act="sorter" data-v="${l.key}" aria-pressed="${!!o.drop[l.key]}"><img src="${lumpPic(l.id)}" alt="" width="22" height="22"><span>${esc(l.name)}</span></button>`).join('')}</div>`; }
       if (def.dir !== 'none') btns += `<button type="button" data-card-act="flipAt">${icon('flip', 18)}<span>${def.key === 'lift' ? 'Tip the other way' : 'Turn it'}</span></button>`;
-      btns += `<button type="button" class="dh-danger" data-card-act="removeAt">${icon('remove', 18)}<span>Take down${o.burnt ? '' : ` (${credits(Math.floor(def.cost * K.val('salvage')))} back)`}</span></button>`;
+      btns += `<button type="button" class="dh-danger" data-card-act="removeAt">${icon('remove', 18)}<span>Take down${o.burnt ? '' : ` (${credits(def.cost)} back)`}</span></button>`;
     } else if (S.back[c] && !t) {
       const def = D.piece[S.back[c] & BACK.lamp ? 'lamp' : 'rail']; head = def.name; img = pic(def.key); body += row(esc(pieceText(app, def)), 'dh-dim');
-      btns += `<button type="button" class="dh-danger" data-card-act="removeAt">${icon('remove', 18)}<span>Take down (${credits(Math.floor(def.cost * K.val('salvage')))} back)</span></button>`;
+      btns += `<button type="button" class="dh-danger" data-card-act="removeAt">${icon('remove', 18)}<span>Take down (${credits(def.cost)} back)</span></button>`;
     } else if (t) {
       const R = D.rocks[t]; head = S.seen[c] ? R.name : 'Unseen rock';
       if (!S.seen[c]) body += row('Too far to make out. Drive closer, or fit a better scanner.', 'dh-dim');
@@ -178,7 +208,7 @@ export function createHud(app) {
         if (S.ore[c]) { const L = D.lumps[S.ore[c]]; img = lumpPic(L.id); body += row(`${esc(L.name)}: ${S.rich[c]} lumps, ${credits(K.price(L.id))} each at HQ.${L.heavy ? ' Heavy.' : ''}`); }
         if (R.rubble && !R.flows) body += row(`Drops ${R.rubble} rubble.`, 'dh-dim');
         if (R.flows) body += row(`Falls as ${T.gravelLumps} rubble the moment the tile under it is opened.`, 'dh-bad');
-        if (R.mud) body += row(`Lumps left lying on it sink and are lost in ${fmt(T.mudTime)} s. A deck, belt or chute keeps them off it.`, 'dh-bad');
+        if (R.mud) body += row(`Lumps left lying on it sink and are lost in ${fmt(T.mudTime)} s. A belt or chute keeps them off it, or dig the floor out and lay platforms.`, 'dh-bad');
         if (R.hot) body += row(`Hot. Belts within 2 tiles burn out in ${fmt(T.burnTime)} s, and the machine heats up.`, 'dh-bad');
       }
     } else {

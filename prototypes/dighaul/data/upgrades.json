@@ -50,8 +50,7 @@
       "levels": [{ "tier": 3, "credits": 500, "mats": { "iron": 15 }, "v": 1 }] },
     { "key": "tube", "branch": "rig", "name": "Tube", "base": 0, "text": "A new piece: a closed pipe that carries lumps any way, with no limit on height.",
       "levels": [{ "tier": 4, "credits": 3000, "mats": { "silver": 30, "quartz": 30 }, "v": 1 }] },
-    { "key": "salvage", "branch": "rig", "name": "Careful salvage", "base": 0.5, "n0": 50, "text": "Taking a piece down gives back {n}% of its price.",
-      "levels": [{ "tier": 3, "credits": 800, "mats": { "quartz": 15 }, "v": 0.75, "n": 75 }] },
+
 
     { "key": "aerial", "branch": "range", "name": "HQ aerial", "base": 16, "text": "The signal reaches {v} tiles from HQ.",
       "levels": [{ "tier": 2, "credits": 400, "mats": { "copper": 30 }, "v": 21 }, { "tier": 4, "credits": 2500, "mats": { "silver": 20 }, "v": 27 }] },

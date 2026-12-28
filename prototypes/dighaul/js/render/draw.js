@@ -25,13 +25,15 @@ export function belt(ctx, x, y, o) {
     ctx.fillStyle = dead ? '#b44' : '#2a2416'; poly(ctx, dir > 0 ? [[x + 0.44, y + 0.955], [x + 0.56, y + 0.975], [x + 0.44, y + 0.995]] : [[x + 0.56, y + 0.955], [x + 0.44, y + 0.975], [x + 0.56, y + 0.995]]); ctx.fill(); }
   else { ctx.fillStyle = '#ff7a1e'; for (const [ex, ey] of [[0.2, 0.7], [0.55, 0.72], [0.8, 0.69], [0.35, 0.8]]) { circ(ctx, x + ex, y + ey, 0.018); ctx.fill(); } }
 }
+/** A platform: a plank floor across the TOP of its tile, level with the ground beside it (report #340), on a short
+ *  truss. The machine and lumps stand on it; what is under it shows below the truss. */
 export function deck(ctx, x, y) {
-  ctx.strokeStyle = STEEL_D; ctx.lineWidth = 0.04; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(x, y + 0.98); for (let k = 0; k <= 4; k++) ctx.lineTo(x + k / 4, y + (k % 2 ? 0.8 : 0.98)); ctx.stroke();
-  seg(ctx, x, y + 0.98, x + 1, y + 0.98, 0.035, STEEL_D);
-  rr(ctx, x - 0.01, y + 0.667, 1.02, 0.11, 0.02); fo(ctx, '#8a7a5c');
-  ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(x + 0.02, y + 0.68, 0.96, 0.02);
-  ctx.fillStyle = OUT; for (const bx of [0.08, 0.36, 0.64, 0.92]) { circ(ctx, x + bx, y + 0.725, 0.014); ctx.fill(); }
-  ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 0.012; for (const bx of [0.25, 0.5, 0.75]) { ctx.beginPath(); ctx.moveTo(x + bx, y + 0.67); ctx.lineTo(x + bx, y + 0.775); ctx.stroke(); }
+  ctx.strokeStyle = STEEL_D; ctx.lineWidth = 0.04; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(x, y + 0.1); for (let k = 0; k <= 4; k++) ctx.lineTo(x + k / 4, y + (k % 2 ? 0.29 : 0.1)); ctx.stroke();
+  seg(ctx, x + 0.02, y + 0.29, x + 0.98, y + 0.29, 0.035, STEEL_D);
+  rr(ctx, x - 0.01, y, 1.02, 0.11, 0.02); fo(ctx, '#8a7a5c');
+  ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(x + 0.02, y + 0.013, 0.96, 0.02);
+  ctx.fillStyle = OUT; for (const bx of [0.08, 0.36, 0.64, 0.92]) { circ(ctx, x + bx, y + 0.058, 0.014); ctx.fill(); }
+  ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 0.012; for (const bx of [0.25, 0.5, 0.75]) { ctx.beginPath(); ctx.moveTo(x + bx, y + 0.003); ctx.lineTo(x + bx, y + 0.108); ctx.stroke(); }
 }
 export function chute(ctx, x, y, o) {
   const d = o.dir || 1; ctx.save(); ctx.translate(x + 0.5, y); ctx.scale(d, 1);
@@ -61,6 +63,12 @@ export function liftFrame(ctx, x, y, o) {
   ctx.strokeStyle = STEEL_D; ctx.lineWidth = 0.035; ctx.beginPath(); ctx.moveTo(x + 0.19, y + 0.04); ctx.lineTo(x + 0.81, y + 0.5); ctx.lineTo(x + 0.19, y + 0.96); ctx.stroke();
   if (boot) { ctx.beginPath(); ctx.arc(x + 0.5, y + 0.62, 0.36, 0.15, Math.PI - 0.15); ctx.lineWidth = 0.07; ctx.strokeStyle = OUT; ctx.stroke(); ctx.lineWidth = 0.04; ctx.strokeStyle = YEL; ctx.stroke(); }
   if (head) { poly(ctx, dir > 0 ? [[x + 0.5, y + 0.02], [x + 1.04, y + 0.2], [x + 1.04, y + 0.34], [x + 0.5, y + 0.3]] : [[x + 0.5, y + 0.02], [x - 0.04, y + 0.2], [x - 0.04, y + 0.34], [x + 0.5, y + 0.3]]); fo(ctx, YEL); rr(ctx, x + 0.05, y - 0.06, 0.9, 0.1, 0.03); fo(ctx, STEEL); }
+}
+/** Where a belt, chute or tube feeds a lift from the side (report #342): a yellow hopper lip on that side of the frame. side: -1 left, 1 right. */
+export function liftMouth(ctx, x, y, side) {
+  const ex = side > 0 ? x + 1 : x, ix = side > 0 ? x + 0.72 : x + 0.28;
+  poly(ctx, [[ex, y + 0.44], [ix, y + 0.56], [ix, y + 0.74], [ex, y + 0.74]]); fo(ctx, '#15181d', 0.03);
+  poly(ctx, [[ex, y + 0.4], [ex - side * 0.06, y + 0.4], [ix, y + 0.53], [ix, y + 0.58], [ex, y + 0.47]]); fo(ctx, YEL, 0.025);
 }
 /** The moving part of a lift: its chain, top and bottom wheels and the buckets with what they carry. */
 export function liftRun(ctx, x, yBoot, len, ph, dir, buckets, lump, state, t) {

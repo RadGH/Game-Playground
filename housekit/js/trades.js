@@ -18,6 +18,7 @@ import { TOWN_PIECES, OVERHEAD } from './town-pieces.js';
 import { CAMP_PIECES } from './camp-pieces.js';
 import { PROJECT_PIECES } from './project-pieces.js';
 import { FRONTIER_PIECES } from './frontier.js';
+import { FORT_PIECES } from './fort-pieces.js';          // 2026-12-28, Far Wilds C5: training dummy, weapon rack, archery target, merchant wagon
 /** pieces with no collider: walked over (path tiles, a drip hose) or hung overhead (shop signs, awnings) */
 export const WALK_ON = Object.freeze([...FARM_WALK, ...OVERHEAD]);
 
@@ -1018,7 +1019,7 @@ const FURNITURE = {
     return k;
   },
 };
-Object.assign(TRADE_PROPS, FURNITURE, FARM_PIECES, TOWN_PIECES, PROJECT_PIECES, FRONTIER_PIECES, CAMP_PIECES);
+Object.assign(TRADE_PROPS, FURNITURE, FARM_PIECES, TOWN_PIECES, PROJECT_PIECES, FRONTIER_PIECES, CAMP_PIECES, FORT_PIECES);
 /** The interior furniture pieces (a game's interior data names them). */
 export const FURNITURE_KINDS = Object.freeze(Object.keys(FURNITURE));
 

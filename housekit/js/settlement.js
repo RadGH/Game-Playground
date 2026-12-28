@@ -22,6 +22,12 @@
 // defaultTier, else its top tier `tiers`) picks what stands; opts.sites adds the lots of tier + 1 as building sites and
 // lays tier + 1's roads ("new streets are laid as the tier starts"). A road's `paved: n` paves it from tier n
 // (preset.surfaces.paved, else .dirt).
+// CULTURE (2026-12-28, Far Wilds C5): opts.culture (a styles.json cultures id) replaces the preset's culture for that plan
+// (streets, markets, workyards, every house's roofs / plasters / shutters / deco / stone). A plan RESTYLES its lots when
+// opts.culture is given or the preset says `cultureStyles: true`: a lot whose building names no style, no kind and no
+// frontier building picks its style from the culture's `styles` weights (seeded by the lot's own seed: a tier never
+// changes another lot's looks); a landmark (`kind`) keeps its own style unless the culture's `landmarkStyles` names one
+// for that kind. With no opts.culture an older preset (no cultureStyles) plans exactly as before.
 //   checkSettlement(P, S, PRESETS)  → { ok, issues: [...], reached, cells }   every anchor reachable on foot from a road
 //                  and not inside a building; patrol routes walkable; vehicles fit their roads, drives and bays
 // A 2D / top-down game uses the same numbers: building footprints are P.layout.boxes (kind 'house…'), roads are
@@ -29,6 +35,7 @@
 import { describeLayout, toWorld, insideBox, boxesOverlap, planFarm } from './layout.js';
 import { describeWalls } from './castle.js';
 import { tradePropBoxes } from './trades.js';
+import { pickWeighted, rngFor } from './describe.js';
 
 const r3 = v => Math.round(v * 1000) / 1000;
 const DAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
@@ -62,16 +69,19 @@ export function isOpen(hours, h, day = null) {
 /**
  * Plan a preset. id = a preset id or a preset object; opts: seed, groundAt, quality, walls (false = leave them off).
  */
-export function planSettlement(id, S, PRESETS, { seed = 1, groundAt = null, quality = 'medium', walls = true, tier = null, sites = false } = {}) {
+export function planSettlement(id, S, PRESETS, { seed = 1, groundAt = null, quality = 'medium', walls = true, tier = null, sites = false, culture = null } = {}) {
   const pre = typeof id === 'string' ? PRESETS.presets[id] : id;
   if (!pre) throw new Error(`housekit: no settlement preset "${id}" (data/settlements.json)`);
   const presetId = typeof id === 'string' ? id : pre.id || 'custom';
   const tiers = pre.tiers || 1, T = Math.max(1, Math.min(tiers, Math.round(tier ?? pre.defaultTier ?? tiers)));
   const opensOf = o => (Array.isArray(o) ? o[3]?.opens : o?.opens) ?? 1;
   const on = o => opensOf(o) <= T, next = o => !!sites && opensOf(o) === T + 1;
+  const cultureId = culture || pre.culture || null, cul = cultureId ? S.cultures?.[cultureId] : null;
+  if (culture && !cul) throw new Error(`housekit: no culture "${culture}" (styles.json cultures)`);
+  const restyle = !!cul && (!!culture || pre.cultureStyles === true);
   const surf = r => r.paved ? (T >= r.paved ? pre.surfaces?.paved : pre.surfaces?.dirt) : r.surface;
   const desc = {
-    seed, culture: pre.culture || null, quality, bounds: pre.bounds,
+    seed, culture: cultureId, quality, bounds: pre.bounds,
     streets: (pre.roads || []).filter(r => on(r) || next(r)).map(r => ({ id: r.id, tier: r.tier, pts: r.pts, ...(surf(r) ? { surface: surf(r) } : {}), ...(r.width ? { width: r.width } : {}), ...(r.deadEnd ? { deadEnd: r.deadEnd } : {}), ...(r.market ? { market: true } : {}), ...(r.houses ? {} : { houses: false }) })),
     markets: (pre.markets || []).filter(on).map(({ label, hours, opens, ...m }) => m),
     drives: (pre.drives || []).filter(on).map(({ opens, ...d }) => ({ ...d })), pads: (pre.pads || []).filter(on).map(({ opens, ...p }) => ({ ...p })),
@@ -89,7 +99,10 @@ export function planSettlement(id, S, PRESETS, { seed = 1, groundAt = null, qual
     // the lot's FRONT frame: x along the front from the middle, z from the front wall (negative = out of the door)
     const F = (x, z) => toWorld(lot.at, f, x, -D / 2 + z);
     // (the seed comes from the lot's place in the preset, so a tier never changes another lot's looks)
-    desc.houses.push({ ...b, at: lot.at, facing: f, id: lot.id, seed: (seed * 7919 + i * 104729) >>> 0, ...(on(lot) ? {} : { site: true }) });
+    const hseed = (seed * 7919 + i * 104729) >>> 0;
+    // C5: the plan's culture picks a plain lot's style (from the lot's own seed) and a landmark's when it names one
+    const own = restyle && !b.style && !b.frontier ? (b.kind ? cul.landmarkStyles?.[b.kind] : cul.styles ? pickWeighted(cul.styles, rngFor(hseed, 'lot-style')) : null) : null;
+    desc.houses.push({ ...b, ...(own ? { style: own } : {}), at: lot.at, facing: f, id: lot.id, seed: hseed, ...(on(lot) ? {} : { site: true }) });
     if (!on(lot)) { siteList.push({ lot: lot.id, label: lot.label || lot.id, house: lot.id, opens: opensOf(lot) }); return; }
     for (const [kind, at, yaw = 0, extra] of lot.props || []) desc.props.push({ ...(extra || {}), kind, at: F(...at), facing: r3(f + yaw) });   // extra: a piece's own knobs (icon, goods, look…)
     for (const a of lot.anchors || []) {
@@ -190,7 +203,7 @@ export function planSettlement(id, S, PRESETS, { seed = 1, groundAt = null, qual
   for (const r of pre.roads || []) if (r.vehicles && (on(r) || next(r))) { const st = L.roads.streets.find(s => s.id === r.id); if (st) ways.push({ id: r.id, kind: 'road', pts: st.pts, width: st.width, vehicle: r.vehicles, twoWay: st.width >= 2 * sizes[r.vehicles][1] + 1.0 }); }
   for (const d of desc.drives) if (d.vehicle) ways.push({ id: d.id, kind: 'drive', pts: d.pts, width: d.width ?? 3.4, vehicle: d.vehicle });
   return {
-    id: presetId, label: pre.label, seed, culture: pre.culture, bounds: pre.bounds, desc, layout: L, lots, anchors, patrols, tier: T, tiers, sites: siteList,
+    id: presetId, label: pre.label, seed, culture: cultureId, bounds: pre.bounds, desc, layout: L, lots, anchors, patrols, tier: T, tiers, sites: siteList,
     vehicles: { sizes, list: pre.vehicles || [], ways },
     stats: { buildings: L.houses.length, lots: lots.length, anchors: anchors.length, boxes: L.boxes.length, types: anchors.reduce((o, a) => (o[a.type] = (o[a.type] || 0) + 1, o), {}) },
   };

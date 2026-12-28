@@ -107,3 +107,27 @@ test('the trades sign sheet is on the atlas', () => {
   assert.deepEqual(J('../tools/textures.json').textures.signs2.items, M.items);
   for (const [id, T] of Object.entries(S.trades)) if (!id.startsWith('_')) assert.ok(S.signCells.items.includes(T.sign) || M.items.includes(T.sign), `${id}: its emblem ${T.sign} is painted`);
 });
+
+// C5 (2026-12-28, Far Wilds): the combat hall's training pieces and the travelling merchant's wagon — listed, drawn on the
+// atlas, colliders = drawn (the test above takes every TRADE_PROPS kind), their sizes, the wagon's canvas colour knob.
+test('fort pieces: training dummy, weapon rack, archery target, merchant wagon', () => {
+  const all = new Set(propKinds(S));
+  const ext = (kind, p = {}) => {
+    const pts = describeProp({ kind, at: [0, 0], facing: 0, y: 0, ...p }, S).flatMap(q => partSolid(q).pts);
+    const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), zs = pts.map(q => q[2]);
+    return { w: Math.max(...xs) - Math.min(...xs), d: Math.max(...zs) - Math.min(...zs), h: Math.max(...ys) };
+  };
+  for (const k of ['training-dummy', 'weapon-rack', 'archery-target', 'merchant-wagon']) { assert.ok(TRADE_PROPS[k] && all.has(k), k); assert.ok(tradePropBoxes({ kind: k, at: [0, 0], facing: 0 }).length >= 1, k); }
+  const dummy = ext('training-dummy'), rack = ext('weapon-rack'), target = ext('archery-target'), wagon = ext('merchant-wagon');
+  assert.ok(dummy.h > 1.7 && dummy.h < 2.1 && dummy.w > 1.1, `dummy ${JSON.stringify(dummy)}`);
+  assert.ok(rack.w > 1.8 && rack.h > 1.5, `rack ${JSON.stringify(rack)}`);
+  assert.ok(target.h > 1.6 && target.w > 1.1, `target ${JSON.stringify(target)}`);
+  assert.ok(Math.abs(wagon.w - 5) < 0.4 && wagon.d > 2.0 && wagon.d < 2.6 && wagon.h > 2.4 && wagon.h < 2.9, `wagon ${JSON.stringify(wagon)}`);
+  // the counter folds down on the −z side (the side a buyer walks up to), and the canvas takes the colour knob
+  const parts = describeProp({ kind: 'merchant-wagon', at: [0, 0], facing: 0, y: 0 }, S);
+  assert.ok(parts.find(p => p.tag === 'wagon counter').p[2] < -1);
+  const tint = c => describeProp({ kind: 'merchant-wagon', at: [0, 0], facing: 0, y: 0, ...(c ? { colour: c } : {}) }, S).find(p => p.tag === 'wagon hood').t;
+  assert.equal(tint('#3f6f9a'), '#3f6f9a'); assert.notEqual(tint(), '#3f6f9a');
+  // the same seed draws the same wagon (its goods are seeded by where it stands)
+  assert.equal(JSON.stringify(describeProp({ kind: 'merchant-wagon', at: [4, 2], facing: 1 }, S)), JSON.stringify(describeProp({ kind: 'merchant-wagon', at: [4, 2], facing: 1 }, S)));
+});

@@ -9,6 +9,7 @@ import { describeLayout } from '../js/layout.js';
 import { industryList } from '../js/trades.js';
 import { planTown } from '../js/town.js';
 import { siteParts } from '../js/frontier.js';
+import { planSettlement } from '../js/settlement.js';
 
 const J = p => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const STYLES = J('../data/styles.json'), ATLAS = J('../data/atlas.json');
@@ -78,6 +79,9 @@ function layoutSample(S) {
     out.push(L.houses.map(h => [h.house, h.look]), L.world.filter(p => p.tag === 'lane' || p.tag === 'fence' || p.s === 'kit' || p.tag === 'lantern').map(p => [p.tag, p.p, p.top]), L.boxes);
   }
   out.push(industryList(S), describeLayout({ seed: 2, quality: 'low', workyards: industryList(S).map((w, i) => ({ kind: w.id, at: [(i % 4) * 25, Math.floor(i / 4) * 20], facing: 0.2 })) }, S, { groundAt: g }).boxes);
+  // C5 (2026-12-28): a culture restyles a preset's plain lots and the landmarks its landmarkStyles names (js/settlement.js)
+  const lots = [{ id: 'a', at: [0, 0], building: { kind: 'drillyard' } }, { id: 'b', at: [14, 0], building: { kind: 'markethall' } }, ...[1, 2, 3, 4].map(i => ({ id: 'c' + i, at: [-14 * i, 0], building: { cells: [3, 2] } }))];
+  for (const culture of Object.keys(S.cultures).filter(k => !k.startsWith('_'))) out.push(planSettlement({ cultureStyles: true, culture, bounds: [-70, -20, 30, 20], lots }, S, { vehicles: {} }, { seed: 3, walls: false }).layout.houses.map(h => [h.house.style, h.look]));
   for (const kind of ['wood', 'stone']) for (const arch of [0, 0.9]) out.push(describeBridge({ a: [0, 0], b: [16, 5], y: 1, kind, arch }, S), describeBridge({ a: [0, 0], b: [9, 0], y: 0.5, kind }, S));
   return JSON.stringify(out);
 }

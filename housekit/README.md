@@ -20,6 +20,7 @@ Larkford's square, `describeCastle` for Thornwatch's wall (see "Oathwild on the 
 **Roof styles, trades & farm (2026-11-30):** barrel tiles (new and old, slipping off the eaves), sod, lead-ridged slate; low gables / hips, flat roofs with patios, mansards, saltboxes, cross gables, corner turrets; a Southern coast culture; 38 trade and farm pieces (open forge, charcoal kiln, butcher's rack and smokehouse, tannery, saw pit, kilns, vats, troughs, pens, byre…) and 17 workyards a planner can place — see "Roof styles, trades and farm pieces" and the **Trades & farm** tab.
 **Settlements (2026-12-01):** four ready-made places from a preset + a seed — **farming village** (general store, seed shop, garage / smithy, clinic, saloon and inn, town hall, market square with stalls, fuel station, feed store with a truck dock, nine homes with yards, driveways and mailboxes, roads for cars and a truck), **farmstead** (farmhouse, barn, silo, coop and hen run, tractor shed, two open fenced fields, well, woodpile, shipping crate, a gated drive), **market town** and **frontier outpost** — each with typed, named **activity anchors** (doors, work spots, stalls, benches, wells, pumps, docks, parking bays, field gates, patrols) and opening hours a game schedules its people on; checked: every anchor reachable from a road and outside buildings, vehicles fit — see "Settlement presets" and the **Settlements** tab. New pieces: silo, chicken coop, fuel pump, fuel canopy, mailbox, drive gate, shipping bin, loading dock, notice board; landmarks barn, garage, town hall. House Kit tests now run in `npm run test:unit` (~9 s).
 **Frontier towns that grow (H9, 2026-12-12, Farhaul):** a near-future **frontier culture** (prefab panels on a steel frame, metal roofs, pale cyan light strips, pictogram signs; `js/frontier.js`), service buildings (workshop, garage, fuel stop, survey office, haulers' depot, clinic, armory, truck yard, refinery, exchange), towers of 6-8 storeys, water tower, masts, canopies; **growth tiers** in every settlement preset (`opens`, `paved`, `planSettlement({ tier, sites })`) and **the Landing** (`frontier-town`, tiers 1-5); **staged construction** (stakes → foundation → frame + scaffold → walls → roof by a clip height in the one material, `setStage`); Realm Kit plans a placed town at a tier — see "Frontier towns that grow" and the **Frontier** tab.
+**Forts and guild towns (2026-12-28, Far Wilds C5):** `stockade-fort` and `guild-town` grow in three tiers with every hall (inn, smithy, store, combat hall, mage tower, chapel / shrine, notice board) from tier 1; training dummy, weapon rack, archery target, merchant wagon; five ring cultures (red rock, highland, salt pan, ashen, gloam) and a `culture` option for any preset — see "Far Wilds C5".
 **Coast, camp & siege (2026-12-17, Wyrmroad R6b):** a harbour lighthouse, a moored ship, a marsh stilt house, tents (ridge / bell / pavilion) and a cook fire, a counterweight trebuchet, a mantlet, a stake barrier and a pile of shot — every one a reusable placed piece (`js/camp-pieces.js`), on Trades & farm → **Coast, camp & siege** (`?mode=trades&tgroup=camp`, `&tfocus=<n>` opens close on one piece) — see "Coast, camp and siege pieces".
 **Late ages (2026-12-18, Crownmarch R9):** thirteen late-age buildings from a brick factory to the Rift Engine (each a building site too), fifteen weapon tops for grid towers, steel and energy wall tiers above the castle, parts that glow in their own colour, brick and block-of-flats era looks — see "Crownmarch R9" and the **Late ages** tab.
 **Walls and roads on a grid (2026-12-17, Crownmarch R2):** walls, gates, watch towers and roads a player lays cell by cell — one run per straight chain of wall cells (diagonals too), posts at the corners, a one-cell gate with leaves the game swings, a tower fitted to its cell, roads paved cell by cell with no overlapping pieces (`build({ grid })`, `describeGridFort`, `gridGateLeaf`, `describeGridRoads`); a settlers' `wagon` camp piece — see "Walls and roads on a grid".
@@ -353,6 +354,90 @@ building* (`&fview=lineup`).
 
 Checks: `tests/frontier.test.mjs` (every tier × 3 seeds: every settlement check, nothing on a road, no overlaps, the next tier's scaffolds clear, each tier keeps the last and adds its list; the hamlet has a notice board, an anvil and an inn), `tests/settlement.test.mjs` (seeds 1-3). Far Wilds' Hearthstead grows through it; the Deepwood villages stand at tier 3.
 
+## Far Wilds C5: forts and guild towns that grow, ring cultures (2026-12-28)
+
+Far Wilds needs towns in its outer rings that already hold every hall a hero uses (inn, smith, store, a combat trainer, a
+mage trainer, a faith hall, a notice board) at their first tier, and that look like the land they stand in. All kit work,
+any game can use it: two growing presets, four new pieces, three hall signs, five cultures and a `culture` option.
+
+**`stockade-fort`** (180 × 120 m, R ≈ 108, `forest-hold`, tiers 1-3, `defaultTier` 3): a 6 m trail through a timber
+palisade (`walls: [{ style: 'palisade' }]`: the wall hugs what stands, a gate on the trail each way; a `signpost` on the
+trail outside each gate at every tier), a parade square (24 × 16 m, cobbles, a well, two stalls) with the notice board
+on its north edge. **`guild-town`** (180 × 140 m, R ≈ 114, `market-town`, tiers 1-3, `defaultTier` 3): a 9 m main street
+both ways, a 30 × 22 m flagstone square (a fountain, six stalls) with the town hall behind it, every hall an explicit lot
+(no street-planner houses), the south street from tier 2.
+
+| Tier | `stockade-fort` lots | `guild-town` lots |
+|---|---|---|
+| 1 | `store` (General store, grocer, shop front), `inn`, `smithy` (anvil + quench trough beside it), `combat-hall` (drill yard), `mage-tower`, `chapel` (label "Shrine"), `watch-tower`, `barracks`; lanterns on the trail | `town-hall` (notice board, bench), `inn`, `store` (grocer, shop front, bench), `smithy` (anvil + quench trough), `combat-hall`, `mage-tower`, `chapel` ("Chapel"), `home-1`…`home-4`; lanterns |
+| 2 | `stable`, `armourer` (shop front), `home-1`, `home-2`; more lanterns | the south street; `stable`, `alchemist`, `armourer` (shop fronts), `bakery`, `home-5`…`home-7`; two stalls by the town hall; lanterns down the street |
+| 3 | `watch-tower-2`, `home-3`, `home-4`; two more stalls and bunting on the square | `market-hall`, `bathhouse`, `home-8`…`home-10`; bunting and square lamps |
+
+Lot kinds a game can find its trainers by: `inn` = landmark `inn` (role `inn`), `smithy` = `smithy` (role `trade`),
+`store` = trade `grocer` (role `shop`), `combat-hall` = `drillyard` (label "Combat hall", sign `weaponsmaster`, two
+`training-dummy`, a `weapon-rack` and an `archery-target` on a gravel yard in front), `mage-tower` = `tower` (label "Mage
+tower", sign `arcanist`), `chapel` = `chapel` (sign `shrine`), `town-hall` = `townhall`. Every lot's door looks onto the
+road or the square (tested). Anchors (`lot.slug`):
+
+| | `stockade-fort` | `guild-town` |
+|---|---|---|
+| doors | `inn.inn-door`, `smithy.smithy-door`, `store.general-store-door`, `combat-hall.combat-hall-door`, `mage-tower.mage-tower-door`, `chapel.shrine-door` | the same, `chapel.chapel-door`, `town-hall.town-hall-door` |
+| work spots | `smithy.anvil` (work), `combat-hall.training-ground` (work), `mage-tower.tower-step` (work), `chapel.shrine-steps` (sit), `inn.inn-porch` (chat), `store.store-porch` (work) | the same, `chapel.chapel-steps`, `store.store-porch-bench`, `town-hall.hall-bench` |
+| notice | `fort-notice-board` | `town-hall.town-notice-board` |
+| square | `parade-square-stall-1/2`, `parade-square-well`, `parade-ground` (chat), tier 3 `square-stall-west-1/2`; `gate-1-watch`, `gate-2-watch`, `wall-walk`, `trail-patrol` | `town-square-stall-1`…`6`, `town-square-fountain`, `by-the-fountain`, tier 2 `hall-stall-west/east`; `watch-round` |
+
+**New pieces** (`js/fort-pieces.js`, merged into `TRADE_PROPS`, so `hk.names().props`, `describeProp`, `tradePropBoxes`
+and the colliders = drawn test take them): `training-dummy` (straw on a post with a crossbar, sack head, crossed plank
+feet; 1.3 × 0.95 m, 1.9 m), `weapon-rack` (two uprights, pegs, two swords, a spear, an axe, a mace; 2.0 × 0.7 m),
+`archery-target` (a ringed straw butt on a three-legged stand, two arrows; 1.4 × 1.2 m, 1.8 m), `merchant-wagon` (a
+covered trader's wagon: four iron-shod wheels, canvas hood over hoops, crates, sacks and a barrel, a lantern on a hook
+pole, a counter folded down on its −z side with goods; 5.0 m long with the shaft at −x, 2.2 m wide (2.5 m with the
+counter down), 2.7 m tall; knob `colour` = the canvas). One piece on its own, as a three.js group, and its colliders:
+
+```js
+const w = hk.build({ props: [{ kind: 'merchant-wagon', at: [0, 0], facing: 0, colour: '#3f6f9a' }] });
+scene.add(w.group); w.boxes;   // [{ kind: 'merchant-wagon', at, w, d, yaw, y0, y1 }] — the body (wheels, hood, counter) + the shaft
+// no three.js: tradePropBoxes({ kind: 'merchant-wagon', at: [x, z], facing }, groundY) (js/trades.js), describeProp(p, S) for the parts
+```
+Facing as everywhere: the counter side (−z) looks along (−sin f, −cos f), and the wagon lies along its own x — `facing: 0`
+on an east–west road parks it along the road with the counter to the north verge. On the review page: Trades & farm →
+Coast, camp & siege (the last five; not yet looked at in a browser).
+
+**Hall signs** (`styles.json trades`, `random: false`: only a house that names one gets it): `weaponsmaster` (the sword
+on a shield board, goods shields), `arcanist` (the flame on a deep blue round board), `shrine` (the flame on a gold arch
+board). The sign sheets have no crossed swords, star, orb or sun painted: these use the painted sword and flame (new
+emblems would be new art — "Paintings wanted").
+
+**Ring cultures** (`styles.json cultures`, existing looks, stones, roofs, plasters only; `tests/fort-town.test.mjs` checks
+every key they name exists):
+
+| Id | Look |
+|---|---|
+| `redrock` | canyon country: ochre / terracotta plaster over warm sandstone, flat and shallow clay roofs with barrel tiles, sun-faded shutters, few flowers; drill yard and market hall in stone |
+| `highland` | cold uplands: grey granite, stone-footed dark-timber lodges, steep slate (some lead-ridged), stout chimneys, woodpiles |
+| `saltpan` | salt flats: white plaster over pale limestone, flat roofs, weathered blue shutters, almost no plants; drill yard and market hall in stone |
+| `ashen` | volcanic: dark basalt block, soot-grey infill, dark wood, slate and lead-ridged slate, ox-red shutters, no flowers |
+| `gloam` | a haunted wood: dark stained wood, grey-violet plaster, mossy stone, shingles, ivy, a lantern at nearly every door; drill yard in wood |
+
+**The `culture` option.** `planSettlement(id, S, PRESETS, { seed, tier, sites, culture })` (and `hk.settlement(id, {
+culture })`): the culture replaces the preset's for that plan — streets, markets, workyards, every house's roofs,
+plasters, shutters, decorations and stone. A plan **restyles its lots** when `culture` is given, or when the preset says
+`cultureStyles: true` (both new presets): a lot whose building names no `style`, `kind` or `frontier` picks its style from
+the culture's `styles` weights (seeded by the lot's own seed, so a tier never changes another lot's looks); a landmark
+keeps its own style unless the culture's new `landmarkStyles: { kind: style }` names one; a lot with its own `style`
+keeps it. Lots, roads and anchors are the same with any culture (tested). With no `culture` option the older presets (no
+`cultureStyles`) plan byte for byte as before — the test plans every one of them with commit e83214154's code and data
+and with today's.
+
+Checks: `tests/fort-town.test.mjs` (5, ~12 s): both presets at every tier 1-3 × seeds 1-4 pass every settlement check
+(anchors reachable and outside buildings, a cart down every road and drive, patrols), no stray road, nothing on a road, no
+two buildings overlapping, no piece standing in a building or the wall, the next tier's scaffolds off roads and buildings,
+each tier keeps the last and adds its list; tier 1's halls, door anchors, notice board, anvil, training pieces and hall
+signs; doors onto a road or the square; the fort's signposts outside its gates at every tier; the five cultures plan both
+presets and the hearth village with every check passing (one seed each in the test; every seed and tier passed by hand
+on 2026-12-28); the culture option; the older presets unchanged. `tests/trades.test.mjs`: the four pieces (sizes, the
+counter side, the colour knob; colliders = drawn with the rest). `tests/settlement.test.mjs` lists both presets.
+
 ## Settlement presets (2026-12-01)
 
 Codex backlog: *"House Kit settlement presets: add reusable market-town and frontier-outpost data with activity anchors
@@ -399,6 +484,8 @@ street planner's houses in the market town):
 | `market-town` | 180 × 140 m | market strip + square (8 stalls, market cross, Tue / Fri / Sat), main street both ways, two side streets — houses from the kit's street planner; forge, carpenter's yard, stable yard; day and night watch |
 | `frontier-outpost` | 160 × 120 m | a trail through a timber palisade (a gate each way, watch posts), watch tower, barracks, captain's house, trading yard (2 stalls, well), stable yard, forge; trail patrol, inner round, the wall walk |
 | `frontier-town` | 200 × 160 m | H9: the Landing — a near-future frontier town that grows in five tiers (see "Frontier towns that grow") |
+| `stockade-fort` | 180 × 120 m | C5 (Far Wilds): a palisade fort on a trail, three tiers, every hall from tier 1 (see "Far Wilds C5") |
+| `guild-town` | 180 × 140 m | C5 (Far Wilds): a market town with every hall as its own lot, three tiers (see "Far Wilds C5") |
 | `frontier-camp` | 144 × 104 m | H10: a small near-future camp far out (Farhaul's outer-ring outpost), frontier culture, three tiers: 1 trading post, outfitter, camp office (notice board), two homes, a dirt main street; 2 workshop, fuel stop (canopy, two pumps), a home; 3 survey office, armory, haulers' depot on a new depot lane, a comms mast. `defaultTier` 3 = the whole camp |
 
 **H10 (2026-12-12, Farhaul): the farming village grows too.** `farming-village` has `tiers: 3`, `defaultTier: 3`: with no
@@ -1327,6 +1414,7 @@ places it by Larkford through `js/world/arena-gate.js` (data only: the map place
 | `js/describe.js` | pure: houseLook, **houseForm**, **fitForm**, describeHouse, describeFence, describeProp (+ propKinds), describeBridge, describeTerraceWall, houseFromKnobs, houseInput, familyCells, wheelBox |
 | `js/roofs.js` | pure: **roof shapes** (shallow, flat + patio, mansard, saltbox, cross, turret) and the dressings (barrel tiles, sod tufts) — describeRoofShape, roofShapeOf, pickRoofShape, roofDressing, slopeSlab |
 | `js/camp-pieces.js` | pure: **coast, camp and siege pieces** (CAMP_PIECES: lighthouse, ship-moored, stilt-house, tent, cookfire, trebuchet, mantlet, stake-barrier, shot-pile — 2026-12-17), merged into TRADE_PROPS |
+| `js/fort-pieces.js` | pure: **fort and guild-town pieces** (FORT_PIECES: training-dummy, weapon-rack, archery-target, merchant-wagon — 2026-12-28, Far Wilds C5), merged into TRADE_PROPS |
 | `js/trades.js` | pure: **trades & farm pieces** (TRADE_PROPS, their colliders tradePropBoxes) and **workyards** (industryList, planWorkyard) with `data/styles.json industry` |
 | `js/page-trades.js` | the review page's Trades & farm tab |
 | `js/settlement.js`, `data/settlements.json` | pure: **settlement presets** — planSettlement, checkSettlement, settlementList, isOpen, **settlementFromBuild** (any town's lots + anchors; `fromBuild` table); the four presets, anchor types, vehicle sizes |
@@ -1469,6 +1557,7 @@ it). `?mode=bridges&bspan=30&btier=highway&bfocus=wide-road`. Pictures: `shots/b
 
 ## History
 
+- **2026-12-28** — Far Wilds C5: growing presets `stockade-fort` and `guild-town` (every hall from tier 1, stable lot ids), pieces `training-dummy`, `weapon-rack`, `archery-target`, `merchant-wagon` (`js/fort-pieces.js`), hall signs `weaponsmaster` / `arcanist` / `shrine`, ring cultures `redrock`, `highland`, `saltpan`, `ashen`, `gloam` (+ `landmarkStyles`), `planSettlement({ culture })` and `cultureStyles`; `tests/fort-town.test.mjs`.
 - **2026-12-25** — Cairnhollow R4a: siege pieces `battering-ram` and `ballista`.
 - **2026-12-25** — Cairnhollow: a water mill wheel — `water-wheel` (frame, bearings, flume) and `water-wheel-rotor` (the turning wheel, `WHEEL` numbers shared), camp pieces, colliders = drawn.
 - **2026-12-18** — Crownmarch R9: late-age landmarks (`js/late.js`: factory, advlab, sparkworks, bombworks, helipad, robotworks, lighttower, atomplant, sunplant, starfurnace, startower, riftengine, plantyard — each a building site too), fifteen weapon tops on grid towers (`js/tower-tops.js`, `[i, j, style, top, yaw]`, heads apart), wall tiers 4-5 (`steel`, `energy`, grid only), the `glow` look (flag 128, shader v6), `sphere` / `torus` shapes, stone `brick`, frontier `flats` + `civic-hall`, the Late ages tab, `tests/late.test.mjs`.

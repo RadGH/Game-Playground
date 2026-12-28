@@ -135,10 +135,10 @@ export async function createHouseKit({ quality = 'medium', styles = null, atlas 
     castle: (spec, opts) => build({ seed: spec.seed, [spec.wall ? 'walls' : 'castles']: [spec] }, opts),
     /** a settlement preset (js/settlement.js, data/settlements.json): id ('farming-village' | 'farmstead' | 'market-town' |
      *  'frontier-outpost' | your own preset object), { seed, groundAt, chunk, shadows } → build() + { settlement: { lots,
-     *  anchors, patrols, vehicles } } — the typed, named spots a game schedules its people on. Async (loads the presets once). */
-    async settlement(id, { seed = 1, presets = null, tier = null, sites = false, ...opts } = {}) {
+     *  anchors, patrols, vehicles } } — culture: a styles.json culture in place of the preset's (C5, 2026-12-28); the typed, named spots a game schedules its people on. Async (loads the presets once). */
+    async settlement(id, { seed = 1, presets = null, tier = null, sites = false, culture = null, ...opts } = {}) {
       PRESETS = presets || PRESETS || await fetch(new URL('../data/settlements.json', import.meta.url)).then(r => r.json());
-      const P = planSettlement(id, S, PRESETS, { seed, groundAt: opts.groundAt || null, quality, tier, sites });
+      const P = planSettlement(id, S, PRESETS, { seed, groundAt: opts.groundAt || null, quality, tier, sites, culture });
       const res = build(opts.tagBase != null ? { ...P.desc, tagBase: opts.tagBase } : P.desc, opts);
       return { ...res, settlement: { id: P.id, label: P.label, bounds: P.bounds, lots: P.lots, anchors: P.anchors, patrols: P.patrols, vehicles: P.vehicles, desc: P.desc, tier: P.tier, tiers: P.tiers, sites: P.sites } };
     },

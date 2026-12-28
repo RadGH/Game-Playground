@@ -72,6 +72,9 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
   // ------------------------------------------------------------------ Oathwild's render pieces on the realm's scene
   progress('Waking the spell book', 0.72);
   const actors = createActors(ov, { rules, art: app.art, quality: W.quality === 'low' ? 'low' : 'medium', maxTabards: W.quality === 'low' ? 6 : 10 });
+  // C3: on Low shadows (phones) bodies cast within ~30 m of the camera (Oathwild's 60 % of the box was 54 m: a monster
+  // there throws a few pixels of shadow for a whole body's draws)
+  if (app.shadowLevel === 'low' && actors.tune) actors.tune.shadowShare = 0.34;
   const fx = await createFx(ov, { heightAt, quality: W.quality === 'low' ? 'low' : 'medium' });
   fx.looks = rules.data.casters?.look || {};
   marksOnTop(fx.kit);
@@ -690,7 +693,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       cam.update(dt, { x: me.x, y: me.y, z: me.z }, { moving: sailing || gl ? (TR.mode === 'glide' || sailing ? { x: Math.sin(hero.facing), z: Math.cos(hero.facing) } : null) : mv && me.speed > 2 ? mv : null, far: (gl ? 1.35 : sailing ? 1.2 : TR?.riding ? 1.12 : 1) * BF.focusFar() });
       if (!G) W.follow(me.x, me.z, -(me.drawFacing || 0));
     }
-    if ((S.budgetT = (S.budgetT || 0) - dt) <= 0) { S.budgetT = 0.25; if (me) actors.budget(me.x, me.z); }
+    if ((S.budgetT = (S.budgetT || 0) - dt) <= 0) { S.budgetT = 0.25; if (me) actors.budget(me.x, me.z); castBodies(); }
     // (Graphics → Hit pause off: Oathwild's freeze on your big hits is skipped too)
     const wdt0 = look.update(dt), wdt = (app.settings.gfx?.hitStop === false ? dt : wdt0) * slowK;
     actors.update(wdt); moves.update(wdt);
@@ -714,8 +717,14 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     const cover = W.view.detail?.cover; if (!cover?.setPushes) return;
     const me = S.units.get(HERO); if (!me) return;
     pushes.length = 0;
+    // C3 (owner: "the hero is half buried in grass", the shadows hidden): the grass is trampled flat under the hero and
+    // any companion too, stays low round the hero and is shorter and thinner between the camera and the hero
+    pushes.push([me.x, me.z, 1.7, 2.6, -1]);
+    cover.setNear?.(T.grassNearCam > 0 ? { from: 1.5, to: T.grassNearCam, scale: T.grassNearScale, keep: T.grassNearKeep } : null,
+      T.grassHeroRadius > 0 ? { x: me.x, z: me.z, r: T.grassHeroRadius, scale: T.grassHeroScale } : null);
     for (const u of S.units.values()) {
-      if (!u.hostile || u.downed) continue;
+      if (u.id === HERO || u.downed) continue;
+      if (!u.hostile) { const d = Math.hypot(u.x - me.x, u.z - me.z); if (d < 30) pushes.push([u.x, u.z, 1.5, 2.4, d]); continue; }
       const d = Math.hypot(u.x - me.x, u.z - me.z); if (d > 60) continue;
       const A = actors.get(u.id), r = Math.max(2, (A?.height || 1.8) * (A?.baseScale || 1) * 1.3);
       pushes.push([u.x, u.z, r, 2.8, d]);
@@ -723,6 +732,20 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     for (const q of GA?.pushes?.(me.x, me.z) || []) pushes.push(q);       // F5: gathering nodes stand clear of the grass
     pushes.sort((a, b) => a[4] - b[4]);
     cover.setPushes(pushes.slice(0, 8));
+  }
+
+  /**
+   * C3 (owner: "no shadows"): monsters and companions cast real sun shadows too — Oathwild's actors only put a body in the
+   * sun's map when its meshes were made casting (Tabard heroes and fal bodies are; Model Library monsters were not).
+   * Marked once a body has loaded; Oathwild's actors still pick who casts by distance (render/actors.js shadowNear).
+   */
+  function castBodies() {
+    if (!W.view.shadows?.on) return;
+    for (const u of S.units.values()) {
+      const a = actors.get(u.id); if (!a?.body || a.fwCast === a.body) continue;
+      a.fwCast = a.body;
+      a.root.traverse(o => { if (!o.isMesh || o.material?.transparent || o.material?.isMeshBasicMaterial) return; o.userData.owCast = true; });
+    }
   }
 
   /** F1: the dragon and the bounties' named elites — an Oathwild monster at its level, grown by the spec's numbers. */

@@ -32,6 +32,8 @@ export function createSky({ app, W }) {
   const wx = W.view.weather;
   const renderer = W.view.renderer, scene = W.view.scene;
   const baseExposure = renderer.toneMappingExposure || 1;
+  // C3 (owner: "no shadows, looks placeholder"): less sky fill and a little more sun, so shadows read (data/sky.json light)
+  if (D.sky.light) W.view.sky?.setBalance?.(D.sky.light);
   let g = { lantern: true, townLights: true, dust: true, spindrift: true, motes: true, weather: true };
   let inside = false, dark = 0, ringId = null, weather = null, slot = -1, said = '', forced = null, blightOn = false;
 

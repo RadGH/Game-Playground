@@ -224,12 +224,20 @@ body[data-mode="play"] .fw-ftime { top: calc(300px + var(--safe-t)); }
 .fw-npcs { position: absolute; inset: 0; pointer-events: none; }
 .fw-npctag { position: absolute; left: 0; top: 0; font: 700 13px 'Alegreya Sans'; color: #f4e2b4; padding: 2px 8px; border-radius: 8px; background: rgba(10, 16, 14, .6); white-space: nowrap; text-shadow: 0 1px 2px #000; }
 .fw-npctag.fw-npc-near { background: rgba(226, 178, 90, .9); color: var(--fw-gold-ink); text-shadow: none; }
-.fw-achieve { position: absolute; left: 50%; top: calc(12px + var(--safe-t)); transform: translateX(-50%); width: min(90vw, 420px); display: flex; gap: 12px; align-items: center; padding: 10px 14px;
-  border-radius: 16px; background: linear-gradient(#2a2412, #17130a); border: 2px solid #e2b25a; box-shadow: 0 6px 24px rgba(0,0,0,.55), 0 0 22px rgba(226,178,90,.35); color: #f4e2b4; z-index: 3; animation: fw-drop .45s ease-out; }
+/* C3 (lead's C2 review: "the achievement card is a wide box upper-middle on the phone"): a compact gold card at the head
+   of the corner feed under the map (the messages move down under it while it shows) — never over the middle */
+.fw-achieve { position: absolute; right: calc(8px + var(--safe-r)); top: calc(186px + var(--safe-t)); width: min(56vw, 300px); box-sizing: border-box; display: flex; gap: 8px; align-items: center; padding: 6px 10px 7px 8px;
+  border-radius: 11px; background: linear-gradient(#2a2412, #17130a); border: 1.5px solid #e2b25a; box-shadow: 0 4px 14px rgba(0,0,0,.5), 0 0 14px rgba(226,178,90,.3); color: #f4e2b4; z-index: 3; animation: fw-drop .4s ease-out; }
 .fw-achieve[hidden] { display: none; }
-.fw-achieve small { display: block; font: 700 12px 'Cinzel', serif; letter-spacing: .12em; text-transform: uppercase; color: #e2b25a; }
-.fw-achieve b { display: block; font: 700 20px 'Cinzel', serif; } .fw-achieve span { font-size: 14px; color: #e8e2cc; } .fw-achieve em { display: block; font-style: normal; color: #9fe39a; margin-top: 3px; }
-@keyframes fw-drop { from { transform: translate(-50%, -30px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+.fw-achieve > svg { flex: none; width: 24px; height: 24px; color: #e2b25a; }
+.fw-achieve small { display: block; font: 700 10.5px 'Cinzel', serif; letter-spacing: .1em; text-transform: uppercase; color: #e2b25a; }
+.fw-achieve b { display: block; font: 700 15px/1.15 'Cinzel', serif; }
+.fw-achieve span { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; font-size: 12.5px; line-height: 1.25; color: #e8e2cc; }
+.fw-achieve em { display: block; font-style: normal; color: #9fe39a; margin-top: 2px; }
+/* (the leaderboard's join card sits in the same corner: the messages go under it too) */
+body[data-mode="play"]:has(.lb-prompt.lb-in) .uk-toasts { top: calc(196px + 150px + var(--safe-t)); }
+body.fw-achon[data-mode="play"] .uk-toasts { top: calc(186px + var(--fw-ach-h, 74px) + 6px + var(--safe-t)); }
+@keyframes fw-drop { from { transform: translateX(30px); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* ------------------------------------------------------------------ F1: town windows */
 .fw-say { margin: 0 0 10px; font-style: italic; color: #e8dcc0; font-size: 16px; }
@@ -288,8 +296,7 @@ body[data-mode="play"] .fw-ftime { top: calc(300px + var(--safe-t)); }
 .fw-btn[disabled] { opacity: .55; cursor: default; }
 /* F1: on a phone the toasts sit under the bounty tracker; the achievement banner in the middle, never over the frame */
 
-.fw-achieve { top: calc(178px + var(--safe-t)); }
-@media (min-width: 700px) { .fw-achieve { top: calc(12px + var(--safe-t)); } }
+@media (min-width: 700px) { .fw-achieve { width: 320px; } .fw-achieve b { font-size: 16px; } .fw-achieve span { font-size: 13.5px; } }
 
 /* ---------------------------------------------------------------- F2: getting around */
 /* the map on a phone (lead's F1 review): zoom buttons in a row at the bottom right, above the map's tool bar, off the land in the middle */

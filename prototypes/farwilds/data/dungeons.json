@@ -222,15 +222,18 @@
   "_doc": "C1: dungeon themes made from one of the Dungeon Kit's own (`base`): the same layout rules and rooms, with its colours changed (`style` merged over the base's), every monster id swapped by `swap` (Oathwild ids or Model Library recolour variants; rosters, named leads, the boss), names changed by `rename`, and `line` for the map card. js/rules/dungeons.js briefOf() is the one place that makes them.",
   "salt-tomb": {
    "base": "hoarfrost-barrow",
+   "_c3": "C3 (lead: the Salt Tomb floor read dark cobbles): the floor is the atlas's light block stone tinted salt-white, the caves' floors pale salt sand",
    "line": "A salt-crusted tomb mound over caves of white crystal.",
    "style": {
     "wallTint": "#f4eee2",
-    "floorTint": "#e2d9c6",
+    "floorTint": "#fff8ea",
     "fog": "#15130f",
-    "fill": "#c4b694",
+    "fill": "#ece6d8",
+    "fillK": 2.1,
+    "bake": 1.9,
     "rockTone": "#f0e8d8",
     "caveWallTint": "#f6f1e6",
-    "caveFloorTint": "#ddd4c0",
+    "caveFloorTint": "#f6f1e6",
     "glow": {
      "crystal": [
       [
@@ -252,8 +255,8 @@
     },
     "wall": "plaster",
     "caveWall": "plaster",
-    "floor": "limestone",
-    "caveFloor": "limestone"
+    "floor": "dark-stone",
+    "caveFloor": "soil"
    },
    "swap": {
     "skeleton_warrior": "salt-skeleton",

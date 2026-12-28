@@ -42,6 +42,9 @@ export function createFronts({ app, P, W }) {
     if (!force && key === lastZones) return;
     lastZones = key;
     W.view.look?.setZones?.(app.dungeons?.inside ? [] : list);
+    // C3: the trees inside a front blighted too (grey-violet; Realm Kit trees.setZones)
+    const TT = L.trees;
+    if (TT) W.view.trees?.setZones?.(app.dungeons?.inside ? [] : fl.slice(0, 4).map(({ f, r }) => ({ x: f.x, z: f.z, r, edge: TT.edge, colour: TT.colour, share: TT.share })));
   }
 
   // ------------------------------------------------------------------ blighted growth round you inside a front

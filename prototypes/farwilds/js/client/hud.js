@@ -124,7 +124,7 @@ export function createHud(app) {
       n.el.style.transform = `translate(${Math.round(p.x + n.dx)}px, ${Math.round(p.y)}px) translate(-50%, -50%) scale(${n.t < 0.12 ? 1.3 : 1})`;
     }
     if (momentT > 0 && (momentT -= dt) <= 0) $('[data-moment]').hidden = true;
-    if (achT > 0 && (achT -= dt) <= 0) { $('[data-ach]').hidden = true; if (achQ.length) showAch(achQ.shift()); }
+    if (achT > 0 && (achT -= dt) <= 0) { $('[data-ach]').hidden = true; document.body.classList.remove('fw-achon'); if (achQ.length) showAch(achQ.shift()); }
     if (ringT > 0 && (ringT -= dt) <= 0) $('[data-ringcard]').hidden = true;
     if (flashT > 0 && (flashT -= dt) <= 0) root.classList.remove('fw-hurt');
     const ft = $('[data-ftime]');
@@ -215,7 +215,7 @@ export function createHud(app) {
   }
 
   /** An achievement earned: a banner at the top (one at a time, the rest wait their turn). */
-  function showAch(a) { const el = $('[data-ach]'); el.innerHTML = `${icon('trophy', 34)}<div><small>Achievement</small><b>${esc(a.name)}</b><span>${esc(a.about)}${a.unlockText ? ` <em>${esc(a.unlockText)}</em>` : ''}</span></div>`; el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; achT = achQ.length ? 2.2 : a.unlockText ? 5 : 3.6; app.cue('levelup'); }
+  function showAch(a) { const el = $('[data-ach]'); el.innerHTML = `${icon('trophy', 24)}<div><small>Achievement</small><b>${esc(a.name)}</b><span>${esc(a.about)}${a.unlockText ? ` <em>${esc(a.unlockText)}</em>` : ''}</span></div>`; el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; document.body.classList.add('fw-achon'); document.body.style.setProperty('--fw-ach-h', `${el.offsetHeight}px`); achT = achQ.length ? 2.2 : a.unlockText ? 5 : 3.6; app.cue('levelup'); }
   /** The taken bounties, short, under the frame: [{ title, text, done }]. */
   function track(list) {
     const key = list.map(j => j.title + j.text).join('|');

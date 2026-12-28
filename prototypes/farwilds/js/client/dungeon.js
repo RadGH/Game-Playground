@@ -155,7 +155,10 @@ export async function createDungeons({ app, P, W }) {
       saved.shadowAuto = W.view.renderer.shadowMap.autoUpdate; W.view.renderer.shadowMap.autoUpdate = false;
       saved.lights = [];
       scene.traverse(o => { if (o.isLight && (o.isDirectionalLight || o.isHemisphereLight) && (app.realmKids.includes(o) || app.realmKids.includes(rootOf(o)))) saved.lights.push({ o, i: o.intensity, c: o.color.clone(), g: o.groundColor?.clone() }); });
-      for (const L of saved.lights) { if (L.o.isDirectionalLight) L.o.intensity = 0; else { L.o.intensity = 1.25; L.o.color.set('#9fb0d0'); L.o.groundColor?.set('#3a3028'); } }
+      // (C3: a theme's own fill — the Salt Tomb's warm pale light off white stone — and how bright its fire is baked: style.fill / style.bake)
+      const SY = made.plan.style || {};
+      for (const L of saved.lights) { if (L.o.isDirectionalLight) L.o.intensity = 0; else { L.o.intensity = SY.fillK || 1.25; L.o.color.set(SY.fill || '#9fb0d0'); L.o.groundColor?.set('#3a3028'); } }
+      if (SY.bake && S3.bake) S3.bake.value = SY.bake;
       saved.exposure = W.view.renderer.toneMappingExposure; W.view.renderer.toneMappingExposure = 1.15;
       const n = W.quality === 'low' ? 3 : 5;
       for (let i = 0; i < n; i++) { const l = new THREE.PointLight('#ffb36b', 0, 14, 1.8); scene.add(l); built.lights.push(l); }

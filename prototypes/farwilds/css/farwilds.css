@@ -204,7 +204,7 @@ body[data-mode="play"] .uk-toasts { top: calc(190px + var(--safe-t)); bottom: au
   border-radius: 28px; border: 2px solid #f3d79a; background: linear-gradient(#ecc574, #b8802e); color: var(--fw-gold-ink); font: 800 16px/1.1 'Alegreya Sans', sans-serif; box-shadow: 0 4px 14px rgba(0,0,0,.45); cursor: pointer; animation: fw-pop .25s ease-out; }
 .fw-use span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fw-use[hidden] { display: none; }
-.fw-track { position: absolute; left: calc(10px + var(--safe-l)); top: calc(176px + var(--safe-t)); width: min(58vw, 260px); display: grid; gap: 4px; pointer-events: none; }
+.fw-track { position: absolute; left: calc(10px + var(--safe-l)); top: calc(194px + var(--safe-t)); width: min(58vw, 260px); display: grid; gap: 4px; pointer-events: none; }
 .fw-track[hidden] { display: none; }
 .fw-track p { margin: 0; display: flex; gap: 6px; align-items: flex-start; font-size: 13px; line-height: 1.2; color: #e8ecdd; background: rgba(10, 16, 14, .66); border-radius: 9px; padding: 5px 8px; }
 .fw-track p b { color: #f4e2b4; font-weight: 700; } .fw-track p.fw-tdone b { color: #9fe39a; } .fw-track .fw-ico { margin-top: 1px; color: var(--fw-gold); }
@@ -319,3 +319,27 @@ body.fw-winopen .uk-toasts { top: auto !important; bottom: calc(10px + var(--saf
 .fw-petlist li > div, .fw-foodlist li > div { flex: 1; } .fw-petlist b, .fw-foodlist b { display: block; font: 700 16px 'Cinzel', serif; color: #f4e2b4; } .fw-petlist span, .fw-foodlist span { display: block; font-size: 14px; color: #d4dbc9; }
 .fw-petlist li.fw-on { border-color: var(--fw-gold); background: #1f1a0e; } .fw-petlist .fw-ico { color: #c9a26a; flex: none; }
 .fw-foodlist i { width: 18px; height: 18px; border-radius: 50%; flex: none; box-shadow: inset 0 -3px 0 rgba(0,0,0,.25); } .fw-foodlist em { font: 700 18px 'Alegreya Sans'; font-style: normal; color: var(--fw-gold); min-width: 2ch; text-align: right; }
+
+/* ---------------------------------------------------------------- F3: the time and weather line, elites, the boss bar */
+.fw-sky { margin-top: 3px; font-size: 12.5px; color: #b9c6d6; line-height: 1.25; }
+.fw-sky.fw-night { color: #ffd38a; }
+.fw-sky[data-weather="dust"] { color: #e8c08a; } .fw-sky[data-weather="blizzard"], .fw-sky[data-weather="snow"] { color: #dceaff; } .fw-sky[data-weather="strange"] { color: #d6b6ff; }
+.fw-pchips { display: flex; gap: 3px; justify-content: center; flex-wrap: wrap; max-width: 220px; }
+.fw-pchips:empty { display: none; }
+.fw-pchips i { font: 800 11px/15px 'Alegreya Sans'; font-style: normal; padding: 0 6px; border-radius: 8px; color: #10110f; background: var(--c); box-shadow: 0 0 6px var(--c); }
+.fw-plate.fw-elite b { color: #ffe3a0; font-size: 14px; }
+.fw-plate.fw-elite .fw-pbar { width: 84px; }
+.fw-plate.fw-pboss b { color: #ffb08a; font-size: 15px; }
+.fw-bossbar { position: absolute; left: 50%; top: calc(12px + var(--safe-t)); transform: translateX(-50%); width: min(46vw, 460px); display: grid; gap: 3px; justify-items: center; pointer-events: none; text-align: center; }
+.fw-bossbar b { font: 700 17px 'Cinzel', Georgia, serif; color: #ffe2c8; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+.fw-bbar { position: relative; width: 100%; height: 14px; border-radius: 7px; background: rgba(10,6,6,.78); border: 1px solid #6b3a2e; overflow: hidden; }
+.fw-bbar i { display: block; height: 100%; background: linear-gradient(#ff8a5a, #a3261a); transition: width .2s; }
+.fw-bbar em { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255,240,220,.85); }
+.fw-bossbar small { font: 700 13px 'Alegreya Sans'; color: #f0d6c4; text-shadow: 0 1px 2px #000; }
+.fw-bossbar.fw-aloft small { color: #ffcf6a; }
+.fw-bossbar.fw-aloft .fw-bbar i { background: linear-gradient(#ffcf6a, #b8701a); }
+@media (max-width: 699px) {
+  .fw-bossbar { top: auto; bottom: calc(232px + var(--safe-b)); width: min(86vw, 340px); }
+  .fw-bossbar b { font-size: 15px; }
+}
+.fw-bossbar[hidden] { display: none; }

@@ -26,7 +26,9 @@ export function createHud(app) {
       <div class="fw-bar fw-xp"><i data-xpf></i></div>
       <div class="fw-ult-row"><span>Ultimate</span><div class="fw-bar fw-ultbar"><i data-ultf></i></div></div>
       <div class="fw-where" data-where></div>
+      <div class="fw-sky" data-sky></div>
     </div>
+    <div class="fw-bossbar" data-boss hidden><b data-bossname></b><div class="fw-bbar"><i data-bossfill></i><span data-bossnotches></span></div><small data-bossphase></small></div>
     <div class="fw-track" data-track hidden></div>
     <div class="fw-npcs" data-npcs></div>
     <div class="fw-achieve" data-ach hidden></div>
@@ -53,7 +55,7 @@ export function createHud(app) {
     n.el.className = `fw-num fw-num-${kind}`; n.el.textContent = text; n.el.hidden = false;
     if (nums.filter(q => q.live).length > 24) { const old = nums.find(q => q.live && q !== n); if (old) { old.live = false; old.el.hidden = true; } }
   }
-  let momentT = 0, ringT = 0, flashT = 0;
+  let momentT = 0, ringT = 0, flashT = 0, skyT = 0, bossKey = '';
   function moment(html, cls, secs = 2.2) { if (!$('[data-dead]').hidden) return; const m = $('[data-moment]'); m.className = `fw-moment ${cls}`; m.innerHTML = html; m.hidden = false; momentT = secs; }
 
   function update(dt, P) {
@@ -71,7 +73,10 @@ export function createHud(app) {
     $('[data-frame]').classList.toggle('fw-ult-full', ult >= 1);
     app.controls.setUlt(ult >= 1);
     const d = distanceOf(h.x, h.z, P.start), ring = ringAt(app.D, d), [a, b] = levelSpread(app.T, d);
-    const where = `${ring.name} · monsters level ${fmt(a)}–${fmt(b)}`;
+    const inside = app.dungeons?.inside;
+    const where = inside ? `${inside.name} · monsters level ${fmt(inside.level)}+` : `${ring.name} · monsters level ${fmt(a)}–${fmt(b)}`;
+    // F3: the time, the weather and what the night means
+    if ((skyT -= dt) <= 0 && app.sky) { skyT = 0.5; const L = app.sky.line(), el = $('[data-sky]'); if (el.textContent !== L.text) el.textContent = L.text; el.classList.toggle('fw-night', L.night); el.dataset.weather = L.weather || ''; }
     if ($('[data-where]').textContent !== where) $('[data-where]').textContent = where;
     const bn = (c.bag || []).length; $('[data-bagn]').textContent = bn ? fmt(bn) : '';
     // the Skill button's wait (its quick spell) and the combo pips on Attack
@@ -113,7 +118,13 @@ export function createHud(app) {
         const p = pr(u.x, u.y + h + 0.45, u.z); if (!p.on) continue;
         seen.add(u.id);
         let el = plates.get(u.id);
-        if (!el) { el = document.createElement('div'); el.className = 'fw-plate'; el.innerHTML = '<b></b><span class="fw-plv"></span><div class="fw-pbar"><i></i></div>'; $('[data-plates]').append(el); plates.set(u.id, el); }
+        if (!el) {
+          el = document.createElement('div'); el.className = 'fw-plate'; el.innerHTML = '<b></b><span class="fw-plv"></span><div class="fw-pbar"><i></i></div><div class="fw-pchips"></div>'; $('[data-plates]').append(el); plates.set(u.id, el);
+          // F3: an elite's properties as coloured chips under its name (the same colours as its aura)
+          const fp = u.info.fp || [];
+          el.classList.toggle('fw-elite', fp.length > 0); el.classList.toggle('fw-pboss', !!u.info.boss);
+          el.querySelector('.fw-pchips').innerHTML = fp.map(id => { const p = app.D.elites.props[id]; return p ? `<i style="--c:${p.colour}">${esc(p.name)}</i>` : ''; }).join('');
+        }
         const gap = (u.lv || 1) - (app.char.level || 1);
         el.dataset.gap = gapClass(gap);
         el.querySelector('b').textContent = u.info.n;
@@ -152,6 +163,19 @@ export function createHud(app) {
 
   return {
     root, number, update, plates: drawPlates, track, npcPlates,
+    /** F3: the boss bar at the top (null hides it): its name, health, the phase notches and the phase's name. */
+    bossBar(b) {
+      const el = $('[data-boss]');
+      if (!b) { if (!el.hidden) el.hidden = true; bossKey = ''; return; }
+      el.hidden = false;
+      const key = `${b.name}|${b.notches.join(',')}`;
+      if (key !== bossKey) { bossKey = key; $('[data-bossname]').textContent = b.name; $('[data-bossnotches]').innerHTML = b.notches.map(n => `<em style="left:${Math.round(n * 100)}%"></em>`).join(''); }
+      $('[data-bossfill]').style.width = `${Math.max(0, Math.min(100, b.hp / Math.max(1, b.max) * 100))}%`;
+      const ph = b.aloft ? `${b.phase}: out of reach, watch the ground` : b.phase;
+      const pe = $('[data-bossphase]'); if (pe.textContent !== ph) pe.textContent = ph;
+      el.classList.toggle('fw-aloft', !!b.aloft);
+    },
+    bossSay(text) { moment(`<small>Boss</small><span>${esc(text)}</span>`, 'fw-m-boss', 2.6); },
     achievement(a) { if (achT > 0) achQ.push(a); else showAch(a); },
     show(on) { root.hidden = !on; },
     /** F2: an artifact taken. */

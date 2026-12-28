@@ -14,12 +14,17 @@ const QUALITY_NOTES = {
 };
 export const GFX = [
   ['scale', 'Render scale', [[0.5, '50%'], [0.75, '75%'], [1, '100%']], 'Fewer pixels drawn: a softer picture, much faster on a phone.'],
-  ['weather', 'Rain and snow', [[false, 'Off'], [true, 'On']], 'Weather that moves across the land. Off keeps the sky clear.'],
+  ['weather', 'Rain and snow', [[false, 'Off'], [true, 'On']], 'Rain, snow and the clouds of each ring\'s weather. Off keeps the sky clear (the weather still counts: monsters see less in fog, dust and snow).'],
+  ['dust', 'Dust storms', [[false, 'Off'], [true, 'On']], 'Blown dust in the Red Breaks\' dust storms. One draw; off saves a little on a phone.'],
+  ['spindrift', 'Blizzard spindrift', [[false, 'Off'], [true, 'On']], 'Driving snow in the High Cold\'s blizzards, on top of the snowfall.'],
+  ['motes', 'Strange light', [[false, 'Off'], [true, 'On']], 'The drifting lights of the Far Wilds\' strange weather.'],
+  ['lantern', 'Lantern light', [[false, 'Off'], [true, 'On']], 'Your lantern lights the people and monsters round you at night (one real light: the costliest switch here on a phone). Off: the ground round you still glows.'],
+  ['townLights', 'Town lights', [[false, 'Off'], [true, 'On']], 'Lit windows and street lamps in the towns at night.'],
   ['monsters', 'Monsters awake at once', [[10, '10'], [18, '18'], [26, '26']], 'How many monsters move and fight near you at a time.'],
   ['fps', 'Frame rate limit', [[30, '30'], [60, '60'], [0, 'No limit']], 'Fewer frames a second keeps a phone cooler.'],
   ['frameTime', 'Show frame time', [[false, 'Off'], [true, 'On']], 'A small readout in the corner: the usual and the slow frame in milliseconds, draw calls and triangles.'],
 ];
-export const GFX_DEFAULTS = { scale: 1, weather: true, monsters: 18, fps: 60, frameTime: false };
+export const GFX_DEFAULTS = { scale: 1, weather: true, dust: true, spindrift: true, motes: true, lantern: true, townLights: true, monsters: 18, fps: 60, frameTime: false };
 
 const row = (act, ico, label, extra = '') => `<button type="button" class="fw-row" data-act="${act}">${icon(ico, 20)}<span>${esc(label)}</span>${extra}</button>`;
 const seg = (attr, values, names, cur) => `<div class="fw-seg" role="group">${values.map(v => `<button type="button" ${attr}="${v}" aria-pressed="${String(cur) === String(v)}">${names[v]}</button>`).join('')}</div>`;

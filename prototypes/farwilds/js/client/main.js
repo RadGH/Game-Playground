@@ -36,6 +36,8 @@ import { openMenu, openSettings, openGraphics, openHelp, GFX_DEFAULTS } from './
 import { icon } from './icons.js';
 import { createTownSystem } from './town.js';
 import { openSkills, openArtifacts, openCompanions } from './travelwin.js';
+import { createSky } from './sky.js';
+import { createDungeons } from './dungeon.js';
 import { openTrainer, openLoadout, openBoard, openSmith, openInn, openWaystone, openAchievements } from './townwin.js';
 import { cleanProfile, bump, reach, checkAchievements, classLock, finishQuest } from '../rules/achieve.js';
 import { boardOf, killed, cleared, eliteDown, progress } from '../rules/bounties.js';
@@ -127,7 +129,9 @@ function applyGfx() {
   basePixel ??= r.getPixelRatio();
   r.setPixelRatio(basePixel * (Number(g.scale) || 1));
   r.setSize(innerWidth, innerHeight, false);
-  W.view.weather.setMode(g.weather ? 'live' : 'clear');
+  // F3: the weather and the night are Far Wilds' own now (js/client/sky.js): Rain and snow, Dust storms, Blizzard spindrift,
+  // Strange light, Lantern light and Town lights each have a switch
+  app.sky?.applyGfx(g);
   T.maxMonsters = Number(g.monsters) || 18;
 }
 
@@ -139,7 +143,9 @@ app.save = () => {
   const secs = (prev?.seconds || 0) + (performance.now() - (app.sessionStart || performance.now())) / 1000;
   app.sessionStart = performance.now();
   store.set(PROFILE_KEY, app.profile);
-  store.set(SAVE_KEY, packSave({ char: c, seed: app.seed, at: [P.hero.x, P.hero.z], cleared: P.S.cleared, playedAt: Date.now(), seconds: secs }));
+  // (F3: inside a dungeon you are saved at its door: a page opened again wakes you outside it)
+  const at = app.dungeons?.returnAt?.() || [P.hero.x, P.hero.z];
+  store.set(SAVE_KEY, packSave({ char: c, seed: app.seed, at, cleared: P.S.cleared, playedAt: Date.now(), seconds: secs }));
   lastSave = performance.now();
 };
 addEventListener('pagehide', () => app.save());
@@ -262,6 +268,7 @@ function mapView(W, h) {
 }
 function toggleMap(on = !mapOpen) {
   const W = app.world; if (!W || app.mode !== 'play') return;
+  if (on && app.dungeons?.inside) { app.toast('No map underground. Use the way you came in to leave.', '', 2400); return; }
   mapOpen = on;
   if (on) { windows.closeAll?.(); W.view.maps.full.open(mapView(W, app.play.hero)); app.controls.showTouch(false); }
   else { if (W.view.maps.full.isOpen) W.view.maps.full.close(); app.controls.showTouch(coarse || app.controls.state.device === 'touch'); }
@@ -275,6 +282,7 @@ async function enter(char, s) {
     const W = await createWorld({ canvas, seed: s.seed, D, quality, onStage: k => say(RK_STAGES[k], STAGE_P[k]),
       onMapGo: go => { if (go === 'map') toggleMap(true); }, onMapClose: () => toggleMap(false) });
     app.world = W;
+    app.realmKids = [...W.view.scene.children];        // F3: what a dungeon hides while you are inside (the realm's own drawing)
     app.homeName = W.town ? (W.town.name || 'Hearthstead') : 'the start';
     // a hero saved before F1 (no waystones lit yet) wakes in Hearthstead: the world gained towns and roads since, so the
     // old spot may now be under a house or a road cutting
@@ -290,6 +298,12 @@ async function enter(char, s) {
     app.town = await createTownSystem(app, { W, P });
     const homeT = app.town.homeTown(); if (homeT) app.homeName = homeT.name;
     await app.town.warm();
+    say('Turning the sky', 0.86);
+    app.sky = createSky({ app, W });
+    applyGfx();
+    await app.sky.prepare();
+    app.dungeons = await createDungeons({ app, P, W });
+    await app.dungeons.warm();
     await P.prepare(say);
     app.sessionStart = performance.now();
     screens.innerHTML = '';
@@ -308,7 +322,16 @@ app.goTitle = () => { app.save(); location.reload(); };
 
 // ------------------------------------------------------------------ F1: towns, achievements, bounties, unlocks
 app.townList = () => app.town?.towns || null;
-app.respawnPoint = () => app.town?.respawnPoint() || null;
+app.respawnPoint = () => { if (app.dungeons?.inside) app.dungeons.leave(true); return app.town?.respawnPoint() || null; };
+app.dungeonEntered = () => { app.hud.npcPlates([]); app.controls.setUse(null); bump(app.profile, 'dungeons'); checkAch(); app.save(); };
+app.onDungeonBoss = s => { bump(app.profile, 'dungeonBosses'); app.toast(`${s.name} is beaten. Its way out stands open.`, 'good', 3600); checkAch(); app.save(); };
+app.onChestOpened = () => { bump(app.profile, 'chests'); checkAch(); };
+/** F3: a loading card over the game while a place is made (null keeps the line, false takes it away). */
+app.busy = (title, text, p) => {
+  if (title === false) { app.busyOn = false; screens.innerHTML = ''; app.hud.show(true); app.controls.showTouch(coarse || app.controls.state.device === 'touch'); return; }
+  if (!app.busyOn) { app.busyOn = true; loadCard(title || '', text || '', p ?? 0.1); app.hud.show(false); app.controls.showTouch(false); return; }
+  say(text, p);
+};
 app.closeMap = () => toggleMap(false);
 const achCtx = () => ({ allTowns: app.town?.towns.length || 6 });
 const className = c => rules.data.classes.classes[c]?.name || c;
@@ -326,7 +349,10 @@ app.onKill = ({ def, id, unit }) => {
   bump(app.profile, 'kills');
   app.play?.travel?.onKill(unit, unit ? { x: unit.x, z: unit.z } : null);
   const spec = app.town?.specialDown(id) || (unit?.fwSpecial ? { kind: unit.fwSpecial, job: unit.fwKey } : null);
-  if (spec?.kind === 'dragon') { bump(app.profile, D.wilds.dragon.stat || 'dragons'); app.toast(`${D.wilds.dragon.name.split(',')[0]} falls!`, 'good', 3600); }
+  if (spec?.kind === 'dragon') { bump(app.profile, D.wilds.dragon.stat || 'dragons'); if (spec.key !== 'dragon') bump(app.profile, 'oldDragons'); app.toast(`${(spec.name || D.wilds.dragon.name).split(',')[0]} falls!`, 'good', 3600); }
+  // F3: elites, the night
+  if (unit?.fwProps) bump(app.profile, 'eliteKills');
+  if (unit?.fwNight) bump(app.profile, 'nightKills');
   for (const { B, jobs } of allBoards()) {
     if (spec?.kind === 'elite' && eliteDown(B, jobs, spec.job).length) { bump(app.profile, 'elites'); app.toast('Bounty done: hand it in at the board.', 'good', 3000); }
     for (const jid of killed(B, jobs, def, app.play.world.rng, D.bounties.kinds.collect.dropChance)) { const j = jobs.find(x => x.id === jid), pr = progress(j, B); app.toast(pr.done ? `${j.title}: done. Hand it in.` : `${j.trophy[0].toUpperCase() + j.trophy.slice(1)}: ${pr.n} of ${pr.need}`, pr.done ? 'good' : '', 1800); }
@@ -335,6 +361,7 @@ app.onKill = ({ def, id, unit }) => {
   checkAch();
 };
 app.onPackCleared = id => {
+  app.dungeons?.packCleared(id);
   bump(app.profile, 'packs');
   for (const { B, jobs } of allBoards()) if (cleared(B, jobs, id).length) app.toast('Camp cleared. Hand the bounty in at the board.', 'good', 3000);
   app.town?.refreshMap();
@@ -384,7 +411,7 @@ app.act = (act) => {
   if (act === 'menu') { if (windows.find('menu')) windows.find('menu').close(); else openMenu(app); }
   else if (act === 'bag') { if (app.mode !== 'play') return; if (app.bag.isOpen()) windows.find('bag')?.close(); else app.bag.open(); }
   else if (act === 'map') toggleMap();
-  else if (act === 'use') { if (app.mode === 'play' && !windows.count()) app.town?.use(); }
+  else if (act === 'use') { if (app.mode === 'play' && !windows.count() && !app.busyOn) { if (app.dungeons?.inside) app.dungeons.use(); else app.town?.use(); } }
   else if (act === 'achievements') { if (windows.find('achievements')) windows.find('achievements').close(); else openAchievements(app); }
   else if (act === 'loadout') { if (app.mode === 'play') openLoadout(app); }
   else if (act === 'skills') { if (app.mode === 'play') openSkills(app); }
@@ -417,11 +444,15 @@ function frame(now) {
   held = 0; last = now;
   app.controls.pollPad();
   if (app.mode === 'play' && app.play) {
-    app.paused = windows.count() > 0 || mapOpen;
+    app.paused = windows.count() > 0 || mapOpen || !!app.busyOn;
     document.body.classList.toggle('fw-winopen', windows.count() > 0);
     app.lag?.begin(now);
     if (mapOpen) { app.world.view.renderer.info.reset(); app.world.view.frame(fdt, app.world.IDLE, { mapOpen: true }); }
-    else { app.play.frame(fdt); app.town?.update(fdt); f1Tick(fdt); }
+    else if (!app.busyOn) {
+      app.play.frame(fdt);
+      if (!app.dungeons?.inside) { app.town?.update(fdt); f1Tick(fdt); app.dungeons?.frame(fdt); }
+    }
+    if (app.sky && !mapOpen) app.sky.frame(fdt, app.play.hero, app.paused);
     app.lag?.mid();
     app.hud.update(fdt, app.play);
     app.lag?.end();

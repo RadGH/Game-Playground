@@ -18,6 +18,7 @@ import { createTown, townFromSettlement, makeRoster, createTownLife } from '../.
 import SCHEDULE from '../../../../shared/schedule-data.js';
 import { townPosts, townAt, placeOf, toWorld } from '../rules/towns.js';
 import { waystonesOf, dragonRoost, lightNear, nearestStone, travelRefusal } from '../rules/waystones.js';
+import { dragonsOf } from '../rules/bosses.js';
 import { boardJobs, boardOf } from '../rules/bounties.js';
 import { distanceOf, ringAt } from '../rules/bands.js';
 
@@ -81,6 +82,8 @@ export async function createTownSystem(app, { W, P }) {
   }
   const stones = waystonesOf(D, seed, { towns, start, ground, water });
   const roost = dragonRoost(D, T, seed, { start, ground, water, towns });
+  // F3: the young dragon and the older ones farther out (js/rules/bosses.js)
+  const dragons = dragonsOf(D, T, seed, { start, ground, water, towns, roost });
   fw.lit ||= [];
   const home = towns.find(t => t.start);
   if (home && !fw.lit.includes(`ws-${home.id}`)) fw.lit.push(`ws-${home.id}`);
@@ -155,8 +158,7 @@ export async function createTownSystem(app, { W, P }) {
   function wakeSpecials(x, z) {
     const now = Date.now();
     const want = [];
-    const G = D.wilds.dragon;
-    want.push({ key: 'dragon', monster: G.monster, name: G.name, at: [roost.x, roost.z], level: roost.level, hp: G.hp, dmg: G.dmg, xp: G.xp, scale: G.scale, kind: 'dragon' });
+    for (const g of dragons) want.push({ key: g.key, monster: g.monster, name: g.name, at: [g.x, g.z], level: g.level, hp: g.hp, dmg: g.dmg, xp: g.xp, scale: g.scale, recolour: g.recolour, kind: 'dragon' });
     for (const t of towns) {
       const B = fw.boards?.[t.id]; if (!B) continue;
       for (const j of jobsOf(t)) if (j.kind === 'elite' && B.taken[j.id] && !B.taken[j.id].done) want.push({ key: j.id, monster: j.monster, name: j.name, at: j.at, level: j.level, hp: D.wilds.elite.hp, dmg: D.wilds.elite.dmg, xp: D.wilds.elite.xp, kind: 'elite', job: j.id, town: t.id });
@@ -186,7 +188,10 @@ export async function createTownSystem(app, { W, P }) {
     if (n && n.d < D.wilds.waystones.useMetres && (!best || n.d < bd)) { best = { kind: 'waystone', stone: n.stone, label: fw.lit.includes(n.stone.id) ? 'Waystone' : 'Light the waystone' }; bd = n.d; }
     // F2: feeding, riding, boats, artifacts (js/client/travel.js); riding or sailing, its own word wins
     const tr = P.travel?.reach(x, z, Math.max(bd, 4.5));
-    if (tr && (tr.d <= 0 || !best || tr.d < bd)) best = tr;
+    if (tr && (tr.d <= 0 || !best || tr.d < bd)) { best = tr; bd = tr.d; }
+    // F3: a dungeon's way in (js/client/dungeon.js)
+    const dr = app.dungeons?.reach(x, z);
+    if (dr && (!best || dr.d < bd)) best = dr;
     return best;
   }
 
@@ -230,8 +235,8 @@ export async function createTownSystem(app, { W, P }) {
         items: () => stones.map(s => { const on = fw.lit.includes(s.id); return { id: s.id, x: s.x, z: s.z, label: s.name, sub: on ? 'Lit' : 'Not lit', card: { title: s.name, lines: [on ? 'Lit: you can travel here from any lit waystone.' : 'Not lit yet: touch it once to light it.'], actions: on ? [{ id: 'travel', label: 'Travel here', primary: true }] : [] } }; }),
         onAction: (act, item) => { if (act === 'travel') travel(item.id); } });
       maps.layers.add({ id: 'fw-bounties', label: 'Bounties', colour: '#ff9a5a', shape: 'flag', group: 'Far Wilds', order: 3, always: true, mini: true, items: jobPins });
-      maps.layers.add({ id: 'fw-dragon', label: 'Dragon', colour: '#ff5a4a', shape: 'star', group: 'Far Wilds', order: 4, always: true,
-        items: () => [{ id: 'dragon', x: roost.x, z: roost.z, label: 'Dragon roost', sub: `Level ${roost.level}`, card: { title: D.wilds.dragon.name, lines: [`A young dragon, level ${roost.level}. Slay it to open the Dragon Knight class.`] } }] });
+      maps.layers.add({ id: 'fw-dragon', label: 'Dragons', colour: '#ff5a4a', shape: 'star', group: 'Far Wilds', order: 4, always: true,
+        items: () => dragons.map(g => ({ id: g.key, x: g.x, z: g.z, label: g.young ? 'Dragon roost' : g.name.split(',')[0], sub: `Level ${g.level}`, card: { title: g.name, lines: g.young ? [`A young dragon, level ${g.level}. Slay it to open the Dragon Knight class.`, 'It takes to the air and breathes fire down lanes on the ground: step out of them.'] : [`An older dragon, level ${g.level}. Bigger, harder, richer than the young one.`] } })) });
     } catch (e) { console.warn('[farwilds] map layers', e?.message || e); }
   }
 
@@ -261,7 +266,7 @@ export async function createTownSystem(app, { W, P }) {
   }
 
   return {
-    towns, posts, stones, roost, plans, update, use, travel, specialDown, refreshMap, jobsOf,
+    towns, posts, stones, roost, dragons, plans, update, use, travel, specialDown, refreshMap, jobsOf,
     get reach() { return reach; },
     place() { const h = P.hero; return placeOf({ towns, stones, lit: fw.lit }, h.x, h.z, D.wilds.waystones.useMetres); },
     townOf: id => towns.find(t => t.id === id) || null,

@@ -265,8 +265,8 @@ export const KIND_WEATHER = Object.freeze({
   snow: { cloud: 0.95, precip: 0.75, rain: 0, snow: 0.75, fog: 0.35, wind: 0.45, gust: 0.4, wet: 0.2, snowCover: 0.85, lightning: 0 },
   // (2026-12-28, Far Wilds F3) three picked kinds for games: a dust storm (no rain: a brown haze and a hard wind — the game
   // draws the blown dust), a blizzard (heavy snow in a gale, thick white air), strange light (thin high cloud, still air —
-  // the game draws its glowing motes)
-  dust: { cloud: 0.45, precip: 0, rain: 0, snow: 0, fog: 0.85, wind: 1.25, gust: 0.9, wet: 0, snowCover: 0, lightning: 0 },
-  blizzard: { cloud: 1, precip: 1, rain: 0, snow: 1, fog: 0.8, wind: 1.4, gust: 0.95, wet: 0.2, snowCover: 1, lightning: 0 },
-  strange: { cloud: 0.3, precip: 0, rain: 0, snow: 0, fog: 0.3, wind: 0.08, gust: 0.15, wet: 0, snowCover: 0, lightning: 0 },
+  // the game draws its glowing motes). tint / tintK: the air's own colour over the haze and the sky light (js/sky.js)
+  dust: { cloud: 0.45, precip: 0, rain: 0, snow: 0, fog: 0.85, wind: 1.25, gust: 0.9, wet: 0, snowCover: 0, lightning: 0, tintK: 0.75, tint: [0.8, 0.56, 0.34] },
+  blizzard: { cloud: 1, precip: 1, rain: 0, snow: 1, fog: 0.8, wind: 1.4, gust: 0.95, wet: 0.2, snowCover: 1, lightning: 0, tintK: 0.35, tint: [0.88, 0.93, 1] },
+  strange: { cloud: 0.3, precip: 0, rain: 0, snow: 0, fog: 0.3, wind: 0.08, gust: 0.15, wet: 0, snowCover: 0, lightning: 0, tintK: 0.5, tint: [0.62, 0.48, 0.96] },
 });

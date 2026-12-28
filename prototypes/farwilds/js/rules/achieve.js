@@ -14,7 +14,7 @@
 //   classLock(D, P, cls)                        → null (open) | { cls, hint, needs: [{ kind, id, name, done }] }
 //   lockText(lock)                              → "Slay your first dragon (Dragonslayer)."
 export const PROFILE_VERSION = 1;
-export const STATS = { kills: 'count', packs: 'count', elites: 'count', dragons: 'count', bounties: 'count', talents: 'count', ring: 'best', level: 'best', classes: 'best', waystones: 'best', towns: 'best', tamed: 'count', artifacts: 'best', glided: 'count', rode: 'count', dungeons: 'count', dungeonBosses: 'count', eliteKills: 'count', nightKills: 'count', oldDragons: 'count', chests: 'count', gathered: 'count', crafted: 'count', projects: 'count', hometier: 'best', setPieces: 'count', spells: 'count', wards: 'best', craftSkill: 'best', outerProjects: 'count', boardRuns: 'count' };
+export const STATS = { kills: 'count', packs: 'count', elites: 'count', dragons: 'count', bounties: 'count', talents: 'count', ring: 'best', level: 'best', classes: 'best', waystones: 'best', towns: 'best', tamed: 'count', artifacts: 'best', glided: 'count', rode: 'count', dungeons: 'count', dungeonBosses: 'count', eliteKills: 'count', nightKills: 'count', oldDragons: 'count', chests: 'count', gathered: 'count', crafted: 'count', projects: 'count', hometier: 'best', setPieces: 'count', spells: 'count', wards: 'best', craftSkill: 'best', outerProjects: 'count', boardRuns: 'count', hearts: 'count', rifts: 'count', hunts: 'count' };
 
 export function createProfile() {
   return { v: PROFILE_VERSION, earned: {}, stats: Object.fromEntries(Object.keys(STATS).map(k => [k, 0])), quests: {} };
@@ -38,7 +38,7 @@ const needOf = (a, ctx) => (typeof a.test.n === 'number' ? a.test.n : Number(ctx
 
 export function checkAchievements(D, P, ctx = {}, now = Date.now()) {
   const out = [];
-  for (const a of D.achievements.list) {
+  for (const a of D.achievements.list.filter(x => !x.needsNight || D.sky?.dayNight !== false)) {
     if (P.earned[a.id]) continue;
     if ((P.stats[a.test.stat] || 0) >= needOf(a, ctx)) { P.earned[a.id] = now; out.push(a); }
   }
@@ -46,7 +46,7 @@ export function checkAchievements(D, P, ctx = {}, now = Date.now()) {
 }
 
 export function achievementRows(D, P, ctx = {}) {
-  return D.achievements.list.map(a => {
+  return D.achievements.list.filter(x => !x.needsNight || D.sky?.dayNight !== false).map(a => {
     const need = needOf(a, ctx), have = Math.min(P.stats[a.test.stat] || 0, need);
     return { ...a, have, need: Number.isFinite(need) ? need : null, done: !!P.earned[a.id], at: P.earned[a.id] || null, groupName: D.achievements.groups[a.group] || a.group };
   });

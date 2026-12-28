@@ -1,0 +1,90 @@
+{
+ "when": "2026-12-28T16:57:54.677Z",
+ "numbers": {
+  "fire-bolt": [
+   {
+    "visible": 0,
+    "lights": 0
+   },
+   {
+    "visible": 45,
+    "lights": 6
+   },
+   {
+    "visible": 30,
+    "lights": 0
+   }
+  ],
+  "frost-nova": [
+   {
+    "visible": 57,
+    "lights": 6
+   },
+   {
+    "visible": 47,
+    "lights": 2
+   },
+   {
+    "visible": 30,
+    "lights": 0
+   }
+  ],
+  "lightning-chain": [
+   {
+    "visible": 24,
+    "lights": 2
+   },
+   {
+    "visible": 29,
+    "lights": 0
+   },
+   {
+    "visible": 24,
+    "lights": 0
+   }
+  ],
+  "holy-heal": [
+   {
+    "visible": 13,
+    "lights": 1
+   },
+   {
+    "visible": 6,
+    "lights": 0
+   },
+   {
+    "visible": 9,
+    "lights": 0
+   }
+  ],
+  "ultimate-meteor": [
+   {
+    "visible": 0,
+    "lights": 0
+   },
+   {
+    "visible": 7,
+    "lights": 3
+   },
+   {
+    "visible": 68,
+    "lights": 6
+   }
+  ],
+  "melee-strike": [
+   {
+    "visible": 5,
+    "lights": 0
+   },
+   {
+    "visible": 0,
+    "lights": 0
+   },
+   {
+    "visible": 0,
+    "lights": 0
+   }
+  ]
+ },
+ "errors": []
+}

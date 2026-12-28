@@ -1,0 +1,158 @@
+{
+ "when": "2026-12-28T16:55:13.742Z",
+ "results": [
+  {
+   "name": "creator class cards: tap an option, the scroll holds",
+   "ok": true,
+   "detail": {
+    "tapped": "<button type=\"button\" class=\"fw-class\" data-cls=\"rogue\" aria-pressed=\"false\"><sp",
+    "before": [
+     {
+      "cls": "fw-screen",
+      "top": 408,
+      "left": 0
+     }
+    ],
+    "now": [
+     {
+      "cls": "fw-screen",
+      "top": 408,
+      "left": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "trainer: pick a class card: tap an option, the scroll holds",
+   "ok": true,
+   "detail": {
+    "tapped": "<button type=\"button\" class=\"fw-class\" data-cls=\"rogue\" aria-pressed=\"false\"><sp",
+    "before": [
+     {
+      "cls": "uk-win-body",
+      "top": 60,
+      "left": 0
+     }
+    ],
+    "now": [
+     {
+      "cls": "uk-win-body",
+      "top": 60,
+      "left": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "trainer: Become (through the question): tap an option, the scroll holds",
+   "ok": true,
+   "detail": {
+    "tapped": "<button type=\"button\" class=\"uk-btn fw-main fw-wide\" data-do=\"become\">Become a R",
+    "before": [
+     {
+      "cls": "uk-win-body",
+      "top": 60,
+      "left": 0
+     }
+    ],
+    "now": [
+     {
+      "cls": "uk-win-body",
+      "top": 60,
+      "left": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "forge: pick a recipe: tap an option, the scroll holds",
+   "ok": true,
+   "detail": {
+    "tapped": "<button type=\"button\" class=\"fw-recipe\" data-recipe=\"dagger\"><span class=\"ik ik-",
+    "before": [
+     {
+      "cls": "uk-win-body",
+      "top": 214,
+      "left": 0
+     }
+    ],
+    "now": [
+     {
+      "cls": "uk-win-body",
+      "top": 214,
+      "left": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "materials: tap an option, the scroll holds",
+   "ok": true,
+   "detail": {
+    "tapped": "<button type=\"button\" aria-pressed=\"false\" data-pick=\"mana\"><svg class=\"fw-ico\" ",
+    "before": [
+     {
+      "cls": "uk-win-body",
+      "top": 262,
+      "left": 0
+     }
+    ],
+    "now": [
+     {
+      "cls": "uk-win-body",
+      "top": 262,
+      "left": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "season: claim a reward: tap an option, the scroll holds",
+   "ok": true,
+   "detail": {
+    "tapped": "<button type=\"button\" class=\"fw-btn fw-small fw-main\" data-claim=\"2\">Claim</butt",
+    "before": [
+     {
+      "cls": "uk-win-body",
+      "top": 241,
+      "left": 0
+     }
+    ],
+    "now": [
+     {
+      "cls": "uk-win-body",
+      "top": 241,
+      "left": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "graphics: flip a switch: tap an option, the scroll holds",
+   "ok": true,
+   "detail": {
+    "tapped": "<button type=\"button\" data-g=\"debris\" data-v=\"true\" aria-pressed=\"true\">On</butt",
+    "before": [
+     {
+      "cls": "uk-win-body",
+      "top": 571,
+      "left": 0
+     }
+    ],
+    "now": [
+     {
+      "cls": "uk-win-body",
+      "top": 571,
+      "left": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "0 page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": []
+}

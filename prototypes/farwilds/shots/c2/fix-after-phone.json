@@ -1,0 +1,65 @@
+{
+ "when": "2026-12-28T16:43:03.014Z",
+ "results": [
+  {
+   "name": "in-play messages sit in the corner feed, none over the middle third of the view",
+   "ok": true,
+   "detail": [
+    {
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0
+    },
+    {
+     "x": 187,
+     "y": 186,
+     "w": 195,
+     "h": 43
+    },
+    {
+     "x": 187,
+     "y": 233,
+     "w": 195,
+     "h": 43
+    }
+   ]
+  },
+  {
+   "name": "0 page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "numbers": {
+  "messages": {
+   "toasts": [
+    {
+     "x": 0,
+     "y": 0,
+     "w": 0,
+     "h": 0
+    },
+    {
+     "x": 187,
+     "y": 186,
+     "w": 195,
+     "h": 43
+    },
+    {
+     "x": 187,
+     "y": 233,
+     "w": 195,
+     "h": 43
+    }
+   ],
+   "hero": {
+    "x": 195,
+    "y": 456.38830244204956
+   },
+   "w": 390,
+   "h": 844
+  }
+ },
+ "errors": []
+}

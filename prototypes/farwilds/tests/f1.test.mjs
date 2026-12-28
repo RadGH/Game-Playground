@@ -109,7 +109,7 @@ test('achievements: counted from the profile, earned once, kept through a save; 
   assert.deepEqual(back, P);
   assert.deepEqual(cleanProfile('broken{'), createProfile());
   const rows = achievementRows(D, back, { allTowns: 6 });
-  assert.equal(rows.length, D.achievements.list.length);
+  assert.equal(rows.length, D.achievements.list.filter(a => !a.needsNight || D.sky.dayNight !== false).length);   // (C2: night-only ones hidden while it is always day)
   const hunter = rows.find(r => r.id === 'hunter');
   assert.equal(hunter.have, 1); assert.equal(hunter.need, 50); assert.equal(hunter.done, false);
   for (const a of D.achievements.list) assert.ok(D.achievements.groups[a.group], `${a.id} group`);

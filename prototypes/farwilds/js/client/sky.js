@@ -11,7 +11,7 @@
 //   const SK = createSky({ app, W })   SK.frame(dt, hero, paused)   SK.packSky() (for packsNear)   SK.state()
 //   SK.applyGfx(g)   SK.setInside(on)   SK.prepare()   SK.line() → the HUD's line
 import * as THREE from 'three';
-import { hourOf, darkness, isNight, nightBoost, weatherSlot, weatherAt, clockText } from '../rules/sky.js';
+import { hourOf, darkness, isNight, nightBoost, weatherSlot, weatherAt, clockText, hasNight } from '../rules/sky.js';
 import { ringAt, distanceOf } from '../rules/bands.js';
 
 const FX = {
@@ -33,13 +33,16 @@ export function createSky({ app, W }) {
   const renderer = W.view.renderer, scene = W.view.scene;
   const baseExposure = renderer.toneMappingExposure || 1;
   let g = { lantern: true, townLights: true, dust: true, spindrift: true, motes: true, weather: true };
-  let inside = false, dark = 0, ringId = null, weather = null, slot = -1, said = '', forced = null;
+  let inside = false, dark = 0, ringId = null, weather = null, slot = -1, said = '', forced = null, blightOn = false;
 
   // ------------------------------------------------------------------ the lantern (one light, made once; Graphics can drop it)
   let lantern = null;
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTexture(), color: '#ffcf7a', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, fog: false }));
   glow.scale.setScalar(0.9); scene.add(glow);
+  // C2 (owner: always day for now — data/sky.json dayNight false): no lantern, no town lights, the sun held still
+  const NIGHT = hasNight(D);
   function setLantern(on) {
+    if (!NIGHT) on = false;
     if (on && !lantern) { lantern = new THREE.PointLight('#ffc878', 0, 16, 1.4); scene.add(lantern); }
     else if (!on && lantern) { scene.remove(lantern); lantern.dispose?.(); lantern = null; }
   }
@@ -139,12 +142,12 @@ export function createSky({ app, W }) {
     dark = darkness(D, hour);
     if (inside) return;
     // the realm's sky follows the clock (its own clock runs at the same pace; a jump after a dungeon is set at once)
-    wx.setClock(paused ? 0 : 86400 / (D.sky.day.minutes * 60));
+    wx.setClock(paused || !NIGHT ? 0 : 86400 / (D.sky.day.minutes * 60));
     if (Math.abs(((wx.hours - hour + 36) % 24) - 12) > 0.1) wx.setTime(hour);
     // C1: a ring whose light never comes up all the way (the Gloamwood): a lower exposure and the lantern lit by day
     const RL = D.sky.ringLight?.[ringId] || null;
     lightK += ((RL?.light ?? 1) - lightK) * Math.min(1, dt * 0.6);
-    const lampK = Math.max(dark, RL ? (RL.lantern || 0) * (1 - lightK) / Math.max(0.01, 1 - RL.light) : 0);
+    const lampK = !NIGHT ? 0 : Math.max(dark, RL ? (RL.lantern || 0) * (1 - lightK) / Math.max(0.01, 1 - RL.light) : 0);
     renderer.toneMappingExposure = baseExposure * (1 - 0.5 * dark) * lightK;
     // the lantern: just above and in front of the hero's shoulder
     const hy = W.ground(hero.x, hero.z);
@@ -156,23 +159,25 @@ export function createSky({ app, W }) {
     // towns: the near ones' lights, warm at night
     if ((slowT -= dt) <= 0) {
       slowT = 1;
-      for (const t of app.town?.towns || []) { const near = Math.hypot(t.x - hero.x, t.z - hero.z) < (t.R || 90) + 600; if (near && g.townLights !== false) townLights(t).visible = true; else if (townGroups.has(t.id)) townGroups.get(t.id).visible = false; }
+      if (NIGHT) for (const t of app.town?.towns || []) { const near = Math.hypot(t.x - hero.x, t.z - hero.z) < (t.R || 90) + 600; if (near && g.townLights !== false) townLights(t).visible = true; else if (townGroups.has(t.id)) townGroups.get(t.id).visible = false; }
     }
     winM.opacity = 0.95 * dark; lampM.opacity = 0.9 * dark;
     // the weather of the ring you stand in
     const ring = ringAt(D, distanceOf(hero.x, hero.z, app.play?.start || W.start));
     const sl = weatherSlot(D, fw.clock);
+    // C2: inside a corruption front the air is the blight's own (Realm Kit's blight weather, violet motes)
+    if (!!app.fronts?.here !== blightOn) { blightOn = !blightOn; slot = -1; }
     if (ring.id !== ringId || sl !== slot) {
       const first = slot < 0 && !weather;
       ringId = ring.id; slot = sl;
       const w = forced ? { id: forced, ...D.sky.weather.kinds[forced] } : weatherAt(D, app.seed, ring.id, sl);
       const changed = w.id !== weather?.id;
       weather = w;
-      wx.setMode(g.weather !== false ? w.realm : 'clear');
+      wx.setMode(g.weather !== false ? (blightOn ? D.corruption.look.weather : w.realm) : 'clear');
       if (changed && !first && w.id !== said) { said = w.id; app.toast(weatherWords(w, ring), w.brings.length ? 'bad' : '', 3200); }
     }
     // our own particles for this weather (each with its own switch)
-    const fxK = weather?.fx, on = fxK && g[GFX_OF[fxK]] !== false;
+    const fxK = blightOn ? D.corruption.look.motes : weather?.fx, on = fxK && g[GFX_OF[fxK]] !== false;
     const want = on ? 1 : 0;
     P.amt += (want - P.amt) * Math.min(1, dt * 0.8);
     if (on && P.kind !== fxK) { P.kind = fxK; const F = FX[fxK]; U.uBox.value = F.box; U.uSize.value = F.size; U.uA.value.set(F.colA); U.uB.value.set(F.colB); U.uRise.value = F.rise; pm.blending = F.add ? THREE.AdditiveBlending : THREE.NormalBlending; pm.needsUpdate = false; P.geo.setDrawRange(0, Math.round(Math.min(N, F.n) * (W.quality === 'low' ? 0.45 : 1))); }
@@ -202,9 +207,10 @@ export function createSky({ app, W }) {
   /** The HUD's line: the time, the weather, what the night means. */
   function line() {
     const hour = hourOf(D, fw.clock), night = isNight(D, hour), NB = nightBoost(D, night);
-    const parts = [clockText(hour)];
+    const parts = NIGHT ? [clockText(hour)] : [];
     if (!inside && weather) parts.push(weather.label);
     if (inside) parts.push('Underground');
+    const fl = !inside && app.fronts?.line?.(); if (fl) parts.push(fl);
     else if (night) parts.push(`Night: monsters +${NB.levels} levels, better loot`);
     return { text: parts.join(' · '), night: night && !inside, weather: inside ? null : weather?.id };
   }

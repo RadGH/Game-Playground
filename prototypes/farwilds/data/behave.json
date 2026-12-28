@@ -1,0 +1,21 @@
+{
+  "_doc": "Far Wilds C2: monsters that fight differently. js/rules/behave.js is the ONE reader; js/client/behave.js plays them beside Oathwild's sim. `kinds`: how each way of fighting works (seconds, metres, `share` = a share of the monster's own blow). charger: from `range` away it lowers its head (a line marked on the ground for `windup` s), then charges straight down it at `speed` m/s for `metres`; caught in it = `share` of a blow and thrown back; it stands dazed `dazed` s after. burrower: it dives into the ground (out of reach, a trail of dust moving under the land toward you), comes up `under` s later: a circle marked `windup` s, then it bursts out (`share` in `radius`), and fights on top `after` s before diving again. flier: it circles `height` m up out of reach for `up` s, then swoops down to fight `down` s (marked where it lands). caster: it keeps `keep` m away, blinks `blinkMetres` m off when you close in (every `blinkEvery` s at most) and every `poolEvery` s marks a pool under you that bursts after `poolWindup` s. swarmer: many small ones; each other swarmer within `near` m of you adds `per` to its blows (up to `max`), and they run `speed` times as fast. `monsters`: which kind each monster fights as, its size (`scale`), health and damage multipliers and its element for marks and bursts.",
+  "kinds": {
+    "charger": { "every": [6, 9], "range": [6, 18], "windup": 0.8, "metres": 16, "speed": 17, "width": 2.4, "share": 1.8, "knock": 4, "dazed": 1.0 },
+    "burrower": { "every": [7, 10], "range": [5, 32], "under": [2.0, 3.0], "speed": 1.25, "windup": 0.75, "radius": 2.6, "share": 1.5, "after": 5 },
+    "flier": { "height": 4.2, "up": [4, 6], "down": [3.5, 4.5], "orbit": 6, "swoopWindup": 0.8, "swoopShare": 1.3, "swoopRadius": 2.2 },
+    "caster": { "keep": [9, 16], "blinkEvery": 8, "blinkMetres": 8, "blinkWhen": 6, "poolEvery": 7, "poolRadius": 3.2, "poolWindup": 1.2, "poolShare": 1.4 },
+    "swarmer": { "speed": 1.3, "per": 0.12, "max": 0.6, "near": 4 }
+  },
+  "monsters": {
+    "crag-boar": { "behave": "charger", "scale": 1.15, "hp": 1.1, "element": "physical" },
+    "cinder-boar": { "behave": "charger", "scale": 1.3, "hp": 1.25, "element": "fire" },
+    "frost-bat": { "behave": "flier", "scale": 1.3, "element": "ice" },
+    "gloom-bat": { "behave": "flier", "scale": 1.4, "element": "shadow" },
+    "salt-mole": { "behave": "burrower", "scale": 2.3, "hp": 2.4, "dmg": 1.4, "element": "physical" },
+    "root-stalker": { "behave": "burrower", "scale": 1.2, "hp": 1.3, "element": "nature" },
+    "salt-mite": { "behave": "swarmer", "scale": 0.85, "hp": 0.5, "dmg": 0.6, "element": "physical" },
+    "cinder-caller": { "behave": "caster", "element": "fire" },
+    "hollow-seer": { "behave": "caster", "element": "shadow" }
+  }
+}

@@ -1,0 +1,127 @@
+{
+ "when": "2026-12-28T17:05:25.741Z",
+ "seed": "4242",
+ "results": [
+  {
+   "name": "phone frame near C1 (wilds ~20 ms, fight ~30 ms median; shadows on Low now)",
+   "ok": false,
+   "detail": "{\"greenfold wilds\":{\"median\":21.8,\"p95\":25,\"uncapped\":{\"median\":19.6,\"p95\":21.9,\"calls\":233},\"cpu\":\"4x slower\"},\"greenfold fight\":{\"median\":35.6,\"p95\":52.3,\"uncapped\":{\"median\":30.9,\"p95\":37.9,\"calls\":350},\"cpu\":\"4x slower\"},\"front wilds\":{\"median\":35.9,\"p95\":46.9,\"uncapped\":{\"median\":32.8,\"p95\":35.8,\"calls\":253},\"cpu\":\"4x slower\"},\"front fight\":{\"median\":50,\"p95\":61,\"uncapped\":{\"median\":46.3,\"p95\":53.6,\"calls\":331},\"cpu\":\"4x slower\"},\"saltbarrens wilds\":{\"median\":28.6,\"p95\":39.2,\"uncapped\":{\"median\":25.3,\"p95\":27.1,\"calls\":194},\"cpu\":\"4x slower\"},\"saltbarrens fight\":{\"median\":40.1,\"p95\":48.9,\"uncapped\":{\"median\":33.5,\"p95\":37.1,\"calls\":277},\"cpu\":\"4x slower\"},\"ashen wilds\":{\"median\":28,\"p95\":32.9,\"uncapped\":{\"median\":24.5,\"p95\":27.4,\"calls\":207},\"cpu\":\"4x slower\"},\"ashen fight\":{\"median\":38.5,\"p95\":47.4,\"uncapped\":{\"median\":34.9,\"p95\":39.8,\"calls\":293},\"cpu\":\"4x slower\"},\"gloamwood wilds\":{\"median\":28.2,\"p95\":31.4,\"uncapped\":{\"median\":25.3,\"p95\":28.2,\"calls\":231},\"cpu\":\"4x slower\"},\"gloamwood fight\":{\"median\":39.3,\"p95\":48.2,\"uncapped\":{\"median\":34.9,\"p95\":38.3,\"calls\":334},\"cpu\":\"4x slower\"}}"
+  },
+  {
+   "name": "no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0 console errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "numbers": {
+  "loadSeconds": 34,
+  "frames": {
+   "greenfold wilds": {
+    "median": 21.8,
+    "p95": 25,
+    "uncapped": {
+     "median": 19.6,
+     "p95": 21.9,
+     "calls": 233
+    },
+    "cpu": "4x slower"
+   },
+   "greenfold fight": {
+    "median": 35.6,
+    "p95": 52.3,
+    "uncapped": {
+     "median": 30.9,
+     "p95": 37.9,
+     "calls": 350
+    },
+    "cpu": "4x slower"
+   },
+   "front wilds": {
+    "median": 35.9,
+    "p95": 46.9,
+    "uncapped": {
+     "median": 32.8,
+     "p95": 35.8,
+     "calls": 253
+    },
+    "cpu": "4x slower"
+   },
+   "front fight": {
+    "median": 50,
+    "p95": 61,
+    "uncapped": {
+     "median": 46.3,
+     "p95": 53.6,
+     "calls": 331
+    },
+    "cpu": "4x slower"
+   },
+   "saltbarrens wilds": {
+    "median": 28.6,
+    "p95": 39.2,
+    "uncapped": {
+     "median": 25.3,
+     "p95": 27.1,
+     "calls": 194
+    },
+    "cpu": "4x slower"
+   },
+   "saltbarrens fight": {
+    "median": 40.1,
+    "p95": 48.9,
+    "uncapped": {
+     "median": 33.5,
+     "p95": 37.1,
+     "calls": 277
+    },
+    "cpu": "4x slower"
+   },
+   "ashen wilds": {
+    "median": 28,
+    "p95": 32.9,
+    "uncapped": {
+     "median": 24.5,
+     "p95": 27.4,
+     "calls": 207
+    },
+    "cpu": "4x slower"
+   },
+   "ashen fight": {
+    "median": 38.5,
+    "p95": 47.4,
+    "uncapped": {
+     "median": 34.9,
+     "p95": 39.8,
+     "calls": 293
+    },
+    "cpu": "4x slower"
+   },
+   "gloamwood wilds": {
+    "median": 28.2,
+    "p95": 31.4,
+    "uncapped": {
+     "median": 25.3,
+     "p95": 28.2,
+     "calls": 231
+    },
+    "cpu": "4x slower"
+   },
+   "gloamwood fight": {
+    "median": 39.3,
+    "p95": 48.2,
+    "uncapped": {
+     "median": 34.9,
+     "p95": 38.3,
+     "calls": 334
+    },
+    "cpu": "4x slower"
+   }
+  }
+ },
+ "errors": []
+}

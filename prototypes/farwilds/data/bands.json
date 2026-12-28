@@ -213,6 +213,14 @@
             1,
             1
           ]
+        },
+        {
+          "monster": "crag-boar",
+          "weight": 2,
+          "pack": [
+            1,
+            2
+          ]
         }
       ]
     },
@@ -276,6 +284,14 @@
           "pack": [
             1,
             3
+          ]
+        },
+        {
+          "monster": "frost-bat",
+          "weight": 2,
+          "pack": [
+            3,
+            5
           ]
         }
       ]
@@ -408,6 +424,22 @@
             1,
             2
           ]
+        },
+        {
+          "monster": "salt-mole",
+          "weight": 2,
+          "pack": [
+            1,
+            1
+          ]
+        },
+        {
+          "monster": "salt-mite",
+          "weight": 2,
+          "pack": [
+            6,
+            8
+          ]
         }
       ]
     },
@@ -472,8 +504,33 @@
             1,
             1
           ]
+        },
+        {
+          "monster": "cinder-boar",
+          "weight": 2,
+          "pack": [
+            1,
+            2
+          ]
+        },
+        {
+          "monster": "cinder-caller",
+          "weight": 2,
+          "pack": [
+            1,
+            2
+          ]
         }
-      ]
+      ],
+      "ground": {
+        "colour": "#2e2a2b",
+        "share": 0.82,
+        "glow": "#ff6a1e",
+        "glowK": 1.35,
+        "edge": 160,
+        "wander": 260,
+        "crack": 46
+      }
     },
     {
       "id": "gloamwood",
@@ -536,6 +593,30 @@
             1,
             1
           ]
+        },
+        {
+          "monster": "root-stalker",
+          "weight": 2,
+          "pack": [
+            1,
+            3
+          ]
+        },
+        {
+          "monster": "hollow-seer",
+          "weight": 2,
+          "pack": [
+            1,
+            2
+          ]
+        },
+        {
+          "monster": "gloom-bat",
+          "weight": 2,
+          "pack": [
+            3,
+            5
+          ]
         }
       ]
     }
@@ -560,5 +641,6 @@
       "count": 1,
       "ring": "highcold"
     }
-  ]
+  ],
+  "_c2": "C2: a ring may carry `ground` — the land recoloured (Realm Kit ground zones: colour, share, glowing cracks glow / glowK, crack size m, edge and wander m). The Ashen Reach reads black with glowing cracks from afar."
 }

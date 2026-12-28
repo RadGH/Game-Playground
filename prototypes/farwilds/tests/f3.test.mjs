@@ -73,6 +73,7 @@ test('elites: properties are seen (name, colour), do something real, and earn be
 });
 
 test('day and night: a clock, a dark that fades in, a stronger night with better drops', () => {
+  const was = D.sky.dayNight; D.sky.dayNight = true;      // (C2: day and night are switched off in data/sky.json; the rules still work when on)
   assert.equal(hourOf(D, 0), D.sky.day.startHour);
   const hourSecs = D.sky.day.minutes * 60 / 24;
   assert.equal(Math.round(hourOf(D, hourSecs * 15)), 0, 'midnight 15 hours after 9 am');
@@ -89,6 +90,9 @@ test('day and night: a clock, a dark that fades in, a stronger night with better
   assert.ok(both, 'a pack to compare');
   assert.equal(both[1].level, both[0].level + n.levels);
   assert.ok(both[1].night);
+  D.sky.dayNight = was;
+  // switched off (the owner's C2 call): always day, the sun at dayHour, never night
+  if (was === false) { assert.equal(hourOf(D, hourSecs * 15), D.sky.dayHour); assert.ok(!isNight(D, hourOf(D, hourSecs * 13))); }
 });
 
 test('weather: each ring its own, the same world the same weather, and it changes what comes out', () => {
@@ -120,11 +124,13 @@ test('dungeons: entrances spread through the rings, themed by ring, at the groun
   const towns = [{ x: start[0], z: start[1], R: 90 }];
   const S = sitesOf(D, T, 11, { start, ground, water, towns });
   assert.deepEqual(sitesOf(D, T, 11, { start, ground, water, towns }), S, 'same world, same entrances');
-  const want = Object.values(D.dungeons.rings).reduce((s, r) => s + r.count, 0);
+  // (C2: a ring may hold `extra` entrances of other themes)
+  const want = Object.values(D.dungeons.rings).reduce((s, r) => s + r.count + (r.extra || []).reduce((a, e) => a + e.count, 0), 0);
   assert.equal(S.length, want, 'every entrance placed');
   const theme = { greenfold: 'sunken-keep', deepwood: 'glowroot-caverns', redbreaks: 'ashfang-lair', highcold: 'hoarfrost-barrow', farwilds: 'sunken-keep', saltbarrens: 'salt-tomb', ashen: 'fire-deep', gloamwood: 'gloom-hollows' };
   for (const s of S) {
-    assert.equal(s.theme, theme[s.ring], `${s.id} theme`);
+    const extra = (D.dungeons.rings[s.ring].extra || []).map(e => e.theme);
+    assert.ok(s.theme === theme[s.ring] || (/-x\d+$/.test(s.id) && extra.includes(s.theme)), `${s.id} theme`);
     const d = Math.hypot(s.x - start[0], s.z - start[1]);
     const R = D.bands.rings.findIndex(r => r.id === s.ring), from = R ? D.bands.rings[R - 1].to : 0, to = D.bands.rings[R].to ?? 1e9;
     assert.ok(d >= from && d < to, `${s.id} in its ring (${Math.round(d)} m)`);

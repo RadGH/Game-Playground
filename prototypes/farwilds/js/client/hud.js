@@ -254,19 +254,20 @@ export function createHud(app) {
       const pe = $('[data-bossphase]'); if (pe.textContent !== ph) pe.textContent = ph;
       el.classList.toggle('fw-aloft', !!b.aloft);
     },
-    bossSay(text) { moment(`<small>Boss</small><span>${esc(text)}</span>`, 'fw-m-boss', 2.6); },
+    bossSay(text) { app.toast(text, 'bad', 3200, 'boss'); },
     achievement(a) { if (achT > 0) achQ.push(a); else showAch(a); },
     show(on) { root.hidden = !on; },
     /** F2: an artifact taken. */
-    artifact(a) { moment(`<small>Artifact found</small><b>${esc(a.name)}</b><span>${esc(a.about)}</span>`, 'fw-m-level', 3.4); },
-    levelCard(n) { moment(`<small>Level up</small><b>${fmt(n)}</b><span>Health and mana full. Stronger spells.</span>`, 'fw-m-level', 2.6); },
-    ringCard(ring, [lo, hi]) { const r = $('[data-ringcard]'); r.innerHTML = `<b>${esc(ring.name)}</b><span>${esc(ring.about)} Monsters here: level ${fmt(lo)}–${fmt(hi)}.</span>`; r.hidden = false; ringT = 4; },
+    artifact(a) { moment(`<small>Artifact found</small><b>${esc(a.name)}</b>`, 'fw-m-level', 2); app.toast(a.about, 'good', 4200); },
+    levelCard(n) { moment(`<small>Level up</small><b>${fmt(n)}</b>`, 'fw-m-level', 1.6); },
+    // (owner 12-28: no message boxes in the middle of the view) the ring said in the corner feed, short
+    ringCard(ring, [lo, hi]) { app.toast(`${ring.name}: monsters level ${fmt(lo)}–${fmt(hi)}.`, '', 3600, 'ring'); },
     dead(on) { const d = $('[data-dead]'); d.querySelector('p').textContent = `Back on your feet in ${app.homeName || 'the start'} in a moment.`; d.hidden = !on; if (on) { $('[data-moment]').hidden = true; momentT = 0; } },
     xp(n) { const me = app.play?.S.units.get('hero'); if (me) number(me.x, me.y + 2.4, me.z, `+${fmt(Math.round(n))} XP`, 'xp'); },
     gold(n) { const me = app.play?.S.units.get('hero'); if (me) number(me.x, me.y + 2.1, me.z, `+${fmt(n)} gold`, 'gold'); },
     picked(it) { app.toast(`Picked up ${it.name}`, `r-${rarityOf(it)}`, 2200); },
     hurt() { root.classList.add('fw-hurt'); flashT = 0.18; },
-    finisher() { moment('<b>Finisher!</b>', 'fw-m-small', 0.7); },
+    finisher() { moment('<b>Finisher!</b>', 'fw-m-small', 0.5); },
     heavy() { moment('<b>Heavy blow</b>', 'fw-m-small', 0.6); },
     ultimate(name) { moment(`<small>Ultimate</small><b>${esc(name)}</b>`, 'fw-m-ult', 1.4); },
     dodged() { /* the roll itself is the feedback; kept for a later trail */ },

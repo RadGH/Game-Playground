@@ -1,0 +1,123 @@
+{
+ "when": "2026-12-28T16:46:35.321Z",
+ "results": [
+  {
+   "name": "in-play messages sit in the corner feed, none over the middle third of the view",
+   "ok": true,
+   "detail": [
+    {
+     "x": 1047,
+     "y": 186,
+     "w": 311,
+     "h": 28
+    },
+    {
+     "x": 1038,
+     "y": 218,
+     "w": 320,
+     "h": 45
+    },
+    {
+     "x": 1049,
+     "y": 267,
+     "w": 309,
+     "h": 28
+    }
+   ]
+  },
+  {
+   "name": "shadows off: a contact shadow under every body",
+   "ok": true,
+   "detail": 4
+  },
+  {
+   "name": "shadows medium: the sun's map is on and the hero casts into it",
+   "ok": true,
+   "detail": {
+    "on": true,
+    "stats": {
+     "on": true,
+     "near": 200,
+     "far": 6000,
+     "size": 2048,
+     "farUpdates": 32
+    },
+    "blobs": 4,
+    "actorsCast": 16
+   }
+  },
+  {
+   "name": "shadows medium: a contact shadow under every body",
+   "ok": true,
+   "detail": 4
+  },
+  {
+   "name": "0 page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "numbers": {
+  "messages": {
+   "toasts": [
+    {
+     "x": 1047,
+     "y": 186,
+     "w": 311,
+     "h": 28
+    },
+    {
+     "x": 1038,
+     "y": 218,
+     "w": 320,
+     "h": 45
+    },
+    {
+     "x": 1049,
+     "y": 267,
+     "w": 309,
+     "h": 28
+    }
+   ],
+   "hero": {
+    "x": 683,
+    "y": 469.0660285972285
+   },
+   "w": 1366,
+   "h": 860
+  },
+  "shadows-off": {
+   "on": false,
+   "stats": {
+    "on": false,
+    "near": 0,
+    "far": 0,
+    "size": 0,
+    "farUpdates": 0
+   },
+   "blobs": 4,
+   "actorsCast": 16,
+   "frame": {
+    "median": 16.8,
+    "p95": 20.3
+   }
+  },
+  "shadows-medium": {
+   "on": true,
+   "stats": {
+    "on": true,
+    "near": 200,
+    "far": 6000,
+    "size": 2048,
+    "farUpdates": 32
+   },
+   "blobs": 4,
+   "actorsCast": 16,
+   "frame": {
+    "median": 16.8,
+    "p95": 19.8
+   }
+  }
+ },
+ "errors": []
+}

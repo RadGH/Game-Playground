@@ -119,11 +119,11 @@ body.fw-winopen .rk-mini { display: none; }
 .fw-num-xp { color: #f3d79a; font-size: 17px; } .fw-num-gold { color: #ffd24a; font-size: 17px; }
 /* F5: anything hidden in the HUD stays hidden (the moment, the ring card… had display: grid over their hidden attribute: "Finisher!" stayed on screen) */
 #hud [hidden] { display: none !important; }
-.fw-moment { position: absolute; left: 50%; top: 34%; transform: translateX(-50%); text-align: center; display: grid; gap: 2px; pointer-events: none; animation: fw-pop .35s ease-out; }
-.fw-moment small { font: 700 16px 'Cinzel', serif; color: #f3d79a; letter-spacing: .1em; text-transform: uppercase; }
-.fw-moment b { font: 700 64px/1 'Cinzel', serif; color: #fff3c4; text-shadow: 0 0 24px rgba(255,210,120,.9), 0 3px 0 #5a3a10; }
-.fw-moment span { font-size: 16px; color: #fff; text-shadow: 0 1px 3px #000; }
-.fw-moment.fw-m-small b { font-size: 30px; } .fw-moment.fw-m-ult b { font-size: 40px; color: #f0dcff; text-shadow: 0 0 24px #c98cff; }
+.fw-moment { position: absolute; left: 50%; top: 17%; transform: translateX(-50%); text-align: center; display: grid; gap: 2px; pointer-events: none; animation: fw-pop .35s ease-out; }
+.fw-moment small { font: 700 13px 'Cinzel', serif; color: #f3d79a; letter-spacing: .1em; text-transform: uppercase; }
+.fw-moment b { font: 700 38px/1 'Cinzel', serif; color: #fff3c4; text-shadow: 0 0 24px rgba(255,210,120,.9), 0 3px 0 #5a3a10; }
+.fw-moment span { font-size: 13px; color: #fff; text-shadow: 0 1px 3px #000; }
+.fw-moment.fw-m-small b { font-size: 22px; } .fw-moment.fw-m-ult b { font-size: 28px; color: #f0dcff; text-shadow: 0 0 24px #c98cff; }
 @keyframes fw-pop { from { transform: translateX(-50%) scale(.6); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
 .fw-ringcard { position: absolute; left: 50%; top: calc(270px + var(--safe-t)); transform: translateX(-50%); width: min(84vw, 420px); text-align: center; background: var(--fw-panel); border: 1px solid var(--fw-line); border-radius: 14px; padding: 10px 14px; animation: fw-pop .35s ease-out; }
 .fw-ringcard b { display: block; font: 700 20px 'Cinzel', serif; color: #f4e2b4; } .fw-ringcard span { font-size: 15px; color: #d6dccb; }
@@ -205,9 +205,11 @@ body.fw-winopen .fw-touch { display: none; }
 .fw-bag-hint { margin: 0; font-size: 15px; }
 .fw-noicon { font: 700 18px 'Cinzel'; color: var(--fw-dim); }
 
-/* toasts in play: under the hero's frame and the corner map, never over the frame, Bag or ☰ (lessons 14, 15) */
-body[data-mode="play"] .uk-toasts { top: calc(190px + var(--safe-t)); bottom: auto; }
-@media (min-width: 700px) { body[data-mode="play"] .uk-toasts { top: calc(150px + var(--safe-t)); } }
+/* toasts in play (owner 12-28: "tooltips in game shouldn't appear over the center of the screen"): a small stacked feed
+   in the top-right corner under the corner map — never over the middle of the view, the hero, the frame or the buttons;
+   short, three at most, they fade (lessons 14, 15, 42) */
+body[data-mode="play"] .uk-toasts { top: calc(186px + var(--safe-t)); bottom: auto; left: auto; right: calc(8px + var(--safe-r)); transform: none; align-items: flex-end; width: min(54vw, 320px); max-width: none; gap: 4px; }
+body[data-mode="play"] .uk-toast { padding: 5px 9px; border-radius: 9px; font: 600 13px/1.25 'Alegreya Sans', sans-serif; background: rgba(14, 20, 18, .78); box-shadow: 0 3px 10px rgba(0, 0, 0, .35); text-align: right; }
 
 /* ------------------------------------------------------------------ F1: Use button, tracker, names, achievement banner */
 .fw-use { position: absolute; right: 2px; bottom: 250px; pointer-events: auto; touch-action: none; display: flex; align-items: center; gap: 8px; max-width: 228px; min-height: 54px; padding: 8px 16px 8px 12px;
@@ -285,7 +287,7 @@ body[data-mode="play"] .fw-ftime { top: calc(300px + var(--safe-t)); }
 .fw-achbar { height: 6px; border-radius: 4px; background: rgba(255,255,255,.1); overflow: hidden; margin: 5px 0 2px; } .fw-achbar i { display: block; height: 100%; background: linear-gradient(90deg, #c9923a, #f3d79a); }
 .fw-btn[disabled] { opacity: .55; cursor: default; }
 /* F1: on a phone the toasts sit under the bounty tracker; the achievement banner in the middle, never over the frame */
-@media (max-width: 699px) { body[data-mode="play"] .uk-toasts { top: calc(306px + var(--safe-t)); } }
+
 .fw-achieve { top: calc(178px + var(--safe-t)); }
 @media (min-width: 700px) { .fw-achieve { top: calc(12px + var(--safe-t)); } }
 
@@ -468,3 +470,34 @@ body.fw-winopen .uk-toasts { top: auto !important; bottom: calc(10px + var(--saf
 @keyframes fw-hzpulse { from { opacity: 1; } to { opacity: 0.55; } }
 .fw-sky[data-weather="saltwind"] { color: #f4ecd8; } .fw-sky[data-weather="ashfall"] { color: #d8b0a0; } .fw-sky[data-weather="gloom"] { color: #cdb2ff; }
 .fw-skillline { margin: 0 0 6px; font-size: 14px; }
+
+/* C2: ☰ → Season (the month's theme, its numbers, hunts, the reward track) */
+.fw-row-sub { margin-left: auto; font-style: normal; font-size: 14px; color: var(--fw-dim); }
+.fw-season .fw-se-head { display: flex; gap: 14px; align-items: flex-start; justify-content: space-between; padding: 14px 16px; border-radius: 14px; background: linear-gradient(135deg, color-mix(in srgb, var(--se) 26%, #18211f), #18211f 70%); border: 1px solid color-mix(in srgb, var(--se) 55%, transparent); }
+.fw-season .fw-se-head small { color: var(--fw-dim); font-size: 14px; }
+.fw-season .fw-se-head h3 { margin: 2px 0 6px; font: 700 24px 'Cinzel', Georgia, serif; color: var(--se); }
+.fw-season .fw-se-head p { margin: 0; font-size: 16px; line-height: 1.35; }
+.fw-se-pts { text-align: center; min-width: 88px; }
+.fw-se-pts b { display: block; font: 700 30px 'Cinzel', Georgia, serif; color: #ffe3a3; }
+.fw-se-pts small { display: block; }
+.fw-se-part { margin-top: 14px; }
+.fw-se-part h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font: 700 17px 'Cinzel', Georgia, serif; color: #e2b25a; }
+.fw-se-list { margin: 0; padding-left: 20px; font-size: 16px; line-height: 1.45; }
+.fw-se-bar { position: relative; height: 26px; border-radius: 13px; background: rgba(0, 0, 0, .4); border: 1px solid var(--fw-line); overflow: hidden; margin: 8px 0; }
+.fw-se-bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #a46be0, #e2b25a); }
+.fw-se-bar span { position: relative; display: block; text-align: center; line-height: 26px; font-size: 14px; font-weight: 700; text-shadow: 0 1px 2px #000; }
+.fw-se-track { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.fw-se-track li { display: grid; grid-template-columns: 62px 1fr auto; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px; border-radius: 10px; background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .06); }
+.fw-se-track li.fw-ready { border-color: #e2b25a; background: rgba(226, 178, 90, .12); }
+.fw-se-track li.fw-done { opacity: .7; }
+.fw-se-track em { font-style: normal; display: inline-flex; align-items: center; gap: 4px; font-size: 14px; }
+.fw-se-n { font: 700 16px 'Cinzel', Georgia, serif; color: #ffe3a3; }
+.fw-se-t { font-size: 16px; }
+.fw-good { color: #93d98a; }
+@media (max-width: 520px) { .fw-season .fw-se-head { flex-direction: column; } .fw-se-pts { text-align: left; } .fw-se-track li { grid-template-columns: 54px 1fr auto; } }
+/* (phone: the newest two, two lines each — the feed ends above the middle third of the view) */
+@media (max-width: 699px) {
+  body[data-mode="play"] .uk-toasts { width: min(50vw, 230px); }
+  body[data-mode="play"] .uk-toast { font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  body[data-mode="play"] .uk-toasts .uk-toast:nth-last-child(n+3) { display: none; }
+}

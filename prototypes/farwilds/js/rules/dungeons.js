@@ -13,6 +13,7 @@
 //   briefOf(D, kit, theme)                                → the theme's brief: a kit theme, or (C1) one made from a kit theme
 //                                                            (data/dungeons.json themes: base + style + swap + rename)
 //   themeLine(D, theme)                                   → the map card's line
+//   themeFight(D, theme)                                  → C2: its end boss's fight (data/bosses.json)
 import { ringAt, distanceOf, levelAt } from './bands.js';
 import { hash01 } from './packs.js';
 import { drySpot } from './waystones.js';
@@ -28,10 +29,15 @@ export function sitesOf(D, T, seed, { start, ground, water, towns = [] }) {
   rings.forEach((ring, i) => {
     const R = G.rings[ring.id]; if (!R) return;
     const from = i === 0 ? Math.max(T.safeRadius + 300, 500) : rings[i - 1].to, to = ring.to ?? from + 700;
-    for (let k = 0; k < R.count; k++) {
+    // C2: `extra` entrances of other themes sit between the ring's own (the own ones keep their spots and ids)
+    const slots = Array.from({ length: R.count }, (_, k) => ({ k, id: `dg-${ring.id}-${k}`, entrance: R.entrance, theme: R.theme, at: k / R.count }));
+    let x0n = 0;
+    for (const e of R.extra || []) for (let q = 0; q < e.count; q++, x0n++) slots.push({ k: 50 + x0n, id: `dg-${ring.id}-x${x0n}`, entrance: e.entrance, theme: e.theme, at: (x0n + 0.5) / Math.max(1, R.count) });
+    for (const sl of slots) {
+      const k = sl.k;
       let placed = null;
       for (let tryN = 0; tryN < 8 && !placed; tryN++) {
-        const a = (k / R.count + 0.2 * hash01(seed, i, k, 101 + tryN)) * Math.PI * 2 + hash01(seed, i, 7, 100) * 6.283;
+        const a = (sl.at + 0.2 * hash01(seed, i, k, 101 + tryN)) * Math.PI * 2 + hash01(seed, i, 7, 100) * 6.283;
         const r = from + 120 + (to - from - 240) * hash01(seed, i, k, 111 + tryN);
         const x0 = start[0] + Math.cos(a) * r, z0 = start[1] + Math.sin(a) * r;
         if (avoid(x0, z0)) continue;
@@ -41,10 +47,10 @@ export function sitesOf(D, T, seed, { start, ground, water, towns = [] }) {
       }
       if (!placed) continue;
       const [x, z] = placed, d = distanceOf(x, z, start);
-      const names = G.names[R.theme] || ['A dungeon'];
-      const n = named[R.theme] = (named[R.theme] ?? -1) + 1;
+      const names = G.names[sl.theme] || ['A dungeon'];
+      const n = named[sl.theme] = (named[sl.theme] ?? -1) + 1;
       out.push({
-        id: `dg-${ring.id}-${k}`, name: names[n % names.length], ring: ring.id, entrance: R.entrance, theme: R.theme,
+        id: sl.id, name: names[n % names.length], ring: ring.id, entrance: sl.entrance, theme: sl.theme,
         x: Math.round(x * 10) / 10, z: Math.round(z * 10) / 10, facing: Math.atan2(start[0] - x, start[1] - z), level: levelAt(T, d),
       });
     }
@@ -109,4 +115,6 @@ export function briefOf(D, kit, theme) {
   return b;
 }
 const LINES = { 'sunken-keep': 'A keep sunk into the ground: halls, cellars and crypts.', 'glowroot-caverns': 'Caves of glowing fungus and goblin digs.', 'ashfang-lair': 'A burnt valley and the lair of fire beasts.', 'hoarfrost-barrow': 'A chieftain\'s mound over ice caves.' };
+/** C2: the boss fight a theme's end boss fights (data/bosses.json; the kit's own themes: the plain dungeon boss). */
+export const themeFight = (D, theme) => DG(D).themes?.[theme]?.fight || 'dungeonBoss';
 export const themeLine = (D, theme) => DG(D).themes?.[theme]?.line || LINES[theme] || '';

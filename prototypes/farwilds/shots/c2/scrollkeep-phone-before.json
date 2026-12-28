@@ -1,0 +1,183 @@
+{
+ "when": "2026-12-28T16:54:13.332Z",
+ "results": [
+  {
+   "name": "creator class cards: tap an option, the scroll holds",
+   "ok": false,
+   "detail": {
+    "tapped": "<button type=\"button\" class=\"fw-class\" data-cls=\"rogue\" aria-pressed=\"false\"><sp",
+    "before": [
+     {
+      "cls": "fw-screen",
+      "top": 408,
+      "left": 0
+     }
+    ],
+    "now": [
+     {
+      "cls": "fw-screen",
+      "top": 0,
+      "left": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "trainer: pick a class card: tap an option, the scroll holds",
+   "ok": true,
+   "detail": {
+    "tapped": "<button type=\"button\" class=\"fw-class\" data-cls=\"rogue\" aria-pressed=\"false\"><sp",
+    "before": [
+     {
+      "cls": "uk-win-body",
+      "top": 60,
+      "left": 0
+     }
+    ],
+    "now": [
+     {
+      "cls": "uk-win-body",
+      "top": 60,
+      "left": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "trainer: Become (through the question): tap an option, the scroll holds",
+   "ok": true,
+   "detail": {
+    "tapped": "<button type=\"button\" class=\"uk-btn fw-main fw-wide\" data-do=\"become\">Become a R",
+    "before": [
+     {
+      "cls": "uk-win-body",
+      "top": 60,
+      "left": 0
+     }
+    ],
+    "now": [
+     {
+      "cls": "uk-win-body",
+      "top": 60,
+      "left": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "trainer: pick a talent: tap an option, the scroll holds",
+   "ok": false,
+   "detail": {
+    "tapped": false,
+    "before": [
+     {
+      "cls": "uk-win-body",
+      "top": 60,
+      "left": 0
+     }
+    ],
+    "now": [
+     {
+      "cls": "uk-win-body",
+      "top": 60,
+      "left": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "forge: pick a recipe: tap an option, the scroll holds",
+   "ok": true,
+   "detail": {
+    "tapped": "<button type=\"button\" class=\"fw-recipe\" data-recipe=\"dagger\"><span class=\"ik ik-",
+    "before": [
+     {
+      "cls": "uk-win-body",
+      "top": 214,
+      "left": 0
+     }
+    ],
+    "now": [
+     {
+      "cls": "uk-win-body",
+      "top": 214,
+      "left": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "materials: tap an option, the scroll holds",
+   "ok": true,
+   "detail": {
+    "tapped": "<button type=\"button\" aria-pressed=\"false\" data-pick=\"mana\"><svg class=\"fw-ico\" ",
+    "before": [
+     {
+      "cls": "uk-win-body",
+      "top": 262,
+      "left": 0
+     }
+    ],
+    "now": [
+     {
+      "cls": "uk-win-body",
+      "top": 262,
+      "left": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "travel skills: tap an option, the scroll holds",
+   "ok": false,
+   "detail": {
+    "tapped": false,
+    "before": [
+     {
+      "cls": "uk-win-body",
+      "top": 133,
+      "left": 0
+     }
+    ],
+    "now": [
+     {
+      "cls": "uk-win-body",
+      "top": 133,
+      "left": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "achievements: tap an option, the scroll holds",
+   "ok": false,
+   "detail": {
+    "tapped": false,
+    "before": [
+     {
+      "cls": "uk-win-body",
+      "top": 1521,
+      "left": 0
+     }
+    ],
+    "now": [
+     {
+      "cls": "uk-win-body",
+      "top": 1521,
+      "left": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "0 page errors",
+   "ok": false,
+   "detail": [
+    "TEST page.evaluate: TypeError: Cannot read properties of undefined (reading 'points')\n    at eval (eval at evaluate (:311:30), <anonymous>:1:36)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)\n    at ev (D:\\playground\\playground\\prototypes\\farwilds\\tests\\scrollkeep.mjs:22:28)\n    at D:\\playground\\playground\\prototypes\\farwilds\\tests\\scrollkeep.mjs:91:9"
+   ]
+  }
+ ],
+ "errors": [
+  "TEST page.evaluate: TypeError: Cannot read properties of undefined (reading 'points')\n    at eval (eval at evaluate (:311:30), <anonymous>:1:36)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)\n    at ev (D:\\playground\\playground\\prototypes\\farwilds\\tests\\scrollkeep.mjs:22:28)\n    at D:\\playground\\playground\\prototypes\\farwilds\\tests\\scrollkeep.mjs:91:9"
+ ]
+}

@@ -1,0 +1,32 @@
+{
+  "_doc": "Far Wilds C2: seasons — one a month, the same for every player (by the calendar month; js/rules/seasons.js is the ONE reader). Season 1 is `epoch` (year, month); the themes come round in order. Each theme: plain words (`about`), its numbers (`mods`: xp × monster XP, gold × gold dropped, loot + extra loot rolls a kill (a share: 0.25 = one in four), packs + chance a square holds a pack, corruption × how fast the fronts creep, hazard × how fast thirst / heat / dread fill), its own monsters (`monsters`: a roster id joins packs in every ring past the Greenfold at `share`), and its hunt (`hunt`: one named beast a ring each game day, on the map: beat it for season points and loot). Points (`points` here, the fronts' in data/corruption.json) fill the season's reward track (`track`, claimed in the Season window); the season's world number is the same for everyone (a world to start a hero on and compare). `hunt` numbers: levels over the ground, health / damage / XP ×, loot rolls, better = the chance a plain piece is rolled again, gold × its level.",
+  "epoch": [2026, 12],
+  "points": { "kill": 1, "elite": 5, "bounty": 12, "dungeonBoss": 20, "dragon": 40, "hunt": 30 },
+  "hunt": { "levels": 3, "hp": 4, "dmg": 1.3, "xp": 5, "rolls": 3, "better": 0.7, "gold": 25, "scale": 1.45, "wake": 130 },
+  "track": [
+    { "points": 25, "reward": { "gold": 30 }, "text": "A purse of gold" },
+    { "points": 60, "reward": { "item": "magic" }, "text": "A magic piece at your level" },
+    { "points": 110, "reward": { "gold": 80 }, "text": "A heavy purse" },
+    { "points": 180, "reward": { "item": "rare" }, "text": "A rare piece at your level" },
+    { "points": 270, "reward": { "draughts": 3 }, "text": "Three draughts for your belt" },
+    { "points": 380, "reward": { "item": "rare" }, "text": "Another rare piece" },
+    { "points": 520, "reward": { "gold": 200 }, "text": "A chest of gold" },
+    { "points": 700, "reward": { "item": "legendary" }, "text": "A legendary piece at your level" },
+    { "points": 920, "reward": { "gold": 400 }, "text": "A season's fortune" },
+    { "points": 1200, "reward": { "title": true }, "text": "The season's title by your name" }
+  ],
+  "themes": [
+    { "id": "midwinter", "name": "Midwinter", "title": "Wintersworn", "colour": "#7c8cff", "about": "Midwinter: the cold sets in and the blight grows bold.", "mods": { "xp": 1.1, "corruption": 1.25 }, "monsters": [{ "monster": "rime-wolf", "share": 0.12 }], "hunt": { "monster": "rime-wolf", "name": "Winterfang" } },
+    { "id": "frostbite", "name": "Frostbite", "title": "Frostbitten", "colour": "#9fd8ff", "about": "The coldest month: the outer lands wear on travellers faster, but the wilds pay better.", "mods": { "hazard": 1.25, "gold": 1.2 }, "monsters": [{ "monster": "frost-bat", "share": 0.12 }], "hunt": { "monster": "rime-troll", "name": "Old Hoarfrost" } },
+    { "id": "thaw", "name": "The Thaw", "title": "Thawborn", "colour": "#7ad0c0", "about": "Meltwater everywhere: more beasts are out, and they teach you more.", "mods": { "packs": 0.08, "xp": 1.15 }, "monsters": [{ "monster": "rime-spirit", "share": 0.1 }], "hunt": { "monster": "tide-drowned", "name": "The Mire King" } },
+    { "id": "greening", "name": "The Greening", "title": "Greenward", "colour": "#8fe07a", "about": "Spring pushes the blight back a little, and the land gives up more treasure.", "mods": { "loot": 0.3, "corruption": 0.8 }, "monsters": [{ "monster": "stonebark", "share": 0.12 }], "hunt": { "monster": "snow-bear", "name": "Bramblehide" } },
+    { "id": "rains", "name": "The Long Rains", "title": "Rainwalker", "colour": "#6aa0e0", "about": "Weeks of rain: more packs roam, and their purses are heavier.", "mods": { "packs": 0.06, "gold": 1.25 }, "monsters": [{ "monster": "tide-drowned", "share": 0.1 }], "hunt": { "monster": "blight-hag", "name": "Mother Mire" } },
+    { "id": "bloom", "name": "High Bloom", "title": "Bloomguard", "colour": "#f0a0d0", "about": "Everything grows, the blight too — but every kill is worth more.", "mods": { "xp": 1.2, "corruption": 1.15 }, "monsters": [{ "monster": "blight-thornling", "share": 0.12 }], "hunt": { "monster": "gloom-troll", "name": "The Thorn King" } },
+    { "id": "sunfire", "name": "Sunfire", "title": "Sunscorched", "colour": "#ffb050", "about": "The hottest month: the outer lands burn, and so does the loot.", "mods": { "hazard": 1.3, "loot": 0.35 }, "monsters": [{ "monster": "fire-drake", "share": 0.1 }], "hunt": { "monster": "magma-golem", "name": "Cinderheart" } },
+    { "id": "dust", "name": "The Dust Months", "title": "Dustborn", "colour": "#d0a070", "about": "Dry winds: fewer packs, but each pays far more.", "mods": { "packs": -0.05, "gold": 1.4, "xp": 1.1 }, "monsters": [{ "monster": "dust-lion", "share": 0.12 }], "hunt": { "monster": "dust-golem", "name": "The Sand Colossus" } },
+    { "id": "harvest", "name": "Harvest", "title": "Harvester", "colour": "#e0c060", "about": "The land is generous: more loot from every kill.", "mods": { "loot": 0.4, "gold": 1.1 }, "monsters": [{ "monster": "cinder-hound", "share": 0.1 }], "hunt": { "monster": "basalt-ogre", "name": "Grainbreaker" } },
+    { "id": "fall", "name": "Leaf Fall", "title": "Leafwarden", "colour": "#e08a50", "about": "The woods turn, and old things wake in them.", "mods": { "packs": 0.06, "xp": 1.1, "loot": 0.15 }, "monsters": [{ "monster": "gloom-wolf", "share": 0.12 }], "hunt": { "monster": "blight-bear", "name": "Old Rusthide" } },
+    { "id": "gloaming", "name": "The Gloaming", "title": "Gloamer", "colour": "#a07ae8", "about": "The light fails early and the blight presses hard: fight it back for big rewards.", "mods": { "corruption": 1.35, "xp": 1.2, "gold": 1.15 }, "monsters": [{ "monster": "gloom-bat", "share": 0.12 }], "hunt": { "monster": "gloom-knight", "name": "The Gloaming Knight" } },
+    { "id": "first-frost", "name": "First Frost", "title": "Frostguard", "colour": "#c0e0ff", "about": "The year turns cold: the beasts grow thick coats and fat purses.", "mods": { "gold": 1.3, "hazard": 1.1 }, "monsters": [{ "monster": "frost-goblin", "share": 0.12 }], "hunt": { "monster": "rime-king", "name": "The Frost Crown" } }
+  ]
+}

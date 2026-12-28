@@ -13,6 +13,7 @@ const QUALITY_NOTES = {
   high: 'The sharpest picture and the finest clouds. For a computer.',
 };
 export const GFX = [
+  ['shadows', 'Shadows', [['off', 'Off'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High']], 'Real shadows from the sun: people, monsters, trees, rocks and buildings near you, the hills far off. Low (phones) a sharp map round you; Medium and High reach further and finer. Soft shadows under every body stay on at Off and at night. Changing it reloads the world (your hero is saved first).'],
   ['scale', 'Render scale', [[0.5, '50%'], [0.75, '75%'], [1, '100%']], 'Fewer pixels drawn: a softer picture, much faster on a phone.'],
   ['weather', 'Rain and snow', [[false, 'Off'], [true, 'On']], 'Rain, snow and the clouds of each ring\'s weather. Off keeps the sky clear (the weather still counts: monsters see less in fog, dust and snow).'],
   ['dust', 'Dust storms', [[false, 'Off'], [true, 'On']], 'Blown dust in the Red Breaks\' dust storms. One draw; off saves a little on a phone.'],
@@ -29,7 +30,7 @@ export const GFX = [
   ['fps', 'Frame rate limit', [[30, '30'], [60, '60'], [0, 'No limit']], 'Fewer frames a second keeps a phone cooler.'],
   ['frameTime', 'Show frame time', [[false, 'Off'], [true, 'On']], 'A small readout in the corner: the usual and the slow frame in milliseconds, draw calls and triangles.'],
 ];
-export const GFX_DEFAULTS = { debris: true, marks: true, tumble: true, hitStop: true, scale: 1, weather: true, dust: true, spindrift: true, motes: true, lantern: true, townLights: true, monsters: 18, fps: 60, frameTime: false };
+export const GFX_DEFAULTS = { shadows: null, debris: true, marks: true, tumble: true, hitStop: true, scale: 1, weather: true, dust: true, spindrift: true, motes: true, lantern: true, townLights: true, monsters: 18, fps: 60, frameTime: false };
 
 const row = (act, ico, label, extra = '') => `<button type="button" class="fw-row" data-act="${act}">${icon(ico, 20)}<span>${esc(label)}</span>${extra}</button>`;
 const seg = (attr, values, names, cur) => `<div class="fw-seg" role="group">${values.map(v => `<button type="button" ${attr}="${v}" aria-pressed="${String(cur) === String(v)}">${names[v]}</button>`).join('')}</div>`;
@@ -41,6 +42,7 @@ export function openMenu(app) {
     render(body) {
       body.innerHTML = `<div class="fw-rows">
         ${inPlay ? row('resume', 'play', 'Back to the wilds') + row('bag', 'bag', 'Bag and gear') + row('loadout', 'skill', 'Your spells') + row('map', 'map', 'Map') + `<div class="fw-row-pair">${row('skills', 'glide', 'Travel skills')}${row('artifacts', 'relic', 'Artifacts')}</div>` + row('companions', 'paw', 'Companions') + `<div class="fw-row-pair">${row('materials', 'herb', 'Materials')}${row('collection', 'set', 'Collection')}</div>` : ''}
+        ${inPlay ? row('season', 'spark', `Season: ${app.seasons?.theme?.name || ''}`, app.seasons ? `<em class="fw-row-sub">${app.seasons.total} points</em>` : '') : ''}
         <div class="fw-row-pair">${row('achievements', 'trophy', 'Achievements')}${row('leaderboard', 'board', 'Leaderboards')}</div>
         ${row('help', 'skill', 'How to play')}
         ${row('settings', 'gear', 'Settings')}
@@ -52,7 +54,7 @@ export function openMenu(app) {
       body.onclick = e => {
         const b = e.target.closest('[data-act]'); if (!b) return;
         const act = b.dataset.act;
-        if (['resume', 'title', 'bag', 'map', 'loadout', 'achievements', 'leaderboard', 'skills', 'artifacts', 'companions', 'materials', 'collection'].includes(act)) app.windows.find('menu')?.close();
+        if (['resume', 'title', 'bag', 'map', 'loadout', 'achievements', 'leaderboard', 'skills', 'artifacts', 'companions', 'materials', 'collection', 'season'].includes(act)) app.windows.find('menu')?.close();
         if (act !== 'resume') app.act(act, { from: 'menu' });
       };
     },
@@ -93,13 +95,13 @@ export function openGraphics(app) {
       body.innerHTML = `
         <section class="fw-set"><h3>Preset</h3>${seg('data-preset', ['auto', 'low', 'medium', 'high'], QUALITY_NAMES, s.quality)}
           <p class="fw-dim">${s.quality === 'auto' ? `Auto picks for this device: ${QUALITY_NAMES[q]}. ` : ''}${QUALITY_NOTES[s.quality === 'auto' ? q : s.quality]}${app.mode === 'play' ? ' A new preset reloads the world (your hero is saved first).' : ''}</p></section>
-        ${GFX.map(([k, label, names, note]) => `<section class="fw-set"><h3>${label}</h3>${seg(`data-g="${k}" data-v`, names.map(n => n[0]), Object.fromEntries(names.map(n => [String(n[0]), n[1]])), g[k])}<p class="fw-dim">${note}</p></section>`).join('')}`;
+        ${GFX.filter(([k]) => app.D.sky?.dayNight !== false || !['lantern', 'townLights'].includes(k)).map(([k, label, names, note]) => `<section class="fw-set"><h3>${label}</h3>${seg(`data-g="${k}" data-v`, names.map(n => n[0]), Object.fromEntries(names.map(n => [String(n[0]), n[1]])), g[k])}<p class="fw-dim">${note}</p></section>`).join('')}`;
       body.onclick = e => {
         const b = e.target.closest('button'); if (!b) return;
         if (b.dataset.preset) { app.setSetting('quality', b.dataset.preset); return; }
         if (b.dataset.g) {
           const k = b.dataset.g, raw = b.dataset.v;
-          const v = raw === 'true' ? true : raw === 'false' ? false : Number(raw);
+          const v = raw === 'true' ? true : raw === 'false' ? false : Number.isNaN(Number(raw)) ? raw : Number(raw);
           if (k === 'shake') { app.setSetting('shake', v); app.windows.find('graphics')?.render(); return; }
           app.setSetting('gfx', { ...GFX_DEFAULTS, ...app.settings.gfx, [k]: v });
           app.windows.find('graphics')?.render();

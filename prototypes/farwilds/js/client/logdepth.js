@@ -6,6 +6,10 @@
 // (Programs are keyed by their shader text, so the patched shaders are built once like any other.)
 import * as THREE from 'three';
 
+// (C2, owner 12-28 "the spells have basically no effects": three r186 renamed USE_LOGDEPTHBUF to
+// USE_LOGARITHMIC_DEPTH_BUFFER, so this patch compiled itself out and every effect was hidden behind the ground by the
+// depth test — it now follows either name)
+const LD_IF = '#if defined(USE_LOGDEPTHBUF) || defined(USE_LOGARITHMIC_DEPTH_BUFFER)\n';
 const V_DECL = 'varying float fwLogDepth;\n';
 const F_DECL = 'uniform float logDepthBufFC;\nvarying float fwLogDepth;\n';
 
@@ -28,8 +32,8 @@ export function patchShader(shader) {
   const v = intoMain(shader.vertexShader, '  fwLogDepth = 1.0 + gl_Position.w;', 'last');
   const f = intoMain(shader.fragmentShader, '  gl_FragDepth = log2(fwLogDepth) * logDepthBufFC * 0.5;', 'first');
   if (!v || !f) return false;
-  shader.vertexShader = '#ifdef USE_LOGDEPTHBUF\n' + V_DECL + '#endif\n' + v.replace('  fwLogDepth = 1.0 + gl_Position.w;', '#ifdef USE_LOGDEPTHBUF\n  fwLogDepth = 1.0 + gl_Position.w;\n#endif');
-  shader.fragmentShader = '#ifdef USE_LOGDEPTHBUF\n' + F_DECL + '#endif\n' + f.replace('  gl_FragDepth = log2(fwLogDepth) * logDepthBufFC * 0.5;', '#ifdef USE_LOGDEPTHBUF\n  gl_FragDepth = log2(fwLogDepth) * logDepthBufFC * 0.5;\n#endif');
+  shader.vertexShader = LD_IF + V_DECL + '#endif\n' + v.replace('  fwLogDepth = 1.0 + gl_Position.w;', LD_IF + '  fwLogDepth = 1.0 + gl_Position.w;\n#endif');
+  shader.fragmentShader = LD_IF + F_DECL + '#endif\n' + f.replace('  gl_FragDepth = log2(fwLogDepth) * logDepthBufFC * 0.5;', LD_IF + '  gl_FragDepth = log2(fwLogDepth) * logDepthBufFC * 0.5;\n#endif');
   return true;
 }
 

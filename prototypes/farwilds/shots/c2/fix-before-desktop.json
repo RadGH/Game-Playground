@@ -1,0 +1,62 @@
+{
+ "when": "2026-12-28T16:44:35.713Z",
+ "results": [
+  {
+   "name": "shadows off: a contact shadow under every body",
+   "ok": true,
+   "detail": 4
+  },
+  {
+   "name": "0 page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "numbers": {
+  "messages": {
+   "toasts": [
+    {
+     "x": 509,
+     "y": 306,
+     "w": 347,
+     "h": 38
+    },
+    {
+     "x": 479,
+     "y": 348,
+     "w": 408,
+     "h": 38
+    },
+    {
+     "x": 510,
+     "y": 389,
+     "w": 346,
+     "h": 38
+    }
+   ],
+   "hero": {
+    "x": 683,
+    "y": 469.0660285972285
+   },
+   "w": 1366,
+   "h": 860
+  },
+  "shadows-off": {
+   "on": false,
+   "stats": {
+    "on": false,
+    "near": 0,
+    "far": 0,
+    "size": 0,
+    "farUpdates": 0
+   },
+   "blobs": 4,
+   "actorsCast": 16,
+   "frame": {
+    "median": 16.8,
+    "p95": 20.3
+   }
+  }
+ },
+ "errors": []
+}

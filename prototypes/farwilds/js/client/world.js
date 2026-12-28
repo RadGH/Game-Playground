@@ -18,9 +18,9 @@ installLogDepth();
 const IDLE = { move: [0, 0], lift: 0, look: [0, 0], zoom: 0, jump: false, walk: false, boost: false, dragPan: false };
 const STEP_UP = 0.6;
 
-export async function createWorld({ canvas, seed, D, quality = null, treeEdits = null, onStage = () => {}, onMapGo = () => {}, onMapClose = () => {} }) {
+export async function createWorld({ canvas, seed, D, quality = null, shadows = null, treeEdits = null, onStage = () => {}, onMapGo = () => {}, onMapClose = () => {} }) {
   // C1: the felled trees come from the hero's save (Tree Kit edits.toJSON(); Realm Kit draws their stumps and logs)
-  const view = await createRealmView({ canvas, seed, brief: realmBrief(D), quality, treeEdits, hero: false, travel: false, onStage, onMapGo, onMapClose });
+  const view = await createRealmView({ canvas, seed, brief: realmBrief(D), quality, shadows, treeEdits, hero: false, travel: false, onStage, onMapGo, onMapClose });
   const { realm, scene, camera, renderer } = view;
   const town = realm.startTown?.();
   const start = town ? [town.x, town.z] : [START[0], START[1]];
@@ -39,7 +39,8 @@ export async function createWorld({ canvas, seed, D, quality = null, treeEdits =
 
   /** Oathwild's render modules ask the view for these (render/actors.js, fx.js, spell-look.js). */
   const ov = {
-    scene, camera, renderer, sun: null,
+    // (C2: the sun casts real shadows — Oathwild's actors put the bodies near you into its map: render/actors.js)
+    scene, camera, renderer, sun: view.shadows?.on ? view.sky.sun : null,
     warm(obj = scene, opts = {}) { return warmShaders(renderer, obj, { camera, scene, into: ['screen'], ...opts }); },
     shakeOffset: new THREE.Vector3(),
   };

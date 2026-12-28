@@ -1,0 +1,55 @@
+{
+ "when": "2026-12-28T16:01:25.567Z",
+ "seed": "4242",
+ "results": [
+  {
+   "name": "a blight-warren entrance stands in the wilds",
+   "ok": true,
+   "detail": "{\"id\":\"dg-deepwood-x0\",\"ring\":\"deepwood\",\"name\":\"The Blight Warren\"}"
+  },
+  {
+   "name": "blight-warren: its boss fights its own way (pods shield it)",
+   "ok": true,
+   "detail": "{\"id\":\"m11\",\"kind\":\"rotMother\",\"phase\":1,\"name\":\"The Rot Mother\",\"aloft\":false,\"seen\":true,\"over\":false,\"adds\":0,\"lanes\":0,\"lanesMade\":0,\"pods\":3,\"pulses\":0,\"waves\":0,\"marks\":0}"
+  },
+  {
+   "name": "the Rot Mother cannot be hurt while her pods stand",
+   "ok": true,
+   "detail": "{\"hp0\":1000018785,\"hp1\":1000018785,\"alive\":true,\"bar\":\"The Rot Mother\\nThe Rot Mother · shielded (3 pods)\"}"
+  },
+  {
+   "name": "her pods down: the shield falls",
+   "ok": true,
+   "detail": "{\"id\":\"m11\",\"kind\":\"rotMother\",\"phase\":1,\"name\":\"The Rot Mother\",\"aloft\":false,\"seen\":true,\"over\":false,\"adds\":0,\"lanes\":0,\"lanesMade\":0,\"pods\":0,\"pulses\":0,\"waves\":0,\"marks\":0}"
+  },
+  {
+   "name": "a drowned-vault entrance stands in the wilds",
+   "ok": true,
+   "detail": "{\"id\":\"dg-highcold-x0\",\"ring\":\"highcold\",\"name\":\"The Drowned Vault\"}"
+  },
+  {
+   "name": "drowned-vault: its boss fights its own way (waves run out from it)",
+   "ok": true,
+   "detail": "{\"id\":\"m48\",\"kind\":\"drownedWarden\",\"phase\":1,\"name\":\"The tide comes in\",\"aloft\":false,\"seen\":true,\"over\":false,\"adds\":0,\"lanes\":0,\"lanesMade\":0,\"pods\":0,\"pulses\":0,\"waves\":2,\"marks\":0}"
+  },
+  {
+   "name": "a salt-tomb entrance stands in the wilds",
+   "ok": true,
+   "detail": "{\"id\":\"dg-saltbarrens-0\",\"ring\":\"saltbarrens\",\"name\":\"The Salt Tomb\"}"
+  },
+  {
+   "name": "no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0 console errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "numbers": {
+  "loadSeconds": 40.5
+ },
+ "errors": []
+}

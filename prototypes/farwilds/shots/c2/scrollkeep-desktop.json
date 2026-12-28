@@ -1,0 +1,95 @@
+{
+ "when": "2026-12-28T16:56:12.345Z",
+ "results": [
+  {
+   "name": "forge: pick a recipe: tap an option, the scroll holds",
+   "ok": true,
+   "detail": {
+    "tapped": "<button type=\"button\" class=\"fw-recipe\" data-recipe=\"dagger\"><span class=\"ik ik-",
+    "before": [
+     {
+      "cls": "fw-recipes",
+      "top": 155,
+      "left": 0
+     }
+    ],
+    "now": [
+     {
+      "cls": "fw-recipes",
+      "top": 155,
+      "left": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "materials: tap an option, the scroll holds",
+   "ok": true,
+   "detail": {
+    "tapped": "<button type=\"button\" aria-pressed=\"false\" data-pick=\"mana\"><svg class=\"fw-ico\" ",
+    "before": [
+     {
+      "cls": "uk-win-body",
+      "top": 243,
+      "left": 0
+     }
+    ],
+    "now": [
+     {
+      "cls": "uk-win-body",
+      "top": 243,
+      "left": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "season: claim a reward: tap an option, the scroll holds",
+   "ok": true,
+   "detail": {
+    "tapped": "<button type=\"button\" class=\"fw-btn fw-small fw-main\" data-claim=\"2\">Claim</butt",
+    "before": [
+     {
+      "cls": "uk-win-body",
+      "top": 174,
+      "left": 0
+     }
+    ],
+    "now": [
+     {
+      "cls": "uk-win-body",
+      "top": 174,
+      "left": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "graphics: flip a switch: tap an option, the scroll holds",
+   "ok": true,
+   "detail": {
+    "tapped": "<button type=\"button\" data-g=\"debris\" data-v=\"true\" aria-pressed=\"true\">On</butt",
+    "before": [
+     {
+      "cls": "uk-win-body",
+      "top": 568,
+      "left": 0
+     }
+    ],
+    "now": [
+     {
+      "cls": "uk-win-body",
+      "top": 568,
+      "left": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "0 page errors",
+   "ok": true,
+   "detail": []
+  }
+ ],
+ "errors": []
+}

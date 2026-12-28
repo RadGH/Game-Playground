@@ -9,7 +9,7 @@
 //   P.frame(dt)   P.act(name, phase, extra)   P.prepare(say)   P.begin()   P.state()   P.gearChanged()   P.dispose()
 //   F3: P.setPlace(place | null) — a dungeon (js/client/dungeon.js) is the ground instead of the realm; P.elites (auras,
 //   Far Wilds' own properties), P.bosses (boss fights: js/client/boss.js), P.adopt(units, packId, home), P.spotNear(x, z)
-import { createWorld as createSim, addPlayer, step as simStep, refreshPlayer, respawnPlayer, castRefusal } from '../../../oathwild/js/rules/combat.js';
+import { createWorld as createSim, addPlayer, step as simStep, refreshPlayer, respawnPlayer, castRefusal, hit as simHit } from '../../../oathwild/js/rules/combat.js';
 import { castRow } from '../../../oathwild/js/rules/classes.js';
 import { spellRow, targetKind } from '../../../oathwild/js/rules/spells.js';
 import { applyAura } from '../../../oathwild/js/rules/auras.js';
@@ -31,6 +31,8 @@ import { createDrops } from './drops.js';
 import { createTravel } from './travel.js';
 import { createEliteFx } from './elites.js';
 import { createBossFights } from './boss.js';
+import { createBehaviours } from './behave.js';
+import { createBlobs } from './blobs.js';
 import { makeElite, eliteLoot } from '../rules/elites.js';
 import { nightBoost } from '../rules/sky.js';
 import * as THREE from 'three';
@@ -161,7 +163,12 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     if (!u) return null;
     if (m.name) { u.name = m.name; u.baseName = m.name; }      // (C1: an elite of a named variant keeps the variant's name)
     if (m.recolour) u.fwRecolour = m.recolour;
+    // C2: a monster that fights its own way (data/behave.json: charger, burrower, flier, caster, swarmer)
+    if (m.kind) BH.add(u, m.kind);
+    // C2: inside a corruption front every member is blighted (stronger, more XP; js/rules/corruption.js)
+    if (m.blight && D.corruption) { const Bl = D.corruption.blight; u.maxHp = u.hp = Math.round(u.maxHp * Bl.hp); u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * Bl.dmg))); if (u.xp) u.xp = Math.round(u.xp * Bl.xp); u.fwBlight = true; if (!m.name) { u.name = `${Bl.prefix} ${u.name}`; u.baseName = u.name; } }
     if (m.elite) makeElite(world, D, u, m.elite);
+    if (u.xp && app.seasons) u.xp = Math.round(u.xp * app.seasons.mod('xp'));      // C2: the season's XP
     if (p.night) { const NB = nightBoost(D, true); u.maxHp = u.hp = Math.round(u.maxHp * NB.hp); u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * NB.dmg))); u.fwNight = true; }
     const w = sky?.weatherOf?.(p.ring);
     const sight = (w?.sight ?? 1) * (p.night ? nightBoost(D, true).sight : 1);
@@ -172,7 +179,8 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     if (G) return;                     // in a dungeon: its own monsters (js/client/dungeon.js)
     const now = Date.now();
     let awake = 0; for (const u of world.units.values()) if (u.kind === 'monster') awake++;
-    const sky = app.sky?.packSky() || null;
+    // (C2: the corruption fronts: a pack inside one is blighted — js/client/corruption.js)
+    const sky = { ...(app.sky?.packSky() || {}), frontAt: app.fronts?.at || null, season: app.seasons?.theme || null, packBonus: app.seasons?.mod('packs') || 0 };
     for (const p of packsNear(D, T, app.seed, hero.x, hero.z, T.spawnRadius, start, sky)) {
       if (S.packs.has(p.id)) continue;
       if (S.cleared[p.id] && now - S.cleared[p.id] < T.respawnSeconds * 1000) continue;
@@ -256,7 +264,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
         const p = posOf(e.to);
         const target = S.units.get(e.to);
         // F3: a dragon up on its perch cannot be touched (its health is held: js/client/boss.js)
-        if (BF.untouchable(e.to)) { if (p && e.from === HERO && performance.now() - (S.reachSaid || 0) > 900) { S.reachSaid = performance.now(); app.hud.number(p[0], p[1] + 2 + BF.aloft(e.to), p[2], 'Out of reach', 'block'); } break; }
+        if (untouch(e.to)) { if (p && e.from === HERO && performance.now() - (S.reachSaid || 0) > 900) { S.reachSaid = performance.now(); app.hud.number(p[0], p[1] + 2 + aloftOf(e.to), p[2], 'Out of reach', 'block'); } break; }
         EF.hit(e);
         IM.hit(e, e.spell ? rowOf(e.spell, e.from) : null);
         chainLook(e);
@@ -268,12 +276,21 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
         const lk = look.hit(e) || { scale: 1 };
         if (p && e.spell) { const a = [p[0], p[1] + 1.1, p[2]]; fx.impact(a, e.spell, e.element, 1.2, lk); fx.noteHit(a, e.spell); }
         else if (p && e.vis) fx.impact([p[0], p[1] + 1.1, p[2]], fx.kit ? fx.kit.visualFor(null, { kind: 'bolt', element: e.element }) : null, e.element, 0.7);
+        // (C2, owner 12-28 "no effects": a weapon blow had no flash of its own) a weapon hit sparks where it lands, bigger on a crit
+        else if (p && (e.from === HERO || e.to === HERO)) fx.impact([p[0], p[1] + 1.1, p[2]], null, e.element || 'physical', e.crit ? 1.15 : 0.75);
         if (e.to === HERO) { charge.hurt(); app.hud.hurt(); sfx(e.crit ? 'melee.crit' : 'melee.hit'); }
         else if (e.from === HERO) { charge.hit(); if (target?.hostile) S.target = e.to; sfx(e.crit ? 'melee.crit' : e.spell ? `spell.${e.element === 'ice' ? 'ice' : e.element || 'physical'}.impact` : 'melee.hit'); }
         break;
       }
       case 'tick': { const p = posOf(e.to); if (p && (e.to === HERO || S.units.get(e.to)?.hostile)) app.hud.number(p[0], p[1] + 1.4, p[2], String(Math.round(e.amount)), 'tick'); break; }
-      case 'heal': { const p = posOf(e.to); if (p && e.amount > 0 && e.to === HERO) { app.hud.number(p[0], p[1] + 1.6, p[2], `+${Math.round(e.amount)}`, 'heal'); sfx('heal'); } break; }
+      case 'heal': {
+        const p = posOf(e.to); if (p && e.amount > 0 && e.to === HERO) { app.hud.number(p[0], p[1] + 1.6, p[2], `+${Math.round(e.amount)}`, 'heal'); sfx('heal'); }
+        // (C2, owner 12-28 "no effects": a heal showed only its number) a spell's heal glows on the body it mends (at most
+        // one a body every 0.7 s: a heal over time does not flicker)
+        const tH = performance.now(), hk = `h${e.to}`;
+        if (p && e.amount > 0 && e.spell && tH - (refusedAt.get(hk) || 0) > 700 && !S.units.get(e.to)?.hostile) { refusedAt.set(hk, tH); const el = rowOf(e.spell, e.from)?.element || 'holy'; fx.impact([p[0], p[1] + 1, p[2]], e.spell, el, 1.15); fx.ground([p[0], p[1], p[2]], e.spell, el, 1.8, 1.2); }
+        break;
+      }
       case 'attack': if (!e.off) look.attack(e); if (e.who === HERO) sfx('wand.bolt'); break;
       case 'miss': { const p = posOf(e.to || e.who); if (p && e.to && (e.who === HERO || e.to === HERO)) app.hud.number(p[0], p[1] + 1.6, p[2], e.dodged ? 'Dodged' : 'Miss', 'miss'); if (e.who === HERO) sfx('melee.swing'); break; }
       case 'swing': { const u = S.units.get(e.who), a = actors.get(e.who), t = performance.now() / 1000; if (!u) break; if (a) { a.swingContact = e.hitIn || null; a.swingHand = e.hand || null; } if (t - (u.swungAt || 0) > 0.2) { u.swungAt = u.actedAt = t; a?.act('attack'); } break; }
@@ -344,6 +361,9 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       const piece = setDrop(rules, D, { ring, kind: set.kind || 'normal', tier: set.tier || 0, level: o.level, rng: world.rng });
       if (piece) { drops.add({ item: piece }, { x: p.x + (world.rng() - 0.5) * 1.2, z: p.z + (world.rng() - 0.5) * 1.2 }); app.onSetDrop?.(piece); }
     }
+    // C2: the season's extra loot (a share of a roll) and gold
+    const sl = app.seasons?.mod('loot') || 0; if (sl > 0) n += Math.floor(sl) + (world.rng() < sl % 1 ? 1 : 0);
+    goldK *= app.seasons?.mod('gold') || 1;
     for (let k = 0; k < n; k++) {
       const r = rollLoot(rules, char, { ...o, rng: world.rng });
       gold += r.gold;
@@ -364,10 +384,11 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     const vis = L.dodge.look && fx.kit ? L.dodge.look : null;
     const a = actors.get(HERO);
     if (st === 'blink' || st === 'shadowstep') {
-      // gone at once, back at the end: a burst where you were and where you arrive
+      // (owner 12-28: "dodging character goes invisible for a sec") the body never hides: a flash where you were, one
+      // where you land, and the body dashes across between them (the roll's own move) — the blink reads by its flashes
       fx.impact(from, vis, el, 1.1);
+      a?.lunge?.({ seconds: e.seconds || 0.25, delay: 0 });
       setTimeout(() => fx.impact([hero.x, heightAt(hero.x, hero.z) + 1, hero.z], vis, el, 1.1), (e.seconds || 0.25) * 900);
-      if (a?.root) { a.root.visible = false; setTimeout(() => { if (a.root) a.root.visible = true; }, (e.seconds || 0.25) * 900); }
     } else if (st === 'charge') {
       a?.lunge?.({ seconds: e.seconds || 0.3, delay: 0 });
       fx.impact(to, vis, el, 0.9);
@@ -399,7 +420,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
   function nearestFoe(r, dir = null) {
     let best = null, bd = Infinity;
     for (const u of world.units.values()) {
-      if (u.kind !== 'monster' || !u.alive || u.temper === 'skittish' || BF.untouchable(u.id)) continue;
+      if (u.kind !== 'monster' || !u.alive || u.temper === 'skittish' || untouch(u.id)) continue;
       const dx = u.x - hero.x, dz = u.z - hero.z, d = Math.hypot(dx, dz);
       if (d > r) continue;
       const ahead = dir ? (dx * dir.x + dz * dir.z) / (d || 1) : 0;
@@ -596,7 +617,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       if (me) { u.swimming = !!s.swim; if (s.blocked) S.wallAt = world.t; TR?.afterGround(b, s); }
     }
     TR?.step(STEP);
-    BF.step(); EF.step(); G?.step?.(STEP);
+    BF.step(); BH.step(); EF.step(); G?.step?.(STEP);
     stepFlee();
     syncUnits(false, false);
     for (const e of events) { try { onEvent(e); } catch (err) { console.warn('[farwilds] event', e.t, err); } }
@@ -630,7 +651,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     const k = app.paused ? 1 : acc / STEP;
     const nowS = now();
     for (const u of S.units.values()) {
-      u.x = u.ox + (u.sx - u.ox) * k; u.z = u.oz + (u.sz - u.oz) * k; u.y = heightAt(u.x, u.z) + BF.aloft(u.id);
+      u.x = u.ox + (u.sx - u.ox) * k; u.z = u.oz + (u.sz - u.oz) * k; u.y = heightAt(u.x, u.z) + aloftOf(u.id);
       if (u.id === HERO && TR) { const ty = TR.drawY(k); if (ty != null) u.y = ty; }
       const sp = Math.hypot(u.sx - u.ox, u.sz - u.oz) / STEP; u.speed += (sp - u.speed) * Math.min(1, dt * 10);
       const a = actors.get(u.id); if (!a) continue;
@@ -650,6 +671,10 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       if (u.id === HERO && TR?.holdsMove()) TR.pose(a, dt);
       else { actors.moveClip(a, u.speed); if (u.id === HERO) TR?.pose(a, dt); }
     }
+    // C2: a soft contact shadow under every body (js/client/blobs.js)
+    blobList.length = 0;
+    for (const u of S.units.values()) { const a = actors.get(u.id); if (!a?.root?.visible && u.id !== HERO) continue; const lift = aloftOf(u.id); blobList.push({ x: u.x, z: u.z, y: u.y - lift, r: Math.max(0.35, (a?.height || 1.8) * (a?.baseScale || 1) * 0.26), lift }); }
+    blobs.update(blobList);
     updateMarks();
     updateAim();
     if (!G) pushGrass();
@@ -670,11 +695,12 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     const wdt0 = look.update(dt), wdt = (app.settings.gfx?.hitStop === false ? dt : wdt0) * slowK;
     actors.update(wdt); moves.update(wdt);
     BF.post(dt);      // F4: a dragon in the air beats its wings (after its clip is posed)
+    BH.post(dt);      // C2: burrowers hidden underground, fliers bobbing
     if (fx.kit) { fx.kit.shakeOn = app.settings.shake !== false && app.settings.gfx?.shake !== false; if (fx.kit.shakeOffset) ov.shakeOffset.copy(fx.kit.shakeOffset); }
     fx.update(wdt);
     drops.update(dt, me, cam.project);
     TR?.frame(dt, k, cam.project);
-    app.hud.plates(S, { project: cam.project, actors, hero: me, lift: BF.aloft });
+    app.hud.plates(S, { project: cam.project, actors, hero: me, lift: aloftOf });
     if (G) G.render(dt); else W.frame(dt);
   }
 
@@ -733,10 +759,17 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
   }
 
   // ------------------------------------------------------------------ F3: elites, boss fights, places
-  const PX = { get S() { return S; }, world, hero, actors, fx, STEP, heightAt, spotNear, adopt, get place() { return G; }, get loadout() { return L; } };
+  const PX = { get S() { return S; }, world, hero, actors, fx, STEP, heightAt, spotNear, adopt, get place() { return G; }, get loadout() { return L; },
+    /** C2: a move checked against the ground (the realm's, or a dungeon's grid) — for the monsters that charge and burrow */
+    settle: (b, n, r = 0.5) => (G ? G.settle(b, n, { body: r }) : W.settle(b, n, { r, monster: true })) };
   const EF = createEliteFx({ app, P: PX, scene: ov.scene });
   const IM = createImpacts({ app, P: PX, THREE, scene: ov.scene, heightAt });
   const BF = createBossFights({ app, P: PX, ground: (x, z) => heightAt(x, z), water: (x, z) => (G ? null : W.water(x, z)) });
+  const BH = createBehaviours({ app, P: PX });
+  const blobs = createBlobs({ THREE, scene: ov.scene }), blobList = [];
+  /** C2: drawn height and out-of-reach, for a dragon on its perch and for the fliers and burrowers */
+  function aloftOf(id) { return BF.aloft(id) + BH.aloft(id); }
+  function untouch(id) { return BF.untouchable(id) || BH.untouchable(id); }
   /** Monsters that belong to a fight (a boss's adds, a split elite's halves) join a pack: they sleep and count with it. */
   function adoptOne(u, packId) {
     if (!u) return;
@@ -754,7 +787,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
    */
   function setPlace(place, at) {
     for (const u of [...world.units.values()]) if (u.kind === 'monster') world.units.delete(u.id);
-    S.packs.clear(); BF.clear(); IM.clear();
+    S.packs.clear(); BF.clear(); BH.clear(); IM.clear();
     // loot left lying in a dungeon stays there (it is far from the land's spots; the land's waits for you outside)
     if (!place && G) for (const d of drops.list()) if (Math.hypot(d.x - at[0], d.z - at[1]) > 1500) drops.take(d.id);
     for (const t of tells.values()) t.h?.stop(); tells.clear(); for (const p of pools.values()) p.h?.stop(); pools.clear();
@@ -813,7 +846,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     setVariants(map) { Object.assign(VARS, map); parts?.refresh(); },
     spawnSpecial, travelTo, classChanged,
     // F3
-    elites: EF, bosses: BF, impacts: IM,
+    elites: EF, bosses: BF, impacts: IM, behave: BH,
     /** F5: the gathering system (js/client/gather.js sets it) and the swiftness draught */
     get gather() { return GA; }, set gather(g) { GA = g; }, swift(k, seconds) { S.swift = { k, until: world.t + seconds }; }, get parts() { return parts; }, setPlace, adopt, adoptOne, spotNear, rollInto, spawnMember, heightAt, STEP, get place() { return G; },
     /** XP from outside a fight (a bounty): every level it earns is taken at once, with its moment. */
@@ -828,6 +861,11 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
         elites: [...world.units.values()].filter(u => u.fwProps).map(u => ({ id: u.id, name: u.name, props: u.fwProps, level: u.level })), bosses: BF.state(), inside: !!G,
       };
     },
+    /** C2, tests and the game eye: cast a spell the hero knows at a spot (as the Skill button would) */
+    castNow(spell, x, z) { IN.casts.push({ spell, at: [x, heightAt(x, z), z] }); },
+    /** C2, tests and the game eye: a blow from the hero big enough to finish a monster (its death goes through the sim);
+     *  keep: a huge blow on its health as it is (a shield's padding holds). */
+    smite(id, { keep = false } = {}) { const u = world.units.get(id); if (!u || !u.alive) return false; if (!keep) u.hp = Math.min(u.hp, 1); simHit(world, hero, u, { mult: 1e4, element: 'physical', applies: [] }, { basic: true }); return true; },
     /** For tests and the game eye: stand the hero somewhere (and the camera with it). */
     teleport(x, z) { hero.x = x; hero.z = z; for (const s of S.units.values()) if (s.id === HERO) { s.ox = s.sx = x; s.oz = s.sz = z; } W.follow(x, z, 0); },
     dispose() {

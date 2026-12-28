@@ -1061,33 +1061,37 @@
    ],
    "relief": {
     "kind": "rolling",
-    "amp": 12,
-    "wave": 1800,
-    "fine": 1
+    "amp": 18,
+    "wave": 1400,
+    "fine": 2
    },
    "erosion": 0.3,
    "rain": 0.05,
-   "rock": "sandstone",
+   "rock": "limestone",
    "bands": [
     {
      "below": 3,
-     "biome": "beach"
+     "biome": "salt_pan"
     },
     {
      "below": 900,
      "cover": [
       [
-       "salt_flat",
-       0.6
+       "salt_pan",
+       0.45
       ],
       [
-       "petrified_forest",
-       0.4
+       "salt_stone_forest",
+       0.35
+      ],
+      [
+       "salt_dunes",
+       0.2
       ]
      ]
     },
     {
-     "biome": "petrified_forest"
+     "biome": "salt_stone_forest"
     }
    ],
    "river": {
@@ -1100,7 +1104,8 @@
     "salt",
     "stone",
     "sand"
-   ]
+   ],
+   "_c2": "Far Wilds C2: own Realm Kit biomes (salt pan, salt stone forest, salt dunes) instead of the bare salt flat; a little more relief (dunes and ridges)."
   },
   "gloamwood": {
    "label": "Gloamwood",
@@ -1134,31 +1139,31 @@
    "bands": [
     {
      "below": 3,
-     "biome": "beach"
+     "biome": "gloam_marsh"
     },
     {
      "below": 24,
-     "biome": "haunted_marsh"
+     "biome": "gloam_marsh"
     },
     {
      "below": 1000,
      "cover": [
       [
-       "blighted_wood",
+       "gloam_wood",
        0.5
       ],
       [
-       "gloom_hills",
+       "gloam_hills",
        0.35
       ],
       [
-       "haunted_marsh",
+       "gloam_marsh",
        0.15
       ]
      ]
     },
     {
-     "biome": "gloom_hills"
+     "biome": "gloam_hills"
     }
    ],
    "river": {
@@ -1171,7 +1176,8 @@
     "wood",
     "iron",
     "water"
-   ]
+   ],
+   "_c2": "Far Wilds C2: own Realm Kit biomes (gloam wood, gloam hills, gloam marsh) with the Tree Kit blight oak, blight snag and gloom willow and grey-violet grass."
   }
  }
 }

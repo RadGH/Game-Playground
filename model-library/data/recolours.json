@@ -617,6 +617,174 @@
     "val": 1.1
    },
    "from": "deepmark:crown_star"
+  },
+  "crag-boar": {
+   "name": "Crag Boar",
+   "monster": "bristleback",
+   "recolour": {
+    "hue": "#a8502a",
+    "mix": 0.55,
+    "sat": 1,
+    "val": 0.9,
+    "lift": 0.08
+   },
+   "from": "farwilds:c2"
+  },
+  "frost-bat": {
+   "name": "Frost Bat",
+   "monster": "cave_bat",
+   "recolour": {
+    "hue": "#8fc8ff",
+    "mix": 0.7,
+    "sat": 0.6,
+    "val": 1.15,
+    "lift": 0.1
+   },
+   "from": "farwilds:c2"
+  },
+  "salt-mole": {
+   "name": "Salt Mole",
+   "monster": "barn_rat",
+   "recolour": {
+    "hue": "#e8dcc0",
+    "mix": 0.75,
+    "sat": 0.35,
+    "val": 1.35,
+    "lift": 0.12
+   },
+   "from": "farwilds:c2"
+  },
+  "salt-mite": {
+   "name": "Salt Mite",
+   "monster": "barn_rat",
+   "recolour": {
+    "hue": "#f4ecd8",
+    "mix": 0.85,
+    "sat": 0.25,
+    "val": 1.45,
+    "lift": 0.14
+   },
+   "from": "farwilds:c2"
+  },
+  "cinder-boar": {
+   "name": "Cinder Boar",
+   "monster": "bristleback",
+   "recolour": {
+    "hue": "#3a2a26",
+    "mix": 0.75,
+    "sat": 0.6,
+    "val": 0.6,
+    "lift": 0.08
+   },
+   "from": "farwilds:c2"
+  },
+  "cinder-caller": {
+   "name": "Cinder Caller",
+   "monster": "goblin_shaman",
+   "recolour": {
+    "hue": "#d0501e",
+    "mix": 0.65,
+    "sat": 1.1,
+    "val": 0.85,
+    "lift": 0.1
+   },
+   "from": "farwilds:c2"
+  },
+  "root-stalker": {
+   "name": "Root Stalker",
+   "monster": "thornling",
+   "recolour": {
+    "hue": "#5a3a7a",
+    "mix": 0.7,
+    "sat": 0.8,
+    "val": 0.8,
+    "lift": 0.14
+   },
+   "from": "farwilds:c2"
+  },
+  "hollow-seer": {
+   "name": "Hollow Seer",
+   "monster": "marsh_hag",
+   "recolour": {
+    "hue": "#8a5ad8",
+    "mix": 0.75,
+    "sat": 0.9,
+    "val": 0.9,
+    "lift": 0.14
+   },
+   "from": "farwilds:c2"
+  },
+  "gloom-bat": {
+   "name": "Gloom Bat",
+   "monster": "cave_bat",
+   "recolour": {
+    "hue": "#6a3aa8",
+    "mix": 0.8,
+    "sat": 0.9,
+    "val": 0.8,
+    "lift": 0.16
+   },
+   "from": "farwilds:c2"
+  },
+  "blight-heart": {
+   "name": "Blight Heart",
+   "monster": "earth_elemental",
+   "recolour": {
+    "hue": "#9a40ff",
+    "mix": 0.85,
+    "sat": 1.1,
+    "val": 0.75,
+    "lift": 0.2
+   },
+   "from": "farwilds:c2"
+  },
+  "rot-mother": {
+   "name": "The Rot Mother",
+   "monster": "marsh_hag",
+   "recolour": {
+    "hue": "#7ac040",
+    "mix": 0.7,
+    "sat": 0.9,
+    "val": 0.8,
+    "lift": 0.14
+   },
+   "from": "farwilds:c2"
+  },
+  "blight-pod": {
+   "name": "Blight Pod",
+   "monster": "thornling",
+   "recolour": {
+    "hue": "#9ad040",
+    "mix": 0.8,
+    "sat": 1.1,
+    "val": 1,
+    "lift": 0.16
+   },
+   "from": "farwilds:c2"
+  },
+  "drowned-warden": {
+   "name": "The Drowned Warden",
+   "monster": "drowned_lord",
+   "recolour": {
+    "hue": "#2a9a9a",
+    "mix": 0.65,
+    "sat": 0.9,
+    "val": 0.9,
+    "lift": 0.12
+   },
+   "from": "farwilds:c2"
+  },
+  "tide-drowned": {
+   "name": "Tide Drowned",
+   "monster": "drowned_brute",
+   "recolour": {
+    "hue": "#3aa8a0",
+    "mix": 0.6,
+    "sat": 0.8,
+    "val": 0.9,
+    "lift": 0.1
+   },
+   "from": "farwilds:c2"
   }
  }
 }

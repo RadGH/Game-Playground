@@ -17,7 +17,7 @@
 // reach (small things 50–90 m, stones 90–150 m, boulders 170–240 m — never past where the ground starts to slide to a
 // coarser piece). Low (phones): the Biome Kit's lighter cover layers and half the small things (js/detail.js).
 import { note } from './lagnote.js';
-import { DETAIL_TILE, ITEM, PROP_KINDS, STONES, COVER_MIXES } from './detail.js';
+import { DETAIL_TILE, ITEM, PROP_KINDS, STONES, COVER_MIXES, COVER_TONE } from './detail.js';
 
 const Q = {
   low: { N: 6, step: 4, small: 50, mid: 90, big: 170, lod: 2 },
@@ -45,9 +45,12 @@ export async function createDetail({ THREE, scene, renderer, realm, pool, qualit
   const uWin = new THREE.Vector4(0, 0, -1, -1), uGrid = new THREE.Vector2(T.step, TS);
   const site = {
     key: 'realm-' + T.step,
-    uniforms: { tRkH: { value: tH }, tRkM: { value: tM }, uRkWin: { value: uWin }, uRkGrid: { value: uGrid } },
+    uniforms: { tRkH: { value: tH }, tRkM: { value: tM }, uRkWin: { value: uWin }, uRkGrid: { value: uGrid },
+      // (Far Wilds C2) the ground zones (js/groundmat.js setZones): the same uniforms, so the plants thin out where the land is recoloured
+      uZA: look?.uniforms?.uZA || { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, uZB: look?.uniforms?.uZB || { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, uZD: look?.uniforms?.uZD || { value: [0, 1, 2, 3].map(() => new THREE.Vector4(1, 0, 40, 0)) }, uZN: look?.uniforms?.uZN || { value: 0 } },
     glsl: /* glsl */`
       uniform sampler2D tRkH, tRkM; uniform vec4 uRkWin; uniform vec2 uRkGrid;
+      uniform vec4 uZA[4]; uniform vec4 uZB[4]; uniform vec4 uZD[4]; uniform float uZN;
       // the drawn ground: the lattice heights split along the same diagonal as the ground pieces
       float gcHeight(vec2 xz) {
         vec2 g = xz / uRkGrid.x, c = floor(g), f = g - c;
@@ -62,12 +65,15 @@ export async function createDetail({ THREE, scene, renderer, realm, pool, qualit
         vec2 g = xz / uRkGrid.x;
         vec4 m = textureLod(tRkM, (g + 0.5) / uRkGrid.y, 0.0);
         dens = m.r * inside; dry = m.g;
+        // C2: inside a ground zone (a corruption front, the black ash) the plants die back to a few
+        for (int i = 0; i < 4; i++) { if (float(i) >= uZN) break; float zd = length(xz - uZA[i].xy); float zk = (uZA[i].z > 0.0 ? smoothstep(uZA[i].z - uZD[i].x, uZA[i].z, zd) : 1.0) * (1.0 - smoothstep(uZA[i].w - uZD[i].x, uZA[i].w, zd)); dens *= 1.0 - 0.85 * zk * uZB[i].a; }
         // the plant mix: the nearest lattice point, jittered ~1.5 m so biome borders interleave
         vec2 jg = g + (vec2(rnd, fract(rnd * 7.13)) - 0.5) * (3.0 / uRkGrid.x);
         return floor(texelFetch(tRkM, ivec2(mod(floor(jg + 0.5), uRkGrid.y)), 0).b * 255.0 + 0.5);
       }`,
   };
-  const rows = COVER_MIXES.map(m => ({ mix: GC.mixes[m], tone: [1, 1, 1], dens: 1 }));
+  // (Far Wilds C2: a mix may carry a tone in data/biomes.json coverTone — the gloom mix grey-violet)
+  const rows = COVER_MIXES.map(m => ({ mix: GC.mixes[m], tone: COVER_TONE[m] || [1, 1, 1], dens: 1 }));
   const cover = createGroundCover({ quality, wind, rows, site, name: 'realm ground cover', shadows });
   group.add(cover.group);
   stats.cover = cover.stats;
@@ -76,7 +82,7 @@ export async function createDetail({ THREE, scene, renderer, realm, pool, qualit
     const U = look.uniforms;
     U.uGcMask.value = tM; U.uGcGrid.value.copy(uGrid); U.uGcWin.value = uWin;
     U.uGcInfo.value.set(1, reach, nearR, 0.6);
-    COVER_MIXES.forEach((m, i) => U.uGcCol.value[i].setRGB(...coverColor(GC.mixes[m])));
+    COVER_MIXES.forEach((m, i) => { const c = coverColor(GC.mixes[m]), t = COVER_TONE[m] || [1, 1, 1]; U.uGcCol.value[i].setRGB(c[0] * t[0], c[1] * t[1], c[2] * t[2]); });
   }
   const owner = new Array(N * N).fill(null);         // slot → tile key it holds ('' = held but not arrived)
   const filled = new Array(N * N).fill(false);

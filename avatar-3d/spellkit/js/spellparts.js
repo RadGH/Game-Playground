@@ -193,6 +193,8 @@ const asBurst = layers => layers.map(L => (L.type === 'emitter' || !L.type) && L
 const anchoredTravel = layers => layers.map(L => ({ ...L, at: 'missile' }));
 const anchoredBody = layers => layers.map(L => ({ ...L, at: L.at || 'body' }));
 
+/** A phone's lite looks: the donor's pieces × LITE_DONOR, the parts laid on it × LITE_EXTRA (their extra lights dropped). */
+export const LITE_DONOR = 0.85, LITE_EXTRA = 0.6;
 /** Emitters' pieces × k (bursts, rates, caps); lights dropped unless `lights` (a phone's lite looks). */
 function thinBy(layers, k, lights = false) { return layers.filter(L => lights || L.type !== 'light').map(L => ((L.type || 'emitter') === 'emitter' ? { ...L, ...(L.burst ? { burst: Math.max(2, Math.round(L.burst * k)) } : {}), ...(L.rate ? { rate: Math.max(2, Math.round(L.rate * k)) } : {}), ...(L.max ? { max: Math.max(2, Math.round(L.max * k)) } : {}) } : L)); }
 
@@ -220,8 +222,10 @@ export function composeLook(p, { visuals, lib, lite = false }) {
   const donor = resolved(visuals, donorId) || resolved(visuals, 'bolt_generic');
   const def = clone(donor);
   delete def.ref; delete def.ghost; delete def.aim; delete def.palette;
-  // lite: the donor's own pieces at 0.6 too (a phone's CPU moves every particle; measured in a Far Wilds fight)
-  if (lite) for (const ph of ['windup', 'release', 'travel', 'impact', 'point', 'area', 'linger', 'aura']) { const P0 = def[ph]; if (Array.isArray(P0)) def[ph] = thinBy(P0, 0.6, true); else if (P0?.layers) P0.layers = thinBy(P0.layers, 0.6, true); }
+  // lite: the donor's own pieces at LITE_DONOR (a phone's CPU moves every particle; measured in a Far Wilds fight). (C2,
+  // owner 12-28 "the spells have basically no effects": 0.6 / 0.4 left a phone's spells thin once they drew again —
+  // now 0.85 / 0.6, the donor's lights kept)
+  if (lite) for (const ph of ['windup', 'release', 'travel', 'impact', 'point', 'area', 'linger', 'aura']) { const P0 = def[ph]; if (Array.isArray(P0)) def[ph] = thinBy(P0, LITE_DONOR, true); else if (P0?.layers) P0.layers = thinBy(P0.layers, LITE_DONOR, true); }
   const E = lib.elements[p.element] || lib.elements.arcane;
   def.school = E.school;
   def.label = `${lib.deliveries[p.delivery].label} · ${E.label} · ${p.size} · ${lib.impacts[p.impact]?.label || p.impact}`;
@@ -229,7 +233,7 @@ export function composeLook(p, { visuals, lib, lite = false }) {
   const isArea = def.kind === 'area';
   // lite (a phone): the layers laid on the donor are thinned — half the pieces, no extra lights — so a parts look costs
   // about what the donor alone did (measured: the phone frame of a fight, Far Wilds F4); the donor itself is unchanged
-  const thin = layers => (lite ? thinBy(layers, 0.4) : layers);
+  const thin = layers => (lite ? thinBy(layers, LITE_EXTRA) : layers);
   const add = (phase, layers) => { const L = listOf(def, phase); if (L && layers?.length) L.push(...clone(thin(layers))); };
   // the element's own motif on every phase the donor has
   add('windup', E.windup);

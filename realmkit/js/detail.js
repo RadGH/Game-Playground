@@ -26,7 +26,9 @@ import { BRAID_WATER } from './surface.js';
 import { editUnder } from './plant.js';
 import { treeId } from '../../treekit/js/edits.js';
 
-const OWN = (await loadJSON(new URL('../data/biomes.json', import.meta.url))).biomes;
+const OWN_ALL = await loadJSON(new URL('../data/biomes.json', import.meta.url)), OWN = OWN_ALL.biomes;
+/** A multiplier per ground-cover mix (data/biomes.json coverTone; Far Wilds C2: the gloom mix grey-violet). */
+export const COVER_TONE = Object.fromEntries(Object.entries(OWN_ALL.coverTone || {}).filter(([k, v]) => Array.isArray(v)));
 // R5 (owner 2026-12-11: "some rocks have much bigger collision than it seems"): each solid look's drawn reach band by
 // band (tools/measure-rockfit.mjs), so a collider is the part that shows above the ground, not the widest bulge of a
 // boulder sunk half into a slope

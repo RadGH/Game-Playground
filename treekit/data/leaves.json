@@ -48,6 +48,8 @@
     "acacia": { "label": "Acacia (feather leaves)", "shape": "feather", "n": 20, "len": [0.12, 0.16], "palette": [[118, 140, 66], [128, 150, 72], [104, 126, 58]], "seed": 821 },
     "bamboo": { "label": "Bamboo (long blades)", "shape": "lance", "n": 30, "len": [0.2, 0.27], "width": 0.17, "droop": 0.8, "palette": [[108, 160, 58], [124, 172, 66], [96, 148, 54]], "seed": 841 },
     "dry": { "label": "Dry scrub (olive-brown)", "shape": "oval", "n": 32, "len": [0.13, 0.18], "width": 0.5, "palette": [[136, 140, 70], [150, 146, 76], [120, 120, 62], [158, 136, 80]], "seed": 861 },
+    "blight": { "label": "Blight (fantasy: violet and plum leaves, dark between)", "shape": "maple", "n": 22, "len": [0.18, 0.24], "width": 0.58, "palette": [[118, 70, 150], [140, 88, 172], [96, 58, 128], [168, 112, 190]], "seed": 1201 },
+    "gloom": { "label": "Gloom (fantasy: pale lavender-grey, ghostly)", "shape": "oval", "n": 26, "len": [0.15, 0.2], "width": 0.5, "palette": [[176, 166, 204], [196, 188, 220], [150, 140, 184], [210, 204, 230]], "seed": 1211 },
     "berry": { "label": "Berry bush (red + blue berries)", "shape": "oval", "n": 30, "len": [0.13, 0.18], "width": 0.55, "palette": [[66, 112, 50], [78, 124, 56]], "berries": { "colors": [[186, 30, 52], [62, 52, 124], [150, 20, 40]], "n": 8, "bunch": 3, "size": [0.02, 0.026] }, "seed": 881 },
     "fruit": { "label": "Fruit you see in 3D (apple, green apple, pear, orange)", "painter": "fruit", "looks": [
       { "color": [204, 36, 32], "form": "round" }, { "color": [150, 196, 70], "form": "round" }, { "color": [208, 192, 80], "form": "pear" }, { "color": [242, 138, 28], "form": "round" }] },

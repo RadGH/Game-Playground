@@ -1,9 +1,9 @@
 # Eugene Drive (`prototypes/eugene/`)
 
-**Status:** E1–E4 done, tuning passes under way (2026-12-27): a loose, drivable Eugene, Oregon from real map data, built with the kits — the streets, junctions, signals, signs, bridges and freeways from OpenStreetMap, buildings on their real outlines, the river, rail lines with freight trains, traffic round you, grass and trees, day and night; drive the Drive Kit car or walk as a Tabard traveller; a map and an in-game Roadmap. Sandbox, not published.
+**Status:** E1–E4 and two tuning passes done (2026-12-27): a loose, drivable Eugene, Oregon from real map data, built with the kits — the streets, junctions, signals, signs, bridges and freeways from OpenStreetMap, buildings on their real outlines, the river, rail lines with freight trains, traffic round you, grass and trees, day and night; drive the Drive Kit car or walk as a Tabard traveller; a map and an in-game Roadmap. Sandbox, not published.
 **Play:** http://localhost:8401/prototypes/eugene/ (dev; LAN http://192.168.1.111:8401/prototypes/eugene/).
 **Next:** the open entries of the in-game **Roadmap** (`data/roadmap.json`, ☰ → Roadmap or the title screen): simplified interchanges (no added lanes at exits), landmarks to model, the West 11th junction hole, trains without signals or stations, traffic that does not see your car.
-**Parked:** nothing yet.
+**Parked:** traffic that sees your car; passenger trains and stations; modelled landmarks (all in the Roadmap).
 
 The owner (2026-12-27): *"Can you get map data and create a loose representation of Eugene and let me drive around and
 get out of the car. Give it several iterations to fine tune. I want to spawn near 5th & pearl and explore the river,
@@ -77,8 +77,11 @@ Checklist: `D:\playground\agent\eugene-checklist.md`. Docs: `D:\playground\docs\
 
 ## Tests
 
+- 2026-12-27: world 10/10, Road Kit 28/28 (incl. osm 6), Transit Kit 33/33, strict screen walk clean (13 screens × desktop + phone), game-lint clean, game-quality 32/32. Perf while driving from 5th & Pearl: desktop median 16.7 / p95 33 ms; phone-sized with the CPU 4× slower median 16.8 / p95 33 ms (a stand-in, not a real phone). Data 13.1 MB. Best pictures: `shots/best/`.
+
 - `node --test prototypes/eugene/tests/world.test.mjs` · `node --test roadkit/tests/osm.test.mjs`
-- `node prototypes/eugene/tests/look.mjs --tag=<name> [--only=spawn,…] [--phone=0]` → `shots/<tag>/` (heavy-job lock)
+- `node prototypes/eugene/tests/look.mjs --tag=<name> [--only=spawn,…] [--phone=0] [--desktop=0]` → `shots/<tag>/` (heavy-job lock; 24 spots incl. a perf step)
+- `node tools/walk-screens.mjs eugene --strict` (`tests/walk.mjs`)
 
 ## History
 

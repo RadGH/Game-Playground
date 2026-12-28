@@ -28,7 +28,7 @@ const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const NUM = ['cloud', 'precip', 'rain', 'snow', 'fog', 'wind', 'gust', 'wet', 'snowCover', 'lightning', 'tempC', 'humidity'];
 const COMPASS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
-const KIND_LABEL = { clear: 'Clear', cloudy: 'Cloudy', fog: 'Fog', rain: 'Rain', storm: 'Storm', snow: 'Snow' };
+const KIND_LABEL = { clear: 'Clear', cloudy: 'Cloudy', fog: 'Fog', rain: 'Rain', storm: 'Storm', snow: 'Snow', dust: 'Dust storm', blizzard: 'Blizzard', strange: 'Strange light' };
 
 export function createWeather3D({ THREE, scene, renderer, realm, quality = 'medium', sky, look, wind, water = null, clouds, seed = 1 }) {
   const W = realm.weather;

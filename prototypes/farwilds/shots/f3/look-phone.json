@@ -1,0 +1,235 @@
+{
+ "results": [
+  {
+   "name": "the clock runs while you play",
+   "ok": true,
+   "detail": "{\"c0\":1.1330999999999987,\"c1\":2.2496999999999865,\"hour\":9.02}"
+  },
+  {
+   "name": "the HUD shows the time and the weather",
+   "ok": true,
+   "detail": "9:00 am · Cloudy"
+  },
+  {
+   "name": "night: dark, the lantern lit, the town lights on",
+   "ok": true,
+   "detail": "{\"hour\":23.04,\"dark\":1,\"night\":true,\"weather\":\"cloudy\",\"realm\":\"cloudy\",\"fx\":null,\"lantern\":true,\"inside\":false,\"townLights\":1,\"windows\":68}"
+  },
+  {
+   "name": "night on the HUD: stronger monsters, better loot",
+   "ok": true,
+   "detail": "11:00 pm · Cloudy · Night: monsters +2 levels, better loot"
+  },
+  {
+   "name": "night packs: stronger (night monsters awake)",
+   "ok": true,
+   "detail": "[{\"lv\":8,\"night\":true},{\"lv\":8,\"night\":true}]"
+  },
+  {
+   "name": "weather rain in deepwood: drawn",
+   "ok": true,
+   "detail": "{\"s\":{\"hour\":11.08,\"dark\":0,\"night\":false,\"weather\":\"rain\",\"realm\":\"rain\",\"fx\":null,\"lantern\":true,\"inside\":false,\"townLights\":0,\"windows\":68},\"r\":\"deepwood\"}"
+  },
+  {
+   "name": "weather dust in redbreaks: drawn with its own dust",
+   "ok": true,
+   "detail": "{\"s\":{\"hour\":11.26,\"dark\":0,\"night\":false,\"weather\":\"dust\",\"realm\":\"dust\",\"fx\":\"dust\",\"lantern\":true,\"inside\":false,\"townLights\":0,\"windows\":68},\"r\":\"redbreaks\"}"
+  },
+  {
+   "name": "weather blizzard in highcold: drawn with its own blizzard",
+   "ok": true,
+   "detail": "{\"s\":{\"hour\":11.44,\"dark\":0,\"night\":false,\"weather\":\"blizzard\",\"realm\":\"blizzard\",\"fx\":\"blizzard\",\"lantern\":true,\"inside\":false,\"townLights\":0,\"windows\":68},\"r\":\"highcold\"}"
+  },
+  {
+   "name": "weather strange in farwilds: drawn with its own strange",
+   "ok": true,
+   "detail": "{\"s\":{\"hour\":11.51,\"dark\":0,\"night\":false,\"weather\":\"strange\",\"realm\":\"strange\",\"fx\":\"strange\",\"lantern\":true,\"inside\":false,\"townLights\":0,\"windows\":68},\"r\":\"farwilds\"}"
+  },
+  {
+   "name": "a blizzard sends out its own kinds (rime wolves, rime spirits, rime trolls)",
+   "ok": true,
+   "detail": "[\"Drowned Brute\",\"Marsh Hag\",\"Rime Wolf\",\"Rime Wolf\"]"
+  },
+  {
+   "name": "elites: named by their properties, Oathwild runs the fire ring",
+   "ok": true,
+   "detail": "{\"a\":{\"name\":\"Fiery Frozen Thorns Orc Grunt\",\"props\":[\"fiery\",\"frozen\",\"thorns\"],\"affixes\":[\"fire\"]},\"b\":{\"name\":\"Swift Splitting Goblin Warrior\",\"props\":[\"swift\",\"splitting\"]}}"
+  },
+  {
+   "name": "each property is on the plate (coloured chips) and an aura under it",
+   "ok": true,
+   "detail": "[\"Fiery\",\"Frozen\",\"Thorns\",\"Swift\",\"Splitting\"]"
+  },
+  {
+   "name": "Thorns sends blows back and Frozen chills you",
+   "ok": true,
+   "detail": "{\"hp0\":99815,\"hp\":99512,\"chill\":true,\"nums\":[\"Chilled\"]}"
+  },
+  {
+   "name": "Splitting: it breaks into two smaller ones",
+   "ok": true,
+   "detail": "{\"lesser\":2,\"drops\":2}"
+  },
+  {
+   "name": "an elite drops more than one roll",
+   "ok": true,
+   "detail": "{\"lesser\":2,\"drops\":2}"
+  },
+  {
+   "name": "Scorchwing at its roost, a boss fight",
+   "ok": true,
+   "detail": "{\"did\":\"m45\",\"st\":[{\"id\":\"m45\",\"kind\":\"dragon\",\"phase\":1,\"name\":\"On the ground\",\"aloft\":false,\"seen\":true,\"over\":false,\"adds\":0,\"lanes\":0,\"lanesMade\":0}]}"
+  },
+  {
+   "name": "the boss bar comes up with its name and phase notches",
+   "ok": true,
+   "detail": "Scorchwing, a young dragon"
+  },
+  {
+   "name": "in the air: up on its perch, breath lanes marked, drakes called",
+   "ok": true,
+   "detail": "{\"st\":{\"id\":\"m45\",\"kind\":\"dragon\",\"phase\":2,\"name\":\"In the air\",\"aloft\":true,\"seen\":true,\"over\":false,\"adds\":3,\"lanes\":1,\"lanesMade\":1},\"air\":{\"lift\":8.624590589070971,\"adds\":3}}"
+  },
+  {
+   "name": "out of reach up there (its health is held)",
+   "ok": true,
+   "detail": "{\"hpBefore\":73941,\"hpAfter\":73941}"
+  },
+  {
+   "name": "its breath burns a hero who stays in the lane",
+   "ok": true,
+   "detail": "{\"hp0\":99089,\"hp1\":98726.30199999997}"
+  },
+  {
+   "name": "it lands when its drakes are down",
+   "ok": true,
+   "detail": "{\"id\":\"m45\",\"kind\":\"dragon\",\"phase\":2,\"name\":\"In the air\",\"aloft\":false,\"seen\":true,\"over\":false,\"adds\":3,\"lanes\":0,\"lanesMade\":5}"
+  },
+  {
+   "name": "enraged below 35 %",
+   "ok": true,
+   "detail": "{\"id\":\"m45\",\"kind\":\"dragon\",\"phase\":3,\"name\":\"Enraged\",\"aloft\":false,\"seen\":true,\"over\":false,\"adds\":5,\"lanes\":0,\"lanesMade\":5}"
+  },
+  {
+   "name": "Scorchwing slain → Dragonslayer → the Dragon Knight is open",
+   "ok": true,
+   "detail": "{\"dragons\":1,\"earned\":[\"level_10\",\"deepwood\",\"redbreaks\",\"highcold\",\"farwilds\",\"first_win\",\"first_dragon\"],\"locked\":true,\"dk\":null}"
+  },
+  {
+   "name": "older dragons farther out at higher levels",
+   "ok": true,
+   "detail": "[{\"key\":\"dragon\",\"level\":30},{\"key\":\"cinderjaw\",\"level\":44},{\"key\":\"frostmaw\",\"level\":52},{\"key\":\"morrowmaw\",\"level\":59}]"
+  },
+  {
+   "name": "a dungeon entrance on the land: Use to go in",
+   "ok": true,
+   "detail": "{\"lab\":\"Enter: Mossgate Keep (level 9)\",\"site\":\"Mossgate Keep\"}"
+  },
+  {
+   "name": "inside: the dungeon is the ground (its walk grid), packs awake, chests, gates and traps",
+   "ok": true,
+   "detail": "{\"inside\":{\"name\":\"Mossgate Keep\",\"level\":9,\"id\":\"dg-greenfold-0\"},\"awake\":4,\"loot\":24,\"traps\":8,\"enter\":3}"
+  },
+  {
+   "name": "walk with the stick / keys on the dungeon floor",
+   "ok": true,
+   "detail": "{\"p0\":{\"x\":99.01051215373421,\"z\":46.644985437715114},\"p1\":{\"x\":89.94342580246231,\"z\":46.10755255950949,\"ok\":true}}"
+  },
+  {
+   "name": "a chest: Use opens it and its loot spills out",
+   "ok": true,
+   "detail": "{\"cl\":\"Open: iron-bound chest\",\"d0\":3,\"d1\":5,\"tier\":1}"
+  },
+  {
+   "name": "a lever: Use pulls it and its gate opens",
+   "ok": true,
+   "detail": "{\"ll\":\"Pull the lever\",\"gate\":\"gate-founders-throne\"}"
+  },
+  {
+   "name": "a trap (spike-plate: \"Scratched pressure plate a shade lighter than the floor\") marks the ground, then hurts",
+   "ok": true,
+   "detail": "{\"hpT0\":99628,\"hpT1\":99583,\"sprung\":true}"
+  },
+  {
+   "name": "the dungeon boss: its bar comes up",
+   "ok": true,
+   "detail": "{\"bar\":true,\"name\":\"The Drowned Lord\",\"boss\":\"m91\"}"
+  },
+  {
+   "name": "leaving puts you back at the entrance",
+   "ok": true,
+   "detail": "{\"inside\":false,\"d\":3.500000000000131}"
+  },
+  {
+   "name": "entrances are marked on the map",
+   "ok": true,
+   "detail": "[\"roads.paved\",\"roads.gravel\",\"roads.dirt\",\"roads.trail\",\"_route\",\"fw-artifacts\",\"fw-boats\",\"fw-towns\",\"fw-waystones\",\"fw-bounties\",\"fw-dragon\",\"fw-dungeons\"]"
+  },
+  {
+   "name": "Graphics: a switch for each costly weather and night piece",
+   "ok": true,
+   "detail": "[\"Preset\",\"Render scale\",\"Rain and snow\",\"Dust storms\",\"Blizzard spindrift\",\"Strange light\",\"Lantern light\",\"Town lights\",\"Monsters awake at once\",\"Frame rate limit\",\"Show frame time\"]"
+  },
+  {
+   "name": "no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "0 console errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "numbers": {
+  "loadSeconds": 29.8,
+  "frames": {
+   "night-wilds": {
+    "median": 24.9,
+    "p95": 28.8,
+    "uncapped": {
+     "median": 21.9,
+     "p95": 24.1,
+     "calls": 163,
+     "triangles": 692928
+    },
+    "cpu": "4x slower"
+   },
+   "weather-rain": {
+    "median": 29.8,
+    "p95": 42.2,
+    "uncapped": {
+     "median": 26.5,
+     "p95": 31.9,
+     "calls": 243,
+     "triangles": 748899
+    },
+    "cpu": "4x slower"
+   },
+   "weather-dust": {
+    "median": 29.4,
+    "p95": 34.5,
+    "uncapped": {
+     "median": 26.2,
+     "p95": 27.5,
+     "calls": 184,
+     "triangles": 724017
+    },
+    "cpu": "4x slower"
+   },
+   "dungeon": {
+    "median": 26.3,
+    "p95": 28.9,
+    "uncapped": {
+     "median": 22.8,
+     "p95": 24.9,
+     "calls": 151,
+     "triangles": 109638
+    },
+    "cpu": "4x slower"
+   }
+  },
+  "dungeonEnterSeconds": 3
+ },
+ "errors": []
+}

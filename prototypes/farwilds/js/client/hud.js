@@ -166,8 +166,8 @@ export function createHud(app) {
     /** F3: the boss bar at the top (null hides it): its name, health, the phase notches and the phase's name. */
     bossBar(b) {
       const el = $('[data-boss]');
-      if (!b) { if (!el.hidden) el.hidden = true; bossKey = ''; return; }
-      el.hidden = false;
+      if (!b) { if (!el.hidden) { el.hidden = true; root.classList.remove('fw-bossing'); } bossKey = ''; return; }
+      if (el.hidden) { el.hidden = false; root.classList.add('fw-bossing'); }
       const key = `${b.name}|${b.notches.join(',')}`;
       if (key !== bossKey) { bossKey = key; $('[data-bossname]').textContent = b.name; $('[data-bossnotches]').innerHTML = b.notches.map(n => `<em style="left:${Math.round(n * 100)}%"></em>`).join(''); }
       $('[data-bossfill]').style.width = `${Math.max(0, Math.min(100, b.hp / Math.max(1, b.max) * 100))}%`;

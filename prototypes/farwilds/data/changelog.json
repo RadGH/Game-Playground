@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "id": "2026-12-28-dungeons-dragons-night",
+      "date": "2026-12-28",
+      "title": "Dungeons, elites, dragons, night and weather",
+      "items": [
+        "Dungeons: cave mouths, barrow doors and ruined keeps now stand in every ring, marked on the map with their level. Walk up and press Use to go in: glowing caverns in the Deepwood, a fire beast's lair in the Red Breaks, a frozen barrow in the High Cold, sunken keeps elsewhere. Same three buttons inside.",
+        "Inside a dungeon: monster packs, chests that get better the deeper they hide, levers that open gates, keys for locked doors, hidden doors to search for, and traps you can spot by their tells. Step on one and its mark fills under you: roll out before it goes off. A boss waits at the end. Use the way in to leave.",
+        "Elites: now and then a pack's leader comes out with special powers, shown by coloured rings at its feet and tags under its name. Fiery ones burn you up close, Frozen ones slow you, Thorns hurt you back when you hit them, Splitting ones break in two, and more. Each power means better loot.",
+        "Scorchwing, the young dragon, is a real boss fight now. It breathes fire in a cone, then takes to the air out of reach, calls drakes and breathes fire down lanes marked on the ground: step out of them. When it lands it fights in a rage. Slaying it still opens the Dragon Knight.",
+        "Older, bigger dragons live farther out, at much higher levels.",
+        "Day and night: a full day lasts 24 minutes. Nights are dark: your hero carries a lantern and the towns light up. Monsters are two levels stronger at night but drop better loot and give more experience. The time is on your panel.",
+        "Weather in every ring: rain in the Greenfold and the Deepwood, dust storms in the Red Breaks, blizzards in the High Cold and a strange light in the Far Wilds. Monsters see less far in fog, dust and snow, and some come out only in their weather.",
+        "Graphics: new switches for dust storms, blizzard snow, the strange light, your lantern and the town lights, so a phone can turn off what it cannot afford.",
+        "Six new achievements for dungeons, elites, the night and the older dragons."
+      ]
+    },
+    {
       "id": "2026-12-28-getting-around",
       "date": "2026-12-28",
       "title": "Gliders, climbing, boats and animal friends",

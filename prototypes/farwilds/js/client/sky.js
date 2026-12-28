@@ -15,7 +15,7 @@ import { hourOf, darkness, isNight, nightBoost, weatherSlot, weatherAt, clockTex
 import { ringAt, distanceOf } from '../rules/bands.js';
 
 const FX = {
-  dust: { n: 3200, box: 40, size: 0.75, colA: '#d8b07a', colB: '#a57c50', wind: 11, rise: 0.5, opacity: 0.42, add: false },
+  dust: { n: 3200, box: 40, size: 0.8, colA: '#a8703e', colB: '#6e4a2a', wind: 11, rise: 0.5, opacity: 0.62, add: false },
   blizzard: { n: 4000, box: 34, size: 0.2, colA: '#ffffff', colB: '#dce8f8', wind: 14, rise: -3.2, opacity: 0.85, add: false },
   strange: { n: 700, box: 60, size: 0.28, colA: '#b98aff', colB: '#62f0d8', wind: 0.6, rise: 0.35, opacity: 0.9, add: true },
 };
@@ -96,7 +96,7 @@ export function createSky({ app, W }) {
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
         gl_PointSize = uSize * uPx / max(1.0, -mv.z);
-        vK = s.z; vA = smoothstep(uBox * 0.5, uBox * 0.2, length(p.xz - uCam.xz));
+        vK = s.z; vA = 1.0 - smoothstep(uBox * 0.2, uBox * 0.5, length(p.xz - uCam.xz));      // (edges in order: reversed ones are undefined in GLSL)
         #include <logdepthbuf_vertex>
       }`,
     fragmentShader: `uniform vec3 uA, uB; uniform float uAmt; varying float vK; varying float vA;
@@ -106,6 +106,8 @@ export function createSky({ app, W }) {
         vec2 d = gl_PointCoord - 0.5; float r = length(d); if (r > 0.5) discard;
         float a = smoothstep(0.5, 0.0, r) * uAmt * vA;
         gl_FragColor = vec4(mix(uA, uB, vK), a);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
       }`,
   });
   P.mesh = new THREE.Points(P.geo, pm); P.mesh.frustumCulled = false; P.mesh.visible = false; P.mesh.renderOrder = 12; scene.add(P.mesh);

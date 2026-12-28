@@ -28,7 +28,7 @@
     {"id": "long_ride", "name": "Long Ride", "about": "Ride 5 km in all.", "group": "travel", "test": {"stat": "rode", "n": 5000}},
     {"id": "relic_hunter", "name": "Relic Hunter", "about": "Find an artifact.", "group": "travel", "test": {"stat": "artifacts", "n": 1}},
     {"id": "relic_keeper", "name": "Relic Keeper", "about": "Find all five artifacts.", "group": "travel", "test": {"stat": "artifacts", "n": 5}},
-    {"id": "delver", "name": "Delver", "about": "Go down into a dungeon.", "group": "deep", "test": {"stat": "dungeons", "n": 1}},
+    {"id": "delver", "name": "Down Below", "about": "Go down into a dungeon.", "group": "deep", "test": {"stat": "dungeons", "n": 1}},
     {"id": "dungeon_boss", "name": "Master of the Deep", "about": "Beat a dungeon's last boss.", "group": "deep", "test": {"stat": "dungeonBosses", "n": 1}},
     {"id": "treasure", "name": "Treasure Seeker", "about": "Open 20 chests in dungeons.", "group": "deep", "test": {"stat": "chests", "n": 20}},
     {"id": "elite_slayer", "name": "Elite Slayer", "about": "Beat 10 elites with named properties.", "group": "deep", "test": {"stat": "eliteKills", "n": 10}},

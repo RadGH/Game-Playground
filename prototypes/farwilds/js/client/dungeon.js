@@ -165,7 +165,9 @@ export async function createDungeons({ app, P, W }) {
       const main = Dg.plan.entrances.find(e => e.id === 'main') || Dg.plan.entrances[0];
       const arrive = walk.standAt(main.at[0] + Math.sin(main.facing || 0) * 6, main.at[1] + Math.cos(main.facing || 0) * 6);
       const place = {
-        y: (x, z) => walk.y(x, z), walkable: (x, z) => walk.walkable(x, z), standAt: (x, z) => walk.standAt(x, z),
+        // (off the floor — rock, a wall, a column — the height of the floor you stand on: marks draped on the ground near a wall
+        // climbed it as a tall slab, because rock tiles keep the top level's height)
+        y: (x, z) => (walk.walkable(x, z) ? walk.y(x, z) : walk.y(P.hero.x, P.hero.z)), walkable: (x, z) => walk.walkable(x, z), standAt: (x, z) => walk.standAt(x, z),
         settle: (a, b, o) => walk.settle(a, b, o),
         boom: (target, yaw, pitch, want) => cameraBoom(walk, { x: target.x, y: target.y, z: target.z }, yaw + Math.PI, pitch, want),
         step, render,

@@ -27,7 +27,8 @@ export function createEliteFx({ app, P, scene }) {
   const matOf = (colour, kind) => {
     const k = `${kind}${colour}`;
     if (!mats.has(k)) mats.set(k, kind === 'ring'
-      ? new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false })
+      // (the ring is drawn over the tall grass, like the fight's marks: it has to read where people fight)
+      ? new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, side: THREE.DoubleSide, fog: false })
       : new THREE.MeshBasicMaterial({ color: colour, map: fade, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
     return mats.get(k);
   };

@@ -34,7 +34,7 @@ const cdp = phone ? await ctx.newCDPSession(page) : null;
 const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(p => ({ x: p[0], y: p[1], id: p[2] })) });
 const box = async sel => page.locator(sel).first().boundingBox();
 const centre = b => [b.x + b.width / 2, b.y + b.height / 2];
-const KEY = { '[data-a=attack]': 'KeyJ', '[data-a=skill]': 'KeyK', '[data-a=dodge]': 'Space', '[data-use]': 'KeyF' };
+const KEY = { '[data-a=attack]': 'KeyJ', '[data-skill]': 'KeyK', '[data-a=dodge]': 'Space', '[data-use]': 'KeyF' };
 async function press(sel, ms = 90) {
   if (!phone) { await page.keyboard.down(KEY[sel]); await wait(ms); await page.keyboard.up(KEY[sel]); await wait(150); return; }
   const b = await box(sel); if (!b) return false;
@@ -196,7 +196,7 @@ try {
     check('in the air: up on its perch, breath lanes marked, drakes called', st.aloft && air.lift > 4 && air.adds >= 3 && st.lanesMade >= 1, { st, air });
     await shot('08-dragon-perch-lanes');
     const hpBefore = await ev(id => window.gameEye.app.play.world.units.get(id).hp, did);
-    for (let k = 0; k < 4; k++) await press('[data-a=skill]', 60);
+    for (let k = 0; k < 4; k++) await press('[data-skill]', 60);
     await wait(800);
     const hpAfter = await ev(id => window.gameEye.app.play.world.units.get(id).hp, did);
     check('out of reach up there (its health is held)', hpAfter >= hpBefore, { hpBefore, hpAfter });
@@ -288,9 +288,10 @@ try {
     await ev(t => { const P = window.gameEye.app.play; P.teleport(t.at[0], t.at[1]); }, hz);
     await wait(150);
     await shot('14-dungeon-trap-mark');
-    await wait(1600);
+    // (the look's hero has a huge health bar that regrows fast: the trap's own number is the proof it landed)
+    const sprung = await ev(async () => { for (let k = 0; k < 30; k++) { if ([...document.querySelectorAll('.fw-num')].some(n => !n.hidden && n.textContent === 'Trap!')) return true; await new Promise(r => setTimeout(r, 100)); } return false; });
     const hpT1 = await ev(() => window.gameEye.app.play.hero.hp);
-    check(`a trap (${hz.kind}: "${hz.tell}") marks the ground, then hurts`, hpT1 < hpT0, { hpT0, hpT1 });
+    check(`a trap (${hz.kind}: "${hz.tell}") marks the ground, then hurts`, sprung, { hpT0, hpT1, sprung });
     // the boss: its bar
     await ev(() => { const h = window.gameEye.app.play.hero; h.maxHp = h.hp = 99999; });
     if (D0.bossAt) {

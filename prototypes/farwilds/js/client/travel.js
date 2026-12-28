@@ -622,7 +622,7 @@ export function createTravel(ctx) {
     const pet = activePet(), pu = petUnit && world.units.get(petUnit);
     if (pet && pu && mountOf(D, pet.kind) && !hero.swimming) offer(Math.hypot(pu.x - x, pu.z - z) - 0.5, `Ride: ${pet.name}`, () => mount(pet));
     for (const b of boats) offer(Math.hypot(b.x - x, b.z - z) - 2.5, 'Take the boat', () => enterBoat(b));
-    for (const a of arts) if (!artTaken(a.id)) offer(Math.hypot(a.x - x, a.z - z) - 1, `Take: ${a.name}`, () => take(a));
+    for (const a of arts) if (!artTaken(a.id)) offer(Math.hypot(a.x - x, a.z - z) - 3, `Take: ${a.name}`, () => take(a));
     return best;
   }
 

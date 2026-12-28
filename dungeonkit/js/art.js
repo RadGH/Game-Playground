@@ -132,6 +132,8 @@ export function instancePieces(art, items, material, bakeAt = null) {
       mesh.setMatrixAt(i, m);
       const b = bakeAt ? bakeAt(it.at[0], it.at[1] + (it.lightY ?? 0.8), it.at[2]) : null;
       if (b) light.set(b, i * 3);
+      // (Far Wilds C4) a piece with a light of its own (a trap's tell: the fire jet's embers) adds it to the fire baked there
+      if (it.glow) for (let k = 0; k < 3; k++) light[i * 3 + k] += it.glow[k];
     });
     geo.setAttribute('iBake', new THREE.InstancedBufferAttribute(light, 3));
     mesh.name = 'piece ' + id; mesh.userData.piece = id; mesh.userData.items = list;

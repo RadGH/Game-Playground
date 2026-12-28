@@ -206,6 +206,8 @@ export async function createTrees({ THREE, scene, renderer, realm, pool, quality
     T.nearPack.set(k, p);
     return p;
   }
+  // (Far Wilds C4: a kind with nobody near is hidden, not only emptied: an empty instanced mesh was still walked, sorted
+  // and bound each frame and in the shadow pass — one more for every kind met on a long journey)
   function fillNear(nearKeys) {
     const per = new Map();                         // global kind → [tile]
     for (const key of nearKeys) {
@@ -216,10 +218,10 @@ export async function createTrees({ THREE, scene, renderer, realm, pool, quality
     let n = 0;
     for (const [k, K] of kinds.entries()) {
       const list = per.get(k);
-      if (!list || !K.shape) { if (list) wantShape(K, true); if (K.meshes) for (const m of K.meshes) m.count = 0; continue; }
+      if (!list || !K.shape) { if (list) wantShape(K, true); if (K.meshes) for (const m of K.meshes) { m.count = 0; m.visible = false; } continue; }
       const packs = list.map(T => packNear(T, k));
       const count = packs.reduce((t, p) => t + p.idx.length, 0);
-      if (!count) { if (K.meshes) for (const m of K.meshes) m.count = 0; continue; }
+      if (!count) { if (K.meshes) for (const m of K.meshes) { m.count = 0; m.visible = false; } continue; }
       const S = K.shape;
       if (!K.meshes || K.meshes[0].instanceMatrix.count < count) {
         if (K.meshes) for (const m of K.meshes) { m.removeFromParent(); m.dispose(); }
@@ -235,7 +237,7 @@ export async function createTrees({ THREE, scene, renderer, realm, pool, quality
         for (let j = 0; j < c; j++) T.nearIx[p.idx[j]] = i + j;
         i += c;
       }
-      for (const m of K.meshes) { m.count = count; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+      for (const m of K.meshes) { m.count = count; m.visible = true; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
       K.drawn.needsUpdate = true;
       n += count;
     }
@@ -772,7 +774,7 @@ void main() {
     }
     for (const X of xKinds.values()) {
       const list = per.get(X) || [];
-      if (!list.length) { if (X.meshes) for (const m of X.meshes) m.count = 0; continue; }
+      if (!list.length) { if (X.meshes) for (const m of X.meshes) { m.count = 0; m.visible = false; } continue; }
       if (!X.meshes || X.cap < list.length) {
         if (X.meshes) for (const m of X.meshes) { m.removeFromParent(); m.dispose(); }
         X.cap = list.length + 16;
@@ -802,7 +804,7 @@ void main() {
         }
         for (const m of X.meshes) m.setMatrixAt(i, m4);
       });
-      for (const m of X.meshes) { m.count = list.length; m.instanceMatrix.needsUpdate = true; }
+      for (const m of X.meshes) { m.count = list.length; m.visible = true; m.instanceMatrix.needsUpdate = true; }
       X.drawn.needsUpdate = true;
     }
     stats.stumps = stumps;

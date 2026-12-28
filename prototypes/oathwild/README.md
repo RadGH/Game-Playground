@@ -1260,6 +1260,7 @@ smithy hammering and market chatter in the town's sound; a tall landmark (a temp
 
 ## History
 
+- 2026-12-28 (found by Far Wilds C4's long-session check) — `js/client/render/free-body.js`: when an actor goes, a monster's / mount's / form's body frees what its clone owns on the GPU (its skeletons' bone textures, tinted material copies, hand weapons) — they were never freed (~30 bone textures a dungeon in Far Wilds); a body that finishes loading after its actor went is freed at once; stand-ins share their capsule and head shapes per height (two new shapes an actor before). Nothing changes on screen.
 - 2026-11-30 — towns on the House Kit's town planner: front yards with gates and paths, back yards, cart-wide alleys,
   detached edges, Larkford's market square (traders behind stalls) and market street, Thornwatch's stone town wall with
   five gatehouses; walls left off where they would cut fields or monster grounds. See "Towns on the House Kit's planner".

@@ -1,0 +1,46 @@
+{
+  "_doc": "Far Wilds: each of Oathwild's 27 classes on three buttons + an Ultimate. Every spell id is the class's OWN Oathwild spell (oathwild/data/classes.json nodes; tests/loadouts.test.mjs checks it). finisher = the 3rd hit of an Attack combo; tap = Skill tapped (quick, aimed at the nearest foe); hold = Skill held, aimed and let go (the big one); ult = the Ultimate (its button shows only when charged). dodge.style = how the dodge looks (the roll itself is Oathwild's dodge: untouchable, stamina): roll, blink, shadowstep, charge, leap, dash; dodge.element = its colour; dodge.look = the class's own movement spell whose look plays with it (or null). starter = what a class with no Oathwild starting kit begins with (item bases it is trained for). js/rules/hero.js is the one reader.",
+  "styles": {
+    "roll": { "name": "Roll" },
+    "blink": { "name": "Blink" },
+    "shadowstep": { "name": "Shadow step" },
+    "charge": { "name": "Shield charge" },
+    "leap": { "name": "Leap" },
+    "dash": { "name": "Dash" }
+  },
+  "groups": {
+    "_doc": "The three kinds of trainer (owner 2026-12-28): Combat, Magic and Faith. Each class belongs to one; the class list is shown by group.",
+    "combat": { "name": "Combat", "classes": ["warrior", "ranger", "rogue", "wayfarer", "duelist", "shadowdancer", "bladesworn", "wrathborn", "gravecutter", "dragon_knight", "tinker"] },
+    "magic": { "name": "Magic", "classes": ["mage", "warlock", "pyromancer", "stormcaller", "necromancer", "spellblade", "chronomancer", "starcaller", "spellfletcher"] },
+    "faith": { "name": "Faith", "classes": ["cleric", "druid", "shaman", "paladin", "oracle", "witch_hunter", "bard"] }
+  },
+  "classes": {
+    "warrior":      { "finisher": "cleave", "tap": "shield_bash", "hold": "leap_strike", "ult": "earthquake", "dodge": { "style": "charge", "element": "physical", "look": "charge" } },
+    "ranger":       { "finisher": "multi_shot", "tap": "piercing_shot", "hold": "explosive_arrow", "ult": "rain_of_arrows", "dodge": { "style": "leap", "element": "nature", "look": "hunters_leap" } },
+    "rogue":        { "finisher": "eviscerate", "tap": "fan_of_knives", "hold": "poison_cloud", "ult": "knife_storm", "dodge": { "style": "shadowstep", "element": "shadow", "look": "shadow_step" } },
+    "mage":         { "finisher": "arcane_blast", "tap": "fireball", "hold": "lightning_strike", "ult": "meteor", "dodge": { "style": "blink", "element": "arcane", "look": "teleport" } },
+    "cleric":       { "finisher": "holy_nova", "tap": "sunlance", "hold": "divine_hammer", "ult": "judgement", "dodge": { "style": "blink", "element": "holy", "look": null } },
+    "druid":        { "finisher": "pounce", "tap": "thorn_blast", "hold": "tornado", "ult": "great_storm", "dodge": { "style": "leap", "element": "nature", "look": null } },
+    "bard":         { "finisher": "power_chord", "tap": "sound_blast", "hold": "sour_note", "ult": "crescendo", "dodge": { "style": "dash", "element": "arcane", "look": "dancing_blade" } },
+    "shaman":       { "finisher": "thunderclap", "tap": "shock_strike", "hold": "rolling_thunder", "ult": "lightning_storm", "dodge": { "style": "leap", "element": "lightning", "look": "thunder_leap" } },
+    "paladin":      { "finisher": "divine_storm", "tap": "holy_strike", "hold": "light_hammer", "ult": "heavens_hammer", "dodge": { "style": "charge", "element": "holy", "look": "holy_charge" }, "starter": ["longsword", "cloth_chest", "cloth_legs"] },
+    "spellblade":   { "finisher": "fire_slash", "tap": "arcane_slash", "hold": "blade_wave", "ult": "giant_blade", "dodge": { "style": "blink", "element": "lightning", "look": "lightning_dash" }, "starter": ["longsword", "medium_chest", "medium_legs"] },
+    "warlock":      { "finisher": "dark_wave", "tap": "shadow_burst", "hold": "curse_cloud", "ult": "dark_star", "dodge": { "style": "shadowstep", "element": "shadow", "look": null }, "starter": ["wand", "cloth_chest", "cloth_legs"] },
+    "wayfarer":     { "finisher": "spinning_kick", "tap": "palm_strike", "hold": "wind_palm", "ult": "thunder_kick", "dodge": { "style": "dash", "element": "physical", "look": "rushing_fist" }, "starter": ["quarterstaff", "cloth_chest", "cloth_legs"] },
+    "pyromancer":   { "finisher": "flame_wave", "tap": "flame_burst", "hold": "fire_bomb", "ult": "inferno", "dodge": { "style": "dash", "element": "fire", "look": "flame_dash" }, "starter": ["staff", "cloth_chest", "cloth_legs"] },
+    "stormcaller":  { "finisher": "shock_nova", "tap": "wind_blast", "hold": "storm_beam", "ult": "thunderstorm", "dodge": { "style": "leap", "element": "lightning", "look": "storm_leap" }, "starter": ["wand", "light_chest", "light_legs"] },
+    "necromancer":  { "finisher": "bone_nova", "tap": "bone_spikes", "hold": "bone_spear", "ult": "death_wave", "dodge": { "style": "shadowstep", "element": "shadow", "look": null }, "starter": ["staff", "cloth_chest", "cloth_legs"] },
+    "witch_hunter": { "finisher": "silver_slash", "tap": "scatter_shot", "hold": "holy_bomb", "ult": "purge", "dodge": { "style": "roll", "element": "holy", "look": "combat_roll" }, "starter": ["crossbow", "cloth_chest", "cloth_legs"] },
+    "duelist":      { "finisher": "disarming_strike", "tap": "flurry", "hold": "lunge", "ult": "grand_flourish", "dodge": { "style": "dash", "element": "physical", "look": null }, "starter": ["rapier", "cloth_chest", "cloth_legs"] },
+    "shadowdancer": { "finisher": "darkness", "tap": "shadow_slash", "hold": "shadow_leap", "ult": "night_strike", "dodge": { "style": "shadowstep", "element": "shadow", "look": "shadow_dash" }, "starter": ["dagger", "dagger", "cloth_chest", "cloth_legs"] },
+    "spellfletcher":{ "finisher": "force_shot", "tap": "frost_arrow", "hold": "storm_volley", "ult": "comet_arrow", "dodge": { "style": "leap", "element": "arcane", "look": null }, "starter": ["shortbow", "cloth_chest", "cloth_legs"] },
+    "bladesworn":   { "finisher": "sweeping_blow", "tap": "perfect_cut", "hold": "rising_slash", "ult": "final_blow", "dodge": { "style": "dash", "element": "physical", "look": null }, "starter": ["greatsword", "cloth_chest", "cloth_legs"] },
+    "wrathborn":    { "finisher": "rampage", "tap": "wild_swing", "hold": "savage_leap", "ult": "earth_splitter", "dodge": { "style": "charge", "element": "physical", "look": "bull_rush" }, "starter": ["battleaxe", "cloth_chest", "cloth_legs"] },
+    "gravecutter":  { "finisher": "finishing_cut", "tap": "venom_slash", "hold": "poison_bomb", "ult": "death_sentence", "dodge": { "style": "shadowstep", "element": "poison", "look": "silent_leap" }, "starter": ["dagger", "dagger", "cloth_chest", "cloth_legs"] },
+    "dragon_knight":{ "finisher": "wyrmfall", "tap": "scale_rend", "hold": "flamethrower", "ult": "dragonscale", "dodge": { "style": "charge", "element": "fire", "look": null }, "starter": ["longsword", "shield", "medium_chest", "medium_legs"], "few": "Dragon Knight has four spells: its Ultimate is Dragonscale, a great fire shield." },
+    "chronomancer": { "finisher": "stasis_lock", "tap": "second_hand", "hold": "entropy_field", "ult": "quicken", "dodge": { "style": "blink", "element": "arcane", "look": null }, "starter": ["wand", "cloth_chest", "cloth_legs"] },
+    "oracle":       { "finisher": "omen_bolt", "tap": "omen_bolt", "hold": "prophecy", "ult": "kind_omen", "dodge": { "style": "blink", "element": "arcane", "look": null }, "starter": ["wand", "light_chest", "light_legs"], "few": "Oracle has three spells: its third hit throws a second Omen Bolt." },
+    "tinker":       { "finisher": "junk_toss", "tap": "clockwork_bolt", "hold": "flask_grenade", "ult": "deploy_sentry", "dodge": { "style": "roll", "element": "physical", "look": null }, "starter": ["shortbow", "quiver", "light_chest", "light_legs"] },
+    "starcaller":   { "finisher": "starcut", "tap": "star_dart", "hold": "called_star", "ult": "comet_rush", "dodge": { "style": "blink", "element": "arcane", "look": null }, "starter": ["wand", "cloth_chest", "cloth_legs"] }
+  }
+}

@@ -1,0 +1,47 @@
+// Far Wilds — the rings of land and how dangerous a spot is. Pure. The ONE reader of data/bands.json.
+// Danger comes from the distance to the start, never from a ring: a monster's level is 1 + (distance past the safe
+// ground) / metresPerLevel, with no cap, so the last ring keeps getting harder the further you go.
+//
+//   REALM_SIZE, START                       the realm (12 km square) and the start (its middle)
+//   realmBrief(D)                           Realm Kit's brief: the rings become its zones (which lands grow where)
+//   ringAt(D, d) / ringAtXZ(D, x, z)        the ring at a distance / a point → { id, name, about, from, to, index, … }
+//   distanceOf(x, z)                        metres from the start
+//   levelAt(T, d)                           the monster level at a distance (whole, ≥ 1)
+//   levelSpread(T, d)                       → [lo, hi] the levels a pack here may have (shown on the map / HUD)
+
+export const REALM_SIZE = 12288;
+export const START = Object.freeze([REALM_SIZE / 2, REALM_SIZE / 2]);
+
+/** Metres from the start (the start village's middle once the realm is made; the realm's middle before that). */
+export const distanceOf = (x, z, start = START) => Math.hypot(x - start[0], z - start[1]);
+
+export function ringAt(D, d) {
+  const R = D.bands.rings;
+  let from = 0;
+  for (let i = 0; i < R.length; i++) {
+    const r = R[i];
+    if (r.to == null || d < r.to) return { ...r, from, index: i };
+    from = r.to;
+  }
+  const last = R[R.length - 1];
+  return { ...last, from, index: R.length - 1 };
+}
+export const ringAtXZ = (D, x, z, start = START) => ringAt(D, distanceOf(x, z, start));
+
+export function levelAt(T, d) {
+  const past = Math.max(0, d - (T.safeRadius ?? 0));
+  return Math.max(1, 1 + Math.floor(past / Math.max(1, T.metresPerLevel)));
+}
+export function levelSpread(T, d) { const L = levelAt(T, d); return [Math.max(1, L - 1), L + 1]; }
+
+/** Realm Kit's brief for Far Wilds: a 12 km realm (the kit's small-realm defaults: ~1 km lands, mostly land, a calm
+ *  middle), its zones made from our rings, a start village in the middle and no other towns yet (F1 adds them). */
+export function realmBrief(D) {
+  return {
+    size: REALM_SIZE,
+    zones: D.bands.rings.map(r => ({ id: r.id, ...(r.to != null ? { to: r.to } : {}), provinces: [...r.provinces], ...(r.only ? { only: [...r.only] } : {}) })),
+    calm: { r: [900, 2400] },
+    start: { within: 700, preset: 'farming-village', name: 'Hearthstead' },
+    towns: { 'market-town': 0, 'farming-village': 0, 'frontier-outpost': 0, farmstead: 0 },
+  };
+}

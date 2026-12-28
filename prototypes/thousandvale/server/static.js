@@ -25,7 +25,7 @@ export const ALLOW = Object.freeze([
   'prototypes/thousandvale', 'prototypes/farhold', 'prototypes/emberveil', 'prototypes/bannerline',
   'prototypes/frontier-foundry', 'prototypes/lanternfall', 'prototypes/lodestar', 'prototypes/kindlewild', 'prototypes/stoneward', 'prototypes/oddhaven', 'prototypes/voidwright', 'prototypes/spirehold',
   'prototypes/tumblefair', 'prototypes/knockabout', 'prototypes/roverlands', 'prototypes/rogueloot',
-  'prototypes/eugene',
+  'prototypes/eugene', 'prototypes/farwilds',
   // Oathwild data used by the Spell Lab and Dungeon Kit
   'prototypes/oathwild/data/spell-visuals.json', 'prototypes/oathwild/data/dungeons/catacombs.json',
   // the Icon Kit's "In game: Oathwild" tab reads the spell catalogue and the current icon code (read-only)

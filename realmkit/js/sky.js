@@ -145,6 +145,9 @@ export function createSky({ THREE, scene, quality = 'medium', cloudUniforms = nu
   const place = { humidity: 0.5, temp: 0.5, alt: 0 };
   const wx = { cover: 0, gloom: 0, precip: 0, fog: 0, flash: 0, haze: 0, tintK: 0, tr: 1, tg: 1, tb: 1 };
   let dirty = true;
+  // (Far Wilds C3, 2026-12-28: "no shadows, looks placeholder") a game's light balance: the sky light (fill: what a shadow
+  // is lit by) and the sun each × their own share — less sky + a little more sun = shadows that read. 1 / 1 = as before.
+  const bal = { sky: 1, sun: 1 };
   const sunPos = (h, el0 = 1.05, z0 = 0.42) => {
     const ang = ((h - 6) / 12) * Math.PI;
     const el = Math.sin(ang) * el0, az = Math.cos(ang);
@@ -213,6 +216,8 @@ export function createSky({ THREE, scene, quality = 'medium', cloudUniforms = nu
     env.uHazeFall = 1 / 1500;
     env.uSkyFx.set(smooth(0.32, 0.03, e) * smooth(-0.2, -0.02, e), clamp01(wx.cover), env.night, wx.flash);
     uniforms.uHazeDensity.value = env.uHazeDensity; uniforms.uHazeFall.value = env.uHazeFall;
+    if (bal.sky !== 1) { env.uSkyCol.multiplyScalar(bal.sky); env.uGroundCol.multiplyScalar(bal.sky); }
+    if (bal.sun !== 1) { env.uSunClear.multiplyScalar(bal.sun); env.uSunCol.multiplyScalar(bal.sun); }
     // the scene's lights for everything drawn with three.js materials (trees, water, the traveller)
     sun.color.copy(env.uSunCol); sun.intensity = 1;
     // (three.js materials — trees, the traveller — are darker than the ground's pictures: at night and under a storm they
@@ -226,6 +231,8 @@ export function createSky({ THREE, scene, quality = 'medium', cloudUniforms = nu
   return {
     env, sun, hemi, dome, uniforms,
     get hours() { return hours; },
+    /** (C3) The light balance: { sky, sun } multipliers on the sky fill and the sun (1 = as before). */
+    setBalance({ sky = 1, sun: sn = 1 } = {}) { if (bal.sky !== sky || bal.sun !== sn) { bal.sky = sky; bal.sun = sn; dirty = true; } },
     setTime(h, { haze = hazeK, day: d = day } = {}) {
       h = ((h % 24) + 24) % 24;
       if (h !== hours || haze !== hazeK || d !== day) { hours = h; hazeK = haze; day = d; dirty = true; }

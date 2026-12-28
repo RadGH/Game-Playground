@@ -136,7 +136,7 @@ export async function createRealmView({ canvas, seed, brief: over = {}, quality:
   // H5: player roads with a surface painted per pixel (js/groundmat.js setEdits), kept in step with every change
   look.setEdits(realm.edits.list());
   realm.edits.onChange(() => look.setEdits(realm.edits.list()));
-  const trees = await createTrees({ THREE, scene, renderer, realm, pool, quality, shadows: shadows.on, wind, ground, edits });
+  const trees = await createTrees({ THREE, scene, renderer, realm, pool, quality, shadows: shadows.on, shrubShadows: shadowLevel !== 'low', wind, ground, edits });
   const detail = await createDetail({ THREE, scene, renderer, realm, pool, quality, wind, look, shadows: shadows.on });
   const extra = [], solids = [];
   const ctl = createControls({ THREE, camera, realm, speeds,

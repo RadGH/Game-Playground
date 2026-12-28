@@ -65,7 +65,15 @@ export function createShadows({ THREE, renderer, scene, sky, look, realm, qualit
     light.updateMatrixWorld(); light.target.updateMatrixWorld();
   };
   const fw = new THREE.Vector3(), cN = new THREE.Vector3(), cF = new THREE.Vector3(), lastF = new THREE.Vector3(1e9, 0, 0), lastSun = new THREE.Vector3();
-  let sinceFar = 1e9, lastGv = -1, ground = null, frameN = 0;
+  let sinceFar = 1e9, lastGv = -1, ground = null, frameN = 0, groundCasts = true;
+  // (Far Wilds C3, 2026-12-28, phone frame: the ground's ~20 pieces were drawn into the near map every time it was drawn,
+  // ~1.9 ms of a phone's frame, CPU 4× slower). On Low the near map holds people, trees and buildings only; the hills'
+  // own shadows come from the far map (the ground shader takes the darker of the two near you).
+  function castGround(on) {
+    if ((on && groundCasts) || !ground?.group) return;      // (off: checked every frame — new pieces are made casting)
+    groundCasts = on;
+    for (const m of ground.group.children) if (m.isMesh) m.castShadow = on;
+  }
   return {
     on, stats,
     /** The ground (js/terrain3d.js): the far map is drawn again when its pieces change. */
@@ -77,7 +85,9 @@ export function createShadows({ THREE, renderer, scene, sky, look, realm, qualit
       if (dir.y < 0.04) { U.uShadowInfo.value.x = 0; near.shadow.intensity = 0; near.shadow.autoUpdate = false; return; }
       near.shadow.intensity = sky.env.shadowK ?? 1; U.uShadowInfo.value.x = 1;      // (W5: soft under cloud)
       // (C2 Low: the near map is drawn every other frame — half its cost on a phone; nothing moves far in 1/30 s)
-      if (L && level === 'low') { near.shadow.autoUpdate = false; near.shadow.needsUpdate = (++frameN & 1) === 0 || !near.shadow.map; } else near.shadow.autoUpdate = true;
+      const low = !!L && level === 'low';
+      let nearDue = true;
+      if (low) { near.shadow.autoUpdate = false; nearDue = (++frameN & 1) === 0 || !near.shadow.map; near.shadow.needsUpdate = nearDue; } else near.shadow.autoUpdate = true;
       sinceFar++;
       // near: the box centred a little in front of the camera, at the ground under it
       camera.getWorldDirection(fw); fw.y = 0; if (fw.lengthSq() < 1e-6) fw.set(0, 0, -1); fw.normalize();
@@ -92,7 +102,10 @@ export function createShadows({ THREE, renderer, scene, sky, look, realm, qualit
       // ones arrived, stands tens of metres above the drawn ground in the mountains and throws blotches on it)
       const gv = ground ? ground.stats.built * 7919 + ground.stats.drawn : 0;
       const moved = Math.hypot(cF.x - lastF.x, cF.z - lastF.z) > FR * 0.1 || dir.angleTo(lastSun) > 0.004 || gv !== lastGv;
-      if ((moved && sinceFar >= 20) || !far.shadow.map) {
+      // (C3 Low: the far map is drawn on a frame the near one is not — the ground casts only into the far map there)
+      const farDue = (moved && sinceFar >= 20 && (!low || !nearDue)) || !far.shadow.map;
+      if (low) castGround(farDue || !near.shadow.map);
+      if (farDue) {
         lastF.copy(cF); lastSun.copy(dir); lastGv = gv; sinceFar = 0; stats.farUpdates++; note('far shadow map redrawn');
         place(far, snapped(dir, cF, 2 * FR / SIZE, cF)); far.shadow.needsUpdate = true;
       }

@@ -90,7 +90,9 @@ gl_Position = projectionMatrix * mvPosition;
 #endif`;
 const RING = { low: { near: 170, far: 950 }, medium: { near: 250, far: 1500 }, high: { near: 340, far: 2100 } };
 
-export async function createTrees({ THREE, scene, renderer, realm, pool, quality = 'medium', shadows = false, wind = null, ground = null, edits = null, lie = 'felled' }) {
+export async function createTrees({ THREE, scene, renderer, realm, pool, quality = 'medium', shadows = false, shrubShadows = true, wind = null, ground = null, edits = null, lie = 'felled' }) {
+  // (Far Wilds C3: shrubShadows false — heather, gorse, juniper… cast no sun shadow: a thousand knee-high bushes a kind in the
+  // shadow pass cost a phone more than they show; Low shadows)
   const R = RING[quality] || RING.medium;
   // the near trees fade out and the pictures fade in over the same band (F0 → F1)
   const F0 = R.near * 0.68, F1 = R.near * 0.95, NEAR_TILE = R.near + TILE * 0.75;
@@ -204,7 +206,7 @@ export async function createTrees({ THREE, scene, renderer, realm, pool, quality
         if (K.meshes) for (const m of K.meshes) { m.removeFromParent(); m.dispose(); }
         const cap = Math.ceil(count * 1.4) + 16;
         K.drawn = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4);
-        K.meshes = S.parts.map(([g, m, leafy]) => { g.setAttribute('aDrawn', K.drawn); const im = new THREE.InstancedMesh(g, m, cap); im.frustumCulled = false; im.castShadow = im.receiveShadow = shadows; im.userData.leafy = leafy; im.name = 'tree ' + K.id; if (leafy) im.setColorAt(0, col.setRGB(1, 1, 1)); group.add(im); return im; });
+        K.meshes = S.parts.map(([g, m, leafy]) => { g.setAttribute('aDrawn', K.drawn); const im = new THREE.InstancedMesh(g, m, cap); im.frustumCulled = false; im.castShadow = im.receiveShadow = shadows; if (!shrubShadows && (/bush|fern/.test(K.id) || (K.shrub ??= isShrub(K.id)))) im.castShadow = false; im.userData.leafy = leafy; im.name = 'tree ' + K.id; if (leafy) im.setColorAt(0, col.setRGB(1, 1, 1)); group.add(im); return im; });
       }
       let i = 0;
       for (let t = 0; t < list.length; t++) {

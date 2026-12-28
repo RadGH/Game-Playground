@@ -212,6 +212,221 @@
     "sat": 0.9,
     "lift": 0.1
    }
+  },
+  "salt-skeleton": {
+   "name": "Salt Skeleton",
+   "monster": "skeleton_warrior",
+   "recolour": {
+    "hue": "#ece4cc",
+    "mix": 0.75,
+    "sat": 0.35,
+    "val": 1.3
+   }
+  },
+  "salt-archer": {
+   "name": "Salt Archer",
+   "monster": "skeleton_archer",
+   "recolour": {
+    "hue": "#e8dfc4",
+    "mix": 0.75,
+    "sat": 0.35,
+    "val": 1.3
+   }
+  },
+  "salt-golem": {
+   "name": "Salt Golem",
+   "monster": "earth_elemental",
+   "recolour": {
+    "hue": "#f0ece0",
+    "mix": 0.85,
+    "sat": 0.25,
+    "val": 1.55
+   }
+  },
+  "bone-lion": {
+   "name": "Bone Lion",
+   "monster": "mountain_lion",
+   "recolour": {
+    "hue": "#e2d6b4",
+    "mix": 0.8,
+    "sat": 0.4,
+    "val": 1.3
+   }
+  },
+  "salt-ghoul": {
+   "name": "Salt Ghoul",
+   "monster": "barrow_ghoul",
+   "recolour": {
+    "hue": "#d8d0b8",
+    "mix": 0.8,
+    "sat": 0.35,
+    "val": 1.25
+   }
+  },
+  "salt-drake": {
+   "name": "Salt Drake",
+   "monster": "drake_whelp",
+   "recolour": {
+    "hue": "#e0d2a8",
+    "mix": 0.8,
+    "sat": 0.5,
+    "val": 1.25
+   }
+  },
+  "salt-tyrant": {
+   "name": "The Salt Tyrant",
+   "monster": "barrow_king",
+   "recolour": {
+    "hue": "#eee6cc",
+    "mix": 0.85,
+    "sat": 0.35,
+    "val": 1.35
+   }
+  },
+  "ash-wolf": {
+   "name": "Ash Wolf",
+   "monster": "vale_wolf",
+   "recolour": {
+    "hue": "#5a5454",
+    "mix": 0.8,
+    "sat": 0.35,
+    "val": 0.7,
+    "lift": 0.08
+   }
+  },
+  "magma-golem": {
+   "name": "Magma Golem",
+   "monster": "earth_elemental",
+   "recolour": {
+    "hue": "#e0501e",
+    "mix": 0.85,
+    "sat": 1.1,
+    "val": 1
+   }
+  },
+  "fire-drake": {
+   "name": "Fire Drake",
+   "monster": "drake_whelp",
+   "recolour": {
+    "hue": "#d8341c",
+    "mix": 0.85,
+    "sat": 1,
+    "val": 0.95
+   }
+  },
+  "ash-ogre": {
+   "name": "Ash Ogre",
+   "monster": "hill_ogre",
+   "recolour": {
+    "hue": "#6e5e5a",
+    "mix": 0.75,
+    "sat": 0.45,
+    "val": 0.85,
+    "lift": 0.08
+   }
+  },
+  "fire-cultist": {
+   "name": "Fire Cultist",
+   "monster": "shrine_cultist",
+   "recolour": {
+    "hue": "#c8361e",
+    "mix": 0.8,
+    "sat": 0.95
+   }
+  },
+  "cinder-troll": {
+   "name": "Cinder Troll",
+   "monster": "deep_troll",
+   "recolour": {
+    "hue": "#8a3a28",
+    "mix": 0.85,
+    "sat": 0.8,
+    "val": 0.85,
+    "lift": 0.1
+   }
+  },
+  "ash-lord": {
+   "name": "The Ash Lord",
+   "monster": "deep_troll",
+   "recolour": {
+    "hue": "#b8401e",
+    "mix": 0.9,
+    "sat": 0.95,
+    "val": 0.9,
+    "lift": 0.1
+   }
+  },
+  "gloom-wolf": {
+   "name": "Gloom Wolf",
+   "monster": "thornmere_wolf",
+   "recolour": {
+    "hue": "#6a4a9a",
+    "mix": 0.85,
+    "sat": 0.7,
+    "val": 0.85,
+    "lift": 0.1
+   }
+  },
+  "gloom-knight": {
+   "name": "Gloom Knight",
+   "monster": "wraith_knight",
+   "recolour": {
+    "hue": "#7a52c0",
+    "mix": 0.8,
+    "sat": 0.85
+   }
+  },
+  "blight-hag": {
+   "name": "Blight Hag",
+   "monster": "marsh_hag",
+   "recolour": {
+    "hue": "#8a5aa8",
+    "mix": 0.8,
+    "sat": 0.8,
+    "lift": 0.08
+   }
+  },
+  "blight-thornling": {
+   "name": "Blight Thornling",
+   "monster": "thornling",
+   "recolour": {
+    "hue": "#7a4a8a",
+    "mix": 0.85,
+    "sat": 0.75,
+    "lift": 0.08
+   }
+  },
+  "gloom-troll": {
+   "name": "Gloom Troll",
+   "monster": "bridge_troll",
+   "recolour": {
+    "hue": "#5a4a80",
+    "mix": 0.85,
+    "sat": 0.7,
+    "val": 0.85,
+    "lift": 0.1
+   }
+  },
+  "blight-bear": {
+   "name": "Blight Bear",
+   "monster": "brown_bear",
+   "recolour": {
+    "hue": "#5e4870",
+    "mix": 0.85,
+    "sat": 0.6,
+    "val": 0.85,
+    "lift": 0.1
+   }
+  },
+  "gloom-lord": {
+   "name": "The Gloom Lord",
+   "monster": "deep_king",
+   "recolour": {
+    "hue": "#6a3ab8",
+    "mix": 0.9,
+    "sat": 0.95,
+    "lift": 0.1
+   }
   }
  }
 }

@@ -1037,6 +1037,145 @@
     "iron",
     "water"
    ]
+  },
+  "salt-barrens": {
+   "label": "Salt Barrens",
+   "tier": 3,
+   "weight": 1,
+   "zoneOnly": true,
+   "fantasy": true,
+   "about": "Blinding white salt pans, bleached bone fields and forests of trees turned to stone, flat to the horizon.",
+   "climate": {
+    "temp": [
+     0.4,
+     1
+    ],
+    "moist": [
+     0,
+     0.4
+    ]
+   },
+   "alt": [
+    80,
+    200
+   ],
+   "relief": {
+    "kind": "rolling",
+    "amp": 12,
+    "wave": 1800,
+    "fine": 1
+   },
+   "erosion": 0.3,
+   "rain": 0.05,
+   "rock": "sandstone",
+   "bands": [
+    {
+     "below": 3,
+     "biome": "beach"
+    },
+    {
+     "below": 900,
+     "cover": [
+      [
+       "salt_flat",
+       0.5
+      ],
+      [
+       "bone_fields",
+       0.25
+      ],
+      [
+       "petrified_forest",
+       0.25
+      ]
+     ]
+    },
+    {
+     "biome": "petrified_forest"
+    }
+   ],
+   "river": {
+    "slow": "desert_wash",
+    "fast": "desert_wash"
+   },
+   "snowline": 4000,
+   "lakeDepth": 2,
+   "holds": [
+    "salt",
+    "stone",
+    "sand"
+   ]
+  },
+  "gloamwood": {
+   "label": "Gloamwood",
+   "tier": 3,
+   "weight": 1,
+   "zoneOnly": true,
+   "fantasy": true,
+   "about": "Blighted woods and grey-violet hills under a dim sky, haunted fens in the hollows.",
+   "climate": {
+    "temp": [
+     0.15,
+     0.8
+    ],
+    "moist": [
+     0.3,
+     1
+    ]
+   },
+   "alt": [
+    50,
+    240
+   ],
+   "relief": {
+    "kind": "hills",
+    "amp": 36,
+    "wave": 1000,
+    "fine": 3
+   },
+   "rain": 1,
+   "rock": "slate",
+   "bands": [
+    {
+     "below": 3,
+     "biome": "beach"
+    },
+    {
+     "below": 24,
+     "biome": "haunted_marsh"
+    },
+    {
+     "below": 1000,
+     "cover": [
+      [
+       "blighted_wood",
+       0.5
+      ],
+      [
+       "gloom_hills",
+       0.35
+      ],
+      [
+       "haunted_marsh",
+       0.15
+      ]
+     ]
+    },
+    {
+     "biome": "gloom_hills"
+    }
+   ],
+   "river": {
+    "slow": "swamp",
+    "fast": "forest_brook"
+   },
+   "snowline": 2600,
+   "lakeDepth": 6,
+   "holds": [
+    "wood",
+    "iron",
+    "water"
+   ]
   }
  }
 }

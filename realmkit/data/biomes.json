@@ -4,6 +4,19 @@
     "_about": "Exact ground colours for Biome Kit biomes in a realm (js/surface.js withLook): the ground is tinted channel by channel to `look` instead of by brightness. Crystal Fields: pale grey-lilac (H2 leftovers; its gravel read sand-brown).",
     "crystal_fields": {
       "look": "#a49eb2"
+    },
+    "_far_wilds_c1": "(2026-12-28, Far Wilds C1) the Salt Barrens and the Gloamwood: bleached bone and stone ground, grey-violet blighted woods and hills (no other province wears these biomes).",
+    "bone_fields": {
+      "look": "#d8cfb4"
+    },
+    "petrified_forest": {
+      "look": "#bdb6aa"
+    },
+    "blighted_wood": {
+      "look": "#5e4a63"
+    },
+    "gloom_hills": {
+      "look": "#77698a"
     }
   },
   "biomes": {

@@ -97,3 +97,18 @@ test('every town gate has a road out (no paved street stopping in the grass)', (
   const openOld = old.net.towns.filter(t => t.preset !== 'farmstead').flatMap(t => t.gates).filter(g => !old.net.roads.some(rd => { for (let i = 0; i < rd.pts.length; i += 4) if (Math.hypot(rd.pts[i] - g.x, rd.pts[i + 1] - g.z) < 3) return true; return false; }));
   assert.ok(openOld.length > 0);
 });
+
+// (2026-12-28, Far Wilds C1) a zone with `alone` wears only its own provinces: the fantasy lands of the zones before it
+// (their `only`) never reach into it; the two new fantasy lands (Salt Barrens, Gloamwood) are zone-only too
+test('a zone marked alone wears only its own provinces (no earlier zone\'s fantasy lands)', () => {
+  for (const id of ['salt-barrens', 'gloamwood']) { assert.ok(PROVINCES[id]?.zoneOnly, id); assert.ok(PROVINCES[id].holds.length, id); }
+  const zones = [
+    { id: 'home', to: 1500, provinces: ['green-lowlands'] },
+    { id: 'mid', to: 2800, provinces: ['old-forest', 'taiga'], only: ['crystal-fields', 'glowroot-wilds'] },
+    { id: 'far', provinces: ['salt-barrens'], alone: true },
+  ];
+  const r = generateRealm({ size: 8192, zones }, 2);
+  const far = r.L.seeds.filter(s => s.inside && s.zone === 'far' && s.prov !== 'ocean');
+  assert.ok(far.length > 4);
+  for (const s of far) assert.equal(s.prov, 'salt-barrens', `seed ${s.id} in the far zone wears ${s.prov}`);
+});

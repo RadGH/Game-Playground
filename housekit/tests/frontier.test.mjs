@@ -244,7 +244,7 @@ test('the farming village and the frontier camp grow in three tiers: checks pass
 // buildings, each tier keeps the last one's buildings and adds the listed ones, and with no tier given it is the whole village.
 test('the hearth village grows in five tiers: checks pass, sites clear, each tier adds its buildings', () => {
   const bad = [], id = 'hearth-village';
-  const adds = { 2: ['clinic', 'home-4', 'home-5'], 3: ['tannery', 'workshop', 'home-6', 'home-7'], 4: ['stable', 'home-8', 'home-9'], 5: ['mage-tower', 'chapel'] };
+  const adds = { 2: ['clinic', 'home-4', 'home-5'], 3: ['tannery', 'workshop', 'home-6', 'home-7'], 4: ['stable', 'home-8', 'home-9'], 5: ['mage-tower', 'chapel', 'home-10', 'home-11'] };
   for (const seed of [1, 2, 3]) {
     let last = null;
     for (let tier = 1; tier <= 5; tier++) {

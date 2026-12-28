@@ -93,7 +93,7 @@
   {
    "name": "the grass parts round the monsters near you",
    "ok": true,
-   "detail": "2 bodies"
+   "detail": "1 bodies"
   },
   {
    "name": "no sideways scroll",
@@ -107,7 +107,7 @@
   }
  ],
  "numbers": {
-  "loadSeconds": 24.9,
+  "loadSeconds": 25,
   "towns": [
    "Hearthstead (farming-village)",
    "Rae (farming-village)",
@@ -116,11 +116,11 @@
    "Fort Brookdale (frontier-outpost)",
    "Vien (market-town)"
   ],
-  "grassPushes": 2,
+  "grassPushes": 1,
   "townFrameMs": {
-   "median": 29.7,
-   "p95": 35.6,
-   "worst": 72.4
+   "median": 29.9,
+   "p95": 34,
+   "worst": 442
   }
  },
  "errors": []

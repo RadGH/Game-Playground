@@ -277,3 +277,4 @@ body[data-mode="play"] .fw-ftime { top: calc(300px + var(--safe-t)); }
 /* F1: on a phone the toasts sit under the bounty tracker; the achievement banner in the middle, never over the frame */
 @media (max-width: 699px) { body[data-mode="play"] .uk-toasts { top: calc(306px + var(--safe-t)); } }
 .fw-achieve { top: calc(178px + var(--safe-t)); }
+@media (min-width: 700px) { .fw-achieve { top: calc(12px + var(--safe-t)); } }

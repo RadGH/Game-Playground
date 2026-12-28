@@ -11,6 +11,7 @@
 //
 //   const TS = await createTownSystem(app, { W, P })   TS.update(dt)   TS.use()   TS.place()   TS.travel(id)   TS.state()
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { planSettlement } from '../../../../housekit/js/settlement.js';
 import { HK_PRESETS } from '../../../../realmkit/js/network.js';
 import { createTown, townFromSettlement, makeRoster, createTownLife } from '../../../../shared/schedule.js';
@@ -22,36 +23,43 @@ import { distanceOf, ringAt } from '../rules/bands.js';
 
 const townSeed = (seed, t) => ((seed * 7919 + Number(String(t.id).replace(/\D/g, '')) * 104729) % 99991) + 1;   // = realmkit townbuild.js townSeed
 const STYLES_URL = new URL('../../../../housekit/data/styles.json', import.meta.url);
-const NEAR_TOWN = 320, FOLK_NEAR = 260;
+// the posts' people within this of you (a town is ~180 m across), its townsfolk within FOLK_NEAR, waystones drawn within STONE_SEEN
+const NEAR_TOWN = 150, FOLK_NEAR = 170, STONE_SEEN = 520;
 
-/** A waystone, built once and shared: a stepped plinth, a leaning standing stone, small stones round it and a crystal on
- *  top that glows when lit. Painted low-poly (flat shading, the land's own stone colours). */
+/** A waystone, built once and shared: a stepped plinth, a leaning standing stone with a rune band, small stones round
+ *  it, all ONE mesh coloured per vertex (painted low-poly, flat shading), and a crystal on top that glows when lit: two
+ *  draws a stone (lessons: one draw per kind where it can be). */
 function stoneKit() {
-  const stoneM = new THREE.MeshStandardMaterial({ color: '#9a9284', roughness: 0.92, flatShading: true });
-  const darkM = new THREE.MeshStandardMaterial({ color: '#6f6a60', roughness: 0.95, flatShading: true });
+  const bodyM = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, flatShading: true });
   const runeM = new THREE.MeshStandardMaterial({ color: '#3a4650', roughness: 0.6, flatShading: true, emissive: new THREE.Color('#1a2a34'), emissiveIntensity: 0.4 });
   const litM = new THREE.MeshStandardMaterial({ color: '#bff4ff', roughness: 0.3, flatShading: true, emissive: new THREE.Color('#62d8ff'), emissiveIntensity: 2.4 });
-  const G = {
-    plinth: new THREE.CylinderGeometry(1.5, 1.8, 0.45, 7),
-    step: new THREE.CylinderGeometry(1.05, 1.25, 0.3, 7),
-    pillar: new THREE.CylinderGeometry(0.32, 0.55, 2.9, 5),
-    pebble: new THREE.DodecahedronGeometry(0.32, 0),
-    crystal: new THREE.OctahedronGeometry(0.42, 0),
-    band: new THREE.TorusGeometry(0.47, 0.07, 4, 7),
+  const part = (geo, colour, y, o = {}) => {
+    const g = geo.toNonIndexed();
+    const m = new THREE.Matrix4().compose(new THREE.Vector3(o.x || 0, y, o.z || 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(...(o.r || [0, 0, 0]))), new THREE.Vector3().setScalar(o.s || 1));
+    g.applyMatrix4(m);
+    const c = new THREE.Color(colour), n = g.attributes.position.count, col = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { const k = 0.9 + 0.1 * ((i * 7) % 3) / 2; col[i * 3] = c.r * k; col[i * 3 + 1] = c.g * k; col[i * 3 + 2] = c.b * k; }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'color'].includes(k)) g.deleteAttribute(k);
+    return g;
   };
+  const parts = [
+    part(new THREE.CylinderGeometry(1.5, 1.8, 0.45, 7), '#6f6a60', 0.2),
+    part(new THREE.CylinderGeometry(1.05, 1.25, 0.3, 7), '#9a9284', 0.55, { r: [0, 0.4, 0] }),
+    part(new THREE.CylinderGeometry(0.32, 0.55, 2.9, 5), '#9a9284', 2.1, { r: [0.05, 0.3, -0.04] }),
+    part(new THREE.TorusGeometry(0.47, 0.07, 4, 7), '#4a6270', 1.55, { r: [Math.PI / 2, 0, 0.05] }),
+    ...[0, 1, 2, 3].map(k => part(new THREE.DodecahedronGeometry(0.32, 0), '#76705f', 0.18, { x: Math.cos(k * 1.7) * 2.1, z: Math.sin(k * 1.7) * 2.1, s: 0.7 + 0.25 * (k % 2), r: [k, k * 2, 0] })),
+  ];
+  const body = mergeGeometries(parts);
+  const crystalG = new THREE.OctahedronGeometry(0.42, 0);
   function make() {
     const g = new THREE.Group(); g.name = 'waystone';
-    const add = (geo, m, y, o = {}) => { const s = new THREE.Mesh(geo, m); s.position.set(o.x || 0, y, o.z || 0); if (o.r) s.rotation.set(o.r[0], o.r[1], o.r[2]); if (o.s) s.scale.setScalar(o.s); s.castShadow = !!o.cast; g.add(s); return s; };
-    add(G.plinth, darkM, 0.2); add(G.step, stoneM, 0.55, { r: [0, 0.4, 0] });
-    add(G.pillar, stoneM, 2.1, { r: [0.05, 0.3, -0.04], cast: true });
-    add(G.band, runeM, 1.55, { r: [Math.PI / 2, 0, 0.05] });
-    for (let k = 0; k < 4; k++) add(G.pebble, darkM, 0.18, { x: Math.cos(k * 1.7) * 2.1, z: Math.sin(k * 1.7) * 2.1, s: 0.7 + 0.25 * (k % 2), r: [k, k * 2, 0] });
-    const crystal = add(G.crystal, runeM, 3.95, { s: 1 });
-    crystal.scale.set(0.8, 1.35, 0.8);
+    const m = new THREE.Mesh(body, bodyM); m.castShadow = true; g.add(m);
+    const crystal = new THREE.Mesh(crystalG, runeM); crystal.position.y = 3.95; crystal.scale.set(0.8, 1.35, 0.8); g.add(crystal);
     g.userData.crystal = crystal;
     return g;
   }
-  return { make, litM, runeM, all: [stoneM, darkM, runeM, litM] };
+  return { make, litM, runeM, all: [bodyM, runeM, litM] };
 }
 
 export async function createTownSystem(app, { W, P }) {
@@ -98,9 +106,9 @@ export async function createTownSystem(app, { W, P }) {
   function showPosts(x, z) {
     for (const p of posts) {
       const d = Math.hypot(p.x - x, p.z - z), a = shown.get(p.id);
-      if (d < NEAR_TOWN && !a) { const act = P.actors.npc(npcOf(p)); if (act) { shown.set(p.id, act); act.place(p.x, ground(p.x, p.z), p.z, p.facing); } }
+      if (d < NEAR_TOWN && !a) { const act = P.actors.npc(npcOf(p)); if (act) { shown.set(p.id, act); act.place(p.x, ground(p.x, p.z), p.z, p.facing); P.actors.moveClip(act, 0); } }
       else if (d > NEAR_TOWN + 80 && a) { P.actors.drop(`npc:${npcOf(p).id}`); shown.delete(p.id); }
-      else if (a) { a.place(p.x, ground(p.x, p.z), p.z, p.facing); P.actors.moveClip(a, 0); }
+      // (a post's person stands still: placed once, when made)
     }
   }
 
@@ -181,10 +189,12 @@ export async function createTownSystem(app, { W, P }) {
 
   function update(dt) {
     const h = P.hero, x = h.x, z = h.z;
-    showPosts(x, z);
+    slowT -= dt;
+    const slow = slowT <= 0; if (slow) slowT = 0.2;
+    if (slow) showPosts(x, z);
     updateFolk(dt, x, z);
     // waystones: shown near, lit by a touch
-    for (const s of stones) { const g = stoneMesh.get(s.id); const d = near(s, x, z); g.visible = d < 900; if (g.visible) { g.userData.crystal.rotation.y += dt * (fw.lit.includes(s.id) ? 1.2 : 0.2); g.userData.crystal.position.y = 3.95 + (fw.lit.includes(s.id) ? Math.sin(performance.now() / 600) * 0.08 : 0); } }
+    for (const s of stones) { const g = stoneMesh.get(s.id); if (slow) g.visible = near(s, x, z) < STONE_SEEN; if (g.visible) { g.userData.crystal.rotation.y += dt * (fw.lit.includes(s.id) ? 1.2 : 0.2); g.userData.crystal.position.y = 3.95 + (fw.lit.includes(s.id) ? Math.sin(performance.now() / 600) * 0.08 : 0); } }
     const lit = lightNear(stones, fw.lit, x, z, D.wilds.waystones.lightMetres);
     if (lit) { paintStone(lit.id); app.onWaystoneLit?.(lit, fw.lit.length); litSaid = performance.now(); refreshMap(); }
     // a town visited (achievements)
@@ -196,7 +206,7 @@ export async function createTownSystem(app, { W, P }) {
     reach = P.S.dead ? null : findReach(x, z);
     app.controls.setUse(reach ? reach.label : null);
   }
-  let wakeT = 0;
+  let wakeT = 0, slowT = 0;
 
   // ------------------------------------------------------------------ the map: layers of our own
   const maps = W.view.maps;

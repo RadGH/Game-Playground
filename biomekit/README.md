@@ -35,6 +35,8 @@ these, trying to get good detailed models avoiding common issues we have been tr
 supported the better."* And: *"We should continue updating our old systems rather than reinventing them all the time."*
 Medieval fantasy for now; Oathwild later becomes more open-world (separate smaller maps).
 
+
+**Ground cover push points (2026-12-28, Far Wilds F1):** besides the player, up to 8 more bodies part the grass: `cover.setPushes([[x, z, radius, strength], …])` (strength 1 parts it like the player, up to ~2.8 presses it nearly flat; an empty list = none, the old look). Uniforms only (`uGcPushes`, `GC_PUSHES` in `js/groundcover.js`): nothing rebuilds. Far Wilds feeds it the awake monsters near the hero so they show in tall grass (Realm Kit: `view.detail.cover.setPushes`).
 ## What it is built on (nothing copied)
 
 | Part | From | How |

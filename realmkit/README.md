@@ -1064,6 +1064,8 @@ again once).
 | `start` | `{ within: 300, preset: 'farming-village' }` | the **start-town slot**: placed first, the flattest fit within 300 m of `at` (the middle), the plateau's allowed unevenness growing step by step until one fits; `name` names it (Farhaul: "The Landing"). `realm.startTown()`; its place has `start: true`. A start object is merged over the default. |
 | `towns` | market 0 · village 2 (middle) · outpost 1 (outer, near the Crystal Fields) · farmstead 4 | counts for 64 km² (`{ kind or short name: n or { count, zone, near } }`); a kind with a `zone` stands in it; an outpost with a `near` province stands as close to it as fits (no pass needed); rougher ground is tried step by step before a town is given up. Towns go to pieces of land of a fifth of the realm (not 60 km²), 400 m from the edge (not 1.4 km). |
 | `townGap` | 1400 | towns this far apart (3.5 km on big realms); farmsteads 0.3–2.5 × it from a village |
+| `start.always` | off | (2026-12-28, Far Wilds F1) a start town on EVERY seed: when no spot within `within` fits even at 4.5 × the usual unevenness (a hilly middle: ~12 % of Far Wilds' seeds, e.g. 4242), the least uneven dry spot is taken anyway (no range / ring / cliff limit, never in water or a river) and flattened like any town; its blend ring can be steep. `net.stats.sites.start.mult` = 'always'. Briefs without it are unchanged. |
+| zone `label` | the id | (2026-12-28) a zone's own name for the full map's ring labels (`zones: [{ id, label, … }]`; Far Wilds: "The Deepwood · 2.8 km"). |
 
 **Two fantasy provinces** (`data/provinces.json`, `zoneOnly: true` — never in a realm without zones, so no old realm
 changed): **Crystal Fields** (Biome Kit `crystal_fields` with a fringe of `sky_meadow`: pale stony ground, great blue

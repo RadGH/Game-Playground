@@ -43,7 +43,7 @@ export function createHud(app) {
     <div class="fw-deadcard" data-dead hidden><h2>You fell</h2><p>Back on your feet in Hearthstead in a moment.</p></div>
     <div class="fw-ftime" data-ftime hidden></div>`;
   const $ = s => root.querySelector(s);
-  const nums = [], plates = new Map(), npcTags = new Map(), achQ = [];
+  const nums = [], plates = new Map(), npcTags = new Map(), achQ = [], plateStats = { moved: 0, stacked: 0, faded: 0 };
   let achT = 0, trackKey = '';
   let project = null;
   root.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) app.act(b.dataset.act); });
@@ -98,7 +98,7 @@ export function createHud(app) {
     if (ringT > 0 && (ringT -= dt) <= 0) $('[data-ringcard]').hidden = true;
     if (flashT > 0 && (flashT -= dt) <= 0) root.classList.remove('fw-hurt');
     const ft = $('[data-ftime]');
-    ft.hidden = !app.settings.frameTime;
+    ft.hidden = !(app.settings.gfx?.frameTime || app.settings.frameTime);   // (F4: the Graphics switch is kept in gfx; it never showed before)
     if (!ft.hidden && app.lag && (app.ftT = (app.ftT || 0) - dt) <= 0) {
       app.ftT = 0.5; const s = app.lag.summary?.() || {};
       const ri = app.world?.view.renderer.info.render || {};
@@ -106,10 +106,24 @@ export function createHud(app) {
     }
   }
 
+  // F4 (lead's F3 note: a boss plate drew over the hero frame on a phone): plates never sit over the HUD — the frame, the
+  // boss bar, the bounty tracker, the corner buttons: a plate that would is moved down below it — and plates in a pack
+  // stack instead of piling up: each one that would cover a nearer one moves up above it; past three in a pile the
+  // farther ones fade and lose their bar (nearest first, nearest on top).
+  let hudRects = [], hudT = 0;
+  const HUD_SEL = ['[data-frame]', '[data-boss]', '[data-track]', '.fw-corner'];
+  function readHud() {
+    hudRects = [];
+    for (const sel of HUD_SEL) { const el = root.querySelector(sel); if (!el || el.hidden || root.hidden) continue; const r = el.getBoundingClientRect(); if (r.width > 0 && r.height > 0) hudRects.push({ l: r.left - 4, t: r.top - 4, r: r.right + 4, b: r.bottom + 4 }); }
+  }
+  const overlap = (a, b) => a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
   /** A plate over each monster near you: its name, its level (coloured by the gap to yours) and its health. */
   function drawPlates(S, { project: pr, actors, hero }) {
     project = pr;
     const seen = new Set();
+    if ((hudT -= 1) <= 0) { hudT = 20; readHud(); }
+    const placed = [];
+    plateStats.moved = 0; plateStats.stacked = 0; plateStats.faded = 0;
     if (hero) {
       const near = [...S.units.values()].filter(u => u.hostile && !u.downed && !S.dying.has(u.id) && Math.hypot(u.x - hero.x, u.z - hero.z) < 38)
         .sort((a, b) => Math.hypot(a.x - hero.x, a.z - hero.z) - Math.hypot(b.x - hero.x, b.z - hero.z)).slice(0, 8);
@@ -130,7 +144,25 @@ export function createHud(app) {
         el.querySelector('b').textContent = u.info.n;
         el.querySelector('.fw-plv').textContent = `Lv ${fmt(u.lv || 1)}`;
         el.querySelector('i').style.width = `${Math.max(0, Math.min(100, u.hp / Math.max(1, u.mh) * 100))}%`;
-        el.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, -100%)`;
+        // where it goes: under the HUD, above nearer plates it would cover
+        const w = el._w || (el._w = el.offsetWidth || 90), hh = el._h || (el._h = el.offsetHeight || 34);
+        let x = p.x, y = p.y, pile = 0, moved = false;
+        const box = () => ({ l: x - w / 2, r: x + w / 2, t: y - hh, b: y });
+        for (let pass = 0; pass < 4; pass++) {
+          let changed = false;
+          for (const q of placed) if (overlap(box(), q)) { y = q.t - 1; pile++; changed = true; }
+          for (const r of hudRects) if (overlap(box(), r)) { y = r.b + hh + 1; moved = true; changed = true; }
+          if (!changed) break;
+        }
+        const hidden = hudRects.some(r => overlap(box(), r));
+        const b = box(); placed.push(b);
+        if (moved) plateStats.moved++; if (pile) plateStats.stacked++;
+        const faded = hidden || pile >= 3;
+        if (faded) plateStats.faded++;
+        el.classList.toggle('fw-pfade', faded);
+        el.style.zIndex = String(100 - placed.length);
+        el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
+        el.dataset.box = `${Math.round(b.l)},${Math.round(b.t)},${Math.round(b.r)},${Math.round(b.b)}`;
       }
     }
     for (const [id, el] of plates) if (!seen.has(id)) { el.remove(); plates.delete(id); }
@@ -162,7 +194,7 @@ export function createHud(app) {
   }
 
   return {
-    root, number, update, plates: drawPlates, track, npcPlates,
+    root, number, update, plates: drawPlates, track, npcPlates, plateStats: () => ({ ...plateStats, hud: hudRects.length }), hudRects: () => hudRects,
     /** F3: the boss bar at the top (null hides it): its name, health, the phase notches and the phase's name. */
     bossBar(b) {
       const el = $('[data-boss]');

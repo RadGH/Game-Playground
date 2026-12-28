@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "id": "2026-12-28-spells-and-hits",
+      "date": "2026-12-28",
+      "title": "Spells with their own looks, and hits you can feel",
+      "items": [
+        "Every spell now has its own look, built from what it does: bolts, beams, chains, sprays, sweeps, bursts round you, blows on the ground, lasting patches, rains from the sky, buffs, leaps and dashes, each in its element's colours and at its true size. Talents that change a spell change how it looks too.",
+        "You can now see your bolts and fireballs fly, and monsters' arrows and spells on their way to you.",
+        "Big hits throw small monsters by their weight: a rat flies, an ogre slides, a boss barely moves. A small monster killed by a big blow tumbles away and bounces.",
+        "Chunks of stone, ice, bone and bark fly from big hits, and scorch, frost, cracks and stains stay on the ground where spells land, fading after half a minute.",
+        "Your Ultimate hits hard: everything near is thrown back, time slows for a moment and the view opens up.",
+        "Graphics has new switches: Debris, Ground marks, Thrown bodies, Hit pause and Camera shake. Show frame time now really shows it.",
+        "Monster names never sit over your health frame on a phone, and names in a pack stack neatly instead of piling up.",
+        "Dungeons: guards now patrol their corridors, ambushes stay hidden until you walk into them, and opened chests stay open.",
+        "The dragon now beats its wings when it takes to the air."
+      ]
+    },
+    {
       "id": "2026-12-28-dungeons-dragons-night",
       "date": "2026-12-28",
       "title": "Dungeons, elites, dragons, night and weather",

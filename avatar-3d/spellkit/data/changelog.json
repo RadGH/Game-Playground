@@ -1,6 +1,17 @@
 {
  "entries": [
   {
+   "id": "2026-12-28-parts",
+   "date": "2026-12-28",
+   "title": "Spell looks built from parts, and a coverage page",
+   "items": [
+    "Every spell now gets its own look from what it does: how it travels (bolt, beam, chain, cone, swing, burst round you, a blow on the ground, a lasting patch, a rain from the sky, a buff, a summon, a dash or a leap), its element, its true size and what happens where it lands.",
+    "A spell that also burns, chills or makes things bleed gets a touch of that colour. Spells named for claws, stars, songs, blades, stone or wind carry that in their look.",
+    "Talents that change a spell change how it looks: a bigger burst, more bolts, an extra effect.",
+    "New Coverage page: all 221 spells with their look, a button to play each one, filters, and a flag on spells that look close to another."
+   ]
+  },
+  {
    "id": "2026-12-15-t5",
    "date": "2026-12-15",
    "title": "A real practice ground",

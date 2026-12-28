@@ -344,3 +344,7 @@ body.fw-winopen .uk-toasts { top: auto !important; bottom: calc(10px + var(--saf
   .fw-bossbar b { font-size: 15px; }
 }
 .fw-bossbar[hidden] { display: none; }
+/* F4: plates stacked in a pile: the farther ones fade and lose their bar */
+.fw-plate { transition: opacity .15s; }
+.fw-plate.fw-pfade { opacity: .35; }
+.fw-plate.fw-pfade .fw-pbar, .fw-plate.fw-pfade .fw-pchips { display: none; }

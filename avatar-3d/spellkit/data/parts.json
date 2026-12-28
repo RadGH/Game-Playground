@@ -1,0 +1,3906 @@
+{
+ "format": "spell-parts/1",
+ "_doc": "F4 (Far Wilds, 2026-12-28): spell looks built from parts. A spell's rules row (Oathwild's spell rows, or any game's with the same fields) is read into parts — delivery x element x size x impact (+ count, the statuses it carries, power, ultimate) — by js/spellparts.js partsOf(); composeLook() builds a visual from them: the delivery's donor visual (a whole working visual of the kit, recoloured to the element's school), then the element's motif layers (hands, trail, burst, ground mark, aura), the impact kind's layers, the size's extra layers, a small accent for each status (in that status's element colours), the spell's own flourish (its variant: one of 8, never the same as another spell with the same parts) and the Ultimate's layers. Colour names (hot, mid, deep, smoke, accent, white) are the school's; a status accent swaps them for its element's hex colours. README.md 'F4: spell looks from parts'.",
+ "deliveries": {
+  "bolt": {
+   "label": "Bolt",
+   "about": "a missile from the hand to the target",
+   "kind": "missile",
+   "scaled": true,
+   "donors": {
+    "fire": "fire_bolt",
+    "ice": "frost_bolt",
+    "shadow": "shadow_bolt",
+    "arcane": "arcane_missile",
+    "nature": "nature_bolt",
+    "poison": "nature_bolt",
+    "physical": "arrow",
+    "*": "bolt_generic"
+   }
+  },
+  "lob": {
+   "label": "Exploding ball",
+   "about": "a ball that bursts over an area where it lands",
+   "kind": "missile",
+   "scaled": false,
+   "donors": {
+    "poison": "flask_throw",
+    "*": "fireball"
+   }
+  },
+  "beam": {
+   "label": "Beam",
+   "about": "a held line of light from the hand",
+   "kind": "beam",
+   "scaled": true,
+   "donors": {
+    "*": "beam_generic"
+   }
+  },
+  "chain": {
+   "label": "Chain",
+   "about": "jumps from foe to foe",
+   "kind": "beam",
+   "scaled": true,
+   "donors": {
+    "*": "chain_lightning"
+   }
+  },
+  "cone": {
+   "label": "Cone",
+   "about": "a spray in front of the caster",
+   "kind": "cone",
+   "scaled": false,
+   "donors": {
+    "physical": "arrow",
+    "*": "breath_cone"
+   }
+  },
+  "arc": {
+   "label": "Melee arc",
+   "about": "a weapon sweep at its true reach",
+   "kind": "melee",
+   "scaled": false,
+   "donors": {
+    "physical": "melee_slash",
+    "physical:wide": "cleave_arc",
+    "*": "elemental_slash"
+   }
+  },
+  "nova": {
+   "label": "Nova",
+   "about": "a burst round the caster",
+   "kind": "nova",
+   "scaled": false,
+   "donors": {
+    "physical": "ground_slam",
+    "physical:spin": "whirlwind",
+    "ice": "frost_nova",
+    "*": "nova_generic"
+   }
+  },
+  "strike": {
+   "label": "Ground strike",
+   "about": "one blow on an aimed spot",
+   "kind": "ground",
+   "scaled": false,
+   "donors": {
+    "fire": "meteor",
+    "lightning": "thunder_strike",
+    "holy": "thunder_strike",
+    "*": "ground_generic"
+   }
+  },
+  "zone": {
+   "label": "Ground zone",
+   "about": "a lasting area on the ground",
+   "kind": "ground",
+   "scaled": false,
+   "donors": {
+    "holy": "ring_of_dawn",
+    "poison": "poison_cloud",
+    "nature": "poison_cloud",
+    "ice": "blizzard",
+    "*": "ground_generic"
+   }
+  },
+  "rain": {
+   "label": "Rain",
+   "about": "pieces falling from the sky over an area",
+   "kind": "area",
+   "scaled": false,
+   "donors": {
+    "fire": "meteor_shower",
+    "lightning": "thunderstorm",
+    "ice": "hailstorm",
+    "poison": "toxic_fog",
+    "nature": "toxic_fog",
+    "holy": "sacred_circle",
+    "physical": "ground_fissures",
+    "*": "hailstorm"
+   }
+  },
+  "aura": {
+   "label": "Buff aura",
+   "about": "light on the caster (and allies)",
+   "kind": "self",
+   "scaled": true,
+   "donors": {
+    "nature": "nature_heal",
+    "holy:mend": "heal_generic",
+    "physical": "battle_shout",
+    "*": "buff_generic"
+   }
+  },
+  "summon": {
+   "label": "Summon",
+   "about": "a circle that calls something up",
+   "kind": "summon",
+   "scaled": true,
+   "donors": {
+    "*": "summon_circle"
+   }
+  },
+  "dash": {
+   "label": "Dash",
+   "about": "a charge along a line",
+   "kind": "line",
+   "scaled": true,
+   "donors": {
+    "*": "charge_rush"
+   }
+  },
+  "leap": {
+   "label": "Leap",
+   "about": "a jump that lands in a slam",
+   "kind": "nova",
+   "scaled": false,
+   "donors": {
+    "*": "ground_slam"
+   }
+  }
+ },
+ "elements": {
+  "fire": {
+   "label": "Fire",
+   "school": "fire",
+   "core": "core",
+   "palette": {
+    "hot": "#fff2c0",
+    "mid": "#ff8a1a",
+    "deep": "#c0240a",
+    "smoke": "#2a201c"
+   },
+   "windup": [
+    {
+     "type": "emitter",
+     "at": "hands",
+     "follow": true,
+     "texs": [
+      "flame_1",
+      "flame_3",
+      "flame_5"
+     ],
+     "rate": 40,
+     "max": 30,
+     "life": [
+      0.25,
+      0.45
+     ],
+     "size": [
+      0.18,
+      0.3
+     ],
+     "dir": "up",
+     "speed": [
+      0.3,
+      0.8
+     ],
+     "color": [
+      "hot",
+      "mid",
+      "deep"
+     ],
+     "rot": 0
+    }
+   ],
+   "trail": [
+    {
+     "type": "emitter",
+     "at": "missile",
+     "tex": "spark_streak",
+     "rate": 50,
+     "max": 40,
+     "life": [
+      0.25,
+      0.45
+     ],
+     "size": [
+      0.06,
+      0.1
+     ],
+     "stretch": 0.1,
+     "dir": "random",
+     "speed": [
+      0.6,
+      1.6
+     ],
+     "gravity": 3,
+     "color": [
+      "white",
+      "hot",
+      "mid"
+     ]
+    }
+   ],
+   "burst": [
+    {
+     "type": "emitter",
+     "texs": [
+      "flame_1",
+      "flame_2",
+      "flame_4"
+     ],
+     "burst": 26,
+     "shape": "sphere",
+     "radius": 0.4,
+     "life": [
+      0.4,
+      0.8
+     ],
+     "size": [
+      0.5,
+      0.9
+     ],
+     "dir": "up",
+     "speed": [
+      0.6,
+      1.6
+     ],
+     "color": [
+      "hot",
+      "mid",
+      "deep"
+     ],
+     "alpha": [
+      0,
+      0.9,
+      0
+     ]
+    }
+   ],
+   "mark": [
+    {
+     "type": "decal",
+     "tex": "scorch",
+     "blend": "normal",
+     "rad": 0.7,
+     "life": 6,
+     "fadeIn": 0.1,
+     "fadeOut": 2,
+     "opacity": 0.75,
+     "color": "#100806",
+     "edge": "#2a1a10",
+     "layer": 1
+    }
+   ],
+   "aura": [
+    {
+     "type": "emitter",
+     "at": "body",
+     "texs": [
+      "flame_2",
+      "flame_4"
+     ],
+     "rate": 26,
+     "max": 24,
+     "shape": "cylinder",
+     "radius": 0.45,
+     "height": 1.6,
+     "life": [
+      0.3,
+      0.6
+     ],
+     "size": [
+      0.2,
+      0.36
+     ],
+     "dir": "up",
+     "speed": [
+      0.4,
+      1
+     ],
+     "color": [
+      "hot",
+      "mid",
+      "deep"
+     ]
+    }
+   ]
+  },
+  "ice": {
+   "label": "Frost",
+   "school": "ice",
+   "core": "shard",
+   "palette": {
+    "hot": "#ffffff",
+    "mid": "#aee6ff",
+    "deep": "#3f9cff",
+    "smoke": "#d8f0ff"
+   },
+   "windup": [
+    {
+     "type": "emitter",
+     "at": "hands",
+     "follow": true,
+     "tex": "shard_ice",
+     "rate": 30,
+     "max": 24,
+     "life": [
+      0.35,
+      0.55
+     ],
+     "size": [
+      0.12,
+      0.2
+     ],
+     "shape": "sphere",
+     "radius": 0.4,
+     "converge": true,
+     "color": [
+      "white",
+      "hot",
+      "mid"
+     ],
+     "spin": [
+      1,
+      3
+     ]
+    }
+   ],
+   "trail": [
+    {
+     "type": "emitter",
+     "at": "missile",
+     "blend": "normal",
+     "tex": "smoke_2",
+     "rate": 30,
+     "max": 30,
+     "life": [
+      0.5,
+      0.8
+     ],
+     "size": [
+      0.3,
+      0.5
+     ],
+     "color": [
+      "smoke"
+     ],
+     "edge": "mid",
+     "alpha": [
+      0,
+      0.35,
+      0
+     ],
+     "dir": "down",
+     "speed": [
+      0.1,
+      0.3
+     ]
+    }
+   ],
+   "burst": [
+    {
+     "type": "emitter",
+     "tex": "shard_ice",
+     "burst": 24,
+     "dir": "outUp",
+     "speed": [
+      3,
+      6
+     ],
+     "spread": 0.6,
+     "gravity": 9,
+     "drag": 0.4,
+     "spin": [
+      2,
+      6
+     ],
+     "life": [
+      0.5,
+      0.9
+     ],
+     "size": [
+      0.14,
+      0.28
+     ],
+     "color": [
+      "white",
+      "hot",
+      "mid"
+     ]
+    }
+   ],
+   "mark": [
+    {
+     "type": "decal",
+     "tex": "frost_patch",
+     "rad": 0.8,
+     "life": 6,
+     "fadeIn": 0.1,
+     "fadeOut": 2,
+     "opacity": 0.5,
+     "color": "hot",
+     "edge": "mid",
+     "layer": 1
+    }
+   ],
+   "aura": [
+    {
+     "type": "emitter",
+     "at": "body",
+     "tex": "shard_ice",
+     "rate": 14,
+     "max": 14,
+     "shape": "cylinder",
+     "radius": 0.55,
+     "height": 1.6,
+     "life": [
+      0.6,
+      1
+     ],
+     "size": [
+      0.1,
+      0.18
+     ],
+     "dir": "up",
+     "speed": [
+      0.1,
+      0.3
+     ],
+     "swirl": 1.5,
+     "color": [
+      "white",
+      "hot",
+      "mid"
+     ]
+    }
+   ]
+  },
+  "lightning": {
+   "label": "Lightning",
+   "school": "lightning",
+   "core": "core",
+   "palette": {
+    "hot": "#ffffff",
+    "mid": "#fff07a",
+    "deep": "#8fa0ff",
+    "smoke": "#3a3c50"
+   },
+   "windup": [
+    {
+     "type": "emitter",
+     "at": "hands",
+     "follow": true,
+     "tex": "bolt_fork",
+     "rate": 30,
+     "max": 12,
+     "life": [
+      0.06,
+      0.12
+     ],
+     "size": [
+      0.35,
+      0.55
+     ],
+     "color": [
+      "white",
+      "hot",
+      "mid"
+     ],
+     "alpha": [
+      1,
+      1,
+      0
+     ]
+    }
+   ],
+   "trail": [
+    {
+     "type": "emitter",
+     "at": "missile",
+     "tex": "bolt_fork",
+     "rate": 40,
+     "max": 14,
+     "life": [
+      0.05,
+      0.1
+     ],
+     "size": [
+      0.5,
+      0.8
+     ],
+     "color": [
+      "white",
+      "hot",
+      "mid"
+     ],
+     "alpha": [
+      1,
+      1,
+      0
+     ]
+    }
+   ],
+   "burst": [
+    {
+     "type": "emitter",
+     "tex": "bolt_fork",
+     "burst": 8,
+     "life": [
+      0.1,
+      0.2
+     ],
+     "size": [
+      1,
+      1.6
+     ],
+     "color": [
+      "white",
+      "hot",
+      "mid"
+     ],
+     "alpha": [
+      0.9,
+      0.9,
+      0
+     ]
+    },
+    {
+     "type": "light",
+     "intensity": 30,
+     "range": 8,
+     "life": 0.3,
+     "flicker": 0.8,
+     "y": 1
+    }
+   ],
+   "mark": [
+    {
+     "type": "decal",
+     "tex": "scorch",
+     "blend": "normal",
+     "rad": 0.5,
+     "life": 5,
+     "fadeOut": 2,
+     "opacity": 0.6,
+     "color": "#14141c",
+     "edge": "#2a2a3a",
+     "layer": 1
+    }
+   ],
+   "aura": [
+    {
+     "type": "emitter",
+     "at": "body",
+     "tex": "bolt_fork",
+     "rate": 10,
+     "max": 6,
+     "shape": "cylinder",
+     "radius": 0.5,
+     "height": 1.6,
+     "life": [
+      0.06,
+      0.12
+     ],
+     "size": [
+      0.4,
+      0.7
+     ],
+     "color": [
+      "white",
+      "hot",
+      "mid"
+     ],
+     "alpha": [
+      1,
+      1,
+      0
+     ]
+    }
+   ]
+  },
+  "holy": {
+   "label": "Holy",
+   "school": "holy",
+   "core": "spike",
+   "palette": {
+    "hot": "#ffffff",
+    "mid": "#ffe69a",
+    "deep": "#ffa830",
+    "smoke": "#fff4d0"
+   },
+   "windup": [
+    {
+     "type": "emitter",
+     "at": "hands",
+     "follow": true,
+     "tex": "burst_star",
+     "rate": 6,
+     "max": 3,
+     "life": [
+      0.3,
+      0.4
+     ],
+     "size": [
+      0.5,
+      0.7
+     ],
+     "color": [
+      "white",
+      "hot",
+      "mid"
+     ],
+     "alpha": [
+      0,
+      0.8,
+      0
+     ],
+     "rot": 0
+    }
+   ],
+   "trail": [
+    {
+     "type": "emitter",
+     "at": "missile",
+     "tex": "mote_star",
+     "rate": 50,
+     "max": 40,
+     "life": [
+      0.4,
+      0.7
+     ],
+     "size": [
+      0.08,
+      0.14
+     ],
+     "dir": "up",
+     "speed": [
+      0.3,
+      0.8
+     ],
+     "color": [
+      "white",
+      "hot",
+      "mid"
+     ]
+    }
+   ],
+   "burst": [
+    {
+     "type": "shell",
+     "shape": "cylinder",
+     "tex": "band_light",
+     "radius": 0.5,
+     "height": 4,
+     "heightGrow": [
+      0.2,
+      1,
+      0.3
+     ],
+     "life": 0.7,
+     "fadeOut": 0.4,
+     "opacity": 0.75,
+     "scroll": [
+      0,
+      -1.2
+     ],
+     "repeat": [
+      3,
+      1
+     ],
+     "color": "hot",
+     "edge": "mid"
+    },
+    {
+     "type": "emitter",
+     "tex": "mote_star",
+     "burst": 28,
+     "shape": "ring",
+     "radius": 0.6,
+     "dir": "up",
+     "speed": [
+      1.5,
+      3
+     ],
+     "life": [
+      0.5,
+      0.9
+     ],
+     "size": [
+      0.08,
+      0.14
+     ],
+     "color": [
+      "white",
+      "hot",
+      "mid"
+     ]
+    }
+   ],
+   "mark": [
+    {
+     "type": "decal",
+     "tex": "glow_holy",
+     "rad": 0.8,
+     "life": 3,
+     "fadeOut": 1.4,
+     "opacity": 0.55,
+     "color": "hot",
+     "edge": "mid",
+     "layer": 1
+    }
+   ],
+   "aura": [
+    {
+     "type": "emitter",
+     "at": "body",
+     "tex": "mote_star",
+     "rate": 24,
+     "max": 24,
+     "shape": "cylinder",
+     "radius": 0.55,
+     "height": 1.7,
+     "life": [
+      0.6,
+      1
+     ],
+     "size": [
+      0.08,
+      0.13
+     ],
+     "dir": "up",
+     "speed": [
+      0.3,
+      0.7
+     ],
+     "color": [
+      "white",
+      "hot",
+      "mid"
+     ]
+    }
+   ]
+  },
+  "shadow": {
+   "label": "Shadow",
+   "school": "shadow",
+   "core": "core",
+   "palette": {
+    "hot": "#e6d0ff",
+    "mid": "#9458e0",
+    "deep": "#3a1470",
+    "smoke": "#0e0816"
+   },
+   "windup": [
+    {
+     "type": "emitter",
+     "at": "hands",
+     "follow": true,
+     "blend": "normal",
+     "texs": [
+      "smoke_1",
+      "smoke_4"
+     ],
+     "rate": 22,
+     "max": 20,
+     "life": [
+      0.4,
+      0.7
+     ],
+     "size": [
+      0.25,
+      0.4
+     ],
+     "shape": "sphere",
+     "radius": 0.45,
+     "converge": true,
+     "color": [
+      "smoke"
+     ],
+     "edge": "deep",
+     "alpha": [
+      0,
+      0.6,
+      0
+     ]
+    }
+   ],
+   "trail": [
+    {
+     "type": "emitter",
+     "at": "missile",
+     "blend": "normal",
+     "texs": [
+      "smoke_1",
+      "smoke_3"
+     ],
+     "rate": 44,
+     "max": 40,
+     "life": [
+      0.5,
+      0.8
+     ],
+     "size": [
+      0.35,
+      0.55
+     ],
+     "sizeCurve": [
+      0.6,
+      1,
+      1.4
+     ],
+     "color": [
+      "smoke"
+     ],
+     "edge": "deep",
+     "alpha": [
+      0,
+      0.55,
+      0
+     ],
+     "dir": "random",
+     "speed": [
+      0.1,
+      0.3
+     ]
+    }
+   ],
+   "burst": [
+    {
+     "type": "emitter",
+     "blend": "normal",
+     "texs": [
+      "smoke_1",
+      "smoke_3",
+      "smoke_4"
+     ],
+     "burst": 18,
+     "shape": "sphere",
+     "radius": 0.5,
+     "life": [
+      0.8,
+      1.4
+     ],
+     "size": [
+      0.7,
+      1.1
+     ],
+     "sizeCurve": [
+      0.5,
+      1,
+      1.5
+     ],
+     "dir": "up",
+     "speed": [
+      0.3,
+      0.8
+     ],
+     "color": [
+      "smoke"
+     ],
+     "edge": "deep",
+     "alpha": [
+      0,
+      0.6,
+      0
+     ]
+    },
+    {
+     "type": "emitter",
+     "tex": "mote_star",
+     "burst": 20,
+     "shape": "sphere",
+     "radius": 1.6,
+     "converge": true,
+     "life": [
+      0.4,
+      0.6
+     ],
+     "size": [
+      0.08,
+      0.13
+     ],
+     "color": [
+      "hot",
+      "mid",
+      "deep"
+     ]
+    }
+   ],
+   "mark": [
+    {
+     "type": "decal",
+     "tex": "stain_shadow",
+     "blend": "normal",
+     "rad": 0.8,
+     "life": 6,
+     "fadeIn": 0.2,
+     "fadeOut": 2,
+     "opacity": 0.7,
+     "color": "#120a1c",
+     "edge": "#2a1640",
+     "layer": 1
+    }
+   ],
+   "aura": [
+    {
+     "type": "emitter",
+     "at": "body",
+     "blend": "normal",
+     "tex": "smoke_2",
+     "rate": 12,
+     "max": 14,
+     "shape": "cylinder",
+     "radius": 0.5,
+     "height": 1.4,
+     "life": [
+      0.6,
+      1
+     ],
+     "size": [
+      0.3,
+      0.5
+     ],
+     "dir": "up",
+     "speed": [
+      0.2,
+      0.5
+     ],
+     "color": [
+      "smoke"
+     ],
+     "edge": "deep",
+     "alpha": [
+      0,
+      0.5,
+      0
+     ]
+    }
+   ]
+  },
+  "nature": {
+   "label": "Nature",
+   "school": "nature",
+   "core": "shard",
+   "palette": {
+    "hot": "#eeffb8",
+    "mid": "#86d850",
+    "deep": "#2f8a28",
+    "smoke": "#3a5020"
+   },
+   "windup": [
+    {
+     "type": "emitter",
+     "at": "hands",
+     "follow": true,
+     "tex": "leaf",
+     "rate": 18,
+     "max": 16,
+     "life": [
+      0.5,
+      0.8
+     ],
+     "size": [
+      0.12,
+      0.2
+     ],
+     "shape": "sphere",
+     "radius": 0.5,
+     "swirl": 4,
+     "color": [
+      "hot",
+      "mid",
+      "deep"
+     ],
+     "spin": [
+      1,
+      4
+     ]
+    }
+   ],
+   "trail": [
+    {
+     "type": "emitter",
+     "at": "missile",
+     "tex": "leaf",
+     "rate": 26,
+     "max": 24,
+     "life": [
+      0.5,
+      0.9
+     ],
+     "size": [
+      0.12,
+      0.2
+     ],
+     "dir": "random",
+     "speed": [
+      0.3,
+      0.9
+     ],
+     "gravity": 1.5,
+     "spin": [
+      2,
+      5
+     ],
+     "color": [
+      "hot",
+      "mid",
+      "deep"
+     ]
+    }
+   ],
+   "burst": [
+    {
+     "type": "emitter",
+     "tex": "leaf",
+     "burst": 30,
+     "dir": "outUp",
+     "speed": [
+      2,
+      5
+     ],
+     "spread": 0.7,
+     "gravity": 3,
+     "drag": 1,
+     "spin": [
+      2,
+      6
+     ],
+     "life": [
+      0.8,
+      1.3
+     ],
+     "size": [
+      0.14,
+      0.24
+     ],
+     "color": [
+      "hot",
+      "mid",
+      "deep"
+     ]
+    }
+   ],
+   "mark": [
+    {
+     "type": "decal",
+     "tex": "rune_nature",
+     "rad": 0.6,
+     "spin": 0.6,
+     "life": 2.5,
+     "fadeOut": 1.2,
+     "opacity": 0.7,
+     "color": "mid",
+     "edge": "deep",
+     "layer": 1
+    }
+   ],
+   "aura": [
+    {
+     "type": "emitter",
+     "at": "body",
+     "tex": "leaf",
+     "rate": 12,
+     "max": 14,
+     "shape": "cylinder",
+     "radius": 0.6,
+     "height": 1.5,
+     "life": [
+      0.8,
+      1.2
+     ],
+     "size": [
+      0.12,
+      0.2
+     ],
+     "swirl": 2.2,
+     "dir": "up",
+     "speed": [
+      0.2,
+      0.5
+     ],
+     "color": [
+      "hot",
+      "mid",
+      "deep"
+     ]
+    }
+   ]
+  },
+  "arcane": {
+   "label": "Arcane",
+   "school": "arcane",
+   "core": "core",
+   "palette": {
+    "hot": "#f6e4ff",
+    "mid": "#b070ff",
+    "deep": "#5a28d0",
+    "smoke": "#2a1648"
+   },
+   "windup": [
+    {
+     "type": "emitter",
+     "at": "hands",
+     "follow": true,
+     "tex": "mote_star",
+     "rate": 40,
+     "max": 32,
+     "life": [
+      0.4,
+      0.6
+     ],
+     "size": [
+      0.08,
+      0.14
+     ],
+     "shape": "ring",
+     "radius": 0.45,
+     "swirl": 6,
+     "color": [
+      "white",
+      "hot",
+      "mid"
+     ]
+    }
+   ],
+   "trail": [
+    {
+     "type": "emitter",
+     "at": "missile",
+     "texs": [
+      "mote_star",
+      "rune_arcane"
+     ],
+     "rate": 30,
+     "max": 26,
+     "life": [
+      0.35,
+      0.6
+     ],
+     "size": [
+      0.1,
+      0.22
+     ],
+     "dir": "random",
+     "speed": [
+      0.2,
+      0.6
+     ],
+     "spin": [
+      1,
+      3
+     ],
+     "color": [
+      "white",
+      "hot",
+      "mid"
+     ]
+    }
+   ],
+   "burst": [
+    {
+     "type": "emitter",
+     "tex": "ring_shock",
+     "burst": 2,
+     "life": 0.35,
+     "size": [
+      1.4,
+      1.8
+     ],
+     "sizeCurve": [
+      0.2,
+      1,
+      1.4
+     ],
+     "rot": 0,
+     "color": [
+      "white",
+      "hot",
+      "mid"
+     ],
+     "alpha": [
+      0,
+      0.9,
+      0
+     ]
+    },
+    {
+     "type": "emitter",
+     "tex": "mote_star",
+     "burst": 30,
+     "dir": "random",
+     "speed": [
+      2,
+      4
+     ],
+     "drag": 2.5,
+     "life": [
+      0.4,
+      0.7
+     ],
+     "size": [
+      0.08,
+      0.14
+     ],
+     "color": [
+      "white",
+      "accent",
+      "mid"
+     ]
+    }
+   ],
+   "mark": [
+    {
+     "type": "decal",
+     "tex": "rune_arcane",
+     "rad": 0.7,
+     "spin": 1.4,
+     "life": 2.2,
+     "fadeOut": 1,
+     "opacity": 0.8,
+     "color": "hot",
+     "edge": "deep",
+     "layer": 1
+    }
+   ],
+   "aura": [
+    {
+     "type": "emitter",
+     "at": "body",
+     "tex": "mote_star",
+     "rate": 20,
+     "max": 20,
+     "shape": "ring",
+     "radius": 0.7,
+     "life": [
+      0.5,
+      0.8
+     ],
+     "size": [
+      0.08,
+      0.13
+     ],
+     "swirl": 3,
+     "dir": "up",
+     "speed": [
+      0.3,
+      0.6
+     ],
+     "color": [
+      "white",
+      "hot",
+      "mid"
+     ]
+    }
+   ]
+  },
+  "physical": {
+   "label": "Weapon",
+   "school": "physical",
+   "core": "arrow",
+   "palette": {
+    "hot": "#ffffff",
+    "mid": "#dfe3ee",
+    "deep": "#9aa0b0",
+    "smoke": "#8a8274"
+   },
+   "windup": [
+    {
+     "type": "emitter",
+     "at": "hands",
+     "tex": "spark_streak",
+     "rate": 18,
+     "max": 14,
+     "life": [
+      0.2,
+      0.35
+     ],
+     "size": [
+      0.05,
+      0.08
+     ],
+     "stretch": 0.12,
+     "dir": "up",
+     "speed": [
+      1,
+      2
+     ],
+     "color": [
+      "white",
+      "hot",
+      "accent"
+     ]
+    }
+   ],
+   "trail": [
+    {
+     "type": "emitter",
+     "at": "missile",
+     "blend": "normal",
+     "tex": "dust_1",
+     "rate": 14,
+     "max": 14,
+     "life": [
+      0.3,
+      0.5
+     ],
+     "size": [
+      0.2,
+      0.3
+     ],
+     "color": [
+      "#a89a80"
+     ],
+     "edge": "#4a4030",
+     "alpha": [
+      0,
+      0.3,
+      0
+     ]
+    }
+   ],
+   "burst": [
+    {
+     "type": "emitter",
+     "blend": "normal",
+     "tex": "shard_ice",
+     "burst": 14,
+     "dir": "outUp",
+     "speed": [
+      3,
+      7
+     ],
+     "spread": 0.6,
+     "gravity": 14,
+     "drag": 0.3,
+     "spin": [
+      3,
+      9
+     ],
+     "life": [
+      0.6,
+      1
+     ],
+     "size": [
+      0.12,
+      0.24
+     ],
+     "color": [
+      "#7a6a58",
+      "#5a4c3e",
+      "#3a3028"
+     ],
+     "edge": "#201810",
+     "alpha": [
+      1,
+      1,
+      0.8
+     ]
+    },
+    {
+     "type": "emitter",
+     "blend": "normal",
+     "tex": "dust_1",
+     "burst": 8,
+     "shape": "ring",
+     "radius": 0.5,
+     "life": [
+      0.6,
+      1
+     ],
+     "size": [
+      0.6,
+      1
+     ],
+     "dir": "out",
+     "speed": [
+      0.6,
+      1.4
+     ],
+     "color": [
+      "#9a8a70"
+     ],
+     "edge": "#3a3020",
+     "alpha": [
+      0,
+      0.4,
+      0
+     ]
+    }
+   ],
+   "mark": [
+    {
+     "type": "decal",
+     "tex": "crack_ground",
+     "blend": "normal",
+     "rad": 0.6,
+     "life": 5,
+     "fadeOut": 2,
+     "opacity": 0.55,
+     "color": "#2a2018",
+     "edge": "#4a3a2a",
+     "layer": 1
+    }
+   ],
+   "aura": [
+    {
+     "type": "emitter",
+     "at": "feet",
+     "blend": "normal",
+     "tex": "dust_1",
+     "rate": 8,
+     "max": 10,
+     "shape": "ring",
+     "radius": 0.6,
+     "life": [
+      0.6,
+      0.9
+     ],
+     "size": [
+      0.4,
+      0.6
+     ],
+     "dir": "out",
+     "speed": [
+      0.3,
+      0.6
+     ],
+     "color": [
+      "#9a8a70"
+     ],
+     "edge": "#3a3020",
+     "alpha": [
+      0,
+      0.3,
+      0
+     ]
+    }
+   ]
+  },
+  "poison": {
+   "label": "Poison",
+   "school": "poison",
+   "core": "core",
+   "palette": {
+    "hot": "#e4ffa0",
+    "mid": "#7ae04a",
+    "deep": "#2a8a1a",
+    "smoke": "#22401a"
+   },
+   "windup": [
+    {
+     "type": "emitter",
+     "at": "hands",
+     "follow": true,
+     "tex": "dot_soft",
+     "rate": 24,
+     "max": 20,
+     "life": [
+      0.4,
+      0.7
+     ],
+     "size": [
+      0.08,
+      0.14
+     ],
+     "dir": "up",
+     "speed": [
+      0.2,
+      0.5
+     ],
+     "color": [
+      "hot",
+      "mid",
+      "deep"
+     ]
+    }
+   ],
+   "trail": [
+    {
+     "type": "emitter",
+     "at": "missile",
+     "blend": "normal",
+     "tex": "cloud_poison",
+     "rate": 26,
+     "max": 24,
+     "life": [
+      0.5,
+      0.8
+     ],
+     "size": [
+      0.3,
+      0.5
+     ],
+     "color": [
+      "mid",
+      "deep",
+      "smoke"
+     ],
+     "alpha": [
+      0,
+      0.5,
+      0
+     ],
+     "dir": "random",
+     "speed": [
+      0.1,
+      0.3
+     ]
+    }
+   ],
+   "burst": [
+    {
+     "type": "emitter",
+     "blend": "normal",
+     "tex": "cloud_poison",
+     "burst": 14,
+     "shape": "sphere",
+     "radius": 0.6,
+     "life": [
+      1,
+      1.6
+     ],
+     "size": [
+      0.8,
+      1.2
+     ],
+     "sizeCurve": [
+      0.5,
+      1,
+      1.4
+     ],
+     "dir": "out",
+     "speed": [
+      0.3,
+      0.8
+     ],
+     "color": [
+      "mid",
+      "deep",
+      "smoke"
+     ],
+     "alpha": [
+      0,
+      0.55,
+      0
+     ]
+    },
+    {
+     "type": "emitter",
+     "tex": "dot_soft",
+     "burst": 20,
+     "shape": "disc",
+     "radius": 1,
+     "onGround": true,
+     "dir": "up",
+     "speed": [
+      0.4,
+      1
+     ],
+     "life": [
+      0.6,
+      1
+     ],
+     "size": [
+      0.08,
+      0.16
+     ],
+     "color": [
+      "hot",
+      "mid",
+      "mid"
+     ]
+    }
+   ],
+   "mark": [
+    {
+     "type": "decal",
+     "tex": "splat_poison",
+     "blend": "normal",
+     "rad": 0.7,
+     "life": 6,
+     "fadeIn": 0.1,
+     "fadeOut": 2,
+     "opacity": 0.65,
+     "color": "deep",
+     "edge": "smoke",
+     "layer": 1
+    }
+   ],
+   "aura": [
+    {
+     "type": "emitter",
+     "at": "body",
+     "tex": "dot_soft",
+     "rate": 16,
+     "max": 16,
+     "shape": "cylinder",
+     "radius": 0.5,
+     "height": 1.4,
+     "life": [
+      0.5,
+      0.9
+     ],
+     "size": [
+      0.08,
+      0.14
+     ],
+     "dir": "up",
+     "speed": [
+      0.2,
+      0.5
+     ],
+     "color": [
+      "hot",
+      "mid",
+      "deep"
+     ]
+    }
+   ]
+  },
+  "blood": {
+   "label": "Blood",
+   "school": "blood",
+   "core": "shard",
+   "palette": {
+    "hot": "#ff9a8a",
+    "mid": "#d0202a",
+    "deep": "#5a0610",
+    "smoke": "#2a0608"
+   },
+   "windup": [
+    {
+     "type": "emitter",
+     "at": "hands",
+     "follow": true,
+     "tex": "dot_soft",
+     "rate": 26,
+     "max": 20,
+     "life": [
+      0.3,
+      0.5
+     ],
+     "size": [
+      0.06,
+      0.12
+     ],
+     "shape": "sphere",
+     "radius": 0.5,
+     "converge": true,
+     "color": [
+      "hot",
+      "mid",
+      "deep"
+     ]
+    }
+   ],
+   "trail": [
+    {
+     "type": "emitter",
+     "at": "missile",
+     "blend": "normal",
+     "tex": "dot_soft",
+     "rate": 30,
+     "max": 24,
+     "life": [
+      0.4,
+      0.7
+     ],
+     "size": [
+      0.06,
+      0.12
+     ],
+     "gravity": 6,
+     "dir": "random",
+     "speed": [
+      0.3,
+      1
+     ],
+     "color": [
+      "mid",
+      "deep",
+      "deep"
+     ],
+     "alpha": [
+      1,
+      1,
+      0.5
+     ]
+    }
+   ],
+   "burst": [
+    {
+     "type": "emitter",
+     "blend": "normal",
+     "tex": "dot_soft",
+     "burst": 26,
+     "dir": "outUp",
+     "speed": [
+      2,
+      5
+     ],
+     "spread": 0.6,
+     "gravity": 12,
+     "drag": 0.3,
+     "life": [
+      0.5,
+      0.9
+     ],
+     "size": [
+      0.06,
+      0.14
+     ],
+     "color": [
+      "mid",
+      "deep",
+      "deep"
+     ],
+     "alpha": [
+      1,
+      1,
+      0.6
+     ]
+    }
+   ],
+   "mark": [
+    {
+     "type": "decal",
+     "tex": "splat_poison",
+     "blend": "normal",
+     "rad": 0.6,
+     "life": 7,
+     "fadeIn": 0.1,
+     "fadeOut": 2.5,
+     "opacity": 0.7,
+     "color": "#3a0408",
+     "edge": "#5a0610",
+     "layer": 1
+    }
+   ],
+   "aura": [
+    {
+     "type": "emitter",
+     "at": "body",
+     "tex": "dot_soft",
+     "rate": 14,
+     "max": 14,
+     "shape": "cylinder",
+     "radius": 0.5,
+     "height": 1.4,
+     "life": [
+      0.5,
+      0.8
+     ],
+     "size": [
+      0.06,
+      0.12
+     ],
+     "dir": "down",
+     "speed": [
+      0.2,
+      0.5
+     ],
+     "color": [
+      "hot",
+      "mid",
+      "deep"
+     ]
+    }
+   ]
+  }
+ },
+ "impacts": {
+  "burst": {
+   "label": "Burst",
+   "layers": [
+    {
+     "type": "flipbook",
+     "tex": "fx_burst",
+     "size": 2.2,
+     "life": 0.45,
+     "color": [
+      "white",
+      "hot",
+      "mid"
+     ],
+     "edge": "deep",
+     "alpha": [
+      0.7,
+      0.55,
+      0
+     ]
+    },
+    {
+     "type": "decal",
+     "tex": "ring_shock",
+     "rad": 1.1,
+     "grow": [
+      0.1,
+      1,
+      0.35
+     ],
+     "life": 0.9,
+     "fadeIn": 0,
+     "fadeOut": 0.3,
+     "color": "hot",
+     "edge": "mid",
+     "layer": 2
+    }
+   ]
+  },
+  "shatter": {
+   "label": "Shatter",
+   "layers": [
+    {
+     "type": "emitter",
+     "tex": "shard_ice",
+     "burst": 30,
+     "dir": "out",
+     "speed": [
+      4,
+      8
+     ],
+     "spread": 0.3,
+     "gravity": 6,
+     "drag": 0.6,
+     "spin": [
+      4,
+      10
+     ],
+     "life": [
+      0.4,
+      0.8
+     ],
+     "size": [
+      0.16,
+      0.32
+     ],
+     "color": [
+      "white",
+      "hot",
+      "mid"
+     ]
+    },
+    {
+     "type": "emitter",
+     "tex": "burst_star",
+     "burst": 1,
+     "life": 0.18,
+     "size": [
+      1.6,
+      1.6
+     ],
+     "rot": 0,
+     "color": [
+      "white",
+      "white",
+      "hot"
+     ],
+     "alpha": [
+      1,
+      0.8,
+      0
+     ]
+    }
+   ]
+  },
+  "quake": {
+   "label": "Quake",
+   "layers": [
+    {
+     "type": "decal",
+     "tex": "crack_ground",
+     "blend": "normal",
+     "rad": 0.95,
+     "grow": [
+      0.4,
+      1,
+      0.15
+     ],
+     "life": 4,
+     "fadeOut": 1.6,
+     "opacity": 0.7,
+     "color": "#1a1410",
+     "edge": "#3a3020",
+     "layer": 1
+    },
+    {
+     "type": "emitter",
+     "blend": "normal",
+     "texs": [
+      "dust_1",
+      "smoke_3"
+     ],
+     "burst": 16,
+     "shape": "ring",
+     "rad": 0.8,
+     "onGround": true,
+     "life": [
+      0.8,
+      1.3
+     ],
+     "size": [
+      0.8,
+      1.3
+     ],
+     "dir": "out",
+     "speed": [
+      1,
+      2.4
+     ],
+     "color": [
+      "#9a8a70"
+     ],
+     "edge": "#3a3020",
+     "alpha": [
+      0,
+      0.45,
+      0
+     ]
+    },
+    {
+     "type": "shake",
+     "strength": 0.28
+    }
+   ]
+  },
+  "zap": {
+   "label": "Zap",
+   "layers": [
+    {
+     "type": "emitter",
+     "tex": "bolt_fork",
+     "burst": 6,
+     "shape": "sphere",
+     "radius": 0.5,
+     "life": [
+      0.08,
+      0.16
+     ],
+     "size": [
+      0.9,
+      1.4
+     ],
+     "color": [
+      "white",
+      "hot",
+      "mid"
+     ],
+     "alpha": [
+      1,
+      1,
+      0
+     ]
+    },
+    {
+     "type": "emitter",
+     "tex": "spark_streak",
+     "burst": 30,
+     "dir": "random",
+     "speed": [
+      3,
+      6
+     ],
+     "drag": 2,
+     "life": [
+      0.25,
+      0.45
+     ],
+     "size": [
+      0.05,
+      0.08
+     ],
+     "stretch": 0.12,
+     "color": [
+      "white",
+      "hot",
+      "accent"
+     ]
+    }
+   ]
+  },
+  "splash": {
+   "label": "Splash",
+   "layers": [
+    {
+     "type": "emitter",
+     "blend": "normal",
+     "tex": "dot_soft",
+     "burst": 22,
+     "dir": "outUp",
+     "speed": [
+      2,
+      4.5
+     ],
+     "spread": 0.5,
+     "gravity": 10,
+     "life": [
+      0.5,
+      0.8
+     ],
+     "size": [
+      0.1,
+      0.2
+     ],
+     "color": [
+      "mid",
+      "deep",
+      "deep"
+     ],
+     "alpha": [
+      1,
+      1,
+      0.5
+     ]
+    },
+    {
+     "type": "decal",
+     "tex": "splat_poison",
+     "rad": 0.6,
+     "grow": [
+      0.3,
+      1,
+      0.2
+     ],
+     "life": 2.5,
+     "fadeOut": 1,
+     "opacity": 0.7,
+     "color": "mid",
+     "edge": "deep",
+     "layer": 2
+    }
+   ]
+  },
+  "drain": {
+   "label": "Drain",
+   "layers": [
+    {
+     "type": "emitter",
+     "tex": "dot_soft",
+     "burst": 26,
+     "shape": "sphere",
+     "radius": 1.8,
+     "converge": true,
+     "life": [
+      0.5,
+      0.8
+     ],
+     "size": [
+      0.1,
+      0.18
+     ],
+     "color": [
+      "hot",
+      "mid",
+      "deep"
+     ]
+    },
+    {
+     "type": "emitter",
+     "blend": "normal",
+     "tex": "smoke_2",
+     "burst": 8,
+     "shape": "sphere",
+     "radius": 0.6,
+     "life": [
+      0.6,
+      1
+     ],
+     "size": [
+      0.5,
+      0.8
+     ],
+     "color": [
+      "smoke"
+     ],
+     "edge": "deep",
+     "alpha": [
+      0,
+      0.5,
+      0
+     ],
+     "dir": "up",
+     "speed": [
+      0.2,
+      0.6
+     ]
+    }
+   ]
+  },
+  "mend": {
+   "label": "Mend",
+   "layers": [
+    {
+     "type": "emitter",
+     "tex": "mote_star",
+     "burst": 34,
+     "shape": "cylinder",
+     "radius": 0.6,
+     "height": 0.3,
+     "dir": "up",
+     "speed": [
+      1,
+      2.4
+     ],
+     "life": [
+      0.7,
+      1.1
+     ],
+     "size": [
+      0.08,
+      0.14
+     ],
+     "color": [
+      "white",
+      "hot",
+      "mid"
+     ]
+    },
+    {
+     "type": "decal",
+     "tex": "glow_holy",
+     "size": 2.6,
+     "grow": [
+      0.4,
+      1,
+      0.3
+     ],
+     "life": 1.4,
+     "fadeOut": 0.7,
+     "opacity": 0.8,
+     "color": "hot",
+     "edge": "mid",
+     "layer": 2
+    }
+   ]
+  },
+  "ward": {
+   "label": "Ward",
+   "layers": [
+    {
+     "type": "shell",
+     "shape": "dome",
+     "tex": "band_runes",
+     "radius": 1.2,
+     "grow": [
+      0.4,
+      1,
+      0.25
+     ],
+     "life": 0.9,
+     "fadeOut": 0.4,
+     "opacity": 0.6,
+     "scroll": [
+      0.3,
+      0
+     ],
+     "repeat": [
+      6,
+      1
+     ],
+     "color": "hot",
+     "edge": "mid"
+    }
+   ]
+  },
+  "cut": {
+   "label": "Cut",
+   "layers": [
+    {
+     "type": "emitter",
+     "tex": "spark_streak",
+     "burst": 26,
+     "dir": "random",
+     "speed": [
+      4,
+      8
+     ],
+     "drag": 1.2,
+     "life": [
+      0.2,
+      0.4
+     ],
+     "size": [
+      0.06,
+      0.1
+     ],
+     "stretch": 0.2,
+     "color": [
+      "white",
+      "hot",
+      "accent"
+     ]
+    },
+    {
+     "type": "emitter",
+     "blend": "normal",
+     "tex": "dot_soft",
+     "burst": 14,
+     "dir": "outUp",
+     "speed": [
+      2,
+      4
+     ],
+     "gravity": 12,
+     "life": [
+      0.4,
+      0.7
+     ],
+     "size": [
+      0.06,
+      0.12
+     ],
+     "color": [
+      "#d0202a",
+      "#7a0a10",
+      "#5a0610"
+     ],
+     "alpha": [
+      1,
+      1,
+      0.5
+     ]
+    }
+   ]
+  },
+  "smite": {
+   "label": "Smite",
+   "layers": [
+    {
+     "type": "shell",
+     "shape": "cylinder",
+     "tex": "band_light",
+     "rad": 0.35,
+     "height": 7,
+     "heightGrow": [
+      1,
+      1,
+      0.3
+     ],
+     "grow": [
+      1,
+      0.3,
+      0.4
+     ],
+     "life": 0.6,
+     "fadeOut": 0.35,
+     "opacity": 0.85,
+     "scroll": [
+      0,
+      -2
+     ],
+     "repeat": [
+      3,
+      1
+     ],
+     "color": "hot",
+     "edge": "mid"
+    },
+    {
+     "type": "light",
+     "intensity": 34,
+     "range": 9,
+     "life": 0.5,
+     "y": 2
+    }
+   ]
+  },
+  "curse": {
+   "label": "Curse",
+   "layers": [
+    {
+     "type": "decal",
+     "tex": "rune_{school}",
+     "rad": 0.7,
+     "spin": -1.6,
+     "grow": [
+      0.2,
+      1,
+      0.3
+     ],
+     "life": 1.6,
+     "fadeOut": 0.6,
+     "opacity": 0.85,
+     "color": "hot",
+     "edge": "deep",
+     "layer": 2
+    },
+    {
+     "type": "emitter",
+     "blend": "normal",
+     "texs": [
+      "smoke_1",
+      "smoke_4"
+     ],
+     "burst": 10,
+     "shape": "disc",
+     "rad": 0.6,
+     "onGround": true,
+     "life": [
+      0.8,
+      1.2
+     ],
+     "size": [
+      0.5,
+      0.8
+     ],
+     "dir": "up",
+     "speed": [
+      0.4,
+      1
+     ],
+     "color": [
+      "smoke"
+     ],
+     "edge": "deep",
+     "alpha": [
+      0,
+      0.55,
+      0
+     ]
+    }
+   ]
+  },
+  "pierce": {
+   "label": "Pierce",
+   "layers": [
+    {
+     "type": "emitter",
+     "tex": "spark_streak",
+     "burst": 18,
+     "dir": "forward",
+     "spread": 0.35,
+     "speed": [
+      5,
+      9
+     ],
+     "drag": 1.4,
+     "life": [
+      0.2,
+      0.35
+     ],
+     "size": [
+      0.06,
+      0.1
+     ],
+     "stretch": 0.25,
+     "color": [
+      "white",
+      "hot",
+      "accent"
+     ]
+    }
+   ]
+  }
+ },
+ "sizes": [
+  {
+   "id": "tiny",
+   "label": "Tiny",
+   "upTo": 2.5,
+   "scale": 0.85
+  },
+  {
+   "id": "small",
+   "label": "Small",
+   "upTo": 4,
+   "scale": 1
+  },
+  {
+   "id": "medium",
+   "label": "Medium",
+   "upTo": 6,
+   "scale": 1.12,
+   "layers": [
+    {
+     "type": "decal",
+     "tex": "ring_shock",
+     "rad": 1.25,
+     "grow": [
+      0.1,
+      1,
+      0.5
+     ],
+     "life": 1,
+     "delay": 0.08,
+     "fadeIn": 0,
+     "fadeOut": 0.35,
+     "color": "mid",
+     "edge": "mid",
+     "layer": 3,
+     "opacity": 0.7
+    }
+   ]
+  },
+  {
+   "id": "large",
+   "label": "Large",
+   "upTo": 8.5,
+   "scale": 1.25,
+   "layers": [
+    {
+     "type": "decal",
+     "tex": "ring_shock",
+     "rad": 1.3,
+     "grow": [
+      0.1,
+      1,
+      0.55
+     ],
+     "life": 1.1,
+     "delay": 0.08,
+     "fadeIn": 0,
+     "fadeOut": 0.35,
+     "color": "mid",
+     "edge": "mid",
+     "layer": 3,
+     "opacity": 0.7
+    },
+    {
+     "type": "emitter",
+     "blend": "normal",
+     "texs": [
+      "dust_1",
+      "smoke_3"
+     ],
+     "burst": 14,
+     "shape": "ring",
+     "rad": 0.9,
+     "onGround": true,
+     "life": [
+      0.9,
+      1.4
+     ],
+     "size": [
+      1,
+      1.6
+     ],
+     "dir": "out",
+     "speed": [
+      1.5,
+      3
+     ],
+     "color": [
+      "smoke"
+     ],
+     "edge": "deep",
+     "alpha": [
+      0,
+      0.35,
+      0
+     ]
+    },
+    {
+     "type": "light",
+     "intensity": 40,
+     "range": 12,
+     "life": 0.6,
+     "y": 1.5
+    }
+   ]
+  },
+  {
+   "id": "huge",
+   "label": "Huge",
+   "upTo": 999,
+   "scale": 1.4,
+   "layers": [
+    {
+     "type": "decal",
+     "tex": "ring_shock",
+     "rad": 1.35,
+     "grow": [
+      0.1,
+      1,
+      0.6
+     ],
+     "life": 1.2,
+     "delay": 0.06,
+     "fadeIn": 0,
+     "fadeOut": 0.4,
+     "color": "mid",
+     "edge": "mid",
+     "layer": 3,
+     "opacity": 0.7
+    },
+    {
+     "type": "decal",
+     "tex": "ring_shock",
+     "rad": 0.8,
+     "grow": [
+      0.1,
+      1,
+      0.45
+     ],
+     "life": 1,
+     "delay": 0.22,
+     "fadeIn": 0,
+     "fadeOut": 0.35,
+     "color": "hot",
+     "edge": "deep",
+     "layer": 3,
+     "opacity": 0.7
+    },
+    {
+     "type": "shell",
+     "shape": "cylinder",
+     "tex": "band_light",
+     "rad": 0.2,
+     "height": 5,
+     "heightGrow": [
+      0.3,
+      1,
+      0.4
+     ],
+     "life": 0.8,
+     "fadeOut": 0.4,
+     "opacity": 0.6,
+     "scroll": [
+      0,
+      -1.4
+     ],
+     "repeat": [
+      4,
+      1
+     ],
+     "color": "hot",
+     "edge": "mid"
+    },
+    {
+     "type": "light",
+     "intensity": 55,
+     "range": 16,
+     "life": 0.8,
+     "y": 2
+    },
+    {
+     "type": "shake",
+     "strength": 0.35
+    }
+   ]
+  }
+ ],
+ "statuses": {
+  "burn": "fire",
+  "chill": "ice",
+  "root": "ice",
+  "freeze": "ice",
+  "shock": "lightning",
+  "stun": "lightning",
+  "poison": "poison",
+  "weaken": "poison",
+  "bleed": "blood",
+  "fear": "shadow",
+  "curse": "shadow",
+  "silence": "arcane",
+  "sleep": "arcane",
+  "marked": "holy",
+  "lagging": "arcane",
+  "disarm": "physical",
+  "stagger": "physical",
+  "haste": "lightning"
+ },
+ "accent": [
+  {
+   "type": "emitter",
+   "tex": "mote_star",
+   "burst": 16,
+   "dir": "random",
+   "speed": [
+    1.5,
+    3.5
+   ],
+   "drag": 2,
+   "life": [
+    0.4,
+    0.7
+   ],
+   "size": [
+    0.08,
+    0.14
+   ],
+   "color": [
+    "hot",
+    "mid",
+    "deep"
+   ]
+  },
+  {
+   "type": "decal",
+   "tex": "ring_shock",
+   "rad": 0.55,
+   "grow": [
+    0.2,
+    1,
+    0.3
+   ],
+   "life": 0.6,
+   "delay": 0.05,
+   "fadeIn": 0,
+   "fadeOut": 0.3,
+   "color": "mid",
+   "edge": "deep",
+   "layer": 3
+  }
+ ],
+ "flourishes": [
+  {
+   "id": "plain",
+   "label": "Plain",
+   "hue": 0
+  },
+  {
+   "id": "orbit",
+   "label": "Orbiting motes",
+   "hue": 10,
+   "travel": [
+    {
+     "type": "emitter",
+     "at": "missile",
+     "follow": true,
+     "tex": "mote_star",
+     "rate": 30,
+     "max": 16,
+     "shape": "ring",
+     "radius": 0.45,
+     "swirl": 9,
+     "life": [
+      0.25,
+      0.4
+     ],
+     "size": [
+      0.08,
+      0.12
+     ],
+     "color": [
+      "white",
+      "accent",
+      "hot"
+     ]
+    }
+   ],
+   "impact": [
+    {
+     "type": "emitter",
+     "tex": "mote_star",
+     "burst": 18,
+     "shape": "ring",
+     "radius": 0.7,
+     "swirl": 6,
+     "life": [
+      0.4,
+      0.6
+     ],
+     "size": [
+      0.08,
+      0.12
+     ],
+     "color": [
+      "white",
+      "accent",
+      "hot"
+     ]
+    }
+   ],
+   "windup": [
+    {
+     "type": "emitter",
+     "at": "caster",
+     "tex": "mote_star",
+     "rate": 24,
+     "max": 16,
+     "shape": "ring",
+     "radius": 0.8,
+     "swirl": 5,
+     "life": [
+      0.4,
+      0.6
+     ],
+     "size": [
+      0.07,
+      0.11
+     ],
+     "color": [
+      "white",
+      "accent",
+      "hot"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "runes",
+   "label": "Spinning rune",
+   "hue": -10,
+   "impact": [
+    {
+     "type": "decal",
+     "tex": "rune_{school}",
+     "rad": 0.55,
+     "spin": 2.2,
+     "grow": [
+      0.3,
+      1,
+      0.25
+     ],
+     "life": 1.3,
+     "fadeOut": 0.5,
+     "opacity": 0.85,
+     "color": "accent",
+     "edge": "deep",
+     "layer": 3
+    }
+   ],
+   "windup": [
+    {
+     "type": "decal",
+     "at": "caster",
+     "tex": "rune_{school}",
+     "size": 2.2,
+     "spin": -2,
+     "grow": [
+      0.3,
+      1,
+      0.2
+     ],
+     "fadeIn": 0.05,
+     "fadeOut": 0.25,
+     "opacity": 0.7,
+     "color": "accent",
+     "edge": "deep",
+     "layer": 2
+    }
+   ]
+  },
+  {
+   "id": "streaks",
+   "label": "Long streaks",
+   "hue": 18,
+   "travel": [
+    {
+     "type": "ribbon",
+     "at": "missile",
+     "width": 0.22,
+     "seconds": 0.5,
+     "color": "accent",
+     "edge": "mid"
+    }
+   ],
+   "impact": [
+    {
+     "type": "emitter",
+     "tex": "spark_streak",
+     "burst": 20,
+     "dir": "outUp",
+     "speed": [
+      6,
+      11
+     ],
+     "spread": 0.5,
+     "gravity": 8,
+     "life": [
+      0.35,
+      0.6
+     ],
+     "size": [
+      0.07,
+      0.12
+     ],
+     "stretch": 0.22,
+     "color": [
+      "white",
+      "accent",
+      "hot"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "halo",
+   "label": "Halo",
+   "hue": -18,
+   "impact": [
+    {
+     "type": "emitter",
+     "tex": "ring_shock",
+     "burst": 1,
+     "life": 0.4,
+     "size": [
+      2.2,
+      2.2
+     ],
+     "sizeCurve": [
+      0.2,
+      1,
+      1.3
+     ],
+     "rot": 0,
+     "color": [
+      "white",
+      "accent",
+      "mid"
+     ],
+     "alpha": [
+      0,
+      0.9,
+      0
+     ]
+    },
+    {
+     "type": "emitter",
+     "tex": "dot_soft",
+     "burst": 1,
+     "life": 0.3,
+     "size": [
+      2.4,
+      2.4
+     ],
+     "rot": 0,
+     "alpha": [
+      0.8,
+      0.5,
+      0
+     ],
+     "color": [
+      "hot",
+      "accent",
+      "mid"
+     ]
+    }
+   ],
+   "aura": [
+    {
+     "type": "emitter",
+     "at": "head",
+     "tex": "ring_shock",
+     "rate": 2,
+     "max": 2,
+     "life": [
+      0.6,
+      0.8
+     ],
+     "size": [
+      0.7,
+      0.9
+     ],
+     "rot": 0,
+     "color": [
+      "white",
+      "accent",
+      "mid"
+     ],
+     "alpha": [
+      0,
+      0.6,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mist",
+   "label": "Low mist",
+   "hue": 26,
+   "impact": [
+    {
+     "type": "emitter",
+     "blend": "normal",
+     "tex": "smoke_2",
+     "burst": 10,
+     "shape": "ring",
+     "rad": 0.6,
+     "onGround": true,
+     "life": [
+      1,
+      1.6
+     ],
+     "size": [
+      0.9,
+      1.4
+     ],
+     "dir": "out",
+     "speed": [
+      0.3,
+      0.7
+     ],
+     "color": [
+      "mid"
+     ],
+     "edge": "deep",
+     "alpha": [
+      0,
+      0.35,
+      0
+     ]
+    }
+   ],
+   "travel": [
+    {
+     "type": "emitter",
+     "at": "missile",
+     "blend": "normal",
+     "tex": "smoke_2",
+     "rate": 16,
+     "max": 14,
+     "life": [
+      0.5,
+      0.8
+     ],
+     "size": [
+      0.4,
+      0.6
+     ],
+     "color": [
+      "mid"
+     ],
+     "edge": "deep",
+     "alpha": [
+      0,
+      0.3,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "shards",
+   "label": "Accent shards",
+   "hue": -26,
+   "impact": [
+    {
+     "type": "emitter",
+     "tex": "shard_ice",
+     "burst": 14,
+     "dir": "outUp",
+     "speed": [
+      3,
+      6
+     ],
+     "spread": 0.6,
+     "gravity": 7,
+     "spin": [
+      3,
+      8
+     ],
+     "life": [
+      0.5,
+      0.8
+     ],
+     "size": [
+      0.12,
+      0.22
+     ],
+     "color": [
+      "white",
+      "accent",
+      "hot"
+     ]
+    }
+   ],
+   "travel": [
+    {
+     "type": "mesh",
+     "kind": "shard",
+     "at": "missile",
+     "size": 0.35,
+     "spin": [
+      0,
+      0,
+      9
+     ],
+     "color": "accent",
+     "edge": "mid"
+    }
+   ]
+  },
+  {
+   "id": "pulse",
+   "label": "Double pulse",
+   "hue": 34,
+   "impact": [
+    {
+     "type": "decal",
+     "tex": "ring_shock",
+     "rad": 0.7,
+     "grow": [
+      0.1,
+      1,
+      0.3
+     ],
+     "life": 0.6,
+     "delay": 0.18,
+     "fadeIn": 0,
+     "fadeOut": 0.25,
+     "color": "accent",
+     "edge": "mid",
+     "layer": 3
+    },
+    {
+     "type": "decal",
+     "tex": "ring_shock",
+     "rad": 0.45,
+     "grow": [
+      0.1,
+      1,
+      0.3
+     ],
+     "life": 0.6,
+     "delay": 0.34,
+     "fadeIn": 0,
+     "fadeOut": 0.25,
+     "color": "white",
+     "edge": "accent",
+     "layer": 3
+    }
+   ]
+  }
+ ],
+ "count": [
+  {
+   "type": "emitter",
+   "at": "hands",
+   "follow": true,
+   "tex": "dot_soft",
+   "rate": 0,
+   "burst": 0,
+   "max": 0
+  }
+ ],
+ "ultimate": [
+  {
+   "type": "decal",
+   "tex": "ring_shock",
+   "rad": 1.6,
+   "grow": [
+    0.05,
+    1,
+    0.7
+   ],
+   "life": 1.4,
+   "fadeIn": 0,
+   "fadeOut": 0.45,
+   "color": "white",
+   "edge": "accent",
+   "layer": 4,
+   "opacity": 0.8
+  },
+  {
+   "type": "decal",
+   "tex": "rune_{school}",
+   "rad": 1.1,
+   "spin": 1.2,
+   "grow": [
+    0.2,
+    1,
+    0.4
+   ],
+   "life": 2.2,
+   "fadeOut": 0.9,
+   "opacity": 0.9,
+   "color": "hot",
+   "edge": "deep",
+   "layer": 3
+  },
+  {
+   "type": "shell",
+   "shape": "cylinder",
+   "tex": "band_light",
+   "rad": 0.45,
+   "height": 9,
+   "heightGrow": [
+    0.2,
+    1,
+    0.3
+   ],
+   "life": 1,
+   "fadeOut": 0.5,
+   "opacity": 0.8,
+   "scroll": [
+    0,
+    -2.2
+   ],
+   "repeat": [
+    5,
+    1
+   ],
+   "color": "hot",
+   "edge": "accent"
+  },
+  {
+   "type": "emitter",
+   "tex": "spark_streak",
+   "burst": 60,
+   "dir": "outUp",
+   "speed": [
+    6,
+    12
+   ],
+   "spread": 0.6,
+   "gravity": 9,
+   "life": [
+    0.6,
+    1.1
+   ],
+   "size": [
+    0.08,
+    0.14
+   ],
+   "stretch": 0.12,
+   "color": [
+    "white",
+    "accent",
+    "hot"
+   ]
+  },
+  {
+   "type": "light",
+   "intensity": 70,
+   "range": 20,
+   "life": 1,
+   "y": 2.5
+  },
+  {
+   "type": "shake",
+   "strength": 0.55
+  }
+ ],
+ "themes": {
+  "claw": {
+   "label": "Claws",
+   "words": [
+    "cat",
+    "wolf",
+    "bear",
+    "rake",
+    "rend",
+    "maul",
+    "savage",
+    "pounce",
+    "scale rend"
+   ],
+   "impact": [
+    {
+     "type": "decal",
+     "tex": "crack_ground",
+     "blend": "normal",
+     "size": 2.2,
+     "spin": 0,
+     "life": 3,
+     "fadeOut": 1.2,
+     "opacity": 0.6,
+     "color": "#3a0a0a",
+     "edge": "#6a1a12",
+     "layer": 2
+    },
+    {
+     "type": "emitter",
+     "tex": "spark_streak",
+     "burst": 3,
+     "shape": "line",
+     "radius": 0.6,
+     "life": [
+      0.18,
+      0.25
+     ],
+     "size": [
+      0.5,
+      0.6
+     ],
+     "stretch": 0.9,
+     "dir": "down",
+     "speed": [
+      6,
+      7
+     ],
+     "color": [
+      "white",
+      "hot",
+      "accent"
+     ]
+    }
+   ],
+   "windup": []
+  },
+  "star": {
+   "label": "Stars",
+   "words": [
+    "star",
+    "comet",
+    "meteor",
+    "sky",
+    "heaven",
+    "called",
+    "wyrmfall"
+   ],
+   "impact": [
+    {
+     "type": "emitter",
+     "tex": "burst_star",
+     "burst": 3,
+     "shape": "sphere",
+     "radius": 0.8,
+     "life": [
+      0.25,
+      0.4
+     ],
+     "size": [
+      1,
+      1.6
+     ],
+     "rot": 0,
+     "color": [
+      "white",
+      "hot",
+      "accent"
+     ],
+     "alpha": [
+      1,
+      0.8,
+      0
+     ]
+    },
+    {
+     "type": "emitter",
+     "tex": "mote_star",
+     "burst": 24,
+     "dir": "down",
+     "speed": [
+      3,
+      6
+     ],
+     "shape": "disc",
+     "radius": 1.5,
+     "life": [
+      0.4,
+      0.7
+     ],
+     "size": [
+      0.12,
+      0.2
+     ],
+     "color": [
+      "white",
+      "accent",
+      "hot"
+     ]
+    }
+   ],
+   "travel": [
+    {
+     "type": "emitter",
+     "at": "missile",
+     "tex": "mote_star",
+     "rate": 40,
+     "max": 24,
+     "life": [
+      0.3,
+      0.5
+     ],
+     "size": [
+      0.12,
+      0.2
+     ],
+     "color": [
+      "white",
+      "accent",
+      "hot"
+     ]
+    }
+   ]
+  },
+  "song": {
+   "label": "Song",
+   "words": [
+    "song",
+    "hymn",
+    "note",
+    "chord",
+    "crescendo",
+    "lullaby",
+    "finale",
+    "flourish",
+    "sound",
+    "sour"
+   ],
+   "impact": [
+    {
+     "type": "decal",
+     "tex": "ring_shock",
+     "rad": 0.5,
+     "grow": [
+      0.1,
+      1,
+      0.3
+     ],
+     "life": 0.5,
+     "delay": 0.1,
+     "fadeIn": 0,
+     "fadeOut": 0.2,
+     "color": "accent",
+     "edge": "mid",
+     "layer": 3
+    },
+    {
+     "type": "decal",
+     "tex": "ring_shock",
+     "rad": 0.5,
+     "grow": [
+      0.1,
+      1,
+      0.3
+     ],
+     "life": 0.5,
+     "delay": 0.25,
+     "fadeIn": 0,
+     "fadeOut": 0.2,
+     "color": "accent",
+     "edge": "mid",
+     "layer": 3
+    },
+    {
+     "type": "emitter",
+     "tex": "mote_star",
+     "burst": 14,
+     "dir": "up",
+     "speed": [
+      1,
+      2
+     ],
+     "swirl": 3,
+     "shape": "ring",
+     "radius": 0.8,
+     "life": [
+      0.6,
+      1
+     ],
+     "size": [
+      0.14,
+      0.2
+     ],
+     "color": [
+      "white",
+      "accent",
+      "hot"
+     ]
+    }
+   ],
+   "windup": [
+    {
+     "type": "emitter",
+     "at": "head",
+     "tex": "mote_star",
+     "rate": 10,
+     "max": 8,
+     "dir": "up",
+     "speed": [
+      0.4,
+      0.8
+     ],
+     "swirl": 3,
+     "life": [
+      0.5,
+      0.8
+     ],
+     "size": [
+      0.12,
+      0.18
+     ],
+     "color": [
+      "white",
+      "accent",
+      "hot"
+     ]
+    }
+   ]
+  },
+  "shade": {
+   "label": "Shadow",
+   "words": [
+    "shadow",
+    "silent",
+    "night",
+    "dark",
+    "assassin",
+    "phase",
+    "smoke",
+    "terror",
+    "death"
+   ],
+   "impact": [
+    {
+     "type": "emitter",
+     "blend": "normal",
+     "tex": "smoke_4",
+     "burst": 8,
+     "shape": "sphere",
+     "radius": 0.5,
+     "life": [
+      0.6,
+      1
+     ],
+     "size": [
+      0.6,
+      0.9
+     ],
+     "dir": "out",
+     "speed": [
+      0.6,
+      1.2
+     ],
+     "color": [
+      "#140c1c"
+     ],
+     "edge": "#2a1640",
+     "alpha": [
+      0,
+      0.6,
+      0
+     ]
+    }
+   ],
+   "windup": [
+    {
+     "type": "emitter",
+     "at": "feet",
+     "blend": "normal",
+     "tex": "smoke_2",
+     "rate": 14,
+     "max": 12,
+     "shape": "ring",
+     "radius": 0.5,
+     "life": [
+      0.5,
+      0.8
+     ],
+     "size": [
+      0.4,
+      0.6
+     ],
+     "dir": "up",
+     "speed": [
+      0.2,
+      0.5
+     ],
+     "color": [
+      "#140c1c"
+     ],
+     "edge": "#2a1640",
+     "alpha": [
+      0,
+      0.5,
+      0
+     ]
+    }
+   ]
+  },
+  "blade": {
+   "label": "Blades",
+   "words": [
+    "blade",
+    "knife",
+    "knives",
+    "sword",
+    "steel",
+    "cut",
+    "slash",
+    "flurry",
+    "hundred",
+    "dancing",
+    "dance",
+    "starcut",
+    "finishing"
+   ],
+   "impact": [
+    {
+     "type": "emitter",
+     "tex": "spark_streak",
+     "burst": 22,
+     "shape": "ring",
+     "radius": 0.6,
+     "dir": "out",
+     "speed": [
+      5,
+      9
+     ],
+     "drag": 1.5,
+     "life": [
+      0.2,
+      0.35
+     ],
+     "size": [
+      0.07,
+      0.11
+     ],
+     "stretch": 0.3,
+     "color": [
+      "white",
+      "white",
+      "accent"
+     ]
+    }
+   ]
+  },
+  "charge": {
+   "label": "Charge",
+   "words": [
+    "bull",
+    "stampede",
+    "rush",
+    "charge",
+    "rampage",
+    "lunge"
+   ],
+   "impact": [
+    {
+     "type": "emitter",
+     "blend": "normal",
+     "texs": [
+      "dust_1",
+      "smoke_3"
+     ],
+     "burst": 14,
+     "shape": "ring",
+     "radius": 0.8,
+     "onGround": true,
+     "life": [
+      0.8,
+      1.2
+     ],
+     "size": [
+      0.9,
+      1.4
+     ],
+     "dir": "out",
+     "speed": [
+      1.5,
+      3
+     ],
+     "color": [
+      "#9a8a70"
+     ],
+     "edge": "#3a3020",
+     "alpha": [
+      0,
+      0.45,
+      0
+     ]
+    }
+   ]
+  },
+  "stone": {
+   "label": "Stone",
+   "words": [
+    "earth",
+    "stone",
+    "quake",
+    "stomp",
+    "ground",
+    "splitter",
+    "slam",
+    "rock"
+   ],
+   "impact": [
+    {
+     "type": "emitter",
+     "blend": "normal",
+     "tex": "shard_ice",
+     "burst": 18,
+     "dir": "outUp",
+     "speed": [
+      4,
+      8
+     ],
+     "spread": 0.7,
+     "gravity": 16,
+     "spin": [
+      3,
+      9
+     ],
+     "life": [
+      0.7,
+      1.1
+     ],
+     "size": [
+      0.2,
+      0.38
+     ],
+     "color": [
+      "#6a5a48",
+      "#4a3c30",
+      "#2a2018"
+     ],
+     "edge": "#1a1410",
+     "alpha": [
+      1,
+      1,
+      0.8
+     ]
+    }
+   ]
+  },
+  "fist": {
+   "label": "Fists and kicks",
+   "words": [
+    "kick",
+    "fist",
+    "palm",
+    "punch",
+    "roll",
+    "spring",
+    "spinning"
+   ],
+   "impact": [
+    {
+     "type": "emitter",
+     "tex": "ring_shock",
+     "burst": 1,
+     "life": 0.22,
+     "size": [
+      1.3,
+      1.3
+     ],
+     "sizeCurve": [
+      0.2,
+      1,
+      1.4
+     ],
+     "rot": 0,
+     "color": [
+      "white",
+      "hot",
+      "accent"
+     ],
+     "alpha": [
+      0,
+      0.9,
+      0
+     ]
+    },
+    {
+     "type": "emitter",
+     "tex": "burst_star",
+     "burst": 1,
+     "life": 0.12,
+     "size": [
+      1.2,
+      1.2
+     ],
+     "rot": 0,
+     "color": [
+      "white",
+      "white",
+      "hot"
+     ],
+     "alpha": [
+      1,
+      0.7,
+      0
+     ]
+    }
+   ]
+  },
+  "bone": {
+   "label": "Bone",
+   "words": [
+    "bone",
+    "grave",
+    "skeleton",
+    "corpse",
+    "dead",
+    "army"
+   ],
+   "impact": [
+    {
+     "type": "emitter",
+     "blend": "normal",
+     "tex": "shard_ice",
+     "burst": 14,
+     "dir": "outUp",
+     "speed": [
+      3,
+      6
+     ],
+     "gravity": 12,
+     "spin": [
+      3,
+      8
+     ],
+     "life": [
+      0.6,
+      1
+     ],
+     "size": [
+      0.14,
+      0.26
+     ],
+     "color": [
+      "#e8e0c8",
+      "#c8bc9c",
+      "#8a7e60"
+     ],
+     "edge": "#4a4030",
+     "alpha": [
+      1,
+      1,
+      0.8
+     ]
+    }
+   ]
+  },
+  "shape": {
+   "label": "Change of shape",
+   "words": [
+    "shape"
+   ],
+   "impact": [
+    {
+     "type": "emitter",
+     "blend": "normal",
+     "tex": "smoke_3",
+     "burst": 16,
+     "shape": "sphere",
+     "radius": 0.7,
+     "life": [
+      0.6,
+      1
+     ],
+     "size": [
+      0.8,
+      1.2
+     ],
+     "dir": "out",
+     "speed": [
+      0.8,
+      1.6
+     ],
+     "color": [
+      "mid"
+     ],
+     "edge": "deep",
+     "alpha": [
+      0,
+      0.55,
+      0
+     ]
+    }
+   ]
+  },
+  "shot": {
+   "label": "Arrows",
+   "words": [
+    "arrow",
+    "shot",
+    "volley",
+    "bolt storm",
+    "net",
+    "hook"
+   ],
+   "impact": [
+    {
+     "type": "emitter",
+     "tex": "spark_streak",
+     "burst": 10,
+     "dir": "up",
+     "speed": [
+      2,
+      4
+     ],
+     "life": [
+      0.25,
+      0.4
+     ],
+     "size": [
+      0.08,
+      0.12
+     ],
+     "stretch": 0.25,
+     "color": [
+      "white",
+      "hot",
+      "accent"
+     ]
+    }
+   ],
+   "travel": [
+    {
+     "type": "ribbon",
+     "at": "missile",
+     "width": 0.12,
+     "seconds": 0.25,
+     "color": "white",
+     "edge": "hot"
+    }
+   ]
+  },
+  "wind": {
+   "label": "Wind",
+   "words": [
+    "wind",
+    "tornado",
+    "gale",
+    "storm eye",
+    "whirl",
+    "sweep",
+    "blast"
+   ],
+   "impact": [
+    {
+     "type": "emitter",
+     "blend": "normal",
+     "tex": "smoke_2",
+     "burst": 10,
+     "shape": "ring",
+     "radius": 0.8,
+     "swirl": 6,
+     "life": [
+      0.6,
+      0.9
+     ],
+     "size": [
+      0.6,
+      0.9
+     ],
+     "dir": "out",
+     "speed": [
+      1,
+      2
+     ],
+     "color": [
+      "#e0e8f0"
+     ],
+     "edge": "#8090a0",
+     "alpha": [
+      0,
+      0.35,
+      0
+     ]
+    }
+   ]
+  },
+  "hammer": {
+   "label": "Hammer",
+   "words": [
+    "hammer",
+    "judgement",
+    "smite",
+    "wrath"
+   ],
+   "impact": [
+    {
+     "type": "decal",
+     "tex": "ring_shock",
+     "rad": 0.9,
+     "grow": [
+      0.05,
+      1,
+      0.25
+     ],
+     "life": 0.7,
+     "fadeIn": 0,
+     "fadeOut": 0.25,
+     "color": "white",
+     "edge": "accent",
+     "layer": 3
+    },
+    {
+     "type": "shake",
+     "strength": 0.25
+    }
+   ]
+  }
+ },
+ "_storm": "A rain lays its element's ground mark faintly over the whole circle (opacity 0.3: storms are big and additive marks white out)."
+}

@@ -1,7 +1,7 @@
 # Spell Kit + Spell Lab
 
-**Status:** **T5 (2026-12-15, tools overhaul):** painted practice ground, Biome Kit rocks, code-built straw dummies. playable — engine, 77 visuals; 2026-12-04 **K10**: the kit OWNS the visuals (`data/visuals.json`; a game keeps only its mapping with `"kitVisuals": true`), **Oathwild's whole spell catalogue as 221 look recipes** with their own Sound Lab cues (`data/oathwild-catalogue.json`, `playCatalogue`), browsable by element in the Recipe Range; Oathwild plays each spell's own sounds and draws 13 storm-like spells with the area looks and Static Field with the totem (below). Earlier 2026-12-04: **sky storms** — a `cloud` layer (a storm cloud / burning sky rift over an area), `kit.area(…, { drops: false })` + `handle.drop(spot, { warn })` for pieces a game's server places (each with its own short mark), the `blizzard_storm` and `meteor_storm` visuals, recipe delivery `storm` (Blizzard, Meteor Storm) in the Recipe Range (keys 3 / 4); Oathwild's Blizzard and new Meteor Storm use them (below). 2026-12-01: **presentation recipes** (`data/recipes.json`, `js/recipes.js`, `js/recipe-player.js`) and the **Recipe Range** page that plays them with its own rules (below); the 2026-11-30 round: **area spells** (7, `kit.area`) and **emitter spells** (4, `kit.emitter`), click-a-spell-to-cast, the owner's fixes (cone only in front, chain lightning without spheres, whirlwind as an inward spin, each arcane missile on its own curve, the caster faces the dummies in a matching hat). Earlier: every Oathwild spell mapped, Codex-painted textures, browser tests green. 2026-11-26 "TRIPLE the graphics" round: ~3x every layer (`tools/triple-visuals.mjs`), `point` + `area` phases spread over a spell's true shape (`kit.spread`), weapon-free swings at the true reach (`kit.swing`), phones draw the same counts with 2 lights, bright cores past the bloom cut, an `accent` colour per school.
-**Play:** Spell Lab at `avatar-3d/spellkit/` on the playground server (8400 stable / 8401 dev); Recipe Range at `avatar-3d/spellkit/range/` (keys 1 / 2, tap the ground to aim). `?spell=<visual id>`, `?quality=low`. Click a spell = it casts; Space / Enter / the "Cast again" pill on the stage recast; ground and area spells land where you click on the stage.
+**Status:** **F4 (2026-12-28, Far Wilds): spell looks built from PARTS** — delivery × element × size × impact (+ count, statuses, name themes, 8 flourishes, Ultimate) read from a spell's rules row; all 221 Oathwild spells get their own look (221 distinct parts keys, every one valid), talents that change a spell change its look, a **Coverage** page (`coverage/`) lists and plays them all and flags close pairs (section below). **T5 (2026-12-15, tools overhaul):** painted practice ground, Biome Kit rocks, code-built straw dummies. playable — engine, 77 visuals; 2026-12-04 **K10**: the kit OWNS the visuals (`data/visuals.json`; a game keeps only its mapping with `"kitVisuals": true`), **Oathwild's whole spell catalogue as 221 look recipes** with their own Sound Lab cues (`data/oathwild-catalogue.json`, `playCatalogue`), browsable by element in the Recipe Range; Oathwild plays each spell's own sounds and draws 13 storm-like spells with the area looks and Static Field with the totem (below). Earlier 2026-12-04: **sky storms** — a `cloud` layer (a storm cloud / burning sky rift over an area), `kit.area(…, { drops: false })` + `handle.drop(spot, { warn })` for pieces a game's server places (each with its own short mark), the `blizzard_storm` and `meteor_storm` visuals, recipe delivery `storm` (Blizzard, Meteor Storm) in the Recipe Range (keys 3 / 4); Oathwild's Blizzard and new Meteor Storm use them (below). 2026-12-01: **presentation recipes** (`data/recipes.json`, `js/recipes.js`, `js/recipe-player.js`) and the **Recipe Range** page that plays them with its own rules (below); the 2026-11-30 round: **area spells** (7, `kit.area`) and **emitter spells** (4, `kit.emitter`), click-a-spell-to-cast, the owner's fixes (cone only in front, chain lightning without spheres, whirlwind as an inward spin, each arcane missile on its own curve, the caster faces the dummies in a matching hat). Earlier: every Oathwild spell mapped, Codex-painted textures, browser tests green. 2026-11-26 "TRIPLE the graphics" round: ~3x every layer (`tools/triple-visuals.mjs`), `point` + `area` phases spread over a spell's true shape (`kit.spread`), weapon-free swings at the true reach (`kit.swing`), phones draw the same counts with 2 lights, bright cores past the bloom cut, an `accent` colour per school.
+**Play:** Spell Lab at `avatar-3d/spellkit/` on the playground server (8400 stable / 8401 dev); Coverage at `avatar-3d/spellkit/coverage/` (every spell's parts look, tap to play); Recipe Range at `avatar-3d/spellkit/range/` (keys 1 / 2, tap the ground to aim). `?spell=<visual id>`, `?quality=low`. Click a spell = it casts; Space / Enter / the "Cast again" pill on the stage recast; ground and area spells land where you click on the stage.
 **Next:** give more Oathwild spells the area looks (Fire Storm → a rain from a cloud, Thunderstorm → `thunderstorm` with the new cloud, a fire strike → `fire_pillar`… needs `spell-look.js` to call `kit.area` / `kit.emitter` for those rows); tune each visual in the live game camera. **Wyrmroad uses it (R5, 2026-12-16):** its `data/spell-looks.json` maps every class and charm spell, shot look and boss area to kit visuals (the Oathwild catalogue's where the spell is the same) and its `js/render/spell-look.js` plays them at the rules' true sizes — wind-up on the Tabard hand bones, missiles that ride the sim's shots (`missile(…, { track })`), impacts spread over the true disc / ring / line, lingering ground, auras.
 **Next (recipes):** a recipe per Oathwild / Wyrmroad starter spell so a game swaps its hand-wired cast code for `playRecipe`; line and cone deliveries. **Parked:** server-driven bolts (`missile(…, { track })`, every Oathwild bolt) fly the server's path, so a volley's own curves show in the Lab and `kit.cast` only; soft particles (fading where a particle meets the ground — needs the depth texture); per-spell sounds (Sound Lab ids in the visual data).
 
@@ -18,6 +18,58 @@ like in [a classic MMO]"):
 
 Builds on `avatar-3d/js/spellfx.js`: its element palettes (`ELEMENT_PALETTE`, `elementName`) are the kit's colours.
 spellfx.js is unchanged (Thousandvale and Farhold keep using it).
+
+## F4: spell looks from parts (Far Wilds, 2026-12-28)
+
+Owner plan (Far Wilds): *"spells described by parts (delivery × element × size × impact × status); Spell Kit draws from the
+parts, talents change the look automatically"* — so every one of Oathwild's 221 spells (Far Wilds uses them all) gets a
+distinct, fitting look without hand-authoring each.
+
+| Part | Read from the rules row (`js/spellparts.js partsOf`) | Values |
+|---|---|---|
+| delivery | `shape`, `explode`, `channel`, `chain`, `reach`, `repeats`, `place`, `scatter`, `selfBuff`, `summon` | bolt · lob (bursting ball) · beam · chain · cone · arc (melee sweep) · nova · strike (one blow on a spot) · zone (lasting) · rain (from the sky) · aura (buff) · summon · dash · leap |
+| element | `element` (+ blood for `leech` / `hpCost` / a bleeding weapon spell) | fire · ice · lightning · holy · shadow · nature · arcane · physical · poison · blood |
+| size | the TRUE size: `radius`, `explode.radius`, `place.radius`, `reach`, beam `width` | tiny < 2.5 m · small < 4 · medium < 6 · large < 8.5 · huge (an Ultimate one step up) |
+| impact | statuses, `knock`, heal / barrier / leech, element | burst · shatter · quake · zap · splash · drain · mend · ward · cut · smite · curse · pierce |
+| count | `repeats`, `count`, `summon.count`, `scatter.pieces` | 1-12 (beads at the hands, one each) |
+| statuses | `applies` → their element (`data/parts.json statuses`) | a small accent in that element's own colours (a frost bolt that burns: a fire accent) |
+| theme | words in the spell's name (`data/parts.json themes`) | claws, stars, song, shadow, blades, charge, stone, fists and kicks, bone, change of shape, arrows, wind, hammer |
+| power / ultimate | `mult`; the class's Ultimate | light · strong · mighty (lighter / brighter palette); the Ultimate's ring, rune, pillar of light, sparks, light, shake |
+| variant | `data/parts-variants.json` (`assignVariants`) | one of 8 flourishes (orbiting motes, spinning rune, long streaks, halo, low mist, accent shards, double pulse, plain) + a small hue turn: spells with close parts never share one |
+
+**How a look is built** (`composeLook`): the delivery's **donor** (a whole working kit visual — `fire_bolt`, `fireball`,
+`chain_lightning`, `breath_cone`, `melee_slash` / `cleave_arc`, `ground_slam` / `whirlwind` / `frost_nova` / `nova_generic`,
+`meteor` / `thunder_strike`, `ring_of_dawn` / `poison_cloud` / `blizzard`, `meteor_shower` / `thunderstorm` / `hailstorm` /
+`toxic_fog`, `buff_generic` / `heal_generic` / `nature_heal` / `battle_shout`, `summon_circle`, `charge_rush`…, per element
+where one fits) recoloured to the element's school, then the element's **motif** layers on each phase it has (hands, trail,
+burst, ground mark, aura), the **impact** kind's layers, the **size**'s rings / dust / light / shake, each **status** accent,
+the **theme**, the **flourish**, the **Ultimate**. Colour names stay the school's; the spell's own palette (`paletteOf`: the
+flourish's hue turn, power's lightness, the first status as the accent) rides in the mapping. Rains get the element's ground
+mark faintly over the whole circle. Everything is pooled kit pieces: a new look compiles nothing.
+
+**In a game** — `installParts(kit, { lib, rowFor, ultimate, variants })`: `kit.visualFor(spellId)` (and `kit.resolve` for a
+spell id that is also a visual id, e.g. `fireball`) answer from the row `rowFor` gives — the row the hero REALLY casts (Far
+Wilds: Oathwild's `castRow` with talents and gear), so a talent that adds a burst, bolts, a radius or a status changes the
+look; `kit.parts.refresh()` after talents / gear / class change. Looks are made once per parts key and kept in
+`kit.visuals`. `lite: true` (a phone): the donor's emitters × 0.6 and the parts laid on top × 0.4, no extra lights (`:lite` on
+the look id) — measured in a Far Wilds fight on a phone-sized page with a 4× slower CPU: +8.6 ms a frame without it, about
+the same as the old looks with it (particles 1,656 vs 2,758 with Oathwild's mapping). `playParts(kit, look, { caster, hands, target, targets, at, dir })` (`js/parts-player.js`) plays one by its
+delivery for pages with no rules of their own.
+
+**Numbers** (`tools/parts-catalogue.mjs` → `data/parts-catalogue.json`): 221 spells, 221 distinct parts keys (every look its
+own), 35 talents that change a look, **30 close pairs** (score ≥ 0.9: same delivery, element, impact and size, told apart only
+by flourish + colour — mostly spells that are the same in the rules: Thunderstorm / Lightning Storm, Plague Cloud / Poison
+Cloud, Bear / Cat / Wolf Shape, the warrior's stance buffs). The Coverage page lists them under **Close looks**.
+
+**Coverage page** (`coverage/`): every spell with its swatch, parts, who teaches it, the Far Wilds buttons it sits on, the
+talents that change it (and what they change), its close looks; filters by delivery, element, Far Wilds buttons, close
+looks, talents, search; tap = it plays on the practice ground (Space again). `window.__coverage` = { ready, play(id), state() }.
+
+Tests: `node --test avatar-3d/spellkit/tests/parts.test.js` (7: library donors / impacts / flourishes; rows → parts; a
+talent's bolts / radius / burst / status / element / chain change the look; all 221 looks valid against the kit's schema and
+textures; same-parts spells never share a flourish and no pair scores ≥ 0.95; palettes; `installParts` incl. a spell id
+that is also a visual id). Browser: `node avatar-3d/spellkit/tools/coverage-look.mjs` (desktop + phone: 221 listed, one
+spell of each of the 14 deliveries played, the close filter, 0 errors, no sideways scroll → `shots/coverage/`).
 
 ## K10: the kit owns the visuals; Oathwild's spell catalogue as recipes; spell sounds (2026-12-04)
 
@@ -159,6 +211,7 @@ Each piece names a Spell Kit visual, so one recipe can mix them (Fireball flies 
 | `js/lab.js`, `index.html`, `lab.css` | the Spell Lab review page |
 | `data/visuals.json`, `js/visuals-data.js` | every visual (the kit's own, K10) and the merge with a game's mapping |
 | `data/oathwild-catalogue.json`, `tools/oathwild-catalogue.mjs`, `tests/catalogue.test.js` | Oathwild's 221 spells as look recipes with their own sounds (K10) |
+| `js/spellparts.js`, `data/parts.json`, `js/parts-player.js`, `tools/parts-catalogue.mjs` → `data/parts-catalogue.json` + `data/parts-variants.json`, `coverage/`, `tests/parts.test.js`, `tools/coverage-look.mjs` | F4: looks built from a spell's parts, the coverage page |
 | `data/recipes.json`, `js/recipes.js`, `js/recipe-player.js` | presentation recipes, their checks + timeline, and the player (2026-12-01) |
 | `range/` | Recipe Range: a small consumer that plays the recipes with its own rules (`rules.json`) |
 | `tests/recipes.test.js` | recipe checks, timeline, button icon |
@@ -384,6 +437,10 @@ the start of a cast on both qualities (it was there before this round: the breat
 Browser test: every area/emitter spell ends cleanly, 0 shader programs compiled, nothing taken over.
 
 ## Lessons
+
+- F4: compose from WORKING visuals (donors) plus small motif layers, not from nothing — every delivery already had a visual that plays right with its game code (spell-look.js picks the path by the visual's kind / phases); the parts only decide which donor and what goes on top.
+- F4: a spell id can also be a visual id (fireball, blizzard, whirlwind): a lookup by id alone (kit.impact(at, 'fireball')) took the old visual; installParts wraps resolve too.
+- F4: additive ground marks stacked over a big circle white it out (a rain's frost patch at full strength): keep area-wide additive marks faint.
 
 - A name clash between a pool (`kit.ground`) and a method (`kit.ground()`) only showed in the first linger phase —
   give pools plural names.

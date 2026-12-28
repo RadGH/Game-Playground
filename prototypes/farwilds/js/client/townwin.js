@@ -6,7 +6,7 @@
 //                                 Ultimate — changes only in a town or at a waystone
 //   openBoard(app, town)          the bounty board: three jobs, take / hand in, rewards
 //   openSmith(app, town)          sell what you carry
-//   openInn(app, town)            rest (full health and mana) and get back on your feet here
+//   openInn(app, town)            rest (full health and mana) and get back on your feet here; C1: Town works (outer towns)
 //   openWaystone(app, stone)      travel to any lit waystone, Your spells, the map
 //   openAchievements(app)         every achievement with its progress, the locked class and what opens it
 import { esc } from '../../../../uikit/js/windows.js';
@@ -26,6 +26,8 @@ import { wearable } from '../rules/loot.js';
 import { SLOTS, cleanBlurb } from '../rules/hero.js';
 import { distanceOf, ringAt } from '../rules/bands.js';
 import { icon } from './icons.js';
+import { openTownWorks } from './craftwin.js';
+import { outerKind } from '../rules/homestead.js';
 import { rarityOf } from './drops.js';
 
 const SLOT_NAME = { finisher: 'Third hit', tap: 'Skill, tap', hold: 'Skill, hold', ult: 'Ultimate' };
@@ -242,10 +244,12 @@ export function openInn(app, town) {
       body.innerHTML = `<div class="fw-inn"><p class="fw-say">A warm fire, a hot meal and a bed.</p>
         <p>${home ? `You get back on your feet here when you fall.` : `You get back on your feet in ${esc(app.town.homeTown()?.name || 'Hearthstead')} now. Rest here to make this your home.`}</p>
         <button type="button" class="uk-btn fw-main fw-wide" data-rest>${icon('bed', 20)} Rest by the fire</button>
+        ${outerKind(app.D, town) ? `<button type="button" class="uk-btn fw-wide" data-works>${icon('project', 18)} Town works: help ${esc(town.name)} grow</button>` : ''}
         <button type="button" class="uk-btn fw-wide" data-loadout>${icon('skill', 18)} Your spells</button></div>`;
       body.onclick = e => {
         const b = e.target.closest('button'); if (!b) return;
         if (b.dataset.loadout != null) { openLoadout(app); return; }
+        if (b.dataset.works != null) { app.windows.find('inn')?.close(); openTownWorks(app, town); return; }
         const P = app.play, h = P.hero;
         h.hp = h.maxHp; h.mp = h.maxMp; if (h.stamina != null) h.stamina = h.maxStamina ?? h.stamina;
         app.char.fw.home = town.id; app.homeName = town.name;

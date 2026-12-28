@@ -59,6 +59,8 @@ export function createCamera(camera, { T, phone = false, groundAt, shake = null,
     camera.lookAt(target);
   }
   function update(dt, hero, { moving = null, far = 1 } = {}) {
+    // C1: a held view (tests' far pictures of a ring): the camera stays where it was put, looking where it was told
+    if (st.view) { camera.position.set(...st.view.pos); camera.lookAt(...st.view.at); return; }
     st.held = Math.max(0, st.held - dt);
     st.talk = Math.max(0, st.talk - dt);
     st.far += (far - st.far) * Math.min(1, dt * 1.5);
@@ -89,5 +91,7 @@ export function createCamera(camera, { T, phone = false, groundAt, shake = null,
   }
   /** F3: fn(target, yaw, pitch, want) → metres the boom may reach (a dungeon), or null for the open land again. */
   function setBoom(fn) { st.boomFn = fn || null; st.boom = null; }
-  return { update, turn, zoom, snap, frameTalk, dirs, project, setBoom, state: st };
+  /** C1: hold the camera at pos looking at at (null lets go) */
+  function hold(v) { st.view = v ? { pos: [...v.pos], at: [...v.at] } : null; }
+  return { update, turn, zoom, snap, hold, frameTalk, dirs, project, setBoom, state: st };
 }

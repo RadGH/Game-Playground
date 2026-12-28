@@ -129,3 +129,43 @@ export function siteStages(D, fw, now = Date.now()) {
 
 export function bless(D, fw, now = Date.now()) { homeState(fw).blessUntil = now + H(D).blessing.seconds * 1000; return { ok: true, until: homeState(fw).blessUntil, xp: H(D).blessing.xp }; }
 export const blessed = (D, fw, now = Date.now()) => (homeState(fw).blessUntil > now ? H(D).blessing.xp : 0);
+
+// ------------------------------------------------------------------ C1: the outer towns grow too (lighter)
+// Each outer town keeps its own record in fw.outer[townId] (the same shape as fw.homestead, claimed from the start) and
+// takes projects through the very same rules above, on a view of the data made for it (outerView): a hearth village
+// rises through Hearthstead's own tier 4-5 projects at a share of the cost (stations kept, workers left home), a town
+// with no tiers takes its kind's works one after another. Use them as: const { D2, ofw } = outerView(D, fw, town).
+const O = D => H(D).outer || null;
+export function outerKind(D, town) {
+  if (!town || town.start) return null;
+  const kind = town.preset;
+  return O(D)?.kinds?.[kind] ? kind : null;
+}
+export function outerRecord(fw, town) {
+  const all = (fw.outer ||= {});
+  const r = (all[town.id] ||= {});
+  r.claimed = true; r.tier ??= town.tier || 1; r.projects ||= {}; r.blessUntil ??= 0;
+  return r;
+}
+/** The data view and the stand-in hero record that make the rules above work for an outer town (or null). */
+export function outerView(D, fw, town) {
+  const kind = outerKind(D, town); if (!kind) return null;
+  const K = O(D).kinds[kind], start = town.tier || 1;
+  let projects, tiers;
+  if (K.grow) {
+    const sc = O(D).costScale ?? 0.6;
+    projects = H(D).projects.filter(p => p.tier > start).map(p => ({ ...p, id: `${town.id}:${p.id}`, cost: Object.fromEntries(Object.entries(p.cost).map(([k, n]) => [k, Math.max(1, Math.round(n * sc))])), gold: Math.round((p.gold || 0) * sc), opens: { ...(p.opens?.station ? { station: p.opens.station } : {}), ...(p.opens?.folk ? { folk: p.opens.folk } : {}) } }));
+    tiers = H(D).tiers;
+  } else {
+    projects = K.works.map(p => ({ ...p, id: `${town.id}:${p.id}` }));
+    tiers = K.tiers;
+  }
+  const D2 = { ...D, homestead: { ...H(D), buildSeconds: O(D).buildSeconds ?? H(D).buildSeconds, projects, tiers } };
+  const ofw = { homestead: outerRecord(fw, town), get gather() { return (fw.gather ||= {}); } };
+  return { D2, ofw, kind, grows: !!K.grow, top: Math.max(...tiers.map(t => t.tier)) };
+}
+/** The stations an outer town's finished projects opened there. */
+export function outerStations(D, fw, town, now = Date.now()) {
+  const v = outerView(D, fw, town); if (!v) return [];
+  return opened(v.D2, v.ofw, now).stations;
+}

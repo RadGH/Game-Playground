@@ -20,7 +20,10 @@
 import { ringAt, distanceOf } from './bands.js';
 
 export const KINDS = ['wood', 'ore', 'herb', 'crystal', 'hide'];
-export const TIERS = 5;
+// C1: one tier per ring (8 since the Salt Barrens, the Ashen Reach and the Gloamwood); boot sets it from data/bands.json
+// (a live binding: every importer sees the new count)
+export let TIERS = 8;
+export function setTiers(n) { TIERS = Math.max(1, n | 0); }
 const G = D => D.gather;
 
 export function gatherState(fw) {

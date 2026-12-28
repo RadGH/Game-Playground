@@ -41,7 +41,7 @@ export function openMenu(app) {
     render(body) {
       body.innerHTML = `<div class="fw-rows">
         ${inPlay ? row('resume', 'play', 'Back to the wilds') + row('bag', 'bag', 'Bag and gear') + row('loadout', 'skill', 'Your spells') + row('map', 'map', 'Map') + `<div class="fw-row-pair">${row('skills', 'glide', 'Travel skills')}${row('artifacts', 'relic', 'Artifacts')}</div>` + row('companions', 'paw', 'Companions') + `<div class="fw-row-pair">${row('materials', 'herb', 'Materials')}${row('collection', 'set', 'Collection')}</div>` : ''}
-        ${row('achievements', 'trophy', 'Achievements')}
+        <div class="fw-row-pair">${row('achievements', 'trophy', 'Achievements')}${row('leaderboard', 'board', 'Leaderboards')}</div>
         ${row('help', 'skill', 'How to play')}
         ${row('settings', 'gear', 'Settings')}
         ${row('news', 'news', "What's new", `<i class="fw-dot" ${app.unread() > 0 ? '' : 'hidden'}></i>`)}
@@ -52,7 +52,7 @@ export function openMenu(app) {
       body.onclick = e => {
         const b = e.target.closest('[data-act]'); if (!b) return;
         const act = b.dataset.act;
-        if (['resume', 'title', 'bag', 'map', 'loadout', 'achievements', 'skills', 'artifacts', 'companions', 'materials', 'collection'].includes(act)) app.windows.find('menu')?.close();
+        if (['resume', 'title', 'bag', 'map', 'loadout', 'achievements', 'leaderboard', 'skills', 'artifacts', 'companions', 'materials', 'collection'].includes(act)) app.windows.find('menu')?.close();
         if (act !== 'resume') app.act(act, { from: 'menu' });
       };
     },
@@ -69,7 +69,9 @@ export function openSettings(app) {
         <section class="fw-set"><h3>Sound</h3>${seg('data-sound', [true, false], { true: 'On', false: 'Off' }, s.sound)}</section>
         <section class="fw-set"><h3>Camera shake</h3>${seg('data-shake', [true, false], { true: 'On', false: 'Off' }, s.shake)}</section>
         <section class="fw-set"><h3>Graphics</h3><p class="fw-dim">${QUALITY_NAMES[s.quality]}${s.quality === 'auto' ? ` (${QUALITY_NAMES[q]} on this device)` : ''}. ${QUALITY_NOTES[q] || ''}</p><button type="button" class="uk-btn" data-open="graphics">Graphics settings</button></section>
-        <section class="fw-set"><h3>Controls</h3><p class="fw-dim">Keys, mouse and controller buttons.</p><button type="button" class="uk-btn" data-open="controls">Controls</button></section>`;
+        <section class="fw-set"><h3>Controls</h3><p class="fw-dim">Keys, mouse and controller buttons.</p><button type="button" class="uk-btn" data-open="controls">Controls</button></section>
+        <section class="fw-set" data-lbset></section>`;
+      app.boards?.mountSettings(body.querySelector('[data-lbset]'));        // C1: the leaderboard: join / leave, name, Remove my scores, Privacy & data (Leaderboard Kit)
       body.onclick = e => {
         const b = e.target.closest('button'); if (!b) return;
         if (b.dataset.open === 'graphics') { openGraphics(app); return; }

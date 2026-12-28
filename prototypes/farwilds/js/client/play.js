@@ -159,7 +159,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
   function spawnMember(m, spot, p, sky) {
     const u = spawnScaled(world, T, m.monster, m.level, spot, { camp: p.id, home: p.home, ...(m.elite ? { rank: D.elites.rank || 'champion' } : {}) });
     if (!u) return null;
-    if (m.name) u.name = m.name;
+    if (m.name) { u.name = m.name; u.baseName = m.name; }      // (C1: an elite of a named variant keeps the variant's name)
     if (m.recolour) u.fwRecolour = m.recolour;
     if (m.elite) makeElite(world, D, u, m.elite);
     if (p.night) { const NB = nightBoost(D, true); u.maxHp = u.hp = Math.round(u.maxHp * NB.hp); u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * NB.dmg))); u.fwNight = true; }
@@ -589,7 +589,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       if (!b || (b.x === u.x && b.z === u.z)) continue;
       const me = u.kind === 'player';
       if (me && TR?.holdsMove()) continue;                             // in the air, on a wall, in a boat: travel.js moves it
-      if (me && TR) { const k = TR.speedK() * (world.t < (S.swift?.until || 0) ? 1 + S.swift.k : 1); if (k !== 1) { u.x = b.x + (u.x - b.x) * k; u.z = b.z + (u.z - b.z) * k; } }
+      if (me && TR) { const k = TR.speedK() * (world.t < (S.swift?.until || 0) ? 1 + S.swift.k : 1) * (app.hazard?.speedK() ?? 1); if (k !== 1) { u.x = b.x + (u.x - b.x) * k; u.z = b.z + (u.z - b.z) * k; } }
       if (G) { const s = G.settle(b, { x: u.x, z: u.z }, { body: me ? 0.4 : Math.min(0.9, (u.size || 1) * 0.45) }); u.x = s.x; u.z = s.z; if (me) u.swimming = false; continue; }
       const s = W.settle(b, { x: u.x, z: u.z }, { r: me ? 0.4 : Math.min(1.2, (u.size || 1) * 0.5), monster: !me, maxSlope: me && TR ? TR.maxSlope() : null });
       u.x = s.x; u.z = s.z;

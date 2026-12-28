@@ -18,7 +18,7 @@ import { applyAura } from '../../../oathwild/js/rules/auras.js';
 import { buildKitDungeon } from '../../../oathwild/js/world/dungeon/kit.js';
 import { dungeonAI } from '../../../oathwild/js/world/dungeon/place.js';
 import { cameraBoom } from '../../../oathwild/js/world/dungeon/camera.js';
-import { sitesOf, buildFor, levelShift, chestOf, trapOf, inTrap } from '../rules/dungeons.js';
+import { sitesOf, buildFor, levelShift, chestOf, trapOf, inTrap, briefOf, themeLine as themeLineOf } from '../rules/dungeons.js';
 import { rollElite, makeElite } from '../rules/elites.js';
 import { resolveMonster } from '../rules/sky.js';
 import { spawnScaled } from '../rules/scale.js';
@@ -102,7 +102,7 @@ export async function createDungeons({ app, P, W }) {
     W.view.maps?.layers?.add({ id: 'fw-dungeons', label: 'Dungeons', colour: '#c58a5a', shape: 'square', group: 'Far Wilds', order: 5, always: true, mini: true,
       items: () => sites.map(s => { const st = fw.dungeons[s.id]; return { id: s.id, x: s.x, z: s.z, label: s.name, sub: `Level ${s.level}`, card: { title: s.name, lines: [`${D.dungeons.entranceNames[s.entrance]}, level ${s.level}. ${themeLine(s.theme)}`, st?.boss ? 'You have beaten its boss.' : st ? 'You have been inside.' : 'Not explored yet.'] } }; }) });
   } catch (e) { console.warn('[farwilds] dungeon map', e?.message || e); }
-  function themeLine(th) { return { 'sunken-keep': 'A keep sunk into the ground: halls, cellars and crypts.', 'glowroot-caverns': 'Caves of glowing fungus and goblin digs.', 'ashfang-lair': 'A burnt valley and the lair of fire beasts.', 'hoarfrost-barrow': 'A chieftain\'s mound over ice caves.' }[th] || ''; }
+  const themeLine = th => themeLineOf(D, th);
 
   // ------------------------------------------------------------------ the Use button outside
   function reach(x, z) {
@@ -280,7 +280,7 @@ export async function createDungeons({ app, P, W }) {
     app.toast('Ambush!', 'bad', 1800); app.sfx('kill.elite');
   }
   function floorRoster(B, floor) {
-    const brief = kit.briefs[B.site.theme];
+    const brief = briefOf(D, kit, B.site.theme);
     const lv = brief.levels[brief.levels.length - 1];
     const r = lv?.roster || brief.roster || {};
     return [r.melee?.[0], r.minion?.[0] || r.skirmisher?.[0]].filter(Boolean);

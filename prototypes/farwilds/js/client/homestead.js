@@ -8,7 +8,7 @@
 //   const HM = createHomestead({ app, P, W, TS })   HM.frame(dt)   HM.state()   HM.home   HM.stations(town)   HM.refresh()
 import { planSettlement } from '../../../../housekit/js/settlement.js';
 import { HK_PRESETS } from '../../../../realmkit/js/network.js';
-import { homeState, tick, opened, siteStages, projectsOf, tierInfo } from '../rules/homestead.js';
+import { homeState, tick, opened, siteStages, projectsOf, tierInfo, outerView, outerStations } from '../rules/homestead.js';
 import { toWorld, worldFacing } from '../rules/towns.js';
 
 export function createHomestead({ app, P, W, TS }) {
@@ -61,6 +61,40 @@ export function createHomestead({ app, P, W, TS }) {
     for (const sp of opened(D, fw, now).posts) addPost(sp, [`lot:${sp.lot}`]);
   }
 
+  // C1: the outer towns grow too (lighter): each town's own record, the same rules on a view of the data made for it;
+  // a hearth village among them goes up in building sites like Hearthstead (its tier on the realm's town)
+  const outerShown = new Map();
+  function refreshOuter(now = Date.now()) {
+    for (const t of TS.towns) {
+      if (t.start || !fw.outer?.[t.id]) continue;
+      const v = outerView(D, fw, t); if (!v) continue;
+      const h = v.ofw.homestead, sh = outerShown.get(t.id) || { tier: t.tier ?? null, stages: {}, sites: false };
+      if (v.grows) {
+        const sites = h.tier < v.top;
+        if (sh.tier !== h.tier || sh.sites !== sites) {
+          sh.tier = h.tier; sh.sites = sites; sh.stages = {};
+          try { W.view.towns.setTier(t.id, h.tier, { sites }); TS.replan(t); } catch (e) { console.warn('[farwilds] outer town tier', e?.message || e); }
+        }
+        for (const [lot, st] of Object.entries(siteStages(v.D2, v.ofw, now))) {
+          if (sh.stages[lot] === st) continue;
+          sh.stages[lot] = st;
+          try { W.view.towns.setStage(t.id, lot, st); } catch (e) { console.warn('[farwilds] outer site', lot, e?.message || e); }
+        }
+      }
+      outerShown.set(t.id, sh);
+    }
+  }
+  function tickOuter(now) {
+    for (const t of TS.towns) {
+      if (t.start || !fw.outer?.[t.id]) continue;
+      const v = outerView(D, fw, t); if (!v) continue;
+      const r = tick(v.D2, v.ofw, now);
+      for (const id of r.finished) { const p = v.D2.homestead.projects.find(x => x.id === id); if (p) { app.toast(`${t.name}: ${p.name} is built. ${p.gives}`, 'good', 4200); app.cue('levelup'); app.onOuterProjectDone?.(t, p); } }
+      if (r.rose) { const T = tierInfo(v.D2, r.rose); app.toast(`${t.name} is a ${T.name.toLowerCase()} now.`, 'good', 4200); }
+    }
+    refreshOuter(now);
+  }
+
   let tickT = 0, folkSeen = opened(D, fw).folk;
   function frame(dt) {
     if ((tickT -= dt) > 0) return;
@@ -69,15 +103,17 @@ export function createHomestead({ app, P, W, TS }) {
     for (const id of r.finished) { const p = H.projects.find(x => x.id === id); if (p) { app.toast(`${p.name} is built. ${p.gives}`, 'good', 4200); app.cue('levelup'); app.onProjectDone?.(p); } }
     if (r.rose) { const T = tierInfo(D, r.rose); app.toast(`Hearthstead is a ${T.name.toLowerCase()} now: ${T.about}`, 'good', 5200); app.onTownRose?.(r.rose); }
     refresh(now);
+    tickOuter(now);
     const f = opened(D, fw, now).folk;
     if (f !== folkSeen) { folkSeen = f; TS.refreshFolk(); }
   }
 
-  refresh();
+  refresh(); refreshOuter();
   return {
     home, frame, refresh,
     /** stations a town offers: its smith's forge everywhere; Hearthstead's finished projects there */
-    stations(town) { return [...new Set(['forge', ...(town?.start ? opened(D, fw).stations : [])])]; },
+    stations(town) { return [...new Set(['forge', ...(town?.start ? opened(D, fw).stations : town ? outerStations(D, fw, town) : [])])]; },
+    refreshOuter,
     towerOpen: () => opened(D, fw).spellcraft === 'tower',
     /** a lot of the whole village in the world: its middle and the way its door looks (for cameras and tests) */
     lotAt(id) {

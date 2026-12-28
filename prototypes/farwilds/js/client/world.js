@@ -18,8 +18,9 @@ installLogDepth();
 const IDLE = { move: [0, 0], lift: 0, look: [0, 0], zoom: 0, jump: false, walk: false, boost: false, dragPan: false };
 const STEP_UP = 0.6;
 
-export async function createWorld({ canvas, seed, D, quality = null, onStage = () => {}, onMapGo = () => {}, onMapClose = () => {} }) {
-  const view = await createRealmView({ canvas, seed, brief: realmBrief(D), quality, hero: false, travel: false, onStage, onMapGo, onMapClose });
+export async function createWorld({ canvas, seed, D, quality = null, treeEdits = null, onStage = () => {}, onMapGo = () => {}, onMapClose = () => {} }) {
+  // C1: the felled trees come from the hero's save (Tree Kit edits.toJSON(); Realm Kit draws their stumps and logs)
+  const view = await createRealmView({ canvas, seed, brief: realmBrief(D), quality, treeEdits, hero: false, travel: false, onStage, onMapGo, onMapClose });
   const { realm, scene, camera, renderer } = view;
   const town = realm.startTown?.();
   const start = town ? [town.x, town.z] : [START[0], START[1]];

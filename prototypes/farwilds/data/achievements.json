@@ -1,45 +1,465 @@
 {
   "_doc": "Far Wilds F1 achievements: kept for this device (every hero you make adds to them), so an unlock earned once stays open. `test` = what earns it: { stat, n } a count in the profile's stats reaches n (js/rules/achieve.js STATS lists them); `group` orders the list screen; `secret` hides the text until earned. `unlocks` is only a note for the list (the rule lives in data/unlocks.json). js/rules/achieve.js is the one reader.",
-  "groups": {"fight": "Fighting", "explore": "Exploring", "towns": "Towns", "growth": "Growing", "travel": "Getting around", "deep": "Dungeons and dark", "craft": "Gathering and crafting"},
+  "groups": {
+    "fight": "Fighting",
+    "explore": "Exploring",
+    "towns": "Towns",
+    "growth": "Growing",
+    "travel": "Getting around",
+    "deep": "Dungeons and dark",
+    "craft": "Gathering and crafting"
+  },
   "list": [
-    {"id": "first_win", "name": "First Blood", "about": "Beat your first monster.", "group": "fight", "test": {"stat": "kills", "n": 1}},
-    {"id": "hunter", "name": "Hunter", "about": "Beat 50 monsters.", "group": "fight", "test": {"stat": "kills", "n": 50}},
-    {"id": "slayer", "name": "Slayer", "about": "Beat 500 monsters.", "group": "fight", "test": {"stat": "kills", "n": 500}},
-    {"id": "pack_breaker", "name": "Pack Breaker", "about": "Clear 25 packs.", "group": "fight", "test": {"stat": "packs", "n": 25}},
-    {"id": "elite_hunter", "name": "Named and Gone", "about": "Beat a named elite from a bounty.", "group": "fight", "test": {"stat": "elites", "n": 1}},
-    {"id": "first_dragon", "name": "Dragonslayer", "about": "Slay your first dragon.", "group": "fight", "test": {"stat": "dragons", "n": 1}, "unlocks": "dragon_knight"},
-    {"id": "deepwood", "name": "Into the Deepwood", "about": "Walk into The Deepwood.", "group": "explore", "test": {"stat": "ring", "n": 1}},
-    {"id": "redbreaks", "name": "Red Dust", "about": "Walk into The Red Breaks.", "group": "explore", "test": {"stat": "ring", "n": 2}},
-    {"id": "highcold", "name": "Cold Feet", "about": "Walk into The High Cold.", "group": "explore", "test": {"stat": "ring", "n": 3}},
-    {"id": "farwilds", "name": "The Far Wilds", "about": "Walk into The Far Wilds.", "group": "explore", "test": {"stat": "ring", "n": 4}},
-    {"id": "first_waystone", "name": "Lit Stone", "about": "Light a waystone.", "group": "explore", "test": {"stat": "waystones", "n": 1}},
-    {"id": "waystones_8", "name": "Stone Road", "about": "Light 8 waystones.", "group": "explore", "test": {"stat": "waystones", "n": 8}},
-    {"id": "traveller", "name": "Traveller", "about": "Visit every town.", "group": "towns", "test": {"stat": "towns", "n": "allTowns"}},
-    {"id": "first_bounty", "name": "Board Work", "about": "Hand in a bounty.", "group": "towns", "test": {"stat": "bounties", "n": 1}},
-    {"id": "bounties_10", "name": "Bounty Hunter", "about": "Hand in 10 bounties.", "group": "towns", "test": {"stat": "bounties", "n": 10}},
-    {"id": "second_class", "name": "Second Calling", "about": "Learn a second class at a trainer.", "group": "growth", "test": {"stat": "classes", "n": 2}},
-    {"id": "first_talent", "name": "Trained", "about": "Spend a talent point at a trainer.", "group": "growth", "test": {"stat": "talents", "n": 1}},
-    {"id": "level_10", "name": "Seasoned", "about": "Reach level 10.", "group": "growth", "test": {"stat": "level", "n": 10}},
-    {"id": "level_25", "name": "Veteran", "about": "Reach level 25.", "group": "growth", "test": {"stat": "level", "n": 25}},
-    {"id": "level_50", "name": "Legend of the Wilds", "about": "Reach level 50.", "group": "growth", "test": {"stat": "level", "n": 50}},
-    {"id": "wind_rider", "name": "Wind Rider", "about": "Glide 1 km in all.", "group": "travel", "test": {"stat": "glided", "n": 1000}},
-    {"id": "beast_friend", "name": "Beast Friend", "about": "Tame an animal with its favourite food.", "group": "travel", "test": {"stat": "tamed", "n": 1}},
-    {"id": "menagerie", "name": "Many Friends", "about": "Tame five animals.", "group": "travel", "test": {"stat": "tamed", "n": 5}},
-    {"id": "long_ride", "name": "Long Ride", "about": "Ride 5 km in all.", "group": "travel", "test": {"stat": "rode", "n": 5000}},
-    {"id": "relic_hunter", "name": "Relic Hunter", "about": "Find an artifact.", "group": "travel", "test": {"stat": "artifacts", "n": 1}},
-    {"id": "relic_keeper", "name": "Relic Keeper", "about": "Find all five artifacts.", "group": "travel", "test": {"stat": "artifacts", "n": 5}},
-    {"id": "delver", "name": "Down Below", "about": "Go down into a dungeon.", "group": "deep", "test": {"stat": "dungeons", "n": 1}},
-    {"id": "dungeon_boss", "name": "Master of the Deep", "about": "Beat a dungeon's last boss.", "group": "deep", "test": {"stat": "dungeonBosses", "n": 1}},
-    {"id": "treasure", "name": "Treasure Seeker", "about": "Open 20 chests in dungeons.", "group": "deep", "test": {"stat": "chests", "n": 20}},
-    {"id": "elite_slayer", "name": "Elite Slayer", "about": "Beat 10 elites with named properties.", "group": "deep", "test": {"stat": "eliteKills", "n": 10}},
-    {"id": "night_hunter", "name": "Night Hunter", "about": "Beat 25 monsters at night.", "group": "deep", "test": {"stat": "nightKills", "n": 25}},
-    {"id": "old_dragon", "name": "Wyrmbane", "about": "Slay one of the older dragons far out in the wilds.", "group": "deep", "test": {"stat": "oldDragons", "n": 1}},
-    {"id": "gatherer", "name": "Gatherer", "about": "Gather 25 times: nodes, trees and beasts.", "group": "craft", "test": {"stat": "gathered", "n": 25}},
-    {"id": "first_make", "name": "Made by Hand", "about": "Make something at a crafting station.", "group": "craft", "test": {"stat": "crafted", "n": 1}},
-    {"id": "artisan", "name": "Artisan", "about": "Make 25 things.", "group": "craft", "test": {"stat": "crafted", "n": 25}},
-    {"id": "builder", "name": "Builder", "about": "Finish a project in Hearthstead.", "group": "craft", "test": {"stat": "projects", "n": 1}},
-    {"id": "townmaker", "name": "Townmaker", "about": "Raise Hearthstead to a town.", "group": "craft", "test": {"stat": "hometier", "n": 5}},
-    {"id": "collector", "name": "Collector", "about": "Find 8 different set pieces.", "group": "craft", "test": {"stat": "setPieces", "n": 8}},
-    {"id": "spellwright", "name": "Spellwright", "about": "Shape a spell of your own.", "group": "craft", "test": {"stat": "spells", "n": 1}}
+    {
+      "id": "first_win",
+      "name": "First Blood",
+      "about": "Beat your first monster.",
+      "group": "fight",
+      "test": {
+        "stat": "kills",
+        "n": 1
+      }
+    },
+    {
+      "id": "hunter",
+      "name": "Hunter",
+      "about": "Beat 50 monsters.",
+      "group": "fight",
+      "test": {
+        "stat": "kills",
+        "n": 50
+      }
+    },
+    {
+      "id": "slayer",
+      "name": "Slayer",
+      "about": "Beat 500 monsters.",
+      "group": "fight",
+      "test": {
+        "stat": "kills",
+        "n": 500
+      }
+    },
+    {
+      "id": "pack_breaker",
+      "name": "Pack Breaker",
+      "about": "Clear 25 packs.",
+      "group": "fight",
+      "test": {
+        "stat": "packs",
+        "n": 25
+      }
+    },
+    {
+      "id": "elite_hunter",
+      "name": "Named and Gone",
+      "about": "Beat a named elite from a bounty.",
+      "group": "fight",
+      "test": {
+        "stat": "elites",
+        "n": 1
+      }
+    },
+    {
+      "id": "first_dragon",
+      "name": "Dragonslayer",
+      "about": "Slay your first dragon.",
+      "group": "fight",
+      "test": {
+        "stat": "dragons",
+        "n": 1
+      },
+      "unlocks": "dragon_knight"
+    },
+    {
+      "id": "deepwood",
+      "name": "Into the Deepwood",
+      "about": "Walk into The Deepwood.",
+      "group": "explore",
+      "test": {
+        "stat": "ring",
+        "n": 1
+      }
+    },
+    {
+      "id": "redbreaks",
+      "name": "Red Dust",
+      "about": "Walk into The Red Breaks.",
+      "group": "explore",
+      "test": {
+        "stat": "ring",
+        "n": 2
+      }
+    },
+    {
+      "id": "highcold",
+      "name": "Cold Feet",
+      "about": "Walk into The High Cold.",
+      "group": "explore",
+      "test": {
+        "stat": "ring",
+        "n": 3
+      }
+    },
+    {
+      "id": "farwilds",
+      "name": "The Far Wilds",
+      "about": "Walk into The Far Wilds.",
+      "group": "explore",
+      "test": {
+        "stat": "ring",
+        "n": 4
+      }
+    },
+    {
+      "id": "first_waystone",
+      "name": "Lit Stone",
+      "about": "Light a waystone.",
+      "group": "explore",
+      "test": {
+        "stat": "waystones",
+        "n": 1
+      }
+    },
+    {
+      "id": "waystones_8",
+      "name": "Stone Road",
+      "about": "Light 8 waystones.",
+      "group": "explore",
+      "test": {
+        "stat": "waystones",
+        "n": 8
+      }
+    },
+    {
+      "id": "traveller",
+      "name": "Traveller",
+      "about": "Visit every town.",
+      "group": "towns",
+      "test": {
+        "stat": "towns",
+        "n": "allTowns"
+      }
+    },
+    {
+      "id": "first_bounty",
+      "name": "Board Work",
+      "about": "Hand in a bounty.",
+      "group": "towns",
+      "test": {
+        "stat": "bounties",
+        "n": 1
+      }
+    },
+    {
+      "id": "bounties_10",
+      "name": "Bounty Hunter",
+      "about": "Hand in 10 bounties.",
+      "group": "towns",
+      "test": {
+        "stat": "bounties",
+        "n": 10
+      }
+    },
+    {
+      "id": "second_class",
+      "name": "Second Calling",
+      "about": "Learn a second class at a trainer.",
+      "group": "growth",
+      "test": {
+        "stat": "classes",
+        "n": 2
+      }
+    },
+    {
+      "id": "first_talent",
+      "name": "Trained",
+      "about": "Spend a talent point at a trainer.",
+      "group": "growth",
+      "test": {
+        "stat": "talents",
+        "n": 1
+      }
+    },
+    {
+      "id": "level_10",
+      "name": "Seasoned",
+      "about": "Reach level 10.",
+      "group": "growth",
+      "test": {
+        "stat": "level",
+        "n": 10
+      }
+    },
+    {
+      "id": "level_25",
+      "name": "Veteran",
+      "about": "Reach level 25.",
+      "group": "growth",
+      "test": {
+        "stat": "level",
+        "n": 25
+      }
+    },
+    {
+      "id": "level_50",
+      "name": "Legend of the Wilds",
+      "about": "Reach level 50.",
+      "group": "growth",
+      "test": {
+        "stat": "level",
+        "n": 50
+      }
+    },
+    {
+      "id": "wind_rider",
+      "name": "Wind Rider",
+      "about": "Glide 1 km in all.",
+      "group": "travel",
+      "test": {
+        "stat": "glided",
+        "n": 1000
+      }
+    },
+    {
+      "id": "beast_friend",
+      "name": "Beast Friend",
+      "about": "Tame an animal with its favourite food.",
+      "group": "travel",
+      "test": {
+        "stat": "tamed",
+        "n": 1
+      }
+    },
+    {
+      "id": "menagerie",
+      "name": "Many Friends",
+      "about": "Tame five animals.",
+      "group": "travel",
+      "test": {
+        "stat": "tamed",
+        "n": 5
+      }
+    },
+    {
+      "id": "long_ride",
+      "name": "Long Ride",
+      "about": "Ride 5 km in all.",
+      "group": "travel",
+      "test": {
+        "stat": "rode",
+        "n": 5000
+      }
+    },
+    {
+      "id": "relic_hunter",
+      "name": "Relic Hunter",
+      "about": "Find an artifact.",
+      "group": "travel",
+      "test": {
+        "stat": "artifacts",
+        "n": 1
+      }
+    },
+    {
+      "id": "relic_keeper",
+      "name": "Relic Keeper",
+      "about": "Find all five artifacts.",
+      "group": "travel",
+      "test": {
+        "stat": "artifacts",
+        "n": 5
+      }
+    },
+    {
+      "id": "delver",
+      "name": "Down Below",
+      "about": "Go down into a dungeon.",
+      "group": "deep",
+      "test": {
+        "stat": "dungeons",
+        "n": 1
+      }
+    },
+    {
+      "id": "dungeon_boss",
+      "name": "Master of the Deep",
+      "about": "Beat a dungeon's last boss.",
+      "group": "deep",
+      "test": {
+        "stat": "dungeonBosses",
+        "n": 1
+      }
+    },
+    {
+      "id": "treasure",
+      "name": "Treasure Seeker",
+      "about": "Open 20 chests in dungeons.",
+      "group": "deep",
+      "test": {
+        "stat": "chests",
+        "n": 20
+      }
+    },
+    {
+      "id": "elite_slayer",
+      "name": "Elite Slayer",
+      "about": "Beat 10 elites with named properties.",
+      "group": "deep",
+      "test": {
+        "stat": "eliteKills",
+        "n": 10
+      }
+    },
+    {
+      "id": "night_hunter",
+      "name": "Night Hunter",
+      "about": "Beat 25 monsters at night.",
+      "group": "deep",
+      "test": {
+        "stat": "nightKills",
+        "n": 25
+      }
+    },
+    {
+      "id": "old_dragon",
+      "name": "Wyrmbane",
+      "about": "Slay one of the older dragons far out in the wilds.",
+      "group": "deep",
+      "test": {
+        "stat": "oldDragons",
+        "n": 1
+      }
+    },
+    {
+      "id": "gatherer",
+      "name": "Gatherer",
+      "about": "Gather 25 times: nodes, trees and beasts.",
+      "group": "craft",
+      "test": {
+        "stat": "gathered",
+        "n": 25
+      }
+    },
+    {
+      "id": "first_make",
+      "name": "Made by Hand",
+      "about": "Make something at a crafting station.",
+      "group": "craft",
+      "test": {
+        "stat": "crafted",
+        "n": 1
+      }
+    },
+    {
+      "id": "artisan",
+      "name": "Artisan",
+      "about": "Make 25 things.",
+      "group": "craft",
+      "test": {
+        "stat": "crafted",
+        "n": 25
+      }
+    },
+    {
+      "id": "builder",
+      "name": "Builder",
+      "about": "Finish a project in Hearthstead.",
+      "group": "craft",
+      "test": {
+        "stat": "projects",
+        "n": 1
+      }
+    },
+    {
+      "id": "townmaker",
+      "name": "Townmaker",
+      "about": "Raise Hearthstead to a town.",
+      "group": "craft",
+      "test": {
+        "stat": "hometier",
+        "n": 5
+      }
+    },
+    {
+      "id": "collector",
+      "name": "Collector",
+      "about": "Find 8 different set pieces.",
+      "group": "craft",
+      "test": {
+        "stat": "setPieces",
+        "n": 8
+      }
+    },
+    {
+      "id": "spellwright",
+      "name": "Spellwright",
+      "about": "Shape a spell of your own.",
+      "group": "craft",
+      "test": {
+        "stat": "spells",
+        "n": 1
+      }
+    },
+    {
+      "id": "saltbarrens",
+      "name": "Salt in the Wind",
+      "about": "Walk into The Salt Barrens.",
+      "group": "explore",
+      "test": {
+        "stat": "ring",
+        "n": 5
+      }
+    },
+    {
+      "id": "ashen",
+      "name": "Ash Underfoot",
+      "about": "Walk into The Ashen Reach.",
+      "group": "explore",
+      "test": {
+        "stat": "ring",
+        "n": 6
+      }
+    },
+    {
+      "id": "gloamwood",
+      "name": "Into the Gloom",
+      "about": "Walk into The Gloamwood.",
+      "group": "explore",
+      "test": {
+        "stat": "ring",
+        "n": 7
+      }
+    },
+    {
+      "id": "ward_all",
+      "name": "Ready for Anything",
+      "about": "Carry all three ring wards (visor, boots, lantern).",
+      "group": "travel",
+      "test": {
+        "stat": "wards",
+        "n": 3
+      }
+    },
+    {
+      "id": "master_crafter",
+      "name": "Master Crafter",
+      "about": "Reach level 20 in any crafting skill.",
+      "group": "craft",
+      "test": {
+        "stat": "craftSkill",
+        "n": 20
+      }
+    },
+    {
+      "id": "town_helper",
+      "name": "Good Neighbour",
+      "about": "Finish a project in a town that is not Hearthstead.",
+      "group": "towns",
+      "test": {
+        "stat": "outerProjects",
+        "n": 1
+      }
+    }
   ]
 }

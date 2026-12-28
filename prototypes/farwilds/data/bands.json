@@ -1,83 +1,564 @@
 {
-  "_doc": "Far Wilds: the rings of land round the start. `to` = the ring's outer edge in metres from the start (the last ring is open). `provinces` / `only` go to Realm Kit as its zones (which lands may appear in the ring; `only` lands appear nowhere nearer). `roster` = who lives there (Oathwild monster ids, data/monsters.json), `weight` = how often, `pack` = [fewest, most] in a pack, `flees` = runs off at low health. Levels come from the distance (data/tuning.json world.metresPerLevel), never from the ring, so danger keeps rising past the last ring with no cap. js/rules/bands.js is the one reader.",
+  "_doc": "Far Wilds: the rings of land round the start. `to` = the ring's outer edge in metres from the start (the last ring is open). `provinces` / `only` go to Realm Kit as its zones (which lands may appear in the ring; `only` lands appear nowhere nearer). `roster` = who lives there (Oathwild monster ids, data/monsters.json), `weight` = how often, `pack` = [fewest, most] in a pack, `flees` = runs off at low health. Levels come from the distance (data/tuning.json world.metresPerLevel), never from the ring, so danger keeps rising past the last ring with no cap. js/rules/bands.js is the one reader. C1: rings past the Far Wilds. `alone` = the ring wears only its own lands (no Far Wilds crystal fields leaking in). A roster `monster` may be a Model Library recolour variant id (model-library/data/recolours.json: its body, name and colours; the rules are its base monster's). `challenge` = the ring's own travel trouble (js/rules/hazards.js, data/hazards.json).",
   "rings": [
     {
-      "id": "greenfold", "name": "The Greenfold", "to": 1400,
+      "id": "greenfold",
+      "name": "The Greenfold",
+      "to": 1400,
       "about": "Meadows and light woods round the start.",
-      "provinces": ["green-lowlands", "sunlit-coast", "old-forest"],
+      "provinces": [
+        "green-lowlands",
+        "sunlit-coast",
+        "old-forest"
+      ],
       "packChance": 0.42,
       "roster": [
-        { "monster": "vale_wolf", "weight": 3, "pack": [1, 2] },
-        { "monster": "bristleback", "weight": 2, "pack": [1, 2] },
-        { "monster": "goblin_warrior", "weight": 3, "pack": [1, 2], "flees": true },
-        { "monster": "goblin_sneak", "weight": 2, "pack": [1, 2], "flees": true },
-        { "monster": "goblin_shaman", "weight": 1, "pack": [1, 1], "with": "goblin_warrior", "flees": true },
-        { "monster": "road_thug", "weight": 2, "pack": [1, 2], "flees": true },
-        { "monster": "bandit_crossbow", "weight": 1, "pack": [1, 2], "with": "road_thug", "flees": true }
+        {
+          "monster": "vale_wolf",
+          "weight": 3,
+          "pack": [
+            1,
+            2
+          ]
+        },
+        {
+          "monster": "bristleback",
+          "weight": 2,
+          "pack": [
+            1,
+            2
+          ]
+        },
+        {
+          "monster": "goblin_warrior",
+          "weight": 3,
+          "pack": [
+            1,
+            2
+          ],
+          "flees": true
+        },
+        {
+          "monster": "goblin_sneak",
+          "weight": 2,
+          "pack": [
+            1,
+            2
+          ],
+          "flees": true
+        },
+        {
+          "monster": "goblin_shaman",
+          "weight": 1,
+          "pack": [
+            1,
+            1
+          ],
+          "with": "goblin_warrior",
+          "flees": true
+        },
+        {
+          "monster": "road_thug",
+          "weight": 2,
+          "pack": [
+            1,
+            2
+          ],
+          "flees": true
+        },
+        {
+          "monster": "bandit_crossbow",
+          "weight": 1,
+          "pack": [
+            1,
+            2
+          ],
+          "with": "road_thug",
+          "flees": true
+        }
       ]
     },
     {
-      "id": "deepwood", "name": "The Deepwood", "to": 2800,
+      "id": "deepwood",
+      "name": "The Deepwood",
+      "to": 2800,
       "about": "Old forest, marsh and dark pine.",
-      "provinces": ["old-forest", "green-lowlands", "marshland", "taiga"],
+      "provinces": [
+        "old-forest",
+        "green-lowlands",
+        "marshland",
+        "taiga"
+      ],
       "packChance": 0.48,
       "roster": [
-        { "monster": "thornmere_wolf", "weight": 3, "pack": [1, 3] },
-        { "monster": "brown_bear", "weight": 2, "pack": [1, 1] },
-        { "monster": "mountain_lion", "weight": 1, "pack": [1, 3] },
-        { "monster": "thornling", "weight": 3, "pack": [1, 3] },
-        { "monster": "root_caller", "weight": 1, "pack": [1, 1], "with": "thornling", "flees": true },
-        { "monster": "shrine_cultist", "weight": 2, "pack": [1, 2], "flees": true },
-        { "monster": "orc_grunt", "weight": 2, "pack": [1, 3] }
+        {
+          "monster": "thornmere_wolf",
+          "weight": 3,
+          "pack": [
+            1,
+            3
+          ]
+        },
+        {
+          "monster": "brown_bear",
+          "weight": 2,
+          "pack": [
+            1,
+            1
+          ]
+        },
+        {
+          "monster": "mountain_lion",
+          "weight": 1,
+          "pack": [
+            1,
+            3
+          ]
+        },
+        {
+          "monster": "thornling",
+          "weight": 3,
+          "pack": [
+            1,
+            3
+          ]
+        },
+        {
+          "monster": "root_caller",
+          "weight": 1,
+          "pack": [
+            1,
+            1
+          ],
+          "with": "thornling",
+          "flees": true
+        },
+        {
+          "monster": "shrine_cultist",
+          "weight": 2,
+          "pack": [
+            1,
+            2
+          ],
+          "flees": true
+        },
+        {
+          "monster": "orc_grunt",
+          "weight": 2,
+          "pack": [
+            1,
+            3
+          ]
+        }
       ]
     },
     {
-      "id": "redbreaks", "name": "The Red Breaks", "to": 4200,
+      "id": "redbreaks",
+      "name": "The Red Breaks",
+      "to": 4200,
       "about": "Canyons, dunes and high dry tablelands.",
-      "provinces": ["red-canyons", "dune-sea", "savanna", "high-plateau"],
+      "provinces": [
+        "red-canyons",
+        "dune-sea",
+        "savanna",
+        "high-plateau"
+      ],
       "packChance": 0.5,
       "roster": [
-        { "monster": "skeleton_warrior", "weight": 3, "pack": [1, 3] },
-        { "monster": "skeleton_archer", "weight": 2, "pack": [1, 2], "with": "skeleton_warrior" },
-        { "monster": "barrow_ghoul", "weight": 2, "pack": [1, 3] },
-        { "monster": "hollowborn", "weight": 2, "pack": [1, 3] },
-        { "monster": "drake_whelp", "weight": 2, "pack": [1, 3] },
-        { "monster": "earth_elemental", "weight": 1, "pack": [1, 1] }
+        {
+          "monster": "skeleton_warrior",
+          "weight": 3,
+          "pack": [
+            1,
+            3
+          ]
+        },
+        {
+          "monster": "skeleton_archer",
+          "weight": 2,
+          "pack": [
+            1,
+            2
+          ],
+          "with": "skeleton_warrior"
+        },
+        {
+          "monster": "barrow_ghoul",
+          "weight": 2,
+          "pack": [
+            1,
+            3
+          ]
+        },
+        {
+          "monster": "hollowborn",
+          "weight": 2,
+          "pack": [
+            1,
+            3
+          ]
+        },
+        {
+          "monster": "drake_whelp",
+          "weight": 2,
+          "pack": [
+            1,
+            3
+          ]
+        },
+        {
+          "monster": "earth_elemental",
+          "weight": 1,
+          "pack": [
+            1,
+            1
+          ]
+        }
       ]
     },
     {
-      "id": "highcold", "name": "The High Cold", "to": 5400,
+      "id": "highcold",
+      "name": "The High Cold",
+      "to": 5400,
       "about": "Snowy ranges, taiga and frozen wastes.",
-      "provinces": ["alpine", "taiga", "frost-wastes", "high-plateau"],
+      "provinces": [
+        "alpine",
+        "taiga",
+        "frost-wastes",
+        "high-plateau"
+      ],
       "packChance": 0.52,
       "roster": [
-        { "monster": "hill_ogre", "weight": 2, "pack": [1, 1] },
-        { "monster": "wraith_knight", "weight": 2, "pack": [1, 3] },
-        { "monster": "water_elemental", "weight": 1, "pack": [1, 1] },
-        { "monster": "drowned_brute", "weight": 2, "pack": [1, 3] },
-        { "monster": "marsh_hag", "weight": 1, "pack": [1, 1], "with": "drowned_brute" },
-        { "monster": "thornmere_wolf", "weight": 2, "pack": [1, 3] }
+        {
+          "monster": "hill_ogre",
+          "weight": 2,
+          "pack": [
+            1,
+            1
+          ]
+        },
+        {
+          "monster": "wraith_knight",
+          "weight": 2,
+          "pack": [
+            1,
+            3
+          ]
+        },
+        {
+          "monster": "water_elemental",
+          "weight": 1,
+          "pack": [
+            1,
+            1
+          ]
+        },
+        {
+          "monster": "drowned_brute",
+          "weight": 2,
+          "pack": [
+            1,
+            3
+          ]
+        },
+        {
+          "monster": "marsh_hag",
+          "weight": 1,
+          "pack": [
+            1,
+            1
+          ],
+          "with": "drowned_brute"
+        },
+        {
+          "monster": "thornmere_wolf",
+          "weight": 2,
+          "pack": [
+            1,
+            3
+          ]
+        }
       ]
     },
     {
-      "id": "farwilds", "name": "The Far Wilds", "to": null,
-      "about": "Crystal fields, glowing woods and old giants. It never gets easier from here.",
-      "provinces": ["old-forest", "alpine", "red-canyons", "frost-wastes"],
-      "only": ["crystal-fields", "glowroot-wilds"],
+      "id": "farwilds",
+      "name": "The Far Wilds",
+      "to": 6600,
+      "about": "Crystal fields, glowing woods and old giants.",
+      "provinces": [
+        "old-forest",
+        "alpine",
+        "red-canyons",
+        "frost-wastes"
+      ],
+      "only": [
+        "crystal-fields",
+        "glowroot-wilds"
+      ],
       "packChance": 0.55,
       "roster": [
-        { "monster": "deep_troll", "weight": 1, "pack": [1, 1] },
-        { "monster": "bridge_troll", "weight": 1, "pack": [1, 1] },
-        { "monster": "earth_elemental", "weight": 2, "pack": [1, 2] },
-        { "monster": "wraith_knight", "weight": 2, "pack": [1, 2] },
-        { "monster": "drake_whelp", "weight": 2, "pack": [1, 2] },
-        { "monster": "hill_ogre", "weight": 2, "pack": [1, 2] }
+        {
+          "monster": "deep_troll",
+          "weight": 1,
+          "pack": [
+            1,
+            1
+          ]
+        },
+        {
+          "monster": "bridge_troll",
+          "weight": 1,
+          "pack": [
+            1,
+            1
+          ]
+        },
+        {
+          "monster": "earth_elemental",
+          "weight": 2,
+          "pack": [
+            1,
+            2
+          ]
+        },
+        {
+          "monster": "wraith_knight",
+          "weight": 2,
+          "pack": [
+            1,
+            2
+          ]
+        },
+        {
+          "monster": "drake_whelp",
+          "weight": 2,
+          "pack": [
+            1,
+            2
+          ]
+        },
+        {
+          "monster": "hill_ogre",
+          "weight": 2,
+          "pack": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saltbarrens",
+      "name": "The Salt Barrens",
+      "to": 7800,
+      "about": "White salt pans, bone fields and forests of stone. No shade, no water, no towns.",
+      "provinces": [
+        "salt-barrens"
+      ],
+      "alone": true,
+      "packChance": 0.55,
+      "challenge": "glare",
+      "look": "#e9e2cf",
+      "roster": [
+        {
+          "monster": "salt-skeleton",
+          "weight": 3,
+          "pack": [
+            2,
+            3
+          ]
+        },
+        {
+          "monster": "salt-archer",
+          "weight": 2,
+          "pack": [
+            1,
+            2
+          ],
+          "with": "salt-skeleton"
+        },
+        {
+          "monster": "bone-lion",
+          "weight": 2,
+          "pack": [
+            1,
+            3
+          ]
+        },
+        {
+          "monster": "salt-ghoul",
+          "weight": 2,
+          "pack": [
+            1,
+            3
+          ]
+        },
+        {
+          "monster": "salt-golem",
+          "weight": 1,
+          "pack": [
+            1,
+            1
+          ]
+        },
+        {
+          "monster": "salt-drake",
+          "weight": 2,
+          "pack": [
+            1,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ashen",
+      "name": "The Ashen Reach",
+      "to": 9000,
+      "about": "Black ash plains, smoking cones and rivers of fire. The ground itself burns.",
+      "provinces": [
+        "volcanic"
+      ],
+      "alone": true,
+      "packChance": 0.57,
+      "challenge": "heat",
+      "look": "#4a4140",
+      "roster": [
+        {
+          "monster": "ash-wolf",
+          "weight": 3,
+          "pack": [
+            2,
+            3
+          ]
+        },
+        {
+          "monster": "fire-cultist",
+          "weight": 2,
+          "pack": [
+            1,
+            2
+          ],
+          "flees": true
+        },
+        {
+          "monster": "magma-golem",
+          "weight": 2,
+          "pack": [
+            1,
+            2
+          ]
+        },
+        {
+          "monster": "fire-drake",
+          "weight": 2,
+          "pack": [
+            1,
+            3
+          ]
+        },
+        {
+          "monster": "ash-ogre",
+          "weight": 2,
+          "pack": [
+            1,
+            2
+          ]
+        },
+        {
+          "monster": "cinder-troll",
+          "weight": 1,
+          "pack": [
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gloamwood",
+      "name": "The Gloamwood",
+      "to": null,
+      "about": "Blighted violet woods where the light never quite comes up. It never gets easier from here.",
+      "provinces": [
+        "gloamwood"
+      ],
+      "alone": true,
+      "packChance": 0.6,
+      "challenge": "gloom",
+      "look": "#6a5878",
+      "roster": [
+        {
+          "monster": "gloom-wolf",
+          "weight": 3,
+          "pack": [
+            2,
+            3
+          ]
+        },
+        {
+          "monster": "blight-thornling",
+          "weight": 3,
+          "pack": [
+            2,
+            3
+          ]
+        },
+        {
+          "monster": "blight-hag",
+          "weight": 1,
+          "pack": [
+            1,
+            1
+          ],
+          "with": "blight-thornling"
+        },
+        {
+          "monster": "gloom-knight",
+          "weight": 2,
+          "pack": [
+            1,
+            2
+          ]
+        },
+        {
+          "monster": "blight-bear",
+          "weight": 2,
+          "pack": [
+            1,
+            2
+          ]
+        },
+        {
+          "monster": "gloom-troll",
+          "weight": 1,
+          "pack": [
+            1,
+            1
+          ]
+        }
       ]
     }
   ],
   "towns": [
-    { "_doc": "F1: the towns past Hearthstead. kind = a House Kit settlement preset, ring = the ring it stands in (Realm Kit picks the spot by fit). Every town has an inn, a smith, the three trainers and a bounty board (data/towns.json).", "kind": "farming-village", "count": 2, "ring": "deepwood", "preset": "hearth-village", "tier": 3, "_preset": "F5: the Deepwood villages are House Kit hearth villages at tier 3 (an old-world village with a tannery and a workshop; the farming village had a fuel station)" },
-    { "kind": "frontier-outpost", "count": 2, "ring": "redbreaks" },
-    { "kind": "market-town", "count": 1, "ring": "highcold" }
+    {
+      "_doc": "F1: the towns past Hearthstead. kind = a House Kit settlement preset, ring = the ring it stands in (Realm Kit picks the spot by fit). Every town has an inn, a smith, the three trainers and a bounty board (data/towns.json).",
+      "kind": "farming-village",
+      "count": 2,
+      "ring": "deepwood",
+      "preset": "hearth-village",
+      "tier": 3,
+      "_preset": "F5: the Deepwood villages are House Kit hearth villages at tier 3 (an old-world village with a tannery and a workshop; the farming village had a fuel station)"
+    },
+    {
+      "kind": "frontier-outpost",
+      "count": 2,
+      "ring": "redbreaks"
+    },
+    {
+      "kind": "market-town",
+      "count": 1,
+      "ring": "highcold"
+    }
   ]
 }

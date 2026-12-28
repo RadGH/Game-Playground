@@ -252,7 +252,9 @@ function zoneSetup(brief, seeds, geo, seed) {
     const k = zoneIx(dc), Zk = zones[k];
     zone[s.id] = Zk.id;
     const ids = [...(Zk.provinces || [])];
-    for (let q = 0; q <= k; q++) for (const id of zones[q].only || []) if (minD[s.id] >= from[zones[q].id] && !ids.includes(id)) ids.push(id);
+    // (2026-12-28, Far Wilds C1) a zone with `alone: true` wears only its own provinces: the fantasy lands of the zones
+    // before it (their `only`) do not reach into it, so a ring past them looks like nothing nearer
+    for (let q = 0; q <= k; q++) if (q === k || !Zk.alone) for (const id of zones[q].only || []) if (minD[s.id] >= from[zones[q].id] && !ids.includes(id)) ids.push(id);
     allow[s.id] = ids.map(id => PROVINCES[id]).filter(p => p && !p.sea && !brief.exclude.includes(p.id));
     if (!allow[s.id].length) allow[s.id] = Object.values(PROVINCES).filter(p => !p.sea && p.weight > 0 && !p.zoneOnly);
   }

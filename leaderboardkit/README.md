@@ -2,7 +2,7 @@
 
 **Status:** 2026-12-28: built. The board screen (generalised from Girderfall's), joining by choice with a corner prompt,
 the Settings part, Privacy & data, Remove my scores (new API route), a practice server for the review page. 12 unit
-tests + a desktop / phone browser check (38 checks). Dig and Haul, Tower City and Girderfall use it (see their READMEs).
+tests + a desktop / phone browser check (38 checks). Dig and Haul, Tower City, Girderfall and Far Wilds (C1, 2026-12-28: four boards of a hero's bests; server rule `farwilds` waiting to be deployed) use it (see their READMEs).
 **Play:** http://localhost:8401/leaderboardkit/ on this PC (LAN http://192.168.1.111:8401/leaderboardkit/, controllers need https:
 https://192.168.1.111:8441/leaderboardkit/). Everything on the page stays in the page.
 **Next:** move other games with boards onto it as they get them; a per-game "join every game at once" was left out on

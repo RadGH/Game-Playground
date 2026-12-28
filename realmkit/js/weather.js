@@ -269,4 +269,9 @@ export const KIND_WEATHER = Object.freeze({
   dust: { cloud: 0.45, precip: 0, rain: 0, snow: 0, fog: 0.85, wind: 1.25, gust: 0.9, wet: 0, snowCover: 0, lightning: 0, tintK: 0.8, tint: [0.72, 0.47, 0.28] },
   blizzard: { cloud: 1, precip: 1, rain: 0, snow: 1, fog: 0.8, wind: 1.4, gust: 0.95, wet: 0.2, snowCover: 1, lightning: 0, tintK: 0.35, tint: [0.88, 0.93, 1] },
   strange: { cloud: 0.3, precip: 0, rain: 0, snow: 0, fog: 0.3, wind: 0.08, gust: 0.15, wet: 0, snowCover: 0, lightning: 0, tintK: 0.5, tint: [0.62, 0.48, 0.96] },
+  // (2026-12-28, Far Wilds C1) salt wind (a pale glare haze and a hard wind: the game blows the salt), ashfall (a low dark
+  // sky and grey air, no rain: the game drops the ash), gloom (a violet murk that never lifts all the way)
+  saltwind: { cloud: 0.2, precip: 0, rain: 0, snow: 0, fog: 0.7, wind: 1.1, gust: 0.8, wet: 0, snowCover: 0, lightning: 0, tintK: 0.7, tint: [0.96, 0.93, 0.84] },
+  ashfall: { cloud: 0.95, precip: 0, rain: 0, snow: 0, fog: 0.75, wind: 0.35, gust: 0.3, wet: 0, snowCover: 0, lightning: 0, tintK: 0.75, tint: [0.42, 0.36, 0.34] },
+  gloom: { cloud: 0.9, precip: 0, rain: 0, snow: 0, fog: 0.8, wind: 0.1, gust: 0.15, wet: 0.3, snowCover: 0, lightning: 0, tintK: 0.7, tint: [0.42, 0.34, 0.58] },
 });

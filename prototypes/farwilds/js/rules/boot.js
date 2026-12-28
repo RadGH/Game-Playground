@@ -13,7 +13,7 @@ import { installSets } from './sets.js';
 import { installSpellcraft } from './spellcraft.js';
 import { setTiers } from './gather.js';
 
-export const FW_FILES = { hazards: '../../data/hazards.json', bands: '../../data/bands.json', loadouts: '../../data/loadouts.json', tuning: '../../data/tuning.json', towns: '../../data/towns.json', achievements: '../../data/achievements.json', unlocks: '../../data/unlocks.json', bounties: '../../data/bounties.json', wilds: '../../data/wilds.json', travel: '../../data/travel.json', elites: '../../data/elites.json', sky: '../../data/sky.json', dungeons: '../../data/dungeons.json', bosses: '../../data/bosses.json', gather: '../../data/gather.json', crafting: '../../data/crafting.json', homestead: '../../data/homestead.json', sets: '../../data/sets.json', spellcraft: '../../data/spellcraft.json', recolours: '../../../../model-library/data/recolours.json' };
+export const FW_FILES = { hazards: '../../data/hazards.json', bands: '../../data/bands.json', loadouts: '../../data/loadouts.json', tuning: '../../data/tuning.json', towns: '../../data/towns.json', achievements: '../../data/achievements.json', unlocks: '../../data/unlocks.json', bounties: '../../data/bounties.json', wilds: '../../data/wilds.json', travel: '../../data/travel.json', elites: '../../data/elites.json', sky: '../../data/sky.json', dungeons: '../../data/dungeons.json', bosses: '../../data/bosses.json', gather: '../../data/gather.json', crafting: '../../data/crafting.json', homestead: '../../data/homestead.json', sets: '../../data/sets.json', spellcraft: '../../data/spellcraft.json', corruption: '../../data/corruption.json', behave: '../../data/behave.json', seasons: '../../data/seasons.json', recolours: '../../../../model-library/data/recolours.json' };
 /** How many levels the table holds: far past anything a hero reaches (the XP numbers stay finite and readable). */
 export const LEVEL_ROWS = 400;
 
@@ -77,7 +77,7 @@ export function spellPower(D, char, row) {
 
 export async function bootFarWilds({ seed = 7, T = null } = {}) {
   const [rules, data] = await Promise.all([bootRules({ seed }), loadFarWildsData()]);
-  const D = { bands: data.bands, loadouts: data.loadouts, towns: data.towns, achievements: data.achievements, unlocks: data.unlocks, bounties: data.bounties, wilds: data.wilds, travel: data.travel, elites: data.elites, sky: data.sky, dungeons: data.dungeons, bosses: data.bosses, gather: data.gather, crafting: data.crafting, homestead: data.homestead, sets: data.sets, spellcraft: data.spellcraft, hazards: data.hazards, recolours: data.recolours.variants || {}, T: T || makeTuning(data.tuning, { game: 'farwilds' }) };
+  const D = { bands: data.bands, loadouts: data.loadouts, towns: data.towns, achievements: data.achievements, unlocks: data.unlocks, bounties: data.bounties, wilds: data.wilds, travel: data.travel, elites: data.elites, sky: data.sky, dungeons: data.dungeons, bosses: data.bosses, gather: data.gather, crafting: data.crafting, homestead: data.homestead, sets: data.sets, spellcraft: data.spellcraft, hazards: data.hazards, corruption: data.corruption, behave: data.behave, seasons: data.seasons, recolours: data.recolours.variants || {}, T: T || makeTuning(data.tuning, { game: 'farwilds' }) };
   setTiers(D.bands.rings.length);  // C1: a material tier per ring
   wrapRules(rules, D);
   installBosses(rules, D);         // F3: the dragons' breath and the boss rows, in memory (js/rules/bosses.js)

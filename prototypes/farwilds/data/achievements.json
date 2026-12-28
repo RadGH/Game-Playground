@@ -1,5 +1,5 @@
 {
-  "_doc": "Far Wilds F1 achievements: kept for this device (every hero you make adds to them), so an unlock earned once stays open. `test` = what earns it: { stat, n } a count in the profile's stats reaches n (js/rules/achieve.js STATS lists them); `group` orders the list screen; `secret` hides the text until earned. `unlocks` is only a note for the list (the rule lives in data/unlocks.json). js/rules/achieve.js is the one reader.",
+  "_doc": "Far Wilds F1 achievements: kept for this device (every hero you make adds to them), so an unlock earned once stays open. `test` = what earns it: { stat, n } a count in the profile's stats reaches n (js/rules/achieve.js STATS lists them); `group` orders the list screen; `secret` hides the text until earned. `unlocks` is only a note for the list (the rule lives in data/unlocks.json). js/rules/achieve.js is the one reader. C2: `needsNight` = only listed and earned while the world has a night (data/sky.json dayNight).",
   "groups": {
     "fight": "Fighting",
     "explore": "Exploring",
@@ -7,7 +7,8 @@
     "growth": "Growing",
     "travel": "Getting around",
     "deep": "Dungeons and dark",
-    "craft": "Gathering and crafting"
+    "craft": "Gathering and crafting",
+    "blight": "The blight and the seasons"
   },
   "list": [
     {
@@ -319,7 +320,8 @@
       "test": {
         "stat": "nightKills",
         "n": 25
-      }
+      },
+      "needsNight": true
     },
     {
       "id": "old_dragon",
@@ -458,6 +460,46 @@
       "group": "towns",
       "test": {
         "stat": "outerProjects",
+        "n": 1
+      }
+    },
+    {
+      "id": "heartbreaker",
+      "name": "Heartbreaker",
+      "about": "Destroy a Blight Heart and drive its front back.",
+      "group": "blight",
+      "test": {
+        "stat": "hearts",
+        "n": 1
+      }
+    },
+    {
+      "id": "blight_breaker",
+      "name": "Blightbreaker",
+      "about": "Destroy five Blight Hearts.",
+      "group": "blight",
+      "test": {
+        "stat": "hearts",
+        "n": 5
+      }
+    },
+    {
+      "id": "rift_closer",
+      "name": "Rift Closer",
+      "about": "Close three rifts on a front's edge.",
+      "group": "blight",
+      "test": {
+        "stat": "rifts",
+        "n": 3
+      }
+    },
+    {
+      "id": "season_hunter",
+      "name": "Season's Hunter",
+      "about": "Beat a season's hunt.",
+      "group": "blight",
+      "test": {
+        "stat": "hunts",
         "n": 1
       }
     }

@@ -18,7 +18,7 @@ import { applyAura } from '../../../oathwild/js/rules/auras.js';
 import { buildKitDungeon } from '../../../oathwild/js/world/dungeon/kit.js';
 import { dungeonAI } from '../../../oathwild/js/world/dungeon/place.js';
 import { cameraBoom } from '../../../oathwild/js/world/dungeon/camera.js';
-import { sitesOf, buildFor, levelShift, chestOf, trapOf, inTrap, briefOf, themeLine as themeLineOf } from '../rules/dungeons.js';
+import { sitesOf, buildFor, levelShift, chestOf, trapOf, inTrap, briefOf, themeLine as themeLineOf, themeFight } from '../rules/dungeons.js';
 import { rollElite, makeElite } from '../rules/elites.js';
 import { resolveMonster } from '../rules/sky.js';
 import { spawnScaled } from '../rules/scale.js';
@@ -160,7 +160,7 @@ export async function createDungeons({ app, P, W }) {
       const n = W.quality === 'low' ? 3 : 5;
       for (let i = 0; i < n; i++) { const l = new THREE.PointLight('#ffb36b', 0, 14, 1.8); scene.add(l); built.lights.push(l); }
       built.heroLight = new THREE.PointLight('#ffd8a0', 1.6, 12, 1.6); scene.add(built.heroLight);
-      app.sky?.setInside(true);
+      app.sky?.setInside(true); app.fronts?.setInside(true);
       // ----- the ground and the sim
       const walk = Dg.walk;
       const main = Dg.plan.entrances.find(e => e.id === 'main') || Dg.plan.entrances[0];
@@ -218,7 +218,7 @@ export async function createDungeons({ app, P, W }) {
     W.view.renderer.toneMappingExposure = saved.exposure;
     delete P.world.sight; delete P.world.steer;
     built = null; inside = null;
-    app.sky?.setInside(false);
+    app.sky?.setInside(false); app.fronts?.setInside(false);
     const [x, z] = doorOf(s);
     P.setPlace(null, [x, z]);
     W.placeAt(x, z); W.follow(x, z, 0);
@@ -255,6 +255,7 @@ export async function createDungeons({ app, P, W }) {
         if (m.name) u.name = m.name;
         if (R.recolour) u.fwRecolour = R.recolour;
         if (props && i === 0 && !isBoss) makeElite(P.world, D, u, props);
+        if (!isBoss) P.behave?.add(u, m.monster);      // C2: a monster that fights its own way (data/behave.json)
         u.facing = m.facing || 0;
         // F4: a patrol walks its corridor end to end and back (Oathwild's sim walks u.patrol); each member a step to the side
         if (pk.patrol?.length > 1) { const side = (i - (pk.members.length - 1) / 2) * 1.3; u.patrol = pk.patrol.map(([x, z], k) => { const nx = pk.patrol[Math.min(k + 1, pk.patrol.length - 1)], px = pk.patrol[Math.max(k - 1, 0)], dx = nx[0] - px[0], dz = nx[1] - px[1], l = Math.hypot(dx, dz) || 1; const q = B.Dg.walk.standAt(x - dz / l * side, z + dx / l * side); return { x: q.x, z: q.z }; }); u.patrolI = 1; u.wander = 0; }
@@ -263,7 +264,7 @@ export async function createDungeons({ app, P, W }) {
           u.fwBoss = true; u.fwScale = 1.25; B.bossId = u.id;
           const floor = B.plan.levels?.[B.plan.levels.length - 1] || null;
           const roster = floorRoster(B, floor);
-          P.bosses.add(u.id, 'dungeonBoss', { name: u.name, roster });
+          P.bosses.add(u.id, themeFight(D, B.site.theme), { name: u.name, roster });
         }
         ids.add(u.id);
       });

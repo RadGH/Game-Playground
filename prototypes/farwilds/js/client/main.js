@@ -10,7 +10,7 @@ import { createCredits } from '../../../../shared/credits.js';
 import { ask } from '../../../../shared/dialog.js';
 import { fmt } from '../../../../shared/format.js';
 import { createLagMeter } from '../../../../shared/lagmeter.js';
-import { createWindows, esc } from '../../../../uikit/js/windows.js';
+import { createWindows, esc, redrawKeeping } from '../../../../uikit/js/windows.js';
 import { createPadNav, SHARED_LAYERS } from '../../../../uikit/js/nav.js';
 import { createToasts } from '../../../../uikit/js/toast.js';
 import { createBindings } from '../../../../uikit/js/bindings.js';
@@ -29,6 +29,8 @@ import { packSave, unpackSave } from '../rules/save.js';
 import { STAGES as RK_STAGES } from '../../../../realmkit/js/view.js';
 import { createWorld } from './world.js';
 import { createHazard } from './hazard.js';
+import { createFronts } from './corruption.js';
+import { createSeasons, openSeason } from './seasons.js';
 import { wardCount } from '../rules/hazards.js';
 import { createBoards } from './boards.js';
 import { startPlay } from './play.js';
@@ -86,12 +88,14 @@ settings.gfx = { ...GFX_DEFAULTS, ...(settings.gfx || {}) };
 const coarse = matchMedia('(pointer: coarse)').matches;
 const phone = coarse || Math.min(innerWidth, innerHeight) < 700;
 const quality = params.get('q') || (settings.quality !== 'auto' ? settings.quality : phone ? 'low' : 'medium');
+// C2 (owner 12-28: "there are no shadows"): real sun shadows by default — Low on a phone, Medium on a computer
+if (!settings.gfx.shadows) settings.gfx.shadows = params.get('shadows') || (phone ? 'low' : 'medium');
 const loadSave = () => unpackSave(store.get(SAVE_KEY, null));
 const PROFILE_KEY = 'farwilds.profile';
 
 // ------------------------------------------------------------------ the shared pieces
 const windows = createWindows({ closeIcon: '×' });
-const toasts = createToasts();
+const toasts = createToasts({ max: 3 });
 const news = createWhatsNew({ url: url('../../data/changelog.json'), key: 'farwilds', title: "What's new" });
 const credits = createCredits({ game: 'farwilds', made: 'Far Wilds by Radley Sustaire, built with Claude. Classes, spells, talents, monsters and items from Oathwild; the land from the Realm Kit, Biome Kit, Tree Kit and Water Kit; spell looks from the Spell Kit; people from Tabard.' });
 const B = createBindings({ game: 'farwilds', actions: PLAY_KEYS });
@@ -113,7 +117,7 @@ const app = {
     settings[k] = v; store.set(SETTINGS_KEY, settings);
     if (k === 'sound' && !v) sfx?.stopLoops?.();
     if (k === 'sound' && v) wakeSound();
-    if (k === 'gfx') applyGfx();
+    if (k === 'gfx') { if (app.mode === 'play' && app.shadowLevel && v.shadows && v.shadows !== app.shadowLevel) { app.save(); sessionStorage.setItem('farwilds.go', 'continue'); location.reload(); return; } applyGfx(); }
     if (k === 'quality') {
       if (app.mode === 'play') { app.save(); sessionStorage.setItem('farwilds.go', 'continue'); location.reload(); }
       else windows.find('graphics')?.render();
@@ -219,7 +223,8 @@ function create() {
     const c = groups.flatMap(g => g.classes).find(x => x.id === pick.cls), L = loadoutOf(D, pick.cls);
     const lock = classLock(D, app.profile, pick.cls);
     const slot = (what, id) => `<li>${spellIcon(id, 40) || ''}<div><small>${what}</small><b>${esc(spellName(id))}</b></div></li>`;
-    screens.innerHTML = `<section class="fw-screen fw-create">
+    // (owner report 12-28: a class tap scrolled the creator to the top — the redraw keeps every scroller and the focus)
+    redrawKeeping(screens, `<section class="fw-screen fw-create">
       <header class="fw-create-head"><button type="button" class="fw-btn fw-small" data-act="back">${icon('back', 18)} Back</button><h2>A new hero</h2></header>
       <div class="fw-create-body">
         <div class="fw-stage"><canvas data-preview></canvas></div>
@@ -237,7 +242,7 @@ function create() {
           <label class="fw-field"><span>World</span><span class="fw-seed"><input type="text" inputmode="numeric" maxlength="6" value="${pick.seed}" data-f="seed" autocomplete="off"><button type="button" class="fw-btn fw-small" data-act="dice" aria-label="Another world">${icon('dice', 18)}</button></span></label>
         </div>
       </div>
-      <footer class="fw-create-foot"><button type="button" class="fw-btn fw-main fw-big" data-act="go" ${lock ? 'disabled' : ''}>${lock ? `${esc(c.name)} is locked: pick another class` : 'Into the wilds'}</button></footer></section>`;
+      <footer class="fw-create-foot"><button type="button" class="fw-btn fw-main fw-big" data-act="go" ${lock ? 'disabled' : ''}>${lock ? `${esc(c.name)} is locked: pick another class` : 'Into the wilds'}</button></footer></section>`);
     attachPreview();
   };
   draw();
@@ -309,7 +314,8 @@ async function enter(char, s) {
       if (char.fw.land || char.fw.lit) { s.at = null; char.fw.felled = null; if (char.fw.travel) char.fw.travel.boats = {}; }
       char.fw.land = LAND_V;
     }
-    const W = await createWorld({ canvas, seed: s.seed, D, quality, treeEdits: char.fw.felled || null, onStage: k => say(RK_STAGES[k], STAGE_P[k]),
+    app.shadowLevel = settings.gfx.shadows || 'low';
+    const W = await createWorld({ canvas, seed: s.seed, D, quality, shadows: app.shadowLevel, treeEdits: char.fw.felled || null, onStage: k => say(RK_STAGES[k], STAGE_P[k]),
       onMapGo: go => { if (go === 'map') toggleMap(true); }, onMapClose: () => toggleMap(false) });
     app.world = W; mark('realm');
     app.realmKids = [...W.view.scene.children];        // F3: what a dungeon hides while you are inside (the realm's own drawing)
@@ -333,6 +339,8 @@ async function enter(char, s) {
     // F5: Hearthstead at its tier and its building sites; gathering on the land (its nodes made behind this card)
     app.homestead = createHomestead({ app, P, W, TS: app.town });
     app.hazard = createHazard({ app });       // C1: the outer rings' trouble (thirst, heat, dread)
+    app.fronts = createFronts({ app, P, W });  // C2: corruption fronts (and the land's recoloured zones)
+    app.seasons = createSeasons({ app, P, W }); // C2: the month's season (modifiers, its monsters, its hunt, its reward track)
     P.gather = createGathering({ app, P, W }); mark('home+gather');
     say('Turning the sky', 0.86);
     app.sky = createSky({ app, W });
@@ -340,6 +348,7 @@ async function enter(char, s) {
     await app.sky.prepare(); mark('sky');
     app.dungeons = await createDungeons({ app, P, W });
     await app.dungeons.warm(); mark('dungeons');
+    await app.fronts.prepare(); mark('fronts');
     await P.prepare(say); mark('prepare');
     app.sessionStart = performance.now(); app.playedBase = s.seconds || 0;
     screens.innerHTML = '';
@@ -387,6 +396,8 @@ app.onKill = ({ def, id, unit, level }) => {
   if (level > 0) app.boards?.note('monster-level', level);
   app.play?.travel?.onKill(unit, unit ? { x: unit.x, z: unit.z } : null);
   app.play?.gather?.onKill(unit);
+  app.fronts?.onKill(unit);
+  app.seasons?.onKill(unit, level);
   const spec = app.town?.specialDown(id) || (unit?.fwSpecial ? { kind: unit.fwSpecial, job: unit.fwKey } : null);
   if (spec?.kind === 'dragon') { deeds.dragons++; app.boards?.note('dragons', deeds.dragons, true); bump(app.profile, D.wilds.dragon.stat || 'dragons'); if (spec.key !== 'dragon') bump(app.profile, 'oldDragons'); app.toast(`${(spec.name || D.wilds.dragon.name).split(',')[0]} falls!`, 'good', 3600); }
   // F3: elites, the night
@@ -409,8 +420,8 @@ app.onPackCleared = id => {
 app.onWaystoneLit = (stone, n) => { reach(app.profile, 'waystones', n); app.toast(`${stone.name} is lit. Travel here from any lit waystone.`, 'good', 3400); app.cue('levelup'); checkAch(); app.save(); };
 app.onTownVisited = (t, n) => { reach(app.profile, 'towns', n); checkAch(); };
 app.onTownEntered = t => { if (!t.start || app.char.fw.visited.length > 1) app.toast(`${t.name}: trainers, a smith, an inn and a bounty board.`, '', 3200); };
-app.onBounty = () => { const deeds = (app.char.fw.deeds ||= { bounties: 0, dragons: 0 }); deeds.bounties++; app.boards?.note('bounties', deeds.bounties, true); bump(app.profile, 'bounties'); finishQuest(app.profile, 'first_bounty_board'); checkAch(); };
-app.bumpStat = (k, n) => bump(app.profile, k, n);
+app.onBounty = () => { app.seasons?.points(D.seasons.points.bounty, 'bounty'); const deeds = (app.char.fw.deeds ||= { bounties: 0, dragons: 0 }); deeds.bounties++; app.boards?.note('bounties', deeds.bounties, true); bump(app.profile, 'bounties'); finishQuest(app.profile, 'first_bounty_board'); checkAch(); };
+app.bumpStat = (k, n) => { bump(app.profile, k, n); if (['hearts', 'rifts', 'hunts'].includes(k)) checkAch(); };
 app.onTamed = () => { bump(app.profile, 'tamed'); checkAch(); };
 app.onArtifact = n => { reach(app.profile, 'artifacts', n); reach(app.profile, 'wards', wardCount(D, app.char.fw)); checkAch(); };
 app.onTalent = () => { bump(app.profile, 'talents'); checkAch(); };
@@ -499,6 +510,7 @@ app.act = (act) => {
   else if (act === 'companions') { if (app.mode === 'play') openCompanions(app); }
   else if (act === 'materials') { if (app.mode === 'play') openMaterials(app); }
   else if (act === 'collection') { if (app.mode === 'play') openCollection(app); }
+  else if (act === 'season') { if (windows.find('season')) windows.find('season').close(); else openSeason(app); }
   else if (act === 'potion') { if (app.mode === 'play' && !windows.count()) app.drink(); }
   else if (act === 'settings') openSettings(app);
   else if (act === 'graphics') openGraphics(app);
@@ -535,6 +547,7 @@ function frame(now) {
       app.play.frame(fdt);
       if (!app.dungeons?.inside) { app.town?.update(fdt); f1Tick(fdt); app.dungeons?.frame(fdt); app.homestead?.frame(fdt); }
       app.hazard?.frame(fdt);
+      app.fronts?.frame(fdt); app.seasons?.frame(fdt);
     }
     if (app.sky && !mapOpen) app.sky.frame(fdt, app.play.hero, app.paused);
     app.lag?.mid();

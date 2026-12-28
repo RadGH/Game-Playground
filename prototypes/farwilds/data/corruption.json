@@ -1,0 +1,165 @@
+{
+  "_doc": "Far Wilds C2: corruption fronts. js/rules/corruption.js is the ONE reader. Each ring listed holds one front: a blighted patch round a seeded spot in the ring (its `heart`) that creeps outward over the world's own time (`grow` metres a game day, from `start` up to `max`; a game day is 24 real minutes of play). Inside it the land darkens (the ground recoloured with glowing violet cracks, a violet haze, blighted growth), every pack is blighted (`blight`: more levels, health, damage, a violet recolour, `prefix` on the name, more loot and XP) and packs are more common. Front events: the Blight Heart at its middle (a fight: destroying it pushes the front back to `afterHeart` × start and holds it still `quietDays` game days; rewards in `heartReward`) and rifts that open on the front's edge while you walk along it (`rift`: waves of blighted monsters; closing one pushes the front back `push` m; rewards in `riftReward`). The fronts are saved with the hero (one hero = one world).",
+  "rings": {
+    "deepwood": {
+      "start": 150,
+      "grow": 30,
+      "max": 420
+    },
+    "redbreaks": {
+      "start": 170,
+      "grow": 34,
+      "max": 460
+    },
+    "highcold": {
+      "start": 170,
+      "grow": 34,
+      "max": 440
+    },
+    "farwilds": {
+      "start": 190,
+      "grow": 38,
+      "max": 480
+    },
+    "saltbarrens": {
+      "start": 200,
+      "grow": 40,
+      "max": 520
+    },
+    "ashen": {
+      "start": 200,
+      "grow": 40,
+      "max": 520
+    },
+    "gloamwood": {
+      "start": 240,
+      "grow": 46,
+      "max": 640
+    }
+  },
+  "dayMinutes": 24,
+  "afterHeart": 0.5,
+  "quietDays": 2,
+  "minRadius": 60,
+  "blight": {
+    "levels": 3,
+    "hp": 1.45,
+    "dmg": 1.2,
+    "xp": 1.6,
+    "lootRolls": 0.8,
+    "packChance": 0.18,
+    "extraMember": 0.35,
+    "prefix": "Blighted",
+    "recolour": {
+      "hue": "#7a3ab8",
+      "mix": 0.55,
+      "sat": 0.85,
+      "val": 0.82,
+      "lift": 0.14
+    }
+  },
+  "look": {
+    "colour": "#57386b",
+    "share": 0.72,
+    "glow": "#b45cff",
+    "glowK": 0.85,
+    "edge": 45,
+    "wander": 70,
+    "crack": 30,
+    "weather": "blight",
+    "motes": "gloom",
+    "props": [
+      {
+        "kind": "crystal_cluster",
+        "per": 26,
+        "size": [
+          0.6,
+          1.5
+        ],
+        "tone": "#9a5ae0"
+      },
+      {
+        "kind": "giant_crystal",
+        "per": 2.2,
+        "size": [
+          3,
+          6.5
+        ],
+        "tone": "#7a3ac0"
+      },
+      {
+        "kind": "thorn_bramble",
+        "per": 30,
+        "size": [
+          1.4,
+          3
+        ]
+      },
+      {
+        "kind": "skull_totem",
+        "per": 1.5,
+        "size": [
+          0.9,
+          1.2
+        ]
+      },
+      {
+        "kind": "glowcap",
+        "per": 40,
+        "size": [
+          0.3,
+          0.7
+        ]
+      },
+      {
+        "kind": "bone_scatter",
+        "per": 8,
+        "size": [
+          0.9,
+          1.4
+        ]
+      }
+    ]
+  },
+  "heart": {
+    "monster": "earth_elemental",
+    "name": "Blight Heart",
+    "levels": 4,
+    "hp": 6,
+    "dmg": 1.4,
+    "xp": 8,
+    "scale": 1.9,
+    "recolour": {
+      "hue": "#9a40ff",
+      "mix": 0.85,
+      "sat": 1.1,
+      "val": 0.75,
+      "lift": 0.2
+    },
+    "fight": "blightHeart"
+  },
+  "heartReward": {
+    "gold": 40,
+    "rolls": 4,
+    "better": 0.9,
+    "points": 60
+  },
+  "rift": {
+    "every": 75,
+    "near": 140,
+    "waves": [
+      2,
+      3,
+      4
+    ],
+    "between": 4,
+    "push": 70,
+    "seconds": 90
+  },
+  "riftReward": {
+    "gold": 12,
+    "rolls": 2,
+    "better": 0.5,
+    "points": 15
+  }
+}

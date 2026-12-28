@@ -17,12 +17,13 @@ export function planToast(showing, text, max = 2) {
 export function createToasts({ box: boxCls = 'uk-toasts', item = 'uk-toast', max = 2, ms: defaultMs = 2600, host = null } = {}) {
   let box = null;
   const live = new Map();
-  function drop(t) { const x = live.get(t); if (!x) return; clearTimeout(x.timer); live.delete(t); x.el.remove(); }
+  // (2026-12-28) a toast fades out instead of vanishing (its slot frees at once: the queue rule is unchanged)
+  function drop(t) { const x = live.get(t); if (!x) return; clearTimeout(x.timer); live.delete(t); delete x.el.dataset.text; x.el.classList.add('uk-toast-out'); setTimeout(() => x.el.remove(), 260); }
   return function toast(text, kind = 'info', ms = defaultMs, key = null) {
     if (!text) return;
     if (!box || !box.isConnected) { box = document.createElement('div'); box.className = boxCls; box.setAttribute('role', 'status'); (host || document.body).append(box); }
     if (key != null) for (const c of [...box.children]) if (c.dataset.key === String(key) && c.dataset.text !== text) drop(c.dataset.text);
-    const plan = planToast([...box.children].map(c => c.dataset.text), text, max);
+    const plan = planToast([...box.children].filter(c => c.dataset.text != null).map(c => c.dataset.text), text, max);
     if (plan.action === 'extend') { const t = live.get(text); clearTimeout(t.timer); t.timer = setTimeout(() => drop(text), ms); return; }
     for (const t of plan.drop) drop(t);
     const el = document.createElement('div');

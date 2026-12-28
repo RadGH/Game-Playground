@@ -274,4 +274,6 @@ export const KIND_WEATHER = Object.freeze({
   saltwind: { cloud: 0.2, precip: 0, rain: 0, snow: 0, fog: 0.7, wind: 1.1, gust: 0.8, wet: 0, snowCover: 0, lightning: 0, tintK: 0.7, tint: [0.96, 0.93, 0.84] },
   ashfall: { cloud: 0.95, precip: 0, rain: 0, snow: 0, fog: 0.75, wind: 0.35, gust: 0.3, wet: 0, snowCover: 0, lightning: 0, tintK: 0.75, tint: [0.42, 0.36, 0.34] },
   gloom: { cloud: 0.9, precip: 0, rain: 0, snow: 0, fog: 0.8, wind: 0.1, gust: 0.15, wet: 0.3, snowCover: 0, lightning: 0, tintK: 0.7, tint: [0.42, 0.34, 0.58] },
+  // (2026-12-28, Far Wilds C2) blight: the sickly violet-green air over a corruption front (low cloud, a still murk)
+  blight: { cloud: 0.75, precip: 0, rain: 0, snow: 0, fog: 0.62, wind: 0.15, gust: 0.2, wet: 0.1, snowCover: 0, lightning: 0, tintK: 0.75, tint: [0.5, 0.36, 0.62] },
 });

@@ -220,6 +220,10 @@ ${PUDDLE_GLSL}
 // W5: the weather near the camera (js/weather3d.js): (rain now, wetness here, clock s, rain rings on 0 / 1)
 uniform vec4 uWxNear;
 uniform vec4 uHand; uniform vec3 uHandCol;
+// (2026-12-28, Far Wilds C2) ground zones (look.setZones): up to 4 rings / discs of land recoloured (a corruption front, a
+// land of black ash) with glowing cracks; A = (x, z, inner r, outer r), B = (colour, share), C = (glow colour, glow),
+// D = (edge width, edge wander, crack size m, 0)
+uniform vec4 uZA[4]; uniform vec4 uZB[4]; uniform vec4 uZC[4]; uniform vec4 uZD[4]; uniform float uZN;
 // a ring where a raindrop lands in a puddle (Water Kit shader.js wkRing: one drop per 0.4 m cell, each at its own moment)
 float rkH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 vec3 rkRing(vec2 p, float t, float amount) {
@@ -634,6 +638,31 @@ ${SUN_SHADOW_FNS}void main() {
   float can = vTint.a * smoothstep(uCanopyFrom * 0.8, uCanopyFrom * 1.25, dist);
   vec3 canopy = vec3(0.13, 0.2, 0.09) * (0.75 + 0.5 * tint.g / max(0.5, tint.r + tint.b) );
   c = mix(c, canopy * (0.8 + 0.4 * fract(sin(dot(floor(p / 9.0), vec2(12.9898, 78.233))) * 43758.5453)), can * 0.85);
+  // C2: ground zones — the land recoloured inside each zone (its own value pattern kept), glow kept for after the light
+  vec3 zGlow = vec3(0.0); float zCrack = 0.0;
+  if (uZN > 0.5) {
+    for (int i = 0; i < 4; i++) {
+      if (float(i) >= uZN) break;
+      vec4 A = uZA[i], B = uZB[i], C = uZC[i], D = uZD[i];
+      float z0 = length(p - A.xy);
+      if (z0 > A.w + D.y || (A.z > 0.0 && z0 < A.z - D.x - D.y)) continue;      // (well outside: no noise read)
+      float zd = z0 + (vnoise(p / 170.0 + float(i) * 7.3) - 0.5) * D.y + (vnoise(p / 37.0 - float(i) * 3.1) - 0.5) * D.y * 0.35;
+      float zk = (A.z > 0.0 ? smoothstep(A.z - D.x, A.z, zd) : 1.0) * (1.0 - smoothstep(A.w - D.x, A.w, zd));
+      if (zk <= 0.0) continue;
+      float zl = dot(c, vec3(0.3, 0.59, 0.11));
+      c = mix(c, B.rgb * (0.55 + 1.1 * zl), zk * B.a);
+      if (C.a > 0.0) {
+        // cracks: the value noise's middle contour at two sizes (fissures + fine cracks), widened with distance so far
+        // cracks stay a glow, not a shimmer
+        float n1 = vnoise(p / D.z), n2 = vnoise(p / (D.z * 0.23) + 5.7);
+        float w1 = max(0.006, fwidth(n1) * 1.2), w2 = max(0.008, fwidth(n2) * 1.2);
+        float cr = (1.0 - smoothstep(0.0, w1, abs(n1 - 0.5))) * (0.006 / w1 * 0.6 + 0.4) + 0.6 * (1.0 - smoothstep(0.0, w2, abs(n2 - 0.5))) * min(1.0, 0.008 / w2);
+        cr *= smoothstep(0.3, 0.62, vnoise(p / 61.0 + float(i) * 2.3)) * (0.65 + 0.35 * vnoise(p / 23.0 + float(i)));      // broken up: runs of cracks, not a net
+        zGlow += C.rgb * C.a * zk * cr; zCrack = max(zCrack, zk * cr);
+      }
+    }
+    c = mix(c, c * 0.45, zCrack * 0.8);      // the crack itself is a dark seam with the glow in it
+  }
   // W3 / S3: roads and trails — packed earth and gravel in the dirt picture's own grain (never black: warm greys and
   // browns), a road a little lighter where wheels wear its middle, a trail darker in its trodden line
   float netCov = 0.0;
@@ -744,6 +773,7 @@ ${SUN_SHADOW_FNS}void main() {
   // (2026-12-28, Far Wilds F3) a hand light: the lantern a game's hero carries lights the ground round them at night
   // (look.setHandLight; off = radius 0, one branch)
   if (uHand.w > 0.0) { vec3 hl = uHand.xyz - vWorld; float hd = length(hl); float hk = clamp(1.0 - hd / uHand.w, 0.0, 1.0); hk *= hk * (0.35 + 0.65 * max(dot(n, hl / max(hd, 1e-3)), 0.0)); col += alb * uHandCol * hk; }
+  col += zGlow;      // C2: the zones' glowing cracks (their own light: by day and night, near and far)
   col = applyAir(col, vWorld);
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
@@ -791,6 +821,7 @@ export async function createGroundLook({ THREE, quality = 'medium', coverGlsl = 
     // W5 (js/sky.js, js/clouds3d.js, js/weather3d.js): the sky's extra numbers, the weather picture, the weather here
     uSunClear: { value: new THREE.Color(3, 2.8, 2.5).multiplyScalar(0.55) }, uSkyFx: { value: new THREE.Vector4() }, uMoonDir: { value: new THREE.Vector3(0, 1, 0) }, uMoonCol: { value: new THREE.Color(0, 0, 0) },
     uFog: { value: new THREE.Vector4(0, 0.01, 0, 0) }, uWxNear: { value: new THREE.Vector4() }, uHand: { value: new THREE.Vector4(0, 0, 0, 0) }, uHandCol: { value: new THREE.Color(0, 0, 0) },
+    uZA: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, uZB: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, uZC: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, uZD: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(1, 0, 40, 0)) }, uZN: { value: 0 },
     uCN: { value: null }, uCovA: { value: null }, uCovB: { value: null }, uCovDom: { value: new THREE.Vector4(0, 0, 0, 1) }, uCloudP: { value: new THREE.Vector4(0, 0, 2000, 0) },
     uGcMask: { value: new THREE.DataTexture(new Uint8Array(4), 1, 1) }, uGcGrid: { value: new THREE.Vector2(2, 1) }, uGcWin: { value: new THREE.Vector4(0, 0, -1, -1) },
     uGcInfo: { value: new THREE.Vector4(0, 100, 20, 1) }, uGcCol: { value: Array.from({ length: 16 }, () => new THREE.Color(0.4, 0.55, 0.25)) }, uGcFocus: { value: new THREE.Vector2(0, 0) },
@@ -922,6 +953,21 @@ export async function createGroundLook({ THREE, quality = 'medium', coverGlsl = 
     /** W5: share the clouds' noise and weather picture (js/clouds3d.js uniforms): cloud shadows, wet ground, lying snow. */
     /** A hand light (a lantern a game's hero carries): the ground within radius m of (x, y, z) lit in colour × k; radius 0 = off. */
     setHandLight(x, y, z, radius, colour = null, k = 1) { uniforms.uHand.value.set(x, y, z, radius); if (colour) uniforms.uHandCol.value.set(colour).multiplyScalar(k); else uniforms.uHandCol.value.multiplyScalar(0); },
+    /**
+     * (Far Wilds C2) Ground zones: up to 4 rings or discs of land recoloured, with glowing cracks — [{ x, z, r0 (inner, 0 =
+     * a disc), r1 (outer), colour '#rrggbb', share 0..1, glow '#rrggbb', glowK, edge m, wander m, crack m }]. Uniforms only.
+     */
+    setZones(list = []) {
+      const n = Math.min(4, list.length); uniforms.uZN.value = n;
+      const col = new THREE.Color();
+      for (let i = 0; i < n; i++) {
+        const z = list[i];
+        uniforms.uZA.value[i].set(z.x, z.z, z.r0 || 0, z.r1);
+        col.set(z.colour || '#808080'); uniforms.uZB.value[i].set(col.r, col.g, col.b, z.share ?? 1);
+        col.set(z.glow || '#ff6a20'); uniforms.uZC.value[i].set(col.r, col.g, col.b, z.glowK || 0);
+        uniforms.uZD.value[i].set(z.edge ?? 60, z.wander ?? 0, z.crack ?? 40, 0);
+      }
+    },
     setClouds(CU) { for (const k of ['uCN', 'uCovA', 'uCovB', 'uCovDom', 'uCloudP']) uniforms[k] = CU[k]; },
     setMorph(fn) { for (let l = 0; l < 16; l++) { const [a, b] = fn(l); uniforms.uMorphR.value[l].set(a, b); } },
     update(camera, env) {

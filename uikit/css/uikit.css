@@ -95,6 +95,7 @@
 .uk-toasts { position: fixed; top: calc(14px + var(--uk-safe-t)); left: 50%; transform: translateX(-50%); z-index: 80; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; max-width: calc(100% - 32px); }
 .uk-toast { padding: 9px 16px; border-radius: 12px; background: var(--uk-panel2); border: 1px solid var(--uk-line); color: var(--uk-ink); font: 600 14px var(--uk-font); box-shadow: 0 8px 24px rgba(0, 0, 0, .4); animation: uk-in .18s ease-out; }
 .uk-toast.good { border-color: var(--uk-good); }
+.uk-toast.uk-toast-out { opacity: 0; transform: translateY(-4px); transition: opacity .25s ease, transform .25s ease; }
 .uk-toast.bad { border-color: var(--uk-bad); }
 @keyframes uk-in { from { opacity: 0; transform: translateY(-6px); } }
 

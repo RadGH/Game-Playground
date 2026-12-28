@@ -120,6 +120,208 @@
      "dmg": 1.15
     }
    ]
+  },
+  "blightHeart": {
+   "pause": 1.4,
+   "addLevel": -2,
+   "phases": [
+    {
+     "from": 1,
+     "name": "The Heart beats",
+     "say": "{name} wakes, and the blight pulses round it.",
+     "pulse": {
+      "every": 5.5,
+      "radius": 6,
+      "windup": 1.4,
+      "share": 1.6,
+      "element": "shadow",
+      "first": 3
+     }
+    },
+    {
+     "from": 0.6,
+     "name": "It calls the blighted",
+     "say": "{name} calls the blighted to it!",
+     "addsFromRoster": 2,
+     "pulse": {
+      "every": 4.5,
+      "radius": 7,
+      "windup": 1.3,
+      "share": 1.7,
+      "element": "shadow"
+     },
+     "waves": {
+      "every": 7,
+      "count": [
+       2,
+       3
+      ],
+      "length": 22,
+      "width": 3.5,
+      "windup": 1.3,
+      "share": 1.5,
+      "element": "shadow",
+      "first": 4
+     }
+    },
+    {
+     "from": 0.3,
+     "name": "It splits open",
+     "say": "{name} splits open: the blight pours out!",
+     "speed": 1.2,
+     "dmg": 1.2,
+     "pulse": {
+      "every": 3.8,
+      "radius": 8,
+      "windup": 1.2,
+      "share": 1.8,
+      "element": "shadow"
+     },
+     "waves": {
+      "every": 5.5,
+      "count": [
+       3,
+       4
+      ],
+      "length": 24,
+      "width": 3.5,
+      "windup": 1.2,
+      "share": 1.6,
+      "element": "shadow"
+     }
+    }
+   ]
+  },
+  "rotMother": {
+   "pause": 1.4,
+   "addLevel": -2,
+   "phases": [
+    {
+     "from": 1,
+     "name": "The Rot Mother",
+     "say": "{name} rises from her pods.",
+     "shield": {
+      "pods": 3,
+      "monster": "blight-pod",
+      "ring": 7,
+      "hp": 0.9,
+      "levelShift": -2,
+      "scale": 1.3,
+      "say": "{name} hides behind her pods: destroy them!"
+     }
+    },
+    {
+     "from": 0.6,
+     "name": "Spores",
+     "say": "{name} breathes spores!",
+     "pulse": {
+      "every": 5,
+      "radius": 5.5,
+      "windup": 1.3,
+      "share": 1.5,
+      "element": "poison",
+      "first": 2
+     },
+     "addsFromRoster": 1
+    },
+    {
+     "from": 0.35,
+     "name": "New pods",
+     "say": "{name} grows new pods!",
+     "shield": {
+      "pods": 4,
+      "monster": "blight-pod",
+      "ring": 8,
+      "hp": 0.8,
+      "levelShift": -2,
+      "scale": 1.3,
+      "say": "{name} hides behind new pods: destroy them!"
+     },
+     "pulse": {
+      "every": 4.5,
+      "radius": 6,
+      "windup": 1.2,
+      "share": 1.6,
+      "element": "poison"
+     },
+     "speed": 1.15,
+     "dmg": 1.15
+    }
+   ]
+  },
+  "drownedWarden": {
+   "pause": 1.4,
+   "addLevel": -2,
+   "phases": [
+    {
+     "from": 1,
+     "name": "The tide comes in",
+     "say": "{name} raises the tide.",
+     "waves": {
+      "every": 6,
+      "count": [
+       2,
+       3
+      ],
+      "length": 26,
+      "width": 4,
+      "windup": 1.5,
+      "share": 1.6,
+      "element": "ice",
+      "first": 3
+     }
+    },
+    {
+     "from": 0.6,
+     "name": "The drowned rise",
+     "say": "{name} calls the drowned up from the deep!",
+     "adds": [
+      [
+       "tide-drowned",
+       3
+      ]
+     ],
+     "waves": {
+      "every": 5,
+      "count": [
+       3,
+       4
+      ],
+      "length": 28,
+      "width": 4,
+      "windup": 1.4,
+      "share": 1.6,
+      "element": "ice"
+     }
+    },
+    {
+     "from": 0.3,
+     "name": "The flood",
+     "say": "{name} floods the hall!",
+     "speed": 1.2,
+     "dmg": 1.2,
+     "pulse": {
+      "every": 6,
+      "radius": 7,
+      "windup": 1.6,
+      "share": 2,
+      "element": "ice",
+      "first": 2
+     },
+     "waves": {
+      "every": 4.5,
+      "count": [
+       4,
+       5
+      ],
+      "length": 30,
+      "width": 4,
+      "windup": 1.3,
+      "share": 1.6,
+      "element": "ice"
+     }
+    }
+   ]
   }
  },
  "dragons": [

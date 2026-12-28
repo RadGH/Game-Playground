@@ -73,3 +73,7 @@ Do these when a game is next worked on (no sweep). Each step deletes the game's 
 - **2026-12-12 (Claude)** — Send a lag report (`js/lagreport.js`) in every maintained 3D game and kit page: Farhaul, Realm Kit, Drive Kit (new ☰ menu), Build Kit, Deepmark, Fellhost (the kit's window); Wyrmroad, Grimring, Hullforge (their own sheets from the kit's pieces); Oathwild keeps its window and adds `diagnostics()`. The reporter now sends waiting reports on start for games with their own `fetch` too (Realm Kit, Build Kit, Farhaul, Drive Kit had none before); Grimring, Hullforge, Spirehold and Voidwright send through `createReporter`.
 
 - **2026-12-04 (K3, Claude)** — built from the copies in Oathwild, Wyrmroad, Tumblefair, Overdrive Frame and the rest; Oathwild and Wyrmroad moved onto it.
+
+## Keeping the view (2026-12-28, Far Wilds owner report)
+
+`keepView(root)` now also keeps the root and every scrolling box above it (a window's own section, its backdrop) and its keys ignore state classes (`fw-sel`, `is-on`, `selected` …), so picking a card never moves a key. `redrawKeeping(host, html | fn)` redraws a full screen that is not a window keeping every scroller and the focus. Toasts fade out (`.uk-toast-out`).

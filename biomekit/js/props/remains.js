@@ -108,4 +108,44 @@ export const REMAINS = {
     }
     return {};
   },
+
+  /**
+   * (Far Wilds C2) A patch of salt crust: the polygons a drying salt pan cracks into — irregular plates, each a little
+   * domed, with raised white ridges along every crack where the salt pushed up. Flat, walk-over (a ground detail);
+   * size = scale on a ~1 m patch (cells ~0.34 of it across, so a 3 m patch shows plates about a metre wide).
+   * The plates tile: their corners are shared (the centroids of a jittered triangle lattice), so neighbours meet.
+   * Same draws at every detail level: Low drops the ridges' sides and the plates' domes (never the outline).
+   */
+  salt_crust(m, rng, lod, size) {
+    const S = 0.34 * size, R = 0.5 * size, J = 0.28;
+    const jit = new Map();
+    const P = (i, j) => { const k = i * 997 + j; let v = jit.get(k); if (!v) { const a = hash1(i * 31.7 + j * 7.3 + 0.5) * TAU, r = hash1(i * 5.1 - j * 13.9 + 2.5) * J; v = [(i + j * 0.5) * S + Math.cos(a) * r * S, (j * 0.866) * S + Math.sin(a) * r * S]; jit.set(k, v); } return v; };
+    const NB = [[1, 0], [0, 1], [-1, 1], [-1, 0], [0, -1], [1, -1]];
+    const plateCol = [0.97, 0.95, 0.91], ridgeCol = [1.0, 1.0, 0.99], gapCol = [0.7, 0.68, 0.65];
+    const n = Math.ceil(R / S) + 1, seen = new Set();
+    const hRidge = 0.045 * size, wRidge = 0.03 * size, dome = 0.01 * size;
+    for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) {
+      const c = P(i, j); if (Math.hypot(c[0], c[1]) > R - S * 0.3) continue;
+      const tone = mul3(plateCol, rand(rng, 0.95, 1.06));
+      const corners = NB.map((d, k) => { const a = P(i + d[0], j + d[1]), b = P(i + NB[(k + 1) % 6][0], j + NB[(k + 1) % 6][1]); return [(c[0] + a[0] + b[0]) / 3, (c[1] + a[1] + b[1]) / 3]; });
+      // the plate: the pan's own ground with a low white blister in its middle
+      const mid = [c[0], lod < 2 ? dome : dome * 0.5, c[1]];
+      const inset = corners.map(q => [c[0] + (q[0] - c[0]) * 0.93, 0.002, c[1] + (q[1] - c[1]) * 0.93]);
+      // (the plate itself is the salt pan's own ground: only its domed middle shows, a low white blister)
+      for (let k = 0; k < 6; k++) m.tri(mid, [c[0] + (inset[(k + 1) % 6][0] - c[0]) * 0.45, 0.002, c[1] + (inset[(k + 1) % 6][2] - c[1]) * 0.45], [c[0] + (inset[k][0] - c[0]) * 0.45, 0.002, c[1] + (inset[k][2] - c[1]) * 0.45], [tone, tone, tone]);
+      // the cracks between: a dark floor under the gap, then a raised white ridge (each edge once)
+      for (let k = 0; k < 6; k++) {
+        const a = corners[k], b = corners[(k + 1) % 6];
+        const key = [a[0].toFixed(4), a[1].toFixed(4), b[0].toFixed(4), b[1].toFixed(4)], k1 = key.join(), k2 = [key[2], key[3], key[0], key[1]].join();
+        if (seen.has(k1) || seen.has(k2)) continue; seen.add(k1);
+        const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, px = -dz / l * wRidge, pz = dx / l * wRidge;
+        const h = hRidge * rand(rng, 0.6, 1.3);
+        m.quad([a[0] - px * 1.6, 0.001, a[1] - pz * 1.6], [b[0] - px * 1.6, 0.001, b[1] - pz * 1.6], [b[0] + px * 1.6, 0.001, b[1] + pz * 1.6], [a[0] + px * 1.6, 0.001, a[1] + pz * 1.6], gapCol);
+        const top = [[a[0], h, a[1]], [b[0], h * rand(rng, 0.7, 1.1), b[1]]];
+        m.quad([a[0] - px, 0.003, a[1] - pz], [b[0] - px, 0.003, b[1] - pz], top[1], top[0], mul3(ridgeCol, 0.93));
+        if (lod < 2) m.quad([b[0] + px, 0.003, b[1] + pz], [a[0] + px, 0.003, a[1] + pz], top[0], top[1], ridgeCol);
+      }
+    }
+    return {};
+  },
 };

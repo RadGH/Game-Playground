@@ -202,7 +202,7 @@ export function createImpacts({ app, P, THREE, scene, heightAt }) {
   const mkMat = new THREE.ShaderMaterial({
     // (this three.js does not define USE_LOGDEPTHBUF for a ShaderMaterial by itself: the realm's log depth is asked for here,
     // and js/client/logdepth.js writes it — without it the marks sat behind the ground)
-    defines: app.world?.view?.renderer?.capabilities?.logarithmicDepthBuffer ? { USE_LOGDEPTHBUF: '' } : {},
+    defines: app.world?.view?.renderer?.capabilities?.logarithmicDepthBuffer ? { USE_LOGDEPTHBUF: '', USE_LOGARITHMIC_DEPTH_BUFFER: '' } : {},      // (C2: three r186 reads the second name)
     uniforms: { map: { value: atlas } }, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     vertexShader: `attribute vec3 aMark; varying vec2 vUv; varying float vA; varying float vTile; varying float vHeat;
       void main() { vUv = uv; vA = aMark.y; vTile = aMark.x; vHeat = aMark.z; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.0); }`,

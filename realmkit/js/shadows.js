@@ -17,8 +17,13 @@
 import { note } from './lagnote.js';
 import { fitShadow } from '../../shared/lighting-math.js';
 
-export function createShadows({ THREE, renderer, scene, sky, look, realm, quality = 'medium', coarse = false, force = null }) {
-  const on = force ?? (quality !== 'low' && !coarse);
+// (2026-12-28, Far Wilds C2: "there are no shadows") a game may pick a level: 'off' | 'low' | 'medium' | 'high' —
+// low = a 1024 map over ±90 m in front of the camera (sharp enough for people and trees near you, cheap on a phone),
+// medium ±200 m at 2048, high ±320 m at 4096; the far mountain map at the same size (±3 / 6 / 9 km). No level: as before.
+export const SHADOW_LEVELS = Object.freeze({ low: { size: 1024, near: 90, far: 3000 }, medium: { size: 2048, near: 200, far: 6000 }, high: { size: 4096, near: 320, far: 9000 } });
+export function createShadows({ THREE, renderer, scene, sky, look, realm, quality = 'medium', coarse = false, force = null, level = null }) {
+  const L = level && SHADOW_LEVELS[level];
+  const on = level ? !!L : (force ?? (quality !== 'low' && !coarse));
   const U = look.uniforms;
   look.shadows = on;
   const stats = { on, near: 0, far: 0, size: 0, farUpdates: 0 };
@@ -30,7 +35,7 @@ export function createShadows({ THREE, renderer, scene, sky, look, realm, qualit
 
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
-  const SIZE = quality === 'high' ? 4096 : 2048, NR = quality === 'high' ? 700 : 450, FR = quality === 'high' ? 9000 : 6000;
+  const SIZE = L ? L.size : quality === 'high' ? 4096 : 2048, NR = L ? L.near : quality === 'high' ? 700 : 450, FR = L ? L.far : quality === 'high' ? 9000 : 6000;
   const DEPTH = 60000;                                  // the boxes run 30 km toward the sun and 30 km away from it
   Object.assign(stats, { near: NR, far: FR, size: SIZE });
   const setBox = (light, R) => {
@@ -60,7 +65,7 @@ export function createShadows({ THREE, renderer, scene, sky, look, realm, qualit
     light.updateMatrixWorld(); light.target.updateMatrixWorld();
   };
   const fw = new THREE.Vector3(), cN = new THREE.Vector3(), cF = new THREE.Vector3(), lastF = new THREE.Vector3(1e9, 0, 0), lastSun = new THREE.Vector3();
-  let sinceFar = 1e9, lastGv = -1, ground = null;
+  let sinceFar = 1e9, lastGv = -1, ground = null, frameN = 0;
   return {
     on, stats,
     /** The ground (js/terrain3d.js): the far map is drawn again when its pieces change. */
@@ -70,7 +75,9 @@ export function createShadows({ THREE, renderer, scene, sky, look, realm, qualit
       // the sun (or the moon, W5) is down: no shadow, the maps not drawn. (W5: castShadow is never switched off — that
       // changes every lit material's shader, a ~200 ms stop each dusk and dawn once the realm clock runs by itself)
       if (dir.y < 0.04) { U.uShadowInfo.value.x = 0; near.shadow.intensity = 0; near.shadow.autoUpdate = false; return; }
-      near.shadow.intensity = sky.env.shadowK ?? 1; near.shadow.autoUpdate = true; U.uShadowInfo.value.x = 1;      // (W5: soft under cloud)
+      near.shadow.intensity = sky.env.shadowK ?? 1; U.uShadowInfo.value.x = 1;      // (W5: soft under cloud)
+      // (C2 Low: the near map is drawn every other frame — half its cost on a phone; nothing moves far in 1/30 s)
+      if (L && level === 'low') { near.shadow.autoUpdate = false; near.shadow.needsUpdate = (++frameN & 1) === 0 || !near.shadow.map; } else near.shadow.autoUpdate = true;
       sinceFar++;
       // near: the box centred a little in front of the camera, at the ground under it
       camera.getWorldDirection(fw); fw.y = 0; if (fw.lengthSq() < 1e-6) fw.set(0, 0, -1); fw.normalize();

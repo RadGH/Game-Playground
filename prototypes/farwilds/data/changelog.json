@@ -1,6 +1,27 @@
 {
   "entries": [
     {
+      "id": "2026-12-28-blight-and-seasons",
+      "date": "2026-12-28",
+      "title": "The blight spreads, seasons begin, and new monsters",
+      "items": [
+        "Always daytime for now: the sun stays up all day, so the wilds are bright and easy to read. (Night may come back later.)",
+        "Spells are back to full strength on screen: fire, frost, lightning, heals, meteors and weapon hits now show their flames, sparks and glows again (they were being hidden behind the ground). Phones get fuller effects too.",
+        "Real shadows: people, monsters, trees and buildings cast shadows from the sun, and every body has a soft shadow under it. Graphics → Shadows: Off, Low (phones), Medium, High.",
+        "Messages no longer pop up in the middle of the screen: they sit in a small feed in the top-right corner under the map, and fade. \"Level up\" and \"Finisher!\" are smaller and higher.",
+        "Your hero no longer vanishes while dodging: blink and shadow-step dodges flash where you leave and where you land, and you stay visible the whole time.",
+        "Changing class (and picking anything in a menu) no longer jumps the list back to the top.",
+        "A blight has taken hold in every land past the Greenfold. Each patch creeps outward a little every day you play. Inside it the ground turns dark violet with glowing cracks, the air goes hazy, and every monster is blighted: tougher, harder hitting, and worth more experience and loot. Its patches show on your map.",
+        "At the middle of each patch beats a Blight Heart. Destroy it to drive the blight back and hold it still for two days, and collect a big reward. Watch for the circles and lines it marks on the ground, and step out of them.",
+        "Rifts tear open along the blight's edge as you walk beside it. Beat every wave that comes out to close one and push the blight back.",
+        "Seasons: each month brings a season that is the same for every player. It changes a few numbers (more experience, more gold, faster blight…), sends its own monsters out, and puts a named beast to hunt in every land past the Greenfold each day. Kills, bounties, hunts, rifts and hearts give season points toward ten rewards. See ☰ → Season. Each season also has its own world number, the same for everyone.",
+        "Nine new monsters that fight in new ways: boars that back off and charge, moles and root stalkers that dig under you and burst out, bats that circle out of reach and swoop, casters that blink away and mark the ground under you, and swarms of salt mites that bite harder together.",
+        "Two new kinds of dungeon: the Blight Warren, where the Rot Mother hides behind pods you must destroy first, and the Drowned Vault, where the Drowned Warden sends waves rolling out across the hall.",
+        "The Salt Barrens look like a real place now: cracked salt crust, crusted pools, pale stone pillars and stone trees, dunes with old bones. The Gloamwood has its own violet blight oaks, ghostly willows and purple shrubs. The Ashen Reach is black, with glowing cracks you can see from far away. The Salt Tomb's walls are pale salt.",
+        "Four new achievements for the blight and the seasons. The night-only achievement is hidden while it is always day."
+      ]
+    },
+    {
       "id": "2026-12-28-three-new-lands",
       "date": "2026-12-28",
       "title": "Three new lands past the Far Wilds, and a leaderboard",

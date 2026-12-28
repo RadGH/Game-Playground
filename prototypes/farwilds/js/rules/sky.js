@@ -15,7 +15,10 @@ import { hash01 } from './packs.js';
 const SKY = D => D.sky;
 const hashKey = s => { let h = 2166136261; for (const c of String(s)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h | 0; };
 
+/** C2: is there a night at all (data/sky.json dayNight; false = always day, the sun at dayHour)? */
+export const hasNight = D => SKY(D)?.dayNight !== false;
 export function hourOf(D, clock) {
+  if (!hasNight(D)) return SKY(D).dayHour ?? 10.5;
   const d = SKY(D).day, secsPerHour = d.minutes * 60 / 24;
   return ((d.startHour + clock / secsPerHour) % 24 + 24) % 24;
 }

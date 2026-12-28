@@ -34,30 +34,49 @@ export const SHARED_DIALOGS = '.gdlg, .wn-modal, .cr-modal, .rgs-signin';
 export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 // ---- keep the view across a redraw: scroll positions of every scroller + the focused control, by a stable key
-const IGNORED_CLASSES = /^(pad-focus|is-|ow-on|uk-on|on$)/;
+// (2026-12-28, Far Wilds owner report "when changing class, it scrolls to the top … on ALL screens"; lessons rule on
+// redraws): a key never includes a state class (a picked card's fw-sel / is-on / selected …) and siblings are counted
+// by their classes without those, so picking a card moves no key; the root itself and every scrolling box ABOVE it (a
+// window's own section, its backdrop .uk-shade, a full-screen .fw-screen's host) are kept too — replacing the root's
+// content shrinks it for a moment and the browser drops those boxes to the top.
+const IGNORED_CLASSES = /^(pad-focus|is-|ow-on|uk-on|on$|active$|selected$)|(^|-)(sel|selected|picked|current|active|on|off|open|done|ready|locked|full|eased|winopen)$/;
+const keyClasses = n => [...n.classList].filter(c => !IGNORED_CLASSES.test(c)).sort().join('.');
 export function viewKey(node, root) {
   if (node.dataset?.scrollKey) return 'k:' + node.dataset.scrollKey;
   const parts = [];
   for (let n = node; n && n !== root; n = n.parentElement) {
-    const cls = [...n.classList].filter(c => !IGNORED_CLASSES.test(c)).sort().join('.');
+    const cls = keyClasses(n);
     const data = n.dataset ? Object.entries(n.dataset).filter(([k]) => k !== 'scrollKey').map(([k, v]) => `${k}=${v}`).sort().join(',') : '';
-    const same = n.parentElement ? [...n.parentElement.children].filter(c => c.tagName === n.tagName && c.className === n.className) : [];
+    const same = n.parentElement ? [...n.parentElement.children].filter(c => c.tagName === n.tagName && keyClasses(c) === cls) : [];
     parts.push(`${n.tagName}.${cls}[${data}]#${same.indexOf(n)}`);
   }
   return parts.reverse().join('>');
 }
+/** The root and the boxes above it that scroll (up to the page), outermost last. */
+const scrollersUp = root => { const out = []; for (let n = root; n && n !== document.documentElement; n = n.parentElement) if (n.scrollTop || n.scrollLeft || n === root) out.push(n); return out; };
 export function keepView(root) {
   const scrolls = [];
   for (const n of root.querySelectorAll('*')) if (n.scrollTop || n.scrollLeft) scrolls.push([viewKey(n, root), n.scrollTop, n.scrollLeft]);
+  const up = scrollersUp(root).map(n => [n, n.scrollTop, n.scrollLeft]);
   const f = document.activeElement && root.contains(document.activeElement) ? viewKey(document.activeElement, root) : null;
-  return { scrolls, focus: f };
+  return { scrolls, up, focus: f };
 }
 export function restoreView(root, kept, focusQuiet = sharedFocusQuiet) {
+  for (const [n, top, left] of kept.up || []) { if (n.scrollTop !== top) n.scrollTop = top; if (n.scrollLeft !== left) n.scrollLeft = left; }
   if (!kept.scrolls.length && !kept.focus) return;
   const byKey = new Map();
   for (const n of root.querySelectorAll('*')) byKey.set(viewKey(n, root), n);
   for (const [k, top, left] of kept.scrolls) { const n = byKey.get(k); if (n) { n.scrollTop = top; n.scrollLeft = left; } }
   if (kept.focus) focusQuiet(byKey.get(kept.focus));
+}
+/**
+ * Redraw a screen that is not a window (a full-screen page drawn with innerHTML: a creator, a title, a shop) keeping
+ * every scroller and the focused control: `redrawKeeping(host, html)` or `redrawKeeping(host, () => { …draw… })`.
+ */
+export function redrawKeeping(root, draw, focusQuiet = sharedFocusQuiet) {
+  const kept = keepView(root);
+  if (typeof draw === 'function') draw(); else root.innerHTML = draw;
+  restoreView(root, kept, focusQuiet);
 }
 
 /** Rule 85 as a pure test: a box this big on this screen is full screen. */

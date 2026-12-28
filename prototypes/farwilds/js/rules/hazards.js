@@ -41,7 +41,7 @@ export function stepHazard(D, fw, dt, ctx = {}) {
     const v0 = st.v[id] || 0;
     const inRing = here?.id === id;
     const eased = !inRing || (K.eases || []).some(e => ctx[e]);
-    const rate = eased ? -1 / Math.max(1, K.empty) : (1 - wardOf(D, fw, id)) / Math.max(1, K.fill);
+    const rate = eased ? -1 / Math.max(1, K.empty) : (1 - wardOf(D, fw, id)) / Math.max(1, K.fill) * (H(D).fillK || 1);      // (C2 fillK: the season's pace)
     const v = Math.max(0, Math.min(1, v0 + rate * dt));
     if (v <= 0) delete st.v[id]; else st.v[id] = Math.round(v * 10000) / 10000;
     const wasFull = !!st.full[id];

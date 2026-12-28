@@ -5,7 +5,7 @@ export { createBindings, findConflicts, normalizeAction, keyName, padName, PAD_N
 export { bindingTableHtml, wireBindingTable, listenForInput } from './rebind.js';
 export { createReporter, openReport, screenshot, deviceContext, REPORT_TEXT, MAX_SHOT, MAX_TEXT } from './report.js';
 export { openLagReport, diagnostics, lagPayload, lagTiles, gpuInfo, hiddenSeconds, drawLagGraph, LAG_TEXT } from './lagreport.js';
-export { createWindows, CLASSES, SHARED_DIALOGS, keepView, restoreView, viewKey, fillsScreen, esc } from './windows.js';
+export { createWindows, CLASSES, SHARED_DIALOGS, keepView, restoreView, redrawKeeping, viewKey, fillsScreen, esc } from './windows.js';
 export { tapGuard, swallowClick } from './tapguard.js';
 export { createToasts, planToast } from './toast.js';
 export { applyTheme, themeVars, loadThemes, THEME_KEYS } from './theme.js';

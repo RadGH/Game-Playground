@@ -603,3 +603,6 @@ Before / after pictures of each fix: `shots/before-r2/` (round 1) and `shots/` (
 
 - **2026-12-27 Lighting round** — on the shared lighting (`shared/lighting.js`): AgX look instead of ACES, the sun shadow's bias from its texel size (`frameSun`, k 3), **Ambient shade** (GTAO; on when Picture quality is High on a desktop) and **Low mist** in ☰. Frame time 2.4 → 3.0–4.1 ms over two runs (desktop, ambient shade on; this page's numbers swing with the grass growing in); at phone size 2.3 ms with the mist on or off (no cost). Pictures: `shots/lighting/`.
 - **Tools overhaul T5 (2026-12-15)** — "Came from" in display words (`js/names.js` `sourceLine`: Tree Kit labels, plain words for code ids, developer notes dropped; `tests/names.test.mjs` checks all 46).
+## C2 for Far Wilds (2026-12-28)
+
+`salt_crust` (ground): the polygon ridges of a drying salt pan over the pan's own ground (measured; 77 kinds). Ground cover: `volcanic_ashlands` and `ash_plain` thinner (dens 0.25 / 0.3).

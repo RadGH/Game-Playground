@@ -64,7 +64,7 @@ export const STAGES = { fields: 'Plates, sea, wind and rain', layout: 'Lands fro
 const IDLE = { move: [0, 0], lift: 0, look: [0, 0], zoom: 0, jump: false, walk: false, boost: false, dragPan: false };
 
 export async function createRealmView({ canvas, seed, brief: over = {}, quality: q = null, treeEdits = null, groundEdits = null, hero: heroOpt = {}, speeds = null, travel = true,
-  onStage = () => {}, onMapGo = () => {}, onMapClose = () => {} }) {
+  shadows: shadowLevel = null, onStage = () => {}, onMapGo = () => {}, onMapClose = () => {} }) {
   const coarse = matchMedia('(pointer: coarse)').matches;
   const quality = q || (coarse ? 'low' : 'medium');
 
@@ -120,7 +120,7 @@ export async function createRealmView({ canvas, seed, brief: over = {}, quality:
   clouds.bindSky(sky.env, sky.uniforms); look.setClouds(clouds.uniforms); clouds.setQuality(cloudQ); sky.setCirrus(cloudQ === 'low' ? 0 : 0.35);
   const hours = 10.5;
   sky.setTime(hours, { haze: 1, day: 0 });
-  const shadows = createShadows({ THREE, renderer, scene, sky, look, realm, quality, coarse, force: null });
+  const shadows = createShadows({ THREE, renderer, scene, sky, look, realm, quality, coarse, force: null, level: shadowLevel });
   const water = createWater({ THREE, scene, realm, quality, look });
   const ground = createGround({ THREE, scene, realm, pool, look, quality, water });
   shadows.setGround?.(ground);
@@ -234,7 +234,7 @@ export async function createRealmView({ canvas, seed, brief: over = {}, quality:
   }
 
   return {
-    realm, renderer, scene, camera, ctl, trees, detail, towns, maps, wind, weather, ground, hero, edits, quality, coarse, pool, look,
+    realm, renderer, scene, camera, ctl, trees, detail, towns, maps, wind, weather, ground, hero, edits, quality, coarse, pool, look, sky, shadows,
     editLayer, setDrive: d => { driveRef = d; },
     ready, placeWalker, frame, swing, screenshot, addColliders: fn => { extra.push(fn); }, addSolids: s => { solids.push(s); return () => { const i = solids.indexOf(s); if (i >= 0) solids.splice(i, 1); }; },
     get settled() { return settled; }, get frames() { return frameN; },

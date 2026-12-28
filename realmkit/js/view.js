@@ -234,7 +234,7 @@ export async function createRealmView({ canvas, seed, brief: over = {}, quality:
   }
 
   return {
-    realm, renderer, scene, camera, ctl, trees, detail, towns, maps, wind, weather, ground, hero, edits, quality, coarse, pool, look, sky, shadows,
+    realm, renderer, scene, camera, ctl, trees, detail, towns, maps, wind, weather, ground, hero, edits, quality, coarse, pool, look, sky, shadows, water,
     editLayer, setDrive: d => { driveRef = d; },
     ready, placeWalker, frame, swing, screenshot, addColliders: fn => { extra.push(fn); }, addSolids: s => { solids.push(s); return () => { const i = solids.indexOf(s); if (i >= 0) solids.splice(i, 1); }; },
     get settled() { return settled; }, get frames() { return frameN; },

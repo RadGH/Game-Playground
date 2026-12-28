@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { texture, warmRoadMaterials } from './meshes.js';
 import { paintField } from './paint.js';
-import { createLighting, lightingUniforms } from '../../shared/lighting.js';
+import { createLighting } from '../../shared/lighting.js';
 
 export function createView(el, T, { antialias = true, pixelRatio = 2 } = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
@@ -28,7 +28,7 @@ export function createView(el, T, { antialias = true, pixelRatio = 2 } = {}) {
   lit.fitShadow(sun);
 
   // ---------------------------------------------------------------- sky: a gradient dome that follows the camera
-  const skyU = { ...lightingUniforms(), top: { value: new THREE.Color('#4f86c6') }, mid: { value: new THREE.Color('#a9c9e6') }, low: { value: new THREE.Color('#e3e8e6') }, sunDir: { value: new THREE.Vector3(0.4, 0.6, 0.3) }, sunCol: { value: new THREE.Color('#fff2d0') }, stars: { value: 0 } };
+  const skyU = { top: { value: new THREE.Color('#4f86c6') }, mid: { value: new THREE.Color('#a9c9e6') }, low: { value: new THREE.Color('#e3e8e6') }, sunDir: { value: new THREE.Vector3(0.4, 0.6, 0.3) }, sunCol: { value: new THREE.Color('#fff2d0') }, stars: { value: 0 } };
   const sky = new THREE.Mesh(new THREE.SphereGeometry(3000, 32, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyU,
     vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position.z = gl_Position.w; }',
@@ -39,7 +39,6 @@ export function createView(el, T, { antialias = true, pixelRatio = 2 } = {}) {
         float s = max(dot(normalize(vDir), normalize(sunDir)), 0.0); c += sunCol * (pow(s, 600.0) * 4.0 + pow(s, 12.0) * 0.25);
         if (stars > 0.0 && y > 0.05) { vec3 q = floor(vDir * 420.0); float st = step(0.9965, h(q)); c += vec3(st) * stars * 0.9; }
         gl_FragColor = vec4(c, 1.0);
-#include <tonemapping_fragment>
 #include <colorspace_fragment>
       }`,
   }));
@@ -152,8 +151,6 @@ uniform vec4 pA[${MAXP}]; uniform vec4 pB[${MAXP}]; uniform int pN;`).replace('v
     skyU.sunCol.value.set('#fff2d0').lerp(new THREE.Color('#ff8a40'), dusk);
     skyU.stars.value = Math.max(0, (1 - day) - 0.3);
     renderer.toneMappingExposure = 1.0 + (1 - day) * 0.25;
-    // the sky's colours are what should SHOW: turned back through the tone curve so it looks as painted
-    for (const k of ['top', 'mid', 'low', 'sunCol']) lit.unTone(skyU[k].value, skyU[k].value);
     scene.fog.color.copy(skyU.low.value);
     // mist in the low ground: thickest at dawn and dusk, a light haze by day (shared height fog)
     if (mist) lit.fog({ density: 0.00022 + dusk * 0.00045 + (1 - day) * 0.0002, falloff: 1 / 20, base: lowGround + 3, max: 0.55, tint: 0.35 + 0.65 * day - dusk * 0.15 }); else lit.fog(null);

@@ -86,7 +86,7 @@ const hemi = new THREE.HemisphereLight('#dfeeff', '#4a5a30', 1.35); scene.add(he
 const sun = new THREE.DirectionalLight('#fff0d0', 2.6); sun.position.set(60, 90, 40); sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048); scene.add(sun, sun.target);
 // the shared lighting (2026-12-27): AgX + look, the bias from the shadow texel (frameSun; k 3 for leaf cards), GTAO and
-// low mist in ☰; sky and fog colours set through lit.unTone so they show as painted
+// low mist in ☰
 const lit = createLighting({ THREE, renderer, scene, camera });
 lit.tone({ exposure: 1.05 });
 const SKY = {
@@ -100,9 +100,9 @@ const SKY = {
 scene.fog = new THREE.Fog('#b8d4ea', 180, 620);
 function paintSky(w) {
   const s = SKY[w] || SKY.clear;
-  scene.background = lit.unTone(new THREE.Color(s.sky)); lit.unTone(scene.fog.color.set(s.fog), scene.fog.color); scene.fog.near = s.near; scene.fog.far = s.far;
+  scene.background = new THREE.Color(s.sky); scene.fog.color.set(s.fog); scene.fog.near = s.near; scene.fog.far = s.far;
   hemi.intensity = s.hemi; sun.intensity = s.sun;
-  Object.assign(skyBase, { hemi: s.hemi, sun: s.sun, near: s.near, far: s.far }); skyBase.bg.copy(scene.background);
+  Object.assign(skyBase, { hemi: s.hemi, sun: s.sun, near: s.near, far: s.far }); skyBase.bg.set(s.sky);
 }
 const skyBase = { hemi: 1.35, sun: 2.6, near: 180, far: 620, bg: new THREE.Color('#9cc4e8') };
 const meadow = makeSurface('meadow', { size: 512, seed: 5 });

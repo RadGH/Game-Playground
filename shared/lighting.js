@@ -253,8 +253,6 @@ export function createLighting({ THREE, renderer, scene, camera, quality = 'medi
     t.a += performance.now() - t0; if (++t.n >= 60) { stats.aoMs = +(t.a / t.n).toFixed(2); t.a = t.n = 0; }
   }
 
-  // a page's own sky dome (tool-stage.js) reads this to show its colours as painted under the tone curve
-  renderer.sharedLighting = { unTone, uniforms: lightingUniforms };
   const api = { tone, fog, unTone, fitShadow, cascades, update, setAO, render, resize, stats, defaults, get csm() { return csm; }, get aoOn() { return aoOn; } };
   globalThis.__lighting = api;        // (tests and frame-time probes: the page's lighting)
   return api;

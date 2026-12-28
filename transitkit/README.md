@@ -273,6 +273,7 @@ high-speed line through the ridge, a hyperloop on pylons — seven lines running
 
 ## History
 
+- **2026-12-27 Lighting round** — on the shared lighting (`shared/lighting.js`): AgX look instead of ACES, the sun shadow's bias from its texel size, **Ambient shade** (GTAO, on for desktop) and **Low mist** in ☰ (the network page too). Frame time 0.7 → 0.8–1.7 ms over two runs (desktop, ambient shade on: ~0.8 ms on the GPU); phone 0.5 → 0.5 ms. Pictures: `shots/lighting/`.
 - **2026-12-27 R6** — look round: freight detail, full-size signals with yellow, rolling ground + woodlots on the network page.
 - **2026-12-27 R4** — `blocks.js` (blocks, rail / chain signals, reservations, schedules, run-round, passing), `rail-demo.js`, `signal-meshes.js`, `network.html`, the hopper wagon; tests `tests/blocks.test.mjs` (5).
 

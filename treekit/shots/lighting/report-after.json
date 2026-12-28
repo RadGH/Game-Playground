@@ -1,0 +1,59 @@
+{
+  "tag": "after",
+  "errors": [],
+  "shots": [
+    "after-day-desktop.jpg",
+    "after-fog-desktop.jpg",
+    "after-day-phone.jpg",
+    "after-fog-phone.jpg"
+  ],
+  "frame": {
+    "day-desktop": {
+      "frames": 4855,
+      "median": 0.5,
+      "p90": 0.7,
+      "mean": 0.5,
+      "gpu": {
+        "frames": 14494,
+        "median": 0.06,
+        "p90": 0.62,
+        "mean": 0.26
+      },
+      "gpuAoOff": {
+        "frames": 8288,
+        "median": 0.24,
+        "p90": 0.41,
+        "mean": 0.21
+      },
+      "lighting": {
+        "tone": "agx",
+        "cascades": 0,
+        "mapSize": 0,
+        "ao": true,
+        "fog": true,
+        "aoMs": 0.51
+      }
+    },
+    "day-phone": {
+      "frames": 5490,
+      "median": 0.4,
+      "p90": 0.5,
+      "mean": 0.41,
+      "gpu": {
+        "frames": 16409,
+        "median": 0.24,
+        "p90": 0.38,
+        "mean": 0.2
+      },
+      "gpuAoOff": null,
+      "lighting": {
+        "tone": "agx",
+        "cascades": 0,
+        "mapSize": 0,
+        "ao": false,
+        "fog": true,
+        "aoMs": 0
+      }
+    }
+  }
+}

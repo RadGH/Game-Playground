@@ -57,7 +57,6 @@ scene.add(sun, sun.target);
 var lit = createLighting({ THREE, renderer, scene, camera, quality: coarse ? 'medium' : 'high', coarse });
 lit.tone({ exposure: 1.0 });
 lit.fitShadow(sun);
-scene.fog.color.copy(lit.unTone(scene.background));      // the far haze meets the sky as it shows
 lightingMenu(lit, { id: 'drivekit', ao: { radius: 1.5, intensity: 0.9, thickness: 1.2 },
   mist: on => lit.fog(on ? { density: 0.0012, falloff: 1 / 10, base: 121, max: 0.6 } : null) });
 // T3: Picture quality (sharpness: pixel ratio) and Full screen in ☰ — its own renderer, sky and light stay as they are

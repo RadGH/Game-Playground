@@ -61,7 +61,7 @@ const hemi = new THREE.HemisphereLight('#dfeeff', '#4a5a30', 1.3); scene.add(hem
 const sun = new THREE.DirectionalLight('#fff0d0', 2.6); sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048); scene.add(sun, sun.target);
 // the shared lighting (2026-12-27): AgX + look, the bias from the shadow texel (frameSun; k 3 for leaves and grass),
-// GTAO and low mist in ☰; sky and fog colours set through lit.unTone so they show as painted
+// GTAO and low mist in ☰
 const lit = createLighting({ THREE, renderer, scene, camera });
 lit.tone({ exposure: 1.05 });
 scene.fog = new THREE.Fog('#b8d4ea', 180, 700);
@@ -76,7 +76,7 @@ const MOOD = {
 };
 function paintMood(m) {
   const s = MOOD[m] || MOOD.clear;
-  scene.background = lit.unTone(new THREE.Color(s.sky)); lit.unTone(scene.fog.color.set(s.fog), scene.fog.color); scene.fog.near = s.near; scene.fog.far = s.far;
+  scene.background = new THREE.Color(s.sky); scene.fog.color.set(s.fog); scene.fog.near = s.near; scene.fog.far = s.far;
   hemi.intensity = s.hemi; hemi.groundColor.set(s.ground); sun.intensity = s.sun; sun.color.set(s.sunC);
 }
 function frameSun(target, r) {

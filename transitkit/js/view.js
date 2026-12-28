@@ -29,7 +29,6 @@ export function createView(el, T) {
   const lit = createLighting({ THREE, renderer, scene, camera, quality: matchMedia('(pointer: coarse)').matches ? 'medium' : 'high' });
   lit.tone({ exposure: 1.05 });
   lit.fitShadow(sun);
-  scene.fog.color.copy(lit.unTone(sky));          // the far haze meets the sky colour as it shows (the background is not tone mapped)
   lightingMenu(lit, { id: 'transitkit', ao: { radius: 1.2, intensity: 0.9, thickness: 1 },
     mist: on => lit.fog(on ? { density: 0.0045, falloff: 1 / 3, base: Math.max(0, T.lake?.level ?? 0) + 0.3, max: 0.55 } : null) });
 

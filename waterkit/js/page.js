@@ -17,7 +17,7 @@ import { LAKE, POND, SEA_X, PUDDLES, LAKE_LEVEL, POND_LEVEL, SEA_LEVEL, PATH, R,
 import { warmShaders } from '../../shared/shader-warm.js';
 import { createWaterWorld, createWaterView, createWaterSound, waterLevels, waterStyles, waterStyle, KINDS, LOOKS, REFLECTIONS, WAVE_MODES } from './kit.js';
 import { adoptStage } from '../../shared/tool-stage.js';
-import { createLighting, lightingMenu, lightingUniforms } from '../../shared/lighting.js';
+import { createLighting, lightingMenu } from '../../shared/lighting.js';
 
 stopPageZoom();
 const $ = id => document.getElementById(id);
@@ -78,11 +78,10 @@ lit.tone({ exposure: 1.05 });
 lit.fitShadow(sun, { k: 2 });
 const SKY = { top: new THREE.Color('#5d93c9'), horizon: new THREE.Color('#bcd6e8'), stormTop: new THREE.Color('#5d6670'), stormHor: new THREE.Color('#9aa4ac') };
 const skyU = { uTop: { value: SKY.top.clone() }, uHor: { value: SKY.horizon.clone() } };
-const skyDraw = { ...lightingUniforms(), uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() } };
 const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), new THREE.ShaderMaterial({
-  uniforms: skyDraw, side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
   vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: 'uniform vec3 uTop; uniform vec3 uHor; varying vec3 vD; void main(){ float y = max(vD.y, 0.0); gl_FragColor = vec4(mix(uHor, uTop, pow(y, 0.6)), 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',
+  fragmentShader: 'uniform vec3 uTop; uniform vec3 uHor; varying vec3 vD; void main(){ float y = max(vD.y, 0.0); gl_FragColor = vec4(mix(uHor, uTop, pow(y, 0.6)), 1.0); }',
 }));
 sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
 // T3: the shared stage (its own sky kept: the water reflects it) — soft environment light, Reset view, stats pill,
@@ -320,8 +319,6 @@ function frame(now) {
   wx.update(dt, { camera, weather: null, kind: rain >= 1 ? 'storm' : rain > 0 ? 'rain' : 'clear', rain });
   const gloom = wx.numbers.gloom || 0;
   skyU.uTop.value.copy(SKY.top).lerp(SKY.stormTop, gloom); skyU.uHor.value.copy(SKY.horizon).lerp(SKY.stormHor, gloom);
-  // (the dome's colours as they showed before the round: its numbers read as screen colours, through the tone curve)
-  for (const k of ['uTop', 'uHor']) { const v = skyU[k].value; lit.unTone(skyDraw[k].value.setRGB(v.r, v.g, v.b, THREE.SRGBColorSpace), skyDraw[k].value); }
   scene.fog.color.copy(skyU.uHor.value); sun.intensity = 2.7 * (1 - gloom * 0.7); hemi.intensity = 1.25 * (1 - gloom * 0.3);
   skyNow.copy(skyU.uHor.value).lerp(_c.copy(skyU.uTop.value), 0.3);
   view.update(dt, { t: clock, rain: wx.numbers.rain || 0, wind: WIND[state.wind][2], sky: skyNow, pixelScale: stage.clientHeight * renderer.getPixelRatio() / (2 * Math.tan(camera.fov * Math.PI / 360)) });

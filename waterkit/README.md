@@ -193,6 +193,7 @@ vertex])` — use `gridWater(grid)` to get shore distance and downhill flow from
 
 ## History
 
+- **2026-12-27 Lighting round** — on the shared lighting (`shared/lighting.js`): AgX look instead of ACES (the drawn sky and the far horizon fog as before); the sun shadow's bias from its texel size (k 2 for reeds and leaves); **Ambient shade** (GTAO; on for High on a desktop) and **Low mist** in ☰. Frame time 1.2 → 1.3–1.9 ms over two runs (desktop, ambient shade on); phone 1.2 → 1.2 ms. Pictures: `shots/lighting/`.
 - **T4 (2026-12-15, tools overhaul)** — the review valley moved to `js/valley.js` (pure, shared with the tests); `js/banks.js` plans the banks (pure): the Biome Kit's `planRiverBank` (lowland style) on the river, reed / cattail beds 0.05-0.55 m deep and boulders round the lake and pond, willows by the water, copses of oak / beech / pine / birch at 18-27 m, a House Kit water mill (landmark `mill`, wheel on the river side) and a wood jetty (`describeBridge` alone — `build()` lays a road on from a loose bridge end); drawn with `buildProps`, `makeForest`, `createHouseKit`. `checkBanks` = 0 problems on 5 seeds (`tests/banks.test.mjs`). `?banks=0` = the bare valley. Phone-size frame (uncapped median): 0.7 → 1.5 ms; 43 → ~150 draws.
 
 ## Weak spots

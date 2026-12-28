@@ -137,7 +137,6 @@ export function adoptStage(o = {}) {
       fragmentShader: `uniform vec3 uTop; uniform vec3 uHorizon; uniform vec3 uBottom; varying vec3 vDir;
         void main(){ float h = vDir.y; vec3 c = h > 0.0 ? mix(uHorizon, uTop, pow(clamp(h, 0.0, 1.0), 0.55)) : mix(uHorizon, uBottom, clamp(-h * 4.0, 0.0, 1.0));
           gl_FragColor = vec4(c, 1.0);
-          #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
     });
@@ -152,11 +151,6 @@ export function adoptStage(o = {}) {
       const fog = s.fog?.color || bg;
       top.copy(bg).getHSL(hsl); top.setHSL(hsl.h, Math.min(1, hsl.s * 1.15), hsl.l * 0.82);
       u.uTop.value.copy(top); u.uHorizon.value.copy(fog).lerp(bg, 0.15); u.uBottom.value.copy(fog);
-      // a page on the shared lighting (shared/lighting.js): the dome is tone mapped like everything else, so its horizon
-      // is exactly the fog the far ground fades into (the page sets its fog / background through lit.unTone to keep the
-      // colours it painted), and it looks the same with or without the AO pass
-      const L = r.sharedLighting;
-      if (L && !mat.toneMapped) { Object.assign(u, L.uniforms()); mat.toneMapped = true; mat.needsUpdate = true; }
     };
     dome.userData.toolStage = true;
     scene.add(dome);

@@ -8,7 +8,7 @@
 //   view.setAO(on) · view.setMist(on)   ambient shade (GTAO) and the valley mist — the shared lighting (shared/lighting.js:
 //   AgX + look, shadow bias from the texel size, cascaded sun shadows, GTAO, height fog), 2026-12-27
 import * as THREE from 'three';
-import { createLighting, lightingUniforms } from '../../../../shared/lighting.js';
+import { createLighting } from '../../../../shared/lighting.js';
 
 const VALLEY = 124;          // the Willamette's level through town (m): the mist lies below the buttes
 
@@ -34,7 +34,7 @@ export function createView(canvas, { antialias = true, pixelRatio = 1.5 } = {}) 
   let mist = true;
 
   // ---------------------------------------------------------------- sky: a gradient dome with the sun, a few clouds, stars
-  const skyU = { ...lightingUniforms(), top: { value: new THREE.Color('#4f86c6') }, mid: { value: new THREE.Color('#a9c9e6') }, low: { value: new THREE.Color('#e3e8e6') }, sunDir: { value: new THREE.Vector3(0.4, 0.6, 0.3) }, sunCol: { value: new THREE.Color('#fff2d0') }, stars: { value: 0 }, cloud: { value: new THREE.Color('#ffffff') }, time: { value: 0 } };
+  const skyU = { top: { value: new THREE.Color('#4f86c6') }, mid: { value: new THREE.Color('#a9c9e6') }, low: { value: new THREE.Color('#e3e8e6') }, sunDir: { value: new THREE.Vector3(0.4, 0.6, 0.3) }, sunCol: { value: new THREE.Color('#fff2d0') }, stars: { value: 0 }, cloud: { value: new THREE.Color('#ffffff') }, time: { value: 0 } };
   const sky = new THREE.Mesh(new THREE.SphereGeometry(7000, 32, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyU,
     vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position.z = gl_Position.w; }',
@@ -47,7 +47,6 @@ export function createView(canvas, { antialias = true, pixelRatio = 1.5 } = {}) 
         if (y > 0.02) { vec2 q = d.xz / (y + 0.12) * 1.6 + vec2(time * 0.004, 0.0); float cl = n2(q) * 0.55 + n2(q * 2.3) * 0.3 + n2(q * 5.1) * 0.15; cl = smoothstep(0.55, 0.82, cl) * smoothstep(0.02, 0.25, y); c = mix(c, cloud, cl * 0.75); }
         if (stars > 0.0 && y > 0.05) { vec3 q = floor(d * 460.0); float st = step(0.9968, h(q)); c += vec3(st) * stars * 0.9; }
         gl_FragColor = vec4(c, 1.0);
-#include <tonemapping_fragment>
 #include <colorspace_fragment>
       }`,
   }));
@@ -78,8 +77,6 @@ export function createView(canvas, { antialias = true, pixelRatio = 1.5 } = {}) 
     skyU.sunCol.value.set('#fff2d0').lerp(C('#ff8a40'), dusk);
     skyU.stars.value = Math.max(0, (1 - day) - 0.3);
     renderer.toneMappingExposure = 1.0 + (1 - day) * 0.2;
-    // the sky is painted as it should SHOW: its colours turned back through the tone curve (and the horizon haze with it)
-    for (const k of ['top', 'mid', 'low', 'cloud', 'sunCol']) lit.unTone(skyU[k].value, skyU[k].value);
     scene.fog.color.copy(skyU.low.value);
     // mist along the river and in the low streets: thickest at dawn and dusk, a light haze by day, the buttes above it
     if (mist) lit.fog({ density: 0.00018 + dusk * 0.0004 + (1 - day) * 0.00018, falloff: 1 / 24, base: VALLEY, max: 0.55, tint: 0.35 + 0.65 * day - dusk * 0.15 }); else lit.fog(null);

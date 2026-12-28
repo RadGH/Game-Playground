@@ -15,11 +15,11 @@ Research and lead decisions: `D:\playground\agent\dighaul-checklist.md`. This is
 
 ## 1. The game in short
 
-You drive a digging machine down from HQ. Running into rock drills it out. Every broken ore tile drops its ore as lumps (3 to 6) that fall, heap at 45°, roll off each other and spill over edges. Lumps are worth nothing where they lie. You build a rig (belts, bucket lifts, chutes, hoppers, decks, later sorters, splitters and tubes) that carries them to the intake at HQ on the surface. HQ pays for every lump that arrives, keeps it in stock for upgrades, and grows as you build it up. Five layers down, each with its own hauling problem, to the starglass at the bottom.
+You drive a digging machine down from HQ. Running into rock drills it out. Every broken ore tile drops its ore as lumps (3 to 6) that fall, heap at 45°, roll off each other and spill over edges. Lumps are worth nothing where they lie. You build a rig (belts, bucket lifts, chutes, hoppers, platforms, later sorters, splitters and tubes) that carries them to the intake at HQ on the surface. HQ pays for every lump that arrives, keeps it in stock for upgrades, and grows as you build it up. Five layers down, each with its own hauling problem, to the starglass at the bottom.
 
 ## 2. The machine
 
-- Moves a tile at a time (drawn smoothly between tiles). Sideways and down are free; up needs a climbing rail in the tile, or the thrusters (the base machine can hop one tile and hang for a moment, so it can always climb a one-tile step).
+- Moves a tile at a time (drawn smoothly between tiles). Sideways and down are free; up needs a ladder in the tile, or the thrusters (the base machine can hop one tile and hang for a moment, so it can always climb a one-tile step).
 - Running into rock drills it. Three drill heads: Auger (soil, clay, gravel), Breaker (stone, shale, bluestone), Cutter (basalt, hot rock, crystal rock: nothing else cuts these). The wrong head is slow. A button swaps heads; a later upgrade swaps them for you.
 - Blast charges (an upgrade) clear a block of tiles at once and wreck any rig in the blast.
 - Heat in hot rock: a heat bar; at full the drill stops until the machine cools. Cooling upgrades.
@@ -33,7 +33,7 @@ You drive a digging machine down from HQ. Running into rock drills it out. Every
 
 ## 4. The rig (hauling is the game)
 
-Every piece is one tile, placed in an open tile inside the signal. Pieces cost credits; taking one down gives back half.
+Every piece is one tile, placed in an open tile inside the signal. Pieces cost credits; taking one down gives back the whole price (owner report #336, R1; it was half).
 
 | Piece | What it does | Limit |
 |---|---|---|
@@ -41,8 +41,8 @@ Every piece is one tile, placed in an open tile inside the signal. Pieces cost c
 | Bucket lift | A run of lift tiles in one column. The bottom tile is the boot (open: lumps go in from the sides), the top tile tips into the tile beside it. | One lump a bucket, 2 tiles a second, **at most 6 tiles tall** (upgrades: bigger buckets, faster, taller). A taller stack splits into separate lifts, so going up a long way needs transfer points. Stops while its top is blocked. Cannot lift heavy lumps until Heavy buckets. |
 | Chute | A slope: lumps slide down and sideways for free. Catches spills. | Only downhill. |
 | Hopper | Catches what falls in, holds 12, lets lumps out of the bottom at a set rate (hold / slow / fast). | Overflows over its sides when full. |
-| Deck | A thin floor for the machine and for lumps. Bridges holes, keeps lumps off mud. | |
-| Climbing rail | The machine climbs it. | |
+| Platform (id `deck`) | A thin floor across the TOP of its tile, flush with the ground (report #340): a crossing over a shaft, a bridge, a floor clay cannot reach. Down drops through it. | |
+| Ladder (id `rail`) | The machine climbs it. | |
 | Lamp | Light. | |
 | Relay | Extends the signal. Must itself stand inside the signal. | Range by upgrade. |
 | Sorter (unlock) | A belt with a trapdoor: the kinds you tick drop through, the rest ride on. Rubble by default. | |
@@ -51,7 +51,7 @@ Every piece is one tile, placed in an open tile inside the signal. Pieces cost c
 
 **Why these rules** (the reviewers' complaints about the old game were: too easy, no penalty for moving the rig, one shaft with a moving platform does everything, strip-mining skips the rigging):
 
-1. **Half back on removal.** You cannot carry one small rig round with you; a line is an investment in a place.
+1. ~~Half back on removal.~~ Owner report #336 (R1): removal returns 100%. Moving a line costs only the time to rebuild it.
 2. **Throughput.** A lift carries 2 lumps a second, a belt about 5; drilling drops 10 a second. Lines back up and spill, so hoppers, second lifts and upgrades matter.
 3. **Lift height.** Six tiles a lift: a deep line is a zigzag of transfers, each one a place where spills happen.
 4. **Signal.** The machine cannot drive, and nothing runs, outside the signal from HQ and its relays. Going deeper means building relays, and losing one stops everything beyond it.
@@ -68,9 +68,9 @@ Not used, and why: power as a separate network (one network, the signal, is enou
 |---|---|---|---|---|---|
 | The Loam | 0-21 | soil, stone | coal, copper | The basics: the first belt, the first lift, the lift's height limit, the first relay. | warm brown, day sounds, a low open drone |
 | The Gravel Beds | 22-47 | shale, gravel, stone | copper, iron, quartz | Gravel falls when undercut and buries a line in rubble. Sorters, a dump. Needs the Breaker. | grey-blue, dripping cave air |
-| The Wet Clay | 48-75 | clay, bluestone | iron, quartz, silver | Lumps left on a clay floor sink and are lost in 20 s. Rig first, then dig: decks, chutes, hoppers under the ore. | green-ochre, wet |
-| The Hot Rock | 76-103 | basalt, hot rock | silver, gold, lodestone, ruby | Belts burn out near hot rock; the machine overheats. Chutes, decks and tubes do not burn. Heavy lodestone. Needs the Cutter. | black and orange glow |
-| The Hollows | 104-135 | crystal rock, great caves | gold, lodestone, ruby, starglass | Open caverns: ore falls into pits, floors are far apart. Thrusters, decks, long chutes. Starglass at the very bottom. | teal crystal light |
+| The Wet Clay | 48-75 | clay, bluestone | iron, quartz, silver | Lumps left on a clay floor sink and are lost in 20 s. Rig first, then dig: platforms, chutes, hoppers under the ore. | green-ochre, wet |
+| The Hot Rock | 76-103 | basalt, hot rock | silver, gold, lodestone, ruby | Belts burn out near hot rock; the machine overheats. Chutes, platforms and tubes do not burn. Heavy lodestone. Needs the Cutter. | black and orange glow |
+| The Hollows | 104-135 | crystal rock, great caves | gold, lodestone, ruby, starglass | Open caverns: ore falls into pits, floors are far apart. Thrusters, platforms, long chutes. Starglass at the very bottom. | teal crystal light |
 
 Deep goal: bring home 30 starglass and build HQ up to its last stage.
 
@@ -78,10 +78,13 @@ Deep goal: bring home 30 starglass and build HQ up to its last stage.
 
 - Every delivered lump pays its price in credits and goes into HQ's stock of that kind. Pieces cost credits. Upgrades cost credits and stock.
 - HQ has six stages (Field station → Depot → Works → Foundry → Deep command → Crown station), each drawn bigger on the surface; a stage opens the next tier of upgrades.
-- Upgrades (25 lines, 50 steps) in three branches. Machine: drill motor, Breaker head, Cutter head, auto head, tracks, thrusters, plough blade, blast charges, cooling, headlamp, scanner. Rig: belt drives, lift motors, bigger buckets, taller lifts, heavy buckets, steel belts, deep hoppers, careful salvage, and the sorter, splitter and tube. Range: HQ aerial, relay power, better prices.
+- Upgrades (23 lines, 44 steps since R1; 25 at R0) in three branches. Machine: drill motor, Breaker head, Cutter head, auto head, tracks, thrusters, plough blade, blast charges, cooling, headlamp, scanner. Rig: belt drives, lift motors, bigger buckets, taller lifts, heavy buckets, steel belts, deep hoppers, and the sorter, splitter and tube. Range: HQ aerial, relay power, better prices.
 - Upgrades that change how you play: thrusters (rails stop being needed for short climbs), plough (push heaps to a belt), charges, auto head, sorter / splitter / tube, taller lifts.
 
 ## 7. Controls
+
+R1 (reports #337-#341): building and driving are one mode. The build bar never stops the machine: on a phone the stick and the head / charge buttons sit above the bar, a tap on the picture places (taken at the tile under the finger as it landed), the stick's finger is not on the picture so it never places. **Lay as I drive** (bar button; L; controller L3) lays the picked piece along the machine's path (pieces.json `lay` / `under`). A drag that starts on a piece of the same kind keeps the bar's direction and turns every piece it crosses (free); one that starts elsewhere takes the drag's way. Each piece in the bar has an info button (I; R3) that opens its card.
+
 
 - Touch: a stick drives; buttons for Build, Head, Charge. In Build: a tray of pieces; tap a tile to place, drag to lay a run (belts take the drag's direction, lifts go up), Flip, Remove, Move (pan with one finger), two fingers pan and zoom. A ghost shows the price and why a place is refused.
 - Keys and mouse: WASD / arrows drive, B build, R flip, X remove, Q head, F charge, H HQ, M map, wheel zoom.

@@ -1,0 +1,161 @@
+{
+ "checks": [
+  {
+   "ok": true,
+   "what": "phone: Ladder is right after the bucket lift (belt, lift, rail, deck, chute, hopper, relay, lamp, sorter, splitter, tube) (#339)"
+  },
+  {
+   "ok": true,
+   "what": "phone: the pieces are called Ladder and Platform (#339, #341)"
+  },
+  {
+   "ok": true,
+   "what": "phone: Lay as I drive is offered for the ladder"
+  },
+  {
+   "ok": true,
+   "what": "phone: tapping it switches it on"
+  },
+  {
+   "ok": true,
+   "what": "phone: the stick shows with the build bar open, just above it"
+  },
+  {
+   "ok": true,
+   "what": "phone: the stick is still held after the other finger's tap ({\"x\":0,\"y\":1,\"drilling\":true,\"mode\":\"idle\"})"
+  },
+  {
+   "ok": true,
+   "what": "phone: with the bar open the stick drove the machine down (7 → 9 → 13)"
+  },
+  {
+   "ok": true,
+   "what": "phone: a second finger's tap placed a ladder beside the shaft (row 7) while the first held the stick"
+  },
+  {
+   "ok": true,
+   "what": "phone: Lay as I drive put a ladder in every tile of the shaft it dug (6)"
+  },
+  {
+   "ok": true,
+   "what": "phone: and the machine climbed straight back up it"
+  },
+  {
+   "ok": true,
+   "what": "phone: dragging leftwards over them turned every belt right (1 1 1 1 1 1) and the bar still says \"Runs right\" (#338)"
+  },
+  {
+   "ok": true,
+   "what": "phone: turning them cost nothing (1940 → 1940)"
+  },
+  {
+   "ok": true,
+   "what": "phone: the info button opens the platform's card: what it does, 4 numbers, how it joins up"
+  },
+  {
+   "ok": true,
+   "what": "phone: the card sits clear above the build bar"
+  },
+  {
+   "ok": true,
+   "what": "phone: looking at the card did not pick the piece"
+  },
+  {
+   "ok": true,
+   "what": "phone: the card's Pick button picks the platform"
+  },
+  {
+   "ok": true,
+   "what": "phone: the machine drove over the platform at ground level (now at 11, 7)"
+  },
+  {
+   "ok": true,
+   "what": "phone: the belt against the lift's side fed it (5 riding up after 2 s, 0 left on the belt after 10 s)"
+  },
+  {
+   "ok": true,
+   "what": "phone: no sideways scroll"
+  },
+  {
+   "ok": true,
+   "what": "desktop: Ladder is right after the bucket lift (belt, lift, rail, deck, chute, hopper, relay, lamp, sorter, splitter, tube) (#339)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: the pieces are called Ladder and Platform (#339, #341)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: Lay as I drive is offered for the ladder"
+  },
+  {
+   "ok": true,
+   "what": "desktop: L switches it on"
+  },
+  {
+   "ok": true,
+   "what": "desktop: S drove down with the bar open (7 → 10)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: a click placed a ladder with the bar open"
+  },
+  {
+   "ok": true,
+   "what": "desktop: Lay as I drive put a ladder in every tile of the shaft it dug (3)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: and the machine climbed straight back up it"
+  },
+  {
+   "ok": true,
+   "what": "desktop: L switches it off again"
+  },
+  {
+   "ok": true,
+   "what": "desktop: dragging leftwards over them turned every belt right (1 1 1 1 1 1) and the bar still says \"Runs right\" (#338)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: turning them cost nothing (1946 → 1946)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: the info button opens the platform's card: what it does, 4 numbers, how it joins up"
+  },
+  {
+   "ok": true,
+   "what": "desktop: the card sits clear above the build bar"
+  },
+  {
+   "ok": true,
+   "what": "desktop: looking at the card did not pick the piece"
+  },
+  {
+   "ok": true,
+   "what": "desktop: the card's Pick button picks the platform"
+  },
+  {
+   "ok": true,
+   "what": "desktop: I opens the picked piece's card"
+  },
+  {
+   "ok": true,
+   "what": "desktop: the machine drove over the platform at ground level (now at 11, 7)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: the belt against the lift's side fed it (5 riding up after 2 s, 0 left on the belt after 10 s)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: no sideways scroll"
+  },
+  {
+   "ok": true,
+   "what": "no errors on the page (0)"
+  }
+ ],
+ "errors": []
+}

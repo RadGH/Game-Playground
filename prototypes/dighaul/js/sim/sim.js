@@ -1,6 +1,8 @@
 // Dig and Haul: the simulation. Pure and fixed-step (30 a second, seeded): node tests and the page run the same code.
 //   const sim = createSim({ data: { materials, pieces, upgrades }, tuning, seed, save })
 //   sim.setInput(ix, iy); const events = sim.step(); sim.act('place', 'belt', cell, 1); sim.serialize()
+//   sim.act('lay', 'belt', 1): Lay as I drive. Every tile the machine leaves or reaches gets the piece (report #337);
+//   pieces.json says which moves lay it (lay: h / v / any) and whether it goes under the machine (under: platforms).
 // This file: the state, the machine (a tile at a time, drilling, hop and thrust, heat, charges), the lumps (fall, heap,
 // roll, sink in mud) and saving. rig.js: every piece. hq.js: money, stock, upgrades.
 // There is no bag and nothing is ever carried: a lump moves only by gravity, by the rig, or pushed by the plough.
@@ -70,7 +72,7 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
         if (chute || fb === F.slip || lk[b]) {
           // on a lump or a slope: roll off sideways and down (a chute only its own way; a heap either, a little slowly)
           let moved = false;
-          if (chute) { const s = i + chute; if (free(s)) { if (free(s + SW)) moveLump(i, s + SW, chute, 1); else moveLump(i, s, chute, 0); moved = true; } }
+          if (chute) { const s = i + chute; if (free(s)) { if (free(s + SW)) moveLump(i, s + SW, chute, 1); else moveLump(i, s, chute, 0); moved = true; } else if (sx % SUB === (chute > 0 ? SUB - 1 : 0) && rig.feedAt(s, lk[i])) { X.dropLump(i); moved = true; } }
           else if (fb === F.slip || hash2(i, t, 3) < 0.6) {
             const d0 = hash2(sx, t >> 1, sy) < 0.5 ? 1 : -1;
             for (const d of [d0, -d0]) { const s = i + d; if (free(s) && free(s + SW)) { moveLump(i, s + SW, d, 1); moved = true; break; } }
@@ -130,12 +132,24 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
     if (y + 1 >= H) return true;
     const c = y * W + x; if (S.tile[c + W]) return true;
     if (S.back[c] & BACK.rail) return true;
-    const p = S.piece[c]; if (p === P.belt || p === P.deck || p === P.sorter || p === P.splitter) return true;
-    const pb = S.piece[c + W]; return pb === P.lift || pb === P.hopper || pb === P.tube;
+    const p = S.piece[c]; if (p === P.belt || p === P.sorter || p === P.splitter) return true;
+    const pb = S.piece[c + W]; return pb === P.lift || pb === P.hopper || pb === P.tube || pb === P.deck;   // (a platform is the top of the tile under)
   }
   X.footing = footing;
   const canEnter = (x, y) => { if (x < 1 || x >= W - 1 || y < 0 || y >= H) return false; const c = y * W + x; return !S.tile[c] && !isIntake(c) && !!S.sig[c]; };
-  function startMove(dx, dy, mode) { m.fx = m.x; m.fy = m.y; m.x += dx; m.y += dy; m.p = 0; m.mode = mode; if (dx) m.dx = dx; m.dig = 0; m.digC = -1; }
+  function startMove(dx, dy, mode) { m.fx = m.x; m.fy = m.y; m.x += dx; m.y += dy; m.p = 0; m.mode = mode; if (dx) m.dx = dx; m.dig = 0; m.digC = -1; layAt(m.fx, m.fy, dx, dy); }
+  /** Lay as I drive: the piece goes into a tile the machine passes, when the move suits it (ladders and lifts up and
+   *  down, belts, chutes and platforms sideways, tubes any way). A tile already holding it is left (a belt pointing
+   *  the other way is turned, free); a tile it cannot go in is skipped. Short of credits it says so. */
+  function layAt(x, y, dx, dy) {
+    const L = S.lay; if (!L) return;
+    const def = D.piece[L.key]; if (!def || !def.run) return;
+    const how = def.lay || 'any'; if ((how === 'h' && !dx) || (how === 'v' && !dy)) return;
+    const ty = def.under ? y + 1 : y; if (ty < 0 || ty >= H) return;
+    const c = ty * W + x, r = rig.canPlace(L.key, c, L.dir);
+    if (r.ok) { rig.place(L.key, c, L.dir); return; }
+    if (/^Needs \d+ credits/.test(r.why)) note('laypoor', { key: L.key, cost: r.cost });
+  }
   /** The blade as it enters each third of the next tile: a row of lumps touching it is pushed along, if there is room. */
   function plough(third) {
     const cap = K.val('plough'), d = m.x - m.fx, sx = m.x * SUB + (d > 0 ? third : SUB - 1 - third);
@@ -149,6 +163,7 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
   function arrive(fell) {
     reveal(m.x, m.y, K.val('scanner'));
     if (m.y - G + 1 > S.stats.deepest) S.stats.deepest = m.y - G + 1;
+    layAt(m.x, m.y, m.x - m.fx, m.y - m.fy);
     if (fell && footing(m.x, m.y)) { emit('land', { n: m.falls }); m.falls = 0; }
   }
   /** Drill the rock at a tile next to the machine. True when the tile took the machine's turn (drilling or refused). */
@@ -226,6 +241,7 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
       case 'place': return rig.place(a, b, c);
       case 'remove': return rig.remove(a);
       case 'flip': return rig.flip(a);
+      case 'lay': { const def = a && D.piece[a]; S.lay = def && def.run && K.unlocked(a) ? { key: a, dir: b ?? 1 } : null; if (S.lay) layAt(m.x, m.y, 1, 1); return !!S.lay; }
       case 'hopper': return rig.setHopper(a, b);
       case 'sorter': return rig.setSorter(a, b);
       case 'head': {
@@ -252,7 +268,7 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
   // ---------------------------------------------------------------- saving
   function serialize() {
     const lumps = []; for (let i = 0; i < NS; i++) if (lk[i]) lumps.push(i, lk[i]);
-    return { v: 1, seed: S.seed, tick: S.tick, tile: packBytes(S.tile), ore: packBytes(S.ore), rich: packBytes(S.rich), back: packBytes(S.back), seen: packBytes(S.seen),
+    return { v: 2, seed: S.seed, tick: S.tick, tile: packBytes(S.tile), ore: packBytes(S.ore), rich: packBytes(S.rich), back: packBytes(S.back), seen: packBytes(S.seen),
       objs: [...S.objs.values()].map(o => { const q = JSON.parse(JSON.stringify(o)); delete q.moved; return q; }), lifts: S.lifts.map(l => ({ boot: l.boot, len: l.len, ph: l.ph, b: l.b })), lumps,
       m: { ...m }, hq: JSON.parse(JSON.stringify(S.hq)), stats: { ...S.stats }, falls: S.falls.map(f => ({ ...f })), charges: S.charges.map(f => ({ ...f })) };
   }
@@ -261,7 +277,14 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
     unpackBytes(g.tile, S.tile); unpackBytes(g.ore, S.ore); unpackBytes(g.rich, S.rich); unpackBytes(g.back, S.back); unpackBytes(g.seen, S.seen);
     Object.assign(m, g.m); S.hq = X.S.hq = { level: g.hq.level | 0 || 1, credits: +g.hq.credits || 0, stock: { ...g.hq.stock }, got: { ...g.hq.got }, up: { ...g.hq.up } };
     Object.assign(S.stats, g.stats); S.falls = (g.falls || []).map(f => ({ ...f })); S.charges = (g.charges || []).map(f => ({ ...f }));
-    for (const o of g.objs || []) { const q = { ...o }; delete q.moved; S.objs.set(q.c, q); S.piece[q.c] = q.id; }
+    const objs = (g.objs || []).map(o => { const q = { ...o }; delete q.moved; return q; });
+    if (!(g.v >= 2)) {
+      // saves from before platforms sat on the top of their tile (report #340): a deck was a floor across the bottom
+      // of its tile, so it moves down one tile to stay the same floor; with no open tile there, its price comes back
+      const taken = new Set(objs.filter(o => o.id !== P.deck).map(o => o.c));
+      for (const o of objs.filter(q => q.id === P.deck).sort((a, b) => b.c - a.c)) { const to = o.c + W; if (to < N && !S.tile[to] && !taken.has(to) && !isIntake(to)) o.c = to; else { o.gone = true; S.hq.credits += D.piece.deck.cost; } if (!o.gone) taken.add(o.c); }
+    }
+    for (const q of objs) { if (q.gone) continue; S.objs.set(q.c, q); S.piece[q.c] = q.id; }
     rig.rebuild(g.lifts || []);
     for (let n = 0; n < (g.lumps || []).length; n += 2) { const i = g.lumps[n]; if (i >= 0 && i < NS && !lk[i] && flag[i] !== F.solid && flag[i] !== F.slip) { lk[i] = g.lumps[n + 1]; lv[i] = i & 3; S.lumps++; } }
   }

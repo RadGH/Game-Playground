@@ -1,18 +1,21 @@
 // Dig and Haul input: one table per device (lessons rule 34: every key has one owner).
-//   Touch: the stick drives and drills; Build / Head / Charge buttons; tap a tile to see what it is. In Build: tap a
-//     tile to place, drag to lay a run, two fingers (or Move) to pan and zoom.
+//   Touch: the stick drives and drills; Build / Head / Charge buttons; tap a tile to see what it is. In Build the stick
+//     stays: tap a tile to place, drag to lay a run, two fingers (or Move) to pan and zoom; the stick's own finger never
+//     places (it is not on the picture), so placing and driving work at once.
 //   Keys + mouse: WASD / arrows drive, B build, R flip, X remove, Q head, F charge, H HQ, M map, C back to the machine,
-//     + - zoom, 1-9 pick a piece, Esc back / menu; click or drag to place, right-drag to look round, the wheel zooms.
+//     + - zoom, 1-9 pick a piece, L lay as I drive, I about the picked piece, Esc back / menu; click or drag to place, right-drag to look round, the wheel zooms.
 //   Controller: left stick or d-pad drives, Y build, A place (HQ when driving), X remove (head when driving), B back,
-//     LB / RB the piece before / after (zoom when driving), right stick the build cursor, RT charge, Select map, Start menu.
+//     LB / RB the piece before / after (zoom when driving), right stick the build cursor, RT charge, Select map, Start menu,
+//     L3 (left stick press) lay as I drive, R3 about the picked piece.
+//   The build bar never stops the machine (report #337): with it open the stick, keys and controller still drive and drill.
 export const KEYS = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down',
   KeyB: 'build', KeyR: 'flip', KeyX: 'removeTool', KeyQ: 'head', KeyF: 'charge', KeyH: 'hq', KeyM: 'map', KeyC: 'centre', Equal: 'zoomin', NumpadAdd: 'zoomin', Minus: 'zoomout', NumpadSubtract: 'zoomout', Escape: 'back',
-  Digit1: 'pick1', Digit2: 'pick2', Digit3: 'pick3', Digit4: 'pick4', Digit5: 'pick5', Digit6: 'pick6', Digit7: 'pick7', Digit8: 'pick8', Digit9: 'pick9' };
+  Digit1: 'pick1', Digit2: 'pick2', Digit3: 'pick3', Digit4: 'pick4', Digit5: 'pick5', Digit6: 'pick6', Digit7: 'pick7', Digit8: 'pick8', Digit9: 'pick9', KeyL: 'lay', KeyI: 'info' };
 export const MOVES = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
-export const PAD = { 0: 'padA', 1: 'back', 2: 'padX', 3: 'build', 4: 'padLB', 5: 'padRB', 7: 'charge', 8: 'map', 9: 'menu' };
+export const PAD = { 0: 'padA', 1: 'back', 2: 'padX', 3: 'build', 4: 'padLB', 5: 'padRB', 7: 'charge', 8: 'map', 9: 'menu', 10: 'lay', 11: 'info' };
 export const HINTS = {
-  keys: { build: 'B', flip: 'R', removeTool: 'X', head: 'Q', charge: 'F', hq: 'H', map: 'M', centre: 'C' },
-  pad: { build: 'Y', flip: '', removeTool: 'X', head: 'X', charge: 'RT', hq: 'A', map: 'Select', centre: '' },
+  keys: { build: 'B', flip: 'R', removeTool: 'X', head: 'Q', charge: 'F', hq: 'H', map: 'M', centre: 'C', lay: 'L', info: 'I' },
+  pad: { build: 'Y', flip: '', removeTool: 'X', head: 'X', charge: 'RT', hq: 'A', map: 'Select', centre: '', lay: 'L3', info: 'R3' },
   touch: {},
 };
 
@@ -45,7 +48,8 @@ export function createInput({ canvas, app }) {
     if (!play() || e.type !== 'pointerup') return;
     const c = app.view.cellAt(e.clientX, e.clientY), tap = p.moved <= 10;
     if (p.button === 2) { if (tap && app.build.on) app.removeAt(c); return; }
-    if (painting()) { if (stroke && !stroke.n && tap) app.buildAt(c, 'tap'); if (e.pointerType === 'touch' && performance.now() - (app.refused || 0) > 300) app.hover(-1); return; }
+    // a tap places on the tile under the finger as it landed: the view may have followed the machine since (#337)
+    if (painting()) { if (stroke && !stroke.n && tap) app.buildAt(stroke.first >= 0 ? stroke.first : c, 'tap'); if (e.pointerType === 'touch' && performance.now() - (app.refused || 0) > 300) app.hover(-1); return; }
     if (tap) app.tapCell(c);
   };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('lostpointercapture', up);

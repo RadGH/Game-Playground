@@ -31,5 +31,7 @@ const P = {
   drill: '<path d="M4 9h7v6H4zM11 8l9 4-9 4zM14 9.5v5M17 11v2"/>',
   winch: '<path d="M12 3v6M8 9h8v4H8zM12 13v3M9 19a3 3 0 006 0"/>',
   up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  trail: '<path d="M3 18h3M9 18h3M15 18h3"/><path d="M14 6h6v7h-6zM14 9h-3l-2 2v2h5"/><circle cx="12" cy="15" r=".6"/><circle cx="18" cy="15" r=".6"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.3"/>',
 };
 export const icon = (name, size = 20) => `<svg class="dh-ico" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[name] || ''}</svg>`;

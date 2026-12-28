@@ -186,7 +186,7 @@ export function createView(canvas, { D, reserve = () => ({ top: 0, bottom: 0 }) 
       if (beltish(id)) { const dead = !S.sig[c]; draw.belt(ctx, x, y, { dir: ob.dir, phase: dead || ob.burnt ? 0 : beltPhase, endL: !beltish(S.piece[c - 1]), endR: !beltish(S.piece[c + 1]), burnt: ob.burnt, dead }); if (id !== P.belt) draw.sorterBox(ctx, x, y, ob); if (S.hot[c] && !steel && !ob.burnt && Math.sin(t * 9 + x) > 0.3) { ctx.fillStyle = 'rgba(255,120,30,.8)'; ctx.fillRect(x + 0.1, y + 0.66, 0.8, 0.03); } }
       else if (id === P.deck) draw.deck(ctx, x, y);
       else if (id === P.chute) draw.chute(ctx, x, y, ob);
-      else if (id === P.lift) draw.liftFrame(ctx, x, y, { boot: ob.boot, head: S.piece[c - W] !== P.lift, dir: liftDir(c) });
+      else if (id === P.lift) { const head = S.piece[c - W] !== P.lift; draw.liftFrame(ctx, x, y, { boot: ob.boot, head, dir: liftDir(c) }); if (!ob.boot && !head) for (const sd of [-1, 1]) if (feeds(c + sd, -sd)) draw.liftMouth(ctx, x, y, sd); }
       else if (id === P.relay) draw.relay(ctx, x, y, ob);
     });
     // lumps
@@ -271,6 +271,8 @@ export function createView(canvas, { D, reserve = () => ({ top: 0, bottom: 0 }) 
     for (let n = V.floats.length - 1; n >= 0; n--) { const f = V.floats[n]; f.life += dt; if (f.life > 1.3) { V.floats.splice(n, 1); continue; } const a = Math.min(1, (1.3 - f.life) * 2.5), yy = f.y - f.life * 0.9; ctx.globalAlpha = a; ctx.lineWidth = 0.09; ctx.strokeStyle = 'rgba(10,8,6,.85)'; ctx.strokeText(f.text, f.x, yy); ctx.fillStyle = f.col; ctx.fillText(f.text, f.x, yy); }
     ctx.globalAlpha = 1;
   };
+  /** Does the piece in tile c deliver into its neighbour on side `to` (1 right, -1 left)? */
+  const feeds = (c, to) => { const o = S.objs.get(c); if (!o) return false; if (o.id === P.belt || o.id === P.sorter || o.id === P.splitter || o.id === P.chute) return o.dir === to; if (o.id === P.tube) return o.dir === (to > 0 ? 0 : 2); return false; };
   const liftDir = c => { let b = c; while (S.piece[b + W] === P.lift && !S.objs.get(b).boot) b += W; return S.objs.get(b)?.dir || 1; };
 
   /** One piece drawn in a tile (the ghost and the tray's pictures use it). */
@@ -291,7 +293,7 @@ export function createView(canvas, { D, reserve = () => ({ top: 0, bottom: 0 }) 
     }
   };
   const iconCanvas = fn => { const c = mk(96, 96), q = c.getContext('2d'); q.setTransform(76, 0, 0, 76, 10, 10); fn(q); return c; };
-  V.icon = key => iconCanvas(q => { V.pieceAt(q, key, 0, 0, key === 'tube' ? 0 : 1); if (key === 'belt' || key === 'sorter' || key === 'splitter') { lumpAt(q, D.lumpId.copper, 0.3, 0.52, 0.34); if (key === 'belt') lumpAt(q, D.lumpId.coal, 0.66, 0.52, 0.34); } if (key === 'lift') draw.liftRun(q, 0, 0, 1, 0.2, 1, [[D.lumpId.copper]], lumpAt, 'still', 0); if (key === 'chute') { lumpAt(q, D.lumpId.iron, 0.2, 0.2, 0.32); lumpAt(q, D.lumpId.copper, 0.55, 0.52, 0.32); } });
+  V.icon = key => iconCanvas(q => { V.pieceAt(q, key, 0, key === 'deck' ? 0.45 : 0, key === 'tube' ? 0 : 1); if (key === 'deck') { lumpAt(q, D.lumpId.copper, 0.3, 0.3, 0.32); lumpAt(q, D.lumpId.coal, 0.62, 0.3, 0.32); } if (key === 'belt' || key === 'sorter' || key === 'splitter') { lumpAt(q, D.lumpId.copper, 0.3, 0.52, 0.34); if (key === 'belt') lumpAt(q, D.lumpId.coal, 0.66, 0.52, 0.34); } if (key === 'lift') draw.liftRun(q, 0, 0, 1, 0.2, 1, [[D.lumpId.copper]], lumpAt, 'still', 0); if (key === 'chute') { lumpAt(q, D.lumpId.iron, 0.2, 0.2, 0.32); lumpAt(q, D.lumpId.copper, 0.55, 0.52, 0.32); } });
   V.lumpIcon = kind => iconCanvas(q => lumpAt(q, kind, 0.5, 0.5, 0.92));
   V.machineIcon = head => iconCanvas(q => draw.machine(q, -0.06, 0.02, { t: 0, dx: 1, ddx: 1, ddy: 0, drilling: false, head, tread: 0, thrust: false, heat: 0, plough: false }));
   /** The whole claim, small: rock by its colour, ore where it has been seen, the rig, the signal, the machine. */

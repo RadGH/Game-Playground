@@ -1,0 +1,89 @@
+{
+ "checks": [
+  {
+   "ok": true,
+   "what": "desktop: Ladder is right after the bucket lift (belt, lift, rail, deck, chute, hopper, relay, lamp, sorter, splitter, tube) (#339)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: the pieces are called Ladder and Platform (#339, #341)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: Lay as I drive is offered for the ladder"
+  },
+  {
+   "ok": true,
+   "what": "desktop: L switches it on"
+  },
+  {
+   "ok": true,
+   "what": "desktop: S drove down with the bar open (7 → 10)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: a click placed a ladder with the bar open"
+  },
+  {
+   "ok": true,
+   "what": "desktop: Lay as I drive put a ladder in every tile of the shaft it dug (3)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: and the machine climbed straight back up it"
+  },
+  {
+   "ok": true,
+   "what": "desktop: L switches it off again"
+  },
+  {
+   "ok": true,
+   "what": "desktop: dragging leftwards over them turned every belt right (1 1 1 1 1 1) and the bar still says \"Runs right\" (#338)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: turning them cost nothing (1946 → 1946)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: the info button opens the platform's card: what it does, 4 numbers, how it joins up"
+  },
+  {
+   "ok": true,
+   "what": "desktop: the card sits clear above the build bar"
+  },
+  {
+   "ok": true,
+   "what": "desktop: looking at the card did not pick the piece"
+  },
+  {
+   "ok": true,
+   "what": "desktop: the card's Pick button picks the platform"
+  },
+  {
+   "ok": true,
+   "what": "desktop: I opens the picked piece's card"
+  },
+  {
+   "ok": true,
+   "what": "desktop: the machine drove over the platform at ground level (now at 17, 7)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: standing on the platform over the shaft, it does not fall"
+  },
+  {
+   "ok": true,
+   "what": "desktop: the belt against the lift's side fed it (5 riding up after 2 s, 0 left on the belt after 10 s)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: no sideways scroll"
+  },
+  {
+   "ok": true,
+   "what": "no errors on the page (0)"
+  }
+ ],
+ "errors": []
+}

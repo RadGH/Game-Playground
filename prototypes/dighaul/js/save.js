@@ -15,8 +15,8 @@ export function cleanSettings(raw) {
   if (s.told && typeof s.told === 'object') for (const [k, v] of Object.entries(s.told)) if (v) out.told[String(k).slice(0, 24)] = 1;
   return out;
 }
-/** Is this a game the simulation can load? (it checks the rest when it loads it) */
-export function looksLikeGame(g) { return !!g && typeof g === 'object' && g.v === 1 && typeof g.tile === 'string' && !!g.m && !!g.hq && typeof g.hq.credits === 'number' && Array.isArray(g.objs); }
+/** Is this a game the simulation can load? (it checks the rest when it loads it). v2 (R1): platforms on the top of their tile; a v1 save is moved on load. */
+export function looksLikeGame(g) { return !!g && typeof g === 'object' && (g.v === 1 || g.v === 2) && typeof g.tile === 'string' && !!g.m && !!g.hq && typeof g.hq.credits === 'number' && Array.isArray(g.objs); }
 /** The lines a save shows on the title. `playedAt` is the time the GAME wrote when it saved, never "now". */
 export function describeGame(g, stageName = n => `Stage ${n}`) {
   if (!looksLikeGame(g)) return null;

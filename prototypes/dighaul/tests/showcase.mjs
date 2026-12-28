@@ -46,7 +46,7 @@ function stage(name) {
   } else if (name === 'clay') {
     const y = G + 62; see(6, y - 8, 30, y + 7); fill(7, y - 7, 29, y + 6, 'clay'); fill(9, y - 6, 12, y - 4, 'bluestone'); fill(14, y - 5, 18, y - 3, 'clay', 'silver', 5); fill(24, y + 2, 27, y + 4, 'bluestone'); fill(21, y - 6, 23, y - 5, 'clay', 'quartz', 4);
     carve(10, y - 2, 22, y); carve(23, y - 6, 24, y); carve(13, y + 1, 16, y + 3);
-    for (let x = 14; x <= 18; x++) put('deck', x, y - 2);
+    for (let x = 14; x <= 18; x++) put('deck', x, y - 1);
     put('chute', 19, y - 2, 1); put('chute', 20, y - 1, 1); for (let x = 21; x <= 22; x++) put('belt', x, y, 1);
     for (let yy = y; yy >= y - 5; yy--) put('lift', 23, yy, 1); put('hopper', 21, y - 1); put('lamp', 12, y - 2); put('lamp', 22, y - 2); put('relay', 24, y - 2);
     drop(15, y - 3, 'silver', 6); drop(16, y - 3, 'silver', 5); drop(17, y - 3, 'silver', 6); drop(18, y - 3, 'silver', 3); drop(11, y, 'silver', 5); drop(12, y, 'quartz', 4); drop(10, y, 'iron', 3);
@@ -58,7 +58,7 @@ function stage(name) {
     carve(9, y - 2, 25, y); carve(26, y - 7, 26, y);
     for (let x = 10; x <= 14; x++) put('belt', x, y, 1);
     for (let x = 15; x <= 25; x++) put('tube', x, y, 0); for (let yy = y; yy >= y - 6; yy--) put('tube', 26, yy, 3);
-    put('lamp', 23, y - 2); put('relay', 24, y - 1); put('deck', 15, y - 2); put('deck', 16, y - 2);
+    put('lamp', 23, y - 2); put('relay', 24, y - 1); put('deck', 15, y - 1); put('deck', 16, y - 1);
     S.objs.get(c(12, y)).burnt = true; S.objs.get(c(13, y)).wear = 20;
     drop(10, y - 1, 'gold', 6); drop(11, y - 1, 'lodestone', 4); drop(14, y - 1, 'gold', 5); drop(17, y - 1, 'gold', 6); drop(18, y - 1, 'ruby', 3); drop(22, y - 1, 'ruby', 4);
     at(20, y - 1, 2, -1); S.m.heat = 62; A.advance(2.5);
@@ -66,7 +66,7 @@ function stage(name) {
     const y = G + 124; see(4, y - 10, 34, y + 8); fill(5, y - 9, 33, y + 7, 'crystal');
     for (let yy = y - 7; yy <= y + 4; yy++) for (let x = 8; x <= 30; x++) { const dx = (x - 19) / 11, dy = (yy - (y - 1.5)) / 6; if (dx * dx + dy * dy < 1 + Math.sin(x * 1.7 + yy) * 0.12) carve(x, yy, x, yy); }
     fill(12, y - 8, 16, y - 7, 'crystal', 'starglass', 5); fill(22, y - 8, 25, y - 8, 'crystal', 'starglass', 4); fill(27, y - 2, 29, y, 'crystal', 'ruby', 4); fill(9, y + 1, 11, y + 3, 'crystal', 'gold', 5); fill(17, y + 4, 21, y + 5, 'crystal', 'starglass', 5);
-    for (let x = 11; x <= 20; x++) put('deck', x, y - 3); put('chute', 21, y - 3, 1); put('chute', 22, y - 2, 1); put('hopper', 23, y); for (let x = 24; x <= 26; x++) put('belt', x, y + 1, 1);
+    for (let x = 11; x <= 20; x++) put('deck', x, y - 2); put('chute', 21, y - 3, 1); put('chute', 22, y - 2, 1); put('hopper', 23, y); for (let x = 24; x <= 26; x++) put('belt', x, y + 1, 1);
     for (let yy = y + 1; yy >= y - 6; yy--) put('tube', 27, yy, 3); for (let yy = y - 3; yy >= y - 7; yy--) put('rail', 11, yy);
     put('lamp', 14, y - 4); put('lamp', 24, y - 1); put('relay', 18, y - 4);
     drop(13, y - 4, 'starglass', 6); drop(15, y - 4, 'starglass', 5); drop(19, y - 4, 'starglass', 4); drop(22, y - 3, 'starglass', 2); drop(16, y + 3, 'ruby', 5); drop(14, y + 3, 'gold', 6); drop(20, y + 3, 'starglass', 4);

@@ -211,14 +211,14 @@ test('range: a line beyond a relay stops when the relay goes, and a relay outsid
   assert.equal(sim.rig.status(cell(11, y + 3)).state, 'bad');
 });
 
-test('pieces cost credits and taking one down gives back only part', () => {
+test('pieces cost credits and taking one down gives the whole price back (#336)', () => {
   const sim = newSim(); const S = sim.S, c0 = S.hq.credits, cost = sim.D.piece.lift.cost;
   assert.ok(sim.act('place', 'lift', cell(15, HQ.y), 1)); assert.equal(S.hq.credits, c0 - cost);
   assert.equal(sim.act('remove', cell(15, HQ.y)), 'Bucket lift');
-  assert.equal(S.hq.credits, c0 - cost + Math.floor(cost * 0.5), 'half back');
+  assert.equal(S.hq.credits, c0, 'the whole price back');
+  for (const p of sim.D.pieces) { if (!sim.K.unlocked(p.key)) continue; const c = cell(14, HQ.y), before = S.hq.credits; assert.ok(sim.act('place', p.key, c, 1), p.key); sim.act('remove', c); assert.equal(S.hq.credits, before, `${p.name}: placed and taken down costs nothing`); }
+  assert.equal(sim.D.line.salvage, undefined, 'no Careful salvage upgrade any more');
   S.hq.credits = 3; assert.equal(sim.rig.canPlace('lift', cell(15, HQ.y)).ok, false);
-  S.hq.credits = 100; S.hq.up.salvage = 1; sim.act('place', 'lift', cell(15, HQ.y), 1); sim.act('remove', cell(15, HQ.y));
-  assert.equal(S.hq.credits, 100 - cost + Math.floor(cost * 0.75), 'careful salvage gives three quarters');
   assert.equal(sim.rig.canPlace('sorter', cell(15, HQ.y)).ok, false, 'a locked piece cannot be placed');
 });
 
@@ -229,10 +229,10 @@ test('gravel: digging under loose gravel brings it down as rubble, tile after ti
   assert.ok(lumpsIn(sim, 3, 30, 16, 44) >= 6 * sim.T.gravelLumps - 2);
 });
 
-test('wet clay swallows lumps left on it; a deck keeps them', () => {
+test('wet clay swallows lumps left on it; a platform in the dug-out floor keeps them', () => {
   const sim = lab({ tuning: { mudTime: 5 } }); fill(sim, 3, 45, 16, 45, 'clay'); carve(sim, 3, 44, 16, 44);
   fill(sim, 3, 44, 16, 44, 'clay'); carve(sim, 3, 43, 16, 43);
-  sim.act('place', 'deck', cell(10, 43));
+  carve(sim, 10, 44, 10, 44); sim.act('place', 'deck', cell(10, 44));
   drop(sim, 6, 42, 'silver'); drop(sim, 10, 42, 'silver');
   const evs = run(sim, 8);
   assert.equal(lumpsIn(sim, 6, 43, 6, 43), 0, 'the one on the clay is gone'); assert.equal(lumpsIn(sim, 10, 43, 10, 43), 1, 'the one on the deck is safe');

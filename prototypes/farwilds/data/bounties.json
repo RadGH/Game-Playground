@@ -1,0 +1,92 @@
+{
+  "_doc": "Far Wilds F1 town bounties: every town's board holds three jobs, one of each kind, made from the world number, the town and the board's round (hand in all three and the next round is posted). camp = clear a pack near the town (`near` metres), collect = bring trophies from one kind of monster of the town's ring (`count`, dropped at `dropChance` a kill while the job is taken), elite = beat a named elite at a spot `near` away. Rewards scale with the job's level: gold = `gold` × level, XP = `xp` share of a level, plus one piece of gear (rarity `rarity`). Trophies: the first row whose match (a pattern on the monster id) fits names the trophy. Names of elites are made from `names` + `titles`. js/rules/bounties.js is the one reader.",
+  "near": [
+    180,
+    520
+  ],
+  "kinds": {
+    "camp": {
+      "name": "Clear the camp",
+      "gold": 6,
+      "xp": 0.35,
+      "rarity": "magic"
+    },
+    "collect": {
+      "name": "Bring trophies",
+      "count": [
+        5,
+        8
+      ],
+      "dropChance": 0.6,
+      "gold": 5,
+      "xp": 0.3,
+      "rarity": "magic"
+    },
+    "elite": {
+      "name": "Hunt the elite",
+      "gold": 10,
+      "xp": 0.5,
+      "rarity": "rare"
+    }
+  },
+  "trophies": [
+    {
+      "match": "wolf|bear|lion|bristle|boar|drake|hound|cat",
+      "word": "pelt"
+    },
+    {
+      "match": "goblin|thug|bandit|cultist|orc|crossbow|cutpurse|hunter",
+      "word": "badge"
+    },
+    {
+      "match": "skeleton|hollow|wraith|zombie|ghoul|barrow|dead",
+      "word": "bone charm"
+    },
+    {
+      "match": "elemental",
+      "word": "core shard"
+    },
+    {
+      "match": "thorn|root",
+      "word": "heartwood knot"
+    },
+    {
+      "match": "troll|ogre|giant",
+      "word": "tooth"
+    },
+    {
+      "match": "",
+      "word": "trophy"
+    }
+  ],
+  "names": [
+    "Grisk",
+    "Old Harrow",
+    "Mossjaw",
+    "Brann",
+    "Skarra",
+    "Tallow",
+    "Vesk",
+    "Ironhide",
+    "Rook",
+    "Morrow",
+    "Gallo",
+    "Thessa",
+    "Kell",
+    "Duskmane",
+    "Ostrik",
+    "Varn"
+  ],
+  "titles": [
+    "the Cruel",
+    "the Hungry",
+    "One-Eye",
+    "the Old",
+    "Bloodtooth",
+    "the Grey",
+    "Stonehand",
+    "the Quiet",
+    "of the Ridge",
+    "the Last"
+  ]
+}

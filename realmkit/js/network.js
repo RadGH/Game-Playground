@@ -238,7 +238,7 @@ export function planNetworks(realm, { onStage = null } = {}) {
   const harbours = (realm.boatRoutes ? realm.boatRoutes().spots : []).filter(s => s.kind === 'harbour');
   const oases = water.oases || [];
   /** How well a preset's plateau fits at (x, z): flat inside, gentle in the blend ring, dry, clear of rivers and cliffs. */
-  function siteFit(x, z, Rr, maxRange) {
+  function siteFit(x, z, Rr, maxRange, loose = false) {
     const B = NET.blend, RB = Rr + B, ci = Math.floor(x / GC), cj = Math.floor(z / GC), rr = Math.ceil((RB + GC) / GC);
     let sum = 0, cnt = 0, mn = 1e9, mx = -1e9;
     for (let b = -rr; b <= rr; b += 1) for (let a = -rr; a <= rr; a += 1) {
@@ -255,10 +255,10 @@ export function planNetworks(realm, { onStage = null } = {}) {
       const i = ci + a, j = cj + b, d = Math.hypot((i + 0.5) * GC - x, (j + 0.5) * GC - z); if (d > RB) continue;
       const q = j * N + i;
       if (Math.abs(G[q] - level) > 0.16 * Math.max(0, d - Rr) + 0.5 * maxRange) { why.ring = (why.ring || 0) + 1; return null; }
-      if (Math.abs(G[q + 1] - G[q]) > 0.45 * GC || Math.abs(G[q + N] - G[q]) > 0.45 * GC) { why.cliff = (why.cliff || 0) + 1; return null; }
+      if (!loose && (Math.abs(G[q + 1] - G[q]) > 0.45 * GC || Math.abs(G[q + N] - G[q]) > 0.45 * GC)) { why.cliff = (why.cliff || 0) + 1; return null; }
     }
     const nr = water.near(x, z);
-    if (nr && nr.seg >= 0 && nr.d - nr.w < RB + 25) { why.river = (why.river || 0) + 1; return null; }
+    if (nr && nr.seg >= 0 && nr.d - nr.w < RB + (loose ? 0 : 25)) { why.river = (why.river || 0) + 1; return null; }
     if (nr && nr.oasis !== undefined && nr.oasis < RB + 60) { why.oasis = (why.oasis || 0) + 1; return null; }
     return { level, range: mx - mn };
   }
@@ -338,6 +338,18 @@ export function planNetworks(realm, { onStage = null } = {}) {
       }
       if (best) { done = best; st.mult = mult; break; }
       st.why = { ...why };
+    }
+    // F1 (Far Wilds): `start.always` — a game whose start must be a town on every seed. When no candidate fits even at
+    // 4.5 × the usual unevenness (a hilly middle), the least uneven dry spot is taken anyway (no range, ring or cliff
+    // limit; still never in water) and flattened like any other town. Briefs without it never reach this.
+    if (!done && st0.always) {
+      let best = null, bs = Infinity;
+      for (const c of near) {
+        const fit = siteFit(c.x, c.z, P.R, Infinity, true); if (!fit) continue;
+        const sc = fit.range + c.d / within * 8;
+        if (sc < bs) { bs = sc; best = { c, fit }; }
+      }
+      if (best) { done = best; st.mult = 'always'; st.range = r1(best.fit.range); }
     }
     if (done) {
       const { c, fit } = done;

@@ -1,0 +1,26 @@
+{
+  "_doc": "Far Wilds F1 achievements: kept for this device (every hero you make adds to them), so an unlock earned once stays open. `test` = what earns it: { stat, n } a count in the profile's stats reaches n (js/rules/achieve.js STATS lists them); `group` orders the list screen; `secret` hides the text until earned. `unlocks` is only a note for the list (the rule lives in data/unlocks.json). js/rules/achieve.js is the one reader.",
+  "groups": { "fight": "Fighting", "explore": "Exploring", "towns": "Towns", "growth": "Growing" },
+  "list": [
+    { "id": "first_win", "name": "First Blood", "about": "Beat your first monster.", "group": "fight", "test": { "stat": "kills", "n": 1 } },
+    { "id": "hunter", "name": "Hunter", "about": "Beat 50 monsters.", "group": "fight", "test": { "stat": "kills", "n": 50 } },
+    { "id": "slayer", "name": "Slayer", "about": "Beat 500 monsters.", "group": "fight", "test": { "stat": "kills", "n": 500 } },
+    { "id": "pack_breaker", "name": "Pack Breaker", "about": "Clear 25 packs.", "group": "fight", "test": { "stat": "packs", "n": 25 } },
+    { "id": "elite_hunter", "name": "Named and Gone", "about": "Beat a named elite from a bounty.", "group": "fight", "test": { "stat": "elites", "n": 1 } },
+    { "id": "first_dragon", "name": "Dragonslayer", "about": "Slay your first dragon.", "group": "fight", "test": { "stat": "dragons", "n": 1 }, "unlocks": "dragon_knight" },
+    { "id": "deepwood", "name": "Into the Deepwood", "about": "Walk into The Deepwood.", "group": "explore", "test": { "stat": "ring", "n": 1 } },
+    { "id": "redbreaks", "name": "Red Dust", "about": "Walk into The Red Breaks.", "group": "explore", "test": { "stat": "ring", "n": 2 } },
+    { "id": "highcold", "name": "Cold Feet", "about": "Walk into The High Cold.", "group": "explore", "test": { "stat": "ring", "n": 3 } },
+    { "id": "farwilds", "name": "The Far Wilds", "about": "Walk into The Far Wilds.", "group": "explore", "test": { "stat": "ring", "n": 4 } },
+    { "id": "first_waystone", "name": "Lit Stone", "about": "Light a waystone.", "group": "explore", "test": { "stat": "waystones", "n": 1 } },
+    { "id": "waystones_8", "name": "Stone Road", "about": "Light 8 waystones.", "group": "explore", "test": { "stat": "waystones", "n": 8 } },
+    { "id": "traveller", "name": "Traveller", "about": "Visit every town.", "group": "towns", "test": { "stat": "towns", "n": "allTowns" } },
+    { "id": "first_bounty", "name": "Board Work", "about": "Hand in a bounty.", "group": "towns", "test": { "stat": "bounties", "n": 1 } },
+    { "id": "bounties_10", "name": "Bounty Hunter", "about": "Hand in 10 bounties.", "group": "towns", "test": { "stat": "bounties", "n": 10 } },
+    { "id": "second_class", "name": "Second Calling", "about": "Learn a second class at a trainer.", "group": "growth", "test": { "stat": "classes", "n": 2 } },
+    { "id": "first_talent", "name": "Trained", "about": "Spend a talent point at a trainer.", "group": "growth", "test": { "stat": "talents", "n": 1 } },
+    { "id": "level_10", "name": "Seasoned", "about": "Reach level 10.", "group": "growth", "test": { "stat": "level", "n": 10 } },
+    { "id": "level_25", "name": "Veteran", "about": "Reach level 25.", "group": "growth", "test": { "stat": "level", "n": 25 } },
+    { "id": "level_50", "name": "Legend of the Wilds", "about": "Reach level 50.", "group": "growth", "test": { "stat": "level", "n": 50 } }
+  ]
+}

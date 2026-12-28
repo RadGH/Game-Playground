@@ -153,6 +153,8 @@ Files: `js/freewalk.js` (walker, camera, use), `js/walkinput.js` (keys, mouse, t
 
 ## History
 
+- **2026-12-28 (Far Wilds F3)** — Far Wilds builds its dungeons per ring from four themes (Sunken Keep, Glowroot Caverns, Ashfang's Lair, Hoarfrost Barrow), the way Oathwild's Glowroot does: `buildDungeon` + `validateDungeon` (a failing seed is passed over), Oathwild's `buildKitDungeon` walk grid, `buildDungeonScene(plan, { roof: true })` drawn in the game's own scene with a light pool, the movers for levers / keys / bars / hidden walls, traps from `plan.hazards`, chests from `plan.loot` (prototypes/farwilds/js/client/dungeon.js). The kit is unchanged.
+
 - **2026-12-17 (Wyrmroad R6b)** — `loadPieceFile(url)` in `js/art.js` (more painted pieces on the kit's atlas from another tool) and `dk_props.py` importable (its build behind `if __name__ == '__main__'`): Wyrmroad builds its dorsal plates and bells with the kit's parts, cells and baked shading. The kit's own pieces are unchanged (`qa-props` 65/65).
 
 - **2026-12-16 (tools overhaul F3, phone frame check — an emulation: phone-sized view, Chrome CPU 4× slower, desktop GPU)** — on Low (phones) no MSAA, a 4-light pool (was 8), and monsters more than 40 m from where you look stand still: their bones are neither posed nor re-sent to the GPU (three re-uploads every skinned mesh's bone texture each render; 53 monsters were most of the frame). Median frame 35.9 → 19.4 ms, 90th percentile 77 → 34 ms.

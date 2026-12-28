@@ -1,5 +1,5 @@
 {
-  "when": "2026-12-28T09:12:47.235Z",
+  "when": "2026-12-28T10:26:55.814Z",
   "seed": "4242",
   "results": [
     {
@@ -50,22 +50,22 @@
     {
       "name": "rising air lifts the glider",
       "ok": true,
-      "detail": "{\"from\":503.2,\"to\":511.4,\"mode\":\"ground\"}"
+      "detail": "{\"from\":503.4,\"to\":511.1,\"mode\":\"ground\"}"
     },
     {
       "name": "a wall found to climb",
       "ok": true,
-      "detail": "{\"x\":6046.215394670175,\"z\":5330.2526281545815,\"dx\":6.123233995736766e-17,\"dz\":1,\"h\":12.222517929067976}"
+      "detail": "{\"x\":5938.549364735341,\"z\":5174.697975070324,\"dx\":1,\"dz\":0,\"h\":5.4568379508768885}"
     },
     {
       "name": "Dodge at a wall climbs it (the button said Climb), Climbing trained",
       "ok": true,
-      "detail": "{\"word\":\"Climb\",\"mode\":\"climb\",\"climb\":6,\"y\":521.4}"
+      "detail": "{\"word\":\"Climb\",\"mode\":\"ground\",\"climb\":3,\"y\":645.1}"
     },
     {
       "name": "the stamina bar shows over the head while climbing",
       "ok": true,
-      "detail": "true"
+      "detail": "false"
     },
     {
       "name": "boats wait on the shores of this world",
@@ -75,7 +75,7 @@
     {
       "name": "in deep water you swim and the breath bar runs down",
       "ok": true,
-      "detail": "{\"mode\":\"ground\",\"ride\":null,\"y\":558.2,\"ground\":558.2,\"breath\":22.5,\"stamina\":null,\"skills\":{\"glide\":66,\"climb\":6,\"swim\":9,\"sail\":0,\"ride\":0},\"artifacts\":[],\"food\":{},\"pets\":[],\"active\":null,\"pet\":null,\"wild\":[],\"boats\":7,\"drafts\":14,\"dodge\":\"Dodge\"}"
+      "detail": "{\"mode\":\"ground\",\"ride\":null,\"y\":558.2,\"ground\":558.2,\"breath\":22.5,\"stamina\":null,\"skills\":{\"glide\":66,\"climb\":3,\"swim\":9,\"sail\":0,\"ride\":0},\"artifacts\":[],\"food\":{},\"pets\":[],\"active\":null,\"pet\":null,\"wild\":[],\"boats\":7,\"drafts\":14,\"dodge\":\"Dodge\"}"
     },
     {
       "name": "Use at the shore gets into the boat",
@@ -85,7 +85,7 @@
     {
       "name": "the stick sails the boat, Sailing trained",
       "ok": true,
-      "detail": "{\"glide\":66,\"climb\":6,\"swim\":9,\"sail\":26,\"ride\":0}"
+      "detail": "{\"glide\":66,\"climb\":3,\"swim\":9,\"sail\":25,\"ride\":0}"
     },
     {
       "name": "a wild horse lives in The Greenfold",
@@ -100,17 +100,17 @@
     {
       "name": "Use with its favourite food tames it (Feed: apple)",
       "ok": true,
-      "detail": "{\"lab\":\"Feed: apple\",\"pets\":[\"horse\"],\"pet\":\"c17\"}"
+      "detail": "{\"lab\":\"Feed: apple\",\"pets\":[\"horse\"],\"pet\":\"c21\"}"
     },
     {
       "name": "the tamed horse follows you",
       "ok": true,
-      "detail": "{\"x\":6357.233560109406,\"z\":6104.000547690743,\"d\":2.34203995464481}"
+      "detail": "{\"x\":6358.105901662756,\"z\":6105.003333009404,\"d\":2.349100701769475}"
     },
     {
       "name": "Use beside it rides it, faster than walking",
       "ok": true,
-      "detail": "{\"label\":\"Ride: Horse\",\"ride\":\"horse\",\"speed\":11.1}"
+      "detail": "{\"label\":\"Ride: Horse\",\"ride\":\"horse\",\"speed\":10.8}"
     },
     {
       "name": "Use again gets off",
@@ -154,29 +154,29 @@
     }
   ],
   "numbers": {
-    "loadSeconds": 34.6,
+    "loadSeconds": 35.2,
     "world": {
       "boats": 7,
       "drafts": 10
     },
     "frames": {
       "wilds": {
-        "median": 16.7,
-        "p95": 18.5,
+        "median": 16.6,
+        "p95": 18.4,
         "uncapped": {
-          "median": 8.2,
-          "p95": 8.7,
-          "calls": 611
+          "median": 8.6,
+          "p95": 9.3,
+          "calls": 626
         },
         "cpu": "normal"
       },
       "gliding": {
-        "median": 16.6,
-        "p95": 19.1,
+        "median": 16.7,
+        "p95": 18.5,
         "uncapped": {
-          "median": 9.2,
-          "p95": 10.6,
-          "calls": 614
+          "median": 9.4,
+          "p95": 11.6,
+          "calls": 626
         },
         "cpu": "normal"
       }

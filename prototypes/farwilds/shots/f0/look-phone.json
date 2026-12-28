@@ -13,12 +13,12 @@
   {
    "name": "in play, alive, level 1",
    "ok": true,
-   "detail": "{\"level\":1,\"xp\":0,\"hp\":71,\"maxHp\":71,\"mp\":44,\"at\":[6176,6048],\"distance\":0,\"ring\":\"greenfold\",\"monsters\":0,\"killed\":0,\"dead\":false,\"ult\":0,\"combo\":0,\"drops\":0,\"bag\":0,\"packs\":0,\"started\":true}"
+   "detail": "{\"level\":1,\"xp\":0,\"hp\":71,\"maxHp\":71,\"mp\":44,\"at\":[6176,6048],\"distance\":0,\"ring\":\"greenfold\",\"monsters\":0,\"killed\":0,\"dead\":false,\"ult\":0,\"combo\":0,\"drops\":0,\"bag\":0,\"packs\":0,\"started\":true,\"elites\":[],\"bosses\":[],\"inside\":false}"
   },
   {
    "name": "the hero walks",
    "ok": true,
-   "detail": "14.5 m"
+   "detail": "14.1 m"
   },
   {
    "name": "up is away from the camera (screen up)",
@@ -87,12 +87,12 @@
   }
  ],
  "numbers": {
-  "loadSeconds": 34.3,
+  "loadSeconds": 34.5,
   "fight": {
    "killed": 1,
    "level": 1,
    "xp": 13,
-   "ult": 0.39,
+   "ult": 0.52,
    "drops": 0,
    "bag": 0,
    "finisherSeen": true
@@ -103,19 +103,19 @@
   },
   "frames": {
    "median": 33.3,
-   "p95": 50,
+   "p95": 50.1,
    "lag": {
     "median": 17,
-    "p95": 34,
-    "p99": 56,
-    "worst": 727
+    "p95": 33,
+    "p99": 58,
+    "worst": 699
    },
-   "calls": 218,
+   "calls": 215,
    "uncapped": {
-    "median": 30.3,
-    "p95": 31.7,
-    "calls": 218,
-    "triangles": 583937
+    "median": 30.1,
+    "p95": 31.6,
+    "calls": 215,
+    "triangles": 573609
    },
    "cpu": "4x slower"
   }

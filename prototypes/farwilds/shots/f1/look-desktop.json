@@ -112,7 +112,7 @@
   }
  ],
  "numbers": {
-  "loadSeconds": 30.9,
+  "loadSeconds": 35.1,
   "towns": [
    "Hearthstead (farming-village)",
    "Rae (farming-village)",
@@ -123,9 +123,9 @@
   ],
   "grassPushes": 1,
   "townFrameMs": {
-   "median": 16.8,
-   "p95": 22.7,
-   "worst": 126.3
+   "median": 16.6,
+   "p95": 26.8,
+   "worst": 130.2
   }
  },
  "errors": []

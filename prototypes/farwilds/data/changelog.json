@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "id": "2026-12-28-towns-people-desktop",
+      "date": "2026-12-28",
+      "title": "Real towns, people with names, a travelling merchant, and a proper computer layout",
+      "items": [
+        "The forts of the Red Breaks and the market town of the High Cold are real places now: an inn, a smithy, a general store, a combat hall, a mage tower and a chapel, a notice board on the square, market stalls, lamps and wells. The trainers stand at their own halls.",
+        "Forts and the market town grow too: help them through Town works at the inn and new buildings go up (a stable, an armourer, homes, a second watch tower, a market hall, a bathhouse).",
+        "Each land builds its own way: sandstone and ochre in the Red Breaks, grey stone and slate in the High Cold, dark planks in the Deepwood. There are new forts out in the Salt Barrens (white walls), the Ashen Reach (dark stone) and the Gloamwood: a safe place to rest far out.",
+        "Everyone in town has a name. Trainers, shopkeepers and the rest show their name, what they do and an icon over their head; they say hello when you walk up (in the corner, never in the middle of the screen). Tap their name, or press Use, to talk or trade. Townsfolk chat back too.",
+        "A general store in every town sells healing, mana and swiftness draughts and food for taming animals.",
+        "A travelling merchant sometimes stops by a road with a covered wagon full of rare gear and materials. It is on the map. Its goods change every day.",
+        "Towns remember what you do for them: bounties, errands, Town works and shopping raise your standing. Friends of a town are greeted by name and pay less at its store. The bounty board now has a town errand too: bring what someone in town needs.",
+        "On a computer: an action bar along the bottom with the key for each action (or your controller's buttons when you hold one), tooltips that explain each button, a bigger corner map, and windows that open as a panel on the right so you can still see the world. Phones are unchanged.",
+        "Lake shores have a wet, darker edge and a clear line of foam, and the shallow water looks less glassy."
+      ]
+    },
+    {
       "id": "2026-12-28-long-play-and-stars",
       "date": "2026-12-28",
       "title": "Long sessions stay smooth, tidy messages, and fallen stars",

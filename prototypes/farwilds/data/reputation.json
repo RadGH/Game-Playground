@@ -1,0 +1,29 @@
+{
+  "_doc": "Far Wilds C5: how well each town knows you (js/rules/rep.js is the one reader). Points per town (fw.rep[townId]) for what you do for it: a bounty handed in at its board, a town errand done, a Town works payment (`perFund` a payment), gold spent in its store (`perGold` points every so much gold). Ranks by points: each gives its store a discount (`discount`, a share of the price) and, from `byName` on, its people greet you by your name. Errands: one at a time per town, asked by one of its posts (who), for materials of a kind (`kinds`) or animal food; the amount and the material tier follow the town's ring (`tierPerRing`), the pay follows the hero's level. Done at the board: the things are taken from the satchel (any tier at or above the asked one, lowest first), gold + XP + points; the next errand is up at once.",
+  "points": { "bounty": 10, "errand": 15, "perFund": 3, "perGold": 60 },
+  "ranks": [
+    { "at": 0, "name": "Stranger", "discount": 0 },
+    { "at": 20, "name": "Known", "discount": 0.03 },
+    { "at": 60, "name": "Friend", "discount": 0.06, "byName": true },
+    { "at": 140, "name": "Honoured", "discount": 0.1, "byName": true },
+    { "at": 300, "name": "Hero of {town}", "discount": 0.15, "byName": true }
+  ],
+  "byNameGreet": ["Good to see you again, {hero}.", "{hero}! {town} is glad you're back.", "Ah, {hero}. What can I do for you?"],
+  "errands": {
+    "tierPerRing": 1,
+    "gold": 8,
+    "goldPerLevel": 2.2,
+    "xpLevels": 0.35,
+    "asks": [
+      { "who": "smith", "kind": "ore", "n": [5, 8], "text": "{name} the smith is short of ore. Bring {n} {mat}." },
+      { "who": "smith", "kind": "wood", "n": [6, 10], "text": "{name} the smith needs charcoal wood for the forge. Bring {n} {mat}." },
+      { "who": "inn", "kind": "herb", "n": [4, 7], "text": "{name} at the inn wants herbs for the stew pot. Bring {n} {mat}." },
+      { "who": "inn", "food": "meat", "n": [2, 4], "text": "{name} at the inn has hungry guests. Bring {n} raw meat." },
+      { "who": "store", "kind": "hide", "n": [3, 6], "text": "{name} at the store can sell good leather if you bring {n} {mat}." },
+      { "who": "faith", "kind": "herb", "n": [3, 5], "text": "{name} at the chapel needs healing herbs for the sick. Bring {n} {mat}." },
+      { "who": "magic", "kind": "crystal", "n": [2, 4], "text": "{name} in the mage tower is studying crystals. Bring {n} {mat}." },
+      { "who": "combat", "kind": "wood", "n": [5, 8], "text": "{name} at the combat hall needs new practice posts. Bring {n} {mat}." },
+      { "who": "board", "kind": "ore", "n": [4, 6], "text": "The town's palisade needs mending. Bring {n} {mat} to {name}." }
+    ]
+  }
+}

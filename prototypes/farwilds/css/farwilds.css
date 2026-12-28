@@ -607,6 +607,13 @@ body[data-mode="play"].fw-desk .fw-track { top: calc(214px + var(--safe-t)); wid
 body[data-mode="play"].fw-desk .uk-shade:not(.uk-full):has(> .uk-win) { justify-content: flex-end; align-items: stretch; padding: 12px 14px; background: linear-gradient(90deg, transparent 30%, rgba(6, 9, 14, .55)); }
 body[data-mode="play"].fw-desk .uk-shade:not(.uk-full) > .uk-win { width: min(500px, 42vw); max-height: none; height: 100%; animation: fw-slide .18s ease-out; }
 body[data-mode="play"].fw-desk .uk-shade:not(.uk-full) > .uk-win.uk-narrow { width: min(460px, 40vw); }
-body[data-mode="play"].fw-desk .uk-shade:not(.uk-full) > .uk-win.uk-wide { width: min(780px, 58vw); }
+body[data-mode="play"].fw-desk .uk-shade:not(.uk-full) > .uk-win.uk-wide { width: min(700px, 51vw); }
 @keyframes fw-slide { from { transform: translateX(24px); opacity: .4; } }
 body[data-mode="play"].fw-desk.fw-winopen .fw-abar, body.fw-winopen .fw-tip { display: none; }
+/* C5: a town's standing and its errand on the board */
+.fw-rep { background: #18211f; border: 1px solid var(--fw-line); border-radius: 12px; padding: 9px 11px; display: grid; gap: 6px; }
+.fw-rep header { display: flex; gap: 9px; align-items: center; color: var(--fw-gold); } .fw-rep header div { display: grid; }
+.fw-rep b { color: #f4e2b4; font: 700 15px 'Alegreya Sans', sans-serif; } .fw-rep small { color: var(--fw-dim); font-size: 12.5px; }
+.fw-rep p { margin: 0; font-size: 12.5px; }
+.fw-repbar { height: 7px; margin: 0; } .fw-repbar i { background: linear-gradient(90deg, #c9923a, #f3d79a); }
+.fw-job-errand { border-color: rgba(143, 208, 138, .45); }

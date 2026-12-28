@@ -29,6 +29,8 @@ import { icon } from './icons.js';
 import { openTownWorks } from './craftwin.js';
 import { outerKind } from '../rules/homestead.js';
 import { rarityOf } from './drops.js';
+import { repOf, rankOf, errandOf, errandRefusal, doErrand, errandsDone } from '../rules/rep.js';
+import { matOf } from '../rules/gather.js';
 
 const SLOT_NAME = { finisher: 'Third hit', tap: 'Skill, tap', hold: 'Skill, hold', ult: 'Ultimate' };
 const SLOT_HOW = { finisher: 'Every third swing in a row.', tap: 'Tap Skill: at the nearest foe.', hold: 'Hold Skill, aim, let go.', ult: 'When the Ultimate bar is full.' };
@@ -177,7 +179,17 @@ export function openBoard(app, town) {
     render(body) {
       const char = app.char, B = boardOf(char.fw, town.id), jobs = app.town.jobsOf(town);
       const xpFor = lv => xpToReach(rules, lv + 1) - xpToReach(rules, lv);
-      body.innerHTML = `<div class="fw-board"><p class="fw-dim">Three jobs. Take them, do them, come back here for the reward. When all three are handed in, new ones go up.</p>
+      // C5: how well the town knows you, and its errand (one at a time: bring what a townsperson asks for)
+      const pts = repOf(char.fw, town.id), rk = rankOf(D, pts, town), e = app.errandOf?.(town);
+      const ewhy = e ? errandRefusal(D, char.fw, e) : 'none';
+      const repHtml = `<section class="fw-rep"><header>${icon('home', 22)}<div><b>${esc(town.name)}: ${esc(rk.name)}</b><small>${rk.next ? `${fmt(pts)} / ${fmt(rk.next)} to the next rank` : 'The town’s highest regard'}${rk.discount ? ` · ${Math.round(rk.discount * 100)} % off at its store` : ''}</small></div></header>
+        <div class="fw-bar fw-repbar"><i style="width:${rk.next ? Math.round((pts - rk.at) / (rk.next - rk.at) * 100) : 100}%"></i></div>
+        <p class="fw-dim">Bounties, errands, Town works and shopping here raise it. Friends of the town get greeted by name and pay less.</p></section>`;
+      const errandHtml = e ? `<article class="fw-job fw-job-errand${ewhy ? '' : ' fw-done'}"><header>${icon(e.food ? 'paw' : 'bag', 26)}<div><h3>Town errand</h3><p>${esc(town.name)} · errand ${fmt(errandsDone(char.fw, town.id) + 1)}</p></div></header>
+          <p>${esc(e.text)}</p><p class="fw-reward">${icon('coin', 18)} ${fmt(e.gold)} gold · XP · regard in ${esc(town.name)}</p>
+          <p class="fw-prog${ewhy ? '' : ' fw-up'}">${esc(ewhy || 'You carry enough.')}</p>
+          <footer class="fw-card-foot"><button type="button" class="uk-btn${ewhy ? '' : ' fw-main'}" data-errand ${ewhy ? 'disabled' : ''}>Hand it over</button></footer></article>` : '';
+      body.innerHTML = `<div class="fw-board">${repHtml}${errandHtml}<p class="fw-dim">Three jobs. Take them, do them, come back here for the reward. When all three are handed in, new ones go up.</p>
         ${jobs.map(j => {
           const p = progress(j, B), rw = reward(D, j, xpFor);
           return `<article class="fw-job fw-job-${j.kind}${p.done ? ' fw-done' : ''}">
@@ -189,6 +201,15 @@ export function openBoard(app, town) {
         }).join('')}</div>`;
       body.onclick = e => {
         const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.errand != null) {
+          const er = app.errandOf?.(town); if (!er) return;
+          const r = doErrand(D, char.fw, char, town, er);
+          if (!r.ok) { app.toast(r.why, 'bad', 2200); return; }
+          app.play.giveXp(Math.round((xpToReach(rules, char.level + 1) - xpToReach(rules, char.level)) * er.xpLevels / 3));
+          app.cue('pickup.rare'); app.toast(`Errand done: ${fmt(r.gold)} gold.`, 'good', 2600);
+          app.repShow?.(town, r.rep);
+          app.town.refreshMap(); app.save?.(); app.windows.find('board')?.render(); return;
+        }
         const job = jobs.find(j => j.id === (b.dataset.take || b.dataset.hand || b.dataset.drop)); if (!job) return;
         if (b.dataset.take) { takeJob(B, job); app.toast(`Taken: ${job.title}.`, '', 2000); app.cue('ui.click'); }
         else if (b.dataset.drop) dropJob(B, job.id);
@@ -199,7 +220,7 @@ export function openBoard(app, town) {
           const it = bestItem(app, job.level, rw.rarity, app.play.world.rng);
           if (it) (char.bag ||= []).push(it);
           app.play.giveXp(rw.xp);
-          app.onBounty?.(job);
+          app.onBounty?.(job); app.repGain?.(town, 'bounty');
           app.cue('pickup.rare');
           app.toast(`Bounty paid: ${fmt(rw.gold)} gold, ${fmt(rw.xp)} XP${it ? ` and ${it.name}` : ''}.`, 'good', 4200);
           if (r.nextRound) app.toast('New jobs are up on the board.', '', 3000);

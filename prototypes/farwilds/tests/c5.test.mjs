@@ -11,6 +11,8 @@ import { roleOf, personName, plateOf, folkPlate, line, folkLine, greetDue } from
 import { storeStock, merchantStock, buy, buyRefusal, shopState } from '../js/rules/shop.js';
 import { eventsOn, roadSpot } from '../js/rules/events.js';
 import { townPosts } from '../js/rules/towns.js';
+import { addMats } from '../js/rules/gather.js';
+import { repOf, rankOf, gainRep, discounted, errandOf, errandRefusal, doErrand, errandsDone } from '../js/rules/rep.js';
 import { outerView, outerKind, fund, tick, outerRecord, projectsOf } from '../js/rules/homestead.js';
 import { planSettlement, checkSettlement } from '../../../housekit/js/settlement.js';
 import { PLAY_KEYS } from '../js/client/controls.js';
@@ -111,7 +113,7 @@ test('the computer HUD: every action-bar slot is a real binding, the keys the ba
   assert.match(desk, /keysOf\(s\.id\)/);
   assert.doesNotMatch(desk, /title=/, 'no browser title tooltips');
   // the phone is untouched: every desktop rule sits under body.fw-desk, which is set only off a touch screen and wide
-  const css = src('../css/farwilds.css'), c5 = css.slice(css.indexOf('C5: the computer'));
+  const css = src('../css/farwilds.css'), c5 = css.slice(css.indexOf('C5: the computer'), css.indexOf('/* C5: a town'));
   for (const rule of c5.split('}').map(s => s.trim()).filter(s => s.includes('{') && !s.startsWith('@') && !s.startsWith('.fw-ab') && !s.startsWith('.fw-tip') && !/^\.fw-abar \{ display: none/.test(s))) {
     const sel = rule.split('{')[0];
     if (/keyframes|^from|^\d|^50%/.test(sel.trim())) continue;
@@ -126,4 +128,77 @@ test('the shore: the Realm Kit knobs exist and default to the old look; Far Wild
   assert.match(g, /uShoreWet: \{ value: new THREE\.Vector4\(0, 0, 0, 0\) \}/);
   assert.match(s, /#ifdef WS_SHORE/);
   assert.ok(D.sky.water.shore.line > 0.5 && D.sky.water.shoreWet.height > 0.3);
+});
+
+test('towns: the forts and the market town are growing House Kit places; every post at its own hall; the outer rings have forts in their own look', () => {
+  // the brief: forts and the guild town by ring, each ring's look, one more fort in each outer ring (Realm Kit 'kind#slot')
+  const tb = townsBrief(D);
+  assert.equal(tb['frontier-outpost'].preset, 'stockade-fort'); assert.equal(tb['frontier-outpost'].culture, 'redrock');
+  assert.equal(tb['market-town'].preset, 'guild-town'); assert.equal(tb['market-town'].culture, 'highland');
+  for (const [slot, ring, culture] of [['salt', 'saltbarrens', 'saltpan'], ['ash', 'ashen', 'ashen'], ['gloam', 'gloamwood', 'gloam']]) {
+    const s = tb[`frontier-outpost#${slot}`];
+    assert.ok(s && s.zone === ring && s.culture === culture && s.bare && s.preset === 'stockade-fort', slot);
+    assert.ok(STYLES.cultures[culture], `${culture} is a House Kit culture`);
+  }
+  // every post stands at the door of its own building in both new presets, at tier 1, in every ring look
+  const want = { combat: 'combat-hall', magic: 'mage-tower', faith: 'chapel', inn: 'inn', store: 'store', smith: 'smithy' };
+  for (const preset of ['stockade-fort', 'guild-town']) for (const culture of ['redrock', 'highland', 'saltpan', 'ashen', 'gloam']) {
+    const plan = planSettlement(preset, STYLES, PRESETS, { seed: 3, tier: 1, culture });
+    assert.deepEqual(checkSettlement(plan, STYLES).issues, [], `${preset} / ${culture}`);
+    const posts = townPosts(D, { id: 'town9', x: 5000, z: 5000, yaw: 0.4 }, plan);
+    for (const [post, lot] of Object.entries(want)) { const p = posts.find(q => q.post === post); assert.ok(p.anchor && p.anchor.startsWith(lot + '.'), `${preset}/${culture}: ${post} at ${p.anchor}`); }
+    assert.match(posts.find(q => q.post === 'board').anchor, /notice-board/);
+  }
+  // the outer towns' works name real lots of the tier they raise the town to, and the town grows on the map
+  const c = hero(30), fw = c.fw;
+  for (const [preset, top] of [['stockade-fort', 3], ['guild-town', 3]]) {
+    const t = { id: preset === 'stockade-fort' ? 'town2' : 'town1', preset, tier: 1, name: 'Testford' };
+    const v = outerView(D, fw, t);
+    assert.ok(v && v.grows && v.top === top, preset);
+    for (let tier = 2; tier <= top; tier++) {
+      const plan = planSettlement(preset, STYLES, PRESETS, { seed: 2, tier: tier - 1, sites: true });
+      for (const p of projectsOf(v.D2, tier)) for (const lot of p.lots) assert.ok(plan.sites.some(s => s.lot === lot), `${preset} ${p.id}: ${lot} is a tier ${tier} building site`);
+    }
+    // fund everything, tier by tier: the town rises to the top
+    c.gold = 1e7;
+    for (const k of ['wood', 'ore', 'hide', 'herb', 'crystal']) for (let ti = 0; ti < 5; ti++) addMats(fw, { [`${k}${ti}`]: 999 });
+    let now = 1e12;
+    for (let tier = 2; tier <= top; tier++) {
+      for (const p of projectsOf(v.D2, tier)) assert.ok(fund(v.D2, v.ofw, c, p.id, now).started, p.id);
+      now += 61e3; assert.equal(tick(v.D2, v.ofw, now).rose, tier, `${preset} rises to ${tier}`);
+    }
+    assert.equal(fw.outer[t.id].tier, top);
+  }
+});
+
+test('a town\'s standing and its errands: points by deed, ranks with a store discount, errands asked by its own people and paid', () => {
+  const c = hero(20), fw = c.fw, town = { id: 'town2', name: 'Fort Redwatch', x: START[0] + 3000, z: START[1] };
+  assert.equal(repOf(fw, town.id), 0);
+  assert.equal(rankOf(D, 0, town).name, 'Stranger');
+  // a bounty, Town works, shopping (points every so much gold, never twice for the same gold)
+  gainRep(D, fw, town.id, 'bounty'); assert.equal(repOf(fw, town.id), D.reputation.points.bounty);
+  gainRep(D, fw, town.id, 'fund'); assert.equal(repOf(fw, town.id), D.reputation.points.bounty + D.reputation.points.perFund);
+  const g0 = repOf(fw, town.id); gainRep(D, fw, town.id, 'gold', D.reputation.points.perGold - 1); assert.equal(repOf(fw, town.id), g0);
+  gainRep(D, fw, town.id, 'gold', 1); assert.equal(repOf(fw, town.id), g0 + 1);
+  // ranks rise and give a discount; the last names the town
+  let rose = null; for (let k = 0; k < 40 && !rose?.byName; k++) rose = gainRep(D, fw, town.id, 'errand').rose || rose;
+  assert.ok(rose && rose.discount > 0 && rose.byName, 'a friend of the town');
+  assert.ok(discounted(D, fw, town, 100) < 100);
+  assert.match(rankOf(D, 9999, town).name, /Hero of Fort Redwatch/);
+  assert.equal(repOf(fw, 'town3'), 0, 'every town on its own');
+  // errands: seeded per town and count, asked by the town's own people, with a tier by ring; done = paid + the next one
+  const names = { smith: 'Bram', inn: 'Una', store: 'Wren', faith: 'Ivo', magic: 'Cora', combat: 'Sten', board: 'Rowan' };
+  const e = errandOf(D, 4242, town, 2, 20, names, 0);
+  assert.deepEqual(errandOf(D, 4242, town, 2, 20, names, 0), e, 'same world, same errand');
+  assert.ok(e.n > 0 && e.gold > 0 && /\w/.test(e.text) && !/\{/.test(e.text) && !BANNED.test(e.text), e.text);
+  assert.ok(Object.values(names).some(n => e.text.includes(n)), `asked by a named townsperson: ${e.text}`);
+  const kinds = new Set(Array.from({ length: 30 }, (_, k) => errandOf(D, 4242, town, 2, 20, names, k).who));
+  assert.ok(kinds.size >= 4, 'different people ask');
+  const c2 = hero(20);
+  assert.ok(errandRefusal(D, c2.fw, e));
+  if (e.food) c2.fw.travel = { food: { [e.food]: e.n } }; else addMats(c2.fw, { [`${e.kind}${e.tier}`]: e.n });
+  assert.equal(errandRefusal(D, c2.fw, e), null);
+  const g = c2.gold, r = doErrand(D, c2.fw, c2, town, e);
+  assert.ok(r.ok && c2.gold === g + e.gold && repOf(c2.fw, town.id) === D.reputation.points.errand && errandsDone(c2.fw, town.id) === 1);
+  assert.ok(errandRefusal(D, c2.fw, e), 'the things were taken');
 });

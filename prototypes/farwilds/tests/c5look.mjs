@@ -1,4 +1,5 @@
 // Far Wilds C5 — one browser look at C5 (phone 390 × 844 with touches, or desktop 1366 × 860 with keys + mouse):
+//   works:    a fort and the market town raised to tier 3 (Town works): their new buildings stand
 //   towns:    every town of world 4242 from its square and from above the roofs (Hearthstead, the Deepwood village, the
 //             forts, the market town, and the outer rings' forts): buildings by role, streets, the square, lamps
 //   npcs:     the posts' plates (role icon, name, what they do), a greeting in the corner feed when you come near, the
@@ -90,6 +91,20 @@ try {
     }
   }
 
+  // ---------------------------------------------------------------- a fort and the market town grown to tier 3 (Town works)
+  if (want('works') && !before) {
+    for (const t of ['stockade-fort', 'guild-town'].map(p => towns.find(o => o.preset === p)).filter(Boolean)) {
+      await ev(id => { const A = window.gameEye.app; A.char.fw.outer ||= {}; A.char.fw.outer[id] = { claimed: true, tier: 3, projects: {}, blessUntil: 0 }; }, t.id);
+      await standAt(t.x + 30, t.z + 30, -1, -1); await wait(9000); await clearMonsters();
+      await ev(([x, z, yaw]) => { const P = window.gameEye.app.play, y = P.heightAt(x, z), dx = Math.sin(yaw + 0.6), dz = Math.cos(yaw + 0.6); P.cam.hold({ pos: [x - dx * 70, y + 48, z - dz * 70], at: [x + dx * 8, y, z + dz * 8] }); }, [t.x, t.z, t.yaw || 0]);
+      await wait(4000);
+      await shot(`works-${t.id}-tier3`); await ev(() => window.gameEye.app.play.cam.hold(null));
+      const n = await ev(id => window.gameEye.app.world.view.towns.stats?.near ?? null, t.id);
+      const lots = await ev(id => (window.gameEye.app.town.plans.get(id)?.lots || []).map(l => l.id), t.id);
+      check(`works: ${t.name} grown to tier 3 has its tier-3 buildings`, lots.includes(t.preset === 'stockade-fort' ? 'watch-tower-2' : 'market-hall'), lots);
+    }
+  }
+
   // ---------------------------------------------------------------- npcs
   if (want('npcs') && !before) {
     const home = towns.find(t => t.start), P = await postsOf(home.id);
@@ -118,6 +133,18 @@ try {
     const buy = await ev(() => { const A = window.gameEye.app, g0 = A.char.gold; const b = document.querySelector('.uk-win [data-buy]:not([disabled])'); b?.click(); return { g0, g1: A.char.gold, belt: JSON.stringify(A.char.fw.belt?.potions || {}) }; });
     check('npcs: a draught bought at the store goes on the belt', buy.g1 < buy.g0 && buy.belt !== '{}', buy);
     await ev(() => window.gameEye.app.windows.find('store')?.close());
+    // the board: the town's standing and its errand (bring what is asked: handed over, paid, the standing grows)
+    const boardPost = P.find(p => p.kind === 'board');
+    await ev(b => { const A = window.gameEye.app; const t = A.town.townOf(b.town || A.town.towns[0].id) || A.town.towns[0]; A.openPost({ ...b, town: t.id }, t); }, { ...boardPost, town: home.id });
+    await wait(700);
+    const rep0 = await ev(() => ({ rep: document.querySelector('.uk-win .fw-rep b')?.textContent || null, errand: document.querySelector('.uk-win .fw-job-errand p')?.textContent || null }));
+    check('npcs: the board shows the town\'s standing and an errand asked by its people', !!rep0.rep && !!rep0.errand, rep0);
+    await ev(() => { const A = window.gameEye.app, t = A.town.towns.find(x => x.start), e = A.errandOf(t); if (e.food) { A.char.fw.travel.food[e.food] = e.n; } else { const m = (A.char.fw.gather ||= {}).mats ||= {}; m[e.kind + e.tier] = (m[e.kind + e.tier] || 0) + e.n; } A.windows.find('board')?.render(); });
+    await wait(300);
+    const done = await ev(() => { const b = document.querySelector('.uk-win [data-errand]'); const ok = b && !b.disabled; b?.click(); return { ok, rep: (window.gameEye.app.char.fw.rep || {}) }; });
+    check('npcs: an errand handed over raises the town\'s standing', done.ok && Object.values(done.rep).some(v => v > 0), done);
+    await shot('npc-board');
+    await ev(() => window.gameEye.app.windows.find('board')?.close());
     // a townsperson: Use beside one
     const folk = await ev(() => { const A = window.gameEye.app, h = A.play.hero; return A.town.folkNear(h.x, h.z, 120)[0] || null; });
     if (folk) {

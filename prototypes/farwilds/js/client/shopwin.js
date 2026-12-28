@@ -13,6 +13,7 @@ import { storeStock, merchantStock, buy, buyRefusal, shopState } from '../rules/
 import { dayOf } from '../rules/events.js';
 import { distanceOf, ringAt } from '../rules/bands.js';
 import { line } from '../rules/talk.js';
+import { discounted } from '../rules/rep.js';
 import { icon } from './icons.js';
 import { rarityOf } from './drops.js';
 
@@ -29,7 +30,7 @@ function gearCard(app, row) {
     ${wear ? `<p class="fw-why">${esc(plainTerms(wear))}</p>` : ''}</article>`;
 }
 
-function openShop(app, { id, title, say, stock, day, note }) {
+function openShop(app, { id, title, say, stock, day, note, town = null }) {
   const st = { pick: null };
   return app.windows.open({
     id, title, size: 'narrow', cls: 'fw-shopwin',
@@ -59,6 +60,7 @@ function openShop(app, { id, title, say, stock, day, note }) {
         app.toast(`Bought ${r.name}${r.kind === 'gear' ? ': it is in your bag' : ''}.`, 'good', 2200);
         if (r.kind === 'draught') app.hud.beltChanged?.();
         if (r.kind === 'gear') app.bag?.refresh?.();
+        if (town) app.repGain?.(town, 'gold', r.price);
         app.save?.(); app.windows.find(id)?.render();
       };
     },
@@ -67,8 +69,9 @@ function openShop(app, { id, title, say, stock, day, note }) {
 
 export function openStore(app, town) {
   const ri = ringAt(app.D, distanceOf(town.x, town.z, app.play.start)).index;
-  const stock = storeStock(app.D, ri);
-  return openShop(app, { id: 'store', title: `${town.name}: the general store`, say: line(app.D, 'store', 'talk', (app.char.level || 1) + town.id.length, { town: town.name }), stock: () => stock, day: 0 });
+  // C5: friends of the town pay less (js/rules/rep.js)
+  const stock = storeStock(app.D, ri).map(r => ({ ...r, price: discounted(app.D, app.char.fw, town, r.price) }));
+  return openShop(app, { id: 'store', title: `${town.name}: the general store`, say: line(app.D, 'store', 'talk', (app.char.level || 1) + town.id.length, { town: town.name }), stock: () => stock, day: 0, town });
 }
 
 export function openMerchant(app, ev) {

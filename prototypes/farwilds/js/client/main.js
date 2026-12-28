@@ -56,6 +56,7 @@ import { openMaterials, openStation, openSteward, openTrader, openChapel, openCo
 import { openStore } from './shopwin.js';
 import { createDesk } from './desk.js';
 import { line as talkLine, greetDue } from '../rules/talk.js';
+import { gainRep, repOf, rankOf, errandOf, errandsDone } from '../rules/rep.js';
 import { applyCrafted, craftedState, SLOT_IDS, variantOf } from '../rules/spellcraft.js';
 import { drink } from '../rules/craft.js';
 import { noteFound } from '../rules/sets.js';
@@ -456,6 +457,15 @@ app.openPost = (post, town) => {
   if (pl && D.talk.roles[pl.role]) app.say(pl.name, pl.title, talkLine(D, pl.role, 'talk', talkK++, { town: town?.name || '', ring, name: pl.name }));
 };
 let talkK = 0;
+/** C5: a town's regard grew (a bounty, an errand, Town works, the store): a line when it reaches a new rank */
+app.repGain = (town, why, n = 1) => { if (!town?.id) return; const r = gainRep(D, app.char.fw, town.id, why, n); app.repShow(town, r); };
+app.repShow = (town, r) => { if (r?.rose) app.toast(`Your standing in ${town.name}: ${r.rose.name}${r.rose.discount ? ` (${Math.round(r.rose.discount * 100)} % off at its store)` : ''}.`, 'good', 4200); };
+/** C5: the town's errand now (who asks is a real post of the town, by name) */
+app.errandOf = town => {
+  const P = app.play, TS = app.town; if (!P || !TS) return null;
+  const names = {}; for (const p of TS.posts.filter(q => q.town === town.id)) names[p.post] = TS.plateOf(p).name;
+  return errandOf(D, app.seed, town, ringAt(D, distanceOf(town.x, town.z, P.start)).index, app.char.level, names, errandsDone(app.char.fw, town.id));
+};
 app.openStation = (station, town) => openStation(app, station, town);
 /** C5: a person's words in the corner feed (never the middle of the screen): "Bram, Combat trainer: …" */
 app.say = (name, title, text, ico = 'talk') => { if (text) app.toast(`${name}${title ? `, ${title.toLowerCase()}` : ''}: “${text}”`, 'say', 4200, 'say'); };
@@ -517,7 +527,10 @@ function f1Tick(dt) {
     tags.push({ id: p.id, x: p.x, y: W0().ground(p.x, p.z) + 2.15, z: p.z, name: pl.name, title: pl.title, icon: pl.icon, colour: pl.colour, near: d < D.towns.useMetres, post: true });
     if (d < D.talk.greetMetres && !P.S.dead && !windows.count() && D.talk.roles[pl.role] && greetDue(greeted, p.id, now, D)) {
       const t = TS.townOf(p.town), ring = ringAt(D, distanceOf(p.x, p.z, P.start)).name.replace(/^The /, 'the ');
-      app.say(pl.name, pl.title, talkLine(D, pl.role, 'greet', Math.floor(now / 60) + p.id.length, { town: t?.name || '', ring, name: pl.name }));
+      // C5: friends of the town are greeted by name, now and then
+      const rk = t ? rankOf(D, repOf(app.char.fw, t.id), t) : null, k = Math.floor(now / 60) + p.id.length;
+      const byName = rk?.byName && k % 2 === 0 ? D.reputation.byNameGreet[k % D.reputation.byNameGreet.length].replace('{hero}', app.char.name).replace('{town}', t.name) : null;
+      app.say(pl.name, pl.title, byName || talkLine(D, pl.role, 'greet', k, { town: t?.name || '', ring, name: pl.name }));
     }
   }
   { const tr = app.events?.trader?.(); if (tr) { const d = Math.hypot(tr.x - h.x, tr.z - h.z); const R = D.talk.roles.merchant; if (d < 30) tags.push({ id: tr.id, x: tr.x, y: W0().ground(tr.x, tr.z) + 2.15, z: tr.z, name: tr.name, title: R.title, icon: R.icon, colour: R.colour, near: d < 4.2, post: true }); } }

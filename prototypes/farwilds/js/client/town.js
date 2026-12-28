@@ -22,6 +22,7 @@ import { dragonsOf } from '../rules/bosses.js';
 import { boardJobs, boardOf } from '../rules/bounties.js';
 import { distanceOf, ringAt } from '../rules/bands.js';
 import { personName, folkPlate, folkLine, plateOf } from '../rules/talk.js';
+import { repOf, rankOf } from '../rules/rep.js';
 
 const townSeed = (seed, t) => ((seed * 7919 + Number(String(t.id).replace(/\D/g, '')) * 104729) % 99991) + 1;   // = realmkit townbuild.js townSeed
 const STYLES_URL = new URL('../../../../housekit/data/styles.json', import.meta.url);
@@ -131,7 +132,7 @@ export async function createTownSystem(app, { W, P }) {
       const roster = makeRoster(town, SCHEDULE, { seed: townSeed(seed, t), count: Math.max(n * 3, 12) })
         .filter(p => p.role !== 'worker' || !SCHEDULE.jobs?.find?.(j => j.id === p.job)?.inside).slice(0, n);
       const life = createTownLife({ town, data: SCHEDULE, roster, rate: D.towns.townsfolk.rate, near: 40, slices: 4, seed: townSeed(seed, t) });
-      return { town: t, life, shown: new Map(), list: [] };
+      return { town: t, life, shown: new Map(), list: [], who: new Map() };
     } catch (e) { console.warn('[farwilds] townsfolk', e?.message || e); return null; }
   }
   function dropFolk() { if (!folk) return; for (const id of folk.shown.keys()) P.actors.drop(`npc:${id}`); folk.life.dispose?.(); folk = null; }
@@ -157,9 +158,10 @@ export async function createTownSystem(app, { W, P }) {
       const hx = Math.sin(p.heading), hz = Math.cos(p.heading);
       a.place(wx, ground(wx, wz), wz, Math.atan2(hx * c + hz * s, -hx * s + hz * c));
       // C5: who they are (a first name, what they do) for their plate and Use
-      const sex = (p.npc.seed >>> 3) % 2 ? 'female' : 'male';
-      const fp = folkPlate(D, p.npc.job, String(p.npc.label || '').replace(/\s*\(.*\)\s*$/, ''));
-      folk.list.push({ id, x: wx, z: wz, y: ground(wx, wz), name: personName(D, seed, t.id, p.npc.id, sex), title: fp.title, icon: fp.icon, act: p.act || p.activity || 'any', moving: !!p.moving, town: t });
+      // (worked out once a person: a name and a hash every frame showed in the town's phone frame)
+      let who = folk.who.get(id);
+      if (!who) { const sex = (p.npc.seed >>> 3) % 2 ? 'female' : 'male', fp = folkPlate(D, p.npc.job, String(p.npc.label || '').replace(/\s*\(.*\)\s*$/, '')); folk.who.set(id, who = { name: personName(D, seed, t.id, p.npc.id, sex), title: fp.title, icon: fp.icon }); }
+      folk.list.push({ id, x: wx, z: wz, y: 0, name: who.name, title: who.title, icon: who.icon, act: p.act || 'any', moving: !!p.moving, town: t });
       P.actors.moveClip(a, p.moving ? (p.speedNow || 1.3) : 0);
     }
   }
@@ -253,7 +255,7 @@ export async function createTownSystem(app, { W, P }) {
   if (maps?.layers?.add) {
     try {
       maps.layers.add({ id: 'fw-towns', label: 'Towns', colour: '#e2b25a', shape: 'hex', group: 'Far Wilds', order: 1, always: true, mini: true, edge: true,
-        items: () => towns.map(t => ({ id: t.id, x: t.x, z: t.z, label: t.name, sub: t.start ? 'Home' : `${ringAt(D, distanceOf(t.x, t.z, start)).name}`, card: { title: t.name, lines: ['Three trainers (Combat, Magic, Faith), a smith, an inn and a bounty board.', fw.visited.includes(t.id) ? 'You have been here.' : 'Not visited yet.'] } })) });
+        items: () => towns.map(t => ({ id: t.id, x: t.x, z: t.z, label: t.name, sub: t.start ? 'Home' : `${ringAt(D, distanceOf(t.x, t.z, start)).name}`, card: { title: t.name, lines: ['Three trainers (Combat, Magic, Faith), a smith, an inn and a bounty board.', fw.visited.includes(t.id) ? `You have been here. Your standing: ${rankOf(D, repOf(fw, t.id), t).name}.` : 'Not visited yet.'] } })) });
       maps.layers.add({ id: 'fw-waystones', label: 'Waystones', colour: '#62d8ff', shape: 'diamond', group: 'Far Wilds', order: 2, labelMpp: 7, mini: true,
         items: () => stones.map(s => { const on = fw.lit.includes(s.id); return { id: s.id, x: s.x, z: s.z, label: s.name, sub: on ? 'Lit' : 'Not lit', card: { title: s.name, lines: [on ? 'Lit: you can travel here from any lit waystone.' : 'Not lit yet: touch it once to light it.'], actions: on ? [{ id: 'travel', label: 'Travel here', primary: true }] : [] } }; }),
         onAction: (act, item) => { if (act === 'travel') travel(item.id); } });
@@ -296,7 +298,7 @@ export async function createTownSystem(app, { W, P }) {
     seedOf: t => townSeed(realm.seed ?? seed, t),
     get reach() { return reach; },
     /** C5: the townsfolk in the town you are in (world spots, names, what they do) */
-    folkNear(x, z, r) { return folk ? folk.list.filter(f => Math.hypot(f.x - x, f.z - z) < r) : []; },
+    folkNear(x, z, r) { return folk ? folk.list.filter(f => Math.hypot(f.x - x, f.z - z) < r).map(f => ({ ...f, y: ground(f.x, f.z) })) : []; },
     talkFolk,
     plateOf: p => plateOf(D, seed, p, towns.find(t => t.id === p.town)),
     place() { const h = P.hero; return placeOf({ towns, stones, lit: fw.lit }, h.x, h.z, D.wilds.waystones.useMetres); },

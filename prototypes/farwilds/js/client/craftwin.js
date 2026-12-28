@@ -206,7 +206,7 @@ export function openSteward(app, town) {
           const parts = Object.entries(r.paid).map(([k, n]) => `${fmt(n)} ${D.gather.kinds[k].name.toLowerCase()}`);
           if (r.gold) parts.push(`${fmt(r.gold)} gold`);
           app.toast(r.started ? 'Paid in full: the builders start now.' : `You gave ${parts.join(', ')}.`, 'good', 2600);
-          app.cue(r.started ? 'levelup' : 'pickup.normal'); app.homestead?.refresh(); app.onFunded?.(r); app.save?.();
+          app.cue(r.started ? 'levelup' : 'pickup.normal'); app.homestead?.refresh(); app.onFunded?.(r); app.repGain?.(town, 'fund'); app.save?.();
         }
         app.windows.find('steward')?.render();
       };
@@ -256,7 +256,7 @@ export function openTownWorks(app, town) {
           const parts = Object.entries(r.paid).map(([k, n]) => `${fmt(n)} ${D.gather.kinds[k].name.toLowerCase()}`);
           if (r.gold) parts.push(`${fmt(r.gold)} gold`);
           app.toast(r.started ? 'Paid in full: the builders start now.' : `You gave ${parts.join(', ')}.`, 'good', 2600);
-          app.cue(r.started ? 'levelup' : 'pickup.normal'); app.homestead?.refreshOuter?.(); app.save?.();
+          app.cue(r.started ? 'levelup' : 'pickup.normal'); app.homestead?.refreshOuter?.(); app.repGain?.(town, 'fund'); app.save?.();
         }
         app.windows.find('works')?.render();
       };

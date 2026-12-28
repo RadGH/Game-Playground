@@ -237,3 +237,44 @@ test('the farming village and the frontier camp grow in three tiers: checks pass
   assert.deepEqual(bad.slice(0, 15), []);
   assert.equal(PRESETS.presets['frontier-camp'].culture, 'frontier');
 });
+
+// F5 (2026-12-28, Far Wilds: the home town that grows from projects): the hearth village — the farming village's proven
+// streets dressed as an old-world village, five tiers. Every tier and seed passes the checks (anchors reachable, a cart
+// down every street, patrols), nothing on a road, no two buildings overlap, the next tier's sites keep off roads and
+// buildings, each tier keeps the last one's buildings and adds the listed ones, and with no tier given it is the whole village.
+test('the hearth village grows in five tiers: checks pass, sites clear, each tier adds its buildings', () => {
+  const bad = [], id = 'hearth-village';
+  const adds = { 2: ['clinic', 'home-4', 'home-5'], 3: ['tannery', 'workshop', 'home-6', 'home-7'], 4: ['stable', 'home-8', 'home-9'], 5: ['mage-tower', 'chapel'] };
+  for (const seed of [1, 2, 3]) {
+    let last = null;
+    for (let tier = 1; tier <= 5; tier++) {
+      const P = planSettlement(id, S, PRESETS, { seed, tier, sites: true });
+      for (const i of checkSettlement(P, S).issues) bad.push(`#${seed} tier ${tier}: ${JSON.stringify(i)}`);
+      for (const r of roadIssues(P.layout)) bad.push(`#${seed} tier ${tier}: road ${JSON.stringify(r)}`);
+      const roads = roadKeepOut(P.layout.roads, 0, S);
+      const houses = P.layout.boxes.filter(b => b.kind === 'house');
+      for (const b of P.layout.boxes.filter(b => /^house$/.test(b.kind) || TRADE_PROPS[b.kind])) for (const r of roads) if (boxesOverlap(b, r, 0.05)) bad.push(`#${seed} tier ${tier}: ${b.kind} ${b.id || b.at} on road ${r.street}`);
+      for (let i = 0; i < houses.length; i++) for (let k = i + 1; k < houses.length; k++) if (houses[i].id !== houses[k].id && boxesOverlap(houses[i], houses[k], 0.02)) bad.push(`#${seed} tier ${tier}: ${houses[i].id} / ${houses[k].id} overlap`);
+      for (const s of P.sites) {
+        const h = P.layout.houses.find(x => x.house.id === s.house).house;
+        for (const b of siteBoxes(h, 3, S, houseBoxes)) {
+          for (const r of roads) if (boxesOverlap(b, r, 0.05)) bad.push(`#${seed} tier ${tier}: ${s.lot} ${b.kind} on road ${r.street}`);
+          for (const o of houses) if (o.id !== s.house && boxesOverlap(b, o, 0.02)) bad.push(`#${seed} tier ${tier}: ${s.lot} ${b.kind} in ${o.id}`);
+        }
+      }
+      const ids = new Set(planSettlement(id, S, PRESETS, { seed, tier }).layout.houses.map(h => h.house.id));
+      if (last) for (const k of last) if (!ids.has(k)) bad.push(`#${seed} tier ${tier} lost ${k}`);
+      for (const k of adds[tier] || []) if (!ids.has(k)) bad.push(`#${seed} tier ${tier} has no ${k}`);
+      if (tier < 5) assert.deepEqual(P.sites.map(s => s.lot).sort(), [...adds[tier + 1]].sort());
+      last = ids;
+    }
+    const whole = planSettlement(id, S, PRESETS, { seed }), t5 = planSettlement(id, S, PRESETS, { seed, tier: 5 });
+    assert.equal(JSON.stringify(whole.layout.houses.map(h => h.house.id)), JSON.stringify(t5.layout.houses.map(h => h.house.id)));
+  }
+  assert.deepEqual(bad.slice(0, 15), []);
+  // the hamlet has what a town's posts need: a notice board, an anvil, an inn door
+  const P1 = planSettlement(id, S, PRESETS, { seed: 1, tier: 1 });
+  for (const want of ['notice', 'work']) assert.ok(P1.anchors.some(a => a.type === want), want);
+  assert.ok(P1.anchors.some(a => a.id.includes('anvil')));
+  assert.ok(P1.lots.some(l => l.role === 'inn'));
+});

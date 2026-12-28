@@ -78,8 +78,8 @@ for (const [id, P] of Object.entries(HK_PRESETS.presets)) {
   PRESET_INFO[id] = { id, bounds: P.bounds, R: Math.round(R), culture: P.culture, label: P.label, gates };
 }
 export { PRESET_INFO };
-const POP = { 'market-town': 900, 'farming-village': 260, 'frontier-outpost': 80, farmstead: 9, 'frontier-town': 300, 'frontier-camp': 60 };
-const ABOUT = { 'market-town': 'a market town', 'farming-village': 'a farming village', 'frontier-outpost': 'a frontier outpost', farmstead: 'a farmstead', 'frontier-town': 'a frontier town', 'frontier-camp': 'a frontier camp' };
+const POP = { 'market-town': 900, 'farming-village': 260, 'hearth-village': 220, 'frontier-outpost': 80, farmstead: 9, 'frontier-town': 300, 'frontier-camp': 60 };
+const ABOUT = { 'market-town': 'a market town', 'farming-village': 'a farming village', 'hearth-village': 'a village that grows', 'frontier-outpost': 'a frontier outpost', farmstead: 'a farmstead', 'frontier-town': 'a frontier town', 'frontier-camp': 'a frontier camp' };
 
 /** A town's local point (the House Kit preset's frame, x east / z south before the turn) → world. */
 export function townToWorld(t, lx, lz) { const c = Math.cos(t.yaw), s = Math.sin(t.yaw); return [t.x + lx * c + lz * s, t.z - lx * s + lz * c]; }

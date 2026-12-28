@@ -68,7 +68,7 @@ test('Thornmere Lodge: an extra dungeon in the Greenfold and the Far Wilds, laid
   assert.ok(sites.length >= 1, `entrances: ${sites.length}`);
   for (const s of sites) assert.ok(['greenfold', 'farwilds'].includes(s.ring), s.ring);
   const b = briefOf(D, kit, 'thornmere-lodge');
-  assert.ok(b && b.id === 'thornmere-lodge' && b.style.wall === 'timber');
+  assert.ok(b && b.id === 'thornmere-lodge' && (b.style.wall === 'timber' || b.style.wall === 'planks'));   // (C4: planks, the warmer wood)
   assert.equal(themeFight(D, 'thornmere-lodge'), 'dungeonBoss');
   for (const seed of [11, 12]) {
     const built = buildFor(D, kit, { ...sites[0] }, seed);

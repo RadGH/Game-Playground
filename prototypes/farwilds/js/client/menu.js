@@ -20,11 +20,16 @@ export const GFX = [
   ['motes', 'Strange light', [[false, 'Off'], [true, 'On']], 'The drifting lights of the Far Wilds\' strange weather.'],
   ['lantern', 'Lantern light', [[false, 'Off'], [true, 'On']], 'Your lantern lights the people and monsters round you at night (one real light: the costliest switch here on a phone). Off: the ground round you still glows.'],
   ['townLights', 'Town lights', [[false, 'Off'], [true, 'On']], 'Lit windows and street lamps in the towns at night.'],
+  ['debris', 'Debris', [[false, 'Off'], [true, 'On']], 'Chunks of stone, ice, bone and bark fly from big hits and bounce on the ground (one draw, a fixed number of pieces).'],
+  ['marks', 'Ground marks', [[false, 'Off'], [true, 'On']], 'Scorch, frost, cracks and stains stay where spells land and fade over half a minute (one draw).'],
+  ['tumble', 'Thrown bodies', [[false, 'Off'], [true, 'On']], 'Small monsters killed by a big blow are thrown, tumbling, and bounce where they land (up to six at once).'],
+  ['hitStop', 'Hit pause', [[false, 'Off'], [true, 'On']], 'The world stops for a blink on your big hits and slows for a moment on an Ultimate. Off if it bothers you.'],
+  ['shake', 'Camera shake', [[false, 'Off'], [true, 'On']], 'The camera shakes on big hits and blasts, and widens for a moment on an Ultimate. Same as Settings → Camera shake.'],
   ['monsters', 'Monsters awake at once', [[10, '10'], [18, '18'], [26, '26']], 'How many monsters move and fight near you at a time.'],
   ['fps', 'Frame rate limit', [[30, '30'], [60, '60'], [0, 'No limit']], 'Fewer frames a second keeps a phone cooler.'],
   ['frameTime', 'Show frame time', [[false, 'Off'], [true, 'On']], 'A small readout in the corner: the usual and the slow frame in milliseconds, draw calls and triangles.'],
 ];
-export const GFX_DEFAULTS = { scale: 1, weather: true, dust: true, spindrift: true, motes: true, lantern: true, townLights: true, monsters: 18, fps: 60, frameTime: false };
+export const GFX_DEFAULTS = { debris: true, marks: true, tumble: true, hitStop: true, scale: 1, weather: true, dust: true, spindrift: true, motes: true, lantern: true, townLights: true, monsters: 18, fps: 60, frameTime: false };
 
 const row = (act, ico, label, extra = '') => `<button type="button" class="fw-row" data-act="${act}">${icon(ico, 20)}<span>${esc(label)}</span>${extra}</button>`;
 const seg = (attr, values, names, cur) => `<div class="fw-seg" role="group">${values.map(v => `<button type="button" ${attr}="${v}" aria-pressed="${String(cur) === String(v)}">${names[v]}</button>`).join('')}</div>`;
@@ -81,7 +86,7 @@ export function openGraphics(app) {
   return app.windows.open({
     id: 'graphics', title: 'Graphics', size: 'narrow', cls: 'fw-settings',
     render(body) {
-      const s = app.settings, g = { ...GFX_DEFAULTS, ...s.gfx };
+      const s = app.settings, g = { ...GFX_DEFAULTS, ...s.gfx, shake: s.shake !== false };
       const q = app.quality;
       body.innerHTML = `
         <section class="fw-set"><h3>Preset</h3>${seg('data-preset', ['auto', 'low', 'medium', 'high'], QUALITY_NAMES, s.quality)}
@@ -93,6 +98,7 @@ export function openGraphics(app) {
         if (b.dataset.g) {
           const k = b.dataset.g, raw = b.dataset.v;
           const v = raw === 'true' ? true : raw === 'false' ? false : Number(raw);
+          if (k === 'shake') { app.setSetting('shake', v); app.windows.find('graphics')?.render(); return; }
           app.setSetting('gfx', { ...GFX_DEFAULTS, ...app.settings.gfx, [k]: v });
           app.windows.find('graphics')?.render();
         }

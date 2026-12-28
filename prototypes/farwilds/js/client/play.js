@@ -33,6 +33,9 @@ import { createEliteFx } from './elites.js';
 import { createBossFights } from './boss.js';
 import { makeElite, eliteLoot } from '../rules/elites.js';
 import { nightBoost } from '../rules/sky.js';
+import * as THREE from 'three';
+import { installParts, loadPartsLib, PARTS_VARIANTS_URL } from '../../../../avatar-3d/spellkit/js/spellparts.js';
+import { createImpacts } from './impact.js';
 
 const STEP = 0.05;
 const HERO = 'hero';
@@ -68,6 +71,16 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
   const fx = await createFx(ov, { heightAt, quality: W.quality === 'low' ? 'low' : 'medium' });
   fx.looks = rules.data.casters?.look || {};
   marksOnTop(fx.kit);
+  // F4: every spell's look is built from its parts (Spell Kit js/spellparts.js) — read from the row you really cast (your
+  // talents and gear change it, so the look changes with them); ?looks=old keeps Oathwild's own mapping (before / after)
+  let parts = null;
+  if (fx.kit && new URLSearchParams(location.search).get('looks') !== 'old') {
+    try {
+      const [lib, vars] = await Promise.all([loadPartsLib(), fetch(PARTS_VARIANTS_URL).then(r => (r.ok ? r.json() : null)).catch(() => null)]);
+      parts = installParts(fx.kit, { lib, variants: vars?.variants || {}, ultimate: id => id === L.ult, lite: W.quality === 'low',
+        rowFor: id => { if (!rules.spells[id]) return null; try { return castRow(rules, char, id) || spellRow(rules, id, { rank: 1 }); } catch { return null; } } });
+    } catch (err) { console.info('[farwilds] spell parts not used:', err.message); }
+  }
   const moves = createMoves(actors);
 
   // ------------------------------------------------------------------ the sim and the hero
@@ -88,7 +101,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
   const handsOf = id => { const b = actors.get(id)?.body?.bones; return b?.hand_l && b?.hand_r && actors.shown?.(id) !== false ? [b.hand_l, b.hand_r] : null; };
   const swings = fx.swingData ? createSwings({ fx, actors, moves, data: fx.swingData, unitOf, meId: () => HERO }) : null;
   if (swings) actors.swingHook = swings.hook;
-  const look = createSpellLook({ fx, actors, moves, heightAt, rowOf, unitOf, handsOf, meId: () => HERO, shakeOn: () => app.settings.shake !== false, swings,
+  const look = createSpellLook({ fx, actors, moves, heightAt, rowOf, unitOf, handsOf, meId: () => HERO, shakeOn: () => app.settings.shake !== false && app.settings.gfx?.shake !== false, swings,
     unitsNear: (p, r) => [...S.units].filter(([, u]) => u.hostile && Math.hypot(u.x - p.x, u.z - p.z) < r).map(([id]) => id) });
   const cam = createCamera(W.view.camera, { T, phone: app.phone, groundAt: (x, z) => (G ? G.y(x, z) : Math.max(W.ground(x, z), W.water(x, z) ?? -1e9)), shake: ov.shakeOffset,
     solidsNear: (x, z, r) => ({ boxes: W.view.towns.colliders(x, z, r), trunks: W.view.trees.colliders(x, z, r) }) });
@@ -115,6 +128,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
   function pruneUnits() { for (const id of [...S.units.keys()]) if (!world.units.has(id)) { S.units.delete(id); actors.drop(id, { corpse: S.dying.has(id) }); S.dying.delete(id); } }
   syncUnits(true);
   function gearChanged() {
+    parts?.refresh();
     refreshPlayer(world, HERO);
     const s = S.units.get(HERO); if (s) { s.info = infoOf(hero); actors.unit(HERO, s.info, { me: true }); }
     app.hud?.gearChanged?.();
@@ -240,6 +254,8 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
         // F3: a dragon up on its perch cannot be touched (its health is held: js/client/boss.js)
         if (BF.untouchable(e.to)) { if (p && e.from === HERO && performance.now() - (S.reachSaid || 0) > 900) { S.reachSaid = performance.now(); app.hud.number(p[0], p[1] + 2 + BF.aloft(e.to), p[2], 'Out of reach', 'block'); } break; }
         EF.hit(e);
+        IM.hit(e, e.spell ? rowOf(e.spell, e.from) : null);
+        chainLook(e);
         if (p) app.hud.number(p[0], p[1] + 1.6, p[2], `${Math.round(e.amount)}${e.crit ? '!' : ''}`, e.to === HERO ? 'hurt' : e.from === HERO ? (e.crit ? 'crit' : 'mine') : 'other');
         actors.get(e.to)?.act('hit');
         const from = S.units.get(e.from);
@@ -257,12 +273,12 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       case 'attack': if (!e.off) look.attack(e); if (e.who === HERO) sfx('wand.bolt'); break;
       case 'miss': { const p = posOf(e.to || e.who); if (p && e.to && (e.who === HERO || e.to === HERO)) app.hud.number(p[0], p[1] + 1.6, p[2], e.dodged ? 'Dodged' : 'Miss', 'miss'); if (e.who === HERO) sfx('melee.swing'); break; }
       case 'swing': { const u = S.units.get(e.who), a = actors.get(e.who), t = performance.now() / 1000; if (!u) break; if (a) { a.swingContact = e.hitIn || null; a.swingHand = e.hand || null; } if (t - (u.swungAt || 0) > 0.2) { u.swungAt = u.actedAt = t; a?.act('attack'); } break; }
-      case 'cast': look.cast(e); if (e.who === HERO) { S.castAt = performance.now() / 1000; sfx('cast.start'); } break;
+      case 'cast': look.cast(e); if (e.who === HERO) { S.castAt = performance.now() / 1000; sfx('cast.start'); if (e.spell === L.ult) ultLands(e); } break;
       case 'projectile': { const u = S.units.get(e.who); if (u) { u.actedAt = performance.now() / 1000; if (!e.spell) actors.get(e.who)?.act(e.cast ? 'cast' : 'attack'); } break; }
       case 'zone': if (e.hostile) pool(e); else fx.ground([e.at[0], heightAt(e.at[0], e.at[1]), e.at[1]], e.spell, rowOf(e.spell, e.who)?.element, e.radius, e.seconds); break;
       case 'zoneEnd': { const p = pools.get(e.id); if (p) { p.h?.stop(); pools.delete(e.id); } break; }
       case 'death': {
-        S.dying.add(e.who); endTell(e.who);
+        S.dying.add(e.who); endTell(e.who); IM.death(e);
         const u = S.units.get(e.who);
         if (u && u.hostile) { app.onKill?.({ def: u.info.def, id: e.who, unit: u.u || null, level: u.lv }); }
         // F3: what this one earns on top (an elite's properties, the night) — read when its corpse's loot comes (same spot)
@@ -279,7 +295,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       case 'respawned': if (e.who === HERO) { actors.get(HERO)?.revive(); S.dead = null; app.hud.dead(false); sfx('revive'); } break;
       case 'xp': if (e.who === HERO) { if (e.from && S.nightXp?.has(e.from)) { const k = nightBoost(D, true).xp - 1, add = Math.round((e.amount || 0) * k); if (add > 0) { char.xp = (char.xp || 0) + add; e.amount += add; } S.nightXp.delete(e.from); } const r = gainXp(rules, char, 0); if (e.amount) app.hud.xp(e.amount); for (const lv of r.levels) levelGained(lv); } break;
       case 'dodge': actors.get(e.who)?.roll(e.seconds || 0.3); if (e.who === HERO) dodgeLook(e); break;
-      case 'knock': actors.get(e.who)?.knock(e, 0); look.knock(e); break;
+      case 'knock': IM.knock(e); actors.get(e.who)?.knock(e, 0); look.knock(e); break;
       case 'leap': actors.get(e.who)?.leap({ air: e.air, len: Math.hypot(e.to[0] - e.from[0], e.to[1] - e.from[1]), delay: 0 }); look.leap(e); break;
       case 'rush': actors.get(e.who)?.lunge({ seconds: e.seconds, delay: 0 }); look.rush(e); break;
       case 'blink': look.blink(e); break;
@@ -511,6 +527,33 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     return inp;
   }
 
+  // ------------------------------------------------------------------ F4: the Ultimate's punch, chains and beams, bolts in flight
+  const ults = [];
+  function ultLands(e) {
+    const row = rowOf(e.spell, HERO); if (!row) return;
+    const at = e.at ? [e.at[0], e.at[1]] : [hero.x, hero.z];
+    const far = Math.hypot(at[0] - hero.x, at[1] - hero.z);
+    const wait = (row.delay || 0) + (row.shape === 'bolt' ? far / 32 : row.shape === 'leap' ? 0.5 : 0.15);
+    ults.push({ t: world.t + wait, at, row });
+  }
+  /** a chain or a beam spell of yours: its arc from your hand to each body it hits (the sim's hits; Oathwild draws none) */
+  function chainLook(e) {
+    if (!fx.kit || !e.spell || e.from !== HERO) return;
+    const row = rowOf(e.spell, HERO); if (!row || row.shape !== 'beam' || !row.channel) return;
+    const t = actors.get(e.to)?.root, h = handsOf(HERO)?.[1]; if (!t || !h) return;
+    const from = new THREE.Vector3(); h.getWorldPosition(from);
+    const to = t.position.clone(); to.y += 1.1;
+    try { fx.kit.beam(from, [to], fx.kit.visualFor(e.spell), { seconds: Math.min(0.45, row.repeatEvery || 0.35) }); } catch { /* a look only */ }
+  }
+  const handAt = (x, z) => { for (const [id, u] of S.units) if (Math.abs(u.x - x) < 1.3 && Math.abs(u.z - z) < 1.3) { const h = handsOf(id)?.[1]; if (h) { const v = new THREE.Vector3(); h.getWorldPosition(v); return [v.x, v.y, v.z]; } } return null; };
+  function syncBolts() {
+    if (!fx.bolts) return;
+    const list = [];
+    for (const p of world.projectiles) { if (p.ghost && !p.ctx?.spell) continue; list.push([p.id, p.x, p.z, p.dx, p.dz, p.speed, p.ctx?.spell || null]); }
+    if (list.length) S.boltsSeen = (S.boltsSeen || 0) + 1;
+    fx.bolts(list, spell => rowOf(spell, HERO)?.element || 'physical', { handNear: handAt, rowOf: spell => rowOf(spell, HERO) });
+  }
+
   // ------------------------------------------------------------------ one sim step
   let wakeT = 0;
   function stepOnce() {
@@ -543,7 +586,10 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     stepFlee();
     syncUnits(false, false);
     for (const e of events) { try { onEvent(e); } catch (err) { console.warn('[farwilds] event', e.t, err); } }
-    pruneUnits();
+    pruneUnits(); IM.pruned();
+    // F4: the Ultimate's ring of force where it lands; bolts drawn in flight (the sim's projectiles)
+    for (let i = ults.length - 1; i >= 0; i--) if (world.t >= ults[i].t) { const u = ults.splice(i, 1)[0]; IM.ultimate(u.at, u.row); }
+    syncBolts();
     if ((wakeT -= STEP) <= 0) { wakeT = 0.5; sleepPacks(); wakePacks(); }
     // loot underfoot: gold and gear are picked up by walking over them
     const got = drops.collect(hero.x, hero.z, T.pickupMetres, it => (char.bag || []).length < T.bagSize);
@@ -560,8 +606,9 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
   // ------------------------------------------------------------------ the frame
   let acc = 0;
   function frame(dt) {
+    const slowK = IM.frame(dt);
     if (!app.paused && S.started) {
-      acc += dt; let n = 0;
+      acc += dt * slowK; let n = 0;
       while (acc >= STEP && n < 4) { acc -= STEP; stepOnce(); n++; }
       if (acc > STEP) acc = 0;
       if (S.dead && now() - S.dead.at > T.respawnWait && !S.respawning) { S.respawning = true; setTimeout(() => { const rp = app.respawnPoint?.() || start; respawnPlayer(world, HERO, [rp[0], rp[1]]); hero.x = rp[0]; hero.z = rp[1]; S.respawning = false; S.dead = null; app.hud.dead(false); actors.get(HERO)?.revive(); app.toast(`Back on your feet in ${app.homeName || 'the start'}.`, '', 2600); syncUnits(true); }, 400); }
@@ -604,9 +651,11 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       if (!G) W.follow(me.x, me.z, -(me.drawFacing || 0));
     }
     if ((S.budgetT = (S.budgetT || 0) - dt) <= 0) { S.budgetT = 0.25; if (me) actors.budget(me.x, me.z); }
-    const wdt = look.update(dt);
+    // (Graphics → Hit pause off: Oathwild's freeze on your big hits is skipped too)
+    const wdt0 = look.update(dt), wdt = (app.settings.gfx?.hitStop === false ? dt : wdt0) * slowK;
     actors.update(wdt); moves.update(wdt);
-    if (fx.kit) { fx.kit.shakeOn = app.settings.shake !== false; if (fx.kit.shakeOffset) ov.shakeOffset.copy(fx.kit.shakeOffset); }
+    BF.post(dt);      // F4: a dragon in the air beats its wings (after its clip is posed)
+    if (fx.kit) { fx.kit.shakeOn = app.settings.shake !== false && app.settings.gfx?.shake !== false; if (fx.kit.shakeOffset) ov.shakeOffset.copy(fx.kit.shakeOffset); }
     fx.update(wdt);
     drops.update(dt, me, cam.project);
     TR?.frame(dt, k, cam.project);
@@ -661,14 +710,16 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
   /** F1: the class or its loadout changed at a trainer / a waystone. */
   function classChanged() {
     L = effectiveLoadout(rules, D, char);
+    parts?.refresh();
     charge.set(char.fw.ult || 0);
     gearChanged();
     refreshPlayer(world, HERO, { full: true });
   }
 
   // ------------------------------------------------------------------ F3: elites, boss fights, places
-  const PX = { get S() { return S; }, world, hero, actors, fx, STEP, heightAt, spotNear, adopt, get place() { return G; } };
+  const PX = { get S() { return S; }, world, hero, actors, fx, STEP, heightAt, spotNear, adopt, get place() { return G; }, get loadout() { return L; } };
   const EF = createEliteFx({ app, P: PX, scene: ov.scene });
+  const IM = createImpacts({ app, P: PX, THREE, scene: ov.scene, heightAt });
   const BF = createBossFights({ app, P: PX, ground: (x, z) => heightAt(x, z), water: (x, z) => (G ? null : W.water(x, z)) });
   /** Monsters that belong to a fight (a boss's adds, a split elite's halves) join a pack: they sleep and count with it. */
   function adoptOne(u, packId) {
@@ -687,7 +738,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
    */
   function setPlace(place, at) {
     for (const u of [...world.units.values()]) if (u.kind === 'monster') world.units.delete(u.id);
-    S.packs.clear(); BF.clear();
+    S.packs.clear(); BF.clear(); IM.clear();
     // loot left lying in a dungeon stays there (it is far from the land's spots; the land's waits for you outside)
     if (!place && G) for (const d of drops.list()) if (Math.hypot(d.x - at[0], d.z - at[1]) > 1500) drops.take(d.id);
     for (const t of tells.values()) t.h?.stop(); tells.clear(); for (const p of pools.values()) p.h?.stop(); pools.clear();
@@ -723,6 +774,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     say('Lighting the spells', 0.94);
     await drops.warm(ov);
     await EF.prepare();
+    await IM.warm(ov);
     if (fx.kit?.root) { try { await ov.warm(fx.kit.root, { hidden: true }); } catch { /* a warm-up only */ } }
     try { await ov.warm(); } catch { /* a warm-up only */ }
     const me = S.units.get(HERO);
@@ -737,7 +789,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     get loadout() { return L; },
     spawnSpecial, travelTo, classChanged,
     // F3
-    elites: EF, bosses: BF, setPlace, adopt, adoptOne, spotNear, rollInto, spawnMember, heightAt, STEP, get place() { return G; },
+    elites: EF, bosses: BF, impacts: IM, get parts() { return parts; }, setPlace, adopt, adoptOne, spotNear, rollInto, spawnMember, heightAt, STEP, get place() { return G; },
     /** XP from outside a fight (a bounty): every level it earns is taken at once, with its moment. */
     giveXp(n) { n = Math.max(0, Math.round(n)); char.xp = (char.xp || 0) + n; const r = gainXp(rules, char, 0); if (n) app.hud.xp(n); for (const lv of r.levels) levelGained(lv); },
     state() {
@@ -746,6 +798,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
         level: char.level, xp: char.xp, hp: Math.round(hero.hp), maxHp: hero.maxHp, mp: Math.round(hero.mp), at: [Math.round(hero.x), Math.round(hero.z)], distance: Math.round(d),
         ring: ringAt(D, d).id, monsters: [...world.units.values()].filter(u => u.kind === 'monster' && u.alive).length, killed: S.killed,
         dead: !!S.dead, ult: Math.round(charge.value * 100) / 100, combo: atk.count, drops: drops.count(), bag: (char.bag || []).length, packs: S.packs.size, started: S.started,
+        impact: IM.state(), boltSteps: S.boltsSeen || 0, parts: parts ? parts.stats() : null,
         elites: [...world.units.values()].filter(u => u.fwProps).map(u => ({ id: u.id, name: u.name, props: u.fwProps, level: u.level })), bosses: BF.state(), inside: !!G,
       };
     },

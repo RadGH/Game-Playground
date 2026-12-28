@@ -144,6 +144,7 @@ export async function createDungeons({ app, P, W }) {
       const S3 = await K.buildDungeonScene(made.plan, { quality: W.quality === 'low' ? 'low' : 'medium', roof: true });
       built = { site: s, plan: made.plan, Dg, S3, st, shift: levelShift(made.plan, s), group: new THREE.Group(), lights: [], traps: [], awake: new Map(), anim: [], opened: new Set(st.opened), keys: new Set(), bossId: null };
       for (const lv of S3.levels.values()) built.group.add(lv.group);
+      for (const L of made.plan.loot) if (built.opened.has(L.id)) showOpened(built, L);
       built.group.name = `dungeon ${s.id}`;
       // ----- the place swaps in: the land hidden, its lights dimmed, a few real lights for the torches near you
       // (the realm's lights stay in the scene, dimmed below: a light hidden or removed would change every material's program)
@@ -235,7 +236,8 @@ export async function createDungeons({ app, P, W }) {
       if (B.awake.has(pk.id)) continue;
       if (B.st.cleared[pk.id] && now - B.st.cleared[pk.id] < 600000) continue;
       const d = Math.hypot(pk.home[0] - h.x, pk.home[1] - h.z);
-      const trigger = pk.ambush ? pk.ambush.trigger + 2 : WAKE;
+      // F4: an ambush stays out of sight (not there at all) until you step inside its trigger; then it springs
+      const trigger = pk.ambush ? pk.ambush.trigger : WAKE;
       if (d > trigger) continue;
       // never on top of you as you come in
       if (first && d < 14) continue;
@@ -254,6 +256,9 @@ export async function createDungeons({ app, P, W }) {
         if (R.recolour) u.fwRecolour = R.recolour;
         if (props && i === 0 && !isBoss) makeElite(P.world, D, u, props);
         u.facing = m.facing || 0;
+        // F4: a patrol walks its corridor end to end and back (Oathwild's sim walks u.patrol); each member a step to the side
+        if (pk.patrol?.length > 1) { const side = (i - (pk.members.length - 1) / 2) * 1.3; u.patrol = pk.patrol.map(([x, z], k) => { const nx = pk.patrol[Math.min(k + 1, pk.patrol.length - 1)], px = pk.patrol[Math.max(k - 1, 0)], dx = nx[0] - px[0], dz = nx[1] - px[1], l = Math.hypot(dx, dz) || 1; const q = B.Dg.walk.standAt(x - dz / l * side, z + dx / l * side); return { x: q.x, z: q.z }; }); u.patrolI = 1; u.wander = 0; }
+        if (pk.ambush) { u.aggroRange = Math.max(u.aggroRange || 0, 24); u.fwAmbush = true; }
         if (isBoss) {
           u.fwBoss = true; u.fwScale = 1.25; B.bossId = u.id;
           const floor = B.plan.levels?.[B.plan.levels.length - 1] || null;
@@ -263,9 +268,16 @@ export async function createDungeons({ app, P, W }) {
         ids.add(u.id);
       });
       if (!ids.size) continue;
+      if (pk.ambush) springAmbush(B, pk, ids);
       B.awake.set(pk.id, { pk, ids });
       P.adopt([...ids].map(i => P.world.units.get(i)).filter(Boolean), `dg-${pk.id}`, pk.home);
     }
+  }
+  /** F4: an ambush springs — dust and shadow burst where each one rises, a shout, and they come at once. */
+  function springAmbush(B, pk, ids) {
+    for (const id of ids) { const u = P.world.units.get(id); if (!u) continue; P.fx.impact([u.x, P.heightAt(u.x, u.z) + 0.6, u.z], null, 'shadow', 1.4); P.impacts?.chunks(u.x, P.heightAt(u.x, u.z) + 0.2, u.z, 4, 'stone', [0, 0], 0.8); u.swingAt = P.world.t + 0.8; }
+    B.ambushes = (B.ambushes || 0) + 1;
+    app.toast('Ambush!', 'bad', 1800); app.sfx('kill.elite');
   }
   function floorRoster(B, floor) {
     const brief = kit.briefs[B.site.theme];
@@ -325,6 +337,43 @@ export async function createDungeons({ app, P, W }) {
     return best;
   }
   const word = L => `${TIER_WORD[L.tier] || ''}${LOOT_WORD[L.kind] || 'chest'}`;
+  // F4: an opened chest LOOKS opened. Its painted piece is one instance among the level's chests: that instance is hidden
+  // and an open copy stands in (the same geometry with its lid cut off at the rim and swung back on its hinge; the same
+  // material and baked light: nothing new to compile). Kept per piece kind, made the first time one opens.
+  const LIDDED = /^(chest|chest-iron|chest-gold|chest-hoard|reliquary|sarcophagus)$/;
+  const openGeo = new Map();
+  function openGeometry(geo) {
+    if (openGeo.has(geo.uuid)) return openGeo.get(geo.uuid);
+    const g = geo.index ? geo.toNonIndexed() : geo.clone();
+    g.computeBoundingBox();
+    const bb = g.boundingBox, lidY = bb.min.y + (bb.max.y - bb.min.y) * 0.64, hz = bb.min.z;
+    const pos = g.attributes.position, n = pos.count, M = new THREE.Matrix4().makeTranslation(0, lidY, hz).multiply(new THREE.Matrix4().makeRotationX(-1.85)).multiply(new THREE.Matrix4().makeTranslation(0, -lidY, -hz));
+    const v = new THREE.Vector3(), nrm = g.attributes.normal, nm = new THREE.Matrix3().getNormalMatrix(M);
+    for (let t = 0; t < n; t += 3) {
+      if (pos.getY(t) < lidY || pos.getY(t + 1) < lidY || pos.getY(t + 2) < lidY) continue;
+      for (let k = t; k < t + 3; k++) { v.fromBufferAttribute(pos, k).applyMatrix4(M); pos.setXYZ(k, v.x, v.y, v.z); if (nrm) { v.fromBufferAttribute(nrm, k).applyMatrix3(nm).normalize(); nrm.setXYZ(k, v.x, v.y, v.z); } }
+    }
+    g.computeBoundingSphere();
+    openGeo.set(geo.uuid, g);
+    return g;
+  }
+  function showOpened(B, L) {
+    if (!B?.group) return;
+    B.group.traverse(o => {
+      if (!o.isInstancedMesh || !LIDDED.test(o.userData.piece || '') || !o.userData.items) return;
+      const i = o.userData.items.findIndex(it => Math.abs(it.at[0] - L.at[0]) < 0.3 && Math.abs(it.at[2] - L.at[2]) < 0.3);
+      if (i < 0) return;
+      const m = new THREE.Matrix4(); o.getMatrixAt(i, m);
+      const g = openGeometry(o.geometry).clone();
+      const one = new THREE.InstancedMesh(g, o.material, 1);
+      one.setMatrixAt(0, m); one.instanceMatrix.needsUpdate = true;
+      const bake = o.geometry.attributes.iBake; if (bake) g.setAttribute('iBake', new THREE.InstancedBufferAttribute(new Float32Array([bake.getX(i), bake.getY(i), bake.getZ(i)]), 3));
+      one.name = 'opened ' + o.userData.piece; one.userData.opened = L.id; one.computeBoundingSphere();
+      o.parent.add(one);
+      o.setMatrixAt(i, new THREE.Matrix4().makeScale(0, 0, 0)); o.instanceMatrix.needsUpdate = true;
+      B.openedShown = (B.openedShown || 0) + 1;
+    });
+  }
   function openLoot(L) {
     const B = built;
     B.opened.add(L.id);
@@ -332,6 +381,7 @@ export async function createDungeons({ app, P, W }) {
     const lv = Math.max(1, B.site.level + (L.tier || 0));
     P.rollInto({ x: L.at[0], z: L.at[2] }, { level: lv, table: TABLE[L.tier] || 'chest_common', family: null, monster: null, name: word(L) }, C.rolls, C.better, C.gold);
     P.fx.impact([L.at[0], P.heightAt(L.at[0], L.at[2]) + 0.8, L.at[2]], null, 'holy', 0.8 + 0.2 * (L.tier || 0));
+    showOpened(B, L);
     app.sfx(`pickup.${L.tier >= 3 ? 'unique' : L.tier >= 2 ? 'rare' : 'magic'}`);
     app.onChestOpened?.(L.tier);
   }
@@ -446,10 +496,12 @@ export async function createDungeons({ app, P, W }) {
     get inside() { return inside; },
     /** Warm the entrance shaders behind the loading screen. */
     async warm() { if (!art) return; const s = sites[0]; if (!s) return; const g = entranceMesh({ ...s, id: 'warm', x: P.hero.x, z: P.hero.z }); try { await W.ov.warm(g, { hidden: true }); } catch { /* a warm-up only */ } scene.remove(g); },
+    /** F4: this dungeon's packs (id, kind, home, patrol route, ambush trigger) — the look and the map read them */
+    packs: () => (built ? built.Dg.encounters.packs.map(p => ({ id: p.id, kind: p.kind, home: p.home, patrol: p.patrol || null, ambush: p.ambush || null })) : []),
     state: () => ({ sites: sites.map(s => ({ id: s.id, name: s.name, ring: s.ring, theme: s.theme, entrance: s.entrance, level: s.level, x: Math.round(s.x), z: Math.round(s.z) })), inside: inside ? { ...inside, site: undefined } : null,
-      awake: built ? built.awake.size : 0, boss: built?.bossId || null, opened: built ? built.opened.size : 0, open: built ? Object.keys(built.st.open).length : 0, reach: built?.reach?.label || null, traps: built ? built.traps.length : 0,
+      awake: built ? built.awake.size : 0, awakeIds: built ? [...built.awake.keys()] : [], patrols: built ? [...built.awake.values()].filter(a => a.pk.patrol).length : 0, patrolling: [...P.world.units.values()].filter(u => u.patrol).length, ambushes: built?.ambushes || 0, openedShown: built?.openedShown || 0, boss: built?.bossId || null, opened: built ? built.opened.size : 0, open: built ? Object.keys(built.st.open).length : 0, reach: built?.reach?.label || null, traps: built ? built.traps.length : 0,
       features: built ? built.plan.grid.features.filter(f => ['lever', 'key', 'gate', 'secret'].includes(f.kind)).map(f => ({ id: f.id, kind: f.kind, at: f.at, gate: f.gate || null, opens: f.opens || null })) : [],
-      loot: built ? built.plan.loot.map(l => ({ id: l.id, at: [l.at[0], l.at[2]], tier: l.tier, guardedBy: l.guardedBy || null })) : [],
+      loot: built ? built.plan.loot.map(l => ({ id: l.id, kind: l.kind, at: [l.at[0], l.at[2]], tier: l.tier, guardedBy: l.guardedBy || null, opened: built.opened.has(l.id) })) : [],
       hazards: built ? built.traps.map(t => ({ kind: t.hz.kind, at: [t.hz.at[0], t.hz.at[2]], tell: t.hz.tell })) : [],
       bossAt: built ? (built.plan.encounters.find(e => e.kind === 'boss')?.home || null) : null }),
   };

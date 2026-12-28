@@ -3,7 +3,7 @@
   {
    "name": "the clock runs while you play",
    "ok": true,
-   "detail": "{\"c0\":1.1330999999999987,\"c1\":2.2496999999999865,\"hour\":9.02}"
+   "detail": "{\"c0\":1.15,\"c1\":2.2331999999999965,\"hour\":9.02}"
   },
   {
    "name": "the HUD shows the time and the weather",
@@ -28,12 +28,12 @@
   {
    "name": "weather rain in deepwood: drawn",
    "ok": true,
-   "detail": "{\"s\":{\"hour\":11.08,\"dark\":0,\"night\":false,\"weather\":\"rain\",\"realm\":\"rain\",\"fx\":null,\"lantern\":true,\"inside\":false,\"townLights\":0,\"windows\":68},\"r\":\"deepwood\"}"
+   "detail": "{\"s\":{\"hour\":11.09,\"dark\":0,\"night\":false,\"weather\":\"rain\",\"realm\":\"rain\",\"fx\":null,\"lantern\":true,\"inside\":false,\"townLights\":0,\"windows\":68},\"r\":\"deepwood\"}"
   },
   {
    "name": "weather dust in redbreaks: drawn with its own dust",
    "ok": true,
-   "detail": "{\"s\":{\"hour\":11.26,\"dark\":0,\"night\":false,\"weather\":\"dust\",\"realm\":\"dust\",\"fx\":\"dust\",\"lantern\":true,\"inside\":false,\"townLights\":0,\"windows\":68},\"r\":\"redbreaks\"}"
+   "detail": "{\"s\":{\"hour\":11.27,\"dark\":0,\"night\":false,\"weather\":\"dust\",\"realm\":\"dust\",\"fx\":\"dust\",\"lantern\":true,\"inside\":false,\"townLights\":0,\"windows\":68},\"r\":\"redbreaks\"}"
   },
   {
    "name": "weather blizzard in highcold: drawn with its own blizzard",
@@ -63,22 +63,22 @@
   {
    "name": "Thorns sends blows back and Frozen chills you",
    "ok": true,
-   "detail": "{\"hp0\":99815,\"hp\":99512,\"chill\":true,\"nums\":[\"Chilled\"]}"
+   "detail": "{\"hp0\":99771,\"hp\":99470,\"chill\":true,\"nums\":[\"Chilled\"]}"
   },
   {
    "name": "Splitting: it breaks into two smaller ones",
    "ok": true,
-   "detail": "{\"lesser\":2,\"drops\":2}"
+   "detail": "{\"lesser\":2,\"drops\":3}"
   },
   {
    "name": "an elite drops more than one roll",
    "ok": true,
-   "detail": "{\"lesser\":2,\"drops\":2}"
+   "detail": "{\"lesser\":2,\"drops\":3}"
   },
   {
    "name": "Scorchwing at its roost, a boss fight",
    "ok": true,
-   "detail": "{\"did\":\"m45\",\"st\":[{\"id\":\"m45\",\"kind\":\"dragon\",\"phase\":1,\"name\":\"On the ground\",\"aloft\":false,\"seen\":true,\"over\":false,\"adds\":0,\"lanes\":0,\"lanesMade\":0}]}"
+   "detail": "{\"did\":\"m46\",\"st\":[{\"id\":\"m46\",\"kind\":\"dragon\",\"phase\":1,\"name\":\"On the ground\",\"aloft\":false,\"seen\":true,\"over\":false,\"adds\":0,\"lanes\":0,\"lanesMade\":0}]}"
   },
   {
    "name": "the boss bar comes up with its name and phase notches",
@@ -88,27 +88,27 @@
   {
    "name": "in the air: up on its perch, breath lanes marked, drakes called",
    "ok": true,
-   "detail": "{\"st\":{\"id\":\"m45\",\"kind\":\"dragon\",\"phase\":2,\"name\":\"In the air\",\"aloft\":true,\"seen\":true,\"over\":false,\"adds\":3,\"lanes\":1,\"lanesMade\":1},\"air\":{\"lift\":8.624590589070971,\"adds\":3}}"
+   "detail": "{\"st\":{\"id\":\"m46\",\"kind\":\"dragon\",\"phase\":2,\"name\":\"In the air\",\"aloft\":true,\"seen\":true,\"over\":false,\"adds\":3,\"lanes\":1,\"lanesMade\":1},\"air\":{\"lift\":8.68609131120646,\"adds\":3}}"
   },
   {
    "name": "out of reach up there (its health is held)",
    "ok": true,
-   "detail": "{\"hpBefore\":73941,\"hpAfter\":73941}"
+   "detail": "{\"hpBefore\":75080,\"hpAfter\":75080}"
   },
   {
    "name": "its breath burns a hero who stays in the lane",
    "ok": true,
-   "detail": "{\"hp0\":99089,\"hp1\":98726.30199999997}"
+   "detail": "{\"hp0\":99059,\"hp1\":98687.30199999997}"
   },
   {
    "name": "it lands when its drakes are down",
    "ok": true,
-   "detail": "{\"id\":\"m45\",\"kind\":\"dragon\",\"phase\":2,\"name\":\"In the air\",\"aloft\":false,\"seen\":true,\"over\":false,\"adds\":3,\"lanes\":0,\"lanesMade\":5}"
+   "detail": "{\"id\":\"m46\",\"kind\":\"dragon\",\"phase\":2,\"name\":\"In the air\",\"aloft\":false,\"seen\":true,\"over\":false,\"adds\":3,\"lanes\":0,\"lanesMade\":6}"
   },
   {
    "name": "enraged below 35 %",
    "ok": true,
-   "detail": "{\"id\":\"m45\",\"kind\":\"dragon\",\"phase\":3,\"name\":\"Enraged\",\"aloft\":false,\"seen\":true,\"over\":false,\"adds\":5,\"lanes\":0,\"lanesMade\":5}"
+   "detail": "{\"id\":\"m46\",\"kind\":\"dragon\",\"phase\":3,\"name\":\"Enraged\",\"aloft\":false,\"seen\":true,\"over\":false,\"adds\":5,\"lanes\":0,\"lanesMade\":6}"
   },
   {
    "name": "Scorchwing slain → Dragonslayer → the Dragon Knight is open",
@@ -128,7 +128,7 @@
   {
    "name": "inside: the dungeon is the ground (its walk grid), packs awake, chests, gates and traps",
    "ok": true,
-   "detail": "{\"inside\":{\"name\":\"Mossgate Keep\",\"level\":9,\"id\":\"dg-greenfold-0\"},\"awake\":4,\"loot\":24,\"traps\":8,\"enter\":3}"
+   "detail": "{\"inside\":{\"name\":\"Mossgate Keep\",\"level\":9,\"id\":\"dg-greenfold-0\"},\"awake\":4,\"loot\":24,\"traps\":8,\"enter\":3.1}"
   },
   {
    "name": "walk with the stick / keys on the dungeon floor",
@@ -138,7 +138,7 @@
   {
    "name": "a chest: Use opens it and its loot spills out",
    "ok": true,
-   "detail": "{\"cl\":\"Open: iron-bound chest\",\"d0\":3,\"d1\":5,\"tier\":1}"
+   "detail": "{\"cl\":\"Open: iron-bound chest\",\"d0\":4,\"d1\":8,\"tier\":1}"
   },
   {
    "name": "a lever: Use pulls it and its gate opens",
@@ -148,12 +148,12 @@
   {
    "name": "a trap (spike-plate: \"Scratched pressure plate a shade lighter than the floor\") marks the ground, then hurts",
    "ok": true,
-   "detail": "{\"hpT0\":99628,\"hpT1\":99583,\"sprung\":true}"
+   "detail": "{\"hpT0\":99807,\"hpT1\":99758,\"sprung\":true}"
   },
   {
    "name": "the dungeon boss: its bar comes up",
    "ok": true,
-   "detail": "{\"bar\":true,\"name\":\"The Drowned Lord\",\"boss\":\"m91\"}"
+   "detail": "{\"bar\":true,\"name\":\"The Drowned Lord\",\"boss\":\"m92\"}"
   },
   {
    "name": "leaving puts you back at the entrance",
@@ -168,7 +168,7 @@
   {
    "name": "Graphics: a switch for each costly weather and night piece",
    "ok": true,
-   "detail": "[\"Preset\",\"Render scale\",\"Rain and snow\",\"Dust storms\",\"Blizzard spindrift\",\"Strange light\",\"Lantern light\",\"Town lights\",\"Monsters awake at once\",\"Frame rate limit\",\"Show frame time\"]"
+   "detail": "[\"Preset\",\"Render scale\",\"Rain and snow\",\"Dust storms\",\"Blizzard spindrift\",\"Strange light\",\"Lantern light\",\"Town lights\",\"Debris\",\"Ground marks\",\"Thrown bodies\",\"Hit pause\",\"Camera shake\",\"Monsters awake at once\",\"Frame rate limit\",\"Show frame time\"]"
   },
   {
    "name": "no sideways scroll",
@@ -182,54 +182,54 @@
   }
  ],
  "numbers": {
-  "loadSeconds": 29.8,
+  "loadSeconds": 29.9,
   "frames": {
    "night-wilds": {
-    "median": 24.9,
-    "p95": 28.8,
+    "median": 25.6,
+    "p95": 29.2,
     "uncapped": {
-     "median": 21.9,
-     "p95": 24.1,
-     "calls": 163,
-     "triangles": 692928
+     "median": 22.8,
+     "p95": 24.4,
+     "calls": 165,
+     "triangles": 694424
     },
     "cpu": "4x slower"
    },
    "weather-rain": {
-    "median": 29.8,
-    "p95": 42.2,
+    "median": 30.4,
+    "p95": 40.5,
     "uncapped": {
-     "median": 26.5,
-     "p95": 31.9,
-     "calls": 243,
-     "triangles": 748899
+     "median": 28.3,
+     "p95": 30.9,
+     "calls": 249,
+     "triangles": 754177
     },
     "cpu": "4x slower"
    },
    "weather-dust": {
-    "median": 29.4,
-    "p95": 34.5,
+    "median": 30.8,
+    "p95": 36.6,
     "uncapped": {
-     "median": 26.2,
-     "p95": 27.5,
-     "calls": 184,
-     "triangles": 724017
+     "median": 26.9,
+     "p95": 29.1,
+     "calls": 186,
+     "triangles": 725513
     },
     "cpu": "4x slower"
    },
    "dungeon": {
-    "median": 26.3,
-    "p95": 28.9,
+    "median": 27.1,
+    "p95": 30.3,
     "uncapped": {
-     "median": 22.8,
-     "p95": 24.9,
-     "calls": 151,
-     "triangles": 109638
+     "median": 22.6,
+     "p95": 24.8,
+     "calls": 154,
+     "triangles": 111138
     },
     "cpu": "4x slower"
    }
   },
-  "dungeonEnterSeconds": 3
+  "dungeonEnterSeconds": 3.1
  },
  "errors": []
 }

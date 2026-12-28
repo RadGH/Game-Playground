@@ -51,7 +51,9 @@ mark faintly over the whole circle. Everything is pooled kit pieces: a new look 
 spell id that is also a visual id, e.g. `fireball`) answer from the row `rowFor` gives — the row the hero REALLY casts (Far
 Wilds: Oathwild's `castRow` with talents and gear), so a talent that adds a burst, bolts, a radius or a status changes the
 look; `kit.parts.refresh()` after talents / gear / class change. Looks are made once per parts key and kept in
-`kit.visuals`. `playParts(kit, look, { caster, hands, target, targets, at, dir })` (`js/parts-player.js`) plays one by its
+`kit.visuals`. `lite: true` (a phone): the donor's emitters × 0.6 and the parts laid on top × 0.4, no extra lights (`:lite` on
+the look id) — measured in a Far Wilds fight on a phone-sized page with a 4× slower CPU: +8.6 ms a frame without it, about
+the same as the old looks with it (particles 1,656 vs 2,758 with Oathwild's mapping). `playParts(kit, look, { caster, hands, target, targets, at, dir })` (`js/parts-player.js`) plays one by its
 delivery for pages with no rules of their own.
 
 **Numbers** (`tools/parts-catalogue.mjs` → `data/parts-catalogue.json`): 221 spells, 221 distinct parts keys (every look its

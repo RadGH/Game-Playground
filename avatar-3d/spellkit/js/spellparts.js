@@ -193,6 +193,9 @@ const asBurst = layers => layers.map(L => (L.type === 'emitter' || !L.type) && L
 const anchoredTravel = layers => layers.map(L => ({ ...L, at: 'missile' }));
 const anchoredBody = layers => layers.map(L => ({ ...L, at: L.at || 'body' }));
 
+/** Emitters' pieces × k (bursts, rates, caps); lights dropped unless `lights` (a phone's lite looks). */
+function thinBy(layers, k, lights = false) { return layers.filter(L => lights || L.type !== 'light').map(L => ((L.type || 'emitter') === 'emitter' ? { ...L, ...(L.burst ? { burst: Math.max(2, Math.round(L.burst * k)) } : {}), ...(L.rate ? { rate: Math.max(2, Math.round(L.rate * k)) } : {}), ...(L.max ? { max: Math.max(2, Math.round(L.max * k)) } : {}) } : L)); }
+
 function donorOf(p, lib) {
   const D = lib.deliveries[p.delivery];
   const d = D.donors;
@@ -212,17 +215,22 @@ function resolved(visuals, id) {
  * Parts → a visual (spell-visuals/1). o: { visuals (the kit's, resolved or not), lib (data/parts.json) }.
  * → { id: 'parts:<key>', def }
  */
-export function composeLook(p, { visuals, lib }) {
+export function composeLook(p, { visuals, lib, lite = false }) {
   const donorId = donorOf(p, lib);
   const donor = resolved(visuals, donorId) || resolved(visuals, 'bolt_generic');
   const def = clone(donor);
   delete def.ref; delete def.ghost; delete def.aim; delete def.palette;
+  // lite: the donor's own pieces at 0.6 too (a phone's CPU moves every particle; measured in a Far Wilds fight)
+  if (lite) for (const ph of ['windup', 'release', 'travel', 'impact', 'point', 'area', 'linger', 'aura']) { const P0 = def[ph]; if (Array.isArray(P0)) def[ph] = thinBy(P0, 0.6, true); else if (P0?.layers) P0.layers = thinBy(P0.layers, 0.6, true); }
   const E = lib.elements[p.element] || lib.elements.arcane;
   def.school = E.school;
   def.label = `${lib.deliveries[p.delivery].label} · ${E.label} · ${p.size} · ${lib.impacts[p.impact]?.label || p.impact}`;
   def.parts = { delivery: p.delivery, element: p.element, size: p.size, impact: p.impact, count: p.count, statuses: p.statuses, theme: p.theme, donor: donorId, variant: p.variant };
   const isArea = def.kind === 'area';
-  const add = (phase, layers) => { const L = listOf(def, phase); if (L && layers?.length) L.push(...clone(layers)); };
+  // lite (a phone): the layers laid on the donor are thinned — half the pieces, no extra lights — so a parts look costs
+  // about what the donor alone did (measured: the phone frame of a fight, Far Wilds F4); the donor itself is unchanged
+  const thin = layers => (lite ? thinBy(layers, 0.4) : layers);
+  const add = (phase, layers) => { const L = listOf(def, phase); if (L && layers?.length) L.push(...clone(thin(layers))); };
   // the element's own motif on every phase the donor has
   add('windup', E.windup);
   if (def.travel) { add('travel', anchoredTravel(E.trail)); if (E.core && p.delivery === 'bolt' && p.element !== 'physical') add('travel', [{ type: 'mesh', kind: E.core, at: 'missile', size: 0.45, color: 'hot', edge: 'mid', spin: [0, 0, 6] }]); }
@@ -259,13 +267,13 @@ export function composeLook(p, { visuals, lib }) {
   // a phase-less donor slot (a self buff without aura layers): never empty
   if (def.kind === 'beam' && !def.beam) def.beam = { seconds: 0.5, layers: [{ type: 'arc', width: 0.5, jitter: 0.2, every: 0.08, color: 'hot', edge: 'mid' }] };
   for (const ph of ['impact', 'release', 'point', 'area']) { const L = listOf(def, ph); if (L) for (let i = 0; i < L.length; i++) if ((L[i].type || 'emitter') === 'emitter' && L[i].rate && !L[i].burst && L[i].duration == null) L[i] = { ...L[i], duration: 0.3 }; }
-  return { id: `parts:${partsKey(p)}`, def };
+  return { id: `parts:${partsKey(p)}${lite ? ':lite' : ''}`, def };
 }
 
 /** A row → everything a game needs to draw it: the visual (made from its parts), school, palette and scale. */
-export function lookFor(row, o = {}, { visuals, lib }) {
+export function lookFor(row, o = {}, { visuals, lib, lite = false }) {
   const p = partsOf(row, { ...o, lib });
-  const { id, def } = composeLook(p, { visuals, lib });
+  const { id, def } = composeLook(p, { visuals, lib, lite });
   const D = lib.deliveries[p.delivery];
   const scale = D.scaled ? (lib.sizes[p.sizeIndex]?.scale ?? 1) : 1;
   return { visual: id, def, school: def.school, palette: paletteOf(p, lib), scale, parts: p, key: partsKey(p) };
@@ -317,9 +325,10 @@ export function assignVariants(partsList, n = 8) {
 /**
  * kit.visualFor(spellId) answers with the spell's parts look while rowFor(spellId) gives a row (else the kit's own
  * mapping, unchanged). Looks are made once per parts key and kept in kit.visuals (pooled pieces only: nothing to compile).
- * o: { lib, rowFor(spellId) → row|null, ultimate(spellId) → bool, variants ({ id: n }, data/parts-catalogue.json) }
+ * o: { lib, rowFor(spellId) → row|null, ultimate(spellId) → bool, variants ({ id: n }, data/parts-variants.json), lite (a phone:
+ * the layers on top of the donor thinned to under half, no extra lights) }
  */
-export function installParts(kit, { lib, rowFor, ultimate = () => false, variants = {} }) {
+export function installParts(kit, { lib, rowFor, ultimate = () => false, variants = {}, lite = false }) {
   const own = kit.visualFor.bind(kit);
   const cache = new Map();         // spell id → mapping { visual, school, palette, scale, parts }
   let made = 0;
@@ -328,7 +337,7 @@ export function installParts(kit, { lib, rowFor, ultimate = () => false, variant
     if (cache.has(spellId)) return cache.get(spellId);
     let row = null; try { row = rowFor(spellId); } catch { row = null; }
     if (!row) { cache.set(spellId, null); return null; }
-    const L = lookFor(row, { id: spellId, ultimate: !!ultimate(spellId), variant: variants[spellId] ?? null }, { visuals: kit.visuals, lib });
+    const L = lookFor(row, { id: spellId, ultimate: !!ultimate(spellId), variant: variants[spellId] ?? null }, { visuals: kit.visuals, lib, lite });
     if (!kit.visuals[L.visual]) { kit.visuals[L.visual] = L.def; made++; }
     const m = { visual: L.visual, school: L.school, palette: L.palette, scale: L.scale, parts: L.parts };
     cache.set(spellId, m);

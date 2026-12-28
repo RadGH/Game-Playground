@@ -67,8 +67,9 @@ export async function playParts(kit, look, { THREE, caster, hands = null, target
       for (let i = 0; i < n; i++) {
         const def = kit.visuals[look.visual] || {};
         if (def.sweep) kit.swing(c, vis, { dir: d, radius: R * 0.85, angle: Math.PI * 2.2, seconds: 0.36 });
-        kit.impact(V(c.x, c.y + 0.3, c.z), vis, { radius: R, dir: dv });
-        kit.spread(vis, { shape: 'ring', at: c, dir: d, radius: R, n: 12, every: 0.02, area: i === 0 });
+        // the whole burst once; each repeat after it is the ring of points only (repeated whole bursts white the ground out)
+        if (i === 0) kit.impact(V(c.x, c.y + 0.3, c.z), vis, { radius: R, dir: dv });
+        kit.spread(vis, { shape: 'ring', at: c, dir: d, radius: R, n: i === 0 ? 12 : 8, every: 0.02, area: i === 0 });
         await wait(0.3);
       }
       onStep('impact');

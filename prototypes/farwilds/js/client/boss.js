@@ -146,10 +146,45 @@ export function createBossFights({ app, P, ground, water = null }) {
       f.lift += (want - f.lift) * Math.min(1, dt * 1.6);
     }
   }
+  /**
+   * F4: a dragon in the air FLIES (the fal dragon body has no flying clip): after its clip is posed each frame, its wing
+   * bones (any bone named wing…) beat, the body rises and falls with each beat, the nose lifts while it climbs and it
+   * banks a little as it turns toward you; on the way down the wings spread and glide. Without wing bones the body still
+   * bobs, pitches and banks. Called after the bodies are posed (play.js frame).
+   */
+  function post(dt) {
+    for (const f of fights.values()) {
+      if (f.kind !== 'dragon') continue;
+      const a = P.actors.get(f.id); if (!a?.root || !a.body) continue;
+      const want = f.perch ? 1 : 0;
+      f.fly = (f.fly || 0) + (want - (f.fly || 0)) * Math.min(1, dt * 2.2);
+      if (f.fly < 0.02 && !f.flyWas) continue;
+      f.flyWas = f.fly >= 0.02;
+      if (!f.wings) { f.wings = []; a.root.traverse(o => { if (o.isBone && /wing/i.test(o.name)) f.wings.push({ b: o, side: /(^|[_.\s-])(l|left)([_.\s-]|$)|left|_l\b|\.l\b/i.test(o.name) ? 1 : -1, depth: (o.name.match(/\d+/)?.[0] | 0) }); }); }
+      f.flyT = (f.flyT || 0) + dt;
+      const climbing = f.perch && f.lift < (f.perch.y - ground(f.perch.x, f.perch.z)) - 0.5;
+      const beat = climbing ? 7.5 : f.perch ? 4.2 : 2.2;      // wingbeats a second / 2π: fast while it climbs, slow up there, gliding down
+      const ph = f.flyT * beat, k = f.fly;
+      const flap = Math.sin(ph);
+      // (a bone its clip poses gets the beat on top of the pose; one no clip moves keeps its rest pose under the beat)
+      for (const w of f.wings) {
+        const r = w.b.rotation;
+        if (w.setZ == null || Math.abs(r.z - w.setZ) > 1e-6 || Math.abs(r.x - w.setX) > 1e-6) { w.baseZ = r.z; w.baseX = r.x; }
+        r.z = w.baseZ + w.side * flap * (0.55 + 0.15 * w.depth) * k; r.x = w.baseX + Math.cos(ph) * 0.12 * k;
+        w.setZ = r.z; w.setX = r.x;
+      }
+      a.root.position.y += (Math.sin(ph - 0.6) * 0.45 + (f.perch ? 0.35 : 0)) * k;
+      a.root.rotation.x = (climbing ? -0.32 : -0.08 + Math.sin(ph) * 0.04) * k;
+      const turn = ((a.root.rotation.y - (f.lastYaw ?? a.root.rotation.y) + Math.PI * 3) % (Math.PI * 2)) - Math.PI; f.lastYaw = a.root.rotation.y;
+      f.bank = (f.bank || 0) + (Math.max(-0.35, Math.min(0.35, -turn / Math.max(dt, 1e-3) * 0.12)) - (f.bank || 0)) * Math.min(1, dt * 3);
+      a.root.rotation.z = (f.bank + Math.sin(ph * 0.5) * 0.05) * k;
+      if (k < 0.02) { a.root.rotation.x = 0; a.root.rotation.z = 0; }
+    }
+  }
   const aloft = id => fights.get(id)?.lift || 0;
   /** The camera sits further back while a dragon is up on its perch (its lanes and its perch in view). */
   const focusFar = () => { for (const f of fights.values()) if (f.perch) return 1.5; return 1; };
   const untouchable = id => !!fights.get(id)?.perch;
   function clear() { for (const f of fights.values()) for (const L of f.lanes) L.h?.stop(); fights.clear(); shownId = null; app.hud.bossBar(null); }
-  return { add, step, frame, aloft, untouchable, focusFar, clear, has: id => fights.has(id), state: () => [...fights.values()].map(f => ({ id: f.id, kind: f.kind, phase: f.phase + 1, name: f.F.phases[f.phase].name, aloft: !!f.perch, seen: f.seen, over: f.over, adds: f.adds.size, lanes: f.lanes.length, lanesMade: f.lanesMade || 0 })) };
+  return { add, step, frame, post, flying: id => (fights.get(id)?.fly || 0) > 0.5, wingBones: id => fights.get(id)?.wings?.length ?? null, aloft, untouchable, focusFar, clear, has: id => fights.has(id), state: () => [...fights.values()].map(f => ({ id: f.id, kind: f.kind, phase: f.phase + 1, name: f.F.phases[f.phase].name, aloft: !!f.perch, seen: f.seen, over: f.over, adds: f.adds.size, lanes: f.lanes.length, lanesMade: f.lanesMade || 0 })) };
 }

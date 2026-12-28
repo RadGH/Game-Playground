@@ -35,7 +35,7 @@
     "id": "fireball",
     "visual": "parts:lob.fire.small.burst.mighty.v0"
    },
-   "particles": 401,
+   "particles": 372,
    "errors": []
   }
  },
@@ -90,7 +90,7 @@
     "id": "fireball",
     "visual": "parts:lob.fire.small.burst.mighty.v0"
    },
-   "particles": 620,
+   "particles": 587,
    "errors": []
   }
  },

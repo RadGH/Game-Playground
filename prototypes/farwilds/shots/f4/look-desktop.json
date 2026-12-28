@@ -1,0 +1,285 @@
+{
+ "results": [
+  {
+   "name": "every button's spell is drawn from its Spell Kit parts",
+   "ok": true,
+   "detail": "{\"finisher\":{\"spell\":\"arcane_blast\",\"visual\":\"parts:cone.arcane.huge.quake.wind.mighty.v2\"},\"tap\":{\"spell\":\"fireball\",\"visual\":\"parts:lob.fire.small.burst.mighty.v0\"},\"hold\":{\"spell\":\"lightning_strike\",\"visual\":\"parts:strike.lightning.small.quake.mighty.v2\"},\"ult\":{\"spell\":\"meteor\",\"visual\":\"parts:strike.fire.huge.burst.star.mighty.ult.v2\"}}"
+  },
+  {
+   "name": "a talent changes the look (Big Fireball: a bigger burst)",
+   "ok": true,
+   "detail": "{\"before\":\"parts:lob.fire.small.burst.mighty.v0\",\"after\":\"parts:lob.fire.large.burst.mighty.v0\",\"back\":\"parts:lob.fire.small.burst.mighty.v0\"}"
+  },
+  {
+   "name": "bolts are drawn in flight (the sim's projectiles ride the kit's missiles)",
+   "ok": true,
+   "detail": "{\"bolts\":1,\"drawn\":2,\"boltSteps\":3,\"missiles\":32}"
+  },
+  {
+   "name": "looks made from parts as spells are cast (pooled pieces only)",
+   "ok": true,
+   "detail": "{\"spells\":4,\"looks\":5}"
+  },
+  {
+   "name": "Chain Lightning's look is a chain (its own parts)",
+   "ok": true,
+   "detail": "{\"visual\":\"parts:chain.lightning.medium.zap.x3.light.v7\",\"row\":true,\"n0\":41}"
+  },
+  {
+   "name": "knockback by weight: a small body flies farther than a big one",
+   "ok": true,
+   "detail": "{\"small\":3.8,\"big\":0.48,\"kSmall\":1.7,\"kBig\":0.6}"
+  },
+  {
+   "name": "hits throw debris and leave marks on the ground",
+   "ok": true,
+   "detail": "{\"tumbling\":0,\"thrown\":0,\"skips\":{\"noBlow\":0,\"small\":0,\"heavy\":0,\"off\":0,\"noBody\":0},\"debris\":33,\"marks\":15,\"stop\":0,\"slow\":0,\"pools\":{\"debris\":140,\"marks\":48}}"
+  },
+  {
+   "name": "ground marks stay after the fight",
+   "ok": true,
+   "detail": "{\"marks\":15}"
+  },
+  {
+   "name": "a small monster killed by a big blow is thrown and tumbles",
+   "ok": true,
+   "detail": "{\"tumbled\":1,\"im\":{\"tumbling\":1,\"thrown\":1,\"skips\":{\"noBlow\":0,\"small\":0,\"heavy\":0,\"off\":0,\"noBody\":0},\"debris\":26,\"marks\":15,\"stop\":0,\"slow\":0,\"pools\":{\"debris\":140,\"marks\":48}}}"
+  },
+  {
+   "name": "the Ultimate: a ring of force (slow motion, the view widens) throws the pack",
+   "ok": true,
+   "detail": "{\"ult\":{\"slow\":0.45,\"fov\":61.16969403452797},\"moved\":[9.5,8.1,5,4.6]}"
+  },
+  {
+   "name": "Graphics → Hit pause off: no pause",
+   "ok": true,
+   "detail": "{\"stop\":0}"
+  },
+  {
+   "name": "the Ultimate's words go away after a moment",
+   "ok": true,
+   "detail": "{\"hidden\":true,\"text\":\"UltimateMeteor\",\"ult\":0.08,\"slow\":{\"tumbling\":0,\"thrown\":1,\"skips\":{\"noBlow\":0,\"small\":0,\"heavy\":0,\"off\":0,\"noBody\":0},\"debris\":0,\"marks\":27,\"stop\":0,\"slow\":0,\"pools\":{\"debris\":140,\"marks\":48}}}"
+  },
+  {
+   "name": "the frame's spot on the ground is found (for the plate check)",
+   "ok": true,
+   "detail": "[6185.966537021636,464.4049883187348,5542.676650824622]"
+  },
+  {
+   "name": "a plate that would sit on the hero frame moves down under it",
+   "ok": true,
+   "detail": "{\"bad\":0,\"plates\":1,\"st\":{\"moved\":1,\"stacked\":0,\"faded\":0,\"hud\":2}}"
+  },
+  {
+   "name": "no plate draws over the HUD (frame, boss bar, tracker, corner)",
+   "ok": true,
+   "detail": "{\"bad\":0,\"plates\":6,\"st\":{\"moved\":0,\"stacked\":3,\"faded\":0,\"hud\":2}}"
+  },
+  {
+   "name": "plates in a pack stack instead of piling on each other",
+   "ok": true,
+   "detail": "{\"stacked\":3}"
+  },
+  {
+   "name": "the dragon flies up on its perch (wings beat / the body rises and falls with them)",
+   "ok": true,
+   "detail": "[{\"flying\":true,\"wings\":4,\"pitch\":-0.11,\"y\":1135.93},{\"flying\":true,\"wings\":4,\"pitch\":-0.12,\"y\":1135.75},{\"flying\":true,\"wings\":4,\"pitch\":-0.12,\"y\":1135.67},{\"flying\":true,\"wings\":4,\"pitch\":-0.1,\"y\":1135.71},{\"flying\":true,\"wings\":4,\"pitch\":-0.08,\"y\":1135.88},{\"flying\":true,\"wings\":4,\"pitch\":-0.06,\"y\":1136.13}]"
+  },
+  {
+   "name": "a patrol walks its corridor",
+   "ok": true,
+   "detail": "{\"members\":2,\"moved\":[5.3,13.5]}"
+  },
+  {
+   "name": "an ambush stays out of sight until you step into it, then springs",
+   "ok": true,
+   "detail": "{\"far\":[39,83,12],\"near\":[28.5,84.5],\"seen0\":false,\"st\":{\"ambushes\":1,\"awake\":true},\"trig\":6}"
+  },
+  {
+   "name": "an opened chest looks opened (its lid swung back)",
+   "ok": true,
+   "detail": "{\"openedShown\":1,\"kind\":\"chest\",\"which\":[\"chest:loot-galleries-den-3-16\"],\"useL\":\"Open: iron-bound chest\",\"Lc\":{\"id\":\"loot-galleries-den-3-16\",\"kind\":\"chest\",\"at\":[175,66.5],\"tier\":1,\"guardedBy\":\"pack-galleries-den-3-3\",\"opened\":false}}"
+  },
+  {
+   "name": "Graphics: a switch for debris, ground marks, thrown bodies, hit pause and camera shake",
+   "ok": true,
+   "detail": "[\"Preset\",\"Render scale\",\"Rain and snow\",\"Dust storms\",\"Blizzard spindrift\",\"Strange light\",\"Lantern light\",\"Town lights\",\"Debris\",\"Ground marks\",\"Thrown bodies\",\"Hit pause\",\"Camera shake\",\"Monsters awake at once\",\"Frame rate limit\",\"Show frame time\"]"
+  },
+  {
+   "name": "the frame time readout shows in the corner",
+   "ok": true,
+   "detail": "17 ms · slow 28 ms · 656 draws · 3,380k triangles"
+  },
+  {
+   "name": "no sideways scroll",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "?looks=old keeps Oathwild's mapping (the before)",
+   "ok": true,
+   "detail": "fireball"
+  },
+  {
+   "name": "0 console errors",
+   "ok": true,
+   "detail": "[]"
+  }
+ ],
+ "numbers": {
+  "loadSeconds": 38.7,
+  "dragonMoment": {
+   "hidden": true,
+   "text": "UltimateMeteor",
+   "ults": 1,
+   "t": 35.75000000000011
+  },
+  "dungeonsTried": [
+   {
+    "theme": "sunken-keep",
+    "patrols": 2,
+    "ambushes": 0
+   },
+   {
+    "theme": "glowroot-caverns",
+    "patrols": 3,
+    "ambushes": 1
+   }
+  ],
+  "frames": {
+   "wilds, no fight (F4)": {
+    "median": 16.7,
+    "p95": 19.5,
+    "uncapped": {
+     "median": 7.8,
+     "p95": 8.5,
+     "calls": 549,
+     "triangles": 3294381
+    },
+    "cpu": "normal",
+    "during": {
+     "particles": 0,
+     "impact": {
+      "tumbling": 0,
+      "thrown": 1,
+      "skips": {
+       "noBlow": 0,
+       "small": 0,
+       "heavy": 0,
+       "off": 0,
+       "noBody": 0
+      },
+      "debris": 0,
+      "marks": 0,
+      "stop": 0,
+      "slow": 0,
+      "pools": {
+       "debris": 140,
+       "marks": 48
+      }
+     }
+    }
+   },
+   "fight (F4 looks + physics)": {
+    "median": 16.4,
+    "p95": 27.1,
+    "uncapped": {
+     "median": 10.7,
+     "p95": 13.6,
+     "calls": 642,
+     "triangles": 3365831
+    },
+    "cpu": "normal",
+    "during": {
+     "particles": 444,
+     "impact": {
+      "tumbling": 0,
+      "thrown": 1,
+      "skips": {
+       "noBlow": 0,
+       "small": 0,
+       "heavy": 0,
+       "off": 0,
+       "noBody": 0
+      },
+      "debris": 15,
+      "marks": 3,
+      "stop": 0,
+      "slow": 0,
+      "pools": {
+       "debris": 140,
+       "marks": 48
+      }
+     }
+    }
+   },
+   "wilds, no fight (before)": {
+    "median": 16.7,
+    "p95": 33.4,
+    "uncapped": {
+     "median": 7.1,
+     "p95": 9.7,
+     "calls": 581,
+     "triangles": 3734743
+    },
+    "cpu": "normal",
+    "during": {
+     "particles": 0,
+     "impact": {
+      "tumbling": 0,
+      "thrown": 0,
+      "skips": {
+       "noBlow": 0,
+       "small": 0,
+       "heavy": 0,
+       "off": 0,
+       "noBody": 0
+      },
+      "debris": 0,
+      "marks": 0,
+      "stop": 0,
+      "slow": 0,
+      "pools": {
+       "debris": 140,
+       "marks": 48
+      }
+     }
+    }
+   },
+   "fight (before: F3 looks, no physics)": {
+    "median": 16.4,
+    "p95": 31.8,
+    "uncapped": {
+     "median": 11.2,
+     "p95": 12.5,
+     "calls": 641,
+     "triangles": 3801093
+    },
+    "cpu": "normal",
+    "during": {
+     "particles": 336,
+     "impact": {
+      "tumbling": 0,
+      "thrown": 0,
+      "skips": {
+       "noBlow": 0,
+       "small": 0,
+       "heavy": 0,
+       "off": 0,
+       "noBody": 0
+      },
+      "debris": 0,
+      "marks": 0,
+      "stop": 0,
+      "slow": 0,
+      "pools": {
+       "debris": 140,
+       "marks": 48
+      }
+     }
+    }
+   }
+  }
+ },
+ "errors": []
+}

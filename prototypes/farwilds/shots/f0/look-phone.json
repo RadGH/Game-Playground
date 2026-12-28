@@ -13,12 +13,12 @@
   {
    "name": "in play, alive, level 1",
    "ok": true,
-   "detail": "{\"level\":1,\"xp\":0,\"hp\":71,\"maxHp\":71,\"mp\":44,\"at\":[6176,6048],\"distance\":0,\"ring\":\"greenfold\",\"monsters\":0,\"killed\":0,\"dead\":false,\"ult\":0,\"combo\":0,\"drops\":0,\"bag\":0,\"packs\":0,\"started\":true}"
+   "detail": "{\"level\":1,\"xp\":0,\"hp\":103,\"maxHp\":103,\"mp\":22,\"at\":[6176,6048],\"distance\":0,\"ring\":\"greenfold\",\"monsters\":0,\"killed\":0,\"dead\":false,\"ult\":0,\"combo\":0,\"drops\":0,\"bag\":0,\"packs\":0,\"started\":true}"
   },
   {
    "name": "the hero walks",
    "ok": true,
-   "detail": "13.2 m"
+   "detail": "12.9 m"
   },
   {
    "name": "up is away from the camera (screen up)",
@@ -43,7 +43,7 @@
   {
    "name": "monsters fall to the three buttons",
    "ok": true,
-   "detail": "1 killed, hero fell at level 1"
+   "detail": "3 killed, hero standing at level 1"
   },
   {
    "name": "the Skill can be held and aimed",
@@ -68,7 +68,7 @@
   {
    "name": "the Ultimate casts and empties its charge",
    "ok": true,
-   "detail": "charge 0"
+   "detail": "charge 0, cast true"
   },
   {
    "name": "the bag opens with the worn slots and a card",
@@ -87,35 +87,35 @@
   }
  ],
  "numbers": {
-  "loadSeconds": 22.2,
+  "loadSeconds": 21.9,
   "fight": {
-   "killed": 1,
+   "killed": 3,
    "level": 1,
-   "xp": 13,
-   "ult": 0.44,
-   "drops": 0,
+   "xp": 53,
+   "ult": 0.95,
+   "drops": 2,
    "bag": 0,
    "finisherSeen": true
   },
   "afterLoot": {
    "bag": 0,
-   "drops": 0
+   "drops": 1
   },
   "frames": {
    "median": 16.7,
    "p95": 33.4,
    "lag": {
     "median": 17,
-    "p95": 22,
-    "p99": 33,
-    "worst": 251
+    "p95": 21,
+    "p99": 27,
+    "worst": 250
    },
-   "calls": 168,
+   "calls": 164,
    "uncapped": {
-    "median": 19.3,
-    "p95": 20.3,
-    "calls": 168,
-    "triangles": 694212
+    "median": 18.2,
+    "p95": 21.1,
+    "calls": 164,
+    "triangles": 693429
    },
    "cpu": "4x slower"
   }

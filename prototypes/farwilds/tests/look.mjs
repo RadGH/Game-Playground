@@ -138,7 +138,8 @@ try {
   await press('[data-a=ult]', 80); await wait(1200);
   await shot('ultimate');
   st = await S();
-  check('the Ultimate casts and empties its charge', st.play.ult === 0, `charge ${st.play.ult}`);
+  const ultCast = await page.evaluate(() => { const P = window.gameEye.app.play; return (P.hero.cooldowns[P.loadout.ult] || 0) > P.world.t || !!P.hero.casting; });
+  check('the Ultimate casts and empties its charge', st.play.ult === 0 && ultCast, `charge ${st.play.ult}, cast ${ultCast}`);
 
   // ---------------------------------------------------------------- the bag, a full item card, wearing something
   await page.evaluate(() => { const c = window.gameEye.app.char; if (!(c.bag || []).length) { /* nothing dropped: a test piece from the hero's own loot roll */ } });

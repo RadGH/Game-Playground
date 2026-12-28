@@ -398,8 +398,11 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       const row = castRow(rules, char, L.ult); if (!row) return;
       // the charge pays for it: the wait and the mana are set aside for this one cast
       hero.cooldowns[L.ult] = 0;
-      hero.mp = Math.max(hero.mp, (row.mp || 0) * 2 + 5);
-      if (castRefusal(world, hero, L.ult)) return;
+      const mp0 = hero.mp; hero.mp = Math.max(hero.mp, (row.mp || 0) * 2 + 5);
+      const why = castRefusal(world, hero, L.ult);
+      hero.mp = mp0;
+      if (why) return;
+      IN.ultFree = true;
       charge.use();
       const f = nearestFoe(Math.min(row.range || 14, 20), faceDir());
       const p = f ? { x: f.x, z: f.z } : (() => { const d = faceDir(); return { x: hero.x + d.x * 6, z: hero.z + d.z * 6 }; })();
@@ -456,7 +459,14 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     for (const u of world.units.values()) before.set(u.id, { x: u.x, z: u.z });
     const input = S.dead || app.paused ? {} : buildInput();
     const swingBefore = hero.swingAt;
+    // the Ultimate is paid by its charge: for its one step the mana it costs is there (and given back after)
+    // (a spell with a wind-up is paid when it goes off: the mana stays there until then)
+    const starts = input.cast && IN.ultFree && input.cast.spell === L.ult;
+    if (starts) { IN.ultFree = false; IN.ultWinding = true; }
+    const free = IN.ultWinding, mm = hero.maxMp, mp1 = hero.mp;
+    if (free) { hero.maxMp = Math.max(mm, 9999); hero.mp = hero.maxMp; }
     const events = simStep(world, STEP, { [HERO]: input });
+    if (free) { hero.maxMp = mm; hero.mp = Math.min(mm, mp1); if (hero.casting?.spell !== L.ult) IN.ultWinding = false; }
     if (hero.swingAt !== swingBefore && hero.swingAt > world.t) { atk.swung(now()); IN.attackUntil = -1; IN.power = false; }
     for (const u of world.units.values()) {
       const b = before.get(u.id);

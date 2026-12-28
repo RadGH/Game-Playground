@@ -7,7 +7,7 @@
 //   sky.setPlace({ humidity, temp, alt })   the air where the camera is (realm fields): humid air → a paler, whiter
 //                                           horizon and more haze; dry → a deep blue zenith and long clear views; hot and
 //                                           dry → a warm dusty horizon; cold → crisp blue; high up → a deeper sky
-//   sky.setWeather({ cover, gloom, precip, fog, flash })   the weather round the camera (js/weather3d.js), 0..1
+//   sky.setWeather({ cover, gloom, precip, fog, flash, tintK, tr, tg, tb })   the weather round the camera (js/weather3d.js), 0..1
 //   sky.update(camera)                      every frame (the dome follows the camera; the colours are worked out again
 //                                           only when something changed)
 //   sky.env    uSunDir (the light: the sun by day, the MOON by night — never a black world), uSunCol (the light as
@@ -114,6 +114,7 @@ const SUNC = [[-0.07, [0, 0, 0]], [-0.01, [1.2, 0.42, 0.18]], [0.06, [2.3, 1.35,
 const NIGHT_AMB = [0.055, 0.072, 0.15];
 
 export function createSky({ THREE, scene, quality = 'medium', cloudUniforms = null }) {
+  const TINT = new THREE.Color();
   const env = {
     uSunDir: new THREE.Vector3(), uSunCol: new THREE.Color(), uSunClear: new THREE.Color(), uSkyCol: new THREE.Color(), uGroundCol: new THREE.Color(),
     uHazeCol: new THREE.Color(), uHazeSun: new THREE.Color(), uHazeDensity: 0.00009, uHazeFall: 1 / 1400,
@@ -142,7 +143,7 @@ export function createSky({ THREE, scene, quality = 'medium', cloudUniforms = nu
   const HEMI_LIFT = new THREE.Color(0.05, 0.065, 0.12);
   let hours = 10.5, hazeK = 1, day = 0;
   const place = { humidity: 0.5, temp: 0.5, alt: 0 };
-  const wx = { cover: 0, gloom: 0, precip: 0, fog: 0, flash: 0, haze: 0 };
+  const wx = { cover: 0, gloom: 0, precip: 0, fog: 0, flash: 0, haze: 0, tintK: 0, tr: 1, tg: 1, tb: 1 };
   let dirty = true;
   const sunPos = (h, el0 = 1.05, z0 = 0.42) => {
     const ang = ((h - 6) / 12) * Math.PI;
@@ -205,6 +206,8 @@ export function createSky({ THREE, scene, quality = 'medium', cloudUniforms = nu
     // haze: the horizon's own colour (the far land melts into the sky); thick only in humid air, rain and fog
     const hk = 0.98 * (1 - 0.22 * G * C);          // (a storm's rain haze: slate blue-grey, not a white wall)
     env.uHazeCol.setRGB(hor[0] * hk, hor[1] * hk, hor[2] * hk * 1.03);
+    // (2026-12-28) a weather with its own air colour (a dust storm's brown, strange light's violet): the haze and a little of the sky light
+    if (wx.tintK > 0.001) { const l = (env.uHazeCol.r + env.uHazeCol.g + env.uHazeCol.b) / 3; env.uHazeCol.lerp(TINT.setRGB(wx.tr * l * 1.25, wx.tg * l * 1.25, wx.tb * l * 1.25), wx.tintK); env.uSkyCol.lerp(TINT, wx.tintK * 0.35); }
     env.uHazeSun.setRGB(sc[0] * 0.12, sc[1] * 0.09, sc[2] * 0.06).multiplyScalar(dayK * (1 - 0.85 * C));
     env.uHazeDensity = 0.000045 * hazeK * (0.45 + 1.15 * H) * (1 - 0.35 * hi) * (1 + 1.7 * wx.precip + 1.0 * wx.fog + 0.5 * C * G);
     env.uHazeFall = 1 / 1500;

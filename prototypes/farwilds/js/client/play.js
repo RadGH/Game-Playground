@@ -7,6 +7,8 @@
 //
 //   const P = await startPlay(app, { W, char, at, cleared, progress })
 //   P.frame(dt)   P.act(name, phase, extra)   P.prepare(say)   P.begin()   P.state()   P.gearChanged()   P.dispose()
+//   F3: P.setPlace(place | null) — a dungeon (js/client/dungeon.js) is the ground instead of the realm; P.elites (auras,
+//   Far Wilds' own properties), P.bosses (boss fights: js/client/boss.js), P.adopt(units, packId, home), P.spotNear(x, z)
 import { createWorld as createSim, addPlayer, step as simStep, refreshPlayer, respawnPlayer, castRefusal } from '../../../oathwild/js/rules/combat.js';
 import { castRow } from '../../../oathwild/js/rules/classes.js';
 import { spellRow, targetKind } from '../../../oathwild/js/rules/spells.js';
@@ -27,6 +29,10 @@ import { createAttack, createSkill, createCharge } from '../rules/combo.js';
 import { createCamera } from './camera.js';
 import { createDrops } from './drops.js';
 import { createTravel } from './travel.js';
+import { createEliteFx } from './elites.js';
+import { createBossFights } from './boss.js';
+import { makeElite, eliteLoot } from '../rules/elites.js';
+import { nightBoost } from '../rules/sky.js';
 
 const STEP = 0.05;
 const HERO = 'hero';
@@ -51,7 +57,9 @@ function marksOnTop(kit) {
 export async function startPlay(app, { W, char, at = null, cleared = {}, progress = () => {} }) {
   const { rules, D, T } = app;
   let L = effectiveLoadout(rules, D, char);
-  const heightAt = (x, z) => W.standY(x, z);
+  // F3: the ground is the realm's, or a dungeon's walk grid while you are in one (js/client/dungeon.js)
+  let G = null;
+  const heightAt = (x, z) => (G ? G.y(x, z) : W.standY(x, z));
   const ov = W.ov;
 
   // ------------------------------------------------------------------ Oathwild's render pieces on the realm's scene
@@ -64,7 +72,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
 
   // ------------------------------------------------------------------ the sim and the hero
   const world = createSim(rules, { seed: ((app.seed || 1) * 7919) >>> 0 });
-  world.walkable = (x, z) => { const w = W.water(x, z); return w === null || w - W.ground(x, z) < 0.9; };
+  world.walkable = (x, z) => { if (G) return G.walkable(x, z); const w = W.water(x, z); return w === null || w - W.ground(x, z) < 0.9; };
   const start = W.start;
   const here = at || start;
   char.id = HERO;
@@ -73,7 +81,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
   const atk = createAttack(T), sk = createSkill(T);
 
   // ------------------------------------------------------------------ what is drawn
-  const S = { units: new Map(), dying: new Set(), dead: null, killed: 0, cooldowns: {}, target: null, packs: new Map(), cleared: { ...cleared }, started: false, last: null, ring: null };
+  const S = { units: new Map(), dying: new Set(), dead: null, killed: 0, cooldowns: {}, target: null, packs: new Map(), cleared: { ...cleared }, started: false, last: null, ring: null, bonusAt: new Map(), nightXp: new Set() };
   const drops = createDrops(ov.scene, { art: app.art, heightAt, T });
   const unitOf = id => S.units.get(id) || null;
   const rowOf = (spell, who) => { try { return (who === HERO && castRow(rules, char, spell)) || spellRow(rules, spell, { rank: 1 }); } catch { return null; } };
@@ -82,13 +90,13 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
   if (swings) actors.swingHook = swings.hook;
   const look = createSpellLook({ fx, actors, moves, heightAt, rowOf, unitOf, handsOf, meId: () => HERO, shakeOn: () => app.settings.shake !== false, swings,
     unitsNear: (p, r) => [...S.units].filter(([, u]) => u.hostile && Math.hypot(u.x - p.x, u.z - p.z) < r).map(([id]) => id) });
-  const cam = createCamera(W.view.camera, { T, phone: app.phone, groundAt: (x, z) => Math.max(W.ground(x, z), W.water(x, z) ?? -1e9), shake: ov.shakeOffset,
+  const cam = createCamera(W.view.camera, { T, phone: app.phone, groundAt: (x, z) => (G ? G.y(x, z) : Math.max(W.ground(x, z), W.water(x, z) ?? -1e9)), shake: ov.shakeOffset,
     solidsNear: (x, z, r) => ({ boxes: W.view.towns.colliders(x, z, r), trunks: W.view.trees.colliders(x, z, r) }) });
 
   const gearLook = c => { const o = {}; for (const [s, it] of Object.entries(c.gear || {})) if (it) o[s] = { b: it.baseKey, s: it.subtype || null, r: it.rarity || null, two: !!it.twoHanded, c: it.weaponCategory || null, sh: !!it.isShield }; return o; };
   function infoOf(u) {
     if (u.kind === 'player') return { id: u.id, k: 'player', n: u.name, lv: u.level, side: u.side, mh: u.maxHp, mm: u.maxMp, ms: u.maxStamina, look: char.look, gear: gearLook(char) };
-    return { id: u.id, k: u.kind, n: u.name, lv: u.level, side: u.side, mh: u.maxHp, def: u.defId, art: u.art, rank: u.rank || 'normal', ...(u.affixes?.length ? { ax: u.affixes } : {}) };
+    return { id: u.id, k: u.kind, n: u.name, lv: u.level, side: u.side, mh: u.maxHp, def: u.defId, art: u.art, rank: u.rank || 'normal', ...(u.affixes?.length ? { ax: u.affixes } : {}), ...(u.fwProps?.length ? { fp: u.fwProps } : {}), ...(u.fwBoss ? { boss: true } : {}) };
   }
   function syncUnits(first = false, prune = true) {
     for (const u of world.units.values()) {
@@ -128,10 +136,26 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     }
     return null;
   }
+  /** F3: a pack member spawned as it is meant to be: an elite with its properties, a weather kind with its own name and
+   *  colours, stronger at night, seeing less far in fog, dust or snow. */
+  function spawnMember(m, spot, p, sky) {
+    const u = spawnScaled(world, T, m.monster, m.level, spot, { camp: p.id, home: p.home, ...(m.elite ? { rank: D.elites.rank || 'champion' } : {}) });
+    if (!u) return null;
+    if (m.name) u.name = m.name;
+    if (m.recolour) u.fwRecolour = m.recolour;
+    if (m.elite) makeElite(world, D, u, m.elite);
+    if (p.night) { const NB = nightBoost(D, true); u.maxHp = u.hp = Math.round(u.maxHp * NB.hp); u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * NB.dmg))); u.fwNight = true; }
+    const w = sky?.weatherOf?.(p.ring);
+    const sight = (w?.sight ?? 1) * (p.night ? nightBoost(D, true).sight : 1);
+    if (sight < 1 && u.aggroRange) u.aggroRange *= sight;
+    return u;
+  }
   function wakePacks() {
+    if (G) return;                     // in a dungeon: its own monsters (js/client/dungeon.js)
     const now = Date.now();
     let awake = 0; for (const u of world.units.values()) if (u.kind === 'monster') awake++;
-    for (const p of packsNear(D, T, app.seed, hero.x, hero.z, T.spawnRadius, start)) {
+    const sky = app.sky?.packSky() || null;
+    for (const p of packsNear(D, T, app.seed, hero.x, hero.z, T.spawnRadius, start, sky)) {
       if (S.packs.has(p.id)) continue;
       if (S.cleared[p.id] && now - S.cleared[p.id] < T.respawnSeconds * 1000) continue;
       if (awake + p.members.length > T.maxMonsters) break;
@@ -141,7 +165,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       const units = new Set();
       for (const m of p.members) {
         const spot = spotFor(m.at[0], m.at[1]); if (!spot) continue;
-        const u = spawnScaled(world, T, m.monster, m.level, spot, { camp: p.id, home: p.home });
+        const u = spawnMember(m, spot, p, sky);
         if (!u) continue;
         u.fwFlees = m.flees; u.fwPack = p.id; u.facing = Math.random() * 6.28;
         units.add(u.id); awake++;
@@ -150,6 +174,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     }
   }
   function sleepPacks() {
+    if (G) return;
     for (const [id, P] of S.packs) {
       const d = Math.hypot(P.pack.home[0] - hero.x, P.pack.home[1] - hero.z);
       if (d < T.despawnRadius) continue;
@@ -212,6 +237,9 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       case 'hit': {
         const p = posOf(e.to);
         const target = S.units.get(e.to);
+        // F3: a dragon up on its perch cannot be touched (its health is held: js/client/boss.js)
+        if (BF.untouchable(e.to)) { if (p && e.from === HERO && performance.now() - (S.reachSaid || 0) > 900) { S.reachSaid = performance.now(); app.hud.number(p[0], p[1] + 2 + BF.aloft(e.to), p[2], 'Out of reach', 'block'); } break; }
+        EF.hit(e);
         if (p) app.hud.number(p[0], p[1] + 1.6, p[2], `${Math.round(e.amount)}${e.crit ? '!' : ''}`, e.to === HERO ? 'hurt' : e.from === HERO ? (e.crit ? 'crit' : 'mine') : 'other');
         actors.get(e.to)?.act('hit');
         const from = S.units.get(e.from);
@@ -237,6 +265,10 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
         S.dying.add(e.who); endTell(e.who);
         const u = S.units.get(e.who);
         if (u && u.hostile) { app.onKill?.({ def: u.info.def, id: e.who, unit: u.u || null, level: u.lv }); }
+        // F3: what this one earns on top (an elite's properties, the night) — read when its corpse's loot comes (same spot)
+        if (u?.u && (u.u.fwProps || u.u.fwNight || u.u.fwBoss)) S.bonusAt.set(`${Math.round(e.at[0] * 10)},${Math.round(e.at[1] * 10)}`, { props: u.u.fwProps || [], night: !!u.u.fwNight, boss: !!u.u.fwBoss });
+        if (u?.u?.fwNight) S.nightXp.add(e.who);
+        if (u?.u?.fwProps) EF.death(u.u, v => adoptOne(v, u.u.fwPack));
         if (u && u.hostile) { u.hp = 0; sfx(/rat|bat|troll|wolf|bear|boar|lion|bristle|drake/.test(u.info.def || '') ? 'death.beast' : 'death.humanoid'); S.killed++; charge.kill(); }
         if (S.target === e.who) S.target = null;
         packLost(e.who);
@@ -245,7 +277,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       case 'loot': lootFrom(e); break;
       case 'downed': if (e.who === HERO) { TR?.reset(); actors.get(HERO)?.act('death'); S.dead = { at: performance.now() / 1000 }; app.hud.dead(true); sfx('death.humanoid'); } break;
       case 'respawned': if (e.who === HERO) { actors.get(HERO)?.revive(); S.dead = null; app.hud.dead(false); sfx('revive'); } break;
-      case 'xp': if (e.who === HERO) { const r = gainXp(rules, char, 0); if (e.amount) app.hud.xp(e.amount); for (const lv of r.levels) levelGained(lv); } break;
+      case 'xp': if (e.who === HERO) { if (e.from && S.nightXp?.has(e.from)) { const k = nightBoost(D, true).xp - 1, add = Math.round((e.amount || 0) * k); if (add > 0) { char.xp = (char.xp || 0) + add; e.amount += add; } S.nightXp.delete(e.from); } const r = gainXp(rules, char, 0); if (e.amount) app.hud.xp(e.amount); for (const lv of r.levels) levelGained(lv); } break;
       case 'dodge': actors.get(e.who)?.roll(e.seconds || 0.3); if (e.who === HERO) dodgeLook(e); break;
       case 'knock': actors.get(e.who)?.knock(e, 0); look.knock(e); break;
       case 'leap': actors.get(e.who)?.leap({ air: e.air, len: Math.hypot(e.to[0] - e.from[0], e.to[1] - e.from[1]), delay: 0 }); look.leap(e); break;
@@ -273,10 +305,28 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     const c = world.containers.get(e.container);
     world.containers.delete(e.container);
     if (!c) return;
-    const r = rollLoot(rules, char, { level: c.level, table: c.table, family: c.family, monster: c.monster, name: c.name, rng: world.rng });
     const p = { x: e.at[0], z: e.at[1] };
-    if (r.gold > 0) drops.add({ gold: r.gold }, p);
-    for (const it of r.items) drops.add({ item: it }, p);
+    // F3: an elite's properties and the night earn more rolls, and a chance to roll a plain piece again for a better one
+    const key = `${Math.round(e.at[0] * 10)},${Math.round(e.at[1] * 10)}`, bonus = S.bonusAt.get(key); S.bonusAt.delete(key);
+    const EL = bonus?.props?.length ? eliteLoot(D, bonus.props) : { rolls: 0, upgrade: 0, goldK: 1 };
+    const extra = EL.rolls + (bonus?.night ? nightBoost(D, true).lootRolls : 0) + (bonus?.boss ? 2 : 0);
+    const rolls = 1 + Math.floor(extra) + (world.rng() < extra % 1 ? 1 : 0);
+    rollInto(p, { level: c.level, table: c.table, family: c.family, monster: c.monster, name: c.name }, rolls, EL.upgrade + (bonus?.boss ? 0.5 : 0), EL.goldK);
+  }
+  /** n loot rolls at a spot (F3: shared by corpses, elites, the night and dungeon chests); `better` = the chance a plain
+   *  piece is rolled again; gold × goldK. */
+  function rollInto(p, o, n = 1, better = 0, goldK = 1) {
+    let gold = 0;
+    for (let k = 0; k < n; k++) {
+      const r = rollLoot(rules, char, { ...o, rng: world.rng });
+      gold += r.gold;
+      for (let it of r.items) {
+        if (better > 0 && (!it.rarity || it.rarity === 'normal') && world.rng() < better) { const again = rollLoot(rules, char, { ...o, rng: world.rng }).items.find(x => x.rarity && x.rarity !== 'normal'); if (again) it = again; }
+        drops.add({ item: it }, { x: p.x + (k ? (world.rng() - 0.5) * 1.6 : 0), z: p.z + (k ? (world.rng() - 0.5) * 1.6 : 0) });
+      }
+    }
+    gold = Math.round(gold * goldK);
+    if (gold > 0) drops.add({ gold }, p);
   }
   /** The class's own dodge (data/loadouts.json dodge): the roll is Oathwild's; how it looks is the class's. */
   function dodgeLook(e) {
@@ -322,7 +372,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
   function nearestFoe(r, dir = null) {
     let best = null, bd = Infinity;
     for (const u of world.units.values()) {
-      if (u.kind !== 'monster' || !u.alive || u.temper === 'skittish') continue;
+      if (u.kind !== 'monster' || !u.alive || u.temper === 'skittish' || BF.untouchable(u.id)) continue;
       const dx = u.x - hero.x, dz = u.z - hero.z, d = Math.hypot(dx, dz);
       if (d > r) continue;
       const ahead = dir ? (dx * dir.x + dz * dir.z) / (d || 1) : 0;
@@ -483,11 +533,13 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       const me = u.kind === 'player';
       if (me && TR?.holdsMove()) continue;                             // in the air, on a wall, in a boat: travel.js moves it
       if (me && TR) { const k = TR.speedK(); if (k !== 1) { u.x = b.x + (u.x - b.x) * k; u.z = b.z + (u.z - b.z) * k; } }
+      if (G) { const s = G.settle(b, { x: u.x, z: u.z }, { body: me ? 0.4 : Math.min(0.9, (u.size || 1) * 0.45) }); u.x = s.x; u.z = s.z; if (me) u.swimming = false; continue; }
       const s = W.settle(b, { x: u.x, z: u.z }, { r: me ? 0.4 : Math.min(1.2, (u.size || 1) * 0.5), monster: !me, maxSlope: me && TR ? TR.maxSlope() : null });
       u.x = s.x; u.z = s.z;
       if (me) { u.swimming = !!s.swim; if (s.blocked) S.wallAt = world.t; TR?.afterGround(b, s); }
     }
     TR?.step(STEP);
+    BF.step(); EF.step(); G?.step?.(STEP);
     stepFlee();
     syncUnits(false, false);
     for (const e of events) { try { onEvent(e); } catch (err) { console.warn('[farwilds] event', e.t, err); } }
@@ -502,7 +554,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     char.fw.ult = charge.value;
     // the ring you are in: said once when it changes
     const ring = ringAt(D, distanceOf(hero.x, hero.z, start));
-    if (ring.id !== S.ring) { const first = S.ring == null; S.ring = ring.id; if (!first) app.hud.ringCard(ring, levelSpread(T, distanceOf(hero.x, hero.z, start))); }
+    if (!G && ring.id !== S.ring) { const first = S.ring == null; S.ring = ring.id; if (!first) app.hud.ringCard(ring, levelSpread(T, distanceOf(hero.x, hero.z, start))); }
   }
 
   // ------------------------------------------------------------------ the frame
@@ -517,7 +569,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     const k = app.paused ? 1 : acc / STEP;
     const nowS = now();
     for (const u of S.units.values()) {
-      u.x = u.ox + (u.sx - u.ox) * k; u.z = u.oz + (u.sz - u.oz) * k; u.y = heightAt(u.x, u.z);
+      u.x = u.ox + (u.sx - u.ox) * k; u.z = u.oz + (u.sz - u.oz) * k; u.y = heightAt(u.x, u.z) + BF.aloft(u.id);
       if (u.id === HERO && TR) { const ty = TR.drawY(k); if (ty != null) u.y = ty; }
       const sp = Math.hypot(u.sx - u.ox, u.sz - u.oz) / STEP; u.speed += (sp - u.speed) * Math.min(1, dt * 10);
       const a = actors.get(u.id); if (!a) continue;
@@ -539,7 +591,8 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     }
     updateMarks();
     updateAim();
-    pushGrass();
+    if (!G) pushGrass();
+    EF.frame(dt); BF.frame(dt);
     const me = S.units.get(HERO);
     if (me) {
       const look2 = app.controls.takeLook();
@@ -547,8 +600,8 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       const z = app.controls.takeZoom(); if (z !== 1) cam.zoom(z);
       const mv = moveDir();
       const gl = TR?.mode === 'glide' || TR?.mode === 'air', sailing = TR?.mode === 'sail';
-      cam.update(dt, { x: me.x, y: me.y, z: me.z }, { moving: sailing || gl ? (TR.mode === 'glide' || sailing ? { x: Math.sin(hero.facing), z: Math.cos(hero.facing) } : null) : mv && me.speed > 2 ? mv : null, far: gl ? 1.35 : sailing ? 1.2 : TR?.riding ? 1.12 : 1 });
-      W.follow(me.x, me.z, -(me.drawFacing || 0));
+      cam.update(dt, { x: me.x, y: me.y, z: me.z }, { moving: sailing || gl ? (TR.mode === 'glide' || sailing ? { x: Math.sin(hero.facing), z: Math.cos(hero.facing) } : null) : mv && me.speed > 2 ? mv : null, far: (gl ? 1.35 : sailing ? 1.2 : TR?.riding ? 1.12 : 1) * BF.focusFar() });
+      if (!G) W.follow(me.x, me.z, -(me.drawFacing || 0));
     }
     if ((S.budgetT = (S.budgetT || 0) - dt) <= 0) { S.budgetT = 0.25; if (me) actors.budget(me.x, me.z); }
     const wdt = look.update(dt);
@@ -557,8 +610,8 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     fx.update(wdt);
     drops.update(dt, me, cam.project);
     TR?.frame(dt, k, cam.project);
-    app.hud.plates(S, { project: cam.project, actors, hero: me });
-    W.frame(dt);
+    app.hud.plates(S, { project: cam.project, actors, hero: me, lift: BF.aloft });
+    if (G) G.render(dt); else W.frame(dt);
   }
 
   /**
@@ -589,6 +642,10 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     u.dmg = u.dmg.map(v => Math.max(1, Math.round(v * (w.dmg || 1))));
     if (u.xp) u.xp = Math.round(u.xp * (w.xp || 1));
     u.name = w.name; u.rank = 'elite'; u.fwSpecial = w.kind; u.fwKey = w.key; u.facing = Math.random() * 6.28;
+    // F3: its own colours and size (the older dragons), and every dragon fights the dragon fight (js/client/boss.js)
+    if (w.recolour) u.fwRecolour = w.recolour;
+    if (w.scale && w.scale !== 1) u.fwScale = w.scale;
+    if (w.kind === 'dragon') { u.fwBoss = true; BF.add(u.id, 'dragon', { name: w.name }); }
     return u.id;
   }
   /** F1: fast travel — the hero (and the camera, the streaming ground) stands somewhere else at once. */
@@ -607,6 +664,43 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     charge.set(char.fw.ult || 0);
     gearChanged();
     refreshPlayer(world, HERO, { full: true });
+  }
+
+  // ------------------------------------------------------------------ F3: elites, boss fights, places
+  const PX = { get S() { return S; }, world, hero, actors, fx, STEP, heightAt, spotNear, adopt, get place() { return G; } };
+  const EF = createEliteFx({ app, P: PX, scene: ov.scene });
+  const BF = createBossFights({ app, P: PX, ground: (x, z) => heightAt(x, z), water: (x, z) => (G ? null : W.water(x, z)) });
+  /** Monsters that belong to a fight (a boss's adds, a split elite's halves) join a pack: they sleep and count with it. */
+  function adoptOne(u, packId) {
+    if (!u) return;
+    let Pk = packId && S.packs.get(packId);
+    if (!Pk) { Pk = { pack: { id: packId || `x${u.id}`, home: [u.x, u.z], members: [] }, units: new Set() }; S.packs.set(Pk.pack.id, Pk); }
+    Pk.units.add(u.id);
+  }
+  function adopt(list, packId, home) { for (const u of list) adoptOne(u, packId); const Pk = S.packs.get(packId); if (Pk && home) Pk.pack.home = home; syncUnits(); }
+  /** A standing spot near (x, z): the dungeon's grid, or open dry ground in the realm (null when none). */
+  function spotNear(x, z) { if (G) { const s = G.standAt(x, z); return [s.x, s.z]; } return spotFor(x, z) || [x, z]; }
+  let TRsaved = null;
+  /**
+   * F3: a place instead of the realm (a dungeon) — its ground, its own drawing; null = back to the realm. Everything awake
+   * goes (packs, specials, drops on the ground); getting around (glide, climb, boats, mounts) waits outside.
+   */
+  function setPlace(place, at) {
+    for (const u of [...world.units.values()]) if (u.kind === 'monster') world.units.delete(u.id);
+    S.packs.clear(); BF.clear();
+    // loot left lying in a dungeon stays there (it is far from the land's spots; the land's waits for you outside)
+    if (!place && G) for (const d of drops.list()) if (Math.hypot(d.x - at[0], d.z - at[1]) > 1500) drops.take(d.id);
+    for (const t of tells.values()) t.h?.stop(); tells.clear(); for (const p of pools.values()) p.h?.stop(); pools.clear();
+    world.zones = []; world.projectiles = []; world.pending = [];
+    if (place) { if (TR) { TR.reset(); TRsaved = TR; TR = null; } }
+    else if (TRsaved) { TR = TRsaved; TRsaved = null; }
+    G = place;
+    cam.setBoom(place ? place.boom : null);
+    hero.x = at[0]; hero.z = at[1]; hero.threat?.clear?.(); hero.safeUntil = world.t + 2;
+    // a companion comes along (it stands up beside you)
+    for (const u of world.units.values()) if (u.kind === 'pet') { const s = spotNear(at[0] + 1.5, at[1] + 1.5); u.x = s[0]; u.z = s[1]; u.threat?.clear?.(); }
+    for (const s of S.units.values()) if (s.id === HERO) { s.ox = s.sx = s.x = at[0]; s.oz = s.sz = s.z = at[1]; }
+    syncUnits(true); wakeT = 0;
   }
 
   // ------------------------------------------------------------------ F2: getting around (js/client/travel.js)
@@ -628,6 +722,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     }
     say('Lighting the spells', 0.94);
     await drops.warm(ov);
+    await EF.prepare();
     if (fx.kit?.root) { try { await ov.warm(fx.kit.root, { hidden: true }); } catch { /* a warm-up only */ } }
     try { await ov.warm(); } catch { /* a warm-up only */ }
     const me = S.units.get(HERO);
@@ -641,6 +736,8 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     begin() { S.started = true; acc = 0; hero.safeUntil = world.t + 3; },
     get loadout() { return L; },
     spawnSpecial, travelTo, classChanged,
+    // F3
+    elites: EF, bosses: BF, setPlace, adopt, adoptOne, spotNear, rollInto, spawnMember, heightAt, STEP, get place() { return G; },
     /** XP from outside a fight (a bounty): every level it earns is taken at once, with its moment. */
     giveXp(n) { n = Math.max(0, Math.round(n)); char.xp = (char.xp || 0) + n; const r = gainXp(rules, char, 0); if (n) app.hud.xp(n); for (const lv of r.levels) levelGained(lv); },
     state() {
@@ -649,6 +746,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
         level: char.level, xp: char.xp, hp: Math.round(hero.hp), maxHp: hero.maxHp, mp: Math.round(hero.mp), at: [Math.round(hero.x), Math.round(hero.z)], distance: Math.round(d),
         ring: ringAt(D, d).id, monsters: [...world.units.values()].filter(u => u.kind === 'monster' && u.alive).length, killed: S.killed,
         dead: !!S.dead, ult: Math.round(charge.value * 100) / 100, combo: atk.count, drops: drops.count(), bag: (char.bag || []).length, packs: S.packs.size, started: S.started,
+        elites: [...world.units.values()].filter(u => u.fwProps).map(u => ({ id: u.id, name: u.name, props: u.fwProps, level: u.level })), bosses: BF.state(), inside: !!G,
       };
     },
     /** For tests and the game eye: stand the hero somewhere (and the camera with it). */

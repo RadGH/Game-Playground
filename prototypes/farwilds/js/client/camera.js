@@ -10,6 +10,7 @@
 //   cam.update(dt, hero {x, y, z}, { moving: {x, z} | null, far })   cam.turn(dx, dy)   cam.zoom(k)   cam.snap(hero)
 //   cam.frameTalk(who {x, z}, hero)   the camera behind the hero, looking at who (held for a moment)
 //   cam.dirs() → { fwd: {x, z}, right: {x, z} }   cam.project(x, y, z) → { x, y, on }   cam.state
+//   cam.setBoom(fn | null)   F3: a dungeon's own boom (Oathwild's cameraBoom on its walk grid) instead of the town's boxes
 //   boomClear (js/client/boom.js, pure: tests) → metres the boom may reach
 import * as THREE from 'three';
 
@@ -39,9 +40,11 @@ export function createCamera(camera, { T, phone = false, groundAt, shake = null,
     target.set(hero.x, hero.y + 1.5, hero.z);
     const dir = { x: Math.sin(st.yaw) * cp, y: sp, z: Math.cos(st.yaw) * cp };
     let d = want;
-    if (solidsNear) {
-      const mid = want / 2, near = solidsNear(target.x + dir.x * mid, target.z + dir.z * mid, mid + 2);
-      const clear = boomClear(near.boxes, near.trunks, target, dir, want, groundAt);
+    if (st.boomFn || solidsNear) {
+      // F3: a place with its own walls (a dungeon) answers for itself: how far the boom may go before rock or a gate
+      let clear;
+      if (st.boomFn) clear = st.boomFn(target, st.yaw, st.pitch, want);
+      else { const mid = want / 2, near = solidsNear(target.x + dir.x * mid, target.z + dir.z * mid, mid + 2); clear = boomClear(near.boxes, near.trunks, target, dir, want, groundAt); }
       // in at once in front of what is in the way, back out slowly as the view clears (never pops)
       if (st.boom == null || snap) st.boom = clear;
       else if (clear < st.boom) st.boom = clear;
@@ -80,5 +83,7 @@ export function createCamera(camera, { T, phone = false, groundAt, shake = null,
     const on = v.z < 1 && v.z > -1 && Math.abs(v.x) < 1.15 && Math.abs(v.y) < 1.15;
     return { x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, on };
   }
-  return { update, turn, zoom, snap, frameTalk, dirs, project, state: st };
+  /** F3: fn(target, yaw, pitch, want) → metres the boom may reach (a dungeon), or null for the open land again. */
+  function setBoom(fn) { st.boomFn = fn || null; st.boom = null; }
+  return { update, turn, zoom, snap, frameTalk, dirs, project, setBoom, state: st };
 }

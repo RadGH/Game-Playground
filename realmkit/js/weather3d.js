@@ -26,9 +26,9 @@ import { KIND_WEATHER } from './weather.js';
 
 const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
 const smooth = (a, b, v) => { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); };
-const NUM = ['cloud', 'precip', 'rain', 'snow', 'fog', 'wind', 'gust', 'wet', 'snowCover', 'lightning', 'tempC', 'humidity'];
+const NUM = ['cloud', 'precip', 'rain', 'snow', 'fog', 'wind', 'gust', 'wet', 'snowCover', 'lightning', 'tempC', 'humidity', 'tintK'];
 const COMPASS = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
-const KIND_LABEL = { clear: 'Clear', cloudy: 'Cloudy', fog: 'Fog', rain: 'Rain', storm: 'Storm', snow: 'Snow' };
+const KIND_LABEL = { clear: 'Clear', cloudy: 'Cloudy', fog: 'Fog', rain: 'Rain', storm: 'Storm', snow: 'Snow', dust: 'Dust storm', blizzard: 'Blizzard', strange: 'Strange light' };
 
 export function createWeather3D({ THREE, scene, renderer, realm, quality = 'medium', sky, look, wind, water = null, clouds, seed = 1 }) {
   const W = realm.weather;
@@ -59,15 +59,16 @@ export function createWeather3D({ THREE, scene, renderer, realm, quality = 'medi
   const rainCol = new THREE.Color(), fogC = new THREE.Color();
   const U = look.uniforms;
   const pt = {};
-  let flash = 0, clockT = 0, veils = true;
+  let flash = 0, clockT = 0, veils = true, tintC = [1, 1, 1];
   const layer = { cv: null, builds: -1 };
 
   function sampleTarget(camera) {
     const P = camera.position;
-    if (mode === 'live') W.at(P.x, P.z, T(), target);
+    if (mode === 'live') { W.at(P.x, P.z, T(), target); target.tintK = 0; }
     else {
       const K = KIND_WEATHER[mode];
       for (const k of Object.keys(K)) target[k] = K[k];
+      target.tintK = K.tintK || 0; if (K.tint) tintC = K.tint;          // (2026-12-28) a picked kind's own air colour
       target.tempC = W.tempC(P.x, P.z, T()) - 3 * K.precip;
       if (K.snow > 0) target.tempC = Math.min(target.tempC, -2);          // (a picked snow is cold, a picked rain above freezing)
       if (K.rain > 0) target.tempC = Math.max(target.tempC, 3);
@@ -119,7 +120,7 @@ export function createWeather3D({ THREE, scene, renderer, realm, quality = 'medi
       const L = lightning.update(dt, here.lightning);
       flash = L.flash * 0.9 * (0.5 + 0.5 * here.lightning);
       const cover = mode === 'live' ? Math.max(here.cloud * 0.6 + areaCover(P) * 0.4, here.cloud) : here.cloud;
-      sky.setWeather({ cover, gloom: clamp01(here.precip * 0.9 + here.lightning * 0.3 + smooth(0.7, 1, cover) * 0.25), precip: here.precip, fog: here.fog, flash });
+      sky.setWeather({ cover, gloom: clamp01(here.precip * 0.9 + here.lightning * 0.3 + smooth(0.7, 1, cover) * 0.25), precip: here.precip, fog: here.fog, flash, tintK: here.tintK || 0, tr: tintC[0], tg: tintC[1], tb: tintC[2] });
       sky.setPlace({ humidity: here.humidity, temp: realm.fields?.tempAt ? realm.fields.tempAt(Math.max(0, Math.min(realm.size, P.x)), Math.max(0, Math.min(realm.size, P.z)), 0) : 0.5, alt: Math.max(0, P.y) });
       // the ONE wind: from the weather (the grass and the trees lean together), wet and snowy crowns
       wind.setFromWeather({ wind: here.wind, gust: here.gust, angle: here.angle, snow: here.snowCover });

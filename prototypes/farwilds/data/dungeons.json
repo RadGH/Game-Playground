@@ -1,0 +1,38 @@
+{
+  "_doc": "Far Wilds F3: Dungeon Kit dungeons in the rings. js/rules/dungeons.js is the ONE reader. `rings`: how many entrances each ring holds (`count`), what they look like on the land (`entrance`: cave = a cave mouth in a rock face, barrow = a stone door in a grassy mound, keep = a ruined keep's gate) and the Dungeon Kit theme inside (dungeonkit/data/themes/<theme>.json, laid out and dressed by the kit, checked by its validator; a seed that fails a check is passed over). Entrances stand on dry, gentle ground at seeded spots in the ring, at least `apart` m from each other and `fromTowns` m from any town. A dungeon's level is the level of the ground over it (the distance rule); its floors and its boss keep the theme's own steps above that (a deeper floor is a little harder, the boss the strongest). `names`: a name per entrance, by theme, in order. `chests`: what a container of each tier holds (`rolls` loot rolls at the dungeon's level, `better` the chance a plain piece is rolled again, `gold` ×). `traps`: what each trap kind does when it goes off (a share of a blow at the dungeon's level, its element, how long before it is armed again; `status` = an Oathwild status it lays on you). `useMetres`: how close you must stand to open, pull or search.",
+  "rings": {
+    "greenfold": { "count": 2, "entrance": "keep", "theme": "sunken-keep" },
+    "deepwood": { "count": 3, "entrance": "cave", "theme": "glowroot-caverns" },
+    "redbreaks": { "count": 3, "entrance": "cave", "theme": "ashfang-lair" },
+    "highcold": { "count": 2, "entrance": "barrow", "theme": "hoarfrost-barrow" },
+    "farwilds": { "count": 3, "entrance": "keep", "theme": "sunken-keep" }
+  },
+  "apart": 450,
+  "fromTowns": 260,
+  "names": {
+    "sunken-keep": ["Mossgate Keep", "The Drowned Hold", "Greywater Keep", "The Sunken Tower", "Hollowmere Keep", "The Last Watch"],
+    "glowroot-caverns": ["The Glowroot Caverns", "Lanternmoss Hollow", "The Deep Rootways", "Mushroom Deeps"],
+    "ashfang-lair": ["Cinder Den", "The Scorched Maw", "Redfang Hollow", "The Burnt Lair"],
+    "hoarfrost-barrow": ["The Hoarfrost Barrow", "The Cold Cairn", "Rimehold Mound"]
+  },
+  "entranceNames": { "cave": "Cave mouth", "barrow": "Barrow door", "keep": "Ruined keep" },
+  "chests": [
+    { "tier": 0, "rolls": 1, "better": 0, "gold": 1 },
+    { "tier": 1, "rolls": 2, "better": 0.3, "gold": 1.5 },
+    { "tier": 2, "rolls": 3, "better": 0.55, "gold": 2.5 },
+    { "tier": 3, "rolls": 5, "better": 0.8, "gold": 4 }
+  ],
+  "traps": {
+    "rockfall": { "share": 2, "element": "physical", "rearm": 6, "delay": 0.7 },
+    "gas-vent": { "share": 0.9, "element": "poison", "status": "poison", "rearm": 5, "delay": 0.5 },
+    "tripwire": { "share": 1.2, "element": "physical", "rearm": 5, "delay": 0.3 },
+    "snare": { "share": 0.5, "element": "physical", "status": "root", "rearm": 6, "delay": 0.2 },
+    "spike-plate": { "share": 1.5, "element": "physical", "status": "bleed", "rearm": 4, "delay": 0.4 },
+    "pressure-plate": { "share": 1.5, "element": "physical", "rearm": 4, "delay": 0.4 },
+    "dart-wall": { "share": 1, "element": "poison", "status": "poison", "rearm": 4, "delay": 0.4 },
+    "fire-jet": { "share": 1.6, "element": "fire", "rearm": 4, "delay": 0.6 },
+    "blade": { "share": 1.7, "element": "physical", "status": "bleed", "rearm": 4, "delay": 0.4 }
+  },
+  "useMetres": 3,
+  "buildTries": 6
+}

@@ -219,6 +219,7 @@ ${CLOUD_PARS_GLSL}
 ${PUDDLE_GLSL}
 // W5: the weather near the camera (js/weather3d.js): (rain now, wetness here, clock s, rain rings on 0 / 1)
 uniform vec4 uWxNear;
+uniform vec4 uHand; uniform vec3 uHandCol;
 // a ring where a raindrop lands in a puddle (Water Kit shader.js wkRing: one drop per 0.4 m cell, each at its own moment)
 float rkH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 vec3 rkRing(vec2 p, float t, float amount) {
@@ -740,6 +741,9 @@ ${SUN_SHADOW_FNS}void main() {
   if (uDebug > 2.5 && uDebug < 4.5) { vec4 a = uShadowMatN * vec4(vWorld, 1.0); col = vec3(fract(a.xy * 8.0), a.z); }   // ?debug=shadowuv
   if (uDebug > 3.5 && uDebug < 4.5) { vec4 a = uShadowMatN * vec4(vWorld, 1.0); col = vec3(texture(uShadowNear, vec3(a.xy, a.z)), sunShadow(vWorld, n), sun); }   // ?debug=shadowmap
 #endif
+  // (2026-12-28, Far Wilds F3) a hand light: the lantern a game's hero carries lights the ground round them at night
+  // (look.setHandLight; off = radius 0, one branch)
+  if (uHand.w > 0.0) { vec3 hl = uHand.xyz - vWorld; float hd = length(hl); float hk = clamp(1.0 - hd / uHand.w, 0.0, 1.0); hk *= hk * (0.35 + 0.65 * max(dot(n, hl / max(hd, 1e-3)), 0.0)); col += alb * uHandCol * hk; }
   col = applyAir(col, vWorld);
   gl_FragColor = vec4(col, 1.0);
   #include <tonemapping_fragment>
@@ -786,7 +790,7 @@ export async function createGroundLook({ THREE, quality = 'medium', coverGlsl = 
     uHazeDensity: { value: 0.00009 }, uHazeFall: { value: 1 / 1400 },
     // W5 (js/sky.js, js/clouds3d.js, js/weather3d.js): the sky's extra numbers, the weather picture, the weather here
     uSunClear: { value: new THREE.Color(3, 2.8, 2.5).multiplyScalar(0.55) }, uSkyFx: { value: new THREE.Vector4() }, uMoonDir: { value: new THREE.Vector3(0, 1, 0) }, uMoonCol: { value: new THREE.Color(0, 0, 0) },
-    uFog: { value: new THREE.Vector4(0, 0.01, 0, 0) }, uWxNear: { value: new THREE.Vector4() },
+    uFog: { value: new THREE.Vector4(0, 0.01, 0, 0) }, uWxNear: { value: new THREE.Vector4() }, uHand: { value: new THREE.Vector4(0, 0, 0, 0) }, uHandCol: { value: new THREE.Color(0, 0, 0) },
     uCN: { value: null }, uCovA: { value: null }, uCovB: { value: null }, uCovDom: { value: new THREE.Vector4(0, 0, 0, 1) }, uCloudP: { value: new THREE.Vector4(0, 0, 2000, 0) },
     uGcMask: { value: new THREE.DataTexture(new Uint8Array(4), 1, 1) }, uGcGrid: { value: new THREE.Vector2(2, 1) }, uGcWin: { value: new THREE.Vector4(0, 0, -1, -1) },
     uGcInfo: { value: new THREE.Vector4(0, 100, 20, 1) }, uGcCol: { value: Array.from({ length: 16 }, () => new THREE.Color(0.4, 0.55, 0.25)) }, uGcFocus: { value: new THREE.Vector2(0, 0) },
@@ -916,6 +920,8 @@ export async function createGroundLook({ THREE, quality = 'medium', coverGlsl = 
       return { segments: seg.length, cells: lists.size };
     },
     /** W5: share the clouds' noise and weather picture (js/clouds3d.js uniforms): cloud shadows, wet ground, lying snow. */
+    /** A hand light (a lantern a game's hero carries): the ground within radius m of (x, y, z) lit in colour × k; radius 0 = off. */
+    setHandLight(x, y, z, radius, colour = null, k = 1) { uniforms.uHand.value.set(x, y, z, radius); if (colour) uniforms.uHandCol.value.set(colour).multiplyScalar(k); else uniforms.uHandCol.value.multiplyScalar(0); },
     setClouds(CU) { for (const k of ['uCN', 'uCovA', 'uCovB', 'uCovDom', 'uCloudP']) uniforms[k] = CU[k]; },
     setMorph(fn) { for (let l = 0; l < 16; l++) { const [a, b] = fn(l); uniforms.uMorphR.value[l].set(a, b); } },
     update(camera, env) {

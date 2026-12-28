@@ -8,8 +8,9 @@
 //   const { rules, D } = await bootFarWilds({ seed, T })     D = { bands, loadouts, towns, …, travel, T }
 import { bootRules } from '../../../oathwild/js/rules/boot.js';
 import { makeTuning } from '../../../../shared/tune.js';
+import { installBosses } from './bosses.js';
 
-export const FW_FILES = { bands: '../../data/bands.json', loadouts: '../../data/loadouts.json', tuning: '../../data/tuning.json', towns: '../../data/towns.json', achievements: '../../data/achievements.json', unlocks: '../../data/unlocks.json', bounties: '../../data/bounties.json', wilds: '../../data/wilds.json', travel: '../../data/travel.json' };
+export const FW_FILES = { bands: '../../data/bands.json', loadouts: '../../data/loadouts.json', tuning: '../../data/tuning.json', towns: '../../data/towns.json', achievements: '../../data/achievements.json', unlocks: '../../data/unlocks.json', bounties: '../../data/bounties.json', wilds: '../../data/wilds.json', travel: '../../data/travel.json', elites: '../../data/elites.json', sky: '../../data/sky.json', dungeons: '../../data/dungeons.json', bosses: '../../data/bosses.json', recolours: '../../../../model-library/data/recolours.json' };
 /** How many levels the table holds: far past anything a hero reaches (the XP numbers stay finite and readable). */
 export const LEVEL_ROWS = 400;
 
@@ -73,6 +74,8 @@ export function spellPower(D, char, row) {
 
 export async function bootFarWilds({ seed = 7, T = null } = {}) {
   const [rules, data] = await Promise.all([bootRules({ seed }), loadFarWildsData()]);
-  const D = { bands: data.bands, loadouts: data.loadouts, towns: data.towns, achievements: data.achievements, unlocks: data.unlocks, bounties: data.bounties, wilds: data.wilds, travel: data.travel, T: T || makeTuning(data.tuning, { game: 'farwilds' }) };
-  return { rules: wrapRules(rules, D), D };
+  const D = { bands: data.bands, loadouts: data.loadouts, towns: data.towns, achievements: data.achievements, unlocks: data.unlocks, bounties: data.bounties, wilds: data.wilds, travel: data.travel, elites: data.elites, sky: data.sky, dungeons: data.dungeons, bosses: data.bosses, recolours: data.recolours.variants || {}, T: T || makeTuning(data.tuning, { game: 'farwilds' }) };
+  wrapRules(rules, D);
+  installBosses(rules, D);         // F3: the dragons' breath and the boss rows, in memory (js/rules/bosses.js)
+  return { rules, D };
 }

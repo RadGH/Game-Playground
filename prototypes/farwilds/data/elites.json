@@ -1,0 +1,24 @@
+{
+  "_doc": "Far Wilds F3: elites with named properties (Hack/Mine's idea, owner-accepted). js/rules/elites.js is the ONE reader. An elite is a pack's lead spawned at Oathwild's `champion` rank (its x2.6 health, x1.35 damage, bigger body) carrying 1-3 properties. `byRing`: how often a pack's lead comes out as an elite (`chance`) and how many properties it carries ([lo, hi]); night multiplies the chance by `nightChance`. Each property: `name` (the word in front of the monster's name and on its plate), `colour` (its aura and its plate chip), `about` (the plate's inspect line), `loot` (extra loot it earns: `rolls` extra loot rolls, `upgrade` chance per roll that a plain piece is rolled again for a better one), and what it does: `oath` = one of Oathwild's own elite affixes (data/foes.json: fast, strong, fire, teleport, shielded, vampiric) whose rules run in Oathwild's sim; or Far Wilds' own effect: `split` (it breaks into `count` smaller ones when it falls: `hp` share each, `levelDown`), `chill` (a ring of cold: every `every` s every hero within `radius` m is slowed by Oathwild's chill for `seconds`), `thorns` (`share` of every weapon blow it takes comes back to the striker; thorns never finish a hero off). Add a property here (and, for a new kind of effect, its few lines in js/client/elites.js) and it rolls everywhere.",
+  "rank": "champion",
+  "byRing": {
+    "greenfold": { "chance": 0.05, "props": [1, 1], "minLevel": 3 },
+    "deepwood": { "chance": 0.08, "props": [1, 2] },
+    "redbreaks": { "chance": 0.1, "props": [1, 2] },
+    "highcold": { "chance": 0.12, "props": [2, 3] },
+    "farwilds": { "chance": 0.15, "props": [2, 3] }
+  },
+  "nightChance": 1.8,
+  "order": ["fiery", "frozen", "swift", "mighty", "shielded", "thorns", "vampiric", "blinking", "splitting"],
+  "props": {
+    "fiery": { "name": "Fiery", "colour": "#ff7a2a", "oath": "fire", "about": "Burns everyone close to it, and bursts into flame when it falls.", "loot": { "rolls": 1, "upgrade": 0.35 } },
+    "frozen": { "name": "Frozen", "colour": "#9adfff", "chill": { "radius": 6, "every": 1, "seconds": 1.6 }, "about": "A ring of cold round it slows you while you stand inside.", "loot": { "rolls": 1, "upgrade": 0.35 } },
+    "swift": { "name": "Swift", "colour": "#7af0c8", "oath": "fast", "about": "Moves and swings faster.", "loot": { "rolls": 0.5, "upgrade": 0.3 } },
+    "mighty": { "name": "Mighty", "colour": "#f0b040", "oath": "strong", "about": "Hits much harder.", "loot": { "rolls": 1, "upgrade": 0.3 } },
+    "shielded": { "name": "Shielded", "colour": "#8fb4ff", "oath": "shielded", "about": "A ward takes your blows first and comes back when left alone.", "loot": { "rolls": 1, "upgrade": 0.35 } },
+    "thorns": { "name": "Thorns", "colour": "#b8e05a", "thorns": { "share": 0.2 }, "about": "Part of every weapon blow you land comes back to you.", "loot": { "rolls": 1, "upgrade": 0.35 } },
+    "vampiric": { "name": "Vampiric", "colour": "#e0405a", "oath": "vampiric", "about": "Heals from the damage it deals.", "loot": { "rolls": 1, "upgrade": 0.35 } },
+    "blinking": { "name": "Blinking", "colour": "#c58aff", "oath": "teleport", "about": "Blinks to you when you keep your distance.", "loot": { "rolls": 0.5, "upgrade": 0.3 } },
+    "splitting": { "name": "Splitting", "colour": "#e8e070", "split": { "count": 2, "hp": 0.35, "levelDown": 1 }, "about": "Breaks into two smaller ones when it falls.", "loot": { "rolls": 1.5, "upgrade": 0.3 } }
+  }
+}

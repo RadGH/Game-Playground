@@ -61,6 +61,11 @@
    "detail": ""
   },
   {
+   "name": "three bounties handed in: paid, and the next round is up",
+   "ok": true,
+   "detail": "{\"gold\":82,\"round\":1,\"bounties\":3}"
+  },
+  {
    "name": "a waystone lights at a touch",
    "ok": true,
    "detail": ""
@@ -107,7 +112,7 @@
   }
  ],
  "numbers": {
-  "loadSeconds": 25,
+  "loadSeconds": 25.1,
   "towns": [
    "Hearthstead (farming-village)",
    "Rae (farming-village)",
@@ -118,9 +123,9 @@
   ],
   "grassPushes": 1,
   "townFrameMs": {
-   "median": 29.9,
-   "p95": 34,
-   "worst": 442
+   "median": 29.8,
+   "p95": 34.1,
+   "worst": 62
   }
  },
  "errors": []

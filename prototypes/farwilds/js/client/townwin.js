@@ -177,7 +177,7 @@ export function openBoard(app, town) {
             <p>${esc(j.text)}</p>
             <p class="fw-reward">${icon('coin', 18)} ${fmt(rw.gold)} gold · ${fmt(rw.xp)} XP · a ${esc(rw.rarity === 'rare' ? 'rare' : 'magic')} piece of gear</p>
             ${p.taken ? `<p class="fw-prog${p.done ? ' fw-up' : ''}">${esc(p.text)}</p>` : ''}
-            <footer class="fw-card-foot">${!p.taken ? `<button type="button" class="uk-btn fw-main" data-take="${esc(j.id)}">Take the job</button>` : p.done ? `<button type="button" class="uk-btn fw-main" data-hand="${esc(j.id)}">Hand it in</button>` : `<button type="button" class="uk-btn uk-ghost" data-drop="${esc(j.id)}">Give it up</button>`}</footer></article>`;
+            <footer class="fw-card-foot">${p.handed ? '' : !p.taken ? `<button type="button" class="uk-btn fw-main" data-take="${esc(j.id)}">Take the job</button>` : p.done ? `<button type="button" class="uk-btn fw-main" data-hand="${esc(j.id)}">Hand it in</button>` : `<button type="button" class="uk-btn uk-ghost" data-drop="${esc(j.id)}">Give it up</button>`}</footer></article>`;
         }).join('')}</div>`;
       body.onclick = e => {
         const b = e.target.closest('button'); if (!b) return;

@@ -111,6 +111,14 @@ try {
   await closeAll(); await wait(800);
   check('the bounty tracker on the HUD', await page.locator('.fw-track:not([hidden]) p').count() === 3);
   await shot('tracker');
+  // the jobs done (the rules' own steps are tested in f1.test.mjs): hand all three in at the board
+  const gold0 = await ev(() => { const A = window.gameEye.app, B = A.char.fw.boards.town0; for (const k of Object.keys(B.taken)) { B.taken[k].done = true; B.taken[k].n = 99; } A.town.refreshMap(); return A.char.gold || 0; });
+  await ev(() => window.gameEye.app.act('use')); await page.waitForSelector('.fw-boardwin');
+  for (let k = 0; k < 3; k++) { if (await page.locator('[data-hand]').count()) await tap('[data-hand]'); await wait(300); }
+  await shot('board-paid');
+  const paid = await ev(() => ({ gold: window.gameEye.app.char.gold || 0, round: window.gameEye.app.char.fw.boards.town0.round, bounties: window.gameEye.app.profile.stats.bounties }));
+  check('three bounties handed in: paid, and the next round is up', paid.gold > gold0 && paid.round === 1 && paid.bounties === 3, JSON.stringify(paid));
+  await closeAll(); await wait(300);
   await ev(() => { const c = window.gameEye.app.char; c.bag = c.bag || []; });
   await toPost('smith'); await ev(() => window.gameEye.app.act('use')); await page.waitForSelector('.fw-smithwin'); await shot('smith'); await closeAll();
   await toPost('inn'); await ev(() => window.gameEye.app.act('use')); await page.waitForSelector('.fw-innwin'); await tap('[data-rest]'); await shot('inn'); await closeAll();

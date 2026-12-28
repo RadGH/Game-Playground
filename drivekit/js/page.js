@@ -18,6 +18,7 @@ import { fmt } from '../../shared/format.js';
 import { stopPageZoom } from '../../shared/no-zoom.js';
 import { currentHeader } from '../../shared/tool-header.js';
 import { adoptStage } from '../../shared/tool-stage.js';
+import { createLighting, lightingMenu } from '../../shared/lighting.js';
 import { planDressing, groundPaint, nearTrees, nearBoxes, trackRock, walkSolids } from './dress.js';
 import { makeGround, buildProps } from '../../biomekit/js/build.js';
 import { makeForest, createWind, WIND_PRESETS } from '../../treekit/js/kit.js';
@@ -37,7 +38,6 @@ const canvas = $('#view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !coarse, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.5 : 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const shadows = !coarse;
 renderer.shadowMap.enabled = shadows; renderer.shadowMap.type = THREE.PCFShadowMap;
 const lag = createLagMeter({ play: { me: () => null }, settings: { page: 'drivekit' } }, { renderer });
@@ -45,14 +45,21 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color('#9fc3d8'); scene.fog = new THREE.Fog('#9fc3d8', 160, 520);
 const camera = new THREE.PerspectiveCamera(60, 1, 0.2, 2000);
 function resize() {
-  renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight, false); lit?.resize(); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   // (the dash on a phone sits under the shared header: --th-bottom, kept by shared/tool-header.js)
 }
 addEventListener('resize', resize); resize();
 scene.add(new THREE.HemisphereLight('#dfefff', '#5a6a3a', 1.6));
 const sun = new THREE.DirectionalLight('#fff3dd', 2.4); sun.position.set(60, 120, 40);
-if (shadows) { sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 400 }); sun.shadow.bias = -0.0004; }
+if (shadows) { sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, near: 1, far: 400 }); }
 scene.add(sun, sun.target);
+// the shared lighting (2026-12-27): AgX + look, the bias from the shadow texel, GTAO and low mist in ☰
+var lit = createLighting({ THREE, renderer, scene, camera, quality: coarse ? 'medium' : 'high', coarse });
+lit.tone({ exposure: 1.0 });
+lit.fitShadow(sun);
+scene.fog.color.copy(lit.unTone(scene.background));      // the far haze meets the sky as it shows
+lightingMenu(lit, { id: 'drivekit', ao: { radius: 1.5, intensity: 0.9, thickness: 1.2 },
+  mist: on => lit.fog(on ? { density: 0.0012, falloff: 1 / 10, base: 121, max: 0.6 } : null) });
 // T3: Picture quality (sharpness: pixel ratio) and Full screen in ☰ — its own renderer, sky and light stay as they are
 adoptStage({ THREE, renderer, scene, camera, el: canvas.parentElement, sky: false, env: 0, tone: false, stats: false, reset: false, shadows: false, autoHome: false });
 
@@ -306,7 +313,7 @@ function frame(t) {
   const f = S.seated ? S.seated.pose.pos : [ctl.walker.x, ctl.walker.y, ctl.walker.z];
   sun.position.set(f[0] + 60, f[1] + 120, f[2] + 40); sun.target.position.set(f[0], f[1], f[2]);
   lag.mid();
-  renderer.render(scene, camera);
+  lit.render();
   lag.end();
   frameMs.push(dt * 1000); if (frameMs.length > 240) frameMs.shift();
   fpsT += dt;

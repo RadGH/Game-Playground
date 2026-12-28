@@ -36,6 +36,7 @@
 //   view.screenshot()            a JPEG of the view (≤ 400 kB) for bug reports
 //   view.settled                 true once ready
 import * as THREE from 'three';
+import { createLighting } from '../../shared/lighting.js';
 import { realmFromData, OUTER } from './realm.js';
 import { realmCache, realmKey } from './cache.js';
 import { SMALL_REALM } from './layout.js';
@@ -70,10 +71,10 @@ export async function createRealmView({ canvas, seed, brief: over = {}, quality:
   // ---------------------------------------------------------------- renderer, scene, camera
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality !== 'low', logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio, quality === 'high' ? 2 : quality === 'medium' || coarse ? 1.5 : 1));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(60, 1, 0.3, 250000);
+  createLighting({ THREE, renderer, scene, camera, quality, coarse }).tone({ exposure: 1.0 });     // AgX + look (shared/lighting.js)
   const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
   addEventListener('resize', resize); resize();
 

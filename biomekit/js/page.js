@@ -13,6 +13,7 @@ import { makeSurface } from '../../highdef-3d/js/kit/textures.js';
 import { biomeList, getBiome, planBiome, buildBiome, buildProps, makeGround, pickBiome, planRegion, propFootprint, tickGrass, LOOKS, rockSets, rockSetOf, rockLook, loadKitTextures, WATER_SCENES, planWaterScene, buildWaterScene, riverStyleOf } from './kit.js';
 import { styleFor } from '../../waterkit/js/styles.js';
 import { adoptStage, createScaleFigure } from '../../shared/tool-stage.js';
+import { createLighting, lightingMenu } from '../../shared/lighting.js';
 import { sourceLine } from './names.js';
 import { BIOMES as TREE_BIOMES } from '../../treekit/js/species.js';
 const TREE_LABELS = Object.fromEntries(Object.entries(TREE_BIOMES.biomes).map(([id, b]) => [id, b.label]));
@@ -48,7 +49,7 @@ const state = {
 const stage = $('stage');
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
-renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.info.autoReset = false;
 stage.appendChild(renderer.domElement);
@@ -58,7 +59,11 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxPolarAngle = Math.PI * 0.495;
 const hemi = new THREE.HemisphereLight('#dfeeff', '#4a5a30', 1.3); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#fff0d0', 2.6); sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.6; scene.add(sun, sun.target);
+sun.shadow.mapSize.set(2048, 2048); scene.add(sun, sun.target);
+// the shared lighting (2026-12-27): AgX + look, the bias from the shadow texel (frameSun; k 3 for leaves and grass),
+// GTAO and low mist in ☰; sky and fog colours set through lit.unTone so they show as painted
+const lit = createLighting({ THREE, renderer, scene, camera });
+lit.tone({ exposure: 1.05 });
 scene.fog = new THREE.Fog('#b8d4ea', 180, 700);
 // the mood of a biome: sky, fog and light (no washed-out veil: fog only far away, lessons rule 75)
 const MOOD = {
@@ -71,12 +76,13 @@ const MOOD = {
 };
 function paintMood(m) {
   const s = MOOD[m] || MOOD.clear;
-  scene.background = new THREE.Color(s.sky); scene.fog.color.set(s.fog); scene.fog.near = s.near; scene.fog.far = s.far;
+  scene.background = lit.unTone(new THREE.Color(s.sky)); lit.unTone(scene.fog.color.set(s.fog), scene.fog.color); scene.fog.near = s.near; scene.fog.far = s.far;
   hemi.intensity = s.hemi; hemi.groundColor.set(s.ground); sun.intensity = s.sun; sun.color.set(s.sunC);
 }
 function frameSun(target, r) {
   Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: r * 4 + 200 }); sun.shadow.camera.updateProjectionMatrix();
   sun.position.set(target.x + 70, target.y + 120, target.z + 50); sun.target.position.copy(target);
+  lit.fitShadow(sun, { k: 3 });
 }
 const wind = createWind({ seed: 3, ...WIND_PRESETS.breeze, angle: 0.5 });
 
@@ -544,19 +550,21 @@ function setMode(m) {
 for (const b of $('modes').querySelectorAll('button')) b.onclick = () => setMode(b.dataset.mode);
 
 // ---------------------------------------------------------------- frame loop
-function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); }
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); lit.resize(); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(stage); resize();
 const clock = new THREE.Clock();
 const hud = $('hud');
 let hudT = 0;
 // T3: the shared stage — sky dome from the biome's sky + fog, soft environment light, Reset view, stats pill, Quality
 const toolStage = adoptStage({ THREE, renderer, scene, camera, controls, el: hud.parentElement, stats: hud });
+lightingMenu(lit, { id: 'biomekit', ao: { radius: 1.2, intensity: 0.8, thickness: 1 },
+  mist: on => lit.fog(on ? { density: 0.0012, falloff: 1 / 6, base: 0, max: 0.3 } : null) });
 renderer.setAnimationLoop(() => {
   const dt = Math.min(0.05, clock.getDelta());
   wind.update(dt); controls.update();
   tickGrass(wind, clock.elapsedTime); view?.group?.userData?.grass?.update(camera.position, camera);   // the grass field grows round the camera
   view?.water?.update(clock.elapsedTime, { rain: state.water === 'puddles' ? 0.35 : 0, wind: 0.3, sky: scene.fog.color });
-  renderer.info.reset(); renderer.render(scene, camera); placeLabels();
+  renderer.info.reset(); lit.render(); placeLabels();
   if ((hudT -= dt) < 0 && view) {
     hudT = 0.5;
     facts(hud, [['Draw calls', n0(renderer.info.render.calls)], ['Triangles', n0(renderer.info.render.triangles)]]);

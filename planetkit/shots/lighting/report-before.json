@@ -1,0 +1,20 @@
+{
+  "tag": "before",
+  "errors": [],
+  "shots": [
+    "before-day-desktop.jpg",
+    "before-day-phone.jpg"
+  ],
+  "frame": {
+    "day-desktop": {
+      "frames": 850,
+      "median": 4.3,
+      "p90": 5.2
+    },
+    "day-phone": {
+      "frames": 937,
+      "median": 3.7,
+      "p90": 5
+    }
+  }
+}

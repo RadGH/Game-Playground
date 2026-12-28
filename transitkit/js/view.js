@@ -3,13 +3,12 @@
 import * as THREE from 'three';
 import { paintGround, paintWater } from './paint.js';
 import { canvasTexture, warmMaterials } from './meshes.js';
+import { createLighting, lightingMenu } from '../../shared/lighting.js';
 
 export function createView(el, T) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: false });
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   el.append(renderer.domElement);
@@ -25,8 +24,14 @@ export function createView(el, T) {
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -90, right: 90, top: 90, bottom: -90, near: 1, far: 300 });
-  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
   scene.add(sun, sun.target);
+  // the shared lighting (2026-12-27): AgX + look, the bias from the shadow texel, GTAO and low mist in ☰
+  const lit = createLighting({ THREE, renderer, scene, camera, quality: (window.devicePixelRatio || 1) >= 1.5 ? 'high' : 'medium' });
+  lit.tone({ exposure: 1.05 });
+  lit.fitShadow(sun);
+  scene.fog.color.copy(lit.unTone(sky));          // the far haze meets the sky colour as it shows (the background is not tone mapped)
+  lightingMenu(lit, { id: 'transitkit', ao: { radius: 1.2, intensity: 0.9, thickness: 1 },
+    mist: on => lit.fog(on ? { density: 0.0045, falloff: 1 / 3, base: Math.max(0, T.lake?.level ?? 0) + 0.3, max: 0.55 } : null) });
 
   // ------------------------------------------------------------------ terrain
   const step = 1 / T.res, n = T.n;
@@ -160,7 +165,7 @@ export function createView(el, T) {
 
   function resize() {
     const w = el.clientWidth, h = el.clientHeight;
-    renderer.setSize(w, h, false);
+    renderer.setSize(w, h, false); lit.resize();
     renderer.domElement.style.width = w + 'px'; renderer.domElement.style.height = h + 'px';
     camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix();
   }
@@ -176,7 +181,8 @@ export function createView(el, T) {
   scene.remove(warm);
 
   return {
-    THREE, renderer, scene, camera, sun, ground, water, rig, waterTex,
+    THREE, renderer, scene, camera, sun, ground, water, rig, waterTex, lit,
+    render() { lit.render(); },
     placeCamera, panBy, zoomBy, turnBy, tiltBy, frame, pick, project,
     setShaper(s, box) { shaper = s; refreshGround(box); }, drawnAt,
   };

@@ -5,14 +5,17 @@
 //   view.setTime(t)  t: 0 midnight · 0.25 6 am · 0.5 noon · 0.75 6 pm   → view.env.night (0..1), view.env.dusk
 //   view.focus(x, y, z)   where the sun's shadow box and the sky sit (the player)
 //   view.setShadows('off' | 'sharp' | 'soft') · view.setDrawDistance(m) · view.render()
+//   view.setAO(on) · view.setMist(on)   ambient shade (GTAO) and the valley mist — the shared lighting (shared/lighting.js:
+//   AgX + look, shadow bias from the texel size, cascaded sun shadows, GTAO, height fog), 2026-12-27
 import * as THREE from 'three';
+import { createLighting, lightingUniforms } from '../../../../shared/lighting.js';
+
+const VALLEY = 124;          // the Willamette's level through town (m): the mist lies below the buttes
 
 export function createView(canvas, { antialias = true, pixelRatio = 1.5 } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias, powerPreference: 'high-performance', logarithmicDepthBuffer: false });
   renderer.setPixelRatio(Math.min(pixelRatio, window.devicePixelRatio || 1));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
 
@@ -23,12 +26,15 @@ export function createView(canvas, { antialias = true, pixelRatio = 1.5 } = {}) 
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -90, right: 90, top: 90, bottom: -90, near: 1, far: 1200 });
-  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.05;
   const moon = new THREE.DirectionalLight('#8aa4d6', 0);
   scene.add(hemi, sun, sun.target, moon, moon.target);
+  const lit = createLighting({ THREE, renderer, scene, camera });
+  lit.tone({ exposure: 1.0 });
+  lit.fitShadow(sun);
+  let mist = true;
 
   // ---------------------------------------------------------------- sky: a gradient dome with the sun, a few clouds, stars
-  const skyU = { top: { value: new THREE.Color('#4f86c6') }, mid: { value: new THREE.Color('#a9c9e6') }, low: { value: new THREE.Color('#e3e8e6') }, sunDir: { value: new THREE.Vector3(0.4, 0.6, 0.3) }, sunCol: { value: new THREE.Color('#fff2d0') }, stars: { value: 0 }, cloud: { value: new THREE.Color('#ffffff') }, time: { value: 0 } };
+  const skyU = { ...lightingUniforms(), top: { value: new THREE.Color('#4f86c6') }, mid: { value: new THREE.Color('#a9c9e6') }, low: { value: new THREE.Color('#e3e8e6') }, sunDir: { value: new THREE.Vector3(0.4, 0.6, 0.3) }, sunCol: { value: new THREE.Color('#fff2d0') }, stars: { value: 0 }, cloud: { value: new THREE.Color('#ffffff') }, time: { value: 0 } };
   const sky = new THREE.Mesh(new THREE.SphereGeometry(7000, 32, 16), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false, uniforms: skyU,
     vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); gl_Position.z = gl_Position.w; }',
@@ -41,6 +47,7 @@ export function createView(canvas, { antialias = true, pixelRatio = 1.5 } = {}) 
         if (y > 0.02) { vec2 q = d.xz / (y + 0.12) * 1.6 + vec2(time * 0.004, 0.0); float cl = n2(q) * 0.55 + n2(q * 2.3) * 0.3 + n2(q * 5.1) * 0.15; cl = smoothstep(0.55, 0.82, cl) * smoothstep(0.02, 0.25, y); c = mix(c, cloud, cl * 0.75); }
         if (stars > 0.0 && y > 0.05) { vec3 q = floor(d * 460.0); float st = step(0.9968, h(q)); c += vec3(st) * stars * 0.9; }
         gl_FragColor = vec4(c, 1.0);
+#include <tonemapping_fragment>
 #include <colorspace_fragment>
       }`,
   }));
@@ -70,8 +77,12 @@ export function createView(canvas, { antialias = true, pixelRatio = 1.5 } = {}) 
     skyU.cloud.value.set('#ffffff').lerp(C('#f2b08a'), dusk * 0.6).lerp(C('#2c3450'), (1 - day) * (1 - dusk));
     skyU.sunCol.value.set('#fff2d0').lerp(C('#ff8a40'), dusk);
     skyU.stars.value = Math.max(0, (1 - day) - 0.3);
-    scene.fog.color.copy(skyU.low.value);
     renderer.toneMappingExposure = 1.0 + (1 - day) * 0.2;
+    // the sky is painted as it should SHOW: its colours turned back through the tone curve (and the horizon haze with it)
+    for (const k of ['top', 'mid', 'low', 'cloud', 'sunCol']) lit.unTone(skyU[k].value, skyU[k].value);
+    scene.fog.color.copy(skyU.low.value);
+    // mist along the river and in the low streets: thickest at dawn and dusk, a light haze by day, the buttes above it
+    if (mist) lit.fog({ density: 0.00018 + dusk * 0.0004 + (1 - day) * 0.00018, falloff: 1 / 24, base: VALLEY, max: 0.55, tint: 0.35 + 0.65 * day - dusk * 0.15 }); else lit.fog(null);
     placeSun();
   }
   function placeSun() {
@@ -86,24 +97,31 @@ export function createView(canvas, { antialias = true, pixelRatio = 1.5 } = {}) 
     env.focus.set(Math.round(x / tex) * tex, y, Math.round(z / tex) * tex);
     placeSun();
   }
+  // shadows: cascaded (sharp at your feet, reaching far down the street): Sharp 2 maps to 400 m, Soft 3 to 700 m
+  let shadowMode = null;
   function setShadows(mode) {
+    if (mode === shadowMode) return; shadowMode = mode;
     const on = mode !== 'off';
-    renderer.shadowMap.enabled = on; sun.castShadow = on;
-    const big = mode === 'soft';
-    sun.shadow.mapSize.set(big ? 4096 : 2048, big ? 4096 : 2048);
-    const r = big ? 130 : 90; Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r });
-    sun.shadow.camera.updateProjectionMatrix();
-    if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+    renderer.shadowMap.enabled = on; sun.castShadow = false;
+    if (!on) { lit.cascades(null); return; }
+    const soft = mode === 'soft';
+    // (a city is thousands of things to draw into each map: the far maps draw only the big merged pieces — buildings,
+    // the ground — not each tree, pole and car, and are redrawn every 3rd / 6th frame; measured 2026-12-27: the near
+    // map costs what the old single map did, each far redraw ~6 ms on the desktop)
+    lit.cascades({ sun, count: soft ? 3 : 2, size: 2048, far: soft ? 700 : 400, margin: 200, stagger: soft ? [1, 3, 6] : [1, 3], farMin: 15 });
+    for (const l of lit.csm.lights) l.shadow.radius = soft ? 2 : 1;
   }
+  function setMist(on) { if (on === mist) return; mist = on; setTime(env.t); }
+  const setAO = on => { if (on !== lit.aoOn) return lit.setAO(on, { radius: 2.2, intensity: 0.85, thickness: 1.5 }); };
   function setDrawDistance(m) { scene.fog.near = m * 0.18; scene.fog.far = m; camera.far = m + 2500; camera.updateProjectionMatrix(); }
   function resize() {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
-    renderer.setSize(w, h, false);
+    renderer.setSize(w, h, false); lit.resize();
     camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix();
   }
   addEventListener('resize', resize);
   resize(); setTime(env.t);
   let clock = 0;
-  function render(dt = 0) { clock += dt; skyU.time.value = clock; sky.position.copy(camera.position); renderer.render(scene, camera); }
-  return { THREE, renderer, scene, camera, sun, moon, hemi, sky, env, setTime, focus, setShadows, setDrawDistance, resize, render };
+  function render(dt = 0) { clock += dt; skyU.time.value = clock; sky.position.copy(camera.position); lit.update(); lit.render(); }
+  return { THREE, renderer, scene, camera, sun, moon, hemi, sky, env, lit, setTime, focus, setShadows, setAO, setMist, setDrawDistance, resize, render };
 }

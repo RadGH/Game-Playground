@@ -34,6 +34,7 @@ import { createSea } from './sea.js';
 import { createLandmarkDraw } from './landmarkdraw.js';
 import { nameLandmarks } from './landmarks.js';
 import { stageMenu } from '../../shared/tool-stage.js';
+import { createLighting } from '../../shared/lighting.js';
 
 stopPageZoom();
 const $ = id => document.getElementById(id);
@@ -55,13 +56,14 @@ planetGen.setFeatures(pass);
 const canvas = $('view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: tierId !== 'low', logarithmicDepthBuffer: true, powerPreference: 'high-performance', alpha: false });
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, tier.pixelRatio));
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.5;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.setClearColor(0x000000, 1);
 renderer.info.autoReset = true;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 6e7);
+// the shared lighting (2026-12-27): AgX + look at the planet's own exposure (its sky, haze and night light are its own;
+// no AO: the depth is logarithmic, from 0.1 m to the moon)
+createLighting({ THREE, renderer, scene, camera, quality: tierId, coarse: matchMedia('(pointer: coarse)').matches }).tone({ exposure: 0.5 });
 function resize() {
   const w = innerWidth, h = innerHeight;
   renderer.setSize(w, h, false);

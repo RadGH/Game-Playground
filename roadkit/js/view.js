@@ -255,7 +255,7 @@ uniform vec4 pA[${MAXP}]; uniform vec4 pB[${MAXP}]; uniform int pN;`).replace('v
     renderer.shadowMap.enabled = on; sun.castShadow = false;
     if (!on) { lit.cascades(null); return; }
     const soft = mode === 'soft';
-    lit.cascades({ sun, count: soft ? 3 : 2, size: 2048, far: soft ? 1800 : 1100, margin: 260 });
+    lit.cascades({ sun, count: soft ? 3 : 2, size: 2048, far: soft ? 1800 : 1100, margin: 260, stagger: soft ? [1, 2, 4] : [1, 2] });
     for (const l of lit.csm.lights) l.shadow.radius = soft ? 2 : 1;
   }
   function setMist(on) { if (on === mist) return; mist = on; setTime(env.t); }

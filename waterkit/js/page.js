@@ -17,6 +17,7 @@ import { LAKE, POND, SEA_X, PUDDLES, LAKE_LEVEL, POND_LEVEL, SEA_LEVEL, PATH, R,
 import { warmShaders } from '../../shared/shader-warm.js';
 import { createWaterWorld, createWaterView, createWaterSound, waterLevels, waterStyles, waterStyle, KINDS, LOOKS, REFLECTIONS, WAVE_MODES } from './kit.js';
 import { adoptStage } from '../../shared/tool-stage.js';
+import { createLighting, lightingMenu, lightingUniforms } from '../../shared/lighting.js';
 
 stopPageZoom();
 const $ = id => document.getElementById(id);
@@ -58,7 +59,6 @@ for (const k of KINDS) { const v = q.get(k); state.styles[k] = v && waterStyles(
 const stage = $('stage');
 const renderer = new THREE.WebGLRenderer({ antialias: !phone(), powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, phone() ? 1.5 : 2));
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 stage.append(renderer.domElement);
 const scene = new THREE.Scene();
@@ -68,19 +68,27 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.49; controls.minDistance = 3; controls.maxDistance = 320;
 const hemi = new THREE.HemisphereLight('#e2f0ff', '#5a6a3c', 1.25);
 const sun = new THREE.DirectionalLight('#fff1d6', 2.7);
-sun.position.set(80, 120, 50); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.5;
+sun.position.set(80, 120, 50); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -170, right: 170, top: 170, bottom: -170, near: 1, far: 400 });
 scene.add(hemi, sun, sun.target);
+// the shared lighting (2026-12-27): AgX + look, the bias from the shadow texel (k 2: reeds and leaf cards), GTAO and
+// low mist in ☰
+const lit = createLighting({ THREE, renderer, scene, camera, quality: phone() ? 'medium' : 'high', coarse: phone() });
+lit.tone({ exposure: 1.05 });
+lit.fitShadow(sun, { k: 2 });
 const SKY = { top: new THREE.Color('#5d93c9'), horizon: new THREE.Color('#bcd6e8'), stormTop: new THREE.Color('#5d6670'), stormHor: new THREE.Color('#9aa4ac') };
 const skyU = { uTop: { value: SKY.top.clone() }, uHor: { value: SKY.horizon.clone() } };
+const skyDraw = { ...lightingUniforms(), uTop: { value: new THREE.Color() }, uHor: { value: new THREE.Color() } };
 const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), new THREE.ShaderMaterial({
-  uniforms: skyU, side: THREE.BackSide, depthWrite: false, fog: false,
+  uniforms: skyDraw, side: THREE.BackSide, depthWrite: false, fog: false,
   vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: 'uniform vec3 uTop; uniform vec3 uHor; varying vec3 vD; void main(){ float y = max(vD.y, 0.0); gl_FragColor = vec4(mix(uHor, uTop, pow(y, 0.6)), 1.0); }',
+  fragmentShader: 'uniform vec3 uTop; uniform vec3 uHor; varying vec3 vD; void main(){ float y = max(vD.y, 0.0); gl_FragColor = vec4(mix(uHor, uTop, pow(y, 0.6)), 1.0);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}',
 }));
 sky.frustumCulled = false; sky.renderOrder = -1; scene.add(sky);
 // T3: the shared stage (its own sky kept: the water reflects it) — soft environment light, Reset view, stats pill,
 // Picture quality and Full screen in ☰
+lightingMenu(lit, { id: 'waterkit', ao: { radius: 1.5, intensity: 0.85, thickness: 1.2 },
+  mist: on => lit.fog(on ? { density: 0.0025, falloff: 1 / 5, base: 0.5, max: 0.55 } : null) });
 const toolStage = adoptStage({ THREE, renderer, scene, camera, controls, el: stage, sky: false, env: 0.3, stats: $('readout') });
 
 // the ground: one mesh, coloured by what it is (grass, sand, bank, the beds under each kind of water)
@@ -299,7 +307,7 @@ let fishT = 3;
 
 // ---------------------------------------------------------------- frame loop + readout
 const frameMs = []; let last = performance.now(), hudT = 0;
-function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); }
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); lit.resize(); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); }
 addEventListener('resize', resize);
 const skyNow = new THREE.Color(), _c = new THREE.Color();
 function frame(now) {
@@ -312,6 +320,8 @@ function frame(now) {
   wx.update(dt, { camera, weather: null, kind: rain >= 1 ? 'storm' : rain > 0 ? 'rain' : 'clear', rain });
   const gloom = wx.numbers.gloom || 0;
   skyU.uTop.value.copy(SKY.top).lerp(SKY.stormTop, gloom); skyU.uHor.value.copy(SKY.horizon).lerp(SKY.stormHor, gloom);
+  // (the dome's colours as they showed before the round: its numbers read as screen colours, through the tone curve)
+  for (const k of ['uTop', 'uHor']) { const v = skyU[k].value; lit.unTone(skyDraw[k].value.setRGB(v.r, v.g, v.b, THREE.SRGBColorSpace), skyDraw[k].value); }
   scene.fog.color.copy(skyU.uHor.value); sun.intensity = 2.7 * (1 - gloom * 0.7); hemi.intensity = 1.25 * (1 - gloom * 0.3);
   skyNow.copy(skyU.uHor.value).lerp(_c.copy(skyU.uTop.value), 0.3);
   view.update(dt, { t: clock, rain: wx.numbers.rain || 0, wind: WIND[state.wind][2], sky: skyNow, pixelScale: stage.clientHeight * renderer.getPixelRatio() / (2 * Math.tan(camera.fov * Math.PI / 360)) });
@@ -321,7 +331,7 @@ function frame(now) {
   sky.position.copy(camera.position);
   if (snd.on) { _lis.copy(controls.target).lerp(camera.position, 0.35); snd.set(waterLevels(world, _lis.x, _lis.z, { falls: FALLS, t: clock })); }
   view.renderMirror(renderer, scene, camera);
-  renderer.render(scene, camera);
+  lit.render();
   hudT += raw;
   if (hudT > 400) {
     hudT = 0;

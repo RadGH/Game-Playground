@@ -36,6 +36,7 @@ import { attachEditLayer, sendEditsFirst } from './editlayer.js';
 import { planPad, planRoad } from './groundedits.js';
 import { currentHeader } from '../../shared/tool-header.js';
 import { stageMenu } from '../../shared/tool-stage.js';
+import { createLighting } from '../../shared/lighting.js';
 
 const $ = s => document.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -48,7 +49,6 @@ const canvas = $('#view');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: quality !== 'low', logarithmicDepthBuffer: true, powerPreference: 'high-performance' });
 // phones (Low) draw at 1.5 pixels a point: at 1 the ground was blurry on a 3× iPhone screen (owner 2026-12-10)
 renderer.setPixelRatio(Math.min(devicePixelRatio, quality === 'high' ? 2 : quality === 'medium' || coarse ? 1.5 : 1));
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 // the lag recorder (owner 2026-12-10: "sometimes … freezes for 5-10 seconds and snaps back"): always on, cheap; every stall
 // keeps what happened in it (shader compiles, uploads, memory, worker replies, tree bakes, near water steps…)
 let camRef = null;
@@ -57,6 +57,9 @@ lag.t0 = performance.now(); setLagMeter(lag);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(60, 1, 0.3, 250000);
+// the shared lighting (2026-12-27): AgX + look (the realm keeps its own haze, valley fog and two-cascade shadows,
+// js/shadows.js, whose bias now comes from the shared texel rule; no AO: the realm's depth is logarithmic)
+createLighting({ THREE, renderer, scene, camera, quality, coarse }).tone({ exposure: 1.0 });
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 

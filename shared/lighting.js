@@ -12,7 +12,10 @@
 //                                         the light's box); k > 1 for leaves and grass cards, < 1 for crisp small things
 //   lit.cascades({ sun, far: 600, margin: 300 })   cascaded sun shadows (three's CSM): sharp near, reaching far; the sun
 //                                         stays the page's own light (its colour, strength and direction are copied each
-//                                         frame); count + map size from the quality (phones fewer and smaller)
+//                                         frame); count + map size from the quality (phones fewer and smaller); the far
+//                                         maps are redrawn every 2nd / 4th frame (stagger: [1, 3, 6] picks the rates,
+//                                         false = every frame); farMin: 8 = the far maps draw only things
+//                                         at least 8 m across the middle (buildings, hills), not poles, cars or kerbs
 //   lit.fog({ density, falloff, base, max, tint })  height fog (tint: its colour × the fog colour, a number or [r,g,b]): thick in the low ground, thin above `base` (cheap: a few lines
 //                                         in the fog code every material already runs); lit.fog(null) turns it off
 //   lit.setAO(on, { radius, intensity })  GTAO (three's GTAOPass on the frame's own depth: no second scene drawing)
@@ -38,6 +41,7 @@ export { agxLook, agxInverse, fitShadow, lightingDefaults };
 // three.js copies a material's uniforms from ShaderLib when it compiles it; plain objects and typed arrays are kept by
 // reference, so changing these values changes every material at once (no material list, no recompiling).
 const FOG = { x: 0, y: 0.02, z: 0, w: 0.85 };         // density at the base, 1 / thickness (m), base height (m), most it hides
+const FAR_LAYER = 29;                                   // (lit.cascades farMin: what the far maps draw)
 const FOG_TINT = { x: 1, y: 1, z: 1 };                // the mist's colour = the fog colour × this (dusk / night: dimmer)
 const CSM_N = { x: 0.25, y: 600 };                    // camera near, shadow far
 const CSM_SPLITS = new Float32Array(8);               // (from, to) per cascade, as fractions of the shadow far
@@ -119,6 +123,18 @@ export function createLighting({ THREE, renderer, scene, camera, quality = 'medi
   const stats = { tone: 'agx', cascades: 0, mapSize: 0, ao: false, fog: false, aoMs: 0 };
   let csm = null, sunRef = null, csmOpt = null, ao = null, aoOn = false;
   const lastProj = { fov: 0, aspect: 0, near: 0, far: 0 };
+  let frameNo = 0, tagged = new WeakSet();
+  // far maps draw only big things (farMin: metres of radius): a city's thousands of poles, kerbs, cars and street trees
+  // are too small to see in a shadow 300 m away, and drawing them into every map cost more than the rest together
+  function tagFar() {
+    const box = new THREE.Sphere(), min = csmOpt.farMin;
+    scene.traverse(o => {
+      if (!o.isMesh || !o.castShadow || tagged.has(o)) return; tagged.add(o);
+      const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
+      const r = (g.boundingSphere?.radius || 0) * o.getWorldScale(box.center).x;
+      if (r >= min) o.layers.enable(FAR_LAYER); else o.layers.disable(FAR_LAYER);
+    });
+  }
   const dir = new Vector3(), from = new Vector3();
 
   function tone({ exposure = renderer.toneMappingExposure, saturation = 1.2, contrast = 1.5, gain = 2.1 } = {}) {
@@ -143,11 +159,12 @@ export function createLighting({ THREE, renderer, scene, camera, quality = 'medi
     if (csm) { csm.remove(); for (const l of csm.lights) l.shadow.dispose(); csm = null; if (sunRef) sunRef.visible = true; }
     const n = o === null || o?.count === 0 ? 0 : o?.count ?? defaults.cascades;
     if (!n || !o?.sun) { useCascadeChunks(0); refresh(scene); Object.assign(stats, { cascades: 0, mapSize: 0 }); sunRef = null; return null; }
-    csmOpt = { far: 600, margin: 300, size: defaults.mapSize, k: 1, ...o };
+    csmOpt = { far: 600, margin: 300, size: defaults.mapSize, k: 1, farMin: 0, ...o };
     sunRef = o.sun;
     csm = new CSM({ camera, parent: scene, cascades: n, maxFar: csmOpt.far, mode: 'practical', shadowMapSize: csmOpt.size,
       lightDirection: new Vector3(0, -1, 0), lightIntensity: sunRef.intensity, lightNear: 1, lightFar: csmOpt.far * 2 + csmOpt.margin * 2, lightMargin: csmOpt.margin });
-    for (const l of csm.lights) l.name = 'sun cascade';
+    csm.lights.forEach((l, i) => { l.name = 'sun cascade'; if (i > 0 && csmOpt.farMin > 0) l.shadow.camera.layers.set(FAR_LAYER); });
+    tagged = new WeakSet();
     sunRef.visible = false;                         // the page keeps setting its sun; the cascades carry its light
     useCascadeChunks(n); refresh(scene);
     lastProj.far = -1;
@@ -169,7 +186,15 @@ export function createLighting({ THREE, renderer, scene, camera, quality = 'medi
     dir.setFromMatrixPosition(sunRef.target.matrixWorld).sub(from.setFromMatrixPosition(sunRef.matrixWorld)).normalize();
     csm.lightDirection.copy(dir);
     const on = sunRef.intensity > 0.001;
-    for (const l of csm.lights) { l.color.copy(sunRef.color); l.intensity = sunRef.intensity; l.shadow.intensity = sunRef.shadow.intensity; l.shadow.autoUpdate = on; }
+    // the near map every frame, the next every 2nd, the far one every 4th (staggered: never two far ones in one frame).
+    // A map not redrawn keeps the matrix it was drawn with (three skips the light entirely), so it stays in place.
+    frameNo++;
+    csm.lights.forEach((l, i) => {
+      l.color.copy(sunRef.color); l.intensity = sunRef.intensity; l.shadow.intensity = sunRef.shadow.intensity;
+      const every = csmOpt.stagger === false ? 1 : Array.isArray(csmOpt.stagger) ? csmOpt.stagger[i] ?? 1 : 1 << i;
+      l.shadow.autoUpdate = false; l.shadow.needsUpdate = on && (every <= 1 || frameNo % every === (i * 7) % every || !l.shadow.map);
+    });
+    if (csmOpt.farMin > 0 && frameNo % 30 === 1) tagFar();
     camera.updateMatrixWorld();
     csm.update();
   }

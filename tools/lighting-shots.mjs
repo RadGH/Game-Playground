@@ -70,7 +70,7 @@ const TIMING = () => {
     ft.frames.set(ts, (ft.frames.get(ts) || 0) + performance.now() - t0);
   });
 };
-const stat = arr => { const s = [...arr].sort((a, b) => a - b); const q = p => s.length ? +s[Math.min(s.length - 1, Math.floor(p * s.length))].toFixed(2) : null; return { frames: s.length, median: q(0.5), p90: q(0.9) }; };
+const stat = arr => { const s = [...arr].sort((a, b) => a - b); const q = p => s.length ? +s[Math.min(s.length - 1, Math.floor(p * s.length))].toFixed(2) : null; return { frames: s.length, median: q(0.5), p90: q(0.9), mean: s.length ? +(s.reduce((a, b) => a + b, 0) / s.length).toFixed(2) : null }; };
 
 const browser = await chromium.launch({ args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-gpu-vsync', '--disable-frame-rate-limit'] });
 const devices = [desk && ['desktop', { width: 1366, height: 860 }, false], phone && ['phone', { width: 390, height: 844 }, true]].filter(Boolean);

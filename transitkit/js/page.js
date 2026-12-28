@@ -420,7 +420,7 @@ function loop(now) {
   if (state.running) runner.step(dt * state.speed);
   trains.update(runner.poses(poses));
   view.waterTex.offset.x = (now / 40000) % 1; view.waterTex.offset.y = (now / 55000) % 1;
-  renderer.render(scene, camera);
+  view.render();
   frames++; if (now - fpsT > 1000) { fps = frames * 1000 / (now - fpsT); frames = 0; fpsT = now; }
   requestAnimationFrame(loop);
 }

@@ -730,6 +730,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       pushes.push([u.x, u.z, r, 2.8, d]);
     }
     for (const q of GA?.pushes?.(me.x, me.z) || []) pushes.push(q);       // F5: gathering nodes stand clear of the grass
+    for (const q of app.events?.pushes?.(me.x, me.z) || []) pushes.push(q);   // C4: a fallen star's crater is burnt bare
     pushes.sort((a, b) => a[4] - b[4]);
     cover.setPushes(pushes.slice(0, 8));
   }

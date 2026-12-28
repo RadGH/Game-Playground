@@ -13,6 +13,8 @@ import { dayOf, eventsOn, guardsOf, championOf, eventLoot, eventKind, routeAt } 
 import { addMats, matOf } from '../rules/gather.js';
 import { bump } from '../rules/achieve.js';
 
+/** 'The Greenfold' → 'the Greenfold' inside a sentence */
+const inRing = e => String(e.ringName || 'the wilds').replace(/^The /, 'the ');
 const DIRS = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'];
 
 export function createEvents({ app, P, W }) {
@@ -27,13 +29,14 @@ export function createEvents({ app, P, W }) {
   const scorch = new THREE.Mesh(new THREE.CircleGeometry(7, 40), new THREE.MeshStandardMaterial({ map: paintScorch(), transparent: true, depthWrite: false, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2 }));
   scorch.rotation.x = -Math.PI / 2; scorch.position.y = 0.08; scorch.renderOrder = 1; crater.add(scorch);
   const shardGeo = new THREE.OctahedronGeometry(1, 0);
-  const shardMat = new THREE.MeshStandardMaterial({ color: '#cfe8ff', emissive: '#7ab8ff', emissiveIntensity: 1.6, roughness: 0.25, metalness: 0.1, flatShading: true });
-  const rockMat = new THREE.MeshStandardMaterial({ color: '#3a3430', roughness: 0.95, flatShading: true });
-  const core = new THREE.Mesh(new THREE.DodecahedronGeometry(1.5, 0), rockMat); core.position.y = 0.7; core.scale.set(1.2, 0.8, 1); crater.add(core);
+  const shardMat = new THREE.MeshStandardMaterial({ color: '#9fc8ff', emissive: '#3f86ff', emissiveIntensity: 1.1, roughness: 0.2, metalness: 0.15, flatShading: true, transparent: true, opacity: 0.92 });
+  const stoneTex = paintStarStone();
+  const rockMat = new THREE.MeshStandardMaterial({ map: stoneTex.map, emissive: '#ffffff', emissiveMap: stoneTex.glow, emissiveIntensity: 1.3, roughness: 0.9, flatShading: true });
+  const core = new THREE.Mesh(new THREE.DodecahedronGeometry(1.5, 1), rockMat); core.position.y = 0.7; core.scale.set(1.2, 0.8, 1); crater.add(core);
   const shards = [];
   for (let k = 0; k < 7; k++) {
     const m = new THREE.Mesh(shardGeo, shardMat), a = k * 0.9 + 0.3, r = k ? 1.3 + (k % 3) * 0.6 : 0;
-    m.position.set(Math.cos(a) * r, k ? 0.5 : 2.2, Math.sin(a) * r); m.scale.set(0.35 + (k % 2) * 0.2, 0.9 + (k % 3) * 0.5, 0.35); m.rotation.set((k % 3) * 0.4 - 0.4, a, (k % 2) * 0.5 - 0.25);
+    m.position.set(Math.cos(a) * r, k ? 0.5 : 2.2, Math.sin(a) * r); m.scale.set(0.55 + (k % 2) * 0.3, 1.4 + (k % 3) * 0.7, 0.55); m.rotation.set((k % 3) * 0.4 - 0.4, a, (k % 2) * 0.5 - 0.25);
     crater.add(m); shards.push(m);
   }
   const beamMat = new THREE.MeshBasicMaterial({ color: '#9fd4ff', transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
@@ -60,7 +63,7 @@ export function createEvents({ app, P, W }) {
       const d = Math.hypot(e.x - P.hero.x, e.z - P.hero.z);
       if (d > 2600) continue;
       said.add(e.id);
-      app.toast(e.kind === 'starfall' ? `A star has fallen ${km(d)} to the ${dirOf(e.x, e.z)}: ${e.name}. It is on the map.` : `${e.name}, a wandering champion, walks the ${e.ringName} today. It is on the map.`, 'good', 5200, 'event');
+      app.toast(e.kind === 'starfall' ? `A star has fallen ${km(d)} to the ${dirOf(e.x, e.z)}: ${e.name}. It is on the map.` : `${e.name}, a wandering champion, walks ${inRing(e)} today. It is on the map.`, 'good', 5200, 'event');
     }
   }
 
@@ -70,7 +73,7 @@ export function createEvents({ app, P, W }) {
     W.view.maps?.layers?.add({ id: 'fw-events', label: 'World events', colour: '#9fd4ff', shape: 'star', group: 'Far Wilds', order: 8, always: true, mini: true,
       items: () => list.filter(e => !fw.events[e.id]).map(e => {
         const at = e.kind === 'wanderer' ? champAt(e) : [e.x, e.z];
-        return { id: e.id, x: at[0], z: at[1], label: e.name, sub: `Level ${e.level}`, colour: e.colour, card: { title: e.name, lines: [`${eventKind(D, e.kind)?.name || 'An event'} in ${e.ringName}, level ${e.level}. Today only.`, e.line] } };
+        return { id: e.id, x: at[0], z: at[1], label: e.name, sub: `Level ${e.level}`, colour: e.colour, card: { title: e.name, lines: [`${eventKind(D, e.kind)?.name || 'An event'} in ${inRing(e)}, level ${e.level}. Today only.`, e.line] } };
       }) });
   } catch (e) { console.warn('[farwilds] events map', e?.message || e); }
   const champAt = e => { const L = live.get(e.id), u = L?.champion && P.world.units.get(L.champion); return u ? [u.x, u.z] : routeAt(e, secondsInto()); };
@@ -168,13 +171,15 @@ export function createEvents({ app, P, W }) {
       beam.visible = !!near && nd > 40;
     }
     if (crater.visible) {
-      shardMat.emissiveIntensity = 1.3 + 0.5 * Math.sin(t * 2.1);
+      shardMat.emissiveIntensity = 0.9 + 0.35 * Math.sin(t * 2.1); rockMat.emissiveIntensity = 1.1 + 0.4 * Math.sin(t * 1.3);
       beamMat.opacity = 0.13 + 0.05 * Math.sin(t * 1.4);
       shards[0].rotation.y += dt * 0.6; shards[0].position.y = 2.2 + Math.sin(t * 1.3) * 0.15;
     }
   }
   return {
     frame, reach, onKill, list: () => list, roll,
+    /** the crater burns the grass flat round it (play.js lays it into the ground cover's push points) */
+    pushes: (x, z) => (crater.visible && craterOf ? [[craterOf.x, craterOf.z, 7.5, 2.8, Math.hypot(craterOf.x - x, craterOf.z - z) + 4]] : []),
     state: () => ({ day, events: list.map(e => ({ id: e.id, kind: e.kind, ring: e.ring, name: e.name, level: e.level, x: Math.round(e.x), z: Math.round(e.z), done: fw.events[e.id] || null, live: !!live.get(e.id)?.spawned || !!live.get(e.id)?.champion })), crater: craterOf?.id || null }),
   };
 }
@@ -196,4 +201,23 @@ function paintScorch() {
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
+}
+
+/** The star's stone, painted in code: dark basalt mottled grey-brown with pale flecks (map) and the cracks that still
+ *  glow blue (emissive map: black but for the cracks). → { map, glow } */
+function paintStarStone() {
+  const mk = () => Object.assign(document.createElement('canvas'), { width: 256, height: 256 });
+  const c = mk(), e = mk(), g = c.getContext('2d'), h = e.getContext('2d');
+  let seed = 23; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  g.fillStyle = '#4a423c'; g.fillRect(0, 0, 256, 256); h.fillStyle = '#000'; h.fillRect(0, 0, 256, 256);
+  for (let k = 0; k < 260; k++) { const v = 40 + rnd() * 50, r = 6 + rnd() * 22; g.fillStyle = `rgba(${v + 18},${v + 10},${v},${0.35 + rnd() * 0.4})`; g.beginPath(); g.arc(rnd() * 256, rnd() * 256, r, 0, 6.3); g.fill(); }
+  for (let k = 0; k < 500; k++) { g.fillStyle = `rgba(200,190,170,${0.2 + rnd() * 0.3})`; g.fillRect(rnd() * 256, rnd() * 256, 1.5, 1.5); }
+  for (const ctx of [g, h]) { ctx.lineCap = 'round'; ctx.lineJoin = 'round'; }
+  for (let k = 0; k < 9; k++) {
+    let x = rnd() * 256, y = rnd() * 256, a = rnd() * 6.3; const pts = [[x, y]];
+    for (let s = 0; s < 7; s++) { a += (rnd() - 0.5) * 1.1; x += Math.cos(a) * 14; y += Math.sin(a) * 14; pts.push([x, y]); }
+    for (const [ctx, col, w] of [[g, '#1a2430', 4], [h, '#6fb4ff', 3], [h, '#d8f0ff', 1.2]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); pts.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py))); ctx.stroke(); }
+  }
+  const T = cv => { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+  return { map: T(c), glow: T(e) };
 }

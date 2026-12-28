@@ -5,9 +5,10 @@
 //            each other, repeats merge ("Dodged ×3"), at most 3 a body on a phone (the lead's C3 note)
 //   water:   the nearest lake shore to Hearthstead, at the hero's height and a little higher (depth colour, foam, sky)
 //   map:     the hero turned north, east, south, west: the maps' arrow points the same way (owner report C4)
+//   events:  a fallen star (crater, guards, the stone taken) and a wandering champion (spawned, beaten, its cache)
 //   lodge:   Thornmere Lodge inside (the timber walls' colour, the floor round the hero), and the Sunken Keep for comparison
 // no sideways scroll, 0 console errors. Pictures + numbers in prototypes/farwilds/shots/c4/.
-//   node prototypes/farwilds/tests/c4look.mjs [--phone] [--seed 4242] [--only feed,words,map,water,lodge] [--tag before|after]
+//   node prototypes/farwilds/tests/c4look.mjs [--phone] [--seed 4242] [--only feed,words,map,events,water,lodge] [--tag before|after]
 //        [--base http://localhost:8400]   (before: the stable build, i.e. live C3)
 // Takes the heavy-job lock (Playwright is hooked: tools/browser-guard.cjs).
 import { chromium } from 'playwright';
@@ -109,8 +110,10 @@ try {
       if (k === 4) await shot('words-fight');
     }
     // the same word over one body many times at once (as a pack's misses come in together)
-    const burst = await ev(() => { const A = window.gameEye.app, me = A.play.S.units.get('hero'); for (let i = 0; i < 5; i++) A.hud.number(me.x, me.y + 1.6, me.z, 'Dodged', 'miss', 'hero'); for (let i = 0; i < 6; i++) A.hud.number(me.x, me.y + 1.6, me.z, String(10 + i), 'hurt', 'hero'); return A.hud.numStats(); });
-    await wait(150);
+    await ev(() => { const A = window.gameEye.app, me = A.play.S.units.get('hero'); for (let i = 0; i < 6; i++) A.hud.number(me.x, me.y + 1.6, me.z, String(10 + i), 'hurt', 'hero'); for (let i = 0; i < 5; i++) A.hud.number(me.x, me.y + 1.6, me.z, 'Dodged', 'miss', 'hero'); return true; });
+    // (read after the 0.12 s pop each new word makes)
+    await wait(300);
+    const burst = await ev(() => window.gameEye.app.hud.numStats());
     await shot('words-burst');
     await ev(() => { clearInterval(window.__c4); clearInterval(window.__c4b); });
     const heroRows = burst.boxes.filter(b => b.who === 'hero');
@@ -139,6 +142,33 @@ try {
     check('maps: the arrow points where the hero faces (north up, east right) and turns clockwise on a right turn', heads.every(([n, h]) => off(h, want4[n]) < 12), heads);
     await ev(() => window.gameEye.app.act?.('map')); await wait(2500); await shot('map-full-west');
     await ev(() => window.gameEye.app.act?.('map')); await wait(800);
+  }
+
+  // ---------------------------------------------------------------- world events (C4 content)
+  if (want('events')) {
+    await clearMonsters(); await ev(() => window.gameEye.app.boards?.ui?.hidePrompt?.());
+    const s = await ringSpot(520); await standAt(s[0], s[1], 0, -1); await wait(3000); await clearMonsters();
+    // the day's own events are seeded anywhere in the rings: a star and a champion are laid in today's list near the hero
+    await ev(() => { const A = window.gameEye.app, E = A.events, h = A.play.hero, day = E.state().day;
+      E.list().push({ id: 'ev-starfall-look', kind: 'starfall', ring: 'greenfold', ringName: 'The Greenfold', x: h.x, z: h.z - 24, level: 8, name: 'The Fallen Star', line: '', colour: '#9fd4ff', day });
+      E.list().push({ id: 'ev-wanderer-look', kind: 'wanderer', ring: 'greenfold', ringName: 'The Greenfold', x: h.x + 30, z: h.z + 10, level: 9, name: 'Old Ironhide', line: '', colour: '#ffb35a', day, route: [[h.x + 30, h.z + 10], [h.x + 60, h.z + 10]] }); });
+    await wait(3500);
+    const st1 = await ev(() => { const A = window.gameEye.app, P = A.play; return { ...A.events.state(), guards: [...P.world.units.values()].filter(u => u.fwEvent === 'ev-starfall-look').map(u => ({ name: u.name, rank: u.rank, props: u.fwProps || null })), champ: [...P.world.units.values()].filter(u => u.fwEvent === 'ev-wanderer-look').map(u => ({ name: u.name, hp: u.maxHp })) }; });
+    numbers.events = { before: st1 };
+    await ev(() => { const P = window.gameEye.app.play, e = window.gameEye.app.events.list().find(o => o.id === 'ev-starfall-look'), y = P.heightAt(e.x, e.z); P.cam.hold({ pos: [e.x + 9, y + 6.5, e.z + 11], at: [e.x, y + 1, e.z] }); });
+    await wait(2000); await shot('event-star'); await ev(() => window.gameEye.app.play.cam.hold(null));
+    check('a fallen star: crater shown, guarded by the ring\'s monsters (the first an elite)', st1.crater === 'ev-starfall-look' && st1.guards.length >= 3 && st1.guards.some(g => g.rank === 'champion' || g.props), st1);
+    check('a wandering champion walks into the world near its road', st1.champ.length === 1 && /Ironhide/.test(st1.champ[0].name), st1.champ);
+    const drops0 = await ev(() => window.gameEye.app.play.drops.count());
+    await ev(() => { const P = window.gameEye.app.play; for (const u of [...P.world.units.values()]) if (u.fwEvent) P.smite(u.id); });
+    await wait(2500);
+    const took = await ev(() => { const A = window.gameEye.app, P = A.play, e = A.events.list().find(o => o.id === 'ev-starfall-look'); P.teleport(e.x + 2, e.z + 1); const r = A.events.reach(e.x + 2, e.z + 1); if (r) r.run(); return { label: r?.label || null, state: A.char.fw.events }; });
+    await wait(1500);
+    const drops1 = await ev(() => window.gameEye.app.play.drops.count());
+    numbers.events.after = { took, drops0, drops1 };
+    await shot('event-star-taken');
+    check('the star\'s stone taken once its guards are down; the champion beaten; both drop a cache', took.label === "Take the star's stone" && took.state['ev-starfall-look'] === 'taken' && took.state['ev-wanderer-look'] === 'beaten' && drops1 > drops0, numbers.events.after);
+    await clearMonsters();
   }
 
   // ---------------------------------------------------------------- lake water

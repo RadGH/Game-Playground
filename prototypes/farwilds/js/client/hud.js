@@ -74,6 +74,7 @@ export function createHud(app) {
     if (!n) { const el = document.createElement('div'); $('[data-nums]').append(el); n = { el }; nums.push(n); }
     Object.assign(n, { live: true, x, y, z, t: 0, who, row, base: text, count: 1, dx: (row % 2 ? 1 : -1) * (row ? 12 : 0) + (Math.random() - 0.5) * 8 });
     n.el.className = `fw-num fw-num-${kind}${isFloatWord(text) ? ' fw-num-word' : ''}`; n.el.textContent = text; n.el.hidden = false;
+    n.h = Math.max(ROW, n.el.offsetHeight || ROW);
     if (nums.filter(q => q.live).length > 24) { const old = nums.find(q => q.live && q !== n); if (old) { old.live = false; old.el.hidden = true; } }
   }
   let momentT = 0, ringT = 0, flashT = 0, skyT = 0, bossKey = '', frameKey = '', beltT = 0, beltKey = '', whereT = 0, tapKey = null, tapT = 0, tapTot = 1, cdLast = '', comboLast = '';
@@ -144,10 +145,12 @@ export function createHud(app) {
       g.sort((a, b) => a.t - b.t);
       let low = g[0]; for (const n of g) if (n.y < low.y) low = n;
       const p = project(g[0].x, low.y + 0.2, g[0].z);
-      g.forEach((n, i) => {
+      let off = 0;
+      g.forEach(n => {
         if (!p.on) { n.el.style.opacity = '0'; return; }
         n.el.style.opacity = String(1 - Math.max(0, n.t - 0.6) / 0.35);
-        const y = p.y - i * ROW - Math.min(n.t * 18, ROW * 0.45);
+        // (each row as tall as its own word: a crit is bigger than a tick — measured once when it is made)
+        const y = p.y - off - Math.min(n.t * 18, ROW * 0.45); off += n.h || ROW;
         n.el.style.transform = `translate(${Math.round(p.x + n.dx)}px, ${Math.round(y)}px) translate(-50%, -50%) scale(${n.t < 0.12 ? 1.25 : 1})`;
       });
     }

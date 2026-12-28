@@ -284,6 +284,7 @@ valley) with `js/demo.js` (the town laid road by road through `net.addRoad`) and
 
 ## History
 
+- **2026-12-27 Lighting round** — on the shared lighting (`shared/lighting.js`): AgX look instead of ACES (darks and mid grey where they were, lamps keep their colour; the sky is drawn exactly as before), sun shadows as cascades (Sharp: 2 maps to 1.1 km, Soft: 3 to 1.8 km; the far maps redrawn every 2nd / 4th frame) with the bias from the texel size, **Ambient shade** (GTAO, on for High) and **Low mist** (height fog, dimmer at dusk and night) in Graphics. Frame time (desktop, High, uncapped, `tools/lighting-shots.mjs`): 2.8 → 4.3 ms (ambient shade ~0.7 ms of it on the GPU, the rest the extra shadow maps); phone Low 1.5 → 1.5 ms. Pictures: `shots/lighting/before-*` vs `after-*` (day, street, dusk, night).
 - **2026-12-27 R7** — roads from map data (`js/osm.js`), four kinds, buildings on footprints, the leg index, nearY surfaces, real exits on gantries (Eugene Drive).
 
 - **2026-12-27 R6** — the look round (table above).

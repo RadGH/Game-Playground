@@ -85,7 +85,7 @@ function loop(now) {
   trains.update(D.ops.poses());
   sig.update(D.ops.signalState(), D.ops.blockState(), { showBlocks: state.blocks });
   if ((pt += dt) > 0.5) { pt = 0; panel(); }
-  view.renderer.render(view.scene, view.camera);
+  view.render();
   requestAnimationFrame(loop);
 }
 panel();

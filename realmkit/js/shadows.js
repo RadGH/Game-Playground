@@ -15,6 +15,7 @@
 // a shadow never lands on ground that is not drawn there. ?shadows=0 / 1 forces them off / on.
 
 import { note } from './lagnote.js';
+import { fitShadow } from '../../shared/lighting-math.js';
 
 export function createShadows({ THREE, renderer, scene, sky, look, realm, quality = 'medium', coarse = false, force = null }) {
   const on = force ?? (quality !== 'low' && !coarse);
@@ -39,7 +40,7 @@ export function createShadows({ THREE, renderer, scene, sky, look, realm, qualit
   };
   const near = sky.sun;
   near.castShadow = true; setBox(near, NR);
-  near.shadow.bias = -0.00002; near.shadow.normalBias = 0.6;      // for the trees and the traveller (three's own shadows)
+  fitShadow(near, { k: 1.1 });      // trees + the traveller (three's own shadows): the shared texel rule (was a fixed 0.6 m)
   const far = new THREE.DirectionalLight(0xffffff, 0); far.name = 'far sun shadow';
   far.castShadow = true; setBox(far, FR); far.shadow.autoUpdate = false;
   scene.add(far, far.target);

@@ -2,6 +2,17 @@
   "game": "Eugene Drive",
   "entries": [
     {
+      "id": "light1",
+      "date": "2026-12-27",
+      "title": "Better light",
+      "items": [
+        "Shadows now reach much further down the street: sharp at your feet and still there on buildings a few blocks away (Sharp reaches 400 m, Soft 700 m).",
+        "A new Ambient shade setting in Graphics: soft shade where things meet, under eaves and bridges, round poles, kerbs and parked cars. On for High on a computer, off on phones unless you turn it on.",
+        "A light mist lies along the river and in the low streets, thickest at dawn and dusk, with the buttes standing above it. Valley mist in Graphics turns it off.",
+        "Bright lamps, lit windows and the low sun keep their warm colour instead of going flat white, and nothing in daylight looks greyer than before."
+      ]
+    },
+    {
       "id": "e1",
       "date": "2026-12-27",
       "title": "Eugene, from the map",

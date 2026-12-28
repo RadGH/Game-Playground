@@ -104,7 +104,7 @@ async function boot() {
   // ---------------------------------------------------------------- settings applied
   function applyGraphics() {
     const g = S.gfx;
-    view.setShadows(g.shadows);
+    view.setShadows(g.shadows); view.setAO(g.ao === true); view.setMist(g.mist !== false);
     view.setDrawDistance(g.far);
     renderer.setPixelRatio(Math.min(2, g.scale * (devicePixelRatio || 1)));
     chunks.setGraphics({ radius: g.near, trees: g.trees, props: g.props, buildings: g.buildings, shadows: g.shadows !== 'off' });

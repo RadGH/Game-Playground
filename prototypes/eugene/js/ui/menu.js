@@ -58,7 +58,9 @@ const PRESET = { auto: 'Auto', low: 'Low', medium: 'Medium', high: 'High', custo
 const presetLabel = app => { const v = app.settings.values; return v.preset === 'auto' ? `Auto (${PRESET[app.settings.quality()]} on this device)` : v.preset === 'custom' ? `Custom, on top of ${PRESET[app.settings.quality()]}` : PRESET[v.preset]; };
 
 const GFX = [
-  ['shadows', 'Shadows', { off: 'Off', sharp: 'Sharp', soft: 'Soft' }, 'Sun shadows of buildings, trees, cars and you. Soft covers a wider area.'],
+  ['shadows', 'Shadows', { off: 'Off', sharp: 'Sharp', soft: 'Soft' }, 'Sun shadows of buildings, trees, cars and you: crisp near you, softer further off. Sharp reaches 400 m, Soft 700 m.'],
+  ['ao', 'Ambient shade', ONOFF, 'Soft shade where things meet: under eaves and bridges, in corners, round poles and kerbs. About a millisecond a frame on a desktop.'],
+  ['mist', 'Valley mist', ONOFF, 'Haze lying along the river and in the low streets, thickest at dawn and dusk. Costs next to nothing.'],
   ['near', 'Detail distance', { 750: '750 m', 1000: '1 km', 1300: '1.3 km' }, 'How far round you the streets are built in full: roads, junctions, signs, buildings and trees.'],
   ['far', 'View distance', { 4500: '4.5 km', 6500: '6.5 km', 9000: '9 km' }, 'How far the ground and the big roads show before the haze.'],
   ['trees', 'Trees', ONOFF, 'Street, park and woodland trees.'],

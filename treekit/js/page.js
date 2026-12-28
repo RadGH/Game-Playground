@@ -29,6 +29,7 @@ import { createWeather, wetGroundMaterial } from './weather-fx.js';
 import { weatherNumbers, createLightning, WEATHER_KINDS, QUALITY_NAMES } from './weather.js';
 import { createFellView, heightOf } from './fell-view.js';
 import { adoptStage, createScaleFigure, footprints } from '../../shared/tool-stage.js';
+import { createLighting, lightingMenu } from '../../shared/lighting.js';
 
 stopPageZoom();   // a pinch zooms the 3D view, never the whole page (iPhone)
 const $ = id => document.getElementById(id);
@@ -73,7 +74,7 @@ const state = {
 const stage = $('stage');
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(2, devicePixelRatio || 1));
-renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.info.autoReset = false;
 stage.appendChild(renderer.domElement);
@@ -83,7 +84,11 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true; controls.dampingFactor = 0.08; controls.maxPolarAngle = Math.PI * 0.495;
 const hemi = new THREE.HemisphereLight('#dfeeff', '#4a5a30', 1.35); scene.add(hemi);
 const sun = new THREE.DirectionalLight('#fff0d0', 2.6); sun.position.set(60, 90, 40); sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.6; scene.add(sun, sun.target);
+sun.shadow.mapSize.set(2048, 2048); scene.add(sun, sun.target);
+// the shared lighting (2026-12-27): AgX + look, the bias from the shadow texel (frameSun; k 3 for leaf cards), GTAO and
+// low mist in ☰
+const lit = createLighting({ THREE, renderer, scene, camera });
+lit.tone({ exposure: 1.05 });
 const SKY = {
   clear: { sky: '#9cc4e8', fog: '#b8d4ea', hemi: 1.35, sun: 2.6, near: 180, far: 620 },
   cloudy: { sky: '#a3afba', fog: '#b4bcc4', hemi: 1.45, sun: 1.2, near: 150, far: 520 },
@@ -392,6 +397,7 @@ let sunOff = [70, 110, 45], lastSunR = 110;   // where the sun stands from the v
 function frameSun(r) {
   Object.assign(sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 400 }); sun.shadow.camera.updateProjectionMatrix();
   sun.position.set(controls.target.x + sunOff[0], sunOff[1], controls.target.z + sunOff[2]); sun.target.position.copy(controls.target); lastSunR = r;
+  lit.fitShadow(sun, { k: 3 });
 }
 
 let building = null, again = false, rebuilt = 0;
@@ -706,16 +712,18 @@ function pins() {
 const hud = $('hud');
 const v3 = new THREE.Vector3();
 let lastT = performance.now(), hudT = 0, fps = 60;
-function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); }
+function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); lit.resize(); camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix(); }
 new ResizeObserver(resize).observe(stage); resize();
 // T3: the shared stage — sky dome from the weather's sky + fog, soft environment light, Reset view, stats pill, Quality
 const toolStage = adoptStage({ THREE, renderer, scene, camera, controls, el: hud.parentElement, stats: hud });
+lightingMenu(lit, { id: 'treekit', aoDefault: toolStage.quality === 'high' && !matchMedia('(pointer: coarse)').matches, ao: { radius: 1.2, intensity: 0.8, thickness: 1 },
+  mist: on => lit.fog(on ? { density: 0.0012, falloff: 1 / 5, base: 0, max: 0.3 } : null) });
 renderer.setAnimationLoop(now => {
   const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
   fps += ((1 / Math.max(1e-3, dt)) - fps) * 0.05;
   wind.update(dt); controls.update(); stepWeather(dt);
   if (state.mode === 'fell') { fellView.update(dt); if ((fellT -= dt) < 0) { fellT = 0.2; factsFell(); } }
-  renderer.info.reset(); renderer.render(scene, camera);
+  renderer.info.reset(); lit.render();
   if (view?.labels?.length) {
     const w = stage.clientWidth, h = stage.clientHeight;
     for (const l of view.labels) {

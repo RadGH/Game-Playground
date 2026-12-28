@@ -42,9 +42,9 @@ stopPageZoom();
 // ------------------------------------------------------------------------------------------ graphics settings
 const GFX_KEY = 'roadkit.graphics';
 const PRESETS = {
-  low: { shadows: 'off', aa: false, pixelRatio: 1, trees: true, props: true, decals: false, town: true, drawDist: 1400, glow: true },
-  medium: { shadows: 'sharp', aa: true, pixelRatio: 1.5, trees: true, props: true, decals: true, town: true, drawDist: 2400, glow: true },
-  high: { shadows: 'soft', aa: true, pixelRatio: 2, trees: true, props: true, decals: true, town: true, drawDist: 3200, glow: true },
+  low: { shadows: 'off', aa: false, pixelRatio: 1, trees: true, props: true, decals: false, town: true, drawDist: 1400, glow: true, ao: false, mist: true },
+  medium: { shadows: 'sharp', aa: true, pixelRatio: 1.5, trees: true, props: true, decals: true, town: true, drawDist: 2400, glow: true, ao: false, mist: true },
+  high: { shadows: 'soft', aa: true, pixelRatio: 2, trees: true, props: true, decals: true, town: true, drawDist: 3200, glow: true, ao: true, mist: true },
 };
 const settingsDefaults = { wet: false };
 const settings = (() => {
@@ -627,11 +627,8 @@ const hashId = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.char
 
 // ------------------------------------------------------------------------------------------ graphics menu
 function applyShadows() {
-  renderer.shadowMap.enabled = settings.shadows !== 'off';
-  view.sun.castShadow = settings.shadows !== 'off';
-  view.sun.shadow.mapSize.set(settings.shadows === 'soft' ? 4096 : 2048, settings.shadows === 'soft' ? 4096 : 2048);
-  view.sun.shadow.radius = settings.shadows === 'soft' ? 3 : 1;
-  if (view.sun.shadow.map) { view.sun.shadow.map.dispose(); view.sun.shadow.map = null; }
+  view.setShadows(settings.shadows);          // shared cascaded shadows (shared/lighting.js)
+  view.setAO(settings.ao ?? false); view.setMist(settings.mist ?? true);
   scene.fog.far = settings.drawDist; camera.far = settings.drawDist + 400;
   if (props) props.group.visible = settings.props;
   if (props) props.pools.material.visible = settings.glow;
@@ -648,7 +645,9 @@ function openGraphics() {
       const chk = (id, v) => `<input type="checkbox" id="g-${id}"${v ? ' checked' : ''}>`;
       body.innerHTML = `<div class="rk-gfx">
         ${row('preset', 'Quality', 'Low suits phones; every look stays complete.', sel('preset', [['low', 'Low'], ['medium', 'Medium'], ['high', 'High'], ['custom', 'Custom']], settings.preset))}
-        ${row('shadows', 'Shadows', 'Sun shadows from poles, trees, bridges and buildings.', sel('shadows', [['off', 'Off'], ['sharp', 'Sharp'], ['soft', 'Soft']], settings.shadows))}
+        ${row('shadows', 'Shadows', 'Sun shadows from poles, trees, bridges and buildings. Sharp: crisp near you, out to 1.1 km; Soft: out to 1.8 km.', sel('shadows', [['off', 'Off'], ['sharp', 'Sharp'], ['soft', 'Soft']], settings.shadows))}
+        ${row('ao', 'Ambient shade', 'Soft shade where things meet: under eaves, in corners, round poles and kerbs. Costs about a millisecond a frame on a desktop; off on phones.', chk('ao', settings.ao ?? false))}
+        ${row('mist', 'Low mist', 'Haze lying in the low ground, thickest at dawn and dusk.', chk('mist', settings.mist ?? true))}
         ${row('decals', 'Road wear', 'Patches, cracks, manholes, drains and oil stains.', chk('decals', settings.decals))}
         ${row('trees', 'Street trees', 'Trees on verges and medians.', chk('trees', settings.trees))}
         ${row('props', 'Street furniture', 'Lights, signs, signals, hydrants, guard rail.', chk('props', settings.props))}

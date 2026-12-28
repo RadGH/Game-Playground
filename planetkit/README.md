@@ -1033,3 +1033,7 @@ one room, the page's `planetEye.ship({ teleport })`): **PASS, 0 errors on both p
 
 **Not yet:** the server does not fly the ships itself (each page runs its own sim and the server checks the result);
 public room list; host tools (remove a player).
+
+## Lighting (2026-12-27)
+
+The kit-wide lighting round: AgX tone mapping instead of ACES through the shared lighting (`shared/lighting.js`), at the planet's own exposure (0.5; its sky, haze, night light and custom shaders get the same look with no wiring). No ambient shade (the depth is logarithmic, 0.1 m to the moon, which GTAO cannot read) and no height fog (the planet has its own atmosphere). Frame time 4.3 → 4.6 ms desktop, 3.7 → 3.9 ms phone. Pictures: `shots/lighting/before-*` vs `after-*`.

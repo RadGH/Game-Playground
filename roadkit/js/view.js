@@ -3,13 +3,12 @@
 import * as THREE from 'three';
 import { texture, warmRoadMaterials } from './meshes.js';
 import { paintField } from './paint.js';
+import { createLighting } from '../../shared/lighting.js';
 
 export function createView(el, T, { antialias = true, pixelRatio = 2 } = {}) {
   const renderer = new THREE.WebGLRenderer({ antialias, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(pixelRatio, window.devicePixelRatio || 1));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   el.append(renderer.domElement);
@@ -21,9 +20,12 @@ export function createView(el, T, { antialias = true, pixelRatio = 2 } = {}) {
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -120, right: 120, top: 120, bottom: -120, near: 1, far: 900 });
-  sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.04;
   const moon = new THREE.DirectionalLight('#7f9cc9', 0);
   scene.add(hemi, sun, sun.target, moon, moon.target);
+  // the shared lighting (2026-12-27): AgX + look, bias from the texel size, cascaded sun shadows, GTAO, height mist
+  const lit = createLighting({ THREE, renderer, scene, camera, quality: pixelRatio >= 2 ? 'high' : pixelRatio > 1 ? 'medium' : 'low' });
+  lit.tone({ exposure: 1.0 });
+  lit.fitShadow(sun);
 
   // ---------------------------------------------------------------- sky: a gradient dome that follows the camera
   const skyU = { top: { value: new THREE.Color('#4f86c6') }, mid: { value: new THREE.Color('#a9c9e6') }, low: { value: new THREE.Color('#e3e8e6') }, sunDir: { value: new THREE.Vector3(0.4, 0.6, 0.3) }, sunCol: { value: new THREE.Color('#fff2d0') }, stars: { value: 0 } };
@@ -127,6 +129,8 @@ uniform vec4 pA[${MAXP}]; uniform vec4 pB[${MAXP}]; uniform int pN;`).replace('v
 
   // ---------------------------------------------------------------- time of day
   const env = { t: 0.42, night: 0 };
+  let mist = true;
+  let lowGround = Infinity; for (let k = 0; k < T.H.length; k++) if (T.H[k] < lowGround) lowGround = T.H[k];
   function setTime(t) {
     env.t = t;
     // t: 0 = midnight, 0.25 = 6 am, 0.5 = noon, 0.75 = 6 pm
@@ -146,8 +150,10 @@ uniform vec4 pA[${MAXP}]; uniform vec4 pB[${MAXP}]; uniform int pN;`).replace('v
     skyU.low.value.set('#e3e8e6').lerp(new THREE.Color('#f0b080'), dusk * 0.6).lerp(new THREE.Color('#2a2f45'), (1 - day) * (1 - dusk));
     skyU.sunCol.value.set('#fff2d0').lerp(new THREE.Color('#ff8a40'), dusk);
     skyU.stars.value = Math.max(0, (1 - day) - 0.3);
-    scene.fog.color.copy(skyU.low.value);
     renderer.toneMappingExposure = 1.0 + (1 - day) * 0.25;
+    scene.fog.color.copy(skyU.low.value);
+    // mist in the low ground: thickest at dawn and dusk, a light haze by day (shared height fog)
+    if (mist) lit.fog({ density: 0.00022 + dusk * 0.00045 + (1 - day) * 0.0002, falloff: 1 / 20, base: lowGround + 3, max: 0.55, tint: 0.35 + 0.65 * day - dusk * 0.15 }); else lit.fog(null);
     placeSun();
   }
   function placeSun() {
@@ -226,7 +232,7 @@ uniform vec4 pA[${MAXP}]; uniform vec4 pB[${MAXP}]; uniform int pN;`).replace('v
   }
   function resize() {
     const w = el.clientWidth, h = el.clientHeight;
-    renderer.setSize(w, h, false);
+    renderer.setSize(w, h, false); lit?.resize();
     renderer.domElement.style.width = w + 'px'; renderer.domElement.style.height = h + 'px';
     camera.aspect = w / Math.max(1, h); camera.updateProjectionMatrix();
   }
@@ -238,10 +244,23 @@ uniform vec4 pA[${MAXP}]; uniform vec4 pB[${MAXP}]; uniform int pN;`).replace('v
   for (const m of warmRoadMaterials(THREE)) warm.add(new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.01, 0.01), m));
   warm.position.set(rig.x, -50, rig.z); scene.add(warm); renderer.compile(scene, camera); scene.remove(warm);
 
-  function render() { sky.position.copy(camera.position); placeSun(); renderer.render(scene, camera); }
+  /** Shadows: 'off' | 'sharp' (2 cascades) | 'soft' (3 cascades, reaching further) — shared cascaded shadows. */
+  let shadowMode = null;
+  function setShadows(mode) {
+    if (mode === shadowMode) return; shadowMode = mode;           // (the page calls this after every road edit)
+    const on = mode !== 'off';
+    renderer.shadowMap.enabled = on; sun.castShadow = false;
+    if (!on) { lit.cascades(null); return; }
+    const soft = mode === 'soft';
+    lit.cascades({ sun, count: soft ? 3 : 2, size: 2048, far: soft ? 1800 : 1100, margin: 260, stagger: soft ? [1, 2, 4] : [1, 2] });
+    for (const l of lit.csm.lights) l.shadow.radius = soft ? 2 : 1;
+  }
+  function setMist(on) { if (on === mist) return; mist = on; setTime(env.t); }
+  const setAO = on => { if (on !== lit.aoOn) lit.setAO(on, { radius: 2.5, intensity: 0.9, thickness: 1.5 }); };
+  function render() { sky.position.copy(camera.position); placeSun(); lit.update(); lit.render(); }
   return {
     THREE, renderer, scene, camera, sun, hemi, ground, water, rig, chase, env, sky,
-    placeCamera, panBy, zoomBy, turnBy, tiltBy, frame, pick, project, render, setTime,
+    placeCamera, panBy, zoomBy, turnBy, tiltBy, frame, pick, project, render, setTime, setShadows, setMist, setAO, lit,
     setShaper(s) {
       shaper = s; refreshGround();
       const P = (s && s.portals) || [];

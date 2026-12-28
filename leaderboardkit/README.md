@@ -64,7 +64,7 @@ the boards before the kit), `better(a, b)` (which kept run to keep per board whi
 `attachUi` options: `windows` (UI Kit `createWindows`), `icon(name, size)` (the game's; the kit draws any it lacks),
 `hasIcon` (the game's icon names, when its `icon()` draws a stand-in for unknown ones), `toast(text, kind)`, `signIn()`
 (default `openSignIn`), `host` (where the prompt goes — the pad navigator's root; it needs `pointer-events`, the kit sets
-it), `place` (`bottom-right` · `bottom-left` · `top-right` · `top-left`), `tick()` (a click sound), `promptDelay` (ms),
+it), `place` (`bottom-right` · `bottom-left` · `top-right` · `top-left` · `inline`: in the host's own flow, e.g. a corner column the game owns), `tick()` (a click sound), `promptDelay` (ms), and `ui.offer({ calm, delay })` (2026-12-28: offer the card on start at a calm moment — a title or menu),
 `canShow()` (the prompt waits until true: no window or banner up; a game may set `--lb-prompt-top` there to sit under its
 top bar), `hint()` (a small line on the prompt, e.g. for a controller in play: "join any time from ☰ → Settings").
 
@@ -155,6 +155,9 @@ This is a plain-language summary, not legal advice.
 - API: `cd rads-game-server/api && node --test tests/boards.test.js` (embedded Postgres: `shared/BOARDS.md`).
 
 ## History
+
+- **2026-12-28 (owner: signed in to Girderfall in a new browser, never saw the join card, never joined — "be sure people see that prompt at least once, even if they previously had an account")** — three causes, all fixed in the kit: (a) `ui.ask()` marked the card asked before it was on screen, so a card taken away by `hidePrompt` (a run starting) or waiting on `canShow` counted forever; now it counts only after it has been on screen and uncovered for `SEEN_MS` (3 s in all; nothing drawn over its middle, no `.uk-shade` / `.uk-win`), or once answered — hidden sooner, it asks again next time. (b) the card (z 45) sat under any open window's shade (50): it now waits while a UI Kit window is open, on top of the game's `canShow`, and is not counted while one covers it. (c) it was offered only on a held best run (Girderfall sends nothing that is not a new best): `ui.offer({ calm, delay })` offers it at a calm moment on start (after `lb.ready`, the first time `calm()` is true, never over a window) — Girderfall (title / job list), Tower City (title / levels), Dig and Haul (title) call it. Tests: a card hidden early does not count, a covered card does not count, a signed-in fresh device is offered it on start.
+- **2026-12-28 (Far Wilds C4)** — `place: 'inline'` for `attachUi`: the join card takes no corner of its own and stands in the host's flow (`host` = the game's corner column), so a game whose corner feed holds other cards (achievements, messages) stacks it with them instead of drawing it over them. The four corners are unchanged (Dig and Haul, Tower City and Girderfall keep `top-right`).
 
 - **2026-12-28 (Far Wilds C3)** — on a phone (≤ 560 px) the join card stays a compact card in its own corner (at most 250 px / two thirds of the width, smaller words, "What's shared" on its own line under the two buttons) instead of spanning the screen over the play view.
 - **2026-12-28 (Claude, helper B of Dig and Haul R1)** — built; `POST /api/boards/forget`; the privacy page; Dig and Haul

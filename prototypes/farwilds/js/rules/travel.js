@@ -297,7 +297,7 @@ export function updraftsNear(D, seed, x, z, r, ground, cache = null) {
   for (let i = Math.floor((x - r) / C); i <= Math.floor((x + r) / C); i++) for (let j = Math.floor((z - r) / C); j <= Math.floor((z + r) / C); j++) {
     const k = `${i},${j}`;
     let u = cache?.get(k);
-    if (u === undefined) { u = updraftAt(D, seed, i, j, ground); cache?.set(k, u); }
+    if (u === undefined) { u = updraftAt(D, seed, i, j, ground); if (cache?.size > 4000) cache.clear(); cache?.set(k, u); }   // (C4: capped on a long journey)
     if (u) out.push(u);
   }
   return out;

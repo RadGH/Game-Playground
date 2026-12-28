@@ -267,7 +267,9 @@ export async function createDetail({ THREE, scene, renderer, realm, pool, qualit
     const c = camera.position, above = c.y - Math.max(realm.planH(c.x, c.z), 0);
     const coverOn = above < COVER_UP, propsOn = above < PROPS_UP;
     cover.group.visible = coverOn;
-    for (const M of meshes.values()) M.mesh.visible = propsOn;
+    // (Far Wilds C4: a kind built once somewhere far away stays as an empty mesh; hidden, it costs nothing a frame — an
+    // empty instanced mesh was still walked, sorted and bound every frame and in the shadow pass, more the farther you went)
+    for (const M of meshes.values()) M.mesh.visible = propsOn && M.mesh.count > 0;
     if (look?.uniforms?.uGcInfo) look.uniforms.uGcInfo.value.x = coverOn ? 1 : 0;
     if (!propsOn) { wasOn = false; return; }
     // the cover's middle: under the camera on foot; flying, the ground ahead that you look at (its dense layers there)

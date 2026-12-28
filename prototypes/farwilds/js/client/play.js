@@ -24,7 +24,7 @@ import { spawnScaled } from '../rules/scale.js';
 import { rollLoot } from '../rules/loot.js';
 import { gainXp } from '../rules/hero.js';
 import { effectiveLoadout } from '../rules/trainers.js';
-import { ringAt, distanceOf, levelSpread } from '../rules/bands.js';
+import { ringAt, distanceOf, levelSpread, walkerYaw } from '../rules/bands.js';
 import { createAttack, createSkill, createCharge } from '../rules/combo.js';
 import { createCamera } from './camera.js';
 import { createDrops } from './drops.js';
@@ -227,7 +227,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       if (u.hp > 0 && u.hp / u.maxHp < T.fleeShare) {
         u.fwFled = true;
         applyAura(rules, u, 'fear', { over: { seconds: T.fleeSeconds } });
-        const s = S.units.get(u.id); if (s) app.hud.number(s.x, s.y + 2.2, s.z, 'Flees!', 'block');
+        const s = S.units.get(u.id); if (s) app.hud.number(s.x, s.y + 2.2, s.z, 'Flees!', 'block', u.id);
       }
     }
   }
@@ -267,11 +267,11 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
         const p = posOf(e.to);
         const target = S.units.get(e.to);
         // F3: a dragon up on its perch cannot be touched (its health is held: js/client/boss.js)
-        if (untouch(e.to)) { if (p && e.from === HERO && performance.now() - (S.reachSaid || 0) > 900) { S.reachSaid = performance.now(); app.hud.number(p[0], p[1] + 2 + aloftOf(e.to), p[2], 'Out of reach', 'block'); } break; }
+        if (untouch(e.to)) { if (p && e.from === HERO && performance.now() - (S.reachSaid || 0) > 900) { S.reachSaid = performance.now(); app.hud.number(p[0], p[1] + 2 + aloftOf(e.to), p[2], 'Out of reach', 'block', e.to); } break; }
         EF.hit(e);
         IM.hit(e, e.spell ? rowOf(e.spell, e.from) : null);
         chainLook(e);
-        if (p) app.hud.number(p[0], p[1] + 1.6, p[2], `${Math.round(e.amount)}${e.crit ? '!' : ''}`, e.to === HERO ? 'hurt' : e.from === HERO ? (e.crit ? 'crit' : 'mine') : 'other');
+        if (p) app.hud.number(p[0], p[1] + 1.6, p[2], `${Math.round(e.amount)}${e.crit ? '!' : ''}`, e.to === HERO ? 'hurt' : e.from === HERO ? (e.crit ? 'crit' : 'mine') : 'other', e.to);
         actors.get(e.to)?.act('hit');
         const from = S.units.get(e.from);
         if (from) actors.get(e.to)?.flinch(from.x, from.z, !!e.crit || e.amount >= (target?.mh || 1e9) * 0.18);
@@ -285,9 +285,9 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
         else if (e.from === HERO) { charge.hit(); if (target?.hostile) S.target = e.to; sfx(e.crit ? 'melee.crit' : e.spell ? `spell.${e.element === 'ice' ? 'ice' : e.element || 'physical'}.impact` : 'melee.hit'); }
         break;
       }
-      case 'tick': { const p = posOf(e.to); if (p && (e.to === HERO || S.units.get(e.to)?.hostile)) app.hud.number(p[0], p[1] + 1.4, p[2], String(Math.round(e.amount)), 'tick'); break; }
+      case 'tick': { const p = posOf(e.to); if (p && (e.to === HERO || S.units.get(e.to)?.hostile)) app.hud.number(p[0], p[1] + 1.4, p[2], String(Math.round(e.amount)), 'tick', e.to); break; }
       case 'heal': {
-        const p = posOf(e.to); if (p && e.amount > 0 && e.to === HERO) { app.hud.number(p[0], p[1] + 1.6, p[2], `+${Math.round(e.amount)}`, 'heal'); sfx('heal'); }
+        const p = posOf(e.to); if (p && e.amount > 0 && e.to === HERO) { app.hud.number(p[0], p[1] + 1.6, p[2], `+${Math.round(e.amount)}`, 'heal', e.to); sfx('heal'); }
         // (C2, owner 12-28 "no effects": a heal showed only its number) a spell's heal glows on the body it mends (at most
         // one a body every 0.7 s: a heal over time does not flicker)
         const tH = performance.now(), hk = `h${e.to}`;
@@ -295,7 +295,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
         break;
       }
       case 'attack': if (!e.off) look.attack(e); if (e.who === HERO) sfx('wand.bolt'); break;
-      case 'miss': { const p = posOf(e.to || e.who); if (p && e.to && (e.who === HERO || e.to === HERO)) app.hud.number(p[0], p[1] + 1.6, p[2], e.dodged ? 'Dodged' : 'Miss', 'miss'); if (e.who === HERO) sfx('melee.swing'); break; }
+      case 'miss': { const p = posOf(e.to || e.who); if (p && e.to && (e.who === HERO || e.to === HERO)) app.hud.number(p[0], p[1] + 1.6, p[2], e.dodged ? 'Dodged' : 'Miss', 'miss', e.to); if (e.who === HERO) sfx('melee.swing'); break; }
       case 'swing': { const u = S.units.get(e.who), a = actors.get(e.who), t = performance.now() / 1000; if (!u) break; if (a) { a.swingContact = e.hitIn || null; a.swingHand = e.hand || null; } if (t - (u.swungAt || 0) > 0.2) { u.swungAt = u.actedAt = t; a?.act('attack'); } break; }
       case 'cast': look.cast(e); if (e.who === HERO) { S.castAt = performance.now() / 1000; sfx('cast.start'); if (e.spell === L.ult) ultLands(e); } break;
       case 'projectile': { const u = S.units.get(e.who); if (u) { u.actedAt = performance.now() / 1000; if (!e.spell) actors.get(e.who)?.act(e.cast ? 'cast' : 'attack'); } break; }
@@ -329,7 +329,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       case 'windupEnd': endTell(e.who); break;
       case 'meteor': look.meteor(e); break;
       case 'channelEnd': look.channelEnd(e); break;
-      case 'interrupt': { const p = posOf(e.who); if (p) app.hud.number(p[0], p[1] + 2, p[2], 'Interrupted', 'block'); endTell(e.who); break; }
+      case 'interrupt': { const p = posOf(e.who); if (p) app.hud.number(p[0], p[1] + 2, p[2], 'Interrupted', 'block', e.who); endTell(e.who); break; }
       case 'refused': {
         if (e.who !== HERO || !e.why || !e.spell) break;
         const wait = /not ready \((\d+)s\)/.exec(e.why), k = e.spell, now = performance.now();
@@ -691,7 +691,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       const mv = moveDir();
       const gl = TR?.mode === 'glide' || TR?.mode === 'air', sailing = TR?.mode === 'sail';
       cam.update(dt, { x: me.x, y: me.y, z: me.z }, { moving: sailing || gl ? (TR.mode === 'glide' || sailing ? { x: Math.sin(hero.facing), z: Math.cos(hero.facing) } : null) : mv && me.speed > 2 ? mv : null, far: (gl ? 1.35 : sailing ? 1.2 : TR?.riding ? 1.12 : 1) * BF.focusFar() });
-      if (!G) W.follow(me.x, me.z, -(me.drawFacing || 0));
+      if (!G) W.follow(me.x, me.z, walkerYaw(me.drawFacing));   // (C4: was -facing — the map arrow turned the wrong way)
     }
     if ((S.budgetT = (S.budgetT || 0) - dt) <= 0) { S.budgetT = 0.25; if (me) actors.budget(me.x, me.z); castBodies(); }
     // (Graphics → Hit pause off: Oathwild's freeze on your big hits is skipped too)
@@ -730,6 +730,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       pushes.push([u.x, u.z, r, 2.8, d]);
     }
     for (const q of GA?.pushes?.(me.x, me.z) || []) pushes.push(q);       // F5: gathering nodes stand clear of the grass
+    for (const q of app.events?.pushes?.(me.x, me.z) || []) pushes.push(q);   // C4: a fallen star's crater is burnt bare
     pushes.sort((a, b) => a[4] - b[4]);
     cover.setPushes(pushes.slice(0, 8));
   }

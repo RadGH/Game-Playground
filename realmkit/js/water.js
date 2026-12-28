@@ -245,7 +245,10 @@ export function findWater(shape, L, n, opts = {}) {
     let inflow = 0; for (const k of cells) inflow = Math.max(inflow, acc[k]);
     const kc = cells[Math.floor(cells.length / 2)], P = provOf(kc), rc = rainOf(kc);
     lk.dry = rc < 0.3 && inflow < (L.brief.rivers.threshold * 1.5);
-    lk.style = lk.dry ? null : (P.lakeStyle || (rc < 0.3 ? 'tropical_lagoon' : 'lowland_lake')); lk.province = P.id;
+    // (Far Wilds C4) brief.lakeStyles { dry, wet, provinces: { id: style } }: a game's own lake looks — a temperate fantasy
+    // land's dry-ish meadows got turquoise tropical lagoons ("a flat turquoise lake"); without it, as before
+    const LS = L.brief.lakeStyles || {};
+    lk.style = lk.dry ? null : (LS.provinces?.[P.id] || P.lakeStyle || (rc < 0.3 ? (LS.dry || 'tropical_lagoon') : (LS.wet || 'lowland_lake'))); lk.province = P.id;
     lk._list = cells;
   }
 

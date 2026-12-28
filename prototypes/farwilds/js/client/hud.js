@@ -3,7 +3,7 @@
 // level and health over its head (coloured by how its level compares with yours), the level-up moment, the ring card,
 // the "you fell" card and the frame time readout. Nothing here sits over the three buttons (lessons 15).
 //
-//   const hud = createHud(app)   hud.show(on)  hud.update(dt, P)  hud.number(x, y, z, text, kind)  hud.plates(S, { project, actors, hero })
+//   const hud = createHud(app)   hud.show(on)  hud.update(dt, P)  hud.number(x, y, z, text, kind, who)  hud.plates(S, { project, actors, hero })
 //   hud.levelCard(n)  hud.ringCard(ring, [lo, hi])  hud.dead(on)  hud.xp(n)  hud.gold(n)  hud.picked(item)  hud.hurt()
 //   hud.finisher()  hud.heavy()  hud.ultimate(name)  hud.dodged(colour)  hud.gearChanged()
 import { fmt, hp as fmtHp } from '../../../../shared/format.js';
@@ -13,6 +13,7 @@ import { icon } from './icons.js';
 import { rarityOf } from './drops.js';
 import { ringAt, distanceOf, levelSpread } from '../rules/bands.js';
 import { beltState, beltBest, beltCount } from '../rules/craft.js';
+import { floatPlace, isFloatWord } from '../rules/feel.js';
 
 const NUM_LIFE = 0.95;
 export const gapClass = gap => (gap <= -5 ? 'grey' : gap <= -2 ? 'easy' : gap <= 1 ? 'even' : gap <= 3 ? 'hard' : 'deadly');
@@ -45,17 +46,35 @@ export function createHud(app) {
     <div class="fw-ringcard" data-ringcard hidden></div>
     <div class="fw-deadcard" data-dead hidden><h2>You fell</h2><p>Back on your feet in Hearthstead in a moment.</p></div>
     <div class="fw-ftime" data-ftime hidden></div>`;
-  const $ = s => root.querySelector(s);
+  const $q = s => root.querySelector(s);
+  // C4: the achievement card lives in the corner feed (above the leaderboard card and the messages), not over them
+  const achEl = $q('[data-ach]'); (app.feed?.querySelector('[data-feed-ach]') || root).append(achEl);
+  const $ = s => (s === '[data-ach]' ? achEl : $q(s));
   const nums = [], plates = new Map(), npcTags = new Map(), achQ = [], plateStats = { moved: 0, stacked: 0, faded: 0 };
   let achT = 0, trackKey = '';
   let project = null;
   root.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) app.act(b.dataset.act); });
 
-  function number(x, y, z, text, kind = 'mine') {
+  // C4 (lead's C3 note: "Dodged", damage numbers and "Finisher!" piled on each other): every floating word belongs to
+  // whoever it is over (who; else the spot, 2 m squares) and is drawn in that body's stack (update: newest at the bottom,
+  // one row each, never on top of another); a body shows at most CAP (3 on a phone, 5 on a computer: the oldest goes);
+  // the same word again over the same body while it shows is merged ("Dodged ×3": the count goes up and it pops again)
+  // instead of a second copy (rules/feel.js floatPlace). Smaller on a phone (css).
+  const CAP = app.phone ? 3 : 5, ROW = app.phone ? 17 : 22;
+  const numStats = { merged: 0, capped: 0, rows: 0 };
+  function number(x, y, z, text, kind = 'mine', who = null) {
+    who = who ?? `${Math.round(x / 2)},${Math.round(z / 2)}`;
+    const mine = nums.filter(q => q.live && q.who === who);
+    const at = floatPlace(mine.map(q => ({ row: q.row, text: q.base, age: q.t })), text, { cap: CAP, life: NUM_LIFE });
+    if (at.merge != null) { const q = mine[at.merge]; q.count++; q.el.textContent = `${text} ×${q.count}`; q.t = Math.min(q.t, 0.05); q.x = x; q.y = y; q.z = z; numStats.merged++; return; }
+    if (at.drop >= 0) { const q = mine[at.drop]; q.live = false; q.el.hidden = true; numStats.capped++; }
+    const row = at.row;
+    numStats.rows = Math.max(numStats.rows, row + 1);
     let n = nums.find(q => !q.live);
     if (!n) { const el = document.createElement('div'); $('[data-nums]').append(el); n = { el }; nums.push(n); }
-    Object.assign(n, { live: true, x, y, z, t: 0, dx: (Math.random() - 0.5) * 26 });
-    n.el.className = `fw-num fw-num-${kind}`; n.el.textContent = text; n.el.hidden = false;
+    Object.assign(n, { live: true, x, y, z, t: 0, who, row, base: text, count: 1, dx: (row % 2 ? 1 : -1) * (row ? 12 : 0) + (Math.random() - 0.5) * 8 });
+    n.el.className = `fw-num fw-num-${kind}${isFloatWord(text) ? ' fw-num-word' : ''}`; n.el.textContent = text; n.el.hidden = false;
+    n.h = Math.max(ROW, n.el.offsetHeight || ROW);
     if (nums.filter(q => q.live).length > 24) { const old = nums.find(q => q.live && q !== n); if (old) { old.live = false; old.el.hidden = true; } }
   }
   let momentT = 0, ringT = 0, flashT = 0, skyT = 0, bossKey = '', frameKey = '', beltT = 0, beltKey = '', whereT = 0, tapKey = null, tapT = 0, tapTot = 1, cdLast = '', comboLast = '';
@@ -113,15 +132,31 @@ export function createHud(app) {
     if (cdv !== cdLast) { cdLast = cdv; const sw = app.controls.el.querySelector('[data-cd=tap]'); if (sw) sw.style.setProperty('--cd', cdv); }
     const combo = String(P.combo ?? P.state().combo);
     if (combo !== comboLast) { comboLast = combo; const cp = app.controls.el.querySelector('[data-combo]'); if (cp) cp.dataset.n = combo; }
-    // numbers rise and fade over their spot in the world
+    // numbers rise and fade over their spot in the world. C4: one stack per body — the newest at the bottom, each older
+    // one a row above it (a word never rises into the one over it), the stack drifting up a little as it ages
+    const groups = new Map();
     for (const n of nums) {
       if (!n.live) continue;
       n.t += dt;
       if (n.t > NUM_LIFE || !project) { n.live = false; n.el.hidden = true; continue; }
-      const p = project(n.x, n.y + n.t * 1.2, n.z);
-      if (!p.on) { n.el.style.opacity = '0'; continue; }
-      n.el.style.opacity = String(1 - Math.max(0, n.t - 0.6) / 0.35);
-      n.el.style.transform = `translate(${Math.round(p.x + n.dx)}px, ${Math.round(p.y)}px) translate(-50%, -50%) scale(${n.t < 0.12 ? 1.3 : 1})`;
+      let g = groups.get(n.who); if (!g) groups.set(n.who, g = []); g.push(n);
+    }
+    for (const g of groups.values()) {
+      g.sort((a, b) => a.t - b.t);
+      let low = g[0]; for (const n of g) if (n.y < low.y) low = n;
+      const p = project(g[0].x, low.y + 0.2, g[0].z);
+      // centres a half-row apart each way (each row as tall as its own word, a crit is bigger than a tick — measured once
+      // when it is made; a word that has just popped counts at its popped size)
+      let off = 0, prevHalf = 0;
+      g.forEach((n, i) => {
+        if (!p.on) { n.el.style.opacity = '0'; return; }
+        n.el.style.opacity = String(1 - Math.max(0, n.t - 0.6) / 0.35);
+        const sc = n.t < 0.12 ? 1.2 : 1, half = (n.h || ROW) * sc / 2;
+        if (i) off += prevHalf + half;
+        prevHalf = half;
+        const y = p.y - off - Math.min(n.t * 18, ROW * 0.45);
+        n.el.style.transform = `translate(${Math.round(p.x + n.dx)}px, ${Math.round(y)}px) translate(-50%, -50%) scale(${sc})`;
+      });
     }
     if (momentT > 0 && (momentT -= dt) <= 0) $('[data-moment]').hidden = true;
     if (achT > 0 && (achT -= dt) <= 0) { $('[data-ach]').hidden = true; document.body.classList.remove('fw-achon'); if (achQ.length) showAch(achQ.shift()); }
@@ -215,7 +250,7 @@ export function createHud(app) {
   }
 
   /** An achievement earned: a banner at the top (one at a time, the rest wait their turn). */
-  function showAch(a) { const el = $('[data-ach]'); el.innerHTML = `${icon('trophy', 24)}<div><small>Achievement</small><b>${esc(a.name)}</b><span>${esc(a.about)}${a.unlockText ? ` <em>${esc(a.unlockText)}</em>` : ''}</span></div>`; el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; document.body.classList.add('fw-achon'); document.body.style.setProperty('--fw-ach-h', `${el.offsetHeight}px`); achT = achQ.length ? 2.2 : a.unlockText ? 5 : 3.6; app.cue('levelup'); }
+  function showAch(a) { const el = $('[data-ach]'); el.innerHTML = `${icon('trophy', 24)}<div><small>Achievement</small><b>${esc(a.name)}</b><span>${esc(a.about)}${a.unlockText ? ` <em>${esc(a.unlockText)}</em>` : ''}</span></div>`; el.hidden = false; el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; document.body.classList.add('fw-achon'); achT = achQ.length ? 2.2 : a.unlockText ? 5 : 3.6; app.cue('levelup'); }
   /** The taken bounties, short, under the frame: [{ title, text, done }]. */
   function track(list) {
     const key = list.map(j => j.title + j.text).join('|');
@@ -263,12 +298,14 @@ export function createHud(app) {
     // (owner 12-28: no message boxes in the middle of the view) the ring said in the corner feed, short
     ringCard(ring, [lo, hi]) { app.toast(`${ring.name}: monsters level ${fmt(lo)}–${fmt(hi)}.`, '', 3600, 'ring'); },
     dead(on) { const d = $('[data-dead]'); d.querySelector('p').textContent = `Back on your feet in ${app.homeName || 'the start'} in a moment.`; d.hidden = !on; if (on) { $('[data-moment]').hidden = true; momentT = 0; } },
-    xp(n) { const me = app.play?.S.units.get('hero'); if (me) number(me.x, me.y + 2.4, me.z, `+${fmt(Math.round(n))} XP`, 'xp'); },
-    gold(n) { const me = app.play?.S.units.get('hero'); if (me) number(me.x, me.y + 2.1, me.z, `+${fmt(n)} gold`, 'gold'); },
+    xp(n) { const me = app.play?.S.units.get('hero'); if (me) number(me.x, me.y + 2.4, me.z, `+${fmt(Math.round(n))} XP`, 'xp', 'hero'); },
+    gold(n) { const me = app.play?.S.units.get('hero'); if (me) number(me.x, me.y + 2.1, me.z, `+${fmt(n)} gold`, 'gold', 'hero'); },
     picked(it) { app.toast(`Picked up ${it.name}`, `r-${rarityOf(it)}`, 2200); },
     hurt() { root.classList.add('fw-hurt'); flashT = 0.18; },
-    finisher() { moment('<b>Finisher!</b>', 'fw-m-small', 0.5); },
-    heavy() { moment('<b>Heavy blow</b>', 'fw-m-small', 0.6); },
+    // (C4: over the hero in its floating rows, not a second word in the middle of the view)
+    finisher() { const me = app.play?.S.units.get('hero'); if (me) number(me.x, me.y + 2.5, me.z, 'Finisher!', 'fin', 'hero'); },
+    heavy() { const me = app.play?.S.units.get('hero'); if (me) number(me.x, me.y + 2.5, me.z, 'Heavy blow', 'fin', 'hero'); },
+    numStats: () => ({ ...numStats, live: nums.filter(q => q.live).length, boxes: nums.filter(q => q.live && !q.el.hidden && q.el.style.opacity !== '0').map(q => { const r = q.el.getBoundingClientRect(); return { who: q.who, text: q.el.textContent, l: r.left, t: r.top, r: r.right, b: r.bottom }; }) }),
     ultimate(name) { moment(`<small>Ultimate</small><b>${esc(name)}</b>`, 'fw-m-ult', 1.4); },
     dodged() { /* the roll itself is the feedback; kept for a later trail */ },
     gearChanged() {},

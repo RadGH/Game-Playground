@@ -66,6 +66,8 @@ async function boot() {
   const windows = app.windows = createWindows({ closeIcon: '×' });
   const toast = app.toast = createToasts();
   app.lbui = attachUi(app.lb, { windows, icon, hasIcon: ICONS, toast, host: document.getElementById('ui'), place: 'top-right', tick: () => audio.tick() });
+  // (2026-12-28, owner: a signed-in player on a new browser never saw the join card) offered on the title / levels too
+  app.lbui.offer({ calm: () => app.mode === 'title' || app.mode === 'levels' });
   const news = createWhatsNew({ url: new URL('../data/changelog.json', import.meta.url), key: 'towercity' });
   const credits = createCredits({ game: 'towercity', made: 'Tower City by Radley Sustaire, built with Claude. The physics, every texture and the city are made in code; drawn with three.js; sound from the Sound Lab.' });
   const reporter = createReporter({ game: 'towercity', context: () => ({ build: BUILD, mode: app.mode, run: app.run ? { level: app.run.level.id, mode: app.run.mode, board: app.run.board, tick: app.sim?.state.tick } : null, settings: app.save.settings, quality: view.quality, lag: lag.summary() }) });

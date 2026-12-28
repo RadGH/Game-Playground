@@ -72,6 +72,8 @@ async function boot() {
   app.lbui = attachUi(app.lb, { windows, icon, toast: (t, k) => toast(t, k), host: document.getElementById('ui'), place: 'top-right', tick: () => audio.tick(),
     // (in play the card sits just under the top bar, never over the credits or ☰)
     canShow: () => { if (app.overlay() || document.querySelector('.dh-banner')) return false; document.documentElement.style.setProperty('--lb-prompt-top', `${Math.round((hud?.reserve().top || 0) + 10)}px`); return true; }, hint: () => (hud?.dev === 'pad' ? 'Controller: join any time from ☰ → Settings.' : '') });
+  // (2026-12-28, owner: a signed-in player on a new browser never saw the join card) offered on the title too
+  app.lbui.offer({ calm: () => app.mode === 'title' });
   const news = createWhatsNew({ url: new URL('../data/changelog.json', import.meta.url), key: 'dighaul' });
   const credits = createCredits({ game: 'dighaul', made: 'Dig and Haul by Radley Sustaire, built with Claude. Every rock, lump, machine and building is painted in code; sound from the Sound Lab.' });
   const reporter = createReporter({ game: 'dighaul', context: () => ({ build: BUILD, mode: app.mode, state: eyeState(), settings: app.settings, quality: view.quality, lag: lag.summary() }) });

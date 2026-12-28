@@ -47,6 +47,9 @@ export function realmBrief(D) {
     // C1: a ring with `alone` wears only its own lands (the Far Wilds' crystal fields and glowroot do not reach past it)
     zones: D.bands.rings.map(r => ({ id: r.id, label: r.name, ...(r.to != null ? { to: r.to } : {}), provinces: [...r.provinces], ...(r.only ? { only: [...r.only] } : {}), ...(r.alone ? { alone: true } : {}) })),
     calm: { r: [900, 2400] },
+    // C4 (lead: lakes a flat turquoise): the Greenfold's meadows are dry enough that the Realm Kit made their lakes tropical
+    // lagoons; here a lake in dry country is a clear lake (blue-green, deep blue in the middle), in wet country a lowland one
+    lakeStyles: { dry: 'clear_lake' },
     // F1: `always` — Hearthstead stands on EVERY seed (a hilly middle is flattened for it: Realm Kit network.js)
     // F5: Hearthstead is the House Kit's hearth village, a hamlet (tier 1) that grows to tier 5 from the hero's projects
     // (js/rules/homestead.js; the town is planned again at its tier once the realm is made: js/client/homestead.js)
@@ -64,3 +67,13 @@ export function townsBrief(D) {
   for (const t of D.bands.towns || []) out[t.kind] = { count: t.count, zone: t.ring, ...(t.preset ? { preset: t.preset } : {}), ...(t.tier ? { tier: t.tier } : {}) };
   return out;
 }
+
+/**
+ * C4 (owner report: "I turned right and the map's arrow turned left"): the realm's walker yaw for a Far Wilds facing.
+ * Far Wilds faces along (sin f, cos f) — f = 0 is south (+z); the Realm Kit walker along (-sin y, -cos y) — y = 0 is
+ * north (-z) — so y = f + π. The game passed -f, which mirrored the arrow north-south: right turns showed as left.
+ *   walkerYaw(f)  → the yaw for the Realm Kit walker (W.follow)
+ *   mapHeading(f) → the arrow on the maps (Realm Kit you().yaw = -walker yaw: 0 = north, clockwise, 0..2π)
+ */
+export const walkerYaw = facing => (facing || 0) + Math.PI;
+export const mapHeading = facing => { const a = -walkerYaw(facing) % (Math.PI * 2); return a < 0 ? a + Math.PI * 2 : a; };

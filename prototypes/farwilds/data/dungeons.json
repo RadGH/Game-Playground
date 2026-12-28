@@ -443,16 +443,16 @@
    "line": "An old hunting lodge gone wild: wolves in the trophy hall, a charging boar in the kennels, and the huntmaster's shade in the crypts below.",
    "_c3": "C3 content: a third keep-like dungeon for the Greenfold and the Far Wilds (one extra entrance each), made from the Sunken Keep like the Drowned Vault: timber halls, beasts in place of the keep's bandits, the old crypts kept",
    "style": {
-    "wall": "timber",
+    "wall": "planks",
     "floor": "dark-stone",
     "trim": "wood",
     "column": "timber",
-    "wallTint": "#9c9484",
+    "wallTint": "#d4e0f0",
     "floorTint": "#d0c8b8",
     "fog": "#100c08",
-    "fill": "#c8c4b8",
-    "fillK": 1.7,
-    "bake": 1.4
+    "fill": "#c8c8c4",
+    "fillK": 2.3,
+    "bake": 1
    },
    "swap": {
     "road_thug": "thornmere_wolf",
@@ -471,7 +471,8 @@
     "The Drowned Lord": "The Huntmaster's Shade",
     "Mag the Hammer": "Old Bristleback",
     "Warden Ossel": "Kennelmaster Brack"
-   }
+   },
+   "_c4": "C4 (lead: the timber walls read dark red): the walls are the atlas planks with a light, slightly cool tint (the fire baked on orange-brown wood went red under the tone curve), the fire baked a little less (1.0) and a brighter fill (2.3): warm brown wood. Tried: stone white (grey, fine), cool planks at fill 1.7 (brown but near black)"
   },
   "drowned-vault": {
    "base": "sunken-keep",

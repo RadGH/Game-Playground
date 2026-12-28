@@ -8,7 +8,8 @@
     "travel": "Getting around",
     "deep": "Dungeons and dark",
     "craft": "Gathering and crafting",
-    "blight": "The blight and the seasons"
+    "blight": "The blight and the seasons",
+    "events": "World events"
   },
   "list": [
     {
@@ -501,6 +502,46 @@
       "test": {
         "stat": "hunts",
         "n": 1
+      }
+    },
+    {
+      "id": "starfall",
+      "name": "Stone From the Sky",
+      "about": "Take the glowing stone from a fallen star.",
+      "group": "events",
+      "test": {
+        "stat": "stars",
+        "n": 1
+      }
+    },
+    {
+      "id": "star_gatherer",
+      "name": "Star Gatherer",
+      "about": "Take the stone from five fallen stars.",
+      "group": "events",
+      "test": {
+        "stat": "stars",
+        "n": 5
+      }
+    },
+    {
+      "id": "wanderer",
+      "name": "Road Warden",
+      "about": "Beat a wandering champion.",
+      "group": "events",
+      "test": {
+        "stat": "champions",
+        "n": 1
+      }
+    },
+    {
+      "id": "wanderer_bane",
+      "name": "Bane of the Long Road",
+      "about": "Beat five wandering champions.",
+      "group": "events",
+      "test": {
+        "stat": "champions",
+        "n": 5
       }
     }
   ]

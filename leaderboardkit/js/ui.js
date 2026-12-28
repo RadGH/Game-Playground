@@ -1,7 +1,7 @@
 // Leaderboard Kit — the screens around the board: the corner prompt that asks once, the name window, the Settings part and
 // Privacy & data. attachUi() wires them to a leaderboard (kit.js) and a game's UI Kit windows.
 //
-//   const ui = attachUi(lb, { windows, icon, toast, signIn, place: 'bottom-right', tick });
+//   const ui = attachUi(lb, { windows, icon, toast, signIn, place: 'bottom-right', tick });   place: 'inline' = in the host's own flow
 //   ui.openBoard({ id, nav, measures, columns, device, ... })   the board screen (screen.js)
 //   ui.mountSettings(el)                                          the Settings part, inside the game's Settings window
 //   ui.openPrivacy()                                              Privacy & data
@@ -20,12 +20,31 @@ import { openBoardScreen } from './screen.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const PRIVACY_URL = 'https://games.radgh.com/privacy/';
-const PLACES = ['bottom-right', 'bottom-left', 'top-right', 'top-left'];
+// 'inline' (2026-12-28, Far Wilds C4): no corner of its own — the card stands in the host's flow, so a game whose corner
+// feed owns placement (achievement cards, messages) stacks it in one column with the rest instead of on top of them
+const PLACES = ['bottom-right', 'bottom-left', 'top-right', 'top-left', 'inline'];
 
 /** Load the kit's stylesheet once (a game may also link css/leaderboard.css itself). */
 export function loadKitCss(doc = globalThis.document) {
   if (!doc || doc.querySelector('link[data-lb-css]')) return;
   const l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../css/leaderboard.css', import.meta.url).href; l.dataset.lbCss = '1'; doc.head.append(l);
+}
+
+/** How long the join card must have been on screen and uncovered before it counts as asked (2026-12-28). */
+export const SEEN_MS = 3000;
+const TICK_MS = 250;
+/** Pure: time seen, counted only while visible; done once it reaches need. (Tested: leaderboardkit/tests/kit.test.mjs) */
+export function seenClock(need = SEEN_MS) {
+  let t = 0, done = false;
+  return { tick(dt, visible) { if (!done && visible) { t += dt; if (t >= need) done = true; } return done; }, get seen() { return t; }, get done() { return done; } };
+}
+/** A UI Kit window (or its shade) is open? */
+const windowOpen = (doc = globalThis.document) => !!doc?.querySelector?.('.uk-shade, .uk-win');
+/** Nothing is drawn over the card's middle (a game's own overlay, a dialog)? */
+function uncovered(el) {
+  const r = el.getBoundingClientRect(); if (r.width < 4 || r.height < 4) return false;
+  const hit = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(r.height / 2, 24));
+  return !!hit && (hit === el || el.contains(hit));
 }
 
 export function attachUi(lb, { windows, icon: gameIcon = null, hasIcon = null, toast = null, signIn = null, place = 'bottom-right', tick = null, host = null, promptDelay = 900, canShow = null, hint = null } = {}) {
@@ -73,18 +92,24 @@ export function attachUi(lb, { windows, icon: gameIcon = null, hasIcon = null, t
       say(r.sent ? `You're on the leaderboard: ${r.sent === 1 ? 'your run went up' : `${r.sent} runs went up`}.` : r.waiting ? "You're on the leaderboard: your runs go up when it can be reached." : "You're on the leaderboard: your next runs go up.", 'good');
     },
 
-    /** The corner prompt (once per game on this device). */
+    /** The corner prompt (once per game on this device). (2026-12-28, owner: "be sure people see that prompt at least
+     *  once, even if they previously had an account") It counts as asked only once it has really been seen: on screen,
+     *  uncovered (no window or shade over it), for SEEN_MS in all — or answered. Taken away sooner (hidePrompt, a run
+     *  starting) or never uncovered, it asks again next time. It waits while any window is open, on top of canShow. */
     ask({ force = false } = {}) {
       if (!force && !lb.shouldAsk()) return null;
-      if (promptEl?.isConnected) return promptEl;
-      lb.markAsked();
+      if (promptEl && !promptEl.dataset.gone) return promptEl;
       const el = promptEl = document.createElement('aside');
       el.className = `lb-prompt lb-at-${PLACES.includes(ui.place) ? ui.place : 'bottom-right'}`;
       el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Join the leaderboard');
       el.innerHTML = `<div class="lb-prompt-top">${icon('trophy', 22)}<div><b>Join the leaderboard?</b><span>Show your best runs with a name you pick. Nothing is shared unless you join.</span></div></div>
         ${(h => (h ? `<p class="lb-prompt-hint">${esc(h)}</p>` : ''))(typeof hint === 'function' ? hint() : hint)}
         <div class="lb-prompt-btns"><button type="button" class="lb-link" data-lb-p="privacy">What's shared</button><span></span><button type="button" class="lb-mini" data-lb-p="no">Not now</button><button type="button" class="lb-mini lb-on" data-lb-p="join">${icon('check', 15)}Join</button></div>`;
-      const close = () => { el.classList.add('lb-out'); setTimeout(() => el.remove(), 260); };
+      const clock = seenClock();
+      let watch = null;
+      const gone = () => { el.dataset.gone = '1'; clearInterval(watch); if (promptEl === el) promptEl = null; };
+      const close = () => { gone(); el.classList.add('lb-out'); setTimeout(() => el.remove(), 260); };
+      el._lbClose = close;
       el.addEventListener('click', async e => {
         const b = e.target.closest('button[data-lb-p]'); if (!b) return;
         tick?.();
@@ -92,15 +117,39 @@ export function attachUi(lb, { windows, icon: gameIcon = null, hasIcon = null, t
         if (b.dataset.lbP === 'no') { lb.decline(); close(); say('Not on the leaderboard. Join any time from the leaderboard or Settings.'); return; }
         el.querySelectorAll('button').forEach(x => { x.disabled = true; });
         const r = await lb.join({ from: 'prompt' });
-        if (r.ok) { el.classList.add('lb-done'); el.querySelector('.lb-prompt-top span').textContent = r.sent ? `You're on it: ${r.sent === 1 ? 'your run went up' : `${r.sent} runs went up`}.` : "You're on it: your runs go up from now on."; el.querySelector('.lb-prompt-btns').remove(); setTimeout(close, 2600); ui.joined(r); }
+        if (r.ok) { clearInterval(watch); el.classList.add('lb-done'); el.querySelector('.lb-prompt-top span').textContent = r.sent ? `You're on it: ${r.sent === 1 ? 'your run went up' : `${r.sent} runs went up`}.` : "You're on it: your runs go up from now on."; el.querySelector('.lb-prompt-btns').remove(); setTimeout(close, 2600); ui.joined(r); }
         else el.querySelectorAll('button').forEach(x => { x.disabled = false; });
       });
-      const show = () => { if (canShow && !canShow()) { setTimeout(show, 500); return; } (host || document.body).append(el); requestAnimationFrame(() => el.classList.add('lb-in')); };
+      const show = () => {
+        if (el.dataset.gone || (!force && !lb.shouldAsk())) { gone(); return; }
+        if (windowOpen() || (canShow && !canShow())) { setTimeout(show, 500); return; }
+        (host || document.body).append(el); requestAnimationFrame(() => el.classList.add('lb-in'));
+        // seen: counted only while it is on screen and nothing covers it (a window's shade sits above it)
+        watch = setInterval(() => {
+          if (el.dataset.gone || !el.isConnected) { clearInterval(watch); return; }
+          if (clock.tick(TICK_MS, el.classList.contains('lb-in') && !windowOpen() && uncovered(el))) { lb.markAsked(); clearInterval(watch); }
+        }, TICK_MS);
+      };
       setTimeout(show, promptDelay);
       return el;
     },
-    /** Take the prompt away (a run starts, the game leaves the result screen). The answer is not changed. */
-    hidePrompt() { if (promptEl?.isConnected) { promptEl.classList.add('lb-out'); const el = promptEl; setTimeout(() => el.remove(), 260); } },
+    /** Take the prompt away (a run starts, the game leaves the result screen). The answer is not changed; if it had not
+     *  been seen long enough, it asks again next time. */
+    hidePrompt() { const el = promptEl; if (!el) return; if (el._lbClose) el._lbClose(); else { el.classList.add('lb-out'); setTimeout(() => el.remove(), 260); promptEl = null; } },
+    /** (2026-12-28) Offer the prompt at a calm moment on start: once the kit is ready (a player from before is known),
+     *  after `delay` ms, the first time calm() says so (a title or menu, no window, nothing happening), if it should still
+     *  ask — a signed-in player on a new device sees it without first setting a best. → a promise of the card | null */
+    offer({ calm = () => true, delay = 4000, every = 1000, until = 10 * 60 * 1000 } = {}) {
+      return lb.ready.then(() => new Promise(resolve => {
+        const t0 = Date.now();
+        const tryNow = () => {
+          if (!lb.shouldAsk() || Date.now() - t0 > until) { resolve(null); return; }
+          let ok = false; try { ok = !windowOpen() && !!calm(); } catch { ok = false; }
+          if (ok) resolve(ui.ask()); else setTimeout(tryNow, every);
+        };
+        setTimeout(tryNow, delay);
+      }));
+    },
 
     /** Privacy & data: what is shared, what stays on the device, and the buttons to leave and remove. */
     openPrivacy() {

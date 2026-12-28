@@ -39,6 +39,20 @@ export function heroClasses(rules, D) {
   });
 }
 
+/**
+ * C4 (owner report: the talent screen said "-1 points to spend"): the loadout's four spells are GIVEN (learnLoadout puts
+ * their tree nodes at rank 1 whatever the level — a warrior has Earthquake, a level-10 node, at level 1), but Oathwild
+ * counts a node's first rank as spent unless the node is free: 3 spent of 2 earned at level 1. In memory only, every
+ * class's loadout nodes are free (their first rank costs nothing; a second rank costs as before). Safe to run twice.
+ */
+export function freeLoadoutNodes(rules, D) {
+  for (const cls of Object.keys(rules.data.classes.classes)) {
+    const def = classDef(rules, cls); if (!def?.nodes) continue;
+    const want = new Set(loadoutSpells(D, cls).map(s => spellNodeOf(rules, cls, s)?.id).filter(Boolean));
+    if (want.size) def.nodes = def.nodes.map(n => (want.has(n.id) && !n.free ? { ...n, free: true, fwGiven: true } : n));
+  }
+}
+
 export function learnLoadout(rules, D, char) {
   const cls = char.fw.cls;
   for (const spell of loadoutSpells(D, cls)) {

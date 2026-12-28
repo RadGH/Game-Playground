@@ -21,3 +21,21 @@ export const throwsBody = (blow, k, boss = false) => !!blow && !!(blow.big || bl
 export const ultimatePush = (R, d) => (d > R ? 0 : Math.min(4, Math.max(0.4, (R - d) * 0.55)));
 /** A heavy blow: a crit, a spell worth most of a normal blow, or a quarter of the body's health at once. */
 export const bigBlow = ({ crit = false, spell = null, mult = 0, amount = 0, maxHp = 1e9 } = {}) => !!(crit || (spell && mult >= 0.9) || amount >= maxHp * 0.25);
+
+/** C4: is this floating text a word ("Dodged", "Finisher!", "+5 XP") rather than a bare number ("120", "-8", "45!")? */
+export const isFloatWord = t => !/^[+-]?[\d,.]+!?$/.test(String(t));
+/**
+ * C4 (lead's C3 note: "Dodged", damage numbers and "Finisher!" piled on each other): where a new floating text goes over
+ * one body. `live` = what that body shows now [{ row, text (its base text), age }] (age in seconds, life = `life`).
+ * → { merge: index } the same word still showing young enough: count it up ("Dodged ×3") instead of a copy
+ *   { row, drop: index | -1 } the lowest free row (0 = lowest; rows stack upward); full (`cap` rows) → the oldest one's
+ *   row, and that one goes.
+ */
+export function floatPlace(live, text, { cap = 3, life = 0.95 } = {}) {
+  if (isFloatWord(text)) { const i = live.findIndex(q => q.text === text && q.age < life * 0.8); if (i >= 0) return { merge: i }; }
+  const used = new Set(live.map(q => q.row));
+  let row = 0; while (used.has(row)) row++;
+  if (row < cap) return { row, drop: -1 };
+  let old = 0; live.forEach((q, i) => { if (q.age > live[old].age) old = i; });
+  return { row: live[old].row, drop: old };
+}

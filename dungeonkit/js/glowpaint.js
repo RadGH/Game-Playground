@@ -169,3 +169,48 @@ export function paintGlow(group, { materials, bakeAt = null, palettes = {} } = {
   }
   return { count };
 }
+
+/**
+ * Far Wilds C4 (2026-12-28, "a dark unpainted rock on Thornmere Lodge's floor"): the Biome Kit's other pieces in a
+ * dungeon — rocks, scree, bones, broken columns, skulls — took no baked fire, so next to the painted stone (fire baked
+ * per vertex) and the painted pieces (per instance) they stood dark and flat, like something not yet painted. Each now
+ * takes the fire at its spot per instance, the same way the pieces do: a dungeon-side copy of its Biome Kit material
+ * (the kit's own shader kept: grain, moss, colours), one per source material, the Biome Kit's materials untouched.
+ * → { count, materials } (the copies: the caller disposes them with the level)
+ */
+export function bakeStone(group, { bake, bakeAt, copies = new Map() }) {
+  let count = 0;
+  const made = [];
+  for (const mesh of group.children) {
+    if (!mesh.isInstancedMesh || mesh.userData.glowPaint || !bakeAt) continue;
+    const src = mesh.material; if (!src || Array.isArray(src)) continue;
+    let m = copies.get(src);   // (one copy per source material for this dungeon: pass the same copies for every level)
+    if (!m) {
+      m = src.clone(); m.name = (src.name || 'biome') + ' (dungeon fire)';
+      const key = (src.customProgramCacheKey?.() || src.name || 'biome') + '-dkfire';
+      m.onBeforeCompile = (sh, r) => {
+        src.onBeforeCompile?.(sh, r);
+        sh.uniforms.uDkBake = bake;
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 iBake;\nvarying vec3 vDkBake;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDkBake = iBake;');
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vDkBake;\nuniform float uDkBake;').replace('#include <lights_fragment_begin>', 'totalEmissiveRadiance += vDkBake * uDkBake * diffuseColor.rgb;\n#include <lights_fragment_begin>');
+      };
+      m.customProgramCacheKey = () => key;
+      copies.set(src, m); made.push(m);
+    }
+    const geo = mesh.geometry, n = mesh.count, arr = new Float32Array(n * 3);
+    if (!geo.boundingBox) geo.computeBoundingBox();
+    for (let i = 0; i < n; i++) {
+      mesh.getMatrixAt(i, _m); _m.decompose(_p, _q, _s);
+      // (a rock half sunk into a rough wall has its middle in the rock: the brightest of its middle and four spots round
+      // it, a metre and a half out, is the fire that reaches its open side)
+      const y = _p.y + Math.min(1.2, geo.boundingBox.max.y * _s.y * 0.5 + 0.3), r = Math.max(1.5, _s.x * 0.8);
+      let best = null, bs = -1;
+      for (const [dx, dz] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { const b = bakeAt(_p.x + dx, y, _p.z + dz); const sum = b ? b[0] + b[1] + b[2] : -1; if (sum > bs) { bs = sum; best = b; } }
+      if (best) arr.set(best, i * 3);
+    }
+    geo.setAttribute('iBake', new THREE.InstancedBufferAttribute(arr, 3));
+    mesh.material = m; mesh.userData.stoneBake = true;
+    count += n;
+  }
+  return { count, materials: made };
+}

@@ -31,6 +31,7 @@ import { EXTRA } from '../../../../../avatar-3d/tabard/js/anims-catalog.js';
 import { giveExtras, rewarm, setDual, hitClip, blockClip, rideClip, runRate, walkRate, gaitFor, strokeOf, BOW_FROM } from './hero-anims.js';
 import { shareSkeletons } from './share-skeletons.js';
 import { loadGuestModels, guestFor, heldOnly, dressAsGuest } from './guest-model.js';   // owner 2026-12-10: a friend's own hero model (data/guest-models.json)
+import { freeBody } from './free-body.js';   // (2026-12-28, Far Wilds C4) a monster's / mount's / form's clone freed
 
 const HAIRS = ['short', 'side_part', 'bangs', 'bob', 'long', 'wavy', 'ponytail', 'bun', 'braids', 'spiky', 'curly', 'afro', 'mohawk', 'undercut', 'topknot', 'high_ponytail', 'twin_tails', 'messy', 'locs', 'long_braid', 'wolf_cut', 'curly_bob', 'warrior_braids', 'buzz', 'bald'];
 const hashStr = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
@@ -77,13 +78,16 @@ export function npcLook(npc) {
 }
 
 // a stand-in figure while a body loads (or when too many Tabards are on screen for this device)
-const standinMat = new Map();
+// (2026-12-28, Far Wilds C4 long-session leak: every actor made two new geometries for its stand-in and none was ever
+// freed — ~120 left behind after four dungeons. Shared per height now, like the material.)
+const standinMat = new Map(), standinGeo = new Map();
 function standin(height = 1.8, colour = '#8a7a64') {
   if (!standinMat.has(colour)) standinMat.set(colour, new THREE.MeshLambertMaterial({ color: colour }));
+  if (!standinGeo.has(height)) standinGeo.set(height, [new THREE.CapsuleGeometry(height * 0.16, height * 0.45, 3, 8), new THREE.SphereGeometry(height * 0.11, 10, 8)]);
   const g = new THREE.Group();
-  const m = standinMat.get(colour);
-  const body = new THREE.Mesh(new THREE.CapsuleGeometry(height * 0.16, height * 0.45, 3, 8), m); body.position.y = height * 0.42; body.castShadow = true; g.add(body);
-  const head = new THREE.Mesh(new THREE.SphereGeometry(height * 0.11, 10, 8), m); head.position.y = height * 0.86; head.castShadow = true; g.add(head);
+  const m = standinMat.get(colour), [cap, ball] = standinGeo.get(height);
+  const body = new THREE.Mesh(cap, m); body.position.y = height * 0.42; body.castShadow = true; g.add(body);
+  const head = new THREE.Mesh(ball, m); head.position.y = height * 0.86; head.castShadow = true; g.add(head);
   g.userData.standin = true;
   return g;
 }
@@ -133,7 +137,8 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
     if (spec.critter?.lift) c.group.children[0].position.y = spec.critter.lift / k;   // a bat flies (after the size is measured)
     if (spec.tint || spec.opacity) {
       const tint = spec.tint ? new THREE.Color(spec.tint) : null;
-      c.group.traverse(o => { if (o.isMesh && o.material) { o.material = o.material.clone(); if (tint) o.material.color.lerp(tint, 0.55); if (spec.opacity) { o.material.transparent = true; o.material.opacity = spec.opacity; } } });
+      c.ownMaterials = [];
+      c.group.traverse(o => { if (o.isMesh && o.material) { o.material = o.material.clone(); c.ownMaterials.push(o.material); if (tint) o.material.color.lerp(tint, 0.55); if (spec.opacity) { o.material.transparent = true; o.material.opacity = spec.opacity; } } });
     }
     return c;
   }
@@ -222,7 +227,12 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
         const b = a.body, x = b?.isTabard && !a.formBody ? b._extra : null;
         if (x?.clipFor('standUp') && b.clip === 'fall') { b.play('standUp', 0.12); x.setCurrentRate(1.4); a.clip = 'standUp'; a.once = 'standUp'; a.onceUntil = performance.now() + 1000 * x.duration('standUp') / 1.4; }
       },
-      dispose() { scene.remove(root); if (a.body?.isTabard) { tabardsLive--; a.body.guestModel?.dispose(); a.body.dispose?.(); } },
+      dispose() {
+        scene.remove(root);
+        if (a.body?.isTabard) { tabardsLive--; a.body.guestModel?.dispose(); a.body.dispose?.(); } else freeBody(a.body);
+        freeBody(a.mountBody); freeBody(a.formBody);   // (C4: monsters', mounts' and forms' clones were never freed)
+        a.disposed = true;
+      },
     };
     a.isMe = me; a.bornAt = performance.now();
     a.swingTell = s => A.swingHook?.(a, { tell: s });     // a monster's tell: its slash falls as the tell ends
@@ -253,10 +263,10 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
           if (lib) { c = await createLibraryBody(lib).catch(e => { console.warn('library body', lib.model, e); return null; }); if (c) a.height = lib.height; }
         }
         if (!c) c = await falBody(spec);
-        if (!actors.has(a.id)) return;
+        if (!actors.has(a.id) || a.disposed) { freeBody(c); return; }
         if (!c.isLibrary) await Promise.race([armBody(c, spec), new Promise(res => setTimeout(res, 3000))]);
         await warmed(c.group);
-        if (!actors.has(a.id)) return;
+        if (!actors.has(a.id) || a.disposed) { freeBody(c); return; }
         a.body = c;
         if (a.standin) { a.root.remove(a.standin); a.standin = null; }
         a.root.add(c.group);
@@ -355,7 +365,7 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
     const fk = info.body || null;
     if (fk !== a.formKey) {
       a.formKey = fk;
-      if (a.formBody) { a.root.remove(a.formBody.group); a.formBody = null; }
+      if (a.formBody) { a.root.remove(a.formBody.group); freeBody(a.formBody); a.formBody = null; }
       if (a.body?.group) a.body.group.visible = !fk;
       if (fk) {
         const spec = FORM_BODY[fk] || bodyFor(art, fk);

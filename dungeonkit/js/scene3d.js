@@ -21,9 +21,11 @@ import { loadHouseKit, addParts } from '../../housekit/js/build.js';
 import { CODE, TILE, regionMap, heightAt, tileOf, noise2, hashText, rngOf } from './grid.js';
 import { propParts, place } from './props.js';
 import { loadDungeonArt, instancePieces, PIECE_OF, chestPiece, TELL_PIECE } from './art.js';
-import { glowMaterials, paintGlow, tickGlow } from './glowpaint.js';
+import { glowMaterials, paintGlow, tickGlow, bakeStone } from './glowpaint.js';
 
 export const CUT = 3.2;
+// a trap tell's own light (added to the fire baked at it): the fire jet's embers, the rest a faint pale light
+const TELL_GLOW = { 'fire-jet': [0.75, 0.3, 0.07], 'gas-vent': [0.25, 0.4, 0.12], any: [0.28, 0.26, 0.22] };
 // Biome Kit pieces: the size wanted (metres, along the kind's own measure)
 const BIOME_SIZE = {
   bone_scatter: 1, beast_skull: 0.7, ribcage: 1.6, scree_patch: 2.6, rock_cluster: 2.2, mossy_boulder: 2.4, rock_spire: 3.4,
@@ -38,6 +40,7 @@ export async function buildDungeonScene(plan, { quality = 'medium', roof = false
   const bake = { value: 1 };
   const shellMat = art.shellMaterial(bake), pieceMat = art.pieceMaterial(bake), glowMats = glowMaterials(art, bake);
   const disposables = [shellMat, pieceMat, glowMats.fungus, glowMats.crystal];
+  const stoneCopies = new Map();
   const stats = { triangles: 0, meshes: 0, pieces: 0, props: 0, glowing: 0, lights: 0, buildMs: 0 };
   const grid = plan.grid, { cols, rows } = grid;
   const region = grid.region instanceof Int16Array ? grid.region : regionMap(grid);
@@ -252,7 +255,9 @@ export async function buildDungeonScene(plan, { quality = 'medium', roof = false
       L(levelAt(item.at[0], item.at[2])).lower.push(...place(propParts(item.kind, { look, rng: rngOf(hashText(item.id)), tier: item.tier, S: hk.S, cloth }), item.at, item.facing ?? 0));
   }
   // every trap shows itself (lessons rule 39): its tell as a painted piece on the trap's spot
-  for (const h of plan.hazards ?? []) if (!h.pit && TELL_PIECE[h.kind]) piece(TELL_PIECE[h.kind], h.at, h.facing ?? 0, { lightY: 0.3 });
+  // (Far Wilds C4: a tell in an unlit corridor stood as a black lump — "a dark unpainted rock" — every tell now carries a
+  // little light of its own, the fire jet's embers glowing, so it reads as the warning it is (lessons rule 39))
+  for (const h of plan.hazards ?? []) if (!h.pit && TELL_PIECE[h.kind]) piece(TELL_PIECE[h.kind], h.at, h.facing ?? 0, { lightY: 0.3, glow: TELL_GLOW[h.kind] || TELL_GLOW.any });
   for (const light of (plan.lights ?? []).filter(l => l.kind === 'torch')) piece('torch', light.at, light.facing ?? 0, { lightY: 0 });
 
   // ------------------------------------------------------------ the geometry, baked
@@ -298,6 +303,9 @@ export async function buildDungeonScene(plan, { quality = 'medium', roof = false
       built.group.userData.kind = 'biome';
       // S6: fungus and crystals painted for the dark (dungeon materials: painted colour, glow, the baked fire)
       stats.glowing += paintGlow(built.group, { materials: glowMats, bakeAt: baker.at, palettes: style.glow }).count;
+      // (Far Wilds C4: rocks, scree, bones and columns take the fire too — they stood dark and flat beside the painted stone)
+      const sb = bakeStone(built.group, { bake, bakeAt: baker.at, copies: stoneCopies });
+      stats.baked = (stats.baked || 0) + sb.count; disposables.push(...sb.materials);
       group.add(built.group); rec.biome = built.group;
       disposables.push(built);
       stats.props += built.stats.props;

@@ -59,7 +59,7 @@ export async function createDungeons({ app, P, W }) {
     const g = new THREE.Group(); g.name = `entrance ${s.id}`;
     const y = W.ground(s.x, s.z);
     g.position.set(s.x, y - 0.2, s.z); g.rotation.y = s.facing;
-    const pieceMat = art.pieceMaterial({ value: 0 });
+    const pieceMat = entPieceMat ||= art.pieceMaterial({ value: 0 });   // (C4: one for every entrance, was one each)
     const pieces = [];
     if (s.entrance === 'cave') {
       if (caveGeo) { const m = new THREE.Mesh(caveGeo, pieceMat); m.scale.setScalar(1.25); m.rotation.y = Math.PI; g.add(m); }
@@ -81,16 +81,23 @@ export async function createDungeons({ app, P, W }) {
     if (pieces.length && art.instancePieces) g.add(art.instancePieces(art, pieces, pieceMat));
     // a soft column of light over it (seen from afar, like the artifacts' beams but warm and low)
     const beam = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 2, 70, 16, 1, true), beamM); beam.position.set(0, 41, -2); beam.name = 'beam'; g.add(beam); g.userData.beam = beam;
-    g.traverse(o => { if (o.isMesh) o.frustumCulled = true; });
+    // C4: what this entrance made for itself (its stones, its piece copies) is freed when it is put away (dropMark);
+    // the cave mouth's shape is shared
+    g.userData.own = [];
+    g.traverse(o => { if (o.isMesh) { o.frustumCulled = true; if (o.geometry !== caveGeo) g.userData.own.push(o.geometry); } });
     scene.add(g);
     return g;
   }
   await loadArt().catch(e => console.warn('[farwilds] dungeon art', e?.message || e));
-  let slowT = 0;
+  let slowT = 0, entPieceMat = null;
+  /** C4 (long sessions): an entrance far behind you is put away — its meshes freed — and made again if you come back
+   *  (the marks used to pile up: one more for every entrance ever passed) */
+  function dropMark(id) { const m = marks.get(id); if (!m) return; m.removeFromParent(); for (const g of m.userData.own || []) g.dispose(); m.traverse(o => { if (o.isInstancedMesh) o.dispose(); }); marks.delete(id); }
   function showEntrances(x, z) {
     for (const s of sites) {
-      const near = Math.hypot(s.x - x, s.z - z) < 900;
+      const d = Math.hypot(s.x - x, s.z - z), near = d < 900;
       if (near && !marks.has(s.id) && art) marks.set(s.id, entranceMesh(s));
+      else if (d > 1400 && marks.has(s.id) && !inside) dropMark(s.id);
       const m = marks.get(s.id); if (m) m.visible = near && !inside;
     }
   }
@@ -212,6 +219,9 @@ export async function createDungeons({ app, P, W }) {
     st.opened = [...built.opened];
     scene.remove(built.group);
     try { built.S3.dispose?.(); } catch { /* drawing only */ }
+    // C4 (long sessions): the opened chests' copies and their cut shapes were kept after leaving (one set per dungeon)
+    built.group.traverse(o => { if (o.userData?.opened) o.geometry?.dispose(); });
+    for (const g of openGeo.values()) g.dispose(); openGeo.clear();
     for (const l of built.lights) scene.remove(l);
     if (built.heroLight) scene.remove(built.heroLight);
     for (const t of built.traps) t.h?.stop?.();
@@ -500,7 +510,7 @@ export async function createDungeons({ app, P, W }) {
     returnAt: () => (inside ? doorOf(inside.site) : null),
     get inside() { return inside; },
     /** Warm the entrance shaders behind the loading screen. */
-    async warm() { if (!art) return; const s = sites[0]; if (!s) return; const g = entranceMesh({ ...s, id: 'warm', x: P.hero.x, z: P.hero.z }); try { await W.ov.warm(g, { hidden: true }); } catch { /* a warm-up only */ } scene.remove(g); },
+    async warm() { if (!art) return; const s = sites[0]; if (!s) return; const g = entranceMesh({ ...s, id: 'warm', x: P.hero.x, z: P.hero.z }); try { await W.ov.warm(g, { hidden: true }); } catch { /* a warm-up only */ } marks.set('warm', g); dropMark('warm'); },
     /** F4: this dungeon's packs (id, kind, home, patrol route, ambush trigger) — the look and the map read them */
     packs: () => (built ? built.Dg.encounters.packs.map(p => ({ id: p.id, kind: p.kind, home: p.home, patrol: p.patrol || null, ambush: p.ambush || null })) : []),
     state: () => ({ sites: sites.map(s => ({ id: s.id, name: s.name, ring: s.ring, theme: s.theme, entrance: s.entrance, level: s.level, x: Math.round(s.x), z: Math.round(s.z) })), inside: inside ? { ...inside, site: undefined } : null,

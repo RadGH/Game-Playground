@@ -31,6 +31,7 @@ import { createWorld } from './world.js';
 import { createHazard } from './hazard.js';
 import { createFronts } from './corruption.js';
 import { createSeasons, openSeason } from './seasons.js';
+import { createEvents } from './events.js';
 import { wardCount } from '../rules/hazards.js';
 import { createBoards } from './boards.js';
 import { startPlay } from './play.js';
@@ -95,7 +96,12 @@ const PROFILE_KEY = 'farwilds.profile';
 
 // ------------------------------------------------------------------ the shared pieces
 const windows = createWindows({ closeIcon: '×' });
-const toasts = createToasts({ max: 3 });
+// C4: one corner feed owns the corner (css .fw-feed): the achievement card, the leaderboard's join card, the messages,
+// stacked in one column in that order — never one over another
+const feed = Object.assign(document.createElement('div'), { className: 'fw-feed' });
+feed.innerHTML = '<div class="fw-feed-ach" data-feed-ach></div><div class="fw-feed-lb" data-feed-lb></div><div class="fw-feed-msg" data-feed-msg></div>';
+document.body.append(feed);
+const toasts = createToasts({ max: 3, host: feed.querySelector('[data-feed-msg]') });
 const news = createWhatsNew({ url: url('../../data/changelog.json'), key: 'farwilds', title: "What's new" });
 const credits = createCredits({ game: 'farwilds', made: 'Far Wilds by Radley Sustaire, built with Claude. Classes, spells, talents, monsters and items from Oathwild; the land from the Realm Kit, Biome Kit, Tree Kit and Water Kit; spell looks from the Spell Kit; people from Tabard.' });
 const B = createBindings({ game: 'farwilds', actions: PLAY_KEYS });
@@ -108,7 +114,7 @@ addEventListener('pointerdown', wakeSound, { passive: true }); addEventListener(
 
 const app = {
   profile: cleanProfile(store.get(PROFILE_KEY, null)),
-  rules, D, T, art, settings, windows, phone, quality, B, mode: 'boot', play: null, world: null, char: null, seed: 1, paused: false, lag: null,
+  rules, D, T, art, settings, windows, phone, feed, quality, B, mode: 'boot', play: null, world: null, char: null, seed: 1, paused: false, lag: null,
   toast(text, kind = '', ms) { toasts(text, kind, ms); },
   sfx(id, o) { if (settings.sound) sfx?.cue?.(id, o); },
   cue(id, o) { if (settings.sound) sfx?.cue?.(id, o); },
@@ -341,6 +347,7 @@ async function enter(char, s) {
     app.hazard = createHazard({ app });       // C1: the outer rings' trouble (thirst, heat, dread)
     app.fronts = createFronts({ app, P, W });  // C2: corruption fronts (and the land's recoloured zones)
     app.seasons = createSeasons({ app, P, W }); // C2: the month's season (modifiers, its monsters, its hunt, its reward track)
+    app.events = createEvents({ app, P, W });   // C4: rare world events (fallen stars, wandering champions)
     P.gather = createGathering({ app, P, W }); mark('home+gather');
     say('Turning the sky', 0.86);
     app.sky = createSky({ app, W });
@@ -381,6 +388,7 @@ app.closeMap = () => toggleMap(false);
 const achCtx = () => ({ allTowns: app.town?.towns.length || 6 });
 const className = c => rules.data.classes.classes[c]?.name || c;
 /** Anything earned since the last look: its banner, and what it opens. */
+app.checkAch = () => checkAch();
 function checkAch() {
   for (const a of checkAchievements(D, app.profile, achCtx())) {
     const opens = Object.entries(D.unlocks.classes).filter(([c, u]) => u.by.some(b => b.achievement === a.id)).map(([c]) => c);
@@ -398,6 +406,7 @@ app.onKill = ({ def, id, unit, level }) => {
   app.play?.gather?.onKill(unit);
   app.fronts?.onKill(unit);
   app.seasons?.onKill(unit, level);
+  app.events?.onKill(unit);
   const spec = app.town?.specialDown(id) || (unit?.fwSpecial ? { kind: unit.fwSpecial, job: unit.fwKey } : null);
   if (spec?.kind === 'dragon') { deeds.dragons++; app.boards?.note('dragons', deeds.dragons, true); bump(app.profile, D.wilds.dragon.stat || 'dragons'); if (spec.key !== 'dragon') bump(app.profile, 'oldDragons'); app.toast(`${(spec.name || D.wilds.dragon.name).split(',')[0]} falls!`, 'good', 3600); }
   // F3: elites, the night
@@ -547,7 +556,7 @@ function frame(now) {
       app.play.frame(fdt);
       if (!app.dungeons?.inside) { app.town?.update(fdt); f1Tick(fdt); app.dungeons?.frame(fdt); app.homestead?.frame(fdt); }
       app.hazard?.frame(fdt);
-      app.fronts?.frame(fdt); app.seasons?.frame(fdt);
+      app.fronts?.frame(fdt); app.seasons?.frame(fdt); app.events?.frame(fdt);
     }
     if (app.sky && !mapOpen) app.sky.frame(fdt, app.play.hero, app.paused);
     app.lag?.mid();

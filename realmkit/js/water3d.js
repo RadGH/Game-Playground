@@ -118,7 +118,7 @@ ${SUN_SHADOW_PARS}
 ${AIR_GLSL}
 ${SKY_GLSL}
 ${SUN_SHADOW_FNS}
-uniform sampler2D tWsN; uniform float uWsTime; uniform float uWsVar;
+uniform sampler2D tWsN; uniform float uWsTime; uniform float uWsVar; uniform float uWsBody;
 vec3 wsSky(vec3 d) { return skyAt(d); }
 ${WATER_SURFACE_GLSL}
 varying vec3 vRel; varying vec3 vWorld; varying float vDepth;
@@ -144,9 +144,9 @@ void main() {
   I.sunDir = uSunDir; I.sunCol = uSunCol; I.skyCol = uSkyCol;
   I.shade = sunShadow(vWorld, vec3(0.0, 1.0, 0.0));     // S7: trees, cliffs and the traveller shade the water too (js/shadows.js maps)
 #ifdef RIBBON
-  I.flow = vFlow; I.swell = 0.0; I.shallow = vShallow; I.deep = vDeep; I.info = vInfo; I.white = vWhite;
+  I.flow = vFlow; I.swell = 0.0; I.shallow = vShallow * uWsBody; I.deep = vDeep * uWsBody; I.info = vInfo; I.white = vWhite;
 #else
-  I.flow = vec2(0.0); I.swell = vSwell; I.shallow = vSh; I.deep = vDp; I.info = vIn; I.white = 0.0;
+  I.flow = vec2(0.0); I.swell = vSwell; I.shallow = vSh * uWsBody; I.deep = vDp * uWsBody; I.info = vIn; I.white = 0.0;
 #endif
   WsOut o = wsSurface(I);
   gl_FragColor = vec4(applyAir(o.col, vWorld), o.alpha);
@@ -503,6 +503,10 @@ export function createWater({ THREE, scene, realm, quality = 'medium', look }) {
     uHazeDensity: U.uHazeDensity, uHazeFall: U.uHazeFall, uZenith: U.uZenith, uHorizon: U.uHorizon,
     // W5: the sky's dusk, cover, night and flash, the moon, the valley fog; the rain (rings on the water)
     uSkyFx: U.uSkyFx, uMoonDir: U.uMoonDir, uMoonCol: U.uMoonCol, uSunClear: U.uSunClear, uFog: U.uFog, uWsRain: { value: 0 },
+    // (Far Wilds C4) how bright the water's own body is (its shallow / deep colours), 1 = the style's: a game with a strong
+    // sun (lit body = colour × (sky + sun)) washed its lakes out to a flat pale turquoise; it can bring the body down and
+    // keep the sky in it, the sun's glitter and the foam as they are
+    uWsBody: { value: 1 },
     // S7: the sun's shadow maps (js/shadows.js fills them when shadows are on: Medium / High)
     uShadowNear: U.uShadowNear, uShadowFar: U.uShadowFar, uShadowMatN: U.uShadowMatN, uShadowMatF: U.uShadowMatF, uShadowInfo: U.uShadowInfo,
   };
@@ -617,6 +621,8 @@ export function createWater({ THREE, scene, realm, quality = 'medium', look }) {
     update(camera, t) { shared.uWsTime.value = t; },
     /** W5: how hard it rains here (0..1): rings on the water near the camera. */
     setRain(v) { shared.uWsRain.value = v; },
+    /** (Far Wilds C4) the water body's brightness (0.3..1.5, 1 = the style's colours); the sky, glitter and foam stay. */
+    setBody(k) { shared.uWsBody.value = Math.max(0.3, Math.min(1.5, Number(k) || 1)); },
     stats() { return { ribbons: pieces.length, ribbonVerts, falls: fl.length, buildMs, build: this.lastBuild }; },
   };
 }

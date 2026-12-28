@@ -1,6 +1,24 @@
 {
   "entries": [
     {
+      "id": "2026-12-28-long-play-and-stars",
+      "date": "2026-12-28",
+      "title": "Long sessions stay smooth, tidy messages, and fallen stars",
+      "items": [
+        "Long play sessions no longer slow down: the game used to keep bits of every dungeon, monster and far-off place you had visited, so each dungeon made the next hour a little slower. Now the frame stays as quick after ten dungeons as when you started.",
+        "The corner map and the big map now turn the right way: turn right and the arrow turns right, pointing where you face (north and south were swapped).",
+        "The talent screen no longer says \"-1 points to spend\": the four spells your class starts with are given free, so they never eat your talent points.",
+        "Messages in the top-right corner stack in one neat column: an achievement, the leaderboard question and your messages never sit on top of each other any more.",
+        "Damage numbers and words over a fight no longer pile up: each monster (and you) gets a tidy stack, the same word again counts up (\"Dodged ×3\"), and the words are smaller on a phone. \"Finisher!\" now shows over your hero instead of the middle of the screen.",
+        "Loot you leave on the ground fades after a while (plain pieces after 5 minutes, magic and better after 15), so forgotten piles do not build up.",
+        "Lakes in the Greenfold look like lakes again: clear, blue-green and deep blue in the middle, instead of a flat, pale turquoise.",
+        "Thornmere Lodge's timber halls are warm wood again instead of dark red, its fire traps glow so you can see them, and rocks and bones in every dungeon catch the torchlight.",
+        "New: fallen stars. Some days a star comes down somewhere in the rings: a glowing crater guarded by the land's monsters (one of them an elite). Beat them and take the star's stone for a rich cache and crystals.",
+        "New: wandering champions. Some days a named champion, far stronger than anything around it, walks a long road through a ring. Find it on the map and bring it down for a cache of its own.",
+        "Four new achievements for the stars and the champions."
+      ]
+    },
+    {
       "id": "2026-12-28-shadows-and-speed",
       "date": "2026-12-28",
       "title": "Shadows you can see, a smoother phone, and a hunting lodge",

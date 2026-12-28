@@ -6,6 +6,9 @@
 //   ui.mountSettings(el)                                          the Settings part, inside the game's Settings window
 //   ui.openPrivacy()                                              Privacy & data
 //   ui.ask()                                                      show the prompt now (lb.submit calls it on the first held run)
+//   canShow: () => bool   the prompt waits until true (e.g. no window open, so it is not hidden behind one)
+//   hint: () => text      a small line on the prompt (e.g. for a controller in play, where menus are not walked:
+//                         "Controller: join any time from ☰ → Settings")
 //
 // The prompt is a small card in a corner (not a window, nothing behind it is blocked, no browser popup): "Join the
 // leaderboard?" with Join and Not now, and "What's shared". It is shown once per game on this device (lessons: no
@@ -25,9 +28,9 @@ export function loadKitCss(doc = globalThis.document) {
   const l = doc.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('../css/leaderboard.css', import.meta.url).href; l.dataset.lbCss = '1'; doc.head.append(l);
 }
 
-export function attachUi(lb, { windows, icon: gameIcon = null, toast = null, signIn = null, place = 'bottom-right', tick = null, host = null, promptDelay = 900 } = {}) {
+export function attachUi(lb, { windows, icon: gameIcon = null, hasIcon = null, toast = null, signIn = null, place = 'bottom-right', tick = null, host = null, promptDelay = 900, canShow = null, hint = null } = {}) {
   loadKitCss();
-  const icon = iconWith(gameIcon);
+  const icon = iconWith(gameIcon, hasIcon);
   const say = (text, kind) => { if (toast) toast(text, kind); };
   let promptEl = null;
 
@@ -79,6 +82,7 @@ export function attachUi(lb, { windows, icon: gameIcon = null, toast = null, sig
       el.className = `lb-prompt lb-at-${PLACES.includes(ui.place) ? ui.place : 'bottom-right'}`;
       el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Join the leaderboard');
       el.innerHTML = `<div class="lb-prompt-top">${icon('trophy', 22)}<div><b>Join the leaderboard?</b><span>Show your best runs with a name you pick. Nothing is shared unless you join.</span></div></div>
+        ${(h => (h ? `<p class="lb-prompt-hint">${esc(h)}</p>` : ''))(typeof hint === 'function' ? hint() : hint)}
         <div class="lb-prompt-btns"><button type="button" class="lb-link" data-lb-p="privacy">What's shared</button><span></span><button type="button" class="lb-mini" data-lb-p="no">Not now</button><button type="button" class="lb-mini lb-on" data-lb-p="join">${icon('check', 15)}Join</button></div>`;
       const close = () => { el.classList.add('lb-out'); setTimeout(() => el.remove(), 260); };
       el.addEventListener('click', async e => {
@@ -91,7 +95,8 @@ export function attachUi(lb, { windows, icon: gameIcon = null, toast = null, sig
         if (r.ok) { el.classList.add('lb-done'); el.querySelector('.lb-prompt-top span').textContent = r.sent ? `You're on it: ${r.sent === 1 ? 'your run went up' : `${r.sent} runs went up`}.` : "You're on it: your runs go up from now on."; el.querySelector('.lb-prompt-btns').remove(); setTimeout(close, 2600); ui.joined(r); }
         else el.querySelectorAll('button').forEach(x => { x.disabled = false; });
       });
-      setTimeout(() => { (host || document.body).append(el); requestAnimationFrame(() => el.classList.add('lb-in')); }, promptDelay);
+      const show = () => { if (canShow && !canShow()) { setTimeout(show, 500); return; } (host || document.body).append(el); requestAnimationFrame(() => el.classList.add('lb-in')); };
+      setTimeout(show, promptDelay);
       return el;
     },
     /** Take the prompt away (a run starts, the game leaves the result screen). The answer is not changed. */

@@ -22,6 +22,9 @@ import { openMenu, openSettings, openGraphics, openHelp } from './ui/menu.js';
 import { openHq, openMap, hqSig } from './ui/hqui.js';
 import { nextGoal } from './ui/goals.js';
 import { icon } from './ui/icons.js';
+import { openBoard, boardScore, keepBest, betterRun, wasOnBoard } from './ui/board.js';
+import { createLeaderboard } from '../../../leaderboardkit/js/kit.js';
+import { attachUi } from '../../../leaderboardkit/js/ui.js';
 import { createInput } from './input.js';
 import { createAudio } from './audio/audio.js';
 import { createSaves, exportText, importText, describeGame } from './save.js';
@@ -43,6 +46,12 @@ async function boot() {
   const [materials, pieces, upgrades] = await Promise.all([get('materials.json'), get('pieces.json'), get('upgrades.json')]);
   const data = app.data = { materials, pieces, upgrades };
   const T = app.tuning = await loadTuning(new URL('../data/tuning.json', import.meta.url), { game: 'dighaul' });
+  const spec = await get('tuning.json');
+  /** Played with changed tuning numbers (the ` panel)? Then runs stay on this device. */
+  app.tuned = () => Object.entries(spec).some(([k, e]) => !k.startsWith('_') && typeof e?.value === 'number' && T[k] !== e.value);
+  // the leaderboards (Leaderboard Kit, 12-28): nothing goes up until the player joins (the corner prompt after the first
+  // HQ stage, the board's Join, or Settings)
+  app.lb = createLeaderboard({ game: 'dighaul', gameName: 'Dig and Haul', legacy: wasOnBoard, better: betterRun });
   app.D = buildDefs(data);
   app.saves = createSaves(); app.settings = app.saves.settings();
   app.persist = () => app.saves.writeSettings(app.settings);
@@ -60,6 +69,9 @@ async function boot() {
   const rawToast = createToasts(), waiting = [];
   const toast = app.toast = (text, kind = '', ms) => { if (app.overlay && app.overlay()) { if (!waiting.some(w => w[0] === text)) waiting.push([text, kind, ms]); if (waiting.length > 4) waiting.shift(); } else rawToast(text, kind, ms); };
   const flushToasts = () => { if (waiting.length && !app.overlay()) { const w = waiting.shift(); rawToast(w[0], w[1], w[2]); } };
+  app.lbui = attachUi(app.lb, { windows, icon, toast: (t, k) => toast(t, k), host: document.getElementById('ui'), place: 'top-right', tick: () => audio.tick(),
+    // (in play the card sits just under the top bar, never over the credits or ☰)
+    canShow: () => { if (app.overlay() || document.querySelector('.dh-banner')) return false; document.documentElement.style.setProperty('--lb-prompt-top', `${Math.round((hud?.reserve().top || 0) + 10)}px`); return true; }, hint: () => (hud?.dev === 'pad' ? 'Controller: join any time from ☰ → Settings.' : '') });
   const news = createWhatsNew({ url: new URL('../data/changelog.json', import.meta.url), key: 'dighaul' });
   const credits = createCredits({ game: 'dighaul', made: 'Dig and Haul by Radley Sustaire, built with Claude. Every rock, lump, machine and building is painted in code; sound from the Sound Lab.' });
   const reporter = createReporter({ game: 'dighaul', context: () => ({ build: BUILD, mode: app.mode, state: eyeState(), settings: app.settings, quality: view.quality, lag: lag.summary() }) });
@@ -101,6 +113,18 @@ async function boot() {
 
   // ---- what happened in a step: the picture, the sound, the words
   let layerSeen = 0;
+  // ---- the leaderboards: a run goes up when HQ rises a stage and when the machine first reaches a deeper layer
+  let deepLayer = -1;
+  function boardRun(board, kind) {
+    const S = app.sim.S, sc = boardScore(S, kind); keepBest(board, sc);
+    if (app.tuned()) return;
+    app.lb.submit(board, { score: sc, version: BUILD }).then(r => { if (r.refused) console.warn('leaderboard:', r.message); }).catch(() => {});
+  }
+  function deepNews() {
+    const S = app.sim.S, li = S.stats.deepest ? app.D.layerAt(S.stats.deepest + G - 1) : 0;
+    if (deepLayer < 0) { deepLayer = li; return; }
+    if (li > deepLayer) { deepLayer = li; boardRun('deepest', 'deep'); }
+  }
   function onEvents(evs) {
     if (!evs.length) return;
     view.events(evs); audio.events(evs, app.D);
@@ -129,7 +153,7 @@ async function boot() {
       case 'deliver': if (S.stats.delivered === 1) once('firsthome', 'The first lump is home. Keep the line fed: every lump pays.', 'good', 6000); break;
       case 'upgraded': { const l = D.line[e.key]; toast(`${l.name}: ${l.text.replace(/\{[vn]\}/g, fmt(K.shown(e.key), { decimals: 1 }))}`, 'good', 4200); break; }
       case 'newhead': once('heads', `A new drill head. ${dev === 'touch' ? 'The head button' : dev === 'pad' ? 'X' : 'Q'} swaps heads.`, 'good', 6000); break;
-      case 'hq': { const st = D.hq[e.level - 1]; banner(st.name, e.done ? 'HQ is complete. The deep is yours.' : st.text); break; }
+      case 'hq': { const st = D.hq[e.level - 1]; banner(st.name, e.done ? 'HQ is complete. The deep is yours.' : st.text); boardRun(`stage-${e.level}`, 'stage'); boardRun('deepest', 'deep'); break; }
       case 'wreck': once('wreck', 'The blast wrecked a piece of the rig. Nothing comes back for it.', 'bad', 5000); break;
       case 'recall': toast(e.fee ? `Winched home for ${fmt(e.fee)} credits.` : 'Winched home.', '', 3000); break;
       default: break;
@@ -188,6 +212,7 @@ async function boot() {
       case 'menu': if (d.from === 'key' && app.overlay()) return false; if (windows.count()) { windows.closeAll(); return true; } if (document.querySelector(SHARED_DIALOGS)) return false; audio.tick(); openMenu(app); return true;
       case 'help': return openHelp(app);
       case 'settings': return openSettings(app);
+      case 'board': windows.find('menu')?.close(); audio.tick(); return openBoard(app, d.board || null);
       case 'graphics': return openGraphics(app);
       case 'news': return news.open();
       case 'credits': return credits.open();
@@ -195,7 +220,7 @@ async function boot() {
       case 'lag': return openLagReport({ reporter, lag, open: windows.open, renderer: null, settings: { ...app.settings, qualityNow: view.quality, canvas: `${canvas.width}x${canvas.height}`, zoom: Math.round(view.cam.zoom) }, frameCap: app.settings.fps, extra: () => ({ draws: view.draws, particles: view.parts.length, lumps: app.sim.S.lumps, pieces: app.sim.S.objs.size }) });
       case 'continue': audio.tick(); app.go('play'); return true;
       case 'newgame': {
-        const fresh = () => { app.saves.clearGame(); layerSeen = 0; startSim(null, d.seed ?? null); app.go('play'); saveGame(); };   // (d.seed: a test asks for a known claim)
+        const fresh = () => { app.saves.clearGame(); layerSeen = 0; deepLayer = -1; startSim(null, d.seed ?? null); app.go('play'); saveGame(); };   // (d.seed: a test asks for a known claim)
         if (!app.saves.game()) { audio.tick(); fresh(); return true; }
         return ask({ title: 'Start a new claim?', text: 'The claim you have now is replaced. Save it to a file first (☰, Save to a file) if you want to keep it.', ok: 'Start again', cancel: 'Keep my claim', danger: true }).then(y => { if (y) fresh(); });
       }
@@ -245,7 +270,7 @@ async function boot() {
   app.loadText = async text => {
     const g = importText(text); if (!g) { tell({ title: 'That file is not a claim', text: 'Pick a file saved from Dig and Haul (☰, Save to a file).' }); return false; }
     const y = !app.saves.game() || await ask({ title: 'Load this claim?', text: 'It replaces the claim on this device.', ok: 'Load it', cancel: 'Cancel', danger: true }); if (!y) return false;
-    try { layerSeen = 0; startSim(g); saveGame(); app.go('play'); toast('Claim loaded', 'good'); return true; } catch (err) { console.error(err); startSim(app.saves.game()); tell({ title: 'That file could not be loaded', text: 'It may be from a newer version of the game.' }); return false; }
+    try { layerSeen = 0; deepLayer = -1; startSim(g); saveGame(); app.go('play'); toast('Claim loaded', 'good'); return true; } catch (err) { console.error(err); startSim(app.saves.game()); tell({ title: 'That file could not be loaded', text: 'It may be from a newer version of the game.' }); return false; }
   };
   addEventListener('pointerdown', () => audio.unlock(), true);
   createPadNav({ layers: `${SHARED_LAYERS}, .uk-win`, busy: () => inPlay(), back: () => { const w = windows.top(); if (w) { w.close(); return true; } return false; } });
@@ -272,7 +297,7 @@ async function boot() {
       while (acc >= DT && n < 5) { onEvents(sim.step()); acc -= DT; n++; }
       if (n === 5) acc = 0;
       hud.update();
-      if (now - uiAt > 200) { uiAt = now; hud.tray(); hud.card(); const w = windows.find('hq'); if (w) { const s = hqSig(app); if (s !== w.sig) { if (w.sig != null) w.render(); w.sig = s; } } showBanner(); flushToasts(); layerNews(); const m = sim.S.m; audio.bed(app.D.layerAt(Math.max(G, m.y)), m.y >= G + 2, true); }
+      if (now - uiAt > 200) { uiAt = now; hud.tray(); hud.card(); const w = windows.find('hq'); if (w) { const s = hqSig(app); if (s !== w.sig) { if (w.sig != null) w.render(); w.sig = s; } } showBanner(); flushToasts(); layerNews(); deepNews(); const m = sim.S.m; audio.bed(app.D.layerAt(Math.max(G, m.y)), m.y >= G + 2, true); }
       if (now - saveAt > 20000) { saveAt = now; if (app.dirty) saveGame(); }
     } else if (now - uiAt > 500) { uiAt = now; audio.bed(0, false, false); }
     lag.mid();

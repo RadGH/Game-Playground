@@ -92,7 +92,9 @@ export function openSettings(app) {
         <section class="gf-set"><h3>Graphics</h3><p class="uk-dim">${NAMES.quality[s.quality]}${s.quality === 'auto' ? `: ${NAMES.quality[q]} on this device` : ''}. ${s.quality === 'custom' ? 'Your own switches.' : QUALITY_NOTES[q]}</p><button type="button" class="uk-btn" data-gfx>Graphics settings</button></section>
         <section class="gf-set"><h3>Camera shake</h3>${seg('shake', [false, true])}</section>
         <section class="gf-set"><h3>Slow-motion replay after a job</h3>${seg('replay', [false, true])}</section>
+        <section class="gf-set" data-lbset></section>
         <section class="gf-set gf-set-end"><button type="button" class="uk-btn uk-ghost" data-clear>Clear progress</button></section>`;
+      app.lbui?.mountSettings(body.querySelector('[data-lbset]'));        // the leaderboard: join / leave, name, remove my scores (Leaderboard Kit)
       body.onclick = e => {
         if (e.target.closest('[data-gfx]')) { openGraphics(app); return; }
         const b = e.target.closest('[data-set]');

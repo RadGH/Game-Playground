@@ -5,6 +5,10 @@
 **Next:** deploy rgs-api (R1 rule; migration 009 if not yet) and publish; a person plays R1 (is the swing after a trolley stop fun or fiddly? are 60 pieces too long a run?); a real-phone frame check with a 50-piece tower (emulated: see R1 below); a person plays it (difficulty is a guess: see "Guessed" below); a check of a board run by replaying its drop log on the server (the log is stored for that); a real iPhone look.
 **Parked:** cloud saves (the shared account is used for the leaderboard only); replaying other players' runs (the drop logs make it possible later); a controller test with a real pad (the pad code is wired, tested only with the keyboard and touch).
 
+## Leaderboard Kit (2026-12-28, helper B of Dig and Haul R1)
+
+The board screen, joining and Settings come from `leaderboardkit/` now (owner 12-28: "an out of the way popup asks if you want to enroll in leaderboard with an accept button to opt in"). Nothing is sent until the player joins (the corner prompt after a finished run, Join on the board, or Settings); runs wait on the device and go up on joining. Players who were on the boards before (a finished board run on this device and a name or an account) count as joined. `js/ui/board.js` is now the game's part of the kit's screen (switcher, measures, columns, This device; `wasOnBoard` for players from before); Settings has the kit's part (`[data-lbset]`). Fonts are served from `shared/fonts/barlow.css` instead of Google Fonts. Needs rads-game-server `POST /api/boards/forget` (3c9fea4) deployed for Remove my scores. Checked: `node leaderboardkit/tests/games-look.mjs --only towercity` (desktop + phone, 9 checks each).
+
 A game from the owner's request of 2026-12-26 (word for word in `agent/towercity-checklist.md` and [docs/PLAN.md](docs/PLAN.md)).
 
 ## How it plays

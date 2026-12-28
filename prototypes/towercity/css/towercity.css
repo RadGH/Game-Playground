@@ -168,6 +168,8 @@ body.ll-nohints kbd, body[data-device="touch"] kbd { display: none; }
 .ll-pic { flex: none; }
 .ll-pieces li .ll-pic { width: 46px; }
 .ll-h3 { margin: 8px 0 0; font: 700 18px var(--uk-head); }
+/* the leaderboard (Leaderboard Kit, 2026-12-28) in Tower City's colours */
+:root { --lb-accent: var(--ll-accent); --lb-accent-ink: #1d1200; --lb-head: 'Barlow Condensed', 'Barlow', sans-serif; }
 .ll-board .uk-win-body { gap: 10px; }
 .ll-bpick { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ll-bpick > div { flex: 1; min-width: 120px; display: flex; flex-direction: column; }

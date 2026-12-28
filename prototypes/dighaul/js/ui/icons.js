@@ -1,6 +1,7 @@
 // Dig and Haul: the small line icons of the interface (one style: 2 px round strokes). Things in the game itself
 // (lumps, rig pieces, the machine) are shown by their own painted pictures, never by these.
 const P = {
+  trophy: '<path d="M8 4h8v5a4 4 0 01-8 0zM8 6H4.5a3.5 3.5 0 003.8 4.2M16 6h3.5a3.5 3.5 0 01-3.8 4.2M12 13v4M8.5 20h7M9.5 17h5v3h-5z"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   coin: '<circle cx="12" cy="12" r="8"/><path d="M12 7.5v9M9.5 9.5h4a1.6 1.6 0 010 3.2h-3a1.6 1.6 0 000 3.2h4"/>',
   depth: '<path d="M12 3v15M6.5 12.5L12 18l5.5-5.5M5 21h14"/>',

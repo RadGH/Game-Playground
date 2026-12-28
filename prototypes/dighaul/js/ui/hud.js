@@ -34,6 +34,7 @@ export function createHud(app) {
       </div>
       <div class="dh-title-row">
         <button type="button" data-act="help">${icon('help', 18)}<span>How to play</span></button>
+        <button type="button" data-act="board">${icon('trophy', 18)}<span>Leaderboards</span></button>
         <button type="button" data-act="settings">${icon('settings', 18)}<span>Settings</span></button>
         <button type="button" data-act="news">${icon('news', 18)}<span>What's new</span><i class="dh-dot" data-newsdot hidden></i></button>
         <button type="button" data-act="credits">${icon('credits', 18)}<span>Credits</span></button>

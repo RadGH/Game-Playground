@@ -24,9 +24,10 @@ import { createSimLink } from './simlink.js';
 import { createInput } from './input.js';
 import { createScreens } from './ui/screens.js';
 import { openMenu, openSettings, openHelp, openSites } from './ui/menu.js';
-import { icon } from './ui/icons.js';
-import { openBoard, askName } from './ui/board.js';
-import { createBoard } from '../../../shared/rgs-board.js';
+import { icon, hasIcon } from './ui/icons.js';
+import { openBoard, wasOnBoard } from './ui/board.js';
+import { createLeaderboard } from '../../../leaderboardkit/js/kit.js';
+import { attachUi } from '../../../leaderboardkit/js/ui.js';
 import { scoreRun, offSite, levelHash } from './rules/score.js';
 
 const BUILD = 'r6';
@@ -61,7 +62,10 @@ async function boot() {
   if (!VEHICLES_ON) book.jobs = book.jobs.filter(j => !j.machinesOnly).map(j => (j.site.vehicles ? { ...j, site: { ...j.site, vehicles: undefined } } : j));
   app.jobs = book.jobs; app.sandboxSites = (book.sandbox || []).map(j => (VEHICLES_ON || !j.site.vehicles ? j : { ...j, site: { ...j.site, vehicles: undefined } })); app.chapters = book.chapters || [{ id: 'first', name: 'Jobs', blurb: '', art: book.jobs[0].id }]; app.acts = book.acts || {}; app.chapter = null; app.tools = tools; app.tuning = T;
   app.saves = createSaves(); app.save = app.saves.load(); app.settings = app.save.settings;
-  app.board = createBoard({ game: 'girderfall' });                   // R4: the online leaderboard (shared/rgs-board.js)
+  // R4: the online leaderboard; since 12-28 on the Leaderboard Kit: nothing goes up until the player joins (players who
+  // were on the boards before count as joined)
+  app.lb = createLeaderboard({ game: 'girderfall', gameName: 'Girderfall', legacy: o => wasOnBoard(app, o) });
+  app.board = app.lb.board;
   app.persist = () => app.saves.write(app.save);
   app.nextJob = () => nextJob(app.jobs, app.save);
 
@@ -74,6 +78,7 @@ async function boot() {
   const audio = app.audio = createAudio({ volume: app.save.settings.sound });
   const windows = app.windows = createWindows({ closeIcon: '×' });
   const toast = app.toast = createToasts();
+  app.lbui = attachUi(app.lb, { windows, icon, hasIcon, toast, host: document.getElementById('ui'), place: 'top-right', tick: () => audio.tick() });
   const news = createWhatsNew({ url: new URL('../data/changelog.json', import.meta.url), key: 'girderfall' });
   const credits = createCredits({ game: 'girderfall', made: 'Girderfall by Radley Sustaire, built with Claude. Every building, texture and sound is made by code. Physics by Jolt Physics, drawn with three.js.', sounds: false });
   const reporter = createReporter({ game: 'girderfall', context: () => ({ build: BUILD, mode: app.mode, job: app.job?.level.id || null, sandbox: app.sandbox, spent: app.job?.kit.spent ?? 0, settings: app.save.settings, quality: view.quality, simMs: Math.round(app.simMs * 10) / 10, counts: app.counts || null, lag: lag.summary() }),
@@ -276,18 +281,16 @@ async function boot() {
   async function submitRun(J, again = false) {
     const res = J.result, id = J.level.id; if (!res.run) return;
     if (!again && !(res.best || []).length) return;
-    const r = await app.board.submit(id, { score: { stars: res.stars, spent: res.run.spent, points: res.points, time: res.time }, hash: levelHash(J.level), version: BUILD });
-    if (r.needName) {
-      const name = await askName(app, { now: app.board.name, why: r.reason === 'none' ? 'Your run can go on the online leaderboard. Pick the name it shows (3 to 20 letters or numbers, kept on this device).' : r.message });
-      if (name) return submitRun(J, true);
-      toast('Kept on this device: it goes on the leaderboard once you pick a name'); return;
-    }
+    // (the kit keeps it on the device until the player joins, asks once in a corner card, and asks for a name if needed)
+    const r = await app.lb.submit(id, { score: { stars: res.stars, spent: res.run.spent, points: res.points, time: res.time }, hash: levelHash(J.level), version: BUILD });
+    if (r.held) { res.board = { held: true }; if (app.job === J && J.result === res && !app.replaying) screens.resultBoard(res); return; }
+    if (r.kept || r.needName) { toast('Kept on this device: it goes on the leaderboard once you pick a name'); return; }
     if (r.sent || r.ok) {
       res.board = { ranks: r.ranks || {}, of: r.of || {}, improved: r.improved || {}, above: r.above || {} };
       if (app.job === J && J.result === res && !app.replaying) screens.resultBoard(res);
     } else if (r.queued) { res.board = { queued: true }; if (app.job === J && J.result === res) screens.resultBoard(res); }
     else if (r.refused) toast(r.message || 'The leaderboard did not take that run');
-    if (app.windows.find('board')) openBoard(app, id);
+    if (app.windows.find('lb-board')) openBoard(app, id);
   }
   app.openBoard = id => openBoard(app, id || app.job?.level?.id || app.save.last || app.jobs[0].id);
 

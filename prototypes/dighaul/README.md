@@ -1,11 +1,21 @@
 # Dig and Haul
 
-**Status:** R1 (2026-12-28, helper A): the owner's iPhone reports #336-#342 fixed, **not published yet** (the lead publishes). Building and driving are one mode (the stick stays over the build bar; a tap places while another finger drives; **Lay as I drive** lays ladders, lifts, belts, chutes, platforms or tubes along the machine's path); taking a piece down gives its whole price back; a drag that starts on a belt re-points every belt it crosses to the bar's way, free; Climbing rail is now **Ladder** (after the lift in the bar) and the deck is now the **Platform**, a floor across the top of its tile, flush with the ground; an info button on every piece in the bar; belts, chutes and tubes that end against a lift's side feed it at any height. 34 node tests; the R1 browser check passes on a phone-sized page (two-finger CDP touch) and desktop. R0 (2026-12-26) was live 12-27.
+**Status:** R1 (2026-12-28): **leaderboards** (helper B, on the Leaderboard Kit: HQ stage races and the deepest dig, joining by choice — see "Leaderboards" below) and, from helper A, the owner's iPhone reports #336-#342 fixed, **not published yet** (the lead publishes). Building and driving are one mode (the stick stays over the build bar; a tap places while another finger drives; **Lay as I drive** lays ladders, lifts, belts, chutes, platforms or tubes along the machine's path); taking a piece down gives its whole price back; a drag that starts on a belt re-points every belt it crosses to the bar's way, free; Climbing rail is now **Ladder** (after the lift in the bar) and the deck is now the **Platform**, a floor across the top of its tile, flush with the ground; an info button on every piece in the bar; belts, chutes and tubes that end against a lift's side feed it at any height. 34 node tests; the R1 browser check passes on a phone-sized page (two-finger CDP touch) and desktop. R0 (2026-12-26) was live 12-27.
 **Play:** http://localhost:8401/prototypes/dighaul/ on this PC (dev). LAN: http://192.168.1.111:8401/prototypes/dighaul/. Not live yet (the lead publishes).
-**Next:** the owner tries building while driving on the iPhone (is the stick above the bar comfortable, is Lay as I drive the quick way he wanted); the Leaderboard Kit wires in (helper B); a person plays the first hour and says where it drags; then balance of the deep layers from real play (a bot has played only the first two levels); frame time on a physical iPhone.
-**Parked:** underground streams that carry lumps away; a second machine or helpers; more than one save; cloud saves; a leaderboard (none built: fastest Crown station or fewest lumps lost would suit); a melody (there is a mood drone per layer, no tunes).
+**Next:** the owner tries building while driving on the iPhone (is the stick above the bar comfortable, is Lay as I drive the quick way he wanted); a person plays the first hour and says where it drags; then balance of the deep layers from real play (a bot has played only the first two levels); frame time on a physical iPhone.
+**Parked:** underground streams that carry lumps away; a second machine or helpers; more than one save; cloud saves; a melody (there is a mood drone per layer, no tunes).
 
 Plan and the reasons for every hauling rule: [docs/PLAN.md](docs/PLAN.md). Checklist and the research: `D:\playground\agent\dighaul-checklist.md`.
+
+## Leaderboards (2026-12-28, helper B)
+
+On `leaderboardkit/` (owner 12-28: "Add a leaderboard like we did for other recent games ... an out of the way popup asks if you want to enroll"). `js/ui/board.js`:
+- Boards `stage-2` … `stage-6`: the quickest play time (the claim's own ticks, so the title and a hidden tab don't count) to raise HQ to Depot … Crown station, ranked by **Fastest** or **Fewest lost** (lumps sunk, burnt or crushed so far). `deepest`: the deepest the machine has been, then the quickest.
+- A run goes up when HQ rises a stage (that stage's board and the deepest board) and when the machine first reaches a deeper layer. This device keeps its own bests (`dighaul.bests`) whatever the player chose.
+- Joining: the kit's corner card asks once, after the first HQ stage (it waits until no window or banner is up, and sits under the top bar in play); a controller in play sees "join any time from ☰ → Settings". Nothing is sent before joining. Played with changed tuning numbers: device only.
+- The board from the title (Leaderboards) and ☰; Settings has the kit's part. Fonts from `shared/fonts/barlow.css`.
+- Server rule `dighaul` (rads-game-server 916e825, not deployed): refuses impossible runs against the published HQ prices and materials (see its docs/API.md).
+- Checked: `node leaderboardkit/tests/games-look.mjs --only dighaul` (desktop + phone, 9 checks each); pictures `leaderboardkit/shots/games/dighaul-*`.
 
 ## Why this game exists
 

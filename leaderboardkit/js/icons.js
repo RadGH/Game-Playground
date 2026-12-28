@@ -24,8 +24,12 @@ export function kitIcon(name, size = 20) {
   const p = P[name] || P.info;
   return `<svg class="lb-ico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 }
-/** The game's icon when it has one by that name, else the kit's (a game's icon() that returns '' or an empty <svg> counts as missing). */
-export function iconWith(gameIcon) {
+/** The game's icon when it has one by that name, else the kit's (a game's icon() that returns '' or an empty <svg> counts
+ *  as missing). `has`: the game's list of names (an array) or test (name => bool), for an icon() that draws a stand-in
+ *  for unknown names. */
+export function iconWith(gameIcon, has = null) {
   if (!gameIcon) return kitIcon;
-  return (name, size) => { let s = ''; try { s = gameIcon(name, size) || ''; } catch { s = ''; } return s && !/<svg[^>]*>\s*<\/svg>\s*$/.test(s) ? s : kitIcon(name, size); };
+  const known = Array.isArray(has) ? n => has.includes(n) : typeof has === 'function' ? has : null;
+  return (name, size) => {
+    if (known && !known(name)) return kitIcon(name, size); let s = ''; try { s = gameIcon(name, size) || ''; } catch { s = ''; } return s && !/<svg[^>]*>\s*<\/svg>\s*$/.test(s) ? s : kitIcon(name, size); };
 }

@@ -2,6 +2,18 @@
   "game": "Dig and Haul",
   "entries": [
     {
+      "id": "r1-leaderboards",
+      "date": "2026-12-28",
+      "title": "Leaderboards: race to each HQ stage",
+      "items": [
+        "Online leaderboards: the quickest to raise HQ to each stage (Depot all the way to Crown station), the fewest lumps lost on the way, and the deepest dig. Times are your claim's own play time, so breaks don't count.",
+        "Joining is your choice. The first time HQ goes up a stage, a small card in the corner asks once: Join or Not now. Until you join nothing is sent, and your times wait on your device until you do.",
+        "Open the boards from the title or the ☰ menu: switch stages, Global or This device, Everyone or Verified only (signed-in players), and see who to beat next.",
+        "Settings has a Leaderboard part: switch it on or off, change your name, sign in, or Remove my scores. Privacy & data says in plain words what is shared.",
+        "Played with changed tuning numbers, your times stay on this device. The game's lettering now comes from this site instead of Google."
+      ]
+    },
+    {
       "id": "r1",
       "date": "2026-12-28",
       "title": "Build while you drive",

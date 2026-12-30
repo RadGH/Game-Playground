@@ -5,6 +5,15 @@ import { ACT2_PLAIN, ACT2_MACHINE, ACT2_BLAST } from './solutions-act2.mjs';    
 const low = (h, y = 2) => h[1] < y;
 
 export const SOLUTIONS = {
+  // ---- R7: glass
+  glasstower(g) { for (const c of g.parts('glass', (pc, h) => pc.tag === 'column' && low(h) && h[0] > 3)) g.place('charge', c); g.detonate(); },
+  glassrow(g) { for (const c of g.parts('g1', (pc, h) => pc.tag === 'column' && low(h))) if (c.home[0] > -13) g.place('charge', c); g.detonate(); },
+  'glass-hothouse'(g) { for (const b of ['h1', 'h2']) for (const c of g.parts(b, pc => pc.tag === 'column').sort((a, b2) => a.home[0] - b2.home[0])) if (g.kit.can('cannon').ok && still(g, c) && !g.verdict().goals.find(x => x.building === b).met) g.fire([c.home[0], 1.6, c.home[2]], [0, 0, b === 'h1' ? -1 : 1]); },
+  'glass-atrium'(g) { g.parts('atrium', (pc, h) => pc.tag === 'column' && low(h) && Math.abs(h[2]) < 5 && Math.abs(h[0]) < 7).forEach((c, i) => { if (i % 2 === 0) g.place('blast', c); }); g.detonate(); },
+  'glass-swing'(g) { ballDown(g, 'crane', 'block'); },
+  'glass-keep'(g) { for (const c of g.parts('tall', (pc, h) => pc.tag === 'column' && low(h) && h[0] < 0)) g.place('charge', c); g.detonate(); },
+  'glass-needle'(g) { for (const c of g.parts('needle', (pc, h) => pc.tag === 'column' && low(h)).sort((a, b) => b.home[0] - a.home[0])) if (g.kit.can('cannon').ok && !g.verdict().won && still(g, c)) g.fire([c.home[0], 1.5, c.home[2]], [0, 0, Math.sign(c.home[2])]); },
+  'glass-crown'(g) { fell(g, 'crown', 0, 1); for (const b of ['east', 'west']) for (const c of g.parts(b, (pc, h) => pc.tag === 'column' && low(h) && h[2] > -1)) g.place('charge', c); g.detonate(); },
   // a charge on the foot of every wall
   cottage(g) { const walls = g.parts('cottage', (pc, h) => pc.tag === 'wall' && h[1] < 1.6); const pick = [walls.find(w => w.home[2] < -1.9), walls.find(w => w.home[2] > 1.9), walls.find(w => w.home[0] > 2.3), walls.find(w => w.home[0] < -2.3)].filter(Boolean); for (const w of pick) g.place('charge', w); g.detonate(); },
   // two charges on one side of the foot: it topples that way

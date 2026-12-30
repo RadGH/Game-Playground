@@ -12,7 +12,8 @@ const book = JSON.parse(readFileSync(FILE, 'utf8'));
 const old = Object.fromEntries(book.jobs.map(j => [j.id, j]));
 
 const CHAPTERS = [
-  { id: 'first', name: 'First Jobs', blurb: 'Charges, cutters, ropes and a crane: the trade, one job at a time.', art: 'office' },
+  { id: 'first', name: 'First Jobs', blurb: 'Glass towers, chimneys, a cannon, cutters, ropes and a crane: the trade, one job at a time.', art: 'glasstower' },
+  { id: 'glass', name: 'Glass Quarter', blurb: 'Six jobs made of glass. Showrooms, an atrium, a needle and a crystal crown: nothing here comes down quietly.', art: 'glass-crown', brings: 'The cannon, and a lot of glass' },
   { id: 'dock', name: 'Docklands', blurb: 'A customs house, silos and a gantry on the old quay. The machines arrive: drive them in, or use the charges.', art: 'dock-silos', brings: 'Excavator, bulldozer and dump truck', plain: { blurb: 'Sheds, silos and a steel gantry on the old quay: round shells and long trusses.', brings: 'Silos and steel trusses' } },
   { id: 'yard', name: 'Rail Yards', blurb: 'Bridges, a water tower, engine sheds. The high-reach excavator breaks and cuts from the ground.', art: 'yard-water', brings: 'Breaker and shears', plain: { blurb: 'Bridges, a water tower, an engine shed and a viaduct: spans that only rest on their piers.', brings: 'Bridges on piers' } },
   { id: 'stad', name: 'Stadium Quarter', blurb: 'A big stand under its cantilever roof, a car park, floodlight masts. The high-reach excavator\'s shears for the steel, and a ball crane on tracks.', art: 'stad-stand', brings: 'Ball crane, and the shears on a big stand', plain: { blurb: 'Stands, a car park, floodlight masts and a ring of concrete sixteen blocks round.', brings: 'Lattice masts' } },
@@ -217,12 +218,44 @@ const JOBS = [
 // jobs that only work with a machine left out; with them on, the machine versions as written
 const strip = ({ plain, machinesOnly, ...j }) => (VEHICLES_ON ? j : { ...j, ...(plain || {}), ...(j.site ? { site: Object.fromEntries(Object.entries(j.site).filter(([k]) => k !== 'vehicles')) } : {}) });
 const live = list => list.filter(j => VEHICLES_ON || !j.machinesOnly).map(strip);
-const first = book.jobs.filter(j => !j.chapter || j.chapter === 'first').map(j => ({ ...j, chapter: 'first' }));
+// R7 (owner 2026-12-30: "The beginning missions are too basic. The first mission should be as small glass tower"): chapter 1
+// starts on glass, the cannon comes with the cottage; `after` keeps open what was open in the old order (js/save.js)
+const glassy = (id, name, at, bays, storeys, more = {}) => ({ id, name, role: more.role || 'target', ...(more.strength ? { strength: more.strength } : {}), modules: [{ kind: 'frame', at, bays, bay: [3.8, 3.8], storeys, height: 3.1, column: 'concrete', beam: 'concrete', floor: 'concrete', skin: 'glass', columnWidth: 0.42, beamWidth: 0.3, beamDepth: 0.34, open: [0], ...more.mod }] });
+const FIRST = [
+  { id: 'glasstower', chapter: 'first', name: 'Glass Tower', brief: 'Eight storeys of glass on nine columns. Blow three on one side and it goes over that way.', look: 'golden', half: 32,
+    site: { buildings: [glassy('glass', 'the glass tower', [-3.8, -3.8], [2, 2], 8)] }, goals: [below('glass', 8, 0.12)], tools: { charge: 8 }, budget: 1200, par: [900, 450], camera: { yaw: 0.7, pitch: 0.14 },
+    coach: [{ when: 'start', text: 'Pick the Charge below.' }, { when: 'tool', text: 'Tap a column at the foot of the tower to stick a charge on it.' }, { when: 'placed', text: 'Put one on every column along one side, then press Detonate.' }, { when: 'armed', text: 'Still standing? Blow the next row of columns.' }] },
+  { id: 'glassrow', chapter: 'first', name: 'Glass Dominoes', brief: 'Three slim glass towers in a row and charges for one. Tip the tallest into the next.', look: 'golden', half: 38,
+    site: { buildings: [glassy('g1', 'the tall tower', [-15, -3.8], [1, 2], 9), { ...glassy('g2', 'the middle tower', [-8.7, -3.8], [1, 2], 8, { mod: { columnWidth: 0.36 } }), strength: 0.8 }, { ...glassy('g3', 'the last tower', [-2.4, -3.8], [1, 2], 7, { mod: { columnWidth: 0.36 } }), strength: 0.8 }] },
+    goals: [below('g1', 9, 0.15), below('g2', 8, 0.2), below('g3', 8, 0.3)], tools: { charge: 6, cannon: 3 }, budget: 1100, par: [750, 450], camera: { yaw: 0.25, pitch: 0.18 } },
+];
+const GLASS = [
+  { id: 'glass-hothouse', name: 'The Showrooms', brief: 'Two empty car showrooms, all windows, and a cannon. Go wild.', look: 'day', half: 32,
+    site: { buildings: [glassy('h1', 'the front showroom', [-8, -8], [4, 1], 1, { mod: { bay: [4, 6], height: 4.4, columnWidth: 0.28, beamWidth: 0.24, beamDepth: 0.26, floor: 'wood', open: [], dress: false } }), glassy('h2', 'the back showroom', [-8, 3], [4, 1], 1, { mod: { bay: [4, 6], height: 3.6, columnWidth: 0.28, beamWidth: 0.24, beamDepth: 0.26, floor: 'wood', open: [], dress: false } })] },
+    goals: [wreck('h1', 0.35), wreck('h2', 0.35)], tools: { cannon: 14, charge: 6 }, camera: { yaw: 0.5, pitch: 0.3, cardZoom: 1.1, cardPitch: 0.22 } },
+  { id: 'glass-atrium', name: 'The Atrium', brief: 'Four storeys of glass, four bays wide. A big blast in the middle blows every window out at once.', look: 'golden', half: 36,
+    site: { buildings: [glassy('atrium', 'the atrium', [-8, -6], [4, 3], 4, { mod: { bay: [4, 4], height: 3.4 }, strength: 1.6 })] }, goals: [below('atrium', 5, 0.15)], tools: { blast: 4, charge: 6, cannon: 4 }, camera: { yaw: 0.6, pitch: 0.24 } },
+  { id: 'glass-swing', name: 'Swing Through', brief: 'Six storeys of glass and an eight-tonne ball. Tap where it should hit, tap again to let it go.', look: 'day', half: 36,
+    site: { buildings: [glassy('block', 'the glass block', [-4, -4], [2, 2], 5, { mod: { bay: [4.2, 4.2], height: 3.2, open: [] } })], cranes: [{ id: 'crane', at: [-13, -10], height: 25, reach: 15, maxReach: 22, angle: -62, rope: 20, ball: 2.1, mass: 8000 }] },
+    goals: [below('block', 6, 0.15)], tools: { charge: 9, cannon: 3 }, budget: 2000, par: [1000, 450], camera: { yaw: 0.5, pitch: 0.26 } },
+  { id: 'glass-keep', name: "Don't Crack It", brief: 'The glass tower goes. The glass pavilion beside it stays. Send it the other way.', look: 'golden', half: 38,
+    site: { buildings: [glassy('tall', 'the glass tower', [-6, -3.8], [2, 2], 9), glassy('pavilion', 'the pavilion', [13, -4], [2, 2], 2, { role: 'protect', mod: { open: [] } })] },
+    goals: [below('tall', 9, 0.12), keep('pavilion', 0.9)], tools: { charge: 9, rope: 1 }, camera: { yaw: 0.15, pitch: 0.2 } },
+  { id: 'glass-needle', name: 'The Needle', brief: 'Fifteen storeys on four columns, and nothing but a cannon. Shoot its legs away.', look: 'dusk', half: 52, tall: 48,
+    site: { buildings: [glassy('needle', 'the needle', [-2.6, -2.6], [1, 1], 15, { mod: { bay: [5.2, 5.2], height: 3, columnWidth: 0.5 } })] }, goals: [below('needle', 12, 0.12)], tools: { cannon: 8 }, camera: { yaw: 0.7, pitch: 0.12 } },
+  { id: 'glass-crown', name: 'Crystal Crown', brief: 'Twenty-two storeys of mirror glass with two glass wings at its foot. All of it goes.', look: 'golden', half: 70, tall: 76,
+    site: { buildings: [tower('crown', 'the crown', [-7, -7], [14, 14], 22), glassy('east', 'the east wing', [16, -4], [2, 2], 4, { mod: { bay: [4, 4] } }), glassy('west', 'the west wing', [-24, -4], [2, 2], 4, { mod: { bay: [4, 4] } })] },
+    goals: [below('crown', 20, 0.12), below('east', 6, 0.2), below('west', 6, 0.2)], tools: { charge: 16, cutter: 4, blast: 2, cannon: 6 }, camera: { yaw: 0.6, pitch: 0.12, cardZoom: 1.02, cardPitch: 0.1 } },
+].map(j => ({ ...j, chapter: 'glass', bonus: true }));
+const ORDER = ['glasstower', 'chimney', 'cottage', 'glassrow', 'depot', 'stacks', 'office', 'pair', 'neighbour', 'swing', 'mill', 'tower'], AFTER = { chimney: 'cottage', office: 'chimney', depot: 'office', stacks: 'depot', pair: 'stacks' };
+const COTTAGE = { brief: 'A brick cottage in the way of the new road, and a cannon to try on it.', tools: { cannon: 5, charge: 5 }, coach: [{ when: 'start', text: 'Pick the Cannon below.' }, { when: 'tool', text: 'Tap a wall. It fires from where you are looking: drag to turn the view.' }, { when: 'armed', text: 'Keep firing until it is flat. Charges work too.' }] };
+const kept = book.jobs.filter(j => !j.chapter || j.chapter === 'first').map(j => ({ ...j, chapter: 'first', ...(j.id === 'cottage' ? COTTAGE : {}) }));
+const first = () => ORDER.map(id => { const n = FIRST.find(j => j.id === id), j = n ? tuned(n) : kept.find(k => k.id === id); return AFTER[id] ? { ...j, after: AFTER[id] } : j; });
 // (budgets and star lines already tuned are kept: tools/tune-pars.mjs sets them)
 // (a job's tuned numbers are kept: budget and star lines from tools/tune-pars.mjs, par time, floor and the few-explosives
 // line from tools/tune-times.mjs)
-const tuned = j => ({ budget: old[j.id]?.budget ?? 20000, par: old[j.id]?.par ?? [20000, 20000], ...j, ...Object.fromEntries(['parTime', 'timeFloor', 'fewTools'].filter(k => old[j.id]?.[k] != null).map(k => [k, old[j.id][k]])) });
-const jobs = [...first, ...live(JOBS).map(tuned), ...JOBS2.map(tuned)];
+const tuned = j => ({ budget: old[j.id]?.budget ?? 20000, par: old[j.id]?.par ?? [20000, 20000], ...j, ...(j.budget ? { budget: j.budget, par: j.par } : {}), ...Object.fromEntries(['parTime', 'timeFloor', 'fewTools'].filter(k => old[j.id]?.[k] != null).map(k => [k, old[j.id][k]])) });
+const jobs = [...first(), ...GLASS.map(tuned), ...live(JOBS).map(tuned), ...JOBS2.map(tuned)];
 // sites only the sandbox offers (no goal, no money): free to try anything on
 const SANDBOX = [
   { id: 'sb-towers', name: 'Skyscraper Yard', brief: 'Three glass towers, forty-eight, thirty and twenty storeys, with the whole fleet parked at their feet.', look: 'golden', half: 90, tall: 175,

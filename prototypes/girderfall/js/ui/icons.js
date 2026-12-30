@@ -36,6 +36,7 @@ const P = {
   floor: '<path d="M3.5 8h17M3.5 17h17M6 8v9M12 8v9M18 8v9"/><circle cx="6" cy="12.5" r="1.6"/><circle cx="12" cy="12.5" r="1.6"/><circle cx="18" cy="12.5" r="1.6"/>',
   charge: '<rect x="5" y="9" width="4" height="11" rx="1.4"/><rect x="10" y="9" width="4" height="11" rx="1.4"/><rect x="15" y="9" width="4" height="11" rx="1.4"/><path d="M4 14h16M12 9V6.5c0-1.6 1.4-2.2 2.6-1.6l1.4.8M17.5 4.5l.4-1.2M19 6l1.2-.3"/>',
   cutter: '<path d="M3.5 15.5 14 5l5 5L8.5 20.5z"/><path d="M11 8l5 5M6.5 12.5l5 5M17.5 4.5l2-2M19.5 7.5h2.2M16.2 2.5v2"/>',
+  cannon: '<path d="M4.5 13.2L15.8 6.7l2.6 4.5L8.6 16.9"/><path d="M15 5.2l4.6 8"/><circle cx="7.2" cy="16.3" r="3.4"/><circle cx="7.2" cy="16.3" r=".8"/><circle cx="21" cy="5" r="1.4"/>',
   blast: '<path d="M12 3l1.8 4.6L18 5.5l-1.4 4.4L21 11l-4 2.4 2.4 4-4.5-1L14 21l-2-4-2 4-.9-4.6-4.5 1 2.4-4L3 11l4.4-1.1L6 5.5l4.2 2.1z"/>',
   rope: '<circle cx="8" cy="8" r="3.5"/><circle cx="8" cy="8" r="1"/><path d="M11.4 8.8c3.5 1 2 5.2 5 6.3s3.4 2.9 3.6 5.4M4.5 8v12M11.5 8v12M3 20h10"/>',
   crane: '<path d="M7 21V5M4 21h6M7 5l-4 4h4M7 5h14l-3 3H7M17 8v5"/><circle cx="17" cy="16" r="2.6"/>',

@@ -7,7 +7,7 @@ import { openJobs, totalStars, chapterState } from '../save.js';
 import { VEHICLES } from '../rules/vehicles.js';
 import { clock } from '../rules/score.js';
 // R2: the words for the explosives in a kit, on the job card of a machine job ("or use the charges in the kit instead")
-const TOOL_WORD = { charge: 'charges', cutter: 'cutters', blast: 'big blast' };
+const TOOL_WORD = { charge: 'charges', cutter: 'cutters', blast: 'big blast', cannon: 'cannon balls' };
 import { icon } from './icons.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -17,7 +17,7 @@ const kmoney = n => (n < 1000 ? `$${Math.round(n)}` : n < 10000 ? `$${(Math.roun
 const pts = n => fmt(Math.round(n), { decimals: 0 });
 const MEASURE_WORD = { score: 'score', money: 'money', time: 'time' };
 const MAT_FILL = { steel: '#5d7890', concrete: '#a9a59c', brick: '#a8553c', wood: '#a37a48', glass: '#8fd0e0' };
-const KEYS = { charge: '1', cutter: '2', blast: '3', rope: '4' };
+const KEYS = { charge: '1', cutter: '2', blast: '3', rope: '4', cannon: '5' };
 
 /** A side view of a job's buildings as a small picture (drawn from the same blueprints the game builds). */
 export function jobPicture(job) {
@@ -272,10 +272,10 @@ export function createScreens(app) {
     }
     else if (sel?.kind === 'vehicle') {
       const v = sel.data, D = sel.def, busy = !!v.phase;
-      const keys = S.dev === 'keys' || S.dev === 'mouse' ? `W A S D drive${D.arm ? ' · I K J L boom · hold Space to work' : D.crane ? ' · Space swings · up / down arrows: rope' : D.bed ? ' · Space loads' : ''} · V view · Esc leaves` : S.dev === 'pad' ? `Left stick drives${D.arm ? ' · right stick: boom · hold A to work · X changes tool' : D.crane ? ' · A swings · d-pad: rope' : D.bed ? ' · A loads' : ''} · right stick click: view · right stick click: view · B leaves` : '';
+      const keys = S.dev === 'keys' || S.dev === 'mouse' ? `W A S D drive${D.arm ? ' · I K J L boom · hold Space to work' : D.crane ? ' · click a target, Space swings · up / down arrows: rope' : D.bed ? ' · Space loads' : ''} · V view · Esc leaves` : S.dev === 'pad' ? `Left stick drives${D.arm ? ' · right stick: boom · hold A to work · X changes tool' : D.crane ? ' · A swings · d-pad: rope' : D.bed ? ' · A loads' : ''} · right stick click: view · right stick click: view · B leaves` : '';
       html = `<b class="gf-ctx-name">${icon(v.kind, 18)}${esc(D.short)} <em>${money(D.perSecond)} a second</em></b>`
         + (D.arm && D.arm.heads.length > 1 ? tap('vtool', v.headKind === 'shears' ? 'cutter' : 'work', v.headKind === 'shears' ? 'Shears' : 'Breaker', 'aria-label="Change the tool on the boom"') : '')
-        + (D.crane && !v.dropped ? `<span class="gf-fuse"><button type="button" class="gf-step" data-act="power" data-d="-1" aria-label="Softer swing" ${sel.power.id === 'soft' ? 'disabled' : ''}>${icon('minus', 18)}</button><i class="gf-power">${esc(sel.power.name)}</i><button type="button" class="gf-step" data-act="power" data-d="1" aria-label="Harder swing" ${sel.power.id === 'hard' ? 'disabled' : ''}>${icon('plus', 18)}</button></span><button type="button" class="gf-tap gf-go" data-act="vprimary" ${busy ? 'disabled' : ''}>${icon('swing', 20)}<span>${busy ? (v.phase === 'wind' ? 'Hauling back' : 'Swinging') : 'Swing'}</span></button>${hold('vhoist', 'up', 'Raise', 'data-dir="-1"')}${hold('vhoist', 'down', 'Lower', 'data-dir="1"')}` : '')
+        + (D.crane && !v.dropped ? `<span class="gf-fuse"><button type="button" class="gf-step" data-act="power" data-d="-1" aria-label="Softer swing" ${sel.power.id === 'soft' ? 'disabled' : ''}>${icon('minus', 18)}</button><i class="gf-power">${esc(sel.power.name)}</i><button type="button" class="gf-step" data-act="power" data-d="1" aria-label="Harder swing" ${sel.power.id === 'hard' ? 'disabled' : ''}>${icon('plus', 18)}</button></span><button type="button" class="gf-tap gf-go" data-act="vprimary" ${busy ? 'disabled' : ''}>${icon('swing', 20)}<span>${busy ? (v.phase === 'drive' ? 'On its way' : v.phase === 'wind' ? 'Hauling back' : 'Swinging') : sel.aim ? 'Hit it' : 'Swing'}</span></button>${hold('vhoist', 'up', 'Raise', 'data-dir="-1"')}${hold('vhoist', 'down', 'Lower', 'data-dir="1"')}` : '')
         + (D.bed ? `<button type="button" class="gf-tap gf-go" data-act="vprimary">${icon('load', 20)}<span>Load rubble</span></button><i class="gf-power">${v.load} of ${D.bed}</i>` : '')
         + tap('view', 'eye', sel.viewName || 'View', `aria-label="Camera view: ${esc(sel.viewName || 'Chase')}. Change it"`) + tap('leave', 'x', 'Leave') + (keys ? `<small class="gf-keys">${keys}</small>` : '');
     }
@@ -297,10 +297,14 @@ export function createScreens(app) {
     for (const [key, el] of markEls) if (!want.has(key)) { el.remove(); markEls.delete(key); }
     for (const [key, m] of want) {
       let el = markEls.get(key);
-      if (!el) { el = document.createElement('button'); el.type = 'button'; el.className = `gf-mark ${m.kind}`; el.dataset.act = 'pick'; el.dataset.kind = m.kind; el.dataset.id = m.id; el.setAttribute('aria-label', m.kind === 'vehicle' ? `Drive the ${VEHICLES[m.ico].name.toLowerCase()}` : m.kind); el.innerHTML = `${icon(m.ico, m.kind === 'vehicle' ? 22 : 18)}<span></span>`; marks.appendChild(el); markEls.set(key, el); }
-      const [x, y, front] = view.project(m.at), on = sel && sel.kind === m.kind && (sel.id === m.id || (m.group && sel.group === m.group));
+      if (!el) { el = document.createElement('button'); el.type = 'button'; el.className = `gf-mark ${m.kind}`; el.dataset.act = 'pick'; el.dataset.kind = m.kind; el.dataset.id = m.id; el.setAttribute('aria-label', m.kind === 'vehicle' ? `Drive the ${VEHICLES[m.ico].name.toLowerCase()}` : m.kind); el.innerHTML = `${icon(m.ico, 18)}<span></span>`; marks.appendChild(el); markEls.set(key, el); }
+      let [x, y, front] = view.project(m.at);
+      // R7 (owner: "too big when zoomed out and covers the vehicle"): the button is about as big on screen as 1.8 m of the
+      // machine, and stands on a stem above its roof. The machine itself can be tapped too.
+      if (m.kind === 'vehicle') { const size = Math.round(Math.max(20, Math.min(40, view.pxPerM(m.at) * 1.8))); if (el._size !== size) { el._size = size; el.style.setProperty('--s', `${size}px`); } y -= size / 2 + 7; }
+      const on = sel && sel.kind === m.kind && (sel.id === m.id || (m.group && sel.group === m.group));
       el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`; el.hidden = !front;
-      if (front) markRects.push([x - 28, y - 28, x + 28, y + 28]);    // (labels keep off these buttons)
+      if (front) { const r = m.kind === 'vehicle' ? el._size / 2 + 5 : 28; markRects.push([x - r, y - r, x + r, y + r]); }    // (labels keep off these buttons)
       const sp = el.lastChild; if (sp.textContent !== m.label) sp.textContent = m.label;
       el.classList.toggle('on', !!on); el.classList.toggle('armed', !!m.armed);
     }

@@ -129,13 +129,23 @@ test('the save round-trips every field, drops rubbish and keeps the best run', (
   for (const [k, list] of Object.entries(SETTING_CHOICES)) assert.ok(list.includes(blankSave().settings[k]));
 });
 test('chapters open when half of the one before is done; inside a chapter jobs open one after another', () => {
-  const s = blankSave(), ch = book.chapters, of = id => jobs.filter(j => j.chapter === id);
+  const s = blankSave(), ch = book.chapters.filter(c => c.id !== 'glass'), of = id => jobs.filter(j => j.chapter === id);
   assert.equal(openJobs(jobs, s).size, 1);
   for (const j of of(ch[0].id).slice(0, 4)) markDone(s, j.id, { stars: 1, spent: 0 });
   assert.ok(!openJobs(jobs, s).has(of(ch[1].id)[0].id), 'four of ten: chapter 2 is still shut');
   markDone(s, of(ch[0].id)[4].id, { stars: 1, spent: 0 });
   const open = openJobs(jobs, s); assert.ok(open.has(of(ch[1].id)[0].id), 'five of ten: chapter 2 opens'); assert.ok(!open.has(of(ch[1].id)[1].id)); assert.ok(open.has(of(ch[0].id)[5].id)); assert.ok(!open.has(of(ch[2].id)[0].id));
-  assert.deepEqual(chapterState(jobs, s, ch).map(c => c.open), [true, true, ...ch.slice(2).map(() => false)]);
+  assert.deepEqual(chapterState(jobs, s, book.chapters).map(c => c.open), [true, true, true, ...ch.slice(2).map(() => false)]);
+});
+test('R7: the new order of chapter 1 and the bonus chapter lock nobody out', () => {
+  const old = ['cottage', 'chimney', 'office', 'depot', 'stacks', 'pair', 'neighbour', 'swing', 'mill', 'tower'], glass = jobs.filter(j => j.chapter === 'glass');
+  for (let n = 1; n <= old.length; n++) {                              // a save from before R7 with the first n jobs done
+    const s = blankSave(); for (const id of old.slice(0, n)) markDone(s, id, { stars: 1, spent: 0 });
+    const open = openJobs(jobs, s); for (const id of [...old.slice(0, n + 1), 'glasstower']) assert.ok(open.has(id), `${n} done: ${id} is open`);
+    assert.equal(open.has('dock-shed') || open.has(jobs.find(j => j.chapter === 'dock').id), n >= 5); assert.equal(open.has(glass[0].id), n >= 2);
+  }
+  const s = blankSave(); for (const id of ['glasstower', 'chimney']) markDone(s, id, { stars: 1, spent: 0 });
+  const st = chapterState(jobs, s, book.chapters); assert.equal(st[1].id, 'glass'); assert.equal(st[1].open, true); assert.equal(st[2].open, false); assert.equal(st[2].need, 3); assert.equal(st[2].needIn, 'First Jobs');
 });
 test('jobs open one after another', () => {
   const s = blankSave();
@@ -174,8 +184,8 @@ test('the job data holds together', () => {
     assert.ok(jobs.some(j => j.id === 'dock-quay'), 'Clear the Quay is back');
   }
   // chapters: every one has jobs, its picture is one of its own jobs, and R0's ten are the first
-  for (const c of book.chapters) { const mine = jobs.filter(j => j.chapter === c.id); assert.ok(c.name && c.blurb && mine.length >= 5 && mine.length <= 10, `${c.id}: ${mine.length} jobs`); assert.ok(mine.some(j => j.id === c.art), `${c.id}: its picture`); }
-  assert.ok(book.chapters.length >= 5 && jobs.length >= 35); assert.equal(jobs.filter(j => j.chapter === 'first').length, 10);
+  for (const c of book.chapters) { const mine = jobs.filter(j => j.chapter === c.id); assert.ok(c.name && c.blurb && mine.length >= 5 && mine.length <= 12, `${c.id}: ${mine.length} jobs`); assert.ok(mine.some(j => j.id === c.art), `${c.id}: its picture`); }
+  assert.ok(book.chapters.length >= 5 && jobs.length >= 35); assert.equal(jobs.filter(j => j.chapter === 'first').length, 12);
   assert.ok(jobs.some(j => j.site.buildings.some(b => expandBuilding(b).height > 150)), 'a tower four times as tall as the old tallest');
   const kinds = new Set(jobs.flatMap(j => j.site.buildings.flatMap(b => expandBuilding(b).parts.map(p => p.m))));
   for (const m of ['steel', 'concrete', 'brick', 'wood']) assert.ok(kinds.has(m), `${m} is used`);

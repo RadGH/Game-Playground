@@ -22,6 +22,25 @@
    ]
   },
   {
+   "id": "recordings",
+   "title": "Recorded sounds",
+   "items": [
+    {"title":"building collapse / demolition","author":"greyfeather","license":"CC0 1.0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/","url":"https://freesound.org/people/greyfeather/sounds/712918/","games":["girderfall"]},
+    {"title":"Big falling debris (crash)","author":"xkeril","license":"CC0 1.0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/","url":"https://freesound.org/people/xkeril/sounds/703247/","games":["girderfall"]},
+    {"title":"Fall debris (crash)","author":"xkeril","license":"CC0 1.0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/","url":"https://freesound.org/people/xkeril/sounds/703248/","games":["girderfall"]},
+    {"title":"Brick Falling","author":"LittleRainySeasons","license":"CC0 1.0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/","url":"https://freesound.org/people/LittleRainySeasons/sounds/418861/","games":["girderfall"]},
+    {"title":"Smashed/demolished brick wall crumbling","author":"Squirrel_404","license":"CC0 1.0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/","url":"https://freesound.org/people/Squirrel_404/sounds/829103/","games":["girderfall"]},
+    {"title":"Rock Smash","author":"NeoSpica","license":"CC0 1.0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/","url":"https://freesound.org/people/NeoSpica/sounds/512243/","games":["girderfall"]},
+    {"title":"Aggressive Clatter 01","author":"leonelmail","license":"CC0 1.0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/","url":"https://freesound.org/people/leonelmail/sounds/461696/","games":["girderfall"]},
+    {"title":"Aggressive Clatter 02","author":"leonelmail","license":"CC0 1.0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/","url":"https://freesound.org/people/leonelmail/sounds/461695/","games":["girderfall"]},
+    {"title":"break-window","author":"Kneeling","license":"CC0 1.0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/","url":"https://freesound.org/people/Kneeling/sounds/448004/","games":["girderfall"]},
+    {"title":"window breaking","author":"RangoAnimations","license":"CC0 1.0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/","url":"https://freesound.org/people/RangoAnimations/sounds/613879/","games":["girderfall"]},
+    {"title":"Glass Break","author":"unfa","license":"CC0 1.0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/","url":"https://freesound.org/people/unfa/sounds/221528/","games":["girderfall"]},
+    {"title":"Heavy Metal Impact 2","author":"magnuswaker","license":"CC0 1.0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/","url":"https://freesound.org/people/magnuswaker/sounds/614063/","games":["girderfall"]},
+    {"title":"rock slide","author":"21100495","license":"CC0 1.0","licenseUrl":"https://creativecommons.org/publicdomain/zero/1.0/","url":"https://freesound.org/people/21100495/sounds/655368/","games":["girderfall"]}
+   ]
+  },
+  {
    "id": "music",
    "title": "Music",
    "items": [

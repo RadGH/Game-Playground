@@ -11,7 +11,7 @@
 // Every job has `act: 2`. Puzzle and challenge jobs say so in `kind` ('puzzle'), the rest are plain demolition.
 
 export const ACTS = {
-  1: { name: 'The City', blurb: 'Forty-five jobs from a cottage to fifty-storey towers: the trade, the machines, the skyline.' },
+  1: { name: 'The City', blurb: 'Fifty-three jobs from a small glass tower to fifty-storey ones: the trade, the machines, the skyline.' },
   2: { name: 'New Ground', blurb: 'Old towns, shipyards, flyovers, mines, a new downtown and the strip after dark: new kinds of building, new places.' },
 };
 
@@ -260,7 +260,7 @@ export const JOBS2 = [
     site: { buildings: [...church('church', 'the church', -42, 14, { towerH: 13.2, spireH: 10 }), marketHall('hall', 'the market hall', 4, -6, { bays: 4 }),
       ...[0, 1, 2].map(i => rowHouse(`n${i + 1}`, ['the first north house', 'the second north house', 'the third north house'][i], -10 + i * 6, 18)), ...[0, 1].map(i => rowHouse(`s${i + 1}`, ['the first south house', 'the second south house'][i], -24 + i * 6, -16))],
       vehicles: [{ id: 'ball', kind: 'crawler', at: [-4, 6], angle: 90 }, { id: 'digger', kind: 'excavator', at: [26, 0], angle: 180 }] },
-    goals: [below('church-tower', 6, 0.2), wreck('church-nave', 0.45), below('hall', 3, 0.15), ...[1, 2, 3].map(i => wreck(`n${i}`, 0.45)), ...[1, 2].map(i => wreck(`s${i}`, 0.45))], tools: { charge: 52, blast: 1 }, camera: { yaw: 0.55, pitch: 0.3 } },
+    goals: [below('church-tower', 6, 0.2), wreck('church-nave', 0.45), below('hall', 3, 0.22), ...[1, 2, 3].map(i => wreck(`n${i}`, 0.45)), ...[1, 2].map(i => wreck(`s${i}`, 0.45))], tools: { charge: 52, blast: 1 }, camera: { yaw: 0.55, pitch: 0.3 } },
 
   // ---------------------------------------------------------------- Shipyard
   { id: 'ship-shed', act: 2, chapter: 'ship', name: 'Slipway Shed', brief: 'A long steel shed on portal frames, sheeted walls and roof, an overhead crane inside. The excavator\'s shears for the columns, or cutters.', look: 'day', half: 40,

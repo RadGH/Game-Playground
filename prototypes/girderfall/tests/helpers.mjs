@@ -8,6 +8,8 @@ export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const data = name => JSON.parse(readFileSync(join(ROOT, 'data', name), 'utf8'));
 export const materials = data('materials.json'), tools = data('tools.json');
 export const tuning = Object.fromEntries(Object.entries(data('tuning.json')).filter(([k]) => !k.startsWith('_')).map(([k, v]) => [k, v.value]));
+// (GF_TUNE="solverP=2,ballFall=1.3" tries other values in every test and tool)
+for (const kv of (process.env.GF_TUNE || '').split(',').filter(Boolean)) { const [k, v] = kv.split('='); tuning[k] = Number(v); }
 let J = null;
 export async function jolt() { if (!J) { const mod = await import(pathToFileURL(join(ROOT, '..', '..', 'vendor', 'jolt', 'jolt-physics.wasm.js')).href); J = await mod.default(); } return J; }
 export async function newSim(over = {}) { return createSim(await jolt(), { materials, tools, tuning: { ...tuning, ...over } }); }
@@ -33,6 +35,8 @@ export async function playJob(level, plan, { maxSeconds = 45, over = {}, onSim =
     placeMany(tool, pcs) { const take = []; for (const pc of pcs) { if (!kit.take(tool).ok) break; take.push({ piece: pc.id ?? pc.piece, at: pc.at || sim.pieceAt(pc.id).at }); } const ids = sim.act({ type: 'placeMany', tool, spots: take }); for (const id of ids) if (!id) kit.refund(tool); return ids.filter(Boolean); },
     /** Every part like this one on its floor. */
     floor(tool, pc) { return api.placeMany(tool, sim.act({ type: 'floorSpots', piece: pc.id })); },
+    /** R7: the cannon, fired at a point from 40 m away along `dir` (and a little above). */
+    fire(at, dir = [1, 0, 0], wait = 1.5) { const c = kit.take('cannon'); if (!c.ok) throw new Error(`${level.id}: no shot: ${c.why}`); if (!sim.act({ type: 'fire', at, from: [at[0] + dir[0] * 40, Math.max(1.5, at[1] + 6), at[2] + dir[2] * 40] })) throw new Error(`${level.id}: it did not fire`); run(sim, wait); },
     delay(id, s) { sim.act({ type: 'delay', id, delay: s }); },
     detonate() { return sim.act({ type: 'detonate' }); },
     rope(a, b) { const c = kit.take('rope'); if (!c.ok) throw new Error(`${level.id}: no rope: ${c.why}`); const id = sim.act({ type: 'rope', a, b, slack: 0.3 }); if (!id) throw new Error(`${level.id}: the rope did not tie`); return id; },

@@ -91,7 +91,7 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
     const g = geo.clone(), mesh = new THREE.InstancedMesh(g, mat, cap);
     mesh.count = 0; mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     const seed = new Float32Array(cap * 2); for (let i = 0; i < seed.length; i++) seed[i] = Math.random() * 9; g.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seed, 2));
-    const G = { key, mesh, cap, free: [], used: 0, bend, dirty: false, colorDirty: false };
+    const G = { key, mesh, cap, free: [], used: 0, bend, colorDirty: false };
     if (bend) for (const n of ['aBendA', 'aBendB', 'aBow']) { G[n] = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3); G[n].setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, G[n]); }
     mesh.setColorAt(0, new THREE.Color(1, 1, 1)); for (let i = 0; i < cap; i++) mesh.instanceColor.setXYZ(i, 1, 1, 1);
     scene.add(mesh); groups[key] = G; return G;
@@ -145,13 +145,18 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
   const groundAt = new THREE.Vector3(), topAt = new THREE.Vector3();
   const machines = new Map();                                        // the driven machines' models, by their body's piece id
 
+  // R7: only the slots that changed go to the graphics card (it used to be every part, pane and desk there is room for,
+  // several times a second for one moving brick), and the shadows are drawn again only when something moves
+  const touched = new Set(); let shadeUntil = 0, lastShade = -9, lastStance = 0;
+  const touchSlot = (mesh, slot) => { if (!touched.has(mesh)) { touched.add(mesh); mesh._lo = mesh._hi = slot; } else { if (slot < mesh._lo) mesh._lo = slot; if (slot > mesh._hi) mesh._hi = slot; } };
+  const flushSlots = () => { for (const m of touched) { m.instanceMatrix.addUpdateRange(m._lo * 16, (m._hi - m._lo + 1) * 16); m.instanceMatrix.needsUpdate = true; } if (touched.size) shadeUntil = time + 0.1; touched.clear(); };
   function writePiece(pc) {
     if (pc.mesh) { pc.mesh.position.set(pc.pos[0], pc.pos[1], pc.pos[2]); pc.mesh.quaternion.set(pc.q[0], pc.q[1], pc.q[2], pc.q[3]); return; }
     const G = pc.group; if (!G) return;
     Qt.set(pc.q[0], pc.q[1], pc.q[2], pc.q[3]);
     if (G.bend) { Qt.multiply(ALIGN[pc.long]); const s = pc.size, l = pc.long; S.set(l === 0 ? s[1] : s[0], s[l], l === 2 ? s[1] : s[2]); if (l === 1) S.set(s[0], s[1], s[2]); }
     else S.set(pc.size[0], pc.size[1], pc.size[2]);
-    M4.compose(V.set(pc.pos[0], pc.pos[1], pc.pos[2]), Qt, S); G.mesh.setMatrixAt(pc.slot, M4); G.dirty = true;
+    M4.compose(V.set(pc.pos[0], pc.pos[1], pc.pos[2]), Qt, S); G.mesh.setMatrixAt(pc.slot, M4); touchSlot(G.mesh, pc.slot);
   }
   function addPiece(e) {
     const pc = { id: e.id, m: e.m, size: e.size, kind: e.kind, bid: e.bid, tag: e.tag, shape: e.shape, pos: [...e.at], q: [...e.q], p0: [...e.at], q0: [...e.q], p1: [...e.at], q1: [...e.q], long: longAxis(e.size), panes: null, decor: null, home: [...e.at], soot: 1, speed: 0 };
@@ -173,12 +178,12 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
     const pc = view.pieces.get(id); if (!pc) return;
     view.pieces.delete(id); moving.delete(pc);
     if (pc.mesh) { scene.remove(pc.mesh); if (pc.model) { machines.delete(id); pc.model.dispose(); } return; }
-    if (pc.group) { pc.group.mesh.setMatrixAt(pc.slot, ZERO); pc.group.dirty = true; pc.group.free.push(pc.slot); }
+    if (pc.group) { pc.group.mesh.setMatrixAt(pc.slot, ZERO); touchSlot(pc.group.mesh, pc.slot); pc.group.free.push(pc.slot); }
     if (pc.decor) for (const d of pc.decor) hideDecor(d, pc);
   }
   function hideDecor(d, pc) {
     if (d.gone) return; d.gone = true;
-    d.mesh.setMatrixAt(d.slot, ZERO); d.mesh.instanceMatrix.needsUpdate = true;
+    d.mesh.setMatrixAt(d.slot, ZERO); touchSlot(d.mesh, d.slot);
     if ((d.kind === 'desk' || d.kind === 'shelf') && pc) { const w = worldOf(pc, d.local); fx.rubble(w, 'wood', d.size, [0, 0, 0], 3); }
   }
   const worldOf = (pc, local) => { V.set(local[0], local[1], local[2]).applyQuaternion(Qt.set(pc.q[0], pc.q[1], pc.q[2], pc.q[3])); return [pc.pos[0] + V.x, pc.pos[1] + V.y, pc.pos[2] + V.z]; };
@@ -186,12 +191,12 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
     const h = p.host; if (p.broken || !h) return;
     Qt.set(h.q[0], h.q[1], h.q[2], h.q[3]); V.set(p.local[0], p.local[1], p.local[2]).applyQuaternion(Qt).add(S.set(h.pos[0], h.pos[1], h.pos[2]));
     if (p.axis === 0) Qt.multiply(Q2.setFromAxisAngle(S.set(0, 1, 0), Math.PI / 2));
-    M4.compose(V, Qt, S.set(p.axis === 2 ? p.size[0] : p.size[2], p.size[1], 0.035)); p.mesh.setMatrixAt(p.slot, M4); p.mesh.instanceMatrix.needsUpdate = true;
+    M4.compose(V, Qt, S.set(p.axis === 2 ? p.size[0] : p.size[2], p.size[1], 0.035)); p.mesh.setMatrixAt(p.slot, M4); touchSlot(p.mesh, p.slot);
   }
   function writeDecor(d, pc) {
     if (d.gone) return;
     Qt.set(pc.q[0], pc.q[1], pc.q[2], pc.q[3]); V.set(d.local[0], d.local[1], d.local[2]).applyQuaternion(Qt).add(S.set(pc.pos[0], pc.pos[1], pc.pos[2]));
-    M4.compose(V, Qt, S.set(d.size[0], d.size[1], d.size[2])); d.mesh.setMatrixAt(d.slot, M4); d.mesh.instanceMatrix.needsUpdate = true;
+    M4.compose(V, Qt, S.set(d.size[0], d.size[1], d.size[2])); d.mesh.setMatrixAt(d.slot, M4); touchSlot(d.mesh, d.slot);
   }
 
   // ---- what the worker reports
@@ -221,7 +226,7 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
     },
     // (R5: a pane of a high-rise segment that burst rides on with the plate of its storey until its crack reaches it)
     rehost(e) { const p = view.panes.get(e.id), h = view.pieces.get(e.host); if (!p || !h || p.broken) return; p.host = h; p.local = e.local; (h.panes ||= []).push(p); writePane(p); },
-    shatter(e) { const p = view.panes.get(e.id); if (p && !p.broken) { p.broken = true; p.mesh.setMatrixAt(p.slot, ZERO); p.mesh.instanceMatrix.needsUpdate = true; } fx.shatter(e); },
+    shatter(e) { const p = view.panes.get(e.id); if (p && !p.broken) { p.broken = true; p.mesh.setMatrixAt(p.slot, ZERO); touchSlot(p.mesh, p.slot); } fx.shatter(e); },
     hurt(e) { const b = buildings.get(e.bid); if (b && !b.hurt) b.hurt = time; },
     break(e) {
       if (e.m === 'steel') { fx.sparks(e.at, e.why === 'tear' ? 14 : 8, [0, 0.4, 0], 7); }
@@ -241,6 +246,7 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
     fracture(e) { const vol = e.size[0] * e.size[1] * e.size[2]; fx.dust(e.at, e.m, Math.min(4, 1 + vol * 0.8), e.vel, Math.max(...e.size) * 0.35); fx.rubble(e.at, e.m, e.size, e.vel, Math.min(14, 4 + Math.round(vol * 3))); },
     crumble(e) { fx.dust(e.at, e.m, e.quiet ? 0.4 : 1, e.vel, 0.4); if (!e.quiet) fx.rubble(e.at, e.m, e.size, e.vel, 5); },
     cut(e) { fx.sparks(e.at, 46, [0, 0.2, 0], 14); },
+    fire(e) { const v = e.vel, n = Math.hypot(...v) || 1; for (let i = 0; i < 7; i++) fx.puff({ at: e.at, vel: [v[0] / n * (2 + i * 1.6), v[1] / n * (2 + i * 1.6) + 0.4, v[2] / n * (2 + i * 1.6)], size: 0.5 + i * 0.12, grow: 1.6, life: 1.4, color: [0.86, 0.84, 0.8] }); },
     boom(e) {
       const power = e.kind === 'blast' ? 1.6 : e.kind === 'charge' ? 0.7 : 0.35;
       fx.explosion(e.at, power, { fire: e.fire, sparks: e.onSteel || e.kind === 'cutter' ? 1.6 : 0.6 });
@@ -313,7 +319,10 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
     }
   };
 
-  view.vehicleAt = id => { const v = view.extras.vehicles.find(x => x.id === id); return v ? [v.at[0], v.at[1] + VEHICLES[v.kind].size[1] / 2 + 1.2, v.at[2]] : null; };
+  view.eye = () => [camera.position.x, camera.position.y, camera.position.z];
+  /** How many screen pixels a metre takes at a point. */
+  view.pxPerM = at => H / (2 * Math.tan(camera.fov * Math.PI / 360) * Math.max(1, camera.position.distanceTo(V.set(at[0], at[1], at[2]))));
+  view.vehicleAt = id => { const v = view.extras.vehicles.find(x => x.id === id); return v ? [v.at[0], v.at[1] + VEHICLES[v.kind].size[1] / 2 + (v.kind === 'truck' ? 1.6 : 1), v.at[2]] : null; };
   /** The camera rides behind a machine that is being driven (drag still looks round it; it swings back while it moves). */
   let chaseOn = null;
   view.chase = id => { if (id === chaseOn) return; chaseOn = id; const v = id && view.extras.vehicles.find(x => x.id === id); if (v) { const D = VEHICLES[v.kind]; const narrow = Math.min(1.7, Math.max(1, Math.pow(camera.aspect, -0.55)));                // (a phone held upright sees less from side to side: stand further back)
@@ -570,6 +579,8 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
     ghostBall.position.set(plan.at[0], plan.at[1], plan.at[2]); ghostBall.scale.setScalar(ball);
     dropRing.position.set(plan.at[0], 0.06, plan.at[2]); dropRing.scale.setScalar(ball * 0.6);
   };
+  /** R7: only the spot a ball crane is sent at (it finds its own way there). */
+  view.target = (at, ball = 2) => { view.swingGhost(null); if (!at) return; ghostBall.visible = dropRing.visible = true; ghostBall.position.set(at[0], at[1], at[2]); ghostBall.scale.setScalar(ball); dropRing.position.set(at[0], 0.06, at[2]); dropRing.scale.setScalar(ball * 0.6); };
   /** The slew that turns crane `id` to the screen's left (dir -1) or right (1) from where the camera is now. */
   view.craneSlew = (id, dir) => { const c = cranes.get(id); if (!c) return dir; const r = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 0); return slewForScreen(dir, c.data?.angle ?? (c.def.angle || 0) * Math.PI / 180, [r.x, r.y, r.z]); };
   view.craneDef = id => { const c = cranes.get(id); return c ? { at: c.def.at, height: c.def.height, reach: c.def.reach, near: c.def.near, ball: c.def.ball } : null; };
@@ -620,7 +631,7 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
       if (pc.panes) for (const p of pc.panes) writePane(p);
       if (pc.decor) for (const dd of pc.decor) { if (dd.gone) continue; if ((dd.kind === 'desk' || dd.kind === 'shelf') && (pc.speed > 5 || Math.abs(pc.q[3]) < 0.94)) hideDecor(dd, pc); else writeDecor(dd, pc); }
     }
-    for (const G of Object.values(groups)) { if (G.dirty) { G.mesh.instanceMatrix.needsUpdate = true; G.dirty = false; } if (G.colorDirty) { G.mesh.instanceColor.needsUpdate = true; G.colorDirty = false; } }
+    for (const G of Object.values(groups)) { if (G.colorDirty) { G.mesh.instanceColor.needsUpdate = true; G.colorDirty = false; } }
     // office lights: a hurt building's lights flicker, then fail floor by floor as the floors move
     let lit = false;
     for (const dl of lightsOf) {
@@ -644,6 +655,12 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
     if (backdrop) { groundAt.set(cam.target.x, 0, cam.target.z); topAt.set(cam.target.x, Math.max(cam.target.y, view.tall || 0), cam.target.z); backdrop.clearView(camera.position, [cam.target, groundAt, topAt]); }
     view.faceRings();
     fx.update(dt, time);
+    flushSlots();
+    // (machines and cranes, rubble bits and glass in the air cast shadows too; a still site keeps the shadows it has)
+    let stance = 0; for (const c of view.extras.cranes) stance += c.angle * 7 + (c.radius || 0) * 3; for (const v of view.extras.vehicles) stance += v.at[0] + v.at[2] * 3 + v.heading * 5 + (v.ext || 0) * 7 + (v.elev || 0) * 11;
+    const stirs = Math.abs(stance - lastStance) > 0.002 || view.extras.vehicles.some(v => v.busy) || view.extras.cranes.some(c => c.phase) || view.extras.ropes.some(r => r.winch); lastStance = stance;
+    if (moving.size || fx.counts.bits || fx.counts.tris || stirs) shadeUntil = Math.max(shadeUntil, time + 0.05);
+    renderer.shadowMap.autoUpdate = false; if (view.shadeAll || time <= shadeUntil || time - lastShade > 0.5) { renderer.shadowMap.needsUpdate = true; lastShade = time; }
     if (composer) { if (gradePass) gradePass.uniforms.time.value = time % 100; composer.render(dt); } else renderer.render(scene, camera);
     view.stats.draws = renderer.info.render.calls; view.stats.tris = renderer.info.render.triangles; renderer.info.reset();
   };

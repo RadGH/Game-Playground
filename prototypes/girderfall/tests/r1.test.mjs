@@ -2,7 +2,7 @@
 // charge that cannot is not paid for, and several can be placed at once as one group.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newSim, run, jobs, playJob, tools } from './helpers.mjs';
+import { newSim, run, jobs, playJob, tools, tuning } from './helpers.mjs';
 import { cutInTwo } from '../js/rules/fracture.js';
 import { createKit } from '../js/rules/goals.js';
 
@@ -109,7 +109,7 @@ test('turning the crane never whips the ball about: it stays under the hook and 
 test('an aimed swing goes through the point aimed at, at the planned speed, and never wider than it was pulled back', async () => {
   for (const [target, normal, P] of [[[8, 5, 6], [0, 0, 1], POWERS[2]], [[-9, 3, 4], [-1, 0, 0], POWERS[1]], [[6, 8, -9], [0, 1, 0], POWERS[0]]]) {
     const sim = await newSim(); sim.load(craneSite()); sim.drain();
-    const ball = [...sim.state.pieces.values()].find(p => p.kind === 'ball'), def = { at: [0, 0], height: 20, reach: 16, near: 4, ball: 2.1 }, plan = swingPlan(def, target, normal, P.power);
+    const ball = [...sim.state.pieces.values()].find(p => p.kind === 'ball'), def = { at: [0, 0], height: 20, reach: 16, near: 4, ball: 2.1 }, plan = swingPlan(def, target, normal, P.power, 9.81 * (tuning.ballFall ?? 1));
     assert.ok(plan.ok); assert.equal(sim.act({ type: 'craneSwing', id: 'c', at: target, normal, power: P.power }), true);
     let near = 9, fast = 0, wide = 0, phases = new Set(), done = false;
     for (let i = 0; i < 60 * 40 && !done; i++) {

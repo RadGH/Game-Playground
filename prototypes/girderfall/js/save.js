@@ -67,16 +67,20 @@ export function markDone(save, id, { stars, spent, at = 0 }) {
 
 /** The jobs that can be played. Inside a chapter: its first job, and every job after one that has a star. A chapter
  *  opens when half the jobs of the chapter before it are done (so one hard job never shuts the rest of the game).
+ *  R7: a job also opens after the one named in its `after` (chapter 1 was put in a new order: nobody loses a job they had
+ *  open), and a chapter of `bonus` jobs opens after two jobs of the one before it and never holds up the next one.
  *  R5: the first chapter of a new act (job.act: 2) opens once ACT_OPENS jobs of the acts before it are done. */
-export const ACT_OPENS = 10;
+export const ACT_OPENS = 10, BONUS_OPENS = 2;
+/** How many jobs of `before` open the chapter after it: half, five at most. */
+const needs = (mine, before) => (mine[0].bonus ? BONUS_OPENS : Math.min(5, Math.ceil(before.length / 2)));
 const actOf = j => j.act || 1;
 export function openJobs(jobs, save) {
   const open = new Set(), ids = [...new Set(jobs.map(j => j.chapter || 'first'))];
   ids.forEach((c, k) => {
-    const mine = jobs.filter(j => (j.chapter || 'first') === c), before = k ? jobs.filter(j => (j.chapter || 'first') === ids[k - 1]) : [];
+    const mine = jobs.filter(j => (j.chapter || 'first') === c), of = c2 => jobs.filter(j => (j.chapter || 'first') === c2), prev = ids.slice(0, k).reverse().find(c2 => !of(c2)[0].bonus), before = k ? of(prev) : [];
     if (k && actOf(mine[0]) !== actOf(before[0])) { if (jobs.filter(j => actOf(j) < actOf(mine[0]) && save.jobs[j.id]).length < ACT_OPENS) return; }
-    else if (k && !(open.has(before[0].id) && before.filter(j => save.jobs[j.id]).length >= Math.ceil(before.length / 2))) return;
-    mine.forEach((j, i) => { if (i === 0 || save.jobs[mine[i - 1].id]) open.add(j.id); });
+    else if (k && !(open.has(before[0].id) && before.filter(j => save.jobs[j.id]).length >= needs(mine, before))) return;
+    mine.forEach((j, i) => { if (i === 0 || save.jobs[mine[i - 1].id] || save.jobs[j.id] || (j.after && save.jobs[j.after])) open.add(j.id); });
   });
   return open;
 }
@@ -85,10 +89,10 @@ export function openJobs(jobs, save) {
 export function chapterState(jobs, save, chapters) {
   const open = openJobs(jobs, save);
   return chapters.map((c, k) => {
-    const mine = jobs.filter(j => (j.chapter || 'first') === c.id), prev = k ? jobs.filter(j => (j.chapter || 'first') === chapters[k - 1].id) : [];
+    const mine = jobs.filter(j => (j.chapter || 'first') === c.id), back = chapters.slice(0, k).reverse().find(x => !jobs.find(j => (j.chapter || 'first') === x.id)?.bonus), prev = back ? jobs.filter(j => (j.chapter || 'first') === back.id) : [];
     const act = c.act || 1, first = k && (chapters[k - 1].act || 1) !== act, inAct = chapters.filter(x => (x.act || 1) === act);
-    const need = !k ? 0 : first ? Math.max(0, ACT_OPENS - jobs.filter(j => actOf(j) < act && save.jobs[j.id]).length) : Math.max(0, Math.ceil(prev.length / 2) - prev.filter(j => save.jobs[j.id]).length);
-    return { ...c, act, number: inAct.indexOf(c) + 1, index: k, jobs: mine, done: mine.filter(j => save.jobs[j.id]).length, stars: mine.reduce((n, j) => n + (save.jobs[j.id]?.stars || 0), 0), open: mine.length > 0 && open.has(mine[0].id), need, needIn: first ? `Act ${act - 1}` : k ? chapters[k - 1].name : '' };
+    const need = !k ? 0 : first ? Math.max(0, ACT_OPENS - jobs.filter(j => actOf(j) < act && save.jobs[j.id]).length) : Math.max(0, needs(mine, prev) - prev.filter(j => save.jobs[j.id]).length);
+    return { ...c, act, number: inAct.indexOf(c) + 1, index: k, jobs: mine, done: mine.filter(j => save.jobs[j.id]).length, stars: mine.reduce((n, j) => n + (save.jobs[j.id]?.stars || 0), 0), open: mine.length > 0 && open.has(mine[0].id), need, needIn: first ? `Act ${act - 1}` : back ? back.name : '' };
   });
 }
 export const nextJob = (jobs, save) => jobs.find(j => !save.jobs[j.id] && openJobs(jobs, save).has(j.id)) || jobs.find(j => j.id === save.last) || jobs[0];

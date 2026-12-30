@@ -21,6 +21,11 @@ export function swingPlan(c, target, normal = [0, 0, 0], power = 1, g = 9.81) {
   let bx = normal[0], bz = normal[2]; const bl = Math.hypot(bx, bz);
   if (bl < 0.35) { bx = -dx / d; bz = -dz / d; } else { bx /= bl; bz /= bl; }
   const theta = (22 + 43 * Math.max(0, Math.min(1, power))) * Math.PI / 180;
+  // R7: a pull-back that runs through the crane's own mast turns aside just enough to miss it (the ball used to jam there)
+  if (near >= 3) {
+    const L = len * Math.sin(theta), clear = r + 1.6, miss = (x, z) => { const t = Math.max(0, Math.min(L, -dx * x - dz * z)); return Math.hypot(dx + x * t, dz + z * t); };
+    for (let k = 1; miss(bx, bz) < clear && k <= 16; k++) { const a = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 10 * Math.PI / 180, x = bx * Math.cos(a) - bz * Math.sin(a), z = bx * Math.sin(a) + bz * Math.cos(a); if (miss(x, z) >= clear) { bx = x; bz = z; } }
+  }
   const wind = [at[0] + bx * len * Math.sin(theta), c.height - len * Math.cos(theta), at[2] + bz * len * Math.sin(theta)];
   return { ok: true, why: '', at, pivot: [at[0], c.height, at[2]], len, back: [bx, bz], theta, wind, speed: Math.sqrt(2 * g * len * (1 - Math.cos(theta))), angle: Math.atan2(dz, dx), radius: d, period: 2 * Math.PI * Math.sqrt(len / g) };
 }

@@ -1,6 +1,18 @@
 {
   "entries": [
     {
+      "id": "2026-12-30-ship-on-the-slip",
+      "date": "2026-12-30",
+      "title": "A real ship to wreck",
+      "items": [
+        "Hull on the Slip is now Ship on the Slip: a painted ship with a glass wheelhouse, a funnel and containers on deck, standing high on blocks.",
+        "Blow out the blocks and she drops and breaks up. Four charges are enough for three stars, and you get cannon balls too.",
+        "Last Launch has the same ship, and its big crane now counts as down once it is wrecked.",
+        "Fixed: the angled bars at the bottom of the old hull were turned the wrong way and touched nothing.",
+        "Fixed: gaps between the sections of the conveyor in Conveyor Gallery."
+      ]
+    },
+    {
       "id": "2026-12-30-clear-view",
       "date": "2026-12-30",
       "title": "A clearer view",

@@ -218,7 +218,7 @@ const MODULES = {
     for (let k = 0; k < c; k++) {
       // (a block is as long as its inner face: neighbours never overlap)
       const r = rAt((k + 0.5) / c), len = 2 * (r - t / 2) * Math.tan(Math.PI / n) - 0.03, turn = (k % 2) * Math.PI / n;
-      for (let i = 0; i < n; i++) { const a = turn + i * 2 * Math.PI / n; out.part({ m, at: [ox + Math.cos(a) * r, y0 + ch * (k + 0.5), oz + Math.sin(a) * r], size: [t, ch, len], rot: [0, -a, 0], tag: 'block', storey: k, keep: 6 }); }
+      for (let i = 0; i < n; i++) { const a = turn + i * 2 * Math.PI / n; out.part({ m, at: [ox + Math.cos(a) * r, y0 + ch * (k + 0.5), oz + Math.sin(a) * r], size: [t, ch, len], rot: [0, -a, 0], tag: 'block', storey: k, keep: 6, ...(mod.paint ? { paint: k === c - 1 && mod.paintTop ? mod.paintTop : mod.paint } : {}), ...(mod.light ? { light: mod.light } : {}) }); }
     }
     if (mod.lid) out.part({ m: mod.lid === true ? m : mod.lid, at: [ox, y0 + c * ch + 0.15, oz], size: [rAt(1) * 1.9, 0.3, rAt(1) * 1.9], tag: 'roof', storey: c, keep: 8 });
     if (mod.floor) out.part({ m: mod.floor === true ? m : mod.floor, at: [ox, y0 - 0.2, oz], size: [rAt(0) * 2.1, 0.4, rAt(0) * 2.1], tag: 'deck', storey: 0, keep: 12 });

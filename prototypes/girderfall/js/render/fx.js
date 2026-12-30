@@ -11,6 +11,8 @@ const CAPS = {
 };
 export const MAT_COLOR = { concrete: [0.62, 0.61, 0.58], brick: [0.56, 0.3, 0.22], wood: [0.55, 0.4, 0.24], steel: [0.3, 0.36, 0.42], glass: [0.8, 0.92, 0.95] };
 const DUST_COLOR = { concrete: [0.78, 0.76, 0.72], brick: [0.74, 0.52, 0.42], wood: [0.7, 0.6, 0.46], steel: [0.5, 0.5, 0.5], glass: [0.85, 0.9, 0.92] };
+/** Smoke never hides the job (owner 2026-12-30): past this many puffs each one thins, and a puff close to the eye fades out. */
+const CLEAR = 110, NEAR = [6, 22];
 const rand = (a = 1, b) => (b == null ? Math.random() * a : a + Math.random() * (b - a));
 const rs = (s = 1) => (Math.random() - 0.5) * 2 * s;
 
@@ -29,10 +31,10 @@ export function createFx({ scene, camera, tex, sunDir, quality = 'medium', dustS
   for (const a of [aPos, aParm, aCol]) a.setUsage(THREE.DynamicDrawUsage);
   sGeo.setAttribute('iPos', aPos); sGeo.setAttribute('iParm', aParm); sGeo.setAttribute('iCol', aCol); sGeo.instanceCount = 0;
   const sMat = new THREE.ShaderMaterial({
-    uniforms: { map: { value: tex.puff }, sunView: { value: new THREE.Vector3(0.4, 0.8, 0.3) }, sunCol: { value: new THREE.Color(1, 0.86, 0.68) }, skyCol: { value: new THREE.Color(0.42, 0.5, 0.62) }, fogColor: { value: new THREE.Color() }, fogDensity: { value: 0 } },
-    vertexShader: `attribute vec3 iPos; attribute vec4 iParm; attribute vec4 iCol; varying vec2 vUv; varying vec4 vCol; varying float vA; varying vec2 vL; varying float vDepth; uniform vec3 sunView;
+    uniforms: { map: { value: tex.puff }, nearFade: { value: new THREE.Vector2(...NEAR) }, sunView: { value: new THREE.Vector3(0.4, 0.8, 0.3) }, sunCol: { value: new THREE.Color(1, 0.86, 0.68) }, skyCol: { value: new THREE.Color(0.42, 0.5, 0.62) }, fogColor: { value: new THREE.Color() }, fogDensity: { value: 0 } },
+    vertexShader: `attribute vec3 iPos; attribute vec4 iParm; attribute vec4 iCol; varying vec2 vUv; varying vec4 vCol; varying float vA; varying vec2 vL; varying float vDepth; uniform vec3 sunView; uniform vec2 nearFade;
       void main() { vec4 mv = modelViewMatrix * vec4(iPos, 1.0); float c = cos(iParm.y), s = sin(iParm.y); vec2 p = position.xy; vec2 q = vec2(p.x * c - p.y * s, p.x * s + p.y * c);
-        mv.xy += q * iParm.x; float f = iParm.w; vUv = (uv + vec2(mod(f, 2.0), floor(f / 2.0))) * 0.5; vCol = iCol; vA = iParm.z;
+        mv.xy += q * iParm.x; float f = iParm.w; vUv = (uv + vec2(mod(f, 2.0), floor(f / 2.0))) * 0.5; vCol = iCol; vA = iParm.z * mix(clamp((-mv.z - nearFade.x) / (nearFade.y - nearFade.x), 0.0, 1.0), 1.0, iCol.a);
         vL = vec2(sunView.x * c + sunView.y * s, -sunView.x * s + sunView.y * c); vDepth = -mv.z; gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `uniform sampler2D map; uniform vec3 sunCol; uniform vec3 skyCol; uniform vec3 fogColor; uniform float fogDensity; varying vec2 vUv; varying vec4 vCol; varying float vA; varying vec2 vL; varying float vDepth;
       void main() { vec4 t = texture2D(map, vUv); float a = t.a * vA; if (a < 0.004) discard;
@@ -164,16 +166,16 @@ export function createFx({ scene, camera, tex, sunDir, quality = 'medium', dustS
     const nf = Math.round(7 + 12 * power * fire);
     for (let i = 0; i < nf; i++) { const d = [rs(), rand(-0.2, 1), rs()], s = rand(2, 9) * (0.6 + power * 0.5); fx.puff({ at: [at[0] + d[0] * 0.3, at[1] + d[1] * 0.3, at[2] + d[2] * 0.3], vel: [d[0] * s, d[1] * s + 1.5, d[2] * s], size: rand(0.8, 1.6) * (0.6 + power * 0.7), grow: 4 + power * 4, life: rand(0.5, 1.1), color: [1.5, rand(0.5, 0.85), 0.14], alpha: 0.85, fire: 1, rise: 3, drag: 3.2, spin: 2 }); }
     const ns = Math.round(5 + 9 * power);
-    for (let i = 0; i < ns; i++) { const d = [rs(), rand(-0.1, 1), rs()], s = rand(1.5, 6) * (0.6 + power * 0.6), g = rand(0.16, 0.36); fx.puff({ at: [at[0] + d[0] * 0.5, at[1] + d[1] * 0.5, at[2] + d[2] * 0.5], vel: [d[0] * s, d[1] * s + 1, d[2] * s], size: rand(1, 2) * (0.7 + power * 0.5), grow: rand(0.7, 1.5), life: rand(3.5, 7), color: [g, g, g * 1.05], alpha: rand(0.3, 0.5), rise: rand(0.8, 1.8), drag: 1.6, spin: 0.5 }); }
+    for (let i = 0; i < ns; i++) { const d = [rs(), rand(-0.1, 1), rs()], s = rand(1.5, 6) * (0.6 + power * 0.6), g = rand(0.16, 0.36); fx.puff({ at: [at[0] + d[0] * 0.5, at[1] + d[1] * 0.5, at[2] + d[2] * 0.5], vel: [d[0] * s, d[1] * s + 1, d[2] * s], size: rand(1, 2) * (0.7 + power * 0.5), grow: rand(0.7, 1.5), life: rand(1.8, 3.6), color: [g, g, g * 1.05], alpha: rand(0.24, 0.42), rise: rand(0.8, 1.8), drag: 1.6, spin: 0.5 }); }
     for (let i = 0; i < Math.round(nsp * (30 + 50 * power)); i++) { const d = [rs(), rand(-0.3, 1.2), rs()], s = rand(6, 22); fx.spark(at, [d[0] * s, d[1] * s, d[2] * s], rand(0.4, 1.3)); }
     for (let i = 0; i < Math.round(14 + 20 * power); i++) { const d = [rs(), rand(0.1, 1.3), rs()], s = rand(4, 14); fx.bit(at, [d[0] * s, d[1] * s, d[2] * s], 'concrete', rand(0.05, 0.14)); }
     fx.scorch(at, 1.6 + power * 2.6);
     if (fire > 0.6) emitters.push({ at: [at[0], Math.max(0.2, at[1] - 0.3), at[2]], t: 0, life: 3 + power * 3, power });
   };
-  /** A burst of dust (a part crumbling, a heavy landing). */
+  /** A burst of dust (a part crumbling, a heavy landing): it puffs out and settles; none at all with Dust clouds off. */
   fx.dust = (at, m = 'concrete', amount = 1, vel = [0, 0, 0], spread = 1) => {
-    const c = DUST_COLOR[m] || DUST_COLOR.concrete, n = Math.max(1, Math.round(amount * 2 * dustScale()));
-    for (let i = 0; i < n; i++) { const k = rand(0.85, 1.1), low = at[1] < 2.5; fx.puff({ at: [at[0] + rs(spread), Math.max(0.3, at[1] + rs(spread * 0.5)), at[2] + rs(spread)], vel: [vel[0] * 0.3 + rs(low ? 3.2 : 1.4) * amount ** 0.3, vel[1] * 0.15 + rand(0.2, 1.2), vel[2] * 0.3 + rs(low ? 3.2 : 1.4) * amount ** 0.3], size: rand(1, 2) * (0.6 + amount * 0.25), grow: rand(0.8, 1.6), life: rand(4, 8), color: [c[0] * k, c[1] * k, c[2] * k], alpha: rand(0.2, 0.36), rise: rand(0.05, 0.3), drag: 1.4, spin: 0.35 }); }
+    const c = DUST_COLOR[m] || DUST_COLOR.concrete, ds = dustScale(), n = ds > 0 ? Math.max(1, Math.round(amount * 1.4 * ds)) : 0;
+    for (let i = 0; i < n; i++) { const k = rand(0.85, 1.1), low = at[1] < 2.5; fx.puff({ at: [at[0] + rs(spread), Math.max(0.3, at[1] + rs(spread * 0.5)), at[2] + rs(spread)], vel: [vel[0] * 0.3 + rs(low ? 3.2 : 1.4) * amount ** 0.3, vel[1] * 0.15 + rand(0.2, 1.2), vel[2] * 0.3 + rs(low ? 3.2 : 1.4) * amount ** 0.3], size: rand(0.8, 1.7) * (0.6 + amount * 0.2), grow: rand(0.6, 1.2), life: rand(1.4, 3.2), color: [c[0] * k, c[1] * k, c[2] * k], alpha: rand(0.2, 0.34), rise: rand(-0.25, 0.1), drag: 1.8, spin: 0.35 }); }
   };
   /** Rubble flying off a broken part. */
   fx.rubble = (at, m, size, vel = [0, 0, 0], n = 8) => { for (let i = 0; i < n; i++) fx.bit([at[0] + rs(size[0] / 2), at[1] + rs(size[1] / 2), at[2] + rs(size[2] / 2)], [vel[0] + rs(3), vel[1] + rand(-1, 3), vel[2] + rs(3)], m); };
@@ -183,14 +185,14 @@ export function createFx({ scene, camera, tex, sunDir, quality = 'medium', dustS
   fx.clear = () => { sm.n = sp.n = bt.n = sh.n = 0; sh.next = 0; scorchD.next = stainD.next = 0; scorchD.mesh.count = stainD.mesh.count = 0; emitters.length = 0; for (const r of rings) r.t = 9; for (const l of lights) { l.t = 9; l.l.intensity = 0; } };
   fx.setLook = ({ sun, sky, fog, density }) => { sMat.uniforms.sunCol.value.copy(sun); sMat.uniforms.skyCol.value.copy(sky); sMat.uniforms.fogColor.value.copy(fog); sMat.uniforms.fogDensity.value = density; };
 
-  const G = 9.81, view = new THREE.Vector3();
+  const G = 9.81, view = new THREE.Vector3(); let thin = 1;
   fx.update = (dt, time) => {
     // fires left burning
     for (let i = emitters.length - 1; i >= 0; i--) {
       const e = emitters[i]; e.t += dt; if (e.t > e.life) { emitters.splice(i, 1); continue; }
       const k = 1 - e.t / e.life;
       if (Math.random() < dt * 14 * k) fx.puff({ at: [e.at[0] + rs(0.6), e.at[1], e.at[2] + rs(0.6)], vel: [rs(0.4), rand(1.5, 3), rs(0.4)], size: rand(0.5, 1.1) * (0.6 + e.power * 0.4), grow: 1.2, life: rand(0.4, 0.8), color: [1.5, rand(0.5, 0.8), 0.15], alpha: 0.8, fire: 1, rise: 2, drag: 1.5, spin: 1.5 });
-      if (Math.random() < dt * 7) { const g = rand(0.1, 0.24); fx.puff({ at: [e.at[0] + rs(0.5), e.at[1] + 0.8, e.at[2] + rs(0.5)], vel: [rs(0.5) + 0.6, rand(2, 3.5), rs(0.5)], size: rand(1, 1.8), grow: rand(1, 1.8), life: rand(4, 7), color: [g, g, g], alpha: 0.5 * k + 0.15, rise: 1.2, drag: 0.8 }); }
+      if (Math.random() < dt * 3.5) { const g = rand(0.1, 0.24); fx.puff({ at: [e.at[0] + rs(0.5), e.at[1] + 0.8, e.at[2] + rs(0.5)], vel: [rs(0.5) + 0.6, rand(2, 3.5), rs(0.5)], size: rand(1, 1.8), grow: rand(1, 1.8), life: rand(2, 3.5), color: [g, g, g], alpha: 0.3 * k + 0.08, rise: 1.2, drag: 0.8 }); }
     }
     // smoke
     view.copy(sunDir).transformDirection(camera.matrixWorldInverse); sMat.uniforms.sunView.value.copy(view);
@@ -208,12 +210,14 @@ export function createFx({ scene, camera, tex, sunDir, quality = 'medium', dustS
       sm.depth[i] = cm[2] * sm.pos[j] + cm[6] * sm.pos[j + 1] + cm[10] * sm.pos[j + 2] + cm[14];
     }
     for (let i = 0; i < sm.n; i++) sm.order[i] = i;
+    let plain = 0; for (let i = 0; i < sm.n; i++) if (sm.col[i * 4 + 3] < 0.5) plain++;
+    thin += (Math.min(1, CLEAR / Math.max(1, plain)) - thin) * Math.min(1, dt * 5);
     const ord = sm.order.subarray(0, sm.n); ord.sort((a, b) => sm.depth[a] - sm.depth[b]);
     for (let k = 0; k < sm.n; k++) {
       const i = ord[k], t = sm.age[i] / sm.life[i], fire = sm.col[i * 4 + 3];
       const env = fire > 0.5 ? Math.min(1, t * 12) * (1 - t) ** 1.2 : Math.min(1, t * 7) * Math.min(1, (1 - t) * 2.2);
       aPos.array[k * 3] = sm.pos[i * 3]; aPos.array[k * 3 + 1] = sm.pos[i * 3 + 1]; aPos.array[k * 3 + 2] = sm.pos[i * 3 + 2];
-      aParm.array[k * 4] = sm.size[i]; aParm.array[k * 4 + 1] = sm.rot[i]; aParm.array[k * 4 + 2] = sm.alpha[i] * env; aParm.array[k * 4 + 3] = sm.frame[i];
+      aParm.array[k * 4] = sm.size[i]; aParm.array[k * 4 + 1] = sm.rot[i]; aParm.array[k * 4 + 2] = sm.alpha[i] * env * (fire > 0.5 ? 1 : thin); aParm.array[k * 4 + 3] = sm.frame[i];
       // a flame cools to smoke as it ages
       aCol.array[k * 4] = sm.col[i * 4]; aCol.array[k * 4 + 1] = sm.col[i * 4 + 1] * (fire > 0.5 ? 1 - t * 0.6 : 1); aCol.array[k * 4 + 2] = sm.col[i * 4 + 2]; aCol.array[k * 4 + 3] = fire > 0.5 ? Math.max(0, 1 - t * 0.9) : 0;
     }

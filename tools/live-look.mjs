@@ -2,8 +2,10 @@
 // live-look.mjs <url|slug> [more…] [--phone] — open a page in headless Chromium, wait for it to settle, and report
 // page errors + failed requests, with a screenshot in test-results/live-look/. The fast "check it in a browser" after
 // tools/go-live.sh (a 200 from curl does not catch a blank screen). A slug means https://games.radgh.com/<slug>/.
+// With --phone it also plays an iPhone that leaves for another app and returns: the sound must come back (tools/sound-wake.mjs).
 // Exit 1 when a page throws or a script/module fails to load.
 import { chromium } from '@playwright/test';
+import { checkSoundWake } from './sound-wake.mjs';
 import { mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -36,6 +38,7 @@ for (const url of targets) {
   console.log(`${fatal ? '!!' : 'ok'} ${url}  "${title}"  ${((Date.now() - t0) / 1000).toFixed(1)} s  ${shot.replace(ROOT + '\\', '').replace(/\\/g, '/')}`);
   for (const e of [...errors, ...failed].slice(0, 12)) console.log('     ' + e);
   await ctx.close();
+  if (phone) { let r; try { r = await checkSoundWake(browser, url); } catch (e) { r = { ok: false, text: 'sound check failed: ' + String(e.message).split('\n')[0] }; } if (!r.ok) bad++; console.log(`     ${r.ok ? 'ok' : '!!'} phone sound: ${r.text}`); }
 }
 await browser.close();
 process.exit(bad ? 1 : 0);

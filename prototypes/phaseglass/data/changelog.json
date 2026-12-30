@@ -1,6 +1,15 @@
 {
   "entries": [
     {
+      "id": "2026-12-30-sound-back",
+      "date": "2026-12-30",
+      "title": "Sound comes back",
+      "items": [
+        "On an iPhone the sound could go quiet after you switched to another app and came back. It returns now; if it is quiet, tap once.",
+        "Sound starts more reliably on the first tap."
+      ]
+    },
+    {
       "id": "2026-12-24-pick",
       "date": "2026-12-24",
       "title": "Switching lights keeps your work",

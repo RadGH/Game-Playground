@@ -2,6 +2,14 @@
   "game": "Dig and Haul",
   "entries": [
     {
+      "id": "2026-12-30-sound-back",
+      "date": "2026-12-30",
+      "title": "Sound comes back",
+      "items": [
+        "On an iPhone the sound could go quiet after you switched to another app and came back. It returns now; if it is quiet, tap once."
+      ]
+    },
+    {
       "id": "r2-lifts-relays",
       "date": "2026-12-29",
       "title": "Lifts that behave, relays out of the way",

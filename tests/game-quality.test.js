@@ -20,7 +20,8 @@ const games = allGames().filter(g => passed.includes(basename(g)));
 for (const g of games) {
   const name = basename(g);
   test(`${name}: game-lint is clean`, () => {
-    const found = lintGame(g);
+    // (sound-wake, 2026-12-30: older games get it the next time they are published; tools/prepublish-check.sh refuses them until then)
+    const found = lintGame(g).filter(f => f.rule !== 'sound-wake');
     assert.deepEqual(found.map(f => `${f.file}:${f.line} [${f.rule}] ${f.text}`), []);
   });
   test(`${name}: every module is loaded by a page, worker or the server`, () => {

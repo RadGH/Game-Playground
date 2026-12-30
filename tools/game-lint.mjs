@@ -39,6 +39,25 @@ const SKIP_DIRS = new Set(['tests', 'tools', 'vendor', 'node_modules', 'editor',
 const DATA_SKIP = new Set(['node_modules', '.git', 'tests', 'fixtures', 'synced']);
 const BAD_NAMES = /(^|[\\/])(beacon|analytics|tracker|tracking|ads?)\.(js|mjs)$/i;
 
+/** Places that make a live AudioContext in a file that does not use shared/audio-wake.js. Not offline ones, not tests or tools. */
+export function ownContexts(dir) {
+  const out = [];
+  (function walk(d) {
+    for (const n of readdirSync(d)) {
+      const p = join(d, n);
+      if (statSync(p).isDirectory()) { if (!SKIP_DIRS.has(n) && !['tests', 'tools', 'server'].includes(n)) walk(p); continue; }
+      if (!/\.(m?js|html)$/.test(n)) continue;
+      const text = readFileSync(p, 'utf8'); if (!/AudioContext/.test(text) || /audio-wake\.js['"]/.test(text)) continue;
+      const alias = text.match(/\b(\w+)\s*=[^;\n]*(?<!Offline)(?:\bAudioContext|webkitAudioContext)\b/)?.[1];
+      text.split('\n').forEach((line, i) => {
+        if (/lint-ok/.test(line)) return; const code = line.replace(/(^|[^:'"`])\/\/.*$/, '$1').replace(/^\s*\*.*$/, '');
+        if (/\bnew\s*\(?[^()\n;]*(?:\b|\.)(?:webkit)?AudioContext\b/.test(code) || (alias && new RegExp(`\\bnew\\s+${alias}\\b`).test(code))) out.push({ file: relative(dir, p), line: i + 1, text: line });
+      });
+    }
+  })(dir);
+  return out;
+}
+
 export function lintGame(dir, { strict = false } = {}) {
   const found = [];
   const own = existsSync(join(dir, 'server')) || existsSync(join(dir, 'ops'));   // served at its own origin: / paths are fine
@@ -122,6 +141,10 @@ export function lintGame(dir, { strict = false } = {}) {
     })(dir);
     if (!stops) push('ios-zoom', 'index.html', 0, 'page zoom on', 'every game stops iPhone page zoom: call stopPageZoom() from shared/no-zoom.js at start-up');
   }
+  // per file: a sound context made by the game itself must be able to come back after the player was in another app. iOS
+  // stops it and lets it start again only from inside a finished tap (Girderfall 2026-12-30, before that Kindlewild and
+  // Oddhaven; lessons rule 139). The Sound Lab (sfx/) does this for its own context.
+  for (const f of ownContexts(dir)) push('sound-wake', f.file, f.line, f.text, "a sound context of the game's own goes silent for good when an iPhone player switches apps: hand it to keepAudioAwake() from shared/audio-wake.js in this file (or play through sfx/)");
   // game-wide: the touch guard on the game page. On an iPhone a long press started a text selection over the whole
   // game (blue tint, handles on the XP bar), opened the copy bubble and took the finger off the stick; a double tap
   // zoomed and stuck (Deepmark 2026-12-06, lessons rule 30). The game's own `user-select: none` didn't help: Safari

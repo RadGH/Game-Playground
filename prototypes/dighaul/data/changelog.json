@@ -2,6 +2,18 @@
   "game": "Dig and Haul",
   "entries": [
     {
+      "id": "r2-lifts-relays",
+      "date": "2026-12-29",
+      "title": "Lifts that behave, relays out of the way",
+      "items": [
+        "Bucket lifts keep the side they tip to. Building onto a lift, dragging along it or driving up it never turns it any more, and you can turn a lift from any of its tiles, not only the bottom one.",
+        "A belt that ends beside the top tile of a lift feeds it now.",
+        "Lumps lying on top of a lift are pushed off to the side it tips to. No more belt on top to clear them.",
+        "Rocks no longer float where a lift used to be.",
+        "Relays stand against the back wall, so belts, lifts and everything else can share their tile. Relays you already built moved there too."
+      ]
+    },
+    {
       "id": "2026-12-28-join-card-seen",
       "date": "2026-12-28",
       "title": "The leaderboard question, asked properly",

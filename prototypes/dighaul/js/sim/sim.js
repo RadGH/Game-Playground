@@ -72,7 +72,7 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
         if (chute || fb === F.slip || lk[b]) {
           // on a lump or a slope: roll off sideways and down (a chute only its own way; a heap either, a little slowly)
           let moved = false;
-          if (chute) { const s = i + chute; if (free(s)) { if (free(s + SW)) moveLump(i, s + SW, chute, 1); else moveLump(i, s, chute, 0); moved = true; } else if (sx % SUB === (chute > 0 ? SUB - 1 : 0) && rig.feedAt(s, lk[i])) { X.dropLump(i); moved = true; } }
+          if (chute) { const s = i + chute; if (free(s)) { if (free(s + SW)) moveLump(i, s + SW, chute, 1); else moveLump(i, s, chute, 0); moved = true; } else if (sx % SUB === (chute > 0 ? SUB - 1 : 0) && rig.feedAt(s, lk[i], chute)) { X.dropLump(i); moved = true; } }
           else if (fb === F.slip || hash2(i, t, 3) < 0.6) {
             const d0 = hash2(sx, t >> 1, sy) < 0.5 ? 1 : -1;
             for (const d of [d0, -d0]) { const s = i + d; if (free(s) && free(s + SW)) { moveLump(i, s + SW, d, 1); moved = true; break; } }
@@ -147,6 +147,7 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
     const how = def.lay || 'any'; if ((how === 'h' && !dx) || (how === 'v' && !dy)) return;
     const ty = def.under ? y + 1 : y; if (ty < 0 || ty >= H) return;
     const c = ty * W + x, r = rig.canPlace(L.key, c, L.dir);
+    if (r.turn && L.key === 'lift') return;   // (driving along a lift never turns it: report #345)
     if (r.ok) { rig.place(L.key, c, L.dir); return; }
     if (/^Needs \d+ credits/.test(r.why)) note('laypoor', { key: L.key, cost: r.cost });
   }
@@ -284,6 +285,8 @@ export function createSim({ data, tuning, seed = 1, save = null }) {
       const taken = new Set(objs.filter(o => o.id !== P.deck).map(o => o.c));
       for (const o of objs.filter(q => q.id === P.deck).sort((a, b) => b.c - a.c)) { const to = o.c + W; if (to < N && !S.tile[to] && !taken.has(to) && !isIntake(to)) o.c = to; else { o.gone = true; S.hq.credits += D.piece.deck.cost; } if (!o.gone) taken.add(o.c); }
     }
+    // a relay was a main piece until report #348: it moves to the back wall of the same tile
+    for (const q of objs) if (q.id === P.relay) { q.gone = true; S.back[q.c] |= BACK.relay; }
     for (const q of objs) { if (q.gone) continue; S.objs.set(q.c, q); S.piece[q.c] = q.id; }
     rig.rebuild(g.lifts || []);
     for (let n = 0; n < (g.lumps || []).length; n += 2) { const i = g.lumps[n]; if (i >= 0 && i < NS && !lk[i] && flag[i] !== F.solid && flag[i] !== F.slip) { lk[i] = g.lumps[n + 1]; lv[i] = i & 3; S.lumps++; } }

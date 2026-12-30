@@ -179,15 +179,14 @@ export function createView(canvas, { D, reserve = () => ({ top: 0, bottom: 0 }) 
     if (y0 < G) draw.hq(ctx, S.hq.level, t, { flash: hqFlash });
     // the rig: back wall pieces, then the main pieces
     const per = K.val('beltspeed'), beltPhase = (S.beltTick + ((S.tick % per) + alpha) / per) / 3, steel = K.val('steel') > 0;
-    sees(x0, y0, x1, y1, (x, y, c) => { const b = S.back[c]; if (b & BACK.rail) draw.rail(ctx, x, y); if (b & BACK.lamp) draw.lamp(ctx, x, y); });
+    sees(x0, y0, x1, y1, (x, y, c) => { const b = S.back[c]; if (b & BACK.rail) draw.rail(ctx, x, y); if (b & BACK.relay) draw.relay(ctx, x, y, { on: relayOn(c) }); if (b & BACK.lamp) draw.lamp(ctx, x, y); });
     const beltish = id => id === P.belt || id === P.sorter || id === P.splitter;
     sees(x0, y0, x1, y1, (x, y, c) => {
       const id = S.piece[c]; if (!id) return; const ob = S.objs.get(c); V.draws++;
       if (beltish(id)) { const dead = !S.sig[c]; draw.belt(ctx, x, y, { dir: ob.dir, phase: dead || ob.burnt ? 0 : beltPhase, endL: !beltish(S.piece[c - 1]), endR: !beltish(S.piece[c + 1]), burnt: ob.burnt, dead }); if (id !== P.belt) draw.sorterBox(ctx, x, y, ob); if (S.hot[c] && !steel && !ob.burnt && Math.sin(t * 9 + x) > 0.3) { ctx.fillStyle = 'rgba(255,120,30,.8)'; ctx.fillRect(x + 0.1, y + 0.66, 0.8, 0.03); } }
       else if (id === P.deck) draw.deck(ctx, x, y);
       else if (id === P.chute) draw.chute(ctx, x, y, ob);
-      else if (id === P.lift) { const head = S.piece[c - W] !== P.lift; draw.liftFrame(ctx, x, y, { boot: ob.boot, head, dir: liftDir(c) }); if (!ob.boot && !head) for (const sd of [-1, 1]) if (feeds(c + sd, -sd)) draw.liftMouth(ctx, x, y, sd); }
-      else if (id === P.relay) draw.relay(ctx, x, y, ob);
+      else if (id === P.lift) { const head = S.piece[c - W] !== P.lift; draw.liftFrame(ctx, x, y, { boot: ob.boot, head, dir: liftDir(c) }); if (!ob.boot) for (const sd of [-1, 1]) if (!(head && sd === liftDir(c)) && feeds(c + sd, -sd)) draw.liftMouth(ctx, x, y, sd); }
     });
     // lumps
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -223,7 +222,7 @@ export function createView(canvas, { D, reserve = () => ({ top: 0, bottom: 0 }) 
       const soft = g.light === 'soft', lr = T.lightLamp, rr2 = T.lightRelay;
       sees(Math.max(0, x0 - 5), Math.max(G, y0 - 5), Math.min(W - 1, x1 + 5), Math.min(H - 1, y1 + 5), (x, y, c) => {
         if (S.back[c] & BACK.lamp) glowAt(x + 0.5, y + 0.33, lr, 'rgba(255,214,150,.9)');
-        const id = S.piece[c]; if (id === P.relay && S.objs.get(c).on) glowAt(x + 0.5, y + 0.2, rr2, 'rgba(120,225,255,.55)');
+        const id = S.piece[c]; if (S.back[c] & BACK.relay && relayOn(c)) glowAt(x + 0.5, y + 0.2, rr2, 'rgba(120,225,255,.55)');
         if (!soft) return;
         const tl = S.tile[c]; if (tl === D.rockId.hotrock) glowAt(x + 0.5, y + 0.5, 1.5, 'rgba(255,120,40,.5)', 0.8 + Math.sin(t * 1.3 + x * 2 + y) * 0.2);
         else if (tl && S.seen[c] && S.ore[c] && D.lumps[S.ore[c]].glow) glowAt(x + 0.5, y + 0.5, 1.3, 'rgba(110,255,235,.5)');
@@ -242,7 +241,7 @@ export function createView(canvas, { D, reserve = () => ({ top: 0, bottom: 0 }) 
         if (m.thrust) halo(mx + 0.5, my + 1.05, 0.8, 'rgba(255,140,40,.5)');
         sees(x0, Math.max(G, y0), x1, y1, (x, y, c) => {
           if (S.back[c] & BACK.lamp) halo(x + 0.5, y + 0.33, 0.55, 'rgba(255,225,150,.75)');
-          const id = S.piece[c]; if (id === P.relay && S.objs.get(c).on) halo(x + 0.5, y + 0.17, 0.3 + Math.sin(t * 4 + x) * 0.06, 'rgba(120,235,255,.8)');
+          const id = S.piece[c]; if (S.back[c] & BACK.relay && relayOn(c)) halo(x + 0.5, y + 0.17, 0.3 + Math.sin(t * 4 + x) * 0.06, 'rgba(120,235,255,.8)');
           const tl = S.tile[c]; if (tl === D.rockId.hotrock) halo(x + 0.5, y + 0.5, 0.8, 'rgba(255,90,20,.13)');
           else if (tl && S.seen[c] && S.ore[c] && D.lumps[S.ore[c]].glow) halo(x + 0.5, y + 0.5, 0.6, 'rgba(120,255,240,.35)');
         });
@@ -273,6 +272,7 @@ export function createView(canvas, { D, reserve = () => ({ top: 0, bottom: 0 }) 
   };
   /** Does the piece in tile c deliver into its neighbour on side `to` (1 right, -1 left)? */
   const feeds = (c, to) => { const o = S.objs.get(c); if (!o) return false; if (o.id === P.belt || o.id === P.sorter || o.id === P.splitter || o.id === P.chute) return o.dir === to; if (o.id === P.tube) return o.dir === (to > 0 ? 0 : 2); return false; };
+  const relayOn = c => { for (const r of S.relays) if (r.c === c) return r.on; return false; };
   const liftDir = c => { let b = c; while (S.piece[b + W] === P.lift && !S.objs.get(b).boot) b += W; return S.objs.get(b)?.dir || 1; };
 
   /** One piece drawn in a tile (the ghost and the tray's pictures use it). */
@@ -302,7 +302,7 @@ export function createView(canvas, { D, reserve = () => ({ top: 0, bottom: 0 }) 
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x, t = S.tile[i]; let col;
       if (y < G && !t) col = '#9fd0ee'; else if (!t) col = '#1c1f2b'; else if (t === D.rockId.hqwall) col = '#e9ecef'; else if (!S.seen[i]) col = mix(D.rocks[t].col[2], '#101018', 0.55); else col = S.ore[i] ? D.lumps[S.ore[i]].col[0] : D.rocks[t].col[0];
       q.fillStyle = col; q.fillRect(x * s, y * s, s, s); if (y >= G && !S.sig[i]) { q.fillStyle = 'rgba(0,0,10,.45)'; q.fillRect(x * s, y * s, s, s); }
-      const id = S.piece[i]; if (id || S.back[i]) { q.fillStyle = id === P.relay ? '#7fe9ff' : id ? '#f2b233' : '#9199a4'; q.fillRect(x * s + 1, y * s + 1, s - 2, s - 2); } }
+      const id = S.piece[i]; if (id || S.back[i]) { q.fillStyle = S.back[i] & BACK.relay ? '#7fe9ff' : id ? '#f2b233' : '#9199a4'; q.fillRect(x * s + 1, y * s + 1, s - 2, s - 2); } }
     q.fillStyle = '#fff'; q.strokeStyle = '#d8304a'; q.lineWidth = 2; q.fillRect(S.m.x * s - 1, S.m.y * s - 1, s + 2, s + 2); q.strokeRect(S.m.x * s - 2, S.m.y * s - 2, s + 4, s + 4);
     return c;
   };

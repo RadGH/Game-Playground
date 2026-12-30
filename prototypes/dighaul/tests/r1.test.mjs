@@ -54,8 +54,8 @@ test('#342: a belt ending against the side of a lift partway up feeds it; the lu
   // heavy lumps need heavy buckets, at the side as at the bottom
   S.hq.up.heavy = 0; drop(sim, 4, 40, 'lodestone'); const evs = run(sim, 12);
   assert.ok(evs.some(e => e.type === 'tooheavy'), 'it says the lump is too heavy'); assert.equal(lumpsIn(sim, 7, 41, 7, 41), 1, 'and the lump waits at the end of the belt');
-  // the top tile tips out, so a belt there does not feed it
-  assert.equal(sim.rig.feedSide(cell(8, 37), 1), false); assert.equal(sim.rig.feedSide(cell(8, 44), 1), false, 'the bottom is fed from inside');
+  // the top tile is not fed from the side it tips to (from the other side it is: report #344, r2.test.mjs)
+  assert.equal(sim.rig.feedSide(cell(8, 37), 1, -1), false); assert.equal(sim.rig.feedSide(cell(8, 44), 1), false, 'the bottom is fed from inside');
 });
 
 test('#340: a platform is a floor across the top of its tile, flush with the ground: the machine drives over a shaft on it, lumps lie level, down drops through', () => {

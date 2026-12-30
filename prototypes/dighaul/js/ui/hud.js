@@ -193,10 +193,11 @@ export function createHud(app) {
       body += row(esc(pieceText(app, def)), 'dh-dim'); if (st && st.text) body += row(esc(st.text), st.state === 'bad' ? 'dh-bad' : 'dh-good');
       if (o.id === P.hopper) btns += `<div class="dh-seg" role="group" aria-label="Lets lumps out">${['Hold', 'Slow', 'Fast'].map((n, i) => `<button type="button" data-card-act="hopper" data-v="${i}" aria-pressed="${o.rate === i}">${n}</button>`).join('')}</div>`;
       if (o.id === P.sorter) { const kinds = D.lumps.filter(l => l && (l.key === 'rubble' || S.hq.got[l.key] || o.drop[l.key])); body += row('Drops through the trapdoor:', 'dh-dim'); btns += `<div class="dh-kinds">${kinds.map(l => `<button type="button" data-card-act="sorter" data-v="${l.key}" aria-pressed="${!!o.drop[l.key]}"><img src="${lumpPic(l.id)}" alt="" width="22" height="22"><span>${esc(l.name)}</span></button>`).join('')}</div>`; }
+      if (S.back[c]) body += row(`Behind it: ${['lamp', 'relay', 'rail'].filter(k => S.back[c] & BACK[k]).map(k => D.piece[k].name.toLowerCase()).join(', ')}. Take this down first to reach it.`, 'dh-dim');
       if (def.dir !== 'none') btns += `<button type="button" data-card-act="flipAt">${icon('flip', 18)}<span>${def.key === 'lift' ? 'Tip the other way' : 'Turn it'}</span></button>`;
       btns += `<button type="button" class="dh-danger" data-card-act="removeAt">${icon('remove', 18)}<span>Take down${o.burnt ? '' : ` (${credits(def.cost)} back)`}</span></button>`;
     } else if (S.back[c] && !t) {
-      const def = D.piece[S.back[c] & BACK.lamp ? 'lamp' : 'rail']; head = def.name; img = pic(def.key); body += row(esc(pieceText(app, def)), 'dh-dim');
+      const def = D.piece[sim.rig.backKey(S.back[c])], st = def.key === 'relay' ? sim.rig.status(c) : null; head = def.name; img = pic(def.key); body += row(esc(pieceText(app, def)), 'dh-dim'); if (st) body += row(esc(st.text), st.state === 'bad' ? 'dh-bad' : 'dh-good');
       btns += `<button type="button" class="dh-danger" data-card-act="removeAt">${icon('remove', 18)}<span>Take down (${credits(def.cost)} back)</span></button>`;
     } else if (t) {
       const R = D.rocks[t]; head = S.seen[c] ? R.name : 'Unseen rock';

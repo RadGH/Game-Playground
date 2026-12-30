@@ -273,10 +273,10 @@ body[data-device="touch"] .gf-replay small { display: block; }
 .gf-jobkit { display: inline-flex; gap: 6px; color: var(--gf-amber); margin-top: 2px; }
 /* R1: machines: the tag, the bar, the touch sticks */
 /* R7: as big as the machine looks (--s, set in screens.js), on a stem over its roof; the area that takes a tap stays 40 px */
-.gf-mark.vehicle { --s: 40px; border-color: var(--gf-amber); border-width: 1.5px; min-width: var(--s); width: var(--s); height: var(--s); left: calc(var(--s) / -2); top: calc(var(--s) / -2); border-radius: 50%; padding: 0; }
-.gf-mark.vehicle svg, .gf-mark.vehicle i { width: calc(var(--s) * .56); height: calc(var(--s) * .56); }
-.gf-mark.vehicle::before { content: ''; position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px; border-radius: 50%; }
-.gf-mark.vehicle::after { inset: auto; left: 50%; top: 100%; width: 0; height: 7px; margin-left: -1px; border: 0; border-left: 2px solid var(--gf-amber); border-radius: 0; opacity: 1; animation: none; }
+.gf-mark:is(.vehicle, .crane) { --s: 40px; border-color: var(--gf-amber); border-width: 1.5px; min-width: var(--s); width: var(--s); height: var(--s); left: calc(var(--s) / -2); top: calc(var(--s) / -2); border-radius: 50%; padding: 0; }
+.gf-mark:is(.vehicle, .crane) svg, .gf-mark:is(.vehicle, .crane) i { width: calc(var(--s) * .56); height: calc(var(--s) * .56); }
+.gf-mark:is(.vehicle, .crane)::before { content: ''; position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px; border-radius: 50%; }
+.gf-mark:is(.vehicle, .crane)::after { inset: auto; left: 50%; top: 100%; width: 0; height: 7px; margin-left: -1px; border: 0; border-left: 2px solid var(--gf-amber); border-radius: 0; opacity: 1; animation: none; }
 .gf-keys { flex-basis: 100%; text-align: center; font-size: 13px; color: var(--gf-dim); }
 .gf-drive { position: absolute; left: 0; right: 0; bottom: calc(var(--gf-lowh, 150px) + 6px); z-index: 5; display: none; justify-content: space-between; align-items: flex-end; padding: 0 calc(var(--sr) + 14px) 0 calc(var(--sl) + 14px); pointer-events: none; }
 body[data-device="touch"] .gf-drive:not([hidden]) { display: flex; }
@@ -454,3 +454,21 @@ body.gf-replaying .gf-replay { top: calc(max(7vh, var(--st)) + 10px); }
 .gf-goallist .gf-goal { display: flex; width: 100%; min-height: 40px; font: 14px var(--gf-font); padding: 7px 10px; text-align: left; cursor: pointer; }
 .gf-goallist .gf-goal.on { border-color: #fff; background: var(--gf-panel2); }
 .gf-goallist .gf-goal b { flex: 1; min-width: 0; }
+
+/* R8 (owner 2026-12-30: "crane menu is too big on mobile"): on a phone a ball's bar is two rows — how hard + Swing + view,
+   then the fine controls as small icon-over-word buttons. */
+.gf-go small { display: none; } .gf-ctx u { text-decoration: none; }
+@media (max-width: 640px), (max-height: 520px) {
+  .gf-ctx.ball { gap: 5px; padding: 5px; width: 100%; max-width: 440px; }
+  .gf-ctx.ball .gf-ctx-name, .gf-ctx.ball u, .gf-ctx.ball .gf-keys { display: none; }
+  .gf-ctx.ball .gf-fuse { gap: 0; flex: none; } .gf-ctx.ball .gf-step { width: 40px; min-width: 40px; min-height: 42px; height: 42px; } .gf-ctx.ball .gf-power { min-width: 58px; font-size: 15px; }
+  .gf-ctx.ball .gf-go { flex: 1 1 110px; min-width: 0; min-height: 42px; height: 42px; padding: 0 8px; line-height: 1.05; } .gf-ctx.ball .gf-go span { display: grid; } .gf-ctx.ball .gf-go small { display: block; font-size: 12px; opacity: .8; white-space: nowrap; }
+  .gf-ctx.ball .gf-hold, .gf-ctx.ball .gf-tap:not(.gf-go) { flex: 1 1 0; min-width: 44px; min-height: 42px; height: 42px; padding: 2px 0; display: grid; justify-items: center; align-content: center; gap: 0; font-size: 12px; line-height: 1.1; }
+  .gf-ctx.ball .gf-hold span, .gf-ctx.ball .gf-tap:not(.gf-go) span { font-size: 12px; } .gf-ctx.ball .gf-go span { font-size: 15px; }
+  .gf-ctx.ball > .gf-tap[data-act="view"] { flex: 0 0 48px; }
+  .gf-ctx.ball .gf-hold svg, .gf-ctx.ball .gf-tap:not(.gf-go) svg { width: 18px; height: 18px; }
+  .gf-ctx.ball .gf-fine { order: 3; flex: 1 0 100%; display: flex; flex-wrap: nowrap; gap: 4px; }
+}
+.gf-fine { order: 3; }
+@media (max-width: 380px) { .gf-ctx.ball .gf-fine .gf-hold, .gf-ctx.ball .gf-fine .gf-tap { min-width: 0; } .gf-ctx.ball .gf-go { flex-basis: 84px; } .gf-ctx.ball .gf-power { min-width: 50px; } .gf-ctx.ball .gf-fine { gap: 3px; } }
+@media (max-width: 380px) { .gf-ctx.ball .gf-go svg { display: none; } .gf-ctx.ball .gf-go span { white-space: nowrap; font-size: 14px; } }

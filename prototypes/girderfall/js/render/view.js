@@ -246,7 +246,7 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
     fracture(e) { const vol = e.size[0] * e.size[1] * e.size[2]; fx.dust(e.at, e.m, Math.min(4, 1 + vol * 0.8), e.vel, Math.max(...e.size) * 0.35); fx.rubble(e.at, e.m, e.size, e.vel, Math.min(14, 4 + Math.round(vol * 3))); },
     crumble(e) { fx.dust(e.at, e.m, e.quiet ? 0.4 : 1, e.vel, 0.4); if (!e.quiet) fx.rubble(e.at, e.m, e.size, e.vel, 5); },
     cut(e) { fx.sparks(e.at, 46, [0, 0.2, 0], 14); },
-    fire(e) { const v = e.vel, n = Math.hypot(...v) || 1; for (let i = 0; i < 7; i++) fx.puff({ at: e.at, vel: [v[0] / n * (2 + i * 1.6), v[1] / n * (2 + i * 1.6) + 0.4, v[2] / n * (2 + i * 1.6)], size: 0.5 + i * 0.12, grow: 1.6, life: 1.4, color: [0.86, 0.84, 0.8] }); },
+    fire(e) { const v = e.vel, n = Math.hypot(...v) || 1; for (let i = 0; i < 4; i++) fx.puff({ at: [e.at[0] + v[0] / n * i, e.at[1] + v[1] / n * i, e.at[2] + v[2] / n * i], vel: [v[0] / n * (3 + i * 2), v[1] / n * (3 + i * 2) + 0.4, v[2] / n * (3 + i * 2)], size: 0.35 + i * 0.1, grow: 0.9, life: 0.6, alpha: 0.3, color: [0.86, 0.84, 0.8] }); },
     boom(e) {
       const power = e.kind === 'blast' ? 1.6 : e.kind === 'charge' ? 0.7 : 0.35;
       fx.explosion(e.at, power, { fire: e.fire, sparks: e.onSteel || e.kind === 'cutter' ? 1.6 : 0.6 });

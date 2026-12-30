@@ -1,6 +1,17 @@
 {
   "entries": [
     {
+      "id": "2026-12-30-clear-view",
+      "date": "2026-12-30",
+      "title": "A clearer view",
+      "items": [
+        "Much less smoke. The cannon no longer puffs in your face, and dust from a falling building settles quickly so you can see the debris.",
+        "Dust clouds set to Off in Graphics now really means none.",
+        "The crane controls take less than half the space on phones: two short rows instead of six.",
+        "The button on a tower crane is smaller, like the ones on the machines."
+      ]
+    },
+    {
       "id": "2026-12-30-glass-and-crash",
       "date": "2026-12-30",
       "title": "Glass, cannons and a proper crash",

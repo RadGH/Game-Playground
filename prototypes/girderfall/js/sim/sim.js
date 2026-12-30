@@ -85,7 +85,7 @@ export function createSim(J, { materials, tools, tuning }) {
   const boxShape = size => { const h = size.map(s => Math.max(0.015, s / 2 - GAP)); const cr = Math.min(0.02, Math.min(...h) * 0.4); return new J.BoxShape(V(h), cr, null); };
 
   /** A piece: one body the page draws. kind: part (of a building) | chunk | ball | weight | hook. */
-  function addPiece({ m, size, at, q = [0, 0, 0, 1], kind = 'part', bid = null, tag = '', gen = 0, awake = false, vel = null, ang = null, shape = 'box', mass = null, origin = true, part = -1, storey = -1, inner = null, gravity = 1, friction = null, damp = null }) {
+  function addPiece({ m, size, at, q = [0, 0, 0, 1], kind = 'part', bid = null, tag = '', gen = 0, awake = false, vel = null, ang = null, shape = 'box', mass = null, origin = true, part = -1, storey = -1, inner = null, gravity = 1, friction = null, damp = null, paint = null }) {
     const mat = materials[m], id = S.nextId++;
     const vol = shape === 'ball' ? 4.19 * (size[0] / 2) ** 3 : size[0] * size[1] * size[2];
     const kg = mass ?? vol * mat.density;
@@ -97,7 +97,8 @@ export function createSim(J, { materials, tools, tuning }) {
     S.pieces.set(id, pc);
     if (vel) { bi.SetLinearAndAngularVelocity(pc.bodyId, V(vel), V2(ang || [0, 0, 0])); }
     if (kind === 'chunk') S.chunks++;
-    emit({ type: 'spawn', id, m, size: pc.size, at: [...at], q: [...q], kind, bid, tag, shape, gen });
+    if (paint) pc.paint = paint;                                      // (R9: painted plates; a look only)
+    emit({ type: 'spawn', id, m, size: pc.size, at: [...at], q: [...q], kind, bid, tag, shape, gen, ...(paint ? { paint } : {}) });
     return pc;
   }
   function removePiece(pc, why = 'gone') {
@@ -208,9 +209,9 @@ export function createSim(J, { materials, tools, tuning }) {
     S.ground.SetUserData(0);
     S.watch = site.watch || []; S.zones = (site.zones || []).map(z => ({ ...z, peak: 0 }));
     for (const def of site.buildings || []) {
-      const b = expandBuilding(def), B = { strength: def.strength || 1, tough: def.tough || 1, id: b.id, name: b.name, role: b.role, parts: [], mass: 0, count: b.parts.length, hurt: 0, height: b.height, bounds: b.bounds };
+      const b = expandBuilding(def), B = { strength: def.strength || 1, tough: def.tough || 1, rusty: def.rusty || 0, id: b.id, name: b.name, role: b.role, parts: [], mass: 0, count: b.parts.length, hurt: 0, height: b.height, bounds: b.bounds };
       S.buildings.set(b.id, B);
-      b.parts.forEach((p, i) => { const pc = addPiece({ m: p.m, size: p.size, at: p.at, q: qEuler(p.rot), kind: 'part', bid: b.id, tag: p.tag, part: i, storey: p.storey ?? -1, mass: p.light ? partMass(p, materials) : null, inner: p.inner || null }); B.parts.push(pc); B.mass += pc.mass; });
+      b.parts.forEach((p, i) => { const pc = addPiece({ m: p.m, size: p.size, at: p.at, q: qEuler(p.rot), kind: 'part', bid: b.id, tag: p.tag, part: i, storey: p.storey ?? -1, mass: p.light ? partMass(p, materials) : null, inner: p.inner || null, paint: p.paint || null }); B.parts.push(pc); B.mass += pc.mass; });
       for (const j of b.joints) addJoint({ a: B.parts[j.a], b: j.b < 0 ? null : B.parts[j.b], at: j.at, area: j.area, axis: j.axis, ground: !!j.ground });
       b.panes.forEach((p, i) => {
         const host = B.parts[p.host], other = B.parts[p.other], id = S.nextId++;
@@ -316,7 +317,7 @@ export function createSim(J, { materials, tools, tuning }) {
       const vel = [v0[0] + w0[1] * off[2] - w0[2] * off[1] + out[0], v0[1] + w0[2] * off[0] - w0[0] * off[2] + out[1] * 0.5, v0[2] + w0[0] * off[1] - w0[1] * off[0] + out[2]];
       if (carry) { vel[0] += carry[0]; vel[1] += carry[1]; vel[2] += carry[2]; }
       const sp = (hash(pc.id, i) - 0.5) * kick;
-      made.push(addPiece({ m: pc.m, size: pz.size, at: wp, q, kind: 'chunk', bid: pc.bid, tag: pc.tag, gen: pc.gen + 1, awake: true, vel, ang: [w0[0] + sp, w0[1] + sp * 0.5, w0[2] - sp], origin: false }));
+      made.push(addPiece({ m: pc.m, size: pz.size, at: wp, q, kind: 'chunk', bid: pc.bid, paint: pc.paint, tag: pc.tag, gen: pc.gen + 1, awake: true, vel, ang: [w0[0] + sp, w0[1] + sp * 0.5, w0[2] - sp], origin: false }));
     }
     moveAttachments(pc, made);
     removePiece(pc, 'broke');
@@ -390,7 +391,7 @@ export function createSim(J, { materials, tools, tuning }) {
     const B = pc.bid && S.buildings.get(pc.bid);
     // the cut is slanted: the two halves slide apart sideways
     const side = [0, 0, 0]; side[(d + 1) % 3] = hash(pc.id, 7) < 0.5 ? 1 : -1; const kickDir = qRot(q, side);
-    const halves = pieces.map((pz, i) => addPiece({ m: pc.m, size: pz.size, at: add(p0, qRot(q, pz.at)), q, kind: pc.kind, bid: pc.bid, tag: pc.tag, gen: pc.gen, awake, vel: add(v0, mul(kickDir, (i ? 1 : -1) * (T.cutKick ?? 2.5))), origin: false, part: i === 0 ? pc.part : -1, storey: pc.storey }));
+    const halves = pieces.map((pz, i) => addPiece({ m: pc.m, size: pz.size, at: add(p0, qRot(q, pz.at)), q, kind: pc.kind, bid: pc.bid, paint: pc.paint, tag: pc.tag, gen: pc.gen, awake, vel: add(v0, mul(kickDir, (i ? 1 : -1) * (T.cutKick ?? 2.5))), origin: false, part: i === 0 ? pc.part : -1, storey: pc.storey }));
     halves.forEach((h, i) => { h.home = pc.home ? add(pc.home, qRot(q, pieces[i].at)) : null; });
     if (B) { const k = B.parts.indexOf(pc); if (k >= 0) B.parts[k] = halves[0]; }
     const cutAt = pieces[0].at[d] + pieces[0].size[d] / 2;
@@ -952,6 +953,17 @@ export function createSim(J, { materials, tools, tuning }) {
     return out;
   }
 
+  /** (R9) A rusty building ({ rusty: 0.1 } = a tenth of its strength left) holds while it stands; once a quarter of it is really
+   *  falling its joints are rotten: an old ship breaks up when she comes off her blocks instead of landing in one piece. */
+  function checkRust() {
+    for (const B of S.buildings.values()) {
+      if (!B.rusty) continue;
+      let n = 0; for (const pc of B.parts) if (S.pieces.has(pc.id) && pc.body.IsActive() && pc.body.GetLinearVelocity().GetY() < -2) n++;
+      if (n < B.parts.length * 0.25) continue;
+      const k = B.rusty; B.rusty = 0;
+      for (const j of S.joints) if (j.a.bid === B.id || j.b?.bid === B.id) { j.str = { ...j.str, pull: j.str.pull * k, slide: j.str.slide * k, twist: j.str.twist * k, yield: j.str.yield * k }; if (j.state === 'plastic') setFriction(j, j.str.yield * (j.soft || 1)); }
+    }
+  }
   function step() {
     tickCharges();
     tickVehicles();
@@ -962,7 +974,7 @@ export function createSim(J, { materials, tools, tuning }) {
     S.time += H; S.steps++;
     checkJoints();
     if (S.impacts.length) handleImpacts();
-    if (S.steps % 2 === 0) checkGlass();
+    if (S.steps % 2 === 0) checkGlass(); else checkRust();
     if (S.steps % 15 === 0) upkeep();
   }
 
@@ -1020,7 +1032,7 @@ export function createSim(J, { materials, tools, tuning }) {
     get counts() { return { ...S.counts, pieces: S.pieces.size, joints: S.joints.size, chunks: S.chunks, awake: [...S.pieces.values()].filter(p => p.body.IsActive()).length }; },
     state: S, H,
     // (tests and the page's picking use these)
-    pieceAt(id) { const pc = S.pieces.get(id); return pc ? { at: posOf(pc.body), q: rotOf(pc.body), size: pc.size, m: pc.m, kind: pc.kind, bid: pc.bid, tag: pc.tag } : null; },
+    pieceAt(id) { const pc = S.pieces.get(id); return pc ? { at: posOf(pc.body), q: rotOf(pc.body), size: pc.size, m: pc.m, kind: pc.kind, bid: pc.bid, paint: pc.paint, tag: pc.tag } : null; },
     findPart(bid, test) { const B = S.buildings.get(bid); return B ? B.parts.filter(pc => S.pieces.has(pc.id) && test(pc, pc.home)) : []; },
     wake(id) { const pc = S.pieces.get(id); if (pc) bi.ActivateBody(pc.bodyId); },
     destroy() { clear(); J.destroy(jolt); },

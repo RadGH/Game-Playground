@@ -24,6 +24,9 @@ const goal = (g, bid) => g.verdict().goals.find(x => x.building === bid)?.met;
 /** Stack blocks at the foot of a tower inside a building (x range), on one side. */
 const stackFoot = (g, bid, [x0, x1], n, axis = 0, dir = 1) => pick(g, bid, (pc, h) => pc.tag === 'block' && h[1] < 1.3 && h[0] > x0 && h[0] < x1).sort(by(axis, -dir)).slice(0, n);
 
+/** The timber tops of a ship's keel blocks, stern to bow (R9). */
+const cribs = g => pick(g, 'hull', (pc, h) => pc.tag === 'crib' && h[1] > 1.8).sort(by(0));
+
 export const ACT2_PLAIN = {
   // ---- Old Town
   'old-church'(g) { for (const b of stackFoot(g, 'church-tower', [-13, -7.5], 2)) g.place('charge', b); wallFeet(g, 'church-nave', 8); const fl = pick(g, 'church-nave', (pc, h) => pc.tag === 'floor' && h[1] < 4.5); g.place('blast', fl[Math.floor(fl.length / 2)]); g.detonate(); },
@@ -63,13 +66,13 @@ export const ACT2_MACHINE = {
     for (const l of pick(g, 'goliath', (pc, h) => pc.tag === 'leg' && h[2] < 0)) g.place('cutter', l, gLegCut(l));
     const low = pick(g, 'goliath', (pc, h) => pc.tag === 'leg' && h[2] > 0); g.armTo('digger', gLegCut(low[0])); if (g.vstate('digger').headKind !== 'shears') g.vact('digger', 'head'); g.armTo('digger', gLegCut(low[0]), { work: 0.3 }); g.armTo('digger', gLegCut(low[1]), { work: 0.3 }); g.detonate();
   },
-  'ship-hull'(g) { arm(g, 'digger', () => pick(g, 'hull', (pc, h) => pc.tag === 'rib' && h[2] < -4.5 && h[1] > 5).sort(by(0)), { head: 'shears', work: 0.5, at: c => [c.home[0], 4.6, c.home[2]] }); arm(g, 'digger', () => pick(g, 'hull', pc => pc.tag === 'block'), { head: 'breaker', work: 1.2, rounds: 2 }); },
+  'ship-hull'(g) { arm(g, 'digger', () => cribs(g), { head: 'breaker', work: 0.8, rounds: 2 }); },
   'ship-store'(g) { arm(g, 'digger', () => pick(g, 'store', (pc, h) => pc.tag === 'column').sort(by(0)), { head: 'shears', work: 0.5, at: c => [c.home[0], 1.5, c.home[2]] }); wallFeet(g, 'store', 16); g.detonate(); },
   'ship-launch'(g) {
-    for (const l of pick(g, 'goliath', (pc, h) => pc.tag === 'leg' && h[2] < 12)) g.place('cutter', l, gLegCut(l, 12));
-    { const low = pick(g, 'goliath', (pc, h) => pc.tag === 'leg' && h[2] > 12); g.armTo('digger', gLegCut(low[0], 12)); if (g.vstate('digger').headKind !== 'shears') g.vact('digger', 'head'); g.armTo('digger', gLegCut(low[0], 12), { work: 0.3 }); g.armTo('digger', gLegCut(low[1], 12), { work: 0.3 }); g.detonate(); g.wait(4); }
-    arm(g, 'digger', () => pick(g, 'hull', (pc, h) => pc.tag === 'rib' && h[2] < 12 - 4.5 && h[1] > 5).sort(by(0)), { head: 'shears', work: 0.5, at: c => [c.home[0], 4.6, c.home[2]], until: () => goal(g, 'hull') });
-    arm(g, 'digger', () => pick(g, 'hull', pc => pc.tag === 'block'), { head: 'breaker', work: 1.2, rounds: 2, until: () => goal(g, 'hull') });
+    arm(g, 'digger', () => cribs(g), { head: 'breaker', work: 0.8, rounds: 2, until: () => goal(g, 'hull') });
+    g.driveTo('digger', [-10, -14], { reverse: true, max: 12 }); g.driveTo('digger', [-28, -6], { max: 12 });       // (out from under the crane)
+    // cutters for the crane's four legs (sheared legs jam and stand); the digger does the ship and the shed
+    for (const l of pick(g, 'goliath', (pc, h) => pc.tag === 'leg')) g.place('cutter', l, gLegCut(l, 12)); g.detonate(); g.wait(6);
     arm(g, 'digger', () => pick(g, 'shed', (pc, h) => pc.tag === 'column').sort(by(2, -1)), { head: 'shears', work: 0.5, at: c => [c.home[0], 2, c.home[2]], until: () => goal(g, 'shed') });
   },
   'fly-slip'(g) { arm(g, 'digger', () => pick(g, 'piers', (pc, h) => pc.tag === 'pier').sort(by(0)), { work: 1.2, rounds: 3, at: c => [c.home[0], 2, c.home[2] - 1] }); },
@@ -111,9 +114,9 @@ export const ACT2_BLAST = {
   'old-square'(g) { for (const b of stackFoot(g, 'church-tower', [-43, -37], 3)) g.place('charge', b); wallFeet(g, 'church-nave', 8); { const fl = pick(g, 'church-nave', (pc, h) => pc.tag === 'floor' && h[1] < 4.5); g.place('blast', fl[Math.floor(fl.length / 2)]); } g.placeMany('charge', pick(g, 'hall', (pc, h) => pc.tag === 'column' && h[2] < 0)); for (const b of ['n1', 'n2', 'n3', 's1', 's2']) wallFeet(g, b, 6); g.detonate(); },
   'ship-shed'(g) { g.placeMany('cutter', pick(g, 'shed', (pc, h) => pc.tag === 'column' && h[2] < 0)); g.placeMany('cutter', pick(g, 'shed', (pc, h) => pc.tag === 'column' && h[2] > 0).slice(0, 6)); g.detonate(); },
   'ship-goliath'(g) { for (const l of pick(g, 'goliath', (pc, h) => pc.tag === 'leg')) g.place('cutter', l, gLegCut(l)); g.detonate(); },
-  'ship-hull'(g) { g.placeMany('cutter', pick(g, 'hull', (pc, h) => pc.tag === 'rib' && h[2] < -4.5 && h[1] > 5).map(c => ({ id: c.id, at: [c.home[0], 4.6, c.home[2]] }))); for (const b of pick(g, 'hull', (pc, h) => pc.tag === 'block').slice(0, 6)) g.place('charge', b); g.detonate(); },
+  'ship-hull'(g) { for (const c of cribs(g)) g.place('charge', c); g.detonate(); },
   'ship-store'(g) { g.floor('cutter', pick(g, 'store', (pc, h) => pc.tag === 'column' && low(h))[0]); wallFeet(g, 'store', 22); g.detonate(); },
-  'ship-launch'(g) { g.placeMany('cutter', pick(g, 'shed', (pc, h) => pc.tag === 'column')); for (const l of pick(g, 'goliath', (pc, h) => pc.tag === 'leg')) g.place('cutter', l, gLegCut(l, 12)); g.placeMany('cutter', pick(g, 'hull', (pc, h) => pc.tag === 'rib' && h[2] < 12 - 4.5 && h[1] > 5).map(c => ({ id: c.id, at: [c.home[0], 4.6, c.home[2]] }))); for (const b of pick(g, 'hull', (pc, h) => pc.tag === 'block').slice(0, 5)) g.place('charge', b); g.detonate(); },
+  'ship-launch'(g) { g.placeMany('cutter', pick(g, 'shed', (pc, h) => pc.tag === 'column')); for (const l of pick(g, 'goliath', (pc, h) => pc.tag === 'leg')) g.place('cutter', l, gLegCut(l, 12)); for (const c of cribs(g)) g.place('charge', c); g.detonate(); },
   'fly-slip'(g) { for (const p of pick(g, 'piers', (pc, h) => pc.tag === 'pier')) { g.place('charge', p, [p.home[0], 1.2, p.home[2]]); g.place('charge', p, [p.home[0], 4, p.home[2]]); } g.detonate(); },
   PLAIN_FLY_DOUBLE(g) { for (const p of pick(g, 'piers', (pc, h) => pc.tag === 'pier')) { g.place('charge', p, [p.home[0], 1.2, p.home[2]]); if (p.size[1] > 8) g.place('charge', p, [p.home[0], 9, p.home[2]]); } g.detonate(); },
   'fly-toll'(g) { g.floor('charge', pick(g, 'canopy', (pc, h) => pc.tag === 'column')[0]); for (const b of ['b1', 'b2', 'b3', 'b4', 'b5']) wallFeet(g, b, 2); g.detonate(); },

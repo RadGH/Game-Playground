@@ -38,3 +38,18 @@ test('the cannon is paid for and counted', async () => {
   const job = jobs.find(j => j.id === 'glass-needle'), r = await playJob(job, g => { g.fire([2.6, 1.5, 2.6], [0, 0, 1], 0.2); }, { maxSeconds: 3 });
   assert.equal(r.spent, 150); assert.equal(r.used.cannon, 1);
 });
+
+// ---- R9 (owner 2026-12-30: the hull's bilge bars were turned the wrong way and "don't actually connect")
+import { openJoints } from '../tools/check-gaps.mjs';
+import { jobs as allJobs } from './helpers.mjs';
+test('no turned part hangs in the air: it really meets at least one thing it is joined to', () => {
+  const sleeved = new Set(['gallery']);                                // (a conveyor's sections meet through a drawn sleeve)
+  const bad = allJobs.flatMap(j => j.site.buildings.flatMap(b => openJoints(b, 0.3).loose.filter(p => !sleeved.has(p.tag)).map(p => `${j.id}/${b.id}: ${p.tag} at ${p.at.map(v => v.toFixed(1))}`)));
+  assert.deepEqual(bad, []);
+});
+
+test('a rusty ship stands firm on her blocks, and breaks up when they are blown out', async () => {
+  const job = allJobs.find(j => j.id === 'ship-hull'); let sim;
+  const r = await playJob(job, g => { for (const c of g.parts('hull', (pc, h) => pc.tag === 'crib' && h[1] > 1.8)) g.place('charge', c); g.detonate(); }, { onSim: q => { sim = q; const step = q.step; q.step = (...a) => { const x = step(...a); q.peak = q.state.counts.breaks; return x; }; } });
+  assert.equal(r.won, true); assert.equal(r.stars, 3, 'four charges are enough for three stars'); assert.ok(sim.peak > 120, `she breaks up (${sim.peak} joints)`);
+});

@@ -115,24 +115,52 @@ function goliath(id, name, x0, z0, { span = 36, height = 30, foot = 9 } = {}) {
   parts.push(P('steel', [x0 - 4, height + 5.4, z0], [4, 2, 5], 'trolley', { keep: 2, decor: [{ kind: 'lamp', at: [x0 - 4, height + 4.4, z0 + 2.56], size: [0.5, 0.4, 0.1] }] }));
   return { id, name, role: 'target', strength: 1.4, modules: [{ kind: 'parts', parts }] };
 }
-/** A ship's hull in its frames on the slip: keel blocks, a keel, U-shaped ribs, stringers along them, deck beams, shores. */
-function hull(id, name, x0, z0, { ribs = 12, pitch = 2.6, beam = 10, depth = 8 } = {}) {
-  const parts = [], hb = beam / 2, L = (ribs - 1) * pitch, y0 = 1.6;
-  for (let i = 0; i < ribs; i += 2) parts.push(P('concrete', [x0 + i * pitch, y0 / 2, z0], [1.4, y0, 2.4], 'block', { keep: 4 }));
-  parts.push(P('steel', [x0 + L / 2, y0 + 0.35, z0], [L + 2, 0.7, 1], 'keel', { keep: 30 }));
-  const bil = deg(45), bl = 2.6;
+/** An old coaster on the slip (R9, owner 2026-12-30: the bare hull was "too rigid and plain"): red bottom, navy topsides, a
+ *  white rail, a tapering bow, a wooden deck with containers, a glass wheelhouse and a funnel. It sits high on a row of keel
+ *  blocks with timber shores holding it upright: knock those out on one side and it rolls over. The keel and the plating are
+ *  in lengths, so it breaks up when it lands. x0: the stern; the bow points along +x. Every turned part really meets what
+ *  it is joined to (tools/check-gaps.mjs). */
+const PAINT = { red: [1.05, 0.2, 0.13], navy: [0.1, 0.22, 0.42], white: [1.35, 1.35, 1.28], cream: [1.3, 1.12, 0.8], black: [0.12, 0.12, 0.13], yellow: [1.35, 0.85, 0.14], green: [0.2, 0.62, 0.36], blue: [0.16, 0.45, 0.9] };
+function ship(id, name, x0, z0, { ribs = 9, pitch = 3, half = 4.4, strength = 1.3, rusty = 0.08 } = {}) {
+  const TIE = 0.05, SEAT = 0.09, parts = [], base = 3, foot = 5.2, top = 8.6, bays = ribs - 1, wide = i => [0.86, 1, 1, 1, 1, 1, 0.94, 0.72, 0.34][Math.round(i * 8 / bays)] * half, X = i => x0 + i * pitch;
+  for (let i = 1; i < ribs; i += 2) parts.push(P('concrete', [X(i), base * 0.3, z0], [1.1, base * 0.6, 1.3], 'crib', { keep: 4 }), P('wood', [X(i), base * 0.8, z0], [1, base * 0.4, 1.1], 'crib', { keep: 4 }));
+  for (let i = 0; i < bays; i += 2) parts.push(P('steel', [X(i + 1), base + 0.3, z0], [2 * pitch - 0.04, 0.6, 0.8], 'keel', { keep: 8, tie: 0.11 }));
   for (let i = 0; i < ribs; i++) {
-    const x = x0 + i * pitch, hw = hb;
-    parts.push(P('steel', [x, y0 + 0.95, z0], [0.3, 0.5, hw * 2 - 1.6], 'rib', { keep: 4 }));
+    const w = wide(i), f = Math.max(0.6, w - 1.3), lo = [f, base + 0.8], hi = [w, foot + 0.1], a = Math.atan2(hi[0] - lo[0], hi[1] - lo[1]), l = Math.hypot(hi[0] - lo[0], hi[1] - lo[1]) + 0.1;
+    parts.push(P('steel', [X(i), base + 0.8, z0], [0.26, 0.4, f * 2 + 0.2], 'rib', { keep: 4 }));
     for (const s of [-1, 1]) {
-      parts.push(P('steel', [x, y0 + 1.6, z0 + s * (hw - 0.55)], [0.3, bl, 0.3], 'rib', { rot: [-s * bil, 0, 0], keep: 4 }));
-      parts.push(P('steel', [x, y0 + 2.4 + (depth - 1.2) / 2, z0 + s * (hw - 0.05)], [0.3, depth - 1.2, 0.3], 'rib', { keep: 4 }));
+      parts.push(P('steel', [X(i), (lo[1] + hi[1]) / 2, z0 + s * (lo[0] + hi[0]) / 2], [0.26, l, 0.26], 'rib', { rot: [s * a, 0, 0], keep: 4 }));
+      parts.push(P('steel', [X(i), (foot + top) / 2, z0 + s * w], [0.26, top - foot, 0.26], 'rib', { keep: 5 }));
     }
-    parts.push(P('steel', [x, y0 + depth + 1.35, z0], [0.3, 0.3, hw * 2 + 0.2], 'beam', { keep: 4 }));
+    parts.push(P('steel', [X(i), top + 0.14, z0], [0.26, 0.28, w * 2 + 0.26], 'beam', { keep: 4 }));
   }
-  for (const s of [-1, 1]) for (const h of [3.8, 6.6, depth + 0.8]) parts.push(P('steel', [x0 + L / 2, y0 + h, z0 + s * (hb + 0.26)], [L + 0.3, 0.32, 0.32], 'stringer', { keep: 30 }));
-  for (let i = 1; i < ribs - 1; i += 3) for (const s of [-1, 1]) parts.push(P('wood', [x0 + i * pitch + pitch / 2, 2.8, z0 + s * (hb + 1.6)], [0.3, 6.2, 0.3], 'shore', { rot: [-s * deg(26), 0, 0], keep: 2 }));
-  return { id, name, role: 'target', strength: 1.1, modules: [{ kind: 'parts', parts }] };
+  for (let i = 0; i < bays; i++) {
+    const w0 = wide(i), w1 = wide(i + 1), w = (w0 + w1) / 2, yaw = Math.atan2(w1 - w0, pitch), len = Math.hypot(w1 - w0, pitch) - 0.02, xm = X(i) + pitch / 2;
+    for (const s of [-1, 1]) {
+      const plate = (y, h, colour, out = 0.17, more = {}) => parts.push(P('steel', [xm, y, z0 + s * (w + out)], [len, h, 0.08], 'plate-side', { rot: yaw ? [0, -s * yaw, 0] : null, keep: 4, light: 0.35, tie: TIE, paint: PAINT[colour], ...more }));
+      const f0 = Math.max(0.6, w - 1.3), tilt = Math.atan2(w - f0, foot - base - 0.7), bl = Math.hypot(w - f0, foot - base - 0.7);
+      parts.push(P('steel', [xm, (foot + base + 0.7) / 2, z0 + s * ((w + f0) / 2 + 0.17)], [len, bl, 0.08], 'plate-side', { rot: [s * tilt, -s * yaw, 0], keep: 4, light: 0.35, tie: TIE, paint: PAINT.red }));
+      plate(foot + 0.6, 1.2, 'red', 0.17, i % 2 === 0 && i < bays - 1 ? { tie: SEAT } : {}); plate(foot + 2.3, 2.2, 'navy');
+      plate(top + 0.75, 0.9, 'white', 0.17, { keep: 3, ...(i % 2 ? {} : { decor: [{ kind: 'lamp', at: [xm, top + 1.3, z0 + s * (w + 0.17)], size: [0.3, 0.2, 0.2] }] }) });
+    }
+    parts.push(P('wood', [xm, top + 0.35, z0], [pitch - 0.02, 0.14, Math.min(w0, w1) * 2 + 0.1], 'floor', { keep: 6, tie: 0.08 }));
+  }
+  // the bow closes on a stem post; the stern is a flat transom
+  { const w = wide(bays), run = 1.7, yaw = Math.atan2(w, run), len = Math.hypot(w, run) + 0.05, xb = X(bays) + run / 2 + 0.1;
+    parts.push(P('steel', [X(bays) + run + 0.2, (base + top + 1.7) / 2, z0], [0.3, top + 1.3 - base, 0.34], 'rib', { keep: 6, paint: PAINT.navy }));
+    for (const s of [-1, 1]) for (const [y, h, c] of [[foot + 0.1, 2.2, 'red'], [foot + 2.3, 2.2, 'navy'], [top + 0.75, 0.9, 'white']]) parts.push(P('steel', [xb, y, z0 + s * (w / 2 + 0.1)], [len, h, 0.08], 'plate-side', { rot: [0, s * yaw, 0], keep: 3, light: 0.35, tie: TIE, paint: PAINT[c] }));
+    const t = wide(0); for (const s of [-1, 1]) for (const [y, h, c, k] of [[foot - 0.5, 1.1, 'red', 0.72], [foot + 0.6, 1.2, 'red', 1], [foot + 2.3, 2.2, 'navy', 1], [top + 0.55, 1.3, 'white', 1]]) parts.push(P('steel', [X(0) - 0.18, y, z0 + s * t * k / 2], [0.08, h, t * k - 0.03], 'plate-side', { keep: 3, light: 0.35, tie: TIE, paint: PAINT[c] })); }
+  // timber shores, two bays apart. They only stand on the slip and are spliced in the middle: the splice holds the ship
+  // steady and snaps under her weight (a shore in one piece, or fixed to the ground, held the whole ship up on its own)
+  const sy = 5.8, spread = 4.2, sa = Math.atan2(spread, sy), sl = Math.hypot(spread, sy) - 0.1;
+  for (let i = 0; i < bays - 1; i += 2) { const w = (wide(i) + wide(i + 1)) / 2; for (const s of [-1, 1]) for (const k of [0.25, 0.75]) parts.push(P('wood', [X(i) + pitch / 2, sy * k + 0.12, z0 + s * (w + 0.12 + spread * (1 - k))], [0.28, sl / 2 - 0.01, 0.28], 'shore', { rot: [-s * sa, 0, 0], keep: 2, tie: 0.13 })); }
+  // on deck: containers amidships and forward, a foremast with a light
+  const deck = top + 0.42, box = (i, dz, y, c) => parts.push(P('steel', [X(i), deck + 0.65 + y * 1.3, z0 + dz], [2.7, 1.28, 1.7], 'box', { keep: 2, light: 0.12, paint: PAINT[c] }));
+  box(bays * 0.56, -1.9, 0, 'yellow'); box(bays * 0.56, 0, 0, 'blue'); box(bays * 0.56, 1.9, 0, 'green'); box(bays * 0.56, -0.95, 1, 'red'); box(bays * 0.56, 0.95, 1, 'cream'); box(bays * 0.72, -1, 0, 'green'); box(bays * 0.72, 1, 0, 'yellow');
+  parts.push(P('steel', [X(bays * 0.86), deck + 2.5, z0], [0.24, 5, 0.24], 'mast', { keep: 2, paint: PAINT.cream, decor: [{ kind: 'lamp', at: [X(bays * 0.86), deck + 5.15, z0], size: [0.4, 0.4, 0.4] }] }));
+  return { id, name, role: 'target', strength, tough: 0.3, rusty, modules: [{ kind: 'parts', parts },
+    { kind: 'frame', at: [X(0) + 0.5, z0 - 2.9], bays: [2, 2], bay: [2.6, 2.9], storeys: 2, height: 2.7, base: deck, skin: 'glass', floor: 'wood', columnWidth: 0.26, beamDepth: 0.24, beamWidth: 0.2, slab: 0.14, bands: true, dress: true },
+    { kind: 'ring', at: [X(0) + 7.6, z0], base: deck, sides: 8, radius: 0.95, thick: 0.2, course: 1.1, height: 4.4, material: 'steel', paint: PAINT.red, paintTop: PAINT.black, light: 0.4 }] };
 }
 
 // ---------------------------------------------------------------- Flyovers
@@ -202,7 +230,7 @@ function conveyor(id, name, x0, z, { top = 14, run = 31, trestles = 3 } = {}) {
   const parts = [], slope = Math.atan2(top, run), segs = 5, sl = Math.hypot(top, run) / segs;
   for (let i = 0; i < segs; i++) {
     const t = (i + 0.5) / segs, x = x0 + run * t, y = 1.6 + top * t;
-    parts.push(P('steel', [x, y, z], [sl - 0.6, 2.2, 2.6], 'gallery', { rot: [0, 0, slope], keep: 8, light: 0.2, decor: [{ kind: 'light', at: [x, y - 0.4, z + 1.32], size: [sl * 0.5, 0.25, 0.05] }] }));
+    parts.push(P('steel', [x, y, z], [sl - 0.6, 2.2, 2.6], 'gallery', { rot: [0, 0, slope], keep: 8, light: 0.2, decor: [{ kind: 'light', at: [x, y - 0.4, z + 1.32], size: [sl * 0.5, 0.25, 0.05] }, ...(i < segs - 1 ? [{ kind: 'shell', at: [x + sl / 2, y, z], size: [0.7, 2.1, 2.5] }] : [])] }));      // (a sleeve closes the gap to the next section)
   }
   const mods = [{ kind: 'parts', parts }];
   for (let k = 1; k <= trestles; k++) {
@@ -269,9 +297,9 @@ export const JOBS2 = [
   { id: 'ship-goliath', act: 2, kind: 'puzzle', chapter: 'ship', name: 'Goliath', brief: 'A Goliath gantry crane: two A-frames thirty metres tall, a box girder across them. Four legs and four cutters, no more. Cut the legs on one side low and the other side high, and it folds over.', look: 'golden', half: 46, tall: 40,
     site: { buildings: [goliath('goliath', 'the Goliath crane', 0, 0)], vehicles: [{ id: 'digger', kind: 'excavator', at: [-30, -16], angle: 0 }] },
     goals: [below('goliath', 10, 0.15)], tools: { cutter: 4 }, camera: { yaw: 0.35, pitch: 0.16 } },
-  { id: 'ship-hull', act: 2, chapter: 'ship', name: 'Hull on the Slip', brief: 'A ship\'s hull, frames and stringers, standing on its keel blocks with timber shores. Cut it down to the blocks.', look: 'golden', half: 36,
-    site: { buildings: [hull('hull', 'the hull', -14, 0)], vehicles: [{ id: 'digger', kind: 'excavator', at: [0, -18], angle: 90 }] },
-    goals: [below('hull', 4.5, 0.25)], tools: { cutter: 16, charge: 6 }, camera: { yaw: 0.6, pitch: 0.24 } },
+  { id: 'ship-hull', act: 2, chapter: 'ship', name: 'Ship on the Slip', brief: 'An old coaster, high on her keel blocks with timber shores to hold her up. Blow the blocks out from under her and she breaks her back. The cannon does it too, and there is a digger with a breaker.', look: 'dusk', half: 36,
+    site: { buildings: [ship('hull', 'the ship', -12, 0)], vehicles: [{ id: 'digger', kind: 'excavator', at: [0, -18], angle: 90 }] },
+    goals: [wreck('hull', 0.3)], tools: { charge: 12, cannon: 6 }, camera: { yaw: 0.6, pitch: 0.2 } },
   { id: 'ship-store', act: 2, chapter: 'ship', name: 'Plate Store', brief: 'A long, low store of brick round a steel frame, where the hull plates were kept. The excavator\'s shears for the steel, or cutters and charges.', look: 'day', half: 38,
     site: { buildings: [{ id: 'store', name: 'the plate store', role: 'target', strength: 0.9, modules: [{ kind: 'frame', at: [-16, -4], bays: [6, 2], bay: [5, 4], storeys: 1, height: 4, skin: 'brick', columnWidth: 0.4, dress: false }] }], vehicles: [{ id: 'digger', kind: 'excavator', at: [-26, -12], angle: 0 }] },
     goals: [wreck('store', 0.45)], tools: { charge: 24, cutter: 22 }, camera: { yaw: 0.35, pitch: 0.3 } },
@@ -280,9 +308,9 @@ export const JOBS2 = [
       { ...rowHouse('pump', 'the pump house', 10, 12, { storeys: 1, height: 3.4, chimney: false }), role: 'protect' }],
       zones: [{ id: 'quay', name: 'the quay road', min: [-30, 9], max: [30, 16] }] },
     goals: [below('tower', 6, 0.15), keep('pump', 0.9), clear('quay', 10)], tools: { cutter: 4 }, camera: { yaw: 0.3, pitch: 0.3 } },
-  { id: 'ship-launch', act: 2, chapter: 'ship', name: 'Last Launch', brief: 'The yard closes: the shed, the Goliath and the hull on the slip, all of them. The excavator\'s shears, or cutters and charges.', look: 'golden', half: 56, tall: 40,
-    site: { buildings: [portalShed('shed', 'the slipway shed', -40, -22, { frames: 5 }), goliath('goliath', 'the Goliath crane', 8, 12), hull('hull', 'the hull', -4, 12, { ribs: 10 })], vehicles: [{ id: 'digger', kind: 'excavator', at: [-10, -8], angle: 0 }] },
-    goals: [wreck('shed', 0.35), below('goliath', 10, 0.15), below('hull', 4.5, 0.25)], tools: { cutter: 34, charge: 8 }, camera: { yaw: 0.45, pitch: 0.2 } },
+  { id: 'ship-launch', act: 2, chapter: 'ship', name: 'Last Launch', brief: 'The yard closes: the shed, the Goliath and the last ship on the slip, all of them. The excavator\'s shears, or cutters and charges.', look: 'golden', half: 56, tall: 40,
+    site: { buildings: [portalShed('shed', 'the slipway shed', -40, -22, { frames: 5 }), goliath('goliath', 'the Goliath crane', 8, 12), ship('hull', 'the ship', -4, 12)], vehicles: [{ id: 'digger', kind: 'excavator', at: [-10, -8], angle: 0 }] },
+    goals: [wreck('shed', 0.35), wreck('goliath', 0.5), wreck('hull', 0.35)], tools: { cutter: 34, charge: 8 }, camera: { yaw: 0.45, pitch: 0.2 } },
 
   // ---------------------------------------------------------------- Flyovers
   { id: 'fly-slip', act: 2, chapter: 'fly', name: 'Slip Road', brief: 'Forty metres of concrete road on four hammerhead piers. Break the piers with the excavator, or charge them, and the deck comes down.', look: 'day', half: 40,

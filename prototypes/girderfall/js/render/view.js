@@ -101,6 +101,7 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }), du
   makeGroup('wood', boxG, partMat(tex.wood, {}, { scale: 0.625 }), 700);
   makeGroup('steelbox', boxG, partMat(tex.steel, { metalness: 0.75 }, { scale: 0.83 }), 200);
   makeGroup('girder', girderG, partMat(tex.steel, { metalness: 0.75, side: THREE.DoubleSide }, { scale: 0.83, bend: true }), 900, true);
+  makeGroup('paint', boxG, partMat({ map: tex.concrete.map, normalMap: tex.steel.normalMap, roughnessMap: null }, { roughness: 0.5, metalness: 0.12 }), 360);     // (R9: painted steel: ship plating, funnels, containers; each part its own colour)
   // glass, what stands behind it, and the office lights
   const glassMat = new THREE.MeshStandardMaterial({ map: tex.glass, transparent: true, depthWrite: false, metalness: 0.9, roughness: 0.04, envMapIntensity: 1.5, color: 0xffffff });
   const PANES = 2600;
@@ -166,11 +167,11 @@ diffuseColor.a = max(mix(0.62, 0.97, smoothstep(25.0, 110.0, vDist)), max(mull, 
     if (e.shape === 'ball') { pc.mesh = new THREE.Mesh(ballGeo, ballMat); pc.mesh.scale.setScalar(e.size[0]); pc.mesh.castShadow = pc.mesh.receiveShadow = true; scene.add(pc.mesh); writePiece(pc); return; }
     if (e.tag === 'segment') return;                                  // (a high-rise segment is drawn by what rides it: plates, columns, glass)
     const slender = e.m === 'steel' && (e.tag === 'column' || e.tag === 'beam') && Math.max(...e.size) > 2.2 * Math.min(...e.size);
-    const G = groups[e.m === 'steel' ? (slender ? 'girder' : 'steelbox') : e.m] || groups.concrete;
+    const G = e.paint ? groups.paint : groups[e.m === 'steel' ? (slender ? 'girder' : 'steelbox') : e.m] || groups.concrete;
     pc.group = G; pc.slot = G.free.length ? G.free.pop() : G.used++;
     if (pc.slot >= G.cap) { pc.group = null; return; }
     G.mesh.count = Math.max(G.mesh.count, pc.slot + 1);
-    const k = e.kind === 'chunk' ? 0.86 + Math.random() * 0.2 : 0.94 + Math.random() * 0.12; G.mesh.instanceColor.setXYZ(pc.slot, k, k, k); G.colorDirty = true; pc.tint = k;
+    const k = e.kind === 'chunk' ? 0.86 + Math.random() * 0.2 : 0.94 + Math.random() * 0.12; const pa = e.paint || [1, 1, 1]; G.mesh.instanceColor.setXYZ(pc.slot, k * pa[0], k * pa[1], k * pa[2]); if (e.paint) pc.paint = pa; G.colorDirty = true; pc.tint = k;
     if (G.bend) for (const n of ['aBendA', 'aBendB', 'aBow']) G[n].setXYZ(pc.slot, 0, 0, 0), G[n].needsUpdate = true;
     writePiece(pc);
   }

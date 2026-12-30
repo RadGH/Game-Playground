@@ -30,7 +30,7 @@ import { createLeaderboard } from '../../../leaderboardkit/js/kit.js';
 import { attachUi } from '../../../leaderboardkit/js/ui.js';
 import { scoreRun, offSite, levelHash } from './rules/score.js';
 
-const BUILD = 'r8';
+const BUILD = 'r9';
 // R5 item 7 (owner 12-25: "add alternate views to vehicles like the crane so you can orient with the crane arm or ball"):
 // the views of each machine and of the tower crane, in the order the View button (V, the right stick's click) steps them
 export const VIEWS = { arm: ['chase', 'arm', 'tool', 'cab'], crane: ['chase', 'arm', 'tool', 'cab'], plain: ['chase', 'cab', 'high'], tower: ['site', 'jib', 'hook'] };

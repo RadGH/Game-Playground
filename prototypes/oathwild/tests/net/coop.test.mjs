@@ -34,7 +34,7 @@ test('three players in one world see each other move, hits and quests', { timeou
   const srv = spawn(process.execPath, [join(HERE, '../../server/main.mjs'), '--port', String(PORT), '--build', 'test', '--saves', saves], { stdio: ['ignore', 'pipe', 'pipe'] });
   let out = ''; srv.stdout.on('data', d => { out += d; }); srv.stderr.on('data', d => { out += d; });
   try {
-    for (let i = 0; i < 100 && !out.includes('on ws://'); i++) await wait(100);
+    for (let i = 0; i < 600 && !out.includes('on ws://') && srv.exitCode === null; i++) await wait(100);   // (up to 60 s: with the whole suite running at once a PC can take over 10 s to start it)
     assert.ok(out.includes('on ws://'), 'server started: ' + out.slice(-300));
     const P = ['Ann', 'Bea', 'Cas'].map(client);
     await Promise.all(P.map(p => p.open));

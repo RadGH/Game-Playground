@@ -24,7 +24,7 @@ export const TOWN_LOD = {
 const CHUNK = 48;                  // metres per near mesh (smaller: each attribute copy and upload stays short)
 const GEO_STEPS = [['position', 'pos', 3, false], ['normal', 'nrm', 3, false], ['uv', 'uv', 2, false], ['tile', 'tile', 4, true], ['color', 'col', 4, true], ['hkCut', 'cut', 4, false]];
 
-export function createTowns({ THREE, scene, realm, pool, quality = 'medium', look = null, shadows = false }) {
+export function createTowns({ THREE, scene, realm, pool, quality = 'medium', look = null, shadows = false, nearAir = false }) {
   const Q = TOWN_LOD[quality] || TOWN_LOD.medium, hkQ = quality === 'low' ? 'low' : 'medium';
   const net = realm.net || { towns: [], bridges: [] };
   const group = new THREE.Group(); group.name = 'towns'; scene.add(group);
@@ -52,7 +52,7 @@ export function createTowns({ THREE, scene, realm, pool, quality = 'medium', loo
   });
 
   // ---------------- the far stand-ins: blocks + roofs, every town in two instanced draws, hazed like the ground
-  const midMat = new THREE.MeshLambertMaterial({ vertexColors: false, name: 'town blocks' });
+  const midMat = new THREE.MeshLambertMaterial({ vertexColors: false, name: 'town blocks', fog: !nearAir });      // (nearAir: its own haze below is the only one)
   midMat.onBeforeCompile = sh => {
     if (look) for (const k of ['uSunDir', 'uSunCol', 'uSkyCol', 'uGroundCol', 'uHazeCol', 'uHazeSun', 'uHazeDensity', 'uHazeFall', 'uCamPos', 'uFog']) sh.uniforms[k] = look.uniforms[k];
     sh.vertexShader = 'varying vec3 vAirW;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
@@ -246,5 +246,5 @@ export function createTowns({ THREE, scene, realm, pool, quality = 'medium', loo
     return out;
   }
   const ready = Promise.all([hkReady, buildMid()]);
-  return { group, update, colliders, stats, ready, setTier, setStage, /** a town's building sites: [{ lot, label, house, opens }] once its pieces are up */ sites: id => [...(T.find(o => o.t.id === id)?.siteHouses.keys() || [])], /** the stand-ins' house list (for the map), now or when built */ shapes(cb) { onShapes = cb; if (allShapes) cb(allShapes); }, get hk() { return hk; }, towns: T, bridges: B };
+  return { group, update, colliders, stats, ready, setTier, setStage, /** C5 (Far Wilds): the House Kit the towns are drawn with (one material, one atlas): a game builds loose pieces on it */ kit: () => hk, /** a town's building sites: [{ lot, label, house, opens }] once its pieces are up */ sites: id => [...(T.find(o => o.t.id === id)?.siteHouses.keys() || [])], /** the stand-ins' house list (for the map), now or when built */ shapes(cb) { onShapes = cb; if (allShapes) cb(allShapes); }, get hk() { return hk; }, towns: T, bridges: B };
 }

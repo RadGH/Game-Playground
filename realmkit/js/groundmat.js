@@ -200,7 +200,7 @@ precision highp sampler2DShadow;
 #endif
 #include <common>
 #include <logdepthbuf_pars_fragment>
-uniform sampler2DArray uLayers; uniform vec3 uNorm[8]; uniform vec3 uMean[8]; uniform sampler2D uRiverMask; uniform float uRealmSize; uniform float uWaterNearF; uniform float uDetailFar; uniform float uCanopyFrom; uniform float uTime; uniform float uDebug;
+uniform sampler2DArray uLayers; uniform vec3 uNorm[8]; uniform vec3 uMean[8]; uniform sampler2D uRiverMask; uniform float uRealmSize; uniform float uWaterNearF; uniform float uDetailFar; uniform float uCanopyFrom; uniform float uTime; uniform float uDebug; uniform vec4 uShoreWet;
 // W3 / S3: roads and trails painted per pixel from their segments (js/network.js): a cell grid → (first, count) into a
 // list of segment numbers; each segment two texels (ax, az, bx, bz) (half-width, class, 0, 0); info = (cell m, cells a
 // side, on, how far painted)
@@ -705,6 +705,13 @@ ${SUN_SHADOW_FNS}void main() {
   float wetG = vWet > 0.5 ? 0.0 : wxv.b * (1.0 - snowLie);
   vec3 alb = pow(clamp(c, 0.0, 1.5), vec3(2.2));
   alb *= 1.0 - 0.42 * wetG * (1.0 - 0.3 * rockShare);
+  // C5 (Far Wilds): the wet edge of still water — the ground up to uShoreWet.x m above the waterline darker (y) and a
+  // little browner (w: wet sand / mud), shiny (z); a ragged top edge. uShoreWet.x = 0: off (as before)
+  if (uShoreWet.x > 0.0 && vWet > 0.5 && vDepth <= 0.0) {
+    float sw = (1.0 - smoothstep(0.0, uShoreWet.x * (0.75 + 0.5 * vnoise(p / 2.3 + 7.1)), -vDepth)) * (1.0 - snowLie);
+    alb = mix(alb, alb * mix(vec3(1.0), vec3(0.62, 0.5, 0.38), uShoreWet.w) * (1.0 - uShoreWet.y), sw);
+    wetG = max(wetG, sw * uShoreWet.z);
+  }
   // S2c (the lead's look: "the ground still reads pale and washed out"): a little less light on the ground (it sat high
   // in the tone curve, where colours bleach) and a little more of its own colour — natural, not saturated
   alb = mix(vec3(dot(alb, vec3(0.2126, 0.7152, 0.0722))), alb, 1.14) * 0.86;
@@ -812,7 +819,7 @@ export async function createGroundLook({ THREE, quality = 'medium', coverGlsl = 
     uCamPos: { value: new THREE.Vector3() }, uMorphR: { value: Array.from({ length: 16 }, () => new THREE.Vector2(1e9, 2e9)) },
     uNetIdx: { value: null }, uNetList: { value: null }, uNetSeg: { value: null }, uNetInfo: { value: new THREE.Vector4(32, 1, 0, 6000) },
     uEdIdx: { value: null }, uEdList: { value: null }, uEdSeg: { value: null }, uEdInfo: { value: new THREE.Vector4(16, 1, 0, 6000) }, uEdOrg: { value: new THREE.Vector4(0, 0, 1, 0) },
-    uZenith: { value: new THREE.Color(0.17, 0.36, 0.72) }, uHorizon: { value: new THREE.Color(0.62, 0.74, 0.88) }, uWaterNearF: { value: 1800 }, uRiverMask: { value: null }, uRealmSize: { value: 1 }, uDetailFar: { value: quality === 'low' ? 900 : 1600 }, uCanopyFrom: { value: 1400 }, uTime: { value: 0 }, uDebug: { value: 0 },
+    uZenith: { value: new THREE.Color(0.17, 0.36, 0.72) }, uHorizon: { value: new THREE.Color(0.62, 0.74, 0.88) }, uWaterNearF: { value: 1800 }, uRiverMask: { value: null }, uRealmSize: { value: 1 }, uDetailFar: { value: quality === 'low' ? 900 : 1600 }, uCanopyFrom: { value: 1400 }, uTime: { value: 0 }, uDebug: { value: 0 }, uShoreWet: { value: new THREE.Vector4(0, 0, 0, 0) },
     uShadowNear: { value: null }, uShadowFar: { value: null }, uShadowMatN: { value: new THREE.Matrix4() }, uShadowMatF: { value: new THREE.Matrix4() }, uShadowInfo: { value: new THREE.Vector4(0, 1, 1, 0) },
     uSunDir: { value: new THREE.Vector3(0.4, 0.6, 0.3).normalize() }, uSunCol: { value: new THREE.Color(3, 2.8, 2.5) },
     uSkyCol: { value: new THREE.Color(0.5, 0.6, 0.75) }, uGroundCol: { value: new THREE.Color(0.25, 0.22, 0.18) },
@@ -953,6 +960,8 @@ export async function createGroundLook({ THREE, quality = 'medium', coverGlsl = 
     /** W5: share the clouds' noise and weather picture (js/clouds3d.js uniforms): cloud shadows, wet ground, lying snow. */
     /** A hand light (a lantern a game's hero carries): the ground within radius m of (x, y, z) lit in colour × k; radius 0 = off. */
     setHandLight(x, y, z, radius, colour = null, k = 1) { uniforms.uHand.value.set(x, y, z, radius); if (colour) uniforms.uHandCol.value.set(colour).multiplyScalar(k); else uniforms.uHandCol.value.multiplyScalar(0); },
+    /** (Far Wilds C5) the wet edge of still water: { height m above the waterline, dark 0..1, shine 0..1, brown 0..1 } (height 0 = off) */
+    setShoreWet({ height = 0, dark = 0.3, shine = 0.6, brown = 0.5 } = {}) { uniforms.uShoreWet.value.set(Math.max(0, height), Math.max(0, Math.min(0.8, dark)), Math.max(0, Math.min(1, shine)), Math.max(0, Math.min(1, brown))); },
     /**
      * (Far Wilds C2) Ground zones: up to 4 rings or discs of land recoloured, with glowing cracks — [{ x, z, r0 (inner, 0 =
      * a disc), r1 (outer), colour '#rrggbb', share 0..1, glow '#rrggbb', glowK, edge m, wander m, crack m }]. Uniforms only.

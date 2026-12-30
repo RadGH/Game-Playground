@@ -339,6 +339,7 @@ export async function createTrees({ THREE, scene, renderer, realm, pool, quality
     uAtlas: { value: rt.texture }, uRect: { value: kRect }, uSize: { value: kSize }, uFar: { value: new THREE.Vector2(R.far * 0.88, R.far) },
     uSunDir: { value: new THREE.Vector3() }, uSunCol: { value: new THREE.Color() }, uSkyCol: { value: new THREE.Color() }, uGroundCol: { value: new THREE.Color() },
     uHazeCol: { value: new THREE.Color() }, uHazeSun: { value: new THREE.Color() }, uHazeDensity: { value: 0 }, uHazeFall: { value: 0 }, uCamPos: { value: new THREE.Vector3() }, uFog: { value: new THREE.Vector4() },
+    uTreeSnow: wind?.uniforms?.uTreeSnow || { value: new THREE.Vector4() },
     ...shared,
   };
   const impVS = top => /* glsl */`
@@ -347,8 +348,9 @@ export async function createTrees({ THREE, scene, renderer, realm, pool, quality
 ${DRAWN_GLSL}
 attribute vec4 aPos; attribute vec4 aInfo; attribute vec4 aDrawn;
 uniform vec4 uRect[${MAXK}]; uniform vec4 uSize[${MAXK}]; uniform vec3 uCamPos; uniform vec2 uFar;
-varying vec2 vUv; varying vec3 vWorld; varying vec2 vWin; varying vec3 vTint;
+varying vec2 vUv; varying vec3 vWorld; varying vec2 vWin; varying vec3 vTint; varying float vSnowH;
 void main() {
+  vSnowH = ${top ? '1.0' : 'position.y'};
   int k = int(aInfo.y + 0.5);
   vec4 sz = uSize[k];
   float d = length(aPos.xyz - uCamPos);
@@ -381,7 +383,8 @@ void main() {
 uniform sampler2D uAtlas;
 ${AIR_GLSL}
 ${DITHER_GLSL}
-varying vec2 vUv; varying vec3 vWorld; varying vec2 vWin; varying vec3 vTint;
+varying vec2 vUv; varying vec3 vWorld; varying vec2 vWin; varying vec3 vTint; varying float vSnowH;
+uniform vec4 uTreeSnow;
 void main() {
   #include <logdepthbuf_fragment>
   vec4 t = texture2D(uAtlas, vUv);
@@ -391,6 +394,8 @@ void main() {
   // lit like the near trees (Tree Kit materials: sun × its share on a leafy crown + the sky light, over π), tinted the
   // same per tree (Tree Kit treeTint)
   vec3 alb = t.rgb * vTint;
+  // snow on the crown, as much as the near tree shows from here (Tree Kit wind.js SNOW_FRAGMENT; uTreeSnow.w 0: none)
+  alb = mix(alb, vec3(0.86, 0.9, 0.97) * (0.72 + dot(alb, vec3(0.3, 0.59, 0.11)) * 0.9), uTreeSnow.w * smoothstep(0.04, 0.5, uTreeSnow.x) * (0.5 + 0.35 * smoothstep(0.1, 0.9, vSnowH)));
   vec3 col = alb * (uSunCol * (0.3 + 0.25 * max(uSunDir.y, 0.0)) + mix(uGroundCol, uSkyCol, 0.7)) / 3.14159;
   col = applyAir(col, vWorld);
   gl_FragColor = vec4(col, 1.0);
@@ -720,7 +725,7 @@ void main() {
       const cut = S.t.cut ? (rec.state === 'stump_broken' ? S.t.cut.broken : S.t.cut.cut) : null;
       if (rec.lie !== 'none') shapeOfExtra(K.id, rec.lie, K.season);           // built now, while it falls
       if (rec.state !== 'gone') shapeOfExtra(K.id, rec.state, K.season);
-      fx.fall({ id, parts: S.parts, scale, x: t.x, y: t.y - 0.15, z: t.z, turn: t.turn, tint, cut, h: t.h, fallDir, push, lie: rec.lie,
+      fx.fall({ id, parts: S.parts, scale, x: t.x, y: t.y - 0.15, z: t.z, turn: t.turn, tint, cut, wood: S.t.cut?.wood, h: t.h, fallDir, push, lie: rec.lie,
         leaves: TK.leafColours(K.id, K.season), onSettle: () => { extrasDirty = true; }, onDone: () => { extrasDirty = true; } });
       extrasDirty = true;
       stats.felled++;

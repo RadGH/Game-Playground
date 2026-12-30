@@ -24,7 +24,7 @@
           "unit": "m/s"
         }
       },
-      "about": "Dodge in the air opens your glider. Gliding further makes you fall slower and fly faster."
+      "about": "Jump in the air opens your glider. Gliding further makes you fall slower and fly faster."
     },
     "climb": {
       "name": "Climbing",
@@ -47,7 +47,7 @@
           "unit": "m/s"
         }
       },
-      "about": "Dodge against a cliff or a wall climbs it, while your stamina lasts. Climbing more gives you more stamina."
+      "about": "Jump against a cliff or a wall climbs it, while your stamina lasts. Climbing more gives you more stamina."
     },
     "swim": {
       "name": "Swimming",
@@ -111,6 +111,7 @@
     "gravity": 20,
     "jumpUp": 6.5,
     "jumpAhead": 7.5,
+    "hopAhead": 5.2,
     "ledgeDrop": 1.4,
     "dropAhead": 4.5,
     "dropNeed": 1.8,
@@ -303,7 +304,7 @@
         "height": 1.35,
         "speed": 1.04,
         "skill": "leap",
-        "skillText": "Dodge leaps far: over gaps and down ledges without a scratch."
+        "skillText": "Jump leaps far: over gaps and down ledges without a scratch."
       }
     },
     {
@@ -332,6 +333,15 @@
   "animalShy": 9,
   "feedMetres": 4.5,
   "petRest": 60,
+  "stable": {
+    "_doc": "Report #361 (a mount early, but unlocked): the stable master in every town sells one riding horse; calm = seconds since you were last hit before a mount comes when called.",
+    "level": 4,
+    "gold": 80,
+    "kind": "horse",
+    "name": "Trail horse",
+    "calm": 4,
+    "say": "Four legs beat two out there. Pay for one horse and it is yours for life: call it and it comes, wherever you are."
+  },
   "foods": {
     "apple": {
       "name": "Apple",

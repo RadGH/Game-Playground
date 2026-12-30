@@ -15,6 +15,7 @@ import { classIds } from '../../oathwild/js/rules/classes.js';
 import { xpToReach } from '../../oathwild/js/rules/levels.js';
 import { makeRng } from '../../oathwild/js/rules/farhold.js';
 import { equip, slotFor } from '../../oathwild/js/game/gear.js';
+import { letWalk, manaBack } from '../js/rules/casting.js';
 import { sheetOf } from '../../oathwild/js/rules/sheet.js';
 
 /** The distance where monsters are `level` (the ring a hero of that level fights in). */
@@ -53,11 +54,11 @@ export function fight(rules, D, cls, level, n, { seed = 1, monster = null } = {}
   const kinds = monster ? [monster] : ring.roster.filter(e => !e.with).map(e => e.monster);
   const foes = [];
   for (let i = 0; i < n; i++) { const id = kinds[Math.floor(rng() * kinds.length)]; const a = i * 2.1; const u = spawnScaled(world, T, id, levelAt(T, d), [Math.cos(a) * 9, Math.sin(a) * 9]); if (u) foes.push(u); }
-  let t = 0, swings = 0, lastHold = -99;
+  let t = 0, swings = 0, lastHold = -99; const stat = { casts: 0, low: 1 };
   const ranged = char.gear.weapon?.ranged || char.gear.weapon?.weaponCategory === 'magic';
   while (t < 120) {
     const alive = foes.filter(f => f.alive && world.units.has(f.id));
-    if (!alive.length) return { won: true, seconds: t, hpLeft: hero.hp / hero.maxHp };
+    if (!alive.length) return { won: true, seconds: t, hpLeft: hero.hp / hero.maxHp, ...stat };
     if (!hero.alive || hero.downed) return { won: false, seconds: t, hpLeft: 0 };
     const f = alive.sort((a, b) => Math.hypot(a.x - hero.x, a.z - hero.z) - Math.hypot(b.x - hero.x, b.z - hero.z))[0];
     const dx = f.x - hero.x, dz = f.z - hero.z, dist = Math.hypot(dx, dz) || 1;
@@ -71,7 +72,10 @@ export function fight(rules, D, cls, level, n, { seed = 1, monster = null } = {}
     // an average player rolls out of about a third of the wind-ups aimed at them
     if (alive.some(m => m.windup && m.windup.target === hero.id) && rng() < 0.35 / 6) inp.dodge = true;
     const before = hero.swingAt;
-    step(world, 0.05, { [hero.id]: inp });
+    letWalk(D, hero);
+    const spells = inp.cast ? 1 : 0; if (spells) stat.casts++;
+    manaBack(D, hero, step(world, 0.05, { [hero.id]: inp }));
+    stat.low = Math.min(stat.low, hero.mp / Math.max(1, hero.maxMp));
     if (hero.swingAt !== before) swings++;
     t += 0.05;
   }

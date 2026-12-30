@@ -14,6 +14,10 @@
 //     hero: { look } | false,             the traveller's Tabard look (Planet Kit createHero look); false = none
 //     speeds: { run, walk, swim, jump },  the walker's speeds (js/controls.js WALKER_SPEEDS)
 //     travel: false,                      the full map without Fly here / Walk here (js/mapview.js)
+//     nearAir: false,                     true: near trees, grass, houses and people wear the ground's own haze and valley
+//                                         fog (js/nearair.js), so nothing changes colour where a far picture hands over
+//     snowMatch: false,                   true: lying snow whitens grass, shrubs, trees and the far tree pictures as much as
+//                                         the ground (the wind's uTreeSnow.w)
 //     onStage(id),                        each loading stage as it finishes (STAGES below: realm stages, 'ground', 'traveller')
 //     onMapGo(go, x, z), onMapClose(),    the maps' callbacks (the corner map asks onGo('map'))
 //   })
@@ -55,6 +59,7 @@ import { createMaps } from './mapview.js';
 import { createTowns } from './towns3d.js';
 import { createClouds } from './clouds3d.js';
 import { createWeather3D } from './weather3d.js';
+import { installNearAir } from './nearair.js';
 import { createTreeEdits } from '../../treekit/js/edits.js';
 import { attachEditLayer, sendEditsFirst } from './editlayer.js';
 import { createWind } from '../../treekit/js/kit.js';
@@ -64,7 +69,7 @@ export const STAGES = { fields: 'Plates, sea, wind and rain', layout: 'Lands fro
 const IDLE = { move: [0, 0], lift: 0, look: [0, 0], zoom: 0, jump: false, walk: false, boost: false, dragPan: false };
 
 export async function createRealmView({ canvas, seed, brief: over = {}, quality: q = null, treeEdits = null, groundEdits = null, hero: heroOpt = {}, speeds = null, travel = true,
-  shadows: shadowLevel = null, onStage = () => {}, onMapGo = () => {}, onMapClose = () => {} }) {
+  nearAir: wantAir = false, snowMatch = false, shadows: shadowLevel = null, standLights = 0, onStage = () => {}, onMapGo = () => {}, onMapClose = () => {} }) {
   const coarse = matchMedia('(pointer: coarse)').matches;
   const quality = q || (coarse ? 'low' : 'medium');
 
@@ -73,6 +78,11 @@ export async function createRealmView({ canvas, seed, brief: over = {}, quality:
   renderer.setPixelRatio(Math.min(devicePixelRatio, quality === 'high' ? 2 : quality === 'medium' || coarse ? 1.5 : 1));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
+  const nearAir = wantAir ? installNearAir({ THREE }) : null;          // before any material is built
+  // A game that adds point lights after this view is made (a spell kit's pool) says how many here: every shader is keyed by
+  // the scene's light count, so without them all the ones warmed below were built AGAIN in play, one long stop each (Far
+  // Wilds reports #350 / #351: 3.7 and 6.7 s). Stand-ins hold the count; dropStandLights() just before the real ones go in.
+  const standins = Array.from({ length: standLights }, () => { const l = new THREE.PointLight('#ffffff', 0, 1, 2); l.name = 'stand-in light'; scene.add(l); return l; });
   const camera = new THREE.PerspectiveCamera(60, 1, 0.3, 250000);
   createLighting({ THREE, renderer, scene, camera, quality, coarse }).tone({ exposure: 1.0 });     // AgX + look (shared/lighting.js)
   const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
@@ -126,8 +136,9 @@ export async function createRealmView({ canvas, seed, brief: over = {}, quality:
   shadows.setGround?.(ground);
   look.setRivers(realm, 700);
   look.setNetwork(realm);
-  const towns = createTowns({ THREE, scene, realm, pool, quality, look, shadows: shadows.on });
+  const towns = createTowns({ THREE, scene, realm, pool, quality, look, shadows: shadows.on, nearAir: !!nearAir });
   const wind = createWind({ seed, strength: 0.3, gust: 0.45 });
+  if (snowMatch) wind.uniforms.uTreeSnow.value.w = 1;
   const weather = createWeather3D({ THREE, scene, renderer, realm, quality, sky, look, wind, water, clouds, seed });
   weather.setTime(hours); weather.setDay(0); weather.setHaze(1); weather.setMode('live'); weather.setClock(0);
   const edits = createTreeEdits(treeEdits || undefined);
@@ -199,7 +210,9 @@ export async function createRealmView({ canvas, seed, brief: over = {}, quality:
     detail.update(camera, hero?.group.visible ? hero.group.position : null);
     towns.update(camera);
     if (settled) warm.guard();
+    nearAir?.begin(sky.env, camera);
     renderer.render(scene, camera);
+    nearAir?.end();
   }
 
   function frame(dt, inp, { walking = true, mapOpen = false, riding = false } = {}) {
@@ -237,6 +250,7 @@ export async function createRealmView({ canvas, seed, brief: over = {}, quality:
     realm, renderer, scene, camera, ctl, trees, detail, towns, maps, wind, weather, ground, hero, edits, quality, coarse, pool, look, sky, shadows, water,
     editLayer, setDrive: d => { driveRef = d; },
     ready, placeWalker, frame, swing, screenshot, addColliders: fn => { extra.push(fn); }, addSolids: s => { solids.push(s); return () => { const i = solids.indexOf(s); if (i >= 0) solids.splice(i, 1); }; },
+    dropStandLights() { for (const l of standins.splice(0)) l.removeFromParent(); },
     get settled() { return settled; }, get frames() { return frameN; },
   };
 }

@@ -367,7 +367,7 @@
       "id": "saltbarrens",
       "name": "The Salt Barrens",
       "to": 7800,
-      "about": "White salt pans, bone fields and forests of stone. No shade, no water, no towns.",
+      "about": "White salt pans, bone fields and forests of stone. No shade, no water, one lonely fort.",
       "provinces": [
         "salt-barrens"
       ],
@@ -523,7 +523,8 @@
         }
       ],
       "ground": {
-        "colour": "#5c5553", "_c3": "C3 hard look: #2e2a2b at 0.82 read as a flat black void on a phone (no grain, no shadows): a lighter ash grey and less of it, so the ground keeps its own texture",
+        "colour": "#5c5553",
+        "_c3": "C3 hard look: #2e2a2b at 0.82 read as a flat black void on a phone (no grain, no shadows): a lighter ash grey and less of it, so the ground keeps its own texture",
         "share": 0.66,
         "glow": "#ff6a1e",
         "glowK": 1.35,
@@ -629,17 +630,60 @@
       "ring": "deepwood",
       "preset": "hearth-village",
       "tier": 3,
-      "_preset": "F5: the Deepwood villages are House Kit hearth villages at tier 3 (an old-world village with a tannery and a workshop; the farming village had a fuel station)"
+      "_preset": "F5: the Deepwood villages are House Kit hearth villages at tier 3 (an old-world village with a tannery and a workshop; the farming village had a fuel station)",
+      "culture": "forest-hold",
+      "_c5": "C5: the village homes take the Deepwood look (House Kit forest-hold: dark-stained planks, shingles, woodpiles)"
     },
     {
       "kind": "frontier-outpost",
       "count": 2,
-      "ring": "redbreaks"
+      "ring": "redbreaks",
+      "preset": "stockade-fort",
+      "tier": 1,
+      "culture": "redrock",
+      "_c5": "C5: the forts are House Kit stockade forts (inn, smithy, store, combat hall, mage tower, chapel, notice board, stalls) that grow to tier 3 through Town works; Red Breaks look (House Kit redrock: sandstone and ochre plaster, flat and low roofs)"
     },
     {
       "kind": "market-town",
       "count": 1,
-      "ring": "highcold"
+      "ring": "highcold",
+      "preset": "guild-town",
+      "tier": 1,
+      "culture": "highland",
+      "_c5": "C5: the market town is a House Kit guild town (a real square: inn, smithy, store, town hall with the board, combat hall, mage tower, chapel, stalls) that grows to tier 3; High Cold look (House Kit highland: grey stone, steep slate)"
+    },
+    {
+      "kind": "frontier-outpost",
+      "slot": "salt",
+      "count": 1,
+      "ring": "saltbarrens",
+      "preset": "stockade-fort",
+      "tier": 1,
+      "culture": "saltpan",
+      "bare": true,
+      "_c5": "C5: one lonely fort on the salt flats (House Kit saltpan: white plaster, flat roofs)"
+    },
+    {
+      "kind": "frontier-outpost",
+      "slot": "ash",
+      "count": 1,
+      "ring": "ashen",
+      "preset": "stockade-fort",
+      "tier": 1,
+      "culture": "ashen",
+      "bare": true,
+      "_c5": "C5: a fort of black stone in the ash (House Kit ashen)"
+    },
+    {
+      "kind": "frontier-outpost",
+      "slot": "gloam",
+      "count": 1,
+      "ring": "gloamwood",
+      "preset": "stockade-fort",
+      "tier": 1,
+      "culture": "gloam",
+      "bare": true,
+      "_c5": "C5: a lantern-lit fort in the blighted wood (House Kit gloam)"
     }
   ],
   "_c2": "C2: a ring may carry `ground` — the land recoloured (Realm Kit ground zones: colour, share, glowing cracks glow / glowK, crack size m, edge and wander m). The Ashen Reach reads black with glowing cracks from afar."

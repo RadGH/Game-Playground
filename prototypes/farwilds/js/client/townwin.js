@@ -29,6 +29,10 @@ import { icon } from './icons.js';
 import { openTownWorks } from './craftwin.js';
 import { outerKind } from '../rules/homestead.js';
 import { rarityOf } from './drops.js';
+import { repOf, rankOf, errandOf, errandRefusal, doErrand, errandsDone } from '../rules/rep.js';
+import { matOf } from '../rules/gather.js';
+import { travelState, stableRefusal, buyHorse, mountSpeed } from '../rules/travel.js';
+import { keyName, padName } from '../../../../uikit/js/bindings.js';
 
 const SLOT_NAME = { finisher: 'Third hit', tap: 'Skill, tap', hold: 'Skill, hold', ult: 'Ultimate' };
 const SLOT_HOW = { finisher: 'Every third swing in a row.', tap: 'Tap Skill: at the nearest foe.', hold: 'Hold Skill, aim, let go.', ult: 'When the Ultimate bar is full.' };
@@ -177,7 +181,17 @@ export function openBoard(app, town) {
     render(body) {
       const char = app.char, B = boardOf(char.fw, town.id), jobs = app.town.jobsOf(town);
       const xpFor = lv => xpToReach(rules, lv + 1) - xpToReach(rules, lv);
-      body.innerHTML = `<div class="fw-board"><p class="fw-dim">Three jobs. Take them, do them, come back here for the reward. When all three are handed in, new ones go up.</p>
+      // C5: how well the town knows you, and its errand (one at a time: bring what a townsperson asks for)
+      const pts = repOf(char.fw, town.id), rk = rankOf(D, pts, town), e = app.errandOf?.(town);
+      const ewhy = e ? errandRefusal(D, char.fw, e) : 'none';
+      const repHtml = `<section class="fw-rep"><header>${icon('home', 22)}<div><b>${esc(town.name)}: ${esc(rk.name)}</b><small>${rk.next ? `${fmt(pts)} / ${fmt(rk.next)} to the next rank` : 'The town’s highest regard'}${rk.discount ? ` · ${Math.round(rk.discount * 100)} % off at its store` : ''}</small></div></header>
+        <div class="fw-bar fw-repbar"><i style="width:${rk.next ? Math.round((pts - rk.at) / (rk.next - rk.at) * 100) : 100}%"></i></div>
+        <p class="fw-dim">Bounties, errands, Town works and shopping here raise it. Friends of the town get greeted by name and pay less.</p></section>`;
+      const errandHtml = e ? `<article class="fw-job fw-job-errand${ewhy ? '' : ' fw-done'}"><header>${icon(e.food ? 'paw' : 'bag', 26)}<div><h3>Town errand</h3><p>${esc(town.name)} · errand ${fmt(errandsDone(char.fw, town.id) + 1)}</p></div></header>
+          <p>${esc(e.text)}</p><p class="fw-reward">${icon('coin', 18)} ${fmt(e.gold)} gold · XP · standing in ${esc(town.name)}</p>
+          <p class="fw-prog${ewhy ? '' : ' fw-up'}">${esc(ewhy || 'You carry enough.')}</p>
+          <footer class="fw-card-foot"><button type="button" class="uk-btn${ewhy ? '' : ' fw-main'}" data-errand ${ewhy ? 'disabled' : ''}>Hand it over</button></footer></article>` : '';
+      body.innerHTML = `<div class="fw-board">${repHtml}${errandHtml}<p class="fw-dim">Three jobs. Take them, do them, come back here for the reward. When all three are handed in, new ones go up.</p>
         ${jobs.map(j => {
           const p = progress(j, B), rw = reward(D, j, xpFor);
           return `<article class="fw-job fw-job-${j.kind}${p.done ? ' fw-done' : ''}">
@@ -189,6 +203,15 @@ export function openBoard(app, town) {
         }).join('')}</div>`;
       body.onclick = e => {
         const b = e.target.closest('button'); if (!b) return;
+        if (b.dataset.errand != null) {
+          const er = app.errandOf?.(town); if (!er) return;
+          const r = doErrand(D, char.fw, char, town, er);
+          if (!r.ok) { app.toast(r.why, 'bad', 2200); return; }
+          app.play.giveXp(Math.round((xpToReach(rules, char.level + 1) - xpToReach(rules, char.level)) * er.xpLevels / 3));
+          app.cue('pickup.rare'); app.toast(`Errand done: ${fmt(r.gold)} gold.`, 'good', 2600);
+          app.repShow?.(town, r.rep);
+          app.town.refreshMap(); app.save?.(); app.windows.find('board')?.render(); return;
+        }
         const job = jobs.find(j => j.id === (b.dataset.take || b.dataset.hand || b.dataset.drop)); if (!job) return;
         if (b.dataset.take) { takeJob(B, job); app.toast(`Taken: ${job.title}.`, '', 2000); app.cue('ui.click'); }
         else if (b.dataset.drop) dropJob(B, job.id);
@@ -199,7 +222,7 @@ export function openBoard(app, town) {
           const it = bestItem(app, job.level, rw.rarity, app.play.world.rng);
           if (it) (char.bag ||= []).push(it);
           app.play.giveXp(rw.xp);
-          app.onBounty?.(job);
+          app.onBounty?.(job); app.repGain?.(town, 'bounty');
           app.cue('pickup.rare');
           app.toast(`Bounty paid: ${fmt(rw.gold)} gold, ${fmt(rw.xp)} XP${it ? ` and ${it.name}` : ''}.`, 'good', 4200);
           if (r.nextRound) app.toast('New jobs are up on the board.', '', 3000);
@@ -230,6 +253,30 @@ export function openSmith(app, town) {
         if (b.dataset.common != null) sell(common);
         else if (b.dataset.sell) { const it = bag.find(x => x.id === b.dataset.sell); if (it) sell([it]); }
         app.save?.(); app.windows.find('smith')?.render();
+      };
+    },
+  });
+}
+
+// ------------------------------------------------------------------ the stable (#361: a mount early, but earned)
+export function openStable(app, town) {
+  const S = app.D.travel.stable;
+  return app.windows.open({
+    id: 'stable', title: `${town.name}: the stable`, size: 'narrow', cls: 'fw-innwin fw-stablewin',
+    render(body) {
+      const char = app.char, t = travelState(char.fw), has = t.pets.some(p => p.id === 'pet-stable'), why = stableRefusal(app.D, char.fw, char);
+      const call = app.controls.state.device === 'touch' ? 'the Mount button' : app.controls.state.device === 'pad' ? `${padName(app.controls.bindings.mount.pad[0])} on the controller` : `the ${keyName(app.controls.bindings.mount.keys[0])} key`;
+      const speed = mountSpeed(app.D, char.fw, S.kind);
+      body.innerHTML = `<div class="fw-inn"><p class="fw-say">${esc(S.say)}</p>
+        <article class="fw-card"><header>${icon('ride', 40)}<div><h3>${esc(S.name)}</h3><p>Yours for good</p></div></header>
+          <ul class="fw-rows"><li><span>Speed</span><b>${fmt(speed, { decimals: 1 })} times your running pace</b></li><li><span>Price</span><b>${fmt(S.gold)} gold</b></li><li><span>Needs</span><b>level ${fmt(S.level)}</b></li><li><span>You carry</span><b>${fmt(char.gold || 0)} gold</b></li></ul>
+          ${has ? `<p>It is yours. Call it with ${esc(call)}, wherever you are.</p>` : `<footer class="fw-card-foot"><button type="button" class="uk-btn fw-main fw-wide" data-buy ${why ? 'disabled' : ''}>${icon('coin', 18)} Buy the horse</button>${why ? `<p class="fw-why">${esc(why)}</p>` : ''}</footer>`}</article></div>`;
+      body.onclick = e => {
+        if (!e.target.closest('[data-buy]')) return;
+        const r = buyHorse(app.D, char.fw, char); if (!r.ok) { app.toast(r.why, 'bad', 2200); return; }
+        app.cue('levelup'); app.toast(`The horse is yours. Call it with ${call}.`, 'good', 4600);
+        app.play?.travel?.warmMount?.(); app.save?.();
+        app.windows.find('stable')?.render();
       };
     },
   });
@@ -270,11 +317,12 @@ export function openWaystone(app, stone) {
       body.innerHTML = `<div class="fw-way"><p>${fw.lit.includes(stone.id) ? 'The stone is lit. Step to any other lit stone, or change your spells here.' : 'Touch the stone to light it.'}</p>
         <div class="fw-row2"><button type="button" class="uk-btn" data-loadout>${icon('skill', 18)} Your spells</button><button type="button" class="uk-btn" data-map>${icon('map', 18)} Map</button></div>
         <h4 class="fw-h">Travel <span class="fw-dim">${fmt(fw.lit.length)} of ${fmt(TS.stones.length)} lit</span></h4>
-        <ul class="fw-travel">${list.map(s => `<li><div><b>${esc(s.name)}</b><small>${esc(ringAt(app.D, distanceOf(s.x, s.z, start)).name)} · ${fmt(Math.round(Math.hypot(s.x - stone.x, s.z - stone.z) / 100) / 10, { decimals: 1 })} km away</small></div><button type="button" class="uk-btn fw-main" data-go="${esc(s.id)}">Travel</button></li>`).join('') || '<li class="fw-dim">No other stone is lit yet. Every town has one; more stand out in the wilds (see the map).</li>'}</ul></div>`;
+        <ul class="fw-travel">${app.base?.live ? `<li><div><b>${esc(app.base.live.name)}</b><small>Your base · ${fmt(Math.round(Math.hypot(app.base.live.x - stone.x, app.base.live.z - stone.z) / 100) / 10, { decimals: 1 })} km away</small></div><button type="button" class="uk-btn fw-main" data-gobase>Travel</button></li>` : ''}${list.map(s => `<li><div><b>${esc(s.name)}</b><small>${esc(ringAt(app.D, distanceOf(s.x, s.z, start)).name)} · ${fmt(Math.round(Math.hypot(s.x - stone.x, s.z - stone.z) / 100) / 10, { decimals: 1 })} km away</small></div><button type="button" class="uk-btn fw-main" data-go="${esc(s.id)}">Travel</button></li>`).join('') || '<li class="fw-dim">No other stone is lit yet. Every town has one; more stand out in the wilds (see the map).</li>'}</ul></div>`;
       body.onclick = e => {
         const b = e.target.closest('button'); if (!b) return;
         if (b.dataset.loadout != null) openLoadout(app);
         else if (b.dataset.map != null) { app.windows.find('waystone')?.close(); app.act('map'); }
+        else if (b.dataset.gobase != null) { if (app.base.travelBase()) app.windows.find('waystone')?.close(); }
         else if (b.dataset.go) { if (TS.travel(b.dataset.go)) app.windows.find('waystone')?.close(); }
       };
     },

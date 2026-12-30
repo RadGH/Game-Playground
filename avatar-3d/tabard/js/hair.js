@@ -115,10 +115,22 @@ const dirOf = (th, ph) => [Math.sin(th) * Math.sin(ph), Math.cos(th), Math.sin(t
 /** A radial grid: for each direction from the origin, the farthest (or nearest) hit on the triangles. */
 function radialGrid(tris, far) {
   const g = new Float32Array(NT * NP).fill(NaN), o = [0, 0, 0];
+  // Each triangle's own cone as seen from the origin (its middle's direction and the cosine to its furthest corner): a ray
+  // outside that cone cannot hit it, so only a handful of triangles are tested per ray (Far Wilds #351: 0.7-0.9 s frames
+  // as townsfolk were dressed). Same hits as testing them all; a cone of 90 degrees or more is always tested.
+  const n = tris.length / 9, cone = new Float32Array(n * 4);
+  for (let t = 0; t < n; t++) {
+    const k = t * 9, u = [];
+    for (let c = 0; c < 9; c += 3) { const l = Math.hypot(tris[k + c], tris[k + c + 1], tris[k + c + 2]) || 1; u.push(tris[k + c] / l, tris[k + c + 1] / l, tris[k + c + 2] / l); }
+    let x = u[0] + u[3] + u[6], y = u[1] + u[4] + u[7], z = u[2] + u[5] + u[8]; const l = Math.hypot(x, y, z); x /= l || 1; y /= l || 1; z /= l || 1;
+    const m = Math.min(u[0] * x + u[1] * y + u[2] * z, u[3] * x + u[4] * y + u[5] * z, u[6] * x + u[7] * y + u[8] * z);
+    cone[t * 4] = x; cone[t * 4 + 1] = y; cone[t * 4 + 2] = z; cone[t * 4 + 3] = l > 1e-6 && m > 0.01 ? m - 1e-4 : -2;
+  }
   for (let i = 0; i < NT; i++) for (let j = 0; j < NP; j++) {
     const d = dirOf(i * 5 * DEG, (j * 5 - 180) * DEG); let best = far ? -1 : Infinity;
-    for (let k = 0; k < tris.length; k += 9) {
-      const t = rayTri(o, d, tris.subarray(k, k + 3), tris.subarray(k + 3, k + 6), tris.subarray(k + 6, k + 9));
+    for (let q = 0; q < n; q++) {
+      if (cone[q * 4] * d[0] + cone[q * 4 + 1] * d[1] + cone[q * 4 + 2] * d[2] < cone[q * 4 + 3]) continue;
+      const k = q * 9, t = rayTri(o, d, tris.subarray(k, k + 3), tris.subarray(k + 3, k + 6), tris.subarray(k + 6, k + 9));
       if (t > 0) best = far ? Math.max(best, t) : Math.min(best, t);
     }
     if (far ? best > 0 : best < Infinity) g[i * NP + j] = best;

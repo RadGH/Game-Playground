@@ -4,6 +4,7 @@ const P = {
   attack: '<path d="M5 19 19 5M14 5h5v5M5 14l5 5M3.5 20.5 6 18"/>',
   skill: '<path d="M12 2.5 14.2 9.8 21.5 12l-7.3 2.2L12 21.5l-2.2-7.3L2.5 12l7.3-2.2z"/>',
   dodge: '<path d="M4 15c3 4 10 5 14 0M18 15l1-5-5 1M4 9c2-4 7-5 10-3"/>',
+  jump: '<path d="M12 14V3M8 7l4-4 4 4M5 20c3-3 11-3 14 0"/>',
   ult: '<path d="M12 2l2.6 6.2L21 9l-5 4.4 1.5 6.6L12 16.6 6.5 20 8 13.4 3 9l6.4-.8z"/><circle cx="12" cy="12" r="2.2"/>',
   bag: '<path d="M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
@@ -52,6 +53,9 @@ const P = {
   spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/><circle cx="12" cy="12" r="2.5"/>',
   check: '<path d="M5 12l5 5 9-10"/>',
   bless: '<path d="M12 3v18M7 8h10"/><circle cx="12" cy="8" r="6" stroke-dasharray="2 3"/>',
+  portal: '<ellipse cx="12" cy="12" rx="7" ry="9.5"/><path d="M12 6c3 0 4 3 4 6s-2 5-4 5-3-2-3-4 1-3 2.5-3"/>',
+  turn: '<path d="M19 12a7 7 0 1 1-2.2-5.1M19 3v5h-5"/>',
+  hand: '<path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/>',
   skull: '<path d="M5 11a7 7 0 0 1 14 0v4h-2v4H7v-4H5z"/><circle cx="9.5" cy="11.5" r="1.5"/><circle cx="14.5" cy="11.5" r="1.5"/>',
 };
 export const hasIcon = id => Object.hasOwn(P, id);

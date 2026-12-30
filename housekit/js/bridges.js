@@ -92,6 +92,24 @@ function frameOf(b, B, prof = null) {
   return { L, W, ya, yb, hump, yaw, ux, uz, px, pz, yAt, at, us, parts, boxes, add, prism, across, band, railBoxes, box, base, R };
 }
 
+/**
+ * A ramp from a bridge's end down to the ground (2026-12-29, Far Wilds 366: a deck that starts above the bank had a step
+ * nobody could climb). r = { at: the deck end [x, z], dir: outward [x, z], y: the deck's height there, len, y1: the
+ * height at the foot, ground: [[metres out, ground height] …], width }. A solid wedge that reaches down into the ground
+ * all along, topped with planks for a timber bridge and cobbles for a stone one, a low kerb down each side.
+ * It has no colliders: the walker's ground is its top (realmkit/js/decks.js).
+ */
+export function describeBridgeRamp(r, { timber = true } = {}) {
+  const F = frameOf({ a: r.at, b: [r.at[0] + r.dir[0] * r.len, r.at[1] + r.dir[1] * r.len], ya: r.y, yb: r.y1, width: r.width, arch: 0 }, { width: r.width, depth: 1 });
+  const top = u => r.y + (r.y1 - r.y) * u / r.len, under = r.ground.map(([u, y]) => [r3(u), r3(Math.min(top(u) - 0.12, y - 0.45))]).reverse();
+  const look = timber ? ['fieldstone', '#cfc6b8'] : ['stone', '#c8c0b2'], deck = timber ? ['planks', '#f0dcc4'] : ['cobbles', '#c8beae'], kerb = timber ? ['timber', '#e6d2bc'] : ['stone', '#d8d0c2'];
+  F.prism([[0, r3(r.y)], [r3(r.len), r3(r.y1)], ...under], r3(r.width - 0.02), 0, look, 'bridge ramp', { top: deck });
+  // (the kerbs stop where the ramp's foot runs into the ground)
+  const kl = Math.max(0.5, r.len - 0.6);
+  for (const s of [-1, 1]) F.prism([[0.03, r3(top(0.03) + 0.13)], [r3(kl), r3(top(kl) + 0.13)], [r3(kl), r3(top(kl) - 0.1)], [0.03, r3(top(0.03) - 0.1)]], 0.16, s * (r.width / 2 - 0.06), kerb, 'bridge ramp kerb');
+  return F.parts;
+}
+
 const DETAIL = new Set(BRIDGE_DETAIL);
 function finish(F, b, kind, B, extra = {}) {
   const deck = extra.deck ?? F.us.map(u => F.at(0, F.yAt(u), u));

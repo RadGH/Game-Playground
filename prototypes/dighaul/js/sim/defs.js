@@ -5,7 +5,7 @@ export const W = 44, H = 148, G = 8, N = W * H, SUB = 3, SW = W * SUB, SH = H * 
 export const HQ = { x0: 22, x1: 25, intakes: [21, 26], y: G - 1, cx: 23.5, start: [19, G - 1] };
 /** Main-layer piece ids and back-layer bits (data/pieces.json carries the same numbers). */
 export const P = { belt: 1, lift: 2, chute: 3, hopper: 4, deck: 5, relay: 6, sorter: 7, splitter: 8, tube: 9 };
-export const BACK = { rail: 1, lamp: 2 };
+export const BACK = { rail: 1, lamp: 2, relay: 4 };   // (the relay stands at the back since report #348, so belts and lifts can share its tile; P.relay is for old saves)
 /** What a lump place is: open, solid, a slippery slope, an HQ intake, a hopper's mouth, a lift's boot, the open part of
  *  a chute sloping right / left. */
 export const F = { open: 0, solid: 1, slip: 2, intake: 3, mouth: 4, boot: 5, chuteR: 6, chuteL: 7 };

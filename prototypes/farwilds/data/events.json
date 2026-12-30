@@ -1,5 +1,5 @@
 {
-  "_doc": "Far Wilds C4: rare world events, read by js/rules/events.js (pure) and drawn by js/client/events.js. Each game day (24 real minutes) every ring from `fromRing` rolls once per kind (`chance`, from the world number + day + ring: every device agrees); an event lasts that day. Its spot is dry, gentle ground in the ring's band, away from towns. Levels: the ground's level + `levelUp`. A star's guards are the ring's own roster (`guards.count`, the first an elite with `guards.props` properties); its cache is `loot` rolls at the star's level with `better` (the chance a plain piece is rolled again) and gold × `gold`, plus `crystals` crystal of the ring's tier + 1. A wandering champion is one named monster of the ring's roster grown by hp / dmg / xp, walking `walk.legs` legs of `walk.metres` m between seeded spots (it fights where it is met); its loot as a star's. `names`: picked by the seed.",
+  "_doc": "Far Wilds C4: rare world events, read by js/rules/events.js (pure) and drawn by js/client/events.js. Each game day (24 real minutes) every ring from `fromRing` rolls once per kind (`chance`, from the world number + day + ring: every device agrees); an event lasts that day. Its spot is dry, gentle ground in the ring's band, away from towns. Levels: the ground's level + `levelUp`. A star's guards are the ring's own roster (`guards.count`, the first an elite with `guards.props` properties); its cache is `loot` rolls at the star's level with `better` (the chance a plain piece is rolled again) and gold × `gold`, plus `crystals` crystal of the ring's tier + 1. A wandering champion is one named monster of the ring's roster grown by hp / dmg / xp, walking `walk.legs` legs of `walk.metres` m between seeded spots (it fights where it is met); its loot as a star's. `names`: picked by the seed. C5: `merchant` = the travelling merchant: `road: true` puts it beside a road of the ring (Realm Kit roads), facing along it; its goods are data/shops.json merchant (js/rules/shop.js).",
   "kinds": {
     "starfall": {
       "name": "Fallen star",
@@ -8,9 +8,24 @@
       "levelUp": 2,
       "colour": "#9fd4ff",
       "line": "A star came down here: its stone still glows. Something has gathered round it.",
-      "names": ["The Fallen Star", "The Skyfall Crater", "The Glowing Pit", "The Star's Rest", "The Burning Hollow"],
-      "guards": { "count": 3, "props": 2 },
-      "loot": { "rolls": 4, "better": 0.6, "gold": 2.5, "table": "chest_boss", "crystals": 3 },
+      "names": [
+        "The Fallen Star",
+        "The Skyfall Crater",
+        "The Glowing Pit",
+        "The Star's Rest",
+        "The Burning Hollow"
+      ],
+      "guards": {
+        "count": 3,
+        "props": 2
+      },
+      "loot": {
+        "rolls": 4,
+        "better": 0.6,
+        "gold": 2.5,
+        "table": "chest_boss",
+        "crystals": 3
+      },
       "achievement": "starfall"
     },
     "wanderer": {
@@ -20,14 +35,48 @@
       "levelUp": 3,
       "colour": "#ffb35a",
       "line": "A champion walks the land today, stronger than anything that lives here. It fights wherever it is met.",
-      "names": ["Grath the Restless", "Old Ironhide", "Mother Bramble", "Skarn Who Walks", "The Grey Wanderer", "Hollow Jack", "Vessa of the Long Road"],
+      "names": [
+        "Grath the Restless",
+        "Old Ironhide",
+        "Mother Bramble",
+        "Skarn Who Walks",
+        "The Grey Wanderer",
+        "Hollow Jack",
+        "Vessa of the Long Road"
+      ],
       "hp": 7,
       "dmg": 1.45,
       "xp": 6,
       "scale": 1.25,
-      "walk": { "legs": 5, "metres": 240 },
-      "loot": { "rolls": 5, "better": 0.8, "gold": 3, "table": "chest_boss", "crystals": 2 },
+      "walk": {
+        "legs": 5,
+        "metres": 240
+      },
+      "loot": {
+        "rolls": 5,
+        "better": 0.8,
+        "gold": 3,
+        "table": "chest_boss",
+        "crystals": 2
+      },
       "achievement": "wanderer"
+    },
+    "merchant": {
+      "name": "Travelling merchant",
+      "chance": 0.45,
+      "fromRing": 0,
+      "levelUp": 1,
+      "colour": "#d9a8ff",
+      "road": true,
+      "line": "A trader’s wagon stands by the road with rare goods from far towns. Gone tomorrow.",
+      "names": [
+        "Odda's Wagon",
+        "The Wandering Stall",
+        "Bellamy's Cart",
+        "The Road Market",
+        "Mother Tansy's Wagon",
+        "The Far Traders"
+      ]
     }
   }
 }

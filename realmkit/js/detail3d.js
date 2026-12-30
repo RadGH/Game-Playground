@@ -166,6 +166,7 @@ export async function createDetail({ THREE, scene, renderer, realm, pool, qualit
     return M;
   }
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), qy = new THREE.Quaternion(), pv = new THREE.Vector3(), sv = new THREE.Vector3(), nv = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
+  let coverHeight = 1;
   const byKey = new Map(), fwd = new THREE.Vector3(), focus = new THREE.Vector3();
   /** #319: one tile's rocks and props packed once by mesh key — matrix, colour, size / moss, reach — so a rebuild (every
    *  12 m walked, and as tiles arrive: 9-21 ms each in lag report #319) copies instead of composing every item again. */
@@ -281,7 +282,7 @@ export async function createDetail({ THREE, scene, renderer, realm, pool, qualit
     if (look?.uniforms?.uGcFocus) look.uniforms.uGcFocus.value.set(focus.x, focus.z);
     if (coverOn) cover.update(focus, camera, player);
     // seen from a low flight the plants grow a little (up to 1.6×), so they still read as plants, not stipple
-    cover.uniforms.uGcScale.value = 1 + Math.min(0.6, Math.max(0, above - 5) / 50);
+    cover.uniforms.uGcScale.value = coverHeight * (1 + Math.min(0.6, Math.max(0, above - 5) / 50));
     // ask for tiles: the cover's window first, then out to the boulders' reach, nearest first
     if (frame % 3 === 0 && inflight < 2) {
       const want = [], rr = Math.ceil((T.big + 32) / DETAIL_TILE), half = Math.floor(N / 2);
@@ -325,7 +326,7 @@ export async function createDetail({ THREE, scene, renderer, realm, pool, qualit
     scene.remove(g); dummy.dispose();
     try { await cover.warm(renderer, camera, scene); } catch { /* the cover builds on first sight instead */ }
   }
-  return { group, update, colliders, warm, stats, cover, get settled() { return inflight === 0; },
+  return { group, update, colliders, warm, /** a game's own grass height, the same everywhere (1 = as made) */ setCoverHeight(k) { coverHeight = k; }, stats, cover, get settled() { return inflight === 0; },
     /** H4: the ground changed in [x0, z0, x1, z1] (a player edit): those tiles laid again; opts = the workers' quality. */
     refresh, opts, get refreshing() { return redoing.size + staleD.size; } };
 }

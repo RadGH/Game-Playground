@@ -32,6 +32,7 @@ import { createHazard } from './hazard.js';
 import { createFronts } from './corruption.js';
 import { createSeasons, openSeason } from './seasons.js';
 import { createEvents } from './events.js';
+import { createBase } from './base.js';
 import { wardCount } from '../rules/hazards.js';
 import { createBoards } from './boards.js';
 import { startPlay } from './play.js';
@@ -44,7 +45,7 @@ import { createTownSystem } from './town.js';
 import { openSkills, openArtifacts, openCompanions } from './travelwin.js';
 import { createSky } from './sky.js';
 import { createDungeons } from './dungeon.js';
-import { openTrainer, openLoadout, openBoard, openSmith, openInn, openWaystone, openAchievements } from './townwin.js';
+import { openTrainer, openLoadout, openBoard, openSmith, openInn, openStable, openWaystone, openAchievements } from './townwin.js';
 import { cleanProfile, bump, reach, checkAchievements, classLock, finishQuest } from '../rules/achieve.js';
 import { boardOf, killed, cleared, eliteDown, progress } from '../rules/bounties.js';
 import { knownClasses, trainerKinds } from '../rules/trainers.js';
@@ -53,6 +54,10 @@ import { ringAt, distanceOf } from '../rules/bands.js';
 import { createGathering } from './gather.js';
 import { createHomestead } from './homestead.js';
 import { openMaterials, openStation, openSteward, openTrader, openChapel, openCollection, openSpellcraft } from './craftwin.js';
+import { openStore } from './shopwin.js';
+import { createDesk } from './desk.js';
+import { line as talkLine, greetDue } from '../rules/talk.js';
+import { gainRep, repOf, rankOf, errandOf, errandsDone } from '../rules/rep.js';
 import { applyCrafted, craftedState, SLOT_IDS, variantOf } from '../rules/spellcraft.js';
 import { drink } from '../rules/craft.js';
 import { noteFound } from '../rules/sets.js';
@@ -114,7 +119,7 @@ addEventListener('pointerdown', wakeSound, { passive: true }); addEventListener(
 
 const app = {
   profile: cleanProfile(store.get(PROFILE_KEY, null)),
-  rules, D, T, art, settings, windows, phone, feed, quality, B, mode: 'boot', play: null, world: null, char: null, seed: 1, paused: false, lag: null,
+  rules, D, T, art, settings, store, windows, phone, feed, quality, B, mode: 'boot', play: null, world: null, char: null, seed: 1, paused: false, lag: null,
   toast(text, kind = '', ms) { toasts(text, kind, ms); },
   sfx(id, o) { if (settings.sound) sfx?.cue?.(id, o); },
   cue(id, o) { if (settings.sound) sfx?.cue?.(id, o); },
@@ -130,11 +135,12 @@ const app = {
     }
   },
 };
-app.controls = createControls({ host: document.getElementById('app'), T, B, onAct: (n, ph, x) => { if (ph === 'press') app.act(n); else app.play?.act(n, ph, x); } });
+app.controls = createControls({ host: document.getElementById('app'), T, B, onAct: (n, ph, x) => { if (app.base?.building(n, ph)) return; if (ph === 'press') app.act(n); else app.play?.act(n, ph, x); } });
 app.controls.showTouch(false);
 app.hud = createHud(app);
 app.hud.show(false);
 app.bag = createBag(app);
+app.desk = createDesk(app);      // C5: the computer's action bar, tooltips, bigger map, side-panel windows (never on a phone)
 news.onUnread(n => app.hud.newsDot(n > 0));
 // C1: the bounty-board leaderboard (Leaderboard Kit: nothing goes up until the player joins)
 app.playedSeconds = () => (app.playedBase || 0) + (performance.now() - (app.sessionStart || performance.now())) / 1000;
@@ -355,8 +361,10 @@ async function enter(char, s) {
     await app.sky.prepare(); mark('sky');
     app.dungeons = await createDungeons({ app, P, W });
     await app.dungeons.warm(); mark('dungeons');
+    try { app.base = await createBase({ app, P, W }); await app.base.warm(); } catch (e) { console.warn('[farwilds] base', e?.message || e); } mark('base');   // #362: the player's own base, the town portal
     await app.fronts.prepare(); mark('fronts');
     await P.prepare(say); mark('prepare');
+    await P.dressTown(dt => app.town.update(dt), say); mark('townsfolk');
     app.sessionStart = performance.now(); app.playedBase = s.seconds || 0;
     screens.innerHTML = '';
     setMode('play');
@@ -374,7 +382,7 @@ app.goTitle = () => { app.save(); location.reload(); };
 
 // ------------------------------------------------------------------ F1: towns, achievements, bounties, unlocks
 app.townList = () => app.town?.towns || null;
-app.respawnPoint = () => { if (app.dungeons?.inside) app.dungeons.leave(true); return app.town?.respawnPoint() || null; };
+app.respawnPoint = () => { if (app.dungeons?.inside) app.dungeons.leave(true); return app.base?.respawn() || app.town?.respawnPoint() || null; };
 app.dungeonEntered = () => { app.hud.npcPlates([]); app.controls.setUse(null); bump(app.profile, 'dungeons'); checkAch(); app.save(); };
 app.onDungeonBoss = s => { bump(app.profile, 'dungeonBosses'); app.toast(`${s.name} is beaten. Its way out stands open.`, 'good', 3600); checkAch(); app.save(); };
 app.onChestOpened = () => { bump(app.profile, 'chests'); checkAch(); };
@@ -441,13 +449,30 @@ app.openPost = (post, town) => {
   else if (post.kind === 'board') openBoard(app, town);
   else if (post.kind === 'smith') openSmith(app, town);
   else if (post.kind === 'inn') openInn(app, town);
+  else if (post.kind === 'stable') openStable(app, town);
   // F5: Hearthstead's steward, its workers' stations, the trader, the chapel
   else if (post.kind === 'steward') openSteward(app, town);
   else if (post.kind === 'station') openStation(app, post.station, town);
   else if (post.kind === 'trader') openTrader(app, town);
   else if (post.kind === 'chapel') openChapel(app, town);
+  else if (post.kind === 'store') openStore(app, town);
+  // C5: they say a line as the window opens (the corner feed)
+  const pl = app.town?.plateOf?.(post), ring = ringAt(D, distanceOf(post.x, post.z, app.play.start)).name.replace(/^The /, 'the ');
+  if (pl && D.talk.roles[pl.role]) app.say(pl.name, pl.title, talkLine(D, pl.role, 'talk', talkK++, { town: town?.name || '', ring, name: pl.name }));
+};
+let talkK = 0;
+/** C5: a town's regard grew (a bounty, an errand, Town works, the store): a line when it reaches a new rank */
+app.repGain = (town, why, n = 1) => { if (!town?.id) return; const r = gainRep(D, app.char.fw, town.id, why, n); app.repShow(town, r); };
+app.repShow = (town, r) => { if (r?.rose) app.toast(`Your standing in ${town.name}: ${r.rose.name}${r.rose.discount ? ` (${Math.round(r.rose.discount * 100)} % off at its store)` : ''}.`, 'good', 4200); };
+/** C5: the town's errand now (who asks is a real post of the town, by name) */
+app.errandOf = town => {
+  const P = app.play, TS = app.town; if (!P || !TS) return null;
+  const names = {}; for (const p of TS.posts.filter(q => q.town === town.id)) names[p.post] = TS.plateOf(p).name;
+  return errandOf(D, app.seed, town, ringAt(D, distanceOf(town.x, town.z, P.start)).index, app.char.level, names, errandsDone(app.char.fw, town.id));
 };
 app.openStation = (station, town) => openStation(app, station, town);
+/** C5: a person's words in the corner feed (never the middle of the screen): "Bram, Combat trainer: …" */
+app.say = (name, title, text, ico = 'talk') => { if (text) app.toast(`${name}${title ? `, ${title.toLowerCase()}` : ''}: “${text}”`, 'say', 4200, 'say'); };
 app.openSpellcraft = town => openSpellcraft(app, town);
 app.craftedVariants = () => { const list = craftedState(app.char?.fw || {}).list, ids = SLOT_IDS(D), out = {}; ids.forEach((id, k) => { if (list[k]) out[id] = variantOf(D, list[k]); }); return out; };
 app.onGathered = () => { bump(app.profile, 'gathered'); checkAch(); };
@@ -497,13 +522,30 @@ function f1Tick(dt) {
     for (const { t, B, jobs } of allBoards()) for (const j of jobs) { const pr = progress(j, B); if (pr.taken && !pr.handed) list.push({ title: j.title, text: pr.done ? `Hand it in at ${t.name}` : pr.text, done: pr.done }); }
     app.hud.track(list);
   }
-  const h = P.hero, tags = [];
-  for (const p of TS.posts) { const d = Math.hypot(p.x - h.x, p.z - h.z); if (d < 26) tags.push({ id: p.id, x: p.x, y: W0().ground(p.x, p.z) + 2.15, z: p.z, name: p.name, near: d < D.towns.useMetres }); }
+  const h = P.hero, tags = [], now = performance.now() / 1000;
+  // C5: every post's plate says who they are (a first name, what they do, a role icon); within greetMetres they greet you
+  // once in a while (the corner feed); the near one can be tapped to talk
+  for (const p of TS.posts) {
+    const d = Math.hypot(p.x - h.x, p.z - h.z); if (d >= 30) continue;
+    let pl = plates.get(p.id); if (!pl) plates.set(p.id, pl = TS.plateOf(p));
+    tags.push({ id: p.id, x: p.x, y: W0().ground(p.x, p.z) + 2.15, z: p.z, name: pl.name, title: pl.title, icon: pl.icon, colour: pl.colour, near: d < D.towns.useMetres, post: true });
+    if (d < D.talk.greetMetres && !P.S.dead && !windows.count() && D.talk.roles[pl.role] && greetDue(greeted, p.id, now, D)) {
+      const t = TS.townOf(p.town), ring = ringAt(D, distanceOf(p.x, p.z, P.start)).name.replace(/^The /, 'the ');
+      // C5: friends of the town are greeted by name, now and then
+      const rk = t ? rankOf(D, repOf(app.char.fw, t.id), t) : null, k = Math.floor(now / 60) + p.id.length;
+      const byName = rk?.byName && k % 2 === 0 ? D.reputation.byNameGreet[k % D.reputation.byNameGreet.length].replace('{hero}', app.char.name).replace('{town}', t.name) : null;
+      app.say(pl.name, pl.title, byName || talkLine(D, pl.role, 'greet', k, { town: t?.name || '', ring, name: pl.name }));
+    }
+  }
+  { const tr = app.events?.trader?.(); if (tr) { const d = Math.hypot(tr.x - h.x, tr.z - h.z); const R = D.talk.roles.merchant; if (d < 30) tags.push({ id: tr.id, x: tr.x, y: W0().ground(tr.x, tr.z) + 2.15, z: tr.z, name: tr.name, title: R.title, icon: R.icon, colour: R.colour, near: d < 4.2, post: true }); } }
+  // C5: the townsfolk near you: a smaller plate (name + what they do) — the nearest few (3 within 10 m on a phone)
+  for (const f of (TS.folkNear?.(h.x, h.z, app.phone ? 10 : 16) || []).sort((a, b) => Math.hypot(a.x - h.x, a.z - h.z) - Math.hypot(b.x - h.x, b.z - h.z)).slice(0, app.phone ? 3 : 5)) { const d = Math.hypot(f.x - h.x, f.z - h.z); tags.push({ id: f.id, x: f.x, y: f.y + 2.05, z: f.z, name: f.name, title: f.title, icon: f.icon, near: d < D.talk.talkMetres, folk: true }); }
   for (const g of P.travel?.tags?.(h.x, h.z) || []) tags.push(g);
   for (const g of P.gather?.tags?.(h.x, h.z) || []) tags.push(g);
   app.hud.npcPlates(tags);
 }
 const W0 = () => app.world;
+const plates = new Map(), greeted = new Map();
 
 /** The menu rows, the HUD's corner buttons and keys that open windows. */
 app.act = (act) => {
@@ -520,7 +562,11 @@ app.act = (act) => {
   else if (act === 'materials') { if (app.mode === 'play') openMaterials(app); }
   else if (act === 'collection') { if (app.mode === 'play') openCollection(app); }
   else if (act === 'season') { if (windows.find('season')) windows.find('season').close(); else openSeason(app); }
+  else if (act === 'mount') { if (app.mode === 'play' && !windows.count() && !app.busyOn) app.play?.travel?.callMount(); }
   else if (act === 'potion') { if (app.mode === 'play' && !windows.count()) app.drink(); }
+  else if (act === 'portal') { if (app.mode === 'play' && !windows.count()) app.base?.portal(); }
+  else if (act === 'base') { if (app.mode === 'play') app.base?.open(); }
+  else if (act === 'base-pieces') { if (app.mode === 'play') app.base?.pieces(); }
   else if (act === 'settings') openSettings(app);
   else if (act === 'graphics') openGraphics(app);
   else if (act === 'help') openHelp(app);
@@ -556,11 +602,12 @@ function frame(now) {
       app.play.frame(fdt);
       if (!app.dungeons?.inside) { app.town?.update(fdt); f1Tick(fdt); app.dungeons?.frame(fdt); app.homestead?.frame(fdt); }
       app.hazard?.frame(fdt);
-      app.fronts?.frame(fdt); app.seasons?.frame(fdt); app.events?.frame(fdt);
+      app.fronts?.frame(fdt); app.seasons?.frame(fdt); app.events?.frame(fdt); app.base?.frame(fdt);
     }
     if (app.sky && !mapOpen) app.sky.frame(fdt, app.play.hero, app.paused);
     app.lag?.mid();
     app.hud.update(fdt, app.play);
+    app.desk.update(fdt);
     app.lag?.end();
     if (performance.now() - lastSave > 20000) app.save();
   } else if (app.mode === 'create' && pv.renderer && pv.body) {

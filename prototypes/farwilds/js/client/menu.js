@@ -41,7 +41,7 @@ export function openMenu(app) {
     id: 'menu', title: 'Menu', size: 'narrow', cls: 'fw-menu',
     render(body) {
       body.innerHTML = `<div class="fw-rows">
-        ${inPlay ? row('resume', 'play', 'Back to the wilds') + row('bag', 'bag', 'Bag and gear') + row('loadout', 'skill', 'Your spells') + row('map', 'map', 'Map') + `<div class="fw-row-pair">${row('skills', 'glide', 'Travel skills')}${row('artifacts', 'relic', 'Artifacts')}</div>` + row('companions', 'paw', 'Companions') + `<div class="fw-row-pair">${row('materials', 'herb', 'Materials')}${row('collection', 'set', 'Collection')}</div>` : ''}
+        ${inPlay ? row('resume', 'play', 'Back to the wilds') + row('bag', 'bag', 'Bag and gear') + row('loadout', 'skill', 'Your spells') + row('map', 'map', 'Map') + `<div class="fw-row-pair">${row('portal', 'portal', app.base?.atHome() && app.char.fw.portal ? 'Portal back' : 'Portal home')}${row('base', 'home', 'Your base')}</div>` + `<div class="fw-row-pair">${row('skills', 'glide', 'Travel skills')}${row('artifacts', 'relic', 'Artifacts')}</div>` + row('companions', 'paw', 'Companions') + `<div class="fw-row-pair">${row('materials', 'herb', 'Materials')}${row('collection', 'set', 'Collection')}</div>` : ''}
         ${inPlay ? row('season', 'spark', `Season: ${app.seasons?.theme?.name || ''}`, app.seasons ? `<em class="fw-row-sub">${app.seasons.total} points</em>` : '') : ''}
         <div class="fw-row-pair">${row('achievements', 'trophy', 'Achievements')}${row('leaderboard', 'board', 'Leaderboards')}</div>
         ${row('help', 'skill', 'How to play')}
@@ -54,7 +54,7 @@ export function openMenu(app) {
       body.onclick = e => {
         const b = e.target.closest('[data-act]'); if (!b) return;
         const act = b.dataset.act;
-        if (['resume', 'title', 'bag', 'map', 'loadout', 'achievements', 'leaderboard', 'skills', 'artifacts', 'companions', 'materials', 'collection', 'season'].includes(act)) app.windows.find('menu')?.close();
+        if (['resume', 'title', 'bag', 'map', 'loadout', 'achievements', 'leaderboard', 'skills', 'artifacts', 'companions', 'materials', 'collection', 'season', 'base', 'portal'].includes(act)) app.windows.find('menu')?.close();
         if (act !== 'resume') app.act(act, { from: 'menu' });
       };
     },
@@ -117,7 +117,7 @@ export function openControls(app) {
     id: 'controls', title: 'Controls', size: 'narrow', cls: 'fw-settings fw-controls',
     render(body) {
       const b = app.controls.bindings;
-      body.innerHTML = `<p class="fw-dim">On a phone: the stick on the left, Attack, Skill and Dodge on the right; drag anywhere else to turn the camera. With a mouse: drag with the middle button to turn the camera.</p>
+      body.innerHTML = `<p class="fw-dim">On a phone: the stick on the left, Attack, Skill, Jump and Dodge on the right; drag anywhere else to turn the camera. With a mouse: drag with the middle button to turn the camera.</p>
         ${bindingTableHtml({ B, bindings: b, prefix: 'uk' })}`;
       wireBindingTable(body, { B, bindings: b, onChange: () => { B.save(b); app.controls.reload(); app.windows.find('controls')?.render(); } });
     },
@@ -134,17 +134,19 @@ export function openHelp(app) {
     render(body) {
       body.innerHTML = `<ul class="fw-helplist">
         ${line('attack', 'Attack', `${touch ? 'Tap' : pad ? 'Press X' : 'Click (or J)'} to swing. The third swing in a row is your finisher${L ? ` (${esc(name(L.finisher))})` : ''}. Hold it for a heavy blow.`)}
-        ${line('skill', 'Skill', `${touch ? 'Tap' : pad ? 'Press Y' : 'Right-click (or K)'} for ${L ? esc(name(L.tap)) : 'your quick spell'} at the nearest foe. Hold to aim ${L ? esc(name(L.hold)) : 'your big spell'}${touch ? ' (drag off the button)' : pad ? ' with the right stick' : ' at the cursor'}, let go to cast.`)}
-        ${line('dodge', 'Dodge', `${touch ? 'Tap Dodge' : pad ? 'Press A' : 'Space'}: a quick move nothing can hit, in your class's own style.`)}
+        ${line('skill', 'Skill', `${touch ? 'Tap' : pad ? 'Press Y' : 'Right-click (or K)'} for ${L ? esc(name(L.tap)) : 'your quick spell'} at the nearest foe. Hold to aim ${L ? esc(name(L.hold)) : 'your big spell'}${touch ? ' (drag off the button)' : pad ? ' with the right stick' : ' at the cursor'}, let go to cast: it lands where you put the mark, even if you walk on.`)}
+        ${line('flask', 'Mana', 'Spells are held back by mana and cast time, not by waits. Every blow with your weapon gives mana back, and a kill gives more.')}
+        ${line('dodge', 'Dodge', `${touch ? 'Tap Dodge' : pad ? 'Press LB' : 'Shift (or L)'}: a quick move nothing can hit, in your class's own style.`)}
         ${line('ult', 'Ultimate', `Fills as you fight. When it is full its button shows${touch ? '' : pad ? ' (RB)' : ' (R)'}${L ? `: ${esc(name(L.ult))}` : ''}.`)}
         ${line('skull', 'Danger', 'The further from Hearthstead, the stronger the monsters. Their level is over their heads.')}
         ${line('bag', 'Loot', 'Walk over gold and gear to pick it up. Open the bag to wear it.')}
         ${line('talk', 'Towns', `Every town has a Combat, a Magic and a Faith trainer (change class, learn talents), a smith who buys what you carry, an inn and a bounty board. ${touch ? 'The Use button' : pad ? 'B' : 'F'} talks to whoever is in reach.`)}
         ${line('stone', 'Waystones', 'Touch a waystone to light it. From any lit stone you can travel to another, and change which spells sit on your buttons.')}
-        ${line('glide', 'Jump and glide', `Run off a ledge and you fall; ${touch ? 'Dodge' : pad ? 'A' : 'Space'} while running toward a drop jumps out over it. In the air the same button opens your glider: steer with the ${touch ? 'stick' : pad ? 'left stick' : 'keys'}, and rising air at the foot of cliffs lifts you. Press it again to fold the glider.`)}
-        ${line('climb', 'Climb', 'Dodge against a cliff or a wall climbs it. Push into the wall to go up, away from it to let go. Your stamina shows over your head.')}
+        ${line('glide', 'Jump and glide', `Run off a ledge and you fall; ${touch ? 'the Jump button' : pad ? 'A' : 'Space'} jumps, and jumps far when you run at a drop. In the air the same button opens your glider: steer with the ${touch ? 'stick' : pad ? 'left stick' : 'keys'}, and rising air at the foot of cliffs lifts you. Press it again to fold the glider.`)}
+        ${line('climb', 'Climb', 'Jump against a cliff or a wall climbs it. Push into the wall to go up, away from it to let go. Your stamina shows over your head.')}
         ${line('swim', 'Swim and sail', 'Deep water takes your breath: get to the shore before it runs out. Rowing boats wait on lake and sea shores: Use gets in and goes ashore.')}
         ${line('paw', 'Animals', 'Every wild animal has a favourite food that grows near it or drops from monsters. Carry some, walk up and Use to feed it: it is yours. Mounts are ridden with Use, each with its own skill.')}
+        ${line('ride', 'Riding', `The stable master in any town sells a horse from level ${app.D.travel.stable.level}. ${touch ? 'The Mount button' : pad ? 'D-pad down' : 'G'} calls it from anywhere, and gets you off again.`)}
         ${line('relic', 'Artifacts and skills', 'Gliding, climbing, swimming, sailing and riding get better as you use them (☰ Travel skills). An artifact on high ground in every ring adds to them for good.')}
         ${line('trophy', 'Achievements', 'Earned on this device for every hero. Some open things: slay a dragon and the Dragon Knight class opens.')}
       </ul>`;

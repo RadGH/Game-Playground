@@ -1,0 +1,48 @@
+/* Far Wilds — the player's base: build mode's bar, the town portal's button and cast, the base windows. Phone first. */
+.fw-building .fw-btns, .fw-building .fw-abar, .fw-building .fw-belt, .fw-building .fw-portalbtn, .fw-building .fw-track { display: none !important; }
+.fw-bbar2 { position: absolute; right: calc(10px + var(--safe-r)); bottom: calc(18px + var(--safe-b)); width: 204px; pointer-events: none; z-index: 3; }
+.fw-bbar2[hidden] { display: none; }
+.fw-winopen .fw-bbar2, .fw-winopen .fw-portalbtn { visibility: hidden; }
+.fw-bb-say { position: fixed; left: calc(10px + var(--safe-l)); right: calc(10px + var(--safe-r)); bottom: calc(204px + var(--safe-b)); margin: 0 auto; max-width: 430px; box-sizing: border-box; padding: 9px 14px; border-radius: 13px; background: rgba(13, 20, 18, .88); border: 1px solid var(--fw-line); font-size: 16px; line-height: 1.25; color: #dfe6d6; display: flex; gap: 2px 10px; flex-wrap: wrap; align-items: baseline; }
+.fw-bb-say b { font: 700 16px 'Cinzel', serif; color: var(--fw-gold); }
+.fw-bb-say.fw-no { border-color: #b5503f; background: rgba(42, 20, 16, .92); } .fw-bb-say.fw-no span { color: #ffc3b5; }
+.fw-bb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; pointer-events: auto; }
+.fw-bb { position: relative; min-height: 78px; padding: 8px 6px; border-radius: 16px; border: 1px solid #4a5d55; background: linear-gradient(#2b3a34, #1a2420); color: var(--fw-ink); display: grid; justify-items: center; align-content: center; gap: 4px; font: 700 15px 'Alegreya Sans', sans-serif; cursor: pointer; box-shadow: 0 3px 10px rgba(0, 0, 0, .4); touch-action: manipulation; }
+.fw-bb.fw-main { background: linear-gradient(#ecc574, #c9923a); color: var(--fw-gold-ink); border-color: #f3d79a; }
+.fw-bb:disabled { opacity: .5; } .fw-bb:active:not(:disabled) { transform: translateY(2px); } .fw-bb:focus-visible { outline: 3px solid #fff3c4; outline-offset: 1px; }
+.fw-bb kbd { position: absolute; left: 50%; top: -9px; transform: translateX(-50%); white-space: nowrap; padding: 1px 6px; border-radius: 6px; background: #f0dfb4; color: #1d1405; font: 800 11px/14px 'Alegreya Sans', sans-serif; }
+.fw-shake .fw-bb-say { animation: fw-nudge .26s; } @keyframes fw-nudge { 25% { transform: translateX(-6px); } 70% { transform: translateX(5px); } }
+@media (min-width: 760px) {
+  .fw-bbar2 { left: 50%; right: auto; width: auto; transform: translateX(-50%); display: grid; justify-items: center; gap: 16px; }
+  .fw-bb-say { position: static; width: max-content; max-width: 560px; }
+  .fw-bb-row { display: flex; } .fw-bb { min-width: 104px; min-height: 66px; }
+}
+/* the town portal: its button over the stick and the potion belt, the cast's line low on the screen */
+.fw-portalbtn { position: absolute; left: calc(16px + var(--safe-l)); bottom: calc(256px + var(--safe-b)); min-width: 60px; height: 60px; padding: 5px 8px; box-sizing: border-box; border-radius: 18px; pointer-events: auto; touch-action: manipulation; border: 1px solid #5f8fd0; background: linear-gradient(#26406c, #16243f); color: #cfe6ff; display: grid; justify-items: center; align-content: center; gap: 1px; font: 700 13px 'Alegreya Sans', sans-serif; box-shadow: 0 3px 10px rgba(0, 0, 0, .4); }
+.fw-portalbtn.fw-off, body.fw-desk .fw-portalbtn { display: none; } .fw-portalbtn:active { transform: translateY(2px); }
+.fw-cast { position: absolute; left: 50%; bottom: calc(322px + var(--safe-b)); transform: translateX(-50%); width: min(64vw, 280px); padding: 8px 12px 10px; box-sizing: border-box; border-radius: 12px; background: rgba(12, 20, 34, .86); border: 1px solid #5f8fd0; text-align: center; font: 700 15px/1.2 'Alegreya Sans', sans-serif; color: #dcecff; }
+.fw-cast[hidden] { display: none; } .fw-cast i { display: block; height: 6px; margin-top: 7px; border-radius: 4px; background: linear-gradient(90deg, #4f8fe0, #bfe6ff); transform-origin: 0 50%; }
+body.fw-desk .fw-cast { bottom: calc(128px + var(--safe-b)); }
+/* windows */
+.fw-bpic { display: block; flex: none; background-repeat: no-repeat; } .fw-bpic-none { display: grid; place-items: center; color: var(--fw-dim); }
+.fw-found { display: grid; justify-items: center; gap: 10px; text-align: center; font-size: 17px; line-height: 1.35; } .fw-found p { margin: 0; } .fw-found .fw-h { margin: 6px 0 0; }
+.fw-bfoot { position: sticky; bottom: 0; padding: 10px 0 2px; background: linear-gradient(transparent, var(--fw-panel-solid) 26%); }
+.fw-basewin .fw-h, .fw-penwin .fw-h { margin: 18px 0 8px; } .fw-basewin p, .fw-penwin p { margin: 6px 0; } .fw-basewin .fw-wide { margin-top: 8px; } .fw-bad { color: #ffab9b; font-style: normal; }
+.fw-bfar { margin: 0 0 10px !important; } .fw-bcount { text-align: right; font-size: 14px; }
+.fw-bstations { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.fw-bst { display: grid; justify-items: center; gap: 2px; min-height: 92px; padding: 6px 4px 8px; border-radius: 12px; border: 1px solid #2f413a; background: #121a17; color: var(--fw-ink); font: 600 14px/1.1 'Alegreya Sans', sans-serif; cursor: pointer; } .fw-bst:disabled { opacity: .55; }
+.fw-bst:not(:disabled):hover, .fw-bst:focus-visible, .fw-bpiece:hover, .fw-bpiece:focus-visible { border-color: var(--fw-gold); outline: none; }
+.fw-bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.fw-bpiece { position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; min-height: 146px; padding: 6px 4px 9px; border-radius: 13px; border: 1px solid #2f413a; background: radial-gradient(90% 60% at 50% 34%, #2b3b35, #121a17); color: var(--fw-ink); cursor: pointer; }
+.fw-bpiece b { font: 700 15px/1.1 'Alegreya Sans', sans-serif; } .fw-bpiece small { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 8px; font: 700 14px 'Alegreya Sans', sans-serif; } .fw-bpiece small span { display: inline-flex; gap: 3px; align-items: center; } .fw-bpiece small .fw-lack { color: #ff8d7c; }
+.fw-bpiece.fw-sel { border-color: var(--fw-gold); box-shadow: 0 0 0 1px var(--fw-gold); } .fw-bpiece.fw-poor .fw-bpic { opacity: .6; }
+.fw-bpiece em { position: absolute; right: 6px; top: 6px; min-width: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; background: #3a3520; color: #fff3c4; font: 800 13px/20px 'Alegreya Sans', sans-serif; }
+.fw-piecewin .uk-tabs { overflow-x: auto; }
+.fw-bcard { display: flex; gap: 12px; align-items: end; width: 100%; } .fw-bcard > div { flex: 1; min-width: 0; } .fw-bcard h3 { margin: 0; font: 700 17px 'Cinzel', serif; color: var(--fw-gold); } .fw-bcard p { margin: 3px 0 5px; font-size: 15px; line-height: 1.25; } .fw-bcard .fw-why { margin: 6px 0 0; } .fw-bcard .uk-btn { min-height: 52px; white-space: nowrap; } .fw-bcard-none { margin: 0; font-size: 15px; }
+.fw-pennums { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 8px; } .fw-pennums p { margin: 0; padding: 9px 6px; border-radius: 12px; background: #121a17; border: 1px solid #2f413a; text-align: center; font-size: 14px; color: var(--fw-dim); } .fw-pennums b { display: block; font: 800 22px/1.1 'Alegreya Sans', sans-serif; color: var(--fw-ink); }
+.fw-penbar { height: 24px; border-radius: 12px; margin: 0 0 10px; } .fw-penbar i { background: linear-gradient(#8fce6a, #4e8a3a); } .fw-penbar.fw-breed i { background: linear-gradient(#f0c46a, #b57f2c); } .fw-penbar span { font: 700 14px/24px 'Alegreya Sans', sans-serif; }
+.fw-young { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; } .fw-young li { display: grid; grid-template-columns: 62px 1fr; gap: 10px; align-items: center; } .fw-young .fw-bar { height: 20px; margin: 0; } .fw-young .fw-bar i { background: linear-gradient(#8fce6a, #4e8a3a); } .fw-young .fw-bar span { line-height: 20px; font-size: 13px; }
+.fw-penwin .fw-travel small { display: block; line-height: 1.3; }
+
+/* the corner messages stand beside the build and pen windows, never over their buttons */
+@media (min-width: 900px) { body.fw-winopen:has(.fw-piecewin, .fw-penwin, .fw-basewin) .fw-feed { right: calc(530px + var(--safe-r, 0px)) !important; } }

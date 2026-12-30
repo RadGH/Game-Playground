@@ -17,6 +17,7 @@
 //   craftRefusal(rules, D, char, recipe, { tower, place }) / craftSpell(rules, D, char, slot, recipe, opts)
 //   applyCrafted(rules, D, char)              → the hero's recipes into the catalogue + the current class's nodes
 //   variantOf(D, recipe)                      → 0-7 (the Spell Kit look variant)
+import { castingLayer } from './casting.js';
 import { spellRow } from '../../../oathwild/js/rules/spells.js';
 
 const SC = D => D.spellcraft;
@@ -95,8 +96,9 @@ export function recipeRow(rules, D, recipe) {
   return row;
 }
 
-export function numbersOf(rules, D, recipe) {
-  const r = cleanRecipe(D, recipe), row = recipeRow(rules, D, r), d = SC(D).deliveries[r.delivery];
+/** (char: as this hero casts it — js/rules/casting.js: mana and a cast time in place of a wait) */
+export function numbersOf(rules, D, recipe, char = null) {
+  const r = cleanRecipe(D, recipe), raw = recipeRow(rules, D, r), row = char ? castingLayer(D, rules, char, raw) : raw, d = SC(D).deliveries[r.delivery];
   const size = d.sizeField ? d.sizeField.split('.').reduce((o, k) => o?.[k], row) : null;
   return { name: row.name, mult: row.mult, mp: row.mp, cooldown: row.cooldown, size, range: row.range || row.reach || null, row };
 }

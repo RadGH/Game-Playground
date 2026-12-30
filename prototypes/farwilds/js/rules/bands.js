@@ -55,6 +55,9 @@ export function realmBrief(D) {
     // (js/rules/homestead.js; the town is planned again at its tier once the realm is made: js/client/homestead.js)
     start: { within: 700, preset: 'hearth-village', tier: 1, name: 'Hearthstead', always: true },
     towns: townsBrief(D),
+    // R1 (reports 356, 366): a town keeps only its houses, streets, yards and props clear (grass and trees grow in between
+    // and up to its edge), and a bridge end above the bank gets a ramp down to it
+    townClearing: 'built', bridgeRamps: true,
   };
 }
 
@@ -64,7 +67,9 @@ export function townsBrief(D) {
   const out = { 'market-town': 0, 'farming-village': 0, 'frontier-outpost': 0, farmstead: 0 };
   // F5: a kind may stand in another House Kit preset at a tier (the Deepwood's farming villages are hearth villages at
   // tier 3: an old-world village, no fuel station)
-  for (const t of D.bands.towns || []) out[t.kind] = { count: t.count, zone: t.ring, ...(t.preset ? { preset: t.preset } : {}), ...(t.tier ? { tier: t.tier } : {}) };
+  // C5: a row with `slot` is one more slot of its kind (Realm Kit 'kind#slot': the outer rings' forts), `culture` the
+  // town's own House Kit culture (each ring's look), `bare` lets a bare land (salt, ash) take it
+  for (const t of D.bands.towns || []) out[t.slot ? `${t.kind}#${t.slot}` : t.kind] = { count: t.count, zone: t.ring, ...(t.preset ? { preset: t.preset } : {}), ...(t.tier ? { tier: t.tier } : {}), ...(t.culture ? { culture: t.culture } : {}), ...(t.bare ? { bare: true } : {}) };
   return out;
 }
 

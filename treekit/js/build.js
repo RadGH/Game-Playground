@@ -818,6 +818,14 @@ function drawFronds(leaf, plan, L, lod, cards, leafy = 1) {
 /** The positions of one tube ring (tube() returns rings of vertex indices into the buffer). */
 const ringPoints = (buf, ring) => ring.map(i => V(buf.pos[i * 3], buf.pos[i * 3 + 1], buf.pos[i * 3 + 2]));
 
+/** The rings of a cut face: how far out each lies (share of the radius) and its colour, painted over the bark picture. */
+export const CUT_RADII = [1, 0.9, 0.72, 0.55, 0.38, 0.2];
+export function cutWood(S) {
+  const base = BARK_BASE[S.barkPic] || BARK_BASE.pine, wood = c => c.map((x, i) => x / base[i] / BARK_GAIN * 0.85);
+  const sap = wood([0.82, 0.66, 0.44]), heart = wood([0.66, 0.46, 0.28]), ring = wood([0.56, 0.38, 0.22]), rim = barkTint(S).map(x => x * 0.6);
+  return { cols: [rim, sap, ring, heart, ring, heart], core: wood([0.42, 0.28, 0.16]) };
+}
+
 /**
  * The cut end of a stump / log. `edge` (the bark tube's own end ring, sides + 1 points) makes the face's rim THE SAME
  * points as the bark's rim, and every growth ring follows that outline inward. Owner 2026-11-30: "Recurring problem with
@@ -826,11 +834,9 @@ const ringPoints = (buf, ring) => ring.map(i => V(buf.pos[i * 3], buf.pos[i * 3 
  * jagged, so open slivers showed between them (tests/cut-faces.test.mjs checks every species × deadwood state).
  */
 function cutFace(bark, centre, normal, r, sides, plan, { jag = 0, rng = Math.random, edge = null } = {}) {
-  const base = BARK_BASE[plan.S.barkPic] || BARK_BASE.pine;
-  const wood = (c) => c.map((x, i) => x / base[i] / BARK_GAIN * 0.85);
-  const sap = wood([0.82, 0.66, 0.44]), heart = wood([0.66, 0.46, 0.28]), ring = wood([0.56, 0.38, 0.22]), barkRim = barkTint(plan.S).map(x => x * 0.6);
+  const { cols, core } = cutWood(plan.S);
   const n = normal.clone().normalize(), t1 = Math.abs(n.y) < 0.9 ? V(0, 1, 0).cross(n).normalize() : V(1, 0, 0).cross(n).normalize(), t2 = n.clone().cross(t1);
-  const radii = [1, 0.9, 0.72, 0.55, 0.38, 0.2], cols = [barkRim, sap, ring, heart, ring, heart];
+  const radii = CUT_RADII;
   if (edge) { sides = edge.length - 1; centre = edge.slice(0, sides).reduce((a, p) => a.add(p), V(0, 0, 0)).multiplyScalar(1 / sides).addScaledVector(n, jag ? -jag * r * 0.15 : 0); }
   const rings = radii.map((k, ri) => {
     const out = [];
@@ -849,7 +855,7 @@ function cutFace(bark, centre, normal, r, sides, plan, { jag = 0, rng = Math.ran
     }
     return out;
   });
-  const c = bark.v(centre.clone().addScaledVector(n, jag && !edge ? -jag * r * 0.2 : 0), n, 0.5, 0.5, wood([0.42, 0.28, 0.16]), 0, 0);
+  const c = bark.v(centre.clone().addScaledVector(n, jag && !edge ? -jag * r * 0.2 : 0), n, 0.5, 0.5, core, 0, 0);
   // the bark ring may run either way round: wind every triangle so its front faces along n
   const P = i => V(bark.pos[i * 3], bark.pos[i * 3 + 1], bark.pos[i * 3 + 2]);
   const a0 = P(rings[0][0]), a1 = P(rings[0][1]), cc = P(c);
@@ -864,7 +870,7 @@ function cutFace(bark, centre, normal, r, sides, plan, { jag = 0, rng = Math.ran
 }
 
 /** Where a stump is cut (own units): { cut, broken } heights — the falling tree is drawn from there up (js/fall-fx.js). */
-export function stumpCut(plan) { const S = plan.S; return plan.trunk ? { cut: Math.max(S.rB * 1.3, plan.h * 0.035), broken: Math.max(S.rB * 2.6, plan.h * 0.09) } : null; }
+export function stumpCut(plan) { const S = plan.S; return plan.trunk ? { cut: Math.max(S.rB * 1.3, plan.h * 0.035), broken: Math.max(S.rB * 2.6, plan.h * 0.09), wood: cutWood(S) } : null; }
 function drawStump(bark, plan, L, broken) {
   const T = plan.trunk, S = plan.S, rr = makeRng(plan.seed * 41 + 9);
   const sc = stumpCut(plan), hs = broken ? sc.broken : sc.cut;

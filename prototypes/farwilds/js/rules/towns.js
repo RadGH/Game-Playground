@@ -39,7 +39,12 @@ function findAnchor(plan, want, used) {
     let hit = null;
     if (k === 'type') hit = A.find(a => a.type === v && !used.has(a.id));
     else if (k === 'id') hit = A.find(a => a.id.includes(v) && !used.has(a.id));
-    else if (k === 'role') { const lots = (plan.lots || []).filter(l => l.role === v); for (const l of lots) { hit = A.find(a => a.lot === l.id && (a.type === 'door' || a.type === 'home') && !used.has(a.id)); if (hit) break; } }
+    else if (k === 'role' || k === 'lot' || k === 'kind') {
+      // C5: `lot:` a lot whose id holds the word, `kind:` a lot whose building is that House Kit landmark
+      const kindOf = l => (plan.desc?.houses || []).find(h => h.id === l.id)?.kind || null;
+      const lots = (plan.lots || []).filter(l => (k === 'role' ? l.role === v : k === 'lot' ? l.id === v || l.id.includes(v) : kindOf(l) === v));
+      for (const l of lots) { hit = A.find(a => a.lot === l.id && (a.type === 'door' || a.type === 'home') && !used.has(a.id)); if (hit) break; }
+    }
     if (hit) return hit;
   }
   return null;

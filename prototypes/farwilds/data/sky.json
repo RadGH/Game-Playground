@@ -4,7 +4,20 @@
  "dayHour": 15.5,
  "water": {
   "body": 0.7,
-  "_doc": "C4 (lead: lake water a flat turquoise): the cause was the lakes' style — the Greenfold's meadows are dry enough that the Realm Kit made them tropical lagoons (fixed in the realm brief: bands.js lakeStyles, dry → clear lake); and under C3's stronger sun the water body (colour × (sky + sun)) read washed out, so it is a little darker here (Realm Kit water.setBody; 1 = the Water Kit style's). The sky in it, the sun's glitter and the shore foam are unchanged."
+  "_doc": "C4 (lead: lake water a flat turquoise): the cause was the lakes' style — the Greenfold's meadows are dry enough that the Realm Kit made them tropical lagoons (fixed in the realm brief: bands.js lakeStyles, dry → clear lake); and under C3's stronger sun the water body (colour × (sky + sun)) read washed out, so it is a little darker here (Realm Kit water.setBody; 1 = the Water Kit style's). The sky in it, the sun's glitter and the shore foam are unchanged.",
+  "shore": {
+   "line": 0.9,
+   "width": 0.8,
+   "floor": 0.72,
+   "depth": 1
+  },
+  "shoreWet": {
+   "height": 1.1,
+   "dark": 0.4,
+   "shine": 0.55,
+   "brown": 0.55
+  },
+  "_c5": "C5 (lead: the lake shore still read light teal and the foam line was faint on Low): Realm Kit water.setShore — a steady foam line at the waterline on every quality (line, width m), the shallows less see-through (floor: the light bed no longer shows through as teal), the deep colour sooner (depth); look.setShoreWet — the ground up to height m above the water darker and browner (wet sand / mud) and shiny."
  },
  "light": {
   "sky": 0.62,

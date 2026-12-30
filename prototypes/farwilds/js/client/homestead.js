@@ -112,7 +112,7 @@ export function createHomestead({ app, P, W, TS }) {
   return {
     home, frame, refresh,
     /** stations a town offers: its smith's forge everywhere; Hearthstead's finished projects there */
-    stations(town) { return [...new Set(['forge', ...(town?.start ? opened(D, fw).stations : town ? outerStations(D, fw, town) : [])])]; },
+    stations(town) { return town?.base ? app.base?.stations() || [] : [...new Set(['forge', ...(town?.start ? opened(D, fw).stations : town ? outerStations(D, fw, town) : [])])]; },
     refreshOuter,
     towerOpen: () => opened(D, fw).spellcraft === 'tower',
     /** a lot of the whole village in the world: its middle and the way its door looks (for cameras and tests) */

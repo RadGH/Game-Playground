@@ -1,0 +1,95 @@
+{
+  "_doc": "Far Wilds C5: what the towns' people are called and what they say (js/rules/talk.js is the one reader). Every post (data/towns.json) gets a first name picked from `names` by the world number + town + post (same world = same people). `greet` = said once when you come within `greetMetres` of them (the corner feed, never the middle of the screen), at most once every `greetSeconds` a person; `talk` = said when you tap a townsperson's name or press Use beside them (a post opens its window and says one of its `talk` lines in the feed). {town} = the town's name, {ring} = the ring's name, {name} = their own name. Plain words; no names from other games.",
+  "greetMetres": 7,
+  "greetSeconds": 120,
+  "talkMetres": 3.2,
+  "names": {
+    "female": ["Ada", "Bryn", "Cora", "Dessa", "Elin", "Fenna", "Greta", "Hild", "Isla", "Jona", "Kesta", "Liv", "Marta", "Nell", "Orla", "Pia", "Rowan", "Sela", "Tamsin", "Una", "Vera", "Wren", "Yara", "Zora"],
+    "male": ["Aldo", "Bram", "Cael", "Dorn", "Edric", "Fenn", "Gared", "Hob", "Ivo", "Jory", "Kell", "Lorn", "Mabon", "Ned", "Osric", "Penn", "Rafe", "Sten", "Tobin", "Ulf", "Varn", "Wyll", "Yorick", "Zeb"]
+  },
+  "roles": {
+    "combat": {
+      "title": "Combat trainer",
+      "icon": "attack",
+      "colour": "#e8735a",
+      "greet": ["Feet apart, shield up. Come and train when you're ready.", "Back from the wilds in one piece? Let's make you harder to hit.", "Swords, axes, shields. I teach the lot."],
+      "talk": ["The third swing in a row is the one that hurts. Keep the rhythm.", "A Dodge at the right moment beats any armour.", "The further out you walk, the harder they hit. Train before you go."]
+    },
+    "magic": {
+      "title": "Magic trainer",
+      "icon": "skill",
+      "colour": "#7aa8ff",
+      "greet": ["Mind your sleeves near the candles. Need a new spell?", "I can feel the wilds on you. Come, learn something.", "Fire, frost, storm or shadow: pick your study."],
+      "talk": ["Hold Skill to aim the big spell, tap it for the quick one.", "Mana comes back faster when you stop casting for a breath.", "A spell you shape yourself can be anything. Ask me how."]
+    },
+    "faith": {
+      "title": "Faith trainer",
+      "icon": "bless",
+      "colour": "#f2d27a",
+      "greet": ["Light keep you, traveller. Sit, if you need it.", "You carry a heavy road. I can help you carry it.", "Healers, wardens, holy fighters: all start here."],
+      "talk": ["A heal in time saves more than a blow in anger.", "The dark things past the far rings hate the light. Bring some.", "Rest at the inn before a long walk. The road forgives no one tired."]
+    },
+    "smith": {
+      "title": "Smith",
+      "icon": "hammer",
+      "colour": "#c9a27a",
+      "greet": ["Mind the sparks. Got something to sell, or to make?", "Bring me ore and I'll give you a blade worth swinging.", "That gear's seen some road. Let's see what it's worth."],
+      "talk": ["Better ore from further out makes better gear.", "I'll buy anything you carry. Fair price, no haggling.", "The forge is hot. Bring materials and gold and I'll make you something."]
+    },
+    "inn": {
+      "title": "Innkeeper",
+      "icon": "bed",
+      "colour": "#e2b25a",
+      "greet": ["Come in out of the wind. Beds are warm.", "You look like you could sleep a week. Rest here?", "Hot stew, soft beds, no monsters. Mostly."],
+      "talk": ["Rest here and you'll wake up here if the wilds knock you down.", "Travellers say the roads past {ring} are busy with trouble.", "Stay as long as you like. The room's paid in kindness."]
+    },
+    "board": {
+      "title": "Bounty keeper",
+      "icon": "board",
+      "colour": "#ff9a5a",
+      "greet": ["Fresh jobs on the board. Good pay for brave hands.", "There's trouble out there with a price on it.", "Looking for work? I've got three jobs that need doing."],
+      "talk": ["Finish all three jobs and new ones go up, better paid.", "Bring the trophies here, not to the smith. He won't pay for teeth.", "A named beast is worth twice the gold and three times the stories."]
+    },
+    "stable": {
+      "title": "Stable master",
+      "icon": "ride",
+      "colour": "#d8a878",
+      "greet": ["Mind the back end of that one. Looking to ride?", "Good horses, honest price. One is all you need.", "Tired feet? I can help with that."],
+      "talk": ["Call your horse and it comes, wherever you are. Not in the middle of a fight, mind.", "The more you ride, the faster you go.", "Wild horses in the Greenfold follow anyone with an apple."]
+    },
+    "store": {
+      "title": "Shopkeeper",
+      "icon": "coin",
+      "colour": "#8fd08a",
+      "greet": ["Draughts, food for the road, a bit of everything.", "Stock up before you walk out. The wilds don't sell bread.", "Fresh in today. Have a look."],
+      "talk": ["Animals follow anyone who carries their favourite food.", "A healing draught on your belt is worth ten in the bag at home.", "I sell to anyone who pays. Even the smith."]
+    },
+    "steward": {
+      "title": "Steward",
+      "icon": "home",
+      "colour": "#e2b25a",
+      "greet": ["{town} could be more than it is. Care to help?", "Every stone laid here makes the road safer."],
+      "talk": ["Fund a project a bit at a time. The builders don't mind.", "When the town grows, more people come to live here."]
+    },
+    "merchant": {
+      "title": "Travelling merchant",
+      "icon": "coin",
+      "colour": "#d9a8ff",
+      "greet": ["Rare goods from far roads! Today only, then I'm gone.", "Ho there! Come see what the far towns are selling.", "You won't find these in any shop. I move on at dusk."],
+      "talk": ["I'll be on another road tomorrow. Buy while you can.", "Everything here came a long way. Worth every coin.", "Keep an eye out for my wagon on the roads. Different goods every day."]
+    }
+  },
+  "townsfolk": {
+    "_doc": "what a townsperson says when you talk to them, by what they are doing (Schedule Kit activity), else `any`",
+    "work": ["Can't stop, there's work to do.", "Busy day. Busy every day, really.", "If you need the smith, he's by the anvil."],
+    "market": ["Prices are up again. Blame the roads.", "The bread here is the best in {ring}.", "Market day is my favourite day."],
+    "socialise": ["Did you hear? Something big was seen past the hills.", "My cousin went out past the far ring. Haven't seen him since.", "Lovely day for it, isn't it?"],
+    "stroll": ["Just stretching my legs.", "Mind the cart ruts, they'll twist an ankle.", "{town} is small, but it's ours."],
+    "shop": ["Out for a few things. You?", "The shopkeeper gives a good price if you smile."],
+    "any": ["Morning, traveller.", "Stay safe out there.", "You're the one who goes out past the fields? Brave.", "Watch the wolves near the edge of town.", "{town} sleeps better with you around."]
+  },
+  "roleIcon": {
+    "_doc": "the icon on a townsperson's plate by Schedule Kit job (else `villager`)",
+    "smith": "hammer", "groom": "ride", "carpenter": "saw", "innkeeper": "bed", "healer": "flask", "watch": "attack", "priest": "bless", "clerk": "book", "farmer": "herb", "shopkeeper": "coin", "trader": "coin", "villager": "talk"
+  }
+}

@@ -6,7 +6,7 @@
 //     rule 12 — Oathwild's class tree jumped back to the start every 2 s);
 //   - opening focuses the first useful control, never the close button (rule 27);
 //   - a window measured at ≥ 90 % of the screen both ways goes full screen and stays so while open (rule 85);
-//   - the 350 ms tap guard (rule 86, tapguard.js);
+//   - the tap guard (rule 86, tapguard.js);
 //   - a shared dialog on top handles its own Esc (dialog.js, What's new, credits, sign-in).
 // Generalised from Oathwild js/client/ui/kit.js (which Larkfield copied whole) and Wyrmroad's openSheet.
 //
@@ -91,7 +91,7 @@ export const fillsScreen = (w, h, vw, vh, at = 0.9) => w >= vw * at && h >= vh *
  * @param {'pointerdown'|'click'|'none'} [o.backdrop] what closes a window from the backdrop (default pointerdown)
  * @param {string} [o.focusFirst] selector of the first useful control (default: a [data-primary], a body button, the
  *                               footer's primary, a body input)
- * @param {number} [o.fullAt=0.9] · [o.tapGuardMs=350] · [o.escape=true] Esc closes the top window
+ * @param {number} [o.fullAt=0.9] · [o.tapGuardMs=350] 0 = no tap guard · [o.escape=true] Esc closes the top window
  *                               ([o.escStopsAll] also stops other Esc listeners on the window)
  * @param {Function} [o.focusQuiet] focus without a tooltip (shared/tooltip.js)
  * @param {Element}  [o.host]    where windows go (document.body)
@@ -180,7 +180,7 @@ export function createWindows({ classes = CLASSES.uk, closeIcon = '×', closeLab
     }
     stack.push(w);
     (host || document.body).append(shade);
-    const unguard = tapGuardMs ? tapGuard(shade, { ms: tapGuardMs }) : () => {};
+    const unguard = tapGuardMs ? tapGuard(shade) : () => {};
     w.render();
     if (focus) focusQuiet(el.querySelector(firstSel));      // no tooltip on open (Oathwild owner 2026-11-26)
     changed();

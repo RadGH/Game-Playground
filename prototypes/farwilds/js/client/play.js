@@ -25,6 +25,8 @@ import { rollLoot } from '../rules/loot.js';
 import { gainXp } from '../rules/hero.js';
 import { effectiveLoadout } from '../rules/trainers.js';
 import { ringAt, distanceOf, levelSpread, walkerYaw } from '../rules/bands.js';
+import { stableRefusal } from '../rules/travel.js';
+import { letWalk, manaBack, castState } from '../rules/casting.js';
 import { createAttack, createSkill, createCharge } from '../rules/combo.js';
 import { createCamera } from './camera.js';
 import { createDrops } from './drops.js';
@@ -42,7 +44,7 @@ import { setDrop } from '../rules/sets.js';
 import { blessed } from '../rules/homestead.js';
 
 const STEP = 0.05;
-const HERO = 'hero';
+const HERO = 'hero', SPELL_LIGHT = 7, GROUND_GLOW = 0.4;
 const lerpAngle = (a, b, k) => { let d = b - a; d = Math.atan2(Math.sin(d), Math.cos(d)); return a + d * k; };
 const POOL_COLOUR = { poison: ['#a6e85a', '#2c5a0e'], shadow: ['#c08ae8', '#3a1660'], nature: ['#9ce07a', '#245a1a'], ice: ['#9adfff', '#1a4a7a'], fire: ['#ffa050', '#7a2a08'] };
 const DODGE_COLOUR = { physical: '#e8dcc0', fire: '#ff8a3a', lightning: '#b8b0ff', arcane: '#c58aff', shadow: '#8a5ab0', holy: '#ffe48a', nature: '#8fe07a', poison: '#a8e05a', ice: '#8fd8ff' };
@@ -66,7 +68,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
   let L = effectiveLoadout(rules, D, char);
   // F3: the ground is the realm's, or a dungeon's walk grid while you are in one (js/client/dungeon.js)
   let G = null;
-  const heightAt = (x, z) => (G ? G.y(x, z) : W.standY(x, z));
+  const heightAt = (x, z) => (G ? G.y(x, z) : W.standY(x, z) + (app.base?.floorAt(x, z) || 0));     // (#362: the floor of your own house)
   const ov = W.ov;
 
   // ------------------------------------------------------------------ Oathwild's render pieces on the realm's scene
@@ -75,7 +77,11 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
   // C3: on Low shadows (phones) bodies cast within ~30 m of the camera (Oathwild's 60 % of the box was 54 m: a monster
   // there throws a few pixels of shadow for a whole body's draws)
   if (app.shadowLevel === 'low' && actors.tune) actors.tune.shadowShare = 0.34;
+  W.view.dropStandLights?.();       // the Spell Kit's own lights take their places (#350: the count never changes)
   const fx = await createFx(ov, { heightAt, quality: W.quality === 'low' ? 'low' : 'medium' });
+  // R1: the spells' own lights (three.js point lights made with the Spell Kit): capped below, a storm of bolts lit the
+  // ground round you pure white
+  const spellLights = []; W.view.scene.traverse(o => { if (o.isPointLight) spellLights.push(o); });
   fx.looks = rules.data.casters?.look || {};
   marksOnTop(fx.kit);
   // F4: every spell's look is built from its parts (Spell Kit js/spellparts.js) — read from the row you really cast (your
@@ -113,7 +119,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
   const look = createSpellLook({ fx, actors, moves, heightAt, rowOf, unitOf, handsOf, meId: () => HERO, shakeOn: () => app.settings.shake !== false && app.settings.gfx?.shake !== false, swings,
     unitsNear: (p, r) => [...S.units].filter(([, u]) => u.hostile && Math.hypot(u.x - p.x, u.z - p.z) < r).map(([id]) => id) });
   const cam = createCamera(W.view.camera, { T, phone: app.phone, groundAt: (x, z) => (G ? G.y(x, z) : Math.max(W.ground(x, z), W.water(x, z) ?? -1e9)), shake: ov.shakeOffset,
-    solidsNear: (x, z, r) => ({ boxes: W.view.towns.colliders(x, z, r), trunks: W.view.trees.colliders(x, z, r) }) });
+    solidsNear: (x, z, r) => ({ boxes: [...W.view.towns.colliders(x, z, r), ...(app.base?.boomBoxes(x, z, r) || [])], trunks: W.view.trees.colliders(x, z, r) }) });
 
   const gearLook = c => { const o = {}; for (const [s, it] of Object.entries(c.gear || {})) if (it) o[s] = { b: it.baseKey, s: it.subtype || null, r: it.rarity || null, two: !!it.twoHanded, c: it.weaponCategory || null, sh: !!it.isShield }; return o; };
   function infoOf(u) {
@@ -145,7 +151,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
 
   // ------------------------------------------------------------------ packs: wake near the hero, sleep far away
   const town = W.town;
-  const nearTown = (x, z) => (app.townList?.() || (town ? [town] : [])).some(t => Math.hypot(x - t.x, z - t.z) < (t.R || 60) + 40);
+  const nearTown = (x, z) => !!app.base?.near(x, z) || (app.townList?.() || (town ? [town] : [])).some(t => Math.hypot(x - t.x, z - t.z) < (t.R || 60) + 40);
   /** A pack member's spot on open, dry, walkable ground near where the plan put it (or null). */
   function spotFor(x, z) {
     for (let k = 0; k < 6; k++) {
@@ -281,7 +287,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
         else if (p && e.vis) fx.impact([p[0], p[1] + 1.1, p[2]], fx.kit ? fx.kit.visualFor(null, { kind: 'bolt', element: e.element }) : null, e.element, 0.7);
         // (C2, owner 12-28 "no effects": a weapon blow had no flash of its own) a weapon hit sparks where it lands, bigger on a crit
         else if (p && (e.from === HERO || e.to === HERO)) fx.impact([p[0], p[1] + 1.1, p[2]], null, e.element || 'physical', e.crit ? 1.15 : 0.75);
-        if (e.to === HERO) { charge.hurt(); app.hud.hurt(); sfx(e.crit ? 'melee.crit' : 'melee.hit'); }
+        if (e.to === HERO) { S.hurtAt = world.t; charge.hurt(); app.hud.hurt(); sfx(e.crit ? 'melee.crit' : 'melee.hit'); }
         else if (e.from === HERO) { charge.hit(); if (target?.hostile) S.target = e.to; sfx(e.crit ? 'melee.crit' : e.spell ? `spell.${e.element === 'ice' ? 'ice' : e.element || 'physical'}.impact` : 'melee.hit'); }
         break;
       }
@@ -328,6 +334,11 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       case 'windup': tell(e); break;
       case 'windupEnd': endTell(e.who); break;
       case 'meteor': look.meteor(e); break;
+      case 'castEnd':
+        if (e.who !== HERO) break;
+        // #355: an Ultimate that never went off gives its charge back, and says so
+        if (e.spell === L.ult) { charge.set(1); IN.ultWinding = false; app.toast(e.why === 'dodge' ? 'You dodged out of your Ultimate. Its charge is back.' : 'Your Ultimate was broken off. Its charge is back.', '', 2400); }
+        break;
       case 'channelEnd': look.channelEnd(e); break;
       case 'interrupt': { const p = posOf(e.who); if (p) app.hud.number(p[0], p[1] + 2, p[2], 'Interrupted', 'block', e.who); endTell(e.who); break; }
       case 'refused': {
@@ -411,6 +422,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     fx.ground(p, null, 'holy', 4, 1.6);
     app.cue('levelup');
     app.hud.levelCard(lv);
+    if (lv === D.travel.stable.level && !stableRefusal(D, char.fw, { level: lv, gold: Infinity })) setTimeout(() => app.toast('You are ready to ride. The stable master in any town will sell you a horse.', 'good', 5200), 3500);
     gearChanged();
     app.save?.();
   }
@@ -444,7 +456,10 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     const c = app.controls.state.cursor;
     if (!c || app.controls.state.device !== 'keys' || performance.now() - c.at > 4000) return null;
     const p = W.view.ctl.pick(c.nx, c.ny);
-    return p ? { x: p[0], z: p[2] } : null;
+    if (p) return { x: p[0], z: p[2] };
+    // the mouse on the sky (#358: you can look up now): far off that way
+    const { fwd, right } = cam.dirs(), V = W.view.camera, s = c.nx * Math.tan(V.fov * Math.PI / 360) * V.aspect;
+    return { x: hero.x + (fwd.x + right.x * s) * 60, z: hero.z + (fwd.z + right.z * s) * 60 };
   }
   function faceDir() { return { x: Math.sin(hero.facing), z: Math.cos(hero.facing) }; }
   /** Where the big spell would land while Skill is held: the drag (touch), the right stick (pad) or the cursor (mouse). */
@@ -460,18 +475,32 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     if (f) return { x: f.x, z: f.z };
     const d = faceDir(); return { x: hero.x + d.x * range * 0.6, z: hero.z + d.z * range * 0.6 };
   }
-  function queueCast(spell, at) {
+  function queueCast(spell, at, { foe = null, big = false } = {}) {
     const row = castRow(rules, char, spell); if (!row) return false;
+    // #359: a spell goes where it was aimed. The sim turns a wound-up spell to wherever the input aims as it goes off, so
+    // the spot is kept here and buildInput aims at it until the spell is away (a quick spell at a foe follows that foe)
+    IN.lock = { spell, at: { x: at.x, z: at.z }, foe, big, t: world.t };
     IN.casts.push({ spell, at: [at.x, heightAt(at.x, at.z), at.z] });
     look.press(spell, row);
     return true;
   }
+  /** #354: mana is what limits a spell now, so a press without enough says so (and does nothing else). */
+  function noMana(row) {
+    if (!row || (hero.mp || 0) >= (row.mp || 0)) return false;
+    if (now() - (IN.manaSaid || -9) > 1.2) { IN.manaSaid = now(); app.toast(`Not enough mana for ${row.name}: hit something to get some back.`, 'bad', 1800); app.hud.noMana?.(); }
+    return true;
+  }
+  /** The big spell at once, where it would be aimed now (the action bar's own slot, clicked). */
+  function castHold() { if (!S.started || S.dead || TR?.holdsMove()) return; TR?.fightPressed(); const row = rowOf(L.hold, HERO); if (row && !noMana(row)) queueCast(L.hold, aimPoint(row), { big: true }); }
   /** One of the buttons, from any device. */
   function act(name, phase, extra = {}) {
     if (!S.started || S.dead) { if (phase === 'up') { atk.cancel(); sk.cancel(); stopAim(); } return; }
     // F2: no fighting in the air, on a wall or in a boat; a fight button gets you off a mount first
+    // #360: Jump is its own button (js/client/travel.js jump: a hop, off a ledge, the glider, a climb, a leap)
+    if (name === 'jump') { if (phase === 'down') { if (TR) TR.jump(moveDir()); else actors.get(HERO)?.leap?.({ air: 0.6, len: 4, delay: 0 }); } return; }
+    if (name === 'dodge' && TR?.holdsMove()) return;
     if (name !== 'dodge' && TR) {
-      if (TR.holdsMove()) { if (phase === 'up') { atk.cancel(); sk.cancel(); stopAim(); app.controls.state.skillHeld = false; } return; }
+      if (TR.holdsMove() && !TR.hopping) { if (phase === 'up') { atk.cancel(); sk.cancel(); stopAim(); app.controls.state.skillHeld = false; } return; }
       if (phase === 'down') TR.fightPressed();
     }
     const t = now();
@@ -496,16 +525,15 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       const what = sk.up(t);
       const spell = what === 'big' ? L.hold : L.tap;
       const row = rowOf(spell, HERO);
-      let p;
+      let p, foe = null;
       if (what === 'big') p = aimPoint(row);
-      else { const g = cursorGround(); const f = nearestFoe(Math.min(row?.range || T.autoAimMetres, T.autoAimMetres), faceDir()); p = f ? { x: f.x, z: f.z } : g || (() => { const d = faceDir(); return { x: hero.x + d.x * 8, z: hero.z + d.z * 8 }; })(); }
+      else { const g = cursorGround(); const f = nearestFoe(Math.min(row?.range || T.autoAimMetres, T.autoAimMetres), faceDir()); foe = f?.id || null; p = f ? { x: f.x, z: f.z } : g || (() => { const d = faceDir(); return { x: hero.x + d.x * 8, z: hero.z + d.z * 8 }; })(); }
       stopAim();
-      queueCast(spell, p);
+      if (noMana(row)) return;
+      queueCast(spell, p, { foe, big: what === 'big' });
     } else if (name === 'dodge') {
       if (phase !== 'down') return;
-      // F2: Dodge in its context (js/client/travel.js): a jump toward a drop, the glider in the air, a climb at a wall,
-      // a leap on a mountain cat; otherwise the class's own dodge
-      if (TR?.dodge(moveDir())) return;
+      if (TR?.riding) TR.dismount(false);
       IN.dodge = true;
     } else if (name === 'ult') {
       if (phase !== 'down' || !charge.full) return;
@@ -515,28 +543,40 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       const mp0 = hero.mp; hero.mp = Math.max(hero.mp, (row.mp || 0) * 2 + 5);
       const why = castRefusal(world, hero, L.ult);
       hero.mp = mp0;
-      if (why) return;
+      if (why) { app.toast(why, 'bad', 1800); return; }        // (#355: it said nothing and nothing happened)
       IN.ultFree = true;
       charge.use();
       const f = nearestFoe(Math.min(row.range || 14, 20), faceDir());
       const p = f ? { x: f.x, z: f.z } : (() => { const d = faceDir(); return { x: hero.x + d.x * 6, z: hero.z + d.z * 6 }; })();
-      queueCast(L.ult, p);
+      queueCast(L.ult, p, { big: true });
       app.hud.ultimate(row.name);
       sfx('kill.elite');
     }
   }
   function stopAim() { if (IN.aimH) { IN.aimH.stop(); IN.aimH = null; } }
+  /** A spell's true shape on the ground, aimed at p (the aiming mark, and the mark that stays while it winds up). */
+  function markOf(row, p) {
+    const k = targetKind(row), me = S.units.get(HERO) || hero;
+    const dx = p.x - hero.x, dz = p.z - hero.z, l = Math.hypot(dx, dz) || 1, dir = { x: dx / l, z: dz / l }, from = { x: me.x, z: me.z };
+    const o = k === 'line' ? { at: from, dir, length: Math.max(4, row.range || row.reach || 10), width: row.width || 2, kind: 'valid' }
+      : k === 'cone' ? { at: from, dir, radius: row.reach || 6, length: row.reach || 6, angle: row.arc || 1.2, kind: 'valid' }
+      : k === 'self' ? { at: from, radius: row.radius || 5, kind: 'valid' }
+      : { at: p, radius: row.radius || row.explode?.radius || 3, kind: 'valid' };
+    return { shape: k === 'line' ? 'line' : k === 'cone' ? 'cone' : 'circle', o };
+  }
+  /** #359: the big spell's mark stays where you put it, filling, until the spell goes off. */
+  function updateCastMark() {
+    const c = castState(hero), lk = IN.lock;
+    if (!c || !lk?.big || lk.spell !== c.spell || S.dead) { if (IN.castH) { IN.castH.stop(); IN.castH = null; } return; }
+    const row = rowOf(c.spell, HERO); if (!row) return;
+    const { shape, o } = markOf(row, lk.at); o.fill = c.k;
+    if (!IN.castH) IN.castH = fx.indicator(shape, o); else IN.castH.set(o);
+  }
   /** While Skill is held long enough: the big spell's true shape on the ground where it would go. */
   function updateAim() {
     if (!sk.aiming(now()) || S.dead) { stopAim(); return; }
     const row = rowOf(L.hold, HERO); if (!row) return;
-    const p = aimPoint(row), k = targetKind(row);
-    const dx = p.x - hero.x, dz = p.z - hero.z, l = Math.hypot(dx, dz) || 1, dir = { x: dx / l, z: dz / l };
-    const o = k === 'line' ? { at: { x: hero.x, z: hero.z }, dir, length: Math.max(4, row.range || row.reach || 10), width: row.width || 2, kind: 'valid' }
-      : k === 'cone' ? { at: { x: hero.x, z: hero.z }, dir, radius: row.reach || 6, length: row.reach || 6, angle: row.arc || 1.2, kind: 'valid' }
-      : k === 'self' ? { at: { x: hero.x, z: hero.z }, radius: row.radius || 5, kind: 'valid' }
-      : { at: p, radius: row.radius || row.explode?.radius || 3, kind: 'valid' };
-    const shape = k === 'line' ? 'line' : k === 'cone' ? 'cone' : 'circle';
+    const { shape, o } = markOf(row, aimPoint(row));
     if (!IN.aimH || IN.aimShape !== shape) { stopAim(); IN.aimH = fx.indicator(shape, o); IN.aimShape = shape; } else IN.aimH.set(o);
   }
 
@@ -559,6 +599,12 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
       const dx = c.at[0] - hero.x, dz = c.at[2] - hero.z, l = Math.hypot(dx, dz);
       if (l > 0.3) inp.aim.dir = [dx / l, 0, dz / l];
       inp.cast = { spell: c.spell, at: c.at, held: false };
+    }
+    // #359: the spell in hand goes where it was put, whatever the mouse does and whoever hits you
+    const lk = IN.lock;
+    if (lk && !c && (hero.casting?.spell === lk.spell || hero.queued?.spell === lk.spell)) {
+      const f = lk.foe && world.units.get(lk.foe); if (f?.alive) { lk.at.x = f.x; lk.at.z = f.z; }
+      const dx = lk.at.x - hero.x, dz = lk.at.z - hero.z, l = Math.hypot(dx, dz); if (l > 0.3) inp.aim.dir = [dx / l, 0, dz / l];
     }
     if (IN.dodge) { inp.dodge = true; IN.dodge = false; }
     if (TR?.holdsMove()) { delete inp.move; delete inp.dodge; }
@@ -605,8 +651,10 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     if (starts) { IN.ultFree = false; IN.ultWinding = true; }
     const free = IN.ultWinding, mm = hero.maxMp, mp1 = hero.mp;
     if (free) { hero.maxMp = Math.max(mm, 9999); hero.mp = hero.maxMp; }
+    letWalk(D, hero);                                  // #354: nobody is rooted while casting
     const events = simStep(world, STEP, { [HERO]: input });
     if (free) { hero.maxMp = mm; hero.mp = Math.min(mm, mp1); if (hero.casting?.spell !== L.ult) IN.ultWinding = false; }
+    manaBack(D, hero, events);
     if (hero.swingAt !== swingBefore && hero.swingAt > world.t) { atk.swung(now()); IN.attackUntil = -1; IN.power = false; }
     for (const u of world.units.values()) {
       const b = before.get(u.id);
@@ -679,7 +727,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     for (const u of S.units.values()) { const a = actors.get(u.id); if (!a?.root?.visible && u.id !== HERO) continue; const lift = aloftOf(u.id); blobList.push({ x: u.x, z: u.z, y: u.y - lift, r: Math.max(0.35, (a?.height || 1.8) * (a?.baseScale || 1) * 0.26), lift }); }
     blobs.update(blobList);
     updateMarks();
-    updateAim();
+    updateAim(); updateCastMark();
     if (!G) pushGrass();
     EF.frame(dt); BF.frame(dt);
     if (!G) GA?.frame?.(dt);
@@ -701,6 +749,13 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     BH.post(dt);      // C2: burrowers hidden underground, fliers bobbing
     if (fx.kit) { fx.kit.shakeOn = app.settings.shake !== false && app.settings.gfx?.shake !== false; if (fx.kit.shakeOffset) ov.shakeOffset.copy(fx.kit.shakeOffset); }
     fx.update(wdt);
+    for (const l of spellLights) if (l.intensity > SPELL_LIGHT) l.intensity = SPELL_LIGHT;
+    // (a spell's glowing ground pictures ADD to the ground: two over a sunny meadow made it pure white. By day they share
+    // one ceiling, at night they keep their full glow; aiming rings and warnings, uShape > 0, are left alone)
+    const glows = []; let glowSum = 0;
+    fx.kit?.grounds?.each(it => { const u = it.obj.material.uniforms; if (it.busy && u.uShape.value < 0.5 && it.obj.material.blending === THREE.AdditiveBlending) { glows.push(u); glowSum += u.uOpacity.value; } });
+    const glowMax = GROUND_GLOW + (app.dungeons?.inside ? 1 : app.sky?.dark || 0) * 1.6;
+    if (glowSum > glowMax) for (const u of glows) u.uOpacity.value *= glowMax / glowSum;
     drops.update(dt, me, cam.project);
     TR?.frame(dt, k, cam.project);
     app.hud.plates(S, { project: cam.project, actors, hero: me, lift: aloftOf });
@@ -717,14 +772,16 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     const cover = W.view.detail?.cover; if (!cover?.setPushes) return;
     const me = S.units.get(HERO); if (!me) return;
     pushes.length = 0;
-    // C3 (owner: "the hero is half buried in grass", the shadows hidden): the grass is trampled flat under the hero and
-    // any companion too, stays low round the hero and is shorter and thinner between the camera and the hero
-    pushes.push([me.x, me.z, 1.7, 2.6, -1]);
+    // #353 (owner: "the grass shrinking around me is immersion breaking"): the grass keeps one height wherever you walk
+    // (a little shorter everywhere, grassHeight, so the hero is not buried: C3) and only bends away from the feet; just
+    // the plants right at the lens thin out, so none fills the screen
+    W.view.detail.setCoverHeight?.(T.grassHeight ?? 1);
+    pushes.push([me.x, me.z, 0.85, 1, -1]);
     cover.setNear?.(T.grassNearCam > 0 ? { from: 1.5, to: T.grassNearCam, scale: T.grassNearScale, keep: T.grassNearKeep } : null,
       T.grassHeroRadius > 0 ? { x: me.x, z: me.z, r: T.grassHeroRadius, scale: T.grassHeroScale } : null);
     for (const u of S.units.values()) {
       if (u.id === HERO || u.downed) continue;
-      if (!u.hostile) { const d = Math.hypot(u.x - me.x, u.z - me.z); if (d < 30) pushes.push([u.x, u.z, 1.5, 2.4, d]); continue; }
+      if (!u.hostile) { const d = Math.hypot(u.x - me.x, u.z - me.z); if (d < 30) pushes.push([u.x, u.z, 0.9, 1, d]); continue; }
       const d = Math.hypot(u.x - me.x, u.z - me.z); if (d > 60) continue;
       const A = actors.get(u.id), r = Math.max(2, (A?.height || 1.8) * (A?.baseScale || 1) * 1.3);
       pushes.push([u.x, u.z, r, 2.8, d]);
@@ -816,7 +873,7 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     if (!place && G) for (const d of drops.list()) if (Math.hypot(d.x - at[0], d.z - at[1]) > 1500) drops.take(d.id);
     for (const t of tells.values()) t.h?.stop(); tells.clear(); for (const p of pools.values()) p.h?.stop(); pools.clear();
     world.zones = []; world.projectiles = []; world.pending = [];
-    if (place) { if (TR) { TR.reset(); TRsaved = TR; TR = null; } }
+    if (place) { if (TR) { TR.reset(); TRsaved = TR; TR = null; } app.controls.setMount(null); app.controls.setJump('Jump'); }
     else if (TRsaved) { TR = TRsaved; TRsaved = null; }
     G = place;
     cam.setBoom(place ? place.boom : null);
@@ -860,8 +917,21 @@ export async function startPlay(app, { W, char, at = null, cleared = {}, progres
     void me;
   }
 
+  /** #350: the people of the town you wake in are dressed behind the loading screen (one at a time in play they made
+   *  25 frames over 50 ms in the first seconds). `step` = the town's own update; at most `most` ms. */
+  async function dressTown(step, say = () => {}, most = 15000) {
+    const t0 = performance.now(); let quiet = 0, top = 0;
+    while (performance.now() - t0 < most && quiet < 8) {
+      step(1 / 60); actors.budget(hero.x, hero.z); actors.update(1 / 60);
+      const n = actors.dressing; top = Math.max(top, n); quiet = n ? 0 : quiet + 1;
+      if (top) say(`Waking the townsfolk (${top - n} of ${top})`, 0.94 + 0.04 * (top - n) / top);
+      await new Promise(r => requestAnimationFrame(() => r()));
+    }
+  }
+
   return {
-    S, world, hero, char, charge, cam, get travel() { return TR; }, actors, fx, look, drops, start, frame, act, prepare, gearChanged, rowOf,
+    S, world, hero, char, charge, cam, dressTown, castHold, aimNow: () => aimPoint(rowOf(L.hold, HERO)),
+    get casting() { const c = castState(hero); return c && { ...c, name: rowOf(c.spell, HERO)?.name || '' }; }, get travel() { return TR; }, actors, fx, look, drops, start, frame, act, prepare, gearChanged, rowOf,
     begin() { S.started = true; acc = 0; hero.safeUntil = world.t + 3; },
     get loadout() { return L; },
     /** F5: the combo count for the HUD (state() builds a whole report: too much for every frame) */

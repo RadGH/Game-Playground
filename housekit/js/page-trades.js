@@ -103,4 +103,6 @@ const CAMP = [
   ['tent', 'tent · ridge'], ['tent', 'tent · bell', { look: 'bell' }], ['tent', 'tent · pavilion', { look: 'pavilion' }],
   ['cookfire', 'cook fire'], ['trebuchet', 'trebuchet · cocked'], ['trebuchet', 'trebuchet · loosed', { look: 'loosed' }],
   ['mantlet', 'mantlet'], ['stake-barrier', 'stake barrier'], ['shot-pile', 'shot pile'],
+  // C5 (2026-12-28, Far Wilds): the combat hall's training pieces and the travelling merchant's wagon (js/fort-pieces.js)
+  ['training-dummy', 'training dummy'], ['weapon-rack', 'weapon rack'], ['archery-target', 'archery target'], ['merchant-wagon', 'merchant wagon'], ['merchant-wagon', 'merchant wagon · blue', { colour: '#3f6f9a' }],
 ];

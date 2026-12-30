@@ -177,7 +177,7 @@ async function boot() {
   app.hover = c => {
     const B = app.build; app.cursor = c;
     if (!B.on || !B.tool || c < 0) { view.ghost = null; hud.tip(); return; }
-    if (B.tool === 'remove') { const S = app.sim.S, o = S.objs.get(c), def = o ? app.D.mainById[o.id] : S.back[c] && !S.tile[c] ? app.D.piece[S.back[c] & 2 ? 'lamp' : 'rail'] : null; view.ghost = { c, remove: true, ok: !!def, name: def?.name, back: def && !(o && o.burnt) ? def.cost : 0 }; }
+    if (B.tool === 'remove') { const S = app.sim.S, o = S.objs.get(c), def = o ? app.D.mainById[o.id] : S.back[c] && !S.tile[c] ? app.D.piece[app.sim.rig.backKey(S.back[c])] : null; view.ghost = { c, remove: true, ok: !!def, name: def?.name, back: def && !(o && o.burnt) ? def.cost : 0 }; }
     else { const r = app.sim.rig.canPlace(B.tool, c, dirFor(B.tool)); view.ghost = { key: B.tool, c, dir: dirFor(B.tool), ok: r.ok, why: r.why, note: r.note }; }
     hud.tip();
   };
@@ -185,6 +185,7 @@ async function boot() {
     const B = app.build; if (c < 0 || !B.tool) return false;
     if (B.tool === 'remove') return app.removeAt(c, how === 'drag');
     const r = app.sim.rig.canPlace(B.tool, c, dirFor(B.tool));
+    if (r.turn && B.tool === 'lift' && how === 'drag') return false;   // (dragging along a lift never turns it: report #345)
     if (!r.ok) { app.hover(c); app.refused = performance.now(); if (how !== 'drag') audio.play('ui.error', { gain: 0.35 }); return false; }   // (the line over the picture says why)
     app.sim.act('place', B.tool, c, dirFor(B.tool)); if (how !== 'drag') app.hover(c); return true;
   };

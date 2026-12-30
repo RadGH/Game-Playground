@@ -1,0 +1,15 @@
+{
+  "_doc": "Report #354 (owner 2026-12-29: 'we should have very few cooldowns, instead limiting spells based on cast times and mana cost. Cooldowns are lame'). js/rules/casting.js is the ONE reader: it is laid over every cast row (rules.rankLayer), Oathwild's own data stays as it is. A spell that deals damage loses its cooldown (only `recast` seconds between two casts, so one press is one cast); what its cooldown paid for is paid in mana (`manaPerCooldown` more a second of old cooldown past `freeCooldown`, `manaPerLevel` more a hero level, since the mana pool grows too) and, for spells thrown at a spot or in a line, in a cast time (`castAt` + `castPer` x the old cooldown, at most `castMost`; a longer cast the spell already has stays). A cast pays for itself the way Oathwild's do: more damage by the second of cast time. Kept waits: spells that deal no damage (shields, heals, stasis, summons, shapes) and anything with a cooldown of `keepFrom` s or more. The Ultimate is paid by its charge. `walk`: share of your speed while casting (nobody is rooted; moving never stops a spell). `perHit` / `perKill`: share of your mana a weapon blow / a kill gives back.",
+  "recast": 0.35,
+  "freeCooldown": 3,
+  "manaPerCooldown": 0.05,
+  "manaPerLevel": 0.11,
+  "castShapes": ["ground", "beam", "bolt"],
+  "castAt": 0.2,
+  "castPer": 0.06,
+  "castMost": 0.8,
+  "keepFrom": 20,
+  "walk": 60,
+  "perHit": 0.05,
+  "perKill": 0.12
+}

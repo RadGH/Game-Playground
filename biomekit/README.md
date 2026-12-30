@@ -601,6 +601,8 @@ Before / after pictures of each fix: `shots/before-r2/` (round 1) and `shots/` (
 
 ## History
 
+- **2026-12-29 (Far Wilds R1, #367)** — grass and shrubs can whiten on the ground's own snow curve (`snowMatch`, opt-in; `groundcover.js`).
+
 - **2026-12-28 (Far Wilds C3)** — ground cover `setNear(cam, hero)`: a third-person camera's own ground — plants between the camera and `to` m from it shorter (× `scale`) and fewer (`keep` share), plants round a body low out to `r` (growing back over 2.2 × r); `null` = off (the default look, unchanged). Uniforms only. Far Wilds also passes the hero into `setPushes` (trampled flat).
 - **2026-12-27 Lighting round** — on the shared lighting (`shared/lighting.js`): AgX look instead of ACES, the sun shadow's bias from its texel size (`frameSun`, k 3), **Ambient shade** (GTAO; on when Picture quality is High on a desktop) and **Low mist** in ☰. Frame time 2.4 → 3.0–4.1 ms over two runs (desktop, ambient shade on; this page's numbers swing with the grass growing in); at phone size 2.3 ms with the mist on or off (no cost). Pictures: `shots/lighting/`.
 - **Tools overhaul T5 (2026-12-15)** — "Came from" in display words (`js/names.js` `sourceLine`: Tree Kit labels, plain words for code ids, developer notes dropped; `tests/names.test.mjs` checks all 46).

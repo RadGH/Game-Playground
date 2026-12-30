@@ -1,7 +1,8 @@
 // Phaseglass sound engine: Tone.js (vendor/tone, MIT) voices that follow js/audio/score.js. Nothing plays before the
 // first tap (browsers start audio only inside one); Tone.js itself (345 kB) is fetched then, not at page load.
 // iPhone: the audio session is set to "playback" where Safari has the API, so the ring / silent switch does not mute
-// the game; after a call or a tab switch the next tap resumes it.
+// the game; after a call or a tab switch the next tap resumes it (shared/audio-wake.js), or builds the voices again when the phone killed the sound.
+import { keepAudioAwake } from '../../../../shared/audio-wake.js';
 import { mixFor, grabNote, solveRoll, answerNote, stirGain, droneBeat, tuneNote, hueNote, cycleNote, voicing, DEFAULT_VOICING, VOLUME } from './score.js';
 
 const TONE_URL = new URL('../../../../vendor/tone/Tone.js', import.meta.url).href;
@@ -34,7 +35,7 @@ export function createAudio({ volume = 'full' } = {}) {
   }
   async function build() {
     Tone = await loadTone();
-    if (raw) Tone.setContext(raw);
+    if (raw) Tone.setContext(raw, true);                              // (true: closes the one before: Tone's own spare, or the dead one)
     const out = new Tone.Limiter(-2).toDestination();
     master = new Tone.Gain(0).connect(out);
     const reverb = new Tone.Reverb({ decay: 7, wet: 0.5 }); reverb.connect(master);
@@ -87,6 +88,15 @@ export function createAudio({ volume = 'full' } = {}) {
     wake();
     if (!A.starting) A.starting = build().catch(() => { A.failed = true; });
   };
+  /** The phone killed the sound while we were away: every voice again, on a new context. */
+  function revive() {
+    if (!A.ready) return;
+    const old = raw; A.ready = false; raw = null; beatHz = 0; buds = []; hollows = []; droneOsc = []; beatOsc = [];
+    try { loop?.stop(); Tone.getTransport().stop(); } catch { /* it died with the context */ }
+    wake(); A.starting = build().catch(() => { A.failed = true; });
+    try { old?.close()?.catch?.(() => {}); } catch { /* already gone */ }
+  }
+  keepAudioAwake({ context: () => raw, wanted: () => A.volume !== 'off' && !A.failed, revive });
   A.setVolume = v => { A.volume = VOLUME[v] == null ? 'full' : v; if (A.ready) master.gain.rampTo(VOLUME[A.volume], 0.25); };
   A.hush = on => { if (A.ready) master.gain.rampTo(on ? 0 : VOLUME[A.volume], 0.3); };
 

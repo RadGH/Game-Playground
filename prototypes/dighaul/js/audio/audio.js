@@ -2,6 +2,8 @@
 // two tiny sounds made here (the drill biting, a lump landing in the intake), and a quiet drone that changes with the
 // layer: one low chord per layer, brighter near the surface, darker in the deep (lessons rule 88: the sound of the
 // place, no jingles). The only loops are the ambience bed and the drone.
+import { keepAudioAwake } from '../../../../shared/audio-wake.js';
+
 const GAP = { 'stone.crumble': 0.12, 'fragment.crash.medium': 0.5, 'quake.rumble': 1.2, 'explosion.large': 0.4, 'steam.hiss': 0.6, 'build.place': 0.07, 'wood.chop': 0.12, 'build.done': 0.6, 'coin': 0.12, 'ui.click': 0.04, 'ui.error': 0.5, 'equip': 0.3, 'lever.pull': 0.4, 'bell.toll': 2, 'fragment.crash.small': 0.25, 'crate.break': 0.3 };
 const MOOD = [[110, 165, 220], [98, 147, 196], [87.3, 130.8, 207.7], [73.4, 110, 155.6], [82.4, 123.5, 247]];   // root, fifth, colour per layer (Hz)
 export function createAudio(app) {
@@ -16,11 +18,20 @@ export function createAudio(app) {
       const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.07; lg.gain.value = 140; lfo.connect(lg); lg.connect(f.frequency); lfo.start();
       drone = { g, f, os }; } catch { drone = null; }
   }
+  /** This file's own context (drone, drill, knock), with the drone on it. Again after the phone killed the old one. */
+  function openContext() {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try { ctx?.close?.()?.catch?.(() => {}); } catch { /* already gone */ }
+    ctx = null; drone = null; mood = -1;
+    try { ctx = new AC(); out = ctx.createGain(); out.gain.value = vol() * 0.5; out.connect(ctx.destination); startDrone(); } catch { ctx = null; }
+  }
+  // iPhone: back from another app, the next finished tap starts it again (the Sound Lab looks after its own context)
+  keepAudioAwake({ context: () => ctx, wanted: () => vol() > 0, revive: openContext });
   const A = {
     unlock() {
-      if (wanted) { try { sfx?.context?.resume?.(); ctx?.resume?.(); } catch { /* no sound on this browser */ } return; }
-      wanted = true; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      try { ctx = new AC(); out = ctx.createGain(); out.gain.value = vol() * 0.5; out.connect(ctx.destination); startDrone(); } catch { ctx = null; }
+      if (wanted) { try { sfx?.context?.resume?.(); } catch { /* no sound on this browser */ } return; }
+      wanted = true; if (!(window.AudioContext || window.webkitAudioContext)) return;
+      openContext();
       import('../../../../sfx/js/sfx.js').then(m => m.Sfx.create({ method: 'hybrid', volume: vol() })).then(s => { sfx = s; sfx.setBusVolume?.('ambience', 0.3); A.setVolume(); }).catch(e => console.warn('[dighaul] no sound library', e));
     },
     play(id, opts = {}) {
@@ -62,7 +73,7 @@ export function createAudio(app) {
       }
     },
     tick() { A.play('ui.click', { gain: 0.5 }); },
-    hush(on) { try { if (on) { sfx?.context?.suspend?.(); ctx?.suspend?.(); } else { sfx?.context?.resume?.(); ctx?.resume?.(); } } catch { /* no sound */ } },
+    hush(on) { try { if (on) sfx?.context?.suspend?.(); else sfx?.context?.resume?.(); } catch { /* no sound */ } },
   };
   return A;
 }

@@ -391,7 +391,7 @@ export function createSim(J, { materials, tools, tuning }) {
     const B = pc.bid && S.buildings.get(pc.bid);
     // the cut is slanted: the two halves slide apart sideways
     const side = [0, 0, 0]; side[(d + 1) % 3] = hash(pc.id, 7) < 0.5 ? 1 : -1; const kickDir = qRot(q, side);
-    const halves = pieces.map((pz, i) => addPiece({ m: pc.m, size: pz.size, at: add(p0, qRot(q, pz.at)), q, kind: pc.kind, bid: pc.bid, paint: pc.paint, tag: pc.tag, gen: pc.gen, awake, vel: add(v0, mul(kickDir, (i ? 1 : -1) * (T.cutKick ?? 2.5))), origin: false, part: i === 0 ? pc.part : -1, storey: pc.storey }));
+    const halves = pieces.map((pz, i) => addPiece({ m: pc.m, size: pz.size, at: add(p0, qRot(q, pz.at)), q, kind: pc.kind, bid: pc.bid, paint: pc.paint, mass: pc.mass * pz.size[d] / pc.size[d], tag: pc.tag, gen: pc.gen, awake, vel: add(v0, mul(kickDir, (i ? 1 : -1) * (T.cutKick ?? 2.5))), origin: false, part: i === 0 ? pc.part : -1, storey: pc.storey }));
     halves.forEach((h, i) => { h.home = pc.home ? add(pc.home, qRot(q, pieces[i].at)) : null; });
     if (B) { const k = B.parts.indexOf(pc); if (k >= 0) B.parts[k] = halves[0]; }
     const cutAt = pieces[0].at[d] + pieces[0].size[d] / 2;

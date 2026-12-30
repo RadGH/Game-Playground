@@ -1,6 +1,6 @@
 // Girderfall R5 — a quick check of Act 2's sites straight from tools/act2.mjs (before they go into levels.json): every
 // building's parts reach the ground through joints, and every site stands when left alone with every part awake (the
-// same test as tests/jobs.test.mjs). Prints parts / joints / panes and what broke.
+// same test as tests/jobs-suite.mjs). Prints parts / joints / panes and what broke.
 //   node prototypes/girderfall/tools/check-act2.mjs [id ...]
 import { JOBS2 } from './act2.mjs';
 import { expandBuilding, floating, partBox } from '../js/rules/blueprint.js';

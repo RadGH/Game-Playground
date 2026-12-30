@@ -28,5 +28,6 @@ for (const job of book.jobs) {
   job.budget = budget; job.par = par;
   console.log(`${job.id.padEnd(14)} -> budget $${budget}, two stars $${par[0]}, three $${par[1]}`);
 }
-writeFileSync(FILE, JSON.stringify(book, null, 1).replace(/\[\n\s+(-?[\d.]+),\n\s+(-?[\d.]+)\n\s+\]/g, '[$1, $2]').replace(/\[\n\s+(-?[\d.]+),\n\s+(-?[\d.]+),\n\s+(-?[\d.]+)\n\s+\]/g, '[$1, $2, $3]'));
+if (process.env.GF_PART) writeFileSync(process.env.GF_PART, JSON.stringify(Object.fromEntries(book.jobs.filter(j => only.includes(j.id)).map(({ id, budget, par, parTime, timeFloor, fewTools }) => [id, { budget, par, parTime, timeFloor, fewTools }]))));   // (one of several at once: tools/tune.mjs puts them together)
+else writeFileSync(FILE, JSON.stringify(book, null, 1).replace(/\[\n\s+(-?[\d.]+),\n\s+(-?[\d.]+)\n\s+\]/g, '[$1, $2]').replace(/\[\n\s+(-?[\d.]+),\n\s+(-?[\d.]+),\n\s+(-?[\d.]+)\n\s+\]/g, '[$1, $2, $3]'));
 if (bad) process.exit(1);

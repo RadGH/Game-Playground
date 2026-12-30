@@ -1,6 +1,22 @@
 {
   "entries": [
     {
+      "id": "2026-12-30-glass-and-crash",
+      "date": "2026-12-30",
+      "title": "Glass, cannons and a proper crash",
+      "items": [
+        "The first job is now a glass tower. Chapter 1 has a new order and two new glass jobs; everything you had open stays open.",
+        "New chapter: Glass Quarter. Six jobs made of glass, from two showrooms to a 22-storey crystal tower. It opens after two jobs.",
+        "New tool: the cannon. Tap what you want to hit and it fires a steel ball from where you are looking. It is free to use in the Sandbox.",
+        "Wrecking balls hit much harder. They swing faster and go through walls instead of stopping at them.",
+        "Balls are easier to aim: tap where it should hit, then tap again to send it. The ball crane drives itself there.",
+        "Falling brick and concrete now sound like it: real recordings of rubble, brick, glass and steel, with a roar while it all comes down.",
+        "The button over each machine shrinks as you zoom out and stands above the machine instead of covering it.",
+        "Par times on the ball jobs are shorter to match the faster balls.",
+        "Smoother drawing, most of all while a big tower is falling."
+      ]
+    },
+    {
       "id": "2026-12-28-join-card-seen",
       "date": "2026-12-28",
       "title": "The leaderboard question, asked properly",

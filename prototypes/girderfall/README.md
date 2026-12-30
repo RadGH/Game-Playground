@@ -1,9 +1,18 @@
 # Girderfall
 
-**Status:** R6 fixes built 2026-12-26 (owner #332, #333; not published): labels over every goal building in the job's words, outlines that meet at shared walls, the site edge painted on the ground, a one-line goal strip on phones (tap for the list), and bug report pictures that show the game (they were black). R5 built 2026-12-25 (not published: the lead publishes; the API part needs migration 008 deployed with it): **Act 2, "New Ground"** — 36 new jobs in six chapters (Old Town, Shipyard, Flyovers, Quarry and Mine, Downtown, Night Strip), 12 of them puzzles or challenges, each chapter ending in a finale and the last in a five-building strip at night; the Jobs list has an Act 1 / Act 2 switch (Act 2 opens after 10 Act 1 jobs). **Points and time** on every won job (stars, money left, speed against a par time, clean-up bonuses), a new leaderboard ranked by Score / Money / Time with This device and act totals, no board replays. **Camera views** for every machine and the tower crane (along the arm or jib, on the tool, cab, from above). A compact **job card** with Back and See details. **Graphics** settings (a preset and one switch per costly feature, a frame time readout). High-rise glass now breaks in a **wave**, and floor plates **break up** when a tower lands. Before: R4 (online leaderboards, replays that match), R3 (machines turn on the spot, North Stand), R2 (Customs House, explosives on every machine job), R1 (machines, chapters, skyscrapers).
+**Status:** R7 built 2026-12-30 (owner: crash sounds, vehicle button, wrecking balls, glass first job, more content, speed): see "R7" below. R6 fixes built 2026-12-26 (owner #332, #333; not published): labels over every goal building in the job's words, outlines that meet at shared walls, the site edge painted on the ground, a one-line goal strip on phones (tap for the list), and bug report pictures that show the game (they were black). R5 built 2026-12-25 (not published: the lead publishes; the API part needs migration 008 deployed with it): **Act 2, "New Ground"** — 36 new jobs in six chapters (Old Town, Shipyard, Flyovers, Quarry and Mine, Downtown, Night Strip), 12 of them puzzles or challenges, each chapter ending in a finale and the last in a five-building strip at night; the Jobs list has an Act 1 / Act 2 switch (Act 2 opens after 10 Act 1 jobs). **Points and time** on every won job (stars, money left, speed against a par time, clean-up bonuses), a new leaderboard ranked by Score / Money / Time with This device and act totals, no board replays. **Camera views** for every machine and the tower crane (along the arm or jib, on the tool, cab, from above). A compact **job card** with Back and See details. **Graphics** settings (a preset and one switch per costly feature, a frame time readout). High-rise glass now breaks in a **wave**, and floor plates **break up** when a tower lands. Before: R4 (online leaderboards, replays that match), R3 (machines turn on the spot, North Stand), R2 (Customs House, explosives on every machine job), R1 (machines, chapters, skyscrapers).
 **Play:** http://localhost:8401/prototypes/girderfall/ on this PC (LAN http://192.168.1.111:8401/prototypes/girderfall/); live at https://games.radgh.com/girderfall/ once published.
 **Next:** deploy rgs-api migration 008 with this publish (`tools/deploy.sh update api`; the old board rows are converted, replays dropped); a real iPhone look at Act 2 and the Graphics switches; a new machine (a winch tractor that pulls walls and stacks over the way you want: Old Town and the Quarry suit it — see R5 below for why it is not in this round); the pile driver and cherry picker are still not built; then R1b in docs/PLAN.md. Checklist `agent/girderfall-checklist.md`.
 **Parked:** cloud saves (the shared account is used for the leaderboard only), ropes that wrap round corners (R2), a physical iPhone check (every browser check was Chromium at phone size on this PC), a real controller on the leaderboard (the window is plain buttons the UI Kit pad navigation walks; not pressed by a real pad).
+
+## R7: crash, glass, balls, cannon (2026-12-30)
+
+- **Sounds:** real CC0 recordings in `audio/` (freesound.org, credits in shared/credits.json), played by `js/audio/engine.js` (`CLIPS`, `audio.slam` for masonry landing, `audio.tickPour` for the roar of rubble still falling). They load after the first tap; the made sounds stand in until then. `tools/measure-audio.mjs` prints each one in numbers.
+- **Balls:** `sim.js smash()` breaks what a fast ball is about to reach and takes the price out of its energy, so it goes through (tuning `smashSpeed`, `smashCost`, `smashSteel`, `ballFall`). Tap a target, tap again to send it; the ball crane drives itself there (`goTo`). A pull-back through the crane's own mast turns aside (`rules/crane.js`).
+- **Cannon:** tool `cannon` (`sim.js fire()`, key 5): a 1.5 t ball at 45 m/s from where the player looks, gone after 7 s.
+- **Jobs:** chapter 1 starts on Glass Tower (new order; `after` keeps open what old saves had open), Glass Dominoes, and the bonus chapter Glass Quarter (`bonus: true`: opens after two jobs, never holds up the next chapter). All in `tools/make-levels.mjs`.
+- **Speed:** only the changed slots of each instanced mesh go to the graphics card, shadows are redrawn only when something moves (`view.js flushSlots`): 1,275 -> 334 KB a frame while Meridian falls, 399 -> 279 draws on The Whole Fleet at rest.
+- **Tools:** `tests/run-jobs.mjs` (every job test, several at once), `tools/tune.mjs` (pars and times, several at once), `tools/bench-ball.mjs`, `tools/bench-step.mjs`, `tools/bench-draw.mjs`, `tests/r7.test.mjs`, `tests/r7-look.mjs`.
 
 ## Leaderboard Kit (2026-12-28, helper B of Dig and Haul R1)
 
@@ -55,7 +64,7 @@ A 3D demolition game with real physics. Owner request, rulings and the round pla
   | Downtown | *Twin Towers*, On Stilts, The Setbacks, The Slab, *Mind the Station*, Supertall | twin towers with a sky bridge, a tower on an open lobby, a wedding-cake tower, a slab block, a 60-storey supertall | (explosives: high-rises) |
   | Night Strip | Motel Row, The Casino, *Implosion*, *Mind the Boulevard*, Parking Tower, The Whole Strip | at night (a new look: moonlight, lit windows, neon), a motel and its sign, a casino, a hotel, a sign pylon, a parking tower | excavator, two on the strip |
 
-  Every job with a machine has a machine plan and an explosives-only plan, both tested (`tests/jobs.test.mjs`); a few
+  Every job with a machine has a machine plan and an explosives-only plan, both tested (`tests/jobs-suite.mjs`); a few
   machine plans set a charge or a cutter too where a machine can't reach (the Goliath's high cuts, the junction's tall
   piers). Budgets and star lines from both plans (`tools/tune-pars.mjs`), par times from both (`tools/tune-times.mjs`).
 - **No new machine this round:** the six chapters were laid out round the five machines and the tower crane (each
@@ -158,7 +167,7 @@ A 3D demolition game with real physics. Owner request, rulings and the round pla
 - **Two ways (R2, owner 2026-12-25: "add some equipment so you can still blow them up the regular way")**: every job with a
   machine on site carries charges / cutters / a blast too. `tests/solutions.mjs` has the machine plan (`MACHINE_SOLUTIONS`,
   the tower crane counts on Cold Store and Boiler House) and an explosives-only plan (`BLAST_SOLUTIONS`) for each;
-  `tests/jobs.test.mjs` plays both (the explosives plan never drives; two stars either way, three by one of them);
+  `tests/jobs-suite.mjs` plays both (the explosives plan never drives; two stars either way, three by one of them);
   `tools/tune-pars.mjs` sets the budget from the dearer plan, two stars within reach of both, three from the cheaper. The
   job card adds a line "Two ways to do it: drive the … in, or use the charges in the kit instead".
 - **The Customs House** (`dock-shed`, the id kept so saved stars stay): a steel frame of 5 × 2 bays, seven storeys, a stone band at each floor and a cornice, brick
@@ -259,7 +268,7 @@ Things worth knowing before changing the physics (each cost an hour):
 - `node --test prototypes/girderfall/tests/*.test.mjs` — 148 checks since R4 (tests/r4.test.mjs: the crane turns the screen's way, replays match the run, the packed replay, the board client; r3: judging waits for a fall, every tracked machine turns on the spot), about 8 min (every machine job is played both ways): `rules.test.mjs` (blueprints, joint maths,
   breaking up, goals / stars / kit, the save, the job data), `sim.test.mjs` (real Jolt: pushing never breaks a joint and
   hanging does; steel bends and stays bent, concrete snaps; a charge on brick and on steel; fuses; the cutter; glass; rope,
-  winch and cut; the crane; the same plan gives the same collapse; knobs are read), `jobs.test.mjs` (every job stands when
+  winch and cut; the crane; the same plan gives the same collapse; knobs are read), `jobs-suite.mjs` (every job stands when
   left alone with every part awake, idling never wins, a player's plan from `tests/solutions.mjs` finishes it, felling
   the tower on the house loses).
 - `node prototypes/girderfall/tests/r0-look.mjs [--phone | --desktop] [--only flow,windows,rope,crane,shots,frames]` — a real

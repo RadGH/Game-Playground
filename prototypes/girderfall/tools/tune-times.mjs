@@ -32,4 +32,5 @@ for (const job of book.jobs) {
   job.fewTools = ex.length ? Math.max(1, Math.ceil(Math.min(...ex) * 1.25)) : 1;
   console.log(`${job.id.padEnd(14)} ${runs.map(r => `${Math.round(r.t)} s / ${r.ex} explosives`).join(', ')} -> par ${job.parTime} s, floor ${job.timeFloor} s, few ${job.fewTools}`);
 }
-writeFileSync(FILE, JSON.stringify(book, null, 1).replace(/\[\n\s+(-?[\d.]+),\n\s+(-?[\d.]+)\n\s+\]/g, '[$1, $2]').replace(/\[\n\s+(-?[\d.]+),\n\s+(-?[\d.]+),\n\s+(-?[\d.]+)\n\s+\]/g, '[$1, $2, $3]'));
+if (process.env.GF_PART) writeFileSync(process.env.GF_PART, JSON.stringify(Object.fromEntries(book.jobs.filter(j => only.includes(j.id)).map(({ id, budget, par, parTime, timeFloor, fewTools }) => [id, { budget, par, parTime, timeFloor, fewTools }]))));   // (one of several at once: tools/tune.mjs puts them together)
+else writeFileSync(FILE, JSON.stringify(book, null, 1).replace(/\[\n\s+(-?[\d.]+),\n\s+(-?[\d.]+)\n\s+\]/g, '[$1, $2]').replace(/\[\n\s+(-?[\d.]+),\n\s+(-?[\d.]+),\n\s+(-?[\d.]+)\n\s+\]/g, '[$1, $2, $3]'));

@@ -14,6 +14,8 @@ const DUST_COLOR = { concrete: [0.78, 0.76, 0.72], brick: [0.74, 0.52, 0.42], wo
 const rand = (a = 1, b) => (b == null ? Math.random() * a : a + Math.random() * (b - a));
 const rs = (s = 1) => (Math.random() - 0.5) * 2 * s;
 
+/** Only the part of a buffer that is in use goes to the graphics card (R7). */
+const up = (attr, n) => { attr.clearUpdateRanges(); attr.addUpdateRange(0, n); attr.needsUpdate = true; };
 export function createFx({ scene, camera, tex, sunDir, quality = 'medium', dustScale = () => 1 }) {
   let caps = CAPS[quality] || CAPS.medium;
   const MAXS = CAPS.high.smoke, MAXP = CAPS.high.sparks, MAXB = CAPS.high.bits, MAXT = CAPS.high.tris;
@@ -215,7 +217,7 @@ export function createFx({ scene, camera, tex, sunDir, quality = 'medium', dustS
       // a flame cools to smoke as it ages
       aCol.array[k * 4] = sm.col[i * 4]; aCol.array[k * 4 + 1] = sm.col[i * 4 + 1] * (fire > 0.5 ? 1 - t * 0.6 : 1); aCol.array[k * 4 + 2] = sm.col[i * 4 + 2]; aCol.array[k * 4 + 3] = fire > 0.5 ? Math.max(0, 1 - t * 0.9) : 0;
     }
-    sGeo.instanceCount = sm.n; aPos.needsUpdate = aParm.needsUpdate = aCol.needsUpdate = true;
+    sGeo.instanceCount = sm.n; if (sm.n) { up(aPos, sm.n * 3); up(aParm, sm.n * 4); up(aCol, sm.n * 4); }
     // sparks
     for (let i = 0; i < sp.n; i++) {
       sp.age[i] += dt;
@@ -226,7 +228,7 @@ export function createFx({ scene, camera, tex, sunDir, quality = 'medium', dustS
       pPos.array[j] = sp.pos[j]; pPos.array[j + 1] = sp.pos[j + 1]; pPos.array[j + 2] = sp.pos[j + 2];
       pVel.array[i * 4] = sp.vel[j]; pVel.array[i * 4 + 1] = sp.vel[j + 1]; pVel.array[i * 4 + 2] = sp.vel[j + 2]; pVel.array[i * 4 + 3] = 1 - (sp.age[i] / sp.life[i]) ** 2;
     }
-    pGeo.instanceCount = sp.n; pPos.needsUpdate = pVel.needsUpdate = true;
+    pGeo.instanceCount = sp.n; if (sp.n) { up(pPos, sp.n * 3); up(pVel, sp.n * 4); }
     // rubble
     let moved = false;
     for (let i = 0; i < bt.n; i++) {
@@ -246,7 +248,7 @@ export function createFx({ scene, camera, tex, sunDir, quality = 'medium', dustS
       const k = i * 4; tmpM.compose(tmpV.set(bt.pos[j], bt.pos[j + 1], bt.pos[j + 2]), tmpQ.set(bt.rot[k], bt.rot[k + 1], bt.rot[k + 2], bt.rot[k + 3]), tmpS.set(bt.size[j] * fade, bt.size[j + 1] * fade, bt.size[j + 2] * fade));
       bits.setMatrixAt(i, tmpM); moved = true;
     }
-    bits.count = bt.n; if (moved) bits.instanceMatrix.needsUpdate = true;
+    bits.count = bt.n; if (moved) up(bits.instanceMatrix, bt.n * 16);
     // shards
     let dirty = false; const P = tPos.array, N = tNor.array;
     for (let i = 0; i < sh.n; i++) {
@@ -272,7 +274,7 @@ export function createFx({ scene, camera, tex, sunDir, quality = 'medium', dustS
       for (let v = 0; v < 3; v++) { N[o + v * 3] = nx; N[o + v * 3 + 1] = ny; N[o + v * 3 + 2] = nz; }
       dirty = true;
     }
-    tGeo.setDrawRange(0, sh.n * 3); if (dirty) { tPos.needsUpdate = true; tNor.needsUpdate = true; }
+    tGeo.setDrawRange(0, sh.n * 3); if (dirty && sh.n) { up(tPos, sh.n * 9); up(tNor, sh.n * 9); }
     // rings and flashes
     for (const r of rings) { r.t += dt; const k = Math.min(1, r.t / 0.5); r.m.scale.setScalar(Math.max(0.001, r.r * 2 * (0.15 + k * 0.85))); r.m.material.opacity = k < 1 ? (1 - k) * 0.8 : 0; }
     for (const l of lights) { l.t += dt; l.l.intensity = l.t < 0.6 ? l.power * Math.exp(-l.t * 9) : 0; }

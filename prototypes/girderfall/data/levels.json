@@ -2,30 +2,38 @@
  "_doc": "The jobs, in order. site.buildings: blueprints (js/rules/blueprint.js) with a role: target (to bring down), protect (must stay standing) or rig (scenery that is part of the job). goals: below (the share of the building still above `line` metres must be `allow` or less), wreck (the share of its parts still standing where they were built must be `allow` or less: for low buildings) and protect (the share still standing must be `keep` or more). tools: how many of each the job gives; budget: money for them (and crane time); par: [spend for two stars, spend for three]. look: day, golden or dusk. half: half the side of the paved site (m). coach: guided steps (first job).",
  "jobs": [
   {
-   "id": "cottage",
-   "name": "Old Cottage",
-   "brief": "A brick cottage in the way of the new road. Knock it flat.",
-   "look": "day",
-   "half": 24,
+   "budget": 1200,
+   "par": [900, 450],
+   "id": "glasstower",
+   "chapter": "first",
+   "name": "Glass Tower",
+   "brief": "Eight storeys of glass on nine columns. Blow three on one side and it goes over that way.",
+   "look": "golden",
+   "half": 32,
    "site": {
     "buildings": [
      {
-      "id": "cottage",
-      "name": "the cottage",
+      "id": "glass",
+      "name": "the glass tower",
       "role": "target",
-      "strength": 0.6,
       "modules": [
        {
-        "kind": "house",
-        "at": [-2.7, -2.3],
-        "size": [5.4, 4.6],
-        "storeys": 1,
-        "height": 2.8,
-        "wall": "brick",
-        "floor": "wood",
-        "roof": "wood",
-        "pitch": 1.5,
-        "panel": 1.8
+        "kind": "frame",
+        "at": [-3.8, -3.8],
+        "bays": [2, 2],
+        "bay": [3.8, 3.8],
+        "storeys": 8,
+        "height": 3.1,
+        "column": "concrete",
+        "beam": "concrete",
+        "floor": "concrete",
+        "skin": "glass",
+        "columnWidth": 0.42,
+        "beamWidth": 0.3,
+        "beamDepth": 0.34,
+        "open": [
+         0
+        ]
        }
       ]
      }
@@ -33,19 +41,18 @@
    },
    "goals": [
     {
-     "type": "wreck",
-     "building": "cottage",
-     "allow": 0.3
+     "type": "below",
+     "building": "glass",
+     "line": 8,
+     "allow": 0.12
     }
    ],
    "tools": {
-    "charge": 5
+    "charge": 8
    },
-   "budget": 750,
-   "par": [750, 600],
    "camera": {
-    "yaw": 0.6,
-    "pitch": 0.3
+    "yaw": 0.7,
+    "pitch": 0.14
    },
    "coach": [
     {
@@ -54,21 +61,20 @@
     },
     {
      "when": "tool",
-     "text": "Tap a wall of the cottage to stick a charge on it."
+     "text": "Tap a column at the foot of the tower to stick a charge on it."
     },
     {
      "when": "placed",
-     "text": "Put one on every wall: drag to turn the view. Then press Detonate."
+     "text": "Put one on every column along one side, then press Detonate."
     },
     {
      "when": "armed",
-     "text": "Still standing? Stick the last charge on what is left."
+     "text": "Still standing? Blow the next row of columns."
     }
    ],
-   "chapter": "first",
-   "parTime": 40,
-   "timeFloor": 3,
-   "fewTools": 5
+   "parTime": 45,
+   "timeFloor": 6,
+   "fewTools": 4
   },
   {
    "id": "chimney",
@@ -117,32 +123,34 @@
    "chapter": "first",
    "parTime": 40,
    "timeFloor": 6,
-   "fewTools": 2
+   "fewTools": 2,
+   "after": "cottage"
   },
   {
-   "id": "office",
-   "name": "Glass Office",
-   "brief": "Steel frame, glass skin. Charges only bend steel: a cutter slices a column through.",
-   "look": "golden",
-   "half": 32,
+   "id": "cottage",
+   "name": "Old Cottage",
+   "brief": "A brick cottage in the way of the new road, and a cannon to try on it.",
+   "look": "day",
+   "half": 24,
    "site": {
     "buildings": [
      {
-      "id": "office",
-      "name": "the office",
+      "id": "cottage",
+      "name": "the cottage",
       "role": "target",
+      "strength": 0.6,
       "modules": [
        {
-        "kind": "frame",
-        "at": [-6, -4],
-        "bays": [3, 2],
-        "bay": [4, 4],
-        "storeys": 5,
-        "height": 3.3,
-        "column": "steel",
-        "beam": "steel",
-        "floor": "concrete",
-        "skin": "glass"
+        "kind": "house",
+        "at": [-2.7, -2.3],
+        "size": [5.4, 4.6],
+        "storeys": 1,
+        "height": 2.8,
+        "wall": "brick",
+        "floor": "wood",
+        "roof": "wood",
+        "pitch": 1.5,
+        "panel": 1.8
        }
       ]
      }
@@ -150,26 +158,161 @@
    },
    "goals": [
     {
-     "type": "below",
-     "building": "office",
-     "line": 8,
-     "allow": 0.1
+     "type": "wreck",
+     "building": "cottage",
+     "allow": 0.3
     }
    ],
    "tools": {
-    "cutter": 8,
-    "charge": 3
+    "cannon": 5,
+    "charge": 5
    },
-   "budget": 2850,
-   "par": [2550, 2400],
+   "budget": 750,
+   "par": [750, 600],
    "camera": {
-    "yaw": 0.75,
-    "pitch": 0.22
+    "yaw": 0.6,
+    "pitch": 0.3
    },
+   "coach": [
+    {
+     "when": "start",
+     "text": "Pick the Cannon below."
+    },
+    {
+     "when": "tool",
+     "text": "Tap a wall. It fires from where you are looking: drag to turn the view."
+    },
+    {
+     "when": "armed",
+     "text": "Keep firing until it is flat. Charges work too."
+    }
+   ],
    "chapter": "first",
-   "parTime": 60,
-   "timeFloor": 9,
-   "fewTools": 10
+   "parTime": 40,
+   "timeFloor": 3,
+   "fewTools": 5
+  },
+  {
+   "budget": 1100,
+   "par": [750, 450],
+   "id": "glassrow",
+   "chapter": "first",
+   "name": "Glass Dominoes",
+   "brief": "Three slim glass towers in a row and charges for one. Tip the tallest into the next.",
+   "look": "golden",
+   "half": 38,
+   "site": {
+    "buildings": [
+     {
+      "id": "g1",
+      "name": "the tall tower",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-15, -3.8],
+        "bays": [1, 2],
+        "bay": [3.8, 3.8],
+        "storeys": 9,
+        "height": 3.1,
+        "column": "concrete",
+        "beam": "concrete",
+        "floor": "concrete",
+        "skin": "glass",
+        "columnWidth": 0.42,
+        "beamWidth": 0.3,
+        "beamDepth": 0.34,
+        "open": [
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "id": "g2",
+      "name": "the middle tower",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-8.7, -3.8],
+        "bays": [1, 2],
+        "bay": [3.8, 3.8],
+        "storeys": 8,
+        "height": 3.1,
+        "column": "concrete",
+        "beam": "concrete",
+        "floor": "concrete",
+        "skin": "glass",
+        "columnWidth": 0.36,
+        "beamWidth": 0.3,
+        "beamDepth": 0.34,
+        "open": [
+         0
+        ]
+       }
+      ],
+      "strength": 0.8
+     },
+     {
+      "id": "g3",
+      "name": "the last tower",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-2.4, -3.8],
+        "bays": [1, 2],
+        "bay": [3.8, 3.8],
+        "storeys": 7,
+        "height": 3.1,
+        "column": "concrete",
+        "beam": "concrete",
+        "floor": "concrete",
+        "skin": "glass",
+        "columnWidth": 0.36,
+        "beamWidth": 0.3,
+        "beamDepth": 0.34,
+        "open": [
+         0
+        ]
+       }
+      ],
+      "strength": 0.8
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "g1",
+     "line": 9,
+     "allow": 0.15
+    },
+    {
+     "type": "below",
+     "building": "g2",
+     "line": 8,
+     "allow": 0.2
+    },
+    {
+     "type": "below",
+     "building": "g3",
+     "line": 8,
+     "allow": 0.3
+    }
+   ],
+   "tools": {
+    "charge": 6,
+    "cannon": 3
+   },
+   "camera": {
+    "yaw": 0.25,
+    "pitch": 0.18
+   },
+   "parTime": 45,
+   "timeFloor": 6,
+   "fewTools": 4
   },
   {
    "id": "depot",
@@ -236,9 +379,10 @@
     "pitch": 0.3
    },
    "chapter": "first",
-   "parTime": 95,
-   "timeFloor": 39,
-   "fewTools": 1
+   "parTime": 55,
+   "timeFloor": 15,
+   "fewTools": 1,
+   "after": "office"
   },
   {
    "id": "stacks",
@@ -330,7 +474,61 @@
    "chapter": "first",
    "parTime": 40,
    "timeFloor": 8,
-   "fewTools": 2
+   "fewTools": 2,
+   "after": "depot"
+  },
+  {
+   "id": "office",
+   "name": "Glass Office",
+   "brief": "Steel frame, glass skin. Charges only bend steel: a cutter slices a column through.",
+   "look": "golden",
+   "half": 32,
+   "site": {
+    "buildings": [
+     {
+      "id": "office",
+      "name": "the office",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-6, -4],
+        "bays": [3, 2],
+        "bay": [4, 4],
+        "storeys": 5,
+        "height": 3.3,
+        "column": "steel",
+        "beam": "steel",
+        "floor": "concrete",
+        "skin": "glass"
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "office",
+     "line": 8,
+     "allow": 0.1
+    }
+   ],
+   "tools": {
+    "cutter": 8,
+    "charge": 3
+   },
+   "budget": 2850,
+   "par": [2550, 2400],
+   "camera": {
+    "yaw": 0.75,
+    "pitch": 0.22
+   },
+   "chapter": "first",
+   "parTime": 60,
+   "timeFloor": 9,
+   "fewTools": 10,
+   "after": "chimney"
   },
   {
    "id": "pair",
@@ -403,7 +601,8 @@
    "chapter": "first",
    "parTime": 50,
    "timeFloor": 9,
-   "fewTools": 4
+   "fewTools": 4,
+   "after": "stacks"
   },
   {
    "id": "neighbour",
@@ -822,6 +1021,489 @@
    "parTime": 65,
    "timeFloor": 12,
    "fewTools": 12
+  },
+  {
+   "budget": 1600,
+   "par": [1150, 900],
+   "id": "glass-hothouse",
+   "name": "The Showrooms",
+   "brief": "Two empty car showrooms, all windows, and a cannon. Go wild.",
+   "look": "day",
+   "half": 32,
+   "site": {
+    "buildings": [
+     {
+      "id": "h1",
+      "name": "the front showroom",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-8, -8],
+        "bays": [4, 1],
+        "bay": [4, 6],
+        "storeys": 1,
+        "height": 4.4,
+        "column": "concrete",
+        "beam": "concrete",
+        "floor": "wood",
+        "skin": "glass",
+        "columnWidth": 0.28,
+        "beamWidth": 0.24,
+        "beamDepth": 0.26,
+        "open": [],
+        "dress": false
+       }
+      ]
+     },
+     {
+      "id": "h2",
+      "name": "the back showroom",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-8, 3],
+        "bays": [4, 1],
+        "bay": [4, 6],
+        "storeys": 1,
+        "height": 3.6,
+        "column": "concrete",
+        "beam": "concrete",
+        "floor": "wood",
+        "skin": "glass",
+        "columnWidth": 0.28,
+        "beamWidth": 0.24,
+        "beamDepth": 0.26,
+        "open": [],
+        "dress": false
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "wreck",
+     "building": "h1",
+     "allow": 0.35
+    },
+    {
+     "type": "wreck",
+     "building": "h2",
+     "allow": 0.35
+    }
+   ],
+   "tools": {
+    "cannon": 14,
+    "charge": 6
+   },
+   "camera": {
+    "yaw": 0.5,
+    "pitch": 0.3,
+    "cardZoom": 1.1,
+    "cardPitch": 0.22
+   },
+   "chapter": "glass",
+   "bonus": true,
+   "parTime": 40,
+   "timeFloor": 8,
+   "fewTools": 1
+  },
+  {
+   "budget": 3400,
+   "par": [2550, 2050],
+   "id": "glass-atrium",
+   "name": "The Atrium",
+   "brief": "Four storeys of glass, four bays wide. A big blast in the middle blows every window out at once.",
+   "look": "golden",
+   "half": 36,
+   "site": {
+    "buildings": [
+     {
+      "id": "atrium",
+      "name": "the atrium",
+      "role": "target",
+      "strength": 1.6,
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-8, -6],
+        "bays": [4, 3],
+        "bay": [4, 4],
+        "storeys": 4,
+        "height": 3.4,
+        "column": "concrete",
+        "beam": "concrete",
+        "floor": "concrete",
+        "skin": "glass",
+        "columnWidth": 0.42,
+        "beamWidth": 0.3,
+        "beamDepth": 0.34,
+        "open": [
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "atrium",
+     "line": 5,
+     "allow": 0.15
+    }
+   ],
+   "tools": {
+    "blast": 4,
+    "charge": 6,
+    "cannon": 4
+   },
+   "camera": {
+    "yaw": 0.6,
+    "pitch": 0.24
+   },
+   "chapter": "glass",
+   "bonus": true,
+   "parTime": 50,
+   "timeFloor": 5,
+   "fewTools": 4
+  },
+  {
+   "budget": 2000,
+   "par": [1000, 450],
+   "id": "glass-swing",
+   "name": "Swing Through",
+   "brief": "Six storeys of glass and an eight-tonne ball. Tap where it should hit, tap again to let it go.",
+   "look": "day",
+   "half": 36,
+   "site": {
+    "buildings": [
+     {
+      "id": "block",
+      "name": "the glass block",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-4, -4],
+        "bays": [2, 2],
+        "bay": [4.2, 4.2],
+        "storeys": 5,
+        "height": 3.2,
+        "column": "concrete",
+        "beam": "concrete",
+        "floor": "concrete",
+        "skin": "glass",
+        "columnWidth": 0.42,
+        "beamWidth": 0.3,
+        "beamDepth": 0.34,
+        "open": []
+       }
+      ]
+     }
+    ],
+    "cranes": [
+     {
+      "id": "crane",
+      "at": [-13, -10],
+      "height": 25,
+      "reach": 15,
+      "maxReach": 22,
+      "angle": -62,
+      "rope": 20,
+      "ball": 2.1,
+      "mass": 8000
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "block",
+     "line": 6,
+     "allow": 0.15
+    }
+   ],
+   "tools": {
+    "charge": 9,
+    "cannon": 3
+   },
+   "camera": {
+    "yaw": 0.5,
+    "pitch": 0.26
+   },
+   "chapter": "glass",
+   "bonus": true,
+   "parTime": 45,
+   "timeFloor": 10,
+   "fewTools": 1
+  },
+  {
+   "budget": 1550,
+   "par": [1350, 1050],
+   "id": "glass-keep",
+   "name": "Don't Crack It",
+   "brief": "The glass tower goes. The glass pavilion beside it stays. Send it the other way.",
+   "look": "golden",
+   "half": 38,
+   "site": {
+    "buildings": [
+     {
+      "id": "tall",
+      "name": "the glass tower",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-6, -3.8],
+        "bays": [2, 2],
+        "bay": [3.8, 3.8],
+        "storeys": 9,
+        "height": 3.1,
+        "column": "concrete",
+        "beam": "concrete",
+        "floor": "concrete",
+        "skin": "glass",
+        "columnWidth": 0.42,
+        "beamWidth": 0.3,
+        "beamDepth": 0.34,
+        "open": [
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "id": "pavilion",
+      "name": "the pavilion",
+      "role": "protect",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [13, -4],
+        "bays": [2, 2],
+        "bay": [3.8, 3.8],
+        "storeys": 2,
+        "height": 3.1,
+        "column": "concrete",
+        "beam": "concrete",
+        "floor": "concrete",
+        "skin": "glass",
+        "columnWidth": 0.42,
+        "beamWidth": 0.3,
+        "beamDepth": 0.34,
+        "open": []
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "tall",
+     "line": 9,
+     "allow": 0.12
+    },
+    {
+     "type": "protect",
+     "building": "pavilion",
+     "keep": 0.9
+    }
+   ],
+   "tools": {
+    "charge": 9,
+    "rope": 1
+   },
+   "camera": {
+    "yaw": 0.15,
+    "pitch": 0.2
+   },
+   "chapter": "glass",
+   "bonus": true,
+   "parTime": 50,
+   "timeFloor": 7,
+   "fewTools": 8
+  },
+  {
+   "budget": 1100,
+   "par": [750, 550],
+   "id": "glass-needle",
+   "name": "The Needle",
+   "brief": "Fifteen storeys on four columns, and nothing but a cannon. Shoot its legs away.",
+   "look": "dusk",
+   "half": 52,
+   "tall": 48,
+   "site": {
+    "buildings": [
+     {
+      "id": "needle",
+      "name": "the needle",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-2.6, -2.6],
+        "bays": [1, 1],
+        "bay": [5.2, 5.2],
+        "storeys": 15,
+        "height": 3,
+        "column": "concrete",
+        "beam": "concrete",
+        "floor": "concrete",
+        "skin": "glass",
+        "columnWidth": 0.5,
+        "beamWidth": 0.3,
+        "beamDepth": 0.34,
+        "open": [
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "needle",
+     "line": 12,
+     "allow": 0.12
+    }
+   ],
+   "tools": {
+    "cannon": 8
+   },
+   "camera": {
+    "yaw": 0.7,
+    "pitch": 0.12
+   },
+   "chapter": "glass",
+   "bonus": true,
+   "parTime": 35,
+   "timeFloor": 6,
+   "fewTools": 1
+  },
+  {
+   "budget": 4200,
+   "par": [3150, 2550],
+   "id": "glass-crown",
+   "name": "Crystal Crown",
+   "brief": "Twenty-two storeys of mirror glass with two glass wings at its foot. All of it goes.",
+   "look": "golden",
+   "half": 70,
+   "tall": 76,
+   "site": {
+    "buildings": [
+     {
+      "id": "crown",
+      "name": "the crown",
+      "role": "target",
+      "strength": 2,
+      "modules": [
+       {
+        "kind": "tower",
+        "at": [-7, -7],
+        "size": [14, 14],
+        "storeys": 22,
+        "height": 3.4,
+        "detail": 3,
+        "segment": 4
+       }
+      ]
+     },
+     {
+      "id": "east",
+      "name": "the east wing",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [16, -4],
+        "bays": [2, 2],
+        "bay": [4, 4],
+        "storeys": 4,
+        "height": 3.1,
+        "column": "concrete",
+        "beam": "concrete",
+        "floor": "concrete",
+        "skin": "glass",
+        "columnWidth": 0.42,
+        "beamWidth": 0.3,
+        "beamDepth": 0.34,
+        "open": [
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "id": "west",
+      "name": "the west wing",
+      "role": "target",
+      "modules": [
+       {
+        "kind": "frame",
+        "at": [-24, -4],
+        "bays": [2, 2],
+        "bay": [4, 4],
+        "storeys": 4,
+        "height": 3.1,
+        "column": "concrete",
+        "beam": "concrete",
+        "floor": "concrete",
+        "skin": "glass",
+        "columnWidth": 0.42,
+        "beamWidth": 0.3,
+        "beamDepth": 0.34,
+        "open": [
+         0
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "goals": [
+    {
+     "type": "below",
+     "building": "crown",
+     "line": 20,
+     "allow": 0.12
+    },
+    {
+     "type": "below",
+     "building": "east",
+     "line": 6,
+     "allow": 0.2
+    },
+    {
+     "type": "below",
+     "building": "west",
+     "line": 6,
+     "allow": 0.2
+    }
+   ],
+   "tools": {
+    "charge": 16,
+    "cutter": 4,
+    "blast": 2,
+    "cannon": 6
+   },
+   "camera": {
+    "yaw": 0.6,
+    "pitch": 0.12,
+    "cardZoom": 1.02,
+    "cardPitch": 0.1
+   },
+   "chapter": "glass",
+   "bonus": true,
+   "parTime": 85,
+   "timeFloor": 14,
+   "fewTools": 19
   },
   {
    "budget": 7000,
@@ -1389,7 +2071,7 @@
     "yaw": 0.5,
     "pitch": 0.28
    },
-   "parTime": 145,
+   "parTime": 65,
    "timeFloor": 6,
    "fewTools": 15
   },
@@ -5321,7 +6003,7 @@
      "text": "Tap the ball crane to drive it. Stop with the end of the boom over the wall, then Swing."
     }
    ],
-   "parTime": 80,
+   "parTime": 90,
    "timeFloor": 4,
    "fewTools": 8
   },
@@ -5886,7 +6568,7 @@
     "yaw": 0.5,
     "pitch": 0.24
    },
-   "parTime": 105,
+   "parTime": 65,
    "timeFloor": 6,
    "fewTools": 2
   },
@@ -6753,7 +7435,7 @@
     "yaw": 0.5,
     "pitch": 0.24
    },
-   "parTime": 105,
+   "parTime": 95,
    "timeFloor": 5,
    "fewTools": 12
   },
@@ -6893,7 +7575,7 @@
   },
   {
    "budget": 6200,
-   "par": [3850, 2000],
+   "par": [3850, 2650],
    "id": "mach-fleet",
    "chapter": "mach",
    "name": "The Whole Fleet",
@@ -7013,7 +7695,7 @@
     "yaw": 0.45,
     "pitch": 0.3
    },
-   "parTime": 135,
+   "parTime": 155,
    "timeFloor": 9,
    "fewTools": 29
   },
@@ -7350,7 +8032,7 @@
     "cardZoom": 1.05,
     "cardPitch": 0.18
    },
-   "parTime": 255,
+   "parTime": 340,
    "timeFloor": 6,
    "fewTools": 23
   },
@@ -8474,7 +9156,7 @@
      "type": "below",
      "building": "hall",
      "line": 3,
-     "allow": 0.15
+     "allow": 0.22
     },
     {
      "type": "wreck",
@@ -8510,7 +9192,7 @@
     "yaw": 0.55,
     "pitch": 0.3
    },
-   "parTime": 295,
+   "parTime": 290,
    "timeFloor": 17,
    "fewTools": 34
   },
@@ -17732,8 +18414,15 @@
   {
    "id": "first",
    "name": "First Jobs",
-   "blurb": "Charges, cutters, ropes and a crane: the trade, one job at a time.",
-   "art": "office"
+   "blurb": "Glass towers, chimneys, a cannon, cutters, ropes and a crane: the trade, one job at a time.",
+   "art": "glasstower"
+  },
+  {
+   "id": "glass",
+   "name": "Glass Quarter",
+   "blurb": "Six jobs made of glass. Showrooms, an atrium, a needle and a crystal crown: nothing here comes down quietly.",
+   "art": "glass-crown",
+   "brings": "The cannon, and a lot of glass"
   },
   {
    "id": "dock",
@@ -17943,7 +18632,7 @@
  "acts": {
   "1": {
    "name": "The City",
-   "blurb": "Forty-five jobs from a cottage to fifty-storey towers: the trade, the machines, the skyline."
+   "blurb": "Fifty-three jobs from a small glass tower to fifty-storey ones: the trade, the machines, the skyline."
   },
   "2": {
    "name": "New Ground",

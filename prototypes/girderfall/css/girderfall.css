@@ -272,7 +272,11 @@ body[data-device="touch"] .gf-replay small { display: block; }
 .gf-chatext .gf-lockline { display: inline-flex; align-items: center; gap: 6px; color: var(--gf-dim); font-size: 13.5px; }
 .gf-jobkit { display: inline-flex; gap: 6px; color: var(--gf-amber); margin-top: 2px; }
 /* R1: machines: the tag, the bar, the touch sticks */
-.gf-mark.vehicle { border-color: var(--gf-amber); min-width: 50px; height: 50px; left: -25px; top: -25px; border-radius: 25px; }
+/* R7: as big as the machine looks (--s, set in screens.js), on a stem over its roof; the area that takes a tap stays 40 px */
+.gf-mark.vehicle { --s: 40px; border-color: var(--gf-amber); border-width: 1.5px; min-width: var(--s); width: var(--s); height: var(--s); left: calc(var(--s) / -2); top: calc(var(--s) / -2); border-radius: 50%; padding: 0; }
+.gf-mark.vehicle svg, .gf-mark.vehicle i { width: calc(var(--s) * .56); height: calc(var(--s) * .56); }
+.gf-mark.vehicle::before { content: ''; position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px; border-radius: 50%; }
+.gf-mark.vehicle::after { inset: auto; left: 50%; top: 100%; width: 0; height: 7px; margin-left: -1px; border: 0; border-left: 2px solid var(--gf-amber); border-radius: 0; opacity: 1; animation: none; }
 .gf-keys { flex-basis: 100%; text-align: center; font-size: 13px; color: var(--gf-dim); }
 .gf-drive { position: absolute; left: 0; right: 0; bottom: calc(var(--gf-lowh, 150px) + 6px); z-index: 5; display: none; justify-content: space-between; align-items: flex-end; padding: 0 calc(var(--sr) + 14px) 0 calc(var(--sl) + 14px); pointer-events: none; }
 body[data-device="touch"] .gf-drive:not([hidden]) { display: flex; }

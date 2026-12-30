@@ -3,7 +3,7 @@
 // it, HUD buttons included). One table of keys (lessons rule 34).
 const TAP_PX = 9, TAP_MS = 450;
 export const KEYS = {
-  Digit1: ['tool', { tool: 'charge' }], Digit2: ['tool', { tool: 'cutter' }], Digit3: ['tool', { tool: 'blast' }], Digit4: ['tool', { tool: 'rope' }], Digit0: ['tool', { tool: '' }], Backquote: null, KeyG: ['multi-step'],
+  Digit1: ['tool', { tool: 'charge' }], Digit2: ['tool', { tool: 'cutter' }], Digit3: ['tool', { tool: 'blast' }], Digit4: ['tool', { tool: 'rope' }], Digit5: ['tool', { tool: 'cannon' }], Digit0: ['tool', { tool: '' }], Backquote: null, KeyG: ['multi-step'],
   Space: ['detonate'], Enter: ['detonate'], KeyR: ['restart'], KeyF: ['frame'], Tab: ['slow'], Escape: ['menu'], Delete: ['remove'], Backspace: ['remove'], KeyX: ['cut'], KeyC: ['cut'], KeyV: ['view'],
   Minus: ['fuse', { d: -0.5 }], Equal: ['fuse', { d: 0.5 }], NumpadSubtract: ['fuse', { d: -0.5 }], NumpadAdd: ['fuse', { d: 0.5 }],
 };

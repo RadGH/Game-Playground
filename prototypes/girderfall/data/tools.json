@@ -4,5 +4,6 @@
   "cutter": { "name": "Cutter charge", "short": "Cutter", "price": 300, "says": "Slices one part clean through, even steel.", "cut": 0, "blast": 2, "push": 500, "glass": 4, "fire": 0.5 },
   "blast":  { "name": "Big blast", "short": "Blast", "price": 600, "says": "A wide blast wave. Throws walls and shatters glass.", "cut": 2.8, "blast": 11, "push": 9000, "glass": 26, "fire": 2 },
   "rope":   { "name": "Rope and winch", "short": "Rope", "price": 200, "says": "Tie two things together, then pull it in or cut it.", "pull": 600000, "holds": 2500000, "reel": 1.8, "longest": 70 },
+  "cannon": { "name": "Cannon", "short": "Cannon", "price": 150, "says": "Tap what to hit. It fires a steel ball from where you are looking.", "speed": 45, "ball": 1, "mass": 1500, "stays": 7 },
   "crane":  { "name": "Crane", "short": "Crane", "price": 0, "perSecond": 25, "says": "Swing the ball. Crane time costs money." }
 }

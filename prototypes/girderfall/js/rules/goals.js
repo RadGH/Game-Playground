@@ -9,7 +9,7 @@ import { fmt, pct } from '../../../../shared/format.js';
 
 /** What the things a job talks about are called: its buildings and the zones to clear. */
 export const siteNames = job => Object.fromEntries([...job.site.buildings.map(b => [b.id, b.name || b.id]), ...(job.site.zones || []).map(z => [z.id, z.name || z.id])]);
-export const TOOL_ORDER = ['charge', 'cutter', 'blast', 'rope'];
+export const TOOL_ORDER = ['charge', 'cutter', 'blast', 'cannon', 'rope'];
 
 export function goalState(goal, stats) {
   const s = stats?.[goal.building] || { above: 1, standing: 1, top: 0 };

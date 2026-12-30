@@ -30,7 +30,7 @@ import { createLeaderboard } from '../../../leaderboardkit/js/kit.js';
 import { attachUi } from '../../../leaderboardkit/js/ui.js';
 import { scoreRun, offSite, levelHash } from './rules/score.js';
 
-const BUILD = 'r6';
+const BUILD = 'r7';
 // R5 item 7 (owner 12-25: "add alternate views to vehicles like the crane so you can orient with the crane arm or ball"):
 // the views of each machine and of the tower crane, in the order the View button (V, the right stick's click) steps them
 export const VIEWS = { arm: ['chase', 'arm', 'tool', 'cab'], crane: ['chase', 'arm', 'tool', 'cab'], plain: ['chase', 'cab', 'high'], tower: ['site', 'jib', 'hook'] };
@@ -82,7 +82,7 @@ async function boot() {
   // (2026-12-28, owner: a signed-in player on a new browser never saw the join card) offered on the title / job list too
   app.lbui.offer({ calm: () => (app.mode === 'title' || app.mode === 'jobs') && !app.replaying });
   const news = createWhatsNew({ url: new URL('../data/changelog.json', import.meta.url), key: 'girderfall' });
-  const credits = createCredits({ game: 'girderfall', made: 'Girderfall by Radley Sustaire, built with Claude. Every building, texture and sound is made by code. Physics by Jolt Physics, drawn with three.js.', sounds: false });
+  const credits = createCredits({ game: 'girderfall', made: 'Girderfall by Radley Sustaire, built with Claude. Every building and texture is made by code; the crashes are real recordings from freesound.org (CC0). Physics by Jolt Physics, drawn with three.js.', sounds: false });
   const reporter = createReporter({ game: 'girderfall', context: () => ({ build: BUILD, mode: app.mode, job: app.job?.level.id || null, sandbox: app.sandbox, spent: app.job?.kit.spent ?? 0, settings: app.save.settings, quality: view.quality, simMs: Math.round(app.simMs * 10) / 10, counts: app.counts || null, lag: lag.summary() }),
     // R6: the picture is drawn and copied in one go (reading the canvas later gave all-black pictures)
     capture: () => view.shot() });
@@ -119,14 +119,16 @@ async function boot() {
   function sounds(events, replay = false) {
     for (const e of events) {
       switch (e.type) {
+        case 'fire': audio.boom(0.8, camDist(e.at)); view.shake?.(0.2); break;
         case 'boom': audio.boom(e.kind === 'blast' ? 1.7 : e.kind === 'charge' ? 0.9 : 0.5, camDist(e.at)); break;
         case 'shatter': audio.glass(camDist(e.at), Math.min(1.4, (e.size[0] + e.size[2]) * e.size[1] / 8)); break;
         case 'break': if (e.m === 'steel') audio.clang(0.5, camDist(e.at)); else if (e.m === 'wood') audio.crack(0.6, camDist(e.at)); else audio.crumble(0.35, e.m, camDist(e.at)); break;
         case 'yield': case 'groan': audio.groan(e.power ?? 0.5, camDist(e.at)); break;
-        case 'burst': audio.crumble(1, 'concrete', camDist(e.at)); audio.thud(1, camDist(e.at)); break;
+        case 'burst': audio.slam(1, 'concrete', camDist(e.at)); audio.crumble(1, 'concrete', camDist(e.at)); break;
         case 'fracture': if (e.m === 'wood') audio.crack(0.9, camDist(e.at)); else audio.crumble(Math.min(1, 0.4 + e.size[0] * e.size[1] * e.size[2] * 0.2), e.m, camDist(e.at)); break;
         case 'crumble': if (!e.quiet) audio.crumble(0.3, e.m, camDist(e.at)); break;
-        case 'impact': if (e.m === 'steel' || e.m2 === 'steel') audio.clang(e.power, camDist(e.at)); else audio.thud(e.power, camDist(e.at)); break;
+        case 'impact': { const d = camDist(e.at), hard = m => m === 'brick' || m === 'concrete', a = hard(e.m), b = hard(e.m2); if (a || b) audio.slam(e.power, e.m === 'brick' || e.m2 === 'brick' ? 'brick' : 'concrete', d); else if (e.m === 'steel' || e.m2 === 'steel') audio.clang(e.power, d); else if (e.m === 'wood') audio.crack(e.power, d); else audio.thud(e.power, d); if ((a || b) && (e.m === 'steel' || e.m2 === 'steel') && e.power > 0.3) audio.clang(e.power * 0.6, d); break; }
+        case 'smash': audio.slam(Math.max(0.65, e.power), e.m, camDist(e.at)); audio.thud(1, camDist(e.at)); view.shake?.(e.power * 0.5); break;
         case 'dent': audio.clang(0.9, camDist(e.at)); break;
         case 'cut': audio.clang(1, camDist(e.at)); break;
         case 'ropeCut': if (e.why !== 'gone' && e.why !== 'lost') audio.snap(camDist(e.a)); break;
@@ -342,16 +344,22 @@ async function boot() {
     if (!d && s.kind === 'charge' && s.group) { d = list.find(x => x.group === s.group); if (d) s.id = d.id; }
     if (!d) return null;
     if (s.kind === 'charge') s.group = d.group;
-    return { kind: s.kind, id: s.id, data: d, count: s.kind === 'charge' && d.group ? list.filter(x => x.group === d.group).length : 1, aim: s.kind === 'crane' && app.aim?.id === s.id ? app.aim : null, power: POWERS[app.power], def: s.kind === 'vehicle' ? VEHICLES[d.kind] : null, view: s.view || null, viewName: VIEW_NAMES[s.view] || null };
+    return { kind: s.kind, id: s.id, data: d, count: s.kind === 'charge' && d.group ? list.filter(x => x.group === d.group).length : 1, aim: app.aim && (app.aim.kind || 'crane') === s.kind && app.aim.id === s.id ? app.aim : null, power: POWERS[app.power], def: s.kind === 'vehicle' ? VEHICLES[d.kind] : null, view: s.view || null, viewName: VIEW_NAMES[s.view] || null };
   };
-  const pick = (kind, id) => { stopHolds(); if (app.aim && !(kind === 'crane' && app.aim.id === id)) { app.aim = null; view.swingGhost(null); } app.sel = kind ? { kind, id } : null; if (kind === 'crane' && !app.aim) toast('Tap where the ball should hit, then press Swing'); view.chase(kind === 'vehicle' ? id : null); { const sd = selData(), list = viewsOf(sd), mode = list ? (list.includes(app.save.views?.[viewKey(sd)]) ? app.save.views[viewKey(sd)] : list[0]) : null; view.camView(list ? { kind, id, mode } : null); if (sd) app.sel.view = mode; } if (kind !== 'vehicle' && app.wasDriving) { app.wasDriving = false; view.frame(view.siteBounds(), {}); } if (kind === 'vehicle') { app.wasDriving = true; coach('drive'); } screens.ctx(selData()); screens.tools(); audio.tick(); };
+  const pick = (kind, id) => { stopHolds(); if (app.aim && !(kind === (app.aim.kind || 'crane') && app.aim.id === id)) { app.aim = null; view.swingGhost(null); } app.sel = kind ? { kind, id } : null; if (kind === 'crane' && !app.aim) toast('Tap where the ball should hit, then tap it again to swing'); view.chase(kind === 'vehicle' ? id : null); { const sd = selData(), list = viewsOf(sd), mode = list ? (list.includes(app.save.views?.[viewKey(sd)]) ? app.save.views[viewKey(sd)] : list[0]) : null; view.camView(list ? { kind, id, mode } : null); if (sd) app.sel.view = mode; } if (kind !== 'vehicle' && app.wasDriving) { app.wasDriving = false; view.frame(view.siteBounds(), {}); } if (kind === 'vehicle') { app.wasDriving = true; coach('drive'); if (VEHICLES[selData()?.data.kind]?.crane && !app.aim) toast('Tap where the ball should hit: it drives there and swings'); } screens.ctx(selData()); screens.tools(); audio.tick(); };
   function tap(x, y) {
     if (!canPlay()) return;
     audio.unlock();
     const hit = view.pick(x, y), J = app.job;
     if (!app.tool && hit?.kind === 'vehicle' && !J.result) { const v = view.extras.vehicles.find(x => x.piece === hit.piece); if (v) { pick('vehicle', v.id); return; } }
+    // R7: a ball is aimed with a tap; a second tap on the same spot sends it
+    if (!app.tool && hit && !J.result && (app.sel?.kind === 'crane' || (app.sel?.kind === 'vehicle' && VEHICLES[selData()?.data.kind]?.crane))) {
+      const A = app.aim, car = app.sel.kind === 'vehicle';
+      if (A && A.id === app.sel.id && Math.hypot(hit.at[0] - A.at[0], hit.at[1] - A.at[1], hit.at[2] - A.at[2]) < 2.5) { app.act(car ? 'vprimary' : 'swing'); return; }
+      if (car) aimBall(hit); else aimAt(hit);
+      return;
+    }
     if (!app.tool && app.sel?.kind === 'vehicle') return;             // (a stray tap never drops the machine you are driving: Leave does)
-    if (!app.tool && app.sel?.kind === 'crane' && hit && !J.result) { aimAt(hit); return; }
     if (!app.tool && !app.sel && hit?.piece) { const b = view.pieces.get(hit.piece)?.bid; if (b) screens.focusTag(b); }   // (R6b: a tap on a goal building shows its label)
     if (!app.tool) { if (app.sel) pick(null); return; }
     if (J.result) return;
@@ -365,6 +373,14 @@ async function boot() {
         if (!id) { J.kit.refund('rope'); audio.deny(); toast(`A rope reaches ${tools.rope.longest} m at most`); } else { audio.place(); app.tool = ''; pick('rope', id); coach('roped'); }
         screens.tools(); screens.money();
       });
+      return;
+    }
+    if (app.tool === 'cannon') {                                     // R7: fired from where the player is looking
+      const c = J.kit.take('cannon'); if (!c.ok) { audio.deny(); toast(c.why); return; }
+      const e = view.eye(), d = [e[0] - hit.at[0], e[1] - hit.at[1], e[2] - hit.at[2]], n = Math.hypot(...d) || 1, far = Math.max(4, Math.min(n - 3, 45));
+      if (app.sel) { app.sel = null; screens.ctx(null); }
+      J.acted = true; J.goes++; coach('armed');
+      send({ type: 'fire', at: hit.at, from: [hit.at[0] + d[0] / n * far, Math.max(1.2, hit.at[1] + d[1] / n * far), hit.at[2] + d[2] / n * far] }).then(ok => { if (!ok) { J.kit.refund('cannon'); audio.deny(); toast(app.why || 'It cannot fire from here'); } if (!J.kit.can('cannon').ok) app.tool = ''; screens.tools(); screens.money(); });
       return;
     }
     if (!hit.piece) { audio.deny(); toast('Stick it on a part of a building'); return; }
@@ -381,9 +397,17 @@ async function boot() {
   /** Aim the picked crane's ball at what was tapped: the path it will swing shows, the Swing button sends it. */
   function aimAt(hit, quiet = false) {
     const id = app.sel.id, def = view.craneDef(id); if (!def) return false;
-    const plan = swingPlan(def, hit.at, hit.normal, POWERS[app.power].power, T.gravity);
+    const plan = swingPlan(def, hit.at, hit.normal, POWERS[app.power].power, T.gravity * (T.ballFall ?? 1));
     if (!plan.ok) { if (!quiet) { audio.deny(); toast(plan.why); } return false; }
     app.aim = { id, at: hit.at, normal: hit.normal, plan }; view.swingGhost(plan, { ball: def.ball }); if (!quiet) audio.place(); screens.ctx(selData());
+    return true;
+  }
+  /** R7: the ball crane's target: it drives itself there and swings (Swing, or a second tap). */
+  function aimBall(hit) {
+    const s = selData(); if (!s?.def?.crane) return false;
+    if (!hit.piece) { audio.deny(); toast('Tap a part of a building'); return false; }
+    if (hit.at[1] > s.def.crane.height - 3) { audio.deny(); toast('Too high for this crane: aim lower'); return false; }
+    app.aim = { kind: 'vehicle', id: s.id, at: hit.at, normal: hit.normal }; view.target(hit.at, s.def.crane.ball); audio.place(); screens.ctx(selData());
     return true;
   }
   /** Several at once (a line across columns, a whole floor): one group, one fuse. Each is paid for only if it stuck. */
@@ -449,7 +473,7 @@ async function boot() {
   };
   /** Behind the title and the job list: a site turning slowly. */
   async function attract() {
-    const level = app.jobs.find(j => j.id === (app.save.last || 'office')) || app.jobs[2] || app.jobs[0];
+    const level = app.jobs.find(j => j.id === (app.save.last || 'glasstower')) || app.jobs[0];
     if (app.job?.level === level && !app.job.acted && !app.job.result) { view.cam.auto = 0.06; view.showGoals(false); return; }
     const J = app.job = { level, kit: createKit({ tools: null, budget: Infinity }, tools), loading: true, attract: true, craneRan: {}, rec: null };
     app.sandbox = null; app.sel = null; app.tool = '';
@@ -470,7 +494,7 @@ async function boot() {
       case 'act': audio.tick(); app.actShown = Number(data.n) || 1; screens.jobs(); return true;
       case 'jobs-back': audio.tick(); if (app.chapter != null && app.chapters.length > 1) { app.chapter = null; screens.jobs(); return true; } return app.go('title');
       case 'title': audio.tick(); windows.closeAll(); return app.go('title');
-      case 'sandbox': audio.unlock(); audio.tick(true); windows.closeAll(); return app.startJob(data.site || app.save.sandbox || app.jobs[2].id, { sandbox: true });
+      case 'sandbox': audio.unlock(); audio.tick(true); windows.closeAll(); return app.startJob(data.site || app.save.sandbox || 'office', { sandbox: true });
       case 'sites': return openSites(app);
       case 'board': audio.tick(); windows.find('menu')?.close(); return app.openBoard(data.job);
       case 'watch': audio.tick(); return watchOn();
@@ -527,7 +551,7 @@ async function boot() {
       case 'vprimary': {
         const s = selData(); if (s?.kind !== 'vehicle' || J.result) return false;
         if (!app.sandbox && J.kit.left() <= 0) { audio.deny(); toast('No money left to hire it'); return false; }
-        if (s.def.crane) { if (s.data.phase) return false; J.acted = true; send({ type: 'vact', id: s.id, action: 'swing', power: POWERS[app.power].power }).then(ok => { if (!ok) { audio.deny(); toast(app.why || 'It cannot swing from here'); } else audio.motor(true); }); return true; }
+        if (s.def.crane) { if (s.data.phase) return false; J.acted = true; send({ type: 'vact', id: s.id, action: 'swing', at: app.aim?.kind === 'vehicle' && app.aim.id === s.id ? app.aim.at : undefined, power: POWERS[app.power].power }).then(ok => { if (!ok) { audio.deny(); toast(app.why || 'It cannot swing from here'); } else audio.motor(true); }); return true; }
         if (s.def.bed) { send({ type: 'vact', id: s.id, action: 'load' }).then(n => { if (!n) { audio.deny(); toast(app.why || 'No rubble in front of the truck'); } else { audio.place(); toast(`${n} ${n === 1 ? 'piece' : 'pieces'} loaded`, 'good'); } }); return true; }
         return false;
       }
@@ -558,7 +582,7 @@ async function boot() {
     if (now - last < 1000 / cap - 3) { lag.skip(); return; }
     const raw = now - last, dt = Math.min(0.05, Math.max(0.001, raw / 1000));
     last = now;
-    lag.begin(now);
+    lag.begin(now); audio.tickPour(dt);
     input.frame(dt);
     const J = app.job;
     if (J && !J.loading) {
@@ -614,7 +638,7 @@ function eyeState() {
     windows: app.windows?.count() || 0, card: app.screens?.cardOpen() || false, fx: v?.counts(), draws: v?.stats.draws, tris: v?.stats.tris, sounds: { ...app.audio?.played }, audio: !!app.audio?.running,
     charges: ex.charges.map(c => ({ id: c.id, kind: c.kind, delay: c.delay, armed: c.armed, group: c.group, screen: v.project(c.at).map(Math.round) })),
     ropes: ex.ropes.map(r => ({ id: r.id, len: r1(r.len), tension: r.tension, winch: r.winch, placed: r.placed, crane: r.crane })),
-    aim: app.aim ? { at: app.aim.at.map(r1), speed: r1(app.aim.plan.speed) } : null, power: POWERS[app.power].id,
+    aim: app.aim ? { at: app.aim.at.map(r1), speed: r1(app.aim.plan?.speed || 0) } : null, power: POWERS[app.power].id,
     vehicles: (ex.vehicles || []).map(v => ({ id: v.id, kind: v.kind, at: v.at.map(r1), heading: Math.round(v.heading * 100) / 100, ran: r1(v.ran), busy: v.busy, load: v.load, head: v.head?.map(r1) || null, headKind: v.headKind, ext: r1(v.ext), elev: Math.round(v.elev * 100) / 100, phase: v.phase, screen: v_screen(v) })),
     cranes: ex.cranes.map(c => ({ id: c.id, phase: c.phase, swings: c.swings, ball: c.ball?.map(r1), radius: r1(c.radius || 0), angle: Math.round(c.angle * 100) / 100, ran: r1(c.ran), rope: r1(c.rope), dropped: c.dropped })),
     stars: Object.fromEntries(Object.entries(app.save?.jobs || {}).map(([k, r]) => [k, r.stars])),

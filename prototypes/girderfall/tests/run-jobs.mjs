@@ -1,4 +1,4 @@
-// Girderfall R7 — every test of tests/jobs.test.mjs, one process a job, a few at a time (they do not depend on each other),
+// Girderfall R7 — every test of tests/jobs-suite.mjs, one process a job, a few at a time (they do not depend on each other),
 // each with its own time limit, so a job that hangs is named instead of holding everything up. This is ONE suite: do not
 // run it beside a browser, Blender or another suite.
 //   node prototypes/girderfall/tests/run-jobs.mjs [--workers 8] [--limit 100] [job id ...]
@@ -15,7 +15,7 @@ const list = [...book.jobs.filter(j => !args.length || args.includes(j.id)).map(
 if (!args.length) list.push({ id: '(the rest)', only: '^(every job|money is|Good Neighbour: felling|sandbox site)' });
 const t0 = Date.now(), bad = []; let next = 0, passed = 0; const times = [];
 const one = async () => { while (next < list.length) {
-  const j = list[next++], t = Date.now(), p = spawn(process.execPath, ['--test-reporter=tap', '--test-name-pattern', j.only, join(here, 'jobs.test.mjs')], { stdio: ['ignore', 'pipe', 'pipe'] });
+  const j = list[next++], t = Date.now(), p = spawn(process.execPath, ['--test-reporter=tap', '--test-name-pattern', j.only, join(here, 'jobs-suite.mjs')], { stdio: ['ignore', 'pipe', 'pipe'] });
   let out = '', slow = false; p.stdout.on('data', d => { out += d; }); p.stderr.on('data', d => { out += d; });
   const timer = setTimeout(() => { slow = true; if (process.platform === 'win32') spawnSync('taskkill', ['/T', '/F', '/PID', String(p.pid)]); else p.kill('SIGKILL'); }, limit * 1000);
   const code = await new Promise(r => p.on('close', r)); clearTimeout(timer);

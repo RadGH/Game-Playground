@@ -64,7 +64,7 @@ A 3D demolition game with real physics. Owner request, rulings and the round pla
   | Downtown | *Twin Towers*, On Stilts, The Setbacks, The Slab, *Mind the Station*, Supertall | twin towers with a sky bridge, a tower on an open lobby, a wedding-cake tower, a slab block, a 60-storey supertall | (explosives: high-rises) |
   | Night Strip | Motel Row, The Casino, *Implosion*, *Mind the Boulevard*, Parking Tower, The Whole Strip | at night (a new look: moonlight, lit windows, neon), a motel and its sign, a casino, a hotel, a sign pylon, a parking tower | excavator, two on the strip |
 
-  Every job with a machine has a machine plan and an explosives-only plan, both tested (`tests/jobs.test.mjs`); a few
+  Every job with a machine has a machine plan and an explosives-only plan, both tested (`tests/jobs-suite.mjs`); a few
   machine plans set a charge or a cutter too where a machine can't reach (the Goliath's high cuts, the junction's tall
   piers). Budgets and star lines from both plans (`tools/tune-pars.mjs`), par times from both (`tools/tune-times.mjs`).
 - **No new machine this round:** the six chapters were laid out round the five machines and the tower crane (each
@@ -167,7 +167,7 @@ A 3D demolition game with real physics. Owner request, rulings and the round pla
 - **Two ways (R2, owner 2026-12-25: "add some equipment so you can still blow them up the regular way")**: every job with a
   machine on site carries charges / cutters / a blast too. `tests/solutions.mjs` has the machine plan (`MACHINE_SOLUTIONS`,
   the tower crane counts on Cold Store and Boiler House) and an explosives-only plan (`BLAST_SOLUTIONS`) for each;
-  `tests/jobs.test.mjs` plays both (the explosives plan never drives; two stars either way, three by one of them);
+  `tests/jobs-suite.mjs` plays both (the explosives plan never drives; two stars either way, three by one of them);
   `tools/tune-pars.mjs` sets the budget from the dearer plan, two stars within reach of both, three from the cheaper. The
   job card adds a line "Two ways to do it: drive the … in, or use the charges in the kit instead".
 - **The Customs House** (`dock-shed`, the id kept so saved stars stay): a steel frame of 5 × 2 bays, seven storeys, a stone band at each floor and a cornice, brick
@@ -268,7 +268,7 @@ Things worth knowing before changing the physics (each cost an hour):
 - `node --test prototypes/girderfall/tests/*.test.mjs` — 148 checks since R4 (tests/r4.test.mjs: the crane turns the screen's way, replays match the run, the packed replay, the board client; r3: judging waits for a fall, every tracked machine turns on the spot), about 8 min (every machine job is played both ways): `rules.test.mjs` (blueprints, joint maths,
   breaking up, goals / stars / kit, the save, the job data), `sim.test.mjs` (real Jolt: pushing never breaks a joint and
   hanging does; steel bends and stays bent, concrete snaps; a charge on brick and on steel; fuses; the cutter; glass; rope,
-  winch and cut; the crane; the same plan gives the same collapse; knobs are read), `jobs.test.mjs` (every job stands when
+  winch and cut; the crane; the same plan gives the same collapse; knobs are read), `jobs-suite.mjs` (every job stands when
   left alone with every part awake, idling never wins, a player's plan from `tests/solutions.mjs` finishes it, felling
   the tower on the house loses).
 - `node prototypes/girderfall/tests/r0-look.mjs [--phone | --desktop] [--only flow,windows,rope,crane,shots,frames]` — a real

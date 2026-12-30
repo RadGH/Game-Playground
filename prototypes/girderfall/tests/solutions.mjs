@@ -1,5 +1,5 @@
 // One way to finish every job, written the way a player would do it (which parts, which tools). The node test plays
-// each of them through the real physics (tests/jobs.test.mjs): every job can be finished, none by doing nothing.
+// each of them through the real physics (tests/jobs-suite.mjs): every job can be finished, none by doing nothing.
 import { VEHICLES_ON } from '../js/rules/vehicles.js';
 import { ACT2_PLAIN, ACT2_MACHINE, ACT2_BLAST } from './solutions-act2.mjs';      // R5: Act 2's plans
 const low = (h, y = 2) => h[1] < y;
@@ -144,7 +144,7 @@ export const MACHINE_SOLUTIONS = {
 };
 // R2 (owner: "add some equipment so you can still blow them up the regular way"): every job with a machine on its site
 // can also be won with charges, cutters and blasts only, no driving. Each of these is the explosives-only plan; the
-// tests play both ways (tests/jobs.test.mjs) and tools/tune-pars.mjs sets the star lines from both.
+// tests play both ways (tests/jobs-suite.mjs) and tools/tune-pars.mjs sets the star lines from both.
 export const BLAST_SOLUTIONS = {
   'dock-shed'(g) { g.placeMany('cutter', g.parts('customs', (pc, h) => pc.tag === 'column' && low(h, 3) && h[2] < 1)); towerFoot(g, 'clock', 2, -1); g.detonate(); },
   'dock-row'(g) { for (const b of ['a', 'b', 'c']) wallFeet(g, b, 6); g.detonate(); },

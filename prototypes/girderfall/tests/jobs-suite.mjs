@@ -1,13 +1,17 @@
 // Every Girderfall job, played through the real physics in node: it stands when left alone (nothing breaks under its
 // own weight, doing nothing never wins), a player's plan finishes it (tests/solutions.mjs), and felling a tower on the
-// building beside it loses. About half a minute.
-//   node --test prototypes/girderfall/tests/jobs.test.mjs
+// building beside it loses. 
+// Split over the files jobs-1..11.test.mjs (R7), which node --test runs side by side: each takes every eleventh job, the first
+// one also the checks at the bottom. One job: node tests/run-jobs.mjs <id>. Alone, this file is the whole suite.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { jobs, playJob, newSim, run, siteOf, tools, data } from './helpers.mjs';
 import { judge } from '../js/rules/goals.js';
 import { SOLUTIONS, BLAST_SOLUTIONS } from './solutions.mjs';
 import { VEHICLES_ON } from '../js/rules/vehicles.js';
+
+const [part, parts] = (globalThis.GF_JOBS_PART || process.env.GF_JOBS_PART || '1/1').split('/').map(Number);
+const once = part === 1 ? test : () => {};
 
 test('every job has a plan', () => { for (const j of jobs) assert.equal(typeof SOLUTIONS[j.id], 'function', j.id); });
 // R2 (owner): every job with a machine can also be won "the regular way", with explosives only
@@ -17,7 +21,7 @@ test('every job with a machine has an explosives-only plan and the kit for it', 
   for (const j of jobs.filter(twoWays)) { assert.equal(typeof BLAST_SOLUTIONS[j.id], 'function', j.id); assert.ok(['charge', 'cutter', 'blast'].some(t => j.tools[t] > 0), `${j.id}: explosives in the kit`); }
 });
 
-for (const job of jobs) {
+for (const job of jobs.filter((j, i) => i % parts === part - 1)) {
   test(`${job.name}: stands when left alone, and doing nothing does not win`, async () => {
     const sim = await newSim(); sim.load(siteOf(job)); sim.drain();
     run(sim, 2);
@@ -51,12 +55,12 @@ for (const job of jobs) {
   });
 }
 
-test('Good Neighbour: felling the tower towards the house wrecks it and loses the job', async () => {
+once('Good Neighbour: felling the tower towards the house wrecks it and loses the job', async () => {
   const job = jobs.find(j => j.id === 'neighbour');
   const r = await playJob(job, g => { for (const c of g.parts('tower', (pc, h) => pc.tag === 'column' && h[1] < 2 && h[0] > 0)) g.place('cutter', c); g.detonate(); });
   assert.equal(r.lost, true, `the house: ${Math.round(r.stats.house.standing * 100)}% standing`); assert.equal(r.won, false); assert.equal(r.stars, 0);
 });
-test('money is the limit: a job cannot be finished by placing more than its kit', async () => {
+once('money is the limit: a job cannot be finished by placing more than its kit', async () => {
   const job = jobs.find(j => j.id === 'chimney');
   await assert.rejects(playJob(job, g => { for (const b of g.parts('stack', (pc, h) => h[1] < 3).slice(0, 4)) g.place('charge', b); }), /cannot place charge/);
   assert.ok(job.tools.charge * tools.charge.price >= job.budget);
@@ -64,7 +68,7 @@ test('money is the limit: a job cannot be finished by placing more than its kit'
 
 // the sandbox's own sites (no goal): they stand when left alone too
 for (const site of data('levels.json').sandbox || []) {
-  test(`sandbox site ${site.name}: stands when left alone`, async () => {
+  once(`sandbox site ${site.name}: stands when left alone`, async () => {
     const sim = await newSim(); sim.load(siteOf(site)); sim.drain();
     run(sim, 2); assert.equal(sim.counts.awake, 0, 'asleep until touched');
     for (const pc of sim.state.pieces.values()) if (pc.kind === 'part') sim.wake(pc.id);

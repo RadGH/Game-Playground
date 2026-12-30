@@ -53,3 +53,25 @@ test('a rusty ship stands firm on her blocks, and breaks up when they are blown 
   const r = await playJob(job, g => { for (const c of g.parts('hull', (pc, h) => pc.tag === 'crib' && h[1] > 1.8)) g.place('charge', c); g.detonate(); }, { onSim: q => { sim = q; const step = q.step; q.step = (...a) => { const x = step(...a); q.peak = q.state.counts.breaks; return x; }; } });
   assert.equal(r.won, true); assert.equal(r.stars, 3, 'four charges are enough for three stars'); assert.ok(sim.peak > 120, `she breaks up (${sim.peak} joints)`);
 });
+
+// ---- R10 (owner 2026-12-30, Headframe with all its feet cut: "thing floats lol", "the ball on top also goes crazy and spins around")
+import { expandBuilding, gap } from '../js/rules/blueprint.js';
+test('nothing is tied to anything through the air', () => {
+  const bad = [];
+  for (const j of allJobs) for (const def of j.site.buildings) {
+    const b = expandBuilding(def);
+    for (const t of b.joints) { if (t.b < 0) continue; const p = b.parts[t.a], q = b.parts[t.b]; if (!p.rot && !q.rot) continue; const g = gap(p, q); if (g > 1.1) bad.push(`${j.id}/${b.id} ${p.tag}-${q.tag} ${g.toFixed(1)} m`); }
+  }
+  assert.deepEqual(bad, []);
+});
+for (const order of ['leg first', 'leg last', 'all at once']) test(`the headframe falls when its five feet are cut, ${order}`, async () => {
+  const job = { ...allJobs.find(j => j.id === 'mine-head'), budget: 1e6 }; let spin = 0, drop = 0;
+  await playJob(job, g => {
+    const S = g.sim.state, cols = g.parts('head', (pc, h) => pc.tag === 'column' && pc.storey === 0), leg = g.parts('head', pc => pc.tag === 'leg')[0], up = g.parts('head', (pc, h) => pc.tag === 'column' && pc.storey === 1);
+    const cutLeg = () => g.place('cutter', leg, [leg.home[0] + (8 - leg.home[1]) * 9 / 24, 8, 0]), cutCols = () => { for (const c of cols) g.place('cutter', c, [c.home[0], 1.5, c.home[2]]); };
+    if (order !== 'leg last') cutLeg(); else cutCols(); if (order !== 'all at once') { g.detonate(); run(g.sim, 5); } if (order === 'leg last') cutLeg(); else cutCols(); g.detonate();
+    let fast = 0; for (let i = 0; i < 180; i++) { g.sim.step(); let w = 0; for (const p of S.pieces.values()) if (p.tag === 'wheel') w = Math.max(w, p.body.GetAngularVelocity().Length()); if (w > 25) fast++; }
+    spin = fast; drop = Math.max(...up.filter(p => S.pieces.has(p.id)).map(p => g.sim.pieceAt(p.id).at[1] - p.home[1]));
+  }, { maxSeconds: 0.5 });
+  assert.ok(drop < -1.5, `the tower came down (${drop.toFixed(1)} m)`); assert.ok(spin < 20, `its wheels do not whip round (${spin} steps)`);
+});

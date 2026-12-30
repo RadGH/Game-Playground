@@ -7,6 +7,7 @@
 // shared/credits.json) with the made sounds under them for weight; while rubble keeps landing a rubble roar runs underneath
 // (audio.pour). The recordings load after the first tap; until then, or if one fails, the made sounds stand in.
 //   clip: file, at (s, where the hit starts in it), len (s), gain (brings them all to the same loudness)
+import { keepAudioAwake } from '../../../../shared/audio-wake.js';
 export const CLIPS = {
   collapse: [{ f: 'collapse-1', at: 0.05, len: 2.8, gain: 1.15 }, { f: 'collapse-2', at: 0.02, len: 3, gain: 1.3 }, { f: 'collapse-3', at: 0.02, len: 2.4, gain: 2.2 }],
   brick: [{ f: 'brick-2', at: 0.16, len: 2.4, gain: 0.8 }, { f: 'brick-1', at: 0.06, len: 2, gain: 0.8 }, { f: 'collapse-2', at: 0.02, len: 1.6, gain: 1.2 }],
@@ -40,11 +41,14 @@ export function createAudio({ volume = 'full' } = {}) {
   }
   // ---- the recordings
   const bufs = new Map(); let asked = false;
+  function pourBed() {
+    if (bufs.has(BED.f)) { const b = ctx.createBufferSource(), f = ctx.createBiquadFilter(); b.buffer = bufs.get(BED.f); b.loop = true; b.loopStart = BED.from; b.loopEnd = BED.to; b.playbackRate.value = 0.8; f.type = 'lowpass'; f.frequency.value = 5200; pourGain = ctx.createGain(); pourGain.gain.value = 0; b.connect(f); f.connect(pourGain); pourGain.connect(master); b.start(0, BED.from); }
+  }
   async function fetchClips() {
     if (asked || !ctx) return; asked = true;
     const names = new Set([BED.f, ...Object.values(CLIPS).flat().map(c => c.f)]);
     await Promise.all([...names].map(async n => { try { const r = await fetch(new URL(`../../audio/${n}.mp3`, import.meta.url)); if (!r.ok) return; const raw = await r.arrayBuffer(); bufs.set(n, await new Promise((ok, no) => { const p = ctx.decodeAudioData(raw, ok, no); p?.catch?.(() => {}); })); } catch { /* the made sound stands in */ } }));
-    if (bufs.has(BED.f)) { const b = ctx.createBufferSource(), f = ctx.createBiquadFilter(); b.buffer = bufs.get(BED.f); b.loop = true; b.loopStart = BED.from; b.loopEnd = BED.to; b.playbackRate.value = 0.8; f.type = 'lowpass'; f.frequency.value = 5200; pourGain = ctx.createGain(); pourGain.gain.value = 0; b.connect(f); f.connect(pourGain); pourGain.connect(master); b.start(0, BED.from); }
+    pourBed();
   }
   Object.defineProperty(audio, 'clips', { get: () => bufs.size });
   /** Play one of a kind of recording. false: not loaded (the made sound stands in) or too many at once. */
@@ -58,8 +62,15 @@ export function createAudio({ volume = 'full' } = {}) {
   }
 
   audio.unlock = () => { start(); fetchClips(); if (ctx && ctx.state !== 'running' && !hidden) ctx.resume().catch(() => {}); };
+  /** The phone killed the sound while we were away: a new context, the same recordings (they need not load again). */
+  audio.revive = () => {
+    if (!ctx) return; const old = ctx; ctx = null; master = comp = rumbleGain = wind = pourGain = motor = null; voices = 0;
+    try { old.close()?.catch?.(() => {}); } catch { /* already gone */ }
+    start(); if (ctx) pourBed();
+  };
   audio.setVolume = v => { level = LEVEL[v] ?? 1; if (master) master.gain.setTargetAtTime(level * 0.9, ctx.currentTime, 0.05); if (level > 0) audio.unlock(); };
-  audio.hush = h => { hidden = h; if (!ctx) return; if (h) ctx.suspend().catch(() => {}); else if (level > 0) ctx.resume().catch(() => {}); };
+  audio.hush = h => { hidden = h; };
+  audio.wake = keepAudioAwake({ context: () => ctx, wanted: () => level > 0, revive: () => audio.revive() });
 
   // ---- building blocks
   const far = dist => ({ delay: Math.min(1.2, dist / 340), gain: 1 / (1 + (dist / 45) ** 1.5), cut: 16000 / (1 + dist / 60) });

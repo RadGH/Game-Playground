@@ -90,9 +90,9 @@ export const ACT2_MACHINE = {
   },
   'mine-crusher'(g) { arm(g, 'digger', () => pick(g, 'crusher', (pc, h) => pc.tag === 'column' && low(h, 3)).sort(by(0)), { work: 1, rounds: 3 }); },
   'mine-pit'(g) {
+    arm(g, 'digger', () => pick(g, 'belt', (pc, h) => pc.tag === 'column' && pc.storey === 0), { head: 'shears', work: 0.5, until: () => goal(g, 'belt') });
     arm(g, 'digger', () => pick(g, 'head', (pc, h) => (pc.tag === 'column' && pc.storey === 0 && h[0] > -24) || pc.tag === 'leg'), { head: 'shears', work: 0.5, at: c => (c.tag === 'leg' ? [-33.6, 2, 10] : c.home), until: () => goal(g, 'head') });
     arm(g, 'digger', () => pick(g, 'bins', (pc, h) => pc.tag === 'column' && pc.storey === 0 && h[2] > 14), { head: 'shears', work: 0.5, until: () => goal(g, 'bins') });
-    arm(g, 'digger', () => pick(g, 'belt', (pc, h) => pc.tag === 'column' && pc.storey === 0), { head: 'shears', work: 0.5, until: () => goal(g, 'belt') });
     lanes(g, 'dozer', [[-56, 10, -36, 10], [-56, 12, -36, 12], [-56, 14, -36, 14]]);
     truckClear(g, 'truck', 'road', [-50, -4, 40, 2]);
   },

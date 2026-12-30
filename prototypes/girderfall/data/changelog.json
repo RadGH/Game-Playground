@@ -1,6 +1,16 @@
 {
   "entries": [
     {
+      "id": "2026-12-30-no-more-floating",
+      "date": "2026-12-30",
+      "title": "Towers that really fall",
+      "items": [
+        "Fixed: the headframe floated in the air after all its legs were cut. The big shipyard cranes had the same hidden anchor.",
+        "Fixed: the wheels on top of the headframe whipped round and flailed.",
+        "Sound comes back after you switch to another app and return. If it is quiet, tap once."
+      ]
+    },
+    {
       "id": "2026-12-30-ship-on-the-slip",
       "date": "2026-12-30",
       "title": "A real ship to wreck",

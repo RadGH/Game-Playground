@@ -202,14 +202,15 @@ const alongZ = b => ({ ...b, modules: b.modules.map(m => (m.kind === 'parts' ? {
 function headframe(id, name, x, z, { storeys = 8, height = 3, side = 3.4 } = {}) {
   const top = storeys * height, parts = [], R = 1.9;
   parts.push(P('steel', [x, top + 0.2, z], [side + 1.2, 0.4, side + 1.2], 'platform', { keep: 8 }));
+  // (solid rim pieces with a little room between them: thin light ones pushed each other round and flailed)
   for (const dz of [-0.8, 0.8]) for (let k = 0; k < 8; k++) {
     const a = k * Math.PI / 4 + Math.PI / 8, cx = x, cy = top + 0.4 + 0.3 + R;
-    parts.push(P('steel', [cx + Math.cos(a) * R * 0.92, cy + Math.sin(a) * R * 0.92, z + dz], [2 * R * Math.tan(Math.PI / 8) * 0.96, 0.24, 0.24], 'wheel', { rot: [0, 0, a + Math.PI / 2], keep: 2, light: 0.3 }));
+    parts.push(P('steel', [cx + Math.cos(a) * R * 0.92, cy + Math.sin(a) * R * 0.92, z + dz], [2 * R * Math.tan(Math.PI / 8) * 0.9, 0.36, 0.36], 'wheel', { rot: [0, 0, a + Math.PI / 2], keep: 2 }));
   }
   for (const dz of [-0.8, 0.8]) parts.push(P('steel', [x, top + 0.4 + (R + 0.2) / 2, z + dz], [0.3, R + 0.2, 0.3], 'axle', { keep: 3 }));
   // the back leg: an inclined strut from the ground behind the tower to its top corner
   const back = 9, bl = Math.hypot(back, top), ba = Math.atan2(back, top);
-  parts.push(P('steel', [x - side / 2 - back / 2, top / 2, z], [0.9, bl, 0.9], 'leg', { rot: [0, 0, -ba], keep: 4 }));
+  parts.push(P('steel', [x - side / 2 - back / 2, top / 2, z], [0.9, bl, 0.9], 'leg', { rot: [0, 0, -ba], keep: 4, light: 0.3 }));
   return { id, name, role: 'target', strength: 1.0, modules: [
     { kind: 'frame', at: [x - side / 2, z - side / 2], bays: [1, 1], bay: [side, side], storeys, height, columnWidth: 0.32, beamDepth: 0.26, beamWidth: 0.24, slab: 0.12, floor: 'steel', skin: null, dress: false },
     { kind: 'parts', parts },

@@ -247,6 +247,19 @@ const MODULES = {
   },
 };
 
+const turnOf = r => { const [x, y, z] = r || [0, 0, 0], cx = Math.cos(x), sx = Math.sin(x), cy = Math.cos(y), sy = Math.sin(y), cz = Math.cos(z), sz = Math.sin(z); return [[cy * cz + sy * sx * sz, sy * sx * cz - cy * sz, sy * cx], [cx * sz, cx * cz, -sx], [cy * sx * sz - sy * cz, sy * sz + cy * sx * cz, cy * cx]]; };   // (Ry Rx Rz, as the blueprint)
+const near = (p, M, x) => { const d = x.map((v, i) => v - p.at[i]), q = [0, 1, 2].map(k => { const l = M[0][k] * d[0] + M[1][k] * d[1] + M[2][k] * d[2], h = p.size[k] / 2; return Math.max(-h, Math.min(h, l)); }); return [0, 1, 2].map(i => p.at[i] + M[i][0] * q[0] + M[i][1] * q[1] + M[i][2] * q[2]); };
+/** The distance between two turned boxes (0 = they touch): closest points found by going back and forth. */
+export function gap(a, b) { const A = turnOf(a.rot), B = turnOf(b.rot); let x = a.at, y = b.at; for (let i = 0; i < 400; i++) { const y2 = near(b, B, x), x2 = near(a, A, y2), m = Math.hypot(...x2.map((v, k) => v - x[k])); x = x2; y = y2; if (m < 1e-6) break; } return Math.hypot(...x.map((v, k) => v - y[k])); }
+const slants = p => p.rot && Math.max(...p.size) > 3 && p.rot.some(v => Math.abs(v) > 0.01);
+
+/** Where a part stands on the ground: under its middle, or for a long slanted one at its low end (under the middle, a cut near
+ *  the foot left the top half anchored to the ground through the air: the floating headframe, R10). */
+function footOf(p) {
+  if (!slants(p)) return [p.at[0], 0, p.at[2]];
+  const M = turnOf(p.rot), d = p.size.indexOf(Math.max(...p.size)); if (Math.abs(M[1][d]) < 0.3) return [p.at[0], 0, p.at[2]];     // (lying down, only turned)
+  const k = (M[1][d] > 0 ? -1 : 1) * p.size[d] / 2; return [p.at[0] + M[0][d] * k, 0, p.at[2] + M[2][d] * k];
+}
 export function expandBuilding(def) {
   const parts = [], joints = [], panes = [], decor = [];
   const out = {
@@ -290,6 +303,9 @@ export function expandBuilding(def) {
     const axis = ov[0] <= ov[1] && ov[0] <= ov[2] ? 0 : ov[1] <= ov[2] ? 1 : 2;
     const o = ov.map(v => Math.max(v, 0)), area = o[(axis + 1) % 3] * o[(axis + 2) % 3];
     if (area < 0.012 || ov[axis] > 0.45) continue;                 // an edge or a corner only / boxes that sit inside each other
+    // (a long slanted part's bounding box reaches far past it: a back leg was tied to every storey of its tower through the air,
+    // and held it up with its feet cut off. No joint across a real gap; 1.1 m lets a chimney breast reach its roof. R10)
+    if ((slants(parts[a]) || slants(parts[b])) && gap(parts[a], parts[b]) > 1.1) continue;
     // (a turned part's bounding box is bigger than the part: its joints are no bigger than its own cross-section)
     const turned = p => { if (!p.rot) return Infinity; const s = [...p.size].sort((x, y) => x - y); return s[0] * s[1] * (p.tag === 'block' ? 0.6 : 1); };
     const tie = Math.min(parts[a].tie || Infinity, parts[b].tie || Infinity, turned(parts[a]), turned(parts[b]));          // (big plates and segments hold by their columns, not by their whole face)
@@ -307,7 +323,7 @@ export function expandBuilding(def) {
     if (count[j.a] >= A.keep && count[j.b] >= B.keep) continue;
     joints.push(j); count[j.a]++; count[j.b]++;
   }
-  parts.forEach((p, i) => { const bx = boxes[i]; if (bx.min[1] < 0.03) joints.push({ a: i, b: -1, at: [p.at[0], 0, p.at[2]], area: Math.max(0.02, (bx.max[0] - bx.min[0]) * (bx.max[2] - bx.min[2])), axis: 1, ground: true }); });
+  parts.forEach((p, i) => { const bx = boxes[i]; if (bx.min[1] < 0.03) joints.push({ a: i, b: -1, at: footOf(p), area: Math.max(0.02, (bx.max[0] - bx.min[0]) * (bx.max[2] - bx.min[2])), axis: 1, ground: true }); });
   const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
   for (const b of boxes) for (let d = 0; d < 3; d++) { min[d] = Math.min(min[d], b.min[d]); max[d] = Math.max(max[d], b.max[d]); }
   return { id: def.id, name: def.name || def.id, role: def.role || 'target', parts, joints, panes, decor, bounds: { min, max }, height: max[1] };

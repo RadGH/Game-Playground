@@ -30,6 +30,7 @@
 // across neighbouring pieces and start at the floor line.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { piecesOf } from './pieces.js';
 import { markPainted } from '../../shared/texfilter.js';   // O9: Crisp / Smooth texture setting
 
 const ROOT = new URL('../../', import.meta.url);                 // the playground folder
@@ -215,11 +216,7 @@ async function loadHouseKitFresh({ quality = 'medium', styles = null, atlas = nu
   const size = small ? A.size / 2 : A.size;
   const material = atlasMaterial(tex, size, A);
   // every piece the styles may ask for, loaded once
-  const want = new Set();
-  for (const f of Object.values(S.families)) if (f.ground) for (const id of [...f.ground, ...f.upper, f.door, f.plain, f.small]) { want.add('town:' + id); if (S.lowSwap[id]) want.add('town:' + S.lowSwap[id]); }
-  for (const id of ['overhang', 'banner-red', 'banner-green', 'wall-door', 'pillar-wood', 'pillar-stone']) want.add('town:' + id);   // (pillars: bridge newels)
-  for (const [k, v] of Object.entries(S.props)) if (!k.startsWith('_')) want.add(v[0] + ':' + v[1]);
-  want.add('survival:barrel');
+  const want = piecesOf(S);
   const P = {};
   await Promise.all([...want].map(async k => { const [kit, id] = k.split(':'); P[k] = await kitPiece(kit, id); }));
   const looks = {};

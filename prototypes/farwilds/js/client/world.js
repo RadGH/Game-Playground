@@ -10,6 +10,7 @@
 //   W.frame(dt)   draw (the camera is the game's)       W.placeAt(x, z)  the realm's walker (streaming centre) there
 import * as THREE from 'three';
 import { createRealmView } from '../../../../realmkit/js/view.js';
+import { createDeckSides } from '../../../../realmkit/js/decks.js';
 import { warmShaders } from '../../../../shared/shader-warm.js';
 import { realmBrief, START } from '../rules/bands.js';
 import { installLogDepth } from './logdepth.js';
@@ -17,14 +18,18 @@ import { installLogDepth } from './logdepth.js';
 installLogDepth();
 const IDLE = { move: [0, 0], lift: 0, look: [0, 0], zoom: 0, jump: false, walk: false, boost: false, dragPan: false };
 const STEP_UP = 0.6;
+const KIT_LIGHTS = { low: 2, high: 6 };     // the Spell Kit's pooled lights (spellkit.js QUALITY): in the scene from the first shader on (#350)
 
 export async function createWorld({ canvas, seed, D, quality = null, shadows = null, treeEdits = null, onStage = () => {}, onMapGo = () => {}, onMapClose = () => {} }) {
   // C1: the felled trees come from the hero's save (Tree Kit edits.toJSON(); Realm Kit draws their stumps and logs)
-  const view = await createRealmView({ canvas, seed, brief: realmBrief(D), quality, shadows, treeEdits, hero: false, travel: false, onStage, onMapGo, onMapClose });
+  const view = await createRealmView({ canvas, seed, brief: realmBrief(D), quality, shadows, treeEdits, standLights: (quality ? quality === 'low' : matchMedia('(pointer: coarse)').matches) ? KIT_LIGHTS.low : KIT_LIGHTS.high, hero: false, travel: false, nearAir: true, snowMatch: true, onStage, onMapGo, onMapClose });
   const { realm, scene, camera, renderer } = view;
   const town = realm.startTown?.();
   const start = town ? [town.x, town.z] : [START[0], START[1]];
-  const ground = (x, z) => realm.groundAt(x, z);
+  // R1 (reports 365, 366): a bridge is walked on its drawn boards (Realm Kit js/decks.js: the House Kit's own deck line,
+  // its hump, the ramps at its ends). A body that swims or wades in under the boards stays under them (createDeckSides).
+  const sides = createDeckSides({ decks: realm.decks, land: (x, z) => realm.groundAt(x, z), water: (x, z) => water(x, z), step: STEP_UP });
+  const ground = sides.ground;
   // F5 (phone fight frame): realm.waterAt works the water out from the land's shape on every call (a quarter of a phone
   // fight's frame went into it: every body's height, every move check, every mark); it is asked on a 0.5 m grid and kept
   // (the shore moves by at most 0.35 m; the ground itself is already kept on its 2 m lattice by the Realm Kit)
@@ -64,7 +69,7 @@ export async function createWorld({ canvas, seed, D, quality = null, shadows = n
       const dx = nx - tx, dz = nz - tz, d = Math.hypot(dx, dz), need = tr + r;
       if (d < need && d > 1e-4) { nx = tx + dx / d * need; nz = tz + dz / d * need; }
     }
-    const gy0 = ground(prev.x, prev.z);
+    const gy0 = sides.step(prev, prev, { hero: !monster }).feet;
     for (const b of extraBoxes.length ? [...view.towns.colliders(nx, nz, 2), ...extraBoxes.flatMap(fn => fn(nx, nz))] : view.towns.colliders(nx, nz, 2)) {
       if (b.under || b.y1 < gy0 + STEP_UP || b.y0 > gy0 + 1.7) continue;
       if (b.r) { const dx = nx - b.x, dz = nz - b.z, d = Math.hypot(dx, dz), need = b.r + r; if (d < need && d > 1e-4) { nx = b.x + dx / d * need; nz = b.z + dz / d * need; } continue; }
@@ -75,12 +80,17 @@ export async function createWorld({ canvas, seed, D, quality = null, shadows = n
       if (hx - Math.abs(lx) < hz - Math.abs(lz)) ox = Math.sign(lx || 1) * hx; else oz = Math.sign(lz || 1) * hz;
       nx = b.x + ox * c + oz * s; nz = b.z - ox * s + oz * c;
     }
-    const gy = ground(nx, nz), run = Math.hypot(nx - prev.x, nz - prev.z), rise = gy - gy0;
-    if (rise > STEP_UP && run > 0 && rise / run > 1.6) return { x: prev.x, z: prev.z, swim: false, blocked: true };
+    const stay = () => ({ x: prev.x, z: prev.z, swim: false, blocked: true });
+    const st = sides.step(prev, { x: nx, z: nz }, { hero: !monster });
+    if (st.stop) return stay();                       // no room between the bed and the boards (the bank end of a low bridge)
+    const gy = st.y, run = Math.hypot(nx - prev.x, nz - prev.z), rise = gy - gy0;
+    if (rise > STEP_UP && run > 0 && rise / run > 1.6) return stay();
     // F2: the hero on foot stops at a steeper face than this (a wall to climb); on a dune runner, much steeper
-    if (maxSlope != null && run > 0 && rise > 0.08 && rise / run > maxSlope) return { x: prev.x, z: prev.z, swim: false, blocked: true };
+    // (R1: the lip of a bridge's boards is a step, not a wall)
+    if (maxSlope != null && run > 0 && rise > (st.onDeck ? 0.35 : 0.08) && rise / run > maxSlope) return stay();
     const wy = water(nx, nz), depth = wy !== null ? wy - gy : 0;
-    if (monster && depth > 0.9) return { x: prev.x, z: prev.z, swim: false, blocked: true };
+    if (monster && depth > 0.9) return stay();
+    st.commit();
     return { x: nx, z: nz, swim: depth > 1.3, depth: Math.max(0, depth) };
   }
 
@@ -98,7 +108,7 @@ export async function createWorld({ canvas, seed, D, quality = null, shadows = n
     view.frame(dt, IDLE, { riding: true });
   }
   /** The walker stands where the hero is (the corner map's "you" and the ground's streaming follow it). */
-  function follow(x, z, yaw) { const W = view.ctl.walker; W.x = x; W.z = z; W.y = ground(x, z); W.yaw = yaw; }
+  function follow(x, z, yaw) { sides.follow(x, z); const W = view.ctl.walker; W.x = x; W.z = z; W.y = ground(x, z); W.yaw = yaw; }
 
   return { view, realm, ov, start, town, ground, water, standY, settle, placeAt, frame, follow, IDLE, coarse: view.coarse, quality: view.quality, addBoxes: fn => extraBoxes.push(fn) };
 }

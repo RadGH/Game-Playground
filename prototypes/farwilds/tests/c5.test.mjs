@@ -108,7 +108,8 @@ test('the travelling merchant: on a road in its ring, seeded per day; its goods 
 test('the computer HUD: every action-bar slot is a real binding, the keys the bar shows are the bindings', () => {
   const desk = src('../js/client/desk.js');
   const ids = [...desk.matchAll(/\{ id: '(\w+)', name:/g)].map(m => m[1]);
-  for (const id of ids) assert.ok(PLAY_KEYS.some(k => k.id === id), `${id} is bound`);
+  // R1: the big spell has its own slot; it is the Skill button held
+  for (const id of ids) assert.ok(PLAY_KEYS.some(k => k.id === (id === 'hold' ? 'skill' : id)), `${id} is bound`);
   // the bar reads the live bindings (keyName / padName), never a fixed letter
   assert.match(desk, /keysOf\(s\.id\)/);
   assert.doesNotMatch(desk, /title=/, 'no browser title tooltips');

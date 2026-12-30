@@ -125,6 +125,25 @@
         "sex": "female",
         "age": "middle"
       }
+    },
+    {
+      "id": "stable",
+      "name": "Stable master",
+      "kind": "stable",
+      "anchor": [
+        "lot:stable",
+        "id:stables",
+        "kind:stableyard",
+        "type:stable",
+        "type:animals",
+        "type:trough",
+        "type:stall"
+      ],
+      "body": {
+        "job": "groom",
+        "sex": "male",
+        "age": "middle"
+      }
     }
   ],
   "trainerSay": {

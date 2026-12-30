@@ -66,7 +66,11 @@
   },
   {
    "ok": true,
-   "what": "phone: the machine drove over the platform at ground level (now at 11, 7)"
+   "what": "phone: the machine drove over the platform at ground level (now at 17, 7)"
+  },
+  {
+   "ok": true,
+   "what": "phone: standing on the platform over the shaft, it does not fall"
   },
   {
    "ok": true,
@@ -142,7 +146,11 @@
   },
   {
    "ok": true,
-   "what": "desktop: the machine drove over the platform at ground level (now at 11, 7)"
+   "what": "desktop: the machine drove over the platform at ground level (now at 17, 7)"
+  },
+  {
+   "ok": true,
+   "what": "desktop: standing on the platform over the shaft, it does not fall"
   },
   {
    "ok": true,

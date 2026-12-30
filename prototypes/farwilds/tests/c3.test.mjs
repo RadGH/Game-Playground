@@ -26,12 +26,13 @@ const kit = {
   briefs: Object.fromEntries(['sunken-keep', 'glowroot-caverns', 'ashfang-lair', 'hoarfrost-barrow'].map(t => [t, json(`../../../dungeonkit/data/themes/${t}.json`)])),
 };
 
-test('shadows that read: an afternoon sun, less sky fill and more sun, the grass kept low round the hero and the camera', () => {
+test('shadows that read: an afternoon sun, less sky fill and more sun, shorter grass everywhere (R1 #353)', () => {
   assert.ok(D.sky.dayHour >= 14 && D.sky.dayHour <= 17, `an afternoon sun for longer shadows (${D.sky.dayHour})`);
   assert.equal(hourOf(D, 99999), D.sky.dayHour, 'always day: the sun held there');
   assert.ok(D.sky.light.sky < 1 && D.sky.light.sun > 1, 'less fill, more sun');
   for (const k of ['grassNearCam', 'grassNearScale', 'grassNearKeep', 'grassHeroRadius', 'grassHeroScale']) assert.ok(Number.isFinite(T[k]), k);
-  assert.ok(T.grassHeroScale < 0.6 && T.grassHeroRadius >= 1.5, 'the grass round the hero stays low');
+  // R1 (#353, owner: "the grass shrinking around me is immersion breaking"): no low ring; one shorter height everywhere
+  assert.equal(T.grassHeroRadius, 0, 'no low ring round the hero'); assert.ok(T.grassHeight < 0.85 && T.grassNearCam <= 4, 'shorter everywhere, thinned only at the lens');
   // the kits carry the switches the game uses (uniforms only: nothing recompiles when they change)
   const gc = src('../../../biomekit/js/groundcover.js');
   assert.ok(/setNear\(cam = null, hero = null\)/.test(gc) && /uGcNearHero/.test(gc), 'Biome Kit ground cover setNear');

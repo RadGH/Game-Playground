@@ -185,6 +185,26 @@ export function tame(D, fw, animal, now = Date.now()) {
   t.active = pet.id;
   return { ok: true, pet, animal: a };
 }
+// ------------------------------------------------------------------ the stable (#361: a horse early, but earned)
+/** The mount that comes when you call: the animal with you if it can be ridden, else the last one ridden, else any. */
+export function mountPet(D, fw) {
+  const t = travelState(fw), can = t.pets.filter(p => mountOf(D, p.kind));
+  return can.find(p => p.id === t.active) || can.find(p => p.id === t.rode) || can[0] || null;
+}
+/** Why the stable master will not teach you yet, or null. */
+export function stableRefusal(D, fw, char) {
+  const S = D.travel.stable, t = travelState(fw);
+  if (t.pets.some(p => p.id === 'pet-stable')) return 'You have your horse already.';
+  if ((char.level || 1) < S.level) return `Come back at level ${S.level}.`;
+  if ((char.gold || 0) < S.gold) return `You need ${S.gold} gold.`;
+  return null;
+}
+export function buyHorse(D, fw, char, now = Date.now()) {
+  const why = stableRefusal(D, fw, char); if (why) return { ok: false, why };
+  const S = D.travel.stable, t = travelState(fw), pet = { id: 'pet-stable', kind: S.kind, name: S.name, at: now };
+  char.gold -= S.gold; t.pets.push(pet); t.rode = pet.id; if (!t.active) t.active = pet.id;
+  return { ok: true, pet };
+}
 /** Food a beaten monster drops, or null: meat from beasts, marrowbones from anything past the second ring. */
 export function foodDrop(D, rng, { family = '', ringIndex = 0 } = {}) {
   for (const [id, F] of Object.entries(D.travel.foods)) {
@@ -275,20 +295,22 @@ export function climbStep(M, st, dt, { ground, up, stats, x, z }) {
 
 // ------------------------------------------------------------------ updrafts over cliffs
 /** The rising air of one square, or null: at the foot of a cliff `cliffDrop` m high (seeded, same world same air). */
-export function updraftAt(D, seed, i, j, ground) {
+export function updraftAt(D, seed, i, j, ground) { const g = updraftScan(D, seed, i, j, ground); for (;;) { const r = g.next(); if (r.done) return r.value; } }
+/** The same look in slices (a generator: 9 ground heights a step, 2-3 ms), so a page never does a whole square in one frame. */
+export function* updraftScan(D, seed, i, j, ground) {
   const M = D.travel.move, C = M.updraftCell;
   if (hash01(seed, i, j, 501) > M.updraftChance) return null;
   const x = (i + 0.5) * C, z = (j + 0.5) * C;
   // the steepest drop over 14 m found on a 5 × 5 grid across the square, among 8 directions: the air rises along that face
   let best = null;
-  for (let gi = 0; gi < 5; gi++) for (let gj = 0; gj < 5; gj++) {
+  for (let gi = 0; gi < 5; gi++) { for (let gj = 0; gj < 5; gj++) { if (gi || gj) yield;
     const px = x + (gi - 2) * C / 5, pz = z + (gj - 2) * C / 5, top = ground(px, pz);
     for (let k = 0; k < 8; k++) {
       const a = k * Math.PI / 4, ox = Math.cos(a), oz = Math.sin(a);
       const drop = top - ground(px + ox * 14, pz + oz * 14);
       if (drop >= M.cliffDrop && (!best || drop > best.drop)) best = { x: px + ox * 10, z: pz + oz * 10, drop, top };
     }
-  }
+  } }
   if (!best) return null;
   return { id: `air-${i}-${j}`, x: best.x, z: best.z, r: M.updraftRadius, top: best.top + M.updraftTop, low: ground(best.x, best.z) };
 }
@@ -301,6 +323,31 @@ export function updraftsNear(D, seed, x, z, r, ground, cache = null) {
     if (u) out.push(u);
   }
   return out;
+}
+/**
+ * Rising air round a moving hero, a slice at a time (reports #350 / #351: every new square looked at in one step took
+ * 350-860 ms). near(x, z, r) → the columns known so far, the closest squares looked at first; one slice of work a call.
+ */
+export function createUpdrafts(D, seed, ground) {
+  const C = D.travel.move.updraftCell, known = new Map(); let job = null, jobKey = '', list = [], at = null, fresh = true;
+  return {
+    get pending() { return !!job; },
+    near(x, z, r) {
+      const here = `${Math.floor(x / C)},${Math.floor(z / C)},${r}`;
+      if (job) { const s = job.next(); if (s.done) { known.set(jobKey, s.value); job = null; fresh = true; } }
+      if (here === at && !fresh) return list;
+      at = here; fresh = false; list = [];
+      if (known.size > 4000) known.clear();
+      let next = null, nd = Infinity;
+      for (let i = Math.floor((x - r) / C); i <= Math.floor((x + r) / C); i++) for (let j = Math.floor((z - r) / C); j <= Math.floor((z + r) / C); j++) {
+        const u = known.get(`${i},${j}`);
+        if (u) list.push(u);
+        else if (u === undefined) { const d = Math.hypot((i + 0.5) * C - x, (j + 0.5) * C - z); if (d < nd) { nd = d; next = [i, j]; } }
+      }
+      if (next && !job) { jobKey = `${next[0]},${next[1]}`; job = updraftScan(D, seed, next[0], next[1], ground); }
+      return list;
+    },
+  };
 }
 /** The lift (m/s) at a point: inside a column of rising air below its top. */
 export function liftAt(D, drafts, x, y, z) {

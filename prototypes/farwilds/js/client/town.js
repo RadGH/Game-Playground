@@ -196,7 +196,7 @@ export async function createTownSystem(app, { W, P }) {
   const near = (p, x, z) => Math.hypot(p.x - x, p.z - z);
   function findReach(x, z) {
     let best = null, bd = D.towns.useMetres;
-    for (const p of posts) { const d = near(p, x, z); if (d < bd) { bd = d; best = { kind: p.kind, post: p, label: p.kind === 'trainer' ? `Talk: ${p.name}` : p.kind === 'board' ? 'Bounty board' : p.kind === 'inn' ? 'Rest at the inn' : p.kind === 'smith' ? 'The smith: forge, sell' : p.kind === 'store' ? 'The general store' : `Talk: ${p.name}` }; } }
+    for (const p of posts) { const d = near(p, x, z); if (d < bd) { bd = d; best = { kind: p.kind, post: p, label: p.kind === 'trainer' ? `Talk: ${p.name}` : p.kind === 'board' ? 'Bounty board' : p.kind === 'inn' ? 'Rest at the inn' : p.kind === 'smith' ? 'The smith: forge, sell' : p.kind === 'store' ? 'The general store' : p.kind === 'stable' ? 'The stable' : `Talk: ${p.name}` }; } }
     const n = nearestStone(stones, x, z);
     if (n && n.d < D.wilds.waystones.useMetres && (!best || n.d < bd)) { best = { kind: 'waystone', stone: n.stone, label: fw.lit.includes(n.stone.id) ? 'Waystone' : 'Light the waystone' }; bd = n.d; }
     // F2: feeding, riding, boats, artifacts (js/client/travel.js); riding or sailing, its own word wins
@@ -209,7 +209,10 @@ export async function createTownSystem(app, { W, P }) {
     if (folk) for (const f of folk.list) { const d = Math.hypot(f.x - x, f.z - z); if (d < D.talk.talkMetres && (!best || d < bd - 0.4)) { best = { kind: 'folk', folk: f, d, label: `Talk: ${f.name}`, run: () => talkFolk(f) }; bd = d; } }
     // C4: a fallen star's stone (js/client/events.js)
     const er = app.events?.reach(x, z);
-    if (er && (!best || er.d < bd)) best = er;
+    if (er && (!best || er.d < bd)) { best = er; bd = er.d; }
+    // #362: your own base: its beacon, stations, pens, bed and portal (js/client/base.js)
+    const br = app.base?.reach(x, z);
+    if (br && (!best || br.d < bd)) best = br;
     return best;
   }
 

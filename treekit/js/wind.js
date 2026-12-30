@@ -164,7 +164,7 @@ function gustAt(x, z, s, t) {
 export const WIND_GLSL = /* glsl */`
 uniform vec4 uWind;      // dirX, dirZ, strength, gustiness
 uniform vec4 uWindWave;  // wave length m, wave speed m/s, clock s, 1
-uniform vec4 uTreeSnow;  // snow cover 0..1, wetness 0..1 (js/weather-fx.js), dry leaves 0..1 (drought), -
+uniform vec4 uTreeSnow;  // snow cover 0..1, wetness 0..1 (js/weather-fx.js), dry leaves 0..1 (drought), w: 1 = snow covers as much as the ground's (0: the light dusting)
 #define TK_WIND
 float owGustAt(vec2 xz) {
   vec2 d = uWind.xy;
@@ -240,9 +240,12 @@ const SNOW_VERTEX = /* glsl */`
     vTkSnowUp = normalize(mat3(owS) * objectNormal).y;
   }`;
 /** Upward faces turn white with uTreeSnow, keeping the picture's light and dark (a snowy leaf, not a white card). */
+// (the 0.04-0.5 curve is the ground's own: Realm Kit groundmat.js snowLie is white by 45% cover)
 const SNOW_FRAGMENT = /* glsl */`
   {
     float tkSnow = uTreeSnow.x * smoothstep(0.3, 0.78, vTkSnowUp + 0.2 * (uTreeSnow.x - 0.5));
+    // (Far Wilds 367, 2026-12-29: white ground under green trees) w: deep snow lies on every face that looks up at all
+    tkSnow = max(tkSnow, uTreeSnow.w * smoothstep(0.04, 0.5, uTreeSnow.x) * (0.3 + 0.62 * smoothstep(-0.45, 0.35, vTkSnowUp)));
     float tkLum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.9, 0.97) * (0.72 + tkLum * 0.9), tkSnow);
     // wet bark and leaves (2026-11-30, the ONE weather): a little darker while it rains, drying after it stops

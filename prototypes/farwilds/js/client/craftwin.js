@@ -88,6 +88,14 @@ export function openMaterials(app) {
 }
 
 // ------------------------------------------------------------------ a crafting station
+/** #357: can this hero wear what a recipe makes? → { ok, why } or null (potions, travel gear) */
+function wearOf(app, r) {
+  if (!r?.base) return null;
+  const s = sampleOf(app, r.base); if (!s.it) return null;
+  try { const w = canWear(app.rules, app.char, s.it, { slot: slotFor(s.it, app.char) }); return { ok: !!w.ok, why: w.why || '' }; } catch { return null; }
+}
+const wearTag = w => (w ? `<span class="fw-wear${w.ok ? '' : ' fw-no'}">${icon(w.ok ? 'check' : 'lock', 13)} ${w.ok ? 'You can wear it' : 'Your class can’t wear it'}</span>` : '');
+
 export function openStation(app, station, town) {
   const st = { group: null, recipe: null, tier: null, made: null };
   const S = app.D.crafting.stations[station];
@@ -103,9 +111,10 @@ export function openStation(app, station, town) {
       const has = t => KINDS.some(k => (gatherState(fw).mats[matId(k, t)] || 0) > 0);
       if (st.tier == null) { st.tier = 0; for (let t = TIERS - 1; t >= 0; t--) if (has(t)) { st.tier = t; break; } }
       const tiers = Array.from({ length: TIERS }, (_, t) => `<button type="button" aria-pressed="${st.tier === t}" data-tier="${t}" class="${has(t) ? '' : 'fw-none'}"><b>${esc(tierName(app, t))}</b><small>${esc(ringName(app, t))}</small></button>`).join('');
-      const list = G.list.map(r => {
+      const wears = G.list.map(r => wearOf(app, r)), someNot = wears.some(w => w && !w.ok), only = someNot && !!app.store.get('farwilds.craftMine');
+      const list = G.list.filter((r, i) => !only || !wears[i] || wears[i].ok).map(r => {
         const why = craftRefusal(rules, D, char, r.id, st.tier, stations);
-        return `<button type="button" class="fw-recipe${st.recipe === r.id ? ' fw-sel' : ''}${why ? ' fw-cant' : ''}" data-recipe="${esc(r.id)}">${recipePic(app, r, 40)}<div><b>${esc(recipeTitle(app, r))}</b><span class="fw-costs">${Object.entries(r.cost).map(([k, n]) => chip(app, k, st.tier, n)).join('')}</span></div></button>`;
+        return `<button type="button" class="fw-recipe${st.recipe === r.id ? ' fw-sel' : ''}${why ? ' fw-cant' : ''}" data-recipe="${esc(r.id)}">${recipePic(app, r, 40)}<div><b>${esc(recipeTitle(app, r))}</b>${wearTag(wearOf(app, r))}<span class="fw-costs">${Object.entries(r.cost).map(([k, n]) => chip(app, k, st.tier, n)).join('')}</span></div></button>`;
       }).join('');
       let card = '<p class="fw-dim fw-bag-hint">Pick something to make.</p>';
       const r = st.recipe && recipeOf(D, st.recipe);
@@ -114,9 +123,8 @@ export function openStation(app, station, town) {
         let what = '';
         if (r.base) {
           const sk0 = craftSkill(D, fw, station), lv = Math.min(tierBands(D, D.T)[st.tier][1], craftLevel(D, D.T, st.tier, char.level) + skillBonus(D, sk0.level).ilvl), w = rarityWeights(D, st.tier, sk0.level), tot = Object.values(w).reduce((s, v) => s + v, 0);
-          const s = sampleOf(app, r.base); let wearNote = '';
-          try { const ok = s.it && canWear(rules, char, s.it, { slot: slotFor(s.it, char) }).ok; wearNote = ok ? 'Your class can wear it.' : 'Your class cannot wear this kind.'; } catch { wearNote = ''; }
-          what = `<ul class="fw-rows"><li><span>Item level</span><b>${fmt(lv)}</b></li><li><span>Rarity</span><b>${Object.entries(w).map(([k, v]) => `${RARITY_NAME[k]} ${pct(v / tot)}`).join(' · ')}</b></li></ul><p class="fw-dim">${esc(wearNote)} ${esc(tierName(app, st.tier))} materials make item levels ${esc(levelBand(app, st.tier))}.</p>`;
+          const wr = wearOf(app, r), wearNote = wr ? `<p class="fw-wearnote${wr.ok ? '' : ' fw-no'}">${icon(wr.ok ? 'check' : 'lock', 15)} ${wr.ok ? 'Your class can wear it.' : 'Your class can’t wear this kind. You could still make it to sell.'}</p>` : '';
+          what = `${wearNote}<ul class="fw-rows"><li><span>Item level</span><b>${fmt(lv)}</b></li><li><span>Rarity</span><b>${Object.entries(w).map(([k, v]) => `${RARITY_NAME[k]} ${pct(v / tot)}`).join(' · ')}</b></li></ul><p class="fw-dim">${esc(tierName(app, st.tier))} materials make item levels ${esc(levelBand(app, st.tier))}.</p>`;
         } else if (r.potion) {
           const p = potionOf(D, potionId(r.potion, st.tier));
           const fx = p.heals ? `Gives back ${pct(p.amount + p.perTier * p.tier)} of your ${p.heals === 'hp' ? 'health' : 'mana'} at once.` : `You move ${pct(p.speed + p.perTier * p.tier)} faster for ${fmt(p.seconds + p.secondsPerTier * p.tier)} seconds.`;
@@ -135,7 +143,9 @@ export function openStation(app, station, town) {
         ${(() => { const k = craftSkill(D, fw, station); return `<p class="fw-skillline">${icon(S.icon, 16)} <b>${esc(k.name)} ${fmt(k.level)}</b> <span class="fw-dim">${esc(skillWords(app, k.level, station))}</span></p>`; })()}
         <section><h3 class="fw-h">Materials <span class="fw-dim">${fmt(char.gold || 0)} gold</span></h3><div class="fw-seg fw-tiers">${tiers}</div></section>
         ${groups.length > 1 ? `<div class="fw-seg fw-groups">${groups.map(g => `<button type="button" aria-pressed="${g.group === G.group}" data-group="${g.group}">${esc(g.name)}</button>`).join('')}</div>` : ''}
-        <div class="fw-craftgrid"><div class="fw-recipes">${list}</div><section class="fw-pick" data-pick>${card}</section></div></div>`;
+        ${someNot ? `<label class="fw-onlymine"><input type="checkbox" data-mine ${only ? 'checked' : ''}> Only what I can wear</label>` : ''}
+        <div class="fw-craftgrid"><div class="fw-recipes">${list || '<p class="fw-dim">Nothing your class can wear in this group.</p>'}</div><section class="fw-pick" data-pick>${card}</section></div></div>`;
+      body.onchange = e => { if (e.target.dataset.mine != null) { app.store.set('farwilds.craftMine', e.target.checked); app.windows.find('station')?.render(); } };
       body.onclick = e => {
         const b = e.target.closest('button'); if (!b) return;
         if (b.dataset.tier) { st.tier = Number(b.dataset.tier); st.made = null; }
@@ -334,7 +344,7 @@ export function openSpellcraft(app, town) {
     id: 'spellcraft', title: 'Shape a spell', size: 'wide', cls: 'fw-spellwin',
     render(body) {
       const { rules } = app, char = app.char, tower = !!app.homestead?.towerOpen?.();
-      const C = choices(D, { tower }), r = st.recipe = cleanRecipe(D, st.recipe), N = numbersOf(rules, D, r);
+      const C = choices(D, { tower }), r = st.recipe = cleanRecipe(D, st.recipe), N = numbersOf(rules, D, r, char);
       const why = spellRefusal(rules, D, char, { ...r, tower }, { place: app.town?.place?.() });
       const L = effectiveLoadout(rules, D, char), ids = SLOT_IDS(D);
       const slots = ids.map((id, k) => { const x = list[k]; const on = L.tap === id ? 'Skill tap' : L.hold === id ? 'Skill hold' : ''; return `<button type="button" class="fw-sslot${st.slot === k ? ' fw-sel' : ''}" data-slot="${k}">${icon('spark', 22)}<div><b>${esc(x ? (x.name || autoName(D, x)) : 'Empty')}</b><small>${esc(x ? `${D.spellcraft.deliveries[x.delivery].name} · ${D.spellcraft.elements[x.element].name}${on ? ` · on ${on}` : ''}` : `Slot ${k + 1}`)}</small></div></button>`; }).join('');
@@ -353,7 +363,7 @@ export function openSpellcraft(app, town) {
           <label class="fw-field"><span>Name</span><input type="text" maxlength="22" value="${esc(r.name || '')}" placeholder="${esc(autoName(D, r))}" data-f="sname" autocomplete="off"></label>
         </div>
         <article class="fw-card fw-spellcard" data-pick><header><i class="fw-rpic fw-el-${r.element}">${icon('spark', 30)}</i><div><h3>${esc(N.name)}</h3><p>${esc(del.name)} · ${esc(D.spellcraft.elements[r.element].name)} · ${esc(D.spellcraft.sizes[r.size].name)} · ${esc(effect.name)}</p></div></header>
-          <ul class="fw-rows"><li><span>Damage</span><b>${pct(N.mult)} of your spell power</b></li><li><span>Mana</span><b>${fmt(N.mp)}</b></li><li><span>Wait</span><b>${fmt(N.cooldown, { decimals: 1 })} s</b></li>${N.size ? `<li><span>Size</span><b>${fmt(N.size, { decimals: 1 })} m</b></li>` : ''}${N.range ? `<li><span>Reach</span><b>${fmt(N.range)} m</b></li>` : ''}<li><span>Grows with</span><b>your level, in every class</b></li></ul>
+          <ul class="fw-rows"><li><span>Damage</span><b>${pct(N.mult)} of your spell power</b></li><li><span>Mana</span><b>${fmt(N.mp)}</b></li><li><span>Cast time</span><b>${N.row.cast ? `${fmt(N.row.cast, { decimals: 2 })} s` : 'at once'}</b></li>${N.cooldown > 1 ? `<li><span>Wait</span><b>${fmt(N.cooldown, { decimals: 1 })} s</b></li>` : ''}${N.size ? `<li><span>Size</span><b>${fmt(N.size, { decimals: 1 })} m</b></li>` : ''}${N.range ? `<li><span>Reach</span><b>${fmt(N.range)} m</b></li>` : ''}<li><span>Grows with</span><b>your level, in every class</b></li></ul>
           <p class="fw-dim">Drawn by the Spell Kit from these parts: ${esc(del.name.toLowerCase())}, ${esc(D.spellcraft.elements[r.element].name.toLowerCase())}, ${esc(D.spellcraft.sizes[r.size].name.toLowerCase())}, ${esc(effect.name.toLowerCase())}, ${esc(D.spellcraft.flourishes[r.flourish].toLowerCase())} flourish.</p>
           <footer class="fw-card-foot">
             <button type="button" class="uk-btn fw-main" data-make ${why ? 'disabled' : ''}>${icon('spark', 18)} Shape it into slot ${st.slot + 1} (${fmt(goldOf(D, char))} gold)</button>

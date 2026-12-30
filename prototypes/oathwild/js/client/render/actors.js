@@ -548,6 +548,8 @@ export function createActors(view, { rules, art, quality = 'medium', maxTabards 
         if (a.fade <= 0) { a.dispose(); corpses.splice(i, 1); }
       }
     },
+    /** People whose body is still being dressed (a loading screen waits for this to reach 0). */
+    get dressing() { let n = 0; for (const a of actors.values()) if (a.tabardPending) n++; return n; },
     stats: () => { let near = 0, far = 0; for (const a of actors.values()) if (a.body?.isTabard && !a.isMe) { if (a.body.lodLevel === 'near') near++; else far++; } return { actors: actors.size, tabards: tabardsLive, loading, queued: queue.length, near, far }; },
     tune,   // P3b: live near budget + shadow share (perf tests)
   };

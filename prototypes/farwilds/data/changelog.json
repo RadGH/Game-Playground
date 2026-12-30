@@ -1,6 +1,34 @@
 {
   "entries": [
     {
+      "id": "2026-12-29-your-reports",
+      "date": "2026-12-29",
+      "title": "A base of your own, a horse, a Jump button, and spells that go where you aim them",
+      "items": [
+        "A place of your own: set down a beacon stone in the wilds (Menu, Your base) and build round it. There are 39 pieces: a tent, hut, cottage or great hall you can walk into, beds, tables, a hearth, lamps, crafting stations and pens.",
+        "Town portal: press T, click the right stick or tap Home to go to your base, or to Hearthstead if you have none. The portal waits there to take you back to where you were.",
+        "Keep sheep, goats, pigs, cows and hens at your base. Feed them herbs and they have young, even while you are away. Sell them, or take hides.",
+        "The stable master in town sells you a horse from level 4 for 80 gold. It is yours for good: call it with the Mount button (G on a keyboard) wherever you are.",
+        "Jump has its own button now (Space). Dodge moved to Shift.",
+        "Spells are held back by their mana and how long they take to cast; only the Ultimate and a few special ones still have a wait. You can walk while you cast, a bar shows how far along you are, and hitting things gives mana back. If you are short of mana, the game says so.",
+        "A spell you aim lands exactly where you placed it, even if you walk or move the mouse while casting.",
+        "The Ultimate always goes off, also with no monsters near and while you walk.",
+        "The game no longer freezes for seconds at your first spells.",
+        "On a computer the action bar shows what each spell costs, and a clock on the ones you have to wait for.",
+        "Crafting tells you if your class can wear each item, and Only what I can wear hides the rest.",
+        "You can tip the view up to look at the sky.",
+        "The grass no longer shrinks around you. It parts where you walk.",
+        "Bridges hold you up: you walk over them instead of through them, and wooden bridges have a ramp at each end.",
+        "The big bare circle round towns is gone: grass and trees grow right up to the houses.",
+        "Trees no longer change colour in a line in the distance: near and far fade into the same haze.",
+        "When it snows, the grass, bushes and trees turn white along with the ground.",
+        "Felled trees are solid where you cut them, with rings in the wood.",
+        "The inn's door sits in a proper wall and frame again.",
+        "Dust storms look like wind now, not brown snow.",
+        "On a phone, the tap that opens a window can no longer press a button inside it, and messages are no longer cut off."
+      ]
+    },
+    {
       "id": "2026-12-28-towns-people-desktop",
       "date": "2026-12-28",
       "title": "Real towns, people with names, a travelling merchant, and a proper computer layout",

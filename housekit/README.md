@@ -1557,6 +1557,8 @@ it). `?mode=bridges&bspan=30&btier=highway&bfocus=wide-road`. Pictures: `shots/b
 
 ## History
 
+- **2026-12-29 (Far Wilds R1, #343 + #366)** — `js/pieces.js` lists every wall piece a building family can ask for (the wide-doorway wall was never loaded, so inns, stables, mills, breweries and theatres had a door with no wall round it; `tests/doors.test.mjs`). Raised bridge ends can carry a ramp down to the bank (slope 0.3), switched on by the realm's `bridgeRamps`.
+
 - **2026-12-28** — Far Wilds C5: growing presets `stockade-fort` and `guild-town` (every hall from tier 1, stable lot ids), pieces `training-dummy`, `weapon-rack`, `archery-target`, `merchant-wagon` (`js/fort-pieces.js`), hall signs `weaponsmaster` / `arcanist` / `shrine`, ring cultures `redrock`, `highland`, `saltpan`, `ashen`, `gloam` (+ `landmarkStyles`), `planSettlement({ culture })` and `cultureStyles`; `tests/fort-town.test.mjs`.
 - **2026-12-25** — Cairnhollow R4a: siege pieces `battering-ram` and `ballista`.
 - **2026-12-25** — Cairnhollow: a water mill wheel — `water-wheel` (frame, bearings, flume) and `water-wheel-rotor` (the turning wheel, `WHEEL` numbers shared), camp pieces, colliders = drawn.

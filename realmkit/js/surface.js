@@ -19,6 +19,7 @@
 import { loadJSON, PROVINCES, bandBiome } from './provinces.js';
 import { makeNoise, subSeed, smooth, clamp } from './noise.js';
 import { oasisShore } from './water.js';
+import { CLEAR } from './towngrounds.js';
 import { stillIndex } from './waterlook.js';
 /** H5: player road surfaces the ground shader paints per pixel (js/groundmat.js setEdits; meta.surface of a road edit). */
 export const PAINTED_SURFACES = new Set(['dirt', 'gravel', 'paved']);
@@ -197,9 +198,9 @@ export function createSurface(realm) {
     const nq = realm.netQuery;
     if (nq) {
       nq.at(x, z, netOut);
-      out.road = netOut.road; out.trail = netOut.trail; out.town = netOut.town;
-      if (netOut.road < 4 || netOut.trail < 1.5 || netOut.town > 0.3) { out.canopy = 0; out.trees = 0; }
-      out.bare = Math.max(1 - smooth(0.2, 1.2, netOut.road), 1 - smooth(0, 0.8, netOut.trail), netOut.town);      // (a town: its paved streets and yards — no grass through the paving)
+      out.road = netOut.road; out.trail = netOut.trail; out.town = netOut.built;      // (what the town keeps clear: its circle, or only what is built)
+      if (netOut.road < 4 || netOut.trail < 1.5 || netOut.built > 0.3 || netOut.builtD < CLEAR.tree) { out.canopy = 0; out.trees = 0; }
+      out.bare = Math.max(1 - smooth(0.2, 1.2, netOut.road), 1 - smooth(0, 0.8, netOut.trail), netOut.built);      // (a town: its paved streets and yards — no grass through the paving)
     } else { out.road = out.trail = 1e9; out.town = 0; out.bare = 0; }
     // H4: the player's edits (js/groundedits.js) — a pad, a road corridor and their banks are worked earth: no trees,
     // canopy, grass or small things, the ground drawn as dirt (a game paints its own surface over it)

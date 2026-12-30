@@ -33,7 +33,7 @@ const cdp = phone ? await ctx.newCDPSession(page) : null;
 const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(p => ({ x: p[0], y: p[1], id: p[2] })) });
 const box = async sel => page.locator(sel).first().boundingBox();
 const centre = b => [b.x + b.width / 2, b.y + b.height / 2];
-const KEY = { '[data-a=attack]': 'KeyJ', '[data-skill]': 'KeyK', '[data-a=dodge]': 'Space', '[data-use]': 'KeyF', '[data-a=ult]': 'KeyR' };
+const KEY = { '[data-a=attack]': 'KeyJ', '[data-skill]': 'KeyK', '[data-a=dodge]': 'ShiftLeft', '[data-a=jump]': 'Space', '[data-use]': 'KeyF', '[data-a=ult]': 'KeyR' };
 async function press(sel, ms = 90) {
   if (!phone) { await page.keyboard.down(KEY[sel]); await wait(ms); await page.keyboard.up(KEY[sel]); await wait(150); return true; }
   const b = await box(sel); if (!b) return false;

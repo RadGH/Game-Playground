@@ -50,6 +50,13 @@
       "greet": ["Fresh jobs on the board. Good pay for brave hands.", "There's trouble out there with a price on it.", "Looking for work? I've got three jobs that need doing."],
       "talk": ["Finish all three jobs and new ones go up, better paid.", "Bring the trophies here, not to the smith. He won't pay for teeth.", "A named beast is worth twice the gold and three times the stories."]
     },
+    "stable": {
+      "title": "Stable master",
+      "icon": "ride",
+      "colour": "#d8a878",
+      "greet": ["Mind the back end of that one. Looking to ride?", "Good horses, honest price. One is all you need.", "Tired feet? I can help with that."],
+      "talk": ["Call your horse and it comes, wherever you are. Not in the middle of a fight, mind.", "The more you ride, the faster you go.", "Wild horses in the Greenfold follow anyone with an apple."]
+    },
     "store": {
       "title": "Shopkeeper",
       "icon": "coin",

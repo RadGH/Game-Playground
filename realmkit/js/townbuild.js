@@ -15,15 +15,13 @@
 // same way js/network.js townToWorld does).
 import { planSettlement } from '../../housekit/js/settlement.js';
 import { describeLayout } from '../../housekit/js/layout.js';
-import { loadJSON } from './provinces.js';
+import { describeBridgeRamp } from '../../housekit/js/bridges.js';
 import { HK_PRESETS } from './network.js';
+import { HK_STYLES as STYLES, townSeed } from './towngrounds.js';
+export { townSeed };
 
-const STYLES = await loadJSON(new URL('../../housekit/data/styles.json', import.meta.url));
 const BATCH_PARTS = 1500;
 const plans = new Map();               // town id → { P, batches } (the last few)
-
-/** A town's plan seed (small, so the House Kit's seed arithmetic stays exact). */
-export const townSeed = (realm, t) => ((realm.seed * 7919 + Number(t.id.replace(/\D/g, '')) * 104729) % 99991) + 1;
 
 function planOf(realm, id, quality = 'medium', tier = null, sites = false) {
   const key = id + '|' + quality + '|' + (tier ?? '') + '|' + (sites ? 1 : 0);
@@ -79,5 +77,7 @@ export function townShapes(realm, id, tier = null) {
 export function bridgeParts(realm, i, quality = 'medium') {
   const b = realm.net.bridges[i];
   const L = describeLayout({ seed: b.spec.seed || 1, bridges: [b.spec], quality }, STYLES, { quality });
-  return { world: L.world, boxes: L.boxes.map(x => ({ kind: x.kind, at: x.at, w: x.w, d: x.d, yaw: x.yaw || 0, y0: x.y0, y1: x.y1, ...(x.under ? { under: true } : {}) })), deck: L.bridges?.[0]?.deck || null };
+  // brief.bridgeRamps: a ramp at each end that stands above the bank (js/decks.js, the same line the walkers use)
+  const ramps = realm.brief.bridgeRamps ? realm.decks.ramps(i).flatMap(r => describeBridgeRamp(r, { timber: !/stone|viaduct|arch|humpback|culvert|road/.test(b.kind) })) : [];
+  return { world: ramps.length ? [...L.world, ...ramps] : L.world, boxes: L.boxes.map(x => ({ kind: x.kind, at: x.at, w: x.w, d: x.d, yaw: x.yaw || 0, y0: x.y0, y1: x.y1, ...(x.under ? { under: true } : {}) })), deck: L.bridges?.[0]?.deck || null };
 }

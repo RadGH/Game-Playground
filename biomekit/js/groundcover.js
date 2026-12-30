@@ -257,6 +257,7 @@ export function createGroundCover({ quality = 'medium', foliage = 1, wind = null
             diffuseColor.rgb += vec3(0.42, 0.46, 0.5) * drop * gcT.a;
           }
           float frost = uTreeSnow.x * smoothstep(0.4, 1.0, vGcH);
+          frost = max(frost, uTreeSnow.w * smoothstep(0.04, 0.5, uTreeSnow.x) * (0.75 + 0.6 * smoothstep(0.0, 0.5, vGcH)));   // w (Far Wilds 367): as white as the snowy ground
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.85, 0.9, 0.96) * (0.6 + dot(diffuseColor.rgb, vec3(0.5))), frost * 0.7);
         }`);
   };

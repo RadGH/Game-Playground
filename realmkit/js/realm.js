@@ -42,6 +42,7 @@ import { boatRoutes } from './boats.js';
 import { latticeHeights, latticeVersion } from './nodebuild.js';
 import { PROVINCES } from './provinces.js';
 import { planNetworks, createNetQuery } from './network.js';
+import { createDecks } from './decks.js';
 import { createGroundEdits } from './groundedits.js';
 
 export const GROUND_STEP = 2;      // the finest drawn ground spacing (m): what you walk on
@@ -203,6 +204,8 @@ function attachNet(realm, net) {
   realm.settlements = () => net.towns; realm.roads = () => net.roads; realm.trails = () => net.trails;
   realm.bridges = () => net.bridges; realm.fords = () => net.fords;
   realm.deckAt = (x, z) => q.deckAt(x, z);
+  let decks = null;                                                      // the bridges as walked (js/decks.js), made when first asked for
+  Object.defineProperty(realm, 'decks', { get: () => (decks ||= createDecks(realm, { ramps: !!realm.brief.bridgeRamps })), enumerable: false, configurable: true });
   realm.netAt = (x, z, out) => q.at(x, z, out);
   realm.startTown = () => net.towns.find(t => t.start) || null;          // H0: the brief's start-town slot (or null)
   return realm;

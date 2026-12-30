@@ -1,9 +1,9 @@
 // Far Wilds F2 — getting around, in play (the rules are js/rules/travel.js). Movement skills are progression (owner,
 // the Cube World idea): every one levels by use and the artifacts add to them.
-//   * Jump: automatic off a ledge (run off it and you fall), and Dodge while running toward a drop jumps out over it;
-//   * Glide: Dodge in the air opens a painted glider: a slow fall steered by the stick, rising in the updrafts that
-//     stand at the foot of cliffs (drawn as drifting motes); Dodge again folds it;
-//   * Climb: Dodge against a cliff or a wall climbs it while the stamina lasts (the bar over your head); stick into the
+//   * Jump (#360: its own button): a hop anywhere, out over a drop when you run at one; run off a ledge and you fall;
+//   * Glide: Jump in the air opens a painted glider: a slow fall steered by the stick, rising in the updrafts that
+//     stand at the foot of cliffs (drawn as drifting motes); Jump again folds it;
+//   * Climb: Jump against a cliff or a wall climbs it while the stamina lasts (the bar over your head); stick into the
 //     wall to go up, away from it to let go; out of stamina you fall (and can glide);
 //   * Swim: deep water takes your breath (the bar); faster and longer with the skill; out of breath you start to drown;
 //   * Boats: the Vehicle Kit rowboat waits on lake and sea shores; Use gets in, the stick steers, Use goes ashore where dry;
@@ -12,9 +12,9 @@
 //     yours — a companion that follows and fights (Oathwild's pets); a mount (horse, elk, cat, dune runner) is ridden
 //     with Use on Fauna Kit gaits, the rider on its saddle (attachRider), each with its own skill;
 //   * Artifacts: one on high ground in every ring, under a beam you can see from afar: Use takes it, for good.
-// The Dodge button says what it will do (Climb, Jump, Glide, Close, Let go, Leap); Use says what is in reach.
+// The Jump button says what it will do (Climb, Jump, Glide, Fold, Let go, Leap); Mount calls your mount (#361); Use says what is in reach.
 //
-//   const TR = createTravel(ctx)   — made by play.js (ctx = its pieces); TR.dodge(mv) · TR.step(dt) · TR.pose(a, u, k)
+//   const TR = createTravel(ctx)   — made by play.js (ctx = its pieces); TR.jump(mv) · TR.callMount() · TR.step(dt) · TR.pose(a, u, k)
 //   TR.reach(x, z) · TR.onKill(unit) · TR.reset() · TR.state() · TR.mode · TR.riding
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -25,8 +25,8 @@ import { makeGlow } from '../../../oathwild/js/client/render/loot-bags.js';
 import { spawnScaled } from '../rules/scale.js';
 import { ringAt, distanceOf } from '../rules/bands.js';
 import {
-  travelState, travelStats, practise, airStep, climbStep, fallHurt, updraftsNear, liftAt, boatSpots, shoreNear, sailable,
-  artifactSpots, takeArtifact, animalSpots, foodNodes, feedRefusal, tame, foodDrop, addFood, animalOf, mountOf, mountSpeed, mountSlope,
+  travelState, travelStats, practise, airStep, climbStep, fallHurt, createUpdrafts, liftAt, boatSpots, shoreNear, sailable,
+  artifactSpots, takeArtifact, animalSpots, foodNodes, feedRefusal, tame, foodDrop, addFood, animalOf, mountOf, mountSpeed, mountSlope, mountPet,
 } from '../rules/travel.js';
 
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -209,7 +209,7 @@ export function createTravel(ctx) {
   }
   function groundY() { return heightAt(hero.x, hero.z); }
   function jump(dir, up, ahead) {
-    st.air = { y: groundY() + 0.05, vx: dir.x * ahead, vz: dir.z * ahead, vy: up, glide: false, yaw: Math.atan2(dir.x, dir.z), peak: groundY(), soft: st.ride === 'cat' };
+    st.air = { y: groundY() + 0.05, vx: dir.x * ahead, vz: dir.z * ahead, vy: up, glide: false, yaw: dir.x || dir.z ? Math.atan2(dir.x, dir.z) : hero.facing, peak: groundY(), soft: st.ride === 'cat' };
     st.y0 = st.y1 = st.air.y;
     hero.dash = null;
     setMode('air'); app.sfx('melee.swing');
@@ -236,9 +236,11 @@ export function createTravel(ctx) {
     if (!st.said.climb) { st.said.climb = true; app.toast('Climbing: push the stick into the wall to go up, away from it to let go. Watch your stamina.', '', 4200); }
   }
 
-  /** Dodge, in its context. → true when it was used here (no roll). */
-  function dodge(mv) {
+  /** Jump (#360, its own button): a hop on open ground, off a ledge out over the drop, the glider in the air, a climb at a
+   *  wall, a mount's leap; on a wall it lets go. */
+  function jumpBtn(mv) {
     const m = st.mode;
+    if (hero.rush || hero.dash) return false;
     if (m === 'sail') return true;
     if (m === 'glide') { st.air.glide = false; setMode('air'); app.sfx('melee.swing'); return true; }
     if (m === 'climb') { const d = st.climb.dir; st.air = { y: st.y1, vx: -d.x * 3, vz: -d.z * 3, vy: 2.5, glide: false, yaw: Math.atan2(-d.x, -d.z), peak: st.y1 }; setMode('air'); return true; }
@@ -247,7 +249,7 @@ export function createTravel(ctx) {
       if (st.air.y - ground(hero.x, hero.z) < M.glideMinHeight) return true;
       st.air.glide = true; st.air.vy = Math.max(st.air.vy, -3); if (mv) st.air.yaw = Math.atan2(mv.x, mv.z);
       setMode('glide'); app.sfx('cast.start');
-      if (!st.said.glide) { st.said.glide = true; app.toast('Gliding: steer with the stick. Rising air at the foot of cliffs lifts you. Dodge folds the glider.', '', 4600); }
+      if (!st.said.glide) { st.said.glide = true; app.toast('Gliding: steer with the stick. Rising air at the foot of cliffs lifts you. Jump folds the glider.', '', 4600); }
       return true;
     }
     // on the ground
@@ -259,21 +261,20 @@ export function createTravel(ctx) {
     }
     if (mv && wallAhead(mv)) { startClimb(mv, groundY()); return true; }
     if (mv && dropAhead(mv)) { jump(mv, M.jumpUp, M.jumpAhead); return true; }
-    return false;
+    jump(mv || { x: 0, z: 0 }, M.jumpUp, mv ? M.hopAhead * (mv.k ?? 1) : 0);
+    return true;
   }
   const faceDir = () => ({ x: Math.sin(hero.facing), z: Math.cos(hero.facing) });
-  /** What Dodge would do now (its button's word). */
-  function dodgeWord() {
+  /** What Jump would do now (its button's word). */
+  function jumpWord() {
     const m = st.mode, mv = moveDir();
     if (m === 'glide') return 'Fold';
     if (m === 'climb') return 'Let go';
-    if (m === 'air') return st.air.y - ground(hero.x, hero.z) >= M.glideMinHeight ? 'Glide' : 'Dodge';
-    if (m === 'sail') return 'Dodge';
+    if (m === 'air') return st.air.y - ground(hero.x, hero.z) >= M.glideMinHeight ? 'Glide' : 'Jump';
+    if (m === 'sail') return 'Jump';
     if (st.ride) return mountOf(D, st.ride)?.skill === 'leap' ? 'Leap' : 'Jump';
-    if (hero.swimming) return 'Dodge';
-    if (mv && wallAhead(mv)) return 'Climb';
-    if (mv && dropAhead(mv)) return 'Jump';
-    return 'Dodge';
+    if (mv && !hero.swimming && wallAhead(mv)) return 'Climb';
+    return 'Jump';
   }
 
   /** The fight buttons: off the mount first; nothing while in the air, on a wall or in a boat. → may it go on? */
@@ -307,8 +308,8 @@ export function createTravel(ctx) {
   }
 
   // ---------------------------------------------------------------- one sim step
-  let drafts = [], draftT = 0;
-  const draftCache = new Map();
+  let drafts = [];
+  const air = createUpdrafts(D, app.seed, ground);
   function step(dt) {
     st.y0 = st.y1;
     // breath: deep water takes it, land and shallows give it back
@@ -321,9 +322,10 @@ export function createTravel(ctx) {
         if (!st.drownSaid || performance.now() - st.drownSaid > 5000) { st.drownSaid = performance.now(); app.toast('Out of breath: get to the shore.', 'bad', 2600); }
       }
     } else st.breath = Math.min(stats.breath, st.breath + M.breathRefill * dt);
-    if ((draftT -= dt) <= 0) { draftT = 1; drafts = updraftsNear(D, app.seed, hero.x, hero.z, 260, ground, draftCache); }
+    drafts = air.near(hero.x, hero.z, 260);
 
     const m = st.mode;
+    if (m === 'air' && hero.rush) { setMode('ground'); st.y1 = groundY(); return; }       // (a leap or a charge spell takes over)
     if (m === 'air' || m === 'glide') {
       const A = st.air, mv = moveDir();
       const lift = A.glide ? liftAt(D, drafts, hero.x, A.y, hero.z) : 0;
@@ -347,7 +349,7 @@ export function createTravel(ctx) {
     } else if (m === 'climb') {
       const C = st.climb, mv = moveDir();
       const into = mv ? mv.x * C.dir.x + mv.z * C.dir.z : 0;
-      if (into < -0.5) { dodge(null); return; }
+      if (into < -0.5) { jumpBtn(null); return; }
       const cs = { y: C.y, dir: C.dir, stamina: C.stamina, rose: C.rose || 0 };
       const r = climbStep(M, cs, dt, { ground, up: Math.max(0, into) * Math.min(1, mv ? mv.k ?? 1 : 0), stats, x: hero.x, z: hero.z });
       C.stamina = cs.stamina; C.rose = cs.rose; train('climb', Math.max(0, cs.y - C.y)); C.y = cs.y;
@@ -607,7 +609,24 @@ export function createTravel(ctx) {
     actors.setMounted(a, true);
     app.sfx('ui.click');
     const mt = mountOf(D, kind);
-    if (!st.said['ride-' + kind]) { st.said['ride-' + kind] = true; app.toast(`Riding the ${animalOf(D, kind).name.toLowerCase()}. ${mt.skillText} Attacking gets you off.`, '', 4600); }
+    if (!st.said['ride-' + kind]) { st.said['ride-' + kind] = true; app.toast(`Riding: ${pet.name}. ${mt.skillText} Attacking gets you off.`, '', 4600); }
+  }
+  /** #361: the mount you own comes when you call it, wherever you are (js/rules/travel.js mountPet: the one with you, else
+   *  the last you rode); called again, you get off. */
+  function callMount() {
+    if (st.ride) { dismount(false); return true; }
+    const pet = mountPet(D, fw);
+    if (!pet) { const S1 = D.travel.stable; app.toast(`You have no mount yet. The stable master in any town sells one from level ${S1.level}, or feed a wild horse an apple.`, '', 4200); return false; }
+    if (st.mode !== 'ground' || hero.swimming) return false;
+    if (now() - (S.hurtAt ?? -99) < D.travel.stable.calm) { app.toast('Not in the middle of a fight.', 'bad', 1600); return false; }
+    t.rode = pet.id; mount(pet); return true;
+  }
+  /** The Mount button's word, or null (no mount yet, or no place for one). */
+  function mountWord() { return st.ride ? 'Get off' : st.mode === 'ground' && !hero.swimming && mountPet(D, fw) ? 'Mount' : null; }
+  /** The mount's body loaded and its shaders built ahead (behind the loading screen, or as you buy it). */
+  async function warmMount() {
+    const pet = mountPet(D, fw); if (!pet || bodyCache.has(pet.kind)) return;
+    try { const c = await mountBody(pet.kind); bodyCache.set(pet.kind, c); await W.ov.warm(c.group, { hidden: true }); } catch (e) { console.warn('[farwilds] mount', e?.message || e); }
   }
   function dismount(quiet) {
     if (!st.ride) return;
@@ -631,7 +650,7 @@ export function createTravel(ctx) {
       offer(d, why ? `${A.name}: wants ${F.plural}` : `Feed: ${F.name.toLowerCase()}`, why ? () => app.toast(`${A.name}s like ${F.plural}. ${F.node ? 'They grow near where it lives.' : 'Beaten monsters drop them.'}`, '', 3200) : () => feed(w));
     }
     const pet = activePet(), pu = petUnit && world.units.get(petUnit);
-    if (pet && pu && mountOf(D, pet.kind) && !hero.swimming) offer(Math.hypot(pu.x - x, pu.z - z) - 0.5, `Ride: ${pet.name}`, () => mount(pet));
+    if (pet && pu && mountOf(D, pet.kind) && !hero.swimming) offer(Math.hypot(pu.x - x, pu.z - z) - 0.5, `Ride: ${pet.name}`, () => { t.rode = pet.id; mount(pet); });
     for (const b of boats) offer(Math.hypot(b.x - x, b.z - z) - 2.5, 'Take the boat', () => enterBoat(b));
     for (const a of arts) if (!artTaken(a.id)) offer(Math.hypot(a.x - x, a.z - z) - 3, `Take: ${a.name}`, () => take(a));
     return best;
@@ -701,7 +720,7 @@ export function createTravel(ctx) {
     drawBoats(x, z, k);
     drawDrafts(x, z);
     hudBar(project);
-    if ((dodgeT -= dt) <= 0) { dodgeT = 0.15; app.controls.setDodge?.(dodgeWord()); }
+    if ((dodgeT -= dt) <= 0) { dodgeT = 0.15; app.controls.setJump?.(jumpWord()); app.controls.setMount?.(mountWord()); }
   }
 
   // ---------------------------------------------------------------- the map: artifacts found or seen, the boats
@@ -729,12 +748,14 @@ export function createTravel(ctx) {
     get mode() { return st.mode; }, get riding() { return st.ride; }, get stats() { return stats; },
     /** Names over the wild animals near you (and what they like). */
     tags(hx, hz) { const out = []; for (const w of wild.values()) { const d = Math.hypot(w.x - hx, w.z - hz); if (d < 26) { const A = animalOf(D, w.spot.kind); out.push({ id: w.id, x: w.x, y: ground(w.x, w.z) + (A.mount?.height || 1.6) * (w.spot.size || 1) + 0.5, z: w.z, name: `${A.name} · likes ${D.travel.foods[A.food].plural}`, near: d < D.travel.feedMetres }); } } return out; },
-    dodge, dodgeWord, fightPressed, holdsMove, speedK, maxSlope, afterGround, step, frame, drawY, pose, reach, onKill, reset,
+    jump: jumpBtn, jumpWord, callMount, mountWord, warmMount, fightPressed,
+    /** a plain hop or a fall (the hands are free: the fight goes on) */
+    get hopping() { return st.mode === 'air'; }, holdsMove, speedK, maxSlope, afterGround, step, frame, drawY, pose, reach, onKill, reset,
     refreshStats, setActive, mount: id => { const p = t.pets.find(q => q.id === id); if (p) mount(p); }, dismount,
     boats, arts, wild, nodes, petId: () => petUnit,
     /** Tests and the game eye. */
     state: () => ({ mode: st.mode, ride: st.ride, y: Math.round((drawY(1) ?? groundY()) * 10) / 10, ground: Math.round(groundY() * 10) / 10, breath: Math.round(st.breath * 10) / 10, stamina: st.climb ? Math.round(st.climb.stamina * 10) / 10 : null,
-      skills: { ...t.xp }, artifacts: [...t.artifacts], food: { ...t.food }, pets: t.pets.map(p => p.kind), active: t.active, pet: petUnit, wild: [...wild.values()].map(w => ({ kind: w.spot.kind, x: Math.round(w.x), z: Math.round(w.z) })), boats: boats.length, drafts: drafts.length, dodge: dodgeWord() }),
+      skills: { ...t.xp }, artifacts: [...t.artifacts], food: { ...t.food }, pets: t.pets.map(p => p.kind), active: t.active, pet: petUnit, wild: [...wild.values()].map(w => ({ kind: w.spot.kind, x: Math.round(w.x), z: Math.round(w.z) })), boats: boats.length, drafts: drafts.length, jump: jumpWord() }),
     /** Tests: jump / glide from where you stand, at a height. */
     testJump(h = 30, glide = true) { st.air = { y: groundY() + h, vx: 0, vz: 0, vy: 0, glide, yaw: hero.facing, peak: groundY() + h }; st.y0 = st.y1 = st.air.y; setMode(glide ? 'glide' : 'air'); },
     enterBoat, leaveBoat, feed: w => feed(w), take,

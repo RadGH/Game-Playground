@@ -42,6 +42,7 @@ export function createHud(app) {
     <button type="button" class="fw-belt" data-act="potion" data-belt hidden aria-label="Drink">${icon('flask', 24)}<b data-beltn></b><small data-beltk></small></button>
     <div class="fw-plates" data-plates></div>
     <div class="fw-nums" data-nums></div>
+    <div class="fw-casting" data-cast hidden><b data-castname></b><div><i data-castf></i></div></div>
     <div class="fw-moment" data-moment hidden></div>
     <div class="fw-ringcard" data-ringcard hidden></div>
     <div class="fw-deadcard" data-dead hidden><h2>You fell</h2><p>Back on your feet in Hearthstead in a moment.</p></div>
@@ -51,7 +52,7 @@ export function createHud(app) {
   const achEl = $q('[data-ach]'); (app.feed?.querySelector('[data-feed-ach]') || root).append(achEl);
   const $ = s => (s === '[data-ach]' ? achEl : $q(s));
   const nums = [], plates = new Map(), npcTags = new Map(), achQ = [], plateStats = { moved: 0, stacked: 0, faded: 0 };
-  let achT = 0, trackKey = '';
+  let achT = 0, trackKey = '', tapMp = 0, poorLast = false;
   let project = null;
   root.addEventListener('click', e => { const t = e.target.closest('.fw-npc-tap'); if (t) { app.act('use'); return; } const b = e.target.closest('[data-act]'); if (b) app.act(b.dataset.act); });
 
@@ -127,8 +128,12 @@ export function createHud(app) {
     // the Skill button's wait (its quick spell) and the combo pips on Attack (the spell's full wait is read once per spell:
     // a cast row every frame was a phone cost)
     const tap = P.loadout.tap, cd = P.S.cooldowns[tap] || 0;
-    if (tapKey !== tap || (tapT -= dt) <= 0) { tapKey = tap; tapT = 2; tapTot = P.rowOf(tap, 'hero')?.cooldown || 1; }
-    const cdv = cd > 0 ? `${Math.round(cd / tapTot * 360)}deg` : '0deg';
+    if (tapKey !== tap || (tapT -= dt) <= 0) { tapKey = tap; tapT = 2; const r = P.rowOf(tap, 'hero'); tapTot = r?.cooldown || 1; tapMp = r?.mp || 0; }
+    const castNow = P.casting, castEl = $('[data-cast]');       // #354: the spell being cast, and how far along
+    if (castEl.hidden === !!castNow) castEl.hidden = !castNow;
+    if (castNow) { const n = $('[data-castname]'); if (n.textContent !== castNow.name) n.textContent = castNow.name; $('[data-castf]').style.transform = `scaleX(${castNow.k.toFixed(3)})`; }   // lint-ok: a width in css, not a number anyone reads
+    const poor = (P.hero.mp || 0) < tapMp; if (poor !== poorLast) { poorLast = poor; app.controls.el.querySelector('[data-skill]')?.classList.toggle('fw-nomp', poor); }
+    const cdv = cd > 0 && tapTot > 1 ? `${Math.round(cd / tapTot * 360)}deg` : '0deg';
     if (cdv !== cdLast) { cdLast = cdv; const sw = app.controls.el.querySelector('[data-cd=tap]'); if (sw) sw.style.setProperty('--cd', cdv); }
     const combo = String(P.combo ?? P.state().combo);
     if (combo !== comboLast) { comboLast = combo; const cp = app.controls.el.querySelector('[data-combo]'); if (cp) cp.dataset.n = combo; }
@@ -316,6 +321,7 @@ export function createHud(app) {
     heavy() { const me = app.play?.S.units.get('hero'); if (me) number(me.x, me.y + 2.5, me.z, 'Heavy blow', 'fin', 'hero'); },
     numStats: () => ({ ...numStats, live: nums.filter(q => q.live).length, boxes: nums.filter(q => q.live && !q.el.hidden && q.el.style.opacity !== '0').map(q => { const r = q.el.getBoundingClientRect(); return { who: q.who, text: q.el.textContent, l: r.left, t: r.top, r: r.right, b: r.bottom }; }) }),
     ultimate(name) { moment(`<small>Ultimate</small><b>${esc(name)}</b>`, 'fw-m-ult', 1.4); },
+    noMana() { const b = $('.fw-mp'); b.classList.remove('fw-short'); void b.offsetWidth; b.classList.add('fw-short'); },
     dodged() { /* the roll itself is the feedback; kept for a later trail */ },
     gearChanged() {},
     newsDot(on) { $('[data-newsdot]').hidden = !on; },

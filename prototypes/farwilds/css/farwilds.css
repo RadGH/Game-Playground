@@ -321,9 +321,28 @@ body[data-mode="play"] .fw-ftime { top: calc(300px + var(--safe-t)); }
 body.fw-winopen .fw-feed { top: auto !important; bottom: calc(10px + var(--safe-b, 0px)); }
 /* (the leaderboard card never over a window: hidden while one is open; the kit counts it as seen only while it shows) */
 body.fw-winopen .fw-feed .lb-prompt { display: none; }
-/* Dodge in its context: Climb, Jump, Glide, Fold, Let go, Leap — the button turns sky-blue and says so */
-.fw-tb-dodge.fw-ctx { background: radial-gradient(circle at 40% 35%, #8fd6ff, #2a6a9a); }
-.fw-tb-dodge span { font-size: 14px; }
+/* Jump in its context (#360): Climb, Glide, Fold, Let go, Leap — the button turns sky-blue and says so */
+.fw-tb-jump { right: 124px; bottom: 2px; width: 66px; height: 66px; background: radial-gradient(circle at 40% 35%, #d8b86a, #7a5a1e); }
+.fw-tb-jump.fw-ctx { background: radial-gradient(circle at 40% 35%, #8fd6ff, #2a6a9a); }
+.fw-tb-jump span, .fw-tb-dodge span { font-size: 14px; }
+.fw-tb-mount { right: 190px; bottom: 160px; width: 54px; height: 54px; background: radial-gradient(circle at 40% 35%, #b89a78, #5a412a); }
+.fw-tb-mount span { font-size: 11.5px; }
+/* #354: the spell being cast; mana short */
+.fw-casting { position: absolute; left: 50%; bottom: calc(322px + var(--safe-b, 0px)); transform: translateX(-50%); width: min(230px, 56vw); display: grid; gap: 3px; justify-items: center; pointer-events: none; }
+.fw-casting[hidden] { display: none; }
+.fw-casting b { font: 700 14px 'Alegreya Sans', sans-serif; color: #eef6ff; text-shadow: 0 1px 2px #000, 0 0 6px #000; }
+.fw-casting div { width: 100%; height: 12px; border-radius: 7px; background: rgba(8, 14, 16, .78); border: 1px solid rgba(255, 255, 255, .4); overflow: hidden; }
+.fw-casting i { display: block; height: 100%; transform-origin: 0 50%; background: linear-gradient(90deg, #7aa8ff, #d9e6ff); }
+body[data-mode="play"].fw-desk .fw-casting { bottom: calc(124px + var(--safe-b, 0px)); width: 280px; }
+body.fw-winopen .fw-casting { display: none; }
+.fw-tb.fw-nomp { filter: saturate(.35) brightness(.7); }
+.fw-mp.fw-short { animation: fw-short .5s ease-out; } @keyframes fw-short { 0%, 60% { box-shadow: 0 0 0 3px #ff7a6a; } 30% { box-shadow: 0 0 0 1px #ff7a6a; } }
+.fw-ab-mp { position: absolute; right: 4px; top: 4px; z-index: 2; padding: 0 5px; border-radius: 8px; background: #16264a; border: 1px solid #5f8ae0; font: 800 11px/15px 'Alegreya Sans'; color: #dbe7ff; } .fw-ab-mp:empty { display: none; }
+.fw-ab.fw-ab-nomp .fw-ab-ico { filter: grayscale(.8) brightness(.6); } .fw-ab.fw-ab-nomp .fw-ab-mp { background: #5a1a16; border-color: #ff8a78; color: #ffe0da; }
+/* #357: can you wear what this makes? */
+.fw-wear { display: inline-flex; align-items: center; gap: 4px; font: 700 12.5px 'Alegreya Sans', sans-serif; color: #9be08a; } .fw-wear.fw-no { color: #ffab96; }
+.fw-wearnote { display: flex; align-items: center; gap: 6px; margin: 8px 0; padding: 8px 10px; border-radius: 9px; border: 1px solid rgba(143, 208, 138, .5); background: rgba(60, 110, 60, .25); color: #c6f0b8; font-weight: 700; } .fw-wearnote.fw-no { border-color: rgba(255, 138, 120, .6); background: rgba(120, 40, 30, .32); color: #ffcfc4; }
+.fw-onlymine { display: flex; align-items: center; gap: 8px; min-height: 40px; font: 700 14px 'Alegreya Sans', sans-serif; cursor: pointer; } .fw-onlymine input { width: 20px; height: 20px; accent-color: #e2b25a; }
 /* the bar over the hero's head: climbing stamina, breath */
 .fw-tbar { position: absolute; left: 0; top: 0; display: grid; justify-items: center; gap: 2px; pointer-events: none; will-change: transform; }
 .fw-tbar[hidden] { display: none; }
@@ -490,7 +509,7 @@ body.fw-winopen .fw-feed .lb-prompt { display: none; }
 .fw-hz.fw-eased span::after { content: ' · easing'; color: #9fd8a8; font-weight: 400; }
 @keyframes fw-hzpulse { from { opacity: 1; } to { opacity: 0.55; } }
 .fw-sky[data-weather="saltwind"] { color: #f4ecd8; } .fw-sky[data-weather="ashfall"] { color: #d8b0a0; } .fw-sky[data-weather="gloom"] { color: #cdb2ff; }
-.fw-skillline { margin: 0 0 6px; font-size: 14px; }
+.fw-skillline { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 0 0 6px; font-size: 14px; }
 
 /* C2: ☰ → Season (the month's theme, its numbers, hunts, the reward track) */
 .fw-row-sub { margin-left: auto; font-style: normal; font-size: 14px; color: var(--fw-dim); }
@@ -516,9 +535,9 @@ body.fw-winopen .fw-feed .lb-prompt { display: none; }
 .fw-se-t { font-size: 16px; }
 .fw-good { color: #93d98a; }
 @media (max-width: 520px) { .fw-season .fw-se-head { flex-direction: column; } .fw-se-pts { text-align: left; } .fw-se-track li { grid-template-columns: 54px 1fr auto; } }
-/* (phone: the newest two, two lines each — the feed ends above the middle third of the view) */
+/* (phone: the newest two, whole messages (two lines cut the end off) — the feed ends above the middle third of the view) */
 @media (max-width: 699px) {
-  body[data-mode="play"] .uk-toast { font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  body[data-mode="play"] .uk-toast { font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
   body[data-mode="play"] .uk-toasts .uk-toast:nth-last-child(n+3) { display: none; }
 }
 

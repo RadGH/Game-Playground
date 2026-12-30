@@ -1,6 +1,6 @@
 // Tree Kit — the fall drawn (V2 felling, 2026-12-10). The numbers are js/fell.js (pure); this file puts them on screen:
 //   • the tree's OWN meshes (the same geometry and materials the game draws it with — no new shader programs), cut
-//     at the stump height (triangles wholly below the cut are dropped, so nothing pokes through the stump), on a hinge
+//     exactly at the stump height with a face of growth rings over the cut (sliceBark), on a hinge
 //     at the cut, tipping under gravity (θ'' = 3g/2L·sin θ), bouncing a little and settling on the game's ground;
 //   • leaves shaken loose from the crown while it falls and a burst where it lands, in the species' own leaf colours,
 //     drifting down and lying on the ground a few seconds (one instanced draw for every leaf);
@@ -14,13 +14,91 @@
 //             with (instanced: true (default) when the game draws it instanced — the same shader program, none new;
 //             false for a game that draws plain meshes);
 //             cut = the stump's cut height in the tree's own units (buildStoryTree → t.cut.cut / .broken); h = metres;
+//             wood = the cut face's colours (t.cut.wood; else a plain brown wood);
 //             leaves = [[r, g, b]] (fell.js leafColours); push = starting swing (rad/s, a car's hit)
 //   fx.chips({ at: [x, y, z], toward: [dx, dz], colour?, n? }) · fx.shake(apply(angle), { amp?, time? })
 //   fx.update(dt) every frame · fx.falling (Set of ids still moving) · fx.stats · await fx.warm(renderer, camera)
 import { restAngle, fallState, fallStep } from './fell.js';
+import { cutWood, CUT_RADII } from './build.js';
 
 const QUAL = { low: { leaves: 220, chips: 48 }, medium: { leaves: 380, chips: 72 }, high: { leaves: 560, chips: 96 } };
 const CHIP_COLOURS = [[0.82, 0.68, 0.46], [0.74, 0.58, 0.38], [0.9, 0.78, 0.56]];
+
+const PLAIN_WOOD = cutWood({ barkPic: 'oak', bark: [0.62, 0.5, 0.4] });
+/**
+ * A trunk sliced level at height `cut` (the tree's own units): only what is above stays, and every opening the cut makes
+ * is closed with a face of growth rings that shares the bark's own edge (2026-12-29, Far Wilds report 352 "cut trees have
+ * a hole in the bottom that was cut": the falling tree was an open tube). Pure arrays: attributes = { name: { array,
+ * itemSize, normalized } }, index → { attributes, index, faces (the caps' triangles start here), loops }.
+ */
+export function sliceBark(attributes, index, cut, wood = PLAIN_WOOD) {
+  const names = Object.keys(attributes), P = attributes.position.array, n0 = P.length / 3;
+  const more = Object.fromEntries(names.map(n => [n, []])), keep = [], onCut = new Map(), pts = [], links = new Map();
+  let n1 = n0;
+  const get = (n, v, k) => { const A = attributes[n], s = A.itemSize; return v < n0 ? A.array[v * s + k] : more[n][(v - n0) * s + k]; };
+  const y = v => P[v * 3 + 1];
+  /** the vertex where edge a → b crosses the cut (one per edge), every attribute between the two */
+  const cross = (a, b) => {
+    const key = a < b ? a * n0 + b : b * n0 + a; if (onCut.has(key)) return onCut.get(key);
+    const f = (cut - y(a)) / (y(b) - y(a));
+    for (const n of names) for (let k = 0; k < attributes[n].itemSize; k++) more[n].push(get(n, a, k) + (get(n, b, k) - get(n, a, k)) * f);
+    onCut.set(key, n1); return n1++;
+  };
+  const spot = v => { const k = [0, 2].map(c => Math.round(get('position', v, c) * 1e4)).join(); let i = pts.findIndex(p => p.k === k); if (i < 0) { i = pts.length; pts.push({ k, v }); } return i; };
+  for (let t = 0; t < index.length; t += 3) {
+    const T = [index[t], index[t + 1], index[t + 2]], up = T.map(v => y(v) > cut), c = up.filter(Boolean).length;
+    if (c === 3) { keep.push(...T); continue; }
+    if (!c) continue;
+    const poly = [], edge = [];
+    for (let k = 0; k < 3; k++) {
+      const a = T[k], b = T[(k + 1) % 3];
+      if (up[k]) poly.push(a);
+      if (up[k] !== up[(k + 1) % 3]) { const v = cross(a, b); poly.push(v); edge.push(v); }
+    }
+    for (let k = 1; k + 1 < poly.length; k++) keep.push(poly[0], poly[k], poly[k + 1]);
+    const [a, b] = edge.map(spot);
+    if (a !== b) { (links.get(a) || links.set(a, new Set()).get(a)).add(b); (links.get(b) || links.set(b, new Set()).get(b)).add(a); }
+  }
+  // the openings: the cut's edges joined end to end, each closed with rings of wood
+  const faces = keep.length, seen = new Set(), found = [], loops = [];
+  for (const start of links.keys()) {
+    if (seen.has(start)) continue;
+    const loop = []; let at = start;
+    while (at !== undefined) { seen.add(at); loop.push(at); at = [...links.get(at)].find(q => !seen.has(q)); }
+    if (loop.length < 3) continue;
+    const R = loop.map(i => [get('position', pts[i].v, 0), get('position', pts[i].v, 2)]);
+    let area = 0, cx = 0, cz = 0;
+    R.forEach((a, i) => { const b = R[(i + 1) % R.length], q = a[0] * b[1] - b[0] * a[1]; area += q; cx += (a[0] + b[0]) * q; cz += (a[1] + b[1]) * q; });
+    if (Math.abs(area) < 1e-9) continue;
+    found.push({ loop, R, area, cx: cx / (3 * area), cz: cz / (3 * area), closed: links.get(loop[loop.length - 1]).has(loop[0]) });
+  }
+  // the trunk's own face first; a root's (it starts inside the trunk, where nobody sees it) a hair further in, so the two
+  // never flicker in one plane
+  found.sort((a, b) => Math.abs(b.area) - Math.abs(a.area));
+  const lift = found.length ? Math.sqrt(Math.abs(found[0].area)) * 0.012 : 0;
+  found.forEach(({ loop, R, area, cx, cz, closed }, rank) => {
+    const put = (v, x, z, col, dy = 0) => {                          // a face vertex: like the bark's own at v, but wood, looking down
+      for (const n of names) {
+        const s = attributes[n].itemSize;
+        const over = n === 'position' ? [x, cut + dy, z] : n === 'normal' ? [0, -1, 0] : n === 'uv' ? [0.5, 0.5] : n === 'color' ? col : [];
+        for (let k = 0; k < s; k++) more[n].push(over[k] ?? get(n, v, k));
+      }
+      return n1++;
+    };
+    const m = R.length, rings = CUT_RADII.map((k, ri) => R.map(([x, z], i) => put(pts[loop[i]].v, cx + (x - cx) * k, cz + (z - cz) * k, wood.cols[ri], ri ? lift * Math.min(rank, 4) : 0)));
+    const core = put(pts[loop[0]].v, cx, cz, wood.core, lift * Math.min(rank, 4));
+    const tri = (a, b, c) => (area > 0 ? keep.push(a, b, c) : keep.push(a, c, b));       // seen from below
+    for (let i = 0; i < m; i++) {
+      const j = (i + 1) % m;
+      for (let ri = 0; ri + 1 < rings.length; ri++) { tri(rings[ri][i], rings[ri][j], rings[ri + 1][j]); tri(rings[ri][i], rings[ri + 1][j], rings[ri + 1][i]); }
+      tri(rings[rings.length - 1][i], rings[rings.length - 1][j], core);
+    }
+    loops.push({ n: m, area: Math.abs(area) / 2, closed, rim: R });
+  });
+  const out = {};
+  for (const n of names) { const A = attributes[n], a = new A.array.constructor(n1 * A.itemSize); a.set(A.array.subarray ? A.array.subarray(0, n0 * A.itemSize) : A.array); a.set(more[n], n0 * A.itemSize); out[n] = { array: a, itemSize: A.itemSize, normalized: A.normalized }; }
+  return { attributes: out, index: keep, faces, loops };
+}
 
 export function createFallFx({ THREE, scene, groundAt, quality = 'medium', shadows = false, maxFalls = 3 }) {
   const Q = QUAL[quality] || QUAL.medium;
@@ -107,24 +185,20 @@ export function createFallFx({ THREE, scene, groundAt, quality = 'medium', shado
 
   // ------------------------------------------------------------ the falling tree
   const trimmed = new WeakMap();          // source geometry → Map(cut → trimmed copy)
-  /** The part's geometry without the triangles wholly below the cut, sharing every attribute (only a new index), and
+  /** The part's geometry: bark sliced at the cut with its wood showing (sliceBark), leaves as they are — and
    *  with its own zero aDrawn (a game that slides instances onto its drawn ground reads 0 = stand where you are). */
-  function partGeo(src, cut) {
+  function partGeo(src, cut, wood) {
     let per = trimmed.get(src); if (!per) trimmed.set(src, per = new Map());
     const key = cut == null ? 'all' : cut.toFixed(3);
     if (per.has(key)) return per.get(key);
     const g = new THREE.BufferGeometry();
-    for (const [n, a] of Object.entries(src.attributes)) if (n !== 'aDrawn') g.setAttribute(n, a);
-    g.setAttribute('aDrawn', new THREE.InstancedBufferAttribute(new Float32Array(4), 4));
-    const P = src.attributes.position.array;
+    const own = Object.entries(src.attributes).filter(([n]) => n !== 'aDrawn');
     if (src.index && cut != null) {
-      const I = src.index.array, keep = [];
-      for (let t = 0; t < I.length; t += 3) {
-        const a = I[t], b = I[t + 1], c = I[t + 2];
-        if (P[a * 3 + 1] > cut || P[b * 3 + 1] > cut || P[c * 3 + 1] > cut) keep.push(a, b, c);
-      }
-      g.setIndex(keep);
-    } else if (src.index) g.setIndex(src.index);
+      const s = sliceBark(Object.fromEntries(own), src.index.array, cut, wood || PLAIN_WOOD);
+      for (const [n, a] of Object.entries(s.attributes)) g.setAttribute(n, new THREE.BufferAttribute(a.array, a.itemSize, a.normalized));
+      g.setIndex(s.index);
+    } else { for (const [n, a] of own) g.setAttribute(n, a); if (src.index) g.setIndex(src.index); }
+    g.setAttribute('aDrawn', new THREE.InstancedBufferAttribute(new Float32Array(4), 4));
     g.boundingSphere = src.boundingSphere; g.boundingBox = src.boundingBox;
     per.set(key, g);
     return g;
@@ -144,7 +218,7 @@ export function createFallFx({ THREE, scene, groundAt, quality = 'medium', shado
     const meshes = [];
     for (const [geo, mat, leafy] of o.parts) {
       if (!geo) continue;
-      const g2 = partGeo(geo, leafy ? null : o.cut);
+      const g2 = partGeo(geo, leafy ? null : o.cut, o.wood);
       const m = o.instanced === false ? new THREE.Mesh(g2, mat) : new THREE.InstancedMesh(g2, mat, 1);
       if (m.isInstancedMesh) { m.setMatrixAt(0, tmpM.identity()); if (leafy && o.tint) m.setColorAt(0, col.setRGB(o.tint[0], o.tint[1], o.tint[2])); }
       if (o.depth?.[meshes.length]) m.customDepthMaterial = o.depth[meshes.length];

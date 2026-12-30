@@ -228,9 +228,9 @@ test('touch: the stick clamps to its ring, scales to -1..1 and has a dead zone',
 
 test('tap guard: the opening tap\'s click is dropped; a new press and keys are not', () => {
   assert.equal(swallowClick({ now: 1100, openedAt: 1000, lastDownAt: 950 }), true, 'the tap that opened it');
-  assert.equal(swallowClick({ now: 1400, openedAt: 1000, lastDownAt: 950 }), false, 'after 350 ms');
+  assert.equal(swallowClick({ now: 2400, openedAt: 1000, lastDownAt: 950 }), true, 'the same tap, lifted late (a slow finger, a slow frame)');
   assert.equal(swallowClick({ now: 1100, openedAt: 1000, lastDownAt: 1050 }), false, 'a press made after opening');
-  assert.equal(swallowClick({ now: 1100, openedAt: 10000, lastDownAt: 100 }), false, 'keyboard / controller: no recent press');
+  assert.equal(swallowClick({ now: 1100, openedAt: 10000, lastDownAt: 100, pointer: false }), false, 'keyboard / controller: no recent press');
 });
 
 test('toasts: two at most, the same text never twice', () => {

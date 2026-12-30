@@ -31,7 +31,7 @@ const cdp = phone ? await ctx.newCDPSession(page) : null;
 const touch = (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(p => ({ x: p[0], y: p[1], id: p[2] })) });
 const box = async sel => page.locator(sel).first().boundingBox();
 const centre = b => [b.x + b.width / 2, b.y + b.height / 2];
-const KEY = { '[data-a=dodge]': 'Space', '[data-use]': 'KeyF' };
+const KEY = { '[data-a=dodge]': 'ShiftLeft', '[data-a=jump]': 'Space', '[data-use]': 'KeyF' };
 /** A tap on a play button: a real touch on a phone, its key on a desktop. */
 async function press(sel, ms = 90) {
   if (!phone) { await page.keyboard.down(KEY[sel]); await wait(ms); await page.keyboard.up(KEY[sel]); await wait(150); return; }
@@ -146,13 +146,13 @@ try {
   if (drop) {
     await standAt(drop.x, drop.z, drop.dx, drop.dz); await wait(600);
     let word = null;
-    if (phone) { const [x, y] = centre(await box('.fw-stick')); await touch('touchStart', [[x, y, 3]]); await touch('touchMove', [[x, y - 60, 3]]); await wait(200); word = await page.locator('[data-dodgelabel]').textContent(); const [bx, by] = centre(await box('[data-a=dodge]')); await touch('touchStart', [[x, y - 60, 3], [bx, by, 9]]); await wait(90); await touch('touchMove', [[x, y - 60, 3]]); await wait(250); await touch('touchEnd', []); }
-    else { await page.keyboard.down('KeyW'); await wait(200); word = await ev(() => window.gameEye.app.controls.state.dodgeWord); await page.keyboard.press('Space'); await wait(250); await page.keyboard.up('KeyW'); }
+    if (phone) { const [x, y] = centre(await box('.fw-stick')); await touch('touchStart', [[x, y, 3]]); await touch('touchMove', [[x, y - 60, 3]]); await wait(200); word = await page.locator('[data-jumplabel]').textContent(); const [bx, by] = centre(await box('[data-a=jump]')); await touch('touchStart', [[x, y - 60, 3], [bx, by, 9]]); await wait(90); await touch('touchMove', [[x, y - 60, 3]]); await wait(250); await touch('touchEnd', []); }
+    else { await page.keyboard.down('KeyW'); await wait(200); word = await ev(() => window.gameEye.app.controls.state.jumpWord); await page.keyboard.press('Space'); await wait(250); await page.keyboard.up('KeyW'); }
     const air = await TR();
-    check('Dodge toward a drop says Jump and jumps', word === 'Jump' && (air.mode === 'air' || air.mode === 'glide'), { word, mode: air.mode });
-    await press('[data-a=dodge]'); await wait(600);
+    check('Jump toward a drop says Jump and jumps', word === 'Jump' && (air.mode === 'air' || air.mode === 'glide'), { word, mode: air.mode });
+    await press('[data-a=jump]'); await wait(600);
     const gl = await TR();
-    check('Dodge in the air opens the glider', gl.mode === 'glide', gl.mode);
+    check('Jump in the air opens the glider', gl.mode === 'glide', gl.mode);
     await forward(1200, 1);
     await shot('glide');
     await wait(4000);
@@ -190,11 +190,11 @@ try {
   if (wall) {
     await standAt(wall.x - wall.dx * 0.6, wall.z - wall.dz * 0.6, wall.dx, wall.dz); await wait(800);
     let word = null;
-    if (phone) { const [x, y] = centre(await box('.fw-stick')); await touch('touchStart', [[x, y, 3]]); await touch('touchMove', [[x, y - 60, 3]]); await wait(250); word = await page.locator('[data-dodgelabel]').textContent(); const [bx, by] = centre(await box('[data-a=dodge]')); await touch('touchStart', [[x, y - 60, 3], [bx, by, 9]]); await wait(90); await touch('touchMove', [[x, y - 60, 3]]); await wait(1300); await shot('climb'); await wait(1800); await touch('touchEnd', []); }
-    else { await page.keyboard.down('KeyW'); await wait(250); word = await ev(() => window.gameEye.app.controls.state.dodgeWord); await page.keyboard.press('Space'); await wait(1300); await shot('climb'); await wait(1800); await page.keyboard.up('KeyW'); }
+    if (phone) { const [x, y] = centre(await box('.fw-stick')); await touch('touchStart', [[x, y, 3]]); await touch('touchMove', [[x, y - 60, 3]]); await wait(250); word = await page.locator('[data-jumplabel]').textContent(); const [bx, by] = centre(await box('[data-a=jump]')); await touch('touchStart', [[x, y - 60, 3], [bx, by, 9]]); await wait(90); await touch('touchMove', [[x, y - 60, 3]]); await wait(1300); await shot('climb'); await wait(1800); await touch('touchEnd', []); }
+    else { await page.keyboard.down('KeyW'); await wait(250); word = await ev(() => window.gameEye.app.controls.state.jumpWord); await page.keyboard.press('Space'); await wait(1300); await shot('climb'); await wait(1800); await page.keyboard.up('KeyW'); }
     const c = await TR();
     const bar = await ev(() => !document.querySelector('.fw-tbar')?.hidden);
-    check('Dodge at a wall climbs it (the button said Climb), Climbing trained', word === 'Climb' && c.skills.climb > 1, { word, mode: c.mode, climb: c.skills.climb, y: c.y });
+    check('Jump at a wall climbs it (the button said Climb), Climbing trained', word === 'Climb' && c.skills.climb > 1, { word, mode: c.mode, climb: c.skills.climb, y: c.y });
     check('the stamina bar shows over the head while climbing', bar || c.mode === 'ground', String(bar));
   }
 

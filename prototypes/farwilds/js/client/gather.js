@@ -36,7 +36,7 @@ export function createGathering({ app, P, W }) {
   const ringOf = (x, z) => ringAt(D, distanceOf(x, z, start)).index;
   const ctx = {
     start, ground, water: (x, z) => W.water(x, z),
-    blocked: (x, z) => (app.townList?.() || []).some(t => Math.hypot(x - t.x, z - t.z) < (t.R || 60) + 25) || Math.hypot(x - start[0], z - start[1]) < 70,
+    blocked: (x, z) => (app.townList?.() || []).some(t => Math.hypot(x - t.x, z - t.z) < (t.R || 60) + 25) || Math.hypot(x - start[0], z - start[1]) < 70 || !!app.base?.near(x, z, app.D.base.beacon.radius + 4),
   };
 
   // ------------------------------------------------------------------ drawing the nodes near you
@@ -170,7 +170,9 @@ export function createGathering({ app, P, W }) {
       const g = new THREE.Group();
       const pr = buildProps([{ kind: 'iron_node_impure', look: 0, x: h.x, y: -60, z: h.z, rot: 0, scale: 0.4, tone: '#ffffff' }, { kind: 'crystal_cluster', look: 0, x: h.x + 2, y: -60, z: h.z, rot: 0, scale: 1, tone: '#ffffff' }], { quality: W.quality === 'low' ? 'low' : 'medium' });
       g.add(pr.group);
-      const m = new THREE.Mesh(forageGeometry('chamomile'), forageMaterial()); m.position.set(h.x, -60, h.z); g.add(m);
+      // (drawn instanced, so warmed instanced: three.js builds another shader for a plain mesh, and the herbs' own was built
+      // in play, #350)
+      const m = new THREE.InstancedMesh(forageGeometry('chamomile'), forageMaterial(), 1); m.setMatrixAt(0, new THREE.Matrix4()); m.position.set(h.x, -60, h.z); g.add(m);
       W.ov.scene.add(g); await W.ov.warm(g, { hidden: true }); g.removeFromParent(); pr.dispose?.();
     } catch { /* a warm-up only */ }
   }

@@ -30,7 +30,7 @@ const touch = async (type, pts) => cdp.send('Input.dispatchTouchEvent', { type, 
 const box = async sel => page.locator(sel).first().boundingBox();
 const centre = b => [b.x + b.width / 2, b.y + b.height / 2];
 async function tapAt(x, y, id = 7) { await touch('touchStart', [[x, y, id]]); await wait(60); await touch('touchEnd', []); }
-const KEY = { '[data-a=attack]': 'KeyJ', '[data-skill]': 'KeyK', '[data-a=dodge]': 'Space', '[data-a=ult]': 'KeyR' };
+const KEY = { '[data-a=attack]': 'KeyJ', '[data-skill]': 'KeyK', '[data-a=dodge]': 'ShiftLeft', '[data-a=jump]': 'Space', '[data-a=ult]': 'KeyR' };
 async function press(sel, ms = 80) {
   if (!phone && KEY[sel]) { await page.keyboard.down(KEY[sel]); await wait(ms); await page.keyboard.up(KEY[sel]); return; }
   const b = await box(sel); const [x, y] = centre(b);

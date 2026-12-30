@@ -55,6 +55,9 @@ export function realmBrief(D) {
     // (js/rules/homestead.js; the town is planned again at its tier once the realm is made: js/client/homestead.js)
     start: { within: 700, preset: 'hearth-village', tier: 1, name: 'Hearthstead', always: true },
     towns: townsBrief(D),
+    // R1 (reports 356, 366): a town keeps only its houses, streets, yards and props clear (grass and trees grow in between
+    // and up to its edge), and a bridge end above the bank gets a ramp down to it
+    townClearing: 'built', bridgeRamps: true,
   };
 }
 

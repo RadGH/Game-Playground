@@ -1,0 +1,91 @@
+{
+  "_doc": "Far Wilds: the player's own base (owner report 362). js/rules/base.js is the one reader. Sizes in metres: [across, deep, high] with the front toward -z. `cost` in gathered materials (any tier: the lowest tiers go first; exactly what was paid comes back when a piece is taken back) and gold. `at`: 'any' (inside a shelter or in the yard), 'out' (yard only). `flat`: lies on the floor, nothing collides with it. `ground`: gets its own levelled ground.",
+  "beacon": {
+    "name": "Beacon stone",
+    "cost": { "wood": 10, "ore": 6, "herb": 4 },
+    "size": [3.4, 3.4, 3.4],
+    "radius": 26,
+    "keepClear": 2.1,
+    "portal": { "ahead": 3.6, "r": 1.3 },
+    "townGap": 60,
+    "roadGap": 9,
+    "stoneGap": 30,
+    "dungeonGap": 45,
+    "flatRadius": 4.5,
+    "flatRange": 3.6,
+    "dig": 2.2,
+    "foeGap": 16
+  },
+  "limits": { "pieces": 90, "quietMetres": 62 },
+  "portal": { "castSeconds": 2.4, "moveMetres": 0.7, "useMetres": 2.6 },
+  "groups": [
+    { "id": "shelter", "name": "Shelter", "icon": "home" },
+    { "id": "furniture", "name": "Furniture", "icon": "bed" },
+    { "id": "station", "name": "Stations", "icon": "hammer" },
+    { "id": "farm", "name": "Farm", "icon": "paw" },
+    { "id": "decor", "name": "Decoration", "icon": "spark" }
+  ],
+  "pieces": {
+    "tent": { "group": "shelter", "name": "Wall tent", "text": "Canvas on poles with a hide floor. Room for a bed, a chest and a rug.", "size": [4.6, 5.2, 3.2], "cost": { "wood": 12, "hide": 4 }, "ground": true, "max": 4,
+      "shape": { "w": 4.4, "d": 5, "wall": 0.1, "h": 1.8, "pitch": 0.62, "ridge": "z", "door": 1.7, "look": "tent" } },
+    "hut": { "group": "shelter", "name": "Timber hut", "text": "Plank walls, a thatched roof, a door and two windows.", "size": [6, 6, 4.6], "cost": { "wood": 32, "ore": 4 }, "ground": true, "max": 4,
+      "shape": { "w": 5.6, "d": 5.6, "wall": 0.24, "h": 2.5, "pitch": 0.75, "ridge": "z", "door": 1.4, "look": "hut" } },
+    "cottage": { "group": "shelter", "name": "Cottage", "text": "A plastered house with a timber frame, a shingle roof, a chimney and four windows.", "size": [9.8, 6.6, 5.4], "cost": { "wood": 55, "ore": 22 }, "ground": true, "max": 3,
+      "shape": { "w": 8.2, "d": 6.2, "wall": 0.26, "h": 2.7, "pitch": 0.8, "ridge": "x", "door": 1.5, "look": "cottage" } },
+    "hall": { "group": "shelter", "name": "Great hall", "text": "A long stone-footed hall under a slate roof, wide enough for a feast or a full workshop.", "size": [14, 8.2, 6.4], "cost": { "wood": 95, "ore": 50 }, "ground": true, "max": 1,
+      "shape": { "w": 12.4, "d": 7.8, "wall": 0.3, "h": 3.1, "pitch": 0.8, "ridge": "x", "door": 2, "look": "hall" } },
+
+    "bed": { "group": "furniture", "name": "Bed", "text": "Use it to rest: full health and mana, and you get back on your feet here if you fall.", "size": [1.6, 2.1, 0.9], "cost": { "wood": 8, "hide": 2 }, "use": "rest" },
+    "table": { "group": "furniture", "name": "Dining table", "text": "A long table with chairs round it.", "kind": "dining-table", "size": [2.4, 1.1, 1.01], "cost": { "wood": 9 } },
+    "round-table": { "group": "furniture", "name": "Small table", "text": "A small table and two chairs.", "size": [2, 0.9, 0.96], "cost": { "wood": 6 } },
+    "armchair": { "group": "furniture", "name": "Armchair", "text": "A padded chair for the fireside.", "size": [0.95, 0.95, 1], "cost": { "wood": 3, "hide": 1 } },
+    "bench": { "group": "furniture", "name": "Bench", "text": "A plank bench with a back.", "kind": "waiting-bench", "size": [2, 0.6, 0.86], "cost": { "wood": 4 } },
+    "chest": { "group": "furniture", "name": "Chest", "text": "A banded chest for the foot of the bed.", "size": [1.02, 0.64, 0.85], "cost": { "wood": 5, "ore": 1 } },
+    "shelves": { "group": "furniture", "name": "Bookshelf", "text": "Two metres of books.", "kind": "bookshelf", "size": [1.6, 0.42, 2.1], "cost": { "wood": 8 } },
+    "dresser": { "group": "furniture", "name": "Dresser", "text": "Drawers, with things on top.", "size": [1, 0.55, 0.93], "cost": { "wood": 6 } },
+    "desk": { "group": "furniture", "name": "Desk", "text": "A writing desk with its chair.", "size": [1.4, 1.2, 1.2], "cost": { "wood": 6 } },
+    "hearth": { "group": "furniture", "name": "Hearth", "text": "A stone fireplace with a fire in it. Its back goes against a wall.", "kind": "fireplace", "size": [1.94, 0.94, 1.6], "cost": { "ore": 8, "wood": 2 }, "fire": [0, 0.45, -0.2] },
+    "rug": { "group": "furniture", "name": "Rug", "text": "A woven rug with a border. Furniture can stand on it.", "size": [2.6, 1.7, 0.04], "cost": { "hide": 2 }, "flat": true },
+    "hide-rug": { "group": "furniture", "name": "Hide rug", "text": "A thick hide for bare boards.", "size": [1.7, 1.3, 0.04], "cost": { "hide": 1 }, "flat": true },
+    "floor-lamp": { "group": "furniture", "name": "Lamp stand", "text": "A candle lamp on an iron stand.", "size": [0.44, 0.44, 1.65], "cost": { "ore": 2 } },
+    "weapon-rack": { "group": "furniture", "name": "Weapon rack", "text": "Swords, axes and spears on show.", "size": [2, 0.75, 2.2], "cost": { "wood": 5, "ore": 4 } },
+
+    "forge": { "group": "station", "name": "Forge", "text": "Make weapons, armour and shields here.", "station": "forge", "size": [4.4, 3.8, 5.6], "cost": { "wood": 10, "ore": 20 }, "gold": 60, "at": "out", "max": 1, "fire": [-0.9, 1.05, -0.3], "ground": true },
+    "alchemy": { "group": "station", "name": "Alchemy bench", "text": "Brew draughts for your belt here.", "station": "alchemy", "size": [2.2, 0.9, 1.6], "cost": { "wood": 10, "herb": 14 }, "gold": 60, "max": 1 },
+    "leather": { "group": "station", "name": "Tanner's frame", "text": "Make leather gear here.", "station": "leather", "size": [3, 1.5, 2], "cost": { "wood": 14, "hide": 8 }, "gold": 60, "max": 1 },
+    "workshop": { "group": "station", "name": "Workbench", "text": "Make bows, staves and travelling gear here.", "station": "bench", "kind": "work-bench", "size": [2.1, 0.9, 1.65], "cost": { "wood": 20, "ore": 4 }, "gold": 60, "max": 1 },
+    "jeweller": { "group": "station", "name": "Jeweller's table", "text": "Cut crystals into rings and amulets here.", "station": "jewel", "kind": "enchanting-table", "size": [1.7, 1, 1.1], "cost": { "wood": 8, "crystal": 6 }, "gold": 60, "max": 1 },
+
+    "pasture": { "group": "farm", "name": "Pasture pen", "text": "A railed pen with a trough and a hay rack for sheep, goats, pigs or cows. Buy a pair, feed them herbs, and they breed.", "pen": "pasture", "size": [9, 8, 1.4], "cost": { "wood": 24 }, "at": "out", "ground": true, "max": 3 },
+    "henyard": { "group": "farm", "name": "Hen yard", "text": "A low fenced yard with a coop. Hens breed fastest.", "pen": "henyard", "size": [6, 5, 2.2], "cost": { "wood": 16 }, "at": "out", "ground": true, "max": 2 },
+    "veg-plot": { "group": "farm", "name": "Vegetable plot", "text": "Rows of greens. For looks.", "size": [3.2, 1.4, 0.4], "cost": { "wood": 2, "herb": 4 }, "at": "out", "ground": true },
+    "haystack": { "group": "farm", "name": "Haystack", "text": "Last summer's hay. For looks.", "size": [2.3, 2.3, 2.7], "cost": { "herb": 5 }, "at": "out", "ground": true },
+    "well": { "group": "farm", "name": "Well", "text": "A roofed stone well. For looks.", "size": [2.4, 2.1, 2.9], "cost": { "ore": 8, "wood": 4 }, "at": "out", "ground": true },
+    "scarecrow": { "group": "farm", "name": "Scarecrow", "text": "Keeps nobody away. For looks.", "size": [1.6, 0.5, 2.5], "cost": { "wood": 2, "herb": 2 }, "at": "out" },
+
+    "campfire": { "group": "decor", "name": "Camp fire", "text": "Logs, stones and a pot on a tripod.", "kind": "cookfire", "size": [1.75, 1.75, 1.6], "cost": { "wood": 4, "ore": 2 }, "at": "out", "ground": true, "fire": [0, 0.3, 0] },
+    "fence": { "group": "decor", "name": "Rail fence", "text": "Three metres of fence. Pieces line up end to end.", "size": [3, 0.2, 1.1], "cost": { "wood": 2 }, "at": "out", "touch": true, "max": 40 },
+    "lamp": { "group": "decor", "name": "Lantern post", "text": "A lantern on a tall post.", "kind": "lamp-post", "size": [0.5, 0.5, 4.9], "cost": { "wood": 2, "ore": 3 }, "at": "out" },
+    "flowers": { "group": "decor", "name": "Flower planter", "text": "A stone trough of flowers.", "kind": "planter", "size": [1.8, 0.7, 1], "cost": { "ore": 2, "herb": 3 } },
+    "woodpile": { "group": "decor", "name": "Log stack", "text": "Split logs, stacked.", "kind": "log-stack", "size": [2.85, 1.1, 1.4], "cost": { "wood": 6 }, "at": "out" },
+    "barrels": { "group": "decor", "name": "Barrels", "text": "Three barrels, one on top.", "kind": "barrel-stack", "size": [3.5, 1.5, 1.4], "cost": { "wood": 5, "ore": 1 } },
+    "sacks": { "group": "decor", "name": "Sacks", "text": "A heap of full sacks.", "kind": "feed-sacks", "size": [2.2, 1.1, 0.7], "cost": { "hide": 1, "herb": 1 } },
+    "dummy": { "group": "decor", "name": "Training dummy", "text": "Straw, sticks and an old helmet.", "kind": "training-dummy", "size": [1.4, 0.95, 1.9], "cost": { "wood": 3 }, "at": "out" },
+    "target": { "group": "decor", "name": "Archery target", "text": "A straw target on legs.", "kind": "archery-target", "size": [1.4, 1.3, 1.8], "cost": { "wood": 3 }, "at": "out" },
+    "sign": { "group": "decor", "name": "Signpost", "text": "Two boards, pointing two ways.", "kind": "signpost", "size": [1.4, 1.4, 2.8], "cost": { "wood": 2 }, "at": "out" }
+  },
+  "farm": {
+    "_doc": "Real time, also while the game is closed. An animal eats `eats` herbs an hour while the trough holds any; with an empty trough nothing breeds or grows, and nobody starves. A pair of adults has one young every `breedMinutes` while there is room; it is grown after `growMinutes`. `room`: how much of the pen one takes. Prices sit beside the trader's: a herb sells for 2 gold and a hide for 2 (9 to buy). `pair`: gold for a grown pair, `sell`: gold for one grown animal, `hides`: hides one gives.",
+    "stepSeconds": 60,
+    "awayDays": 14,
+    "trough": 60,
+    "pens": { "pasture": { "room": 8, "kinds": ["sheep", "goat", "pig", "cow"] }, "henyard": { "room": 10, "kinds": ["hen"] } },
+    "kinds": {
+      "hen": { "name": "Hen", "many": "Hens", "young": "Chick", "youngs": "Chicks", "room": 1, "eats": 0.3, "breedMinutes": 45, "growMinutes": 40, "pair": 30, "sell": 8, "hides": 0, "height": 0.45 },
+      "sheep": { "name": "Sheep", "many": "Sheep", "young": "Lamb", "youngs": "Lambs", "room": 1, "eats": 0.7, "breedMinutes": 90, "growMinutes": 90, "pair": 70, "sell": 20, "hides": 5, "height": 1 },
+      "goat": { "name": "Goat", "many": "Goats", "young": "Kid", "youngs": "Kids", "room": 1, "eats": 0.6, "breedMinutes": 80, "growMinutes": 100, "pair": 60, "sell": 18, "hides": 4, "height": 0.95 },
+      "pig": { "name": "Pig", "many": "Pigs", "young": "Piglet", "youngs": "Piglets", "room": 1, "eats": 1, "breedMinutes": 85, "growMinutes": 110, "pair": 80, "sell": 25, "hides": 4, "height": 0.9 },
+      "cow": { "name": "Cow", "many": "Cows", "young": "Calf", "youngs": "Calves", "room": 2, "eats": 1.4, "breedMinutes": 150, "growMinutes": 180, "pair": 150, "sell": 48, "hides": 12, "height": 1.45 }
+    }
+  }
+}

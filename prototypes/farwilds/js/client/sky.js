@@ -15,11 +15,12 @@ import { hourOf, darkness, isNight, nightBoost, weatherSlot, weatherAt, clockTex
 import { ringAt, distanceOf } from '../rules/bands.js';
 
 const FX = {
-  dust: { n: 3200, box: 40, size: 0.8, colA: '#a8703e', colB: '#6e4a2a', wind: 11, rise: 0.5, opacity: 0.62, add: false },
+  // #363 (owner: "weird dirt wind, like brown snow"): thin pale streaks laid along the wind (long), not round flakes
+  dust: { n: 1500, box: 44, size: 3, long: 14, colA: '#fff1d6', colB: '#ecd0a0', wind: 17, rise: 0.12, opacity: 0.5, add: false },
   blizzard: { n: 4000, box: 34, size: 0.2, colA: '#ffffff', colB: '#dce8f8', wind: 14, rise: -3.2, opacity: 0.85, add: false },
   strange: { n: 700, box: 60, size: 0.28, colA: '#b98aff', colB: '#62f0d8', wind: 0.6, rise: 0.35, opacity: 0.9, add: true },
   // C1: salt blown off the pans, ash drifting down, violet motes in the gloom
-  salt: { n: 2600, box: 40, size: 0.45, colA: '#fffaf0', colB: '#e2d8c0', wind: 12, rise: 0.4, opacity: 0.55, add: false },
+  salt: { n: 1500, box: 44, size: 2.8, long: 14, colA: '#fffaf0', colB: '#e8dfc8', wind: 16, rise: 0.12, opacity: 0.36, add: false },
   ash: { n: 2800, box: 36, size: 0.16, colA: '#4a4240', colB: '#8a7e7a', wind: 1.6, rise: -1.1, opacity: 0.7, add: false },
   gloom: { n: 900, box: 50, size: 0.3, colA: '#a07ae8', colB: '#5a3a9a', wind: 0.4, rise: 0.2, opacity: 0.8, add: true },
 };
@@ -96,28 +97,31 @@ export function createSky({ app, W }) {
   for (let i = 0; i < N; i++) { seedA[i * 3] = Math.random(); seedA[i * 3 + 1] = Math.random(); seedA[i * 3 + 2] = Math.random(); }
   P.geo.setAttribute('position', new THREE.BufferAttribute(seedA, 3));
   P.geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
-  const U = { uCam: { value: new THREE.Vector3() }, uBox: { value: 40 }, uT: { value: 0 }, uWind: { value: new THREE.Vector2(1, 0) }, uRise: { value: 0 }, uSize: { value: 0.2 }, uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uAmt: { value: 0 }, uPx: { value: 500 } };
+  const U = { uOff: { value: new THREE.Vector2() }, uLong: { value: 1 }, uCam: { value: new THREE.Vector3() }, uBox: { value: 40 }, uT: { value: 0 }, uWind: { value: new THREE.Vector2(1, 0) }, uRise: { value: 0 }, uSize: { value: 0.2 }, uA: { value: new THREE.Color() }, uB: { value: new THREE.Color() }, uAmt: { value: 0 }, uPx: { value: 500 } };
   const pm = new THREE.ShaderMaterial({
     uniforms: U, transparent: true, depthWrite: false,
-    vertexShader: `uniform vec3 uCam; uniform float uBox, uT, uRise, uSize, uPx; uniform vec2 uWind; varying float vK; varying float vA;
+    vertexShader: `uniform float uLong; uniform vec2 uOff; varying vec2 vDir; uniform vec3 uCam; uniform float uBox, uT, uRise, uSize, uPx; uniform vec2 uWind; varying float vK; varying float vA;
       #include <common>
       #include <logdepthbuf_pars_vertex>
       void main() {
         vec3 s = position;
-        vec3 p = vec3(s.x * uBox, s.y * 14.0, s.z * uBox) + vec3(uWind.x * uT, uRise * uT + sin(uT * 0.7 + s.x * 40.0) * 0.6, uWind.y * uT);
+        vec3 p = vec3(s.x * uBox, s.y * 14.0, s.z * uBox) + vec3(uOff.x, uRise * uT + sin(uT * 0.7 + s.x * 40.0) * 0.6, uOff.y);
         vec3 c = uCam - vec3(uBox * 0.5, 4.0, uBox * 0.5);
         p = c + mod(p - c, vec3(uBox, 14.0, uBox));
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
         gl_PointSize = uSize * uPx / max(1.0, -mv.z);
+        vec4 ahead = projectionMatrix * modelViewMatrix * vec4(p + vec3(uWind.x, 0.0, uWind.y) * 0.02, 1.0);
+        vec2 sd = (ahead.xy / ahead.w - gl_Position.xy / gl_Position.w) * vec2(projectionMatrix[1][1] / projectionMatrix[0][0], 1.0);
+        vDir = uLong > 1.0 && length(sd) > 1e-5 ? normalize(sd) : vec2(1.0, 0.0);
         vK = s.z; vA = 1.0 - smoothstep(uBox * 0.2, uBox * 0.5, length(p.xz - uCam.xz));      // (edges in order: reversed ones are undefined in GLSL)
         #include <logdepthbuf_vertex>
       }`,
-    fragmentShader: `uniform vec3 uA, uB; uniform float uAmt; varying float vK; varying float vA;
+    fragmentShader: `uniform float uLong; varying vec2 vDir; uniform vec3 uA, uB; uniform float uAmt; varying float vK; varying float vA;
       #include <logdepthbuf_pars_fragment>
       void main() {
         #include <logdepthbuf_fragment>
-        vec2 d = gl_PointCoord - 0.5; float r = length(d); if (r > 0.5) discard;
+        vec2 d = gl_PointCoord - 0.5; d.y = -d.y; d = vec2(dot(d, vDir), dot(d, vec2(-vDir.y, vDir.x)) * uLong); float r = length(d); if (r > 0.5) discard;
         float a = smoothstep(0.5, 0.0, r) * uAmt * vA;
         gl_FragColor = vec4(mix(uA, uB, vK), a);
         #include <tonemapping_fragment>
@@ -187,13 +191,16 @@ export function createSky({ app, W }) {
     const fxK = blightOn ? D.corruption.look.motes : weather?.fx, on = fxK && g[GFX_OF[fxK]] !== false;
     const want = on ? 1 : 0;
     P.amt += (want - P.amt) * Math.min(1, dt * 0.8);
-    if (on && P.kind !== fxK) { P.kind = fxK; const F = FX[fxK]; U.uBox.value = F.box; U.uSize.value = F.size; U.uA.value.set(F.colA); U.uB.value.set(F.colB); U.uRise.value = F.rise; pm.blending = F.add ? THREE.AdditiveBlending : THREE.NormalBlending; pm.needsUpdate = false; P.geo.setDrawRange(0, Math.round(Math.min(N, F.n) * (W.quality === 'low' ? 0.45 : 1))); }
+    if (on && P.kind !== fxK) { P.kind = fxK; const F = FX[fxK]; U.uBox.value = F.box; U.uSize.value = F.size; U.uLong.value = F.long || 1; U.uA.value.set(F.colA); U.uB.value.set(F.colB); U.uRise.value = F.rise; pm.blending = F.add ? THREE.AdditiveBlending : THREE.NormalBlending; pm.needsUpdate = false; P.geo.setDrawRange(0, Math.round(Math.min(N, F.n) * (W.quality === 'low' ? 0.45 : 1))); }
     P.mesh.visible = P.amt > 0.02 && !!P.kind;
     if (P.mesh.visible) {
       const F = FX[P.kind];
       tAcc += dt;
       const a = (wx.here?.angle ?? 0), wind = F.wind * (0.6 + 0.4 * Math.min(1.5, wx.here?.wind ?? 1));
       U.uWind.value.set(Math.sin(a) * wind, Math.cos(a) * wind);
+      // (#363: how far the wind has carried them, added up a frame at a time: time × wind made every speck jump whenever
+      // the wind shifted a little, which read as brown snow)
+      U.uOff.value.set((U.uOff.value.x + U.uWind.value.x * dt) % F.box, (U.uOff.value.y + U.uWind.value.y * dt) % F.box);
       U.uT.value = tAcc % 600; U.uAmt.value = P.amt * F.opacity * (P.kind === 'strange' ? 0.6 + 0.4 * dark : 1);
       U.uCam.value.copy(W.view.camera.position);
       U.uPx.value = innerHeight / (2 * Math.tan((W.view.camera.fov * Math.PI / 180) / 2)) * Math.min(2, renderer.getPixelRatio());

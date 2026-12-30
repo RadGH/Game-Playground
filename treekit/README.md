@@ -648,6 +648,8 @@ was the best base, so it moved here and grew:
 
 ## History
 
+- **2026-12-29 (Far Wilds R1, #352 + #367)** — a falling tree is cut cleanly and closed with wood rings (it was an open tube: a hole at the cut); `tests/fall-cut.test.mjs`. Snow on leaves can follow the ground's own whitening curve (`snowMatch`, opt-in).
+
 - **2026-12-27 Lighting round** — on the shared lighting (`shared/lighting.js`): AgX look instead of ACES, the sun shadow's bias from its texel size (`frameSun`, k 3 for leaf cards; was a fixed 0.6 m), **Ambient shade** (GTAO; on when Picture quality is High on a desktop) and **Low mist** in ☰. Frame time 0.4 → 0.5 ms (one tree, desktop). Pictures: `shots/lighting/` (day, fog).
 - **2026-12-15** — Tools overhaul T5: the Live channel (pill, Save for the game, Notes for Claude) only on this PC (`liveWanted()`: localhost / the live port / `?live=1`); public visits never see it or log a refused connection (`tests/live-wanted.test.mjs`).
 - **2026-12-15** — Tools overhaul T3: the page is on the shared 3D stage (`shared/tool-stage.js`: sky dome, soft environment light, `PCFShadowMap` per lessons rule 95, Reset view, stats pill, Picture quality + Full screen in ☰); the 1.8 m person is a Tabard traveller (baked still, instanced: one draw per material however many stand).

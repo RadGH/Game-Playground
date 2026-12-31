@@ -570,6 +570,20 @@ def wing():
     X, Y = grid(N, N); img = base(['#85858a', '#b0b0b4', '#d8d8da', '#ffffff'], 263, 4, 2, .30, .1); ray = np.abs(((X - .5) / np.maximum(1.05 - Y * -.0 - (1 - Y) * .0, .1) * 5) % 1 - .5)
     return shade(img, 1 - .28 * np.exp(-(ray / .07) ** 2) - .12 * (Y > .9))
 
+def panel():
+    """Painted armour plate: welded seams, bolts, worn edges. Grey, so a model can colour it."""
+    X, Y = grid(N, N); img = base(['#9a9a9e', '#bcbcc0', '#dadadc', '#ffffff'], 264, 3, 3, .30, .25); im = pil(shade(img, 1.04 - .22 * Y)); d = ImageDraw.Draw(im); u = N / 64
+    for a in ([0, 22, 64, 22], [26, 22, 26, 64], [44, 0, 44, 22]): d.line([q * u for q in a], fill=(104, 104, 110), width=int(1.6 * u)); d.line([a[0] * u + u * 1.4, a[1] * u + u * 1.4, a[2] * u + u * 1.4, a[3] * u + u * 1.4], fill=(248, 248, 250), width=int(.9 * u))
+    for x, y in ((5, 5), (38, 5), (50, 5), (59, 5), (5, 17), (38, 17), (50, 17), (59, 17), (5, 28), (20, 28), (5, 58), (20, 58), (32, 28), (58, 28), (32, 58), (58, 58)): d.ellipse([(x - 1.3) * u, (y - 1.3) * u, (x + 1.3) * u, (y + 1.3) * u], fill=(120, 120, 126)); d.ellipse([(x - 1.2) * u, (y - 1.4) * u, (x + .6) * u, (y + .3) * u], fill=(250, 250, 250))
+    for k in range(4): d.rectangle([(36 + k * 5) * u, 36 * u, (38 + k * 5) * u, 48 * u], fill=(96, 96, 102))
+    return arr(im)
+
+def camo():
+    a, b = fbm(N, N, 4, 4, 265, 3), fbm(N, N, 5, 5, 266, 3); img = np.where((a > .55)[..., None], hexc('#7d7d80'), np.where((b > .56)[..., None], hexc('#b2b2b4'), hexc('#dededf'))); X, Y = grid(N, N); return shade(img, 1.05 - .22 * Y + .12 * (fbm(N, N, 14, 14, 267) - .5))
+
+def track():
+    X, Y = grid(N, N); q = (X * 4) % 1; t = np.where(q < .62, 1.0 - .5 * np.abs(q - .30), .32); return shade(ramp(.5 + .3 * fbm(N, N, 6, 6, 268), ['#2c2b30', '#4a4950', '#6d6b72']), t * (1.0 + .25 * (np.abs(Y - .5) < .14)))
+
 def cells():
     c = {}
     T = lambda name, *a, **k: c.__setitem__(name, team(*a, **k))
@@ -610,7 +624,7 @@ def cells():
     P('stalkmark', spots(base(['#1c1430', '#30214d', '#4c3673'], 196, 3, 5, .5), '#b8f04a', 12, 7, (6, 12))); P('glowyellow', glow(['#c07a10', '#eeb52a', '#ffe567', '#fffbd0'], 246)); P('youngspider', spots(base(['#6a4a2c', '#8c663e', '#b28a58'], 197, 4, 4, .5), '#4a2f1c', 4, 7, (6, 12))); P('eye', eyecell())
     P('slime', spots(base(['#3f6a1c', '#5f9426', '#8cc238', '#c9ec6d'], 198, 3, 3, .5), '#d8f58e', 6, 7, (4, 10))); P('slimedark', base(['#22400f', '#355d17', '#4d7d22', '#6c9f34'], 199, 3, 3, .5)); P('maw', base(['#14100c', '#2a1a14', '#4a1f1a'], 200, 3, 3, -.6))
     # grey ones that take their colour from the model (Model.TINT)
-    P('scales', scales()); P('slimegrey', spots(base(['#8d8d92', '#b4b4b8', '#dcdcde', '#ffffff'], 260, 3, 3, .5), '#ffffff', 6, 7, (4, 10))); P('wing', wing()); P('face_devil', face(['#5c120c', '#8f2114', '#c2351f', '#e0603a'], 262, '#2a0a08', mood=2, lip='#2a0a08', glow='#ffd23a', bags=True))
+    P('panel', panel()); P('camo', camo()); P('track', track()); P('scales', scales()); P('slimegrey', spots(base(['#8d8d92', '#b4b4b8', '#dcdcde', '#ffffff'], 260, 3, 3, .5), '#ffffff', 6, 7, (4, 10))); P('wing', wing()); P('face_devil', face(['#5c120c', '#8f2114', '#c2351f', '#e0603a'], 262, '#2a0a08', mood=2, lip='#2a0a08', glow='#ffd23a', bags=True))
     # nature
     P('leaf_oak', leaves(['#23401c', '#3a6426', '#5b8b31', '#8fb548'], 210)); P('leaf_lime', leaves(['#34521d', '#54792a', '#7c9f39', '#afc463'], 211)); P('leaf_teal', leaves(['#27401f', '#42602e', '#668645', '#9cb46c'], 212)); P('leaf_gold', leaves(['#57501f', '#80752b', '#a8983d', '#d3c36a'], 213))
     P('pine', needles(['#152f20', '#26492c', '#406a3a', '#6d9352'], 214)); P('pine2', needles(['#1c3420', '#32552c', '#55793b', '#8aa455'], 215)); P('bark', bark(['#38251a', '#5b3f2a', '#7f5d3f', '#a5815b'], 216)); P('birch', bark(['#a59c8d', '#cfc8b9', '#ece7da', '#f8f5ec'], 217, True)); P('deadbark', bark(['#3d3835', '#5e5751', '#837a70', '#a79d90'], 218))
@@ -627,7 +641,7 @@ def cells():
 
 # plain tiles that do not need 64 px; four of these fit in one cell. Keep the rest free for later ages.
 SMALL = '''p_red p_yellow p_blue p_white stem void white parch eye lens water glowgreen magic rope t_plain skin_l skin_t skin_d skin_dead skin_troll
-glowyellow horn maw lily redmetal bronze slimedark grass canvas sandrock cap rings c_grey book leaf_teal chart'''.split()
+glowyellow horn maw lily redmetal bronze slimedark grass canvas sandrock cap rings c_grey book leaf_teal chart track c_rag chitin chitin2 f_moss'''.split()
 
 def main():
     W = SIZE * K

@@ -2,6 +2,18 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2026-12-31-modern",
+   "date": "2026-12-31",
+   "title": "Tanks, jets and robots",
+   "items": [
+    "The modern and future ages have their own soldiers, tanks, aircraft, robots, towers and factories.",
+    "The scout is now a small helicopter.",
+    "Shadows are solid; trees no longer cast hollow ones.",
+    "Dragons, aircraft and big monsters keep clear of each other.",
+    "Fixed: the settler wagon could be invisible after an update."
+   ]
+  },
+  {
    "id": "2026-12-31-monsters",
    "date": "2026-12-31",
    "title": "Monsters and rebels",

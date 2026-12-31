@@ -144,9 +144,9 @@ export class World {
   healStep(u) { const [n, r, , cost] = u.traits.heal; if (u.cd > 0 || (u.maxMana && u.mana < cost)) return false; let best = null, low = .999; this.near(u.x, u.y, r, t => { if (!t.bld && t !== u && this.ally[u.own][t.own] && !/tank|cannon|catapult/.test(t.type) && t.hp / t.max < low) { low = t.hp / t.max; best = t; } }); if (!best) return false; u.cd = 1; u.mana -= cost; best.hp = Math.min(best.max, best.hp + n); this.emit('heal', { id: u.id, on: best.id }); return true; }
 
   apart() { // whoever still overlaps is eased apart, a few rounds a tick; someone in a fight gives less ground
-    const g = this.grid; for (let k = 0; k < 3; k++) for (const u of this.list) { if (u.dead || u.bld || u.fly) continue; this.near(u.x, u.y, u.room + 28, o => {
-      if (o.id <= u.id || o.bld || o.fly) return; const dx = u.x - o.x, dy = u.y - o.y, e = Math.hypot(dx, dy), over = (u.room + o.room) * .97 - e; if (over <= 0) return; const ax = e > .5 ? dx / e : Math.cos(u.id * 2.4), ay = e > .5 ? dy / e : Math.sin(u.id * 2.4), uw = u.target && !u.vx && !u.vy ? .5 : 1, ow = o.target && !o.vx && !o.vy ? .5 : 1, n = Math.min(over, 14) * .8 / (uw + ow);
-      const ux = u.x + ax * n * uw, uy = u.y + ay * n * uw, ox = o.x - ax * n * ow, oy = o.y - ay * n * ow; if (!g.block[g.at(ux, uy)]) { u.x = ux; u.y = uy; } if (!g.block[g.at(ox, oy)]) { o.x = ox; o.y = oy; } }); }
+    const g = this.grid; for (let k = 0; k < 3; k++) for (const u of this.list) { if (u.dead || u.bld) continue; this.near(u.x, u.y, u.room * 2, o => { // the wider of the two looks after the pair
+      if (o === u || o.bld || !o.fly !== !u.fly || o.room > u.room || (o.room === u.room && o.id < u.id)) return; const dx = u.x - o.x, dy = u.y - o.y, e = Math.hypot(dx, dy), over = (u.room + o.room) * .97 - e; if (over <= 0) return; const ax = e > .5 ? dx / e : Math.cos(u.id * 2.4), ay = e > .5 ? dy / e : Math.sin(u.id * 2.4), uw = u.target && !u.vx && !u.vy ? .5 : 1, ow = o.target && !o.vx && !o.vy ? .5 : 1, n = Math.min(over, 14) * .8 / (uw + ow);
+      const ux = u.x + ax * n * uw, uy = u.y + ay * n * uw, ox = o.x - ax * n * ow, oy = o.y - ay * n * ow; if (u.fly || !g.block[g.at(ux, uy)]) { u.x = ux; u.y = uy; } if (o.fly || !g.block[g.at(ox, oy)]) { o.x = ox; o.y = oy; } }); }
   }
 
   // ---- one tick (a tenth of a second) ------------------------------------------------------------------------------

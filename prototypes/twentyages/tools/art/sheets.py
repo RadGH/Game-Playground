@@ -1,5 +1,5 @@
 """Contact sheets. python tools/art/sheets.py <name ...>   (no name = list them). Pictures go to shots/art/."""
-import json, os, subprocess, sys
+import re, json, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.normpath(os.path.join(HERE, '../..')); SHOT = os.path.join(ROOT, 'shots', 'art')
 sys.path.insert(0, HERE)
 from build import blender
@@ -7,7 +7,9 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 def label(path):
-    j = json.load(open(path + '.labels.json')); im = Image.open(path).convert('RGB'); d = ImageDraw.Draw(im); W, H = im.size
+    j = json.load(open(path + '.labels.json'));
+    for l in j['labels']: l['text'] = re.sub(r'\bi{2,3}\b|\bi$', lambda q: q[0].upper(), re.sub(r'^Aa ', 'Anti-air ', l['text']))
+    im = Image.open(path).convert('RGB'); d = ImageDraw.Draw(im); W, H = im.size
     if j['labels'] and j['labels'][0]['text']:
         cols = len({round(l['x'], 4) for l in j['labels']}); size = max(11, min(34, int(W / cols / 8.6))); f = ImageFont.truetype('C:/Windows/Fonts/segoeuib.ttf', size)
         for l in j['labels'] if size > 11 else []:
@@ -63,6 +65,11 @@ def jobs():
     J['devil'] = dict(items=[dict(id='devil', turn=-28, clip='idle', frame=0, team='red', label='The Devil'), dict(id='devil', turn=150, clip='idle', frame=0, team='red', label='From behind')], cols=2, cell=(11.0, 10.4), px=73, lift=.26); J['oddments'] = dict(items=items(['fire', 'meteor-fire', 'gold', 'shield-of-divinity']), cols=4, cell=(3.0, 3.2), px=130, lift=.24)
     J['rebels'] = dict(items=items(P('rebels'), team='red'), cols=5, cell=(3.1, 3.6), px=102, lift=.24); J['rebels-back'] = dict(J['rebels'], items=items(P('rebels'), team='red', turn=150))
     J['clips-wild'] = dict(items=[dict(id=i, clip=c, frame=f, turn=-28, label=f'{i} {c} {f}') for i, c, f in (('dragon', 'idle', 0), ('dragon', 'walk', 5), ('dragon', 'shoot', 5), ('dragon', 'shoot', 8), ('dragon', 'death', 20), ('beetle', 'attack', 5), ('water-guardian', 'cast', 10), ('wraith', 'walk', 4), ('devil', 'attack', 6), ('devil', 'death', 21), ('minion-of-darkness', 'attack', 8), ('guardian-of-death', 'attack', 6))], cols=6, cell=(5.4, 5.0), px=50, lift=.24)
+    MO = P('modern'); air = [k for k in MO if k.split('-')[-1] in ('helicopter', 'bomber', 'fighter')]; odd = ['airship', 'satellite', 'energy-shield']; gnd = [k for k in MO if k not in air + odd]; TP = P('troops'); bots = [k for k in TP if k[:3] in ('col', 'rob', 'zap')]; men = [k for k in TP if k not in bots]; DE = P('defence'); lw = [k for k in DE if '-wall-' in k]; tw3 = [k for k in DE if k not in lw and k not in ('laser-wall', 'laser-gate', 'laser-gate-open')]
+    J['tanks'] = dict(items=items(gnd), cols=4, cell=(4.6, 4.2), px=86, lift=.22); J['tanks-back'] = dict(J['tanks'], items=items(gnd, turn=150)); J['aircraft'] = dict(items=items(air), cols=4, cell=(6.0, 5.6), px=66, lift=.22); J['aircraft-back'] = dict(J['aircraft'], items=items(air, turn=150)); J['airodd'] = dict(items=items(odd) + items(odd, turn=150), cols=3, cell=(8.0, 7.4), px=66, lift=.26)
+    J['troops'] = dict(items=items(men), cols=5, cell=(2.5, 3.1), px=128, lift=.22); J['troops-back'] = dict(J['troops'], items=items(men, turn=150)); J['robots'] = dict(items=items(bots) + items(bots, turn=150), cols=5, cell=(3.8, 5.0), px=84, lift=.26); J['defence'] = dict(items=items(tw3), cols=6, cell=(3.6, 5.8), px=74, lift=.26); J['laserwalls'] = dict(items=items(lw), cols=4, cell=(3.6, 4.0), px=110, lift=.24)
+    J['plants'] = dict(items=items(P('plants')), cols=4, cell=(6.0, 6.8), px=66, lift=.24); J['plants-back'] = dict(J['plants'], items=items(P('plants'), turn=152))
+    J['clips-modern'] = dict(items=[dict(id=i, clip=c, frame=f, turn=-28, label=f'{i} {c} {f}') for i, c, f in (('tank', 'idle', 15), ('tank', 'shoot', 3), ('tank', 'death', 7), ('tank', 'death', 19), ('helicopter', 'walk', 3), ('helicopter', 'death', 19), ('storm-fighter', 'walk', 5), ('storm-fighter', 'death', 19), ('airship', 'death', 19), ('colossus-i', 'shoot', 8), ('laser-soldier', 'shoot', 8), ('scout', 'death', 19))], cols=6, cell=(5.4, 5.2), px=50, lift=.24)
     CV = P('civic'); wide = [k for k in CV if k not in ('steel-town-hall', 'lantern', 'reinforced-guard-tower', 'imperial-guard-tower', 'cannon-tower', 'hut-site', 'camp-campfire')]
     J['civic'] = dict(items=items(wide), cols=4, cell=(5.6, 7.8), px=72, lift=.26); J['civic-back'] = dict(J['civic'], items=items(wide, turn=152)); tw = ['reinforced-guard-tower', 'imperial-guard-tower', 'cannon-tower', 'lantern']
     J['towers2'] = dict(items=items(tw) + items(['reinforced-wall-gate-closed', 'reinforced-wall-straight', 'reinforced-wall-post', 'steel-wall-gate-closed', 'steel-wall-straight', 'steel-wall-post']), cols=5, cell=(3.9, 7.9), px=82, lift=.26); J['steelhall'] = dict(items=items(['steel-town-hall']) + items(['steel-town-hall'], turn=150), cols=2, cell=(11, 13), px=72, lift=.24)

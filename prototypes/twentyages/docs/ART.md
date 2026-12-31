@@ -16,11 +16,13 @@ Everything is made by our own Python scripts in Blender. No paid services.
   (doors stay about 1.6 m tall so people still look right beside them).
 - Walls and gates: 2 x 2 m cells that must join their neighbours. Make four pieces per tier: `post`, `straight` (along X),
   `gate-closed`, `gate-open`. The game picks and rotates pieces; `straight` meets the cell edge exactly.
-- Roads: not models (drawn on the ground).
+- Roads: drawn on the ground. The `road` model is only for the build button's picture.
+- From the game camera (about 22 pixels to a metre) heads and hand-held weapons get lost, so pack.py makes them bigger (`BOOST`: heads about 1.2x, weapons 1.2-1.3x).
 
 ## Budgets (triangles)
 Infantry 500-900, cavalry 1200, machines 900-1500, heroes 1500, bosses 3000, small buildings 600-1200, town halls 2500, walls 150-300,
-trees 150-300, props 30-150.
+trees 150-300, props 30-150. Soldiers from age 7 on carry more kit: 1200 (riders 1350). Machines, aircraft, robots, towers and factories of the last
+ages 1300; laser wall pieces 350; wild monsters and rebels 1250-1500 (ancient dragon 1700, the Devil 3000). The exact limits are in `tools/art/check.py`.
 
 ## Texture and colour
 - One shared atlas `assets/models/atlas.png`, 1024 x 1024, painted by script (numpy): wood, planks, thatch, tiles, stone, brick, plaster, cloth,
@@ -28,7 +30,8 @@ trees 150-300, props 30-150.
   and not noisy: it must still read when 40 px tall.
 - Atlas alpha = team colour mask (0 = normal, 255 = fully the player's colour). Every soldier and building shows team colour on
   a big obvious part (shield, tabard, roof, banner).
-- Vertex colour (COLOR_0) = baked soft shading (darker low down and in creases), white elsewhere.
+- Vertex colour (COLOR_0) = baked soft shading (darker low down and in creases), white elsewhere. Some parts also carry a **colour** there: grey textures
+  (`scales`, `slimegrey`, `wing`, `panel`, `camo`) are coloured per model this way, so one texture makes a red and a blue dragon. In a script: `with tinted(panel=(r, g, b)):`.
 
 ## Animation: rigid parts
 No skinning weights. Every vertex belongs to exactly one bone, so the game can draw hundreds of copies in one call.
@@ -38,7 +41,9 @@ No skinning weights. Every vertex belongs to exactly one bone, so the game can d
 - `assets/models/rigs.bin`: Float32, little-endian, for each rig in file order, each frame, each bone: 12 numbers (a 3 x 4 matrix by rows) that move
   a rest-pose vertex to its posed place, already in glTF axes (Y up). rigs.json holds each rig's `offset` in floats.
 - Rigs: `human` (about 14 bones, one for each hand's weapon), `hero`, `child`, `brute`, `warlord` (the same 16 bones as `human` at other
-  sizes), `horse` (horse + rider), `spider`, `spiderling`, `stalker`, `blob`, `machine` (body, wheels, arm), `wagon` (cart + ox). Not made yet: `beast`, `dragon`. Clips: `idle walk attack attack2 shoot throw cast work death` for humans; the ones that make sense for the others. Walks have weight; attacks have a clear wind-up.
+  sizes), `horse` (horse + rider), `spider`, `spiderling`, `stalker`, `blob`, `machine` (body, wheels, arm), `wagon` (cart + ox), `sentinel`, `guard`, `general`, `emperor`
+  (`human` 1.5, 1.75, 2 and 3.5 times bigger), `gunner` (a soldier with a long gun; robots use it too), `horsebow` (a rider who shoots), `fieldgun` (a wheeled gun that kicks back), `dragon` (hovers and flaps, breathes),
+  `tank` (three axles, turret, gun: also the trucks and the motorbike), `copter`, `jet`, `airship`. Clips: `idle walk attack attack2 shoot throw cast work death` for humans; the ones that make sense for the others. Walks have weight; attacks have a clear wind-up.
 
 ## Files
 `assets/models/<pack>.glb` with one mesh node per model, named by its id in `data/units.json`, plus `assets/models/manifest.json`:
@@ -46,16 +51,19 @@ No skinning weights. Every vertex belongs to exactly one bone, so the game can d
 Several ids may share a model through `{ "same": "<id>", "tint": [r,g,b], "scale": 1.2 }` when they are tiers of one creature.
 
 ### Notes for the game's loader
-- **Rebuild:** `python tools/art/build.py` (about 4 minutes), or `--only <pack>` for one pack. Preview sheets: `python tools/art/sheets.py <names>`. Both take turns
+- **Rebuild:** `python tools/art/build.py` (about 6 minutes), or `--only <pack>` for one pack. Preview sheets: `python tools/art/sheets.py <names>`. Both take turns
   with other heavy jobs through `tools/browser-guard.cjs`. If a texture tile moves, `--only` rebuilds every pack by itself.
-- **Sizes are final.** Models are made at the size they should appear. Do not also apply `scale` from units.json; only `scale` in the manifest counts.
+- **Sizes are final.** Models are made at the size they should appear. Do not also apply `scale` from units.json; only `scale` in the manifest counts, and
+  **any** entry can have one (its own model or a shared one): dragons, beetles, tanks, robots and rebels use it so that one skeleton fits many sizes. `height` is before scaling;
+  a scaled walker covers `stride` x `scale` metres per loop.
+- **Flying things** are modelled near the ground (lowest point about z = 0) and lifted by the game; their death clips end lying on the ground.
 - **Texture:** load atlas.png without premultiplied alpha (alpha is the team mask, not see-through) and with `flipY = false`. U repeats on wide strips.
 - **One-sided:** faces are drawn from one side only; nothing needs double-sided drawing.
 - **manifest.json:** `rig: null` = a building or prop that never moves (`_BONE` is 0). `prop: true` = the id is not in units.json. `attack` is null for people who don't fight.
 - **rigs.json:** `offset` counts floats, not bytes. `hit: -1` = nothing lands in this clip. Walk clips have `stride`, the metres covered by one loop: play the walk at
   speed / stride so feet don't slide.
 - **rigs.bin:** a matrix can have scale 0 (hides a thrown stone or a loosed arrow) or stretch (the slime), so normalise normals after posing.
-- **Walls:** `wooden-wall` and `strong-wall` ids point to the `-straight` piece; the pieces are `<tier>-post`, `-straight`, `-gate-closed`, `-gate-open`.
+- **Walls:** `wooden-wall`, `strong-wall`, `reinforced-wall`, `steel-wall` and `laser-wall` ids point to the `-straight` piece; the pieces are `<tier>-post`, `-straight`, `-gate-closed`, `-gate-open`.
 - **Building sites:** props `scaffold-2`, `scaffold-4`, `scaffold-8`, by building size.
 - **Things on the ground:** props `item-rock`, `item-wood`, `item-iron`, `item-herb`, `item-firestone`, `item-gem`, `item-chest`, `item-bag` (bag for anything else).
 - **Tiers that share a model:** bone-servant-2..10, tower-level (looks at 1, 4 and 7), the bigger slimes, two more rebel towers.
@@ -69,8 +77,12 @@ Several ids may share a model through `{ "same": "<id>", "tint": [r,g,b], "scale
    Nature: 4 leafy trees, 2 pines, 1 dead tree, stump, 3 rocks, bush, mushrooms, flowers, lily pads, bones, brazier, crates, ruin column, ruin arch.
 2. **Done:** ranger, necromancer, monk, hero-cleric, wizard, trader, 11 mercenaries, bone servants, shopkeepers, townsfolk, quest-giver, child, cargo-wagon; hideout, forge,
    library, temple, storage-crate, traps, healing-ward, tower levels, gold-factory, equipment-camp, obelisk-of-power, rebel guard tower and barracks; ground items.
-   **Still to make:** the remaining creeps and rebels, the fortress and the Emperor.
-3. Ages 7-13.   4. Ages 14-20.
+3. **Done, ages 7-20 and the enemies:**
+   - The fortress: Emperor Morvane, the general, the advisor, royal guards, the emperor's guard, royal wizard, demolisher, dark sorcerer, rift mage, rebel warlord. (`fortress.py`)
+   - Towns: theatre, church, tavern, marketplace, apartment, villa, mansion, fire department, steel town hall, better towers and walls, later soldiers, riders and guns. (`empire.py`, `power.py`)
+   - Wild: 4 dragons, 3 beetles, stalkers, spider queen, 7 more sludge colours, guardians, wraiths, skeletons, troll chief, the Devil. (`wild.py`) The rebel line, 19 kinds. (`rebels.py`)
+   - Modern to future: tanks, guns, vehicles, aircraft, soldiers, robots, towers, coils, laser walls, factories. (`modern.py`)
+4. **No model on purpose:** `spawner`, `hero-start` and the `helper-*` ids are invisible helpers.
 
 ## Checks before a batch is done
 - `tools/art/check.py`: budgets, one bone per vertex, footprints, feet on the ground, every manifest id exists in `data/units.json` (or is listed as a prop), pieces

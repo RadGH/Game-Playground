@@ -421,7 +421,46 @@ def dragon_rig():
     for c in C.values(): c['mats'] = [pose(p) for p in c['poses']]
     return dict(bones=DRB, clips=C)
 
-RIGS = dict(dragon=dragon_rig, human=lambda: human_rig(HUMAN), hero=lambda: human_rig(HERO), child=lambda: human_rig(CHILD), sentinel=lambda: human_rig(scaled(HUMAN, 1.5)), guard=lambda: human_rig(scaled(HUMAN, 1.75)), general=lambda: human_rig(scaled(HUMAN, 2.0)), emperor=lambda: human_rig(scaled(HUMAN, 3.5)), brute=lambda: human_rig(BRUTE, True), warlord=lambda: human_rig(WARLORD, True), gunner=lambda: human_rig(HUMAN, clips=gunner_clips), horse=horse_rig, horsebow=lambda: horse_rig(True), fieldgun=lambda: machine_rig(True),
+# ---------------------------------------------------------------- tanks, trucks and the scout's motorbike: three axles, a turret and a gun that kicks back
+
+TKB = ['body', 'wF', 'wM', 'wB', 'turret', 'gun']
+TANK = dict(wF=(0, -.80, .32), wM=(0, 0, .32), wB=(0, .80, .32), turret=(0, .08, .82), gun=(0, -.30, 1.05), r=.30)
+def tank_rig():
+    T = TANK; BASE = dict(body=[0, 0, 0, 0, 0], wh=[0], turret=[0, 0, 0, 0, 0], gun=[0, 0])
+    def pose(p):
+        b = p['body']; t = p['turret']; B = about((0, .1, .3), eul(b[3], b[4], 0), b[:3]); mv = M4(t=(0, b[1], 0)); U = B @ about(T['turret'], eul(t[3], t[4], t[0]), (0, t[1], t[2]))
+        return [B] + [mv @ about(T[k], rx(p['wh'][0])) for k in ('wF', 'wM', 'wB')] + [U, U @ about(T['gun'], rx(p['gun'][1]), (0, p['gun'][0], 0))]
+    C = {}; P0 = lambda: {q: np.array(v, float) for q, v in BASE.items()}; fr = []
+    for f in range(60): p = P0(); a = 2 * math.pi * f / 60; p['turret'][0] = 9 * math.sin(a) + 3 * math.sin(2 * a); p['body'][2] = .004 * math.sin(a * 15); p['gun'][1] = 1.2 * math.sin(a + 1); fr.append(p)
+    C['idle'] = dict(poses=fr, loop=True); n = 16; fr = []
+    for f in range(n): a = 2 * math.pi * f / n; p = P0(); p['wh'][0] = 90 * f / n; p['body'][:] = [0, 0, .010 * abs(math.sin(2 * a)), 1.1 * math.sin(a), .8 * math.sin(2 * a)]; p['gun'][1] = -1.4 * math.sin(a - .6); fr.append(p)
+    C['walk'] = dict(poses=fr, loop=True, stride=round(math.pi / 2 * T['r'], 3))
+    C['shoot'] = dict(hit=2, poses=play([(0, 's', {}), (2, 'i', dict(gun=[0, 0])), (3, 'l', dict(gun=[.24, 0], body=[0, .06, .02, -4, 0])), (6, 'o', dict(gun=[.16, 0], body=[0, .05, 0, 1.6, 0])), (14, 's', {})], BASE, 15))
+    dead = dict(body=[0, 0, -.09, 4, -6], turret=[34, .16, -.04, 10, 16], gun=[0, 14])
+    C['death'] = dict(poses=play([(0, 's', {}), (3, 'o', dict(body=[0, 0, .12, -5, 6], turret=[8, 0, .30, -8, -6], gun=[0, -8])), (7, 'o', dict(body=[0, 0, 0, 3, -4], turret=[22, .10, .55, 4, 6], gun=[0, 0])), (12, 'i', dead), (14, 'o', dict(dead, body=[0, 0, -.06, 3, -4])), (17, 's', dead)], BASE, 20))
+    for c in C.values(): c['mats'] = [pose(p) for p in c['poses']]
+    return dict(bones=TKB, clips=C)
+
+# ---------------------------------------------------------------- everything that flies on an engine
+
+FLB = ['body', 'rotor', 'tail']
+FLY = dict(copter=dict(rotor=(0, .05, 1.95), tail=(.16, 1.95, 1.40), axis='x', c=1.1), jet=dict(rotor=(0, 0, 1), tail=(0, .5, .6), axis='y', c=.7), airship=dict(rotor=(0, -1.0, .8), tail=(0, 2.55, 2.1), axis='y', c=1.6))
+def fly_rig(kind):
+    F = FLY[kind]; BASE = dict(body=[0, 0, 0, 0, 0, 0], spin=[0]); jet = kind == 'jet'; ship = kind == 'airship'; k = .35 if ship else 1; low = -.48 if jet else -.30
+    def pose(p):
+        b = p['body']; B = about((0, 0, F['c']), eul(*b[3:6]), b[:3]); q = p['spin'][0]; return [B, B @ about(F['rotor'], rz(q)), B @ about(F['tail'], rx(q) if F['axis'] == 'x' else ry(q))]
+    C = {}; P0 = lambda: {q: np.array(v, float) for q, v in BASE.items()}
+    def cruise(n, lean, bob, roll, turn): 
+        fr = []
+        for f in range(n): a = 2 * math.pi * f / n; p = P0(); p['body'][:] = [0, 0, .05 + bob * math.sin(a), lean + .8 * k * math.sin(a + 1), roll * math.sin(a), 0]; p['spin'][0] = turn * f; fr.append(p)
+        return fr
+    C['idle'] = dict(poses=cruise(48, 0, .05, 2.5 * k, 37.5), loop=True); C['walk'] = dict(poses=cruise(24, 10 if not jet and not ship else 4 * k, .03, 3 * k, 37.5), loop=True, stride=3.0)
+    C['shoot'] = dict(hit=2, poses=play([(0, 's', {}), (2, 'i', dict(body=[0, -.04, 0, 7 * k, 0, 0], spin=[75])), (4, 'o', dict(body=[0, .10, .03, -5 * k, 0, 0], spin=[150])), (12, 's', dict(spin=[450]))], BASE, 13))
+    C['death'] = dict(poses=play([(0, 's', {}), (4, 'o', dict(body=[0, 0, .25, -10, 16, 40], spin=[90])), (12, 'i', dict(body=[0, 0, low, 12, -18, 150], spin=[200])), (14, 'o', dict(body=[0, 0, low + .14, 6, -12, 160], spin=[215])), (17, 's', dict(body=[0, 0, low, 9, -16, 164], spin=[220]))], BASE, 20))
+    for c in C.values(): c['mats'] = [pose(p) for p in c['poses']]
+    return dict(bones=FLB, clips=C)
+
+RIGS = dict(tank=tank_rig, copter=lambda: fly_rig('copter'), jet=lambda: fly_rig('jet'), airship=lambda: fly_rig('airship'), dragon=dragon_rig, human=lambda: human_rig(HUMAN), hero=lambda: human_rig(HERO), child=lambda: human_rig(CHILD), sentinel=lambda: human_rig(scaled(HUMAN, 1.5)), guard=lambda: human_rig(scaled(HUMAN, 1.75)), general=lambda: human_rig(scaled(HUMAN, 2.0)), emperor=lambda: human_rig(scaled(HUMAN, 3.5)), brute=lambda: human_rig(BRUTE, True), warlord=lambda: human_rig(WARLORD, True), gunner=lambda: human_rig(HUMAN, clips=gunner_clips), horse=horse_rig, horsebow=lambda: horse_rig(True), fieldgun=lambda: machine_rig(True),
             spider=lambda: spider_rig(1.0), spiderling=lambda: spider_rig(.62, .92), stalker=lambda: spider_rig(1.12, 1.28, 1.05), blob=blob_rig, machine=machine_rig, wagon=wagon_rig)
 
 def build():

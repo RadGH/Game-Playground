@@ -23,6 +23,7 @@ def load(path):
 
 HEROES = {'warrior', 'dread-captain', 'night-lord', 'ranger', 'necromancer', 'monk', 'hero-cleric', 'wizard', 'trader'}; HALLS = {'wooden-town-hall', 'stone-town-hall', 'hideout', 'obelisk-of-power'}
 BIG = {'troll', 'troll-berserker', 'troll-warlord', 'rebel-brute', 'young-spider', 'spider', 'stalker', 'sludge-minion'}
+FLIERS = ('copter', 'jet', 'airship')                              # the game lifts these, so they need not touch the ground
 def budget(id, pack):
     if id in HEROES or id in ('catapult', 'settler-wagon', 'cargo-wagon'): return 1500
     if id in ('horseman', 'mercenary-night-rider') or id in BIG: return 1200
@@ -34,6 +35,8 @@ def budget(id, pack):
     if id == 'devil': return 3000
     if pack == 'wild': return 1500 if id not in ('ancient-dragon',) else 1700
     if pack == 'rebels': return 1500 if id in ('rebel-raider', 'rebel-fel-raider', 'rebel-chaos-soldier') else 1250
+    if pack == 'defence' and '-wall-' in id: return 350
+    if pack in ('modern', 'troops', 'defence', 'plants'): return 1300
     if pack == 'civic': return 1250
     if pack == 'walls2': return 300
     if pack == 'soldiers': return 1350 if 'hors' in id or 'caval' in id else 1200        # later ages carry more kit
@@ -73,7 +76,7 @@ def main():
         for cn, c in r['clips'].items():
             if c['loop']:                                          # last frame to first must be no bigger than a normal step
                 S = M[c['start']:c['start'] + c['frames']]; step = np.abs(np.diff(S, axis=0)).max((1, 2, 3)).max(); jump = np.abs(S[0] - S[-1]).max()
-                if n not in ('machine', 'fieldgun', 'wagon'): ok(jump < step * 1.6 + .02, f'{n}/{cn}: the loop jumps ({jump:.2f} against {step:.2f})')
+                if n not in ('machine', 'fieldgun', 'wagon', 'tank', 'copter', 'airship', 'jet'): ok(jump < step * 1.6 + .02, f'{n}/{cn}: the loop jumps ({jump:.2f} against {step:.2f})')
     ok(end == len(data), f'rigs.bin holds {len(data)} numbers, rigs.json says {end}')
     packs = {p: load(os.path.join(OUT, p + '.glb')) for p in registry.PACKS}; tot = 0
     for id, e in man.items():
@@ -95,16 +98,16 @@ def main():
                 n = r['clips'][c]['frames']; lows = [pose(c, f)[:, 1].min() for f in (range(n) if c == 'walk' else [n - 1])]
                 sunk = max((pose(c, f)[:, 1] < -.12).mean() for f in ([n - 1] if c == 'death' else range(n))) if min(lows) < -.16 * max(1, e['height'] / 1.8) else 0
                 ok(sunk < (.22 if c == 'death' else .01), f'{id}: {sunk:.0%} of it is under the ground in {c}')   # a weapon or cloak under a body is fine
-                ok(max(lows) < .22 * max(1, e['height'] / 1.8), f'{id}: floats {max(lows):.2f} m in {c}')
+                ok(e['rig'] in FLIERS or max(lows) < .22 * max(1, e['height'] / 1.8), f'{id}: floats {max(lows):.2f} m in {c}')
         hole, side = see_through(Q, m['idx']); size = float(np.prod(np.ptp(Q, axis=0)[[0, 1]])); ok(hole < max(.03 if static and 'wall-straight' not in id else .10 if not static else .08, size * .012), f'{id}: {hole:.2f} square metres can be seen through from {side} degrees')
-        ok(-.05 < low < .05, f'{id}: lowest point at {low:.2f} m'); ok(abs(P[:, 1].max() - e['height']) < .03, f'{id}: height')
+        ok(-.05 < low < (.7 if e['rig'] in FLIERS else .05), f'{id}: lowest point at {low:.2f} m'); ok(abs(P[:, 1].max() - e['height']) < .03, f'{id}: height')
         cells = units.get(id, {}).get('cells') or (4 if id in ('hut', 'small-house', 'house', 'large-house') else 2 if '-wall-' in id or id == 'scaffold-2' else 4 if id == 'scaffold-4' else 8 if id == 'scaffold-8' else 0)
         if cells:                                                  # low parts inside the footprint, roofs may hang over by 0.3 m
             h = np.abs(Q[:, [0, 2]]).max(1); lowp = h[Q[:, 1] < 1.2].max(); hi = h.max(); ok(lowp <= cells / 2 + .06, f'{id}: base reaches {lowp:.2f} m, footprint {cells / 2} m'); ok(hi <= cells / 2 + .62, f'{id}: reaches {hi:.2f} m, footprint {cells / 2} m')
     # wall pieces meet: each reaches both cell edges across X, and a post reaches all four
-    for t in ('wooden', 'strong', 'reinforced', 'steel'):
+    for t in ('wooden', 'strong', 'reinforced', 'steel', 'laser'):
         for p in ('post', 'straight', 'gate-closed', 'gate-open'):
-            P = packs['walls' if t in ('wooden', 'strong') else 'walls2'][f'{t}-wall-{p}']['attrs']['POSITION']; P = P[P[:, 1] < 2.0]
+            P = packs['walls' if t in ('wooden', 'strong') else 'defence' if t == 'laser' else 'walls2'][f'{t}-wall-{p}']['attrs']['POSITION']; P = P[P[:, 1] < 2.0]
             for ax in ((0, 2) if p == 'post' else (0,)): ok(abs(P[:, ax].min() + 1) < .03 and abs(P[:, ax].max() - 1) < .03, f'{t}-wall-{p}: gap at the cell edge ({P[:, ax].min():.2f} to {P[:, ax].max():.2f})')
     made = sum('node' in e for e in man.values()); print(f'{len(man)} ids ({made} models, {len(man) - made} shared), {tot} triangles in all, {len(rigs)} skeletons'); [print('  note:', n) for n in notes]
     if bad: print(f'{len(bad)} PROBLEMS'); [print('  -', b) for b in bad]; return 1

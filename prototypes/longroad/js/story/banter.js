@@ -3,7 +3,7 @@ import { here, has, member, rivals, friends, land, bondOf } from '../rules.js';
 const L = [
   ['mara', () => 1, 'Drink some water, all of you. That\'s not a suggestion.'], ['mara', S => S.party.some(p => p.gone === 'dead'), 'I count us every hour. I keep getting the wrong number.'],
   ['tobin', () => 1, 'Hear that squeak? Me neither. You\'re welcome.'], ['tobin', S => S.wagon < 3, 'She\'s limping, my poor wagon. Can you not hear it?'], ['tobin', S => S.route[S.stop] === 'troll', 'I can smell water. I don\'t like it.'],
-  ['sael', () => 1, 'Three deer, an hour ago. One of them was laughing at us.'], ['sael', S => S.stop >= 2, 'The birds have gone quiet. They do that before something.'], ['sael', S => S.stop >= 16, 'Do you hear the mountain?'],
+  ['sael', () => 1, 'Three deer, an hour ago. One of them was laughing at us.'], ['sael', S => S.stop >= 2, 'The birds have gone quiet. They do that before something.', 'hush'], ['sael', S => S.stop >= 16, 'Do you hear the mountain?'],
   ['odo', () => 1, 'Smell that? Wild garlic. We could be HAPPY tonight.'], ['odo', S => S.food >= 14, 'A full sack. Look at it. Look how round it is.'], ['odo', S => land(S) >= 3, 'My feet are not made for this. They are made for ponds.'], ['odo', S => S.party.length > 4, 'Another bowl. Good. A pot likes company.'],
   ['corra', () => 1, 'From up there you all look like one long worried animal.'], ['corra', S => S.flags.clues >= 2, 'I flew near the mountain once. I didn\'t do it twice.'], ['corra', S => land(S) >= 2, 'I have a letter for somebody up here. I\'ve had it nine years.'], ['corra', S => S.truth.secret === 'star', 'That star isn\'t in the right place. I use them. I\'d know.'],
   ['luma', () => 1, 'I like it when you all go quiet. You can hear the lamp thinking.'], ['luma', S => land(S) >= 1, 'The dark is only a room nobody\'s been in yet.'], ['luma', S => S.truth.secret === 'star' && S.stop > 9, 'She\'s looking at us. Wave. It\'s rude not to.'], ['luma', S => S.flags.wolf, 'The wolf dreams in blue. Did you know?'],
@@ -16,7 +16,7 @@ const L = [
   ['zeth', () => 1, 'Technically, this road is a wall that fell over. I can prove it.'], ['zeth', S => S.flags.relic && S.truth.secret === 'mother', 'It\'s the right shape. It\'s exactly the right shape. Oh, my.'], ['zeth', S => S.flags.readDoor, '"Wake the child and you wake her." I do wish I hadn\'t read that.'],
 ];
 export function banter(S, D, said, rand = Math.random) {
-  const fit = L.filter(([id, test, text]) => has(S, id) && !said.has(text) && test(S)).map(([id, , text]) => [id, text]);
+  const fit = L.filter(([id, test, text]) => has(S, id) && !said.has(text) && test(S)).map(([id, , text, fx]) => [id, text, fx]);
   const [a, b] = rivals(S) || [], [c, d] = friends(S) || [], n = id => D.byId[id].short;
   const add = (id, text) => { if (has(S, id) && !said.has(text)) fit.push([id, text], [id, text]); };
   if (has(S, a) && has(S, b)) { add(a, `Could ${n(b)} walk somewhere else? Like over there?`); add(b, `${n(a)} hums. All day. The same four notes.`); }
@@ -24,7 +24,7 @@ export function banter(S, D, said, rand = Math.random) {
   if (c && bondOf(S, c, d) >= 3) add(c, `${n(d)} says we should have chickens. After. I said how many. That\'s how serious it is.`); if (a && bondOf(S, a, b) <= -2) add(b, `If ${n(a)} falls in a hole, I will need a minute to decide.`);
   for (const p of here(S)) { if (p.goal) add(p.id, 'I got what I came for, you know. I\'m only here for the company now.'); if (p.scar) add(p.id, 'I used to be braver than this. I\'ll get it back.'); if (p.trust <= -2) add(p.id, 'I used to know why I came.'); if (p.trust >= 2) add(p.id, 'Good road. Good company.'); if (p.hp === 1) add(p.id, 'I\'m fine. It only hurts when I walk.'); }
   if (S.food <= 2) add(here(S)[0].id, 'Has anyone eaten the leather yet? Is it any good?');
-  if (!fit.length) return null; const pick = fit[Math.floor(rand() * fit.length)]; said.add(pick[1]); return { id: pick[0], text: pick[1] };
+  if (!fit.length) return null; const pick = fit[Math.floor(rand() * fit.length)]; said.add(pick[1]); return { id: pick[0], text: pick[1], fx: pick[2] || null };   // fx 'hush': the line is about silence, so the birdsong stops (main.js)
 }
 export const MOODS = { up: { kind: 'That was decent of us.', bold: 'Ha! That\'s how it\'s done.', careful: 'Sensible. Thank you.', greedy: 'Now we\'re talking.', trick: 'Oh, I do like working with you.', curious: 'Yes! Let\'s find out.', honest: 'Good. The truth.' },
   down: { cruel: 'That wasn\'t right.', trick: 'So we\'re liars now.', greedy: 'Was that worth it?', careful: 'Boring.' } };

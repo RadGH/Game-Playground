@@ -11,7 +11,9 @@ export const FINALS = Object.values(FINAL);
 const mean = S => { const h = here(S); return h.reduce((n, p) => n + p.trust, 0) / Math.max(1, h.length); };
 /** -1 (in a bad way) .. 1 (doing very well) */
 export function comfort(S, D) { const h = here(S), hp = h.reduce((n, p) => n + p.hp / D.byId[p.id].hp, 0) / Math.max(1, h.length); return Math.max(-1, Math.min(1, (S.food - 7) / 9 + (hp - 0.75) * 1.6 + mean(S) * 0.18 + (S.wagon - 2) * 0.2 - (4 - Math.min(4, h.length)) * 0.2)); }
-function weight(S, D, id) { const e = ROADS[id], f = comfort(S, D); if (S.used.includes(id) || !e.lands.includes(land(S)) || (e.test && !e.test(S, D))) return 0; const k = { help: 1.15 - f * 0.9, trouble: 1.05 + f * 0.6, people: 1.1, strange: 1 }[e.kind]; return Math.max(0.1, k) * (e.w || 1); }
+/** Events that look like each other from the road: after one, the other stays away for a while (owner report 368: mended a cart, then a 'wagon that isn't moving'). */
+const ALIKE = { family: 'wreck', wreck: 'family' }, APART = 8;
+function weight(S, D, id) { const e = ROADS[id], f = comfort(S, D), twin = S.usedAt?.[ALIKE[id]]; if (twin != null && S.stop - twin < APART) return 0; if (S.used.includes(id) || !e.lands.includes(land(S)) || (e.test && !e.test(S, D))) return 0; const k = { help: 1.15 - f * 0.9, trouble: 1.05 + f * 0.6, people: 1.1, strange: 1 }[e.kind]; return Math.max(0.1, k) * (e.w || 1); }
 function draw(S, D, not) { const l = Object.keys(ROADS).filter(id => !not.includes(id)).map(id => [id, weight(S, D, id)]).filter(q => q[1] > 0); let r = rnd(S) * l.reduce((n, q) => n + q[1], 0); for (const [id, w] of l) if ((r -= w) <= 0) return id; return l[l.length - 1]?.[0] || 'goat'; }
 /** Does the caravan know what is really on each road? */
 export const sees = (S, D) => !!(withTalent(S, D, 'sky') || part(S, 'tower') || (S.flags.scouted || 0) >= S.stop);
@@ -22,12 +24,14 @@ export function ahead(S, D) {
   S.debts = S.debts.filter(d => !S.route.includes(d.id));      // the past catches up with you once, not every week
   const due = S.debts.filter(d => d.at <= i).sort((a, b) => a.at - b.at)[0]; if (due) { S.debts.splice(S.debts.indexOf(due), 1); return arrive(S, D, due.id); }
   if (i === 0) return arrive(S, D, draw(S, D, ['wreck', 'meet', 'double']));
-  const n = 2 + (rnd(S) < 0.45 ? 1 : 0), ids = []; while (ids.length < n) { const id = draw(S, D, ids); if (ids.includes(id)) break; ids.push(id); }
-  S.fork = ids.map((id, k) => { const long = k > 0 && rnd(S) < 0.3, wrong = rnd(S) < 0.18; return { id, hint: wrong ? ROADS[draw(S, D, [id])].hint : ROADS[id].hint, extra: long ? 1 : k > 0 && rnd(S) < 0.18 ? -1 : 0 }; }); }
-export function choose(S, D, k) { const f = S.fork[k]; S.fork = null; S.extra = f.extra; arrive(S, D, f.id); return f; }
+  // roads you were shown at the last fork and did not take are not shown again straight away (while there is enough else to show)
+  let skip = S.offered || []; if (Object.keys(ROADS).filter(id => !skip.includes(id) && weight(S, D, id) > 0).length < 4) skip = [];
+  const n = 2 + (rnd(S) < 0.45 ? 1 : 0), ids = []; while (ids.length < n) { const id = draw(S, D, [...ids, ...skip]); if (ids.includes(id)) break; ids.push(id); }
+  S.fork = ids.map((id, k) => { const long = k > 0 && rnd(S) < 0.3, wrong = rnd(S) < 0.18; return { id, hint: wrong ? ROADS[draw(S, D, [...ids, ...skip])].hint : ROADS[id].hint, extra: long ? 1 : k > 0 && rnd(S) < 0.18 ? -1 : 0 }; }); }
+export function choose(S, D, k) { const f = S.fork[k]; S.offered = S.fork.filter(q => q !== f).map(q => q.id); S.fork = null; S.extra = f.extra; arrive(S, D, f.id); return f; }
 /** Decide what is really going on at a place before anyone sees it. */
 export function arrive(S, D, id) {
-  S.route[S.stop] = id; const T = S.truth; if (ROADS[id]) S.used.push(id); T[id] = id === 'crossing' ? rnd(S) : rnd(S) < 0.5;
+  S.route[S.stop] = id; const T = S.truth; if (ROADS[id]) { S.used.push(id); (S.usedAt ||= {})[id] = S.stop; } T[id] = id === 'crossing' ? rnd(S) : rnd(S) < 0.5;
   if (id === 'meet') T.meetWho = pick(S, D.people.filter(p => !S.party.some(q => q.id === p.id)).map(p => p.id)); if (id === 'double') T.doubleWho = pick(S, here(S)).id;
   if (id === 'bonesale') { const l = ['rope', 'bell', 'cloak', 'fiddle', 'whistle', 'salve'].filter(k => !thing(S, k)), a = pick(S, l); T.stock = [a, pick(S, l.filter(k => k !== a)) || 'salve']; }
   if (id === 'town') { T.hire = D.people.filter(p => !S.party.some(q => q.id === p.id)).map(p => p.id).sort((a, b) => (a + S.stop < b + S.stop ? -1 : 1)); T.hire = T.hire.length ? [pick(S, T.hire)] : []; const l = Object.keys(D.parts).filter(k => !part(S, k)), a = pick(S, l); T.parts = [a, pick(S, l.filter(k => k !== a))].filter(Boolean); }

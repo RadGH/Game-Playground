@@ -2,6 +2,17 @@
  "game": "The Long Road",
  "entries": [
   {
+   "id": "2026-12-31-fixes",
+   "date": "2026-12-31",
+   "title": "Four fixes from the road",
+   "items": [
+    "Forks no longer show you the same roads you just turned down, and after you help a broken-down cart you won't be offered another stuck wagon for a good while.",
+    "Sael holds the bow by its grip, not by the string.",
+    "When Sael says the birds have gone quiet, they really do.",
+    "The grass at the front of the picture now moves with the road, not faster than it."
+   ]
+  },
+  {
    "id": "2026-12-31-first",
    "date": "2026-12-31",
    "title": "The road is open",

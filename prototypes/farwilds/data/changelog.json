@@ -1,6 +1,14 @@
 {
   "entries": [
     {
+      "id": "2026-12-30-report-pictures",
+      "date": "2026-12-30",
+      "title": "Bug reports show the world",
+      "items": [
+        "Report a bug now sends a picture of the world in front of you. Before, it sent only the little corner map."
+      ]
+    },
+    {
       "id": "2026-12-29-your-reports",
       "date": "2026-12-29",
       "title": "A base of your own, a horse, a Jump button, and spells that go where you aim them",

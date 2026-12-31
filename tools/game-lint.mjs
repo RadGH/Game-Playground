@@ -58,6 +58,26 @@ export function ownContexts(dir) {
   return out;
 }
 
+/** Bug report pictures taken in a way that comes out black (lessons rule 121): one try without the kit's retry, or a copy of
+ *  the old "biggest canvas" reader. Reviewed exceptions: their canvas is 2D or keeps its picture (measured 2026-12-30). */
+const OWN_PICTURE_OK = new Set(['arcline', 'overdrive-frame']);
+export function blackPictures(dir) {
+  const out = [], name = dir.replace(/[\\/]+$/, '').split(/[\\/]/).pop();
+  (function walk(d) {
+    for (const n of readdirSync(d)) {
+      const p = join(d, n);
+      if (statSync(p).isDirectory()) { if (!SKIP_DIRS.has(n) && !['tests', 'tools', 'server'].includes(n)) walk(p); continue; }
+      if (!/\.(m?js|html)$/.test(n)) continue;
+      const text = readFileSync(p, 'utf8'), copy = !OWN_PICTURE_OK.has(name) && /querySelectorAll\(['"`]canvas['"`]\)/.test(text);
+      text.split('\n').forEach((line, i) => {
+        if (/lint-ok/.test(line) || /^\s*(\/\/|\*)/.test(line)) return;
+        if (/\breporter\??\.screenshot\(\)/.test(line) || (copy && /\.toDataURL\(/.test(line))) out.push({ file: relative(dir, p), line: i + 1, text: line });
+      });
+    }
+  })(dir);
+  return out;
+}
+
 export function lintGame(dir, { strict = false } = {}) {
   const found = [];
   const own = existsSync(join(dir, 'server')) || existsSync(join(dir, 'ops'));   // served at its own origin: / paths are fine
@@ -145,6 +165,8 @@ export function lintGame(dir, { strict = false } = {}) {
   // stops it and lets it start again only from inside a finished tap (Girderfall 2026-12-30, before that Kindlewild and
   // Oddhaven; lessons rule 139). The Sound Lab (sfx/) does this for its own context.
   for (const f of ownContexts(dir)) push('sound-wake', f.file, f.line, f.text, "a sound context of the game's own goes silent for good when an iPhone player switches apps: hand it to keepAudioAwake() from shared/audio-wake.js in this file (or play through sfx/)");
+  // per file: a bug report's picture goes through the UI Kit's reporter.shoot() (Larkfield, Wyrmroad 2026-12-30)
+  for (const f of blackPictures(dir)) push('report-picture', f.file, f.line, f.text, "a 3D view read outside the frame that drew it comes back black: take the picture with `await reporter.shoot()` from uikit/js/report.js (it tries the next frames and drops a black one); check with node tools/report-picture.mjs <game>");
   // game-wide: the touch guard on the game page. On an iPhone a long press started a text selection over the whole
   // game (blue tint, handles on the XP bar), opened the copy bubble and took the finger off the stick; a double tap
   // zoomed and stuck (Deepmark 2026-12-06, lessons rule 30). The game's own `user-select: none` didn't help: Safari

@@ -1,6 +1,14 @@
 {
   "entries": [
     {
+      "id": "2026-12-30-report-pictures",
+      "date": "2026-12-30",
+      "title": "Bug reports show the fight",
+      "items": [
+        "Report a bug now sends a real picture of what you were looking at. Before, it arrived black or not at all."
+      ]
+    },
+    {
       "id": "2026-12-17-smooth-phones",
       "date": "2026-12-17",
       "title": "Smooth big fights on phones, and online heroes look like themselves",

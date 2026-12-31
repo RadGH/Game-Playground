@@ -3,7 +3,7 @@ export { createPadNav, pickNext, createRepeater, padMenuState, nudgeRange, FOCUS
 export { createStick, bindButtons, freshTouchReset, createTouchControls, stickVector } from './touch.js';
 export { createBindings, findConflicts, normalizeAction, keyName, padName, PAD_NAMES } from './bindings.js';
 export { bindingTableHtml, wireBindingTable, listenForInput } from './rebind.js';
-export { createReporter, openReport, screenshot, deviceContext, REPORT_TEXT, MAX_SHOT, MAX_TEXT } from './report.js';
+export { createReporter, openReport, screenshot, looksBlank, blankPixels, blankPicture, deviceContext, REPORT_TEXT, MAX_SHOT, MAX_TEXT } from './report.js';
 export { openLagReport, diagnostics, lagPayload, lagTiles, gpuInfo, hiddenSeconds, drawLagGraph, LAG_TEXT } from './lagreport.js';
 export { createWindows, CLASSES, SHARED_DIALOGS, keepView, restoreView, redrawKeeping, viewKey, fillsScreen, esc } from './windows.js';
 export { tapGuard, swallowClick } from './tapguard.js';

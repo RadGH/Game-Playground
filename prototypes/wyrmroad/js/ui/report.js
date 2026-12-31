@@ -19,11 +19,11 @@ export function openReport(app) {
     <div class="wr-row-btns"><button type="button" class="wr-btn wr-ghost" data-close>Cancel</button><button type="button" class="wr-btn wr-primary" data-act="send">${icon('next')}<span>Send</span></button></div>
     <p class="wr-report-msg" role="status"></p>` });
   const ta = sh.body.querySelector('textarea'), msg = sh.body.querySelector('.wr-report-msg');
-  const shot = reporter.screenshot();            // taken as the box opens: the picture is of the game, not of this box
+  const picture = reporter.shoot();              // taken as the box opens: the picture is of the game, not of this box
   sh.body.querySelector('[data-act="send"]').addEventListener('click', async e => {
     if (!ta.value.trim()) { msg.textContent = 'Write a few words first.'; ta.focus(); return; }
     e.currentTarget.disabled = true; msg.textContent = 'Sending…';
-    const ok = await reporter.send(reporter.payload(ta.value, { kind: 'bug', shot }));
+    const ok = await reporter.send(reporter.payload(ta.value, { kind: 'bug', shot: await picture.catch(() => null) }));
     msg.textContent = ok ? 'Thank you, your report was sent.' : 'Saved on this device. It will be sent when the game can reach the server.';
     setTimeout(() => sh.close(), 1500);
   });

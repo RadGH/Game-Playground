@@ -1,6 +1,14 @@
 {
   "entries": [
     {
+      "id": "2026-12-30-report-pictures",
+      "date": "2026-12-30",
+      "title": "Bug reports show the March",
+      "items": [
+        "Report a bug now sends a picture of the map you were looking at. Before, it sent only a small portrait."
+      ]
+    },
+    {
       "id": "2026-12-23-balance-sound",
       "date": "2026-12-23",
       "title": "Sounds, stronger helper players, livelier towns and a smoother phone",

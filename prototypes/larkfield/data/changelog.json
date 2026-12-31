@@ -1,6 +1,14 @@
 {
  "entries": [
   {
+   "id": "2026-12-30-report-pictures",
+   "date": "2026-12-30",
+   "title": "Bug reports show your farm",
+   "items": [
+    "Report a bug now sends a real picture of what you were looking at. Before, the picture arrived all black."
+   ]
+  },
+  {
    "id": "2026-12-30-tabs",
    "date": "2026-12-30",
    "title": "Journal tabs stay put",

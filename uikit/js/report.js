@@ -9,8 +9,10 @@
 //   const R = createReporter({ game: 'oathwild', context: () => ({ build, world, who, … }) })
 //   R.payload('It froze', { kind: 'bug', shot })   → the JSON that is posted (pure apart from the game's context)
 //   await R.send(rep)                              → true when everything waiting went
-//   R.screenshot()                                 → a JPEG data URL of the biggest canvas (≤ 400 kB) or null
-//   await R.shoot()                                → the same, tried again on the next frames while the canvas reads blank
+//   await R.shoot()                                → THE way to take the picture: a JPEG data URL (≤ 400 kB) or null. The first
+//                                                    try runs at once; a blank one is tried again on the next frames; still
+//                                                    blank → null (a report goes without a picture, never with a black one)
+//   R.screenshot()                                 → one try, no retry: use shoot() (game-lint `report-picture`)
 //   createReporter({ …, capture: () => dataUrl })  → the game draws its own picture (best for WebGL: render, then read
 //                                                    in the same task; a canvas read later is cleared to black)
 //   openReport({ reporter: R, open: windows.open, prefix: 'ow', sendIcon })   the window (kit windows API)
@@ -24,21 +26,42 @@ const browserStore = () => { try { return globalThis.localStorage || memoryStore
  *  drew it, comes back all black (Girderfall #332 / #333, 2026-12-26: every report picture was black). */
 export function looksBlank(c, doc = globalThis.document) {
   try {
-    const t = doc.createElement('canvas'); t.width = t.height = 16; const g = t.getContext('2d'); g.drawImage(c, 0, 0, 16, 16);
-    const d = g.getImageData(0, 0, 16, 16).data;
-    for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 8 && d[i] + d[i + 1] + d[i + 2] > 24) return false;
-    return true;
+    const t = doc.createElement('canvas'); t.width = t.height = 64; const g = t.getContext('2d'); g.drawImage(c, 0, 0, 64, 64);
+    return blankPixels(g.getImageData(0, 0, 64, 64).data);
   } catch { return false; }                                            // (can't tell: let the picture through)
 }
 
-/** The picture of the game: the biggest visible canvas as a JPEG, shrunk until it fits. A canvas that reads blank is
- *  skipped (null when nothing else is there: R.shoot() tries again on the next frames). */
+/** Truly nothing: every pixel see-through or within 3 steps (of 255) of pure black. A cleared canvas reads back as exact
+ *  zeros, so a night scene, a cave or a few dim stars is NOT blank and is kept. */
+export function blankPixels(d) {
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 8 && (d[i] > 3 || d[i + 1] > 3 || d[i + 2] > 3)) return false;
+  return true;
+}
+
+/** The same question about a finished picture (a data URL): a game's own `capture` can come back black too. */
+export async function blankPicture(url, doc = globalThis.document) {
+  if (!doc || typeof globalThis.Image !== 'function') return false;
+  try { const im = new globalThis.Image(); im.src = url; await im.decode(); return looksBlank(im, doc); } catch { return false; }
+}
+
+/** Longest side of a sent picture: plenty to see the problem, and it always fits the size limit. */
+const MAX_SIDE = 1600;
+
+/** The picture of the game: the biggest visible canvas as a JPEG, shrunk until it fits. Null when it reads blank
+ *  (R.shoot() tries again on the next frames). Canvases much smaller than the biggest are never used instead: Crownmarch
+ *  sent a 192-pixel portrait as "the screen" while its 3D view read blank (2026-12-30). */
+const area = c => { const r = c.getBoundingClientRect(); return r.width * (r.height || r.width); };   // (as seen on screen)
 export function screenshot({ max = MAX_SHOT, doc = globalThis.document } = {}) {
   if (!doc) return null;
-  const cvs = [...doc.querySelectorAll('canvas')].filter(c => c.width > 50 && c.getBoundingClientRect().width > 50).sort((a, b) => b.width * b.height - a.width * a.height);
+  const cvs = [...doc.querySelectorAll('canvas')].filter(c => c.width > 50 && c.getBoundingClientRect().width > 50).sort((a, b) => area(b) - area(a));
   for (const c of cvs) {
+    if (area(c) < area(cvs[0]) * 0.4) break;
     if (looksBlank(c, doc)) continue;
-    try { let s = c.toDataURL('image/jpeg', 0.5); if (s.length > max) s = c.toDataURL('image/jpeg', 0.3); if (s.length <= max) return s; } catch { /* tainted or lost */ }
+    try {
+      let from = c; const k = MAX_SIDE / Math.max(c.width, c.height);
+      if (k < 1) { from = doc.createElement('canvas'); from.width = Math.round(c.width * k); from.height = Math.round(c.height * k); from.getContext('2d').drawImage(c, 0, 0, from.width, from.height); }
+      for (const q of [0.5, 0.3, 0.15]) { const s = from.toDataURL('image/jpeg', q); if (s.length <= max) return s; }
+    } catch { /* tainted or lost */ }
   }
   return null;
 }
@@ -82,9 +105,10 @@ export function createReporter({ game, page = game, routes = [`/api/report/${gam
       if (capture) { try { const s = capture(); if (typeof s === 'string' && s.startsWith('data:image') && s.length <= MAX_SHOT) return s; } catch { /* fall back to the canvas */ } }
       return screenshot();
     },
-    /** As screenshot(), but a blank read is tried again on the next few frames (after the game has drawn one). */
+    /** The picture for a report. The first try runs before this returns (so call it BEFORE opening the box); a blank one
+     *  is tried again on the next few frames, straight after the game has drawn. Still blank: null, never a black picture. */
     async shoot(tries = 4) {
-      for (let i = 0; ; i++) { const s = R.screenshot(); if (s || i >= tries) return s; await nextFrame(); }
+      for (let i = 0; ; i++) { const s = R.screenshot(); if (s && !await blankPicture(s)) return s; if (i >= tries) return null; await nextFrame(); }
     },
   };
   let busy = Promise.resolve(true);
@@ -149,19 +173,19 @@ export function reportOutcome(ok, { text = {}, closeAfter = 3000, why = '' } = {
  * The report window on the kit's windows (or any `open` with the same options). The picture is taken as the box
  * opens, so it is of the game, not of this box. Classes take the game's prefix: <p>-rep, <p>-input, <p>-dim, <p>-btn…
  */
-const nextFrame = () => new Promise(r => { const raf = globalThis.requestAnimationFrame; if (raf) raf(() => r()); else setTimeout(r, 16); });
+const nextFrame = () => new Promise(r => { const raf = globalThis.requestAnimationFrame; if (raf) raf(() => r()); setTimeout(r, raf ? 300 : 16); });   // (a hidden tab draws no frames: never wait on one for ever)
 
 export function openReport({ reporter, open, prefix = 'uk', sendIcon = '', text = {}, kind = 'bug', extra = () => ({}), size = 'narrow', closeAfter = 3000 } = {}) {
   const T = { ...REPORT_TEXT, ...text }, p = prefix;
-  let shot = reporter.screenshot(), win = null;
-  // (nothing yet: a WebGL canvas read between frames is blank; the next frames are tried, then the note is updated)
-  if (!shot && reporter.shoot) reporter.shoot().then(s => { if (!s) return; shot = s; const n = win?.body?.querySelector(`.${p}-rep-note`); if (n) n.textContent = T.withShot; }).catch(() => {});
+  let shot = null, win = null, looked = false;
+  // (a WebGL canvas read between frames is blank: the next frames are tried, and the note says if no picture came out)
+  const picture = reporter.shoot().catch(() => null).then(s => { shot = s; looked = true; const n = win?.body?.querySelector(`.${p}-rep-note`); if (n) n.textContent = s ? T.withShot : T.noShot; });
   return win = open({
     id: 'report', title: T.title, size, cls: `${p}-rep`,
     render(body) {
       body.innerHTML = `<label class="${p}-rep-label" for="${p}-rep-text">${esc(T.label)}</label>
         <textarea id="${p}-rep-text" class="${p}-input ${p}-rep-text" rows="6" maxlength="${MAX_TEXT}" placeholder="${esc(T.placeholder)}"></textarea>
-        <p class="${p}-dim ${p}-rep-note">${esc(shot ? T.withShot : T.noShot)}</p>
+        <p class="${p}-dim ${p}-rep-note">${esc(shot || !looked ? T.withShot : T.noShot)}</p>
         <p class="${p}-rep-msg" role="status" aria-live="polite"></p>`;
       setTimeout(() => body.querySelector('textarea')?.focus(), 40);
     },
@@ -187,6 +211,7 @@ export function openReport({ reporter, open, prefix = 'uk', sendIcon = '', text 
         const ta = win.body.querySelector('textarea'), msg = msgEl();
         if (!ta.value.trim()) { msg.textContent = T.empty; ta.focus(); return; }
         e.currentTarget.disabled = true; f.querySelector('[data-cancel]').disabled = true; msg.textContent = T.sending;
+        await picture;
         const ok = await reporter.send(reporter.payload(ta.value, { kind, shot, ...extra() }));
         done(reportOutcome(ok, { text, closeAfter, why: reporter.lastError }));
       };

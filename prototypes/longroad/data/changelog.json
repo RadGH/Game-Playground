@@ -2,6 +2,15 @@
  "game": "The Long Road",
  "entries": [
   {
+   "id": "2026-12-31-forward",
+   "date": "2026-12-31",
+   "title": "Facing forward",
+   "items": [
+    "Tobin has been redrawn: his nose, beard and cap now point the way he walks, and he carries his hammer out in front.",
+    "The white wolf no longer walks backwards beside the wagon after a camp."
+   ]
+  },
+  {
    "id": "2026-12-31-fixes",
    "date": "2026-12-31",
    "title": "Four fixes from the road",

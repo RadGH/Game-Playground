@@ -25,11 +25,11 @@ export function createChangelog({ net = () => null, storage = null, load = null,
 
   // ---- data
   const fetchFile = load || (async () => {
-    try { const r = await fetch(FILE, { cache: 'no-cache' }); if (r.ok) return await r.json(); } catch { /* try the server's own copy */ }
-    try { const r = await fetch('changelog.json', { cache: 'no-cache' }); if (r.ok) return await r.json(); } catch { /* try the root */ }
-    // the game server answers at the SITE ROOT (server/main.mjs '/changelog.json'), and the page lives under
-    // /prototypes/thousandvale/, so the relative fetch above 404s on the live site (data/ops/ is never public)
-    try { const r = await fetch(new URL('/changelog.json', location.origin), { cache: 'no-cache' }); if (r.ok) return await r.json(); } catch { /* none */ }
+    // the game server answers at the SITE ROOT (server/main.mjs '/changelog.json'; data/ops/ is never public there), so ask it first:
+    // the other way round every live visit began with two "not found" answers. A plain static copy only has the file itself.
+    for (const at of [new URL('/changelog.json', location.origin), FILE]) {
+      try { const r = await fetch(at, { cache: 'no-cache' }); if (r.ok) { const d = await r.json(); if (Array.isArray(d?.entries)) return d; } } catch { /* try the next */ }
+    }
     return { entries: [] };
   });
   function ensure() {

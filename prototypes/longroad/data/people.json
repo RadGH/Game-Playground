@@ -1,53 +1,462 @@
 {
-  "skills": {
-    "might": { "name": "Might", "text": "Lifting, fighting, standing your ground" },
-    "stealth": { "name": "Stealth", "text": "Moving unseen, quick hands" },
-    "insight": { "name": "Insight", "text": "Reading people, spotting lies" },
-    "charm": { "name": "Charm", "text": "Talking, bluffing, cheering people up" },
-    "survival": { "name": "Survival", "text": "Tracks, weather, animals, food" },
-    "craft": { "name": "Craft", "text": "Wheels, locks, tools" },
-    "lore": { "name": "Lore", "text": "Old writing, riddles, medicine" }
+ "skills": {
+  "might": {
+   "name": "Might",
+   "text": "Lifting, fighting, standing your ground"
   },
-  "people": [
-    { "id": "mara", "name": "Mara Venn", "short": "Mara", "race": "Human", "role": "Healer", "they": "she", "hp": 3,
-      "skills": { "might": 0, "stealth": 1, "insight": 4, "charm": 3, "survival": 1, "craft": 1, "lore": 4 },
-      "talent": { "id": "heal", "name": "Healer's hands", "text": "At camp she can treat everyone, and never fails." },
-      "likes": "kind", "hates": "cruel", "fear": "beasts", "want": "To never leave anyone behind again.",
-      "secret": "I left my own village during the fever. I told everyone they were all dead. They weren't." },
-    { "id": "tobin", "name": "Tobin Oakhand", "short": "Tobin", "race": "Dwarf", "role": "Wagonwright", "they": "he", "hp": 3,
-      "skills": { "might": 3, "stealth": -1, "insight": 1, "charm": 0, "survival": 1, "craft": 6, "lore": 2 },
-      "talent": { "id": "fix", "name": "Built this wagon", "text": "At camp he makes the wagon as good as new." },
-      "likes": "careful", "hates": "trick", "fear": "water", "want": "To build one thing that outlives him.",
-      "secret": "The last wagon I built came apart in a river. My brother was driving." },
-    { "id": "sael", "name": "Sael Winterleaf", "short": "Sael", "race": "Elf", "role": "Scout", "they": "she", "hp": 3,
-      "skills": { "might": 0, "stealth": 4, "insight": 3, "charm": 0, "survival": 5, "craft": 0, "lore": 2 },
-      "talent": { "id": "calm", "name": "Quiet voice", "text": "Animals trust her without a word." },
-      "likes": "careful", "hates": "greedy", "fear": "fire", "want": "To see the forest her mother sang about.",
-      "secret": "I have walked this road before. Sixty years ago. The mountain was humming then, too." },
-    { "id": "grukka", "name": "Grukka Two-Tusk", "short": "Grukka", "race": "Orc", "role": "Guard", "they": "she", "hp": 4,
-      "skills": { "might": 6, "stealth": -1, "insight": 1, "charm": 1, "survival": 3, "craft": 1, "lore": -1 },
-      "talent": { "id": "wall", "name": "Stands her ground", "text": "She takes one less hurt from any blow." },
-      "likes": "bold", "hates": "trick", "fear": "none", "want": "One fight worth a song.",
-      "secret": "I can't read. I've been holding the map upside down for nine days." },
-    { "id": "pip", "name": "Pip Nettle", "short": "Pip", "race": "Goblin", "role": "Thief", "they": "he", "hp": 2,
-      "skills": { "might": -1, "stealth": 6, "insight": 2, "charm": 2, "survival": 1, "craft": 3, "lore": -1 },
-      "talent": { "id": "lock", "name": "Any lock", "text": "No lock has ever kept him out." },
-      "likes": "greedy", "hates": "careful", "fear": "fire", "want": "To be somewhere nobody calls him a thief.",
-      "secret": "I send everything I steal to forty small cousins. Forty. They eat like wolves." },
-    { "id": "rusk", "name": "Rusk Amberbrush", "short": "Rusk", "race": "Foxfolk", "role": "Trader", "they": "he", "hp": 3,
-      "skills": { "might": 0, "stealth": 2, "insight": 3, "charm": 6, "survival": 1, "craft": 0, "lore": 1 },
-      "talent": { "id": "nose", "name": "Smells a lie", "text": "He always knows when a stranger is lying." },
-      "likes": "trick", "hates": "cruel", "fear": "dark", "want": "To make one honest deal and enjoy it.",
-      "secret": "I sold the map that sent the last caravan this way. I came to find out what happened to them." },
-    { "id": "hob", "name": "Hob", "short": "Hob", "race": "Stonekin", "role": "Porter", "they": "they", "hp": 5,
-      "skills": { "might": 5, "stealth": -3, "insight": 2, "charm": 1, "survival": 2, "craft": 1, "lore": 2 },
-      "talent": { "id": "stone", "name": "Speaks to stone", "text": "Trolls and old rock treat Hob as family." },
-      "likes": "kind", "hates": "cruel", "fear": "none", "want": "To find out what a birthday is.",
-      "secret": "The mountain is not a mountain. It is a lid. I thought everyone knew." },
-    { "id": "zeth", "name": "Zeth of the Reeds", "short": "Zeth", "race": "Lizardfolk", "role": "Scholar", "they": "she", "hp": 3,
-      "skills": { "might": 1, "stealth": 1, "insight": 2, "charm": -1, "survival": 2, "craft": 1, "lore": 6 },
-      "talent": { "id": "dragon", "name": "Speaks Dragon", "text": "She learned the old tongue from books. She has never tried it aloud." },
-      "likes": "curious", "hates": "greedy", "fear": "cold", "want": "To meet something older than her books.",
-      "secret": "My order did not send me. They threw me out for saying dragons were real." }
-  ]
+  "stealth": {
+   "name": "Stealth",
+   "text": "Moving unseen, quick hands"
+  },
+  "insight": {
+   "name": "Insight",
+   "text": "Reading people, spotting lies"
+  },
+  "charm": {
+   "name": "Charm",
+   "text": "Talking, bluffing, cheering people up"
+  },
+  "survival": {
+   "name": "Survival",
+   "text": "Tracks, weather, animals, food"
+  },
+  "craft": {
+   "name": "Craft",
+   "text": "Wheels, locks, tools"
+  },
+  "lore": {
+   "name": "Lore",
+   "text": "Old writing, riddles, medicine"
+  }
+ },
+ "people": [
+  {
+   "id": "mara",
+   "name": "Mara Venn",
+   "short": "Mara",
+   "race": "Human",
+   "role": "Healer",
+   "they": "she",
+   "hp": 3,
+   "skills": {
+    "might": 0,
+    "stealth": 1,
+    "insight": 4,
+    "charm": 3,
+    "survival": 1,
+    "craft": 1,
+    "lore": 4
+   },
+   "talent": {
+    "id": "heal",
+    "name": "Healer's hands",
+    "text": "At camp she can treat everyone, and never fails."
+   },
+   "likes": "kind",
+   "hates": "cruel",
+   "fear": "beasts",
+   "want": "To never leave anyone behind again.",
+   "secret": "I left my own village during the fever. I told everyone they were all dead. They weren't.",
+   "goal": "nodead"
+  },
+  {
+   "id": "tobin",
+   "name": "Tobin Oakhand",
+   "short": "Tobin",
+   "race": "Dwarf",
+   "role": "Wagonwright",
+   "they": "he",
+   "hp": 3,
+   "skills": {
+    "might": 3,
+    "stealth": -1,
+    "insight": 1,
+    "charm": 0,
+    "survival": 1,
+    "craft": 6,
+    "lore": 2
+   },
+   "talent": {
+    "id": "fix",
+    "name": "Built this wagon",
+    "text": "At camp he makes the wagon as good as new."
+   },
+   "likes": "careful",
+   "hates": "trick",
+   "fear": "water",
+   "want": "To build one thing that outlives him.",
+   "secret": "The last wagon I built came apart in a river. My brother was driving.",
+   "goal": "parts"
+  },
+  {
+   "id": "sael",
+   "name": "Sael Winterleaf",
+   "short": "Sael",
+   "race": "Elf",
+   "role": "Scout",
+   "they": "she",
+   "hp": 3,
+   "skills": {
+    "might": 0,
+    "stealth": 4,
+    "insight": 3,
+    "charm": 0,
+    "survival": 5,
+    "craft": 0,
+    "lore": 2
+   },
+   "talent": {
+    "id": "calm",
+    "name": "Quiet voice",
+    "text": "Animals trust her without a word."
+   },
+   "likes": "careful",
+   "hates": "greedy",
+   "fear": "fire",
+   "want": "To see the forest her mother sang about.",
+   "secret": "I have walked this road before. Sixty years ago. The mountain was humming then, too.",
+   "goal": "forest"
+  },
+  {
+   "id": "grukka",
+   "name": "Grukka Two-Tusk",
+   "short": "Grukka",
+   "race": "Orc",
+   "role": "Guard",
+   "they": "she",
+   "hp": 4,
+   "skills": {
+    "might": 6,
+    "stealth": -1,
+    "insight": 1,
+    "charm": 1,
+    "survival": 3,
+    "craft": 1,
+    "lore": -1
+   },
+   "talent": {
+    "id": "wall",
+    "name": "Stands her ground",
+    "text": "She takes one less hurt from any blow."
+   },
+   "likes": "bold",
+   "hates": "trick",
+   "fear": "none",
+   "want": "One fight worth a song.",
+   "secret": "I can't read. I've been holding the map upside down for nine days.",
+   "goal": "song"
+  },
+  {
+   "id": "pip",
+   "name": "Pip Nettle",
+   "short": "Pip",
+   "race": "Goblin",
+   "role": "Thief",
+   "they": "he",
+   "hp": 2,
+   "skills": {
+    "might": -1,
+    "stealth": 6,
+    "insight": 2,
+    "charm": 2,
+    "survival": 1,
+    "craft": 3,
+    "lore": -1
+   },
+   "talent": {
+    "id": "lock",
+    "name": "Any lock",
+    "text": "No lock has ever kept him out."
+   },
+   "likes": "greedy",
+   "hates": "careful",
+   "fear": "fire",
+   "want": "To be somewhere nobody calls him a thief.",
+   "secret": "I send everything I steal to forty small cousins. Forty. They eat like wolves.",
+   "goal": "trusted"
+  },
+  {
+   "id": "rusk",
+   "name": "Rusk Amberbrush",
+   "short": "Rusk",
+   "race": "Foxfolk",
+   "role": "Trader",
+   "they": "he",
+   "hp": 3,
+   "skills": {
+    "might": 0,
+    "stealth": 2,
+    "insight": 3,
+    "charm": 6,
+    "survival": 1,
+    "craft": 0,
+    "lore": 1
+   },
+   "talent": {
+    "id": "nose",
+    "name": "Smells a lie",
+    "text": "He always knows when a stranger is lying."
+   },
+   "likes": "trick",
+   "hates": "cruel",
+   "fear": "dark",
+   "want": "To make one honest deal and enjoy it.",
+   "secret": "I sold the map that sent the last caravan this way. I came to find out what happened to them.",
+   "goal": "deal"
+  },
+  {
+   "id": "hob",
+   "name": "Hob",
+   "short": "Hob",
+   "race": "Stonekin",
+   "role": "Porter",
+   "they": "they",
+   "hp": 5,
+   "skills": {
+    "might": 5,
+    "stealth": -3,
+    "insight": 2,
+    "charm": 1,
+    "survival": 2,
+    "craft": 1,
+    "lore": 2
+   },
+   "talent": {
+    "id": "stone",
+    "name": "Speaks to stone",
+    "text": "Trolls and old rock treat Hob as family."
+   },
+   "likes": "kind",
+   "hates": "cruel",
+   "fear": "none",
+   "want": "To find out what a birthday is.",
+   "secret": "The mountain is not a mountain. It is a lid. I thought everyone knew.",
+   "goal": "birthday"
+  },
+  {
+   "id": "zeth",
+   "name": "Zeth of the Reeds",
+   "short": "Zeth",
+   "race": "Lizardfolk",
+   "role": "Scholar",
+   "they": "she",
+   "hp": 3,
+   "skills": {
+    "might": 1,
+    "stealth": 1,
+    "insight": 2,
+    "charm": -1,
+    "survival": 2,
+    "craft": 1,
+    "lore": 6
+   },
+   "talent": {
+    "id": "dragon",
+    "name": "Speaks Dragon",
+    "text": "She learned the old tongue from books. She has never tried it aloud."
+   },
+   "likes": "curious",
+   "hates": "greedy",
+   "fear": "cold",
+   "want": "To meet something older than her books.",
+   "secret": "My order did not send me. They threw me out for saying dragons were real.",
+   "goal": "secret"
+  },
+  {
+   "id": "odo",
+   "name": "Odo Marsh",
+   "short": "Odo",
+   "race": "Frogfolk",
+   "role": "Cook",
+   "they": "he",
+   "hp": 4,
+   "skills": {
+    "might": 2,
+    "stealth": 0,
+    "insight": 1,
+    "charm": 2,
+    "survival": 4,
+    "craft": 3,
+    "lore": 0
+   },
+   "talent": {
+    "id": "cook",
+    "name": "Stretches a stew",
+    "text": "Every stretch of road costs 1 less food."
+   },
+   "likes": "kind",
+   "hates": "greedy",
+   "fear": "cold",
+   "want": "To cook for a table where every chair is full.",
+   "secret": "I was a royal cook. I burned one dinner. It was the peace dinner.",
+   "locked": true,
+   "goal": "full"
+  },
+  {
+   "id": "corra",
+   "name": "Corra Blackfeather",
+   "short": "Corra",
+   "race": "Ravenfolk",
+   "role": "Messenger",
+   "they": "she",
+   "hp": 2,
+   "skills": {
+    "might": -1,
+    "stealth": 4,
+    "insight": 5,
+    "charm": 1,
+    "survival": 3,
+    "craft": 0,
+    "lore": 2
+   },
+   "talent": {
+    "id": "sky",
+    "name": "Sees from above",
+    "text": "She always knows what each road really holds."
+   },
+   "likes": "curious",
+   "hates": "cruel",
+   "fear": "none",
+   "want": "To deliver the one letter she never dared to.",
+   "secret": "The letter is for my sister. It says I was wrong. It is eleven years late.",
+   "locked": true,
+   "goal": "letter"
+  },
+  {
+   "id": "luma",
+   "name": "Luma Palewing",
+   "short": "Luma",
+   "race": "Mothfolk",
+   "role": "Lamplighter",
+   "they": "she",
+   "hp": 3,
+   "skills": {
+    "might": -1,
+    "stealth": 3,
+    "insight": 3,
+    "charm": 4,
+    "survival": 0,
+    "craft": 2,
+    "lore": 3
+   },
+   "talent": {
+    "id": "lamp",
+    "name": "Keeps the light",
+    "text": "Nobody fears the dark near her, and bad luck at night passes you by."
+   },
+   "likes": "honest",
+   "hates": "trick",
+   "fear": "fire",
+   "want": "To see the light that called her out of the dark.",
+   "secret": "I didn't find this caravan by chance. I dreamed its fire, every night, for a year.",
+   "locked": true,
+   "goal": "secret"
+  },
+  {
+   "id": "wendell",
+   "name": "Sir Wendell Bone",
+   "short": "Wendell",
+   "race": "Boneman",
+   "role": "Knight, retired",
+   "they": "he",
+   "hp": 3,
+   "skills": {
+    "might": 5,
+    "stealth": -2,
+    "insight": 1,
+    "charm": 3,
+    "survival": 0,
+    "craft": 1,
+    "lore": 3
+   },
+   "talent": {
+    "id": "bones",
+    "name": "Already dead",
+    "text": "The first time he falls, he gets up again."
+   },
+   "likes": "honest",
+   "hates": "cruel",
+   "fear": "none",
+   "want": "To find out what he forgot to finish.",
+   "secret": "I remember the war. I remember the banner. I do not remember which side I was on.",
+   "locked": true,
+   "goal": "finish"
+  }
+ ],
+ "parts": {
+  "kitchen": {
+   "name": "Kitchen",
+   "text": "Each stretch of road costs 1 less food",
+   "cost": 6
+  },
+  "bunks": {
+   "name": "Bunks",
+   "text": "Everyone heals 1 heart at every camp",
+   "cost": 7
+  },
+  "tower": {
+   "name": "Lookout",
+   "text": "You see what each road really holds",
+   "cost": 5
+  },
+  "workshop": {
+   "name": "Workshop",
+   "text": "Repairs never fail, and Craft tries get +2",
+   "cost": 5
+  },
+  "strongbox": {
+   "name": "Strongbox",
+   "text": "Nobody can steal from the wagon",
+   "cost": 4
+  },
+  "lamps": {
+   "name": "Storm lamps",
+   "text": "Nobody fears the dark, and Stealth tries at camp get +2",
+   "cost": 4
+  }
+ },
+ "things": {
+  "rope": {
+   "name": "Good rope",
+   "text": "Useful at a height, or a river"
+  },
+  "whistle": {
+   "name": "Bone whistle",
+   "text": "It calms anything with wings"
+  },
+  "salve": {
+   "name": "Healing salve",
+   "text": "Heals one person fully at camp",
+   "cost": 3
+  },
+  "map": {
+   "name": "Old map",
+   "text": "Shows a short cut, once"
+  },
+  "bell": {
+   "name": "Silver bell",
+   "text": "The dead dislike it"
+  },
+  "cloak": {
+   "name": "Fine cloak",
+   "text": "Makes anyone look important"
+  },
+  "honey": {
+   "name": "Jar of honey",
+   "text": "Everything with a mouth likes honey",
+   "cost": 2
+  },
+  "letter": {
+   "name": "Sealed letter",
+   "text": "Addressed to someone in the north"
+  },
+  "fiddle": {
+   "name": "Fiddle",
+   "text": "Good for a camp, or a sad giant"
+  },
+  "knife": {
+   "name": "Black knife",
+   "text": "It is always cold"
+  }
+ }
 }

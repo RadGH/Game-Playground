@@ -143,6 +143,11 @@ if [ "$WIN" = 1 ]; then IP="localhost"; else IP="$(hostname -I | awk '{print $1}
 echo
 echo "STABLE is now $SHA"
 echo "  $SUBJECT"
-echo "  http://$IP:8400/"
-echo
-echo "(restart the stable server if it is not running: tools/serve-both.sh)"
+if [ "$WIN" = 1 ]; then
+  # This PC has no local page servers (8400/8401): the copy people see is the live site.
+  echo "  goes live with tools/publish-pages.sh (tools/go-live.sh does both)"
+else
+  echo "  http://$IP:8400/"
+  echo
+  echo "(restart the stable server if it is not running: tools/serve-both.sh)"
+fi

@@ -1,7 +1,7 @@
 // Builds avatar-3d/data/class-outfits-t2.json (S18 tier-2 class armour): the per-class table below + stream C/E's themes.
 // node tools/build-class-outfits-t2.mjs
 import { writeFileSync, readFileSync } from 'node:fs';
-const AT = JSON.parse(readFileSync('/home/radgh/claude/playground/prototypes/thousandvale/data/rules/armour-tiers.json'));
+const AT = JSON.parse(readFileSync(new URL('../prototypes/thousandvale/data/rules/armour-tiers.json', import.meta.url)));
 const CANON = { snowflake: 'frost', sunburst: 'sun', gear: 'cog' };
 const G = '#d8b040', S = '#c8ccd8';
 // [hat, top, topColor, color2, bottom, bColor, shoes, sColor, cape, capeColor, decor, decorColor, trim, emblem, emblemColor, held, offhand]
@@ -145,5 +145,5 @@ for (const [id, r] of Object.entries(R)) {
 }
 Object.assign(classes, LITERAL);
 const doc = 'Tier-2 class outfits for Chibi 2 (Thousandvale play-test 4, S18, 2026-10-05). One per class (the 30 Farhold/Emberveil/Thousandvale classes plus the Thousandvale-only Starcaller and Star Blade), complete (every slot), so it never depends on the tier-1 table. Each carries an emblem (`top.emblem`/`emblemColor` on chest and back, `hat.emblem` on the helm brow; ids in avatar-3d/js/chibi2-armour2.js EMBLEM_IDS) and one of the five tier-2 decor kits (t2_pauldrons, t2_mantle, t2_harness, t2_vestments, t2_wildmantle; decor.color2 = trim). `theme`/`set` and the emblem, trim (color2) and glow (emblemColor) follow prototypes/thousandvale/data/rules/armour-tiers.json (stream C/E) so a class preview and a dropped themed piece agree. Read with class-outfits.js loadClassOutfits2(); `dressAs(avatar, t2[cls])` dresses a body; `tier2Dress(look, t2[cls], opts)` lays the tier-2 pieces over a gear-driven look. Every id survives the shared normaliser (tests/class-outfits-t2.test.js). Regenerate with `node tools/build-class-outfits-t2.mjs` (the hand-kept table lives there).';
-writeFileSync('/home/radgh/claude/playground/avatar-3d/data/class-outfits-t2.json', JSON.stringify({ _doc: doc, slots: ['hat', 'top', 'bottom', 'shoes', 'cape', 'decor', 'held', 'offhand'], classes }, null, 1) + '\n');
+writeFileSync(new URL('../avatar-3d/data/class-outfits-t2.json', import.meta.url), JSON.stringify({ _doc: doc, slots: ['hat', 'top', 'bottom', 'shoes', 'cape', 'decor', 'held', 'offhand'], classes }, null, 1) + '\n');
 console.log(Object.keys(classes).length);

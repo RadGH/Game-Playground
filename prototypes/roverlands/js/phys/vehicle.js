@@ -686,9 +686,32 @@ export function createVehicle(phys, def, { id = 0, p = [0, 2, 0], yaw = 0, local
   self.frontHitch = def.type === 'car' && !def.hitch ? [0, ch.p?.[1] ?? 0, (ch.p?.[2] ?? 0) + ch.hz] : null;
   self.frontHitchWorld = () => self.frontHitch ? self.toWorld(fromArr(self.frontHitch)) : null;
   self.canTow = (trailer) => !!(def.tow && trailer && trailer !== self && (trailer.def.hitch || (def.towAny && trailer.frontHitch)));
+  // How far this trailer is from being hitchable, in metres, or null when it is out of reach. A semi-trailer's nose
+  // stands lower than the fifth wheel and its body meets the tractor's about 1.7 m short of it, so that pair is measured
+  // along the ground, with a separate height allowance.
+  self.hitchReach = (trailer) => {
+    if (!self.canTow(trailer)) return null;
+    const a = self.towPointWorld(), b = trailer.def.hitch ? trailer.hitchPointWorld() : trailer.frontHitchWorld();
+    const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+    if (def.fifthWheel && trailer.def.fifthWheel) { const d = Math.hypot(dx, dz); return d < 2.4 && Math.abs(dy) < 1.2 ? d : null; }
+    const d = Math.hypot(dx, dy, dz);
+    return d < 1.8 ? d : null;
+  };
+  // Lift a semi-trailer's nose onto the fifth wheel before coupling: tip it up about its bogie, then slide the kingpin
+  // onto the pin. Left to the joint, a gap this big throws the rig about (the flatbed landed on its roof).
+  const seat = trailer => {
+    const tb = trailer.rb, pin = self.towPointWorld(), hp = fromArr(trailer.def.hitch);
+    const axle = Math.min(...trailer.wheels.map(w => w.p.z));
+    const a = -Math.asin(clamp((pin.y - trailer.hitchPointWorld().y) / (hp.z - axle), -0.5, 0.5)) / 2;
+    const q = tb.rotation(), s = Math.sin(a), c = Math.cos(a);
+    tb.setRotation({ x: q.w * s + q.x * c, y: q.y * c + q.z * s, z: q.z * c - q.y * s, w: q.w * c - q.x * s }, true);
+    tb.setTranslation(add(tb.translation(), sub(pin, add(tb.translation(), qrot(tb.rotation(), hp)))), true);
+    tb.setLinvel(rb.linvel(), true); tb.setAngvel({ x: 0, y: 0, z: 0 }, true);
+  };
   self.hitch = (trailer) => {
     if (!self.canTow(trailer) || self.towing || trailer.towedBy) return false;
     const byFront = !trailer.def.hitch;
+    if (def.fifthWheel && trailer.def.fifthWheel) seat(trailer);
     const jd = RAPIER.JointData.spherical(fromArr(def.tow), fromArr(byFront ? trailer.frontHitch : trailer.def.hitch));
     const joint = rw.createImpulseJoint(jd, rb, trailer.rb, true);
     // a semi-trailer's nose rides over the tractor's back, and a car on the under-lift sits right against it: those

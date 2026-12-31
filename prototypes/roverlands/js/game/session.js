@@ -187,15 +187,14 @@ export async function createSession(o) {
     if (pendingHitch) { const A = ents.get(pendingHitch.from), T = ents.get(pendingHitch.to); if (T?.owner === me) { pendingHitch = null; if (A?.veh.local && mySeat?.[0] === A.id) doHitch(A, T); } }
   }
   // ---- trailers: back the tow point up to a trailer's tongue, then T / d-pad left / HITCH
-  const HITCH_RANGE = 1.8;
   function nearestTrailer(A) {
-    const tp = A.veh.towPointWorld?.(); if (!tp) return null;
-    let best = null, bd = HITCH_RANGE;
+    if (!A.veh.towPointWorld?.()) return null;
+    let best = null, bd = Infinity;
     for (const X of ents.values()) {
       // a trailer's tongue, or (tow truck: `towAny`) any car's front bumper — vehicle.js frontHitch
-      if (X === A || X.isProp || !A.veh.canTow?.(X.veh) || X.veh.towedBy || X.veh.towing === A.veh || X.veh.towing) continue;
-      const hp = X.def.hitch ? X.veh.hitchPointWorld() : X.veh.frontHitchWorld(); const d = Math.hypot(hp.x - tp.x, hp.y - tp.y, hp.z - tp.z);
-      if (d < bd) { bd = d; best = X; }
+      if (X === A || X.isProp || X.veh.towedBy || X.veh.towing === A.veh || X.veh.towing) continue;
+      const d = A.veh.hitchReach(X.veh);           // range: vehicle.js
+      if (d != null && d < bd) { bd = d; best = X; }
     }
     return best;
   }

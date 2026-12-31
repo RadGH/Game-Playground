@@ -1603,6 +1603,7 @@
    "id": "semi_truck",
    "name": "Longhaul Semi",
    "type": "car",
+   "fifthWheel": true,
    "enclosed": true,
    "mass": 7000,
    "chassis": {

@@ -7,6 +7,7 @@
 //   const conv = new Conversations({ lingo, topics });
 //   const lines = conv.talk(speakers, facts, { scene, turns: 4, tags: ['camp'] });
 //   facts = { now, memoriesOf(id) → Memory[], gearOf(id) → [{ item, slot, kills, damage, delta, replaced, daysAgo }], statsOf(id) → { kills, damage, fights, downs, healing }, bagOf(id) → [{ item, daysAgo }], party: { rations, day, act, zone, vehicle }, relations?: RelationGraph }
+import { mulberry32NoWrap } from '../../shared/rng.js';
 import { Entity } from '../../lingo/js/lingo.js';
 import { ageWords } from '../../lingo/js/memory.js';
 export class Conversations {
@@ -102,7 +103,7 @@ export class Threads {
 export const OPENERS = { any: ['', '', '', 'Listen. ', 'Look, ', 'Honestly? ', 'Right. ', 'So. '], gruff: ['Hn. ', 'Bah. ', 'Listen here. '], jolly: ['Ha! ', 'Oh, this is good. ', 'Friends, friends. '], scholar: ['Consider: ', 'Observe. ', 'By my reckoning, '], cynical: ['Of course. ', 'Naturally. ', 'Here we go. '], pious: ['Light keep us. ', 'Gods willing, ', 'Bless it, '], nervous: ['Um. ', 'Right, so, ', 'Don\'t laugh, but '], pompous: ['As I said, ', 'Obviously, ', 'For the record: '], shy: ['…', 'Well… ', 'If you want my view, '] };
 export const CLOSERS = { any: ['', '', '', ' That\'s all.', ' Anyway.', ' Make of it what you will.'], gruff: [' Enough talk.', ' Done.'], jolly: [' Ha!', ' Cheers to that.'], scholar: [' Note it down.', ' Quod erat.'], cynical: [' Not that it matters.', ' As if anyone listens.'], pious: [' Light willing.', ' Amen to it.'], nervous: [' Sorry.', ' Was that too much?'], pompous: [' Naturally.', ' You may thank me later.'], shy: [' …sorry.', ' Forget I said it.'] };
 export function expandVariants(topics, { perLine = 2, seed = 1 } = {}) {
-  let a = seed >>> 0; const rng = () => { a += 0x6D2B79F5; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; const pick = arr => arr[Math.floor(rng() * arr.length)];
+  const rng = mulberry32NoWrap(seed); const pick = arr => arr[Math.floor(rng() * arr.length)];
   const list = topics.topics || topics; let added = 0;
   for (const t of list) for (const line of t.lines || []) { const base = [...(line.variants || [])]; for (const v of base) { if (v.generated || !/^[A-Z{]/.test(v.t)) continue; for (let i = 0; i < perLine; i++) { const trait = pick(Object.keys(OPENERS).filter(k => k !== 'any')); const op = rng() < 0.5 ? pick(OPENERS[trait]) : pick(OPENERS.any); const cl = rng() < 0.4 ? pick(CLOSERS[trait]) : pick(CLOSERS.any); if (!op && !cl) continue; const text = (op ? op + v.t[0].toLowerCase() + v.t.slice(1) : v.t) + cl; const cond = [v.cond, op && OPENERS[trait].includes(op) ? `has('${trait}')` : null, cl && CLOSERS[trait].includes(cl) ? `has('${trait}')` : null].filter(Boolean).join(' && '); line.variants.push({ t: text, cond: cond || undefined, generated: true }); added++; } } }
   return added;

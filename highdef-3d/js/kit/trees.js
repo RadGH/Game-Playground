@@ -50,6 +50,7 @@
  * Owner: Radley Sustaire. Written for three.js r186. Plain ES module, no build step.
  */
 
+import { mulberry32 } from '../../../shared/rng.js';
 import * as THREE from 'three';
 
 // ---------------------------------------------------------------------------
@@ -81,12 +82,7 @@ export function makeRng(seed = 1) {
     a = Math.floor(seed) >>> 0;
   }
   if (a === 0) a = 0x9e3779b9; // a seed of 0 would give a dull first draw; use a constant instead
-  return function rng() {
-    a = (a + 0x6D2B79F5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+  return mulberry32(a);
 }
 
 /**

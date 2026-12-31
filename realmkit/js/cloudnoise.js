@@ -1,9 +1,10 @@
 // Realm Kit — the clouds' 3D noise pictures (2026-12-12, js/clouds3d.js): tiling, procedural, pure (Node tests + the
 // worker js/cloudnoise-worker.js that makes them off the page's thread, ~0.4 s on a desktop).
 /** Tiling 3D noise, pure (Node tests): { base: Uint8Array n³ × 2 (Perlin-Worley lumps, Worley fbm), detail: Uint8Array m³ (Worley fbm) }. */
+import { mulberry32 } from '../../shared/rng.js';
+
 export function cloudNoise3D(n = 64, m = 32, seed = 7) {
-  let s = seed >>> 0;
-  const rnd = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const rnd = mulberry32(seed);
   // Worley: one feature point per cell of a c³ grid that wraps; 1 − the distance to the nearest (in cells)
   const worleyGrid = c => { const p = new Float32Array(c * c * c * 3); for (let k = 0; k < p.length; k++) p[k] = rnd(); return p; };
   const wraps = {};

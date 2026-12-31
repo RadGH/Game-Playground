@@ -25,6 +25,7 @@
 //   (slope / decal things) — never above the ground anywhere under it (lessons rule 22 / 25: nothing floats).
 // A collider: { x, z, r, h, kind, of } — circles at body height, measured from the drawn models (data/props.json looks,
 //   data/trunks.json for trees), so what you bump into is what you see.
+import { mulberry32 } from '../../shared/rng.js';
 import { BIOMES, PROPS, ROCKS, TRUNKS, TRUNK_AGES, LOOKS } from './data.js';
 import { planBiome as treekitPlan } from '../../treekit/js/biome.js';
 import { BIOMES as TK_BIOMES, SPECIES } from '../../treekit/js/species.js';
@@ -34,7 +35,7 @@ export const SURFACES = BIOMES.surfaces;
 export { LOOKS };
 
 // ------------------------------------------------------------------ small pure helpers
-export function rngOf(seed) { let s = (seed >>> 0) || 1; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+export function rngOf(seed) { return mulberry32(seed >>> 0 || 1); }
 export function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 const rand = (r, a, b) => a + (b - a) * r();
 const lerp = (a, b, t) => a + (b - a) * t;

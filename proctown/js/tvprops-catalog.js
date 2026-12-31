@@ -11,6 +11,7 @@
 //   ctx = { data: { vharlProps, gullwick, portVharl, gorsehold }, camera: { position } }  (camera = a proxy the page moves)
 // A build may throw: the page catches it and shows the error on that tile.
 
+import { mulberry32 } from '../../shared/rng.js';
 import * as THREE from 'three';
 import { buildVharlProp, VHARL_PROP_IDS, VHARL_FIRE, VHARL_FIRE_AT } from '../../prototypes/thousandvale/js/client/vharl-props.js';
 import { buildVharlPiece, vharlMaterial } from '../../prototypes/thousandvale/js/client/vharl-scatter-art.js';
@@ -34,7 +35,7 @@ export const TIER = propTier('high');
 
 // ------------------------------------------------------------------------------------------------ shared helpers
 
-function rngOf(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6d2b79f5) >>> 0; let x = s; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; }
+function rngOf(seed) { return mulberry32(seed >>> 0 || 1); }
 const strHash = s => { let h = 2166136261; for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 
 // town-view.js's kit material: MeshStandardMaterial, roughness 0.88, patched with the surface layers (unit shapes)

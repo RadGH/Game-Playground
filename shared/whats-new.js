@@ -16,7 +16,7 @@
 // The window is a dialog on <body> with the class `modal` and a [data-close] button, so pad navigation that walks the
 // top `.modal` (Tumblefair's padnav.js) works in it.
 
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+import { esc } from './esc.js';
 const ls = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch { /* private window */ } },

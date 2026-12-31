@@ -6,10 +6,10 @@
 //
 //   const lm = createLandmarkDraw({ THREE, scene, gen })     (gen.plan.landmarks, after the planet pass)
 //   lm.update(cam, sunDir, t, lights)    every frame
+import { mulberry32 as rng } from '../../shared/rng.js';
 import { makeFrame } from './frame.js';
 import { makeNoise3 } from './noise.js';
 
-function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 export function createLandmarkDraw({ THREE, scene, gen }) {
   const group = new THREE.Group(); group.name = 'landmarks'; scene.add(group);

@@ -1,9 +1,9 @@
 // Makes every Emberveil zone ~50% longer by inserting nodes (mostly combat) along existing edges. Deterministic.
 // Used by tools/build-emberveil-data.mjs after the zones are dumped; can also run standalone on data/zones.json.
+import { mulberry32NoWrap as rng } from '../shared/rng.js';
 import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 const NAMES = { combat: ['Warband on the Road', 'Ambush at the Ford', 'Ruined Watch', 'Burned Farmstead', 'Scouts in the Brush', 'Toll Bridge', 'Cairn Field', 'Broken Caravan', 'Sentry Post', 'Hollow Way', 'Old Battlefield', 'Blocked Pass', 'Raiders\' Camp', 'Shrine Ruin', 'Crossing', 'Wardstone Circle', 'Bone Gully', 'Ash Road', 'Cinder Ford', 'Gate of Teeth', 'Black Stair', 'Rift Edge', 'Silent Choir', 'Drowned Hall', 'Wyrm Trail'], ambush: ['Ambush!', 'Night Raiders', 'Trap in the Narrows', 'Cultists in Waiting'], treasure: ['Hidden Cache', 'Abandoned Wagon', 'Collapsed Vault'], shrine: ['Wayside Shrine', 'Old Idol', 'Forgotten Altar'] };
-function rng(seed) { let a = seed >>> 0; return () => { a += 0x6D2B79F5; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 export function expandZones(zonesJson, { factor = 0.5, seed = 11 } = {}) {
   const pools = zonesJson.ZONE_ENCOUNTER_POOLS || {}; let added = 0;
   for (const key of Object.keys(zonesJson)) { if (!Array.isArray(zonesJson[key])) continue; for (const z of zonesJson[key]) {

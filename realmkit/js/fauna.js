@@ -17,6 +17,7 @@
 // The time of day and the weather pick WHO is out (night animals only at night; insects not in rain or cold; fewer birds
 // in rain, few in a storm); the place picks WHERE (a group never stands in water — unless it swims or wades — in a town
 // or on a road; large animals keep off cliffs unless they climb). Nothing is stored: a cell is worked out from the realm.
+import { mulberry32 } from '../../shared/rng.js';
 import { faunaFor, FAUNA, drawnBy } from '../../faunakit/js/plan.js';
 import { latticeHeights } from './nodebuild.js';
 
@@ -71,8 +72,7 @@ export function weatherShare(id, wx = 'fair') {
 function mix32(a) { a = Math.imul(a ^ (a >>> 16), 0x7feb352d); a = Math.imul(a ^ (a >>> 15), 0x846ca68b); return (a ^ (a >>> 16)) >>> 0; }
 function hashOf(...parts) { let h = 0x811c9dc5; for (const p of parts) { if (typeof p === 'string') for (let i = 0; i < p.length; i++) h = Math.imul(h ^ p.charCodeAt(i), 16777619); else h = Math.imul(h ^ (p | 0), 16777619); h = mix32(h); } return h >>> 0; }
 function rngOf(seed) {
-  let a = seed || 0x9e3779b9;
-  const r = () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const r = mulberry32(seed || 0x9e3779b9);
   r.int = (lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
   return r;
 }

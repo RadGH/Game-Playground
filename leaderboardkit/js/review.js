@@ -5,6 +5,7 @@ import { createWindows } from '../../uikit/js/windows.js';
 import { createToasts } from '../../uikit/js/toast.js';
 import { createPadNav, SHARED_LAYERS } from '../../uikit/js/nav.js';
 import { createLeaderboard, attachUi, createFakeApi, kitIcon } from './index.js';
+import { esc } from '../../shared/esc.js';
 
 const GAME = 'lbdemo', PREFIX = 'lbkit.demo.';
 const STAGES = [['stage-1', 'Camp'], ['stage-2', 'Workings'], ['stage-3', 'Pithead'], ['stage-4', 'Smelter'], ['stage-5', 'Crown station']];
@@ -21,7 +22,6 @@ const ui = attachUi(lb, { windows: W, host: document.getElementById('ui'), toast
 
 const $ = id => document.getElementById(id);
 const clock = s => { s = Math.max(0, s || 0); const m = Math.floor(s / 60), r = s - m * 60; return `${m}:${r.toFixed(1).padStart(4, '0')}`; };
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const BEST = `${PREFIX}best`;
 const bests = () => { try { return JSON.parse(localStorage.getItem(BEST) || '{}'); } catch { return {}; } };
 

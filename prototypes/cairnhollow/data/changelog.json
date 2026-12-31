@@ -5,7 +5,8 @@
       "date": "2026-12-30",
       "title": "A warning when saving fails",
       "items": [
-        "If your browser can't save (storage full or blocked), the game now says so once and keeps trying, instead of failing silently."
+        "If your browser can't save (storage full or blocked), the game now says so once and keeps trying, instead of failing silently.",
+        "On phones the game now starts with a sharper, smoother picture. If you already chose a picture quality, it stays as you set it."
       ]
     },
     {

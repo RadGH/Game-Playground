@@ -7,6 +7,7 @@
 //   P.group · P.setSignals(fn(item, head) → 'red'|'yellow'|'green'|'off', fnPed(item) → 'walk'|'hand'|'off')
 //   P.setNight(f 0..1)       lamps and glows on, walk / signal lenses brighter
 //   P.stats → { draws, tris }
+import { mulberry32 as mulberry } from '../../shared/rng.js';
 import { mergeGeometries } from '../../vendor/three/addons/utils/BufferGeometryUtils.js';
 import { texture, roadMaterial } from './meshes.js';
 import { paintLeaves, paintBark, paintSteelPlate } from './paint.js';
@@ -462,7 +463,6 @@ function onewayArrow(it) {
 export function shortName(n) {
   return n.replace(/ Boulevard$/, ' Blvd').replace(/ Avenue$/, ' Ave').replace(/ Street$/, ' St').replace(/ Road$/, ' Rd').replace(/ Lane$/, ' Ln').replace(/ Alley$/, ' Aly').replace(/ Gravel Road$/, ' Rd');
 }
-function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function jitter(g, r, amt) { const p = g.attributes.position; const n = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), L = Math.hypot(x, y, z) || 1; n[i * 3] = x / L; n[i * 3 + 1] = y / L; n[i * 3 + 2] = z / L; const k = 1 + (r() - 0.5) * amt / 2; p.setXYZ(i, x * k, y * k * 0.85, z * k); } g.setAttribute("normal", new g.attributes.position.constructor(n, 3)); }
 /** A W-beam ribbon along a polyline at heights y0..y1, offset 'side' outward by `out`. */
 function ribbonAlong(THREE, pts, out, y0, y1, side = 1) {

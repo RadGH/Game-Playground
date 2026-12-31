@@ -25,6 +25,8 @@
 //   paintBanner(ctx, b, { w, h, shape, poly, x, y }) → draws it on any 2D canvas context (DOM canvas, OffscreenCanvas)
 //   BANNER_AI                       → HOOK for a paid AI-picture option (NOT wired: costs money — see README "Banners")
 
+import { mulberry32 as rng } from '../../../shared/rng.js';
+
 export const BANNER_FORMAT = 'tabard-banner';
 export const BANNER_VERSION = 1;
 export const MAX_LAYERS = 4;
@@ -319,7 +321,6 @@ export function decodeBanner(code) {
 
 // ------------------------------------------------------------------ "Generate for me": seeded, heraldically sensible
 function hash32(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 // words in a name that call for a charge or a colour (plain English, so "Oakridge Watch" gets a tree and a tower)
 const WORD_CHARGES = [
   [/stag|deer|hart|elk|antler/, 'stag'], [/lion|pride|mane/, 'lion'], [/wolf|wolves|hound/, 'wolf'], [/boar|hog|tusk/, 'boar'],

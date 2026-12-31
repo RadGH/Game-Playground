@@ -34,3 +34,11 @@ voice-lab/server/cache/
 # Overdrive Frame helper screenshots (round 7 weapons) stay on this machine
 prototypes/overdrive-frame/shots/
 prototypes/oathwild/shots/
+
+# Look-check pictures stay on this machine (2026-12-30, board #10). Pictures already committed stay tracked;
+# to commit a new one on purpose (a README picture): git add -f <file>
+**/shots/**/*.png
+**/shots/**/*.jpg
+**/shots/**/*.jpeg
+**/shots/**/*.webp
+.claude/

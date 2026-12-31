@@ -96,6 +96,8 @@ for (const name of games) {
       where = await page.evaluate(() => { const g = window.gameEye?.state?.() || {}; return g.mode || g.screen || window.larkfield?.screen?.() || '?'; }).catch(() => '?');
       if (name === 'larkfield') await page.waitForFunction(() => window.larkfield?.screen?.() === 'play', null, { timeout: 60000 }).then(() => { where = 'play'; }, () => {});
     }
+    // (Wyrmroad shows its chapter card until the street is built: nothing is drawn yet, so no picture is right then)
+    if (name === 'wyrmroad') await page.waitForFunction(() => !/chapter \d+ of \d+/i.test(document.body.innerText), null, { timeout: 90000 }).catch(() => errs.push('still loading'));
     await page.waitForTimeout(1200);
     const screenPng = (await page.screenshot({ timeout: 90000 })).toString('base64'); writeFileSync(join(OUT, `${name}-screen.png`), Buffer.from(screenPng, 'base64'));
     const eye = await page.evaluate(measure, 'data:image/png;base64,' + screenPng).catch(() => null);

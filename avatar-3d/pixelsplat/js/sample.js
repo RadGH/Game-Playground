@@ -17,6 +17,8 @@
 //                                           pixels: one { width, height, data } or a list, one per texture
 //   materialFromColour(r, g, b)           → [metal, rough]   (sRGB 0..1)
 
+import { mulberry32 } from '../../../shared/rng.js';
+
 /** One static mesh from every (skinned) mesh in a loaded model, in its rest pose, scaled to 1.8 m and standing at 0. */
 export function bakeModel(root, THREE) {
   root.updateMatrixWorld(true);
@@ -76,7 +78,7 @@ export function materialFromColour(r, g, b) {
 }
 
 const lin = c => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
-function rngOf(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function rngOf(seed) { return mulberry32(seed >>> 0 || 1); }
 
 /**
  * `n` splats spread over the surface by area. `pixels` = { width, height, data } of the colour texture (RGBA bytes;

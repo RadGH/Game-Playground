@@ -15,6 +15,7 @@ export function createRemotes({ THREE, scene, shipView, makeHero = null, quality
   const ent = new Map();                    // id → { ship, hero, heroLoading, tag, colour }
   const stats = { ships: 0, walkers: 0, tags: 0 };
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _y = new THREE.Quaternion(), UPV = new THREE.Vector3(0, 1, 0);
+  const _east = new THREE.Vector3(), _up = new THREE.Vector3(), _south = new THREE.Vector3(), _tagUp = new THREE.Vector3();   // per-frame scratch
 
   function tagSprite(name, colour) {
     const c = document.createElement('canvas'); c.width = 256; c.height = 64;
@@ -54,9 +55,9 @@ export function createRemotes({ THREE, scene, shipView, makeHero = null, quality
       if (sp?.p) {
         if (!e.ship && (shipView.model || shipView.group)) { e.ship = shipCopy(); group.add(e.ship); }
         if (e.ship) {
-          const P = [C[0] + sp.p[0] - cam[0], C[1] + sp.p[1] - cam[1], C[2] + sp.p[2] - cam[2]];
-          e.ship.position.set(P[0], P[1], P[2]); if (sp.q) e.ship.quaternion.set(sp.q[0], sp.q[1], sp.q[2], sp.q[3]);
-          e.ship.visible = Math.hypot(...P) < 2e6; if (e.ship.visible) stats.ships++;
+          const px = C[0] + sp.p[0] - cam[0], py = C[1] + sp.p[1] - cam[1], pz = C[2] + sp.p[2] - cam[2];
+          e.ship.position.set(px, py, pz); if (sp.q) e.ship.quaternion.set(sp.q[0], sp.q[1], sp.q[2], sp.q[3]);
+          e.ship.visible = Math.hypot(px, py, pz) < 2e6; if (e.ship.visible) stats.ships++;
         }
       } else if (e.ship) e.ship.visible = false;
       // on foot: a Tabard traveller (built the first time it is needed)
@@ -66,13 +67,12 @@ export function createRemotes({ THREE, scene, shipView, makeHero = null, quality
           Promise.resolve(makeHero()).then(h => { if (!ent.has(id)) { h?.dispose?.(); return; } e.hero = h; if (h) group.add(h.group); }).catch(err => console.warn('planetkit remote hero', err?.message || err));
         }
         if (e.hero) {
-          const A = localAxes(s.pos), W = [C[0] + s.pos[0], C[1] + s.pos[1], C[2] + s.pos[2]];
-          const south = [-A.north[0], -A.north[1], -A.north[2]];
-          _m.makeBasis(new THREE.Vector3(...A.east), new THREE.Vector3(...A.up), new THREE.Vector3(...south));
+          const A = localAxes(s.pos), wx = C[0] + s.pos[0], wy = C[1] + s.pos[1], wz = C[2] + s.pos[2];
+          _m.makeBasis(_east.fromArray(A.east), _up.fromArray(A.up), _south.set(-A.north[0], -A.north[1], -A.north[2]));
           _q.setFromRotationMatrix(_m); _y.setFromAxisAngle(UPV, Math.PI - (s.heading || 0));
           e.hero.group.quaternion.copy(_q).multiply(_y);
-          e.hero.group.position.set(W[0] - cam[0], W[1] - cam[1], W[2] - cam[2]);
-          e.hero.group.visible = Math.hypot(W[0] - cam[0], W[1] - cam[1], W[2] - cam[2]) < 600;
+          e.hero.group.position.set(wx - cam[0], wy - cam[1], wz - cam[2]);
+          e.hero.group.visible = Math.hypot(wx - cam[0], wy - cam[1], wz - cam[2]) < 600;
           e.hero.set?.({ speed: s.speed || 0, moving: (s.speed || 0) > 0.15, run: !!s.run, air: !!s.air, grounded: !s.air, swim: s.swim || 0 });
           if (e.hero.group.visible) { e.hero.update?.(1 / 60); stats.walkers++; }
         }
@@ -82,7 +82,7 @@ export function createRemotes({ THREE, scene, shipView, makeHero = null, quality
       e.tag.visible = !!over;
       if (over) {
         const A = localAxes(walking ? s.pos : sp.p);
-        e.tag.position.copy(over.position).add(new THREE.Vector3(...A.up).multiplyScalar(walking ? 2.2 : 9));
+        e.tag.position.copy(over.position).add(_tagUp.fromArray(A.up).multiplyScalar(walking ? 2.2 : 9));
         stats.tags++;
       }
     }

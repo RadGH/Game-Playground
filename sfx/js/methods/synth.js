@@ -13,6 +13,8 @@
 //
 // Everything is rendered offline into a mono buffer once, then cached and normalized by sfx.js.
 
+import { mulberry32NoWrap } from '../../../shared/rng.js';
+
 export const meta = {
   id: 'synth',
   name: 'Synth (ours)',
@@ -25,8 +27,7 @@ export const meta = {
 
 /** Small seeded random so the same seed always gives the same variation. */
 export function rngFrom(seed = 1) {
-  let a = (seed >>> 0) || 1;
-  return () => { a += 0x6D2B79F5; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  return mulberry32NoWrap((seed >>> 0) || 1);
 }
 
 /** Every catalog entry has a synth recipe, so this method always answers yes. */

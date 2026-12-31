@@ -27,6 +27,7 @@ import { createScreens } from './ui/screens.js';
 import { openMenu, openSettings } from './ui/menu.js';
 import { icon } from './ui/icons.js';
 import { openPicture } from './ui/picture.js';
+import { smoothFrame, frameText } from './frametime.js';
 
 const BUILD = 'r4';
 const THEME = { bg: '#070614', shade: 'rgba(5, 4, 16, .58)', panel: '#15132c', panel2: '#1e1b3e', line: '#37336c', ink: '#f1eeff', dim: '#aaa5d8', accent: '#ffd98a', accentInk: '#1c1404',
@@ -343,9 +344,10 @@ async function boot() {
     if (k !== app.cycleStep) { if (app.cycleStep >= 0) audio.cycle(k); app.cycleStep = k; }
   };
   const recent = [];
+  let ftAt = 0;
   function frame(now) {
     requestAnimationFrame(frame);
-    const cap = overlay() ? 30 : app.save.settings.fps;
+    const cap = overlay() && !windows.find('settings') ? 30 : app.save.settings.fps;   // Settings runs at the full rate, so its frame time is true
     if (now - last < 1000 / cap - 3) { lag.skip(); return; }
     const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000)), raw = now - last;
     last = now;
@@ -414,6 +416,12 @@ async function boot() {
       }
     }
     app.frameMs = raw;
+    app.frameAvg = smoothFrame(app.frameAvg, raw);
+    if (now - ftAt > 500 && windows.count()) {
+      ftAt = now;
+      const el = document.querySelector('[data-frametime]');
+      if (el) el.textContent = frameText(app.frameAvg);
+    }
   }
   document.getElementById('boot')?.remove();
   app.go(app.save.warned ? 'title' : 'warn');

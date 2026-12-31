@@ -11,9 +11,12 @@ import { rotate } from './drive.js';
 export function createDriveCamera({ THREE, camera, ground, fov = 60 }) {
   const S = { mode: 'chase', yawOff: 0, pitch: 0.34, dist: 0, idle: 0, lookYaw: 0, lookPitch: 0 };
   const pos = new THREE.Vector3(), tgt = new THREE.Vector3(), want = new THREE.Vector3(), q = new THREE.Quaternion();
+  // scratch, so a frame makes no new objects of its own
+  const lookQ = new THREE.Quaternion(), lookE = new THREE.Euler(), eye = [0, 0, 0];
+  const FWD = [0, 0, 1], NO_SEAT = { at: [0, 0, 0], role: 'passenger' };
   let first = true;
   function heading(veh) {
-    const P = veh.pose, f = rotate(P.quat, [0, 0, 1]);
+    const P = veh.pose, f = rotate(P.quat, FWD);
     const v = veh.state.vel, sp = Math.hypot(v[0], v[2]);
     let yaw = Math.atan2(f[0], f[2]);
     if (sp > 3 && veh.state.forward < -1) yaw += Math.PI;   // reversing fast: the camera looks back the way it goes
@@ -30,12 +33,13 @@ export function createDriveCamera({ THREE, camera, ground, fov = 60 }) {
         S.lookPitch = Math.max(-0.9, Math.min(0.7, S.lookPitch - look[1] * 0.003));
         // the driver: a hood view on the middle line just over the dash (an open buggy's posts stay at the edges);
         // a passenger: their own eyes
-        const s = seat || { at: [0, 0, 0], role: 'passenger' };
-        const eye = s.role === 'driver' ? [0, s.at[1] + 0.76, s.at[2] + 0.5] : [s.at[0], s.at[1] + 0.74, s.at[2] + 0.12];
+        const s = seat || NO_SEAT;
+        if (s.role === 'driver') { eye[0] = 0; eye[1] = s.at[1] + 0.76; eye[2] = s.at[2] + 0.5; }
+        else { eye[0] = s.at[0]; eye[1] = s.at[1] + 0.74; eye[2] = s.at[2] + 0.12; }
         const e = rotate(P.quat, eye);
         camera.position.set(P.pos[0] + e[0], P.pos[1] + e[1], P.pos[2] + e[2]);
         q.set(...P.quat);
-        camera.quaternion.copy(q).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(S.lookPitch, Math.PI + S.lookYaw, 0, 'YXZ')));
+        camera.quaternion.copy(q).multiply(lookQ.setFromEuler(lookE.set(S.lookPitch, Math.PI + S.lookYaw, 0, 'YXZ')));
         camera.fov = fov + 6; camera.near = 0.08; camera.updateProjectionMatrix();
         return;
       }

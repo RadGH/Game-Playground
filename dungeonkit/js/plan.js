@@ -2,16 +2,12 @@
  * A place plan uses metres in x/y/z. Traversal and progression reference IDs.
  * Renderers can use footprints, routes and asset anchors independently.
  */
+import { mulberry32 } from '../../shared/rng.js';
+
 export const FORMAT = 'dungeonkit/1';
 
 export function seeded(seed) {
-  let value = seed >>> 0;
-  return () => {
-    value = (value + 0x6d2b79f5) >>> 0;
-    let mixed = Math.imul(value ^ (value >>> 15), value | 1);
-    mixed ^= mixed + Math.imul(mixed ^ (mixed >>> 7), mixed | 61);
-    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296;
-  };
+  return mulberry32(seed);
 }
 
 export function buildSite(brief, seed = 1) {

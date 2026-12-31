@@ -15,10 +15,12 @@
 //   paintKind(g, x0, y0, S, spec, look)   one cell (S × S px at x0, y0) of a tuft kind (spec from leaves.json)
 //   paintCard(g, x0, y0, S, spec, look)   one cell of a card kind
 //   leafPath(g, shape, len, w)            the outline of one leaf along +x (tests / other painters)
+import { mulberry32 } from '../../shared/rng.js';
+
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
-export function rngOf(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+export function rngOf(seed) { return mulberry32(seed >>> 0 || 1); }
 const rgb = (c, k = 1, a = 1) => `rgba(${Math.round(clamp(c[0] * k, 0, 255))},${Math.round(clamp(c[1] * k, 0, 255))},${Math.round(clamp(c[2] * k, 0, 255))},${a})`;
 const pick = (r, arr) => arr[Math.floor(r() * arr.length) % arr.length];
 const mixC = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];

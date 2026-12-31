@@ -1028,6 +1028,9 @@ export function createWeather(scene, { quality = 'medium', wind = null, heightAt
   const reflectFor = nm => REFLECT_MODE[WEATHER_QUALITY[nm].reflect] ?? 0;
   const numbers = weatherNumbers('clear');
   const sunDir = new THREE.Vector3(), hz = new THREE.Color(), zen = new THREE.Color(), fwd = new THREE.Vector3();
+  // per-frame scratch and fixed values (only read, or written and used within one update)
+  const rainCol = new THREE.Color(), RAIN_TINT = new THREE.Color('#8fa2b6'), WHITE = new THREE.Color('#ffffff');
+  const ZERO = new THREE.Vector3(), STILL = { dirX: 1, dirZ: 0, strength: 0 }, hidden = [];
   const wx = {
     precip, ground, drips, numbers,
     get quality() { return q; },
@@ -1058,7 +1061,7 @@ export function createWeather(scene, { quality = 'medium', wind = null, heightAt
       wet = ctx.wet != null ? clamp01(ctx.wet) : easeWetness(wet, N.rain || 0, dt);
       const fog = scene.fog;
       const fogC = ctx.fogColour || fog?.color || hz.set('#a0aab4');
-      precip.update(dt, { camera, weather: N, wind, terrain, colour: ctx.colour || new THREE.Color().copy(fogC).lerp(new THREE.Color('#8fa2b6'), 0.5).multiplyScalar(0.62 + 0.2 * (1 - (N.gloom || 0))),
+      precip.update(dt, { camera, weather: N, wind, terrain, colour: ctx.colour || rainCol.copy(fogC).lerp(RAIN_TINT, 0.5).multiplyScalar(0.62 + 0.2 * (1 - (N.gloom || 0))),
         flash: ctx.flash || 0, viewHeight: ctx.viewHeight, fogColour: fogC, debris: debrisFor ? undefined : debris, biome: ctx.biome, daylight: ctx.daylight, wet });
       // wet trees: the wind's uTreeSnow.y (and any other copies a page keeps)
       windU.uTreeSnow.value.y = wet;
@@ -1072,7 +1075,7 @@ export function createWeather(scene, { quality = 'medium', wind = null, heightAt
       U.uWet.value = wet; U.uRain.value = N.rain || 0; U.uTime.value = time; U.uFlash.value = (ctx.flash || 0) * 0.6;
       U.uMode.value = reflectFor(q);
       U.uCloud.value = N.cloud ?? 0.8;
-      const W = wind || { dirX: 1, dirZ: 0, strength: 0 };
+      const W = wind || STILL;
       U.uCloudOff.value.x -= (W.dirX || 0) * (0.004 + (W.strength || 0) * 0.02) * dt; U.uCloudOff.value.y -= (W.dirZ || 0) * (0.004 + (W.strength || 0) * 0.02) * dt;
       if (fog) { U.uFogCol.value.copy(fog.color); U.uFogNear.value = fog.near ?? 1e4; U.uFogFar.value = fog.far ?? 2e4; }
       // the sky the puddles reflect: the fog's colour at the horizon, a darker grey overhead in a heavy sky
@@ -1082,7 +1085,7 @@ export function createWeather(scene, { quality = 'medium', wind = null, heightAt
       U.uWater.value.copy(hz).multiplyScalar(0.18);
       const S = ctx.sun || sun;
       if (S) {
-        sunDir.copy(S.position).sub(S.target?.position || new THREE.Vector3()).normalize();
+        sunDir.copy(S.position).sub(S.target?.position || ZERO).normalize();
         U.uSunDir.value.copy(sunDir); U.uSunCol.value.copy(S.color).multiplyScalar(Math.min(1.5, S.intensity * 0.35));
         U.uSunK.value = 1;
       }
@@ -1092,14 +1095,17 @@ export function createWeather(scene, { quality = 'medium', wind = null, heightAt
       // (during the warm-up too, when High was made: the mirror's own shader variants are built at start, not at the first rain)
       if ((showGround && U.uMode.value > 1.5 && renderer && wet > 0.05 && (mirrorFrame++ % Math.max(1, mirrorEvery)) === 0) || (warm > 0 && renderer && G0.reflect === 'mirror')) {
         const y = heightAt(camera.position.x, camera.position.z) + 0.02;
-        ground.mirror(renderer, scene, camera, y, [ground.group, ...precip.all.map(m => m.mesh), drips?.mesh]);
+        hidden.length = 0; hidden.push(ground.group);
+        for (const m of precip.all) hidden.push(m.mesh);
+        hidden.push(drips?.mesh);
+        ground.mirror(renderer, scene, camera, y, hidden);
       }
       // drips: from wet crowns, still falling a while after the rain stops
       if (drips) {
         drips.mesh.visible = wet > 0.15;
         drips.uniforms.uTime.value = time; drips.uniforms.uAmount.value = smooth(0.15, 0.8, wet) * (q === 'low' ? 0.5 : 1);
         drips.uniforms.uPx.value = pxScale(camera, ctx.viewHeight);
-        drips.uniforms.uColor.value.copy(fogC).lerp(new THREE.Color('#ffffff'), 0.35);
+        drips.uniforms.uColor.value.copy(fogC).lerp(WHITE, 0.35);
       }
       // warm-up: the first frames after start (or a quality change) draw every piece once, invisibly, so their shaders
       // are built now and never when the first storm arrives (lessons rule 29)

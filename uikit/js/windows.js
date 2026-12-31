@@ -21,6 +21,7 @@
 //   W.top() · W.find(id) · W.count() · W.closeAll() · W.onChange(fn) · W.back() (close the top one; true if one closed)
 import { tapGuard } from './tapguard.js';
 import { focusQuiet as sharedFocusQuiet } from '../../shared/tooltip.js';
+import { esc } from '../../shared/esc.js';
 
 export const CLASSES = {
   uk: { shade: 'uk-shade', clear: 'uk-clear', full: 'uk-full', win: 'uk-win', size: s => `uk-${s}`, head: 'uk-win-head', sub: 'uk-win-sub', x: 'uk-x',
@@ -31,7 +32,7 @@ export const CLASSES = {
 /** Shared windows that handle their own Esc (the kit's windows step aside while one is open). */
 export const SHARED_DIALOGS = '.gdlg, .wn-modal, .cr-modal, .rgs-signin';
 
-export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+export { esc };
 
 // ---- keep the view across a redraw: scroll positions of every scroller + the focused control, by a stable key
 // (2026-12-28, Far Wilds owner report "when changing class, it scrolls to the top … on ALL screens"; lessons rule on

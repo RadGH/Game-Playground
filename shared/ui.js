@@ -1,6 +1,8 @@
 // Playground shared UI helpers. Plain ES module, no dependencies.
 // Import with: import { knob, select, checkbox, button, el, toast, downloadJSON, copyText, readJSONFile } from '../shared/ui.js';
 
+import { mulberry32NoWrap } from './rng.js';
+
 /** Create an element: el('div', {class:'row', onclick: fn, text:'hi'}, child1, child2) */
 export function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -133,8 +135,7 @@ export function readJSONFile() {
 
 /** Seeded random helpers (mulberry32) so "random character" can be reproduced from a seed. */
 export function rng(seed) {
-  let a = seed >>> 0;
-  const next = () => { a += 0x6D2B79F5; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const next = mulberry32NoWrap(seed);
   next.pick = arr => arr[Math.floor(next() * arr.length)];
   next.range = (lo, hi) => lo + next() * (hi - lo);
   next.int = (lo, hi) => Math.floor(next.range(lo, hi + 1));

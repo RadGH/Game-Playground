@@ -27,6 +27,7 @@
  * map's green channel is derived with that in mind (see heightToNormal).
  */
 
+import { mulberry32 } from '../../../shared/rng.js';
 import * as THREE from 'three';
 
 /* ==============================================================================================
@@ -40,14 +41,7 @@ import * as THREE from 'three';
  * @returns {() => number} a function returning a fresh 0..1 value each call
  */
 export function makeRng(seed) {
-  let s = (Math.floor(Number(seed) || 0) * 0x9E3779B1) >>> 0;
-  return function rng() {
-    s = (s + 0x6D2B79F5) >>> 0;
-    let t = s;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+  return mulberry32((Math.floor(Number(seed) || 0) * 0x9E3779B1) >>> 0);
 }
 
 /** Random number in a range. `range` may be a [min, max] pair or a single fixed number. */

@@ -14,6 +14,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { falKey } from '../../tools/lib/fal-key.mjs';
 
 const KIT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FAL = join(KIT, '..', 'avatar-3d', 'fal');
@@ -37,13 +38,6 @@ export function promptFor(id, style = P.style) {
   const fam = P.families[row.family], subject = P.icons[id];
   const cap = subject[0].toUpperCase() + subject.slice(1);
   return style.replace('{subject}', cap).replace('{colours}', fam.colours).replace('{backdrop}', fam.backdrop);
-}
-
-function falKey() {
-  if (process.env.FALAI_API_KEY) return process.env.FALAI_API_KEY;
-  if (process.env.FAL_KEY) return process.env.FAL_KEY;
-  const m = readFileSync('D:/playground/secrets/.env', 'utf8').match(/^\s*(?:export\s+)?FALAI_API_KEY\s*=\s*['"]?([^'"\s]+)/m);
-  if (!m) throw new Error('no fal key'); return m[1];
 }
 
 const spendFile = join(FAL, 'data', 'spend.json');

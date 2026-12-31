@@ -9,6 +9,7 @@
 //     features: { horns, wings, tail, mane, tusks, spikes, claws, fangs, core, glow, bulgeEyes, beak, antennae, maw, plates,
 //                 trunk, howdah (quad), feathers (bat), spine, ribs (biped) } (overrides) }
 // Animations: idle · walk · run · attack (lunge/bite) · dead · talk (mouth open, for growls) · fly (bat/dragon)
+import { mulberry32NoWrap } from '../../shared/rng.js';
 import * as THREE from 'three';
 import { shade } from '../../avatar-2d/js/render.js';
 
@@ -30,7 +31,7 @@ function glowMat(color, intensity = 0.9) { return new THREE.MeshStandardMaterial
 function glowMesh(geo, color, intensity) { const m = new THREE.Mesh(geo, glowMat(color, intensity)); m.castShadow = false; return m; }
 const glowSphere = (r, c, i = 0.9, s = 14) => glowMesh(new THREE.SphereGeometry(r, seg(s, 5), seg(s, 4)), c, i);
 const glowOcta = (r, c, i = 0.7) => glowMesh(new THREE.OctahedronGeometry(r, 0), c, i);
-const rng = seed => { let a = (seed ?? 1) >>> 0; return () => { a += 0x6D2B79F5; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+const rng = seed => mulberry32NoWrap(seed ?? 1);
 
 export { CREATURE_TYPES, CREATURE_ANIMS, normalizeCreature } from './creature-types.js';
 import { CREATURE_TYPES, normalizeCreature } from './creature-types.js';

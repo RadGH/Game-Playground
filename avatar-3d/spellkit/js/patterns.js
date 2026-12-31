@@ -2,16 +2,11 @@
 // area-spell timeline, a missile's own bend, and a rough particle count per layer list (the budget tests).
 // Angles are yaw in radians, atan2(x, z): 0 = +z, PI/2 = +x (the kit's convention: shapePoints, swing).
 
+import { mulberry32 } from '../../../shared/rng.js';
+
 /** A small seeded random source (mulberry32): same seed, same numbers. Returns () => [0, 1). */
 export function seeded(seed = 1) {
-  let a = (seed >>> 0) || 0x9e3779b9;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+  return mulberry32((seed >>> 0) || 0x9e3779b9);
 }
 const pick = (r, rng) => (Array.isArray(r) ? r[0] + rng() * (r[1] - r[0]) : (r ?? 0));
 

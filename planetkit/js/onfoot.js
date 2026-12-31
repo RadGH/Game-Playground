@@ -234,6 +234,10 @@ export function createOnFoot({ THREE, scene, camera, fly, gen, moonGen, BODIES, 
 
   const _cm = new THREE.Matrix4(), _c0 = new THREE.Vector3(), _cv = new THREE.Vector3(), _cu = new THREE.Vector3();
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _y = new THREE.Quaternion(), UPV = new THREE.Vector3(0, 1, 0);
+  const _east = new THREE.Vector3(), _up = new THREE.Vector3(), _south = new THREE.Vector3();
+  const _fwd = [0, 0, 0], _cpos = [0, 0, 0], _dir = [0, 0, 0];     // per-frame scratch (never kept or handed out)
+  /** The direction from the body's centre to p (into _dir; good until the next call). */
+  function dirOf(p, r) { _dir[0] = p[0] / r; _dir[1] = p[1] / r; _dir[2] = p[2] / r; return _dir; }
   function update(dt, t, inp = {}) {
     if (!active) return;
     let camWant = null;
@@ -254,8 +258,7 @@ export function createOnFoot({ THREE, scene, camera, fly, gen, moonGen, BODIES, 
     const hero = self.hero;
     if (hero) {
       const P = [centre[0] + s.pos[0], centre[1] + s.pos[1], centre[2] + s.pos[2]];
-      const south = [-A.north[0], -A.north[1], -A.north[2]];
-      _m.makeBasis(new THREE.Vector3(...A.east), new THREE.Vector3(...A.up), new THREE.Vector3(...south));
+      _m.makeBasis(_east.fromArray(A.east), _up.fromArray(A.up), _south.set(-A.north[0], -A.north[1], -A.north[2]));
       _q.setFromRotationMatrix(_m);
       // the body faces +z in its own frame (south here): turn it to the heading (from north towards east)
       _y.setFromAxisAngle(UPV, Math.PI - s.heading);
@@ -268,36 +271,37 @@ export function createOnFoot({ THREE, scene, camera, fly, gen, moonGen, BODIES, 
     // the camera: behind and above the head, looking at it; never under the drawn ground
     const head = [0, 1, 2].map(k => s.pos[k] + A.up[k] * 1.55);
     const ch = Math.cos(cam.yaw), sh = Math.sin(cam.yaw), cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
-    const fwd = [0, 1, 2].map(k => cp * (ch * A.north[k] + sh * A.east[k]) + sp * A.up[k]);
-    let dist = cam.dist, cpos;
+    const fwd = _fwd, cpos = _cpos;
+    for (let k = 0; k < 3; k++) fwd[k] = cp * (ch * A.north[k] + sh * A.east[k]) + sp * A.up[k];
+    let dist = cam.dist;
     for (let it = 0; it < 6; it++) {
-      cpos = [0, 1, 2].map(k => head[k] - fwd[k] * dist);
-      const r = Math.hypot(...cpos), gy = B.ground.heightAt(cpos.map(v => v / r));
+      for (let k = 0; k < 3; k++) cpos[k] = head[k] - fwd[k] * dist;
+      const r = Math.hypot(cpos[0], cpos[1], cpos[2]), gy = B.ground.heightAt(dirOf(cpos, r));
       if (r - B.R > gy + 0.4) break;
       dist *= 0.7;
     }
-    { const r = Math.hypot(...cpos), gy = B.ground.heightAt(cpos.map(v => v / r)); if (r - B.R < gy + 0.4) cpos = cpos.map(v => v / r * (B.R + gy + 0.4)); }
+    { const r = Math.hypot(cpos[0], cpos[1], cpos[2]), gy = B.ground.heightAt(dirOf(cpos, r)); if (r - B.R < gy + 0.4) for (let k = 0; k < 3; k++) cpos[k] = cpos[k] / r * (B.R + gy + 0.4); }
     // stepping out / boarding: blend with the chase camera (position and the point looked at)
     let look = head;
     if (camWant) {
       const a = camWant.from, b = camWant.to || { pos: cpos, target: head }, k = camWant.k;
-      cpos = [0, 1, 2].map(j => a.pos[j] + (b.pos[j] - a.pos[j]) * k);
+      for (let j = 0; j < 3; j++) cpos[j] = a.pos[j] + (b.pos[j] - a.pos[j]) * k;       // (b.pos may be cpos itself: read, then written, per axis)
       look = [0, 1, 2].map(j => a.target[j] + (b.target[j] - a.target[j]) * k);
     }
     st.target = look;
     st.camPos = [centre[0] + cpos[0], centre[1] + cpos[1], centre[2] + cpos[2]];
     // look along the camera's direction (heading / pitch at the camera's own spot: the page camera's convention)
     fly.state.pos = st.camPos;
-    const to = [look[0] - cpos[0], look[1] - cpos[1], look[2] - cpos[2]], tl = Math.hypot(...to);
-    const C = fly.frame(), u = (to[0] * C.up[0] + to[1] * C.up[1] + to[2] * C.up[2]) / tl;
-    fly.state.heading = Math.atan2(to[0] * C.east[0] + to[1] * C.east[1] + to[2] * C.east[2], to[0] * C.north[0] + to[1] * C.north[1] + to[2] * C.north[2]);
+    const tx = look[0] - cpos[0], ty = look[1] - cpos[1], tz = look[2] - cpos[2], tl = Math.hypot(tx, ty, tz);
+    const C = fly.frame(), u = (tx * C.up[0] + ty * C.up[1] + tz * C.up[2]) / tl;
+    fly.state.heading = Math.atan2(tx * C.east[0] + ty * C.east[1] + tz * C.east[2], tx * C.north[0] + ty * C.north[1] + tz * C.north[2]);
     fly.state.pitch = Math.asin(Math.max(-1, Math.min(1, u)));
-    fly.state.alt = Math.hypot(...cpos) - B.R - B.ground.heightAt(cpos.map(v => v / Math.hypot(...cpos)));
+    const cr = Math.hypot(cpos[0], cpos[1], cpos[2]);
+    fly.state.alt = cr - B.R - B.ground.heightAt(dirOf(cpos, cr));
     fly.state.ground = 0;
     // turn the three.js camera from the walker's OWN body: fly.apply() takes "up" from the planet's centre, which is
     // upside down on Ossel (fly.state above stays filled for the HUD and the streaming)
-    const upB = cpos.map(v => v / Math.hypot(...cpos));
-    _cv.set(to[0], to[1], to[2]); _cu.set(upB[0], upB[1], upB[2]);
+    _cv.set(tx, ty, tz); _cu.set(cpos[0] / cr, cpos[1] / cr, cpos[2] / cr);
     _cm.lookAt(_c0, _cv, _cu);
     camera.quaternion.setFromRotationMatrix(_cm); camera.position.set(0, 0, 0); camera.updateMatrixWorld(true);
   }

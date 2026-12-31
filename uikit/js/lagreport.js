@@ -11,6 +11,7 @@
 //   diagnostics(renderer, { settings, lag })                  the device and drawing numbers (every number rounded)
 //   lagPayload(reporter, text, lag, diag, extra)              the posted JSON (pure apart from the game's context)
 import { reportOutcome, REPORT_TEXT } from './report.js';
+import { esc } from '../../shared/esc.js';
 
 export const LAG_TEXT = {
   title: 'Send a lag report', none: 'The lag recorder starts once the game is running. Play for a minute, then open this again.',
@@ -21,7 +22,6 @@ export const LAG_TEXT = {
 
 const r0 = v => (Number.isFinite(v) ? Math.round(v) : null);
 const r2 = v => (Number.isFinite(v) ? Math.round(v * 100) / 100 : null);
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const fmtN = n => (n == null ? '–' : Math.round(n).toLocaleString('en-US'));
 
 // ---- the tab hidden or the device asleep during the window: times are kept from the moment this module loads, so a

@@ -10,13 +10,10 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { falKey as falEnvKey } from '../../avatar-3d/fal/tools/fal-job.mjs';
+import { falKey as sharedFalKey } from '../../tools/lib/fal-key.mjs';
 // the key: the environment / fal tooling first, else read at run time from the PC's secrets file the same way the Fauna
 // Kit's fal tools do (faunakit/tools/young-models.mjs) — read only, never printed or stored
-function falKey() {
-  try { return falEnvKey(); } catch {}
-  const m = readFileSync('D:/playground/secrets/.env', 'utf8').match(/^s*(?:exports+)?FALAI_API_KEYs*=s*['"]?([^'"s]+)/m);
-  if (!m) throw new Error('no fal key'); return m[1];
-}
+function falKey() { try { return falEnvKey(); } catch { return sharedFalKey(); } }
 
 const KIT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FAL = join(KIT, '..', 'avatar-3d', 'fal');

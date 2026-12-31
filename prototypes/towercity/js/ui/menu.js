@@ -9,7 +9,7 @@ const NAMES = {
   sound: { off: 'Off', soft: 'Soft', full: 'Full' }, quality: { auto: 'Auto', low: 'Low', medium: 'Medium', high: 'High', custom: 'Custom' },
   fps: { 30: '30', 60: '60', 120: '120', 0: 'No limit' }, shake: { false: 'Off', true: 'On' }, hints: { false: 'Off', true: 'On' },
 };
-const QUALITY_NOTES = { low: 'Sharp shadows, fewer flying bits, the near city only. Easiest on the battery.', medium: 'Adds glow round lit windows, a film-like colour finish and smooth edges.', high: 'Soft, finer shadows and the most dust and debris. For a strong phone or a computer.' };
+const QUALITY_NOTES = { low: 'A slightly softer picture, coarser shadows, fewer flying bits, the near city only. Easiest on the battery.', medium: 'Adds glow round lit windows, a film-like colour finish and smooth edges.', high: 'Soft, finer shadows and the most dust and debris. For a strong phone or a computer.' };
 
 export function openMenu(app) {
   const play = app.mode === 'play';

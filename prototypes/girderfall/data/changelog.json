@@ -6,6 +6,7 @@
       "title": "A lighter start",
       "items": [
         "The game starts with about 1 MB less to download: the recorded sounds now load at your first tap instead of before it.",
+        "The title screen shows up sooner: it no longer waits for the physics to finish loading. Tap Start early and you get a short loading screen instead.",
         "The Jobs list no longer keeps drawing the site hidden behind it, so scrolling it is smoother and easier on the battery.",
         "Fixed: a lamp post could stand right in front of the camera. It now steps out of the way like buildings do."
       ]

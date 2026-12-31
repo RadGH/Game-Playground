@@ -17,8 +17,8 @@ import { ask as askDialog } from '../../shared/dialog.js';
 import { openSignIn } from '../../shared/rgs-signin.js';
 import { iconWith } from './icons.js';
 import { openBoardScreen } from './screen.js';
+import { esc } from '../../shared/esc.js';
 
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const PRIVACY_URL = 'https://games.radgh.com/privacy/';
 // 'inline' (2026-12-28, Far Wilds C4): no corner of its own — the card stands in the host's flow, so a game whose corner
 // feed owns placement (achievement cards, messages) stacks it in one column with the rest instead of on top of them

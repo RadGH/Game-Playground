@@ -32,6 +32,7 @@
 
 import { createWhatsNew } from './whats-new.js';
 import { createPadNav, FOCUSABLE, SHARED_LAYERS } from '../uikit/js/nav.js';
+import { esc } from './esc.js';
 
 export const TOOLS_URL = 'https://games.radgh.com/tools/';
 export const REPORT_SLUG = 'tools';
@@ -68,7 +69,6 @@ export const currentHeader = () => current;
 
 const $ = (sel, root = document) => (typeof sel === 'string' ? root.querySelector(sel) : sel?.nodeType ? sel : null) || null;
 const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },

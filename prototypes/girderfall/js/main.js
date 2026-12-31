@@ -94,10 +94,12 @@ async function boot() {
   const syncOverlay = () => { const on = overlay(); uiRoot.toggleAttribute('inert', on); if (on) uiRoot.setAttribute('aria-hidden', 'true'); else uiRoot.removeAttribute('aria-hidden'); document.body.classList.toggle('gf-under', on); };
   windows.onChange(syncOverlay); new MutationObserver(syncOverlay).observe(document.body, { childList: true });
 
-  // ---- the physics
-  say('Starting the physics');
+  // ---- the physics (not waited for: the title shows first; a job asked for early waits under the loading screen)
+  const bootEl = document.getElementById('boot');
+  const loadingScreen = text => { document.body.append(bootEl); say(text); };
   const simConfig = () => ({ materials, tools, tuning: { ...T } });
-  const link = app.link = await createSimLink({ config: simConfig(), onFrame: m => onFrame(m), onError: text => { console.error(text); toast('The physics stopped. Start the job again.', 'bad', 6000); } });
+  const link = app.link = createSimLink({ config: simConfig(), onFrame: m => onFrame(m), onError: text => { console.error(text); toast('The physics stopped. Start the job again.', 'bad', 6000); } });
+  link.ready.catch(err => { console.error(err); app.waiting = true; loadingScreen('Girderfall could not start on this browser.'); });
 
   screens = app.screens = createScreens(app);
   app.layout = () => { document.documentElement.style.setProperty('--gf-low', `${screens.reserve().bottom}px`); view.resize(); };
@@ -151,7 +153,9 @@ async function boot() {
     app.tool = ''; app.sel = null; app.rope = null; app.slow = false; app.counts = null;
     app.mode = sandbox ? 'sandbox' : 'play'; screens.show(app.mode); screens.hud(level); screens.brief(null); screens.result(null);
     view.ghost(null); view.tying(null);
+    if (!link.isReady) { app.waiting = true; loadingScreen('Starting the physics'); }
     const m = await link.load(siteOf(level), { ...T });
+    if (app.waiting) { app.waiting = false; bootEl.remove(); }
     if (app.job !== J) return false;
     buildScene(level, m);
     J.rec = { load: m, frames: [], bytes: 0, full: false };
@@ -163,8 +167,9 @@ async function boot() {
     screens.tools(); screens.money(); view.resize(); view.warm();
     return true;
   };
+  const stageOf = level => ({ half: level.half || 34, look: level.look || 'golden', seed: app.jobs.indexOf(level) + 3, tall: level.tall || 0 });
   function buildScene(level, m, quiet = false) {
-    view.reset({ half: level.half || 34, look: level.look || 'golden', seed: app.jobs.indexOf(level) + 3, goals: app.sandbox ? [] : level.goals, zones: level.site.zones || [], tall: level.tall || 0 });
+    view.reset({ ...stageOf(level), goals: app.sandbox ? [] : level.goals, zones: level.site.zones || [] });
     view.fx.muted = quiet; view.apply(m.events); view.snapPoses(m.poses); view.setExtras(m.extras); view.markGoals(); view.fx.muted = false;
   }
   const coach = when => { const J = app.job, c = J?.level.coach; if (!c || app.sandbox) return; const i = c.findIndex(s => s.when === when); if (i < 0 && when === 'drive') { screens.coach(''); return; }  /* (the machine is taken: 'tap it to drive it' has done its job) */ if (i >= J.coach || when === 'start') { J.coach = i + 1; screens.coach(c[i]?.text || ''); } };
@@ -475,16 +480,33 @@ async function boot() {
   /** Behind the title and the job list: a site turning slowly. */
   async function attract() {
     const level = app.jobs.find(j => j.id === (app.save.last || 'glasstower')) || app.jobs[0];
-    if (app.job?.level === level && !app.job.acted && !app.job.result) { view.cam.auto = 0.06; view.showGoals(false); return; }
+    if (app.job?.level === level && !app.job.acted && !app.job.result) { view.cam.auto = app.job.loading ? 0 : 0.06; view.showGoals(false); return; }
     const J = app.job = { level, kit: createKit({ tools: null, budget: Infinity }, tools), loading: true, attract: true, craneRan: {}, rec: null };
     app.sandbox = null; app.sel = null; app.tool = '';
+    // (before the physics is ready: the same site's sky, ground and city, standing still, without its building)
+    const early = !link.isReady;
+    if (early) { view.reset(stageOf(level)); frameAttract(); view.cam.auto = 0; }
     const m = await link.load(siteOf(level), { ...T }); if (app.job !== J) return;
+    const still = early ? snapshot() : null;
     buildScene(level, m); view.showGoals(false); J.loading = false;
-    view.frame(view.siteBounds(), { snap: true, yaw: 0.7, pitch: 0.16 }); view.cam.tDist *= 0.9; view.cam.dist = view.cam.tDist; view.cam.auto = 0.06;
+    frameAttract(); view.cam.auto = 0.06;
+    if (still) fadeFrom(still);
+  }
+  function frameAttract() { view.frame(view.siteBounds(), { snap: true, yaw: 0.7, pitch: 0.16 }); view.cam.tDist *= 0.9; view.cam.dist = view.cam.tDist; }
+  /** A copy of the picture as it is now, to lay over the canvas and fade away. */
+  function snapshot() {
+    view.update(0);
+    const c = document.createElement('canvas'); c.className = 'gf-fade'; c.width = canvas.width; c.height = canvas.height; c.getContext('2d').drawImage(canvas, 0, 0);
+    return c;
+  }
+  function fadeFrom(still) {
+    view.warm(); canvas.after(still);
+    still.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' }).onfinish = () => still.remove();
   }
 
   app.act = (name, data = {}) => {
     const J = app.job, fromKey = data.from === 'key';
+    if (app.waiting) return false;                                  // (the loading screen is up: nothing under it answers)
     switch (name) {
       case 'play': audio.unlock(); audio.tick(true); return app.startJob(app.nextJob().id);
       case 'job': audio.unlock(); audio.tick(true); return app.startJob(data.job);
@@ -625,7 +647,7 @@ async function boot() {
     app.frameMs = raw; app.frames.push(raw); if (app.frames.length > 900) app.frames.shift();
     if (app.save.settings.frameTime && now - (app.ftAt || 0) > 500) { app.ftAt = now; const f = app.frames.slice(-120).sort((a, b) => a - b); screens.frameTimeShow?.({ median: f[f.length >> 1], slow: f[Math.floor(f.length * 0.95)], draws: view.stats.draws, tris: view.stats.tris }); }
   }
-  document.getElementById('boot')?.remove();
+  bootEl.remove();
   app.go('title');
   requestAnimationFrame(frame);
 }

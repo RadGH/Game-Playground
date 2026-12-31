@@ -128,7 +128,7 @@ export function createGameWindows(app) {
         const b = e.target.closest('[data-k]'); if (!b) return;
         const k = b.dataset.k; let v = b.dataset.v; v = v === 'true' ? true : v === 'false' ? false : isNaN(+v) ? v : +v;
         if (k === 'diff') await app.host.command({ type: 'mode', mode: v });
-        else { S[k] = v; app.saveSettings(); if (k === 'sound') app.audio.setVolume(v); if (k === 'tex') setTextureFilter(v); }
+        else { S[k] = v; if (k === 'quality') S.crisp = false; app.saveSettings(); if (k === 'sound') app.audio.setVolume(v); if (k === 'tex') setTextureFilter(v); }
         setTimeout(() => W.find('settings')?.render(), 100);
       };
     } });

@@ -6,7 +6,8 @@
       "date": "2026-12-30",
       "title": "Zoom that lets go",
       "items": [
-        "Fixed on phones: after a notification, a swipe from the edge or switching apps, one finger could act like a pinch and the zoom felt stuck. The game now forgets fingers that are no longer on the screen."
+        "Fixed on phones: after a notification, a swipe from the edge or switching apps, one finger could act like a pinch and the zoom felt stuck. The game now forgets fingers that are no longer on the screen.",
+        "Low graphics is now really low: a slightly softer picture and coarser shadows, so the game runs cooler and smoother on older phones. Medium and High are unchanged."
       ]
     },
     {

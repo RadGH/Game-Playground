@@ -1,6 +1,7 @@
 // The film stage: Girderfall's own renderer, driven by a recorded take instead of the live physics. It draws one exact
 // film frame at a time (never in real time), so nothing stutters: any size, any speed, a camera that goes where the shot
 // says, and motion blur made the way a camera does it (several moments inside one frame, averaged in linear light).
+import { mulberry32 } from '../../shared/rng.js';
 import * as THREE from 'three';
 import { timeMap } from './timemap.mjs';
 import { createView, LOOKS } from '../../prototypes/girderfall/js/render/view.js';
@@ -10,7 +11,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 let glow = 1; const looks0 = structuredClone(LOOKS), bloomRender = UnrealBloomPass.prototype.render;
 UnrealBloomPass.prototype.render = function (...a) { const s = this.strength; this.strength = s * glow; bloomRender.apply(this, a); this.strength = s; };
 const canvas = document.getElementById('view');
-let seed = 1; Math.random = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };   // (the same picture every time)
+Math.random = mulberry32(1);   // (the same picture every time)
 const view = createView(canvas, { dustScale: () => 1 }), { renderer, scene, camera, cam } = view;
 let jx = 0, jy = 0; const vo = camera.setViewOffset.bind(camera); camera.setViewOffset = (W, H, x, y, w, h) => vo(W, H, x + jx, y + jy, w, h);
 

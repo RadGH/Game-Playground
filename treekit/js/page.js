@@ -9,6 +9,7 @@
 //   Felling    (V2 2026-12-10) chop and fell any species at any size; drive the jeep into it (js/fell-view.js)
 // The live channel (tools/live.mjs, port 8670) keeps this page and Claude's command line (tools/tree-edit.mjs) on one
 // working copy: a change from either side redraws here within a second, marked with who made it.
+import { mulberry32 } from '../../shared/rng.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { fmt } from '../../shared/format.js';
@@ -279,7 +280,7 @@ const PATCHES = {
   pine: { label: 'Pine wood', mix: [['pine-a', 3], ['pine-b', 4], ['giant-spruce', 0.3], ['dead-tree', 0.3]] },
   birch: { label: 'Birch grove', mix: [['birch', 5], ['marsh-tree', 1], ['willow', 0.6]] },
 };
-function rngOf(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function rngOf(seed) { return mulberry32(seed >>> 0 || 1); }
 async function buildForest() {
   const rng = rngOf(41), mix = PATCHES[state.patch].mix, total = mix.reduce((s, [, w]) => s + w, 0);
   const pick = () => { let r = rng() * total; for (const [k, w] of mix) { r -= w; if (r <= 0) return k; } return mix[0][0]; };

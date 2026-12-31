@@ -7,10 +7,8 @@
 //           places: [{ kind: 'city' | 'town' | 'village', name, gloss, x, y }], marks: [{ kind: 'landmark', name, gloss, x, y }] }
 // Same race + seed = the same map and the same names.
 
-function rng(seed) {   // mulberry32
-  let a = seed >>> 0;
-  return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-}
+import { mulberry32 as rng } from '../../shared/rng.js';
+
 function valueNoise(seed) {
   const r = rng(seed), N = 64, g = Float32Array.from({ length: N * N }, r);
   const at = (i, j) => g[((j % N + N) % N) * N + ((i % N + N) % N)];

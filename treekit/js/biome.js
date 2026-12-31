@@ -12,11 +12,12 @@
 // Hand `trees` + `shrubs` + `deadwood` to kit.js makeForest (state rides along on each tree) and `piles` to makeLeafPiles.
 //
 // biomeList() → [{ id, label, season }]
+import { mulberry32 } from '../../shared/rng.js';
 import { BIOMES, SPECIES } from './species.js';
 import { stateHeight } from './states.js';
 
 const TAU = Math.PI * 2;
-function rngOf(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function rngOf(seed) { return mulberry32(seed >>> 0 || 1); }
 const weighted = (r, obj) => {
   const ents = Object.entries(obj).filter(([id, w]) => w > 0 && (SPECIES[id] || ['sapling', 'young', 'mature', 'ancient', 'giant'].includes(id)));
   const total = ents.reduce((s, [, w]) => s + w, 0);

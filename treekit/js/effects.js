@@ -20,13 +20,14 @@
 //   makeLeafPile({ seed, radius, height, season, lod, flat }) → BufferGeometry
 //   await makeLeafPiles(list, { season, quality, wind, heightAt? }) → { group, stats, dispose() }   list: [{ x, z, y?, r?, rot?, flat? }]
 //     (heightAt(x, z): flat litter is laid leaf by leaf on the ground — real-size leaves that follow slopes)
+import { mulberry32 } from '../../shared/rng.js';
 import * as THREE from 'three';
 import { cardAtlas, CARD_CELLS_ONLY } from './cards.js';
 import { WIND_GLSL } from './wind.js';
 import { treeMaterials } from './materials.js';
 
 const TAU = Math.PI * 2;
-function rngOf(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function rngOf(seed) { return mulberry32(seed >>> 0 || 1); }
 const cards = () => (typeof document !== 'undefined' ? cardAtlas() : CARD_CELLS_ONLY);
 
 /** Which single-leaf pictures (data/leaves.json cards.single looks) fall in each season, with weights. */

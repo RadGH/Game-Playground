@@ -8,7 +8,7 @@
 //
 // The "press a key" box uses the shared dialog's look (.modal.gdlg-modal) and carries data-pad-capture, so the menu
 // navigation leaves the controller alone while it listens. Esc or Cancel keeps the old key.
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+import { esc } from '../../shared/esc.js';
 
 export function bindingTableHtml({ B, bindings, listening = null, prefix = 'uk', icons = {}, padText = null, labels = {} }) {
   const p = prefix, rows = B.rows;

@@ -12,6 +12,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmdirSync, copyFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { falKey } from '../../tools/lib/fal-key.mjs';
 
 const KIT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FAL = join(KIT, '..', 'avatar-3d', 'fal');
@@ -32,12 +33,6 @@ if (flag('pick')) {
   console.log(`${id}: picked ${v}`); process.exit(0);
 }
 
-function falKey() {
-  if (process.env.FALAI_API_KEY) return process.env.FALAI_API_KEY;
-  if (process.env.FAL_KEY) return process.env.FAL_KEY;
-  const m = readFileSync('D:/playground/secrets/.env', 'utf8').match(/^\s*(?:export\s+)?FALAI_API_KEY\s*=\s*['"]?([^'"\s]+)/m);
-  if (!m) throw new Error('no fal key'); return m[1];
-}
 const spendFile = join(FAL, 'data', 'spend.json');
 let running = 0;
 const spent = () => JSON.parse(readFileSync(spendFile, 'utf8')).jobs.filter(j => j.tag === TAG).reduce((a, j) => a + j.price, 0);

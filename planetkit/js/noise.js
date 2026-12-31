@@ -4,16 +4,11 @@
 //
 //   const n = makeNoise3(seed);  n(x, y, z) → about −1 … 1
 
+import { mulberry32 } from '../../shared/rng.js';
+
 /** A small seeded integer random (mulberry32). Same seed → same sequence everywhere. */
 export function makeRng(seed) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+  return mulberry32(seed);
 }
 
 /** A child seed from a parent seed and a name, so every field gets its own noise. */

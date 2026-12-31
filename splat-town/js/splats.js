@@ -17,9 +17,10 @@
 // colour(t, a, b, c) → [r, g, b, alpha?, metal?, rough?, wind?] for barycentric (a, b, c) on triangle t, sRGB 0..1;
 // alpha < 0.5 throws the splat away (hair strand edges, see-through cards).
 
+import { mulberry32 } from '../../shared/rng.js';
+
 export function rngOf(seed) {
-  let s = seed >>> 0 || 1;
-  return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  return mulberry32(seed >>> 0 || 1);
 }
 
 /** Growable splat storage. Positions in float, the rest in bytes (a town holds millions of splats). */

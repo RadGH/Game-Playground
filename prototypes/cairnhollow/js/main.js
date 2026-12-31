@@ -46,7 +46,10 @@ export const THEME = { bg: '#17130f', shade: 'rgba(12, 9, 6, .6)', panel: '#221c
   good: '#82d68f', bad: '#ff7a62', focus: '#8fc8ff', radius: '16px', font: "'Alegreya Sans', system-ui, sans-serif", head: "'Alegreya', Georgia, serif" };
 const SETTINGS_KEY = 'cairnhollow.settings';
 const coarse = matchMedia('(pointer: coarse)').matches, phone = coarse && Math.min(innerWidth, innerHeight) < 600;
-const settings = Object.assign({ quality: phone ? 'low' : 'medium', sound: 0.8, music: 0.5, bubbles: true, cap: 60, autopause: true, names: true }, (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch { return {}; } })());
+const stored = (() => { try { return JSON.parse(localStorage.getItem(SETTINGS_KEY) || 'null'); } catch { return null; } })();
+// crisp (2026-12-30): a phone that has never saved settings starts on Low drawn at 1.5x with smooth edges (shadows stay off).
+// Anyone with saved settings keeps exactly what they had; picking a quality in Settings turns it off.
+const settings = Object.assign({ quality: phone ? 'low' : 'medium', crisp: phone && !stored, sound: 0.8, music: 0.5, bubbles: true, cap: 60, autopause: true, names: true }, stored || {});
 const app = { THREE, build: BUILD, mode: 'boot', settings, speed: 1, level: H - 1, sel: null, loading: true };
 app.saveSettings = () => { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* private mode */ } };
 window.gameEye = { app, state: () => ({ mode: app.mode, loading: app.loading, day: app.mirror?.day, speed: app.speed, level: app.level, people: app.mirror?.citizens().length, visitors: app.mirror?.visitors().length, cards: app.mirror?.cards.length || 0, tool: app.tools?.current()?.id || '', sel: app.sel, windows: app.windows?.count() || 0, goal: app.mirror?.goal || null }) };

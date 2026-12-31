@@ -1,5 +1,7 @@
 // Icon Kit — the Ability pictures tab's pure parts (tools overhaul T5): grouping + search of the painted ability
 // pictures and the hotbar preview's slots. No DOM (node tested: tests/hotbar.test.js).
+import { mulberry32 as rng } from '../../shared/rng.js';
+
 export const HOTBAR_SLOTS = 10;
 // backdrops: real in-game pictures (lessons rule 98) — Oathwild's region pictures, paths from js/review.js
 export const BACKDROPS = [
@@ -21,7 +23,6 @@ export function abilityGroups(data, { q = '', family = '' } = {}) {
   return out;
 }
 
-function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 /** a kept bar (unknown ids emptied) or, with none, a bar of ten different pictures, round the families */
 export function fillHotbar(bar, icons, seed = 7) {

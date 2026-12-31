@@ -144,7 +144,7 @@ export function createReporter({ game, page = game, routes = [`/api/report/${gam
   return R;
 }
 
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+import { esc } from '../../shared/esc.js';
 export const REPORT_TEXT = {
   title: 'Report a bug', label: 'What went wrong, or what would you like?', placeholder: 'Plain words are perfect.',
   withShot: 'A picture of your screen and where you are in the game go with it.', noShot: 'Where you are in the game goes with it.',

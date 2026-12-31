@@ -19,7 +19,7 @@ export const LOOKS = {
   dusk: { elev: 7, azim: -20, sun: 0xff9a5c, sunI: 2.6, hemiSky: 0x8a90c8, hemiGround: 0x3a3040, hemiI: 1.15, horizon: [0.98, 0.58, 0.42], zenith: [0.3, 0.34, 0.62], high: [0.05, 0.06, 0.2], fog: 0x9a8a9a, density: 0.0013, exposure: 1.02, glow: 1.25 },
 };
 const QUALITY = {
-  low: { shadows: 'sharp', glow: false, grade: false, aa: false, particles: 'few', clouds: true, distance: 'near', scale: 1, fog: true },
+  low: { shadows: 'sharp', glow: false, grade: false, aa: false, particles: 'few', clouds: true, distance: 'near', scale: 1, fog: true, maxRatio: 1.25, shadowSize: 1024 }, // really low (2026-12-30): 1.25x sharpness, 1024 shadows
   medium: { shadows: 'sharp', glow: true, grade: true, aa: true, particles: 'normal', clouds: true, distance: 'far', scale: 1, fog: true },
   high: { shadows: 'soft', glow: true, grade: true, aa: true, particles: 'many', clouds: true, distance: 'far', scale: 1, fog: true },
 };
@@ -136,7 +136,7 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }) } =
   }
   view.setGraphics = (g = {}) => {
     const base = QUALITY[g.base] || QUALITY.medium; view.quality = g.base || 'medium'; view.gfx = { ...base, ...g };
-    const sh = view.gfx.shadows; renderer.shadowMap.enabled = sh !== 'off'; const size = sh === 'soft' ? 4096 : 2048;
+    const sh = view.gfx.shadows; renderer.shadowMap.enabled = sh !== 'off'; const size = sh === 'soft' ? 4096 : (view.gfx.shadowSize || 2048);
     if (sun.shadow.mapSize.x !== size) { sun.shadow.mapSize.set(size, size); sun.shadow.map?.dispose(); sun.shadow.map = null; }
     sun.shadow.radius = sh === 'soft' ? 3 : 1;
     scene.fog.density = view.gfx.fog === false ? 0 : look.density;
@@ -221,7 +221,7 @@ export function createView(canvas, { reserve = () => ({ top: 0, bottom: 0 }) } =
   let viewH = 80;
   view.resize = () => {
     const r = reserve(); W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight;
-    const dpr = Math.min(devicePixelRatio || 1, coarse ? 2 : 1.5) * (view.gfx.scale || 1); ratio = dpr;
+    const dpr = Math.min(devicePixelRatio || 1, view.gfx.maxRatio || (coarse ? 2 : 1.5)) * (view.gfx.scale || 1); ratio = dpr;
     renderer.setPixelRatio(dpr); renderer.setSize(W, H, false); camera.aspect = W / Math.max(1, H);
     camera.updateProjectionMatrix(); composer?.setSize(W * dpr, H * dpr);
     // the play area between the bars: wide enough for the swing, tall enough to see the top and the hook

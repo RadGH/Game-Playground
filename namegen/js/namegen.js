@@ -4,9 +4,10 @@
 //   gen.generate('person.full', { race: 'elf', gender: 'f', seed: 42 })
 //   → { text: 'Ithilwen Ashvine', category, race, gender, parts: { given, family }, gloss: ['ash', 'vine'], forms: { sg, short, poss }, respell: 'ITH-il-wen ASH-vine', tags: [...], seed }
 //   gen.toLexiconEntry(result)  → a lingo lexicon entry (person / faction / place / item)
+import { mulberry32NoWrap } from '../../shared/rng.js';
+
 export function makeRng(seed) {
-  let a = (seed ?? Math.floor(Math.random() * 1e9)) >>> 0;
-  const next = () => { a += 0x6D2B79F5; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const next = mulberry32NoWrap((seed ?? Math.floor(Math.random() * 1e9)) >>> 0);
   next.pick = arr => arr[Math.floor(next() * arr.length)];
   next.weighted = (items, w) => { let total = 0; for (const it of items) total += w(it); let r = next() * total; for (const it of items) { r -= w(it); if (r <= 0) return it; } return items[items.length - 1]; };
   next.int = (lo, hi) => lo + Math.floor(next() * (hi - lo + 1));

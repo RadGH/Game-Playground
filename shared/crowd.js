@@ -24,6 +24,8 @@
 // Agents are plain objects: { x, z, r, vx, vz, mass } (mass Infinity / fixed: true = never pushed — a player hero).
 // Same seed + same steps → same result, in a browser or on a server. Hot loops allocate nothing.
 
+import { mulberry32 } from './rng.js';
+
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const wrapA = a => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; };
@@ -33,8 +35,7 @@ const invMass = a => (a.fixed || a.mass === Infinity ? 0 : 1 / (a.mass || 1));
 
 /** mulberry32 — same seed, same numbers everywhere. */
 export function crowdRng(seed = 1) {
-  let s = (Math.floor(seed) >>> 0) || 0x9e3779b9;
-  return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  return mulberry32((Math.floor(seed) >>> 0) || 0x9e3779b9);
 }
 
 // ===================================================================================================== spatial hash

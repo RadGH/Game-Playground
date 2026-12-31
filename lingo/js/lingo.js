@@ -14,14 +14,14 @@
 //   {n, plural, one{...} other{...}}         plural branch (n can be a count ref like foe.count)
 //   {x, select, a{...} b{...} other{...}}    select branch on a value
 //   {{ and }}                                literal braces
+import { mulberry32NoWrap } from '../../shared/rng.js';
 import * as M from './morph.js';
 import { memoryBindings as memoryBindingsFor } from './memory.js';
 import { scenePools as scenePoolsFor } from './context.js';
 
 // ---------------------------------------------------------------- random
 export function makeRng(seed) {
-  let a = (seed ?? Math.floor(Math.random() * 1e9)) >>> 0;
-  const next = () => { a += 0x6D2B79F5; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const next = mulberry32NoWrap((seed ?? Math.floor(Math.random() * 1e9)) >>> 0);
   next.pick = arr => arr[Math.floor(next() * arr.length)];
   next.weighted = (items, weightOf) => { let total = 0; for (const it of items) total += weightOf(it); let r = next() * total; for (const it of items) { r -= weightOf(it); if (r <= 0) return it; } return items[items.length - 1]; };
   next.chance = p => next() < p;

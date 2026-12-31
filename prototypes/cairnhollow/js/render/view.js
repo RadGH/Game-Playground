@@ -14,7 +14,8 @@ export const QUALITY = {
 const mw = () => W * TILE, md = () => D * TILE;
 
 export function createView({ canvas, settings }) {
-  const Q = QUALITY[settings.quality] || QUALITY.medium;
+  const Q = { ...(QUALITY[settings.quality] || QUALITY.medium) };
+  if (settings.crisp && settings.quality === 'low') { Q.ratio = 1.5; Q.aa = true; } // the phone default: sharper, still no shadows
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: Q.aa, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, Q.ratio));
   renderer.outputColorSpace = THREE.SRGBColorSpace;

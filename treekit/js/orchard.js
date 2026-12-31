@@ -8,12 +8,13 @@
 //   planOrchard({ at: [x, z], yaw, rows: ['apple', 'pear', …], length, rowGap, seed, hedge: 'berry_bush' | null, stagger })
 //     → { trees: [{ id, x, z, rot, h, scale, state, row }], colliders: [{ x, z, r, h, kind: 'tree', of }], box: { at, w, d, yaw } }
 //   at = the block's centre; rows run along the block's local x (length m), stacked along local z (rowGap m apart).
+import { mulberry32 } from '../../shared/rng.js';
 import { SPECIES } from './species.js';
 
 /** the orchard trees the kit has (fruit you see in 3D + the walnut) and their planting gap along a row (m) */
 export const ORCHARD_SPECIES = Object.freeze({ apple: 6, pear: 6, cherry: 6.5, plum: 6, peach: 6, orange: 6, lemon: 6, olive: 7, walnut: 11, maple: 10 });
 
-function rng(seed) { let s = (seed >>> 0) || 1; return () => { s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function rng(seed) { return mulberry32(seed >>> 0 || 1); }
 const r2 = v => Math.round(v * 100) / 100;
 
 export function planOrchard({ at = [0, 0], yaw = 0, rows = ['apple', 'pear', 'cherry', 'plum'], length = 60, rowGap = 7, seed = 1, hedge = null, stagger = true, wobble = 0.35 } = {}) {

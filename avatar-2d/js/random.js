@@ -1,11 +1,11 @@
 // Random character generation for the 2D avatar. Uses race rules from presets.json (allowed parts/colours per race)
 // with a seeded rng so "random goblin #1234" is reproducible.
+import { mulberry32NoWrap } from '../../shared/rng.js';
 import { PARTS, SLOTS, partIds } from './parts/index.js';
 import { DEFAULT_AVATAR, normalizeAvatar } from './render.js';
 
 export function makeRng(seed) {
-  let a = (seed ?? Math.floor(Math.random() * 1e9)) >>> 0;
-  const next = () => { a += 0x6D2B79F5; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const next = mulberry32NoWrap((seed ?? Math.floor(Math.random() * 1e9)) >>> 0);
   next.pick = arr => arr[Math.floor(next() * arr.length)]; next.range = (lo, hi) => lo + next() * (hi - lo); next.chance = p => next() < p;
   return next;
 }

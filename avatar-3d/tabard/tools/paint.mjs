@@ -7,6 +7,7 @@ import { homedir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { falKey } from '../../../tools/lib/fal-key.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 //   node avatar-3d/tabard/tools/paint.mjs prop <id> [--again]     (a prop from data/props.json, painted over its clay views)
@@ -101,12 +102,6 @@ const FAL_MODELS = {
 };
 const FM = FAL_MODELS[(FAL_ARG || '').split('=')[1] || 'nano'], FAL_PRICE = FM?.price, FAL_EP = FM?.ep;
 const FAL_DIR = join(ROOT, '..', 'fal', 'data');
-function falKey() {
-  if (process.env.FALAI_API_KEY) return process.env.FALAI_API_KEY;
-  if (process.env.FAL_KEY) return process.env.FAL_KEY;
-  const m = readFileSync('D:/playground/secrets/.env', 'utf8').match(/^\s*(?:export\s+)?FALAI_API_KEY\s*=\s*['"]?([^'"\s]+)/m);
-  if (!m) throw new Error('no fal key'); return m[1];
-}
 const falSpent = () => JSON.parse(readFileSync(join(FAL_DIR, 'spend.json'), 'utf8')).jobs.filter(j => j.tag === FAL_TAG).reduce((a, j) => a + j.price, 0);
 async function falLog(row) {
   const lock = join(FAL_DIR, '.spend.lock');

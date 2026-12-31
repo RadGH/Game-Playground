@@ -46,6 +46,7 @@
  * All randomness comes from a seeded `rng()` so the same seed always gives the same rock.
  */
 
+import { mulberry32 } from '../../../shared/rng.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -58,13 +59,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
  * Accepts a number or any string (strings are hashed first).
  */
 export function makeRng(seed = 1) {
-  let a = seedToInt(seed);
-  return function rng() {
-    a = (a + 0x6D2B79F5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+  return mulberry32(seedToInt(seed));
 }
 
 function seedToInt(seed) {

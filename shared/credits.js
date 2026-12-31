@@ -11,7 +11,7 @@
 // does not use the library. The window is a `.modal` with a [data-close] button, like What's new, so
 // pad navigation that walks the top `.modal` works in it. credits.html (playground root) shows the lot.
 
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+import { esc } from './esc.js';
 const SHARED = new URL('./credits.json', import.meta.url);
 const SOUNDS = new URL('../sfx/data/credits.json', import.meta.url);
 

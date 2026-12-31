@@ -11,6 +11,7 @@
 // The large animals move through the Crowd Kit (shared/crowd.js, owner 2026-11-30): each group is a herd (wolves a
 // pack) that grazes, moves on and runs from the ranger together; they steer round trunks, rocks and props on purpose
 // (the plan's colliders) and never walk through each other or the ranger.
+import { mulberry32 } from '../../shared/rng.js';
 import * as THREE from 'three';
 import { planFauna, faunaFor, makeFlock, makeCritter, update as faunaUpdate } from '../../faunakit/js/kit.js';
 import { loadAnimal } from '../../faunakit/js/models.js';
@@ -29,7 +30,7 @@ const RUN = { deer: 6, fox: 5, horse: 6.5, cow: 3, bull: 3.4, sheep: 3.2, pig: 3
 const SKITTISH = new Set(['deer', 'fox', 'horse', 'sheep', 'pig', 'boar', 'camel', 'cow']);   // run from the ranger
 
 /** A small seeded random (the same planting walks the same way in a test). */
-function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function rng(seed) { return mulberry32(seed >>> 0 || 1); }
 
 export function createCreatures(W) {
   const root = new THREE.Group(); root.name = 'creatures'; root.userData.bsKind = 'animal';

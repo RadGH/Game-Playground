@@ -19,8 +19,8 @@
 //     prefs: {}                                            // kept between openings (where, by, verified, group)
 //   })   -> the window (ctl.go(id) switches board, ctl.reload(), ctl.close())
 import { openSignIn } from '../../shared/rgs-signin.js';
+import { esc } from '../../shared/esc.js';
 
-const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const day = iso => { const d = new Date(iso); return Number.isFinite(d.getTime()) ? d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', ...(d.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) }) : ''; };
 const asList = (v, id) => (typeof v === 'function' ? v(id) : v) || [];
 

@@ -2,6 +2,7 @@
 // Each letter or syllable becomes a short vowel-like tone (glottal pulse → 3 formant filters) or a noise burst,
 // so the "speech" follows the rhythm and length of the real text. Cheapest option by far, and the only one that
 // makes invented fantasy words sound like anything without a pronunciation dictionary.
+import { mulberry32NoWrap as mulberry } from '../../../shared/rng.js';
 import { Biquad } from '../dsp.js';
 
 export const meta = {
@@ -25,7 +26,6 @@ const CONS = {
 const SIMLISH_SYL = ['sul', 'dag', 'nerb', 'plerg', 'vad', 'ish', 'oo', 'ka', 'meh', 'fro', 'bli', 'dee', 'gah', 'nu', 'ro', 'zep', 'wib', 'tay', 'lo', 'mip', 'sha', 'kra', 'vee', 'ba', 'du', 'eem', 'ol', 'ti'];
 
 function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-function mulberry(seed) { let a = seed >>> 0; return () => { a += 0x6D2B79F5; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 /** Turn text into a list of units: { kind:'v'|'c'|'gap'|'pause', letter, stress, punct } */
 export function tokenize(text, mode = 'letters') {

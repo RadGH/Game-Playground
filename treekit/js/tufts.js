@@ -27,6 +27,7 @@
 //                              still answers at once, the cells fill in a few frames later; atlas.pending counts the
 //                              kinds still being painted (wait for 0 before baking a picture of a tree)
 //   tuftMaterials(atlas, { cheap, wind }) → { color, depth }   (the depth one casts tuft-shaped shadows)
+import { mulberry32 } from '../../shared/rng.js';
 import * as THREE from 'three';
 import { LEAVES } from './species.js';
 import { paintKind } from './leafpaint.js';
@@ -35,7 +36,7 @@ import { gradedTexture } from './graded.js';             // T1: no black, lifted
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
-function rngOf(seed) { let s = seed >>> 0 || 1; return () => { s = (s + 0x6d2b79f5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function rngOf(seed) { return mulberry32(seed >>> 0 || 1); }
 
 // ---------------------------------------------------------------- the picture
 // 8 columns = two kinds side by side, four looks each; rows are added as kinds are asked for (doubling the canvas)

@@ -6,6 +6,8 @@
 // pattern from the sound's category and tunes it with a hash of the id, and every one of the 118
 // ids still plays.
 
+import { mulberry32NoWrap } from '../../../shared/rng.js';
+
 export const meta = {
   id: 'retro',
   name: 'Retro (chiptune)',
@@ -47,8 +49,7 @@ export function patternFor(entry) {
 }
 
 function noiseBuf(ctx, seconds, seed) {
-  let a = (seed >>> 0) || 7;
-  const rnd = () => { a += 0x6D2B79F5; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const rnd = mulberry32NoWrap((seed >>> 0) || 7);
   const n = Math.max(1, Math.ceil(seconds * ctx.sampleRate));
   const buf = ctx.createBuffer(1, n, ctx.sampleRate);
   const d = buf.getChannelData(0);

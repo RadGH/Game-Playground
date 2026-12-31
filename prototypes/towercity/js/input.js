@@ -25,8 +25,10 @@ export function createInput({ canvas, active, act, onTap, onLook, onDevice, onSt
   const touches = new Map(); let pinch = 0;
   const setDevice = d => { if (d !== I.device) { I.device = d; onDevice?.(d); } };
   let down = null;
+  // forget every finger: a lost pointerup would leave one behind, and the next drag would count as a pinch
+  const drop = () => { touches.clear(); pinch = 0; if (down?.mode === 'steer') onAim(null); down = null; };
   canvas.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'touch' && e.isPrimary) down = null;               // (a fresh first finger: iOS can lose pointerup — lessons rule 30)
+    if (e.pointerType === 'touch' && e.isPrimary) drop();                     // (a fresh first finger: iOS can lose pointerup — lessons rule 30)
     setDevice(e.pointerType === 'touch' ? 'touch' : 'mouse');
     if (!active() || down) return;
     try { canvas.setPointerCapture(e.pointerId); } catch { /* old browser */ }
@@ -52,6 +54,9 @@ export function createInput({ canvas, active, act, onTap, onLook, onDevice, onSt
     if (tap && active()) onTap(at.x, at.y);
   };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('lostpointercapture', up);
+  addEventListener('blur', drop);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) drop(); });
   canvas.addEventListener('wheel', e => {
     if (!active()) return; e.preventDefault(); setDevice('mouse');
     if (e.ctrlKey) { onZoom(Math.exp(Math.max(-0.3, Math.min(0.3, e.deltaY * 0.01)))); return; }      // (a trackpad pinch is Ctrl + wheel)

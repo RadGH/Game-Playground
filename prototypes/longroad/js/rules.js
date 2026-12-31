@@ -1,7 +1,10 @@
 // The Long Road: the rules, pure (no page, no drawing), so node tests can play whole journeys.
 // A try = a 20-sided die + the person's skill + what helps or hurts them, against a number to beat. A 20 always works, a 1 never does.
-export const PARTY = 4, MOST = 6, WAGON0 = 3, SLOTS = 3, LANDS = 4, PER_LAND = 6, STOPS = LANDS * PER_LAND;
-export const LAND_NAMES = ['The Green Miles', 'The Red Woods', 'The Long Moor', 'The High Cold'];
+export const PARTY = 4, MOST = 6, WAGON0 = 3, SLOTS = 3, LANDS = 8, PER_LAND = 6, STOPS = LANDS * PER_LAND;
+/** The three acts: which stops, which lands. The last stop of each has a great scene. */
+export const ACTS = [{ name: 'Act One', title: 'The Road North', from: 0, to: 23, lands: [0, 1, 2, 3] }, { name: 'Act Two', title: 'The Far Side', from: 24, to: 35, lands: [4, 5] }, { name: 'Act Three', title: 'The Last Light', from: 36, to: 47, lands: [6, 7] }];
+export const act = S => (S.stop >= 36 ? 2 : S.stop >= 24 ? 1 : 0);
+export const LAND_NAMES = ['The Green Miles', 'The Red Woods', 'The Long Moor', 'The High Cold', 'The Warm Side', 'The Glass Flats', 'The Grey', 'The Last Shore'];
 export const SECRETS = ['mother', 'giant', 'king', 'star'], RELIC = { mother: 'egg', giant: 'flute', king: 'crown', star: 'shard' };
 export function makeData(json) { return { ...json, byId: Object.fromEntries(json.people.map(p => [p.id, p])) }; }
 /** Seeded random kept inside the save, so a journey picks up exactly where it was. */
@@ -9,7 +12,7 @@ export function rnd(S) { let t = (S.r = (S.r + 0x6D2B79F5) >>> 0); t = Math.imul
 export const pick = (S, list) => list[Math.floor(rnd(S) * list.length)];
 export const recruit = (D, id, trust = 0) => ({ id, hp: D.byId[id].hp, trust, gone: null, wins: {}, up: {}, scar: null, goal: false, rose: false });
 export function newJourney(D, ids, seed, o = {}) {
-  const S = { v: 2, seed: seed >>> 0, r: seed >>> 0, stop: 0, food: 12, coin: 8, wagon: WAGON0, parts: [], things: [], flags: {}, truth: {}, tale: [], rolls: [], route: [], used: [], debts: [], fork: null, bonds: {}, met: [], party: ids.map(id => recruit(D, id)) };
+  const S = { v: 2, seed: seed >>> 0, r: seed >>> 0, stop: 0, food: 12, coin: 8, wagon: WAGON0, parts: [], things: [], flags: {}, truth: {}, tale: [], rolls: [], route: [], used: [], debts: [], fork: null, bonds: {}, met: [], acts: [], allies: [], party: ids.map(id => recruit(D, id)) };
   for (let i = 0; i < 4; i++) rnd(S); S.truth.secret = o.secret || pick(S, SECRETS); if (o.past) S.past = o.past; for (const k of ['food', 'coin', 'wagon']) if (o[k] != null) S[k] = o[k]; S.way = o.way || 'long'; const l = [...ids]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rnd(S) * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } bond(S, l[0], l[1], -1); bond(S, l[2], l[3], 1); return S; }
 const note = (S, t) => { S.tale.push(t); (S.when ||= [])[S.tale.length - 1] = S.stop; };
 export const land = S => Math.min(LANDS - 1, Math.floor(S.stop / PER_LAND)), inLand = S => S.stop % PER_LAND;
@@ -59,7 +62,13 @@ export function apply(S, D, fx = [], who = null, why = null) {
     case 'trust': { const ids = a === 'all' ? here(S).map(p => p.id) : [a === 'who' ? who : a]; let any = 0; for (const id of ids) { const d = addTrust(S, id, b); any += d; if (d && a !== 'all') out.push({ k: 'trust', id, n: d, text: `${name(id)} trusts you ${d > 0 ? 'more' : 'less'}` }); } if (a === 'all' && any) out.push({ k: 'trust', n: b, text: `Everyone trusts you ${b > 0 ? 'more' : 'less'}` }); break; }
     case 'bond': { const [x, y] = a; bond(S, x, y, b); if (has(S, x) && has(S, y)) out.push({ k: 'bond', id: x, n: b, text: `${name(x)} and ${name(y)}: ${b > 0 ? 'closer' : 'further apart'}` }); break; }
     case 'join': if (!member(S, a) && here(S).length < MOST) { S.party.push(recruit(D, a, b || 0)); out.push({ k: 'join', id: a, n: 1, text: `${name(a)} joins the caravan` }); } break;
-    case 'flag': S.flags[a] = b === undefined ? true : b === 'who' ? who : b; break; case 'debt': S.debts.push({ id: a, at: S.stop + b }); break; case 'clue': S.flags.clues = (S.flags.clues || 0) + 1; out.push({ k: 'clue', n: 1, text: 'You learn something about the mountain' }); break;
+    case 'flag': S.flags[a] = b === undefined ? true : b === 'who' ? who : b; break; case 'debt': if (S.stop < 24) S.debts.push({ id: a, at: S.stop + b }); break;
+    case 'clue': { const k = S.stop < 24 ? 'clues' : 'hush'; S.flags[k] = (S.flags[k] || 0) + 1; out.push({ k: 'clue', n: 1, text: `You learn something about the ${S.stop < 24 ? 'mountain' : 'Quiet'}` }); break; }
+    case 'ally': if (!(S.allies ||= []).includes(a)) { S.allies.push(a); out.push({ k: 'ally', n: 1, text: 'They will remember this' }); } break;
+    // what the Quiet does to people: they forget who they like, and who they don't
+    case 'forget': { const id = a === 'who' ? who : a === 'any' ? pick(S, here(S))?.id : a, m = member(S, id); if (!m || m.gone) break; const worse = m.trust > 0; m.trust = 0; for (const k in S.bonds) if (k.split('|').includes(id)) S.bonds[k] = 0; out.push({ k: 'forget', id, n: worse ? -1 : 1, text: `${name(id)} has forgotten how you met` });
+      if (m.dim) { m.gone = 'left'; m.at = S.stop; if (S.flags.thief === id) S.flags.relicGone = true; note(S, `${name(id)} forgot us, and walked away smiling.`); out.push({ k: 'left', id, text: `${name(id)} walks away, and doesn't look back` }); } else m.dim = true; break; }
+    case 'remind': { const m = member(S, a); if (m && !m.gone && m.dim) { m.dim = false; addTrust(S, a, 2); out.push({ k: 'trust', id: a, n: 1, text: `${name(a)} remembers` }); } break; }
     case 'leave': { const m = member(S, a); if (m && !m.gone) { m.gone = 'left'; m.at = S.stop; if (S.flags.thief === a) S.flags.relicGone = true; out.push({ k: 'left', id: a, text: `${name(a)} leaves` }); } break; }
     case 'goal': { const m = member(S, a); if (m && !m.gone && !m.goal) { m.goal = true; addTrust(S, a, 2); out.push({ k: 'goal', id: a, n: 1, text: `${name(a)} has found what they came for` }); } break; }
     case 'tale': note(S, a); break; default: throw new Error(`unknown effect ${op}`); }

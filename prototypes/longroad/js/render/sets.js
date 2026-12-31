@@ -3,7 +3,7 @@
 import { OUT, poly, blob, circ, ell, rr, fo, fill, line, shaded, dark, light, mix, hash, lerp, clamp, smooth, TAU } from './shapes.js';
 import { rock, tree, LENGTH } from './land.js';
 import { drawWagon } from './beasts.js';
-const wood = '#94643a', dk = '#6a4528', ol = 0.035, snow = X => X > LENGTH * 0.74;
+const wood = '#94643a', dk = '#6a4528', ol = 0.035, snow = X => X > LENGTH * 0.74 && X < 985;
 const post = (c, x, y, x2, y2, w = 0.08, col = wood) => { line(c, [[x, y], [x2, y2]], w + 0.06, OUT); line(c, [[x, y], [x2, y2]], w, col); };
 export const crate = (c, x, y, s, col = wood) => { rr(c, x - s / 2, y - s, s, s, 0.03); fo(c, col, ol); line(c, [[x - s * 0.4, y - s * 0.85], [x + s * 0.4, y - s * 0.15]], 0.06, dark(col, 0.3)); rr(c, x - s / 2, y - s, s, s * 0.16, 0.02); fo(c, light(col, 0.15), ol * 0.7); };
 export const sack = (c, x, y, s, col = '#cdb488') => { blob(c, [[x - s * 0.5, y], [x - s * 0.55, y - s * 0.6], [x - s * 0.16, y - s], [x + s * 0.2, y - s], [x + s * 0.55, y - s * 0.55], [x + s * 0.5, y]]); fo(c, col, ol); line(c, [[x - s * 0.17, y - s * 0.86], [x + s * 0.2, y - s * 0.86]], 0.04, dark(col, 0.45)); };

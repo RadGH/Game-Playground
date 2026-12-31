@@ -941,9 +941,9 @@
       "title": "The Long Road",
       "href": "prototypes/longroad/",
       "folder": "prototypes/longroad",
-      "summary": "Lead a caravan of strangers north to one very old mountain. Pick your people, face what the road brings, choose who tries it and roll the die. There are lies, traps and kindness, everyone remembers what you did, and the mountain hides one of four secrets. All art painted in code.",
+      "summary": "Lead a caravan of strangers north to one very old mountain. Pick your people, face what the road brings, choose who tries it and roll the die. There are lies, traps and kindness, everyone remembers what you did, and the mountain hides one of four secrets, and something worse behind it. Three acts. All art painted in code.",
       "status": "prototype",
-      "statusNote": "Full game: 24 stops, 20 endings",
+      "statusNote": "Three acts: 48 stops, 31 endings",
       "date": "2026-12-30",
       "isNew": true,
       "tags": [

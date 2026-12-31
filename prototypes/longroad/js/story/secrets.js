@@ -2,6 +2,7 @@
 // each a great scene (stage.js) and then a set of ways through that depend on who is here, what was found and what was learned.
 import { tryIt, sure, gold, item, lock, event, tale, here, member } from './kit.js';
 import { bond } from '../rules.js';
+import { LATER_ENDS } from './acts.js';
 const end = (e, t, fx = []) => [...fx, ['flag', 'end', e], tale(t)];
 const other = (S, id) => (here(S).filter(p => p.id !== id).sort((a, b) => a.trust - b.trust)[0] || here(S)[0]).id;
 /** Who has the relic: us, an honest thief who owns up, or a thief who doesn't. */
@@ -76,4 +77,7 @@ export const ENDINGS = {
   crater: { secret: 'star', title: 'Glass', text: 'The lake where the mountain stood is perfectly round and perfectly clear. It rings when it rains.' },
   lost: { secret: null, title: 'An empty wagon', text: 'The hauler finds its own way down to the river. Someone will come along the road one day, and wonder.' },
 };
+/** Which secret each ending of Act One belongs to. */
+export const FIRST_ENDS = Object.fromEntries(Object.entries(ENDINGS).filter(([, e]) => e.secret).map(([k, e]) => [k, e.secret]));
+Object.assign(ENDINGS, LATER_ENDS);
 export { bond };

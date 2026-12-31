@@ -2,11 +2,13 @@
 // stop reads and offers differently by who is here, what is really going on and what was done before.
 // Option: plain (certain), try (skill + dc; the player picks who), talent (one person's own way). tags = what people judge it by.
 // Outcome: { text, fx, cue (what the scene does), next (another event), stay (same event goes on), end }.
-import { here, member } from '../rules.js';
+import { here, member, land } from '../rules.js';
 import { ctx, once as once1 } from './kit.js';
 import { quests } from './camp.js';
 import { ROADS1 } from './roads1.js';
 import { ROADS2 } from './roads2.js';
+import { ROADS3 } from './far.js';
+import { ACT_EVENTS } from './acts.js';
 import { DEBTS } from './debts.js';
 import { MILES } from './miles.js';
 import { SECRET_EVENTS, ENDINGS } from './secrets.js';
@@ -15,10 +17,10 @@ export { ENDINGS, ctx };
 const once = (c, k, o) => once1(c, { ...o, id: k });
 const locked = (c, t, label, need) => (c.who(t) ? null : { id: `locked-${t}`, locked: true, label, need });
 /** Things on the road: which lands, what sort, and what you can see of it from a fork. */
-export const ROADS = { ...ROADS1, ...ROADS2, family: { lands: [0, 1], kind: 'people', hint: 'A cart, not moving, and a child' }, merchant: { lands: [0, 1, 2], kind: 'help', hint: 'A striped awning' }, wolves: { lands: [1, 2], kind: 'trouble', hint: 'Howling, close by' }, troll: { lands: [1, 2], kind: 'trouble', hint: 'A bridge, and a hand-painted sign' } };
-export function buildEvent(id, S, D) { const c = ctx(S, D), f = EVENTS[id] || quests[id] || (ROADS1[id] || ROADS2[id] || DEBTS[id] || MILES[id] || SECRET_EVENTS[id])?.f; if (!f) throw new Error(`no event ${id}`); const e = f(c); e.id = id; if (!e.enter && SECRET_EVENTS[id]?.enter) e.enter = SECRET_EVENTS[id].enter; e.options = e.options.filter(Boolean); if (id !== 'dragon' && id !== 'fire' && !SECRET_EVENTS[id] && !e.options.some(o => !o.locked && !o.skill && !o.cost)) e.options.push(BACK()); harden(e, id, S); return e; }
+export const ROADS = { ...ROADS1, ...ROADS2, ...ROADS3, family: { lands: [0, 1], kind: 'people', hint: 'A cart, not moving, and a child' }, merchant: { lands: [0, 1, 2], kind: 'help', hint: 'A striped awning' }, wolves: { lands: [1, 2], kind: 'trouble', hint: 'Howling, close by' }, troll: { lands: [1, 2], kind: 'trouble', hint: 'A bridge, and a hand-painted sign' } };
+export function buildEvent(id, S, D) { const c = ctx(S, D), f = EVENTS[id] || quests[id] || (ROADS1[id] || ROADS2[id] || ROADS3[id] || ACT_EVENTS[id] || DEBTS[id] || MILES[id] || SECRET_EVENTS[id])?.f; if (!f) throw new Error(`no event ${id}`); const e = f(c); e.id = id; if (!e.enter && SECRET_EVENTS[id]?.enter) e.enter = SECRET_EVENTS[id].enter; e.options = e.options.filter(Boolean); const last = id === 'dragon' || id === 'fire' || !!SECRET_EVENTS[id] || ['bell', 'hush', 'quiet', 'dark'].includes(id); if (!last && !e.options.some(o => !o.locked && !o.skill && !o.cost)) e.options.push(BACK()); harden(e, id, S); return e; }
 /** The further north, and the harder the way you chose, the higher the numbers and the worse the falls. At the very end nobody refuses you. */
-function harden(e, id, S) { const w = WAYS[S.way] || WAYS.long, l = Math.min(3, Math.floor(S.stop / 6)), last = id === 'dragon' || id === 'fire' || !!SECRET_EVENTS[id]; for (const o of e.options) { if (last) o.final = true; if (!o.skill) continue; o.dc += w.dc[l]; if (w.hurt[l] && o.bad?.fx) o.bad.fx = o.bad.fx.map(f => (f[0] === 'hurt' && f[2] < 3 ? [f[0], f[1], f[2] + w.hurt[l]] : f)); } }
+function harden(e, id, S) { const w = WAYS[S.way] || WAYS.long, l = [0, 1, 2, 3, 2, 3, 2, 3][land(S)], last = id === 'dragon' || id === 'fire' || !!SECRET_EVENTS[id] || ['bell', 'hush', 'quiet', 'dark'].includes(id); for (const o of e.options) { if (last) o.final = true; if (!o.skill) continue; o.dc += w.dc[l]; if (w.hurt[l] && o.bad?.fx) o.bad.fx = o.bad.fx.map(f => (f[0] === 'hurt' && f[2] < 3 ? [f[0], f[1], f[2] + w.hurt[l]] : f)); } }
 /** There is always a way out that needs nobody and costs nothing you must have. */
 const BACK = () => ({ id: 'back', label: 'Back away, and find another way round', tags: ['careful'], ok: { text: 'You back away, smiling, and keep backing away. It costs you most of a day.', fx: [['food', -2], ['tale', 'We backed away, smiling, and went another way.']] } });
 export const WAYS = { kind: { name: 'The kind road', text: 'Fuller sacks and better odds. For the story.', dc: [-2, -1, -1, 0], hurt: [0, 0, 0, 0], start: { food: 16, coin: 12 } }, long: { name: 'The long road', text: 'As it was meant to be. Not everyone comes home.', dc: [0, 1, 2, 2], hurt: [0, 0, 1, 1], start: { food: 10, coin: 7 } }, hard: { name: 'The hard road', text: 'Thin sacks, worse luck, deep snow.', dc: [2, 2, 3, 4], hurt: [0, 1, 1, 1], start: { food: 7, coin: 4 } } };

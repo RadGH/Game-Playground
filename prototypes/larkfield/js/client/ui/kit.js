@@ -73,12 +73,19 @@ export function openWin({ id, title: heading = '', sub = '', cls = '', size = ''
   el.setAttribute('aria-label', heading);
   shade.append(el);
   const tabList = () => (typeof tabs === 'function' ? tabs() : tabs);
+  const views = new Map();   // tab id → its scroll positions, for as long as this window is open
   const w = {
     id, el, shade, heading, sub, body: null, footEl: null, data: {}, tabs: tabList(),
     tab: tab || tabList()?.[0]?.id || null,
     render() {
       const sameTab = w._lastTab === w.tab;
-      const kept = sameTab && w.body ? keepView(el) : null;
+      let kept = w.body ? keepView(el) : null;
+      if (kept && !sameTab) {
+        // a tab change: put the old tab's scrollers away, bring back the new tab's; the tab row stays where it was
+        const isRow = s => s[0] === 'k:tabs';
+        views.set(w._lastTab, kept.scrolls.filter(s => !isRow(s)));
+        kept = { scrolls: [...kept.scrolls.filter(isRow), ...(views.get(w.tab) || [])], focus: null };
+      }
       w.tabs = tabList();                    // badges worked out before the tab row is drawn (never one render behind)
       const r = typeof right === 'function' ? right(w) : right;
       el.innerHTML = (chrome ? `<header class="lf-win-head"><button type="button" class="lf-win-back" data-close aria-label="${esc(back)}">${glyph('back', 20)}</button>`
@@ -101,6 +108,8 @@ export function openWin({ id, title: heading = '', sub = '', cls = '', size = ''
         const rc = el.getBoundingClientRect();
         if (rc.width >= innerWidth * 0.9 && rc.height >= innerHeight * 0.9) shade.classList.add('lf-full');
       }
+      // a newly picked tab is never left off the edge of a sideways-scrolling row (after full screen has set the width)
+      if (!sameTab && w.tabs) el.querySelector('[data-tab][aria-selected="true"]')?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' });
       w.onRender?.(w);
     },
     setTab(t) { if (!t || t === w.tab) return; w.tab = t; w.render(); quietFocus(firstUseful(el)); },

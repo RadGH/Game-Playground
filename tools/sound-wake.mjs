@@ -29,7 +29,8 @@ function iphoneRules() {
   let hidden = false; Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden }); Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (hidden ? 'hidden' : 'visible') });
   W.leave = dead => { hidden = true; document.dispatchEvent(new Event('visibilitychange')); for (const c of made) if (c.state !== 'closed') { c.held = 'interrupted'; if (dead) c.dead = true; suspend.call(c).catch(() => {}); } };
   W.back = () => { hidden = false; document.dispatchEvent(new Event('visibilitychange')); };
-  W.clocks = () => made.filter(c => c.used && c.wired && c.state !== 'closed').map(c => (c.state === 'running' ? c.currentTime : -1));
+  // a context built to replace a closed one counts as soon as it is wired up: a game that only makes sound on events (a quiet title screen) has played nothing on it yet
+  W.clocks = () => made.filter(c => (c.used || made.some(o => o.used && o.state === 'closed')) && c.wired && c.state !== 'closed').map(c => (c.state === 'running' ? c.currentTime : -1));
 }
 
 /** The sound contexts in use, and how many of them really play: 'running' and their clock moves. */

@@ -864,6 +864,25 @@
       ]
     },
     {
+      "id": "twentyages",
+      "group": "prototypes",
+      "title": "Twenty Ages",
+      "href": "prototypes/twentyages/",
+      "folder": "prototypes/twentyages",
+      "summary": "A real-time strategy game for 1 to 12 players: lead an empire from huts to power plants, drawing roads and walls as lines, or play one hero with quests, spells and a small band. Nights, raids and the Emperor's armies grow until somebody brings him down.",
+      "status": "prototype",
+      "statusNote": "First public version; more models on the way",
+      "date": "2026-12-31",
+      "isNew": true,
+      "tags": [
+        "strategy",
+        "RPG",
+        "co-op",
+        "multiplayer",
+        "three.js"
+      ]
+    },
+    {
       "id": "railbloom",
       "group": "prototypes",
       "title": "Railbloom",

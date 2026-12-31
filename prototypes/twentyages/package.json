@@ -1,0 +1,1 @@
+{ "name": "twentyages-server", "private": true, "type": "module", "description": "Twenty Ages room server (the game page itself needs no install)", "dependencies": { "ws": "^8.18.0" } }

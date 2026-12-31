@@ -1,0 +1,1795 @@
+{
+ "items": {
+  "basic-helm": {
+   "name": "Basic Helm",
+   "slot": "helm",
+   "stats": 5,
+   "price": 100,
+   "sell": 50
+  },
+  "an-ancient-book": {
+   "name": "An Ancient Book"
+  },
+  "a-magical-potion": {
+   "name": "A Magical Potion"
+  },
+  "a-statue": {
+   "name": "A Statue"
+  },
+  "builders-manual": {
+   "name": "Builders Manual"
+  },
+  "basic-weapon": {
+   "name": "Basic Weapon",
+   "slot": "weapon",
+   "dmg": 20,
+   "price": 90,
+   "sell": 45
+  },
+  "wood": {
+   "name": "Wood",
+   "price": 10,
+   "sell": 5,
+   "mat": 1,
+   "dmg": 5
+  },
+  "iron": {
+   "name": "Iron",
+   "price": 15,
+   "sell": 7,
+   "mat": 1,
+   "arm": 5
+  },
+  "rock": {
+   "name": "Rock",
+   "price": 10,
+   "sell": 5,
+   "mat": 1,
+   "throw": 100
+  },
+  "herb": {
+   "name": "Herb",
+   "price": 20,
+   "sell": 10,
+   "mat": 1,
+   "mana": 2
+  },
+  "firestone": {
+   "name": "Firestone",
+   "price": 20,
+   "sell": 10,
+   "mat": 1,
+   "sight": 200
+  },
+  "gem": {
+   "name": "Gem",
+   "price": 30,
+   "sell": 15,
+   "mat": 1,
+   "sees": 1
+  },
+  "campfire": {
+   "name": "Campfire",
+   "uses": 1
+  },
+  "hideout": {
+   "name": "Hideout",
+   "uses": 1
+  },
+  "forge": {
+   "name": "Forge",
+   "uses": 1
+  },
+  "library": {
+   "name": "Library",
+   "uses": 1
+  },
+  "spike-trap": {
+   "name": "Spike Trap",
+   "uses": 1
+  },
+  "land-mine": {
+   "name": "Land Mine",
+   "uses": 1
+  },
+  "temple": {
+   "name": "Temple",
+   "uses": 1
+  },
+  "storage-crate": {
+   "name": "Storage Crate",
+   "uses": 1
+  },
+  "basic-armor": {
+   "name": "Basic Armor",
+   "slot": "armor",
+   "arm": 20,
+   "hp": 100,
+   "price": 90,
+   "sell": 45
+  },
+  "armor-level-1": {
+   "name": "Armor level 1",
+   "slot": "armor",
+   "arm": 50,
+   "hp": 250,
+   "price": 180,
+   "sell": 90
+  },
+  "armor-level-2": {
+   "name": "Armor level 2",
+   "slot": "armor",
+   "arm": 70,
+   "hp": 500,
+   "price": 270,
+   "sell": 135
+  },
+  "armor-level-3": {
+   "name": "Armor level 3",
+   "slot": "armor",
+   "arm": 100,
+   "hp": 1000,
+   "price": 360,
+   "sell": 180
+  },
+  "armor-level-4": {
+   "name": "Armor level 4",
+   "slot": "armor",
+   "arm": 125,
+   "hp": 2000,
+   "price": 450,
+   "sell": 225
+  },
+  "armor-level-5": {
+   "name": "Armor level 5",
+   "slot": "armor",
+   "arm": 150,
+   "hp": 3500,
+   "price": 540,
+   "sell": 270
+  },
+  "armor-level-6": {
+   "name": "Armor level 6",
+   "slot": "armor",
+   "arm": 175,
+   "hp": 5000,
+   "price": 630,
+   "sell": 315
+  },
+  "armor-level-8": {
+   "name": "Armor level 8",
+   "slot": "armor",
+   "arm": 225,
+   "hp": 10000,
+   "price": 810,
+   "sell": 405
+  },
+  "armor-level-9": {
+   "name": "Armor level 9",
+   "slot": "armor",
+   "arm": 250,
+   "hp": 13500,
+   "price": 900,
+   "sell": 450
+  },
+  "armor-level-11": {
+   "name": "Armor level 11",
+   "slot": "armor",
+   "arm": 300,
+   "hp": 22500,
+   "price": 1080,
+   "sell": 540
+  },
+  "armor-level-12": {
+   "name": "Armor level 12",
+   "slot": "armor",
+   "arm": 350,
+   "hp": 27500,
+   "price": 1170,
+   "sell": 585
+  },
+  "armor-level-13": {
+   "name": "Armor level 13",
+   "slot": "armor",
+   "arm": 400,
+   "hp": 35000,
+   "price": 1260,
+   "sell": 630
+  },
+  "armor-level-14": {
+   "name": "Armor level 14",
+   "slot": "armor",
+   "arm": 450,
+   "hp": 45000,
+   "price": 1350,
+   "sell": 675
+  },
+  "armor-level-15": {
+   "name": "Armor level 15",
+   "slot": "armor",
+   "arm": 500,
+   "hp": 60000,
+   "price": 1440,
+   "sell": 720
+  },
+  "weapon-level-1": {
+   "name": "Weapon level 1",
+   "slot": "weapon",
+   "dmg": 50,
+   "price": 180,
+   "sell": 90
+  },
+  "weapon-level-2": {
+   "name": "Weapon level 2",
+   "slot": "weapon",
+   "dmg": 100,
+   "price": 270,
+   "sell": 135
+  },
+  "weapon-level-3": {
+   "name": "Weapon level 3",
+   "slot": "weapon",
+   "dmg": 175,
+   "price": 360,
+   "sell": 180
+  },
+  "weapon-level-4": {
+   "name": "Weapon level 4",
+   "slot": "weapon",
+   "dmg": 250,
+   "price": 450,
+   "sell": 225
+  },
+  "weapon-level-5": {
+   "name": "Weapon level 5",
+   "slot": "weapon",
+   "dmg": 350,
+   "price": 540,
+   "sell": 270
+  },
+  "weapon-level-6": {
+   "name": "Weapon level 6",
+   "slot": "weapon",
+   "dmg": 500,
+   "price": 630,
+   "sell": 315
+  },
+  "weapon-level-7": {
+   "name": "Weapon level 7",
+   "slot": "weapon",
+   "dmg": 700,
+   "price": 720,
+   "sell": 360
+  },
+  "weapon-level-8": {
+   "name": "Weapon level 8",
+   "slot": "weapon",
+   "dmg": 1000,
+   "price": 810,
+   "sell": 405
+  },
+  "weapon-level-9": {
+   "name": "Weapon level 9",
+   "slot": "weapon",
+   "dmg": 1400,
+   "price": 900,
+   "sell": 450
+  },
+  "weapon-level-10": {
+   "name": "Weapon level 10",
+   "slot": "weapon",
+   "dmg": 1900,
+   "price": 990,
+   "sell": 495
+  },
+  "weapon-level-11": {
+   "name": "Weapon level 11",
+   "slot": "weapon",
+   "dmg": 2500,
+   "price": 1080,
+   "sell": 540
+  },
+  "weapon-level-12": {
+   "name": "Weapon level 12",
+   "slot": "weapon",
+   "dmg": 3150,
+   "price": 1170,
+   "sell": 585
+  },
+  "weapon-level-13": {
+   "name": "Weapon level 13",
+   "slot": "weapon",
+   "dmg": 4000,
+   "price": 1260,
+   "sell": 630
+  },
+  "weapon-level-14": {
+   "name": "Weapon level 14",
+   "slot": "weapon",
+   "dmg": 5000,
+   "price": 1350,
+   "sell": 675
+  },
+  "weapon-level-15": {
+   "name": "Weapon level 15",
+   "slot": "weapon",
+   "dmg": 6500,
+   "price": 1440,
+   "sell": 720
+  },
+  "helm-level-1": {
+   "name": "Helm level 1",
+   "slot": "helm",
+   "stats": 10,
+   "price": 160,
+   "sell": 80
+  },
+  "helm-level-2": {
+   "name": "Helm level 2",
+   "slot": "helm",
+   "stats": 20,
+   "price": 220,
+   "sell": 110
+  },
+  "helm-level-3": {
+   "name": "Helm level 3",
+   "slot": "helm",
+   "stats": 35,
+   "price": 280,
+   "sell": 140
+  },
+  "helm-level-4": {
+   "name": "Helm level 4",
+   "slot": "helm",
+   "stats": 50,
+   "price": 340,
+   "sell": 170
+  },
+  "helm-level-5": {
+   "name": "Helm level 5",
+   "slot": "helm",
+   "stats": 70,
+   "price": 400,
+   "sell": 200
+  },
+  "helm-level-6": {
+   "name": "Helm level 6",
+   "slot": "helm",
+   "stats": 90,
+   "price": 460,
+   "sell": 230
+  },
+  "helm-level-7": {
+   "name": "Helm level 7",
+   "slot": "helm",
+   "stats": 115,
+   "price": 520,
+   "sell": 260
+  },
+  "helm-level-8": {
+   "name": "Helm level 8",
+   "slot": "helm",
+   "stats": 130,
+   "price": 580,
+   "sell": 290
+  },
+  "helm-level-9": {
+   "name": "Helm level 9",
+   "slot": "helm",
+   "stats": 150,
+   "price": 640,
+   "sell": 320
+  },
+  "helm-level-10": {
+   "name": "Helm level 10",
+   "slot": "helm",
+   "stats": 175,
+   "price": 710,
+   "sell": 355
+  },
+  "helm-level-11": {
+   "name": "Helm level 11",
+   "slot": "helm",
+   "stats": 200,
+   "price": 780,
+   "sell": 390
+  },
+  "helm-level-12": {
+   "name": "Helm level 12",
+   "slot": "helm",
+   "stats": 240,
+   "price": 840,
+   "sell": 420
+  },
+  "helm-level-13": {
+   "name": "Helm level 13",
+   "slot": "helm",
+   "stats": 280,
+   "price": 900,
+   "sell": 450
+  },
+  "helm-level-14": {
+   "name": "Helm level 14",
+   "slot": "helm",
+   "stats": 335,
+   "price": 960,
+   "sell": 480
+  },
+  "basic-wand": {
+   "name": "Basic Wand",
+   "slot": "weapon",
+   "regen": 0.1,
+   "mana": 10,
+   "price": 90,
+   "sell": 45
+  },
+  "wand-level-1": {
+   "name": "Wand level 1",
+   "slot": "weapon",
+   "regen": 0.2,
+   "mana": 25,
+   "price": 160,
+   "sell": 80
+  },
+  "wand-level-2": {
+   "name": "Wand level 2",
+   "slot": "weapon",
+   "regen": 0.3,
+   "mana": 50,
+   "price": 230,
+   "sell": 115
+  },
+  "wand-level-3": {
+   "name": "Wand level 3",
+   "slot": "weapon",
+   "regen": 0.4,
+   "mana": 100,
+   "price": 300,
+   "sell": 150
+  },
+  "wand-level-4": {
+   "name": "Wand level 4",
+   "slot": "weapon",
+   "regen": 0.5,
+   "mana": 200,
+   "price": 370,
+   "sell": 185
+  },
+  "wand-level-5": {
+   "name": "Wand level 5",
+   "slot": "weapon",
+   "regen": 0.6,
+   "mana": 350,
+   "price": 440,
+   "sell": 220
+  },
+  "wand-level-6": {
+   "name": "Wand level 6",
+   "slot": "weapon",
+   "regen": 0.7,
+   "mana": 500,
+   "price": 510,
+   "sell": 255
+  },
+  "wand-level-7": {
+   "name": "Wand level 7",
+   "slot": "weapon",
+   "regen": 0.8,
+   "mana": 750,
+   "price": 580,
+   "sell": 290
+  },
+  "wand-level-8": {
+   "name": "Wand level 8",
+   "slot": "weapon",
+   "regen": 0.9,
+   "mana": 1000,
+   "price": 650,
+   "sell": 325
+  },
+  "wand-level-9": {
+   "name": "Wand level 9",
+   "slot": "weapon",
+   "regen": 1.0,
+   "mana": 1500,
+   "price": 720,
+   "sell": 360
+  },
+  "wand-level-10": {
+   "name": "Wand level 10",
+   "slot": "weapon",
+   "regen": 1.1,
+   "mana": 2000,
+   "price": 790,
+   "sell": 395
+  },
+  "wand-level-11": {
+   "name": "Wand level 11",
+   "slot": "weapon",
+   "regen": 1.2,
+   "mana": 3000,
+   "price": 860,
+   "sell": 430
+  },
+  "wand-level-12": {
+   "name": "Wand level 12",
+   "slot": "weapon",
+   "regen": 1.3,
+   "mana": 4000,
+   "price": 930,
+   "sell": 465
+  },
+  "wand-level-13": {
+   "name": "Wand level 13",
+   "slot": "weapon",
+   "regen": 1.4,
+   "mana": 5000,
+   "price": 1000,
+   "sell": 500
+  },
+  "wand-level-14": {
+   "name": "Wand level 14",
+   "slot": "weapon",
+   "regen": 1.5,
+   "mana": 7000,
+   "price": 1070,
+   "sell": 535
+  },
+  "wand-level-15": {
+   "name": "Wand level 15",
+   "slot": "weapon",
+   "regen": 1.6,
+   "mana": 10000,
+   "price": 1140,
+   "sell": 570
+  },
+  "healing-potion": {
+   "name": "Healing Potion",
+   "price": 20,
+   "uses": 1
+  },
+  "mana-potion": {
+   "name": "Mana Potion",
+   "price": 20,
+   "uses": 1
+  },
+  "invisibility-potion": {
+   "name": "Invisibility Potion",
+   "price": 20,
+   "uses": 3
+  },
+  "greater-healing-potion": {
+   "name": "Greater Healing Potion",
+   "price": 60,
+   "uses": 3
+  },
+  "greater-mana-potion": {
+   "name": "Greater Mana Potion",
+   "price": 60,
+   "uses": 3
+  },
+  "greater-invisibility-potion": {
+   "name": "Greater Invisibility Potion",
+   "price": 60,
+   "uses": 9
+  },
+  "major-healing-potion": {
+   "name": "Major Healing Potion",
+   "price": 100,
+   "uses": 5
+  },
+  "major-mana-potion": {
+   "name": "Major Mana Potion",
+   "price": 100,
+   "uses": 5
+  },
+  "major-invisibility-potion": {
+   "name": "Major Invisibility Potion",
+   "price": 100,
+   "uses": 15
+  },
+  "speed-potion": {
+   "name": "Speed Potion",
+   "price": 40,
+   "uses": 5
+  },
+  "life-potion": {
+   "name": "Life Potion",
+   "price": 60,
+   "uses": 1
+  },
+  "tower": {
+   "name": "Tower",
+   "uses": 1
+  },
+  "gift-of-intelligence": {
+   "name": "Gift of Intelligence",
+   "uses": 1
+  },
+  "gift-of-agility": {
+   "name": "Gift of Agility",
+   "uses": 1
+  },
+  "gift-of-strength": {
+   "name": "Gift of Strength",
+   "uses": 1
+  },
+  "gift-of-power": {
+   "name": "Gift of Power",
+   "uses": 3
+  },
+  "major-speed-potion": {
+   "name": "Major Speed Potion",
+   "price": 80,
+   "uses": 10
+  },
+  "old-map": {
+   "name": "Old Map"
+  },
+  "medicine-potion": {
+   "name": "Medicine Potion"
+  },
+  "horn-of-the-commander": {
+   "name": "Horn of the Commander",
+   "price": 450,
+   "sell": 225
+  },
+  "horn-of-the-general": {
+   "name": "Horn of the General",
+   "price": 900,
+   "sell": 450
+  },
+  "horn-of-legends": {
+   "name": "Horn of Legends",
+   "price": 1800,
+   "sell": 900
+  },
+  "healing-wards": {
+   "name": "Healing Wards",
+   "price": 5,
+   "uses": 1
+  },
+  "greater-healing-wards": {
+   "name": "Greater Healing Wards",
+   "price": 15,
+   "uses": 3
+  },
+  "massive-healing-wards": {
+   "name": "Massive Healing Wards",
+   "price": 25,
+   "uses": 5
+  },
+  "scroll-of-renewing": {
+   "name": "Scroll of Renewing",
+   "price": 10,
+   "uses": 1
+  },
+  "scroll-of-greater-renewing": {
+   "name": "Scroll of Greater Renewing",
+   "price": 30,
+   "uses": 3
+  },
+  "call-to-arms": {
+   "name": "Call to Arms"
+  },
+  "helm-level-15": {
+   "name": "Helm level 15",
+   "slot": "helm",
+   "stats": 400,
+   "price": 1020,
+   "sell": 510
+  },
+  "armor-level-10": {
+   "name": "Armor level 10",
+   "slot": "armor",
+   "arm": 275,
+   "hp": 17500,
+   "price": 990,
+   "sell": 495
+  },
+  "armor-level-7": {
+   "name": "Armor level 7",
+   "slot": "armor",
+   "arm": 200,
+   "hp": 7000,
+   "price": 720,
+   "sell": 360
+  },
+  "basic-claymore": {
+   "name": "Basic Claymore",
+   "slot": "weapon",
+   "dmg": 8000,
+   "price": 1570,
+   "sell": 785
+  },
+  "claymore-level-1": {
+   "name": "Claymore level 1",
+   "slot": "weapon",
+   "dmg": 11000,
+   "price": 1720,
+   "sell": 860
+  },
+  "claymore-level-2": {
+   "name": "Claymore level 2",
+   "slot": "weapon",
+   "dmg": 15000,
+   "price": 1870,
+   "sell": 935
+  },
+  "claymore-level-3": {
+   "name": "Claymore level 3",
+   "slot": "weapon",
+   "dmg": 20000,
+   "price": 2020,
+   "sell": 1010
+  },
+  "claymore-level-4": {
+   "name": "Claymore level 4",
+   "slot": "weapon",
+   "dmg": 26000,
+   "price": 2170,
+   "sell": 1085
+  },
+  "claymore-level-5": {
+   "name": "Claymore level 5",
+   "slot": "weapon",
+   "dmg": 33000,
+   "price": 2320,
+   "sell": 1160
+  }
+ },
+ "craft": [
+  {
+   "makes": "campfire",
+   "at": "hand",
+   "need": {
+    "rock": 2,
+    "firestone": 1
+   }
+  },
+  {
+   "makes": "hideout",
+   "at": "hand",
+   "need": {
+    "rock": 2,
+    "wood": 2,
+    "iron": 1
+   }
+  },
+  {
+   "makes": "forge",
+   "at": "hand",
+   "need": {
+    "rock": 1,
+    "wood": 1,
+    "iron": 2
+   }
+  },
+  {
+   "makes": "library",
+   "at": "hand",
+   "need": {
+    "rock": 2,
+    "wood": 2
+   }
+  },
+  {
+   "makes": "spike-trap",
+   "at": "hand",
+   "need": {
+    "wood": 1
+   }
+  },
+  {
+   "makes": "storage-crate",
+   "at": "hand",
+   "need": {
+    "wood": 2
+   }
+  },
+  {
+   "makes": "land-mine",
+   "at": "hand",
+   "need": {
+    "iron": 2
+   }
+  },
+  {
+   "makes": "temple",
+   "at": "hand",
+   "need": {
+    "rock": 2,
+    "iron": 2
+   }
+  },
+  {
+   "makes": "tower",
+   "at": "hand",
+   "need": {
+    "rock": 4,
+    "wood": 1
+   }
+  },
+  {
+   "makes": "basic-armor",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   }
+  },
+  {
+   "makes": "armor-level-1",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "basic-armor"
+  },
+  {
+   "makes": "armor-level-2",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "armor-level-1"
+  },
+  {
+   "makes": "armor-level-3",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "armor-level-2"
+  },
+  {
+   "makes": "armor-level-4",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "armor-level-3"
+  },
+  {
+   "makes": "armor-level-5",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "armor-level-4"
+  },
+  {
+   "makes": "armor-level-6",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "armor-level-5"
+  },
+  {
+   "makes": "armor-level-7",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "armor-level-6"
+  },
+  {
+   "makes": "armor-level-8",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "armor-level-7"
+  },
+  {
+   "makes": "armor-level-9",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "armor-level-8"
+  },
+  {
+   "makes": "armor-level-10",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "armor-level-9"
+  },
+  {
+   "makes": "armor-level-11",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "armor-level-10"
+  },
+  {
+   "makes": "armor-level-12",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "armor-level-11"
+  },
+  {
+   "makes": "armor-level-13",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "armor-level-12"
+  },
+  {
+   "makes": "armor-level-14",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "armor-level-13"
+  },
+  {
+   "makes": "armor-level-15",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "armor-level-14"
+  },
+  {
+   "makes": "basic-weapon",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   }
+  },
+  {
+   "makes": "weapon-level-1",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "basic-weapon"
+  },
+  {
+   "makes": "weapon-level-2",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "weapon-level-1"
+  },
+  {
+   "makes": "weapon-level-3",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "weapon-level-2"
+  },
+  {
+   "makes": "weapon-level-4",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "weapon-level-3"
+  },
+  {
+   "makes": "weapon-level-5",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "weapon-level-4"
+  },
+  {
+   "makes": "weapon-level-6",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "weapon-level-5"
+  },
+  {
+   "makes": "weapon-level-7",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "weapon-level-6"
+  },
+  {
+   "makes": "weapon-level-8",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "weapon-level-7"
+  },
+  {
+   "makes": "weapon-level-9",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "weapon-level-8"
+  },
+  {
+   "makes": "weapon-level-10",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "weapon-level-9"
+  },
+  {
+   "makes": "weapon-level-11",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "weapon-level-10"
+  },
+  {
+   "makes": "weapon-level-12",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "weapon-level-11"
+  },
+  {
+   "makes": "weapon-level-13",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "weapon-level-12"
+  },
+  {
+   "makes": "weapon-level-14",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "weapon-level-13"
+  },
+  {
+   "makes": "weapon-level-15",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1,
+    "gem": 1
+   },
+   "from": "weapon-level-14"
+  },
+  {
+   "makes": "basic-helm",
+   "at": "forge",
+   "need": {
+    "iron": 1,
+    "firestone": 1,
+    "gem": 2
+   }
+  },
+  {
+   "makes": "helm-level-1",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1
+   },
+   "from": "basic-helm"
+  },
+  {
+   "makes": "helm-level-2",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1
+   },
+   "from": "helm-level-1"
+  },
+  {
+   "makes": "helm-level-3",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1
+   },
+   "from": "helm-level-2"
+  },
+  {
+   "makes": "helm-level-4",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1
+   },
+   "from": "helm-level-3"
+  },
+  {
+   "makes": "helm-level-5",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1
+   },
+   "from": "helm-level-4"
+  },
+  {
+   "makes": "helm-level-6",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1
+   },
+   "from": "helm-level-5"
+  },
+  {
+   "makes": "helm-level-7",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1
+   },
+   "from": "helm-level-6"
+  },
+  {
+   "makes": "helm-level-8",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1
+   },
+   "from": "helm-level-7"
+  },
+  {
+   "makes": "helm-level-9",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1
+   },
+   "from": "helm-level-8"
+  },
+  {
+   "makes": "helm-level-10",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1
+   },
+   "from": "helm-level-9"
+  },
+  {
+   "makes": "helm-level-11",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1
+   },
+   "from": "helm-level-10"
+  },
+  {
+   "makes": "helm-level-12",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1
+   },
+   "from": "helm-level-11"
+  },
+  {
+   "makes": "helm-level-13",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1
+   },
+   "from": "helm-level-12"
+  },
+  {
+   "makes": "helm-level-14",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1
+   },
+   "from": "helm-level-13"
+  },
+  {
+   "makes": "helm-level-15",
+   "at": "forge",
+   "need": {
+    "iron": 2,
+    "firestone": 1
+   },
+   "from": "helm-level-14"
+  },
+  {
+   "makes": "basic-wand",
+   "at": "forge",
+   "need": {
+    "wood": 1,
+    "herb": 1,
+    "gem": 2
+   }
+  },
+  {
+   "makes": "wand-level-1",
+   "at": "forge",
+   "need": {
+    "herb": 1,
+    "wood": 2,
+    "gem": 1
+   },
+   "from": "basic-wand"
+  },
+  {
+   "makes": "wand-level-2",
+   "at": "forge",
+   "need": {
+    "herb": 1,
+    "wood": 2,
+    "gem": 1
+   },
+   "from": "wand-level-1"
+  },
+  {
+   "makes": "wand-level-3",
+   "at": "forge",
+   "need": {
+    "herb": 1,
+    "wood": 2,
+    "gem": 1
+   },
+   "from": "wand-level-2"
+  },
+  {
+   "makes": "wand-level-4",
+   "at": "forge",
+   "need": {
+    "herb": 1,
+    "wood": 2,
+    "gem": 1
+   },
+   "from": "wand-level-3"
+  },
+  {
+   "makes": "wand-level-5",
+   "at": "forge",
+   "need": {
+    "herb": 1,
+    "wood": 2,
+    "gem": 1
+   },
+   "from": "wand-level-4"
+  },
+  {
+   "makes": "wand-level-6",
+   "at": "forge",
+   "need": {
+    "herb": 1,
+    "wood": 2,
+    "gem": 1
+   },
+   "from": "wand-level-5"
+  },
+  {
+   "makes": "wand-level-7",
+   "at": "forge",
+   "need": {
+    "herb": 1,
+    "wood": 2,
+    "gem": 1
+   },
+   "from": "wand-level-6"
+  },
+  {
+   "makes": "wand-level-8",
+   "at": "forge",
+   "need": {
+    "herb": 1,
+    "wood": 2,
+    "gem": 1
+   },
+   "from": "wand-level-7"
+  },
+  {
+   "makes": "wand-level-9",
+   "at": "forge",
+   "need": {
+    "herb": 1,
+    "wood": 2,
+    "gem": 1
+   },
+   "from": "wand-level-8"
+  },
+  {
+   "makes": "wand-level-10",
+   "at": "forge",
+   "need": {
+    "herb": 1,
+    "wood": 2,
+    "gem": 1
+   },
+   "from": "wand-level-9"
+  },
+  {
+   "makes": "wand-level-11",
+   "at": "forge",
+   "need": {
+    "herb": 1,
+    "wood": 2,
+    "gem": 1
+   },
+   "from": "wand-level-10"
+  },
+  {
+   "makes": "wand-level-12",
+   "at": "forge",
+   "need": {
+    "herb": 1,
+    "wood": 2,
+    "gem": 1
+   },
+   "from": "wand-level-11"
+  },
+  {
+   "makes": "wand-level-13",
+   "at": "forge",
+   "need": {
+    "herb": 1,
+    "wood": 2,
+    "gem": 1
+   },
+   "from": "wand-level-12"
+  },
+  {
+   "makes": "wand-level-14",
+   "at": "forge",
+   "need": {
+    "herb": 1,
+    "wood": 2,
+    "gem": 1
+   },
+   "from": "wand-level-13"
+  },
+  {
+   "makes": "wand-level-15",
+   "at": "forge",
+   "need": {
+    "herb": 1,
+    "wood": 2,
+    "gem": 1
+   },
+   "from": "wand-level-14"
+  },
+  {
+   "makes": "basic-claymore",
+   "at": "forge",
+   "need": {
+    "gem": 3,
+    "firestone": 2
+   },
+   "from": "weapon-level-15"
+  },
+  {
+   "makes": "claymore-level-1",
+   "at": "forge",
+   "need": {
+    "gem": 5
+   },
+   "from": "basic-claymore"
+  },
+  {
+   "makes": "claymore-level-2",
+   "at": "forge",
+   "need": {
+    "gem": 5
+   },
+   "from": "claymore-level-1"
+  },
+  {
+   "makes": "claymore-level-3",
+   "at": "forge",
+   "need": {
+    "gem": 5
+   },
+   "from": "claymore-level-2"
+  },
+  {
+   "makes": "claymore-level-4",
+   "at": "forge",
+   "need": {
+    "gem": 5
+   },
+   "from": "claymore-level-3"
+  },
+  {
+   "makes": "claymore-level-5",
+   "at": "forge",
+   "need": {
+    "gem": 5
+   },
+   "from": "claymore-level-4"
+  },
+  {
+   "makes": "healing-potion",
+   "at": "library",
+   "need": {
+    "herb": 1
+   }
+  },
+  {
+   "makes": "greater-healing-potion",
+   "at": "library",
+   "need": {
+    "herb": 3
+   }
+  },
+  {
+   "makes": "major-healing-potion",
+   "at": "library",
+   "need": {
+    "herb": 5
+   }
+  },
+  {
+   "makes": "mana-potion",
+   "at": "library",
+   "need": {
+    "herb": 1
+   }
+  },
+  {
+   "makes": "greater-mana-potion",
+   "at": "library",
+   "need": {
+    "herb": 3
+   }
+  },
+  {
+   "makes": "major-mana-potion",
+   "at": "library",
+   "need": {
+    "herb": 5
+   }
+  },
+  {
+   "makes": "invisibility-potion",
+   "at": "library",
+   "need": {
+    "herb": 1
+   }
+  },
+  {
+   "makes": "greater-invisibility-potion",
+   "at": "library",
+   "need": {
+    "herb": 3
+   }
+  },
+  {
+   "makes": "major-invisibility-potion",
+   "at": "library",
+   "need": {
+    "herb": 5
+   }
+  },
+  {
+   "makes": "speed-potion",
+   "at": "library",
+   "need": {
+    "herb": 2
+   }
+  },
+  {
+   "makes": "life-potion",
+   "at": "library",
+   "need": {
+    "herb": 3
+   }
+  }
+ ],
+ "shops": {
+  "resource-trader": [
+   "firestone",
+   "gem",
+   "herb",
+   "iron",
+   "rock",
+   "wood"
+  ],
+  "weapon-smith": [
+   "weapon-level-1",
+   "weapon-level-3",
+   "weapon-level-5",
+   "weapon-level-7",
+   "weapon-level-9",
+   "weapon-level-11",
+   "wand-level-1",
+   "wand-level-3",
+   "wand-level-5",
+   "wand-level-7",
+   "wand-level-9",
+   "wand-level-11"
+  ],
+  "armor-smith": [
+   "helm-level-1",
+   "helm-level-3",
+   "helm-level-5",
+   "helm-level-7",
+   "helm-level-9",
+   "helm-level-11",
+   "armor-level-1",
+   "armor-level-3",
+   "armor-level-5",
+   "armor-level-7",
+   "armor-level-9",
+   "armor-level-11"
+  ],
+  "priestess": [
+   "healing-potion",
+   "greater-healing-potion",
+   "major-healing-potion",
+   "mana-potion",
+   "greater-mana-potion",
+   "major-mana-potion",
+   "invisibility-potion",
+   "greater-invisibility-potion",
+   "major-invisibility-potion",
+   "speed-potion",
+   "major-speed-potion",
+   "life-potion"
+  ],
+  "merchant": [
+   "horn-of-the-commander",
+   "horn-of-the-general",
+   "horn-of-legends",
+   "healing-wards",
+   "greater-healing-wards",
+   "massive-healing-wards",
+   "scroll-of-renewing",
+   "scroll-of-greater-renewing",
+   "weapon-level-13",
+   "weapon-level-15",
+   "claymore-level-1",
+   "claymore-level-3"
+  ]
+ },
+ "hire": [
+  "mercenary-archer",
+  "mercenary-berserker",
+  "mercenary-breaker",
+  "mercenary-cleric",
+  "mercenary-defender",
+  "mercenary-enchanter",
+  "mercenary-night-rider",
+  "mercenary-ranger",
+  "mercenary-rogue",
+  "mercenary-warrior",
+  "mercenary-warlord"
+ ],
+ "skills": {
+  "arrows": {
+   "cost": [
+    1,
+    1,
+    2,
+    3,
+    4,
+    6,
+    7,
+    9,
+    12,
+    14,
+    17,
+    20,
+    23,
+    27,
+    30,
+    34,
+    39,
+    43,
+    48,
+    53
+   ],
+   "dmg": [
+    15,
+    47.7,
+    101.286,
+    179.5175,
+    286.8306,
+    428.4601,
+    610.5829,
+    840.4878,
+    1126.776,
+    1479.595,
+    1910.922,
+    2434.888,
+    3068.168,
+    3830.438,
+    4744.917,
+    5839.001,
+    7145.021,
+    8701.125,
+    10552.33,
+    12751.75
+   ]
+  },
+  "rain": {
+   "cost": [
+    3,
+    9,
+    18,
+    30,
+    45,
+    63,
+    84,
+    108,
+    135,
+    165,
+    198,
+    234,
+    273,
+    315,
+    360,
+    408,
+    459,
+    513,
+    570,
+    630
+   ],
+   "waves": 3,
+   "dmg": [
+    15,
+    46.5,
+    96.15,
+    165.765,
+    257.3415,
+    373.0757,
+    515.3832,
+    686.9216,
+    890.6138,
+    1129.675,
+    1407.643,
+    1728.407,
+    2096.248,
+    2515.873,
+    2992.46,
+    3531.706,
+    4139.877,
+    4823.865,
+    5591.251,
+    6450.377
+   ]
+  },
+  "shield": {
+   "per": [
+    8,
+    10,
+    12.25,
+    14.75,
+    17.5,
+    19.75,
+    22.25,
+    25,
+    28,
+    31.25
+   ]
+  },
+  "spray": {
+   "cost": [
+    2,
+    6,
+    12,
+    20,
+    30,
+    42,
+    56,
+    72,
+    90,
+    110,
+    132,
+    156,
+    182,
+    210,
+    240,
+    272,
+    306,
+    342,
+    380,
+    420
+   ],
+   "heal": [
+    10,
+    31,
+    64.1,
+    110.51,
+    171.561,
+    248.7171,
+    343.5888,
+    457.9477,
+    593.7425,
+    753.1168,
+    938.4285,
+    1152.271,
+    1397.499,
+    1677.248,
+    1994.973,
+    2354.471,
+    2759.918,
+    3215.91,
+    3727.501,
+    4300.251
+   ]
+  }
+ }
+}

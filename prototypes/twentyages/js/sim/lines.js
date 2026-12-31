@@ -1,0 +1,19 @@
+// Drag-to-draw: turns a drag into the list of 2 x 2 pieces for a road or a wall. The page's preview and the rules use this same code.
+// `free(x, y)` says whether a piece fits on a spot, `have(x, y)` whether that piece is already there.
+const S = 64;
+export function wallLine(a, b) { // corners always share a side, so nothing slips through a diagonal gap
+  let x = a[0], y = a[1]; const out = [[x, y]], nx = Math.round(Math.abs(b[0] - x) / S), ny = Math.round(Math.abs(b[1] - y) / S), sx = b[0] > x ? S : -S, sy = b[1] > y ? S : -S;
+  for (let i = 0, j = 0; i < nx || j < ny;) { if ((i + .5) * ny < (j + .5) * nx || j >= ny) { x += sx; i++; } else { y += sy; j++; } out.push([x, y]); }
+  return out;
+}
+export function roadLine(a, b, free, have) { // finds its way round what is in between; prefers straight runs and existing road
+  const K = (x, y) => x + ',' + y, open = [[0, 0, a[0], a[1], -1, null]], best = new Map(), D = [[S, 0], [-S, 0], [0, S], [0, -S]]; let n = 0;
+  const h = (x, y) => (Math.abs(x - b[0]) + Math.abs(y - b[1])) / S;
+  while (open.length && n++ < 9000) {
+    let m = 0; for (let i = 1; i < open.length; i++) if (open[i][0] < open[m][0] || (open[i][0] === open[m][0] && open[i][1] > open[m][1])) m = i;
+    const c = open[m]; open[m] = open[open.length - 1]; open.pop(); const [, g, x, y, dir] = c, k = K(x, y) + ':' + dir; if (best.has(k)) continue; best.set(k, 1);
+    if (x === b[0] && y === b[1]) { const out = []; for (let q = c; q; q = q[5]) out.push([q[2], q[3]]); return out.reverse(); }
+    for (let d = 0; d < 4; d++) { const X = x + D[d][0], Y = y + D[d][1], old = have(X, Y); if (!old && !free(X, Y)) continue; const G = g + (old ? .3 : 1) + (dir >= 0 && dir !== d ? .4 : 0); if (!best.has(K(X, Y) + ':' + d)) open.push([G + h(X, Y) * .999, G, X, Y, d, c]); }
+  }
+  return null;
+}

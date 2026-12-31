@@ -1,0 +1,19 @@
+// What players agree on: allies (share sight), a truce (no fighting), war; lending units; gifts.
+export const pacts = {
+  termsOf(a, b) { return a === b ? 'ally' : this.terms?.[a]?.[b] ?? (this.ally[a][b] ? 'ally' : 'war'); },
+  shares(a, b) { return a === b || (this.ally[a][b] && this.termsOf(a, b) === 'ally'); },                     // sight
+  controls(o, u) { return u.own === o || !!this.players[u.own]?.lends?.includes(o); },
+  setTerms(a, b, t) { this.terms ??= {}; for (const [x, y] of [[a, b], [b, a]]) { (this.terms[x] ??= {})[y] = t; this.ally[x][y] = t !== 'war'; } if (t === 'war') for (const p of [a, b]) { const l = this.players[p].lends; if (l) this.players[p].lends = l.filter(i => i !== a && i !== b); } if (t !== 'war') for (const u of this.list) { const v = u.target && this.units.get(u.target); if (v && (u.own === a && v.own === b || u.own === b && v.own === a)) this.start(u, null); } },
+  side(p, c) { // { c: 'side', to, want: ally | truce | war | lend | unlend | ignore | unignore | yes | no }
+    const q = this.players[c.to]; if (!q?.active || q.computer || q.id === p.id) return 'Pick a player'; const now = this.termsOf(p.id, q.id), asks = (q.asks ??= {}); switch (c.want) {
+      case 'war': if (!this.options.pvp) return 'This match is players against the Emperor'; if (now === 'war') return ''; this.setTerms(p.id, q.id, 'war'); this.tell(null, `${p.name} and ${q.name} are at war`, 'warn'); return '';
+      case 'ally': case 'truce': if (now === c.want) return ''; if (now === 'ally' && c.want === 'truce') { if (!this.options.pvp) return 'This match is players against the Emperor'; this.setTerms(p.id, q.id, 'truce'); this.tell(q.id, `${p.name} no longer shares sight with you`, 'info'); return ''; } if (p.asks?.[q.id] === c.want) return this.side(p, { to: q.id, want: 'yes' }); if (q.ignores?.includes(p.id)) return `${q.name} is not taking offers`; if ((asks['t' + p.id] ?? 0) > this.time) return 'You asked a moment ago'; asks[p.id] = c.want; asks['t' + p.id] = this.time + 10; this.emit('asked', { from: p.id, want: c.want }, q.id); this.tell(p.id, `Asked ${q.name}`, 'info'); return '';
+      case 'yes': { const w = p.asks?.[q.id]; if (!w) return ''; delete p.asks[q.id]; this.setTerms(p.id, q.id, w); this.tell(null, w === 'ally' ? `${p.name} and ${q.name} are allies` : `${p.name} and ${q.name} have a truce`, 'good'); return ''; } case 'no': if (p.asks?.[q.id]) { delete p.asks[q.id]; this.tell(q.id, `${p.name} said no`, 'info'); } return '';
+      case 'lend': if (now !== 'ally') return 'Only to an ally'; p.lends = [...new Set([...(p.lends ?? []), q.id])]; this.tell(q.id, `${p.name} lets you command their units`, 'good'); return ''; case 'unlend': p.lends = (p.lends ?? []).filter(i => i !== q.id); this.tell(q.id, `${p.name} commands their own units again`, 'info'); return ''; case 'ignore': p.ignores = [...new Set([...(p.ignores ?? []), q.id])]; return ''; case 'unignore': p.ignores = (p.ignores ?? []).filter(i => i !== q.id); return ''; default: return 'Unknown';
+    }
+  },
+  gift(p, c) { // { c: 'gift', to, what: gold | wood | food | tp, n }
+    const q = this.players[c.to], n = Math.floor(c.n), w = c.what; if (!q?.active || q.computer || q.id === p.id || q.out) return 'Pick a player'; if (!(n > 0)) return 'Give at least 1'; if (w === 'tp') { if (!p.h || !q.h) return 'Trade points go from hero to hero'; if (p.h.tp < n) return 'You don’t have that much'; p.h.tp -= n; q.h.tp += n; } else { if (!['gold', 'wood', 'food'].includes(w) || p.role !== 'empire' || q.role !== 'empire') return 'Empires give to empires'; if (p[w] < n) return 'You don’t have that much'; p[w] -= n; q[w] += n; }
+    const name = w === 'tp' ? 'trade points' : w; this.tell(q.id, `${p.name} gave you ${n.toLocaleString('en-US')} ${name}`, 'good'); this.tell(p.id, `You gave ${q.name} ${n.toLocaleString('en-US')} ${name}`, 'good'); return '';
+  },
+};

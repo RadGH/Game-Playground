@@ -1,0 +1,37 @@
+// Every figure in the game drawn by instancing: one draw call per kind of model, posed on the graphics card from a table of
+// bone moves (docs/ART.md "rigid parts"), with team colour, sight and a white flash when hit.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+export const TEAM = ['#d8413b', '#3f74e0', '#27b7a6', '#8a4fc4', '#e9c33a', '#e8842c', '#4caf50', '#e377b4', '#9aa3ad', '#79c2ee', '#2f7a57', '#8a5a34', '#6b2a24', '#3a2a4a', '#7a7468', '#c9b89a'].map(c => new THREE.Color(c));
+const VERT_HEAD = `attribute vec4 iPos; attribute vec4 iAnim; attribute vec4 iTeam; attribute float _bone; varying vec3 vTeam; varying float vFlash; varying vec3 vW; uniform sampler2D uBones; uniform float uBonesW;
+vec4 bt(float i){ float y = floor(i / uBonesW); return texelFetch(uBones, ivec2(int(i - y * uBonesW), int(y)), 0); }
+void pose(inout vec3 p, inout vec3 n){ if (iAnim.x >= 0.) { vec3 r[2]; vec3 q[2]; for (int k = 0; k < 2; k++) { float at = (k == 0 ? iAnim.x : iAnim.y) + _bone * 3.; vec4 a = bt(at), b = bt(at + 1.), c = bt(at + 2.); r[k] = vec3(dot(a, vec4(p, 1.)), dot(b, vec4(p, 1.)), dot(c, vec4(p, 1.))); q[k] = vec3(dot(a.xyz, n), dot(b.xyz, n), dot(c.xyz, n)); } p = mix(r[0], r[1], iAnim.z); n = normalize(mix(q[0], q[1], iAnim.z)); } }
+vec3 turn(vec3 p){ float a = iAnim.w, c = cos(a), s = sin(a); return vec3(c*p.x + s*p.z, p.y, -s*p.x + c*p.z); }`;
+function dress(mat, set, depth) {
+  mat.onBeforeCompile = s => { Object.assign(s.uniforms, set.uniforms); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VERT_HEAD).replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normal; vec3 ps = position; pose(ps, objectNormal); objectNormal = turn(objectNormal);').replace('#include <begin_vertex>', (depth ? 'vec3 ps = position; vec3 nn = vec3(0., 1., 0.); pose(ps, nn);' : '') + 'vec3 transformed = turn(ps) * iPos.w + iPos.xyz; vTeam = iTeam.rgb; vFlash = iTeam.a; vW = transformed;');
+    if (depth) return; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTeam; varying float vFlash; varying vec3 vW; uniform sampler2D uFog; uniform vec4 uFogBox; uniform float uKeep;').replace('#include <map_fragment>', 'vec4 tx = texture2D(map, vMapUv); vec3 base = tx.rgb; float lum = dot(base, vec3(.35, .5, .15)); base = mix(base, vTeam * (.35 + 1.5 * lum), tx.a); diffuseColor.rgb = base;').replace('#include <opaque_fragment>', '#include <opaque_fragment>\n float seen = texture2D(uFog, vec2(vW.x - uFogBox.x, uFogBox.y - vW.z) * uFogBox.z).r; gl_FragColor.rgb = mix(vec3(.012,.016,.024), mix(gl_FragColor.rgb, vec3(1.), clamp(vFlash, 0., 1.) * .55), max(seen, uKeep)); if (vFlash < 0.) gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(.35,.8,.5), .5);'); };
+}
+class Batch { // all copies of one model
+  constructor(set, geo, cap = 32) { this.set = set; this.geo = new THREE.InstancedBufferGeometry(); for (const k in geo.attributes) this.geo.setAttribute(k, geo.attributes[k]); this.geo.setIndex(geo.index); this.grow(cap); this.mesh = new THREE.Mesh(this.geo, set.mat); this.mesh.customDepthMaterial = set.depth; this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; this.n = 0; }
+  grow(cap) { const old = this.buf; this.cap = cap; this.buf = ['iPos', 'iAnim', 'iTeam'].map((k, i) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4); a.setUsage(THREE.DynamicDrawUsage); if (old) a.array.set(old[i].array); this.geo.setAttribute(k, a); return a; }); }
+  add(x, y, z, s, a, b, m, turn, c, flash) { if (this.n >= this.cap) this.grow(this.cap * 2); const o = this.n++ * 4, [P, A, T] = this.buf; P.array[o] = x; P.array[o + 1] = y; P.array[o + 2] = z; P.array[o + 3] = s; A.array[o] = a; A.array[o + 1] = b; A.array[o + 2] = m; A.array[o + 3] = turn; T.array[o] = c.r; T.array[o + 1] = c.g; T.array[o + 2] = c.b; T.array[o + 3] = flash; }
+  flush() { this.geo.instanceCount = this.n; this.mesh.visible = this.n > 0; for (const b of this.buf) { b.clearUpdateRanges(); b.addUpdateRange(0, this.n * 4); b.needsUpdate = true; } this.n = 0; }
+}
+export class Models {
+  constructor(shared) { this.uniforms = { ...shared, uKeep: { value: 0 }, uBones: { value: null }, uBonesW: { value: 1024 } }; this.list = {}; this.batches = new Map(); this.group = new THREE.Group(); }
+  async load(base = 'assets/models/') {
+    const j = f => fetch(base + f).then(r => { if (!r.ok) throw new Error(f + ' ' + r.status); return r.json(); }), [man, rigs, bin] = await Promise.all([j('manifest.json'), j('rigs.json'), fetch(base + 'rigs.bin').then(r => r.arrayBuffer())]); this.manifest = man; this.rigs = rigs;
+    const f = new Float32Array(bin), W = 1024, H = Math.ceil(f.length / 4 / W), d = new Float32Array(W * H * 4); d.set(f); const t = new THREE.DataTexture(d, W, H, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; this.uniforms.uBones.value = t; for (const k in rigs) rigs[k].base = rigs[k].offset / 4;
+    const atlas = await new THREE.TextureLoader().loadAsync(base + 'atlas.png'); atlas.flipY = false; atlas.colorSpace = THREE.SRGBColorSpace; atlas.anisotropy = 4; atlas.premultiplyAlpha = false; this.mat = new THREE.MeshLambertMaterial({ map: atlas, vertexColors: true }); dress(this.mat, this, false); this.depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); dress(this.depth, this, true);
+    const L = new GLTFLoader(), geo = {}; await Promise.all([...new Set(Object.values(man).map(m => m.pack).filter(Boolean))].map(async p => { (await L.loadAsync(base + p + '.glb')).scene.traverse(o => { if (o.isMesh) geo[p + '/' + (o.userData.name ?? o.name)] = o.geometry; }); }));
+    for (const id in man) { const m = man[id], src = m.same ? { ...man[m.same], ...m, pack: man[m.same].pack } : m, g = geo[src.pack + '/' + src.node]; if (!g) { console.warn('no mesh for', id); continue; } const n = g.attributes.position.count; if (!g.attributes._bone) g.setAttribute('_bone', new THREE.BufferAttribute(new Float32Array(n), 1)); if (!g.attributes.color) g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3)); this.list[id] = { id, key: src.pack + '/' + src.node, geo: g, rig: rigs[src.rig], attack: src.attack ?? 'attack', scale: src.scale ?? 1, height: src.height ?? 1.8, tint: src.tint && new THREE.Color(...src.tint) }; }
+  }
+  has(id) { return !!this.list[id]; }
+  frames(m, clip, t) { // table places for the two poses around time t, and the blend
+    const r = m.rig; if (!r) return [-1, -1, 0, 0]; const c = r.clips[clip] ?? r.clips.idle ?? Object.values(r.clips)[0], n = c.frames, f = t * (r.fps ?? 15), k = c.loop ? f % n : Math.min(n - 1, f), a = Math.floor(k), b = c.loop ? (a + 1) % n : Math.min(n - 1, a + 1), s = r.bones.length * 3, B = r.base; return [B + (c.start + a) * s, B + (c.start + b) * s, k - a];
+  }
+  length(m, clip) { const c = m.rig?.clips[clip]; return c ? c.frames / (m.rig.fps ?? 15) : 1; }
+  hitAt(m, clip) { const c = m.rig?.clips[clip]; return c?.hit ? c.hit / (m.rig.fps ?? 15) : .3; }
+  put(id, x, y, z, turn, clip, t, team, flash = 0, scale = 1) { const m = this.list[id]; if (!m) return false; let b = this.batches.get(m.key); if (!b) { b = new Batch(this, m.geo); this.batches.set(m.key, b); this.group.add(b.mesh); } const [a, c, k] = this.frames(m, clip, t); b.add(x, y, z, m.scale * scale, a, c, k, turn, team, flash); return true; }
+  flush() { for (const b of this.batches.values()) b.flush(); }
+}

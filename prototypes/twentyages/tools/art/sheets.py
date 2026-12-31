@@ -1,0 +1,84 @@
+"""Contact sheets. python tools/art/sheets.py <name ...>   (no name = list them). Pictures go to shots/art/."""
+import json, os, subprocess, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.normpath(os.path.join(HERE, '../..')); SHOT = os.path.join(ROOT, 'shots', 'art')
+sys.path.insert(0, HERE)
+from build import blender
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+def label(path):
+    j = json.load(open(path + '.labels.json')); im = Image.open(path).convert('RGB'); d = ImageDraw.Draw(im); W, H = im.size
+    if j['labels'] and j['labels'][0]['text']:
+        cols = len({round(l['x'], 4) for l in j['labels']}); size = max(11, min(34, int(W / cols / 8.6))); f = ImageFont.truetype('C:/Windows/Fonts/segoeuib.ttf', size)
+        for l in j['labels'] if size > 11 else []:
+            t = l['text']; ff = f
+            while ff.size > 9 and d.textlength(t, ff) > W / cols * .96: ff = ImageFont.truetype('C:/Windows/Fonts/segoeuib.ttf', ff.size - 1)
+            d.text((l['x'] * W, l['y1'] * H - size * .35), t, font=ff, fill=(255, 255, 255), stroke_width=max(1, size // 9), stroke_fill=(30, 36, 20), anchor='mb')
+    a = np.asarray(im).astype(int); busy = np.where((np.abs(a - a[2, 2]).max(2) > 60).sum(1) > 3)[0]; top = max(0, int(busy[0]) - 40) if len(busy) else 0
+    im.crop((0, top, W, H)).save(path); os.remove(path + '.labels.json')
+
+def man(): return json.load(open(os.path.join(ROOT, 'assets/models/manifest.json')))
+def items(ids, clip='idle', frame=0, team='blue', turn=-28, **k): return [dict(id=i, clip=clip, frame=frame, team=team, turn=turn, **k) for i in ids]
+
+def jobs():
+    M = man(); P = lambda p: [k for k, v in M.items() if v['pack'] == p]
+    J = {}
+    BIGP = ('horseman', 'catapult', 'settler-wagon')
+    J['machines'] = dict(items=items(BIGP), cols=3, cell=(4.8, 5.6), px=112, lift=.16)
+    J['people'] = dict(items=items([k for k in P('people') if k not in BIGP]), cols=5, cell=(2.0, 2.75), px=160, lift=.30)
+    J['people-game'] = dict(items=items(P('people')), cols=13, cell=(1.7, 2.6), px=26, lift=.3)
+    J['people-back'] = dict(items=items(P('people'), turn=150), cols=5, cell=(2.0, 2.75), px=140, lift=.30)
+    J['enemies'] = dict(items=items(P('enemies'), team='red'), cols=5, cell=(2.8, 3.6), px=115, lift=.30)
+    J['enemies-game'] = dict(items=items(P('enemies'), team='red'), cols=9, cell=(2.4, 3.4), px=26, lift=.3)
+    clips = lambda id, cl, team='blue': [dict(id=id, clip=c, frame=f, team=team, turn=t, label=f'{c} {f}') for c, f, t in cl]
+    J['clips-human'] = dict(items=clips('swordsman', [('idle', 0, -28), ('walk', 0, -60), ('walk', 3, -60), ('walk', 6, -60), ('walk', 9, -60), ('attack', 0, -28), ('attack', 4, -28), ('attack', 6, -28), ('attack', 8, -28), ('death', 5, -28), ('death', 9, -28), ('death', 21, -28)])
+        + clips('warrior', [('idle', 0, -28), ('attack2', 0, -28), ('attack2', 5, -28), ('attack2', 8, -28), ('attack2', 11, -60)]) + clips('archer', [('walk', 2, -28), ('shoot', 0, -28), ('shoot', 5, -28), ('shoot', 9, -28), ('shoot', 9, 60), ('shoot', 11, -28)])
+        + clips('spear-thrower', [('throw', 0, -28), ('throw', 5, -28), ('throw', 7, -28), ('throw', 10, -28)]) + clips('worker', [('work', 5, -28), ('work', 8, -28), ('cast', 6, -28), ('cast', 10, -28)]), cols=8, cell=(2.5, 2.9), px=80, lift=.28)
+    small = [k for k in P('buildings') if k not in ('wooden-town-hall', 'stone-town-hall', 'farm', 'scaffold-8')]
+    J['halls'] = dict(items=items(['wooden-town-hall', 'stone-town-hall', 'farm', 'scaffold-8'], None), cols=2, cell=(12.0, 13.0), px=66, lift=.22)
+    J['buildings'] = dict(items=items(small, None), cols=5, cell=(6.4, 7.0), px=50, lift=.22)
+    J['buildings-game'] = dict(items=items(P('buildings'), None), cols=8, cell=(11, 11), px=22, lift=.2)
+    J['walls'] = dict(items=items([k for k in P('walls') if '-wall-' in k], None, turn=-22), cols=4, cell=(4.0, 5.0), px=100, lift=.28)
+    for n in ('halls', 'buildings', 'walls'): J[n + '-back'] = dict(J[n], items=[dict(i, turn=i['turn'] + 180) for i in J[n]['items']])
+    J['wagon'] = dict(items=[dict(id='settler-wagon', clip='idle', frame=0, turn=t, label=f'turned {t}') for t in (-28, 60, 150, 240)], cols=4, cell=(4.6, 4.6), px=86, lift=.30)
+    real = lambda p: [k for k in P(p) if 'same' not in M[k]]
+    J['heroes'] = dict(items=items(['warrior'] + real('heroes')), cols=4, cell=(2.5, 3.2), px=160, lift=.30); J['heroes-back'] = dict(J['heroes'], items=items(['warrior'] + real('heroes'), turn=150))
+    J['bone-servants'] = dict(items=[dict(i, label=f'Step {k + 1}') for k, i in enumerate(items([f'bone-servant-{k}' for k in range(1, 11)]))], cols=5, cell=(2.4, 3.0), px=130, lift=.30)
+    J['mercenaries'] = dict(items=items([k for k in P('mercenaries') if 'rider' not in k] + ['mercenary-night-rider']), cols=4, cell=(2.5, 3.0), px=160, lift=.32)
+    J['town'] = dict(items=items([k for k in P('town') if k != 'cargo-wagon']), cols=5, cell=(2.2, 3.0), px=145, lift=.32); J['cargo'] = dict(items=items(['cargo-wagon']) + [dict(id='cargo-wagon', turn=150, label='From behind')], cols=2, cell=(5.4, 6.0), px=148, lift=.16)
+    big = ['hideout', 'obelisk-of-power']; mid = [k for k in real('places') if k not in big + ['spike-trap', 'land-mine', 'healing-ward']]
+    J['places-big'] = dict(items=items(big, None), cols=2, cell=(11.5, 12), px=70, lift=.26); J['places'] = dict(items=items(mid, None), cols=4, cell=(6.2, 8.2), px=64, lift=.24); J['places-back'] = dict(J['places'], items=items(mid, None, turn=152)); J['places-big-back'] = dict(J['places-big'], items=items(big, None, turn=152))
+    J['items'] = dict(items=[dict(i, label=i['id'][5:].capitalize()) for i in items(P('items'), None)], cols=4, cell=(1.7, 1.55), px=235, lift=.25); J['traps'] = dict(items=items(['spike-trap', 'land-mine', 'healing-ward'], None), cols=3, cell=(4.8, 5.0), px=112, lift=.16)
+    J['nature'] = dict(items=items(P('nature')[:7], None), cols=4, cell=(5.4, 8.0), px=72, lift=.32)
+    J['props'] = dict(items=items(P('nature')[7:], None), cols=5, cell=(4.0, 4.0), px=80, lift=.22)
+    six = [k for p in ('heroes', 'mercenaries', 'town') for k in real(p)]
+    J['clips-new'] = dict(items=[dict(id=i, clip=c, frame=f, turn=t, label=f'{i} {c}') for i, c, f, t in [(k, 'walk', 3, -60) for k in six] + [('ranger', 'shoot', 9, -28), ('necromancer', 'cast', 9, -28), ('monk', 'attack2', 5, -28), ('monk', 'attack2', 8, -28), ('hero-cleric', 'attack', 6, -28), ('wizard', 'cast', 9, -28), ('wizard', 'death', 21, -28), ('trader', 'throw', 5, -28), ('bone-servant-1', 'death', 21, -28), ('mercenary-night-rider', 'attack', 4, -28), ('child', 'walk', 9, -60)]], cols=8, cell=(3.0, 3.2), px=66, lift=.32)
+    J['people2-game'] = dict(items=items(six), cols=14, cell=(2.0, 2.9), px=26, lift=.3); J['places-game'] = dict(items=items(real('places'), None), cols=8, cell=(9, 9), px=22, lift=.22); J['nature-game'] = dict(items=items(P('nature') + P('items'), None), cols=14, cell=(4.6, 6.4), px=24, lift=.3)
+    mob = ['swordsman', 'spear-thrower', 'archer', 'club-fighter', 'mace-fighter', 'horseman', 'master-swordsman', 'improved-archer', 'stone-club-fighter', 'worker', 'wizard', 'fine-swordsman', 'stone-thrower', 'mercenary-rogue', 'mercenary-berserker', 'mercenary-defender', 'monk', 'troll', 'rebel-brute', 'rebel-poacher', 'improved-club-fighter', 'necromancer', 'mercenary-cleric', 'spider']
+    J['crowd'] = dict(items=[dict(id=mob[(k * 7 + k // 24) % 24], team='red' if k % 24 < 12 else 'blue', turn=70 if k % 24 < 12 else -70, clip='walk' if k % 3 else 'attack', frame=k % 11, label=' ', at=((k * 37 % 10 - 5) * .05, (k * 53 % 10 - 5) * .06)) for k in range(120)], cols=24, cell=(1.5, 1.7), px=22, pitch=52, lift=.3)
+    late = [k for k in real('late') if k not in ('bomb', 'nuclear-missile', 'road')]
+    J['late'] = dict(items=items(late, None), cols=3, cell=(6.4, 8.0), px=84, lift=.26); J['late-back'] = dict(J['late'], items=items(late, None, turn=152)); J['late-small'] = dict(items=items(['bomb', 'nuclear-missile', 'road'], None) + [dict(id='bomb', clip='walk', frame=3, turn=-60, label='Bomb walking')], cols=4, cell=(3.0, 4.2), px=135, lift=.28)
+    CV = P('civic'); wide = [k for k in CV if k not in ('steel-town-hall', 'lantern', 'reinforced-guard-tower', 'imperial-guard-tower', 'cannon-tower', 'hut-site', 'camp-campfire')]
+    J['civic'] = dict(items=items(wide), cols=4, cell=(5.6, 7.8), px=72, lift=.26); J['civic-back'] = dict(J['civic'], items=items(wide, turn=152)); tw = ['reinforced-guard-tower', 'imperial-guard-tower', 'cannon-tower', 'lantern']
+    J['towers2'] = dict(items=items(tw) + items(['reinforced-wall-gate-closed', 'reinforced-wall-straight', 'reinforced-wall-post', 'steel-wall-gate-closed', 'steel-wall-straight', 'steel-wall-post']), cols=5, cell=(3.9, 7.9), px=82, lift=.26); J['steelhall'] = dict(items=items(['steel-town-hall']) + items(['steel-town-hall'], turn=150), cols=2, cell=(11, 13), px=72, lift=.24)
+    SO = P('soldiers'); ft = [k for k in SO if 'hors' not in k and 'caval' not in k and 'cat' not in k and 'cannon' not in k]; big = [k for k in SO if k not in ft]
+    J['soldiers'] = dict(items=items(ft), cols=5, cell=(2.5, 3.1), px=128, lift=.22); J['soldiers-back'] = dict(J['soldiers'], items=items(ft, turn=150)); J['riders-guns'] = dict(items=items(big), cols=4, cell=(3.6, 4.0), px=110, lift=.24); J['riders-back'] = dict(J['riders-guns'], items=items(big, turn=150))
+    J['clips-guns'] = dict(items=[dict(id=i, clip=c, frame=f, turn=-28, label=f'{i} {c} {f}') for i, c, f in (('musketeer', 'walk', 3), ('musketeer', 'shoot', 7), ('musketeer', 'shoot', 9), ('musketeer', 'death', 21), ('horse-archer', 'walk', 3), ('horse-archer', 'shoot', 8), ('cannon', 'shoot', 4), ('assassin', 'attack', 6), ('cleric', 'cast', 10), ('knight', 'attack', 6))], cols=5, cell=(3.4, 4.0), px=94, lift=.24)
+    J['fortress'] = dict(items=items([k for k in P('fortress') if k != 'emperor-morvane'], team='red'), cols=5, cell=(3.9, 5.6), px=82, lift=.32); J['fortress-back'] = dict(J['fortress'], items=items([k for k in P('fortress') if k != 'emperor-morvane'], team='red', turn=150))
+    J['emperor'] = dict(items=[dict(id='emperor-morvane', turn=-28, clip='idle', frame=0, team='red', label='Emperor Morvane'), dict(id='emperor-morvane', turn=150, clip='idle', frame=0, team='red', label='From behind')], cols=2, cell=(9.4, 11.4), px=85, lift=.36)
+    J['clips-fortress'] = dict(items=[dict(id='emperor-morvane', clip=c, frame=f, turn=-28, label=f'{c} {f}') for c, f in (('walk', 3), ('walk', 9), ('attack', 4), ('attack', 6), ('cast', 10), ('death', 21))] + [dict(id=i, clip=c, frame=f, turn=-28) for i, c, f in (('swordsman', 'idle', 0), ('emperors-general', 'attack2', 6), ('emperors-royal-advisor', 'cast', 10), ('emperors-royal-guards', 'walk', 3), ('emperors-guard', 'shoot', 9), ('demolisher', 'throw', 6))], cols=6, cell=(7.4, 8.6), px=36, lift=.28)
+    J['clips-horse'] = dict(items=clips('horseman', [('idle', 0, -28), ('walk', 0, -70), ('walk', 3, -70), ('walk', 6, -70), ('walk', 9, -70), ('attack', 4, -28), ('attack', 6, -28), ('death', 9, -28), ('death', 21, -28)])
+        + clips('catapult', [('idle', 0, -28), ('walk', 5, -28), ('shoot', 5, -60), ('shoot', 8, -60), ('shoot', 22, -60), ('death', 17, -28)]) + clips('settler-wagon', [('idle', 0, -28), ('walk', 4, -60), ('walk', 12, -60), ('death', 19, -28)]), cols=5, cell=(4.0, 3.9), px=80, lift=.24)
+    J['clips-beasts'] = dict(items=clips('spider', [('idle', 0, -28), ('walk', 2, -28), ('walk', 7, -28), ('attack', 5, -28), ('attack', 7, -28), ('death', 8, -28), ('death', 19, -28)], 'red') + clips('sludge-minion', [('idle', 0, -28), ('walk', 3, -28), ('walk', 10, -28), ('attack', 5, -28), ('attack', 8, -28), ('death', 9, -28), ('death', 20, -28)], 'red')
+        + clips('troll', [('idle', 0, -28), ('walk', 0, -60), ('walk', 4, -60), ('throw', 5, -28), ('throw', 7, -28), ('throw', 10, -28), ('death', 21, -28)], 'red') + clips('rebel-brute', [('attack', 4, -28), ('attack', 6, -28), ('walk', 7, -28)], 'red') + clips('dread-captain', [('attack2', 5, -28), ('attack2', 8, -28)], 'red') + clips('night-lord', [('attack', 4, -28), ('attack', 6, -28)], 'red'), cols=7, cell=(3.0, 3.3), px=76, lift=.26)
+    return J
+
+def run(js):
+    for n, j in js.items(): j['out'] = os.path.join(SHOT, 'work', n + '.png').replace('\\', '/')
+    p = os.path.join(SHOT, 'work', 'job.json'); json.dump(list(js.values()), open(p, 'w')); blender('sheet.py', p)
+    for j in js.values(): label(j['out'])
+
+if __name__ == '__main__':
+    J = jobs(); names = sys.argv[1:]
+    if not names: print(*J)
+    else: run({n: J[n] for n in names})

@@ -1426,10 +1426,11 @@
       "title": "Knockabout",
       "folder": "prototypes/knockabout",
       "summary": "A floppy physics brawler for 1 to 8 players: grab with L1/R1, tap to punch, raise your arms with X/Y, lift people up and throw them out of the ring or into the saws, spikes and fire. Three punches knock you down, longer every time. Versus, teams or co-op waves on seven trap arenas; several controllers on one screen, or online rooms with phones.",
-      "status": "playable",
-      "statusNote": "brawler, own server",
+      "status": "deprecated",
+      "statusNote": "abandoned",
+      "deprecated": "Abandoned 2026-12-31 and taken off games.radgh.com.",
       "date": "2026-10-23",
-      "isNew": true,
+      "isNew": false,
       "tags": [
         "brawler",
         "physics",
@@ -1440,8 +1441,7 @@
       "server": {
         "port": 8470,
         "path": "prototypes/knockabout/"
-      },
-      "live": "knockabout"
+      }
     },
     {
       "id": "tumblefair",

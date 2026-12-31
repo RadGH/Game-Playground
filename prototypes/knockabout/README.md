@@ -1,5 +1,8 @@
 # Knockabout
 
+- **Status:** abandoned (Radley 2026-12-31: "Let's delete knockabout, never made it"). Its server and page on games.radgh.com are gone.
+- **Kept because:** Rogueloot and Roverlands import `js/client/look.js`, `builder.js`, `nav.js` and `server/accounts.js`.
+
 > **QA pass pending** (added 2026-11-11): the next time this game is worked on, run `tools/prepublish-check.sh knockabout` from the playground and fix what it finds — game-lint (on 2026-11-11: 3 browser-tooltip, 1 no-whats-new), modules nothing loads (`tools/game-reach.mjs`), and a `tests/walk.mjs` that walks every screen on desktop + phone (`tools/walk-screens.mjs`; none yet). Replace this note with the **Status / Play / Next / Parked** block (`~/claude/docs/game-standards.md`) and add `knockabout` to `tools/qa-passed.json`. Publishing this game refuses until the checks pass.
 
 A floppy physics brawler for the couch: grab, punch, wobble, and toss your friends out of the arena or into its traps.

@@ -49,7 +49,9 @@ done
 # model-library: only the GLB models, their card pictures and models.json go out (Grimring loads them, 2026-11-15);
 # the library page, Codex sheets and build tools stay home. js/recolour.js + js/recolours.js DO go out (2026-12-11: the shared
 # recolour hook; Deepmark and Dungeon Kit import it).
-EXCLUDE='^avatar-3d/chibi4/|^model-library/(index[.]html|README[.]md|css/|js/library[.]js|ref/|tools/|runs|data/spend)|(^|/)(tests|test-results|playwright-report|node_modules)/|/research/.*[.](png|jpe?g|webp)$|/assets/ref/.*[.]png$|^package(-lock)?[.]json$|^playwright[.]config[.]js$'
+# avatar-3d/tabard/ref: the painting references (1.1 GB, 2026-12-31, second disk alert): only the local art tools read them, and every
+# game server's release used to carry its own copy.
+EXCLUDE='^avatar-3d/chibi4/|^avatar-3d/tabard/ref/|^model-library/(index[.]html|README[.]md|css/|js/library[.]js|ref/|tools/|runs|data/spend)|(^|/)(tests|test-results|playwright-report|node_modules)/|/research/.*[.](png|jpe?g|webp)$|/assets/ref/.*[.]png$|^package(-lock)?[.]json$|^playwright[.]config[.]js$'
 # Review screenshots (shots/ folders, ~2.5 GB) are never loaded by a game: left out of the live site (owner 2026-12-12,
 # after the droplet's disk alert). Kept: shots a page links (Vehicle Kit's before/after sheets).
 SHOTS='(^|/)shots/'

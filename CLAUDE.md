@@ -134,7 +134,7 @@ When work is laid out (rounds, milestones, a feedback list), finish ALL of it be
 | `prototypes/lanternfall/` | Side-scrolling pixel action RPG (`docs/HANDOFF.md` = remaining work) | playable |
 | `prototypes/bannerline/` | Lockstep RTS of game modes (lane wars, hunters vs farmers) | abandoned (owner 2026-11-30) |
 | `prototypes/thousandvale/` | Online RPG server (Node + WebSockets + Postgres), 8490/8491 | on hold — read `docs/ON-HOLD.md` |
-| `prototypes/knockabout/` | Floppy physics brawler, own server 8470-8473 | live |
+| `prototypes/knockabout/` | Floppy physics brawler, own server 8470-8473 | abandoned (owner 2026-12-31; off the site, server removed; Rogueloot + Roverlands still import its code) |
 | `prototypes/rogueloot/` | Co-op action RPG, own server 8580-8583 | on hold |
 | `prototypes/roverlands/` | Co-op vehicle game, own server 8550-8553 | on hold |
 | `prototypes/tumblefair/` | Phone party game, own server 8480/8483 (`docs/MINIGAMES.md`) | live |

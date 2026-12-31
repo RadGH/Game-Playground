@@ -1,6 +1,6 @@
 {
   "why": "Abandoned or deprecated work: these unit tests never run at publish (tools/unit-scope.mjs) and abandoned games skip their pre-publish pass (tools/publish-stable.sh). `npm run test:unit` still runs everything. Entries are folders or test-file patterns with *.",
-  "owner": "2026-11-30: \"FORGET bannerline that game is abandoned! Stop testing old games!\" — \"Farhold: Abandon. Proctown: abandon unless used by oathwild (it is: kept). Only maintain chibi 2.6 and tabard models, everything else including kestrel is abandoned/deprecated.\" Thousandvale: maintain. 2026-12-28: \"remove mine town, chimneylight, Eugene drive. abandoning those. also oddhaven.\" (taken off games.radgh.com)",
+  "owner": "2026-11-30: \"FORGET bannerline that game is abandoned! Stop testing old games!\" — \"Farhold: Abandon. Proctown: abandon unless used by oathwild (it is: kept). Only maintain chibi 2.6 and tabard models, everything else including kestrel is abandoned/deprecated.\" Thousandvale: maintain. 2026-12-28: \"remove mine town, chimneylight, Eugene drive. abandoning those. also oddhaven.\" (taken off games.radgh.com) 2026-12-31: \"Let's delete knockabout, never made it\" (server and site gone; the source stays: Rogueloot and Roverlands import its look.js, builder.js, nav.js, accounts.js)",
   "skip": [
     "prototypes/bannerline",
     "prototypes/farhold",
@@ -14,6 +14,7 @@
     "prototypes/oddhaven",
     "prototypes/chimneylight",
     "prototypes/minetown",
-    "prototypes/eugene"
+    "prototypes/eugene",
+    "prototypes/knockabout"
   ]
 }

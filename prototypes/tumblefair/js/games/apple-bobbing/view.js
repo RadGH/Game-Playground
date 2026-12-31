@@ -8,7 +8,7 @@
 // predicts its own lane with the sim's own functions and only tells the server WHEN it pressed. A watch-only screen
 // (the TV) draws one long tub with every lane side by side.
 import { chip } from '../../client/gamehud.js';
-import { createTunes } from '../../client/tunes.js';
+import { createTunes, useAudio } from '../../client/tunes.js';
 import { appleX, settle, bite, newLane } from './sim.js';
 
 const DUNK = 0.42;                                    // seconds a dunk takes (down and up)
@@ -105,13 +105,14 @@ export function createView(ctx) {
   function paintMe() { if (mine) $('.ab-score').textContent = `${mine.score} apple${mine.score === 1 ? '' : 's'}`; }
 
   // ---- little sounds of our own (crunch, splash), on the tunes context
-  let ac = null; try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { ac = null; }
+  let ac = null, out = null;
+  const release = useAudio(c => { ac = c; out = c.createGain(); out.connect(c.destination); });
   const nb = (() => { if (!ac) return null; const b = ac.createBuffer(1, ac.sampleRate * 0.6, ac.sampleRate), d = b.getChannelData(0); let s = 3; for (let i = 0; i < d.length; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823.5 - 1; } return b; })();
   function burst(at, f0, f1, q, peak, dur, type = 'bandpass') {
     const s = ac.createBufferSource(); s.buffer = nb; const f = ac.createBiquadFilter(); f.type = type; f.Q.value = q;
     f.frequency.setValueAtTime(f0, at); f.frequency.exponentialRampToValueAtTime(f1, at + dur);
     const v = ac.createGain(); v.gain.setValueAtTime(0.0001, at); v.gain.exponentialRampToValueAtTime(peak, at + 0.005); v.gain.exponentialRampToValueAtTime(0.0001, at + dur);
-    s.connect(f); f.connect(v); v.connect(ac.destination); s.start(at); s.stop(at + dur + 0.05);
+    s.connect(f); f.connect(v); v.connect(out); s.start(at); s.stop(at + dur + 0.05);
   }
   const ok = () => { if (!ac) return false; if (ac.state !== 'running') { ac.resume().catch(() => {}); return false; } return true; };
   function crunch() { if (!ok()) return; const at = ac.currentTime + 0.12; for (const k of [0, 0.05, 0.11]) burst(at + k, 2600, 1200, 1.4, 0.35, 0.05); }
@@ -284,6 +285,6 @@ export function createView(ctx) {
       if (mine && phase === 'play') { const can = t >= mine.from && t >= mine.stun; btn.classList.toggle('wait', !can); }
       draw(t);
     },
-    dispose() { removeEventListener('keydown', onKey); ro?.disconnect(); tunes.dispose(); try { ac?.close(); } catch { /* closed */ } },
+    dispose() { removeEventListener('keydown', onKey); ro?.disconnect(); tunes.dispose(); release(); out?.disconnect(); },
   };
 }

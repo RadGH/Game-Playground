@@ -193,7 +193,9 @@ input[type=text], input:not([type]) { user-select: text; -webkit-user-select: te
 .costumes { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
 .costume { border: 3px solid var(--ink); border-radius: 14px; background: #fff; padding: 6px; display: grid; gap: 2px; justify-items: center; font-size: 13px; }
 .costume img { width: 64px; height: 64px; border-radius: 50%; background: var(--paper2); } .costume.on { background: var(--sun); } .costume:not(.own) { background: #eef3f4; } .costume[data-poor] { opacity: .6; }
-body[data-net=reconnecting]::after { content: 'Reconnecting…'; position: fixed; top: calc(var(--st) + 4px); left: 50%; transform: translateX(-50%); z-index: 90; background: #b3261e; color: #fff; padding: 4px 12px; border-radius: 999px; font-size: 13px; }
+body[data-net=reconnecting]::after { content: 'Reconnecting…'; position: fixed; top: calc(var(--st) + 4px); left: 50%; transform: translateX(-50%); z-index: 90; background: #b3261e; color: #fff; padding: 4px 12px; border-radius: 999px; font-size: 13px; white-space: nowrap; pointer-events: none; }
+/* while the line is down, buttons that only talk to the server look off and ignore taps (js/client/offline.js has the list) */
+body[data-net=reconnecting] :is([data-act=skip], [data-act=vote], [data-act=again], [data-act=start], [data-act=quick], [data-act=opt], [data-act=holidaymode], [data-act=pickgame], [data-act=roll], [data-act=card], [data-act=choose], [data-act=item], [data-act=kick], [data-act=votekick]) { opacity: .45; pointer-events: none; }
 
 /* ---- the bug / idea button and form (js/client/feedback.js) ---- */
 .fb-btn { position: fixed; z-index: 45; top: calc(var(--st) + 8px); right: calc(var(--sr) + 8px); width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--ink); background: #fff; color: var(--ink); font: 900 18px/1 var(--font); box-shadow: 0 3px 0 var(--ink); opacity: .75; cursor: pointer; padding: 0; }

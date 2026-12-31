@@ -2,6 +2,7 @@
 // the controls); a TV or laptop can join as "the big screen" (it only watches). This file owns the screens — title,
 // lobby, board, vote, minigame intro, results, final — and hands the 3D work to stage / lineup / boardview / play.
 import { connect } from './net.js';
+import { blockedOffline } from './offline.js';
 import { createStage } from './stage.js';
 import { createControls, isTouch } from './controls.js';
 import { createLineup } from './lineup.js';
@@ -691,7 +692,7 @@ net.on('rooms', m => { S.pub = m.list || []; S.modal?.drawFind?.(); });
 
 // ------------------------------------------------------------------ taps
 screen.addEventListener('click', e => {
-  const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+  const b = e.target.closest('[data-act]'); if (!b || b.disabled || blockedOffline(net.status, b.dataset.act)) return;
   sfx.unlock(); sfx('tap');
   const act = b.dataset.act;
   switch (act) {

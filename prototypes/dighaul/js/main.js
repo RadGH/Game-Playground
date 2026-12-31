@@ -27,7 +27,7 @@ import { createLeaderboard } from '../../../leaderboardkit/js/kit.js';
 import { attachUi } from '../../../leaderboardkit/js/ui.js';
 import { createInput } from './input.js';
 import { createAudio } from './audio/audio.js';
-import { createSaves, exportText, importText, describeGame } from './save.js';
+import { createSaves, createSaveWarning, exportText, importText, describeGame, DAMAGED_TEXT, DAMAGED_NO_COPY_TEXT, SAVE_FAILED_TEXT } from './save.js';
 import { strokeDir, startsOnSame } from './ui/stroke.js';
 
 const BUILD = 'r1';
@@ -84,7 +84,9 @@ async function boot() {
 
   // ---- the claim: the saved one, or a fresh one behind the title
   const startSim = (save, seed = null) => { const sim = app.sim = createSim({ data, tuning: T, seed: seed ?? (Math.random() * 4294967296) >>> 0, save }); view.setSim(sim); app.build.on = false; app.build.tool = null; view.ghost = null; app.dirty = false; app.laySig = ''; return sim; };
-  startSim(app.saves.game());
+  // (a trial run on a spare copy: a damaged save must never stop the game starting)
+  const saved = app.saves.loadGame(g => { const sim = createSim({ data, tuning: T, save: structuredClone(g) }); sim.step(); sim.serialize(); nextGoal(sim); app.describe(g); });
+  startSim(saved.game);
   hud = app.hud = createHud(app);
   const input = app.input = createInput({ canvas, app });
   app.onDevice = d => { hud.setDevice(d); if (windows.find('help')) windows.find('help').render(); };
@@ -102,7 +104,8 @@ async function boot() {
   app.zoomed = () => { app.settings.zoom = Math.round(view.cam.zoom); clearTimeout(app.zoomT); app.zoomT = setTimeout(app.persist, 800); };
 
   // ---- saving
-  const saveGame = () => { if (!app.sim) return false; const g = app.sim.serialize(); g.at = Date.now(); app.dirty = false; return app.saves.writeGame(g); };
+  const warnSave = createSaveWarning();
+  const saveGame = () => { if (!app.sim) return false; const g = app.sim.serialize(); g.at = Date.now(); const ok = app.saves.writeGame(g); app.dirty = !ok; if (warnSave(ok, !document.hidden)) toast(SAVE_FAILED_TEXT, 'bad', 9000); return ok; };
   app.saveGame = saveGame;
   /** Said once on this device (a first-time hint), then never again. */
   const once = (key, text, kind = '', ms = 6000) => { if (app.settings.told[key]) return; app.settings.told[key] = 1; app.persist(); toast(text, kind, ms); };
@@ -318,6 +321,7 @@ async function boot() {
   hud.setDevice(coarse ? 'touch' : 'mouse');
   app.go('title');
   document.getElementById('boot')?.remove();
+  if (saved.damaged) tell({ title: 'Saved game not loaded', text: saved.kept ? DAMAGED_TEXT : DAMAGED_NO_COPY_TEXT });
   requestAnimationFrame(frame);
 }
 

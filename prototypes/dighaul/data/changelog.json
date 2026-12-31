@@ -2,6 +2,15 @@
   "game": "Dig and Haul",
   "entries": [
     {
+      "id": "2026-12-30-safer-saves",
+      "date": "2026-12-30",
+      "title": "Safer saves",
+      "items": [
+        "A saved game that got damaged can no longer stop the game from starting: a new game starts, you are told, and the old save is kept as a copy.",
+        "If your browser can't save (storage full or blocked), the game now says so once and keeps trying, instead of failing silently."
+      ]
+    },
+    {
       "id": "2026-12-30-sound-back",
       "date": "2026-12-30",
       "title": "Sound comes back",

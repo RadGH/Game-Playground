@@ -7,6 +7,28 @@
 //   tunes.dispose()           call from the view's dispose()
 // Browsers only play sound after a tap; by the time a minigame starts the player has tapped plenty. If the audio
 // context cannot run, every call is silently nothing — a sound must never break a game.
+import { keepAudioAwake } from '../../../../shared/audio-wake.js';
+
+// One sound context for every game view (tunes and their own sounds), kept alive after the phone has been away.
+let shared = null, watching = false;
+const users = new Set();
+const make = () => { try { return new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } };
+/** build(ac) runs now, and again with a new context if the phone killed the old one. Returns release(), for dispose. */
+export function useAudio(build) {
+  if (!shared || shared.state === 'closed') shared = make();
+  if (!shared) return () => {};
+  if (!watching) {
+    watching = true;
+    keepAudioAwake({ context: () => shared, revive: () => {
+      const old = shared; shared = make(); try { old?.close()?.catch?.(() => {}); } catch { /* already closed */ }
+      if (shared) for (const u of users) { try { u(shared); } catch { /* never break the game for a sound */ } }
+    } });
+  }
+  users.add(build);
+  try { build(shared); shared.resume?.()?.catch?.(() => {}); } catch { /* no sound */ }
+  return () => { users.delete(build); };
+}
+
 const SEMI = n => Math.pow(2, n / 12);
 // [semitones from the key note, beats]; null = rest
 const TUNES = {
@@ -30,14 +52,13 @@ const TUNES = {
 
 export function createTunes({ volume = 0.32 } = {}) {
   let ac = null, master = null, musicBus = null, noiseBuf = null, timer = 0, tune = null, beat = 0, nextAt = 0, idx = 0, bassBeat = 0, muted = false;
-  try {
-    ac = new (window.AudioContext || window.webkitAudioContext)();
+  const release = useAudio(c => {
+    ac = c; nextAt = 0;
     master = ac.createGain(); master.gain.value = volume; master.connect(ac.destination);
-    musicBus = ac.createGain(); musicBus.gain.value = 1; musicBus.connect(master);
+    musicBus = ac.createGain(); musicBus.gain.value = muted ? 0.0001 : 1; musicBus.connect(master);
     noiseBuf = ac.createBuffer(1, ac.sampleRate * 1.0, ac.sampleRate); const d = noiseBuf.getChannelData(0); let s = 9;
     for (let i = 0; i < d.length; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823.5 - 1; }
-    ac.resume?.().catch(() => {});
-  } catch { ac = null; }
+  });
   const ok = () => ac && ac.state !== 'closed';
   function env(at, peak, dur, dest = master, attack = 0.01) { const g = ac.createGain(); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(peak, at + attack); g.gain.exponentialRampToValueAtTime(0.0001, at + dur); g.connect(dest); return g; }
   function tone(at, type, f0, f1, peak, dur, dest = master, cut = 0, vib = 0) {
@@ -105,7 +126,7 @@ export function createTunes({ volume = 0.32 } = {}) {
         else if (name === 'ding') { tone(at, 'sine', 1320 * pitch, 1320 * pitch, 0.35, 1.2); tone(at, 'sine', 3300 * pitch, 3300 * pitch, 0.08, 0.6); }
       } catch { /* never break the game for a sound */ }
     },
-    dispose() { clearInterval(timer); tune = null; try { ac?.close(); } catch { /* already closed */ } ac = null; },
+    dispose() { clearInterval(timer); tune = null; release(); try { master?.disconnect(); } catch { /* gone */ } ac = null; },
   };
   return api;
 }

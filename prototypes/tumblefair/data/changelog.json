@@ -2,6 +2,16 @@
  "_doc": "Player-facing changelog for Tumblefair, newest first (shared/whats-new.js reads it). Append one entry at EVERY publish: plain language, what players will notice, no file names. `id` is stable and unique (date, plus a letter for a second publish that day).",
  "entries": [
   {
+    "id": "2026-12-30-offline",
+    "date": "2026-12-30",
+    "title": "Clearer when your phone loses the connection",
+    "items": [
+      "When your phone drops off the game, the Reconnecting note now shows straight away instead of several seconds later.",
+      "While it is reconnecting, Continue, vote, roll and the other buttons that need the server are greyed out, so a tap is never quietly lost.",
+      "Music and minigame sounds come back after you switch to another app and return on an iPhone."
+    ]
+  },
+  {
     "id": "2026-12-06-touch",
     "date": "2026-12-06",
     "title": "Steadier touch on phones",

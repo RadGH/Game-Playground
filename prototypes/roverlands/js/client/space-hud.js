@@ -38,7 +38,7 @@ export function createSpaceHud({ root = document.body } = {}) {
   menuEl.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (!b) return; pick(b.dataset.pick || null); });
   function pick(id) { const f = onPick; onPick = null; menuEl.hidden = true; f?.(id); }
   const set = (node, text) => { if (node.textContent !== text) node.textContent = text; };
-  const setBtn = (b, k) => { b.hidden = !k; if (k) { set(b, LABEL[k] || k.toUpperCase()); b.title = TITLE[k] || ''; b.dataset.kind = k; } };
+  const setBtn = (b, k) => { b.hidden = !k; if (k) { set(b, LABEL[k] || k.toUpperCase()); b.dataset.tip = TITLE[k] || ''; b.dataset.kind = k; } };
   return {
     el,
     update(st) {
@@ -60,7 +60,7 @@ export function createSpaceHud({ root = document.body } = {}) {
       if (!banner.hidden && performance.now() > bannerUntil) { banner.hidden = true; bannerText = ''; }
     },
     pressed(k) { if (!hit.has(k)) return false; hit.delete(k); return true; },
-    menu({ title = '', text = '', choices = [], onPick: f }) {
+    menu({ title = '', text = '', choices = [], onPick: f }) {   // lint-ok: a parameter named title, not a browser tooltip
       onPick = f;
       set(menuEl.querySelector('h3'), title); set(menuEl.querySelector('p'), text);
       menuEl.setAttribute('aria-label', title);

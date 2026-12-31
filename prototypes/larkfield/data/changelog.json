@@ -1,6 +1,16 @@
 {
  "entries": [
   {
+   "id": "2026-12-30-tabs",
+   "date": "2026-12-30",
+   "title": "Journal tabs stay put",
+   "items": [
+    "Tapping Farm, Log or another tab at the end of the row no longer throws the row back to its start.",
+    "Each tab remembers how far you had scrolled while the Journal is open.",
+    "On a phone, a long press no longer selects text or opens the browser menu."
+   ]
+  },
+  {
    "id": "2026-12-03-round-3",
    "date": "2026-12-03",
    "title": "Trucks, tractors, a living farmyard and a town waking up",

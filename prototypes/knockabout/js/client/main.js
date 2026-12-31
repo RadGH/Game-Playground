@@ -22,6 +22,8 @@ import { createLocalSession } from './local.js';
 import { loadSim, simKind } from './sim.js';
 import { svgPortrait } from '../../../thousandvale/js/client/ui/svg-portrait.js';
 import { installOnline } from './online-ui.js';
+import { installTooltips } from '../../../../shared/tooltip.js';
+import { createWhatsNew } from '../../../../shared/whats-new.js';
 
 const COLORS = [
   { name: 'Red', color: '#ff4d4d' }, { name: 'Blue', color: '#3d8bff' }, { name: 'Green', color: '#3ecf5a' }, { name: 'Yellow', color: '#ffd23f' },
@@ -47,6 +49,24 @@ const feedback = installFeedback({ view, nav, debug: () => ({ screen: S.screen, 
 addEventListener('pointerdown', () => sounds.unlock(), { capture: true });
 addEventListener('keydown', () => sounds.unlock(), { capture: true });
 window.knockabout = S; S.view = view;      // for tests and the console
+installTooltips();   // styled tooltips for anything with data-tip (shared/tooltip.js)
+
+// ---- What's new (data/changelog.json): a button on the title and in the pause menu, with a dot while unread ----------
+const news = createWhatsNew({ url: new URL('../../data/changelog.json', import.meta.url), key: 'knockabout', title: "What's new" });
+const newsButton = () => news.button({ label: "What's new", className: 'btn big' });
+// the window is the shared one: while it is up it takes the controller ring (B closes it), then hands it back
+let newsBack = null;
+new MutationObserver(() => {
+  const el = document.querySelector('body > .wn-modal');
+  if (el && !newsBack) {
+    newsBack = { root: nav.root, modal: S.modal }; S.modal = el;
+    el.querySelector('[data-close]').dataset.back = '1';
+    el.querySelectorAll('.wn-entry').forEach(e => { e.dataset.nav = '1'; });   // lets a controller scroll the list
+    nav.attach(el.querySelector('.wn-panel'), { keep: false });
+  } else if (!el && newsBack) {
+    const { root, modal } = newsBack; newsBack = null; S.modal = modal; nav.attach(root, { keep: false });
+  }
+}).observe(document.body, { childList: true });
 
 function go(screen) { S.screen = screen; S.history.push(screen); screenEl.className = screen; document.body.dataset.screen = screen; }
 const humans = () => S.players.filter(p => !p.cpu);
@@ -97,6 +117,7 @@ async function showTitle() {
       <div class="title-btns"><button class="btn huge primary" data-play data-autofocus>Play</button>
       <button class="btn big" data-how>How to play</button></div>
       <p class="press">Press any button on a controller or keyboard to start</p></div>`;
+  screenEl.querySelector('.title-btns').append(newsButton());
   nav.attach(screenEl, { keep: false });
   screenEl.querySelector('[data-play]').onclick = () => toLobby();
   screenEl.querySelector('[data-how]').onclick = () => showHow();
@@ -339,9 +360,9 @@ function matchTick(dt) {
   const sess = S.session; if (!sess) return;
   // input: each local human's own device
   for (const p of humans()) sess.setInput(p.pid, S.pauseNav ? {} : input.held(p.dev));
-  for (const p of humans()) { const e = input.edges(p.dev); if (e.start) { togglePause(); break; } }
-  if (sess.paused) { if (S.pauseNav) nav.handle(anyEdges()); return; }
-  if (S.pauseNav) nav.handle(anyEdges());      // online: the menu is open but the match goes on
+  for (const p of humans()) { const e = input.edges(p.dev); if (e.start && !S.modal) { togglePause(); break; } }
+  if (sess.paused) { if (S.pauseNav && !S.modal) nav.handle(anyEdges()); return; }
+  if (S.pauseNav && !S.modal) nav.handle(anyEdges());      // online: the menu is open but the match goes on
   sess.tick(dt);
   const fr = sess.frame(), snap = fr.b;
   const evs = sess.drain(); if (evs.length) onEvents(evs, snap);
@@ -369,6 +390,7 @@ function showPause() {
   const on = S.session.kind === 'online';
   el.innerHTML = on ? `<div class="panel"><h2>Menu</h2><p class="note">An online match keeps going while this is open.</p><div class="col"><button class="btn big primary" data-resume data-back data-autofocus>Keep playing</button><button class="btn big" data-how2>How to play</button>${online.isHost ? '<button class="btn big" data-end>End the match for everyone</button>' : ''}<button class="btn big" data-quit>Leave the room</button></div></div>`
     : `<div class="panel"><h2>Paused</h2><div class="col"><button class="btn big primary" data-resume data-back data-autofocus>Keep playing</button><button class="btn big" data-restart>Start this match again</button><button class="btn big" data-how2>How to play</button><button class="btn big" data-quit>Back to the players</button></div></div>`;
+  el.querySelector('[data-how2]').after(newsButton());
   document.body.append(el); S.pauseNav = el;
   nav.attach(el.querySelector('.panel'), { keep: false });
   el.querySelector('[data-resume]').onclick = () => hidePause();
@@ -431,7 +453,7 @@ function showVote() {
   function draw() {
     screenEl.innerHTML = `<div class="vote-wrap"><h2 class="shout">Vote for the next arena</h2>
       <p class="note center">${voters.some(p => p.dev !== 'touch') ? 'Left / right to choose, A to lock in. ' : ''}Tap a card to vote. <span class="timer"></span></p>
-      <div class="vchoices">${choices.map((a, i) => `<button class="vcard" data-choice="${i}"><img src="${view.arenaPicture(a)}" alt=""><b>${esc(a.name)}${a.id === S.last?.arena?.id ? ' <i>(again)</i>' : ''}</b><div class="voters">${voters.filter(p => pick.get(p.pid) === i).map(p => `<span class="vdot${locked.has(p.pid) ? ' locked' : ''}" style="--seat:${p.color}" title="${esc(p.name)}">${esc(p.name.slice(0, 1))}</span>`).join('')}</div></button>`).join('')}</div>
+      <div class="vchoices">${choices.map((a, i) => `<button class="vcard" data-choice="${i}"><img src="${view.arenaPicture(a)}" alt=""><b>${esc(a.name)}${a.id === S.last?.arena?.id ? ' <i>(again)</i>' : ''}</b><div class="voters">${voters.filter(p => pick.get(p.pid) === i).map(p => `<span class="vdot${locked.has(p.pid) ? ' locked' : ''}" style="--seat:${p.color}" data-tip="${esc(p.name)}">${esc(p.name.slice(0, 1))}</span>`).join('')}</div></button>`).join('')}</div>
       <div class="row end"><button class="btn" data-back>Back</button><button class="btn primary big" data-go>Go!</button></div></div>`;
     nav.attach(screenEl);
   }

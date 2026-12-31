@@ -31,11 +31,24 @@ export function createLayers({ onChange = () => {} } = {}) {
   }
   /** Outside dialogs (What's new, sign-in) count as the top layer while they are open. */
   const foreign = () => [...document.querySelectorAll('.wn-modal, .rgs-signin')].filter(e => e.isConnected && e.offsetParent !== null).pop() || null;
+  // shared/dialog.js (fixed to the screen, so offsetParent says nothing): while one is open it owns keys and the pad
+  const dialog = () => {
+    const d = document.querySelector('.gdlg-modal'); if (!d) return null;
+    const press = () => d.querySelector('.gdlg-ok')?.click();
+    const onEdges = E => {
+      const list = [...d.querySelectorAll('button, input')], i = list.indexOf(document.activeElement), step = E.right || E.down ? 1 : E.left || E.up ? -1 : 0;
+      if (step) list[(Math.max(0, i) + step + list.length) % list.length]?.focus();
+      else if (E.a && document.activeElement?.tagName === 'BUTTON' && d.contains(document.activeElement)) document.activeElement.click();
+      else if (E.a || E.b) press();
+      return true;
+    };
+    return { el: d, foreign: true, blocking: true, onBack: press, onEdges };
+  };
   return {
     push,
-    top() { const f = foreign(); if (f) return { el: f, foreign: true, blocking: true, onBack: () => (f.querySelector('[data-close], .rgs-x, [aria-label=Close]')?.click()) }; return stack[stack.length - 1] || null; },
+    top() { const g = dialog(); if (g) return g; const f = foreign(); if (f) return { el: f, foreign: true, blocking: true, onBack: () => (f.querySelector('[data-close], .rgs-x, [aria-label=Close]')?.click()) }; return stack[stack.length - 1] || null; },
     get stack() { return stack; },
-    blocking() { return !!foreign() || stack.some(r => r.blocking); },
+    blocking() { return !!dialog() || !!foreign() || stack.some(r => r.blocking); },
     closeAll(kind = null) { for (const r of stack.slice().reverse()) if (!kind || r.kind === kind) r.close(); },
     find: kind => stack.find(r => r.kind === kind) || null,
   };

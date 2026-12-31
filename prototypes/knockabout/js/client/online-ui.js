@@ -244,7 +244,7 @@ export function installOnline(ctx) {
       const everyone = S.players.filter(p => !p.cpu && !p.gone);
       const dotsFor = i => everyone.map(p => {
         const voted = votes[p.pid] != null, at = voted ? votes[p.pid] : p.mine ? pick.get(p.pid) : null;
-        return at === i ? `<span class="vdot${voted ? ' locked' : ''}" style="--seat:${p.color}" title="${esc(p.name)}">${esc(p.name.slice(0, 1))}</span>` : '';
+        return at === i ? `<span class="vdot${voted ? ' locked' : ''}" style="--seat:${p.color}" data-tip="${esc(p.name)}">${esc(p.name.slice(0, 1))}</span>` : '';
       }).join('');
       const count = i => Object.values(votes).filter(v => v === i).length;
       screenEl.innerHTML = `<div class="vote-wrap"><h2 class="shout">Vote for the next arena</h2>

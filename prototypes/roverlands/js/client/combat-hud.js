@@ -20,7 +20,7 @@ export function createCombatHud({ root = document.body } = {}) {
       <div class="rl-cb-vhp" hidden><div class="rl-cb-row"><em></em><span></span></div><div class="rl-cb-bar"><i></i></div></div>
       <div class="rl-cb-camp" hidden></div>
     </div>
-    <button type="button" class="rl-cb-repair" hidden data-nonav="1" title="Use the Field repair kit (G / d-pad right)">REPAIR</button>
+    <button type="button" class="rl-cb-repair" hidden data-nonav="1" data-tip="Use the Field repair kit (G / d-pad right)">REPAIR</button>
     <div class="rl-cb-card" hidden></div>`;
   root.append(el);
   const $ = s => el.querySelector(s);

@@ -47,17 +47,19 @@ export function connect({ url = null, getTicket = null } = {}) {
     ws.onerror = () => {};
   }
   function setStatus(s) { if (net.status !== s) { net.status = s; fire('status', s); } }
+  // Closing a dead socket can take a long while to reach onclose, and sends are dropped meanwhile: say so straight away.
+  const drop = () => { setStatus('reconnecting'); ws.close(); };
   // A phone that was locked can come back with a socket that still says "open" but is dead (report #33, iPhone): the
   // server answers a ping every 3 s, so silence for 10 s while the page is showing means reconnect now.
   let lastMsg = performance.now(), retry = null;
   const stale = () => ws && ws.readyState === 1 && performance.now() - lastMsg > 10000;
-  pingTimer = setInterval(() => { if (!document.hidden && stale()) { tries = 0; ws.close(); return; } net.send({ t: 'ping', at: Math.round(performance.now()) }); }, 3000);
+  pingTimer = setInterval(() => { if (!document.hidden && stale()) { tries = 0; drop(); return; } net.send({ t: 'ping', at: Math.round(performance.now()) }); }, 3000);
   // Come straight back when the phone wakes up or the tab is shown again, rather than waiting out the back-off.
   document.addEventListener('visibilitychange', () => {
     if (document.hidden || !ws) return;
     tries = 0;
     if (ws.readyState > 1 && retry) { clearTimeout(retry); retry = null; open(); }   // closed while asleep: straight back
-    else if (ws.readyState === 1 && performance.now() - lastMsg > 4000) { lastMsg = performance.now(); ws.close(); }   // maybe dead: reopen
+    else if (ws.readyState === 1 && performance.now() - lastMsg > 4000) { lastMsg = performance.now(); drop(); }   // maybe dead: reopen
   });
   net.join = (code, display = false) => { net.code = code; net.display = display; net.send({ t: 'join', code, ...(display ? { display: true } : {}) }); };
   /** Sign in with a ticket, or out with null. The server answers 'acct' then 'me'. */

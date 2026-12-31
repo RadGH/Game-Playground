@@ -8,6 +8,7 @@
 // audio clock when sound is running (minus the speaker's output delay), the page clock otherwise — and only the
 // verdict goes to the server (`hit` { n, q } / `stray` n), which checks it for sense.
 import { chip } from '../../client/gamehud.js';
+import { useAudio } from '../../client/tunes.js';
 import { scoreOf, stepSec, SECTIONS, mult } from './sim.js';
 
 const LEAD = 1.7;                                          // seconds a note is visible before it reaches the line
@@ -41,7 +42,7 @@ export function createView(ctx) {
 
   // ---------------------------------------------------------------- sound
   let ac = null, master = null;
-  try { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0.55; master.connect(ac.destination); } catch { ac = null; }
+  const release = useAudio(c => { if (ac) toPageClock(); ac = c; master = ac.createGain(); master.gain.value = 0.55; master.connect(ac.destination); });
   const noiseBuf = (() => { if (!ac) return null; const b = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate), d = b.getChannelData(0); let s = 7; for (let i = 0; i < d.length; i++) { s = (s * 16807) % 2147483647; d[i] = s / 1073741823.5 - 1; } return b; })();
   function env(at, peak, dur, attack = 0.004) { const g = ac.createGain(); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(peak, at + attack); g.gain.exponentialRampToValueAtTime(0.0001, at + dur); g.connect(master); return g; }
   function tone(at, type, f0, f1, peak, dur) { const o = ac.createOscillator(); o.type = type; o.frequency.setValueAtTime(f0, at); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, at + dur * 0.8); o.connect(env(at, peak, dur)); o.start(at); o.stop(at + dur + 0.05); }
@@ -63,10 +64,15 @@ export function createView(ctx) {
   let mode = null, a0 = 0, p0 = 0, lat = 0, schedUpTo = 0;
   function startSong(offset = 0) {
     if (mode) return;
+    p0 = performance.now() / 1000 + 0.12 - offset;
     if (ac && ac.state === 'running') { mode = 'audio'; a0 = ac.currentTime + 0.12 - offset; lat = Math.min(0.3, (ac.outputLatency || 0) + (ac.baseLatency || 0)); }
-    else { mode = 'perf'; p0 = performance.now() / 1000 + 0.12 - offset; ac?.resume?.().catch(() => {}); }
+    else { mode = 'perf'; ac?.resume?.().catch(() => {}); }
     schedUpTo = Math.max(0, offset);
   }
+  // The audio clock stops while the player is away (and restarts from 0 in a new context); the round does not.
+  function toPageClock() { if (mode === 'audio') mode = 'perf'; }
+  const onHide = () => { if (document.hidden) toPageClock(); };
+  document.addEventListener('visibilitychange', onHide);
   const songNow = () => mode === 'audio' ? ac.currentTime - a0 : mode === 'perf' ? performance.now() / 1000 - p0 : -LEAD;
   const heard = () => songNow() - lat;                       // what the player is hearing (and seeing) right now
   const acAt = t => mode === 'audio' ? a0 + t : (ac ? ac.currentTime + (t - songNow()) : 0);
@@ -225,6 +231,6 @@ export function createView(ctx) {
         b.actor?.update(dt);
       }
     },
-    dispose() { removeEventListener('keydown', onKey); ro?.disconnect(); try { ac?.close(); } catch { /* already closed */ } for (const m of mats) m.dispose(); },
+    dispose() { removeEventListener('keydown', onKey); ro?.disconnect(); document.removeEventListener('visibilitychange', onHide); release(); master?.disconnect(); for (const m of mats) m.dispose(); },
   };
 }

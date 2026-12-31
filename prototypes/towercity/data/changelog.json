@@ -2,6 +2,14 @@
   "game": "Tower City",
   "entries": [
     {
+      "id": "2026-12-30-pinch",
+      "date": "2026-12-30",
+      "title": "Zoom that lets go",
+      "items": [
+        "Fixed on phones: after a notification, a swipe from the edge or switching apps, one finger could act like a pinch and the zoom felt stuck. The game now forgets fingers that are no longer on the screen."
+      ]
+    },
+    {
       "id": "2026-12-28-join-card-seen",
       "date": "2026-12-28",
       "title": "The leaderboard question, asked properly",

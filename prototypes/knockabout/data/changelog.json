@@ -1,0 +1,15 @@
+{
+ "_doc": "Player-facing changelog for Knockabout, newest first (shared/whats-new.js reads it). Append one entry at EVERY publish: plain language, what players will notice, no file names. `id` is stable and unique (date, plus a letter for a second publish that day).",
+ "entries": [
+  {
+   "id": "2026-12-30-steadier",
+   "date": "2026-12-30",
+   "title": "Steadier online play",
+   "items": [
+    "If your phone loses the game for a moment (a call, a lock screen, a weak signal), it now reconnects by itself within seconds instead of freezing.",
+    "Coming back on a new connection no longer gets you dropped a few seconds later.",
+    "The score bar no longer redraws when nothing changed, which is lighter on phones."
+   ]
+  }
+ ]
+}

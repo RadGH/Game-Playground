@@ -6,7 +6,7 @@ export function createHud(root) {
   const el = document.createElement('div'); el.className = 'hud'; root.append(el);
   el.innerHTML = `<div class="hud-top"><div class="hud-round"></div><div class="hud-scores"></div></div><div class="hud-banner"></div><div class="hud-toasts"></div><div class="hud-hint"></div>`;
   const $ = s => el.querySelector(s);
-  let bannerTimer = 0, lastScores = '';
+  let bannerTimer = 0, lastRound = '', lastScores = '';
   return {
     el,
     show(v) { el.classList.toggle('on', !!v); },
@@ -16,13 +16,13 @@ export function createHud(root) {
       if (waves) bits.push(`Wave <b>${snap.wave ?? 1}</b>`);
       else bits.push(`Round <b>${snap.round ?? 1}</b> of ${snap.rounds ?? 1}`);
       if (Number.isFinite(snap.timeLeft) && snap.phase === 'fight') bits.push(`<span class="time${snap.timeLeft < 10 ? ' low' : ''}">${Math.ceil(snap.timeLeft)}</span>`);
-      $('.hud-round').innerHTML = bits.join(' · ');
+      // update() runs every frame: only touch the page when what it shows has changed
+      const round = bits.join(' · ');
+      if (round !== lastRound) $('.hud-round').innerHTML = lastRound = round;
       const sc = snap.score || {};
-      const key = JSON.stringify(sc) + teamMode;
-      if (key !== lastScores) {
-        lastScores = key;
-        $('.hud-scores').innerHTML = Object.entries(sc).map(([k, n]) => { const w = who(k, teamMode); return w ? `<span class="hs" style="--seat:${w.color}"><i></i>${esc(w.name)} <b>${n}</b></span>` : ''; }).join('');
-      }
+      // compared as built, so a new match with the same scores still gets its own names and colours
+      const chips = Object.entries(sc).map(([k, n]) => { const w = who(k, teamMode); return w ? `<span class="hs" style="--seat:${w.color}"><i></i>${esc(w.name)} <b>${n}</b></span>` : ''; }).join('');
+      if (chips !== lastScores) $('.hud-scores').innerHTML = lastScores = chips;
     },
     banner(text, { secs = 1.6, cls = '' } = {}) {
       const b = $('.hud-banner'); b.className = 'hud-banner ' + cls; b.textContent = text;

@@ -1,6 +1,14 @@
 {
   "entries": [
     {
+      "id": "2026-12-30-save-warning",
+      "date": "2026-12-30",
+      "title": "A warning when saving fails",
+      "items": [
+        "If your browser can't save (storage full or blocked), the game now says so once and keeps trying, instead of failing silently."
+      ]
+    },
+    {
       "id": "2026-12-25-away",
       "date": "2026-12-25",
       "title": "Sister towns live on",

@@ -49,6 +49,8 @@ import { mapFor } from '../../net/places.js';
 import { createNav } from '../../../../knockabout/js/client/nav.js';
 import { qrSvg, joinUrl } from '../../../../tumblefair/js/client/qr.js';
 import { createWhatsNew } from '../../../../../shared/whats-new.js';
+import { installTooltips, hideTip } from '../../../../../shared/tooltip.js';
+import { showCode } from '../../../../../shared/dialog.js';
 import { el, esc, store, fmtTime, isTouch, createLayers } from './dom.js';
 import { createSettings, QUALITIES } from './settings.js';
 import { createMe, portrait, lookReady } from './me.js';
@@ -68,7 +70,7 @@ import { PROFILE_KEY } from '../../net/loopback.js';
 import { partName } from '../../../../knockabout/js/client/look.js';
 import { doorOf } from '../shop-signs.js';
 
-const CSS = ['../../../css/roverlands.css', '../../../../../shared/whats-new.css'];
+const CSS = ['../../../css/roverlands.css', '../../../../../shared/whats-new.css', '../../../../../shared/tooltip.css', '../../../../../shared/dialog.css'];
 const MODES = { county: { name: 'County', blurb: 'The big map: drive anywhere, earn gold, buy vehicles and clothes. Best with friends.' }, flag: { name: 'Flag Run', blurb: 'Drive out, grab the flag, bring it home. Fastest time wins.' }, sandbox: { name: 'Sandbox', blurb: 'Every vehicle parked around. Drive anything, anywhere.' } };
 export const CONTROLS = [
   ['Drive / walk', 'W A S D', 'Left stick (steer) + RT gas / LT brake', 'Stick + GAS / BRAKE'],
@@ -93,6 +95,7 @@ export function createUI(opts = {}) {
   for (const href of CSS) { const u = new URL(href, import.meta.url).href; if (![...document.querySelectorAll('link[rel=stylesheet]')].some(l => l.href === u)) { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = u; document.head.append(l); } }
   let vehicles = Array.isArray(opts.vehicles) ? opts.vehicles : opts.vehicles?.vehicles || [];
   const vehicleName = k => vehicles.find(v => v.id === k)?.name || String(k || 'vehicle').replace(/_/g, ' ');
+  installTooltips();
   let lastClosed = 0, screen = 'boot';
   const layers = createLayers({ onChange: () => { attachNav(); if (!layers.blocking()) lastClosed = performance.now(); else if (document.pointerLockElement) document.exitPointerLock?.(); } });
   const nav = createNav();
@@ -114,21 +117,21 @@ export function createUI(opts = {}) {
   // ------------------------------------------------------------------------------------------ fixed chrome: corner + HUD
   const hud = el('div', 'rl-hud'); hud.hidden = true;
   hud.innerHTML = `<div class="rl-tl"><div class="rl-flagbox"><div class="rl-flagline"></div><div class="rl-clock"></div></div>
-    <div class="rl-goldrow"><div class="rl-gold" hidden title="Gold"><i aria-hidden="true"></i><b>0</b></div><button class="rl-phone-btn" type="button" hidden aria-label="Phone" title="Phone (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10 18h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
+    <div class="rl-goldrow"><div class="rl-gold" hidden data-tip="Gold"><i aria-hidden="true"></i><b>0</b></div><button class="rl-phone-btn" type="button" hidden aria-label="Phone" data-tip="Phone (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10 18h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div>
     <div class="rl-speed" hidden><b>0</b><span>km/h</span><i></i></div></div>
     <div class="rl-seathint" hidden></div><div class="rl-toasts"></div><div class="rl-banner" hidden></div>
-    <div class="rl-spectate" hidden></div><div class="rl-netdot" title="Connection"></div>`;
+    <div class="rl-spectate" hidden></div><div class="rl-netdot" data-tip="Connection"></div>`;
   const minimap = createMinimap(model); hud.append(minimap.el);
   minimap.el.addEventListener('click', () => openMap());
   const corner = el('div', 'rl-cornerbar');
-  const menuBtn = el('button', 'rl-corner rl-menu-btn', '☰'); menuBtn.type = 'button'; menuBtn.title = 'Menu'; menuBtn.setAttribute('aria-label', 'Menu');
+  const menuBtn = el('button', 'rl-corner rl-menu-btn', '☰'); menuBtn.type = 'button'; menuBtn.dataset.tip = 'Menu'; menuBtn.setAttribute('aria-label', 'Menu');
   const report = installReport({ layers, shot: takeShot, debug: debugInfo, nameOf: () => me.get().name });
   corner.append(menuBtn);   // the report form lives in the ☰ menu only (no floating ! button)
   const touch = createTouch({ settings: () => settings.get() });
   const rating = createRating({ root: hud, send: m => S.net?.send(m), vehicleName, onRated: r => history.addRating(r) });
   document.body.append(hud, touch.el, corner);
-  menuBtn.addEventListener('click', () => openMenu());
-  hud.querySelector('.rl-phone-btn').addEventListener('click', () => togglePhone());
+  menuBtn.addEventListener('click', () => { hideTip(); openMenu(); });   // a click focuses the button, which opens its tooltip
+  hud.querySelector('.rl-phone-btn').addEventListener('click', () => { hideTip(); togglePhone(); });
   const acct = installAccount({ me, toast: t => toast(t) });
   me.on(cur => { if (S.net) S.net.send({ t: 'me', name: cur.name, look: cur.look }); if (screen === 'title') drawTitle(); });
 
@@ -518,7 +521,7 @@ export function createUI(opts = {}) {
     const rec = modal(`<div class="rl-bigqr">${qrHtml}</div><b class="rl-code huge">${esc(code)}</b><p class="rl-note center">${esc(joinUrl(code))}</p><div class="rl-row end"><button class="rl-btn primary" data-x data-back>Close</button></div>`, { kind: 'bigqr', cls: 'rl-qrmodal' });
     return rec;
   }
-  function copyLink(code) { const link = joinUrl(code); (navigator.clipboard?.writeText(link) || Promise.reject()).then(() => toast('Invite link copied.'), () => { prompt('Copy this link:', link); }); }
+  function copyLink(code) { const link = joinUrl(code); (navigator.clipboard?.writeText(link) || Promise.reject()).then(() => toast('Invite link copied.'), () => { showCode({ title: 'Invite link', text: 'Copy this link:', code: link }); }); }
   function drawLobby() {
     const room = S.net?.room; if (!room || !lobbyRec || lobbyRec.closed) return;
     if (qrFor !== room.code) qrOf(room.code);

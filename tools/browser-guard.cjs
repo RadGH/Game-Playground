@@ -5,7 +5,7 @@
 //
 //   1. GPU, not CPU. Headless Chromium draws WebGL with SwiftShader (software) by default: one 3D page took ~90% of all
 //      8 CPU threads. On Windows we swap any swiftshader / software-GL flags for ANGLE on Direct3D 11, which uses the
-//      RTX 3080 Ti. Set PW_SOFTWARE_GL=1 to keep software drawing for one run (e.g. a pixel-exact comparison).
+//      graphics card. Set PW_SOFTWARE_GL=1 to keep software drawing for one run (e.g. a pixel-exact comparison).
 //   2. One heavy job at a time. Launching a browser takes a machine-wide lock (D:\playground\.heavy-lock\owner.json);
 //      a second process waits until the first one's browsers are all closed or the process has ended. Blender runs
 //      take the same lock through `node tools/browser-guard.cjs run -- <command…>` (avatar-3d/tabard/tools/env.sh).

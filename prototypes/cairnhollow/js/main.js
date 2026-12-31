@@ -16,7 +16,7 @@ import { H, W, TILE, LEVEL, GROUND, xOf, yOf, zOf } from './sim/consts.js';
 import { createMirror } from './client/mirror.js';
 import { createHost } from './client/host-link.js';
 import { createControls } from './client/controls.js';
-import { createSaves } from './client/saves.js';
+import { createSaves, createSaveWarning, SAVE_FAILED_TEXT } from './client/saves.js';
 import { startCloud } from './client/cloud.js';
 import { createView } from './render/view.js';
 import { createTerrain } from './render/terrain.js';
@@ -165,11 +165,13 @@ app.loadSlot = async (slot) => {
   await app.regionWin?.arrived();
   return true;
 };
+const warnSave = createSaveWarning();
 app.saveNow = async () => {
   if (!app.slot || app.noAutosave) return;
   const s = await app.host.save(); if (!s) return;
   const pop = mirrorPop();
-  app.saves.write(app.slot, s, { name: s.name, day: s.day, pop, race: s.race, size: s.size, kind: s.kind });
+  const ok = app.saves.write(app.slot, s, { name: s.name, day: s.day, pop, race: s.race, size: s.size, kind: s.kind });
+  if (warnSave(ok, !document.hidden)) app.toast(SAVE_FAILED_TEXT, 'bad', 9000);
   app.regionWin?.tick();
   app.cloud?.saveSoon?.();
 };

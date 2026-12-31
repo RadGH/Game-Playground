@@ -463,7 +463,7 @@ How can we identify that?"*
   (`lakeIndex`: z bands for inside / outside, 64 m cells for the shore distance, exact to 64 m); river pieces are cut
   by rows (≤ 260 rows, ≤ 48 points); the Water Kit's river finds its nearest segments through a cell index (same
   answers, `waterkit/js/bodies.js`); caps of 96 tiles and 220 river pieces a window. Every step is labelled in the lag
-  notes. `tests/water-near.test.mjs` builds the reported windows + a coast: worst step 4–13 ms (was 46,225).
+  notes. `tests/water-near.test.mjs` (removed in W2 together with the near-water window; `tests/w2.test.mjs` covers the water now) built the reported windows + a coast: worst step 4–13 ms (was 46,225).
 
 ## Felling (V2, 2026-12-10)
 

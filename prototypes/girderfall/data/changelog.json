@@ -1,6 +1,14 @@
 {
   "entries": [
     {
+      "id": "2026-12-31-join-card-account",
+      "date": "2026-12-31",
+      "title": "The leaderboard card knows your account",
+      "items": [
+        "Signed in? The \"Join the leaderboard?\" card now says so and shows the account name your runs will go up under, instead of asking you to pick a name."
+      ]
+    },
+    {
       "id": "2026-12-30-lighter-start",
       "date": "2026-12-30",
       "title": "A lighter start",

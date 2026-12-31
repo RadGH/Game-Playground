@@ -102,9 +102,11 @@ export function attachUi(lb, { windows, icon: gameIcon = null, hasIcon = null, t
       const el = promptEl = document.createElement('aside');
       el.className = `lb-prompt lb-at-${PLACES.includes(ui.place) ? ui.place : 'bottom-right'}`;
       el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Join the leaderboard');
-      el.innerHTML = `<div class="lb-prompt-top">${icon('trophy', 22)}<div><b>Join the leaderboard?</b><span>Show your best runs with a name you pick. Nothing is shared unless you join.</span></div></div>
+      el.innerHTML = `<div class="lb-prompt-top">${icon('trophy', 22)}<div><b>Join the leaderboard?</b><span data-lb-who>Show your best runs with a name you pick. Nothing is shared unless you join.</span></div></div>
         ${(h => (h ? `<p class="lb-prompt-hint">${esc(h)}</p>` : ''))(typeof hint === 'function' ? hint() : hint)}
         <div class="lb-prompt-btns"><button type="button" class="lb-link" data-lb-p="privacy">What's shared</button><span></span><button type="button" class="lb-mini" data-lb-p="no">Not now</button><button type="button" class="lb-mini lb-on" data-lb-p="join">${icon('check', 15)}Join</button></div>`;
+      // (2026-12-31, owner: "does not seem to recognize I am signed in") a signed-in player is asked under their account name
+      lb.user().then(u => { const who = u && (u.username || u.name), at = el.querySelector('[data-lb-who]'); if (who && at) at.innerHTML = `Signed in as <b>${esc(who)}</b>: your best runs show under that name with the verified mark. Nothing is shared unless you join.`; }).catch(() => {});
       const clock = seenClock();
       let watch = null;
       const gone = () => { el.dataset.gone = '1'; clearInterval(watch); if (promptEl === el) promptEl = null; };

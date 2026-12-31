@@ -5,7 +5,7 @@ A real-time strategy game seen from above (camera 35-60 degrees down, 25-60 m aw
 
 **Look:** chunky fantasy RTS. Oversized heads, hands, weapons and shoulders; thick simple shapes; strong silhouettes that
 read at 40 px tall; warm painted colours. May feel like classic fantasy RTS games. **Never** copy, trace or import a
-Blizzard (or any other game's) model, texture or icon, and never open `D:\battle.net` or `references/`.
+model, texture or icon from any other game, and never open the private source folders.
 Everything is made by our own Python scripts in Blender. No paid services.
 
 ## Scale and axes

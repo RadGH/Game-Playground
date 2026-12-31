@@ -559,6 +559,17 @@ def rope():
 def cabbage():
     return spots(leaves(['#2f5b27', '#4f8637', '#7fb04c', '#b9d777'], 91, 90, (18, 30)), '#d9ecaa', 5, 3, (6, 10))
 
+def scales():
+    im = pil(base(['#6f6f74', '#98989c', '#c4c4c6', '#f0f0f0'], 261, 3, 3, .45)); d = ImageDraw.Draw(im); n = 7; w = N / n
+    for r in range(n * 2, -2, -1):                                # rows of rounded scales, each lit along its lower edge
+        for q in range(-1, n + 1):
+            x, y = (q + (r % 2) * .5) * w, r * w * .62; t = 1 - .30 * y / N; g = int(178 * t + 26 * math.sin(q * 2.3 + r * 1.7)); d.ellipse([x, y - w * .35, x + w, y + w * .78], fill=(g, g, g), outline=(int(g * .50),) * 3, width=2); d.arc([x + 3, y - w * .30, x + w - 3, y + w * .68], 30, 150, fill=(min(255, int(g * 1.34)),) * 3, width=3)
+    return arr(im)
+
+def wing():
+    X, Y = grid(N, N); img = base(['#85858a', '#b0b0b4', '#d8d8da', '#ffffff'], 263, 4, 2, .30, .1); ray = np.abs(((X - .5) / np.maximum(1.05 - Y * -.0 - (1 - Y) * .0, .1) * 5) % 1 - .5)
+    return shade(img, 1 - .28 * np.exp(-(ray / .07) ** 2) - .12 * (Y > .9))
+
 def cells():
     c = {}
     T = lambda name, *a, **k: c.__setitem__(name, team(*a, **k))
@@ -598,6 +609,8 @@ def cells():
     P('chitin', base(['#3a2a2c', '#5a4040', '#7e5a50', '#a98068'], 193, 3, 5, .5, .3)); P('chitin2', base(['#1c1430', '#30214d', '#4c3673', '#7857a0'], 194, 3, 5, .5, .3)); P('spidermark', spots(base(['#3a2a2c', '#5a4040', '#7e5a50'], 195, 3, 5, .5), '#e08a2e', 8, 6, (8, 15)))
     P('stalkmark', spots(base(['#1c1430', '#30214d', '#4c3673'], 196, 3, 5, .5), '#b8f04a', 12, 7, (6, 12))); P('glowyellow', glow(['#c07a10', '#eeb52a', '#ffe567', '#fffbd0'], 246)); P('youngspider', spots(base(['#6a4a2c', '#8c663e', '#b28a58'], 197, 4, 4, .5), '#4a2f1c', 4, 7, (6, 12))); P('eye', eyecell())
     P('slime', spots(base(['#3f6a1c', '#5f9426', '#8cc238', '#c9ec6d'], 198, 3, 3, .5), '#d8f58e', 6, 7, (4, 10))); P('slimedark', base(['#22400f', '#355d17', '#4d7d22', '#6c9f34'], 199, 3, 3, .5)); P('maw', base(['#14100c', '#2a1a14', '#4a1f1a'], 200, 3, 3, -.6))
+    # grey ones that take their colour from the model (Model.TINT)
+    P('scales', scales()); P('slimegrey', spots(base(['#8d8d92', '#b4b4b8', '#dcdcde', '#ffffff'], 260, 3, 3, .5), '#ffffff', 6, 7, (4, 10))); P('wing', wing()); P('face_devil', face(['#5c120c', '#8f2114', '#c2351f', '#e0603a'], 262, '#2a0a08', mood=2, lip='#2a0a08', glow='#ffd23a', bags=True))
     # nature
     P('leaf_oak', leaves(['#23401c', '#3a6426', '#5b8b31', '#8fb548'], 210)); P('leaf_lime', leaves(['#34521d', '#54792a', '#7c9f39', '#afc463'], 211)); P('leaf_teal', leaves(['#27401f', '#42602e', '#668645', '#9cb46c'], 212)); P('leaf_gold', leaves(['#57501f', '#80752b', '#a8983d', '#d3c36a'], 213))
     P('pine', needles(['#152f20', '#26492c', '#406a3a', '#6d9352'], 214)); P('pine2', needles(['#1c3420', '#32552c', '#55793b', '#8aa455'], 215)); P('bark', bark(['#38251a', '#5b3f2a', '#7f5d3f', '#a5815b'], 216)); P('birch', bark(['#a59c8d', '#cfc8b9', '#ece7da', '#f8f5ec'], 217, True)); P('deadbark', bark(['#3d3835', '#5e5751', '#837a70', '#a79d90'], 218))
@@ -614,7 +627,7 @@ def cells():
 
 # plain tiles that do not need 64 px; four of these fit in one cell. Keep the rest free for later ages.
 SMALL = '''p_red p_yellow p_blue p_white stem void white parch eye lens water glowgreen magic rope t_plain skin_l skin_t skin_d skin_dead skin_troll
-glowyellow horn maw lily redmetal bronze slimedark grass'''.split()
+glowyellow horn maw lily redmetal bronze slimedark grass canvas sandrock cap rings c_grey book leaf_teal chart'''.split()
 
 def main():
     W = SIZE * K

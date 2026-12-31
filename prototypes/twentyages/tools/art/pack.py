@@ -59,7 +59,7 @@ def cull(m, static, feet=()):
                 if T.ray_cast(o, Vector(d), 60)[0] is None: seen = True; break
             if seen: break
         if seen: keep.append(i)
-    m.f = [m.f[i] for i in keep]; m.uv = [m.uv[i] for i in keep]
+    m.f = [m.f[i] for i in keep]; m.uv = [m.uv[i] for i in keep]; m.tint = [m.tint[i] for i in keep]
 
 def bake(me, m, static):
     """Soft shading for every corner: dark in creases and low down, white in the open."""
@@ -68,7 +68,7 @@ def bake(me, m, static):
     tree = BVHTree.FromPolygons(V + [Vector((-S, -S, gz)), Vector((S, -S, gz)), Vector((S, S, gz)), Vector((-S, S, gz))], list(m.f) + [(len(V), len(V) + 1, len(V) + 2, len(V) + 3)], epsilon=0)
     N = np.zeros(len(me.loops) * 3, 'f'); me.corner_normals.foreach_get('vector', N); N = N.reshape(-1, 3)
     memo, col = {}, np.ones((len(me.loops), 4), 'f'); li = 0
-    for f in m.f:
+    for f, tint in zip(m.f, m.tint):
         P = np.array([m.v[k] for k in f]); c = P.mean(0)
         for k, vi in enumerate(f):
             n = N[li]; key = (vi, tuple(np.round(n, 1)), tuple(np.round(c, 2)) if static else 0)
@@ -79,7 +79,7 @@ def bake(me, m, static):
                     s += 1 if h[0] is None else min(1, h[3] / reach) ** 1.3
                 ao = s / len(FEW); low = min(1, (q[2] - gz) / (H * .55)); a = (m.minao + (1 - m.minao) * min(1, ao * 1.12)) * (.80 + .20 * low ** .7 if static or m.rig in ('spider', 'spiderling', 'stalker', 'blob', 'machine', 'fieldgun', 'wagon') else .60 + .40 * min(1, (q[2] - gz) / (H * .42)) ** 1.2)
                 memo[key] = a
-            a = memo[key]; col[li, :3] = (a, a ** 1.03, a ** .97); li += 1
+            a = memo[key]; col[li, :3] = np.array((a, a ** 1.03, a ** .97)) * (np.array(tint) ** 1.7 if tint else 1); li += 1
     return col
 
 def to_mesh(m, static, mat):
@@ -108,6 +108,7 @@ def build(pack):
         boost(m, rig); cull(m, static, FEET.get(rig, ())); ob = to_mesh(m, static, mat); used = {i for f in m.f for i in f}
         e = dict(pack=pack, node=id, rig=rig, tris=m.tris(), height=round(max(m.v[i][2] for i in used), 2))
         if clip: e['attack'] = clip
+        if id in registry.SCALE: e['scale'] = registry.SCALE[id]
         if id in registry.PROPS: e['prop'] = True
         part[id] = e; print(f'  {id}: {m.tris()} triangles (made {full}), {e["height"]} m')
     path = os.path.join(OUT, pack + '.glb')

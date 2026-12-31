@@ -16,6 +16,12 @@ def swapped(**k):
     old = Model.SWAP; Model.SWAP = dict(old, **k)
     try: yield
     finally: Model.SWAP = old
+@contextlib.contextmanager
+def tinted(**k):
+    """Multiply these textures by a colour (0..1 each) for the parts made inside this block."""
+    old = Model.TINT; Model.TINT = dict(old, **k)
+    try: yield
+    finally: Model.TINT = old
 def variant(fn, name, extra=None, **k):
     """The same model in other materials, under another name, with a few parts added."""
     def make():

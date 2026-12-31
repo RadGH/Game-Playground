@@ -392,7 +392,36 @@ def wagon_rig():
     return dict(bones=WGB, clips=C)
 
 CHILD = scaled(HUMAN, .62)
-RIGS = dict(human=lambda: human_rig(HUMAN), hero=lambda: human_rig(HERO), child=lambda: human_rig(CHILD), sentinel=lambda: human_rig(scaled(HUMAN, 1.5)), guard=lambda: human_rig(scaled(HUMAN, 1.75)), general=lambda: human_rig(scaled(HUMAN, 2.0)), emperor=lambda: human_rig(scaled(HUMAN, 3.5)), brute=lambda: human_rig(BRUTE, True), warlord=lambda: human_rig(WARLORD, True), gunner=lambda: human_rig(HUMAN, clips=gunner_clips), horse=horse_rig, horsebow=lambda: horse_rig(True), fieldgun=lambda: machine_rig(True),
+# ---------------------------------------------------------------- dragons: they hover, so nothing touches the ground
+
+DRB = ['body', 'neck', 'neck2', 'head', 'jaw', 'wingR', 'tipR', 'wingL', 'tipL', 'tail1', 'tail2', 'tail3', 'legR', 'legL']
+DRAGON = dict(body=(0, 0, 1.0), neck=(0, -.52, 1.12), neck2=(0, -.92, 1.46), head=(0, -1.20, 1.80), jaw=(0, -1.26, 1.76), wing=(.18, -.10, 1.18), tip=(1.30, -.30, 1.48), tail1=(0, .60, .97), tail2=(0, 1.18, .88), tail3=(0, 1.74, .80), leg=(.20, .28, .92))
+def dragon_rig():
+    D = DRAGON; BASE = dict(body=[0, 0, 0, 0, 0, 0], neck=[0, 0], neck2=[0, 0], head=[0, 0], jaw=[0], wing=[0, 0], tip=[0], tail=[0, 0], legs=[0])
+    def pose(p):
+        b = p['body']; W = {}; B = W['body'] = about(D['body'], eul(*b[3:6]), b[:3]); t = p['tail']
+        W['neck'] = B @ about(D['neck'], eul(p['neck'][0], 0, p['neck'][1])); W['neck2'] = W['neck'] @ about(D['neck2'], eul(p['neck2'][0], 0, p['neck2'][1])); W['head'] = W['neck2'] @ about(D['head'], eul(p['head'][0], 0, p['head'][1])); W['jaw'] = W['head'] @ about(D['jaw'], rx(p['jaw'][0]))
+        for s, S in ((-1, 'R'), (1, 'L')):
+            w, k = V(s * D['wing'][0], *D['wing'][1:]), V(s * D['tip'][0], *D['tip'][1:]); W['wing' + S] = B @ about(w, rz(s * p['wing'][1]) @ ry(-s * p['wing'][0])); W['tip' + S] = W['wing' + S] @ about(k, ry(-s * p['tip'][0])); W['leg' + S] = B @ about(V(s * D['leg'][0], *D['leg'][1:]), rx(p['legs'][0]))
+        c = B
+        for i in (1, 2, 3): c = W[f'tail{i}'] = c @ about(D[f'tail{i}'], eul(t[0], 0, t[1] * (1 + .3 * i)))
+        return [W[q] for q in DRB]
+    C = {}; P0 = lambda: {q: np.array(v, float) for q, v in BASE.items()}
+    def beat(n, amp, lean, rise):
+        fr = []
+        for f in range(n):                                         # wings push down faster than they come up
+            ph = f / n; ph = ph / .42 * .5 if ph < .42 else .5 + (ph - .42) / .58 * .5; a = 2 * math.pi * ph; p = P0(); up = math.cos(a); p['wing'][0] = 8 + amp * up; p['tip'][0] = -amp * .62 * math.cos(a - .9) - 6; p['body'][2] = .10 - rise * math.cos(a - .5); p['body'][3] = lean
+            p['neck'][0] = -lean * .4 + 3 * math.sin(a); p['neck2'][0] = -lean * .3; p['head'][0] = -lean * .3 + 3 * math.sin(a + 1); p['tail'][0] = 3 + 4 * math.sin(a - 1); p['tail'][1] = 5 * math.sin(a); p['legs'][0] = 12 + lean * 1.4; fr.append(p)
+        return fr
+    C['idle'] = dict(poses=beat(18, 34, 0, .09), loop=True); C['walk'] = dict(poses=beat(14, 42, 14, .11), loop=True, stride=3.4)
+    C['shoot'] = dict(hit=8, poses=play([(0, 's', dict(wing=[20, 0])), (5, 'o', dict(body=[0, .18, .16, -14, 0, 0], neck=[-22, 0], neck2=[-18, 0], head=[18, 0], jaw=[6], wing=[44, 12], tip=[-14], legs=[-8])), (8, 'i', dict(body=[0, -.22, .04, 12, 0, 0], neck=[24, 0], neck2=[20, 0], head=[-30, 0], jaw=[34], wing=[-18, -8], tip=[10], legs=[24])),
+        (13, 'l', dict(body=[0, -.20, .06, 10, 0, 0], neck=[22, 0], neck2=[18, 0], head=[-28, 0], jaw=[32], wing=[4, -4], legs=[22])), (18, 's', dict(wing=[20, 0]))], BASE, 19))
+    lie = dict(body=[0, 0, -.62, 4, 62, 14], neck=[26, 24], neck2=[20, 18], head=[4, 10], jaw=[16], wing=[-34, 26], tip=[-10], tail=[2, 14], legs=[30])
+    C['death'] = dict(poses=play([(0, 's', dict(wing=[20, 0])), (5, 'o', dict(body=[0, .10, .22, -24, 14, 0], neck=[-26, 0], neck2=[-10, 0], jaw=[36], wing=[50, 10], tip=[24], legs=[-20])), (13, 'i', lie), (15, 'o', dict(lie, body=[0, 0, -.56, 4, 58, 14])), (18, 's', lie)], BASE, 21))
+    for c in C.values(): c['mats'] = [pose(p) for p in c['poses']]
+    return dict(bones=DRB, clips=C)
+
+RIGS = dict(dragon=dragon_rig, human=lambda: human_rig(HUMAN), hero=lambda: human_rig(HERO), child=lambda: human_rig(CHILD), sentinel=lambda: human_rig(scaled(HUMAN, 1.5)), guard=lambda: human_rig(scaled(HUMAN, 1.75)), general=lambda: human_rig(scaled(HUMAN, 2.0)), emperor=lambda: human_rig(scaled(HUMAN, 3.5)), brute=lambda: human_rig(BRUTE, True), warlord=lambda: human_rig(WARLORD, True), gunner=lambda: human_rig(HUMAN, clips=gunner_clips), horse=horse_rig, horsebow=lambda: horse_rig(True), fieldgun=lambda: machine_rig(True),
             spider=lambda: spider_rig(1.0), spiderling=lambda: spider_rig(.62, .92), stalker=lambda: spider_rig(1.12, 1.28, 1.05), blob=blob_rig, machine=machine_rig, wagon=wagon_rig)
 
 def build():

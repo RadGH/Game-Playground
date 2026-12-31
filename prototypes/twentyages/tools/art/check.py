@@ -31,6 +31,9 @@ def budget(id, pack):
     if id in ('emperor-morvane', 'emperors-general', 'emperors-royal-advisor'): return 3000
     if pack == 'fortress': return 1500
     if id == 'steel-town-hall': return 2500
+    if id == 'devil': return 3000
+    if pack == 'wild': return 1500 if id not in ('ancient-dragon',) else 1700
+    if pack == 'rebels': return 1500 if id in ('rebel-raider', 'rebel-fel-raider', 'rebel-chaos-soldier') else 1250
     if pack == 'civic': return 1250
     if pack == 'walls2': return 300
     if pack == 'soldiers': return 1350 if 'hors' in id or 'caval' in id else 1200        # later ages carry more kit

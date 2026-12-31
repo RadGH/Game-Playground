@@ -14,10 +14,11 @@ PAD = 2.5                                                        # px kept clear
 from kitmath import V, norm, rx, ry, rz, aim
 
 class Model:
+    TINT = {}                                                    # texture name -> colour baked into the corners (for greyish textures)
     SWAP = {}                                                    # texture names to replace while a variant of a model is being built
     def __init__(self, name, smooth=42):
         self.name, self.smooth = name, smooth
-        self.v, self.b, self.f, self.uv = [], [], [], []
+        self.v, self.b, self.f, self.uv, self.tint, self._tile = [], [], [], [], [], None
         self.bone = 0
         self.R, self.T = np.eye(3), np.zeros(3)
         self.stack = []
@@ -52,12 +53,12 @@ class Model:
             if not i2 or i != i2[-1]: i2.append(i); u2.append(u)
         if len(i2) > 1 and i2[0] == i2[-1]: i2.pop(); u2.pop()
         if len(i2) < 3: return
-        self.f.append(tuple(i2)); self.uv.append([tuple(u) for u in u2])
+        self.f.append(tuple(i2)); self.uv.append([tuple(u) for u in u2]); self.tint.append(self.TINT.get(self._tile))
 
     # ------------------------------------------------ texture places
     def uvp(self, tile, s, t):
         """s, t in 0..1 (t = 1 at the top). For strips, s is in metres along the wall."""
-        tile = self.SWAP.get(tile, tile)
+        tile = self._tile = self.SWAP.get(tile, tile)
         if tile in LAY['strips']:
             k = LAY['strips'][tile]
             y = k['y'] + 1.5 + (k['h'] - 3) * (1 - t)

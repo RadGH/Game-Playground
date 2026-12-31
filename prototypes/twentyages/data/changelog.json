@@ -1,1 +1,23 @@
-{ "game": "Twenty Ages", "entries": [ { "id": "2026-12-31-first", "date": "2026-12-31", "title": "The first land", "items": [ "Lead an empire through twenty ages, or play one of seven hero classes.", "Alone, or with up to 12 players by link or code. Leave and come back whenever you like." ] } ] }
+{
+ "game": "Twenty Ages",
+ "entries": [
+  {
+   "id": "2026-12-31-monsters",
+   "date": "2026-12-31",
+   "title": "Monsters and rebels",
+   "items": [
+    "Dragons, beetles, stalkers, guardians, skeletons, the Devil and the whole rebel army have their own looks.",
+    "A battle rages behind the title screen."
+   ]
+  },
+  {
+   "id": "2026-12-31-first",
+   "date": "2026-12-31",
+   "title": "The first land",
+   "items": [
+    "Lead an empire through twenty ages, or play one of seven hero classes.",
+    "Alone, or with up to 12 players by link or code. Leave and come back whenever you like."
+   ]
+  }
+ ]
+}

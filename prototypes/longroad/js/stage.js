@@ -31,7 +31,7 @@ export function createStage(V, audio) {
     if (id === 'crossing') { const v = CROSSINGS[Math.floor((S.truth.crossing ?? 0) * 3)] || CROSSINGS[0]; put([['gapWater', 0, { gap: sc.gap, top: v.top }], ['planks', 0, { gap: sc.gap, broken: v.broken }]]); } else if (sc.p) put(sc.p);
     for (const q of sc.n || []) n(...q); for (const q of sc.b || []) beast(...q); if (sc.wagon) p.wagon = sc.wagon; if (sc.gap) { p.gap = sc.gap.map(q => q + X); p.s.deck = past ? 1 : 0; } if (id === 'troll') p.gap = PROPS.troll.gap.map(q => q + X); if (sc.relic && !past) p.s.relic = 1;
     if (id === 'town') { const T = TOWNS[townOf(Math.floor(i / 6))]; put(T.add); for (const q of T.n || []) n(...q); for (const q of T.b || []) beast(...q); }
-    if (id === 'ruin' && past && !S.flags.doorShut) p.s.close = p.s.open = 1;
+    if (id === 'ruin' && past && !S.flags.doorShut) p.s.close = p.s.open = 1; if (id === 'cage' && S.flags.cageOpen) p.s.open = 1;   // freed: the cage hangs empty (owner report 373)
     if (id === 'family') { n('mother', 0.55); n('boy', 1.2, { z: 0.2 }); if (S.truth.family) { n('bandit', 5.0, { z: -0.35, on: false }); n('bandit2', 6.2, { z: -0.35, on: false }); } } if (id === 'merchant') n('merchant', 0.75, { z: 0.02 }); if (id === 'troll') n('troll', 1.1, { z: -0.02 });
     if (id === 'wolves') for (const [b, x, z] of [['pale', 1.6, 0.16], ['wolf', 3.1, 0.02], ['wolf', 4.5, 0.26]]) { const w = beast(b, x, z); if (!w) continue; if (b === 'pale') { w.k.limp = 1; w.k.trap = true; } w.k.snarl = b !== 'pale'; w.boss = b === 'pale'; }
     V.gaps = G.props.filter(q => q?.gap).map(q => q.gap); };
@@ -94,7 +94,7 @@ export function createStage(V, audio) {
   // ---- what an outcome does on the stage
   const prop = (key, secs) => { const s = cur().s; return G.move(secs, f => { s[key] = f; }); }, npc = id => G.npcs.get(id), off = (a, dx, run = 1.8) => { if (typeof a === 'string') a = npc(a); if (a) { a.on = true; a.tx = a.x + dx; a.run = run; a.gone = true; a.face = null; a.base = 'idle'; a.until = 0; setAct(a.k, 'idle'); } }, all = () => [...G.people.values()].filter(a => a.k.act !== 'lie'), each = (act, secs) => { for (const a of all()) G.act(a.id, act, secs); };
   const hearts = X => V.puff(8, X, -1.8, { w: 2, kind: 'heart', col: '#e8566a', r: 0.09, g: -0.8, speed: 0.5, life: 1.8, a: 1 }), sparks = (X, y, col = '#fff2b8', n = 26) => V.puff(n, X, y, { w: 2.4, h: 1.6, r: 0.06, g: -0.5, speed: 0.8, life: 1.9, col, kind: 'spark', a: 1 });
-  G.cue = async (name, who) => { const S = G.S, P = cur(), X = P.X, D = G.dragon; switch (name) {
+  G.cue = async (name, who) => { const S = G.S, P = cur(), X = P.X, D = G.dragon; if (P.id === 'cage' && S.flags.cageOpen) P.s.open = 1; switch (name) {
     case 'thanks': if (P.id === 'family') await prop('thanks', 0.6); G.act('mother', 'cheer', 2); G.act('boy', 'cheer', 2.4); hearts(X + 0.9); break;
     case 'cheer': for (const a of npcsHere()) if (a.on) G.act(a.id, 'cheer', 2.2); each('cheer', 1.8); hearts(X); await G.wait(0.9); break;
     case 'ambush': case 'reveal': for (const [k, dx] of [['bandit', -2.7], ['bandit2', -2.9]]) { const a = npc(k); if (!a) continue; a.on = true; a.z = 0.2; a.tx = a.x + (name === 'ambush' ? dx : 0); a.face = -1; a.run = 1.4; a.base = name === 'ambush' ? 'guard' : 'hurt'; } audio.play('trap.snap', { gain: 0.6 }); if (name === 'ambush') { V.shake(0.3); each('guard', 2.4); if (npc('mother')) { npc('mother').tx = X + 3.3; npc('boy').tx = X + 3.9; } } await G.wait(0.9); break;

@@ -2,6 +2,14 @@
  "game": "The Long Road",
  "entries": [
   {
+   "id": "2026-12-31-cage",
+   "date": "2026-12-31",
+   "title": "The cage empties",
+   "items": [
+    "Free the man in the cage and the cage now hangs empty behind you."
+   ]
+  },
+  {
    "id": "2026-12-31-acts",
    "date": "2026-12-31",
    "title": "Acts Two and Three",

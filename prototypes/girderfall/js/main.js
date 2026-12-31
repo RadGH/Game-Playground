@@ -74,6 +74,7 @@ async function boot() {
   const canvas = document.getElementById('view');
   let screens = null;
   const view = app.view = createView(canvas, { reserve: () => screens?.reserve() || { top: 0, bottom: 0 }, dustScale: () => T.dust });
+  { const resize = view.resize; view.resize = (...a) => { app.still = 0; return resize(...a); }; }   // (a resized canvas is blank until drawn: see the job list in frame())
   const lag = app.lag = createLagMeter(app, { renderer: view.renderer });
   const audio = app.audio = createAudio({ volume: app.save.settings.sound });
   const windows = app.windows = createWindows({ closeIcon: '×' });
@@ -466,7 +467,7 @@ async function boot() {
 
   // ---- moving between screens
   app.go = mode => {
-    stopHolds(); app.mode = mode; app.replaying = null;
+    stopHolds(); app.mode = mode; app.replaying = null; app.still = 0;
     if (mode === 'title') { screens.titleScreen(); attract(); }
     if (mode === 'jobs') screens.jobs();
     screens.show(mode); view.resize();
@@ -571,7 +572,7 @@ async function boot() {
   createPadNav({ layers: `${SHARED_LAYERS}, .uk-win`, busy: () => canPlay() || !!app.replaying, back: () => { const w = windows.top(); if (w) { w.close(); return true; } if (app.mode === 'jobs') { app.act('jobs-back'); return true; } if (inJob() && screens.cardOpen() && !app.job?.result) { app.act('jobs'); return true; } return false; } });
   tunePanel({ game: 'girderfall', tuning: T });
   document.addEventListener('visibilitychange', () => { audio.hush(document.hidden); if (document.hidden) stopHolds(); });
-  addEventListener('resize', () => view.resize());
+  addEventListener('resize', () => { app.still = 0; view.resize(); });
 
   // ---- frames
   let last = performance.now(), slowSince = 0, heldKeys = '';
@@ -580,6 +581,9 @@ async function boot() {
     requestAnimationFrame(frame);
     const cap = overlay() ? 30 : app.save.settings.fps;
     if (now - last < 1000 / cap - 3) { lag.skip(); return; }
+    // The job list covers the site behind it with a blurred sheet: after a few frames the picture is left as it is,
+    // so a phone doesn't draw (and step) a hidden 3D scene 60 times a second while someone reads the list.
+    if (app.mode === 'jobs' && !app.replaying && !app.job?.loading) { if (app.still >= 3) { last = now; lag.skip(); return; } app.still++; } else app.still = 0;
     const raw = now - last, dt = Math.min(0.05, Math.max(0.001, raw / 1000));
     last = now;
     lag.begin(now); audio.tickPour(dt);

@@ -68,7 +68,7 @@ export function createAudio({ volume = 'full' } = {}) {
     try { old.close()?.catch?.(() => {}); } catch { /* already gone */ }
     start(); if (ctx) pourBed();
   };
-  audio.setVolume = v => { level = LEVEL[v] ?? 1; if (master) master.gain.setTargetAtTime(level * 0.9, ctx.currentTime, 0.05); if (level > 0) audio.unlock(); };
+  audio.setVolume = v => { level = LEVEL[v] ?? 1; if (master) master.gain.setTargetAtTime(level * 0.9, ctx.currentTime, 0.05); if (level > 0 && ctx) audio.unlock(); };   // (before the first tap there is nothing to unlock: the clips are fetched then, not at boot)
   audio.hush = h => { hidden = h; };
   audio.wake = keepAudioAwake({ context: () => ctx, wanted: () => level > 0, revive: () => audio.revive() });
 

@@ -40,4 +40,6 @@ if "--parts" in sys.argv: sys.exit()
 out = f'{W}/{game}-trailer-{cut}'; src = ['-f', 'concat', '-safe', '0', '-i', f'{P}/list.txt', '-i', f'{W}/mix.wav', '-map', '0:v', '-map', '1:a', '-shortest', '-movflags', '+faststart', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709']
 AUD = ['-c:a', 'aac', '-b:a', '256k', '-ar', '48000']
 if cut == 'wide': run([*src, '-c:v', 'h264_nvenc', '-preset', 'p7', '-tune', 'hq', '-rc', 'vbr', '-b:v', '36M', '-maxrate', '60M', '-bufsize', '80M', '-profile:v', 'high', '-pix_fmt', 'yuv420p', *AUD, f'{out}-4k.mp4'])
-run([*src, *(['-vf', 'scale=1920:1080:flags=lanczos'] if cut == 'wide' else []), '-c:v', 'libx264', '-preset', 'medium', '-crf', '22', '-maxrate', '9M', '-bufsize', '14M', '-pix_fmt', 'yuv420p', *AUD, f'{out}-1080.mp4']); print('done', {k: round(os.path.getsize(f'{out}{k}.mp4') / 1e6, 1) for k in (['-4k', '-1080'] if cut == 'wide' else ['-1080'])})
+run([*src, *(['-vf', 'scale=1920:1080:flags=lanczos'] if cut == 'wide' else []), '-c:v', 'libx264', '-preset', 'medium', '-crf', '22', '-maxrate', '9M', '-bufsize', '14M', '-pix_fmt', 'yuv420p', *AUD, f'{out}-1080.mp4']); 
+if cut == 'wide': run(['-i', f'{out}-1080.mp4', '-vf', 'scale=1280:720:flags=lanczos', '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-maxrate', '3500k', '-bufsize', '6M', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', f'{out}-720.mp4'])   # phones
+print('done', {k: round(os.path.getsize(f'{out}{k}.mp4') / 1e6, 1) for k in (['-4k', '-1080', '-720'] if cut == 'wide' else ['-1080'])})

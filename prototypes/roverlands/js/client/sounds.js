@@ -9,6 +9,7 @@
 // little noise for the knock of a big diesel. "rpm" climbs through fake gears (the pitch rises and drops back at each
 // change) so a car at speed does not just whine higher and higher. Tyre skids are band-passed noise.
 import { Sfx } from '../../../../sfx/js/sfx.js';
+import { keepAudioAwake } from '../../../../shared/audio-wake.js';
 
 const IDS = { crash: 'spell.physical.impact', thud: 'melee.hit', crack: 'wood.chop', rustle: 'ui.hover', shot: 'tower.shot', splash: 'water.splash.big',
   flag: 'loot.rare', capture: 'loot.legendary', ui: 'ui.click', open: 'ui.open', close: 'ui.close' };
@@ -26,8 +27,9 @@ export async function createSounds({ volume = 0.8 } = {}) {
       try { sfx = await Sfx.create({ method: 'hybrid', volume: vol }); ctx = sfx.context; } catch (e) { console.warn('[roverlands] sfx', e); }
       try {
         ctx ||= new (globalThis.AudioContext || globalThis.webkitAudioContext)();
-        master = ctx.createGain(); master.gain.value = vol * 0.8; master.connect(ctx.destination);
+        connect(ctx);
         if (ctx.state === 'suspended') ctx.resume();
+        keepAudioAwake({ context: () => { follow(); return ctx; }, wanted: () => vol > 0, revive });
       } catch { ctx = null; }
     },
     setVolume(v) { vol = v; sfx?.setVolume?.(v); if (master) master.gain.value = v * 0.8; },
@@ -45,6 +47,7 @@ export async function createSounds({ volume = 0.8 } = {}) {
     },
     engines(list, lis) {
       listener = lis || listener;
+      follow();
       if (!ctx || !master) return;
       const keep = new Set();
       // only the four nearest engines are voiced (and mine always)
@@ -105,6 +108,24 @@ export async function createSounds({ volume = 0.8 } = {}) {
     },
     stopAll() { for (const v of sirens.values()) v.stop(); sirens.clear(); for (const v of voices.values()) v.stop(); voices.clear(); if (self._wind) { try { self._wind.n.stop(); } catch { /* done */ } self._wind = null; } },
   };
+  function connect(c) { ctx = c; master = c.createGain(); master.gain.value = vol * 0.8; master.connect(c.destination); }
+  /** Move the engines, sirens and wind onto a new context: nodes of the old one stay silent for good. */
+  function rewire(c) {
+    const wailing = [...sirens.keys()];
+    for (const v of voices.values()) clearTimeout(v.dying);
+    self.stopAll();
+    noiseBuffer.b = null;
+    connect(c);
+    for (const id of wailing) self.siren(id, true);
+  }
+  /** Sfx shares its context with us and replaces (closes) it when a phone will not wake it: go where it went. */
+  function follow() { if (sfx && ctx?.state === 'closed') rewire(sfx.context); }
+  /** keepAudioAwake found the context dead: build a new one (Sfx's own, so both stay on one). */
+  function revive() {
+    if (sfx) { sfx._newContext(); rewire(sfx.context); return; }
+    ctx.close?.()?.catch?.(() => {});
+    rewire(new (globalThis.AudioContext || globalThis.webkitAudioContext)());
+  }
   function noiseBuffer() {
     if (noiseBuffer.b) return noiseBuffer.b;
     const b = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), d = b.getChannelData(0);

@@ -6,8 +6,12 @@
   --rl-amber: #f2a33a; --rl-amber2: #ffc46b; --rl-red: #ff5a4f; --rl-green: #5ad27a; --rl-sky: #6fd8ff;
   --rl-font: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, sans-serif;
   --st: env(safe-area-inset-top, 0px); --sr: env(safe-area-inset-right, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px);
+  /* shared/dialog.js and shared/tooltip.js in this game's colours */
+  --dlg-bg: #22303a; --dlg-ink: #f2ead8; --dlg-title: #ffc46b; --dlg-edge: #3c4e58; --dlg-accent: #f2a33a; --dlg-accent-ink: #1b2328; --dlg-font: var(--rl-font); --dlg-title-font: var(--rl-font);
+  --tip-bg: #16232a; --tip-fg: #f2ead8; --tip-line: #3c4e58;
 }
 html { -webkit-tap-highlight-color: transparent; }
+.gdlg .gdlg-input { background: rgba(14, 19, 22, .7); }
 body { background: var(--rl-bg); }
 .rl-layer, .rl-hud, .rl-touch, .rl-cornerbar, .rl-toasts-top { font: 600 16px/1.35 var(--rl-font); color: var(--rl-ink); box-sizing: border-box; }
 .rl-layer *, .rl-hud *, .rl-touch *, .rl-cornerbar * { box-sizing: border-box; }

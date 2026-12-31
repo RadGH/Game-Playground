@@ -49,7 +49,7 @@ export function createSkyHud({ root = document.body } = {}) {
       if (sky && sky.light) { light.hidden = false; light.className = 'rl-sky-light ' + sky.light; set(light.querySelector('span'), sky.lightText || ''); } else light.hidden = true;
       // the one big button: OPEN in free fall, FLARE (hold) under the canopy
       const kind = sky?.button || null;
-      if (kind !== btnKind) { btnKind = kind; held.open = false; held.flare = false; btn.hidden = !kind; if (kind) set(btn, kind === 'open' ? 'OPEN' : 'FLARE'); btn.classList.toggle('flare', kind === 'flare'); btn.title = kind === 'open' ? 'Open the parachute (Space / A)' : 'Flare: hold to brake before landing (Space / S / LT)'; }
+      if (kind !== btnKind) { btnKind = kind; held.open = false; held.flare = false; btn.hidden = !kind; if (kind) set(btn, kind === 'open' ? 'OPEN' : 'FLARE'); btn.classList.toggle('flare', kind === 'flare'); btn.dataset.tip = kind === 'open' ? 'Open the parachute (Space / A)' : 'Flare: hold to brake before landing (Space / S / LT)'; }
       // health: only after damage
       if (h != null) {
         hp.hidden = false;

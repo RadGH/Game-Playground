@@ -14,7 +14,7 @@ export function createSurveyHud({ root = document.body } = {}) {
   }
   const el = document.createElement('div'); el.className = 'rl-svhud';
   el.innerHTML = `<div class="rl-sv-read" hidden><i class="rl-sv-dot"></i><span><b></b><em></em><small></small></span><div class="rl-sv-bar" hidden><i></i></div></div>
-    <button type="button" class="rl-sv-btn" hidden data-nonav="1" title="Hold to set up the kit (hold E / X)">HOLD TO<br>SET UP</button>
+    <button type="button" class="rl-sv-btn" hidden data-nonav="1" data-tip="Hold to set up the kit (hold E / X)">HOLD TO<br>SET UP</button>
     <div class="rl-sv-card" hidden></div>`;
   root.append(el);
   const $ = s => el.querySelector(s);

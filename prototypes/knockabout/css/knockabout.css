@@ -59,6 +59,10 @@ input[type=range].nav-focus { outline-offset: 6px; }
 .how th { font-size: 12px; color: #5a5470; }
 .pause .panel { width: min(100%, 380px); text-align: center; }
 
+/* ---- What's new (shared/whats-new.css) in the toy-box look ---- */
+.wn-modal { --wn-bg: var(--paper); --wn-ink: var(--ink); --wn-edge: var(--ink); --wn-accent: var(--sun); }
+.wn-modal .wn-panel { font-family: var(--font); border-width: 4px; border-radius: 22px; box-shadow: 0 7px 0 var(--ink); }
+
 /* ---- lobby ---- */
 .lobby-wrap, .setup-wrap, .results-wrap, .vote-wrap { max-width: 1100px; margin: 0 auto; padding: calc(var(--st) + 10px) calc(var(--sr) + 14px) calc(var(--sb) + 18px) calc(var(--sl) + 14px); }
 .bar { display: flex; align-items: center; gap: 10px; padding-right: 52px; }

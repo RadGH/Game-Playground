@@ -1,6 +1,7 @@
 // The browser's line to the Knockabout server: one WebSocket, JSON text messages plus binary snapshot frames, and it
 // comes back by itself when the line drops (a phone that slept, a wifi hiccup) — it says hello with the saved token
 // and rejoins the room it was in, and the room gives this device its players back (within ~60 s).
+// A line that only looks open (a locked phone) is noticed by its silence and replaced: the server answers every ping.
 // Modelled on Tumblefair's js/client/net.js.
 //
 //   const net = connect();                 net.on('room', m => …)  net.on('snap', arrayBuffer => …)  net.off(type, fn)
@@ -47,8 +48,9 @@ export function connect({ url = null } = {}) {
   function open() {
     try { ws = new WebSocket(wsUrl); } catch { setStatus('closed'); return; }
     ws.binaryType = 'arraybuffer';
-    ws.onopen = () => { tries = 0; net.send({ t: 'hello', v: PROTOCOL, ...(store.get(TOKEN_KEY) ? { token: store.get(TOKEN_KEY) } : {}) }); };
+    ws.onopen = () => { tries = 0; lastMsg = performance.now(); net.send({ t: 'hello', v: PROTOCOL, ...(store.get(TOKEN_KEY) ? { token: store.get(TOKEN_KEY) } : {}) }); };
     ws.onmessage = e => {
+      lastMsg = performance.now();
       if (typeof e.data !== 'string') { net.bytesIn += e.data.byteLength; fire('snap', e.data); return; }
       net.bytesIn += e.data.length;
       let m; try { m = JSON.parse(e.data); } catch { return; }
@@ -62,17 +64,40 @@ export function connect({ url = null } = {}) {
       if (m.t === 'pong') net.ping = Math.round(performance.now() - m.at);
       fire(m.t, m);
     };
-    ws.onclose = () => { if (!wanted) return; setStatus('reconnecting'); setTimeout(() => wanted && open(), [300, 800, 1500, 3000, 5000][Math.min(tries++, 4)]); };
+    ws.onclose = closed;
     ws.onerror = () => {};
   }
   function setStatus(s) { if (net.status !== s) { net.status = s; fire('status', s); } }
-  const pingTimer = setInterval(() => net.send({ t: 'ping', at: Math.round(performance.now()) }), 3000);
-  const wake = () => { if (!document.hidden && ws && ws.readyState > 1) tries = 0; };
+  // A phone that was locked can come back with a socket that still says "open" but is dead (Tumblefair report #33).
+  // Every ping is answered, so a long silence while the page is showing means reconnect.
+  let lastMsg = performance.now(), retry = null;
+  const quiet = ms => ws && ws.readyState === 1 && performance.now() - lastMsg > ms;
+  function closed() {
+    if (!wanted) return;
+    setStatus('reconnecting'); clearTimeout(retry);
+    retry = setTimeout(() => { retry = null; if (wanted) open(); }, [300, 800, 1500, 3000, 5000][Math.min(tries++, 4)]);
+  }
+  // a dead socket can take a long while to report its own close, so stop listening to it and move on now
+  function drop() {
+    const old = ws;
+    old.onopen = old.onmessage = old.onclose = null;
+    try { old.close(); } catch { /* closed */ }
+    tries = 0; closed();
+  }
+  const ping = () => net.send({ t: 'ping', at: Math.round(performance.now()) });
+  const pingTimer = setInterval(() => { if (!document.hidden && quiet(10000)) drop(); else ping(); }, 3000);
+  // Come straight back when the phone wakes up or the tab is shown again, rather than waiting out the back-off.
+  const wake = () => {
+    if (document.hidden || !ws) return;
+    tries = 0;
+    if (ws.readyState > 1 && retry) { clearTimeout(retry); retry = null; open(); }
+    else if (quiet(4000)) drop();
+  };
   document.addEventListener('visibilitychange', wake);
   net.create = ({ public: pub = false } = {}) => net.send({ t: 'create', public: !!pub });
   net.join = code => { net.code = code; net.send({ t: 'join', code }); };
   net.leave = () => { net.code = null; net.room = null; net.send({ t: 'leave' }); };
-  net.close = () => { wanted = false; clearInterval(pingTimer); document.removeEventListener('visibilitychange', wake); try { ws?.close(); } catch { /* closed */ } setStatus('closed'); };
+  net.close = () => { wanted = false; clearInterval(pingTimer); clearTimeout(retry); document.removeEventListener('visibilitychange', wake); try { ws?.close(); } catch { /* closed */ } setStatus('closed'); };
   /** Bytes a second received since the line opened (for the debug readout and tests). */
   net.rate = () => Math.round(net.bytesIn / Math.max(0.001, (performance.now() - net.since) / 1000));
   open();

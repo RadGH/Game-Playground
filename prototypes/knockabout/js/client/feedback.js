@@ -13,7 +13,7 @@ export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;'
 
 export function installFeedback({ view, debug, nav }) {
   const btn = document.createElement('button'); btn.className = 'fb-btn'; btn.textContent = '!';
-  btn.title = 'Report a bug or suggest something'; btn.setAttribute('aria-label', btn.title); btn.dataset.nonav = '1';
+  btn.dataset.tip = 'Report a bug or suggest something'; btn.setAttribute('aria-label', btn.dataset.tip); btn.dataset.nonav = '1';
   document.body.append(btn);
   function shot() {
     try {

@@ -21,11 +21,12 @@ export function createHub({ now = () => Date.now(), sim, build = 'dev', seed = D
     const buckets = createBuckets(now);
     const S = { token: null, room: null, dev: null };
     const send = obj => conn.send(JSON.stringify(obj));
+    const raw = d => conn.send(d);            // (this connection's own line to its device: close() checks it is still the one in use)
     function leave() { if (S.room && S.dev) S.room.remove(S.dev); S.room = null; S.dev = null; }
     function enter(room) {
       if (S.room && S.room !== room) leave();
       S.room = room;
-      S.dev = room.join({ token: S.token, send: d => conn.send(d) });
+      S.dev = room.join({ token: S.token, send: raw });
     }
     function message(frame) {
       const f = parseFrame(frame);
@@ -59,7 +60,9 @@ export function createHub({ now = () => Date.now(), sim, build = 'dev', seed = D
         default: if (S.room && S.dev && S.room.devices.has(S.dev.id)) S.room.message(S.dev, msg);
       }
     }
-    function close() { if (S.room && S.dev) S.room.disconnect(S.dev); S.room = null; S.dev = null; }
+    // A phone that rejoined on a new connection keeps its place: the old connection closing late (the server can notice
+    // a dead line many seconds after) must not disconnect the device the new one now holds.
+    function close() { if (S.room && S.dev && S.dev.send === raw) S.room.disconnect(S.dev); S.room = null; S.dev = null; }
     return { message, close };
   }
   /** One sim step for every room (STEP_HZ a second). Empty rooms close after everyone has been gone a while. */

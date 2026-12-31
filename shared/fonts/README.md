@@ -7,7 +7,7 @@ served from our own site do the same job with no third-party request.
 - One stylesheet per family, `<family>.css` (e.g. `cinzel.css`), with every weight and style any page asked for, Latin
   and Latin extended; the woff2 files are in `<family>/`. A browser downloads only the weights a page uses.
 - Families: Alegreya, Alegreya Sans, Alegreya SC, Barlow, Barlow Condensed, Barlow Semi Condensed, Chakra Petch, Cinzel,
-  Exo 2, Jersey 15, JetBrains Mono, Manrope, Orbitron, Outfit, Oxanium, Rajdhani, Spectral.
+  Exo 2, Jersey 15, JetBrains Mono, Manrope, Orbitron, Outfit, Oxanium, Rajdhani, Silkscreen (Tiny RTS, 2026-12-30), Spectral.
 - Licence: every one is under the SIL Open Font License 1.1; each family's `OFL.txt` (with its authors' copyright) is
   in its folder. Credits for the games that use them: `shared/credits.json`.
 

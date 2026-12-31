@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 
 import { rnd, containerSpots } from '../rules/yard.js';
+import { nearPost } from './sightline.js';
 
 /** Box-projected texture coordinates in metres for instanced (or plain) boxes scaled by their matrix; optional girder bending. */
 export function metreMaterial(mat, { scale = 0.5, bend = false, instanced = true } = {}) {
@@ -117,8 +118,8 @@ export function createBackdrop(tex, { half = 34, seed = 7, tall = 0 } = {}) {
   // lamp posts along the kerb, their lamps glow
   const postMat = new THREE.MeshStandardMaterial({ color: 0x2c3036, roughness: 0.6, metalness: 0.6 }); own.push(postMat);
   const posts = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09, 0.13, 8, 8), postMat, 16), lampMat = new THREE.MeshBasicMaterial({ color: 0xffd9a0, toneMapped: false }); own.push(lampMat);
-  const lamps = new THREE.InstancedMesh(new THREE.BoxGeometry(0.9, 0.12, 0.3), lampMat, 16); let kp = 0;
-  for (let side = 0; side < 4; side++) for (let t = -1.5; t <= 1.5; t += 1) { const off = half + 3, x = side === 0 ? t * half * 0.62 : side === 1 ? t * half * 0.62 : side === 2 ? off : -off, z = side === 0 ? -off : side === 1 ? off : t * half * 0.62; put(posts, kp, x, 4, z, 1, 1, 1); put(lamps, kp, x - Math.sign(x) * (side > 1 ? 0.5 : 0), 7.95, z - Math.sign(z) * (side < 2 ? 0.5 : 0), 1, 1, 1, side < 2 ? Math.PI / 2 : 0); kp++; }
+  const lamps = new THREE.InstancedMesh(new THREE.BoxGeometry(0.9, 0.12, 0.3), lampMat, 16); let kp = 0; const postAt = [];
+  for (let side = 0; side < 4; side++) for (let t = -1.5; t <= 1.5; t += 1) { const off = half + 3, x = side === 0 ? t * half * 0.62 : side === 1 ? t * half * 0.62 : side === 2 ? off : -off, z = side === 0 ? -off : side === 1 ? off : t * half * 0.62; put(posts, kp, x, 4, z, 1, 1, 1); put(lamps, kp, x - Math.sign(x) * (side > 1 ? 0.5 : 0), 7.95, z - Math.sign(z) * (side < 2 ? 0.5 : 0), 1, 1, 1, side < 2 ? Math.PI / 2 : 0); postAt.push({ i: kp, x, z, hid: false }); kp++; }
   posts.count = lamps.count = kp; posts.castShadow = true; group.add(posts, lamps);
   // ---- traffic: cars on the streets round the site (headlights ahead, tail lights behind)
   const NC = 64, carMat = new THREE.MeshStandardMaterial({ roughness: 0.45, metalness: 0.5 }), headMat = new THREE.MeshBasicMaterial({ color: 0xfff3d0, toneMapped: false }), tailMat = new THREE.MeshBasicMaterial({ color: 0xff3020, toneMapped: false });
@@ -153,6 +154,14 @@ export function createBackdrop(tex, { half = 34, seed = 7, tall = 0 } = {}) {
         if (hide === b.hid) continue;
         if (!b.m) { b.m = new THREE.Matrix4(); b.mesh.getMatrixAt(b.i, b.m); b.rm = b.roof.map(r => { const m4 = new THREE.Matrix4(); roofs.getMatrixAt(r, m4); return [r, m4]; }); }
         b.hid = hide; b.mesh.setMatrixAt(b.i, hide ? HIDE : b.m); for (const [r, m4] of b.rm) roofs.setMatrixAt(r, hide ? HIDE : m4); dirty.add(b.mesh); dirty.add(roofs);
+      }
+      // A lamp post is thin, but one right in front of the lens is a bar across the picture: a post the line of sight passes
+      // within 1.2 m of, less than 30 m from the camera (or one the camera stands beside), is hidden with its lamp.
+      for (const p of postAt) {
+        const hide = ats.some(at => nearPost(o, at, p));
+        if (hide === p.hid) continue;
+        if (!p.m) { p.m = new THREE.Matrix4(); posts.getMatrixAt(p.i, p.m); p.lm = new THREE.Matrix4(); lamps.getMatrixAt(p.i, p.lm); }
+        p.hid = hide; posts.setMatrixAt(p.i, hide ? HIDE : p.m); lamps.setMatrixAt(p.i, hide ? HIDE : p.lm); dirty.add(posts); dirty.add(lamps);
       }
       for (const m of dirty) m.instanceMatrix.needsUpdate = true;
     },

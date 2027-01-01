@@ -108,7 +108,7 @@ export class World {
 
   // ---- orders ------------------------------------------------------------------------------------------------------
   // { t: move | attack-move | attack | guard | hold | build | repair | harvest | patrol, x, y, id }
-  give(u, o, add = false) { if (u.in) { const c = this.units.get(u.in); if (c && !c.bld) return; this.leave(u); } if (add && u.order && u.order.t !== 'patrol') { u.queue.push(o); return; } u.queue = []; this.start(u, o); }
+  give(u, o, add = false) { if (u.in) { const c = this.units.get(u.in); if (c && !c.bld) return; this.leave(u); } if (add && u.order && u.order.t !== 'patrol') { if (u.order.t === 'harvest') { const back = u.order; this.start(u, o); u.queue.unshift(back); return; } const k = u.queue.findIndex(q => q?.t === 'harvest'); if (k < 0) u.queue.push(o); else u.queue.splice(k, 0, o); return; } u.queue = []; this.start(u, o); }
   start(u, o) { if (u.order?.t === 'build' && u.order.plan) u.order.plan.by = 0; u.order = o; u.route = null; u.target = o?.t === 'attack' ? o.id : 0; u.chase = false; u.stuck = 0; u.job = null; if (o) u.rest = false; else u.idleFrom = this.time; }
   done(u) { this.start(u, u.queue.shift() ?? null); }
   go(u, x, y, near = 24, through = false) { // one step towards a place; true when there

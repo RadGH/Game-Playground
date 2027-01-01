@@ -1,7 +1,7 @@
 // Placing, building, upgrading, training, gathering.
 import * as R from './rules.js';
 import { BOOM } from './powers.js'; import { wallSpots, roadLine, joined, houseLine } from './lines.js'; import { holdOf } from './cargo.js';
-const HALL = /town-hall$/, NEEDS_ROAD = new Set(['hut-site', 'foundation']), S = 64, CARRY_ON = 3000, LEND_HAND = 1000, IDLE_LOOK = 800;
+const HALL = /town-hall$/, NEEDS_ROAD = new Set(['hut-site', 'foundation']), S = 64, CARRY_ON = 3000, LEND_HAND = 1000, IDLE_LOOK = 800, MEND_NEAR = 500, MEND_WOOD = 20;
 export const isHall = t => HALL.test(t);
 export const building = {
   has(o, type) { return this.list.some(u => u.own === o && !u.dead && !u.site && (u.type === type || (type === 'wooden-town-hall' && isHall(u.type)))); },
@@ -66,9 +66,13 @@ export const building = {
   },
   carryOn(u) { if (u.queue.length) return false; const w = this.nextWork(u, CARRY_ON, true); if (w) this.start(u, w); return !!w; },
   idleWorker(u) { // left standing for a moment next to unfinished work: takes it up again, unless told to stop or in danger
-    if (u.rest || (this.tickN + u.id) % 10 || this.time - (u.idleFrom ?? 0) < 3 || this.look(u, 600)) return; const w = this.nextWork(u, IDLE_LOOK, false) ?? (this.rule.autoRepair ? this.damaged(u) : null); if (w) this.start(u, w);
+    if (u.rest || (this.tickN + u.id) % 10 || this.time - (u.idleFrom ?? 0) < 3 || this.look(u, 600)) return; const w = this.nextWork(u, IDLE_LOOK, false) ?? (this.mends(u) ? this.damaged(u) : null); if (w) this.start(u, w);
   },
-  damaged(u) { let b = null, bd = IDLE_LOOK; for (const v of this.list) if (v.own === u.own && v.bld && !v.dead && !v.site && !v.burning && v.hp < v.max * .99 && !(v.hurt > this.time - 5)) { const d = Math.hypot(v.x - u.x, v.y - u.y); if (d < bd) { bd = d; b = v; } } return b && { t: 'repair', id: b.id }; },
+  // (2027-01-01, owner: "Workers should auto repair nearby structures, or allow toggling auto repair on their repair button") each worker has a switch; the match setting is where it starts
+  mends(u) { return u.mend ?? !!this.rule.autoRepair; },
+  // A woodcutter with the switch on leaves the trees for a damaged building close by, then goes back. Never when wood is short or an enemy is near
+  mendBreak(u, o) { if ((this.tickN + u.id) % 20 || !this.mends(u) || this.players[u.own].wood < MEND_WOOD || this.look(u, 600)) return false; const w = this.damaged(u, MEND_NEAR); if (!w) return false; w.auto = true; this.start(u, w); u.queue.unshift(o); return true; },
+  damaged(u, r = IDLE_LOOK) { let b = null, bd = r; for (const v of this.list) if (v.own === u.own && v.bld && !v.dead && !v.site && !v.burning && v.hp < v.max * .99 && !(v.hurt > this.time - 5)) { const d = Math.hypot(v.x - u.x, v.y - u.y); if (d < bd) { bd = d; b = v; } } return b && { t: 'repair', id: b.id, auto: true }; },
   // A repair vehicle with nothing to do looks for machines and buildings that need it
   mender(u) { if ((this.tickN + u.id) % 10 || u.rest) return; let b = null, bd = 800; this.near(u.x, u.y, 800, (v, d) => { if (v !== u && v.own < 12 && this.ally[u.own][v.own] && !v.site && !v.burning && (v.bld || R.MACHINES.has(v.type)) && v.hp < v.max * .99 && d < bd) { bd = d; b = v; } }); if (b) this.start(u, { t: 'repair', id: b.id }); },
   // Workers open the woods, let them grow back where they stood, and take up roads
@@ -96,7 +100,7 @@ export const building = {
   workStep(u, o, T) { // returns false when the job is finished
     const p = this.players[u.own];
     if (o.t === 'harvest') {
-      const axe = this.axe(p); if ((u.wood ?? 0) >= axe.bag || o.back) { const b = this.dropFor(u); if (!b) { u.vx = u.vy = 0; return false; } if (Math.hypot(b.x - u.x, b.y - u.y) <= b.r * 1.42 + 34) { if (b.type === 'sawmill') u.wood = Math.round(u.wood * 1.25); p.wood += u.wood; p.cut = (p.cut ?? 0) + u.wood; this.emit('wood', { id: u.id, n: u.wood }, p.id); u.wood = 0; u.route = null; o.back = false; u.vx = u.vy = 0; if (o.once) return false; } else this.go(u, b.x, b.y, b.r + 30); return true; }
+      if (this.mendBreak(u, o)) return true; const axe = this.axe(p); if ((u.wood ?? 0) >= axe.bag || o.back) { const b = this.dropFor(u); if (!b) { u.vx = u.vy = 0; return false; } if (Math.hypot(b.x - u.x, b.y - u.y) <= b.r * 1.42 + 34) { if (b.type === 'sawmill') u.wood = Math.round(u.wood * 1.25); p.wood += u.wood; p.cut = (p.cut ?? 0) + u.wood; this.emit('wood', { id: u.id, n: u.wood }, p.id); u.wood = 0; u.route = null; o.back = false; u.vx = u.vy = 0; if (o.once) return false; } else this.go(u, b.x, b.y, b.r + 30); return true; }
       let t = this.trees[o.tree]; if (t?.cut) { t = this.treeNear(u.x, u.y, 1500); if (t) o.tree = t.i; } if (!t) return false; const d = Math.hypot(t.x - u.x, t.y - u.y); if (d > 118) { this.go(u, t.x, t.y, 112); if (!u.route && d < 200 && (u.stuck = (u.stuck ?? 0) + 1) > 12) { u.stuck = 0; const n = this.treeNear(u.x, u.y, 700, t); if (n) o.tree = n.i; } u.chop = 0; return true; }
       u.vx = u.vy = 0; u.face = Math.atan2(t.y - u.y, t.x - u.x); u.chop = (u.chop ?? 0) + R.TICK; if (u.chop >= axe.every) { u.chop = 0; u.wood = Math.min(axe.bag, (u.wood ?? 0) + axe.n); this.emit('chop', { id: u.id, tree: t.i }); } return true;
     }
@@ -118,7 +122,7 @@ export const building = {
       u.vx = u.vy = 0; if (this.linked(p, q.type, q.x, q.y)) { q.by = 0; o.plan = null; return true; } const why = this.allowed(p, q.type) || (this.fits(q.type, q.x, q.y) ? '' : 'Can’t build there'); if (why) { this.drop(p, q, why); o.plan = null; return true; }
       if (this.afford(p, d)) { if (!(p.poor > T)) { p.poor = T + 8; this.tell(p.id, this.afford(p, d) + ' to go on building', 'no'); } return true; } const b = this.place(p, q.type, q.x, q.y); q.site = b.id; q.off = true; p.plans = p.plans.filter(z => z !== q); u.job = b.id; o.plan = null; return true;
     }
-    if (o.t === 'repair') { const b = this.units.get(o.id); if (b && !b.bld && Math.hypot(b.x - u.x, b.y - u.y) > b.r + 90 && b.hp < b.max) { this.go(u, b.x, b.y, b.r + 40); return true; } if (!b || (!b.site && b.hp >= b.max)) return u.type === 'worker' && this.carryOn(u); if (b.site && u.type !== 'worker') return false; this.hammer(u, b); return true; }
+    if (o.t === 'repair') { const b = this.units.get(o.id); if (o.auto && p.wood < 1) return false; if (b && !b.bld && Math.hypot(b.x - u.x, b.y - u.y) > b.r + 90 && b.hp < b.max) { this.go(u, b.x, b.y, b.r + 40); return true; } if (!b || (!b.site && b.hp >= b.max)) return u.type === 'worker' && this.carryOn(u); if (b.site && u.type !== 'worker') return false; this.hammer(u, b); return true; }
     return false;
   },
   drop(p, q, why) { q.off = true; p.plans = p.plans.filter(z => z !== q); this.tell(p.id, why, 'no', [q.x, q.y]); },
@@ -137,7 +141,7 @@ export const building = {
       case 'follow': { const t = this.units.get(c.on); if (!t || t.bld || t.in || !this.ally[o][t.own]) return 'Bad target'; for (const u of men) if (u !== t && !u.d.sea === !t.d.sea) this.give(u, { t: 'follow', id: t.id }, c.add); return ''; }
       case 'shell': if (!xy) return 'Bad place'; for (const u of men) if (R.canShell(u.d)) this.give(u, { t: 'shell', x: c.x, y: c.y }, c.add); return '';
       case 'blow': for (const u of men) this.blowUp(u); return ''; case 'launch': return b && xy ? say(this.launch(b, c.x, c.y)) : 'Bad place';
-      case 'harvest': if (!this.trees[c.tree]) return 'No tree'; { const t = this.trees[c.tree]; work.forEach((u, i) => { const n = i ? this.treeNear(t.x + Math.cos(i * 2.4) * 90, t.y + Math.sin(i * 2.4) * 90, 400) ?? t : t; this.give(u, { t: 'harvest', tree: n.i }, c.add); }); } return ''; case 'bring': for (const u of work) if (u.wood) this.give(u, { t: 'harvest', back: true, tree: this.treeNear(u.x, u.y, 2000)?.i }, c.add); return ''; case 'repair': for (const u of men) if (u.type === 'worker' || u.type === 'repair-vehicle') this.give(u, { t: 'repair', id: c.on }, c.add); return '';
+      case 'harvest': if (!this.trees[c.tree]) return 'No tree'; { const t = this.trees[c.tree]; work.forEach((u, i) => { const n = i ? this.treeNear(t.x + Math.cos(i * 2.4) * 90, t.y + Math.sin(i * 2.4) * 90, 400) ?? t : t; this.give(u, { t: 'harvest', tree: n.i }, c.add); }); } return ''; case 'bring': for (const u of work) if (u.wood) this.give(u, { t: 'harvest', back: true, tree: this.treeNear(u.x, u.y, 2000)?.i }, c.add); return ''; case 'repair': for (const u of men) if (u.type === 'worker' || u.type === 'repair-vehicle') this.give(u, { t: 'repair', id: c.on }, c.add); return ''; case 'mend': if (work.length) { const on = !this.mends(work[0]); for (const u of work) u.mend = on; } return '';
       case 'tend': if (!xy || !work.length || !['fell', 'grow', 'road'].includes(c.k)) return 'Bad place'; this.give(work[0], { t: 'tend', k: c.k, x: c.x, y: c.y }, c.add); return '';
       case 'board': { const t = this.units.get(c.on); if (!t) return 'Bad target'; let why = '', did = 0; for (const u of men) { why = this.roomIn(t, u); if (why) continue; if ((t.cargo?.length ?? 0) + did >= holdOf(t.d)) { why = 'There is no more room'; break; } this.give(u, { t: 'board', id: t.id }, c.add); did++; } if (did && t.d.sea && !t.order && Math.hypot(t.x - men[0].x, t.y - men[0].y) < 2500) this.give(t, { t: 'move', x: men[0].x, y: men[0].y, near: 60 }); return did ? '' : say(why); }
       case 'sail': for (const u of men) if (u.d.fish || u.d.trade) this.give(u, { t: u.d.fish ? 'fish' : 'trade' }, c.add); return '';

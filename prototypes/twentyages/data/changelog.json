@@ -2,6 +2,17 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-01-workers",
+   "date": "2027-01-01",
+   "title": "Workers that look after the town",
+   "items": [
+    "Workers mend damaged buildings close by without being told, also while they cut wood, and then go back to the trees. They do it only when there is wood to pay for it and no enemy near",
+    "The Repair button shows a green arrow while this is on. Right-click the button, or hold it on a phone, to turn it off or on for the workers you picked. In Classic it starts off",
+    "Roads, walls and homes laid one after another are built in that order: the worker finishes the piece in hand first. A building added with Shift while a worker cuts wood is built now, and the wood cutting comes after",
+    "Right click now also cancels a road, wall or row of homes while you are still dragging it"
+   ]
+  },
+  {
    "id": "2027-01-01-gentler",
    "date": "2027-01-01",
    "title": "A fair start, and room to see",

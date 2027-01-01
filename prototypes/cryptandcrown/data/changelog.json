@@ -2,6 +2,19 @@
  "game": "Crypt and Crown",
  "entries": [
   {
+   "id": "2027-01-01-paladin",
+   "date": "2027-01-01",
+   "title": "The Paladin",
+   "items": [
+    "A fourth hero: Edda Harrow, the Paladin. Throw your shield from enemy to enemy, drop a hammer of light as big as a door, charge through a crowd, heal your friends and get the fallen back on their feet",
+    "Her two auras help the whole party",
+    "Swords and a club to find, two new legendary things, and seven new twists that bend her skills",
+    "An eleventh branch of talents for everyone: The Light, for healing and holy damage",
+    "Enemies with the longest names stay away from the first stretch of road",
+    "You see better what you hit: the flash on struck enemies is softer"
+   ]
+  },
+  {
    "id": "2027-01-01-barbarian",
    "date": "2027-01-01",
    "title": "The Barbarian",

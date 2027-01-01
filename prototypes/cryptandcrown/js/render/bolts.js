@@ -1,6 +1,6 @@
 // Lightning and other beams: every arc is a few jagged ribbons in one draw call, so a chain that forks through thirty enemies costs the same as one.
 import * as THREE from 'three';
-const MAX = 9000, COL = { lightning: [[.75, .9, 1], [.16, .42, 1]], fire: [[1, .85, .5], [1, .3, .04]], cold: [[.85, .97, 1], [.2, .65, 1]], poison: [[.85, 1, .6], [.3, .8, .1]], shadow: [[1, .7, .95], [.55, .08, .6]], physical: [[1, .97, .85], [.6, .55, .4]], life: [[1, .6, .6], [.85, .03, .1]] };
+const MAX = 9000, COL = { lightning: [[.75, .9, 1], [.16, .42, 1]], fire: [[1, .85, .5], [1, .3, .04]], cold: [[.85, .97, 1], [.2, .65, 1]], poison: [[.85, 1, .6], [.3, .8, .1]], shadow: [[1, .7, .95], [.55, .08, .6]], physical: [[1, .97, .85], [.6, .55, .4]], holy: [[1, .97, .8], [1, .68, .2]], life: [[1, .6, .6], [.85, .03, .1]] };
 export class Bolts {
   constructor(scene) { // each corner: where it is, where the ribbon goes, which side, colours
     this.list = []; const g = this.geo = new THREE.BufferGeometry(), a = (n, k) => { const b = new THREE.BufferAttribute(new Float32Array(MAX * k), k).setUsage(THREE.DynamicDrawUsage); g.setAttribute(n, b); return b.array; }; this.P = a('position', 3); this.D = a('aDir', 3); this.S = a('aSide', 2); this.C = a('aCore', 4); this.G = a('aGlow', 3); const I = new Uint16Array(MAX / 4 * 6); for (let i = 0, v = 0; i < I.length; i += 6, v += 4) I.set([v, v + 1, v + 2, v + 1, v + 3, v + 2], i); g.setIndex(new THREE.BufferAttribute(I, 1)); g.setDrawRange(0, 0);

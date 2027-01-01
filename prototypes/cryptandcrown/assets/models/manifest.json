@@ -78,6 +78,7 @@
 "knight-sword": {"pack": "heroes", "rig": "champion", "node": "knight-sword", "tris": 438, "height": 1.03, "slot": "main", "hides": [], "name": "Oathkeeper Sword", "tier": 2},
 "moon-sword": {"pack": "heroes", "rig": "champion", "node": "moon-sword", "tris": 820, "height": 1.04, "slot": "main", "hides": [], "name": "Moonwake", "tier": 5},
 "flanged-mace": {"pack": "heroes", "rig": "champion", "node": "flanged-mace", "tris": 768, "height": 1.01, "slot": "main", "hides": [], "name": "Gatewarden Mace", "tier": 3},
+"old-club": {"pack": "heroes", "rig": "champion", "node": "old-club", "tris": 763, "height": 1.0, "slot": "main", "hides": [], "name": "Old Club", "tier": 1},
 "sun-mace": {"pack": "heroes", "rig": "champion", "node": "sun-mace", "tris": 850, "height": 1.07, "slot": "main", "hides": [], "name": "Edda\u2019s Sun Mace"},
 "wrench-hammer": {"pack": "heroes", "rig": "champion", "node": "wrench-hammer", "tris": 849, "height": 1.12, "slot": "main", "hides": [], "name": "Petra\u2019s Persuader"},
 "war-axe": {"pack": "heroes", "rig": "champion", "node": "war-axe", "tris": 651, "height": 1.02, "slot": "main", "hides": [], "name": "Hale\u2019s Axe"},

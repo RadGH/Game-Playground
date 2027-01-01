@@ -131,6 +131,16 @@ def a1(b):
             for k in range(6):
                 with m.at((0, 0, .385), rz(60 * k)): m.plate([(.028, -.085), (.060, -.060), (.092, .004), (.066, .062), (.028, .082)], .013, 'steel', rep=.6, bev=.25, col=STEEL)
     return m
+@arm_('old-club', tier=1, name='Old Club')
+def a0(b):
+    m = piece('old-club')
+    with held(m, 'R'):
+        m.tube([(0, 0, -.17), (0, .003, .10), (0, -.003, .30), (0, 0, .50)], [.019, .021, .034, .046], 'wood', 9, (1, 3), soft=8, col=ink('wood', '#7a5636')); grip(m, -.12, .09, .0235, col=ink('leather', '#4f3a28')); [collarring(m, z, r, .030, 'steel') for z, r in ((.29, .035), (.44, .043))]
+        with m.metal(), m.edge(25):
+            m.lathe([(.495, .048), (.515, .040), (.530, 0)], 'steel', 9, (1, 1), col=DARK)
+            for k in range(8):
+                with m.at((0, 0, .365), rz(45 * k)): m.tube([(.034, 0, 0), (.054, 0, 0), (.074, 0, .004)], [.011, .009, .002], 'steel', 5, (.3, .5), col=DARK)
+    return m
 @arm_('sun-mace', name='Edda’s Sun Mace')
 def a2(b):
     m = piece('sun-mace')

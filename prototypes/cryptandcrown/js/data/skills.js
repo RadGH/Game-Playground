@@ -1,7 +1,7 @@
 // Every skill of the heroes: its numbers, its tags, four upgrades. mult = share of weapon power. Mods: docs/PLAN.md "The stat language".
 // ranks: 5, each rank after the first adds `per` (share of the first rank's damage, or of what the skill gives).
 // up: { id, name, max, what, mods(rank) }: what = the sentence on the upgrade, {v} = the value now.
-import { STEEL } from './skills-steel.js';
+import { STEEL } from './skills-steel.js'; import { HUNT } from './skills-hunt.js';
 const P = (v, d = 0) => (v * 100).toFixed(d) + '%';
 const up = (id, name, max, what, mods) => ({ id, name, max, what, mods });
 export const RANKS = 5;
@@ -59,17 +59,17 @@ export const SKILLS = {
     up('seek', 'Aimed Stars', 1, () => 'Every star falls on an enemy', () => [{ f: 'seek', v: 1 }])] },
 
   // ---------------------------------------------------------------- Necromancer
-  bonedart: { cls: 'necromancer', name: 'Bone Dart', pic: 'bonedart', lvl: 1, kind: 'bolt', tags: ['physical', 'spell', 'bolt', 'bone', 'basic'], dmg: 'physical', cost: 0, gain: 5, cast: .45, mult: 1.05, per: .25, speed: 24, range: 16, r: .35, what: 'A sharp bone. Every hit gives mana back.', ups: [
+  bonedart: { cls: 'necromancer', name: 'Bone Dart', pic: 'bonedart', lvl: 1, kind: 'bolt', tags: ['physical', 'spell', 'bolt', 'bone', 'basic'], dmg: 'physical', cost: 0, gain: 5, cast: .45, mult: 1.25, per: .25, speed: 24, range: 16, r: .35, what: 'A sharp bone. Every hit gives mana back.', ups: [
     up('mark', 'Marked', 3, r => `Your minions deal ${P(r * .15)} more to whoever it hit last`, r => [{ f: 'mark', v: r * .15 }]),
     up('sip', 'Marrow', 3, r => `${r * 3} more mana from every hit`, r => [{ s: 'gain', op: 'add', v: r * 3 }]),
     up('three', 'Handful', 2, r => `${r} more ${r > 1 ? 'darts' : 'dart'}, each 20% weaker`, r => [{ s: 'proj', op: 'add', v: r }, { s: 'dmg', op: 'more', v: -.2 }]),
     up('cut', 'Jagged', 2, r => `${P(r * .25)} chance to make it bleed`, r => [{ s: 'ail.bleed', op: 'add', v: r * .25 }])] },
-  raise: { cls: 'necromancer', name: 'Raise Skeletons', pic: 'servants', lvl: 1, kind: 'raise', tags: ['minion', 'spell'], minion: 'skeleton', max: 3, give: 1, cost: 12, cast: .45, mult: .9, per: .25, range: 12, what: 'A skeleton rises and fights in front of you, 3 at most. Near a corpse two rise at once.', ups: [
+  raise: { cls: 'necromancer', name: 'Raise Skeletons', pic: 'servants', lvl: 1, kind: 'raise', tags: ['minion', 'spell'], minion: 'skeleton', max: 3, give: 1, cost: 12, cast: .45, mult: 1.4, per: .25, range: 12, what: 'A skeleton rises and fights in front of you, 3 at most. Near a corpse two rise at once.', ups: [
     up('more', 'Deeper Graves', 3, r => `${r} more at most`, r => [{ s: 'minion.max', op: 'add', v: r }]),
     up('shield', 'Shield Wall', 2, r => `${P(r * .35)} more life, and they draw the enemy`, r => [{ s: 'minion.life', op: 'inc', v: r * .35 }, { f: 'taunt', v: r }]),
     up('bow', 'Old Archers', 1, () => 'Every third one carries a bow', () => [{ f: 'archers', v: 1 }]),
     up('cold', 'Grave Cold', 2, r => `${P(r * .2)} chance to chill, and ${P(r * .15)} cold damage on top`, r => [{ f: 'graveCold', v: r }])] },
-  bonespear: { cls: 'necromancer', name: 'Bone Spear', pic: 'bonespear', lvl: 2, kind: 'bolt', tags: ['physical', 'spell', 'bolt', 'bone'], dmg: 'physical', cost: 14, cast: .55, mult: 2.2, per: .28, speed: 24, range: 19, r: .5, pierce: 99, what: 'Goes through everything in its way.', ups: [
+  bonespear: { cls: 'necromancer', name: 'Bone Spear', pic: 'bonespear', lvl: 2, kind: 'bolt', tags: ['physical', 'spell', 'bolt', 'bone'], dmg: 'physical', cost: 14, cast: .55, mult: 2.5, per: .28, speed: 24, range: 19, r: .5, pierce: 99, what: 'Goes through everything in its way.', ups: [
     up('wide', 'Broad Spear', 2, r => `${P(r * .35)} wider`, r => [{ s: 'width', op: 'inc', v: r * .35 }]),
     up('ramp', 'Gathering Force', 3, r => `${P(r * .12)} more damage for every enemy it went through`, r => [{ f: 'ramp', v: r * .12 }]),
     up('splint', 'Splinters', 3, r => `${r + 1} splinters fly off at the end`, r => [{ f: 'splinter', v: r + 1 }]),
@@ -109,7 +109,7 @@ export const SKILLS = {
     up('stay', 'Some Stay', 2, r => `${r * 2} skeletons stay for 20 s, above your limit`, r => [{ f: 'stay', v: r * 2 }]),
     up('soon', 'Light Sleepers', 3, r => `Ready ${r * 6} s sooner`, r => [{ s: 'wait', op: 'add', v: -r * 6 }]),
     up('hold', 'Grip', 1, () => 'They hold enemies in place', () => [{ f: 'root', v: 1 }])] },
-  ...STEEL,
+  ...STEEL, ...HUNT,
 };
 for (const k in SKILLS) SKILLS[k].id = k;
 export const skillsOf = cls => Object.values(SKILLS).filter(s => s.cls === cls).sort((a, b) => a.lvl - b.lvl);

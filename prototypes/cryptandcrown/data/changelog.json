@@ -2,6 +2,20 @@
  "game": "Crypt and Crown",
  "entries": [
   {
+   "id": "2027-01-01-ranger",
+   "date": "2027-01-01",
+   "title": "The Ranger",
+   "items": [
+    "A fifth hero: Finn Ashdown, the Ranger. Shoot a fan of arrows, darken the sky with them, lay traps that hold whoever steps near, leap back out of trouble and let a hawk mark your prey",
+    "Three bows, two new legendary things and seven new twists for the Ranger's skills",
+    "Arrows are real now: they fly, fall and stay stuck in the ground for a moment",
+    "Fixed: new gear shows on your hero the moment you put it on, not only in the next area",
+    "Fixed: magic find on things and talents did nothing. Now it does",
+    "The Necromancer's skeletons and bones hit harder, and the Bone Golem rises without a corpse, as it always said",
+    "Less black smoke after fire, so you can see the fight"
+   ]
+  },
+  {
    "id": "2027-01-01-paladin",
    "date": "2027-01-01",
    "title": "The Paladin",

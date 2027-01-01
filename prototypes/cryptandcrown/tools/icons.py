@@ -8,8 +8,9 @@ M = {
  'bonedart': 'bone-spikes', 'servants': 'raise-skeleton', 'bonespear': 'bone-spear', 'burst': 'corpse-explosion', 'drain': 'drain-life', 'plague': 'plague-cloud', 'mark': 'curse-cloud', 'armor': 'bone-armour', 'golem': 'temple-guardians', 'march': 'grave-army',
  'hack': 'cleave', 'whirl': 'whirlwind', 'slam': 'earth-splitter', 'leap': 'leap-strike', 'roar': 'war-cry', 'axe': 'dancing-blade', 'temper': 'blood-frenzy', 'hew': 'felling-axe', 'grit': 'stone-skin', 'giant': 'rampage',
  'mace': 'holy-strike', 'shieldthrow': 'shield-bash', 'hallow': 'consecrate', 'mend': 'heal', 'charge': 'holy-charge', 'hammer': 'divine-hammer', 'valor': 'battle-hymn', 'steady': 'magic-ward', 'bulwark': 'stone-rampart', 'dawn': 'wrath-of-light',
+ 'shoot': 'scatter-shot', 'fan': 'multi-shot', 'trap': 'snare-trap', 'hawk': 'eagle-eye', 'hop': 'silent-leap', 'hail': 'volley', 'long': 'piercing-shot', 'powder': 'explosive-arrow', 'eye': 'omen-bolt', 'sky': 'arrow-rain',
  # stones, web, hired help
- 'strength': 'berserk', 'flow': 'storm-eye', 'speed': 'wind-wing', 'vision': 'prophecy', 'volley': 'arrow-rain', 'burn': 'holy-fire', 'venom': 'venom-slash', 'crit': 'bullseye-target', 'call': 'rally-banner', 'light': 'healing-light', 'storm': 'thunderstorm', 'heart': 'stout-heart', 'gold': 'coin-swarm', 'heal': 'heal',
+ 'strength': 'berserk', 'flow': 'storm-eye', 'speed': 'wind-wing', 'vision': 'prophecy', 'volley': 'hunter-leap', 'burn': 'holy-fire', 'venom': 'venom-slash', 'crit': 'bullseye-target', 'call': 'rally-banner', 'light': 'healing-light', 'storm': 'thunderstorm', 'heart': 'stout-heart', 'gold': 'coin-swarm', 'heal': 'heal',
  # shrines, windows
  'might': 'battle-roar', 'haste': 'inner-speed', 'guard': 'light-shield', 'regen': 'healing-bloom', 'bag': 'harvest-basket', 'skills': 'arcane-blast', 'web': 'star-dart', 'hero': 'plumed-helm', 'map': 'item-quest-map', 'portal': 'demon-gate', 'merc': 'banner-spear', 'smith': 'whetstone-blade', 'quest': 'item-scroll', 'dodge': 'marching-boot', 'potion': 'item-potion-heal', 'book': '@item-tome-256', 'revive': 'revive',
 }

@@ -202,6 +202,24 @@ def bow(b):
         for s in (-1, 1): m.tube([(0, .150, s * .735), (0, .178, s * .772), (0, .165, s * .80)], [.010, .008, .003], 'bone', 6, (.3, .5), soft=5, col=ink('bone', BONE)); [collarring(m, s * z, .021, .012, 'copper') for z in (.10,)]
         m.tube([(0, .158, -.755), (0, .158, 0), (0, .158, .755)], .0032, 'bandage' if 'bandage' in lay()['cells'] else 'linen', 4, (.1, 4), col=ink('linen', '#e6dcc4'))
     return m
+@arm_('short-bow', two=True, clip='shoot', tier=1, name='Short Bow')
+def bow1(b):
+    m = piece('short-bow'); w = ink('wood', '#a8774a')
+    with held(m, 'L'):
+        pts = [(0, .135, -.56), (0, .050, -.44), (0, .002, -.24), (0, 0, 0), (0, .002, .24), (0, .050, .44), (0, .135, .56)]; m.tube(pts, [(.008, .007), (.014, .012), (.018, .016), (.018, .020), (.018, .016), (.014, .012), (.008, .007)], 'wood', 7, (1, 5), soft=17, col=w, up=(1, 0, 0)); grip(m, -.065, .065, .0225, col=ink('linen', '#9c8a66'))
+        m.tube([(0, .138, -.57), (0, .138, 0), (0, .138, .57)], .0032, 'bandage' if 'bandage' in lay()['cells'] else 'linen', 4, (.1, 4), col=ink('linen', '#e6dcc4'))
+    return m
+@arm_('horn-bow', two=True, clip='shoot', tier=5, name='Horn Bow')
+def bow3(b):
+    m = piece('horn-bow'); h = ink('bone', '#d9c296'); d = ink('leather', '#3a2620')
+    with held(m, 'L'):
+        for s in (-1, 1):
+            m.tube([(0, 0, s * .07), (0, -.050, s * .20), (0, -.085, s * .36), (0, -.030, s * .54), (0, .075, s * .68)], [(.022, .024), (.024, .022), (.022, .019), (.019, .016), (.014, .012)], 'bone', 8, (1, 3), soft=15, col=h, up=(1, 0, 0)); m.tube([(0, .070, s * .67), (0, .150, s * .76), (0, .145, s * .86), (0, .060, s * .93), (0, .010, s * .91)], [.015, .014, .012, .008, .002], 'bone', 7, (.5, 1), soft=9, col=ink('bone', '#8a5b3a'))
+            for z, r in ((.115, .029), (.37, .025), (.60, .020)): 
+                with m.metal(): m.ring((0, -.018 if z < .2 else -.085 if z < .5 else .008, s * z), r, .0075, 'gold', 12, 5, rep=(2, .4), axis=(0, .2 * s, 1))
+            m.tube([(0, .012, s * .10), (0, -.030, s * .24), (0, -.060, s * .38), (0, -.008, s * .54)], [(.011, .008), (.012, .008), (.010, .007), (.003, .003)], 'leather', 5, (1, 3), soft=11, col=ink('leather', '#8f2f2a'), up=(1, 0, 0))
+        grip(m, -.075, .075, .0255, col=d); m.tube([(0, .150, -.775), (0, .150, 0), (0, .150, .775)], .0034, 'bandage' if 'bandage' in lay()['cells'] else 'linen', 4, (.1, 4), col=ink('linen', '#f2e6c8'))
+    return m
 # ---------------------------------------------------------------- orbs, books, skulls
 def claw(m, r, mat, col, n=4, z=.11):
     with m.metal():

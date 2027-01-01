@@ -41,6 +41,7 @@ export const KNOBS = {
   income: num('economy', 'Gold and wood income', '', 100, 25, 400, 25, '%'),
   harvest: num('economy', 'Food from farms', '', 100, 25, 400, 25, '%'),
   science: num('economy', 'Science speed', '', 100, 25, 400, 25, '%'),
+  homeHealth: num('people', 'Strength of homes', 'How much they stand when raiders reach them', 100, 100, 1000, 50, '%', 300),
   buildSpeed: num('economy', 'Building speed', '', 100, 50, 400, 25, '%'),
   trainSpeed: num('economy', 'Training speed', '', 100, 50, 400, 25, '%'),
   ageCost: num('economy', 'Cost of a new age', '', 100, 25, 300, 25, '%'),
@@ -129,6 +130,6 @@ export const editionName = (edition, knobs) => EDITIONS[edition === 'enhanced' ?
 export const showKnob = (k, v) => !v && (k === 'marches' || KNOBS[k].group === 'goals') ? k === 'marches' ? 'Never' : 'Off' : KNOBS[k].kind === 'level' ? LEVELS[v] : KNOBS[k].kind === 'switch' ? v ? 'On' : 'Off' : v.toLocaleString('en-US') + (KNOBS[k].unit === '%' ? '%' : KNOBS[k].unit ? ' ' + KNOBS[k].unit : '');
 // The unit tables for this match: cheaper, faster. Untouched rules give the same table back.
 export function tuneUnits(units, r) {
-  units = grow(units, r); if (!r.free && !r.quick && r.buildSpeed === 100 && r.trainSpeed === 100) return units; const out = {}; for (const [k, d] of Object.entries(units)) { const t = d.time ?? (d.building ? 5 : 10); out[k] = { ...d, ...(r.free ? { gold: 0, wood: 0 } : {}), time: r.quick ? .1 : Math.round(t * 1000 / (d.building ? r.buildSpeed : r.trainSpeed)) / 10 }; } return out;
+  units = grow(units, r); if (r.homeHealth > 100) { units = { ...units }; for (const k of ['hut-site', 'hut', 'small-house', 'house', 'large-house', 'apartment', 'villa', 'mansion']) units[k] = { ...units[k], hp: Math.round(units[k].hp * r.homeHealth / 100) }; } if (!r.free && !r.quick && r.buildSpeed === 100 && r.trainSpeed === 100) return units; const out = {}; for (const [k, d] of Object.entries(units)) { const t = d.time ?? (d.building ? 5 : 10); out[k] = { ...d, ...(r.free ? { gold: 0, wood: 0 } : {}), time: r.quick ? .1 : Math.round(t * 1000 / (d.building ? r.buildSpeed : r.trainSpeed)) / 10 }; } return out;
 }
 export const ageCost = (r, cost) => cost && (r.free ? [0, 0] : r.ageCost === 100 ? cost : cost.map(v => Math.round(v * r.ageCost / 1000) * 10));

@@ -7,6 +7,7 @@ import { CLASSES, xpFor } from './hero-data.js'; import { holdOf } from './cargo
 const GLOBAL = new Set(['over', 'grace', 'fell', 'age', 'launch', 'felled', 'grown', 'unroad']);
 export class Match {
   constructor(setup) { this.w = new World(setup); this.v = new Vision(this.w); this.v.update(); this.w.sight = (p, x, y) => this.v.at(p, x, y) === 2; this.seats = new Map(); this.paused = false; }
+  look(slot) { return { slot, known: new Map(), info: new Map(), sight: -1, state: '', roads: 0, first: true }; }   // what somebody is shown who looks over a player's shoulder
   seat(slot) { const s = { slot, known: new Map(), info: new Map(), sight: -1, state: '', roads: 0, first: true }; this.seats.set(slot, s); return s; }   // (re)joining sends everything again
   command(slot, c) { if (c.c === 'pause') { this.pause(!!c.on, this.w.players[slot]?.name); return ''; } return this.paused ? 'Paused' : this.w.command(slot, c); }
   // Stops or starts the match for everybody. why: a player's name, or 'save' right after a saved match is opened

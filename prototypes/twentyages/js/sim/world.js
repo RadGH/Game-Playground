@@ -1,5 +1,5 @@
 // The match itself: everything that moves, fights and is built. Same code on the server and in a page's worker; no drawing, no clocks but its own.
-import { Grid } from './grid.js';
+import { sea } from './sea.js'; import { Grid } from './grid.js';
 import * as R from './rules.js'; import { rulesOf, tuneUnits } from './options.js';
 import { economy } from './economy.js';
 import { building } from './building.js';
@@ -43,7 +43,7 @@ export class World {
   spawn(type, own, x, y, extra = {}) {
     const d = this.D[type]; if (!d) throw new Error('unknown unit ' + type); const u = { id: this.nextId++, type, d, own, x, y, face: extra.face ?? 4.7, bld: !!d.building, fly: d.move === 'fly' || d.move === 'hover' && d.speed > 300, hp: 1, max: 1, mana: 0, maxMana: d.mana ?? 0, order: null, queue: [], cd: 0, swing: 0, target: 0, kills: 0, stun: 0, slow: 0, slowBy: 1, born: this.time, vx: 0, vy: 0, dead: false, next: this.tickN + (this.nextId % 5), traits: {}, ...extra };
     for (const a of d.abilities ?? []) Object.assign(u.traits, R.TRAITS[a]); if (d.plus && !d.sea) u.traits.guard = .25; if (own === EMPEROR && type === 'emperor-morvane') u.boss = true;
-    if (!u.bld && !u.fly) { const c = this.grid.block[this.grid.at(x, y)] ? this.grid.nearest(this.grid.now, x, y, 20) : -1; if (c >= 0) { u.x = this.grid.px(c); u.y = this.grid.py(c); } }
+    if (d.sea) { const c = this.grid.nearest(this.grid.sea, x, y, 60); if (c >= 0) { u.x = this.grid.px(c); u.y = this.grid.py(c); } } else if (!u.bld && !u.fly) { const c = this.grid.block[this.grid.at(x, y)] ? this.grid.nearest(this.grid.now, x, y, 20) : -1; if (c >= 0) { u.x = this.grid.px(c); u.y = this.grid.py(c); } }
     this.units.set(u.id, u); this.list.push(u); this.restat(u, true); u.hp = u.max * (extra.hpShare ?? 1); if (u.bld) u.r = d.cells * 16; else { u.r = Math.max(14, d.radius || 14); u.room = Math.max(u.r, R.roomOf(type)); }
     if (d.food && own < 12) this.players[own].pop += d.food; this.box(u).push(u); return u;
   }
@@ -69,7 +69,7 @@ export class World {
   restatOwner(o) { for (const u of this.list) if (u.own === o && !u.dead) this.restat(u); }
 
   // ---- fighting ----------------------------------------------------------------------------------------------------
-  canHit(u, t) { if (!u.d.weapon || t.dead || t.safe || t.in) return false; if (t.fly && u.d.air) return true; const h = u.d.weapon.hits; return t.fly ? h.includes('air') : h.includes('ground') || (t.bld && h.includes('structure')); }
+  canHit(u, t) { if (!u.d.weapon || t.dead || t.safe || t.in || t.d.sea && !u.d.sea && !u.fly && u.d.weapon.range <= 128) return false; if (t.fly && u.d.air) return true; const h = u.d.weapon.hits; return t.fly ? h.includes('air') : h.includes('ground') || (t.bld && h.includes('structure')); }
   damage(from, t, amount, type = 'normal', trick) {
     if (t.dead || t.safe || t.in || amount <= 0) return 0; const spell = type === 'spells' || type === 'magic', pure = type === 'spells' && trick !== 'plain', sure = trick === 'sure' || trick === 'plain'; if (t.traits.dodge && !sure && this.rnd() < t.traits.dodge) { this.emit('miss', { id: t.id }); return 0; }
     let n = amount * (R.DAMAGE[type]?.[t.d.armorType] ?? 1) * (pure ? 1 : R.armorCut(t.buffs ? (t.armor + this.sum(t, 'arm')) * (1 - Math.min(.9, this.sum(t, 'cut'))) : t.armor)); if (t.traits.guard && spell && trick !== 'plain') n *= t.traits.guard; else if (t.traits.ward && spell) n *= t.traits.ward; if (t.traits.shell && t.mana > 0) { const stop = Math.min(n, t.mana * t.traits.shell); t.mana -= stop / t.traits.shell; n -= stop; } if (t.traits.hard) n = spell ? n * .01 : Math.min(n, t.traits.hard);
@@ -113,13 +113,13 @@ export class World {
   done(u) { this.start(u, u.queue.shift() ?? null); }
   go(u, x, y, near = 24, through = false) { // one step towards a place; true when there
     const dx = x - u.x, dy = y - u.y, d = Math.hypot(dx, dy); if (d <= near) { u.vx = u.vy = 0; u.route = null; return true; } if (u.fly) { this.push(u, dx / d, dy / d, d); return false; }
-    let r = u.route; if (!r || Math.hypot(r.tx - x, r.ty - y) > 96 || r.through !== through) { if (u.wait > this.time || this.finds >= FINDS) return false; this.finds++; r = u.route = this.grid.find(u.x, u.y, x, y, through, u.own < 12 && !(u.noGate > this.time)); u.wait = this.time + .4 + this.rnd() * .3; if (!r) return false; r.through = through; r.k = 0; }
+    let r = u.route; if (!r || Math.hypot(r.tx - x, r.ty - y) > 96 || r.through !== through) { if (u.wait > this.time || this.finds >= FINDS) return false; this.finds++; r = u.route = this.grid.find(u.x, u.y, x, y, through, u.own < 12 && !(u.noGate > this.time), !!u.d.sea); u.wait = this.time + .4 + this.rnd() * .3; if (!r) return false; r.through = through; r.k = 0; }
     if (r.k >= r.pts.length || r.L.version !== r.v) { if (r.k && r.last && r.L.version === r.v) { u.route = null; u.vx = u.vy = 0; return true; } if (this.finds >= FINDS) return false; this.finds++; if (!this.grid.stretch(r, u.x, u.y)) { u.route = null; return false; } r.k = 0; }
     const px = r.pts[r.k], py = r.pts[r.k + 1], ax = px - u.x, ay = py - u.y, a = Math.hypot(ax, ay), lastP = r.last && r.k >= r.pts.length - 2; if (a < (lastP ? 10 : 26)) { r.k += 2; if (lastP) { u.route = null; u.vx = u.vy = 0; return true; } return false; }
     this.push(u, ax / a, ay / a, a); return false;
   }
   // May this one stand here? A closed gate lets its own side through
-  free(u, c) { const g = this.grid; if (!g.block[c]) return true; if (!g.gate[c] || u.own > 11) return false; const b = this.units.get(g.used[c]); if (b && this.ally[u.own][b.own]) return true; u.noGate = this.time + 15; u.route = null; return false; }
+  free(u, c) { const g = this.grid; if (u.d.sea) return !g.sea.blocked[c]; if (!g.block[c]) return true; if (!g.gate[c] || u.own > 11) return false; const b = this.units.get(g.used[c]); if (b && this.ally[u.own][b.own]) return true; u.noGate = this.time + 15; u.route = null; return false; }
   push(u, nx, ny, d) { let s = u.speed * R.TICK; if (u.buffs) s = Math.min(R.MAX_SPEED * R.TICK, s * (1 + this.sum(u, 'swift'))); if (u.slow > this.time) s *= u.slowBy; if (this.skyNow?.kind === 'cold') s *= Math.max(.5, 1 - .15 * this.skyNow.f); s = Math.min(s, d); u.vx = nx * s; u.vy = ny * s; u.face = Math.atan2(ny, nx); }
   step(u) {
     if (u.in) { const c = this.units.get(u.in); if (c) { u.x = c.x; u.y = c.y; } else this.leave(u); u.vx = u.vy = 0; return; } if (u.stun > this.time || u.camp > this.time) return; u.asleep = false; if (u.servant && this.tickN % 10 === u.id % 10) this.leash(u); const o = u.order, w = u.d.weapon, T = this.time; if (u.cd > 0) u.cd -= R.TICK;
@@ -139,12 +139,13 @@ export class World {
     if (hunts && this.tickN >= u.next) { u.next = this.tickN + 5; const r = u.bld ? u.range + 60 : o?.t === 'hold' ? u.range + 40 : w.acquire || 500, t = this.look(u, r); if (t && (!u.bld || Math.hypot(t.x - u.x, t.y - u.y) - t.r <= u.range + 6)) { u.target = t.id; u.route = null; u.vx = u.vy = 0; return; } }
     if (!o && u.own === WILD && !u.target && this.anyHero && this.stalk(u)) return;
     if (!o && u.servant && u.ahead) { if (this.go(u, u.ahead[0], u.ahead[1], 40)) u.face = u.ahead[2]; return; }
-    if (!o) { u.vx = u.vy = 0; if (u.type === 'worker' && u.own < 12) this.idleWorker(u); else if (u.type === 'repair-vehicle') this.mender(u); return; }
+    if (!o) { u.vx = u.vy = 0; if (u.type === 'worker' && u.own < 12) this.idleWorker(u); else if (u.type === 'repair-vehicle') this.mender(u); else if ((u.d.fish || u.d.trade) && !u.rest && u.own < 12 && T - (u.idleFrom ?? 0) > 2) this.start(u, { t: u.d.fish ? 'fish' : 'trade' }); return; }
     if (o.t === 'move') { if (this.go(u, o.x, o.y, o.near ?? 24) || this.crowded(u, o)) this.done(u); }
     else if (o.t === 'attack-move') { if (this.breakIn(u, o.x, o.y)) return; if (this.go(u, o.x, o.y, o.near ?? 60) || this.crowded(u, o)) this.done(u); }
     else if (o.t === 'patrol') { if (this.go(u, o.x, o.y, 60)) { u.order = { t: 'patrol', x: o.bx, y: o.by, bx: o.x, by: o.y }; u.route = null; } }
     else if (o.t === 'guard') { if (Math.hypot(o.x - u.x, o.y - u.y) > 90) this.go(u, o.x, o.y, 40); else u.vx = u.vy = 0; }
     else if (o.t === 'hold') u.vx = u.vy = 0;
+    else if (o.t === 'fish') this.fishStep(u, o); else if (o.t === 'trade') this.tradeStep(u, o);
     else if (o.t === 'board') { if (!this.boardStep(u, o) && u.order === o) this.done(u); } else if (o.t === 'unload') { if (!this.unloadStep(u, o) && u.order === o) this.done(u); } else if (o.t === 'tend') { if (!this.tendStep(u, o)) this.done(u); }
     else if (o.t === 'cast' || o.t === 'pick' || o.t === 'erect') { if (!this.heroOrder(u, o) && u.order === o) this.done(u); }
     else if (!this.workStep(u, o, T)) this.done(u);
@@ -153,7 +154,7 @@ export class World {
   stalk(u) { if ((this.tickN + u.id) % 10 === 0) { u.eye = 0; let bd = 700; this.near(u.x, u.y, 700, (t, d) => { if (t.hero && t.safe && !t.in && d < bd) { bd = d; u.eye = t.id; } }); } const t = u.eye && this.units.get(u.eye); if (!t?.safe) return false; const d = Math.hypot(t.x - u.x, t.y - u.y); if (d > 230) this.go(u, t.x, t.y, 200); else { u.vx = u.vy = 0; u.face = Math.atan2(t.y - u.y, t.x - u.x); } return true; }
   crowded(u, o) { if (Math.hypot(o.x - u.x, o.y - u.y) > 220) { u.stuck = 0; return false; } return (u.stuck = Math.hypot(u.x - (u.lx ?? 0), u.y - (u.ly ?? 0)) < u.speed * R.TICK * .35 ? (u.stuck ?? 0) + 1 : 0) > 8; } // the spot is taken by friends: close enough
   breakIn(u, x, y) { // raiders with no way in go straight for the place and tear down what stands in front of them
-    if (u.own < 12 || u.fly) return false; if (u.route && !u.route.through) return false; if (!u.route) { if (u.wait > this.time || this.finds >= FINDS) return true; this.finds++; const r = this.grid.find(u.x, u.y, x, y); if (r && (r.exact || !this.sealed(r, x, y))) return false; }
+    if (u.own < 12 || u.fly || u.d.sea) return false; if (u.route && !u.route.through) return false; if (!u.route) { if (u.wait > this.time || this.finds >= FINDS) return true; this.finds++; const r = this.grid.find(u.x, u.y, x, y); if (r && (r.exact || !this.sealed(r, x, y))) return false; }
     const g = this.grid, a = u.face, id = [40, 90].map(k => g.used[g.at(u.x + Math.cos(a) * k, u.y + Math.sin(a) * k)]).find(i => i && this.units.get(i) && g.block[g.at(this.units.get(i).x, this.units.get(i).y)]), t = id && this.units.get(id);
     if (t && this.hostile(u.own, t.own) && this.canHit(u, t)) { u.vx = u.vy = 0; if (u.cd <= 0) { u.cd = u.every; this.strike(u, t); } return true; } this.go(u, x, y, 60, true); return true;
   }
@@ -169,7 +170,7 @@ export class World {
     }
     for (let k = 0; k < 3; k++) for (let i = 0; i < n; i += 2) {
       const u = P[i], o = P[i + 1], dx = u.x - o.x, dy = u.y - o.y, near = (u.room + o.room) * .97, d2 = dx * dx + dy * dy; if (d2 >= near * near) continue; const e = Math.sqrt(d2), over = near - e, ax = e > .5 ? dx / e : Math.cos(u.id * 2.4), ay = e > .5 ? dy / e : Math.sin(u.id * 2.4), uw = u.target && !u.vx && !u.vy ? .5 : 1, ow = o.target && !o.vx && !o.vy ? .5 : 1, m = Math.min(over, 14) * .8 / (uw + ow);
-      const ux = u.x + ax * m * uw, uy = u.y + ay * m * uw, ox = o.x - ax * m * ow, oy = o.y - ay * m * ow; if (u.fly || !g.block[g.at(ux, uy)]) { u.x = ux; u.y = uy; } if (o.fly || !g.block[g.at(ox, oy)]) { o.x = ox; o.y = oy; }
+      const ux = u.x + ax * m * uw, uy = u.y + ay * m * uw, ox = o.x - ax * m * ow, oy = o.y - ay * m * ow; if (u.fly || (u.d.sea ? !g.sea.blocked[g.at(ux, uy)] : !g.block[g.at(ux, uy)])) { u.x = ux; u.y = uy; } if (o.fly || (o.d.sea ? !g.sea.blocked[g.at(ox, oy)] : !g.block[g.at(ox, oy)])) { o.x = ox; o.y = oy; }
     }
     P.fill(null, 0, n);
   }
@@ -190,9 +191,9 @@ export class World {
       if (u.fly) { if (g.flyable(nx, ny)) { u.x = nx; u.y = ny; } } else if (this.free(u, g.at(nx, ny)) || !this.free(u, g.at(u.x, u.y))) { u.x = nx; u.y = ny; } else if (this.free(u, g.at(nx, u.y))) u.x = nx; else if (this.free(u, g.at(u.x, ny))) u.y = ny; }
     this.apart();
     if (this.tickN % 10 === 0) for (const u of this.list) if (!u.dead) { if (u.hp < u.max && u.regen && !u.site) u.hp = Math.min(u.max, u.hp + u.regen); if (!u.bld && u.maxMana && u.mana < u.maxMana) u.mana = Math.min(u.maxMana, u.mana + (u.d.manaRegen ?? 1)); if (u.until && T > u.until) this.remove(u); }
-    this.economyTick(); this.enemyTick(); this.eventsTick(); if (this.tickN % 10 === 0) { this.goalsTick(); this.helpTick(); this.wagonWatch(); } this.heroTick(); this.powersTick(); if (this.gone) { this.list = this.list.filter(u => !u.dead); this.gone = false; }
+    this.economyTick(); this.enemyTick(); this.eventsTick(); if (this.tickN % 10 === 0) { this.goalsTick(); this.helpTick(); this.wagonWatch(); this.seaTick(); } this.heroTick(); this.powersTick(); if (this.gone) { this.list = this.list.filter(u => !u.dead); this.gone = false; }
   }
 }
 const NO_MARCH = new Set(['worker', 'atomic-bomber-helicopter', 'advanced-atomic-bomber']);
 const own12 = u => u.own < 12, VS = new Map(), versus = d => VS.get(d.versus[0]) ?? VS.set(d.versus[0], new RegExp(d.versus[0])).get(d.versus[0]);
-Object.assign(World.prototype, economy, building, enemy, hero, quests, pacts, powers, events, people, goals, casters, cargo);
+Object.assign(World.prototype, economy, building, enemy, hero, quests, pacts, powers, events, people, goals, casters, cargo, sea);

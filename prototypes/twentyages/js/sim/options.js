@@ -59,11 +59,12 @@ export const KNOBS = {
   obelisk: level('Obelisks of Power', 'Guards, and the strength he gains if it stands', 2), rebelCamps: level('Rebel camps', 'How many they send raiding', 2), rats: level('Rats in the food', '', 2), plague: level('Plague', '', 2), babies: level('Baby booms', '', 2), fires: level('House fires', 'Damage of a fire', 2),
   storm: level('Thunderstorms', 'Lightning strikes towns and armies', 0, 2), meteors: level('Meteor showers', 'Stones fall from the sky. Gold lies where they land', 0, 2), quake: level('Earthquakes', 'Buildings and walls crack', 0, 2), cold: level('Cold spells', 'Everyone walks slower and eats more', 0, 2), drought: level('Droughts', 'Farms give less', 0, 2), fog: level('Thick fog', 'Nobody sees far', 0, 2),
   harvest2: level('Rich harvests', 'Farms give more', 0, 2), goldRush: level('Gold rushes', 'More gold for a while', 0, 2), omen: level('Good omens', 'More experience for heroes, more science', 0, 2), treasure: level('Lost treasure', 'Chests in the wild. Whoever gets there first', 0, 2), caravan: level('Trade caravans', 'They cross the land to your hall. Keep them alive for gold', 0, 2), choices: level('Visitors with a question', 'Refugees, merchants, soldiers for hire. You decide', 0, 2),
-  bandits: level('Bandits', 'They come for your gold, not your hall', 0, 2), horde: level('Monster hordes', 'The wild comes to one town, with a warning', 0, 2), darkMoon: level('Dark moons', 'The enemy strikes harder for a while', 0, 2),
+  bandits: level('Bandits', 'They come for your gold, not your hall', 0, 2), horde: level('Monster hordes', 'The wild comes to one town, with a warning', 0, 2), pirates: level('Pirates', 'They sail for a harbour, once somebody has one', 0, 2), darkMoon: level('Dark moons', 'The enemy strikes harder for a while', 0, 2),
 
   policies: on('people', 'Policies', 'Rules for your people: more gold, faster training, faster growth, each at a price', false, true),
   shops: on('people', 'Shops serve empires', 'Bring soldiers to a smith, a priestess or a trader and pay with gold. Otherwise only heroes can buy', false, true),
   arsenal: on('people', 'New units and buildings', 'Pikemen, rams, war elephants, granaries, banks, schools and more', false, true),
+  boats: on('people', 'Boats and harbours', 'Fishing, trade by sea, transports and warships. Pirates too, if that event is on', false, true),
   refit: on('people', 'New gear for old soldiers', 'Soldiers at home can become the next kind for the difference in price', false, true),
 
   xp: num('heroes', 'Experience', '', 100, 25, 400, 25, '%'),
@@ -101,7 +102,7 @@ export const MODES = {
   race: { name: 'Two-hour race', what: 'The best score after two hours wins', knobs: { ...WAYS, score: 120, income: 150 } },
   rush: { name: 'Short war', what: 'A full chest, the Bronze age, little peace', knobs: { gold: 5000, wood: 30000, food: 60000, workers: 12, peace: 4, ageStart: 5, ageCost: 75, buildSpeed: 150, trainSpeed: 150 } },
   storms: { name: 'Wild weather', what: 'Every event at its worst, and often', knobs: { newsGap: 60, storm: 4, meteors: 4, quake: 4, cold: 4, drought: 4, fog: 4, horde: 4, darkMoon: 4 } },
-  calm: { name: 'Peaceful building', what: 'No raids, no bad luck. Build as long as you like', knobs: { ...WAYS, armySize: 50, raidGap: 400, growth: 0, greatArmy: false, peace: 60, storm: 0, meteors: 0, quake: 0, cold: 0, drought: 0, fog: 0, bandits: 0, horde: 0, darkMoon: 0, plague: 0, rats: 0, fires: 0, rebelCamps: 0, obelisk: 0 } },
+  calm: { name: 'Peaceful building', what: 'No raids, no bad luck. Build as long as you like', knobs: { ...WAYS, pirates: 0, armySize: 50, raidGap: 400, growth: 0, greatArmy: false, peace: 60, storm: 0, meteors: 0, quake: 0, cold: 0, drought: 0, fog: 0, bandits: 0, horde: 0, darkMoon: 0, plague: 0, rats: 0, fires: 0, rebelCamps: 0, obelisk: 0 } },
 };
 export const modeOf = (edition, knobs) => Object.keys(MODES).find(m => JSON.stringify(Object.entries(cleanKnobs(edition, MODES[m].knobs)).sort()) === JSON.stringify(Object.entries(knobs ?? {}).sort()));
 export const endsSomehow = (rule, emperor, pvp) => emperor || pvp || rule.wonder || rule.hill || rule.crowns || rule.survive || rule.score;

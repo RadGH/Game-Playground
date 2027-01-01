@@ -2,6 +2,21 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-01-sea",
+   "date": "2027-01-01",
+   "title": "The sea (Enhanced)",
+   "items": [
+    "Build a harbour at the edge of any large water. Ships close by are repaired there",
+    "Fishing boats find fish by themselves and bring the catch home",
+    "Trade ships sail between your harbours and your allies’. The farther they sail, the more gold",
+    "Transport ships carry twelve across the water. Right-click one to board, and press Unload on the other side",
+    "Seven warships, from the War Galley to the Missile Cruiser. Swords can’t reach a ship, arrows can",
+    "Pirates sail for your harbour, with their own severity level under Random events. Sink them for gold",
+    "Sea serpents guard the loneliest fishing waters",
+    "Don’t want boats? Turn them off under Advanced settings"
+   ]
+  },
+  {
    "id": "2027-01-01-original",
    "date": "2027-01-01",
    "title": "Closer to the original, and your reports fixed",

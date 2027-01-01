@@ -143,6 +143,12 @@ export class Grid {
     this.now = new Layer(this, this.block); this.land = new Layer(this, this.base); this.cut = new Set(); this.gate = new Uint8Array(n); this.gates = new Set(); this.open = null;   // open: the land as it is for those whom gates let through; made with the first such gate
   }
   wall(c, cx, cy, v, gate = false) { if (this.block[c] !== v) { this.block[c] = v; this.now.touch(cx, cy); } this.gate[c] = v && gate ? 1 : 0; if (this.open) { const p = gate ? 0 : v; if (this.pass[c] !== p) { this.pass[c] = p; this.open.touch(cx, cy); } } }
+  // ---- water: where ships can sail, made when somebody first asks. Half a boat's breadth is kept from the shore ----
+  get sea() { if (this.seaL) return this.seaL; const w = this.w, B = new Uint8Array(w * this.h).fill(1); for (let y = 2; y < this.h - 2; y++) for (let x = 2; x < w - 2; x++) { const c = y * w + x; if (!(this.bits[c] & WATER)) continue; let ok = 0; for (const d of [-2, 2, -2 * w, 2 * w, -1 - w, 1 + w, 1 - w, w - 1]) if (!(this.bits[c + d] & WATER)) { ok = 1; break; } B[c] = ok; } this.seaL = new Layer(this, B); this.seaN = new Map(); for (const a of this.seaL.areas) if (a) { const m = this.seaL.mass(a.id); this.seaN.set(m, (this.seaN.get(m) ?? 0) + a.n); } return this.seaL; }
+  seaSize(c) { const L = this.sea; return L.area[c] < 0 ? 0 : this.seaN.get(L.mass(L.area[c])); }
+  // The water a harbour here would open on: a large one, and close by
+  seaBy(x, y, r = 7) { const L = this.sea, cx = this.cx(x), cy = this.cy(y); let b = -1, bd = 1e9; for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const X = cx + i, Y = cy + j; if (X < 0 || Y < 0 || X >= this.w || Y >= this.h) continue; const c = Y * this.w + X, d = i * i + j * j + (Math.abs(i) > 2 && Math.abs(j) > 2 ? 30 : 0); if (!L.blocked[c] && d < bd && this.seaSize(c) >= 400) { bd = d; b = c; } } if (b < 0) return null; const X = this.px(b), Y = this.py(b), dx = X - x, dy = Y - y; return { x: X, y: Y, mass: L.mass(L.area[b]), face: Math.abs(dx) > Math.abs(dy) ? dx > 0 ? 0 : Math.PI : dy > 0 ? Math.PI / 2 : -Math.PI / 2 }; }
+  farShore(at) { const L = this.sea; let b = null, bd = 1000; for (const a of L.areas) { if (!a || a.n < 30 || L.mass(a.id) !== at.mass) continue; const X = this.ox + (a.x + .5) * this.cell, Y = this.oy + (a.y + .5) * this.cell, d = Math.hypot(X - at.x, Y - at.y); if (d > bd) { bd = d; b = { x: X, y: Y }; } } if (!b) return null; const c = this.nearest(L, b.x, b.y, 16, at.mass); return c < 0 ? null : { x: this.px(c), y: this.py(c) }; }
   // Slightly dearer next to a wall, so people don't scrape along corners
   tight(L, c) { const b = L.blocked, w = this.w; return (b[c - 1] || b[c + 1] || b[c - w] || b[c + w]) ? 0.35 : (this.road[c] ? -0.12 : 0); }
   cx(x) { return Math.max(0, Math.min(this.w - 1, Math.floor((x - this.ox) / this.cell))); }
@@ -191,8 +197,8 @@ export class Grid {
   }
   refresh() { this.now.refresh(); this.land.refresh(); this.open?.refresh(); }
   // A route object the walker keeps: { layer, areas, i, goal, pts, exact }. `through` ignores buildings (raiders who must break in).
-  find(x, y, tx, ty, through = false, friend = false) {
-    this.refresh(); const L = through ? this.land : friend && this.open || this.now, s = L.blocked[this.at(x, y)] ? this.nearest(L, x, y, 12) : this.at(x, y); if (s < 0) return null;
+  find(x, y, tx, ty, through = false, friend = false, ship = false) {
+    this.refresh(); const L = ship ? this.sea : through ? this.land : friend && this.open || this.now, s = L.blocked[this.at(x, y)] ? this.nearest(L, x, y, 12) : this.at(x, y); if (s < 0) return null;
     const m = L.mass(L.area[s]); let g = this.at(tx, ty), exact = true; if (L.blocked[g] || L.mass(L.area[g]) !== m) { g = this.nearest(L, tx, ty, 40, m); exact = false; } if (g < 0) return null;
     const areas = L.route(L.area[s], L.area[g]); return areas && { L, areas, v: L.version, i: 0, goal: g, pts: [], exact, tx, ty };
   }

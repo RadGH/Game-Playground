@@ -12,7 +12,9 @@
     "Fallen buildings leave rubble behind, and birds cross the sky by day",
     "Fixed: homes could not be hurt by raiders. They can now, as in the original, so keep walls and towers near them. In Enhanced they stand three times as much, and “Strength of homes” under Advanced settings changes that",
     "Fixed: homes were hard to click, and a fallen one stayed in sight for a while",
-    "Fixed: workers bring wood to a sawmill, and every load counts a quarter more there"
+    "Fixed: workers bring wood to a sawmill, and every load counts a quarter more there",
+    "Fixed: a visiting scholar could stop a match when no research was going on",
+    "The hero’s panel keeps its room when map and buttons are set to the largest size"
    ]
   },
   {

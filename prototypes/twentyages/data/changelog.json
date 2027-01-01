@@ -2,6 +2,14 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-01-gather-line",
+   "date": "2027-01-01",
+   "title": "Gather line fix",
+   "items": [
+    "The dotted line to a building's gather point now starts at the building, also when the building is off screen"
+   ]
+  },
+  {
    "id": "2027-01-01-pace",
    "date": "2027-01-01",
    "title": "Armies keep up with heroes",

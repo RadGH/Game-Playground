@@ -1,5 +1,5 @@
 // The match itself: everything that moves, fights and is built. Same code on the server and in a page's worker; no drawing, no clocks but its own.
-import { sea } from './sea.js'; import { Grid } from './grid.js';
+import { sea } from './sea.js'; import { places } from './places.js'; import { growth } from './growth.js'; import { Grid } from './grid.js';
 import * as R from './rules.js'; import { rulesOf, tuneUnits } from './options.js';
 import { economy } from './economy.js';
 import { building } from './building.js';
@@ -61,7 +61,7 @@ export class World {
     if (u.plate) { arm += 20; share += .15; } if (u.edge && w) dmg += (w.dmg + w.dice * (w.sides + 1) / 2) * .2; if (u.merc && w) { share += .7 * (u.merc - 1); dmg += w.dmg * .6 * (u.merc - 1); arm += 3 * (u.merc - 1); } if (u.bld && w && own12(u) && this.pol(p, 'watch')) dmg += (w.dmg + w.dice * (w.sides + 1) / 2) * .3;
     if (ENEMY.has(u.own) && this.diff.might && !u.boss) { const m = this.diff.might; dice += 2 * m; rate += .2 + .3 * (m - 1); share += 3 + 2 * (m - 1); }
     hp *= 1 + share; const rank = R.rankOf(u.kills); u.rank = rank ? rank[1] : null; if (rank) dmg += w ? (w.dmg + dice * (w.sides + 1) / 2) * rank[2] : 0;
-    const G = u.own < 12 && (u.hero || u.band) ? this.heroGain(u) : null; if (G) { if (G.stats) u.stats = G.stats; hp = hp * (1 + G.share) + G.hp; dmg += G.dmg; arm += G.arm; mana += G.mana; rate += G.rate; range += G.range; }
+    const G = u.own < 12 && (u.hero || u.band || u.pet) ? this.heroGain(u) : null; if (G) { if (G.stats) u.stats = G.stats; hp = hp * (1 + G.share) + G.hp; dmg += G.dmg; arm += G.arm; mana += G.mana; rate += G.rate; range += G.range; if (G.speed) speed *= 1 + G.speed; }
     if (u.stats) { hp += u.stats.str * 10; dmg += u.stats.str * 3; arm += u.stats.agi * .5; rate += u.stats.agi * .01; speed += u.stats.agi * .1; regen += u.stats.str * .05; mana += u.stats.int * 1.5; }
     const old = u.max; u.max = Math.round(hp); if (!fresh && old !== u.max) u.hp = Math.max(1, u.hp * u.max / old); u.armor = arm; u.regen = regen; u.speed = Math.min(R.MAX_SPEED, speed); u.maxMana = Math.floor(mana);
     if (w) { u.hit = w.dmg + dmg; u.dice = dice; u.sides = w.sides; u.every = Math.max(.08, w.cd / (1 + Math.min(4, rate))); u.range = range; }
@@ -73,11 +73,11 @@ export class World {
   damage(from, t, amount, type = 'normal', trick) {
     if (t.dead || t.safe || t.in || amount <= 0) return 0; const spell = type === 'spells' || type === 'magic', pure = type === 'spells' && trick !== 'plain', sure = trick === 'sure' || trick === 'plain'; if (t.traits.dodge && !sure && this.rnd() < t.traits.dodge) { this.emit('miss', { id: t.id }); return 0; }
     let n = amount * (R.DAMAGE[type]?.[t.d.armorType] ?? 1) * (pure ? 1 : R.armorCut(t.buffs ? (t.armor + this.sum(t, 'arm')) * (1 - Math.min(.9, this.sum(t, 'cut'))) : t.armor)); if (t.traits.guard && spell && trick !== 'plain') n *= t.traits.guard; else if (t.traits.ward && spell) n *= t.traits.ward; if (t.traits.shell && t.mana > 0) { const stop = Math.min(n, t.mana * t.traits.shell); t.mana -= stop / t.traits.shell; n -= stop; } if (t.traits.hard) n = spell ? n * .01 : Math.min(n, t.traits.hard);
-    if (t.hero) { const h = this.players[t.own].h; if (t.skin) n = Math.max(1, n - t.skin); if (h.on.shield && t.mana > 0) { const S = this.spell(this.players[t.own], 'shield'), stop = S ? Math.min(n, t.mana * S.v) : 0; if (S) { t.mana -= stop / S.v; n -= stop; } } }
+    if (t.hero) { const h = this.players[t.own].h; if (t.skin) n = Math.max(1, n - t.skin); if (h.on.shield && t.mana > 0) { const S = this.spell(this.players[t.own], 'shield'), stop = S ? Math.min(n, t.mana * S.v) : 0; if (S) { t.mana -= stop / S.v; n -= stop; } } if (h.tal) n = this.talentGuard(t, n, from); } if (from?.hero && this.rule.talents) n = this.talentHit(from, t, n);
     if (from) { if (this.rule.battle !== 100) n *= this.rule.battle / 100; if (this.rule.nights && from.own >= 12 && R.nightAt(this.time)) n *= 1.5; if (this.skyNow && from.own >= 12 && this.skyNow.kind === 'darkMoon') n *= 1 + .25 * this.skyNow.f; }
     if (from && from.own >= 12 && t.own < 12) n *= this.rule.tough / 100; else if (from && from.own < 12 && t.own >= 12) n *= this.rule.might / 100;
     t.hp -= n; t.hurt = this.time; if (t.asleep) { t.asleep = false; t.stun = 0; } if (from && !from.dead) { const L = sure ? 0 : (from.traits.leech ?? 0) + (from.buffs && from.range <= 128 ? this.sum(from, 'leech') : 0); if (L) from.hp = Math.min(from.max, from.hp + n * L); this.callHelp(t, from); }
-    if (t.hp <= 0) this.kill(t, from); return n;
+    if (t.hp <= 0) this.kill(t, from); if (from?.hero && this.rule.talents) this.talentAfter(from, t, n); return n;
   }
   callHelp(t, from) {
     if (t.alarm > this.time || !this.hostile(t.own, from.own)) return; t.alarm = this.time + 1.5; if (t.own < 12) this.emit('underattack', { x: Math.round(t.x), y: Math.round(t.y), bld: t.bld }, t.own);
@@ -95,7 +95,7 @@ export class World {
   kill(t, by = null) {
     if (t.dead) return; t.dead = true; t.hp = 0; this.emit('die', { id: t.id, x: Math.round(t.x), y: Math.round(t.y), utype: t.type, own: t.own }); this.units.delete(t.id); this.gone = true; if (BOOM[t.type] && !t.site) this.after(.2, 'boom', { id: t.id, own: t.own, x: t.x, y: t.y, rings: BOOM[t.type] }); const p = this.players[t.own]; if (t.own < 12 && t.d.food) p.pop -= t.d.food; if (t.own < 12) { p.lost++; if (p.role === 'empire') p.happiness -= R.HOMES.includes(t.type) ? 10 : 5; }
     if (t.cargo?.length) this.spill(t, by); if (t.in) { const c = this.units.get(t.in); if (c?.cargo) c.cargo = c.cargo.filter(i => i !== t.id); } if (t.bld) this.buildingLost(t); if (by && by.own < 12 && this.hostile(by.own, t.own)) { const q = this.players[by.own]; q.kills++; const metal = R.MACHINES.has(by.type); if (q.role === 'empire' && !by.bld && !metal) q.happiness += 5; if (!metal) by.kills++; if (!metal && R.rankOf(by.kills)?.[1] !== (by.rank ?? undefined)) { this.restat(by); if (by.rank) this.emit('rank', { id: by.id, rank: by.rank }, by.own); } }
-    if (t.hero) this.heroFell(t); if (this.anyHero) this.heroEnemyDied(t, by); this.enemyDied(t, by); if (t.boss) this.finish({ win: true, reason: 'The Emperor is dead' });
+    if (t.hero) this.heroFell(t); if (this.anyHero) this.heroEnemyDied(t, by); this.enemyDied(t, by); if (t.lair) this.lairFell(t, by); if (t.boss) this.finish({ win: true, reason: 'The Emperor is dead' });
   }
   remove(u) { if (u.dead) return; if (u.cargo?.length) this.spill(u); u.dead = true; this.units.delete(u.id); this.gone = true; if (u.own < 12 && u.d.food) this.players[u.own].pop -= u.d.food; if (u.bld) this.buildingLost(u); this.emit('gone', { id: u.id }); }
   finish(o) { if (this.over) return; this.over = { ...o, time: this.time }; this.emit('over', this.over); }
@@ -122,7 +122,7 @@ export class World {
   free(u, c) { const g = this.grid; if (u.d.sea) return !g.sea.blocked[c]; if (!g.block[c]) return true; if (!g.gate[c] || u.own > 11) return false; const b = this.units.get(g.used[c]); if (b && this.ally[u.own][b.own]) return true; u.noGate = this.time + 15; u.route = null; return false; }
   push(u, nx, ny, d) { let s = u.speed * R.TICK; if (u.buffs) s = Math.min(R.MAX_SPEED * R.TICK, s * (1 + this.sum(u, 'swift'))); if (u.slow > this.time) s *= u.slowBy; if (this.skyNow?.kind === 'cold') s *= Math.max(.5, 1 - .15 * this.skyNow.f); s = Math.min(s, d); u.vx = nx * s; u.vy = ny * s; u.face = Math.atan2(ny, nx); }
   step(u) {
-    if (u.in) { const c = this.units.get(u.in); if (c) { u.x = c.x; u.y = c.y; } else this.leave(u); u.vx = u.vy = 0; return; } if (u.stun > this.time || u.camp > this.time) return; u.asleep = false; if (u.servant && this.tickN % 10 === u.id % 10) this.leash(u); const o = u.order, w = u.d.weapon, T = this.time; if (u.cd > 0) u.cd -= R.TICK;
+    if (u.in) { const c = this.units.get(u.in); if (c) { u.x = c.x; u.y = c.y; } else this.leave(u); u.vx = u.vy = 0; return; } if (u.stun > this.time || u.camp > this.time) return; u.asleep = false; if ((u.servant || u.pet) && this.tickN % 10 === u.id % 10) this.leash(u); const o = u.order, w = u.d.weapon, T = this.time; if (u.cd > 0) u.cd -= R.TICK;
     if (u.bld) { this.buildingStep(u); if (!w || u.site || (u.maxMana && u.own < 12 && this.players[u.own].powerOut)) return; }
     if (u.traits.heal && !o?.id && this.healStep(u)) return;
     const idle = !o || o.t === 'guard' || o.t === 'hold', hunts = w && (idle || o.t === 'attack-move' || o.t === 'patrol') && u.type !== 'worker';
@@ -138,7 +138,7 @@ export class World {
     if (o?.t === 'blow') { const t = this.units.get(o.id); if (!t || t.dead) this.done(u); else if (this.go(u, t.x, t.y, u.r + t.r + 40)) this.blowUp(u); return; }
     if (hunts && this.tickN >= u.next) { u.next = this.tickN + 5; const r = u.bld ? u.range + 60 : o?.t === 'hold' ? u.range + 40 : w.acquire || 500, t = this.look(u, r); if (t && (!u.bld || Math.hypot(t.x - u.x, t.y - u.y) - t.r <= u.range + 6)) { u.target = t.id; u.route = null; u.vx = u.vy = 0; return; } }
     if (!o && u.own === WILD && !u.target && this.anyHero && this.stalk(u)) return;
-    if (!o && u.servant && u.ahead) { if (this.go(u, u.ahead[0], u.ahead[1], 40)) u.face = u.ahead[2]; return; }
+    if (!o && (u.servant || u.pet) && u.ahead) { if (this.go(u, u.ahead[0], u.ahead[1], 40)) u.face = u.ahead[2]; return; }
     if (!o) { u.vx = u.vy = 0; if (u.type === 'worker' && u.own < 12) this.idleWorker(u); else if (u.type === 'repair-vehicle') this.mender(u); else if ((u.d.fish || u.d.trade) && !u.rest && u.own < 12 && T - (u.idleFrom ?? 0) > 2) this.start(u, { t: u.d.fish ? 'fish' : 'trade' }); return; }
     if (o.t === 'move') { if (this.go(u, o.x, o.y, o.near ?? 24) || this.crowded(u, o)) this.done(u); }
     else if (o.t === 'attack-move') { if (this.breakIn(u, o.x, o.y)) return; if (this.go(u, o.x, o.y, o.near ?? 60) || this.crowded(u, o)) this.done(u); }
@@ -191,9 +191,9 @@ export class World {
       if (u.fly) { if (g.flyable(nx, ny)) { u.x = nx; u.y = ny; } } else if (this.free(u, g.at(nx, ny)) || !this.free(u, g.at(u.x, u.y))) { u.x = nx; u.y = ny; } else if (this.free(u, g.at(nx, u.y))) u.x = nx; else if (this.free(u, g.at(u.x, ny))) u.y = ny; }
     this.apart();
     if (this.tickN % 10 === 0) for (const u of this.list) if (!u.dead) { if (u.hp < u.max && u.regen && !u.site) u.hp = Math.min(u.max, u.hp + u.regen); if (!u.bld && u.maxMana && u.mana < u.maxMana) u.mana = Math.min(u.maxMana, u.mana + (u.d.manaRegen ?? 1)); if (u.until && T > u.until) this.remove(u); }
-    this.economyTick(); this.enemyTick(); this.eventsTick(); if (this.tickN % 10 === 0) { this.goalsTick(); this.helpTick(); this.wagonWatch(); this.seaTick(); } this.heroTick(); this.powersTick(); if (this.gone) { this.list = this.list.filter(u => !u.dead); this.gone = false; }
+    this.economyTick(); this.enemyTick(); this.eventsTick(); if (this.tickN % 10 === 0) { this.goalsTick(); this.helpTick(); this.wagonWatch(); this.seaTick(); this.placesTick(); if (this.rule.wildlife) this.wildlifeTick(); } this.growthTick(); this.heroTick(); this.powersTick(); if (this.gone) { this.list = this.list.filter(u => !u.dead); this.gone = false; }
   }
 }
 const NO_MARCH = new Set(['worker', 'atomic-bomber-helicopter', 'advanced-atomic-bomber']);
 const own12 = u => u.own < 12, VS = new Map(), versus = d => VS.get(d.versus[0]) ?? VS.set(d.versus[0], new RegExp(d.versus[0])).get(d.versus[0]);
-Object.assign(World.prototype, economy, building, enemy, hero, quests, pacts, powers, events, people, goals, casters, cargo, sea);
+Object.assign(World.prototype, economy, building, enemy, hero, quests, pacts, powers, events, people, goals, casters, cargo, sea, places, growth);

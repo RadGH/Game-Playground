@@ -1,7 +1,7 @@
 // The hero side: levels, weapon skills, spells, the bag, shops, making things, hired soldiers, camps and lives.
 // Everything a hero owns lives in player.h (plain data, so it can be saved); the body on the map is an ordinary unit.
 import * as R from './rules.js';
-import * as H from './hero-data.js';
+import * as H from './hero-data.js'; import { petGain } from './growth.js';
 const NEUTRAL = 15, dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 let ITEMS = {}, CRAFT = [], SKILL = {}, SHOPS = {}, HIRE = [];
 export function useHeroData(d) { ITEMS = d.items; CRAFT = d.craft; SKILL = d.skills; SHOPS = d.shops; HIRE = d.hire; }
@@ -26,17 +26,18 @@ export const hero = {
 
   // ---- numbers -----------------------------------------------------------------------------------------------------------
   raw(k) { return !!this.rule.stacks && !!H.OFFER[k]; },   // a material that lies in a stack and does nothing while carried
-  gear(p) { const g = { arm: 0, hp: 0, dmg: 0, mana: 0, stats: 0, regen: 0, sight: 0, sees: false }; for (const s of p.h.bag) { const i = s && ITEMS[s.k]; if (!i || this.raw(s.k)) continue; for (const k of ['arm', 'hp', 'dmg', 'mana', 'stats', 'regen', 'sight']) g[k] += i[k] ?? 0; if (i.sees) g.sees = true; } return g; },
+  gear(p) { const g = { arm: 0, hp: 0, dmg: 0, mana: 0, stats: 0, regen: 0, sight: 0, sees: false }; for (const s of p.h.bag) { const i = s && ITEMS[s.k]; if (!i || this.raw(s.k)) continue; for (const k of ['arm', 'hp', 'dmg', 'mana', 'stats', 'regen', 'sight']) g[k] += i[k] ?? 0; if (i.sees) g.sees = true; if (i.unique) for (const k of ['might', 'share', 'swift', 'learn', 'coin']) g[k] = (g[k] ?? 0) + (i[k] ?? 0); } return g; },
   heroGain(u) { // called by restat: what the hero (or his soldier) adds to the body's own numbers
-    const p = this.players[u.own], h = p?.h; if (!h) return null; if (u.band) { const b = H.bandGain(h.level); return { share: b.hp, dmg: b.dmg, arm: b.arm, rate: b.rate, hp: 0, mana: 0, range: 0, stats: null }; } if (!u.hero) return null;
+    const p = this.players[u.own], h = p?.h; if (!h) return null; if (u.band) { const b = H.bandGain(h.level); return { share: b.hp, dmg: b.dmg, arm: b.arm, rate: b.rate, hp: 0, mana: 0, range: 0, stats: null }; } if (u.pet) return petGain(u.type, h.level); if (!u.hero) return null;
     const g = this.gear(p); u.skin = this.passive(h, 'skin'); u.gearRegen = g.regen; u.sees = g.sees; u.moreSight = g.sight; const crit = H.CLASSES[h.cls].spells.crit, v = this.passive(h, 'crit'); if (crit && v) u.traits.crit = h.cls === 'warrior' ? [crit.chance, v] : [v, crit.times]; const dodge = this.passive(h, 'dodge'); if (dodge) u.traits.dodge = dodge; if (this.passive(h, 'venom')) u.traits.poison = [.5, 5, 5, 0];
-    return { share: 0, hp: g.hp, dmg: g.dmg, arm: g.arm, mana: g.mana, rate: this.passive(h, 'speed'), range: h.skills.bow ? 30 * (1 + rung(h.skills.bow, 5, 20)) : 0, stats: { str: h.stats.str + g.stats, agi: h.stats.agi + g.stats, int: h.stats.int + g.stats } };
+    const has = k => h.tal?.includes(k); if (has('vision')) { u.sees = true; u.moreSight = (u.moreSight ?? 0) + 320; } if (h.pet?.k === 'companion-hawk') u.moreSight = (u.moreSight ?? 0) + 256; u.gearMight = (g.might ?? 0) + (has('blade') ? .12 : 0); h.learn = (g.learn ?? 0) + (has('sage') ? .15 : 0); h.coin = g.coin ?? 0;
+    return { speed: (g.swift ?? 0) + (has('wind') ? .1 : 0), share: (g.share ?? 0) + (has('vigor') ? .15 : 0), hp: g.hp, dmg: g.dmg, arm: g.arm, mana: g.mana, rate: this.passive(h, 'speed'), range: h.skills.bow ? 30 * (1 + rung(h.skills.bow, 5, 20)) : 0, stats: { str: h.stats.str + g.stats, agi: h.stats.agi + g.stats, int: h.stats.int + g.stats } };
   },
   passive(h, k) { return H.CLASSES[h.cls].spells[k]?.t?.[H.tierOf(h.level) - 1] || 0; },
   // Passing effects on any unit: { might, haste, swift, arm, cut (share of armour lost), heal (a second), burn (a second), leech }
   buff(u, key, secs, what) { (u.buffs ??= {})[key] = { ...what, till: this.time + secs }; },
   sum(u, prop) { let n = 0; if (u.buffs) for (const k in u.buffs) { const b = u.buffs[k]; if (b.till > this.time) n += b[prop] ?? 0; } return n; },
-  might(u) { const n = 1 + this.sum(u, 'might') + (u.hero ? this.passive(this.players[u.own].h, 'fury') : 0); return Math.max(.1, n); },
+  might(u) { const n = 1 + this.sum(u, 'might') + (u.hero ? this.passive(this.players[u.own].h, 'fury') + (u.gearMight || 0) : 0); return Math.max(.1, n); },
 
   heroStrike(u, t) { // what the hero's own blows add: burning arrows, and the ranger's volley
     const p = this.players[u.own], h = p.h; let n = 0; if (u.hideTill) this.show(u); if (h.on.arrows) { const S = this.spell(p, 'arrows'); if (S && u.mana >= S.cost) { u.mana -= S.cost; n = S.v; } } if (this.passive(h, 'volley')) { const hit = u.hit + u.dice; this.foes(u, u.x, u.y, 1000, o => { if (o !== t && this.canHit(u, o)) this.shots.push({ from: u, own: u.own, t: o, n: hit, x: o.x, y: o.y, at: this.time + dist(u, o) / 900, aim: true }); }); } return n;
@@ -47,10 +48,10 @@ export const hero = {
     if (t.own >= 12 && t.own !== NEUTRAL && !t.quiet) this.dropRoll(t); if (t.quest !== undefined) this.questKill(t); if (by && by.own >= 12) return;
     const near = this.heroes().filter(h => this.hostile(h.own, t.own) && dist(h, t) <= 2500); if (!near.length) return; const L = t.level ?? t.d.level ?? 1, r = this.diff.xp / 100 * this.rule.xp / 100 * (1 + this.now('omen')); let n;
     if (t.own >= 12) n = t.leader || t.boss ? (25 + 10 * L + 20 * L * L) * r : (10 + 10 * L + 5 * L * L) * r * (t.own === 14 ? 1.25 : 1); else n = t.hero ? 50 + 3 * L * L : t.d.points ?? 0;
-    for (const h of near) this.gainXp(this.players[h.own], n / near.length, t);
+    for (const h of near) this.gainXp(this.players[h.own], n / near.length, t); if (this.rule.bounties) this.bountyKill(t, near);
   },
   gainXp(p, n, at) {
-    const h = p.h; if (h.type === 'freelancer') n *= 1.75; n = Math.round(n); if (n <= 0) return; h.xp += n; let up = 0; while (h.level < 800 && h.xp >= H.xpFor(h.level + 1)) { h.level++; h.points++; up++; } this.emit('xp', { n, x: at ? Math.round(at.x) : undefined, y: at ? Math.round(at.y) : undefined }, p.id); if (!up) return;
+    const h = p.h; if (h.type === 'freelancer') n *= 1.75; if (h.learn) n *= 1 + h.learn; if (this.places?.length) n *= 1 + .1 * this.held(p, 'old-shrine').length; n = Math.round(n); if (n <= 0) return; h.xp += n; let up = 0; while (h.level < 800 && h.xp >= H.xpFor(h.level + 1)) { h.level++; h.points++; up++; } this.emit('xp', { n, x: at ? Math.round(at.x) : undefined, y: at ? Math.round(at.y) : undefined }, p.id); if (!up) return;
     const u = this.heroOf(p); if (u) { u.level = h.level; this.restat(u); u.hp = u.max; u.mana = u.maxMana; this.emit('level', { id: u.id, level: h.level }); } for (const b of this.bandOf(p)) { const s = b.hp / b.max; this.restat(b); b.hp = b.max * s; } if (h.level % 10 === 0 && h.level <= 90) this.tell(p.id, 'Your spells have grown to tier ' + H.tierOf(h.level), 'good');
   },
   learn(p, k, n = 1) { const h = p.h, s = H.SKILLS[k]; if (!s) return 'No such skill'; let did = 0; while (n-- > 0 && h.points > 0 && h.skills[k] < 100) { h.skills[k]++; h.points--; did++; const g = 1 + Math.floor(h.skills[k] / 5); for (const c of s.gives) h.stats[c === 's' ? 'str' : c === 'a' ? 'agi' : 'int'] += g; } if (!did) return h.points ? 'That skill is at its best' : 'No points to spend'; const u = this.heroOf(p); if (u) this.restat(u); return ''; },
@@ -62,7 +63,7 @@ export const hero = {
   bagChanged(p) { const u = this.heroOf(p); if (u) this.restat(u); },
   useUp(p, i) { const s = p.h.bag[i]; if (s && --s.n <= 0) p.h.bag[i] = null; this.bagChanged(p); },
   lay(k, x, y, n) { const d = { id: this.nextId++, k, n: n ?? ITEMS[k].uses ?? 0, x, y, till: this.time + 300 }; (this.drops ??= new Map()).set(d.id, d); return d; },
-  dropRoll(t) { if (!this.players.some(p => p.h && !p.out)) return; const n = this.int(1, t.own === 14 ? 175 : 300), k = n <= 10 ? 'rock' : n <= 20 ? 'wood' : n <= 25 ? 'herb' : n <= 30 ? 'firestone' : n <= 37 ? 'iron' : n <= 40 ? 'gem' : null; if (k) this.lay(k, t.x, t.y); },
+  dropRoll(t) { if (!this.players.some(p => p.h && !p.out)) return; const more = this.rule.talents && this.players.some(p => p.h?.tal?.includes('loot') && !p.out) ? 3 : 1, n = this.int(1, Math.round((t.own === 14 ? 175 : 300) / more)), k = n <= 10 ? 'rock' : n <= 20 ? 'wood' : n <= 25 ? 'herb' : n <= 30 ? 'firestone' : n <= 37 ? 'iron' : n <= 40 ? 'gem' : null; if (k) this.lay(k, t.x, t.y); },
 
   // ---- shops, making, building ------------------------------------------------------------------------------------------------------
   shopNear(u, r = 350) { let best = null, bd = r; this.near(u.x, u.y, r, (o, d) => { if ((SHOPS[o.type] || o.type === 'camp-leader') && d < bd) { bd = d; best = o; } }); return best; },
@@ -91,8 +92,8 @@ export const hero = {
   callBand(p) { const u = this.heroOf(p); if (p.h.type !== 'general') return 'Only a General can call the band'; for (const b of this.bandOf(p)) { this.start(b, null); const a = this.rnd() * 6.28; this.jump(b, u.x + Math.cos(a) * 90, u.y + Math.sin(a) * 90); } return ''; },
   jump(u, x, y) { this.emit('blink', { id: u.id, x: Math.round(u.x), y: Math.round(u.y), x2: Math.round(x), y2: Math.round(y) }); if (!u.fly && this.grid.block[this.grid.at(x, y)]) { const c = this.grid.nearest(this.grid.now, x, y, 20); if (c < 0) return false; x = this.grid.px(c); y = this.grid.py(c); } u.x = x; u.y = y; u.route = null; u.vx = u.vy = 0; return true; },
   leash(s) { // once a second, as in the original: raised servants go ahead of their hero, 600 in front, fighting what they meet; over 1500 away they are back at once. Orders count until they are done
-    const u = this.heroOf(this.players[s.own]); if (!u) { s.ahead = null; return; } if (dist(s, u) > 1500) { this.start(s, null); this.jump(s, u.x, u.y); }
-    const c = Math.cos(u.face), n = Math.sin(u.face), side = ((s.place ?? 1) - 1) * 80; let x = u.x, y = u.y, shut = 0; for (let d = 60; d <= 600; d += 60) { const a = u.x + c * d - n * side * d / 600, b = u.y + n * d + c * side * d / 600; if (this.grid.block[this.grid.at(a, b)]) { if (++shut > 2) break; } else { shut = 0; x = a; y = b; } } s.ahead = [x, y, u.face];   // past a tree, not past a cliff
+    const u = this.heroOf(this.players[s.own]); if (!u) { s.ahead = null; return; } if (dist(s, u) > (s.pet ? 950 : 1500)) { this.start(s, null); this.jump(s, u.x, u.y); }
+    const c = Math.cos(u.face), n = Math.sin(u.face), side = s.pet ? 260 : ((s.place ?? 1) - 1) * 80; let x = u.x, y = u.y, shut = 0; for (let d = 60; d <= 600; d += 60) { if (s.pet && d > 180) break; const a = u.x + c * d - n * side * d / 600, b = u.y + n * d + c * side * d / 600; if (this.grid.block[this.grid.at(a, b)]) { if (++shut > 2) break; } else { shut = 0; x = a; y = b; } } s.ahead = [x, y, u.face];   // past a tree, not past a cliff
   },
   farFriend(u, x, y) { // heroes sent far away to a friend in sight are there at once
     if (!u.hero || Math.hypot(u.x - x, u.y - y) < 2000) return false; let ok = false; this.near(x, y, 300, o => { if (o !== u && o.own < 12 && this.ally[u.own][o.own]) ok = true; }); return ok;
@@ -124,10 +125,10 @@ export const hero = {
   },
   heroOrder(u, o) { // walking up to something before doing it; false when finished
     if (o.t === 'erect') { const p = this.players[u.own], i = p.h.bag.findIndex(s => s?.k === o.k); if (i < 0) return false; if (Math.hypot(o.x - u.x, o.y - u.y) > 330) { this.go(u, o.x, o.y, 260); return !!u.route || u.wait > this.time; } u.vx = u.vy = 0; const at = this.siteFor(o.k, o.x, o.y, u); if (!at) { this.tell(p.id, 'No room for it there', 'no', [Math.round(o.x), Math.round(o.y)]); return false; } const s = p.h.bag[i]; if (s.n > 1) s.n--; else p.h.bag[i] = null; this.raise(p, o.k, at); this.bagChanged(p); return false; }
-    if (o.t === 'pick') { const d = this.drops?.get(o.drop), p = this.players[u.own]; if (!d || !p.h || !u.hero) return false; if (Math.hypot(d.x - u.x, d.y - u.y) > 90) { this.go(u, d.x, d.y, 60); return u.route || u.wait > this.time; } const why = this.put(p, d.k, d.n); if (why) this.tell(p.id, why, 'no'); else { this.drops.delete(d.id); this.emit('picked', { k: d.k }, p.id); } u.vx = u.vy = 0; return false; }
+    if (o.t === 'pick') { const d = this.drops?.get(o.drop), p = this.players[u.own]; if (!d || !p.h || !u.hero) return false; if (Math.hypot(d.x - u.x, d.y - u.y) > 90) { this.go(u, d.x, d.y, 60); return u.route || u.wait > this.time; } const why = this.put(p, d.k, d.n); if (why) this.tell(p.id, why, 'no'); else { this.drops.delete(d.id); this.emit('picked', { k: d.k }, p.id); if (this.rule.bounties && H.OFFER[d.k] && d.by === undefined) this.bounty(p, 'pick'); } u.vx = u.vy = 0; return false; }
     const p = this.players[u.own], S = this.spell(p, o.key), t = o.id ? this.units.get(o.id) : null; if (!S || (o.id && !t)) return false; const x = t?.x ?? o.x, y = t?.y ?? o.y, d = Math.hypot(x - u.x, y - u.y) - (t?.r ?? 0); if (d > (S.range ?? 600)) { this.go(u, x, y, (S.range ?? 600) * .9); return !!u.route || u.wait > this.time; } u.vx = u.vy = 0; u.route = null; if (d > 1) u.face = Math.atan2(y - u.y, x - u.x); if ((p.h.cd[o.key] ?? 0) > this.time || u.mana < S.cost) return false; this.release(p, u, S, t, x, y); return false;
   },
-  release(p, u, S, t, x, y) { if (this.magic(p, u, S, t, x, y) === false) return; u.mana -= S.cost; p.h.cd[S.key] = this.time + S.cd; if (S.key !== 'wind') this.show(u); this.emit('cast', { id: u.id, k: S.key, cls: p.h.cls, on: t && t !== u ? t.id : undefined, x: Math.round(x), y: Math.round(y), r: S.r, i: S.i }); },
+  release(p, u, S, t, x, y) { if (this.magic(p, u, S, t, x, y) === false) return; u.mana -= S.cost; p.h.cd[S.key] = this.time + S.cd * (p.h.tal?.includes('spark') ? .88 : 1); if (S.key !== 'wind') this.show(u); this.emit('cast', { id: u.id, k: S.key, cls: p.h.cls, on: t && t !== u ? t.id : undefined, x: Math.round(x), y: Math.round(y), r: S.r, i: S.i }); },
   foes(u, x, y, r, fn) { this.near(x, y, r, (o, d) => { if (this.hostile(u.own, o.own) && !o.safe) fn(o, d); }); },
   friends(u, x, y, r, fn) { this.near(x, y, r, (o, d) => { if (!o.bld && o.own < 12 && this.ally[u.own][o.own]) fn(o, d); }); },
   mend(o, n) { o.hp = Math.min(o.max, o.hp + n); this.emit('heal', { id: o.id, on: o.id }); },
@@ -197,7 +198,7 @@ export const hero = {
   placesNear(u) { const out = []; this.near(u.x, u.y, 350, o => { if (o.bld && o.own < 12 && !o.site && this.ally[u.own][o.own] && /^(forge|library|temple|storage-crate|tower-level-\d+)$/.test(o.type)) out.push({ t: o.type, id: o.id, power: o.type === 'temple' ? o.power ?? 0 : undefined, store: o.store }); }); return out; },
 
   heroCommand(p, c) {
-    switch (c.c) { case 'cast': return this.cast(p, c.s, c, c.add); case 'learn': return this.learn(p, c.k, Math.min(100, c.n || 1)); case 'camp': return this.setCamp(p); case 'use': return this.use(p, c.i, c.x, c.y); case 'buy': return this.buy(p, c.k, this.rule.stacks ? c.n : 1); case 'sell': return this.sell(p, c.i); case 'sell-all': return this.sellAll(p); case 'make': return this.make(p, c.i, c.x, c.y); case 'hire': return this.hire(p, c.k); case 'call': return this.callBand(p);
+    switch (c.c) { case 'cast': return this.cast(p, c.s, c, c.add); case 'learn': return this.learn(p, c.k, Math.min(100, c.n || 1)); case 'camp': return this.setCamp(p); case 'use': return this.use(p, c.i, c.x, c.y); case 'buy': return this.buy(p, c.k, this.rule.stacks ? c.n : 1); case 'sell': return this.sell(p, c.i); case 'sell-all': return this.sellAll(p); case 'make': return this.make(p, c.i, c.x, c.y); case 'hire': return this.hire(p, c.k); case 'call': return this.callBand(p); case 'talent': return this.talent(p, c.k); case 'pet': return this.getPet(p, c.k); case 'mount': return this.getMount(p, c.k); case 'ride': return this.ride(p); case 'gohome': return this.goHome(p); case 'village': return this.village(p, c);
       case 'drop': { const s = p.h.bag[c.i], u = this.heroOf(p); if (!s || !u) return ''; if (Number.isInteger(c.to)) { const q = this.units.get(c.to), o = q?.hero && this.players[q.own]; if (o && this.ally[p.id][o.id] && dist(u, q) < 400) { const why = this.put(o, s.k, s.n); if (why) return why; p.h.bag[c.i] = null; this.bagChanged(p); return ''; } return 'Stand closer'; } p.h.bag[c.i] = null; this.lay(s.k, u.x, u.y, s.n).by = p.id; this.bagChanged(p); return ''; }
       case 'pick': { const u = this.heroOf(p); if (u && this.drops?.has(c.drop)) this.give(u, { t: 'pick', drop: c.drop }, c.add); return ''; } case 'raise': return this.raiseTower(p, this.units.get(c.id)); case 'offer': return this.offer(p, this.units.get(c.id), c.i); case 'bless': return this.bless(p, this.units.get(c.id), c.k); case 'stash': return this.stash(p, this.units.get(c.id), c.i, c.out); case 'power': return this.templePower(p, this.units.get(c.id), c.k, c); default: return null; }
   },

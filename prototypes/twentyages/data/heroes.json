@@ -490,7 +490,7 @@
   "wand-level-9": {
    "name": "Wand level 9",
    "slot": "weapon",
-   "regen": 1.0,
+   "regen": 1,
    "mana": 1500,
    "price": 720,
    "sell": 360
@@ -736,6 +736,43 @@
    "dmg": 33000,
    "price": 2320,
    "sell": 1160
+  },
+  "hunters-eye": {
+   "name": "Hunter’s Eye",
+   "unique": true,
+   "might": 0.15,
+   "sight": 192,
+   "sell": 150
+  },
+  "storm-ring": {
+   "name": "Ring of Storms",
+   "unique": true,
+   "might": 0.2,
+   "sell": 200
+  },
+  "road-boots": {
+   "name": "Boots of the Long Road",
+   "unique": true,
+   "swift": 0.18,
+   "sell": 150
+  },
+  "mountain-heart": {
+   "name": "Heart of the Mountain",
+   "unique": true,
+   "share": 0.25,
+   "sell": 200
+  },
+  "kings-book": {
+   "name": "Book of Kings",
+   "unique": true,
+   "learn": 0.25,
+   "sell": 180
+  },
+  "lucky-coin": {
+   "name": "Lucky Coin",
+   "unique": true,
+   "coin": 20,
+   "sell": 150
   }
  },
  "craft": [

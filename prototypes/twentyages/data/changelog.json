@@ -2,6 +2,23 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-01-wild",
+   "date": "2027-01-01",
+   "title": "A land worth fighting for (Enhanced), and clearer people",
+   "items": [
+    "Gold mines, lumber camps, shrines and villages stand in the wild. Send fighters to take them and they work for you, until somebody takes them back",
+    "Villages can also be won with gold. They hire out fighters and trade wood",
+    "Five great beasts live in lairs. Each guards a treasure only heroes can carry, and comes back stronger",
+    "Heroes choose talents: one of three at levels 5, 10, 15, 20, 30, 40 and 50. Press Y",
+    "Buy a hawk, a wolf or a bear to fight at your side, and a horse or a great wolf to ride. Press U to get on",
+    "Three bounties at a time pay trade points and experience",
+    "A hero hired by an empire now leads: its soldiers close by hit harder and take less",
+    "Deer live in the woods",
+    "Both editions: smiths, traders, the priestess and Camp Leaders have their own look, easy to tell apart from afar",
+    "Each of these can be turned off under Advanced settings"
+   ]
+  },
+  {
    "id": "2027-01-01-sea",
    "date": "2027-01-01",
    "title": "The sea (Enhanced)",

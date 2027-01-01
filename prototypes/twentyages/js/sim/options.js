@@ -65,6 +65,10 @@ export const KNOBS = {
   shops: on('people', 'Shops serve empires', 'Bring soldiers to a smith, a priestess or a trader and pay with gold. Otherwise only heroes can buy', false, true),
   arsenal: on('people', 'New units and buildings', 'Pikemen, rams, war elephants, granaries, banks, schools and more', false, true),
   boats: on('people', 'Boats and harbours', 'Fishing, trade by sea, transports and warships. Pirates too, if that event is on', false, true),
+  sites: on('wild', 'Places worth taking', 'Gold mines, lumber camps, shrines and villages. Stand there with fighters and they work for you', false, true),
+  lairs: on('wild', 'Lairs', 'Great beasts guard treasures found nowhere else. They come back stronger', false, true),
+  wildlife: on('wild', 'Deer in the woods', 'They run when somebody comes near', false, true),
+  generals: on('people', 'Hired heroes lead armies', 'Soldiers near a hero their empire pays hit harder and take less', false, true),
   refit: on('people', 'New gear for old soldiers', 'Soldiers at home can become the next kind for the difference in price', false, true),
 
   xp: num('heroes', 'Experience', '', 100, 25, 400, 25, '%'),
@@ -73,6 +77,9 @@ export const KNOBS = {
   stacks: on('heroes', 'Materials stack', 'Wood, rock, herbs and the rest lie in one place, potions too. In return, carried materials no longer make a hero stronger', false, true),
   autoPick: on('heroes', 'Pick up by walking past', 'Heroes take what lies near them. What you lay down yourself stays', false, true),
   crateCraft: on('heroes', 'Make things from the crate', 'Materials in a Storage Crate close by count as if you carried them', false, true),
+  talents: on('heroes', 'Talents', 'One of three at levels 5, 10, 15, 20, 30, 40 and 50', false, true),
+  companions: on('heroes', 'Companions and riding', 'A hawk, a wolf or a bear at your side, and something to ride', false, true),
+  bounties: on('heroes', 'Bounties', 'Three small jobs at a time, for trade points and experience', false, true),
   tradeIn: on('heroes', 'Trade in old gear', 'Buying better gear sells the old piece in the same step', false, true),
 
   armyWakes: on('changers', 'Armies meet wild monsters', 'Otherwise only heroes and cargo wagons do. Makes sending reinforcements dangerous', false),

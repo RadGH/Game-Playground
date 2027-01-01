@@ -86,6 +86,10 @@ export const hero = {
   hire(p, type) { const u = this.heroOf(p), s = u && this.shopNear(u); if (s?.type !== 'camp-leader' || !HIRE.includes(type)) return 'Stand next to the Camp Leader'; if (p.h.type !== 'general') return 'Only a General can lead hired soldiers'; if (this.bandSize(p) + this.D[type].food > H.BAND) return 'Your band is full'; const b = this.spawn(type, p.id, u.x + this.rnd() * 120 - 60, u.y + this.rnd() * 120 - 60, { band: true }); b.r = b.r || 14; this.emit('hired', { id: b.id }, p.id); return ''; },
   callBand(p) { const u = this.heroOf(p); if (p.h.type !== 'general') return 'Only a General can call the band'; for (const b of this.bandOf(p)) { this.start(b, null); const a = this.rnd() * 6.28; this.jump(b, u.x + Math.cos(a) * 90, u.y + Math.sin(a) * 90); } return ''; },
   jump(u, x, y) { this.emit('blink', { id: u.id, x: Math.round(u.x), y: Math.round(u.y), x2: Math.round(x), y2: Math.round(y) }); if (!u.fly && this.grid.block[this.grid.at(x, y)]) { const c = this.grid.nearest(this.grid.now, x, y, 20); if (c < 0) return false; x = this.grid.px(c); y = this.grid.py(c); } u.x = x; u.y = y; u.route = null; u.vx = u.vy = 0; return true; },
+  leash(s) { // once a second, as in the original: raised servants go ahead of their hero, 600 in front, fighting what they meet; over 1500 away they are back at once. Orders count until they are done
+    const u = this.heroOf(this.players[s.own]); if (!u) { s.ahead = null; return; } if (dist(s, u) > 1500) { this.start(s, null); this.jump(s, u.x, u.y); }
+    const c = Math.cos(u.face), n = Math.sin(u.face), side = ((s.place ?? 1) - 1) * 80; let x = u.x, y = u.y, shut = 0; for (let d = 60; d <= 600; d += 60) { const a = u.x + c * d - n * side * d / 600, b = u.y + n * d + c * side * d / 600; if (this.grid.block[this.grid.at(a, b)]) { if (++shut > 2) break; } else { shut = 0; x = a; y = b; } } s.ahead = [x, y, u.face];   // past a tree, not past a cliff
+  },
   farFriend(u, x, y) { // heroes sent far away to a friend in sight are there at once
     if (!u.hero || Math.hypot(u.x - x, u.y - y) < 2000) return false; let ok = false; this.near(x, y, 300, o => { if (o !== u && o.own < 12 && this.ally[u.own][o.own]) ok = true; }); return ok;
   },
@@ -128,7 +132,7 @@ export const hero = {
       case 'rage': this.foes(u, x, y, S.r, o => { if (!o.bld && !o.boss) this.damage(u, o, o.hp / 2, 'spells', 'sure'); }); this.buff(u, 'rage', 30, { might: .25 }); break;
       case 'nova': for (let k = 0; k < 3; k++) this.after(k * .2, 'blast', { ...by, x, y, r: S.r * (k + 1) / 3, dmg: v / 3 }); break;
       case 'mark': this.buff(t, 'mark', 30, { arm: -v }); break; case 'strength': this.buff(t, 'strength', 30, { might: v, heal: S.heal[S.i] }); break;
-      case 'servants': { for (const o of this.list) if (o.own === u.own && o.servant && !o.dead) this.remove(o); for (let k = 0; k < 3; k++) { const s = this.spawn('bone-servant-' + v, u.own, u.x + Math.cos(u.face + (k - 1) * .7) * 90, u.y + Math.sin(u.face + (k - 1) * .7) * 90, { servant: true, face: u.face }); s.quiet = true; } break; }
+      case 'servants': { for (const o of this.list) if (o.own === u.own && o.servant && !o.dead) this.remove(o); for (let k = 0; k < 3; k++) { const s = this.spawn('bone-servant-' + v, u.own, u.x + Math.cos(u.face + (k - 1) * .7) * 90, u.y + Math.sin(u.face + (k - 1) * .7) * 90, { servant: true, place: k, face: u.face }); s.quiet = true; } break; }
       case 'drain': { const n = t.boss ? t.max * v / 10 : t.max * v; this.damage(u, t, n, 'spells', 'sure'); u.hp = Math.min(u.max, u.hp + u.max * v); break; }
       case 'pact': for (let k = 0; k < 8; k++) this.after(k * .5, 'quake', { ...by, x, y, r: S.r }); break;
       case 'wind': this.hide(u, 10, .6); u.target = 0; break; case 'mend': this.mend(u, u.max * .75); break; case 'heal': if (t.hp >= t.max) return false; this.mend(t, v); break;

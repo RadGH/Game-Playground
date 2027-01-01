@@ -16,7 +16,7 @@ M = {  # name in the game -> picture
  'rock': 'item-rock', 'wood': 'item-wood-log', 'iron': 'item-iron-ore', 'herb': 'item-herb', 'firestone': 'item-firestone', 'gem': 'item-gem', 'potion-heal': 'item-potion-heal', 'potion-mana': 'item-potion-mana', 'potion-shadow': 'item-potion-shadow', 'potion-speed': 'item-potion-speed', 'potion-life': 'item-potion-life',
  'gift-strength': 'item-gift-strength', 'gift-agility': 'item-gift-agility', 'gift-intelligence': 'item-gift-intellect', 'gift-power': 'item-gift-power', 'ward': 'item-healing-ward', 'scroll': 'item-scroll', 'horn': 'item-war-horn', 'map': 'item-quest-map', 'medicine': 'item-quest-medicine', 'magic-potion': 'item-quest-potion', 'statue': 'event-obelisk', 'book': '@item-tome-256',
  'armor': 'riveted-breastplate', 'helm': 'plumed-helm', 'weapon': 'whetstone-blade', 'claymore': 'giant-blade', 'wand': 'arcane-blast', 'q-slay': 'quest-slay', 'q-ambush': 'quest-ambush', 'q-defend': 'quest-defend', 'q-wagon': 'quest-wagon',
- 'warrior': 'sweeping-blow', 'ranger': 'multi-shot', 'necromancer': 'grasping-dead', 'monk': 'palm-strike', 'cleric': 'smite', 'wizard': 'flame-pillar', 'trader': 'trade-flow',
+ 'warrior': 'sweeping-blow', 'ranger': 'holy-arrow', 'necromancer': 'grasping-dead', 'monk': 'palm-strike', 'cleric': 'smite', 'wizard': 'flame-pillar', 'trader': 'trade-flow',
  'freelancer': 'marching-boot', 'builder': 'mason-trowel', 'general': 'plumed-helm', 'infantry': 'banner-spear', 'tanks': 'iron-wheel', 'airplanes': 'sky-balloon', 'defense': 'stone-rampart', 'collector': 'wheat-sheaf', 'hero': 'battle-stance', 'empire': 'castle-gate',
 }
 S, N = 96, 12; names = list(M); rows = -(-len(names) // N); sheet = Image.new('RGB', (S * N, S * rows)); 

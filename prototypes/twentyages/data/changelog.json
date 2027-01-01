@@ -2,6 +2,15 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-01-servants",
+   "date": "2027-01-01",
+   "title": "Servants stay in front",
+   "items": [
+    "A Necromancer’s raised servants now walk ahead of their hero and fight what they meet, as in the original. They still take orders, then go back in front. Left far behind, they return at once.",
+    "The Ranger has a clearer picture: one golden arrow."
+   ]
+  },
+  {
    "id": "2026-12-31-random-lands",
    "date": "2026-12-31",
    "title": "Random lands",

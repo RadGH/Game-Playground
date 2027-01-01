@@ -2,6 +2,20 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2026-12-31-together",
+   "date": "2026-12-31",
+   "title": "Leave and come back",
+   "items": [
+    "A saved match opens paused, for everyone. Look around, wait for your friends, then go on. You can switch this off in Settings.",
+    "Anyone can pause the match for everybody: in the menu, or with O.",
+    "The title has a button back to the room you were playing in.",
+    "Back from another phone or computer? Enter the room code and pick the place you left.",
+    "A phone that was locked, or a network that changed, gets back into the match much faster.",
+    "Very large battles run smoother.",
+    "Spear throwers have a new look."
+   ]
+  },
+  {
    "id": "2026-12-31-builders",
    "date": "2026-12-31",
    "title": "Builders carry on",

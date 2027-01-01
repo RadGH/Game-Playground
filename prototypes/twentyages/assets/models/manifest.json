@@ -5,7 +5,7 @@
 "stone-club-fighter": {"pack": "people", "node": "stone-club-fighter", "rig": "human", "tris": 866, "height": 1.99, "attack": "attack"},
 "mace-fighter": {"pack": "people", "node": "mace-fighter", "rig": "human", "tris": 887, "height": 2.04, "attack": "attack"},
 "stone-thrower": {"pack": "people", "node": "stone-thrower", "rig": "human", "tris": 783, "height": 1.88, "attack": "throw"},
-"spear-thrower": {"pack": "people", "node": "spear-thrower", "rig": "human", "tris": 840, "height": 2.06, "attack": "throw"},
+"spear-thrower": {"pack": "people", "node": "spear-thrower", "rig": "human", "tris": 892, "height": 1.98, "attack": "throw"},
 "swordsman": {"pack": "people", "node": "swordsman", "rig": "human", "tris": 866, "height": 1.97, "attack": "attack"},
 "fine-swordsman": {"pack": "people", "node": "fine-swordsman", "rig": "human", "tris": 900, "height": 2.15, "attack": "attack"},
 "master-swordsman": {"pack": "people", "node": "master-swordsman", "rig": "human", "tris": 892, "height": 2.09, "attack": "attack"},

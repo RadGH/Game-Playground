@@ -11,6 +11,7 @@ import { powers, BOOM } from './powers.js';
 export const REBELS = 12, EMPEROR = 13, WILD = 14, NEUTRAL = 15, ENEMY = new Set([REBELS, EMPEROR, WILD]);
 const HB = 256, HW = 96;                                               // boxes used to look up who is near
 
+const PAIRS = [], FINDS = 50;                                                // ways looked up in one tick; a big crowd given one order sets off over a few ticks
 export class World {
   constructor({ map, units, heroes, players, difficulty = 2, seed = 1, options = {} }) {
     if (heroes) useHeroData(heroes);
@@ -104,8 +105,8 @@ export class World {
   done(u) { this.start(u, u.queue.shift() ?? null); }
   go(u, x, y, near = 24, through = false) { // one step towards a place; true when there
     const dx = x - u.x, dy = y - u.y, d = Math.hypot(dx, dy); if (d <= near) { u.vx = u.vy = 0; u.route = null; return true; } if (u.fly) { this.push(u, dx / d, dy / d, d); return false; }
-    let r = u.route; if (!r || Math.hypot(r.tx - x, r.ty - y) > 96 || r.through !== through) { if (u.wait > this.time) return false; r = u.route = this.grid.find(u.x, u.y, x, y, through); u.wait = this.time + .4 + this.rnd() * .3; if (!r) return false; r.through = through; r.k = 0; }
-    if (r.k >= r.pts.length || r.L.version !== r.v) { if (r.k && r.last && r.L.version === r.v) { u.route = null; u.vx = u.vy = 0; return true; } if (!this.grid.stretch(r, u.x, u.y)) { u.route = null; return false; } r.k = 0; }
+    let r = u.route; if (!r || Math.hypot(r.tx - x, r.ty - y) > 96 || r.through !== through) { if (u.wait > this.time || this.finds >= FINDS) return false; this.finds++; r = u.route = this.grid.find(u.x, u.y, x, y, through); u.wait = this.time + .4 + this.rnd() * .3; if (!r) return false; r.through = through; r.k = 0; }
+    if (r.k >= r.pts.length || r.L.version !== r.v) { if (r.k && r.last && r.L.version === r.v) { u.route = null; u.vx = u.vy = 0; return true; } if (this.finds >= FINDS) return false; this.finds++; if (!this.grid.stretch(r, u.x, u.y)) { u.route = null; return false; } r.k = 0; }
     const px = r.pts[r.k], py = r.pts[r.k + 1], ax = px - u.x, ay = py - u.y, a = Math.hypot(ax, ay), lastP = r.last && r.k >= r.pts.length - 2; if (a < (lastP ? 10 : 26)) { r.k += 2; if (lastP) { u.route = null; u.vx = u.vy = 0; return true; } return false; }
     this.push(u, ax / a, ay / a, a); return false;
   }
@@ -137,21 +138,27 @@ export class World {
   }
   crowded(u, o) { if (Math.hypot(o.x - u.x, o.y - u.y) > 220) { u.stuck = 0; return false; } return (u.stuck = Math.hypot(u.x - (u.lx ?? 0), u.y - (u.ly ?? 0)) < u.speed * R.TICK * .35 ? (u.stuck ?? 0) + 1 : 0) > 8; } // the spot is taken by friends: close enough
   breakIn(u, x, y) { // raiders with no way in go straight for the place and tear down what stands in front of them
-    if (u.own < 12 || u.fly) return false; if (u.route && !u.route.through) return false; if (!u.route) { if (u.wait > this.time) return true; const r = this.grid.find(u.x, u.y, x, y); if (r && (r.exact || Math.hypot(this.grid.px(r.goal) - x, this.grid.py(r.goal) - y) < 420)) return false; }
+    if (u.own < 12 || u.fly) return false; if (u.route && !u.route.through) return false; if (!u.route) { if (u.wait > this.time || this.finds >= FINDS) return true; this.finds++; const r = this.grid.find(u.x, u.y, x, y); if (r && (r.exact || Math.hypot(this.grid.px(r.goal) - x, this.grid.py(r.goal) - y) < 420)) return false; }
     const g = this.grid, a = u.face, id = [40, 90].map(k => g.used[g.at(u.x + Math.cos(a) * k, u.y + Math.sin(a) * k)]).find(i => i && this.units.get(i) && g.block[g.at(this.units.get(i).x, this.units.get(i).y)]), t = id && this.units.get(id);
     if (t && this.hostile(u.own, t.own) && this.canHit(u, t)) { u.vx = u.vy = 0; if (u.cd <= 0) { u.cd = u.every; this.strike(u, t); } return true; } this.go(u, x, y, 60, true); return true;
   }
   healStep(u) { const [n, r, , cost] = u.traits.heal; if (u.cd > 0 || (u.maxMana && u.mana < cost)) return false; let best = null, low = .999; this.near(u.x, u.y, r, t => { if (!t.bld && t !== u && this.ally[u.own][t.own] && !/tank|cannon|catapult/.test(t.type) && t.hp / t.max < low) { low = t.hp / t.max; best = t; } }); if (!best) return false; u.cd = 1; u.mana -= cost; best.hp = Math.min(best.max, best.hp + n); this.emit('heal', { id: u.id, on: best.id }); return true; }
 
   apart() { // whoever still overlaps is eased apart, a few rounds a tick; someone in a fight gives less ground
-    const g = this.grid; for (let k = 0; k < 3; k++) for (const u of this.list) { if (u.dead || u.bld) continue; this.near(u.x, u.y, u.room * 2, o => { // the wider of the two looks after the pair
-      if (o === u || o.bld || !o.fly !== !u.fly || o.room > u.room || (o.room === u.room && o.id < u.id)) return; const dx = u.x - o.x, dy = u.y - o.y, e = Math.hypot(dx, dy), over = (u.room + o.room) * .97 - e; if (over <= 0) return; const ax = e > .5 ? dx / e : Math.cos(u.id * 2.4), ay = e > .5 ? dy / e : Math.sin(u.id * 2.4), uw = u.target && !u.vx && !u.vy ? .5 : 1, ow = o.target && !o.vx && !o.vy ? .5 : 1, n = Math.min(over, 14) * .8 / (uw + ow);
-      const ux = u.x + ax * n * uw, uy = u.y + ay * n * uw, ox = o.x - ax * n * ow, oy = o.y - ay * n * ow; if (u.fly || !g.block[g.at(ux, uy)]) { u.x = ux; u.y = uy; } if (o.fly || !g.block[g.at(ox, oy)]) { o.x = ox; o.y = oy; } }); }
+    const g = this.grid, P = PAIRS; let n = 0; for (const u of this.list) { // who stands close to whom, once a tick; the wider of the two looks after the pair
+      if (u.dead || u.bld) continue; const r = u.room * 2 + 24, x0 = Math.max(0, ((u.x - r - 32 - g.ox) / HB) | 0), x1 = Math.min(HW - 1, ((u.x + r + 32 - g.ox) / HB) | 0), y0 = Math.max(0, ((u.y - r - 32 - g.oy) / HB) | 0), y1 = Math.min(HW - 1, ((u.y + r + 32 - g.oy) / HB) | 0);
+      for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) { const box = this.hash[j * HW + i]; for (let k = 0; k < box.length; k++) { const o = box[k]; if (o === u || o.bld || o.dead || o.room > u.room || (o.room === u.room && o.id < u.id) || !o.fly !== !u.fly) continue; const dx = u.x - o.x, dy = u.y - o.y, q = (u.room + o.room) * .97 + 24; if (dx * dx + dy * dy < q * q) { P[n++] = u; P[n++] = o; } } }
+    }
+    for (let k = 0; k < 3; k++) for (let i = 0; i < n; i += 2) {
+      const u = P[i], o = P[i + 1], dx = u.x - o.x, dy = u.y - o.y, near = (u.room + o.room) * .97, d2 = dx * dx + dy * dy; if (d2 >= near * near) continue; const e = Math.sqrt(d2), over = near - e, ax = e > .5 ? dx / e : Math.cos(u.id * 2.4), ay = e > .5 ? dy / e : Math.sin(u.id * 2.4), uw = u.target && !u.vx && !u.vy ? .5 : 1, ow = o.target && !o.vx && !o.vy ? .5 : 1, m = Math.min(over, 14) * .8 / (uw + ow);
+      const ux = u.x + ax * m * uw, uy = u.y + ay * m * uw, ox = o.x - ax * m * ow, oy = o.y - ay * m * ow; if (u.fly || !g.block[g.at(ux, uy)]) { u.x = ux; u.y = uy; } if (o.fly || !g.block[g.at(ox, oy)]) { o.x = ox; o.y = oy; }
+    }
+    P.fill(null, 0, n);
   }
 
   // ---- one tick (a tenth of a second) ------------------------------------------------------------------------------
   tick() {
-    if (this.over) return; this.tickN++; this.time = this.tickN * R.TICK; const T = this.time, g = this.grid;
+    if (this.over) return; this.tickN++; this.finds = 0; this.time = this.tickN * R.TICK; const T = this.time, g = this.grid;
     for (let i = this.later.length - 1; i >= 0; i--) if (this.later[i].t <= T) { const l = this.later.splice(i, 1)[0]; this[l.fn](l.data); }
     for (const h of this.hash) h.length = 0; for (const u of this.list) this.box(u).push(u);
     for (const u of this.list) if (!u.dead) this.step(u);

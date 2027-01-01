@@ -153,14 +153,12 @@ def stone_thrower():
     with m.on(B['weaponR']), m.at(HANDR + V(0, -.10, 0)): stone(m, .13)
     return m, 'human', 'throw'
 
-def spear_thrower():
-    m = Model('spear-thrower'); basic(m, 'd', 'face_d', shirt='l_tan', sleeve='skin_d', pants='c_linen', boots='skin_d', foot='l_brown', cuff='bronze', beltt='l_brown', buckle='bronze')
-    with m.on(B['hips']): skirt(m, 't_hem', flare=.27, bottom=.52)
-    with m.on(B['chest']): m.loft([(0, .0, 1.02, .335, .225), (0, .01, 1.16, .325, .215), (0, .01, 1.30, .15, .14)], 't_hem', n=8, sq=2.5, caps=(True, True), capt='t_plain')
-    with m.on(B['head']):
-        hair(m, 'h_black', 'short'); m.loft([(0, .0, 1.60, .224, .216), (0, 0, 1.655, .224, .216)], 'bronze', n=8, sq=2.3, caps=(False, False))
-        for i, x in enumerate((-.09, 0, .09)):
-            with m.at((x, .19, 1.62), ry(x * 220) @ rx(-14)): m.plate([(-.03, 0), (.03, 0), (.045, .20), (0, .33), (-.045, .20)], .018, 't_plain' if i != 1 else 'white')
+def spear_thrower():                                              # the club fighter's people: same skin, hair and furs, a bundle of spears instead of the club
+    m = Model('spear-thrower'); basic(m, 't', 'face_t', shirt='l_brown', sleeve='skin_t', pants='skin_t', boots='f_brown', foot='l_tan', beltt='rope', buckle='bone', cuff='l_brown', fore='skin_t', armk=1.04)
+    with m.on(B['hips']): skirt(m, 'f_brown', flare=.275, bottom=.52); m.box((.17, .03, .34), 't_hem', (0, -.215, .64), shear=(0, .07))
+    pad(m, 1, 'f_brown', .155, .11)
+    with m.on(B['chest']): m.beam((.22, -.18, 1.20), (-.18, -.195, .88), .10, .03, 't_cloth', up=(0, -1, 0))
+    with m.on(B['head']): hair(m, 'h_brown', 'wild', 'full'); m.loft([(0, .0, 1.60, .222, .212), (0, 0, 1.655, .222, .212)], 't_plain', n=8, sq=2.3, caps=(False, False))
     with m.on(B['back']):
         for i, (x, t) in enumerate(((-.08, 14), (0, 20), (.08, 27))):
             with m.at((x, .23 + .02 * i, 1.10), ry(t)): spear(m, 1.25, .60, .20, 'iron', .05, False)

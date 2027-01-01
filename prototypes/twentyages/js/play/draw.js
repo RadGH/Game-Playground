@@ -16,7 +16,7 @@ export class Draw {
   // plan: { type, spots: [[x, y, ok]], face }
   setGhost(p) { this.ghost = p; }
   clipOf(u, m, now) {
-    const d = u.d, t = (now - (u.since ?? now)) / 1000; if (u.bld) return [u.site ? 'idle' : m.rig?.clips.work && u.doing === 3 ? 'work' : 'idle', now / 1000]; if (u.swingAt && now - u.swingAt < this.m.length(m, u.swing) * 1000) return [u.swing, (now - u.swingAt) / 1000]; const has = c => m.rig?.clips[c]; if (u.doing === 1 || u.doing === 5) { const v = Math.hypot(u.x - u.px, u.y - u.py) / this.st.gap * 1000 * M; return ['walk', (u.walk = (u.walk ?? 0) + (this.dt * Math.max(.5, v / 5.2)))]; } if ((u.doing === 3 || u.doing === 4) && has('work')) return ['work', now / 1000 + u.id * .13]; return ['idle', now / 1000 + u.id * .37];
+    if (this.st.paused) now = this.st.pausedAt; const d = u.d, t = (now - (u.since ?? now)) / 1000; if (u.bld) return [u.site ? 'idle' : m.rig?.clips.work && u.doing === 3 ? 'work' : 'idle', now / 1000]; if (u.swingAt && now - u.swingAt < this.m.length(m, u.swing) * 1000) return [u.swing, (now - u.swingAt) / 1000]; const has = c => m.rig?.clips[c]; if (u.doing === 1 || u.doing === 5) { const v = Math.hypot(u.x - u.px, u.y - u.py) / this.st.gap * 1000 * M; return ['walk', (u.walk = (u.walk ?? 0) + ((this.st.paused ? 0 : this.dt) * Math.max(.5, v / 5.2)))]; } if ((u.doing === 3 || u.doing === 4) && has('work')) return ['work', now / 1000 + u.id * .13]; return ['idle', now / 1000 + u.id * .37];
   }
   frame(now, dt) {
     const S = this.s, st = this.st, L = this.m, c = S.focus, R = S.dist * 1.6 + 10; this.dt = dt; const seen = this.seen = []; let n = 0; const col = this.tmp ??= new THREE.Color();

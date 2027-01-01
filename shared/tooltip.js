@@ -68,6 +68,8 @@ function place(x, y, anchor) {
   const b = ensureBox(); const w = b.offsetWidth, h = b.offsetHeight;
   const vw = innerWidth, vh = innerHeight;
   let left = x + GAP, top = y + GAP;
+  const panel = current?.closest?.('[data-tip-above]');   // a panel of buttons: the tip hangs above the panel, never over its neighbours
+  if (panel) { const r = panel.getBoundingClientRect(); b.style.left = Math.round(Math.max(8, Math.min(vw - w - 8, x - w / 2))) + 'px'; b.style.top = Math.round(Math.max(8, r.top - h - 8)) + 'px'; return; }
   if (anchor) {                                   // keyboard focus: hang it under the element
     const r = anchor.getBoundingClientRect();
     left = r.left; top = r.bottom + 8;

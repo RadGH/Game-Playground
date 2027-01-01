@@ -2,6 +2,19 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2026-12-31-editions",
+   "date": "2026-12-31",
+   "title": "Classic, Enhanced and your own rules",
+   "items": [
+    "Choose how to play when you make a match. Classic is the original’s rules and numbers. Enhanced, the new default, keeps the same numbers and adds helpers: new workers cut wood, idle workers repair, science goes on by itself, units can be trained on repeat, and you are warned before attacks.",
+    "Advanced settings: some fifty rules to turn, from the length of peace to plagues. Game changers such as champions in the wild, dreadful nights or an Emperor who marches himself are off until you want them. Cheats mark the match for everyone to see.",
+    "Everything is larger on 1440p and 4K screens, and the build menu no longer hides behind a scrollbar. Settings has sizes for everything, text, order buttons and the map.",
+    "Right-click a unit to train, or hold it on a phone, to keep training it.",
+    "Your fighters and your groups have buttons at the top left. J picks all fighters.",
+    "Saved matches go on by the Classic rules they began with."
+   ]
+  },
+  {
    "id": "2026-12-31-together",
    "date": "2026-12-31",
    "title": "Leave and come back",

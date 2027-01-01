@@ -1,6 +1,6 @@
 // The match itself: everything that moves, fights and is built. Same code on the server and in a page's worker; no drawing, no clocks but its own.
 import { Grid } from './grid.js';
-import * as R from './rules.js';
+import * as R from './rules.js'; import { rulesOf, tuneUnits } from './options.js';
 import { economy } from './economy.js';
 import { building } from './building.js';
 import { enemy } from './enemy.js';
@@ -15,8 +15,8 @@ const PAIRS = [], FINDS = 50;                                                // 
 export class World {
   constructor({ map, units, heroes, players, difficulty = 2, seed = 1, options = {} }) {
     if (heroes) useHeroData(heroes);
-    this.D = units; this.map = map; this.grid = new Grid(map); this.time = 0; this.tickN = 0; this.seed = seed >>> 0 || 1; this.nextId = 1; this.units = new Map(); this.list = []; this.hash = Array.from({ length: HW * HW }, () => []); this.shots = []; this.events = []; this.later = [];
-    this.diff = R.DIFFICULTY[difficulty]; this.difficulty = difficulty; this.options = options; this.over = null; this.grace = options.grace ?? R.START.grace;
+    this.rule = rulesOf(options); this.D = tuneUnits(units, this.rule); this.map = map; this.grid = new Grid(map); this.time = 0; this.tickN = 0; this.seed = seed >>> 0 || 1; this.nextId = 1; this.units = new Map(); this.list = []; this.hash = Array.from({ length: HW * HW }, () => []); this.shots = []; this.events = []; this.later = [];
+    this.diff = R.DIFFICULTY[difficulty]; this.difficulty = difficulty; this.options = options; this.over = null; this.grace = options.grace ?? Math.max(.1, this.rule.peace * 60);
     this.trees = map.trees.map((t, i) => ({ i, x: t[0], y: t[1] })); this.treeBox = new Map(); for (const t of this.trees) { const k = (Math.floor((t.x - map.origin[0]) / 512)) + ',' + (Math.floor((t.y - map.origin[1]) / 512)); (this.treeBox.get(k) ?? this.treeBox.set(k, []).get(k)).push(t); }
     this.players = Array.from({ length: 16 }, (_, i) => ({ id: i, active: false, computer: i >= 12 })); this.ally = Array.from({ length: 16 }, (_, a) => Array.from({ length: 16 }, (_, b) => a === b || (ENEMY.has(a) && ENEMY.has(b)) || (!options.pvp && a < 12 && b < 12)));
     for (const p of players) this.join(p);
@@ -30,7 +30,7 @@ export class World {
   after(s, fn, data) { this.later.push({ t: this.time + s, fn, data }); }
 
   join({ slot, name, role = 'empire', profile = 'collector', hero = null, heroType = null }) {
-    const p = Object.assign(this.players[slot], { active: true, name, role, profile, heroClass: hero, heroType, gold: R.START.gold, wood: R.START.wood, food: R.START.food, happiness: R.START.happiness, tax: R.START.tax, rations: R.START.rations, age: 1, citizens: 0, work: { industry: 0, trade: 0, science: 0, relax: 100 }, income: 0, woodIncome: 0, farms: 0, powerNeed: 0, powerMade: 0, powerOut: false, research: Object.fromEntries(Object.keys(R.RESEARCH).map(k => [k, 0])), project: null, offered: null, pop: 0, started: false, out: false, starving: false, kills: 0, lost: 0, plans: [] });
+    const p = Object.assign(this.players[slot], { active: true, name, role, profile, heroClass: hero, heroType, gold: this.rule.gold, wood: this.rule.wood, food: this.rule.food, happiness: R.START.happiness, tax: R.START.tax, rations: R.START.rations, age: this.rule.age, citizens: 0, work: { industry: 0, trade: 0, science: 0, relax: 100 }, income: 0, woodIncome: 0, farms: 0, powerNeed: 0, powerMade: 0, powerOut: false, research: Object.fromEntries(Object.keys(R.RESEARCH).map(k => [k, 0])), project: null, offered: null, pop: 0, started: false, out: false, starving: false, kills: 0, lost: 0, plans: [] });
     if (role === 'empire') { const a = this.map.areas.start, n = this.players.filter(q => q.active && q.role === 'empire').length - 1; this.spawn('settler-wagon', slot, (a[0] + a[2]) / 2 + (n % 4 - 1.5) * 150, (a[1] + a[3]) / 2 + (Math.floor(n / 4) - 1) * 150); }
     else { this.anyHero = true; this.heroJoin(p); }
     return p;
@@ -71,6 +71,8 @@ export class World {
     if (t.dead || t.safe || amount <= 0) return 0; if (t.traits.dodge && trick !== 'sure' && this.rnd() < t.traits.dodge) { this.emit('miss', { id: t.id }); return 0; }
     let n = amount * (R.DAMAGE[type]?.[t.d.armorType] ?? 1) * R.armorCut(t.buffs ? (t.armor + this.sum(t, 'arm')) * (1 - Math.min(.9, this.sum(t, 'cut'))) : t.armor); if (t.own < 12 && from?.d.weapon?.kind !== 'normal' && !t.hero) n *= .75; else if (t.traits.ward && (type === 'spells' || type === 'magic')) n *= t.traits.ward; if (t.traits.hard) n = type === 'spells' || type === 'magic' ? n * .01 : Math.min(n, t.traits.hard);
     if (t.hero) { const h = this.players[t.own].h; if (t.skin) n = Math.max(1, n - t.skin); if (h.on.shield && t.mana > 0) { const S = this.spell(this.players[t.own], 'shield'), stop = S ? Math.min(n, t.mana * S.v) : 0; if (S) { t.mana -= stop / S.v; n -= stop; } } }
+    if (from) { if (this.rule.battle !== 100) n *= this.rule.battle / 100; if (this.rule.nights && from.own >= 12 && this.time % 240 > 120) n *= 1.5; }
+    if (from && from.own >= 12 && t.own < 12) n *= this.rule.tough / 100; else if (from && from.own < 12 && t.own >= 12) n *= this.rule.might / 100;
     t.hp -= n; t.hurt = this.time; if (from && !from.dead) { const L = trick === 'sure' ? 0 : (from.traits.leech ?? 0) + (from.buffs && from.range <= 128 ? this.sum(from, 'leech') : 0); if (L) from.hp = Math.min(from.max, from.hp + n * L); this.callHelp(t, from); }
     if (t.hp <= 0) this.kill(t, from); return n;
   }

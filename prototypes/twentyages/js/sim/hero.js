@@ -12,7 +12,7 @@ export const hero = {
   // ---- coming into the world -------------------------------------------------------------------------------------------
   heroJoin(p) {
     const cls = H.CLASSES[p.heroClass] ? p.heroClass : 'warrior', type = H.TYPES[p.heroType] ? p.heroType : 'freelancer'; p.heroClass = cls; p.heroType = type;
-    p.h = { cls, type, level: 1, xp: 0, points: 1, skills: Object.fromEntries(Object.keys(H.SKILLS).map(k => [k, 0])), stats: { str: 0, agi: 0, int: 0 }, lives: H.LIVES, bag: Array(H.BAG).fill(null), cd: {}, on: {}, tp: 0, unit: 0, quest: null, payer: -1, camp: 0 };
+    p.h = { cls, type, level: this.rule.level, xp: this.rule.level > 1 ? H.xpFor(this.rule.level) : 0, points: this.rule.level, skills: Object.fromEntries(Object.keys(H.SKILLS).map(k => [k, 0])), stats: { str: 0, agi: 0, int: 0 }, lives: this.rule.lives, bag: Array(H.BAG).fill(null), cd: {}, on: {}, tp: 0, unit: 0, quest: null, payer: -1, camp: 0 };
     p.started = true; this.placeHero(p, 30);
   },
   heroOf(p) { const u = p.h && this.units.get(p.h.unit); return u && !u.dead ? u : null; },
@@ -44,7 +44,7 @@ export const hero = {
   // ---- experience ----------------------------------------------------------------------------------------------------------
   heroEnemyDied(t, by) {
     if (t.own >= 12 && t.own !== NEUTRAL && !t.quiet) this.dropRoll(t); if (t.quest !== undefined) this.questKill(t); if (by && by.own >= 12) return;
-    const near = this.heroes().filter(h => this.hostile(h.own, t.own) && dist(h, t) <= 2500); if (!near.length) return; const L = t.level ?? t.d.level ?? 1, r = this.diff.xp / 100; let n;
+    const near = this.heroes().filter(h => this.hostile(h.own, t.own) && dist(h, t) <= 2500); if (!near.length) return; const L = t.level ?? t.d.level ?? 1, r = this.diff.xp / 100 * this.rule.xp / 100; let n;
     if (t.own >= 12) n = t.leader || t.boss ? (25 + 10 * L + 20 * L * L) * r : (10 + 10 * L + 5 * L * L) * r * (t.own === 14 ? 1.25 : 1); else n = t.hero ? 50 + 3 * L * L : t.d.points ?? 0;
     for (const h of near) this.gainXp(this.players[h.own], n / near.length, t);
   },

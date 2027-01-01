@@ -1,14 +1,14 @@
 // People, food, money, science and ages.
-import * as R from './rules.js';
+import * as R from './rules.js'; import { ageCost } from './options.js';
 export const economy = {
   economyTick() {
     const n = this.tickN, each = fn => { for (const p of this.players) if (p.active && p.role === 'empire' && p.started && !p.out) fn(p); };
     if (n % 50 === 0) each(p => this.payday(p)); if (n % 75 === 0) this.homesGrow(each); if (n % 20 === 0) each(p => this.scienceTick(p)); if (n % 10 === 0) this.cheer();
   },
-  foodMade(p) { const f = p.farms * (1000 + 500 * p.research.farming); return p.profile === 'collector' ? f + Math.floor(f / 5) : f; },
+  foodMade(p) { const f = Math.floor(p.farms * (1000 + 500 * p.research.farming) * this.rule.harvest / 100); return p.profile === 'collector' ? f + Math.floor(f / 5) : f; },
   foodNeeded(p) { return Math.floor(p.citizens * p.rations * p.rations / 100); },
-  incomeOf(p) { const h = Math.floor(p.happiness / 100), c = Math.floor(p.citizens * p.work.trade / 100), g = 5 + Math.floor(p.citizens * p.tax * h / 5000) + Math.floor(c * h * 6 / 3000) + Math.floor(c * h * p.tax / 3000); return p.profile === 'collector' ? g + Math.floor(g / 5) : g; },
-  woodOf(p) { const w = 10 + Math.floor(Math.floor(p.citizens * p.work.industry / 100) / 5); return p.profile === 'collector' ? w + Math.floor(w / 5) : w; },
+  incomeOf(p) { const h = Math.floor(p.happiness / 100), c = Math.floor(p.citizens * p.work.trade / 100), g = Math.floor((5 + Math.floor(p.citizens * p.tax * h / 5000) + Math.floor(c * h * 6 / 3000) + Math.floor(c * h * p.tax / 3000)) * this.rule.income / 100); return p.profile === 'collector' ? g + Math.floor(g / 5) : g; },
+  woodOf(p) { const w = Math.floor((10 + Math.floor(Math.floor(p.citizens * p.work.industry / 100) / 5)) * this.rule.income / 100); return p.profile === 'collector' ? w + Math.floor(w / 5) : w; },
   payday(p) { // every 5 seconds
     const was = p.food, army = [...this.list].filter(u => u.own === p.id && !u.bld && !u.dead && !u.fly && u.type !== 'worker'), some = 1 + Math.floor(army.length / 10); p.starving = false; p.food += this.foodMade(p); const need = this.foodNeeded(p);
     if (p.food >= need) p.food -= need; else { p.food = 0; p.happiness -= 50; if (p.citizens > 0) { p.starving = true; this.tell(p.id, 'Your people are starving!', 'warn'); } for (const u of army.splice(0, some)) this.kill(u); }
@@ -23,7 +23,7 @@ export const economy = {
     for (const u of [...this.list]) { if (u.dead || u.site || !R.HOMES.includes(u.type)) continue; const p = this.players[u.own]; if (!p.active || p.out) continue; (mine.get(p.id) ?? mine.set(p.id, []).get(p.id)).push(u); p.citizens += Math.floor(u.mana); const step = R.HOMES.indexOf(u.type);
       if (u.mana >= u.maxMana - .01 && step < 6 && p.age >= R.HOME_AGE[step + 1]) { this.become(u, R.HOMES[step + 1]); } else if (u.mana < u.maxMana * .4 && step > 0) this.become(u, R.HOMES[step - 1]);
       let m = u.mana; if (p.food <= 0) m -= u.maxMana * .1; m += ((p.happiness / 250) + (p.work.relax / 7.5) - 15) * 4; if (p.starving) m -= 2 + u.maxMana * .1; if (this.lot === 'plague') m -= u.maxMana * .02; if (this.lot === 'babies') m += u.maxMana * .03; u.mana = Math.max(0, Math.min(u.maxMana, m)); }
-    const pick = this.int(1, 40) - 1; if (this.time > this.grace && mine.has(pick)) { const h = mine.get(pick), u = h[this.int(0, h.length - 1)]; this.fire(u); }
+    const pick = this.int(1, 40) - 1; if (this.rule.fires && this.time > this.grace && mine.has(pick)) { const h = mine.get(pick), u = h[this.int(0, h.length - 1)]; this.fire(u); }
   },
   become(u, type) { const share = u.hp / u.max; u.type = type; u.d = this.D[type]; this.restat(u, true); u.hp = u.max * share; u.r = u.d.cells * 16; this.emit('become', { id: u.id, utype: type }); },
   cheer() { // homes fill faster near a fire, a market, a church...
@@ -36,10 +36,10 @@ export const economy = {
   // ---- science ---------------------------------------------------------------------------------------------------------
   researchCost(p, k) { const r = R.RESEARCH[k]; return r.base + r.step * p.research[k]; },
   offers(p) { const lab = this.list.some(u => u.own === p.id && u.type === 'science-laboratory' && !u.site && !u.dead); if (!lab) return []; const open = k => p.research[k] < R.RESEARCH[k].max, share = k => p.research[k] / R.RESEARCH[k].max, all = Object.keys(R.RESEARCH); return [...all.filter(k => R.RESEARCH[k].pool && open(k)).sort((a, b) => share(a) - share(b)).slice(0, 4), ...all.filter(k => !R.RESEARCH[k].pool && open(k) && (!R.RESEARCH[k].tech || p.age >= 13))]; },
-  scienceTick(p) { if (!p.project) return; const c = p.project; c.left -= Math.floor(Math.floor(p.citizens * p.work.science / 100) / 20); if (c.left > 0) return; p.research[c.kind]++; p.project = null; this.tell(p.id, R.RESEARCH[c.kind].name + ' research complete', 'good'); this.emit('researched', { kind: c.kind }, p.id); this.restatOwner(p.id); },
+  scienceTick(p) { if (!p.project) return; const c = p.project; c.left -= this.rule.quick ? c.left : Math.floor(Math.floor(p.citizens * p.work.science / 100) / 20) * this.rule.science / 100; if (c.left > 0) return; p.research[c.kind]++; p.project = null; this.tell(p.id, R.RESEARCH[c.kind].name + ' research complete', 'good'); this.emit('researched', { kind: c.kind }, p.id); this.restatOwner(p.id); if (this.rule.autoScience) { const next = this.offers(p).sort((a, b) => this.researchCost(p, a) - this.researchCost(p, b))[0]; if (next) this.study(p, next); } },
   study(p, kind) { if (p.project || !this.offers(p).includes(kind)) return false; const n = this.researchCost(p, kind); p.project = { kind, need: n, left: n }; return true; },
   setWork(p, kind, up) { // steps of 5%, taken from or given back to rest
     if (!['industry', 'trade', 'science'].includes(kind)) return false; const w = p.work; if (up ? w.relax < 5 : w[kind] < 5) return false; w[kind] += up ? 5 : -5; w.relax += up ? -5 : 5; return true;
   },
-  nextAge(p) { return p.age >= 20 ? null : R.AGE_COST[p.age - 1]; },
+  nextAge(p) { return p.age >= 20 ? null : ageCost(this.rule, R.AGE_COST[p.age - 1]); },
 };

@@ -83,6 +83,20 @@ def jobs():
         + clips('catapult', [('idle', 0, -28), ('walk', 5, -28), ('shoot', 5, -60), ('shoot', 8, -60), ('shoot', 22, -60), ('death', 17, -28)]) + clips('settler-wagon', [('idle', 0, -28), ('walk', 4, -60), ('walk', 12, -60), ('death', 19, -28)]), cols=5, cell=(4.0, 3.9), px=80, lift=.24)
     J['clips-beasts'] = dict(items=clips('spider', [('idle', 0, -28), ('walk', 2, -28), ('walk', 7, -28), ('attack', 5, -28), ('attack', 7, -28), ('death', 8, -28), ('death', 19, -28)], 'red') + clips('sludge-minion', [('idle', 0, -28), ('walk', 3, -28), ('walk', 10, -28), ('attack', 5, -28), ('attack', 8, -28), ('death', 9, -28), ('death', 20, -28)], 'red')
         + clips('troll', [('idle', 0, -28), ('walk', 0, -60), ('walk', 4, -60), ('throw', 5, -28), ('throw', 7, -28), ('throw', 10, -28), ('death', 21, -28)], 'red') + clips('rebel-brute', [('attack', 4, -28), ('attack', 6, -28), ('walk', 7, -28)], 'red') + clips('dread-captain', [('attack2', 5, -28), ('attack2', 8, -28)], 'red') + clips('night-lord', [('attack', 4, -28), ('attack', 6, -28)], 'red'), cols=7, cell=(3.0, 3.3), px=76, lift=.26)
+    BI, KE, CA = P('biomes'), P('keep'), P('camp')
+    from check import TREES
+    tr = [k for k in BI if k.startswith(TREES)]; pl = [k for k in BI if k not in tr]; G = dict(snow=(214, 222, 232), ice=(214, 222, 232), ash=(84, 80, 82), basalt=(84, 80, 82), keep=(110, 104, 106))
+    J['biome-trees'] = dict(items=items(tr, None), cols=5, cell=(5.8, 8.6), px=62, lift=.32); J['biome-trees-back'] = dict(J['biome-trees'], items=items(tr, None, turn=150))
+    J['biome-plants'] = dict(items=items(pl, None), cols=6, cell=(4.4, 5.4), px=70, lift=.24); J['biome-plants-back'] = dict(J['biome-plants'], items=items(pl, None, turn=150))
+    J['cold'] = dict(items=items([k for k in BI if k.startswith(('snow', 'ice'))], None), cols=3, cell=(5.4, 7.8), px=90, lift=.32, ground=(200, 210, 222)); J['ash'] = dict(items=items([k for k in BI if k.startswith(('ash', 'basalt'))], None), cols=5, cell=(5.0, 7.0), px=76, lift=.30, ground=(84, 80, 80))
+    J['keep'] = dict(items=items([k for k in KE if k not in ('keep-hall', 'keep-gate')], None, turn=-24), cols=3, cell=(6.0, 8.4), px=84, lift=.28, ground=(124, 112, 96)); J['keep-back'] = dict(J['keep'], items=items([k for k in KE if k not in ('keep-hall', 'keep-gate')], None, turn=152))
+    J['keep-big'] = dict(items=[dict(id=i, clip=None, turn=t) for i in ('keep-hall', 'keep-gate') for t in (-24, 152)], cols=2, cell=(18, 20), px=52, lift=.24, ground=(124, 112, 96))
+    J['camp'] = dict(items=items(CA, None) + items(CA, None, turn=150), cols=5, cell=(5.0, 5.0), px=70, lift=.24)
+    J['biomes-game'] = dict(items=items(BI, None), cols=12, cell=(6.0, 8.0), px=22, lift=.3, pitch=50); J['keep-game'] = dict(items=items(KE + CA, None), cols=5, cell=(17, 17), px=22, lift=.2, pitch=50, ground=(124, 112, 96))
+    # a corner of the fortress put together, as the game would place it
+    W = [('keep-gate', 0, 0, 0)] + [('keep-wall', s * (6 + 4 * k), 0, 0) for s in (-1, 1) for k in (0, 1)] + [('keep-tower', s * 12, 0, 0) for s in (-1, 1)] + [('keep-wall', s * 12, 2 + 4 * k, 90 * s) for s in (-1, 1) for k in range(5)] + [('keep-tower', s * 12, 20, 0) for s in (-1, 1)] + [('keep-wall', -10 + 4 * k, 20, 180) for k in range(6)]
+    W += [('keep-hall', 0, 10.5, 0)] + [(i, s * x, y, 0) for s in (-1, 1) for i, x, y in (('keep-statue', 5.5, -2.5), ('keep-brazier', 3.8, -3.5), ('keep-banner', 8, -2.5), ('keep-spikes', 11, -3))] + [('emperors-guard', s * (1 + k), -4 - k, 0) for s in (-1, 1) for k in range(3)] + [('swordsman', -3 + k, -9, 180) for k in range(7)]
+    J['keep-built'] = dict(items=[dict(id=i, clip='idle', frame=0, turn=t, at=(x, y), label=' ', team='red' if 'emperor' in i else 'blue') for i, x, y, t in W], cols=99, cell=(0, 0), width=1500, height=1250, px=32, pitch=48, ground=(124, 112, 96))
     return J
 
 def run(js):

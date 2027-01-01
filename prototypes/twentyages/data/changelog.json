@@ -2,6 +2,19 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2026-12-31-random-lands",
+   "date": "2026-12-31",
+   "title": "Random lands",
+   "items": [
+    "A new map choice: Random land. Every match can have a land nobody has seen before, with many base spots, winding paths between them, and cliffs, woods and water all around.",
+    "Seven shapes: Heartland, Highlands, Riverlands, Inland Sea, Two Shores, Isles and Open Plains. Small, medium (as large as the original) or large.",
+    "Eight climates, or several on one land: snow, autumn woods, greenwood, marsh, jungle, savanna, desert and ashlands, each with its own trees, rocks and ground.",
+    "The Emperor’s fortress stands somewhere else each time: small, medium (guards like the original) or large. Or play without him, on The First Land too. Rivals then fight until the last one stands.",
+    "You see the land before you start. Its number makes the same land again, so you can share a good one.",
+    "On random lands each empire starts at its own base spot: friends side by side, rivals far apart."
+   ]
+  },
+  {
    "id": "2026-12-31-editions",
    "date": "2026-12-31",
    "title": "Classic, Enhanced and your own rules",

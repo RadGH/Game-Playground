@@ -51,7 +51,7 @@ No skinning weights. Every vertex belongs to exactly one bone, so the game can d
 Several ids may share a model through `{ "same": "<id>", "tint": [r,g,b], "scale": 1.2 }` when they are tiers of one creature.
 
 ### Notes for the game's loader
-- **Rebuild:** `python tools/art/build.py` (about 6 minutes), or `--only <pack>` for one pack. Preview sheets: `python tools/art/sheets.py <names>`. Both take turns
+- **Rebuild:** `python tools/art/build.py` (about 6 minutes), or `--only <pack>` for one pack (add `check` to check just those packs). Preview sheets: `python tools/art/sheets.py <names>`. Both take turns
   with other heavy jobs through `tools/browser-guard.cjs`. If a texture tile moves, `--only` rebuilds every pack by itself.
 - **Sizes are final.** Models are made at the size they should appear. Do not also apply `scale` from units.json; only `scale` in the manifest counts, and
   **any** entry can have one (its own model or a shared one): dragons, beetles, tanks, robots and rebels use it so that one skeleton fits many sizes. `height` is before scaling;
@@ -63,6 +63,10 @@ Several ids may share a model through `{ "same": "<id>", "tint": [r,g,b], "scale
 - **rigs.json:** `offset` counts floats, not bytes. `hit: -1` = nothing lands in this clip. Walk clips have `stride`, the metres covered by one loop: play the walk at
   speed / stride so feet don't slide.
 - **rigs.bin:** a matrix can have scale 0 (hides a thrown stone or a loosed arrow) or stretch (the slime), so normalise normals after posing.
+- **New texture tiles** go at the end of `cells()` in atlas.py and into `SMALL`: then no older tile moves and no older pack is rebuilt. One half-size place is left.
+- **Team colour:** the packs `biomes`, `keep` and `camp` have none, so they look the same for every player.
+- **Ground:** `python tools/ground.py` paints `assets/ground/ground.webp` (the first 16 grounds); `python tools/ground.py 2` paints `ground-2.webp` + `ground-2.json` (16 more, same layout: 4 x 4 tiles of 512 px).
+  `ice-rock`, `red-rock`, `basalt`, `sand-rock` and `moss-rock` have level layers for cliffs: keep the picture's up direction pointing up the slope.
 - **Walls:** `wooden-wall`, `strong-wall`, `reinforced-wall`, `steel-wall` and `laser-wall` ids point to the `-straight` piece; the pieces are `<tier>-post`, `-straight`, `-gate-closed`, `-gate-open`.
 - **Building sites:** props `scaffold-2`, `scaffold-4`, `scaffold-8`, by building size.
 - **Things on the ground:** props `item-rock`, `item-wood`, `item-iron`, `item-herb`, `item-firestone`, `item-gem`, `item-chest`, `item-bag` (bag for anything else).
@@ -82,7 +86,13 @@ Several ids may share a model through `{ "same": "<id>", "tint": [r,g,b], "scale
    - Towns: theatre, church, tavern, marketplace, apartment, villa, mansion, fire department, steel town hall, better towers and walls, later soldiers, riders and guns. (`empire.py`, `power.py`)
    - Wild: 4 dragons, 3 beetles, stalkers, spider queen, 7 more sludge colours, guardians, wraiths, skeletons, troll chief, the Devil. (`wild.py`) The rebel line, 19 kinds. (`rebels.py`)
    - Modern to future: tanks, guns, vehicles, aircraft, soldiers, robots, towers, coils, laser walls, factories. (`modern.py`)
-4. **No model on purpose:** `spawner`, `hero-start` and the `helper-*` ids are invisible helpers.
+4. **Done, random maps** (all props, no skeleton; scripts `biomes.py` and `keep.py`; limits in `check.py`):
+   - Pack `biomes`. Snow: `snow-pine-1/2`, `snow-tree`, `snow-rock-1/2`, `ice-crystal`. Autumn: `maple-1/2`, `fallen-log`. Desert: `cactus-1/2`, `palm-1/2`, `dry-bush`, `sand-rock-1/2`.
+     Savanna: `acacia-1/2`, `red-rock-1/2`, `termite-mound`. Marsh: `willow`, `mangrove`, `reeds`, `swamp-stump`. Jungle: `jungle-tree-1/2`, `banana-plant`, `fern`. Ashland: `ash-tree-1/2`, `basalt-1/2`, `ash-vent`.
+   - Pack `keep`, the Emperor's fortress: `keep-wall` (x = -2 to +2), `keep-gate` (x = -4 to +4, way through 5 m wide and 4 m high), `keep-tower` (covers wall ends and corners), `keep-hall`,
+     `keep-banner`, `keep-spikes` (x = -2 to +2, points lean to the front), `keep-brazier`, `keep-statue`. Fronts face -Y. The sheet `keep-built` shows a whole fortress put together.
+   - Pack `camp`, the refugee camp: `camp-tent-1/2`, `camp-well`, `camp-cart`, `camp-fence` (x = -2 to +2).
+5. **No model on purpose:** `spawner`, `hero-start` and the `helper-*` ids are invisible helpers.
 
 ## Checks before a batch is done
 - `tools/art/check.py`: budgets, one bone per vertex, footprints, feet on the ground, every manifest id exists in `data/units.json` (or is listed as a prop), pieces

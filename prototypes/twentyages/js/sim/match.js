@@ -1,7 +1,7 @@
 // A running match and what each seat gets to know about it. Used by the worker (alone) and by the server (together).
 import { World } from './world.js';
 import { Vision } from './vision.js';
-import { pack, squeeze, STEP } from '../net/pack.js';
+import { pack, squeeze, stepOf } from '../net/pack.js';
 import * as R from './rules.js';
 import { CLASSES, xpFor } from './hero-data.js';
 const GLOBAL = new Set(['over', 'grace', 'fell', 'age', 'launch']);
@@ -25,7 +25,7 @@ export class Match {
   heroState(p) { const W = this.w, h = p.h, u = W.heroOf(p), T = W.time, keys = [...Object.keys(CLASSES[h.cls].spells), 'arrows', 'rain', 'spray', 'shield'], q = h.quest; return { out: p.out, kills: p.kills, lost: p.lost, tp: h.tp, h: { cls: h.cls, type: h.type, lv: h.level, xp: h.xp, need: [xpFor(h.level), xpFor(h.level + 1)], pts: h.points, sk: h.skills, st: u?.stats ?? h.stats, lives: h.lives, bag: h.bag, unit: h.unit, band: W.bandSize(p), orbs: h.orbs?.n ?? 0, payer: h.payer, on: h.on, camp: u?.camp > T ? +(u.camp - T).toFixed(0) : 0, safe: u?.safeTill > T ? Math.ceil(u.safeTill - T) : 0, cd: Object.fromEntries(keys.filter(k => h.cd[k] > T).map(k => [k, Math.ceil(h.cd[k] - T)])), sp: Object.fromEntries(keys.map(k => [k, W.spell(p, k)]).filter(e => e[1]).map(([k, s]) => [k, [+(+s.v).toFixed(2), s.cost, s.cd, s.i]])), make: W.recipes(p), shop: u ? W.shopNear(u)?.type : undefined, at: u ? W.placesNear(u) : [], quest: q && { kind: q.kind, type: q.type, x: q.x, y: q.y, item: q.item, got: q.got } } }; }
   // One frame for one seat (bytes). `events` are this tick's events.
   frame(s, events) {
-    const W = this.w, g = W.grid, p = s.slot, out = { n: W.tickN }, rows = [], now = new Set(), add = []; if (s.first) { out.hello = { slot: p, time: W.time, grace: W.grace, difficulty: W.difficulty, pvp: !!W.options.pvp, edition: W.options.edition ?? 'classic', knobs: W.options.knobs ?? {} }; s.first = false; }
+    const W = this.w, g = W.grid, p = s.slot, STEP = stepOf(W.map), out = { n: W.tickN }, rows = [], now = new Set(), add = []; if (s.first) { out.hello = { slot: p, time: W.time, grace: W.grace, difficulty: W.difficulty, pvp: !!W.options.pvp, edition: W.options.edition ?? 'classic', knobs: W.options.knobs ?? {}, calm: W.calm || undefined }; s.first = false; }
     for (const u of W.list) { if (u.dead || !this.v.sees(p, u)) continue; now.add(u.id); let k = s.known.get(u.id); const f = u.type + '|' + u.own + '|' + (u.level ?? '') + '|' + u.max + '|' + (u.site ? 1 : 0) + (u.giver ? 'q' : '') + (u.traits.unseen ? 'u' : ''); if (!k || k.f !== f) { add.push(this.face(u, p)); s.known.set(u.id, k = { f, r: '' }); }
       const row = [u.id, Math.max(0, Math.min(65535, Math.round((u.x - g.ox) / STEP))), Math.max(0, Math.min(65535, Math.round((u.y - g.oy) / STEP))), Math.round(((u.face % 6.28319 + 6.28319) % 6.28319) / 6.28319 * 255), Math.max(1, Math.min(255, Math.ceil(u.hp / u.max * 255))), this.doing(u), (u.stun > W.time ? 1 : 0) | (u.slow > W.time ? 2 : 0) | (u.burning ? 4 : 0) | (u.rank ? 8 : 0)], key = row.join(); if (key !== k.r) { k.r = key; rows.push(row); } }
     const stop = this.paused ? this.paused.why || '-' : ''; if (stop !== (s.stop ?? '')) { s.stop = stop; out.pause = stop; } if (add.length) out.add = add; const bye = []; for (const id of s.known.keys()) if (!now.has(id)) { bye.push(id); s.known.delete(id); } if (bye.length) out.bye = bye;

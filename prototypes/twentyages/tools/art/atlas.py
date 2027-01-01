@@ -584,6 +584,46 @@ def camo():
 def track():
     X, Y = grid(N, N); q = (X * 4) % 1; t = np.where(q < .62, 1.0 - .5 * np.abs(q - .30), .32); return shade(ramp(.5 + .3 * fbm(N, N, 6, 6, 268), ['#2c2b30', '#4a4950', '#6d6b72']), t * (1.0 + .25 * (np.abs(Y - .5) < .14)))
 
+def snowcell():
+    X, Y = grid(N, N); return shade(ramp(.25 + .6 * fbm(N, N, 3, 3, 271, 3) + .3 * (.5 - Y), ['#a9bfda', '#cfdeed', '#eaf2f8', '#ffffff']), 1.0)
+def strata():
+    """Layered stone in greys: uneven level bands, each with a lit top edge and a dark joint. A model gives it its colour."""
+    X, Y = grid(N, N); r = np.random.default_rng(272); y = Y + (fbm(N, N, 3, 2, 273) - .5) * .10; cuts = np.array([0, .13, .30, .41, .60, .74, .88, 1.01]); i = np.clip(np.searchsorted(cuts, y) - 1, 0, 6); f = (y - cuts[i]) / (cuts[i + 1] - cuts[i]); tone = np.array([.62, .30, .80, .45, .70, .25, .55])[i]
+    img = ramp(tone * .6 + .4 * fbm(N, N, 5, 12, 274), ['#77777a', '#a0a0a2', '#cacaca', '#f4f4f4']); cr = np.abs((X * 3 + tone * 5.3) % 1 - .5) > .475
+    return shade(img, 1.10 + .22 * (f < .22) - .42 * (f > .84) - .13 * cr - .14 * Y)
+def frond():
+    """One broad leaf: pale middle rib, slanting side ribs, darker rim. Foot at the bottom, tip at the top. Grey, coloured by the model."""
+    X, Y = grid(N, N); d = np.abs(X - .5) * 2; q = (Y * 6 + d * 1.5) % 1; img = ramp(.35 + .45 * (1 - Y) + .35 * (fbm(N, N, 4, 4, 275) - .5), ['#6f6f6f', '#a2a2a2', '#cfcfcf', '#f4f4f4'])
+    img = shade(img, 1.08 - .42 * np.clip(1 - q / .28, 0, 1) * (d > .12) - .22 * d ** 3); return np.where((d < .11)[..., None], hexc('#f6f6ee'), img)
+def cactus():
+    """Four ribs with pale spines on their crests."""
+    X, Y = grid(N, N); q = (X * 4) % 1; img = shade(ramp(.5 + .5 * np.cos((q - .5) * 2 * np.pi) * .8 + .3 * (fbm(N, N, 4, 4, 276) - .5), ['#1f4a2c', '#357040', '#5b9a50', '#9cc873']), 1.08 - .16 * Y)
+    def f(d):
+        for i in range(4):
+            for j in range(4): x, y = (i + .5) * N / 4, (j + .5 + .25 * (i % 2)) * N / 4; d.line([x - 7, y - 5, x + 7, y + 5], fill=(240, 232, 190), width=3); d.line([x - 7, y + 5, x + 7, y - 5], fill=(240, 232, 190), width=3)
+    return draw(img, f, .6)
+def charbark():
+    """Burnt bark, split by glowing cracks."""
+    X, Y = grid(N, N); img = bark(['#1c181b', '#2f292d', '#463e42', '#655b5d'], 277); k = np.abs(fbm(N, N, 4, 2, 278, 2) - .5); m = np.clip(1 - k / .030, 0, 1)[..., None]; h = np.clip(1 - k / .10, 0, 1)[..., None] * .55
+    img = img * (1 - h) + hexc('#c8340c') * h; return img * (1 - m) + hexc('#ffc04a') * m
+def strands():
+    """Long hanging leaves in greys, lit at the top."""
+    r = np.random.default_rng(279); cols = ['#4e4e4e', '#868686', '#bababa', '#f2f2f2']; im = pil(ramp(np.full((N, N), .12), cols)); d = ImageDraw.Draw(im)
+    for i in range(300):
+        q = i / 300; x, y = r.uniform(-4, N + 4), r.uniform(-20, N); c = ramp(np.array([np.clip(q * .6 + .30 - y / N * .25 + r.uniform(-.12, .2), 0, 1)]), cols)[0]; l = r.uniform(18, 34); w = r.uniform(3, 5.5); s = r.uniform(-5, 5)
+        d.polygon([(x, y), (x + w + s * .5, y + l * .45), (x + s, y + l), (x - w + s * .5, y + l * .45)], fill=tuple(int(v) for v in c))
+    return arr(im)
+def palmbark():
+    X, Y = grid(N, N); y = Y + .05 * np.cos(X * 2 * np.pi * 2); f = (y * 5) % 1; return shade(ramp(.75 - .5 * f + .35 * (fbm(N, N, 8, 5, 280) - .5), ['#5f4a34', '#8a6e4d', '#b3946a', '#d9bd90']), 1.06 - .45 * (f > .84) + .12 * (f < .18))
+def kbanner():
+    """The Emperor's banner: dark red, black rim, a spiked iron-gold crown over a burning eye (painted flat, because banners are twice as tall as wide)."""
+    X, Y = grid(N, N); img = cloth(['#3d0c10', '#5f1417', '#84201f', '#a5322b'], 281); rim = (np.minimum(X, 1 - X) < .075) | (Y > .93); img = np.where(rim[..., None], shade(cloth(['#151218', '#26212b', '#3a3340'], 282), 1.0), img)
+    def f(d):
+        g = (196, 138, 58); k = (34, 10, 14); P = lambda *q: [(.5 * N + (a - .5) * .80 * N, .47 * N + (b - .5) * .80 * N) for a, b in q]
+        for o, c in ((.03, k), (0, g)): d.polygon(P((.20 - o, .56 + o * .7), (.16 - o, .26 - o), (.33, .40 - o), (.40, .20 - o), (.50, .36 - o), (.60, .20 - o), (.67, .40 - o), (.84 + o, .26 - o), (.80 + o, .56 + o * .7)), fill=c)
+        d.polygon(P((.24, .71), (.50, .615), (.76, .71), (.50, .805)), fill=k); d.polygon(P((.29, .71), (.50, .635), (.71, .71), (.50, .785)), fill=(255, 150, 46)); d.polygon(P((.46, .71), (.50, .64), (.54, .71), (.50, .78)), fill=k)
+    return draw(img, f, .7)
+
 def cells():
     c = {}
     T = lambda name, *a, **k: c.__setitem__(name, team(*a, **k))
@@ -637,11 +677,14 @@ def cells():
     # buildings and props
     P('window', window(False)); P('windowlit', window(True)); P('door', door(['#55351c', '#7a4f2a', '#9d6d3d'], '#6a6d76')); P('doorstrong', door(['#3c2616', '#573822', '#74502f'], '#8c7a4a')); P('crate', crate()); P('staves', staves()); P('target', target()); P('book', book()); P('wheel', wheel()); P('chart', chart())
     P('rope', rope()); P('wood', arr(pil(np.rot90(shade(ramp(fbm(N, N, 3, 14, 250, 3), ['#6a4426', '#8c5e35', '#ad7a45', '#c99757']), 1.0))))); P('lens', window(False) * 0 + glow(['#2b6f86', '#58b2bd', '#aee7e0', '#ffffff'], 251, False)); P('void', base(['#15100d', '#211914'], 252)); P('canvas', cloth(['#b59c70', '#d3bd90', '#e9d9b1', '#f6ecce'], 253)); P('white', base(['#e8e4da', '#fbf8f0'], 254)); P('parch', base(['#cbb27e', '#e4d1a2', '#f2e6c3'], 255))
+    # random maps and the Emperor's keep. New half-size cells always go at the END: then no older tile moves and no older pack needs rebuilding.
+    P('leafgrey', leaves(['#565656', '#8a8a8a', '#bcbcbc', '#f4f4f4'], 270)); P('snow', snowcell()); P('strata', strata()); P('frond', frond()); P('cactus', cactus()); P('charbark', charbark()); P('strands', strands()); P('palmbark', palmbark()); P('k_banner', kbanner())
     return c
 
 # plain tiles that do not need 64 px; four of these fit in one cell. Keep the rest free for later ages.
 SMALL = '''p_red p_yellow p_blue p_white stem void white parch eye lens water glowgreen magic rope t_plain skin_l skin_t skin_d skin_dead skin_troll
-glowyellow horn maw lily redmetal bronze slimedark grass canvas sandrock cap rings c_grey book leaf_teal chart track c_rag chitin chitin2 f_moss'''.split()
+glowyellow horn maw lily redmetal bronze slimedark grass canvas sandrock cap rings c_grey book leaf_teal chart track c_rag chitin chitin2 f_moss
+leafgrey snow strata frond cactus charbark strands palmbark k_banner'''.split()
 
 def main():
     W = SIZE * K

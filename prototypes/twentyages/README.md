@@ -3,14 +3,14 @@
 - **Status:** live prototype (2026-12-31). Empire and hero sides, title, rooms, saves, sound and menus are in; every visible unit and building has its own model.
 - **Play:** https://games.radgh.com/twentyages/ (`prototypes/twentyages/` on the dev server); rooms need `node server/main.mjs` (port 8760, `--cert <folder>` adds https on 8761).
 - **Next:** see `D:\playground\agent\heroes-remaster-checklist.md` (balance of the late ages, more polish on models and textures; publish with `tools/go-live.sh twentyages`, room server on 8762).
-- **Parked:** more maps (add to `js/sim/maps.js` + `data/maps/<id>.json`); controller.
+- **Parked:** more hand-made maps (add to `js/sim/maps.js` + `data/maps/<id>.json`); controller.
 
 A real-time strategy game for 1-12 players: lead an empire through twenty ages, or play one hero, against the Emperor's armies. A faithful remaster of a favourite custom map: rules and numbers come from it, all art, names and code are our own. Nothing is taken from Crownmarch.
 
 ## How it is built
 | Where | What |
 |---|---|
-| `js/sim/` | The rules in plain JS, 10 ticks a second, seeded: `world` (units, fighting), `grid` + `lines` (walking, roads, walls), `building`, `economy`, `enemy`, `hero` + `hero-data`, `quests`, `pacts` (alliances, gifts, pay), `vision`, `match` (what each seat is told), `save`; `options` (editions + every match setting in one table), `maps` (the list of maps) |
+| `js/sim/` | The rules in plain JS, 10 ticks a second, seeded: `world` (units, fighting), `grid` + `lines` (walking, roads, walls), `building`, `economy`, `enemy`, `hero` + `hero-data`, `quests`, `pacts` (alliances, gifts, pay), `vision`, `match` (what each seat is told), `save`; `options` (editions + every match setting in one table), `maps` (the list of maps), `land` (random lands from a seed, see docs/RANDOM-MAPS.md) |
 | `js/net/` | `worker` runs a solo match, `room` is the lobby (same code on page and server), `online` the page's connection, `saves` the solo save, `pack` the frame format |
 | `js/play/` | `front` (title, room), `game` (input), `hud`, `hero-hud`, `players`, `draw`, `spells` (effects), `sound`, `menu` |
 | `js/render/` | `scene`, `ground`, `models` (instanced, rigid bones from `rigs.bin`) |

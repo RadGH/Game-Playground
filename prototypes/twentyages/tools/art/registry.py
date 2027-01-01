@@ -1,5 +1,5 @@
 """Which model goes in which pack. A dict instead of a function means: draw another model, tinted and scaled."""
-import people as P, creatures as C, buildings as D, nature as N, heroes as H, places as L, power as W, fortress as F, empire as E, wild as Y, rebels as Z, modern as O
+import people as P, creatures as C, buildings as D, nature as N, heroes as H, places as L, power as W, fortress as F, empire as E, wild as Y, rebels as Z, modern as O, biomes as B, keep as K
 PACKS = {
     'people': {
         'worker': P.worker, 'club-fighter': P.club_fighter, 'improved-club-fighter': P.improved_club, 'stone-club-fighter': P.stone_club, 'mace-fighter': P.mace_fighter, 'stone-thrower': P.stone_thrower, 'spear-thrower': P.spear_thrower,
@@ -32,7 +32,9 @@ PACKS = {
     'civic': dict(E.CIVIC, **{'hut-site': {'same': 'foundation'}, 'camp-campfire': {'same': 'campfire'}}), 'soldiers': E.SOLDIERS, 'walls2': E.WALLS2,
     'wild': Y.WILD, 'rebels': Z.REBELS,
     'modern': O.MODERN, 'troops': O.TROOPS, 'defence': O.DEFENCE, 'plants': O.PLANTS,
+    # random maps: other climates, the Emperor's fortress, the refugee camp
+    'biomes': B.BIOMES, 'keep': K.KEEP, 'camp': B.CAMP,
 }
 SCALE = {**Y.SCALE, **Z.SCALE, **O.SCALE}                                 # drawn bigger or smaller than modelled
 # ids that are not in data/units.json
-PROPS = set(PACKS['nature']) | set(PACKS['items']) | {k for k in {**PACKS['walls'], **PACKS['walls2'], **PACKS['defence']} if '-wall-' in k} | {'scaffold-2', 'scaffold-4', 'scaffold-8'}
+PROPS = set(PACKS['nature']) | set(PACKS['items']) | set(PACKS['biomes']) | set(PACKS['keep']) | set(PACKS['camp']) | {k for k in {**PACKS['walls'], **PACKS['walls2'], **PACKS['defence']} if '-wall-' in k} | {'scaffold-2', 'scaffold-4', 'scaffold-8'}

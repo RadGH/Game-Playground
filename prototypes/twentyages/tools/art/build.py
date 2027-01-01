@@ -1,7 +1,7 @@
 """Rebuilds the art. python tools/art/build.py            everything: texture, skeletons, every pack, checks
                    python tools/art/build.py --only people one pack (or: atlas, rigs, check); several names are fine
 Blender runs through the PC's one-heavy-job lock (tools/browser-guard.cjs), so it waits its turn."""
-import os, subprocess, sys
+import json, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); GUARD = os.path.normpath(os.path.join(HERE, '../../../../tools/browser-guard.cjs'))
 BLENDER = os.environ.get('BLENDER', r'D:\Blender 5.2\blender.exe'); NODE = os.environ.get('NODE22', r'C:\Users\Radle\AppData\Local\nvm\v22.24.0\node.exe')
 
@@ -16,10 +16,12 @@ def main():
     only = sys.argv[sys.argv.index('--only') + 1:] if '--only' in sys.argv else None
     if not only or 'atlas' in only:
         L = os.path.join(HERE, 'atlas-layout.json'); old = open(L).read() if os.path.exists(L) else ''; py('atlas.py')
-        if only and open(L).read() != old: print('the places in the texture moved, so every pack is rebuilt'); only = None
+        new = json.load(open(L)); was = json.loads(old) if old else {}
+        # tiles added in free places move nothing, so the packs that are there stay good
+        if only and any(new[g].get(k) != v for g in ('strips', 'cells') for k, v in was.get(g, {'': 0}).items()): print('the places in the texture moved, so every pack is rebuilt'); only = None
     if not only or 'rigs' in only: py('rigs.py')
     import registry
     packs = [p for p in registry.PACKS if not only or p in only]
     if packs: blender('pack.py', *packs)
-    if not only or 'check' in only: return subprocess.run([sys.executable, '-B', os.path.join(HERE, 'check.py')]).returncode
+    if not only or 'check' in only: return subprocess.run([sys.executable, '-B', os.path.join(HERE, 'check.py')] + (packs if only else [])).returncode
 if __name__ == '__main__': sys.exit(main())

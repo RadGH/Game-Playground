@@ -24,7 +24,11 @@ def load(path):
 HEROES = {'warrior', 'dread-captain', 'night-lord', 'ranger', 'necromancer', 'monk', 'hero-cleric', 'wizard', 'trader'}; HALLS = {'wooden-town-hall', 'stone-town-hall', 'hideout', 'obelisk-of-power'}
 BIG = {'troll', 'troll-berserker', 'troll-warlord', 'rebel-brute', 'young-spider', 'spider', 'stalker', 'sludge-minion'}
 FLIERS = ('copter', 'jet', 'airship')                              # the game lifts these, so they need not touch the ground
+TREES = ('snow-pine', 'snow-tree', 'maple', 'palm', 'acacia', 'willow', 'mangrove', 'jungle-tree', 'ash-tree')
 def budget(id, pack):
+    if pack == 'biomes': return 300 if id.startswith(TREES) else 150
+    if pack == 'keep': return {'keep-hall': 2500, 'keep-gate': 900, 'keep-tower': 500, 'keep-wall': 300}.get(id, 400)
+    if pack == 'camp': return 400
     if id in HEROES or id in ('catapult', 'settler-wagon', 'cargo-wagon'): return 1500
     if id in ('horseman', 'mercenary-night-rider') or id in BIG: return 1200
     if pack in ('people', 'enemies', 'heroes', 'mercenaries', 'town'): return 900
@@ -79,7 +83,9 @@ def main():
                 if n not in ('machine', 'fieldgun', 'wagon', 'tank', 'copter', 'airship', 'jet'): ok(jump < step * 1.6 + .02, f'{n}/{cn}: the loop jumps ({jump:.2f} against {step:.2f})')
     ok(end == len(data), f'rigs.bin holds {len(data)} numbers, rigs.json says {end}')
     packs = {p: load(os.path.join(OUT, p + '.glb')) for p in registry.PACKS}; tot = 0
+    only = set(sys.argv[1:])                                       # python tools/art/check.py keep camp   looks at the models of those packs alone
     for id, e in man.items():
+        if only and e.get('pack') not in only: continue
         if 'same' in e: ok(e['same'] in man and 'node' in man[e['same']], f'{id}: points at {e["same"]}, which has no model'); continue
         m = packs[e['pack']].get(e['node'])
         if not ok(m is not None, f'{id}: no node in {e["pack"]}.glb'): continue
@@ -109,6 +115,11 @@ def main():
         for p in ('post', 'straight', 'gate-closed', 'gate-open'):
             P = packs['walls' if t in ('wooden', 'strong') else 'defence' if t == 'laser' else 'walls2'][f'{t}-wall-{p}']['attrs']['POSITION']; P = P[P[:, 1] < 2.0]
             for ax in ((0, 2) if p == 'post' else (0,)): ok(abs(P[:, ax].min() + 1) < .03 and abs(P[:, ax].max() - 1) < .03, f'{t}-wall-{p}: gap at the cell edge ({P[:, ax].min():.2f} to {P[:, ax].max():.2f})')
+    # pieces of the fortress and the camp fence that join end to end, and the way through the gate (5 m wide, 4 m high)
+    for p, id, x in (('keep', 'keep-wall', 2), ('keep', 'keep-gate', 4), ('keep', 'keep-spikes', 2), ('camp', 'camp-fence', 2)):
+        P = packs[p][id]['attrs']['POSITION']; ok(abs(P[:, 0].min() + x) < .03 and abs(P[:, 0].max() - x) < .03, f'{id}: runs from {P[:, 0].min():.2f} to {P[:, 0].max():.2f}, should be {-x} to {x}')
+    G = packs['keep']['keep-gate']; T = G['attrs']['POSITION'][G['idx'].reshape(-1, 3)]; ok(not ((T[:, :, 0].min(1) < 2.49) & (T[:, :, 0].max(1) > -2.49) & (T[:, :, 1].min(1) < 4.0)).any(), 'keep-gate: something stands in the way through')
+    P = packs['keep']['keep-hall']['attrs']['POSITION']; ok(np.abs(P[:, [0, 2]]).max() <= 7.0, f'keep-hall: reaches {np.abs(P[:, [0, 2]]).max():.2f} m, limit 7')
     made = sum('node' in e for e in man.values()); print(f'{len(man)} ids ({made} models, {len(man) - made} shared), {tot} triangles in all, {len(rigs)} skeletons'); [print('  note:', n) for n in notes]
     if bad: print(f'{len(bad)} PROBLEMS'); [print('  -', b) for b in bad]; return 1
     print('check: all good'); return 0

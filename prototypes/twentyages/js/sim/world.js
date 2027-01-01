@@ -9,13 +9,14 @@ import { quests } from './quests.js';
 import { pacts } from './pacts.js';
 import { powers, BOOM } from './powers.js';
 export const REBELS = 12, EMPEROR = 13, WILD = 14, NEUTRAL = 15, ENEMY = new Set([REBELS, EMPEROR, WILD]);
-const HB = 256, HW = 96;                                               // boxes used to look up who is near
+const HB = 256, boxes = map => Math.ceil((map.w - 1) / 2);               // boxes used to look up who is near: 96 x 96 on the original's land
+export const emptyBoxes = map => Array.from({ length: boxes(map) ** 2 }, () => []);
 
 const PAIRS = [], FINDS = 50;                                                // ways looked up in one tick; a big crowd given one order sets off over a few ticks
 export class World {
   constructor({ map, units, heroes, players, difficulty = 2, seed = 1, options = {} }) {
     if (heroes) useHeroData(heroes);
-    this.rule = rulesOf(options); this.D = tuneUnits(units, this.rule); this.map = map; this.grid = new Grid(map); this.time = 0; this.tickN = 0; this.seed = seed >>> 0 || 1; this.nextId = 1; this.units = new Map(); this.list = []; this.hash = Array.from({ length: HW * HW }, () => []); this.shots = []; this.events = []; this.later = [];
+    this.rule = rulesOf(options); this.D = tuneUnits(units, this.rule); this.map = map; this.grid = new Grid(map); this.time = 0; this.tickN = 0; this.seed = seed >>> 0 || 1; this.nextId = 1; this.units = new Map(); this.list = []; this.hw = boxes(map); this.hash = emptyBoxes(map); this.shots = []; this.events = []; this.later = [];
     this.diff = R.DIFFICULTY[difficulty]; this.difficulty = difficulty; this.options = options; this.over = null; this.grace = options.grace ?? Math.max(.1, this.rule.peace * 60);
     this.trees = map.trees.map((t, i) => ({ i, x: t[0], y: t[1] })); this.treeBox = new Map(); for (const t of this.trees) { const k = (Math.floor((t.x - map.origin[0]) / 512)) + ',' + (Math.floor((t.y - map.origin[1]) / 512)); (this.treeBox.get(k) ?? this.treeBox.set(k, []).get(k)).push(t); }
     this.players = Array.from({ length: 16 }, (_, i) => ({ id: i, active: false, computer: i >= 12 })); this.ally = Array.from({ length: 16 }, (_, a) => Array.from({ length: 16 }, (_, b) => a === b || (ENEMY.has(a) && ENEMY.has(b)) || (!options.pvp && a < 12 && b < 12)));
@@ -31,7 +32,8 @@ export class World {
 
   join({ slot, name, role = 'empire', profile = 'collector', hero = null, heroType = null }) {
     const p = Object.assign(this.players[slot], { active: true, name, role, profile, heroClass: hero, heroType, gold: this.rule.gold, wood: this.rule.wood, food: this.rule.food, happiness: R.START.happiness, tax: R.START.tax, rations: R.START.rations, age: this.rule.age, citizens: 0, work: { industry: 0, trade: 0, science: 0, relax: 100 }, income: 0, woodIncome: 0, farms: 0, powerNeed: 0, powerMade: 0, powerOut: false, research: Object.fromEntries(Object.keys(R.RESEARCH).map(k => [k, 0])), project: null, offered: null, pop: 0, started: false, out: false, starving: false, kills: 0, lost: 0, plans: [] });
-    if (role === 'empire') { const a = this.map.areas.start, n = this.players.filter(q => q.active && q.role === 'empire').length - 1; this.spawn('settler-wagon', slot, (a[0] + a[2]) / 2 + (n % 4 - 1.5) * 150, (a[1] + a[3]) / 2 + (Math.floor(n / 4) - 1) * 150); }
+    if (role === 'empire') { let a = this.map.areas.start, n = this.players.filter(q => q.active && q.role === 'empire').length - 1; const spots = this.map.starts?.[this.options.pvp ? 'apart' : 'team']; if (spots) { const [x, y] = spots[n % spots.length]; a = [x, y, x, y]; n = Math.floor(n / spots.length); }   // random lands: a base spot each
+      this.spawn('settler-wagon', slot, (a[0] + a[2]) / 2 + (n % 4 - 1.5) * 150, (a[1] + a[3]) / 2 + (Math.floor(n / 4) - 1) * 150); }
     else { this.anyHero = true; this.heroJoin(p); }
     return p;
   }
@@ -45,8 +47,8 @@ export class World {
     this.units.set(u.id, u); this.list.push(u); this.restat(u, true); u.hp = u.max * (extra.hpShare ?? 1); if (u.bld) u.r = d.cells * 16; else { u.r = Math.max(14, d.radius || 14); u.room = Math.max(u.r, R.roomOf(type)); }
     if (d.food && own < 12) this.players[own].pop += d.food; this.box(u).push(u); return u;
   }
-  box(u) { const g = this.grid, i = Math.max(0, Math.min(HW - 1, ((u.x - g.ox) / HB) | 0)), j = Math.max(0, Math.min(HW - 1, ((u.y - g.oy) / HB) | 0)); return this.hash[j * HW + i]; }
-  near(x, y, r, fn) { const g = this.grid, a = Math.max(0, ((x - r - 128 - g.ox) / HB) | 0), b = Math.min(HW - 1, ((x + r + 128 - g.ox) / HB) | 0), c = Math.max(0, ((y - r - 128 - g.oy) / HB) | 0), d = Math.min(HW - 1, ((y + r + 128 - g.oy) / HB) | 0); for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) for (const u of this.hash[j * HW + i]) if (!u.dead) { const dx = u.x - x, dy = u.y - y, q = r + u.r; if (dx * dx + dy * dy <= q * q) fn(u, Math.sqrt(dx * dx + dy * dy)); } }
+  box(u) { const g = this.grid, HW = this.hw, i = Math.max(0, Math.min(HW - 1, ((u.x - g.ox) / HB) | 0)), j = Math.max(0, Math.min(HW - 1, ((u.y - g.oy) / HB) | 0)); return this.hash[j * HW + i]; }
+  near(x, y, r, fn) { const g = this.grid, HW = this.hw, a = Math.max(0, ((x - r - 128 - g.ox) / HB) | 0), b = Math.min(HW - 1, ((x + r + 128 - g.ox) / HB) | 0), c = Math.max(0, ((y - r - 128 - g.oy) / HB) | 0), d = Math.min(HW - 1, ((y + r + 128 - g.oy) / HB) | 0); for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) for (const u of this.hash[j * HW + i]) if (!u.dead) { const dx = u.x - x, dy = u.y - y, q = r + u.r; if (dx * dx + dy * dy <= q * q) fn(u, Math.sqrt(dx * dx + dy * dy)); } }
   // Current numbers from the base stats, the owner's research, profile and the unit's rank
   restat(u, fresh = false) {
     const d = u.d, p = this.players[u.own], w = d.weapon, res = p.research; let hp = d.hp, arm = d.armor, dice = w?.dice ?? 0, dmg = 0, rate = 0, speed = d.speed, range = w?.range ?? 0, regen = d.regen, share = 0, mana = d.mana ?? 0;
@@ -147,7 +149,7 @@ export class World {
   healStep(u) { const [n, r, , cost] = u.traits.heal; if (u.cd > 0 || (u.maxMana && u.mana < cost)) return false; let best = null, low = .999; this.near(u.x, u.y, r, t => { if (!t.bld && t !== u && this.ally[u.own][t.own] && !/tank|cannon|catapult/.test(t.type) && t.hp / t.max < low) { low = t.hp / t.max; best = t; } }); if (!best) return false; u.cd = 1; u.mana -= cost; best.hp = Math.min(best.max, best.hp + n); this.emit('heal', { id: u.id, on: best.id }); return true; }
 
   apart() { // whoever still overlaps is eased apart, a few rounds a tick; someone in a fight gives less ground
-    const g = this.grid, P = PAIRS; let n = 0; for (const u of this.list) { // who stands close to whom, once a tick; the wider of the two looks after the pair
+    const g = this.grid, HW = this.hw, P = PAIRS; let n = 0; for (const u of this.list) { // who stands close to whom, once a tick; the wider of the two looks after the pair
       if (u.dead || u.bld) continue; const r = u.room * 2 + 24, x0 = Math.max(0, ((u.x - r - 32 - g.ox) / HB) | 0), x1 = Math.min(HW - 1, ((u.x + r + 32 - g.ox) / HB) | 0), y0 = Math.max(0, ((u.y - r - 32 - g.oy) / HB) | 0), y1 = Math.min(HW - 1, ((u.y + r + 32 - g.oy) / HB) | 0);
       for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) { const box = this.hash[j * HW + i]; for (let k = 0; k < box.length; k++) { const o = box[k]; if (o === u || o.bld || o.dead || o.room > u.room || (o.room === u.room && o.id < u.id) || !o.fly !== !u.fly) continue; const dx = u.x - o.x, dy = u.y - o.y, q = (u.room + o.room) * .97 + 24; if (dx * dx + dy * dy < q * q) { P[n++] = u; P[n++] = o; } } }
     }

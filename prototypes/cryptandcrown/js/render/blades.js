@@ -1,7 +1,7 @@
 // What weapons leave in the air: steel arcs at the true reach of a blow, rings of dust from a roar, and thrown axes (the thrower's own axe, spinning).
 // All arcs are one draw call; they are laid over the picture, not added to it, so a whirl never turns into a white blob.
 import * as THREE from 'three';
-const MAX = 48, SEG = 36;
+const MAX = 96, SEG = 36;
 export class Blades {
   constructor(scene) {
     this.list = []; this.axes = []; this.flung = []; this.fallen = []; this.cut = new Map(); this.scene = scene; const g = this.geo = new THREE.InstancedBufferGeometry(), P = new Float32Array((SEG + 1) * 6), I = []; for (let i = 0; i <= SEG; i++) for (let s = 0; s < 2; s++) P.set([i / SEG, s, 0], (i * 2 + s) * 3); for (let i = 0; i < SEG; i++) I.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setIndex(I);

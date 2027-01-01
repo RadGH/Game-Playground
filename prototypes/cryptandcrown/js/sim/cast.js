@@ -18,7 +18,7 @@ export const cast = {
   // ---- things that fly
   shot(s) { s.id = this.ids++; s.hit = new Set(); this.shots.push(s); this.emit('shot', s.x, s.y, { id: s.id, vx: +s.vx.toFixed(2), vy: +s.vy.toFixed(2), l: s.look, r: +s.r.toFixed(2), o: s.o, left: +s.left.toFixed(1) }); return s; },
   bolt(u, n, a, mult = 1, from = u, x = {}) { return this.shot({ x: from.x + Math.cos(a) * .7, y: from.y + Math.sin(a) * .7, vx: Math.cos(a) * n.speed, vy: Math.sin(a) * n.speed, r: n.r, team: 0, u, n, mult, left: n.range, pierce: n.pierce, look: n.id + (n.flags.turn ? '-' + n.flags.turn : ''), o: u.id, ...x }); },
-  do_bolt(u, n, at, a, o) { const c = n.proj, gap = Math.min(.2, 1.1 / c); if (n.flags.shotFan && !o?.echo && (u.shotN = (u.shotN ?? 0) + 1) % n.flags.shotFan === 0) this.freeCast(u, 'volley', at, .8); for (let i = 0; i < c; i++) this.bolt(u, n, n.flags.ringShot ? a + i * TAU / c : a + (i - (c - 1) / 2) * gap); },
+  do_bolt(u, n, at, a, o) { const c = n.proj, gap = Math.min(.2, 1.1 / c); if (n.flags.shotFan && !o?.echo && (u.shotN = (u.shotN ?? 0) + 1) % n.flags.shotFan === 0) this.freeCast(u, 'volley', at, .8); for (let i = 0; i < c; i++) this.bolt(u, n, n.flags.ringShot ? a + i * TAU / c : a + (i - (c - 1) / 2) * (n.id === 'palm' ? .42 : gap)); },
   shotTick() {
     for (const s of this.shots) {
       if (s.dead) continue; const k = s.slow ? .35 : 1, dx = s.vx * DT * k, dy = s.vy * DT * k, steps = Math.ceil(hyp(dx, dy) / .6) || 1; for (let i = 0; i < steps && !s.dead; i++) { s.x += dx / steps; s.y += dy / steps; s.left -= hyp(dx, dy) / steps; if (!this.grid.at(s.x, s.y)) { this.shotEnd(s, true); break; } if (s.orb) continue;

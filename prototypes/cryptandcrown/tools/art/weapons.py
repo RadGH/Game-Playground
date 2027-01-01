@@ -46,6 +46,26 @@ def s3(b):
         for s in (-1, 1):
             with m.metal(): m.tube([(0, 0, s * .76), (0, 0, s * .78), (0, 0, s * .92), (0, 0, s * .945)], [.0245, .029, .029, .018], 'steel', 9, (1, 1), col=lin('#8f95a3')); [m.ring((0, 0, s * z), .027, .0055, 'copper', 10, 4, rep=(1, .2)) for z in (.775, .85, .915)]
     return m
+@arm_('walking-pole', two=True, tier=1, name='Walking Pole')
+def s4(b):
+    m = piece('walking-pole')
+    with held(m, 'R'):
+        pole(m, -.84, .86, .0195, col=ink('wood', '#a07c50'), knots=1.5, bend=.010); grip(m, -.12, .12, .0225, 'strap', ink('leather', '#6a4a34'))
+        for z in (-.78, .66, .76): m.tube([(0, 0, z), (0, 0, z + .055)], .0225, 'strap', 9, (1, .6), col=ink('leather', '#c8b48c'))
+        m.tube([(.020, 0, .70), (.040, -.014, .62), (.036, -.016, .50)], [(.012, .003), (.016, .003), (.004, .002)], 'strap', 5, (.4, .8), soft=5, col=ink('leather', '#b0482c'))
+    return m
+@arm_('peak-staff', two=True, tier=5, name='Staff of the Nine Winds')
+def s5(b):
+    m = piece('peak-staff')
+    with held(m, 'R'):
+        pole(m, -.86, .86, .0200, col=ink('wood', '#4a2030'), knots=.2); grip(m, -.14, .14, .0232, 'strap', ink('leather', '#d8a040'))
+        for s in (-1, 1):
+            with m.metal():
+                m.tube([(0, 0, s * .60), (0, 0, s * .64), (0, 0, s * .90), (0, 0, s * .93), (0, 0, s * .955)], [.0235, .030, .027, .036, .014], 'gold', 10, (1, 1.4)); [m.ring((0, 0, s * z), .031, .0065, 'gold', 12, 5, rep=(1, .2)) for z in (.645, .77, .895)]
+                [horn(m, [(q * .022, 0, s * .90), (q * .062, 0, s * .915), (q * .078, 0, s * .975), (q * .046, 0, s * 1.03)], .012, .003, 'gold', soft=8, n=7) for q in (-1, 1)]
+            m.ball((0, 0, s * .985), .033, 'dot-warm', 10, 7, rep=(1, 1))
+            for q in (-1, 1): m.ribbon([(q * .0305, 0, s * .67), (q * .0300, .010, s * .705), (q * .0295, -.006, s * .745)], .008, .002, 'glow', (q, 0, 0), col=lin('#ffc46a'))
+    return m
 # ---------------------------------------------------------------- wands
 @arm_('twig-wand', tier=1, name='Hedge Wand')
 def n1(b):

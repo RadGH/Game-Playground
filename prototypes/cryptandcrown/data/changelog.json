@@ -2,6 +2,17 @@
  "game": "Crypt and Crown",
  "entries": [
   {
+   "id": "2027-01-01-monk",
+   "date": "2027-01-01",
+   "title": "The Monk",
+   "items": [
+    "A seventh hero: Joren Lask, the Monk, with a long staff and a good kick. Every strike that hits gives a breath, and you see them circle round him",
+    "Spend your breath on Seven Palms, one blow for each, or on Calm, which heals you and your friends",
+    "Set a bronze bell down in the middle of them: it sounds whenever you strike near it, and everybody in its ring feels it",
+    "Three long staffs, two new legendary ones, and seven new twists for the Monk's skills"
+   ]
+  },
+  {
    "id": "2027-01-01-rogue",
    "date": "2027-01-01",
    "title": "The Rogue",

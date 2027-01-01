@@ -38,6 +38,8 @@
 "antler-staff": {"pack": "heroes", "rig": "champion", "node": "antler-staff", "tris": 849, "height": 1.01, "slot": "main", "hides": [], "name": "Antler Staff", "twoHanded": true},
 "dawnhold-staff": {"pack": "heroes", "rig": "champion", "node": "dawnhold-staff", "tris": 849, "height": 0.99, "slot": "main", "hides": [], "name": "Sceptre-staff of Dawnhold", "twoHanded": true, "tier": 5},
 "ironshod-staff": {"pack": "heroes", "rig": "champion", "node": "ironshod-staff", "tris": 850, "height": 0.96, "slot": "main", "hides": [], "name": "Ironshod Quarterstaff", "twoHanded": true},
+"walking-pole": {"pack": "heroes", "rig": "champion", "node": "walking-pole", "tris": 492, "height": 0.96, "slot": "main", "hides": [], "name": "Walking Pole", "twoHanded": true, "tier": 1},
+"peak-staff": {"pack": "heroes", "rig": "champion", "node": "peak-staff", "tris": 850, "height": 0.96, "slot": "main", "hides": [], "name": "Staff of the Nine Winds", "twoHanded": true, "tier": 5},
 "twig-wand": {"pack": "heroes", "rig": "champion", "node": "twig-wand", "tris": 473, "height": 0.95, "slot": "main", "hides": [], "name": "Hedge Wand", "tier": 1},
 "bone-wand": {"pack": "heroes", "rig": "champion", "node": "bone-wand", "tris": 850, "height": 0.98, "slot": "main", "hides": [], "name": "Whisperbone Wand", "tier": 3},
 "star-wand": {"pack": "heroes", "rig": "champion", "node": "star-wand", "tris": 678, "height": 0.96, "slot": "main", "hides": [], "name": "Wand of the First Star", "tier": 5},

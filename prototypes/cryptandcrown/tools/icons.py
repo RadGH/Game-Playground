@@ -10,6 +10,7 @@ M = {
  'mace': 'holy-strike', 'shieldthrow': 'shield-bash', 'hallow': 'consecrate', 'mend': 'heal', 'charge': 'holy-charge', 'hammer': 'divine-hammer', 'valor': 'battle-hymn', 'steady': 'magic-ward', 'bulwark': 'stone-rampart', 'dawn': 'wrath-of-light',
  'shoot': 'scatter-shot', 'fan': 'multi-shot', 'trap': 'snare-trap', 'hawk': 'eagle-eye', 'hop': 'silent-leap', 'hail': 'volley', 'long': 'piercing-shot', 'powder': 'explosive-arrow', 'eye': 'omen-bolt', 'sky': 'arrow-rain',
  'cuts': 'hundred-cuts', 'knives': 'knife-fan', 'step': 'shadow-dash', 'vial': 'poison-bomb', 'vanish': 'smoke-bomb', 'dance': 'shadow-slash', 'coat': 'venom-slash', 'pop': 'venom-storm', 'twin': 'shadow-clones', 'night': 'knife-storm',
+ 'fists': 'hundred-fists', 'palm': 'wind-palm', 'kick': 'flying-kick', 'sweep': 'staff-sweep', 'seven': 'palm-strike', 'calm': 'mending-heart', 'open': 'battle-stance', 'bell': '%bell', 'still': 'stasis', 'winds': 'tornado',
  # stones, web, hired help
  'strength': 'berserk', 'flow': 'storm-eye', 'speed': 'wind-wing', 'vision': 'prophecy', 'volley': 'hunter-leap', 'burn': 'holy-fire', 'venom': 'venom-slash', 'crit': 'bullseye-target', 'call': 'rally-banner', 'light': 'healing-light', 'storm': 'thunderstorm', 'heart': 'stout-heart', 'gold': 'coin-swarm', 'heal': 'heal',
  # shrines, windows
@@ -17,9 +18,10 @@ M = {
 }
 S, N = 128, 10; names = list(M); rows = -(-len(names) // N); sheet = Image.new('RGB', (S * N, S * rows))
 def pic(p):
+    if p[0] == '%': return Image.open(f'tools/own-icons/{p[1:]}.png').convert('RGB').resize((S, S), Image.LANCZOS)
     if p[0] != '@': return Image.open(K + A + p + '.webp').convert('RGB').resize((S, S), Image.LANCZOS)
     b = Image.new('RGB', (S, S), (62, 44, 26)); g = Image.open(K + 'codex/' + p[1:] + '.webp').convert('RGBA').resize((S - 8, S - 8), Image.LANCZOS); b.paste(g, (4, 4), g); return b
-bad = [p for p in M.values() if p[0] != '@' and not os.path.exists(K + A + p + '.webp')]
+bad = [p for p in M.values() if p[0] not in '@%' and not os.path.exists(K + A + p + '.webp')]
 if bad: raise SystemExit('missing ' + ' '.join(bad))
 for i, n in enumerate(names): sheet.paste(pic(M[n]), (i % N * S, i // N * S))
 sheet.save('assets/icons.webp', quality=88, method=6)

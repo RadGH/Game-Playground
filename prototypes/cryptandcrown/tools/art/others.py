@@ -240,7 +240,7 @@ def lask(b):
     with m.on(R.torso):
         for s0, off in ((-1, .027), (1, .037)):
             S = side(s0, off); G = S; A = (lambda S: (lambda a, t: S(1 - np.asarray(a, float), t)))(S) if s0 < 0 else S; cloth(m, A, 'wool', 14, 9, o * (1 if s0 > 0 else .9), rep=(3, 3), edges=True); e = 0. if s0 > 0 else 1.; line(m, A, [(abs(e - .012), t) for t in np.linspace(0, 1 if s0 > 0 else .26, 11 if s0 > 0 else 4)], .034, 'scroll', ink('scroll', MAR), lift=.003)
-    coatskirt(m, b, 'linen', r_, r_ * .6, ('linen', r_ * .4), .30, (.252, .238), (0, 0), 8, .24, .008, nt=5, rep=(5, 3)); coatskirt(m, b, 'wool', o, d, ('wool', d * .6), .34, (.285, .268), (4, 26), 8, .30, .020, nt=6, rep=(5, 3), edge='scroll', ecol=ink('scroll', MAR), trim='scroll', tcol=ink('scroll', MAR), tw=.036)
+    coatskirt(m, b, 'linen', r_, r_ * .6, ('linen', r_ * .4), .30, (.252, .238), (0, 0), 8, .24, .008, nt=5, rep=(5, 3)); coatskirt(m, b, 'wool', o, d, ('wool', d * .6), .34, (.292, .276), (4, 26), 8, .28, .023, nt=6, rep=(5, 3), edge='scroll', ecol=ink('scroll', MAR), trim='scroll', tcol=ink('scroll', MAR), tw=.036)
     ts = SL[:-1]; arms(m, b, 'wool', o, ts, [.010, .014, .020, .024, .022, .022, .024, .028, .032, .040, .048], rep=(2, 3), lining=('wool', d), extra=[0] * 7 + [.004, .012, .022, .032], cuff=('scroll', .10, ink('scroll', MAR)), fold=.05)
     with m.on(R.mantle):                                                    # prayer beads
         S = on_shoulders(.030, -180, 180, .60, 9, 0.); n = 30; Z = np.array([S(a, .16 + .72 * (.5 + .5 * math.cos(2 * math.pi * (a - .5))) ** 3) for a in np.linspace(0, 1, 25)]); m.tube(Z, .0055, 'leather', 4, (.2, 4), caps=(False, False), col=ink('leather', '#3a2417'))

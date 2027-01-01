@@ -12,18 +12,19 @@ const on = (group, name, what, c, e = c) => ({ group, name, what, c, e, kind: 's
 const level = (name, what, c, e = c) => ({ group: 'events', name, what, c, e, lo: 0, hi: 4, step: 1, kind: 'level' });
 export const KNOBS = {
   autoWork: on('helpers', 'New workers cut wood', 'They go to the nearest trees unless the building has a gathering place', false, true),
+  servantsFront: on('helpers', 'Servants keep in front', 'A Necromancer’s servants stay close ahead and turn with their hero', false, true),
   autoRepair: on('helpers', 'Idle workers repair', 'They mend damaged buildings close by', false, true),
   autoScience: on('helpers', 'Science goes on', 'When a project is done the cheapest one on offer begins', false, true),
   repeat: on('helpers', 'Repeat training', 'Right-click or hold a unit to keep training it', false, true),
   instantUp: on('economy', 'Instant upgrades', 'A building turns into the better one the moment you pay', true, true),
-  earlyEvents: on('events', 'Events during peace', 'Rats, plague, baby booms and rebel camps may come before peace ends', true, true),
+  earlyEvents: on('events', 'Events during peace', 'Rats, plague, baby booms and rebel camps may come before peace ends', true, false),
   autoGates: on('helpers', 'Gates open for friends', 'Your side walks through closed gates and plans its way through them. Enemies can’t', false, true),
   clearing: on('helpers', 'Build over trees', 'Trees in the way are cut down when building begins, and give wood', false, true),
   warnings: on('helpers', 'Early warnings', 'A minute before peace ends and 20 seconds before each attack', false, true),
   scouts: on('helpers', 'Scouts report raids', 'A countdown for every army on its way to you, and where it is on the small map', false, true),
   steward: on('helpers', 'Steward', 'You may hand taxes and food to a steward in the Town window', false, true),
 
-  peace: num('start', 'Peace', 'Before the Emperor’s armies come', 10, 0, 60, 1, 'min'),
+  peace: num('start', 'Peace', 'Before the Emperor’s armies come', 10, 0, 60, 1, 'min', 12),
   gold: num('start', 'Gold', '', 700, 0, 10000, 100),
   wood: num('start', 'Wood', '', 6000, 0, 50000, 500),
   food: num('start', 'Food', '', 20000, 1000, 100000, 1000),
@@ -50,8 +51,11 @@ export const KNOBS = {
   ageCost: num('economy', 'Cost of a new age', '', 100, 25, 300, 25, '%'),
 
   armySize: num('enemy', 'Army size', '', 100, 50, 300, 25, '%'),
-  raidGap: num('enemy', 'Time between attacks', '', 100, 50, 400, 25, '%'),
-  growth: num('enemy', 'How fast he grows stronger', '', 100, 0, 300, 25, '%'),
+  raidGap: num('enemy', 'Time between attacks', '', 100, 50, 400, 25, '%', 175),
+  growth: num('enemy', 'How fast he grows stronger', '', 100, 0, 300, 25, '%', 75),
+  leaders: num('enemy', 'Strength of enemy heroes', 'Captains, warlords, champions and the masters of lairs. 100% is the original. Enhanced also takes the difficulty into account', 100, 10, 200, 10, '%', 20),
+  greatAfter: num('enemy', 'First Great Army', 'This long after peace ends', 0, 0, 60, 5, 'min', 20),
+  rebelGap: num('enemy', 'Time between rebel parties', 'From each camp', 89, 29, 629, 30, 's', 209),
   strength: num('enemy', 'Strength at the start', '', 1, 1, 20, 1),
   greatArmy: on('enemy', 'The Great Army', 'Two leaders and their guard, every five minutes', true),
   guards: on('enemy', 'Fallen guards return', 'Ten minutes after they die', true),
@@ -60,7 +64,9 @@ export const KNOBS = {
 
   eventGap: num('events', 'Time between rolls', 'For the original’s six. About one roll in three brings something', 56, 20, 300, 4, 's'),
   newsGap: num('events', 'Time between the other events', 'Everything from storms on down', 120, 40, 600, 20, 's'),
-  obelisk: level('Obelisks of Power', 'Guards, and the strength he gains if it stands', 2), rebelCamps: level('Rebel camps', 'How many they send raiding', 2), rats: level('Rats in the food', '', 2), plague: level('Plague', '', 2), babies: level('Baby booms', '', 2), fires: level('House fires', 'Damage of a fire', 2),
+  obelisk: level('Obelisks of Power', 'Guards, and the strength he gains if it stands', 2),
+  spawnGap: num('events', 'Nothing appears closer than', 'To your people, your buildings and the traders’ camps', 0, 0, 60, 5, 'm', 30),
+  obeliskAfter: num('events', 'First Obelisk', 'This long after peace ends', 0, 0, 60, 5, 'min', 15), rebelCamps: level('Rebel camps', 'How many they send raiding', 2), rats: level('Rats in the food', '', 2), plague: level('Plague', '', 2), babies: level('Baby booms', '', 2), fires: level('House fires', 'Damage of a fire', 2),
   storm: level('Thunderstorms', 'Lightning strikes towns and armies', 0, 2), meteors: level('Meteor showers', 'Stones fall from the sky. Gold lies where they land', 0, 2), quake: level('Earthquakes', 'Buildings and walls crack', 0, 2), cold: level('Cold spells', 'Everyone walks slower and eats more', 0, 2), drought: level('Droughts', 'Farms give less', 0, 2), fog: level('Thick fog', 'Nobody sees far', 0, 2),
   harvest2: level('Rich harvests', 'Farms give more', 0, 2), goldRush: level('Gold rushes', 'More gold for a while', 0, 2), omen: level('Good omens', 'More experience for heroes, more science', 0, 2), aurora: level('Northern lights', 'Wounds close by themselves while they last', 0, 2), supplies: level('Lost supplies', 'Crates with wood, food and potions near every town', 0, 2), treasure: level('Lost treasure', 'Chests in the wild. Whoever gets there first', 0, 2), caravan: level('Trade caravans', 'They cross the land to your hall. Keep them alive for gold', 0, 2), choices: level('Visitors with a question', 'Refugees, merchants, soldiers for hire. You decide', 0, 2),
   bandits: level('Bandits', 'They come for your gold, not your hall', 0, 2), horde: level('Monster hordes', 'The wild comes to one town, with a warning', 0, 2), rift: level('Rifts', 'A rift opens near a town and monsters pour out until it is destroyed', 0, 2), locusts: level('Locusts', 'They eat what the farms grow', 0, 2), pirates: level('Pirates', 'They sail for a harbour, once somebody has one', 0, 2), darkMoon: level('Dark moons', 'The enemy strikes harder for a while', 0, 2),
@@ -85,6 +91,7 @@ export const KNOBS = {
   talents: on('heroes', 'Talents', 'One of three at levels 5, 10, 15, 20, 30, 40 and 50', false, true),
   companions: on('heroes', 'Companions and riding', 'A hawk, a wolf or a bear at your side, and something to ride', false, true),
   bounties: on('heroes', 'Bounties', 'Three small jobs at a time, for trade points and experience', false, true),
+  offers: on('heroes', 'Quests ask first', 'You read what a quest wants and pays, and say yes or no. Otherwise it begins as soon as you walk up', false, true),
   tradeIn: on('heroes', 'Trade in old gear', 'Buying better gear sells the old piece in the same step', false, true),
 
   armyWakes: on('changers', 'Armies meet wild monsters', 'Otherwise only heroes and cargo wagons do. Makes sending reinforcements dangerous', false),
@@ -107,7 +114,7 @@ export const KNOBS = {
 const WAYS = { wonder: 0, hill: 0, crowns: 0, survive: 0, reign: 0, lords: 0, sink: 0, score: 0, regicide: false };
 export const MODES = {
   war: { name: 'The long war', what: 'Kill the Emperor, or hold a Wonder', knobs: {} },
-  outlast: { name: 'Last stand', what: 'Stand for an hour. He comes faster and grows quickly', knobs: { ...WAYS, survive: 60, peace: 5, raidGap: 75, growth: 150 } },
+  outlast: { name: 'Last stand', what: 'Stand for an hour. He comes faster and grows quickly', knobs: { ...WAYS, survive: 60, peace: 5, raidGap: 100, growth: 125 } },
   hill: { name: 'King of the hill', what: 'Hold the centre for 15 minutes', knobs: { ...WAYS, hill: 15 } },
   crowns: { name: 'Crown hunt', what: 'Carry five lost crowns home', knobs: { ...WAYS, crowns: 5 } },
   kings: { name: 'Kings', what: 'Every empire has a king. Keep yours alive', knobs: { regicide: true } },

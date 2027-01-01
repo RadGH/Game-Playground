@@ -30,3 +30,6 @@ export class State {
   hostile(i) { return i >= 12 && i !== 15 || (i < 12 && !this.friend(i)); }
   hall() { return this.mine().find(u => isHall(u.type) && !u.site); }
 }
+// The small map: you green, enemies red and nobody else, friends in their own colour unless that is a red one
+const MATES = ['#6fa8ff', '#3f74e0', '#27b7a6', '#b98cf0', '#e9c33a', '#f2f2f2', '#3f9f8f', '#e3a7d4', '#9aa3ad', '#79c2ee', '#2f8f7a', '#b9a27a'];
+export const mapColour = (st, own, clear) => own === st.slot ? clear ? '#4db5ff' : '#7dff95' : own === 15 ? '#f5e6a8' : st.hostile(own) ? clear ? '#ff9f1c' : '#ff4436' : MATES[own] ?? '#f5e6a8';

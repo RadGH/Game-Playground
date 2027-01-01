@@ -62,7 +62,7 @@ export class World {
     if (ENEMY.has(u.own) && this.diff.might && !u.boss) { const m = this.diff.might; dice += 2 * m; rate += .2 + .3 * (m - 1); share += 3 + 2 * (m - 1); }
     hp *= 1 + share; const rank = R.rankOf(u.kills); u.rank = rank ? rank[1] : null; if (rank) dmg += w ? (w.dmg + dice * (w.sides + 1) / 2) * rank[2] : 0;
     const G = u.own < 12 && (u.hero || u.band || u.pet) ? this.heroGain(u) : null; if (G) { if (G.stats) u.stats = G.stats; hp = hp * (1 + G.share) + G.hp; dmg += G.dmg; arm += G.arm; mana += G.mana; rate += G.rate; range += G.range; if (G.speed) speed *= 1 + G.speed; }
-    if (u.stats) { hp += u.stats.str * 10; dmg += u.stats.str * 3; arm += u.stats.agi * .5; rate += u.stats.agi * .01; speed += u.stats.agi * .1; regen += u.stats.str * .05; mana += u.stats.int * 1.5; }
+    if (u.stats) { hp += u.stats.str * 10; dmg += u.stats.str * 3; arm += u.stats.agi * .5; rate += u.stats.agi * .01; speed += u.stats.agi * .1; if (u.soft && u.soft !== 1) { const k = Math.min(1, u.soft); arm *= k; if (u.lair) { hp *= k; dmg *= k; } } regen += u.stats.str * .05; mana += u.stats.int * 1.5; }
     const old = u.max; u.max = Math.round(hp); if (!fresh && old !== u.max) u.hp = Math.max(1, u.hp * u.max / old); u.armor = arm; u.regen = regen; u.speed = Math.min(R.MAX_SPEED, speed); u.maxMana = Math.floor(mana);
     if (w) { u.hit = w.dmg + dmg; u.dice = dice; u.sides = w.sides; u.every = Math.max(.08, w.cd / (1 + Math.min(4, rate))); u.range = range; }
   }
@@ -122,7 +122,7 @@ export class World {
   free(u, c) { const g = this.grid; if (u.d.sea) return !g.sea.blocked[c]; if (!g.block[c]) return true; if (!g.gate[c] || u.own > 11) return false; const b = this.units.get(g.used[c]); if (b && this.ally[u.own][b.own]) return true; u.noGate = this.time + 15; u.route = null; return false; }
   push(u, nx, ny, d) { let s = u.speed * R.TICK; if (u.buffs) s = Math.min(R.MAX_SPEED * R.TICK, s * (1 + this.sum(u, 'swift'))); if (u.slow > this.time) s *= u.slowBy; if (this.skyNow?.kind === 'cold') s *= Math.max(.5, 1 - .15 * this.skyNow.f); if (u.order?.pace && !u.target) s = Math.min(s, u.order.pace * R.TICK); s = Math.min(s, d); u.vx = nx * s; u.vy = ny * s; u.face = Math.atan2(ny, nx); }
   step(u) {
-    if (u.in) { const c = this.units.get(u.in); if (c) { u.x = c.x; u.y = c.y; } else this.leave(u); u.vx = u.vy = 0; return; } if (u.stun > this.time || u.camp > this.time) return; u.asleep = false; if ((u.servant || u.pet) && this.tickN % 10 === u.id % 10) this.leash(u); const o = u.order, w = u.d.weapon, T = this.time; if (u.cd > 0) u.cd -= R.TICK;
+    if (u.in) { const c = this.units.get(u.in); if (c) { u.x = c.x; u.y = c.y; } else this.leave(u); u.vx = u.vy = 0; return; } if (u.stun > this.time || u.camp > this.time) return; u.asleep = false; if ((u.servant || u.pet) && this.tickN % (this.rule.servantsFront ? 4 : 10) === u.id % (this.rule.servantsFront ? 4 : 10)) this.leash(u); const o = u.order, w = u.d.weapon, T = this.time; if (u.cd > 0) u.cd -= R.TICK;
     if (u.bld) { this.buildingStep(u); if (!w || u.site || (u.maxMana && u.own < 12 && this.players[u.own].powerOut)) return; }
     if (u.traits.heal && !o?.id && this.healStep(u)) return;
     const idle = !o || o.t === 'guard' || o.t === 'hold', hunts = w && (idle || o.t === 'attack-move' || o.t === 'patrol' || o.t === 'follow' && this.nearLead(u, o)) && u.type !== 'worker';

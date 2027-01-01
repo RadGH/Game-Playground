@@ -2,6 +2,27 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-01-gentler",
+   "date": "2027-01-01",
+   "title": "A fair start, and room to see",
+   "items": [
+    "Enhanced is much easier at the start. Captains, warlords and champions begin weak and grow with the match. The first raids have no hero and are half as big, and raids come less often",
+    "Lairs begin with low level masters. Obelisks and the Great Army come later, and bad events wait until peace is over",
+    "Enemies no longer appear close to your people, your buildings or the traders’ camps. All of this can be changed in the advanced settings. Classic keeps the original numbers",
+    "Attack timers, events and quests stand at the right edge now, so the middle of the screen is free",
+    "Quests ask first. You read what is wanted, how far it is and what it pays, then accept or not. K shows your quests and the jobs on offer",
+    "A gate can be placed on a wall, and a wall can be turned into a gate",
+    "Drag to place a row of huts, as with roads",
+    "Groups work for heroes too: Ctrl + number keeps a group, the number picks it, pressing it twice goes there. A number without a group still uses the bag",
+    "B opens what your workers can build, K goes to the next unfinished building, Delete dismisses units or tears a building down. Insert and Page Up turn the view",
+    "Red on the small map now always means enemy",
+    "A shop opens with its own goods straight away, also when two shops stand side by side",
+    "Raised servants stay closer in front of their Necromancer, and a Mana Shield can be seen",
+    "Calmer sounds: a bell for a new age, a horn for raids, no electric zap from early magic, and no alarm bell each time a hero meets a monster",
+    "The room code can be selected, or copied with one click"
+   ]
+  },
+  {
    "id": "2027-01-01-march",
    "date": "2027-01-01",
    "title": "The Long March",

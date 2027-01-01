@@ -8,15 +8,32 @@ export const quests = {
     if (this.tickN % 300 === 0 && this.givers.length < 20 && heroes.length) { // someone in the wild, not far from a hero
       const h = heroes[this.int(0, heroes.length - 1)], spots = this.spawners.filter(s => { const d = Math.hypot(s.x - h.x, s.y - h.y); return d > 900 && d < 5000; }), s = spots[this.int(0, spots.length - 1)]; if (s) { const u = this.spawn('quest-giver', 15, s.x, s.y, { giver: 1, safe: true, until: T + 600 }); this.givers.push(u.id); } }
     if (this.tickN % 1200 === 0 || this.tickN === 10) { const t = this.list.filter(u => u.type === 'townsfolk' && !u.giver && !u.dead); if (t.length) t[this.int(0, t.length - 1)].giver = 2; }
-    for (const h of heroes) { const p = this.players[h.own]; p.h.quests ??= p.h.quest ? [p.h.quest] : []; delete p.h.quest; this.questStep(p); if (this.tickN % 5) continue; let g = null; this.near(h.x, h.y, 250, u => { if (u.giver) g = u; }); if (g) this.takeQuest(p, h, g); } this.townEvents(T);
+    for (const h of heroes) { const p = this.players[h.own]; p.h.quests ??= p.h.quest ? [p.h.quest] : []; delete p.h.quest; this.questStep(p); if (this.tickN % 5) continue; let g = null; this.near(h.x, h.y, 250, u => { if (u.giver) g = u; }); if (this.rule.offers) this.offerStep(p, h, g); else if (g) this.takeQuest(p, h, g); } this.townEvents(T);
   },
+  // ---- Enhanced: somebody asks, you read it and say yes or no. Nothing begins before that ----
+  offerStep(p, h, g) {
+    const o = p.h.offer; if (o) { const u = this.units.get(o.from); if (!u || u.dead || Math.hypot(u.x - h.x, u.y - h.y) > 420) p.h.offer = null; return; }
+    if (!g || (g.no?.[p.id] ?? 0) > this.time || p.h.quests.length >= 4) return; const town = g.giver === 2; let n = this.int(1, town ? 4 : 7), camp = null; this.towns ??= {}; if (town && n > 2) { camp = n === 3 ? 'defend' : 'wagon'; if (this.towns[camp]) { camp = null; n = this.int(1, 2); } }
+    const q = camp ? { camp } : this.questSort(p, town, n); if (q.kind === 'bring') q.item = BRING[this.int(0, 1)]; else if (q.kind === 'fetch') q.item = FETCH[this.int(0, 2)]; if (!camp && !['bring', 'ambush'].includes(q.kind)) { const s = this.spawners.filter(s => { const d = Math.hypot(s.x - h.x, s.y - h.y); return d > 1200 && d < 7000; }); q.at = s[this.int(0, Math.max(0, s.length - 1))]; if (!q.at) return; }
+    p.h.offer = { ...q, from: g.id, xp: reward(p.h.level, !!camp) }; this.emit('offer', {}, p.id);
+  },
+  answerQuest(p, yes) {
+    const o = p.h.offer, h = this.heroOf(p), g = o && this.units.get(o.from); if (!o) return ''; p.h.offer = null; if (!g || !g.giver) return 'They have gone'; if (!yes) { (g.no ??= {})[p.id] = this.time + 180; return ''; } if (!h) return 'You are waiting to return';
+    if (g.giver === 1) this.remove(g); g.giver = 0; if (o.camp) { if (this.towns[o.camp]) return 'Somebody else is already helping them'; this.startTown(o.camp); return ''; } this.beginQuest(p, h, o); return '';
+  },
+  dropQuest(p, i) { const q = p.h.quests?.[i]; if (!q) return 'No such quest'; const u = q.id && this.units.get(q.id); if (u && u.quest === p.id) this.remove(u); const d = this.drops?.get(q.drop); if (d) d.till = this.time + 60; this.questOver(p, q); return ''; },
+  questSort(p, town, n) { const L = p.h.level, m = Math.max(1, L - Math.floor(L / 3)), pool = KILLS.find(k => m <= k[0])[1], type = pool[this.int(0, pool.length - 1)]; return { m, type, kind: town ? (n === 1 ? 'slay' : 'fetch') : n <= 3 ? 'slay' : n === 4 ? 'fetch' : n === 7 ? 'ambush' : 'bring' }; },
   takeQuest(p, h, g) {
     const town = g.giver === 2; g.giver = 0; if (!town) this.remove(g); let n = this.int(1, town ? 4 : 7); this.towns ??= {}; if (town && n > 2) { const kind = n === 3 ? 'defend' : 'wagon'; if (!this.towns[kind]) { this.startTown(kind); return; } n = this.int(1, 2); }   // that trouble is already being dealt with: something else, then
-    const L = p.h.level, m = Math.max(1, L - Math.floor(L / 3)), pool = KILLS.find(k => m <= k[0])[1], type = pool[this.int(0, pool.length - 1)], kind = town ? (n === 1 ? 'slay' : 'fetch') : n <= 3 ? 'slay' : n === 4 ? 'fetch' : n === 7 ? 'ambush' : 'bring', list = p.h.quests ??= [], tell = q => { list.push(q); this.emit('quest', { ...q }, p.id); };
-    if (kind === 'bring') { const item = BRING[this.int(0, 1)], to = this.nearLeader(h), d = this.lay(item, h.x + 60, h.y); d.till = Infinity; if (!to) return; tell({ kind, type, id: 0, item, drop: d.id, got: false, x: Math.round(d.x), y: Math.round(d.y) }); return; }
-    const far = s => { const d = Math.hypot(s.x - h.x, s.y - h.y); return d > 1200 && d < 7000; }, spots = this.spawners.filter(far), at = kind === 'ambush' ? { x: h.x + Math.cos(h.face) * 220, y: h.y + Math.sin(h.face) * 220 } : spots[this.int(0, Math.max(0, spots.length - 1))]; if (!at) return;
-    const u = this.spawn(type, 14, at.x, at.y, { quest: p.id, level: Math.max(1, m), named: true }); u.order = kind === 'ambush' ? { t: 'attack-move', x: h.x, y: h.y } : { t: 'guard', x: u.x, y: u.y }; if (kind === 'ambush') { for (let i = 0; i < 3; i++) { const v = this.spawn(this.rebelType(3), 14, h.x + Math.cos(h.face + 1.2 + i * 1.2) * 200, h.y + Math.sin(h.face + 1.2 + i * 1.2) * 200, { quiet: true }); this.start(v, { t: 'attack-move', x: h.x, y: h.y }); } this.tell(p.id, 'It was a trap!', 'warn', [Math.round(h.x), Math.round(h.y)]); }
-    tell({ kind, type, id: u.id, x: Math.round(u.x), y: Math.round(u.y), item: kind === 'fetch' ? FETCH[this.int(0, 2)] : null, got: false });
+    this.beginQuest(p, h, this.questSort(p, town, n));
+  },
+  ambushAt(h, a, d) { let x = h.x + Math.cos(a) * d, y = h.y + Math.sin(a) * d; while (d > 260 && this.grid.block[this.grid.at(x, y)]) { d -= 60; x = h.x + Math.cos(a) * d; y = h.y + Math.sin(a) * d; } return { x, y }; },
+  beginQuest(p, h, spec) {
+    const { m, type, kind } = spec, list = p.h.quests ??= [], tell = q => { list.push(q); this.emit('quest', { ...q }, p.id); };
+    if (kind === 'bring') { const item = spec.item ?? BRING[this.int(0, 1)], to = this.nearLeader(h), d = this.lay(item, h.x + 60, h.y); d.till = Infinity; if (!to) return; tell({ kind, type, id: 0, item, drop: d.id, got: false, x: Math.round(d.x), y: Math.round(d.y) }); return; }
+    const far = s => { const d = Math.hypot(s.x - h.x, s.y - h.y); return d > 1200 && d < 7000; }, spots = this.spawners.filter(far), away = Math.max(1, this.rule.spawnGap * 32 / 220), at = kind === 'ambush' ? this.ambushAt(h, h.face, 220 * away) : spec.at ?? spots[this.int(0, Math.max(0, spots.length - 1))]; if (!at) return;
+    const u = this.spawn(type, 14, at.x, at.y, { quest: p.id, level: Math.max(1, m), named: true }); u.order = kind === 'ambush' ? { t: 'attack-move', x: h.x, y: h.y } : { t: 'guard', x: u.x, y: u.y }; if (kind === 'ambush') { for (let i = 0; i < 3; i++) { const v = this.spawn(this.rebelType(3), 14, ...Object.values(this.ambushAt(h, h.face + 1.2 + i * 1.2, 200 * away)), { quiet: true }); this.start(v, { t: 'attack-move', x: h.x, y: h.y }); } this.tell(p.id, 'It was a trap!', 'warn', [Math.round(h.x), Math.round(h.y)]); }
+    tell({ kind, type, id: u.id, x: Math.round(u.x), y: Math.round(u.y), item: kind === 'fetch' ? spec.item ?? FETCH[this.int(0, 2)] : null, got: false });
   },
   nearLeader(h) { let b = null, bd = Infinity; for (const u of this.list) if (u.type === 'camp-leader' && !u.dead) { const d = Math.hypot(u.x - h.x, u.y - h.y); if (d < bd) { bd = d; b = u; } } return b; },
   questOver(p, q) { p.h.quests = p.h.quests.filter(z => z !== q); },

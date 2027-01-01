@@ -1,6 +1,6 @@
 // What a hero player sees on top of the shared screen: the hero's panel with the bag, spells, skills, and trading and making things.
 import { pic, spellPic, itemPic } from '../ui/pic.js';
-import { growthHtml, bountyLine } from './wild.js'; import { ICON } from '../ui/icons.js';
+import { growthHtml, bountyLine, jobsHtml, offerHtml } from './wild.js'; import { ICON } from '../ui/icons.js';
 import { CLASSES, SKILLS, SKILL_SPELLS, TYPES, POWERS, TEMPLE, OFFER, tierOf, bandGain } from '../sim/hero-data.js';
 import { tipSpell } from './panels.js'; import { esc } from '../../../../shared/esc.js';
 import { fmt } from '../../../../shared/format.js';
@@ -68,7 +68,9 @@ export class HeroHud {
     return `<div class="town">${out.join('') || '<p>Nothing to trade or make here. Walk up to a shop, a forge, a library or a temple.</p>'}</div>`;
   }
   growth() { return growthHtml(this.hud); }
-  questLine() { return bountyLine(this.h) + (this.h.quests ?? []).slice(0, 4).map((q, k) => `<span class="q" data-act="quest" data-i="${k}">${this.questOne(q)}</span>`).join(''); }
+  // The tracker at the side: only what you said yes to, and one line that leads to what is on offer
+  questLine() { const free = (this.h.bounty ?? []).filter(b => b[5]).length, on = bountyLine(this.h) + (this.h.quests ?? []).slice(0, 4).map((q, k) => `<span class="q" data-act="quest" data-i="${k}">${this.questOne(q)}</span>`).join(''); return on || free ? `<span class="q head" data-act="jobs"><span>Quests</span>${free ? `<em>${free} on offer</em>` : ''}<kbd>K</kbd></span>${on}` : ''; }
+  offer() { return offerHtml(this); } jobs() { return jobsHtml(this); }
   questOne(q) { const st = this.g.state; const u = this.unit(), n = st.defs[q.type].name, i = q.item && this.item(q.item).name, d = u ? Math.round(Math.hypot(u.x - q.x, u.y - q.y) / 32) : 0, icon = { ambush: 'q-ambush', bring: 'map', fetch: 'q-slay' }[q.kind] ?? 'q-slay'; return `${pic(icon)}<span>${q.got ? `Take ${esc(/^An? /.test(i) ? i.replace(/^An? /, 'the ') : 'the ' + i)} to the Camp Leader` : q.item ? `Win ${esc(/^An? /.test(i) ? i.replace(/^A/, 'a') : 'the ' + i)} back from the ${esc(n)}` : `Slay the ${esc(n)}`}<b>${n0(d)} m</b></span>`; }
 }
 const MADE = { campfire: 'Light, and no wild monsters appear near it', hideout: 'Fills 12.5% of your health and mana a second', forge: 'Make armor, helms, weapons and wands', library: 'Brew potions from herbs', 'spike-trap': '25,000 damage to what steps on it', 'land-mine': '100,000 damage, and 25,000 further out', temple: 'Offer materials, receive gifts and wonders', 'storage-crate': 'Room for more things', tower: 'Shoots enemies. Can be raised ten times' };

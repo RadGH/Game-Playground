@@ -9,7 +9,7 @@ export const HUNT = {
     up('sip', 'Steady Breath', 2, r => `${r * 3} more mana from every hit`, r => [{ s: 'gain', op: 'add', v: r * 3 }])] },
   volley: { cls: 'ranger', name: 'Fan of Arrows', pic: 'fan', lvl: 1, kind: 'bolt', tags: ['physical', 'bolt', 'arrow'], dmg: 'physical', cost: 11, cast: .5, mult: 1, per: .25, proj: 5, speed: 27, range: 13, r: .32, what: 'Five arrows at once, spread like a fan.', ups: [
     up('more', 'Full Quiver', 3, r => `${r * 2} more arrows`, r => [{ s: 'proj', op: 'add', v: r * 2 }]),
-    up('pass', 'Through and Through', 2, r => `Every arrow passes through ${r} ${r > 1 ? 'enemies' : 'enemy'}`, r => [{ s: 'pierce', op: 'add', v: r }]),
+    up('pass', 'Right Through', 2, r => `Every arrow passes through ${r} ${r > 1 ? 'enemies' : 'enemy'}`, r => [{ s: 'pierce', op: 'add', v: r }]),
     up('venom', 'Nightshade', 3, r => `${P(r * .2)} chance to poison`, r => [{ s: 'ail.poison', op: 'add', v: r * .2 }]),
     up('push', 'Heavy Heads', 1, () => 'Pushes enemies back', () => [{ s: 'knock', op: 'add', v: 1.6 }])] },
   trap: { cls: 'ranger', name: 'Snare Trap', pic: 'trap', lvl: 2, kind: 'trap', tags: ['physical', 'area', 'trap'], dmg: 'physical', cost: 14, cast: .35, mult: 2.2, per: .28, range: 9, blast: 2.3, count: 3, dur: 2, what: 'Iron jaws under the leaves. Whoever steps near is hurt and held, with everybody beside them. 3 may lie at once.', ups: [

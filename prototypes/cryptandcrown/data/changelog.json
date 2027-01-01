@@ -2,6 +2,17 @@
  "game": "Crypt and Crown",
  "entries": [
   {
+   "id": "2027-01-01-rogue",
+   "date": "2027-01-01",
+   "title": "The Rogue",
+   "items": [
+    "A sixth hero: Mirel Quick, the Rogue. Step behind somebody before they know it, dance from enemy to enemy, throw knives by the handful, vanish, and let your own shadow fight beside you",
+    "Poison to build on: a flask, a coat for your blades, and Bad Blood, which makes all the poison still to come happen at once",
+    "Six daggers, one for each hand, two new legendary things and seven new twists for the Rogue's skills",
+    "New on things for the Rogue: stronger poison, more knives, a longer dance"
+   ]
+  },
+  {
    "id": "2027-01-01-ranger",
    "date": "2027-01-01",
    "title": "The Ranger",

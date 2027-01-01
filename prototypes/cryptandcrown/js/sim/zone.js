@@ -2,7 +2,7 @@
 // The rest of the class is mixed in from fight.js (damage, dying, loot), cast.js (skills) and brain.js (everybody who thinks for themselves).
 import { hyp } from './rng.js';
 import { AREAS } from '../data/areas.js'; import { MONSTERS, POWERS, NAMES } from '../data/monsters.js'; import { build } from './gen.js'; import { Rng, hash } from './rng.js'; import { foeLife, foeDmg, heroLife, powerOf } from './scale.js';
-import { fight } from './fight.js'; import { cast } from './cast.js'; import { steel } from './steel.js'; import { hunt } from './hunt.js'; import { brain } from './brain.js';
+import { fight } from './fight.js'; import { cast } from './cast.js'; import { steel } from './steel.js'; import { hunt } from './hunt.js'; import { shade } from './shade.js'; import { brain } from './brain.js';
 export const DT = .05;
 export const DODGE = { time: .36, speed: 15, wait: 2.6 }, WALK = 6.2;
 export class Zone {
@@ -58,4 +58,4 @@ export class Zone {
     for (const d of this.drops.values()) { if (d.for !== undefined && d.for !== u.p.slot) continue; const q = hyp(d.x - u.x, d.y - u.y); if (d.auto && q < 2.2 && d.at + .35 < this.time) this.take(u, d); } }
   downTick(u) { u.act = null; let help = null; for (const v of this.heroes) if (v !== u && !v.down && hyp(v.x - u.x, v.y - u.y) < 2.6) help = v; u.rise = Math.max(0, (u.rise ?? 0) + (help ? DT / 2.5 : -DT / 4)); if (u.rise >= 1) { u.down = false; u.rise = 0; u.hp = Math.round(u.max * .45); u.mana = u.p.S.manaFree * .5; u.safe = this.time + 2; this.emit('revive', u.x, u.y, { u: u.id, by: help?.id }); } else if (!this.heroes.some(v => !v.down)) { u.wait = (u.wait ?? 0) + DT; if (u.wait > 3.2) u.home = true; } else u.wait = 0; }
 }
-Object.assign(Zone.prototype, fight, cast, steel, hunt, brain);
+Object.assign(Zone.prototype, fight, cast, steel, hunt, shade, brain);

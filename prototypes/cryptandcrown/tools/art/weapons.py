@@ -96,6 +96,21 @@ def dagger(m, side, L=.30, curve=.05, mat='steel', col=None, edge=None, hilt='go
 def k2(b): m = piece('curved-dagger'); dagger(m, 'R', .31, .075, col=STEEL, stone='#c94a8a'); return m
 @arm_('curved-dagger-off', 'off', name='Plum Fang, left')
 def k3(b): m = piece('curved-dagger-off'); dagger(m, 'L', .31, .075, col=STEEL, stone='#c94a8a'); return m
+def thin(m, side):
+    dagger(m, side, .24, .012, col=lin('#b9bfca'), edge=lin('#eef2f8'), hilt='iron' if 'iron' in lay()['cells'] else 'steel', wrap='#6a4a34', w=.036)
+@arm_('thin-knife', tier=1, name='Thin Knife')
+def k5(b): m = piece('thin-knife'); thin(m, 'R'); return m
+@arm_('thin-knife-off', 'off', tier=1, name='Thin Knife, left')
+def k6(b): m = piece('thin-knife-off'); thin(m, 'L'); return m
+def nightd(m, side):
+    dagger(m, side, .40, .045, col=lin('#3a3650'), edge=lin('#b9a8ff'), wrap='#241a38', stone='#8a5aff', w=.060)
+    with held(m, side):
+        with m.metal(): [horn(m, [(0, s * .012, .082), (0, s * .060, .078), (0, s * .092, .112), (0, s * .078, .160)], .013, .003, 'gold', soft=8, n=7) for s in (-1, 1)]
+        [m.ribbon([(s * .0080, 0, z), (s * .0080, .007 * (-1) ** i, z + .020), (s * .0075, 0, z + .040)], .006, .002, 'glow', (s, 0, 0), col=lin('#a884ff')) for s in (-1, 1) for i, z in enumerate((.15, .21, .27, .33))]
+@arm_('night-dagger', tier=5, name='Night Dagger')
+def k7(b): m = piece('night-dagger'); nightd(m, 'R'); return m
+@arm_('night-dagger-off', 'off', tier=5, name='Night Dagger, left')
+def k8(b): m = piece('night-dagger-off'); nightd(m, 'L'); return m
 @arm_('ritual-dagger', name='Cassian’s Ritual Blade')
 def k4(b):
     m = piece('ritual-dagger'); dagger(m, 'R', .36, 0, col=lin('#5a5264'), edge=lin('#ff9a8a'), wrap='#2a1a22', stone='#ff4a3a', w=.060)

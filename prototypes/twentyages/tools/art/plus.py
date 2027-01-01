@@ -306,6 +306,55 @@ def portal():
     for s in (-1, 1): m.box((.34, .62, .66), 'mossrock', (s * .76, 0, .60), taper=(.85, .9), faces='xXyYZ'); crystal(m, s * .84, -.58, .18, .09, .42, 'magic', 5)
     return m
 
-PLUS = {'wonder': wonder, 'granary': granary, 'bank': bank, 'school': school, 'sawmill': sawmill, 'well': well, 'statue': statue, 'park': park, 'beacon': beacon, 'gold-mine': gold_mine, 'lumber-camp': lumber_camp, 'old-shrine': old_shrine,
+def felled_stump():
+    m = Model('felled-stump', 45); m.loft([(0, 0, 0, .40), (0, 0, .14, .31), (0, 0, .40, .29)], 'bark', n=8, caps=(False, False))
+    m.loft([(0, 0, .40, .29), (0, .03, .44, .25)], 'rings', n=8, caps=(False, True), capt='rings')
+    with m.at((0, .19, 0)): m.plate([(-.17, .36), (.15, .36), (.09, .54), (.02, .47), (-.06, .62)], .05, 'wood')                # the splinter left where the trunk broke away
+    for a in (.3, 2.4, 4.5): m.loft([(math.cos(a) * .24, math.sin(a) * .24, .16, .09), (math.cos(a) * .58, math.sin(a) * .58, 0, .04)], 'bark', n=4, auto=True, caps=(False, False))
+    for x, y, t in ((-.50, -.42, 20), (.18, -.62, 75), (.56, -.30, -30), (.62, .34, 50)):
+        with m.at((x, y, .035), rz(t) @ ry(14)): m.box((.19, .10, .05), 'wood', faces='xyYZ')
+    return m
+
+def supply_crate():
+    m = Model('supply-crate', 40); k = .96; h = k / 2; m.box((1.16, .16, .10), 'beam', (-.02, -.36, .05)); m.box((1.16, .16, .10), 'beam', (-.02, .36, .05)); z0 = .10
+    m.box((k, k, k * .92), 'crate', (0, 0, z0 + k * .46)); zt = z0 + k * .92
+    for s in (-1, 1): [m.beam((a[0], a[1], z0), (a[0], a[1], zt + .02), .05, tile='rope', caps=False) for a in ((s * (h + .015), .0), (.0, s * (h + .015)))]
+    m.beam((-h - .03, 0, zt + .02), (h + .03, 0, zt + .02), .06, tile='rope'); m.beam((0, -h - .03, zt + .02), (0, h + .03, zt + .02), .06, tile='rope'); m.ball((0, 0, zt + .05), (.10, .10, .07), 'rope', n=6, rows=1)
+    # the parachute has come down over the right back corner and lies on the ground beside it
+    n = 12; cx, cy = .36, .30; r = m.rng; J = [1 + (.14 if i % 2 else -.10) + .05 * r.uniform(-1, 1) for i in range(n)]; prof = [(.12, zt + .14), (.40, zt + .06), (.60, zt - .50), (.94, .0)]; a = [2 * math.pi * (i + .5) / n for i in range(n)]
+    P = [[V(cx + math.cos(q) * rr * (1 if j < 1 else J[i]), cy + math.sin(q) * rr * (1 if j < 1 else J[i]), z - (.05 if i % 2 == 0 and 0 < j < 3 else 0)) for i, q in enumerate(a)] for j, (rr, z) in enumerate(prof)]
+    for j in range(3):
+        for i in range(n): i2 = (i + 1) % n; m.sheet([P[j + 1][i], P[j + 1][i2], P[j][i2], P[j][i]], 'c_red' if (i // 2) % 2 else 'canvas')
+    m.loft([(cx, cy, zt + .15, .13), (cx, cy, zt + .20, .10)], 'c_red', n=8)
+    for i in (6, 7, 8, 9): q = V(-.42 + .13 * (i - 6), -h - .03, zt + .02); m.beam(V(*P[1][i]) + V(0, 0, .02), q if i > 7 else V(-h - .03, -.30 + .25 * (i - 6), zt + .02), .025, tile='rope', caps=False)
+    return m
+
+def rift():
+    m = Model('rift', 24); r = m.rng; zc = 1.72; n = 16; J = [(1.16, .86, 1.02, .80)[i % 4] * r.uniform(.94, 1.06) for i in range(n)]
+    O = lambda k, e=1.0, lift=0: [(math.cos(2 * math.pi * i / n) * .74 * k * (1 + (J[i] - 1) * e) + .07 * math.sin(4 * math.pi * i / n) * k, math.sin(2 * math.pi * i / n) * 1.34 * k * (1 + (J[i] - 1) * e)) for i in range(n)]
+    with m.at((0, 0, zc), ry(7)): [m.plate(O(k, e), t, tile, edge='fire', back=tile) for k, e, t, tile in ((1.0, 1.0, .05, 'redmetal'), (.84, .8, .10, 'fire'), (.66, .6, .15, 'glowyellow'), (.55, .5, .20, 'maw'), (.30, .5, .24, 'void'))]
+    for i, (x, y, h, rad, l) in enumerate(((-.62, .05, .95, .30, (-.22, 0)), (.60, -.06, .78, .30, (.24, 0)), (-.28, -.40, .46, .24, (-.05, -.12)), (.26, .42, .52, .25, (.05, .12)), (.30, -.50, .30, .18, (.06, -.06)), (-.42, .48, .36, .20, (-.08, .08)))): jag(m, x, y, h, rad, l, 'rock')
+    for x, y, z, s in ((-.98, .0, 1.35, .12), (1.00, .05, 1.75, .14), (.82, -.10, 2.55, .09), (-.82, .08, 2.45, .11)): m.loft([(x, y, z - s, 0), (x + .02, y, z, s * .8), (x, y, z + s * 1.2, 0)], 'rock', n=5)            # stones torn loose, hanging in the air
+    for a, L in ((-1.25, .88), (-2.2, .85), (-.35, .88), (1.2, .86), (2.5, .86)): c, q = math.cos(a), math.sin(a); p = V(-q, c, 0) * .055; k = V(c * L * .55, q * L * .55, .015) + p * 1.4; m.sheet([V(c * .2, q * .2, .02) - p, V(c * L, q * L, .012), k, V(c * .2, q * .2, .02) + p], 'fire')                      # glowing cracks in the ground
+    return m
+
+def village_hut_a():
+    """Round, with a tall straw cone."""
+    m = Model('village-hut-a', 50); ground(m, 1.90, 'dirt', 9, .04, sq=2.4); m.loft([(0, .15, 0, 1.28), (0, .15, 1.22, 1.20)], 'plaster', n=9, caps=(False, False)); m.loft([(0, .15, 0, 1.36), (0, .15, .26, 1.31)], 'rock', n=9, caps=(False, True))
+    for k in range(9): a = 2 * math.pi * k / 9 - math.pi / 2 + math.pi / 9; c, q = math.cos(a), math.sin(a); m.beam((c * 1.30, .15 + q * 1.30, .2), (c * 1.22, .15 + q * 1.22, 1.28), .12, caps=False)
+    m.spire((0, .15), [(1.05, 1.74), (1.75, 1.20), (2.45, .62), (3.0, .20)], 'thatch', n=10, eave='thatch', lip=.15); m.loft([(0, .15, 2.96, .26), (0, .15, 3.10, .18), (0, .15, 3.34, .03)], 'rope', n=7)
+    door(m, 0, -1.10, .0, w=.72, h=1.15, step=True); [m.beam((s * .62, -1.72, 0), (s * .58, -1.66, 1.28), .09) for s in (-1, 1)]; m.sheet([(-.74, -1.78, 1.18), (.74, -1.78, 1.18), (.66, -1.05, 1.62), (-.66, -1.05, 1.62)], 'hay'); m.sheet([(.74, -1.78, 1.16), (-.74, -1.78, 1.16), (-.66, -1.05, 1.60), (.66, -1.05, 1.60)], 'hay')
+    barrel(m, 1.32, -1.12, .03, .19, .5); sack(m, 1.52, -.72, .03, .17); logpile(m, -1.45, -.95, L=.7, r=.10, rows=(3, 2), axis='y'); return m
+
+def village_hut_b():
+    """Long and low, a straw roof nearly down to the ground, a stone hearth at one end."""
+    m = Model('village-hut-b', 50); ground(m, 1.92, 'dirt', 9, .04, sq=3); x0, x1, y0, y1 = -1.30, 1.22, -.70, 1.25; m.walls(x0, x1, y0, y1, 0, 1.25, 'planks'); corners(m, x0, x1, y0, y1, 0, 1.3, .17, 'wood')
+    m.gable((x0 + x1) / 2, .275, 1.25, x1 - x0, y1 - y0, 1.35, 'thatch', over=.30, thick=.24, sag=.10, gwall='planks', rows=2, ridge='thatch'); door(m, -.35, y0 - .02, 0, w=.74, h=1.12, step=False); window(m, .62, y0 - .02, .78, w=.48, h=.44); window(m, x0 - .02, .28, 1.52, 'x', .38, .38)
+    m.box((.62, .74, 1.2), 'stone', (1.58, .30, .6), taper=(1, .9), faces='xXyYZ'); m.box((.32, .46, 1.95), 'stone', (1.72, .30, 2.15), faces='xXyY'); m.box((.42, .56, .12), 'rock', (1.72, .30, 3.16)); m.box((.22, .34, .02), 'void', (1.72, .30, 3.23), faces='Z')
+    for x in (.35, 1.45): m.beam((x, -1.55, 0), (x, -1.55, 1.0), .08)
+    m.beam((.28, -1.55, .96), (1.52, -1.55, .96), .05, tile='rope'); [flap(m, [V(x, -1.55, .96 - h), V(x + w, -1.55, .96 - h), V(x + w, -1.55, .95), V(x, -1.55, .95)], [(0, 0), (1, 0), (1, 1), (0, 1)], t) for x, w, h, t in ((.44, .34, .50, 'c_linen'), (.84, .22, .36, 'c_red'), (1.12, .28, .55, 'c_green'))]       # washing on a line
+    barrel(m, -1.58, -.95, .03, .18, .46); sack(m, -1.32, -1.28, .03, .17); hay(m, -1.35, 1.58, .03, s=(.6, .4, .36)); return m
+
+PLUS = {'felled-stump': felled_stump, 'supply-crate': supply_crate, 'rift': rift, 'village-hut-a': village_hut_a, 'village-hut-b': village_hut_b, 'wonder': wonder, 'granary': granary, 'bank': bank, 'school': school, 'sawmill': sawmill, 'well': well, 'statue': statue, 'park': park, 'beacon': beacon, 'gold-mine': gold_mine, 'lumber-camp': lumber_camp, 'old-shrine': old_shrine,
         'village-hall': village_hall, 'lair': lair, 'treasure-chest': treasure_chest, 'relic': relic, 'flag-post': flag_post, 'portal': portal}
-CELLS = {**{k: 4 for k in PLUS}, 'wonder': 8, 'lair': 8, 'well': 2, 'statue': 2, 'beacon': 2, 'flag-post': 2, 'portal': 2, 'treasure-chest': 2, 'relic': 2}
+CELLS = {**{k: 4 for k in PLUS}, 'wonder': 8, 'lair': 8, 'well': 2, 'statue': 2, 'beacon': 2, 'flag-post': 2, 'portal': 2, 'treasure-chest': 2, 'relic': 2, 'felled-stump': 2, 'supply-crate': 4, 'rift': 2}

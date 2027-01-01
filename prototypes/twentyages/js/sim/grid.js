@@ -140,8 +140,9 @@ export class Grid {
     const n = this.w * this.h; this.used = new Int32Array(n);            // building id on a cell (walkable ones too: roads, open gates)
     this.road = new Uint8Array(n); this.block = new Uint8Array(n); this.base = new Uint8Array(n);
     for (let i = 0; i < n; i++) this.block[i] = this.base[i] = this.bits[i] & NO_WALK;
-    this.now = new Layer(this, this.block); this.land = new Layer(this, this.base);
+    this.now = new Layer(this, this.block); this.land = new Layer(this, this.base); this.cut = new Set(); this.gate = new Uint8Array(n); this.gates = new Set(); this.open = null;   // open: the land as it is for those whom gates let through; made with the first such gate
   }
+  wall(c, cx, cy, v, gate = false) { if (this.block[c] !== v) { this.block[c] = v; this.now.touch(cx, cy); } this.gate[c] = v && gate ? 1 : 0; if (this.open) { const p = gate ? 0 : v; if (this.pass[c] !== p) { this.pass[c] = p; this.open.touch(cx, cy); } } }
   // Slightly dearer next to a wall, so people don't scrape along corners
   tight(L, c) { const b = L.blocked, w = this.w; return (b[c - 1] || b[c + 1] || b[c - w] || b[c + w]) ? 0.35 : (this.road[c] ? -0.12 : 0); }
   cx(x) { return Math.max(0, Math.min(this.w - 1, Math.floor((x - this.ox) / this.cell))); }
@@ -159,18 +160,24 @@ export class Grid {
   // Buildings sit on even cells. Returns the snapped centre.
   snap(x, y) { const s = this.cell * 2; return [Math.round((x - this.ox) / s) * s + this.ox, Math.round((y - this.oy) / s) * s + this.oy]; }
   eachCell(x, y, cells, fn) { const a = Math.round((x - this.ox) / this.cell - cells / 2), b = Math.round((y - this.oy) / this.cell - cells / 2); for (let j = 0; j < cells; j++) for (let i = 0; i < cells; i++) { const cx = a + i, cy = b + j; if (cx < 0 || cy < 0 || cx >= this.w || cy >= this.h) { if (fn(-1, cx, cy) === false) return false; } else if (fn(cy * this.w + cx, cx, cy) === false) return false; } return true; }
-  canBuild(x, y, cells) { return this.eachCell(x, y, cells, c => c >= 0 && !(this.bits[c] & NO_BUILD) && !this.block[c] && !this.used[c] && !this.road[c]); }
+  canBuild(x, y, cells, wood = false) { return this.eachCell(x, y, cells, c => c >= 0 && !this.used[c] && !this.road[c] && (!(this.bits[c] & NO_BUILD) && !this.block[c] || wood && this.woods[c] > 0)); }
   // A wall may stand where nothing else can: half in a cliff, a forest or deep water, and on the steep strip beside it. One free cell is enough, so no gap is left
   canWall(x, y) { let free = 0; return this.eachCell(x, y, 2, c => { if (c < 0 || this.used[c] || this.road[c]) return false; if (this.block[c]) return true; if (this.bits[c] & NO_BUILD && !this.byCliff(c)) return false; free++; return true; }) && free > 0; }
   byCliff(c, r = 4) { const x = c % this.w, y = (c / this.w) | 0; for (let j = Math.max(0, y - r); j <= Math.min(this.h - 1, y + r); j++) for (let i = Math.max(0, x - r); i <= Math.min(this.w - 1, x + r); i++) if (this.base[j * this.w + i]) return true; return false; }
   inRock(x, y) { return this.eachCell(x, y, 2, c => c < 0 || this.base[c] > 0); }
-  place(id, x, y, cells, solid) { this.eachCell(x, y, cells, (c, cx, cy) => { if (c < 0) return; this.used[c] = id; if (solid && !this.block[c]) { this.block[c] = 1; this.now.touch(cx, cy); } }); }
-  setSolid(id, x, y, cells, solid) { this.eachCell(x, y, cells, (c, cx, cy) => { if (c < 0 || this.used[c] !== id || this.base[c]) return; const v = solid ? 1 : 0; if (this.block[c] !== v) { this.block[c] = v; this.now.touch(cx, cy); } }); }
-  lift(id, x, y, cells) { this.eachCell(x, y, cells, (c, cx, cy) => { if (c < 0 || this.used[c] !== id) return; this.used[c] = 0; if (!this.base[c] && this.block[c]) { this.block[c] = 0; this.now.touch(cx, cy); } }); }
+  place(id, x, y, cells, solid, gate = false) { if (gate) { this.gates.add(id); if (!this.open) { this.pass = this.block.slice(); this.open = new Layer(this, this.pass); } } this.eachCell(x, y, cells, (c, cx, cy) => { if (c < 0) return; this.used[c] = id; if (solid && !this.block[c]) this.wall(c, cx, cy, 1, gate); }); }
+  setSolid(id, x, y, cells, solid) { this.eachCell(x, y, cells, (c, cx, cy) => { if (c < 0 || this.used[c] !== id || this.base[c]) return; this.wall(c, cx, cy, solid ? 1 : 0, this.gates.has(id)); }); }
+  lift(id, x, y, cells) { this.gates.delete(id); this.eachCell(x, y, cells, (c, cx, cy) => { if (c < 0 || this.used[c] !== id) return; this.used[c] = 0; if (!this.base[c] && this.block[c]) this.wall(c, cx, cy, 0); }); }
   setRoad(x, y, on) { this.eachCell(x, y, 2, c => { if (c >= 0) this.road[c] = on ? 1 : 0; }); }
   roadNear(x, y, box) { const r = box / 2, a = this.cx(x - r), b = this.cx(x + r), c = this.cy(y - r), d = this.cy(y + r); for (let j = c; j <= d; j++) for (let i = a; i <= b; i++) if (this.road[j * this.w + i]) return true; return false; }
-  // Trees that burn or are felled open the ground for good
-  open(x, y) { const cx = this.cx(x), cy = this.cy(y); for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const X = cx + i, Y = cy + j, c = Y * this.w + X; if (X < 0 || Y < 0 || X >= this.w || Y >= this.h) continue; if (this.treeCell?.[c]) { this.treeCell[c] = 0; this.base[c] = 0; this.land.touch(X, Y); if (!this.used[c]) { this.block[c] = 0; this.now.touch(X, Y); } } } }
+  // ---- trees, by their number on the map ----
+  trees(i, r) { const T = this.map.trees, [x, y] = T[i], l = []; T.forEach((t, k) => { if (k !== i && !this.cut.has(k) && Math.abs(t[0] - x) < r && Math.abs(t[1] - y) < r) l.push(t); }); return l; }
+  // A tree comes down: its ground is free to walk and build on, unless a cliff or another tree holds it
+  fell(i) { if (this.cut.has(i) || !this.map.trees[i]) return; this.cut.add(i); const [x, y] = this.map.trees[i], others = this.trees(i, 200); this.eachCell(x, y, 6, (c, cx, cy) => { if (c < 0 || !(this.bits[c] & (NO_WALK | NO_BUILD)) || this.bits[c] & WATER) return; const px = this.px(c), py = this.py(c); if (Math.hypot(px - x, py - y) > 92 || others.some(t => Math.hypot(px - t[0], py - t[1]) < 70) || this.steep(px, py)) return; this.bits[c] &= ~(NO_WALK | NO_BUILD); if (this.base[c]) { this.base[c] = 0; this.land.touch(cx, cy); if (!this.used[c]) this.wall(c, cx, cy, 0); } }); }
+  regrow(i) { if (!this.cut.delete(i)) return; const [x, y] = this.map.trees[i], raw = this.raw ??= bytes(this.map.path.data); this.eachCell(x, y, 6, (c, cx, cy) => { if (c < 0 || this.used[c] || this.road[c]) return; if (Math.hypot(this.px(c) - x, this.py(c) - y) > 92 || this.bits[c] === raw[c]) return; this.bits[c] = raw[c]; if (raw[c] & NO_WALK && !this.base[c]) { this.base[c] = 1; this.land.touch(cx, cy); this.wall(c, cx, cy, 1); } }); }
+  // Ground that only trees keep from being built on
+  get woods() { if (this.wood) return this.wood; const W = this.wood = new Uint8Array(this.w * this.h); for (const t of this.map.trees) this.eachCell(t[0], t[1], 6, c => { if (c < 0 || !(this.bits[c] & (NO_WALK | NO_BUILD)) || this.bits[c] & WATER) return; const x = this.px(c), y = this.py(c); if (Math.hypot(x - t[0], y - t[1]) <= 92 && !this.steep(x, y)) W[c] = 1; }); return W; }
+  steep(x, y) { const i = Math.max(0, Math.min(this.tw - 2, Math.floor((x - this.ox) / 128))), j = Math.max(0, Math.min(this.th - 2, Math.floor((y - this.oy) / 128))), L = this.layersOf, k = j * this.tw + i; return !(L[k] === L[k + 1] && L[k] === L[k + this.tw] && L[k] === L[k + this.tw + 1]); }
   nearest(L, x, y, max = 24, mass = -1) { // closest free cell (on a given land mass when asked)
     const cx = this.cx(x), cy = this.cy(y); let best = -1, bd = Infinity;
     for (let r = 0; r <= max; r++) {
@@ -182,10 +189,10 @@ export class Grid {
     }
     return best;
   }
-  refresh() { this.now.refresh(); this.land.refresh(); }
+  refresh() { this.now.refresh(); this.land.refresh(); this.open?.refresh(); }
   // A route object the walker keeps: { layer, areas, i, goal, pts, exact }. `through` ignores buildings (raiders who must break in).
-  find(x, y, tx, ty, through = false) {
-    this.refresh(); const L = through ? this.land : this.now, s = L.blocked[this.at(x, y)] ? this.nearest(L, x, y, 12) : this.at(x, y); if (s < 0) return null;
+  find(x, y, tx, ty, through = false, friend = false) {
+    this.refresh(); const L = through ? this.land : friend && this.open || this.now, s = L.blocked[this.at(x, y)] ? this.nearest(L, x, y, 12) : this.at(x, y); if (s < 0) return null;
     const m = L.mass(L.area[s]); let g = this.at(tx, ty), exact = true; if (L.blocked[g] || L.mass(L.area[g]) !== m) { g = this.nearest(L, tx, ty, 40, m); exact = false; } if (g < 0) return null;
     const areas = L.route(L.area[s], L.area[g]); return areas && { L, areas, v: L.version, i: 0, goal: g, pts: [], exact, tx, ty };
   }

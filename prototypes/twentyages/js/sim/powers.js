@@ -6,7 +6,7 @@ export const LAUNCH = { 'missile-silo': 'nuclear-missile', 'black-hole-device': 
 export const powers = {
   boom(b) { // the blast's own maker gets the credit
     const from = { id: b.id, own: b.own, d: {}, traits: {}, dead: true, bld: true, kills: -1e9 }; this.emit('boom', { x: Math.round(b.x), y: Math.round(b.y), r: b.rings.at(-1)[0], big: b.rings.at(-1)[0] >= 1000 ? 1 : 0 });
-    this.near(b.x, b.y, b.rings.at(-1)[0], (o, d) => { if (o.fly || o.dead) return; const e = Math.max(0, d - o.r), k = b.rings.find(r => e <= r[0]); if (k) this.damage(from, o, k[1], 'spells', 'sure'); });
+    this.near(b.x, b.y, b.rings.at(-1)[0], (o, d) => { if (o.fly || o.dead) return; const e = Math.max(0, d - o.r), k = b.rings.find(r => e <= r[0]); if (k) this.damage(from, o, k[1], 'spells', 'plain'); });
   },
   blowUp(u) { if (BOOM[u.type]) this.kill(u); },
   launch(u, x, y) {
@@ -17,8 +17,8 @@ export const powers = {
   powersTick() {
     for (const u of this.list) if (u.aimAt && !u.dead) { const [x, y] = u.aimAt, dx = x - u.x, dy = y - u.y, d = Math.hypot(dx, dy); if (d <= 120) { u.x = x; u.y = y; this.kill(u); } else { u.x += dx / d * 120; u.y += dy / d * 120; } }
     if (this.tickN % 10) return; const T = this.time;
-    if (this.holes?.length) { this.holes = this.holes.filter(h => h.till > T); for (const h of this.holes) { this.emit('hole', { x: Math.round(h.x), y: Math.round(h.y), r: 400 }); const from = { id: h.id, own: h.own, d: {}, traits: {}, dead: true, bld: true, kills: -1e9 }; this.near(h.x, h.y, 400, o => { if (!o.dead) this.damage(from, o, 1000, 'spells', 'sure'); }); } }
-    for (const u of [...this.list]) { if (u.dead || u.site) continue; const t = u.traits, foe = u.target && this.units.get(u.target);
+    if (this.holes?.length) { this.holes = this.holes.filter(h => h.till > T); for (const h of this.holes) { this.emit('hole', { x: Math.round(h.x), y: Math.round(h.y), r: 400 }); const from = { id: h.id, own: h.own, d: {}, traits: {}, dead: true, bld: true, kills: -1e9 }; this.near(h.x, h.y, 400, o => { if (!o.dead) this.damage(from, o, 1000, 'spells', 'plain'); }); } }
+    for (const u of [...this.list]) { if (u.dead || u.site || u.in) continue; const t = u.traits, foe = u.target && this.units.get(u.target); if (foe) this.castTick(u, foe);
       if (t.ward1) this.near(u.x, u.y, 300, o => { if (o.bld || o.fly || o.hp >= o.max && o.mana >= o.maxMana || !this.ally[u.own][o.own] || MACHINE.test(o.type)) return; o.hp = Math.min(o.max, o.hp + o.max * .01); o.mana = Math.min(o.maxMana, o.mana + o.maxMana * .01); });
       if (t.lead) this.near(u.x, u.y, 1500, o => { if (o.bld || !this.ally[u.own][o.own]) return; this.buff(o, 'lead', 1.5, { swift: 1 }); if (o.regen > 0) o.hp = Math.min(o.max, o.hp + o.regen); });
       if (t.rage && foe) this.buff(u, 'berserk', 2, { haste: .5, swift: .3 });

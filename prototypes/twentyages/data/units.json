@@ -38,7 +38,14 @@
   "abilities": [
    "A01G",
    "A0C1"
-  ]
+  ],
+  "air": {
+   "dmg": 1749,
+   "range": 750,
+   "cd": 2,
+   "kind": "missile",
+   "speed": 1200
+  }
  },
  "emperors-guard": {
   "name": "Emperor's Guard",
@@ -166,7 +173,14 @@
    "A01W",
    "A0BZ",
    "A01G"
-  ]
+  ],
+  "air": {
+   "dmg": 5999,
+   "range": 1000,
+   "cd": 1,
+   "kind": "missile",
+   "speed": 1200
+  }
  },
  "healing-ward": {
   "name": "Healing Ward",
@@ -7001,7 +7015,14 @@
    "A0AR",
    "A04K",
    "A07D"
-  ]
+  ],
+  "air": {
+   "dmg": 7999,
+   "range": 750,
+   "cd": 3,
+   "kind": "missile",
+   "speed": 1200
+  }
  },
  "long-range-artillery": {
   "name": "Long Range Artillery",
@@ -9963,7 +9984,14 @@
   },
   "abilities": [
    "A0BL"
-  ]
+  ],
+  "air": {
+   "dmg": 9,
+   "range": 600,
+   "cd": 2,
+   "kind": "missile",
+   "speed": 1200
+  }
  },
  "elder-stalker": {
   "name": "Elder Stalker",
@@ -10005,7 +10033,14 @@
   },
   "abilities": [
    "A0BL"
-  ]
+  ],
+  "air": {
+   "dmg": 19,
+   "range": 600,
+   "cd": 2,
+   "kind": "missile",
+   "speed": 1200
+  }
  },
  "stalker-alpha": {
   "name": "Stalker Alpha",
@@ -10047,7 +10082,14 @@
   },
   "abilities": [
    "A0BL"
-  ]
+  ],
+  "air": {
+   "dmg": 99,
+   "range": 600,
+   "cd": 2,
+   "kind": "missile",
+   "speed": 1200
+  }
  },
  "young-spider": {
   "name": "Young Spider",
@@ -12416,7 +12458,14 @@
   },
   "abilities": [
    "A0BL"
-  ]
+  ],
+  "air": {
+   "dmg": 3,
+   "range": 600,
+   "cd": 2,
+   "kind": "missile",
+   "speed": 1200
+  }
  },
  "tower-level-10": {
   "name": "Tower level 10",

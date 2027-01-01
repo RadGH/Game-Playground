@@ -2,6 +2,24 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-01-original",
+   "date": "2027-01-01",
+   "title": "Closer to the original, and your reports fixed",
+   "items": [
+    "Enhanced: closed gates let friends through by themselves and keep enemies out. Armies plan their way through them",
+    "Trees in the way of a building come down when work begins. In Enhanced you can place buildings right on top of trees",
+    "Fighters from your barracks attack what they meet on the way to their gathering point",
+    "What a Builder makes goes into the bag first. Then you click the place where it should stand",
+    "Every building explains what it does, with your own numbers: food and how many it feeds, taxes, damage a second, power, what it trains and what it can become",
+    "Wild monsters gather round a hero who is still protected, and attack when that ends. A countdown shows how long you have",
+    "From the original: enemy leaders, sorcerers and your own special soldiers cast some fifteen spells that were missing",
+    "From the original: airships carry eight soldiers. Right-click one to board, and press Unload to get out. Heroes can hide in a hideout",
+    "From the original: workers clear trees, let them grow back and take up roads",
+    "From the original: several quests at a time, real ambushes, things to bring to the camp, and Camp Leaders and rebel camps on the small map",
+    "From the original: scientists cost gold, upgrades of buildings are instant, rebels can lose their workers, and dozens of smaller numbers now match"
+   ]
+  },
+  {
    "id": "2027-01-01-expansion",
    "date": "2027-01-01",
    "title": "Enhanced grows: events, policies, ways to win",

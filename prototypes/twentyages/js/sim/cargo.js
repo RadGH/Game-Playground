@@ -1,0 +1,15 @@
+// Riding inside something: an airship, a transport ship, a hideout. Who is inside stays in the match but can be neither seen nor hurt, and does nothing.
+const MOUTH = 60;
+export const holdOf = d => d.hold ?? (d.abilities?.includes('Sch3') ? 8 : d.abilities?.includes('S006') ? 1 : 0);
+export const cargo = {
+  roomIn(c, u) { const n = holdOf(c.d); if (!n || c.dead || c.site || c === u) return 'Nobody can go in there'; if (!this.ally[c.own][u.own]) return 'That is not yours'; if (u.bld || u.fly || u.d.sea || holdOf(u.d)) return 'That can’t be carried'; if (c.bld && !u.hero) return 'Only a hero can hide there'; return (c.cargo?.length ?? 0) >= n ? 'It is full' : ''; },
+  enter(u, c) { const why = this.roomIn(c, u); if (why) { this.tell(u.own, why, 'no'); return false; } this.start(u, null); u.queue = []; u.in = c.id; u.x = c.x; u.y = c.y; u.vx = u.vy = 0; u.target = 0; (c.cargo ??= []).push(u.id); this.emit('entered', { id: u.id, on: c.id }); return true; },
+  leave(u, x, y) { const c = this.units.get(u.in); if (c?.cargo) c.cargo = c.cargo.filter(i => i !== u.id); u.in = 0; const a = u.id * 2.4, r = (c?.r ?? 40) + 40, at = this.grid.nearest(this.grid.now, (x ?? u.x) + Math.cos(a) * r, (y ?? u.y) + Math.sin(a) * r, 14); if (at >= 0) { u.x = this.grid.px(at); u.y = this.grid.py(at); } u.route = null; u.idleFrom = this.time; },
+  aboard(c) { return (c.cargo ?? []).map(i => this.units.get(i)).filter(Boolean); },
+  boardStep(u, o) { const c = this.units.get(o.id); if (!c || c.dead) return false; const why = this.roomIn(c, u); if (why) { this.tell(u.own, why, 'no'); return false; } if (Math.hypot(c.x - u.x, c.y - u.y) <= c.r * (c.bld ? 1.42 : 1) + u.r + MOUTH + (c.d.sea ? 170 : 0)) { this.enter(u, c); return true; } this.go(u, c.x, c.y, c.r + u.r + 30); if (c.d.sea && !u.route && !u.vx && !u.vy && (u.stuck = (u.stuck ?? 0) + 1) > 40) { u.stuck = 0; this.tell(u.own, 'The ship must come closer to the shore', 'no'); return false; } return true; },
+  unloadStep(c, o) { // goes there first, then everybody steps out
+    if (!c.cargo?.length) return false; if (o.x !== undefined && !o.there) { if (!this.go(c, o.x, o.y, 40) && (c.route || c.fly || c.wait > this.time)) return true; o.there = true; } c.vx = c.vy = 0; const g = this.grid, x = o.x ?? c.x, y = o.y ?? c.y, n = g.nearest(g.now, x, y, 14);
+    if (n < 0 || Math.hypot(g.px(n) - c.x, g.py(n) - c.y) > 460) { this.tell(c.own, 'No ground to step out on here', 'no'); return false; } for (const u of this.aboard(c)) { const a = this.rnd() * 6.28, r = 20 + this.rnd() * 90, m = g.nearest(g.now, g.px(n) + Math.cos(a) * r, g.py(n) + Math.sin(a) * r, 8); c.cargo = c.cargo.filter(i => i !== u.id); u.in = 0; const k = m >= 0 && this.grid.now.mass(this.grid.now.area[m]) === this.grid.now.mass(this.grid.now.area[n]) ? m : n; u.x = g.px(k); u.y = g.py(k); u.route = null; u.idleFrom = this.time; } c.cargo = []; this.emit('unloaded', { id: c.id }); return false;
+  },
+  spill(c, by) { for (const u of this.aboard(c)) if (c.bld) this.leave(u); else { u.in = 0; this.kill(u, by); } c.cargo = []; },   // the carrier is gone: out of a building, down with a ship
+};

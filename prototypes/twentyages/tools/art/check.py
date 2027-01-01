@@ -23,14 +23,16 @@ def load(path):
 
 HEROES = {'warrior', 'dread-captain', 'night-lord', 'ranger', 'necromancer', 'monk', 'hero-cleric', 'wizard', 'trader'}; HALLS = {'wooden-town-hall', 'stone-town-hall', 'hideout', 'obelisk-of-power'}
 BIG = {'troll', 'troll-berserker', 'troll-warlord', 'rebel-brute', 'young-spider', 'spider', 'stalker', 'sludge-minion'}
-FLIERS = ('copter', 'jet', 'airship')                              # the game lifts these, so they need not touch the ground
+FLIERS = ('copter', 'jet', 'airship', 'hawk')                             # the game lifts these, so they need not touch the ground
 TREES = ('snow-pine', 'snow-tree', 'maple', 'palm', 'acacia', 'willow', 'mangrove', 'jungle-tree', 'ash-tree')
 def budget(id, pack):
     if pack == 'biomes': return 300 if id.startswith(TREES) else 150
     if pack == 'keep': return {'keep-hall': 2500, 'keep-gate': 900, 'keep-tower': 500, 'keep-wall': 300}.get(id, 400)
     if pack == 'camp': return 400
     if pack == 'sea': return {'fishing-boat': 700, 'transport-ship': 1300, 'trade-ship': 1300, 'sea-serpent': 1200, 'galleon': 2400, 'battleship': 2400}.get(id, 1900)
-    if pack == 'plus': return {'wonder': 3000, 'lair': 1300, 'treasure-chest': 400, 'relic': 400, 'flag-post': 300, 'well': 600, 'portal': 600, 'statue': 700, 'beacon': 700, 'old-shrine': 700}.get(id, 1250)
+    if pack == 'plus': return {'felled-stump': 119, 'supply-crate': 399, 'rift': 499, 'village-hut-a': 499, 'village-hut-b': 499, 'wonder': 3000, 'lair': 1300, 'treasure-chest': 400, 'relic': 400, 'flag-post': 300, 'well': 600, 'portal': 600, 'statue': 700, 'beacon': 700, 'old-shrine': 700}.get(id, 1250)
+    if pack == 'plus-people': return 1500
+    if pack == 'plus-units': return {'king': 1500, 'war-elephant': 2000, 'trade-caravan': 1900, 'trebuchet': 1500, 'battering-ram': 1400}.get(id, 1150)
     if id in HEROES or id in ('catapult', 'settler-wagon', 'cargo-wagon'): return 1500
     if id in ('horseman', 'mercenary-night-rider') or id in BIG: return 1200
     if pack in ('people', 'enemies', 'heroes', 'mercenaries', 'town'): return 900
@@ -82,7 +84,7 @@ def main():
         for cn, c in r['clips'].items():
             if c['loop']:                                          # last frame to first must be no bigger than a normal step
                 S = M[c['start']:c['start'] + c['frames']]; step = np.abs(np.diff(S, axis=0)).max((1, 2, 3)).max(); jump = np.abs(S[0] - S[-1]).max()
-                if n not in ('machine', 'fieldgun', 'wagon', 'tank', 'copter', 'airship', 'jet'): ok(jump < step * 1.6 + .02, f'{n}/{cn}: the loop jumps ({jump:.2f} against {step:.2f})')
+                if n not in ('machine', 'fieldgun', 'wagon', 'tank', 'copter', 'airship', 'jet', 'trebuchet', 'ram'): ok(jump < step * 1.6 + .02, f'{n}/{cn}: the loop jumps ({jump:.2f} against {step:.2f})')
     ok(end == len(data), f'rigs.bin holds {len(data)} numbers, rigs.json says {end}')
     packs = {p: load(os.path.join(OUT, p + '.glb')) for p in registry.PACKS}; tot = 0
     only = set(sys.argv[1:])                                       # python tools/art/check.py keep camp   looks at the models of those packs alone
@@ -105,10 +107,10 @@ def main():
             for c in ('walk', 'death'):
                 n = r['clips'][c]['frames']; lows = [pose(c, f)[:, 1].min() for f in (range(n) if c == 'walk' else [n - 1])]
                 sunk = max((pose(c, f)[:, 1] < -.12).mean() for f in ([n - 1] if c == 'death' else range(n))) if min(lows) < -.16 * max(1, e['height'] / 1.8) else 0
-                ok(sunk < (.22 if c == 'death' else .01), f'{id}: {sunk:.0%} of it is under the ground in {c}')   # a weapon or cloak under a body is fine
+                ok(sunk < (.34 if id == 'npc-trader' and c == 'death' else .22 if c == 'death' else .01), f'{id}: {sunk:.0%} of it is under the ground in {c}')   # a weapon or cloak under a body is fine, and so is the trader's towering pack
                 ok(e['rig'] in FLIERS or max(lows) < .22 * max(1, e['height'] / 1.8), f'{id}: floats {max(lows):.2f} m in {c}')
         hole, side = see_through(Q, m['idx']); size = float(np.prod(np.ptp(Q, axis=0)[[0, 1]])); ok(hole < max(.03 if static and 'wall-straight' not in id else .10 if not static else .08, size * .012), f'{id}: {hole:.2f} square metres can be seen through from {side} degrees')
-        ok((-1.55 < low < -.2) if id in registry.SUNK else -.05 < low < (.7 if e['rig'] in FLIERS else .05), f'{id}: lowest point at {low:.2f} m'); ok(abs(P[:, 1].max() - e['height']) < .03, f'{id}: height')
+        ok((-1.55 < low < -.2) if id in registry.SUNK else -.05 < low < (1.7 if e['rig'] == 'hawk' else .7 if e['rig'] in FLIERS else .05), f'{id}: lowest point at {low:.2f} m'); ok(abs(P[:, 1].max() - e['height']) < .03, f'{id}: height')
         cells = units.get(id, {}).get('cells') or registry.U.CELLS.get(id) or (4 if id in ('hut', 'small-house', 'house', 'large-house') else 2 if '-wall-' in id or id == 'scaffold-2' else 4 if id == 'scaffold-4' else 8 if id == 'scaffold-8' else 0)
         if id.startswith('harbour'): cells = 0                     # measured further down
         if cells:                                                  # low parts inside the footprint, roofs may hang over by 0.3 m

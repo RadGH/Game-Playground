@@ -31,11 +31,11 @@ def newell(P):
     L = np.linalg.norm(n); return (n / L if L > 1e-12 else np.array([0, 0, 1.])), L / 2
 
 # People are seen from about 50 m up, some 40 dots tall. Bigger heads and weapons keep them readable there.
-BOOST = dict(human=(1.19, 1.32), hero=(1.10, 1.20), child=(1.0, 1.1), brute=(1.08, 1.15), warlord=(1.05, 1.10), horse=(1.17, 1.30), gunner=(1.19, 1.22), horsebow=(1.17, 1.25))
+BOOST = dict(human=(1.19, 1.32), hero=(1.10, 1.20), child=(1.0, 1.1), brute=(1.08, 1.15), warlord=(1.05, 1.10), horse=(1.17, 1.30), gunner=(1.19, 1.22), horsebow=(1.17, 1.25), piker=(1.19, 1.0))
 def boost(m, rig):
     if rig not in BOOST or m.name == 'bomb': return
     import rigs
-    kh, kw = BOOST[rig]; J = dict(human=rigs.HUMAN, hero=rigs.HERO, child=rigs.CHILD, brute=rigs.BRUTE, warlord=rigs.WARLORD, horse=rigs.RIDER, gunner=rigs.HUMAN, horsebow=rigs.RIDER)[rig]; names = rigs.RB if rig in ('horse', 'horsebow') else rigs.HB
+    kh, kw = BOOST[rig]; J = dict(human=rigs.HUMAN, hero=rigs.HERO, child=rigs.CHILD, brute=rigs.BRUTE, warlord=rigs.WARLORD, horse=rigs.RIDER, gunner=rigs.HUMAN, horsebow=rigs.RIDER, piker=rigs.HUMAN)[rig]; names = rigs.RB if rig in ('horse', 'horsebow') else rigs.HB
     x, y, z = J['ha']; D = {names.index('rhead' if rig in ('horse', 'horsebow') else 'head'): (J['head'], kh), names.index('weaponR'): ((-x, y, z), kw), names.index('weaponL'): ((x, y, z), kw)}
     for i, b in enumerate(m.b):
         if b in D: c, k = D[b]; c = np.array(c); p = np.array(m.v[i]); q = c + (p - c) * k; q[2] = max(q[2], min(p[2], .012)); m.v[i] = q       # nothing is pushed into the ground
@@ -77,7 +77,7 @@ def bake(me, m, static):
                 for r in around(FEW, n):
                     h = tree.ray_cast(o, Vector(r), reach)
                     s += 1 if h[0] is None else min(1, h[3] / reach) ** 1.3
-                ao = s / len(FEW); low = min(1, (q[2] - gz) / (H * .55)); a = (m.minao + (1 - m.minao) * min(1, ao * 1.12)) * (.80 + .20 * low ** .7 if static or m.rig in ('spider', 'spiderling', 'stalker', 'blob', 'machine', 'fieldgun', 'wagon') else .60 + .40 * min(1, (q[2] - gz) / (H * .42)) ** 1.2)
+                ao = s / len(FEW); low = min(1, (q[2] - gz) / (H * .55)); a = (m.minao + (1 - m.minao) * min(1, ao * 1.12)) * (.80 + .20 * low ** .7 if static or m.rig in ('spider', 'spiderling', 'stalker', 'blob', 'machine', 'fieldgun', 'wagon', 'trebuchet', 'ram') else .60 + .40 * min(1, (q[2] - gz) / (H * .42)) ** 1.2)
                 memo[key] = a
             a = memo[key]; col[li, :3] = np.array((a, a ** 1.03, a ** .97)) * (np.array(tint) ** 1.7 if tint else 1); li += 1
     return col

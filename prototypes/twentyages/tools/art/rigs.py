@@ -460,8 +460,110 @@ def fly_rig(kind):
     for c in C.values(): c['mats'] = [pose(p) for p in c['poses']]
     return dict(bones=FLB, clips=C)
 
+# ---------------------------------------------------------------- the expansion: beasts on four legs, hawk, pikeman, trebuchet, ram
+
+QB = ['body', 'neck', 'head', 'jaw', 'tail', 'legFR', 'hoofFR', 'legFL', 'hoofFL', 'legBR', 'hoofBR', 'legBL', 'hoofBL', 'top']
+# F and B are the front and hind leg: hip, knee, foot. half = half the body's thickness when it lies on its side
+WOLF = dict(body=(0, 0, .72), neck=(0, -.40, .84), head=(0, -.60, 1.02), jaw=(0, -.74, .98), tail=(0, .48, .80), top=(0, 0, .88), F=((.12, -.34, .68), (.12, -.29, .38), (.12, -.35, .05)), B=((.12, .36, .68), (.13, .45, .36), (.13, .38, .05)), half=.20)
+BEAR = dict(body=(0, 0, .80), neck=(0, -.50, .94), head=(0, -.78, 1.04), jaw=(0, -1.0, .95), tail=(0, .76, .88), top=(0, 0, 1.12), F=((.24, -.46, .74), (.25, -.40, .41), (.25, -.46, .07)), B=((.24, .52, .74), (.25, .44, .41), (.25, .53, .07)), half=.34)
+ELEPHANT = dict(body=(0, 0, 1.7), neck=(0, -.95, 1.95), head=(0, -1.10, 2.05), jaw=(0, -1.80, 1.95), tail=(0, 1.22, 1.95), top=(0, .15, 2.52), F=((.46, -.72, 1.55), (.47, -.78, .84), (.47, -.72, .10)), B=((.46, .80, 1.55), (.47, .74, .84), (.47, .82, .10)), half=.8)
+def quad_rig(K, kind):
+    BASE = dict(body=[0] * 6, neck=[0, 0, 0], hd=[0, 0, 0], jaw=[0], tail=[0, 0], top=[0, 0], FR=[0, 0], FL=[0, 0], BR=[0, 0], BL=[0, 0], lay=[0])
+    def pose(p):
+        W = {}; b = p['body']; B = W['body'] = about(K['body'], eul(b[3], b[4], b[5]), b[:3]); W['neck'] = B @ about(K['neck'], eul(*p['neck'])); W['head'] = W['neck'] @ about(K['head'], eul(*p['hd'])); W['jaw'] = W['head'] @ about(K['jaw'], rx(p['jaw'][0]))
+        W['tail'] = B @ about(K['tail'], rz(p['tail'][1]) @ rx(p['tail'][0])); W['top'] = B @ about(K['top'], rz(p['top'][1]) @ rx(p['top'][0]))
+        for k in ('FR', 'FL', 'BR', 'BL'):
+            s = -1 if k[1] == 'R' else 1; rest = [V(s * q[0], q[1], q[2]) for q in K[k[0]]]; top = (B @ np.append(rest[0], 1))[:3]; tg = rest[2] + V(0, *p[k]); t = p['lay'][0]; pl = V(0, math.copysign(1, rest[1][1] - rest[0][1]), 0)
+            if t > 0: w = (B @ np.append(rest[2] + V(0, (-.2 if k[0] == 'F' else .2) * (1 if s > 0 else .2), .14), 1))[:3]; w[2] = max(rest[2][2], w[2]); tg = tg * (1 - t) + w * t
+            W['leg' + k], W['hoof' + k], _ = two_bone(rest, tg, B[:3, :3] @ pl, pl)(top)
+        return [W[q] for q in QB]
+    P0 = lambda: {q: np.array(v, float) for q, v in BASE.items()}; C = {}; u = K['body'][2] / .72; n = 30; fr = []; big = kind == 'elephant'
+    for f in range(n):
+        a = 2 * math.pi * f / n; p = P0(); p['body'][2] = .006 * u * math.sin(a); p['neck'][:] = [2.5 * math.sin(a), 0, 5 * math.sin(a + .5)]; p['hd'][:] = [2 * math.sin(a - .6), 0, 4 * math.sin(a + .2)]; p['jaw'][0] = 9 * math.sin(a) if big else 4 + 4 * math.sin(2 * a)
+        p['tail'][:] = [3 * math.sin(a), 14 * math.sin(2 * a)]; p['top'][:] = [0, 14 * math.sin(a)]; fr.append(p)
+    C['idle'] = dict(poses=fr, loop=True)
+    n, st, step, lift, off = dict(wolf=(10, .46, .30, .17, (0, .46, .5, .96)), bear=(14, .56, .26, .13, (0, .25, .5, .75)), elephant=(20, .62, .42, .20, (0, .25, .5, .75)))[kind]; fr = []
+    for f in range(n):                                             # wolves trot, heavy beasts walk one foot at a time
+        ph = f / n; a = 2 * math.pi * ph; p = P0()
+        for k, o in zip(('BL', 'FL', 'BR', 'FR') if kind != 'wolf' else ('BL', 'FR', 'BR', 'FL'), off): y, z, _ = gait(ph + o, step, st, lift); p[k][:] = [y, z]
+        s2 = math.sin(2 * a); p['body'][:] = [0, 0, (.022 if kind == 'wolf' else -.02 + .015 * u) * s2, 2 * s2 if kind == 'wolf' else 0, (1.5 if big else 2.5) * math.sin(a), 2.5 * math.sin(a)]
+        p['neck'][0] = (6 if kind == 'wolf' else 4) + 3 * math.sin(2 * a + 1); p['hd'][:] = [-4 - 2 * math.sin(2 * a), 0, -3 * math.sin(a)]; p['jaw'][0] = 12 * math.sin(a) if big else 8; p['tail'][:] = [18 if kind == 'wolf' else 4, 9 * math.sin(a)]; p['top'][0] = 1.5 * s2; fr.append(p)
+    C['walk'] = dict(poses=fr, loop=True, stride=round(2 * step / st, 3))
+    KEYS = dict(
+        wolf=[(0, 's', {}), (4, 'o', dict(body=[0, .14, -.10, -3, 0, 0], neck=[8, 0, 0], hd=[-10, 0, 0], jaw=[10], tail=[-20, 0])), (6, 'i', dict(body=[0, -.24, .02, -12, 0, 0], neck=[-6, 0, 0], hd=[2, 0, 0], jaw=[40], tail=[26, 0], FR=[-.26, .16], FL=[-.22, .10])),
+            (8, 'i', dict(body=[0, -.26, -.03, 7, 0, 0], neck=[16, 0, 8], hd=[6, 0, 14], jaw=[2], tail=[20, 0], FR=[-.24, 0], FL=[-.20, 0])), (10, 'l', dict(body=[0, -.20, -.03, 5, 0, 0], neck=[14, 0, -8], hd=[6, 0, -16], jaw=[2], tail=[20, 0], FR=[-.24, 0], FL=[-.20, 0])), (15, 's', {})],
+        bear=[(0, 's', {}), (5, 'o', dict(body=[0, .22, .16, -32, 0, -10], neck=[10, 0, 10], hd=[14, 0, 8], jaw=[30], FR=[-.10, .95], FL=[.02, .42])), (7, 'i', dict(body=[0, -.10, -.02, 2, 0, 16], neck=[6, 0, -14], hd=[0, 0, -10], jaw=[26], FR=[-.62, .16], FL=[-.06, .0])),
+            (9, 'o', dict(body=[0, -.12, -.05, 7, 0, 22], neck=[4, 0, -18], hd=[0, 0, -12], jaw=[10], FR=[-.40, 0], FL=[-.06, 0])), (16, 's', {})],
+        elephant=[(0, 's', {}), (6, 'o', dict(body=[0, .14, .03, -7, 0, 0], neck=[-12, 0, 0], hd=[-12, 0, 0], jaw=[-100], FR=[-.20, .52], FL=[0, 0], top=[6, 0])), (9, 'i', dict(body=[0, -.24, -.06, 6, 0, 0], neck=[12, 0, 8], hd=[14, 0, 10], jaw=[-18], FR=[-.42, 0], top=[-6, 0])),
+            (12, 'o', dict(body=[0, -.20, -.04, 4, 0, 0], neck=[4, 0, -10], hd=[-8, 0, -12], jaw=[-60], FR=[-.42, 0], top=[-4, 0])), (20, 's', {})])[kind]
+    C['attack'] = dict(hit=dict(wolf=8, bear=7, elephant=9)[kind], poses=play(KEYS, BASE, KEYS[-1][0] + 1))
+    if big: dn = dict(body=[0, 0, -.78, 5, 9, 4], neck=[14, 10, 12], hd=[18, 8, 10], jaw=[-62], tail=[-8, 10], top=[30, 24], FR=[-.35, 0], FL=[-.30, 0], BR=[.20, 0], BL=[.25, 0]); KD = [(0, 's', {}), (5, 'o', dict(body=[0, .10, .04, -8, -4, 0], neck=[-16, 0, 0], hd=[-12, 0, 0], jaw=[-95], FL=[-.1, .30])), (12, 'i', dn), (14, 'o', dict(dn, body=[0, 0, -.72, 4, 7, 4])), (17, 's', dn)]
+    else: z = K['body'][2] - K['half']; dn = dict(body=[-.10 * u, 0, -z, 0, 84, 8], neck=[10, 0, 10], hd=[8, 0, 0], jaw=[14], tail=[0, 20], lay=[1]); KD = [(0, 's', {}), (4, 'o', dict(body=[0, .08, .02, -12, -8, 0], neck=[-16, 0, 0], jaw=[28], FR=[-.12, .2])), (8, 's', dict(body=[0, 0, -.25 * u, 8, 18, 3], neck=[12, 0, 0], jaw=[10])), (13, 'i', dn), (15, 'o', dict(dn, body=[-.10 * u, 0, -z + .035, 0, 78, 8])), (17, 's', dn)]
+    C['death'] = dict(poses=play(KD, BASE, 20))
+    for c in C.values(): c['mats'] = [pose(p) for p in c['poses']]
+    return dict(bones=QB, clips=C)
+
+HKB = ['body', 'head', 'wingR', 'tipR', 'wingL', 'tipL', 'tail', 'feet']
+HAWK = dict(body=(0, 0, 1.75), head=(0, -.20, 1.82), wing=(.09, -.06, 1.80), tip=(.52, -.10, 1.84), tail=(0, .24, 1.74), feet=(0, .06, 1.66))
+def hawk_rig():
+    """Flies at the height of a person's head; the wings beat in every clip."""
+    K = HAWK; BASE = dict(body=[0] * 6, head=[0, 0], wing=[0, 0], tip=[0], tail=[0, 0], feet=[0])
+    def pose(p):
+        b = p['body']; B = about(K['body'], eul(*b[3:6]), b[:3]); W = {'body': B, 'head': B @ about(K['head'], eul(p['head'][0], 0, p['head'][1])), 'tail': B @ about(K['tail'], eul(p['tail'][0], 0, p['tail'][1])), 'feet': B @ about(K['feet'], rx(p['feet'][0]))}
+        for s, S in ((-1, 'R'), (1, 'L')): w, t = (V(s * K[q][0], *K[q][1:]) for q in ('wing', 'tip')); W['wing' + S] = B @ about(w, rz(s * p['wing'][1]) @ ry(-s * p['wing'][0])); W['tip' + S] = W['wing' + S] @ about(t, ry(-s * p['tip'][0]))
+        return [W[q] for q in HKB]
+    P0 = lambda: {q: np.array(v, float) for q, v in BASE.items()}; C = {}
+    def beat(n, amp, lean, rise, glide=0):
+        fr = []
+        for f in range(n):
+            ph = f / n; a = 2 * math.pi * ph; p = P0(); g = amp * (1 - glide * (.5 - .5 * math.cos(a / 2 * 2))); p['wing'][0] = 10 + g * math.cos(a); p['tip'][0] = -g * .6 * math.cos(a - 1.0) - 4; p['body'][2] = -rise * math.cos(a - .6); p['body'][3] = lean; p['head'][0] = -lean * .8; p['tail'][:] = [5 * math.sin(a), 0]; p['feet'][0] = 40; fr.append(p)
+        return fr
+    C['idle'] = dict(poses=beat(12, 38, -16, .05), loop=True); C['walk'] = dict(poses=beat(10, 40, 8, .05), loop=True, stride=2.6)
+    C['attack'] = dict(hit=7, poses=play([(0, 's', dict(wing=[30, 0], feet=[40])), (4, 'o', dict(body=[0, .25, .35, -34, 0, 0], wing=[58, 8], tip=[-10], head=[24, 0], feet=[-10])), (7, 'i', dict(body=[0, -.45, -.55, -14, 0, 0], wing=[34, -10], tip=[16], head=[20, 0], feet=[-62], tail=[-18, 0])), (9, 'l', dict(body=[0, -.40, -.45, -20, 0, 0], wing=[-20, 0], tip=[-12], head=[16, 0], feet=[-50])), (12, 's', dict(body=[0, -.10, -.10, -16, 0, 0], wing=[40, 0], tip=[-10], feet=[10])), (15, 's', dict(wing=[30, 0], feet=[40]))], BASE, 16))
+    lie = dict(body=[0, 0, -1.63, 4, 164, 20], head=[10, 30], wing=[-4, 22], tip=[6], tail=[6, 8], feet=[-20]); C['death'] = dict(poses=play([(0, 's', dict(wing=[30, 0], feet=[40])), (4, 'o', dict(body=[0, .1, .15, -30, 30, 20], wing=[60, 0], tip=[20])), (11, 'i', dict(lie, wing=[40, 10])), (13, 'o', dict(lie, body=[0, 0, -1.55, 4, 160, 20], wing=[14, 16])), (16, 's', lie)], BASE, 20))
+    for c in C.values(): c['mats'] = [pose(p) for p in c['poses']]
+    return dict(bones=HKB, clips=C)
+
+def piker_clips(P):
+    """A very long spear: upright at rest and on the march, levelled in both hands for the thrust."""
+    C = human_clips(P); d = V(.02, .03, 1.0); d = d / np.linalg.norm(d)
+    for n in ('idle', 'walk'):
+        for f, p in enumerate(C[n]['poses']):
+            dz = p['hR'][2] - (STAND['hR'][2] if n == 'idle' else .80); p['hR'] = np.array([-.42, -.22, .93 + dz * .5, *d, 0.]); p['eR'] = np.array([-.9, .5, -.3])
+            if n == 'walk': p['chest'][2] *= .5; p['root'][5] *= .6; p['head'][2] *= .5; p['hR'][3:6] = [.02, -.10, 1]
+    a = -48; D = V(*tc(a, 0, -1, .10)); D = D / np.linalg.norm(D); S = V(-.30, .02, .96)
+    def lev(k=0, up=0): h = S + D * k + V(0, 0, up); return dict(hR=[*h, *D, 0], hL=[*(h + D * .46), *D, 0])
+    A = dict(GUARD, root=[0, .04, -.05, 2, 0, a * .55], chest=[6, 0, a * .45], head=[2, 0, -a * .92], eR=[-.8, .6, -.2], eL=[.4, .3, -.9], fR=[-.17, .22, 0, 0, -50], fL=[.15, -.20, 0, 0, -4], **lev())
+    low = dict(root=[0, 0, -.02, 0, 0, -8], chest=[4, 0, -4], head=[0, 0, 10], hR=[-.42, -.22, .93, *d, 0], hL=[.30, -.30, .92, .1, -.2, 1, 0], fR=[-.17, .14, 0, 0, -30], fL=[.16, -.11, 0, 0, 6])
+    C['attack'] = dict(hit=7, poses=play([(0, 's', low), (4, 'o', dict(lev(-.12), root=[0, .12, -.06, -3, 0, a * .55])), (5, 'l', dict(lev(-.13), root=[0, .12, -.06, -3, 0, a * .55])), (7, 'i', dict(lev(.20), root=[0, -.20, -.11, 8, 0, a * .55], chest=[14, 0, a * .45], fL=[.15, -.42, 0, 0, -4], fR=[-.17, .24, .04, 26, -50])), (9, 'l', dict(lev(.18), root=[0, -.20, -.11, 8, 0, a * .55], chest=[13, 0, a * .45], fL=[.15, -.42, 0, 0, -4], fR=[-.17, .24, .04, 26, -50])), (13, 's', {}), (18, 's', low)], A, 19))
+    for p in C['death']['poses'][6:]: p['hR'][3:7] = [-.75, .10, .62, 0]                                            # the long shaft ends up flat on the ground
+    return {k: C[k] for k in ('idle', 'walk', 'attack', 'death')}
+
+TRB = ['body', 'wheelF', 'wheelB', 'arm', 'load', 'weight']
+TREB = dict(wf=(0, -1.05, .36), wb=(0, 1.05, .36), r=.36, arm=(0, -.15, 2.45), tip=(0, 1.70, .68), short=(0, -.78, 3.08))
+RMB = ['body', 'wheelF', 'wheelB', 'beam']
+RAM = dict(wf=(0, -.95, .38), wb=(0, .95, .38), r=.38)
+def engine_rig(kind):
+    """trebuchet: a long arm with a hanging weight. ram: a log that swings forward under a roof."""
+    M = TREB if kind == 'trebuchet' else RAM; BASE = dict(body=[0] * 5, wh=[0, 0], arm=[0], load=[1], beam=[0, 0], sag=[0])
+    def pose(p):
+        b = p['body']; g = p['sag'][0]; B = about((0, 0, .4), eul(b[3], b[4], 0), b[:3]); W = [B] + [M4(t=(0, b[1] + s * .06 * g, 0)) @ about(M[q], rx(p['wh'][i])) for i, (q, s) in enumerate((('wf', -1), ('wb', 1)))]
+        if kind == 'ram': return W + [B @ M4(t=(0, p['beam'][0], p['beam'][1]))]
+        A = B @ about(M['arm'], rx(p['arm'][0])); q = (A @ np.append(V(*M['short']), 1))[:3]; return W + [A, A if p['load'][0] > .5 else M4(np.zeros((3, 3)), (A @ np.append(V(*M['tip']), 1))[:3]), M4(rx(b[3] * .3), q - rx(b[3] * .3) @ V(*M['short']))]
+    P0 = lambda: {q: np.array(v, float) for q, v in BASE.items()}; C = {}; fr = []
+    for f in range(20): p = P0(); a = 2 * math.pi * f / 20; p['arm'][0] = .6 * math.sin(a); p['beam'][0] = .02 * math.sin(a); fr.append(p)
+    C['idle'] = dict(poses=fr, loop=True); n = 16; fr = []
+    for f in range(n): ph = f / n; p = P0(); p['wh'][:] = 90 * ph; j = math.sin(4 * math.pi * ph); p['body'][:] = [0, 0, .012 * abs(j), .6 * j, .9 * math.sin(2 * math.pi * ph)]; p['arm'][0] = math.sin(4 * math.pi * ph + 1); p['beam'][0] = .05 * math.sin(2 * math.pi * ph); fr.append(p)
+    C['walk'] = dict(poses=fr, loop=True, stride=round(math.pi / 2 * M['r'], 3))
+    if kind == 'ram': C['attack'] = dict(hit=8, poses=play([(0, 's', {}), (5, 'o', dict(beam=[.55, .07], body=[0, .05, 0, -1, 0])), (8, 'i', dict(beam=[-.72, .05], body=[0, -.05, 0, 1.5, 0])), (9, 'l', dict(beam=[-.60, .04], body=[0, .05, .02, -2, 0])), (13, 's', dict(beam=[.18, .02])), (18, 's', {})], BASE, 19))
+    else: C['shoot'] = dict(hit=8, poses=play([(0, 's', {}), (2, 'o', dict(arm=[-3])), (8, 'i', dict(arm=[112], body=[0, -.05, .01, 1.5, 0])), (9, 'l', dict(arm=[130], load=[0], body=[0, -.06, .01, 2, 0])), (12, 'o', dict(arm=[152], load=[0], body=[0, .04, 0, -1.5, 0])), (16, 's', dict(arm=[126], load=[0])), (20, 's', dict(arm=[138], load=[0])), (38, 's', dict(arm=[0], load=[0])), (41, 'l', dict(load=[0])), (42, 'l', {}), (45, 'l', {})], BASE, 46))
+    C['death'] = dict(poses=play([(0, 's', {}), (3, 'o', dict(body=[0, 0, .08, 3, 4], arm=[20])), (9, 'i', dict(body=[0, 0, -.16, -4, -8], arm=[52], beam=[-.25, -.22], sag=[1], load=[0])), (11, 'o', dict(body=[0, 0, -.13, -3, -6], arm=[40], beam=[-.25, -.18], sag=[1], load=[0])), (14, 's', dict(body=[0, 0, -.16, -4, -8], arm=[46], beam=[-.25, -.22], sag=[1], load=[0]))], BASE, 18))
+    for c in C.values(): c['mats'] = [pose(p) for p in c['poses']]
+    return dict(bones=TRB if kind == 'trebuchet' else RMB, clips=C)
+
 RIGS = dict(tank=tank_rig, copter=lambda: fly_rig('copter'), jet=lambda: fly_rig('jet'), airship=lambda: fly_rig('airship'), dragon=dragon_rig, human=lambda: human_rig(HUMAN), hero=lambda: human_rig(HERO), child=lambda: human_rig(CHILD), sentinel=lambda: human_rig(scaled(HUMAN, 1.5)), guard=lambda: human_rig(scaled(HUMAN, 1.75)), general=lambda: human_rig(scaled(HUMAN, 2.0)), emperor=lambda: human_rig(scaled(HUMAN, 3.5)), brute=lambda: human_rig(BRUTE, True), warlord=lambda: human_rig(WARLORD, True), gunner=lambda: human_rig(HUMAN, clips=gunner_clips), horse=horse_rig, horsebow=lambda: horse_rig(True), fieldgun=lambda: machine_rig(True),
-            spider=lambda: spider_rig(1.0), spiderling=lambda: spider_rig(.62, .92), stalker=lambda: spider_rig(1.12, 1.28, 1.05), blob=blob_rig, machine=machine_rig, wagon=wagon_rig)
+            spider=lambda: spider_rig(1.0), spiderling=lambda: spider_rig(.62, .92), stalker=lambda: spider_rig(1.12, 1.28, 1.05), blob=blob_rig, machine=machine_rig, wagon=wagon_rig,
+            wolf=lambda: quad_rig(WOLF, 'wolf'), bear=lambda: quad_rig(BEAR, 'bear'), elephant=lambda: quad_rig(ELEPHANT, 'elephant'), hawk=hawk_rig, piker=lambda: human_rig(HUMAN, clips=piker_clips), trebuchet=lambda: engine_rig('trebuchet'), ram=lambda: engine_rig('ram'))
 
 def build():
     Cv = np.array([[1, 0, 0, 0], [0, 0, 1, 0], [0, -1, 0, 0], [0, 0, 0, 1]], float)

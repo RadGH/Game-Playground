@@ -127,3 +127,8 @@ input[type=checkbox] { appearance: none; margin: 0; flex: none; background: #000
 @media (max-height: 520px) and (min-width: 560px) { .mid { left: 50%; right: auto; transform: translateX(-50%); top: 35px; width: auto; max-width: 46%; align-items: center; } .mid .clock { margin: 0; } .visit { left: auto; right: 6px; width: 330px; } }
 .left.tiny .btn { padding: 0 9px; gap: 0; } .left.tiny .btn i:not(.ic) { display: none; } .left.tiny { gap: 4px; }
 .top.side { left: auto; right: 62px; transform: none; }
+.top.side .res small { display: none; }
+
+/* several quests at once; longer tooltips for buildings */
+.quest .q { display: flex; align-items: center; gap: 9px; } .quest:has(.q + .q) { flex-direction: column; align-items: flex-start; gap: 3px; } .quest .q + .q .ic, .quest:has(.q + .q) .ic { width: 24px; height: 24px; }
+.tp .to { color: var(--dim); } .tp .to small { color: var(--gold); margin-right: 4px; } .stats.does { margin-top: 2px; } .bag button img, .ware > img { object-fit: contain; } .bag button img { width: 100%; height: 100%; }

@@ -59,7 +59,7 @@
    "price": 20,
    "sell": 10,
    "mat": 1,
-   "sight": 200
+   "sight": 500
   },
   "gem": {
    "name": "Gem",

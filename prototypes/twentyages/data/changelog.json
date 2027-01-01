@@ -2,6 +2,24 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-01-reports",
+   "date": "2027-01-01",
+   "title": "Fixes from your reports",
+   "items": [
+    "A harbour is built facing the way its outline showed when you placed it",
+    "An open gate can be upgraded, the same as a closed one",
+    "Walls can be laid on any dry ground your people can walk on",
+    "Workers sent to clear trees deep inside a forest cut a way in toward them",
+    "Soldiers you left standing somewhere walk back there after chasing an enemy off",
+    "Hold Shift and press Hold to make units hold their ground once they arrive",
+    "Point at your gold to see what comes in and what takes it away: your hero's share and the scientists' pay. The small number beside your gold is now what is really left every 5 seconds",
+    "An upgrade warns you when the new building has nothing it can train yet, and says what each unit needs",
+    "Achievements are in the in-game menu as well",
+    "Rapid-fire gun towers show a muzzle flash and tracers",
+    "Bug reports now include a picture of the battlefield"
+   ]
+  },
+  {
    "id": "2027-01-01-workers",
    "date": "2027-01-01",
    "title": "Workers that look after the town",

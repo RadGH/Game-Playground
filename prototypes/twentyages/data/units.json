@@ -1277,6 +1277,9 @@
   ]
  },
  "strong-gate-open": {
+  "upgradesTo": [
+   "reinforced-gate-open"
+  ],
   "name": "Strong Gate",
   "level": 1,
   "hp": 300,
@@ -2399,6 +2402,9 @@
   ]
  },
  "reinforced-gate-open": {
+  "upgradesTo": [
+   "steel-gate-open"
+  ],
   "name": "Reinforced Gate",
   "level": 1,
   "hp": 1250,
@@ -3081,6 +3087,9 @@
   ]
  },
  "steel-gate-open": {
+  "upgradesTo": [
+   "laser-gate-open"
+  ],
   "name": "Steel Gate",
   "level": 1,
   "hp": 3000,
@@ -7521,6 +7530,9 @@
   ]
  },
  "wooden-gate-open": {
+  "upgradesTo": [
+   "strong-gate-open"
+  ],
   "name": "Wooden Gate",
   "level": 1,
   "hp": 200,

@@ -109,7 +109,7 @@ export class World {
   // ---- orders ------------------------------------------------------------------------------------------------------
   // { t: move | attack-move | attack | guard | hold | build | repair | harvest | patrol, x, y, id }
   give(u, o, add = false) { if (u.in) { const c = this.units.get(u.in); if (c && !c.bld) return; this.leave(u); } if (add && u.order && u.order.t !== 'patrol') { if (u.order.t === 'harvest') { const back = u.order; this.start(u, o); u.queue.unshift(back); return; } const k = u.queue.findIndex(q => q?.t === 'harvest'); if (k < 0) u.queue.push(o); else u.queue.splice(k, 0, o); return; } u.queue = []; this.start(u, o); }
-  start(u, o) { if (u.order?.t === 'build' && u.order.plan) u.order.plan.by = 0; u.order = o; u.route = null; u.target = o?.t === 'attack' ? o.id : 0; u.chase = false; u.stuck = 0; u.job = null; if (o) u.rest = false; else u.idleFrom = this.time; }
+  start(u, o) { if (u.order?.t === 'build' && u.order.plan) u.order.plan.by = 0; u.order = o; u.post = null; u.route = null; u.target = o?.t === 'attack' ? o.id : 0; u.chase = false; u.stuck = 0; u.job = null; if (o) u.rest = false; else u.idleFrom = this.time; }
   done(u) { this.start(u, u.queue.shift() ?? null); }
   go(u, x, y, near = 24, through = false) { // one step towards a place; true when there
     const dx = x - u.x, dy = y - u.y, d = Math.hypot(dx, dy); if (d <= near) { u.vx = u.vy = 0; u.route = null; return true; } if (u.fly) { this.push(u, dx / d, dy / d, d); return false; }
@@ -136,7 +136,8 @@ export class World {
       }
     }
     if (o?.t === 'blow') { const t = this.units.get(o.id); if (!t || t.dead) this.done(u); else if (this.go(u, t.x, t.y, u.r + t.r + 40)) this.blowUp(u); return; }
-    if (hunts && this.tickN >= u.next) { u.next = this.tickN + 5; const r = u.bld ? u.range + 60 : o?.t === 'hold' ? u.range + 40 : w.acquire || 500, t = this.look(u, r); if (t && (!u.bld || Math.hypot(t.x - u.x, t.y - u.y) - t.r <= u.range + 6)) { u.target = t.id; u.route = null; u.vx = u.vy = 0; return; } }
+    if (hunts && this.tickN >= u.next) { u.next = this.tickN + 5; const r = u.bld ? u.range + 60 : o?.t === 'hold' ? u.range + 40 : w.acquire || 500, t = this.look(u, r); if (t && (!u.bld || Math.hypot(t.x - u.x, t.y - u.y) - t.r <= u.range + 6)) { if (!o && !u.post && !u.bld && !u.hero && !u.servant && !u.pet && u.own < 12) u.post = [u.x, u.y, u.face]; u.target = t.id; u.route = null; u.vx = u.vy = 0; return; } }
+    if (!o && u.post) { if (this.go(u, u.post[0], u.post[1], 30) || !u.route && u.wait <= T && (u.stuck = (u.stuck ?? 0) + 1) > 20) { u.face = u.post[2]; u.post = null; u.stuck = 0; } return; }   // back to where they stood
     if (!o && u.own === WILD && !u.target && this.anyHero && this.stalk(u)) return;
     if (!o && (u.servant || u.pet) && u.ahead) { if (this.go(u, u.ahead[0], u.ahead[1], 40)) u.face = u.ahead[2]; return; }
     if (!o) { u.vx = u.vy = 0; if (u.type === 'worker' && u.own < 12) this.idleWorker(u); else if (u.type === 'repair-vehicle') this.mender(u); else if ((u.d.fish || u.d.trade) && !u.rest && u.own < 12 && T - (u.idleFrom ?? 0) > 2) this.start(u, { t: u.d.fish ? 'fish' : 'trade' }); return; }

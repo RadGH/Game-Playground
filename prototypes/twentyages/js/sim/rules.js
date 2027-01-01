@@ -32,6 +32,8 @@ export const RESEARCH = {
   farming: { name: 'Grain Farming', base: 250, step: 500, max: 999 }, homes: { name: 'Houses', base: 500, step: 1000, max: 30 }, woodcutting: { name: 'Wood Cutting', base: 500, step: 1000, max: 9 }, masonry: { name: 'Building', base: 200, step: 400, max: 30 }, movement: { name: 'Movement', base: 300, step: 750, max: 30 },
   infantry: { name: 'Infantry', base: 1000, step: 2000, max: 10, tech: true }, tanks: { name: 'Tanks', base: 1000, step: 2000, max: 10, tech: true }, aircraft: { name: 'Aircraft', base: 1000, step: 2000, max: 10, tech: true }, towers: { name: 'Towers', base: 1000, step: 2000, max: 10, tech: true }, destruction: { name: 'Destruction', base: 1000, step: 2000, max: 10, tech: true },
 };
+// Gold every 5 seconds, as the top bar shows it: taxes in, the hired hero's share and the scientists' pay out (they are paid every 2 seconds while they research)
+export const heroCut = p => p.income - Math.floor(p.income * (100 - (p.pay ?? 0)) / 100), sciencePay = p => p.project ? Math.floor(Math.floor(p.citizens * p.work.science / 100) / 25) * 2.5 : 0, goldNet = p => p.income - heroCut(p) - sciencePay(p);
 export const techStep = level => level >= 10 ? 3 : level >= 5 ? 2 : level >= 2 ? 1 : 0;   // levels 2, 5 and 10 unlock the three special units
 export const RANKS = [[200, 'God', 1], [100, 'Demigod', .75], [50, 'Hero', .5], [25, 'Grandmaster', .3], [10, 'Master', .2], [5, 'Veteran', .1]];
 export const rankOf = kills => RANKS.find(r => kills >= r[0]) ?? null;

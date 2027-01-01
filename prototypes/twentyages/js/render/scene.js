@@ -34,4 +34,7 @@ export class Scene {
     this.ray.setFromCamera({ x: px / this.width * 2 - 1, y: 1 - py / this.height * 2 }, this.cam); const o = this.ray.ray.origin, d = this.ray.ray.direction; if (d.y > -.02) return null; let t = Math.max(0, (o.y - 44) / -d.y), step = .8, was = t; for (let i = 0; i < 400; i++) { const x = (o.x + d.x * t) / M, y = -(o.z + d.z * t) / M, h = Math.max(this.ground.y(x, y), this.ground.waterY(x, y)); if (o.y + d.y * t <= h) { if (step < .06) return { x, y }; t = was; step /= 4; } was = t; t += step; } return null;
   }
   render() { this.renderer.render(this.scene, this.cam); }
+  /** The picture for a bug report: draw now and read in the same moment (a WebGL canvas read later comes back black), with the
+   *  bars and names canvas on top; longest side 1600. */
+  shot(over) { this.render(); const c = this.renderer.domElement, k = Math.min(1, 1600 / Math.max(c.width, c.height)), t = document.createElement('canvas'); t.width = Math.round(c.width * k); t.height = Math.round(c.height * k); const g = t.getContext('2d'); g.drawImage(c, 0, 0, t.width, t.height); if (over?.width) g.drawImage(over, 0, 0, t.width, t.height); for (const q of [0.6, 0.4, 0.25, 0.15]) { const u = t.toDataURL('image/jpeg', q); if (u.length <= 400000) return u; } return null; }
 }

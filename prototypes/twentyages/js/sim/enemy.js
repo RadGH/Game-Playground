@@ -68,5 +68,5 @@ export const enemy = {
   rebel(u) { this.players[u.own].pop -= u.d.food; u.own = REBELS; this.army.rebels.push(u); this.start(u, null); this.restat(u); this.emit('rebelled', { id: u.id }); },
   enemyDied(u, by) { if (u.type === 'pirate-ship') this.goalKill('sink', by); if (by?.own < 12 && u.own >= 12 && u.own !== NEUTRAL && this.players[by.own].role === 'empire') { const p = this.players[by.own], n = (u.prize ?? 0) + (u.quiet ? 0 : this.rule.bounty * Math.max(1, u.level ?? u.d.level ?? 1)); p.gold += n; if (u.prize) this.tell(p.id, `${u.d.sea ? 'Pirates sunk' : 'The champion is dead'}: +${n} gold`, 'good'); }
     if (u.post && this.rule.guards) this.after(600, 'returnPost', u.post); },
-  returnPost(q) { const u = this.spawn(q.type, q.own, q.x, q.y, { face: q.a * Math.PI / 180, post: q }); if (u.bld) this.grid.place(u.id, q.x, q.y, u.d.cells, !u.d.walkable); else u.order = { t: 'guard', x: q.x, y: q.y }; },
+  returnPost(q) { if (!this.D[q?.type]) return; const u = this.spawn(q.type, q.own, q.x, q.y, { face: q.a * Math.PI / 180, post: q }); if (u.bld) this.grid.place(u.id, q.x, q.y, u.d.cells, !u.d.walkable); else u.order = { t: 'guard', x: q.x, y: q.y }; },
 };

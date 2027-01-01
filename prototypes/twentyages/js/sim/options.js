@@ -80,6 +80,7 @@ export const KNOBS = {
   wildlife: on('wild', 'Deer in the woods', 'They run when somebody comes near', false, true),
   veterans: on('people', 'Soldiers make a name', 'A soldier who becomes a Master gets a name, and you hear of his end', false, true),
   generals: on('people', 'Hired heroes lead armies', 'Soldiers near a hero their empire pays hit harder and take less', false, true),
+  pace: on('people', 'Armies grow with their empire', 'Every age makes soldiers and towers stronger, older kinds most of all. Weapons research adds a share of the damage and cuts through armor. With up to four empires the population limit grows by 2 an age from the Dark age on', false, true),
   refit: on('people', 'New gear for old soldiers', 'Soldiers at home can become the next kind for the difference in price', false, true),
 
   xp: num('heroes', 'Experience', '', 100, 25, 400, 25, '%'),

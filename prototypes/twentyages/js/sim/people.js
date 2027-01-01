@@ -32,7 +32,9 @@ export const SERVICE = {
 };
 export const people = {
   pol(p, k) { return !!p.policies?.includes(k); },
-  capOf(p) { return this.rule.popCap + (this.pol(p, 'levy') ? 15 : 0) + (p.room ?? 0); },
+  capOf(p) { return this.rule.popCap + (this.pol(p, 'levy') ? 15 : 0) + (p.room ?? 0) + (this.rule.pace && this.players.filter(q => q.active && q.role === 'empire').length <= 4 ? 2 * Math.max(0, p.age - 6) : 0); },
+  // What the empire's own progress adds to a soldier or a tower: a little for every age, more for the ages since his kind was new
+  paceOf(u) { const p = this.players[u.own], w = u.d.weapon; if (!this.rule.pace || u.own > 11 || !p?.research || p.role !== 'empire' || !w || u.hero || u.band || u.pet || u.type === 'worker') return null; const late = Math.max(0, p.age - (u.d.age ?? 1)), all = .02 * (p.age - 1), old = (u.bld ? .12 : .08) * late, arms = p.research[u.bld ? 'defense' : 'weapons']; return { share: all + old, hit: all + old + .04 * arms, pierce: Math.min(.6, .02 * arms) }; },
   setPolicy(p, k) { // once to take it up, once more to drop it
     if (!this.rule.policies || !POLICIES[k]) return 'No such policy'; p.policies ??= []; const i = p.policies.indexOf(k), T = this.time; if ((p.policyAt ?? -99) + SWAP > T && p.policies.length >= 1) return `The people need ${Math.ceil(p.policyAt + SWAP - T)} s to get used to the last change`;
     if (i >= 0) { p.policies.splice(i, 1); p.policyAt = T; } else { if (p.policies.length >= slotsAt(p.age)) return 'No free place. Drop another policy first'; p.policies.push(k); p.policyAt = T; } this.restatOwner(p.id); return '';

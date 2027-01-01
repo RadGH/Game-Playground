@@ -5,6 +5,8 @@
 - **Next:** steps and rulings in `D:\playground\agent\heroes-remaster-checklist.md`. Publish with `tools/go-live.sh twentyages` only while nobody plays (room server on 8762).
 - **Parked:** more hand-made maps (add to `js/sim/maps.js` + `data/maps/<id>.json`); controller.
 
+**Empire against hero (2027-01-01, from Radley's first full match):** the Enhanced rule `pace` (`people.js paceOf`, `capOf`) makes soldiers and towers grow with ages and research. Measure it with `node tools/balance.mjs enhanced 40 ranger guards|leaders|pack` (biggest pack an army and a hero beat at the same minute).
+
 A real-time strategy game for 1-12 players: lead an empire through twenty ages, or play one hero, against the Emperor's armies. A faithful remaster of a favourite custom map: rules and numbers come from it, all art, names and code are our own. Nothing is taken from Crownmarch.
 
 ## How it is built

@@ -2,6 +2,19 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-01-pace",
+   "date": "2027-01-01",
+   "title": "Armies keep up with heroes",
+   "items": [
+    "Fixed: a match could stop ten minutes after one of your soldiers fell while chasing somebody",
+    "Enhanced: soldiers and towers grow stronger with every age you reach, and older kinds gain the most, so a veteran army stays worth having",
+    "Enhanced: each level of Weapons research now adds 4% damage and cuts through 2% of enemy armor. Strong soldiers and heavily armored guards used to hardly notice it. Defense research does the same for towers",
+    "Enhanced: with up to four empires in a match, your population limit grows by 2 with each age from the Dark age on, up to 103",
+    "Select a friend's hero and you see its real damage, range and armor",
+    "You can switch this off in the match setup: Armies grow with their empire"
+   ]
+  },
+  {
    "id": "2027-01-01-reports",
    "date": "2027-01-01",
    "title": "Fixes from your reports",

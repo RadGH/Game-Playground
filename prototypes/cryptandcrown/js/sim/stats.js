@@ -25,7 +25,7 @@ export const learned = (h, id) => h.ranks?.[id] ?? 0;
 export function skillOf(S, id, rankIs) {
   const s = SKILLS[id], h = S.h; if (!s || s.cls !== h.cls) return null; const own = rankIs ?? learned(h, id); if (!own) return null;
   const mods = S.mods.slice(); for (const u of s.ups) { const n = h.ups?.[`${id}.${u.id}`]; if (n) for (const m of u.mods(Math.min(n, u.max))) mods.push({ ...m, k: id }); } for (const st of h.stones?.[id] ?? []) if (st && STONES[st.k]) for (const m of STONES[st.k].mods(st.l)) mods.push({ ...m, k: id });
-  const T = s.tags, t = (k, b) => total(mods, k, b, T, id), bonus = Math.round(t('rank', 0)), rank = own + bonus, per = 1 + s.per * (rank - 1), n = { id, name: s.name, kind: s.kind, tags: T, rank, own, bonus, per, dtype: s.dmg, ult: !!s.ult };
+  const T = s.tags, t = (k, b) => total(mods, k, b, T, id), bonus = Math.round(t('rank', 0)), rank = own + bonus, per = 1 + s.per * (rank - 1), n = { id, name: s.name, kind: s.kind, tags: T, rank, own, bonus, per, shape: s.shape, dtype: s.dmg, ult: !!s.ult };
   n.flags = { ...s.flags }; for (const m of mods) if (m.f && (!m.k || m.k === id) && has(m, T)) { if (m.f === 'also') (n.flags.also ??= []).push(m.v); else n.flags[m.f] = typeof m.v === 'number' && typeof n.flags[m.f] === 'number' ? Math.max(n.flags[m.f], m.v) : m.v; }
   const pow = total(mods.filter(m => m.s === 'power'), 'power', h.gear?.main ? 0 : powerOf(h.level) * .35); n.power = pow;
   if (n.flags.turn) { n.dtype = n.flags.turn; n.tags = [...T.filter(x => x !== s.dmg), n.dtype]; }

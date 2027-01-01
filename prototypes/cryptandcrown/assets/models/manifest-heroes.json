@@ -36,6 +36,8 @@
 "bastion-girdle": {"pack": "heroes", "rig": "champion", "node": "bastion-girdle-w", "tris": 598, "height": 1.14, "fit": {"w": "bastion-girdle-w", "m": "bastion-girdle-m"}, "slot": "belt", "hides": [], "name": "Bastion Girdle", "tier": 4},
 "dawnhold-cincture": {"pack": "heroes", "rig": "champion", "node": "dawnhold-cincture-w", "tris": 619, "height": 1.14, "fit": {"w": "dawnhold-cincture-w", "m": "dawnhold-cincture-m"}, "slot": "belt", "hides": [], "name": "Dawnhold Cincture", "tier": 5},
 "antler-staff": {"pack": "heroes", "rig": "champion", "node": "antler-staff", "tris": 849, "height": 1.01, "slot": "main", "hides": [], "name": "Antler Staff", "twoHanded": true},
+"oak-branch": {"pack": "heroes", "rig": "champion", "node": "oak-branch", "tris": 849, "height": 0.97, "slot": "main", "hides": [], "name": "Oak Branch", "twoHanded": true, "tier": 1},
+"heart-staff": {"pack": "heroes", "rig": "champion", "node": "heart-staff", "tris": 849, "height": 1.02, "slot": "main", "hides": [], "name": "Heartwood Staff", "twoHanded": true, "tier": 5},
 "dawnhold-staff": {"pack": "heroes", "rig": "champion", "node": "dawnhold-staff", "tris": 849, "height": 0.99, "slot": "main", "hides": [], "name": "Sceptre-staff of Dawnhold", "twoHanded": true, "tier": 5},
 "ironshod-staff": {"pack": "heroes", "rig": "champion", "node": "ironshod-staff", "tris": 850, "height": 0.96, "slot": "main", "hides": [], "name": "Ironshod Quarterstaff", "twoHanded": true},
 "walking-pole": {"pack": "heroes", "rig": "champion", "node": "walking-pole", "tris": 492, "height": 0.96, "slot": "main", "hides": [], "name": "Walking Pole", "twoHanded": true, "tier": 1},

@@ -3,6 +3,7 @@
 - **Status:** live (2026-12-31; expansion 2027-01-01). Empire and hero, Classic and Enhanced editions, random lands, rooms with watching, the sea, places and lairs, talents and companions, events, weather, formations, signals, achievements, and The Long March: a campaign of seven linked lands, alone or with friends.
 - **Play:** https://games.radgh.com/twentyages/ (`prototypes/twentyages/` on the dev server); rooms need `node server/main.mjs` (port 8760, `--cert <folder>` adds https on 8761).
 - **Next:** steps and rulings in `D:\playground\agent\heroes-remaster-checklist.md`. Publish with `tools/go-live.sh twentyages` only while nobody plays (room server on 8762).
+- **After any change in `js/sim`:** run one full bot match before publishing (`node tools/bots.mjs 1 1 2 45 3 1`, about a minute). The unit tests missed a crash on 2027-01-01 that only showed ten minutes into a match (a new field on soldiers reused a name the Emperor's guards already used). Before adding a field to a unit, search `js/sim` for that name.
 - **Parked:** more hand-made maps (add to `js/sim/maps.js` + `data/maps/<id>.json`); controller.
 
 **Empire against hero (2027-01-01, from Radley's first full match):** the Enhanced rule `pace` (`people.js paceOf`, `capOf`) makes soldiers and towers grow with ages and research. Measure it with `node tools/balance.mjs enhanced 40 ranger guards|leaders|pack` (biggest pack an army and a hero beat at the same minute).

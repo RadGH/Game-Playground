@@ -173,7 +173,7 @@ def wolf(S):
     return hound(S, ink('fur', '#6f675c'), ink('hair', '#4b443c'), '#ffd24a', False)
 def great_wolf(S):
     """Bram Holloway on four legs: dark brown, a green eye, leaves in the mane."""
-    return hound(S, ink('fur', '#6b4a30'), ink('hair', '#8a5f38'), '#9dff6a', False, True)
+    return hound(S, ink('fur', '#52453a'), ink('hair', '#6b5848'), '#9dff6a', False, True)
 def hound(S, fc=None, hc=None, eyec='#ffb13c', dog=True, leafy=False):
     """Somebody's dog once: ribs, a broken chain on the collar, pale fire in the eyes."""
     R, J = S.R, S.J; fc = ink('fur', '#34323a') if fc is None else fc; m = Form('body', R.torso, 60); rows = [(.625, .775, .030, .036), (.585, .765, .080, .100), (.50, .745, .115, .150), (.38, .760, .108, .135), (.24, .785, .088, .100), (.10, .775, .098, .128), (-.04, .745, .118, .175), (-.18, .725, .132, .212), (-.29, .750, .122, .195), (-.38, .825, .098, .142), (-.47, .925, .082, .105), (-.55, 1.000, .086, .088), (-.62, 1.020, .086, .078), (-.69, 1.005, .070, .060), (-.78, .985, .048, .042), (-.87, .972, .038, .032), (-.92, .966, .026, .022)]
@@ -210,12 +210,12 @@ def hound(S, fc=None, hc=None, eyec='#ffb13c', dog=True, leafy=False):
     w.meta['cull'] = False; both(w, paw); o.append((w, 360)); return o
 def bear(S):
     """Bram Holloway grown heavy: a brown bear with moss on its shoulders, leaves in the ruff and one pale chest mark."""
-    R, J = S.R, S.J; fc = ink('fur', '#6a4528'); hc = ink('hair', '#7d5230'); m = Form('body', R.torso, 60)
+    R, J = S.R, S.J; fc = ink('fur', '#4f3d2f'); hc = ink('hair', '#5b4534'); m = Form('body', R.torso, 60)
     rows = [(.95, 1.01, .05, .06), (.89, 1.00, .17, .19), (.74, 1.00, .275, .30), (.50, 1.01, .325, .35), (.22, 1.02, .335, .365), (-.06, 1.07, .330, .385), (-.28, 1.13, .320, .390), (-.46, 1.15, .275, .330), (-.60, 1.17, .225, .265), (-.74, 1.21, .205, .220), (-.87, 1.21, .180, .180), (-.98, 1.16, .115, .120), (-1.10, 1.125, .085, .085), (-1.19, 1.115, .058, .052)]
     loft(m, rows, 'fur', 16, (4, 6), fc); back_light(R, fc, V(.72, .70, .68), .70, 1.05)(m); m.meta['cull'] = False; o = [(m, 760)]; ys = np.array([-r_[0] for r_ in rows]); r = np.random.default_rng(7); t = Form('ruff', R.torso)
-    for i in range(150):
-        y = .88 - 1.60 * ((i * .618) % 1); a = math.radians(r.uniform(-100, 100)); hw, hh, zc = (np.interp(-y, ys, [q[k] for q in rows]) for k in (2, 3, 1)); big = 1.25 if y < -.1 else .95; tuft(t, (hw * .95 * sin(a), y, zc + hh * .95 * cos(a)), (.50 * sin(a), .85, .50 * cos(a)), .17 * big * r.uniform(.8, 1.2), .058 * big, 'hair', hc * r.uniform(.72, 1.28))
-    o.append((t, 2100)); g = Form('moss', R.torso)
+    for i in range(230):
+        y = .88 - 1.60 * ((i * .618) % 1); a = math.radians(r.uniform(-100, 100)); hw, hh, zc = (np.interp(-y, ys, [q[k] for q in rows]) for k in (2, 3, 1)); big = 1.25 if y < -.1 else .95; tuft(t, (hw * .95 * sin(a), y, zc + hh * .95 * cos(a)), (.34 * sin(a), .95, .34 * cos(a)), .19 * big * r.uniform(.8, 1.25), .034 * big, 'hair', hc * r.uniform(.84, 1.12), 3)
+    o.append((t, 2500)); g = Form('moss', R.torso)
     leaves(g, r, [((.30 * math.sin(a), y, 1.15 + .385 * math.cos(a)), (.55 * math.sin(a) + r.uniform(-.3, .3), r.uniform(-.2, .8), .6)) for y, a in zip(r.uniform(-.48, .12, 22), r.uniform(-.9, .9, 22))]); o.append((g, 420)); h = Form('head', R.rigid('head')); mz = fc * 1.5
     def hd(h, s):
         eye(h, (.098, -.955, 1.262), .024, '#9dff6a', d=(.7, -.9, .25)); h.tube([(.03, -.985, 1.285), (.085, -.965, 1.300), (.140, -.91, 1.285)], [(.022, .014), (.026, .018), (.014, .012)], 'fur', 6, (.5, 1), col=fc * .8)
@@ -227,7 +227,7 @@ def bear(S):
     both(j, lambda j, s: [j.tube([(x, y, 1.070), (x, y + .004, 1.070 + L)], [.012, .001], 'bone', 5, (.2, .3), (False, False), col=ink('bone', '#efe4c4')) for y, L, x in ((-1.135, .056, .028), (-1.08, .024, .044), (-1.03, .022, .052))]); o.append((j, 240)); tl = Form('tail', R.tail); tl.tube([(0, .90, 1.05), (0, .97, 1.00), (0, 1.02, .92)], [.07, .065, .02], 'fur', 8, (1, 1), (False, True), col=fc); [tuft(tl, (0, .96, .98), (.5 * k, .6, -.5), .12, .05, 'hair', hc) for k in (-1, 0, 1)]; o.append((tl, 90))
     f = Form('front', R.leg('F')); both(f, lambda f, s: limb(f, R, 'F', [(.16, -.34, 1.16, .125, .18), (.20, -.33, .96, .140, .19), (.255, -.25, .64, .112, .135), (.260, -.28, .44, .100, .112), (.250, -.33, .26, .098, .102), (.250, -.355, .16, .104, .106)], 'fur', fc * .86, 9, (2, 4))); k_ = Form('back', R.leg('B')); both(k_, lambda k, s: limb(k, R, 'B', [(.15, .56, 1.06, .130, .215), (.19, .50, .88, .150, .225), (.255, .40, .58, .120, .155), (.250, .50, .42, .090, .105), (.240, .62, .27, .078, .082), (.240, .59, .16, .088, .090)], 'fur', fc * .86, 9, (2, 4)))
     def shag(t, pts, n, s):
-        for i in range(n): q = (i + .5) / n; a = r.uniform(0, 2 * pi); c, w = [np.array([np.interp(q, np.linspace(0, 1, len(pts)), [p[d] for p in pts]) for d in dd]) for dd in ((0, 1, 2), (3, 4))]; e = V(cos(a), sin(a), 0); tuft(t, c + V(w[0] * e[0], w[1] * e[1], 0) * .95, (e[0] * .5, e[1] * .5 + .3, -.9), .13 * r.uniform(.8, 1.2), .045, 'hair', hc * r.uniform(.65, 1.0))
+        for i in range(n): q = (i + .5) / n; a = r.uniform(0, 2 * pi); c, w = [np.array([np.interp(q, np.linspace(0, 1, len(pts)), [p[d] for p in pts]) for d in dd]) for dd in ((0, 1, 2), (3, 4))]; e = V(cos(a), sin(a), 0); tuft(t, c + V(w[0] * e[0], w[1] * e[1], 0) * .95, (e[0] * .3, e[1] * .3 + .2, -.95), .13 * r.uniform(.8, 1.2), .030, 'hair', hc * r.uniform(.72, .95), 3)
     both(f, lambda f, s: shag(f, [(.20, -.33, .96, .140, .19), (.255, -.25, .64, .112, .135), (.25, -.33, .28, .098, .102)], 16, s)); both(k_, lambda k, s: shag(k, [(.19, .50, .88, .150, .225), (.255, .40, .58, .120, .155), (.24, .61, .28, .078, .082)], 16, s)); o.append((f, 620)); o.append((k_, 620)); w = Form('paws')
     def paw(w, s):
         K = 'L' if s > 0 else 'R'

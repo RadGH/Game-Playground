@@ -2,6 +2,17 @@
  "game": "Crypt and Crown",
  "entries": [
   {
+   "id": "2027-01-01-druid",
+   "date": "2027-01-01",
+   "title": "The Druid",
+   "items": [
+    "An eighth hero: Bram Holloway, the Druid. His claws turn him into a wolf, his slam into a bear, and his storms back into a man, all in the middle of the fight",
+    "The wolf runs faster, the bear takes less damage, and with Three Skins every change makes him stronger and heals him",
+    "Roots that hold everybody in place, hail as big as fists, thunder on five enemies at once, and a pack of wolves at your side",
+    "Three staffs of living wood, two new legendary ones, and seven new twists for the Druid's skills"
+   ]
+  },
+  {
    "id": "2027-01-01-select",
    "date": "2027-01-01",
    "title": "All ten heroes in the picture",

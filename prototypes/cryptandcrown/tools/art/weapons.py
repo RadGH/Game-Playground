@@ -25,6 +25,31 @@ def s1(b):
         for i in range(7): a = i * 2.4; z = .50 + .035 * i; e = V(math.cos(a), math.sin(a), 0); m.tube([e * .026 + V(0, 0, z), e * .052 + V(0, 0, z + .020), e * .085 + V(0, 0, z + .012)], [(.004, .003), (.020, .003), (.001, .001)], 'leafwork', 5, (.4, .6), soft=4, col=ink('leafwork', '#7fa044'), up=(0, 0, 1))
         for i, (x, l) in enumerate(((.030, .14), (-.028, .18))): m.tube([(x, -.018, .40), (x * 1.3, -.024, .40 - l)], .003, 'leather', 4, col=ink('leather', '#3a2a20')); m.tube([(x * 1.3, -.024, .405 - l), (x * 1.4, -.026, .36 - l), (x * 1.4, -.026, .29 - l)], [(.004, .003), (.016, .003), (.001, .001)], 'feather', 5, (.5, 1), soft=5, col=ink('feather', '#c9733f' if i else '#e6dcc4'))
     return m
+@arm_('oak-branch', two=True, tier=1, name='Oak Branch')
+def s1a(b):
+    m = piece('oak-branch'); w = ink('wood', '#6b4a2c')
+    with held(m, 'R'):
+        pole(m, -.84, .56, .0225, col=w, knots=2.2, bend=.014); grip(m, -.11, .11, .0245, col=ink('leather', '#5b4a30'))
+        horn(m, [(.004, 0, .54), (-.030, .006, .66), (-.085, .004, .76), (-.070, -.01, .88), (-.005, -.02, .93), (.045, -.015, .87)], .027, .007, 'wood', w, soft=14, n=8, rep=(1, 2)); horn(m, [(.006, 0, .52), (.060, -.008, .62), (.085, -.02, .74), (.130, -.018, .82)], .020, .005, 'wood', w, soft=10, rep=(1, 2)); horn(m, [(-.060, .004, .72), (-.130, .012, .77), (-.160, .016, .85)], .012, .003, 'wood', w, soft=7, n=6)
+        for i, (x, y, z, a) in enumerate(((.130, -.018, .82, .4), (.088, -.02, .74, -.5), (-.160, .016, .85, 2.4), (-.075, -.01, .88, 2.0), (.045, -.015, .87, -.9), (-.100, .004, .76, 3.4), (.030, .0, .58, .2))):
+            d = V(math.cos(a), .25 * (-1) ** i, math.sin(a) * .6 + .35); p = V(x, y, z); m.tube([p, p + d * .035, p + d * .085], [(.004, .003), (.024, .003), (.001, .001)], 'leafwork', 5, (.4, .6), soft=4, col=ink('leafwork', ('#7fa044', '#98b04a', '#c08a34')[i % 3]), up=(0, 1, .2))
+        for z in (.30, .36): m.ring((0, 0, z), .027, .006, 'strap', 9, 5, rep=(2, .2))
+    return m
+@arm_('heart-staff', two=True, tier=5, name='Heartwood Staff')
+def s1b(b):
+    m = piece('heart-staff'); w = ink('wood', '#4a2f20'); an = ink('bone', '#e2cfa4')
+    with held(m, 'R'):
+        pole(m, -.86, .50, .0215, col=w, knots=1.2, bend=.005); grip(m, -.12, .12, .0245, col=ink('leather', '#3f5a2c')); ferrule(m, -.84, .020, 'gold')
+        for z in (.34, .48):
+            with m.metal(): m.ring((0, 0, z), .027, .008, 'gold', 12, 5, rep=(1, .2))
+        for k in (0, 2.094, 4.189):   # three stems that hold the burning heart
+            c, s = math.cos(k), math.sin(k); horn(m, [(c * .012, s * .012, .46), (c * .060, s * .060, .58), (c * .074, s * .074, .70), (c * .040, s * .040, .82), (c * .012, s * .012, .90)], .019, .006, 'wood', w, soft=12, n=7, rep=(1, 2))
+        m.ball((0, 0, .68), (.044, .044, .058), 'dot-green', 12, 9, rep=(1, 1))
+        for z, r in ((.56, .018), (.60, .011)): m.ribbon([(.0, -r - .012, z), (.008, -r - .020, z + .05), (.0, -r - .034, z + .10)], .007, .002, 'glow', (0, -1, 0), col=lin('#9cff5a'))
+        for s in (-1, 1):
+            horn(m, [(s * .030, 0, .84), (s * .120, .012, .88), (s * .200, .0, .99), (s * .205, -.03, 1.14), (s * .165, -.04, 1.23)], .023, .004, 'bone', an, soft=12); horn(m, [(s * .100, .010, .87), (s * .098, -.04, .97), (s * .075, -.06, 1.07)], .014, .003, 'bone', an, soft=7, n=6); horn(m, [(s * .185, .003, .96), (s * .255, .02, 1.01), (s * .285, .02, 1.11)], .014, .003, 'bone', an, soft=7, n=6); horn(m, [(s * .206, -.02, 1.09), (s * .255, -.02, 1.15), (s * .262, -.03, 1.23)], .010, .003, 'bone', an, soft=6, n=6)
+        for i in range(8): a = i * 2.4; z = .44 + .022 * i; e = V(math.cos(a), math.sin(a), 0); m.tube([e * .030 + V(0, 0, z), e * .060 + V(0, 0, z + .022), e * .095 + V(0, 0, z + .010)], [(.004, .003), (.022, .003), (.001, .001)], 'leafwork', 5, (.4, .6), soft=4, col=ink('leafwork', '#8fb84a' if i % 3 else '#d8a040'), up=(0, 0, 1))
+    return m
 @arm_('dawnhold-staff', two=True, tier=5, name='Sceptre-staff of Dawnhold')
 def s2(b):
     m = piece('dawnhold-staff')

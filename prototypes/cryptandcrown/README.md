@@ -1,6 +1,6 @@
 # Crypt and Crown
 
-- **Status:** first version (2027-01-01): act 1 from town to its boss with the Sorcerer, the Necromancer, the Barbarian, the Paladin, the Ranger, the Rogue and the Monk, 1-4 players at one screen and online in any mix.
+- **Status:** first version (2027-01-01): act 1 from town to its boss with the Sorcerer, the Necromancer, the Barbarian, the Paladin, the Ranger, the Rogue, the Monk and the Druid, 1-4 players at one screen and online in any mix.
 - **Play:** https://games.radgh.com/cryptandcrown/ (`prototypes/cryptandcrown/` on the dev server with `node server/main.mjs`, port 8770; `--cert <folder>` adds https on 8771).
 - **Next:** the other three heroes one by one (Druid next), acts 2 and 3, arena survival and random missions. List and the owner's 30 answers: `D:\playground\agent\arpg-checklist.md`. Publish with `tools/go-live.sh cryptandcrown` while nobody plays (`/healthz` on 8772 says how many).
 - **Parked:** nothing.

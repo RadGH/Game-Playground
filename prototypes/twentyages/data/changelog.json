@@ -2,6 +2,20 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2026-12-31-builders",
+   "date": "2026-12-31",
+   "title": "Builders carry on",
+   "items": [
+    "Unfinished roads and buildings nobody is working on get a hammer pin. Tap or click it to send a worker, or to cancel the plan.",
+    "Right-click (or tap) the work with workers picked to go on with it.",
+    "Builders who finish take the next unfinished work nearby. A worker walked off by mistake goes back if it is close.",
+    "A road no longer loses its planned pieces when its first piece is half built.",
+    "New buttons show idle workers and building work left behind.",
+    "Phones: far more of the land is on screen, the map opens with a button, and ✕ or holding on empty land picks nobody. Hold and drag picks a group.",
+    "Long roofs and walls are no longer smeared."
+   ]
+  },
+  {
    "id": "2026-12-31-modern",
    "date": "2026-12-31",
    "title": "Tanks, jets and robots",

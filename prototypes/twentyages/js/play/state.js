@@ -1,7 +1,7 @@
 // What this page knows about the match: units with smooth positions, the player's own numbers, sight. Fed by frames.
 import { unpack, stretch, STEP } from '../net/pack.js';
 import { Grid } from '../sim/grid.js';
-import { isHall } from '../sim/building.js';
+import { isHall } from '../sim/building.js'; import { joined } from '../sim/lines.js';
 const TAU = Math.PI * 2;
 export class State {
   constructor(map, defs) { this.map = map; this.defs = defs; this.units = new Map(); this.ghosts = new Map(); this.me = null; this.all = null; this.info = new Map(); this.slot = 0; this.time = 0; this.grid = new Grid(map); this.n = map.w - 1; this.events = []; this.lastAt = 0; this.gap = 100; this.roads = []; this.drops = []; }
@@ -13,6 +13,13 @@ export class State {
     if (j.drops) this.drops = j.drops; for (const r of j.roads ?? []) this.road(...r); if (j.me) { const o = this.me?.offers; this.me = j.me; if (!j.me.offers) this.me.offers = o ?? []; } if (j.all) this.all = j.all; for (const id in j.info ?? {}) this.info.set(+id, j.info[id]); for (const e of j.ev ?? []) { if (e.type === 'road') this.road(e.x, e.y); if (e.type === 'become') { const u = this.units.get(e.id); if (u) u.done = now; } this.events.push(e); }
     if (this.newSight) for (const [id, g] of this.ghosts) { const i = Math.floor((g.x - this.map.origin[0]) / 128), k = Math.floor((g.y - this.map.origin[1]) / 128); if (this.sight[k * this.n + i] === 2) { this.ghosts.delete(id); this.grid.lift(id, g.x, g.y, g.d.cells); } }
   }
+  // ---- work on the ground: planned pieces (a whole road or wall counts as one) and half-built sites ----
+  group(id) { const all = this.me?.plans ?? [], q = all.find(z => z[0] === id); if (!q) return null; const same = all.filter(z => z[1] === q[1]), list = joined(same.map(z => [z[2], z[3]]), same.indexOf(q), this.defs[q[1]].cells * 32 + 8).map(i => same[i]), x = list.reduce((s, z) => s + z[2], 0) / list.length, y = list.reduce((s, z) => s + z[3], 0) / list.length, mid = list.reduce((a, z) => Math.hypot(z[2] - x, z[3] - y) < Math.hypot(a[2] - x, a[3] - y) ? z : a); return { type: q[1], id: mid[0], ids: list.map(z => z[0]), x: mid[2], y: mid[3], left: list.every(z => !z[4]) }; }
+  planAt(x, y) { const q = this.me?.plans?.find(z => { const r = this.defs[z[1]].cells * 16 + 6; return Math.abs(z[2] - x) <= r && Math.abs(z[3] - y) <= r; }); return q ? this.group(q[0]) : null; }
+  waiting() { // what nobody is building or on the way to
+    const out = [], done = new Set(); for (const q of this.me?.plans ?? []) { if (q[4] || done.has(q[0])) continue; const g = this.group(q[0]); for (const i of g.ids) done.add(i); if (g.left) out.push(g); } for (const u of this.units.values()) if (u.site && u.own === this.slot && this.info.get(u.id)?.site?.[2] === 0 && !(/road|wall/.test(u.type) && this.me?.plans?.some(z => z[1] === u.type && Math.abs(z[2] - u.x) <= 72 && Math.abs(z[3] - u.y) <= 72))) out.push({ type: u.type, on: u.id, id: u.id, x: u.x, y: u.y, left: true }); return out;
+  }
+  idle() { return this.mine().filter(u => u.type === 'worker' && u.doing === 0 && this.info.has(u.id) && !this.info.get(u.id).or); }
   road(x, y) { this.grid.setRoad(x, y, true); this.roads.push([x, y]); }
   smooth(now) { for (const u of this.units.values()) { if (u.x === undefined) continue; if (u.bld) { u.dx = u.x; u.dy = u.y; u.df = u.f; continue; } const k = Math.min(1.25, (now - u.at) / this.gap), s = now - u.at > this.gap * 3 ? 1 : k; u.dx = u.px + (u.x - u.px) * s; u.dy = u.py + (u.y - u.py) * s; let d = u.f - u.pf; d -= Math.round(d / TAU) * TAU; u.df = u.pf + d * Math.min(1, k); if (s === 1 && now - u.at > this.gap * 3) { u.px = u.x; u.py = u.y; u.pf = u.f; } } }
   mine() { return [...this.units.values()].filter(u => u.own === this.slot); }

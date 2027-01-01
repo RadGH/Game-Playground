@@ -100,7 +100,7 @@ export class World {
   // ---- orders ------------------------------------------------------------------------------------------------------
   // { t: move | attack-move | attack | guard | hold | build | repair | harvest | patrol, x, y, id }
   give(u, o, add = false) { if (add && u.order) { u.queue.push(o); return; } u.queue = []; this.start(u, o); }
-  start(u, o) { if (u.order?.t === 'build' && u.order.plan) u.order.plan.by = 0; u.order = o; u.route = null; u.target = o?.t === 'attack' ? o.id : 0; u.chase = false; u.stuck = 0; u.job = null; }
+  start(u, o) { if (u.order?.t === 'build' && u.order.plan) u.order.plan.by = 0; u.order = o; u.route = null; u.target = o?.t === 'attack' ? o.id : 0; u.chase = false; u.stuck = 0; u.job = null; if (o) u.rest = false; else u.idleFrom = this.time; }
   done(u) { this.start(u, u.queue.shift() ?? null); }
   go(u, x, y, near = 24, through = false) { // one step towards a place; true when there
     const dx = x - u.x, dy = y - u.y, d = Math.hypot(dx, dy); if (d <= near) { u.vx = u.vy = 0; u.route = null; return true; } if (u.fly) { this.push(u, dx / d, dy / d, d); return false; }
@@ -126,7 +126,7 @@ export class World {
     }
     if (o?.t === 'blow') { const t = this.units.get(o.id); if (!t || t.dead) this.done(u); else if (this.go(u, t.x, t.y, u.r + t.r + 40)) this.blowUp(u); return; }
     if (hunts && this.tickN >= u.next) { u.next = this.tickN + 5; const r = u.bld ? u.range + 60 : o?.t === 'hold' ? u.range + 40 : w.acquire || 500, t = this.look(u, r); if (t && (!u.bld || Math.hypot(t.x - u.x, t.y - u.y) - t.r <= u.range + 6)) { u.target = t.id; u.route = null; u.vx = u.vy = 0; return; } }
-    if (!o) { u.vx = u.vy = 0; return; }
+    if (!o) { u.vx = u.vy = 0; if (u.type === 'worker' && u.own < 12) this.idleWorker(u); return; }
     if (o.t === 'move') { if (this.go(u, o.x, o.y, o.near ?? 24) || this.crowded(u, o)) this.done(u); }
     else if (o.t === 'attack-move') { if (this.breakIn(u, o.x, o.y)) return; if (this.go(u, o.x, o.y, o.near ?? 60) || this.crowded(u, o)) this.done(u); }
     else if (o.t === 'patrol') { if (this.go(u, o.x, o.y, 60)) { u.order = { t: 'patrol', x: o.bx, y: o.by, bx: o.x, by: o.y }; u.route = null; } }

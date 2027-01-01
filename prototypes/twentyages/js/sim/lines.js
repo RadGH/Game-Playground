@@ -1,6 +1,8 @@
 // Drag-to-draw: turns a drag into the list of 2 x 2 pieces for a road or a wall. The page's preview and the rules use this same code.
 // `free(x, y)` says whether a piece fits on a spot, `have(x, y)` whether that piece is already there.
 const S = 64;
+// Which spots hang together with number `i` (a whole road or wall, piece by piece)
+export function joined(list, i, reach = S + 8) { const out = new Set([i]), todo = [i]; while (todo.length) { const [x, y] = list[todo.pop()]; list.forEach((q, k) => { if (!out.has(k) && Math.abs(q[0] - x) <= reach && Math.abs(q[1] - y) <= reach) { out.add(k); todo.push(k); } }); } return [...out]; }
 export function wallLine(a, b) { // corners always share a side, so nothing slips through a diagonal gap
   let x = a[0], y = a[1]; const out = [[x, y]], nx = Math.round(Math.abs(b[0] - x) / S), ny = Math.round(Math.abs(b[1] - y) / S), sx = b[0] > x ? S : -S, sy = b[1] > y ? S : -S;
   for (let i = 0, j = 0; i < nx || j < ny;) { if ((i + .5) * ny < (j + .5) * nx || j >= ny) { x += sx; i++; } else { y += sy; j++; } out.push([x, y]); }

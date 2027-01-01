@@ -1,7 +1,7 @@
 // Placing, building, upgrading, training, gathering.
 import * as R from './rules.js';
-import { BOOM } from './powers.js'; import { wallLine, roadLine } from './lines.js';
-const HALL = /town-hall$/, NEEDS_ROAD = new Set(['hut-site', 'foundation']), S = 64;
+import { BOOM } from './powers.js'; import { wallLine, roadLine, joined } from './lines.js';
+const HALL = /town-hall$/, NEEDS_ROAD = new Set(['hut-site', 'foundation']), S = 64, CARRY_ON = 3000, LEND_HAND = 1000, IDLE_LOOK = 800;
 export const isHall = t => HALL.test(t);
 export const building = {
   has(o, type) { return this.list.some(u => u.own === o && !u.dead && !u.site && (u.type === type || (type === 'wooden-town-hall' && isHall(u.type)))); },
@@ -48,6 +48,25 @@ export const building = {
   tearDown(u) { this.players[u.own].happiness += R.HOMES.includes(u.type) ? 10 : 5; this.kill(u); },
   unpack(u) { const p = this.players[u.own], { x, y } = u; this.remove(u); for (let i = 0; i < R.START.workers; i++) this.spawn('worker', p.id, x + Math.cos(i * 1.26) * 60, y + Math.sin(i * 1.26) * 60, { safe: true }); let k = 0; for (const [t, n] of Object.entries(R.START.units)) for (let i = 0; i < n; i++, k++) this.spawn(t, p.id, x + Math.cos(k * .63) * 130, y + Math.sin(k * .63) * 130); },
 
+  // ---- what a builder does next ----
+  claimed(q) { return !!q.by && this.units.get(q.by)?.order?.plan === q; },
+  builders(o) { const sites = new Set(), plans = new Set(); for (const u of this.list) if (u.own === o && u.type === 'worker' && !u.dead) { if (u.job) sites.add(u.job); for (const q of [u.order, ...u.queue ?? []]) if (q?.t === 'repair') sites.add(q.id); else if (q?.t === 'build') { if (q.site) sites.add(q.site); for (const z of q.list) plans.add(z); } } return { sites, plans }; },   // everything somebody is on, or has been told to do
+  // The nearest thing to build: a site nobody works on, then a planned piece that can go up now; with `help`, also a site somebody is on
+  nextWork(u, r, help) {
+    const p = this.players[u.own], far = q => Math.hypot(q.x - u.x, q.y - u.y), open = p.plans.filter(q => !q.off && !this.claimed(q) && far(q) <= r); let site = null, bd = Infinity, on = null;
+    for (const b of this.list) { if (b.own !== u.own || !b.site || b.dead || b.site.no > this.time) continue; const d = far(b), busy = (on ??= this.builders(u.own).sites).has(b.id); if (d > (busy ? LEND_HAND : r) || (busy && !help)) continue; const s = d * .5 + (busy ? 1e5 : 0); if (s < bd) { bd = s; site = b; } }
+    let pd = Infinity; for (const q of open) if (far(q) < pd && !this.linked(p, q.type, q.x, q.y)) pd = far(q); if (pd < bd) return { t: 'build', list: open }; return site && { t: 'build', list: [], site: site.id };
+  },
+  carryOn(u) { if (u.queue.length) return false; const w = this.nextWork(u, CARRY_ON, true); if (w) this.start(u, w); return !!w; },
+  idleWorker(u) { // left standing for a moment next to unfinished work: takes it up again, unless told to stop or in danger
+    if (u.rest || (this.tickN + u.id) % 10 || this.time - (u.idleFrom ?? 0) < 3 || this.look(u, 600)) return; const w = this.nextWork(u, IDLE_LOOK, false); if (w) this.start(u, w);
+  },
+  resume(p, c, work) { // back to a planned piece or a half-built site; with nobody chosen the nearest free worker goes
+    const q = p.plans.find(z => z.id === c.plan), b = this.units.get(c.on), at = q ?? (b?.site && b.own === p.id && !b.dead ? b : null); if (!at) return 'Nothing left to build there';
+    if (!work.length) { const score = u => Math.hypot(u.x - at.x, u.y - at.y) + (u.order ? u.order.t === 'harvest' ? 1500 : 1e6 : 0), l = this.list.filter(u => u.own === p.id && u.type === 'worker' && !u.dead).sort((a, z) => score(a) - score(z)); if (!l.length) return 'You have no workers'; work = l.slice(0, 1); }
+    if (!q) b.site.no = 0; const same = q && p.plans.filter(z => z.type === q.type), list = q && joined(same.map(z => [z.x, z.y]), same.indexOf(q), this.D[q.type].cells * 32 + 8).map(i => same[i]); for (const u of work) this.give(u, q ? { t: 'build', list, first: q } : { t: 'build', list: [], site: b.id }, c.add); return '';
+  },
+
   // ---- workers -----------------------------------------------------------------------------------------------------------
   axe(p) { const l = p.research.woodcutting; return l ? { n: l + 2, every: 1.35, bag: 10 * (l + 1) } : { n: 6, every: 4, bag: 20 }; },
   treeNear(x, y, r, not) { const ox = this.map.origin[0], oy = this.map.origin[1], b = 512; let best = null, bd = r * r; for (let j = Math.floor((y - r - oy) / b); j <= (y + r - oy) / b; j++) for (let i = Math.floor((x - r - ox) / b); i <= (x + r - ox) / b; i++) for (const t of this.treeBox.get(i + ',' + j) ?? []) { const d = (t.x - x) ** 2 + (t.y - y) ** 2; if (d < bd && t !== not) { bd = d; best = t; } } return best; },
@@ -60,22 +79,24 @@ export const building = {
       u.vx = u.vy = 0; u.face = Math.atan2(t.y - u.y, t.x - u.x); u.chop = (u.chop ?? 0) + R.TICK; if (u.chop >= axe.every) { u.chop = 0; u.wood = Math.min(axe.bag, (u.wood ?? 0) + axe.n); this.emit('chop', { id: u.id, tree: t.i }); } return true;
     }
     if (o.t === 'build') {
-      if (u.job) { const b = this.units.get(u.job); if (b?.site) { this.hammer(u, b); return true; } u.job = null; }
+      if (o.site) { u.job = o.site; o.site = 0; } if (u.job) { const b = this.units.get(u.job); if (b?.site) { this.hammer(u, b); if (!u.route && !(b.site.on === this.tickN) && (u.stuck = (u.stuck ?? 0) + 1) > 60) { u.stuck = 0; u.job = null; b.site.no = T + 60; this.tell(p.id, 'A worker can’t reach the building site', 'no', [b.x, b.y]); } return true; } u.job = null; }
       if (!o.plan || o.plan.off) { // the nearest piece that can go up now; pieces of a road wait until the road reaches them
-        let best = null, bd = Infinity, far = null, busy = null, claimed = false;
+        let best = null, bd = Infinity, far = null, busy = null, claimed = false; if (o.first && !o.first.off && !this.claimed(o.first) && !this.linked(p, o.first.type, o.first.x, o.first.y)) best = o.first; else
         for (const q of o.list) {
           if (q.site) { const b = this.units.get(q.site); if (b?.site) busy = b; } if (q.off) continue;
-          if (q.by && this.units.get(q.by)?.order?.plan === q) { claimed = true; continue; }
+          if (this.claimed(q)) { claimed = true; continue; }
           if (this.linked(p, q.type, q.x, q.y)) { far ??= q; continue; } const d = Math.hypot(q.x - u.x, q.y - u.y); if (d < bd) { bd = d; best = q; }
         }
-        if (!best && busy) { u.job = busy.id; return true; } if (!best && far && claimed) { u.vx = u.vy = 0; return true; } best ??= far;
-        if (!best) { const left = p.plans.filter(q => !q.off && !o.list.includes(q) && !(q.by && this.units.get(q.by)?.order?.plan === q)); if (!left.length) return false; o.list = left; return true; } o.plan = best; best.by = u.id;
+        if (!best && busy) { u.job = busy.id; return true; } if (!best && far && claimed) { u.vx = u.vy = 0; return true; } if (!best && far) { // cut off from every road: first finish a road piece that stands half built; without one the plan stays and waits
+          let s = null, sd = CARRY_ON; for (const b of this.list) if (b.own === u.own && b.site && !b.dead && b.type === 'road' && !(b.site.no > T)) { const d = Math.hypot(b.x - far.x, b.y - far.y); if (d < sd) { sd = d; s = b; } } if (s) { u.job = s.id; return true; } this.tell(p.id, this.linked(p, far.type, far.x, far.y), 'no', [far.x, far.y]);
+        }
+        if (!best) return this.carryOn(u); o.first = null; o.plan = best; best.by = u.id;
       }
       const q = o.plan, d = this.D[q.type], r = d.cells * 16; if (Math.hypot(q.x - u.x, q.y - u.y) > r * 1.42 + 44) { this.go(u, q.x, q.y, r + 36); if (!u.route && (u.stuck = (u.stuck ?? 0) + 1) > 60) { u.stuck = 0; this.drop(p, q, 'A worker can’t reach the building site'); o.plan = null; } return true; }
-      u.vx = u.vy = 0; const why = this.allowed(p, q.type) || this.linked(p, q.type, q.x, q.y) || (this.fits(q.type, q.x, q.y) ? '' : 'Can’t build there'); if (why) { this.drop(p, q, why); o.plan = null; return true; }
+      u.vx = u.vy = 0; if (this.linked(p, q.type, q.x, q.y)) { q.by = 0; o.plan = null; return true; } const why = this.allowed(p, q.type) || (this.fits(q.type, q.x, q.y) ? '' : 'Can’t build there'); if (why) { this.drop(p, q, why); o.plan = null; return true; }
       if (this.afford(p, d)) { if (!(p.poor > T)) { p.poor = T + 8; this.tell(p.id, this.afford(p, d) + ' to go on building', 'no'); } return true; } const b = this.place(p, q.type, q.x, q.y); q.site = b.id; q.off = true; p.plans = p.plans.filter(z => z !== q); u.job = b.id; o.plan = null; return true;
     }
-    if (o.t === 'repair') { const b = this.units.get(o.id); if (!b || (!b.site && b.hp >= b.max)) return false; this.hammer(u, b); return true; }
+    if (o.t === 'repair') { const b = this.units.get(o.id); if (!b || (!b.site && b.hp >= b.max)) return this.carryOn(u); this.hammer(u, b); return true; }
     return false;
   },
   drop(p, q, why) { q.off = true; p.plans = p.plans.filter(z => z !== q); this.tell(p.id, why, 'no', [q.x, q.y]); },
@@ -88,11 +109,11 @@ export const building = {
   command(o, c) {
     const p = this.players[o]; if (!p?.active || p.out || this.over) return 'Not playing'; if (p.h) { const why = this.heroCommand(p, c); if (why !== null) { if (why) this.tell(o, why, 'no'); return why; } } if (c.c === 'pay' && p.role === 'empire') { const why = c.on === null ? this.letGo(p) : this.offerWork(p, c.on, c.share ?? 5); if (why) this.tell(o, why, 'no'); return why; } if (c.c === 'gift') { const why = this.gift(p, c); if (why) this.tell(o, why, 'no'); return why; } if (c.c === 'side') { const why = this.side(p, c); if (why) this.tell(o, why, 'no'); return why; } const mine = (c.ids ?? []).map(i => this.units.get(i)).filter(u => u && this.controls(o, u) && !u.dead), men = mine.filter(u => !u.bld), work = men.filter(u => u.type === 'worker'), b = this.units.get(c.id)?.own === o ? this.units.get(c.id) : null, xy = [c.x, c.y].every(Number.isFinite), say = why => { if (why) this.tell(o, why, 'no'); return why; };
     switch (c.c) {
-      case 'move': case 'attack-move': if (!xy) return 'Bad place'; return this.march(men, c); case 'stop': for (const u of men) this.give(u, null); return ''; case 'hold': for (const u of men) this.give(u, { t: 'hold' }, c.add); return ''; case 'patrol': if (!xy) return 'Bad place'; for (const u of men) this.give(u, { t: 'patrol', x: c.x, y: c.y, bx: u.x, by: u.y }, c.add); return '';
+      case 'move': case 'attack-move': if (!xy) return 'Bad place'; return this.march(men, c); case 'stop': for (const u of men) { this.give(u, null); u.rest = true; } return ''; case 'hold': for (const u of men) this.give(u, { t: 'hold' }, c.add); return ''; case 'patrol': if (!xy) return 'Bad place'; for (const u of men) this.give(u, { t: 'patrol', x: c.x, y: c.y, bx: u.x, by: u.y }, c.add); return '';
       case 'attack': { const t = this.units.get(c.on); if (!t || (this.ally[o][t.own] && !c.force)) return 'Bad target'; for (const u of men) if (BOOM[u.type]) this.give(u, { t: 'blow', id: t.id }, c.add); else if (this.canHit(u, t)) this.give(u, { t: 'attack', id: t.id }, c.add); return ''; }
       case 'blow': for (const u of men) this.blowUp(u); return ''; case 'launch': return b && xy ? say(this.launch(b, c.x, c.y)) : 'Bad place';
       case 'harvest': if (!this.trees[c.tree]) return 'No tree'; { const t = this.trees[c.tree]; work.forEach((u, i) => { const n = i ? this.treeNear(t.x + Math.cos(i * 2.4) * 90, t.y + Math.sin(i * 2.4) * 90, 400) ?? t : t; this.give(u, { t: 'harvest', tree: n.i }, c.add); }); } return ''; case 'bring': for (const u of work) if (u.wood) this.give(u, { t: 'harvest', back: true, tree: this.treeNear(u.x, u.y, 2000)?.i }, c.add); return ''; case 'repair': for (const u of work) this.give(u, { t: 'repair', id: c.on }, c.add); return '';
-      case 'build': if (!xy || !work.length || !work[0].d.builds.includes(c.type)) return 'Can’t build that'; return this.plan(p, c.type, [[c.x, c.y]], work, c.add) ? '' : 'no'; case 'drag': if (!work.length || !/road|wall/.test(c.type) || !work[0].d.builds.includes(c.type) || ![c.x, c.y, c.x2, c.y2].every(Number.isFinite)) return 'Can’t build that'; return this.drag(p, c.type, [c.x, c.y], [c.x2, c.y2], work, c.add) ? '' : 'no'; case 'unplan': this.cancelPlans(p, c.plans); return '';
+      case 'build': if (!xy || !work.length || !work[0].d.builds.includes(c.type)) return 'Can’t build that'; return this.plan(p, c.type, [[c.x, c.y]], work, c.add) ? '' : 'no'; case 'drag': if (!work.length || !/road|wall/.test(c.type) || !work[0].d.builds.includes(c.type) || ![c.x, c.y, c.x2, c.y2].every(Number.isFinite)) return 'Can’t build that'; return this.drag(p, c.type, [c.x, c.y], [c.x2, c.y2], work, c.add) ? '' : 'no'; case 'resume': return say(this.resume(p, c, work)); case 'unplan': this.cancelPlans(p, c.plans); return '';
       case 'train': return b ? say(this.train(p, b, c.type)) : 'No building'; case 'unqueue': if (b) this.unqueue(p, b, c.i); return ''; case 'cancel': if (b) this.cancel(p, b); return ''; case 'upgrade': { let why = 'No building'; for (const u of b ? [b] : mine.filter(u => u.bld)) why = this.upgrade(p, u, c.type) || ''; return say(why); } case 'age': return b ? say(this.ageUp(p, b)) : 'No building'; case 'rally': for (const u of b ? [b] : mine) if (u.bld && u.d.trains && xy) u.rally = { x: c.x, y: c.y, tree: Number.isInteger(c.tree) ? c.tree : -1 }; return '';
       case 'gate': for (const u of b ? [b] : mine) if (/gate/.test(u.type)) this.gate(u); return ''; case 'raze': for (const u of b ? [b] : mine) { if (u.site) this.cancel(p, u); else if (u.bld) { if (BOOM[u.type]) { this.players[u.own].happiness += 5; this.remove(u); } else this.tearDown(u); } else if (BOOM[u.type]) this.remove(u); else this.kill(u); } return ''; case 'unpack': for (const u of mine) if (u.type === 'settler-wagon') this.unpack(u); return ''; case 'tax': p.tax = Math.max(0, Math.min(10, p.tax + (c.up ? 1 : -1))); return ''; case 'rations': p.rations = Math.max(0, Math.min(10, p.rations + (c.up ? 1 : -1))); return ''; case 'work': return this.setWork(p, c.kind, !!c.up) ? '' : 'No'; case 'study': return this.study(p, c.kind) ? '' : say('Can’t study that now'); case 'drop-study': p.project = null; return '';
       default: return 'Unknown order';

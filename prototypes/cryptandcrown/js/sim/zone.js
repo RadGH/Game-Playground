@@ -2,7 +2,7 @@
 // The rest of the class is mixed in from fight.js (damage, dying, loot), cast.js (skills) and brain.js (everybody who thinks for themselves).
 import { hyp } from './rng.js';
 import { AREAS } from '../data/areas.js'; import { MONSTERS, POWERS, NAMES } from '../data/monsters.js'; import { build } from './gen.js'; import { Rng, hash } from './rng.js'; import { foeLife, foeDmg, heroLife, powerOf } from './scale.js';
-import { fight } from './fight.js'; import { cast } from './cast.js'; import { brain } from './brain.js';
+import { fight } from './fight.js'; import { cast } from './cast.js'; import { steel } from './steel.js'; import { brain } from './brain.js';
 export const DT = .05;
 export const DODGE = { time: .36, speed: 15, wait: 2.6 }, WALK = 6.2;
 export class Zone {
@@ -45,17 +45,17 @@ export class Zone {
   heroTick(u) {
     const p = u.p, S = p.S, I = u.in; if (p.fresh) { const k = u.hp / u.max; u.max = S.life; u.hp = Math.round(k * u.max); u.lvl = p.h.level; p.fresh = false; } if (u.buffs.length) { const l = u.buffs.filter(b => b.until > this.time); if (l.length !== u.buffs.length) { u.buffs = l; } }
     if (u.down) { this.downTick(u); return; } const ward = S.ward * (S.flags.shareWard ?? 1); u.hp = Math.min(u.max, u.hp + S.lifeRegen * DT); u.mana = Math.min(S.manaFree, u.mana + S.manaRegen * DT * this.buff(u, 'regen')); const quiet = this.time - u.hurtAt; if (ward && quiet > 4 - (S.flags.quickWard ?? 0) && u.ward < ward) u.ward = Math.min(ward, u.ward + ward * DT / 1.5); else if (u.ward > ward) { u.ward = Math.max(ward, u.ward - (u.ward - ward) * DT * .12 - u.max * DT * .006); }
-    if (u.dodges < 1 && this.time >= u.dodgeAt) u.dodges = 1; const stun = this.stunned(u);
+    if (u.dodges < 1 && this.time >= u.dodgeAt) u.dodges = 1; const free = this.big(u) || u.grit?.n.flags.gritFree && u.grit.until > this.time; if (free) u.st.freeze = u.st.stun = u.st.chill = u.st.slow = u.st.root = 0; const stun = this.stunned(u); if (u.fly) { u.moving = true; I.dodge = false; this.flyTick(u); return; }
     if (u.roll) { u.roll.t -= DT; this.grid.step(u, u.roll.x * DODGE.speed * DT, u.roll.y * DODGE.speed * DT); if (u.roll.t <= 0) u.roll = null; return; }
     if (I.dodge && !stun) { I.dodge = false; if (u.dodges) { const m = hyp(I.mx, I.my), a = m > .2 ? Math.atan2(I.my, I.mx) : Math.atan2(I.ay - u.y, I.ax - u.x); u.dodges = 0; u.dodgeAt = this.time + DODGE.wait * S.dodgeWait; u.safe = this.time + DODGE.time + .06; u.roll = { x: Math.cos(a), y: Math.sin(a), t: DODGE.time }; u.face = a; u.act = null; if (S.flags.dodgeCast) u.buffs.push({ k: 'cast', v: S.flags.dodgeCast, until: this.time + 2.5 }); this.emit('dodge', u.x, u.y, { u: u.id, a: +a.toFixed(2) }); return; } }
     I.dodge = false; if (stun) { u.act = null; u.moving = false; return; } this.castTick(u);
     const m = hyp(I.mx, I.my); u.moving = m > .15; if (u.moving) { const v = this.heroSpeed(u) * Math.min(1, m); this.grid.step(u, I.mx / m * v * DT, I.my / m * v * DT); if (!u.act) u.face = Math.atan2(I.my, I.mx); u.still = 0; } else u.still = (u.still ?? 0) + DT;
     if (S.flags.stillWard && u.still > 1 && u.ward < u.max * .25) u.ward = Math.min(u.max * .25, u.ward + u.max * S.flags.stillWard * DT); if (this.n % 4 === 0) this.touch(u);
   }
-  heroSpeed(u) { const S = u.p.S; let v = WALK * S.move * (1 + this.buff(u, 'haste', 0)) * this.slow(u); if (u.act) v *= .45; if (!S.flags.ghost) { let n = 0; this.near(u.x, u.y, u.r * .6, 1, () => { n++; }); if (n) v *= n > 2 ? .5 : .7; } return v; }
+  heroSpeed(u) { const S = u.p.S; let v = WALK * S.move * (1 + this.buff(u, 'haste', 0)) * this.slow(u); if (u.act) v *= { spin: 1, melee: .6 }[u.act.n.kind] ?? .45; if (!S.flags.ghost) { let n = 0; this.near(u.x, u.y, u.r * .6, 1, () => { n++; }); if (n) v *= n > 2 ? .5 : .7; } return v; }
   buff(u, k, base = 1) { let v = base; for (const b of u.buffs ?? []) if (b.k === k && b.until > this.time) v += b.v; return v; }
   touch(u) { // what you walk over: gold, shards, stones, potions; the nearest thing to use
     for (const d of this.drops.values()) { if (d.for !== undefined && d.for !== u.p.slot) continue; const q = hyp(d.x - u.x, d.y - u.y); if (d.auto && q < 2.2 && d.at + .35 < this.time) this.take(u, d); } }
   downTick(u) { u.act = null; let help = null; for (const v of this.heroes) if (v !== u && !v.down && hyp(v.x - u.x, v.y - u.y) < 2.6) help = v; u.rise = Math.max(0, (u.rise ?? 0) + (help ? DT / 2.5 : -DT / 4)); if (u.rise >= 1) { u.down = false; u.rise = 0; u.hp = Math.round(u.max * .45); u.mana = u.p.S.manaFree * .5; u.safe = this.time + 2; this.emit('revive', u.x, u.y, { u: u.id, by: help?.id }); } else if (!this.heroes.some(v => !v.down)) { u.wait = (u.wait ?? 0) + DT; if (u.wait > 3.2) u.home = true; } else u.wait = 0; }
 }
-Object.assign(Zone.prototype, fight, cast, brain);
+Object.assign(Zone.prototype, fight, cast, steel, brain);

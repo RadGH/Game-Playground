@@ -2,6 +2,18 @@
  "game": "Crypt and Crown",
  "entries": [
   {
+   "id": "2027-01-01-barbarian",
+   "date": "2027-01-01",
+   "title": "The Barbarian",
+   "items": [
+    "A third hero: Torga Hale, the Barbarian. Whirl through a crowd, leap onto it, roar, throw an axe that comes back, or grow to half again your size for 12 seconds",
+    "Axes and maces to find, two new legendary axes, and seven new twists that bend her skills",
+    "A tenth branch of talents for everyone: Steel, for those who fight close up",
+    "Skill keys tapped very quickly always count now",
+    "Heroes no longer get stuck against a corner when you click to walk"
+   ]
+  },
+  {
    "id": "2027-01-01-first",
    "date": "2027-01-01",
    "title": "The first night",

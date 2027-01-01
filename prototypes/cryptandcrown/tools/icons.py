@@ -6,6 +6,7 @@ M = {
  # skills
  'spark': 'lightning-dash', 'fireball': 'fire-bolt', 'chain': 'chain-lightning', 'nova': 'frost-nova', 'lance': 'frost-arrow', 'blink': 'blink', 'firewall': 'fire-wall', 'orbs': 'ball-lightning', 'shield': 'mana-shield', 'meteors': 'meteor-storm',
  'bonedart': 'bone-spikes', 'servants': 'raise-skeleton', 'bonespear': 'bone-spear', 'burst': 'corpse-explosion', 'drain': 'drain-life', 'plague': 'plague-cloud', 'mark': 'curse-cloud', 'armor': 'bone-armour', 'golem': 'temple-guardians', 'march': 'grave-army',
+ 'hack': 'cleave', 'whirl': 'whirlwind', 'slam': 'earth-splitter', 'leap': 'leap-strike', 'roar': 'war-cry', 'axe': 'dancing-blade', 'temper': 'blood-frenzy', 'hew': 'felling-axe', 'grit': 'stone-skin', 'giant': 'rampage',
  # stones, web, hired help
  'strength': 'berserk', 'flow': 'storm-eye', 'speed': 'wind-wing', 'vision': 'prophecy', 'volley': 'arrow-rain', 'burn': 'holy-fire', 'venom': 'venom-slash', 'crit': 'bullseye-target', 'call': 'rally-banner', 'light': 'healing-light', 'storm': 'thunderstorm', 'heart': 'stout-heart', 'gold': 'coin-swarm', 'heal': 'heal',
  # shrines, windows

@@ -168,6 +168,21 @@ def axe(m, side, k=1., big=True, metal=None, trim='copper', wrap='#5a3524'):
 def x1(b): m = piece('war-axe'); axe(m, 'R'); return m
 @arm_('war-axe-off', 'off', name='Hale’s Other Axe')
 def x2(b): m = piece('war-axe-off'); axe(m, 'L'); return m
+def lesser(m, side): axe(m, side, .80, metal=lin('#9a9791'), trim='steel', wrap='#6b5138')
+def crowned(m, side):
+    axe(m, side, 1.10, metal=lin('#5a5f78'), trim='gold', wrap='#6d1f26')
+    with held(m, side), m.metal():
+        m.ball((0, 0, .429), (.030, .030, .030), 'gold', 8, 6)
+        for k in range(5):
+            a = (k - 2) * .42; m.tube([V(0, math.sin(a) * .020, .548), V(0, math.sin(a) * .050, .575), V(0, math.sin(a) * .062, .640 - abs(k - 2) * .016)], [(.013, .013), (.009, .009), (.002, .002)], 'gold', 5, (.3, .5))
+@arm_('hand-axe', tier=1, name='Hand Axe')
+def x3(b): m = piece('hand-axe'); lesser(m, 'R'); return m
+@arm_('hand-axe-off', 'off', tier=1, name='Hatchet')
+def x4(b): m = piece('hand-axe-off'); lesser(m, 'L'); return m
+@arm_('crown-axe', tier=5, name='Royal Axe')
+def x5(b): m = piece('crown-axe'); crowned(m, 'R'); return m
+@arm_('crown-axe-off', 'off', tier=5, name='Second Royal Axe')
+def x6(b): m = piece('crown-axe-off'); crowned(m, 'L'); return m
 # ---------------------------------------------------------------- the bow (left hand; the arrow sits in the right and only shows in `shoot`)
 @arm_('longbow', two=True, clip='shoot', name='Ashdown Longbow')
 def bow(b):

@@ -2,6 +2,15 @@
  "game": "Crypt and Crown",
  "entries": [
   {
+   "id": "2027-01-01-select",
+   "date": "2027-01-01",
+   "title": "All ten heroes in the picture",
+   "items": [
+    "On the hero select, every hero now stands in full view and can be clicked, on any screen size",
+    "Heroes you cannot play yet say \"Coming soon\""
+   ]
+  },
+  {
    "id": "2027-01-01-monk",
    "date": "2027-01-01",
    "title": "The Monk",

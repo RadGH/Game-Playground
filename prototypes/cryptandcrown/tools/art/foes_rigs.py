@@ -248,7 +248,7 @@ def war_pool():
 SHOPS = dict(big=big_shop, warden=war_shop, dead=lambda: shop('man'), bones=lambda: shop('bone', builds=BONEB))
 POOLS = dict(big=big_pool, warden=war_pool, bones=bones_pool, dead=dead_pool)
 import foes_beasts as BE
-SHOPS.update(rat=BE.rat_shop, hound=BE.hound_shop, crow=BE.crow_shop); POOLS.update(rat=BE.rat_pool, hound=BE.hound_pool, crow=BE.crow_pool)
+SHOPS.update(rat=BE.rat_shop, hound=BE.hound_shop, crow=BE.crow_shop, bear=BE.bear_shop); POOLS.update(rat=BE.rat_pool, hound=BE.hound_pool, crow=BE.crow_pool, bear=BE.bear_pool)
 def late(fn, mod='foes_moves'):
     def go_(): import importlib; return getattr(importlib.import_module(mod), fn)()
     return go_
@@ -258,7 +258,7 @@ def pick(pre, *names, **more_): return {**{n: f'{pre}_{n}' for n in names}, **mo
 RIGS = dict(mguard=('merc', pick('mg', 'idle', 'walk', 'run', 'attack', 'attack2', 'death')), marcher=('merc', pick('ma', 'idle', 'walk', 'run', 'shoot', 'death', attack='ma_shoot')), mhealer=('merc', pick('mh', 'idle', 'walk', 'run', 'cast', 'death', attack='mh_cast')), child=('kid', pick('kd', 'idle', 'talk', 'walk', 'run')),
             reeve=('folk', pick('rv', 'idle', 'talk', 'walk')), smith=('folk', pick('sm', 'idle', 'talk', 'walk')), merchant=('folk', pick('mr', 'idle', 'talk', 'walk')), captain=('folk', pick('cp', 'idle', 'talk', 'walk')), keeper=('folk', pick('kp', 'idle', 'talk', 'walk')), sister=('folk', pick('si', 'idle', 'talk', 'walk')), folk1=('folk', pick('fa', 'idle', 'talk', 'walk')), folk2=('folk', pick('fb', 'idle', 'talk', 'walk')),
             monk=('robes', pick('mk', 'idle', 'walk', 'cast', 'death', attack='mk_cast')), priest=('robes', pick('pr', 'idle', 'walk', 'cast', 'death', attack='pr_cast')), shade=('shade', pick('ws', 'idle', 'walk', 'run', 'attack', 'attack2', 'death')), bloater=('bloat', pick('bl', 'idle', 'walk', 'attack', 'death', attack2='bl_attack')),
-            rat=('rat', pick('rt', 'idle', 'walk', 'run', 'attack', 'death', attack2='rt_attack')), hound=('hound', pick('hn', 'idle', 'walk', 'run', 'attack', 'attack2', 'death')), crow=('crow', pick('cr', 'idle', 'walk', 'run', 'attack', 'death', attack2='cr_attack')),
+            rat=('rat', pick('rt', 'idle', 'walk', 'run', 'attack', 'death', attack2='rt_attack')), hound=('hound', pick('hn', 'idle', 'walk', 'run', 'attack', 'attack2', 'death')), crow=('crow', pick('cr', 'idle', 'walk', 'run', 'attack', 'death', attack2='cr_attack')), bear=('bear', pick('be', 'idle', 'walk', 'run', 'attack', 'attack2', 'slam', 'roar', 'death')),
             brute=('big', pick('gr', 'idle', 'walk', 'attack', 'slam', 'death', attack2='gr_slam')), golem=('big', pick('go', 'idle', 'walk', 'attack', 'attack2', 'slam', 'death')), warden=('warden', pick('wa', 'idle', 'walk', 'attack', 'attack2', 'slam', 'sweep', 'toll', 'roar', 'death')),
             wretch=('dead', pick('wr', 'idle', 'walk', 'attack', 'attack2', 'death')), skeleton=('bones', pick('sk', 'idle', 'walk', 'run', 'attack', 'attack2', 'death')), servant=('bones', pick('sv', 'idle', 'walk', 'run', 'attack', 'attack2', 'death')), archer=('bones', pick('sa', 'idle', 'walk', 'run', 'shoot', 'death', attack='sa_shoot')),
             servantbow=('bones', pick('va', 'idle', 'walk', 'run', 'shoot', 'death', attack='va_shoot')), guard=('bones', pick('gd', 'idle', 'walk', 'attack', 'attack2', 'death')))

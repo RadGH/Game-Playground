@@ -2,6 +2,22 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-01-story",
+   "date": "2027-01-01",
+   "title": "Weather, formations, signals and the story of a match",
+   "items": [
+    "Armies walk in a shape: block, line, column, wedge or loose. “Stay together” makes the fast wait for the slow. Pick several fighters, then Formation",
+    "Signal your friends: press L, or Alt + click, and everybody on your side sees “Attack here”, “Help!” and more on the land and the small map",
+    "When a match ends you see how everybody did over time, and who earned which award",
+    "Twenty achievements to earn, on the title and on this device",
+    "Snow falls in the snowfields, sand blows in the desert, leaves drift in the autumn woods, and it rains now and then. Switch it off under Settings, Graphics",
+    "Buildings that are hit hard smoke, then burn",
+    "New events (Enhanced): rifts that pour out monsters, locusts, northern lights and lost supplies, each with its own strength setting",
+    "New visitors (Enhanced): a bard, a master builder, a deserter and a man with too many barrels",
+    "Soldiers who fight long enough make a name for themselves (Enhanced)"
+   ]
+  },
+  {
    "id": "2027-01-01-wild",
    "date": "2027-01-01",
    "title": "A land worth fighting for (Enhanced), and clearer people",

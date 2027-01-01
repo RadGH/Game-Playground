@@ -1,5 +1,5 @@
 // The match itself: everything that moves, fights and is built. Same code on the server and in a page's worker; no drawing, no clocks but its own.
-import { sea } from './sea.js'; import { places } from './places.js'; import { growth } from './growth.js'; import { Grid } from './grid.js';
+import { sea } from './sea.js'; import { places } from './places.js'; import { growth } from './growth.js'; import { story } from './story.js'; import { Grid } from './grid.js';
 import * as R from './rules.js'; import { rulesOf, tuneUnits } from './options.js';
 import { economy } from './economy.js';
 import { building } from './building.js';
@@ -93,12 +93,12 @@ export class World {
     if (sp) this.near(x, y, Math.max(...sp), (o, d) => { if (o === t || !this.hostile(u.own, o.own) || o.fly && !w.hits.includes('air')) return; const e = Math.max(0, d - o.r), k = e <= sp[0] ? 1 : e <= sp[1] ? .5 : e <= sp[2] ? .25 : 0; if (k) this.damage(u, o, n * k, type); });
   }
   kill(t, by = null) {
-    if (t.dead) return; t.dead = true; t.hp = 0; this.emit('die', { id: t.id, x: Math.round(t.x), y: Math.round(t.y), utype: t.type, own: t.own }); this.units.delete(t.id); this.gone = true; if (BOOM[t.type] && !t.site) this.after(.2, 'boom', { id: t.id, own: t.own, x: t.x, y: t.y, rings: BOOM[t.type] }); const p = this.players[t.own]; if (t.own < 12 && t.d.food) p.pop -= t.d.food; if (t.own < 12) { p.lost++; if (p.role === 'empire') p.happiness -= R.HOMES.includes(t.type) ? 10 : 5; }
-    if (t.cargo?.length) this.spill(t, by); if (t.in) { const c = this.units.get(t.in); if (c?.cargo) c.cargo = c.cargo.filter(i => i !== t.id); } if (t.bld) this.buildingLost(t); if (by && by.own < 12 && this.hostile(by.own, t.own)) { const q = this.players[by.own]; q.kills++; const metal = R.MACHINES.has(by.type); if (q.role === 'empire' && !by.bld && !metal) q.happiness += 5; if (!metal) by.kills++; if (!metal && R.rankOf(by.kills)?.[1] !== (by.rank ?? undefined)) { this.restat(by); if (by.rank) this.emit('rank', { id: by.id, rank: by.rank }, by.own); } }
+    if (t.dead) return; t.dead = true; t.hp = 0; if (t.nom) this.tell(t.own, `${t.nom} has fallen`, 'warn', [Math.round(t.x), Math.round(t.y)]); this.emit('die', { id: t.id, x: Math.round(t.x), y: Math.round(t.y), utype: t.type, own: t.own }); this.units.delete(t.id); this.gone = true; if (BOOM[t.type] && !t.site) this.after(.2, 'boom', { id: t.id, own: t.own, x: t.x, y: t.y, rings: BOOM[t.type] }); const p = this.players[t.own]; if (t.own < 12 && t.d.food) p.pop -= t.d.food; if (t.own < 12) { p.lost++; if (p.role === 'empire') p.happiness -= R.HOMES.includes(t.type) ? 10 : 5; }
+    if (t.cargo?.length) this.spill(t, by); if (t.in) { const c = this.units.get(t.in); if (c?.cargo) c.cargo = c.cargo.filter(i => i !== t.id); } if (t.bld) this.buildingLost(t); if (by && by.own < 12 && this.hostile(by.own, t.own)) { const q = this.players[by.own]; q.kills++; const metal = R.MACHINES.has(by.type); if (q.role === 'empire' && !by.bld && !metal) q.happiness += 5; if (!metal) by.kills++; if (!metal && R.rankOf(by.kills)?.[1] !== (by.rank ?? undefined)) { this.restat(by); if (by.rank) this.emit('rank', { id: by.id, rank: by.rank }, by.own); this.knight(by); } }
     if (t.hero) this.heroFell(t); if (this.anyHero) this.heroEnemyDied(t, by); this.enemyDied(t, by); if (t.lair) this.lairFell(t, by); if (t.boss) this.finish({ win: true, reason: 'The Emperor is dead' });
   }
   remove(u) { if (u.dead) return; if (u.cargo?.length) this.spill(u); u.dead = true; this.units.delete(u.id); this.gone = true; if (u.own < 12 && u.d.food) this.players[u.own].pop -= u.d.food; if (u.bld) this.buildingLost(u); this.emit('gone', { id: u.id }); }
-  finish(o) { if (this.over) return; this.over = { ...o, time: this.time }; this.emit('over', this.over); }
+  finish(o) { if (this.over) return; this.over = { ...o, time: this.time }; this.emit('over', { ...this.over, story: this.ending() }); }
   look(u, r) { // whom to attack: whoever can hit back first, then the rest, closest first
     let best = null, bs = Infinity; this.near(u.x, u.y, r, (t, d) => { if (!this.hostile(u.own, t.own) || !this.canHit(u, t) || /wall|gate/.test(t.type) || (t.traits.unseen && !this.found(u.own, t))) return; const s = d - t.r + (t.d.weapon ? 0 : t.bld ? 500 : 120); if (s < bs) { bs = s; best = t; } }); return best;
   }
@@ -120,7 +120,7 @@ export class World {
   }
   // May this one stand here? A closed gate lets its own side through
   free(u, c) { const g = this.grid; if (u.d.sea) return !g.sea.blocked[c]; if (!g.block[c]) return true; if (!g.gate[c] || u.own > 11) return false; const b = this.units.get(g.used[c]); if (b && this.ally[u.own][b.own]) return true; u.noGate = this.time + 15; u.route = null; return false; }
-  push(u, nx, ny, d) { let s = u.speed * R.TICK; if (u.buffs) s = Math.min(R.MAX_SPEED * R.TICK, s * (1 + this.sum(u, 'swift'))); if (u.slow > this.time) s *= u.slowBy; if (this.skyNow?.kind === 'cold') s *= Math.max(.5, 1 - .15 * this.skyNow.f); s = Math.min(s, d); u.vx = nx * s; u.vy = ny * s; u.face = Math.atan2(ny, nx); }
+  push(u, nx, ny, d) { let s = u.speed * R.TICK; if (u.buffs) s = Math.min(R.MAX_SPEED * R.TICK, s * (1 + this.sum(u, 'swift'))); if (u.slow > this.time) s *= u.slowBy; if (this.skyNow?.kind === 'cold') s *= Math.max(.5, 1 - .15 * this.skyNow.f); if (u.order?.pace && !u.target) s = Math.min(s, u.order.pace * R.TICK); s = Math.min(s, d); u.vx = nx * s; u.vy = ny * s; u.face = Math.atan2(ny, nx); }
   step(u) {
     if (u.in) { const c = this.units.get(u.in); if (c) { u.x = c.x; u.y = c.y; } else this.leave(u); u.vx = u.vy = 0; return; } if (u.stun > this.time || u.camp > this.time) return; u.asleep = false; if ((u.servant || u.pet) && this.tickN % 10 === u.id % 10) this.leash(u); const o = u.order, w = u.d.weapon, T = this.time; if (u.cd > 0) u.cd -= R.TICK;
     if (u.bld) { this.buildingStep(u); if (!w || u.site || (u.maxMana && u.own < 12 && this.players[u.own].powerOut)) return; }
@@ -191,9 +191,9 @@ export class World {
       if (u.fly) { if (g.flyable(nx, ny)) { u.x = nx; u.y = ny; } } else if (this.free(u, g.at(nx, ny)) || !this.free(u, g.at(u.x, u.y))) { u.x = nx; u.y = ny; } else if (this.free(u, g.at(nx, u.y))) u.x = nx; else if (this.free(u, g.at(u.x, ny))) u.y = ny; }
     this.apart();
     if (this.tickN % 10 === 0) for (const u of this.list) if (!u.dead) { if (u.hp < u.max && u.regen && !u.site) u.hp = Math.min(u.max, u.hp + u.regen); if (!u.bld && u.maxMana && u.mana < u.maxMana) u.mana = Math.min(u.maxMana, u.mana + (u.d.manaRegen ?? 1)); if (u.until && T > u.until) this.remove(u); }
-    this.economyTick(); this.enemyTick(); this.eventsTick(); if (this.tickN % 10 === 0) { this.goalsTick(); this.helpTick(); this.wagonWatch(); this.seaTick(); this.placesTick(); if (this.rule.wildlife) this.wildlifeTick(); } this.growthTick(); this.heroTick(); this.powersTick(); if (this.gone) { this.list = this.list.filter(u => !u.dead); this.gone = false; }
+    this.economyTick(); this.enemyTick(); this.eventsTick(); if (this.tickN % 10 === 0) { this.goalsTick(); this.helpTick(); this.wagonWatch(); this.seaTick(); this.placesTick(); if (this.rule.wildlife) this.wildlifeTick(); } this.storyTick(); this.growthTick(); this.heroTick(); this.powersTick(); if (this.gone) { this.list = this.list.filter(u => !u.dead); this.gone = false; }
   }
 }
 const NO_MARCH = new Set(['worker', 'atomic-bomber-helicopter', 'advanced-atomic-bomber']);
 const own12 = u => u.own < 12, VS = new Map(), versus = d => VS.get(d.versus[0]) ?? VS.set(d.versus[0], new RegExp(d.versus[0])).get(d.versus[0]);
-Object.assign(World.prototype, economy, building, enemy, hero, quests, pacts, powers, events, people, goals, casters, cargo, sea, places, growth);
+Object.assign(World.prototype, economy, building, enemy, hero, quests, pacts, powers, events, people, goals, casters, cargo, sea, places, growth, story);

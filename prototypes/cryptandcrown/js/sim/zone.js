@@ -1,5 +1,6 @@
 // One running area: who is in it, what flies, lies and burns there. 20 steps a second, no browser and no Node parts.
 // The rest of the class is mixed in from fight.js (damage, dying, loot), cast.js (skills) and brain.js (everybody who thinks for themselves).
+import { hyp } from './rng.js';
 import { AREAS } from '../data/areas.js'; import { MONSTERS, POWERS, NAMES } from '../data/monsters.js'; import { build } from './gen.js'; import { Rng, hash } from './rng.js'; import { foeLife, foeDmg, heroLife, powerOf } from './scale.js';
 import { fight } from './fight.js'; import { cast } from './cast.js'; import { brain } from './brain.js';
 export const DT = .05;
@@ -12,7 +13,7 @@ export class Zone {
   }
   // ---- things that stand there and can be used or broken
   thing(t) { t.id = this.ids++; this.things.set(t.id, t); return t; }
-  emit(k, x, y, o) { this.ev.push({ k, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, ...o }); }
+  emit(k, x, y, o) { this.ev.push({ k, e: this.en = (this.en ?? 0) + 1, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100, ...o }); }
   later(s, f) { this.queue.push([this.time + s, f]); }
   get hard() { return 1 + [0, 1.6, 4.5][this.tier]; }   // Nightmare and Hell: level and strength on top
   lvlAt(x, y) { return this.G.lvl(x, y) + [0, 30, 62][this.tier]; }
@@ -31,7 +32,7 @@ export class Zone {
   input(u, i) { Object.assign(u.in, i); }
   // ---- who is near
   hashUnits() { this.cells.clear(); this.list = [...this.units.values()]; for (const u of this.list) { if (u.down) continue; const k = (Math.floor(u.x / 3) + 500) * 4096 + Math.floor(u.y / 3) + 500, c = this.cells.get(k); c ? c.push(u) : this.cells.set(k, [u]); } }
-  near(x, y, r, team, f) { const R = r + 1.4; for (let i = Math.floor((x - R) / 3); i <= Math.floor((x + R) / 3); i++) for (let j = Math.floor((y - R) / 3); j <= Math.floor((y + R) / 3); j++) for (const u of this.cells.get((i + 500) * 4096 + j + 500) ?? []) { if (u.dead || u.down || team >= 0 && u.team !== team) continue; const d = Math.hypot(u.x - x, u.y - y) - u.r; if (d < r) f(u, d); } }
+  near(x, y, r, team, f) { const R = r + 1.4; for (let i = Math.floor((x - R) / 3); i <= Math.floor((x + R) / 3); i++) for (let j = Math.floor((y - R) / 3); j <= Math.floor((y + R) / 3); j++) for (const u of this.cells.get((i + 500) * 4096 + j + 500) ?? []) { if (u.dead || u.down || team >= 0 && u.team !== team) continue; const d = hyp(u.x - x, u.y - y) - u.r; if (d < r) f(u, d); } }
   closest(x, y, r, team, ok) { let b = null, bd = Infinity; this.near(x, y, r, team, (u, d) => { if (d < bd && (!ok || ok(u))) { b = u; bd = d; } }); return b; }
   // ---- one step
   tick() {
@@ -39,22 +40,22 @@ export class Zone {
     if (this.queue.length) { const due = this.queue.filter(q => q[0] <= this.time); if (due.length) { this.queue = this.queue.filter(q => q[0] > this.time); for (const q of due) q[1](); } } if (this.n % 20 === 0) { this.corpses = this.corpses.filter(c => c.until > this.time); for (const d of this.drops.values()) if (d.until < this.time) this.drops.delete(d.id); }
   }
   push() { // bodies make room for each other
-    for (const u of this.list) { if (u.dead || u.hero || u.d.boss || !u.team && u.d.id === 'golem' || u.team && !u.wake || u.hold) continue; let px = 0, py = 0, n = 0; this.near(u.x, u.y, u.r, -1, v => { if (v === u || n > 5) return; if (v.hero && !u.team) return; const dx = u.x - v.x, dy = u.y - v.y, d = Math.hypot(dx, dy) || .01, o = u.r + v.r - d; if (o <= 0) return; const k = v.r > u.r * 1.3 || v.hero ? .9 : .5; px += dx / d * o * k; py += dy / d * o * k; n++; }); if (n) { const d = Math.hypot(px, py), m = Math.min(d, .16); if (d > .005) this.grid.step(u, px / d * m, py / d * m); } }
+    for (const u of this.list) { if (u.dead || u.hero || u.d.boss || !u.team && u.d.id === 'golem' || u.team && !u.wake || u.hold) continue; let px = 0, py = 0, n = 0; this.near(u.x, u.y, u.r, -1, v => { if (v === u || n > 5) return; if (v.hero && !u.team) return; const dx = u.x - v.x, dy = u.y - v.y, d = hyp(dx, dy) || .01, o = u.r + v.r - d; if (o <= 0) return; const k = v.r > u.r * 1.3 || v.hero ? .9 : .5; px += dx / d * o * k; py += dy / d * o * k; n++; }); if (n) { const d = hyp(px, py), m = Math.min(d, .16); if (d > .005) this.grid.step(u, px / d * m, py / d * m); } }
   }
   heroTick(u) {
     const p = u.p, S = p.S, I = u.in; if (p.fresh) { const k = u.hp / u.max; u.max = S.life; u.hp = Math.round(k * u.max); u.lvl = p.h.level; p.fresh = false; } if (u.buffs.length) { const l = u.buffs.filter(b => b.until > this.time); if (l.length !== u.buffs.length) { u.buffs = l; } }
     if (u.down) { this.downTick(u); return; } const ward = S.ward * (S.flags.shareWard ?? 1); u.hp = Math.min(u.max, u.hp + S.lifeRegen * DT); u.mana = Math.min(S.manaFree, u.mana + S.manaRegen * DT * this.buff(u, 'regen')); const quiet = this.time - u.hurtAt; if (ward && quiet > 4 - (S.flags.quickWard ?? 0) && u.ward < ward) u.ward = Math.min(ward, u.ward + ward * DT / 1.5); else if (u.ward > ward) { u.ward = Math.max(ward, u.ward - (u.ward - ward) * DT * .12 - u.max * DT * .006); }
     if (u.dodges < 1 && this.time >= u.dodgeAt) u.dodges = 1; const stun = this.stunned(u);
     if (u.roll) { u.roll.t -= DT; this.grid.step(u, u.roll.x * DODGE.speed * DT, u.roll.y * DODGE.speed * DT); if (u.roll.t <= 0) u.roll = null; return; }
-    if (I.dodge && !stun) { I.dodge = false; if (u.dodges) { const m = Math.hypot(I.mx, I.my), a = m > .2 ? Math.atan2(I.my, I.mx) : Math.atan2(I.ay - u.y, I.ax - u.x); u.dodges = 0; u.dodgeAt = this.time + DODGE.wait * S.dodgeWait; u.safe = this.time + DODGE.time + .06; u.roll = { x: Math.cos(a), y: Math.sin(a), t: DODGE.time }; u.face = a; u.act = null; if (S.flags.dodgeCast) u.buffs.push({ k: 'cast', v: S.flags.dodgeCast, until: this.time + 2.5 }); this.emit('dodge', u.x, u.y, { u: u.id, a: +a.toFixed(2) }); return; } }
+    if (I.dodge && !stun) { I.dodge = false; if (u.dodges) { const m = hyp(I.mx, I.my), a = m > .2 ? Math.atan2(I.my, I.mx) : Math.atan2(I.ay - u.y, I.ax - u.x); u.dodges = 0; u.dodgeAt = this.time + DODGE.wait * S.dodgeWait; u.safe = this.time + DODGE.time + .06; u.roll = { x: Math.cos(a), y: Math.sin(a), t: DODGE.time }; u.face = a; u.act = null; if (S.flags.dodgeCast) u.buffs.push({ k: 'cast', v: S.flags.dodgeCast, until: this.time + 2.5 }); this.emit('dodge', u.x, u.y, { u: u.id, a: +a.toFixed(2) }); return; } }
     I.dodge = false; if (stun) { u.act = null; u.moving = false; return; } this.castTick(u);
-    const m = Math.hypot(I.mx, I.my); u.moving = m > .15; if (u.moving) { const v = this.heroSpeed(u) * Math.min(1, m); this.grid.step(u, I.mx / m * v * DT, I.my / m * v * DT); if (!u.act) u.face = Math.atan2(I.my, I.mx); u.still = 0; } else u.still = (u.still ?? 0) + DT;
+    const m = hyp(I.mx, I.my); u.moving = m > .15; if (u.moving) { const v = this.heroSpeed(u) * Math.min(1, m); this.grid.step(u, I.mx / m * v * DT, I.my / m * v * DT); if (!u.act) u.face = Math.atan2(I.my, I.mx); u.still = 0; } else u.still = (u.still ?? 0) + DT;
     if (S.flags.stillWard && u.still > 1 && u.ward < u.max * .25) u.ward = Math.min(u.max * .25, u.ward + u.max * S.flags.stillWard * DT); if (this.n % 4 === 0) this.touch(u);
   }
   heroSpeed(u) { const S = u.p.S; let v = WALK * S.move * (1 + this.buff(u, 'haste', 0)) * this.slow(u); if (u.act) v *= .45; if (!S.flags.ghost) { let n = 0; this.near(u.x, u.y, u.r * .6, 1, () => { n++; }); if (n) v *= n > 2 ? .5 : .7; } return v; }
   buff(u, k, base = 1) { let v = base; for (const b of u.buffs ?? []) if (b.k === k && b.until > this.time) v += b.v; return v; }
   touch(u) { // what you walk over: gold, shards, stones, potions; the nearest thing to use
-    for (const d of this.drops.values()) { if (d.for !== undefined && d.for !== u.p.slot) continue; const q = Math.hypot(d.x - u.x, d.y - u.y); if (d.auto && q < 2.2 && d.at + .35 < this.time) this.take(u, d); } }
-  downTick(u) { u.act = null; let help = null; for (const v of this.heroes) if (v !== u && !v.down && Math.hypot(v.x - u.x, v.y - u.y) < 2.6) help = v; u.rise = Math.max(0, (u.rise ?? 0) + (help ? DT / 2.5 : -DT / 4)); if (u.rise >= 1) { u.down = false; u.rise = 0; u.hp = Math.round(u.max * .45); u.mana = u.p.S.manaFree * .5; u.safe = this.time + 2; this.emit('revive', u.x, u.y, { u: u.id, by: help?.id }); } else if (!this.heroes.some(v => !v.down)) { u.wait = (u.wait ?? 0) + DT; if (u.wait > 3.2) u.home = true; } else u.wait = 0; }
+    for (const d of this.drops.values()) { if (d.for !== undefined && d.for !== u.p.slot) continue; const q = hyp(d.x - u.x, d.y - u.y); if (d.auto && q < 2.2 && d.at + .35 < this.time) this.take(u, d); } }
+  downTick(u) { u.act = null; let help = null; for (const v of this.heroes) if (v !== u && !v.down && hyp(v.x - u.x, v.y - u.y) < 2.6) help = v; u.rise = Math.max(0, (u.rise ?? 0) + (help ? DT / 2.5 : -DT / 4)); if (u.rise >= 1) { u.down = false; u.rise = 0; u.hp = Math.round(u.max * .45); u.mana = u.p.S.manaFree * .5; u.safe = this.time + 2; this.emit('revive', u.x, u.y, { u: u.id, by: help?.id }); } else if (!this.heroes.some(v => !v.down)) { u.wait = (u.wait ?? 0) + DT; if (u.wait > 3.2) u.home = true; } else u.wait = 0; }
 }
 Object.assign(Zone.prototype, fight, cast, brain);

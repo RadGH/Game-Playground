@@ -1,0 +1,23 @@
+// Who plays with what: keyboard and mouse, up to four controllers, a finger. Gives every seat what it holds down; menus get the same buttons as steps (js/ui/nav.js).
+export const PAD = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, BACK: 8, START: 9, L3: 10, R3: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
+export const KEYS = { slot2: ['KeyQ', 'Skill 3'], slot3: ['KeyW', 'Skill 4'], slot4: ['KeyE', 'Skill 5'], slot5: ['KeyR', 'Ultimate'], dodge: ['Space', 'Dodge'], potion: ['Digit1', 'Drink a potion'], stand: ['ShiftLeft', 'Stand still'], use: ['KeyF', 'Use, pick up'], bag: ['KeyI', 'Bag'], skills: ['KeyK', 'Skills'], web: ['KeyP', 'Talents'], map: ['KeyM', 'Map'], home: ['KeyT', 'Town portal'], names: ['AltLeft', 'Show what lies on the ground'], left: ['', 'Walk left'], right: ['', 'Walk right'], up: ['', 'Walk up'], down: ['', 'Walk down'] };
+export const WASD = { slot2: 'Digit1', slot3: 'Digit2', slot4: 'Digit3', slot5: 'Digit4', potion: 'KeyQ', use: 'KeyE', left: 'KeyA', right: 'KeyD', up: 'KeyW', down: 'KeyS' };
+// the buttons of a pad for the six skill places
+export const PADSLOT = [PAD.RT, PAD.RB, PAD.LB, PAD.LT, PAD.X, PAD.Y], PADNAME = ['RT', 'RB', 'LB', 'LT', 'X', 'Y'];
+const live = (x, y) => { const m = Math.hypot(x, y); return m < .2 ? [0, 0] : [x / m * Math.min(1, (m - .2) / .75), y / m * Math.min(1, (m - .2) / .75)]; };
+export class Input {
+  constructor(canvas, set) {
+    this.set = set; this.down = new Set(); this.hit = new Set(); this.mouse = { x: 0, y: 0, b: 0, hit: 0, on: false, wheel: 0 }; this.pads = new Map(); this.touch = null; this.last = 'mouse'; this.canvas = canvas; const M = this.mouse, typing = e => /INPUT|TEXTAREA|SELECT/.test(e.target?.tagName);
+    addEventListener('keydown', e => { if (typing(e)) return; if (e.repeat) { if (this.used(e.code)) e.preventDefault(); return; } this.down.add(e.code); this.hit.add(e.code); this.last = 'mouse'; if (this.used(e.code) || e.code === 'Tab') e.preventDefault(); }); addEventListener('keyup', e => this.down.delete(e.code)); addEventListener('blur', () => { this.down.clear(); M.b = 0; });
+    canvas.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') return; M.x = e.clientX; M.y = e.clientY; M.b |= 1 << e.button; M.hit |= 1 << e.button; M.on = true; this.last = 'mouse'; }); addEventListener('pointermove', e => { if (e.pointerType === 'touch') return; if (Math.hypot(e.clientX - M.x, e.clientY - M.y) > 2) this.last = 'mouse'; M.x = e.clientX; M.y = e.clientY; M.on = true; M.over = e.target === canvas; }); addEventListener('pointerup', e => { if (e.pointerType !== 'touch') M.b &= ~(1 << e.button); }); canvas.addEventListener('contextmenu', e => e.preventDefault()); canvas.addEventListener('wheel', e => { M.wheel += Math.sign(e.deltaY); e.preventDefault(); }, { passive: false });
+  }
+  key(n) { return this.set.keys?.[n] ?? (this.set.wasd ? WASD[n] : undefined) ?? KEYS[n][0]; }
+  used(c) { return Object.keys(KEYS).some(k => this.key(k) === c); }
+  held(n) { return this.down.has(this.key(n)); }
+  tap(n) { return this.hit.has(this.key(n)); }
+  // pads are read once a frame; b = held, p = pressed just now, r = pressed again and again while held (for menus)
+  poll(now) { const seen = new Set(); for (const g of navigator.getGamepads?.() ?? []) { if (!g?.connected) continue; seen.add(g.index); let P = this.pads.get(g.index); if (!P) this.pads.set(g.index, P = { id: g.index, was: 0, b: 0, rep: {}, name: g.id }); let b = 0; g.buttons.forEach((q, i) => { if (q.pressed || q.value > .4) b |= 1 << i; }); const l = live(g.axes[0] ?? 0, g.axes[1] ?? 0), r = live(g.axes[2] ?? 0, g.axes[3] ?? 0); P.l = [l[0], -l[1]]; P.r = [r[0], -r[1]]; const dirs = b | (l[0] < -.5 ? 1 << 14 : 0) | (l[0] > .5 ? 1 << 15 : 0) | (l[1] < -.5 ? 1 << 12 : 0) | (l[1] > .5 ? 1 << 13 : 0); P.p = b & ~P.was; P.step = 0; for (let i = 12; i < 16; i++) { if (!(dirs >> i & 1)) { P.rep[i] = 0; continue; } if (!P.rep[i]) { P.step |= 1 << i; P.rep[i] = now + .34; } else if (now > P.rep[i]) { P.step |= 1 << i; P.rep[i] = now + .09; } } P.was = P.b = b; P.g = g; if (P.p || Math.hypot(...l) > .5) this.last = 'pad'; } for (const k of this.pads.keys()) if (!seen.has(k)) this.pads.delete(k); }
+  rumble(id, k, ms) { if (this.set.rumble === false) return; this.pads.get(id)?.g?.vibrationActuator?.playEffect?.('dual-rumble', { duration: ms, strongMagnitude: k, weakMagnitude: k * .7 }).catch(() => {}); }
+  done() { this.hit.clear(); this.mouse.hit = 0; this.mouse.wheel = 0; }
+}
+export const keyName = c => ({ Space: 'Space', ShiftLeft: 'Shift', AltLeft: 'Alt', Tab: 'Tab', '': '–' })[c] ?? c.replace(/^(Key|Digit)/, '').replace('Arrow', '');

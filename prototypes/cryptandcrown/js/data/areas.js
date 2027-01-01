@@ -1,5 +1,6 @@
 // The places of the campaign, in walking order. Fixed: the order, the town, the way-stones. By chance: side paths, rooms, who waits there.
 export const AREAS = {
+  camp: { name: 'The Camp', kind: 'camp', size: [48, 44], mood: 'camp', exits: [] },   // behind the title and the hero select; nobody plays here
   stonewell: { name: 'Stonewell', town: 1, way: 1, kind: 'town', size: [84, 64], mood: 'dusk', music: 'town', exits: ['oldroad'] },
   oldroad: { name: 'The Old Road', act: 1, lvl: [1, 4], way: .55, kind: 'moor', size: [270, 76], mood: 'evening', packs: 44, foes: { shambler: 5, graverat: 3, crow: 2, hound: 2, boneshot: 1 }, big: ['gravedigger'], rares: 3, magics: 8, chests: 7, shrines: 2, exits: ['stonewell', 'burialfield'], say: 'The road to the burial field. Nobody has come back along it for nine days.' },
   burialfield: { name: 'Burial Field', act: 1, lvl: [4, 7], way: .3, kind: 'graves', size: [190, 130], mood: 'night', packs: 56, foes: { bonewalker: 5, shambler: 3, boneshot: 2, graverat: 2, bloater: 1, candleman: 1, shade: 1 }, big: ['gravedigger', 'bonepriest'], rares: 5, magics: 10, chests: 8, shrines: 2, exits: ['oldroad', 'crypt1'], say: 'Every grave is open, and every one from the inside.' },

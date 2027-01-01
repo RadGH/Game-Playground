@@ -1,0 +1,14 @@
+// The light of every lamp of an area, worked out once: a picture of colour + how closed-in a place is, and a picture of where that light comes from.
+// Walls throw real shadows. Two pictures of half a metre per dot, so a hundred lamps cost the graphics card nothing.
+import * as THREE from 'three'; import { CELL } from '../sim/grid.js';
+const half = THREE.DataUtils.toHalfFloat;
+export function bake(G, land, pad = 0) {
+  const g = G.grid, P = pad / CELL, w = g.w + P * 2, h = g.h + P * 2, n = w * h, C = new Float32Array(n * 3), D = new Float32Array(n * 3), A = new Float32Array(n).fill(1), c = new THREE.Color();
+  const wall = (i, j) => { const a = i - P, b = j - P; return a >= 0 && b >= 0 && a < g.w && b < g.h && g.c[b * g.w + a] === 0; }, solid = G.tiles ? wall : () => false;
+  for (const l of G.lamps) { c.set(l.c); const R = l.r, x0 = Math.max(0, Math.floor((l.x - R) / CELL) + P), x1 = Math.min(w - 1, Math.ceil((l.x + R) / CELL) + P), y0 = Math.max(0, Math.floor((l.y - R) / CELL) + P), y1 = Math.min(h - 1, Math.ceil((l.y + R) / CELL) + P), li = l.x / CELL + P, lj = l.y / CELL + P;
+    for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) { const dx = (li - i - .5) * CELL, dy = (lj - j - .5) * CELL, d = Math.hypot(dx, dy); if (d >= R) continue; let see = 1; const k = Math.ceil(d / CELL); for (let s = 1; s < k; s++) { const t = s / k; if (solid(Math.floor(i + .5 + (li - i - .5) * t), Math.floor(j + .5 + (lj - j - .5) * t)) && d * t > .9 && d * (1 - t) > .9) { see = 0; break; } } if (!see) continue; const f = (1 - d / R) ** 2 * 1.9 / (1 + d * d * .05), o = (j * w + i) * 3; C[o] += c.r * f; C[o + 1] += c.g * f; C[o + 2] += c.b * f; D[o] += dx / (d + .6) * f; D[o + 1] += dy / (d + .6) * f; D[o + 2] += f * l.z / (d + l.z); } }
+  // darker in corners and along walls and trunks
+  const B = G.tiles ? 3 : 2; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let q = 0, m = 0; for (let b = -B; b <= B; b++) for (let a = -B; a <= B; a++) { const u = i + a - P, v = j + b - P; if (u < 0 || v < 0 || u >= g.w || v >= g.h) continue; m++; if (g.c[v * g.w + u] === 0) q++; } A[j * w + i] = G.tiles ? 1 - .75 * (m ? q / m : 0) : 1 - .22 * (m ? q / m : 0); }
+  const t1 = new Uint16Array(n * 4), t2 = new Uint16Array(n * 4); for (let i = 0; i < n; i++) { const o = i * 3, l = Math.hypot(D[o], D[o + 1], D[o + 2]) || 1; t1[i * 4] = half(C[o]); t1[i * 4 + 1] = half(C[o + 1]); t1[i * 4 + 2] = half(C[o + 2]); t1[i * 4 + 3] = half(A[i]); t2[i * 4] = half(D[o] / l); t2[i * 4 + 1] = half(D[o + 1] / l); t2[i * 4 + 2] = half(D[o + 2] / l); t2[i * 4 + 3] = half(land.h((i % w - P + .5) * CELL, (Math.floor(i / w) - P + .5) * CELL)); }
+  const tex = d => { const t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat, THREE.HalfFloatType); t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; }; return { lamp: tex(t1), dir: tex(t2), box: [-pad, -pad, w * CELL, h * CELL] };
+}

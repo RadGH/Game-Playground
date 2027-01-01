@@ -51,7 +51,7 @@ done
 # recolour hook; Deepmark and Dungeon Kit import it).
 # avatar-3d/tabard/ref: the painting references (1.1 GB, 2026-12-31, second disk alert): only the local art tools read them, and every
 # game server's release used to carry its own copy.
-EXCLUDE='^avatar-3d/chibi4/|^avatar-3d/tabard/ref/|^model-library/(index[.]html|README[.]md|css/|js/library[.]js|ref/|tools/|runs|data/spend)|(^|/)(tests|test-results|playwright-report|node_modules)/|/research/.*[.](png|jpe?g|webp)$|/assets/ref/.*[.]png$|^package(-lock)?[.]json$|^playwright[.]config[.]js$'
+EXCLUDE='^prototypes/cryptandcrown/assets/models/.*[.](glb|bin|png)$|^avatar-3d/chibi4/|^avatar-3d/tabard/ref/|^model-library/(index[.]html|README[.]md|css/|js/library[.]js|ref/|tools/|runs|data/spend)|(^|/)(tests|test-results|playwright-report|node_modules)/|/research/.*[.](png|jpe?g|webp)$|/assets/ref/.*[.]png$|^package(-lock)?[.]json$|^playwright[.]config[.]js$'
 # Review screenshots (shots/ folders, ~2.5 GB) are never loaded by a game: left out of the live site (owner 2026-12-12,
 # after the droplet's disk alert). Kept: shots a page links (Vehicle Kit's before/after sheets).
 SHOTS='(^|/)shots/'

@@ -16,5 +16,5 @@ export class View {
     if (p.dirty) { j.hero = this.hero(); } if (this.n % 10 === 1 || p.dirty) { j.party = P.players.map(q => [q.slot, q.h.name, q.h.cls, q.h.level, q.u ? +(q.u.hp / q.u.max).toFixed(2) : 0, q.zone?.id, q.u?.down ? 1 : 0, q.u ? Math.round(q.u.x) : 0, q.u ? Math.round(q.u.y) : 0, q.S.manaFree ? +(q.u?.mana / q.S.manaFree).toFixed(2) : 0]); j.loot = P.loot; } if (this.n % 8 === 0) { j.pets = {}; for (const v of z.list) if (v.master === u && !v.dead) { const k = v.d.merc ? 'merc' : v.skill, q = j.pets[k] ??= [0, 0]; q[0]++; q[1] += v.hp / v.max; } }
     if (P.paused !== this.paused) j.paused = this.paused = P.paused; if (said?.length) { const l = said.filter(s => s.for === undefined || s.for === p.slot); if (l.length) j.say = l.map(s => s.t); } return pack(this.i, j, rows);
   }
-  hero() { const { p } = this, { S } = p, s = this.P.quest(p); return { h: p.h, shop: p.shop, back: p.return ? p.return.id : null, mercOk: p.mercOk, quest: s && { id: s.q.id, at: s.at, n: s.n, of: s.q.done.n } , got: p.got }; }
+  hero() { const { p } = this, { S } = p, s = this.P.quest(p); return { h: p.h, shop: p.shop, back: p.return ? p.return.id : null, mercOk: p.mercOk, quest: s && { id: s.q.id, at: s.at, n: s.n, of: s.q.done.n } , got: p.got, stash: p.zone?.A.town ? p.acc.stash : undefined }; }
 }

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0807">
+<title>Crypt and Crown</title>
+<link rel="stylesheet" href="../../shared/fonts/alegreya-sc.css">
+<link rel="stylesheet" href="../../shared/fonts/barlow-semi-condensed.css">
+<link rel="stylesheet" href="../../shared/tooltip.css">
+<link rel="stylesheet" href="../../shared/dialog.css">
+<link rel="stylesheet" href="../../shared/whats-new.css">
+<link rel="stylesheet" href="../../shared/credits.css">
+<link rel="stylesheet" href="../../uikit/css/uikit.css">
+<link rel="stylesheet" href="css/game.css">
+<script type="importmap">{ "imports": { "three": "../../vendor/three/three.module.js", "three/addons/": "../../vendor/three/addons/" } }</script>
+<script type="module" src="../../shared/touch-guard.js"></script>
+</head>
+<body class="play">
+<canvas id="view" aria-label="The game"></canvas>
+<canvas id="over"></canvas>
+<div id="panes"></div>
+<div id="late"></div>
+<div id="frames" hidden></div>
+<div id="lost" hidden></div>
+<div id="notice" hidden></div>
+<div id="boot"><div><h2>Crypt and Crown</h2><p id="boot-text">Loading</p><i><b id="boot-bar"></b></i></div></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

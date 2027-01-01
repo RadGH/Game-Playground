@@ -1,0 +1,105 @@
+{
+ "size": 512,
+ "cols": 4,
+ "metres": 4,
+ "names": [
+  "moor-grass",
+  "dead-grass",
+  "leaf-litter",
+  "road",
+  "mud",
+  "wet-mud",
+  "cobbles",
+  "mossy-cobbles",
+  "grave-soil",
+  "gravel",
+  "heather",
+  "crypt-flags",
+  "crypt-broken",
+  "crypt-dirt",
+  "ash",
+  "dark-water"
+ ],
+ "mean": {
+  "moor-grass": [
+   82,
+   75,
+   32
+  ],
+  "dead-grass": [
+   97,
+   79,
+   36
+  ],
+  "leaf-litter": [
+   101,
+   66,
+   33
+  ],
+  "road": [
+   115,
+   92,
+   67
+  ],
+  "mud": [
+   71,
+   56,
+   43
+  ],
+  "wet-mud": [
+   65,
+   53,
+   43
+  ],
+  "cobbles": [
+   97,
+   92,
+   90
+  ],
+  "mossy-cobbles": [
+   108,
+   105,
+   79
+  ],
+  "grave-soil": [
+   63,
+   46,
+   33
+  ],
+  "gravel": [
+   94,
+   83,
+   71
+  ],
+  "heather": [
+   88,
+   74,
+   50
+  ],
+  "crypt-flags": [
+   94,
+   93,
+   100
+  ],
+  "crypt-broken": [
+   86,
+   81,
+   83
+  ],
+  "crypt-dirt": [
+   69,
+   60,
+   59
+  ],
+  "ash": [
+   93,
+   91,
+   96
+  ],
+  "dark-water": [
+   27,
+   41,
+   37
+  ]
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "crypt.glb": "5cb99ec520",
+ "foes-atlas.png": "1c0b3d77b3",
+ "foes-rigs.bin": "911bfaf197",
+ "foes.glb": "619d364500",
+ "graves.glb": "22092f20c6",
+ "heroes-atlas.png": "ea7a4569ee",
+ "heroes.glb": "2eb08fbb17",
+ "rigs.bin": "0b185d5855",
+ "stonewell.glb": "2f41f1e7af",
+ "world-atlas.png": "259f13eaf9",
+ "ta/atlas.png": "3f4078c355",
+ "ta/enemies.glb": "374a55a92f",
+ "ta/heroes.glb": "f63ec3314e",
+ "ta/mercenaries.glb": "7ddef962e3",
+ "ta/plus-people.glb": "b083855cd8",
+ "ta/plus-units.glb": "65446d3644",
+ "ta/rebels.glb": "e226c13176",
+ "ta/rigs.bin": "93729688d1",
+ "ta/town.glb": "83614b1caa",
+ "ta/wild.glb": "038a806758"
+}

@@ -1,0 +1,5 @@
+tools/art/cache/
+__pycache__/
+server/saves/
+shots/
+node_modules/

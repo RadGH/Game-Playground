@@ -2,6 +2,16 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-01-shops",
+   "date": "2027-01-01",
+   "title": "Shops and building for heroes",
+   "items": [
+    "Pick a shopkeeper and press Shop: your hero walks over and the shop opens on arrival. Right click or tap on them does the same",
+    "Shopkeepers now say what they sell, and to whom",
+    "Builder heroes have a Build button (B) at the top left. It lists everything you can put up and which materials you still lack"
+   ]
+  },
+  {
    "id": "2027-01-01-walls",
    "date": "2027-01-01",
    "title": "Walls close the pass",

@@ -30,6 +30,7 @@ def budget(id, pack):
     if pack == 'keep': return {'keep-hall': 2500, 'keep-gate': 900, 'keep-tower': 500, 'keep-wall': 300}.get(id, 400)
     if pack == 'camp': return 400
     if pack == 'sea': return {'fishing-boat': 700, 'transport-ship': 1300, 'trade-ship': 1300, 'sea-serpent': 1200, 'galleon': 2400, 'battleship': 2400}.get(id, 1900)
+    if pack == 'plus': return {'wonder': 3000, 'lair': 1300, 'treasure-chest': 400, 'relic': 400, 'flag-post': 300, 'well': 600, 'portal': 600, 'statue': 700, 'beacon': 700, 'old-shrine': 700}.get(id, 1250)
     if id in HEROES or id in ('catapult', 'settler-wagon', 'cargo-wagon'): return 1500
     if id in ('horseman', 'mercenary-night-rider') or id in BIG: return 1200
     if pack in ('people', 'enemies', 'heroes', 'mercenaries', 'town'): return 900
@@ -108,10 +109,10 @@ def main():
                 ok(e['rig'] in FLIERS or max(lows) < .22 * max(1, e['height'] / 1.8), f'{id}: floats {max(lows):.2f} m in {c}')
         hole, side = see_through(Q, m['idx']); size = float(np.prod(np.ptp(Q, axis=0)[[0, 1]])); ok(hole < max(.03 if static and 'wall-straight' not in id else .10 if not static else .08, size * .012), f'{id}: {hole:.2f} square metres can be seen through from {side} degrees')
         ok((-1.55 < low < -.2) if id in registry.SUNK else -.05 < low < (.7 if e['rig'] in FLIERS else .05), f'{id}: lowest point at {low:.2f} m'); ok(abs(P[:, 1].max() - e['height']) < .03, f'{id}: height')
-        cells = units.get(id, {}).get('cells') or (4 if id in ('hut', 'small-house', 'house', 'large-house') else 2 if '-wall-' in id or id == 'scaffold-2' else 4 if id == 'scaffold-4' else 8 if id == 'scaffold-8' else 0)
+        cells = units.get(id, {}).get('cells') or registry.U.CELLS.get(id) or (4 if id in ('hut', 'small-house', 'house', 'large-house') else 2 if '-wall-' in id or id == 'scaffold-2' else 4 if id == 'scaffold-4' else 8 if id == 'scaffold-8' else 0)
         if id.startswith('harbour'): cells = 0                     # measured further down
         if cells:                                                  # low parts inside the footprint, roofs may hang over by 0.3 m
-            h = np.abs(Q[:, [0, 2]]).max(1); lowp = h[Q[:, 1] < 1.2].max(); hi = h.max(); ok(lowp <= cells / 2 + .06, f'{id}: base reaches {lowp:.2f} m, footprint {cells / 2} m'); ok(hi <= cells / 2 + .62, f'{id}: reaches {hi:.2f} m, footprint {cells / 2} m')
+            h = np.abs(Q[:, [0, 2]]).max(1); lowp = h[Q[:, 1] < 1.2].max(); hi = h.max(); ok(lowp <= cells / 2 + .06, f'{id}: base reaches {lowp:.2f} m, footprint {cells / 2} m'); ok(id == 'flag-post' or hi <= cells / 2 + .62, f'{id}: reaches {hi:.2f} m, footprint {cells / 2} m')
     # wall pieces meet: each reaches both cell edges across X, and a post reaches all four
     for t in ('wooden', 'strong', 'reinforced', 'steel', 'laser'):
         for p in ('post', 'straight', 'gate-closed', 'gate-open'):

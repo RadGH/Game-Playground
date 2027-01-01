@@ -95,6 +95,8 @@ Several ids may share a model through `{ "same": "<id>", "tint": [r,g,b], "scale
 5. **The expansion** (`sea.py`; ids are props until they are in units.json):
    - Pack `sea`, no skeletons: the water's surface is Z = 0 and hulls go 0.3-1 m below it (ids in `SUNK` in registry.py may). `fishing-boat`, `transport-ship`, `trade-ship`, `war-galley`, `war-cog`, `pirate-ship`, `galleon`, `ironclad`, `destroyer`,
      `battleship`, `missile-cruiser`, `sea-serpent`. Bows face -Y. `harbour`, `harbour-stone`, `harbour-steel`: 4 x 4 m on land, a jetty 5 m beyond it to the front at Z = 0.35, piles down to -1.5. Sheets: `boats`, `warships`, `harbours` (each also `-back`), `sea-game`.
+   - Pack `plus` (`plus.py`), no skeletons: `wonder` and `lair` (8 x 8 m), `granary`, `bank`, `school`, `sawmill`, `park`, `gold-mine`, `lumber-camp`, `old-shrine`, `village-hall` (4 x 4), `well`, `statue`, `beacon`, `portal` (2 x 2), `flag-post` (2 x 2 base, its flag reaches 2.3 m out),
+     `treasure-chest`, `relic`. Footprints for ids that are not in units.json are in `CELLS`. Sheets: `plus-big`, `plus-town`, `plus-small` (each also `-back`), `plus-game`.
 6. **No model on purpose:** `spawner`, `hero-start` and the `helper-*` ids are invisible helpers.
 
 ## Checks before a batch is done

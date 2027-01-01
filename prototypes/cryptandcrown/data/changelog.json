@@ -2,6 +2,17 @@
  "game": "Crypt and Crown",
  "entries": [
   {
+   "id": "2027-01-01-warlock",
+   "date": "2027-01-01",
+   "title": "The Warlock, and all ten heroes",
+   "items": [
+    "The tenth hero: Cassian Dreve, the Warlock. Imps throw fire from behind him, a bound demon three metres tall goes in first, and his gate lets a whole queue of them out",
+    "Rifts that run through the ground and stay open, a brand that stores what its bearer suffers and goes off, and chains that drag a crowd to one spot",
+    "Blood Price: pay with your own life for mana and more damage. It never takes the last of it",
+    "Three ritual blades, two new legendary things, and six new twists for his skills"
+   ]
+  },
+  {
    "id": "2027-01-01-engineer",
    "date": "2027-01-01",
    "title": "The Engineer",

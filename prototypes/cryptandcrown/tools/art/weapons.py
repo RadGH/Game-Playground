@@ -161,6 +161,22 @@ def k4(b):
     m = piece('ritual-dagger'); dagger(m, 'R', .36, 0, col=lin('#5a5264'), edge=lin('#ff9a8a'), wrap='#2a1a22', stone='#ff4a3a', w=.060)
     with held(m, 'R'): [m.ribbon([(s * .0085, 0, z), (s * .0085, .008 * (-1) ** i, z + .018), (s * .0080, 0, z + .036)], .007, .002, 'glow', (s, 0, 0), col=lin('#ff5a40')) for s in (-1, 1) for i, z in enumerate((.13, .18, .23, .28))]
     return m
+@arm_('rite-knife', tier=1, name='Rite Knife')
+def k9(b):
+    m = piece('rite-knife'); dagger(m, 'R', .27, .030, col=lin('#3d3a44'), edge=lin('#b9b3bf'), hilt='copper', wrap='#3a1c22', w=.046)
+    with held(m, 'R'):
+        for s in (-1, 1): m.ribbon([(s * .0078, 0, .11), (s * .0078, .006, .15), (s * .0076, -.005, .19), (s * .0070, 0, .23)], .005, .002, 'flat', (s, 0, 0), col=lin('#a02030'))
+        for i in range(3): m.ribbon([(.014, 0, -.085), (.030 + .006 * i, .012 * (i - 1), -.13), (.026, .020 * (i - 1), -.19 - .02 * i)], .010, .002, 'rags' if 'rags' in lay()['cells'] else 'leather', (1, 0, 0), col=lin('#7d1f2c') * (.8 + .2 * i))
+    return m
+@arm_('pact-blade', tier=5, name='Blade of the Ninth Clause')
+def k10(b):
+    m = piece('pact-blade'); dagger(m, 'R', .46, .030, col=lin('#2c2430'), edge=lin('#ff6a50'), wrap='#1c1018', stone='#ff3a2a', w=.074)
+    with held(m, 'R'):
+        with m.metal():
+            for s in (-1, 1): horn(m, [(0, s * .014, .080), (0, s * .070, .070), (0, s * .115, .100), (0, s * .118, .160), (0, s * .092, .195)], .017, .003, 'gold', soft=10, n=8); horn(m, [(0, s * .034, .150), (0, s * .066, .175), (0, s * .070, .215)], .010, .002, 'steel', soft=6, n=6)
+            m.ball((0, 0, -.098), (.026, .030, .026), 'bone', 9, 6)
+        for s in (-1, 1): m.ball((s * .020, -.010, -.100), (.007, .008, .008), 'glow', 6, 4, col=lin('#ff5a30')); [m.ribbon([(s * .0095, 0, z), (s * .0095, .010 * (-1) ** i, z + .024), (s * .0088, 0, z + .048)], .009, .002, 'glow', (s, 0, 0), col=lin('#ff4a2a')) for i, z in enumerate((.14, .20, .26, .32, .38))]
+    return m
 # ---------------------------------------------------------------- swords
 @arm_('knight-sword', tier=2, name='Oathkeeper Sword')
 def d1(b):

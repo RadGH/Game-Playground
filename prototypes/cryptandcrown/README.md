@@ -1,8 +1,8 @@
 # Crypt and Crown
 
-- **Status:** first version (2027-01-01): act 1 from town to its boss with the Sorcerer, the Necromancer, the Barbarian, the Paladin, the Ranger, the Rogue, the Monk, the Druid and the Engineer, 1-4 players at one screen and online in any mix.
+- **Status:** first version (2027-01-01): act 1 from town to its boss with the Sorcerer, the Necromancer, the Barbarian, the Paladin, the Ranger, the Rogue, the Monk, the Druid, the Engineer and the Warlock (all ten heroes), 1-4 players at one screen and online in any mix.
 - **Play:** https://games.radgh.com/cryptandcrown/ (`prototypes/cryptandcrown/` on the dev server with `node server/main.mjs`, port 8770; `--cert <folder>` adds https on 8771).
-- **Next:** the Warlock, acts 2 and 3, arena survival and random missions. List and the owner's 30 answers: `D:\playground\agent\arpg-checklist.md`. Publish with `tools/go-live.sh cryptandcrown` while nobody plays (`/healthz` on 8772 says how many).
+- **Next:** acts 2 and 3, arena survival and random missions. List and the owner's 30 answers: `D:\playground\agent\arpg-checklist.md`. Publish with `tools/go-live.sh cryptandcrown` while nobody plays (`/healthz` on 8772 says how many).
 - **Parked:** nothing.
 
 A top-down action RPG: short acts, real build choices, loot you can judge at a glance, everything playable with a controller, and every player's windows in their own part of the screen so nobody waits for anybody.

@@ -53,6 +53,8 @@
 "night-dagger": {"pack": "heroes", "rig": "champion", "node": "night-dagger", "tris": 850, "height": 1.02, "slot": "main", "hides": [], "name": "Night Dagger", "tier": 5},
 "night-dagger-off": {"pack": "heroes", "rig": "champion", "node": "night-dagger-off", "tris": 750, "height": 1.02, "slot": "off", "hides": [], "name": "Night Dagger, left", "tier": 5},
 "ritual-dagger": {"pack": "heroes", "rig": "champion", "node": "ritual-dagger", "tris": 738, "height": 0.98, "slot": "main", "hides": [], "name": "Cassian\u2019s Ritual Blade"},
+"rite-knife": {"pack": "heroes", "rig": "champion", "node": "rite-knife", "tris": 596, "height": 0.98, "slot": "main", "hides": [], "name": "Rite Knife", "tier": 1},
+"pact-blade": {"pack": "heroes", "rig": "champion", "node": "pact-blade", "tris": 849, "height": 1.06, "slot": "main", "hides": [], "name": "Blade of the Ninth Clause", "tier": 5},
 "knight-sword": {"pack": "heroes", "rig": "champion", "node": "knight-sword", "tris": 438, "height": 1.03, "slot": "main", "hides": [], "name": "Oathkeeper Sword", "tier": 2},
 "moon-sword": {"pack": "heroes", "rig": "champion", "node": "moon-sword", "tris": 820, "height": 1.04, "slot": "main", "hides": [], "name": "Moonwake", "tier": 5},
 "flanged-mace": {"pack": "heroes", "rig": "champion", "node": "flanged-mace", "tris": 768, "height": 1.01, "slot": "main", "hides": [], "name": "Gatewarden Mace", "tier": 3},

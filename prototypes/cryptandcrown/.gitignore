@@ -3,3 +3,4 @@ __pycache__/
 server/saves/
 shots/
 node_modules/
+tools/ui/raw/

@@ -2,6 +2,19 @@
  "game": "Crypt and Crown",
  "entries": [
   {
+   "id": "2027-01-01-bronze",
+   "date": "2027-01-01",
+   "title": "Bronze, leather and ruby",
+   "items": [
+    "Every window, tooltip and button has a new look: bronze frames, leather, cut stones, and a stand for your life and mana",
+    "Things in the bag sit in a frame that shows how rare they are, and the pictures of things and skills are sharper: they used to be a little stretched",
+    "Your friends show up with their faces, and the hero page and the bag have a portrait and your most important numbers",
+    "A strong enemy now shows what each of its powers does, right under its name",
+    "Fixed: an enemy you had led far from its camp healed itself while you were still fighting it. Blood-drinkers still heal when they hit you, and now you see it",
+    "On phones and in shared screens: the whole bag fits, cards no longer cover the skill you look at, and an upright phone gets windows made for it"
+   ]
+  },
+  {
    "id": "2027-01-01-druid",
    "date": "2027-01-01",
    "title": "The Druid",

@@ -2,12 +2,13 @@
 
 - **Status:** first version (2027-01-01): act 1 from town to its boss with the Sorcerer, the Necromancer, the Barbarian, the Paladin, the Ranger, the Rogue, the Monk and the Druid, 1-4 players at one screen and online in any mix.
 - **Play:** https://games.radgh.com/cryptandcrown/ (`prototypes/cryptandcrown/` on the dev server with `node server/main.mjs`, port 8770; `--cert <folder>` adds https on 8771).
-- **Next:** the other three heroes one by one (Druid next), acts 2 and 3, arena survival and random missions. List and the owner's 30 answers: `D:\playground\agent\arpg-checklist.md`. Publish with `tools/go-live.sh cryptandcrown` while nobody plays (`/healthz` on 8772 says how many).
+- **Next:** the Engineer and the Warlock, acts 2 and 3, arena survival and random missions. List and the owner's 30 answers: `D:\playground\agent\arpg-checklist.md`. Publish with `tools/go-live.sh cryptandcrown` while nobody plays (`/healthz` on 8772 says how many).
 - **Parked:** nothing.
 
 A top-down action RPG: short acts, real build choices, loot you can judge at a glance, everything playable with a controller, and every player's windows in their own part of the screen so nobody waits for anybody.
 
 ## How it is built
+The look of the windows: `css/game.css` holds sizes and places, `css/bronze.css` the dress. The bronze itself is modelled in `tools/ui/forge.py` and made by `python tools/ui/make.py [piece]` into `assets/ui/`; the heroes' faces by `node tools/play.mjs faces`.
 | Where | What |
 |---|---|
 | `js/data/` | Everything that is content: `classes`, `skills` (ranks, upgrades), `web` (talents), `items` (bases, affixes, legends, stones, shards), `monsters`, `areas` (places, route, quests), `patterns`, `mercs`, `props`, `looks` (which model a thing uses) |

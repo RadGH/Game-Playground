@@ -2,6 +2,22 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-01-controls",
+   "date": "2027-01-01",
+   "title": "The controls you know",
+   "items": [
+    "Click a portrait to go to that unit, click it twice to follow along. The same for your hero",
+    "Right-click a friend to follow and help them. New units can gather on somebody and come along",
+    "Tab switches between the kinds of units you have picked. Shift + click leaves one out of the group, Ctrl + click keeps only that kind",
+    "Catapults and cannons can fire at the ground",
+    "Buildings show a flag where new units gather",
+    "Playing alone you choose the speed, from half to three times as fast (menu, or + and -)",
+    "M opens all messages so far; click one to go there",
+    "Alt shows all health bars, Home goes to who is picked, Backspace to your next town hall, Insert and Delete turn the view",
+    "J picks all your fighters, as How to play always said"
+   ]
+  },
+  {
    "id": "2027-01-01-watch",
    "date": "2027-01-01",
    "title": "Watch a friend, and easier to see",

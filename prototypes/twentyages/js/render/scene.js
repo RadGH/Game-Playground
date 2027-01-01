@@ -17,7 +17,7 @@ export class Scene {
     this.map.trees.forEach((t, i) => { if (typeof t[4] === 'string') { add(models.has(t[4]) ? t[4] : pick(broad, i + 1), t[0], t[1], t[2], t[3], .1, i); return; } const cold = ((ground.tiles[Math.round((t[1] - ground.oy) / 128) * ground.w + Math.round((t[0] - ground.ox) / 128)] % 5) === 1); const l = t[4] === 2 || cold ? pine.length ? pine : broad : broad; add(pick(l.length ? l : pine, i + 1), t[0], t[1], t[2], .85 + (t[3] - 1) * .25 + (i * 37 % 10) / 28, .1, i); });
     for (const k in this.map.props) { const l = ok(PROP[k] ?? [k]); if (l.length) this.map.props[k].forEach((p, i) => add(pick(l, i + 1), p[0], p[1], p[2], Math.max(.5, Math.min(2.2, p[3])), .05)); } }
   resize() { const c = this.renderer.domElement, w = c.clientWidth || innerWidth, h = c.clientHeight || innerHeight; this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2) * (this.set.scale ?? 1)); this.renderer.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); this.width = w; this.height = h; }
-  jump(x, y) { this.to.x = this.at.x = x; this.to.y = this.at.y = y; }
+  jump(x, y) { this.onJump?.(); this.to.x = this.at.x = x; this.to.y = this.at.y = y; }
   pan(dx, dy) { const c = Math.cos(this.yaw), s = Math.sin(this.yaw); this.to.x += (dx * c - dy * s); this.to.y += (dx * s + dy * c); const o = this.map.origin, e = (this.map.w - 1) * 128; this.to.x = Math.max(o[0] + 300, Math.min(o[0] + e - 300, this.to.x)); this.to.y = Math.max(o[1] + 300, Math.min(o[1] + e - 300, this.to.y)); }
   zoom(k) { this.distTo = Math.max(16, Math.min(78, this.distTo * k)); }
   update(dt, day) { // day: 0..1, noon at .25, midnight at .75

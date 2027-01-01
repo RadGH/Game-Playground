@@ -125,13 +125,13 @@ export class World {
     if (u.in) { const c = this.units.get(u.in); if (c) { u.x = c.x; u.y = c.y; } else this.leave(u); u.vx = u.vy = 0; return; } if (u.stun > this.time || u.camp > this.time) return; u.asleep = false; if ((u.servant || u.pet) && this.tickN % 10 === u.id % 10) this.leash(u); const o = u.order, w = u.d.weapon, T = this.time; if (u.cd > 0) u.cd -= R.TICK;
     if (u.bld) { this.buildingStep(u); if (!w || u.site || (u.maxMana && u.own < 12 && this.players[u.own].powerOut)) return; }
     if (u.traits.heal && !o?.id && this.healStep(u)) return;
-    const idle = !o || o.t === 'guard' || o.t === 'hold', hunts = w && (idle || o.t === 'attack-move' || o.t === 'patrol') && u.type !== 'worker';
+    const idle = !o || o.t === 'guard' || o.t === 'hold', hunts = w && (idle || o.t === 'attack-move' || o.t === 'patrol' || o.t === 'follow' && this.nearLead(u, o)) && u.type !== 'worker';
     if (w && u.target) { // fighting someone
       const t = this.units.get(u.target); if (!t || !this.canHit(u, t)) { u.target = 0; u.route = null; if (o?.t === 'attack') this.done(u); }
       else {
         const dx = t.x - u.x, dy = t.y - u.y, d = Math.hypot(dx, dy), gap = d - t.r - (u.bld ? 0 : u.r), reach = Math.max(t.fly && u.d.air ? u.d.air.range : u.range, u.bld ? 0 : 36);
         if (gap <= reach + 6) { u.vx = u.vy = 0; u.route = null; u.face = Math.atan2(dy, dx); if (u.cd <= 0) { u.cd = (t.fly && u.d.air ? u.every * u.d.air.cd / w.cd : u.every) / (u.buffs ? Math.max(.2, 1 + this.sum(u, 'haste')) : 1); this.strike(u, t); } if (this.tickN >= u.next && hunts) { u.next = this.tickN + 15; if (!t.d.weapon || t.bld) { const b = this.look(u, u.d.weapon.acquire || 500); if (b && b !== t && b.d.weapon && !b.bld) u.target = b.id; } } return; }
-        if (u.bld || o?.t === 'hold') { u.target = 0; return; } if (o?.t !== 'attack' && gap > (w.acquire || 500) * 1.6) { u.target = 0; u.route = null; return; }
+        if (u.bld || o?.t === 'hold' || o?.t === 'follow' && !this.nearLead(u, o)) { u.target = 0; u.route = null; return; } if (o?.t !== 'attack' && gap > (w.acquire || 500) * 1.6) { u.target = 0; u.route = null; return; }
         if (this.breakIn(u, t.x, t.y)) return; this.go(u, t.x, t.y, reach + t.r + u.r); if (!u.route && !u.fly && o?.t !== 'attack' && (u.stuck = (u.stuck ?? 0) + 1) > 25) { u.target = 0; u.stuck = 0; u.next = this.tickN + 20; } return;
       }
     }
@@ -144,11 +144,20 @@ export class World {
     else if (o.t === 'attack-move') { if (this.breakIn(u, o.x, o.y)) return; if (this.go(u, o.x, o.y, o.near ?? 60) || this.crowded(u, o)) this.done(u); }
     else if (o.t === 'patrol') { if (this.go(u, o.x, o.y, 60)) { u.order = { t: 'patrol', x: o.bx, y: o.by, bx: o.x, by: o.y }; u.route = null; } }
     else if (o.t === 'guard') { if (Math.hypot(o.x - u.x, o.y - u.y) > 90) this.go(u, o.x, o.y, 40); else u.vx = u.vy = 0; }
-    else if (o.t === 'hold') u.vx = u.vy = 0;
+    else if (o.t === 'hold') u.vx = u.vy = 0; else if (o.t === 'follow') this.followStep(u, o); else if (o.t === 'shell') this.shellStep(u, o);
     else if (o.t === 'fish') this.fishStep(u, o); else if (o.t === 'trade') this.tradeStep(u, o);
     else if (o.t === 'board') { if (!this.boardStep(u, o) && u.order === o) this.done(u); } else if (o.t === 'unload') { if (!this.unloadStep(u, o) && u.order === o) this.done(u); } else if (o.t === 'tend') { if (!this.tendStep(u, o)) this.done(u); }
     else if (o.t === 'cast' || o.t === 'pick' || o.t === 'erect') { if (!this.heroOrder(u, o) && u.order === o) this.done(u); }
     else if (!this.workStep(u, o, T)) this.done(u);
+  }
+  // Walk with a friend and fight what comes near; further away than this, staying together comes first
+  nearLead(u, o) { const t = this.units.get(o.id); return !!t && Math.hypot(t.x - u.x, t.y - u.y) < 700; }
+  followStep(u, o) { const t = this.units.get(o.id); if (!t || t.dead || t.in || !this.ally[u.own][t.own]) { this.done(u); return; } const near = t.r + u.r + 70 + u.id % 4 * 28, d = Math.hypot(t.x - u.x, t.y - u.y); if (d > near + (u.route ? 0 : 60)) this.go(u, t.x, t.y, near); else { u.vx = u.vy = 0; u.route = null; } }
+  // Big guns can be aimed at a place: everything hostile where the shot comes down is hit
+  shellStep(u, o) {
+    const w = u.d.weapon, dx = o.x - u.x, dy = o.y - u.y, d = Math.hypot(dx, dy); if (!R.canShell(u.d)) { this.done(u); return; } if (d - u.r > u.range) { this.go(u, o.x, o.y, u.range + u.r - 10); return; } u.vx = u.vy = 0; u.route = null; u.face = Math.atan2(dy, dx); if (u.cd > 0) return;
+    u.cd = u.every / (u.buffs ? Math.max(.2, 1 + this.sum(u, 'haste')) : 1); u.shown = this.time; let n = u.hit; for (let i = 0; i < Math.min(12, u.dice); i++) n += this.int(1, u.sides); if (u.dice > 12) n += (u.dice - 12) * (u.sides + 1) / 2; if (u.buffs) n *= this.might(u);
+    this.emit('hit', { id: u.id, on: 0, kind: w.kind, px: Math.round(o.x), py: Math.round(o.y) }); this.shots.push({ from: u, own: u.own, t: null, n, x: o.x, y: o.y, at: this.time + d / Math.max(300, w.speed || 900), aim: false });
   }
   // A hero under the gods' protection can't be touched yet: the wild gathers round and waits
   stalk(u) { if ((this.tickN + u.id) % 10 === 0) { u.eye = 0; let bd = 700; this.near(u.x, u.y, 700, (t, d) => { if (t.hero && t.safe && !t.in && d < bd) { bd = d; u.eye = t.id; } }); } const t = u.eye && this.units.get(u.eye); if (!t?.safe) return false; const d = Math.hypot(t.x - u.x, t.y - u.y); if (d > 230) this.go(u, t.x, t.y, 200); else { u.vx = u.vy = 0; u.face = Math.atan2(t.y - u.y, t.x - u.x); } return true; }
@@ -181,7 +190,7 @@ export class World {
     for (let i = this.later.length - 1; i >= 0; i--) if (this.later[i].t <= T) { const l = this.later.splice(i, 1)[0]; this[l.fn](l.data); }
     for (const h of this.hash) h.length = 0; for (const u of this.list) if (!u.in) this.box(u).push(u);
     for (const u of this.list) if (!u.dead) this.step(u);
-    for (let i = this.shots.length - 1; i >= 0; i--) { const s = this.shots[i]; if (s.at > T) continue; this.shots.splice(i, 1); if (s.aim && !s.t.dead) this.land(s.from, s.t, s.n, s.t.x, s.t.y, s.air); else this.land(s.from, Math.hypot(s.t.x - s.x, s.t.y - s.y) < s.t.r + 24 ? s.t : null, s.n, s.x, s.y, s.air); }
+    for (let i = this.shots.length - 1; i >= 0; i--) { const s = this.shots[i]; if (s.at > T) continue; this.shots.splice(i, 1); if (!s.t) this.land(s.from, null, s.n, s.x, s.y, s.air); else if (s.aim && !s.t.dead) this.land(s.from, s.t, s.n, s.t.x, s.t.y, s.air); else this.land(s.from, Math.hypot(s.t.x - s.x, s.t.y - s.y) < s.t.r + 24 ? s.t : null, s.n, s.x, s.y, s.air); }
     for (const u of this.list) { if (u.dead || u.bld || u.in) continue; u.lx = u.x; u.ly = u.y; let mx = u.vx, my = u.vy;
       if (!u.fly) { const go = u.vx || u.vy; this.near(u.x, u.y, u.r, (o, d) => { // bodies: stop against whoever is in front, slip round them, idle friends make room
         if (o === u || o.bld || o.fly) return; const min = u.r + o.r; if (d >= min) return; const ax = d > .5 ? (u.x - o.x) / d : Math.cos(u.id * 2.4), ay = d > .5 ? (u.y - o.y) / d : Math.sin(u.id * 2.4);

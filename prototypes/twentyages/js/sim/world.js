@@ -7,7 +7,7 @@ import { enemy } from './enemy.js';
 import { hero, useHeroData } from './hero.js';
 import { quests } from './quests.js';
 import { pacts } from './pacts.js';
-import { powers, BOOM } from './powers.js';
+import { powers, BOOM } from './powers.js'; import { events } from './events.js'; import { people } from './people.js'; import { goals } from './goals.js';
 export const REBELS = 12, EMPEROR = 13, WILD = 14, NEUTRAL = 15, ENEMY = new Set([REBELS, EMPEROR, WILD]);
 const HB = 256, boxes = map => Math.ceil((map.w - 1) / 2);               // boxes used to look up who is near: 96 x 96 on the original's land
 export const emptyBoxes = map => Array.from({ length: boxes(map) ** 2 }, () => []);
@@ -31,7 +31,7 @@ export class World {
   after(s, fn, data) { this.later.push({ t: this.time + s, fn, data }); }
 
   join({ slot, name, role = 'empire', profile = 'collector', hero = null, heroType = null }) {
-    const p = Object.assign(this.players[slot], { active: true, name, role, profile, heroClass: hero, heroType, gold: this.rule.gold, wood: this.rule.wood, food: this.rule.food, happiness: R.START.happiness, tax: R.START.tax, rations: R.START.rations, age: this.rule.age, citizens: 0, work: { industry: 0, trade: 0, science: 0, relax: 100 }, income: 0, woodIncome: 0, farms: 0, powerNeed: 0, powerMade: 0, powerOut: false, research: Object.fromEntries(Object.keys(R.RESEARCH).map(k => [k, 0])), project: null, offered: null, pop: 0, started: false, out: false, starving: false, kills: 0, lost: 0, plans: [] });
+    const p = Object.assign(this.players[slot], { active: true, name, role, profile, heroClass: hero, heroType, gold: this.rule.gold, wood: this.rule.wood, food: this.rule.food, happiness: R.START.happiness, tax: R.START.tax, rations: R.START.rations, age: Math.max(this.rule.age, this.rule.ageStart), citizens: 0, work: { industry: 0, trade: 0, science: 0, relax: 100 }, income: 0, woodIncome: 0, farms: 0, powerNeed: 0, powerMade: 0, powerOut: false, research: Object.fromEntries(Object.keys(R.RESEARCH).map(k => [k, 0])), project: null, offered: null, pop: 0, started: false, out: false, starving: false, kills: 0, lost: 0, plans: [] });
     if (role === 'empire') { let a = this.map.areas.start, n = this.players.filter(q => q.active && q.role === 'empire').length - 1; const spots = this.map.starts?.[this.options.pvp ? 'apart' : 'team']; if (spots) { const [x, y] = spots[n % spots.length]; a = [x, y, x, y]; n = Math.floor(n / spots.length); }   // random lands: a base spot each
       this.spawn('settler-wagon', slot, (a[0] + a[2]) / 2 + (n % 4 - 1.5) * 150, (a[1] + a[3]) / 2 + (Math.floor(n / 4) - 1) * 150); }
     else { this.anyHero = true; this.heroJoin(p); }
@@ -58,6 +58,7 @@ export class World {
       else { dice += res.weapons; arm += res.armor; share += .25 * res.health; speed += 5 * res.movement; const machine = /tank|catapult|cannon|colossus|artillery|robotic/.test(u.type); if (u.fly) { tech('aircraft'); if (prof === 'airplanes') { rate += 1.5; share += 1; } } else if (machine) { tech('tanks'); if (prof === 'tanks') { rate += 1; share += .75; } } else { tech('infantry'); regen *= 1 + .4 * res.healing; if (prof === 'infantry') { rate += .5; share += .5; regen *= 1.5; } } }
       if (range > 100) range += 50 * res.precision;
     }
+    if (u.plate) { arm += 20; share += .15; } if (u.edge && w) dmg += (w.dmg + w.dice * (w.sides + 1) / 2) * .2; if (u.merc && w) { share += .7 * (u.merc - 1); dmg += w.dmg * .6 * (u.merc - 1); arm += 3 * (u.merc - 1); } if (u.bld && w && own12(u) && this.pol(p, 'watch')) dmg += (w.dmg + w.dice * (w.sides + 1) / 2) * .3;
     if (ENEMY.has(u.own) && this.diff.might && !u.boss) { const m = this.diff.might; dice += 2 * m; rate += .2 + .3 * (m - 1); share += 3 + 2 * (m - 1); }
     hp *= 1 + share; const rank = R.rankOf(u.kills); u.rank = rank ? rank[1] : null; if (rank) dmg += w ? (w.dmg + dice * (w.sides + 1) / 2) * rank[2] : 0;
     const G = u.own < 12 && (u.hero || u.band) ? this.heroGain(u) : null; if (G) { if (G.stats) u.stats = G.stats; hp = hp * (1 + G.share) + G.hp; dmg += G.dmg; arm += G.arm; mana += G.mana; rate += G.rate; range += G.range; }
@@ -73,7 +74,7 @@ export class World {
     if (t.dead || t.safe || amount <= 0) return 0; if (t.traits.dodge && trick !== 'sure' && this.rnd() < t.traits.dodge) { this.emit('miss', { id: t.id }); return 0; }
     let n = amount * (R.DAMAGE[type]?.[t.d.armorType] ?? 1) * R.armorCut(t.buffs ? (t.armor + this.sum(t, 'arm')) * (1 - Math.min(.9, this.sum(t, 'cut'))) : t.armor); if (t.own < 12 && from?.d.weapon?.kind !== 'normal' && !t.hero) n *= .75; else if (t.traits.ward && (type === 'spells' || type === 'magic')) n *= t.traits.ward; if (t.traits.hard) n = type === 'spells' || type === 'magic' ? n * .01 : Math.min(n, t.traits.hard);
     if (t.hero) { const h = this.players[t.own].h; if (t.skin) n = Math.max(1, n - t.skin); if (h.on.shield && t.mana > 0) { const S = this.spell(this.players[t.own], 'shield'), stop = S ? Math.min(n, t.mana * S.v) : 0; if (S) { t.mana -= stop / S.v; n -= stop; } } }
-    if (from) { if (this.rule.battle !== 100) n *= this.rule.battle / 100; if (this.rule.nights && from.own >= 12 && this.time % 240 > 120) n *= 1.5; }
+    if (from) { if (this.rule.battle !== 100) n *= this.rule.battle / 100; if (this.rule.nights && from.own >= 12 && this.time % 240 > 120) n *= 1.5; if (this.skyNow && from.own >= 12 && this.skyNow.kind === 'darkMoon') n *= 1 + .25 * this.skyNow.f; }
     if (from && from.own >= 12 && t.own < 12) n *= this.rule.tough / 100; else if (from && from.own < 12 && t.own >= 12) n *= this.rule.might / 100;
     t.hp -= n; t.hurt = this.time; if (from && !from.dead) { const L = trick === 'sure' ? 0 : (from.traits.leech ?? 0) + (from.buffs && from.range <= 128 ? this.sum(from, 'leech') : 0); if (L) from.hp = Math.min(from.max, from.hp + n * L); this.callHelp(t, from); }
     if (t.hp <= 0) this.kill(t, from); return n;
@@ -84,7 +85,7 @@ export class World {
   }
   strike(u, t) {
     const w = u.d.weapon; let n = u.hit, crit = false; for (let i = 0; i < Math.min(12, u.dice); i++) n += this.int(1, u.sides); if (u.dice > 12) n += (u.dice - 12) * (u.sides + 1) / 2;
-    if (u.traits.crit && this.rnd() * 100 < u.traits.crit[0]) { n *= u.traits.crit[1]; crit = true; } if (u.buffs || u.hero) n *= this.might(u); if (u.hero) n += this.heroStrike(u, t); const melee = u.range <= 128 && !(w.kind === 'missile' && u.range > 100) || w.kind === 'normal';
+    if (u.d.versus && versus(u.d).test(t.type)) n *= u.d.versus[1]; if (u.traits.crit && this.rnd() * 100 < u.traits.crit[0]) { n *= u.traits.crit[1]; crit = true; } if (u.buffs || u.hero) n *= this.might(u); if (u.hero) n += this.heroStrike(u, t); const melee = u.range <= 128 && !(w.kind === 'missile' && u.range > 100) || w.kind === 'normal';
     if (u.traits.hard) n += t.max / (t.hero ? 30 : 15) + t.maxMana / 10; this.emit('hit', { id: u.id, on: t.id, kind: melee ? 'swing' : w.kind, crit }); if (u.traits.more) { let k = u.traits.more[0]; this.near(t.x, t.y, u.traits.more[1], o => { if (k > 0 && o !== t && this.hostile(u.own, o.own) && this.canHit(u, o) && Math.hypot(o.x - u.x, o.y - u.y) <= Math.max(u.range, u.traits.more[1])) { k--; this.shots.push({ from: u, own: u.own, t: o, n, x: o.x, y: o.y, at: this.time + Math.hypot(o.x - u.x, o.y - u.y) / 1500, aim: true }); } }); } if (melee || w.kind === 'instant') this.land(u, t, n, t.x, t.y); else { const dist = Math.hypot(t.x - u.x, t.y - u.y); this.shots.push({ from: u, own: u.own, t, n, x: t.x, y: t.y, at: this.time + dist / Math.max(300, w.speed || 900), aim: w.kind !== 'artillery' }); }
   }
   land(u, t, n, x, y) {
@@ -114,7 +115,7 @@ export class World {
     const px = r.pts[r.k], py = r.pts[r.k + 1], ax = px - u.x, ay = py - u.y, a = Math.hypot(ax, ay), lastP = r.last && r.k >= r.pts.length - 2; if (a < (lastP ? 10 : 26)) { r.k += 2; if (lastP) { u.route = null; u.vx = u.vy = 0; return true; } return false; }
     this.push(u, ax / a, ay / a, a); return false;
   }
-  push(u, nx, ny, d) { let s = u.speed * R.TICK; if (u.buffs) s = Math.min(R.MAX_SPEED * R.TICK, s * (1 + this.sum(u, 'swift'))); if (u.slow > this.time) s *= u.slowBy; s = Math.min(s, d); u.vx = nx * s; u.vy = ny * s; u.face = Math.atan2(ny, nx); }
+  push(u, nx, ny, d) { let s = u.speed * R.TICK; if (u.buffs) s = Math.min(R.MAX_SPEED * R.TICK, s * (1 + this.sum(u, 'swift'))); if (u.slow > this.time) s *= u.slowBy; if (this.skyNow?.kind === 'cold') s *= Math.max(.5, 1 - .15 * this.skyNow.f); s = Math.min(s, d); u.vx = nx * s; u.vy = ny * s; u.face = Math.atan2(ny, nx); }
   step(u) {
     if (u.stun > this.time || u.camp > this.time) return; if (u.servant && this.tickN % 10 === u.id % 10) this.leash(u); const o = u.order, w = u.d.weapon, T = this.time; if (u.cd > 0) u.cd -= R.TICK;
     if (u.bld) { this.buildingStep(u); if (!w || u.site || (u.maxMana && u.own < 12 && this.players[u.own].powerOut)) return; }
@@ -180,7 +181,8 @@ export class World {
       if (u.fly) { if (g.flyable(nx, ny)) { u.x = nx; u.y = ny; } } else if (!g.block[g.at(nx, ny)] || g.block[g.at(u.x, u.y)]) { u.x = nx; u.y = ny; } else if (!g.block[g.at(nx, u.y)]) u.x = nx; else if (!g.block[g.at(u.x, ny)]) u.y = ny; }
     this.apart();
     if (this.tickN % 10 === 0) for (const u of this.list) if (!u.dead) { if (u.hp < u.max && u.regen && !u.site) u.hp = Math.min(u.max, u.hp + u.regen); if (!u.bld && u.maxMana && u.mana < u.maxMana) u.mana = Math.min(u.maxMana, u.mana + (u.d.manaRegen ?? 1)); if (u.until && T > u.until) this.remove(u); }
-    this.economyTick(); this.enemyTick(); this.heroTick(); this.powersTick(); if (this.gone) { this.list = this.list.filter(u => !u.dead); this.gone = false; }
+    this.economyTick(); this.enemyTick(); this.eventsTick(); if (this.tickN % 10 === 0) { this.goalsTick(); this.helpTick(); } this.heroTick(); this.powersTick(); if (this.gone) { this.list = this.list.filter(u => !u.dead); this.gone = false; }
   }
 }
-Object.assign(World.prototype, economy, building, enemy, hero, quests, pacts, powers);
+const own12 = u => u.own < 12, VS = new Map(), versus = d => VS.get(d.versus[0]) ?? VS.set(d.versus[0], new RegExp(d.versus[0])).get(d.versus[0]);
+Object.assign(World.prototype, economy, building, enemy, hero, quests, pacts, powers, events, people, goals);

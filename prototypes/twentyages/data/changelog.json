@@ -2,6 +2,23 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-01-expansion",
+   "date": "2027-01-01",
+   "title": "Enhanced grows: events, policies, ways to win",
+   "items": [
+    "See raids coming: every army on its way gets a countdown under the clock and a marker on the small map. Click it to look",
+    "Fifteen new events, from thunderstorms and meteors to trade caravans and visitors with a question. Set each one from Off to Extreme, or all at once",
+    "Nine kinds of match to choose from, and new ways to win: hold a Wonder, hold the centre, gather lost crowns, outlast the Emperor, or the best score",
+    "The Town window has sliders for taxes, food and jobs, twelve policies, a steward, and a page about your homes",
+    "The Upgrades window (U) lists everything you can improve, one or all at once. Soldiers can get new gear too",
+    "Hold the right mouse button and drag: your soldiers line up along it, with a circle for each. In Classic too",
+    "Tooltips show costs, damage, health and what is missing, with pictures. In Classic too",
+    "Shopkeepers and quest givers are larger and show what they offer above their heads. In Enhanced they serve empires as well",
+    "Heroes carry 18 things, and materials and potions stack. In return, carried materials no longer make you stronger. Sell all materials at once, buy five, pick things up by walking past, build from a crate nearby, and trade in old gear",
+    "New units and buildings: pikemen, crossbowmen, rams, war elephants, granaries, banks, schools, parks and more"
+   ]
+  },
+  {
    "id": "2027-01-01-shops",
    "date": "2027-01-01",
    "title": "Shops and building for heroes",

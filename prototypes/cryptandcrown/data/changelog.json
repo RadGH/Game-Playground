@@ -2,6 +2,17 @@
  "game": "Crypt and Crown",
  "entries": [
   {
+   "id": "2027-01-01-engineer",
+   "date": "2027-01-01",
+   "title": "The Engineer",
+   "items": [
+    "A ninth hero: Petra Coil, the Engineer. She puts down turrets that shoot rivets and a storm coil whose lightning leaps through the crowd, then mends them and winds them up with her wrench",
+    "Powder flasks that burst into smaller ones, a box of scrap for whoever gets too close, and mines on little brass legs that run at the enemy",
+    "A brass golem that goes in first, and the Great Gun, which shells the thick of the enemy from behind you",
+    "Three hammers and two devices of her own, two new legendary things, and seven new twists for her skills"
+   ]
+  },
+  {
    "id": "2027-01-01-pickup",
    "date": "2027-01-01",
    "title": "The Pick up button on phones",

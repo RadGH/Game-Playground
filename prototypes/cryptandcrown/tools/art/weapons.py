@@ -224,6 +224,27 @@ def a3(b):
             with m.at((0, .055, .44), rz(90)): m.plate([(0, -.030), (.055, -.055), (.130, -.060), (.136, -.022), (.072, -.014), (.060, .010), (.072, .034), (.136, .044), (.128, .084), (.050, .074), (0, .034)], .044, 'steel', rep=.8, bev=.10, col=ir)
         for z in (.415, .465): m.at((0, 0, 0)); m.ball((.040, 0, z), .008, 'copper', 6, 4); m.ball((-.040, 0, z), .008, 'copper', 6, 4)
     return m
+@arm_('shop-hammer', tier=1, name='Workshop Hammer')
+def a4(b):
+    m = piece('shop-hammer'); ir = lin('#8a8782')
+    with held(m, 'R'):
+        m.tube([(0, .003, -.20), (0, -.003, .05), (0, 0, .37)], [.019, .017, .019], 'wood', 8, (1, 3), soft=6, col=ink('wood', '#86603a')); grip(m, -.12, .06, .0225, col=ink('leather', '#5b4130')); collarring(m, .30, .020, .025, 'steel')
+        with m.metal(), m.edge(30):
+            m.box((.060, .100, .074), 'steel', (0, 0, .40), bevel=.25, col=ir); m.tube([(0, -.045, .40), (0, -.072, .40), (0, -.080, .40), (0, -.118, .40), (0, -.126, .40)], [.026, .024, .041, .043, .036], 'steel', 10, (1, .8), col=ir * 1.15); m.tube([(0, .045, .40), (0, .100, .402), (0, .150, .385)], [(.030, .030), (.032, .020), (.034, .004)], 'steel', 6, (.6, 1), col=ir, up=(1, 0, 0)); m.ball((0, 0, .440), (.015, .018, .010), 'wood', 6, 4, col=ink('wood', '#a87d4e'))
+    return m
+@arm_('steam-hammer', tier=5, name='The Steam Hammer')
+def a5(b):
+    m = piece('steam-hammer'); ir = lin('#5f6675'); br = ink('gold', '#c79a50')
+    with held(m, 'R'):
+        m.tube([(0, 0, -.25), (0, 0, .36)], .0175, 'steel', 8, (1, 4), col=ir); grip(m, -.12, .10, .0235, col=ink('leather', '#6d2a22')); pommel(m, -.262, .030); [collarring(m, z, .020, .030, 'gold') for z in (.125, .28)]
+        m.tube([(0, .030, .10), (0, .050, .18), (0, .046, .30), (0, .075, .375)], .010, 'copper', 6, (.5, 3), soft=9)
+        with m.metal(), m.edge(30):
+            m.tube([(0, .125, .46), (0, .115, .46), (0, -.060, .46), (0, -.072, .46)], [.050, .066, .066, .052], 'gold', 12, (3, 1.5), col=br); [m.tube([(0, y - .012, .46), (0, y + .012, .46)], .073, 'steel', 12, (3, .2), col=ir) for y in (.085, .010, -.050)]
+            m.tube([(0, -.070, .46), (0, -.105, .46)], .030, 'steel', 9, (1, .4), col=STEEL); m.box((.135, .070, .135), 'steel', (0, -.140, .46), bevel=.3, col=ir * 1.1); m.box((.145, .018, .145), 'gold', (0, -.170, .46), bevel=.3, col=br); m.box((.120, .018, .120), 'steel', (0, -.184, .46), bevel=.3, col=STEEL)
+            m.lathe([(.515, .024), (.560, .021), (.566, .034), (.584, .034), (.585, .018)], 'copper', 9, (1, 1)); m.tube([(0, .125, .46), (0, .165, .46), (0, .200, .46)], [.040, .030, .004], 'gold', 9, (1, 1), col=br)
+        for s in (-1, 1):
+            for y in (.050, -.022): m.ribbon([(s * .0675, y - .018, .46), (s * .0685, y, .46), (s * .0675, y + .018, .46)], .034, .003, 'glow', (s, 0, 0), col=lin('#ff8a2a'))
+    return m
 def axe(m, side, k=1., big=True, metal=None, trim='copper', wrap='#5a3524'):
     st = STEEL if metal is None else metal
     with held(m, side):
@@ -327,6 +348,29 @@ def q4(b):
         with m.at((0, -.020, .140)):
             skull(m, .78, eyes='#ff6a4a', col=ink('bone', '#cfc0a2'))
             for s in (-1, 1): horn(m, [(s * .058, .015, .060), (s * .115, .050, .090), (s * .150, .070, .030), (s * .135, .030, -.040), (s * .100, -.030, -.050), (s * .110, -.075, -.015)], .027, .004, 'bone', ink('bone', '#6b5a44'), soft=16, n=8, rep=(1, 3)); m.metal(); m.ring((s * .088, .033, .078), .029, .006, 'gold', 9, 4, rep=(1, .2), axis=(s * .8, .5, .3))
+    return m
+@arm_('windup-box', 'off', tier=2, name='Wind-up Box')
+def q5(b):
+    m = piece('windup-box'); br = ink('gold', '#c08f48')
+    with held(m, 'L', UP):
+        m.box((.125, .125, .115), 'wood', (0, -.010, .085), bevel=.2, rep=(.6, .8), col=ink('wood', '#7c4f2c'))
+        with m.metal(), m.edge(30):
+            [m.box((.135, .135, .016), 'gold', (0, -.010, z), bevel=.25, rep=(1, .2), col=br) for z in (.028, .142)]; [m.box((.022, .022, .125), 'gold', (sx * .058, -.010 + sy * .058, .085), bevel=.3, rep=(.2, 1), col=br) for sx in (-1, 1) for sy in (-1, 1)]
+            with m.at((.0, -.075, .085)): m.plate([(r * math.cos(a), r * math.sin(a)) for i in range(9) for r, a in ((.030, i * .698), (.042, i * .698 + .16), (.042, i * .698 + .40), (.030, i * .698 + .55))], .012, 'copper', rep=.6, bev=.08); m.ball((0, -.006, 0), (.012, .010, .012), 'steel', 7, 4)
+            m.tube([(.060, -.01, .085), (.105, -.01, .085)], .008, 'steel', 6, (.4, .5)); [m.ring((.108, -.010, .085 + s * .024), .019, .006, 'gold', 9, 4, rep=(1, .2), axis=(0, 1, 0)) for s in (-1, 1)]
+            m.tube([(0, -.01, .148), (0, -.01, .185)], .012, 'copper', 7, (.5, .4))
+        m.ball((0, -.010, .200), (.024, .024, .024), 'dot-warm', 9, 6)
+    return m
+@arm_('brass-heart', 'off', tier=5, name='The Brass Heart')
+def q6(b):
+    m = piece('brass-heart'); br = ink('gold', '#c79a50')
+    with held(m, 'L', UP), m.at((0, -.015, .125)):
+        m.ball((0, 0, 0), (.056, .056, .062), 'dot-warm', 12, 8)
+        with m.metal():
+            for k in range(3): m.ring((0, 0, 0), .078, .0085, 'gold', 18, 5, rep=(3, .2), axis=(math.cos(k * 1.047), math.sin(k * 1.047), .25))
+            m.ring((0, 0, 0), .096, .010, 'copper', 20, 5, rep=(3, .2)); [m.ball((.096 * math.cos(k * 1.571), .096 * math.sin(k * 1.571), 0), (.017, .017, .017), 'steel', 7, 5) for k in range(4)]
+            for s, h in ((-1, .070), (1, .095), (0, .060)): m.tube([(s * .030, .012, .058), (s * .040, .016, .058 + h * .6), (s * .052, .010, .058 + h)], [.014, .013, .017], 'copper', 8, (.6, 1), soft=6)
+            m.lathe([(-.115, 0), (-.110, .026), (-.090, .020), (-.070, .030), (-.058, .046)], 'gold', 10, (2, 1), col=br)
     return m
 # ---------------------------------------------------------------- shields: face to local +X (out to the left)
 def shield(m, out, mat, face, col, trim='steel', tcol=None, bulge=.050, rimw=.030, badge=None, boss=None, rep=1.):

@@ -12,6 +12,7 @@ M = {
  'cuts': 'hundred-cuts', 'knives': 'knife-fan', 'step': 'shadow-dash', 'vial': 'poison-bomb', 'vanish': 'smoke-bomb', 'dance': 'shadow-slash', 'coat': 'venom-slash', 'pop': 'venom-storm', 'twin': 'shadow-clones', 'night': 'knife-storm',
  'claws': 'dragon-claw', 'thorns': 'thorn-blast', 'pounce': 'pounce', 'roots': 'entangle', 'bearslam': 'spirit-bear', 'wolves': 'call-wolves', 'pelts': 'bear-form', 'hailstones': 'ice-storm', 'thunder': 'rolling-thunder', 'hunt': 'wolf-form',
  'fists': 'hundred-fists', 'palm': 'wind-palm', 'kick': 'flying-kick', 'sweep': 'staff-sweep', 'seven': 'palm-strike', 'calm': 'mending-heart', 'open': 'battle-stance', 'bell': '%bell', 'still': 'stasis', 'winds': 'tornado',
+ 'wrench': 'light-hammer', 'turret': 'sentry-turret', 'flask': 'flask-grenade', 'scrap': 'junk-toss', 'mines': 'clockwork-bolt', 'coil': 'static-field', 'brass': 'riveted-breastplate', 'oil': 'brass-gear', 'jump': 'flame-dash', 'gun': 'powder-keg',
  # stones, web, hired help
  'strength': 'berserk', 'flow': 'storm-eye', 'speed': 'wind-wing', 'vision': 'prophecy', 'volley': 'hunter-leap', 'burn': 'holy-fire', 'venom': 'venom-slash', 'crit': 'bullseye-target', 'call': 'rally-banner', 'light': 'healing-light', 'storm': 'thunderstorm', 'heart': 'stout-heart', 'gold': 'coin-swarm', 'heal': 'heal',
  # shrines, windows

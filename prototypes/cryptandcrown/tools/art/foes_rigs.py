@@ -249,13 +249,15 @@ SHOPS = dict(big=big_shop, warden=war_shop, dead=lambda: shop('man'), bones=lamb
 POOLS = dict(big=big_pool, warden=war_pool, bones=bones_pool, dead=dead_pool)
 import foes_beasts as BE
 SHOPS.update(rat=BE.rat_shop, hound=BE.hound_shop, crow=BE.crow_shop, bear=BE.bear_shop); POOLS.update(rat=BE.rat_pool, hound=BE.hound_pool, crow=BE.crow_pool, bear=BE.bear_pool)
+import foes_machines as MA
+SHOPS.update(turret=MA.turret_shop, cannon=MA.cannon_shop, coil=MA.coil_shop); POOLS.update(turret=MA.turret_pool, cannon=MA.cannon_pool, coil=MA.coil_pool)
 def late(fn, mod='foes_moves'):
     def go_(): import importlib; return getattr(importlib.import_module(mod), fn)()
     return go_
 SHOPS.update(robes=lambda: shop('bone', builds=BONEB), shade=lambda: shop('man'), bloat=late('bloat_shop')); POOLS.update(robes=late('robes_pool'), shade=late('shade_pool'), bloat=late('bloat_pool'))
 for _n in ('merc', 'folk', 'kid'): SHOPS[_n] = late(_n + '_shop', 'foes_town'); POOLS[_n] = late(_n + '_pool', 'foes_town')
 def pick(pre, *names, **more_): return {**{n: f'{pre}_{n}' for n in names}, **more_}
-RIGS = dict(mguard=('merc', pick('mg', 'idle', 'walk', 'run', 'attack', 'attack2', 'death')), marcher=('merc', pick('ma', 'idle', 'walk', 'run', 'shoot', 'death', attack='ma_shoot')), mhealer=('merc', pick('mh', 'idle', 'walk', 'run', 'cast', 'death', attack='mh_cast')), child=('kid', pick('kd', 'idle', 'talk', 'walk', 'run')),
+RIGS = dict(**{r: (r, pick(p, 'idle', 'walk', 'attack', 'death')) for r, p in (('turret', 'tu'), ('cannon', 'cn'), ('coil', 'co'))}, mguard=('merc', pick('mg', 'idle', 'walk', 'run', 'attack', 'attack2', 'death')), marcher=('merc', pick('ma', 'idle', 'walk', 'run', 'shoot', 'death', attack='ma_shoot')), mhealer=('merc', pick('mh', 'idle', 'walk', 'run', 'cast', 'death', attack='mh_cast')), child=('kid', pick('kd', 'idle', 'talk', 'walk', 'run')),
             reeve=('folk', pick('rv', 'idle', 'talk', 'walk')), smith=('folk', pick('sm', 'idle', 'talk', 'walk')), merchant=('folk', pick('mr', 'idle', 'talk', 'walk')), captain=('folk', pick('cp', 'idle', 'talk', 'walk')), keeper=('folk', pick('kp', 'idle', 'talk', 'walk')), sister=('folk', pick('si', 'idle', 'talk', 'walk')), folk1=('folk', pick('fa', 'idle', 'talk', 'walk')), folk2=('folk', pick('fb', 'idle', 'talk', 'walk')),
             monk=('robes', pick('mk', 'idle', 'walk', 'cast', 'death', attack='mk_cast')), priest=('robes', pick('pr', 'idle', 'walk', 'cast', 'death', attack='pr_cast')), shade=('shade', pick('ws', 'idle', 'walk', 'run', 'attack', 'attack2', 'death')), bloater=('bloat', pick('bl', 'idle', 'walk', 'attack', 'death', attack2='bl_attack')),
             rat=('rat', pick('rt', 'idle', 'walk', 'run', 'attack', 'death', attack2='rt_attack')), hound=('hound', pick('hn', 'idle', 'walk', 'run', 'attack', 'attack2', 'death')), crow=('crow', pick('cr', 'idle', 'walk', 'run', 'attack', 'death', attack2='cr_attack')), bear=('bear', pick('be', 'idle', 'walk', 'run', 'attack', 'attack2', 'slam', 'roar', 'death')),
@@ -277,7 +279,7 @@ def write(used=None):
     js, data, at, keep = {}, [], 0, {}
     for pool in sorted({p for p, _ in RIGS.values()}):
         if not os.path.exists(os.path.join(CACHE, pool + '.pkl')): continue
-        D = load(pool); kb = [b for b in D['bones'] if used is None or b in used.get(pool, ()) or b in ALWAYS]; keep[pool] = kb; ix = [D['bones'].index(b) for b in kb]; start, st = 0, {}; want = {c for p, m in RIGS.values() if p == pool for c in m.values()}
+        D = load(pool); kb = [b for b in D['bones'] if used is None or pool in MA._POOLS or b in used.get(pool, ()) or b in ALWAYS]; keep[pool] = kb; ix = [D['bones'].index(b) for b in kb]; start, st = 0, {}; want = {c for p, m in RIGS.values() if p == pool for c in m.values()}
         for n, (e, M) in D['clips'].items():
             if n not in want: continue
             st[n] = dict(start=start, **e); start += e['frames']; X = np.einsum('ij,fbjk,kl->fbil', Cv, M[:, ix].astype(float), Cv.T)[:, :, :3]; data.append(X.reshape(-1))

@@ -1,7 +1,7 @@
 // Every skill of the heroes: its numbers, its tags, four upgrades. mult = share of weapon power. Mods: docs/PLAN.md "The stat language".
 // ranks: 5, each rank after the first adds `per` (share of the first rank's damage, or of what the skill gives).
 // up: { id, name, max, what, mods(rank) }: what = the sentence on the upgrade, {v} = the value now.
-import { STEEL } from './skills-steel.js'; import { HUNT } from './skills-hunt.js'; import { SHADE } from './skills-shade.js'; import { BREATH } from './skills-breath.js'; import { WILD } from './skills-wild.js';
+import { STEEL } from './skills-steel.js'; import { HUNT } from './skills-hunt.js'; import { SHADE } from './skills-shade.js'; import { BREATH } from './skills-breath.js'; import { WILD } from './skills-wild.js'; import { GEAR } from './skills-gear.js';
 const P = (v, d = 0) => (v * 100).toFixed(d) + '%';
 const up = (id, name, max, what, mods) => ({ id, name, max, what, mods });
 export const RANKS = 5;
@@ -109,7 +109,7 @@ export const SKILLS = {
     up('stay', 'Some Stay', 2, r => `${r * 2} skeletons stay for 20 s, above your limit`, r => [{ f: 'stay', v: r * 2 }]),
     up('soon', 'Light Sleepers', 3, r => `Ready ${r * 6} s sooner`, r => [{ s: 'wait', op: 'add', v: -r * 6 }]),
     up('hold', 'Grip', 1, () => 'They hold enemies in place', () => [{ f: 'root', v: 1 }])] },
-  ...STEEL, ...HUNT, ...SHADE, ...BREATH, ...WILD,
+  ...STEEL, ...HUNT, ...SHADE, ...BREATH, ...WILD, ...GEAR,
 };
 for (const k in SKILLS) SKILLS[k].id = k;
 export const skillsOf = cls => Object.values(SKILLS).filter(s => s.cls === cls).sort((a, b) => a.lvl - b.lvl);

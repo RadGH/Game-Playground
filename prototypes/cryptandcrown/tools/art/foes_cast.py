@@ -1,7 +1,7 @@
 """Who is in foes.glb: id -> which pool of bones, which rig, which builder, how tall in the game, and the group it was made in."""
 import foes_shop
 CAST = {}
-def foe(id, rig, mod, fn, h, group, tris=None, rest=None): CAST[id] = dict(rig=rig, mod=mod, fn=fn, h=h, group=group, tris=tris, rest=rest)
+def foe(id, rig, mod, fn, h, group, tris=None, rest=None, exact=False): CAST[id] = dict(rig=rig, mod=mod, fn=fn, h=h, group=group, tris=tris, rest=rest, exact=exact)     # exact: built at its true size
 foe('skeleton', 'skeleton', 'foes_bones', 'skeleton', 1.9, 1)
 foe('servant', 'servant', 'foes_bones', 'servant', 1.9, 1)
 foe('skeleton-archer', 'archer', 'foes_bones', 'skeleton_archer', 1.9, 1)
@@ -24,6 +24,8 @@ foe('bloater', 'bloater', 'foes_dark', 'bloater', 1.8, 3)
 foe('wraith', 'shade', 'foes_dark', 'wraith', 2.0, 3)
 foe('dark-monk', 'monk', 'foes_dark', 'dark_monk', 2.1, 3)
 foe('bone-priest', 'priest', 'foes_dark', 'bone_priest', 2.3, 3)
+for _i, _r, _h in (('turret', 'turret', 1.5), ('turret-foot', 'turret', 1.0), ('storm-coil', 'coil', 1.75), ('great-gun', 'cannon', 1.9), ('great-gun-foot', 'cannon', 1.0)): foe(_i, _r, 'foes_machines', dict(turret='turret', coil='coil', cannon='cannon')[_r] + ('_foot' if _i.endswith('-foot') else ''), _h, 5, exact=True)
+foe('brass-golem', 'golem', 'foes_machines', 'brass_golem', 3.0, 5)
 foe('merc-guard', 'mguard', 'foes_town', 'merc_guard', 1.9, 4)
 foe('merc-archer', 'marcher', 'foes_town', 'merc_archer', 1.9, 4)
 foe('merc-healer', 'mhealer', 'foes_town', 'merc_healer', 1.9, 4)

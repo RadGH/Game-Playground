@@ -2,6 +2,14 @@
  "game": "Crypt and Crown",
  "entries": [
   {
+   "id": "2027-01-01-pickup",
+   "date": "2027-01-01",
+   "title": "The Pick up button on phones",
+   "items": [
+    "Fixed: on phones the Pick up button was hidden behind the skill buttons. It now sits right above them, and so do Open, Talk and Travel"
+   ]
+  },
+  {
    "id": "2027-01-01-bronze",
    "date": "2027-01-01",
    "title": "Bronze, leather and ruby",

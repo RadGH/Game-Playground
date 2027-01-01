@@ -1,0 +1,13 @@
+// The ten heroes. `ready` ones can be played; the others stand in the character select and say when they come.
+export const CLASSES = {
+  sorcerer: { name: 'Sorcerer', hero: 'Ysra Tamlin', ready: true, sex: 'w', color: '#6fb7ff', line: 'Fire, frost and lightning. Few blows reach her, and few crowds outlive her.', plays: ['Chain lightning that forks through a whole horde', 'Burning ground and falling stars', 'Frost that stops everything around her'], life: 88, mana: 120, main: 'staff', start: ['copper-staff', 'worn-coat', 'worn-boots'], bar: ['spark', 'fireball', null, null, null, null] },
+  necromancer: { name: 'Necromancer', hero: 'Osk Varren', ready: true, sex: 'm', color: '#9be07a', line: 'The dead owe him favours. He calls them in.', plays: ['An army of skeletons that fights in front of you', 'Corpses that burst and set off the next', 'Curses and plague that do the work while you walk'], life: 96, mana: 110, main: 'sickle', start: ['bone-sickle', 'worn-robe', 'worn-boots'], bar: ['bonedart', 'raise', null, null, null, null] },
+  druid: { name: 'Druid', hero: 'Bram Holloway', sex: 'm', color: '#c69a4b', line: 'Wolf, bear and storm answer to him.', plays: ['Change shape in the middle of a fight', 'A pack at your side', 'Roots, hail and thunder'] },
+  paladin: { name: 'Paladin', hero: 'Edda Harrow', sex: 'w', color: '#ffd76a', line: 'A tall shield, a heavy mace and a light that mends.', plays: ['Healing light for the whole party', 'Holy auras', 'A shield that hits back'] },
+  barbarian: { name: 'Barbarian', hero: 'Torga Hale', sex: 'w', color: '#ff7a55', line: 'Two axes and no patience.', plays: ['Whirl through a crowd', 'Leap, slam, roar', 'The angrier, the harder to kill'] },
+  ranger: { name: 'Ranger', hero: 'Finn Ashdown', sex: 'm', color: '#8fd16a', line: 'You hear the bow after the arrow.', plays: ['Volleys that fill the sky', 'Traps', 'A hawk that marks the prey'] },
+  rogue: { name: 'Rogue', hero: 'Mirel Quick', sex: 'w', color: '#c58bff', line: 'Gone before you turn round.', plays: ['Blades from the shadows', 'Poison that spreads', 'Steps through enemies'] },
+  monk: { name: 'Monk', hero: 'Joren Lask', sex: 'm', color: '#ffb45a', line: 'Seven strikes in one breath.', plays: ['Fast chains of blows', 'Calm that heals', 'Waves of air'] },
+  engineer: { name: 'Engineer', hero: 'Petra Coil', sex: 'w', color: '#e0a14f', line: 'If it does not work, add powder.', plays: ['Towers that shoot', 'Bombs and mines', 'A brass golem'] },
+  warlock: { name: 'Warlock', hero: 'Cassian Dreve', sex: 'm', color: '#e0506a', line: 'He signed in someone else’s blood.', plays: ['Demons on a short leash', 'Pacts: power for life', 'Rifts and fire that burns black'] },
+};

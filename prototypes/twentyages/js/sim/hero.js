@@ -13,7 +13,7 @@ export const hero = {
   heroJoin(p) {
     const cls = H.CLASSES[p.heroClass] ? p.heroClass : 'warrior', type = H.TYPES[p.heroType] ? p.heroType : 'freelancer'; p.heroClass = cls; p.heroType = type;
     p.h = { cls, type, level: this.rule.level, xp: this.rule.level > 1 ? H.xpFor(this.rule.level) : 0, points: this.rule.level, skills: Object.fromEntries(Object.keys(H.SKILLS).map(k => [k, 0])), stats: { str: 0, agi: 0, int: 0 }, lives: this.rule.lives, bag: Array(this.rule.bagSize).fill(null), cd: {}, on: {}, tp: 0, unit: 0, quest: null, payer: -1, camp: 0 };
-    p.started = true; this.placeHero(p, 30);
+    p.started = true; this.comeAlong(p); this.placeHero(p, 30);
   },
   heroOf(p) { const u = p.h && this.units.get(p.h.unit); return u && !u.dead ? u : null; },
   heroes() { const out = []; for (const p of this.players) { const u = p.active && this.heroOf(p); if (u) out.push(u); } return out; },

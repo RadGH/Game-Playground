@@ -1,5 +1,5 @@
 // The match itself: everything that moves, fights and is built. Same code on the server and in a page's worker; no drawing, no clocks but its own.
-import { sea } from './sea.js'; import { places } from './places.js'; import { growth } from './growth.js'; import { story } from './story.js'; import { Grid } from './grid.js';
+import { sea } from './sea.js'; import { places } from './places.js'; import { growth } from './growth.js'; import { story } from './story.js'; import { campaign } from './campaign.js'; import { Grid } from './grid.js';
 import * as R from './rules.js'; import { rulesOf, tuneUnits } from './options.js';
 import { economy } from './economy.js';
 import { building } from './building.js';
@@ -33,7 +33,7 @@ export class World {
   join({ slot, name, role = 'empire', profile = 'collector', hero = null, heroType = null }) {
     const p = Object.assign(this.players[slot], { active: true, name, role, profile, heroClass: hero, heroType, gold: this.rule.gold, wood: this.rule.wood, food: this.rule.food, happiness: R.START.happiness, tax: R.START.tax, rations: R.START.rations, age: Math.max(this.rule.age, this.rule.ageStart), citizens: 0, work: { industry: 0, trade: 0, science: 0, relax: 100 }, income: 0, woodIncome: 0, farms: 0, powerNeed: 0, powerMade: 0, powerOut: false, research: Object.fromEntries(Object.keys(R.RESEARCH).map(k => [k, 0])), project: null, offered: null, pop: 0, started: false, out: false, starving: false, kills: 0, lost: 0, plans: [] });
     if (role === 'empire') { let a = this.map.areas.start, n = this.players.filter(q => q.active && q.role === 'empire').length - 1; const spots = this.map.starts?.[this.options.pvp ? 'apart' : 'team']; if (spots) { const [x, y] = spots[n % spots.length]; a = [x, y, x, y]; n = Math.floor(n / spots.length); }   // random lands: a base spot each
-      this.spawn('settler-wagon', slot, (a[0] + a[2]) / 2 + (n % 4 - 1.5) * 150, (a[1] + a[3]) / 2 + (Math.floor(n / 4) - 1) * 150); }
+      this.spawn('settler-wagon', slot, (a[0] + a[2]) / 2 + (n % 4 - 1.5) * 150, (a[1] + a[3]) / 2 + (Math.floor(n / 4) - 1) * 150); this.comeAlong(p, { x: (a[0] + a[2]) / 2, y: (a[1] + a[3]) / 2 }); }
     else { this.anyHero = true; this.heroJoin(p); }
     return p;
   }
@@ -98,7 +98,7 @@ export class World {
     if (t.hero) this.heroFell(t); if (this.anyHero) this.heroEnemyDied(t, by); this.enemyDied(t, by); if (t.lair) this.lairFell(t, by); if (t.boss) this.finish({ win: true, reason: 'The Emperor is dead' });
   }
   remove(u) { if (u.dead) return; if (u.cargo?.length) this.spill(u); u.dead = true; this.units.delete(u.id); this.gone = true; if (u.own < 12 && u.d.food) this.players[u.own].pop -= u.d.food; if (u.bld) this.buildingLost(u); this.emit('gone', { id: u.id }); }
-  finish(o) { if (this.over) return; this.over = { ...o, time: this.time }; this.emit('over', { ...this.over, story: this.ending() }); }
+  finish(o) { if (this.over) return; this.over = { ...o, time: this.time, march: this.goAlong() }; this.emit('over', { ...this.over, story: this.ending() }); }
   look(u, r) { // whom to attack: whoever can hit back first, then the rest, closest first
     let best = null, bs = Infinity; this.near(u.x, u.y, r, (t, d) => { if (!this.hostile(u.own, t.own) || !this.canHit(u, t) || /wall|gate/.test(t.type) || (t.traits.unseen && !this.found(u.own, t))) return; const s = d - t.r + (t.d.weapon ? 0 : t.bld ? 500 : 120); if (s < bs) { bs = s; best = t; } }); return best;
   }
@@ -108,7 +108,7 @@ export class World {
 
   // ---- orders ------------------------------------------------------------------------------------------------------
   // { t: move | attack-move | attack | guard | hold | build | repair | harvest | patrol, x, y, id }
-  give(u, o, add = false) { if (u.in) { const c = this.units.get(u.in); if (c && !c.bld) return; this.leave(u); } if (add && u.order) { u.queue.push(o); return; } u.queue = []; this.start(u, o); }
+  give(u, o, add = false) { if (u.in) { const c = this.units.get(u.in); if (c && !c.bld) return; this.leave(u); } if (add && u.order && u.order.t !== 'patrol') { u.queue.push(o); return; } u.queue = []; this.start(u, o); }
   start(u, o) { if (u.order?.t === 'build' && u.order.plan) u.order.plan.by = 0; u.order = o; u.route = null; u.target = o?.t === 'attack' ? o.id : 0; u.chase = false; u.stuck = 0; u.job = null; if (o) u.rest = false; else u.idleFrom = this.time; }
   done(u) { this.start(u, u.queue.shift() ?? null); }
   go(u, x, y, near = 24, through = false) { // one step towards a place; true when there
@@ -205,4 +205,4 @@ export class World {
 }
 const NO_MARCH = new Set(['worker', 'atomic-bomber-helicopter', 'advanced-atomic-bomber']);
 const own12 = u => u.own < 12, VS = new Map(), versus = d => VS.get(d.versus[0]) ?? VS.set(d.versus[0], new RegExp(d.versus[0])).get(d.versus[0]);
-Object.assign(World.prototype, economy, building, enemy, hero, quests, pacts, powers, events, people, goals, casters, cargo, sea, places, growth, story);
+Object.assign(World.prototype, economy, building, enemy, hero, quests, pacts, powers, events, people, goals, casters, cargo, sea, places, growth, story, campaign);

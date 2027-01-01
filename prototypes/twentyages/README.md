@@ -1,8 +1,8 @@
 # Twenty Ages
 
-- **Status:** live (2026-12-31; expansion 2027-01-01). Empire and hero, Classic and Enhanced editions, random lands, rooms with watching, the sea, places and lairs, talents and companions, events, weather, formations, signals, achievements.
+- **Status:** live (2026-12-31; expansion 2027-01-01). Empire and hero, Classic and Enhanced editions, random lands, rooms with watching, the sea, places and lairs, talents and companions, events, weather, formations, signals, achievements, and The Long March: a campaign of seven linked lands, alone or with friends.
 - **Play:** https://games.radgh.com/twentyages/ (`prototypes/twentyages/` on the dev server); rooms need `node server/main.mjs` (port 8760, `--cert <folder>` adds https on 8761).
-- **Next:** a linked campaign (needs an approved design, Task Board #90); steps and rulings in `D:\playground\agent\heroes-remaster-checklist.md`. Publish with `tools/go-live.sh twentyages` only while nobody plays (room server on 8762).
+- **Next:** steps and rulings in `D:\playground\agent\heroes-remaster-checklist.md`. Publish with `tools/go-live.sh twentyages` only while nobody plays (room server on 8762).
 - **Parked:** more hand-made maps (add to `js/sim/maps.js` + `data/maps/<id>.json`); controller.
 
 A real-time strategy game for 1-12 players: lead an empire through twenty ages, or play one hero, against the Emperor's armies. A faithful remaster of a favourite custom map: rules and numbers come from it, all art, names and code are our own. Nothing is taken from Crownmarch.
@@ -10,7 +10,7 @@ A real-time strategy game for 1-12 players: lead an empire through twenty ages, 
 ## How it is built
 | Where | What |
 |---|---|
-| `js/sim/` | The rules in plain JS, 10 ticks a second, seeded: `world` (units, fighting), `grid` + `lines` (walking, roads, walls), `building`, `economy`, `enemy`, `hero` + `hero-data`, `quests`, `pacts` (alliances, gifts, pay), `vision`, `match` (what each seat is told), `save`; `options` (editions + every match setting in one table), `maps` (the list of maps), `land` (random lands from a seed, see docs/RANDOM-MAPS.md) |
+| `js/sim/` | The rules in plain JS, 10 ticks a second, seeded: `world` (units, fighting), `grid` + `lines` (walking, roads, walls), `building`, `economy`, `enemy`, `hero` + `hero-data`, `quests`, `pacts` (alliances, gifts, pay), `vision`, `match` (what each seat is told), `save`; `campaign` (the Long March: pure data, same code alone and in a room; `net/room.js` `landOver` counts a finished land; screen in `js/play/march.js`, country picture from `tools/country.py`); `options` (editions + every match setting in one table), `maps` (the list of maps), `land` (random lands from a seed, see docs/RANDOM-MAPS.md) |
 | `js/net/` | `worker` runs a solo match, `room` is the lobby (same code on page and server), `online` the page's connection, `saves` the solo save, `pack` the frame format |
 | `js/play/` | `front` (title, room), `game` (input), `hud`, `hero-hud`, `players`, `draw`, `spells` (effects), `sound`, `menu` |
 | `js/render/` | `scene`, `ground`, `models` (instanced, rigid bones from `rigs.bin`) |

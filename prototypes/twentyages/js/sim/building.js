@@ -24,7 +24,7 @@ export const building = {
   stepAside(b) { this.near(b.x, b.y, b.r, u => { if (u.bld || u.fly) return; const c = this.grid.nearest(this.grid.now, u.x, u.y, 20); if (c >= 0) { u.x = this.grid.px(c); u.y = this.grid.py(c); u.route = null; } }); },
   finishSite(u) { // a building stands
     const p = this.players[u.own]; u.site = null; if (u.type === 'road') { this.grid.setRoad(u.x, u.y, true); this.grid.lift(u.id, u.x, u.y, 2); (this.roads ??= new Map()).set(this.grid.at(u.x, u.y), [u.x, u.y, u.own]); u.isRoad = true; this.emit('road', { x: u.x, y: u.y }); this.remove(u); return; }
-    if (u.type === 'hut-site') { u.type = 'hut'; u.d = this.D.hut; this.restat(u, true); u.mana = 0; this.emit('become', { id: u.id, utype: 'hut' }); } this.gained(u); this.emit('built', { id: u.id, utype: u.type }, p.id);
+    if (u.type === 'hut-site') { u.type = 'hut'; u.d = this.D.hut; this.restat(u, true); u.mana = 0; this.emit('become', { id: u.id, utype: 'hut' }); } this.gained(u); this.shipFor(u); this.emit('built', { id: u.id, utype: u.type }, p.id);
   },
   gained(u) { const p = this.players[u.own]; if (isHall(u.type)) p.started = true; if (u.type === 'farm') p.farms++; if (R.POWER[u.type]) p.powerMade += R.POWER[u.type]; if (u.maxMana && !R.HOMES.includes(u.type)) { u.uses = u.maxMana; p.powerNeed += u.uses; } u.counted = true; },
   uncount(u) { const p = this.players[u.own]; if (!u.counted) return; if (u.type === 'farm') p.farms--; if (R.POWER[u.type]) p.powerMade -= R.POWER[u.type]; if (u.uses) { p.powerNeed -= u.uses; u.uses = 0; } u.counted = false; },

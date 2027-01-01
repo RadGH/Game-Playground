@@ -2,6 +2,21 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-01-march",
+   "date": "2027-01-01",
+   "title": "The Long March",
+   "items": [
+    "A campaign of seven lands in a row, alone or with friends, as an empire or as a hero. After every land you choose which of two roads to take",
+    "Every land has its own task: hold the centre, rule the mines and villages, slay the lords of the wild, survive the winter, bring the crowns home, sink the pirates. The Emperor waits in the last one",
+    "What you win comes along: five named veterans, or your hero’s level, skills, talents and three things from the bag. After each win you choose a blessing for the rest of the march",
+    "A lost land costs one of three banners. The march is kept between evenings, in your browser or in the room",
+    "Three new ways to win for your own matches: rule the land, slay the lords of the wild, sink the pirates",
+    "While you place several buildings, the ones you already placed stay in sight",
+    "Right click ends Patrol and every other aiming mode wherever you click, on the small map and the panels too. Units on patrol stop and go where you right click",
+    "On phones the cards on the setup screen no longer squeeze side by side"
+   ]
+  },
+  {
    "id": "2027-01-01-controls",
    "date": "2027-01-01",
    "title": "The controls you know",

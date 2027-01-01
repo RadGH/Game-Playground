@@ -1,0 +1,6 @@
+// One message to a page: which couch player it is for, a block of plain data (JSON), and 12-byte rows for everyone who moved.
+// Row: id u32, x u16, y u16 (centimetres), facing u8, health u8, doing u8 (see DO), extra u8
+export const DO = { move: 1, chill: 2, freeze: 4, burn: 8, shock: 16, poison: 32, ward: 64, curse: 128 };
+const te = new TextEncoder(), td = new TextDecoder();
+export function pack(i, json, rows) { const j = te.encode(JSON.stringify(json)), out = new Uint8Array(5 + j.length + rows.length * 12), v = new DataView(out.buffer); out[0] = i; v.setUint32(1, j.length, true); out.set(j, 5); let o = 5 + j.length; for (const r of rows) { v.setUint32(o, r[0], true); v.setUint16(o + 4, r[1], true); v.setUint16(o + 6, r[2], true); out[o + 8] = r[3]; out[o + 9] = r[4]; out[o + 10] = r[5]; out[o + 11] = r[6]; o += 12; } return out; }
+export function unpack(u8) { const v = new DataView(u8.buffer, u8.byteOffset, u8.byteLength), n = v.getUint32(1, true), json = JSON.parse(td.decode(u8.subarray(5, 5 + n))), rows = []; for (let o = 5 + n; o + 12 <= u8.length; o += 12) rows.push([v.getUint32(o, true), v.getUint16(o + 4, true), v.getUint16(o + 6, true), u8[o + 8], u8[o + 9], u8[o + 10], u8[o + 11]]); return { i: u8[0], json, rows }; }

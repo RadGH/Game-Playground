@@ -35,6 +35,9 @@ export const KNOBS = {
   hill: num('goals', 'Hold the centre', 'Keep fighters in the ring in the middle of the land, and the others out', 0, 0, 60, 5, 'min'),
   crowns: num('goals', 'Gather crowns', 'Lost crowns lie in the wild. Carry this many home', 0, 0, 9, 1),
   survive: num('goals', 'Outlast him', 'Still stand when this much time has passed', 0, 0, 240, 10, 'min'),
+  reign: num('goals', 'Rule the land', 'Hold this many mines, camps, shrines and villages at once for five minutes', 0, 0, 8, 1),
+  lords: num('goals', 'Slay the lords of the wild', 'Kill this many of the great beasts that rule the lairs', 0, 0, 9, 1),
+  sink: num('goals', 'Sink the pirates', 'They keep coming for a harbour. Sink this many of their ships', 0, 0, 30, 1),
   score: num('goals', 'Highest score', 'When time is up, the best score wins', 0, 0, 240, 10, 'min'),
   regicide: on('goals', 'Protect your king', 'Every empire has a king. If he dies, it falls', false),
 
@@ -101,7 +104,7 @@ export const KNOBS = {
   level: cheat(num('cheats', 'Heroes start at level', '', 1, 1, 100, 1)),
 };
 // Ready-made matches: a mode is only a set of knobs, so everything can still be changed afterwards. Keys not named go back to the edition's own.
-const WAYS = { wonder: 0, hill: 0, crowns: 0, survive: 0, score: 0, regicide: false };
+const WAYS = { wonder: 0, hill: 0, crowns: 0, survive: 0, reign: 0, lords: 0, sink: 0, score: 0, regicide: false };
 export const MODES = {
   war: { name: 'The long war', what: 'Kill the Emperor, or hold a Wonder', knobs: {} },
   outlast: { name: 'Last stand', what: 'Stand for an hour. He comes faster and grows quickly', knobs: { ...WAYS, survive: 60, peace: 5, raidGap: 75, growth: 150 } },
@@ -114,7 +117,7 @@ export const MODES = {
   calm: { name: 'Peaceful building', what: 'No raids, no bad luck. Build as long as you like', knobs: { ...WAYS, pirates: 0, rift: 0, locusts: 0, armySize: 50, raidGap: 400, growth: 0, greatArmy: false, peace: 60, storm: 0, meteors: 0, quake: 0, cold: 0, drought: 0, fog: 0, bandits: 0, horde: 0, darkMoon: 0, plague: 0, rats: 0, fires: 0, rebelCamps: 0, obelisk: 0 } },
 };
 export const modeOf = (edition, knobs) => Object.keys(MODES).find(m => JSON.stringify(Object.entries(cleanKnobs(edition, MODES[m].knobs)).sort()) === JSON.stringify(Object.entries(knobs ?? {}).sort()));
-export const endsSomehow = (rule, emperor, pvp) => emperor || pvp || rule.wonder || rule.hill || rule.crowns || rule.survive || rule.score;
+export const endsSomehow = (rule, emperor, pvp) => emperor || pvp || rule.wonder || rule.hill || rule.crowns || rule.survive || rule.score || rule.reign || rule.lords || rule.sink;
 export const baseOf = (edition, k) => edition === 'enhanced' ? KNOBS[k].e : KNOBS[k].c;
 // Only known knobs, in range, on a step, and only where they differ from the edition
 export function cleanKnobs(edition, got) {

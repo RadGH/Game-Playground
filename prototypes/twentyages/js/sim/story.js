@@ -1,6 +1,7 @@
 // What a match leaves behind: a line of numbers for each player every half minute (the graphs at the end), names for soldiers who have seen much, and signals on the map for friends.
 import * as R from './rules.js'; import { scoreOf } from './goals.js';
 const NAMES = ['Aldric', 'Bera', 'Corvin', 'Dagna', 'Edric', 'Freya', 'Garrik', 'Hilda', 'Ivo', 'Jorunn', 'Kester', 'Liv', 'Marek', 'Nessa', 'Osric', 'Petra', 'Quill', 'Runa', 'Sten', 'Thora', 'Ulf', 'Vera', 'Wulfric', 'Yrsa'], DEEDS = ['the Bold', 'the Tall', 'Ironhand', 'the Quiet', 'Longstride', 'the Lucky', 'Stoneheart', 'the Grim', 'Redcloak', 'the Young', 'Halfmoon', 'the Stubborn'];
+export const nameFor = id => NAMES[id % NAMES.length] + ' ' + DEEDS[Math.floor(id / 7) % DEEDS.length];
 export const SIGNALS = ['Look here', 'Attack here', 'Help!', 'On my way'], COLS = ['score', 'army', 'people', 'income', 'kills'];
 export const story = {
   storyTick() { // once a second
@@ -8,6 +9,6 @@ export const story = {
   },
   ending() { const T = this.tale; if (!T) return undefined; const who = this.players.filter(p => p.active).map(p => p.id), best = (f, min = 1) => { const l = who.map(i => [i, f(this.players[i], T.rows.map(r => r[i]).filter(Boolean))]).sort((a, b) => b[1] - a[1])[0]; return l && l[1] >= min ? l : null; }, top = k => (p, l) => Math.max(0, ...l.map(r => r[k])); return { gap: T.gap, who: who.map(i => [i, this.players[i].name, this.players[i].role, !!this.players[i].out]), rows: T.rows.map(r => who.map(i => r[i])), awards: [['Most enemies slain', best(p => p.kills)], ['Largest army', best((p, l) => p.h ? 0 : top(1)(p, l))], ['Most people', best(top(2))], ['Richest', best((p, l) => p.h ? 0 : top(3)(p, l), 6)], ['Highest level', best(p => p.h?.level ?? 0, 2)], ['Most places held', best(p => this.places ? this.held(p).length : 0)], ['Fewest losses', who.length > 1 ? (l => l && [l[0], -l[1]])(who.map(i => [i, -(this.players[i].lost ?? 0)]).sort((a, b) => b[1] - a[1])[0]) : null]].filter(a => a[1]).map(([t, [i, n]]) => [t, i, n]) }; },
   // A soldier who earns the rank of Master gets a name of his own
-  knight(u) { if (!this.rule.veterans || u.nom || u.hero || u.bld || u.pet || u.kills < 10 || !u.d.weapon || R.MACHINES.has(u.type)) return; u.nom = NAMES[u.id % NAMES.length] + ' ' + DEEDS[Math.floor(u.id / 7) % DEEDS.length]; this.tell(u.own, `${u.nom} has made a name as a ${u.d.name}`, 'good', [Math.round(u.x), Math.round(u.y)]); },
+  knight(u) { if (!this.rule.veterans || u.nom || u.hero || u.bld || u.pet || u.kills < 10 || !u.d.weapon || R.MACHINES.has(u.type)) return; u.nom = nameFor(u.id); this.tell(u.own, `${u.nom} has made a name as a ${u.d.name}`, 'good', [Math.round(u.x), Math.round(u.y)]); },
   signal(p, c) { if (![c.x, c.y].every(Number.isFinite)) return 'Bad place'; if ((p.signalAt ?? -9) > this.time - .8) return ''; p.signalAt = this.time; const k = SIGNALS[c.k] ? c.k : 0; for (const q of this.players) if (q.active && (q.id === p.id || this.ally[p.id][q.id] && this.ally[q.id][p.id])) this.emit('signal', { k, by: p.id, x: Math.round(c.x), y: Math.round(c.y) }, q.id); return ''; },
 };

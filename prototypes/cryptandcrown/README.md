@@ -17,7 +17,7 @@ A top-down action RPG: short acts, real build choices, loot you can judge at a g
 | `js/render/` | `scene` (one picture per player), `land`, `lamps`, `figures` (instanced, bones in a texture), `actors`, `spells` (Spell Kit + own lightning in `bolts`), `loot` |
 | `js/ui/` | `front` (title, heroes by the fire), `pane` (one player's HUD and windows), `pages` (every window), `webview`, `minimap`, `nav` (focus for controllers), `text` (all wording and comparing) |
 | `server/main.mjs` | Games by code, rejoin, heroes saved on the server only (accounts or a device token) |
-| `tools/` | `play.mjs [front windows horde necro boss online split phone zoo card walk]` plays in a browser and saves pictures; `soak.mjs <seed> <class,class>` lets bots (`bot.mjs`) play act 1; `files.mjs` after ANY change in `assets/`; `gearpics.mjs` photographs every item for the bag; `icons.py`; `art/` (bodies, gear, monsters, buildings: its own README) |
+| `tools/` | `play.mjs [front windows horde necro boss online split phone zoo card walk]` plays in a browser and saves pictures; `soak.mjs <seed> <class,class>` lets bots (`bot.mjs`) play act 1; after ANY change in `assets/models` run `python tools/slim.py` (small copies for the page), after any change in `assets/` `files.mjs`; `gearpics.mjs` photographs every item for the bag; `icons.py`; `art/` (bodies, gear, monsters, buildings: its own README) |
 
 Tests: `node --test tests/*.test.mjs`. `npm install` here fetches only `ws`.
 

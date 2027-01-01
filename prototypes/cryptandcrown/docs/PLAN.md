@@ -37,7 +37,7 @@ Plain HTML / CSS / ES modules, no build step. Node 22 room server holds the trut
 | `server/` | `main.mjs` rooms + zones, `heroes.mjs` store |
 | `js/render/` | `figures` (people and monsters, instanced), `land`, `lights`, `views` (split screen), `spells` (Spell Kit bridge) |
 | `js/ui/` | one instance of everything per player: `view`, `nav` (pad / keys / mouse), `windows`, `bag`, `sheet`, `tree`, `web`, `map`, `card` (items + compare), `words` (the one printer of numbers) |
-| `assets/models/` | our packs + copies of Twenty Ages packs (`tools/borrow.mjs`) |
+| `assets/models/` | our packs, full size; `tools/slim.py` makes the small copies in `assets/slim/` the page loads |
 | `tools/art/` | Blender scripts, built on `../twentyages/tools/art` |
 
 **Units:** 1 unit = 1 m, x east, y north (drawn at z = -y), 20 ticks a second. Walk grid cells 0.5 m. Angles in radians, 0 = east, counter-clockwise.

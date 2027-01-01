@@ -1,5 +1,5 @@
 // People and monsters: which body, which clothes, which move. Works for one player's world (js/play/world.js) at a time.
-import { LOOKS, wearOf } from '../data/looks.js'; import { BASES } from '../data/items.js'; import { MONSTERS } from '../data/monsters.js'; import { DO } from '../net/pack.js';
+import { wearOf } from '../data/looks.js'; import { BASES } from '../data/items.js'; import { MONSTERS } from '../data/monsters.js'; import { DO } from '../net/pack.js';
 const RANK = [null, [.10, .28, .95], [.95, .66, .10], [1, .36, .06], null], hex = {}, rgb = c => hex[c] ??= [1, 3, 5].map(i => (parseInt(c.slice(i, i + 2), 16) / 255) ** 2.2), lerp = (a, b, t) => a + (b - a) * t;
 const CAST = { spark: 'cast2', bonedart: 'cast2', fireball: 'cast1', lance: 'cast1', bonespear: 'cast1', chain: 'cast1', drain: 'channel', meteors: 'cast3', march: 'cast3', golem: 'cast3', orb: 'cast3', frostnova: 'cast3', firewall: 'cast3' };
 // the list of pieces a hero wears, from { slot: [base, rarity or legend] }
@@ -10,7 +10,7 @@ export function dress(fig, cls, gear) {
 export class Actors {
   constructor(fig) { this.fig = fig; this.o = { clip: 'idle', t: 0, up: null, ut: 0, team: null, flash: 0, rim: null, gone: 0 }; this.p = [0, 0, 0]; }
   body(u) { // the model of a monster, minion, hired hand or town person
-    if (u.body !== undefined) return u.body; const k = MONSTERS[u.t]?.model ?? u.t, L = LOOKS[k], q = ['', '-b', '-c'][u.i % 3], own = this.fig.list[k + q] ?? this.fig.list[k]; return u.body = own ? { id: this.fig.list[k + q] ? k + q : k, k: 1, c: null, h: own.height, rig: own } : L && this.fig.list[L.of] ? { id: L.of, k: L.k, c: rgb(L.c), h: L.h, rig: this.fig.list[L.of] } : null; }
+    if (u.body !== undefined) return u.body; if (!this.fig.full) return null; const k = MONSTERS[u.t]?.model ?? u.t, q = ['', '-b', '-c'][u.i % 3], own = this.fig.list[k + q] ?? this.fig.list[k]; return u.body = own ? { id: this.fig.list[k + q] ? k + q : k, k: 1, c: null, h: own.height, rig: own } : null; }
   height(u) { return u.h ? 1.85 : (this.body(u)?.h ?? 1.9) * (u.rk >= 2 && !MONSTERS[u.t]?.boss ? 1.25 : 1); }
   act(u, clip, now, long, keep) { const a = u.a ??= {}; a.hit = 0; a.clip = clip; a.at = now; a.long = long; a.keep = keep; }   // long = seconds the move has to take, 0 = its own length
   // something happened to somebody

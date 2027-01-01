@@ -2,6 +2,17 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-01-walls",
+   "date": "2027-01-01",
+   "title": "Walls close the pass",
+   "items": [
+    "Walls and gates can stand right up against cliffs, forests and water, so nobody slips past the end",
+    "A wall you draw to just short of a cliff reaches for it by itself",
+    "Enemies who are shut out now attack the wall, also when your town stands right behind it",
+    "Trees no longer vanish when you zoom out, and neither do soldiers in very large armies"
+   ]
+  },
+  {
    "id": "2027-01-01-servants",
    "date": "2027-01-01",
    "title": "Servants stay in front",

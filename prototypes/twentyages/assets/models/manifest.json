@@ -408,5 +408,20 @@
 "camp-tent-2": {"pack": "camp", "node": "camp-tent-2", "rig": null, "tris": 126, "height": 3.25, "prop": true},
 "camp-well": {"pack": "camp", "node": "camp-well", "rig": null, "tris": 268, "height": 3.15, "prop": true},
 "camp-cart": {"pack": "camp", "node": "camp-cart", "rig": null, "tris": 368, "height": 1.72, "prop": true},
-"camp-fence": {"pack": "camp", "node": "camp-fence", "rig": null, "tris": 196, "height": 1.24, "prop": true}
+"camp-fence": {"pack": "camp", "node": "camp-fence", "rig": null, "tris": 196, "height": 1.24, "prop": true},
+"fishing-boat": {"pack": "sea", "node": "fishing-boat", "rig": null, "tris": 502, "height": 3.05, "prop": true},
+"transport-ship": {"pack": "sea", "node": "transport-ship", "rig": null, "tris": 1023, "height": 4.6, "prop": true},
+"war-galley": {"pack": "sea", "node": "war-galley", "rig": null, "tris": 1123, "height": 4.0, "prop": true},
+"war-cog": {"pack": "sea", "node": "war-cog", "rig": null, "tris": 978, "height": 6.5, "prop": true},
+"galleon": {"pack": "sea", "node": "galleon", "rig": null, "tris": 1682, "height": 7.5, "prop": true},
+"ironclad": {"pack": "sea", "node": "ironclad", "rig": null, "tris": 841, "height": 3.15, "prop": true},
+"destroyer": {"pack": "sea", "node": "destroyer", "rig": null, "tris": 1041, "height": 3.81, "prop": true},
+"battleship": {"pack": "sea", "node": "battleship", "rig": null, "tris": 1499, "height": 5.13, "prop": true},
+"missile-cruiser": {"pack": "sea", "node": "missile-cruiser", "rig": null, "tris": 770, "height": 3.88, "prop": true},
+"trade-ship": {"pack": "sea", "node": "trade-ship", "rig": null, "tris": 885, "height": 4.9, "prop": true},
+"pirate-ship": {"pack": "sea", "node": "pirate-ship", "rig": null, "tris": 1186, "height": 6.9, "prop": true},
+"sea-serpent": {"pack": "sea", "node": "sea-serpent", "rig": null, "tris": 741, "height": 3.18, "prop": true},
+"harbour": {"pack": "sea", "node": "harbour", "rig": null, "tris": 1159, "height": 3.32, "prop": true},
+"harbour-stone": {"pack": "sea", "node": "harbour-stone", "rig": null, "tris": 1120, "height": 5.43, "prop": true},
+"harbour-steel": {"pack": "sea", "node": "harbour-steel", "rig": null, "tris": 656, "height": 5.48, "prop": true}
 }

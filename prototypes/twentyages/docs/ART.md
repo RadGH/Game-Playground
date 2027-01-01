@@ -92,7 +92,10 @@ Several ids may share a model through `{ "same": "<id>", "tint": [r,g,b], "scale
    - Pack `keep`, the Emperor's fortress: `keep-wall` (x = -2 to +2), `keep-gate` (x = -4 to +4, way through 5 m wide and 4 m high), `keep-tower` (covers wall ends and corners), `keep-hall`,
      `keep-banner`, `keep-spikes` (x = -2 to +2, points lean to the front), `keep-brazier`, `keep-statue`. Fronts face -Y. The sheet `keep-built` shows a whole fortress put together.
    - Pack `camp`, the refugee camp: `camp-tent-1/2`, `camp-well`, `camp-cart`, `camp-fence` (x = -2 to +2).
-5. **No model on purpose:** `spawner`, `hero-start` and the `helper-*` ids are invisible helpers.
+5. **The expansion** (`sea.py`; ids are props until they are in units.json):
+   - Pack `sea`, no skeletons: the water's surface is Z = 0 and hulls go 0.3-1 m below it (ids in `SUNK` in registry.py may). `fishing-boat`, `transport-ship`, `trade-ship`, `war-galley`, `war-cog`, `pirate-ship`, `galleon`, `ironclad`, `destroyer`,
+     `battleship`, `missile-cruiser`, `sea-serpent`. Bows face -Y. `harbour`, `harbour-stone`, `harbour-steel`: 4 x 4 m on land, a jetty 5 m beyond it to the front at Z = 0.35, piles down to -1.5. Sheets: `boats`, `warships`, `harbours` (each also `-back`), `sea-game`.
+6. **No model on purpose:** `spawner`, `hero-start` and the `helper-*` ids are invisible helpers.
 
 ## Checks before a batch is done
 - `tools/art/check.py`: budgets, one bone per vertex, footprints, feet on the ground, every manifest id exists in `data/units.json` (or is listed as a prop), pieces

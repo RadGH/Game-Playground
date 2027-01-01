@@ -97,6 +97,9 @@ def jobs():
     W = [('keep-gate', 0, 0, 0)] + [('keep-wall', s * (6 + 4 * k), 0, 0) for s in (-1, 1) for k in (0, 1)] + [('keep-tower', s * 12, 0, 0) for s in (-1, 1)] + [('keep-wall', s * 12, 2 + 4 * k, 90 * s) for s in (-1, 1) for k in range(5)] + [('keep-tower', s * 12, 20, 0) for s in (-1, 1)] + [('keep-wall', -10 + 4 * k, 20, 180) for k in range(6)]
     W += [('keep-hall', 0, 10.5, 0)] + [(i, s * x, y, 0) for s in (-1, 1) for i, x, y in (('keep-statue', 5.5, -2.5), ('keep-brazier', 3.8, -3.5), ('keep-banner', 8, -2.5), ('keep-spikes', 11, -3))] + [('emperors-guard', s * (1 + k), -4 - k, 0) for s in (-1, 1) for k in range(3)] + [('swordsman', -3 + k, -9, 180) for k in range(7)]
     J['keep-built'] = dict(items=[dict(id=i, clip='idle', frame=0, turn=t, at=(x, y), label=' ', team='red' if 'emperor' in i else 'blue') for i, x, y, t in W], cols=99, cell=(0, 0), width=1500, height=1250, px=32, pitch=48, ground=(124, 112, 96))
+    SE = P('sea'); W8 = (52, 104, 132); boats = ['fishing-boat', 'transport-ship', 'trade-ship', 'war-galley', 'war-cog', 'pirate-ship', 'galleon', 'sea-serpent']; iron = ['ironclad', 'destroyer', 'battleship', 'missile-cruiser']; quay = ['harbour', 'harbour-stone', 'harbour-steel']
+    for n, l, c, cell, px in (('boats', boats, 4, (9.6, 11.4), 50), ('warships', iron, 2, (13.0, 11.6), 62), ('harbours', quay, 3, (9.4, 10.4), 66)): J[n] = dict(items=items(l, None, turn=-58), cols=c, cell=cell, px=px, lift=.10, ground=W8); J[n + '-back'] = dict(J[n], items=items(l, None, turn=122))
+    J['sea-game'] = dict(items=items(SE, None, turn=-58), cols=5, cell=(13, 12), px=22, lift=.1, pitch=50, ground=W8)
     return J
 
 def run(js):

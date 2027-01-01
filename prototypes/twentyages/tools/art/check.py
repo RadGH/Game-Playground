@@ -29,6 +29,7 @@ def budget(id, pack):
     if pack == 'biomes': return 300 if id.startswith(TREES) else 150
     if pack == 'keep': return {'keep-hall': 2500, 'keep-gate': 900, 'keep-tower': 500, 'keep-wall': 300}.get(id, 400)
     if pack == 'camp': return 400
+    if pack == 'sea': return {'fishing-boat': 700, 'transport-ship': 1300, 'trade-ship': 1300, 'sea-serpent': 1200, 'galleon': 2400, 'battleship': 2400}.get(id, 1900)
     if id in HEROES or id in ('catapult', 'settler-wagon', 'cargo-wagon'): return 1500
     if id in ('horseman', 'mercenary-night-rider') or id in BIG: return 1200
     if pack in ('people', 'enemies', 'heroes', 'mercenaries', 'town'): return 900
@@ -106,8 +107,9 @@ def main():
                 ok(sunk < (.22 if c == 'death' else .01), f'{id}: {sunk:.0%} of it is under the ground in {c}')   # a weapon or cloak under a body is fine
                 ok(e['rig'] in FLIERS or max(lows) < .22 * max(1, e['height'] / 1.8), f'{id}: floats {max(lows):.2f} m in {c}')
         hole, side = see_through(Q, m['idx']); size = float(np.prod(np.ptp(Q, axis=0)[[0, 1]])); ok(hole < max(.03 if static and 'wall-straight' not in id else .10 if not static else .08, size * .012), f'{id}: {hole:.2f} square metres can be seen through from {side} degrees')
-        ok(-.05 < low < (.7 if e['rig'] in FLIERS else .05), f'{id}: lowest point at {low:.2f} m'); ok(abs(P[:, 1].max() - e['height']) < .03, f'{id}: height')
+        ok((-1.55 < low < -.2) if id in registry.SUNK else -.05 < low < (.7 if e['rig'] in FLIERS else .05), f'{id}: lowest point at {low:.2f} m'); ok(abs(P[:, 1].max() - e['height']) < .03, f'{id}: height')
         cells = units.get(id, {}).get('cells') or (4 if id in ('hut', 'small-house', 'house', 'large-house') else 2 if '-wall-' in id or id == 'scaffold-2' else 4 if id == 'scaffold-4' else 8 if id == 'scaffold-8' else 0)
+        if id.startswith('harbour'): cells = 0                     # measured further down
         if cells:                                                  # low parts inside the footprint, roofs may hang over by 0.3 m
             h = np.abs(Q[:, [0, 2]]).max(1); lowp = h[Q[:, 1] < 1.2].max(); hi = h.max(); ok(lowp <= cells / 2 + .06, f'{id}: base reaches {lowp:.2f} m, footprint {cells / 2} m'); ok(hi <= cells / 2 + .62, f'{id}: reaches {hi:.2f} m, footprint {cells / 2} m')
     # wall pieces meet: each reaches both cell edges across X, and a post reaches all four
@@ -120,6 +122,8 @@ def main():
         P = packs[p][id]['attrs']['POSITION']; ok(abs(P[:, 0].min() + x) < .03 and abs(P[:, 0].max() - x) < .03, f'{id}: runs from {P[:, 0].min():.2f} to {P[:, 0].max():.2f}, should be {-x} to {x}')
     G = packs['keep']['keep-gate']; T = G['attrs']['POSITION'][G['idx'].reshape(-1, 3)]; ok(not ((T[:, :, 0].min(1) < 2.49) & (T[:, :, 0].max(1) > -2.49) & (T[:, :, 1].min(1) < 4.0)).any(), 'keep-gate: something stands in the way through')
     P = packs['keep']['keep-hall']['attrs']['POSITION']; ok(np.abs(P[:, [0, 2]]).max() <= 7.0, f'keep-hall: reaches {np.abs(P[:, [0, 2]]).max():.2f} m, limit 7')
+    for id in ('harbour', 'harbour-stone', 'harbour-steel'):       # 4 x 4 m of land, then a jetty 5 m out over the water (to the front, +Z here)
+        P = packs['sea'][id]['attrs']['POSITION']; L = P[P[:, 2] < 1.95]; L = L[L[:, 1] < 1.2]; ok(np.abs(L[:, [0, 2]]).max() <= 2.06, f'{id}: base reaches {np.abs(L[:, [0, 2]]).max():.2f} m, footprint 2 m'); ok(6.9 < P[:, 2].max() < 7.25, f'{id}: the jetty ends at {P[:, 2].max():.2f} m, should be 7')
     made = sum('node' in e for e in man.values()); print(f'{len(man)} ids ({made} models, {len(man) - made} shared), {tot} triangles in all, {len(rigs)} skeletons'); [print('  note:', n) for n in notes]
     if bad: print(f'{len(bad)} PROBLEMS'); [print('  -', b) for b in bad]; return 1
     print('check: all good'); return 0

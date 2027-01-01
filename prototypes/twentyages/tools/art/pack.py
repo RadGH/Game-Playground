@@ -104,7 +104,7 @@ def build(pack):
         if isinstance(r, dict): part[id] = r; continue
         if not isinstance(r, tuple): r = (r,)
         m, rig, clip = (list(r) + [None, None])[:3]; static = rig is None; m.name = id; m.rig = rig; full = m.tris()
-        if static: m.v = [np.array([p[0], p[1], max(0., p[2])]) for p in m.v]            # nothing below the ground
+        if static and id not in registry.SUNK: m.v = [np.array([p[0], p[1], max(0., p[2])]) for p in m.v]            # nothing below the ground
         boost(m, rig); cull(m, static, FEET.get(rig, ())); ob = to_mesh(m, static, mat); used = {i for f in m.f for i in f}
         e = dict(pack=pack, node=id, rig=rig, tris=m.tris(), height=round(max(m.v[i][2] for i in used), 2))
         if clip: e['attack'] = clip

@@ -1,6 +1,6 @@
 // Placing, building, upgrading, training, gathering.
 import * as R from './rules.js';
-import { BOOM } from './powers.js'; import { wallLine, roadLine, joined } from './lines.js';
+import { BOOM } from './powers.js'; import { wallSpots, roadLine, joined } from './lines.js';
 const HALL = /town-hall$/, NEEDS_ROAD = new Set(['hut-site', 'foundation']), S = 64, CARRY_ON = 3000, LEND_HAND = 1000, IDLE_LOOK = 800;
 export const isHall = t => HALL.test(t);
 export const building = {
@@ -9,14 +9,14 @@ export const building = {
   afford(p, d) { return p.gold < d.gold ? 'Not enough gold' : p.wood < d.wood ? 'Not enough wood' : ''; },
   hallNear(o, x, y, r) { return this.list.some(u => u.own === o && isHall(u.type) && !u.site && !u.dead && Math.abs(u.x - x) <= r + u.r && Math.abs(u.y - y) <= r + u.r); },
   linked(p, type, x, y) { if (type === 'road') return this.grid.roadNear(x, y, 200) || this.hallNear(p.id, x, y, 100) ? '' : 'Roads must join another road or a town hall'; return NEEDS_ROAD.has(type) && !this.grid.roadNear(x, y, 300) ? 'Must stand next to a road' : ''; },
-  fits(type, x, y) { const c = this.D[type].cells; if (!this.grid.canBuild(x, y, c)) return false; let ok = true; this.near(x, y, c * 16, u => { if (!u.bld && !u.fly && u.d.speed === 0) ok = false; }); return ok; },
+  fits(type, x, y) { const c = this.D[type].cells; if (!(/wall|gate/.test(type) && c === 2 ? this.grid.canWall(x, y) : this.grid.canBuild(x, y, c))) return false; let ok = true; this.near(x, y, c * 16, u => { if (!u.bld && !u.fly && u.d.speed === 0) ok = false; }); return ok; },
   // Orders for workers: a list of plans that any of the given workers take one after another
   plan(p, type, spots, workers, add = false) {
     const why = this.allowed(p, type); if (why) { this.tell(p.id, why, 'no'); return 0; } const list = []; for (const [x0, y0] of spots) { const [x, y] = this.grid.snap(x0, y0); if (this.fits(type, x, y) && !p.plans.some(q => Math.abs(q.x - x) < (this.D[q.type].cells + this.D[type].cells) * 16 && Math.abs(q.y - y) < (this.D[q.type].cells + this.D[type].cells) * 16)) { const q = { id: this.nextId++, type, x, y, by: 0 }; p.plans.push(q); list.push(q); } }
     if (!list.length) { this.tell(p.id, 'Can’t build there', 'no'); return 0; } if (list.every(q => this.linked(p, q.type, q.x, q.y))) add = true;   // it waits for a road that is still to come
     for (const u of workers) this.give(u, { t: 'build', list }, add); return list.length;
   },
-  drag(p, type, a, b, workers, add) { const g = this.grid; a = g.snap(...a); b = g.snap(...b); let spots; if (type === 'road') { spots = roadLine(a, b, (x, y) => g.canBuild(x, y, 2), (x, y) => g.road[g.at(x, y)] === 1); if (!spots) { this.tell(p.id, 'No way through for a road', 'no'); return 0; } if (!this.linked(p, 'road', ...spots[0]) === false && !this.linked(p, 'road', ...spots.at(-1))) spots.reverse(); } else spots = wallLine(a, b); return this.plan(p, type, spots.slice(0, 200), workers, add); },
+  drag(p, type, a, b, workers, add) { const g = this.grid; a = g.snap(...a); b = g.snap(...b); let spots; if (type === 'road') { spots = roadLine(a, b, (x, y) => g.canBuild(x, y, 2), (x, y) => g.road[g.at(x, y)] === 1); if (!spots) { this.tell(p.id, 'No way through for a road', 'no'); return 0; } if (!this.linked(p, 'road', ...spots[0]) === false && !this.linked(p, 'road', ...spots.at(-1))) spots.reverse(); } else spots = wallSpots(g, a, b); return this.plan(p, type, spots.slice(0, 200), workers, add); },
   cancelPlans(p, ids) { p.plans = p.plans.filter(q => { if (ids && !ids.includes(q.id)) return true; q.off = true; return false; }); },
   place(p, type, x, y) { const d = this.D[type]; p.gold -= d.gold; p.wood -= d.wood; const u = this.spawn(type, p.id, x, y, { site: { t: 0, need: d.time ?? 5, gold: d.gold, wood: d.wood }, hpShare: .1, face: 4.71 }); const solid = !d.walkable; this.grid.place(u.id, x, y, d.cells, solid); if (solid) this.stepAside(u); if (this.time < this.grace && !['watch-tower', 'wooden-wall', 'wooden-gate'].includes(type)) u.safe = true; this.emit('placed', { id: u.id }, p.id); return u; },
   stepAside(b) { this.near(b.x, b.y, b.r, u => { if (u.bld || u.fly) return; const c = this.grid.nearest(this.grid.now, u.x, u.y, 20); if (c >= 0) { u.x = this.grid.px(c); u.y = this.grid.py(c); u.route = null; } }); },

@@ -8,6 +8,14 @@ export function wallLine(a, b) { // corners always share a side, so nothing slip
   for (let i = 0, j = 0; i < nx || j < ny;) { if ((i + .5) * ny < (j + .5) * nx || j >= ny) { x += sx; i++; } else { y += sy; j++; } out.push([x, y]); }
   return out;
 }
+// The pieces of a dragged wall. An end that stops just short of a cliff goes on until it touches, and pieces wholly inside the rock are left out
+export function wallSpots(g, a, b, max = 3) {
+  const l = wallLine(a, b); if (l.length > 1) for (const end of [0, 1]) {
+    const e = end ? l.at(-1) : l[0], o = end ? l[0] : l.at(-1), dx = e[0] - o[0], dy = e[1] - o[1], sx = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) * S : 0, sy = sx ? 0 : Math.sign(dy) * S, more = []; if (!g.canWall(...e)) continue;
+    for (let i = 1; i <= max + 1; i++) { const p = [e[0] + sx * i, e[1] + sy * i]; if (g.inRock(...p)) { l[end ? 'push' : 'unshift'](...(end ? more : more.reverse())); break; } if (!g.canWall(...p)) break; more.push(p); }
+  }
+  const out = l.filter(p => !g.inRock(...p)); return out.length ? out : l;
+}
 export function roadLine(a, b, free, have) { // finds its way round what is in between; prefers straight runs and existing road
   const K = (x, y) => x + ',' + y, open = [[0, 0, a[0], a[1], -1, null]], best = new Map(), D = [[S, 0], [-S, 0], [0, S], [0, -S]]; let n = 0;
   const h = (x, y) => (Math.abs(x - b[0]) + Math.abs(y - b[1])) / S;

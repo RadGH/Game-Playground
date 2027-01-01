@@ -143,9 +143,12 @@ export class World {
   }
   crowded(u, o) { if (Math.hypot(o.x - u.x, o.y - u.y) > 220) { u.stuck = 0; return false; } return (u.stuck = Math.hypot(u.x - (u.lx ?? 0), u.y - (u.ly ?? 0)) < u.speed * R.TICK * .35 ? (u.stuck ?? 0) + 1 : 0) > 8; } // the spot is taken by friends: close enough
   breakIn(u, x, y) { // raiders with no way in go straight for the place and tear down what stands in front of them
-    if (u.own < 12 || u.fly) return false; if (u.route && !u.route.through) return false; if (!u.route) { if (u.wait > this.time || this.finds >= FINDS) return true; this.finds++; const r = this.grid.find(u.x, u.y, x, y); if (r && (r.exact || Math.hypot(this.grid.px(r.goal) - x, this.grid.py(r.goal) - y) < 420)) return false; }
+    if (u.own < 12 || u.fly) return false; if (u.route && !u.route.through) return false; if (!u.route) { if (u.wait > this.time || this.finds >= FINDS) return true; this.finds++; const r = this.grid.find(u.x, u.y, x, y); if (r && (r.exact || !this.sealed(r, x, y))) return false; }
     const g = this.grid, a = u.face, id = [40, 90].map(k => g.used[g.at(u.x + Math.cos(a) * k, u.y + Math.sin(a) * k)]).find(i => i && this.units.get(i) && g.block[g.at(this.units.get(i).x, this.units.get(i).y)]), t = id && this.units.get(id);
     if (t && this.hostile(u.own, t.own) && this.canHit(u, t)) { u.vx = u.vy = 0; if (u.cd <= 0) { u.cd = u.every; this.strike(u, t); } return true; } this.go(u, x, y, 60, true); return true;
+  }
+  sealed(r, x, y) { // can nobody get near it from out there? Far off, or there is free ground closer to it that belongs to the inside
+    const g = this.grid, d = c => Math.hypot(g.px(c) - x, g.py(c) - y), out = d(r.goal); if (out >= 420) return true; const inn = g.nearest(g.now, x, y, 13); return inn >= 0 && out > d(inn) + 96;
   }
   healStep(u) { const [n, r, , cost] = u.traits.heal; if (u.cd > 0 || (u.maxMana && u.mana < cost)) return false; let best = null, low = .999; this.near(u.x, u.y, r, t => { if (!t.bld && t !== u && this.ally[u.own][t.own] && !/tank|cannon|catapult/.test(t.type) && t.hp / t.max < low) { low = t.hp / t.max; best = t; } }); if (!best) return false; u.cd = 1; u.mana -= cost; best.hp = Math.min(best.max, best.hp + n); this.emit('heal', { id: u.id, on: best.id }); return true; }
 

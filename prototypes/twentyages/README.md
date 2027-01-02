@@ -50,6 +50,8 @@ One registry row, one rules class, one page module for each game; the core only 
 
 **Hide and Seek** (`hide.js`, `hide-data.js`, page `js/play/modes/hide.js`): the one game with fog (`rule.reveal: false`) and with sides of different sizes (`caps`, `sideNames` in the game's row). A hider leads one person (`p.unit`), a hunter plays a hero (`p.h`). Doors are real gates of the walk grid: friends pass, hunters don't. `grip`, `alone` and `GROW` set how strong hunters are by numbers and night. 14 computer matches per setup: hiders win 36 to 86% (five against one, the default, 86%). A test checks on eight lands that every door closes its nook. Tests: `tests/hide.test.mjs`.
 
+**Which heading a game stands under:** `GROUPS` at the end of `js/sim/modes/games.js`; a test checks that every game is there once.
+
 **Party Games** (`party.js`, `party-data.js`, the eight small games in `party-games.js`; page `js/play/modes/party.js`, ground `party-ground.js`): a small game is a row in `LIST` (name, rule, last one in or most gathered, time) and an object in `PLAY` with `start`, `play` (every tick), `think` (computer players) and maybe `from` (starting places) and `stop`. What it puts on the square is drawn by `party-ground.js`; rocks move by `rocksAt(lane, t)`, the same sum on both sides, so nothing is sent for them. Large screens see the whole square with a still camera (`hud.whole` hides map and panel), phones follow the player. Equal points at the end: up to three deciding games for those players.
 
 A new game: data + rules + page module, a row in `GAMES`, `KIND` (make.js) and `PAGES`, a picture `assets/modes/<id>.webp` (from `tools/mode-shots.mjs <id> card=1`). `tests/modes.test.mjs` then plays it to the end and through a save.

@@ -37,3 +37,5 @@ export function unitsFor(units, o, rule) { const G = gameOf(o); if (!G) return t
 const LINE = { weapon: ['basic-weapon', 'weapon-level-'], armor: ['basic-armor', 'armor-level-'], helm: ['basic-helm', 'helm-level-'] };
 export const GEAR = { weapon: 'Weapon', armor: 'Armor', helm: 'Helm' }, gearAt = (line, n) => n > 16 ? null : { k: n === 1 ? LINE[line][0] : LINE[line][1] + (n - 1), price: Math.round((70 + 55 * n + 7 * n * n) * (line === 'weapon' ? 1.1 : line === 'armor' ? 1 : .9) / 10) * 10 };
 export const POTIONS = { 'healing-potion': 60, 'mana-potion': 40, 'speed-potion': 80 };
+// The order and the headings on the Custom Games screen
+export const GROUPS = [['Side against side', ['barracks', 'roads', 'lanes', 'clash', 'tug', 'duel', 'ships']], ['Hold out together', ['stand', 'defence', 'watch']], ['Something else', ['party', 'arena', 'hide']]];

@@ -2,6 +2,17 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-01-custom-polish",
+   "date": "2027-01-01",
+   "title": "Custom Games: fairer and easier to find",
+   "items": [
+    "The Custom Games screen sorts the games: side against side, hold out together, and something else",
+    "Harbor Watch: fairer when you sail alone, and tougher for bigger crews",
+    "Every harbor is bigger now, with homes around it",
+    "Hero Lanes and Three Roads: the seven heroes are closer in strength"
+   ]
+  },
+  {
    "id": "2027-01-01-party-games",
    "date": "2027-01-01",
    "title": "Custom Games: Party Games",

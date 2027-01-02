@@ -41,3 +41,4 @@
 @media (max-height: 520px) { .pcard { top: 46px; left: 50%; width: 330px; gap: 3px; } .pcard header .ic { width: 38px; height: 38px; } }
 /* The whole square is on screen: no map and no panel over it */
 .whole > .map, .whole > .sel { display: none; } .prule { margin: 8px 0 0; padding-top: 7px; border-top: 1px solid #ffffff1c; max-width: 210px; line-height: 1.25; color: var(--ink); }
+.customs .ghead { margin: 24px 0 10px; font: 800 calc(22px * var(--text))/1.1 var(--head); color: var(--gold); } .customs header + .ghead { margin-top: 6px; }

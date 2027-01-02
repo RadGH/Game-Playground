@@ -1,6 +1,6 @@
 // Three Roads: the rules. Numbers and land are in roads-data.js.
 import { ModeWorld } from './base.js'; import { outfit } from './bot.js'; import { CAMPS, DRAGON, EVERY, FIRST, LATE, NEAR, PAYDAY, RECALL, ROADS, SPRING, SPRINGS, START, TROOP, UPS, WAGE } from './roads-data.js';
-const TOUGH = { wizard: 1.75, ranger: 1.45, necromancer: .84, monk: .84, trader: .88 }, EDGE = { wizard: 1.4, ranger: 1.2, necromancer: .92, monk: .94 };   // classes evened out for this game, from matches between computer players
+const TOUGH = { warrior: .92, wizard: 1.75, ranger: 1.45, necromancer: .9, monk: .93, trader: .9 }, EDGE = { warrior: .95, wizard: 1.4, ranger: 1.18, necromancer: .95 };   // classes evened out for this game, from matches between computer players
 const far = (a, b) => Math.hypot(a.x - b[0], a.y - b[1]);
 export class ThreeRoads extends ModeWorld {
   begin() {

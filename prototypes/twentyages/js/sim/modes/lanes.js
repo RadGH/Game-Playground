@@ -1,6 +1,6 @@
 // Hero Lanes: the rules. Everybody holds a lane with a hero and a few towers, and pays for creatures that run down the lanes of the other side.
 import { TowerWorld, towerView } from './towers.js'; import { outfit } from './bot.js'; import { TOWERS, towerCost } from './towers-data.js'; import { EVERY, FIRST, FULL, PAYDAY, SENDS, START, TOWERS_MAX, UPS, WAGE, WILD, waveOf, wildGold, wildHp } from './lanes-data.js';
-const LATE = 11, EDGE = { warrior: .74, monk: .85, cleric: 1.3, trader: 1.4, ranger: 1.35, necromancer: 1.1 }, TOUGH = { warrior: .74, monk: .66, cleric: 1.2, wizard: 1.4, necromancer: 1.1 };   // classes evened out for this game, from matches between computer players
+const LATE = 11, EDGE = { warrior: .65, monk: .95, cleric: 1.44, wizard: 1.06, trader: 1.4, ranger: 1.26, necromancer: 1.15 }, TOUGH = { warrior: .66, monk: .72, cleric: 1.28, wizard: 1.65, necromancer: 1.12 };   // classes evened out for this game, from matches between computer players
 export class HeroLanes extends TowerWorld {
   onRoad() { return false; }
   begin() {

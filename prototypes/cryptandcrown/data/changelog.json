@@ -2,6 +2,20 @@
  "game": "Crypt and Crown",
  "entries": [
   {
+   "id": "2027-01-02-choose",
+   "date": "2027-01-02",
+   "title": "Choosing heroes, calmer loot, comparing",
+   "items": [
+    "Choosing a hero: arrows beside the name, swipe the card, or tap somebody by the fire. On a phone this did not work before",
+    "Every hero you own has a bin beside it to delete it, and you can give new heroes a name on a phone as well",
+    "New setting, Loot style: things on the ground are little dots until you hold Alt (controller: press the left stick). On a phone the names show when you are close",
+    "Comparing: what would change is on top, both things are side by side and always whole on the screen. Long ones scroll with the wheel, the right stick or a finger",
+    "Hired help has its own tab wherever you are, and tells you when they can learn something. They are always your level and learn something every third level",
+    "“+1 minion” is now a rare find instead of an ordinary property. What you already have stays as it is, and so do legendary things",
+    "When an act is done, the story tells you who takes you to the next one"
+   ]
+  },
+  {
    "id": "2027-01-02-firstuse",
    "date": "2027-01-02",
    "title": "No stop at the first spell",

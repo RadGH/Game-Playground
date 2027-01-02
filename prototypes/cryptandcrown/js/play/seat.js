@@ -3,6 +3,8 @@ import { World } from './world.js'; import { Pane } from '../ui/pane.js'; import
 export const SEATCOL = ['#ffd06a', '#7fc8ff', '#a5e87a', '#ff9ad0']; const USES = { chest: 'Open', lantern: 'Put out', fire: 'Light', beacon: 'Light', brazier: 'Light', winch: 'Turn', engine: 'Cut the rope' }, has = (b, k) => b >> k & 1;
 export class Seat {
   constructor(app, i, dev, id) { this.app = app; this.i = i; this.dev = dev; this.id = id; this.world = new World(i, app.scene); this.pane = new Pane(app, this); this.n = 0; this.next = 0; this.way = null; this.press = null; this.labels = []; this.dodge = false; }
+  // every name on the ground for as long as this is held: Alt, or the left stick pressed
+  get names() { return this.pad ? has(this.P?.b ?? 0, PAD.L3) : this.dev === 'mouse' && this.app.input.held('names'); }
   get view() { return this.app.scene.views[this.app.seats.indexOf(this)]; } get pad() { return typeof this.dev === 'number'; } get P() { return this.pad ? this.app.input.pads.get(this.dev) : null; }
   // ---- once a frame: buttons that count once, windows, what is under the pointer
   frame(now, dt) {

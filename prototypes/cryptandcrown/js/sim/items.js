@@ -20,10 +20,13 @@ const label = x => x[0] === 'skill' ? SKILLUP.name : x[0] === 'twist' ? 'Twisted
 const ODD = ['Grave', 'Storm', 'Raven', 'Moon', 'Thorn', 'Ash', 'Winter', 'Wolf', 'Bell', 'Iron', 'Mist', 'Candle'], END = { helm: ['Crest', 'Brow', 'Mask'], chest: ['Shroud', 'Ward', 'Mantle'], gloves: ['Grip', 'Touch', 'Hands'], boots: ['Tread', 'Stride', 'Steps'], belt: ['Clasp', 'Cord', 'Girdle'], amulet: ['Charm', 'Eye', 'Heart'], ring: ['Loop', 'Band', 'Coil'], main: ['Song', 'Bite', 'Call'], off: ['Keep', 'Watch', 'Whisper'] };
 export const fits = (b, cls) => !b.cls || b.cls.includes(cls), slotsFor = b => b.slot === 'ring' ? ['ring1', 'ring2'] : [b.slot];
 const ready = () => Object.keys(CLASSES).filter(c => CLASSES[c].ready);
-function pool(b, l, cls, has) { return Object.entries(AFFIXES).filter(([k, a]) => inPlace(a, b) && (a.min ?? 0) <= l && (!a.cls || a.cls === cls) && !has.has(k)); }
+function pool(b, l, cls, has) { return Object.entries(AFFIXES).filter(([k, a]) => inPlace(a, b) && (a.min ?? 0) <= l && (!a.cls || a.cls === cls) && !a.trait && !has.has(k)); }
+// One more servant at once: still rolls by chance, but is particularly rare, and only on rare and legendary things; uniques that have it as their own property keep it (Radley, 2027-01-02)
+const TRAIT = .05, traitOf = (b, l, cls) => Object.keys(AFFIXES).find(k => { const a = AFFIXES[k]; return a.trait && a.cls === cls && a.min <= l && inPlace(a, b); });
 export function addAffix(rng, it, cls, x = {}) { // one more; twists and skill ranks are rarer and come with better things
   const b = BASES[it.b], has = new Set(it.a.map(a => a[0])), step = Math.max(0, stepOf(it.l) - (rng.chance(.3) ? 1 : 0)), good = it.r === 'legendary' ? 3 : it.r === 'rare' ? 1 : .25; const own = Object.values(SKILLS).filter(s => s.cls === cls);
   if (own.length && ['main', 'off', 'helm', 'amulet', 'gloves', 'chest'].includes(b.slot)) { if (!has.has('twist') && (x.twist || rng.chance(.045 * good))) { const t = Object.keys(TWISTS).filter(k => SKILLS[TWISTS[k].k].cls === cls); if (t.length) { it.a.push(['twist', 1, 0, rng.pick(t)]); return true; } } if (!has.has('skill') && rng.chance(.14)) { const s = rng.pick(own.filter(s => s.lvl <= Math.max(3, it.l + 2))); it.a.push(['skill', 1, 1 + (rng.chance(.12 * good) ? 1 : 0) + (it.l > 40 && rng.chance(.3) ? 1 : 0), s.id]); return true; } }
+  if (good >= 1 && rng.chance(TRAIT)) { const k = traitOf(b, it.l, cls); if (k && !has.has(k)) { it.a.push([k, 1, step]); return true; } }
   const p = pool(b, it.l, cls, has); if (!p.length) return false; const k = rng.weighted(Object.fromEntries(p.map(([k, a]) => [k, a.w ?? 1]))); it.a.push([k, Math.round(rng.f() * 100) / 100, step]); return true;
 }
 let next = 1; export const newId = () => `${Date.now().toString(36)}${(next++).toString(36)}`;

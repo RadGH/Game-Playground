@@ -13,6 +13,16 @@ def cast(foe):
     foe('icehound', 'icehound', 'foes3_beasts', 'icehound', 1.35, 4)
     foe('snowcrow', 'snowcrow', 'foes3_beasts', 'snowcrow', 1.4, 4)
     foe('icegiant', 'icegiant', 'foes3_beasts', 'icegiant', 3.6, 5)
+    foe('guardcaptain', 'guardcaptain', 'foes3_king', 'guardcaptain', 3.0, 6)
+    foe('king', 'king', 'foes3_king', 'king', 4.2, 7)
+    foe('king-crowned', 'king', 'foes3_king', 'king_crowned', 4.505, 7)
+    F = 'foes3_folk'                                                           # the living of Last Hearth
+    foe('innkeeper', 'innkeeper', F, 'innkeeper', 1.9, 8)
+    foe('gravedigger-old', 'gravedigger-old', F, 'gravedigger', 1.86, 8)
+    foe('furtrader', 'furtrader', F, 'furtrader', 2.0, 8)
+    foe('tinsmith', 'tinsmith', F, 'tinsmith', 1.95, 8)
+    foe('mountainfolk1', 'mountainfolk1', F, 'mountain1', 1.95, 8)
+    foe('mountainfolk2', 'mountainfolk2', F, 'mountain2', 1.85, 8)
 def rigs(g):
     late, pick, SHOPS, POOLS, RIGS = (g[k] for k in ('late', 'pick', 'SHOPS', 'POOLS', 'RIGS')); M = 'foes3_moves'
     SHOPS.clear(); POOLS.clear(); RIGS.clear()
@@ -31,3 +41,7 @@ def rigs(g):
     RIGS['snowcrow'] = ('crow', pick('cr', 'idle', 'walk', 'run', 'attack', 'death', attack2='cr_attack'))
     RIGS['icegiant'] = ('heavy', pick('gi', 'idle', 'walk', 'run', 'attack', 'attack2', 'slam', 'throw', 'death'))
     RIGS['guardcaptain'] = ('heavy', pick('gc', 'idle', 'walk', 'run', 'attack', 'attack2', 'sweep', 'slam', 'charge', 'roar', 'wake', 'death'))
+    SHOPS['king'] = late('king_shop', 'foes3_king'); POOLS['king'] = late('king_pool', 'foes3_king')
+    RIGS['king'] = ('king', pick('kg', 'idle', 'walk', 'run', 'attack', 'attack2', 'sweep', 'slam', 'leap', 'roar', 'hit', 'seated', 'point', 'wake', 'crowned', 'kneel', 'death'))
+    SHOPS['folk3'] = late('folk_shop', 'foes_town'); POOLS['folk3'] = late('folk_pool', 'foes3_folk')
+    for n, k in (('innkeeper', 'ik'), ('gravedigger-old', 'gd'), ('furtrader', 'ft'), ('tinsmith', 'ts'), ('mountainfolk1', 'ma'), ('mountainfolk2', 'mb')): RIGS[n] = ('folk3', pick(k, 'idle', 'talk', 'walk'))

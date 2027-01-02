@@ -2,6 +2,31 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-01-hero-lanes",
+   "date": "2027-01-01",
+   "title": "Custom Games: Hero Lanes",
+   "items": [
+    "A new Custom Game for two sides of one to four: your hero holds one lane, and you pay for creatures that run down the lanes of the other side",
+    "Every creature you send raises your income for the rest of the match, but gold you send is gold you can't spend on holding your own lane",
+    "Thirteen creatures, from Spiderlings to The Devil, with fast ones, flyers and giants that cost the other side more lives",
+    "Up to four towers beside your lane, gear for your hero, and sharper claws and thicker hides for what you send",
+    "If more friends join a room than fit, the game now makes room for them by itself"
+   ]
+  },
+  {
+   "id": "2027-01-01-tower-defence",
+   "date": "2027-01-01",
+   "title": "Custom Games: Tower Defence",
+   "items": [
+    "A new Custom Game for one to six players: creatures run for your keep in waves, and your towers have to stop them. 20 or 30 waves, or endless to see how far you get",
+    "Eight towers to build: arrows, cannons, frost, fire, storm, sky, laser, and a War Banner that makes the towers around it stronger. Each has three levels and then two ways to finish it, such as a Gatling Tower or a Longbow Tower",
+    "Three lands: a winding road, two roads at once, and an open field where your own walls and towers make the way",
+    "The next three waves are always shown, with what makes them special: some fly, some heal, some burst into small ones, and every tenth is a boss",
+    "Towers do not need watching, but you can tell each one whom to shoot first. In the first ten seconds a sale gives everything back",
+    "Feeling strong? Call the next wave early for extra gold"
+   ]
+  },
+  {
    "id": "2027-01-01-ship-battles",
    "date": "2027-01-01",
    "title": "Custom Games: Ship Battles and Harbor Watch",

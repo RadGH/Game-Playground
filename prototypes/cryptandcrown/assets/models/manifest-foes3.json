@@ -10,5 +10,14 @@
 "frostwitch": {"pack": "foes3", "node": "frostwitch", "rig": "frostwitch", "tris": 6642, "height": 1.9, "scale": 0.7984},
 "icehound": {"pack": "foes3", "node": "icehound", "rig": "icehound", "tris": 4846, "height": 1.35, "scale": 1.3847},
 "snowcrow": {"pack": "foes3", "node": "snowcrow", "rig": "snowcrow", "tris": 2855, "height": 1.4, "scale": 1.3},
-"icegiant": {"pack": "foes3", "node": "icegiant", "rig": "icegiant", "tris": 10846, "height": 3.6, "scale": 2.014}
+"icegiant": {"pack": "foes3", "node": "icegiant", "rig": "icegiant", "tris": 10846, "height": 3.6, "scale": 2.014},
+"guardcaptain": {"pack": "foes3", "node": "guardcaptain", "rig": "guardcaptain", "tris": 10297, "height": 3.0, "scale": 1.4792},
+"king": {"pack": "foes3", "node": "king", "rig": "king", "tris": 16053, "height": 4.2, "scale": 2.1812},
+"king-crowned": {"pack": "foes3", "node": "king-crowned", "rig": "king", "tris": 16144, "height": 4.505, "scale": 2.2358},
+"innkeeper": {"pack": "foes3", "node": "innkeeper", "rig": "innkeeper", "tris": 6256, "height": 1.9, "scale": 0.9723},
+"gravedigger-old": {"pack": "foes3", "node": "gravedigger-old", "rig": "gravedigger-old", "tris": 5504, "height": 1.86, "scale": 0.9612},
+"furtrader": {"pack": "foes3", "node": "furtrader", "rig": "furtrader", "tris": 6524, "height": 2.0, "scale": 1.0113},
+"tinsmith": {"pack": "foes3", "node": "tinsmith", "rig": "tinsmith", "tris": 6408, "height": 1.95, "scale": 0.9926},
+"mountainfolk1": {"pack": "foes3", "node": "mountainfolk1", "rig": "mountainfolk1", "tris": 6049, "height": 1.95, "scale": 0.9871},
+"mountainfolk2": {"pack": "foes3", "node": "mountainfolk2", "rig": "mountainfolk2", "tris": 6357, "height": 1.85, "scale": 0.9341}
 }

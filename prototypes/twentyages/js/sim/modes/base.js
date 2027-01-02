@@ -66,20 +66,20 @@ export class ModeWorld extends World {
   act() { return ''; }
   // ---- ways along the land ----
   // One field for each goal: how far every cell is from it. Made again only when something was built or fell
-  field(key) { const g = this.grid; if (g.now.dirty.size) g.refresh(); let F = FIELDS.get(this); if (!F) FIELDS.set(this, F = {}); const f = F[key]; if (f && f.v === g.now.version) return f.d; const d = flood(g, this.m.goals[key] ?? [], f?.d); F[key] = { v: g.now.version, d }; return d; }
+  field(key) { const g = this.grid; if (g.now.dirty.size) g.refresh(); let F = FIELDS.get(this); if (!F) FIELDS.set(this, F = {}); const f = F[key]; if (f && f.v === g.now.version) return f.d; const d = flood(g, this.m.goals[key] ?? [], f?.d, this.onRoad?.(key)); F[key] = { v: g.now.version, d }; return d; }
   farFrom(key, x, y) { return this.field(key)[this.grid.at(x, y)] * 3.2; }   // in map units; over 1e6: no way
   flow(u, key, near = 60) { // one step along; true when there
-    const g = this.grid, D = this.field(key); let c = g.at(u.x, u.y); if (D[c] * 3.2 <= near) { u.vx = u.vy = 0; return true; }
+    const g = this.grid, D = this.field(key), road = this.onRoad?.(key), sees = (a, b) => g.clear(g.now, a, b) && (!road || along(g, D, a, b)); let c = g.at(u.x, u.y); if (D[c] * 3.2 <= near) { u.vx = u.vy = 0; return true; }
     if (!(u.aimAt > this.tickN) || u.aimK !== key || Math.hypot(u.aimX - u.x, u.aimY - u.y) < 30) {
-      if (D[c] > 1e6) { c = g.nearest(g.now, u.x, u.y, 10); if (c < 0) return false; u.aimX = g.px(c); u.aimY = g.py(c); } else {
-        const w = g.w, from = c; let best = c; for (let k = 0; k < 14; k++) { let m = D[c], n = -1; for (const [a, b] of STEP) { const o = c + a + b * w; if (D[o] < m && !(a && b && (g.block[c + a] || g.block[c + b * w]))) { m = D[o]; n = o; } } if (n < 0) break; c = n; if (k < 2 || g.clear(g.now, from, c)) best = c; else break; } let x = g.px(best), y = g.py(best); const s = ((u.id * 37) % 9 - 4) * (u.wide ?? 11), L = Math.hypot(x - u.x, y - u.y) || 1, X = x - (y - u.y) / L * s, Y = y + (x - u.x) / L * s; if (L > 70 && !g.block[g.at(X, Y)] && g.clear(g.now, from, g.at(X, Y))) { x = X; y = Y; } u.aimX = x; u.aimY = y; }
+      if (D[c] > 1e6) { c = road ? back(g, D, c) : g.nearest(g.now, u.x, u.y, 10); if (c < 0) return false; u.aimX = g.px(c); u.aimY = g.py(c); } else {
+        const w = g.w, from = c; let best = c; for (let k = 0; k < 14; k++) { let m = D[c], n = -1; for (const [a, b] of STEP) { const o = c + a + b * w; if (D[o] < m && !(a && b && (g.block[c + a] || g.block[c + b * w]))) { m = D[o]; n = o; } } if (n < 0) break; c = n; if (k < 2 || sees(from, c)) best = c; else break; } let x = g.px(best), y = g.py(best); const s = ((u.id * 37) % 9 - 4) * (u.wide ?? 11), L = Math.hypot(x - u.x, y - u.y) || 1, X = x - (y - u.y) / L * s, Y = y + (x - u.x) / L * s; if (L > 70 && !g.block[g.at(X, Y)] && sees(from, g.at(X, Y))) { x = X; y = Y; } u.aimX = x; u.aimY = y; }
       u.aimK = key; u.aimAt = this.tickN + 5 + u.id % 4; }
     const dx = u.aimX - u.x, dy = u.aimY - u.y, d = Math.hypot(dx, dy) || 1; this.push(u, dx / d, dy / d, d); return false;
   }
   go(u, x, y, near = 24, through = false) { // straight at a foe in the open; along the field for those who march; otherwise as always
     const o = u.order; if (u.fly) return super.go(u, x, y, near, through); if (o?.f && !u.target) return this.flow(u, o.f, near); if (u.target) { const g = this.grid, d = Math.hypot(x - u.x, y - u.y); if (d < 480 && g.clear(g.now, g.at(u.x, u.y), g.at(x - (x - u.x) / d * Math.min(d, near + 20), y - (y - u.y) / d * Math.min(d, near + 20)))) { u.route = null; if (d <= near) { u.vx = u.vy = 0; return true; } this.push(u, (x - u.x) / d, (y - u.y) / d, d); return false; } } return super.go(u, x, y, near, through);
   }
-  workStep(u, o) { if (o.t !== 'run') return false; if (u.fly ? this.go(u, o.x, o.y, 90) : this.flow(u, o.f, o.near ?? 70)) this.arrived(u, o); return true; }   // creatures that only want to get through
+  workStep(u, o) { if (o.t !== 'run') return false; if (!o.f ? this.go(u, o.x, o.y, 90) : this.flow(u, o.f, o.near ?? 70)) this.arrived(u, o); return true; }   // creatures that only want to get through
   arrived() {}
   attackTo(u, key) { const [x, y] = this.m.goals[key][0]; this.give(u, { t: 'attack-move', x, y, f: key, near: 90 }); }
   // ---- time ----
@@ -97,8 +97,9 @@ export class ModeWorld extends World {
 }
 // How quick and how clever computer players are. They see what a player sees and pay what a player pays
 export const BOT = { easy: { every: 14, save: .45, flee: .15, skill: .45 }, normal: { every: 9, save: .8, flee: .28, skill: .8 }, hard: { every: 5, save: 1, flee: .35, skill: 1 } };
-function flood(g, goals, old) { // distances in tenths of a cell from the goals, dearer beside walls; buckets instead of a heap
-  const w = g.w, B = g.block, D = old ?? new Float64Array(w * g.h), Q = Array.from({ length: 24 }, () => []); D.fill(1e7); let left = 0; for (const [x, y] of goals) { let c = g.at(x, y); if (B[c]) c = g.nearest(g.now, x, y, 12); if (c >= 0) { D[c] = 0; Q[0].push(c); left++; } }
+const along = (g, D, a, b) => { const w = g.w, ax = a % w, ay = a / w | 0, dx = b % w - ax, dy = (b / w | 0) - ay, n = Math.max(Math.abs(dx), Math.abs(dy)); for (let i = 1; i < n; i++) if (D[ax + Math.round(dx * i / n) + (ay + Math.round(dy * i / n)) * w] > 1e6) return false; return true; }, back = (g, D, c) => { const w = g.w; for (let r = 1; r < 12; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i += Math.abs(j) === r ? 1 : 2 * r) { const o = c + i + j * w; if (D[o] < 1e6) return o; } return -1; };   // for those who keep to the road
+function flood(g, goals, old, road) { // distances in tenths of a cell from the goals, dearer beside walls; buckets instead of a heap
+  const w = g.w, B = road ? g.block.map((v, i) => v || (g.bits[i] & 2 ? 0 : 1)) : g.block, D = old ?? new Float64Array(w * g.h), Q = Array.from({ length: 24 }, () => []); D.fill(1e7); let left = 0; for (const [x, y] of goals) { let c = g.at(x, y); if (B[c]) c = g.nearest(g.now, x, y, 12); if (c >= 0) { D[c] = 0; Q[0].push(c); left++; } }
   for (let d = 0; left > 0; d++) { const q = Q[d % 24]; for (let i = 0; i < q.length; i++) { const c = q[i]; left--; if (D[c] !== d) continue; for (const [a, b, e] of STEP) { const o = c + a + b * w; if (B[o] || a && b && (B[c + a] || B[c + b * w])) continue; const n = d + e + (B[o + 1] || B[o - 1] || B[o + w] || B[o - w] ? 5 : 0); if (n < D[o]) { D[o] = n; Q[n % 24].push(o); left++; } } } q.length = 0; } return D;
 }
 // Classes evened out from matches between computer players (tools/mode-bots.mjs heroes=1)

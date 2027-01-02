@@ -228,20 +228,20 @@ def plate(m, c, r, rot, n=12, back=False):
         I0 = m.pts(np.array([V(cos(t) * r, sin(t) * r, .016) for t in a])); I1 = m.pts(np.array([V(0, 0, .004)])); [m.face([I0 + j, I0 + (j + 1) % n, I1], [m.uvat('plate', .5 + .49 * cos(a[j]), .5 + .49 * sin(a[j])), m.uvat('plate', .5 + .49 * cos(a[(j + 1) % n]), .5 + .49 * sin(a[(j + 1) % n])), m.uvat('plate', .5, .5)]) for j in range(n)]; m.lathe([(-.010, r * .55), (-.006, r * .60), (.016, r)], 'bone', n, (2, .5), caps=(True, False), col=ink('bone', '#c2beb0'))
 # ================================================================ the royal guard
 GILT, GILT2 = '#80704f', '#695b41'
-def greathelm(S, k=1., plume='#5c2428', tris=620):
+def greathelm(S, k=1., plume='#5c2428', tris=620, gm='gilt', col=GILT, eye='#9fdcff'):
     """A closed helm with one cold line of light, a low crown of its own and a red crest."""
-    m = Form('helm', S.R.rigid('head')); g = ink('gilt', GILT)
+    m = Form('helm', S.R.rigid('head')); g = ink(gm, col); gt = ink('gilt', GILT)
     with S.B.headspace(m), m.at((0, .008, 1.80), None, k), m.metal():
         fr = lambda G, a: G + np.stack([0 * G[..., 0], -.030 * np.exp(-((np.abs(np.arctan2(G[..., 0], -G[..., 1]))) / .35) ** 2) * (G[..., 2] < .14), 0 * G[..., 0]], -1)
-        m.lathe([(-.215, .128, .140), (-.205, .140, .155), (-.12, .142, .160), (.0, .146, .164), (.10, .142, .160), (.155, .112, .128), (.190, .060, .070), (.200, 0, 0)], 'gilt', 18, (4, 3), col=g, wave=fr); m.lathe([(-.215, .128, .140), (-.10, .120, .135)], 'gilt', 18, (4, 1), col=g * .2, wave=lambda G, a: fr(G, a)[:, ::-1]); m.lathe([(.060, .146, .166), (.064, .157, .177), (.095, .156, .176), (.100, .146, .164)], 'gilt', 18, (4, .4), col=g * 1.25, wave=fr)
-        for a in np.radians([0, 40, -40, 84, -84, 130, -130, 180]): q = V(sin(a) * .152, -cos(a) * .172 - .028 * math.exp(-(a / .35) ** 2), .09); m.tube([q, q * V(1.04, 1.04, 1) + V(0, 0, .035), q * V(1.07, 1.07, 1) + V(0, 0, .085 if abs(a) < .1 else .06)], [(.026, .007), (.020, .007), (.002, .002)], 'gilt', 4, (.3, .3), up=(cos(a), sin(a), 0), col=g * 1.2)
-        P = [V(sin(a) * .1455, -cos(a) * .1635 - .030 * math.exp(-(abs(a) / .35) ** 2) - .003, .020) for a in np.linspace(-.95, .95, 13)]; m.ribbon(P, .046, .004, 'void', [V(p[0], p[1], 0) for p in P], col=None, caps=False); m.ribbon([p * V(1.02, 1.02, 1) for p in P[1:-1]], .017, .003, 'glow', [V(p[0], p[1], 0) for p in P[1:-1]], col=lin('#9fdcff'), caps=False)
-        m.tube([(0, -.196, .055), (0, -.200, -.05), (0, -.190, -.20)], [(.014, .008), (.012, .008), (.018, .008)], 'gilt', 5, (.3, 1), col=g * 1.25, up=(1, 0, 0))
+        m.lathe([(-.215, .128, .140), (-.205, .140, .155), (-.12, .142, .160), (.0, .146, .164), (.10, .142, .160), (.155, .112, .128), (.190, .060, .070), (.200, 0, 0)], gm, 18, (4, 3), col=g, wave=fr); m.lathe([(-.215, .128, .140), (-.10, .120, .135)], gm, 18, (4, 1), col=g * .2, wave=lambda G, a: fr(G, a)[:, ::-1]); m.lathe([(.060, .146, .166), (.064, .157, .177), (.095, .156, .176), (.100, .146, .164)], gm, 18, (4, .4), col=g * 1.25, wave=fr)
+        for a in np.radians([0, 40, -40, 84, -84, 130, -130, 180]): q = V(sin(a) * .152, -cos(a) * .172 - .028 * math.exp(-(a / .35) ** 2), .09); m.tube([q, q * V(1.04, 1.04, 1) + V(0, 0, .035), q * V(1.07, 1.07, 1) + V(0, 0, .085 if abs(a) < .1 else .06)], [(.026, .007), (.020, .007), (.002, .002)], 'gilt', 4, (.3, .3), up=(cos(a), sin(a), 0), col=gt * 1.2)
+        P = [V(sin(a) * .1455, -cos(a) * .1635 - .030 * math.exp(-(abs(a) / .35) ** 2) - .003, .020) for a in np.linspace(-.95, .95, 13)]; m.ribbon(P, .046, .004, 'void', [V(p[0], p[1], 0) for p in P], col=None, caps=False); m.ribbon([p * V(1.02, 1.02, 1) for p in P[1:-1]], .017, .003, 'glow', [V(p[0], p[1], 0) for p in P[1:-1]], col=lin(eye), caps=False)
+        m.tube([(0, -.196, .055), (0, -.200, -.05), (0, -.190, -.20)], [(.014, .008), (.012, .008), (.018, .008)], 'gilt', 5, (.3, 1), col=gt * 1.25, up=(1, 0, 0))
         for s in (-1, 1): [m.ball((s * sin(a) * .149, -cos(a) * .168 - .016, z), .008, 'void', 5, 3) for a in (.35, .55, .75) for z in (-.055, -.09, -.125)]
     if plume:
         h = ink('hair', plume); q = np.random.default_rng(3)
         with S.B.headspace(m), m.at((0, .008, 1.80), None, k):
-            m.tube([(0, -.10, .165), (0, .0, .205), (0, .10, .175)], [(.016, .012)] * 3, 'gilt', 5, (.3, 1), col=g, up=(1, 0, 0))
+            m.tube([(0, -.10, .165), (0, .0, .205), (0, .10, .175)], [(.016, .012)] * 3, 'gilt', 5, (.3, 1), col=gt, up=(1, 0, 0))
             for i in range(13): t = i / 12; y = -.11 + .23 * t; z = .180 + .030 * sin(pi * t); S.H.lock(m, [V(0, y, z), V(q.uniform(-.02, .02), y + .02, z + .10 - .04 * t), V(q.uniform(-.03, .03), y + .12 + .05 * t, z + .10 - .16 * t), V(q.uniform(-.04, .04), y + .19 + .06 * t, z - .03 - .26 * t)], .050, .024, h * q.uniform(.75, 1.25), soft=6, n=5, up=(1, 0, 0))
     m.meta['cull'] = False; return (m, tris)
 def platearms(S, b, col, mat='gilt', tris=420, k=1.):
@@ -251,9 +251,10 @@ def platearms(S, b, col, mat='gilt', tris=420, k=1.):
     g = Form('hands', R.hand)
     with g.both(R.SWAP): B.hand(g, 'leather', ink('leather', '#26211f'), .006); B.sleeve(g, b, [2.16, 2.08, 1.95, 1.72, 1.72], [.012, .020, .028, .050, .020], mat, 10, (1, 1), col=c)
     return [(m, tris), (g, 520)]
-def platelegs(S, b, col, mat='gilt', boots='#26211f', tris=(420, 300)):
+def platelegs(S, b, col, mat='gilt', boots='#26211f', tris=(420, 300), k=1., feet=True):
     R, J = S.R, S.J; c = ink(mat, col) if isinstance(col, str) else col; m = Form('legplates', R.leg)
-    with m.both(R.SWAP), m.metal(): S.B.legtube(m, b, [.86, .85, .70, .60, .59], [.014, .026, .028, .030, .016], mat, 10, (2, 1), col=c); S.B.legtube(m, b, [.50, .49, .36, .20, .13, .12], [.016, .030, .034, .030, .040, .020], mat, 10, (2, 1.2), col=c); m.ball(J['kn'] + V(0, -.040, .005), (.068, .060, .072), mat, 8, 6, (1, 1), col=c * 1.15); m.tube([J['kn'] + V(0, -.085, .0), J['kn'] + V(0, -.125, .02)], [(.030, .034), (.003, .003)], mat, 5, (.3, .3), (False, False), col=c * 1.15)
+    with m.both(R.SWAP), m.metal(): S.B.legtube(m, b, [.86, .85, .70, .60, .59], [.014, .026, .028, .030, .016], mat, 10, (2, 1), col=c); S.B.legtube(m, b, [.50, .49, .36, .20, .13, .12], [.016, .030, .034, .030, .040, .020], mat, 10, (2, 1.2), col=c); m.ball(J['kn'] + V(0, -.040, .005), (.068 * k, .060 * k, .072 * k), mat, 8, 6, (1, 1), col=c * 1.15); m.tube([J['kn'] + V(0, -.085 * k, .0), J['kn'] + V(0, -.125 * k, .02)], [(.030, .034), (.003, .003)], mat, 5, (.3, .3), (False, False), col=c * 1.15)
+    if not feet: return [(m, tris[0])]
     f = Form('boots', R.leg); S.W.boots(f, b, .30, 'leather', boots, '#161313', .018, toe=(mat, c), shaft=3, n=12)
     with f.both(R.SWAP), f.metal(): [f.tube([V(x0, -.06 - .045 * i, .098 - .020 * i), V(.125 + S.J['an'][0] - .125, -.065 - .045 * i, .118 - .022 * i), V(x1, -.06 - .045 * i, .098 - .020 * i)], [(.020, .006)] * 3, mat, 4, (.3, .5), soft=5, col=c * 1.05) for i in range(3) for x0, x1 in ((S.J['an'][0] - .052, S.J['an'][0] + .052),)]
     return [(m, tris[0]), (f, tris[1])]

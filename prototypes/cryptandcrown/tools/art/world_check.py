@@ -32,7 +32,7 @@ def flicker(T, near=.0012, index=False):
             x = T[i, 1] - T[i, 0]; x /= np.linalg.norm(x); y = np.cross(n[i], x); F = np.stack([x, y], 1); a = clip((T[i] - c[i]) @ F, (T[k] - c[i]) @ F)
             if a > 4e-4: bad.append((at[i], at[k]) if index else (a, c[k]))
     return bad
-BUDGET = {'tree': 1150, 'house': 3600, 'wall': 700, 'grave-': 450} if SET == 'world' else {'willow': 1800, 'alder': 1800, 'dead-tree': 1800, 'house': 6000, 'wall': 900, 'reeds': 250, 'bulrush': 250, 'tuft': 120, 'fern': 120, 'lily': 120} if SET == 'fen' else {'pine': 1800, 'house': 6000, 'wall': 900, 'cliff': 900, 'tuft': 120, 'bush': 400, 'bit': 130}
+BUDGET = {'tree': 1150, 'house': 3600, 'wall': 700, 'grave-': 450} if SET == 'world' else {'willow': 1800, 'alder': 1800, 'dead-tree': 1800, 'house': 6000, 'wall': 900, 'reeds': 250, 'bulrush': 250, 'tuft': 120, 'fern': 120, 'lily': 120} if SET == 'fen' else {'pine': 1800, '-house': 6000, 'gatehouse': 7500, 'wall': 900, 'cliff': 900, 'tuft': 120, 'bush': 520, 'bit': 130}
 def main():
     man = json.load(open(os.path.join(MODELS, f'manifest-{SET}.json'))); packs = sys.argv[1:] or sorted({v['pack'] for v in man.values()}); say = []
     for p in packs:

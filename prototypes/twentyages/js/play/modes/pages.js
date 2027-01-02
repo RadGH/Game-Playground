@@ -1,3 +1,3 @@
 // The page part of every custom game
-import { barracksPage } from './barracks.js'; import { shipsPage, watchPage } from './ships.js';
-export const PAGES = { barracks: barracksPage, ships: shipsPage, watch: watchPage };
+import { barracksPage } from './barracks.js'; import { lanesPage } from './lanes.js'; import { defencePage } from './defence.js'; import { shipsPage, watchPage } from './ships.js';
+export const PAGES = { barracks: barracksPage, ships: shipsPage, watch: watchPage, defence: defencePage, lanes: lanesPage };

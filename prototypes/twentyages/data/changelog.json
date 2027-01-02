@@ -2,6 +2,27 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-01-tug-of-war",
+   "date": "2027-01-01",
+   "title": "Custom Games: Tug of War",
+   "items": [
+    "A new Custom Game for two sides of one to three: a war cart stands halfway between two gates, and the side with more soldiers around it pushes it on",
+    "Every soldier you hire comes again with each wave, for the rest of the match. You see what the other side sends, so you can answer it",
+    "Pushed back to your own gate? You are paid more and your soldiers fight harder"
+   ]
+  },
+  {
+   "id": "2027-01-01-castle-clash",
+   "date": "2027-01-01",
+   "title": "Custom Games: Castle Clash",
+   "items": [
+    "A new Custom Game for two sides of one to three: build houses on your own plot, and each one sends its soldiers by itself",
+    "Ten kinds of soldiers that beat each other in turn: pikes stop riders, archers bring down dragons, riders run down wizards",
+    "Improve your houses, dig gold mines, sharpen blades for everybody, and call a meteor strike when it gets tight",
+    "After 12, 20 or 30 minutes the castles begin to crumble, so every match ends"
+   ]
+  },
+  {
    "id": "2027-01-01-hero-lanes",
    "date": "2027-01-01",
    "title": "Custom Games: Hero Lanes",

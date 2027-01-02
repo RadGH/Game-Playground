@@ -42,3 +42,4 @@
 /* The whole square is on screen: no map and no panel over it */
 .whole > .map, .whole > .sel { display: none; } .prule { margin: 8px 0 0; padding-top: 7px; border-top: 1px solid #ffffff1c; max-width: 210px; line-height: 1.25; color: var(--ink); }
 .customs .ghead { margin: 24px 0 10px; font: 800 calc(22px * var(--text))/1.1 var(--head); color: var(--gold); } .customs header + .ghead { margin-top: 6px; }
+.awards.earned { margin-bottom: 8px; } .awards.earned > div { border-color: var(--gold); } .awards.earned small { color: var(--gold); }

@@ -2,6 +2,17 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-02-custom-achievements",
+   "date": "2027-01-02",
+   "title": "Custom Games: achievements",
+   "items": [
+    "18 new achievements for the Custom Games. New ones show on the end screen, all of them in the menu under Achievements",
+    "Harbor Watch: fixed matches that never ended because two big pirate ships were stuck behind an island",
+    "Harbor Watch: big crews meet stronger fleets in the later waves",
+    "Barracks War with three or four sides: at the start every castle now has just one side coming for it, not two at some corners and none at others"
+   ]
+  },
+  {
    "id": "2027-01-01-custom-polish",
    "date": "2027-01-01",
    "title": "Custom Games: fairer and easier to find",

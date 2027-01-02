@@ -5,10 +5,12 @@ export class BarracksWar extends ModeWorld {
   begin() {
     const P = this.site, m = this.m; m.castles = []; m.shrine = { by: -1, hold: 0, t: 0 }; m.camps = P.camps.map(() => ({ at: 20, ids: [] })); const teams = [...new Set(this.folk.map(p => p.team))].sort(); m.sides = teams;
     for (const t of teams) { const B = P.bases[t], l = this.team(t), own = l[0].id, castle = this.raiseBuilding('steel-town-hall', own, ...B.castle, { face: B.face, castle: t }); m.castles[t] = castle.id; m.goals['castle-' + t] = [B.castle]; m.goals['home-' + t] = [B.home]; B.towers.forEach(p => this.raiseBuilding('guard-tower', own, ...p, { keep: t }));
-      l.forEach((p, i) => { const y = B.yards[i % B.yards.length], a = B.face; p.home = [B.home[0] + (i - (l.length - 1) / 2) * 50, B.home[1] + 30 * i]; p.yard = y; p.gold = 150; p.kind = 'swordsman'; p.stance = 'attack'; p.aim = this.nextFoe(t); p.tier = 1; p.next = 2; const b = this.raiseBuilding('improved-barracks', p.id, ...y, { face: a, yard: p.id }); p.hall = b.id; this.heroReady(p); }); }
+      l.forEach((p, i) => { const y = B.yards[i % B.yards.length], a = B.face; p.home = [B.home[0] + (i - (l.length - 1) / 2) * 50, B.home[1] + 30 * i]; p.yard = y; p.gold = 150; p.kind = 'swordsman'; p.stance = 'attack'; p.tier = 1; p.next = 2; const b = this.raiseBuilding('improved-barracks', p.id, ...y, { face: a, yard: p.id }); p.hall = b.id; this.heroReady(p); }); }
+    for (const p of this.folk) p.aim = this.nextFoe(p.team);   // once every castle stands
     const s = this.spawn('old-shrine', 15, ...P.shrine, { safe: true }); this.grid.place(s.id, ...P.shrine, s.d.cells, true); m.shrineId = s.id;
   }
-  nextFoe(t) { const l = (this.m.sides ?? []).filter(o => o !== t && this.standing(o)); if (!l.length) return (t + 1) % Math.max(2, this.site.bases.length); const [x, y] = this.site.bases[t].castle; return l.sort((a, b) => Math.hypot(this.site.bases[a].castle[0] - x, this.site.bases[a].castle[1] - y) - Math.hypot(this.site.bases[b].castle[0] - x, this.site.bases[b].castle[1] - y))[0]; }
+  // The next castle round the ring: so every side has one that comes for it, and no corner is attacked by two at once
+  nextFoe(t) { const n = Math.max(2, this.site.bases.length); for (let k = 1; k < n; k++) { const o = (t + k) % n; if ((this.m.sides ?? []).includes(o) && this.standing(o)) return o; } return (t + 1) % n; }
   standing(t) { const c = this.units.get(this.m.castles[t]); return !!c && !c.dead; }
   boost(u) { const p = this.players[u.own], up = p?.up; if (!up || u.own > 11) return null; if (u.led) return { dmg: .18 * (up.weapons ?? 0), hp: .15 * (up.armor ?? 0), arm: 2 * (up.armor ?? 0) }; if (u.castle !== undefined || u.keep !== undefined) { const n = Math.max(0, ...this.team(p.team).map(q => q.up.castle ?? 0)); return { hp: .15 * n + .35 * (+this.game.size - 1), dmg: .1 * n }; } return null; }
   cap(p) { return CAP + 2 * (p.up.drill ?? 0); }

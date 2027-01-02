@@ -8,7 +8,7 @@ import json, math, os
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LAY = json.load(open(os.path.join(HERE, 'world-layout.json')))
+LAY = json.load(open(os.path.join(HERE, os.environ.get('ART_SET', 'world') + '-layout.json')))   # act 2 sets ART_SET=fen (fen_kit.py) and gets its own picture
 SIZE = LAY['size']
 PAD = 2.5                                                        # px kept clear at a cell's edge
 

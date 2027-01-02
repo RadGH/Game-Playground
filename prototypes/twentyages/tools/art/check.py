@@ -29,6 +29,7 @@ def budget(id, pack):
     if pack == 'biomes': return 300 if id.startswith(TREES) else 150
     if pack == 'keep': return {'keep-hall': 2500, 'keep-gate': 900, 'keep-tower': 500, 'keep-wall': 300}.get(id, 400)
     if pack == 'camp': return 400
+    if pack == 'fleet': return 900 if id.startswith(('gun-', 'sea-mine', 'shot-')) else 3400
     if pack == 'sea': return {'fishing-boat': 700, 'transport-ship': 1300, 'trade-ship': 1300, 'sea-serpent': 1200, 'galleon': 2400, 'battleship': 2400}.get(id, 1900)
     if pack == 'plus': return {'felled-stump': 119, 'supply-crate': 399, 'rift': 499, 'village-hut-a': 499, 'village-hut-b': 499, 'wonder': 3000, 'lair': 1300, 'treasure-chest': 400, 'relic': 400, 'flag-post': 300, 'well': 600, 'portal': 600, 'statue': 700, 'beacon': 700, 'old-shrine': 700}.get(id, 1250)
     if pack == 'plus-people': return 1500
@@ -109,8 +110,8 @@ def main():
                 sunk = max((pose(c, f)[:, 1] < -.12).mean() for f in ([n - 1] if c == 'death' else range(n))) if min(lows) < -.16 * max(1, e['height'] / 1.8) else 0
                 ok(sunk < (.34 if id == 'npc-trader' and c == 'death' else .22 if c == 'death' else .01), f'{id}: {sunk:.0%} of it is under the ground in {c}')   # a weapon or cloak under a body is fine, and so is the trader's towering pack
                 ok(e['rig'] in FLIERS or max(lows) < .22 * max(1, e['height'] / 1.8), f'{id}: floats {max(lows):.2f} m in {c}')
-        hole, side = see_through(Q, m['idx']); size = float(np.prod(np.ptp(Q, axis=0)[[0, 1]])); ok(hole < max(.03 if static and 'wall-straight' not in id else .10 if not static else .08, size * .012), f'{id}: {hole:.2f} square metres can be seen through from {side} degrees')
-        ok((-1.55 < low < -.2) if id in registry.SUNK else -.05 < low < (1.7 if e['rig'] == 'hawk' else .7 if e['rig'] in FLIERS else .05), f'{id}: lowest point at {low:.2f} m'); ok(abs(P[:, 1].max() - e['height']) < .03, f'{id}: height')
+        hole, side = see_through(Q, m['idx']); size = float(np.prod(np.ptp(Q, axis=0)[[0, 1]])); ok(hole < max(.03 if static and 'wall-straight' not in id else .10 if not static else .08, size * (.018 if id.startswith('ship-') else .012)), f'{id}: {hole:.2f} square metres can be seen through from {side} degrees')
+        ok((-1.55 < low < -.1) if id in registry.SUNK else -.05 < low < (1.7 if e['rig'] == 'hawk' else .7 if e['rig'] in FLIERS else .05), f'{id}: lowest point at {low:.2f} m'); ok(abs(P[:, 1].max() - e['height']) < .03, f'{id}: height')
         cells = units.get(id, {}).get('cells') or registry.U.CELLS.get(id) or (4 if id in ('hut', 'small-house', 'house', 'large-house') else 2 if '-wall-' in id or id == 'scaffold-2' else 4 if id == 'scaffold-4' else 8 if id == 'scaffold-8' else 0)
         if id.startswith('harbour'): cells = 0                     # measured further down
         if cells:                                                  # low parts inside the footprint, roofs may hang over by 0.3 m

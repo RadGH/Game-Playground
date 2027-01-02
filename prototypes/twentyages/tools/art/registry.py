@@ -1,5 +1,5 @@
 """Which model goes in which pack. A dict instead of a function means: draw another model, tinted and scaled."""
-import people as P, creatures as C, buildings as D, nature as N, heroes as H, places as L, power as W, fortress as F, empire as E, wild as Y, rebels as Z, modern as O, biomes as B, keep as K, sea as S, plus as U, plusunits as X
+import people as P, creatures as C, buildings as D, nature as N, heroes as H, places as L, power as W, fortress as F, empire as E, wild as Y, rebels as Z, modern as O, biomes as B, keep as K, sea as S, fleet as Q, plus as U, plusunits as X
 PACKS = {
     'people': {
         'worker': P.worker, 'club-fighter': P.club_fighter, 'improved-club-fighter': P.improved_club, 'stone-club-fighter': P.stone_club, 'mace-fighter': P.mace_fighter, 'stone-thrower': P.stone_thrower, 'spear-thrower': P.spear_thrower,
@@ -35,9 +35,9 @@ PACKS = {
     # random maps: other climates, the Emperor's fortress, the refugee camp
     'biomes': B.BIOMES, 'keep': K.KEEP, 'camp': B.CAMP,
     # the expansion: ships and harbours
-    'sea': S.SEA, 'plus': U.PLUS, 'plus-units': X.UNITS, 'plus-people': X.PEOPLE,
+    'fleet': Q.FLEET, 'sea': S.SEA, 'plus': U.PLUS, 'plus-units': X.UNITS, 'plus-people': X.PEOPLE,
 }
 SCALE = {**Y.SCALE, **Z.SCALE, **O.SCALE, **X.SCALE}                                 # drawn bigger or smaller than modelled
 # ids that are not in data/units.json
-PROPS = set(PACKS['nature']) | set(PACKS['items']) | set(PACKS['biomes']) | set(PACKS['keep']) | set(PACKS['camp']) | {k for k in {**PACKS['walls'], **PACKS['walls2'], **PACKS['defence']} if '-wall-' in k} | {'scaffold-2', 'scaffold-4', 'scaffold-8'} | set(PACKS['sea']) | set(PACKS['plus']) | set(PACKS['plus-units']) | set(PACKS['plus-people'])
-SUNK = set(PACKS['sea'])                                                # these reach below Z = 0 (the water's surface)
+PROPS = set(PACKS['nature']) | set(PACKS['items']) | set(PACKS['biomes']) | set(PACKS['keep']) | set(PACKS['camp']) | {k for k in {**PACKS['walls'], **PACKS['walls2'], **PACKS['defence']} if '-wall-' in k} | {'scaffold-2', 'scaffold-4', 'scaffold-8'} | set(PACKS['sea']) | set(PACKS['fleet']) | set(PACKS['plus']) | set(PACKS['plus-units']) | set(PACKS['plus-people'])
+SUNK = set(PACKS['sea']) | set(Q.SHIPS) | {'kraken', 'sea-mine', 'shot-rocket', 'shot-torpedo'}                                                # these reach below Z = 0 (the water's surface)

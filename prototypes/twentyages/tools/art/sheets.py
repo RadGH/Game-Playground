@@ -100,6 +100,9 @@ def jobs():
     SE = P('sea'); W8 = (52, 104, 132); boats = ['fishing-boat', 'transport-ship', 'trade-ship', 'war-galley', 'war-cog', 'pirate-ship', 'galleon', 'sea-serpent']; iron = ['ironclad', 'destroyer', 'battleship', 'missile-cruiser']; quay = ['harbour', 'harbour-stone', 'harbour-steel']
     for n, l, c, cell, px in (('boats', boats, 4, (9.6, 11.4), 50), ('warships', iron, 2, (13.0, 11.6), 62), ('harbours', quay, 3, (9.4, 10.4), 66)): J[n] = dict(items=items(l, None, turn=-58), cols=c, cell=cell, px=px, lift=.10, ground=W8); J[n + '-back'] = dict(J[n], items=items(l, None, turn=122))
     J['sea-game'] = dict(items=items(SE, None, turn=-58), cols=5, cell=(13, 12), px=22, lift=.1, pitch=50, ground=W8)
+    FL = P('fleet'); SH = [k for k in FL if k.startswith('ship-')]; GU = [k for k in FL if k.startswith(('gun-', 'shot-', 'sea-mine'))]
+    for n, l in (('fleet-a', SH[:6]), ('fleet-b', SH[6:] + ['kraken'])): J[n] = dict(items=items(l, None, turn=-58), cols=3, cell=(13, 13), px=62, lift=.10, ground=W8); J[n + '-back'] = dict(J[n], items=items(l, None, turn=122))
+    J['fleet-guns'] = dict(items=items(GU, None, turn=-40), cols=7, cell=(2.7, 2.6), px=100, lift=.2); J['fleet-game'] = dict(items=items(SH + ['kraken'], None, turn=-58), cols=4, cell=(14, 13), px=22, lift=.1, pitch=50, ground=W8)
     PL = P('plus'); big = ['wonder', 'lair']; tiny = ['well', 'statue', 'beacon', 'flag-post', 'portal', 'treasure-chest', 'relic', 'felled-stump', 'supply-crate', 'rift']; mid = [k for k in PL if k not in big + tiny]
     for n, l, c, cell, px, lift in (('plus-big', big, 2, (11.6, 15.6), 62, .28), ('plus-town', mid, 5, (6.2, 7.2), 62, .24), ('plus-small', tiny, 4, (4.2, 7.0), 90, .26)): J[n] = dict(items=items(l, None), cols=c, cell=cell, px=px, lift=lift); J[n + '-back'] = dict(J[n], items=items(l, None, turn=152))
     J['plus-game'] = dict(items=items(PL, None), cols=6, cell=(10, 11), px=22, lift=.2, pitch=50)

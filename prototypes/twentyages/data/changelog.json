@@ -2,6 +2,20 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-01-ship-battles",
+   "date": "2027-01-01",
+   "title": "Custom Games: Ship Battles and Harbor Watch",
+   "items": [
+    "Two new Custom Games at sea. In Ship Battles two sides of one to six captains fight until both harbors of one side are sunk. In Harbor Watch up to twelve captains defend one harbor together against 15 waves of pirates",
+    "Eleven ships to buy and trade up, from a little sloop to the black-sailed Night Raven, which slips away in a mist, and the armored Dragon Ship, which breathes fire. Each has its own ability",
+    "Twelve weapons that stand on your deck and fire by themselves: cannons, homing rockets, mortars, torpedoes, mines, harpoons, lightning and more. Two of level III can be joined into a great weapon",
+    "Where you point your ship matters: cannons fire to the sides, long guns over the bow. You can switch that off in the setup",
+    "Earn gold by sinking ships or by carrying cargo to the trading ports. One button makes your ship trade by itself",
+    "The Kraken rises in the middle of the sea. Whoever kills it gets gold and hits harder for a while",
+    "Play alone with computer captains or online with friends, on a phone too"
+   ]
+  },
+  {
    "id": "2027-01-01-custom-games",
    "date": "2027-01-01",
    "title": "Custom Games: Barracks War",

@@ -8,8 +8,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys
 import bpy, numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
-OUT = os.path.normpath(os.path.join(HERE, '../../assets/models')); MAN = os.path.join(OUT, 'manifest-world.json'); CACHE = os.path.join(HERE, 'cache'); VERSION = 9
-PACKS = ('crypt', 'graves', 'stonewell')
+OUT = os.path.normpath(os.path.join(HERE, '../../assets/models')); SET = os.environ.get('ART_SET', 'world'); MAN = os.path.join(OUT, f'manifest-{SET}.json'); CACHE = os.path.join(HERE, 'cache'); VERSION = 9
+PACKS = ('crypt', 'graves', 'stonewell') if SET == 'world' else ('fen', 'reedholm', 'sluice'); MODULE = dict(fen='fen_land', reedholm='fen_reedholm', sluice='fen_sluice')   # act 2: ART_SET=fen
 
 def rays(n):
     out = []
@@ -79,7 +79,7 @@ def to_object(m, id, mat):
     at = me.attributes.new('_BONE', 'FLOAT', 'POINT'); at.data.foreach_set('value', np.zeros(len(V), 'f')); ca = me.color_attributes.new('Color', 'FLOAT_COLOR', 'CORNER'); ca.data.foreach_set('color', col.ravel()); me.color_attributes.active_color = ca
     ob = bpy.data.objects.new(id, me); bpy.context.scene.collection.objects.link(ob); return np.array(V), hit
 def build(pack):
-    t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); mat = bpy.data.materials.new('world-atlas'); part = {}; mod = importlib.import_module('world_' + pack); fresh = []
+    t0 = time.time(); bpy.ops.wm.read_factory_settings(use_empty=True); mat = bpy.data.materials.new(SET + '-atlas'); part = {}; mod = importlib.import_module(MODULE.get(pack, 'world_' + pack)); fresh = []
     for id, fn in mod.PACK.items():
         m = fn(); m.name = id; full = m.tris()
         if not getattr(m, 'sunk', False) and not getattr(m, 'loose', False): m.v = [np.array([p[0], p[1], max(0., p[2])]) for p in m.v]

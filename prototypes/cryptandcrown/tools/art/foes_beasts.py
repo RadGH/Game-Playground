@@ -14,7 +14,7 @@ LEGS = (('FR', -1, 'armR', 'foreR', 'handR'), ('FL', 1, 'armL', 'foreL', 'handL'
 class Beast:
     """Looks like a champion module to the Pool: BONES, B, rigid, pose, cloth, play."""
     def __init__(s, J, trunk, legs=True, wings=False):
-        s.J = {k: [V(*q) for q in v] if k == 'tail' else V(*v) for k, v in J.items()}; s.trunk = trunk; s.legs = legs; s.wings = wings; n = len(J['tail'])
+        s.J = {k: [V(*q) for q in v] if k == 'tail' else V(*v) for k, v in J.items()}; s.trunk = trunk; s.legs = legs; s.wings = wings; s.poles = None; n = len(J['tail'])
         s.BONES = ['hips', 'spine', 'chest', 'neck', 'head', 'jaw'] + [f'tail{i}' for i in range(n)] + ([b for l in LEGS for b in l[2:]] if legs else []) + ([f'{b}{K}' for K in 'RL' for b in ('wing1', 'wing2', 'wing3', 'leg', 'claw')] if wings else []); s.B = {b: i for i, b in enumerate(s.BONES)}; s.play = foes_shop._R0.play
     def rigid(s, b): i = s.B[b]; return lambda P: np.tile([i, i, 0.], (len(P), 1))
     def chain(s, rows, ax=1, sign=1):
@@ -38,7 +38,7 @@ class Beast:
         J, W = s.J, {}; r = p['root']; W['hips'] = about(J['hips'], eul(*r[3:6]), r[:3]); W['spine'] = W['hips'] @ about(J['spine'], eul(*p['sp'])); W['chest'] = W['spine'] @ about(J['chest'], eul(*p['ch'])); W['neck'] = W['chest'] @ about(J['neck'], eul(*p['nk'])); W['head'] = W['neck'] @ about(J['head'], eul(*p['hd'])); W['jaw'] = W['head'] @ about(J['jaw'], rx(float(p['jaw'][0]))); T = W['hips']; n = len(J['tail']); tl = p['tl']
         for i, t in enumerate(J['tail']): q = i / max(1, n - 1); T = T @ about(t, rz(tl[1] * (1 - .3 * q) + tl[3] * sin(tl[4] - 1.1 * i)) @ rx(tl[0] * (1 - q) + tl[2] * q)); W[f'tail{i}'] = T
         for f, sd, a, b, c in (LEGS if s.legs else ()):
-            par, (k0, k1, k2, k3), pole = (W['chest'], ('sh', 'el', 'wr', 'ft'), V(0, 1, 0)) if f[0] == 'F' else (W['hips'], ('hip', 'kn', 'hk', 'bt'), V(0, -1, 0)); j0, j1, j2, j3 = (V(sd * J[k][0], *J[k][1:]) for k in (k0, k1, k2, k3)); q = p['f' + f]; Rf = rz(q[4]) @ rx(q[3]); H = P3(par, j0); tg = V(*q[:3]) + Rf @ (j2 - j3); L1, L2 = np.linalg.norm(j1 - j0), np.linalg.norm(j2 - j1); d = tg - H; D = min(np.linalg.norm(d), (L1 + L2) * .998); D = max(D, abs(L1 - L2) * 1.05); d = norm(d); u = (L1 * L1 + D * D - L2 * L2) / (2 * D); h = math.sqrt(max(0, L1 * L1 - u * u)); po = par[:3, :3] @ pole + V(sd * .12, 0, 0); F = frame(d, po); E = H + d * u + F[:, 1] * h; A = H + d * D
+            par, (k0, k1, k2, k3), pole = (W['chest'], ('sh', 'el', 'wr', 'ft'), V(0, 1, 0)) if f[0] == 'F' else (W['hips'], ('hip', 'kn', 'hk', 'bt'), V(0, -1, 0)); j0, j1, j2, j3 = (V(sd * J[k][0], *J[k][1:]) for k in (k0, k1, k2, k3)); pole = s.poles[f[0]] * V(sd, 1, 1) if s.poles else pole; q = p['f' + f]; Rf = rz(q[4]) @ rx(q[3]); H = P3(par, j0); tg = V(*q[:3]) + Rf @ (j2 - j3); L1, L2 = np.linalg.norm(j1 - j0), np.linalg.norm(j2 - j1); d = tg - H; D = min(np.linalg.norm(d), (L1 + L2) * .998); D = max(D, abs(L1 - L2) * 1.05); d = norm(d); u = (L1 * L1 + D * D - L2 * L2) / (2 * D); h = math.sqrt(max(0, L1 * L1 - u * u)); po = par[:3, :3] @ pole + V(0 if s.poles else sd * .12, 0, 0); F = frame(d, po); E = H + d * u + F[:, 1] * h; A = H + d * D
             for bn, x0, x1, X0, X1 in ((a, j0, j1, H, E), (b, j1, j2, E, A)): R0 = frame(x1 - x0, pole); R1 = frame(X1 - X0, po); R = R1 @ R0.T; W[bn] = M4(R, X0 - R @ x0)
             W[c] = M4(Rf, A - Rf @ j2)
         if s.wings:

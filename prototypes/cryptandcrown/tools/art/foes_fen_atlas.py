@@ -5,16 +5,16 @@ from PIL import Image, ImageDraw, ImageFilter
 import atlas_heroes as A
 from atlas_heroes import N, X, Y, TAU, fbm, ramp, light, strokes, pil, hexc
 WHO = {
- 'drowned':    dict(jaw=1.10, chin=.9, brow=1.1, nose=.95, nosew=1.25, lips=1.1, mouthw=1.1, smile=-.5, eye=1.10, lid=.12, hollow=.5, cheek=1.0, full=1.3, age=.8, skin='#a9bdb0', blush='#6f8f8a', lip='#4d6470', browc='#3c4438', browt=.8, browa=-.35, iris='eye-dead', shadow='#33474c', liner=.45, lipa=.75, wide=1.07, crow=.5),
- 'drownedb':   dict(jaw=.96, chin=.9, brow=.7, nose=.85, nosew=1.0, lips=1.05, smile=-.35, eye=1.18, lid=.04, hollow=.7, cheek=1.2, full=.8, age=.45, skin='#b9c9c0', blush='#7f9aa0', lip='#556a80', browc='#3a3f38', browt=.7, browa=-.5, iris='eye-dead', shadow='#3a4c5c', liner=.6, lipa=.8),
- 'drownedc':   dict(jaw=1.14, chin=1.1, brow=1.4, nose=1.25, nosew=1.35, lips=.7, smile=-.5, eye=.98, lid=.2, hollow=1.2, cheek=1.3, age=1.15, skin='#9fb39f', blush='#87806a', lip='#566058', browc='#a7ab98', browt=1.4, browa=-.1, iris='eye-dead', shadow='#2f413c', liner=.45, lipa=.6, wide=1.05, crow=.9),
- 'spearer':    dict(jaw=.92, chin=1.05, brow=1.35, nose=1.2, nosew=.95, hook=.5, lips=.5, smile=-.45, eye=1.02, lid=.10, hollow=1.8, cheek=1.5, age=1.1, skin='#a3b59c', blush='#7d7a5e', lip='#5b5f54', browc='#3b3a2c', browt=1.0, browa=.35, iris='eye-dead', shadow='#28382f', liner=.45, lipa=.55, long=1.06, crow=.7),
- 'ferryman':   dict(jaw=.96, chin=1.1, brow=1.7, nose=1.15, nosew=.85, hook=.55, lips=.4, smile=-.6, eye=1.14, lid=.05, hollow=2.2, cheek=1.7, age=1.5, skin='#93a294', blush='#66705f', lip='#454d48', browc='#5d6a50', browt=1.3, browa=.35, iris='eye-dead', shadow='#182420', liner=.5, lipa=.6, long=1.10, crow=1),
- 'ferrywoman': dict(lipa=.5, jaw=1.14, chin=1.12, brow=1.0, nose=1.15, nosew=1.35, lips=.95, smile=.25, eye=.98, slant=.02, lid=.14, full=.7, cheek=1.25, age=.85, skin='#c98d66', blush='#c0553c', lip='#9a4c40', browc='#8d8579', browt=1.25, browa=.2, iris='eye-grey', shadow='#4f3a34', scar=1, crow=.9, wide=1.07, liner=.4),
+ 'drowned':    dict(jaw=1.10, chin=.9, brow=1.1, nose=.95, nosew=1.25, lips=1.1, mouthw=1.1, smile=-.5, eye=1.10, lid=.12, hollow=.5, cheek=1.0, full=1.3, age=.8, skin='#74826f', blush='#566a60', lip='#4b5653', browc='#3c4438', browt=.8, browa=-.35, iris='eye-dead', shadow='#33474c', liner=.45, lipa=.75, wide=1.07, crow=.5),
+ 'drownedb':   dict(jaw=.96, chin=.9, brow=.7, nose=.85, nosew=1.0, lips=1.05, smile=-.35, eye=1.18, lid=.04, hollow=.7, cheek=1.2, full=.8, age=.45, skin='#808d7e', blush='#627470', lip='#535f64', browc='#3a3f38', browt=.7, browa=-.5, iris='eye-dead', shadow='#3a4c5c', liner=.6, lipa=.8),
+ 'drownedc':   dict(jaw=1.14, chin=1.1, brow=1.4, nose=1.25, nosew=1.35, lips=.7, smile=-.5, eye=.98, lid=.2, hollow=1.2, cheek=1.3, age=1.15, skin='#6d7a63', blush='#635c48', lip='#566058', browc='#a7ab98', browt=1.4, browa=-.1, iris='eye-dead', shadow='#2f413c', liner=.45, lipa=.6, wide=1.05, crow=.9),
+ 'spearer':    dict(jaw=.92, chin=1.05, brow=1.35, nose=1.2, nosew=.95, hook=.5, lips=.5, smile=-.45, eye=1.02, lid=.10, hollow=1.8, cheek=1.5, age=1.1, skin='#717e65', blush='#5d5842', lip='#5b5f54', browc='#3b3a2c', browt=1.0, browa=.35, iris='eye-dead', shadow='#28382f', liner=.45, lipa=.55, long=1.06, crow=.7),
+ 'ferryman':   dict(jaw=.96, chin=1.1, brow=1.7, nose=1.15, nosew=.85, hook=.55, lips=.4, smile=-.6, eye=1.14, lid=.05, hollow=2.2, cheek=1.7, age=1.5, skin='#65715f', blush='#4d5344', lip='#454d48', browc='#5d6a50', browt=1.3, browa=.35, iris='eye-dead', shadow='#182420', liner=.5, lipa=.6, long=1.10, crow=1),
+ 'ferrywoman': dict(lipa=.5, jaw=1.14, chin=1.12, brow=1.0, nose=1.15, nosew=1.35, lips=.95, smile=.25, eye=.98, slant=.02, lid=.14, full=.7, cheek=1.25, age=.85, skin='#b47e5c', blush='#c0553c', lip='#9a4c40', browc='#8d8579', browt=1.25, browa=.2, iris='eye-grey', shadow='#4f3a34', scar=1, crow=.9, wide=1.07, liner=.4),
  'eelsmith':   dict(jaw=1.10, chin=1.1, brow=1.25, nose=1.2, nosew=1.4, lips=1.0, smile=.3, eye=.96, lid=.10, cheek=1.2, age=.6, full=.3, skin='#8a5638', blush='#99402a', lip='#7c4438', browc='#1c1410', browt=1.4, browa=.25, iris='eye-hazel', shadow='#33201a', stubble='#241811', wide=1.05),
- 'peddler':    dict(lipa=.5, jaw=.94, chin=1.0, brow=.85, nose=1.3, nosew=1.1, hook=.4, lips=.85, smile=.95, eye=1.02, slant=.04, lid=.12, hollow=.9, cheek=1.35, age=.95, skin='#d9ab86', blush='#cb5f45', lip='#a4544a', browc='#a59a88', browt=1.3, browa=-.05, iris='eye-blue', crow=1, long=1.03, liner=.4),
- 'fishfolk1':  dict(jaw=1.04, chin=1.0, brow=1.0, nose=1.1, nosew=1.25, lips=1.0, smile=.35, eye=1.0, full=.3, age=.5, cheek=1.2, skin='#b87c56', blush='#bb5037', lip='#96493d', browc='#2c1d14', browt=1.25, browa=.1, iris='eye-green', stubble='#3c2a1e', crow=.5),
- 'fishfolk2':  dict(lipa=.55, jaw=.95, chin=.95, brow=.6, nose=1.0, nosew=1.1, lips=1.1, smile=.45, eye=1.06, slant=.06, full=.5, age=.35, skin='#d8a684', blush='#cc5d47', lip='#ac5148', browc='#8c4a22', browt=1.0, browa=.1, iris='eye-blue', freckles=1, liner=.5),
+ 'peddler':    dict(lipa=.5, jaw=.94, chin=1.0, brow=.85, nose=1.3, nosew=1.1, hook=.4, lips=.85, smile=.95, eye=1.02, slant=.04, lid=.12, hollow=.9, cheek=1.35, age=.95, skin='#c0967a', blush='#cb5f45', lip='#a4544a', browc='#a59a88', browt=1.3, browa=-.05, iris='eye-blue', crow=1, long=1.03, liner=.4),
+ 'fishfolk1':  dict(jaw=1.04, chin=1.0, brow=1.0, nose=1.1, nosew=1.25, lips=1.0, smile=.35, eye=1.0, full=.3, age=.5, cheek=1.2, skin='#a8714f', blush='#bb5037', lip='#96493d', browc='#2c1d14', browt=1.25, browa=.1, iris='eye-green', stubble='#3c2a1e', crow=.5),
+ 'fishfolk2':  dict(lipa=.55, jaw=.95, chin=.95, brow=.6, nose=1.0, nosew=1.1, lips=1.1, smile=.45, eye=1.06, slant=.06, full=.5, age=.35, skin='#bf9378', blush='#cc5d47', lip='#ac5148', browc='#8c4a22', browt=1.0, browa=.1, iris='eye-blue', freckles=1, liner=.5),
 }
 CELLS = ['weed', 'wicker', 'oilskin', 'wart', 'leechskin', 'mussels', 'mud', 'planks', 'net', 'divecopper', 'reeds', 'soaked', 'wing', 'eel']
 def rep(d, fn, pad=70):
@@ -65,7 +65,7 @@ def c_mussels():
     return np.array(P, float)
 def c_mud():
     """Wet mud: smooth lumps, sky light in the hollows, straw and gravel."""
-    f = fbm(N, N, 3, 3, 761); g = np.abs(fbm(N, N, 4, 4, 762) - .5) * 2; im = ramp(.2 + .9 * (f - .25) + .25 * g, ['#4b4038', '#77685a', '#a08f7c', '#c9b9a2']); im = strokes(im, 1500, 46, 12, lambda x, y: 70 + 40 * math.sin(y / 70), .07, 763, 120); q = np.clip((fbm(N, N, 9, 9, 764) - .64) / .03, 0, 1)[..., None]; im = im * (1 - .40 * q) + hexc('#eaf2ee') * .40 * q; P = pil(im); d = ImageDraw.Draw(P, 'RGBA'); r = np.random.default_rng(76)
+    f = fbm(N, N, 3, 3, 761); g = np.abs(fbm(N, N, 4, 4, 762) - .5) * 2; im = ramp(.2 + .9 * (f - .25) + .25 * g, ['#4b4038', '#77685a', '#a08f7c', '#c9b9a2']); im = strokes(im, 1500, 46, 12, lambda x, y: 70 + 40 * math.sin(y / 70), .07, 763, 120); q = np.clip((fbm(N, N, 9, 9, 764) - .60) / .14, 0, 1)[..., None] ** 2; im = im * (1 - .42 * q) + hexc('#eaf2ee') * .42 * q; P = pil(im); d = ImageDraw.Draw(P, 'RGBA'); r = np.random.default_rng(76)
     for _ in range(50): x, y = r.uniform(10, N - 10, 2); a = r.uniform(0, TAU); L = r.uniform(12, 34); d.line([x, y, x + L * math.cos(a), y + L * math.sin(a)], fill=(206, 188, 128, 210), width=3)
     for _ in range(70): x, y = r.uniform(10, N - 10, 2); s = r.uniform(3, 7); d.ellipse([x - s, y - s * .8 + 2, x + s, y + s * .8 + 3], fill=(40, 34, 30, 160)); d.ellipse([x - s, y - s * .8, x + s, y + s * .8], fill=(178, 176, 164, 255))
     return np.array(P, float)
@@ -78,7 +78,7 @@ def c_planks():
 def c_net():
     k = 11; a, b = ((X + Y) * k) % 1, ((X - Y) * k) % 1; e = lambda q: np.clip(1 - np.minimum(q, 1 - q) / .13, 0, 1); m = np.maximum(e(a), e(b)); kn = np.clip(e(a) * e(b) * 1.5, 0, 1); im = ramp(.3 * fbm(N, N, 4, 4, 781), ['#2b3230', '#47514c']) * (1 - m[..., None]) + ramp(.45 + .4 * fbm(N, N, 6, 6, 782), ['#8d8062', '#c0b18c', '#e6dab6']) * m[..., None]; return light(im, 1 + .35 * kn)
 def c_divecopper():
-    im = A.metal_(791, ['#8a4a2c', '#bd7347', '#e29d66', '#ffd9a6'], .55); g = np.clip((fbm(N, N, 4, 4, 792) - .55) / .09, 0, 1)[..., None]; im = im * (1 - g * .72) + ramp(fbm(N, N, 9, 9, 793), ['#3d8a7c', '#66b8a2', '#a8e0c8']) * g * .72; return strokes(im, 900, 26, 8, 80, .05, 794, 80)
+    im = A.metal_(791, ['#6b4534', '#936a50', '#b48c6c', '#dcc3a2'], .55); g = np.clip((fbm(N, N, 4, 4, 792) - .55) / .09, 0, 1)[..., None]; im = im * (1 - g * .72) + ramp(fbm(N, N, 9, 9, 793), ['#47756a', '#6b9888', '#9fbfae']) * g * .72; return strokes(im, 900, 26, 8, 80, .05, 794, 80)
 def c_reeds():
     """A thatch of stems and long leaves, standing (v up)."""
     im = ramp(.25 * fbm(N, N, 8, 2, 801), ['#3a3a22', '#56552e']); P = pil(im); d = ImageDraw.Draw(P, 'RGBA'); r = np.random.default_rng(80)
@@ -98,4 +98,13 @@ def c_wing():
     return np.array(P, float)
 def c_eel():
     im = ramp(.35 + .8 * (fbm(N, N, 3, 6, 831) - .3), ['#7d7c74', '#a8a69a', '#cfccba', '#f0eddb']); s = np.exp(-((X - .5) / .10) ** 2)[..., None]; im = im * (1 - .7 * s) + 255 * .7 * s; return strokes(im, 1000, 50, 8, 90, .05, 832, 90)
-NEW = {k: globals()['c_' + k] for k in CELLS}
+def pale(f, mean=196):
+    """Light enough to be dyed any colour (a dye can only make a picture a little lighter than it is)."""
+    def g(): im = np.array(f(), float); return np.clip(im * (mean / im[..., :3].mean()), 0, 255)
+    return g
+NEW = {k: pale(globals()['c_' + k]) if k in ('wart', 'leechskin', 'eel', 'soaked', 'oilskin') else globals()['c_' + k] for k in CELLS}
+def wet(fn, sat=.66, k=.90):
+    """Less green: weed that has hung in brown water."""
+    def go(): im = fn(); g = im.mean(2, keepdims=True); return (g + (im - g) * sat) * k
+    return go
+NEW['weed'] = wet(NEW['weed'])

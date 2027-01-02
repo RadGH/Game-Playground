@@ -1,9 +1,9 @@
 // The custom games: what each is called, what can be chosen, who sits where, and the unit table and rules it is played by.
 // Light on purpose: the title screen, the room, the page and the match all read this. The rules themselves are loaded by make.js.
-import { rulesOf, tuneUnits } from '../options.js'; import { makeMap } from '../land.js'; import { BARRACKS } from './barracks-data.js';
+import { rulesOf, tuneUnits } from '../options.js'; import { makeMap } from '../land.js'; import { BARRACKS } from './barracks-data.js'; import { SHIP_GAMES } from './ships-data.js';
 const skill = ['Computer players', [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']], 'normal'], fill = ['Empty places', [['bots', 'Computer players'], ['none', 'Stay empty']], 'bots'];
 export const COMMON = { skill, fill };
-export const GAMES = { barracks: BARRACKS };
+export const GAMES = { barracks: BARRACKS, ...SHIP_GAMES };
 export const gameOptions = id => ({ ...GAMES[id].opts, ...COMMON });
 export function cleanGame(got, was) { const id = got && Object.hasOwn(GAMES, String(got.id)) ? got.id : null; if (!id) return null; const old = was?.id === id ? was : {}, out = { id }; for (const [k, [, l, def]] of Object.entries(gameOptions(id))) out[k] = [got[k], old[k], def].find(v => l.some(e => e[0] === v)); return out; }
 export const gameOf = o => o?.game && GAMES[o.game.id] ? GAMES[o.game.id] : null;
@@ -30,7 +30,7 @@ export function stat(d, s) {
   const w = d.weapon, [lo, hi] = Array.isArray(s.dmg) ? s.dmg : [s.dmg ?? 0, s.dmg ?? 0], armed = s.dmg !== undefined, air = s.hits === 'all' || s.air; const out = { ...d, name: s.name ?? d.name, hp: s.hp ?? d.hp, regen: s.regen ?? 0, armor: s.arm ?? 0, armorType: s.armor ?? (d.building ? 'fort' : 'medium'), speed: s.speed ?? d.speed, mana: s.mana ?? 0, food: 0, abilities: [], gift: s.gift, worth: s.worth, xp: s.xp, needs: [], upgradesTo: undefined, trains: undefined, builds: undefined, plus: undefined, versus: s.versus, air: undefined, sight: 1200, nightSight: 1200, level: s.level ?? d.level };
   out.weapon = armed ? { ...(w ?? { point: 0 }), dmg: lo - 1, dice: 1, sides: Math.max(1, hi - lo + 1), cd: s.cd ?? 1, range: s.range ?? 40, type: s.type ?? w?.type ?? 'normal', kind: s.kind ?? ((s.range ?? 40) > 128 ? w?.kind && w.kind !== 'normal' ? w.kind : 'missile' : 'normal'), hits: s.hits === 'air' ? ['air'] : ['ground', 'structure', ...(air ?? (s.range ?? 40) > 128 ? ['air'] : [])], speed: s.shot ?? (w?.speed || 1100), acquire: s.acquire ?? Math.max(450, (s.range ?? 40) + 120), splash: s.splash } : undefined; return out;
 }
-export function unitsFor(units, o, rule) { const G = gameOf(o); if (!G) return tuneUnits(units, rule); const out = { ...units }; for (const [k, s] of Object.entries(G.stats)) if (units[k]) out[k] = stat(units[k], s); return out; }
+export function unitsFor(units, o, rule) { const G = gameOf(o); if (!G) return tuneUnits(units, rule); const out = { ...units }; for (const [k, s] of Object.entries(G.stats)) { const d = units[s.from ?? k]; if (d) out[k] = { ...stat(d, s), ...(s.guns && { guns: s.guns, beast: s.beast, burst: s.burst, boss: s.boss, big: s.big }), turn: s.turn, radius: s.radius ?? d.radius, fleet: s.fleet, body: s.from }; } return out; }
 // ---- the hero's gear, bought anywhere ----
 const LINE = { weapon: ['basic-weapon', 'weapon-level-'], armor: ['basic-armor', 'armor-level-'], helm: ['basic-helm', 'helm-level-'] };
 export const GEAR = { weapon: 'Weapon', armor: 'Armor', helm: 'Helm' }, gearAt = (line, n) => n > 16 ? null : { k: n === 1 ? LINE[line][0] : LINE[line][1] + (n - 1), price: Math.round((70 + 55 * n + 7 * n * n) * (line === 'weapon' ? 1.1 : line === 'armor' ? 1 : .9) / 10) * 10 };

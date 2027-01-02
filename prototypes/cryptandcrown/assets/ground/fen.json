@@ -1,0 +1,105 @@
+{
+ "size": 512,
+ "cols": 4,
+ "metres": 4,
+ "names": [
+  "reed-grass",
+  "wet-moss",
+  "sedge",
+  "pale-mud",
+  "black-mud",
+  "puddled-mud",
+  "boards",
+  "old-boards",
+  "gravel-bank",
+  "silt",
+  "duckweed",
+  "drowned-cobbles",
+  "leaf-muck",
+  "sluice-brick",
+  "sluice-flags",
+  "black-bed"
+ ],
+ "mean": {
+  "reed-grass": [
+   73,
+   86,
+   49
+  ],
+  "wet-moss": [
+   70,
+   90,
+   53
+  ],
+  "sedge": [
+   60,
+   81,
+   63
+  ],
+  "pale-mud": [
+   160,
+   152,
+   126
+  ],
+  "black-mud": [
+   46,
+   50,
+   43
+  ],
+  "puddled-mud": [
+   85,
+   84,
+   71
+  ],
+  "boards": [
+   117,
+   113,
+   96
+  ],
+  "old-boards": [
+   84,
+   88,
+   71
+  ],
+  "gravel-bank": [
+   115,
+   113,
+   96
+  ],
+  "silt": [
+   93,
+   101,
+   89
+  ],
+  "duckweed": [
+   44,
+   65,
+   38
+  ],
+  "drowned-cobbles": [
+   86,
+   98,
+   82
+  ],
+  "leaf-muck": [
+   57,
+   54,
+   39
+  ],
+  "sluice-brick": [
+   76,
+   65,
+   54
+  ],
+  "sluice-flags": [
+   84,
+   99,
+   92
+  ],
+  "black-bed": [
+   14,
+   23,
+   21
+  ]
+ }
+}

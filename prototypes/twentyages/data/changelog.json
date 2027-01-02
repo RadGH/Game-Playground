@@ -2,6 +2,17 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-02-tower-duel",
+   "date": "2027-01-02",
+   "title": "Custom Games: Tower Duel",
+   "items": [
+    "A new Custom Game for two to six players, each for themselves: build a maze of towers on your own field, and send creatures into the next player's",
+    "Every life they lose is yours, and a creature that gets through runs on into the next field",
+    "Each creature you send raises what you are paid, from Spiderlings to The Devil. Some fly straight over the maze",
+    "From the 13th minute on creatures take more and more lives, so every match ends"
+   ]
+  },
+  {
    "id": "2027-01-01-tug-of-war",
    "date": "2027-01-01",
    "title": "Custom Games: Tug of War",

@@ -1,6 +1,6 @@
 // Which rules a match is played by: the normal game, or one of the custom games. Used when a match starts and when a saved one is opened.
 import { World } from '../world.js'; import { BarracksWar } from './barracks.js'; import { ShipBattles, HarborWatch } from './ships.js';
-import { TowerDefence } from './defence.js'; import { CastleClash, TugOfWar } from './clash.js'; import { HeroLanes } from './lanes.js';
-const KIND = { barracks: BarracksWar, ships: ShipBattles, watch: HarborWatch, defence: TowerDefence, lanes: HeroLanes, clash: CastleClash, tug: TugOfWar };
+import { TowerDefence } from './defence.js'; import { CastleClash, TugOfWar } from './clash.js'; import { TowerDuel } from './duel.js'; import { HeroLanes } from './lanes.js';
+const KIND = { barracks: BarracksWar, ships: ShipBattles, watch: HarborWatch, defence: TowerDefence, lanes: HeroLanes, clash: CastleClash, tug: TugOfWar, duel: TowerDuel };
 export const worldOf = options => KIND[options?.game?.id] ?? World;
 export const makeWorld = setup => new (worldOf(setup.options))(setup);

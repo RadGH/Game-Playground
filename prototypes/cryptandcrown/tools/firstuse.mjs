@@ -1,0 +1,12 @@
+// Does anything get built in the middle of play? Opens the title with an empty shader store, waits until the effects are ready, then uses every effect of the
+// Spell Kit and ours for the first time and measures the slowest picture. `OFF=1` leaves the preparing out, to see the difference.
+import { open, done, wait } from './page.mjs';
+const p = await open('', { width: 1600, height: 900 }, process.env.OFF ? { init: 'globalThis.CNC_COLD = 1' } : {}); const on = f => p.evaluate(f);
+await p.waitForFunction(() => globalThis.cryptAndCrown?.ready, null, { timeout: 25000 }); const t0 = Date.now(); if (process.env.OFF) await wait(1500); else await p.waitForFunction(() => cryptAndCrown.spells.isReady, null, { timeout: 25000 }); console.log('effects ready after', Date.now() - t0, 'ms');
+const r = await on(async () => {
+  const app = cryptAndCrown, S = app.spells, K = S.kit, P = app.scene.r.info.programs, frame = () => new Promise(ok => requestAnimationFrame(ok)), v = app.scene.views[0], at = { x: v.look.x, y: v.look.y, z: v.look.z }, slow = [], n0 = P.length; await frame(); await frame();
+  const go = async (name, f) => { const n = P.length; try { f(); } catch (e) { slow.push(name + ' ' + e.message); } let worst = 0, t = performance.now(); for (let i = 0; i < 14; i++) { await frame(); const q = performance.now(); worst = Math.max(worst, q - t); t = q; } if (worst > 45 || P.length > n) slow.push(`${name}: ${Math.round(worst)} ms, ${P.length - n} programs`); return worst; }; let worst = 0;
+  for (const id of ['aura_blessed', 'shadow_bolt', 'ground_slam', 'ring_of_dawn', 'bolt_generic', 'fire_bolt', 'frost_bolt', 'melee_slash']) worst = Math.max(worst, await go(id, () => K.impact(at, id, { school: 'blood', scale: 1, radius: 2 }))); worst = Math.max(worst, await go('ground', () => K.ground(at, 'ground_fissures', { radius: 1.5, seconds: .5 })));
+  for (const [n, f] of Object.entries({ bell: () => S.arrows.bell('x', S.S.views[0].look.clone(), .3), roots: () => S.arrows.roots(v.look.clone(), 1, .3), gate: () => S.hell.gate(v.look.clone(), 0, .4), wave: () => S.tide.wave(v.look.clone(), v.look.clone().setX(at.x + 3), 1, .3), arc: () => S.blades.arc(v.look.clone(), { r: 2, from: 0, to: 3, time: .2 }), bolt: () => S.bolts.add([at.x, at.y + 3, at.z], [at.x, at.y, at.z], { w: .3, life: .2 }) })) worst = Math.max(worst, await go(n, f));
+  return { worst: Math.round(worst), programs: [n0, P.length], slow };
+}); console.log(JSON.stringify(r, null, 1)); await done();

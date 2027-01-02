@@ -2,6 +2,14 @@
  "game": "Crypt and Crown",
  "entries": [
   {
+   "id": "2027-01-02-firstuse",
+   "date": "2027-01-02",
+   "title": "No stop at the first spell",
+   "items": [
+    "The first time you raised skeletons, drank a potion or used another new effect, the game could stand still for seconds. Everything is now made ready while the title is up"
+   ]
+  },
+  {
    "id": "2027-01-02-enter",
    "date": "2027-01-02",
    "title": "Smoother arrivals",

@@ -2,6 +2,17 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-01-hero-arena",
+   "date": "2027-01-01",
+   "title": "Custom Games: Hero Arena",
+   "items": [
+    "A new Custom Game: hero against hero in short rounds. Two to six sides of one to three heroes each",
+    "A ring of fire closes in on the fight, so nobody can run away for long",
+    "After every round: gold, two levels and one of three gifts for your hero, such as First strike, Fire shield or Last breath",
+    "Every second round has a twist: falling stones, giants, sharp blades, strong wind or three springs of power"
+   ]
+  },
+  {
    "id": "2027-01-01-three-roads",
    "date": "2027-01-01",
    "title": "Custom Games: Three Roads",

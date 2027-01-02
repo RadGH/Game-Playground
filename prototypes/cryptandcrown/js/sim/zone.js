@@ -2,13 +2,13 @@
 // The rest of the class is mixed in from fight.js (damage, dying, loot), cast.js (skills) and brain.js (everybody who thinks for themselves).
 import { hyp } from './rng.js';
 import { AREAS } from '../data/areas.js'; import { MONSTERS, POWERS, NAMES } from '../data/monsters.js'; import { build } from './gen.js'; import { Rng, hash } from './rng.js'; import { foeLife, foeDmg, heroLife, powerOf } from './scale.js';
-import { fight } from './fight.js'; import { cast } from './cast.js'; import { steel } from './steel.js'; import { hunt } from './hunt.js'; import { shade } from './shade.js'; import { breath } from './breath.js'; import { wild } from './wild.js'; import { gear } from './gear.js'; import { hell } from './hell.js'; import { tide } from './tide.js'; import { frost } from './frost.js'; import { brain } from './brain.js';
+import { fight } from './fight.js'; import { cast } from './cast.js'; import { steel } from './steel.js'; import { hunt } from './hunt.js'; import { shade } from './shade.js'; import { breath } from './breath.js'; import { wild } from './wild.js'; import { gear } from './gear.js'; import { hell } from './hell.js'; import { tide } from './tide.js'; import { frost } from './frost.js'; import { keep } from './keep.js'; import { brain } from './brain.js';
 export const DT = .05;
 export const DODGE = { time: .36, speed: 15, wait: 2.6 }, WALK = 6.2;
 export class Zone {
   constructor(id, seed, { tier = 0, players = 1, onKill, onLoot, party } = {}) {
     this.id = id; this.A = AREAS[id]; this.seed = seed; this.tier = tier; this.party = party; this.onKill = onKill; this.onLoot = onLoot; this.G = build(id, seed); this.grid = this.G.grid; this.rng = new Rng(hash(`${seed}:${id}:run`)); this.time = 0; this.n = 0; this.ids = 1; this.units = new Map(); this.list = []; this.heroes = []; this.shots = []; this.fields = []; this.drops = new Map(); this.corpses = []; this.ev = []; this.queue = []; this.warns = []; this.things = new Map(); this.scale = players; this.cells = new Map(); this.fieldsAt = new Map(); this.kills = 0;
-    for (const p of this.G.packs) this.pack(p); if (this.G.boss) this.boss(this.G.boss);
+    for (const p of this.G.packs) this.pack(p); if (this.G.boss) this.boss(this.G.boss); if (this.G.keeper) this.keeper(this.G.keeper);
     for (const c of this.G.chests) this.thing({ k: 'chest', ...c }); for (const s of this.G.shrines) this.thing({ k: 'shrine', x: s.x, y: s.y, g: s.k }); for (const b of this.G.breaks) { const q = this.grid.free(b.x, b.y, .3); if (q) { this.thing({ k: 'break', ...b, r: .4 }); } } for (const l of this.G.lanterns ?? []) this.thing({ k: 'lantern', ...l }); for (const q of this.G.uses ?? []) this.thing({ ...q }); if (this.id === 'glasslake') this.lostTwo(); if (this.id === 'burialfield') this.marks();
   }
   // ---- things that stand there and can be used or broken
@@ -36,7 +36,7 @@ export class Zone {
   closest(x, y, r, team, ok) { let b = null, bd = Infinity; this.near(x, y, r, team, (u, d) => { if (d < bd && (!ok || ok(u))) { b = u; bd = d; } }); return b; }
   // ---- one step
   tick() {
-    this.time += DT; this.n++; this.hashUnits(); for (const u of this.heroes) this.heroTick(u); for (const u of this.list) { if (u.hero || u.dead) continue; if (u.team) this.foeTick(u); else this.petTick(u); } this.push(); if (this.A.act === 3) this.frostTick(); if (this.n % 2) this.trapTick(); this.shotTick(); this.fieldTick(); for (const u of this.list) if (!u.dead) this.ailTick(u);
+    this.time += DT; this.n++; this.hashUnits(); for (const u of this.heroes) this.heroTick(u); for (const u of this.list) { if (u.hero || u.dead) continue; if (u.team) this.foeTick(u); else this.petTick(u); } this.push(); if (this.A.act === 3) this.frostTick(); if (this.n % 2) this.trapTick(); if (this.keepId && this.n % 5 === 0) this.keepTick(); this.shotTick(); this.fieldTick(); for (const u of this.list) if (!u.dead) this.ailTick(u);
     if (this.queue.length) { const due = this.queue.filter(q => q[0] <= this.time); if (due.length) { this.queue = this.queue.filter(q => q[0] > this.time); for (const q of due) q[1](); } } if (this.n % 20 === 0) { this.corpses = this.corpses.filter(c => c.until > this.time); for (const d of this.drops.values()) if (d.until < this.time) this.drops.delete(d.id); }
   }
   push() { // bodies make room for each other
@@ -60,4 +60,4 @@ export class Zone {
     for (const d of this.drops.values()) { if (d.for !== undefined && d.for !== u.p.slot) continue; const q = hyp(d.x - u.x, d.y - u.y); if (d.auto && q < 2.2 && d.at + .35 < this.time) this.take(u, d); } }
   downTick(u) { u.act = null; let help = null; for (const v of this.heroes) if (v !== u && !v.down && hyp(v.x - u.x, v.y - u.y) < 2.6) help = v; u.rise = Math.max(0, (u.rise ?? 0) + (help ? DT / 2.5 : -DT / 4)); if (u.rise >= 1) { u.down = false; u.rise = 0; u.hp = Math.round(u.max * .45); u.mana = u.p.S.manaFree * .5; u.safe = this.time + 2; this.emit('revive', u.x, u.y, { u: u.id, by: help?.id }); } else if (!this.heroes.some(v => !v.down)) { u.wait = (u.wait ?? 0) + DT; if (u.wait > 3.2) u.home = true; } else u.wait = 0; }
 }
-Object.assign(Zone.prototype, fight, cast, steel, hunt, shade, breath, wild, gear, hell, brain, tide, frost);
+Object.assign(Zone.prototype, fight, cast, steel, hunt, shade, breath, wild, gear, hell, brain, tide, frost, keep);

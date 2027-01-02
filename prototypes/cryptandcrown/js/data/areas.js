@@ -1,5 +1,5 @@
 // The places of the campaign, in walking order. Fixed: the order, the town, the way-stones. By chance: side paths, rooms, who waits there.
-import { jobArea } from './runs.js';
+import { SIDES } from './sides.js'; import { jobArea } from './runs.js';
 const STORY = {
   camp: { name: 'The Camp', kind: 'camp', size: [48, 44], mood: 'camp', exits: [] },   // behind the title and the hero select; nobody plays here
   stonewell: { name: 'Stonewell', act: 1, town: 1, way: 1, kind: 'town', size: [84, 64], mood: 'dusk', music: 'town', exits: ['oldroad'] },
@@ -27,6 +27,7 @@ const STORY = {
 };
 for (const k in STORY) STORY[k].id = k;
 // every area by its id; the places of jobs are made from their id alone (js/data/runs.js)
+Object.assign(STORY, SIDES);
 export const AREAS = new Proxy(STORY, { get: (all, id) => Object.hasOwn(all, id) ? all[id] : jobArea(id, all) });
 export const ROUTE = ['stonewell', 'oldroad', 'burialfield', 'crypt1', 'crypt2', 'reedholm', 'causeway', 'netherwick', 'sluice1', 'sluice2', 'lasthearth', 'coldstair', 'glasslake', 'kingsgate', 'hall1', 'hall2'];
 export const ACTS = [null, { name: 'The Bell Below', town: 'stonewell' }, { name: 'Low Water', town: 'reedholm' }, { name: 'Nobody Buries a King', town: 'lasthearth' }], townOf = id => ACTS[AREAS[id]?.act ?? 1].town;

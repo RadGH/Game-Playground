@@ -18,6 +18,10 @@ export const MOODS = {
   glass: { sun: '#e2edf8', s: 1.5, from: [-.5, .62, .5], sky: '#9db9d6', low: '#5f7488', h: 1.5, lamp: .9, dark: '#131d28', k: 1.1, snow: .8, sheen: '#a8c6dc', mist: ['#8ea8bd', .024, 14] },
   gate: { sun: '#ff9a68', s: 1.45, from: [-.86, .4, .32], sky: '#6f82c4', low: '#434866', h: 1.35, lamp: 1.8, dark: '#0a0c18', k: 1.25, snow: .9, mist: ['#4c5580', .015, 18] },
   hall: { sun: '#b4cce4', s: .95, from: [.35, 1, .3], sky: '#8c9cb8', low: '#4a4440', h: 1.75, lamp: 2.3, own: 1.6, dark: '#000000', k: 1.25 },
+  // places beside the road
+  cellar: { sun: '#ffd2a0', s: .8, from: [.35, 1, .3], sky: '#8f7456', low: '#33261c', h: 1.2, lamp: 2.1, own: 1.6, dark: '#000000', k: 1.2 },
+  drowned: { sun: '#8fd8d8', s: .8, from: [.35, 1, .3], sky: '#3f7480', low: '#1d2c30', h: 1.25, lamp: 1.9, own: 1.5, dark: '#000000', k: 1.2 },
+  icevault: { sun: '#cfe8ff', s: 1.05, from: [.35, 1, .3], sky: '#6fa4d8', low: '#33455e', h: 1.45, lamp: 1.5, own: 1.5, dark: '#02060c', k: 1.15 },
   crypt: { sun: '#9db0ea', s: .8, from: [.35, 1, .3], sky: '#6272ac', low: '#2c2836', h: 1.25, lamp: 1.9, own: 1.5, dark: '#000000', k: 1.2 },
 };
 const sheets = {}; // the painted tiles, shared by all areas

@@ -2,6 +2,20 @@
  "game": "Crypt and Crown",
  "entries": [
   {
+   "id": "2027-01-02-beside",
+   "date": "2027-01-02",
+   "title": "Nine places beside the road",
+   "items": [
+    "Three new places in every act, each behind a door in the country around: the Toll Cellar, Gallows Wood, the Corvane Vault, the Eel Cellar, the Far Bank, the Drowned Chapel, the Carriers’ House, Under the Ice and the Armoury",
+    "At the far end of each waits a keeper with a name. It calls for help twice and has its own ways to hurt you",
+    "Each keeper drops its own legendary thing the first time you end it. Nine new ones in all",
+    "The smiths, the merchants, Sister Maud and Marta Hale now ask for something too. Look for the ! over their heads. They pay with skill points, talent points and good finds",
+    "These errands show in your journal and under the map, and more than one can run at a time",
+    "You gain less experience from enemies more than two levels below you, so the bosses stay a fight",
+    "Fixed: the journal never showed the quests of act three"
+   ]
+  },
+  {
    "id": "2027-01-02-board",
    "date": "2027-01-02",
    "title": "The notice board: jobs and the pits",

@@ -17,5 +17,5 @@ export class View {
     if (this.n % 4 === 0 || p.dirty) { const r = JSON.stringify(P.runView(p)); if (r !== this.run) { this.run = r; j.run = JSON.parse(r); } }
     if (P.paused !== this.paused) j.paused = this.paused = P.paused; if (said?.length) { const l = said.filter(s => s.for === undefined || s.for === p.slot); if (l.length) j.say = l.map(s => s.t); } return pack(this.i, j, rows);
   }
-  hero() { const { p } = this, { S } = p, s = this.P.quest(p); return { h: p.h, shop: p.shop, back: p.return ? p.return.id : null, mercOk: p.mercOk, quest: s && { id: s.q.id, at: s.at, n: s.n, of: s.q.done.n } , got: p.got, pick: this.P.owed(p), more: (p.picks?.length ?? 0) + (p.h.owed?.length ?? 0), again: p.rolls2, over: p.over ?? undefined, board: p.zone?.A.town ? this.P.boardView(p) : undefined, stash: p.zone?.A.town ? p.acc.stash : undefined }; }
+  hero() { const { p } = this, { S } = p, s = this.P.quest(p); return { h: p.h, shop: p.shop, back: p.return ? p.return.id : null, mercOk: p.mercOk, quest: s && { id: s.q.id, at: s.at, n: s.n, of: s.q.done.n } , got: p.got, errands: this.P.errands(p).map(([q, at]) => [q.id, at]), pick: this.P.owed(p), more: (p.picks?.length ?? 0) + (p.h.owed?.length ?? 0), again: p.rolls2, over: p.over ?? undefined, board: p.zone?.A.town ? this.P.boardView(p) : undefined, stash: p.zone?.A.town ? p.acc.stash : undefined }; }
 }

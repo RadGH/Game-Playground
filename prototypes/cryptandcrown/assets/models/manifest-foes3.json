@@ -1,0 +1,14 @@
+{
+"icebound": {"pack": "foes3", "node": "icebound", "rig": "icebound", "tris": 5676, "height": 2.0, "scale": 1.0341},
+"icebound-b": {"pack": "foes3", "node": "icebound-b", "rig": "icebound", "tris": 5749, "height": 1.95, "scale": 1.0201},
+"icebound-c": {"pack": "foes3", "node": "icebound-c", "rig": "icebound", "tris": 5688, "height": 2.0, "scale": 1.0488},
+"pikeman": {"pack": "foes3", "node": "pikeman", "rig": "pikeman", "tris": 5724, "height": 2.05, "scale": 1.0666},
+"frostarcher": {"pack": "foes3", "node": "frostarcher", "rig": "frostarcher", "tris": 5500, "height": 1.95, "scale": 0.9883},
+"bannerman": {"pack": "foes3", "node": "bannerman", "rig": "bannerman", "tris": 6490, "height": 2.1, "scale": 1.0752},
+"houseservant": {"pack": "foes3", "node": "houseservant", "rig": "houseservant", "tris": 4764, "height": 1.95, "scale": 1.0023},
+"royalguard": {"pack": "foes3", "node": "royalguard", "rig": "royalguard", "tris": 5938, "height": 2.35, "scale": 1.1487},
+"frostwitch": {"pack": "foes3", "node": "frostwitch", "rig": "frostwitch", "tris": 6642, "height": 1.9, "scale": 0.7984},
+"icehound": {"pack": "foes3", "node": "icehound", "rig": "icehound", "tris": 4846, "height": 1.35, "scale": 1.3847},
+"snowcrow": {"pack": "foes3", "node": "snowcrow", "rig": "snowcrow", "tris": 2855, "height": 1.4, "scale": 1.3},
+"icegiant": {"pack": "foes3", "node": "icegiant", "rig": "icegiant", "tris": 10846, "height": 3.6, "scale": 2.014}
+}

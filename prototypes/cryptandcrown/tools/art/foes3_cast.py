@@ -1,0 +1,33 @@
+"""Act 3 (foes3.glb): who is in it, and which skeletons, moves and rigs they use. Called by foes_cast.py and foes_rigs.py when FOES_ACT=3."""
+def cast(foe):
+    H = 'foes3_host'
+    foe('icebound', 'icebound', H, 'icebound', 2.0, 1)
+    foe('icebound-b', 'icebound', H, 'icebound_b', 1.95, 1)
+    foe('icebound-c', 'icebound', H, 'icebound_c', 2.0, 1)
+    foe('pikeman', 'pikeman', H, 'pikeman', 2.05, 2)
+    foe('frostarcher', 'frostarcher', H, 'frostarcher', 1.95, 2)
+    foe('bannerman', 'bannerman', H, 'bannerman', 2.1, 2)
+    foe('houseservant', 'houseservant', H, 'houseservant', 1.95, 3)            # the id `servant` belongs to act 1 (the necromancer's servants)
+    foe('royalguard', 'royalguard', H, 'royalguard', 2.35, 3)
+    foe('frostwitch', 'frostwitch', H, 'frostwitch', 1.9, 3)
+    foe('icehound', 'icehound', 'foes3_beasts', 'icehound', 1.35, 4)
+    foe('snowcrow', 'snowcrow', 'foes3_beasts', 'snowcrow', 1.4, 4)
+    foe('icegiant', 'icegiant', 'foes3_beasts', 'icegiant', 3.6, 5)
+def rigs(g):
+    late, pick, SHOPS, POOLS, RIGS = (g[k] for k in ('late', 'pick', 'SHOPS', 'POOLS', 'RIGS')); M = 'foes3_moves'
+    SHOPS.clear(); POOLS.clear(); RIGS.clear()
+    SHOPS['host'] = late('host_shop', M); POOLS['host'] = late('host_pool', M)
+    RIGS['icebound'] = ('host', pick('ib', 'idle', 'walk', 'run', 'attack', 'attack2', 'rise', 'death'))
+    RIGS['pikeman'] = ('host', pick('pk', 'idle', 'walk', 'run', 'attack', 'attack2', 'death'))
+    RIGS['frostarcher'] = ('host', pick('fa', 'idle', 'walk', 'run', 'shoot', 'attack2', 'death', attack='fa_shoot'))
+    RIGS['bannerman'] = ('host', pick('bn', 'idle', 'walk', 'run', 'attack', 'attack2', 'call', 'death'))
+    RIGS['houseservant'] = ('host', pick('hs', 'idle', 'walk', 'run', 'attack', 'attack2', 'throw', 'death'))
+    RIGS['royalguard'] = ('host', pick('rg', 'idle', 'walk', 'run', 'attack', 'attack2', 'bash', 'charge', 'death'))
+    RIGS['frostwitch'] = ('host', pick('fw', 'idle', 'walk', 'run', 'attack', 'attack2', 'cast', 'cast2', 'death'))
+    SHOPS['hound'] = late('hound_shop', 'foes_beasts'); POOLS['hound'] = late('hound_pool', 'foes3_beasts')
+    SHOPS['crow'] = late('crow_shop', 'foes_beasts'); POOLS['crow'] = late('crow_pool', 'foes_beasts')
+    SHOPS['heavy'] = late('heavy_shop', 'foes3_bigmoves'); POOLS['heavy'] = late('heavy_pool', 'foes3_bigmoves')
+    RIGS['icehound'] = ('hound', pick('hn', 'idle', 'walk', 'run', 'attack', 'attack2', 'howl', 'death'))
+    RIGS['snowcrow'] = ('crow', pick('cr', 'idle', 'walk', 'run', 'attack', 'death', attack2='cr_attack'))
+    RIGS['icegiant'] = ('heavy', pick('gi', 'idle', 'walk', 'run', 'attack', 'attack2', 'slam', 'throw', 'death'))
+    RIGS['guardcaptain'] = ('heavy', pick('gc', 'idle', 'walk', 'run', 'attack', 'attack2', 'sweep', 'slam', 'charge', 'roar', 'wake', 'death'))

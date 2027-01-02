@@ -2,6 +2,16 @@
  "game": "Crypt and Crown",
  "entries": [
   {
+   "id": "2027-01-02-bag-talents",
+   "date": "2027-01-02",
+   "title": "Talents up close, tidier bags",
+   "items": [
+    "Talents: new buttons to zoom in, zoom out and see everything. Two fingers work too, and phones start closer in",
+    "Dropping something from the bag no longer jumps back to the top, and the next thing in the bag is picked, ready to drop",
+    "The dead now always lie down where you can see it. Some fell on their backs in a way that looked as if they were still standing"
+   ]
+  },
+  {
    "id": "2027-01-01-act2",
    "date": "2027-01-01",
    "title": "Act two: Low Water",

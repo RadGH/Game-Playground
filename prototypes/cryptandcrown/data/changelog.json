@@ -2,6 +2,17 @@
  "game": "Crypt and Crown",
  "entries": [
   {
+   "id": "2027-01-02-book",
+   "date": "2027-01-02",
+   "title": "The book of finds",
+   "items": [
+    "A book of every legendary thing, in your journal: what it does, who has it and which ones you found. All your heroes fill the same book",
+    "It remembers things you sold or broke, and tells you when something new goes in",
+    "Fallen enemies lie on the ground now instead of sinking into it",
+    "Names by the fire are no longer cut off at the edge of a phone"
+   ]
+  },
+  {
    "id": "2027-01-02-dark",
    "date": "2027-01-02",
    "title": "More for Nightmare and Hell",

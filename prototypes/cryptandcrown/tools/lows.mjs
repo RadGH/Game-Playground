@@ -1,0 +1,4 @@
+// How deep every body lies in the ground when dead (metres; below 0 = in the ground): node tools/lows.mjs
+import { open, done } from './page.mjs';
+const p = await open('dev.html'); await p.waitForFunction(() => globalThis.devReady, null, { timeout: 90000 }); await p.evaluate(async () => { for (const s of ['fen', 'snow']) await dev.S.need(s)?.catch?.(() => {}); }); await p.waitForFunction(() => dev.S.fig.full, null, { timeout: 90000 });
+console.log(await p.evaluate(async () => { const { MONSTERS } = await import('./js/data/monsters.js'), F = dev.S.fig, out = []; for (const k of new Set(Object.entries(MONSTERS).map(([k, d]) => d.model ?? k))) if (F.list[k]?.rig?.clips.death) { const t = performance.now(), a = F.low(k, 'idle', 0), b = F.low(k, 'death', 99); out.push(`${k} idle ${a.toFixed(2)} dead ${b.toFixed(2)} (${(performance.now() - t).toFixed(1)} ms)`); } return out.join('\n'); })); await done();

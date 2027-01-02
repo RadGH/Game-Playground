@@ -6,9 +6,9 @@ export class Store {
   key(o) { return o.user ? 'u-' + String(o.user).replace(/[^A-Za-z0-9_-]/g, '') : 'g-' + createHash('sha256').update('cryptandcrown:' + o.token).digest('hex').slice(0, 40); }
   file(k) { return join(this.dir, k + '.json'); }
   get(k) { let a = this.open.get(k); if (!a) { a = { k, heroes: [], stash: Array(STASH).fill(null) }; const f = this.file(k); if (existsSync(f)) try { Object.assign(a, JSON.parse(readFileSync(f, 'utf8'))); } catch (e) { const bad = f + '.bad-' + Date.now(); renameSync(f, bad); this.log('unreadable hero file kept as', bad, e.message); } a.k = k; a.busy = new Set(); a.users = 0; this.open.set(k, a); } return a; }
-  save(a) { const t = this.file(a.k) + '.new'; writeFileSync(t, JSON.stringify({ heroes: a.heroes, stash: a.stash, saved: Date.now() })); renameSync(t, this.file(a.k)); a.dirty = false; }
+  save(a) { const t = this.file(a.k) + '.new'; writeFileSync(t, JSON.stringify({ heroes: a.heroes, stash: a.stash, finds: a.finds, saved: Date.now() })); renameSync(t, this.file(a.k)); a.dirty = false; }
   // Heroes made before signing in move over to the account
-  adopt(from, to) { const g = this.get(from), a = this.get(to); if (!g.heroes.length || g.busy.size) return 0; const n = Math.min(g.heroes.length, MAX - a.heroes.length), l = g.heroes.splice(0, n); a.heroes.push(...l); for (const it of g.stash) if (it) { const i = a.stash.indexOf(null); if (i < 0) break; a.stash[i] = it; } this.save(a); if (!g.heroes.length) { g.stash = Array(STASH).fill(null); if (existsSync(this.file(from))) unlinkSync(this.file(from)); } else this.save(g); return n; }
+  adopt(from, to) { const g = this.get(from), a = this.get(to); if (!g.heroes.length || g.busy.size) return 0; const n = Math.min(g.heroes.length, MAX - a.heroes.length), l = g.heroes.splice(0, n); a.heroes.push(...l); for (const it of g.stash) if (it) { const i = a.stash.indexOf(null); if (i < 0) break; a.stash[i] = it; } a.finds = { ...g.finds, ...a.finds }; this.save(a); if (!g.heroes.length) { g.stash = Array(STASH).fill(null); if (existsSync(this.file(from))) unlinkSync(this.file(from)); } else this.save(g); return n; }
   let(k) { const a = this.open.get(k); if (a && !a.users && !a.busy.size) { if (a.dirty) this.save(a); this.open.delete(k); } }
   all() { for (const a of this.open.values()) if (a.dirty || a.busy.size) this.save(a); }
 }

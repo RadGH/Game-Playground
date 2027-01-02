@@ -31,6 +31,11 @@ export class Party {
   found(p, v, z) { if (!p.rng.chance(v.d.boss ? .5 : .05)) return; const l = Object.keys(PATTERNS).filter(k => PATTERNS[k].find && !p.h.patterns.includes(k) && PATTERNS[k].lvl <= p.h.level + 3); if (l.length) z.lay({ x: v.x, y: v.y, it: { i: newId(), recipe: p.rng.pick(l), r: 'rare', l: 1 }, for: p.slot }); }
   used(u, t) { for (const p of this.players) { const s = this.quest(p); if (p.zone === u.p.zone) this.did(p, 'use:' + t.k); if (p.zone !== u.p.zone || !s || s.at !== 1 || s.q.done.use !== t.k) continue; const n = p.h.quests[s.q.id + ':n'] = s.n + 1; if (n >= s.q.done.n) this.stepDone(p, s); p.dirty = true; } }
   stepDone(p, s) { p.h.quests[s.q.id] = 2; p.dirty = true; p.zone?.emit('quest', p.u?.x ?? 0, p.u?.y ?? 0, { for: p.slot, id: s.q.id, at: 2 }); }
+  // the book of finds: every legendary thing anybody of this account ever held. Looks at what they have now; what is broken or sold later stays in the book
+  finds(p) {
+    const A = p.acc, F = A.finds ??= {}, all = !p.looked, got = []; p.looked = true; const see = it => { if (it?.lg && !F[it.lg]) { F[it.lg] = 1; got.push(it.lg); } };
+    for (const h of all && A.heroes || [p.h]) { h.bag.forEach(see); Object.values(h.gear).forEach(see); Object.values(h.merc?.gear ?? {}).forEach(see); } if (all) A.stash.forEach(see); if (got.length) { A.dirty = true; if (!all) for (const k of got) this.say(`New in your book of finds: ${LEGENDS[k].name}`, p); } return Object.keys(F);
+  }
   // what else people want: open once its step of the story was taken. [errand, 0 ask | 1 on it | 2 done, go and tell them]
   errands(p) { const h = p.h; return ERRANDS.filter(q => (h.quests[q.after] ?? 0) > 0 && (h.quests[q.id] ?? 0) < 3).map(q => [q, h.quests[q.id] ?? 0]); }
   reward(p, g) { p.h.gold += g.gold ?? 0; p.h.extra.skill += g.skill ?? 0; p.h.extra.web += g.web ?? 0; if (g.item) put(p.h, make(p.rng, { l: p.h.level, r: g.item, cls: p.h.cls, smart: 1 })); }

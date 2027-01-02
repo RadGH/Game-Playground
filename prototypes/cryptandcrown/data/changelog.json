@@ -2,6 +2,16 @@
  "game": "Crypt and Crown",
  "entries": [
   {
+   "id": "2027-01-01-upright",
+   "date": "2027-01-01",
+   "title": "Windows on phones held upright",
+   "items": [
+    "Fixed: on the Hero and Settings pages the lines lay on top of each other",
+    "The stash fits the screen, headings no longer wrap, and a description shows when you tap something, not before",
+    "Two fingers zoom the talent web"
+   ]
+  },
+  {
    "id": "2027-01-01-warlock",
    "date": "2027-01-01",
    "title": "The Warlock, and all ten heroes",

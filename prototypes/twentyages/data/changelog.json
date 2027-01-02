@@ -2,8 +2,19 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-01-three-roads",
+   "date": "2027-01-01",
+   "title": "Custom Games: Three Roads",
+   "items": [
+    "A new Custom Game: two sides of one to five heroes, a castle each, and soldiers marching down three roads by themselves",
+    "Bring down both towers of a road to open the enemy castle. Let your soldiers go first, towers hit hard",
+    "Fight camps in the wild for gold, and fell the Old Dragon to make your whole side stronger for a while",
+    "Return takes you home to heal. Springs by the middle road heal you, speed you up or add damage"
+   ]
+  },
+  {
    "id": "2027-01-02-last-stand",
-   "date": "2027-01-02",
+   "date": "2027-01-01",
    "title": "Custom Games: Last Stand",
    "items": [
     "A new Custom Game for one to six heroes together: stand round the king while waves come down four roads",
@@ -14,7 +25,7 @@
   },
   {
    "id": "2027-01-02-tower-duel",
-   "date": "2027-01-02",
+   "date": "2027-01-01",
    "title": "Custom Games: Tower Duel",
    "items": [
     "A new Custom Game for two to six players, each for themselves: build a maze of towers on your own field, and send creatures into the next player's",

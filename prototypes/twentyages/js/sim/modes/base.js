@@ -44,7 +44,7 @@ export class ModeWorld extends World {
   placeHero(p, safe) { const h = p.h, [x, y] = p.home, a = this.rnd() * 6.283, u = this.spawn(this.unitOf(h.cls), p.id, x + Math.cos(a) * 60, y + Math.sin(a) * 60, { hero: h.cls, level: h.level, safe: true, safeTill: this.time + Math.min(safe, 4) }); h.unit = u.id; h.back = 0; this.restat(u, true); u.hp = u.max; u.mana = u.maxMana; if (!p.bot) this.emit('herostart', { id: u.id, x: Math.round(u.x), y: Math.round(u.y) }, p.id); return u; }
   unitOf(cls) { return cls === 'cleric' ? 'hero-cleric' : cls; }
   waitOf(p) { return Math.min(40, 6 + p.h.level * .7); }
-  heroFell(u) { const p = this.players[u.own], s = this.waitOf(p); p.falls++; p.h.unit = 0; p.h.back = this.time + s; for (const o of this.list) if (o.own === p.id && o.servant && !o.dead) this.remove(o); this.emit('herofell', { name: p.name, own: p.id, lives: 99 }); if (!p.bot) this.tell(p.id, `You have fallen. You return in ${Math.round(s)} s`, 'warn'); this.after(s, 'heroBack', p.id); }
+  heroFell(u) { const p = this.players[u.own], s = this.waitOf(p); p.falls++; p.h.unit = 0; p.h.back = this.time + s; for (const o of this.list) if (o.own === p.id && o.servant && !o.dead) this.remove(o); this.emit('herofell', { name: p.name, own: p.id, lives: 99, told: this.fallTold(u) || undefined }); if (!p.bot) this.tell(p.id, `You have fallen. You return in ${Math.round(s)} s`, 'warn'); this.after(s, 'heroBack', p.id); }
   heroBack(id) { const p = this.players[id]; if (!p.out && !this.heroOf(p)) { this.placeHero(p, 4); } }
   heroOut() {} setCamp() { return 'Walk back to your own base to heal'; } questTick() {} dropRoll() {}
   goHome(p) { const u = this.heroOf(p), h = p.h; if (!u || !this.tal(h, 'portal')) return 'You have not learned that'; if ((h.cd.portal ?? 0) > this.time) return `Ready in ${Math.ceil(h.cd.portal - this.time)} s`; h.cd.portal = this.time + 120; this.give(u, null); this.jump(u, ...p.home); return ''; }
@@ -66,7 +66,7 @@ export class ModeWorld extends World {
   act() { return ''; }
   // ---- ways along the land ----
   // One field for each goal: how far every cell is from it. Made again only when something was built or fell
-  field(key) { const g = this.grid; if (g.now.dirty.size) g.refresh(); let F = FIELDS.get(this); if (!F) FIELDS.set(this, F = {}); const f = F[key]; if (f && f.v === g.now.version) return f.d; const d = flood(g, this.m.goals[key] ?? [], f?.d, this.onRoad?.(key)); F[key] = { v: g.now.version, d }; return d; }
+  field(key) { const g = this.grid; if (g.now.dirty.size) g.refresh(); let F = FIELDS.get(this); if (!F) FIELDS.set(this, F = {}); const f = F[key]; if (f && (f.v === g.now.version || this.calmWays && F.tick === this.tickN)) return f.d; F.tick = this.tickN; const d = flood(g, this.m.goals[key] ?? [], f?.d, this.onRoad?.(key)); F[key] = { v: g.now.version, d }; return d; }
   farFrom(key, x, y) { return this.field(key)[this.grid.at(x, y)] * 3.2; }   // in map units; over 1e6: no way
   flow(u, key, near = 60) { // one step along; true when there
     const g = this.grid, D = this.field(key), road = this.onRoad?.(key), sees = (a, b) => g.clear(g.now, a, b) && (!road || along(g, D, a, b)); let c = g.at(u.x, u.y); if (D[c] * 3.2 <= near) { u.vx = u.vy = 0; return true; }
@@ -84,7 +84,9 @@ export class ModeWorld extends World {
   attackTo(u, key) { const [x, y] = this.m.goals[key][0]; this.give(u, { t: 'attack-move', x, y, f: key, near: 90 }); }
   // ---- time ----
   economyTick() {} eventsTick() {} goalsTick() {} helpTick() {} wagonWatch() {} seaTick() {} placesTick() {} wildlifeTick() {} powersTick() {}
-  enemyTick() { if (this.over) return; if (this.tickN % 10 === 0) { if (this.anyHero) this.rest(); for (const p of this.folk) { if (p.h?.tp) { p.gold += p.h.tp; p.h.tp = 0; } if (p.auto && p.h && this.tickN % 20 === 0) study(this, p); } } this.rules(); if (this.over) return; for (const p of this.folk) if (p.bot && !p.out && (this.tickN + p.id * 3) % BOT[p.bot].every === 0) { this.think(p); if (p.h && !(p.dodge > this.time)) brain(this, p, BOT[p.bot]); } }
+  enemyTick() { if (this.over) return; if (this.tickN % 10 === 0) { if (this.anyHero) this.rest(); for (const p of this.folk) { if (p.h?.tp) { p.gold += p.h.tp; p.h.tp = 0; } if (p.auto && p.h && this.tickN % 20 === 0) study(this, p); } } this.rules(); if (this.over) return; for (const p of this.folk) if (p.bot && !p.out && (this.tickN + p.id * 3) % BOT[p.bot].every === 0) { this.think(p); if (p.h && !(p.dodge > this.time)) brain(this, p, this.howOf(p)); } }
+  fallTold() { return false; }   // true: the game itself says who felled whom
+  howOf(p) { return BOT[p.bot]; }
   rules() {} think() {}
   storyTick() { if (this.tickN % 150 && this.tickN !== 10) return; this.tale ??= { gap: 15, rows: [] }; const T = this.tale; T.rows.push(this.players.map(p => p.active && p.id < 12 ? [Math.round(p.got), p.h?.level ?? 0, p.kills, Math.round(p.dealt)] : null)); if (T.rows.length >= 240) { T.rows = T.rows.filter((_, i) => i % 2); T.gap *= 2; } }
   ending() { const l = this.folk; return { mode: this.game.id, gap: this.tale?.gap ?? 15, rows: (this.tale?.rows ?? []).map(r => l.map(p => r[p.id])), who: l.map(p => ({ id: p.id, name: p.name, team: p.team, bot: !!p.bot, hero: p.h?.cls, lv: p.h?.level, out: !!p.out, kills: p.kills, falls: p.falls, got: Math.round(p.got), dealt: Math.round(p.dealt), ...this.tallyOf(p) })), lost: this.m.lost, ...this.summary() }; }

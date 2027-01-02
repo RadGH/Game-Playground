@@ -2,6 +2,17 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-01-party-games",
+   "date": "2027-01-01",
+   "title": "Custom Games: Party Games",
+   "items": [
+    "A new Custom Game for two to twelve, everybody alone: eight quick games, one rule each, shown before it starts",
+    "Dodge falling stones, hand on a hot bomb, grab gold, hold the circle, keep off the breaking floor, run between rolling rocks, find the right colour, and stay clear of the wolves",
+    "Two moves: Dash leaps forward, Push throws everybody near you back",
+    "The first four of each game get points. The same points at the end? One more game decides"
+   ]
+  },
+  {
    "id": "2027-01-01-hide-and-seek",
    "date": "2027-01-01",
    "title": "Custom Games: Hide and Seek",

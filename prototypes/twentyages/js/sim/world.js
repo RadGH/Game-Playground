@@ -16,13 +16,14 @@ const PAIRS = [], FINDS = 50;                                                // 
 export class World {
   constructor({ map, units, heroes, players, difficulty = 2, seed = 1, options = {} }) {
     if (heroes) useHeroData(heroes);
-    this.rule = rulesOf(options); this.D = tuneUnits(units, this.rule); this.map = map; this.grid = new Grid(map); this.time = 0; this.tickN = 0; this.seed = seed >>> 0 || 1; this.nextId = 1; this.units = new Map(); this.list = []; this.hw = boxes(map); this.hash = emptyBoxes(map); this.shots = []; this.events = []; this.later = [];
+    this.options = options; this.rule = this.ruleFrom(options); this.D = this.unitsFrom(units); this.map = map; this.grid = new Grid(map); this.time = 0; this.tickN = 0; this.seed = seed >>> 0 || 1; this.nextId = 1; this.units = new Map(); this.list = []; this.hw = boxes(map); this.hash = emptyBoxes(map); this.shots = []; this.events = []; this.later = [];
     this.diff = R.DIFFICULTY[difficulty]; this.difficulty = difficulty; this.options = options; this.over = null; this.grace = options.grace ?? Math.max(.1, this.rule.peace * 60);
     this.trees = map.trees.map((t, i) => ({ i, x: t[0], y: t[1] })); this.treeBox = new Map(); for (const t of this.trees) { const k = (Math.floor((t.x - map.origin[0]) / 512)) + ',' + (Math.floor((t.y - map.origin[1]) / 512)); (this.treeBox.get(k) ?? this.treeBox.set(k, []).get(k)).push(t); }
     this.players = Array.from({ length: 16 }, (_, i) => ({ id: i, active: false, computer: i >= 12 })); this.ally = Array.from({ length: 16 }, (_, a) => Array.from({ length: 16 }, (_, b) => a === b || (ENEMY.has(a) && ENEMY.has(b)) || (!options.pvp && a < 12 && b < 12)));
     for (const p of players) this.join(p);
     this.setupEnemy();
   }
+  ruleFrom(options) { return rulesOf(options); } unitsFrom(units) { return tuneUnits(units, this.rule); }   // a custom game has its own (js/sim/modes)
   // same seed, same match
   rnd() { let t = this.seed = (this.seed + 0x6D2B79F5) >>> 0; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
   int(a, b) { return a + Math.floor(this.rnd() * (b - a + 1)); }

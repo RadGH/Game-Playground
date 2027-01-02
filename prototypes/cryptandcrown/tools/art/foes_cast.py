@@ -40,3 +40,7 @@ foe('sister', 'sister', 'foes_town', 'sister', 1.9, 4)
 foe('folk1', 'folk1', 'foes_town', 'folk1', 1.9, 4)
 foe('folk2', 'folk2', 'foes_town', 'folk2', 1.9, 4)
 foe('child', 'child', 'foes_town', 'child', 1.2, 4)
+# act 2, the Drowned Fen
+foe('drowned', 'drowned', 'foes_fen', 'drowned', 1.9, 7)
+foe('drowned-b', 'drowned', 'foes_fen', 'drowned_b', 1.85, 7)
+foe('drowned-c', 'drowned', 'foes_fen', 'drowned_c', 1.95, 7)

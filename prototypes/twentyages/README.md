@@ -1,8 +1,8 @@
 # Twenty Ages
 
-- **Status:** live (2026-12-31; expansion 2027-01-01). Empire and hero, Classic and Enhanced editions, random lands, rooms with watching, the sea, places and lairs, talents and companions, events, weather, formations, signals, achievements, and The Long March: a campaign of seven linked lands, alone or with friends.
+- **Status:** live (2026-12-31; expansion 2027-01-01). Empire and hero, Classic and Enhanced editions, random lands, rooms with watching, the sea, places and lairs, talents and companions, events, weather, formations, signals, achievements, and The Long March: a campaign of seven linked lands, alone or with friends. **Custom Games** (short matches with their own rules): Barracks War.
 - **Play:** https://games.radgh.com/twentyages/ (`prototypes/twentyages/` on the dev server); rooms need `node server/main.mjs` (port 8760, `--cert <folder>` adds https on 8761).
-- **Next:** steps and rulings in `D:\playground\agent\heroes-remaster-checklist.md`. Publish with `tools/go-live.sh twentyages` only while nobody plays (room server on 8762).
+- **Next:** more Custom Games, ship battles first (`D:\playground\agent\twentyages-custom-games-checklist.md`); steps and rulings in `D:\playground\agent\heroes-remaster-checklist.md`. Publish with `tools/go-live.sh twentyages` only while nobody plays (room server on 8762).
 - **After any change in `js/sim`:** run one full bot match before publishing (`node tools/bots.mjs 1 1 2 45 3 1`, about a minute). The unit tests missed a crash on 2027-01-01 that only showed ten minutes into a match (a new field on soldiers reused a name the Emperor's guards already used). Before adding a field to a unit, search `js/sim` for that name.
 - **Parked:** more hand-made maps (add to `js/sim/maps.js` + `data/maps/<id>.json`); controller.
 
@@ -22,6 +22,18 @@ A real-time strategy game for 1-12 players: lead an empire through twenty ages, 
 | `tools/` | `shots.mjs [room hero empire]` plays in a browser and saves pictures, `bots.mjs` lets computer players run a match, `soak.mjs <number>` throws random orders and every event at one, `icons.py`, `art/` (Blender, brief in `docs/ART.md`) |
 
 `npm install` here fetches only `ws` for the server. Tests: `node --test tests/*.test.mjs`.
+
+## Custom Games
+One registry row, one rules class, one page module for each game; the core only has small hooks (`World.ruleFrom / unitsFrom`, `makeWorld`, `me.mode` and `all.mode` in frames, `room.game`).
+| Where | What |
+|---|---|
+| `js/sim/modes/games.js` | `GAMES` (name, pitch, options, sides, stats), cleaning a setup, filling sides with computer players, `stat()` (units on one plain scale), hero gear prices |
+| `js/sim/modes/base.js` | `ModeWorld`: teams, gold, hero who returns after a wait, catch-up pay, flow fields for crowds, who won, what the page is told; `bot.js` plays any hero; `paint.js` paints a land from shapes; `make.js` picks the class |
+| `js/sim/modes/<id>.js`, `<id>-data.js` | the rules (`begin`, `rules`, `act`, `think`, `view`, `modeAll`) and the numbers + land |
+| `js/play/modes/` | `front-modes` (list, setup, room), `mode-hud` (gold, sides, shop at the edge / sheet on phones, help, scores), `mode-end`, `look`, and a page module for each game listed in `pages.js` |
+
+A new game: data + rules + page module, a row in `GAMES`, `KIND` (make.js) and `PAGES`, a picture `assets/modes/<id>.webp` (from `tools/mode-shots.mjs <id> card=1`). `tests/modes.test.mjs` then plays it to the end and through a save.
+Tools: `tools/mode-bots.mjs <id> <games> [option=value] [heroes=1] [quiet=1]` (balance), `tools/mode-shots.mjs <id>` (every screen, desktop + phone), `tools/mode-online.mjs <id>` (two browsers in a room).
 
 ## Editions and settings
 A match has an edition (`classic` = the original, locked by `tests/options.test.mjs`; `enhanced` = default, may differ ONLY in the Helpers group), a map, and knobs on top (`KNOBS` in `js/sim/options.js`: one row per setting gives the setup screen, the server's check, saves and `world.rule`). Comfort features (sizes, buttons, groups) go to both. Game changers are off in both (owner 2026-12-31: armies must be able to send reinforcements, so wild monsters meet armies only when asked). Matches saved without an edition are Classic.

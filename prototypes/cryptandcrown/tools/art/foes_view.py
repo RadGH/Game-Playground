@@ -5,13 +5,20 @@
   python tools/art/foes_view.py face id...            head close up
   python tools/art/foes_view.py far id...             as small as in the game (70 px) and twice that
   python tools/art/foes_view.py line id...            side by side, true sizes
-options: out=name.png  px=number  night=1
+options: out=name.png  px=number  night=1  n=frames of a move  ground=water|mud|boards (or a colour: #405050)
 """
 import json, os, sys
 import numpy as np
 import studio as T, foes_pack as P
 OUT = P.OUT; _r = {}; _t0 = T.texture
-T.texture = lambda path=None: _t0(path or os.path.join(OUT, 'foes-atlas.png'))
+def texture(path=None):
+    """The camera wants a square picture: ours is stretched sideways, which changes nothing in the places 0..1."""
+    import tempfile; from PIL import Image
+    f = os.path.join(OUT, 'foes-atlas.png'); g = os.path.join(tempfile.gettempdir(), f'foes-square-{int(os.path.getmtime(f))}.png')
+    if not os.path.exists(g): im = Image.open(f); Image.merge('RGBA', [b.resize((im.size[1],) * 2, Image.BILINEAR) for b in im.split()]).save(g, compress_level=1)
+    return _t0(g)
+T.texture = texture; _s0 = T.shoot; GROUND = {}
+T.shoot = lambda *a, **k: _s0(*a, **{**GROUND, **k})
 def rig(name):
     f = os.path.join(OUT, 'foes-rigs.json')
     if not _r: _r.update(j=json.load(open(f)), d=np.fromfile(os.path.join(OUT, 'foes-rigs.bin'), '<f4'))
@@ -24,12 +31,12 @@ def mesh(id):
 def cell(id, clip='idle', frame=0, turn=-30, norm=None, **k):
     m = MAN[id]; s = m['scale'] if norm is None else norm / m['height'] * m['scale']; return dict(meshes=[mesh(id)], clip=clip, frame=frame, turn=turn, rig=m['rig'], scale=s, **k)
 def main(a):
-    o = dict(x.split('=') for x in a if '=' in x); a = [x for x in a if '=' not in x]; kind, ids = a[0], a[1:]; night = bool(o.get('night')); w = float(o.get('w', 1.7))
+    o = dict(x.split('=') for x in a if '=' in x); a = [x for x in a if '=' not in x]; kind, ids = a[0], a[1:]; night = bool(o.get('night')); GROUND.update(dict(ground=dict(water='#2c4040', mud='#8f8c78', boards='#77746c').get(o['ground'], o['ground'])) if 'ground' in o else {}); w = float(o.get('w', 1.7))
     if kind == 'turn': print(T.shoot([cell(i, turn=t, norm=2., label=f"{i} {MAN[i]['tris']}" if t == 0 else None) for i in ids for t in (0, -35, 90, 180)], o.get('out', '_foes_turn.png'), 8 if len(ids) > 1 else 4, (w, 2.5), float(o.get('px', 145)), pitch=12, night=night, lift=1.05))
     if kind == 'move':
         i = ids[0]; r = rig(MAN[i]['rig'])[0]; cs = []
         for c in ids[1:] or r['clips']:
-            e = r['clips'][c]; n = 6; fr = [round(k * (e['frames'] - (0 if e['loop'] else 1)) / (n if e['loop'] else n - 1)) for k in range(n)]
+            e = r['clips'][c]; n = int(o.get('n', 6)); fr = [round(k * (e['frames'] - (0 if e['loop'] else 1)) / (n if e['loop'] else n - 1)) for k in range(n)]
             if e['hit'] > 0: fr[min(range(1, n - 1), key=lambda q: abs(fr[q] - e['hit']))] = e['hit']
             cs += [cell(i, c, min(f, e['frames'] - 1), float(o.get('turn', -40)), norm=2., label=f'{c} {f}' + (' HIT' if f == e['hit'] else '')) for f in fr]
         print(T.shoot(cs, o.get('out', '_foes_move.png'), 12, (float(o.get('w', 1.9)), 2.5), float(o.get('px', 84)), pitch=18, lift=1.0, night=night, font=12))

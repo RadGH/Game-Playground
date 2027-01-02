@@ -8,6 +8,12 @@ import numpy as np
 import form
 HERE = os.path.dirname(os.path.abspath(__file__))
 form._L.clear(); form._L.update(json.load(open(os.path.join(HERE, 'foes-layout.json'))))
+def _uvat(s, mat, u, v):
+    """Form.uvat for a picture that is taller than wide."""
+    L = form.lay(); z, h = L['size'], L.get('high', L['size'])
+    if mat in L['strips']: k = L['strips'][mat]; return (u / k['len'], 1 - (k['y'] + 1 + (k['h'] - 2) * (1 - v)) / h)
+    k = L['cells'][mat]; return ((k['x'] + .75 + (k['w'] - 1.5) * u) / z, 1 - (k['y'] + .75 + (k['h'] - 1.5) * (1 - v)) / h)
+form.Form.uvat = _uvat
 import foes_atlas                                                    # puts our faces into faces.FACES
 import champion as _R0
 NAMES = ['champion', 'body', 'wear', 'arms_kit', 'hair', 'cast', 'gear_sets', 'weapons', 'others']

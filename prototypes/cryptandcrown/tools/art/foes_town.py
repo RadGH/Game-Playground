@@ -257,7 +257,7 @@ def folk2(S):
 def _swap(m, a, b, k):
     """Paint a finished shape with another picture (and colour k)."""
     from form import lay
-    L = lay()['cells']; z = lay()['size']; A, B_ = L[a], L[b]; m.uv = [[(u + (B_['x'] - A['x']) / z, v - (B_['y'] - A['y']) / z) if A['x'] / z <= u <= (A['x'] + A['w']) / z and 1 - (A['y'] + A['h']) / z <= v <= 1 - A['y'] / z else (u, v) for u, v in f] for f in m.uv]; m.c = [np.array(k) * np.clip(c, .6, 1) if np.allclose(np.ptp(c), 0, atol=1e-3) else c for c in m.c]; return m
+    L = lay()['cells']; z = lay()['size']; h = lay().get('high', z); A, B_ = L[a], L[b]; m.uv = [[(u + (B_['x'] - A['x']) / z, v - (B_['y'] - A['y']) / h) if A['x'] / z <= u <= (A['x'] + A['w']) / z and 1 - (A['y'] + A['h']) / h <= v <= 1 - A['y'] / h else (u, v) for u, v in f] for f in m.uv]; m.c = [np.array(k) * np.clip(c, .6, 1) if np.allclose(np.ptp(c), 0, atol=1e-3) else c for c in m.c]; return m
 def child(S):
     """Six years old and afraid of nothing: a big scarf and a wooden sword."""
     W, R = S.W, S.R; b = 'kid'; gn = '#4a5c40'; o = [PE.head(S, 'child', b, 960), PE.hands(S, 'child', b, 360)] + PE.shirt(S, b, 'wool', gn, .016, sleeves=(0, 1.80), soff=(.018, .030), tris=(260, 260), cuff=('hem', .09, '#c9a25a')) + [PE.skirt(S, b, 'wool', gn, .72, (.215, .195), k=7, amp=.12, off=.020, tris=280, na=20, nt=4, trim='hem', tcol='#c9a25a', tw=.06), PE.belt(S, b, '#4a2f20', 1.05, .05, .050, 'copper', tris=140), PE.trousers(S, b, 'wool', '#6a5340', .22, .012, 170), PE.shoes(S, b, '#5a3b26', .26, 230)]

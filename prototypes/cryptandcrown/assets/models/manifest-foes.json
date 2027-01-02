@@ -40,5 +40,8 @@
 "sister": {"pack": "foes", "node": "sister", "rig": "sister", "tris": 4129, "height": 1.9, "scale": 0.9515},
 "folk1": {"pack": "foes", "node": "folk1", "rig": "folk1", "tris": 3765, "height": 1.9, "scale": 0.9428},
 "folk2": {"pack": "foes", "node": "folk2", "rig": "folk2", "tris": 4087, "height": 1.9, "scale": 0.9651},
-"child": {"pack": "foes", "node": "child", "rig": "child", "tris": 3705, "height": 1.2, "scale": 0.5887}
+"child": {"pack": "foes", "node": "child", "rig": "child", "tris": 3705, "height": 1.2, "scale": 0.5887},
+"drowned": {"pack": "foes", "node": "drowned", "rig": "drowned", "tris": 4262, "height": 1.9, "scale": 1.0697},
+"drowned-b": {"pack": "foes", "node": "drowned-b", "rig": "drowned", "tris": 4568, "height": 1.85, "scale": 1.0375},
+"drowned-c": {"pack": "foes", "node": "drowned-c", "rig": "drowned", "tris": 4416, "height": 1.95, "scale": 1.0772}
 }

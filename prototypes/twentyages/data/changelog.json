@@ -2,6 +2,19 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-01-custom-games",
+   "date": "2027-01-01",
+   "title": "Custom Games: Barracks War",
+   "items": [
+    "New on the main menu: Custom Games, short matches with their own rules. Alone with computer players, or with friends by link or code",
+    "The first one is Barracks War. Free soldiers pour out of your barracks, every kill pays gold, and you win by breaking the enemy castle",
+    "Two, three or four sides with one to three players each. Pick one of seven heroes, and choose what your soldiers do: attack, follow you or guard home",
+    "Eight kinds of soldiers, four barracks levels, upgrades for blades, mail and drill, gear and potions for your hero",
+    "Hold the War Shrine in the middle for extra gold, and fight the trolls and young dragons beside the road",
+    "Computer players come in easy, normal and hard. At the end: a table of who did what, and one press to play again"
+   ]
+  },
+  {
    "id": "2027-01-01-gather-line",
    "date": "2027-01-01",
    "title": "Gather line fix",

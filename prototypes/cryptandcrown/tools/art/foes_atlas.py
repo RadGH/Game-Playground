@@ -1,4 +1,4 @@
-"""Paints assets/models/foes-atlas.png (2048 x 2048, alpha = glow) and foes-layout.json for the monsters, hired help and townspeople.
+"""Paints assets/models/foes-atlas.png (2048 x 3072, alpha = glow) and foes-layout.json for the monsters, hired help and townspeople.
 
   python tools/art/foes_atlas.py [names of tiles to repaint]
 
@@ -32,9 +32,10 @@ WHO = {
  'folk2':    dict(lipa=.55, jaw=.94, chin=.95, brow=.65, nose=.98, nosew=1.15, lips=1.15, smile=.5, eye=1.05, full=.7, age=.25, skin='#9c6442', blush='#a83f2e', lip='#8d3f36', browc='#1c110c', browt=1.05, browa=.15, iris='eye-hazel', liner=.6),
  'child':    dict(lipa=.5, jaw=.86, chin=.70, brow=.3, nose=.66, nosew=1.05, lips=.95, mouthw=.85, smile=.85, eye=1.34, slant=.04, full=1.1, cheek=.8, skin='#e2b08c', blush='#dc6a50', lip='#b8584a', browc='#8a5a2c', browt=.9, browa=.05, iris='eye-green', freckles=1, liner=.35, long=.95, wide=1.02),
 }
-FACES = {k: dict(faces.D, **v, tile=k) for k, v in WHO.items()}
+import foes_fen_atlas as FEN
+FACES = {k: dict(faces.D, **v, tile=k) for k, v in {**WHO, **FEN.WHO}.items()}
 faces.FACES.update(FACES)
-FACE = list(WHO)
+FACE = list(WHO); HIGH = 3072                                         # act 1 fills the first 2048 rows; act 2 (foes_fen_atlas.py) has the 1024 below: faces from the left, then materials, 8 to a row
 ROW64 = ['eye-amber', 'eye-brown', 'eye-grey', 'eye-green', 'eye-blue', 'eye-hazel', 'eye-dark', 'eye-red', 'void', 'glow', 'gem', 'flat', 'eye-dead', 'flame', 'ice', 'soot']
 ROW128 = ['d-sun', 'd-skull', 'd-moon', 'd-leaf', 'd-runes', 'd-crest', 'dot-blue', 'dot-green', 'dot-warm', 'cork', 'glass', 'shade', 'd-bell', 'd-anvil', 'd-key', 'd-tower']
 CELLS = ['skin', 'wool', 'linen', 'silk', 'velvet', 'quilt', 'leather', 'worn', 'rags', 'mail', 'scales', 'steel', 'gold', 'copper', 'wood', 'bone', 'fur', 'hair', 'feather', 'pages', 'brocade',
@@ -48,7 +49,9 @@ def layout():
     for i, e in enumerate(ROW64): c[e] = dict(x=i * 64, y=512, w=64, h=64)
     for i, e in enumerate(ROW128): c[e] = dict(x=i * 128, y=576, w=128, h=128)
     for i, e in enumerate(CELLS): c[e] = dict(x=(i % 8) * 256 + PADW, y=704 + (i // 8) * 256 + PADW, w=256 - 2 * PADW, h=256 - 2 * PADW)
-    return dict(size=SIZE, cells=c, strips={n: dict(y=1728 + i * 40, h=40, len=1.6) for i, n in enumerate(STRIPS)})
+    for i, n in enumerate(FEN.WHO): c['face-' + n] = dict(x=(i % 8) * 256, y=2048 + (i // 8) * 256, w=256, h=256)
+    for i, n in enumerate(FEN.CELLS, 16): c[n] = dict(x=(i % 8) * 256 + PADW, y=2048 + (i // 8) * 256 + PADW, w=256 - 2 * PADW, h=256 - 2 * PADW)
+    return dict(size=SIZE, high=HIGH, cells=c, strips={n: dict(y=1728 + i * 40, h=40, len=1.6) for i, n in enumerate(STRIPS)})
 
 # ---------------------------------------------------------------- new materials
 def c_rust():
@@ -109,7 +112,7 @@ def c_cracks():
 def c_rustmail(): im = A.c_mail(); k = np.clip((fbm(N, N, 4, 4, 421) - .44) / .14, 0, 1)[..., None]; g = im.mean(2, keepdims=True) / 150; return im * (1 - k * .75) + hexc('#8a5636') * g * k * .75
 def c_hide():
     im = ramp(.45 + 1.0 * (fbm(N, N, 4, 4, 431) - .5), ['#6e6460', '#968b84', '#bbb0a6', '#dcd2c6']); im = strokes(im, 3200, 30, 6, lambda x, y: 82 + 22 * math.sin(x / 50), .16, 432, 170); return strokes(im, 1800, 22, 3, lambda x, y: 86 + 24 * math.sin(x / 50), .24, 433, 170)
-NEW = dict(rust=c_rust, grave=c_grave, wax=c_wax, belly=c_belly, deadskin=c_deadskin, oldbone=c_oldbone, bronze=c_bronze, cracks=c_cracks, rustmail=c_rustmail, hide=c_hide); NEW['shade-cloth'] = c_shade_cloth
+NEW = dict(rust=c_rust, grave=c_grave, wax=c_wax, belly=c_belly, deadskin=c_deadskin, oldbone=c_oldbone, bronze=c_bronze, cracks=c_cracks, rustmail=c_rustmail, hide=c_hide); NEW['shade-cloth'] = c_shade_cloth; NEW.update(FEN.NEW)
 
 def own(name):
     """Small pictures that only the foes use."""
@@ -138,14 +141,14 @@ def tile(name):
     return A.tile(name)
 def one(name): os.makedirs(CACHE, exist_ok=True); np.save(os.path.join(CACHE, name + '.npy'), tile(name)); return name
 def main(names):
-    L = layout(); al = ['face-' + h for h in FACE] + ROW64 + ROW128 + CELLS + STRIPS; todo = [n for n in al if not names or n in names or any(n.startswith(q + '-') for q in names) or not os.path.exists(os.path.join(CACHE, n + '.npy'))]
+    L = layout(); al = ['face-' + h for h in [*FACE, *FEN.WHO]] + ROW64 + ROW128 + CELLS + FEN.CELLS + STRIPS; todo = [n for n in al if not names or n in names or any(n.startswith(q + '-') for q in names) or not os.path.exists(os.path.join(CACHE, n + '.npy'))]
     from multiprocessing import Pool
     with Pool(8) as p: list(p.imap_unordered(one, todo))
-    im = np.zeros((SIZE, SIZE, 4), 'uint8')
+    im = np.zeros((HIGH, SIZE, 4), 'uint8')
     for n in al:
         t = np.load(os.path.join(CACHE, n + '.npy'))
         if n in STRIPS: y = L['strips'][n]['y']; im[y:y + 40] = t
-        else: c = L['cells'][n]; p = PADW if n in CELLS else 0; im[c['y'] - p:c['y'] - p + t.shape[0], c['x'] - p:c['x'] - p + t.shape[1]] = t
+        else: c = L['cells'][n]; p = PADW if n in CELLS or n in FEN.CELLS else 0; im[c['y'] - p:c['y'] - p + t.shape[0], c['x'] - p:c['x'] - p + t.shape[1]] = t
         m = t.reshape(-1, 4)[:, :3] / 255.; (L['strips'] if n in STRIPS else L['cells'])[n]['avg'] = [round(float(v), 4) for v in np.where(m <= .04045, m / 12.92, ((m + .055) / 1.055) ** 2.4).mean(0)]
     for kind, d in ALIAS.items():
         for a, b in d.items(): L[kind][a] = L[kind][b]

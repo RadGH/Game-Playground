@@ -19,10 +19,13 @@ def build(id):
         ps.append(a); info.append(f"{m.name} {n0}>{len(a['t'])}")
     o = 0; T_ = []
     for a in ps: T_.append(a['t'] + o); o += len(a['p'])
-    al = {k: np.concatenate([a[k] for a in ps]) for k in ('p', 'n', 'uv', 'c', 'w')}; al['t'] = np.concatenate(T_); os.makedirs(CACHE, exist_ok=True); np.savez(os.path.join(CACHE, id + '.npz'), **al)
+    al = {k: np.concatenate([a[k] for a in ps]) for k in ('p', 'n', 'uv', 'c', 'w')}; al['t'] = np.concatenate(T_); os.makedirs(CACHE, exist_ok=True); np.savez(os.path.join(CACHE, id + '.npz'), high=high(), **al)
     return f"{id}: {len(al['t'])} triangles, {len(al['p'])} points, {time.time() - t:.0f} s ({', '.join(info)})"
 HELD = {'sword', 'bow', 'shield', 'mace', 'shovel', 'staff', 'hammer', 'book', 'lamp', 'cane', 'bell', 'chain'}
-def load(id): return dict(np.load(os.path.join(CACHE, id + '.npz')))
+def high(): import foes_atlas; return foes_atlas.HIGH
+def load(id):
+    """A finished body. Its picture places are moved when it was built for a picture of another height (act 1: 2048 rows)."""
+    a = dict(np.load(os.path.join(CACHE, id + '.npz'))); h = int(a.pop('high', 2048)); a['uv'][:, 1] = 1 - (1 - a['uv'][:, 1]) * (h / high()); return a
 def top(id, me):
     """How tall it stands in its first idle frame, head included, without weapons held high."""
     import foes_cast, foes_rigs as G

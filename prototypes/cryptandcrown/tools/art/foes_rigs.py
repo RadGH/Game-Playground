@@ -26,14 +26,14 @@ BONEB = dict(TR=dict(bone=[(.84, .150, .080, .090), (.92, .160, .088, .098), (1.
 
 class Pool:
     def __init__(s, name, S, extras=()):
-        s.name, s.S, s.clips = name, S, {}; s.extras = dict(extras); s.bones = list(S.R.BONES) + list(s.extras) if hasattr(S.R, 'BONES') else list(s.extras); S.X = {b: i for i, b in enumerate(s.bones)}
+        s.name, s.S, s.clips, s.poses = name, S, {}, {}; s.extras = dict(extras); s.bones = list(S.R.BONES) + list(s.extras) if hasattr(S.R, 'BONES') else list(s.extras); S.X = {b: i for i, b in enumerate(s.bones)}
     def pose(s, p, f=0):
         W = s.S.R.pose(p)
         for b, fn in s.extras.items(): W[b] = fn(W, p, f)
         return W
     def add(s, name, poses, hit=-1, loop=False, stride=None, src=None, back=None, after=None):
         """poses -> matrices, with swinging cloth. after(Ws) may change them last."""
-        Ws = [s.pose(p, f) for f, p in enumerate(poses)]; s.S.R.cloth(Ws, loop, (not loop) if back is None else back)
+        s.poses[name] = poses; Ws = [s.pose(p, f) for f, p in enumerate(poses)]; s.S.R.cloth(Ws, loop, (not loop) if back is None else back)
         if after: Ws = after(Ws) or Ws
         s.put(name, Ws, hit, loop, stride, src); return Ws
     def put(s, name, Ws, hit=-1, loop=False, stride=None, src=None):
@@ -102,7 +102,7 @@ def cl(P, clip, f=0): return {b: P.clips[clip][1][f][i].astype(float) for i, b i
 
 # ================================================================ the dead with skin on
 def dead_pool():
-    S = shop('man'); R = S.R; P = Pool('dead', S); play = R.play; G = R.READY
+    import foes_fen; S = foes_fen.shop_man(); R = S.R; P = Pool('dead', S); play = R.play; G = R.READY
     w = more(G, root=[0, .0, -.075, 10, 5, -6], sp=[9, 3, -2], ch=[12, 4, -3], hd=[-8, 17, 10], hR=[-.33, -.44, 1.08, .15, -.95, -.25, 0], hL=[.30, -.50, 1.24, -.1, -1, -.10, 0], eR=[-1, .5, -.1], eL=[1, .4, .1], g=[.75, .8], w=[-38, -44], fR=[-.17, .06, 0, 0, -34], fL=[.16, -.18, 0, 0, 22])
     def drift(p, t, c, s): p['hd'][1] += 6 * sin(2 * pi * t); p['hL'][2] += .05 * sin(2 * pi * t + 1); p['hR'][2] += .04 * sin(2 * pi * t + 2.2); p['root'][4] += 2 * s
     P.add('wr_idle', breathe(72, w, 1.3, 2.4, 6, drift), loop=True)
@@ -245,15 +245,15 @@ def war_pool():
         for i, nm in enumerate(('cape1', 'cape2', 'cape3')): M0 = H['chest'] @ W0i['chest'] @ W0[nm]; A = R.CAPE[i]; rot = np.stack([V(1, 0, 0), V(0, 0, .12), V(0, -.8, .0)], 1); tgt = V(z[0], .0 + .30 * i, .24 - .09 * i); W[nm] = M0 * (1 - k) + R.M4(rot, tgt - rot @ A) * k
         Ws.append(W)
     P.put('wa_death', Ws); return P
-SHOPS = dict(big=big_shop, warden=war_shop, dead=lambda: shop('man'), bones=lambda: shop('bone', builds=BONEB))
-POOLS = dict(big=big_pool, warden=war_pool, bones=bones_pool, dead=dead_pool)
+def late(fn, mod='foes_moves'):
+    def go_(): import importlib; return getattr(importlib.import_module(mod), fn)()
+    return go_
+SHOPS = dict(big=big_shop, warden=war_shop, dead=late('shop_man', 'foes_fen'), bones=lambda: shop('bone', builds=BONEB))
+POOLS = dict(big=big_pool, warden=war_pool, bones=bones_pool, dead=late('fen_pool', 'foes_fen_moves'))
 import foes_beasts as BE
 SHOPS.update(rat=BE.rat_shop, hound=BE.hound_shop, crow=BE.crow_shop, bear=BE.bear_shop); POOLS.update(rat=BE.rat_pool, hound=BE.hound_pool, crow=BE.crow_pool, bear=BE.bear_pool)
 import foes_machines as MA
 SHOPS.update(turret=MA.turret_shop, cannon=MA.cannon_shop, coil=MA.coil_shop); POOLS.update(turret=MA.turret_pool, cannon=MA.cannon_pool, coil=MA.coil_pool)
-def late(fn, mod='foes_moves'):
-    def go_(): import importlib; return getattr(importlib.import_module(mod), fn)()
-    return go_
 SHOPS.update(robes=lambda: shop('bone', builds=BONEB), shade=lambda: shop('man'), bloat=late('bloat_shop')); POOLS.update(robes=late('robes_pool'), shade=late('shade_pool'), bloat=late('bloat_pool'))
 for _n in ('merc', 'folk', 'kid'): SHOPS[_n] = late(_n + '_shop', 'foes_town'); POOLS[_n] = late(_n + '_pool', 'foes_town')
 def pick(pre, *names, **more_): return {**{n: f'{pre}_{n}' for n in names}, **more_}
@@ -262,7 +262,7 @@ RIGS = dict(**{r: (r, pick(p, 'idle', 'walk', 'attack', 'death')) for r, p in ((
             monk=('robes', pick('mk', 'idle', 'walk', 'cast', 'death', attack='mk_cast')), priest=('robes', pick('pr', 'idle', 'walk', 'cast', 'death', attack='pr_cast')), shade=('shade', pick('ws', 'idle', 'walk', 'run', 'attack', 'attack2', 'death')), bloater=('bloat', pick('bl', 'idle', 'walk', 'attack', 'death', attack2='bl_attack')),
             rat=('rat', pick('rt', 'idle', 'walk', 'run', 'attack', 'death', attack2='rt_attack')), hound=('hound', pick('hn', 'idle', 'walk', 'run', 'attack', 'attack2', 'death')), crow=('crow', pick('cr', 'idle', 'walk', 'run', 'attack', 'death', attack2='cr_attack')), bear=('bear', pick('be', 'idle', 'walk', 'run', 'attack', 'attack2', 'slam', 'roar', 'death')),
             brute=('big', pick('gr', 'idle', 'walk', 'attack', 'slam', 'death', attack2='gr_slam')), golem=('big', pick('go', 'idle', 'walk', 'attack', 'attack2', 'slam', 'death')), warden=('warden', pick('wa', 'idle', 'walk', 'attack', 'attack2', 'slam', 'sweep', 'toll', 'roar', 'death')),
-            wretch=('dead', pick('wr', 'idle', 'walk', 'attack', 'attack2', 'death')), skeleton=('bones', pick('sk', 'idle', 'walk', 'run', 'attack', 'attack2', 'death')), servant=('bones', pick('sv', 'idle', 'walk', 'run', 'attack', 'attack2', 'death')), archer=('bones', pick('sa', 'idle', 'walk', 'run', 'shoot', 'death', attack='sa_shoot')),
+            drowned=('dead', pick('wr', 'idle', 'walk', 'attack', 'attack2', 'death', rise='dr_rise')), wretch=('dead', pick('wr', 'idle', 'walk', 'attack', 'attack2', 'death')), skeleton=('bones', pick('sk', 'idle', 'walk', 'run', 'attack', 'attack2', 'death')), servant=('bones', pick('sv', 'idle', 'walk', 'run', 'attack', 'attack2', 'death')), archer=('bones', pick('sa', 'idle', 'walk', 'run', 'shoot', 'death', attack='sa_shoot')),
             servantbow=('bones', pick('va', 'idle', 'walk', 'run', 'shoot', 'death', attack='va_shoot')), guard=('bones', pick('gd', 'idle', 'walk', 'attack', 'attack2', 'death')))
 
 def work(name):

@@ -1,5 +1,6 @@
 // The places of the campaign, in walking order. Fixed: the order, the town, the way-stones. By chance: side paths, rooms, who waits there.
-export const AREAS = {
+import { jobArea } from './runs.js';
+const STORY = {
   camp: { name: 'The Camp', kind: 'camp', size: [48, 44], mood: 'camp', exits: [] },   // behind the title and the hero select; nobody plays here
   stonewell: { name: 'Stonewell', act: 1, town: 1, way: 1, kind: 'town', size: [84, 64], mood: 'dusk', music: 'town', exits: ['oldroad'] },
   oldroad: { name: 'The Old Road', act: 1, lvl: [1, 4], way: .55, kind: 'moor', size: [270, 76], mood: 'evening', packs: 44, foes: { shambler: 5, graverat: 3, crow: 2, hound: 2, boneshot: 1 }, big: ['gravedigger'], rares: 3, magics: 8, chests: 7, shrines: 2, exits: ['stonewell', 'burialfield'], say: 'The road to the burial field. Nobody has come back along it for nine days.' },
@@ -19,8 +20,14 @@ export const AREAS = {
   kingsgate: { name: 'The King’s Gate', act: 3, lvl: [26, 28], way: .4, kind: 'outworks', set: 'snow', size: [210, 104], mood: 'gate', packs: 54, foes: { icebound: 4, pikeman: 3, frostarcher: 3, royalguard: 2, bannerman: 1, icehound: 1 }, big: ['royalguard', 'icegiant'], rares: 5, magics: 11, chests: 8, shrines: 2, boss: 'guardcaptain', exits: ['glasslake', 'hall1'], say: 'Three walls. They were built to keep people in.' },
   hall1: { name: 'The Long Hall', floor: 1, act: 3, lvl: [28, 29], kind: 'crypt', set: 'hall', size: [132, 124], mood: 'hall', packs: 52, foes: { houseservant: 4, icebound: 3, royalguard: 2, frostarcher: 1, frostwitch: 1, shade: 1 }, big: ['royalguard', 'frostwitch'], rares: 5, magics: 9, chests: 8, shrines: 1, exits: ['kingsgate', 'hall2'], way: 0, say: 'The table has been laid for forty years. Nobody was ever allowed to leave it.' },
   hall2: { name: 'The Empty Throne', floor: 2, act: 3, lvl: [29, 30], kind: 'crypt', set: 'hall', size: [116, 116], mood: 'hall', packs: 34, foes: { houseservant: 3, royalguard: 3, icebound: 2, frostarcher: 2, shade: 2, frostwitch: 1 }, big: ['royalguard', 'frostwitch'], rares: 5, magics: 7, chests: 6, shrines: 1, boss: 'king', exits: ['hall1'], way: 0, last: 1 },
+  // ---- the pits under the three towns (js/sim/runs.js)
+  pit1: { name: 'The Bone Yard', act: 1, pit: 1, kind: 'pit', size: [62, 62], mood: 'crypt', foes: { bonewalker: 5, shambler: 3, shield: 2, boneshot: 2, shade: 1, candleman: 1, bloater: 1, hound: 2 }, swarm: ['graverat', 'crow'], far: ['boneshot', 'candleman'], big: ['gravedigger', 'bonepriest'], boss4: 'bellwarden', exits: [], say: 'It starts in a moment. It gets worse with every wave.' },
+  pit2: { name: 'The Dry Basin', act: 2, pit: 1, kind: 'pit', set: 'sluice', size: [62, 62], mood: 'sluice', foes: { drowned: 5, toad: 2, diver: 2, spearfisher: 2, wisp: 1, sedgewitch: 1 }, swarm: ['leech', 'midges'], far: ['spearfisher', 'wisp', 'sedgewitch'], big: ['mudback', 'diver'], boss4: 'ferryman', exits: [], say: 'It starts in a moment. It gets worse with every wave.' },
+  pit3: { name: 'The Practice Yard', act: 3, pit: 1, kind: 'pit', set: 'hall', size: [62, 62], mood: 'hall', foes: { icebound: 5, pikeman: 3, icehound: 2, frostarcher: 2, royalguard: 1, houseservant: 2, bannerman: 1 }, swarm: ['snowcrow', 'houseservant', 'icehound'], far: ['frostarcher', 'frostwitch'], big: ['icegiant', 'royalguard'], boss4: 'guardcaptain', exits: [], say: 'It starts in a moment. It gets worse with every wave.' },
 };
-for (const k in AREAS) AREAS[k].id = k;
+for (const k in STORY) STORY[k].id = k;
+// every area by its id; the places of jobs are made from their id alone (js/data/runs.js)
+export const AREAS = new Proxy(STORY, { get: (all, id) => Object.hasOwn(all, id) ? all[id] : jobArea(id, all) });
 export const ROUTE = ['stonewell', 'oldroad', 'burialfield', 'crypt1', 'crypt2', 'reedholm', 'causeway', 'netherwick', 'sluice1', 'sluice2', 'lasthearth', 'coldstair', 'glasslake', 'kingsgate', 'hall1', 'hall2'];
 export const ACTS = [null, { name: 'The Bell Below', town: 'stonewell' }, { name: 'Low Water', town: 'reedholm' }, { name: 'Nobody Buries a King', town: 'lasthearth' }], townOf = id => ACTS[AREAS[id]?.act ?? 1].town;
 // The story, step by step: what it says on the right of the screen and what counts. giver = who asks, to = who pays (if it is somebody else), ride = saying yes takes you there

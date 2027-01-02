@@ -2,6 +2,23 @@
  "game": "Crypt and Crown",
  "entries": [
   {
+   "id": "2027-01-02-board",
+   "date": "2027-01-02",
+   "title": "The notice board: jobs and the pits",
+   "items": [
+    "A notice board in all three towns, with two new ways to play beside the story",
+    "Jobs: four at a time, each in a new place made for it. Clear it out, hunt three leaders, end one big champion, open strongboxes or hold a ring for 90 seconds",
+    "Harder jobs have a catch, such as enemies that hit harder or blow up when they die, and pay more for it",
+    "Every job pays gold, experience, shards and your pick of one of three things. Every fifth job has something legendary among them",
+    "The pits: wave after wave until you fall or leave. Every fifth wave brings leaders, every tenth a boss you know. One pit under each town",
+    "After each wave you choose one of three boons. There are 24, they add up, and they last until you leave the pit",
+    "Your best wave in each pit is kept, separately for Normal, Nightmare and Hell. The further you get, the more you take home, and nothing is ever lost when you fall",
+    "Friends can join your job or your pit from the board",
+    "The Bell Warden’s falling bells are real bells now",
+    "Small print on phones is bigger everywhere"
+   ]
+  },
+  {
    "id": "2027-01-01-act3",
    "date": "2027-01-02",
    "title": "Act three: Nobody Buries a King",

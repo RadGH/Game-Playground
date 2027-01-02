@@ -2,6 +2,16 @@
  "game": "Crypt and Crown",
  "entries": [
   {
+   "id": "2027-01-02-enter",
+   "date": "2027-01-02",
+   "title": "Smoother arrivals",
+   "items": [
+    "A new place now opens from black with its name, instead of standing still for a moment while it is put together",
+    "Nothing can hurt you in the first 3 seconds after you arrive",
+    "The name of a place no longer covers the names of its exits"
+   ]
+  },
+  {
    "id": "2027-01-02-book",
    "date": "2027-01-02",
    "title": "The book of finds",

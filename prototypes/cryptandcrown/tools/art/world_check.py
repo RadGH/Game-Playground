@@ -32,7 +32,7 @@ def flicker(T, near=.0012, index=False):
             x = T[i, 1] - T[i, 0]; x /= np.linalg.norm(x); y = np.cross(n[i], x); F = np.stack([x, y], 1); a = clip((T[i] - c[i]) @ F, (T[k] - c[i]) @ F)
             if a > 4e-4: bad.append((at[i], at[k]) if index else (a, c[k]))
     return bad
-BUDGET = {'tree': 1150, 'house': 3600, 'wall': 700, 'grave-': 450} if SET == 'world' else {'willow': 1800, 'alder': 1800, 'dead-tree': 1800, 'house': 6000, 'wall': 900, 'reeds': 250, 'bulrush': 250, 'tuft': 120, 'fern': 120, 'lily': 120}
+BUDGET = {'tree': 1150, 'house': 3600, 'wall': 700, 'grave-': 450} if SET == 'world' else {'willow': 1800, 'alder': 1800, 'dead-tree': 1800, 'house': 6000, 'wall': 900, 'reeds': 250, 'bulrush': 250, 'tuft': 120, 'fern': 120, 'lily': 120} if SET == 'fen' else {'pine': 1800, 'house': 6000, 'wall': 900, 'cliff': 900, 'tuft': 120, 'bush': 400, 'bit': 130}
 def main():
     man = json.load(open(os.path.join(MODELS, f'manifest-{SET}.json'))); packs = sys.argv[1:] or sorted({v['pack'] for v in man.values()}); say = []
     for p in packs:
@@ -47,13 +47,13 @@ def main():
             for b in e.get('bits', []):
                 if b not in man: say.append(f'{id}: bit {b} does not exist')
             c = e.get('cell')
-            if c and c['on'] == 'edge' and id.startswith(('crypt-wall', 'sluice-wall')) and (abs(lo[0] + 1) > .03 and abs(lo[0] + 1) > .4 or hi[0] < .97): say.append(f'{id}: does not fill its 2 m ({lo[0]:.2f} .. {hi[0]:.2f})')
+            if c and c['on'] == 'edge' and id.startswith(('crypt-wall', 'sluice-wall', 'hall-wall')) and (abs(lo[0] + 1) > .03 and abs(lo[0] + 1) > .4 or hi[0] < .97): say.append(f'{id}: does not fill its 2 m ({lo[0]:.2f} .. {hi[0]:.2f})')
             fx, fy = e['footprint']
             if not e.get('blocks') and e['solid'] and (fx > hi[0] - lo[0] + .5 or fy > hi[1] - lo[1] + .5): say.append(f'{id}: footprint {fx} x {fy} is bigger than the model {hi[0] - lo[0]:.1f} x {hi[1] - lo[1]:.1f}')
             for k, b in BUDGET.items():
                 if k in id and e['tris'] > b: say.append(f'{id}: {e["tris"]} triangles, budget {b}')
         # pieces that meet: the outline at the joint must be the same on every straight piece
-        for group, x in ((('moor-cliff', 'moor-cliff-slope'), 2.0), (('crypt-wall', 'crypt-wall-b', 'crypt-wall-c', 'crypt-wall-torch', 'crypt-wall-window', 'crypt-wall-niche'), 1.0), (('moor-wall', 'moor-wall-end', 'moor-wall-corner'), None), (('sluice-wall', 'sluice-wall-b', 'sluice-wall-c', 'sluice-wall-torch', 'sluice-wall-window', 'sluice-wall-niche'), 1.0), (('fen-boardwalk', 'fen-boardwalk-broken', 'fen-bridge'), None), (('reed-boardwalk-square',), 2.0)):
+        for group, x in ((('moor-cliff', 'moor-cliff-slope'), 2.0), (('crypt-wall', 'crypt-wall-b', 'crypt-wall-c', 'crypt-wall-torch', 'crypt-wall-window', 'crypt-wall-niche'), 1.0), (('moor-wall', 'moor-wall-end', 'moor-wall-corner'), None), (('sluice-wall', 'sluice-wall-b', 'sluice-wall-c', 'sluice-wall-torch', 'sluice-wall-window', 'sluice-wall-niche'), 1.0), (('fen-boardwalk', 'fen-boardwalk-broken', 'fen-bridge'), None), (('reed-boardwalk-square',), 2.0), (('hall-wall', 'hall-wall-b', 'hall-wall-c', 'hall-wall-torch', 'hall-wall-window', 'hall-wall-niche', 'hall-wall-banner', 'hall-wall-hearth', 'hall-wall-shield', 'hall-wall-cracked'), 1.0), (('snow-cliff', 'snow-cliff-b', 'snow-cliff-end', 'snow-cliff-stairs'), 2.0), (('snow-wall', 'snow-wall-b', 'snow-wall-end'), 2.0), (('hearth-fence',), None)):
             got = [(g, M[g].reshape(-1, 3)) for g in group if g in M]
             if x and got:
                 E = [(g, {tuple(np.round(v[1:], 2)) for v in P if abs(v[0] - x) < .03}) for g, P in got]

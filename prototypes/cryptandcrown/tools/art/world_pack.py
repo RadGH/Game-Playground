@@ -9,7 +9,7 @@ import bpy, numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 OUT = os.path.normpath(os.path.join(HERE, '../../assets/models')); SET = os.environ.get('ART_SET', 'world'); MAN = os.path.join(OUT, f'manifest-{SET}.json'); CACHE = os.path.join(HERE, 'cache'); VERSION = 9
-PACKS = ('crypt', 'graves', 'stonewell') if SET == 'world' else ('fen', 'reedholm', 'sluice'); MODULE = dict(fen='fen_land', reedholm='fen_reedholm', sluice='fen_sluice')   # act 2: ART_SET=fen
+PACKS = dict(world=('crypt', 'graves', 'stonewell'), fen=('fen', 'reedholm', 'sluice'), snow=('snow', 'hearth', 'hall'))[SET]; MODULE = dict(fen='fen_land', reedholm='fen_reedholm', sluice='fen_sluice', snow='snow_land', hearth='snow_hearth', hall='snow_hall')   # act 2: ART_SET=fen, act 3: ART_SET=snow
 
 def rays(n):
     out = []

@@ -14,6 +14,17 @@ export const MONSTERS = {
   bonepriest: { name: 'Bone Priest', model: 'bone-priest', life: 1.4, dmg: .9, speed: 2.4, r: .42, kind: 'raiser', range: 12, keep: 7, wind: 1, rest: 3, raises: 'bonewalker', xp: 2.5, bones: 1 },
   shield: { name: 'Crypt Guard', model: 'skeleton-guard', life: 2, dmg: 1.2, speed: 2.4, r: .48, kind: 'melee', reach: 1.7, wind: .6, rest: 1.1, front: .6, xp: 1.8, bones: 1 },
   bellwarden: { name: 'The Bell Warden', model: 'bell-warden', life: 46, dmg: 2.2, speed: 2.8, r: 1.3, kind: 'boss', boss: 1, reach: 3.6, wind: .9, rest: 1, xp: 60, bones: 1 },
+  // ---- act 2: the fen. drinks / bogs / hook: what a blow does besides hurting (js/sim/tide.js). lurks = may wait under the water until you are close
+  drowned: { name: 'Drowned Man', model: 'drowned', looks: ['drowned', 'drowned-b', 'drowned-c'], life: 1.1, dmg: 1.05, speed: 2.7, r: .42, kind: 'melee', reach: 1.5, wind: .55, rest: .95, xp: 1, lurks: .45 },
+  leech: { name: 'Fen Leech', model: 'leech', life: .35, dmg: .45, speed: 4.4, r: .3, kind: 'melee', reach: 1.1, wind: .3, rest: .8, xp: .45, pack: 7, drinks: .5, lurks: .6 },
+  toad: { name: 'Mire Toad', model: 'toad', life: .95, dmg: 1, speed: 3.4, r: .55, kind: 'charger', reach: 1.5, dash: 8, wind: .55, rest: 1.6, lands: 1.8, xp: 1.1, pack: 3 },
+  spearfisher: { name: 'Eel Spearer', model: 'spearfisher', life: .7, dmg: 1, speed: 3, r: .4, kind: 'archer', range: 13, keep: 7, wind: .7, rest: 1.7, bolt: { speed: 15, r: .32, look: 'spear' }, bogs: 1.2, xp: 1.3, pack: 3 },
+  midges: { name: 'Midge Cloud', model: 'midges', life: .25, dmg: .35, speed: 6.2, r: .35, kind: 'melee', reach: 1, fly: 1, wind: .2, rest: .5, dtype: 'poison', xp: .4, pack: 6 },
+  wisp: { name: 'Marsh Light', model: 'wisp', life: .6, dmg: .95, speed: 3.8, r: .35, kind: 'zapper', range: 9, keep: 5, fly: 1, wind: .85, rest: 2, dtype: 'lightning', ghost: 1, xp: 1.5, pack: 2 },
+  sedgewitch: { name: 'Sedge Witch', model: 'sedgewitch', life: 1.3, dmg: 1, speed: 2.7, r: .42, kind: 'caster', range: 11, keep: 7, wind: .9, rest: 2.1, spell: 'mire', dtype: 'poison', holds: 1.1, xp: 2.2, pack: 1 },
+  mudback: { name: 'Mudback', model: 'mudback', life: 3.6, dmg: 1.9, speed: 2.4, r: .7, kind: 'slammer', reach: 2.7, wind: .95, rest: 1.5, blast: 2.7, bogs: 2, xp: 3.2, pack: 1 },
+  diver: { name: 'Lock Diver', model: 'diver', life: 2.2, dmg: 1.3, speed: 2.3, r: .5, kind: 'melee', reach: 2.6, wind: .7, rest: 1.3, front: .65, hook: 1, xp: 2, pack: 2 },
+  ferryman: { name: 'The Last Ferryman', model: 'ferryman', life: 72, dmg: 2.2, speed: 3, r: 1.3, kind: 'boss', boss: 1, tick: 'ferryTick', sits: 1, reach: 4, wind: 1, rest: 1, xp: 90 },
   // minions and hired help use the same table
   hawk: { name: 'Hawk', model: 'hawk', life: 1, dmg: 1, speed: 9.5, r: .25, kind: 'minion', reach: 1.3, wind: .25, rest: .9, mine: 1, fly: 1, sky: 1 },
   twin: { name: 'Shadow Twin', hero: 1, life: 1, dmg: 1, speed: 7.5, r: .32, kind: 'minion', reach: 1.5, wind: .14, rest: .28, mine: 1, sky: 1 },

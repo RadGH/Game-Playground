@@ -1,0 +1,105 @@
+{
+ "size": 512,
+ "cols": 4,
+ "metres": 4,
+ "names": [
+  "fresh-snow",
+  "trodden-snow",
+  "snow-grass",
+  "snow-rock",
+  "rock",
+  "icy-path",
+  "snow-cobbles",
+  "gravel",
+  "clear-ice",
+  "cracked-ice",
+  "white-ice",
+  "deep-ice",
+  "camp-snow",
+  "snow-planks",
+  "courtyard",
+  "frozen-mud"
+ ],
+ "mean": {
+  "fresh-snow": [
+   206,
+   220,
+   235
+  ],
+  "trodden-snow": [
+   180,
+   195,
+   211
+  ],
+  "snow-grass": [
+   188,
+   202,
+   214
+  ],
+  "snow-rock": [
+   120,
+   134,
+   150
+  ],
+  "rock": [
+   82,
+   94,
+   110
+  ],
+  "icy-path": [
+   182,
+   198,
+   213
+  ],
+  "snow-cobbles": [
+   158,
+   174,
+   191
+  ],
+  "gravel": [
+   100,
+   106,
+   116
+  ],
+  "clear-ice": [
+   85,
+   128,
+   154
+  ],
+  "cracked-ice": [
+   86,
+   128,
+   152
+  ],
+  "white-ice": [
+   183,
+   208,
+   223
+  ],
+  "deep-ice": [
+   29,
+   56,
+   76
+  ],
+  "camp-snow": [
+   133,
+   139,
+   147
+  ],
+  "snow-planks": [
+   113,
+   119,
+   128
+  ],
+  "courtyard": [
+   109,
+   122,
+   138
+  ],
+  "frozen-mud": [
+   96,
+   99,
+   104
+  ]
+ }
+}

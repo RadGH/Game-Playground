@@ -1,18 +1,18 @@
 // From a hero and everything they wear, learned and carry to the numbers the fight uses. A mod: see docs/PLAN.md "The stat language".
-import { SKILLS } from '../data/skills.js'; import { CLASSES } from '../data/classes.js'; import { STONES } from '../data/items.js'; import { WEB } from '../data/web.js';
+import { SKILLS } from '../data/skills.js'; import { CLASSES } from '../data/classes.js'; import { STONES, LEGENDS } from '../data/items.js'; import { WEB } from '../data/web.js';
 import { modsOf } from './items.js'; import { heroLife, powerOf, armorOf } from './scale.js';
 const BASE = { crit: .05, critx: .5, leech: 0, killHeal: 0, block: 0, thorns: 0, knock: 0, barrier: 0, proj: 1, pierce: 0, chains: 0, forks: 0, find: 0, potions: 0, take: 1, move: 1, cast: 1, cost: 1, gold: 1, xp: 1, area: 1, dmg: 1, hop: 1, ailtime: 1, potionPower: 1, dodgeWait: 1, wait: 1, rank: 0, hold: 0, heal: 1 };
 const has = (m, tags) => !m.t || tags && m.t.every(t => tags.includes(t));
 // (base + all adds) x (1 + all incs) x every more. tags / id: only what fits that skill. id undefined = the hero, mods for one skill left out
 export function total(mods, s, base = 0, tags, id) { let a = base, i = 1, m = 1; for (const x of mods) { if (x.s !== s || !has(x, tags) || (x.k && x.k !== id)) continue; if (x.op === 'add') a += x.v; else if (x.op === 'inc') i += x.v; else m *= 1 + x.v; } return a * Math.max(.05, i) * m; }
 export function gather(h, buffs = []) { // every list the hero has
-  const out = []; for (const k in h.gear) if (h.gear[k]) out.push(...modsOf(h.gear[k])); for (const n of h.web ?? []) if (WEB[n]) out.push(...WEB[n].mods); for (const b of buffs) out.push(...b.mods); return out;
+  const out = []; for (const k in h.gear) if (h.gear[k]) out.push(...modsOf(h.gear[k])); for (const k in h.gear) { const g = LEGENDS[h.gear[k]?.lg]; if (g?.pair && Object.values(h.gear).some(x => x?.lg === g.pair[0])) out.push(...g.pair[1]); } for (const n of h.web ?? []) if (WEB[n]) out.push(...WEB[n].mods); for (const b of buffs) out.push(...b.mods); return out;
 }
 export const TYPES = ['physical', 'fire', 'cold', 'lightning', 'poison', 'shadow'];
 export function sheetOf(h, buffs = []) {
   const C = CLASSES[h.cls], L = h.level, mods = gather(h, buffs), t = (s, b = BASE[s] ?? 0) => total(mods, s, b), S = { mods, level: L, cls: h.cls };
   // auras that are on give their gifts and hold mana back
-  let held = 0; for (const id of h.auras ?? []) { const s = SKILLS[id]; if (!s?.aura || !h.bar?.includes(id)) continue; const n = skillOf({ ...S, h }, id); if (!n) continue; held += n.hold; for (const m of giftsOf(h, id, n)) mods.push({ ...m, aura: id }); for (const k in n.flags) mods.push({ f: k, v: n.flags[k], aura: id }); }
+  let held = 0; for (const id of h.auras ?? []) { const s = SKILLS[id]; if (!s?.aura || !h.bar?.includes(id)) continue; const n = skillOf({ ...S, h }, id); if (!n) continue; held += n.hold; for (const m of giftsOf(h, id, n)) mods.push({ ...m, aura: id }); for (const k in n.flags) if (k === 'also') for (const v of n.flags.also) mods.push({ f: k, v, aura: id }); else mods.push({ f: k, v: n.flags[k], aura: id }); }
   S.h = h; S.life = Math.round(t('life', C.life * heroLife(L))); S.mana = Math.round(t('mana', C.mana * (1 + .03 * (L - 1)))); S.held = Math.min(.95, held); S.manaFree = Math.round(S.mana * (1 - S.held)); S.manaRegen = t('manaRegen', 4 + S.mana * .045); S.lifeRegen = t('lifeRegen', S.life * .006);
   S.armor = Math.round(t('armor', armorOf(L) * .8)); S.power = t('power', h.gear?.main ? 0 : powerOf(L) * .35); S.ward = Math.round(S.life * t('barrier', 0)); const all = t('res.all', 0); S.res = {}; for (const k of TYPES) if (k !== 'physical') S.res[k] = Math.min(.75, all + t('res.' + k, 0));
   for (const k of ['crit', 'critx', 'leech', 'killHeal', 'block', 'thorns', 'knock', 'find', 'take', 'move', 'cast', 'gold', 'xp', 'potionPower', 'dodgeWait', 'area', 'heal']) S[k] = t(k); S.move = Math.min(1.9, S.move); S.block = Math.min(.6, S.block); S.potions = 3 + Math.round(t('potions')); S.rank = Math.round(t('rank')); S.find = t('find', 1) - 1; S.breath = h.cls === 'monk' ? 7 + Math.round(t('breath', 0)) : 0;

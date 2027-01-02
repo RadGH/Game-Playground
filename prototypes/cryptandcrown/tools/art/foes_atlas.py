@@ -131,6 +131,8 @@ def own(name):
     if name == 'd-tower': d.rectangle([c - 16, 150, c + 16, 222], fill=(120, 36, 34))
     return np.dstack([strokes(np.array(P, float), 500, 16, 5, 60, .05, 3, 80, wrap=False), np.zeros((n, n))])
 
+ACT3 = os.environ.get('FOES_ACT') == '3'                                  # act 3 has its own picture, pack and rigs: foes3_atlas.py
+if ACT3: import foes3_atlas; foes3_atlas.take(globals())
 def fit(im, out): return np.dstack([np.array(Image.fromarray(np.clip(im[..., i], 0, 255).astype('uint8')).resize(out, Image.LANCZOS)) for i in range(4)])
 def tile(name):
     if name.startswith('face-'): return fit(A.face(name[5:]), (256, 256))
@@ -153,4 +155,4 @@ def main(names):
     for kind, d in ALIAS.items():
         for a, b in d.items(): L[kind][a] = L[kind][b]
     Image.fromarray(im).save(OUT, optimize=True); json.dump(L, open(LAY, 'w'), indent=0); print('foes atlas', len(todo), 'tiles painted,', os.path.getsize(OUT) // 1024, 'KB')
-if __name__ == '__main__': main(sys.argv[1:])
+if __name__ == '__main__': assert not ACT3, 'use foes3_atlas.py'; main(sys.argv[1:])

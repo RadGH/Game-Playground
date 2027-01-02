@@ -12,7 +12,7 @@ from form import smooth
 from foes_shop import shop
 import foes_clips as Q
 from foes_clips import more, add, go, breathe, heap, sin, cos, pi
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.normpath(os.path.join(HERE, '../../assets/models')); CACHE = os.path.join(HERE, 'cache', 'foe-rigs'); FPS = 30
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.normpath(os.path.join(HERE, '../../assets/models')); PACK = 'foes3' if os.environ.get('FOES_ACT') == '3' else 'foes'; CACHE = os.path.join(HERE, 'cache', 'foe3-rigs' if PACK == 'foes3' else 'foe-rigs'); FPS = 30
 I4 = np.eye(4)
 def headat(S):
     """Heads that sit further forward than a hero's: everything made in head space goes with them."""
@@ -270,7 +270,7 @@ RIGS = dict(ferrywoman=('folk', pick('fw', 'idle', 'talk', 'walk')), ferryman=('
             brute=('big', pick('gr', 'idle', 'walk', 'attack', 'slam', 'death', attack2='gr_slam')), golem=('big', pick('go', 'idle', 'walk', 'attack', 'attack2', 'slam', 'death')), warden=('warden', pick('wa', 'idle', 'walk', 'attack', 'attack2', 'slam', 'sweep', 'toll', 'roar', 'death')),
             drowned=('dead', pick('wr', 'idle', 'walk', 'attack', 'attack2', 'death', rise='dr_rise')), wretch=('dead', pick('wr', 'idle', 'walk', 'attack', 'attack2', 'death')), skeleton=('bones', pick('sk', 'idle', 'walk', 'run', 'attack', 'attack2', 'death')), servant=('bones', pick('sv', 'idle', 'walk', 'run', 'attack', 'attack2', 'death')), archer=('bones', pick('sa', 'idle', 'walk', 'run', 'shoot', 'death', attack='sa_shoot')),
             servantbow=('bones', pick('va', 'idle', 'walk', 'run', 'shoot', 'death', attack='va_shoot')), guard=('bones', pick('gd', 'idle', 'walk', 'attack', 'attack2', 'death')))
-
+if PACK == 'foes3': import foes3_cast; foes3_cast.rigs(globals())                                    # act 3: its own skeletons and moves, nobody else's
 def work(name):
     P = POOLS[name](); os.makedirs(CACHE, exist_ok=True); pickle.dump(dict(bones=P.bones, clips=P.clips), open(os.path.join(CACHE, name + '.pkl'), 'wb')); return name
 _c = {}
@@ -292,7 +292,7 @@ def write(used=None):
         for r, (p, m) in RIGS.items():
             if p == pool: js[r] = dict(bones=kb, fps=FPS, clips={a: st[c] for a, c in m.items()}, frames=start, offset=at)
         at += start * len(kb) * 12
-    np.concatenate(data).astype('<f4').tofile(os.path.join(OUT, 'foes-rigs.bin')); s = json.dumps(js, separators=(',', ':')).replace('},"', '},\n"'); open(os.path.join(OUT, 'foes-rigs.json'), 'w', newline='\n').write(s + '\n'); print(f'foes-rigs: {len(js)} rigs, {at * 4 // 1024} KB, ' + ', '.join(f'{p} {len(k)} bones' for p, k in keep.items())); return keep
+    np.concatenate(data).astype('<f4').tofile(os.path.join(OUT, PACK + '-rigs.bin')); s = json.dumps(js, separators=(',', ':')).replace('},"', '},\n"'); open(os.path.join(OUT, PACK + '-rigs.json'), 'w', newline='\n').write(s + '\n'); print(f'{PACK}-rigs: {len(js)} rigs, {at * 4 // 1024} KB, ' + ', '.join(f'{p} {len(k)} bones' for p, k in keep.items())); return keep
 def main(names):
     from concurrent.futures import ProcessPoolExecutor
     with ProcessPoolExecutor(6) as ex: list(ex.map(work, [n for n in POOLS if not names or n in names]))

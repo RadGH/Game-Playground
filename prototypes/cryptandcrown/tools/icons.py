@@ -27,7 +27,9 @@ def pic(p):
 bad = [p for p in M.values() if p[0] not in '@%' and not os.path.exists(K + A + p + '.webp')]
 if bad: raise SystemExit('missing ' + ' '.join(bad))
 for i, n in enumerate(names): sheet.paste(pic(M[n]), (i % N * S, i // N * S))
-sheet.save('assets/icons.webp', quality=88, method=6)
+sheet.save('assets/icons-new.webp', quality=88, method=6)
+import hashlib
+FILE = 'icons-%s.webp' % hashlib.sha1(open('assets/icons-new.webp', 'rb').read()).hexdigest()[:8]; os.replace('assets/icons-new.webp', 'assets/' + FILE)  # the sheet before this one stays: pages already open still use it
 os.makedirs('js/ui', exist_ok=True)
-open('js/ui/icon-map.js', 'w', newline='\n').write('// Made by tools/icons.py: where each painted icon sits on assets/icons.webp\nexport const COLS = %d, ROWS = %d, AT = %s;\n' % (N, rows, json.dumps({n: i for i, n in enumerate(names)}).replace('"', "'")))
-print(len(names), 'icons', os.path.getsize('assets/icons.webp') // 1024, 'KB')
+open('js/ui/icon-map.js', 'w', newline='\n').write('// Made by tools/icons.py: where each painted icon sits on assets\nexport const FILE = '%s', COLS = %d, ROWS = %d, AT = %s;\n' % (FILE, N, rows, json.dumps({n: i for i, n in enumerate(names)}).replace('"', "'")))
+print(len(names), 'icons', os.path.getsize('assets/' + FILE) // 1024, 'KB')

@@ -2,6 +2,23 @@
  "game": "Crypt and Crown",
  "entries": [
   {
+   "id": "2027-01-01-act2",
+   "date": "2027-01-01",
+   "title": "Act two: Low Water",
+   "items": [
+    "A whole new act. When the Bell Warden is down, show the reeve what he carried and board the barge to Reedholm, a town built on planks",
+    "The Causeway and Nether Wick: a drowned fen in the morning mist and a village under water. Keep to the boards, wade through the shallows, and look at every island",
+    "The Sluice House and the Deep Locks below it, and the Last Ferryman, who throws an anchor and lets the river in on you",
+    "Ten new enemies: drowned men that rise beside you, leeches, leaping toads, eel spearers, sedge witches whose reeds hold you, marsh lights, midges, mudbacks and armoured divers",
+    "Five new quests, eight new legendary things (one of them wants to be worn together with the first piece of the crown) and two new patterns at the smith",
+    "Nightmare now opens after the last boss of act two",
+    "Anything you had already done before somebody asked you for it now counts",
+    "Fixed: on phones and in split screen an item's description no longer covers the Sell button, the item you tapped, or runs off the screen",
+    "On a phone a second tap no longer sells or wears an item by accident: the button at the bottom does it",
+    "Fixed: right after an update, items could show the picture of something else"
+   ]
+  },
+  {
    "id": "2027-01-01-upright",
    "date": "2027-01-01",
    "title": "Windows on phones held upright",

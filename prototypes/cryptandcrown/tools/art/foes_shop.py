@@ -7,7 +7,7 @@ import importlib, json, math, os, sys, types
 import numpy as np
 import form
 HERE = os.path.dirname(os.path.abspath(__file__))
-form._L.clear(); form._L.update(json.load(open(os.path.join(HERE, 'foes-layout.json'))))
+form._L.clear(); form._L.update(json.load(open(os.path.join(HERE, 'foes3-layout.json' if os.environ.get('FOES_ACT') == '3' else 'foes-layout.json'))))
 def _uvat(s, mat, u, v):
     """Form.uvat for a picture that is taller than wide."""
     L = form.lay(); z, h = L['size'], L.get('high', L['size'])

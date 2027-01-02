@@ -1,5 +1,5 @@
 """Who is in foes.glb: id -> which pool of bones, which rig, which builder, how tall in the game, and the group it was made in."""
-import foes_shop
+import os, foes_shop
 CAST = {}
 def foe(id, rig, mod, fn, h, group, tris=None, rest=None, exact=False): CAST[id] = dict(rig=rig, mod=mod, fn=fn, h=h, group=group, tris=tris, rest=rest, exact=exact)     # exact: built at its true size
 foe('skeleton', 'skeleton', 'foes_bones', 'skeleton', 1.9, 1)
@@ -58,3 +58,4 @@ foe('eelsmith', 'smith', 'foes_fenfolk', 'eelsmith', 1.94, 11)
 foe('peddler', 'merchant', 'foes_fenfolk', 'peddler', 1.88, 11)
 foe('fishfolk1', 'folk1', 'foes_fenfolk', 'fishfolk1', 1.9, 11)
 foe('fishfolk2', 'folk2', 'foes_fenfolk', 'fishfolk2', 1.85, 11)
+if os.environ.get('FOES_ACT') == '3': import foes3_cast; CAST.clear(); foes3_cast.cast(foe)      # act 3 is a pack of its own

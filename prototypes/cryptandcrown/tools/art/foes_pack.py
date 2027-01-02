@@ -5,7 +5,7 @@
 """
 import importlib, json, os, sys, time
 import numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); CACHE = os.path.join(HERE, 'cache', 'foes'); OUT = os.path.normpath(os.path.join(HERE, '../../assets/models'))
+HERE = os.path.dirname(os.path.abspath(__file__)); PACK = 'foes3' if os.environ.get('FOES_ACT') == '3' else 'foes'; CACHE = os.path.join(HERE, 'cache', PACK); OUT = os.path.normpath(os.path.join(HERE, '../../assets/models'))
 def pool_shop(pool):
     """The shop a pool works in, with its bone numbers (S.X), without working out its moves."""
     import foes_rigs as G
@@ -39,8 +39,8 @@ def pack():
     keep = G.write(used)
     for id, a in me.items():
         c = foes_cast.CAST[id]; pool = G.RIGS[c['rig']][0]; B = G.load(pool)['bones']; mp = np.array([keep[pool].index(b) if b in keep[pool] else 0 for b in B]); z = top(id, a); a = dict(a, w=np.stack([mp[a['w'][:, 0].astype(int)], mp[a['w'][:, 1].astype(int)], a['w'][:, 2]], 1).astype('f4')); me[id] = a
-        man[id] = dict(pack='foes', node=id, rig=c['rig'], tris=len(a['t']), height=c['h'], scale=1. if c['exact'] else round(c['h'] / z, 4))
-    f = os.path.join(OUT, 'foes.glb'); pack_heroes.glb(f, me); open(os.path.join(OUT, 'manifest-foes.json'), 'w', newline='\n').write('{\n' + ',\n'.join(f'{json.dumps(k)}: {json.dumps(v)}' for k, v in man.items()) + '\n}\n'); print(f'foes.glb: {len(me)} bodies, {os.path.getsize(f) // 1024} KB'); merge.main()
+        man[id] = dict(pack=PACK, node=id, rig=c['rig'], tris=len(a['t']), height=c['h'], scale=1. if c['exact'] else round(c['h'] / z, 4))
+    f = os.path.join(OUT, PACK + '.glb'); pack_heroes.glb(f, me); open(os.path.join(OUT, f'manifest-{PACK}.json'), 'w', newline='\n').write('{\n' + ',\n'.join(f'{json.dumps(k)}: {json.dumps(v)}' for k, v in man.items()) + '\n}\n'); print(f'{PACK}.glb: {len(me)} bodies, {os.path.getsize(f) // 1024} KB'); PACK == 'foes' and merge.main()
 def main(a):
     import foes_cast
     if a != ['pack']:

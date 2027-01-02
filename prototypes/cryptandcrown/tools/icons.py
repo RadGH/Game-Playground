@@ -17,7 +17,7 @@ M = {
  # stones, web, hired help
  'strength': 'berserk', 'flow': 'storm-eye', 'speed': 'wind-wing', 'vision': 'prophecy', 'volley': 'hunter-leap', 'burn': 'holy-fire', 'venom': 'venom-slash', 'crit': 'bullseye-target', 'call': 'rally-banner', 'light': 'healing-light', 'storm': 'thunderstorm', 'heart': 'stout-heart', 'gold': 'coin-swarm', 'heal': 'heal',
  # shrines, windows
- 'might': 'battle-roar', 'haste': 'inner-speed', 'guard': 'light-shield', 'regen': 'healing-bloom', 'bag': 'harvest-basket', 'skills': 'arcane-blast', 'web': 'star-dart', 'hero': 'plumed-helm', 'map': 'item-quest-map', 'portal': 'demon-gate', 'merc': 'banner-spear', 'smith': 'whetstone-blade', 'quest': 'item-scroll', 'dodge': 'marching-boot', 'potion': 'item-potion-heal', 'book': '@item-tome-256', 'revive': 'revive',
+ 'might': 'battle-roar', 'haste': 'inner-speed', 'guard': 'light-shield', 'regen': 'healing-bloom', 'warm': 'cottage-hearth', 'bag': 'harvest-basket', 'skills': 'arcane-blast', 'web': 'star-dart', 'hero': 'plumed-helm', 'map': 'item-quest-map', 'portal': 'demon-gate', 'merc': 'banner-spear', 'smith': 'whetstone-blade', 'quest': 'item-scroll', 'dodge': 'marching-boot', 'potion': 'item-potion-heal', 'book': '@item-tome-256', 'revive': 'revive',
 }
 S, N = 128, 10; names = list(M); rows = -(-len(names) // N); sheet = Image.new('RGB', (S * N, S * rows))
 def pic(p):
@@ -31,5 +31,5 @@ sheet.save('assets/icons-new.webp', quality=88, method=6)
 import hashlib
 FILE = 'icons-%s.webp' % hashlib.sha1(open('assets/icons-new.webp', 'rb').read()).hexdigest()[:8]; os.replace('assets/icons-new.webp', 'assets/' + FILE)  # the sheet before this one stays: pages already open still use it
 os.makedirs('js/ui', exist_ok=True)
-open('js/ui/icon-map.js', 'w', newline='\n').write('// Made by tools/icons.py: where each painted icon sits on assets\nexport const FILE = '%s', COLS = %d, ROWS = %d, AT = %s;\n' % (FILE, N, rows, json.dumps({n: i for i, n in enumerate(names)}).replace('"', "'")))
+open('js/ui/icon-map.js', 'w', newline='\n').write('// Made by tools/icons.py: where each painted icon sits on assets\nexport const FILE = \'%s\', COLS = %d, ROWS = %d, AT = %s;\n' % (FILE, N, rows, json.dumps({n: i for i, n in enumerate(names)}).replace('"', "'")))
 print(len(names), 'icons', os.path.getsize('assets/' + FILE) // 1024, 'KB')

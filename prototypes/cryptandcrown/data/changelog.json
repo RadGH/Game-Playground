@@ -2,6 +2,24 @@
  "game": "Crypt and Crown",
  "entries": [
   {
+   "id": "2027-01-01-act3",
+   "date": "2027-01-02",
+   "title": "Act three: Nobody Buries a King",
+   "items": [
+    "The story has its ending. After the Last Ferryman, talk to Hanne in Reedholm and climb on the sledge to Last Hearth, the last warm room before the mountain",
+    "The Cold Stair, three ledges up a mountain side with rope bridges between them, and the Glass Lake, where the ice breaks under slow feet",
+    "The King’s Gate: three walls, three gates on winches, and great crossbows that still shoot. Cut their ropes or stay out of the red line",
+    "The Long Hall and the Empty Throne, the Captain of the Guard, and King Aldred himself, who stands up only when he has to. When it gets dark, light a brazier and stay near it",
+    "Ten new enemies, six new quests, and fires you can light: whoever stands by one is warm and does not slow down in the cold",
+    "Nineteen new legendary things, one for the weapon of every hero, and the third piece of the crown. Wear all three",
+    "The first time you beat a boss it always leaves one of its own legendary things for you",
+    "Three new patterns at the smith",
+    "After the king a page shows how everybody did. Nightmare now opens there",
+    "Fixed: walking past the stairs you had just come by could take you straight back to the floor before",
+    "Fixed: a few legendary things could drop for heroes they did nothing for"
+   ]
+  },
+  {
    "id": "2027-01-02-bag-talents",
    "date": "2027-01-02",
    "title": "Talents up close, tidier bags",

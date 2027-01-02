@@ -1,6 +1,6 @@
 // Things: making them, and what they give. An item is { i, b: base, r: rarity, l: level, a: [[affix, 0..1, step, extra]], lg, n: count }.
 import { BASES, AFFIXES, TWISTS, LEGENDS, RARITY, STONES, SHARDS, SKILLUP } from '../data/items.js';
-import { SKILLS } from '../data/skills.js'; import { CLASSES } from '../data/classes.js'; import { powerOf, lifeOf, armorOf, regenOf, goldOf } from './scale.js';
+import { SKILLS } from '../data/skills.js'; import { PATTERNS } from '../data/patterns.js'; import { CLASSES } from '../data/classes.js'; import { powerOf, lifeOf, armorOf, regenOf, goldOf } from './scale.js';
 export const STEPS = [1, 8, 20, 38, 60], SHARE = [.4, .55, .7, .85, 1];   // five steps of every affix: from which item level, how much of the best
 const FLAT = { life: l => lifeOf(l) * 2.4, regen: l => regenOf(l) * 1.3, power: l => powerOf(l) * .6 };
 export const stepOf = l => { let s = 0; while (s < 4 && l >= STEPS[s + 1]) s++; return s; };
@@ -15,7 +15,7 @@ export function modsOf(it) {
 }
 export const forget = it => memo.delete(it);
 export const shown = it => { const b = BASES[it.b], m = modsOf(it); return { power: b.power ? m.find(x => x.s === 'power')?.v : 0, armor: b.armor ? m.find(x => x.s === 'armor')?.v : 0 }; };
-export const nameOf = it => { if (it.stone) return STONES[it.stone].name; if (it.shard) return SHARDS[it.shard].name; if (it.gold) return `${it.gold} gold`; if (it.lg) return LEGENDS[it.lg].name; if (it.nm) return it.nm; const b = BASES[it.b]; if (it.r === 'magic') return `${label(it.a[0])} ${b.name}`; return b.name; };
+export const nameOf = it => { if (it.stone) return STONES[it.stone].name; if (it.shard) return SHARDS[it.shard].name; if (it.gold) return `${it.gold} gold`; if (it.recipe) return 'Pattern: ' + (PATTERNS[it.recipe]?.name ?? ''); if (it.lg) return LEGENDS[it.lg].name; if (it.nm) return it.nm; const b = BASES[it.b]; if (it.r === 'magic') return `${label(it.a[0])} ${b.name}`; return b.name; };
 const label = x => x[0] === 'skill' ? SKILLUP.name : x[0] === 'twist' ? 'Twisted' : AFFIXES[x[0]].name;
 const ODD = ['Grave', 'Storm', 'Raven', 'Moon', 'Thorn', 'Ash', 'Winter', 'Wolf', 'Bell', 'Iron', 'Mist', 'Candle'], END = { helm: ['Crest', 'Brow', 'Mask'], chest: ['Shroud', 'Ward', 'Mantle'], gloves: ['Grip', 'Touch', 'Hands'], boots: ['Tread', 'Stride', 'Steps'], belt: ['Clasp', 'Cord', 'Girdle'], amulet: ['Charm', 'Eye', 'Heart'], ring: ['Loop', 'Band', 'Coil'], main: ['Song', 'Bite', 'Call'], off: ['Keep', 'Watch', 'Whisper'] };
 export const fits = (b, cls) => !b.cls || b.cls.includes(cls), slotsFor = b => b.slot === 'ring' ? ['ring1', 'ring2'] : [b.slot];
@@ -34,7 +34,7 @@ export function make(rng, { l, r = 'normal', b, slot, cls, lg, smart = .75 } = {
 }
 export const RATE = { normal: { legendary: .004, rare: .05, magic: .32 }, magic: { legendary: .01, rare: .14, magic: .7 }, rare: { legendary: .05, rare: .5, magic: 1 }, boss: { legendary: .18, rare: .8, magic: 1 }, chest: { legendary: .02, rare: .2, magic: .7 } };
 export function rarity(rng, from, find = 0) { const c = RATE[from], k = 1 + find; if (rng.chance(c.legendary * k)) return 'legendary'; if (rng.chance(c.rare * (1 + find * .7))) return 'rare'; return rng.chance(c.magic * k) ? 'magic' : 'normal'; }
-export function roll(rng, l, from, cls, find = 0, boss) { const r = rarity(rng, from, find); if (r === 'legendary') { const L = Object.entries(LEGENDS).filter(([, g]) => (g.boss ? g.boss === boss : true) && g.lvl <= l + 4 && fits(BASES[g.base], cls)); if (L.length) return make(rng, { l, lg: rng.pick(L)[0], cls }); return make(rng, { l, r: 'rare', cls }); } return make(rng, { l, r, cls }); }
+export function roll(rng, l, from, cls, find = 0, boss) { const r = rarity(rng, from, find); if (r === 'legendary') { const L = Object.entries(LEGENDS).filter(([, g]) => (g.boss ? g.boss === boss : true) && g.lvl <= l + 4 && (!g.cls || !cls || g.cls.includes(cls)) && fits(BASES[g.base], cls)); if (L.length) return make(rng, { l, lg: rng.pick(L)[0], cls }); return make(rng, { l, r: 'rare', cls }); } return make(rng, { l, r, cls }); }
 export const priceOf = it => it.stone ? 60 * 3 ** (it.sl - 1) : Math.round(goldOf(it.l) * 3 * { normal: 1, magic: 2.2, rare: 5, legendary: 14 }[it.r]);
 // What breaking a thing gives
 export function salvage(rng, it) { const out = { dust: Math.ceil((1 + it.l / 8) * { normal: 1, magic: 2, rare: 5, legendary: 12 }[it.r]) }, p = { normal: .05, magic: .25, rare: .7, legendary: 1 }[it.r]; if (rng.chance(p)) { const k = rng.weighted(Object.fromEntries(Object.entries(SHARDS).map(([k, s]) => [k, s.w * (it.r === 'legendary' && s.w < 10 ? 6 : 1)]))); out[k] = 1; } return out; }

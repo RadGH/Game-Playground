@@ -13,7 +13,7 @@
 "icegiant": {"pack": "foes3", "node": "icegiant", "rig": "icegiant", "tris": 10846, "height": 3.6, "scale": 2.014},
 "guardcaptain": {"pack": "foes3", "node": "guardcaptain", "rig": "guardcaptain", "tris": 10297, "height": 3.0, "scale": 1.4792},
 "king": {"pack": "foes3", "node": "king", "rig": "king", "tris": 16053, "height": 4.2, "scale": 2.1812},
-"king-crowned": {"pack": "foes3", "node": "king-crowned", "rig": "king", "tris": 16144, "height": 4.505, "scale": 2.2358},
+"king-crowned": {"pack": "foes3", "node": "king-crowned", "rig": "king", "tris": 16144, "height": 4.395, "scale": 2.1812},
 "innkeeper": {"pack": "foes3", "node": "innkeeper", "rig": "innkeeper", "tris": 6256, "height": 1.9, "scale": 0.9723},
 "gravedigger-old": {"pack": "foes3", "node": "gravedigger-old", "rig": "gravedigger-old", "tris": 5504, "height": 1.86, "scale": 0.9612},
 "furtrader": {"pack": "foes3", "node": "furtrader", "rig": "furtrader", "tris": 6524, "height": 2.0, "scale": 1.0113},

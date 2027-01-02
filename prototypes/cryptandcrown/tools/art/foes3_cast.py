@@ -15,7 +15,7 @@ def cast(foe):
     foe('icegiant', 'icegiant', 'foes3_beasts', 'icegiant', 3.6, 5)
     foe('guardcaptain', 'guardcaptain', 'foes3_king', 'guardcaptain', 3.0, 6)
     foe('king', 'king', 'foes3_king', 'king', 4.2, 7)
-    foe('king-crowned', 'king', 'foes3_king', 'king_crowned', 4.505, 7)
+    foe('king-crowned', 'king', 'foes3_king', 'king_crowned', 4.395, 7)   # same scale as the bare king, so the swap doesn't jump
     F = 'foes3_folk'                                                           # the living of Last Hearth
     foe('innkeeper', 'innkeeper', F, 'innkeeper', 1.9, 8)
     foe('gravedigger-old', 'gravedigger-old', F, 'gravedigger', 1.86, 8)

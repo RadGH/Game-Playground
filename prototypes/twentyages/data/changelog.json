@@ -2,6 +2,17 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-02-last-stand",
+   "date": "2027-01-02",
+   "title": "Custom Games: Last Stand",
+   "items": [
+    "A new Custom Game for one to six heroes together: stand round the king while waves come down four roads",
+    "Every fifth wave brings a boss. A red circle on the ground shows where it will strike, so step out of it",
+    "After every second wave you choose one of three gifts for your hero, from Might to Chain burst",
+    "Buy gear between waves, hire guards for the king, and go for 10 waves, 20, or as far as you can"
+   ]
+  },
+  {
    "id": "2027-01-02-tower-duel",
    "date": "2027-01-02",
    "title": "Custom Games: Tower Duel",

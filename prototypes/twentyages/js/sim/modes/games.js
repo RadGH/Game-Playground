@@ -1,9 +1,9 @@
 // The custom games: what each is called, what can be chosen, who sits where, and the unit table and rules it is played by.
 // Light on purpose: the title screen, the room, the page and the match all read this. The rules themselves are loaded by make.js.
-import { rulesOf, tuneUnits } from '../options.js'; import { makeMap } from '../land.js'; import { BARRACKS } from './barracks-data.js'; import { SHIP_GAMES } from './ships-data.js'; import { CLASH, TUG } from './clash-data.js'; import { DUEL } from './duel-data.js'; import { LANES } from './lanes-data.js'; import { DEFENCE } from './defence-data.js';
+import { rulesOf, tuneUnits } from '../options.js'; import { makeMap } from '../land.js'; import { BARRACKS } from './barracks-data.js'; import { SHIP_GAMES } from './ships-data.js'; import { CLASH, TUG } from './clash-data.js'; import { DUEL } from './duel-data.js'; import { STAND } from './stand-data.js'; import { LANES } from './lanes-data.js'; import { DEFENCE } from './defence-data.js';
 const skill = ['Computer players', [['easy', 'Easy'], ['normal', 'Normal'], ['hard', 'Hard']], 'normal'], fill = ['Empty places', [['bots', 'Computer players'], ['none', 'Stay empty']], 'bots'];
 export const COMMON = { skill, fill };
-export const GAMES = { barracks: BARRACKS, ...SHIP_GAMES, defence: DEFENCE, lanes: LANES, clash: CLASH, tug: TUG, duel: DUEL };
+export const GAMES = { barracks: BARRACKS, ...SHIP_GAMES, defence: DEFENCE, lanes: LANES, clash: CLASH, tug: TUG, duel: DUEL, stand: STAND };
 export const gameOptions = id => ({ ...GAMES[id].opts, ...COMMON });
 export function cleanGame(got, was) { const id = got && Object.hasOwn(GAMES, String(got.id)) ? got.id : null; if (!id) return null; const old = was?.id === id ? was : {}, out = { id }; for (const [k, [, l, def]] of Object.entries(gameOptions(id))) out[k] = [got[k], old[k], def].find(v => l.some(e => e[0] === v)); return out; }
 export const gameOf = o => o?.game && GAMES[o.game.id] ? GAMES[o.game.id] : null;

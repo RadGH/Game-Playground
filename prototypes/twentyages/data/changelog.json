@@ -2,6 +2,17 @@
  "game": "Twenty Ages",
  "entries": [
   {
+   "id": "2027-01-01-hide-and-seek",
+   "date": "2027-01-01",
+   "title": "Custom Games: Hide and Seek",
+   "items": [
+    "A new Custom Game: three to nine hiders against one to three hunters, in woods where you only see what is near",
+    "Hiders find a nook, shut the door, and build a mine, a stronger door and towers. Dash, Hide and a tunnel help you get away",
+    "Hunters listen for the nearest hider, break doors and bring everybody to the cage before dawn",
+    "A free friend can open the cage. Play on either side, alone with computer players or with friends"
+   ]
+  },
+  {
    "id": "2027-01-01-hero-arena",
    "date": "2027-01-01",
    "title": "Custom Games: Hero Arena",

@@ -10,6 +10,8 @@ export function newHero(cls, name) {
 const FREE = 2;
 export const skillSpent = h => Object.values(h.ranks).reduce((a, b) => a + b, 0) + Object.values(h.ups).reduce((a, b) => a + b, 0) - FREE, skillLeft = h => h.level - 1 + h.extra.skill - skillSpent(h), webLeft = h => h.level - 1 + h.extra.web - h.web.length;
 export const sockets = h => h.level >= 24 ? 3 : h.level >= 12 ? 2 : h.level >= 4 ? 1 : 0;
+// Every difficulty has its own story: what was done, who was ended, which way-stones are known. h.past keeps the others
+export function useTier(h, t) { const was = h.on ?? 0; if (was === t) return; (h.past ??= {})[was] = { quests: h.quests, ways: h.ways, did: h.did }; const n = h.past[t] ?? { quests: {}, ways: ['stonewell'] }; delete h.past[t]; h.quests = n.quests; h.ways = n.ways; h.did = n.did; h.on = t; }
 export function addXp(h, n) { let ups = 0; h.xp += Math.round(n); while (h.level < MAXLEVEL && h.xp >= needXp(h.level)) { h.xp -= needXp(h.level); h.level++; ups++; } if (h.level >= MAXLEVEL) h.xp = 0; return ups; }
 export function learn(h, id) { const s = SKILLS[id]; if (!s || s.cls !== h.cls) return 'Not one of your skills'; if (h.level < s.lvl) return `Needs level ${s.lvl}`; const r = h.ranks[id] ?? 0; if (r >= RANKS) return 'All five ranks are learned'; if (skillLeft(h) < 1) return 'No skill point left'; h.ranks[id] = r + 1; if (!r) { const i = s.ult ? 5 : h.bar.findIndex((b, k) => !b && k > 0 && k < 5); if (i >= 0 && !h.bar[i]) h.bar[i] = id; if (s.aura && h.bar.includes(id)) h.auras.push(id); } return ''; }
 export const upGate = i => [1, 1, 3, 3][i];   // ranks the skill needs before its 1st..4th upgrade opens
